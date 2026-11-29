@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>Wyniki biegu · BiegaMy</title>
+<meta name="description" content="Wyniki biegu mikołajkowego BiegaMy: kto ukończył, czas i miejsce za zgodą uczestników. Lista odświeża się sama.">
+<meta property="og:title" content="Wyniki biegu mikołajkowego · BiegaMy">
+<meta property="og:description" content="Zobacz, kto ukończył bieg. Czas i miejsce za zgodą uczestników. Znajdź siebie po imieniu.">
+<meta property="og:type" content="website">
+<!-- PODGLĄD LINKU: ten sam plakat 1200×630 co /bieg (publiczny kubełek Storage, plik ze zdjęciem dziecka nigdy w repo). -->
+<meta property="og:url" content="https://biegamy.run/wyniki-biegu">
+<meta property="og:image" content="https://afqojgkaveykxbltxzwm.supabase.co/storage/v1/object/public/publiczne/bieg-plakat-og.jpg">
+<meta property="og:image:secure_url" content="https://afqojgkaveykxbltxzwm.supabase.co/storage/v1/object/public/publiczne/bieg-plakat-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plakat wirtualnego biegu mikołajkowego BiegaMy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afqojgkaveykxbltxzwm.supabase.co/storage/v1/object/public/publiczne/bieg-plakat-og.jpg">
+<link rel="icon" href="favicon-32.png">
+<link rel="preload" href="https://afqojgkaveykxbltxzwm.supabase.co/functions/v1/akcja-licznik?slug=dla-fabianka" as="fetch" crossorigin>
+<style>@font-face { font-family: 'Bebas Neue'; font-style: normal; font-weight: 400; font-display: swap; src: local('Bebas Neue'), local('BebasNeue-Regular'), url(assets/fonty/BebasNeue-Regular.ttf) format('truetype'); }</style>
+<!-- WYNIKI BIEGU (29.11.2026, blizna-419). Strona bez logowania, te same dane co /bieg (licznik akcji i funkcja bieg-ukonczyli), nic więcej.
+     Adres /wyniki-biegu: /wyniki to istniejące wyniki.html (baza wyników imprez). Odświeżanie co 60 s, tylko przy widocznej karcie.
+     Moduł bez ?v= w repo: wersję dopisuje narzędzie wdrożenia (tools/wersjonuj-zasoby.js, blizny 47 i 353; ręczne ?v= ma tylko bieg.html).
+     Service Worker: strona poza listą instalacji, nawigacja idzie najpierw przez sieć, a funkcje (functions/v1) SW przepuszcza do sieci. -->
+<script defer src="js/wyniki-biegu.mjs"></script>
+<style>
+  :root { --tlo: #07070a; --karta: #0f0f14; --fg: #f0ede8; --fg2: rgba(240,237,232,.72); --akcent: #e8561e; --akcent-tlo: #c9440f; --akcent2: #ff8a3d; --ramka: rgba(255,255,255,.12); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--tlo); color: var(--fg); font-family: Inter, system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px calc(env(safe-area-inset-bottom) + 40px); }
+  .w-plakat { display: block; width: calc(100% + 32px); max-width: none; height: auto; margin: 0 -16px; aspect-ratio: 1600 / 500; object-fit: cover; background: var(--karta); }
+  .w-marka { margin: 18px 0 4px; font: 600 13px/1.2 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--akcent2); }
+  h1 { margin: 0; font: 400 clamp(34px, 6vw, 64px)/1.02 'Bebas Neue', Inter, sans-serif; letter-spacing: .01em; }
+  .w-liczba { margin: 10px 0 0; font-size: clamp(22px, 3.2vw, 34px); font-weight: 600; }
+  .w-liczba b { font: 400 1.5em/1 'Bebas Neue', Inter, sans-serif; color: var(--akcent2); letter-spacing: .02em; }
+  .w-narzedzia { display: flex; gap: 10px; align-items: flex-end; margin: 18px 0 6px; flex-wrap: wrap; }
+  .w-szukaj { flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
+  .w-szukaj input { width: 100%; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 2px solid var(--ramka); background: var(--karta); color: var(--fg); font: 500 20px/1 Inter, sans-serif; }
+  .w-szukaj input:focus { outline: 3px solid var(--akcent2); outline-offset: 1px; }
+  .w-odswiez { flex: none; min-height: 56px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--akcent-tlo); color: #fff; font: 700 18px/1 Inter, sans-serif; cursor: pointer; }
+  .w-odswiez:disabled { opacity: .6; cursor: default; }
+  .w-stan { margin: 6px 0 0; min-height: 1.4em; font-size: 15px; color: var(--fg2); }
+  .w-zakladki { display: flex; gap: 8px; margin: 14px 0 0; flex-wrap: wrap; }
+  .w-zakladki:empty { display: none; }
+  .w-zakladka { min-height: 48px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--ramka); background: transparent; color: var(--fg); font: 600 17px/1 Inter, sans-serif; cursor: pointer; }
+  .w-zakladka[aria-pressed="true"] { background: var(--fg); color: var(--tlo); border-color: var(--fg); }
+  .w-pusto { margin: 22px 0; padding: 20px; border-radius: 16px; background: var(--karta); border: 1px solid var(--ramka); font-size: 20px; line-height: 1.4; text-align: center; }
+  .w-lista { list-style: none; margin: 14px 0 0; padding: 0; }
+  .w-wiersz { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 6px; border-top: 1px solid var(--ramka); font-size: clamp(19px, 2.4vw, 30px); }
+  .w-wiersz:last-child { border-bottom: 1px solid var(--ramka); }
+  .w-miejsce { font: 400 1.35em/1 'Bebas Neue', Inter, sans-serif; color: var(--akcent2); text-align: right; }
+  .w-kto { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .w-imie { font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+  .w-bez { font-weight: 500; font-style: italic; color: var(--fg2); }
+  .w-dopisek { font-size: .6em; color: var(--fg2); line-height: 1.25; }
+  .w-wynik { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+  .w-czas { font: 400 1.35em/1 'Bebas Neue', Inter, sans-serif; letter-spacing: .02em; }
+  .w-czas:empty { display: none; }
+  .w-dystans { font-size: .7em; color: var(--fg2); white-space: nowrap; }
+  .w-stopka { margin: 28px 0 0; text-align: center; font-size: 18px; }
+  .w-stopka a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; color: var(--akcent2); font-weight: 700; text-decoration: none; }
+  @media (min-width: 900px) { main { max-width: 1100px; } .w-plakat { width: 100%; margin: 0; border-radius: 0 0 22px 22px; } .w-wiersz { padding: 14px 10px; } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <img class="w-plakat" src="assets/bieg/bieg-baner-zima.webp" width="1600" height="500" alt="Bieg mikołajkowy BiegaMy" fetchpriority="high" decoding="async">
+  <p class="w-marka">BiegaMy · wyniki</p>
+  <h1 id="w-nazwa">Wyniki biegu</h1>
+  <p class="w-liczba" aria-live="polite">Ukończyło: <b id="w-liczba-n">…</b></p>
+  <div class="w-narzedzia">
+    <label class="w-szukaj">Znajdź siebie
+      <input id="w-szukaj" type="search" placeholder="Wpisz imię" autocomplete="off" enterkeyhint="search" maxlength="40">
+    </label>
+    <button type="button" class="w-odswiez" id="w-odswiez">Odśwież</button>
+  </div>
+  <p class="w-stan" id="w-stan" role="status"></p>
+  <div class="w-zakladki" id="w-zakladki" role="group" aria-label="Dystans"></div>
+  <p class="w-pusto" id="w-pusto" role="status">Wczytuję wyniki…</p>
+  <ol class="w-lista" id="w-lista" aria-label="Ukończyli"></ol>
+  <p class="w-stopka"><a href="bieg">Regulamin i zapisy →</a></p>
+</main>
+</body>
+</html>

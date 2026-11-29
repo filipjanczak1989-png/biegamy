@@ -62,6 +62,7 @@
   section.bw-sekcja h2 { font: 600 12px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--fg2); margin: 0 0 12px; }
   .bw-cta { margin: 14px 0; } .bw-cta p { margin: 6px 2px 0; font-size: 12px; color: var(--fg2); line-height: 1.45; }
   .bw-przycisk { display: block; width: 100%; margin-top: 10px; padding: 15px; border: 0; border-radius: 14px; background: var(--akcent-tlo); color: #fff; font: 600 15px/1 Inter, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+  .bw-przycisk.bw-wyniki { margin-top: 14px; padding: 18px; font: 700 20px/1 Inter, sans-serif; letter-spacing: .01em; }   /* 29.11: „Wyniki →” na górze strony (blizna-419) */
   .bw-przycisk--cichy { background: rgba(255,255,255,.08); color: var(--fg); }
   .bw-przycisk--obrys { background: transparent; border: 1px solid rgba(232,86,30,.55); color: var(--akcent2); }
   .bw-przycisk--ziel { background: var(--ziel); } .bw-przycisk--nieb { background: var(--nieb); }
@@ -155,6 +156,8 @@
 <body>
 <main id="bw-main">
   <div class="bw-hero"><a class="bw-wroc" id="bw-wroc" href="dla-fabianka.html">‹ Ulica akcji</a></div>
+  <!-- 29.11 (blizna-419): duży przycisk do osobnej strony wyników (wyniki-biegu.html; /wyniki to baza wyników imprez) -->
+  <a class="bw-przycisk bw-wyniki" id="bw-wyniki" href="wyniki-biegu">Wyniki →</a>
 
   <div class="bw-naglowek">
     <div class="bw-marka">BiegaMy · bieg wirtualny</div>
