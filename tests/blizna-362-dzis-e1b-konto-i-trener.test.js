@@ -16,6 +16,10 @@ const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const HTML = czytaj('zawodnik.html');
+// Stały zegar (29.11.2026): moduł pisze datę z zegara telefonu, a od 26.11 (kadr w nagłówku) długa data (> 23 znaki) dostaje klasę dn-data-m/-s.
+// Z prawdziwym zegarem test (4) padał w dni z długą datą (pierwszy raz „niedziela · 29 listopada”). Dzień testu: środa 25.11, jak przy jego powstaniu.
+const TERAZ = new Date(2026, 10, 25, 12, 0, 0).getTime();
+const DataT = class extends Date { constructor(...a) { if (a.length) super(...a); else super(TERAZ); } static now() { return TERAZ; } };
 const FOTO = 'https://afqojgkaveykxbltxzwm.supabase.co/storage/v1/object/public/avatars/11111111-2222-4333-8444-555555555555.jfif';
 
 function strona({ search = '', chip = 'none', foto = null, bezFiltra = false } = {}) {
@@ -34,7 +38,7 @@ function strona({ search = '', chip = 'none', foto = null, bezFiltra = false } =
   if (!bezFiltra) w.safeUrlAttr = (u) => (/^https:\/\/afqojgkaveykxbltxzwm\.supabase\.co\//.test(u) ? u : '');
   const d = { readyState: 'complete', documentElement: { classList: { add: (c) => klasy.add(c), remove: (c) => klasy.delete(c), contains: (c) => klasy.has(c) } },
     getElementById: (id) => el[id] || null, createElement: () => ({}), head: { appendChild() {} }, addEventListener(n, f) { if (n === 'click') sluchaczeDok.push(f); } };
-  vm.runInNewContext(MODUL, { window: w, document: d, URLSearchParams, Date, Promise });
+  vm.runInNewContext(MODUL, { window: w, document: d, URLSearchParams, Date: DataT, Promise });
   const cz = (n) => wezel('[data-dn="' + n + '"]');
   const zmiana = (id) => obserwowane.filter(([c]) => c === el[id]).forEach(([, f]) => f());
   const dotknij = (co) => korzen._zd.click({ target: { wKorzeniu: true, closest: (sel) => (sel === '[data-dn],[data-sekcja]' ? { getAttribute: (k) => (k === 'data-dn' ? co : null) } : null) } });
@@ -108,7 +112,7 @@ test('(4) chip „← Trener”: tylko gdy stary kod odsłonił swój; dotknięc
   assert.equal(s.cz('trener').hidden, false, 'na nowym Dziś miejsce jest: chip zostaje');
   s.dotknij('trener'); assert.equal(s.staryChip.klikniec, 1, 'stary odnośnik: ten sam adres i to samo sprzątanie po podglądzie');
   assert.match(HTML, /<a id="back-to-trener" href="trener\.html" onclick="sessionStorage\.removeItem\('_fromTrener'\)" style="display:none;/);
-  assert.match(s.korzen.innerHTML, /<header class="dn-naglowek[^>]*>(?:<img class="dn-kadr-o"[^>]*>)?(?:<span class="dn-kadr-g" aria-hidden="true"><\/span>)?<div><button type="button" class="dn-trener" data-dn="trener" hidden>← Trener<\/button><div class="dn-data"/);
+  assert.match(s.korzen.innerHTML, /<header class="dn-naglowek[^>]*>(?:<img class="dn-kadr-o"[^>]*>)?(?:<span class="dn-kadr-g" aria-hidden="true"><\/span>)?<div><button type="button" class="dn-trener" data-dn="trener" hidden>← Trener<\/button><div class="dn-data(?: dn-data-[ms])?"/);   // klasa długiej daty (26.11) nie dotyczy chipa
   const wczesniej = strona({ chip: 'block' }); wczesniej.B.start();
   assert.equal(wczesniej.cz('trener').hidden, false, 'chip odsłonięty przed startem modułu');
   const podglad = strona({ chip: 'block', search: '?from=trener' }); podglad.B.start();
