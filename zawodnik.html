@@ -10360,7 +10360,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = 'a634442180';
+const SPOL_V = '3fdf1c6e53';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -10378,6 +10378,9 @@ function _spolWidok(nowa) {
   const n = document.getElementById('spol-nowa'), s = document.getElementById('social-feed-content');
   if (n) n.hidden = !nowa;
   if (s) s.style.display = nowa ? 'none' : '';   // display (nie hidden): przeładowanie po usunięciu treningu pomija schowaną starą Aktywność
+  /* S-B1 (blizna-425): baner sekcji w stylu B razem z nową tablicą; przy starej Aktywności wraca zdjęcie */
+  const b = document.getElementById('social-banner-img');
+  if (b) { if (!b.dataset.stare) b.dataset.stare = b.getAttribute('src') || ''; const cel = nowa ? 'assets/ui/spolecznosc/naglowek.webp' : b.dataset.stare; if (b.getAttribute('src') !== cel) { b.setAttribute('src', cel); b.style.objectPosition = nowa ? 'center 40%' : ''; } }
 }
 function _spolStara() { _spolWidok(false); loadSocialFeed(false); }
 function _spolNowaStart() {

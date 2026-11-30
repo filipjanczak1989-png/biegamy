@@ -82,7 +82,8 @@ const STRONA1 = {
   dla_ciebie: [{ rodzaj: 'obserwuje', id: C, imie: 'Ola', kiedy: iso(0, 11) }],
 };
 const wiersze = (s) => zKlasa(s.korzen, 'sp-w').filter((x) => !zKlasa(s.korzen, 'sp-dla').some((d) => wszystkie(d).includes(x)));
-const teksty = (s) => wiersze(s).map((w) => zKlasa(w, 'sp-g')[0].textContent.replace(/\u00a0km/g, ' km') + ' | ' + zKlasa(w, 'sp-m')[0].textContent);   // twarda spacja przed km: osobna asercja w (5)
+const czesc = (w, k) => (zKlasa(w, k)[0] || { textContent: '' }).textContent;
+const teksty = (s) => wiersze(s).map((w) => [czesc(w, 'sp-imie'), czesc(w, 'bmb-rodzaj'), czesc(w, 'sp-m'), czesc(w, 'sp-p').replace(/\u00a0/g, ' ')].join(' | '));   // imię | co | miasto i kiedy | duże km po prawej (S-B1)
 
 /* ══ LOADER w zawodnik.html ══ */
 const OD = ZAW.indexOf("const SPOL_V = '"), DO = ZAW.indexOf('async function loadSocialFeed(compact) {');
@@ -164,18 +165,18 @@ test('(5) wejście = JEDNO rpc spolecznosc_tablica (strona 20, wszyscy); dni jak
   const s = strona([{ data: STRONA1, error: null }]);
   await s.start(); await plukanie();
   assert.deepEqual(s.wywolania, [{ nazwa: 'spolecznosc_tablica', arg: { p_ile: 20, p_zakres: 'wszyscy' } }]);
-  assert.deepEqual(zKlasa(s.korzen, 'sp-etykieta').map((x) => x.textContent), ['Dla Ciebie', 'Dziś', 'Wczoraj', 'sobota, 28.11']);
+  assert.deepEqual(zKlasa(s.korzen, 'bmb-etykieta').map((x) => x.textContent), ['Dla Ciebie', 'Dziś', 'Wczoraj', 'sobota, 28.11']);
   assert.deepEqual(teksty(s), [
-    'Zuzanna · wybieganie 8,2 km | Gdańsk · 2 h temu',
-    'Al · siłownia | 2 h temu',
-    'Zuzanna · zapis na Bieg Mikołajkowy · 10 km | Gdańsk · 17:40',
-    'Ola · Bieg Mikołajkowy ukończony · 10 km | Gdańsk · 08:05',
-    'Zuzanna · 3 odznaki: Maraton w miesiącu, 100 km akcji | Gdańsk · 09:15',
-    'Al · odznaka „5 dni ruchu” | Gdańsk · 08:00',
+    'Zuzanna | Wybieganie | Gdańsk · 2 h temu | 8,2 km',
+    'Al | Siłownia | 2 h temu | ',
+    'Zuzanna | zapis na Bieg Mikołajkowy | Gdańsk · 17:40 | 10 km',
+    'Ola | Bieg Mikołajkowy ukończony | Gdańsk · 08:05 | 10 km',
+    'Zuzanna | 3 odznaki | Gdańsk · 09:15 | ',
+    'Al | odznaka „5 dni ruchu” | Gdańsk · 08:00 | ',
   ]);
   assert.equal(U1.km(8.21), '8,2', 'km() z U1');
-  const g = wiersze(s).map((w) => zKlasa(w, 'sp-g')[0].textContent);
-  assert.ok(g[0].endsWith('8,2\u00a0km') && g[2].endsWith('10\u00a0km') && g[3].endsWith('10\u00a0km'), 'twarda spacja między liczbą a „km”: ' + JSON.stringify(g.slice(0, 4)));
+  const g = wiersze(s).map((w) => czesc(w, 'sp-p'));
+  assert.deepEqual(g.slice(0, 4), ['8,2\u00a0km', '', '10\u00a0km', '10\u00a0km'], 'twarda spacja między liczbą a „km”; bez km nie ma nic po prawej');
   const dla = zKlasa(s.korzen, 'sp-dla')[0];
   assert.ok(widoczne(dla)); assert.equal(zKlasa(dla, 'sp-g')[0].textContent, 'Ola obserwuje Cię'); assert.equal(zKlasa(dla, 'sp-m')[0].textContent, '1 h temu');
   const [wsz, obs] = zKlasa(s.korzen, 'sp-chip');
@@ -193,9 +194,10 @@ test('(6) dane z bazy tylko jako tekst; link do profilu tylko z poprawnym UUID; 
   ], dalej: null, dla_ciebie: [] }, error: null }]);
   await s.start(); await plukanie();
   const tagi = new Set(wszystkie(s.korzen).map((x) => x.tagName));
-  for (const t of tagi) assert.ok(['DIV', 'SECTION', 'H2', 'UL', 'LI', 'P', 'SPAN', 'A', 'BUTTON'].includes(t), 'element ' + t);
-  assert.equal(teksty(s)[0], ZLE.slice(0, 30) + ' · <b>wybieganie</b> 5,0 km | <script>x</script> · 1 h temu');
-  assert.equal(teksty(s)[1], 'Kasia · zapis na "><svg onload=1> · 7,5 km | Gdańsk · 2 h temu', 'dystans z przecinkiem przez km(), nie zaokrąglony');
+  for (const t of tagi) assert.ok(['DIV', 'SECTION', 'H2', 'UL', 'LI', 'P', 'SPAN', 'A', 'BUTTON', 'IMG'].includes(t), 'element ' + t);
+  for (const o of wszystkie(s.korzen).filter((x) => x.tagName === 'IMG')) assert.match(o.getAttribute('src'), /^assets\/(ui\/spolecznosc|odznaki\/male)\/[a-z0-9_-]+\.webp$/, 'obrazek tylko z własnych zasobów: ' + o.getAttribute('src'));
+  assert.equal(teksty(s)[0], ZLE.slice(0, 30) + ' | <b>Wybieganie</b> | <script>x</script> · 1 h temu | 5,0 km');
+  assert.equal(teksty(s)[1], 'Kasia | zapis na "><svg onload=1> | Gdańsk · 2 h temu | 7,5 km', 'dystans z przecinkiem przez km(), nie zaokrąglony');
   const linki = zKlasa(s.korzen, 'sp-imie');
   assert.equal(linki[0].tagName, 'A'); assert.equal(linki[0].getAttribute('href'), 'profil.html?id=' + A);
   assert.equal(linki[1].tagName, 'SPAN'); assert.equal(linki[1].getAttribute('href'), null, 'id spoza UUID: bez linku');
@@ -230,7 +232,7 @@ test('(8) filtr Obserwowani: rpc z p_zakres, aria-pressed, pusty stan z „Znajd
   assert.equal(obs.getAttribute('aria-pressed'), 'true'); assert.equal(wsz.getAttribute('aria-pressed'), 'false');
   assert.equal(zKlasa(s.korzen, 'sp-tekst')[0].textContent, 'Osoby, które obserwujesz, nie mają nic nowego z ostatniego tygodnia.');
   assert.equal(widoczne(zKlasa(s.korzen, 'sp-dla')[0]), false, 'pusty „Dla Ciebie” schowany');
-  zKlasa(s.korzen, 'sp-link').find((x) => x.textContent === 'Znajdź ludzi ›').click();
+  zKlasa(s.korzen, 'bmb-link').find((x) => x.textContent === 'Znajdź ludzi ›').click();
   assert.deepEqual(s.zakladki, ['find']);
   obs.click(); await plukanie(); assert.equal(s.wywolania.length, 2, 'ten sam filtr drugi raz: bez zapytania');
   wsz.click(); await plukanie();
@@ -263,7 +265,7 @@ test('(10) bez sieci: ostatnia dobra lista z pamięci karty z banerem, bez zapyt
   assert.equal(s.wpisy.length, 0);
   const p = strona([]); p.win.navigator.onLine = false; await p.start(); await plukanie();
   assert.equal(p.wywolania.length, 0); assert.equal(zKlasa(p.korzen, 'sp-tekst')[0].textContent, 'Społeczność potrzebuje internetu.');
-  assert.ok(zKlasa(p.korzen, 'sp-link').some((x) => x.textContent === 'Spróbuj jeszcze raz'));
+  assert.ok(zKlasa(p.korzen, 'bmb-link').some((x) => x.textContent === 'Spróbuj jeszcze raz'));
   const f = strona([{ data: null, error: { message: 'TypeError: Failed to fetch' } }]); await f.start(); await plukanie();
   assert.equal(zKlasa(f.korzen, 'sp-tekst')[0].textContent, 'Społeczność potrzebuje internetu.'); assert.equal(f.wpisy.length, 0, 'zerwane połączenie = bez sieci, nie błąd');
 });
@@ -273,9 +275,9 @@ test('(11) błąd: zdanie po polsku + jeden wpis client_errors (blad / ksztalt /
   await s.start(); await plukanie();
   assert.equal(zKlasa(s.korzen, 'sp-tekst')[0].textContent, 'Nie udało się wczytać Społeczności.');
   assert.deepEqual(JSON.parse(JSON.stringify(s.wpisy)), [{ kind: 'spolecznosc-tablica', message: 'blad', url: '/zawodnik.html' }]);
-  zKlasa(s.korzen, 'sp-link').find((x) => x.textContent === 'Spróbuj jeszcze raz').click(); await plukanie();
+  zKlasa(s.korzen, 'bmb-link').find((x) => x.textContent === 'Spróbuj jeszcze raz').click(); await plukanie();
   assert.equal(s.wpisy.length, 1, 'ten sam etap raz na załadowanie strony');
-  zKlasa(s.korzen, 'sp-link').find((x) => x.textContent === 'Spróbuj jeszcze raz').click(); await plukanie();
+  zKlasa(s.korzen, 'bmb-link').find((x) => x.textContent === 'Spróbuj jeszcze raz').click(); await plukanie();
   assert.equal(wiersze(s).length, 6);
   zKlasa(s.korzen, 'sp-starsze')[0].click(); await plukanie();
   const bl = zKlasa(s.korzen, 'sp-koniec').find((x) => !x.hidden && /starszych/.test(x.textContent));
@@ -293,7 +295,7 @@ test('(12) odporność: nieznany rodzaj i zła data pominięte; brak km() nowego
     z('trening', B, 'Al', iso(0, 9), { typ: 'Spokojny', km: 2 }),
   ], dalej: null, dla_ciebie: [] }, error: null }]);
   await s.start(); await plukanie();
-  assert.deepEqual(teksty(s), ['Al · spokojny 2,0 km | Gdańsk · 3 h temu']);
+  assert.deepEqual(teksty(s), ['Al | Spokojny | Gdańsk · 3 h temu | 2,0 km']);
   const b = strona([]); b.win.BM_DZIS = {};
   assert.throws(() => b.start(), /km\(\)/);
   assert.equal(b.wywolania.length, 0);

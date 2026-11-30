@@ -1,19 +1,64 @@
-/* SPOŁECZNOŚĆ: TABLICA (E2 przebudowy, 30.11.2026, blizna-424; plan raporty\okno-2.md z 30.11, decyzje Filipa 30.11).
-   Zakładka „Aktywność” sekcji Społeczność w zawodnik.html, w języku nowego Dziś. Ładowana leniwie (zawodnik.html: _spolAktywnosc, stała SPOL_V)
+/* SPOŁECZNOŚĆ: TABLICA (E2 przebudowy, 30.11.2026, blizna-424; wygląd w stylu B: S-B1, 30.11.2026, blizna-425; decyzje Filipa 30.11).
+   Zakładka „Aktywność” sekcji Społeczność w zawodnik.html. Ładowana leniwie (zawodnik.html: _spolAktywnosc, stała SPOL_V)
    przy pierwszym wejściu w zakładkę i tylko u kont z nowym Dziś (html.dzis-nowy + window.BM_DZIS); reszta ma starą Aktywność jako zapas.
    DANE: jedno rpc spolecznosc_tablica (migracja 20261234) na stronę 20 zdarzeń; „Pokaż starsze” po kursorze (dalej), bez przewijania w nieskończoność;
    filtr Wszyscy / Obserwowani; pasek „Dla Ciebie”, gdy coś jest. Ponowne wejście w zakładkę do 60 s po wczytaniu = bez zapytania.
    PRYWATNOŚĆ jest na serwerze (profile publiczne, pierwsze imię, bez czasu i kwot). Tu: dane z bazy tylko przez textContent (jedyne znaczniki z tekstu to stałe
-   ikony Lucide), link do profilu tylko z poprawnym UUID, kilometry przez km()/kmSuma() nowego Dziś (U1, blizna-416).
-   BEZ SIECI: ostatnia dobra lista z pamięci karty (zmienna modułu, nic w localStorage), oznaczona godziną; bez niej zdanie i „Spróbuj jeszcze raz”.
+   ikony Lucide), link do profilu tylko z poprawnym UUID, kilometry przez km()/kmSuma() nowego Dziś (U1, blizna-416); adres miniatury odznaki tylko
+   z identyfikatora w kształcie [a-z0-9_-].
+   BEZ SIECI: ostatnia dobra lista z pamięci karty (zmienna modułu, nic w pamięci telefonu), oznaczona godziną; bez niej ilustracja, zdanie i „Spróbuj jeszcze raz”.
    BŁĄD: zdanie po polsku + client_errors kind 'spolecznosc-tablica' (etap, raz na załadowanie strony; bez sieci nie zgłaszamy).
-   Bez czasowników z rodzajem („Kasia · wybieganie 8,2 km”, „zapis na …”, „… ukończony”, „obserwuje Cię”): płci w danych tablicy nie ma. */
+   Bez czasowników z rodzajem („Zuzanna · Wybieganie”, „zapis na …”, „… ukończony”, „obserwuje Cię”): płci w danych tablicy nie ma.
+   Liczb tygodnia („412 km razem”) tu NIE MA: rpc ich jeszcze nie zwraca (S-B2), a suma z bieżącej strony udawałaby tydzień. */
 (function (w, d) {
   "use strict";
   if (w.BM_SPOL) return;
 
+  /* ══ KLOCKI STYLU B (S-B1) ═══════════════════════════════════════════════════════════════════
+     Wspólny język wyglądu „B” (ilustracyjny, jeden styl) do ponownego użycia w nowym Dziś. Wystawione jako window.BM_STYL_B.
+     Użycie: element-korzeń dostaje klasę „bmb” (zmienne kolorów i odstępów), w środku klasy bmb-*:
+       bmb-karta     karta bez obwódki, promień 24, tło --bmb-karta        bmb-etykieta  mały nagłówek karty w kolorze akcentu
+       bmb-liczba    DUŻA liczba krojem wąskim (Bebas Neue, jest na stronie) bmb-jedn      jednostka przy liczbie („km”)
+       bmb-rodzaj    ikona rodzaju + nazwa z wielkiej litery                bmb-ilu       ilustracja pustego stanu 96 px
+       bmb-link, bmb-przycisk (drugorzędny, 48 px)
+     rodzaj(typ) → jedna z RODZAJE (bieg, spacer, rower, silownia, plywanie, inne); nazwaRodzaju(typ) → „Wybieganie”; ikonaRodzaju(typ) → adres WebP 56 px.
+     Grafiki: assets/ui/spolecznosc/ (ten sam styl: ciemne tło #0f0f13, pomarańcz, krem, morski; bez tekstu i twarzy).
+     Gdy Dziś przejdzie na B, tę sekcję wynosimy do osobnego pliku ładowanego zwykłym <script src> (wtedy wersjonuje go deploy). */
+  var BIEGI = ["bieg", "spokojny", "bieg spokojny", "wybieganie", "długi", "tempo", "progresja", "interwały", "start", "wyścig", "regeneracja"];
+  var STYL_B = {
+    GRAFIKI: "assets/ui/spolecznosc/",
+    RODZAJE: ["bieg", "spacer", "rower", "silownia", "plywanie", "inne"],
+    rodzaj: function (typ) {
+      var t = String(typ == null ? "" : typ).trim().toLowerCase();
+      if (BIEGI.indexOf(t) >= 0) return "bieg";
+      if (t === "spacer" || t === "marsz" || t === "nordic walking") return "spacer";
+      if (t === "rower") return "rower";
+      if (t === "siłownia" || t === "wzmacniający") return "silownia";
+      if (t === "pływanie") return "plywanie";
+      return "inne";
+    },
+    nazwaRodzaju: function (typ) { var t = String(typ == null ? "" : typ).trim().slice(0, 40); return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Trening"; },
+    ikonaRodzaju: function (typ) { return STYL_B.GRAFIKI + "rodzaj-" + STYL_B.rodzaj(typ) + ".webp"; },
+    CSS:
+      ".bmb{--bmb-tlo:#0f0f13;--bmb-karta:#17171d;--bmb-kreska:#262630;--bmb-tekst:#c8c5cf;--bmb-mocny:#fbf7ef;--bmb-cichy:#9d99a8;--bmb-akcent:#ff9060;--bmb-akcent-tlo:rgba(255,144,96,.12);--bmb-odstep:14px;--bmb-promien:24px;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
+      ".bmb .bmb-karta{background:var(--bmb-karta);border:0;border-radius:var(--bmb-promien);padding:16px;margin:0 0 var(--bmb-odstep)}" +
+      ".bmb .bmb-etykieta{margin:0 0 4px;color:var(--bmb-akcent);font:700 11px/1.4 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase}" +
+      ".bmb .bmb-liczba{color:var(--bmb-mocny);font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}" +
+      ".bmb .bmb-jedn{margin-left:3px;color:var(--bmb-cichy);font:400 12px/1 'DM Sans',sans-serif}" +
+      ".bmb .bmb-rodzaj{display:inline-flex;align-items:center;gap:6px;color:var(--bmb-tekst);font:400 14px/1.3 'DM Sans',sans-serif}" +
+      ".bmb .bmb-rodzaj img{flex:none;width:28px;height:28px;border-radius:8px;object-fit:cover;background:var(--bmb-tlo)}" +
+      ".bmb .bmb-ilu{flex:none;width:96px;height:96px;border-radius:18px;object-fit:cover;background:var(--bmb-tlo)}" +
+      ".bmb .bmb-link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--bmb-akcent);font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+      ".bmb .bmb-przycisk{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:1px solid var(--bmb-kreska);border-radius:16px;background:var(--bmb-karta);color:var(--bmb-mocny);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
+      ".bmb .bmb-przycisk[disabled]{opacity:.6;cursor:default}" +
+      ".bmb :focus-visible{outline:2px solid var(--bmb-akcent);outline-offset:2px;border-radius:6px}"
+  };
+  w.BM_STYL_B = STYL_B;
+  /* ══ koniec klocków stylu B ══════════════════════════════════════════════════════════════════ */
+
   var ILE = 20, SWIEZE_MS = 60000, LIMIT_MS = 10000, NBSP = "\u00a0";   /* „5 km” nie łamie się między liczbą a jednostką */
-  var RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, RE_ODZNAKA = /^[a-z0-9][a-z0-9_-]{0,59}$/i;
+  var ODZNAKI_MALE = "assets/odznaki/male/", ODZNAK_W_WIERSZU = 4;
   /* Kolor kółka liczony z id profilu tak samo jak w kaflu Społeczność nowego Dziś (spolAwatar): ten sam człowiek = ten sam kolor. */
   var AWATARY = ["#b0452f", "#3d5a99", "#2f6b3a", "#8a4fbf", "#9a6a00", "#1e7f8a"];
   var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
@@ -79,6 +124,14 @@
     if (Object.prototype.hasOwnProperty.call(IKONY, nazwa)) s.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + IKONY[nazwa] + "</svg>";
     return s;
   }
+  /** Obrazek z własnych zasobów: leniwy, z wymiarami (bez skoku układu); gdy się nie wczyta, znika (tekst obok zostaje). */
+  function obraz(adres, bok, klasa, alt, odRazu) {
+    var i = el("img", klasa); i.setAttribute("src", adres); i.setAttribute("alt", alt || ""); i.setAttribute("width", bok); i.setAttribute("height", bok);
+    i.setAttribute("decoding", "async"); if (!odRazu) i.setAttribute("loading", "lazy");
+    i.addEventListener("error", function () { if (i.parentNode) i.parentNode.removeChild(i); });
+    return i;
+  }
+  /* Kółko z literą: zapas, dopóki tablica nie zwraca miniatur zdjęć (S-B2). */
   function awatar(id, imie) {
     var s = String(id || ""), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
     var znak = (Array.from ? Array.from(imieTekst(imie))[0] : imieTekst(imie).charAt(0)) || "?";
@@ -91,17 +144,17 @@
     return el("span", "sp-imie", imieTekst(x));
   }
 
-  /** Co się stało, bez rodzaju gramatycznego: { tekst, ikona }. Nieznany rodzaj = null (wiersz pominięty). */
+  /** Co się stało, bez rodzaju gramatycznego: { tekst, ikona | typ, km, odznaki }. Nieznany rodzaj = null (wiersz pominięty).
+      Trening: nazwa rodzaju z wielkiej litery + ilustracja rodzaju, km osobno (duża liczba po prawej); bez km = sama nazwa, bez kropki i pustki. */
   function opis(e) {
     var bieg = typeof e.bieg === "string" && e.bieg.trim() ? e.bieg.trim().slice(0, 80) : "bieg wirtualny";
-    if (e.rodzaj === "trening") { var typ = (typeof e.typ === "string" && e.typ.trim() ? e.typ.trim() : "trening").slice(0, 40).toLowerCase(), k = km(e.km); return { tekst: typ + (k ? " " + k + NBSP + "km" : ""), ikona: null }; }
-    if (e.rodzaj === "zapis") { var kz = kmCel(e.km); return { tekst: "zapis na " + bieg + (kz ? " · " + kz + NBSP + "km" : ""), ikona: "flaga" }; }
-    if (e.rodzaj === "ukonczenie") { var ku = kmCel(e.km); return { tekst: bieg + " ukończony" + (ku ? " · " + ku + NBSP + "km" : ""), ikona: "flaga" }; }
+    if (e.rodzaj === "trening") return { tekst: STYL_B.nazwaRodzaju(e.typ), typ: e.typ, ikona: null, km: km(e.km) };
+    if (e.rodzaj === "zapis") return { tekst: "zapis na " + bieg, ikona: "flaga", km: kmCel(e.km) };
+    if (e.rodzaj === "ukonczenie") return { tekst: bieg + " ukończony", ikona: "flaga", km: kmCel(e.km) };
     if (e.rodzaj === "odznaki") {
-      var lista = Array.isArray(e.odznaki) ? e.odznaki : [], ile = Math.max(1, Math.floor(Number(e.ile)) || lista.length || 1);
-      var nazwy = lista.map(nazwaOdznaki).filter(Boolean);
-      if (ile === 1) return { tekst: nazwy[0] ? "odznaka „" + nazwy[0] + "”" : "nowa odznaka", ikona: "medal" };
-      return { tekst: ile + " " + odmiana(ile, "odznaka", "odznaki", "odznak") + (nazwy.length ? ": " + nazwy.slice(0, 3).join(", ") + (ile > 3 ? "…" : "") : ""), ikona: "medal" };
+      var lista = (Array.isArray(e.odznaki) ? e.odznaki : []).filter(function (x) { return typeof x === "string" && RE_ODZNAKA.test(x); });
+      var ile = Math.max(1, Math.floor(Number(e.ile)) || lista.length || 1), pierwsza = nazwaOdznaki(lista[0]);
+      return { tekst: ile === 1 ? (pierwsza ? "odznaka „" + pierwsza + "”" : "nowa odznaka") : ile + " " + odmiana(ile, "odznaka", "odznaki", "odznak"), ikona: "medal", km: "", odznaki: lista, ile: ile };
     }
     return null;
   }
@@ -112,45 +165,50 @@
       (r.dla_ciebie == null || Array.isArray(r.dla_ciebie));
   }
 
-  /* ── wygląd (tylko pod #spol-nowa) ─────────────────────────────────────────────────────── */
+  /* ── wygląd tablicy (tylko pod #spol-nowa; kolory i karty z klocków .bmb) ──────────────── */
   var CSS =
-    "#spol-nowa{display:block;padding:4px 0 8px;color:#bcb8b2;font:400 14px/1.45 'DM Sans',sans-serif}" +
+    "#spol-nowa{display:block;padding:4px 0 8px}" +
     "#spol-nowa[hidden],#spol-nowa [hidden]{display:none!important}" +
+    "#spol-nowa .sp-tlo{display:none}" +
     "#spol-nowa .sp-filtr{display:flex;gap:8px;margin:0 0 12px}" +
-    "#spol-nowa .sp-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #2a2a30;border-radius:22px;background:#16161b;color:#bcb8b2;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#spol-nowa .sp-chip[aria-pressed=true]{border-color:#ff7a45;background:#24160f;color:#f5f3ef}" +
-    "#spol-nowa .sp-kafel{background:#0f0f13;border:1px solid #232329;border-radius:18px;padding:16px;margin:0 0 12px}" +
-    "#spol-nowa .sp-etykieta{font:500 11px/1.4 'DM Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8f8c97;margin:0 0 4px}" +
+    "#spol-nowa .sp-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--bmb-kreska);border-radius:22px;background:var(--bmb-karta);color:var(--bmb-tekst);font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-chip[aria-pressed=true]{border-color:var(--bmb-akcent);background:var(--bmb-akcent-tlo);color:var(--bmb-mocny)}" +
     "#spol-nowa .sp-wiersze{list-style:none;margin:0;padding:0}" +
-    "#spol-nowa .sp-w{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid #232329}" +
+    "#spol-nowa .sp-w{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--bmb-kreska)}" +
     "#spol-nowa .sp-w:first-child{border-top:0}" +
     "#spol-nowa .sp-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-t{flex:1;min-width:0}" +
-    "#spol-nowa .sp-g{margin:0;color:#bcb8b2;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}" +
-    "#spol-nowa .sp-imie{color:#f5f3ef;font-weight:600;text-decoration:none}" +
+    "#spol-nowa .sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0;overflow-wrap:anywhere}" +
+    "#spol-nowa .sp-imie{color:var(--bmb-mocny);font:700 15px/1.3 'DM Sans',sans-serif;text-decoration:none}" +
     "#spol-nowa a.sp-imie{display:inline-block;padding:4px 0;margin:-4px 0}" +
-    "#spol-nowa .sp-ik{display:inline-block;width:16px;height:16px;margin:0 4px 0 2px;vertical-align:-3px;color:#8f8c97}" +
+    "#spol-nowa .sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}" +
     "#spol-nowa .sp-ik svg{display:block}" +
-    "#spol-nowa .sp-m{margin:2px 0 0;color:#8f8c97;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:#1b1b21;margin:10px 0}" +
+    "#spol-nowa .sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}" +
+    "#spol-nowa .sp-odz img{flex:none;width:36px;height:36px}" +
+    "#spol-nowa .sp-odz span{color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-m{margin:2px 0 0;color:var(--bmb-cichy);font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#spol-nowa .sp-p{flex:none;white-space:nowrap;text-align:right}" +
+    "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
     "#spol-nowa .sp-szk.k{width:55%}" +
-    "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid #2a2a30;border-radius:12px;background:#16161b;color:#bcb8b2;font:400 13px/1.4 'DM Sans',sans-serif}" +
-    "#spol-nowa .sp-tekst{margin:0;color:#bcb8b2;font:400 14px/1.45 'DM Sans',sans-serif}" +
-    "#spol-nowa .sp-link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#spol-nowa .sp-starsze{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:4px 0 0;border:1px solid #2a2a30;border-radius:12px;background:#16161b;color:#f5f3ef;font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#spol-nowa .sp-starsze[disabled]{opacity:.6;cursor:default}" +
-    "#spol-nowa .sp-koniec{margin:8px 0 0;text-align:center;color:#8f8c97;font:400 12px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--bmb-kreska);border-radius:16px;background:var(--bmb-karta);font:400 13px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-pusty{display:flex;align-items:center;gap:14px}" +
+    "#spol-nowa .sp-tekst{margin:0;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-starsze{margin:4px 0 0}" +
+    "#spol-nowa .sp-koniec{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 0;color:var(--bmb-cichy);font:400 13px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
-    "#spol-nowa :focus-visible{outline:2px solid #ff7a45;outline-offset:2px;border-radius:6px}";
+    "@media (min-width:900px){#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--bmb-tlo) 0%,rgba(15,15,19,0) 35%) center bottom/100% 52.3vw no-repeat,var(--bmb-tlo) url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/100% auto no-repeat}}" +
+    "@media (prefers-reduced-transparency:reduce){#spol-nowa .sp-tlo{display:none!important}}";
   function styl() {
     if (d.getElementById("spol-nowa-styl")) return;
-    var s = d.createElement("style"); s.id = "spol-nowa-styl"; s.textContent = CSS; d.head.appendChild(s);
+    var s = d.createElement("style"); s.id = "spol-nowa-styl"; s.textContent = STYL_B.CSS + CSS; d.head.appendChild(s);
   }
 
   /* ── szkielet strony ───────────────────────────────────────────────────────────────────── */
   function zbuduj() {
     var k = stan.korzen, c = stan.czesc = {};
     wyczysc(k);
+    if (k.classList) k.classList.add("bmb"); else if ((" " + k.className + " ").indexOf(" bmb ") < 0) k.className = (k.className ? k.className + " " : "") + "bmb";
+    c.tlo = el("div", "sp-tlo"); c.tlo.setAttribute("aria-hidden", "true");
     c.filtr = el("div", "sp-filtr"); c.filtr.setAttribute("role", "group"); c.filtr.setAttribute("aria-label", "Pokaż");
     c.wszyscy = el("button", "sp-chip", "Wszyscy"); c.obserwowani = el("button", "sp-chip", "Obserwowani");
     [["wszyscy", c.wszyscy], ["obserwowani", c.obserwowani]].forEach(function (p) {
@@ -159,13 +217,14 @@
       c.filtr.appendChild(p[1]);
     });
     c.baner = el("div", "sp-baner"); c.baner.hidden = true; c.baner.setAttribute("role", "status");
-    c.dla = el("section", "sp-kafel sp-dla"); c.dla.hidden = true;
+    c.dla = el("section", "bmb-karta sp-dla"); c.dla.hidden = true;
     c.lista = el("div", "sp-lista");
-    c.starsze = el("button", "sp-starsze", "Pokaż starsze"); c.starsze.setAttribute("type", "button"); c.starsze.hidden = true;
+    c.starsze = el("button", "bmb-przycisk sp-starsze", "Pokaż starsze"); c.starsze.setAttribute("type", "button"); c.starsze.hidden = true;
     c.starsze.addEventListener("click", starsze);
-    c.koniec = el("p", "sp-koniec", "To wszystko z ostatniego tygodnia."); c.koniec.hidden = true;
+    c.koniec = el("div", "sp-koniec"); c.koniec.hidden = true;
+    c.koniec.appendChild(obraz(STYL_B.GRAFIKI + "koniec.webp", 96, "bmb-ilu")); c.koniec.appendChild(el("p", null, "To wszystko z ostatniego tygodnia."));
     c.bladStarszych = el("p", "sp-koniec", "Nie udało się wczytać starszych. Spróbuj jeszcze raz."); c.bladStarszych.hidden = true; c.bladStarszych.setAttribute("role", "status");
-    [c.filtr, c.baner, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
+    [c.tlo, c.filtr, c.baner, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
     stan.uiOk = true;
     filtr();
   }
@@ -174,7 +233,7 @@
     stan.czesc.obserwowani.setAttribute("aria-pressed", String(stan.zakres === "obserwowani"));
   }
   function szkielet() {
-    var c = stan.czesc, k = el("section", "sp-kafel");
+    var c = stan.czesc, k = el("section", "bmb-karta");
     wyczysc(c.lista); c.baner.hidden = true; c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true;
     k.appendChild(el("span", "sp-szk")); k.appendChild(el("span", "sp-szk k")); k.appendChild(el("span", "sp-szk")); k.appendChild(el("span", "sp-ukryte", "Wczytuję…"));
     c.lista.appendChild(k);
@@ -182,44 +241,52 @@
   function baner(tekst) {
     var b = stan.czesc.baner; wyczysc(b);
     b.appendChild(el("span", null, tekst));
-    var p = el("button", "sp-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); });
+    var p = el("button", "bmb-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); });
     b.appendChild(p); b.hidden = false;
   }
-  function komunikat(tekst, zPonowieniem, doZnajdz) {
-    var c = stan.czesc, k = el("section", "sp-kafel");
+  /** Pusty stan albo błąd: ilustracja (gdy podana), zdanie i najwyżej jedna akcja. */
+  function komunikat(tekst, zPonowieniem, doZnajdz, grafika) {
+    var c = stan.czesc, k = el("section", "bmb-karta sp-pusty"), t = el("div", "sp-t");
     wyczysc(c.lista); c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true; c.baner.hidden = true;
-    k.appendChild(el("p", "sp-tekst", tekst));
-    if (zPonowieniem) { var p = el("button", "sp-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); }); k.appendChild(p); }
-    if (doZnajdz) { var z = el("button", "sp-link", "Znajdź ludzi ›"); z.setAttribute("type", "button"); z.addEventListener("click", function () { if (typeof w.switchSocialTab === "function") w.switchSocialTab("find"); }); k.appendChild(z); }
-    c.lista.appendChild(k);
+    if (grafika) k.appendChild(obraz(STYL_B.GRAFIKI + grafika + ".webp", 96, "bmb-ilu"));
+    t.appendChild(el("p", "sp-tekst", tekst));
+    if (zPonowieniem) { var p = el("button", "bmb-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); }); t.appendChild(p); }
+    if (doZnajdz) { var z = el("button", "bmb-link", "Znajdź ludzi ›"); z.setAttribute("type", "button"); z.addEventListener("click", function () { if (typeof w.switchSocialTab === "function") w.switchSocialTab("find"); }); t.appendChild(z); }
+    k.appendChild(t); c.lista.appendChild(k);
   }
 
   /* ── rysowanie ─────────────────────────────────────────────────────────────────────────── */
   function wiersz(e, dzisiaj) {
     var o = opis(e); if (!o) return null;
-    var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), kiedyT;
+    var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), co = el("span", "bmb-rodzaj"), kiedyT;
     li.appendChild(awatar(e.id, e.imie));
     g.appendChild(imie(e.id, e.imie));
-    g.appendChild(d.createTextNode(" · "));
-    if (o.ikona) g.appendChild(ikona(o.ikona));
-    g.appendChild(d.createTextNode(o.tekst));
-    t.appendChild(g);
+    if (o.ikona) co.appendChild(ikona(o.ikona)); else co.appendChild(obraz(STYL_B.ikonaRodzaju(o.typ), 28, null));
+    co.appendChild(d.createTextNode(o.tekst));
+    g.appendChild(d.createTextNode(" ")); g.appendChild(co); t.appendChild(g);   /* spacja dla czytników ekranu; w układzie flex jej nie widać */
+    if (o.odznaki && o.odznaki.length) {
+      var rzad = el("div", "sp-odz");
+      o.odznaki.slice(0, ODZNAK_W_WIERSZU).forEach(function (id) { var m = obraz(ODZNAKI_MALE + id + ".webp", 36, null, nazwaOdznaki(id)); var n = nazwaOdznaki(id); if (n) m.setAttribute("title", n); rzad.appendChild(m); });
+      if (o.ile > Math.min(o.odznaki.length, ODZNAK_W_WIERSZU)) rzad.appendChild(el("span", null, "+" + (o.ile - Math.min(o.odznaki.length, ODZNAK_W_WIERSZU))));
+      t.appendChild(rzad);
+    }
     kiedyT = dzisiaj ? temu(e.kiedy) : godzina(new Date(czasMs(e.kiedy)));
     var miasto = typeof e.miasto === "string" ? e.miasto.trim().slice(0, 40) : "";
     t.appendChild(el("p", "sp-m", [miasto, kiedyT].filter(Boolean).join(" · ")));
     li.appendChild(t);
+    if (o.km) { var p = el("div", "sp-p"); p.appendChild(el("span", "bmb-liczba", o.km)); p.appendChild(el("span", "bmb-jedn", NBSP + "km")); li.appendChild(p); }
     return li;
   }
   function rysujDla() {
     var c = stan.czesc, lista = (stan.dla || []).filter(function (x) { return x && typeof x === "object" && isFinite(czasMs(x.kiedy)); }).slice(0, 3);
     wyczysc(c.dla);
     if (!lista.length) { c.dla.hidden = true; return; }
-    c.dla.appendChild(el("h2", "sp-etykieta", "Dla Ciebie"));
+    c.dla.appendChild(el("h2", "bmb-etykieta", "Dla Ciebie"));
     var ul = el("ul", "sp-wiersze");
     lista.forEach(function (x) {
       var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g");
       li.appendChild(awatar(x.id, x.imie));
-      g.appendChild(imie(x.id, x.imie)); g.appendChild(d.createTextNode(" obserwuje Cię"));
+      g.appendChild(imie(x.id, x.imie)); g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", "obserwuje Cię"));
       t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
       li.appendChild(t); ul.appendChild(li);
     });
@@ -236,13 +303,13 @@
     });
     grupy = grupy.filter(function (g) { return g.wiersze.length; });
     if (!grupy.length) {
-      komunikat(stan.zakres === "obserwowani" ? "Osoby, które obserwujesz, nie mają nic nowego z ostatniego tygodnia." :
-        "W ostatnim tygodniu nikt z profilem publicznym nie dodał treningu.", false, true);
+      if (stan.zakres === "obserwowani") komunikat("Osoby, które obserwujesz, nie mają nic nowego z ostatniego tygodnia.", false, true, "pusty-obserwowani");
+      else komunikat("W ostatnim tygodniu nikt z profilem publicznym nie dodał treningu.", false, true, "pusty-treningi");
       rysujDla(); return;
     }
     grupy.forEach(function (g) {
-      var k = el("section", "sp-kafel"), ul = el("ul", "sp-wiersze");
-      k.appendChild(el("h2", "sp-etykieta", etykietaDnia(g.t)));
+      var k = el("section", "bmb-karta"), ul = el("ul", "sp-wiersze");
+      k.appendChild(el("h2", "bmb-etykieta", etykietaDnia(g.t)));
       g.wiersze.forEach(function (li) { ul.appendChild(li); });
       k.appendChild(ul); c.lista.appendChild(k);
     });
@@ -263,7 +330,7 @@
     });
   }
   function zapamietaj() { stan.dobra[stan.zakres] = { zdarzenia: stan.zdarzenia.slice(), dalej: stan.dalej, dla: stan.dla.slice(), czas: Date.now() }; }
-  /** Bez sieci albo po błędzie: ostatnia dobra lista tego filtra z pamięci karty, z banerem; bez niej zdanie i „Spróbuj jeszcze raz”. */
+  /** Bez sieci albo po błędzie: ostatnia dobra lista tego filtra z pamięci karty, z banerem; bez niej ilustracja, zdanie i „Spróbuj jeszcze raz”. */
   function zZapasu(bezSieci) {
     var z = stan.dobra[stan.zakres];
     if (z) {
@@ -272,7 +339,7 @@
       baner((bezSieci ? "Bez internetu. " : "Nie udało się odświeżyć. ") + "Lista z " + godzina(new Date(z.czas)) + ".");
       return;
     }
-    komunikat(bezSieci ? "Społeczność potrzebuje internetu." : "Nie udało się wczytać Społeczności.", true, false);
+    komunikat(bezSieci ? "Społeczność potrzebuje internetu." : "Nie udało się wczytać Społeczności.", true, false, bezSieci ? "brak-sieci" : null);
   }
   function wczytaj() {
     var nr = ++stan.nr, c = stan.czesc;
@@ -331,5 +398,5 @@
   }
 
   w.BM_SPOL = { start: start, zglos: zglos, ETAPY: ETAPY, ILE: ILE, SWIEZE_MS: SWIEZE_MS, opis: opis, temu: temu, etykietaDnia: etykietaDnia, nazwaOdznaki: nazwaOdznaki,
-    _stan: function () { return stan; } };
+    NAGLOWEK: STYL_B.GRAFIKI + "naglowek.webp", _stan: function () { return stan; } };
 })(window, document);
