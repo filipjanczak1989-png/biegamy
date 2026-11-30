@@ -3107,8 +3107,6 @@ function goToMyProfile() {
 
 function showSection(name) {
   if (name === 'home' && typeof window.odswiezCytatAkcji === 'function') window.odswiezCytatAkcji();   // cytat akcji: wejście na Dziś
-  if (name === 'social') _startSocialBannerRotation();
-  else _stopSocialBannerRotation();
   // Podświetlenie nav — class-based przez window.NAV.setActive (kolory z theme.css; sekcje bez pozycji w nav → null)
   if (window.NAV && NAV.setActive) NAV.setActive({home:'home', forma:'forma', social:'social'}[name] || null);
 
@@ -8241,7 +8239,6 @@ async function loadLogs() {
     await loadCoachMessage();
     await loadTodayTraining();
     _loadTodayMiniChart(); // ⌚ mini-sparkline tempa dzisiejszego treningu (fire-and-forget)
-    loadPendingDuelsBanner(); // banner pending/active duels w "Dziś"
     maybeShowPushPrompt(); // banner push (po 1. zalogowanym treningu, klucz dismiss v2)
     await loadWeekPlan();
     loadRadioBanner(); // baner radia: hit tygodnia (async, fallback do statycznego)
@@ -8264,7 +8261,7 @@ async function loadLogs() {
     if (_zSieci) window._dzisZaladowano = { ts: Date.now(), dzien: DzisOffline.dataLokalna(Date.now()) };   // wznowienie z tła
     await checkNewMessages();
     checkNotifications();
-    if (!window._msgInterval) window._msgInterval = setInterval(() => { checkNewMessages(); checkNotifications(); loadPendingDuelsBanner(); }, 30000);
+    if (!window._msgInterval) window._msgInterval = setInterval(() => { checkNewMessages(); checkNotifications(); }, 30000);
     // Realtime — nowe wiadomości od trenera od razu
     if (!window._realtimeChannel && _athleteId) {
       window._realtimeChannel = sb.channel('messages-' + _athleteId)
@@ -9645,7 +9642,7 @@ document.addEventListener('click', e => {
 // ── SPOŁECZNOŚĆ ────────────────────────────────────────────────────
 
 function switchSocialTab(tab) {
-  ['feed','challenges','clubs','friends','following','find'].forEach(function(t) {
+  ['feed','challenges','friends','following','find'].forEach(function(t) {
     const btn = document.getElementById('stab-' + t);
     const panel = document.getElementById('social-' + t);
     if (btn) { btn.style.background = t===tab?'rgba(var(--accent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--accent)':'var(--muted)'; }
@@ -10408,7 +10405,7 @@ async function loadSocialFeed(compact) {
   //     obcy-publiczny → public_training_logs (tylko osiągi, bez feel/comment/attachment)
   const ownCoachedSet = new Set([ _athleteId, ...coachAthletes.map(function(a){ return a.id; }) ].filter(Boolean));
   const tableIds = Array.from(ownCoachedSet);                                              // pełny wiersz (RLS own/coach)
-  const viewIds  = publicIds.filter(function(id){ return !ownCoachedSet.has(id); }).slice(0, 50); // obcy publiczny → widok
+  const viewIds  = publicIds.filter(function(id){ return !ownCoachedSet.has(id); }); // obcy publiczny → widok; E0 (30.11.2026): wszyscy — obcinanie do 50 przy 80 publicznych gubiło ~30 osób
 
   const [tRes, vRes] = await Promise.all([
     tableIds.length
@@ -10969,8 +10966,6 @@ function loadChallenges() {
       el.innerHTML = html;
     }
     renderWithData();
-    // Po pełnym renderze z danymi — doczep pojedynki na samej górze
-    loadDuelsToContainer();
   });
 }
 
@@ -11217,8 +11212,8 @@ async function loadFriends() {
       ? '<img src="'+safeUrlAttr(a.avatar_url)+'" alt="'+escapeHtml(ini)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent=this.alt">'
       : escapeHtml(ini);
     return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;">'
-      +'<div onclick="location.href=\"profil.html?id='+id+'\"" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;">'+avInner+'</div>'
-      +'<div onclick="location.href=\"profil.html?id='+id+'\"" style="flex:1;cursor:pointer;"><div style="font-size:13px;font-weight:500;">'+nm+'</div></div>'
+      +'<div data-id="'+escapeHtml(id)+'" onclick="openAthleteProfile(this.dataset.id)" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;">'+avInner+'</div>'
+      +'<div data-id="'+escapeHtml(id)+'" onclick="openAthleteProfile(this.dataset.id)" style="flex:1;cursor:pointer;"><div style="font-size:13px;font-weight:500;">'+nm+'</div></div>'
       +(extra||'')
       +'</div>';
   }
@@ -11237,7 +11232,7 @@ async function loadFriends() {
     html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:8px;">Znajomi ('+accepted.length+')</div>';
     html += accepted.map(function(r){
       var oid = r.requester_id===_athleteId?r.addressee_id:r.requester_id;
-      return card(oid,'<svg onclick="location.href=\"profil.html?id='+oid+'\"" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="cursor:pointer;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>');
+      return card(oid,'<svg data-id="'+escapeHtml(oid)+'" onclick="openAthleteProfile(this.dataset.id)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="cursor:pointer;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>');
     }).join('');
   }
   if (pending_out.length) {
@@ -12573,19 +12568,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Obsługa ?duel=athleteId&duel_name=Imię — otwiera modal pojedynku
-const _duelParam = new URLSearchParams(window.location.search).get('duel');
-const _duelNameParam = new URLSearchParams(window.location.search).get('duel_name');
-if (_duelParam) {
-  setTimeout(() => {
-    if (typeof openDuelModal === 'function') {
-      openDuelModal(_duelParam, _duelNameParam || 'Znajomy');
-    }
-    // Wyczyść URL żeby refresh nie otwierał ponownie
-    history.replaceState({}, '', location.pathname);
-  }, 1200);
-}
-
 // Obsługa #log - przewijanie do formularza loga (z kalendarza Plan)
 if (window.location.hash === '#log') {
   setTimeout(() => {
@@ -12741,28 +12723,6 @@ async function toggleVoice(btnId, sender) {
   }
 }
 
-
-// ── ROTACJA BANERA SPOŁECZNOŚCI ───────────────────────────────────
-var _socialBannerIdx = 0;
-var _socialBannerTimer = null;
-const _socialBanners=[{u:'https://filipjanczak1989-png.github.io/biegamy-assets/home-social.jpg',p:'center 20%'},{u:'https://filipjanczak1989-png.github.io/biegamy-assets/banner-1a.jpg',p:'center 20%'},{u:'https://filipjanczak1989-png.github.io/biegamy-assets/banner-1b.jpg',p:'center 30%'},{u:'https://filipjanczak1989-png.github.io/biegamy-assets/banner-3a.jpg',p:'center 20%'},{u:'https://filipjanczak1989-png.github.io/biegamy-assets/banner-3b.jpg',p:'center 25%'},{u:'https://filipjanczak1989-png.github.io/biegamy-assets/ob-s2.jpg',p:'center 20%'},{u:'https://filipjanczak1989-png.github.io/biegamy-assets/ob-s5.jpg',p:'center 25%'}]
-function _startSocialBannerRotation() {
-  if (_socialBannerTimer) return;
-  _socialBannerTimer = setInterval(function() {
-    const img = document.getElementById('social-banner-img');
-    if (!img) return;
-    _socialBannerIdx = (_socialBannerIdx + 1) % _socialBanners.length;
-    img.style.opacity = '0';
-    setTimeout(function() {
-      const b = _socialBanners[_socialBannerIdx];
-      img.src = b.u; img.style.objectPosition = b.p;
-      img.style.opacity = '1';
-    }, 300);
-  }, 4000);
-}
-function _stopSocialBannerRotation() {
-  if (_socialBannerTimer) { clearInterval(_socialBannerTimer); _socialBannerTimer = null; }
-}
 
 // ── DUELS / POJEDYNKI 1v1 ─────────────────────────────────────────
 const DUEL_TYPES = {
@@ -13403,8 +13363,7 @@ window.sendDuelChallenge = sendDuelChallenge;
   <div style="padding:12px 16px 0 16px;">
     <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;">
       <button id="stab-feed" onclick="switchSocialTab('feed')" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
-      <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania<span id="duels-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
-      <button id="stab-clubs" onclick="switchSocialTab('clubs')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Kluby</button>
+      <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania</button>
       <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
       <button id="stab-following" onclick="switchSocialTab('following')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Obserwujesz</button>
       <button id="stab-find" onclick="switchSocialTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Znajdź</button>
@@ -13415,17 +13374,6 @@ window.sendDuelChallenge = sendDuelChallenge;
   </div>
   <div id="social-challenges" style="display:none;padding:0 16px;">
     <div id="challenges-content"></div>
-  </div>
-  <div id="social-clubs" style="display:none;padding:14px 16px;">
-    <div style="text-align:center;padding:32px 16px;border:1px dashed var(--border);border-radius:14px;background:rgba(255,255,255,0.02);">
-      <div style="font-size:42px;margin-bottom:14px;">🏃‍♂️</div>
-      <div style="font-size:14px;font-weight:600;color:var(--fg);margin-bottom:8px;">Kluby biegowe</div>
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.7;letter-spacing:0.04em;">
-        Już wkrótce!<br>
-        Twórz kluby, dołączaj do innych,<br>
-        rywalizujcie w klubowych wyzwaniach.
-      </div>
-    </div>
   </div>
   <div id="social-friends" style="display:none;padding:0 16px;">
     <div id="social-friends-content"><div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;">Ładowanie...</div></div>
