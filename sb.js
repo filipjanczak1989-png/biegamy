@@ -7027,6 +7027,23 @@ window._icuRenderSplits = function (d, el) {
              contentType: shrunk ? 'image/jpeg' : file.type };
   };
 
+  /* MINIATURA ZDJĘCIA PROFILOWEGO (S-B2, 30.11.2026, blizna-426): obok zdjęcia 400 px wgrywamy małą kopię (dłuższy bok 120 px, zwykle 3–5 kB)
+     pod stałą nazwą avatars/<id profilu>.jpg.mini. Czyta ją tablica Społeczności (rpc spolecznosc_tablica oddaje znacznik czasu pliku), więc lista
+     20 osób nie pobiera zdjęć po kilkadziesiąt kB. Nazwa przechodzi przez politykę wgrywania (pierwszy człon = własne id, drugi = jpg), a usunięcie
+     konta kasuje każde avatars/<id>.*. Wołać PO udanym wgraniu zdjęcia, bez czekania: porażka miniatury niczego nie psuje (zostaje kółko z literą).
+     Zwraca true/false, nigdy nie rzuca. Plik większy niż 40 kB po zmniejszeniu (nie-obraz, błąd dekodowania) nie jest wgrywany. */
+  window.AWATAR_MINI = { bok: 120, jakosc: 0.8, limit: 40 * 1024, sciezka: function (id) { return 'avatars/' + id + '.jpg.mini'; } };
+  window.wgrajMiniatureAwatara = async function (athleteId, plik) {
+    try {
+      if (!athleteId || !plik || !/^[0-9a-f-]{36}$/i.test(String(athleteId))) return false;
+      var maly = await window.downscaleImage(plik, window.AWATAR_MINI.bok, window.AWATAR_MINI.jakosc);
+      if (!maly || maly.size > window.AWATAR_MINI.limit) return false;
+      var r = await sb.storage.from('biegamy-assets').upload(window.AWATAR_MINI.sciezka(athleteId), maly,
+        { upsert: true, contentType: maly === plik ? (plik.type || 'image/jpeg') : 'image/jpeg', cacheControl: '31536000' });
+      return !(r && r.error);
+    } catch (e) { return false; }
+  };
+
   window._resolveStorageImgs = function(container, bucket = 'training-screenshots') {
     if (!container) return;
     const els = (container.querySelectorAll ? container.querySelectorAll('[data-sp]') : []); // <img> i <video>

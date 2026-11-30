@@ -3997,6 +3997,7 @@ async function uploadAvatar(input) {
   const path = 'avatars/' + _athleteId + '.' + prep.ext;
   const { error } = await window.storageUploadRetry('biegamy-assets', path, prep.data, {upsert:true, contentType: prep.contentType});
   if (error) { toast('Błąd uploadu: '+error.message); return; }
+  if (window.wgrajMiniatureAwatara) window.wgrajMiniatureAwatara(_athleteId, file);   // S-B2: miniatura dla tablicy Społeczności, bez czekania
   const { data: urlData } = sb.storage.from('biegamy-assets').getPublicUrl(path);
   if (urlData?.publicUrl) {
     const avatarUrl = urlData.publicUrl + '?t=' + Date.now();
@@ -7174,6 +7175,7 @@ async function obFinish() {
         const path = 'avatars/' + _athleteId + '.' + prepAv.ext;
         const { error: upErr } = await window.storageUploadRetry('biegamy-assets', path, prepAv.data, { upsert: true, contentType: prepAv.contentType });
         if (!upErr) {
+          if (window.wgrajMiniatureAwatara) window.wgrajMiniatureAwatara(_athleteId, _obAvatarFile);   // S-B2: miniatura dla tablicy Społeczności
           const { data: urlData } = sb.storage.from('biegamy-assets').getPublicUrl(path);
           if (urlData?.publicUrl) {
             const avatarUrl = urlData.publicUrl + '?t=' + Date.now();
@@ -10360,7 +10362,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = '3fdf1c6e53';
+const SPOL_V = '4a3575eb6e';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {

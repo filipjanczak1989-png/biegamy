@@ -97,8 +97,7 @@ test('(3) wiersz: duże km po prawej, ilustracja rodzaju, nazwa z wielkiej liter
   assert.equal(zKlasa(zapis, 'bmb-liczba')[0].textContent, '10'); assert.equal(obrazy(zapis).length, 0, 'zapis na bieg: ikona liniowa flagi, bez obrazka');
   assert.equal(zKlasa(bieg, 'sp-av')[0].textContent, 'Z', 'kółko z literą zostaje jako zapas do miniatur zdjęć (S-B2)');
   ik.zdarzenie('error'); assert.equal(obrazy(zKlasa(bieg, 'bmb-rodzaj')[0]).length, 0, 'obrazek, który się nie wczytał, znika (tekst zostaje)');
-  assert.doesNotMatch(s.korzen.textContent, /razem|osób|w tym tygodniu/, 'bez liczb tygodnia, dopóki rpc ich nie zwraca');
-  assert.doesNotMatch(MODUL.replace(/\/\*[\s\S]*?\*\//g, ''), /km razem|osób ·/, 'żadnych sum liczonych z bieżącej strony');
+  assert.doesNotMatch(s.korzen.textContent, /razem|osób|w tym tygodniu/, 'bez pola tydzien z bazy nie ma liczb tygodnia (nigdy z bieżącej strony; blizna-426)');
 });
 
 test('(4) odznaki: rząd miniatur z repo (najwyżej 4, potem „+N”), nazwa w alt; identyfikator spoza wzoru nie trafia do adresu', async () => {

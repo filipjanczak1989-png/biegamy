@@ -1518,6 +1518,7 @@ async function uploadAvatar(input) {
   const path = `avatars/${_myId}.${prep.ext}`;
   const { error: upErr } = await sb.storage.from('biegamy-assets').upload(path, prep.data, { upsert: true, contentType: prep.contentType });
   if (upErr) { showToast('Błąd uploadu: ' + upErr.message); return; }
+  if (window.wgrajMiniatureAwatara) window.wgrajMiniatureAwatara(_myId, file);   // S-B2: miniatura dla tablicy Społeczności, bez czekania
   const { data: urlData } = sb.storage.from('biegamy-assets').getPublicUrl(path);
   const avatarUrl = urlData.publicUrl + '?t=' + Date.now();
   await sb.from('athletes').update({ avatar_url: avatarUrl }).eq('id', _myId);

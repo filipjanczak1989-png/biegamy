@@ -1,4 +1,4 @@
--- Testy 20261234_spolecznosc_tablica.sql (tablica Społeczności, E1 przebudowy) i reguły odznak w kaflu. Jedna transakcja (repeatable read), zawsze wycofana
+-- Testy tablicy Społeczności: 20261234 (E1) + 20261235 (S-B2: suma tygodnia i miniatury zdjęć) i reguły odznak w kaflu. Jedna transakcja (repeatable read), zawsze wycofana
 -- (runner: tools/spolecznosc-tablica-test.sh). Konta: pięć istniejących profili bez aktywnego zapisu na bieg; w transakcji dostają zmyślone imiona,
 -- miasta, treningi, zapisy, odznaki i obserwacje. Prawdziwe zdarzenia z 7 dni zostają w bazie: sprawdzamy wpisy testowe (najnowsze, sekundy przed
 -- now()), kształt KAŻDEGO zdarzenia i kursor na całej liście.
@@ -39,9 +39,10 @@ declare
   v uuid; a uuid; b uuid; c uuid; d uuid; v_u uuid; a_u uuid; b_u uuid; c_u uuid; d_u uuid;
   bo uuid; bs uuid; nr int; r1 jsonb; r2 jsonb; r3 jsonb; e jsonb; tekst text; t timestamptz; przed timestamptz; pk text; strony int := 0;
   klucze text[] := '{}'; poprz timestamptz; oczek text; nr_s int; g_s int; p oid := to_regprocedure('public.spolecznosc_tablica(timestamptz, text, integer, text)');
-  POLA_TRENING constant text := 'id,imie,kiedy,klucz,km,miasto,rodzaj,typ';
-  POLA_BIEG constant text := 'bieg,id,imie,kiedy,klucz,km,miasto,rodzaj,slug';
-  POLA_ODZNAKI constant text := 'id,ile,imie,kiedy,klucz,miasto,odznaki,rodzaj';
+  POLA_TRENING constant text := 'awatar,id,imie,kiedy,klucz,km,miasto,rodzaj,typ';
+  POLA_BIEG constant text := 'awatar,bieg,id,imie,kiedy,klucz,km,miasto,rodzaj,slug';
+  POLA_ODZNAKI constant text := 'awatar,id,ile,imie,kiedy,klucz,miasto,odznaki,rodzaj';
+  rb jsonb; mini text; wersja bigint; a_n int; a_km numeric;
 begin
   if p is null then raise exception 'FAIL 0: brak funkcji spolecznosc_tablica() (bez wdrożenia: SPT_Z_MIGRACJA=1)'; end if;
   select array_agg(id order by created_at), array_agg(user_id order by created_at) into ids, uids
@@ -133,7 +134,7 @@ begin
   n := n + 10;
 
   -- 2. kształt: pola wyniku i KAŻDEGO zdarzenia (także prawdziwych), nic z nazwiska, adresu, prywatnych, zapisów, dzieci ani organizatora
-  if pg_temp.spt_klucze(r1) <> 'dalej,dla_ciebie,zdarzenia' then raise exception 'FAIL 2a: pola wyniku %', pg_temp.spt_klucze(r1); end if;
+  if pg_temp.spt_klucze(r1) <> 'dalej,dla_ciebie,tydzien,zdarzenia' then raise exception 'FAIL 2a: pola wyniku %', pg_temp.spt_klucze(r1); end if;
   for e in select x from jsonb_array_elements(r1->'zdarzenia') x loop
     select case e->>'rodzaj' when 'trening' then POLA_TRENING when 'zapis' then POLA_BIEG when 'ukonczenie' then POLA_BIEG when 'odznaki' then POLA_ODZNAKI end into oczek;
     if pg_temp.spt_klucze(e) is distinct from oczek then
@@ -186,7 +187,7 @@ begin
     raise exception 'FAIL 6a: brak A w „dla Ciebie”: %', r1->'dla_ciebie'; end if;
   if r1->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', c)) or r1->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', b))
      or jsonb_array_length(r1->'dla_ciebie') > 3 then raise exception 'FAIL 6b: prywatny, stary albo za dużo w „dla Ciebie”'; end if;
-  if exists (select 1 from jsonb_array_elements(r1->'dla_ciebie') x where pg_temp.spt_klucze(x) <> 'id,imie,kiedy,rodzaj') then raise exception 'FAIL 6c: pola „dla Ciebie”'; end if;
+  if exists (select 1 from jsonb_array_elements(r1->'dla_ciebie') x where pg_temp.spt_klucze(x) <> 'awatar,id,imie,kiedy,rodzaj') then raise exception 'FAIL 6c: pola „dla Ciebie”'; end if;
   if pg_temp.spt_jako(d_u)->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', a, 'kiedy', now() - interval '3 seconds')) then raise exception 'FAIL 6d: cudza obserwacja w „dla Ciebie”'; end if;
   if jsonb_typeof(pg_temp.spt_jako(v_u, now(), null, 5)->'dla_ciebie') <> 'null' then raise exception 'FAIL 6e: „dla Ciebie” na dalszej stronie'; end if;
   n := n + 5;
@@ -244,6 +245,75 @@ begin
   if jsonb_array_length(pg_temp.spt_jako(v_u, null, null, 0)->'zdarzenia') <> 1 or jsonb_array_length(pg_temp.spt_jako(v_u, null, null, 500)->'zdarzenia') > 50 then
     raise exception 'FAIL 8j: p_ile poza 1–50'; end if;
   n := n + 11;
+
+  -- 11. (20261235) tydzień: te same osoby co zdarzenia PLUS własne; prywatni nie; odpoczynek, wpisy odznak, przyszłość i starsze niż 7 dni nie;
+  --     tylko pierwsza strona; „obserwowani” zawęża. Prawdziwe dane zostają w bazie, więc liczymy różnicą.
+  rb := pg_temp.spt_jako(v_u);
+  if pg_temp.spt_klucze(rb->'tydzien') <> 'km,odznak,osob,treningow' then raise exception 'FAIL 11a: pola tygodnia %', pg_temp.spt_klucze(rb->'tydzien'); end if;
+  update public.athletes set is_public = false where id = a;
+  r2 := pg_temp.spt_jako(v_u);
+  update public.athletes set is_public = true where id = a;
+  -- A w oknie (testowe: wybieganie 8,2, siłownia bez km, spokojny 6,0 sprzed 6 dni 23 h, 3 remisowe; plus prawdziwe treningi tego konta): liczone osobnym zapytaniem
+  select count(*), coalesce(sum(l.distance_km) filter (where l.distance_km > 0 and (public.is_run_type(l.training_type) or lower(btrim(l.training_type)) in ('spacer', 'marsz', 'nordic walking'))), 0) into a_n, a_km from public.training_logs l
+   where l.athlete_id = a and l.logged_at > now() - interval '7 days' and l.logged_at <= now() and l.training_type is not null
+     and l.training_type not like '\_\_badge\_\_%' and lower(btrim(l.training_type)) <> 'odpoczynek';
+  if a_n < 6 then raise exception 'FAIL 11b: A ma w oknie % treningów (testowych jest 6)', a_n; end if;
+  if (rb->'tydzien'->>'treningow')::int - (r2->'tydzien'->>'treningow')::int <> a_n or (rb->'tydzien'->>'osob')::int - (r2->'tydzien'->>'osob')::int <> 1
+     or abs((rb->'tydzien'->>'km')::numeric - (r2->'tydzien'->>'km')::numeric - a_km) > 0.11 then
+    raise exception 'FAIL 11b: tydzień bez A: % → % (odpoczynek, wpis odznaki, przyszłość albo 8 dni policzone? prywatny dalej w sumie?)', rb->'tydzien', r2->'tydzien'; end if;
+  if (rb->'tydzien'->>'odznak')::int - (r2->'tydzien'->>'odznak')::int <> 4 then
+    raise exception 'FAIL 11c: odznaki tygodnia A: % (sponsor, Pionier albo odznaka biegu policzone?)', (rb->'tydzien'->>'odznak')::int - (r2->'tydzien'->>'odznak')::int; end if;
+  -- własne wchodzą do sumy także przy profilu prywatnym; dla innych prywatny V znika z sumy
+  r3 := pg_temp.spt_jako(d_u);
+  update public.athletes set is_public = false where id = v;
+  if pg_temp.spt_jako(v_u)->'tydzien' <> rb->'tydzien' then raise exception 'FAIL 11d: własne treningi przy profilu prywatnym wypadły z sumy'; end if;
+  if (r3->'tydzien'->>'treningow')::int - (pg_temp.spt_jako(d_u)->'tydzien'->>'treningow')::int <> 1 then raise exception 'FAIL 11e: prywatny V dalej w cudzej sumie'; end if;
+  update public.athletes set is_public = true where id = v;
+  -- własny nowy trening od razu w sumie (wyzwalacz nie pozwala przesuwać cudzych wpisów w czasie, więc dokładamy wpis)
+  insert into public.training_logs (athlete_id, distance_km, duration, training_type, logged_at, source) values (v, 3.3, '20:00', 'Spokojny', now() - interval '900 milliseconds', 'manual');
+  r3 := pg_temp.spt_jako(v_u);
+  if (r3->'tydzien'->>'treningow')::int - (rb->'tydzien'->>'treningow')::int <> 1 or abs((r3->'tydzien'->>'km')::numeric - (rb->'tydzien'->>'km')::numeric - 3.3) > 0.11
+     or (r3->'tydzien'->>'osob')::int <> (rb->'tydzien'->>'osob')::int then raise exception 'FAIL 11f: własny trening V nie wszedł do sumy: % → %', rb->'tydzien', r3->'tydzien'; end if;
+  if jsonb_typeof(pg_temp.spt_jako(v_u, now(), null, 5)->'tydzien') <> 'null' then raise exception 'FAIL 11g: tydzień na dalszej stronie'; end if;
+  -- km razem tylko na nogach: długi rower, pływanie i siłownia z km dokładają treningi, ale nie kilometry; spacer, marsz i nordic walking dokładają km
+  insert into public.training_logs (athlete_id, distance_km, duration, training_type, logged_at, source) values
+    (a, 80.0, '3:00:00', 'Rower', now() - interval '700 milliseconds', 'manual'), (a, 2.5, '50:00', 'Pływanie', now() - interval '710 milliseconds', 'manual'),
+    (a, 4.0, '40:00', 'Siłownia', now() - interval '720 milliseconds', 'manual'), (a, 9.0, '60:00', 'Zastępczy', now() - interval '730 milliseconds', 'manual');
+  r2 := pg_temp.spt_jako(v_u);
+  if (r2->'tydzien'->>'km')::numeric <> (r3->'tydzien'->>'km')::numeric or (r2->'tydzien'->>'treningow')::int - (r3->'tydzien'->>'treningow')::int <> 4 then
+    raise exception 'FAIL 11j: rower, pływanie, siłownia albo „zastępczy” w km razem: % → %', r3->'tydzien', r2->'tydzien'; end if;
+  insert into public.training_logs (athlete_id, distance_km, duration, training_type, logged_at, source) values
+    (a, 3.0, '35:00', 'Spacer', now() - interval '740 milliseconds', 'manual'), (a, 2.0, '25:00', ' nordic walking ', now() - interval '750 milliseconds', 'manual'),
+    (a, 1.5, '20:00', 'Marsz', now() - interval '760 milliseconds', 'manual'), (a, 5.0, '25:00', 'Tempo', now() - interval '770 milliseconds', 'manual');
+  if abs((pg_temp.spt_jako(v_u)->'tydzien'->>'km')::numeric - (r2->'tydzien'->>'km')::numeric - 11.5) > 0.11 then
+    raise exception 'FAIL 11k: spacer, nordic walking, marsz i bieg tempowy powinny dodać 11,5 km: % → %', r2->'tydzien'->>'km', pg_temp.spt_jako(v_u)->'tydzien'->>'km'; end if;
+  r2 := pg_temp.spt_jako(v_u, null, null, 50, 'obserwowani');
+  delete from public.follows where follower_id = v and following_id = a;
+  r3 := pg_temp.spt_jako(v_u, null, null, 50, 'obserwowani');
+  if (r2->'tydzien'->>'treningow')::int - (r3->'tydzien'->>'treningow')::int <> a_n + 8 or (r2->'tydzien'->>'osob')::int - (r3->'tydzien'->>'osob')::int <> 1 then
+    raise exception 'FAIL 11h: tydzień „obserwowanych” nie zawęża do obserwowanych: % → %', r2->'tydzien', r3->'tydzien'; end if;
+  if (r2->'tydzien'->>'treningow')::int >= (pg_temp.spt_jako(v_u)->'tydzien'->>'treningow')::int then raise exception 'FAIL 11i: „obserwowani” liczą wszystkich'; end if;
+  insert into public.follows (follower_id, following_id, created_at) values (v, a, now() - interval '1 hour');
+  n := n + 11;
+
+  -- 12. (20261235) miniatura zdjęcia: znacznik czasu pliku avatars/<id>.jpg.mini albo null; inna nazwa się nie liczy; także w „dla Ciebie”
+  mini := 'avatars/' || a::text || '.jpg.mini';
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = mini) then
+    insert into storage.objects (bucket_id, name) values ('biegamy-assets', mini);
+  end if;
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = 'avatars/' || d::text || '.mini.jpg') then
+    insert into storage.objects (bucket_id, name) values ('biegamy-assets', 'avatars/' || d::text || '.mini.jpg');
+  end if;
+  select extract(epoch from max(o.updated_at))::bigint into wersja from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = mini;
+  r2 := pg_temp.spt_jako(v_u);
+  if wersja is null or exists (select 1 from jsonb_array_elements(pg_temp.spt_ich(r2, a)) x where (x->>'awatar')::bigint is distinct from wersja) or jsonb_array_length(pg_temp.spt_ich(r2, a)) = 0 then
+    raise exception 'FAIL 12a: awatar A w zdarzeniach inny niż znacznik pliku %', wersja; end if;
+  if exists (select 1 from jsonb_array_elements(pg_temp.spt_ich(r2, d)) x
+              where (x->>'awatar')::bigint is distinct from (select extract(epoch from max(o.updated_at))::bigint from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = 'avatars/' || d::text || '.jpg.mini')) then
+    raise exception 'FAIL 12b: awatar D z pliku o innej nazwie'; end if;
+  if not (r2->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', a, 'awatar', wersja))) then raise exception 'FAIL 12c: awatar w „dla Ciebie”: %', r2->'dla_ciebie'; end if;
+  if r2::text ~ 'jpg\.mini|storage|biegamy-assets' then raise exception 'FAIL 12d: w wyniku jest adres albo nazwa pliku (ma być sama liczba)'; end if;
+  n := n + 4;
 
   -- 9. gość odrzucony; bez konta w żądaniu = null; pomocniki zamknięte; ustawienia funkcji
   perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';

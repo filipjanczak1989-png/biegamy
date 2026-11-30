@@ -9,7 +9,9 @@
    BEZ SIECI: ostatnia dobra lista z pamięci karty (zmienna modułu, nic w pamięci telefonu), oznaczona godziną; bez niej ilustracja, zdanie i „Spróbuj jeszcze raz”.
    BŁĄD: zdanie po polsku + client_errors kind 'spolecznosc-tablica' (etap, raz na załadowanie strony; bez sieci nie zgłaszamy).
    Bez czasowników z rodzajem („Zuzanna · Wybieganie”, „zapis na …”, „… ukończony”, „obserwuje Cię”): płci w danych tablicy nie ma.
-   Liczb tygodnia („412 km razem”) tu NIE MA: rpc ich jeszcze nie zwraca (S-B2), a suma z bieżącej strony udawałaby tydzień. */
+   S-B2 (blizna-426, migracja 20261235): kafel „w tym tygodniu” z pola tydzien (km razem, osoby, treningi, odznaki; liczy baza, nigdy bieżąca strona;
+   bez pola kafla nie ma) i miniatura zdjęcia na kółku z literą (pole awatar = znacznik czasu pliku avatars/<id>.jpg.mini; adres składany tu z UUID,
+   przez safeUrlAttr; bez pola, bez sieci albo po błędzie obrazka zostaje litera). */
 (function (w, d) {
   "use strict";
   if (w.BM_SPOL) return;
@@ -71,7 +73,7 @@
   };
 
   var stan = { korzen: null, sb: null, zakres: "wszyscy", nr: 0, wToku: false, starszeWToku: false, wczytano: 0,
-    zdarzenia: [], dalej: null, dla: [], dobra: {}, uiOk: false, czesc: {} };
+    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {} };
 
   /* ── pomocniki ─────────────────────────────────────────────────────────────────────────── */
   function el(tag, klasa, tekst) { var e = d.createElement(tag); if (klasa) e.className = klasa; if (tekst != null) e.textContent = String(tekst); return e; }
@@ -131,11 +133,22 @@
     i.addEventListener("error", function () { if (i.parentNode) i.parentNode.removeChild(i); });
     return i;
   }
-  /* Kółko z literą: zapas, dopóki tablica nie zwraca miniatur zdjęć (S-B2). */
-  function awatar(id, imie) {
+  /** Adres miniatury zdjęcia: tylko UUID i dodatnia liczba z bazy, kubełek publiczny, przez safeUrlAttr strony; inaczej "". */
+  function adresMiniatury(id, wersja) {
+    var v = Number(wersja);
+    try {
+      if (!RE_UUID.test(String(id || "")) || !(isFinite(v) && v > 0) || Math.floor(v) !== v) return "";
+      var u = stan.sb.storage.from("biegamy-assets").getPublicUrl("avatars/" + String(id).toLowerCase() + ".jpg.mini");
+      var adres = u && u.data && typeof u.data.publicUrl === "string" ? u.data.publicUrl + "?v=" + v : "";
+      return adres && typeof w.safeUrlAttr === "function" ? (w.safeUrlAttr(adres) ? adres : "") : "";
+    } catch (e) { return ""; }
+  }
+  /* Kółko z literą; na nim miniatura zdjęcia, gdy baza ją zna. Litera zostaje pod spodem jako zapas. */
+  function awatar(id, imie, wersja) {
     var s = String(id || ""), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
     var znak = (Array.from ? Array.from(imieTekst(imie))[0] : imieTekst(imie).charAt(0)) || "?";
     var a = el("span", "sp-av", znak.toUpperCase()); a.style.background = AWATARY[h % AWATARY.length]; a.setAttribute("aria-hidden", "true");
+    var mini = adresMiniatury(id, wersja); if (mini) a.appendChild(obraz(mini, 40, null));
     return a;
   }
   /** Imię: link do profilu tylko z poprawnym UUID z bazy, inaczej sam tekst. */
@@ -176,7 +189,10 @@
     "#spol-nowa .sp-wiersze{list-style:none;margin:0;padding:0}" +
     "#spol-nowa .sp-w{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--bmb-kreska)}" +
     "#spol-nowa .sp-w:first-child{border-top:0}" +
-    "#spol-nowa .sp-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    "#spol-nowa .sp-tydz .bmb-liczba{font-size:44px}" +
+    "#spol-nowa .sp-tydz-o{margin:6px 0 0;color:var(--bmb-tekst);font:400 14px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-t{flex:1;min-width:0}" +
     "#spol-nowa .sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0;overflow-wrap:anywhere}" +
     "#spol-nowa .sp-imie{color:var(--bmb-mocny);font:700 15px/1.3 'DM Sans',sans-serif;text-decoration:none}" +
@@ -217,6 +233,7 @@
       c.filtr.appendChild(p[1]);
     });
     c.baner = el("div", "sp-baner"); c.baner.hidden = true; c.baner.setAttribute("role", "status");
+    c.tydz = el("section", "bmb-karta sp-tydz"); c.tydz.hidden = true;
     c.dla = el("section", "bmb-karta sp-dla"); c.dla.hidden = true;
     c.lista = el("div", "sp-lista");
     c.starsze = el("button", "bmb-przycisk sp-starsze", "Pokaż starsze"); c.starsze.setAttribute("type", "button"); c.starsze.hidden = true;
@@ -224,7 +241,7 @@
     c.koniec = el("div", "sp-koniec"); c.koniec.hidden = true;
     c.koniec.appendChild(obraz(STYL_B.GRAFIKI + "koniec.webp", 96, "bmb-ilu")); c.koniec.appendChild(el("p", null, "To wszystko z ostatniego tygodnia."));
     c.bladStarszych = el("p", "sp-koniec", "Nie udało się wczytać starszych. Spróbuj jeszcze raz."); c.bladStarszych.hidden = true; c.bladStarszych.setAttribute("role", "status");
-    [c.tlo, c.filtr, c.baner, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
+    [c.tlo, c.filtr, c.baner, c.tydz, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
     stan.uiOk = true;
     filtr();
   }
@@ -234,7 +251,7 @@
   }
   function szkielet() {
     var c = stan.czesc, k = el("section", "bmb-karta");
-    wyczysc(c.lista); c.baner.hidden = true; c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true;
+    wyczysc(c.lista); c.baner.hidden = true; c.tydz.hidden = true; c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true;
     k.appendChild(el("span", "sp-szk")); k.appendChild(el("span", "sp-szk k")); k.appendChild(el("span", "sp-szk")); k.appendChild(el("span", "sp-ukryte", "Wczytuję…"));
     c.lista.appendChild(k);
   }
@@ -247,7 +264,7 @@
   /** Pusty stan albo błąd: ilustracja (gdy podana), zdanie i najwyżej jedna akcja. */
   function komunikat(tekst, zPonowieniem, doZnajdz, grafika) {
     var c = stan.czesc, k = el("section", "bmb-karta sp-pusty"), t = el("div", "sp-t");
-    wyczysc(c.lista); c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true; c.baner.hidden = true;
+    wyczysc(c.lista); c.tydz.hidden = true; c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true; c.baner.hidden = true;
     if (grafika) k.appendChild(obraz(STYL_B.GRAFIKI + grafika + ".webp", 96, "bmb-ilu"));
     t.appendChild(el("p", "sp-tekst", tekst));
     if (zPonowieniem) { var p = el("button", "bmb-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); }); t.appendChild(p); }
@@ -259,7 +276,7 @@
   function wiersz(e, dzisiaj) {
     var o = opis(e); if (!o) return null;
     var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), co = el("span", "bmb-rodzaj"), kiedyT;
-    li.appendChild(awatar(e.id, e.imie));
+    li.appendChild(awatar(e.id, e.imie, e.awatar));
     g.appendChild(imie(e.id, e.imie));
     if (o.ikona) co.appendChild(ikona(o.ikona)); else co.appendChild(obraz(STYL_B.ikonaRodzaju(o.typ), 28, null));
     co.appendChild(d.createTextNode(o.tekst));
@@ -277,6 +294,19 @@
     if (o.km) { var p = el("div", "sp-p"); p.appendChild(el("span", "bmb-liczba", o.km)); p.appendChild(el("span", "bmb-jedn", NBSP + "km")); li.appendChild(p); }
     return li;
   }
+  /** Kafel tygodnia: tylko z pola tydzien z bazy (liczby całkowite ≥ 0, co najmniej jedna osoba); inaczej schowany. Suma km bez miejsc po przecinku (kmSuma). */
+  function rysujTydzien() {
+    var c = stan.czesc, t = stan.tydz, liczba = function (x) { var n = Number(x); return isFinite(n) && n >= 0 ? Math.floor(n) : -1; };
+    wyczysc(c.tydz);
+    var osob = t && typeof t === "object" ? liczba(t.osob) : -1, tren = osob > 0 ? liczba(t.treningow) : -1, odzn = osob > 0 ? liczba(t.odznak) : -1, kmR = osob > 0 ? Number(t.km) : NaN;
+    if (!(osob > 0) || tren < 0 || !isFinite(kmR) || kmR < 0) { c.tydz.hidden = true; return; }
+    c.tydz.appendChild(el("h2", "bmb-etykieta", stan.zakres === "obserwowani" ? "Obserwowani w tym tygodniu" : "Społeczność w tym tygodniu"));
+    var p = el("p", "sp-tydz-km"); p.appendChild(el("span", "bmb-liczba", w.BM_DZIS.kmSuma(kmR))); p.appendChild(el("span", "bmb-jedn", NBSP + "km razem")); c.tydz.appendChild(p);
+    var czesci = [osob + " " + odmiana(osob, "osoba", "osoby", "osób"), tren + " " + odmiana(tren, "trening", "treningi", "treningów")];
+    if (odzn > 0) czesci.push(odzn + " " + odmiana(odzn, "odznaka", "odznaki", "odznak"));
+    c.tydz.appendChild(el("p", "sp-tydz-o", czesci.join(" · ")));
+    c.tydz.hidden = false;
+  }
   function rysujDla() {
     var c = stan.czesc, lista = (stan.dla || []).filter(function (x) { return x && typeof x === "object" && isFinite(czasMs(x.kiedy)); }).slice(0, 3);
     wyczysc(c.dla);
@@ -285,7 +315,7 @@
     var ul = el("ul", "sp-wiersze");
     lista.forEach(function (x) {
       var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g");
-      li.appendChild(awatar(x.id, x.imie));
+      li.appendChild(awatar(x.id, x.imie, x.awatar));
       g.appendChild(imie(x.id, x.imie)); g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", "obserwuje Cię"));
       t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
       li.appendChild(t); ul.appendChild(li);
@@ -295,7 +325,7 @@
   function rysuj() {
     var c = stan.czesc, grupy = [], ostatnia = null, dzis = kluczDnia(new Date());
     wyczysc(c.lista); c.bladStarszych.hidden = true;
-    rysujDla();
+    rysujTydzien(); rysujDla();
     stan.zdarzenia.forEach(function (e) {
       var t = new Date(czasMs(e.kiedy)), k = kluczDnia(t);
       if (!ostatnia || ostatnia.k !== k) { ostatnia = { k: k, t: t, wiersze: [] }; grupy.push(ostatnia); }
@@ -305,7 +335,7 @@
     if (!grupy.length) {
       if (stan.zakres === "obserwowani") komunikat("Osoby, które obserwujesz, nie mają nic nowego z ostatniego tygodnia.", false, true, "pusty-obserwowani");
       else komunikat("W ostatnim tygodniu nikt z profilem publicznym nie dodał treningu.", false, true, "pusty-treningi");
-      rysujDla(); return;
+      rysujTydzien(); rysujDla(); return;
     }
     grupy.forEach(function (g) {
       var k = el("section", "bmb-karta"), ul = el("ul", "sp-wiersze");
@@ -329,12 +359,12 @@
       }, function () { clearTimeout(limit); zle({ siec: true }); });
     });
   }
-  function zapamietaj() { stan.dobra[stan.zakres] = { zdarzenia: stan.zdarzenia.slice(), dalej: stan.dalej, dla: stan.dla.slice(), czas: Date.now() }; }
+  function zapamietaj() { stan.dobra[stan.zakres] = { zdarzenia: stan.zdarzenia.slice(), dalej: stan.dalej, dla: stan.dla.slice(), tydz: stan.tydz, czas: Date.now() }; }
   /** Bez sieci albo po błędzie: ostatnia dobra lista tego filtra z pamięci karty, z banerem; bez niej ilustracja, zdanie i „Spróbuj jeszcze raz”. */
   function zZapasu(bezSieci) {
     var z = stan.dobra[stan.zakres];
     if (z) {
-      stan.zdarzenia = z.zdarzenia.slice(); stan.dalej = z.dalej; stan.dla = z.dla.slice(); rysuj();
+      stan.zdarzenia = z.zdarzenia.slice(); stan.dalej = z.dalej; stan.dla = z.dla.slice(); stan.tydz = z.tydz || null; rysuj();
       if (bezSieci) stan.czesc.starsze.hidden = true;
       baner((bezSieci ? "Bez internetu. " : "Nie udało się odświeżyć. ") + "Lista z " + godzina(new Date(z.czas)) + ".");
       return;
@@ -352,6 +382,7 @@
       if (!poprawne(dane)) { zglos("ksztalt"); zZapasu(false); return; }
       stan.zdarzenia = dane.zdarzenia.filter(poprawneZdarzenie); stan.dalej = dane.dalej || null;
       stan.dla = Array.isArray(dane.dla_ciebie) ? dane.dla_ciebie : [];
+      stan.tydz = dane.tydzien && typeof dane.tydzien === "object" ? dane.tydzien : null;
       stan.wczytano = Date.now(); zapamietaj(); rysuj();
     }, function (e) {
       if (nr !== stan.nr) return;
@@ -380,7 +411,7 @@
   function zmienZakres(z) {
     if (z !== "wszyscy" && z !== "obserwowani") return Promise.resolve();
     if (z === stan.zakres && (stan.wToku || stan.wczytano)) return Promise.resolve();
-    stan.zakres = z; stan.zdarzenia = []; stan.dalej = null; stan.dla = []; stan.wczytano = 0; filtr();
+    stan.zakres = z; stan.zdarzenia = []; stan.dalej = null; stan.dla = []; stan.tydz = null; stan.wczytano = 0; filtr();
     return wczytaj();
   }
 
