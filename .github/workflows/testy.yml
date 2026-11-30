@@ -19,6 +19,14 @@
 # !! ZERO ZALEŻNOŚCI DO ZAINSTALOWANIA. Zestaw stoi na `node:test` i `node:vm`,
 #    repo nie ma package.json i to jest zaleta — nie ma `npm ci`, nie ma cache,
 #    nie ma czego zepsuć przy pierwszym uruchomieniu za pół roku.
+#
+# !! WYNIK Z LAPTOPA BEZ PRZEGLĄDARKI (blizna-421, 30.11.2026). Pełna suita idzie tu, nie na laptopie
+#    (3,8 GB RAM). Ten workflow działa na KAŻDY push, także gałęzi roboczych, więc osobny workflow „na gałęzie”
+#    by go dublował. Logi kroków wymagają tokenu nawet w repo publicznym, adnotacje nie: krok „Podsumowanie”
+#    wystawia listę czerwonych testów (tools/ci-czerwone.mjs) jako adnotację „Czerwone testy (N)”, a
+#    `tools/ci-wynik.sh <gałąź>` czyta ją z API i mówi: zielone / czerwone / w toku.
+#    Nowszy push na tę samą gałąź roboczą przerywa starszy przebieg; na main przebiegi idą wszystkie.
+#    Nic nie wdraża i nic nie pisze do repo: tylko odczyt, bez sekretów.
 name: testy
 
 on:
@@ -28,9 +36,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   testy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -40,9 +53,10 @@ jobs:
 
       # `node --test <katalog>` wysypuje sie na MODULE_NOT_FOUND w Node 24.12
       # (zmierzone lokalnie 15.08.2026) — dlatego jawny wzorzec plikow.
+      # Dwa reportery: spec do logu (jak dotąd) i lista samych czerwonych do pliku (adnotacja w „Podsumowaniu”).
       - name: Uruchom zestaw
         id: uruchom
-        run: node --test tests/*.test.js
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/ci-czerwone.mjs --test-reporter-destination=czerwone.txt tests/*.test.js
 
       # !! DRUGI ZESTAW, WPIETY 25.08.2026. `js/generator-planu.js` ma wbudowany
       #    self-test (~526 asercji) odpalany przez `node js/generator-planu.js`
@@ -68,6 +82,22 @@ jobs:
       - name: Podsumowanie
         if: always()
         run: |
+          # lista czerwonych → jedna adnotacja (publiczna w API) i lista w podsumowaniu; najwyżej 60 pozycji w adnotacji
+          if [ -s czerwone.txt ]; then
+            N=$(wc -l < czerwone.txt)
+            L=$(head -n 60 czerwone.txt | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+            if [ "$N" -gt 60 ]; then L="${L}…i jeszcze $((N - 60))"; fi
+            echo "::error title=Czerwone testy ($N)::${L}"
+            echo "### Czerwone testy ($N)" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            sed 's/^/- /' czerwone.txt >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ steps.uruchom.outcome }}" = "failure" ]; then
+            echo "::error title=Czerwone testy (?)::Zestaw padł, a lista czerwonych jest pusta (np. błąd reportera): szczegóły w logu kroku."
+          fi
+          if [ "${{ steps.silnik.outcome }}" = "failure" ]; then
+            echo "::error title=Silnik generatora::node js/generator-planu.js padł: szczegóły w logu kroku."
+          fi
           if [ "${{ steps.silnik.outcome }}" = "failure" ]; then
             echo "### ❌ Self-test silnika generatora padł" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
