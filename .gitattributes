@@ -1,21 +1,43 @@
-# ⚠️ PLIKI VENDOROWANE MUSZĄ BYĆ BAJT W BAJT TAKIE JAK ŹRÓDŁO.
-# `core.autocrlf=true` (domyślne na Windows) zamienia LF na CRLF przy checkoucie
-# plików uznanych za tekst. Dla vendora znaczyłoby to, że świeży klon ma INNĄ
-# sumę kontrolną niż plik z CDN — `tools/bramka-cdn.js` świeciłby na czerwono
-# lokalnie i na zielono w CI (Linux, autocrlf domyślnie wyłączony), czyli
-# dokładnie ta klasa rozjazdu, którą bramki mają wykrywać.
-# `-text` wyłącza jakąkolwiek konwersję.
-vendor/** -text
+# KOŃCE LINII (blizna-420, 30.11.2026): w repo i NA DYSKU zawsze LF, niezależnie od core.autocrlf.
+# Na Windowsie git ma core.autocrlf=true (z instalatora): bez tej reguły każdy nowy worktree dostawał CRLF,
+# a testy czytające pliki (migracje, moduły) padały lokalnie i przechodziły na CI (Linux). Atrybut eol
+# na pliku wygrywa z core.autocrlf, a text=auto zostawia rozpoznawanie tekstu i binariów gitowi.
+* text=auto eol=lf
 
-# Migawka funkcji/triggerow zrzucana z bazy przez tools/funkcje-bazy.js.
-# Narzedzie pisze LF; `core.autocrlf=true` zamienialoby je na CRLF przy
-# checkoucie, wiec po swiezym klonie na Windows KAZDY z 53 plikow pokazywalby
-# sie jako zmieniony przy nastepnym `--zrzut` — staly falszywy sygnal, ktory
-# szybko uczy ignorowac wynik narzedzia.
-# (Sama SUMA jest na to odporna: normalizacja zwija `\s+`, wiec `` znika.
-#  Chodzi wylacznie o czystosc diffu.)
+# Binaria jawnie (bez zamiany końców linii i bez diffu tekstowego), także typy, których jeszcze nie ma.
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.avif binary
+*.heic binary
+*.ico binary
+*.bmp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.mp3 binary
+*.m4a binary
+*.ogg binary
+*.wav binary
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.pdf binary
+*.glb binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.wasm binary
+
+# Bajt w bajt (stoją NA KOŃCU, bo późniejsza reguła wygrywa):
+# vendor — pliki z CDN muszą mieć tę samą sumę co oryginał (tools/bramka-cdn.js);
+# migawka funkcji i RLS — tools/funkcje-bazy.js pisze ją tak, jak zrzuca z bazy;
+# tests/_dane/logo — prawdziwe pliki do testu logo (blizna-191), także celowo zepsute (zly-tekst.png, zly.pdf).
+vendor/** -text
 supabase/schema/funkcje/** -text
 supabase/schema/rls/** -text
-
-# Prawdziwe pliki do testu logo (blizna-191): bajt w bajt, bez zamiany końców linii.
 tests/_dane/logo/** -text
