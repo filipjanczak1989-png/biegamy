@@ -3218,7 +3218,7 @@ function showSection(name) {
 
   } else if (name === 'social' || name === 'spolecznosc') {
     document.getElementById('section-social').style.display = 'block';
-    loadSocialFeed();
+    _spolAktywnosc();
   } else if (name === 'forma') {
     document.getElementById('section-forma').style.display = 'block';
     window.loadFormaSection();
@@ -6730,7 +6730,7 @@ async function initAuth() {
     // PKT5: deep-link ?tab= przełączył display sekcji wcześnie (DOMContentLoaded) — doładuj jej dane teraz, gdy _athleteId znany
     { const _dl = new URLSearchParams(location.search).get('tab');
       if (_dl === 'forma' && window.loadFormaSection) window.loadFormaSection();
-      else if (_dl === 'social' && typeof loadSocialFeed === 'function') loadSocialFeed(false); }
+      else if (_dl === 'social' && typeof _spolAktywnosc === 'function') _spolAktywnosc(); }
     // W3 push auto-heal: reconcile DB vs aktualna subskrypcja (fire-and-forget)
     window._pushAthleteId = ath.id;
     if (typeof window.reconcilePushSubscription === 'function') window.reconcilePushSubscription(ath.id);
@@ -9648,7 +9648,7 @@ function switchSocialTab(tab) {
     if (btn) { btn.style.background = t===tab?'rgba(var(--accent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--accent)':'var(--muted)'; }
     if (panel) panel.style.display = t===tab?'block':'none';
   });
-  if (tab==='feed') loadSocialFeed(false);
+  if (tab==='feed') _spolAktywnosc();
   if (tab==='challenges') loadChallenges();
   if (tab==='friends') loadFriends();
   if (tab==='following') loadFollowing();
@@ -10353,6 +10353,52 @@ async function loadHomeAIReportsTile() {
     sec.style.display = '';
     if (hdr) hdr.style.display = '';
   }
+}
+
+/* SPOŁECZNOŚĆ E2 (30.11.2026, blizna-424): tablica (js/spolecznosc-nowa.mjs, rpc spolecznosc_tablica) zamiast starej Aktywności, za przełącznikiem
+   nowego Dziś: tylko konta z html.dzis-nowy i załadowanym modułem Dziś (window.BM_DZIS: km() z U1); ?spol=stara wymusza starą Aktywność. Moduł dociągany
+   dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
+   Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
+   'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
+const SPOL_V = 'a634442180';
+let _spolNowaCzeka = false, _spolNowaPorzucona = false;
+const _spolNowaZgloszone = {};
+function _spolNowaZglos(etap) {
+  try {
+    if (_spolNowaZgloszone[etap] || (window.navigator && window.navigator.onLine === false) || typeof window._logKlienta !== 'function') return;
+    _spolNowaZgloszone[etap] = true;
+    window._logKlienta({ kind: 'spolecznosc-tablica', message: etap, url: location.pathname });
+  } catch (e) {}
+}
+function _spolNowaWlaczona() {
+  try { if (new URLSearchParams(location.search).get('spol') === 'stara') return false; } catch (e) {}
+  return document.documentElement.classList.contains('dzis-nowy') && !!(window.BM_DZIS && typeof window.BM_DZIS.km === 'function');
+}
+function _spolWidok(nowa) {
+  const n = document.getElementById('spol-nowa'), s = document.getElementById('social-feed-content');
+  if (n) n.hidden = !nowa;
+  if (s) s.style.display = nowa ? 'none' : '';   // display (nie hidden): przeładowanie po usunięciu treningu pomija schowaną starą Aktywność
+}
+function _spolStara() { _spolWidok(false); loadSocialFeed(false); }
+function _spolNowaStart() {
+  try { const p = window.BM_SPOL.start(document.getElementById('spol-nowa'), window.sb); _spolWidok(true); return p; }
+  catch (e) { _spolNowaPorzucona = true; _spolNowaZglos('start'); _spolStara(); }
+}
+function _spolAktywnosc() {
+  if (!_athleteId) return;
+  if (_spolNowaPorzucona || !_spolNowaWlaczona() || !document.getElementById('spol-nowa') || !window.sb) return _spolStara();
+  if (window.BM_SPOL) return _spolNowaStart();
+  const n = document.getElementById('spol-nowa');
+  _spolWidok(true); if (!n.firstChild) n.textContent = 'Wczytuję…';   // czeka na moduł bez starej Aktywności (6 zapytań) w tle
+  if (_spolNowaCzeka) return;
+  _spolNowaCzeka = true;
+  const el = document.createElement('script');
+  const porzuc = function () { _spolNowaCzeka = false; _spolNowaPorzucona = true; _spolNowaZglos('modul'); _spolStara(); };
+  const limit = setTimeout(function () { if (_spolNowaCzeka && !window.BM_SPOL) porzuc(); }, 3000);
+  el.src = 'js/spolecznosc-nowa.mjs?v=' + SPOL_V; el.async = true;
+  el.onload = function () { clearTimeout(limit); if (!_spolNowaCzeka) return; if (!window.BM_SPOL) { porzuc(); return; } _spolNowaCzeka = false; _spolNowaStart(); };
+  el.onerror = function () { clearTimeout(limit); if (_spolNowaCzeka) porzuc(); };
+  document.head.appendChild(el);
 }
 
 async function loadSocialFeed(compact) {
@@ -13370,6 +13416,7 @@ window.sendDuelChallenge = sendDuelChallenge;
     </div>
   </div>
   <div id="social-feed" style="padding:0 16px;">
+    <div id="spol-nowa" hidden></div><!-- E2 Społeczności: tablica (js/spolecznosc-nowa.mjs) za przełącznikiem nowego Dziś -->
     <div id="social-feed-content"><div style="text-align:center;padding:40px 0;color:var(--muted);font-size:12px;font-family:DM Mono,monospace;line-height:1.8;">Zaobserwuj innych biegaczy<br>żeby zobaczyć ich treningi tutaj.</div></div>
   </div>
   <div id="social-challenges" style="display:none;padding:0 16px;">

@@ -100,5 +100,6 @@ test('(4) adresy .mjs składane w kodzie (bez ?v= z narzędzia): lista jawna, no
     'js/akcja.mjs → js/ulica.mjs',             // tylko gdy strona nie wczytała ulicy sama (BM_ULICA)
     'zawodnik.html → js/dzis-nowy.mjs',        // własna stała MODUL_V (blizna-336)
     'zawodnik.html → js/plan-pusty.mjs',       // goły adres = goły wpis w precache
+    'zawodnik.html → js/spolecznosc-nowa.mjs', // tablica Społeczności (E2): własna stała SPOL_V (blizna-424), bez precache jak dzis-nowy
   ]);
 });

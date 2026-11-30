@@ -137,7 +137,9 @@ test('(8) sekcja Społeczność pod nowym Dziś działa bez zmian', async () => 
   const s = strona(NOWE);
   await s.kod.feed(false); await s.plukanie();
   assert.ok(s.zapytania.length >= 4, 'pełny kanał pyta bazę: ' + s.zapytania.join(','));
-  assert.match(ZAW, /\} else if \(name === 'social' \|\| name === 'spolecznosc'\) \{\n\s+document\.getElementById\('section-social'\)\.style\.display = 'block';\n\s+loadSocialFeed\(\);/, 'showSection(\'social\') woła kanał wprost, nie przez bramkę podglądu');
+  // 30.11 (E2, blizna-424): showSection('social') woła _spolAktywnosc — tablica u kont z nowym Dziś, a dla reszty ten sam kanał wprost (_spolStara)
+  assert.match(ZAW, /\} else if \(name === 'social' \|\| name === 'spolecznosc'\) \{\n\s+document\.getElementById\('section-social'\)\.style\.display = 'block';\n\s+_spolAktywnosc\(\);/, 'showSection(\'social\') woła zakładkę Aktywność, nie bramkę podglądu');
+  assert.ok(ZAW.includes('function _spolStara() { _spolWidok(false); loadSocialFeed(false); }'), 'stara Aktywność: ten sam kanał, bez bramki podglądu');
 });
 
 test('(9) źródło: jedna definicja podglądu, bramka przed loadSocialFeed(true), obserwator tylko na klasach, CSS dalej chowa podgląd tymi klasami', () => {

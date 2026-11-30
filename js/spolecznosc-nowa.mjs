@@ -1,0 +1,335 @@
+/* SPOŁECZNOŚĆ: TABLICA (E2 przebudowy, 30.11.2026, blizna-424; plan raporty\okno-2.md z 30.11, decyzje Filipa 30.11).
+   Zakładka „Aktywność” sekcji Społeczność w zawodnik.html, w języku nowego Dziś. Ładowana leniwie (zawodnik.html: _spolAktywnosc, stała SPOL_V)
+   przy pierwszym wejściu w zakładkę i tylko u kont z nowym Dziś (html.dzis-nowy + window.BM_DZIS); reszta ma starą Aktywność jako zapas.
+   DANE: jedno rpc spolecznosc_tablica (migracja 20261234) na stronę 20 zdarzeń; „Pokaż starsze” po kursorze (dalej), bez przewijania w nieskończoność;
+   filtr Wszyscy / Obserwowani; pasek „Dla Ciebie”, gdy coś jest. Ponowne wejście w zakładkę do 60 s po wczytaniu = bez zapytania.
+   PRYWATNOŚĆ jest na serwerze (profile publiczne, pierwsze imię, bez czasu i kwot). Tu: dane z bazy tylko przez textContent (jedyne znaczniki z tekstu to stałe
+   ikony Lucide), link do profilu tylko z poprawnym UUID, kilometry przez km()/kmSuma() nowego Dziś (U1, blizna-416).
+   BEZ SIECI: ostatnia dobra lista z pamięci karty (zmienna modułu, nic w localStorage), oznaczona godziną; bez niej zdanie i „Spróbuj jeszcze raz”.
+   BŁĄD: zdanie po polsku + client_errors kind 'spolecznosc-tablica' (etap, raz na załadowanie strony; bez sieci nie zgłaszamy).
+   Bez czasowników z rodzajem („Kasia · wybieganie 8,2 km”, „zapis na …”, „… ukończony”, „obserwuje Cię”): płci w danych tablicy nie ma. */
+(function (w, d) {
+  "use strict";
+  if (w.BM_SPOL) return;
+
+  var ILE = 20, SWIEZE_MS = 60000, LIMIT_MS = 10000, NBSP = "\u00a0";   /* „5 km” nie łamie się między liczbą a jednostką */
+  var RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  /* Kolor kółka liczony z id profilu tak samo jak w kaflu Społeczność nowego Dziś (spolAwatar): ten sam człowiek = ten sam kolor. */
+  var AWATARY = ["#b0452f", "#3d5a99", "#2f6b3a", "#8a4fbf", "#9a6a00", "#1e7f8a"];
+  var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+  var RODZAJE = ["trening", "zapis", "ukonczenie", "odznaki"];
+  var ETAPY = ["blad", "ksztalt", "starsze"], zgloszone = {};
+  /* Ikony Lucide 1.72.0 (lucide.dev), licencja ISC, tekst: LICENSES/lucide.txt. Ścieżki jak w js/dzis-nowy.mjs (IKONY_SVG), bez zmian. */
+  var IKONY = {
+    flaga: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+    medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>'
+  };
+
+  var stan = { korzen: null, sb: null, zakres: "wszyscy", nr: 0, wToku: false, starszeWToku: false, wczytano: 0,
+    zdarzenia: [], dalej: null, dla: [], dobra: {}, uiOk: false, czesc: {} };
+
+  /* ── pomocniki ─────────────────────────────────────────────────────────────────────────── */
+  function el(tag, klasa, tekst) { var e = d.createElement(tag); if (klasa) e.className = klasa; if (tekst != null) e.textContent = String(tekst); return e; }
+  function wyczysc(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+  function offline() { return !!(w.navigator && w.navigator.onLine === false); }
+  function zglos(etap) {
+    try {
+      if (ETAPY.indexOf(etap) < 0 || zgloszone[etap] || offline()) return false;
+      if (typeof w._logKlienta !== "function") return false;
+      zgloszone[etap] = true;
+      w._logKlienta({ kind: "spolecznosc-tablica", message: etap, url: w.location.pathname });
+      return true;
+    } catch (e) { return false; }
+  }
+  function km(x) { var t = w.BM_DZIS.km(x); return t === "—" ? "" : t; }
+  function kmCel(x) { var n = Number(x); return !(isFinite(n) && n > 0) ? "" : n === Math.round(n) ? w.BM_DZIS.kmSuma(n) : km(n); }
+  function odmiana(n, jeden, kilka, wiele) { n = Math.abs(n); var j = n % 10, dz = n % 100; return n === 1 ? jeden : j >= 2 && j <= 4 && !(dz >= 12 && dz <= 14) ? kilka : wiele; }
+  function kluczDnia(t) { return t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate(); }
+  function czasMs(iso) { var t = Date.parse(iso); return isFinite(t) ? t : NaN; }
+  function dwie(n) { return (n < 10 ? "0" : "") + n; }
+  function godzina(t) { return dwie(t.getHours()) + ":" + dwie(t.getMinutes()); }
+  /** „przed chwilą”, „12 min temu”, „3 h temu”, potem „wczoraj”, „4 dni temu” (jak kafel Społeczność). */
+  function temu(iso) {
+    var t = czasMs(iso), r = Date.now() - t; if (!isFinite(t)) return "";
+    if (r < 60000) return "przed chwilą";
+    if (r < 3600000) return Math.floor(r / 60000) + " min temu";
+    if (r < 86400000) return Math.floor(r / 3600000) + " h temu";
+    var n = Math.floor(r / 86400000); return n === 1 ? "wczoraj" : n + " dni temu";
+  }
+  function etykietaDnia(t) {
+    var dzis = new Date(), wczoraj = new Date(dzis.getFullYear(), dzis.getMonth(), dzis.getDate() - 1);
+    if (kluczDnia(t) === kluczDnia(dzis)) return "Dziś";
+    if (kluczDnia(t) === kluczDnia(wczoraj)) return "Wczoraj";
+    return DNI[t.getDay()] + ", " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
+  }
+  function imieTekst(x) { var s = typeof x === "string" ? x.trim() : ""; return s ? s.slice(0, 30) : "Zawodnik"; }
+  /** Nazwa odznaki z katalogów strony (jak kafel): bieg wirtualny i akcja z BM_ODZNAKI_AKCJI, osobiste z BADGES. Nieznana = "" (nigdy surowy kod). */
+  function nazwaOdznaki(id) {
+    var s = String(id || ""), A = w.BM_ODZNAKI_AKCJI;
+    try {
+      if (A && /^bieg-/.test(s) && typeof A.biegDef === "function") { var b = A.biegDef(s); if (b && b.name) return String(b.name); }
+      if (A && /^akcja-/.test(s) && typeof A.nazwa === "function") { var n = A.nazwa(s); if (n) return String(n); }
+      var K = w.BADGES || (typeof BADGES !== "undefined" ? BADGES : null);
+      if (K && K.length) for (var i = 0; i < K.length; i++) if (K[i] && K[i].id === s && K[i].name) return String(K[i].name);
+    } catch (e) {}
+    return "";
+  }
+  function ikona(nazwa) {
+    var s = el("span", "sp-ik"); s.setAttribute("aria-hidden", "true");
+    if (Object.prototype.hasOwnProperty.call(IKONY, nazwa)) s.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + IKONY[nazwa] + "</svg>";
+    return s;
+  }
+  function awatar(id, imie) {
+    var s = String(id || ""), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+    var znak = (Array.from ? Array.from(imieTekst(imie))[0] : imieTekst(imie).charAt(0)) || "?";
+    var a = el("span", "sp-av", znak.toUpperCase()); a.style.background = AWATARY[h % AWATARY.length]; a.setAttribute("aria-hidden", "true");
+    return a;
+  }
+  /** Imię: link do profilu tylko z poprawnym UUID z bazy, inaczej sam tekst. */
+  function imie(id, x) {
+    if (RE_UUID.test(String(id || ""))) { var a = el("a", "sp-imie", imieTekst(x)); a.setAttribute("href", "profil.html?id=" + encodeURIComponent(String(id))); return a; }
+    return el("span", "sp-imie", imieTekst(x));
+  }
+
+  /** Co się stało, bez rodzaju gramatycznego: { tekst, ikona }. Nieznany rodzaj = null (wiersz pominięty). */
+  function opis(e) {
+    var bieg = typeof e.bieg === "string" && e.bieg.trim() ? e.bieg.trim().slice(0, 80) : "bieg wirtualny";
+    if (e.rodzaj === "trening") { var typ = (typeof e.typ === "string" && e.typ.trim() ? e.typ.trim() : "trening").slice(0, 40).toLowerCase(), k = km(e.km); return { tekst: typ + (k ? " " + k + NBSP + "km" : ""), ikona: null }; }
+    if (e.rodzaj === "zapis") { var kz = kmCel(e.km); return { tekst: "zapis na " + bieg + (kz ? " · " + kz + NBSP + "km" : ""), ikona: "flaga" }; }
+    if (e.rodzaj === "ukonczenie") { var ku = kmCel(e.km); return { tekst: bieg + " ukończony" + (ku ? " · " + ku + NBSP + "km" : ""), ikona: "flaga" }; }
+    if (e.rodzaj === "odznaki") {
+      var lista = Array.isArray(e.odznaki) ? e.odznaki : [], ile = Math.max(1, Math.floor(Number(e.ile)) || lista.length || 1);
+      var nazwy = lista.map(nazwaOdznaki).filter(Boolean);
+      if (ile === 1) return { tekst: nazwy[0] ? "odznaka „" + nazwy[0] + "”" : "nowa odznaka", ikona: "medal" };
+      return { tekst: ile + " " + odmiana(ile, "odznaka", "odznaki", "odznak") + (nazwy.length ? ": " + nazwy.slice(0, 3).join(", ") + (ile > 3 ? "…" : "") : ""), ikona: "medal" };
+    }
+    return null;
+  }
+  function poprawneZdarzenie(e) { return !!e && typeof e === "object" && RODZAJE.indexOf(e.rodzaj) >= 0 && isFinite(czasMs(e.kiedy)) && typeof e.klucz === "string"; }
+  function poprawne(r) {
+    return !!r && typeof r === "object" && Array.isArray(r.zdarzenia) &&
+      (r.dalej == null || (typeof r.dalej === "object" && typeof r.dalej.klucz === "string" && isFinite(czasMs(r.dalej.kiedy)))) &&
+      (r.dla_ciebie == null || Array.isArray(r.dla_ciebie));
+  }
+
+  /* ── wygląd (tylko pod #spol-nowa) ─────────────────────────────────────────────────────── */
+  var CSS =
+    "#spol-nowa{display:block;padding:4px 0 8px;color:#bcb8b2;font:400 14px/1.45 'DM Sans',sans-serif}" +
+    "#spol-nowa[hidden],#spol-nowa [hidden]{display:none!important}" +
+    "#spol-nowa .sp-filtr{display:flex;gap:8px;margin:0 0 12px}" +
+    "#spol-nowa .sp-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #2a2a30;border-radius:22px;background:#16161b;color:#bcb8b2;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-chip[aria-pressed=true]{border-color:#ff7a45;background:#24160f;color:#f5f3ef}" +
+    "#spol-nowa .sp-kafel{background:#0f0f13;border:1px solid #232329;border-radius:18px;padding:16px;margin:0 0 12px}" +
+    "#spol-nowa .sp-etykieta{font:500 11px/1.4 'DM Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8f8c97;margin:0 0 4px}" +
+    "#spol-nowa .sp-wiersze{list-style:none;margin:0;padding:0}" +
+    "#spol-nowa .sp-w{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid #232329}" +
+    "#spol-nowa .sp-w:first-child{border-top:0}" +
+    "#spol-nowa .sp-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-t{flex:1;min-width:0}" +
+    "#spol-nowa .sp-g{margin:0;color:#bcb8b2;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}" +
+    "#spol-nowa .sp-imie{color:#f5f3ef;font-weight:600;text-decoration:none}" +
+    "#spol-nowa a.sp-imie{display:inline-block;padding:4px 0;margin:-4px 0}" +
+    "#spol-nowa .sp-ik{display:inline-block;width:16px;height:16px;margin:0 4px 0 2px;vertical-align:-3px;color:#8f8c97}" +
+    "#spol-nowa .sp-ik svg{display:block}" +
+    "#spol-nowa .sp-m{margin:2px 0 0;color:#8f8c97;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:#1b1b21;margin:10px 0}" +
+    "#spol-nowa .sp-szk.k{width:55%}" +
+    "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid #2a2a30;border-radius:12px;background:#16161b;color:#bcb8b2;font:400 13px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-tekst{margin:0;color:#bcb8b2;font:400 14px/1.45 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-starsze{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:4px 0 0;border:1px solid #2a2a30;border-radius:12px;background:#16161b;color:#f5f3ef;font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-starsze[disabled]{opacity:.6;cursor:default}" +
+    "#spol-nowa .sp-koniec{margin:8px 0 0;text-align:center;color:#8f8c97;font:400 12px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
+    "#spol-nowa :focus-visible{outline:2px solid #ff7a45;outline-offset:2px;border-radius:6px}";
+  function styl() {
+    if (d.getElementById("spol-nowa-styl")) return;
+    var s = d.createElement("style"); s.id = "spol-nowa-styl"; s.textContent = CSS; d.head.appendChild(s);
+  }
+
+  /* ── szkielet strony ───────────────────────────────────────────────────────────────────── */
+  function zbuduj() {
+    var k = stan.korzen, c = stan.czesc = {};
+    wyczysc(k);
+    c.filtr = el("div", "sp-filtr"); c.filtr.setAttribute("role", "group"); c.filtr.setAttribute("aria-label", "Pokaż");
+    c.wszyscy = el("button", "sp-chip", "Wszyscy"); c.obserwowani = el("button", "sp-chip", "Obserwowani");
+    [["wszyscy", c.wszyscy], ["obserwowani", c.obserwowani]].forEach(function (p) {
+      p[1].setAttribute("type", "button"); p[1].setAttribute("data-zakres", p[0]);
+      p[1].addEventListener("click", function () { zmienZakres(p[0]); });
+      c.filtr.appendChild(p[1]);
+    });
+    c.baner = el("div", "sp-baner"); c.baner.hidden = true; c.baner.setAttribute("role", "status");
+    c.dla = el("section", "sp-kafel sp-dla"); c.dla.hidden = true;
+    c.lista = el("div", "sp-lista");
+    c.starsze = el("button", "sp-starsze", "Pokaż starsze"); c.starsze.setAttribute("type", "button"); c.starsze.hidden = true;
+    c.starsze.addEventListener("click", starsze);
+    c.koniec = el("p", "sp-koniec", "To wszystko z ostatniego tygodnia."); c.koniec.hidden = true;
+    c.bladStarszych = el("p", "sp-koniec", "Nie udało się wczytać starszych. Spróbuj jeszcze raz."); c.bladStarszych.hidden = true; c.bladStarszych.setAttribute("role", "status");
+    [c.filtr, c.baner, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
+    stan.uiOk = true;
+    filtr();
+  }
+  function filtr() {
+    stan.czesc.wszyscy.setAttribute("aria-pressed", String(stan.zakres === "wszyscy"));
+    stan.czesc.obserwowani.setAttribute("aria-pressed", String(stan.zakres === "obserwowani"));
+  }
+  function szkielet() {
+    var c = stan.czesc, k = el("section", "sp-kafel");
+    wyczysc(c.lista); c.baner.hidden = true; c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true;
+    k.appendChild(el("span", "sp-szk")); k.appendChild(el("span", "sp-szk k")); k.appendChild(el("span", "sp-szk")); k.appendChild(el("span", "sp-ukryte", "Wczytuję…"));
+    c.lista.appendChild(k);
+  }
+  function baner(tekst) {
+    var b = stan.czesc.baner; wyczysc(b);
+    b.appendChild(el("span", null, tekst));
+    var p = el("button", "sp-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); });
+    b.appendChild(p); b.hidden = false;
+  }
+  function komunikat(tekst, zPonowieniem, doZnajdz) {
+    var c = stan.czesc, k = el("section", "sp-kafel");
+    wyczysc(c.lista); c.dla.hidden = true; c.starsze.hidden = true; c.koniec.hidden = true; c.bladStarszych.hidden = true; c.baner.hidden = true;
+    k.appendChild(el("p", "sp-tekst", tekst));
+    if (zPonowieniem) { var p = el("button", "sp-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); }); k.appendChild(p); }
+    if (doZnajdz) { var z = el("button", "sp-link", "Znajdź ludzi ›"); z.setAttribute("type", "button"); z.addEventListener("click", function () { if (typeof w.switchSocialTab === "function") w.switchSocialTab("find"); }); k.appendChild(z); }
+    c.lista.appendChild(k);
+  }
+
+  /* ── rysowanie ─────────────────────────────────────────────────────────────────────────── */
+  function wiersz(e, dzisiaj) {
+    var o = opis(e); if (!o) return null;
+    var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), kiedyT;
+    li.appendChild(awatar(e.id, e.imie));
+    g.appendChild(imie(e.id, e.imie));
+    g.appendChild(d.createTextNode(" · "));
+    if (o.ikona) g.appendChild(ikona(o.ikona));
+    g.appendChild(d.createTextNode(o.tekst));
+    t.appendChild(g);
+    kiedyT = dzisiaj ? temu(e.kiedy) : godzina(new Date(czasMs(e.kiedy)));
+    var miasto = typeof e.miasto === "string" ? e.miasto.trim().slice(0, 40) : "";
+    t.appendChild(el("p", "sp-m", [miasto, kiedyT].filter(Boolean).join(" · ")));
+    li.appendChild(t);
+    return li;
+  }
+  function rysujDla() {
+    var c = stan.czesc, lista = (stan.dla || []).filter(function (x) { return x && typeof x === "object" && isFinite(czasMs(x.kiedy)); }).slice(0, 3);
+    wyczysc(c.dla);
+    if (!lista.length) { c.dla.hidden = true; return; }
+    c.dla.appendChild(el("h2", "sp-etykieta", "Dla Ciebie"));
+    var ul = el("ul", "sp-wiersze");
+    lista.forEach(function (x) {
+      var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g");
+      li.appendChild(awatar(x.id, x.imie));
+      g.appendChild(imie(x.id, x.imie)); g.appendChild(d.createTextNode(" obserwuje Cię"));
+      t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
+      li.appendChild(t); ul.appendChild(li);
+    });
+    c.dla.appendChild(ul); c.dla.hidden = false;
+  }
+  function rysuj() {
+    var c = stan.czesc, grupy = [], ostatnia = null, dzis = kluczDnia(new Date());
+    wyczysc(c.lista); c.bladStarszych.hidden = true;
+    rysujDla();
+    stan.zdarzenia.forEach(function (e) {
+      var t = new Date(czasMs(e.kiedy)), k = kluczDnia(t);
+      if (!ostatnia || ostatnia.k !== k) { ostatnia = { k: k, t: t, wiersze: [] }; grupy.push(ostatnia); }
+      var li = wiersz(e, k === dzis); if (li) ostatnia.wiersze.push(li);
+    });
+    grupy = grupy.filter(function (g) { return g.wiersze.length; });
+    if (!grupy.length) {
+      komunikat(stan.zakres === "obserwowani" ? "Osoby, które obserwujesz, nie mają nic nowego z ostatniego tygodnia." :
+        "W ostatnim tygodniu nikt z profilem publicznym nie dodał treningu.", false, true);
+      rysujDla(); return;
+    }
+    grupy.forEach(function (g) {
+      var k = el("section", "sp-kafel"), ul = el("ul", "sp-wiersze");
+      k.appendChild(el("h2", "sp-etykieta", etykietaDnia(g.t)));
+      g.wiersze.forEach(function (li) { ul.appendChild(li); });
+      k.appendChild(ul); c.lista.appendChild(k);
+    });
+    c.starsze.hidden = !stan.dalej; c.koniec.hidden = !!stan.dalej;
+  }
+
+  /* ── dane ──────────────────────────────────────────────────────────────────────────────── */
+  function pytaj(przed) {
+    var arg = { p_ile: ILE, p_zakres: stan.zakres };
+    if (przed) { arg.p_przed = przed.kiedy; arg.p_przed_klucz = przed.klucz; }
+    return new Promise(function (ok, zle) {
+      var limit = setTimeout(function () { zle({ siec: true }); }, LIMIT_MS);
+      Promise.resolve().then(function () { return stan.sb.rpc("spolecznosc_tablica", arg); }).then(function (r) {
+        clearTimeout(limit);
+        if (r && r.error) { zle({ siec: offline() || /fetch|network|Failed to/i.test(String(r.error.message || "")), blad: r.error }); return; }
+        ok(r ? r.data : null);
+      }, function () { clearTimeout(limit); zle({ siec: true }); });
+    });
+  }
+  function zapamietaj() { stan.dobra[stan.zakres] = { zdarzenia: stan.zdarzenia.slice(), dalej: stan.dalej, dla: stan.dla.slice(), czas: Date.now() }; }
+  /** Bez sieci albo po błędzie: ostatnia dobra lista tego filtra z pamięci karty, z banerem; bez niej zdanie i „Spróbuj jeszcze raz”. */
+  function zZapasu(bezSieci) {
+    var z = stan.dobra[stan.zakres];
+    if (z) {
+      stan.zdarzenia = z.zdarzenia.slice(); stan.dalej = z.dalej; stan.dla = z.dla.slice(); rysuj();
+      if (bezSieci) stan.czesc.starsze.hidden = true;
+      baner((bezSieci ? "Bez internetu. " : "Nie udało się odświeżyć. ") + "Lista z " + godzina(new Date(z.czas)) + ".");
+      return;
+    }
+    komunikat(bezSieci ? "Społeczność potrzebuje internetu." : "Nie udało się wczytać Społeczności.", true, false);
+  }
+  function wczytaj() {
+    var nr = ++stan.nr, c = stan.czesc;
+    stan.wToku = true; c.lista.setAttribute("aria-busy", "true");
+    var koniec = function () { if (nr === stan.nr) { stan.wToku = false; c.lista.removeAttribute("aria-busy"); } };
+    if (offline()) { zZapasu(true); koniec(); return Promise.resolve(); }
+    if (!stan.zdarzenia.length) szkielet();
+    return pytaj(null).then(function (dane) {
+      if (nr !== stan.nr) return;
+      if (!poprawne(dane)) { zglos("ksztalt"); zZapasu(false); return; }
+      stan.zdarzenia = dane.zdarzenia.filter(poprawneZdarzenie); stan.dalej = dane.dalej || null;
+      stan.dla = Array.isArray(dane.dla_ciebie) ? dane.dla_ciebie : [];
+      stan.wczytano = Date.now(); zapamietaj(); rysuj();
+    }, function (e) {
+      if (nr !== stan.nr) return;
+      if (!(e && e.siec)) zglos("blad");
+      zZapasu(!!(e && e.siec));
+    }).then(koniec, koniec);
+  }
+  function starsze() {
+    var c = stan.czesc, nr = stan.nr, przed = stan.dalej;
+    if (!przed || stan.starszeWToku || stan.wToku) return Promise.resolve();
+    stan.starszeWToku = true; c.starsze.disabled = true; c.starsze.textContent = "Wczytuję…"; c.bladStarszych.hidden = true;
+    var koniec = function () { stan.starszeWToku = false; c.starsze.disabled = false; c.starsze.textContent = "Pokaż starsze"; };
+    return pytaj(przed).then(function (dane) {
+      if (nr !== stan.nr) return;
+      if (!poprawne(dane)) { zglos("ksztalt"); c.bladStarszych.hidden = false; return; }
+      var znane = {}; stan.zdarzenia.forEach(function (e) { znane[e.klucz] = 1; });
+      stan.zdarzenia = stan.zdarzenia.concat(dane.zdarzenia.filter(function (e) { return poprawneZdarzenie(e) && !znane[e.klucz]; }));
+      stan.dalej = dane.dalej || null; zapamietaj(); rysuj();
+    }, function (e) {
+      if (nr !== stan.nr) return;
+      if (!(e && e.siec)) zglos("starsze");
+      c.bladStarszych.textContent = e && e.siec ? "Bez internetu. Starsze wczytają się, gdy wróci sieć." : "Nie udało się wczytać starszych. Spróbuj jeszcze raz.";
+      c.bladStarszych.hidden = false;
+    }).then(koniec, koniec);
+  }
+  function zmienZakres(z) {
+    if (z !== "wszyscy" && z !== "obserwowani") return Promise.resolve();
+    if (z === stan.zakres && (stan.wToku || stan.wczytano)) return Promise.resolve();
+    stan.zakres = z; stan.zdarzenia = []; stan.dalej = null; stan.dla = []; stan.wczytano = 0; filtr();
+    return wczytaj();
+  }
+
+  /** Wejście w zakładkę. Pierwsze = szkielet strony i jedno zapytanie; kolejne do 60 s po wczytaniu = bez zapytania. Brak km() nowego Dziś = wyjątek
+      (zawodnik.html wraca wtedy do starej Aktywności i zgłasza etap „start”). */
+  function start(korzen, sb) {
+    if (!korzen || !sb || typeof sb.rpc !== "function") throw new Error("spolecznosc-nowa: brak korzenia albo klienta bazy");
+    if (!w.BM_DZIS || typeof w.BM_DZIS.km !== "function" || typeof w.BM_DZIS.kmSuma !== "function") throw new Error("spolecznosc-nowa: brak km() nowego Dziś");
+    styl();
+    stan.sb = sb;
+    if (stan.korzen !== korzen || !stan.uiOk) { stan.korzen = korzen; zbuduj(); stan.wczytano = 0; }
+    if (stan.wToku) return Promise.resolve();
+    if (stan.wczytano && Date.now() - stan.wczytano < SWIEZE_MS) return Promise.resolve();
+    return wczytaj();
+  }
+
+  w.BM_SPOL = { start: start, zglos: zglos, ETAPY: ETAPY, ILE: ILE, SWIEZE_MS: SWIEZE_MS, opis: opis, temu: temu, etykietaDnia: etykietaDnia, nazwaOdznaki: nazwaOdznaki,
+    _stan: function () { return stan; } };
+})(window, document);
