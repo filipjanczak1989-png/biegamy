@@ -101,7 +101,9 @@ test('(5) brzegi tygodnia w dobie warszawskiej: niedziela 23:59 to jeszcze stary
     [log('2026-11-22T22:59:00+00:00', 'Spokojny', 5, '30:00'), log('2026-11-22T23:01:00+00:00', 'Spokojny', 7, '40:00'), log('2026-11-29T22:59:00+00:00', 'Spokojny', 3, '20:00'), log('2026-11-29T23:01:00+00:00', 'Spokojny', 100, '9:00:00'),
       log('2026-11-15T22:59:00+00:00', 'Spokojny', 50, '5:00:00'), log('2026-11-15T23:01:00+00:00', 'Spokojny', 2, '12:00'), log('zła data', 'Spokojny', 99, '1:00')], z);
   assert.deepEqual([n.km, n.kmPoprz, n.dni[0].km, n.dni[6].km, n.zaplanowane, n.planKm], [10, 7, 7, 3, 0, 0], 'wpisy z zapasu zapytania (niedziela sprzed dwóch tygodni) i z następnego tygodnia odpadają');
-  assert.deepEqual([s.B.zakresTygodnia(new Date(2026, 10, 29, 23, 30).getTime()).od, s.B.zakresTygodnia(new Date(2026, 10, 30, 0, 30).getTime()).od], ['2026-11-23', '2026-11-30'], 'niedziela wieczór i poniedziałek tuż po północy');
+  // chwile wprost w UTC (zimą Warszawa = UTC+1): 29.11 22:30 UTC = niedziela 23:30, 29.11 23:30 UTC = poniedziałek 00:30.
+  // Do 30.11 stało tu new Date(2026, 10, 29, 23, 30), czyli czas LOKALNY maszyny: na runnerze CI (UTC) to już poniedziałek w Warszawie.
+  assert.deepEqual([s.B.zakresTygodnia(Date.UTC(2026, 10, 29, 22, 30)).od, s.B.zakresTygodnia(Date.UTC(2026, 10, 29, 23, 30)).od], ['2026-11-23', '2026-11-30'], 'niedziela wieczór i poniedziałek tuż po północy (czas Warszawy, niezależnie od strefy maszyny)');
 });
 
 test('(6) migawka: para plany + wpisy z poniedziałkiem tygodnia; bez sieci wraca tylko dla tego samego tygodnia; odmowa nie sięga do telefonu i nie psuje kafla treningu', async () => {
