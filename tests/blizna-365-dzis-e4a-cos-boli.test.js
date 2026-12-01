@@ -52,36 +52,39 @@ function strona({ stan = 'brak', akt = zgloszenie(1), search = '' } = {}) {
   const pas = wezel('[data-dn="dzialania"]');
   const zmiana = () => obserwowane.filter(([c]) => c === pudelko).forEach(([, f]) => f());
   const dotknij = (staryId, co = 'stary') => korzen._zd.click({ target: { closest: (sel) => (sel === '[data-dn],[data-sekcja]' ? { getAttribute: (k) => (k === 'data-dn' ? co : k === 'data-stary' ? staryId : null) } : null) } });
-  return { w, el, korzen, pudelko, pas, obserwowane, klikniecia, zapytania, ustaw, zmiana, dotknij, tik, B: w.BM_DZIS, trening: wezel('[data-kafel="trening"]') };
+  return { w, el, korzen, pudelko, pas, gora: wezel('[data-dn="bol-gora"]'), obserwowane, klikniecia, zapytania, ustaw, zmiana, dotknij, tik, B: w.BM_DZIS, trening: wezel('[data-kafel="trening"]') };
 }
 const przyciski = (html) => [...html.matchAll(/data-dn="stary" data-stary="([a-z-]+)">([^<]+)</g)].map((m) => m[1] + ' ' + m[2]);
 
-test('(1) bez zgłoszenia: ciche „Coś boli” w kaflu treningu; z trenerem także „Napisz do trenera”; zanim stary kod ustali stan, nie ma nic', async () => {
+// Od 1.12 (blizna-429): bez trenera „Coś boli” stoi w nagłówku kafla (nie na dole, nad Ulicą); z trenerem w wyborze pod „Napisz do trenera”.
+test('(1) bez zgłoszenia: „Coś boli” w nagłówku kafla treningu; z trenerem w wyborze pod „Napisz do trenera”; zanim stary kod ustali stan, nie ma nic', async () => {
   const s = strona({ stan: 'brak' }); s.B.start(); await s.tik();
   assert.match(s.trening.innerHTML, /<div class="dn-dzialania" data-dn="dzialania"><\/div>$/, 'pas działań na końcu kafla treningu');
-  assert.deepEqual(przyciski(s.pas.innerHTML), ['today-bol-btn Coś boli']);
-  assert.match(s.pas.innerHTML, /^<div class="dn-ciche"><button type="button" class="dn-cichy" data-dn="stary" data-stary="today-bol-btn">Coś boli<\/button><\/div>$/);
+  assert.equal(s.pas.innerHTML, '', 'dolny rząd pusty');
+  assert.equal(s.gora.innerHTML, '<button type="button" class="dn-bol-gora" data-dn="stary" data-stary="today-bol-btn">Coś boli</button>');
   const zT = strona({ stan: 'brak-trener' }); zT.B.start(); await zT.tik();
-  assert.deepEqual(przyciski(zT.pas.innerHTML), ['today-bol-btn Coś boli', 'today-bol-czat Napisz do trenera'], 'konto z trenerem: obie drogi, jak w starej karcie');
+  assert.deepEqual(przyciski(zT.pas.innerHTML), ['today-bol-btn Coś boli — zgłoś dolegliwość'], 'konto z trenerem: obie drogi, jak w starej karcie, w jednym wyborze');
+  assert.match(zT.pas.innerHTML, />Napisz do trenera<svg /); assert.equal(zT.gora.innerHTML, '');
   const wczesnie = strona({ stan: 'nieustalony' }); wczesnie.B.start(); await wczesnie.tik();
-  assert.equal(wczesnie.pas.innerHTML, '', 'stary kod jeszcze nie sprawdził zgłoszeń: nie pokazujemy „Coś boli” na ślepo');
+  assert.equal(wczesnie.pas.innerHTML + wczesnie.gora.innerHTML, '', 'stary kod jeszcze nie sprawdził zgłoszeń: nie pokazujemy „Coś boli” na ślepo');
   assert.ok(wczesnie.obserwowane.some(([c, , o]) => c === wczesnie.pudelko && o.childList && o.subtree), 'nasłuch na stare pudełko');
   wczesnie.ustaw('brak'); wczesnie.zmiana();   // _odswiezBol() dochodzi po module
-  assert.deepEqual(przyciski(wczesnie.pas.innerHTML), ['today-bol-btn Coś boli']);
+  assert.deepEqual(przyciski(wczesnie.gora.innerHTML), ['today-bol-btn Coś boli']);
   assert.match(HTML, /<div id="today-bol"><\/div>/); assert.match(HTML, /id="today-bol-btn"/); assert.match(HTML, /id="today-bol-czat"/); assert.match(HTML, /id="today-bol-koniec"/); assert.match(HTML, /id="today-bol-nadal"/);
 });
 
 test('(2) dotknięcie klika stary przycisk: zgłoszenie, zamknięcie i odroczenie robi stary kod; moduł nie pisze do injuries ani do pamięci telefonu', async () => {
   const s = strona({ stan: 'brak-trener' }); s.B.start(); await s.tik();
   const przed = s.zapytania.length;
-  s.dotknij('today-bol-btn'); s.dotknij('today-bol-czat');
-  assert.deepEqual(s.klikniecia, ['today-bol-btn', 'today-bol-czat']);
+  s.dotknij('today-bol-btn'); s.dotknij(null, 'napisz');
+  assert.deepEqual(s.klikniecia, ['today-bol-btn'], '„Coś boli” klika stary przycisk');
+  assert.equal(s.w._currentSection, 'msgs', '„Wiadomość do trenera” idzie własną drogą „napisz” (ta sama co stary #today-bol-czat), bez klikania starego');
   assert.equal(s.zapytania.length, przed, 'kliknięcie nie wysyła nic z modułu');
-  for (const obcy of ['today-nie-istnieje', 'av-btn', 'save-btn', 'modal-bg', '', null, 'today-bol']) { s.el[obcy || 'x'] = { click() { s.klikniecia.push('OBCY ' + obcy); } }; s.dotknij(obcy); }
-  assert.deepEqual(s.klikniecia, ['today-bol-btn', 'today-bol-czat'], 'klikalne są tylko id z listy, nie dowolny element strony');
-  assert.deepEqual(JSON.parse(JSON.stringify(s.B.STARE_PRZYCISKI)).filter((x) => /bol/.test(x)), ['today-bol-btn', 'today-bol-czat', 'today-bol-koniec', 'today-bol-nadal']);
+  for (const obcy of ['today-nie-istnieje', 'av-btn', 'save-btn', 'modal-bg', '', null, 'today-bol', 'today-bol-czat']) { s.el[obcy || 'x'] = { click() { s.klikniecia.push('OBCY ' + obcy); } }; s.dotknij(obcy); }
+  assert.deepEqual(s.klikniecia, ['today-bol-btn'], 'klikalne są tylko id z listy, nie dowolny element strony');
+  assert.deepEqual(JSON.parse(JSON.stringify(s.B.STARE_PRZYCISKI)).filter((x) => /bol/.test(x)), ['today-bol-btn', 'today-bol-koniec', 'today-bol-nadal']);
   s.ustaw('aktywne', zgloszenie(0)); delete s.el['today-bol-btn'];
-  s.dotknij('today-bol-btn'); assert.equal(s.klikniecia.length, 2, 'przycisk, którego stara karta już nie ma, nic nie robi');
+  s.dotknij('today-bol-btn'); assert.equal(s.klikniecia.length, 1, 'przycisk, którego stara karta już nie ma, nic nie robi');
   const kod = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(kod, /injuries|bol_nadal|BOL\.(zglos|zamknij)/, 'zapis i odroczenie tylko w starych funkcjach');
   assert.match(SB, /zglos: async function \(athleteId, poziom, miejsce, notatka\) \{[\s\S]{0,200}from\('injuries'\)\.insert/); assert.match(SB, /zamknij: async function \(id\) \{[\s\S]{0,200}update\(\{ resolved_at:/);
@@ -95,7 +98,9 @@ test('(3) aktywne zgłoszenie: ramka z poziomem, miejscem, od kiedy i zdaniem st
   assert.match(s.B.bolHtml(TERAZ).ramka, /<b>Nie mogę biegać · Stopa<\/b><p>Zgłoszone od 2 dni\. Zapisane u Ciebie\. Ból uniemożliwiający bieganie warto skonsultować\.<\/p>/, 'poziom 3: zdanie o konsultacji ze starej funkcji, bez straszenia');
   s.dotknij('today-bol-koniec'); assert.deepEqual(s.klikniecia, ['today-bol-koniec']);
   s.ustaw('brak'); s.zmiana();   // stary kod po zamknięciu przerysował pudełko
-  assert.deepEqual(przyciski(s.pas.innerHTML), ['today-bol-btn Coś boli'], 'po zamknięciu wraca ciche „Coś boli”'); assert.doesNotMatch(s.pas.innerHTML, /dn-bol"/);
+  assert.deepEqual(przyciski(s.gora.innerHTML), ['today-bol-btn Coś boli'], 'po zamknięciu wraca „Coś boli” (w nagłówku)'); assert.doesNotMatch(s.pas.innerHTML, /dn-bol"/);
+  assert.match(s.trening.innerHTML + s.gora.innerHTML, /dn-bol-slot/); const akt = strona({ stan: 'aktywne' }); akt.B.start(); await akt.tik();
+  assert.match(akt.pas.innerHTML, /dn-bol"/); assert.equal(akt.gora.innerHTML, '', 'przy aktywnym zgłoszeniu nagłówek bez „Coś boli”');
   const stare = strona({ stan: 'stare', akt: zgloszenie(34) }); stare.B.start(); await stare.tik();
   assert.match(stare.pas.innerHTML, /<p>Zgłoszone od 34 dni\. Nadal boli\?<\/p>/);
   assert.deepEqual(przyciski(stare.pas.innerHTML), ['today-bol-koniec Już nie boli', 'today-bol-nadal Nadal boli']);

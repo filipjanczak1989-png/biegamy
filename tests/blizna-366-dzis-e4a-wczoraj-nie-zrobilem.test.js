@@ -39,15 +39,17 @@ function strona({ display = 'none', napis = '', bol = 'brak', search = '' } = {}
   const pas = wezel('[data-dn="dzialania"]');
   const zmiana = () => obserwowane.filter(([c]) => c === stary).forEach(([, f]) => f());
   const dotknij = (id) => korzen._zd.click({ target: { closest: (sel) => (sel === '[data-dn],[data-sekcja]' ? { getAttribute: (k) => (k === 'data-dn' ? 'stary' : k === 'data-stary' ? id : null) } : null) } });
-  return { w, korzen, stary, pas, obserwowane, klikniecia, zapytania, zmiana, dotknij, tik, B: w.BM_DZIS };
+  return { w, korzen, stary, pas, gora: wezel('[data-dn="bol-gora"]'), obserwowane, klikniecia, zapytania, zmiana, dotknij, tik, B: w.BM_DZIS };
 }
 const przyciski = (html) => [...html.matchAll(/data-dn="stary" data-stary="([a-z-]+)">([^<]+)</g)].map((m) => m[1] + ' | ' + m[2]);
 
-test('(1) przycisk pokazuje się tylko wtedy, gdy stary kod odsłonił swój; napis jest jego; stoi przed „Coś boli”', async () => {
+test('(1) przycisk pokazuje się tylko wtedy, gdy stary kod odsłonił swój; napis jest jego; „Coś boli” konta bez trenera stoi w nagłówku kafla (blizna-429)', async () => {
   const ukryty = strona(); ukryty.B.start(); await ukryty.tik();
-  assert.deepEqual(przyciski(ukryty.pas.innerHTML), ['today-bol-btn | Coś boli'], 'wczoraj bez planu, dwa plany, odpoczynek albo zrobione: stary przycisk schowany, nowego też nie ma');
+  assert.deepEqual(przyciski(ukryty.pas.innerHTML), [], 'wczoraj bez planu, dwa plany, odpoczynek albo zrobione: stary przycisk schowany, nowego też nie ma');
+  assert.deepEqual(przyciski(ukryty.gora.innerHTML), ['today-bol-btn | Coś boli'], 'od 1.12 „Coś boli” w nagłówku, nie w dolnym rzędzie');
   const s = strona({ display: 'block', napis: 'Wczoraj nie zrobiłem' }); s.B.start(); await s.tik();
-  assert.deepEqual(przyciski(s.pas.innerHTML), ['today-nie-zrobilem | Wczoraj nie zrobiłem', 'today-bol-btn | Coś boli']);
+  assert.deepEqual(przyciski(s.pas.innerHTML), ['today-nie-zrobilem | Wczoraj nie zrobiłem']);
+  assert.deepEqual(przyciski(s.gora.innerHTML), ['today-bol-btn | Coś boli']);
   assert.equal(s.B.wczorajHtml(), '<button type="button" class="dn-cichy" data-dn="stary" data-stary="today-nie-zrobilem">Wczoraj nie zrobiłem</button>');
   assert.equal(strona({ display: '', napis: 'Wczoraj nie zrobiłem' }).B.wczorajHtml(), '', 'pusty display to nie „odsłonięty”: stary kod ustawia block albo none');
   assert.equal(strona({ display: 'block', napis: '   ' }).B.wczorajHtml(), '', 'bez napisu nie ma pustego przycisku');
@@ -70,7 +72,7 @@ test('(2) stary przycisk odsłonięty po starcie modułu (zwykła kolejność) �
   assert.deepEqual(przyciski(s.pas.innerHTML)[0], 'today-nie-zrobilem | Wczoraj nie zrobiłem', 'cofnięcie');
   assert.equal(s.zapytania.length, przed, 'moduł sam o nic nie pyta i nic nie zapisuje');
   s.stary.style.display = 'none'; s.zmiana();
-  assert.deepEqual(przyciski(s.pas.innerHTML), ['today-bol-btn | Coś boli'], 'stary schował przycisk: nowy znika');
+  assert.deepEqual(przyciski(s.pas.innerHTML), [], 'stary schował przycisk: nowy znika');
   const kod = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(kod, /from\("trainings"\)\.update|status: *"missed"|oznaczNieZrobione\(/, 'status treningu zmienia wyłącznie stara funkcja, przez swój przycisk');
 });

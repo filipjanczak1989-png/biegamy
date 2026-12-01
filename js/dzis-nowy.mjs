@@ -48,6 +48,8 @@
 //   „Coś boli” (jedyne wejście do zgłoszenia bólu w aplikacji): stary kod dalej wypełnia schowane pudełko #today-bol i wiesza na jego przyciskach
 //   swoje działania (okno zgłoszenia, „Już nie boli”, „Nadal boli”, „Napisz do trenera”). Nowy kafel pokazuje ten sam stan (window._aktywnaKontuzja)
 //   i KLIKA STARE PRZYCISKI po id z krótkiej listy: zapis do injuries, pamięć odroczenia i komunikaty zostają w starych funkcjach, co do słowa.
+//   Od 1.12 (blizna-429) „Coś boli” nie stoi na dole kafla, tuż nad Ulicą: konto z trenerem ma je w wyborze pod „Napisz do trenera”,
+//   konto bez trenera w nagłówku kafla, obok „Plan ›”.
 //   Pogoda (decyzja Filipa 25.11: jedna linia przy treningu zamiast kafla na 3 dni): podtytuł kafla dostaje „dziś 3–8 °C, deszcz” z danych, które stary
 //   kod i tak pobiera dla swojego kafla (window._weatherCache po _renderWeather). Moduł NIE woła funkcji get-weather; bez miasta albo bez danych linii nie ma.
 //   „Wczoraj nie zrobiłem” (rozliczenie WCZORAJSZEGO planu, z cofnięciem): stary kod sam decyduje, czy przycisk #today-nie-zrobilem pokazać
@@ -99,7 +101,7 @@
   var OKNO_WIADOMOSCI_DNI = 7, OKNO_ODCZUCIA_MS = 48 * 3600 * 1000, PODZIEKOWANIE_MS = 2600, MINY = ["great", "good", "mid", "bad"], jp = null, LIMIT_NOTATKI = 500, PROG_LICZNIKA = 400;
   var LIMIT_MS = 10000, SWIEZE_MS = 60000, ILE_WPISOW = 6, PLAN = "kalendarz.html?role=athlete";
   var WOLNE = ["Odpoczynek", "Wolne", "Dzień wolny", "Rest"];
-  var STARE_PRZYCISKI = ["today-bol-btn", "today-bol-czat", "today-bol-koniec", "today-bol-nadal", "today-nie-zrobilem"];   // jedyne stare elementy, które wolno kliknąć z kafla treningu
+  var STARE_PRZYCISKI = ["today-bol-btn", "today-bol-koniec", "today-bol-nadal", "today-nie-zrobilem"];   // jedyne stare elementy, które wolno kliknąć z kafla treningu („Napisz do trenera” idzie własną drogą „napisz”, tą samą co stary)
   var dane = { t: 0, nr: 0, profil: null, imie: "", odswieza: 0, wpisy: [], trener: null, trening: null, wiadomosc: null, pogoda: "", kafleStoja: false, uid: null, bezSieci: false, tsTelefonu: 0, wpisyZTelefonu: false, wpisyZnane: false, wToku: 0, zakres: null, plany: null, wpisyTyg: null, tydzien: null }, wstrzymane = false, czekaNaDom = false, owinietaSynchronizacja = false, owinietyZapis = false, owinietaPogoda = false, trenerWidziany = false, nasluchDokumentu = false, nasluchSieci = false;
   var PROFIL_KOLUMNY = "id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at";
   var SKROTY = [["cialo", "Ciało", "biceps", "sekcja", "cwiczenia"], ["jedzenie", "Odżywianie", "sztucce", "strona", "nutrition.html"], ["starty", "Starty", "flaga", "strona", "races.html"], ["wyzwania", "Wyzwania", "puchar", "strona", "wyzwania.html"],
@@ -145,7 +147,7 @@
      wyglądała na mniejszą: rysunek 12×16 przy 18–20 pozostałych, zrzut 27.11),
      Odżywianie = sztućce (utensils; jabłko ma już menu), Starty = flaga, Wyzwania = puchar (trophy), Odznaki = medal, Radio = nutki (music; od 1.12 —
      „radio” z falami czytało się jak Wi-Fi albo nadajnik, decyzja Filipa), Czat = dymek
-     (message-circle; menu ma kwadratowy), Gra = pad (gamepad-2). Paczka I2 (blizna-413): dzwonek w nagłówku = bell; dzwonek, zegarek
+     (message-circle; menu ma kwadratowy), Gra = pad (gamepad-2). Strzałka wyboru „Napisz do trenera” = rozwin (chevron-down, blizna-429). Paczka I2 (blizna-413): dzwonek w nagłówku = bell; dzwonek, zegarek
      i chip „← Trener” w tym samym kółku co skróty, z przyciemnionym tłem z rozmyciem nad zdjęciem kadru (bez backdrop-filter: pełne #17161b). Od I2 moduł nie pobiera
      żadnego obrazka ikony; pliki webp w assets/ui/dzis/ikony/ zostają (decyzja Filipa: nie kasujemy). Ścieżki skopiowane z paczki lucide-static@1.72.0 skryptem, bez zmian. */
   var IKONY_SVG = {
@@ -156,6 +158,7 @@
     medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
     nutki: '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
     dymek: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+    rozwin: '<path d="m6 9 6 6 6-6"/>',
     dzwonek: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
     pad: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'
   };
@@ -283,6 +286,13 @@
     "#dzis-nowy .dn-dzialania:empty{display:none}#dzis-nowy .dn-ciche{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;margin:8px 0 -6px}" +
     "#dzis-nowy .dn-cichy.dn-pod{display:block;width:100%;margin:6px 0 0}" +
     "#dzis-nowy .dn-cichy{min-height:44px;padding:0 12px;border:0;background:none;color:#bcb8b2;font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-tr-wybor{gap:6px}#dzis-nowy .dn-cichy.dn-tr-wybor{display:inline-flex;align-items:center;gap:4px}" +
+    "#dzis-nowy .dn-tr-wybor .dn-svg{width:16px;height:16px;stroke-width:2;transition:transform .15s}#dzis-nowy .dn-tr-wybor[aria-expanded=true] .dn-svg{transform:rotate(180deg)}#dzis-nowy .dn-tr-wybor:not([aria-expanded]) .dn-svg{display:none}" +
+    "#dzis-nowy .dn-wybor{margin:8px 0 0;padding:6px;border-radius:14px;border:1px solid #2a2a30;background:#16161b}#dzis-nowy .dn-wybor[hidden]{display:none}#dzis-nowy .dn-ciche .dn-wybor{flex:0 0 100%;box-sizing:border-box;margin:0 0 10px}" +
+    "#dzis-nowy .dn-wybor button{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:#f5f3ef;font:500 14px/1.2 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
+    "#dzis-nowy .dn-wybor button:active{background:#222128}#dzis-nowy .dn-wybor button + button{margin-top:2px}" +
+    "#dzis-nowy .dn-gora-p{flex:none;display:flex;align-items:center;gap:14px}#dzis-nowy .dn-bol-slot:empty{display:none}" +
+    "#dzis-nowy .dn-bol-gora{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;padding:0 4px;border:0;background:none;color:#bcb8b2;font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#dzis-nowy .dn-bol{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(232,184,64,.55);background:rgba(232,184,64,.07)}" +
     "#dzis-nowy .dn-bol b{display:block;color:#e8b840;font:600 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-bol p{margin:4px 0 0;color:#bcb8b2;font:400 13px/1.45 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-bol-akcje{display:flex;gap:8px;margin:10px 0 0}#dzis-nowy .dn-bol-akcje button{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a3a44;background:none;color:#f5f3ef;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
@@ -297,7 +307,7 @@
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
-    "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-zd.dn-zd-wjazd,#dzis-nowy .dn-jp.dn-jp-swiatlo{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}";
+    "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-tr-wybor .dn-svg{transition:none}#dzis-nowy .dn-zd.dn-zd-wjazd,#dzis-nowy .dn-jp.dn-jp-swiatlo{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}";
 
   function wstawCss() {
     if (d.getElementById("dzis-nowy-css")) return;
@@ -392,6 +402,19 @@
     m.hidden = !ma; if (b && b.setAttribute) b.setAttribute("aria-expanded", ma ? "true" : "false");
   }
 
+  /** Jak „Napisz do trenera” w starej karcie (#today-bol-czat): sekcja wiadomości, potem wątek trenera. */
+  function napisz() {
+    if (typeof w.showSection === "function") w.showSection("msgs");
+    w.setTimeout(function () { try { if (typeof w.openChatThread === "function") w.openChatThread("coach", null, null); } catch (e2) {} }, 400);
+  }
+  /** Escape zamyka wybór pod „Napisz do trenera” i wraca na przycisk (klawiatura, czytnik ekranu). */
+  function klawisz(e) {
+    try {
+      if (!e || e.key !== "Escape") return;
+      var p = czesc("tr-wybor"); if (!p || p.hidden) return;
+      wyborTrenera(false); var b = czesc("trener-wybor"); if (b && b.focus) b.focus();
+    } catch (err) {}
+  }
   /** Jedno delegowane kliknięcie na korzeniu: Okienko i dzwonek wołają to, co stary ekran; skróty-sekcje wołają showSection. */
   function klik(e) {
     var t = e && e.target && e.target.closest ? e.target.closest("[data-dn],[data-sekcja]") : null;
@@ -403,7 +426,9 @@
       var co = t.getAttribute("data-dn"), sekcja = t.getAttribute("data-sekcja");
       if (co === "konto") { menuKonta(null); return; }
       if (co === "menu" || co === "email") return;   // tło menu i odnośniki w nim: nic nie zamykamy, przeglądarka robi swoje
-      menuKonta(false);
+      if (co === "trener-wybor") { menuKonta(false); if (jestStary("today-bol-btn")) wyborTrenera(czesc("trener-wybor").getAttribute("aria-expanded") !== "true"); else napisz(); return; }
+      if (co === "tr-wybor") return;   // tło wyboru pod „Napisz do trenera”: zostaje otwarty
+      menuKonta(false); wyborTrenera(false);
       if (co === "m-profil") { if (typeof w.goToMyProfile === "function") w.goToMyProfile(); }
       else if (co === "m-dzwieki") { if (typeof w.toggleSoundSetting === "function") Promise.resolve(w.toggleSoundSetting()).then(function () { menuKonta(true); }, function () {}); }
       else if (co === "m-wyloguj") { if (typeof w.logout === "function") w.logout(); }
@@ -413,10 +438,7 @@
       else if (co === "ponow") { rysuj(); odswiezNaglowek(); wczytaj(true); }
       else if (co === "stary") { var sid = t.getAttribute("data-stary"), stp = STARE_PRZYCISKI.indexOf(sid) >= 0 ? d.getElementById(sid) : null; if (stp && stp.click) stp.click(); }
       else if (co === "generator") { if (typeof w.openGenModal === "function") w.openGenModal(); }   // stare okno „Ułóż plan”, ta sama droga co w starym Dziś
-      else if (co === "rada" || co === "napisz") {   // jak „Napisz do trenera” w starej karcie: sekcja wiadomości, potem wątek trenera
-        if (typeof w.showSection === "function") w.showSection("msgs");
-        w.setTimeout(function () { try { if (typeof w.openChatThread === "function") w.openChatThread("coach", null, null); } catch (e2) {} }, 400);
-      }
+      else if (co === "rada" || co === "napisz") napisz();
       else if (co === "zaloguj") { if (typeof w.openModal === "function") w.openModal(); }
       else if (co === "jp-pokaz") { jpPokaz(); }
       else if (co === "jp-mina") { jpWybierz(t.getAttribute("data-kod")); }
@@ -513,15 +535,16 @@
 
   /* ── DZIAŁANIA PRZY TRENINGU: odbicie stanu starej karty, kliknięcia idą do jej przycisków ── */
   function jestStary(id) { return !!d.getElementById(id); }
-  function cichy(id, napis) { return jestStary(id) ? '<button type="button" class="dn-cichy" data-dn="stary" data-stary="' + id + '">' + esc(napis) + "</button>" : ""; }
-  /** Ból: nic, dopóki stary kod nie ustalił stanu; bez zgłoszenia ciche „Coś boli” (i „Napisz do trenera”, gdy stara karta je ma);
-      z aktywnym zgłoszeniem ramka z poziomem, miejscem i „Już nie boli” (po 30 dniach także „Nadal boli”, jak w starym).
+  /** Ból: nic, dopóki stary kod nie ustalił stanu. Bez zgłoszenia „Coś boli” NIE stoi na dole kafla, tuż nad Ulicą (decyzja Filipa 1.12, blizna-429):
+      konto z trenerem (stara karta ma „Napisz do trenera”) dostaje w dolnym rzędzie cichy „Napisz do trenera” z wyborem, w którym jest zgłoszenie;
+      konto bez trenera ma „Coś boli” w nagłówku kafla (bolGoraHtml).
+      Z aktywnym zgłoszeniem ramka z poziomem, miejscem i „Już nie boli” (po 30 dniach także „Nadal boli”, jak w starym).
       bezCzatu: kafel ma już duży „Napisz do trenera” (dziś bez planu, konto z trenerem), więc cichy drugi raz go nie powtarza (P1a, blizna-408). */
   function bolHtml(teraz, bezCzatu) {
     var box = d.getElementById("today-bol");
-    if (!box) return { ramka: "", ciche: "" };
+    if (!box || !(jestStary("today-bol-btn") || jestStary("today-bol-koniec"))) return { ramka: "", ciche: "" };   // pudełko jeszcze puste: stary kod nie ustalił stanu
     var akt = w._aktywnaKontuzja;
-    if (!akt || !jestStary("today-bol-koniec")) return { ramka: "", ciche: cichy("today-bol-btn", "Coś boli") + (bezCzatu ? "" : cichy("today-bol-czat", "Napisz do trenera")) };
+    if (!akt || !jestStary("today-bol-koniec")) return { ramka: "", ciche: bezCzatu || !zTrenerem() ? "" : wyborTreneraHtml(false) };
     var B = w.BOL, dni = Math.max(0, Math.round(((teraz == null ? Date.now() : teraz) - new Date(akt.created_at).getTime()) / 864e5));
     var odKiedy = !isFinite(dni) ? "" : dni === 0 ? "dziś" : dni === 1 ? "od wczoraj" : "od " + dni + " dni", nadal = jestStary("today-bol-nadal");
     var tytul = B && typeof B.nazwaPoziomu === "function" && typeof B.nazwaMiejsca === "function" ? String(B.nazwaPoziomu(akt.poziom)) + " · " + String(B.nazwaMiejsca(akt.miejsce)) : "Zgłoszony ból";
@@ -536,9 +559,36 @@
     var napis = String(st.textContent || "").replace(/\s+/g, " ").trim();
     return napis ? '<button type="button" class="dn-cichy" data-dn="stary" data-stary="today-nie-zrobilem">' + esc(napis) + "</button>" : "";
   }
+  /** Czy kafel ma duży „Napisz do trenera” (dziś bez planu, konto z trenerem). */
+  function duzyCzat() { return !!dane.trening && !dane.trening.length && stanBezPlanu() === "trener"; }
+  /** Konto z trenerem: profil modułu ma trenera ALBO stara karta ma swój „Napisz do trenera” (#today-bol-czat). Stary kod rysuje kartę bólu
+      asynchronicznie i bez czatu, gdy trenera jeszcze nie zna (window._brakTrenera = null, np. po błędzie odczytu): wtedy „Coś boli” konta
+      z trenerem i tak zostaje w wyborze pod „Napisz do trenera”, nie wychodzi do nagłówka (uwaga Filipa 1.12 01:16, blizna-429 (10)). */
+  function zTrenerem() { return dane.trener === true || jestStary("today-bol-czat"); }
   function dzialaniaHtml() {
-    var b = bolHtml(undefined, !!dane.trening && !dane.trening.length && stanBezPlanu() === "trener"), ciche = wczorajHtml() + b.ciche;
+    var b = bolHtml(undefined, duzyCzat()), ciche = wczorajHtml() + b.ciche;
     return b.ramka + (ciche ? '<div class="dn-ciche">' + ciche + "</div>" : "");
+  }
+  /** „Coś boli” w nagłówku kafla, obok „Plan ›”: konto bez trenera, bez zgłoszenia, gdy stara karta ma już swój przycisk. Konto z trenerem (także z dużym
+      „Napisz do trenera”, który jest tylko u konta z trenerem) ma zgłoszenie w wyborze, więc tu nic. */
+  function bolGoraHtml() {
+    return !zTrenerem() && jestStary("today-bol-btn") && d.getElementById("today-bol") ? '<button type="button" class="dn-bol-gora" data-dn="stary" data-stary="today-bol-btn">Coś boli</button>' : "";
+  }
+  /** „Napisz do trenera” z wyborem (decyzja Filipa 1.12, blizna-429): rozwija pod sobą „Wiadomość do trenera” (dotychczasowe działanie: wiadomości,
+      wątek trenera) i „Coś boli — zgłoś dolegliwość” (klik starego „Coś boli”, w środku bez zmian). Zwykły przycisk z aria-expanded i aria-controls
+      (wzorzec disclosure): Tab prowadzi do obu pozycji, Escape zamyka i wraca na przycisk, pozycje mają ≥ 48 px. W kaflu jest najwyżej jeden taki przycisk. */
+  function wyborTreneraHtml(duzy) {
+    return '<button type="button" class="' + (duzy ? "dn-glowny" : "dn-cichy") + ' dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera' + ikonaSvg("rozwin") + "</button>" +
+      '<div class="dn-wybor" id="dn-tr-wybor" data-dn="tr-wybor" hidden>' +
+      '<button type="button" data-dn="napisz">Wiadomość do trenera</button><button type="button" data-dn="stary" data-stary="today-bol-btn">Coś boli — zgłoś dolegliwość</button></div>';
+  }
+  /** Otwiera (true), zamyka (false) albo tylko uzgadnia (null) wybór ze stanem starej karty. Gdy zgłoszenia nie da się zrobić (aktywne zgłoszenie,
+      stary kod jeszcze nie ustalił stanu), przycisk nie udaje rozwijanego (bez aria-expanded i strzałki), a dotknięcie od razu otwiera wiadomości. */
+  function wyborTrenera(otworz) {
+    var b = czesc("trener-wybor"), p = czesc("tr-wybor"); if (!b || !p) return;
+    var moze = jestStary("today-bol-btn"), ma = moze && (otworz == null ? b.getAttribute("aria-expanded") === "true" : !!otworz);
+    if (moze) b.setAttribute("aria-expanded", ma ? "true" : "false"); else if (b.removeAttribute) b.removeAttribute("aria-expanded");
+    p.hidden = !ma;
   }
   /** Wiadomość od trenera: tylko z ostatnich 7 dni (po kalendarzu telefonu), sam tekst (znaczniki zdjęć i GIF-ów wycięte, wynik escapowany), najwyżej 140 znaków. */
   function radaHtml(m, teraz) {
@@ -585,7 +635,7 @@
   function bezPlanuHtml(stan) {
     var cichy = '<button type="button" class="dn-cichy dn-pod" data-dn="zaloguj">Dodaj trening</button>';
     if (stan === "generator" && typeof w.openGenModal === "function") return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Nie masz planu? Ułóż go w minutę.</p><button type="button" class="dn-glowny" data-dn="generator">Ułóż plan</button>' + cichy;
-    if (stan === "trener") return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś.</p><button type="button" class="dn-glowny" data-dn="napisz">Napisz do trenera</button>' + cichy;
+    if (stan === "trener") return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś.</p>' + wyborTreneraHtml(true) + cichy;
     if (stan === "wolne") return '<h3 class="dn-tytul">Dziś wolne</h3><p class="dn-tekst">W Twoim planie nie ma dziś treningu.</p>' + zalogujHtml(false);
     return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Każdy kilometr i tak się liczy.</p>' + zalogujHtml(false);
   }
@@ -595,13 +645,15 @@
     dane.pogoda = pogodaTekst();
     if (!dane.trening.length) czekajNaRegule();
     wpisz("trening", treningHtml(dane.trening, dane.pogoda, stanBezPlanu()) + radaHtml(dane.wiadomosc) + '<div class="dn-dzialania" data-dn="dzialania"></div>');
-    var pas = czesc("dzialania"); if (pas) pas._dnHtml = null;
+    var pas = czesc("dzialania"), slot = czesc("bol-gora"); if (pas) pas._dnHtml = null; if (slot) slot._dnHtml = null;
     dzialania();
   }
   /** Przerysowuje sam pas działań w kaflu treningu (stan starej karty zmienił się po zgłoszeniu, zamknięciu, wczytaniu). */
   function dzialania() {
     var el = czesc("dzialania"); if (!el) return;
     var h = dzialaniaHtml(); if (el._dnHtml !== h) { el.innerHTML = h; el._dnHtml = h; }
+    var g = czesc("bol-gora"); if (g) { var hg = bolGoraHtml(); if (g._dnHtml !== hg) { g.innerHTML = hg; g._dnHtml = hg; } }
+    wyborTrenera(null);
   }
 
   /* ── DANE ───────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -934,12 +986,16 @@
      obok licznika Ulicy 40 px. Teraz cel fontem liczb 28 px, pigułka rodzaju NAD nim; licznik Ulicy 32 px. Długi cel łamie się tylko MIĘDZY członami
      („16,4 km ·” / „95 min ·” / „5:37 /km”): każdy człon to osobny, niełamliwy kawałek, a kropka zostaje przy członie przed nią. */
   function celHtml(cel) { return '<span class="dn-cel">' + cel.map(function (c, i) { return "<span>" + esc(c) + (i < cel.length - 1 ? " ·" : "") + "</span>"; }).join(" ") + "</span>"; }
+  /** Nagłówek kafla treningu: po prawej miejsce na „Coś boli” (konto bez trenera, wypełnia je dzialania()) i „Plan ›”. */
+  function goraTreningu(kto) {
+    return gora("Trening na dziś", kto, null, '<div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"></span><a class="dn-link" href="' + esc(PLAN) + '">Plan ›</a></div>');
+  }
   /** Kafel Trening na dziś. lista = wiersze trainings z dzisiejszą datą; pogoda = gotowa linia albo ""; stan = wynik stanBezPlanu() (liczy się tylko przy pustej liście). */
   function treningHtml(lista, pogoda, stan) {
     lista = lista || [];
-    if (!lista.length) return gora("Trening na dziś", stan === "wolne" ? "z generatora" : "", ["Plan", PLAN]) + pogodaHtml(pogoda) + bezPlanuHtml(stan);   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
+    if (!lista.length) return goraTreningu(stan === "wolne" ? "z generatora" : "") + pogodaHtml(pogoda) + bezPlanuHtml(stan);   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
     var kto = lista[0].plan_source === "generator" ? "z generatora" : lista[0].coach_id ? "od trenera" : "";
-    return gora("Trening na dziś", kto, ["Plan", PLAN]) + pogodaHtml(pogoda) + lista.map(function (t) {
+    return goraTreningu(kto) + pogodaHtml(pogoda) + lista.map(function (t) {
       if (WOLNE.indexOf(String(t.type || "").trim()) >= 0) return '<h3 class="dn-tytul">Dzień wolny</h3><p class="dn-tekst">' + esc(t.description || "Odpoczynek też buduje formę.") + "</p>";
       var cel = [], opis = String(t.description || "");
       if (Number(t.distance_km) > 0) cel.push(km(t.distance_km) + " km");
@@ -1574,7 +1630,7 @@
       pilnujPaska();
       if (k.getAttribute("data-etap") !== ETAP) {
         rysuj();
-        if (k.addEventListener && !k._dnKlik) { k.addEventListener("click", klik); k.addEventListener("input", wpisywanie); k.addEventListener("touchstart", function () {}, { passive: true }); /* iOS: bez nasłuchu dotyku nie ma :active (krótki stan skrótu) */ k._dnKlik = true; }
+        if (k.addEventListener && !k._dnKlik) { k.addEventListener("click", klik); k.addEventListener("keydown", klawisz); k.addEventListener("input", wpisywanie); k.addEventListener("touchstart", function () {}, { passive: true }); /* iOS: bez nasłuchu dotyku nie ma :active (krótki stan skrótu) */ k._dnKlik = true; }
       }
       if (!owiniete && typeof w.showSection === "function") {
         var oryg = w.showSection;
@@ -1590,9 +1646,9 @@
         nasluchSieci = true;
         w.addEventListener("online", function () { try { if (dane.bezSieci && wlaczone() && !ustepuje() && !wstrzymane) wczytaj(true); } catch (e) {} });
       }
-      if (!nasluchDokumentu && d.addEventListener) {   // dotknięcie poza nowym Dziś (menu dolne, pasek biegu) zamyka menu konta
+      if (!nasluchDokumentu && d.addEventListener) {   // dotknięcie poza nowym Dziś (menu dolne, pasek biegu) zamyka menu konta i wybór pod „Napisz do trenera”
         nasluchDokumentu = true;
-        d.addEventListener("click", function (e) { try { var kk = korzen(); if (kk && e && e.target && !(kk.contains && kk.contains(e.target))) menuKonta(false); } catch (err) {} });
+        d.addEventListener("click", function (e) { try { var kk = korzen(); if (kk && e && e.target && !(kk.contains && kk.contains(e.target))) { menuKonta(false); wyborTrenera(false); } } catch (err) {} });
       }
       if (!owinietyZapis && typeof w.saveLog === "function") {   // „Zapisz log” w formularzu woła globalną saveLog; udany zapis zamyka formularz
         var orygZapis = w.saveLog;
@@ -1629,5 +1685,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, jpPasekHtml: jpPasekHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, jpPasekHtml: jpPasekHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

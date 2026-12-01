@@ -28,29 +28,33 @@ const caly = (s) => s.kafel('trening').innerHTML + s.cz('dzialania').innerHTML;
 const ile = (h, t) => h.split(t).length - 1;
 const ciche = (s) => [...s.cz('dzialania').innerHTML.matchAll(/data-stary="([a-z-]+)">([^<]+)</g)].map((m) => m[1] + ' ' + m[2]);
 
-test('(1) z trenerem, dziś bez planu: duży „Napisz do trenera” raz, dolny rząd tylko „Coś boli”, bez linii „bez planu”', async () => {
+// Od 1.12 (blizna-429) „Coś boli” konta z trenerem siedzi w wyborze pod „Napisz do trenera”, a konta bez trenera w nagłówku kafla.
+test('(1) z trenerem, dziś bez planu: duży „Napisz do trenera” raz (z wyborem), dolny rząd pusty, bez linii „bez planu”', async () => {
   const s = zKartaBolu({ trening: [], wiadomosc: [] }, true); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
-  assert.match(h, /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div><a class="dn-link"[^>]*>Plan ›<\/a><\/div>.*<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><button type="button" class="dn-glowny" data-dn="napisz">Napisz do trenera<\/button>/);
+  assert.match(h, /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link"[^>]*>Plan ›<\/a><\/div><\/div>.*<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg /);
   assert.doesNotMatch(h, /dn-kto/, 'pod etykietą nie ma już linii „bez planu”');
-  assert.deepEqual(ciche(s), ['today-bol-btn Coś boli'], 'dolny rząd: samo „Coś boli”');
+  assert.deepEqual(ciche(s), [], 'dolny rząd pusty: „Coś boli” jest w wyborze');
+  assert.equal(s.cz('bol-gora').innerHTML, '', 'i nie w nagłówku');
   assert.equal(ile(caly(s), 'Napisz do trenera'), 1);
-  s.dotknij('napisz'); assert.deepEqual(s.stare, ['showSection msgs'], 'duży przycisk dalej prowadzi do wątku trenera');
+  s.dotknij('napisz'); assert.deepEqual(s.stare, ['showSection msgs'], '„Wiadomość do trenera” dalej prowadzi do wątku trenera');
 });
 
-test('(2) z trenerem i z planem na dziś: dolny rząd bez zmian, „Coś boli” i „Napisz do trenera” (jedyny w kaflu)', async () => {
+test('(2) z trenerem i z planem na dziś: dolny rząd ma tylko cichy „Napisz do trenera” z wyborem (jedyny w kaflu)', async () => {
   const s = zKartaBolu({}, true); s.B.start(); await s.doKonca();
-  assert.deepEqual(ciche(s), ['today-bol-btn Coś boli', 'today-bol-czat Napisz do trenera']);
+  assert.deepEqual(ciche(s), ['today-bol-btn Coś boli — zgłoś dolegliwość'], '„Coś boli” tylko jako pozycja wyboru');
+  assert.match(s.cz('dzialania').innerHTML, /^<div class="dn-ciche"><button type="button" class="dn-cichy dn-tr-wybor" data-dn="trener-wybor"/);
   assert.equal(ile(caly(s), 'Napisz do trenera'), 1);
   assert.match(s.kafel('trening').innerHTML, /<div class="dn-kto">od trenera<\/div>/, 'źródło planu przy planie zostaje');
 });
 
-test('(3) bez trenera, dziś bez planu: „Ułóż plan”, bez linii „bez planu”, dolny rząd „Coś boli”', async () => {
+test('(3) bez trenera, dziś bez planu: „Ułóż plan”, bez linii „bez planu”, dolny rząd pusty, „Coś boli” w nagłówku', async () => {
   const s = zKartaBolu({ profil: BEZ_TRENERA, trening: [] }, false); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
   assert.match(h, /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Nie masz planu\? Ułóż go w minutę\.<\/p><button type="button" class="dn-glowny" data-dn="generator">Ułóż plan<\/button>/);
   assert.doesNotMatch(h, /dn-kto/);
-  assert.deepEqual(ciche(s), ['today-bol-btn Coś boli']);
+  assert.deepEqual(ciche(s), []);
+  assert.match(s.cz('bol-gora').innerHTML, /data-stary="today-bol-btn">Coś boli</);
   assert.equal(ile(caly(s), 'Napisz do trenera'), 0);
 });
 
@@ -58,8 +62,8 @@ test('(4) reguła planu niewczytana (stan nieznany): neutralne „Dziś bez plan
   const s = zKartaBolu({ trening: [], wiadomosc: [], bezReguly: true }, true); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
   assert.match(h, /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Każdy kilometr i tak się liczy\.<\/p>/);
-  assert.doesNotMatch(h, /dn-kto|data-dn="napisz"/);
-  assert.deepEqual(ciche(s), ['today-bol-btn Coś boli', 'today-bol-czat Napisz do trenera'], 'bez dużego przycisku jedyna droga do trenera zostaje');
+  assert.doesNotMatch(h, /dn-kto|data-dn="napisz"|data-dn="trener-wybor"/);
+  assert.deepEqual(ciche(s), ['today-bol-btn Coś boli — zgłoś dolegliwość'], 'bez dużego przycisku jedyna droga do trenera zostaje, z wyborem');
   assert.equal(ile(caly(s), 'Napisz do trenera'), 1);
 });
 
@@ -84,8 +88,11 @@ test('(6) aktywne zgłoszenie bólu: ramka jak dotąd, bez cichych linków, niez
 
 test('(7) źródło: decyzja o cichym „Napisz do trenera” bierze ten sam stan co duży przycisk (stanBezPlanu() === "trener"), nie osobną kopię', () => {
   assert.match(MODUL, /function bolHtml\(teraz, bezCzatu\) \{/);
-  assert.match(MODUL, /cichy\("today-bol-btn", "Coś boli"\) \+ \(bezCzatu \? "" : cichy\("today-bol-czat", "Napisz do trenera"\)\)/);
-  assert.match(MODUL, /var b = bolHtml\(undefined, !!dane\.trening && !dane\.trening\.length && stanBezPlanu\(\) === "trener"\)/);
-  assert.match(MODUL, /if \(stan === "trener"\) return '<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><button type="button" class="dn-glowny" data-dn="napisz">/);
+  assert.match(MODUL, /ciche: bezCzatu \|\| !zTrenerem\(\) \? "" : wyborTreneraHtml\(false\)/);
+  assert.match(MODUL, /function duzyCzat\(\) \{ return !!dane\.trening && !dane\.trening\.length && stanBezPlanu\(\) === "trener"; \}/);
+  assert.match(MODUL, /function zTrenerem\(\) \{ return dane\.trener === true \|\| jestStary\("today-bol-czat"\); \}/, 'konto z trenerem: profil modułu albo stara karta (blizna-429 (10))');
+  assert.match(MODUL, /var b = bolHtml\(undefined, duzyCzat\(\)\)/);
+  assert.match(MODUL, /return !zTrenerem\(\) && jestStary\("today-bol-btn"\)/, '„Coś boli” w nagłówku z tego samego stanu (duży przycisk = konto z trenerem, więc osobny warunek zbędny)');
+  assert.match(MODUL, /if \(stan === "trener"\) return '<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p>' \+ wyborTreneraHtml\(true\)/);
   assert.doesNotMatch(MODUL, /"Trening na dziś", stan === "wolne" \? "z generatora" : "bez planu"/);
 });

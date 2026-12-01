@@ -15,7 +15,7 @@ const { strona, PROFIL, MODUL, czytaj } = require('./_dzis-nowy-strona.js');
 const BEZ_TRENERA = Object.assign({}, PROFIL, { coach_id: null });
 const plan = (id, date, type, zrodlo) => ({ id, date, type, distance_km: 8, duration_min: null, pace: null, description: 'opis ' + id, status: 'planned', plan_source: zrodlo || null, coach_id: zrodlo === 'coach' ? 'c-9' : null });
 const kafel = async (o) => { const s = strona(o); s.B.start(); await s.doKonca(); return s; };
-const przyciski = (h) => [...h.matchAll(/<button type="button" class="([^"]*)" data-dn="([a-z-]+)">([^<]*)<\/button>/g)].map((m) => [m[3], m[2], m[1]]);
+const przyciski = (h) => [...h.matchAll(/<button type="button" class="([^"]*)" data-dn="([a-z-]+)"[^>]*>([^<]*)(?:<svg[\s\S]*?<\/svg>)?<\/button>/g)].map((m) => [m[3], m[2], m[1]]);   // „Napisz do trenera” ma strzałkę wyboru (blizna-429)
 
 test('(1) bez trenera i bez planu: główny „Ułóż plan” otwiera stare okno generatora; „Dodaj trening” jako drugi, cichy', async () => {
   const s = await kafel({ profil: BEZ_TRENERA, trening: [] }), h = s.kafel('trening').innerHTML;
@@ -31,9 +31,9 @@ test('(1) bez trenera i bez planu: główny „Ułóż plan” otwiera stare okn
 test('(2) z trenerem i bez planu: „Trener jeszcze nie wysłał planu na dziś” i „Napisz do trenera”; NIGDY generator', async () => {
   const s = await kafel({ trening: [], wiadomosc: [] }), h = s.kafel('trening').innerHTML;
   assert.match(h, /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p>/);
-  assert.deepEqual(przyciski(h), [['Napisz do trenera', 'napisz', 'dn-glowny'], ['Dodaj trening', 'zaloguj', 'dn-cichy dn-pod']]);
+  assert.deepEqual(przyciski(h).filter((p) => !/^(Wiadomość do trenera|Coś boli)/.test(p[0])), [['Napisz do trenera', 'trener-wybor', 'dn-glowny dn-tr-wybor'], ['Dodaj trening', 'zaloguj', 'dn-cichy dn-pod']], 'od 1.12 duży przycisk rozwija wybór (blizna-429)');
   assert.doesNotMatch(h, /Ułóż plan|data-dn="generator"/, 'konto z trenerem nie ma generatora, choć stare okno istnieje na stronie');
-  s.dotknij('napisz');
+  s.dotknij('trener-wybor');   // bez starej karty bólu nie ma czego wybierać: od razu wiadomości
   assert.deepEqual(s.stare, ['showSection msgs'], 'sekcja wiadomości…');
   s.czasomierze.filter((c) => c.zywy && c.ms === 400).forEach((c) => c.f());
   assert.deepEqual(s.stare, ['showSection msgs', 'openChatThread coach,,'], '…potem wątek trenera, jak „Napisz do trenera” w starej karcie');

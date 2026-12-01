@@ -31,8 +31,8 @@ test('(1) osiem skrótów to inline SVG w kółku, w tej kolejności; żadnego o
 });
 
 test('(2) ścieżki: Lucide 1.72.0 bez zmian (przypięte skrótem), same kształty, nic aktywnego', () => {
-  assert.equal(crypto.createHash('sha256').update(MAPA[1]).digest('hex').slice(0, 16), '97ab93e9d755b94d', 'zmiana ścieżek = świadoma decyzja i nowy skrót');
-  assert.deepEqual(Object.keys(IKONY), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'nutki', 'dymek', 'dzwonek', 'pad']);   // dzwonek od blizna-413, nutki zamiast radia od 1.12
+  assert.equal(crypto.createHash('sha256').update(MAPA[1]).digest('hex').slice(0, 16), '6bd77d9e31064507', 'zmiana ścieżek = świadoma decyzja i nowy skrót');
+  assert.deepEqual(Object.keys(IKONY), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'nutki', 'dymek', 'rozwin', 'dzwonek', 'pad']);   // dzwonek od blizna-413, nutki zamiast radia od 1.12, rozwin (chevron-down) od blizna-429
   for (const [k, v] of Object.entries(IKONY)) {
     assert.match(v, /^(<(path|circle|line|rect|polyline) [^<>]*\/>)+$/, k + ': same proste kształty');
     for (const a of v.matchAll(/ ([a-z0-9-]+)="/g)) assert.ok(['d', 'cx', 'cy', 'r', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'width', 'height', 'rx', 'points'].includes(a[1]), k + ': atrybut ' + a[1]);
