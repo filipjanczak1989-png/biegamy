@@ -61,9 +61,10 @@ test('(1) baza bez funkcji: moduł oddaje brakFunkcji i nic nie pokazuje (kalend
   for (const blad of [{ code: 'PGRST202', message: 'x' }, { code: '42883', message: 'x' }, { message: 'Could not find the function public.plan_przesun_podglad(p_na, p_training) in the schema cache' }]) {
     const s = strona({ rpc: () => ({ error: blad }) });
     assert.deepEqual(goly(await s.P.przesun(T, s.opcje())), { brakFunkcji: true }); assert.equal(s.ark(), null);
-    assert.deepEqual(goly(await s.P.usun(T, s.opcje())), { brakFunkcji: true });
     assert.deepEqual(goly(await s.P.edytuj(ID, { distance_km: 9 }, s.opcje())), { brakFunkcji: true });
-    assert.equal(s.pasek(), null); assert.deepEqual(s.komunikaty, []); assert.deepEqual(s.wyslane, [], 'bez funkcji nie ruszamy zegarka');
+    assert.deepEqual(s.wyslane, [], 'przesunięcie i edycja bez funkcji nie ruszają zegarka');
+    assert.deepEqual(goly(await s.P.usun(T, s.opcje())), { brakFunkcji: true });
+    assert.equal(s.pasek(), null); assert.deepEqual(s.komunikaty, []);
   }
   const z = strona();
   for (const zle of [null, { _id: 'abc' }, {}]) assert.deepEqual(goly(await z.P.przesun(zle, z.opcje())), { blad: true });
@@ -164,6 +165,18 @@ test('(7) „Nie zrobię”, usunięcie i edycja: przez funkcje bazy, z „Cofni
   assert.equal(pusty.wolania[0][1].p_powod, null, 'pusty powód = brak powodu'); assert.match(zKlasa(pusty.ark() || pusty.body, 'pz-co').map((c) => c.textContent).join(' ') || 'Możesz to cofnąć', /cofnąć|/);
   const u = strona({ rpc: () => ({ ok: true, zmiana: ZM }) });
   assert.equal((await u.P.usun(T, u.opcje())).ok, true); assert.deepEqual(u.wolania, [['plan_usun', { p_training: ID, p_zrodlo: 'plan' }]]); assert.equal(u.pasek().childNodes[0].textContent, 'Trening usunięty.'); assert.deepEqual(u.zmiany, [1]);
+  // zegarek przy usunięciu: zdjęty przed usunięciem, po „Cofnij” wraca; przy odmowie bazy wraca od razu; bez funkcji w bazie nie wysyłamy (stara droga i tak usunie)
+  const naZegarku = (c) => (c.action === 'delete' ? { ok: true, deleted: true } : { ok: true });
+  const uz = strona({ rpc: () => ({ ok: true, zmiana: ZM }), zegarek: naZegarku }); await uz.P.usun(T, uz.opcje());
+  assert.deepEqual(goly(uz.wyslane), [{ training_id: ID, action: 'delete' }]); assert.equal(uz.wolania[0][0], 'plan_usun');
+  uz.pasek().childNodes[1].klik(); await plukanie();
+  assert.deepEqual(goly(uz.wyslane), [{ training_id: ID, action: 'delete' }, { training_id: ID }], 'po cofnięciu usunięcia trening wraca na zegarek sam');
+  const un = strona({ rpc: () => ({ ok: true, zmiana: ZM }), zegarek: () => ({ ok: true, noop: true }) }); await un.P.usun(T, un.opcje()); un.pasek().childNodes[1].klik(); await plukanie();
+  assert.deepEqual(goly(un.wyslane), [{ training_id: ID, action: 'delete' }], 'nie było go na zegarku: po cofnięciu też nie wysyłamy');
+  const uo = strona({ rpc: () => ({ ok: false, blokada: 'nie_zaplanowany' }), zegarek: naZegarku }); await uo.P.usun(T, uo.opcje()); await plukanie();
+  assert.deepEqual(goly(uo.wyslane), [{ training_id: ID, action: 'delete' }, { training_id: ID }], 'odmowa bazy: wpis wraca na zegarek');
+  const ub = strona({ rpc: () => ({ error: { code: 'PGRST202', message: 'x' } }), zegarek: naZegarku }); await ub.P.usun(T, ub.opcje()); await plukanie();
+  assert.deepEqual(goly(ub.wyslane), [{ training_id: ID, action: 'delete' }]);
   const o = strona({ rpc: () => ({ ok: false, blokada: 'trenerski' }) }), w = await o.P.usun(T, o.opcje());
   assert.equal(w.tekst, 'Ten trening ułożył trener. Możesz go odpuścić, usunąć może tylko trener.'); assert.equal(o.pasek(), null); assert.deepEqual(o.zmiany, []);
   const e = strona({ rpc: () => ({ ok: true, zmiana: ZM, zmienione: ['distance_km'] }) });
@@ -216,7 +229,12 @@ test('(9) kalendarz: zawodnik idzie przez moduł, trener jak dotąd; bez funkcji
   const us = KAL.slice(KAL.indexOf('async function deleteTraining(e, ds, idx) {'), KAL.indexOf('// Usuwa wszystkie logi treningowe'));
   assert.match(us, /if \(dbId && _planDlaZawodnika\(t\) && t\._coachId\) \{\n\s*if \(t\.status !== 'planned'\) \{ notify\('Ten trening ułożył trener\. Usunąć może go tylko trener\.'\); return; \}\n\s*BM_PLAN\.odpusc\(t, _planOpcje\(ds\)\)[^\n]*\n\s*return;\n\s*\}/);
   assert.ok(us.indexOf('BM_PLAN.odpusc(') < us.indexOf("confirm('Usunąć: '"), 'przy treningu trenera nie pada nawet pytanie „Usunąć?”');
-  assert.match(us, /const _wu = await BM_PLAN\.usun\(t, _planOpcje\(ds\)\);\n\s*if \(_wu\.ok\) return;\n\s*if \(!_wu\.brakFunkcji\) \{ notify\(_wu\.tekst \|\| 'Nie udało się usunąć\.'\); return; \}/);
+  assert.doesNotMatch(us.slice(us.indexOf("if (dbId && _planDlaZawodnika(t) && t.status === 'planned') {"), us.indexOf('const _wu = await BM_PLAN.usun(')), /skasujZZegarka/, 'zegarek przy usuwaniu przez funkcję obsługuje moduł (po „Cofnij” wysyła trening z powrotem)');
+  // ekran dnia: przy treningu od trenera napis „Nie zrobię”, nie kosz
+  assert.ok(KAL.includes("${_dsNieZrobie ? 'padding-left:9px;padding-right:9px;letter-spacing:0.02em;white-space:normal;max-width:62px;line-height:1.25;text-align:center;' : ''}"), 'napis w dwóch liniach: przy 360 px jedna linia wypychała rząd przycisków o 19 px poza ekran (zmierzone 1.12)');
+  assert.match(KAL, /const _dsNieZrobie = !!window\.BM_PLAN && !!\(\(trainings\[ds\] \|\| \[\]\)\[0\] \|\| \{\}\)\._coachId;/);
+  assert.match(KAL, /id="ds-delete-btn-plan" data-ds="\$\{ds\}" aria-label="\$\{_dsNieZrobie \? 'Nie zrobię tego treningu' : 'Usuń trening z planu'\}"[^\n]*>\$\{_dsNieZrobie \? 'Nie zrobię' : window\.icHtml\('radio-trash',15\)\}<\/button>`;/);
+  assert.match(us, /const _wu = await BM_PLAN\.usun\(t, _planOpcje\(ds\)\);[^\n]*\n\s*if \(_wu\.ok\) return;\n\s*if \(!_wu\.brakFunkcji\) \{ notify\(_wu\.tekst \|\| 'Nie udało się usunąć\.'\); return; \}/);
   assert.match(KAL, /const _obcyPlan = _urlRole !== 'coach' && !!t\._coachId && !!window\.BM_PLAN;/);
   assert.match(KAL, /\? \(t\.status === 'planned' \? '<button class="card-delete card-odpusc"[^\n]*aria-label="Nie zrobię tego treningu">Nie zrobię<\/button>' : ''\)/);
   assert.equal(KAL.split('class="card-delete"').length - 1, 1, 'krzyżyk tylko w jednej gałęzi'); assert.ok(KAL.includes('        ${_delBtn}\n'));

@@ -2798,8 +2798,7 @@ async function deleteTraining(e, ds, idx) {
   }
   if (!confirm('Usunąć: ' + label + '?')) return;
   if (dbId && _planDlaZawodnika(t) && t.status === 'planned') {
-    await skasujZZegarka(dbId);
-    const _wu = await BM_PLAN.usun(t, _planOpcje(ds));
+    const _wu = await BM_PLAN.usun(t, _planOpcje(ds));   /* zegarek obsługuje moduł: zdejmuje wpis, a po „Cofnij” wysyła go z powrotem */
     if (_wu.ok) return;
     if (!_wu.brakFunkcji) { notify(_wu.tekst || 'Nie udało się usunąć.'); return; }
   }
@@ -5986,7 +5985,9 @@ function _openDayScreen(ds, zAdresu) {
       }, 50);
     } else if (hasPlan) {
       // Ma plan, brak logu — "Zaloguj wynik" + "Edytuj plan" + "Usuń plan"
-      const deleteBtn = `<button id="ds-delete-btn-plan" data-ds="${ds}" style="background:rgba(224,80,80,0.12);border:1px solid rgba(224,80,80,0.35);color:#e05050;border-radius:12px;padding:14px 12px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;cursor:pointer;white-space:nowrap;">${window.icHtml('radio-trash',15)}</button>`;
+      /* blizna-450: przy zaplanowanym treningu od trenera to nie jest kosz, tylko „Nie zrobię” (trening zostaje w planie, trener dostaje powiadomienie) */
+      const _dsNieZrobie = !!window.BM_PLAN && !!((trainings[ds] || [])[0] || {})._coachId;
+      const deleteBtn = `<button id="ds-delete-btn-plan" data-ds="${ds}" aria-label="${_dsNieZrobie ? 'Nie zrobię tego treningu' : 'Usuń trening z planu'}" style="background:rgba(224,80,80,0.12);border:1px solid rgba(224,80,80,0.35);color:#e05050;border-radius:12px;padding:14px 12px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;cursor:pointer;white-space:nowrap;${_dsNieZrobie ? 'padding-left:9px;padding-right:9px;letter-spacing:0.02em;white-space:normal;max-width:62px;line-height:1.25;text-align:center;' : ''}">${_dsNieZrobie ? 'Nie zrobię' : window.icHtml('radio-trash',15)}</button>`;
       const editBtn = `<button id="ds-edit-btn-plan" data-ds="${ds}" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.18);color:rgba(240,237,232,0.85);border-radius:12px;padding:14px 12px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;cursor:pointer;white-space:nowrap;">${window.icHtml('nut-edit',15)}</button>`;
       ctaInner.innerHTML = closeBtn + deleteBtn + editBtn +
         `<button onclick="openLogModal({stopPropagation:()=>{}}, '${ds}', 0);" style="flex:1;background:var(--accent2);border:none;color:#fff;border-radius:12px;padding:14px 20px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;font-weight:700;">🔥 Zaloguj wynik</button>`;

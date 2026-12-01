@@ -219,12 +219,15 @@
     });
   }
 
-  /** Usunięcie własnego treningu ze śladem (cały trening zostaje w historii, „Cofnij” go przywraca). Pytanie „Usunąć?” zadaje strona. */
+  /** Usunięcie własnego treningu ze śladem (cały trening zostaje w historii, „Cofnij” go przywraca). Pytanie „Usunąć?” zadaje strona.
+      Zegarek: wpis zdejmowany PRZED usunięciem (funkcja wysyłki potrzebuje treningu w bazie); gdy baza odmówi, wraca na miejsce;
+      po „Cofnij” przywrócony trening jest wysyłany ponownie, jeśli wcześniej tam był. */
   function usun(t, o) {
     if (!t || !RE_UUID.test(String(t._id || "")) || !o || !o.sb) return Promise.resolve({ blad: true });
-    return wolaj(o.sb, "plan_usun", { p_training: t._id, p_zrodlo: o.zrodlo || "plan" }).then(function (v) {
-      if (v.ok) { if (o.poZmianie) o.poZmianie(); pasekCofnij("Trening usunięty.", v.zmiana, o); }
-      else if (!v.brakFunkcji) v.tekst = v.blad ? "Nie udało się usunąć. Spróbuj ponownie." : tekstBlokady(v);
+    var bylNaZegarku = false;
+    return zegarek(o.sb, t._id, "zdejmij").then(function (byl) { bylNaZegarku = byl; return wolaj(o.sb, "plan_usun", { p_training: t._id, p_zrodlo: o.zrodlo || "plan" }); }).then(function (v) {
+      if (v.ok) { if (o.poZmianie) o.poZmianie(); pasekCofnij("Trening usunięty.", v.zmiana, o, function () { if (bylNaZegarku) zegarek(o.sb, t._id, "wyslij"); }); }
+      else { if (bylNaZegarku && !v.brakFunkcji) zegarek(o.sb, t._id, "wyslij"); if (!v.brakFunkcji) v.tekst = v.blad ? "Nie udało się usunąć. Spróbuj ponownie." : tekstBlokady(v); }
       return v;
     });
   }
