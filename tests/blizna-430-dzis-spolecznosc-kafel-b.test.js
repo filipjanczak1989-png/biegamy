@@ -149,7 +149,8 @@ test('(8) migracja 20261237: wycofanie przywraca kafel z 20261234 co do znaku (m
   assert.equal(md5(baza), 'aeca24aeb2c3b2ac6453e8b9181ae6db');
   assert.ok(WYC.includes("if md5(pg_get_functiondef(d)) <> 'aeca24aeb2c3b2ac6453e8b9181ae6db' then"), 'wycofanie sprawdza md5 przywróconego tekstu');
   assert.ok(MIG.includes("if md5(pg_get_functiondef(d)) <> '" + md5(nowa) + "' then"), 'migracja sprawdza md5 swojego tekstu');
-  assert.ok(czytaj('tools/spolecznosc-dzis-test.sql').includes("if md5(pg_get_functiondef(p)) <> '" + md5(nowa) + "' then"), 'test po skutku pilnuje tej samej wersji');
+  /* blizna-453: test po skutku zna dwie wersje funkcji: tę z 20261237 i tę z 20261240 (plus pole ksztalt przy biegach) */
+  assert.match(czytaj('tools/spolecznosc-dzis-test.sql'), new RegExp("if md5\\(pg_get_functiondef\\(p\\)\\) not in \\('" + md5(nowa) + "', '[0-9a-f]{32}'\\) then"), 'test po skutku pilnuje wersji funkcji');
   const bezWstawek = nowa.replace(/,\n {59}'awatar', \(select extract\(epoch from max\(so\.updated_at\)\)::bigint from storage\.objects so where so\.bucket_id = 'biegamy-assets' and so\.name = 'avatars\/' \|\| s\.athlete_id::text \|\| '\.jpg\.mini'\)\)/, ')')
     .replace(/,\n {38}'awatar', \(select [^\n]*z\.athlete_id::text \|\| '\.jpg\.mini'\)\)\n {20}\|\| \(select jsonb_build_object\('odznaki'[\s\S]*?public\.spolecznosc_odznaka_jawna\(x\.badge_id\)\)\n/, ')\n');
   assert.equal(bezWstawek, baza, 'poza dwiema wstawkami (awatar w biegach; awatar, odznaki i ile w odznace) funkcja co do znaku jak w bazie');

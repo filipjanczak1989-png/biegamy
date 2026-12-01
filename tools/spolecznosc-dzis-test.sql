@@ -26,14 +26,19 @@ declare
   mini text; wersja bigint;
 begin
   if p is null then raise exception 'FAIL 0: brak funkcji spolecznosc_dzis() (bez wdrożenia: SD_Z_MIGRACJA=1)'; end if;
-  if md5(pg_get_functiondef(p)) <> '9f85444a2bfd2b1371012d2eba981b4e' then
-    raise exception 'FAIL 0b: tekst funkcji to nie wersja z 20261237 (md5 %; przed wdrożeniem: SD_Z_MIGRACJA=1)', md5(pg_get_functiondef(p)); end if;
+  /* dwie znane wersje: z 20261237 i z 20261240 (ta sama funkcja plus pole ksztalt przy biegach; pole sprawdza tools/spolecznosc-dzis-ksztalt-test.sh) */
+  if md5(pg_get_functiondef(p)) not in ('9f85444a2bfd2b1371012d2eba981b4e', 'e8f645df048e178d7929403ff488cf7d') then
+    raise exception 'FAIL 0b: tekst funkcji to nie wersja z 20261237 ani z 20261240 (md5 %; przed wdrożeniem: SD_Z_MIGRACJA=1)', md5(pg_get_functiondef(p)); end if;
   n := n + 1;
   select array_agg(id order by created_at), array_agg(user_id order by created_at) into ids, uids
     from (select id, user_id, created_at from public.athletes where user_id is not null order by created_at limit 5) q;
   if coalesce(array_length(ids, 1), 0) < 5 then raise exception 'FAIL 0: za mało kont'; end if;
   v := ids[1]; a := ids[2]; b := ids[3]; c := ids[4]; d := ids[5];
   v_u := uids[1]; a_u := uids[2]; b_u := uids[3]; c_u := uids[4]; d_u := uids[5];
+  /* Konta testowe to prawdziwe konta: ich PRAWDZIWE odznaki z ostatnich dni nie mogą mieszać się z odznakami testu. 1.12.2026 o 06:01 jedno z nich
+     dostało prawdziwą odznakę osobistą i test padał na 8a przez siedem dni, choć funkcja działała poprawnie (osobista przed odznaką akcji).
+     Usunięcie jest w tej samej wycofywanej transakcji: w bazie nic nie znika. */
+  delete from public.achievements where athlete_id = any (ids) and earned_at > now() - interval '8 days';
 
   -- profile: V pyta (publiczny), A publiczny z nazwiskiem i tabem, B publiczny z adresem w imieniu, C prywatny, D publiczny z krótkim imieniem
   update public.athletes set is_public = true,  full_name = 'Widz Testowy',                    city = 'Testowo' where id = v;
@@ -72,7 +77,7 @@ begin
   if r1->'biegi'->1->>'imie' <> 'Zawodnik' then raise exception 'FAIL 2b: krótkie imię D nie zamienione: %', r1->'biegi'->1->>'imie'; end if;
   if r1->'biegi'->0->>'miasto' <> 'Testowo' or jsonb_typeof(r1->'biegi'->1->'miasto') <> 'null' then raise exception 'FAIL 2c: miasta biegów'; end if;
   if (select array_agg(k order by k) from jsonb_object_keys(r1) k) <> array['biegi', 'km', 'miasta', 'od_polnocy', 'odznaka', 'osob'] then raise exception 'FAIL 2d: pola wyniku'; end if;
-  if (select array_agg(k order by k) from jsonb_object_keys(r1->'biegi'->0) k) <> array['awatar', 'id', 'imie', 'kiedy', 'km', 'miasto', 'rodzaj'] then raise exception 'FAIL 2e: pola biegu'; end if;
+  if (select array_agg(k order by k) from jsonb_object_keys(r1->'biegi'->0) k where k <> 'ksztalt') <> array['awatar', 'id', 'imie', 'kiedy', 'km', 'miasto', 'rodzaj'] then raise exception 'FAIL 2e: pola biegu'; end if;
   tekst := r1::text;
   if tekst ~* '(Testowa|Kowal|@|przyklad|Prywatny|Ukryte|Widz)' then raise exception 'FAIL 2f: w wyniku jest nazwisko, adres, prywatny albo własny profil'; end if;
   if jsonb_array_length(r1->'miasta') > 3 or exists (select 1 from jsonb_array_elements_text(r1->'miasta') m where btrim(m) = '') then raise exception 'FAIL 2g: miasta'; end if;
