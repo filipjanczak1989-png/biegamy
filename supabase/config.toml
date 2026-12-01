@@ -128,6 +128,9 @@ verify_jwt = false       # trigger pg_net (schema/funkcje/trigger_send_push.sql:
 [functions.intervals-webhook]
 verify_jwt = false       # serwer intervals.icu, sekret w ciele (index.ts:84-87)
 
+[functions.trasy-dociagnij]
+verify_jwt = false       # ręczne partie T3 (tools/trasy-dociagnij.sh); sekret x-trasy-sekret obowiązkowy, bez sekretu w env odmawia każdemu
+
 [functions.akcja-push]
 verify_jwt = false       # cron + wyzwalacz akcje_push_start (pg_net); sekret x-push-secret obowiązkowy
 
