@@ -10464,7 +10464,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = '3c97093b44';
+const SPOL_V = 'f84c9cd4c8';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -11195,7 +11195,7 @@ async function loadSuggestedProfiles() {
   el.innerHTML = '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;">Sugerowane profile</div>';
 
   const { data } = await sb.from('public_athletes')
-    .select('id,full_name,pb_marathon,goal,avatar_url')
+    .select('id,full_name,avatar_url,city')
     .neq('id', _athleteId)
     .limit(6);
 
@@ -11205,6 +11205,7 @@ async function loadSuggestedProfiles() {
   }
   const { data: myF } = await sb.from('follows').select('following_id').eq('follower_id', _athleteId);
   const fSet = new Set((myF||[]).map(f=>f.following_id));
+  await loadFriendStatusesForSearch(data.map(function(a){return a.id;}));   /* S-B4: sugerowani też pokazują „Znajomi” / „Wysłano” */
   el.innerHTML = '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;">Sugerowane profile</div>'
     + _buildAthleteCards(data, fSet);
 }
@@ -11214,7 +11215,7 @@ async function _doSearch(q) {
   if (!el) return;
   // Pokazujemy też prywatne profile - Filip prosił
   const { data, error } = await sb.from('public_athletes')
-    .select('id,full_name,pb_marathon,goal,avatar_url')
+    .select('id,full_name,avatar_url,city')
     .ilike('full_name', '%' + q + '%')
     .limit(20);
   const results = (data || []).filter(a => a.id !== _athleteId);
@@ -11252,7 +11253,7 @@ function _buildAthleteCards(athletes, fSet) {
       ? '<img src="'+safeUrlAttr(a.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">'
       : escapeHtml(ini);
 
-    var followBtn = '<button data-tid="'+a.id+'" data-isf="'+isF+'" onclick="event.stopPropagation();var t=this.dataset.tid,f=this.dataset.isf===\'true\';toggleFollow(t,this,f)" style="background:'+(isF?'transparent':'rgba(91,140,255,0.12)')+';border:1px solid '+(isF?'var(--border)':'rgba(91,140,255,0.35)')+';color:'+(isF?'var(--muted)':'#5b8cff')+';font-size:9px;padding:5px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">'+(isF?'\u2713 Obserwujesz':'+ Obserwuj')+'</button>';
+    var followBtn = '<button data-tid="'+a.id+'" data-isf="'+isF+'" onclick="event.stopPropagation();var t=this.dataset.tid,f=this.dataset.isf===\'true\';toggleFollow(t,this,f)" style="background:transparent;border:1px solid var(--border);color:var(--muted);font:500 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">'+(isF?'\u2713 Obserwujesz':'Obserwuj')+'</button>';
 
     var friendBtn = '';
     if (fsStatus === 'accepted') {
@@ -11260,9 +11261,9 @@ function _buildAthleteCards(athletes, fSet) {
     } else if (fsStatus === 'pending_sent') {
       friendBtn = '<span style="font-size:9px;color:var(--accent);padding:5px 8px;">\u23f3 Wysłano</span>';
     } else if (fsStatus === 'pending_received') {
-      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;acceptFriendFromSearch(r,this)" style="background:rgba(61,184,112,0.15);border:1px solid rgba(61,184,112,0.4);color:var(--green);font-size:9px;padding:5px 8px;border-radius:7px;cursor:pointer;">&#10003; Akceptuj</button>';
+      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;acceptFriendFromSearch(r,this)" style="background:rgba(61,184,112,0.15);border:1px solid rgba(61,184,112,0.4);color:var(--green);font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>';
     } else {
-      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;sendFriendFromSearch(r,this)" style="background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);font-size:9px;padding:5px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">+ Znajomy</button>';
+      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;sendFriendFromSearch(r,this)" style="background:var(--accent);border:1px solid var(--accent);color:#fff;font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">+ Znajomi</button>';
     }
 
     var isPrivate = a.is_public === false;
@@ -11270,12 +11271,12 @@ function _buildAthleteCards(athletes, fSet) {
       ? ' <span style="display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:5px;font-family:DM Mono,monospace;letter-spacing:0.05em;vertical-align:middle;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>prywatny</span>'
       : '';
 
-    return '<div data-pid="'+a.id+'" onclick="openAthleteProfile(this.dataset.pid)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color 0.15s;" onmouseover="this.style.borderColor=\'rgba(var(--accent-rgb),0.3)\'" onmouseout="this.style.borderColor=\'var(--border)\'">'
+    return '<div data-pid="'+a.id+'" onclick="openAthleteProfile(this.dataset.pid)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;">'
       + '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;overflow:hidden;">' + av + '</div>'
       + '<div style="flex:1;min-width:0;">'
       + '<div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(name) + privBadge + '</div>'
-      + (!isPrivate && a.pb_marathon ? '<div style="font-size:10px;color:var(--muted);margin-top:1px;">M: ' + escapeHtml(a.pb_marathon) + '</div>' : '')
-      + (!isPrivate && a.goal && !a.pb_marathon ? '<div style="font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(a.goal) + '</div>' : '')
+      /* S-B4 (blizna-433): obcy nie dostaje na liście celu, rekordu ani wolnego tekstu — tylko miasto (albo nic). Szczegóły są na profilu. */
+      + (a.city ? '<div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(a.city) + '</div>' : '')
       + '</div>'
       + '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;" onclick="event.stopPropagation();">' + friendBtn + followBtn + '</div>'
       + '</div>';
@@ -11406,14 +11407,14 @@ async function toggleFollow(targetId, btn, isFollowing) {
     const { error } = await sb.from('follows').delete()
       .eq('follower_id',_athleteId).eq('following_id',targetId);
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
-    btn.textContent='+ Obserwuj'; btn.style.background='var(--accent)';
-    btn.style.borderColor='var(--accent)'; btn.style.color='#fff';
+    btn.textContent='Obserwuj'; btn.style.background='transparent';
+    btn.style.borderColor='var(--border)'; btn.style.color='var(--muted)';
     btn.onclick=()=>toggleFollow(targetId,btn,false);
   } else {
     const { error } = await sb.from('follows').insert(
       {follower_id:_athleteId, following_id:targetId});
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
-    btn.textContent='Obserwujesz'; btn.style.background='transparent';
+    btn.textContent='\u2713 Obserwujesz'; btn.style.background='transparent';
     btn.style.borderColor='var(--border)'; btn.style.color='var(--muted)';
     btn.onclick=()=>toggleFollow(targetId,btn,true);
     _sendFollowNotification(targetId);
@@ -11431,9 +11432,18 @@ async function rejectFriend(requesterId) {
 
 async function checkFriendRequests() {
   if (!_athleteId) return;
-  const { data } = await sb.from('friendships').select('id').eq('status','pending').eq('addressee_id', _athleteId);
-  const badge = document.getElementById('friends-badge');
-  if (badge) badge.style.display = (data?.length > 0) ? 'block' : 'none';
+  const { data, error } = await sb.from('friendships').select('id').eq('status','pending').eq('addressee_id', _athleteId);
+  if (error) return;   /* błąd odczytu: licznik zostaje, jaki był (nie udajemy zera) */
+  _spolZaproszenia(data ? data.length : 0);
+}
+/* S-B4 (blizna-433): liczba oczekujących zaproszeń na zakładce „Znajomi” — jedno źródło (friendships w stanie pending do mnie), widoczna na każdej
+   zakładce; czytnik ekranu dostaje ją w nazwie przycisku. */
+function _spolZaproszeniaSlowo(n) { const d = n % 10, s = n % 100; return n === 1 ? 'zaproszenie' : (d >= 2 && d <= 4 && !(s >= 12 && s <= 14)) ? 'zaproszenia' : 'zaproszeń'; }
+function _spolZaproszenia(n) {
+  n = Math.max(0, Math.floor(Number(n)) || 0);
+  const badge = document.getElementById('friends-badge'), btn = document.getElementById('stab-friends');
+  if (badge) { badge.textContent = n > 99 ? '99+' : String(n); badge.style.display = n > 0 ? 'block' : 'none'; }
+  if (btn) { if (n > 0) btn.setAttribute('aria-label', 'Znajomi, ' + n + ' ' + _spolZaproszeniaSlowo(n)); else btn.removeAttribute('aria-label'); }
 }
 
 async function unfollowAthlete(targetId, cardEl) {
@@ -11549,9 +11559,8 @@ async function checkNotifications() {
     var count = notifs.length;
     var dot = document.getElementById('zawodnik-bell-dot');
     if (dot) { dot.style.display=count>0?'block':'none'; if(count>0)dot.style.background='#3db870'; }
-    var friendReqs = notifs.filter(function(n){return n.type==='friend_request';}).length;
-    var fb = document.getElementById('friends-badge');
-    if (fb) fb.style.display=friendReqs>0?'block':'none';
+    /* S-B4 (blizna-433): do 1.12 ta ścieżka chowała znaczek, gdy nie było NIEPRZECZYTANYCH powiadomień o zaproszeniu, choć zaproszenia dalej czekały. */
+    checkFriendRequests();
   } catch(e) {}
 }
 
@@ -13519,9 +13528,9 @@ window.sendDuelChallenge = sendDuelChallenge;
     <div id="social-tabs" style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;">
       <button id="stab-feed" onclick="switchSocialTab('feed')" aria-pressed="true" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
       <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania</button>
-      <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
+      <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span></button>
       <button id="stab-following" onclick="switchSocialTab('following')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Obserwujesz</button>
-      <button id="stab-find" onclick="switchSocialTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Znajdź</button>
+      <button id="stab-find" onclick="switchSocialTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;" aria-label="Znajdź biegaczy"><svg class="stab-ikona" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="stab-tekst">Znajdź</span></button>
     </div>
   </div>
   <div id="social-feed" style="padding:0 16px;">

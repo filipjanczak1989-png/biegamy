@@ -19,7 +19,7 @@ const SEKCJA = css('CSS_SEKCJA'), TABLICA = css('CSS');
 const regula = (arkusz, selektor) => { const i = arkusz.indexOf(selektor + '{'); assert.ok(i >= 0, 'brak reguły ' + selektor); return arkusz.slice(i + selektor.length + 1, arkusz.indexOf('}', i)); };
 
 test('(1) styl sekcji tylko pod #section-social.spol-b (konta bez nowej tablicy bez zmian) i wstrzykiwany razem ze stylem tablicy', () => {
-  for (const r of SEKCJA.split('}').map((x) => x.trim()).filter(Boolean)) for (const sel of r.split('{')[0].split(',')) assert.match(sel.trim(), /^#section-social\.spol-b /, 'selektor poza sekcją z klasą spol-b: ' + sel);
+  for (const r of SEKCJA.split('}').map((x) => x.trim()).filter(Boolean)) for (const sel of r.replace(/^@media \([^)]*\)\{/, '').split('{')[0].split(',')) assert.match(sel.trim(), /^#section-social\.spol-b /, 'selektor poza sekcją z klasą spol-b: ' + sel);
   assert.ok(MODUL.includes('s.textContent = STYL_B.CSS + CSS + CSS_SEKCJA;'));
   assert.doesNotMatch(ZAW, /class="[^"]*spol-b/, 'klasy nie ma w znacznikach: stawia ją dopiero działająca nowa tablica');
 });
@@ -37,15 +37,13 @@ test('(3) zakładki: znaczniki mają uchwyty, przełącznik ustawia aria-pressed
   assert.equal((ZAW.match(/<div id="social-tabs" style="display:flex;/g) || []).length, 1);
   assert.ok(ZAW.includes('<button id="stab-feed" onclick="switchSocialTab(\'feed\')" aria-pressed="true" style='), 'Aktywność aktywna od wejścia');
   assert.ok(ZAW.includes("btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }"), 'przełącznik ustawia aria-pressed i przewija pasek do aktywnej zakładki');
-  assert.match(regula(SEKCJA, '#section-social.spol-b #social-tabs'), /mask-image:linear-gradient\(90deg,#000 calc\(100% - 32px\),transparent\)/, 'wygaszona prawa krawędź: widać, że pasek się przewija');
-  assert.match(regula(SEKCJA, '#section-social.spol-b #social-tabs'), /padding:4px 28px 4px 4px!important/, 'ostatnia zakładka po przewinięciu staje przed wygaszeniem');
   const pasek = regula(SEKCJA, '#section-social.spol-b #social-tabs'), guzik = regula(SEKCJA, '#section-social.spol-b #social-tabs button'), aktywna = regula(SEKCJA, '#section-social.spol-b #social-tabs button[aria-pressed=true]');
-  assert.match(pasek, /overflow-x:auto!important/); assert.match(pasek, /background:#17171d!important/);
-  assert.match(guzik, /flex:1 0 auto!important/, 'zakładka nie ściska się poniżej swojej treści (przewijanie zamiast ucinania)');
+  assert.match(pasek, /overflow:hidden!important/, 'od S-B4 bez przewijania: pięć zakładek mieści się naraz (blizna-433)'); assert.match(pasek, /background:#17171d!important/);
+  assert.match(guzik, /flex:1 1 auto!important;min-width:44px!important/, 'zakładki dzielą szerokość paska, żadna węższa niż 44 px');
   assert.match(guzik, /min-height:44px!important/); assert.match(guzik, /font:600 13px\/1 'DM Sans',sans-serif!important/);
   assert.match(guzik, /text-transform:none!important/); assert.match(guzik, /letter-spacing:0!important/); assert.match(guzik, /white-space:nowrap/);
   assert.match(aktywna, /background:#2c1c14!important;color:#fbf7ef!important;box-shadow:inset 0 0 0 1px #ff9060/);
-  for (const r of [pasek, guzik, aktywna]) for (const d of r.split(';').filter((x) => /^(background|color|font|padding|border|min-height|flex|letter-spacing|text-transform|gap|margin-bottom|border-radius|overflow-x)/.test(x))) {
+  for (const r of [pasek, guzik, aktywna]) for (const d of r.split(';').filter((x) => /^(background|color|font|padding|border|min-height|flex|letter-spacing|text-transform|gap|margin-bottom|border-radius|overflow)/.test(x))) {
     assert.match(d, /!important$/, 'deklaracja musi wygrać ze stylem w atrybucie i z kodu: ' + d);
   }
 });

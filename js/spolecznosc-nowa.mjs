@@ -236,9 +236,13 @@
     "#section-social.spol-b .social-baner-tytul{color:#fbf7ef!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}" +
     "#section-social.spol-b .social-baner-tytul span{display:none!important}" +
     "#section-social.spol-b .social-baner-tytul::after{content:\"Społeczność\"}" +
-    "#section-social.spol-b #social-tabs{gap:4px!important;margin-bottom:12px!important;padding:4px 28px 4px 4px!important;border:0!important;border-radius:16px!important;background:#17171d!important;overflow-x:auto!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}" +
-    "#section-social.spol-b #social-tabs::-webkit-scrollbar{display:none}" +
-    "#section-social.spol-b #social-tabs button{flex:1 0 auto!important;min-height:44px!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9d99a8!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}" +
+    "#section-social.spol-b #social-tabs{gap:2px!important;margin-bottom:12px!important;padding:4px!important;border:0!important;border-radius:16px!important;background:#17171d!important;overflow:hidden!important}" +
+    "#section-social.spol-b #social-tabs button{flex:1 1 auto!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9d99a8!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}" +
+    "@media (max-width:379px){#section-social.spol-b #social-tabs button{font-size:12px!important}}" +
+    "#section-social.spol-b #social-tabs #stab-find{flex:0 0 44px!important;display:flex!important;align-items:center;justify-content:center}" +
+    "#section-social.spol-b #stab-find .stab-ikona{display:block!important}" +
+    "#section-social.spol-b #stab-find .stab-tekst{display:none!important}" +
+    "#section-social.spol-b #friends-badge{position:absolute!important;top:1px!important;right:1px!important;width:auto!important;min-width:16px;height:16px!important;padding:0 4px;border-radius:8px!important;background:#ff9060!important;color:#1a0f08;font:700 10px/16px 'DM Sans',sans-serif!important;text-align:center;box-sizing:border-box;pointer-events:none}" +
     "#section-social.spol-b #social-tabs button[aria-pressed=true]{background:#2c1c14!important;color:#fbf7ef!important;box-shadow:inset 0 0 0 1px #ff9060}" +
     "#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid #ff9060;outline-offset:-2px}";
   function styl() {
