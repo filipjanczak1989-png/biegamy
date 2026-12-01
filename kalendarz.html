@@ -4182,7 +4182,13 @@ function _planHistoria() {
   try {
     const k = document.getElementById('plan-historia');
     if (!k || !window.BM_PLAN) return;
-    const pokaz = function (id, rola) { BM_PLAN.historia(k, { sb: sb, athleteId: id, rola: rola, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify }); };
+    const pokaz = function (id, rola) {
+      const p = BM_PLAN.historia(k, { sb: sb, athleteId: id, rola: rola, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify });
+      /* blizna-457: wejście z licznika w panelu trenera (#plan-historia) przewija do listy zmian, raz na otwarcie strony */
+      if (p && typeof p.then === 'function' && location.hash === '#plan-historia' && !window._planHistoriaPokazana) {
+        p.then(function (ile) { if (ile > 0 && !window._planHistoriaPokazana) { window._planHistoriaPokazana = true; try { k.scrollIntoView({ block: 'start' }); } catch (e) {} } });
+      }
+    };
     if (_urlRole === 'coach') { pokaz(window._calSelectedAthleteId, 'coach'); return; }
     if (_planMojeKonto) { pokaz(_planMojeKonto, 'athlete'); return; }
     sb.auth.getSession().then(function (r) {

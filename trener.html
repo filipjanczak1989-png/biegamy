@@ -3339,10 +3339,24 @@ async function renderDbAthletes(list) {
     (_bolRows || []).forEach(r => { if (!_bolByAth[r.athlete_id]) _bolByAth[r.athlete_id] = r; });
   } catch (e) { /* brak tabeli = lista jak przedtem */ }
 
+  /* blizna-457: ZMIANY W PLANIE zrobione przez zawodnika w ostatnich 48 godzinach (przesunięcie, zmiana km, „Nie zrobię”, usunięcie własnego treningu).
+     Trener nie musi mieć włączonych powiadomień: liczba stoi na karcie zawodnika, dotknięcie otwiera jego kalendarz na liście zmian.
+     Liczymy zmiany niecofnięte i nie własne (kto inny niż zalogowany trener); 48 h jak zdanie w porannym briefie. Brak tabeli albo sieci = bez licznika. */
+  const _zmianyByAth = {};
+  try {
+    if (_allIds.length) {
+      const { data: { session: _sesjaZ } } = await sb.auth.getSession();
+      const _jaZ = _sesjaZ && _sesjaZ.user ? _sesjaZ.user.id : null;
+      const { data: _zmRows } = await sb.from('plan_zmiany').select('athlete_id,kto')
+        .in('athlete_id', _allIds).gte('utworzono', new Date(now.getTime() - 48 * 3600000).toISOString()).is('cofnieto_at', null);
+      (_zmRows || []).forEach(r => { if (r && r.athlete_id && r.kto !== _jaZ) _zmianyByAth[r.athlete_id] = (_zmianyByAth[r.athlete_id] || 0) + 1; });
+    }
+  } catch (e) { /* lista jak przedtem */ }
+
   const withLogs = list.map(a => {
     const hasRecentLog = _lastLogByAth[a.id] && (new Date(_lastLogByAth[a.id]) >= twoDaysAgo);
     const hasMissed = !hasRecentLog && !!_plannedByAth[a.id];
-    return { ...a, newLogs: _unreadByAth[a.id] || 0, hasMissed, lastLogAt: _lastLogByAth[a.id] || null, bol: _bolByAth[a.id] || null };
+    return { ...a, newLogs: _unreadByAth[a.id] || 0, hasMissed, lastLogAt: _lastLogByAth[a.id] || null, bol: _bolByAth[a.id] || null, zmianyPlanu: _zmianyByAth[a.id] || 0 };
   });
 
   const totalNewLogs = withLogs.reduce((s,a) => s + a.newLogs, 0);
@@ -3371,6 +3385,7 @@ async function renderDbAthletes(list) {
         })()}
       </div>
       <div class="ath-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+${a.zmianyPlanu > 0 ? `<div data-badge="zmiany" role="link" tabindex="0" data-athlete-id="${sid}" onclick="event.stopPropagation();location.href='kalendarz.html?role=coach&athlete='+encodeURIComponent(this.dataset.athleteId)+'#plan-historia'" onkeydown="if(event.key==='Enter'){this.click();}" title="Zmiany, które zawodnik zrobił w planie w ostatnich 48 godzinach. Otwiera jego kalendarz na liście zmian." style="background:rgba(232,184,64,0.12);border:1px solid rgba(232,184,64,0.55);color:var(--yellow);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Mono',monospace;font-weight:600;cursor:pointer;white-space:nowrap;">zmiany w planie ${Number(a.zmianyPlanu)}</div>` : ''}
 ${a.bol ? `<div data-badge="bol" onclick="event.stopPropagation();openNotesModal('${sid}','kontuzja')" title="Zawodnik zgłosił ból — ${escapeHtml(window.BOL ? BOL.nazwaPoziomu(a.bol.poziom) : a.bol.poziom)}, ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : a.bol.miejsce)}. Klik: dopisz notatkę." style="background:rgba(232,184,64,0.15);border:1px solid rgba(232,184,64,0.55);color:var(--yellow,#e8b840);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Mono',monospace;font-weight:600;cursor:pointer;">🩹 ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : 'ból')}</div>` : ''}
                 ${a.hasMissed
           ? `<div data-badge="missed" onclick="event.stopPropagation();selA_db_logs('${sid}')" style="background:rgba(224,80,80,0.15);border:1px solid rgba(224,80,80,0.5);color:var(--red);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Mono',monospace;font-weight:600;cursor:pointer;" title="Brak logu 2+ dni przy zaplanowanym treningu">⚠ brak logu</div>`
@@ -7401,6 +7416,7 @@ if ('serviceWorker' in navigator) {
 .kb-refresh.spinning{animation:kb-spin 1s linear infinite;}
 @keyframes kb-spin{to{transform:rotate(360deg);}}
 .kb-greeting{padding:18px 20px 8px;font-size:16px;color:var(--fg);line-height:1.55;}
+.kb-zmiany{padding:0 20px 10px;font-size:14px;color:var(--yellow);line-height:1.5;}
 .kb-greeting b{color:var(--fg);font-weight:600;}
 .kb-block{padding:8px 20px 14px;}
 .kb-block-hdr{display:flex;align-items:center;gap:10px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;margin:18px 0 12px;font-weight:500;}
@@ -8151,7 +8167,7 @@ document.addEventListener('keydown', (e) => {
           <button class="kb-refresh" onclick="kbOpenArchive()" title="Archiwum briefów" style="margin-left:6px;">📂</button>
           <button class="kb-refresh" onclick="kbCollapse()" title="Zwiń brief" style="margin-left:6px;">×</button>
         </div>
-        <div class="kb-greeting">${kbEscape(brief.greeting||'')}</div>`;
+        <div class="kb-greeting">${kbEscape(brief.greeting||'')}</div>${brief.zmiany_planu ? `<div class="kb-zmiany">${kbEscape(String(brief.zmiany_planu))}</div>` : ''}`;   /* blizna-457: zdanie o zmianach w planie liczy kod funkcji, nie model */
 
     // PILNE
     if (brief.urgent?.length){

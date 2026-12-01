@@ -16,6 +16,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formaSeria, monotoniaIStrain, sumaKmBiegowych } from "../_shared/reguly-treningow.mjs";
+import { zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN } from "../_shared/zmiany-planu-zdanie.mjs";   // blizna-457
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -130,6 +131,14 @@ Deno.serve(async (req) => {
     brief = validateBriefNames(brief, context.athletes);
 
     // ━━ 4. ZAPISZ BRIEF ━━
+    /* blizna-457: jedno zdanie o zmianach, które zawodnicy zrobili w planie w ostatnich 48 h. Liczy je kod z historii zmian (nie model),
+       dopisujemy po wygenerowaniu briefu; bez zmian, bez tabeli albo przy błędzie pola nie ma i brief wygląda jak dotąd. */
+    if (brief && typeof brief === 'object') {
+      try {
+        const zdanie = await zmianyPlanuDlaTrenera(admin, coach.id, context.athletes);
+        if (zdanie) brief.zmiany_planu = zdanie; else delete brief.zmiany_planu;
+      } catch (e) { console.error('[Klaudiusz] zmiany planu:', (e as Error)?.message); }
+    }
     await saveBrief(admin, coach.id, brief, tokens_in, tokens_out);
 
     // ━━ 5. LOG KOSZTÓW ━━
@@ -1046,6 +1055,22 @@ ZADANIE: Wygeneruj brief dnia dla ${coachFirstName} zgodnie z instrukcjami z sys
     tokens_in: data.usage?.input_tokens || 0,
     tokens_out: data.usage?.output_tokens || 0,
   };
+}
+
+/** Zdanie o zmianach w planie z ostatnich 48 h u zawodników trenera albo null (logika: ../_shared/zmiany-planu-zdanie.mjs). */
+async function zmianyPlanuDlaTrenera(admin: any, coachId: string, athletes: any[]): Promise<string | null> {
+  const ids = (athletes || []).map((a: any) => a?.id).filter(Boolean);
+  if (!ids.length) return null;
+  const od = new Date(Date.now() - GODZIN_ZMIAN * 3600000).toISOString();
+  const { data: zmiany, error } = await admin.from("plan_zmiany").select("athlete_id,training_id,kto,rodzaj,przed,po,utworzono,cofnieto_at")
+    .in("athlete_id", ids).gte("utworzono", od).is("cofnieto_at", null).order("utworzono", { ascending: false }).limit(200);
+  if (error || !zmiany || !zmiany.length) return null;
+  const tids = [...new Set(zmiany.map((z: any) => z.training_id).filter(Boolean))];
+  const typy: Record<string, string> = {};
+  if (tids.length) { const { data: tr } = await admin.from("trainings").select("id,type").in("id", tids); for (const t of (tr || [])) typy[t.id] = t.type; }
+  const imiona: Record<string, string> = {};
+  for (const a of (athletes || [])) imiona[a.id] = String(a.full_name || "").trim().split(/\s+/)[0] || "Zawodnik";
+  return zdanieZmianPlanu({ zmiany, imiona, typy, trenerUid: coachId });
 }
 
 async function saveBrief(admin: any, coachId: string, brief: any, tokens_in: number, tokens_out: number) {
