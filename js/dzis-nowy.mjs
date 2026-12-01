@@ -334,6 +334,9 @@
     /* min-width prawej strony: ilustracje rodzaju w kaflu stoją w jednej kolumnie do 99,9 km („10,2 km” = 64 px przy 360; decyzja Filipa 1.12, blizna-434) */
     "#dzis-nowy .dn-sp-p{flex:none;min-width:68px;white-space:nowrap;text-align:right}#dzis-nowy .dn-sp-km{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-sp-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
+    /* linia trasy biegu (T4c, blizna-459): to samo pole co ilustracja rodzaju (44 px, to samo tło i zaokrąglenie), kreska stałej grubości niezależnie od skali kształtu */
+    "#dzis-nowy .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#0f0f13;overflow:hidden}#dzis-nowy .dn-trasa svg{display:block;width:100%;height:100%}" +
+    "#dzis-nowy .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
     "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-tr-wybor .dn-svg{transition:none}#dzis-nowy .dn-zd.dn-zd-wjazd{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}";
@@ -1054,6 +1057,26 @@
   }
   /** Prawa strona wiersza: km dużą liczbą i „km” drobno; tekst dla czytnika przed liczbą (np. „razem”). */
   function spolKm(tekst, dlaCzytnika) { return '<span class="dn-sp-p">' + (dlaCzytnika ? '<span class="dn-ukryte">' + esc(dlaCzytnika) + " </span>" : "") + '<span class="dn-sp-km">' + esc(tekst) + '</span><span class="dn-sp-jedn"> km</span></span>'; }
+  /* LINIA TRASY PRZY BIEGU (MAPKI T4c, 2.12.2026, blizna-459). Pole ksztalt z spolecznosc_dzis (migracja 20261240, blizna-453) to publiczny kształt
+     trasy biegu (pudełko 0–1000, bez współrzędnych, początek i koniec ucięte) ALBO null: niepusty tylko przy profilu publicznym i zgodzie autora na trasy.
+     Gdy jest i daje się odczytać, w miejscu ilustracji rodzaju staje mała linia trasy w kolorze akcentu kafla: to samo pole 44 px (bez skoku układu;
+     drugi obrazek 44 px nie mieści się przy 360 px, tekst wiersza już dochodzi do ilustracji), bez mapy, bez znaczników startu i mety. Rodzaj zostaje
+     słowem przy imieniu. null, zły napis, za długi napis albo brak dekodera = ilustracja jak dotąd, nigdy pusta ramka.
+     Dekoder jest JEDEN: window._icuDekodujKsztalt z sb.js (szczegół treningu, blizna-447); moduł go nie kopiuje (blizna-459 pilnuje). Kafel rysuje się
+     po rpc, a rpc idzie przez klienta z sb.js, więc dekoder już jest; gdyby go nie było, zostaje ilustracja. Zero nowych zapytań: pole jest w tym samym rpc. */
+  function trasaMini(napis) {
+    try {
+      var dek = w._icuDekodujKsztalt;
+      if (typeof napis !== "string" || !napis || napis.length > 4000 || typeof dek !== "function") return "";
+      var odc = dek(napis), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      if (!Array.isArray(odc) || !odc.length) return "";
+      odc.forEach(function (s) { s.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+      var rozp = Math.max(x1 - x0, y1 - y0); if (!(rozp > 0 && isFinite(rozp))) return "";
+      var bok = rozp * 1.36, lx = (x0 + x1 - bok) / 2, ly = (y0 + y1 - bok) / 2;   /* kwadrat wokół kształtu, 18% marginesu z każdej strony, kształt w środku */
+      var linie = odc.map(function (s) { return '<polyline points="' + s.map(function (p) { return Math.round(p[0]) + "," + Math.round(p[1]); }).join(" ") + '"/>'; }).join("");
+      return '<span class="dn-trasa" aria-hidden="true"><svg viewBox="' + Math.round(lx) + " " + Math.round(ly) + " " + Math.round(bok) + " " + Math.round(bok) + '" focusable="false">' + linie + "</svg></span>";
+    } catch (e) { return ""; }
+  }
   /** Nazwa odznaki z katalogów (K3): bieg wirtualny i akcja z js/odznaki-akcji.mjs, osobiste z BADGES w zawodnik.html. Nieznana = "" (nigdy surowy kod). */
   function nazwaOdznaki(id) {
     var s = String(id || ""), A = w.BM_ODZNAKI_AKCJI;
@@ -1079,7 +1102,7 @@
       var ile = kmSpol(b.km), gdzie = [typeof b.miasto === "string" ? b.miasto : "", temu(b.kiedy, teraz)].filter(Boolean).join(" · ");
       wiersze.push('<li><button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="' + esc(b.id) + '">' + spolOsoba(b.id, b.imie, b.awatar) + '<span class="dn-sp-t"><span class="dn-sp-g">' +
         "<b>" + esc(b.imie || "Zawodnik") + '</b> <span class="dn-sp-rodzaj">' + esc(spolNazwaRodzaju(b.rodzaj)) + "</span></span>" +
-        (gdzie ? "<small>" + esc(gdzie) + "</small>" : "") + "</span>" + ilustracjaRodzaju(b.rodzaj, wb[i], 44, true) + (ile ? spolKm(ile) : "") + "</button></li>");
+        (gdzie ? "<small>" + esc(gdzie) + "</small>" : "") + "</span>" + (trasaMini(b.ksztalt) || ilustracjaRodzaju(b.rodzaj, wb[i], 44, true)) + (ile ? spolKm(ile) : "") + "</button></li>");
     });
     if (z) {
       /* miniatury tylko odznak znanych katalogom strony: nieznany kod nie trafia do adresu (bez 404 i bez surowego kodu w kaflu) */
@@ -1968,5 +1991,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, trasaMini: trasaMini, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);
