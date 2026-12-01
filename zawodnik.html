@@ -2723,6 +2723,13 @@ window._ocrSetup = function() {
           if (pill.textContent.includes(json.training_type)) { window.selType(pill, json.training_type); break; }
         }
       }
+      /* blizna-431: zrzut z tempem chodu (10:00/km lub wolniej) przy typie biegowym → typ „Spacer”. Do 1.12 taki zrzut zapisywał się jako
+         „Spokojny” i liczył do odznak i wyzwań biegowych. Typ da się zmienić przed zapisem. */
+      let _ocrChod = '';
+      if (window.BM_WPIS && window.BM_WPIS.zrzutToChod(_logType, json.distance_km, json.pace, json.duration)) {
+        const _sp = Array.from(document.querySelectorAll('.type-pill')).find(x => (x.getAttribute('onclick') || '').indexOf("selType(this,'Spacer')") >= 0);
+        if (_sp && typeof window.selType === 'function') { window.selType(_sp, 'Spacer'); _ocrChod = ' · tempo spaceru: typ Spacer'; }
+      }
 
       // Zapisz ocrFields/ocrActivityDate na PRIMARY file (już zakolejkowanym w KROK 1) — dla reset-on-remove
       if (_primaryFile && window._fileMeta) {
@@ -2735,7 +2742,7 @@ window._ocrSetup = function() {
         const sufix = filled === 1 ? 'pole' : (filled >= 2 && filled <= 4 ? 'pola' : 'pól');
         const sourceText = files.length > 1 ? ` z ${files.length} ${wordZdj}` : '';
         statusEl.textContent = filled > 0
-          ? `${savedWord} ✓ · wczytano ${filled} ${sufix}${sourceText}${_ocrDateInfo}`
+          ? `${savedWord} ✓ · wczytano ${filled} ${sufix}${sourceText}${_ocrDateInfo}${_ocrChod}`
           : `${savedWord} ✓ — pola niewczytane, uzupełnij ręcznie`;
       }
     } catch (e) {
@@ -8988,6 +8995,75 @@ window._removeExistingAttachment = _removeExistingAttachment;
 
 // ── SAVE LOG DO BAZY ──────────────────────────────────────────────
 let _savingLog = false;
+/* ── PYTANIA PRZY WPISIE (blizna-431, 1.12.2026, po audycie odznak) ─────────────────────────────────────────
+   Trzy pytania, żadnej blokady: zawsze da się zapisać mimo to.
+   1. Ten sam dzień i ten sam dystans (±0,05 km), także gdy typ albo źródło jest inne (wpis ręczny + zrzut z zegarka).
+   2. Zrzut z tempem 10:00/km lub wolniej przy typie biegowym → typ „Spacer” (do zmiany przed zapisem).
+   3. Bieg szybszy niż rekord świata na tym dystansie → „Sprawdź dystans i czas”; chód szybszy niż 5:00/km → „To wygląda na bieg”.
+   Progi biegu = rekordy świata mężczyzn zaokrąglone w dół (sprawdzone 1.12.2026: 1000 m 2:11,83; 5000 m 12:35; półmaraton 56:51 = 2:41/km;
+   maraton 2:00:35 = 2:51/km; 100 km 6:05:35 = 3:39/km). Szybki amator ich nie dotknie. Chód: rekord 20 km to 3:48/km, zwykły spacer nigdy poniżej 5:00. */
+window.BM_WPIS = (function () {
+  var PROGI_SWIAT = [[3, 130], [10, 150], [21.1, 160], [42.2, 170], [Infinity, 210]];   // [dystans do km włącznie, sekundy na km]
+  var CHOD_SZYBKI_S = 300, ZRZUT_CHOD_S = 600, TEN_SAM_KM = 0.05;
+  var TYPY_CHODU = ['spacer', 'marsz', 'nordic walking', 'nordic', 'wędrówka'];
+  function sek(x) {
+    var m = /^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/.exec(String(x == null ? '' : x).trim());
+    return m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) : null;
+  }
+  function tempoSek(km, tempo, czas) {
+    var k = Number(km), p = sek(tempo);
+    if (p > 0) return p;
+    var c = sek(czas);
+    return (c > 0 && k > 0) ? c / k : null;
+  }
+  function jakTempo(s) { var r = Math.round(s); return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'); }
+  function progSwiat(km) { var k = Number(km); for (var i = 0; i < PROGI_SWIAT.length; i++) if (k <= PROGI_SWIAT[i][0]) return PROGI_SWIAT[i][1]; return PROGI_SWIAT[PROGI_SWIAT.length - 1][1]; }
+  function jestChodem(typ) { return TYPY_CHODU.indexOf(String(typ == null ? '' : typ).toLowerCase().trim()) >= 0; }
+  function jestBiegiem(typ) { return !!(window.isRunType && window.isRunType(typ)); }
+  /** → null | 'za-szybko' (bieg szybszy niż rekord świata) | 'chod-jak-bieg' (chód szybszy niż 5:00/km) */
+  function ocen(typ, km, tempo, czas) {
+    if (!(Number(km) > 0)) return null;
+    var s = tempoSek(km, tempo, czas);
+    if (!s) return null;
+    if (jestChodem(typ)) return s < CHOD_SZYBKI_S ? 'chod-jak-bieg' : null;
+    if (jestBiegiem(typ)) return s < progSwiat(km) ? 'za-szybko' : null;
+    return null;
+  }
+  /** Wpis z tego samego dnia o tym samym dystansie (±0,05 km), niezależnie od typu i źródła. */
+  function tenSam(wpisy, km) {
+    var k = Number(km);
+    if (!(k > 0) || !Array.isArray(wpisy)) return null;
+    for (var i = 0; i < wpisy.length; i++) { var d = Number(wpisy[i] && wpisy[i].distance_km); if (d > 0 && Math.abs(d - k) <= TEN_SAM_KM + 1e-9) return wpisy[i]; }
+    return null;
+  }
+  function zrzutToChod(typ, km, tempo, czas) { var s = tempoSek(km, tempo, czas); return jestBiegiem(typ) && !!s && s >= ZRZUT_CHOD_S; }
+  /** Pytanie z dwoma przyciskami. Treść wyłącznie przez textContent. → Promise<boolean> (true = przycisk „tak”); klik w tło = „nie”. */
+  function pytaj(o) {
+    return new Promise(function (resolve) {
+      try { var s = document.getElementById('_wpisAsk'); if (s) s.remove(); } catch (_) {}
+      var el = function (tag, css, tekst) { var e = document.createElement(tag); e.style.cssText = css; if (tekst != null) e.textContent = String(tekst); return e; };
+      var m = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px;');
+      m.id = '_wpisAsk'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', String(o.tytul || ''));
+      var done = function (v) { try { m.remove(); } catch (_) {} resolve(v); };
+      var k = el('div', 'max-width:380px;width:100%;background:linear-gradient(140deg,#1a1422,#13101a);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:22px;text-align:center;');
+      k.appendChild(el('div', 'font-size:40px;line-height:1;margin-bottom:10px;', o.ikona || ''));
+      k.appendChild(el('div', "font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:0.03em;margin-bottom:10px;", o.tytul));
+      if (o.opis) k.appendChild(el('div', "font-family:'DM Mono',monospace;font-size:13px;color:#fff;background:rgba(255,255,255,0.06);border-radius:10px;padding:10px 12px;margin-bottom:12px;", o.opis));
+      k.appendChild(el('div', 'font-size:13px;color:rgba(255,255,255,0.7);line-height:1.5;margin-bottom:16px;', o.tekst));
+      var rz = el('div', 'display:flex;gap:10px;');
+      var nie = el('button', 'flex:1;min-height:44px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:12px;font-size:13px;cursor:pointer;', o.nie);
+      var tak = el('button', 'flex:1;min-height:44px;background:linear-gradient(135deg,#e8561e,#ff8a4c);color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;', o.tak);
+      nie.id = '_wpisNie'; tak.id = '_wpisTak'; nie.type = 'button'; tak.type = 'button';
+      nie.onclick = function () { done(false); }; tak.onclick = function () { done(true); };
+      rz.appendChild(nie); rz.appendChild(tak); k.appendChild(rz); m.appendChild(k);
+      m.addEventListener('click', function (e) { if (e.target === m) done(false); });
+      document.body.appendChild(m);
+    });
+  }
+  return { PROGI_SWIAT: PROGI_SWIAT, CHOD_SZYBKI_S: CHOD_SZYBKI_S, ZRZUT_CHOD_S: ZRZUT_CHOD_S, TEN_SAM_KM: TEN_SAM_KM,
+    tempoSek: tempoSek, jakTempo: jakTempo, progSwiat: progSwiat, jestChodem: jestChodem, ocen: ocen, tenSam: tenSam, zrzutToChod: zrzutToChod, pytaj: pytaj };
+})();
+
 async function saveLog() {
   if (_savingLog) return;
 
@@ -9006,8 +9082,29 @@ async function saveLog() {
   if (!_athleteId) { toast('Błąd sesji — zaloguj się ponownie'); return; }
 
   // Soft-warning rower (tylko nowy log): bieg ≥15km & pace <3:20 → spytaj
+  let _pytanoORower = false;
   if (!_editingLogId && window.looksLikeBike(_logType, dist, pace)) {
+    _pytanoORower = true;
     if (await window.askBikeOrRun(dist, pace) === 'bike') _logType = 'Zastępczy';
+  }
+  /* blizna-431: tempo szybsze niż rekord świata na tym dystansie albo chód szybszy niż 5:00/km — pytanie, nigdy blokada.
+     Tylko nowy wpis i nie drugi raz po pytaniu o rower. */
+  if (!_editingLogId && !_pytanoORower && window.BM_WPIS) {
+    const _oc = window.BM_WPIS.ocen(_logType, dist, pace, time);
+    const _tp = _oc ? window.BM_WPIS.jakTempo(window.BM_WPIS.tempoSek(dist, pace, time)) : '';
+    const _ileKm = String(Math.round(dist * 100) / 100).replace('.', ',') + ' km';
+    if (_oc === 'za-szybko') {
+      const _mimo = await window.BM_WPIS.pytaj({ ikona: '⏱️', tytul: 'Sprawdź dystans i czas', opis: _ileKm + ' · ' + _tp + '/km',
+        tekst: 'To szybciej niż rekord świata na tym dystansie. Zapisać mimo to?', nie: 'Popraw', tak: 'Zapisz mimo to' });
+      if (!_mimo) { try { document.getElementById('l-dist').focus(); } catch (_) {} return; }
+    } else if (_oc === 'chod-jak-bieg') {
+      const _naBieg = await window.BM_WPIS.pytaj({ ikona: '🏃', tytul: 'To wygląda na bieg', opis: _ileKm + ' · ' + _tp + '/km',
+        tekst: 'To tempo biegu, nie chodu. Zmienić typ?', nie: 'Zostaw ' + _logType, tak: 'Zmień na bieg' });
+      if (_naBieg) {
+        const _pb = Array.from(document.querySelectorAll('.type-pill')).find(x => (x.getAttribute('onclick') || '').indexOf("selType(this,'Spokojny')") >= 0);
+        if (_pb && typeof selType === 'function') selType(_pb, 'Spokojny'); else _logType = 'Spokojny';
+      }
+    }
   }
   /* 20.11 (blizna-310): bieg albo marsz ponad 60 km — „Na pewno X km?”; Anuluj wraca do formularza. Przy edycji tylko, gdy zmienił się dystans. */
   if (window.pytajDuzyDystans && !window.pytajDuzyDystans(_logType, dist, _editingLogId ? _editingLogDist : null)) { try { document.getElementById('l-dist').focus(); } catch (_) {} return; }
@@ -9041,16 +9138,21 @@ async function saveLog() {
       const { data: _juz } = await sb.from('training_logs')
         .select('training_type,distance_km,duration,pace')
         .eq('athlete_id', _athleteId)
-        .eq('training_type', _logType)
         .gte('logged_at', logDate + 'T00:00:00')
         .lte('logged_at', logDate + 'T23:59:59')
         .not('training_type', 'like', '__badge__%')
-        .limit(1);
-      if (_juz && _juz.length) {
-        const p = _juz[0];
+        .limit(20);
+      /* blizna-431: najpierw ten sam DYSTANS tego dnia (±0,05 km) przy dowolnym typie i źródle — to prawie zawsze ten sam trening
+         wpisany drugi raz (ręcznie i ze zrzutu); dopiero potem dotychczasowe pytanie o drugi trening tego samego typu. */
+      const _tenSam = window.BM_WPIS ? window.BM_WPIS.tenSam(_juz, dist) : null;
+      const p = _tenSam || (_juz || []).find(x => x.training_type === _logType);
+      if (p) {
         const opis = [p.training_type, p.distance_km ? p.distance_km + ' km' : null, p.duration, p.pace ? p.pace + '/km' : null]
           .filter(Boolean).join(' · ');
-        if (!(await window.pytajODrugiTrening(opis))) {
+        const _dalej = _tenSam
+          ? await window.BM_WPIS.pytaj({ ikona: '📋', tytul: 'Masz już taki trening', opis: opis, tekst: 'Ten sam dzień i ten sam dystans. Dodać mimo to?', nie: 'Anuluj', tak: 'Dodaj mimo to' })
+          : await window.pytajODrugiTrening(opis);
+        if (!_dalej) {
           btn.textContent = 'Zapisz log →'; btn.disabled = false; _savingLog = false;
           return;
         }
