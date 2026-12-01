@@ -2,7 +2,8 @@
 
 Jedna karta dla **każdej nowej grafiki** w aplikacji (okno 1 i okno 2, od 1.12.2026). Grafika spoza tej karty wymaga osobnej decyzji
 Filipa. Karta opisuje, jak grafikę zamówić, sprawdzić i dodać do repo. Gdzie użyto stylu B dotąd: rodzaje treningu i skróty w Dziś
-(D-B paczka 1, blizny 434–435), kadry nagłówka (paczka 2, blizna 438), tablica Społeczności (okno 2).
+(D-B paczka 1, blizny 434–435), tablica Społeczności (okno 2). Kadry zimy 21:9 z paczki 2 (blizna 438) od 1.12 15:45 są **zapasem**
+w `assets/ui/kadry-b/`: nagłówek Dziś wrócił do zdjęć (blizna 443, wyjątek w rozdziale 9).
 
 ## 1. Model i koszty
 
@@ -76,11 +77,12 @@ Ikony: tylko te pięć kolorów. Sceny: także ciemniejsze i jaśniejsze odcieni
 
 | rodzaj | kształt | proporcje | eksport (WebP) | na ekranie | limit wagi | katalog |
 |---|---|---|---|---|---|---|
-| **kadr nagłówka** | pełna scena, dół 35% spokojny i ciemny | 21:9 | 960×411 i 1280×549 | ramka 184 px, `cover` | 50 kB / 80 kB (cel 36 / 56 kB, lżej niż zdjęcia) | `assets/ui/dzis/kadry/` + wpis w `kadry.json` |
+| **kadr 21:9** (scena pod tekst) | pełna scena, dół 35% spokojny i ciemny | 21:9 | 960×411 i 1280×549 | np. ramka 184 px, `cover` | 50 kB / 80 kB (cel 36 / 56 kB) | zapas: `assets/ui/kadry-b/` (6 kadrów zimy z pomiarem kontrastu); nagłówek Dziś = zdjęcia (rozdział 9) |
 | **rodzaj treningu** | motyw w kole na węglu | 1:1 | 96 i 144 | 44 px | 6 kB / 11 kB | `assets/ui/rodzaje/<rodzaj>-<n>-<bok>.webp` |
 | **ilustracja stanu** | motyw w kole na węglu | 1:1 | 192 (i 96 do 1×) | 96 px | 12 kB (192) | katalog sekcji (dla Dziś: `stany/` obok `kadry/`, od paczki 3) |
 | **skrót** | motyw w kole, ramka 68 px z zaokrągleniem 20 px | 1:1 | 96 i 144 | 68 px | 6 kB / 11 kB | `assets/ui/dzis/skroty/` |
-| **pejzaż pasa** (nagłówek sekcji) | pełna scena bez tekstu, spokojny dół | ok. 16:9 | 960×540 | szerokość kolumny | 70 kB | katalog sekcji, np. `assets/ui/spolecznosc/naglowek.webp` |
+| **pejzaż pasa** (pas nad dniem albo sekcją) | pejzaż bez tekstu; napis po lewej na ciemnym poziomym przejściu | 5:1 | 390×78 i 780×156 | szerokość kolumny | 6 kB / 16 kB | np. `assets/ui/spolecznosc/pas-dzien-780.webp` (okno 2, S-B5) |
+| **nagłówek sekcji** | pełna scena bez tekstu, spokojny dół | ok. 16:9 | 960×540 | szerokość kolumny | 70 kB | np. `assets/ui/spolecznosc/naglowek.webp` |
 | **pas tła na komputerze** | pejzaż przy dolnej krawędzi ekranu | ok. 1,9:1 | 1266×661 | od 900 px szerokości, rozmyty | 60 kB | np. `assets/ui/spolecznosc/tlo-komputer.webp` |
 
 Wspólne zasady eksportu:
@@ -93,7 +95,9 @@ Wspólne zasady eksportu:
 
 - Ikony rodzajów: 3 warianty = trzy sceny tego samego motywu (bieg: 4, w kołach o różnych kolorach). Wariant liczony z id wpisu,
   dwa sąsiednie wpisy tego samego rodzaju nigdy z tym samym obrazkiem (`js/dzis-nowy.mjs`, `rodzajIlu`, `wariantyWpisow`).
-- Kadry: pora roku, pora dnia (`dzien` / `zmrok`) i pogoda z `kadry.json`; mechanizm w `js/dzis-nowy.mjs` (`wybierzKadr`).
+- Kadry nagłówka Dziś (zdjęcia): pora roku, pora dnia (`dzien` / `zmrok`) i pogoda z `kadry.json`; mechanizm w `js/dzis-nowy.mjs`
+  (`wybierzKadr`). Kadry B z `assets/ui/kadry-b/` mają w nazwie porę i pogodę (`zima-bieznia`, `zima-las` — dzień; `zima-zmierzch`,
+  `zima-noc` — po zmroku; `zima-plucha` — deszcz; `zima-snieg` — śnieg), gdyby wróciły w innym miejscu.
 - Przed podpięciem: **plansza dla Filipa** z 2–3 wariantami każdej grafiki, pokazana w rozmiarze docelowym (44 / 68 / 96 px albo
   symulacja nagłówka 390 i 360 px), obok grafik, z którymi mogłaby się mylić. Wybiera Filip; reszta zostaje poza repo.
 
@@ -117,4 +121,46 @@ Wspólne zasady eksportu:
   sama scena bez zmian.
 - **Odznaki** (`assets/odznaki/`): kolekcja z własnym językiem medali. **Nie przerabiamy na styl B.** W widokach B pokazujemy je jako
   miniatury, bez zmiany grafik.
+- **Kadr nagłówka Dziś** (`assets/ui/dzis/kadry/`, `kadry.json`): **zdjęcia, nie styl B** (decyzja Filipa 1.12.2026 15:45, po kilku
+  godzinach z kadrami B: stare kadry podobają się bardziej). Lista, kolejność i kolory jak przed paczką 2; przy każdym zdjęciu pole
+  `kontrast` z tej samej symulacji co dla grafik B. Kadry B zimy leżą w `assets/ui/kadry-b/` jako zapas na inne miejsca; nic ich teraz nie
+  pobiera. Elementy B pod nagłówkiem (kafle, stany, skróty) stoją pod zdjęciem. Nowe zdjęcia nagłówka: rozdział 10.
 - Ikony systemowe w kresce (dolne menu, dzwonek, medal przy odznace, strzałka wyboru) zostają przy Lucide 1.72.0 (`LICENSES/lucide.txt`).
+
+## 10. Kadr nagłówka = zdjęcie (fotografia)
+
+Nagłówek Dziś pokazuje **fotografie** (wyjątek z rozdziału 9). Nowe kadry tego rodzaju (np. więcej zimowych scen, żeby się nie powtarzały)
+zamawiamy według tego rozdziału, nie według stylu B. Wszystko inne z karty obowiązuje: koszt w rejestrze, plansza i wybór Filipa przed
+podpięciem, kontrola ramek i brzegów, kontrast, wagi.
+
+**Model i wzorzec:** Nano Banana Pro (`gemini-3-pro-image`), 2K, proporcje 21:9. Obraz wejściowy: arkusz 2×2 z czterech obecnych zdjęć
+nagłówka (`assets/ui/dzis/kadry/<id>-960.webp`), tylko jako odniesienie klimatu, światła i kadrowania, nie do kopiowania miejsc.
+
+**Klimat obecnych zdjęć (wzorzec, 1.12.2026):** dokumentalna fotografia, pochmurne zimowe światło, chłodne i przygaszone barwy,
+lekko spłowiałe; jedna albo dwie dorosłe osoby biegające w czarnych zimowych strojach (czapka, kurtka, legginsy), w średnim planie,
+z boku albo od tyłu; zwyczajne polskie miejsca: polna droga, stadion z bieżnią, bulwar nad rzeką, park z ławką, osiedle, ulica z
+latarniami; śnieg płatami, mokry asfalt, mgła.
+
+**Prompt (co do słowa, po angielsku; po nim jedno zdanie opisu sceny):**
+
+> Documentary winter photograph in a 21:9 panoramic format, shot on a 35 mm lens at eye level, natural overcast light, cool muted
+> desaturated colors, slightly faded like the attached reference photos (match their mood, light, color grading and framing, but show
+> a new place). An ordinary Polish town or park in winter: patches of old snow, wet asphalt, bare trees, light mist. One adult runner
+> (or two) in black winter running clothes (beanie, jacket, tights) at a medium distance, seen from the side or from behind, face not
+> recognizable (turned away, small or in shadow). Never a child. No text, no letters, no numbers, no signs with writing, no logos, no
+> brand marks on clothes or shoes, no watermarks, no frame, no border. COMPOSITION (header of a mobile app: a date and a large greeting
+> are printed over the BOTTOM-LEFT corner and two round buttons over the BOTTOM-RIGHT corner): the runner sits in the middle band,
+> slightly right of center, not in the bottom-left corner; the bottom 30 percent is calm and fairly dark (ground in shadow, path, road)
+> with no bright spots; the scene must still read when the left and right 5 percent are cropped away.
+
+**Zasady:**
+- **Ludzie:** tylko dorośli, twarz nierozpoznawalna (odwrócona, mała, w cieniu); żadnych prawdziwych osób ani znanych miejsc.
+- **Bez napisów i marek:** szyldy, tablice rejestracyjne, logo na ubraniach i butach — rozmyte albo poza kadrem; inaczej kadr odpada.
+- **Pora i pogoda w nazwie i w `kadry.json`:** `zima-<miejsce>` (jeden myślnik, bez cyfr), `pora_dnia` `dzien` albo `zmrok` (zimą zmrok
+  od 16:00 do 7:00), `pogoda` `null`, `snieg` albo `deszcz`; świt pokazuje się w ciągu całego dnia, więc zamawiamy dzień albo zmrok.
+- **Eksport i wagi:** 960×411 i 1280×549 WebP, limity 50 / 80 kB (zdjęcia dziś 42–50 / 70–79 kB), kolor `tlo` = ciemny odcień kadru
+  (każdy kanał ≤ 96).
+- **Kontrast:** symulacja nagłówka 390 i 360 px (ramka 184 px, `cover`, gradient nagłówka, data, powitanie, przyciski), najgorszy piksel;
+  data ≥ 4,5:1, powitanie i przyciski ≥ 3:1; wynik w polu `kontrast` w `kadry.json` (zdjęcia z 1.12: data 9,37–11,69:1).
+- **Warianty:** po 2 na scenę na planszy, w podglądzie nagłówka 390 px obok obecnych zdjęć; wybiera Filip.
+- **Nazwy nowych kadrów** nie mogą powtarzać starych adresów (pamięć podręczna telefonu pokazałaby stary plik).

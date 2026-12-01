@@ -1,6 +1,6 @@
 {
   "wersja": 1,
-  "opis": "Kadry dnia do nagłówka nowego Dziś. Plik = <id>-<szerokość>.webp w tym katalogu. pogoda: null = bez warunku, inaczej kadr tylko przy takiej pogodzie. tlo = kolor ramki przed wczytaniem zdjęcia. szeroki (pole opcjonalne) = nazwa pliku szerokiej panoramy bez .webp, tylko do tła za kolumną na komputerze (od 900 px); brak pola = tło z pliku nagłówka. Ta sama nazwa jako szósty element listy KADRY w js/dzis-nowy.mjs. Od 1.12.2026 (D-B paczka 2, blizna-438) kadry w stylu B (ilustracje, docs/styl-b-ilustracje.md); zdjęcia przeniesione do ../kadry-zdjecia/ (poza listą). kontrast = najgorszy piksel tła pod datą, powitaniem i przyciskami w symulacji nagłówka 390 i 360 px (wymóg: data ≥ 4,5, reszta ≥ 3).",
+  "opis": "Kadry dnia do nagłówka nowego Dziś. Plik = <id>-<szerokość>.webp w tym katalogu. pogoda: null = bez warunku, inaczej kadr tylko przy takiej pogodzie. tlo = kolor ramki przed wczytaniem zdjęcia. szeroki (pole opcjonalne) = nazwa pliku szerokiej panoramy bez .webp, tylko do tła za kolumną na komputerze (od 900 px); brak pola = tło z pliku nagłówka. Ta sama nazwa jako szósty element listy KADRY w js/dzis-nowy.mjs. Od 1.12.2026 15:45 (decyzja Filipa, blizna-443) w nagłówku znów zdjęcia; kadry w stylu B leżą w assets/ui/kadry-b/ jako zapas (docs/styl-b-ilustracje.md). kontrast = najgorszy piksel tła pod datą, powitaniem i przyciskami w symulacji nagłówka 390 i 360 px (wymóg: data ≥ 4,5, reszta ≥ 3).",
   "proporcje": "21:9",
   "rozmiary": [
     {
@@ -16,81 +16,94 @@
   ],
   "kadry": [
     {
-      "id": "zima-bieznia",
+      "id": "zima-sciezka",
       "pora_roku": "zima",
       "pogoda": null,
       "pora_dnia": "dzien",
-      "tlo": "#484641",
-      "opis": "stadion z bieżnią w zimowym słońcu (styl B)",
+      "tlo": "#4c443c",
+      "opis": "ścieżka wśród traw",
       "kontrast": {
-        "data": 15.7,
-        "powitanie": 15.85,
-        "przyciski": 15.02
+        "data": 11.69,
+        "powitanie": 12.93,
+        "przyciski": 14.87
       }
     },
     {
-      "id": "zima-las",
+      "id": "zima-stadion",
       "pora_roku": "zima",
       "pogoda": null,
       "pora_dnia": "dzien",
-      "tlo": "#404845",
-      "opis": "leśna ścieżka wśród sosen (styl B)",
+      "tlo": "#423a3a",
+      "opis": "stadion z bieżnią",
       "kontrast": {
-        "data": 9.2,
-        "powitanie": 14.65,
-        "przyciski": 15.0
+        "data": 9.37,
+        "powitanie": 12.87,
+        "przyciski": 14.7
       }
     },
     {
-      "id": "zima-zmierzch",
+      "id": "zima-bulwar",
       "pora_roku": "zima",
       "pogoda": null,
-      "pora_dnia": "zmrok",
-      "tlo": "#483d34",
-      "opis": "ulica kamienic z latarniami o zmierzchu (styl B)",
-      "kontrast": {
-        "data": 12.14,
-        "powitanie": 17.65,
-        "przyciski": 15.84
-      }
-    },
-    {
-      "id": "zima-noc",
-      "pora_roku": "zima",
-      "pogoda": null,
-      "pora_dnia": "zmrok",
-      "tlo": "#393f40",
-      "opis": "park nocą, latarnie i księżyc (styl B)",
-      "kontrast": {
-        "data": 14.94,
-        "powitanie": 17.94,
-        "przyciski": 16.17
-      }
-    },
-    {
-      "id": "zima-plucha",
-      "pora_roku": "zima",
-      "pogoda": "deszcz",
       "pora_dnia": "dzien",
-      "tlo": "#444846",
-      "opis": "mokra ulica w deszczu (styl B)",
+      "tlo": "#343a3f",
+      "opis": "bulwar nad rzeką o świcie",
       "kontrast": {
-        "data": 11.29,
-        "powitanie": 12.95,
-        "przyciski": 15.74
+        "data": 11.62,
+        "powitanie": 13.55,
+        "przyciski": 15.86
       }
     },
     {
-      "id": "zima-snieg",
+      "id": "zima-park",
       "pora_roku": "zima",
       "pogoda": "snieg",
       "pora_dnia": "dzien",
-      "tlo": "#3a4847",
-      "opis": "ścieżka na skraju miasta w padającym śniegu (styl B)",
+      "tlo": "#37404a",
+      "opis": "ośnieżony park z ławką",
       "kontrast": {
-        "data": 15.09,
-        "powitanie": 17.94,
-        "przyciski": 14.53
+        "data": 10.5,
+        "powitanie": 12.13,
+        "przyciski": 14.55
+      }
+    },
+    {
+      "id": "zima-dwoje",
+      "pora_roku": "zima",
+      "pogoda": "snieg",
+      "pora_dnia": "zmrok",
+      "tlo": "#323a43",
+      "opis": "dwoje biegaczy na śniegu o zmierzchu",
+      "kontrast": {
+        "data": 11.46,
+        "powitanie": 12.65,
+        "przyciski": 15.07
+      }
+    },
+    {
+      "id": "zima-deszcz",
+      "pora_roku": "zima",
+      "pogoda": "deszcz",
+      "pora_dnia": "dzien",
+      "tlo": "#373c42",
+      "opis": "mokra ulica na osiedlu we mgle",
+      "kontrast": {
+        "data": 9.45,
+        "powitanie": 12.14,
+        "przyciski": 14.35
+      }
+    },
+    {
+      "id": "zima-latarnie",
+      "pora_roku": "zima",
+      "pogoda": null,
+      "pora_dnia": "zmrok",
+      "tlo": "#2d2a25",
+      "opis": "ulica z latarniami po zmroku",
+      "kontrast": {
+        "data": 10.75,
+        "powitanie": 12.43,
+        "przyciski": 14.67
       }
     }
   ]
