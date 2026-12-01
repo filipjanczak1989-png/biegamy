@@ -460,6 +460,11 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
         <button id="hr-privacy-btn" onclick="toggleHrPublic()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
         <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Tętno i strefy — widoczne dla innych na Twoim profilu. Tempo i dystans są publiczne zawsze.</div>
       </div>
+      <!-- Zgoda na kształt tras (20261238, blizna-445): domyślnie wyłączona; widać tylko przy profilu publicznym i tylko, gdy baza ma już kolumnę zgody -->
+      <div id="trasy-privacy-row" style="display:none;">
+        <button id="trasy-privacy-btn" onclick="toggleTrasyPubliczne()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
+        <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Pokazuj kształt moich tras innym. Start i meta są ukryte.</div>
+      </div>
     </div>
     </div>
 
@@ -578,6 +583,7 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 <script>
 var _isPublic = false;
 var _hrPublic = false;
+var _trasyPubliczne = null;   /* null = nie wiadomo (kolumny jeszcze nie ma albo odczyt się nie udał): przełącznika nie pokazujemy */
 function updatePrivacyBtn(isPublic) {
   _isPublic = isPublic;
   var btn = document.getElementById('privacy-btn');
@@ -596,6 +602,45 @@ function updatePrivacyBtn(isPublic) {
   // HR-toggle sensowny tylko przy profilu publicznym → pokaż/ukryj wg is_public
   var hrRow = document.getElementById('hr-privacy-row');
   if (hrRow) hrRow.style.display = isPublic ? 'block' : 'none';
+  var trRow = document.getElementById('trasy-privacy-row');
+  if (trRow) trRow.style.display = (isPublic && _trasyPubliczne !== null) ? 'block' : 'none';
+}
+function updateTrasyBtn(wlaczone) {
+  _trasyPubliczne = wlaczone;
+  var btn = document.getElementById('trasy-privacy-btn');
+  if (btn) {
+    if (wlaczone === true) {
+      btn.innerHTML = '🌍 Kształt tras widoczny — kliknij aby ukryć';
+      btn.style.borderColor = 'rgba(61,184,112,0.4)';
+      btn.style.color = 'var(--green)';
+      btn.style.background = 'rgba(61,184,112,0.08)';
+    } else {
+      btn.innerHTML = '🔒 Kształt tras ukryty — kliknij aby pokazać';
+      btn.style.borderColor = 'rgba(255,80,80,0.4)';
+      btn.style.color = '#ff6060';
+      btn.style.background = 'rgba(255,80,80,0.08)';
+    }
+  }
+  var trRow = document.getElementById('trasy-privacy-row');
+  if (trRow) trRow.style.display = (_isPublic && _trasyPubliczne !== null) ? 'block' : 'none';
+}
+/* Osobne zapytanie, nie dopisek do głównego odczytu profilu: gdy bazy jeszcze nie ma kolumny zgody (albo ją wycofano), błąd dotyczy tylko
+   przełącznika, a profil ładuje się jak dotąd. */
+async function wczytajZgodeTras() {
+  if (!_myId) return;
+  try {
+    var res = await sb.from('athletes').select('trasy_publiczne').eq('id', _myId).maybeSingle();
+    if (res.error || !res.data || typeof res.data.trasy_publiczne !== 'boolean') { updateTrasyBtn(null); return; }
+    updateTrasyBtn(res.data.trasy_publiczne);
+  } catch (e) { updateTrasyBtn(null); }
+}
+async function toggleTrasyPubliczne() {
+  if (!_myId || _trasyPubliczne === null) return;
+  var newVal = !_trasyPubliczne;
+  var res = await sb.from('athletes').update({trasy_publiczne: newVal}).eq('id', _myId);
+  if (res.error) { showToast('Błąd: ' + res.error.message); return; }
+  updateTrasyBtn(newVal);
+  showToast(newVal ? 'Kształt Twoich tras jest teraz widoczny dla innych' : 'Kształt Twoich tras jest teraz ukryty');
 }
 function updateHrPrivacyBtn(hrPublic) {
   _hrPublic = hrPublic;
@@ -926,6 +971,7 @@ async function loadProfile() {
     // Ustaw stan prywatności
     updatePrivacyBtn(!!ath.is_public);   // ustawia też widoczność #hr-privacy-row wg is_public
     updateHrPrivacyBtn(!!ath.hr_public);
+    wczytajZgodeTras();
   }
 
   // PBs
