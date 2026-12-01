@@ -54,7 +54,7 @@ test('checkBadges (zawodnik.html w vm): rower i zastępczy nie dają „50 km mi
   const przyznaj = async (logi) => {
     const ctx = zaladujStrone('zawodnik.html');
     const dane = [];
-    const q = { select: () => q, eq: () => q, not: () => q, order: () => q, limit: () => q, gte: () => q, in: () => q,
+    const q = { select: () => q, eq: () => q, or: () => q, not: () => q, order: () => q, limit: () => q, gte: () => q, in: () => q,
       maybeSingle: async () => ({ data: null, error: null }), then: (r) => Promise.resolve({ data: logi, error: null }).then(r) };
     ctx.sb = { from: (t) => (t === 'achievements' ? { select: () => ({ eq: async () => ({ data: [], error: null }) }), insert: async (w) => { dane.push(...[].concat(w).map((x) => x.badge_id)); return { error: null }; },
       upsert: async (w) => { dane.push(...[].concat(w).map((x) => x.badge_id)); return { error: null }; } } : q), auth: { getSession: async () => ({ data: { session: null } }) }, rpc: async () => ({ data: null, error: null }) };

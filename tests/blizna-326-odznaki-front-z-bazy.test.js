@@ -22,8 +22,8 @@ test('obFinish nie liczy athletes i nie przyznaje „pierwszej z pierwszych”; 
 test('„Pionier BiegaMy” w obu katalogach (ta sama definicja, ukryta, z_bazy) i w nazwach Okienka', () => {
   const wiersz = "{id:'pionier_biegamy',      name:'Pionier BiegaMy',      desc:'Konto założone w 2026 — pierwszym roku BiegaMy', rarity:'rare', cat:'Sekretne', hidden:true, z_bazy:true},";
   assert.ok(Z.includes(wiersz) && O.includes(wiersz), 'definicja w zawodnik.html i odznaki.html');
-  assert.ok(Z.includes("desc:'Jeden z pierwszych 50 użytkowników',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},") &&
-            O.includes("desc:'Jeden z pierwszych 50 użytkowników',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},"));
+  assert.ok(Z.includes("desc:'Konto z pierwszych miesięcy BiegaMy',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},") &&
+            O.includes("desc:'Konto z pierwszych miesięcy BiegaMy',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},"));
   assert.ok(N.includes('"pionier_biegamy": "Pionier BiegaMy",') && N.includes('"pionier_biegamy": "Konto założone w 2026 — pierwszym roku BiegaMy",'));
   assert.match('pionier_biegamy', /^[a-z0-9_]+$/, 'id = nazwa pliku .webp');
 });

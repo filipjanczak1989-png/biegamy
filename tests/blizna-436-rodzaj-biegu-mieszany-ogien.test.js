@@ -45,7 +45,7 @@ test('(2) karta wyzwania: „Bieg spokojny” i „spokojny” liczą się do �
   const akcenty = (typy) => W.postep(typy.map((t, i) => l(['11-30', '12-01', '12-02'][i % 3], t)), T).szybki_tydzien;
   assert.equal(akcenty(['Tempo', 'Interwały', 'Spokojny']), 2); assert.equal(akcenty(['tempo', 'interwały']), 2); assert.equal(akcenty(['Bieg spokojny', 'Wybieganie']), 0);
   assert.doesNotMatch(WYZ, /types\.has\('Spokojny'\)|training_type===|training_type ===/, 'kopia Edge nie porównuje napisu typu');
-  assert.ok(WYZ.includes('import { isRunType, rodzajBiegu } from "./reguly-treningow.mjs";'));
+  assert.ok(WYZ.includes('import { isRunType, rodzajBiegu'), 'wyzwania biorą regułę ze wspólnego modułu');
   const blokKlienta = KLIENT.slice(KLIENT.indexOf("var wJakosc = wl.filter("), KLIENT.indexOf("var progMap = {};", KLIENT.indexOf("var wJakosc = wl.filter(")));
   assert.doesNotMatch(blokKlienta, /'Spokojny'|'Tempo'|'Interwały'/, 'kopia w przeglądarce nie porównuje napisu typu');
   assert.ok(KLIENT.includes("    var rodz = function(l){ return window.rodzajBiegu(l.training_type); };") && KLIENT.includes("        var types = new Set(wl.map(rodz));\n        return [types.has('spokojny'),types.has('tempo'),types.has('interwaly')].filter(Boolean).length;"));

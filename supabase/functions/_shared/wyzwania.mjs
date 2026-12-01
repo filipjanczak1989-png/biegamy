@@ -2,13 +2,13 @@
 // sb.js jest źródłem; tę kopię pilnuje tests/blizna-64-okienko-narzedzia.test.js (te same losowe logi → ten sam postęp
 // w obu kopiach). Zmiana w sb.js bez zmiany tutaj = czerwony test. Wzorzec jak reguly-treningow.mjs (bramka-reguly).
 // Wygenerowane 1.11.2026 z sb.js; jedyna różnica: isRunType i rodzajBiegu z _shared/reguly-treningow.mjs zamiast window.*.
-import { isRunType, rodzajBiegu } from "./reguly-treningow.mjs";
+import { isRunType, rodzajBiegu, kluczDaty } from "./reguly-treningow.mjs";
 
     const WEEKLY = [
 
       {id:'tydzien_mocy',   badge:'tydzien_mocy',   title:'Tydzień mocy',       desc:'3 treningi w tym tygodniu',   target:3,  unit:'treningi', kind:'sessions',color:'#e8a040'},
 
-      {id:'5_dni_ruchu',    badge:'5_dni_ruchu',     title:'5 dni ruchu',        desc:'5 treningów w tym tygodniu',  target:5,  unit:'treningi', kind:'sessions',color:'#5090e0'},
+      {id:'5_dni_ruchu',    badge:'5_dni_ruchu',     title:'5 dni ruchu',        desc:'5 dni z treningiem w tym tygodniu', target:5, unit:'dni',  kind:'days',    color:'#5090e0'},
 
       {id:'weekend_runner', badge:'weekend_runner',  title:'Weekend runner',     desc:'2 treningi w weekend',        target:2,  unit:'sesje',    kind:'weekend', color:'#9a6fe8'},
 
@@ -62,9 +62,12 @@ import { isRunType, rodzajBiegu } from "./reguly-treningow.mjs";
   // 3 tygodniowe (rotacja) + 2 miesięczne (rotacja)
   function aktywne(teraz){
     var o = okres(teraz), weekNum = o.weekNum;
+    /* blizna-437: wyzwania miesięczne zmieniają się z miesiącem kalendarzowym (było: co 4 tygodnie roku, czyli w środku miesiąca,
+       choć postęp liczy się od 1. dnia miesiąca). */
+    var mi = o.mS.getFullYear() * 12 + o.mS.getMonth();
     return { wS: o.wS, mS: o.mS,
       tydzien: [WEEKLY[weekNum % WEEKLY.length], WEEKLY[(weekNum + 3) % WEEKLY.length], WEEKLY[(weekNum + 7) % WEEKLY.length]],
-      miesiac: [MONTHLY[Math.floor(weekNum/4) % MONTHLY.length], MONTHLY[(Math.floor(weekNum/4)+1) % MONTHLY.length]] };
+      miesiac: [MONTHLY[mi % MONTHLY.length], MONTHLY[(mi + 1) % MONTHLY.length]] };
   }
   function postep(all, teraz){
     all = all || [];
@@ -84,7 +87,9 @@ import { isRunType, rodzajBiegu } from "./reguly-treningow.mjs";
     /* blizna-436: rodzaj biegu ze wspólnej reguły (rodzajBiegu), nie z porównania napisu — jak w przyznawaniu odznak. */
     var rodz = function(l){ return rodzajBiegu(l.training_type); };
     var wJakosc = wl.filter(function(l){ var r = rodz(l); return r==='tempo' || r==='interwaly'; }).length;
-    var wDays = Array.from(new Set(wl.map(function(l){ return l.logged_at.slice(0,10); }))).sort();
+    /* blizna-437: dzień treningu w dobie WARSZAWSKIEJ, jak w przyznawaniu odznak (było: data UTC z napisu — trening po północy
+       wpadał karcie w poprzedni dzień, a odznace w bieżący). */
+    var wDays = Array.from(new Set(wl.map(function(l){ return kluczDaty(l.logged_at); }))).sort();
     /* Najwieksza przerwa miedzy dniami z treningiem — „bez_skipa" mierzy REGULARNOSC, nie sume dni. */
     var wLuka = 0;
     for (var i = 1; i < wDays.length; i++) {
@@ -100,6 +105,7 @@ import { isRunType, rodzajBiegu } from "./reguly-treningow.mjs";
     function wProg(ch){
       if (ch.kind==='km')       return wkm;
       if (ch.kind==='sessions') return wsess;
+      if (ch.kind==='days')     return wDays.length;   /* blizna-437: „5 dni ruchu" liczy DNI, nie wpisy */
       if (ch.kind==='weekend')  return wknd;
       if (ch.kind==='streak')   return streak;
       if (ch.kind==='jakosc')   return wJakosc;   /* tempo LUB interwaly */

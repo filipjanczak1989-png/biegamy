@@ -14473,7 +14473,7 @@ const BADGES = [
   {id:'streak_7',        name:'Streak 7',            desc:'7 dni treningów z rzędu',         rarity:'rare',     cat:'Konsystencja'},
   {id:'streak_30',       name:'Streak 30',           desc:'30 dni treningów z rzędu',        rarity:'epic',     cat:'Konsystencja'},
   {id:'streak_100',      name:'Streak 100',          desc:'100 dni treningów z rzędu',       rarity:'legendary',cat:'Konsystencja'},
-  {id:'nie_zatrzymuje',  name:'Nie zatrzymuję się',  desc:'10 treningów pod rząd',           rarity:'rare',     cat:'Konsystencja'},
+  {id:'nie_zatrzymuje',  name:'Nie zatrzymuję się',  desc:'10 zapisanych treningów',          rarity:'rare',     cat:'Konsystencja'},
   {id:'rutyna_mistrza',  name:'Rutyna mistrza',      desc:'4 treningi/tydzień przez 4 tygodnie',rarity:'epic', cat:'Konsystencja'},
   // DYSTANS
   {id:'dystans_50',      name:'50 km',               desc:'50 km łącznie',                   rarity:'common',   cat:'Dystans'},
@@ -14489,26 +14489,26 @@ const BADGES = [
   {id:'nowy_rekord',     name:'Nowy rekord',         desc:'Pobij rekord życiowy',            rarity:'epic',     cat:'Performance'},
   {id:'negative_split',  name:'Negative split',      desc:'Druga połowa szybciej',           rarity:'epic',     cat:'Performance'},
   // KLIMAT
-  {id:'nocny_wojownik',  name:'Nocny wojownik',      desc:'Trening po 22:00',                rarity:'rare',     cat:'Klimat'},
-  {id:'early_bird',      name:'Early bird',          desc:'Trening przed 6:00',              rarity:'rare',     cat:'Klimat'},
+  {id:'nocny_wojownik',  name:'Nocny wojownik',      desc:'Trening po 22:00 (z zegarka)',     rarity:'rare',     cat:'Klimat'},
+  {id:'early_bird',      name:'Early bird',          desc:'Trening przed 6:00 (z zegarka)',   rarity:'rare',     cat:'Klimat'},
   {id:'nie_ma_wymowek',  name:'Nie ma wymówek',      desc:'Trening w deszczu',               rarity:'rare',     cat:'Klimat'},
   {id:'lodowy_biegacz',  name:'Lodowy biegacz',      desc:'Trening poniżej 0°C',             rarity:'epic',     cat:'Klimat'},
   // MENTAL
   {id:'silna_glowa',     name:'Silna głowa',         desc:'Trening mimo zmęczenia',          rarity:'rare',     cat:'Mental'},
   {id:'bez_wymowek',     name:'Bez wymówek',         desc:'5 dni bez pominięcia',            rarity:'rare',     cat:'Mental'},
-  {id:'powrot_silniejszy',name:'Powrót silniejszy',  desc:'Comeback po przerwie',            rarity:'rare',     cat:'Mental'},
+  {id:'powrot_silniejszy',name:'Powrót silniejszy',  desc:'Powrót po 14 dniach przerwy',      rarity:'rare',     cat:'Mental'},
   // TYGODNIOWE
   {id:'tydzien_mocy',    name:'Tydzień mocy',        desc:'3 treningi w tygodniu',           rarity:'common',   cat:'Tygodniowe'},
-  {id:'5_dni_ruchu',     name:'5 dni ruchu',         desc:'5 aktywności w tygodniu',         rarity:'rare',     cat:'Tygodniowe'},
+  {id:'5_dni_ruchu',     name:'5 dni ruchu',         desc:'5 dni z treningiem w tygodniu',    rarity:'rare',     cat:'Tygodniowe'},
   {id:'weekend_runner',  name:'Weekend runner',      desc:'2 treningi w weekend',            rarity:'common',   cat:'Tygodniowe'},
-  {id:'szybki_tydzien',  name:'Szybki tydzień',      desc:'2 treningi tempowe',              rarity:'rare',     cat:'Tygodniowe'},
+  {id:'szybki_tydzien',  name:'Szybki tydzień',      desc:'2 akcenty w tygodniu: tempo lub interwały', rarity:'rare',     cat:'Tygodniowe'},
   {id:'interwalowy_tydz',name:'Interwałowy tydzień', desc:'2 treningi interwałowe',          rarity:'rare',     cat:'Tygodniowe'},
   {id:'mieszany_ogien',  name:'Mieszany ogień',      desc:'Easy + tempo + interwał',         rarity:'rare',     cat:'Tygodniowe'},
   {id:'20km_tydzien',    name:'20 km / tydzień',     desc:'20 km w jednym tygodniu',         rarity:'common',   cat:'Tygodniowe'},
   {id:'40km_tydzien',    name:'40 km / tydzień',     desc:'40 km w jednym tygodniu',         rarity:'rare',     cat:'Tygodniowe'},
   {id:'60km_tydzien',    name:'60 km / tydzień',     desc:'60 km w jednym tygodniu',         rarity:'epic',     cat:'Tygodniowe'},
   {id:'80km_tydzien',    name:'80+ km / tydzień',    desc:'80 km w jednym tygodniu',         rarity:'legendary',cat:'Tygodniowe'},
-  {id:'bez_skipa',       name:'Bez skipa',           desc:'Trening co drugi dzień',          rarity:'rare',     cat:'Tygodniowe'},
+  {id:'bez_skipa',       name:'Bez skipa',           desc:'4 dni treningu w tygodniu, bez przerwy ponad 2 dni', rarity:'rare',     cat:'Tygodniowe'},
   {id:'3_dni_pod_rzad',  name:'3 dni pod rząd',      desc:'3 dni treningów z rzędu',         rarity:'common',   cat:'Tygodniowe'},
   {id:'forma_rosnie',    name:'Forma rośnie',        desc:'4 treningi w tygodniu',           rarity:'rare',     cat:'Tygodniowe'},
   // MIESIĘCZNE
@@ -14520,7 +14520,7 @@ const BADGES = [
   {id:'20_treningow',    name:'20 treningów',        desc:'20 treningów w miesiącu',         rarity:'epic',     cat:'Miesięczne'},
   {id:'25_treningow',    name:'25 treningów',        desc:'25 treningów w miesiącu',         rarity:'legendary',cat:'Miesięczne'},
   {id:'maraton_m',       name:'Maraton miesiąca',    desc:'42 km łącznie w miesiącu',        rarity:'rare',     cat:'Miesięczne'},
-  {id:'ultra_m',         name:'Ultra miesiąca',      desc:'100 km+ w miesiącu',              rarity:'epic',     cat:'Miesięczne'},
+  {id:'ultra_m',         name:'Ultra miesiąca',      desc:'150 km w miesiącu',                rarity:'epic',     cat:'Miesięczne'},
   // SPOŁECZNOŚĆ
   {id:'pierwszy_koment', name:'Pierwszy komentarz',  desc:'Napisz swój pierwszy komentarz',  rarity:'common',   cat:'Społeczność'},
   {id:'motywator',       name:'Motywator',           desc:'10 reakcji od innych',            rarity:'rare',     cat:'Społeczność'},
@@ -14529,7 +14529,7 @@ const BADGES = [
   // HARDCORE
   {id:'bez_dnia_przerwy',name:'Bez dnia przerwy 30', desc:'30 dni bez przerwy',              rarity:'legendary',cat:'Hardcore'},
   {id:'ultra_mindset',   name:'Ultra mindset',       desc:'6h biegu / ultra',                rarity:'legendary',cat:'Hardcore'},
-  {id:'granice',         name:'Granice nie istnieją',desc:'100 km w miesiącu',               rarity:'legendary',cat:'Hardcore'},
+  {id:'granice',         name:'Granice nie istnieją',desc:'250 km w miesiącu',                rarity:'legendary',cat:'Hardcore'},
   // SEZONOWE
   {id:'swiateczny',      name:'Świąteczny biegacz',  desc:'Trening w Święta',                rarity:'rare',     cat:'Sezonowe'},
   {id:'nowy_rok',        name:'Nowy rok — nowy ja',  desc:'Trening 1 stycznia',              rarity:'rare',     cat:'Sezonowe'},
@@ -14579,7 +14579,7 @@ const BADGES = [
   {id:'easter_egg',           name:'Easter Egg',           desc:'Kliknij logo BiegaMy 7 razy w 5 sekund', rarity:'legendary', cat:'Sekretne', hidden:true},
   /* z_bazy: odznakę nadaje wyłącznie baza (migracja/funkcja), przeglądarka jej nie przyznaje, a wyzwalacz achievements_chronione
      pomija zapis z przeglądarki (21.11.2026, O1/O2; blizna-40, blizna-326 i blizna-327) */
-  {id:'pierwsza_z_pierwszych',name:'Pierwsza z pierwszych',desc:'Jeden z pierwszych 50 użytkowników',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},
+  {id:'pierwsza_z_pierwszych',name:'Pierwsza z pierwszych',desc:'Konto z pierwszych miesięcy BiegaMy',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},
   {id:'pionier_biegamy',      name:'Pionier BiegaMy',      desc:'Konto założone w 2026 — pierwszym roku BiegaMy', rarity:'rare', cat:'Sekretne', hidden:true, z_bazy:true},
   {id:'wieczny_optymista',    name:'Wieczny optymista',    desc:'10 treningów oznaczonych "good feel"',   rarity:'rare',      cat:'Sekretne', hidden:true},
   {id:'swiety_mikolaj',       name:'Święty Mikołaj',       desc:'Bieg 6 grudnia',                         rarity:'rare',      cat:'Sekretne', hidden:true},
@@ -14974,11 +14974,12 @@ async function checkBadges() {
      całego przebiegu. Reguła czytająca null po prostu nie przyzna — lepiej
      niż wyjątek gubiący pozostałe 50 reguł. */
   const _cnt = (q) => q.then(r => (r && typeof r.count === 'number') ? r.count : null).catch(() => null);
-  const [ctxFollows, ctxSignups] = await Promise.all([
-    _cnt(sb.from('follows').select('id', { count: 'exact', head: true }).eq('follower_id', _athleteId)),
+  /* blizna-437: „Pierwszy kumpel” i „Krąg N” liczą ZAAKCEPTOWANE ZNAJOMOŚCI (w obie strony), jak mówi ich opis; do 1.12 liczyły obserwowanych. */
+  const [ctxZnajomi, ctxSignups] = await Promise.all([
+    _cnt(sb.from('friendships').select('id', { count: 'exact', head: true }).eq('status', 'accepted').or('requester_id.eq.' + _athleteId + ',addressee_id.eq.' + _athleteId)),
     _cnt(sb.from('race_signups').select('id', { count: 'exact', head: true }).eq('athlete_id', _athleteId)),
   ]);
-  const ctx = { follows: ctxFollows, signups: ctxSignups };
+  const ctx = { znajomi: ctxZnajomi, signups: ctxSignups };
 
   _badgeKolejka = new Set();
   let pelnyPrzebieg = true;
@@ -15085,7 +15086,7 @@ async function _checkBadgeRules(logs, ctx) {
   }
 
   if (weekLogs.length >= 3)  awardBadge('tydzien_mocy');
-  if (weekLogs.length >= 5)  awardBadge('5_dni_ruchu');
+  if (weekDays >= 5)         awardBadge('5_dni_ruchu');   /* blizna-437: 5 DNI z treningiem, nie 5 wpisów (jak karta wyzwania) */
   if (weekLogs.length >= 4)  awardBadge('forma_rosnie');
   if (wknd >= 2)             awardBadge('weekend_runner');
   /* „Dwa akcenty": tempo LUB interwaly. Do 16.08.2026 liczylo same tempowe,
@@ -15129,7 +15130,10 @@ async function _checkBadgeRules(logs, ctx) {
   const mKm = mLogs.reduce((s, l) => s + (window.isRunType(l.training_type) ? (parseFloat(l.distance_km) || 0) : 0), 0);
   if (mKm >= 42)   awardBadge('maraton_m');
   if (mKm >= 50)   awardBadge('50km_miesiaca');
-  if (mKm >= 100)  { awardBadge('100km_miesiaca'); awardBadge('ultra_m'); awardBadge('granice'); }
+  /* blizna-437: do 1.12 trzy odznaki (rzadka, epicka, legendarna) dawał ten sam próg 100 km. Nowe progi działają od teraz; przyznanych nie odbieramy. */
+  if (mKm >= 100)  awardBadge('100km_miesiaca');
+  if (mKm >= 150)  awardBadge('ultra_m');
+  if (mKm >= 250)  awardBadge('granice');
   if (mKm >= 200)  awardBadge('200km_miesiaca');
   if (mKm >= 300)  awardBadge('300km_miesiaca');
   if (mLogs.length >= 15) awardBadge('15_treningow');
@@ -15145,7 +15149,9 @@ async function _checkBadgeRules(logs, ctx) {
   // POWRÓT — przerwa > 7 dni
   for (let i = 1; i < days.length; i++) {
     const gap = (new Date(days[i]) - new Date(days[i-1])) / 86400000;
-    if (gap > 7) { awardBadge('wracam_do_gry'); awardBadge('powrot_silniejszy'); break; }
+    /* blizna-437: „Powrót silniejszy” dopiero po 14 dniach przerwy (było: to samo co „Wracam do gry” po 7). */
+    if (gap > 7) awardBadge('wracam_do_gry');
+    if (gap > 14) { awardBadge('powrot_silniejszy'); break; }
   }
 
   // HARDCORE
@@ -15215,7 +15221,7 @@ async function _checkBadgeRules(logs, ctx) {
     const km = parseFloat(l.distance_km) || 0;
     const ps = _paceSec(l.pace);
     if (!ps || km < 21) return false;
-    return Math.abs(km - 21.097) < 1 && ps * km < 2*3600;
+    return window.isRunType(l.training_type) && Math.abs(km - 21.097) < 1 && ps * km < 2*3600;   /* blizna-437: tylko biegi */
   })) awardBadge('sub_2');
   // sub_4: maraton poniżej 4h
   if (logs.some(l => {
@@ -15274,7 +15280,7 @@ async function _checkBadgeRules(logs, ctx) {
     window.isRunType(l.training_type) ? Math.max(m, parseFloat(l.distance_km) || 0) : m, 0);
   if (maxDist >= 5)       awardBadge('pierwsza_5tka');
   if (maxDist >= 10)      awardBadge('dwucyfrowy');
-  if (maxDist >= 21.0975) awardBadge('half_marathon');
+  if (maxDist >= 21)      awardBadge('half_marathon');   /* blizna-437: opis mówi „21 km”; było 21,0975 i bieg 21,0 km nie dawał odznaki */
   if (maxDist >= 50)      awardBadge('ultra');
   /* ⚠️ 'maratończyk' (>= 42.195 km) ŚWIADOMIE NIE PRZYZNAWANY. Dwa powody:
      (1) nie ma pliku maratończyk.webp w biegamy-assets — brak grafiki daje
@@ -15373,7 +15379,7 @@ async function _checkBadgeRules(logs, ctx) {
   const tempoMies = {};
   logs.forEach(l => {
     if (_rodz(l) !== 'tempo') return;
-    const k = l.logged_at.slice(0, 7);
+    const k = String(window._dzienWaw(l.logged_at)).slice(0, 7);   /* blizna-437: miesiąc doby warszawskiej, nie UTC */
     tempoMies[k] = (tempoMies[k] || 0) + 1;
   });
   if (Object.values(tempoMies).some(n => n >= 5)) awardBadge('mistrz_tempa');
@@ -15381,12 +15387,12 @@ async function _checkBadgeRules(logs, ctx) {
   /* ══ GRUPA B — jedyne dwa źródła poza training_logs, które przeszły zwiad ══
      ⚠️ null oznacza NIEUDANE zapytanie, nie zero. `>= 1` na null daje false,
      więc awaria tabeli nie przyznaje niczego — ale i niczego nie odbiera.
-     Świadomie NIE piszemy `(ctx.follows || 0)`, bo to zrównałoby awarię z zerem. */
-  if (ctx && ctx.follows !== null && ctx.follows !== undefined) {
-    if (ctx.follows >= 1)  awardBadge('pierwszy_kumpel');
-    if (ctx.follows >= 5)  awardBadge('krag_5');
-    if (ctx.follows >= 25) awardBadge('krag_25');
-    if (ctx.follows >= 50) awardBadge('krag_50');
+     Świadomie NIE piszemy `(ctx.znajomi || 0)`, bo to zrównałoby awarię z zerem. */
+  if (ctx && ctx.znajomi !== null && ctx.znajomi !== undefined) {
+    if (ctx.znajomi >= 1)  awardBadge('pierwszy_kumpel');
+    if (ctx.znajomi >= 5)  awardBadge('krag_5');
+    if (ctx.znajomi >= 25) awardBadge('krag_25');
+    if (ctx.znajomi >= 50) awardBadge('krag_50');
   }
   // pierwszy_start: opis mówi „zapisz się na pierwsze zawody" i dokładnie to
   // mierzymy. Siostrzana 5_startow ODRZUCONA — obiecuje „ukończ 5 zawodów",
