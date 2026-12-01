@@ -133,7 +133,9 @@ test('(6) grafiki stylu B: komplet w assets/ui/spolecznosc, WebP w limitach wagi
   const LIMITY = { 'naglowek.webp': 70000, 'tlo-komputer.webp': 150000, 'pusty-treningi.webp': 12000, 'pusty-obserwowani.webp': 12000, 'koniec.webp': 12000, 'brak-sieci.webp': 12000,
     'rodzaj-bieg.webp': 3000, 'rodzaj-spacer.webp': 3000, 'rodzaj-rower.webp': 3000, 'rodzaj-silownia.webp': 3000, 'rodzaj-plywanie.webp': 3000, 'rodzaj-inne.webp': 3000,
     // pasy pejzażu w nagłówkach dni (S-B5, blizna-442): 390×78 i 780×156
-    'pas-dzien-390.webp': 8000, 'pas-zmierzch-390.webp': 8000, 'pas-noc-390.webp': 8000, 'pas-snieg-390.webp': 8000, 'pas-dzien-780.webp': 20000, 'pas-zmierzch-780.webp': 20000, 'pas-noc-780.webp': 20000, 'pas-snieg-780.webp': 20000 };
+    'pas-dzien-390.webp': 8000, 'pas-zmierzch-390.webp': 8000, 'pas-noc-390.webp': 8000, 'pas-snieg-390.webp': 8000, 'pas-dzien-780.webp': 20000, 'pas-zmierzch-780.webp': 20000, 'pas-noc-780.webp': 20000, 'pas-snieg-780.webp': 20000,
+    /* ikona przycisku braw (blizna-446): koło z przezroczystym tłem, 44 i 88 px */
+    'brawo-44.webp': 2048, 'brawo-88.webp': 4096 };
   const pliki = fs.readdirSync(path.join(KORZEN, GRAFIKI)).sort();
   assert.deepEqual(pliki, Object.keys(LIMITY).sort(), 'komplet bez sierot');
   let razem = 0;

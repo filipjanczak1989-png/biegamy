@@ -98,7 +98,7 @@ test('(3) przycisk braw: obrys i dłonie w kolorze, „dałem brawo” w kolorze
   assert.match(znaczek, /min-height:32px/); assert.match(znaczek, /font:700 13px\/1 'DM Sans',sans-serif/);
   assert.match(dalem, /background:var\(--bmb-akcent\);box-shadow:none;color:var\(--bmb-tlo\)/, 'stan „dałem brawo”: wypełnienie akcentem, ciemny tekst');
   assert.doesNotMatch(znaczek + dlonie + dalem, /grayscale|opacity|--bmb-kreska|--bmb-akcent-tlo/, 'bez wyszarzania dłoni i bez szarego tła');
-  assert.equal(dlonie, 'font-size:16px;line-height:1');
+  assert.match(dlonie, /font-size:16px;line-height:1$/, 'rozmiar znaku zapasowego bez zmian (ikona: blizna-446)');
   assert.equal(MODUL.split('.sp-brawo-z{').length - 1, 1, 'jedna reguła dłoni (bez osobnej dla stanu wciśniętego)');
 });
 

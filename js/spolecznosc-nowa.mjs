@@ -236,7 +236,8 @@
     "#spol-nowa .sp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:68px}" +
     "#spol-nowa .sp-brawo{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-6px -4px -8px 0;padding:0 4px;border:0;background:none;cursor:pointer}" +
     "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1px var(--bmb-cichy);color:var(--bmb-tekst);font:700 13px/1 'DM Sans',sans-serif}" +
-    "#spol-nowa .sp-brawo-z{font-size:16px;line-height:1}" +
+    "#spol-nowa .sp-brawo-z{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;font-size:16px;line-height:1}" +
+    "#spol-nowa .sp-brawo-i{display:block;width:22px;height:22px}" +
     "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent);box-shadow:none;color:var(--bmb-tlo)}" +
     "#spol-nowa .sp-av-b{background:var(--bmb-kreska);font-size:18px}" +
     "@media (prefers-reduced-motion:no-preference){#spol-nowa .sp-brawo:active .sp-brawo-c{transform:scale(1.1)}}" +
@@ -398,7 +399,12 @@
   /** Przycisk braw: tylko gdy baza oddaje liczbę (pole brawa). Cel dotyku 44 px, w środku mały znaczek z licznikiem. */
   function brawoPrzycisk(e) {
     if (typeof e.brawa !== "number" || !isFinite(e.brawa) || e.brawa < 0) return null;
-    var b = el("button", "sp-brawo"), znaczek = el("span", "sp-brawo-c"), dlonie = el("span", "sp-brawo-z", "\uD83D\uDC4F"), licznik = el("span", "sp-brawo-n");
+    var b = el("button", "sp-brawo"), znaczek = el("span", "sp-brawo-c"), dlonie = el("span", "sp-brawo-z"), licznik = el("span", "sp-brawo-n");
+    /* Ikona w stylu B (blizna-446): koło 22 px, 44 i 88 px w pliku. Gdy plik nie dojdzie, obraz() go usuwa, a w jego miejsce wraca znak dłoni. */
+    var ikona = obraz(STYL_B.GRAFIKI + "brawo-44.webp", 22, "sp-brawo-i");
+    ikona.setAttribute("srcset", STYL_B.GRAFIKI + "brawo-44.webp 1x, " + STYL_B.GRAFIKI + "brawo-88.webp 2x");
+    ikona.addEventListener("error", function () { dlonie.textContent = "\uD83D\uDC4F"; });
+    dlonie.appendChild(ikona);
     b.setAttribute("type", "button"); dlonie.setAttribute("aria-hidden", "true");
     znaczek.appendChild(dlonie); znaczek.appendChild(licznik); b.appendChild(znaczek);
     var ustaw = function () {

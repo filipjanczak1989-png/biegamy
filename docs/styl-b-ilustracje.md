@@ -80,6 +80,7 @@ Ikony: tylko te pięć kolorów. Sceny: także ciemniejsze i jaśniejsze odcieni
 | **kadr 21:9** (scena pod tekst) | pełna scena, dół 35% spokojny i ciemny | 21:9 | 960×411 i 1280×549 | np. ramka 184 px, `cover` | 50 kB / 80 kB (cel 36 / 56 kB) | zapas: `assets/ui/kadry-b/` (6 kadrów zimy z pomiarem kontrastu); nagłówek Dziś = zdjęcia (rozdział 9) |
 | **rodzaj treningu** | motyw w kole na węglu | 1:1 | 96 i 144 | 44 px | 6 kB / 11 kB | `assets/ui/rodzaje/<rodzaj>-<n>-<bok>.webp` |
 | **ilustracja stanu** | motyw w kole na węglu | 1:1 | 192 (i 96 do 1×) | 96 px | 12 kB (192) | katalog sekcji (dla Dziś: `stany/` obok `kadry/`, od paczki 3) |
+| **ikona przycisku** (brawo) | motyw w kole, **tło przezroczyste** (koło leży na przycisku w dwóch kolorach) | 1:1 | 44 i 88 (z alfą) | 22 px | 2 kB / 4 kB | katalog sekcji, np. `assets/ui/spolecznosc/brawo-44.webp` |
 | **skrót** | motyw w kole, ramka 68 px z zaokrągleniem 20 px | 1:1 | 96 i 144 | 68 px | 6 kB / 11 kB | `assets/ui/dzis/skroty/` |
 | **pejzaż pasa** (pas nad dniem albo sekcją) | pejzaż bez tekstu; napis po lewej na ciemnym poziomym przejściu | 5:1 | 390×78 i 780×156 | szerokość kolumny | 6 kB / 16 kB | np. `assets/ui/spolecznosc/pas-dzien-780.webp` (okno 2, S-B5) |
 | **nagłówek sekcji** | pełna scena bez tekstu, spokojny dół | ok. 16:9 | 960×540 | szerokość kolumny | 70 kB | np. `assets/ui/spolecznosc/naglowek.webp` |
