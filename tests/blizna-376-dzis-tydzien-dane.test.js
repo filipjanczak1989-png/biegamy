@@ -59,23 +59,25 @@ test('(2) trening na dziś dalej ten sam: wybrany z tygodnia po dacie, w kolejno
 });
 
 test('(3) zgodność ze starym „Postępem tygodnia”: te same dane, wzory wycięte ze źródła starej funkcji, te same „N z M” i kilometry', () => {
+  // od blizna-439 (decyzja Filipa 1.12): „X z Y” liczy DNI z planem; zrobiony = wpis tego dnia albo plan „done”. Kilometry dalej jak w starym.
   const s = strona(), z = s.B.zakresTygodnia(TERAZ);
   const zestawy = [
-    ['plan i wpisy', PLANY, WPISY],
-    ['więcej wpisów niż planów', [plan('a', '2026-11-23', 'Spokojny', 8)], WPISY],
-    ['plany odhaczone bez wpisów', [plan('a', '2026-11-23', 'Spokojny', 8, 'done'), plan('b', '2026-11-24', 'Tempo', 10, 'done'), plan('c', '2026-11-25', 'Siła', null)], []],
-    ['odpoczynek odhaczony', [plan('a', '2026-11-23', 'Odpoczynek', null, 'done'), plan('b', '2026-11-24', 'Tempo', '10.5')], [log('2026-11-24T10:00:00+00:00', 'tempo ', '10.5', '50:00')]],
-    ['bez planu', [], WPISY], ['nic', [], []],
-    ['plan niebiegowy z dystansem', [plan('a', '2026-11-24', 'Rower', 30), plan('b', '2026-11-25', 'Spokojny', 5)], [log('2026-11-24T10:00:00+00:00', 'Rower', 31, '1:10:00')]],
-    ['dystans tekstem i pusty', [plan('a', '2026-11-26', 'Bieg spokojny', '7,5'), plan('b', '2026-11-26', 'Spokojny', null)], [log('2026-11-26T08:00:00+00:00', 'Spokojny', null, null), log('2026-11-26T09:00:00+00:00', 'Pływanie', '1.2', '30:00')]],
+    ['plan i wpisy', PLANY, WPISY, [6, 2]],
+    ['więcej wpisów niż planów', [plan('a', '2026-11-23', 'Spokojny', 8)], WPISY, [1, 1]],
+    ['plany odhaczone bez wpisów', [plan('a', '2026-11-23', 'Spokojny', 8, 'done'), plan('b', '2026-11-24', 'Tempo', 10, 'done'), plan('c', '2026-11-25', 'Siła', null)], [], [3, 2]],
+    ['odpoczynek odhaczony', [plan('a', '2026-11-23', 'Odpoczynek', null, 'done'), plan('b', '2026-11-24', 'Tempo', '10.5')], [log('2026-11-24T10:00:00+00:00', 'tempo ', '10.5', '50:00')], [1, 1]],
+    ['bez planu', [], WPISY, [0, 0]], ['nic', [], [], [0, 0]],
+    ['plan niebiegowy z dystansem', [plan('a', '2026-11-24', 'Rower', 30), plan('b', '2026-11-25', 'Spokojny', 5)], [log('2026-11-24T10:00:00+00:00', 'Rower', 31, '1:10:00')], [2, 1]],
+    ['dystans tekstem i pusty', [plan('a', '2026-11-26', 'Bieg spokojny', '7,5'), plan('b', '2026-11-26', 'Spokojny', null)], [log('2026-11-26T08:00:00+00:00', 'Spokojny', null, null), log('2026-11-26T09:00:00+00:00', 'Pływanie', '1.2', '30:00')], [1, 1]],
   ];
-  for (const [opis, plany, wpisy] of zestawy) {
+  for (const [opis, plany, wpisy, dniPlanu] of zestawy) {
     const wTygodniu = wpisy.filter((l) => l.logged_at >= '2026-11-22T23:00:00+00:00');   // stara funkcja dostaje z bazy tylko wpisy bieżącego tygodnia
     const st = stare(plany, wTygodniu, s.w), n = s.B.policzTydzien(plany, wpisy, z);
-    assert.deepEqual([n.zaplanowane, n.zrobione, n.km, n.kmInne, n.planKm], [st.planned, st.done, st.totalKm, st.subKm, st.plannedKm], opis);
+    assert.deepEqual([n.km, n.kmInne, n.planKm], [st.totalKm, st.subKm, st.plannedKm], opis + ': kilometry jak w starym Postępie tygodnia');
+    assert.deepEqual([n.zaplanowane, n.zrobione], dniPlanu, opis + ': dni z planem i dni z planem zrobione (od blizna-439)');
   }
   const n = s.B.policzTydzien(PLANY, WPISY, z);
-  assert.deepEqual([n.zaplanowane, n.zrobione, n.planKm], [6, 3, 51], 'dla porządku wprost: 6 zaplanowanych (bez Odpoczynku), 3 zrobione, 51 km planu biegowego');
+  assert.deepEqual([n.zaplanowane, n.zrobione, n.planKm], [6, 2, 51], 'dla porządku wprost: 6 dni z planem (bez Odpoczynku), 2 zrobione (pn i śr; rower we wtorek, w dzień wolny, do planu się nie liczy), 51 km planu biegowego');
   assert.ok(Math.abs(n.km - 18.41) < 1e-9); assert.equal(n.kmInne, 22);
 });
 
@@ -112,7 +114,7 @@ test('(6) migawka: para plany + wpisy z poniedziałkiem tygodnia; bez sieci wrac
   assert.deepEqual(m.tydzien, { od: '2026-11-23', plany: PLANY, wpisy: WPISY }); assert.equal(m.czas.tydzien, TERAZ);
   assert.equal(a.B.tydzien().zaplanowane, 6);
   const bez = strona({ pamiec: new Map(a.tel.mapa), online: false, awaria: { '*': 'siec' }, teraz: TERAZ + 3 * H }); bez.B.start(); await bez.doKonca();
-  assert.deepEqual([bez.B.tydzien().zaplanowane, bez.B.tydzien().zrobione, bez.B.tydzien().planKm], [6, 3, 51], 'bez sieci tydzień z telefonu'); assert.equal(bez.pasekOffline(), 'Offline · dane z 12:00');
+  assert.deepEqual([bez.B.tydzien().zaplanowane, bez.B.tydzien().zrobione, bez.B.tydzien().planKm], [6, 2, 51], 'bez sieci tydzień z telefonu'); assert.equal(bez.pasekOffline(), 'Offline · dane z 12:00');
   const zaTydzien = strona({ pamiec: new Map(a.tel.mapa), online: false, awaria: { '*': 'siec' }, teraz: TERAZ + 7 * 24 * H }); zaTydzien.B.start(); await zaTydzien.doKonca();
   assert.equal(zaTydzien.B.tydzien(), null, 'zeszłotygodniowe liczby nie udają bieżących');
   const pol = strona({ pamiec: new Map(a.tel.mapa), awaria: { 'training_logs tydzien': 'siec' }, teraz: TERAZ + H, trening: PLANY.slice(0, 4), wpisyTyg: [] }); pol.B.start(); await pol.doKonca();

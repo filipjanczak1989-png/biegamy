@@ -19,8 +19,8 @@ const linia = (s) => s.cz('tydzien-linia').innerHTML;
 
 test('(1) z planem: kilometry do planu i „N z M treningów”; liczby jak w starym Postępie tygodnia', async () => {
   const s = strona({ trening: PLANY, wpisyTyg: WPISY }); s.B.start(); await s.doKonca();
-  assert.equal(linia(s), 'Ten tydzień: <b>25</b> z 38 km · <b>4</b> z 5 treningów');
-  const t = s.B.tydzien(); assert.deepEqual([t.zaplanowane, t.zrobione, t.planKm], [5, 4, 38]);
+  assert.equal(linia(s), 'Ten tydzień: <b>25</b> z 38 km · <b>3</b> z 5 treningów');
+  const t = s.B.tydzien(); assert.deepEqual([t.zaplanowane, t.zrobione, t.planKm], [5, 3, 38], 'od blizna-439 dni z planem: pn, śr i cz mają wpis (rower we wtorek to dzień wolny)');
   const L = s.B.tydzienLinia, b = (o) => L(Object.assign({ km: 0, planKm: 0, zaplanowane: 0, zrobione: 0, wpisow: 0, dniZRuchem: 0 }, o));
   assert.equal(b({ km: 0, planKm: 38, zaplanowane: 5 }), 'Ten tydzień: <b>0</b> z 38 km · <b>0</b> z 5 treningów', 'początek tygodnia z planem');
   assert.equal(b({ km: 30, planKm: 20, zaplanowane: 3, zrobione: 3, wpisow: 6 }), 'Ten tydzień: <b>30</b> km (plan 20) · <b>3</b> z 3 treningów', 'sześć wpisów przy trzech planach to dalej „3 z 3”; ponad planem „30 km (plan 20)”, nie „30 z 20 km” (od blizna-434)');
@@ -58,7 +58,7 @@ test('(4) gdy tygodnia nie da się policzyć, linia jest pusta: odmowa, brak fun
   assert.equal(linia(plany), '', 'nie doszły plany: sama połowa danych to nie tydzień');
   const stary = strona({ bezTygodnia: true }); stary.B.start(); await stary.doKonca(); assert.equal(linia(stary), '');
   const bez = strona({ pamiec: new Map(a.tel.mapa), online: false, awaria: { '*': 'siec' }, teraz: TERAZ + 2 * H }); bez.B.start(); await bez.doKonca();
-  assert.equal(linia(bez), 'Ten tydzień: <b>25</b> z 38 km · <b>4</b> z 5 treningów', 'bez sieci linia z telefonu');
+  assert.equal(linia(bez), 'Ten tydzień: <b>25</b> z 38 km · <b>3</b> z 5 treningów', 'bez sieci linia z telefonu');
   const zaTydzien = strona({ pamiec: new Map(a.tel.mapa), online: false, awaria: { '*': 'siec' }, teraz: TERAZ + 7 * 24 * H }); zaTydzien.B.start(); await zaTydzien.doKonca();
   assert.equal(linia(zaTydzien), '', 'za tydzień bez sieci: zeszłotygodniowe liczby nie udają bieżących');
   // było dobrze, potem ponowne wczytanie z odmową: stara linia nie zostaje jako prawda
@@ -78,12 +78,12 @@ test('(5) podtytuł kafla treningu po przejściu na plany tygodnia: „od trener
   assert.ok(s.zapytania.find((z) => z.nazwa === 'trainings').opis.startsWith(KOLUMNY + '.eq("athlete_id","a-1").gte("date",'), 'plany tygodnia: komplet kolumn, w tym źródło planu i trener');
   assert.match(s.kafel('trening').innerHTML, /<div class="dn-kto">od trenera/, 'plan z coach_id');
   const gen = strona({ trening: PLANY.map((p) => Object.assign({}, p, { plan_source: 'generator', coach_id: null })), wpisyTyg: WPISY }); gen.B.start(); await gen.doKonca();
-  assert.match(gen.kafel('trening').innerHTML, /<div class="dn-kto">z generatora/);
+  assert.match(gen.kafel('trening').innerHTML, /<div class="dn-kto">Twój plan/);
   const wlasny = strona({ trening: PLANY.map((p) => Object.assign({}, p, { plan_source: null, coach_id: null })), wpisyTyg: WPISY }); wlasny.B.start(); await wlasny.doKonca();
-  assert.doesNotMatch(wlasny.kafel('trening').innerHTML, /od trenera|z generatora/);
+  assert.doesNotMatch(wlasny.kafel('trening').innerHTML, /od trenera|z generatora|Twój plan/);
   // źródło bierzemy z planu DNIA, nie z pierwszego wiersza tygodnia: poniedziałek od trenera, dziś z generatora
   const mieszany = strona({ trening: PLANY.map((p) => (p.date === '2026-11-26' ? Object.assign({}, p, { plan_source: 'generator', coach_id: null }) : p)), wpisyTyg: WPISY }); mieszany.B.start(); await mieszany.doKonca();
-  assert.match(mieszany.kafel('trening').innerHTML, /<div class="dn-kto">z generatora/);
+  assert.match(mieszany.kafel('trening').innerHTML, /<div class="dn-kto">Twój plan/);
   const stary = strona({ bezTygodnia: true }); stary.B.start(); await stary.doKonca();
   assert.ok(stary.zapytania.find((z) => z.nazwa === 'trainings').opis.startsWith(KOLUMNY + '.eq("athlete_id","a-1").eq("date",'), 'droga zapasowa: te same kolumny');
 });

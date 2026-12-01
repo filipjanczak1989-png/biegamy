@@ -57,7 +57,7 @@ test('(1) linia z dzisiejszego dnia starego kafla: zakres temperatur i opis z fu
   assert.equal(t(pogoda(dzien('2026-11-24'), dzien('2026-11-25', { temp_min: 2, temp_max: 6, label: 'Mżawka' }), dzien('2026-11-26'))), 'dziś 2–6 °C, mżawka', 'bierzemy dzień o dzisiejszej dacie, nie pierwszy z listy');
   assert.equal(kto(B.treningHtml([], 'dziś 3–8 °C, deszcz')), 'dziś 3–8 °C, deszcz', 'bez planu: sama pogoda, bo linia „bez planu” powtarzała nagłówek (P1a, blizna-408)');
   assert.equal(kto(B.treningHtml([{ type: 'Tempo', coach_id: 'c' }], 'dziś 5 °C')), 'od trenera · dziś 5 °C');
-  assert.equal(kto(B.treningHtml([{ type: 'Tempo', plan_source: 'generator' }], 'dziś 5 °C')), 'z generatora · dziś 5 °C');
+  assert.equal(kto(B.treningHtml([{ type: 'Tempo', plan_source: 'generator' }], 'dziś 5 °C')), 'Twój plan · dziś 5 °C');   // od blizna-439 „Twój plan” zamiast „z generatora” (decyzja Filipa 1.12)
   assert.equal(kto(B.treningHtml([{ type: 'Tempo' }], 'dziś 5 °C')), 'dziś 5 °C', 'plan bez źródła: sama pogoda, bez wiszącej kropki');
   assert.equal(kto(B.treningHtml([{ type: 'Tempo', coach_id: 'c' }], '')), 'od trenera'); assert.equal(kto(B.treningHtml([{ type: 'Tempo', coach_id: 'c' }])), 'od trenera', 'bez pogody podtytuł jak dotąd');
   // kształt danych z funkcji pogody

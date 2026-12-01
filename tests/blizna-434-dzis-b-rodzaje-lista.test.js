@@ -115,7 +115,7 @@ test('(5) „Ostatni trening” + lista: sąsiedzi bez powtórek także na styku
   const o = s.kafel('ostatni').innerHTML, l = s.kafel('lista').innerHTML;
   assert.deepEqual(ilu(o), ['bieg-2'], 'najnowszy: wariant z id');
   assert.deepEqual(ilu(l), ['bieg-3', 'bieg-2', 'bieg-3', 'bieg-2', 'bieg-3'], 'lista liczona razem z kaflem wyżej: pierwszy wiersz ≠ „Ostatni trening”');
-  const w = [...l.matchAll(/<li class="dn-wiersz">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  const w = [...l.matchAll(/<li class="dn-wiersz dn-wiersz-link"><a class="dn-w-a" href="kalendarz\.html\?role=athlete&amp;openDay=\d{4}-\d{2}-\d{2}" data-dn="wiersz" data-log="[^"]+" aria-label="[^"]+">([\s\S]*?)<\/a><\/li>/g)].map((m) => m[1]);   // od blizna-439 cały wiersz to link do ekranu dnia
   assert.equal(w.length, 5);
   assert.match(w[0], /^<img class="dn-ilu" [^>]*><span class="dn-w-co">Spokojny<small>[a-zś]{2,3} \d{1,2}\.\d{2} · 55:10 · 5:31 \/km<\/small><\/span><span class="dn-w-ile"><span class="dn-ukryte">dystans <\/span><b>8,2<\/b><span class="dn-w-jedn"> km<\/span><\/span>$/);
   assert.match(w[2], /<\/small><\/span>$/, 'bez km: po prawej nic (czas jest już w małej linii)');
@@ -130,8 +130,8 @@ test('(5) „Ostatni trening” + lista: sąsiedzi bez powtórek także na styku
 
 test('(6) „Trening na dziś” i „Ostatni trening”: ilustracja rodzaju 44 px przy pigułce i przy etykiecie; dzień wolny bez ilustracji', async () => {
   const s = strona(); s.B.start(); await s.doKonca();
-  assert.match(s.kafel('trening').innerHTML, /<div class="dn-plan-g"><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-[123]-96\.webp"[^>]*><span class="dn-typ">Interwały<\/span>/);
-  assert.match(s.kafel('ostatni').innerHTML, /^<div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2>/);
+  assert.match(s.kafel('trening').innerHTML, /<div class="dn-plan-g"><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-[123]-96\.webp"[^>]*><span class="dn-typ dn-typ-b">Interwały<\/span>/);   // od blizna-439 chip bez ikony (ilustracja rodzaju stoi obok)
+  assert.match(s.kafel('ostatni').innerHTML, /^<div class="dn-pas-karty" aria-hidden="true">.*?<\/div><div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2>/);
   assert.doesNotMatch(s.B.treningHtml([{ id: 't', type: 'Odpoczynek', description: '' }], ''), /dn-ilu/, 'dzień wolny: ilustracje stanów w paczce 3');
   assert.deepEqual(ilu(s.B.treningHtml([{ id: ID4[3][0], type: 'Spokojny', distance_km: 8, description: '' }], '')), ['bieg-4'], 'plan biegu: wariant z id modulo 4 (czwarta scena też w „Treningu na dziś”)');
   assert.deepEqual(ilu(s.B.ostatniHtml({ id: ID4[3][0], training_type: 'Spokojny', logged_at: new Date().toISOString(), distance_km: 5 })), ['bieg-4'], '„Ostatni trening” bez listy: wariant z id modulo 4');

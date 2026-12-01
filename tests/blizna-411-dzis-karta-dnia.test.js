@@ -28,7 +28,7 @@ const wczytana = async (o) => { const s = strona(o); s.B.start(); await s.doKonc
 test('(1) „Ostatni trening” z wczoraj: „Karta dnia ›” w rogu jak „Plan ›”; dotknięcie otwiera kartę TEGO wpisu; zero nowych zapytań', async () => {
   const bez = await wczytana({ bezKarty: true }), s = await wczytana();
   const h = s.kafel('ostatni').innerHTML;
-  assert.match(h, /^<div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2><div class="dn-kto">Spokojny · wczoraj<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›<\/button><\/div>/);
+  assert.match(h, /^<div class="dn-pas-karty" aria-hidden="true"><img src="assets\/ui\/dzis\/karty\/ostatni-390\.webp"[^>]*><\/div><div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2><div class="dn-kto">Spokojny · wczoraj<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›<\/button><\/div>/);
   assert.deepEqual(s.zapytania.map((z) => z.nazwa), bez.zapytania.map((z) => z.nazwa), 'te same zapytania z kartą i bez');
   const ile = s.zapytania.length;
   dotknijKarte(s, 'l1'); await s.tik();

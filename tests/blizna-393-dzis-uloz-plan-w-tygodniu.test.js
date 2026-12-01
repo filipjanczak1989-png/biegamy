@@ -19,14 +19,14 @@ const kafel = async (o) => { const s = strona(o); s.B.start(); await s.doKonca()
 
 test('(1) konto bez trenera, pusty tydzień bez planu: pod zdaniem link „Ułóż plan ›”, który otwiera stare okno generatora', async () => {
   const s = await kafel({ profil: BEZ_TRENERA, trening: [], wpisy: STARY, wpisyTyg: [] }), h = s.kafel('tydzien').innerHTML;
-  assert.ok(h.endsWith('<p class="dn-tekst dn-tl">W tym tygodniu jeszcze bez treningu.</p>' + LINK), h.slice(-160));
+  assert.ok(h.endsWith('<div class="dn-sl"><span>nd</span></div></div>' + LINK), h.slice(-160)); assert.match(h, /<p class="dn-tekst">W tym tygodniu jeszcze bez treningu\.<\/p>/);   // od blizna-439 zdanie przy ilustracji, link pod nazwami dni
   s.dotknij('generator'); assert.deepEqual(s.stare, ['openGenModal'], 'ta sama droga co „Ułóż plan” w kaflu treningu i w starym Dziś');
   assert.match(MODUL, /#dzis-nowy \.dn-wlink\{display:inline-flex;align-items:center;min-height:44px;[^}]*color:#ff7a45;/, 'link pomarańczowy (to akcja), cel dotyku 44 px');
 });
 
 test('(2) pierwszy tydzień konta bez trenera: zdanie z makiety i ten sam link', async () => {
   const s = await kafel({ profil: BEZ_TRENERA, trening: [], wpisy: [], wpisyTyg: [] }), h = s.kafel('tydzien').innerHTML;
-  assert.ok(h.endsWith('<p class="dn-tekst dn-tl">Słupki pojawią się po pierwszym treningu.</p>' + LINK), h.slice(-160));
+  assert.ok(h.endsWith('<div class="dn-sl"><span>nd</span></div></div>' + LINK), h.slice(-160)); assert.match(h, /<p class="dn-tekst">Słupki pojawią się po pierwszym treningu\.<\/p>/);
   assert.doesNotMatch(h, /dn-liczby/);
 });
 

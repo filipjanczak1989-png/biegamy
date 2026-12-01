@@ -17,8 +17,8 @@ test('(1) dwa wiersze: źródło planu w nagłówku kafla, pogoda pod nim w osob
   assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś<\/h2><div class="dn-kto">od trenera<\/div><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="[^"]*">Plan ›<\/a><\/div><\/div><p class="dn-pog"><span>dziś 3–8 °C,<\/span> <span>częściowe zachmurzenie<\/span><\/p>/,
     'pogoda stoi PO zamknięciu nagłówka z linkiem „Plan ›”, więc ma całą szerokość kafla');
   assert.doesNotMatch(h, /od trenera · dziś|<div class="dn-kto">[^<]*°C/, 'pogody nie ma już w linii ze źródłem planu');
-  assert.match(B.treningHtml([{ type: 'Tempo', plan_source: 'generator' }], 'dziś 5 °C'), /<div class="dn-kto">z generatora<\/div>.*?<p class="dn-pog"><span>dziś 5 °C<\/span><\/p>/, 'sama temperatura: jeden kawałek');
-  assert.match(B.treningHtml([], 'dziś od −6 do 2 °C, śnieg'), /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div>.*?<\/div><p class="dn-pog"><span>dziś od −6 do 2 °C,<\/span> <span>śnieg<\/span><\/p><h3 class="dn-tytul">Dziś bez planu<\/h3>/);
+  assert.match(B.treningHtml([{ type: 'Tempo', plan_source: 'generator' }], 'dziś 5 °C'), /<div class="dn-kto">Twój plan<\/div>.*?<p class="dn-pog"><span>dziś 5 °C<\/span><\/p>/, 'sama temperatura: jeden kawałek');
+  assert.match(B.treningHtml([], 'dziś od −6 do 2 °C, śnieg'), /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div>.*?<\/div><p class="dn-pog"><span>dziś od −6 do 2 °C,<\/span> <span>śnieg<\/span><\/p><div class="dn-stan"><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/bez-planu-96\.webp"[^>]*><div><h3 class="dn-tytul">Dziś bez planu<\/h3>/);
 });
 
 test('(2) bez pogody nie ma pustego wiersza; bez źródła planu zostaje sama pogoda', () => {

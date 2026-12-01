@@ -130,8 +130,8 @@ test('(8) kafel z pamięci telefonu (bez sieci): stojąca scena zostaje (E3 comm
   assert.deepEqual(st.usun, [], 'sieć padła w trakcie: scena nie jest rozbierana'); assert.equal(tu._bmScena, pierwsza);
 });
 
-test('(9) style: stała wysokość okna od pierwszego rysunku, scena od krawędzi do krawędzi kafla, cała scena jest linkiem do ulicy', () => {
-  assert.match(MODUL, /#dzis-nowy \.dn-ul-scena\{position:relative;height:200px;margin:-16px -16px 14px;overflow:hidden;border-radius:17px 17px 0 0;/);
+test('(9) style: stała wysokość okna od pierwszego rysunku, scena w ramce A (od blizna-439: 8 px od krawędzi kafla, kremowa linia), cała scena jest linkiem do ulicy', () => {
+  assert.match(MODUL, /#dzis-nowy \.dn-ul-scena\{position:relative;height:200px;margin:-8px -8px 14px;overflow:hidden;border-radius:12px;background:#1b2130;box-shadow:0 0 0 3px #0f0f13,0 0 0 4\.5px #f5f3ef\}/);
   assert.match(MODUL, /#dzis-nowy \.dn-ul-tlo\{position:absolute;left:0;right:0;top:-140px\}/, 'okno pokazuje dół sceny (droga, maszyny, mur): 140–340 z 340 px');
   assert.match(MODUL, /#dzis-nowy \.dn-ul-link\{position:absolute;inset:0;z-index:2;/);
   assert.match(MODUL, /function scenaHtml\(adres\) \{\n    return '[^\n]*href="' \+ esc\(adres\) \+ '"/, 'adres przez esc');

@@ -44,7 +44,7 @@ test('(2) z trenerem i bez planu: „Trener jeszcze nie wysłał planu na dziś�
 
 test('(3) bez trenera z planem z generatora, w którym dziś nic nie ma: „Dziś wolne”, bez namawiania do nowego planu', async () => {
   const pozniej = await kafel({ profil: BEZ_TRENERA, trening: [plan('g', '2026-11-28', 'Spokojny', 'generator')] });
-  assert.match(pozniej.kafel('trening').innerHTML, /<div class="dn-kto">z generatora<\/div>.*<h3 class="dn-tytul">Dziś wolne<\/h3><p class="dn-tekst">W Twoim planie nie ma dziś treningu\.<\/p>/);
+  assert.match(pozniej.kafel('trening').innerHTML, /<div class="dn-kto">Twój plan<\/div>.*<h3 class="dn-tytul">Dziś wolne<\/h3><p class="dn-tekst">W Twoim planie nie ma dziś treningu\.<\/p>/);
   assert.deepEqual(przyciski(pozniej.kafel('trening').innerHTML), [['Dodaj trening', 'zaloguj', 'dn-drugi']]);
   // plan z generatora zaczyna się dopiero w przyszłym tygodniu: wiemy to tylko ze starej flagi (stary kod pyta o treningi od dziś)
   const flaga = strona({ profil: BEZ_TRENERA, trening: [] }); flaga.w._maPlanGeneratora = true; flaga.B.start(); await flaga.doKonca();
@@ -64,7 +64,7 @@ test('(4) jest trening na dziś: kafel bez zmian, żadnego z nowych stanów', as
 });
 
 test('(5) gdy nie wiadomo, nic nie obiecujemy: reguła jeszcze się nie wczytała albo strona nie ma okna generatora', async () => {
-  const NEUTRALNY = /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Każdy kilometr i tak się liczy\.<\/p><button type="button" class="dn-drugi" data-dn="zaloguj">Dodaj trening<\/button>/;
+  const NEUTRALNY = /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Każdy kilometr i tak się liczy\.<\/p><\/div><\/div><button type="button" class="dn-drugi" data-dn="zaloguj">Dodaj trening<\/button>/;
   const s = await kafel({ profil: BEZ_TRENERA, trening: [], bezReguly: true });
   assert.match(s.kafel('trening').innerHTML, NEUTRALNY, 'bez reguły: stan sprzed zmiany');
   const czeka = s.czasomierze.filter((c) => c.zywy && c.ms === 500);

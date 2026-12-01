@@ -5,7 +5,7 @@
 //      (#today-bol-czat, blizna-365). Teraz dolny rząd zostawia samo „Coś boli”, gdy kafel ma już duży przycisk.
 //   2. Pod etykietą TRENING NA DZIŚ szara linia „bez planu”, a pod nią nagłówek DZIŚ BEZ PLANU. Linia znika w każdym stanie
 //      z tym nagłówkiem (z trenerem, bez trenera z „Ułóż plan”, reguła jeszcze nie wiadoma). Pogoda zostaje. „Dziś wolne” (plan z generatora
-//      bez treningu na dziś) zostawia swoje „z generatora”, bo tam nagłówek mówi co innego.
+//      bez treningu na dziś) zostawia swoje „Twój plan” (do 1.12 „z generatora”, blizna-439), bo tam nagłówek mówi co innego.
 // Wariant bez trenera: dubla „Napisz do trenera” nie było (stara karta bez trenera nie ma #today-bol-czat), był tylko dubel „bez planu”.
 // Zasada sprawdzana wprost: w kaflu (z dolnym rzędem) „Napisz do trenera” jest najwyżej raz, w każdym stanie.
 'use strict';
@@ -32,7 +32,7 @@ const ciche = (s) => [...s.cz('dzialania').innerHTML.matchAll(/data-stary="([a-z
 test('(1) z trenerem, dziś bez planu: duży „Napisz do trenera” raz (z wyborem), dolny rząd pusty, bez linii „bez planu”', async () => {
   const s = zKartaBolu({ trening: [], wiadomosc: [] }, true); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
-  assert.match(h, /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link"[^>]*>Plan ›<\/a><\/div><\/div>.*<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg /);
+  assert.match(h, /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link"[^>]*>Plan ›<\/a><\/div><\/div>.*<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><\/div><\/div><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg /);
   assert.doesNotMatch(h, /dn-kto/, 'pod etykietą nie ma już linii „bez planu”');
   assert.deepEqual(ciche(s), [], 'dolny rząd pusty: „Coś boli” jest w wyborze');
   assert.equal(s.cz('bol-gora').innerHTML, '', 'i nie w nagłówku');
@@ -51,7 +51,7 @@ test('(2) z trenerem i z planem na dziś: dolny rząd ma tylko cichy „Napisz d
 test('(3) bez trenera, dziś bez planu: „Ułóż plan”, bez linii „bez planu”, dolny rząd pusty, „Coś boli” w nagłówku', async () => {
   const s = zKartaBolu({ profil: BEZ_TRENERA, trening: [] }, false); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
-  assert.match(h, /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Nie masz planu\? Ułóż go w minutę\.<\/p><button type="button" class="dn-glowny" data-dn="generator">Ułóż plan<\/button>/);
+  assert.match(h, /<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Nie masz planu\? Ułóż go w minutę\.<\/p><\/div><\/div><button type="button" class="dn-glowny" data-dn="generator">Ułóż plan<\/button>/);
   assert.doesNotMatch(h, /dn-kto/);
   assert.deepEqual(ciche(s), []);
   assert.match(s.cz('bol-gora').innerHTML, /data-stary="today-bol-btn">Coś boli</);
@@ -67,12 +67,12 @@ test('(4) reguła planu niewczytana (stan nieznany): neutralne „Dziś bez plan
   assert.equal(ile(caly(s), 'Napisz do trenera'), 1);
 });
 
-test('(5) „Dziś wolne” (plan z generatora, dziś bez treningu) zostawia „z generatora”; pogoda w każdym stanie bez planu zostaje', async () => {
+test('(5) „Dziś wolne” (plan z generatora, dziś bez treningu) zostawia „Twój plan”; pogoda w każdym stanie bez planu zostaje', async () => {
   const B = strona().B;
-  assert.match(B.treningHtml([], 'dziś 3–8 °C, deszcz', 'wolne'), /<div class="dn-kto">z generatora<\/div>.*<h3 class="dn-tytul">Dziś wolne<\/h3>/);
+  assert.match(B.treningHtml([], 'dziś 3–8 °C, deszcz', 'wolne'), /<div class="dn-kto">Twój plan<\/div>.*<h3 class="dn-tytul">Dziś wolne<\/h3>/);
   for (const stan of ['trener', 'generator', null]) {
     const h = B.treningHtml([], 'dziś 3–8 °C, deszcz', stan);
-    assert.match(h, /<p class="dn-pog"><span>dziś 3–8 °C,<\/span> <span>deszcz<\/span><\/p><h3 class="dn-tytul">Dziś bez planu<\/h3>/, 'pogoda zostaje: ' + stan);
+    assert.match(h, /<p class="dn-pog"><span>dziś 3–8 °C,<\/span> <span>deszcz<\/span><\/p><div class="dn-stan"><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/bez-planu-96\.webp"[^>]*><div><h3 class="dn-tytul">Dziś bez planu<\/h3>/, 'pogoda zostaje: ' + stan);
     assert.doesNotMatch(h, /dn-kto|>bez planu</, 'bez linii „bez planu”: ' + stan);
   }
 });
@@ -93,6 +93,6 @@ test('(7) źródło: decyzja o cichym „Napisz do trenera” bierze ten sam sta
   assert.match(MODUL, /function zTrenerem\(\) \{ return dane\.trener === true \|\| jestStary\("today-bol-czat"\); \}/, 'konto z trenerem: profil modułu albo stara karta (blizna-429 (10))');
   assert.match(MODUL, /var b = bolHtml\(undefined, duzyCzat\(\)\)/);
   assert.match(MODUL, /return !zTrenerem\(\) && jestStary\("today-bol-btn"\)/, '„Coś boli” w nagłówku z tego samego stanu (duży przycisk = konto z trenerem, więc osobny warunek zbędny)');
-  assert.match(MODUL, /if \(stan === "trener"\) return '<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p>' \+ wyborTreneraHtml\(true\)/);
+  assert.match(MODUL, /if \(stan === "trener"\) return stanHtml\("bez-planu", "Dziś bez planu", "Trener jeszcze nie wysłał planu na dziś\."\) \+ wyborTreneraHtml\(true\)/);   // od blizna-439 stan z ilustracją
   assert.doesNotMatch(MODUL, /"Trening na dziś", stan === "wolne" \? "z generatora" : "bez planu"/);
 });

@@ -52,7 +52,7 @@ test('(1) z trenerem, plan od trenera: dolny rząd = sam cichy „Napisz do tren
 test('(2) z trenerem, dziś bez planu: duży „Napisz do trenera” z wyborem, pod nim tylko „Dodaj trening”; dolny rząd pusty', async () => {
   const s = await wejdz({ trening: [], wiadomosc: [] });
   const h = kafel(s);
-  assert.match(h, /Trener jeszcze nie wysłał planu na dziś\.<\/p><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg [^>]*>[\s\S]*?<\/svg><\/button><div class="dn-wybor"[\s\S]*?<\/div><button type="button" class="dn-cichy dn-pod" data-dn="zaloguj">Dodaj trening<\/button><div class="dn-dzialania"/);
+  assert.match(h, /Trener jeszcze nie wysłał planu na dziś\.<\/p><\/div><\/div><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg [^>]*>[\s\S]*?<\/svg><\/button><div class="dn-wybor"[\s\S]*?<\/div><button type="button" class="dn-cichy dn-pod" data-dn="zaloguj">Dodaj trening<\/button><div class="dn-dzialania"/);
   assert.ok(wybor(h)); assert.equal(pas(s), ''); assert.equal(gora(s), '');
   assert.equal(s.cz('trener-wybor').getAttribute('aria-expanded'), 'false');
   assert.equal(ile(h + pas(s), 'Napisz do trenera'), 1); assert.equal(cosBoliNaDole(s), false);

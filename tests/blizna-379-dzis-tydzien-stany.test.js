@@ -7,6 +7,8 @@
 //   - pierwszy tydzień konta: zdanie z makiety „Słupki pojawią się po pierwszym treningu.”, bez liczb.
 // „Pierwszy tydzień” znaczy tu: konto nie ma ŻADNEGO wpisu (wynik zapytania o ostatnie wpisy). Gdy tamto zapytanie
 // nie doszło, tego nie wiemy i nie udajemy.
+// Od blizna-439 (D-B paczka 3): pusty tydzień = ilustracja „tydzień pusty” ze zdaniem (i „Tydzień temu: N km”, gdy było), bez trzech kresek;
+// tydzień z planem bez wpisów = duże „0 z 32 km” i „0 z 4” dni z planem.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -40,7 +42,8 @@ test('(1) linia o dzisiejszym dniu: zrobione z planem, jeszcze nic z planem, pla
 
 test('(2) tydzień z planem, ale bez wpisów: obrysy planu zostają, liczby mówią, ile przed zawodnikiem, bez zdania o pustym tygodniu', async () => {
   const h = await kafel({ trening: PLANY, wpisyTyg: [] });
-  assert.deepEqual([...h.matchAll(/<div class="dn-l"><b>(.*?)<\/b><span>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]), [['—', 'czas w ruchu'], ['32<small>km</small>', 'do planu'], ['—', 'śr. tempo']]);
+  assert.deepEqual([...h.matchAll(/<div class="dn-l"><b>(.*?)<\/b><span>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]), [['—', 'czas w ruchu'], ['—', 'śr. tempo'], ['2<small>z 4</small>', 'plan']], 'plany pn i śr mają status „done” (domknięte przy zapisie wpisu tego dnia), więc są zrobione także bez wpisu w tej odpowiedzi (od blizna-439)');
+  assert.match(h, /<div class="dn-ty-km"><b>0<\/b><span>z 32 km<\/span><\/div><\/div><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/tydzien-pusty-96\.webp"/, 'duża liczba mówi, ile przed zawodnikiem; bez porównania, gdy oba tygodnie puste');
   assert.equal((h.match(/<i class="plan" style="height:\d+%"><\/i>/g) || []).length, 4, 'cztery dni z planem kilometrów');
   assert.doesNotMatch(h, /class="zrob" style|jeszcze bez treningu|Słupki pojawią się/);
   assert.match(h, /role="img" aria-label="Kilometry dzień po dniu: pn bez biegu, plan 8 km; wt wolne; /);
@@ -50,13 +53,13 @@ test('(2) tydzień z planem, ale bez wpisów: obrysy planu zostają, liczby mów
 
 test('(3) pusty tydzień bez planu kilometrów (konto ma starsze wpisy): same nazwy dni i zdanie; „tydzień temu” zostaje', async () => {
   const h = await kafel({ trening: [], wpisyTyg: [WPISY[2]], profil: BEZ_TRENERA });
-  assert.match(h, /<div class="dn-slupki dn-puste" aria-hidden="true">(<div class="dn-sl( dzis)?"><span>(pn|wt|śr|cz|pt|sb|nd)<\/span><\/div>){7}<\/div><p class="dn-tekst dn-tl">W tym tygodniu jeszcze bez treningu\.<\/p>/);
+  assert.match(h, /<div class="dn-stan"><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/tydzien-pusty-96\.webp"[^>]*><div><p class="dn-tekst">W tym tygodniu jeszcze bez treningu\. Tydzień temu: <b>16 km<\/b>\.<\/p><\/div><\/div><div class="dn-slupki dn-puste" aria-hidden="true">(<div class="dn-sl( dzis)?"><span>(pn|wt|śr|cz|pt|sb|nd)<\/span><\/div>){7}<\/div>/);
   assert.match(h, /<div class="dn-sl dzis"><span>cz<\/span><\/div>/, 'dziś dalej wyróżnione');
   assert.doesNotMatch(h, /dn-sl-p|role="img"|dn-legenda|Słupki pojawią się/, 'bez siedmiu pustych kolumn i bez opisu pustego wykresu');
-  assert.deepEqual([...h.matchAll(/<div class="dn-l"><b>(.*?)<\/b><span>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]), [['—', 'czas w ruchu'], ['16<small>km</small>', 'tydzień temu'], ['—', 'śr. tempo']]);
+  assert.doesNotMatch(h, /dn-liczby/, 'od blizna-439 bez trzech kresek: „tydzień temu” stoi w zdaniu');
   // plan z samą siłą, bez wpisów: też pusty wykres kilometrów, ale linia o dziś mówi o planie
   const sila = await kafel({ trening: [plan('s', '2026-11-26', 'Siła', null)], wpisyTyg: [WPISY[2]] });
-  assert.deepEqual(linieDzis(sila), ['W tym tygodniu jeszcze bez treningu.', 'Dziś jeszcze nic · trening w planie']);
+  assert.match(sila, /<p class="dn-tekst">W tym tygodniu jeszcze bez treningu\./); assert.deepEqual(linieDzis(sila), ['Dziś jeszcze nic · trening w planie']);
   // sam rower w tym tygodniu to nie pusty tydzień: słupki są (puste), linia niebiegowych mówi resztę
   const rower = await kafel({ trening: [], wpisyTyg: [log('2026-11-24T06:00:00+00:00', 'Rower', 22, '1:05:00')], profil: BEZ_TRENERA });
   assert.doesNotMatch(rower, /jeszcze bez treningu/); assert.match(rower, /\+ 1 inna aktywność · 22 km/);
@@ -64,20 +67,20 @@ test('(3) pusty tydzień bez planu kilometrów (konto ma starsze wpisy): same na
 
 test('(4) pierwszy tydzień konta: zdanie z makiety i same nazwy dni, bez liczb; tylko gdy WIEMY, że konto nie ma żadnego wpisu', async () => {
   const h = await kafel({ trening: [], wpisy: [], wpisyTyg: [], profil: BEZ_TRENERA });
-  assert.match(h, /^<div class="dn-gora">.*?Kalendarz ›<\/a><\/div><div class="dn-slupki dn-puste" aria-hidden="true">.*?<\/div><p class="dn-tekst dn-tl">Słupki pojawią się po pierwszym treningu\.<\/p>(<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›<\/button>)?$/);   // link dla konta bez trenera: blizna-393
+  assert.match(h, /^<div class="dn-gora">.*?Kalendarz ›<\/a><\/div><div class="dn-stan"><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/tydzien-pusty-96\.webp"[^>]*><div><p class="dn-tekst">Słupki pojawią się po pierwszym treningu\.<\/p><\/div><\/div><div class="dn-slupki dn-puste" aria-hidden="true">.*?<\/div>(<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›<\/button>)?$/);   // link dla konta bez trenera: blizna-393
   assert.doesNotMatch(h, /dn-liczby|tydzień temu|—/, 'trzy kreski nic nie mówią nowej osobie');
   // nie doszło zapytanie o ostatnie wpisy: nie wiemy, czy konto jest nowe
   const niewiadomo = await kafel({ trening: [], wpisy: [], wpisyTyg: [], profil: BEZ_TRENERA, awaria: { training_logs: 'odmowa' } });
-  assert.match(niewiadomo, /W tym tygodniu jeszcze bez treningu\./); assert.doesNotMatch(niewiadomo, /Słupki pojawią się/); assert.match(niewiadomo, /dn-liczby/);
+  assert.match(niewiadomo, /W tym tygodniu jeszcze bez treningu\./); assert.doesNotMatch(niewiadomo, /Słupki pojawią się/); assert.match(niewiadomo, /tydzien-pusty-96/);
   // konto ma stary wpis (sprzed miesiąca), ale nic w dwóch ostatnich tygodniach: to nie pierwszy tydzień
   const stare = await kafel({ trening: [], wpisy: [wpis('dawny', 30 * 24, { feel: 'good' })], wpisyTyg: [], profil: BEZ_TRENERA });
   assert.match(stare, /W tym tygodniu jeszcze bez treningu\./); assert.doesNotMatch(stare, /Słupki pojawią się/);
   // nowe konto, ale trener już dał plan z kilometrami: słupki planu są od razu
   const zPlanem = await kafel({ trening: PLANY, wpisy: [], wpisyTyg: [] });
   assert.doesNotMatch(zPlanem, /Słupki pojawią się|jeszcze bez treningu/); assert.match(zPlanem, /class="plan" style/);
-  // nowe konto z planem samej siły: liczby zostają (jest plan), zdanie ogólne
+  // nowe konto z planem samej siły: zdanie ogólne (jest plan, więc to nie „pierwszy tydzień” z obietnicą słupków)
   const sila = await kafel({ trening: [plan('s', '2026-11-27', 'Siła', null)], wpisy: [], wpisyTyg: [] });
-  assert.match(sila, /W tym tygodniu jeszcze bez treningu\./); assert.match(sila, /dn-liczby/);
+  assert.match(sila, /W tym tygodniu jeszcze bez treningu\./); assert.doesNotMatch(sila, /Słupki pojawią się/);
 });
 
 test('(5) kolejność odpowiedzi nie zmienia wyniku: tydzień przed ostatnimi wpisami i po nich daje ten sam kafel; bez sieci tak samo z telefonu', async () => {

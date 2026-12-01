@@ -218,7 +218,26 @@
     "#dzis-nowy .dn-tekst{margin:0;color:#bcb8b2;font:400 14px/1.45 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-tekst b{color:#f5f3ef;font-weight:600}" +
     "#dzis-nowy .dn-ul-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ul-km b{font:400 32px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:#f5f3ef}" +
     "#dzis-nowy .dn-ul-km span{color:#bcb8b2;font:500 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-ul-km--koniec{margin-bottom:8px}" +
-    "#dzis-nowy .dn-ul-scena{position:relative;height:200px;margin:-16px -16px 14px;overflow:hidden;border-radius:17px 17px 0 0;background:#1b2130}" +
+    /* ramka A „okno do innego świata” (D-B paczka 3, wybór Filipa 1.12): scena odsunięta 8 px od krawędzi karty, kremowa linia 1,5 px 3 px od sceny */
+    "#dzis-nowy .dn-ul-scena{position:relative;height:200px;margin:-8px -8px 14px;overflow:hidden;border-radius:12px;background:#1b2130;box-shadow:0 0 0 3px #0f0f13,0 0 0 4.5px #f5f3ef}" +
+    "#dzis-nowy .dn-ul-zw{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:calc(100% + 24px);min-height:56px;margin:-12px;padding:6px 10px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}" +
+    "#dzis-nowy .dn-ul-zw:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}#dzis-nowy .dn-ul-zw-o{flex:none;display:block;width:72px;height:44px;overflow:hidden;border-radius:10px;background:#c9c8dd;box-shadow:0 0 0 2px #0f0f13,0 0 0 3.5px #f5f3ef}" +
+    "#dzis-nowy .dn-ul-zw-o img{display:block;width:62px;height:43px;margin:2px auto 0;object-fit:contain}#dzis-nowy .dn-ul-zw-t{flex:1;min-width:0}" +
+    "#dzis-nowy .dn-ul-zw-t b{display:block;color:#f5f3ef;font:700 15px/1.25 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-ul-zw-t small{display:block;margin-top:2px;color:#bcb8b2;font:400 13px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ul-zw-r{flex:none;display:inline-flex;align-items:center;gap:4px;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif}#dzis-nowy .dn-ul-zw-r .dn-svg{width:18px;height:18px}" +
+    /* stany, tło karty treningu, pas karty „Ostatni trening”, chip bez ikony, tydzień (D-B paczka 3) */
+    "#dzis-nowy .dn-stan{display:flex;align-items:center;gap:14px;margin:0 0 4px}#dzis-nowy .dn-stan>div{min-width:0}#dzis-nowy .dn-stan-i{display:block;flex:none;width:96px;height:96px}#dzis-nowy .dn-stan .dn-tytul{margin-bottom:4px}" +
+    /* tło pod treścią bez ruszania pozycji dzieci (.dn-ukryte musi zostać absolute): kafel = własny kontekst warstw, tło z-index −1 w nim */
+    "#dzis-nowy .dn-kafel[data-kafel=trening]{position:relative;isolation:isolate}" +
+    "#dzis-nowy .dn-karta-tlo{position:absolute;left:0;right:0;top:0;height:132px;z-index:-1;overflow:hidden;border-radius:17px 17px 0 0;pointer-events:none}#dzis-nowy .dn-karta-tlo img{display:block;width:100%;height:100%;object-fit:cover;object-position:right center;opacity:.92}" +
+    "#dzis-nowy .dn-karta-tlo::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(90deg,#0f0f13 32%,rgba(15,15,19,0) 78%),linear-gradient(180deg,#0f0f13 22%,rgba(15,15,19,0) 42%,rgba(15,15,19,0) 70%,#0f0f13 100%)}" +
+    "#dzis-nowy .dn-pas-karty{position:relative;height:72px;margin:-16px -16px 12px;overflow:hidden;border-radius:17px 17px 0 0}#dzis-nowy .dn-pas-karty img{display:block;width:100%;height:100%;object-fit:cover}" +
+    "#dzis-nowy .dn-pas-karty::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 55%,#0f0f13 100%)}" +
+    "#dzis-nowy .dn-typ-b{padding:6px 12px;border:1px solid #3a3a42;border-radius:999px;background:#16161b;color:#f5f3ef;font:500 11px/1.3 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}" +
+    "#dzis-nowy .dn-ty-g{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}#dzis-nowy .dn-ty-l{min-width:0}" +
+    "#dzis-nowy .dn-ty-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ty-km b{font:400 52px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:#f5f3ef}#dzis-nowy .dn-ty-km span{color:#bcb8b2;font:500 15px/1.2 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ty-por{margin:8px 0 0;color:#bcb8b2;font:500 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-ty-por.w-gore>span[aria-hidden]{color:#ff9060}#dzis-nowy .dn-ty-por.w-dol>span[aria-hidden]{color:#8f8c97}" +
+    "#dzis-nowy .dn-ty-male .dn-l b{font-size:22px}#dzis-nowy .dn-sl-p i.poprz{background:#2e2d35}#dzis-nowy .dn-legenda i.poprz{background:#2e2d35}" +
     "#dzis-nowy .dn-ul-tlo{position:absolute;left:0;right:0;top:-140px}#dzis-nowy .dn-ul-tlo .us{margin:0}#dzis-nowy .dn-ul-tlo .um{margin:140px 12px 0}" +
     "#dzis-nowy .dn-ul-link{position:absolute;inset:0;z-index:2;-webkit-tap-highlight-color:transparent}" +
     "#dzis-nowy .dn-ul-mur{margin:-14px -16px 14px}#dzis-nowy .dn-ul-mur:empty{display:none}" +
@@ -250,6 +269,9 @@
     "#dzis-nowy .dn-gora-z{display:flex;align-items:center;gap:12px;min-width:0}" +
     "#dzis-nowy .dn-wiersze{list-style:none;margin:0;padding:0}#dzis-nowy .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid #262630}" +
     "#dzis-nowy .dn-wiersz:first-child{border-top:0;padding-top:0;min-height:54px}#dzis-nowy .dn-wiersz:last-child{padding-bottom:0}" +
+    /* wiersz-link (dopisek Filipa 1.12 16:40): odstępy przechodzą z <li> na <a>, żeby dotyk w całym wierszu trafiał w link (najniższy wiersz ≥ 44 px) */
+    "#dzis-nowy .dn-wiersz.dn-wiersz-link{display:block;min-height:0;padding:0}#dzis-nowy .dn-w-a{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}" +
+    "#dzis-nowy .dn-wiersz-link:first-child .dn-w-a{padding-top:0;min-height:54px}#dzis-nowy .dn-wiersz-link:last-child .dn-w-a{padding-bottom:0}#dzis-nowy .dn-w-a:active{background:#16161b}#dzis-nowy .dn-w-a:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}" +
     "#dzis-nowy .dn-w-co{flex:1;min-width:0;color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     "#dzis-nowy .dn-w-co small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}" +
     "#dzis-nowy .dn-w-ile{flex:none;white-space:nowrap;text-align:right}#dzis-nowy .dn-w-ile b{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-w-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
@@ -295,8 +317,11 @@
     "#dzis-nowy .dn-sp-w{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:64px;padding:10px 0;border:0;background:none;color:inherit;text-align:left;font:inherit}#dzis-nowy button.dn-sp-w{cursor:pointer}#dzis-nowy .dn-sp li:first-child .dn-sp-w{padding-top:0}" +
     "#dzis-nowy .dn-sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}#dzis-nowy .dn-sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
     "#dzis-nowy .dn-sp-licz{background:#1b1b21;color:#fbf7ef;font:400 22px/1 'Bebas Neue','DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:#c8c5cf;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#dzis-nowy .dn-sp-t b{color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp-rodzaj{display:inline-flex;align-items:center;gap:6px;color:#c8c5cf;font:400 14px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:#c8c5cf;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-g{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0}#dzis-nowy .dn-sp-t b{color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif}" +
+    /* imię i rodzaj zawsze w jednej linii przy 360–390 px (decyzja Filipa 1.12): imię do 60% szerokości (tylko gdy obok stoi rodzaj; wiersz „4 osoby biegały”
+       ma samo <b>), rodzaj bierze resztę i ucina się wielokropkiem */
+    "#dzis-nowy .dn-sp-g>b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-sp-g>b:not(:last-child){max-width:60%}" +
+    "#dzis-nowy .dn-sp-rodzaj{display:block;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c8c5cf;font:400 14px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-sp-rodzaj .dn-sp-ik{vertical-align:-3px;margin-right:6px}" +
     "#dzis-nowy .dn-sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}#dzis-nowy .dn-sp-ik .dn-svg{width:16px;height:16px;stroke-width:1.8}" +
     "#dzis-nowy .dn-sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}#dzis-nowy .dn-sp-odz img{flex:none;width:36px;height:36px}#dzis-nowy .dn-sp-odz span{color:#9d99a8;font:600 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-sp-t small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -423,6 +448,7 @@
     try {
       var co = t.getAttribute("data-dn"), sekcja = t.getAttribute("data-sekcja");
       if (co === "konto") { menuKonta(null); return; }
+      if (co === "wiersz") { zapamietajPowrot(t); return; }   // link idzie dalej sam (bez preventDefault): nowa karta i długie dotknięcie działają jak zwykle
       if (co === "menu" || co === "email") return;   // tło menu i odnośniki w nim: nic nie zamykamy, przeglądarka robi swoje
       if (co === "trener-wybor") { menuKonta(false); if (jestStary("today-bol-btn")) wyborTrenera(czesc("trener-wybor").getAttribute("aria-expanded") !== "true"); else napisz(); return; }
       if (co === "tr-wybor") return;   // tło wyboru pod „Napisz do trenera”: zostaje otwarty
@@ -443,6 +469,8 @@
       else if (co === "jp-pomin") { jpPomin(); }
       else if (co === "karta") { kartaKlik(t.getAttribute("data-log")); }
       else if (co === "moment") { var stary = d.getElementById("moment-baner"); if (stary && stary.click) stary.click(); zdarzenie(); }
+      else if (co === "ul-zwin") { ulicaZwin(true); }
+      else if (co === "ul-rozwin") { ulicaZwin(false); }
       else if (co === "sp-profil") { var pid = String(t.getAttribute("data-id") || ""); if (RE_UUID.test(pid) && typeof w.openAthleteProfile === "function") w.openAthleteProfile(pid); }
       else if (sekcja && typeof w.showSection === "function") w.showSection(sekcja);
     } catch (err) { zglos("render"); }
@@ -625,17 +653,17 @@
   /** Treść kafla, gdy na dziś nie ma treningu. stan z stanBezPlanu(); generator tylko, gdy stary kod ma czym go otworzyć. */
   function bezPlanuHtml(stan) {
     var cichy = '<button type="button" class="dn-cichy dn-pod" data-dn="zaloguj">Dodaj trening</button>';
-    if (stan === "generator" && typeof w.openGenModal === "function") return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Nie masz planu? Ułóż go w minutę.</p><button type="button" class="dn-glowny" data-dn="generator">Ułóż plan</button>' + cichy;
-    if (stan === "trener") return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś.</p>' + wyborTreneraHtml(true) + cichy;
-    if (stan === "wolne") return '<h3 class="dn-tytul">Dziś wolne</h3><p class="dn-tekst">W Twoim planie nie ma dziś treningu.</p>' + zalogujHtml(false);
-    return '<h3 class="dn-tytul">Dziś bez planu</h3><p class="dn-tekst">Każdy kilometr i tak się liczy.</p>' + zalogujHtml(false);
+    if (stan === "generator" && typeof w.openGenModal === "function") return stanHtml("bez-planu", "Dziś bez planu", "Nie masz planu? Ułóż go w minutę.") + '<button type="button" class="dn-glowny" data-dn="generator">Ułóż plan</button>' + cichy;
+    if (stan === "trener") return stanHtml("bez-planu", "Dziś bez planu", "Trener jeszcze nie wysłał planu na dziś.") + wyborTreneraHtml(true) + cichy;
+    if (stan === "wolne") return stanHtml("dzien-wolny", "Dziś wolne", "W Twoim planie nie ma dziś treningu.") + zalogujHtml(false);
+    return stanHtml("bez-planu", "Dziś bez planu", "Każdy kilometr i tak się liczy.") + zalogujHtml(false);
   }
   /** Cały kafel „Trening na dziś” z tego, co już wczytane: plan, wiadomość od trenera, pas działań. Woła go każda z dwóch odpowiedzi fali 2. */
   function rysujTrening() {
     if (!dane.trening) return;
     dane.pogoda = pogodaTekst();
     if (!dane.trening.length) czekajNaRegule();
-    wpisz("trening", treningHtml(dane.trening, dane.pogoda, stanBezPlanu()) + radaHtml(dane.wiadomosc) + '<div class="dn-dzialania" data-dn="dzialania"></div>');
+    wpisz("trening", treningHtml(dane.trening, dane.pogoda, stanBezPlanu()) + radaHtml(dane.wiadomosc) + '<div class="dn-dzialania" data-dn="dzialania"></div>' + (maTrening(dane.trening) ? tloTreninguHtml() : ""));
     var pas = czesc("dzialania"), slot = czesc("bol-gora"); if (pas) pas._dnHtml = null; if (slot) slot._dnHtml = null;
     dzialania();
   }
@@ -685,7 +713,6 @@
   }
   var DNI_KR = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
   function dzienKrotko(iso) { var a = new Date(iso); return isNaN(a.getTime()) ? "" : DNI_KR[a.getDay()] + " " + a.getDate() + "." + (a.getMonth() < 9 ? "0" : "") + (a.getMonth() + 1); }
-  function pigulka(typ) { var t = String(typ || "Trening"); return typeof w.renderTypePill === "function" ? w.renderTypePill(t) : '<span class="dn-typ">' + esc(t) + "</span>"; }
   /** Nagłówek kafla. link = [napis, adres] albo null; przycisk = gotowy przycisk w miejscu linku (karta dnia), ma pierwszeństwo. */
   function gora(etykieta, kto, link, przycisk, ilu) {
     return '<div class="dn-gora">' + (ilu ? '<div class="dn-gora-z">' + ilu : "") + '<div><h2 class="dn-etykieta">' + esc(etykieta) + "</h2>" + (kto ? '<div class="dn-kto">' + esc(kto) + "</div>" : "") + "</div>" + (ilu ? "</div>" : "") +
@@ -698,14 +725,46 @@
   }
   /** Kafel Ulica: licznik akcji. d = akcja_licznik (po starcie), wklad = akcja_moj_wklad albo null. zeScena: okno sceny na górze kafla (E3).
       koniec: akcja zamknięta (stanAkcji): suma „razem” bez celu i paska, wkład bez zachęty (E3 commit 4). dyplom: adres z paska biegu albo null (P1b). */
-  function ulicaHtml(d, wklad, adres, zeScena, koniec, dyplom) {
+  /** Licznik Ulicy dla kafla i zwiniętego paska: suma, cel, procent (z bazy, a bez niego z sumy i celu) i jego napis. */
+  function licznikUlicy(d) {
     var suma = Number(d.suma_km) || 0, cel = Number(d.cel_km) || 0, p = Number(d.pct);
     p = Math.max(0, Math.min(100, isFinite(p) ? p : cel > 0 ? suma / cel * 100 : 0));
-    return (zeScena ? scenaHtml(adres) : "") + gora("Ulica", d.nazwa || "", adres ? ["Zobacz ulicę", adres] : null) + progUlicyHtml(d) +
-      '<div class="dn-ul-km' + (koniec ? ' dn-ul-km--koniec' : '') + '"><b>' + esc(kmSuma(suma)) + "</b><span>" + (koniec ? "km razem · akcja zakończona" : "z " + esc(kmSuma(cel)) + " km · " + esc(liczba(p, p < 10 ? 1 : 0)) + "%") + "</span></div>" +
+    return { suma: suma, cel: cel, p: p, pTekst: liczba(p, p < 10 ? 1 : 0) + "%" };
+  }
+  function ulicaHtml(d, wklad, adres, zeScena, koniec, dyplom) {
+    var u = licznikUlicy(d), suma = u.suma, cel = u.cel, p = u.p;
+    return (zeScena ? scenaHtml(adres) : "") + gora("Ulica", d.nazwa || "", null, '<div class="dn-gora-p">' + (kluczZwiniecia(d) ? '<button type="button" class="dn-link" data-dn="ul-zwin" aria-expanded="true">Zwiń</button>' : "") +
+      (adres ? '<a class="dn-link" href="' + esc(adres) + '">Zobacz ulicę ›</a>' : "") + "</div>") + progUlicyHtml(d) +
+      '<div class="dn-ul-km' + (koniec ? ' dn-ul-km--koniec' : '') + '"><b>' + esc(kmSuma(suma)) + "</b><span>" + (koniec ? "km razem · akcja zakończona" : "z " + esc(kmSuma(cel)) + " km · " + esc(u.pTekst)) + "</span></div>" +
       (koniec ? "" : '<div class="dn-pasek" role="progressbar" aria-label="Postęp ulicy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p) + '"><i style="width:' + p.toFixed(1) + '%"></i></div>') +
       '<p class="dn-tekst" data-dn="wklad">' + wkladTekst(wklad, koniec) + "</p>" +
       (dyplom ? '<div class="dn-ul-dyplom"><a class="dn-link" href="' + esc(dyplom) + '">Twój dyplom ›</a></div>' : "") + przyciskiUlicyHtml(d);
+  }
+  /* ZWIJANIE ULICY (D-B paczka 3, 1.12, blizna-439; decyzja Filipa 1.12 15:53 i 16:01): „Zwiń” w nagłówku kafla, zwinięty = jeden pasek (wycinek sceny:
+     koparka w okienku z ramką A, „Kilometry dla <imię z bazy>”, km · %, „Rozwiń”), cel ≥ 44 px, aria-expanded. Stan ten sam co w starym Dziś (js/akcja.mjs,
+     ZWIŃ KAFEL): kopia w telefonie bm_akcja_ukryta_<slug>_<konto>, slug „proba” dla akcji testowej, inaczej „dla-fabianka” (ta sama reguła co slugKafla,
+     test porównuje ze źródłem); "1" i "czeka" = zwinięty. Przy wejściu ZERO zapytań (tylko pamięć telefonu); profil (akcja_kafel_ukryj) zapisuje dopiero
+     dotknięcie, jak w starym Dziś, a bez sieci zostaje "czeka" / "pokaz-czeka" do dopisania przez stary kod. Zwinięty kafel nie ładuje sceny. */
+  function slugZwiniecia(dn) { return dn && dn.testowa === true ? "proba" : "dla-fabianka"; }
+  function kluczZwiniecia(dn) { return dane.uid ? "bm_akcja_ukryta_" + slugZwiniecia(dn) + "_" + dane.uid : ""; }
+  function ulicaZwinieta(dn) { if (!kluczZwiniecia(dn)) return false; try { var v = w.localStorage.getItem(kluczZwiniecia(dn)); return v === "1" || v === "czeka"; } catch (e) { return false; } }
+  function zapiszZwiniecie(dn, v) { if (!kluczZwiniecia(dn)) return; try { if (v) w.localStorage.setItem(kluczZwiniecia(dn), v); else w.localStorage.removeItem(kluczZwiniecia(dn)); } catch (e) {} }
+  function ulicaZwinietaHtml(d, koniec) {
+    var u = licznikUlicy(d), f = akcjaF("dopelniacz"), im = "";
+    try { im = f && typeof d.imie === "string" && d.imie.trim() ? String(f(d.imie.trim().slice(0, 40)) || "") : ""; } catch (e) { im = ""; }
+    var tytul = im ? "Kilometry dla " + im : "Ulica" + (d.nazwa ? " · " + String(d.nazwa) : "");
+    return '<button type="button" class="dn-ul-zw" data-dn="ul-rozwin" aria-expanded="false"><span class="dn-ul-zw-o" aria-hidden="true"><img src="assets/ulica/koparka.webp" alt="" width="62" height="43" loading="lazy" decoding="async"></span>' +
+      '<span class="dn-ul-zw-t"><b>' + esc(tytul) + "</b><small>" + esc(koniec ? kmSuma(u.suma) + " km razem · akcja zakończona" : kmSuma(u.suma) + " km · " + u.pTekst) + "</small></span>" +
+      '<span class="dn-ul-zw-r">Rozwiń' + ikonaSvg("rozwin") + "</span></button>";
+  }
+  function ulicaZwin(zwin) {
+    var o = ulicaOst; if (!o || !o.dn || !kluczZwiniecia(o.dn)) return;
+    var dn = o.dn, zapisz = function (v) { zapiszZwiniecie(dn, v); };
+    zapisz(zwin ? "czeka" : "pokaz-czeka");   // kolejność starego Dziś (ukryjKafel/rozwinKafel): najpierw „czeka”, po odpowiedzi profilu "1" albo nic
+    wpiszUlice(o.dn, o.wklad, o.adres, o.slug, o.zTel);
+    try { var el = kafel("ulica"), b = el && el.querySelector ? el.querySelector(zwin ? '[data-dn="ul-rozwin"]' : '[data-dn="ul-zwin"]') : null; if (b && b.focus) b.focus(); } catch (e) {}
+    var sb = klient(); if (!sb || typeof sb.rpc !== "function") return;
+    try { Promise.resolve(sb.rpc("akcja_kafel_ukryj", { p_slug: slugZwiniecia(o.dn), p_ukryj: zwin })).then(function (r) { if (r && !r.error) zapisz(zwin ? "1" : ""); }, function () {}); } catch (e) {}
   }
   /* DYPLOM Z PASKA BIEGU (P1b, 27.11.2026, blizna-409). Pasek „🏅 Ukończone · Twój dyplom ›” (element bieg-pasek, js/akcja.mjs rysujPasekBiegu) stał pod
      nowym Dziś osobno, przyklejony na dole ekranu. Pod nowym Dziś wariant z dyplomem jest schowany (reguła CSS modułu), a kafel Ulica ma pod wkładem
@@ -841,6 +900,7 @@
     var koniec = stanAkcji(dn) === "zamknieta", zeScena = scenaMozliwa() && (!zTel || scenaBezSieci()), dyplom = dyplomZPaska();
     pilnujPaska();
     ulicaOst = { dn: dn, wklad: wklad, adres: adres, slug: slug, zTel: !!zTel, koniec: koniec, dyplom: dyplom };
+    if (ulicaZwinieta(dn)) { wpisz("ulica", ulicaZwinietaHtml(dn, koniec)); usunScene(); return; }   // zwinięta: pasek, bez sceny i bez konfetti
     wpisz("ulica", ulicaHtml(dn, wklad, adres, zeScena, koniec, dyplom));
     var prog = progUlicy(dn), konfetti = akcjaF("konfettiProgu");
     if (!zTel && prog && konfetti && slug) w.setTimeout(function () { try { konfetti(slug, prog); } catch (e) {} }, 0);
@@ -1030,18 +1090,24 @@
   /** Kafel Trening na dziś. lista = wiersze trainings z dzisiejszą datą; pogoda = gotowa linia albo ""; stan = wynik stanBezPlanu() (liczy się tylko przy pustej liście). */
   function treningHtml(lista, pogoda, stan) {
     lista = lista || [];
-    if (!lista.length) return goraTreningu(stan === "wolne" ? "z generatora" : "") + pogodaHtml(pogoda) + bezPlanuHtml(stan);   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
-    var kto = lista[0].plan_source === "generator" ? "z generatora" : lista[0].coach_id ? "od trenera" : "";
+    if (!lista.length) return goraTreningu(stan === "wolne" ? "Twój plan" : "") + pogodaHtml(pogoda) + bezPlanuHtml(stan);   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
+    var kto = lista[0].plan_source === "generator" ? "Twój plan" : lista[0].coach_id ? "od trenera" : "";   // „Twój plan” zamiast „z generatora” (decyzja Filipa 1.12, plansza konta z generatorem)
     return goraTreningu(kto) + pogodaHtml(pogoda) + lista.map(function (t) {
-      if (WOLNE.indexOf(String(t.type || "").trim()) >= 0) return '<h3 class="dn-tytul">Dzień wolny</h3><p class="dn-tekst">' + esc(t.description || "Odpoczynek też buduje formę.") + "</p>";
+      if (WOLNE.indexOf(String(t.type || "").trim()) >= 0) return stanHtml("dzien-wolny", "Dzień wolny", esc(t.description || "Odpoczynek też buduje formę."));
       var cel = [], opis = String(t.description || "");
       if (Number(t.distance_km) > 0) cel.push(km(t.distance_km) + " km");
       if (Number(t.duration_min) > 0) cel.push(liczba(t.duration_min) + " min");
       if (tempo(t.pace) !== "—") cel.push(tempo(t.pace) + " /km");
-      return '<div class="dn-plan"><div class="dn-plan-g">' + ilustracjaRodzaju(t.type, wariantWpisu({ id: t.id, training_type: t.type }), 44) + pigulka(t.type) + (t.status === "done" ? '<span class="dn-zrobione">zrobione</span>' : "") + "</div>" + (cel.length ? celHtml(cel) : "") + "</div>" +
+      return '<div class="dn-plan"><div class="dn-plan-g">' + ilustracjaRodzaju(t.type, wariantWpisu({ id: t.id, training_type: t.type }), 44) + chipRodzaju(t.type) + (t.status === "done" ? '<span class="dn-zrobione">zrobione</span>' : "") + "</div>" + (cel.length ? celHtml(cel) : "") + "</div>" +
         (opis ? '<p class="dn-tekst">' + esc(opis.length > 160 ? opis.slice(0, 157) + "…" : opis) + "</p>" : "");
-    }).join("") + zalogujHtml(lista.some(function (t) { return WOLNE.indexOf(String(t.type || "").trim()) < 0 && t.status !== "done"; }));
+    }).join("") + (planZrobiony(lista) ? stanHtml("plan-zrobiony", "", "<b>Plan na dziś zrobiony.</b> Dobra robota.") : "") + zalogujHtml(lista.some(function (t) { return WOLNE.indexOf(String(t.type || "").trim()) < 0 && t.status !== "done"; }));
   }
+  function treningiPlanu(lista) { return (lista || []).filter(function (t) { return t && WOLNE.indexOf(String(t.type || "").trim()) < 0; }); }
+  /** Plan na dziś zrobiony: jest co najmniej jeden trening (nie dzień wolny) i każdy taki ma status „done”. */
+  function planZrobiony(lista) { var tr = treningiPlanu(lista); return tr.length > 0 && tr.every(function (t) { return t.status === "done"; }); }
+  /** Tło karty tylko pod treningiem z planu, który czeka: stany bez planu, dzień wolny i plan zrobiony mają własną ilustrację (dwa obrazki naraz to tłok,
+      a zielone „zrobione” leżało na grafice). */
+  function maTrening(lista) { return treningiPlanu(lista).length > 0 && !planZrobiony(lista); }
   /* Odczucie w bazie to KOD (training_logs_feel_dozwolone: bad, mid, good, great), nie słowo. Słownik ten sam co w reszcie aplikacji
      (FEEL_ETYKIETY z sb.js); własna kopia na wypadek, gdyby tamtego jeszcze nie było. Nieznany kod = „—”, nigdy surowy tekst z bazy. */
   var ODCZUCIA = { bad: "Ciężko", mid: "Przeciętnie", good: "Dobrze", great: "Świetnie" };
@@ -1085,21 +1151,64 @@
   }
   /** Kafel Ostatni trening: najnowszy wpis, z regułą 14 dni w podpisie. zKarta: link „Karta dnia ›” w prawym górnym rogu (kartaWpisu). */
   function ostatniHtml(log, teraz, zKarta, wariant) {
-    if (!log) return gora("Ostatni trening", "", null) + '<h3 class="dn-tytul">Jeszcze pusto</h3><p class="dn-tekst">Tu pojawi się dystans, czas i tempo pierwszego treningu.</p>';
+    if (!log) return gora("Ostatni trening", "", null) + stanHtml("pierwszy-trening", "Jeszcze pusto", "Tu pojawi się dystans, czas i tempo pierwszego treningu.");
     var kd = kiedy(log.logged_at, teraz);
-    return gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
+    return pasOstatniegoHtml() + gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
       '<div class="dn-liczby">' + liczbyWpisu(log).map(function (x) { return '<div class="dn-l"><b' + (x[3] ? ' class="dn-slowo"' : "") + ">" + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>";
   }
   /** Kafel Twoje ostatnie treningi: wpisy od przedostatniego (najnowszy stoi w kaflu wyżej). Wiersz jak na tablicy (D-B paczka 1, blizna-434): ilustracja rodzaju
       44 px, rodzaj, pod nim dzień · czas · tempo drobno, km DUŻĄ liczbą (Bebas) po prawej; bez km nic po prawej. warianty: z wariantyWpisow na CAŁEJ liście
-      (z najnowszym), żeby wpis pod kaflem „Ostatni trening” też nie powtórzył jego obrazka. */
+      (z najnowszym), żeby wpis pod kaflem „Ostatni trening” też nie powtórzył jego obrazka.
+      Cały wiersz to link do ekranu dnia w kalendarzu (adresDnia, dopisek Filipa 1.12 16:40); wpis bez czytelnej daty zostaje zwykłym wierszem. */
   function listaHtml(wpisy, warianty) {
     var wv = Array.isArray(warianty) && warianty.length === (wpisy || []).length ? warianty : wariantyWpisow(wpisy);
     return gora("Twoje ostatnie treningi", "", null) + '<ul class="dn-wiersze">' + (wpisy || []).map(function (l, i) {
-      var drobno = [dzienKrotko(l.logged_at), czas(l.duration) !== "—" ? czas(l.duration) : "", tempo(l.pace) !== "—" ? tempo(l.pace) + " /km" : ""].filter(Boolean), k = kmSpol(l.distance_km);
-      return '<li class="dn-wiersz">' + ilustracjaRodzaju(l.training_type, wv[i], 44) + '<span class="dn-w-co">' + esc(l.training_type || "Trening") + "<small>" + esc(drobno.join(" · ")) + "</small></span>" +
-        (k ? '<span class="dn-w-ile"><span class="dn-ukryte">dystans </span><b>' + esc(k) + '</b><span class="dn-w-jedn"> km</span></span>' : "") + "</li>";
+      var drobno = [dzienKrotko(l.logged_at), czas(l.duration) !== "—" ? czas(l.duration) : "", tempo(l.pace) !== "—" ? tempo(l.pace) + " /km" : ""].filter(Boolean), k = kmSpol(l.distance_km), dz = dzienWpisu(l);
+      var srodek = ilustracjaRodzaju(l.training_type, wv[i], 44) + '<span class="dn-w-co">' + esc(l.training_type || "Trening") + "<small>" + esc(drobno.join(" · ")) + "</small></span>" +
+        (k ? '<span class="dn-w-ile"><span class="dn-ukryte">dystans </span><b>' + esc(k) + '</b><span class="dn-w-jedn"> km</span></span>' : "");
+      if (!dz) return '<li class="dn-wiersz">' + srodek + "</li>";
+      var opis = String(l.training_type || "Trening") + ", " + dataSlownie(dz) + (k ? ", " + k + " km" : "") + " — szczegóły treningu";
+      return '<li class="dn-wiersz dn-wiersz-link"><a class="dn-w-a" href="' + esc(adresDnia(dz)) + '" data-dn="wiersz" data-log="' + esc(l.id) + '" aria-label="' + esc(opis) + '">' + srodek + "</a></li>";
     }).join("") + "</ul>";
+  }
+  /* SZCZEGÓŁ TRENINGU Z LISTY (dopisek Filipa 1.12 16:40, blizna-439). Szczegół z wykresem, przewyższeniem i mapką to EKRAN DNIA w kalendarzu
+     (kalendarz.html?role=athlete&openDay=<dzień>), ten sam, który otwiera stary Dziś po zapisie wpisu i przez _openTodayInCal; stronę poprawia okno 2,
+     tu tylko link. „Karta dnia ›” z kafla „Ostatni trening” to co innego: podgląd karty do udostępnienia (SHARECARD.otworz, render w EF share-card).
+     Dzień = klucz _dzienWaw jak w tygodniu (znane ograniczenie: wpisy z zegarka sprzed 1.12 16:19 mają godzinę +1/+2 h do korekty po 6.12).
+     POWRÓT: przed wyjściem w history.state zostaje wiersz i jego miejsce na ekranie. Po powrocie wstecz (gestem albo strzałką), gdy przeglądarka nie
+     trzymała strony w pamięci, Dziś rysuje się od nowa, a kafle nad listą dochodzą po kolei; po każdym rysunku kafla wiersz wraca na swoje miejsce,
+     aż osoba sama ruszy ekranem (albo po 5 s). Bez pamięci telefonu i bez zapytań. */
+  function dzienWpisu(l) { var d = l && typeof w._dzienWaw === "function" ? w._dzienWaw(l.logged_at) : ""; return /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? d : ""; }
+  function adresDnia(dz) { return PLAN + "&openDay=" + dz; }
+  function dataSlownie(dz) { var q = dz.split("-").map(Number); return q[2] + " " + MIESIACE[q[1] - 1]; }
+  var POWROT = "dnPowrot", powrot = null, powrotGotowy = false;
+  function stanHistorii() { try { var s = w.history && w.history.state; return s && typeof s === "object" ? s : null; } catch (e) { return null; } }
+  function zapiszStanHistorii(pole, v) { try { var s = stanHistorii() || {}, o = {}; for (var k in s) if (k !== pole) o[k] = s[k]; if (v !== undefined) o[pole] = v; w.history.replaceState(o, ""); } catch (e) {} }
+  function przewiniecie() { return Number(w.scrollY || w.pageYOffset || 0) || 0; }
+  function zapamietajPowrot(a) {
+    try { zapiszStanHistorii(POWROT, { log: String(a.getAttribute("data-log") || ""), gora: Math.round(a.getBoundingClientRect().top), y: Math.round(przewiniecie()) }); } catch (e) {}
+  }
+  /** Raz na stronę, na starcie: tylko po powrocie wstecz (performance navigation „back_forward”); odświeżenie i zwykłe wejście tylko sprzątają ślad. */
+  function przygotujPowrot() {
+    if (powrotGotowy) return; powrotGotowy = true;
+    try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) zapiszStanHistorii(POWROT); }); } catch (e) {}
+    var s = stanHistorii(), p = s && s[POWROT]; if (!p) return;
+    zapiszStanHistorii(POWROT);
+    var nav = null; try { nav = w.performance && w.performance.getEntriesByType ? w.performance.getEntriesByType("navigation")[0] : null; } catch (e) {}
+    if (!nav || nav.type !== "back_forward" || typeof p.y !== "number") return;
+    powrot = { log: String(p.log || ""), gora: Number(p.gora) || 0, y: p.y, do: Date.now() + 5000 };
+    var dosc = function () { powrot = null; };
+    ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (z) { try { w.addEventListener(z, dosc, { once: true, passive: true }); } catch (e) {} });
+    kotwica();
+  }
+  function kotwica() {
+    if (!powrot) return;
+    if (Date.now() > powrot.do) { powrot = null; return; }
+    try {
+      var l = kafel("lista"), a = powrot.log && l && !l.hidden && l.querySelector ? l.querySelector('a[data-log="' + powrot.log.replace(/["\\\]]/g, "") + '"]') : null;
+      var y = a ? przewiniecie() + a.getBoundingClientRect().top - powrot.gora : powrot.y;
+      if (typeof w.scrollTo === "function") w.scrollTo(0, Math.max(0, Math.round(y)));
+    } catch (e) {}
   }
   /* ILUSTRACJE RODZAJÓW (D-B paczka 1, 1.12, blizna-434). Zestaw wspólny dla Dziś i tablicy Społeczności (tablicę podpina okno 2; reguły niżej trzeba tam
      powtórzyć co do znaku): assets/ui/rodzaje/<rodzaj>-<n>-96.webp (1×) i -144.webp (2×), 11 rodzajów × 3 warianty = różne sceny tego samego motywu (styl B,
@@ -1136,6 +1245,18 @@
     var r = rodzajIlu(typ, zBiegu), v = Math.floor(Number(wariant)), a = RODZAJE_KAT + r + "-" + ((v >= 0 && v < ileWariantow(r) ? v : 0) + 1);
     return '<img class="dn-ilu" src="' + a + '-96.webp" srcset="' + a + '-96.webp 1x, ' + a + '-144.webp 2x" width="' + bok + '" height="' + bok + '" alt="" loading="lazy" decoding="async">';
   }
+  /* GRAFIKI PACZKI 3 (D-B, 1.12, blizna-439; karta docs/styl-b-ilustracje.md; wybór Filipa z planszy P3 1.12): ilustracje stanów 192 px (na ekranie 96,
+     leniwie), jedno tło karty „Trening na dziś” dla wszystkich rodzajów (ścieżka z chorągiewkami, 2,75:1, scena po prawej, górne 22% czyste pod etykietę
+     i link) i pas „Ostatni trening” (ślady w śniegu, 5:1, NAD treścią karty: liczby idą przez całą szerokość, nakładka dawała pod nimi 1,1:1).
+     „Nowa odznaka” z planszy czeka na miejsce: nowe Dziś nie wie o nowej odznace bez zapytania (stary kod pokazuje własny popup). */
+  var STANY_KAT = "assets/ui/dzis/stany/", KARTY_KAT = "assets/ui/dzis/karty/";
+  function stanIlu(nazwa) { var a = STANY_KAT + nazwa; return '<img class="dn-stan-i" src="' + a + '-96.webp" srcset="' + a + '-96.webp 1x, ' + a + '-192.webp 2x" width="96" height="96" alt="" loading="lazy" decoding="async">'; }
+  /** Stan z ilustracją: obrazek 96 px i tekst obok. tytul i tekst to gotowy HTML (stałe albo esc z danych). */
+  function stanHtml(nazwa, tytul, tekst) { return '<div class="dn-stan">' + stanIlu(nazwa) + "<div>" + (tytul ? '<h3 class="dn-tytul">' + tytul + "</h3>" : "") + (tekst ? '<p class="dn-tekst">' + tekst + "</p>" : "") + "</div></div>"; }
+  function tloTreninguHtml() { var a = KARTY_KAT + "trening"; return '<span class="dn-karta-tlo" aria-hidden="true"><img src="' + a + '-720.webp" srcset="' + a + '-720.webp 720w, ' + a + '-1080.webp 1080w" sizes="(max-width: 460px) 100vw, 420px" alt="" decoding="async"></span>'; }
+  function pasOstatniegoHtml() { var a = KARTY_KAT + "ostatni"; return '<div class="dn-pas-karty" aria-hidden="true"><img src="' + a + '-390.webp" srcset="' + a + '-390.webp 390w, ' + a + '-780.webp 780w" sizes="(max-width: 460px) 100vw, 420px" width="390" height="78" alt="" loading="lazy" decoding="async"></div>'; }
+  /** Chip rodzaju bez ikony: w karcie treningu ilustracja rodzaju stoi obok, ikona w chipie (renderTypePill) powtarzała ten sam znak (propozycja do zrzutu przed/po). */
+  function chipRodzaju(typ) { return '<span class="dn-typ dn-typ-b">' + esc(String(typ || "Trening")) + "</span>"; }
 
   /* ── „JAK POSZŁO?” ──────────────────────────────────────────────────────────────────────────────────────── */
   function pominiety(id) { try { return !!w.localStorage.getItem("fr_skip_" + id); } catch (e) { return false; } }
@@ -1256,8 +1377,8 @@
   }
 
   function kafel(n) { var k = korzen(); return k && k.querySelector ? k.querySelector('[data-kafel="' + n + '"]') : null; }
-  function wpisz(n, html) { var el = kafel(n); if (!el) return; el.innerHTML = html; el.hidden = false; if (el.removeAttribute) el.removeAttribute("aria-busy"); }
-  function schowaj(n) { var el = kafel(n); if (el) { el.hidden = true; if (el.removeAttribute) el.removeAttribute("aria-busy"); } }
+  function wpisz(n, html) { var el = kafel(n); if (!el) return; el.innerHTML = html; el.hidden = false; if (el.removeAttribute) el.removeAttribute("aria-busy"); if (powrot) kotwica(); }
+  function schowaj(n) { var el = kafel(n); if (el) { el.hidden = true; if (el.removeAttribute) el.removeAttribute("aria-busy"); if (powrot) kotwica(); } }
   function bladKafla(n, etykieta) { wpisz(n, gora(etykieta, "", null) + '<p class="dn-tekst">Nie udało się wczytać.</p><button type="button" class="dn-ponow" data-dn="ponow">Spróbuj ponownie</button>'); }
   /** Błąd danych: przy braku sieci telefon o tym wie i wpis do client_errors nic by nie dał. */
   function zglosDane(etap) { if (w.navigator && w.navigator.onLine === false) return; zglos(etap); }
@@ -1427,17 +1548,22 @@
     } catch (e) { return null; }
   }
   function sekundy(t) { var s = typeof w._parseTimeToSecs === "function" ? w._parseTimeToSecs(t) : null; return isFinite(s) && s > 0 ? s : 0; }
-  /** Liczby tygodnia z planów (trainings) i wpisów (training_logs; mogą obejmować też poprzedni tydzień). z = zakresTygodnia().
-      zaplanowane, zrobione, km, kmInne, planKm: dokładnie reguły starej updateWeekProgress (test porównuje ze źródłem tamtej funkcji).
+  function dodajDni(iso, n) { var q = String(iso).split("-").map(Number); return new Date(Date.UTC(q[0], q[1] - 1, q[2] + n)).toISOString().slice(0, 10); }
+  /** Dni z rzędu z ruchem (dowolny wpis), kończące się dziś albo wczoraj; zRuchem = { "rrrr-mm-dd": true } z doby warszawskiej. */
+  function seriaDni(zRuchem, dzis) { var d = zRuchem[dzis] ? dzis : dodajDni(dzis, -1), n = 0; while (zRuchem[d] && n < 60) { n++; d = dodajDni(d, -1); } return n; }
+  /** Liczby tygodnia z planów (trainings) i wpisów (training_logs; obejmują też poprzedni tydzień). z = zakresTygodnia().
+      km, kmInne, planKm: dokładnie reguły starej updateWeekProgress (test porównuje ze źródłem tamtej funkcji); zaplanowane i zrobione od 1.12 z DNI z planem (niżej).
       Nowe: sek (czas w ruchu, wszystkie aktywności), tempoSek (średnie tempo biegów, które mają dystans i czas), kmPoprz (biegowe km tydzień temu),
-      dniZRuchem, inne (liczba aktywności niebiegowych) i siedem dni pn–nd: km biegowe, km z planu, czy jest plan, czy dzień wolny. */
+      dniZRuchem, inne (liczba aktywności niebiegowych), seria (dni z rzędu z ruchem) i siedem dni pn–nd: km biegowe, km z planu, km tego dnia tydzień temu,
+      czy jest plan, czy dzień wolny. */
   function policzTydzien(plany, wpisy, z) {
-    var bieg = w.isRunType, n = function (x) { return parseFloat(x) || 0; }, nr = {}, dni = z.dni.map(function (d, i) { nr[d] = i; return { dzien: d, km: 0, planKm: 0, plan: false, wolne: false, wpisow: 0 }; });
+    var bieg = w.isRunType, n = function (x) { return parseFloat(x) || 0; }, nr = {}, nrP = {}, zRuchem = {}, dni = z.dni.map(function (d, i) { nr[d] = i; nrP[dodajDni(d, -7)] = i; return { dzien: d, km: 0, planKm: 0, plan: false, wolne: false, wpisow: 0, kmPoprz: 0 }; });
     var P = (plany || []).filter(function (t) { return t && t.date >= z.od && t.date <= z.do; }), W = 0, o = { od: z.od, do: z.do, km: 0, kmInne: 0, planKm: 0, kmPoprz: 0, sek: 0, inne: 0 }, sekBieg = 0, kmZCzasem = 0;
     (wpisy || []).forEach(function (l) {
       if (!l) return;
       var d = w._dzienWaw(l.logged_at), k = n(l.distance_km), b = bieg(l.training_type);
-      if (d >= z.poprzOd && d < z.od) { if (b) o.kmPoprz += k; return; }
+      zRuchem[d] = true;
+      if (d >= z.poprzOd && d < z.od) { if (b) { o.kmPoprz += k; dni[nrP[d]].kmPoprz += k; } return; }   // szare słupki: ten sam dzień tygodnia tydzień temu
       if (!(d >= z.od && d <= z.do)) return;
       var s = sekundy(l.duration); W++; o.sek += s; dni[nr[d]].wpisow++;
       if (b) { o.km += k; dni[nr[d]].km += k; if (k > 0 && s > 0) { sekBieg += s; kmZCzasem += k; } } else { o.kmInne += k; o.inne++; }
@@ -1447,19 +1573,28 @@
       if (b) o.planKm += n(t.distance_km);
       if (t.type === "Odpoczynek") { x.wolne = true; return; }
       x.plan = true; if (b) x.planKm += n(t.distance_km);
+      if (t.status === "done") x.domkniety = true;
     });
-    o.zaplanowane = P.filter(function (t) { return t.type !== "Odpoczynek"; }).length;
-    o.zrobione = Math.max(P.filter(function (t) { return t.status === "done"; }).length, Math.min(W, o.zaplanowane));
+    /* „X z Y treningów” (decyzja Filipa 1.12, plansza konta z generatorem): tylko DNI z planem; dzień z planem zrobiony = w ten dzień jest wpis (klucz dnia
+       _dzienWaw, ten sam co wyżej) albo plan tego dnia ma status „done” (stawia go tylko domknięcie planu przy zapisie wpisu NA TEN DZIEŃ, więc to ten sam
+       fakt od strony planu i nie zależy od godziny wpisu). Do 1.12 reguła starego Postępu tygodnia (blizna-377): każdy wpis w tygodniu liczył się do planu,
+       także z dnia bez planu („1 z 1” po spacerze w dzień wolny). Znane ograniczenie: treningi z zegarka sprzed 1.12 16:19 mają godzinę przesuniętą
+       o +1/+2 h (korekta danych po 6.12), wpis tuż przed północą może trafić na następny dzień. */
+    o.zaplanowane = dni.filter(function (x) { return x.plan; }).length;
+    o.zrobione = dni.filter(function (x) { return x.plan && (x.wpisow > 0 || x.domkniety === true); }).length;
+    o.seria = seriaDni(zRuchem, z.dzis);
+    o.seriaPelna = !o.seria || dodajDni(zRuchem[z.dzis] ? z.dzis : dodajDni(z.dzis, -1), 1 - o.seria) > z.poprzOd;   // seria sięga początku danych (wpisy z dwóch tygodni): prawdziwa może być dłuższa
     o.wpisow = W; o.tempoSek = kmZCzasem > 0 ? Math.round(sekBieg / kmZCzasem) : 0;
     o.dniZRuchem = dni.filter(function (x) { return x.wpisow > 0; }).length; o.dni = dni;
     return o;
   }
   function odmiana(n, jeden, kilka, wiele) { n = Math.abs(n); var j = n % 10, d = n % 100; return n === 1 ? jeden : j >= 2 && j <= 4 && !(d >= 12 && d <= 14) ? kilka : wiele; }
+  function ponadPlan(t) { return t.planKm > 0 && t.km > t.planKm && kmSuma(t.km) !== kmSuma(t.planKm); }
   /** Linia pod powitaniem. t = wynik policzTydzien albo null (wtedy pusta). Z planem: kilometry do planu i „N z M treningów”; bez planu: kilometry i dni z ruchem. */
   function tydzienLinia(t) {
     if (!t) return "";
     var km = "<b>" + esc(kmSuma(t.km)) + "</b>";
-    var ponad = t.planKm > 0 && t.km > t.planKm && kmSuma(t.km) !== kmSuma(t.planKm);   // „16 z 8 km” czytało się jak błąd (D-B paczka 1, punkt e): ponad planem „16 km (plan 8)”
+    var ponad = ponadPlan(t);   // „16 z 8 km” czytało się jak błąd (D-B paczka 1, punkt e): ponad planem „16 km (plan 8)”
     if (t.zaplanowane > 0) return "Ten tydzień: " + km + (ponad ? " km (plan " + esc(kmSuma(t.planKm)) + ")" : (t.planKm > 0 ? " z " + esc(kmSuma(t.planKm)) : "") + " km") + " · <b>" + t.zrobione + "</b> z " + t.zaplanowane + " " + odmiana(t.zaplanowane, "treningu", "treningów", "treningów");
     if (!t.wpisow) return "Ten tydzień: jeszcze bez treningu";
     return "Ten tydzień: " + km + " km · <b>" + t.wpisow + "</b> " + odmiana(t.wpisow, "trening", "treningi", "treningów");   // jak stary Postęp tygodnia bez planu: liczba treningów (decyzja Filipa 26.11, blizna-386)
@@ -1477,27 +1612,51 @@
     if (x.plan) return "Dziś jeszcze nic · trening w planie";
     return x.wolne ? "Dziś wolne" : "";
   }
-  /** Kafel „Ten tydzień”. t = wynik policzTydzien, z = zakresTygodnia (z.dzis wyróżnia dzisiejszy słupek), pierwszy = konto nie ma jeszcze żadnego wpisu,
-      generator = wolno zaproponować „Ułóż plan ›” (generatorWTygodniu); link pojawia się tylko w pustym tygodniu bez żadnego planu. */
+  var DO_DNIA = ["do poniedziałku", "do wtorku", "do środy", "do czwartku", "do piątku", "do soboty", ""];
+  /** „▲ 5 km więcej niż w zeszłym tygodniu do czwartku” (D-B paczka 3): biegowe km od poniedziałku do dziś wobec TEGO SAMEGO odcinka tydzień temu
+      (cały zeszły tydzień dawałby ▼ w każdy dzień przed weekendem); w niedzielę cały tydzień. Strzałka tylko dla oka, tekst mówi „więcej” albo „mniej”. */
+  function porownanieHtml(t, z) {
+    var i = z ? z.dni.indexOf(z.dzis) : -1, ile = i >= 0 ? i + 1 : 7, poprz = 0;
+    for (var k = 0; k < ile; k++) poprz += Number(t.dni[k] && t.dni[k].kmPoprz) || 0;
+    var teraz = 0; for (k = 0; k < ile; k++) teraz += Number(t.dni[k] && t.dni[k].km) || 0;
+    if (!(poprz > 0) && !(teraz > 0)) return "";
+    var r = teraz - poprz, ogon = DO_DNIA[ile - 1] ? " " + DO_DNIA[ile - 1] : "";
+    if (Math.abs(r) < 0.5) return '<p class="dn-ty-por">Tyle samo co w zeszłym tygodniu' + ogon + "</p>";
+    return '<p class="dn-ty-por ' + (r > 0 ? "w-gore" : "w-dol") + '"><span aria-hidden="true">' + (r > 0 ? "▲" : "▼") + "</span> " + esc(kmSuma(Math.abs(r))) + " km " + (r > 0 ? "więcej" : "mniej") + " niż w zeszłym tygodniu" + ogon + "</p>";
+  }
+  /** Ilustracja stanu tygodnia: pusty, cel (wszystkie dni z planem zrobione; same km w dzień bez planu to jeszcze nie cel, bo obok stoi „0 z 1”), seria (≥ 3 dni
+      z rzędu), w trakcie. */
+  function stanTygodnia(t) {
+    if (!t.wpisow) return "tydzien-pusty";
+    if (t.zaplanowane > 0 && t.zrobione >= t.zaplanowane) return "tydzien-cel";
+    return t.seria >= 3 ? "seria" : "tydzien-trakcie";
+  }
+  /* „TEN TYDZIEŃ” W STYLU B (D-B paczka 3, 1.12, blizna-439): główna DUŻA liczba = biegowe km tego tygodnia („14 z 30 km” przy planie, „14 km” bez),
+     pod nią porównanie z tygodniem temu (dawniej mała liczba „36 km tydzień temu” albo „0 km do planu”), obok ilustracja stanu; czas, tempo i treningi
+     drobniej; szare słupki poprzedniego tygodnia POD tegotygodniowymi (ten sam dzień tygodnia). Dane jak dotąd: wpisy z dwóch tygodni w jednym zapytaniu.
+     t = wynik policzTydzien, z = zakresTygodnia (z.dzis wyróżnia dzisiejszy słupek), pierwszy = konto nie ma jeszcze żadnego wpisu,
+     generator = wolno zaproponować „Ułóż plan ›” (generatorWTygodniu); link pojawia się tylko w pustym tygodniu bez żadnego planu. */
   function tydzienHtml(t, z, pierwszy, generator) {
-    var cr = czasRuchu(t.sek), zPlanem = t.planKm > 0, czyta = [], pusto = !t.wpisow && !zPlanem, nowe = pusto && !!pierwszy && !t.zaplanowane;
+    var cr = czasRuchu(t.sek), zPlanem = t.planKm > 0, czyta = [], pusto = !t.wpisow && !zPlanem, nowe = pusto && !!pierwszy && !t.zaplanowane, poprz = t.dni.some(function (x) { return x.kmPoprz > 0; });
     var dzis = dzisWTygodniu(t.dni.filter(function (x) { return x.dzien === z.dzis; })[0]);
-    var L = [[cr[0], cr[1], "czas w ruchu"], zPlanem ? [kmSuma(Math.max(0, t.planKm - t.km)), "km", "do planu"] : [kmSuma(t.kmPoprz), "km", "tydzień temu"], [tempoZSek(t.tempoSek), "/km", "śr. tempo"]];
-    var maks = t.dni.reduce(function (m, x) { return Math.max(m, x.km, x.planKm); }, 0) || 1;
+    var L = [[cr[0], cr[1], "czas w ruchu"], [tempoZSek(t.tempoSek), "/km", "śr. tempo"], t.zaplanowane > 0 ? [String(t.zrobione), "z " + t.zaplanowane, "plan"] : [String(t.wpisow), "", odmiana(t.wpisow, "trening", "treningi", "treningów")]];
+    var maks = t.dni.reduce(function (m, x) { return Math.max(m, x.km, x.planKm, x.kmPoprz || 0); }, 0) || 1;
     var slupki = t.dni.map(function (x, i) {
-      var pl = x.planKm > 0 ? Math.max(6, Math.round(x.planKm / maks * 100)) : 0, zr = x.km > 0 ? Math.max(6, Math.round(x.km / maks * 100)) : 0;
-      czyta.push(DNI_TYG[i] + " " + (x.km > 0 ? km(x.km) + " km" : x.wolne && !x.plan ? "wolne" : "bez biegu") + (x.planKm > 0 ? ", plan " + kmSuma(x.planKm) + " km" : ""));
+      var pl = x.planKm > 0 ? Math.max(6, Math.round(x.planKm / maks * 100)) : 0, zr = x.km > 0 ? Math.max(6, Math.round(x.km / maks * 100)) : 0, pp = x.kmPoprz > 0 ? Math.max(6, Math.round(x.kmPoprz / maks * 100)) : 0;
+      czyta.push(DNI_TYG[i] + " " + (x.km > 0 ? km(x.km) + " km" : x.wolne && !x.plan ? "wolne" : "bez biegu") + (x.planKm > 0 ? ", plan " + kmSuma(x.planKm) + " km" : "") + (x.kmPoprz > 0 ? ", tydzień temu " + km(x.kmPoprz) + " km" : ""));
       if (pusto) return '<div class="dn-sl' + (x.dzien === z.dzis ? " dzis" : "") + '"><span>' + DNI_TYG[i] + "</span></div>";
-      return '<div class="dn-sl' + (x.dzien === z.dzis ? " dzis" : "") + '"><div class="dn-sl-p">' + (pl ? '<i class="plan" style="height:' + pl + '%"></i>' : "") + (zr ? '<i class="zrob" style="height:' + zr + '%"></i>' : "") +
+      return '<div class="dn-sl' + (x.dzien === z.dzis ? " dzis" : "") + '"><div class="dn-sl-p">' + (pp ? '<i class="poprz" style="height:' + pp + '%"></i>' : "") + (pl ? '<i class="plan" style="height:' + pl + '%"></i>' : "") + (zr ? '<i class="zrob" style="height:' + zr + '%"></i>' : "") +
         "</div><b>" + (x.km > 0 ? esc(km(x.km)) : "") + "</b><span>" + DNI_TYG[i] + "</span></div>";
     }).join("");
     return gora("Ten tydzień", zakresDat(z), ["Kalendarz", PLAN]) +
-      (nowe ? "" : '<div class="dn-liczby dn-trzy">' + L.map(function (x) { return '<div class="dn-l"><b>' + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>") +
-      (pusto ? '<div class="dn-slupki dn-puste" aria-hidden="true">' + slupki + '</div><p class="dn-tekst dn-tl">' + (nowe ? "Słupki pojawią się po pierwszym treningu." : "W tym tygodniu jeszcze bez treningu.") + "</p>" +
-          (generator && !t.zaplanowane ? '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›</button>' : "")
-        : '<div class="dn-slupki" role="img" aria-label="' + esc("Kilometry dzień po dniu: " + czyta.join("; ")) + '">' + slupki + "</div>") +
+      (pusto ? stanHtml("tydzien-pusty", "", (nowe ? "Słupki pojawią się po pierwszym treningu." : "W tym tygodniu jeszcze bez treningu.") + (t.kmPoprz > 0 ? " Tydzień temu: <b>" + esc(kmSuma(t.kmPoprz)) + " km</b>." : "")) +
+          '<div class="dn-slupki dn-puste" aria-hidden="true">' + slupki + "</div>" + (generator && !t.zaplanowane ? '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›</button>' : "")
+        : '<div class="dn-ty-g"><div class="dn-ty-l"><div class="dn-ty-km"><b>' + esc(kmSuma(t.km)) + "</b><span>" + (!zPlanem ? "km" : ponadPlan(t) ? "km · plan " + esc(kmSuma(t.planKm)) : "z " + esc(kmSuma(t.planKm)) + " km") + "</span></div>" + porownanieHtml(t, z) + "</div>" + stanIlu(stanTygodnia(t)) + "</div>" +
+          '<div class="dn-liczby dn-trzy dn-ty-male">' + L.map(function (x) { return '<div class="dn-l"><b>' + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>" +
+          '<div class="dn-slupki" role="img" aria-label="' + esc("Kilometry dzień po dniu: " + czyta.join("; ")) + '">' + slupki + "</div>" +
+          (t.seria >= 3 ? '<p class="dn-tekst dn-tl">Seria: ' + (t.seriaPelna === false ? "co najmniej " : "") + "<b>" + t.seria + "</b> " + odmiana(t.seria, "dzień", "dni", "dni") + " z rzędu z ruchem.</p>" : "")) +
       (dzis ? '<p class="dn-tekst dn-tl">' + dzis + "</p>" : "") +
-      (zPlanem ? '<p class="dn-legenda"><span><i class="plan"></i>plan</span><span><i class="zrob"></i>zrobione</span></p>' : "") +
+      (!pusto && (zPlanem || poprz) ? '<p class="dn-legenda">' + (zPlanem ? '<span><i class="plan"></i>plan</span>' : "") + '<span><i class="zrob"></i>zrobione</span>' + (poprz ? '<span><i class="poprz"></i>tydzień temu</span>' : "") + "</p>" : "") +
       (t.inne > 0 ? '<p class="dn-inne">+ ' + t.inne + " " + odmiana(t.inne, "inna aktywność", "inne aktywności", "innych aktywności") + (t.kmInne > 0 ? " · " + esc(kmSuma(t.kmInne)) + " km" : "") + "</p>" : "");
   }
   /** Linia pod powitaniem i kafel „Ten tydzień” z tego samego wyniku. Bez wyniku: linia pusta, kafel schowany. */
@@ -1708,6 +1867,7 @@
       if (ustepuje() || wstrzymane) { pokaz(); return; }
       wstawCss();
       pilnujPaska();
+      przygotujPowrot();
       if (k.getAttribute("data-etap") !== ETAP) {
         rysuj();
         if (k.addEventListener && !k._dnKlik) { k.addEventListener("click", klik); k.addEventListener("keydown", klawisz); k.addEventListener("error", spolBladObrazka, true); k.addEventListener("input", wpisywanie); k.addEventListener("touchstart", function () {}, { passive: true }); /* iOS: bez nasłuchu dotyku nie ma :active (krótki stan skrótu) */ k._dnKlik = true; }
@@ -1765,5 +1925,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

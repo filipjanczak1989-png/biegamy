@@ -54,7 +54,7 @@ test('(4) na ekranie: pojedyncze treningi i sumy dnia z jednym miejscem, sumy ty
   assert.equal(s.cz('zdarzenie').innerHTML, '', 'od blizna-434 „Jak poszło?” nie stoi w pasku (format jego opisu pilnuje blizna-371 (1) w kaflu)');
   /* decyzja Filipa 27.11: suma DNIA (słupek, „Dziś: … km”, opis dla czytnika) jak pojedynczy trening; sumy tygodnia i cele (także plan dnia) bez miejsc */
   const tydzien = s.kafel('tydzien').innerHTML, linia = s.cz('tydzien-linia').innerHTML;
-  const tydzienLiczby = (/<div class="dn-liczby dn-trzy">[\s\S]*?<\/div><\/div>/.exec(tydzien) || [''])[0];
+  const tydzienLiczby = (/<div class="dn-ty-g">[\s\S]*?<img class="dn-stan-i"/.exec(tydzien) || [''])[0];   // od blizna-439 sumy tygodnia: duża liczba („z 8 km”) i porównanie z zeszłym tygodniem
   const slupkiDnia = [...tydzien.matchAll(/<\/div><b>([^<]+)<\/b><span>(?:pn|wt|śr|cz|pt|sb|nd)<\/span>/g)].map((m) => m[1]);
   assert.ok(slupkiDnia.length >= 1, 'słupki z kilometrami'); for (const x of slupkiDnia) assert.match(x, /^\d{1,3}( \d{3})*,\d$/, 'słupek dnia jak pojedynczy trening: ' + x);
   for (const x of [...tydzien.matchAll(/Kilometry dzień po dniu: [^"]*/g)].flatMap((m) => [...m[0].matchAll(/(pn|wt|śr|cz|pt|sb|nd) (\d[\d ]*(?:,\d+)?) km/g)].map((y) => y[2])))
