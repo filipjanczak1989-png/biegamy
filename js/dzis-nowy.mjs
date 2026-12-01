@@ -1458,7 +1458,7 @@
      1.12.2026: przez kilka godzin nagłówek miał kadry w stylu B (D-B paczka 2, blizna-438); o 15:45 Filip wrócił do zdjęć (blizna-443). Kadry B leżą
      w assets/ui/kadry-b/ jako zapas na inne miejsca, poza tą listą; karta stylu: docs/styl-b-ilustracje.md (nagłówek Dziś = świadomy wyjątek). */
   var KADRY = [["zima-sciezka", "zima", null, "dzien", "#4c443c"], ["zima-stadion", "zima", null, "dzien", "#423a3a"], ["zima-bulwar", "zima", null, "dzien", "#343a3f"], ["zima-park", "zima", "snieg", "dzien", "#37404a"],
-    ["zima-dwoje", "zima", "snieg", "zmrok", "#323a43"], ["zima-deszcz", "zima", "deszcz", "dzien", "#373c42"], ["zima-latarnie", "zima", null, "zmrok", "#2d2a25"]];
+    ["zima-dwoje", "zima", "snieg", "zmrok", "#323a43"], ["zima-deszcz", "zima", "deszcz", "dzien", "#373c42"], ["zima-latarnie", "zima", null, "zmrok", "#2d2a25"], ["zima-most", "zima", null, "zmrok", "#131518"], ["zima-sosny", "zima", "snieg", "dzien", "#33383e"]];   // + kładka i sosny (zdjęcia z rozdziału 10, blizna-454)
   var KADR_PAMIEC = 8, ZMROK = { zima: [16, 7], wiosna: [19, 6], lato: [21, 5], jesien: [18, 6] };
   function poraRoku(t) { var m = t.getMonth(); return m === 11 || m <= 1 ? "zima" : m <= 4 ? "wiosna" : m <= 7 ? "lato" : "jesien"; }
   /** Pamięć kadrów: lista [dzień, pora dnia, id], najnowsze na końcu. Brak pamięci telefonu (tryb prywatny) = pusta lista, nigdy wyjątek. */

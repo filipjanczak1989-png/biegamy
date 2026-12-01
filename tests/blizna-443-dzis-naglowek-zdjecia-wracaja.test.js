@@ -22,15 +22,18 @@ const ZDJECIA = [['zima-sciezka', 'zima', null, 'dzien', '#4c443c'], ['zima-stad
 const OPISY = ['ścieżka wśród traw', 'stadion z bieżnią', 'bulwar nad rzeką o świcie', 'ośnieżony park z ławką', 'dwoje biegaczy na śniegu o zmierzchu', 'mokra ulica na osiedlu we mgle', 'ulica z latarniami po zmroku'];
 
 test('(1) w nagłówku znów siedem zdjęć: lista w module i kadry.json jak przed paczką 2 (kolejność, pora, pogoda, kolor tła, opis)', () => {
-  assert.deepEqual(Array.from(strona().B.KADRY).map((k) => Array.from(k)), ZDJECIA);
-  assert.deepEqual(LISTA.kadry.map((k) => [k.id, k.pora_roku, k.pogoda, k.pora_dnia, k.tlo]), ZDJECIA);
-  assert.deepEqual(LISTA.kadry.map((k) => k.opis), OPISY, 'opisy bez dopisku „styl B”');
+  /* od blizna-454 za tymi siedmioma dochodzą nowe zdjęcia z rozdziału 10 (ich listę i pliki pilnuje blizna-454): pierwsze siedem zostaje co do znaku */
+  assert.deepEqual(Array.from(strona().B.KADRY).slice(0, 7).map((k) => Array.from(k)), ZDJECIA);
+  assert.deepEqual(LISTA.kadry.slice(0, 7).map((k) => [k.id, k.pora_roku, k.pogoda, k.pora_dnia, k.tlo]), ZDJECIA);
+  assert.deepEqual(LISTA.kadry.slice(0, 7).map((k) => k.opis), OPISY, 'opisy bez dopisku „styl B”');
   assert.deepEqual(LISTA.kadry.map((k) => Object.keys(k)), LISTA.kadry.map(() => ['id', 'pora_roku', 'pogoda', 'pora_dnia', 'tlo', 'opis', 'kontrast']), 'pola jak przed paczką 2 i tylko „kontrast” na końcu');
   assert.match(LISTA.opis, /15:45[\s\S]*assets\/ui\/kadry-b\//, 'opis listy mówi o powrocie i o zapasie');
 });
 
 test('(2) pliki zdjęć pod starymi nazwami, w dwóch rozmiarach; nic spoza listy w katalogu (pełną kontrolę wag robi blizna-383)', () => {
-  assert.deepEqual(fs.readdirSync(KAT).sort(), ['kadry.json'].concat(ZDJECIA.flatMap((k) => [k[0] + '-1280.webp', k[0] + '-960.webp'])).sort());
+  const wszystkie = LISTA.kadry.map((k) => [k.id]);   // od blizna-454: siedem zdjęć sprzed P2 plus nowe z rozdziału 10
+  for (const k of ZDJECIA) assert.ok(fs.existsSync(path.join(KAT, k[0] + '-960.webp')) && fs.existsSync(path.join(KAT, k[0] + '-1280.webp')), k[0]);
+  assert.deepEqual(fs.readdirSync(KAT).sort(), ['kadry.json'].concat(wszystkie.flatMap((k) => [k[0] + '-1280.webp', k[0] + '-960.webp'])).sort());
 });
 
 test('(3) pomiar czytelności przy każdym zdjęciu: data ≥ 4,5:1, powitanie i przyciski ≥ 3:1', () => {

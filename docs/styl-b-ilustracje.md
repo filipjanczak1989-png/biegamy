@@ -153,9 +153,13 @@ latarniami; śnieg płatami, mokry asfalt, mgła.
 > brand marks on clothes or shoes, no watermarks, no frame, no border. COMPOSITION (header of a mobile app: a date and a large greeting
 > are printed over the BOTTOM-LEFT corner and two round buttons over the BOTTOM-RIGHT corner): the runner sits in the middle band,
 > slightly right of center, not in the bottom-left corner; the bottom 30 percent is calm and fairly dark (ground in shadow, path, road)
-> with no bright spots; the scene must still read when the left and right 5 percent are cropped away.
+> with no bright spots; the scene must still read when the left and right 5 percent are cropped away. Draw only the photograph: no user
+> interface of any kind, no buttons, no arrows, no greeting or date text, no bars, panels or overlays (the app adds them later).
 
 **Zasady:**
+- **Bez interfejsu w obrazie:** opis kompozycji (gdzie aplikacja kładzie datę, powitanie i przyciski) mówi, czego NIE zasłaniać, a nie co narysować.
+  1.12.2026 model raz narysował w kadrze napis „BOTTOM-LEFT Hello greeting!” i dwa okrągłe przyciski ze strzałkami; stąd ostatnie zdanie promptu.
+  Kadr z przyciskami, napisem powitania, paskiem albo innym elementem interfejsu odpada bez dyskusji (kontrola rogów przed planszą).
 - **Ludzie:** tylko dorośli, twarz nierozpoznawalna (odwrócona, mała, w cieniu); żadnych prawdziwych osób ani znanych miejsc.
 - **Bez napisów i marek:** szyldy, tablice rejestracyjne, logo na ubraniach i butach — rozmyte albo poza kadrem; inaczej kadr odpada.
 - **Pora i pogoda w nazwie i w `kadry.json`:** `zima-<miejsce>` (jeden myślnik, bez cyfr), `pora_dnia` `dzien` albo `zmrok` (zimą zmrok
