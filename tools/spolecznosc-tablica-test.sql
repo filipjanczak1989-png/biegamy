@@ -48,6 +48,7 @@ declare
   v uuid; a uuid; b uuid; c uuid; d uuid; v_u uuid; a_u uuid; b_u uuid; c_u uuid; d_u uuid;
   bo uuid; bs uuid; nr int; r1 jsonb; r2 jsonb; r3 jsonb; e jsonb; tekst text; t timestamptz; przed timestamptz; pk text; strony int := 0;
   klucze text[] := '{}'; poprz timestamptz; oczek text; nr_s int; g_s int; p oid := to_regprocedure('public.spolecznosc_tablica(timestamptz, text, integer, text)');
+  ma_ja boolean := false;
   POLA_TRENING constant text := 'awatar,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,typ';
   POLA_BIEG constant text := 'awatar,bieg,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,slug';
   POLA_ODZNAKI constant text := 'awatar,brawa,id,ile,imie,kiedy,klucz,miasto,moje,odznaki,rodzaj';
@@ -63,6 +64,11 @@ begin
   if coalesce(array_length(ids, 1), 0) < 5 then raise exception 'FAIL 0: za mało kont bez zapisu na bieg'; end if;
   v := ids[1]; a := ids[2]; b := ids[3]; c := ids[4]; d := ids[5];
   v_u := uids[1]; a_u := uids[2]; b_u := uids[3]; c_u := uids[4]; d_u := uids[5];
+  /* Konta testowe to prawdziwe konta: ich PRAWDZIWE odznaki z ostatnich dni nie mogą mieszać się z odznakami testu (1.12.2026 test padał na 4a,
+     choć funkcja działała poprawnie; ta sama klasa co 8a w teście kafla). Usunięcie w tej samej wycofywanej transakcji: w bazie nic nie znika. */
+  delete from public.achievements where athlete_id = any (ids) and earned_at > now() - interval '8 days';
+  /* dwie wersje funkcji: sprzed 20261242 (własnych wpisów nie ma) i po niej (własne są, z polem ja = true) */
+  ma_ja := position('''ja'',' in pg_get_functiondef('public.spolecznosc_tablica(timestamp with time zone, text, integer, text)'::regprocedure)) > 0;
   select bg.id into bo from public.akcja_biegi bg join public.akcje ak on ak.slug = bg.akcja_slug
    where bg.status <> 'szkic' and ak.testowa is not true order by bg.dzien_od desc limit 1;
   select bg.id into bs from public.akcja_biegi bg left join public.akcje ak on ak.slug = bg.akcja_slug
@@ -132,7 +138,16 @@ begin
   if r2->0->>'typ' <> 'Wybieganie' or (r2->0->>'km')::numeric <> 8.2 or (r2->0->>'kiedy')::timestamptz <> now() - interval '2 seconds' then raise exception 'FAIL 1b: %', r2->0; end if;
   if r2->1->>'typ' <> 'Siłownia' or jsonb_typeof(r2->1->'km') <> 'null' then raise exception 'FAIL 1c: siłownia bez km: %', r2->1; end if;
   if jsonb_array_length(pg_temp.spt_ich(r1, c)) <> 0 then raise exception 'FAIL 1d: prywatny C na tablicy'; end if;
-  if jsonb_array_length(pg_temp.spt_ich(r1, v)) <> 0 then raise exception 'FAIL 1e: V widzi siebie'; end if;
+  if not ma_ja then
+    if jsonb_array_length(pg_temp.spt_ich(r1, v)) <> 0 then raise exception 'FAIL 1e: V widzi siebie (wersja sprzed 20261242)'; end if;
+  else
+    if jsonb_array_length(pg_temp.spt_ich(r1, v, 'trening')) is distinct from 1 then raise exception 'FAIL 1e: V (profil publiczny) nie widzi własnego treningu: %', pg_temp.spt_ich(r1, v); end if;
+    if (pg_temp.spt_ich(r1, v, 'trening')->0->>'ja')::boolean is distinct from true then raise exception 'FAIL 1e2: własny wpis bez ja = true'; end if;
+    if exists (select 1 from jsonb_array_elements(r1->'zdarzenia') x where (x->>'id')::uuid is distinct from v and (x->>'ja')::boolean is distinct from false) then raise exception 'FAIL 1e3: cudzy wpis z ja innym niż false'; end if;
+    if (pg_temp.spt_ich(pg_temp.spt_jako(a_u), v, 'trening')->0->>'ja')::boolean is distinct from false then raise exception 'FAIL 1e4: dla A wpis V oznaczony jako własny'; end if;
+    if jsonb_array_length(pg_temp.spt_ich(pg_temp.spt_jako(c_u), c)) is distinct from 0 then raise exception 'FAIL 1e5: prywatny C widzi siebie na tablicy (własne tylko przy profilu publicznym)'; end if;
+    if jsonb_array_length(pg_temp.spt_ich(pg_temp.spt_jako(v_u, null, null, 20, 'obserwowani'), v)) is distinct from 0 then raise exception 'FAIL 1e6: własne wpisy w zakresie „obserwowani”'; end if;
+  end if;
   if jsonb_array_length(pg_temp.spt_ich(pg_temp.spt_jako(a_u), v, 'trening')) <> 1 then raise exception 'FAIL 1f: dla A trening V (publiczny) powinien być'; end if;
   if (pg_temp.spt_ich(r1, d, 'trening')->0->>'imie') <> 'Zawodnik' or jsonb_typeof(pg_temp.spt_ich(r1, d, 'trening')->0->'miasto') <> 'null' then raise exception 'FAIL 1g: krótkie imię D albo puste miasto'; end if;
   if (pg_temp.spt_ich(r1, b, 'trening')->0->>'imie') <> 'Zawodnik' then raise exception 'FAIL 1h: adres w imieniu B nie zamieniony'; end if;
@@ -147,12 +162,12 @@ begin
   if pg_temp.spt_klucze(r1) <> 'dalej,dla_ciebie,tydzien,zdarzenia' then raise exception 'FAIL 2a: pola wyniku %', pg_temp.spt_klucze(r1); end if;
   for e in select x from jsonb_array_elements(r1->'zdarzenia') x loop
     select case e->>'rodzaj' when 'trening' then POLA_TRENING when 'zapis' then POLA_BIEG when 'ukonczenie' then POLA_BIEG when 'odznaki' then POLA_ODZNAKI end into oczek;
-    if pg_temp.spt_klucze(e) is distinct from oczek then
+    if pg_temp.spt_klucze(e - 'ja') is distinct from oczek or (ma_ja and not (e ? 'ja')) then
       raise exception 'FAIL 2b: zdarzenie % ma pola %', e->>'rodzaj', pg_temp.spt_klucze(e); end if;
     if position('@' in coalesce(e->>'imie', '@')) > 0 then raise exception 'FAIL 2c: imię z adresem albo puste'; end if;
   end loop;
   tekst := r1::text;
-  if tekst ~* '(Testowa|Kowal|przyklad|Cichy|Ukryte|Widz|Rejestrka|Dzieciak|Organizatorka)' then
+  if tekst ~* (case when ma_ja then '(Testowa|Kowal|przyklad|Cichy|Ukryte|Testowy|Rejestrka|Dzieciak|Organizatorka)' else '(Testowa|Kowal|przyklad|Cichy|Ukryte|Widz|Rejestrka|Dzieciak|Organizatorka)' end) then
     raise exception 'FAIL 2d: w wyniku jest nazwisko, adres, profil prywatny albo własny, imię z zapisu, dziecka albo wpis organizatora'; end if;
   if exists (select 1 from (select jsonb_object_keys(r1) k
                              union all select jsonb_object_keys(x) from jsonb_array_elements(r1->'zdarzenia') x
@@ -175,7 +190,8 @@ begin
   n := n + 4;
 
   -- 4. odznaki: jeden wiersz na osobę i dobę; bez sponsora, Pioniera i biegu; starsza doba osobno
-  r2 := pg_temp.spt_ich(r1, a, 'odznaki');
+  /* tylko wiersz dzisiejszy: to, czy pierwsza strona (50 zdarzeń) sięga do odznaki sprzed 2 dni, zależy od ruchu w bazie (1.12.2026: sięgała, test padał) */
+  select coalesce(jsonb_agg(x), '[]'::jsonb) into r2 from jsonb_array_elements(pg_temp.spt_ich(r1, a, 'odznaki')) x where (x->>'kiedy')::timestamptz > now() - interval '1 minute';
   if jsonb_array_length(r2) <> 1 or (r2->0->>'ile')::int <> 3 or r2->0->'odznaki' <> '["test_spt_a1", "test_spt_a2", "test_spt_a3"]'::jsonb
      or (r2->0->>'kiedy')::timestamptz <> now() - interval '10 seconds' then
     raise exception 'FAIL 4a: odznaki A dziś % (sponsor, Pionier albo bieg przeszły?)', r2; end if;

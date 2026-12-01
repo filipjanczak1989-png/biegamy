@@ -12,6 +12,10 @@ wytnij() { sed -e '/^begin;$/d' -e '/^commit;$/d' -e '/^notify pgrst/d' "$1"; }
 { echo 'begin isolation level repeatable read;'
   if [ "${SPT_Z_MIGRACJA:-0}" = "1" ]; then wytnij supabase/migrations/20261236_spolecznosc_brawa.sql; fi
   if [ "${SPT_Z_WYCOFANIEM:-0}" = "1" ]; then wytnij supabase/migrations/20261236_WYCOFANIE_spolecznosc_brawa.sql; fi
+  # SPT_Z_WLASNE=1 dokłada niewdrożoną migrację 20261242 (własne wpisy, pole ja); SPT_Z_WLASNE_WYCOFANIE=1 dokłada po niej jej WYCOFANIE
+  # (test ma wtedy przejść jak na wersji sprzed migracji, a samo wycofanie sprawdza, że funkcja wróciła co do znaku)
+  if [ "${SPT_Z_WLASNE:-0}" = "1" ]; then wytnij supabase/migrations/20261242_spolecznosc_tablica_wlasne.sql; fi
+  if [ "${SPT_Z_WLASNE_WYCOFANIE:-0}" = "1" ]; then wytnij supabase/migrations/20261242_WYCOFANIE_spolecznosc_tablica_wlasne.sql; fi
   cat tools/spolecznosc-tablica-test.sql
   echo 'rollback;'; } > "$TMP"
 OUT="$(supabase db query --linked --workdir "${BM_SB_WORKDIR:-$HOME/.cache/sb-audit}" -o json -f "$TMP" 2>&1 || true)"

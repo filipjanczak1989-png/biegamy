@@ -240,6 +240,8 @@
     "#spol-nowa .sp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:68px}" +
     "#spol-nowa .sp-brawo{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-6px -4px -8px 0;padding:0 4px;border:0;background:none;cursor:pointer}" +
     "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1px var(--bmb-cichy);color:var(--bmb-tekst);font:700 13px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-ty{flex:none;align-self:center;padding:2px 7px;border-radius:9px;background:var(--bmb-akcent);color:var(--bmb-tlo);font:700 11px/1.2 'DM Sans',sans-serif;letter-spacing:.02em}" +
+    "#spol-nowa .sp-brawo-sam{cursor:default}" +
     "#spol-nowa .sp-brawo-z{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;font-size:16px;line-height:1}" +
     "#spol-nowa .sp-brawo-i{display:block;width:22px;height:22px}" +
     "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent);box-shadow:none;color:var(--bmb-tlo)}" +
@@ -365,6 +367,8 @@
     if (RE_UUID.test(String(e.id || ""))) { var osoba = el("a", "sp-osoba"); osoba.setAttribute("href", "profil.html?id=" + encodeURIComponent(String(e.id))); osoba.setAttribute("tabindex", "-1"); osoba.setAttribute("aria-hidden", "true"); osoba.appendChild(av); li.appendChild(osoba); }
     else li.appendChild(av);
     g.appendChild(imie(e.id, e.imie));
+    /* blizna-460: własny wpis (baza: ja = true) ma znaczek „Ty”; czytnik słyszy „to Ty” zaraz po imieniu */
+    if (e.ja === true) { li.setAttribute("data-ja", "1"); var ty = el("span", "sp-ty", "Ty"); ty.setAttribute("aria-label", "to Ty"); g.appendChild(d.createTextNode(" ")); g.appendChild(ty); }
     if (o.ikona) co.appendChild(ikona(o.ikona));
     co.appendChild(d.createTextNode(o.tekst));
     g.appendChild(d.createTextNode(" ")); g.appendChild(co); t.appendChild(g);   /* spacja dla czytników ekranu; w układzie flex jej nie widać */
@@ -434,6 +438,13 @@
     ikona.setAttribute("srcset", STYL_B.GRAFIKI + "brawo-44.webp 1x, " + STYL_B.GRAFIKI + "brawo-88.webp 2x");
     ikona.addEventListener("error", function () { dlonie.textContent = "\uD83D\uDC4F"; });
     dlonie.appendChild(ikona);
+    /* blizna-460: sobie braw się nie daje. Przy własnym wpisie zamiast przycisku jest sama liczba braw od innych (zero = nic). */
+    if (e.ja === true) {
+      var ileMoich = Math.max(0, Math.floor(Number(e.brawa) || 0)); if (!ileMoich) return null;
+      var sam = el("span", "sp-brawo sp-brawo-sam"); sam.setAttribute("role", "img"); sam.setAttribute("aria-label", "Brawa od innych: " + ileMoich);
+      dlonie.setAttribute("aria-hidden", "true"); licznik.textContent = String(ileMoich); licznik.setAttribute("aria-hidden", "true");
+      znaczek.appendChild(dlonie); znaczek.appendChild(licznik); sam.appendChild(znaczek); return sam;
+    }
     b.setAttribute("type", "button"); dlonie.setAttribute("aria-hidden", "true");
     znaczek.appendChild(dlonie); znaczek.appendChild(licznik); b.appendChild(znaczek);
     var ustaw = function () {
