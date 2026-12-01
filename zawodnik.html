@@ -15036,10 +15036,19 @@ async function _checkBadgeRules(logs, ctx) {
   if (maxStreak >= 30) awardBadge('bez_dnia_przerwy');
 
   // SEZONOWE
-  const month = now.getMonth();
-  if (month === 11 || month === 0) { awardBadge('swiateczny'); awardBadge('zimowy_wojownik'); }
-  if (month >= 5 && month <= 7) awardBadge('letnia_forma');
-  if (now.getMonth() === 0 && now.getDate() === 1) awardBadge('nowy_rok');
+  /* blizna-432 (1.12.2026): do dziś te cztery odznaki dawało samo WEJŚCIE do aplikacji w danym miesiącu (dniu), bez treningu —
+     1.12 do 10:23 dostało je 13 kont, z czego 11 bez żadnego treningu w grudniu. Teraz: dopiero trening z datą w okresie odznaki
+     (doba warszawska, jak pozostałe odznaki kalendarzowe: dzien_kobiet, swiety_mikolaj). Przyznanych nie odbieramy.
+       swiateczny      „Trening w Święta”   → trening 24, 25 albo 26 grudnia
+       zimowy_wojownik „Trening zimą”       → trening w grudniu, styczniu albo lutym
+       letnia_forma    „Trening w lecie”    → trening w czerwcu, lipcu albo sierpniu
+       nowy_rok        „Trening 1 stycznia” → trening 1 stycznia */
+  const _mmdd = logs.map(l => String(window._dzienWaw(l.logged_at)).slice(5));   // 'MM-DD' doby warszawskiej
+  const _wMies = (lista) => _mmdd.some(x => lista.indexOf(x.slice(0, 2)) >= 0);
+  if (_mmdd.some(x => x >= '12-24' && x <= '12-26')) awardBadge('swiateczny');
+  if (_wMies(['12', '01', '02'])) awardBadge('zimowy_wojownik');
+  if (_wMies(['06', '07', '08'])) awardBadge('letnia_forma');
+  if (_mmdd.indexOf('01-01') >= 0) awardBadge('nowy_rok');
 
   // CHALLANGE
   if (maxStreak >= 7)  awardBadge('7_dni_challenge');
