@@ -1,8 +1,8 @@
 // WYZWANIA dla funkcji Edge (Deno) — KOPIA bloku `window.WYZWANIA` z sb.js (przeglądarka, zwykły skrypt bez modułów).
 // sb.js jest źródłem; tę kopię pilnuje tests/blizna-64-okienko-narzedzia.test.js (te same losowe logi → ten sam postęp
 // w obu kopiach). Zmiana w sb.js bez zmiany tutaj = czerwony test. Wzorzec jak reguly-treningow.mjs (bramka-reguly).
-// Wygenerowane 1.11.2026 z sb.js; jedyna różnica: isRunType z _shared/reguly-treningow.mjs zamiast window.isRunType.
-import { isRunType } from "./reguly-treningow.mjs";
+// Wygenerowane 1.11.2026 z sb.js; jedyna różnica: isRunType i rodzajBiegu z _shared/reguly-treningow.mjs zamiast window.*.
+import { isRunType, rodzajBiegu } from "./reguly-treningow.mjs";
 
     const WEEKLY = [
 
@@ -81,7 +81,9 @@ import { isRunType } from "./reguly-treningow.mjs";
     var wknd = wl.filter(function(l){ var d = new Date(l.logged_at).getDay(); return d===6||d===0; }).length;
     /* „Dwa akcenty" liczy JEDNOSTKI JAKOSCIOWE, nie same tempowe: generator planu daje JEDEN akcent na tydzien
        i na przemian Tempo/Interwaly, wiec wyzwanie wymagajace dwoch TEMPOWYCH przeczylo planowi. */
-    var wJakosc = wl.filter(function(l){ return l.training_type==='Tempo' || l.training_type==='Interwały'; }).length;
+    /* blizna-436: rodzaj biegu ze wspólnej reguły (rodzajBiegu), nie z porównania napisu — jak w przyznawaniu odznak. */
+    var rodz = function(l){ return rodzajBiegu(l.training_type); };
+    var wJakosc = wl.filter(function(l){ var r = rodz(l); return r==='tempo' || r==='interwaly'; }).length;
     var wDays = Array.from(new Set(wl.map(function(l){ return l.logged_at.slice(0,10); }))).sort();
     /* Najwieksza przerwa miedzy dniami z treningiem — „bez_skipa" mierzy REGULARNOSC, nie sume dni. */
     var wLuka = 0;
@@ -105,8 +107,8 @@ import { isRunType } from "./reguly-treningow.mjs";
          niz 2 dni trzyma postep pod progiem. */
       if (ch.kind==='altdays')  return wLuka <= 2 ? wDays.length : Math.min(wDays.length, ch.target - 1);
       if (ch.kind==='mix') {
-        var types = new Set(wl.map(function(l){ return l.training_type; }));
-        return [types.has('Spokojny'),types.has('Tempo'),types.has('Interwały')].filter(Boolean).length;
+        var types = new Set(wl.map(rodz));
+        return [types.has('spokojny'),types.has('tempo'),types.has('interwaly')].filter(Boolean).length;
       }
       return 0;
     }

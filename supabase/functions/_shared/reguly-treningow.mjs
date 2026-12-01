@@ -24,6 +24,17 @@ export function isRunType(t) {
   return RUN_TYPES.has(String(t || '').toLowerCase().trim());
 }
 
+/** Rodzaj biegu do reguł odznak i wyzwań: 'spokojny' | 'tempo' | 'interwaly' | 'inny' | null (nie bieg). Kopia `window.rodzajBiegu`
+ *  z przeglądarki; zgodność obu kopii pilnuje tests/blizna-436. „Bieg spokojny” i „spokojny” to ten sam rodzaj co „Spokojny”. */
+export function rodzajBiegu(t) {
+    var n = String(t || '').toLowerCase().trim();
+    if (!RUN_TYPES.has(n)) return null;
+    if (n === 'spokojny' || n === 'bieg spokojny') return 'spokojny';
+    if (n === 'tempo') return 'tempo';
+    if (n === 'interwały') return 'interwaly';
+    return 'inny';
+}
+
 /** Waga wysiłku per typ. ⚠️ Nieznany typ → 1.5 (jak w `sb.js:formaTRIMP`). */
 export const FORMA_EFFORT_FACTORS = {
   'odpoczynek': 0, 'regeneracja': 1.0, 'spacer': 0.5, 'rower': 1.0,

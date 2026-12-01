@@ -15034,8 +15034,13 @@ async function _checkBadgeRules(logs, ctx) {
   });
 
   // PERFORMANCE
-  const tempoCount = logs.filter(l => l.training_type === 'Tempo').length;
-  const intCount   = logs.filter(l => l.training_type === 'Interwały').length;
+  /* blizna-436: rodzaj biegu ze wspólnej reguły window.rodzajBiegu (jak karty wyzwań), nie z porównania napisu — „Bieg spokojny” i „spokojny”
+     to ten sam rodzaj co „Spokojny”. Do 1.12 „Mieszany ogień” ich nie liczył. */
+  /* Stara kopia wspólnego pliku klienta z pamięci podręcznej (bez rodzajBiegu): rodzaj nieznany = odznaki zależne od rodzaju poczekają
+     do następnego wejścia; pozostałe reguły idą dalej (bez wyjątku, który zatrzymałby wszystkie). */
+  const _rodz = (l) => (typeof window.rodzajBiegu === 'function' ? window.rodzajBiegu(l.training_type) : null);
+  const tempoCount = logs.filter(l => _rodz(l) === 'tempo').length;
+  const intCount   = logs.filter(l => _rodz(l) === 'interwaly').length;
   if (tempoCount >= 1) awardBadge('tempo_killer');
   if (intCount >= 5)   awardBadge('interwalowiec');
 
@@ -15065,8 +15070,8 @@ async function _checkBadgeRules(logs, ctx) {
   const weekKm   = weekLogs.reduce((s, l) => s + (window.isRunType(l.training_type) ? (parseFloat(l.distance_km) || 0) : 0), 0);
   const weekDays = new Set(weekLogs.map(l => window._dzienWaw(l.logged_at))).size;
   const wknd = weekLogs.filter(l => { const d = new Date(l.logged_at); return d.getDay()===6||d.getDay()===0; }).length;
-  const wkTempo = weekLogs.filter(l => l.training_type==='Tempo').length;
-  const wkInt   = weekLogs.filter(l => l.training_type==='Interwały').length;
+  const wkTempo = weekLogs.filter(l => _rodz(l) === 'tempo').length;
+  const wkInt   = weekLogs.filter(l => _rodz(l) === 'interwaly').length;
   /* Najdluzsza SERIA kolejnych dni i najwieksza PRZERWA w biezacym tygodniu.
      ⚠️ Nazwy z prefiksem `wk`, bo `maxPrzerwa` jest juz zajete nizej — tam
         liczy przerwe w CALEJ historii dla odznaki `po_kontuzji`. */
@@ -15091,7 +15096,7 @@ async function _checkBadgeRules(logs, ctx) {
      Zmierzone na calej historii: przy nowej regule kwalifikuje sie 12 zamiast 5. */
   if (wkTempo + wkInt >= 2)  awardBadge('szybki_tydzien');
   if (wkInt >= 2)            awardBadge('interwalowy_tydz');
-  if (wkTempo >= 1 && wkInt >= 1 && weekLogs.some(l=>l.training_type==='Spokojny')) awardBadge('mieszany_ogien');
+  if (wkTempo >= 1 && wkInt >= 1 && weekLogs.some(l => _rodz(l) === 'spokojny')) awardBadge('mieszany_ogien');
   if (weekKm >= 20)  awardBadge('20km_tydzien');
   if (weekKm >= 40)  awardBadge('40km_tydzien');
   if (weekKm >= 60)  awardBadge('60km_tydzien');
@@ -15248,7 +15253,7 @@ async function _checkBadgeRules(logs, ctx) {
   // setka_dokladna: dokładnie 100 km łącznie ±0.5
   if (Math.abs(total - 100) < 0.5) awardBadge('setka_dokladna');
   // easy_rider: 20 treningów typu "Spokojny"
-  const spokojnyCount = logs.filter(l => l.training_type === 'Spokojny' || l.training_type === 'Bieg spokojny').length;
+  const spokojnyCount = logs.filter(l => _rodz(l) === 'spokojny').length;
   if (spokojnyCount >= 20) awardBadge('easy_rider');
 
   /* ══ GRUPA A — reguły dopisane 12.08.2026 ══════════════════════════════════
@@ -15367,7 +15372,7 @@ async function _checkBadgeRules(logs, ctx) {
   // ── MISTRZ TEMPA: 5 treningów typu Tempo w JEDNYM miesiącu kalendarzowym ──
   const tempoMies = {};
   logs.forEach(l => {
-    if (l.training_type !== 'Tempo') return;
+    if (_rodz(l) !== 'tempo') return;
     const k = l.logged_at.slice(0, 7);
     tempoMies[k] = (tempoMies[k] || 0) + 1;
   });

@@ -2135,6 +2135,18 @@
   window.isRunType = function(t) {
     return window.RUN_TYPES.has((t || '').toLowerCase().trim());
   };
+  /* RODZAJ BIEGU do reguł odznak i wyzwań (blizna-436, 1.12.2026): 'spokojny' | 'tempo' | 'interwaly' | 'inny' | null (nie bieg).
+     Jedno miejsce zamiast porównań === 'Spokojny' rozsianych po regułach: „Bieg spokojny” (typ z wpisu ręcznego, 307 wpisów)
+     i „spokojny” małą literą nie liczyły się do „Mieszanego ognia”. Kopia dla funkcji Edge: _shared/reguly-treningow.mjs
+     (zgodność obu kopii pilnuje blizna-436). */
+  window.rodzajBiegu = function(t) {
+    var n = String(t || '').toLowerCase().trim();
+    if (!window.RUN_TYPES.has(n)) return null;
+    if (n === 'spokojny' || n === 'bieg spokojny') return 'spokojny';
+    if (n === 'tempo') return 'tempo';
+    if (n === 'interwały') return 'interwaly';
+    return 'inny';
+  };
 
   /* ⚠️ KADENCJA: intervals.icu oddaje RPM JEDNEJ NOGI, nie kroki na minutę.
      Zmierzone na produkcji 24.08.2026 — biegi (`type='Run'`, n=274) mają
@@ -7315,7 +7327,9 @@ window.WYZWANIA = (function(){
     var wknd = wl.filter(function(l){ var d = new Date(l.logged_at).getDay(); return d===6||d===0; }).length;
     /* „Dwa akcenty" liczy JEDNOSTKI JAKOSCIOWE, nie same tempowe: generator planu daje JEDEN akcent na tydzien
        i na przemian Tempo/Interwaly, wiec wyzwanie wymagajace dwoch TEMPOWYCH przeczylo planowi. */
-    var wJakosc = wl.filter(function(l){ return l.training_type==='Tempo' || l.training_type==='Interwały'; }).length;
+    /* blizna-436: rodzaj biegu ze wspólnej reguły (rodzajBiegu), nie z porównania napisu — jak w przyznawaniu odznak. */
+    var rodz = function(l){ return window.rodzajBiegu(l.training_type); };
+    var wJakosc = wl.filter(function(l){ var r = rodz(l); return r==='tempo' || r==='interwaly'; }).length;
     var wDays = Array.from(new Set(wl.map(function(l){ return l.logged_at.slice(0,10); }))).sort();
     /* Najwieksza przerwa miedzy dniami z treningiem — „bez_skipa" mierzy REGULARNOSC, nie sume dni. */
     var wLuka = 0;
@@ -7339,8 +7353,8 @@ window.WYZWANIA = (function(){
          niz 2 dni trzyma postep pod progiem. */
       if (ch.kind==='altdays')  return wLuka <= 2 ? wDays.length : Math.min(wDays.length, ch.target - 1);
       if (ch.kind==='mix') {
-        var types = new Set(wl.map(function(l){ return l.training_type; }));
-        return [types.has('Spokojny'),types.has('Tempo'),types.has('Interwały')].filter(Boolean).length;
+        var types = new Set(wl.map(rodz));
+        return [types.has('spokojny'),types.has('tempo'),types.has('interwaly')].filter(Boolean).length;
       }
       return 0;
     }
