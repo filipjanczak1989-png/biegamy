@@ -175,6 +175,12 @@
     "#dzis-nowy .dn-zd.dn-zd-wjazd{animation:dn-zd-wjazd .24s ease-out}@keyframes dn-zd-wjazd{from{max-height:0;margin-bottom:0;opacity:0}to{max-height:140px;margin-bottom:12px;opacity:1}}" +
     "#dzis-nowy .dn-moment{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border-radius:16px;border:1px solid rgba(255,122,69,.55);background:rgba(196,74,19,.14);color:#f5f3ef;font:600 15px/1.25 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
     "#dzis-nowy .dn-moment svg{flex:none;stroke:#ff7a45}#dzis-nowy .dn-moment span{flex:1;min-width:0}#dzis-nowy .dn-moment small{display:block;margin-top:2px;color:#bcb8b2;font:400 13px/1.3 'DM Sans',sans-serif}" +
+    /* pasek akcji (D-B paczka 5): cienki (44 px, cały jest celem dotyku), okienko z koparką w ramce A, postęp ulicy kreską 3 px przy dolnej krawędzi */
+    "#dzis-nowy .dn-ap{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 14px 8px 8px;box-sizing:border-box;border:1px solid #2a2a30;border-radius:14px;background:#16161b;color:#f5f3ef;font:400 13px/1.3 'DM Sans',sans-serif;text-align:left;cursor:pointer;overflow:hidden}" +
+    "#dzis-nowy .dn-ap-o{flex:none;display:block;width:40px;height:28px;overflow:hidden;border-radius:8px;background:#c9c8dd;box-shadow:0 0 0 1.5px #0f0f13,0 0 0 2.5px #f5f3ef}#dzis-nowy .dn-ap-o img{display:block;width:34px;height:24px;margin:2px auto 0;object-fit:contain}" +
+    "#dzis-nowy .dn-ap-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#bcb8b2}#dzis-nowy .dn-ap-t b{color:#f5f3ef;font-weight:600}" +
+    "#dzis-nowy .dn-ap>i{flex:none;font-style:normal;color:#ff7a45;font-size:18px;line-height:1}#dzis-nowy .dn-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:#2a2a30}#dzis-nowy .dn-ap-p i{display:block;height:100%;background:#e8561e}" +
+    "#dzis-nowy .dn-ap:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}#dzis-nowy .dn-ap:active{transform:scale(.99)}#dzis-nowy .dn-kafel[data-kafel=ulica]{scroll-margin-top:12px}#dzis-nowy .dn-kafel[data-kafel=ulica]:focus{outline:none}" +
     "#dzis-nowy .dn-moment i{flex:none;font-style:normal;color:#ff7a45;font-size:20px;line-height:1}#dzis-nowy .dn-moment:active{transform:scale(.99)}" +
     "#dzis-nowy .dn-naglowek.dn-kadr{position:relative;box-sizing:border-box;height:184px;margin:0 -16px 12px;padding:0 16px 14px;align-items:flex-end;overflow:hidden;border-radius:0 0 20px 20px;background-color:#1a1d22}" +
     "#dzis-nowy .dn-kadr > div{position:relative;z-index:1;min-width:0}#dzis-nowy .dn-kadr .dn-data{color:#f5f3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-data-m{letter-spacing:.1em}#dzis-nowy .dn-kadr .dn-data-s{letter-spacing:.02em}" +
@@ -469,6 +475,7 @@
       else if (co === "jp-pomin") { jpPomin(); }
       else if (co === "karta") { kartaKlik(t.getAttribute("data-log")); }
       else if (co === "moment") { var stary = d.getElementById("moment-baner"); if (stary && stary.click) stary.click(); zdarzenie(); }
+      else if (co === "do-ulicy") { doUlicy(); }
       else if (co === "ul-zwin") { ulicaZwin(true); }
       else if (co === "ul-rozwin") { ulicaZwin(false); }
       else if (co === "sp-profil") { var pid = String(t.getAttribute("data-id") || ""); if (RE_UUID.test(pid) && typeof w.openAthleteProfile === "function") w.openAthleteProfile(pid); }
@@ -511,13 +518,14 @@
   /** Czy stary kod (loadMomenty) odsłonił przycisk „Nowy moment!”: jest zatwierdzony, niepokazany moment. */
   function momentCzeka() { var b = d.getElementById("moment-baner"), ds = b && b.style ? String(b.style.display || "") : ""; return !!b && ds !== "" && ds !== "none"; }
   function wysokoscPaska(el) { try { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; return el.hidden || !r ? 0 : r.height + 12; } catch (e) { return 0; } }
-  /** Pasek zdarzenia pod nagłówkiem: jedna rzecz naraz. Kolejność: problem z zegarkiem (stary kod wstawia go do #watch-pasek-slot) → moment.
+  /** Pasek zdarzenia pod nagłówkiem: jedna rzecz naraz. Kolejność: problem z zegarkiem (stary kod wstawia go do #watch-pasek-slot) → moment → akcja (od blizna-449).
       „Jak poszło?” od 1.12 NIE stoi w pasku (było dwa razy: pasek i karta z minami): tylko w kaflu „Ostatni trening”, który na czas pytania stoi pod treningiem.
       Zmiana wysokości paska nie może szarpać ekranem: patrz komentarz na górze pliku. */
   function zdarzenie() {
     var el = czesc("zdarzenie"); if (!el) return;
     var org = d.getElementById("watch-pasek-slot"), html = org ? String(org.innerHTML || "").trim() : "";
     if (!html && momentCzeka()) html = MOMENT_HTML;
+    if (!html) html = pasekAkcjiHtml();   // D-B paczka 5: akcja ostatnia w kolejności
     if (el._dnHtml === html && el.hidden === !html) return;
     var przed = wysokoscPaska(el), dol = null, bylUkryty = !!el.hidden;
     try { if (el.getBoundingClientRect) dol = el.getBoundingClientRect().top; } catch (e) {}
@@ -749,13 +757,35 @@
   function kluczZwiniecia(dn) { return dane.uid ? "bm_akcja_ukryta_" + slugZwiniecia(dn) + "_" + dane.uid : ""; }
   function ulicaZwinieta(dn) { if (!kluczZwiniecia(dn)) return false; try { var v = w.localStorage.getItem(kluczZwiniecia(dn)); return v === "1" || v === "czeka"; } catch (e) { return false; } }
   function zapiszZwiniecie(dn, v) { if (!kluczZwiniecia(dn)) return; try { if (v) w.localStorage.setItem(kluczZwiniecia(dn), v); else w.localStorage.removeItem(kluczZwiniecia(dn)); } catch (e) {} }
-  function ulicaZwinietaHtml(d, koniec) {
-    var u = licznikUlicy(d), f = akcjaF("dopelniacz"), im = "";
+  /** „Kilometry dla <imię z bazy w dopełniaczu>” (akcja_licznik.imie przez BM_AKCJA.dopelniacz); bez imienia „Ulica · <nazwa z bazy>”. Zwinięty pasek i pasek akcji. */
+  function tytulUlicy(d) {
+    var f = akcjaF("dopelniacz"), im = "";
     try { im = f && typeof d.imie === "string" && d.imie.trim() ? String(f(d.imie.trim().slice(0, 40)) || "") : ""; } catch (e) { im = ""; }
-    var tytul = im ? "Kilometry dla " + im : "Ulica" + (d.nazwa ? " · " + String(d.nazwa) : "");
+    return im ? "Kilometry dla " + im : "Ulica" + (d.nazwa ? " · " + String(d.nazwa) : "");
+  }
+  function ulicaZwinietaHtml(d, koniec) {
+    var u = licznikUlicy(d), tytul = tytulUlicy(d);
     return '<button type="button" class="dn-ul-zw" data-dn="ul-rozwin" aria-expanded="false"><span class="dn-ul-zw-o" aria-hidden="true"><img src="assets/ulica/koparka.webp" alt="" width="62" height="43" loading="lazy" decoding="async"></span>' +
       '<span class="dn-ul-zw-t"><b>' + esc(tytul) + "</b><small>" + esc(koniec ? kmSuma(u.suma) + " km razem · akcja zakończona" : kmSuma(u.suma) + " km · " + u.pTekst) + "</small></span>" +
       '<span class="dn-ul-zw-r">Rozwiń' + ikonaSvg("rozwin") + "</span></button>";
+  }
+  /* PASEK AKCJI U GÓRY (D-B paczka 5, 1.12, blizna-449; polecenie Filipa 1.12): cienki pasek w miejscu zdarzeń pod nagłówkiem, OSTATNI w kolejności
+     (problem z zegarkiem → nowy moment → akcja), więc nigdy dwa paski naraz; wsuwa się i trzyma przewinięcie jak pozostałe (zdarzenie()). Dane z kafla
+     Ulica (akcja_licznik, który Dziś i tak pobiera): zero nowych zapytań. Dotknięcie przewija do kafla Ulica (płynnie; bez ruchu przy prefers-reduced-motion)
+     i przenosi tam fokus. Paska nie ma, gdy akcja się skończyła, kafel jest schowany albo zwinięty (zwinięcie = osoba chce mniej Ulicy na ekranie). */
+  function pasekAkcjiHtml() {
+    var o = ulicaOst, k = kafel("ulica");
+    if (!o || !o.dn || o.koniec || !k || k.hidden || ulicaZwinieta(o.dn)) return "";
+    var u = licznikUlicy(o.dn), t = tytulUlicy(o.dn), opis = t + ", " + kmSuma(u.suma) + " km, " + u.pTekst;
+    return '<button type="button" class="dn-ap" data-dn="do-ulicy" aria-label="' + esc("Przewiń do Ulicy: " + opis) + '"><span class="dn-ap-o" aria-hidden="true"><img src="assets/ulica/koparka.webp" alt="" width="34" height="24" decoding="async"></span>' +
+      '<span class="dn-ap-t"><b>' + esc(t) + "</b> · " + esc(kmSuma(u.suma)) + " km · " + esc(u.pTekst) + '</span><i aria-hidden="true">›</i>' +
+      '<span class="dn-ap-p" aria-hidden="true"><i style="width:' + u.p.toFixed(1) + '%"></i></span></button>';
+  }
+  function doUlicy() {
+    var k = kafel("ulica"); if (!k || k.hidden) return;
+    var bezRuchu = false; try { bezRuchu = !!(w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+    try { k.scrollIntoView({ behavior: bezRuchu ? "auto" : "smooth", block: "start" }); } catch (e) { try { k.scrollIntoView(true); } catch (e2) {} }
+    try { if (k.setAttribute && (!k.getAttribute || k.getAttribute("tabindex") == null)) k.setAttribute("tabindex", "-1"); if (k.focus) k.focus({ preventScroll: true }); } catch (e) {}
   }
   function ulicaZwin(zwin) {
     var o = ulicaOst; if (!o || !o.dn || !kluczZwiniecia(o.dn)) return;
@@ -1377,8 +1407,8 @@
   }
 
   function kafel(n) { var k = korzen(); return k && k.querySelector ? k.querySelector('[data-kafel="' + n + '"]') : null; }
-  function wpisz(n, html) { var el = kafel(n); if (!el) return; el.innerHTML = html; el.hidden = false; if (el.removeAttribute) el.removeAttribute("aria-busy"); if (powrot) kotwica(); }
-  function schowaj(n) { var el = kafel(n); if (el) { el.hidden = true; if (el.removeAttribute) el.removeAttribute("aria-busy"); if (powrot) kotwica(); } }
+  function wpisz(n, html) { var el = kafel(n); if (!el) return; el.innerHTML = html; el.hidden = false; if (el.removeAttribute) el.removeAttribute("aria-busy"); if (n === "ulica") zdarzenie(); if (powrot) kotwica(); }
+  function schowaj(n) { var el = kafel(n); if (el) { el.hidden = true; if (el.removeAttribute) el.removeAttribute("aria-busy"); if (n === "ulica") zdarzenie(); if (powrot) kotwica(); } }   // Ulica: pasek akcji u góry nadąża (blizna-449)
   function bladKafla(n, etykieta) { wpisz(n, gora(etykieta, "", null) + '<p class="dn-tekst">Nie udało się wczytać.</p><button type="button" class="dn-ponow" data-dn="ponow">Spróbuj ponownie</button>'); }
   /** Błąd danych: przy braku sieci telefon o tym wie i wpis do client_errors nic by nie dał. */
   function zglosDane(etap) { if (w.navigator && w.navigator.onLine === false) return; zglos(etap); }
@@ -1925,5 +1955,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

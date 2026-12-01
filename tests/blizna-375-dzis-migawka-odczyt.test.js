@@ -64,12 +64,12 @@ test('(4) „Jak poszło?” bez sieci się nie pokazuje (ani blok, ani pasek na
   const czeka = [wpis('l1', 5), wpis('l2', 30, { feel: 'good' })];
   const s = await bezSieci(await zSiecia({ wpisy: czeka }), { wpisy: czeka });
   assert.match(s.kafel('ostatni').innerHTML, /<b>10,0<small>km/); assert.doesNotMatch(s.kafel('ostatni').innerHTML, /dn-jp/, 'odczucia nie dałoby się zapisać');
-  assert.equal(s.cz('zdarzenie').hidden, true);
+  assert.doesNotMatch(s.cz('zdarzenie').innerHTML, /dn-jp|data-dn="jp"|Jak poszło/);   // od blizna-449 w pasku może stać pasek akcji (Ulica z telefonu), nigdy „Jak poszło?”
   // powrót sieci
   const przed = s.zapytania.length;
   s.st.online = true; s.st.awaria = {}; assert.equal(s.sluchacze.online.length, 1); s.sluchacze.online[0](); await s.doKonca();
   assert.ok(s.zapytania.length > przed, 'zdarzenie „online” wczytuje dane od nowa');
-  assert.match(s.kafel('ostatni').innerHTML, /class="dn-jp" data-dn="jp"/); assert.equal(s.cz('zdarzenie').hidden, true, 'od blizna-434 „Jak poszło?” tylko w kaflu, nie w pasku');
+  assert.match(s.kafel('ostatni').innerHTML, /class="dn-jp" data-dn="jp"/); assert.doesNotMatch(s.cz('zdarzenie').innerHTML, /dn-jp|data-dn="jp"|Jak poszło/, 'od blizna-434 „Jak poszło?” tylko w kaflu, nie w pasku (od blizna-449 w pasku stoi akcja)');
   assert.equal(s.pasekOffline(), null, 'pasek „Offline” znika po pierwszym udanym odczycie');
   assert.equal(s.migawka().czesci.dzisNowe.ts, TERAZ + H);
   const ile = s.zapytania.length; s.sluchacze.online[0](); await s.doKonca();

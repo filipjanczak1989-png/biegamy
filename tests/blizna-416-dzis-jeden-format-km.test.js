@@ -51,7 +51,7 @@ test('(4) na ekranie: pojedyncze treningi i sumy dnia z jednym miejscem, sumy ty
   const cele = [...trening.matchAll(/<span class="dn-cel">[\s\S]*?<\/span><\/span>/g)].map((m) => m[0]).join('');   // opis trenera („Rozgrzewka 2 km…”) to wolny tekst
   for (const [nazwa, h] of [['ostatni', ostatni], ['lista', lista], ['trening (cel)', cele]])
     for (const x of liczbyPrzedKm(h)) assert.match(x, /^\d{1,3}( \d{3})*,\d$/, nazwa + ': pojedynczy trening ma jedno miejsce po przecinku: ' + x);
-  assert.equal(s.cz('zdarzenie').innerHTML, '', 'od blizna-434 „Jak poszło?” nie stoi w pasku (format jego opisu pilnuje blizna-371 (1) w kaflu)');
+  assert.doesNotMatch(s.cz('zdarzenie').innerHTML, /dn-jp|data-dn="jp"|Jak poszło/, 'od blizna-434 „Jak poszło?” nie stoi w pasku (format jego opisu pilnuje blizna-371 (1) w kaflu; od blizna-449 w pasku stoi akcja)');
   /* decyzja Filipa 27.11: suma DNIA (słupek, „Dziś: … km”, opis dla czytnika) jak pojedynczy trening; sumy tygodnia i cele (także plan dnia) bez miejsc */
   const tydzien = s.kafel('tydzien').innerHTML, linia = s.cz('tydzien-linia').innerHTML;
   const tydzienLiczby = (/<div class="dn-ty-g">[\s\S]*?<img class="dn-stan-i"/.exec(tydzien) || [''])[0];   // od blizna-439 sumy tygodnia: duża liczba („z 8 km”) i porównanie z zeszłym tygodniem

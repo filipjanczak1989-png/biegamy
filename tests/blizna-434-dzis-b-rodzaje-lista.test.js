@@ -173,7 +173,8 @@ test('(9) „Jak poszło?” w jednym miejscu: pasek pusty, kafel „Ostatni tre
   const czeka = strona({ wpisy: [wpis('l1', 5, { feel: null }), wpis('l2', 30, { feel: 'good' })] }), r = uklad(czeka); czeka.B.start(); await czeka.doKonca();
   assert.match(czeka.kafel('ostatni').innerHTML, /class="dn-jp" data-dn="jp"/);
   assert.deepEqual(r.ruchy, [['ostatni', 'ulica']], 'jeden ruch: przed Ulicę, czyli zaraz pod trening');
-  assert.equal(czeka.cz('zdarzenie').hidden, true); assert.equal(czeka.cz('zdarzenie').innerHTML, '');
+  assert.doesNotMatch(czeka.cz('zdarzenie').innerHTML, /dn-jp|data-dn="jp"|Jak poszło/);   // od blizna-449 w pasku stoi akcja (data-dn="do-ulicy"), nigdy „Jak poszło?”
+  assert.match(czeka.cz('zdarzenie').innerHTML, /^<button type="button" class="dn-ap" data-dn="do-ulicy"/);
   czeka.B.wczytaj(true); await czeka.doKonca(); assert.equal(r.ruchy.length, 1, 'już stoi pod treningiem: drugi raz nie ruszamy');
   const bez = strona(), rb = uklad(bez); bez.B.start(); await bez.doKonca();
   assert.doesNotMatch(bez.kafel('ostatni').innerHTML, /dn-jp"/); assert.deepEqual(rb.ruchy, [], 'bez pytania kafel stoi na swoim miejscu');
