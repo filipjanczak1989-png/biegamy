@@ -131,15 +131,17 @@ test('(5) puste stany i koniec listy mają swoją ilustrację; błąd bez ilustr
 
 test('(6) grafiki stylu B: komplet w assets/ui/spolecznosc, WebP w limitach wagi, każdy plik użyty, każdy użyty istnieje', () => {
   const LIMITY = { 'naglowek.webp': 70000, 'tlo-komputer.webp': 150000, 'pusty-treningi.webp': 12000, 'pusty-obserwowani.webp': 12000, 'koniec.webp': 12000, 'brak-sieci.webp': 12000,
-    'rodzaj-bieg.webp': 3000, 'rodzaj-spacer.webp': 3000, 'rodzaj-rower.webp': 3000, 'rodzaj-silownia.webp': 3000, 'rodzaj-plywanie.webp': 3000, 'rodzaj-inne.webp': 3000 };
+    'rodzaj-bieg.webp': 3000, 'rodzaj-spacer.webp': 3000, 'rodzaj-rower.webp': 3000, 'rodzaj-silownia.webp': 3000, 'rodzaj-plywanie.webp': 3000, 'rodzaj-inne.webp': 3000,
+    // pasy pejzażu w nagłówkach dni (S-B5, blizna-442): 390×78 i 780×156
+    'pas-dzien-390.webp': 8000, 'pas-zmierzch-390.webp': 8000, 'pas-noc-390.webp': 8000, 'pas-snieg-390.webp': 8000, 'pas-dzien-780.webp': 20000, 'pas-zmierzch-780.webp': 20000, 'pas-noc-780.webp': 20000, 'pas-snieg-780.webp': 20000 };
   const pliki = fs.readdirSync(path.join(KORZEN, GRAFIKI)).sort();
   assert.deepEqual(pliki, Object.keys(LIMITY).sort(), 'komplet bez sierot');
   let razem = 0;
   for (const [f, limit] of Object.entries(LIMITY)) { const n = webp(GRAFIKI + '/' + f); assert.ok(n > 0, f + ': WebP'); assert.ok(n <= limit, f + ': ' + n + ' B > ' + limit); razem += n; }
-  assert.ok(razem <= 200000, 'cały zestaw ' + razem + ' B');
+  assert.ok(razem <= 280000, 'cały zestaw ' + razem + ' B');   // 200 kB + 8 pasów pejzażu (S-B5); naraz ładuje się najwyżej kilka
   const kod = MODUL + ZAW;
   // sześć starych ikon rodzaj-*.webp zostaje w repo nieużywane (decyzja 1.12: nie kasujemy); od blizna-441 tablica bierze assets/ui/rodzaje/
-  for (const f of pliki) assert.ok(/^rodzaj-/.test(f) ? !kod.includes(f) : kod.includes(f) || kod.includes('"' + f.replace('.webp', '') + '"'), /^rodzaj-/.test(f) ? 'stara ikona znów w użyciu: ' + f : 'plik bez użycia: ' + f);
+  for (const f of pliki) assert.ok(/^pas-/.test(f) ? MODUL.includes('adres = STYL_B.GRAFIKI + "pas-" + pas') : /^rodzaj-/.test(f) ? !kod.includes(f) : kod.includes(f) || kod.includes('"' + f.replace('.webp', '') + '"'), /^rodzaj-/.test(f) ? 'stara ikona znów w użyciu: ' + f : 'plik bez użycia: ' + f);
   for (const m of kod.matchAll(/assets\/ui\/spolecznosc\/([a-z0-9-]+\.webp)/g)) assert.ok(pliki.includes(m[1]), 'użyty plik nie istnieje: ' + m[1]);
 });
 

@@ -209,6 +209,13 @@
     "#spol-nowa .sp-wiersze{list-style:none;margin:0;padding:0}" +
     "#spol-nowa .sp-w{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--bmb-kreska)}" +
     "#spol-nowa .sp-w:first-child{border-top:0}" +
+    "#spol-nowa .sp-dzien{margin:0 0 var(--bmb-odstep)}" +
+    "#spol-nowa .sp-dzien-n{position:relative;display:block;height:72px;margin:0 0 8px;border-radius:16px;overflow:hidden;background:var(--bmb-tlo)}" +
+    "#spol-nowa .sp-pas-o{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}" +
+    "#spol-nowa .sp-pas-c{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(15,15,19,.82) 0%,rgba(15,15,19,.82) 50%,rgba(15,15,19,0) 85%)}" +
+    "#spol-nowa .sp-pas-t{position:absolute;left:14px;right:14px;bottom:10px;color:var(--bmb-mocny)}" +
+    "#spol-nowa .sp-dzien .sp-w{min-height:72px;margin:0 0 8px;padding:12px 14px;border-top:0;border-radius:18px}" +
+    "#spol-nowa .sp-dzien .sp-w:last-child{margin-bottom:0}" +
     "#spol-nowa .sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
     "#spol-nowa .sp-tydz .bmb-liczba{font-size:44px}" +
@@ -223,15 +230,14 @@
     "#spol-nowa .sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}" +
     "#spol-nowa .sp-odz img{flex:none;width:36px;height:36px}" +
     "#spol-nowa .sp-odz span{color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
-    "#spol-nowa .sp-m{margin:2px 0 0;color:var(--bmb-cichy);font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#spol-nowa .sp-m{margin:2px 0 0;color:var(--bmb-cichy);font:400 12px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}" +
     "#spol-nowa .sp-ilu{flex:none;display:block;width:44px;height:44px;border-radius:12px;background:var(--bmb-tlo)}" +
     "#spol-nowa .sp-p{flex:none;min-width:68px;white-space:nowrap;text-align:right}" +
     "#spol-nowa .sp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:68px}" +
     "#spol-nowa .sp-brawo{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-6px -4px -8px 0;padding:0 4px;border:0;background:none;cursor:pointer}" +
-    "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 9px;border-radius:14px;background:var(--bmb-kreska);color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
-    "#spol-nowa .sp-brawo-z{filter:grayscale(1);opacity:.8}" +
-    "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent-tlo);color:var(--bmb-mocny);box-shadow:inset 0 0 0 1px var(--bmb-akcent)}" +
-    "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-z{filter:none;opacity:1}" +
+    "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1px var(--bmb-cichy);color:var(--bmb-tekst);font:700 13px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-brawo-z{font-size:16px;line-height:1}" +
+    "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent);box-shadow:none;color:var(--bmb-tlo)}" +
     "#spol-nowa .sp-av-b{background:var(--bmb-kreska);font-size:18px}" +
     "@media (prefers-reduced-motion:no-preference){#spol-nowa .sp-brawo:active .sp-brawo-c{transform:scale(1.1)}}" +
     "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
@@ -319,6 +325,29 @@
     if (zPonowieniem) { var p = el("button", "bmb-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); }); t.appendChild(p); }
     if (doZnajdz) { var z = el("button", "bmb-link", "Znajdź ludzi ›"); z.setAttribute("type", "button"); z.addEventListener("click", function () { if (typeof w.switchSocialTab === "function") w.switchSocialTab("find"); }); t.appendChild(z); }
     k.appendChild(t); c.lista.appendChild(k);
+  }
+
+  /* ── pasy pejzażu w nagłówkach dni (S-B5, blizna-442) ──────────────────────────────────────
+     Wąski pas zimowego pejzażu (72 px) pod etykietą dnia. Wybór bez żadnego zapytania:
+       „Dziś”    = pora dnia teraz: dzień do zmroku, potem noc; śnieg tylko, gdy pogoda jest JUŻ w pamięci strony i mówi o śniegu;
+       „Wczoraj” = zmierzch; starsze dni = noc.
+     Granica zmroku to kopia tabeli ZMROK z js/dzis-nowy.mjs (stała dla pory roku). Etykieta leży na cieniu od lewej: kontrast z najgorszym
+     pikselem każdego pasa co najmniej 4,5:1 (zmierzone 1.12: 5,6:1 przy cieniu .82). Wysokość stała, więc układ nie skacze przy wczytaniu. */
+  var PAS_ZMROK = { zima: [16, 7], wiosna: [19, 6], lato: [21, 5], jesien: [18, 6] };
+  function pasPoraRoku(t) { var m = t.getMonth(); return m === 11 || m <= 1 ? "zima" : m <= 4 ? "wiosna" : m <= 7 ? "lato" : "jesien"; }
+  function pasDnia(kluczGrupy, teraz) {
+    var wcz = new Date(teraz.getFullYear(), teraz.getMonth(), teraz.getDate() - 1);
+    if (kluczGrupy === kluczDnia(wcz)) return "zmierzch";
+    if (kluczGrupy !== kluczDnia(teraz)) return "noc";
+    try { var D = w.BM_DZIS; if (D && typeof D.pogodaKadru === "function" && D.pogodaKadru(teraz) === "snieg") return "snieg"; } catch (e) {}
+    var z = PAS_ZMROK[pasPoraRoku(teraz)], h = teraz.getHours();
+    return h >= z[0] || h < z[1] ? "noc" : "dzien";
+  }
+  function naglowekDnia(tekst, pas) {
+    var h = el("h2", "bmb-etykieta sp-dzien-n"), adres = STYL_B.GRAFIKI + "pas-" + pas, o = obraz(adres + "-390.webp", 390, "sp-pas-o"), c = el("span", "sp-pas-c");
+    o.setAttribute("height", "78"); o.setAttribute("srcset", adres + "-390.webp 1x, " + adres + "-780.webp 2x"); c.setAttribute("aria-hidden", "true");
+    h.appendChild(o); h.appendChild(c); h.appendChild(el("span", "sp-pas-t", tekst));
+    return h;
   }
 
   /* ── rysowanie ─────────────────────────────────────────────────────────────────────────── */
@@ -464,9 +493,10 @@
       rysujTydzien(); rysujDla(); return;
     }
     grupy.forEach(function (g) {
-      var k = el("section", "bmb-karta"), ul = el("ul", "sp-wiersze");
-      k.appendChild(el("h2", "bmb-etykieta", etykietaDnia(g.t)));
-      g.wiersze.forEach(function (li) { ul.appendChild(li); });
+      /* S-B5 (blizna-442): każdy wpis to osobna karta z odstępem; nagłówek dnia stoi nad kartami, poza nimi */
+      var k = el("section", "sp-dzien"), ul = el("ul", "sp-wiersze");
+      k.appendChild(naglowekDnia(etykietaDnia(g.t), pasDnia(g.k, new Date())));
+      g.wiersze.forEach(function (li) { li.className = "sp-w bmb-karta"; ul.appendChild(li); });
       k.appendChild(ul); c.lista.appendChild(k);
     });
     c.starsze.hidden = !stan.dalej; c.koniec.hidden = !!stan.dalej;
@@ -554,6 +584,6 @@
     return wczytaj();
   }
 
-  w.BM_SPOL = { start: start, zglos: zglos, ETAPY: ETAPY, ILE: ILE, SWIEZE_MS: SWIEZE_MS, opis: opis, temu: temu, etykietaDnia: etykietaDnia, nazwaOdznaki: nazwaOdznaki,
+  w.BM_SPOL = { _pasDnia: pasDnia, start: start, zglos: zglos, ETAPY: ETAPY, ILE: ILE, SWIEZE_MS: SWIEZE_MS, opis: opis, temu: temu, etykietaDnia: etykietaDnia, nazwaOdznaki: nazwaOdznaki,
     NAGLOWEK: STYL_B.GRAFIKI + "naglowek.webp", _stan: function () { return stan; } };
 })(window, document);
