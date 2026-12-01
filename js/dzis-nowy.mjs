@@ -299,11 +299,16 @@
     "#dzis-nowy .dn-rada{display:block;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid #2a2a30;background:#16161b;color:#f5f3ef;text-align:left;cursor:pointer;font:400 14px/1.45 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-rada-kto{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;color:#8f8c97;font:500 11px/1.3 'DM Mono',monospace;letter-spacing:.06em}#dzis-nowy .dn-rada-kto b{color:#f5f3ef;font-weight:700}" +
     "#dzis-nowy .dn-rada-t{display:block;overflow-wrap:anywhere}#dzis-nowy .dn-rada-w{display:block;margin:6px 0 0;color:#ff7a45;font:600 13px/1.2 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp{list-style:none;margin:12px 0 0;padding:0}#dzis-nowy .dn-sp li{border-top:1px solid #232329}#dzis-nowy .dn-sp li:first-child{border-top:0}" +
-    "#dzis-nowy .dn-sp-w{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:inherit;text-align:left;font:inherit}#dzis-nowy button.dn-sp-w{cursor:pointer}#dzis-nowy .dn-sp li:first-child .dn-sp-w{padding-top:0}" +
-    "#dzis-nowy .dn-sp-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}#dzis-nowy .dn-sp-licz{background:#1b1b21;color:#f5f3ef;font:400 22px/1 'Bebas Neue','DM Sans',sans-serif}#dzis-nowy .dn-sp-medal{background:#1b1b21}" +
-    "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:#bcb8b2;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-t b{color:#f5f3ef;font-weight:600}" +
-    "#dzis-nowy .dn-sp-t small{display:block;margin-top:2px;color:#8f8c97;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#dzis-nowy .dn-sp{list-style:none;margin:12px 0 0;padding:0}#dzis-nowy .dn-sp li{border-top:1px solid #262630}#dzis-nowy .dn-sp li:first-child{border-top:0}" +
+    "#dzis-nowy .dn-sp-w{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:64px;padding:10px 0;border:0;background:none;color:inherit;text-align:left;font:inherit}#dzis-nowy button.dn-sp-w{cursor:pointer}#dzis-nowy .dn-sp li:first-child .dn-sp-w{padding-top:0}" +
+    "#dzis-nowy .dn-sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}#dzis-nowy .dn-sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    "#dzis-nowy .dn-sp-licz{background:#1b1b21;color:#fbf7ef;font:400 22px/1 'Bebas Neue','DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:#c8c5cf;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#dzis-nowy .dn-sp-t b{color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-rodzaj{display:inline-flex;align-items:center;gap:6px;color:#c8c5cf;font:400 14px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-sp-rodzaj img{flex:none;width:28px;height:28px;border-radius:8px;object-fit:cover;background:#0f0f13}" +
+    "#dzis-nowy .dn-sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}#dzis-nowy .dn-sp-ik .dn-svg{width:16px;height:16px;stroke-width:1.8}" +
+    "#dzis-nowy .dn-sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}#dzis-nowy .dn-sp-odz img{flex:none;width:36px;height:36px}#dzis-nowy .dn-sp-odz span{color:#9d99a8;font:600 12px/1 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-t small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#dzis-nowy .dn-sp-p{flex:none;white-space:nowrap;text-align:right}#dzis-nowy .dn-sp-km{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-sp-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
@@ -873,9 +878,17 @@
      i migrację można wdrożyć w dowolnej kolejności. Bez czasowników z rodzajem („Kasia · odznaka …”), bo płci w danych nie ma.
      S1 (blizna-414, decyzje Filipa 27.11): bez podpisu „profile publiczne” pod etykietą; kilometry jednym formatem: w wierszach biegów zawsze jedno
      miejsce po przecinku (4,0 · 10,2), suma w podsumowaniu bez miejsc (36 km); bez ikonki rodzaju przed imieniem (na telefonie wyglądała jak buźka),
-     rodzaj zostaje słowem. */
+     rodzaj zostaje słowem.
+     JĘZYK TABLICY (blizna-430, zrzut Filipa 1.12 00:18: litery zamiast zdjęć, medal zamiast obrazka odznaki, „spokojny” małą literą, km drobnym tekstem):
+     wiersz jak na tablicy Społeczności (S-B1/S-B2, js/spolecznosc-nowa.mjs): kółko z literą, a na nim miniatura zdjęcia (pole awatar z migracji 20261237:
+     znacznik pliku avatars/<id>.jpg.mini; adres tylko z UUID i dodatniej liczby całkowitej, przez safeUrlAttr; bez pola albo po błędzie obrazka zostaje litera),
+     imię, rodzaj z wielkiej litery z ilustracją rodzaju, miasto i czas drobno, km DUŻĄ liczbą (Bebas) po prawej; bez km nic. Odznaka: miniatury odznak
+     z assets/odznaki/male/ (pole odznaki z 20261237, bez niego sama „odznaka”), najwyżej 4 i „+N”, jak tablica. Nazwy i ilustracje rodzajów
+     z window.BM_STYL_B, gdy strona już go ma (po wejściu w Aktywność); inaczej to samo prościej (w kaflu są same biegi). Kolory te same co BM_STYL_B
+     (blizna-430 pilnuje zgodności). Budżet bez zmian: jedno rpc po przewinięciu; obrazki leniwie, z wymiarami. */
   var spol = { nr: 0, chce: 0, sb: null, obs: null, przewijanie: false, czeka: 0, czekaSb: null }, AWATARY = ["#b0452f", "#3d5a99", "#2f6b3a", "#8a4fbf", "#9a6a00", "#1e7f8a"],
-    RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, RE_ODZNAKA = /^[a-z0-9][a-z0-9_-]{0,59}$/i, RE_RODZAJ = /^assets\/ui\/spolecznosc\/rodzaj-[a-z]+\.webp$/,
+    ODZNAKI_MALE = "assets/odznaki/male/", ODZNAK_W_WIERSZU = 4, RODZAJ_BIEG = "assets/ui/spolecznosc/rodzaj-bieg.webp";
   function spolSzkielet() { return '<h2 class="dn-etykieta">Społeczność</h2><span class="dn-szkielet"></span><span class="dn-szkielet k"></span><span class="dn-ukryte">Wczytuję…</span>'; }
   /** Nowe dane Dziś: kafel czeka na ekran. Schowany po błędzie wraca jako szkielet, żeby następne wczytanie mogło spróbować jeszcze raz. */
   function spolUzbroj(sb, nr) {
@@ -918,12 +931,42 @@
     if (r < 86400000) return Math.floor(r / 3600000) + " h temu";
     var dni = Math.floor(r / 86400000); return dni === 1 ? "wczoraj" : dni + " dni temu";
   }
-  /** Kolor kółka z id profilu (ten sam człowiek = ten sam kolor), inicjał z imienia. */
+  /** Adres miniatury zdjęcia (jak tablica): tylko UUID i dodatnia liczba całkowita z bazy, kubełek publiczny, przez safeUrlAttr strony; inaczej "". */
+  function spolMiniatura(id, wersja) {
+    var v = wersja, sb = spol.sb || klient();   /* znacznik z bazy to liczba (jsonb); Math.floor(v) !== v odrzuca też napis i true */
+    try {
+      if (!RE_UUID.test(String(id || "")) || !(isFinite(v) && v > 0) || Math.floor(v) !== v || !sb || !sb.storage) return "";
+      var u = sb.storage.from("biegamy-assets").getPublicUrl("avatars/" + String(id).toLowerCase() + ".jpg.mini");
+      var adres = u && u.data && typeof u.data.publicUrl === "string" ? u.data.publicUrl + "?v=" + v : "";
+      return adres && typeof w.safeUrlAttr === "function" && w.safeUrlAttr(adres) ? adres : "";
+    } catch (e) { return ""; }
+  }
+  /** Obrazek kafla: leniwy, z wymiarami (bez skoku układu); po błędzie znika (spolBladObrazka), tekst albo litera zostaje. */
+  function spolObraz(adres, bok, alt) { return '<img src="' + esc(adres) + '" alt="' + esc(alt || "") + '" width="' + bok + '" height="' + bok + '" loading="lazy" decoding="async">'; }
+  /** Kolor kółka z id profilu (ten sam człowiek = ten sam kolor), inicjał z imienia. Tablica (blizna-424) porównuje z tym swoje kolory. */
   function spolAwatar(id, imie) {
     var s = String(id || ""), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
     var znak = Array.from ? (Array.from(String(imie || "").trim())[0] || "?") : (String(imie || "?").charAt(0) || "?");
     return '<span class="dn-sp-av" style="background:' + AWATARY[h % AWATARY.length] + '" aria-hidden="true">' + esc(znak.toUpperCase()) + "</span>";
   }
+  /** Kółko osoby: litera, a na niej miniatura zdjęcia, gdy baza ją zna (litera zostaje pod spodem jako zapas). */
+  function spolOsoba(id, imie, wersja) {
+    var kolko = spolAwatar(id, imie), mini = spolMiniatura(id, wersja);
+    return mini ? kolko.slice(0, -"</span>".length) + spolObraz(mini, 40, "") + "</span>" : kolko;
+  }
+  /** Klocki stylu B z tablicy (window.BM_STYL_B), gdy strona już je ma; inaczej null. */
+  function stylB() { var S = w.BM_STYL_B; return S && typeof S.nazwaRodzaju === "function" && typeof S.ikonaRodzaju === "function" ? S : null; }
+  function spolNazwaRodzaju(typ) {
+    var S = stylB(); if (S) { try { return String(S.nazwaRodzaju(typ)); } catch (e) {} }
+    var t = String(typ == null ? "" : typ).trim().slice(0, 40); return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Trening";
+  }
+  function spolIkonaRodzaju(typ) { var S = stylB(), a = ""; if (S) { try { a = String(S.ikonaRodzaju(typ) || ""); } catch (e) {} } return RE_RODZAJ.test(a) ? a : RODZAJ_BIEG; }
+  /** Obrazek, który się nie wczytał (miniatura zdjęcia, odznaki, ilustracja rodzaju): znika z kafla, zostaje litera albo tekst obok. */
+  function spolBladObrazka(e) {
+    try { var t = e && e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#dzis-nowy .dn-sp") && t.parentNode) t.parentNode.removeChild(t); } catch (err) {}
+  }
+  /** Prawa strona wiersza: km dużą liczbą i „km” drobno; tekst dla czytnika przed liczbą (np. „razem”). */
+  function spolKm(tekst, dlaCzytnika) { return '<span class="dn-sp-p">' + (dlaCzytnika ? '<span class="dn-ukryte">' + esc(dlaCzytnika) + " </span>" : "") + '<span class="dn-sp-km">' + esc(tekst) + '</span><span class="dn-sp-jedn"> km</span></span>'; }
   /** Nazwa odznaki z katalogów (K3): bieg wirtualny i akcja z js/odznaki-akcji.mjs, osobiste z BADGES w zawodnik.html. Nieznana = "" (nigdy surowy kod). */
   function nazwaOdznaki(id) {
     var s = String(id || ""), A = w.BM_ODZNAKI_AKCJI;
@@ -940,18 +983,24 @@
     var miasta = (Array.isArray(d.miasta) ? d.miasta : []).filter(function (m) { return typeof m === "string" && m.trim(); }).slice(0, 3);
     var biegi = (Array.isArray(d.biegi) ? d.biegi : []).filter(function (b) { return b && RE_UUID.test(String(b.id)); }).slice(0, 2);
     var z = d.odznaka && RE_UUID.test(String(d.odznaka.id)) ? d.odznaka : null;
-    if (osob > 0) wiersze.push('<li><div class="dn-sp-w"><span class="dn-sp-av dn-sp-licz" aria-hidden="true">' + osob + '</span><span class="dn-sp-t"><b>' + osob + " " +
-      odmiana(osob, "osoba biegała", "osoby biegały", "osób biegało") + (d.od_polnocy === true ? " dziś" : " w ostatniej dobie") + "</b>, razem " + esc(kmSuma(suma)) + " km" +
-      (miasta.length ? "<small>" + esc(miasta.join(", ")) + "</small>" : "") + "</span></div></li>");
+    if (osob > 0) wiersze.push('<li><div class="dn-sp-w"><span class="dn-sp-av dn-sp-licz" aria-hidden="true">' + osob + '</span><span class="dn-sp-t"><span class="dn-sp-g"><b>' + osob + " " +
+      odmiana(osob, "osoba biegała", "osoby biegały", "osób biegało") + (d.od_polnocy === true ? " dziś" : " w ostatniej dobie") + "</b></span>" +
+      (miasta.length ? "<small>" + esc(miasta.join(", ")) + "</small>" : "") + "</span>" + (suma > 0 ? spolKm(kmSuma(suma), "razem") : "") + "</div></li>");
     biegi.forEach(function (b) {
-      var rodzaj = String(b.rodzaj || "Bieg"), ile = kmSpol(b.km), gdzie = [typeof b.miasto === "string" ? b.miasto : "", temu(b.kiedy, teraz)].filter(Boolean).join(" · ");
-      wiersze.push('<li><button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="' + esc(b.id) + '">' + spolAwatar(b.id, b.imie) + '<span class="dn-sp-t">' +
-        "<b>" + esc(b.imie || "Zawodnik") + "</b> · " + esc(rodzaj.toLowerCase()) + (ile ? " " + esc(ile) + " km" : "") + (gdzie ? "<small>" + esc(gdzie) + "</small>" : "") + "</span></button></li>");
+      var ile = kmSpol(b.km), gdzie = [typeof b.miasto === "string" ? b.miasto : "", temu(b.kiedy, teraz)].filter(Boolean).join(" · ");
+      wiersze.push('<li><button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="' + esc(b.id) + '">' + spolOsoba(b.id, b.imie, b.awatar) + '<span class="dn-sp-t"><span class="dn-sp-g">' +
+        "<b>" + esc(b.imie || "Zawodnik") + '</b> <span class="dn-sp-rodzaj">' + spolObraz(spolIkonaRodzaju(b.rodzaj), 28, "") + esc(spolNazwaRodzaju(b.rodzaj)) + "</span></span>" +
+        (gdzie ? "<small>" + esc(gdzie) + "</small>" : "") + "</span>" + (ile ? spolKm(ile) : "") + "</button></li>");
     });
     if (z) {
-      var nazwa = nazwaOdznaki(z.odznaka);
-      wiersze.push('<li><button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="' + esc(z.id) + '"><span class="dn-sp-av dn-sp-medal" aria-hidden="true">' + ikonaSvg("medal") + '</span><span class="dn-sp-t"><b>' +
-        esc(z.imie || "Zawodnik") + "</b> · " + (nazwa ? "odznaka „" + esc(nazwa) + "”" : "nowa odznaka") + "<small>" + esc(temu(z.kiedy, teraz)) + "</small></span></button></li>");
+      /* miniatury tylko odznak znanych katalogom strony: nieznany kod nie trafia do adresu (bez 404 i bez surowego kodu w kaflu) */
+      var lista = (Array.isArray(z.odznaki) ? z.odznaki : [z.odznaka]).filter(function (x) { return typeof x === "string" && RE_ODZNAKA.test(x) && !!nazwaOdznaki(x); }).slice(0, 5);
+      var ileO = Math.max(1, Math.floor(Number(z.ile)) || lista.length || 1), nazwa = nazwaOdznaki(z.odznaka), widac = Math.min(lista.length, ODZNAK_W_WIERSZU);
+      var co = ileO === 1 ? (nazwa ? "odznaka „" + nazwa + "”" : "nowa odznaka") : ileO + " " + odmiana(ileO, "odznaka", "odznaki", "odznak");
+      var obrazki = lista.slice(0, ODZNAK_W_WIERSZU).map(function (id) { return spolObraz(ODZNAKI_MALE + id + ".webp", 36, ileO === 1 ? "" : nazwaOdznaki(id)); }).join("")   /* jedna odznaka: nazwa jest już w tekście */ + (ileO > widac && widac ? "<span>+" + (ileO - widac) + "</span>" : "");
+      wiersze.push('<li><button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="' + esc(z.id) + '">' + spolOsoba(z.id, z.imie, z.awatar) + '<span class="dn-sp-t"><span class="dn-sp-g"><b>' +
+        esc(z.imie || "Zawodnik") + '</b> <span class="dn-sp-rodzaj"><span class="dn-sp-ik" aria-hidden="true">' + ikonaSvg("medal") + "</span>" + esc(co) + "</span></span>" +
+        (widac ? '<span class="dn-sp-odz">' + obrazki + "</span>" : "") + "<small>" + esc(temu(z.kiedy, teraz)) + "</small></span></button></li>");
     }
     return '<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność</h2></div><button type="button" class="dn-link" data-sekcja="social">Wszystko ›</button></div>' +
       (osob > 0 || biegi.length ? "" : '<p class="dn-tekst dn-sp-pusto">Jeszcze nikt publiczny nie biegał w tej dobie. <button type="button" class="dn-link" data-sekcja="social">Zobacz Społeczność ›</button></p>') +
@@ -1630,7 +1679,7 @@
       pilnujPaska();
       if (k.getAttribute("data-etap") !== ETAP) {
         rysuj();
-        if (k.addEventListener && !k._dnKlik) { k.addEventListener("click", klik); k.addEventListener("keydown", klawisz); k.addEventListener("input", wpisywanie); k.addEventListener("touchstart", function () {}, { passive: true }); /* iOS: bez nasłuchu dotyku nie ma :active (krótki stan skrótu) */ k._dnKlik = true; }
+        if (k.addEventListener && !k._dnKlik) { k.addEventListener("click", klik); k.addEventListener("keydown", klawisz); k.addEventListener("error", spolBladObrazka, true); k.addEventListener("input", wpisywanie); k.addEventListener("touchstart", function () {}, { passive: true }); /* iOS: bez nasłuchu dotyku nie ma :active (krótki stan skrótu) */ k._dnKlik = true; }
       }
       if (!owiniete && typeof w.showSection === "function") {
         var oryg = w.showSection;
@@ -1685,5 +1734,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, jpPasekHtml: jpPasekHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, jpPasekHtml: jpPasekHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

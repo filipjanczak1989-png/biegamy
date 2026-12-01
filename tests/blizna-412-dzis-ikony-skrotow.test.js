@@ -60,10 +60,10 @@ test('(4) wygląd: kółko 48 px jak dotąd, tło #17161b, obwódka 1 px rgba(25
   assert.equal(typeof s.korzen._zd.touchstart, 'function', 'iOS pokazuje :active tylko przy nasłuchu dotyku');
 });
 
-test('(5) Społeczność: medal w wierszu odznaki to ten sam SVG (zero plików)', () => {
+test('(5) Społeczność: medal w wierszu odznaki to ten sam SVG (od blizna-430 mały, przy tekście; kółko należy do osoby)', () => {
   const h = strona().B.spolHtml({ osob: 0, km: 0, miasta: [], biegi: [], odznaka: { id: '00000003-1111-4222-8333-444444444443', imie: 'Tomek', odznaka: 'x', kiedy: new Date().toISOString() } });
-  assert.ok(h.includes('<span class="dn-sp-av dn-sp-medal" aria-hidden="true">' + GLOWA + IKONY.medal + '</svg></span>'));
-  assert.doesNotMatch(h, /\.webp/);
+  assert.ok(h.includes('<span class="dn-sp-ik" aria-hidden="true">' + GLOWA + IKONY.medal + '</svg></span>'));
+  assert.doesNotMatch(h, /\.webp/, 'nieznana odznaka: bez miniatury');
 });
 
 test('(6) licencja: ISC Lucide i MIT Feather (music) w LICENSES/lucide.txt, wersja paczki w komentarzu modułu', () => {

@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# SPOŁECZNOŚĆ W NOWYM DZIŚ (K1): testy spolecznosc_dzis() w JEDNEJ transakcji na bazie połączonej, zawsze wycofanej.
-# SD_Z_MIGRACJA=1 dokłada niewdrożoną migrację 20261228_spolecznosc_dzis.sql (przed wdrożeniem); bez niej test woła funkcję z bazy (po wdrożeniu).
-# Odczyt i zapisy testowe (imiona, miasta, biegi, odznaki pięciu kont) giną przy rollback.
+# SPOŁECZNOŚĆ W NOWYM DZIŚ (K1: 20261228, reguła odznak: 20261234, awatar i odznaki: 20261237): testy spolecznosc_dzis() w JEDNEJ transakcji
+# na bazie połączonej, zawsze wycofanej.
+# SD_Z_MIGRACJA=1 dokłada niewdrożoną migrację 20261237 (przed wdrożeniem; 20261234 jest już w bazie); bez niej test woła funkcję z bazy (po wdrożeniu).
+# SD_Z_WYCOFANIEM=1 (razem z SD_Z_MIGRACJA=1) dokłada po migracji jej WYCOFANIE: test ma wtedy być CZERWONY (stary kształt odpowiedzi),
+#   a samo wycofanie sprawdza, że funkcja wróciła co do znaku (inaczej ERROR z wycofania).
+# Odczyt i zapisy testowe (imiona, miasta, biegi, odznaki, plik miniatury pięciu kont) giną przy rollback.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT
+wytnij() { sed -e '/^begin;$/d' -e '/^commit;$/d' -e '/^notify pgrst/d' "$1"; }
 { echo 'begin;'
-  if [ "${SD_Z_MIGRACJA:-0}" = "1" ]; then
-    sed -e '/^begin;$/d' -e '/^commit;$/d' -e '/^notify pgrst/d' supabase/migrations/20261228_spolecznosc_dzis.sql
-  fi
+  if [ "${SD_Z_MIGRACJA:-0}" = "1" ]; then wytnij supabase/migrations/20261237_spolecznosc_dzis_awatar_odznaki.sql; fi
+  if [ "${SD_Z_WYCOFANIEM:-0}" = "1" ]; then wytnij supabase/migrations/20261237_WYCOFANIE_spolecznosc_dzis_awatar_odznaki.sql; fi
   cat tools/spolecznosc-dzis-test.sql
   echo 'rollback;'; } > "$TMP"
 OUT="$(supabase db query --linked --workdir "${BM_SB_WORKDIR:-$HOME/.cache/sb-audit}" -o json -f "$TMP" 2>&1 || true)"

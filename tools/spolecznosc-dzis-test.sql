@@ -5,6 +5,9 @@
 -- Sprawdza (plan K1 + decyzje 27.11): tylko publiczni (także w podsumowaniu), bez własnych, samo pierwsze imię, '@' i krótkie → 'Zawodnik',
 -- gość odrzucony, profil przestawiony na prywatny znika, okno 24 h, tylko rodzaje biegu, bez __badge__ i przyszłości, dwie RÓŻNE osoby,
 -- „od północy”, tylko dozwolone pola, uprawnienia; odznaka: osobista z 7 dni przed odznaką akcji (akcja-…, bieg-…), akcji tylko gdy osobistej brak.
+-- 20261237 (1.12, kafel w języku tablicy): awatar = znacznik czasu pliku avatars/<id>.jpg.mini albo null (w biegach i w odznace; inna nazwa pliku się
+-- nie liczy); w odznace odznaki (ta sama osoba, ta sama doba warszawska, jawne, z 7 dni, nie z przyszłości, najwyżej 5, od najnowszej) i ile;
+-- tekst funkcji = wersja z migracji (md5), reszta odpowiedzi jak przedtem (sekcje 1–9 bez zmian poza listą pól).
 create or replace function pg_temp.spol_jako(p_uid uuid) returns jsonb language plpgsql as $f$
 declare r jsonb;
 begin
@@ -20,8 +23,12 @@ declare
   n int := 0; ids uuid[]; uids uuid[];
   v uuid; a uuid; b uuid; c uuid; d uuid; v_u uuid; a_u uuid; b_u uuid; c_u uuid; d_u uuid;
   r1 jsonb; r2 jsonb; r3 jsonb; tekst text; c_km numeric; a_km numeric; polnoc timestamptz; p oid := to_regprocedure('public.spolecznosc_dzis()');
+  mini text; wersja bigint;
 begin
   if p is null then raise exception 'FAIL 0: brak funkcji spolecznosc_dzis() (bez wdrożenia: SD_Z_MIGRACJA=1)'; end if;
+  if md5(pg_get_functiondef(p)) <> '9f85444a2bfd2b1371012d2eba981b4e' then
+    raise exception 'FAIL 0b: tekst funkcji to nie wersja z 20261237 (md5 %; przed wdrożeniem: SD_Z_MIGRACJA=1)', md5(pg_get_functiondef(p)); end if;
+  n := n + 1;
   select array_agg(id order by created_at), array_agg(user_id order by created_at) into ids, uids
     from (select id, user_id, created_at from public.athletes where user_id is not null order by created_at limit 5) q;
   if coalesce(array_length(ids, 1), 0) < 5 then raise exception 'FAIL 0: za mało kont'; end if;
@@ -65,7 +72,7 @@ begin
   if r1->'biegi'->1->>'imie' <> 'Zawodnik' then raise exception 'FAIL 2b: krótkie imię D nie zamienione: %', r1->'biegi'->1->>'imie'; end if;
   if r1->'biegi'->0->>'miasto' <> 'Testowo' or jsonb_typeof(r1->'biegi'->1->'miasto') <> 'null' then raise exception 'FAIL 2c: miasta biegów'; end if;
   if (select array_agg(k order by k) from jsonb_object_keys(r1) k) <> array['biegi', 'km', 'miasta', 'od_polnocy', 'odznaka', 'osob'] then raise exception 'FAIL 2d: pola wyniku'; end if;
-  if (select array_agg(k order by k) from jsonb_object_keys(r1->'biegi'->0) k) <> array['id', 'imie', 'kiedy', 'km', 'miasto', 'rodzaj'] then raise exception 'FAIL 2e: pola biegu'; end if;
+  if (select array_agg(k order by k) from jsonb_object_keys(r1->'biegi'->0) k) <> array['awatar', 'id', 'imie', 'kiedy', 'km', 'miasto', 'rodzaj'] then raise exception 'FAIL 2e: pola biegu'; end if;
   tekst := r1::text;
   if tekst ~* '(Testowa|Kowal|@|przyklad|Prywatny|Ukryte|Widz)' then raise exception 'FAIL 2f: w wyniku jest nazwisko, adres, prywatny albo własny profil'; end if;
   if jsonb_array_length(r1->'miasta') > 3 or exists (select 1 from jsonb_array_elements_text(r1->'miasta') m where btrim(m) = '') then raise exception 'FAIL 2g: miasta'; end if;
@@ -124,7 +131,7 @@ begin
   r2 := pg_temp.spol_jako(v_u);
   if r2->'odznaka'->>'odznaka' <> 'test_osobista_k1' or (r2->'odznaka'->>'id')::uuid <> a or (r2->'odznaka'->>'akcji')::boolean then
     raise exception 'FAIL 7a: zamiast osobistej A: % (akcja/bieg przed osobistą, własna, prywatna albo z przyszłości?)', r2->'odznaka'; end if;
-  if r2->'odznaka'->>'imie' <> 'Zuzanna' or (select array_agg(k order by k) from jsonb_object_keys(r2->'odznaka') k) <> array['akcji', 'id', 'imie', 'kiedy', 'odznaka'] then raise exception 'FAIL 7b: pola odznaki'; end if;
+  if r2->'odznaka'->>'imie' <> 'Zuzanna' or (select array_agg(k order by k) from jsonb_object_keys(r2->'odznaka') k) <> array['akcji', 'awatar', 'id', 'ile', 'imie', 'kiedy', 'odznaka', 'odznaki'] then raise exception 'FAIL 7b: pola odznaki'; end if;
   if (pg_temp.spol_jako(a_u)->'odznaka'->>'odznaka') <> 'test_osobista_widz_k1' then raise exception 'FAIL 7c: dla A własna odznaka V powinna być widoczna (wykluczony ma być tylko pytający)'; end if;
   n := n + 3;
 
@@ -139,6 +146,42 @@ begin
   r2 := pg_temp.spol_jako(v_u);
   if r2->'odznaka'->>'odznaka' <> 'bieg-test-k1' or not (r2->'odznaka'->>'akcji')::boolean then raise exception 'FAIL 8c: odznaka biegu wirtualnego to odznaka akcji: %', r2->'odznaka'; end if;
   n := n + 3;
+
+  -- 10. (20261237) miniatura zdjęcia i odznaki z jednej doby. A i D znowu publiczni (B i C prywatni po sekcji 8), V pyta.
+  polnoc := date_trunc('day', now() at time zone 'Europe/Warsaw') at time zone 'Europe/Warsaw';
+  if now() - interval '1 minute' < polnoc then raise exception 'FAIL 10z: minuta po północy (doba odznak testowych niepewna) — uruchom test za minutę'; end if;
+  update public.athletes set is_public = true where id in (a, d);
+  mini := 'avatars/' || a::text || '.jpg.mini';
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = mini) then
+    insert into storage.objects (bucket_id, name) values ('biegamy-assets', mini); end if;
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = 'avatars/' || d::text || '.mini.jpg') then
+    insert into storage.objects (bucket_id, name) values ('biegamy-assets', 'avatars/' || d::text || '.mini.jpg'); end if;
+  select extract(epoch from max(o.updated_at))::bigint into wersja from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = mini;
+  -- odznaki A: ta sama doba (6 jawnych, w tym test_osobista_k1 z −5 s), sponsor i Pionier tej samej doby, jedna z poprzedniej doby, jedna z przyszłości (sekcja 7)
+  delete from public.achievements where athlete_id = a and badge_id in ('akcja-sponsor', 'pionier_biegamy');
+  insert into public.achievements (athlete_id, badge_id, earned_at) values
+    (a, 'test_t10_2_k1', now() - interval '6 seconds'),
+    (a, 'akcja-sponsor', now() - interval '6500 milliseconds'),
+    (a, 'test_t10_3_k1', now() - interval '7 seconds'),
+    (a, 'pionier_biegamy', now() - interval '7500 milliseconds'),
+    (a, 'test_t10_4_k1', now() - interval '8 seconds'),
+    (a, 'test_t10_5_k1', now() - interval '9 seconds'),
+    (a, 'test_t10_6_k1', now() - interval '10 seconds'),
+    (a, 'test_wczoraj_k1', polnoc - interval '1 hour');
+  r2 := pg_temp.spol_jako(v_u);
+  if (r2->'biegi'->0->>'id')::uuid <> a or wersja is null or (r2->'biegi'->0->>'awatar')::bigint is distinct from wersja then
+    raise exception 'FAIL 10a: awatar A w biegu % (plik: %)', r2->'biegi'->0->'awatar', wersja; end if;
+  if (r2->'biegi'->1->>'id')::uuid <> d or (r2->'biegi'->1->>'awatar')::bigint is distinct from
+       (select extract(epoch from max(o.updated_at))::bigint from storage.objects o where o.bucket_id = 'biegamy-assets' and o.name = 'avatars/' || d::text || '.jpg.mini') then
+    raise exception 'FAIL 10b: awatar D z pliku o innej nazwie (.mini.jpg) albo nie z jego pliku: %', r2->'biegi'->1->'awatar'; end if;
+  if r2->'odznaka'->>'odznaka' <> 'test_osobista_k1' or (r2->'odznaka'->>'id')::uuid <> a or (r2->'odznaka'->>'akcji')::boolean then
+    raise exception 'FAIL 10c: wybór odznaki się zmienił: %', r2->'odznaka'; end if;
+  if r2->'odznaka'->'odznaki' <> '["test_osobista_k1", "test_t10_2_k1", "test_t10_3_k1", "test_t10_4_k1", "test_t10_5_k1"]'::jsonb then
+    raise exception 'FAIL 10d: odznaki % (ta sama doba, jawne, od najnowszej, najwyżej 5)', r2->'odznaka'->'odznaki'; end if;
+  if (r2->'odznaka'->>'ile')::int <> 6 then raise exception 'FAIL 10e: ile % (oczekiwane 6: bez sponsora, Pioniera, poprzedniej doby i przyszłości)', r2->'odznaka'->>'ile'; end if;
+  if (r2->'odznaka'->>'awatar')::bigint is distinct from wersja then raise exception 'FAIL 10f: awatar w odznace %', r2->'odznaka'->'awatar'; end if;
+  if r2::text ~ '(sponsor|pionier|t10_6|wczoraj_k1|przyszla)' then raise exception 'FAIL 10g: w odpowiedzi jest odznaka, której nie wolno albo nie mieści się w 5'; end if;
+  n := n + 8;
 
   -- 9. gość odrzucony; uprawnienia i ustawienia funkcji
   perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';

@@ -37,7 +37,7 @@ test('(3) w module kilometry idą wyłącznie przez km() i kmSuma(); żadnej trz
     'liczba() poza km/kmSuma tylko dla tętna, przewyższenia, minut i procentu');
   assert.ok(KOD.includes('function km(x) { var n = Number(x); return isFinite(n) && n > 0 ? liczba(n, 1, true) : "—"; }'));
   assert.ok(KOD.includes('function kmSuma(x) { var n = Number(x); return !isFinite(n) ? "—" : n > 0 && n < 1 ? "<1" : liczba(Math.round(n), 0); }'));
-  for (const w of ['"Twój wkład: <b>" + esc(kmSuma(k)) + " km</b>"', "'\"><b>' + esc(kmSuma(suma)) + \"</b><span>\"", '"z " + esc(kmSuma(cel)) + " km · "', '"</b>, razem " + esc(kmSuma(suma)) + " km"'])
+  for (const w of ['"Twój wkład: <b>" + esc(kmSuma(k)) + " km</b>"', "'\"><b>' + esc(kmSuma(suma)) + \"</b><span>\"", '"z " + esc(kmSuma(cel)) + " km · "', '(suma > 0 ? spolKm(kmSuma(suma), "razem") : "")'])   // suma Społeczności od blizna-430 dużą liczbą po prawej
     assert.ok(KOD.includes(w), 'suma albo cel przez kmSuma: ' + w);
 });
 

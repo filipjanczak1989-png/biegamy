@@ -33,25 +33,26 @@ test('(1) kafel „Społeczność” stoi przed „Twoimi ostatnimi treningami�
 test('(2) nazwy odznak z katalogów: osobista z BADGES, akcja i bieg wirtualny z odznaki-akcji; nieznana = „nowa odznaka”, nigdy surowy kod', () => {
   assert.equal(BADGES[0].name, 'Pierwszy krok', 'BADGES w zawodnik.html ma tę odznakę');
   const s = strona(); s.w.BADGES = BADGES; s.w.BM_ODZNAKI_AKCJI = odznakiAkcji();
-  assert.match(wiersz(s, 'pierwszy_krok'), /<b>Tomek<\/b> · odznaka „Pierwszy krok”/);
-  assert.match(wiersz(s, 'akcja-100'), /odznaka „100 km akcji”/, 'nazwa z js/odznaki-akcji.mjs');
-  assert.match(wiersz(s, 'bieg-bieg-mikolajki'), /odznaka „Bieg wirtualny”/, 'bieg wirtualny bez zapamiętanej nazwy biegu');
+  const co = (h) => (/<span class="dn-sp-ik" aria-hidden="true"><svg[\s\S]*?<\/svg><\/span>([^<]*)<\/span>/.exec(h) || [])[1];   // tekst po medalu (od blizna-430)
+  assert.match(wiersz(s, 'pierwszy_krok'), /<b>Tomek<\/b> <span class="dn-sp-rodzaj">/); assert.equal(co(wiersz(s, 'pierwszy_krok')), 'odznaka „Pierwszy krok”');
+  assert.equal(co(wiersz(s, 'akcja-100')), 'odznaka „100 km akcji”', 'nazwa z js/odznaki-akcji.mjs');
+  assert.equal(co(wiersz(s, 'bieg-bieg-mikolajki')), 'odznaka „Bieg wirtualny”', 'bieg wirtualny bez zapamiętanej nazwy biegu');
   for (const kod of ['zly_kod', 'akcja-nieznana', '']) {
-    const h = wiersz(s, kod); assert.match(h, /<b>Tomek<\/b> · nowa odznaka/); if (kod) assert.doesNotMatch(h, new RegExp(kod));
+    const h = wiersz(s, kod); assert.equal(co(h), 'nowa odznaka'); if (kod) assert.doesNotMatch(h, new RegExp(kod), 'surowy kod ani w tekście, ani w adresie miniatury');
   }
   assert.match(wiersz(s, 'zla_nazwa'), /odznaka „&lt;img src=x&gt;”/, 'nazwa z katalogu też przez esc');
   const bez = strona();   // bez katalogów (np. w atrapie): tylko „nowa odznaka”
   assert.match(wiersz(bez, 'pierwszy_krok'), /nowa odznaka/);
 });
 
-test('(3) od blizna-414 bez ikony rodzaju: nawet z pigułką w kliencie wiersz zaczyna się od imienia, rodzaj zostaje słowem', () => {
+test('(3) od blizna-414 bez pigułki rodzaju przed imieniem; od blizna-430 po imieniu ilustracja z tablicy (WebP) i nazwa z wielkiej litery', () => {
   const s = strona(); let wolania = 0; const p = pigulka(); s.w.renderTypePill = (...a) => { wolania++; return p(...a); };
   const h = s.B.spolHtml({ osob: 1, km: 5, miasta: [], biegi: [{ id: U(1), imie: 'Kasia', miasto: null, rodzaj: 'Wybieganie', km: 10.2, kiedy: new Date().toISOString() }] });
-  assert.match(h, /<span class="dn-sp-t"><b>Kasia<\/b> · wybieganie 10,2 km/);
-  assert.doesNotMatch(h, /<svg(?! class="dn-svg")/, 'jedyny rysunek w kaflu to medal odznaki (tu go nie ma)');
+  assert.match(h, /<span class="dn-sp-t"><span class="dn-sp-g"><b>Kasia<\/b> <span class="dn-sp-rodzaj"><img src="assets\/ui\/spolecznosc\/rodzaj-bieg\.webp" [^>]*>Wybieganie<\/span>/);
+  assert.doesNotMatch(h, /<svg/, 'bez odznaki w kaflu nie ma żadnego rysunku wektorowego (ilustracja rodzaju to WebP)');
   assert.equal(wolania, 0, 'kafel nie woła pigułki rodzaju');
   const zly = s.B.spolHtml({ osob: 1, km: 5, miasta: [], biegi: [{ id: U(1), imie: 'K', miasto: null, rodzaj: '<b>"x', km: 1, kiedy: new Date().toISOString() }] });
-  assert.match(zly, /<b>K<\/b> · &lt;b&gt;&quot;x 1,0 km/, 'rodzaj od ludzi tylko jako tekst przez esc');
+  assert.match(zly, /<b>K<\/b> <span class="dn-sp-rodzaj"><img [^>]*>&lt;b&gt;&quot;x<\/span>/, 'rodzaj od ludzi tylko jako tekst przez esc');
 });
 
 test('(4) „x temu”: przed chwilą, minuty, godziny, wczoraj, dni', () => {

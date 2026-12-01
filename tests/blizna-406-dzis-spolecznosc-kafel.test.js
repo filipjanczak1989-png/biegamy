@@ -81,14 +81,15 @@ test('(4) treść: nagłówek, podsumowanie (dziś / w ostatniej dobie, odmiana)
   const h = kafel(s).innerHTML;
   assert.equal(kafel(s).hidden, false);
   assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność<\/h2><\/div><button type="button" class="dn-link" data-sekcja="social">Wszystko ›<\/button><\/div>/, 'od blizna-414 bez podpisu „profile publiczne”');
-  assert.match(h, /<span class="dn-sp-av dn-sp-licz" aria-hidden="true">5<\/span><span class="dn-sp-t"><b>5 osób biegało dziś<\/b>, razem 41 km<small>Poznań, Gniezno, Swarzędz<\/small><\/span>/);
-  assert.match(h, /<button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="00000001-[^"]+"><span class="dn-sp-av" style="background:#[0-9a-f]{6}" aria-hidden="true">K<\/span><span class="dn-sp-t"><b>Kasia<\/b> · wybieganie 10,2 km<small>Poznań · 2 h temu<\/small><\/span><\/button>/);
-  assert.match(h, /<b>Piotr<\/b> · interwały 6,4 km<small>Gniezno · 4 h temu<\/small>/);
-  assert.match(h, /<span class="dn-sp-av dn-sp-medal" aria-hidden="true"><svg class="dn-svg"[^>]*>.*?<\/svg><\/span><span class="dn-sp-t"><b>Tomek<\/b> · nowa odznaka<small>3 h temu<\/small>/, 'nieznana odznaka: bez surowego kodu');
+  // od blizna-430 wiersze w języku tablicy: km dużą liczbą po prawej, rodzaj z wielkiej litery z ilustracją, odznaka z kółkiem osoby
+  assert.match(h, /<span class="dn-sp-av dn-sp-licz" aria-hidden="true">5<\/span><span class="dn-sp-t"><span class="dn-sp-g"><b>5 osób biegało dziś<\/b><\/span><small>Poznań, Gniezno, Swarzędz<\/small><\/span><span class="dn-sp-p"><span class="dn-ukryte">razem <\/span><span class="dn-sp-km">41<\/span>/);
+  assert.match(h, /<button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="00000001-[^"]+"><span class="dn-sp-av" style="background:#[0-9a-f]{6}" aria-hidden="true">K<\/span><span class="dn-sp-t"><span class="dn-sp-g"><b>Kasia<\/b> <span class="dn-sp-rodzaj"><img [^>]*>Wybieganie<\/span><\/span><small>Poznań · 2 h temu<\/small><\/span><span class="dn-sp-p"><span class="dn-sp-km">10,2<\/span>/);
+  assert.match(h, /<b>Piotr<\/b> <span class="dn-sp-rodzaj"><img [^>]*>Interwały<\/span><\/span><small>Gniezno · 4 h temu<\/small><\/span><span class="dn-sp-p"><span class="dn-sp-km">6,4<\/span>/);
+  assert.match(h, /<span class="dn-sp-av" style="background:#[0-9a-f]{6}" aria-hidden="true">T<\/span><span class="dn-sp-t"><span class="dn-sp-g"><b>Tomek<\/b> <span class="dn-sp-rodzaj"><span class="dn-sp-ik" aria-hidden="true"><svg class="dn-svg"[^>]*>.*?<\/svg><\/span>nowa odznaka<\/span><\/span><small>3 h temu<\/small>/, 'nieznana odznaka: bez surowego kodu i bez miniatury');
   assert.doesNotMatch(h, /zly_kod_nieznany/);
   const B = s.B;
   for (const [n, t] of [[1, '1 osoba biegała'], [2, '2 osoby biegały'], [4, '4 osoby biegały'], [5, '5 osób biegało'], [12, '12 osób biegało'], [22, '22 osoby biegały']]) assert.match(B.spolHtml({ osob: n, km: 3, biegi: [], miasta: [], od_polnocy: true }), new RegExp('<b>' + t + ' dziś</b>'));
-  assert.match(B.spolHtml({ osob: 3, km: 7.25, biegi: [], miasta: [], od_polnocy: false }), /<b>3 osoby biegały w ostatniej dobie<\/b>, razem 7 km<\/span>/, 'decyzja 4: nie wszystkie od północy; suma bez miejsc po przecinku od blizna-414');
+  assert.match(B.spolHtml({ osob: 3, km: 7.25, biegi: [], miasta: [], od_polnocy: false }), /<b>3 osoby biegały w ostatniej dobie<\/b><\/span><\/span><span class="dn-sp-p"><span class="dn-ukryte">razem <\/span><span class="dn-sp-km">7<\/span>/, 'decyzja 4: nie wszystkie od północy; suma bez miejsc po przecinku od blizna-414');
   assert.match(B.spolHtml({ osob: 3, km: 7, biegi: [], miasta: [] }), /w ostatniej dobie<\/b>/, 'bez pola od_polnocy: bezpieczniej „w ostatniej dobie” niż „dziś”');
 });
 
@@ -100,7 +101,7 @@ test('(5) escapowanie i tylko id w kształcie UUID; pola spoza funkcji nie wchod
   const { s, v } = await pokaz({ spol: zle }); v.blisko(); await s.doKonca();
   const h = kafel(s).innerHTML;
   assert.doesNotMatch(h, /<img src=x|<script>|<b>spokojny|onerror=1>/i, 'imię, miasto, rodzaj tylko jako tekst');
-  assert.match(h, /&lt;img src=x onerror=1&gt;/); assert.match(h, /&lt;script&gt;x&lt;\/script&gt;/); assert.match(h, /&lt;b&gt;spokojny&lt;\/b&gt;/);
+  assert.match(h, /&lt;img src=x onerror=1&gt;/); assert.match(h, /&lt;script&gt;x&lt;\/script&gt;/); assert.match(h, /&lt;b&gt;Spokojny&lt;\/b&gt;/);
   assert.doesNotMatch(h, /javascript:|Zły|Ktoś/, 'wiersze z id innym niż UUID odpadają');
   assert.doesNotMatch(h, /Kowalska/, 'pola spoza funkcji (np. nazwisko) nie wchodzą');
 });
@@ -110,7 +111,7 @@ test('(6) pusto (decyzja 7): zdanie z linkiem do Społeczności, kafel NIE znika
   assert.equal(kafel(s).hidden, false);
   assert.match(kafel(s).innerHTML, /<p class="dn-tekst dn-sp-pusto">Jeszcze nikt publiczny nie biegał w tej dobie\. <button type="button" class="dn-link" data-sekcja="social">Zobacz Społeczność ›<\/button><\/p>$/);
   const z = s.B.spolHtml({ osob: 0, km: 0, miasta: [], biegi: [], odznaka: { id: U(3), imie: 'Tomek', odznaka: 'x', kiedy: temuIso(60 * 30) } });
-  assert.match(z, /Jeszcze nikt publiczny nie biegał w tej dobie\.[\s\S]*<b>Tomek<\/b> · nowa odznaka<small>wczoraj<\/small>/);
+  assert.match(z, /Jeszcze nikt publiczny nie biegał w tej dobie\.[\s\S]*<b>Tomek<\/b> <span class="dn-sp-rodzaj"><span class="dn-sp-ik" aria-hidden="true"><svg[\s\S]*?<\/svg><\/span>nowa odznaka<\/span><\/span><small>wczoraj<\/small>/);
 });
 
 test('(7) dotknięcia: wiersz osoby → jej profil (tylko UUID), „Wszystko ›” i „Zobacz Społeczność ›” → sekcja Społeczność', async () => {
@@ -144,9 +145,9 @@ test('(9) cudzych danych nie zapisujemy w pamięci telefonu', async () => {
   assert.doesNotMatch(MODUL.match(/function spolLaduj\(\) \{[\s\S]*?\n  \}/)[0], /zapamietaj|localStorage|DzisOffline/);
 });
 
-test('(10) style w duchu A1/A3: wiersze 56 px (cel dotyku), szare podpisy, bez nowego pomarańczu', () => {
+test('(10) style: wiersze ≥ 44 px (od blizna-430 64 px jak na tablicy), szare podpisy (kolor tablicy), bez nowego pomarańczu', () => {
   const nowe = (MODUL.match(/#dzis-nowy (\.dn-sp|button\.dn-link)[^{]*\{[^}]*\}/g) || []).join('');
   assert.ok(nowe.length > 200); assert.doesNotMatch(nowe, /#ff7a45|#c44a13/);
-  assert.match(MODUL, /#dzis-nowy \.dn-sp-w\{[^}]*min-height:56px;/);
-  assert.match(MODUL, /#dzis-nowy \.dn-sp-t small\{[^}]*color:#8f8c97;[^}]*text-overflow:ellipsis\}/);
+  assert.match(MODUL, /#dzis-nowy \.dn-sp-w\{[^}]*min-height:64px;/);
+  assert.match(MODUL, /#dzis-nowy \.dn-sp-t small\{[^}]*color:#9d99a8;[^}]*text-overflow:ellipsis\}/);
 });
