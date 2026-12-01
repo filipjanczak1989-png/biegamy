@@ -182,11 +182,12 @@
 
   /* ── wygląd tablicy (tylko pod #spol-nowa; kolory i karty z klocków .bmb) ──────────────── */
   var CSS =
-    "#spol-nowa{display:block;padding:4px 0 8px}" +
+    "#spol-nowa{display:block;padding:0 0 32px}" +
     "#spol-nowa[hidden],#spol-nowa [hidden]{display:none!important}" +
     "#spol-nowa .sp-tlo{display:none}" +
-    "#spol-nowa .sp-filtr{display:flex;gap:8px;margin:0 0 12px}" +
-    "#spol-nowa .sp-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--bmb-kreska);border-radius:22px;background:var(--bmb-karta);color:var(--bmb-tekst);font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-filtr{display:flex;gap:8px;margin:0 0 14px;padding:0 4px}" +
+    "#spol-nowa .sp-chip{position:relative;display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border:1px solid var(--bmb-kreska);border-radius:16px;background:none;color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-chip::after{content:\"\";position:absolute;left:0;right:0;top:-6px;bottom:-6px}" +
     "#spol-nowa .sp-chip[aria-pressed=true]{border-color:var(--bmb-akcent);background:var(--bmb-akcent-tlo);color:var(--bmb-mocny)}" +
     "#spol-nowa .sp-wiersze{list-style:none;margin:0;padding:0}" +
     "#spol-nowa .sp-w{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--bmb-kreska)}" +
@@ -199,6 +200,7 @@
     "#spol-nowa .sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0;overflow-wrap:anywhere}" +
     "#spol-nowa .sp-imie{color:var(--bmb-mocny);font:700 15px/1.3 'DM Sans',sans-serif;text-decoration:none}" +
     "#spol-nowa a.sp-imie{display:inline-block;padding:4px 0;margin:-4px 0}" +
+    "#spol-nowa .sp-kto{color:var(--bmb-tekst);font:400 15px/1.3 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}" +
     "#spol-nowa .sp-ik svg{display:block}" +
     "#spol-nowa .sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}" +
@@ -222,11 +224,26 @@
     "#spol-nowa .sp-starsze{margin:4px 0 0}" +
     "#spol-nowa .sp-koniec{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 0;color:var(--bmb-cichy);font:400 13px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
-    "@media (min-width:900px){#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--bmb-tlo) 0%,rgba(15,15,19,0) 35%) center bottom/100% 52.3vw no-repeat,var(--bmb-tlo) url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/100% auto no-repeat}}" +
+    "@media (min-width:900px){#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bmb-tlo)}" +
+    "#spol-nowa .sp-tlo::before{content:\"\";position:absolute;left:0;right:0;bottom:0;height:46vh;background:url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/cover no-repeat;filter:brightness(.32) saturate(.45);-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}" +
+    "#spol-nowa .sp-tlo::after{content:\"\";position:absolute;top:0;bottom:0;left:50%;width:680px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(15,15,19,0),rgba(15,15,19,.96) 18%,rgba(15,15,19,.96) 82%,rgba(15,15,19,0))}}" +
     "@media (prefers-reduced-transparency:reduce){#spol-nowa .sp-tlo{display:none!important}}";
+  /* Sekcja wokół tablicy (dodatek S-B3, blizna-428): zakładki i baner w stylu B, tylko gdy zawodnik.html da sekcji klasę spol-b (nowa tablica działa).
+     Reguły z !important, bo znaczniki sekcji mają style w atrybutach, a przełącznik zakładek ustawia je z kodu. Kolory = wartości klocków (.bmb). */
+  var CSS_SEKCJA =
+    "#section-social.spol-b .social-baner{height:200px!important;border-radius:24px!important}" +
+    "#section-social.spol-b .social-baner-kicker{display:none!important}" +
+    "#section-social.spol-b .social-baner-tytul{color:#fbf7ef!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}" +
+    "#section-social.spol-b .social-baner-tytul span{display:none!important}" +
+    "#section-social.spol-b .social-baner-tytul::after{content:\"Społeczność\"}" +
+    "#section-social.spol-b #social-tabs{gap:4px!important;margin-bottom:12px!important;padding:4px 28px 4px 4px!important;border:0!important;border-radius:16px!important;background:#17171d!important;overflow-x:auto!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}" +
+    "#section-social.spol-b #social-tabs::-webkit-scrollbar{display:none}" +
+    "#section-social.spol-b #social-tabs button{flex:1 0 auto!important;min-height:44px!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9d99a8!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}" +
+    "#section-social.spol-b #social-tabs button[aria-pressed=true]{background:#2c1c14!important;color:#fbf7ef!important;box-shadow:inset 0 0 0 1px #ff9060}" +
+    "#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid #ff9060;outline-offset:-2px}";
   function styl() {
     if (d.getElementById("spol-nowa-styl")) return;
-    var s = d.createElement("style"); s.id = "spol-nowa-styl"; s.textContent = STYL_B.CSS + CSS; d.head.appendChild(s);
+    var s = d.createElement("style"); s.id = "spol-nowa-styl"; s.textContent = STYL_B.CSS + CSS + CSS_SEKCJA; d.head.appendChild(s);
   }
 
   /* ── szkielet strony ───────────────────────────────────────────────────────────────────── */
@@ -372,8 +389,9 @@
     if (!osoby.length || !za) return null;
     var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), kolko = el("span", "sp-av sp-av-b", "\uD83D\uDC4F");
     kolko.setAttribute("aria-hidden", "true"); li.appendChild(kolko);
-    osoby.forEach(function (o, i) { if (i) g.appendChild(d.createTextNode(", ")); g.appendChild(imie(o.id, o.imie)); });
-    if (ile > osoby.length) g.appendChild(d.createTextNode(" i " + (ile - osoby.length) + " " + odmiana(ile - osoby.length, "inna osoba", "inne osoby", "innych osób")));
+    var kto = el("span", "sp-kto"); g.appendChild(kto);   /* jeden element: przecinki bez odstępów układu flex */
+    osoby.forEach(function (o, i) { if (i) kto.appendChild(d.createTextNode(", ")); kto.appendChild(imie(o.id, o.imie)); });
+    if (ile > osoby.length) kto.appendChild(d.createTextNode(" i " + (ile - osoby.length) + " " + odmiana(ile - osoby.length, "inna osoba", "inne osoby", "innych osób")));
     g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", "brawa: " + za));
     t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
     li.appendChild(t); return li;

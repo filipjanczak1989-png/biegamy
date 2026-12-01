@@ -127,7 +127,9 @@ test('(5) puste stany i koniec listy mają swoją ilustrację; błąd bez ilustr
   const koniec = zKlasa(lista.korzen, 'sp-koniec').find((x) => /To wszystko/.test(x.textContent));
   assert.ok(widoczne(koniec)); assert.equal(obrazy(koniec)[0].getAttribute('src'), 'assets/ui/spolecznosc/koniec.webp');
   assert.ok(MODUL.includes('"#spol-nowa .sp-tlo{display:none}"'), 'tło domyślnie wyłączone (telefon nie pobiera pliku)');
-  assert.ok(MODUL.includes('@media (min-width:900px){#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--bmb-tlo) 0%,rgba(15,15,19,0) 35%) center bottom/100% 52.3vw no-repeat,var(--bmb-tlo) url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/100% auto no-repeat}}'), 'tło tylko od 900 px, przyklejone do dołu, z wygaszoną górną krawędzią');
+  // szczegóły tła (przyciemnienie, cień pod kolumną) pilnuje blizna-428; tu: tylko od 900 px, za treścią, z pliku stylu B
+  assert.ok(MODUL.includes('@media (min-width:900px){#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;'), 'tło tylko od 900 px, za treścią');
+  assert.ok(MODUL.includes('url(assets/ui/spolecznosc/tlo-komputer.webp)'));
   assert.ok(MODUL.includes('@media (prefers-reduced-transparency:reduce){#spol-nowa .sp-tlo{display:none!important}}'));
   assert.equal(zKlasa(lista.korzen, 'sp-tlo')[0].getAttribute('aria-hidden'), 'true');
 });

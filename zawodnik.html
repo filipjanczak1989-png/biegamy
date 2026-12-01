@@ -9647,7 +9647,7 @@ function switchSocialTab(tab) {
   ['feed','challenges','friends','following','find'].forEach(function(t) {
     const btn = document.getElementById('stab-' + t);
     const panel = document.getElementById('social-' + t);
-    if (btn) { btn.style.background = t===tab?'rgba(var(--accent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--accent)':'var(--muted)'; }
+    if (btn) { btn.style.background = t===tab?'rgba(var(--accent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--accent)':'var(--muted)'; btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }
     if (panel) panel.style.display = t===tab?'block':'none';
   });
   if (tab==='feed') _spolAktywnosc();
@@ -10362,7 +10362,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = 'd223746b18';
+const SPOL_V = '3c97093b44';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -10381,6 +10381,8 @@ function _spolWidok(nowa) {
   if (n) n.hidden = !nowa;
   if (s) s.style.display = nowa ? 'none' : '';   // display (nie hidden): przeładowanie po usunięciu treningu pomija schowaną starą Aktywność
   /* S-B1 (blizna-425): baner sekcji w stylu B razem z nową tablicą; przy starej Aktywności wraca zdjęcie */
+  const sek = document.getElementById('section-social');
+  if (sek && sek.classList) sek.classList.toggle('spol-b', !!nowa);   /* dodatek S-B3 (blizna-428): zakładki i baner sekcji w stylu B tylko z nową tablicą */
   const b = document.getElementById('social-banner-img');
   if (b) { if (!b.dataset.stare) b.dataset.stare = b.getAttribute('src') || ''; const cel = nowa ? 'assets/ui/spolecznosc/naglowek.webp' : b.dataset.stare; if (b.getAttribute('src') !== cel) { b.setAttribute('src', cel); b.style.objectPosition = nowa ? 'center 40%' : ''; } }
 }
@@ -13402,18 +13404,18 @@ window.sendDuelChallenge = sendDuelChallenge;
 <!-- SEKCJA: SPOŁECZNOŚĆ -->
 <div id="section-social" style="display:none;padding:0 0 100px;">
   <div style="padding:52px 16px 0 16px;">
-    <div style="position:relative;height:220px;overflow:hidden;border-radius:0 0 20px 20px;margin-bottom:0;">
+    <div class="social-baner" style="position:relative;height:220px;overflow:hidden;border-radius:0 0 20px 20px;margin-bottom:0;">
       <img id="social-banner-img" src="https://filipjanczak1989-png.github.io/biegamy-assets/home-social.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:opacity 0.5s ease;" loading="lazy">
       <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,5,12,0.2) 0%,rgba(7,5,12,0.88) 100%);"></div>
       <div style="position:absolute;bottom:16px;left:16px;">
-        <div style="font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:rgba(255,255,255,0.55);font-family:DM Mono,monospace;margin-bottom:2px;">Biegacze</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.03em;color:#fff;line-height:1;"><span style="color:var(--accent)">SPOŁE</span><span style="color:#f0ede8">CZNOŚĆ</span></div>
+        <div class="social-baner-kicker" style="font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:rgba(255,255,255,0.55);font-family:DM Mono,monospace;margin-bottom:2px;">Biegacze</div>
+        <div class="social-baner-tytul" style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.03em;color:#fff;line-height:1;"><span style="color:var(--accent)">SPOŁE</span><span style="color:#f0ede8">CZNOŚĆ</span></div>
       </div>
     </div>
   </div>
   <div style="padding:12px 16px 0 16px;">
-    <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;">
-      <button id="stab-feed" onclick="switchSocialTab('feed')" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
+    <div id="social-tabs" style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;">
+      <button id="stab-feed" onclick="switchSocialTab('feed')" aria-pressed="true" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
       <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania</button>
       <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
       <button id="stab-following" onclick="switchSocialTab('following')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Obserwujesz</button>
