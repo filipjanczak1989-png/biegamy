@@ -239,6 +239,9 @@ nav{
 }
 .training-card:hover .card-delete{opacity:1;}
 .card-delete:hover{color:var(--red);background:rgba(224,80,80,0.12);}
+/* blizna-450: przy treningu od trenera zawodnik nie ma krzyżyka, tylko „Nie zrobię” (zawsze widoczne, także na dotyk) */
+.card-delete.card-odpusc{width:auto;height:auto;min-height:24px;padding:3px 7px;opacity:1;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.04em;white-space:nowrap;}
+#plan-historia{margin:8px 12px calc(env(safe-area-inset-bottom, 0px) + 84px);}
 .card-copy{
   position:absolute;top:7px;right:30px;
   width:20px;height:20px;border:none;background:rgba(255,255,255,0.06);
@@ -1016,6 +1019,8 @@ html { scroll-behavior: smooth; }
 </div>
 
 
+<!-- blizna-450: lista zmian w planie; POD wszystkimi widokami (miesięczny, tygodniowy, tabela), bo w widoku tabeli na telefonie nikt by jej nie zobaczył -->
+<div id="plan-historia" hidden></div>
 </div><!-- /shell -->
 
 <!-- MODAL — ADD/EDIT TRAINING -->
@@ -1164,7 +1169,7 @@ html { scroll-behavior: smooth; }
         <label>Przenieś na inny dzień</label>
         <div style="display:flex;gap:8px;">
           <input type="date" id="f-move-date" style="flex:1;background:var(--card2);border:1px solid var(--border);color:var(--fg);padding:8px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;">
-          <button type="button" onclick="moveTrainingToDate()" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;padding:0 14px;border-radius:6px;cursor:pointer;white-space:nowrap;">📅 Przenieś</button>
+          <button type="button" id="f-move-btn" onclick="moveTrainingToDate()" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;padding:0 14px;min-height:44px;border-radius:6px;cursor:pointer;white-space:nowrap;">📅 Przenieś</button>
         </div>
       </div>
     </div>
@@ -1325,6 +1330,7 @@ html { scroll-behavior: smooth; }
 <script src="js/dzis-offline.js"></script>
 <script src="js/akcja-cytaty.mjs"></script>
 <script src="js/odznaki-akcji.mjs"></script>
+<script src="js/plan-zmiany.mjs"></script><!-- blizna-450: zmiany planu ze śladem (arkusz „Przesuń”, „Nie zrobię”, „Cofnij”, historia) -->
 <script>
 /* Odznaka akcji od razu po logu (Filip 5.11): Dziś przekierowuje tu po zapisie, więc przyznanie nie może czekać na powrót. Dotyczy tylko własnego konta. */
 window._odznakiAkcjiPoLogu = async function () {
@@ -1658,12 +1664,18 @@ function render() {
         }
       }
 
+      /* blizna-450: trening od trenera oglądany przez zawodnika nie ma krzyżyka. Zaplanowany dostaje „Nie zrobię” (zostaje w planie, trener wie);
+         wykonany i odpuszczony nie mają nic, bo usunąć może je tylko trener. */
+      const _obcyPlan = _urlRole !== 'coach' && !!t._coachId && !!window.BM_PLAN;
+      const _delBtn = _obcyPlan
+        ? (t.status === 'planned' ? '<button class="card-delete card-odpusc" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Nie zrobię tego treningu">Nie zrobię</button>' : '')
+        : '<button class="card-delete" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Usuń trening">✕</button>';
       return `<div class="training-card ${statusCls} ${t.type==='Odpoczynek'?'rest-card':''}"
                    draggable="true"
                    ondragstart="dragStart(event,'${ds}',${i})"
                    ondragend="dragEnd(event)"
                    onclick="openModal('${ds}',${i})">
-        <button class="card-delete" onclick="deleteTraining(event,'${ds}',${i})">✕</button>
+        ${_delBtn}
         ${_urlRole==='coach'?`<button class="card-copy" onclick="openCopyModalFromCard(event,'${ds}',${i})" title="Kopiuj do zawodnika">⧉</button>`:''}
         <div class="card-type ${tc}">${escapeHtml(t.type.toUpperCase())}</div>
         ${displayDist>0
@@ -1981,6 +1993,9 @@ function openModal(ds, idx) {
     document.getElementById('f-status').value = t.status||'planned';
     const mw = document.getElementById('f-move-wrap'); if (mw) mw.style.display = (t.status !== 'done') ? 'block' : 'none';
     const md = document.getElementById('f-move-date'); if (md) md.value = editingDate || ds;
+    /* blizna-450: zawodnik przesuwa przez arkusz z dniami tygodnia (zasady i ostrzeżenia z bazy); pole daty zostaje trenerowi */
+    { const _arkusz = _planDlaZawodnika(t) && t.status === 'planned'; if (md) md.style.display = _arkusz ? 'none' : '';
+      const _pb = document.getElementById('f-move-btn'); if (_pb) { _pb.textContent = _arkusz ? 'Przesuń na inny dzień tygodnia' : '📅 Przenieś'; _pb.style.flex = _arkusz ? '1' : ''; } }
   } else {
     document.getElementById('modal-title').textContent = 'Nowy trening';
     const mw = document.getElementById('f-move-wrap'); if (mw) mw.style.display = 'none';
@@ -2597,6 +2612,18 @@ async function saveTraining() {
       heart_rate: hr || null,
       status
     };
+    /* blizna-450: zmiana ZAPLANOWANEGO treningu (status zostaje „zaplanowany”, dzień nie minął) idzie przez funkcję bazy: wpis historii, „Cofnij”,
+       a przy treningu od trenera powiadomienie trenera. Zapis wykonania (zmiana statusu) i treningi z przeszłości zostają na dotychczasowej drodze. */
+    let _przezFunkcje = false;
+    if (window.BM_PLAN && existingT.status === 'planned' && status === 'planned' && editingDate >= BM_PLAN.dzis()) {
+      const _wp = await BM_PLAN.edytuj(athDbId, _planTrenera
+        ? { distance_km: dist || null, duration_min: time || null, pace: pace || null, heart_rate: hr || null }
+        : { type: selectedType, distance_km: dist || null, duration_min: time || null, pace: pace || null, heart_rate: hr || null, description: desc || null, steps: _seOut, steps_version: _seOut ? 1 : null },
+        _planOpcje(editingDate));
+      if (!_wp.ok && !_wp.brakFunkcji) { notify(_wp.tekst || 'Nie udało się zapisać.'); return; }
+      _przezFunkcje = !!_wp.ok;
+    }
+    if (!_przezFunkcje) {
     const { error: updErr } = await sb.from('trainings').update(_planTrenera ? _polaWykonania : {
       type: selectedType,
       distance_km: dist || null,
@@ -2631,6 +2658,7 @@ async function saveTraining() {
       status
     }).eq('id', athDbId);
     if (updErr) { notify('Błąd zapisu: ' + updErr.message); return; }
+    }
 
   } else {
     // INSERT — zawodnik dodaje nowy trening
@@ -2761,7 +2789,20 @@ async function deleteTraining(e, ds, idx) {
 
   // Potwierdzenie z nazwą treningu
   const label = (t.type || 'Trening') + (t.date ? ' · ' + t.date : '');
+  /* blizna-450: zawodnik nie kasuje treningu od trenera. Zaplanowany może odpuścić („Nie zrobię”: zostaje w planie, trener dostaje powiadomienie);
+     własny trening usuwa przez funkcję bazy, która zostawia go w historii i pozwala cofnąć. */
+  if (dbId && _planDlaZawodnika(t) && t._coachId) {
+    if (t.status !== 'planned') { notify('Ten trening ułożył trener. Usunąć może go tylko trener.'); return; }
+    BM_PLAN.odpusc(t, _planOpcje(ds)).then(function (w) { if (w && w.brakFunkcji) notify('Ta funkcja będzie dostępna za chwilę. Spróbuj ponownie.'); });
+    return;
+  }
   if (!confirm('Usunąć: ' + label + '?')) return;
+  if (dbId && _planDlaZawodnika(t) && t.status === 'planned') {
+    await skasujZZegarka(dbId);
+    const _wu = await BM_PLAN.usun(t, _planOpcje(ds));
+    if (_wu.ok) return;
+    if (!_wu.brakFunkcji) { notify(_wu.tekst || 'Nie udało się usunąć.'); return; }
+  }
 
   if (dbId) {
     await skasujZZegarka(dbId);   // ⌚ E4: best-effort (timeout 4s) PRZED DB-delete — trening jeszcze w DB dla auth EF (anti-ghost)
@@ -3076,6 +3117,7 @@ async function loadTrainingsFromDB() {
 
   window._calZaladowano = { ts: Date.now(), dzien: dateStr(new Date()) };   // ładowanie Z SIECI (wznowienie z tła)
   render();
+  _planHistoria();   // blizna-450: lista zmian w planie (trener widzi zmiany zawodnika i może je cofnąć)
   if (!window._calWeatherLoaded) { window._calWeatherLoaded = true; loadCalendarWeather(); }
 }
 
@@ -4003,7 +4045,7 @@ function dragStart(e, ds, idx) {
      w sobotę zamiast w niedzielę, loguje bieg w sobotę — jednostka trenera
      zostaje na swoim dniu. Decyzja Filipa z 6.09.2026. */
   const _t = trainings[ds] && trainings[ds][idx];
-  if (_t && _t._coachId && _urlRole !== 'coach') {
+  if (_t && _t._coachId && _urlRole !== 'coach' && !window.BM_PLAN) {   /* blizna-450: z modułem zmian planu przesunięcie idzie przez arkusz i funkcję bazy (ślad, powiadomienie trenera) */
     e.preventDefault();
     /* `notify()`, NIE `showKalToast()` — ta druga jest w tym pliku wołana
        dwa razy (przenoszenie screenshotów) i NIGDZIE NIE ZDEFINIOWANA, więc
@@ -4128,11 +4170,38 @@ async function executeMoveScreen(logId, url, currentDs) {
   }
 }
 
+/* ── blizna-450: zmiany planu ze śladem (js/plan-zmiany.mjs + funkcje bazy z migracji 20261239) ──
+   Zawodnik przesuwa, edytuje, odpuszcza i usuwa trening przez funkcje bazy: zostaje wpis historii, jest „Cofnij”, a przy treningu od trenera
+   trener dostaje powiadomienie. Trener pracuje jak dotąd (pisze wprost) i widzi listę zmian pod tygodniem zawodnika.
+   Gdy baza nie ma jeszcze funkcji (front przed migracją), moduł oddaje brakFunkcji i kalendarz robi po staremu. */
+function _planDlaZawodnika(t) { return _urlRole !== 'coach' && !!window.BM_PLAN && !!(t && t._id); }
+function _planOpcje(ds) {
+  return { sb: sb, z: ds, zrodlo: 'plan', coJestWDniu: function (d2) { return trainings[d2] || []; }, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify };
+}
+let _planMojeKonto = null;
+function _planHistoria() {
+  try {
+    const k = document.getElementById('plan-historia');
+    if (!k || !window.BM_PLAN) return;
+    const pokaz = function (id, rola) { BM_PLAN.historia(k, { sb: sb, athleteId: id, rola: rola, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify }); };
+    if (_urlRole === 'coach') { pokaz(window._calSelectedAthleteId, 'coach'); return; }
+    if (_planMojeKonto) { pokaz(_planMojeKonto, 'athlete'); return; }
+    sb.auth.getSession().then(function (r) {
+      const u = r && r.data && r.data.session && r.data.session.user; if (!u) return;
+      return sb.from('athletes').select('id').eq('user_id', u.id).maybeSingle().then(function (a) { if (a && a.data && a.data.id) { _planMojeKonto = a.data.id; pokaz(_planMojeKonto, 'athlete'); } });
+    }).catch(function () {});
+  } catch (e) {}
+}
+
 // Wspólny rdzeń przeniesienia treningu (desktop drag + mobilny przycisk) — JEDYNY zapis daty.
 async function moveTraining(srcDs, srcIdx, targetDs) {
   if (!srcDs || srcIdx === null || srcIdx === undefined || srcDs === targetDs) return;
   const t = trainings[srcDs] && trainings[srcDs][srcIdx];
   if (!t) return;
+  if (_planDlaZawodnika(t)) {   /* zawodnik: arkusz z podglądem dla wybranego dnia; zapis robi funkcja bazy */
+    const _wp = await BM_PLAN.przesun(t, Object.assign(_planOpcje(srcDs), { na: targetDs }));
+    if (!_wp.brakFunkcji) return;
+  }
   if (t._id) {
     const { error } = await sb.from('trainings').update({ date: targetDs }).eq('id', t._id);
     if (error) { notify('Błąd: ' + error.message); return; }
@@ -4156,7 +4225,14 @@ async function dragDrop(e, targetDs) {
 async function moveTrainingToDate() {
   const inp = document.getElementById('f-move-date');
   const newDate = inp && inp.value;
-  if (!newDate || editingIndex === null || editingDate === null) return;
+  if (editingIndex === null || editingDate === null) return;
+  { const _tm = trainings[editingDate] && trainings[editingDate][editingIndex];
+    if (_planDlaZawodnika(_tm) && _tm.status === 'planned') {   /* blizna-450: zawodnik wybiera dzień w arkuszu */
+      const _wp = await BM_PLAN.przesun(_tm, _planOpcje(editingDate));
+      if (!_wp.brakFunkcji) { if (_wp.otwarty) closeModal(); return; }
+      if (inp && inp.style.display === 'none') { inp.style.display = ''; notify('Wybierz datę i dotknij ponownie.'); return; }
+    } }
+  if (!newDate) return;
   if (newDate === editingDate) { closeModal(); return; }
   await moveTraining(editingDate, editingIndex, newDate);
   closeModal();
