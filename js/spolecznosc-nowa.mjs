@@ -11,7 +11,9 @@
    Bez czasowników z rodzajem („Zuzanna · Wybieganie”, „zapis na …”, „… ukończony”, „obserwuje Cię”): płci w danych tablicy nie ma.
    S-B2 (blizna-426, migracja 20261235): kafel „w tym tygodniu” z pola tydzien (km razem, osoby, treningi, odznaki; liczy baza, nigdy bieżąca strona;
    bez pola kafla nie ma) i miniatura zdjęcia na kółku z literą (pole awatar = znacznik czasu pliku avatars/<id>.jpg.mini; adres składany tu z UUID,
-   przez safeUrlAttr; bez pola, bez sieci albo po błędzie obrazka zostaje litera). */
+   przez safeUrlAttr; bez pola, bez sieci albo po błędzie obrazka zostaje litera).
+   S-B3 (blizna-427, migracja 20261236): brawa. Przycisk w wierszu tylko, gdy baza oddaje pole brawa; stan zmienia się od razu, rpc spolecznosc_brawo
+   potwierdza albo cofamy (zdanie przez toast strony). Inni widzą liczbę; imiona bijących brawo dostaje tylko autor, w „Dla Ciebie” (rodzaj brawa). */
 (function (w, d) {
   "use strict";
   if (w.BM_SPOL) return;
@@ -65,7 +67,7 @@
   var AWATARY = ["#b0452f", "#3d5a99", "#2f6b3a", "#8a4fbf", "#9a6a00", "#1e7f8a"];
   var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
   var RODZAJE = ["trening", "zapis", "ukonczenie", "odznaki"];
-  var ETAPY = ["blad", "ksztalt", "starsze"], zgloszone = {};
+  var ETAPY = ["blad", "ksztalt", "starsze", "brawo"], zgloszone = {};
   /* Ikony Lucide 1.72.0 (lucide.dev), licencja ISC, tekst: LICENSES/lucide.txt. Ścieżki jak w js/dzis-nowy.mjs (IKONY_SVG), bez zmian. */
   var IKONY = {
     flaga: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
@@ -204,6 +206,14 @@
     "#spol-nowa .sp-odz span{color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-m{margin:2px 0 0;color:var(--bmb-cichy);font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     "#spol-nowa .sp-p{flex:none;white-space:nowrap;text-align:right}" +
+    "#spol-nowa .sp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}" +
+    "#spol-nowa .sp-brawo{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-6px -4px -8px 0;padding:0 4px;border:0;background:none;cursor:pointer}" +
+    "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 9px;border-radius:14px;background:var(--bmb-kreska);color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-brawo-z{filter:grayscale(1);opacity:.8}" +
+    "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent-tlo);color:var(--bmb-mocny);box-shadow:inset 0 0 0 1px var(--bmb-akcent)}" +
+    "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-z{filter:none;opacity:1}" +
+    "#spol-nowa .sp-av-b{background:var(--bmb-kreska);font-size:18px}" +
+    "@media (prefers-reduced-motion:no-preference){#spol-nowa .sp-brawo:active .sp-brawo-c{transform:scale(1.1)}}" +
     "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
     "#spol-nowa .sp-szk.k{width:55%}" +
     "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--bmb-kreska);border-radius:16px;background:var(--bmb-karta);font:400 13px/1.4 'DM Sans',sans-serif}" +
@@ -291,7 +301,10 @@
     var miasto = typeof e.miasto === "string" ? e.miasto.trim().slice(0, 40) : "";
     t.appendChild(el("p", "sp-m", [miasto, kiedyT].filter(Boolean).join(" · ")));
     li.appendChild(t);
-    if (o.km) { var p = el("div", "sp-p"); p.appendChild(el("span", "bmb-liczba", o.km)); p.appendChild(el("span", "bmb-jedn", NBSP + "km")); li.appendChild(p); }
+    var prawa = el("div", "sp-r");
+    if (o.km) { var p = el("div", "sp-p"); p.appendChild(el("span", "bmb-liczba", o.km)); p.appendChild(el("span", "bmb-jedn", NBSP + "km")); prawa.appendChild(p); }
+    var b = brawoPrzycisk(e); if (b) prawa.appendChild(b);
+    if (prawa.firstChild) li.appendChild(prawa);
     return li;
   }
   /** Kafel tygodnia: tylko z pola tydzien z bazy (liczby całkowite ≥ 0, co najmniej jedna osoba); inaczej schowany. Suma km bez miejsc po przecinku (kmSuma). */
@@ -307,19 +320,81 @@
     c.tydz.appendChild(el("p", "sp-tydz-o", czesci.join(" · ")));
     c.tydz.hidden = false;
   }
+  /* ── brawa (S-B3) ─────────────────────────────────────────────────────────────────────── */
+  function powiedz(tekst) { try { if (tekst && typeof w.toast === "function") w.toast(tekst); } catch (e) {} }
+  /** Przycisk braw: tylko gdy baza oddaje liczbę (pole brawa). Cel dotyku 44 px, w środku mały znaczek z licznikiem. */
+  function brawoPrzycisk(e) {
+    if (typeof e.brawa !== "number" || !isFinite(e.brawa) || e.brawa < 0) return null;
+    var b = el("button", "sp-brawo"), znaczek = el("span", "sp-brawo-c"), dlonie = el("span", "sp-brawo-z", "\uD83D\uDC4F"), licznik = el("span", "sp-brawo-n");
+    b.setAttribute("type", "button"); dlonie.setAttribute("aria-hidden", "true");
+    znaczek.appendChild(dlonie); znaczek.appendChild(licznik); b.appendChild(znaczek);
+    var ustaw = function () {
+      var ile = Math.max(0, Math.floor(Number(e.brawa) || 0)), moje = e.moje === true;
+      b.setAttribute("aria-pressed", String(moje)); b.setAttribute("aria-label", (moje ? "Cofnij brawo" : "Daj brawo") + ". Brawa: " + ile);
+      licznik.textContent = ile > 0 ? String(ile) : "";
+    };
+    ustaw(); b.addEventListener("click", function () { brawo(e, ustaw); });
+    return b;
+  }
+  /** Przełącza brawo: stan od razu, potem jedno rpc; odpowiedź bazy jest ostateczna, błąd albo odmowa cofa zmianę. */
+  function brawo(e, ustaw) {
+    if (e._brawoWToku) return Promise.resolve();
+    if (offline()) { powiedz("Bez internetu. Brawo nie zostało zapisane."); return Promise.resolve(); }
+    var byloMoje = e.moje === true, byloIle = Math.max(0, Math.floor(Number(e.brawa) || 0));
+    var cofnij = function (tekst) { e.moje = byloMoje; e.brawa = byloIle; ustaw(); powiedz(tekst); };
+    e._brawoWToku = true; e.moje = !byloMoje; e.brawa = Math.max(0, byloIle + (byloMoje ? -1 : 1)); ustaw();
+    return Promise.resolve().then(function () { return stan.sb.rpc("spolecznosc_brawo", { p_klucz: e.klucz }); }).then(function (r) {
+      e._brawoWToku = false;
+      if (r && r.error) {
+        var siec = offline() || /fetch|network|Failed to/i.test(String(r.error.message || ""));
+        if (!siec) zglos("brawo");
+        cofnij(siec ? "Bez internetu. Brawo nie zostało zapisane." : "Nie udało się zapisać brawa."); return;
+      }
+      var o = r ? r.data : null;
+      if (o && typeof o.moje === "boolean" && isFinite(Number(o.ile)) && Number(o.ile) >= 0) { e.moje = o.moje; e.brawa = Math.floor(Number(o.ile)); ustaw(); return; }
+      if (o && o.blad === "limit") { cofnij("Za dużo braw naraz. Spróbuj za chwilę."); return; }
+      if (o && o.blad === "brak") { cofnij("Tego wpisu nie ma już na tablicy."); return; }
+      if (o && (o.blad === "wlasne" || o.blad === "konto")) { cofnij(""); return; }
+      zglos("brawo"); cofnij("Nie udało się zapisać brawa.");
+    }, function () { e._brawoWToku = false; cofnij("Bez internetu. Brawo nie zostało zapisane."); });
+  }
+  /** Opis własnego zdarzenia w „Dla Ciebie” (pole co z bazy): „Wybieganie 8,2 km”, „zapis na …”, „… ukończony”, „3 odznaki”. */
+  function opisCo(co) {
+    if (!co || typeof co !== "object") return "";
+    if (co.rodzaj === "odznaki") { var n = Math.max(1, Math.floor(Number(co.ile)) || 1); return n === 1 ? "odznaka" : n + " " + odmiana(n, "odznaka", "odznaki", "odznak"); }
+    var o = opis({ rodzaj: co.rodzaj, typ: co.typ, km: co.km, bieg: co.bieg });
+    return o ? o.tekst + (co.rodzaj === "trening" && o.km ? " " + o.km + NBSP + "km" : "") : "";
+  }
+  /** Wiersz „Dla Ciebie” z brawami: imiona (do 3; link tylko przy id z bazy), „i N innych”, za co. Tylko autor to dostaje. */
+  function wierszBraw(x) {
+    var osoby = (Array.isArray(x.osoby) ? x.osoby : []).filter(function (o) { return o && typeof o === "object"; }).slice(0, 3);
+    var ile = Math.max(osoby.length, Math.floor(Number(x.ile)) || 0), za = opisCo(x.co);
+    if (!osoby.length || !za) return null;
+    var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), kolko = el("span", "sp-av sp-av-b", "\uD83D\uDC4F");
+    kolko.setAttribute("aria-hidden", "true"); li.appendChild(kolko);
+    osoby.forEach(function (o, i) { if (i) g.appendChild(d.createTextNode(", ")); g.appendChild(imie(o.id, o.imie)); });
+    if (ile > osoby.length) g.appendChild(d.createTextNode(" i " + (ile - osoby.length) + " " + odmiana(ile - osoby.length, "inna osoba", "inne osoby", "innych osób")));
+    g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", "brawa: " + za));
+    t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
+    li.appendChild(t); return li;
+  }
   function rysujDla() {
-    var c = stan.czesc, lista = (stan.dla || []).filter(function (x) { return x && typeof x === "object" && isFinite(czasMs(x.kiedy)); }).slice(0, 3);
+    var c = stan.czesc, wazne = (stan.dla || []).filter(function (x) { return x && typeof x === "object" && isFinite(czasMs(x.kiedy)); });
+    var lista = wazne.filter(function (x) { return x.rodzaj === "brawa"; }).slice(0, 3).concat(wazne.filter(function (x) { return x.rodzaj !== "brawa"; }).slice(0, 3))
+      .sort(function (a, b) { return czasMs(b.kiedy) - czasMs(a.kiedy); });
     wyczysc(c.dla);
     if (!lista.length) { c.dla.hidden = true; return; }
     c.dla.appendChild(el("h2", "bmb-etykieta", "Dla Ciebie"));
     var ul = el("ul", "sp-wiersze");
     lista.forEach(function (x) {
+      if (x.rodzaj === "brawa") { var lb = wierszBraw(x); if (lb) ul.appendChild(lb); return; }
       var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g");
       li.appendChild(awatar(x.id, x.imie, x.awatar));
       g.appendChild(imie(x.id, x.imie)); g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", "obserwuje Cię"));
       t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
       li.appendChild(t); ul.appendChild(li);
     });
+    if (!ul.firstChild) { wyczysc(c.dla); c.dla.hidden = true; return; }
     c.dla.appendChild(ul); c.dla.hidden = false;
   }
   function rysuj() {

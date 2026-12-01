@@ -1,4 +1,4 @@
--- Testy tablicy Społeczności: 20261234 (E1) + 20261235 (S-B2: suma tygodnia i miniatury zdjęć) i reguły odznak w kaflu. Jedna transakcja (repeatable read), zawsze wycofana
+-- Testy tablicy Społeczności: 20261234 (E1) + 20261235 (S-B2: suma tygodnia i miniatury zdjęć) + 20261236 (S-B3: brawa) i reguły odznak w kaflu. Jedna transakcja (repeatable read), zawsze wycofana
 -- (runner: tools/spolecznosc-tablica-test.sh). Konta: pięć istniejących profili bez aktywnego zapisu na bieg; w transakcji dostają zmyślone imiona,
 -- miasta, treningi, zapisy, odznaki i obserwacje. Prawdziwe zdarzenia z 7 dni zostają w bazie: sprawdzamy wpisy testowe (najnowsze, sekundy przed
 -- now()), kształt KAŻDEGO zdarzenia i kursor na całej liście.
@@ -25,6 +25,15 @@ begin
   execute 'reset role';
   return r;
 end $f$;
+create or replace function pg_temp.spt_brawo(p_uid uuid, p_klucz text) returns jsonb language plpgsql as $f$
+declare r jsonb;
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  r := public.spolecznosc_brawo(p_klucz);
+  execute 'reset role';
+  return r;
+end $f$;
 create or replace function pg_temp.spt_ich(r jsonb, p_id uuid, p_rodzaj text default null) returns jsonb language sql as $f$
   select coalesce(jsonb_agg(e), '[]'::jsonb) from jsonb_array_elements(r->'zdarzenia') e
    where e->>'id' = p_id::text and (p_rodzaj is null or e->>'rodzaj' = p_rodzaj)
@@ -39,9 +48,10 @@ declare
   v uuid; a uuid; b uuid; c uuid; d uuid; v_u uuid; a_u uuid; b_u uuid; c_u uuid; d_u uuid;
   bo uuid; bs uuid; nr int; r1 jsonb; r2 jsonb; r3 jsonb; e jsonb; tekst text; t timestamptz; przed timestamptz; pk text; strony int := 0;
   klucze text[] := '{}'; poprz timestamptz; oczek text; nr_s int; g_s int; p oid := to_regprocedure('public.spolecznosc_tablica(timestamptz, text, integer, text)');
-  POLA_TRENING constant text := 'awatar,id,imie,kiedy,klucz,km,miasto,rodzaj,typ';
-  POLA_BIEG constant text := 'awatar,bieg,id,imie,kiedy,klucz,km,miasto,rodzaj,slug';
-  POLA_ODZNAKI constant text := 'awatar,id,ile,imie,kiedy,klucz,miasto,odznaki,rodzaj';
+  POLA_TRENING constant text := 'awatar,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,typ';
+  POLA_BIEG constant text := 'awatar,bieg,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,slug';
+  POLA_ODZNAKI constant text := 'awatar,brawa,id,ile,imie,kiedy,klucz,miasto,moje,odznaki,rodzaj';
+  k_t text; k_o text; k_z text; k_c text; k_odp text; b1 jsonb; tb regclass;
   rb jsonb; mini text; wersja bigint; a_n int; a_km numeric;
 begin
   if p is null then raise exception 'FAIL 0: brak funkcji spolecznosc_tablica() (bez wdrożenia: SPT_Z_MIGRACJA=1)'; end if;
@@ -187,7 +197,7 @@ begin
     raise exception 'FAIL 6a: brak A w „dla Ciebie”: %', r1->'dla_ciebie'; end if;
   if r1->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', c)) or r1->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', b))
      or jsonb_array_length(r1->'dla_ciebie') > 3 then raise exception 'FAIL 6b: prywatny, stary albo za dużo w „dla Ciebie”'; end if;
-  if exists (select 1 from jsonb_array_elements(r1->'dla_ciebie') x where pg_temp.spt_klucze(x) <> 'awatar,id,imie,kiedy,rodzaj') then raise exception 'FAIL 6c: pola „dla Ciebie”'; end if;
+  if exists (select 1 from jsonb_array_elements(r1->'dla_ciebie') x where x->>'rodzaj' = 'obserwuje' and pg_temp.spt_klucze(x) <> 'awatar,id,imie,kiedy,rodzaj') then raise exception 'FAIL 6c: pola „dla Ciebie”'; end if;
   if pg_temp.spt_jako(d_u)->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', a, 'kiedy', now() - interval '3 seconds')) then raise exception 'FAIL 6d: cudza obserwacja w „dla Ciebie”'; end if;
   if jsonb_typeof(pg_temp.spt_jako(v_u, now(), null, 5)->'dla_ciebie') <> 'null' then raise exception 'FAIL 6e: „dla Ciebie” na dalszej stronie'; end if;
   n := n + 5;
@@ -314,6 +324,79 @@ begin
   if not (r2->'dla_ciebie' @> jsonb_build_array(jsonb_build_object('id', a, 'awatar', wersja))) then raise exception 'FAIL 12c: awatar w „dla Ciebie”: %', r2->'dla_ciebie'; end if;
   if r2::text ~ 'jpg\.mini|storage|biegamy-assets' then raise exception 'FAIL 12d: w wyniku jest adres albo nazwa pliku (ma być sama liczba)'; end if;
   n := n + 4;
+
+  -- 13. (20261236) brawa: każdy widzi liczbę i własne; tylko autor imiona; nie sobie; tylko zdarzenia z tablicy; limit; tabela zamknięta
+  tb := to_regclass('public.spolecznosc_brawa');
+  if tb is null then raise exception 'FAIL 13: brak tabeli braw (bez wdrożenia: SPT_Z_MIGRACJA=1)'; end if;
+  rb := pg_temp.spt_jako(v_u);
+  k_t := (select x->>'klucz' from jsonb_array_elements(pg_temp.spt_ich(rb, a, 'trening')) x where x->>'typ' = 'Wybieganie' limit 1);
+  k_o := (select x->>'klucz' from jsonb_array_elements(pg_temp.spt_ich(rb, a, 'odznaki')) x order by (x->>'kiedy')::timestamptz desc limit 1);
+  k_z := pg_temp.spt_ich(rb, a, 'zapis')->0->>'klucz';
+  if k_t is null or k_o is null or k_z is null then raise exception 'FAIL 13a: brak kluczy zdarzeń A (%, %, %)', k_t, k_o, k_z; end if;
+  if exists (select 1 from jsonb_array_elements(rb->'zdarzenia') x where (x->>'brawa')::int <> (select count(*) from public.spolecznosc_brawa b where b.klucz = x->>'klucz') or (x->>'moje')::boolean) then
+    raise exception 'FAIL 13b: liczniki braw przed pierwszym brawem'; end if;
+  b1 := pg_temp.spt_brawo(v_u, k_t);
+  if b1 <> '{"moje": true, "ile": 1}'::jsonb then raise exception 'FAIL 13c: pierwsze brawo V: %', b1; end if;
+  b1 := pg_temp.spt_brawo(d_u, k_t);
+  if b1 <> '{"moje": true, "ile": 2}'::jsonb then raise exception 'FAIL 13d: drugie brawo (D): %', b1; end if;
+  if pg_temp.spt_brawo(c_u, k_t) <> '{"moje": true, "ile": 3}'::jsonb then raise exception 'FAIL 13e: brawo od profilu prywatnego (C)'; end if;
+  if pg_temp.spt_brawo(v_u, k_o) ->> 'ile' <> '1' or pg_temp.spt_brawo(v_u, k_z) ->> 'ile' <> '1' then raise exception 'FAIL 13f: brawo dla odznak i zapisu na bieg'; end if;
+  r2 := pg_temp.spt_jako(v_u);
+  if not (pg_temp.spt_ich(r2, a) @> jsonb_build_array(jsonb_build_object('klucz', k_t, 'brawa', 3, 'moje', true), jsonb_build_object('klucz', k_o, 'brawa', 1, 'moje', true))) then
+    raise exception 'FAIL 13g: liczniki w tablicy V'; end if;
+  r3 := pg_temp.spt_jako(b_u);
+  if not (pg_temp.spt_ich(r3, a) @> jsonb_build_array(jsonb_build_object('klucz', k_t, 'brawa', 3, 'moje', false))) then raise exception 'FAIL 13h: B widzi liczbę, a nie „moje”'; end if;
+  if r3::text ~ '(Cichy|"osoby")' or r2::text ~ '(Cichy|"osoby")' or exists (select 1 from jsonb_array_elements(r3->'dla_ciebie') x where x->>'rodzaj' = 'brawa') then
+    raise exception 'FAIL 13i: ktoś poza autorem widzi, kto bił brawo'; end if;
+  -- autor (A) widzi imiona w „dla Ciebie”: do 3 osób na zdarzenie, id tylko publicznych; D ma krótkie imię → Zawodnik
+  r3 := pg_temp.spt_jako(a_u);
+  select x into b1 from jsonb_array_elements(r3->'dla_ciebie') x where x->>'rodzaj' = 'brawa' and x->>'klucz' = k_t;
+  if b1 is null or (b1->>'ile')::int <> 3 or pg_temp.spt_klucze(b1) <> 'co,ile,kiedy,klucz,osoby,rodzaj' or b1->'co'->>'typ' <> 'Wybieganie' or (b1->'co'->>'km')::numeric <> 8.2 then
+    raise exception 'FAIL 13j: brawa w „dla Ciebie” autora: %', b1; end if;
+  if not (b1->'osoby' @> jsonb_build_array(jsonb_build_object('id', v, 'imie', 'Widz'), jsonb_build_object('id', d, 'imie', 'Zawodnik'), jsonb_build_object('imie', 'Cichy')))
+     or exists (select 1 from jsonb_array_elements(b1->'osoby') x where x->>'imie' = 'Cichy' and jsonb_typeof(x->'id') <> 'null') or jsonb_array_length(b1->'osoby') <> 3 then
+    raise exception 'FAIL 13k: imiona bijących brawo (id prywatnego ma być puste): %', b1->'osoby'; end if;
+  if b1::text ~ '(Testowy|Bo)' then raise exception 'FAIL 13l: nazwisko w brawach'; end if;
+  if (select count(*) from jsonb_array_elements(r3->'dla_ciebie') x where x->>'rodzaj' = 'brawa') <> 3 then raise exception 'FAIL 13m: trzy zdarzenia A z brawami'; end if;
+  if exists (select 1 from jsonb_array_elements(pg_temp.spt_jako(d_u)->'dla_ciebie') x where x->>'rodzaj' = 'brawa' and x->>'klucz' = k_t) then raise exception 'FAIL 13n: cudze brawa w „dla Ciebie”'; end if;
+  -- cofnięcie; nie sobie; tylko zdarzenia z tablicy
+  if pg_temp.spt_brawo(v_u, k_t) <> '{"moje": false, "ile": 2}'::jsonb then raise exception 'FAIL 13o: cofnięcie brawa'; end if;
+  if pg_temp.spt_brawo(a_u, k_t) <> '{"blad": "wlasne"}'::jsonb then raise exception 'FAIL 13p: brawo sobie'; end if;
+  k_c := 't:' || (select l.id::text from public.training_logs l where l.athlete_id = c order by l.logged_at desc limit 1);
+  k_odp := 't:' || (select l.id::text from public.training_logs l where l.athlete_id = a and l.training_type = 'Odpoczynek' order by l.logged_at desc limit 1);
+  if pg_temp.spt_brawo(v_u, k_c) <> '{"blad": "brak"}'::jsonb then raise exception 'FAIL 13q: brawo dla treningu profilu prywatnego'; end if;
+  if pg_temp.spt_brawo(v_u, k_odp) <> '{"blad": "brak"}'::jsonb then raise exception 'FAIL 13r: brawo dla odpoczynku'; end if;
+  if pg_temp.spt_brawo(v_u, 't:' || (select l.id::text from public.training_logs l where l.athlete_id = a and l.logged_at = now() - interval '8 days')) <> '{"blad": "brak"}'::jsonb then raise exception 'FAIL 13s: brawo dla treningu sprzed 8 dni'; end if;
+  if pg_temp.spt_brawo(v_u, 'z:' || (select u.id::text from public.akcja_bieg_uczestnicy u where u.konto_id = b and u.bieg_id = bo)) <> '{"blad": "brak"}'::jsonb then raise exception 'FAIL 13t: brawo dla zapisu bez zgody na imię'; end if;
+  if exists (select 1 from unnest(array['x', '', 't:nie-uuid', 'o:' || a::text || ':2026-13-45', 'o:' || a::text, 't:' || a::text, k_t || ' ', k_t || E'\n', 'T:' || substr(k_t, 3)]) kl where pg_temp.spt_brawo(v_u, kl) <> '{"blad": "brak"}'::jsonb)
+     or pg_temp.spt_brawo(v_u, null) <> '{"blad": "brak"}'::jsonb then raise exception 'FAIL 13u: zły klucz nie daje „brak”'; end if;
+  if (select count(*) from public.spolecznosc_brawa where kto = v) <> 2 then raise exception 'FAIL 13v: po odmowach liczba braw V się zmieniła'; end if;
+  -- profil autora prywatny: brawa niemożliwe i niewidoczne; po powrocie są z powrotem
+  update public.athletes set is_public = false where id = a;
+  if pg_temp.spt_brawo(d_u, k_o) <> '{"blad": "brak"}'::jsonb then raise exception 'FAIL 13w: brawo dla zdarzenia profilu, który stał się prywatny'; end if;
+  if exists (select 1 from jsonb_array_elements(pg_temp.spt_jako(a_u)->'dla_ciebie') x where x->>'rodzaj' = 'brawa') then raise exception 'FAIL 13x: brawa przy profilu prywatnym autora'; end if;
+  update public.athletes set is_public = true where id = a;
+  if not (pg_temp.spt_ich(pg_temp.spt_jako(b_u), a) @> jsonb_build_array(jsonb_build_object('klucz', k_t, 'brawa', 2))) then raise exception 'FAIL 13y: brawa po powrocie profilu na publiczny'; end if;
+  -- limit 60 nowych braw na godzinę; cofnięcie działa mimo limitu; sprzątanie starszych niż 30 dni
+  if (pg_temp.spt_brawo(b_u, k_o)->>'moje')::boolean is distinct from true then raise exception 'FAIL 13yy: brawo B przed limitem'; end if;
+  insert into public.spolecznosc_brawa (kto, komu, klucz, utworzono) select b, a, 'test-limit-' || g, now() - interval '10 minutes' from generate_series(1, 60) g;
+  insert into public.spolecznosc_brawa (kto, komu, klucz, utworzono) values (b, a, 'test-stare', now() - interval '31 days');
+  if pg_temp.spt_brawo(b_u, k_t) <> '{"blad": "limit"}'::jsonb then raise exception 'FAIL 13z: limit 60 na godzinę'; end if;
+  if (pg_temp.spt_brawo(d_u, k_t)->>'moje')::boolean then raise exception 'FAIL 13za: cofnięcie brawa D'; end if;
+  if (pg_temp.spt_brawo(b_u, k_o)->>'moje')::boolean is distinct from false then raise exception 'FAIL 13zh: przy limicie nie da się cofnąć własnego brawa'; end if;
+  if exists (select 1 from public.spolecznosc_brawa where klucz = 'test-stare') then raise exception 'FAIL 13zb: brawa starsze niż 30 dni nie posprzątane'; end if;
+  -- tabela zamknięta dla przeglądarki; gość nie woła; pomocnik zamknięty; kaskada z kontem
+  if has_table_privilege('authenticated', tb, 'SELECT') or has_table_privilege('authenticated', tb, 'INSERT') or has_table_privilege('authenticated', tb, 'DELETE') or has_table_privilege('anon', tb, 'SELECT')
+     or not (select relrowsecurity from pg_class where oid = tb) or exists (select 1 from pg_policies where tablename = 'spolecznosc_brawa') then raise exception 'FAIL 13zc: tabela braw otwarta dla przeglądarki'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_u, 'role', 'authenticated')::text, true); execute 'set local role authenticated';
+  begin perform 1 from public.spolecznosc_brawa limit 1; raise exception 'FAIL 13zd: zalogowany czyta tabelę braw'; exception when insufficient_privilege then null; end;
+  begin perform public.spolecznosc_zdarzenie(k_t); raise exception 'FAIL 13ze: zalogowany woła pomocnika'; exception when insufficient_privilege then null; end;
+  reset role;
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';
+  begin perform public.spolecznosc_brawo(k_t); raise exception 'FAIL 13zf: gość bije brawo'; exception when insufficient_privilege then null; end;
+  reset role;
+  if (select count(*) from pg_constraint where conrelid = tb and contype = 'f' and confdeltype = 'c') <> 2 then raise exception 'FAIL 13zg: brawa nie znikają z kontem (brak kaskady)'; end if;
+  n := n + 35;
 
   -- 9. gość odrzucony; bez konta w żądaniu = null; pomocniki zamknięte; ustawienia funkcji
   perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';

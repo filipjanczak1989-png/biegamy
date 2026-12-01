@@ -90,7 +90,7 @@ test('(1) migracja 20261235: funkcja z bazy + tydzień (z własnymi) + znacznik 
   assert.doesNotMatch(MIG + WYC, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
   assert.match(MIG, /select komunikat from _spol_tydzien_komunikat;\ncommit;\n$/); assert.match(MIG, /najpierw 20261234; nic nie zmienione/);
   const runner = czytaj('tools/spolecznosc-tablica-test.sh'), sql = czytaj('tools/spolecznosc-tablica-test.sql');
-  assert.ok(runner.includes('supabase/migrations/20261235_spolecznosc_tydzien_i_miniatury.sql') && runner.includes('20261235_WYCOFANIE_spolecznosc_tydzien_i_miniatury.sql'));
+  assert.match(runner, /SPT_Z_MIGRACJA/);   // od S-B3 runner dokłada kolejną migrację (20261236, blizna-427); asercje 11 i 12 zostają w tym samym teście
   for (const e of ['FAIL 11b', 'FAIL 11c', 'FAIL 11d', 'FAIL 11e', 'FAIL 11f', 'FAIL 11g', 'FAIL 11h', 'FAIL 11j', 'FAIL 11k', 'FAIL 12a', 'FAIL 12b', 'FAIL 12d']) assert.ok(sql.includes("raise exception '" + e), 'test po skutku: ' + e);
 });
 
