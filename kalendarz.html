@@ -1788,7 +1788,7 @@ function render() {
   // ✨ L3: ?openDay → otwórz drill-down dnia RAZ (dane gotowe: _calLogs załadowane; one-shot — null po odpaleniu, nie re-otwiera przy nawigacji tygodni)
   if (window._calOpenDay && window._calLogs) {
     const _od = window._calOpenDay; window._calOpenDay = null;
-    setTimeout(() => { _openDayScreen(_od); }, 250);
+    setTimeout(() => { _openDayScreen(_od, true); }, 250);
     window._odznakiAkcjiPoLogu();
   }
 }
@@ -5669,9 +5669,15 @@ function _shiftDayScreen(delta){
   _openDayScreen(nds);   // re-render in-place; dataset.ds nadpisze się na górze
 }
 
-function _openDayScreen(ds) {
+function _openDayScreen(ds, zAdresu) {
   const screen = document.getElementById('day-screen');
   if (!screen) return;
+  /* blizna-447: ekran dnia otwarty z kalendarza jest warstwą: systemowe „wstecz” zamyka ekran i zostawia kalendarz w tym samym miejscu.
+     Otwarty z adresu (?openDay, wejście z Dziś albo z Formy) warstwy nie dokłada: „wstecz” wraca wtedy prosto tam, skąd przyszedł człowiek.
+     Przesunięcie na sąsiedni dzień (swipe) rysuje w tym samym ekranie, bez nowego wpisu historii. */
+  if (!zAdresu && !screen._wstecz && screen.style.display !== 'block' && window.bmWarstwa) {
+    screen._wstecz = window.bmWarstwa.otworz(function () { screen._wstecz = null; _closeDayScreen(); });
+  }
   screen.dataset.ds = ds;   // S3: bieżąca data arkusza — day-swipe czyta stąd
   // S3 day-swipe — attach RAZ na element (#day-screen statyczny); galeria (#ds-screens-scroll) wyłączona blockSelectorem + guardem scrollera
   if (window.SWIPE && !screen._daySwipeAttached) {
@@ -5958,6 +5964,7 @@ function _openDayScreen(ds) {
 function _closeDayScreen() {
   const screen = document.getElementById('day-screen');
   if (!screen) return;
+  if (screen._wstecz) { const w = screen._wstecz; screen._wstecz = null; w(); return; }   /* blizna-447: zamknięcie ręczne idzie tą samą drogą co „wstecz” */
   screen.classList.add('ds-closing');
   screen.classList.remove('ds-open');
   screen.onscroll = null;

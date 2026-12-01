@@ -3918,6 +3918,30 @@
     };
   })();
 
+  /* ═══ blizna-447: warstwy zamykane systemowym „wstecz” ═══
+     Arkusz, ekran dnia albo powiększony wykres to nie osobna strona, więc „wstecz” wyrzucało z całej strony zamiast zamknąć to, co na wierzchu.
+     Każda warstwa dokłada jeden wpis historii; „wstecz” zdejmuje wierzchnią warstwę i strona pod spodem zostaje w tym samym miejscu przewijania.
+     otworz(zamknij) zwraca funkcję zamknięcia ręcznego (krzyżyk, „Zamknij”): cofa historię, a to zamyka warstwę tą samą drogą co „wstecz”. */
+  window.bmWarstwa = (function () {
+    var stos = [];
+    var zdejmij = function (ileZostaje) { while (stos.length > ileZostaje) { var z = stos.pop(); try { z(); } catch (e) {} } };
+    try { window.addEventListener('popstate', function (ev) { var g = ev && ev.state && Number(ev.state.bmWarstwa); zdejmij(g > 0 ? Math.floor(g) : 0); }); } catch (e) {}
+    return {
+      otworz: function (zamknij) {
+        if (typeof zamknij !== 'function') return function () {};
+        stos.push(zamknij);
+        var historia = true;
+        try { history.pushState({ bmWarstwa: stos.length }, ''); } catch (e) { historia = false; }
+        return function () {
+          var i = stos.indexOf(zamknij); if (i < 0) return;
+          if (historia && i === stos.length - 1) { try { history.back(); return; } catch (e) {} }
+          stos.splice(i, 1); try { zamknij(); } catch (e) {}
+        };
+      },
+      ile: function () { return stos.length; }
+    };
+  })();
+
   // ═══ intervals.icu drill-down (SSOT — przeniesione z kalendarz.html; kalendarz+trener konsumują) ═══
 // ── intervals.icu drill-down: wykres tempo/HR + splity per km (reużywalne, pod L3 wejście z Formy) ──
 let _icuChart = null, _icuHasHr = false, _icuMetricIdx = {}, _icuTypBiegu = null;   // _icuTypBiegu: typ treningu, z ktorego otwarto szczegoly — bramka kadencji (patrz kadencjaSpm)
@@ -3953,8 +3977,10 @@ window._renderIcuDetail = async function (logs) {
   { const t=document.getElementById('ds-icu-tabs'); if (t) t.style.display='none'; }
 
   const icuLogs = (logs || []).filter(l => l.source === 'intervals' && l.external_id);
+  { const st = document.getElementById('ds-icu-trasa'); if (st && st.parentNode) st.parentNode.removeChild(st); }   // trasa poprzednio oglądanego treningu
   if (!icuLogs.length) { card.style.display = 'none'; return; }   // brak intervals w dniu → karta ukryta
   card.style.display = 'block';
+  window._icuTrasa(icuLogs[0], card);   // blizna-447: sekcja trasy tylko, gdy kształt jest zapisany i wolno go czytać; bez czekania na wykres
   loading.style.display = 'block';
   if (icuLogs.length > 1) { multiEl.textContent = 'trening 1 z ' + icuLogs.length; multiEl.style.display = 'block'; }  // nie gubimy drugiego
   const icuLog = icuLogs[0];
@@ -3988,11 +4014,104 @@ window._renderIcuDetail = async function (logs) {
     const tabs = document.getElementById('ds-icu-tabs');
     if (tabs) tabs.style.display = 'flex';
     _icuSetMetric('pace');   // domyślnie TEMPO — ustawia styl + widoczność przycisków
+    window._icuUzbrojPowiekszenie(chartWrap);
   } catch(e) {
     loading.style.display = 'none';
     msgEl.textContent = 'Nie udało się wczytać szczegółów treningu.'; msgEl.style.display = 'block';
   }
 }
+
+/* ── blizna-447: wykres na pełny ekran ──
+   Dotknięcie wykresu przenosi go (razem z przełącznikiem metryk) do warstwy na cały ekran; ten sam obiekt wykresu, tylko większy, więc działa też
+   w poziomie. „Zamknij” (44 px) i systemowe „wstecz” oddają wykres na miejsce (window.bmWarstwa). */
+window._icuUzbrojPowiekszenie = function (wrap) {
+  if (!wrap) return;
+  wrap.style.cursor = 'zoom-in';
+  wrap.onclick = function () { window._icuPowieksz(); };
+  let b = document.getElementById('ds-icu-pow');
+  if (!b) {
+    b = document.createElement('button'); b.id = 'ds-icu-pow'; b.type = 'button';
+    b.setAttribute('aria-label', 'Powiększ wykres na pełny ekran');
+    b.style.cssText = "position:absolute;top:-6px;right:-6px;z-index:2;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;";
+    b.innerHTML = '<span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(15,13,24,0.72);border:1px solid rgba(255,255,255,0.16);color:rgba(240,237,232,0.85);font-size:15px;line-height:1;">⤢</span>';
+    b.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); window._icuPowieksz(); };
+    wrap.appendChild(b);
+  }
+  b.style.display = 'flex';
+};
+window._icuPowieksz = function () {
+  const wrap = document.getElementById('ds-icu-chart-wrap'), tabs = document.getElementById('ds-icu-tabs');
+  if (!wrap || !_icuChart || document.getElementById('ds-icu-pelny')) return;
+  const ov = document.createElement('div'); ov.id = 'ds-icu-pelny';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Wykres treningu na pełnym ekranie');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:#0f0d18;display:flex;flex-direction:column;box-sizing:border-box;'
+    + 'padding:max(env(safe-area-inset-top,0px),8px) max(env(safe-area-inset-right,0px),12px) max(env(safe-area-inset-bottom,0px),10px) max(env(safe-area-inset-left,0px),12px);';
+  const gora = document.createElement('div');
+  gora.style.cssText = 'display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-bottom:8px;';
+  const miejsceTabs = document.createElement('div'); miejsceTabs.style.cssText = 'flex:1 1 auto;min-width:0;';
+  const zamknij = document.createElement('button'); zamknij.id = 'ds-icu-pelny-zamknij'; zamknij.type = 'button'; zamknij.textContent = 'Zamknij';
+  zamknij.style.cssText = "flex:0 0 auto;min-width:44px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#f0ede8;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;";
+  gora.appendChild(miejsceTabs); gora.appendChild(zamknij); ov.appendChild(gora);
+  const znakW = document.createComment('ds-icu-chart-wrap'), znakT = document.createComment('ds-icu-tabs');
+  const pow = document.getElementById('ds-icu-pow');   // szukany PRZED przeniesieniem wykresu: w odłączonej warstwie getElementById go nie znajdzie
+  const przed = { wys: wrap.style.height, mb: wrap.style.marginBottom, flex: wrap.style.flex, minH: wrap.style.minHeight, kursor: wrap.style.cursor, tabsMb: tabs ? tabs.style.marginBottom : '' };
+  wrap.parentNode.insertBefore(znakW, wrap);
+  if (tabs && tabs.parentNode) { tabs.parentNode.insertBefore(znakT, tabs); miejsceTabs.appendChild(tabs); tabs.style.marginBottom = '0'; }
+  ov.appendChild(wrap);
+  wrap.style.height = 'auto'; wrap.style.flex = '1 1 auto'; wrap.style.minHeight = '0'; wrap.style.marginBottom = '0'; wrap.style.cursor = 'default';
+  if (pow) pow.style.display = 'none';
+  document.body.appendChild(ov);
+  const oddaj = function () {
+    if (znakW.parentNode) { znakW.parentNode.insertBefore(wrap, znakW); znakW.parentNode.removeChild(znakW); }
+    if (tabs && znakT.parentNode) { znakT.parentNode.insertBefore(tabs, znakT); znakT.parentNode.removeChild(znakT); tabs.style.marginBottom = przed.tabsMb; }
+    wrap.style.height = przed.wys; wrap.style.marginBottom = przed.mb; wrap.style.flex = przed.flex; wrap.style.minHeight = przed.minH; wrap.style.cursor = przed.kursor;
+    if (pow) pow.style.display = 'flex';
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    try { if (_icuChart) _icuChart.resize(); } catch (e) {}
+  };
+  zamknij.onclick = window.bmWarstwa.otworz(oddaj);
+  try { _icuChart.resize(); } catch (e) {}
+  try { zamknij.focus(); } catch (e) {}
+};
+
+/* ── blizna-447: trasa treningu (T4a) ──
+   Kształt z tabeli trasy (pudełko 0–1000, bez współrzędnych; zapisuje go import za flagą TRASY_WLACZONE). Czytać go może tylko właściciel i jego
+   trener (RLS), więc u obcego zapytanie wraca puste i sekcji nie ma. Bez zapisanego kształtu też jej nie ma: żadnej pustej ramki.
+   Rysunek: sama linia w kolorze akcentu na tle karty, bez mapy; początek i koniec bez znaczników. */
+window._icuDekodujKsztalt = function (napis) {   // ta sama postać co dekoduj() w supabase/functions/_shared/trasa-ksztalt.mjs (zgodność pilnuje blizna-447)
+  return String(napis || '').split(' ').filter(Boolean).map(function (t) {
+    const out = []; let i = 0, x = 0, y = 0;
+    const jedna = function () { let wynik = 0, przes = 0, b; do { b = t.charCodeAt(i++) - 63; wynik |= (b & 0x1f) << przes; przes += 5; } while (b >= 0x20 && i < t.length + 1); return wynik & 1 ? ~(wynik >> 1) : wynik >> 1; };
+    while (i < t.length) { x += jedna(); y += jedna(); out.push([x, y]); }
+    return out;
+  }).filter(function (s) { return s.length > 1 && s.every(function (p) { return isFinite(p[0]) && isFinite(p[1]) && p[0] >= -5 && p[0] <= 1005 && p[1] >= -5 && p[1] <= 1005; }); });
+};
+window._icuTrasaSvg = function (napis) {
+  if (typeof napis !== 'string' || !napis || napis.length > 4000) return '';
+  const odc = window._icuDekodujKsztalt(napis);
+  if (!odc.length) return '';
+  let maxX = 0, maxY = 0;
+  odc.forEach(function (s) { s.forEach(function (p) { if (p[0] > maxX) maxX = p[0]; if (p[1] > maxY) maxY = p[1]; }); });
+  if (!(maxX > 0 || maxY > 0)) return '';
+  const M = 30, W = Math.max(maxX, 200) + 2 * M, H = Math.max(maxY, 200) + 2 * M, dx = M + (Math.max(maxX, 200) - maxX) / 2, dy = M + (Math.max(maxY, 200) - maxY) / 2;
+  const linie = odc.map(function (s) { return '<polyline points="' + s.map(function (p) { return Math.round(p[0] + dx) + ',' + Math.round(p[1] + dy); }).join(' ') + '"/>'; }).join('');
+  return '<svg viewBox="0 0 ' + Math.round(W) + ' ' + Math.round(H) + '" role="img" aria-label="Kształt trasy treningu" preserveAspectRatio="xMidYMid meet" '
+    + 'style="display:block;width:100%;max-height:220px;" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">' + linie + '</svg>';
+};
+window._icuTrasa = async function (log, card) {
+  try {
+    if (!log || !card || typeof log.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(log.id)) return;
+    card.dataset.icuTrasa = log.id;
+    const r = await sb.from('trasy').select('ksztalt').eq('log_id', log.id).maybeSingle();
+    if (!r || r.error || !r.data) return;
+    const svg = window._icuTrasaSvg(r.data.ksztalt);
+    if (card.dataset.icuTrasa !== log.id) return;   // w międzyczasie otwarto inny trening
+    if (!svg || document.getElementById('ds-icu-trasa') || !card.parentNode) return;
+    const sek = document.createElement('div'); sek.id = 'ds-icu-trasa'; sek.dataset.log = log.id;
+    sek.innerHTML = '<div class="ds-label" style="margin:14px 0 8px;">Trasa</div><div style="border-radius:14px;background:rgba(255,255,255,0.03);padding:6px;">' + svg + '</div>';
+    card.appendChild(sek);
+  } catch (e) { /* brak tabeli, sieci albo uprawnień: sekcji po prostu nie ma */ }
+};
 
 window._icuRenderChart = function (d) {
   // świeży <canvas> co render — omija leftover-state Chart.js przy reużyciu ("Canvas is already in use" / pusty canvas przy 2. otwarciu)
@@ -4066,8 +4185,10 @@ window._icuRenderStats = function (d) {
   const cad = window.kadencjaSpm(st.avg_cadence, _icuTypBiegu);
   const groups = [
     grp('Tempo', [ cell('GAP', st.gap_pace_s!=null?_icuFmtPace(st.gap_pace_s):null, '/km', 'tempo wg terenu') ]),
+    /* blizna-447: podejście i zejście obok siebie, tymi samymi słowami co w tabeli kilometrów (samo „Spadek −7 m” przy min/max wysokości myliło) */
     grp('Teren', [
-      cell('Spadek', st.elev_loss_m!=null?('−'+Math.round(st.elev_loss_m)):null, 'm'),
+      cell('W górę', st.elev_gain_m!=null?Math.round(st.elev_gain_m):null, 'm'),
+      cell('W dół', st.elev_loss_m!=null?Math.round(Math.abs(st.elev_loss_m)):null, 'm'),
       cell('Min wys.', st.min_alt_m!=null?Math.round(st.min_alt_m):null, 'm'),
       cell('Max wys.', st.max_alt_m!=null?Math.round(st.max_alt_m):null, 'm'),
     ]),
@@ -4095,6 +4216,12 @@ window._icuRenderSplits = function (d, el) {
   const full = sp.filter(s=>s.pace_s!=null && !s.partial).map(s=>s.pace_s);
   const fastest = full.length? Math.min(...full):null, slowest = full.length? Math.max(...full):null;
   const spread = full.length>1 && slowest>fastest;   // ekstrema oznaczaj TYLKO gdy jest realna różnica (wszystkie równe → brak ▲/▼)
+  /* blizna-447: na każdy kilometr „+podejście / −zejście”. Zejście jest w odpowiedziach liczonych od tej zmiany; starsza zapisana odpowiedź ma samo podejście
+     (wtedy „+X m” jak dotąd, a funkcja Edge uzupełnia ją przy następnym otwarciu przez właściciela albo trenera). */
+  const maZejscia = sp.some(x => x && typeof x.elev_loss_m === 'number');
+  const maWys = maZejscia || sp.some(x => x && x.elev_gain_m);
+  const wysKm = (s) => { const g = Math.round(Number(s.elev_gain_m) || 0), z = Math.round(Math.abs(Number(s.elev_loss_m) || 0));
+    return maZejscia ? ('+' + g + ' / −' + z + ' m') : (g ? ('+' + g + ' m') : ''); };
   el.innerHTML = sp.map(s=>{
     const w = (s.pace_s!=null && slowest>fastest) ? Math.round(100*(slowest - s.pace_s)/(slowest-fastest)) : 50;  // szybszy km = dłuższy pasek
     const mark = (!s.partial && spread && s.pace_s===fastest) ? '<span style="color:#3db870;" title="najszybszy">▲</span>'
@@ -4104,12 +4231,74 @@ window._icuRenderSplits = function (d, el) {
       <span style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.max(4,w)}%;background:var(--accent);"></span></span>
       <span style="width:60px;text-align:right;flex-shrink:0;">${_icuFmtPace(s.pace_s)}/km ${mark}</span>
       ${d.splits.some(x=>x.hr_avg!=null) ? `<span style="width:44px;text-align:right;flex-shrink:0;color:#ff9b9b;">${s.hr_avg!=null?('♥'+s.hr_avg):''}</span>` : ''}
-      <span style="width:38px;text-align:right;flex-shrink:0;color:var(--muted);">${s.elev_gain_m?('+'+s.elev_gain_m+'m'):''}</span>
+      ${maWys ? `<span class="ds-icu-wys" style="width:${maZejscia?84:44}px;text-align:right;flex-shrink:0;color:var(--muted);white-space:nowrap;">${wysKm(s)}</span>` : ''}
     </div>`;
   }).join('');
 }
 
 
+
+/* ── blizna-447: arkusz cudzego treningu (wejście z karty w Społeczności) ──
+   Tylko to, co publiczne: rodzaj, data, km, czas, tempo, przewyższenie i liczba braw. Dane z widoku public_training_logs (profil publiczny, bez tętna,
+   opisu i notatek dla trenera: obcy nie ma dostępu do tabeli treningów), wykres z funkcji Edge, która obcemu oddaje odpowiedź okrojoną.
+   Arkusz jest warstwą na tej samej stronie: „wstecz” i „Zamknij” go zamykają, a lista pod spodem zostaje w tym samym miejscu. */
+window.bmSzczegolTreningu = async function (logId, info) {
+  const esc = window.escapeHtml;
+  if (typeof logId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(logId) || document.getElementById('bm-szczegol')) return false;
+  let l = null;
+  try {
+    const r = await sb.from('public_training_logs').select('id,athlete_id,training_type,distance_km,duration,pace,logged_at,elevation_gain,external_id,source').eq('id', logId).maybeSingle();
+    l = r && !r.error ? r.data : null;
+  } catch (e) { l = null; }
+  if (!l) { if (typeof window.toast === 'function') window.toast('Ten trening nie jest już dostępny.'); return false; }
+  if (document.getElementById('bm-szczegol')) return false;
+  const ov = document.createElement('div'); ov.id = 'bm-szczegol';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Szczegół treningu');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.85);display:flex;align-items:flex-end;justify-content:center;';
+  const km = Number(l.distance_km) > 0 ? Number(l.distance_km).toFixed(1).replace('.', ',') : '';
+  const kiedy = l.logged_at ? new Date(l.logged_at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const kto = info && typeof info.imie === 'string' ? info.imie.trim().slice(0, 30) : '';
+  const brawa = info && typeof info.brawa === 'number' && isFinite(info.brawa) && info.brawa >= 0 ? Math.floor(info.brawa) : null;
+  const wznios = Number(l.elevation_gain) > 0 ? Math.round(Number(l.elevation_gain)) : null;
+  const kom = (etykieta, wartosc, jedn) => (wartosc == null || wartosc === '') ? '' :
+    '<div class="ds-stat-cell"><div class="ds-stat-label">' + etykieta + '</div><div style="display:flex;align-items:baseline;gap:3px;"><span class="ds-stat-val">' + esc(String(wartosc)) + '</span>' + (jedn ? '<span class="ds-stat-unit">' + jedn + '</span>' : '') + '</div></div>';
+  const komorki = [kom('Dystans', km, 'km'), kom('Czas', l.duration, ''), kom('Tempo', l.pace, '/km'), kom('Przewyższenie', wznios != null ? '+' + wznios : null, 'm'), kom('Brawa', brawa, '')].join('');
+  const styl = '<style>#bm-szczegol .ds-card{background:#161A20;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;margin-bottom:16px}'
+    + "#bm-szczegol .ds-label{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.5);margin-bottom:10px}"
+    + '#bm-szczegol .ds-stat-cell{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px 14px}'
+    + "#bm-szczegol .ds-stat-label{font-size:9px;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.55);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:5px}"
+    + "#bm-szczegol .ds-stat-val{font-family:'Bebas Neue',sans-serif;font-size:26px;color:#fff;line-height:1}"
+    + "#bm-szczegol .ds-stat-unit{font-family:'DM Mono',monospace;font-size:10px;color:rgba(240,237,232,0.55);margin-left:3px}</style>";
+  const przyc = (id, m, t) => '<button id="ds-icu-tab-' + id + '" onclick="_icuSetMetric(\'' + m + '\')">' + t + '</button>';
+  ov.innerHTML = styl + '<div id="bm-szczegol-arkusz" style="width:100%;max-width:480px;max-height:92vh;max-height:92dvh;background:#0f0d18;border-radius:24px 24px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 max(env(safe-area-inset-bottom,0px),24px);">'
+    + '<div style="position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 6px 20px;background:#0f0d18;">'
+    + '<div style="min-width:0;font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.06em;color:rgba(240,237,232,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(kto) + (kto && kiedy ? ' · ' : '') + esc(kiedy) + '</div>'
+    + '<button id="bm-szczegol-zamknij" type="button" style="flex:none;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;">Zamknij</button></div>'
+    + '<div style="padding:4px 20px 0;">'
+    + '<h2 style="margin:0 0 14px;font-family:\'Bebas Neue\',sans-serif;font-weight:400;font-size:34px;line-height:1.05;color:#fff;">' + esc(String(l.training_type || 'Trening').slice(0, 40)) + '</h2>'
+    + (komorki ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">' + komorki + '</div>' : '')
+    + '<div id="ds-icu-card" class="ds-card" style="display:none;">'
+    + '<div id="ds-icu-multi" style="display:none;"></div>'
+    + '<div id="ds-icu-loading" style="font-family:\'DM Mono\',monospace;font-size:11px;color:rgba(240,237,232,0.6);padding:6px 0;">Ładuję szczegóły…</div>'
+    + '<div id="ds-icu-tabs" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + przyc('pace', 'pace', 'Tempo') + przyc('hr', 'hr', 'Tętno') + przyc('resp', 'resp', 'Oddech') + przyc('cad', 'cad', 'Kadencja') + przyc('alt', 'alt', 'Wysokość') + przyc('temp', 'temp', 'Temperatura') + '</div>'
+    + '<div id="ds-icu-chart-wrap" style="display:none;position:relative;height:180px;margin-bottom:12px;"><canvas id="ds-icu-chart"></canvas></div>'
+    + '<div id="ds-icu-splits" style="display:none;"></div><div id="ds-icu-stats" style="display:none;"></div><div id="ds-icu-hrzones" style="display:none;"></div>'
+    + '<div id="ds-icu-msg" style="display:none;font-family:\'DM Mono\',monospace;font-size:11px;color:rgba(240,237,232,0.6);padding:6px 0;"></div>'
+    + '</div></div></div>';
+  const przewijanie = document.body.style.overflow;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  const zamknij = window.bmWarstwa.otworz(function () {
+    if (_icuChart) { try { _icuChart.destroy(); } catch (e) {} _icuChart = null; }
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    document.body.style.overflow = przewijanie;
+    try { if (info && info.wroc && typeof info.wroc.focus === 'function') info.wroc.focus(); } catch (e) {}
+  });
+  document.getElementById('bm-szczegol-zamknij').onclick = zamknij;
+  ov.addEventListener('click', function (ev) { if (ev.target === ov) zamknij(); });
+  try { document.getElementById('bm-szczegol-zamknij').focus(); } catch (e) {}
+  if (l.source === 'intervals' && l.external_id) { try { await window._renderIcuDetail([l]); } catch (e) {} }
+  return true;
+};
 
   // Soft confirm 2-przyciskowy (promise). Klik w tło / "To bieg" = 'run'; "To rower" = 'bike'.
   window.askBikeOrRun = function(distKm, paceStr) {

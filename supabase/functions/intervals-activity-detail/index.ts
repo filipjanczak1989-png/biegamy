@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { splityKm, bezZejsc, dlaObcego } from '../_shared/szczegol-treningu.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON   = 'sb_publishable_PeK_bJBiBt20Dxm0g5myWg_R1hc3qlY';   // publiczny (== sb.js:32) — literal przetrwa Disable legacy anon
@@ -34,29 +35,6 @@ const Z7 = ['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'];
 
 const paceFromV = (v:number)=> (v && v > 0.3) ? Math.round(1000/v) : null;   // m/s -> s/km
 
-function computeSplits(time:number[], dist:number[], hr:number[]|null, alt:number[]|null){
-  const out:any[] = []; if (!dist.length) return out;
-  let k=1, prevT=0, hrW=0, hrDt=0, elev=0, lastAlt = alt? alt[0] : null;
-  for (let i=1;i<dist.length;i++){
-    const dt = time[i]-time[i-1];
-    if (hr && hr[i]!=null && dt>0){ hrW += hr[i]*dt; hrDt += dt; }
-    if (alt && alt[i]!=null && lastAlt!=null){ const d=alt[i]-lastAlt; if (d>0) elev+=d; lastAlt=alt[i]; }
-    while (dist[i] >= k*1000){
-      const d0=dist[i-1], d1=dist[i], t0=time[i-1], t1=time[i];
-      const tB = t0 + ((k*1000-d0)/((d1-d0)||1))*(t1-t0);
-      out.push({ km:k, pace_s:Math.round(tB-prevT), hr_avg: hrDt?Math.round(hrW/hrDt):null, elev_gain_m:Math.round(elev) });
-      prevT=tB; k++; hrW=0; hrDt=0; elev=0;
-    }
-  }
-  const lastD=dist[dist.length-1], lastT=time[time.length-1];
-  if (lastD > (k-1)*1000 + 50){
-    const partKm=(lastD-(k-1)*1000)/1000;
-    out.push({ km:Math.round(lastD/1000*100)/100, pace_s: partKm>0?Math.round((lastT-prevT)/partKm):null,
-               hr_avg: hrDt?Math.round(hrW/hrDt):null, elev_gain_m:Math.round(elev), partial:true });
-  }
-  return out;
-}
-
 function sampleSeries(dist:number[], vel:number[], hr:number[]|null, alt:number[]|null, cad:number[]|null, resp:number[]|null, temp:number[]|null){
   const n=dist.length, total=dist[n-1]||0, bucketM=Math.max(50, Math.ceil(total/TARGET));
   const S:any={ dist_km:[], pace_s:[], hr: hr?[]:null, alt_m: alt?[]:null, cad: cad?[]:null, resp: resp?[]:null, temp: temp?[]:null };
@@ -79,18 +57,8 @@ function sampleSeries(dist:number[], vel:number[], hr:number[]|null, alt:number[
   return S;
 }
 
-// Strip HR z payloadu dla widza bez uprawnień (publiczny profil bez hr_public).
-// Wycina WSZYSTKIE 5 miejsc HR; NIE rusza tempa/elevation/cadence/distance/splitów-poza-hr.
-function stripHr(p:any){
-  if(!p) return p;
-  const c = structuredClone(p);   // izolowana kopia — zero ryzyka mutacji cache/cross-request
-  c.has_hr = false;
-  if(c.series) c.series.hr = null;
-  if(Array.isArray(c.splits)) for(const s of c.splits){ if(s) s.hr_avg = null; }   // ⚠️ HR per-km w splitach
-  c.hr_zones = null;
-  if(c.stats){ c.stats.max_hr = null; c.stats.load = null; c.stats.intensity = null; }
-  return c;
-}
+/* blizna-447: obcy widz (ani właściciel, ani jego trener) dostaje odpowiedź okrojoną w _shared/szczegol-treningu.mjs: bez kadencji, kroku, oddechu
+   i temperatury; tętno, strefy i obciążenie tylko, gdy właściciel włączył hr_public. Zapis w bazie zostaje pełny, okrojenie tylko na wyjściu. */
 
 Deno.serve(async (req)=>{
   if (req.method==='OPTIONS') return new Response('ok',{headers:CORS});
@@ -113,13 +81,16 @@ Deno.serve(async (req)=>{
     if(!ath || (!isOwner && !isCoach && !ath.is_public)) return J(403,{ok:false,error:'forbidden'});   // owner ∨ trener-TEGO-zawodnika ∨ publiczny profil (is_public)
     /* odświeżenie z intervals (nowe wywołanie API cudzym tokenem) tylko dla właściciela i jego trenera; publiczny widz dostaje cache */
     const refreshOk = refresh && (isOwner || isCoach);
-    const canSeeHr = isOwner || isCoach || !!ath.hr_public;   // HR domyślnie PRYWATNY (hr_public=false) — publiczny widz bez hr_public → stripHr na WYJŚCIU
+    const swoj = isOwner || isCoach;
+    const wyjscie = (p: any) => (swoj ? p : dlaObcego(p, !!ath.hr_public));   // HR domyślnie PRYWATNY (hr_public=false)
 
     const { data: cached }=await svc.from('intervals_activities')
       .select('id,raw_data').eq('athlete_id',athlete_id).eq('intervals_activity_id',activity_id).maybeSingle();
-    if(cached?.raw_data && cached.raw_data.v===PAYLOAD_V && !refreshOk){
+    /* Zapis sprzed blizny-447 nie ma zejść na kilometr: odświeżamy go z intervals tylko właścicielowi i trenerowi (obcy widz nie wywołuje zapytań cudzym tokenem). */
+    const doUzupelnienia = swoj && bezZejsc(cached?.raw_data);
+    if(cached?.raw_data && cached.raw_data.v===PAYLOAD_V && !refreshOk && !doUzupelnienia){
       const out={ ...cached.raw_data, cached:true };
-      return J(200, canSeeHr ? out : stripHr(out));   // cache w bazie NIETKNIĘTY (pełny); strip TYLKO na wyjściu
+      return J(200, wyjscie(out));   // cache w bazie NIETKNIĘTY (pełny); okrojenie TYLKO na wyjściu
     }
 
     const { data: cred }=await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id',athlete_id).maybeSingle();
@@ -146,7 +117,7 @@ Deno.serve(async (req)=>{
     if(!time.length||!dist.length) return J(200,{ok:false,error:'no_stream_data'});
 
     const series=sampleSeries(dist, vel, has_hr?hrS:null, altS, cadS, has_resp?respS:null, has_temp?tempS:null);
-    const splits=computeSplits(time, dist, has_hr?hrS:null, altS);
+    const splits=splityKm(time, dist, has_hr?hrS:null, altS);
     const zt=act.icu_hr_zone_times, zb=act.icu_hr_zones;
     const hr_zones=(has_hr && Array.isArray(zt) && Array.isArray(zb)) ?
       { bounds:zb, time_s:zt, labels: zt.length===7?Z7:zt.map((_:any,i:number)=>'Z'+(i+1)) } : null;
@@ -184,9 +155,9 @@ Deno.serve(async (req)=>{
       : await svc.from('intervals_activities').insert(rowc);
     if (cacheErr){
       const outw={ ...payload, cache_warning: cacheErr.message };
-      return J(200, canSeeHr ? outw : stripHr(outw));   // payload już zapisany do DB (pełny) PRZED tym returnem
+      return J(200, wyjscie(outw));   // payload już zapisany do DB (pełny) PRZED tym returnem
     }
 
-    return J(200, canSeeHr ? payload : stripHr(payload));   // DB write @insert/update był PRZED — cache pełny, strip tylko output
+    return J(200, wyjscie(payload));   // DB write @insert/update był PRZED — cache pełny, strip tylko output
   } catch(e){ return J(500,{ok:false,error:(e as Error).message}); }
 });

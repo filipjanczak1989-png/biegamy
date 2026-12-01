@@ -57,7 +57,8 @@ test('intervals-activity-detail: activity_id tylko w kształcie identyfikatora; 
   for (const ok of ['i12345678', '12345678', 'I1']) assert.ok(re.test(ok), ok);
   for (const zle of ['../athlete', 'i123/streams', '1?x=1', 'i1 ', '', 'ab12', 'i123456789012345']) assert.ok(!re.test(zle), zle);
   assert.match(s, /const refreshOk = refresh && \(isOwner \|\| isCoach\);/);
-  assert.match(s, /cached\.raw_data\.v===PAYLOAD_V && !refreshOk\)/);
+  assert.match(s, /cached\.raw_data\.v===PAYLOAD_V && !refreshOk && !doUzupelnienia\)/);   /* blizna-447: uzupełnienie zejść tylko dla właściciela i trenera */
+  assert.match(s, /const doUzupelnienia = swoj && bezZejsc\(cached\?\.raw_data\);/); assert.match(s, /const swoj = isOwner \|\| isCoach;/);
   assert.ok(s.indexOf('const refreshOk') > s.indexOf('const isCoach'), 'refreshOk liczony po ustaleniu ról');
   assert.doesNotMatch(s, /PAYLOAD_V && !refresh\)/, 'stary warunek bez roli zniknął');
 });

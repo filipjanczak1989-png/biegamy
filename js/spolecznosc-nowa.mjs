@@ -223,7 +223,11 @@
     "#spol-nowa .sp-t{flex:1;min-width:0}" +
     "#spol-nowa .sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0;overflow-wrap:anywhere}" +
     "#spol-nowa .sp-imie{color:var(--bmb-mocny);font:700 15px/1.3 'DM Sans',sans-serif;text-decoration:none}" +
-    "#spol-nowa a.sp-imie{display:inline-block;padding:4px 0;margin:-4px 0}" +
+    "#spol-nowa a.sp-imie{position:relative;z-index:1;display:inline-block;padding:13px 0;margin:-13px 0}" +
+    "#spol-nowa a.sp-osoba{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;margin:-2px;border-radius:50%;text-decoration:none}" +
+    "#spol-nowa .sp-w[data-otw]{cursor:pointer}" +
+    "#spol-nowa .sp-otw{flex:none;display:block;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer}" +
+    "#spol-nowa .sp-otw .sp-ilu{pointer-events:none}" +
     "#spol-nowa .sp-kto{color:var(--bmb-tekst);font:400 15px/1.3 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}" +
     "#spol-nowa .sp-ik svg{display:block}" +
@@ -355,7 +359,11 @@
   function wiersz(e, dzisiaj) {
     var o = opis(e); if (!o) return null;
     var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), co = el("span", "bmb-rodzaj"), kiedyT;
-    li.appendChild(awatar(e.id, e.imie, e.awatar));
+    /* blizna-447: dwa osobne cele. Osoba (awatar, imię) → profil; reszta karty treningu → szczegół tego treningu. Awatar jest drugim linkiem do tego
+       samego profilu, więc czytnik i klawiatura go pomijają (imię wystarcza). */
+    var av = awatar(e.id, e.imie, e.awatar);
+    if (RE_UUID.test(String(e.id || ""))) { var osoba = el("a", "sp-osoba"); osoba.setAttribute("href", "profil.html?id=" + encodeURIComponent(String(e.id))); osoba.setAttribute("tabindex", "-1"); osoba.setAttribute("aria-hidden", "true"); osoba.appendChild(av); li.appendChild(osoba); }
+    else li.appendChild(av);
     g.appendChild(imie(e.id, e.imie));
     if (o.ikona) co.appendChild(ikona(o.ikona));
     co.appendChild(d.createTextNode(o.tekst));
@@ -373,13 +381,34 @@
     if (e.rodzaj === "trening") {   /* blizna-441: ilustracja rodzaju 44 px przy km (jak kafel Społeczność w Dziś); wariant policzony dla całej listy w rysuj() */
       var adres = STYL_B.ikonaRodzaju(e.typ, e._wariant), ilu = obraz(adres + "-96.webp", 44, "sp-ilu");
       ilu.setAttribute("srcset", adres + "-96.webp 1x, " + adres + "-144.webp 2x");
-      li.appendChild(ilu);
+      var idTreningu = treningZKlucza(e);
+      if (idTreningu) {
+        var otw = el("button", "sp-otw"); otw.setAttribute("type", "button");
+        otw.setAttribute("aria-label", "Szczegół treningu: " + o.tekst + (o.km ? " " + o.km + " km" : "") + ", " + imieTekst(e.imie));
+        otw.appendChild(ilu); li.appendChild(otw);
+        li.setAttribute("data-otw", "1");
+        otw.addEventListener("click", function (z) { if (z && z.stopPropagation) z.stopPropagation(); otworzTrening(e, idTreningu, otw); });
+        li.addEventListener("click", function (z) { if (!wCeluInnym(z && z.target, li)) otworzTrening(e, idTreningu, otw); });
+      } else li.appendChild(ilu);
     }
     var prawa = el("div", "sp-r");
     if (o.km) { var p = el("div", "sp-p"); p.appendChild(el("span", "bmb-liczba", o.km)); p.appendChild(el("span", "bmb-jedn", NBSP + "km")); prawa.appendChild(p); }
     var b = brawoPrzycisk(e); if (b) prawa.appendChild(b);
     if (prawa.firstChild) li.appendChild(prawa);
     return li;
+  }
+  /** Id wpisu treningu z klucza zdarzenia „t:<uuid>”; null dla innych zdarzeń, złego klucza albo strony bez arkusza szczegółu. */
+  function treningZKlucza(e) {
+    var k = e && e.rodzaj === "trening" && typeof e.klucz === "string" ? e.klucz : "";
+    return k.slice(0, 2) === "t:" && RE_UUID.test(k.slice(2)) && typeof w.bmSzczegolTreningu === "function" ? k.slice(2) : null;
+  }
+  /** Czy kliknięcie trafiło w inny cel wewnątrz karty (link do profilu, przycisk braw, każdy inny przycisk albo link): wtedy karta nie otwiera szczegółu. */
+  function wCeluInnym(cel, li) {
+    for (var x = cel; x && x !== li; x = x.parentNode) { var t = String(x.tagName || "").toUpperCase(); if (t === "A" || t === "BUTTON") return true; }
+    return false;
+  }
+  function otworzTrening(e, id, wroc) {
+    try { var p = w.bmSzczegolTreningu(id, { imie: imieTekst(e.imie), brawa: typeof e.brawa === "number" ? e.brawa : null, wroc: wroc }); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (z) {}
   }
   /** Kafel tygodnia: tylko z pola tydzien z bazy (liczby całkowite ≥ 0, co najmniej jedna osoba); inaczej schowany. Suma km bez miejsc po przecinku (kmSuma). */
   function rysujTydzien() {
