@@ -35,20 +35,20 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 /* ── AVATAR SECTION ── */
 .profile-head{padding:0 20px;margin-top:8px;position:relative;z-index:2;}
 .avatar-row{display:flex;align-items:flex-end;gap:14px;margin-bottom:12px;}
-.avatar-wrap{position:relative;flex-shrink:0;}
+.avatar-wrap{position:relative;flex-shrink:0;width:88px;height:88px;}
 .avatar{width:88px;height:88px;border-radius:50%;border:3px solid var(--bg);object-fit:cover;background:rgba(var(--accent-rgb),0.2);}
 .avatar-initials{width:88px;height:88px;border-radius:50%;border:3px solid var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;letter-spacing:0.05em;}
 .avatar-edit{position:absolute;bottom:2px;right:2px;background:var(--accent);border:2px solid var(--bg);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;}
 .action-btns{flex:1;display:flex;flex-direction:column;gap:7px;align-items:flex-end;padding-bottom:4px;}
 
 /* Friend / Follow buttons */
-.btn-friend{border-radius:10px;padding:8px 16px;font-size:11px;font-family:DM Mono,monospace;letter-spacing:0.08em;cursor:pointer;border:1px solid;transition:all 0.15s;white-space:nowrap;}
+.btn-friend{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:700 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid;transition:all 0.15s;white-space:nowrap;}
 .btn-friend.add{background:var(--accent);border-color:var(--accent);color:#fff;}
 .btn-friend.pending{background:rgba(var(--accent-rgb),0.1);border-color:rgba(var(--accent-rgb),0.3);color:var(--accent);}
 .btn-friend.friends{background:rgba(61,184,112,0.12);border-color:rgba(61,184,112,0.35);color:var(--green);}
-.btn-follow{border-radius:10px;padding:7px 14px;font-size:10px;font-family:DM Mono,monospace;letter-spacing:0.08em;cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--fg2);transition:all 0.15s;}
-.btn-follow.following{border-color:rgba(91,140,255,0.4);color:var(--blue);background:rgba(91,140,255,0.08);}
-.btn-msg{border-radius:10px;padding:7px 14px;font-size:10px;font-family:DM Mono,monospace;letter-spacing:0.08em;cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--fg2);transition:all 0.15s;display:flex;align-items:center;gap:5px;}
+.btn-follow{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:500 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.15s;white-space:nowrap;}
+.btn-follow.following{color:var(--fg2);}
+.btn-msg{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:500 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--fg2);transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}
 .btn-msg:hover{border-color:rgba(var(--accent-rgb),0.4);}
 
 .profile-name{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:0.04em;line-height:1;margin-bottom:4px;}
@@ -268,7 +268,7 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 <div id="p-moje-wyniki" style="padding:0 20px;margin-bottom:16px;" hidden></div>
 
 <!-- TABS -->
-<div style="padding:0 20px;margin-bottom:16px;">
+<div id="ptabs" style="padding:0 20px;margin-bottom:16px;">
   <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
     <button id="ptab-profile" onclick="switchProfileTab('profile')" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;">Profil</button>
     <button id="ptab-friends" onclick="switchProfileTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;" style="position:relative;">Znajomi<span id="profil-friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
@@ -703,6 +703,8 @@ function _profilOffline() {
   }
   /* E1 (20261231): listę obserwujących widzi tylko właściciel profilu; na cudzym zostaje sama liczba */
   if (!_isOwnProfile) { const fi = document.getElementById('ps-followers-item'); if (fi) fi.style.cursor = 'default'; }
+  /* blizna-440: licznik „Znajomi” otwiera MOJĄ zakładkę znajomych — na cudzym profilu nie udaje przycisku */
+  if (!_isOwnProfile) { const zi = document.querySelector('.profile-stats .ps-item'); if (zi) zi.style.cursor = 'default'; }
 
   if (!_targetId) {
     document.getElementById('profile-name').textContent = 'Brak profilu';
@@ -733,6 +735,13 @@ function _profilOffline() {
        („Ty oraz Twój trener") i nagrobek w races.html. */
     var _rcTile = document.getElementById('p-tile-races');
     if (_rcTile) _rcTile.style.display = 'none';
+    /* blizna-440 (1.12.2026): kafle Wyzwania / Czat / Odznaki / Ciało to nawigacja po WŁASNYCH sekcjach (wyzwania.html, odznaki.html
+       i ćwiczenia nie przyjmują cudzego id) — na cudzym profilu prowadziły do moich danych, a po schowaniu „Startów” i „Ustawień”
+       zostawał jeden kafel w drugim rzędzie. Zdjęcie u góry zostaje; do rozmowy prowadzi przycisk „Napisz” (znajomi).
+       Pasek Profil / Znajomi / Znajdź też jest mój (moi znajomi, moja wyszukiwarka): na cudzym profilu go nie ma. */
+    var _ng = document.querySelector('.p-nav-grid'); if (_ng) _ng.style.display = 'none';
+    var _pt = document.getElementById('ptabs'); if (_pt) _pt.style.display = 'none';
+    ['tab-friends','tab-find'].forEach(function(id){ var el = document.getElementById(id); if (el) el.style.display = 'none'; });
     /* cudzy profil tylko przez widok (12.11.2026): wiersz w public_athletes = profil publiczny; trenera poznajemy po tym, że tabela
        (RLS: własny wiersz i podopieczni) oddaje ten id z coach_id = ja. Profil prywatny nie-podopiecznego = null, jak dotąd. */
     const [{ data: pubRow }, { data: podRow }] = await Promise.all([
@@ -1416,14 +1425,14 @@ function renderActionBtns() {
   } else if (_friendStatus === 'pending_received') {
     friendBtn = `<div style="display:flex;flex-direction:column;gap:4px;">
         <button class="btn-friend add" onclick="acceptFriendRequest()">✓ Akceptuj zaproszenie</button>
-        <button class="btn-friend" style="background:transparent;color:var(--muted);border:1px solid var(--border);font-size:10px;" onclick="rejectFriendRequest()">✕ Odrzuć</button>
+        <button class="btn-friend" style="background:transparent;color:var(--muted);border:1px solid var(--border);font-weight:500;" onclick="rejectFriendRequest()">✕ Odrzuć</button>
       </div>`;
   } else if (_friendStatus === 'accepted') {
     friendBtn = `<button class="btn-friend friends" onclick="removeFriend()">✓ Znajomi</button>`;
   }
 
   const followBtn = `<button class="btn-follow${_isFollowing ? ' following' : ''}" onclick="toggleFollow()">
-    ${_isFollowing ? '✓ Obserwujesz' : '+ Obserwuj'}
+    ${_isFollowing ? '✓ Obserwujesz' : 'Obserwuj'}
   </button>`;
 
   const msgBtn = _friendStatus === 'accepted'
@@ -2206,6 +2215,8 @@ function closeLightbox() {
 
 // ── TABS ─────────────────────────────────────────────────────────
 function switchProfileTab(tab) {
+  /* blizna-440: zakładki „Znajomi” i „Znajdź” są moje — na cudzym profilu nie otwiera ich ani licznik znajomych, ani ?tab= w adresie */
+  if (!_isOwnProfile && tab !== 'profile') return;
   ['profile','friends','find'].forEach(function(t) {
     document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
     var btn = document.getElementById('ptab-' + t);
