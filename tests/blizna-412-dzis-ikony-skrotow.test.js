@@ -2,7 +2,7 @@
 //
 // Skróty (Ciało, Odżywianie, Starty, Wyzwania, Odznaki, Radio, Czat, Gra) były kolorowymi obrazkami-emotkami (8 plików .webp,
 // ok. 23 kB na pierwszym ekranie), a dolne menu rysuje kreską (ścieżki Feather w window.NAV, siatka 24, zaokrąglone końce i łączenia,
-// 22 px, kreska 1,7). Teraz skróty to inline SVG z Lucide 1.72.0 (kontynuacja Feathera; licencja ISC, „radio” z Feather na MIT,
+// 22 px, kreska 1,7). Teraz skróty to inline SVG z Lucide 1.72.0 (kontynuacja Feathera; licencja ISC, „music” z Feather na MIT,
 // tekst w LICENSES/lucide.txt): zero plików i zapytań, kreska 1,6 przy 24 px = na ekranie ta sama grubość co menu.
 // Bez powtórek z menu: jabłko ma „Jedzenie”, więc Odżywianie dostaje sztućce; Czat to okrągły dymek, menu ma kwadratowy.
 // Stare pliki .webp zostają w repo (decyzja Filipa: nie kasujemy), nowe Dziś pobierało z nich jeszcze dzwonek (od blizna-413 nic).
@@ -27,12 +27,12 @@ test('(1) osiem skrótów to inline SVG w kółku, w tej kolejności; żadnego o
   const ikony = [...nav.matchAll(/<span class="dn-krazek">(<svg [^>]*>)[\s\S]*?<\/svg><\/span><span>([^<]+)<\/span>/g)];
   assert.deepEqual(ikony.map((m) => m[2]), ['Ciało', 'Odżywianie', 'Starty', 'Wyzwania', 'Odznaki', 'Radio', 'Czat', 'Gra'], 'podpisy bez zmian');
   for (const m of ikony) assert.equal(m[1], GLOWA, m[2] + ': siatka 24, kreska 1,6, zaokrąglone końce i łączenia, kolor z CSS, ukryta dla czytnika');
-  assert.deepEqual(JSON.parse(JSON.stringify(s.B.SKROTY)).map((x) => x[2]), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'radio', 'dymek', 'pad']);
+  assert.deepEqual(JSON.parse(JSON.stringify(s.B.SKROTY)).map((x) => x[2]), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'nutki', 'dymek', 'pad']);
 });
 
 test('(2) ścieżki: Lucide 1.72.0 bez zmian (przypięte skrótem), same kształty, nic aktywnego', () => {
-  assert.equal(crypto.createHash('sha256').update(MAPA[1]).digest('hex').slice(0, 16), '3fef8341bebb6fbb', 'zmiana ścieżek = świadoma decyzja i nowy skrót');
-  assert.deepEqual(Object.keys(IKONY), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'radio', 'dymek', 'dzwonek', 'pad']);   // dzwonek od blizna-413
+  assert.equal(crypto.createHash('sha256').update(MAPA[1]).digest('hex').slice(0, 16), '97ab93e9d755b94d', 'zmiana ścieżek = świadoma decyzja i nowy skrót');
+  assert.deepEqual(Object.keys(IKONY), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'nutki', 'dymek', 'dzwonek', 'pad']);   // dzwonek od blizna-413, nutki zamiast radia od 1.12
   for (const [k, v] of Object.entries(IKONY)) {
     assert.match(v, /^(<(path|circle|line|rect|polyline) [^<>]*\/>)+$/, k + ': same proste kształty');
     for (const a of v.matchAll(/ ([a-z0-9-]+)="/g)) assert.ok(['d', 'cx', 'cy', 'r', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'width', 'height', 'rx', 'points'].includes(a[1]), k + ': atrybut ' + a[1]);
@@ -66,12 +66,23 @@ test('(5) Społeczność: medal w wierszu odznaki to ten sam SVG (zero plików)'
   assert.doesNotMatch(h, /\.webp/);
 });
 
-test('(6) licencja: ISC Lucide i MIT Feather (radio) w LICENSES/lucide.txt, wersja paczki w komentarzu modułu', () => {
+test('(6) licencja: ISC Lucide i MIT Feather (music) w LICENSES/lucide.txt, wersja paczki w komentarzu modułu', () => {
   const l = czytaj('LICENSES/lucide.txt');
   assert.match(l, /lucide-static@1\.72\.0/);
   assert.match(l, /^ISC License$/m); assert.match(l, /Copyright \(c\) 2026 Lucide Icons and Contributors/);
   assert.match(l, /Permission to use, copy, modify, and\/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies\./);
-  assert.match(l, /derived from the Feather project:[\s\S]*\bradio\b/); assert.match(l, /The MIT License \(MIT\)/); assert.match(l, /Cole Bemis/);
-  assert.match(MODUL, /Lucide 1\.72\.0 \(lucide\.dev\), licencja ISC; „radio” Lucide wywodzi z Feather \(MIT\)\.\n\s+Tekst obu licencji: LICENSES\/lucide\.txt\./);
+  assert.match(l, /derived from the Feather project:[\s\S]*\bmusic\b/); assert.match(l, /The MIT License \(MIT\)/); assert.match(l, /Cole Bemis/);
+  assert.match(MODUL, /Lucide 1\.72\.0 \(lucide\.dev\), licencja ISC; „music” Lucide wywodzi z Feather \(MIT\)\.\n\s+Tekst obu licencji: LICENSES\/lucide\.txt\./);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/ui/dzis/ikony/hantla-64.webp')), 'stare pliki zostają (nie kasujemy)');
+});
+
+test('(7) Radio = nutki (Lucide 1.72.0 „music”, od 1.12): fale „radio” czytały się jak Wi-Fi albo nadajnik; ten sam rozmiar i kreska co sąsiednie', () => {
+  const radio = strona().B.SKROTY.find((x) => x[0] === 'radio');
+  assert.equal(radio[1], 'Radio'); assert.equal(radio[2], 'nutki', 'nazwa ikony skrótu Radio');
+  assert.equal(IKONY.nutki, '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>', 'ścieżki z lucide-static@1.72.0/icons/music.svg bez zmian');
+  assert.ok(!('radio' in IKONY), 'ikony z falami nie ma w tabeli');
+  assert.doesNotMatch(MODUL, /M16\.247 7\.761|M19\.075 4\.933/, 'fal radia nie ma nigdzie w module');
+  const s = strona(); s.B.start();
+  const nav = /<nav class="dn-skroty"[\s\S]*?<\/nav>/.exec(s.korzen.innerHTML)[0];
+  assert.ok(nav.includes('<span class="dn-krazek">' + GLOWA + IKONY.nutki + '</svg></span><span>Radio</span>'), 'skrót Radio rysuje nutki w tej samej głowie SVG (24 px, kreska 1,6)');
 });

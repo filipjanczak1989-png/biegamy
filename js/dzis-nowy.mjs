@@ -103,7 +103,7 @@
   var dane = { t: 0, nr: 0, profil: null, imie: "", odswieza: 0, wpisy: [], trener: null, trening: null, wiadomosc: null, pogoda: "", kafleStoja: false, uid: null, bezSieci: false, tsTelefonu: 0, wpisyZTelefonu: false, wpisyZnane: false, wToku: 0, zakres: null, plany: null, wpisyTyg: null, tydzien: null }, wstrzymane = false, czekaNaDom = false, owinietaSynchronizacja = false, owinietyZapis = false, owinietaPogoda = false, trenerWidziany = false, nasluchDokumentu = false, nasluchSieci = false;
   var PROFIL_KOLUMNY = "id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at";
   var SKROTY = [["cialo", "Ciało", "biceps", "sekcja", "cwiczenia"], ["jedzenie", "Odżywianie", "sztucce", "strona", "nutrition.html"], ["starty", "Starty", "flaga", "strona", "races.html"], ["wyzwania", "Wyzwania", "puchar", "strona", "wyzwania.html"],
-    ["odznaki", "Odznaki", "medal", "strona", "odznaki.html"], ["radio", "Radio", "radio", "strona", "radio.html"], ["czat", "Czat", "dymek", "sekcja", "msgs"], ["gra", "Gra", "pad", "strona", "gra.html"]];
+    ["odznaki", "Odznaki", "medal", "strona", "odznaki.html"], ["radio", "Radio", "nutki", "strona", "radio.html"], ["czat", "Czat", "dymek", "sekcja", "msgs"], ["gra", "Gra", "pad", "strona", "gra.html"]];
   /* Skróty stoją w siatce 4 × 2 BEZ przewijania (blizna-369): przewijany rząd ucinał ikony i na laptopie nie było jak go przesunąć.
      Siatka jest pełna przy ośmiu skrótach; dziewiąty wymaga decyzji, co wypada, a test tego pilnuje. */
   /* Trening na dziś stoi NAD Ulicą (decyzja Filipa 25.11, blizna-381): to pierwsza rzecz dnia, a z kadrem w nagłówku przycisk wyniku wypadałby pod dolne menu. */
@@ -138,12 +138,13 @@
     return "";
   }
 
-  /* IKONY SKRÓTÓW (paczka I1, 27.11.2026, blizna-412): Lucide 1.72.0 (lucide.dev), licencja ISC; „radio” Lucide wywodzi z Feather (MIT).
+  /* IKONY SKRÓTÓW (paczka I1, 27.11.2026, blizna-412): Lucide 1.72.0 (lucide.dev), licencja ISC; „music” Lucide wywodzi z Feather (MIT).
      Tekst obu licencji: LICENSES/lucide.txt. Dolne menu (window.NAV w kliencie, styl w theme.css: 22 px, kreska 1,7) rysuje ścieżkami Feather na siatce 24
      z zaokrąglonymi końcami i łączeniami; Lucide to jego kontynuacja, więc skróty i menu mówią jednym językiem. Kreska 1,6 przy 24 px daje na
      ekranie tę samą grubość co menu (1,7 przy 22 px ≈ 1,56 px). Inline: zero plików i zapytań. Dobór: Ciało = biceps (biceps-flexed; „osoba”, person-standing,
      wyglądała na mniejszą: rysunek 12×16 przy 18–20 pozostałych, zrzut 27.11),
-     Odżywianie = sztućce (utensils; jabłko ma już menu), Starty = flaga, Wyzwania = puchar (trophy), Odznaki = medal, Radio = radio, Czat = dymek
+     Odżywianie = sztućce (utensils; jabłko ma już menu), Starty = flaga, Wyzwania = puchar (trophy), Odznaki = medal, Radio = nutki (music; od 1.12 —
+     „radio” z falami czytało się jak Wi-Fi albo nadajnik, decyzja Filipa), Czat = dymek
      (message-circle; menu ma kwadratowy), Gra = pad (gamepad-2). Paczka I2 (blizna-413): dzwonek w nagłówku = bell; dzwonek, zegarek
      i chip „← Trener” w tym samym kółku co skróty, z przyciemnionym tłem z rozmyciem nad zdjęciem kadru (bez backdrop-filter: pełne #17161b). Od I2 moduł nie pobiera
      żadnego obrazka ikony; pliki webp w assets/ui/dzis/ikony/ zostają (decyzja Filipa: nie kasujemy). Ścieżki skopiowane z paczki lucide-static@1.72.0 skryptem, bez zmian. */
@@ -153,7 +154,7 @@
     flaga: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
     puchar: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
     medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
-    radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/>',
+    nutki: '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
     dymek: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
     dzwonek: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
     pad: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'

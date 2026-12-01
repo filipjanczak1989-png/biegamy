@@ -118,7 +118,7 @@ test('(4) menu zostaje stare: moduł nie dotyka #nav-mount ani przy starcie, ani
   assert.equal(s.B.MENU, undefined);
   // od blizna-412 (paczka I1): skróty to inline SVG (Lucide), obrazek z katalogu ikon zostaje tylko dzwonkowi. Stare pliki zostają w repo
   // (decyzja Filipa 27.11: nie kasujemy), nowe Dziś ich nie pobiera.
-  assert.deepEqual(plain(s.B.SKROTY).map((x) => x[2]), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'radio', 'dymek', 'pad']);
+  assert.deepEqual(plain(s.B.SKROTY).map((x) => x[2]), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'nutki', 'dymek', 'pad']);   // Radio = nutki od 1.12 (blizna-412 (7))
   for (const r of ['64', '128']) assert.ok(fs.statSync(path.join(KORZEN, 'assets/ui/dzis/ikony', 'dzwonek-' + r + '.webp')).size > 500, 'brak ikony dzwonek-' + r);
   assert.equal((s.korzen.innerHTML.match(/<svg class="dn-svg"/g) || []).length, 9, 'osiem skrótów i dzwonek jako SVG (dzwonek od blizna-413)');
   const obrazy = [...s.korzen.innerHTML.matchAll(/src="(assets\/[^"]+)"/g)].map((m) => m[1]).filter((o) => !o.startsWith('assets/ui/dzis/kadry/'));   // kadr w nagłówku: blizna-385
