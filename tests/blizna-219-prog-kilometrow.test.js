@@ -79,18 +79,20 @@ test('konfetti: raz na urządzenie, nic przy reduced-motion, ustępuje czekając
   assert.ok(blok.length > 2000); assert.doesNotMatch(blok, /\.rpc\(|fetch\(|sendBeacon|\.from\(/, 'zero zapytań');
 });
 
-test('grafika progu: 1080×1350, „1 000” i „KM RAZEM”, nazwa ulicy z licznika, bez osób i kwot; cel → „KM. CEL OSIĄGNIĘTY”', () => {
+test('grafika progu: 1080×1350, „1 000” i „KM RAZEM”, nazwa ulicy z licznika, bez osób i kwot; cel → „KM · CEL OSIĄGNIĘTY” (od blizna-451 karta B, szczegóły tam)', () => {
   const napisy = [];
-  const ctx = { font: '', fillStyle: '', textAlign: '', textBaseline: '', fillRect() {}, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {}, fill() {}, createLinearGradient: () => ({ addColorStop() {} }), measureText: (t) => ({ width: String(t).length * (Number((/(\d+)px/.exec(ctx.font) || [])[1]) || 16) * 0.55 }), fillText: (t) => napisy.push(String(t)), drawImage() {} };
+  /* od blizna-451 karta rysuje scenę (clip, arc, translate, rotate…): atrapa płótna przyjmuje każdą metodę, a zapisuje tylko napisy */
+  const pola = { font: '', fillStyle: '', textAlign: '', textBaseline: '', letterSpacing: '0px', globalAlpha: 1 };
+  const ctx = new Proxy(pola, { get(o, k) { if (k in o) return o[k]; if (k === 'createLinearGradient') return () => ({ addColorStop() {} }); if (k === 'measureText') return (t) => ({ width: String(t).length * (Number((/(\d+(?:\.\d+)?)px/.exec(o.font) || [])[1]) || 16) * 0.55 }); if (k === 'fillText') return (t) => napisy.push(String(t)); return () => {}; }, set(o, k, v) { o[k] = v; return true; } });
   const canvas = { width: 0, height: 0, getContext: () => ctx, toDataURL: () => 'data:,' };
   const g = { document: { createElement: (t) => (t === 'canvas' ? canvas : { style: {}, setAttribute() {}, appendChild() {}, addEventListener() {} }), getElementById: () => null, head: { appendChild() {} }, body: { appendChild() {} } }, Image: function () {}, setTimeout, Promise, URL: {}, navigator: {}, BM_AKCJA: { dopelniacz: (i) => i + 'a' } };
   g.globalThis = g; g.window = g; vm.createContext(g); vm.runInContext(czytaj('js/akcja-wklad-karta.mjs'), g);
   const K = g.BM_WKLAD_KARTA;
   K.obrazProgu({ imie: 'Imię', suma_km: 1117.76, cel_km: 12500, pct: 8.94 }, 1000, 'biegamy.run/dla-fabianka.html', {});
   assert.equal(canvas.width, 1080); assert.equal(canvas.height, 1350);
-  assert.ok(napisy.map(zw).includes('1 000') && napisy.includes('KM RAZEM') && napisy.includes('BIEGAMY · ULICA IMIĘA') && napisy.map(zw).includes('cała ulica: 1 118 z 12 500 km · 8,9 %') && napisy.includes('biegamy.run/dla-fabianka.html'), napisy.join(' | '));
+  assert.ok(napisy.map(zw).includes('1 000') && napisy.includes('KM RAZEM') && napisy.includes('BIEGAMY · ULICA IMIĘA') && napisy.map(zw).includes('cała ulica: 1 118 z 12 500 km · 8,9%') && napisy.includes('biegamy.run/dla-fabianka.html'), napisy.join(' | '));
   assert.ok(!napisy.some((t) => /zł|@|Twój/i.test(t)));
   napisy.length = 0; K.obrazProgu({ imie: 'Imię', suma_km: 12500, cel_km: 12500, pct: 100 }, 12500, 'x', {});
-  assert.ok(napisy.map(zw).includes('12 500') && napisy.includes('KM. CEL OSIĄGNIĘTY'));
+  assert.ok(napisy.map(zw).includes('12 500') && napisy.includes('KM · CEL OSIĄGNIĘTY'));
   assert.ok(typeof K.pokazProg === 'function');
 });
