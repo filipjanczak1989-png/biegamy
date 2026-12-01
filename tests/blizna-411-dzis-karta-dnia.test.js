@@ -28,7 +28,7 @@ const wczytana = async (o) => { const s = strona(o); s.B.start(); await s.doKonc
 test('(1) „Ostatni trening” z wczoraj: „Karta dnia ›” w rogu jak „Plan ›”; dotknięcie otwiera kartę TEGO wpisu; zero nowych zapytań', async () => {
   const bez = await wczytana({ bezKarty: true }), s = await wczytana();
   const h = s.kafel('ostatni').innerHTML;
-  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Ostatni trening<\/h2><div class="dn-kto">Spokojny · wczoraj<\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›<\/button><\/div>/);
+  assert.match(h, /^<div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2><div class="dn-kto">Spokojny · wczoraj<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›<\/button><\/div>/);
   assert.deepEqual(s.zapytania.map((z) => z.nazwa), bez.zapytania.map((z) => z.nazwa), 'te same zapytania z kartą i bez');
   const ile = s.zapytania.length;
   dotknijKarte(s, 'l1'); await s.tik();
@@ -38,7 +38,7 @@ test('(1) „Ostatni trening” z wczoraj: „Karta dnia ›” w rogu jak „Pl
 });
 
 test('(2) tylko dziś albo wczoraj: przedwczoraj i starsze bez linku; dziś z linkiem; bez dystansu (share-card odrzuca) bez linku', async () => {
-  assert.match((await wczytana({ wpisy: [wpis('l1', 2)] })).kafel('ostatni').innerHTML, /Spokojny · dziś<\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›/);
+  assert.match((await wczytana({ wpisy: [wpis('l1', 2)] })).kafel('ostatni').innerHTML, /Spokojny · dziś<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›/);
   for (const [w0, opis] of [[wpis('l1', 40), 'przedwczoraj'], [wpis('l1', 24 * 9), '9 dni'], [wpis('l1', 2, { distance_km: null }), 'bez dystansu']]) {
     const s = await wczytana({ wpisy: [w0] });
     assert.doesNotMatch(s.kafel('ostatni').innerHTML, /data-dn="karta"/, opis);
@@ -121,7 +121,7 @@ test('(8) zawartość karty: share-card nie czyta komentarza ani odczucia; tętn
 test('(9) źródło: moduł nie kopiuje karty, tylko woła SHARECARD.otworz; jedno miejsce decyzji o linku; etap w liście zgłoszeń', () => {
   assert.doesNotMatch(MODUL, /["']share-card|createObjectURL|navigator\.share|["']card-bg/, 'kodu karty w module nie ma (nazwa funkcji tylko w komentarzu)');
   assert.equal((MODUL.match(/\.otworz\(/g) || []).length, 1);
-  assert.match(MODUL, /ostatniHtml\(l\[0\] \|\| null, undefined, kartaWpisu\(l\[0\], true\)\)/);
+  assert.match(MODUL, /ostatniHtml\(l\[0\] \|\| null, undefined, kartaWpisu\(l\[0\], true\), wv\[0\]\)/);
   assert.match(MODUL, /var zKarta = kartaWpisu\(wpis, false\);/);
   assert.ok(plain(strona().B.ETAPY).includes('karta-dnia'));
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'supabase/functions/share-card/index.ts')));

@@ -69,7 +69,7 @@ test('(4) „Jak poszło?” bez sieci się nie pokazuje (ani blok, ani pasek na
   const przed = s.zapytania.length;
   s.st.online = true; s.st.awaria = {}; assert.equal(s.sluchacze.online.length, 1); s.sluchacze.online[0](); await s.doKonca();
   assert.ok(s.zapytania.length > przed, 'zdarzenie „online” wczytuje dane od nowa');
-  assert.match(s.kafel('ostatni').innerHTML, /class="dn-jp" data-dn="jp"/); assert.equal(s.cz('zdarzenie').hidden, false);
+  assert.match(s.kafel('ostatni').innerHTML, /class="dn-jp" data-dn="jp"/); assert.equal(s.cz('zdarzenie').hidden, true, 'od blizna-434 „Jak poszło?” tylko w kaflu, nie w pasku');
   assert.equal(s.pasekOffline(), null, 'pasek „Offline” znika po pierwszym udanym odczycie');
   assert.equal(s.migawka().czesci.dzisNowe.ts, TERAZ + H);
   const ile = s.zapytania.length; s.sluchacze.online[0](); await s.doKonca();

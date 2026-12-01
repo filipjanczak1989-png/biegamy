@@ -23,7 +23,7 @@ test('(1) z planem: kilometry do planu i „N z M treningów”; liczby jak w st
   const t = s.B.tydzien(); assert.deepEqual([t.zaplanowane, t.zrobione, t.planKm], [5, 4, 38]);
   const L = s.B.tydzienLinia, b = (o) => L(Object.assign({ km: 0, planKm: 0, zaplanowane: 0, zrobione: 0, wpisow: 0, dniZRuchem: 0 }, o));
   assert.equal(b({ km: 0, planKm: 38, zaplanowane: 5 }), 'Ten tydzień: <b>0</b> z 38 km · <b>0</b> z 5 treningów', 'początek tygodnia z planem');
-  assert.equal(b({ km: 30, planKm: 20, zaplanowane: 3, zrobione: 3, wpisow: 6 }), 'Ten tydzień: <b>30</b> z 20 km · <b>3</b> z 3 treningów', 'sześć wpisów przy trzech planach to dalej „3 z 3”');
+  assert.equal(b({ km: 30, planKm: 20, zaplanowane: 3, zrobione: 3, wpisow: 6 }), 'Ten tydzień: <b>30</b> km (plan 20) · <b>3</b> z 3 treningów', 'sześć wpisów przy trzech planach to dalej „3 z 3”; ponad planem „30 km (plan 20)”, nie „30 z 20 km” (od blizna-434)');
   assert.equal(b({ km: 5, planKm: 5, zaplanowane: 1, zrobione: 1, wpisow: 1 }), 'Ten tydzień: <b>5</b> z 5 km · <b>1</b> z 1 treningu', 'odmiana: z 1 treningu');
   assert.equal(b({ km: 12.34, planKm: 0, zaplanowane: 2, zrobione: 1, wpisow: 1 }), 'Ten tydzień: <b>12</b> km · <b>1</b> z 2 treningów', 'plan bez kilometrów (sama siła): bez „z 0 km”');
   assert.equal(b({ km: 131.6, planKm: 140.5, zaplanowane: 7, zrobione: 6, wpisow: 6 }), 'Ten tydzień: <b>132</b> z 141 km · <b>6</b> z 7 treningów', 'od 100 km bez części dziesiętnej, także w planie');

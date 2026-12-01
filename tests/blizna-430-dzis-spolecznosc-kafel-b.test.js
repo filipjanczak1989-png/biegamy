@@ -64,23 +64,24 @@ test('(1) miniatura zdjęcia: tylko UUID + dodatnia liczba całkowita, adres kub
   assert.ok(s.adresy.every((a) => /^biegamy-assets\/avatars\/[0-9a-f-]{36}\.jpg\.mini$/.test(a)), 'tylko kubełek biegamy-assets, ścieżka z małych liter UUID');
 });
 
-test('(2) rodzaj: nazwa z wielkiej litery i ilustracja rodzaju (WebP 28 px, leniwie); km dużą liczbą po prawej; bez km nic', () => {
+test('(2) rodzaj: nazwa z wielkiej litery, ilustracja rodzaju (od blizna-434 WebP 44 px przy km, leniwie); km dużą liczbą po prawej; bez km nic', () => {
   const h = zKubelkiem().B.spolHtml(DANE, TERAZ);
-  assert.ok(h.includes('<b>Kasia</b> <span class="dn-sp-rodzaj"><img src="assets/ui/spolecznosc/rodzaj-bieg.webp" alt="" width="28" height="28" loading="lazy" decoding="async">Spokojny</span>'), '„spokojny” z bazy → „Spokojny”');
+  assert.ok(h.includes('<b>Kasia</b> <span class="dn-sp-rodzaj">Spokojny</span>'), '„spokojny” z bazy → „Spokojny”');
   assert.ok(h.includes('<span class="dn-sp-p"><span class="dn-sp-km">10,2</span><span class="dn-sp-jedn"> km</span></span></button>'));
-  assert.match(h, /<b>Piotr<\/b> <span class="dn-sp-rodzaj"><img [^>]*>Interwały<\/span><\/span><small>1 h temu<\/small><\/span><\/button>/, 'bez km: nic po prawej, bez kropki i pustki');
+  assert.match(h, /<b>Piotr<\/b> <span class="dn-sp-rodzaj">Interwały<\/span><\/span><small>1 h temu<\/small><\/span><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-[123]-96\.webp"[^>]*><\/button>/, 'bez km: po prawej sama ilustracja, bez kropki i pustki (1.12: taki wpis to zegarek bez GPS, zapisał tylko czas i tętno)');
   assert.ok(h.includes('<span class="dn-sp-p"><span class="dn-ukryte">razem </span><span class="dn-sp-km">32</span>'), 'suma dużą liczbą, bez miejsc');
 });
 
-test('(3) klocki BM_STYL_B: gdy strona je ma, nazwy i ilustracje rodzajów z nich (adres tylko z katalogu ilustracji); bez nich to samo prościej', () => {
+test('(3) klocki BM_STYL_B: gdy strona je ma, nazwy rodzajów z nich; ilustracja od blizna-434 z zestawu wspólnego (assets/ui/rodzaje), nie z klocka; bez klocków to samo prościej', () => {
   const s = zKubelkiem(); const wolania = [];
-  s.w.BM_STYL_B = { nazwaRodzaju: (t) => { wolania.push(t); return 'Z-B ' + t; }, ikonaRodzaju: () => 'assets/ui/spolecznosc/rodzaj-spacer.webp' };
+  s.w.BM_STYL_B = { nazwaRodzaju: (t) => { wolania.push(t); return 'Z-B ' + t; }, ikonaRodzaju: () => 'javascript:alert(1)' };
   const h = s.B.spolHtml(DANE, TERAZ);
-  assert.ok(h.includes('<img src="assets/ui/spolecznosc/rodzaj-spacer.webp" alt="" width="28" height="28" loading="lazy" decoding="async">Z-B spokojny'));
+  assert.ok(h.includes('<span class="dn-sp-rodzaj">Z-B spokojny</span>'));
   assert.deepEqual(wolania, ['spokojny', 'Interwały']);
-  s.w.BM_STYL_B.ikonaRodzaju = () => 'javascript:alert(1)'; assert.match(s.B.spolHtml(DANE, TERAZ), /<img src="assets\/ui\/spolecznosc\/rodzaj-bieg\.webp"/, 'adres spoza katalogu ilustracji → bieg');
+  assert.doesNotMatch(h, /javascript|assets\/ui\/spolecznosc\/rodzaj-/, 'adres z klocka nie trafia do kafla; stare ilustracje tablicy (56 px) też nie');
+  assert.match(h, /<img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"/, '„spokojny” (w kaflu same biegi) → ilustracja biegu');
   s.w.BM_STYL_B.nazwaRodzaju = () => { throw new Error('x'); }; assert.match(s.B.spolHtml(DANE, TERAZ), />Spokojny<\/span>/, 'błąd klocka → prosty zapas');
-  const bez = zKubelkiem(); assert.match(bez.B.spolHtml(DANE, TERAZ), /rodzaj-bieg\.webp[^>]*>Spokojny/, 'bez BM_STYL_B: w kaflu same biegi → ilustracja biegu');
+  const bez = zKubelkiem(); assert.match(bez.B.spolHtml(DANE, TERAZ), /<span class="dn-sp-rodzaj">Spokojny<\/span>[\s\S]*?rodzaje\/bieg-[1-4]-96\.webp/, 'bez BM_STYL_B: nazwa prościej, ilustracja ta sama');
 });
 
 test('(4) odznaki: miniatury z assets/odznaki/male/ (36 px, leniwie), najwyżej 4 i „+N” z ile; tylko znane katalogom; przed migracją sama „odznaka”', () => {
@@ -130,7 +131,7 @@ test('(7) kolory i miary z klocków stylu B (BM_STYL_B w js/spolecznosc-nowa.mjs
   assert.match(css('#dzis-nowy .dn-sp-t'), new RegExp('color:' + zm('tekst')));
   assert.match(css('#dzis-nowy .dn-sp-t b'), new RegExp('color:' + zm('mocny')));
   assert.match(css('#dzis-nowy .dn-sp li'), new RegExp('border-top:1px solid ' + zm('kreska')));
-  assert.match(css('#dzis-nowy .dn-sp-rodzaj img'), new RegExp('width:28px;height:28px;border-radius:8px;object-fit:cover;background:' + zm('tlo')));
+  assert.match(css('#dzis-nowy img.dn-ilu'), new RegExp('width:44px;height:44px;border-radius:12px;object-fit:cover;background:' + zm('tlo')), 'od blizna-434 ilustracja rodzaju 44 px z zestawu wspólnego, tło jak bmb-tlo');
   assert.match(SPOL, /\.bmb \.bmb-rodzaj img\{flex:none;width:28px;height:28px;border-radius:8px;object-fit:cover;background:var\(--bmb-tlo\)\}/);
   assert.match(css('#dzis-nowy .dn-sp-odz img'), /width:36px;height:36px/); assert.match(SPOL, /#spol-nowa \.sp-odz img\{flex:none;width:36px;height:36px\}/);
   assert.match(css('#dzis-nowy .dn-sp-ik'), /color:#1e9aa8/); assert.match(SPOL, /#spol-nowa \.sp-ik\{[^}]*color:#1e9aa8\}/);

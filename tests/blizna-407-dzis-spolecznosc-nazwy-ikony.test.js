@@ -23,11 +23,11 @@ const pigulka = () => {
 const BADGES = (() => { const h = czytaj('zawodnik.html'), m = /\{id:'pierwszy_krok',\s*name:'([^']+)'/.exec(h); return [{ id: 'pierwszy_krok', name: m ? m[1] : null }, { id: 'zla_nazwa', name: '<img src=x>' }]; })();
 const wiersz = (s, odznaka) => s.B.spolHtml({ osob: 0, km: 0, miasta: [], biegi: [], odznaka: { id: U(3), imie: 'Tomek', odznaka, kiedy: new Date().toISOString() } });
 
-test('(1) kafel „Społeczność” stoi przed „Twoimi ostatnimi treningami”, po „Ten tydzień”', () => {
+test('(1) kafel „Społeczność” stoi zaraz pod Ulicą, nad skrótami (od blizna-434; od blizna-407 do 1.12 przed „Twoimi ostatnimi treningami”)', () => {
   const s = strona(); s.B.start();
   const kolej = [...s.korzen.innerHTML.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(kolej.slice(-3), ['tydzien', 'spol', 'lista']);
-  assert.match(MODUL, /\["tydzien", "Ten tydzień"\], \["spol", "Społeczność"\], \["lista", "Twoje ostatnie treningi"\]\]/);
+  assert.deepEqual(kolej.slice(1, 4), ['ulica', 'spol', 'skroty']);
+  assert.match(MODUL, /\["ulica", "Ulica"\], \["spol", "Społeczność"\], \["skroty", ""\]/);
 });
 
 test('(2) nazwy odznak z katalogów: osobista z BADGES, akcja i bieg wirtualny z odznaki-akcji; nieznana = „nowa odznaka”, nigdy surowy kod', () => {
@@ -45,14 +45,14 @@ test('(2) nazwy odznak z katalogów: osobista z BADGES, akcja i bieg wirtualny z
   assert.match(wiersz(bez, 'pierwszy_krok'), /nowa odznaka/);
 });
 
-test('(3) od blizna-414 bez pigułki rodzaju przed imieniem; od blizna-430 po imieniu ilustracja z tablicy (WebP) i nazwa z wielkiej litery', () => {
+test('(3) od blizna-414 bez pigułki rodzaju przed imieniem; od blizna-430 nazwa z wielkiej litery; od blizna-434 ilustracja rodzaju 44 px przy km', () => {
   const s = strona(); let wolania = 0; const p = pigulka(); s.w.renderTypePill = (...a) => { wolania++; return p(...a); };
   const h = s.B.spolHtml({ osob: 1, km: 5, miasta: [], biegi: [{ id: U(1), imie: 'Kasia', miasto: null, rodzaj: 'Wybieganie', km: 10.2, kiedy: new Date().toISOString() }] });
-  assert.match(h, /<span class="dn-sp-t"><span class="dn-sp-g"><b>Kasia<\/b> <span class="dn-sp-rodzaj"><img src="assets\/ui\/spolecznosc\/rodzaj-bieg\.webp" [^>]*>Wybieganie<\/span>/);
+  assert.match(h, /<span class="dn-sp-t"><span class="dn-sp-g"><b>Kasia<\/b> <span class="dn-sp-rodzaj">Wybieganie<\/span><\/span>[\s\S]*?<img class="dn-ilu" src="assets\/ui\/rodzaje\/wybieganie-[123]-96\.webp"/);
   assert.doesNotMatch(h, /<svg/, 'bez odznaki w kaflu nie ma żadnego rysunku wektorowego (ilustracja rodzaju to WebP)');
   assert.equal(wolania, 0, 'kafel nie woła pigułki rodzaju');
   const zly = s.B.spolHtml({ osob: 1, km: 5, miasta: [], biegi: [{ id: U(1), imie: 'K', miasto: null, rodzaj: '<b>"x', km: 1, kiedy: new Date().toISOString() }] });
-  assert.match(zly, /<b>K<\/b> <span class="dn-sp-rodzaj"><img [^>]*>&lt;b&gt;&quot;x<\/span>/, 'rodzaj od ludzi tylko jako tekst przez esc');
+  assert.match(zly, /<b>K<\/b> <span class="dn-sp-rodzaj">&lt;b&gt;&quot;x<\/span>/, 'rodzaj od ludzi tylko jako tekst przez esc');
 });
 
 test('(4) „x temu”: przed chwilą, minuty, godziny, wczoraj, dni', () => {

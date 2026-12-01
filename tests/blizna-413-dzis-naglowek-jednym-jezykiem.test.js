@@ -23,7 +23,7 @@ test('(1) dzwonek = inline SVG bell z Lucide 1.72.0; licznik w tym samym przycis
   const h = /<header[\s\S]*?<\/header>/.exec(s.korzen.innerHTML)[0];
   assert.ok(h.includes('<div class="dn-akcje"><span class="dn-zegarek" data-dn="zegarek" hidden></span><button type="button" class="dn-okr" data-dn="dzwonek" aria-label="Powiadomienia">' + GLOWA + BELL + '</svg><span class="dn-licznik" data-dn="licznik" hidden></span></button></div></header>'), 'zegarek obok dzwonka, dzwonek z SVG, licznik w prawym górnym rogu przycisku');
   assert.deepEqual([...s.korzen.innerHTML.matchAll(/<img class="([^"]*)"/g)].map((m) => m[1]), ['dn-kadr-o'], 'jedyny obrazek to zdjęcie kadru');
-  for (const m of s.korzen.innerHTML.matchAll(/(?:src|srcset)="([^"]*)"/g)) assert.match(m[1], /^assets\/ui\/dzis\/kadry\//, 'pobranie spoza kadrów: ' + m[1]);
+  for (const m of s.korzen.innerHTML.matchAll(/(?:src|srcset)="([^"]*)"/g)) assert.match(m[1], /^assets\/ui\/dzis\/(kadry|skroty)\//, 'pobranie spoza kadrów i ilustracji skrótów (te od blizna-435): ' + m[1]);
   assert.doesNotMatch(KOD, /ui\/dzis\/ikony|function ikona\(|\bIKONY\b(?!_SVG)/, 'pomocnik obrazków ikon usunięty (nie miał już wywołań), katalog ikon tylko w komentarzu');
 });
 
@@ -37,7 +37,7 @@ test('(2) licznik nieprzeczytanych bez zmian: liczba ze starego dzwonka, schowan
 
 test('(3) zegarek i dzwonek: JEDNA reguła (nie rozjadą się), 48 px, obwódka, tło i kolor ikony jak kółka skrótów', () => {
   assert.ok(MODUL.includes('"#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge{width:48px;height:48px;box-sizing:border-box;border-radius:50%;' + WYGLAD + 'opacity:1;transition:border-color .15s}"'));
-  assert.ok(MODUL.includes('#dzis-nowy .dn-skrot .dn-krazek{width:48px;height:48px;box-sizing:border-box;border-radius:50%;background:#17161b;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#f5f3ef;'), 'skróty: ta sama średnica, obwódka i kolor ikony (blizna-412)');
+  assert.match(MODUL, /#dzis-nowy \.dn-skrot \.dn-krazek\{[^}]*border:1px solid rgba\(255,255,255,\.08\)/, 'skróty (od blizna-435 ilustracje 68 px w zaokrąglonym kwadracie): ta sama obwódka');
   const m = /#dzis-nowy \.dn-zegarek \.wc-icon\{width:(\d+)px;height:\1px;stroke:#f5f3ef;stroke-width:([0-9.]+)\}/.exec(MODUL);
   assert.ok(m, 'ikona zegarka: kolor dzwonka i skrótów');
   assert.ok(Math.abs(Number(m[2]) * Number(m[1]) / 24 - 1.6) < 0.02, 'ta sama grubość kreski na ekranie co dzwonek (1,6 px przy 24 px): ' + (Number(m[2]) * Number(m[1]) / 24).toFixed(3));

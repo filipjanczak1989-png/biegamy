@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
 const { strona, wpis, MODUL } = require('./_dzis-nowy-strona.js');
 
 const KOD = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-const PRZED_KM = /(\d[\d ]*(?:,\d+)?)(?:<\/b>)?(?:<small>| )km\b/g;
+const PRZED_KM = /(\d[\d ]*(?:,\d+)?)(?:<\/b>)?(?:<span class="dn-w-jedn">)?(?:<small>| )km\b/g;   // od blizna-434 lista: <b>8,2</b><span class="dn-w-jedn"> km
 const liczbyPrzedKm = (h) => [...String(h).replace(/&lt;/g, '<').matchAll(PRZED_KM)].map((m) => m[1].trim());
 
 test('(1) km(): pojedynczy trening, zawsze jedno miejsce po przecinku; brak albo zero = „—”', () => {
@@ -46,13 +46,12 @@ test('(4) na ekranie: pojedyncze treningi i sumy dnia z jednym miejscem, sumy ty
   const s = strona({ wpisy }); s.B.start(); await s.doKonca();
   const ostatni = s.kafel('ostatni').innerHTML, lista = s.kafel('lista').innerHTML, trening = s.kafel('trening').innerHTML;
   assert.match(ostatni, /<b>4,0<small>km<\/small><\/b><span>dystans<\/span>/, 'Ostatni trening: 4 km → 4,0');
-  assert.match(lista, /<b>8,2 km<\/b>/); assert.match(lista, /<b>16,4 km<\/b>/);
+  assert.match(lista, /<b>8,2<\/b><span class="dn-w-jedn"> km/); assert.match(lista, /<b>16,4<\/b><span class="dn-w-jedn"> km/);
   assert.match(trening, /<span class="dn-cel"><span>8,0 km ·<\/span>/, 'plan na dziś to też pojedynczy trening');
   const cele = [...trening.matchAll(/<span class="dn-cel">[\s\S]*?<\/span><\/span>/g)].map((m) => m[0]).join('');   // opis trenera („Rozgrzewka 2 km…”) to wolny tekst
   for (const [nazwa, h] of [['ostatni', ostatni], ['lista', lista], ['trening (cel)', cele]])
     for (const x of liczbyPrzedKm(h)) assert.match(x, /^\d{1,3}( \d{3})*,\d$/, nazwa + ': pojedynczy trening ma jedno miejsce po przecinku: ' + x);
-  const pasek = s.cz('zdarzenie').innerHTML;
-  assert.match(pasek, /Jak poszło\?<small>Spokojny · [^<]* · 4,0 km<\/small>/, 'opis „Jak poszło?”: ten sam format co kafel');
+  assert.equal(s.cz('zdarzenie').innerHTML, '', 'od blizna-434 „Jak poszło?” nie stoi w pasku (format jego opisu pilnuje blizna-371 (1) w kaflu)');
   /* decyzja Filipa 27.11: suma DNIA (słupek, „Dziś: … km”, opis dla czytnika) jak pojedynczy trening; sumy tygodnia i cele (także plan dnia) bez miejsc */
   const tydzien = s.kafel('tydzien').innerHTML, linia = s.cz('tydzien-linia').innerHTML;
   const tydzienLiczby = (/<div class="dn-liczby dn-trzy">[\s\S]*?<\/div><\/div>/.exec(tydzien) || [''])[0];

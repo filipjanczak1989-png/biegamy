@@ -127,15 +127,15 @@ test('(3) kafle z danymi: Ulica z licznikiem i wkładem, Trening na dziś, Ostat
   assert.equal(u.hidden, false); assert.equal('aria-busy' in u._a, false);
   const t = s.kafel('trening').innerHTML;
   assert.match(t, /<h2 class="dn-etykieta">Trening na dziś<\/h2><div class="dn-kto">od trenera<\/div>/);
-  assert.match(t, /<div class="dn-plan-g"><span class="dn-typ">Interwały<\/span><\/div><span class="dn-cel"><span>8,0 km ·<\/span> <span>4:30 \/km<\/span><\/span>/);   // od blizna-389 pigułka nad celem, cel w członach
+  assert.match(t, /<div class="dn-plan-g"><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-[123]-96\.webp"[^>]*><span class="dn-typ">Interwały<\/span><\/div><span class="dn-cel"><span>8,0 km ·<\/span> <span>4:30 \/km<\/span><\/span>/);   // od blizna-389 pigułka nad celem, cel w członach
   assert.match(t, /<p class="dn-tekst">Rozgrzewka 2 km, potem 4 × 1 km\.<\/p>/);
   assert.match(t, /href="kalendarz\.html\?role=athlete">Plan ›/);
   const o = s.kafel('ostatni').innerHTML;
   assert.match(o, /<div class="dn-kto">Spokojny · wczoraj<\/div>/);
   assert.deepEqual([...o.matchAll(/<b[^>]*>([^<]*)(?:<small>([^<]*)<\/small>)?<\/b><span>([^<]*)<\/span>/g)].map((m) => [m[1], m[2] || '', m[3]]), [['8,2', 'km', 'dystans'], ['44:36', '', 'czas'], ['5:26', '/km', 'tempo'], ['142', 'bpm', 'tętno śr.']]);
   const l = s.kafel('lista').innerHTML;
-  assert.deepEqual([...l.matchAll(/<span class="dn-w-co">([^<]*)<small>([^<]*)<\/small>/g)].map((m) => [m[1], m[2]]), [['Wybieganie', 'nd 22.11'], ['Interwały', 'pt 20.11']], 'lista zaczyna się od przedostatniego');
-  assert.match(l, /<b>16,4 km<\/b> · 1:32:05 · 5:37 \/km/);
+  assert.deepEqual([...l.matchAll(/<span class="dn-w-co">([^<]*)<small>([^<]*)<\/small>/g)].map((m) => [m[1], m[2].split(' · ')[0]]), [['Wybieganie', 'nd 22.11'], ['Interwały', 'pt 20.11']], 'lista zaczyna się od przedostatniego');
+  assert.match(l, /<small>nd 22\.11 · 1:32:05 · 5:37 \/km<\/small><\/span><span class="dn-w-ile"><span class="dn-ukryte">dystans <\/span><b>16,4<\/b><span class="dn-w-jedn"> km<\/span><\/span>/);   // od blizna-434 km dużą liczbą po prawej, czas i tempo drobno
   assert.equal(s.wezel('[data-dn="powitanie"]').textContent, 'Cześć, Ola');
 });
 

@@ -311,9 +311,10 @@ test('(13) źródło modułu: styl tylko pod #spol-nowa, jedno innerHTML (stałe
   const KOD = MODUL.replace(/\/\*[\s\S]*?\*\//g, '');   // bez komentarzy
   assert.equal((KOD.match(/innerHTML/g) || []).length, 1); assert.match(KOD, /s\.innerHTML = '<svg [^']*' \+ IKONY\[nazwa\] \+ "<\/svg>";/);
   assert.doesNotMatch(KOD, /insertAdjacentHTML|outerHTML|document\.write|localStorage|sessionStorage|indexedDB/);
-  for (const nazwa of ['flaga', 'medal']) {
-    const wzor = new RegExp('\\n\\s+' + nazwa + ": '([^']+)'"); assert.equal(wzor.exec(MODUL)[1], wzor.exec(DZIS)[1], 'ikona ' + nazwa + ' jak w nowym Dziś');
-  }
+  const wzor = (nazwa) => new RegExp('\\n\\s+' + nazwa + ": '([^']+)'");
+  assert.equal(wzor('medal').exec(MODUL)[1], wzor('medal').exec(DZIS)[1], 'ikona medal jak w nowym Dziś');
+  /* flaga: od 1.12 (blizna-435) skróty nowego Dziś to ilustracje B, więc wzorcem jest ścieżka z lucide-static@1.72.0 icons/flag.svg (ta sama, co była w Dziś) */
+  assert.equal(wzor('flaga').exec(MODUL)[1], '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>', 'ikona flaga: Lucide 1.72.0 bez zmian');
   assert.equal(/AWATARY = (\[[^\]]+\])/.exec(MODUL)[1], /AWATARY = (\[[^\]]+\])/.exec(DZIS)[1]);
 });
 

@@ -41,21 +41,22 @@ function strona({ search = '', hash = '', sekcja = 'home', imie = 'Ola Nowak', d
   return { w, d, klasy, korzen, czesci, menu, el, style, wpisy, sekcje, obserwowane, B: w.BM_DZIS };
 }
 
-test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolejności makiety, 8 skrótów, link „stare Dziś ›”', () => {
+test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolejności makiety, 8 skrótów, „Poprzedni wygląd Dziś” w menu konta (od blizna-434)', () => {
   const s = strona();
   assert.equal(s.B.etap, 'E1');
   s.B.start();
   assert.equal(s.korzen.hidden, false);
   assert.deepEqual([...s.klasy].sort(), ['dzis-gotowy', 'dzis-na-dzis', 'dzis-nowy'], 'dzis-gotowy uruchamia chowanie starego Dziś z bloku DZIS-E0 2');
   const h = s.korzen.innerHTML;
-  assert.deepEqual([...h.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'ulica', 'skroty', 'ostatni', 'tydzien', 'spol', 'lista']   /* od blizna-406: Społeczność przed listą (makieta r5, kafel 6 z 7) */);   // trening nad Ulicą od blizna-381
-  assert.deepEqual([...h.matchAll(/class="dn-etykieta">([^<]*)</g)].map((m) => m[1]), ['Trening na dziś', 'Ulica', 'Ostatni trening', 'Ten tydzień', 'Społeczność', 'Twoje ostatnie treningi']);
+  assert.deepEqual([...h.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'ulica', 'spol', 'skroty', 'ostatni', 'tydzien', 'lista']   /* od blizna-434: Społeczność zaraz pod Ulicą (od blizna-406 do 1.12 przed listą) */);   // trening nad Ulicą od blizna-381
+  assert.deepEqual([...h.matchAll(/class="dn-etykieta">([^<]*)</g)].map((m) => m[1]), ['Trening na dziś', 'Ulica', 'Społeczność', 'Ostatni trening', 'Ten tydzień', 'Twoje ostatnie treningi']);
   assert.deepEqual([...h.matchAll(/data-skrot="([a-z]+)"/g)].map((m) => m[1]), ['cialo', 'jedzenie', 'starty', 'wyzwania', 'odznaki', 'radio', 'czat', 'gra']);
   assert.deepEqual([...h.matchAll(/<a class="dn-skrot" href="([^"]+)"/g)].map((m) => m[1]), ['nutrition.html', 'races.html', 'wyzwania.html', 'odznaki.html', 'radio.html', 'gra.html']);
-  assert.match(h, /<a class="dn-skrot" href="nutrition\.html" data-skrot="jedzenie">.*?<svg class="dn-svg"[^>]*>.*?<\/svg>.*?<span>Odżywianie<\/span><\/a>/, 'decyzja Filipa 25.11: odżywianie jako skrót (stare Dziś miało kafel „Odżywianie dziś”)');
+  assert.match(h, /<a class="dn-skrot" href="nutrition\.html" data-skrot="jedzenie"><span class="dn-krazek"><img src="assets\/ui\/dzis\/skroty\/odzywianie-96\.webp"[^>]*><\/span><span>Odżywianie<\/span><\/a>/, 'decyzja Filipa 25.11: odżywianie jako skrót (stare Dziś miało kafel „Odżywianie dziś”)');
   assert.ok(fs.existsSync(path.join(KORZEN, 'nutrition.html')));
   assert.deepEqual([...h.matchAll(/data-sekcja="([a-z]+)"/g)].map((m) => m[1]), ['cwiczenia', 'msgs']);
-  assert.match(h, /<a class="dn-stare" href="zawodnik\.html\?dzis=stary">stare Dziś ›<\/a>$/);
+  assert.doesNotMatch(h, /dn-stare|stare Dziś ›/, 'od blizna-434 linku pod kaflami nie ma');
+  assert.match(h, /<a role="menuitem" class="dn-menu-cichy" href="zawodnik\.html\?dzis=stary">Poprzedni wygląd Dziś<\/a><button type="button" role="menuitem" class="dn-menu-wyloguj"/, '…jest w menu konta, nad „Wyloguj się”');
   assert.match(h, /<button type="button" class="dn-zapytaj" data-dn="okienko" aria-haspopup="dialog"><svg [^>]*aria-hidden="true">.*?<\/svg><span>Zapytaj<\/span><\/button>/, 'Okienko = pigułka z napisem, nie sama ikona');
   assert.doesNotMatch(h, /okienko-64\.webp/, 'chmurka Okienka wycofana: myliła się z Czatem');
   assert.match(h, /aria-label="Powiadomienia"/);
@@ -118,11 +119,12 @@ test('(4) menu zostaje stare: moduł nie dotyka #nav-mount ani przy starcie, ani
   assert.equal(s.B.MENU, undefined);
   // od blizna-412 (paczka I1): skróty to inline SVG (Lucide), obrazek z katalogu ikon zostaje tylko dzwonkowi. Stare pliki zostają w repo
   // (decyzja Filipa 27.11: nie kasujemy), nowe Dziś ich nie pobiera.
-  assert.deepEqual(plain(s.B.SKROTY).map((x) => x[2]), ['biceps', 'sztucce', 'flaga', 'puchar', 'medal', 'nutki', 'dymek', 'pad']);   // Radio = nutki od 1.12 (blizna-412 (7))
+  assert.deepEqual(plain(s.B.SKROTY).map((x) => x[2]), ['cialo', 'odzywianie', 'starty', 'wyzwania', 'odznaki', 'radio', 'czat', 'gra']);   // od blizna-435 nazwy plików ilustracji B (wcześniej ikony Lucide)
   for (const r of ['64', '128']) assert.ok(fs.statSync(path.join(KORZEN, 'assets/ui/dzis/ikony', 'dzwonek-' + r + '.webp')).size > 500, 'brak ikony dzwonek-' + r);
-  assert.equal((s.korzen.innerHTML.match(/<svg class="dn-svg"/g) || []).length, 9, 'osiem skrótów i dzwonek jako SVG (dzwonek od blizna-413)');
+  assert.equal((s.korzen.innerHTML.match(/<svg class="dn-svg"/g) || []).length, 1, 'sam dzwonek jako SVG (od blizna-435 skróty to ilustracje B; wcześniej osiem skrótów i dzwonek)');
   const obrazy = [...s.korzen.innerHTML.matchAll(/src="(assets\/[^"]+)"/g)].map((m) => m[1]).filter((o) => !o.startsWith('assets/ui/dzis/kadry/'));   // kadr w nagłówku: blizna-385
-  assert.deepEqual(obrazy, [], 'żadnego obrazka ikony (od blizna-413; wcześniej sam dzwonek, przed blizna-412 osiem skrótów i dzwonek)');
+  assert.deepEqual(obrazy, ['cialo', 'odzywianie', 'starty', 'wyzwania', 'odznaki', 'radio', 'czat', 'gra'].map((n) => 'assets/ui/dzis/skroty/' + n + '-96.webp'), 'od blizna-435 jedyne obrazki poza kadrem to ilustracje skrótów (od blizna-413 do 1.12 żadnego)');
+  for (const n of obrazy) assert.ok(fs.existsSync(path.join(KORZEN, n.replace('-96.', '-144.'))), 'brak wersji 2× ' + n);
   for (const p of obrazy) assert.ok(fs.existsSync(path.join(KORZEN, p)), 'brak pliku ' + p);
 });
 

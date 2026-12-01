@@ -6,6 +6,7 @@
 // Decyzje Filipa 25.11: zachęta w pasku zdarzeń na górze, kolejność zegarek → moment → „Jak poszło?”; blok w kaflu
 // zostaje JEDYNYM formularzem (dotknięcie paska przewija do niego); pasek bez własnego „×”, pomijanie tylko w bloku;
 // po „Pomiń” cisza wszędzie. Do tego: pasek nie może szarpać układem, gdy pojawia się po kaflach.
+// Od 1.12 (D-B paczka 1, blizna-434, decyzja Filipa i szefa): zachęty w pasku już NIE ma; patrz komentarz nad testami.
 // Wpisy w kształcie z konta z produkcji: z zegarka (external_source 'intervals'), feel null, z komentarzem.
 'use strict';
 const test = require('node:test');
@@ -51,74 +52,69 @@ function strona({ wpisy = [wpis('l1', 23.8), wpis('l2', 76)], moment = 'none', p
   return { w, korzen, zapytania, czasomierze, zdarzenia, pamiec, st, przyciskMomentu, staryPasek, doKonca, tik, dotknij, zmiana, B: w.BM_DZIS,
     pasek: wezel('[data-dn="zdarzenie"]'), ostatni: wezel('[data-kafel="ostatni"]'), blok: wezel('[data-kafel="ostatni"] [data-dn="jp"]'), cz: (n) => wezel('[data-kafel="ostatni"] [data-dn="' + n + '"]') };
 }
-const PASEK = '<button type="button" class="dn-moment" data-dn="jp-pokaz"><svg data-mina="good"></svg><span>Jak poszło?<small>Spokojny · wczoraj · 10,0 km</small></span><i aria-hidden="true">›</i></button>';
+/* Od 1.12 (D-B paczka 1, blizna-434) „Jak poszło?” stoi w JEDNYM miejscu: w kaflu „Ostatni trening”, który na czas pytania stoi pod „Treningiem
+   na dziś” (pierwszy ekran). Zachęta w pasku zdublowała pytanie (pasek u góry + karta z minami w kaflu, zrzut 1.12). Ten plik pilnuje teraz, że pasek
+   jej nie pokazuje, a wszystko, czego pilnował wcześniej poza tym (blok jako jedyny formularz, „Pomiń” = cisza, pasek bez szarpania), dalej działa. */
 
-test('(1) zachęta w pasku na górze: „Jak poszło?” z nazwą wpisu pod spodem; jest wtedy i tylko wtedy, gdy w kaflu jest blok; bez „×”', async () => {
+test('(1) „Jak poszło?” tylko w kaflu: pasek na górze go nie pokazuje; blok jest wtedy, gdy pytanie czeka', async () => {
   const s = strona(); s.B.start(); await s.doKonca();
-  assert.match(s.ostatni.innerHTML, /class="dn-jp" data-dn="jp"/, 'blok w kaflu zostaje jedynym formularzem');
-  assert.equal(s.pasek.hidden, false);
-  assert.equal(s.pasek.innerHTML, PASEK);
-  assert.doesNotMatch(s.pasek.innerHTML, /×|pz-x|jp-pomin|jp-mina|jp-zapisz|textarea/, 'w pasku nie ma „×” ani drugiej kopii formularza');
+  assert.match(s.ostatni.innerHTML, /class="dn-jp" data-dn="jp"/, 'blok w kaflu jest jedynym miejscem pytania');
+  assert.equal(s.pasek.hidden, true, 'pasek schowany: nie ma w nim ani zegarka, ani momentu');
+  assert.equal(s.pasek.innerHTML, '');
   for (const [opis, wp] of [['wpis ma odczucie', [wpis('l1', 5, { feel: 'good' })]], ['wpis ręczny', [wpis('l1', 5, { external_source: 'app' })]], ['starszy niż 48 h', [wpis('l1', 60)]], ['brak wpisów', []]]) {
     const x = strona({ wpisy: wp }); x.B.start(); await x.doKonca();
-    assert.doesNotMatch(x.ostatni.innerHTML, /dn-jp"/, opis); assert.equal(x.pasek.hidden, true, opis + ': bez bloku nie ma paska'); assert.equal(x.pasek.innerHTML, '');
+    assert.doesNotMatch(x.ostatni.innerHTML, /dn-jp"/, opis); assert.equal(x.pasek.hidden, true, opis); assert.equal(x.pasek.innerHTML, '');
   }
   const inny = strona({ wpisy: [wpis('r', 2, { external_source: 'app', feel: 'good', training_type: 'Spacer' }), wpis('l1', 26, { training_type: 'Wybieganie', distance_km: 16.4 })] }); inny.B.start(); await inny.doKonca();
-  assert.match(inny.pasek.innerHTML, /<small>Wybieganie · wczoraj · 16,4 km<\/small>/, 'pasek nazywa ten sam wpis co blok');
-  assert.match(inny.ostatni.innerHTML, /<div class="dn-jp-kt">Wybieganie · wczoraj · 16,4 km<\/div>/);
+  assert.match(inny.ostatni.innerHTML, /<div class="dn-jp-kt">Wybieganie · wczoraj · 16,4 km<\/div>/, 'blok nazywa wpis, o który pyta');
+  assert.equal(inny.pasek.innerHTML, '');
   const xss = strona({ wpisy: [wpis('l1', 5, { training_type: '<img src=x>' })] }); xss.B.start(); await xss.doKonca();
-  assert.doesNotMatch(xss.pasek.innerHTML, /<img src=x>/, 'nazwa wpisu escapowana');
+  assert.doesNotMatch(xss.ostatni.innerHTML, /<img src=x>/, 'nazwa wpisu escapowana');
   const trener = strona({ search: '?from=trener' }); trener.B.start(); await trener.doKonca(); assert.equal(trener.pasek.innerHTML, '');
+  const kod = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(kod, /jp-pokaz|jpPasekHtml|jpPokaz|dn-jp-swiatlo/, 'zachęta w pasku, przewijanie do bloku i podświetlenie usunięte razem');
 });
 
-test('(2) kolejność w pasku: problem z zegarkiem → moment → „Jak poszło?”; po zamknięciu wyższego pojawia się następne', async () => {
+test('(2) kolejność w pasku: problem z zegarkiem → moment; „Jak poszło?” nie czeka w kolejce, bo stoi w kaflu cały czas', async () => {
   const s = strona({ moment: 'inline-flex', pasekZegarka: '<div class="wc-pasek">⌚ problem</div>' }); s.B.start(); await s.doKonca();
   assert.match(s.pasek.innerHTML, /wc-pasek/, 'najpierw zegarek'); assert.doesNotMatch(s.pasek.innerHTML, /dn-moment/);
   s.staryPasek.innerHTML = ''; s.zmiana(s.staryPasek);
-  assert.match(s.pasek.innerHTML, /data-dn="moment"/, 'potem moment'); assert.doesNotMatch(s.pasek.innerHTML, /jp-pokaz/);
+  assert.match(s.pasek.innerHTML, /data-dn="moment"/, 'potem moment');
   s.dotknij('moment');
-  assert.equal(s.pasek.innerHTML, PASEK, 'po momencie zachęta „Jak poszło?”'); assert.equal(s.pasek.hidden, false);
+  assert.equal(s.pasek.innerHTML, '', 'po momencie pasek pusty'); assert.equal(s.pasek.hidden, true);
   assert.match(s.ostatni.innerHTML, /class="dn-jp" data-dn="jp"/, 'blok w kaflu był tam cały czas, niezależnie od tego, co zajmowało pasek');
   s.przyciskMomentu.style.display = 'inline-flex'; s.zmiana(s.przyciskMomentu);
-  assert.match(s.pasek.innerHTML, /data-dn="moment"/, 'nowy moment wraca przed pytanie');
+  assert.match(s.pasek.innerHTML, /data-dn="moment"/, 'nowy moment wraca do paska');
 });
 
-test('(3) dotknięcie paska: do bloku w kaflu, podświetlenie, fokus na pierwszej minie; niczego nie zapisuje i o nic nie pyta', async () => {
+test('(3) stare „jp-pokaz” (np. z pamięci strony) nic nie robi: niczego nie przewija, nie zapisuje i o nic nie pyta', async () => {
   const s = strona(); s.B.start(); await s.doKonca();
   const przed = s.zapytania.length;
   s.dotknij('jp-pokaz');
-  assert.deepEqual(s.zdarzenia, ['scrollIntoView {"behavior":"smooth","block":"center"}', 'focus [data-dn="jp-mina"] {"preventScroll":true}']);
-  assert.equal(s.blok.classList.contains('dn-jp-swiatlo'), true, 'blok podświetlony');
-  assert.equal(s.zapytania.length, przed); assert.equal([...s.pamiec.keys()].filter((k) => k !== 'dn_kadr').length, 0, 'dotknięcie paska to nie „Pomiń”');
-  assert.equal(s.pasek.innerHTML, PASEK, 'pasek zostaje, dopóki pytanie czeka');
-  const spokojny = strona({ ruch: true }); spokojny.B.start(); await spokojny.doKonca(); spokojny.dotknij('jp-pokaz');
-  assert.equal(spokojny.zdarzenia[0], 'scrollIntoView {"behavior":"auto","block":"center"}', 'przy ograniczonym ruchu bez animacji przewijania');
-  assert.match(MODUL, /prefers-reduced-motion:reduce\)\{[^@]*#dzis-nowy \.dn-zd\.dn-zd-wjazd,#dzis-nowy \.dn-jp\.dn-jp-swiatlo\{animation:none\}/);
-  const bez = strona({ wpisy: [] }); bez.B.start(); await bez.doKonca(); bez.dotknij('jp-pokaz'); assert.deepEqual(bez.zdarzenia, [], 'bez bloku dotknięcie nic nie robi');
+  assert.deepEqual(s.zdarzenia, []);
+  assert.equal(s.zapytania.length, przed); assert.equal([...s.pamiec.keys()].filter((k) => k !== 'dn_kadr').length, 0, 'to nie „Pomiń”');
+  assert.match(MODUL, /prefers-reduced-motion:reduce\)\{[^@]*#dzis-nowy \.dn-zd\.dn-zd-wjazd\{animation:none\}/, 'wsuwanie paska dalej bez animacji przy ograniczonym ruchu');
 });
 
-test('(4) „Pomiń” = cisza wszędzie; udany zapis zdejmuje pasek od razu; błąd zapisu i wybrana mina go zostawiają', async () => {
+test('(4) „Pomiń” = cisza wszędzie; udany zapis: podziękowanie w kaflu, potem blok znika; błąd zapisu zostawia pytanie', async () => {
   const s = strona({ wpisy: [wpis('l1', 5), wpis('l2', 30)] }); s.B.start(); await s.doKonca();
   s.dotknij('jp-pomin'); await s.tik();
-  assert.equal(s.pasek.hidden, true, 'po „Pomiń” pasek znika razem z blokiem'); assert.equal(s.pasek.innerHTML, '');
   assert.doesNotMatch(s.ostatni.innerHTML, /dn-jp"/); assert.deepEqual([...s.pamiec.keys()].filter((k) => k !== 'dn_kadr'), ['fr_skip_l1'], 'i nie przechodzi na starszy wpis z okna (blizna-370)');
-  s.B.wczytaj(true); await s.doKonca(); assert.equal(s.pasek.hidden, true, 'po ponownym wczytaniu dalej cisza');
+  s.B.wczytaj(true); await s.doKonca(); assert.doesNotMatch(s.ostatni.innerHTML, /dn-jp"/, 'po ponownym wczytaniu dalej cisza'); assert.equal(s.pasek.hidden, true);
   const z = strona(); z.B.start(); await z.doKonca();
-  z.dotknij('jp-mina', 'good'); assert.equal(z.pasek.innerHTML, PASEK, 'wybrana mina, raport niezapisany: pasek zostaje');
-  z.dotknij('jp-zapisz'); await z.doKonca();
-  assert.equal(z.pasek.hidden, true, 'udany zapis: pasek znika od razu, nie po 2,6 s podziękowania');
-  assert.equal(z.blok.className, 'dn-jp-ok', 'w kaflu jeszcze podziękowanie');
+  z.dotknij('jp-mina', 'good'); z.dotknij('jp-zapisz'); await z.doKonca();
+  assert.equal(z.blok.className, 'dn-jp-ok', 'w kaflu podziękowanie'); assert.equal(z.pasek.hidden, true);
   z.czasomierze.filter((c) => c.zywy && c.ms === 2600).forEach((c) => c.f()); await z.tik();
-  assert.equal(z.pasek.hidden, true); assert.doesNotMatch(z.ostatni.innerHTML, /dn-jp/);
+  assert.doesNotMatch(z.ostatni.innerHTML, /dn-jp/);
   const blad = strona({ zapis: () => ({ data: [], error: null, status: 200 }) }); blad.B.start(); await blad.doKonca();
   blad.dotknij('jp-mina', 'bad'); blad.dotknij('jp-zapisz'); await blad.doKonca();
-  assert.equal(blad.pasek.innerHTML, PASEK, 'nieudany zapis: pytanie dalej czeka, więc pasek też');
+  assert.match(blad.ostatni.innerHTML, /class="dn-jp" data-dn="jp"/, 'nieudany zapis: pytanie dalej czeka');
 });
 
 test('(5) pasek nie szarpie układem: nad czytanym miejscem wyrównuje przewinięcie tam, gdzie przeglądarka sama tego nie robi; na widoku wsuwa się dopiero, gdy kafle już stoją', async () => {
-  // a) zwykłe wejście: dane dochodzą po szkielecie, więc pasek pojawia się nad stojącymi już kaflami: wsuwa się, przewinięcia nie rusza
+  // a) samo pytanie „Jak poszło?” paska nie zajmuje: nic się nie wsuwa i nic nie przewija
   const s = strona(); s.B.start(); await s.doKonca();
-  assert.equal(s.pasek.classList.contains('dn-zd-wjazd'), true, 'moduł dociąga wpisy po szkielecie: pasek wsuwa się, nie przeskakuje');
+  assert.equal(s.pasek.hidden, true); assert.equal(s.pasek.classList.contains('dn-zd-wjazd'), false);
   assert.deepEqual(s.zdarzenia, [], 'żadnego przewijania ekranu');
   // b) pasek pojawia się PÓŹNIEJ, na widoku (moment odsłonięty przez stary kod po kaflach): wsuwa się
   const p = strona({ wpisy: [] }); p.B.start(); await p.doKonca();
@@ -138,7 +134,8 @@ test('(5) pasek nie szarpie układem: nad czytanym miejscem wyrównuje przewini�
   k.przyciskMomentu.style.display = 'inline-flex'; k.zmiana(k.przyciskMomentu);
   assert.deepEqual(k.zdarzenia, [], 'przeglądarka wyrównuje sama; druga korekta dałaby skok w drugą stronę');
   // e) ta sama treść jeszcze raz: nic się nie dzieje
-  const b = strona(); b.B.start(); await b.doKonca(); assert.equal(b.pasek.classList.contains('dn-zd-wjazd'), true); b.B.start(); b.zmiana(b.staryPasek);
+  const b = strona({ wpisy: [] }); b.B.start(); await b.doKonca(); b.przyciskMomentu.style.display = 'inline-flex'; b.zmiana(b.przyciskMomentu);
+  assert.equal(b.pasek.classList.contains('dn-zd-wjazd'), true); b.zmiana(b.przyciskMomentu); b.zmiana(b.staryPasek);
   assert.equal(b.pasek.classList.contains('dn-zd-wjazd'), true, 'bez zmiany treści pasek nie jest ruszany (animacja nie startuje od nowa)'); assert.deepEqual(b.zdarzenia, []);
   assert.match(MODUL, /#dzis-nowy \.dn-zd\{margin:0 0 12px;overflow:hidden\}/);
 });

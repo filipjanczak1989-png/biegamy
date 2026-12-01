@@ -22,9 +22,9 @@ test('(1) skróty w siatce 4 kolumn, bez przewijania w bok; komórka może się 
   assert.doesNotMatch(rzad, /overflow|flex/, 'żadnego przewijania ani rzędu flex');
   assert.doesNotMatch(MODUL, /dn-skroty::-webkit-scrollbar|scrollbar-width/, 'reguły chowające pasek przewijania zniknęły razem z przewijaniem');
   const skrot = regula('#dzis-nowy .dn-skrot');
-  assert.match(skrot, /min-width:0/); assert.match(skrot, /min-height:72px/, 'komórka co najmniej 72 px wysokości (cel dotyku ≥ 44 px)');
+  assert.match(skrot, /min-width:0/); assert.match(skrot, /min-height:96px/, 'komórka co najmniej 96 px wysokości: ilustracja 68 px + podpis (od blizna-435; cel dotyku ≥ 48 px)');
   assert.doesNotMatch(skrot, /flex:1 0 56px/, 'stała minimalna szerokość 56 px wypychała ósmy skrót poza ekran');
-  assert.match(regula('#dzis-nowy .dn-skrot .dn-krazek'), /width:48px;height:48px/);
+  assert.match(regula('#dzis-nowy .dn-skrot .dn-krazek'), /width:68px;height:68px/, 'od blizna-435 ilustracja 68 px (było kółko 48 px z ikoną)');
 });
 
 test('(2) skrótów jest dokładnie osiem, w ustalonej kolejności: siatka 4 × 2 jest pełna, dziewiąty wymaga decyzji', () => {

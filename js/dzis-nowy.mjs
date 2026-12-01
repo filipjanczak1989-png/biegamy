@@ -104,12 +104,16 @@
   var STARE_PRZYCISKI = ["today-bol-btn", "today-bol-koniec", "today-bol-nadal", "today-nie-zrobilem"];   // jedyne stare elementy, które wolno kliknąć z kafla treningu („Napisz do trenera” idzie własną drogą „napisz”, tą samą co stary)
   var dane = { t: 0, nr: 0, profil: null, imie: "", odswieza: 0, wpisy: [], trener: null, trening: null, wiadomosc: null, pogoda: "", kafleStoja: false, uid: null, bezSieci: false, tsTelefonu: 0, wpisyZTelefonu: false, wpisyZnane: false, wToku: 0, zakres: null, plany: null, wpisyTyg: null, tydzien: null }, wstrzymane = false, czekaNaDom = false, owinietaSynchronizacja = false, owinietyZapis = false, owinietaPogoda = false, trenerWidziany = false, nasluchDokumentu = false, nasluchSieci = false;
   var PROFIL_KOLUMNY = "id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at";
-  var SKROTY = [["cialo", "Ciało", "biceps", "sekcja", "cwiczenia"], ["jedzenie", "Odżywianie", "sztucce", "strona", "nutrition.html"], ["starty", "Starty", "flaga", "strona", "races.html"], ["wyzwania", "Wyzwania", "puchar", "strona", "wyzwania.html"],
-    ["odznaki", "Odznaki", "medal", "strona", "odznaki.html"], ["radio", "Radio", "nutki", "strona", "radio.html"], ["czat", "Czat", "dymek", "sekcja", "msgs"], ["gra", "Gra", "pad", "strona", "gra.html"]];
+  /* Trzecie pole = plik ilustracji skrótu w SKROTY_KAT (styl B, D-B paczka 1, 1.12, blizna-435): <nazwa>-96.webp (1×) i <nazwa>-144.webp (2×), wyświetlane 68 px. */
+  var SKROTY = [["cialo", "Ciało", "cialo", "sekcja", "cwiczenia"], ["jedzenie", "Odżywianie", "odzywianie", "strona", "nutrition.html"], ["starty", "Starty", "starty", "strona", "races.html"], ["wyzwania", "Wyzwania", "wyzwania", "strona", "wyzwania.html"],
+    ["odznaki", "Odznaki", "odznaki", "strona", "odznaki.html"], ["radio", "Radio", "radio", "strona", "radio.html"], ["czat", "Czat", "czat", "sekcja", "msgs"], ["gra", "Gra", "gra", "strona", "gra.html"]],
+    SKROTY_KAT = "assets/ui/dzis/skroty/";
   /* Skróty stoją w siatce 4 × 2 BEZ przewijania (blizna-369): przewijany rząd ucinał ikony i na laptopie nie było jak go przesunąć.
      Siatka jest pełna przy ośmiu skrótach; dziewiąty wymaga decyzji, co wypada, a test tego pilnuje. */
-  /* Trening na dziś stoi NAD Ulicą (decyzja Filipa 25.11, blizna-381): to pierwsza rzecz dnia, a z kadrem w nagłówku przycisk wyniku wypadałby pod dolne menu. */
-  var KAFLE = [["trening", "Trening na dziś"], ["ulica", "Ulica"], ["skroty", ""], ["ostatni", "Ostatni trening"], ["tydzien", "Ten tydzień"], ["spol", "Społeczność"], ["lista", "Twoje ostatnie treningi"]];
+  /* Trening na dziś stoi NAD Ulicą (decyzja Filipa 25.11, blizna-381): to pierwsza rzecz dnia, a z kadrem w nagłówku przycisk wyniku wypadałby pod dolne menu.
+     Społeczność zaraz POD Ulicą, nad skrótami i tygodniem (D-B paczka 1, 1.12, blizna-434). Zapytanie dalej leniwe: obserwator podpina się dopiero po falach
+     pierwszego ekranu, więc pierwszy ekran zostaje 6/7 zapytań; kafel bliżej góry pyta zaraz po nich, bez przewijania. */
+  var KAFLE = [["trening", "Trening na dziś"], ["ulica", "Ulica"], ["spol", "Społeczność"], ["skroty", ""], ["ostatni", "Ostatni trening"], ["tydzien", "Ten tydzień"], ["lista", "Twoje ostatnie treningi"]];
 
   function korzen() { return d.getElementById("dzis-nowy"); }
   function html() { return d.documentElement; }
@@ -140,27 +144,14 @@
     return "";
   }
 
-  /* IKONY SKRÓTÓW (paczka I1, 27.11.2026, blizna-412): Lucide 1.72.0 (lucide.dev), licencja ISC; „music” Lucide wywodzi z Feather (MIT).
-     Tekst obu licencji: LICENSES/lucide.txt. Dolne menu (window.NAV w kliencie, styl w theme.css: 22 px, kreska 1,7) rysuje ścieżkami Feather na siatce 24
-     z zaokrąglonymi końcami i łączeniami; Lucide to jego kontynuacja, więc skróty i menu mówią jednym językiem. Kreska 1,6 przy 24 px daje na
-     ekranie tę samą grubość co menu (1,7 przy 22 px ≈ 1,56 px). Inline: zero plików i zapytań. Dobór: Ciało = biceps (biceps-flexed; „osoba”, person-standing,
-     wyglądała na mniejszą: rysunek 12×16 przy 18–20 pozostałych, zrzut 27.11),
-     Odżywianie = sztućce (utensils; jabłko ma już menu), Starty = flaga, Wyzwania = puchar (trophy), Odznaki = medal, Radio = nutki (music; od 1.12 —
-     „radio” z falami czytało się jak Wi-Fi albo nadajnik, decyzja Filipa), Czat = dymek
-     (message-circle; menu ma kwadratowy), Gra = pad (gamepad-2). Strzałka wyboru „Napisz do trenera” = rozwin (chevron-down, blizna-429). Paczka I2 (blizna-413): dzwonek w nagłówku = bell; dzwonek, zegarek
-     i chip „← Trener” w tym samym kółku co skróty, z przyciemnionym tłem z rozmyciem nad zdjęciem kadru (bez backdrop-filter: pełne #17161b). Od I2 moduł nie pobiera
-     żadnego obrazka ikony; pliki webp w assets/ui/dzis/ikony/ zostają (decyzja Filipa: nie kasujemy). Ścieżki skopiowane z paczki lucide-static@1.72.0 skryptem, bez zmian. */
+  /* IKONY LUCIDE (od paczki I1 27.11, blizna-412; od D-B paczki 1, 1.12, blizna-435): Lucide 1.72.0 (lucide.dev), licencja ISC; tekst: LICENSES/lucide.txt.
+     Skróty od 1.12 to ilustracje stylu B (SKROTY_KAT, decyzja Filipa i szefa: Lucide w skrótach „średnio się podobają”); dolne menu zostaje na Feather/Lucide.
+     Tu zostają tylko ikony poza skrótami: dzwonek w nagłówku (bell, blizna-413), medal przy odznace w kaflu Społeczność, strzałka wyboru „Napisz do trenera”
+     (chevron-down, blizna-429). Kreska 1,6 przy 24 px = ta sama grubość co menu (1,7 przy 22 px). Ścieżki z paczki lucide-static@1.72.0 bez zmian. */
   var IKONY_SVG = {
-    biceps: '<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/>',
-    sztucce: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
-    flaga: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
-    puchar: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
     medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
-    nutki: '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
-    dymek: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
     rozwin: '<path d="m6 9 6 6 6-6"/>',
-    dzwonek: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
-    pad: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'
+    dzwonek: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'
   };
   function ikonaSvg(nazwa) {
     return Object.prototype.hasOwnProperty.call(IKONY_SVG, nazwa) ? '<svg class="dn-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IKONY_SVG[nazwa] + "</svg>" : "";
@@ -182,7 +173,6 @@
     "@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge,#dzis-nowy .dn-trener{background:#17161b}}" +
     "#dzis-nowy .dn-zd{margin:0 0 12px;overflow:hidden}#dzis-nowy .dn-zd .wc-pasek{margin:0!important}" +
     "#dzis-nowy .dn-zd.dn-zd-wjazd{animation:dn-zd-wjazd .24s ease-out}@keyframes dn-zd-wjazd{from{max-height:0;margin-bottom:0;opacity:0}to{max-height:140px;margin-bottom:12px;opacity:1}}" +
-    "#dzis-nowy .dn-jp.dn-jp-swiatlo{animation:dn-jp-swiatlo 1.6s ease-out}@keyframes dn-jp-swiatlo{0%,60%{box-shadow:0 0 0 2px #ff7a45;border-radius:12px}100%{box-shadow:0 0 0 2px rgba(255,122,69,0)}}" +
     "#dzis-nowy .dn-moment{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border-radius:16px;border:1px solid rgba(255,122,69,.55);background:rgba(196,74,19,.14);color:#f5f3ef;font:600 15px/1.25 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
     "#dzis-nowy .dn-moment svg{flex:none;stroke:#ff7a45}#dzis-nowy .dn-moment span{flex:1;min-width:0}#dzis-nowy .dn-moment small{display:block;margin-top:2px;color:#bcb8b2;font:400 13px/1.3 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-moment i{flex:none;font-style:normal;color:#ff7a45;font-size:20px;line-height:1}#dzis-nowy .dn-moment:active{transform:scale(.99)}" +
@@ -214,11 +204,11 @@
     "#dzis-nowy .dn-szkielet{display:block;height:14px;border-radius:7px;background:#1b1b21;margin:0 0 10px}" +
     "#dzis-nowy .dn-szkielet.k{width:55%}#dzis-nowy .dn-szkielet.w{height:44px;margin:14px 0 0}" +
     "#dzis-nowy .dn-skroty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;padding:2px 0}" +
-    "#dzis-nowy .dn-skrot{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:none;border:0;padding:4px 0;" +
-    "color:#bcb8b2;font:500 11px/1.2 'DM Sans',sans-serif;text-decoration:none;cursor:pointer}" +
-    "#dzis-nowy .dn-skrot .dn-krazek{width:48px;height:48px;box-sizing:border-box;border-radius:50%;background:#17161b;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#f5f3ef;transition:border-color .15s}" +
+    "#dzis-nowy .dn-skrot{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;background:none;border:0;padding:2px 0;" +
+    "color:#c8c5cf;font:500 12px/1.2 'DM Sans',sans-serif;text-decoration:none;cursor:pointer}" +
+    "#dzis-nowy .dn-skrot .dn-krazek{position:relative;overflow:hidden;width:68px;height:68px;box-sizing:border-box;border-radius:20px;background:#0f0f13;border:1px solid rgba(255,255,255,.08);display:block;transition:border-color .15s}" +
+    "#dzis-nowy .dn-skrot .dn-krazek img{display:block;width:100%;height:100%;object-fit:cover}" +
     "#dzis-nowy .dn-skrot:active .dn-krazek,#dzis-nowy .dn-skrot:focus-visible .dn-krazek{border-color:#ff7a45}#dzis-nowy .dn-svg{display:block;width:24px;height:24px;flex:none}" +
-    "#dzis-nowy .dn-stare{display:flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 0;color:#bcb8b2;font:500 13px/1 'DM Sans',sans-serif;text-decoration:none}" +
     "#dzis-nowy [hidden]{display:none!important}" +
     "#dzis-nowy .dn-gora{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 12px}#dzis-nowy .dn-gora .dn-etykieta{margin:0}" +
     "#dzis-nowy .dn-kto{margin:4px 0 0;color:#bcb8b2;font:500 13px/1.3 'DM Sans',sans-serif}" +
@@ -256,11 +246,13 @@
     "#dzis-nowy .dn-l b{display:block;font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:#f5f3ef;white-space:nowrap}" +
     "#dzis-nowy .dn-l b small{margin-left:3px;font:500 10px/1 'DM Mono',monospace;color:#bcb8b2;letter-spacing:.04em}#dzis-nowy .dn-l b.dn-slowo{font:600 13px/2 'DM Sans',sans-serif;letter-spacing:0}" +
     "#dzis-nowy .dn-l span{display:block;margin-top:5px;font:500 10px/1 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#8f8c97}" +
-    "#dzis-nowy .dn-wiersze{list-style:none;margin:0;padding:0}#dzis-nowy .dn-wiersz{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #232329}" +
-    "#dzis-nowy .dn-wiersz:first-child{border-top:0;padding-top:0}#dzis-nowy .dn-wiersz:last-child{padding-bottom:0}" +
-    "#dzis-nowy .dn-w-co{min-width:0;color:#f5f3ef;font:600 14px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    "#dzis-nowy .dn-w-co small{display:block;margin-top:3px;color:#8f8c97;font:500 11px/1.2 'DM Mono',monospace;letter-spacing:.06em}" +
-    "#dzis-nowy .dn-w-ile{flex:none;color:#bcb8b2;font:500 13px/1.3 'DM Sans',sans-serif;text-align:right;white-space:nowrap}#dzis-nowy .dn-w-ile b{color:#f5f3ef;font-weight:600}" +
+    "#dzis-nowy img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13}" +
+    "#dzis-nowy .dn-gora-z{display:flex;align-items:center;gap:12px;min-width:0}" +
+    "#dzis-nowy .dn-wiersze{list-style:none;margin:0;padding:0}#dzis-nowy .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid #262630}" +
+    "#dzis-nowy .dn-wiersz:first-child{border-top:0;padding-top:0;min-height:54px}#dzis-nowy .dn-wiersz:last-child{padding-bottom:0}" +
+    "#dzis-nowy .dn-w-co{flex:1;min-width:0;color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "#dzis-nowy .dn-w-co small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}" +
+    "#dzis-nowy .dn-w-ile{flex:none;white-space:nowrap;text-align:right}#dzis-nowy .dn-w-ile b{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-w-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-ponow{min-height:44px;margin:10px 0 0;padding:0 16px;border-radius:12px;border:1px solid #2a2a30;background:#16161b;color:#f5f3ef;font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "@media (max-width:359px){#dzis-nowy .dn-liczby{grid-template-columns:1fr 1fr;gap:12px 8px}}" +
     "#dzis-nowy .dn-jp{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #232329}" +
@@ -304,15 +296,16 @@
     "#dzis-nowy .dn-sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}#dzis-nowy .dn-sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
     "#dzis-nowy .dn-sp-licz{background:#1b1b21;color:#fbf7ef;font:400 22px/1 'Bebas Neue','DM Sans',sans-serif}" +
     "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:#c8c5cf;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-g{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#dzis-nowy .dn-sp-t b{color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp-rodzaj{display:inline-flex;align-items:center;gap:6px;color:#c8c5cf;font:400 14px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-sp-rodzaj img{flex:none;width:28px;height:28px;border-radius:8px;object-fit:cover;background:#0f0f13}" +
+    "#dzis-nowy .dn-sp-rodzaj{display:inline-flex;align-items:center;gap:6px;color:#c8c5cf;font:400 14px/1.3 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}#dzis-nowy .dn-sp-ik .dn-svg{width:16px;height:16px;stroke-width:1.8}" +
     "#dzis-nowy .dn-sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}#dzis-nowy .dn-sp-odz img{flex:none;width:36px;height:36px}#dzis-nowy .dn-sp-odz span{color:#9d99a8;font:600 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-sp-t small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    "#dzis-nowy .dn-sp-p{flex:none;white-space:nowrap;text-align:right}#dzis-nowy .dn-sp-km{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-sp-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
+    /* min-width prawej strony: ilustracje rodzaju w kaflu stoją w jednej kolumnie do 99,9 km („10,2 km” = 64 px przy 360; decyzja Filipa 1.12, blizna-434) */
+    "#dzis-nowy .dn-sp-p{flex:none;min-width:68px;white-space:nowrap;text-align:right}#dzis-nowy .dn-sp-km{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-sp-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
-    "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-tr-wybor .dn-svg{transition:none}#dzis-nowy .dn-zd.dn-zd-wjazd,#dzis-nowy .dn-jp.dn-jp-swiatlo{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}";
+    "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-tr-wybor .dn-svg{transition:none}#dzis-nowy .dn-zd.dn-zd-wjazd{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}";
 
   function wstawCss() {
     if (d.getElementById("dzis-nowy-css")) return;
@@ -347,7 +340,7 @@
       if (k[0] === "skroty") {
         return '<nav class="dn-skroty" data-kafel="skroty" aria-label="Skróty">' + SKROTY.map(function (s) {
           return (s[3] === "strona" ? '<a class="dn-skrot" href="' + s[4] + '"' : '<button type="button" class="dn-skrot" data-sekcja="' + s[4] + '"') + ' data-skrot="' + s[0] + '">' +
-            '<span class="dn-krazek">' + ikonaSvg(s[2]) + "</span><span>" + esc(s[1]) + "</span>" + (s[3] === "strona" ? "</a>" : "</button>");
+            '<span class="dn-krazek"><img src="' + SKROTY_KAT + s[2] + '-96.webp" srcset="' + SKROTY_KAT + s[2] + '-96.webp 1x, ' + SKROTY_KAT + s[2] + '-144.webp 2x" width="68" height="68" alt="" loading="lazy" decoding="async"></span><span>' + esc(s[1]) + "</span>" + (s[3] === "strona" ? "</a>" : "</button>");
         }).join("") + "</nav>";
       }
       return '<section class="dn-kafel" data-kafel="' + k[0] + '" aria-busy="true"><h2 class="dn-etykieta">' + esc(k[1]) + '</h2>' +
@@ -365,10 +358,10 @@
       '<div class="dn-menu" data-dn="menu" role="menu" hidden><div class="dn-menu-kto" data-dn="email"></div>' +
       '<button type="button" role="menuitem" data-dn="m-profil">Mój profil</button><button type="button" role="menuitem" data-dn="m-dzwieki">Dźwięki</button>' +
       '<a role="menuitem" href="gra.html">BiegaMy: Wyzwanie</a><a role="menuitem" class="dn-menu-cichy" href="o-nas.html">O nas</a><a role="menuitem" class="dn-menu-cichy" href="terms.html">Regulamin</a><a role="menuitem" class="dn-menu-cichy" href="privacy.html">Polityka prywatności</a>' +
+      '<a role="menuitem" class="dn-menu-cichy" href="zawodnik.html?dzis=stary">Poprzedni wygląd Dziś</a>' +   // od 1.12 zamiast linku „stare Dziś ›” pod kaflami (D-B paczka 1, blizna-434); do zdjęcia ok. 15.12
       '<button type="button" role="menuitem" class="dn-menu-wyloguj" data-dn="m-wyloguj">Wyloguj się</button></div>' +
       '<div class="dn-zd" data-dn="zdarzenie" hidden></div>' +
-      '<div class="dn-kafle">' + kafle + "</div>" +
-      '<a class="dn-stare" href="zawodnik.html?dzis=stary">stare Dziś ›</a>';
+      '<div class="dn-kafle">' + kafle + "</div>";
   }
 
   function odswiezNaglowek() {
@@ -445,7 +438,6 @@
       else if (co === "generator") { if (typeof w.openGenModal === "function") w.openGenModal(); }   // stare okno „Ułóż plan”, ta sama droga co w starym Dziś
       else if (co === "rada" || co === "napisz") napisz();
       else if (co === "zaloguj") { if (typeof w.openModal === "function") w.openModal(); }
-      else if (co === "jp-pokaz") { jpPokaz(); }
       else if (co === "jp-mina") { jpWybierz(t.getAttribute("data-kod")); }
       else if (co === "jp-zapisz") { jpZapisz(false); }
       else if (co === "jp-pomin") { jpPomin(); }
@@ -490,19 +482,14 @@
     '<path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9L17 19l-5-3-5 3 1.4-5.8L4 9.3l5.8-.7z"/></svg><span>Nowy moment!<small>Dotknij, żeby zobaczyć</small></span><i aria-hidden="true">›</i></button>';
   /** Czy stary kod (loadMomenty) odsłonił przycisk „Nowy moment!”: jest zatwierdzony, niepokazany moment. */
   function momentCzeka() { var b = d.getElementById("moment-baner"), ds = b && b.style ? String(b.style.display || "") : ""; return !!b && ds !== "" && ds !== "none"; }
-  /** Zachęta „Jak poszło?” w pasku: tylko gdy w kaflu „Ostatni trening” jest blok do wypełnienia (ten sam stan jp), nie po udanym zapisie. */
-  function jpPasekHtml() {
-    if (!jp || jp.zapisane) return "";
-    return '<button type="button" class="dn-moment" data-dn="jp-pokaz">' + minaSvg("good") + "<span>Jak poszło?<small>" + esc(jp.opis || "") + '</small></span><i aria-hidden="true">›</i></button>';
-  }
   function wysokoscPaska(el) { try { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; return el.hidden || !r ? 0 : r.height + 12; } catch (e) { return 0; } }
-  /** Pasek zdarzenia pod nagłówkiem: jedna rzecz naraz. Kolejność: problem z zegarkiem (stary kod wstawia go do #watch-pasek-slot) → moment → „Jak poszło?”.
+  /** Pasek zdarzenia pod nagłówkiem: jedna rzecz naraz. Kolejność: problem z zegarkiem (stary kod wstawia go do #watch-pasek-slot) → moment.
+      „Jak poszło?” od 1.12 NIE stoi w pasku (było dwa razy: pasek i karta z minami): tylko w kaflu „Ostatni trening”, który na czas pytania stoi pod treningiem.
       Zmiana wysokości paska nie może szarpać ekranem: patrz komentarz na górze pliku. */
   function zdarzenie() {
     var el = czesc("zdarzenie"); if (!el) return;
     var org = d.getElementById("watch-pasek-slot"), html = org ? String(org.innerHTML || "").trim() : "";
     if (!html && momentCzeka()) html = MOMENT_HTML;
-    if (!html) html = jpPasekHtml();
     if (el._dnHtml === html && el.hidden === !html) return;
     var przed = wysokoscPaska(el), dol = null, bylUkryty = !!el.hidden;
     try { if (el.getBoundingClientRect) dol = el.getBoundingClientRect().top; } catch (e) {}
@@ -516,14 +503,13 @@
       if (roznica && !kotwiczy && typeof w.scrollBy === "function") w.scrollBy(0, roznica);
     } else if (html && bylUkryty && dane.kafleStoja && cl && cl.add) cl.add("dn-zd-wjazd");   // pojawia się na widoku po szkielecie: wsuwa się, nie przeskakuje
   }
-  /** Dotknięcie zachęty: do bloku w kaflu. Bez animacji przewijania, gdy telefon prosi o ograniczenie ruchu. */
-  function jpPokaz() {
-    if (!jp || jp.zapisane) return;
-    var blok = jpCzesc("jp"); if (!blok) return;
-    var spokojnie = false; try { spokojnie = !!(w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
-    try { if (blok.scrollIntoView) blok.scrollIntoView({ behavior: spokojnie ? "auto" : "smooth", block: "center" }); } catch (e) {}
-    try { if (blok.classList) { blok.classList.remove("dn-jp-swiatlo"); void blok.offsetWidth; blok.classList.add("dn-jp-swiatlo"); } } catch (e) {}
-    try { var mina = jpCzesc("jp-mina"); if (mina && mina.focus) mina.focus({ preventScroll: true }); } catch (e) {}
+  /** „Jak poszło?” w jednym miejscu (D-B paczka 1, 1.12, blizna-434): dopóki pytanie czeka, kafel „Ostatni trening” stoi w DOM zaraz pod „Treningiem na dziś”
+      (więc i czytnik ekranu słyszy go tam), czyli na pierwszym ekranie. Po odpowiedzi zostaje tam do następnego wejścia: powrót na dół tuż po dotknięciu
+      miny przesunąłby ekran pod palcem. Bez pytania kafel stoi na swoim miejscu z KAFLE. */
+  function ostatniPodTreningiem() {
+    var o = kafel("ostatni"), t = kafel("trening"), r = o && o.parentNode;
+    if (!t || !r || typeof r.insertBefore !== "function" || t.nextSibling === o) return;
+    r.insertBefore(o, t.nextSibling);
   }
   /** Plakietka zegarka: ta sama WATCH.render co w starym pasku, stan z profilu (opts.stan), więc bez zapytania. Starszy sb.js bez stanZProfilu
       (telefon trzyma go jeszcze w pamięci): plakietki nie ma, ale też nie ma szóstego zapytania. */
@@ -701,8 +687,8 @@
   function dzienKrotko(iso) { var a = new Date(iso); return isNaN(a.getTime()) ? "" : DNI_KR[a.getDay()] + " " + a.getDate() + "." + (a.getMonth() < 9 ? "0" : "") + (a.getMonth() + 1); }
   function pigulka(typ) { var t = String(typ || "Trening"); return typeof w.renderTypePill === "function" ? w.renderTypePill(t) : '<span class="dn-typ">' + esc(t) + "</span>"; }
   /** Nagłówek kafla. link = [napis, adres] albo null; przycisk = gotowy przycisk w miejscu linku (karta dnia), ma pierwszeństwo. */
-  function gora(etykieta, kto, link, przycisk) {
-    return '<div class="dn-gora"><div><h2 class="dn-etykieta">' + esc(etykieta) + "</h2>" + (kto ? '<div class="dn-kto">' + esc(kto) + "</div>" : "") + "</div>" +
+  function gora(etykieta, kto, link, przycisk, ilu) {
+    return '<div class="dn-gora">' + (ilu ? '<div class="dn-gora-z">' + ilu : "") + '<div><h2 class="dn-etykieta">' + esc(etykieta) + "</h2>" + (kto ? '<div class="dn-kto">' + esc(kto) + "</div>" : "") + "</div>" + (ilu ? "</div>" : "") +
       (przycisk || (link ? '<a class="dn-link" href="' + esc(link[1]) + '">' + esc(link[0]) + " ›</a>" : "")) + "</div>";
   }
   function wkladTekst(wklad, koniec) {
@@ -885,10 +871,11 @@
      imię, rodzaj z wielkiej litery z ilustracją rodzaju, miasto i czas drobno, km DUŻĄ liczbą (Bebas) po prawej; bez km nic. Odznaka: miniatury odznak
      z assets/odznaki/male/ (pole odznaki z 20261237, bez niego sama „odznaka”), najwyżej 4 i „+N”, jak tablica. Nazwy i ilustracje rodzajów
      z window.BM_STYL_B, gdy strona już go ma (po wejściu w Aktywność); inaczej to samo prościej (w kaflu są same biegi). Kolory te same co BM_STYL_B
-     (blizna-430 pilnuje zgodności). Budżet bez zmian: jedno rpc po przewinięciu; obrazki leniwie, z wymiarami. */
+     (blizna-430 pilnuje zgodności). Budżet bez zmian: jedno rpc po przewinięciu; obrazki leniwie, z wymiarami.
+     Od D-B paczki 1 (1.12, blizna-434) ilustracja rodzaju to scena z zestawu wspólnego 44 px PRZY km (ilustracjaRodzaju), a rodzaj zostaje słowem przy imieniu. */
   var spol = { nr: 0, chce: 0, sb: null, obs: null, przewijanie: false, czeka: 0, czekaSb: null }, AWATARY = ["#b0452f", "#3d5a99", "#2f6b3a", "#8a4fbf", "#9a6a00", "#1e7f8a"],
-    RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, RE_ODZNAKA = /^[a-z0-9][a-z0-9_-]{0,59}$/i, RE_RODZAJ = /^assets\/ui\/spolecznosc\/rodzaj-[a-z]+\.webp$/,
-    ODZNAKI_MALE = "assets/odznaki/male/", ODZNAK_W_WIERSZU = 4, RODZAJ_BIEG = "assets/ui/spolecznosc/rodzaj-bieg.webp";
+    RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, RE_ODZNAKA = /^[a-z0-9][a-z0-9_-]{0,59}$/i,
+    ODZNAKI_MALE = "assets/odznaki/male/", ODZNAK_W_WIERSZU = 4;
   function spolSzkielet() { return '<h2 class="dn-etykieta">Społeczność</h2><span class="dn-szkielet"></span><span class="dn-szkielet k"></span><span class="dn-ukryte">Wczytuję…</span>'; }
   /** Nowe dane Dziś: kafel czeka na ekran. Schowany po błędzie wraca jako szkielet, żeby następne wczytanie mogło spróbować jeszcze raz. */
   function spolUzbroj(sb, nr) {
@@ -960,10 +947,9 @@
     var S = stylB(); if (S) { try { return String(S.nazwaRodzaju(typ)); } catch (e) {} }
     var t = String(typ == null ? "" : typ).trim().slice(0, 40); return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Trening";
   }
-  function spolIkonaRodzaju(typ) { var S = stylB(), a = ""; if (S) { try { a = String(S.ikonaRodzaju(typ) || ""); } catch (e) {} } return RE_RODZAJ.test(a) ? a : RODZAJ_BIEG; }
-  /** Obrazek, który się nie wczytał (miniatura zdjęcia, odznaki, ilustracja rodzaju): znika z kafla, zostaje litera albo tekst obok. */
+  /** Obrazek, który się nie wczytał (miniatura zdjęcia, odznaki, ilustracja rodzaju w każdym kaflu): znika, zostaje litera albo tekst obok. */
   function spolBladObrazka(e) {
-    try { var t = e && e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#dzis-nowy .dn-sp") && t.parentNode) t.parentNode.removeChild(t); } catch (err) {}
+    try { var t = e && e.target; if (t && t.tagName === "IMG" && t.closest && (t.closest("#dzis-nowy .dn-sp") || t.closest("#dzis-nowy img.dn-ilu")) && t.parentNode) t.parentNode.removeChild(t); } catch (err) {}
   }
   /** Prawa strona wiersza: km dużą liczbą i „km” drobno; tekst dla czytnika przed liczbą (np. „razem”). */
   function spolKm(tekst, dlaCzytnika) { return '<span class="dn-sp-p">' + (dlaCzytnika ? '<span class="dn-ukryte">' + esc(dlaCzytnika) + " </span>" : "") + '<span class="dn-sp-km">' + esc(tekst) + '</span><span class="dn-sp-jedn"> km</span></span>'; }
@@ -983,14 +969,16 @@
     var miasta = (Array.isArray(d.miasta) ? d.miasta : []).filter(function (m) { return typeof m === "string" && m.trim(); }).slice(0, 3);
     var biegi = (Array.isArray(d.biegi) ? d.biegi : []).filter(function (b) { return b && RE_UUID.test(String(b.id)); }).slice(0, 2);
     var z = d.odznaka && RE_UUID.test(String(d.odznaka.id)) ? d.odznaka : null;
+    /* „4 osoby biegały w ostatniej dobie” łamało się na dwie linie przy 390 px (punkt d): pogrubiona zostaje liczba osób, kiedy idzie do małej linii przed miastami */
     if (osob > 0) wiersze.push('<li><div class="dn-sp-w"><span class="dn-sp-av dn-sp-licz" aria-hidden="true">' + osob + '</span><span class="dn-sp-t"><span class="dn-sp-g"><b>' + osob + " " +
-      odmiana(osob, "osoba biegała", "osoby biegały", "osób biegało") + (d.od_polnocy === true ? " dziś" : " w ostatniej dobie") + "</b></span>" +
-      (miasta.length ? "<small>" + esc(miasta.join(", ")) + "</small>" : "") + "</span>" + (suma > 0 ? spolKm(kmSuma(suma), "razem") : "") + "</div></li>");
-    biegi.forEach(function (b) {
+      odmiana(osob, "osoba biegała", "osoby biegały", "osób biegało") + "</b></span><small>" + esc((d.od_polnocy === true ? "dziś" : "w ostatniej dobie") + (miasta.length ? " · " + miasta.join(", ") : "")) + "</small></span>" +
+      (suma > 0 ? spolKm(kmSuma(suma), "razem") : "") + "</div></li>");
+    var wb = wariantyWpisow(biegi.map(function (b) { return { id: b.id + "|" + b.kiedy, training_type: b.rodzaj, bieg: true }; }));   // id wpisu kafel nie dostaje: osoba + chwila; w kaflu same biegi
+    biegi.forEach(function (b, i) {
       var ile = kmSpol(b.km), gdzie = [typeof b.miasto === "string" ? b.miasto : "", temu(b.kiedy, teraz)].filter(Boolean).join(" · ");
       wiersze.push('<li><button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="' + esc(b.id) + '">' + spolOsoba(b.id, b.imie, b.awatar) + '<span class="dn-sp-t"><span class="dn-sp-g">' +
-        "<b>" + esc(b.imie || "Zawodnik") + '</b> <span class="dn-sp-rodzaj">' + spolObraz(spolIkonaRodzaju(b.rodzaj), 28, "") + esc(spolNazwaRodzaju(b.rodzaj)) + "</span></span>" +
-        (gdzie ? "<small>" + esc(gdzie) + "</small>" : "") + "</span>" + (ile ? spolKm(ile) : "") + "</button></li>");
+        "<b>" + esc(b.imie || "Zawodnik") + '</b> <span class="dn-sp-rodzaj">' + esc(spolNazwaRodzaju(b.rodzaj)) + "</span></span>" +
+        (gdzie ? "<small>" + esc(gdzie) + "</small>" : "") + "</span>" + ilustracjaRodzaju(b.rodzaj, wb[i], 44, true) + (ile ? spolKm(ile) : "") + "</button></li>");
     });
     if (z) {
       /* miniatury tylko odznak znanych katalogom strony: nieznany kod nie trafia do adresu (bez 404 i bez surowego kodu w kaflu) */
@@ -1050,7 +1038,7 @@
       if (Number(t.distance_km) > 0) cel.push(km(t.distance_km) + " km");
       if (Number(t.duration_min) > 0) cel.push(liczba(t.duration_min) + " min");
       if (tempo(t.pace) !== "—") cel.push(tempo(t.pace) + " /km");
-      return '<div class="dn-plan"><div class="dn-plan-g">' + pigulka(t.type) + (t.status === "done" ? '<span class="dn-zrobione">zrobione</span>' : "") + "</div>" + (cel.length ? celHtml(cel) : "") + "</div>" +
+      return '<div class="dn-plan"><div class="dn-plan-g">' + ilustracjaRodzaju(t.type, wariantWpisu({ id: t.id, training_type: t.type }), 44) + pigulka(t.type) + (t.status === "done" ? '<span class="dn-zrobione">zrobione</span>' : "") + "</div>" + (cel.length ? celHtml(cel) : "") + "</div>" +
         (opis ? '<p class="dn-tekst">' + esc(opis.length > 160 ? opis.slice(0, 157) + "…" : opis) + "</p>" : "");
     }).join("") + zalogujHtml(lista.some(function (t) { return WOLNE.indexOf(String(t.type || "").trim()) < 0 && t.status !== "done"; }));
   }
@@ -1096,18 +1084,57 @@
     catch (e) { zglosDane("karta-dnia"); }
   }
   /** Kafel Ostatni trening: najnowszy wpis, z regułą 14 dni w podpisie. zKarta: link „Karta dnia ›” w prawym górnym rogu (kartaWpisu). */
-  function ostatniHtml(log, teraz, zKarta) {
+  function ostatniHtml(log, teraz, zKarta, wariant) {
     if (!log) return gora("Ostatni trening", "", null) + '<h3 class="dn-tytul">Jeszcze pusto</h3><p class="dn-tekst">Tu pojawi się dystans, czas i tempo pierwszego treningu.</p>';
     var kd = kiedy(log.logged_at, teraz);
-    return gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "") +
+    return gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
       '<div class="dn-liczby">' + liczbyWpisu(log).map(function (x) { return '<div class="dn-l"><b' + (x[3] ? ' class="dn-slowo"' : "") + ">" + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>";
   }
-  /** Kafel Twoje ostatnie treningi: wpisy od przedostatniego (najnowszy stoi w kaflu wyżej). */
-  function listaHtml(wpisy) {
-    return gora("Twoje ostatnie treningi", "", null) + '<ul class="dn-wiersze">' + (wpisy || []).map(function (l) {
-      var ile = [km(l.distance_km) !== "—" ? "<b>" + esc(km(l.distance_km)) + " km</b>" : "", czas(l.duration) !== "—" ? esc(czas(l.duration)) : "", tempo(l.pace) !== "—" ? esc(tempo(l.pace)) + " /km" : ""].filter(Boolean);
-      return '<li class="dn-wiersz"><span class="dn-w-co">' + esc(l.training_type || "Trening") + "<small>" + esc(dzienKrotko(l.logged_at)) + '</small></span><span class="dn-w-ile">' + (ile.join(" · ") || "—") + "</span></li>";
+  /** Kafel Twoje ostatnie treningi: wpisy od przedostatniego (najnowszy stoi w kaflu wyżej). Wiersz jak na tablicy (D-B paczka 1, blizna-434): ilustracja rodzaju
+      44 px, rodzaj, pod nim dzień · czas · tempo drobno, km DUŻĄ liczbą (Bebas) po prawej; bez km nic po prawej. warianty: z wariantyWpisow na CAŁEJ liście
+      (z najnowszym), żeby wpis pod kaflem „Ostatni trening” też nie powtórzył jego obrazka. */
+  function listaHtml(wpisy, warianty) {
+    var wv = Array.isArray(warianty) && warianty.length === (wpisy || []).length ? warianty : wariantyWpisow(wpisy);
+    return gora("Twoje ostatnie treningi", "", null) + '<ul class="dn-wiersze">' + (wpisy || []).map(function (l, i) {
+      var drobno = [dzienKrotko(l.logged_at), czas(l.duration) !== "—" ? czas(l.duration) : "", tempo(l.pace) !== "—" ? tempo(l.pace) + " /km" : ""].filter(Boolean), k = kmSpol(l.distance_km);
+      return '<li class="dn-wiersz">' + ilustracjaRodzaju(l.training_type, wv[i], 44) + '<span class="dn-w-co">' + esc(l.training_type || "Trening") + "<small>" + esc(drobno.join(" · ")) + "</small></span>" +
+        (k ? '<span class="dn-w-ile"><span class="dn-ukryte">dystans </span><b>' + esc(k) + '</b><span class="dn-w-jedn"> km</span></span>' : "") + "</li>";
     }).join("") + "</ul>";
+  }
+  /* ILUSTRACJE RODZAJÓW (D-B paczka 1, 1.12, blizna-434). Zestaw wspólny dla Dziś i tablicy Społeczności (tablicę podpina okno 2; reguły niżej trzeba tam
+     powtórzyć co do znaku): assets/ui/rodzaje/<rodzaj>-<n>-96.webp (1×) i -144.webp (2×), 11 rodzajów × 3 warianty = różne sceny tego samego motywu (styl B,
+     Nano Banana 2.1; motyw rozpoznawalny po sylwetce: Wybieganie droga po horyzont, Interwały bieżnia z błyskawicą, Tempo stoper,
+     Regeneracja ławka z kubkiem, Start brama mety, spacer buty trekkingowe, rower, siłownia odważnik, pływanie okulary, inne mata z bidonem).
+     „bieg” (najczęstszy) ma 4 warianty o RÓŻNYCH kolorach koła, żeby przy 44 px nie powielał się nawet przy samych spokojnych (decyzja Filipa 1.12 12:21):
+     1 dzień (krem, but na ścieżce z drzewem), 2 zachód (pomarańcz, niskie słońce), 3 noc (morski, księżyc i latarnia), 4 deszcz (jasny pomarańcz).
+     Wariant z id wpisu (FNV-1a 32 bit, modulo liczba wariantów rodzaju); dwa SĄSIEDNIE wpisy tego samego rodzaju nigdy z tym samym wariantem (następny po kolei).
+     Rodzaj: najpierw słowo podtypu (interwały, tempo, …), potem każdy inny bieg (isRunType, lista pod bramką reguł; moduł jej nie przepisuje, blizna-376)
+     = „bieg” (Spokojny, Bieg spokojny), reszta = „inne” (Zastępczy, Joga, Odpoczynek). zBiegu: wpis na pewno jest biegiem (kafel Społeczność). */
+  var RODZAJE_KAT = "assets/ui/rodzaje/", WARIANTOW = 3, WARIANTY_RODZAJU = { bieg: 4 }, RODZAJ_SLOWA = [[/interwa/, "interwaly"], [/tempo|progres/, "tempo"], [/regenera/, "regeneracja"], [/start|wyści/, "start"],
+    [/wybiega|długi/, "wybieganie"], [/spacer|marsz|nordic/, "spacer"], [/rower/, "rower"], [/siłown|wzmacnia/, "silownia"], [/pływa/, "plywanie"]];
+  function ileWariantow(r) { return Object.prototype.hasOwnProperty.call(WARIANTY_RODZAJU, r) ? WARIANTY_RODZAJU[r] : WARIANTOW; }
+  function rodzajIlu(typ, zBiegu) {
+    var t = String(typ == null ? "" : typ).trim().toLowerCase(), bieg = zBiegu === true;
+    for (var i = 0; i < RODZAJ_SLOWA.length; i++) if (RODZAJ_SLOWA[i][0].test(t)) return RODZAJ_SLOWA[i][1];
+    if (!bieg) { try { bieg = typeof w.isRunType === "function" && !!w.isRunType(t); } catch (e) {} }
+    return bieg || t === "bieg" ? "bieg" : "inne";
+  }
+  function wariantZId(id, n) { var s = String(id == null ? "" : id), h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h % (n > 0 ? n : WARIANTOW); }
+  /** Wariant pojedynczego wpisu (trening na dziś, ostatni trening bez listy): z id, modulo liczba wariantów jego rodzaju. */
+  function wariantWpisu(l) { return wariantZId(l && l.id, ileWariantow(rodzajIlu(l && l.training_type, !!l && l.bieg === true))); }
+  /** Warianty wpisów w kolejności na ekranie: z id, a gdy poprzedni wpis ma ten sam rodzaj i wyszedł mu ten sam wariant, bierzemy następny. */
+  function wariantyWpisow(wpisy) {
+    var wynik = [], pr = null, pv = -1;
+    (wpisy || []).forEach(function (l) {
+      var r = rodzajIlu(l && l.training_type, !!l && l.bieg === true), n = ileWariantow(r), v = wariantZId(l && l.id, n);
+      if (r === pr && v === pv) v = (v + 1) % n;
+      wynik.push(v); pr = r; pv = v;
+    });
+    return wynik;
+  }
+  function ilustracjaRodzaju(typ, wariant, bok, zBiegu) {
+    var r = rodzajIlu(typ, zBiegu), v = Math.floor(Number(wariant)), a = RODZAJE_KAT + r + "-" + ((v >= 0 && v < ileWariantow(r) ? v : 0) + 1);
+    return '<img class="dn-ilu" src="' + a + '-96.webp" srcset="' + a + '-96.webp 1x, ' + a + '-144.webp 2x" width="' + bok + '" height="' + bok + '" alt="" loading="lazy" decoding="async">';
   }
 
   /* ── „JAK POSZŁO?” ──────────────────────────────────────────────────────────────────────────────────────── */
@@ -1171,14 +1198,15 @@
   /** Kafle „Ostatni trening” i lista z dane.wpisy. Gdy ktoś właśnie wybiera minę albo pisze notatkę do tego samego wpisu, kafla nie przerysowujemy. */
   function rysujWpisy(sb) {
     var l = dane.wpisy || [], kand = dane.wpisyZTelefonu ? null : kandydatOdczucia(l);   // wpisy z telefonu = bez sieci: nie pytamy, bo odczucia nie dałoby się zapisać
-    if (l.length > 1) wpisz("lista", listaHtml(l.slice(1))); else schowaj("lista");
+    var wv = wariantyWpisow(l);
+    if (l.length > 1) wpisz("lista", listaHtml(l.slice(1), wv.slice(1))); else schowaj("lista");
     /* rozpoczęta odpowiedź zostaje także, gdy dane przyszły z pamięci telefonu (wtedy kandydata nie ma, bo bez sieci nie pytamy): do 26.11 mina i notatka
        ginęły przy pierwszym przerysowaniu bez sieci (powrót do aplikacji, ↺ zegarka) */
     if (jp && jpBrudny() && (kand ? kand.id === jp.id : dane.wpisyZTelefonu)) return;
     var szkic = kand ? czytajSzkic(kand.id) : null;
     jp = kand ? { id: kand.id, kod: szkic ? szkic.k : null, zapisuje: false, zapisane: false, opis: jpOpis(kand), komentarz: String(kand.comment || ""), doklej: dokleja(kand), sb: sb || (jp && jp.sb) || null } : null;
-    wpisz("ostatni", ostatniHtml(l[0] || null, undefined, kartaWpisu(l[0], true)) + (kand ? jakPoszloHtml(kand, kand !== l[0], undefined, jp.kod, szkic && szkic.t !== null ? szkic.t : undefined) : ""));
-    zdarzenie();   // zachęta w pasku pojawia się i znika razem z blokiem, w tym samym kroku co kafel
+    wpisz("ostatni", ostatniHtml(l[0] || null, undefined, kartaWpisu(l[0], true), wv[0]) + (kand ? jakPoszloHtml(kand, kand !== l[0], undefined, jp.kod, szkic && szkic.t !== null ? szkic.t : undefined) : ""));
+    if (kand) ostatniPodTreningiem();
   }
   /* Kolor (audyt A3, blizna-392): pomarańczowy był wszędzie, więc niczego nie wyróżniał. Etykiety kafli („Trening na dziś”, „Ulica”, „Jak poszło?”)
      są szare (#8f8c97); pomarańcz zostaje dla linków i przycisków. „Zapisz raport” jest pełny dopiero po wyborze miny: wcześniej to przycisk
@@ -1429,7 +1457,8 @@
   function tydzienLinia(t) {
     if (!t) return "";
     var km = "<b>" + esc(kmSuma(t.km)) + "</b>";
-    if (t.zaplanowane > 0) return "Ten tydzień: " + km + (t.planKm > 0 ? " z " + esc(kmSuma(t.planKm)) : "") + " km · <b>" + t.zrobione + "</b> z " + t.zaplanowane + " " + odmiana(t.zaplanowane, "treningu", "treningów", "treningów");
+    var ponad = t.planKm > 0 && t.km > t.planKm && kmSuma(t.km) !== kmSuma(t.planKm);   // „16 z 8 km” czytało się jak błąd (D-B paczka 1, punkt e): ponad planem „16 km (plan 8)”
+    if (t.zaplanowane > 0) return "Ten tydzień: " + km + (ponad ? " km (plan " + esc(kmSuma(t.planKm)) + ")" : (t.planKm > 0 ? " z " + esc(kmSuma(t.planKm)) : "") + " km") + " · <b>" + t.zrobione + "</b> z " + t.zaplanowane + " " + odmiana(t.zaplanowane, "treningu", "treningów", "treningów");
     if (!t.wpisow) return "Ten tydzień: jeszcze bez treningu";
     return "Ten tydzień: " + km + " km · <b>" + t.wpisow + "</b> " + odmiana(t.wpisow, "trening", "treningi", "treningów");   // jak stary Postęp tygodnia bez planu: liczba treningów (decyzja Filipa 26.11, blizna-386)
   }
@@ -1734,5 +1763,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, jpPasekHtml: jpPasekHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);
