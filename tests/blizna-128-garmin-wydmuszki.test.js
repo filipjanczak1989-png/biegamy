@@ -23,7 +23,7 @@ test('wydmuszka.mjs: rozpoznanie (null/0 dystans+czas+obciążenie), źródło G
   assert.equal(W.zGarmina({ source: 'GARMIN_CONNECT' }), true); assert.equal(W.zGarmina({ device_name: 'Garmin fenix 3' }), true); assert.equal(W.zGarmina({ source: 'COROS' }), false);
   const w = W.wierszWydmuszki({ id: 'i77', name: 'Morning Run', start_date_local: '2026-11-03T07:10:00', source: 'GARMIN_CONNECT' }, 'ath', 'Spokojny', 'Run');
   assert.equal(w.distance_km, null); assert.equal(w.duration, null); assert.equal(w.pace, null); assert.equal(w.external_id, 'i77'); assert.equal(w.training_type, 'Spokojny'); assert.equal(w.external_type, 'Run');
-  assert.equal(w.comment, 'Morning Run — ' + W.KOMENTARZ_WYDMUSZKI); assert.equal(w.logged_at, '2026-11-03T07:10:00'); assert.equal(w.source, 'intervals'); assert.equal(w.external_source, 'intervals');
+  assert.equal(w.comment, 'Morning Run — ' + W.KOMENTARZ_WYDMUSZKI); assert.equal(w.logged_at, '2026-11-03T06:10:00.000Z'); assert.equal(w.source, 'intervals'); assert.equal(w.external_source, 'intervals');
   for (const k of ['heart_rate', 'elevation_gain', 'calories', 'icu_load', 'cadence']) assert.equal(w[k], null, k);
 });
 

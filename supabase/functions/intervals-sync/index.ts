@@ -40,7 +40,8 @@ function gapToPace(v: number): string | null {
 // ../_shared/typ-aktywnosci.mjs (do tego dnia „świadomy duplikat" z intervals-webhook,
 // rozjechany od 27.07 — webhook nie dostał ACT_MAP). Bramka: tools/bramka-reguly.js część D.
 import { RUN_ACT, typeForActivity, rawActivityType, strumienieAktywnosci, trenazerAktywnosci } from '../_shared/typ-aktywnosci.mjs';
-import { domknijPlanyPoImporcie } from '../_shared/domknij-plan.mjs';
+import { domknijPlanyPoImporcie, kluczDnia } from '../_shared/domknij-plan.mjs';
+import { chwilaStartu } from '../_shared/chwila-startu.mjs';
 import { trasyWlaczone, zapiszTrase } from '../_shared/trasa-ksztalt.mjs';
 import { isRunType } from '../_shared/reguly-treningow.mjs';
 const TRASY_NA_SYNC = 20;
@@ -155,7 +156,7 @@ Deno.serve(async (req) => {
       .gte('logged_at', oldest).lte('logged_at', newest + 'T23:59:59');
     const recznePoDacie = new Map<string, any[]>();
     for (const r of (reczne || [])) {
-      const k = String(r.logged_at || '').slice(0, 10);
+      const k = kluczDnia(r.logged_at);   // blizna-444: doba warszawska (z bazy wraca chwila w UTC), jak w domykaniu planu
       if (!recznePoDacie.has(k)) recznePoDacie.set(k, []);
       recznePoDacie.get(k)!.push(r);
     }
@@ -193,7 +194,7 @@ Deno.serve(async (req) => {
           elevation_gain: a.total_elevation_gain ? Math.round(a.total_elevation_gain) : null,
           calories: a.calories ? Math.round(a.calories) : null,
           comment: a.name || null,
-          logged_at: a.start_date_local || a.start_date,
+          logged_at: chwilaStartu(a) || a.start_date_local || a.start_date,   // blizna-444: prawdziwa chwila (UTC); do 1.12 szedł tu czas lokalny bez strefy i baza brała go jako UTC (+1 h zimą, +2 h latem)
           source: 'intervals',
           external_source: 'intervals',
           external_id: String(a.id),
@@ -212,7 +213,7 @@ Deno.serve(async (req) => {
     const doWzbogacenia: { cel: string; dane: any }[] = [];
     const zajeteCele = new Set<string>();
     for (const r of rows) {
-      const dateKey = String(r.logged_at || '').slice(0, 10);
+      const dateKey = kluczDnia(r.logged_at);   // blizna-444: wiersz ma już chwilę w UTC, dzień liczymy po polsku
       const kandydaci = (recznePoDacie.get(dateKey) || [])
         .filter((k: any) => !zajeteCele.has(k.id));
       const d = rozstrzygnijKolizje(

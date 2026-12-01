@@ -4,6 +4,8 @@
 // wiersz training_logs „wykonany, szczegóły niedostępne” — BEZ kilometrów (distance_km null → nie liczy się do akcji, odznak, sum), bez
 // czasu i tempa, z komentarzem; plan tego dnia domyka się jak przy każdym imporcie (domknij-plan.mjs: dobór po typie; bez powiązania
 // planned_training_id, bo wiarygodneWykonanie wymaga km). Istniejących logów import NIGDY nie nadpisuje ani nie kasuje (dedup po external_id).
+import { chwilaStartu } from "./chwila-startu.mjs";
+
 export const KOMENTARZ_WYDMUSZKI = "Trening z zegarka — szczegóły niedostępne (Garmin ograniczył dostęp przez intervals.icu)";
 
 const brak = (v) => v == null || Number(v) === 0;
@@ -27,7 +29,7 @@ export function wierszWydmuszki(a, athleteId, trainingType, rawType) {
     icu_trainer: null,
     distance_km: null, duration: null, pace: null, heart_rate: null, elevation_gain: null, calories: null,
     comment: (a.name ? String(a.name).slice(0, 80) + " — " : "") + KOMENTARZ_WYDMUSZKI,
-    logged_at: a.start_date_local || a.start_date,
+    logged_at: chwilaStartu(a) || a.start_date_local || a.start_date,   // blizna-444: prawdziwa chwila startu, nie czas lokalny jako UTC
     source: "intervals", external_source: "intervals", external_id: String(a.id),
     icu_load: null, cadence: null, gap_pace: null, icu_intensity: null,
   };

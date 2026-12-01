@@ -21,6 +21,7 @@ import { RUN_ACT, typeForActivity, rawActivityType, strumienieAktywnosci, trenaz
 import { trasyWlaczone, zapiszTrase, naglowekIntervals } from '../_shared/trasa-ksztalt.mjs';
 import { isRunType } from '../_shared/reguly-treningow.mjs';
 import { domknijPlanyPoImporcie } from '../_shared/domknij-plan.mjs';
+import { chwilaStartu } from '../_shared/chwila-startu.mjs';
 import { sekretWebhookaOk } from '../_shared/sekret-webhooka.mjs';   // 12.11: jedna czysta funkcja, testowana w Node
 function secToClock(sec: number): string {
   sec = Math.round(sec);
@@ -58,7 +59,7 @@ function mapActivity(a: any, athlete_id: string, planType: string | null) {
     elevation_gain: a.total_elevation_gain ? Math.round(a.total_elevation_gain) : null,
     calories: a.calories ? Math.round(a.calories) : null,
     comment: a.name || null,
-    logged_at: a.start_date_local || a.start_date,
+    logged_at: chwilaStartu(a) || a.start_date_local || a.start_date,   // blizna-444: prawdziwa chwila (UTC); do 1.12 szedł tu czas lokalny bez strefy i baza brała go jako UTC (+1 h zimą, +2 h latem)
     source: 'intervals', external_source: 'intervals',             // dziedziczy pominięcie Silnika Momentu + cooldown
     external_id: String(a.id),                                     // klucz idempotencji
     // E2 GŁĘBIA (nazwy potwierdzone dumpem 23.07): brak pola = null.
