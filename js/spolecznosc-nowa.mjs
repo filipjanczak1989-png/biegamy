@@ -25,24 +25,41 @@
        bmb-liczba    DUŻA liczba krojem wąskim (Bebas Neue, jest na stronie) bmb-jedn      jednostka przy liczbie („km”)
        bmb-rodzaj    ikona rodzaju + nazwa z wielkiej litery                bmb-ilu       ilustracja pustego stanu 96 px
        bmb-link, bmb-przycisk (drugorzędny, 48 px)
-     rodzaj(typ) → jedna z RODZAJE (bieg, spacer, rower, silownia, plywanie, inne); nazwaRodzaju(typ) → „Wybieganie”; ikonaRodzaju(typ) → adres WebP 56 px.
+     nazwaRodzaju(typ) → „Wybieganie”. Ilustracje rodzajów (blizna-441): wspólny zestaw assets/ui/rodzaje/<rodzaj>-<n>-96.webp i -144.webp, ten sam co w nowym Dziś.
+     Reguły powtórzone z js/dzis-nowy.mjs co do znaku (tablica nie woła Dziś, bo Dziś bywa niezaładowane): rodzajIlu(typ, zBiegu) → 11 rodzajów,
+     ileWariantow(rodzaj) → 4 dla biegu, 3 dla reszty, wariantZId(id, n) → FNV-1a z id, wariantyWpisow(wpisy) → sąsiad z tym samym rodzajem i wariantem
+     dostaje następny, ikonaRodzaju(typ, wariant, zBiegu) → adres bez końcówki rozmiaru. Listy typów biegowych tu NIE MA: bieg rozpoznaje window.isRunType.
      Grafiki: assets/ui/spolecznosc/ (ten sam styl: ciemne tło #0f0f13, pomarańcz, krem, morski; bez tekstu i twarzy).
      Gdy Dziś przejdzie na B, tę sekcję wynosimy do osobnego pliku ładowanego zwykłym <script src> (wtedy wersjonuje go deploy). */
-  var BIEGI = ["bieg", "spokojny", "bieg spokojny", "wybieganie", "długi", "tempo", "progresja", "interwały", "start", "wyścig", "regeneracja"];
   var STYL_B = {
     GRAFIKI: "assets/ui/spolecznosc/",
-    RODZAJE: ["bieg", "spacer", "rower", "silownia", "plywanie", "inne"],
-    rodzaj: function (typ) {
-      var t = String(typ == null ? "" : typ).trim().toLowerCase();
-      if (BIEGI.indexOf(t) >= 0) return "bieg";
-      if (t === "spacer" || t === "marsz" || t === "nordic walking") return "spacer";
-      if (t === "rower") return "rower";
-      if (t === "siłownia" || t === "wzmacniający") return "silownia";
-      if (t === "pływanie") return "plywanie";
-      return "inne";
+    RODZAJE_KAT: "assets/ui/rodzaje/", WARIANTOW: 3, WARIANTY_RODZAJU: { bieg: 4 },
+    RODZAJ_SLOWA: [[/interwa/, "interwaly"], [/tempo|progres/, "tempo"], [/regenera/, "regeneracja"], [/start|wyści/, "start"],
+      [/wybiega|długi/, "wybieganie"], [/spacer|marsz|nordic/, "spacer"], [/rower/, "rower"], [/siłown|wzmacnia/, "silownia"], [/pływa/, "plywanie"]],
+    ileWariantow: function (r) { return Object.prototype.hasOwnProperty.call(STYL_B.WARIANTY_RODZAJU, r) ? STYL_B.WARIANTY_RODZAJU[r] : STYL_B.WARIANTOW; },
+    rodzajIlu: function (typ, zBiegu) {
+      var t = String(typ == null ? "" : typ).trim().toLowerCase(), bieg = zBiegu === true;
+      for (var i = 0; i < STYL_B.RODZAJ_SLOWA.length; i++) if (STYL_B.RODZAJ_SLOWA[i][0].test(t)) return STYL_B.RODZAJ_SLOWA[i][1];
+      if (!bieg) { try { bieg = typeof w.isRunType === "function" && !!w.isRunType(t); } catch (e) {} }
+      return bieg || t === "bieg" ? "bieg" : "inne";
+    },
+    wariantZId: function (id, n) { var s = String(id == null ? "" : id), h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h % (n > 0 ? n : STYL_B.WARIANTOW); },
+    /** Warianty wpisów w kolejności na ekranie: z id, a gdy poprzedni wpis ma ten sam rodzaj i wyszedł mu ten sam wariant, bierzemy następny. */
+    wariantyWpisow: function (wpisy) {
+      var wynik = [], pr = null, pv = -1;
+      (wpisy || []).forEach(function (l) {
+        var r = STYL_B.rodzajIlu(l && l.training_type, !!l && l.bieg === true), n = STYL_B.ileWariantow(r), v = STYL_B.wariantZId(l && l.id, n);
+        if (r === pr && v === pv) v = (v + 1) % n;
+        wynik.push(v); pr = r; pv = v;
+      });
+      return wynik;
     },
     nazwaRodzaju: function (typ) { var t = String(typ == null ? "" : typ).trim().slice(0, 40); return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Trening"; },
-    ikonaRodzaju: function (typ) { return STYL_B.GRAFIKI + "rodzaj-" + STYL_B.rodzaj(typ) + ".webp"; },
+    /** Adres ilustracji rodzaju BEZ końcówki rozmiaru: + "-96.webp" (1×) albo "-144.webp" (2×). Zły wariant = pierwszy. */
+    ikonaRodzaju: function (typ, wariant, zBiegu) {
+      var r = STYL_B.rodzajIlu(typ, zBiegu), v = Math.floor(Number(wariant));
+      return STYL_B.RODZAJE_KAT + r + "-" + ((v >= 0 && v < STYL_B.ileWariantow(r) ? v : 0) + 1);
+    },
     CSS:
       ".bmb{--bmb-tlo:#0f0f13;--bmb-karta:#17171d;--bmb-kreska:#262630;--bmb-tekst:#c8c5cf;--bmb-mocny:#fbf7ef;--bmb-cichy:#9d99a8;--bmb-akcent:#ff9060;--bmb-akcent-tlo:rgba(255,144,96,.12);--bmb-odstep:14px;--bmb-promien:24px;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
       ".bmb .bmb-karta{background:var(--bmb-karta);border:0;border-radius:var(--bmb-promien);padding:16px;margin:0 0 var(--bmb-odstep)}" +
@@ -207,8 +224,9 @@
     "#spol-nowa .sp-odz img{flex:none;width:36px;height:36px}" +
     "#spol-nowa .sp-odz span{color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-m{margin:2px 0 0;color:var(--bmb-cichy);font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    "#spol-nowa .sp-p{flex:none;white-space:nowrap;text-align:right}" +
-    "#spol-nowa .sp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}" +
+    "#spol-nowa .sp-ilu{flex:none;display:block;width:44px;height:44px;border-radius:12px;background:var(--bmb-tlo)}" +
+    "#spol-nowa .sp-p{flex:none;min-width:68px;white-space:nowrap;text-align:right}" +
+    "#spol-nowa .sp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:68px}" +
     "#spol-nowa .sp-brawo{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-6px -4px -8px 0;padding:0 4px;border:0;background:none;cursor:pointer}" +
     "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 9px;border-radius:14px;background:var(--bmb-kreska);color:var(--bmb-cichy);font:600 12px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-brawo-z{filter:grayscale(1);opacity:.8}" +
@@ -309,7 +327,7 @@
     var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), co = el("span", "bmb-rodzaj"), kiedyT;
     li.appendChild(awatar(e.id, e.imie, e.awatar));
     g.appendChild(imie(e.id, e.imie));
-    if (o.ikona) co.appendChild(ikona(o.ikona)); else co.appendChild(obraz(STYL_B.ikonaRodzaju(o.typ), 28, null));
+    if (o.ikona) co.appendChild(ikona(o.ikona));
     co.appendChild(d.createTextNode(o.tekst));
     g.appendChild(d.createTextNode(" ")); g.appendChild(co); t.appendChild(g);   /* spacja dla czytników ekranu; w układzie flex jej nie widać */
     if (o.odznaki && o.odznaki.length) {
@@ -322,6 +340,11 @@
     var miasto = typeof e.miasto === "string" ? e.miasto.trim().slice(0, 40) : "";
     t.appendChild(el("p", "sp-m", [miasto, kiedyT].filter(Boolean).join(" · ")));
     li.appendChild(t);
+    if (e.rodzaj === "trening") {   /* blizna-441: ilustracja rodzaju 44 px przy km (jak kafel Społeczność w Dziś); wariant policzony dla całej listy w rysuj() */
+      var adres = STYL_B.ikonaRodzaju(e.typ, e._wariant), ilu = obraz(adres + "-96.webp", 44, "sp-ilu");
+      ilu.setAttribute("srcset", adres + "-96.webp 1x, " + adres + "-144.webp 2x");
+      li.appendChild(ilu);
+    }
     var prawa = el("div", "sp-r");
     if (o.km) { var p = el("div", "sp-p"); p.appendChild(el("span", "bmb-liczba", o.km)); p.appendChild(el("span", "bmb-jedn", NBSP + "km")); prawa.appendChild(p); }
     var b = brawoPrzycisk(e); if (b) prawa.appendChild(b);
@@ -423,6 +446,12 @@
     var c = stan.czesc, grupy = [], ostatnia = null, dzis = kluczDnia(new Date());
     wyczysc(c.lista); c.bladStarszych.hidden = true;
     rysujTydzien(); rysujDla();
+    /* blizna-441: warianty ilustracji dla całej listy w kolejności na ekranie. Klucz jak w kaflu Społeczność w Dziś (osoba + chwila), żeby ten sam
+       trening miał tę samą scenę w obu miejscach; zdarzenie inne niż trening przerywa sąsiedztwo. */
+    var _ciag = [];
+    var _zamknij = function () { var wv = STYL_B.wariantyWpisow(_ciag.map(function (x) { return { id: x.id + "|" + x.kiedy, training_type: x.typ }; })); _ciag.forEach(function (x, i) { x._wariant = wv[i]; }); _ciag = []; };
+    stan.zdarzenia.forEach(function (e) { if (e && e.rodzaj === "trening") _ciag.push(e); else _zamknij(); });
+    _zamknij();
     stan.zdarzenia.forEach(function (e) {
       var t = new Date(czasMs(e.kiedy)), k = kluczDnia(t);
       if (!ostatnia || ostatnia.k !== k) { ostatnia = { k: k, t: t, wiersze: [] }; grupy.push(ostatnia); }

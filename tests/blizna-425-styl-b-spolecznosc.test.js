@@ -49,7 +49,7 @@ function strona(odpowiedz, online = true) {
   const DataT = class extends Date { constructor(...a) { if (a.length) super(...a); else super(TERAZ); } static now() { return TERAZ; } };
   const head = new El('head'), korzen = new El('div');
   const doc = { head, createElement: (t) => new El(t), createTextNode: (t) => new Tekst(t), getElementById: (id) => wszystkie(head).find((x) => x.id === id) || null };
-  const win = { BM_DZIS: { km: (x) => (Number(x) > 0 ? Number(x).toFixed(1).replace('.', ',') : '—'), kmSuma: (x) => String(Math.round(Number(x))) }, navigator: { onLine: online }, location: { pathname: '/zawodnik.html' },
+  const win = { isRunType: (t) => ['spokojny', 'bieg spokojny', 'wybieganie', 'długi', 'tempo', 'progresja', 'interwały', 'start', 'wyścig', 'regeneracja'].includes(String(t || '').toLowerCase().trim()), BM_DZIS: { km: (x) => (Number(x) > 0 ? Number(x).toFixed(1).replace('.', ',') : '—'), kmSuma: (x) => String(Math.round(Number(x))) }, navigator: { onLine: online }, location: { pathname: '/zawodnik.html' },
     _logKlienta() {}, BADGES: [{ id: 'maraton_m', name: 'Maraton miesiąca' }, { id: '5_dni_ruchu', name: '5 dni ruchu' }] };
   vm.runInNewContext(MODUL, { window: win, document: doc, Date: DataT, setTimeout: () => 1, clearTimeout() {} });
   const sb = { rpc: () => Promise.resolve(typeof odpowiedz === 'function' ? odpowiedz() : { data: odpowiedz, error: null }) };
@@ -59,16 +59,10 @@ const z = (rodzaj, dane, h = 10) => Object.assign({ rodzaj, klucz: rodzaj + h + 
 
 test('(1) klocki BM_STYL_B: rodzaj aktywności → ikona i nazwa z wielkiej litery; każdy rodzaj ma plik ikony', () => {
   const { B } = strona({ zdarzenia: [], dalej: null, dla_ciebie: [] });
-  assert.deepEqual(Array.from(B.RODZAJE), ['bieg', 'spacer', 'rower', 'silownia', 'plywanie', 'inne']);
-  const oczek = { Spokojny: 'bieg', spokojny: 'bieg', 'Bieg spokojny': 'bieg', 'Interwały': 'bieg', Tempo: 'bieg', Wybieganie: 'bieg', Start: 'bieg', Regeneracja: 'bieg', 'Długi': 'bieg', Progresja: 'bieg', 'Wyścig': 'bieg',
-    Spacer: 'spacer', ' spacer ': 'spacer', Rower: 'rower', 'Siłownia': 'silownia', 'Wzmacniający': 'silownia', 'Pływanie': 'plywanie', Joga: 'inne', Orbitrek: 'inne', 'Zastępczy': 'inne', inny: 'inne', Ergometr: 'inne', '': 'inne' };
-  for (const [typ, r] of Object.entries(oczek)) assert.equal(B.rodzaj(typ), r, 'rodzaj „' + typ + '”');
-  assert.equal(B.rodzaj(null), 'inne'); assert.equal(B.rodzaj(undefined), 'inne');
+  // od blizna-441 ilustracje rodzajów to wspólny zestaw assets/ui/rodzaje/ (reguły i komplet plików: blizna-441); tu zostaje nazwa z wielkiej litery
+  assert.equal(B.rodzaj, undefined); assert.equal(B.RODZAJE, undefined, 'stara mapa sześciu rodzajów z własną listą biegów usunięta');
   assert.equal(B.nazwaRodzaju('spokojny'), 'Spokojny'); assert.equal(B.nazwaRodzaju(' interwały '), 'Interwały'); assert.equal(B.nazwaRodzaju(''), 'Trening'); assert.equal(B.nazwaRodzaju(null), 'Trening');
-  assert.equal(B.ikonaRodzaju('Rower'), 'assets/ui/spolecznosc/rodzaj-rower.webp');
-  for (const r of B.RODZAJE) assert.ok(webp(GRAFIKI + '/rodzaj-' + r + '.webp') > 0, 'ikona rodzaju ' + r);
-  // biegi tablicy = lista is_run_type z bazy (30.11.2026); nowy rodzaj biegu w aplikacji = dopisać tu i w BIEGI modułu
-  for (const b of ['spokojny', 'bieg spokojny', 'wybieganie', 'długi', 'tempo', 'progresja', 'interwały', 'start', 'wyścig', 'regeneracja']) assert.equal(B.rodzaj(b), 'bieg', b);
+  assert.equal(B.ikonaRodzaju('Rower', 0), 'assets/ui/rodzaje/rower-1');
 });
 
 test('(2) klocki: reguły tylko pod .bmb, liczby Bebas Neue, żadnego nowego kroju; tablica tylko pod #spol-nowa i na zmiennych klocków', () => {
@@ -90,10 +84,11 @@ test('(3) wiersz: duże km po prawej, ilustracja rodzaju, nazwa z wielkiej liter
   const [bieg, sil, zapis] = zKlasa(s.korzen, 'sp-w');
   assert.equal(zKlasa(bieg, 'bmb-rodzaj')[0].textContent, 'Spokojny');
   assert.equal(zKlasa(bieg, 'bmb-liczba')[0].textContent, '8,2'); assert.equal(zKlasa(bieg, 'bmb-jedn')[0].textContent, '\u00a0km');
-  const ik = obrazy(zKlasa(bieg, 'bmb-rodzaj')[0])[0];
-  assert.equal(ik.getAttribute('src'), 'assets/ui/spolecznosc/rodzaj-bieg.webp'); assert.equal(ik.getAttribute('loading'), 'lazy'); assert.equal(ik.getAttribute('width'), '28'); assert.equal(ik.getAttribute('alt'), '');
+  assert.equal(obrazy(zKlasa(bieg, 'bmb-rodzaj')[0]).length, 0, 'od blizna-441 rodzaj jest słowem, ilustracja stoi osobno przy km');
+  const ik = zKlasa(bieg, 'sp-ilu')[0];
+  assert.match(ik.getAttribute('src'), /^assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp$/); assert.equal(ik.getAttribute('loading'), 'lazy'); assert.equal(ik.getAttribute('width'), '44'); assert.equal(ik.getAttribute('alt'), '');
   assert.equal(zKlasa(sil, 'sp-p').length, 0, 'bez km: nic po prawej'); assert.equal(zKlasa(sil, 'sp-g')[0].textContent, 'Zuzanna Siłownia', 'bez kropki i bez pustki');
-  assert.equal(obrazy(zKlasa(sil, 'bmb-rodzaj')[0])[0].getAttribute('src'), 'assets/ui/spolecznosc/rodzaj-silownia.webp');
+  assert.match(zKlasa(sil, 'sp-ilu')[0].getAttribute('src'), /^assets\/ui\/rodzaje\/silownia-[1-3]-96\.webp$/);
   assert.equal(zKlasa(zapis, 'bmb-liczba')[0].textContent, '10'); assert.equal(obrazy(zapis).length, 0, 'zapis na bieg: ikona liniowa flagi, bez obrazka');
   assert.equal(zKlasa(bieg, 'sp-av')[0].textContent, 'Z', 'kółko z literą zostaje jako zapas do miniatur zdjęć (S-B2)');
   ik.zdarzenie('error'); assert.equal(obrazy(zKlasa(bieg, 'bmb-rodzaj')[0]).length, 0, 'obrazek, który się nie wczytał, znika (tekst zostaje)');
@@ -143,7 +138,8 @@ test('(6) grafiki stylu B: komplet w assets/ui/spolecznosc, WebP w limitach wagi
   for (const [f, limit] of Object.entries(LIMITY)) { const n = webp(GRAFIKI + '/' + f); assert.ok(n > 0, f + ': WebP'); assert.ok(n <= limit, f + ': ' + n + ' B > ' + limit); razem += n; }
   assert.ok(razem <= 200000, 'cały zestaw ' + razem + ' B');
   const kod = MODUL + ZAW;
-  for (const f of pliki) assert.ok(/^rodzaj-/.test(f) ? MODUL.includes('"rodzaj-" + STYL_B.rodzaj(typ) + ".webp"') : kod.includes(f) || kod.includes('"' + f.replace('.webp', '') + '"'), 'plik bez użycia: ' + f);
+  // sześć starych ikon rodzaj-*.webp zostaje w repo nieużywane (decyzja 1.12: nie kasujemy); od blizna-441 tablica bierze assets/ui/rodzaje/
+  for (const f of pliki) assert.ok(/^rodzaj-/.test(f) ? !kod.includes(f) : kod.includes(f) || kod.includes('"' + f.replace('.webp', '') + '"'), /^rodzaj-/.test(f) ? 'stara ikona znów w użyciu: ' + f : 'plik bez użycia: ' + f);
   for (const m of kod.matchAll(/assets\/ui\/spolecznosc\/([a-z0-9-]+\.webp)/g)) assert.ok(pliki.includes(m[1]), 'użyty plik nie istnieje: ' + m[1]);
 });
 

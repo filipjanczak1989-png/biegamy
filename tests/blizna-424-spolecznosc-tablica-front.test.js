@@ -195,7 +195,7 @@ test('(6) dane z bazy tylko jako tekst; link do profilu tylko z poprawnym UUID; 
   await s.start(); await plukanie();
   const tagi = new Set(wszystkie(s.korzen).map((x) => x.tagName));
   for (const t of tagi) assert.ok(['DIV', 'SECTION', 'H2', 'UL', 'LI', 'P', 'SPAN', 'A', 'BUTTON', 'IMG'].includes(t), 'element ' + t);
-  for (const o of wszystkie(s.korzen).filter((x) => x.tagName === 'IMG')) assert.match(o.getAttribute('src'), /^assets\/(ui\/spolecznosc|odznaki\/male)\/[a-z0-9_-]+\.webp$/, 'obrazek tylko z własnych zasobów: ' + o.getAttribute('src'));
+  for (const o of wszystkie(s.korzen).filter((x) => x.tagName === 'IMG')) assert.match(o.getAttribute('src'), /^assets\/(ui\/spolecznosc|ui\/rodzaje|odznaki\/male)\/[a-z0-9_-]+\.webp$/, 'obrazek tylko z własnych zasobów: ' + o.getAttribute('src'));
   assert.equal(teksty(s)[0], ZLE.slice(0, 30) + ' | <b>Wybieganie</b> | <script>x</script> · 1 h temu | 5,0 km');
   assert.equal(teksty(s)[1], 'Kasia | zapis na "><svg onload=1> | Gdańsk · 2 h temu | 7,5 km', 'dystans z przecinkiem przez km(), nie zaokrąglony');
   const linki = zKlasa(s.korzen, 'sp-imie');
