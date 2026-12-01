@@ -20,7 +20,7 @@ const naglowek = (s) => (s.korzen.innerHTML.match(/<header[\s\S]*?<\/header>/) |
 test('(1) ramka: stała wysokość 184 px, kolor tła kadru od pierwszej klatki, zdjęcie w dwóch rozmiarach, gradient z decyzji', () => {
   const s = strona(); s.B.start();   // czwartek 26.11.2026 12:00, bez danych pogody: jeden z trzech dziennych kadrów bez cechy pogodowej
   const h = naglowek(s), k = s.B.wybierzKadr({ teraz: new Date(TERAZ), pamiec: s.B.pamiecKadrow() });
-  assert.ok(['zima-sciezka', 'zima-stadion', 'zima-bulwar'].includes(k.id));
+  assert.ok(['zima-bieznia', 'zima-las'].includes(k.id));   // kadry B od blizna-438
   assert.ok(h.startsWith('<header class="dn-naglowek dn-kadr" data-kadr="' + k.id + '" style="background-color:' + k.tlo + '">'), h.slice(0, 120));
   const p = 'assets/ui/dzis/kadry/' + k.id;
   assert.ok(h.includes('<img class="dn-kadr-o" src="' + p + '-960.webp" srcset="' + p + '-960.webp 960w, ' + p + '-1280.webp 1280w" sizes="100vw" width="960" height="411" alt="" aria-hidden="true" decoding="async"'), 'jedno zdjęcie, przeglądarka wybiera 960 albo 1280 px; ozdobne (puste alt)');

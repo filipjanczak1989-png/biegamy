@@ -1292,9 +1292,12 @@
        3. pogoda: śnieg albo deszcz wybiera kadr z tą cechą; bez danych pogody (albo bez takiego kadru) tylko kadry bez cechy pogodowej;
        4. anty-powtórka: nie ten sam co wczoraj i przedwczoraj; gdy nic nie zostaje, odpada anty-powtórka, nigdy pogoda ani pora roku;
        5. wynik stały w ciągu dnia dla danej pory dnia (pamięć telefonu, klucz dn_kadr); bez pamięci (tryb prywatny) wybór i tak zależy tylko od daty.
-     Pogoda: z pamięci karty, te same wpisy „weather:” co stare Dziś (tylko odczyt), i te same kody śniegu i deszczu co stary dobór kadru. */
-  var KADRY = [["zima-sciezka", "zima", null, "dzien", "#4c443c"], ["zima-stadion", "zima", null, "dzien", "#423a3a"], ["zima-bulwar", "zima", null, "dzien", "#343a3f"], ["zima-park", "zima", "snieg", "dzien", "#37404a"],
-    ["zima-dwoje", "zima", "snieg", "zmrok", "#323a43"], ["zima-deszcz", "zima", "deszcz", "dzien", "#373c42"], ["zima-latarnie", "zima", null, "zmrok", "#2d2a25"]];
+     Pogoda: z pamięci karty, te same wpisy „weather:” co stare Dziś (tylko odczyt), i te same kody śniegu i deszczu co stary dobór kadru.
+     Od 1.12.2026 (D-B paczka 2, blizna-438) kadry w stylu B, ilustracje zamiast zdjęć (decyzja Filipa i szefa, wybór z planszy 15:14; karta stylu:
+     docs/styl-b-ilustracje.md): w dzień stadion i las (rotują), po zmroku zmierzch i noc (rotują), deszcz i śnieg w dzień przy takiej pogodzie.
+     Po zmroku kadru z pogodą nie ma: zostaje zmierzch albo noc. Mechanizm wyboru bez zmian; zdjęcia leżą w assets/ui/dzis/kadry-zdjecia/ poza listą. */
+  var KADRY = [["zima-bieznia", "zima", null, "dzien", "#484641"], ["zima-las", "zima", null, "dzien", "#404845"], ["zima-zmierzch", "zima", null, "zmrok", "#483d34"],
+    ["zima-noc", "zima", null, "zmrok", "#393f40"], ["zima-plucha", "zima", "deszcz", "dzien", "#444846"], ["zima-snieg", "zima", "snieg", "dzien", "#3a4847"]];
   var KADR_PAMIEC = 8, ZMROK = { zima: [16, 7], wiosna: [19, 6], lato: [21, 5], jesien: [18, 6] };
   function poraRoku(t) { var m = t.getMonth(); return m === 11 || m <= 1 ? "zima" : m <= 4 ? "wiosna" : m <= 7 ? "lato" : "jesien"; }
   /** Pamięć kadrów: lista [dzień, pora dnia, id], najnowsze na końcu. Brak pamięci telefonu (tryb prywatny) = pusta lista, nigdy wyjątek. */
@@ -1345,7 +1348,8 @@
        zdjęcie się nie wczyta  → ramka zostaje w kolorze tła (znacznik obrazu znika), bez zgłoszenia do client_errors: brak sieci to nie błąd aplikacji;
        brak sieci na starcie albo tryb oszczędzania danych → ramka w kolorze tła, obrazu w ogóle nie pobieramy.
      Data i powitanie stoją na dole po lewej, przyciski zegarka i dzwonka na dole po prawej (decyzja Filipa 26.11: w prawym górnym rogu zasłaniały
-     głowę biegacza na 4 z 7 kadrów). Gradient 6% → 20% (42%) → 76% (64%) → 90%: zmierzony kontrast daty na siedmiu kadrach co najmniej 9,47:1.
+     głowę biegacza na 4 z 7 kadrów). Gradient 6% → 20% (42%) → 76% (64%) → 90%: zmierzony kontrast daty na siedmiu kadrach co najmniej 9,47:1
+     (zdjęcia); na sześciu kadrach B (1.12) co najmniej 9,2:1, powitania 12,9:1, przycisków 14,5:1 (pole „kontrast” w kadry.json).
      Powitanie na kadrze stoi ZAWSZE w jednym wierszu: długie imię dostaje mniejszą czcionkę (ta sama wysokość wiersza), w ostateczności wielokropek.
      Powód zmierzony 26.11: „Cześć, Aleksandra” przy 360 px łamało się na dwa wiersze i wypychało datę w jasną część zdjęcia (kontrast 1,97:1).
      Z tego samego powodu data też stoi zawsze w jednym wierszu: dłuższa („poniedziałek · 30 października”) dostaje ciaśniejsze odstępy liter.

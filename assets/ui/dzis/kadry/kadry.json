@@ -1,6 +1,6 @@
 {
   "wersja": 1,
-  "opis": "Kadry dnia do nagłówka nowego Dziś. Plik = <id>-<szerokość>.webp w tym katalogu. pogoda: null = bez warunku, inaczej kadr tylko przy takiej pogodzie. tlo = kolor ramki przed wczytaniem zdjęcia. szeroki (pole opcjonalne) = nazwa pliku szerokiej panoramy bez .webp, tylko do tła za kolumną na komputerze (od 900 px); brak pola = tło z pliku nagłówka. Ta sama nazwa jako szósty element listy KADRY w js/dzis-nowy.mjs.",
+  "opis": "Kadry dnia do nagłówka nowego Dziś. Plik = <id>-<szerokość>.webp w tym katalogu. pogoda: null = bez warunku, inaczej kadr tylko przy takiej pogodzie. tlo = kolor ramki przed wczytaniem zdjęcia. szeroki (pole opcjonalne) = nazwa pliku szerokiej panoramy bez .webp, tylko do tła za kolumną na komputerze (od 900 px); brak pola = tło z pliku nagłówka. Ta sama nazwa jako szósty element listy KADRY w js/dzis-nowy.mjs. Od 1.12.2026 (D-B paczka 2, blizna-438) kadry w stylu B (ilustracje, docs/styl-b-ilustracje.md); zdjęcia przeniesione do ../kadry-zdjecia/ (poza listą). kontrast = najgorszy piksel tła pod datą, powitaniem i przyciskami w symulacji nagłówka 390 i 360 px (wymóg: data ≥ 4,5, reszta ≥ 3).",
   "proporcje": "21:9",
   "rozmiary": [
     {
@@ -16,60 +16,82 @@
   ],
   "kadry": [
     {
-      "id": "zima-sciezka",
+      "id": "zima-bieznia",
       "pora_roku": "zima",
       "pogoda": null,
       "pora_dnia": "dzien",
-      "tlo": "#4c443c",
-      "opis": "ścieżka wśród traw"
+      "tlo": "#484641",
+      "opis": "stadion z bieżnią w zimowym słońcu (styl B)",
+      "kontrast": {
+        "data": 15.7,
+        "powitanie": 15.85,
+        "przyciski": 15.02
+      }
     },
     {
-      "id": "zima-stadion",
+      "id": "zima-las",
       "pora_roku": "zima",
       "pogoda": null,
       "pora_dnia": "dzien",
-      "tlo": "#423a3a",
-      "opis": "stadion z bieżnią"
+      "tlo": "#404845",
+      "opis": "leśna ścieżka wśród sosen (styl B)",
+      "kontrast": {
+        "data": 9.2,
+        "powitanie": 14.65,
+        "przyciski": 15.0
+      }
     },
     {
-      "id": "zima-bulwar",
+      "id": "zima-zmierzch",
       "pora_roku": "zima",
       "pogoda": null,
-      "pora_dnia": "dzien",
-      "tlo": "#343a3f",
-      "opis": "bulwar nad rzeką o świcie"
-    },
-    {
-      "id": "zima-park",
-      "pora_roku": "zima",
-      "pogoda": "snieg",
-      "pora_dnia": "dzien",
-      "tlo": "#37404a",
-      "opis": "ośnieżony park z ławką"
-    },
-    {
-      "id": "zima-dwoje",
-      "pora_roku": "zima",
-      "pogoda": "snieg",
       "pora_dnia": "zmrok",
-      "tlo": "#323a43",
-      "opis": "dwoje biegaczy na śniegu o zmierzchu"
+      "tlo": "#483d34",
+      "opis": "ulica kamienic z latarniami o zmierzchu (styl B)",
+      "kontrast": {
+        "data": 12.14,
+        "powitanie": 17.65,
+        "przyciski": 15.84
+      }
     },
     {
-      "id": "zima-deszcz",
+      "id": "zima-noc",
+      "pora_roku": "zima",
+      "pogoda": null,
+      "pora_dnia": "zmrok",
+      "tlo": "#393f40",
+      "opis": "park nocą, latarnie i księżyc (styl B)",
+      "kontrast": {
+        "data": 14.94,
+        "powitanie": 17.94,
+        "przyciski": 16.17
+      }
+    },
+    {
+      "id": "zima-plucha",
       "pora_roku": "zima",
       "pogoda": "deszcz",
       "pora_dnia": "dzien",
-      "tlo": "#373c42",
-      "opis": "mokra ulica na osiedlu we mgle"
+      "tlo": "#444846",
+      "opis": "mokra ulica w deszczu (styl B)",
+      "kontrast": {
+        "data": 11.29,
+        "powitanie": 12.95,
+        "przyciski": 15.74
+      }
     },
     {
-      "id": "zima-latarnie",
+      "id": "zima-snieg",
       "pora_roku": "zima",
-      "pogoda": null,
-      "pora_dnia": "zmrok",
-      "tlo": "#2d2a25",
-      "opis": "ulica z latarniami po zmroku"
+      "pogoda": "snieg",
+      "pora_dnia": "dzien",
+      "tlo": "#3a4847",
+      "opis": "ścieżka na skraju miasta w padającym śniegu (styl B)",
+      "kontrast": {
+        "data": 15.09,
+        "powitanie": 17.94,
+        "przyciski": 14.53
+      }
     }
   ]
 }

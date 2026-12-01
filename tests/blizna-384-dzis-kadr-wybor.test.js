@@ -5,6 +5,8 @@
 // Decyzje Filipa 25.11: dobór bez rodzaju treningu; pora roku, pogoda, pora dnia; anty-powtórka; stały w ciągu dnia.
 // Lista kadrów jest wpisana w module i MUSI zgadzać się z assets/ui/dzis/kadry/kadry.json oraz z plikami w katalogu:
 // rozjazd = pusta ramka w nagłówku albo plik, którego nikt nie pokaże.
+// Od 1.12.2026 (D-B paczka 2, blizna-438) kadry B: dwa dzienne (bieżnia, las), dwa na zmrok (zmierzch, noc), deszcz i śnieg w dzień.
+// Mechanizm bez zmian; zmieniły się tylko nazwy i liczby kadrów w oczekiwaniach (po zmroku kadru z pogodą nie ma).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -16,7 +18,7 @@ const KATALOG = path.join(__dirname, '..', 'assets', 'ui', 'dzis', 'kadry');
 const B = () => strona().B;
 const dzien = (m, d, h) => new Date(2026, m - 1, d, h, 0, 0);
 const id = (B2, o) => { const k = B2.wybierzKadr(o); return k ? k.id : null; };
-const DZIENNE_BEZ = ['zima-bulwar', 'zima-sciezka', 'zima-stadion'];
+const DZIENNE_BEZ = ['zima-bieznia', 'zima-las'], ZMROK_BEZ = ['zima-noc', 'zima-zmierzch'];
 
 test('(1) lista w module = kadry.json = pliki w katalogu (oba rozmiary, limity wagi, nic ponad listę)', () => {
   const json = JSON.parse(fs.readFileSync(path.join(KATALOG, 'kadry.json'), 'utf8'));
@@ -38,20 +40,20 @@ test('(1) lista w module = kadry.json = pliki w katalogu (oba rozmiary, limity w
 test('(2) pora dnia: po zmroku tylko kadry „zmrok”, w dzień tylko dzienne; zimą granica 16:00 i 7:00', () => {
   const b = B();
   for (const h of [7, 9, 12, 15]) assert.ok(DZIENNE_BEZ.includes(id(b, { teraz: dzien(12, 10, h) })), h + ':00 dzień');
-  for (const h of [16, 19, 23, 0, 6]) assert.equal(id(b, { teraz: dzien(12, 10, h) }), 'zima-latarnie', h + ':00 zmrok, bez danych pogody');
+  for (const h of [16, 19, 23, 0, 6]) assert.ok(ZMROK_BEZ.includes(id(b, { teraz: dzien(12, 10, h) })), h + ':00 zmrok, bez danych pogody');
   assert.equal(b.wybierzKadr({ teraz: dzien(12, 10, 15) }).pora, 'dzien'); assert.equal(b.wybierzKadr({ teraz: dzien(12, 10, 16) }).pora, 'zmrok');
-  assert.deepEqual(JSON.parse(JSON.stringify(b.wybierzKadr({ teraz: dzien(12, 10, 16) }))), { id: 'zima-latarnie', tlo: '#2d2a25', pora: 'zmrok', sezon: 'zima', dzien: '2026-12-10' });
+  assert.deepEqual(JSON.parse(JSON.stringify(b.wybierzKadr({ teraz: dzien(12, 10, 16) }))), { id: 'zima-noc', tlo: '#393f40', pora: 'zmrok', sezon: 'zima', dzien: '2026-12-10' });
 });
 
 test('(3) pogoda: śnieg i deszcz wybierają kadr z tą cechą; bez danych pogody nigdy kadr ze śniegiem ani deszczem', () => {
   const b = B();
-  assert.equal(id(b, { teraz: dzien(12, 10, 12), pogoda: 'snieg' }), 'zima-park');
-  assert.equal(id(b, { teraz: dzien(12, 10, 12), pogoda: 'deszcz' }), 'zima-deszcz');
-  assert.equal(id(b, { teraz: dzien(12, 10, 19), pogoda: 'snieg' }), 'zima-dwoje');
-  assert.equal(id(b, { teraz: dzien(12, 10, 19), pogoda: 'deszcz' }), 'zima-latarnie', 'po zmroku nie ma kadru z deszczem: kadr bez cechy pogodowej, nie dzienny i nie śnieżny');
+  assert.equal(id(b, { teraz: dzien(12, 10, 12), pogoda: 'snieg' }), 'zima-snieg');
+  assert.equal(id(b, { teraz: dzien(12, 10, 12), pogoda: 'deszcz' }), 'zima-plucha');
+  assert.ok(ZMROK_BEZ.includes(id(b, { teraz: dzien(12, 10, 19), pogoda: 'snieg' })), 'po zmroku nie ma kadru ze śniegiem (od blizna-438): zmierzch albo noc, nie dzienny śnieżny');
+  assert.ok(ZMROK_BEZ.includes(id(b, { teraz: dzien(12, 10, 19), pogoda: 'deszcz' })), 'po zmroku nie ma kadru z deszczem: kadr bez cechy pogodowej, nie dzienny i nie śnieżny');
   for (let d = 1; d <= 28; d++) for (const h of [10, 20]) for (const p of [null, undefined, 'mgla', 'upal']) {
     const k = id(b, { teraz: dzien(1, d, h), pogoda: p });
-    assert.ok(!['zima-park', 'zima-dwoje', 'zima-deszcz'].includes(k), d + '.01 ' + h + ':00 pogoda ' + p + ' → ' + k);
+    assert.ok(!['zima-snieg', 'zima-plucha'].includes(k), d + '.01 ' + h + ':00 pogoda ' + p + ' → ' + k);
   }
 });
 
@@ -68,14 +70,16 @@ test('(4) pora roku twardo; dopóki pora roku nie ma własnych kadrów, bierze z
   assert.equal(id(b, { teraz: dzien(1, 5, 20), kadry: [['zima-a', 'zima', null, 'dzien', '#000000']] }), 'zima-a', 'brak kadru na zmrok: lepszy dzienny niż pusta ramka');
 });
 
-test('(5) anty-powtórka: nie ten sam co wczoraj i przedwczoraj; trzy dzienne kadry krążą; gdy nic nie zostaje, odpada tylko ona', () => {
+test('(5) anty-powtórka: nie ten sam co wczoraj (i przedwczoraj, gdy jest z czego wybrać); dwa dzienne kadry idą na zmianę; gdy nic nie zostaje, odpada tylko ona', () => {
   const b = B(); let pam = [], bylo = [];
   for (let d = 1; d <= 9; d++) { const k = b.wybierzKadr({ teraz: dzien(12, d, 12), pamiec: pam }); bylo.push(k.id); pam = pam.concat([[k.dzien, k.pora, k.id]]); }
-  for (let i = 2; i < bylo.length; i++) { assert.notEqual(bylo[i], bylo[i - 1], 'dzień ' + (i + 1)); assert.notEqual(bylo[i], bylo[i - 2], 'dzień ' + (i + 1) + ' vs przedwczoraj'); }
-  assert.deepEqual([...new Set(bylo)].sort(), DZIENNE_BEZ, 'wszystkie trzy są w obiegu');
-  const wczoraj = [['2026-12-09', 'zmrok', 'zima-latarnie'], ['2026-12-08', 'zmrok', 'zima-latarnie']];
-  assert.equal(id(b, { teraz: dzien(12, 10, 19), pamiec: wczoraj }), 'zima-latarnie', 'jedyny kadr na zmrok bez śniegu: wraca mimo powtórki, nie zamienia się w śnieżny ani dzienny');
-  assert.equal(id(b, { teraz: dzien(12, 10, 12), pogoda: 'snieg', pamiec: [['2026-12-09', 'dzien', 'zima-park']] }), 'zima-park', 'śnieg drugi dzień: dalej kadr ze śniegiem');
+  for (let i = 1; i < bylo.length; i++) assert.notEqual(bylo[i], bylo[i - 1], 'dzień ' + (i + 1) + ': nigdy ten sam co wczoraj (przy dwóch kadrach przedwczorajszy wraca, bo inaczej nic by nie zostało)');
+  assert.deepEqual([...new Set(bylo)].sort(), DZIENNE_BEZ, 'oba są w obiegu');
+  const wczoraj = [['2026-12-09', 'zmrok', 'zima-noc'], ['2026-12-08', 'zmrok', 'zima-noc']];
+  assert.equal(id(b, { teraz: dzien(12, 10, 19), pamiec: wczoraj }), 'zima-zmierzch', 'wczoraj i przedwczoraj noc: dziś zmierzch');
+  const oba = [['2026-12-09', 'zmrok', 'zima-noc'], ['2026-12-08', 'zmrok', 'zima-zmierzch']];
+  assert.ok(ZMROK_BEZ.includes(id(b, { teraz: dzien(12, 10, 19), pamiec: oba })), 'oba kadry na zmrok już były: wraca jeden z nich mimo powtórki, nie zamienia się w śnieżny ani dzienny');
+  assert.equal(id(b, { teraz: dzien(12, 10, 12), pogoda: 'snieg', pamiec: [['2026-12-09', 'dzien', 'zima-snieg']] }), 'zima-snieg', 'śnieg drugi dzień: dalej kadr ze śniegiem');
   assert.equal(id(b, { teraz: dzien(12, 10, 12), pamiec: [['2026-12-01', 'dzien', id(b, { teraz: dzien(12, 10, 12) })]] }), id(b, { teraz: dzien(12, 10, 12) }), 'sprzed tygodnia nie blokuje');
 });
 
@@ -83,10 +87,10 @@ test('(6) stały w ciągu dnia dla pory dnia: zapamiętany kadr zostaje mimo zmi
   const b = B(), rano = b.wybierzKadr({ teraz: dzien(12, 10, 8) });
   const pam = [[rano.dzien, rano.pora, rano.id]];
   assert.equal(id(b, { teraz: dzien(12, 10, 13), pamiec: pam, pogoda: 'snieg' }), rano.id, 'w południe zaczęło sypać: kadr się nie podmienia pod palcem');
-  assert.equal(id(b, { teraz: dzien(12, 10, 17), pamiec: pam, pogoda: 'snieg' }), 'zima-dwoje', 'po 16:00 inna pora dnia, więc nowy wybór');
-  assert.equal(id(b, { teraz: dzien(12, 11, 8), pamiec: pam, pogoda: 'snieg' }), 'zima-park', 'następnego dnia wybór od nowa');
+  assert.ok(ZMROK_BEZ.includes(id(b, { teraz: dzien(12, 10, 17), pamiec: pam, pogoda: 'snieg' })), 'po 16:00 inna pora dnia, więc nowy wybór (po zmroku kadru ze śniegiem nie ma)');
+  assert.equal(id(b, { teraz: dzien(12, 11, 8), pamiec: pam, pogoda: 'snieg' }), 'zima-snieg', 'następnego dnia wybór od nowa');
   assert.equal(id(b, { teraz: dzien(12, 10, 13), pamiec: [['2026-12-10', 'dzien', 'nie-ma-takiego']] }), rano.id, 'zapamiętany kadr zniknął z listy: zwykły wybór');
-  assert.equal(id(b, { teraz: dzien(12, 10, 13), pamiec: [['2026-12-10', 'dzien', 'zima-latarnie']] }), rano.id, 'zapamiętany kadr nie pasuje do pory dnia: zwykły wybór');
+  assert.equal(id(b, { teraz: dzien(12, 10, 13), pamiec: [['2026-12-10', 'dzien', 'zima-noc']] }), rano.id, 'zapamiętany kadr nie pasuje do pory dnia: zwykły wybór');
   assert.equal(id(b, { teraz: dzien(12, 10, 8) }), id(b, { teraz: dzien(12, 10, 15) }), 'bez pamięci (tryb prywatny) wybór zależy tylko od daty, więc też jest stały');
 });
 
@@ -101,12 +105,12 @@ test('(7) kadr na teraz: pogoda z pamięci karty („weather:”, tylko odczyt) 
   assert.equal(zKarta(pogoda(73)).B.pogodaKadru(new Date(2026, 10, 27, 12)), null, 'w pamięci nie ma dzisiejszego dnia: nie zgadujemy z wczorajszego');
   const zeStrony = strona(); zeStrony.w._weatherCache = pogoda(73).data; assert.equal(zeStrony.B.pogodaKadru(T), 'snieg', 'stan strony (kafel pogody już wczytany)');
   const s = zKarta(pogoda(73)), k = s.B.kadrNaTeraz(T);
-  assert.equal(k.id, 'zima-park');
-  assert.deepEqual(JSON.parse(s.tel.mapa.get('dn_kadr')), [['2026-11-26', 'dzien', 'zima-park']]);
+  assert.equal(k.id, 'zima-snieg');
+  assert.deepEqual(JSON.parse(s.tel.mapa.get('dn_kadr')), [['2026-11-26', 'dzien', 'zima-snieg']]);
   s.w.sessionStorage = { length: 0, key: () => null, getItem: () => null };
-  assert.equal(s.B.kadrNaTeraz(new Date(2026, 10, 26, 14)).id, 'zima-park', 'śnieg zniknął z pamięci karty: kadr zostaje do zmroku');
-  assert.equal(s.B.kadrNaTeraz(new Date(2026, 10, 26, 18)).id, 'zima-latarnie');
-  assert.deepEqual(JSON.parse(s.tel.mapa.get('dn_kadr')), [['2026-11-26', 'dzien', 'zima-park'], ['2026-11-26', 'zmrok', 'zima-latarnie']], 'jeden wpis na porę dnia, bez dubli');
+  assert.equal(s.B.kadrNaTeraz(new Date(2026, 10, 26, 14)).id, 'zima-snieg', 'śnieg zniknął z pamięci karty: kadr zostaje do zmroku');
+  assert.equal(s.B.kadrNaTeraz(new Date(2026, 10, 26, 18)).id, 'zima-noc');
+  assert.deepEqual(JSON.parse(s.tel.mapa.get('dn_kadr')), [['2026-11-26', 'dzien', 'zima-snieg'], ['2026-11-26', 'zmrok', 'zima-noc']], 'jeden wpis na porę dnia, bez dubli');
   for (let d = 27; d <= 30; d++) for (const h of [10, 18]) s.B.kadrNaTeraz(new Date(2026, 10, d, h));
   for (let d = 1; d <= 3; d++) s.B.kadrNaTeraz(new Date(2026, 11, d, 10));
   assert.equal(JSON.parse(s.tel.mapa.get('dn_kadr')).length, 8, 'pamięć nie rośnie bez końca');
@@ -130,10 +134,10 @@ test('(8) domknięcia po mutacjach: jesień z własnymi kadrami, anty-powtórka 
   }
   // w pamięci są obie pory dnia z dzisiaj (ktoś wszedł wieczorem, potem cofnął zegar albo wpisy przyszły w tej kolejności): liczy się wpis dla bieżącej pory
   const rano = id(b, { teraz: dzien(12, 10, 8) });
-  assert.equal(id(b, { teraz: dzien(12, 10, 13), pogoda: 'snieg', pamiec: [['2026-12-10', 'dzien', rano], ['2026-12-10', 'zmrok', 'zima-latarnie']] }), rano);
-  assert.equal(id(b, { teraz: dzien(12, 10, 19), pogoda: 'snieg', pamiec: [['2026-12-10', 'zmrok', 'zima-latarnie'], ['2026-12-10', 'dzien', rano]] }), 'zima-latarnie');
+  assert.equal(id(b, { teraz: dzien(12, 10, 13), pogoda: 'snieg', pamiec: [['2026-12-10', 'dzien', rano], ['2026-12-10', 'zmrok', 'zima-noc']] }), rano);
+  assert.equal(id(b, { teraz: dzien(12, 10, 19), pogoda: 'snieg', pamiec: [['2026-12-10', 'zmrok', 'zima-noc'], ['2026-12-10', 'dzien', rano]] }), 'zima-noc');
   // bez pamięci (tryb prywatny) kadry i tak się zmieniają z dnia na dzień
-  assert.ok(new Set([1, 2, 3, 4, 5, 6].map((d) => id(b, { teraz: dzien(12, d, 12) }))).size >= 3, 'sześć dni bez pamięci: w obiegu wszystkie trzy dzienne kadry');
+  assert.ok(new Set([1, 2, 3, 4, 5, 6].map((d) => id(b, { teraz: dzien(12, d, 12) }))).size === DZIENNE_BEZ.length, 'sześć dni bez pamięci: w obiegu oba dzienne kadry');
   // z pamięci karty czytamy tylko wpisy „weather:”
   const pog = (kod) => JSON.stringify({ ts: 1, data: { days: [{ date: '2026-11-26', weather_code: kod }] } });
   const s = strona(), m = new Map([['cos-innego', pog(73)], ['weather:poznań', pog(61)]]);
