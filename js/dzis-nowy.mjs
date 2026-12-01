@@ -587,7 +587,7 @@
     return napis ? '<button type="button" class="dn-cichy" data-dn="stary" data-stary="today-nie-zrobilem">' + esc(napis) + "</button>" : "";
   }
   /** Czy kafel ma duży „Napisz do trenera” (dziś bez planu, konto z trenerem). */
-  function duzyCzat() { return !!dane.trening && !dane.trening.length && stanBezPlanu() === "trener"; }
+  function duzyCzat() { return !!dane.trening && !dane.trening.length && stanBezPlanu() === "trener" && !zrobioneBezPlanu(); }   // dziś zrobione bez planu: cichy w pasie (blizna-452)
   /** Konto z trenerem: profil modułu ma trenera ALBO stara karta ma swój „Napisz do trenera” (#today-bol-czat). Stary kod rysuje kartę bólu
       asynchronicznie i bez czatu, gdy trenera jeszcze nie zna (window._brakTrenera = null, np. po błędzie odczytu): wtedy „Coś boli” konta
       z trenerem i tak zostaje w wyborze pod „Napisz do trenera”, nie wychodzi do nagłówka (uwaga Filipa 1.12 01:16, blizna-429 (10)). */
@@ -658,6 +658,17 @@
       w.setTimeout(sprawdz, 500);
     })();
   }
+  /* DZIŚ ZROBIONE BEZ PLANU (poprawka po P3, 1.12, blizna-452; zrzut Filipa z telefonu 20:44). Dzień bez planu, a wpis z dziś już jest: zamiast
+     „Dziś bez planu / Trener jeszcze nie wysłał planu” z dużym pomarańczowym „Napisz do trenera” kafel mówi, że trening jest („Spokojny · 6,0 km.”).
+     „Napisz do trenera” zostaje, ale cicho: pas działań pod kaflem pokazuje go sam, gdy kafel nie ma dużego (duzyCzat). Konto bez trenera: bez trenera.
+     „Dziś” = dzień kalendarza telefonu, jak „dziś” w „Ostatnim treningu” (dniTemu). Wpisy już są (zapytanie o ostatnie wpisy): zero nowych zapytań. */
+  function wpisyDzis(teraz) { return (dane.wpisy || []).filter(function (l) { return l && dniTemu(l.logged_at, teraz) === 0; }); }
+  function zrobioneBezPlanu() { return !!dane.trening && !dane.trening.length && wpisyDzis().length > 0; }
+  function zrobioneHtml(dzis) {
+    var n = dzis.length, suma = dzis.reduce(function (s, x) { return s + (Number(x.distance_km) || 0); }, 0);
+    var co = (n === 1 ? String(dzis[0].training_type || "Trening") : n + " " + odmiana(n, "trening", "treningi", "treningów")) + (suma > 0 ? " · " + km(suma) + " km" : "");
+    return stanHtml("plan-zrobiony", "Dziś zrobione", "<b>" + esc(co) + ".</b> Dzień bez planu, a trening jest.") + '<button type="button" class="dn-cichy dn-pod" data-dn="zaloguj">Dodaj trening</button>';
+  }
   /** Treść kafla, gdy na dziś nie ma treningu. stan z stanBezPlanu(); generator tylko, gdy stary kod ma czym go otworzyć. */
   function bezPlanuHtml(stan) {
     var cichy = '<button type="button" class="dn-cichy dn-pod" data-dn="zaloguj">Dodaj trening</button>';
@@ -671,7 +682,7 @@
     if (!dane.trening) return;
     dane.pogoda = pogodaTekst();
     if (!dane.trening.length) czekajNaRegule();
-    wpisz("trening", treningHtml(dane.trening, dane.pogoda, stanBezPlanu()) + radaHtml(dane.wiadomosc) + '<div class="dn-dzialania" data-dn="dzialania"></div>' + (maTrening(dane.trening) ? tloTreninguHtml() : ""));
+    wpisz("trening", treningHtml(dane.trening, dane.pogoda, stanBezPlanu(), wpisyDzis()) + radaHtml(dane.wiadomosc) + '<div class="dn-dzialania" data-dn="dzialania"></div>' + (maTrening(dane.trening) ? tloTreninguHtml() : ""));
     var pas = czesc("dzialania"), slot = czesc("bol-gora"); if (pas) pas._dnHtml = null; if (slot) slot._dnHtml = null;
     dzialania();
   }
@@ -1118,9 +1129,9 @@
     return gora("Trening na dziś", kto, null, '<div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"></span><a class="dn-link" href="' + esc(PLAN) + '">Plan ›</a></div>');
   }
   /** Kafel Trening na dziś. lista = wiersze trainings z dzisiejszą datą; pogoda = gotowa linia albo ""; stan = wynik stanBezPlanu() (liczy się tylko przy pustej liście). */
-  function treningHtml(lista, pogoda, stan) {
+  function treningHtml(lista, pogoda, stan, dzis) {
     lista = lista || [];
-    if (!lista.length) return goraTreningu(stan === "wolne" ? "Twój plan" : "") + pogodaHtml(pogoda) + bezPlanuHtml(stan);   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
+    if (!lista.length) return goraTreningu(stan === "wolne" ? "Twój plan" : "") + pogodaHtml(pogoda) + (dzis && dzis.length ? zrobioneHtml(dzis) : bezPlanuHtml(stan));   // dzis: wpisy z dziś (blizna-452)   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
     var kto = lista[0].plan_source === "generator" ? "Twój plan" : lista[0].coach_id ? "od trenera" : "";   // „Twój plan” zamiast „z generatora” (decyzja Filipa 1.12, plansza konta z generatorem)
     return goraTreningu(kto) + pogodaHtml(pogoda) + lista.map(function (t) {
       if (WOLNE.indexOf(String(t.type || "").trim()) >= 0) return stanHtml("dzien-wolny", "Dzień wolny", esc(t.description || "Odpoczynek też buduje formę."));
@@ -1738,6 +1749,7 @@
   function awaryjnieWpisy(nr, sb) {
     var n = zPamieci(); if (nr !== dane.nr || !n || !n.wpisy || typeof n.wpisy.length !== "number") return false;
     zTelefonu(n, "wpisy"); dane.wpisy = n.wpisy; dane.wpisyZTelefonu = true; dane.wpisyZnane = true; rysujWpisy(sb); rysujTydzien();
+    if (dane.trening && !dane.trening.length) rysujTrening();   // dzień bez planu: „Dziś zrobione” zależy od wpisów (blizna-452)
     return true;
   }
   /** Tydzień z telefonu tylko wtedy, gdy to ten sam tydzień (ten sam poniedziałek): zeszłotygodniowe liczby podane jako bieżące byłyby nieprawdą. */
@@ -1860,6 +1872,7 @@
             if (nr !== dane.nr) return; l = l || [];
             dane.wpisy = l; dane.wpisyZTelefonu = false; dane.wpisyZnane = true; zapamietaj(nr, "wpisy", l);
             rysujWpisy(sb); if (dane.tydzien) rysujTydzien();
+            if (dane.trening && !dane.trening.length) rysujTrening();   // dzień bez planu: „Dziś zrobione” zależy od wpisów (blizna-452)
           }, function (e) { if (przejete(sb, nr, e, proba)) return; zglosDane("wpisy"); if (e && e.siec && awaryjnieWpisy(nr, sb)) return; bladKafla("ostatni", "Ostatni trening"); schowaj("lista"); });
         spol.czeka = nr; spol.czekaSb = sb;   // fala 2 wysłana: kafel Społeczność podepnie się, gdy wszystkie zapytania pierwszego ekranu się skończą
         return a;
@@ -1955,5 +1968,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

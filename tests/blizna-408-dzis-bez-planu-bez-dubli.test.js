@@ -89,7 +89,7 @@ test('(6) aktywne zgłoszenie bólu: ramka jak dotąd, bez cichych linków, niez
 test('(7) źródło: decyzja o cichym „Napisz do trenera” bierze ten sam stan co duży przycisk (stanBezPlanu() === "trener"), nie osobną kopię', () => {
   assert.match(MODUL, /function bolHtml\(teraz, bezCzatu\) \{/);
   assert.match(MODUL, /ciche: bezCzatu \|\| !zTrenerem\(\) \? "" : wyborTreneraHtml\(false\)/);
-  assert.match(MODUL, /function duzyCzat\(\) \{ return !!dane\.trening && !dane\.trening\.length && stanBezPlanu\(\) === "trener"; \}/);
+  assert.match(MODUL, /function duzyCzat\(\) \{ return !!dane\.trening && !dane\.trening\.length && stanBezPlanu\(\) === "trener" && !zrobioneBezPlanu\(\); \}/);   // od blizna-452: dziś zrobione bez planu = cichy w pasie
   assert.match(MODUL, /function zTrenerem\(\) \{ return dane\.trener === true \|\| jestStary\("today-bol-czat"\); \}/, 'konto z trenerem: profil modułu albo stara karta (blizna-429 (10))');
   assert.match(MODUL, /var b = bolHtml\(undefined, duzyCzat\(\)\)/);
   assert.match(MODUL, /return !zTrenerem\(\) && jestStary\("today-bol-btn"\)/, '„Coś boli” w nagłówku z tego samego stanu (duży przycisk = konto z trenerem, więc osobny warunek zbędny)');
