@@ -24,7 +24,7 @@
      ?dzis=stary wymusza stary ekran. Błąd, brak RPC, brak sieci albo brak modułu w 3 s → stary ekran. Moduł js/dzis-nowy.mjs dociągany tylko przy „nowy”. -->
 <script>
 (function (w, d) {
-  var KLUCZ = 'bm_dzis_wersja_', DOBA = 864e5, MODUL_V = 'd9bfac1c13', h = d.documentElement;
+  var KLUCZ = 'bm_dzis_wersja_', DOBA = 864e5, MODUL_V = 'fee6b72a46', h = d.documentElement;
   function uid() { try { var s = JSON.parse(w.localStorage.getItem('sb-afqojgkaveykxbltxzwm-auth-token') || 'null'); return (s && s.user && s.user.id) || null; } catch (e) { return null; } }
   function wymuszonyStary() { try { return new URLSearchParams(w.location.search).get('dzis') === 'stary'; } catch (e) { return false; } }
   function kopiaNowy(u) { try { var k = JSON.parse(w.localStorage.getItem(KLUCZ + u) || 'null'); return !!(k && k.w === 'nowy' && Date.now() - k.t < DOBA); } catch (e) { return false; } }
@@ -7774,7 +7774,7 @@ let _heroWystartowal = false;
 /* STARY KADR A NOWE DZIŚ (26.11.2026, blizna-380). Stare Dziś chowa tylko CSS (html.dzis-nowy.dzis-gotowy), więc kadr dnia
    (średnio 275 kB) pobierał się także u kont z nowym ekranem. Teraz: dopóki stare Dziś jest schowane, kadr nie rusza
    (ani _heroInit, ani okładka startu, ani sonda offline). Rusza, gdy stary ekran wraca:
-   ?dzis=stary i konto bez przełącznika (klas nie ma od początku); podgląd trenera, #sponsor, #log-list (moduł ustępuje);
+   ?dzis=stary i konto bez przełącznika (klas nie ma od początku); #sponsor, #log-list (moduł ustępuje; od blizna-476 nie przy ?from=trener);
    konto bez wiersza zawodnika i awaria modułu (stop() zdejmuje dzis-gotowy); brak modułu i odpowiedź „stary” (blok DZIS-E0 1
    zdejmuje dzis-nowy). Przełącznik włączony, a moduł jeszcze nie zdecydował: czekamy najwyżej 12 prób co 300 ms (moduł ma 3 s),
    potem kadr rusza jak dotąd. Kadr, który ruszył, zanim nowy ekran się pokazał, zostaje pobrany jak przed zmianą. */
@@ -10670,7 +10670,7 @@ async function loadSocialFeed(compact) {
    Stare Dziś chowa #home-social-preview tylko CSS (html.dzis-nowy.dzis-gotowy), a loadSocialFeed(true) i tak pytał bazę 5–6 razy przy każdym wejściu
    (profile publiczne, czy konto jest trenerem, podopieczni, własne i ich treningi, publiczne treningi, obserwowani) dla podglądu, którego nikt nie widzi.
    Teraz: dopóki stare Dziś jest schowane, podgląd się nie wczytuje; wczytuje się raz, gdy stary ekran wraca:
-   ?dzis=stary i konto bez przełącznika (klas nie ma od początku); podgląd trenera, #sponsor, #log-list (moduł ustępuje); konto bez wiersza zawodnika
+   ?dzis=stary i konto bez przełącznika (klas nie ma od początku); #sponsor, #log-list (moduł ustępuje; od blizna-476 nie przy ?from=trener); konto bez wiersza zawodnika
    i awaria modułu (stop() zdejmuje dzis-gotowy); brak modułu i odpowiedź „stary” (blok przełącznika nowego Dziś zdejmuje dzis-nowy). Przełącznik włączony, a moduł
    jeszcze nie zdecydował: czekamy najwyżej 12 prób co 300 ms (moduł ma 3 s), potem podgląd wczytuje się jak dotąd.
    Sekcja Społeczność (showSection('social') → loadSocialFeed()) bez zmian: ta bramka stoi tylko na podglądzie. */

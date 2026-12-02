@@ -56,8 +56,10 @@
 //   (dokładnie jeden wczorajszy plan, nie odpoczynek, nie zrobiony) i jaki ma napis; nowy kafel przepisuje napis i klika stary przycisk
 //   (oznaczNieZrobione → update trainings.status). „Nie dziś” dla DZISIEJSZEGO treningu to osobna funkcja na później (decyzja Filipa 25.11).
 //   Odrzucony token (401, JWT) przy pierwszej próbie: bez komunikatu, odświeżenie sesji i JEDNO ponowne wczytanie; dopiero druga odmowa to błąd kafla.
-// Kiedy nowy ekran USTĘPUJE staremu (decyzje 13.11 i 25.11): podgląd trenera (?from=trener, do E8), #sponsor (formularz
-// sponsora otwiera stary ekran), #log-list (historia Okienka). ?dzis=stary obsługuje blok DZIS-E0 1.
+// Kiedy nowy ekran USTĘPUJE staremu (decyzje 13.11 i 25.11): #sponsor (formularz sponsora otwiera stary ekran), #log-list (historia Okienka).
+// ?dzis=stary obsługuje blok DZIS-E0 1 (ukryte wyjście awaryjne, nigdzie nie linkowane). Od blizna-476 (decyzja Filipa 2.12: nowe Dziś dla wszystkich)
+// NIE ustępuje przy ?from=trener: „Widok zawodnika” w panelu trenera to WŁASNE konto trenera (?from=trener = skąd przyszedł, nie czyje dane),
+// więc trener dostaje nowe Dziś ze swoimi danymi i chipem „← Trener”.
 // TYDZIEŃ (E6a, blizna-376): dane. Tydzień pn–nd w dobie WARSZAWSKIEJ, gotowymi funkcjami sb.js (_tydzienWaw, _dzienWaw); typy biegowe przez
 //   isRunType (lista pod bramką reguł), moduł niczego z tego nie przepisuje. Liczenie regułami starego „Postępu tygodnia” (updateWeekProgress):
 //   zaplanowane = plany tygodnia poza „Odpoczynkiem”; zrobione = większa z liczb: plany „done” albo wpisy (nie więcej niż zaplanowanych);
@@ -135,8 +137,6 @@
   /** Powód, dla którego ta sesja zostaje na starym ekranie, albo "" (nowy ekran). */
   function ustepuje() {
     try {
-      var p = new URLSearchParams(w.location.search || "");
-      if (p.get("from") === "trener") return "trener";
       var h = String(w.location.hash || "");
       if (h === "#sponsor") return "sponsor";
       if (h === "#log-list") return "historia";
@@ -408,7 +408,6 @@
       '<div class="dn-menu" data-dn="menu" role="menu" hidden><div class="dn-menu-kto" data-dn="email"></div>' +
       '<button type="button" role="menuitem" data-dn="m-profil">Mój profil</button><button type="button" role="menuitem" data-dn="m-dzwieki">Dźwięki</button>' +
       '<a role="menuitem" href="gra.html">BiegaMy: Wyzwanie</a><a role="menuitem" class="dn-menu-cichy" href="o-nas.html">O nas</a><a role="menuitem" class="dn-menu-cichy" href="terms.html">Regulamin</a><a role="menuitem" class="dn-menu-cichy" href="privacy.html">Polityka prywatności</a>' +
-      '<a role="menuitem" class="dn-menu-cichy" href="zawodnik.html?dzis=stary">Poprzedni wygląd Dziś</a>' +   // od 1.12 zamiast linku „stare Dziś ›” pod kaflami (D-B paczka 1, blizna-434); do zdjęcia ok. 15.12
       '<button type="button" role="menuitem" class="dn-menu-wyloguj" data-dn="m-wyloguj">Wyloguj się</button></div>' +
       '<div class="dn-zd" data-dn="zdarzenie" hidden></div>' +
       '<div class="dn-kafle">' + kafle + "</div>";

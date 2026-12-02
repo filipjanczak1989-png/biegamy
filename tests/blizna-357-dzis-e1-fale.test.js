@@ -215,10 +215,10 @@ test('(6) błędy: kafel z „Spróbuj ponownie” i jedno zgłoszenie etapu; br
   assert.match(bezKlienta.kafel('trening').innerHTML, /data-dn="ponow"/); assert.deepEqual(plain(bezKlienta.wpisy).map((x) => x.message), ['klient']);
 });
 
-test('(7) kto nie pyta wcale: podgląd trenera, brak sesji; konto bez wiersza zawodnika wraca na stary ekran; spóźniona odpowiedź nie nadpisuje nowszej', async () => {
+test('(7) kto nie pyta wcale: brak sesji (podgląd trenera od blizna-476 pyta jak każde konto); konto bez wiersza zawodnika wraca na stary ekran; spóźniona odpowiedź nie nadpisuje nowszej', async () => {
   const trener = strona({ search: '?from=trener' });
   trener.B.start(); await trener.doKonca();
-  assert.equal(trener.zapytania.length, 0, 'podgląd trenera zostaje na starym ekranie, nowe Dziś nie pyta');
+  assert.ok(trener.zapytania.length > 0, 'od blizna-476 „Widok zawodnika” trenera (własne konto) dostaje nowe Dziś i pyta jak każde konto');
   const bezSesji = strona({ sesja: null });
   bezSesji.B.start(); await bezSesji.doKonca();
   assert.equal(bezSesji.zapytania.length, 0); assert.deepEqual(bezSesji.wpisy, []);

@@ -117,7 +117,7 @@ test('(4) pas działań przeżywa ponowne wczytanie kafla; błąd treningu i pod
   s.pas.innerHTML = ''; s.B.wczytaj(true); await s.tik();
   assert.equal(s.pas.innerHTML, pierwszy, 'po przerysowaniu kafla pas wraca (nie polegamy na pamięci poprzedniego HTML)');
   const trener = strona({ stan: 'aktywne', search: '?from=trener' }); trener.B.start(); await trener.tik();
-  assert.equal(trener.pas.innerHTML, ''); assert.equal(trener.korzen.innerHTML, '');
+  assert.notEqual(trener.korzen.innerHTML, '', 'od blizna-476 podgląd trenera (własne konto) ma nowe Dziś');
   for (const sel of MODUL.match(/[^"{}]*\.dn-(bol|cich[ye]|dzialania)[^{]*\{/g)) for (const jeden of sel.replace(/\{$/, '').split(',')) assert.match(jeden.trim(), /^#dzis-nowy /, 'selektor poza nowym Dziś: ' + jeden);
   assert.match(MODUL, /#dzis-nowy \.dn-cichy\{min-height:44px/); assert.match(MODUL, /#dzis-nowy \.dn-bol-akcje button\{[^}]*min-height:44px/);
 });

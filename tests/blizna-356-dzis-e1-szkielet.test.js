@@ -56,7 +56,7 @@ test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolej
   assert.ok(fs.existsSync(path.join(KORZEN, 'nutrition.html')));
   assert.deepEqual([...h.matchAll(/data-sekcja="([a-z]+)"/g)].map((m) => m[1]), ['cwiczenia', 'msgs']);
   assert.doesNotMatch(h, /dn-stare|stare Dziś ›/, 'od blizna-434 linku pod kaflami nie ma');
-  assert.match(h, /<a role="menuitem" class="dn-menu-cichy" href="zawodnik\.html\?dzis=stary">Poprzedni wygląd Dziś<\/a><button type="button" role="menuitem" class="dn-menu-wyloguj"/, '…jest w menu konta, nad „Wyloguj się”');
+  assert.doesNotMatch(h, /Poprzedni wygląd Dziś|href="zawodnik\.html\?dzis=stary"/, 'od blizna-476 (nowe Dziś dla wszystkich) bez linku do starego ekranu; ?dzis=stary zostaje tylko jako ukryte wyjście awaryjne w bloku DZIS-E0');
   assert.match(h, /<button type="button" class="dn-zapytaj" data-dn="okienko" aria-haspopup="dialog"><svg [^>]*aria-hidden="true">.*?<\/svg><span>Zapytaj<\/span><\/button>/, 'Okienko = pigułka z napisem, nie sama ikona');
   assert.doesNotMatch(h, /okienko-64\.webp/, 'chmurka Okienka wycofana: myliła się z Czatem');
   assert.match(h, /aria-label="Powiadomienia"/);
@@ -94,8 +94,11 @@ test('(2) nagłówek: data z lokalnego zegara, imię i licznik dzwonka z tego, c
   assert.match(xss.korzen.innerHTML, /data-dn="powitanie">Cześć, &lt;b&gt;x&lt;\/b&gt;&quot;&#39;&amp;<\/h1>/);
 });
 
-test('(3) zasady: podgląd trenera, #sponsor i historia Okienka zostają na starym ekranie; bez przełącznika nic; stop() cofa wszystko', () => {
-  for (const [o, powod] of [[{ search: '?from=trener' }, 'trener'], [{ search: '?role=athlete&from=trener' }, 'trener'], [{ hash: '#sponsor' }, 'sponsor'], [{ hash: '#log-list' }, 'historia']]) {
+test('(3) zasady: #sponsor i historia Okienka zostają na starym ekranie (podgląd trenera od blizna-476 już nie); bez przełącznika nic; stop() cofa wszystko', () => {
+  for (const o of [{ search: '?from=trener' }, { search: '?role=athlete&from=trener' }]) {   // od blizna-476: „Widok zawodnika” trenera = własne konto, nowe Dziś
+    const s = strona(o); assert.equal(s.B.ustepuje(), '', o.search); s.B.start(); assert.equal(s.korzen.hidden, false, o.search); assert.notEqual(s.korzen.innerHTML, '', o.search + ': rysuje jak każde konto');
+  }
+  for (const [o, powod] of [[{ hash: '#sponsor' }, 'sponsor'], [{ hash: '#log-list' }, 'historia']]) {
     const s = strona(o);
     assert.equal(s.B.ustepuje(), powod);
     s.B.start();

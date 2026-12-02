@@ -184,7 +184,7 @@ test('(9) „Jak poszło?” w jednym miejscu: pasek pusty, kafel „Ostatni tre
 
 test('(10) „stare Dziś” w menu konta jako „Poprzedni wygląd Dziś”; pod kaflami nic', () => {
   const s = strona(); s.B.start(); const h = s.korzen.innerHTML;
-  assert.match(h, /<a role="menuitem" class="dn-menu-cichy" href="zawodnik\.html\?dzis=stary">Poprzedni wygląd Dziś<\/a>/);
+  assert.doesNotMatch(h, /Poprzedni wygląd Dziś/, 'od blizna-476 bez linku do starego ekranu (nowe Dziś dla wszystkich)');
   assert.doesNotMatch(h, /dn-stare|stare Dziś ›/);
   assert.doesNotMatch(MODUL, /\.dn-stare\{/, 'styl linku usunięty razem z nim');
   assert.ok(h.endsWith('</section></div>'), 'ostatni element ekranu to kafel listy');

@@ -136,5 +136,5 @@ test('(5) bez trenera: zero zapytań o wiadomości; błąd zapytania nie psuje k
   tr2.odpowiedz(); await o.tik(); assert.match(o.trening.innerHTML, /Zaloguj wynik/); assert.doesNotMatch(o.trening.innerHTML, /dn-rada/);
   m2.odpowiedz(); await o.tik(); assert.match(o.trening.innerHTML, /dn-rada/, 'wiadomość dochodzi później i kafel ją dostaje');
   const trener = strona({ search: '?from=trener' }); trener.B.start(); await trener.doKonca();
-  assert.equal(trener.zapytania.length, 0);
+  assert.ok(trener.zapytania.length > 0, 'od blizna-476 podgląd trenera (własne konto) pyta jak każde konto');
 });

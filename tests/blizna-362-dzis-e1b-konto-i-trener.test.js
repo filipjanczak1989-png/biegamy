@@ -51,8 +51,8 @@ test('(1) avatar obok pola „Zapytaj”: inicjały ze starego paska; menu zamkn
   const h = s.korzen.innerHTML;
   assert.match(h, /<div class="dn-rzad"><button type="button" class="dn-zapytaj"[^>]*>.*?<\/button><button type="button" class="dn-okr dn-awatar" data-dn="konto" aria-haspopup="menu" aria-expanded="false" aria-label="Konto"><span data-dn="inicjaly"><\/span><img data-dn="foto" alt="" hidden><\/button><\/div>/);
   const menu = h.match(/<div class="dn-menu" data-dn="menu" role="menu" hidden>(.*?)<\/div><div class="dn-zd"/)[1];
-  assert.deepEqual([...menu.matchAll(/role="menuitem"[^>]*>([^<]+)</g)].map((m) => m[1]), ['Mój profil', 'Dźwięki', 'BiegaMy: Wyzwanie', 'O nas', 'Regulamin', 'Polityka prywatności', 'Poprzedni wygląd Dziś', 'Wyloguj się']);   // „Poprzedni wygląd Dziś” od blizna-434 (wcześniej link pod kaflami)
-  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['gra.html', 'o-nas.html', 'terms.html', 'privacy.html', 'zawodnik.html?dzis=stary']);   // ostatni adres: tylko nowe Dziś (stare menu go nie ma, bo samo jest starym Dziś)
+  assert.deepEqual([...menu.matchAll(/role="menuitem"[^>]*>([^<]+)</g)].map((m) => m[1]), ['Mój profil', 'Dźwięki', 'BiegaMy: Wyzwanie', 'O nas', 'Regulamin', 'Polityka prywatności', 'Wyloguj się']);   // od blizna-476 bez „Poprzedni wygląd Dziś” (nowe Dziś dla wszystkich)   // „Poprzedni wygląd Dziś” od blizna-434 (wcześniej link pod kaflami)
+  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['gra.html', 'o-nas.html', 'terms.html', 'privacy.html']);   // od blizna-476 bez zawodnik.html?dzis=stary (nowe Dziś dla wszystkich; parametr zostaje tylko jako ukryte wyjście awaryjne)   // ostatni adres: tylko nowe Dziś (stare menu go nie ma, bo samo jest starym Dziś)
   // to samo, co ma stare menu (kolejność i adresy); gdyby stare menu się zmieniło, ten test każe zajrzeć i tutaj
   const stare = HTML.match(/<div id="av-menu"[\s\S]*?\n    <\/div>\n  <\/div>/)[0];
   assert.deepEqual([...stare.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), ['gra.html', 'o-nas.html', 'terms.html', 'privacy.html']);
@@ -116,7 +116,7 @@ test('(4) chip „← Trener”: tylko gdy stary kod odsłonił swój; dotknięc
   const wczesniej = strona({ chip: 'block' }); wczesniej.B.start();
   assert.equal(wczesniej.cz('trener').hidden, false, 'chip odsłonięty przed startem modułu');
   const podglad = strona({ chip: 'block', search: '?from=trener' }); podglad.B.start();
-  assert.equal(podglad.korzen.innerHTML, '', 'podgląd trenera zostaje na starym ekranie');
+  assert.notEqual(podglad.korzen.innerHTML, '', 'od blizna-476 podgląd trenera (własne konto) ma nowe Dziś'); assert.equal(podglad.cz('trener').hidden, false, 'z chipem „← Trener”');
 });
 
 test('(5) granice: moduł bez własnego wylogowania i bez sprzątania pamięci telefonu; cele dotyku 44 px; style tylko pod #dzis-nowy', () => {

@@ -80,7 +80,7 @@ test('(2) bez WATCH albo ze starszym sb.js (bez stanZProfilu): plakietki nie ma,
   const rzuca = strona({ render: () => { throw new Error('x'); } }); rzuca.B.start(); await rzuca.doKonca();
   assert.equal(rzuca.slot.hidden, true);
   const trener = strona({ search: '?from=trener' }); trener.B.start(); await trener.doKonca();
-  assert.equal(trener.rendery.length, 0, 'podgląd trenera: nowe Dziś ustępuje, plakietki nie rysuje');
+  assert.ok(trener.rendery.length > 0, 'od blizna-476 podgląd trenera (własne konto) ma nowe Dziś z plakietką zegarka');
 });
 
 test('(3) po ↺ na plakietce (stary hak _onWatchSynced) dane Dziś wczytują się od nowa; hak owinięty raz', async () => {

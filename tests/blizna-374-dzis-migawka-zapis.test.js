@@ -54,10 +54,10 @@ test('(3) nieudane zapytanie nie kasuje tego, co już było w telefonie: każde 
   assert.equal(c.zapytania.filter((z) => z.nazwa === 'messages').length, 0, 'budżet bez zmian: bez trenera nie ma zapytania o wiadomość');
 });
 
-test('(4) prywatność po staremu: w podglądzie trenera nic się nie zapisuje; bez sesji nic; migawka innego konta znika; stare części zostają', async () => {
+test('(4) prywatność po staremu: w podglądzie trenera nic się nie zapisuje (od blizna-476 nowe Dziś, ale DzisOffline.widokTrenera dalej blokuje zapis); bez sesji nic; migawka innego konta znika; stare części zostają', async () => {
   const t = strona({ search: '?from=trener' }); t.B.start(); await t.doKonca();
-  assert.equal(t.migawka(), null, 'podgląd trenera nie zostawia niczego w przeglądarce');
-  assert.equal(t.tel.zapisy.length, 0);   // w podglądzie trenera moduł ustępuje, więc nie ma też kadru
+  assert.equal(t.migawka(), null, 'podgląd trenera nie zostawia niczego w przeglądarce (zasada js/dzis-offline.js, także w nowym Dziś od blizna-476)');
+  assert.deepEqual(JSON.parse(JSON.stringify(t.tel.zapisy)), ['dn_kadr'], 'od blizna-476 nowe Dziś rysuje się także w podglądzie trenera: zapisuje tylko wybór kadru nagłówka (bez danych konta), żadnej migawki');
   const bez = strona({ sesja: false }); bez.B.start(); await bez.doKonca();
   assert.deepEqual([...bez.tel.mapa.keys()], ['dn_kadr'], 'bez sesji żadnej migawki; zostaje tylko pamięć kadrów nagłówka (nazwa kadru, żadnych danych konta)');
   const s = strona();

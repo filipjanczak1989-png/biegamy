@@ -83,8 +83,8 @@ test('(4) bez przycisku w stronie, przy pustym display i w podglądzie trenera: 
   const pusty = strona({ display: '' }); pusty.B.start();
   assert.equal(pusty.pasek.hidden, true, 'pusty display to nie „odsłonięty”: stary kod zawsze ustawia inline-flex albo none');
   const trener = strona({ display: 'inline-flex', search: '?from=trener' }); trener.B.start();
-  assert.equal(trener.korzen.hidden, true, 'podgląd trenera zostaje na starym ekranie, tam działa stary przycisk');
-  assert.equal(trener.korzen.innerHTML, '');
+  assert.equal(trener.korzen.hidden, false, 'od blizna-476 podgląd trenera (własne konto) ma nowe Dziś');
+  assert.notEqual(trener.korzen.innerHTML, '');
 });
 
 test('(5) pasek momentu jest przyciskiem z prawdziwym celem dotyku i stylami tylko pod #dzis-nowy', () => {

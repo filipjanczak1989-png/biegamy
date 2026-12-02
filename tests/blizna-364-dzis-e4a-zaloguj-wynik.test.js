@@ -86,7 +86,7 @@ test('(3) po udanym zapisie (formularz zamknięty) kafle wczytują się od nowa;
   await s.doKonca(); assert.equal(s.zapytania.length, 10);
   const trener = strona({ search: '?from=trener' }); trener.B.start(); await trener.doKonca();
   await trener.w.saveLog(); await trener.doKonca();
-  assert.equal(trener.zapytania.length, 0, 'podgląd trenera: nowe Dziś ustępuje i po zapisie też nie pyta');
+  assert.ok(trener.zapytania.length > 0, 'od blizna-476 podgląd trenera (własne konto): nowe Dziś pyta i po zapisie odświeża jak u każdego');
   const sponsor = strona(); sponsor.B.start(); await sponsor.doKonca();
   sponsor.w.location.hash = '#sponsor';   // ekran ustąpił staremu już po starcie modułu
   await sponsor.w.saveLog(); await sponsor.doKonca();

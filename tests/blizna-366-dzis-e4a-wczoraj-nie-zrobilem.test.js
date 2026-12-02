@@ -81,6 +81,6 @@ test('(3) z aktywnym zgłoszeniem bólu przycisk dalej jest; podgląd trenera go
   const s = strona({ display: 'block', napis: 'Wczoraj nie zrobiłem', bol: 'nieustalony' }); s.B.start(); await s.tik();
   assert.deepEqual(przyciski(s.pas.innerHTML), ['today-nie-zrobilem | Wczoraj nie zrobiłem'], 'niezależny od stanu bólu');
   const trener = strona({ display: 'block', napis: 'Wczoraj nie zrobiłem', search: '?from=trener' }); trener.B.start(); await trener.tik();
-  assert.equal(trener.pas.innerHTML, '');
+  assert.deepEqual(przyciski(trener.pas.innerHTML), ['today-nie-zrobilem | Wczoraj nie zrobiłem'], 'od blizna-476 podgląd trenera (własne konto) ma ten sam pas co każde konto');
   assert.ok(JSON.parse(JSON.stringify(s.B.STARE_PRZYCISKI)).includes('today-nie-zrobilem'));
 });
