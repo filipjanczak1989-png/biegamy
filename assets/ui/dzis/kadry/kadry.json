@@ -1,6 +1,6 @@
 {
   "wersja": 1,
-  "opis": "Kadry dnia do nagłówka nowego Dziś. Plik = <id>-<szerokość>.webp w tym katalogu. pogoda: null = bez warunku, inaczej kadr tylko przy takiej pogodzie. tlo = kolor ramki przed wczytaniem zdjęcia. szeroki (pole opcjonalne) = nazwa pliku szerokiej panoramy bez .webp, tylko do tła za kolumną na komputerze (od 900 px); brak pola = tło z pliku nagłówka. Ta sama nazwa jako szósty element listy KADRY w js/dzis-nowy.mjs. Od 1.12.2026 15:45 (decyzja Filipa, blizna-443) w nagłówku znów zdjęcia; kadry w stylu B leżą w assets/ui/kadry-b/ jako zapas (docs/styl-b-ilustracje.md). kontrast = najgorszy piksel tła pod datą, powitaniem i przyciskami w symulacji nagłówka 390 i 360 px (wymóg: data ≥ 4,5, reszta ≥ 3). Od 1.12.2026 (blizna-454) dochodzą zdjęcia według rozdziału 10 karty stylu (Nano Banana Pro, przegląd każdego kadru w 100%).",
+  "opis": "Kadry dnia do nagłówka nowego Dziś. Plik = <id>-<szerokość>.webp w tym katalogu. pogoda: null = bez warunku, inaczej kadr tylko przy takiej pogodzie. tlo = kolor ramki przed wczytaniem zdjęcia. szeroki (pole opcjonalne) = nazwa pliku szerokiej panoramy bez .webp, tylko do tła za kolumną na komputerze (od 900 px); brak pola = tło z pliku nagłówka. Ta sama nazwa jako szósty element listy KADRY w js/dzis-nowy.mjs. Od 1.12.2026 15:45 (decyzja Filipa, blizna-443) w nagłówku znów zdjęcia; kadry w stylu B leżą w assets/ui/kadry-b/ jako zapas (docs/styl-b-ilustracje.md). kontrast = najgorszy piksel tła pod datą, powitaniem i przyciskami w symulacji nagłówka 390 i 360 px (wymóg: data ≥ 4,5, reszta ≥ 3). Od 1.12.2026 (blizna-454) dochodzą zdjęcia według rozdziału 10 karty stylu (Nano Banana Pro, przegląd każdego kadru w 100%). Od 2.12.2026 (blizna-458) druga partia: osiedle, wał, molo, pola i szosa (wszystkie czyste warianty z planszy, przegląd w 100% przed planszą).",
   "proporcje": "21:9",
   "rozmiary": [
     {
@@ -130,6 +130,71 @@
         "data": 10.41,
         "powitanie": 12.57,
         "przyciski": 15.55
+      }
+    },
+    {
+      "id": "zima-osiedle",
+      "pora_roku": "zima",
+      "pogoda": null,
+      "pora_dnia": "zmrok",
+      "tlo": "#161818",
+      "opis": "osiedle przy placu zabaw o zmroku, brzozy",
+      "kontrast": {
+        "data": 13.37,
+        "powitanie": 17.29,
+        "przyciski": 15.8
+      }
+    },
+    {
+      "id": "zima-wal",
+      "pora_roku": "zima",
+      "pogoda": "snieg",
+      "pora_dnia": "zmrok",
+      "tlo": "#141618",
+      "opis": "wał nad rzeką o zmroku, pada śnieg",
+      "kontrast": {
+        "data": 12.92,
+        "powitanie": 14.33,
+        "przyciski": 16.56
+      }
+    },
+    {
+      "id": "zima-molo",
+      "pora_roku": "zima",
+      "pogoda": "deszcz",
+      "pora_dnia": "zmrok",
+      "tlo": "#19222c",
+      "opis": "molo nad jeziorem o zmroku, mżawka",
+      "kontrast": {
+        "data": 14.52,
+        "powitanie": 16.47,
+        "przyciski": 15.95
+      }
+    },
+    {
+      "id": "zima-pola",
+      "pora_roku": "zima",
+      "pogoda": null,
+      "pora_dnia": "dzien",
+      "tlo": "#242528",
+      "opis": "polna droga wzdłuż topoli, wieś w oddali",
+      "kontrast": {
+        "data": 10.55,
+        "powitanie": 14.29,
+        "przyciski": 15.24
+      }
+    },
+    {
+      "id": "zima-szosa",
+      "pora_roku": "zima",
+      "pogoda": null,
+      "pora_dnia": "dzien",
+      "tlo": "#282b2f",
+      "opis": "wiejska szosa wśród pól we mgle",
+      "kontrast": {
+        "data": 9.76,
+        "powitanie": 11.92,
+        "przyciski": 15.17
       }
     }
   ]

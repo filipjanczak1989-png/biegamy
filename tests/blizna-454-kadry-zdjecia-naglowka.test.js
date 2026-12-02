@@ -45,7 +45,7 @@ test('(2) zasady rozdziału 10: kadr z elementem interfejsu odpada; opis wpadki 
 test('(3) nowe kadry na końcu listy (moduł = kadry.json), nazwy nigdy wcześniej nieużyte, pora i pogoda, kolor tła ciemny (każdy kanał ≤ 96)', () => {
   const modul = Array.from(strona().B.KADRY).map((k) => Array.from(k)), lista = LISTA.kadry.map((k) => [k.id, k.pora_roku, k.pogoda, k.pora_dnia, k.tlo]);
   assert.deepEqual(modul, lista, 'lista w module = kadry.json');
-  assert.deepEqual(lista.slice(-NOWE.length), NOWE);
+  assert.deepEqual(lista.slice(7, 9), NOWE, 'zaraz po siedmiu dawnych zdjęciach (od blizna-458 za nimi druga partia)');
   for (const [id, , , , tlo] of NOWE) {
     assert.ok(!STARE_ADRESY.includes(id), id + ': stary adres (pamięć podręczna telefonu pokazałaby stary plik)'); assert.match(id, /^[a-z]+-[a-z]+$/);
     assert.ok([1, 3, 5].every((i) => parseInt(tlo.slice(i, i + 2), 16) <= 96), id + ': tło ' + tlo);

@@ -146,27 +146,33 @@ latarniami; śnieg płatami, mokry asfalt, mgła.
 **Prompt (co do słowa, po angielsku; po nim jedno zdanie opisu sceny):**
 
 > Documentary winter photograph in a 21:9 panoramic format, shot on a 35 mm lens at eye level, natural overcast light, cool muted
-> desaturated colors, slightly faded like the attached reference photos (match their mood, light, color grading and framing, but show
-> a new place). An ordinary Polish town or park in winter: patches of old snow, wet asphalt, bare trees, light mist. One adult runner
-> (or two) in black winter running clothes (beanie, jacket, tights) at a medium distance, seen from the side or from behind, face not
-> recognizable (turned away, small or in shadow). Never a child. No text, no letters, no numbers, no signs with writing, no logos, no
-> brand marks on clothes or shoes, no watermarks, no frame, no border. COMPOSITION (header of a mobile app: a date and a large greeting
-> are printed over the BOTTOM-LEFT corner and two round buttons over the BOTTOM-RIGHT corner): the runner sits in the middle band,
-> slightly right of center, not in the bottom-left corner; the bottom 30 percent is calm and fairly dark (ground in shadow, path, road)
-> with no bright spots; the scene must still read when the left and right 5 percent are cropped away. Draw only the photograph: no user
-> interface of any kind, no buttons, no arrows, no greeting or date text, no bars, panels or overlays (the app adds them later).
+> desaturated colors, slightly faded like the attached reference photos (match their mood, light, color grading and framing, but show a
+> new place). An ordinary Polish town or park in winter: patches of old snow, wet asphalt, bare trees, light mist. One adult runner (or
+> two) in black winter running clothes (beanie, jacket, tights) at a medium distance, seen from the side or from behind, face not
+> recognizable (turned away, small or in shadow). The clothes are completely plain: no marks, logos, lettering, emblems, badges or
+> strips with text anywhere on the beanie, jacket, gloves or tights (not even a tiny one on the collar, chest, sleeve or hem), and
+> plain shoes with no logo. Never a child. No text, no letters, no numbers, no signs with writing, no logos, no brand marks on clothes
+> or shoes, no watermarks, no frame, no border. COMPOSITION (header of a mobile app: a date and a large greeting are printed over the
+> BOTTOM-LEFT corner and two round buttons over the BOTTOM-RIGHT corner): the runner sits in the middle band, slightly right of center,
+> not in the bottom-left corner; the bottom 30 percent is calm and fairly dark (ground in shadow, path, road) with no bright spots; the
+> scene must still read when the left and right 5 percent are cropped away. Draw only the photograph: no user interface of any kind, no
+> buttons, no arrows, no greeting or date text, no bars, panels or overlays (the app adds them later).
 
 **Zasady:**
 - **Bez interfejsu w obrazie:** opis kompozycji (gdzie aplikacja kładzie datę, powitanie i przyciski) mówi, czego NIE zasłaniać, a nie co narysować.
   1.12.2026 model raz narysował w kadrze napis „BOTTOM-LEFT Hello greeting!” i dwa okrągłe przyciski ze strzałkami; stąd ostatnie zdanie promptu.
   Kadr z przyciskami, napisem powitania, paskiem albo innym elementem interfejsu odpada bez dyskusji (kontrola rogów przed planszą).
 - **Ludzie:** tylko dorośli, twarz nierozpoznawalna (odwrócona, mała, w cieniu); żadnych prawdziwych osób ani znanych miejsc.
-- **Bez napisów i marek:** szyldy, tablice rejestracyjne, logo na ubraniach i butach — rozmyte albo poza kadrem; inaczej kadr odpada.
+- **Bez napisów i marek:** szyldy i tablice rejestracyjne rozmyte albo poza kadrem. Odzież całkowicie gładka: żadnych znaków, logo, napisów,
+  emblematów ani pasków z tekstem; buty bez logo (zdanie „The clothes are completely plain…” w prompcie). 1.12.2026 trzy z sześciu wybranych
+  kadrów miały mimo zakazu „no brand marks” drobne logo albo litery na kurtce (pod kołnierzem, na rękawie, na dole), czwarty czytelną twarz
+  z profilu. Kadr z jakimkolwiek znakiem na odzieży albo butach odpada, choćby miał kilka pikseli.
 - **Pora i pogoda w nazwie i w `kadry.json`:** `zima-<miejsce>` (jeden myślnik, bez cyfr), `pora_dnia` `dzien` albo `zmrok` (zimą zmrok
   od 16:00 do 7:00), `pogoda` `null`, `snieg` albo `deszcz`; świt pokazuje się w ciągu całego dnia, więc zamawiamy dzień albo zmrok.
 - **Eksport i wagi:** 960×411 i 1280×549 WebP, limity 50 / 80 kB (zdjęcia dziś 42–50 / 70–79 kB), kolor `tlo` = ciemny odcień kadru
   (każdy kanał ≤ 96).
 - **Kontrast:** symulacja nagłówka 390 i 360 px (ramka 184 px, `cover`, gradient nagłówka, data, powitanie, przyciski), najgorszy piksel;
   data ≥ 4,5:1, powitanie i przyciski ≥ 3:1; wynik w polu `kontrast` w `kadry.json` (zdjęcia z 1.12: data 9,37–11,69:1).
-- **Warianty:** po 2 na scenę na planszy, w podglądzie nagłówka 390 px obok obecnych zdjęć; wybiera Filip.
+- **Warianty:** po 2 na scenę. Każdy kadr PRZED planszą obejrzany w 100% na pełnej rozdzielczości (biegacz, odzież, buty, auta, szyldy
+  w powiększeniu); na planszę idą tylko czyste, w podglądzie nagłówka 390 px obok obecnych zdjęć; wybiera Filip.
 - **Nazwy nowych kadrów** nie mogą powtarzać starych adresów (pamięć podręczna telefonu pokazałaby stary plik).
