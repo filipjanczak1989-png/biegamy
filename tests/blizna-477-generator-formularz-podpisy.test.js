@@ -102,7 +102,7 @@ test('(6) logika planu bez zmian: generator czyta te same pola i podaje silnikow
   assert.match(uloz, /const km\s+= parseFloat\(document\.getElementById\('gen-fb-km'\)\.value\);/); assert.match(uloz, /poziom\.objetoscTygodniowa = km;/);
   assert.match(uloz, /if \(!\(km > 0\)\) \{[\s\S]{0,160}_genFbBlad\('Podaj też, ile km tygodniowo biegasz teraz/);
   const arg = uloz.slice(uloz.indexOf('window.GeneratorPlanu.uloz({'));
-  assert.deepEqual([...arg.matchAll(/^      ([A-Za-z]+):/gm)].map((m) => m[1]), ['dystans', 'dataStartu', 'dniWTygodniu', 'today', 'poziom', 'celCzasowy', 'bol']);
+  assert.deepEqual([...arg.matchAll(/^      ([A-Za-z]+):/gm)].map((m) => m[1]), ['dystans', 'dataStartu', 'dniWTygodniu', 'today', 'poziom', 'celCzasowy', 'dzisJestWpis', 'bol']);   /* dzisJestWpis: blizna-478 (plan od dziś) */
   assert.match(arg, /dystans: _genDystans,\n\s*dataStartu: data,\n\s*dniWTygodniu: _genDni,/); assert.match(arg, /celCzasowy: _czasZPol\('gen-cel'\),/);
   assert.doesNotMatch(FUNKCJE, /GeneratorPlanu\.uloz|objetoscTygodniowa|_genRaceDate\s*=|_genDni\s*=|_genDystans\s*=/, 'nowe funkcje formularza niczego nie liczą i nie ustawiają danych planu');
   for (const id of ['gen-dystans', 'gen-cel-pola', 'gen-race-input', 'gen-suggest', 'gen-race-linked', 'gen-date-input', 'gen-dni', 'gen-fallback', 'gen-fb-tytul', 'gen-fb-dystans', 'gen-fb-czas-pola', 'gen-fb-km', 'gen-fb-blad', 'gen-blad', 'gen-submit'])

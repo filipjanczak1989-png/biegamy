@@ -2379,12 +2379,19 @@
       };
     }
 
+    /* blizna-478: plan od DZIŚ. Pełne tygodnie dalej zaczynają się w poniedziałek (od liczby tygodni zależą wszystkie ściany wyżej), a dni do
+       niedzieli wypełnia „tydzień 0”: same spokojne biegi. Nie dotyczy planu, który rusza później niż w najbliższy poniedziałek. */
+    var zero = startOdroczony ? { treningi: [], info: null } : tydzienZero({
+      today: wejscie.today, treningi: treningi, tempoE: fmtTempo(tempoStrefy(k.p10, 'E')), dzisJestWpis: wejscie.dzisJestWpis === true });
+
     return {
       ok: true,
       plan: plan,
-      treningi: treningi,
+      treningi: treningi,                           // pełne tygodnie 1..N: z nich powstają jednostki planu i sumy w `plan`
+      tydzienZero: zero.treningi,                   // dni od dziś do niedzieli: TYLKO do kalendarza (numer tygodnia 0), może być puste
       startOdroczony: startOdroczony,
       meta: {
+        tydzienZero: zero.info,                     // { od, biegow, km } albo null
         p10sec: Math.round(k.p10),                  // z czego liczone są STREFY (cel, gdy podany)
         p10sec_forma: Math.round(k.p10Formy),       // co wynika z historii — zostaje dla porównania
         tempaZCelu: wejscie.celCzasowy != null,
@@ -2503,6 +2510,59 @@
      3. „Cel 30:00 przy prognozie 30:00" — patrz komentarz przy `prognoza`.
 
      Reguła: każda liczba w tym zdaniu ma mieć źródło w planie, nie w szablonie. */
+  /* ── blizna-478: TYDZIEŃ 0 ─────────────────────────────────────────────────
+     Plan układany w środę zaczynał się w następny poniedziałek, więc po zapisie „Dziś” dalej mówiło „bez planu”. Decyzja Filipa 2.12.2026:
+     reszta bieżącego tygodnia to „tydzień 0”:
+       • tylko spokojne biegi, w tempie spokojnym planu; bez akcentów i bez wybiegania;
+       • w TE SAME dni tygodnia, w które biega się w 1. tygodniu planu, i tylko w dni, które zostały do niedzieli;
+       • długość = NAJKRÓTSZY spokojny bieg z 1. tygodnia (żadnej nowej liczby);
+       • gdy dziś jest już wpis treningu, zaczynamy od jutra;
+       • pozostałe dni to „Odpoczynek”, jak w planie, żeby kalendarz i Dziś miały wpis na każdy dzień.
+     Wynik: { treningi: [...], info: { od, biegow, km } | null }. Numer tygodnia 0: do kalendarza idą, jednostkami planu nie są.
+     Silnik oddaje je w OSOBNYM polu wyniku (`tydzienZero`), a `treningi` zostają pełnymi tygodniami 1..N: od tej listy liczą się sumy planu
+     i jej pilnują kontrole własne silnika. Gdy dziś jest poniedziałek i jest już wpis, plan zostaje bez zmian: poniedziałkowa jednostka
+     trafia na dzień, w którym bieg się odbył, jak każdy inny dzień z planem i wpisem. */
+  function tydzienZero(o) {
+    var pusto = { treningi: [], info: null };
+    var tr = (o && o.treningi) || [];
+    if (!tr.length || !o.today) return pusto;
+    var idxDzis = dzienIdx(o.today), idxPlan = dzienIdx(tr[0].date);
+    if (idxPlan - idxDzis > 7) return pusto;                       // plan nie rusza w najbliższy poniedziałek
+    var od = idxDzis + (o.dzisJestWpis === true ? 1 : 0);
+    if (!(od < idxPlan)) return pusto;                             // dziś poniedziałek (albo niedziela z wpisem): nie ma czego wypełniać
+    var dniBiegowe = {}, kmMin = null, wolne = null;
+    tr.forEach(function (w) {
+      if (w.week_number !== 1) return;
+      if (w.workout_type === 'Odpoczynek') { if (!wolne) wolne = w; return; }
+      dniBiegowe[w.day_of_week] = true;
+      if (w.workout_type === 'Bieg spokojny' && w.target_distance_km > 0 && (kmMin === null || w.target_distance_km < kmMin)) kmMin = w.target_distance_km;
+    });
+    if (kmMin === null) return pusto;                              // 1. tydzień bez spokojnego biegu: długości nie zgadujemy
+    var out = [], biegow = 0;
+    for (var i = od; i < idxPlan; i++) {
+      var dow = dzienTygodnia(i);
+      if (dniBiegowe[dow]) {
+        biegow++;
+        out.push({ date: isoZIdx(i), day_of_week: dow, week_number: 0, workout_type: 'Bieg spokojny', title: null,
+          description: 'Spokojny bieg na wejście w plan. Pełne tygodnie zaczynają się w poniedziałek.',
+          target_distance_km: kmMin, target_pace: o.tempoE ? o.tempoE + '/km' : null });
+      } else {
+        out.push({ date: isoZIdx(i), day_of_week: dow, week_number: 0, workout_type: 'Odpoczynek', title: null,
+          description: wolne ? wolne.description : 'Wolne.', target_distance_km: null, target_pace: null });
+      }
+    }
+    if (!biegow) return pusto;                                     // zostały same dni wolne: nie dokładamy pustego tygodnia
+    return { treningi: out, info: { od: out[0].date, biegow: biegow, km: Math.round(biegow * kmMin * 10) / 10 } };
+  }
+
+  /* blizna-478: tempo celu mówimy w dystansie użytkownika („4:24/km na 5 km”), nie w równoważniku na 10 km, którego nikt nie biegł. */
+  var CEL_NA_DYSTANSIE = { '5k': 'na 5 km', '10k': 'na 10 km', 'half': 'w półmaratonie', 'marathon': 'w maratonie' };
+  function tempoCeluZdanie(we) {
+    var d = DYSTANSE[we.dystans];
+    if (!d || !(we.celCzasowy > 0) || !CEL_NA_DYSTANSIE[we.dystans]) return 'Tempa liczone z Twojego celu.';
+    return 'Tempa liczone z Twojego celu (' + fmtTempo(we.celCzasowy / d.km) + '/km ' + CEL_NA_DYSTANSIE[we.dystans] + ').';
+  }
+
   function podsumowanie(k, dni, szczyt, prognoza, we) {
     var od = Math.round(k.obecna), doKm = Math.round(szczyt);
     var objetosc = doKm > od
@@ -2527,7 +2587,7 @@
        Wyprowadzenie: .ai/LEKCJE.md #18. */
     var kot = k.kotwica;
     var zrodlo = we.celCzasowy != null
-      ? 'Tempa liczone z Twojego celu (' + fmtTempo(k.p10) + '/km na dziesiątce).'
+      ? tempoCeluZdanie(we)
       : (kot
           ? 'Tempa liczone z Twojego biegu na ' + (Math.round(kot.dystans_km * 10) / 10) +
             ' km (' + fmtTempo(kot.tempo_s) + '/km).'
@@ -2877,6 +2937,8 @@
     _p10ZWyniku: p10ZWyniku,
     _prognozaCzasu: prognozaCzasu,
     _tempoStrefy: tempoStrefy,
+    tydzienZero: tydzienZero,
+    _tempoCeluZdanie: tempoCeluZdanie,
     _fmtTempo: fmtTempo,
     _fmtCzas: fmtCzas,
     _objetosciTygodni: objetosciTygodni,

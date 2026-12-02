@@ -1665,10 +1665,27 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 <style>
 #gen-modal label{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--fg2)!important;font-family:'DM Sans',sans-serif!important;font-weight:600;line-height:1.35}
 #gen-modal .gen-pod{margin:6px 0 0;font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;line-height:1.5}
-#gen-modal .type-pill{min-height:44px;padding:8px 16px;font-size:13px;letter-spacing:0.02em}
+#gen-modal .type-pill{min-height:44px;padding:8px 16px;font-size:14px;letter-spacing:0;font-family:'DM Sans',sans-serif}
 #gen-modal button{min-height:44px}
-#gen-modal input[type=text],#gen-modal input[type=number],#gen-modal input[type=date]{min-height:44px;font-size:16px!important;box-sizing:border-box}
-#gen-modal .czas-et{font-size:12px!important;letter-spacing:0!important}
+#gen-modal input[type=text],#gen-modal input[type=number],#gen-modal input[type=date]{min-height:44px;font-size:16px!important;box-sizing:border-box;font-family:'DM Sans',sans-serif!important}
+#gen-modal .czas-et{font-size:12px!important;letter-spacing:0!important;font-family:'DM Sans',sans-serif!important}
+/* blizna-478: pasek akcji zawsze na dole okna (bez przewijania do przycisku) i krótkie podsumowanie wyniku */
+#gen-modal .gen-pasek{position:sticky;bottom:-24px;z-index:5;display:flex;gap:8px;margin:16px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--border);border-radius:0 0 16px 16px}
+#gen-modal .gen-pasek button{min-height:48px;padding:12px 8px!important;white-space:nowrap;font-family:'DM Sans',sans-serif!important;font-size:14px!important;font-weight:700}
+#gen-modal .gen-liczby{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin-bottom:10px}
+#gen-modal .gen-liczby > div{border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);padding:10px 6px;text-align:center}
+#gen-modal .gen-liczby b{display:block;font:400 24px/1 'Bebas Neue',sans-serif;color:#22c55e;white-space:nowrap}
+/* ekran wyniku: stare etykiety mają styl wpisany w znaczniku (pismo maszynowe 9–11 px); tu je podnosimy do 12 px zwykłym pismem */
+#gen-modal #gen-wynik [style*="DM Mono"]{font-family:'DM Sans',sans-serif!important;letter-spacing:0.02em!important}
+#gen-modal #gen-wynik [style*="font-size:9px"],#gen-modal #gen-wynik [style*="font-size:10px"],#gen-modal #gen-wynik [style*="font-size:11px"]{font-size:12px!important}
+#gen-modal .gen-liczby span{display:block;margin-top:3px;font:12px/1.3 'DM Sans',sans-serif;color:var(--muted)}
+#gen-modal .gen-zero{margin:0 0 10px;font:13px/1.5 'DM Sans',sans-serif;color:var(--fg)}
+#gen-modal details.gen-caly{margin-bottom:14px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+#gen-modal details.gen-caly > summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;list-style:none;font:600 14px/1.3 'DM Sans',sans-serif;color:var(--fg)}
+#gen-modal details.gen-caly > summary::-webkit-details-marker{display:none}
+#gen-modal details.gen-caly[open] > summary span{transform:rotate(90deg)}
+#gen-modal .gen-caly-srodek{padding:4px 12px 12px}
+#gen-modal .gen-zero-dzien{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font:13px/1.4 'DM Sans',sans-serif;color:var(--fg2)}
 #gen-modal .gen-link{display:inline-flex;align-items:center;margin:4px 0 12px;padding:0;border:0;background:none;color:var(--accent);font:600 13px/1.3 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer;text-align:left}
 </style>
 <div id="gen-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;">
@@ -1774,7 +1791,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
            poprawi danych i nie kliknie ponownie. -->
       <div id="gen-blad" style="display:none;margin-bottom:12px;padding:11px 13px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.3);border-radius:10px;font-size:12px;color:#fbbf24;line-height:1.5;"></div>
 
-      <div style="display:flex;gap:8px;">
+      <div class="gen-pasek">
         <button onclick="closeGenModal()" style="flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;">Anuluj</button>
         <button id="gen-submit" onclick="genUlozPlan()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;">Ułóż plan →</button>
       </div>
@@ -5933,8 +5950,11 @@ async function _genZbierzPoziom() {
     km4 += parseFloat(l.distance_km) || 0;
   });
 
+  /* blizna-478: czy DZIŚ jest już wpis treningu (data lokalna). Wtedy „tydzień 0” planu zaczyna się od jutra. */
+  const _dzisK = _genKluczDaty(new Date());
+  const dzisJestWpis = rows.some(function (l) { return l.logged_at && _genKluczDaty(new Date(l.logged_at)) === _dzisK; });
   return { p10sec: kandydaci.length ? null : p10, wyniki: kandydaci, wynik: null,
-           objetoscTygodniowa: km4 > 0 ? km4 / 4 : null };
+           objetoscTygodniowa: km4 > 0 ? km4 / 4 : null, dzisJestWpis: dzisJestWpis };
 }
 
 function _genKluczDaty(d) {   // lokalny klucz YYYY-MM-DD, nie toISOString (cofa o dzień w +tz)
@@ -6034,6 +6054,7 @@ async function genUlozPlan() {
       poziom: poziom,
       // _silnikToSec zwraca null dla pustego pola → puste = jak dotąd, tempa z historii
       celCzasowy: _czasZPol('gen-cel'),
+      dzisJestWpis: poziom.dzisJestWpis === true,   /* blizna-478 */
       /* ⚠️ `opis` idzie STĄD, nie z silnika. Odmieniona nazwa miejsca („ból
          kolana") żyje w `window.BOL.bolCzego` — słownik dopełniaczy ma już dwie
          kopie (sb.js i EF, ta druga świadomie, bo EF nie widzi kodu klienta).
@@ -6397,11 +6418,7 @@ function _genPokazWynik(w) {
   box.innerHTML =
     '<div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.25);border-radius:12px;padding:16px;margin-bottom:12px;">'
     + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#22c55e;font-family:DM Mono,monospace;margin-bottom:8px;">Plan gotowy</div>'
-    + '<div style="display:flex;gap:16px;margin-bottom:12px;">'
-    +   '<div><div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:#22c55e;line-height:1;">' + m.tygodnie + '</div><div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.1em;">TYGODNI</div></div>'
-    +   '<div><div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:#22c55e;line-height:1;">' + p.total_workouts + '</div><div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.1em;">JEDNOSTEK</div></div>'
-    +   '<div><div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:#22c55e;line-height:1;">' + p.total_distance_km + '</div><div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.1em;">KM ŁĄCZNIE</div></div>'
-    + '</div>'
+    + _genPodsumowanieHtml(w)
     + '<div style="font-size:13px;color:var(--fg2);line-height:1.6;">' + esc(p.ai_summary) + '</div>'
     + '</div>'
     /* ── PLAN GOTOWY, ALE ZACZYNA SIĘ PÓŹNIEJ ────────────────────────────────
@@ -6463,12 +6480,13 @@ function _genPokazWynik(w) {
     + esc(p.ai_warnings) + '</div>'
     // PODGLĄD planu PRZED zapisem — ten sam renderer, którego używa panel trenerski.
     // Czysty podgląd: zero przycisków akcji, zero stopki zatwierdzania.
-    + '<div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;">Podgląd planu</div>'
-    + '<div style="max-height:45vh;overflow-y:auto;margin-bottom:14px;padding-right:4px;">'
+    /* blizna-478: cały plan dzień po dniu jest zwinięty; nad nim krótkie podsumowanie, pod nim zawsze widoczny pasek z „Zapisz do kalendarza” */
+    + '<details class="gen-caly"><summary>Zobacz cały plan <span aria-hidden="true">›</span></summary><div class="gen-caly-srodek">'
+    +   _genTydzienZeroHtml(w)
     +   (window.PLANVIEW ? window.PLANVIEW.render(p, w.treningi, { bezOstrzezen: true }) : '')
-    + '</div>'
+    + '</div></details>'
     + '<div id="gen-zapis-status" style="display:none;font-size:11px;font-family:DM Mono,monospace;line-height:1.5;margin-bottom:10px;"></div>'
-    + '<div style="display:flex;gap:8px;">'
+    + '<div class="gen-pasek">'
     +   '<button onclick="_genWrocDoFormularza()" style="flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;">← Zmień</button>'
     +   '<button id="gen-zapisz" onclick="genZapiszPlan()" style="flex:2;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;font-weight:600;">Zapisz do kalendarza</button>'
     + '</div>';
@@ -6490,12 +6508,45 @@ function _genPokazWynik(w) {
    Kolejność jest odwrotna niż w EF: najpierw trainings, potem jednostki planu
    z gotowym calendar_training_id. EF linkuje osobnym UPDATE per trening, co
    z klienta oznaczałoby ~110 round-tripów. */
+/* ── blizna-478: krótkie podsumowanie wyniku i „tydzień 0” ──
+   Liczby wyłącznie z tego, co zwrócił silnik (meta i plan); nic tu nie jest liczone od nowa poza wyborem pierwszej i największej wartości. */
+function _genWszystkieTreningi(w) { return ((w && w.tydzienZero) || []).concat((w && w.treningi) || []); }
+function _genPodsumowanieDane(w) {
+  const m = (w && w.meta) || {}, obj = (m.objetosciTygodni || []).map(Number).filter(function (x) { return x > 0; });
+  const dni = {}; ((w && w.treningi) || []).forEach(function (t) { if (t.week_number === 1 && t.workout_type !== 'Odpoczynek') dni[t.date] = 1; });
+  return { tygodnie: m.tygodnie || null, dni: Object.keys(dni).length || null,
+    kmStart: obj.length ? Math.round(obj[0]) : null, kmSzczyt: obj.length ? Math.round(Math.max.apply(null, obj)) : null, zero: m.tydzienZero || null };
+}
+function _genPodsumowanieHtml(w) {
+  const d = _genPodsumowanieDane(w), esc = window.escapeHtml;
+  const kafel = function (liczba, podpis) { return liczba == null ? '' : '<div><b>' + esc(String(liczba)) + '</b><span>' + podpis + '</span></div>'; };
+  const km = d.kmStart == null ? null : (d.kmSzczyt != null && d.kmSzczyt !== d.kmStart ? d.kmStart + ' → ' + d.kmSzczyt : String(d.kmStart));
+  let html = '<div class="gen-liczby">' + kafel(d.tygodnie, 'tygodni') + kafel(d.dni, 'dni w tygodniu') + kafel(km, 'km w tygodniu') + '</div>';
+  if (d.zero) html += '<p class="gen-zero">Zaczynasz ' + (d.zero.od === _genKluczDaty(new Date()) ? 'dziś' : 'jutro') + ': do niedzieli ' + _genIleBiegow(d.zero.biegow) + ' (' + esc(String(d.zero.km)).replace('.', ',') + ' km). Pełne tygodnie od poniedziałku.</p>';
+  return html;
+}
+function _genIleBiegow(n) { return n === 1 ? '1 spokojny bieg' : (n >= 2 && n <= 4 ? n + ' spokojne biegi' : n + ' spokojnych biegów'); }
+function _genTydzienZeroHtml(w) {
+  const z = (w && w.tydzienZero) || [], esc = window.escapeHtml;
+  if (!z.length) return '';
+  const DNI = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+  return '<div style="font:600 13px/1.4 \'DM Sans\',sans-serif;color:var(--fg);margin:8px 0 2px;">Do niedzieli (przed pierwszym pełnym tygodniem)</div>'
+    + z.map(function (t) {
+        const co = t.workout_type === 'Odpoczynek' ? 'wolne' : 'spokojny bieg ' + esc(String(t.target_distance_km)).replace('.', ',') + ' km' + (t.target_pace ? ' · ' + esc(t.target_pace) : '');
+        return '<div class="gen-zero-dzien"><span>' + DNI[t.day_of_week] + ', ' + esc(t.date.slice(8) + '.' + t.date.slice(5, 7)) + '</span><span>' + co + '</span></div>';
+      }).join('');
+}
+
 async function genZapiszPlan() {
   const w = window._genWynik;
   if (!w || !w.ok || !_athleteId) return;
   const btn = document.getElementById('gen-zapisz');
   const stat = document.getElementById('gen-zapis-status');
   const pokaz = (txt, kolor) => { stat.style.display = 'block'; stat.style.color = kolor || 'var(--muted)'; stat.textContent = txt; };
+  /* blizna-478: do kalendarza idą też dni „tygodnia 0” (od dziś do niedzieli), więc zakres zastępowanych treningów zaczyna się od pierwszego
+     z nich. Jednostki planu (training_plan_workouts) powstają TYLKO z pełnych tygodni: baza nie przyjmuje numeru tygodnia 0. */
+  const wszystkie = _genWszystkieTreningi(w);
+  const odDaty = wszystkie.length && wszystkie[0].date < w.plan.start_date ? wszystkie[0].date : w.plan.start_date;
 
   btn.disabled = true; btn.textContent = 'Zapisuję…';
   try {
@@ -6503,7 +6554,7 @@ async function genZapiszPlan() {
     const { data: istn, error: eIstn } = await sb.from('trainings')
       .select('id,status')
       .eq('athlete_id', _athleteId)
-      .gte('date', w.plan.start_date)
+      .gte('date', odDaty)
       .lte('date', w.plan.end_date);
     if (eIstn) throw new Error('odczyt kalendarza: ' + eIstn.message);
 
@@ -6561,7 +6612,7 @@ async function genZapiszPlan() {
       // 0 wierszy i nie zgłasza niczego. Bez tego odczytu dołożylibyśmy duplikaty.
       const { data: poDel } = await sb.from('trainings')
         .select('id').eq('athlete_id', _athleteId).eq('status', 'planned')
-        .gte('date', w.plan.start_date).lte('date', w.plan.end_date);
+        .gte('date', odDaty).lte('date', w.plan.end_date);
       if ((poDel || []).length) {
         await sb.from('training_plans').delete().eq('id', plan.id);
         throw new Error('stare treningi nie zostały usunięte (' + poDel.length + ') — przerywam, żeby nie zdublować kalendarza');
@@ -6569,7 +6620,7 @@ async function genZapiszPlan() {
     }
 
     // ── 3. Treningi do kalendarza ──
-    const doKalendarza = w.treningi.map(t => ({
+    const doKalendarza = wszystkie.map(t => ({
       athlete_id: _athleteId,
       coach_id: null,
       date: t.date,
