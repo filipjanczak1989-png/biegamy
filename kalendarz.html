@@ -509,6 +509,19 @@ html.kal-b #mobile-view .kal-szk{display:block;height:12px;width:70%;margin:4px 
 html.kal-b #mobile-view .kal-w--ghost .dn-w-ile b,html.kal-b #mobile-view .kal-w--empty-future .dn-w-co{color:#8f8c97}
 html.kal-b #mobile-view .kal-w--empty-cta .dn-w-co{color:#ff7a45}html.kal-b #mobile-view .kal-ok{color:#34d17f}
 html.kal-b #mobile-view .kal-tp{cursor:default}
+/* ── KALENDARZ B · K3 (blizna-487, 3.12.2026): miesiąc z kierunku A — siatka pełnych komórek, kropka stanu na stałym miejscu, dziś w obwódce,
+   legenda; komórka ≥ 44 px przy 360 (marginesy 8, odstęp 3); karta na tokenach kafla Dziś. ── */
+html.kal-b #tiles-grid{padding:0 8px calc(env(safe-area-inset-bottom,0px) + 96px)!important}html.kal-b #tiles-month-progress{margin:0 8px 6px!important}
+html.kal-b .kal-mies{padding:12px 8px;border:1px solid #232329;border-radius:18px;background:#0f0f13}
+html.kal-b .kal-m-tyg,html.kal-b .kal-m-siatka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+html.kal-b .kal-m-tyg{margin:0 0 6px}html.kal-b .kal-m-tyg span{text-align:center;font:500 12px/1.4 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8f8c97}
+html.kal-b .kal-m-d{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:52px;margin:0;padding:9px 0 0;border:0;border-radius:12px;background:#16161b;color:#f5f3ef;font:700 15px/1.2 'DM Sans',sans-serif;-webkit-appearance:none;appearance:none}
+html.kal-b button.kal-m-d{cursor:pointer}html.kal-b button.kal-m-d:active{background:#1d1d24}html.kal-b button.kal-m-d:focus-visible{outline:2px solid #ff7a45;outline-offset:1px}
+html.kal-b .kal-m-d.inny{background:none;color:#4a4752}html.kal-b .kal-m-d.nieznany{opacity:.45}html.kal-b .kal-m-d.dzis{box-shadow:inset 0 0 0 2px #ff7a45}
+html.kal-b .kal-m-k{display:block;width:8px;height:8px;border-radius:50%;font:700 12px/8px sans-serif;text-align:center;color:#ff7a45}
+html.kal-b .kal-m-k.zrob{background:#34d17f}html.kal-b .kal-m-k.trener{background:#ff7a45}html.kal-b .kal-m-k.gen{background:#7aa2ff}html.kal-b .kal-m-k.wlasny{background:#8f8c97}
+html.kal-b .kal-m-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 4px 0;font:400 12px/1.4 'DM Sans',sans-serif;color:#9d99a8}
+html.kal-b .kal-m-leg span{display:inline-flex;align-items:center;gap:6px}html.kal-b .kal-m-leg .kal-m-k{flex:none}
 /* ── BACKGROUND PHOTO ───────────────────────────────────────────────── */
 body::before{
   content:'';
@@ -1049,6 +1062,31 @@ html { scroll-behavior: smooth; }
   <!-- Cytat dnia -->
   <!-- Grid kafelków -->
   <div id="tiles-grid" style="padding:0 12px calc(env(safe-area-inset-bottom,0px) + 80px);"></div>
+  <script>/* blizna-487 (kal-m-start): miesiąc B od pierwszej klatki — siatka bieżącego miesiąca z prawdziwymi datami, bez kropek i kliknięć; tę samą funkcję
+     woła renderTiles (window._kalBMiesiac): przed danymi bez kropek, po danych z kropką na tym samym miejscu, więc nic się nie przesuwa. */
+  (function () { try {
+    var T = ['pn', 'wt', '\u015br', 'cz', 'pt', 'so', 'nd'], MD = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'wrze\u015bnia', 'pa\u017adziernika', 'listopada', 'grudnia'];
+    var NAZ = { zrob: 'zrobione', trener: 'plan trenera', gen: 'z generatora', wlasny: 'twój plan', start: 'start', nieznany: 'niedostępny offline' };
+    var iso = function (y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+    var pusty = function (n) { return '<span class="kal-m-d inny" aria-hidden="true">' + n + '<span class="kal-m-k"></span></span>'; };
+    window._kalBMiesiac = function (y, m, dzis, kropki) {
+      var p = new Date(y, m, 1), start = (p.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), np = new Date(y, m, 0).getDate(), h = '', i, ds, k, dz, r;
+      for (i = 0; i < start; i++) h += pusty(np - start + 1 + i);
+      for (i = 1; i <= n; i++) {
+        ds = iso(y, m, i); k = kropki ? (kropki[ds] || '') : ''; dz = ds === dzis ? ' dzis' : '';
+        if (!kropki) { h += '<span class="kal-m-d' + dz + '">' + i + '<span class="kal-m-k"></span></span>'; continue; }
+        h += '<button type="button" class="kal-m-d' + dz + (k === 'nieznany' ? ' nieznany' : '') + '" onclick="_tileClick(\'' + ds + '\')" aria-label="' + i + ' ' + MD[m] + (NAZ[k] ? ': ' + NAZ[k] : '') + (dz ? ', dziś' : '') + '">'
+          + i + '<span class="kal-m-k' + (k && k !== 'nieznany' ? ' ' + k : '') + '">' + (k === 'start' ? '\u2605' : '') + '</span></button>';
+      }
+      r = (start + n) % 7; for (i = 1; r && i <= 7 - r; i++) h += pusty(i);
+      return '<div class="kal-mies"' + (kropki ? '' : ' aria-busy="true"') + '><div class="kal-m-tyg" aria-hidden="true">' + T.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>'
+        + '<div class="kal-m-siatka">' + h + '</div><p class="kal-m-leg"><span><i class="kal-m-k zrob"></i>zrobione</span><span><i class="kal-m-k trener"></i>plan trenera</span>'
+        + '<span><i class="kal-m-k gen"></i>z generatora</span><span><i class="kal-m-k wlasny"></i>twój plan</span></p></div>';
+    };
+    var h = document.documentElement; if (!h.classList.contains('kal-b') || h.getAttribute('data-kal-widok') !== 'tiles') return;
+    var q = new URLSearchParams(location.search).get('date'), d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : new Date(), t = new Date();
+    document.getElementById('tiles-grid').innerHTML = window._kalBMiesiac(d.getFullYear(), d.getMonth(), iso(t.getFullYear(), t.getMonth(), t.getDate()), null);
+  } catch (e) {} })();</script>
 </div>
 
 <!-- GOAL MODAL -->
@@ -5732,6 +5770,35 @@ function _showDailyQuote() {
   else textEl.textContent = '„' + q.text + '”';
 }
 
+/* blizna-487: nota „Offline — znane dni” (dawniej w środku renderTiles) — ta sama dla kafli trenera i miesiąca B. */
+function _calNotaOffline() {
+  if (!window._calOffline) return '';
+  const zs = (window._calOffline.zakresy || []).slice().sort((a, b) => (a.od < b.od ? -1 : 1));
+  const fmt = (s) => s.slice(8, 10) + '.' + s.slice(5, 7);
+  // zakresy stykające się lub nachodzące → jeden przedział (zwykle pn tygodnia .. dziś+13)
+  const scal = [];
+  zs.forEach(z => { const o = scal[scal.length - 1];
+    const poO = o && DzisOffline.dataLokalna(new Date(+o.do.slice(0, 4), +o.do.slice(5, 7) - 1, +o.do.slice(8, 10) + 1).getTime());
+    if (o && z.od <= poO) { if (z.do > o.do) o.do = z.do; } else scal.push({ od: z.od, do: z.do }); });
+  return '<div style="margin-top:8px;font-size:11px;color:var(--muted);font-family:DM Mono,monospace;">'
+    + (scal.length ? 'Offline — znane dni: ' + scal.map(z => fmt(z.od) + '–' + fmt(z.do)).join(', ') + '. Pozostałe: ' + _CAL_OFFLINE_TXT.toLowerCase().replace('brak połączenia — ', '') + '.'
+         : _CAL_OFFLINE_TXT.replace('ten dzień niedostępny', 'plan niedostępny') + '.') + '</div>';
+}
+/* ── KALENDARZ B · K3 (blizna-487): miesiąc z kierunku A. Kropka dnia: zrobione (wpis albo plan „done”) > ★ start > plan (trener / generator /
+   twój), odpoczynek bez kropki, dzień nieznany offline wyciszony. Przed danymi szkielet (window._kalBMiesiac bez kropek). Trener: kafle jak dotąd. */
+function _kalBM() { return document.documentElement.classList.contains('kal-b') && typeof window._kalBMiesiac === 'function'; }
+function _kalBKropki(y, m) {
+  var o = {}, n = new Date(y, m + 1, 0).getDate();
+  for (var d = 1; d <= n; d++) {
+    var ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    if (_calDzienNieznany(ds)) { o[ds] = 'nieznany'; continue; }
+    var it = trainings[ds] || [], lg = (window._calLogs && window._calLogs[ds]) || [], plan = it.filter(function (t) { return t.type !== 'Odpoczynek'; });
+    if (lg.length || it.some(function (t) { return t.status === 'done'; })) o[ds] = 'zrob';
+    else if (window._raceDays && window._raceDays.some(function (g) { return g.date === ds; })) o[ds] = 'start';
+    else if (plan.length) o[ds] = plan[0]._coachId ? 'trener' : plan[0].plan_source === 'generator' ? 'gen' : 'wlasny';
+  }
+  return o;
+}
 function renderTiles() {
   const grid = document.getElementById('tiles-grid');
   const progressEl = document.getElementById('tiles-month-progress');
@@ -5763,6 +5830,11 @@ function renderTiles() {
 
   // Offset: poniedziałek = 0
   const startDow = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+  if (_kalBM()) {   // blizna-487: miesiąc B (zawodnik); przed danymi szkielet z pierwszej klatki, po danych kropki
+    if (progressEl) progressEl.innerHTML = _calNotaOffline();
+    grid.innerHTML = window._kalBMiesiac(year, month, dateStr(new Date()), window._calDaneGotowe ? _kalBKropki(year, month) : null);
+    return;
+  }
 
   // Progres miesiąca
   const totalDays = lastDay.getDate();
@@ -5784,18 +5856,7 @@ function renderTiles() {
       <div class="tiles-month-bar"><div class="tiles-month-bar-fill" style="width:${pct}%"></div></div>`;
     /* PLAN OFFLINE: siatka miesiąca nie ma miejsca na zdanie w kafelku — nota nad siatką mówi, które dni
        są znane; puste kafelki poza zakresem NIE znaczą „brak treningu". */
-    if (window._calOffline) {
-      const zs = (window._calOffline.zakresy || []).slice().sort((a, b) => (a.od < b.od ? -1 : 1));
-      const fmt = (s) => s.slice(8, 10) + '.' + s.slice(5, 7);
-      // zakresy stykające się lub nachodzące → jeden przedział (zwykle pn tygodnia .. dziś+13)
-      const scal = [];
-      zs.forEach(z => { const o = scal[scal.length - 1];
-        const poO = o && DzisOffline.dataLokalna(new Date(+o.do.slice(0, 4), +o.do.slice(5, 7) - 1, +o.do.slice(8, 10) + 1).getTime());
-        if (o && z.od <= poO) { if (z.do > o.do) o.do = z.do; } else scal.push({ od: z.od, do: z.do }); });
-      progressEl.innerHTML += '<div style="margin-top:8px;font-size:11px;color:var(--muted);font-family:DM Mono,monospace;">'
-        + (scal.length ? 'Offline — znane dni: ' + scal.map(z => fmt(z.od) + '–' + fmt(z.do)).join(', ') + '. Pozostałe: ' + _CAL_OFFLINE_TXT.toLowerCase().replace('brak połączenia — ', '') + '.'
-             : _CAL_OFFLINE_TXT.replace('ten dzień niedostępny', 'plan niedostępny') + '.') + '</div>';
-    }
+    progressEl.innerHTML += _calNotaOffline();   // blizna-487
   }
 
   // Buduj kafelki
