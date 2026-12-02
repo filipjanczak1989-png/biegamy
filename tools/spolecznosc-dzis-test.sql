@@ -26,9 +26,9 @@ declare
   mini text; wersja bigint;
 begin
   if p is null then raise exception 'FAIL 0: brak funkcji spolecznosc_dzis() (bez wdrożenia: SD_Z_MIGRACJA=1)'; end if;
-  /* dwie znane wersje: z 20261237 i z 20261240 (ta sama funkcja plus pole ksztalt przy biegach; pole sprawdza tools/spolecznosc-dzis-ksztalt-test.sh) */
-  if md5(pg_get_functiondef(p)) not in ('9f85444a2bfd2b1371012d2eba981b4e', 'e8f645df048e178d7929403ff488cf7d') then
-    raise exception 'FAIL 0b: tekst funkcji to nie wersja z 20261237 ani z 20261240 (md5 %; przed wdrożeniem: SD_Z_MIGRACJA=1)', md5(pg_get_functiondef(p)); end if;
+  /* trzy znane wersje: z 20261237, z 20261240 (plus pole ksztalt przy biegach; pole sprawdza tools/spolecznosc-dzis-ksztalt-test.sh) i z 20261248 (imię z spolecznosc_imie) */
+  if md5(pg_get_functiondef(p)) not in ('9f85444a2bfd2b1371012d2eba981b4e', 'e8f645df048e178d7929403ff488cf7d', '958af6f2e2e46fa7594ad5a8ca8eaeb5') then
+    raise exception 'FAIL 0b: tekst funkcji to nie wersja z 20261237, 20261240 ani 20261248 (md5 %; przed wdrożeniem: SD_Z_MIGRACJA=1)', md5(pg_get_functiondef(p)); end if;
   n := n + 1;
   select array_agg(id order by created_at), array_agg(user_id order by created_at) into ids, uids
     from (select id, user_id, created_at from public.athletes where user_id is not null order by created_at limit 5) q;
@@ -74,7 +74,8 @@ begin
 
   -- 2. imię i miasto; tylko dozwolone pola; nic z nazwiska, adresu ani prywatnego profilu
   if r1->'biegi'->0->>'imie' <> 'Zuzanna' then raise exception 'FAIL 2a: imię A %', r1->'biegi'->0->>'imie'; end if;
-  if r1->'biegi'->1->>'imie' <> 'Zawodnik' then raise exception 'FAIL 2b: krótkie imię D nie zamienione: %', r1->'biegi'->1->>'imie'; end if;
+  /* zastępnik z jednej funkcji imienia (20261248: Ktoś z BiegaMy; wcześniej Zawodnik) */
+  if r1->'biegi'->1->>'imie' is distinct from public.spolecznosc_imie('Al') then raise exception 'FAIL 2b: krótkie imię D nie zamienione: %', r1->'biegi'->1->>'imie'; end if;
   if r1->'biegi'->0->>'miasto' <> 'Testowo' or jsonb_typeof(r1->'biegi'->1->'miasto') <> 'null' then raise exception 'FAIL 2c: miasta biegów'; end if;
   if (select array_agg(k order by k) from jsonb_object_keys(r1) k) <> array['biegi', 'km', 'miasta', 'od_polnocy', 'odznaka', 'osob'] then raise exception 'FAIL 2d: pola wyniku'; end if;
   if (select array_agg(k order by k) from jsonb_object_keys(r1->'biegi'->0) k where k <> 'ksztalt') <> array['awatar', 'id', 'imie', 'kiedy', 'km', 'miasto', 'rodzaj'] then raise exception 'FAIL 2e: pola biegu'; end if;
@@ -146,7 +147,7 @@ begin
           and ac.earned_at <= now() and ac.badge_id not like 'akcja-%' and ac.badge_id not like 'bieg-%');
   r2 := pg_temp.spol_jako(v_u);
   if r2->'odznaka'->>'odznaka' <> 'akcja-test-k1' or not (r2->'odznaka'->>'akcji')::boolean then raise exception 'FAIL 8a: bez osobistych powinna być odznaka akcji B: %', r2->'odznaka'; end if;
-  if r2->'odznaka'->>'imie' <> 'Zawodnik' then raise exception 'FAIL 8b: adres w imieniu nie zamieniony: %', r2->'odznaka'->>'imie'; end if;
+  if r2->'odznaka'->>'imie' is distinct from public.spolecznosc_imie('ktos@przyklad.test') or r2->'odznaka'->>'imie' ~ '@' then raise exception 'FAIL 8b: adres w imieniu nie zamieniony: %', r2->'odznaka'->>'imie'; end if;
   update public.athletes set is_public = false where id = b;
   r2 := pg_temp.spol_jako(v_u);
   if r2->'odznaka'->>'odznaka' <> 'bieg-test-k1' or not (r2->'odznaka'->>'akcji')::boolean then raise exception 'FAIL 8c: odznaka biegu wirtualnego to odznaka akcji: %', r2->'odznaka'; end if;

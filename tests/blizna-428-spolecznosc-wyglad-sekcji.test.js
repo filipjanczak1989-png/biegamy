@@ -74,9 +74,10 @@ test('(6) tło na komputerze przyciemnione, tylko u dołu, z cieniem pod kolumn�
   assert.ok(TABLICA.includes('#spol-nowa .sp-tlo{display:none}') && TABLICA.includes('@media (prefers-reduced-transparency:reduce){#spol-nowa .sp-tlo{display:none!important}}'));
 });
 
-test('(7) imiona bijących brawo to jeden ciąg tekstu: przecinki nie dostają odstępów układu wiersza', () => {
-  assert.ok(MODUL.includes('var kto = el("span", "sp-kto"); g.appendChild(kto);'));
-  assert.ok(MODUL.includes('if (i) kto.appendChild(d.createTextNode(", ")); kto.appendChild(imie(o.id, o.imie));'), 'imiona i przecinki w środku jednego elementu');
+/* blizna-482: od 2.12 w wierszu braw jest jedno imię i liczba („Ola i 2 inne osoby”), jako jeden tekst w jednym elemencie (bez przecinków między imionami) */
+test('(7) „kto dał brawa” to jeden ciąg tekstu w jednym elemencie: bez odstępów układu wiersza', () => {
+  assert.ok(MODUL.includes('var kto = imieTekst(osoby[0].imie) + (ile > 1 ? " i " + (ile - 1) + " " + odmiana(ile - 1, "inna osoba", "inne osoby", "innych osób") : "");'));
+  assert.ok(MODUL.includes('g.appendChild(el("span", "sp-kto", kto + ":")); g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", za));'), 'imię, liczba i dwukropek w jednym elemencie; dwukropek nie zaczyna drugiej linii');
   assert.doesNotMatch(MODUL, /g\.appendChild\(d\.createTextNode\(", "\)\)/, 'przecinek nie jest osobnym elementem wiersza');
   assert.doesNotMatch(regula(TABLICA, '#spol-nowa .sp-kto'), /display:(flex|grid|inline-flex)/);
 });

@@ -65,8 +65,10 @@ test('(5) stary test kafla nie zależy od żywych odznak i przechodzi na obu wer
   assert.ok(stary.indexOf(usun) < stary.indexOf("insert into public.achievements (athlete_id, badge_id, earned_at) values"), 'przed wstawieniem odznak testowych');
   assert.doesNotMatch(stary, /^\s*commit;/m, 'usunięcie tylko w wycofywanej transakcji');
   const skroty = [...MIG.matchAll(/'([0-9a-f]{32})'/g)].map((m) => m[1]).filter((x, i, a) => a.indexOf(x) === i).sort();
-  const wTescie = /if md5\(pg_get_functiondef\(p\)\) not in \('([0-9a-f]{32})', '([0-9a-f]{32})'\) then/.exec(stary);
-  assert.ok(wTescie, 'stary test zna dwie wersje'); assert.deepEqual([wTescie[1], wTescie[2]].sort(), skroty, 'te same dwie wersje co migracja 20261240');
+  const wTescie = /if md5\(pg_get_functiondef\(p\)\) not in \('([0-9a-f]{32})', '([0-9a-f]{32})', '([0-9a-f]{32})'\) then/.exec(stary);
+  assert.ok(wTescie, 'stary test zna trzy wersje'); assert.deepEqual([wTescie[1], wTescie[2]].sort(), skroty, 'dwie pierwsze to te same wersje co migracja 20261240');
+  /* blizna-482: trzecia to wersja po 20261248 (kafel woła spolecznosc_imie) */
+  assert.ok(czytaj('supabase/migrations/20261248_spolecznosc_dla_ciebie_48h.sql').includes("'" + wTescie[3] + "'"), 'trzecia wersja pochodzi z migracji 20261248');
   assert.match(stary, /jsonb_object_keys\(r1->'biegi'->0\) k where k <> 'ksztalt'\)/, 'nowe pole nie psuje sprawdzenia dawnych pól biegu');
   assert.match(runner, /SD_Z_KSZTALT:-0\}" = "1" \]; then wytnij supabase\/migrations\/20261240_spolecznosc_dzis_ksztalt\.sql; fi/);
 });

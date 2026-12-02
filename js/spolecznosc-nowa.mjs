@@ -251,6 +251,8 @@
     "#spol-nowa .sp-brawo-i{display:block;width:22px;height:22px}" +
     "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent);box-shadow:none;color:var(--bmb-tlo)}" +
     "#spol-nowa .sp-av-b{background:var(--bmb-kreska);font-size:18px}" +
+    "#spol-nowa .sp-dla-b{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:inherit;line-height:inherit;text-align:left;cursor:pointer}" +
+    "#spol-nowa .sp-dla-b .sp-t,#spol-nowa .sp-dla-b .sp-g,#spol-nowa .sp-dla-b .sp-m{display:block}#spol-nowa .sp-dla-b .sp-kto{font-weight:700;color:var(--bmb-mocny)}" +
     "@media (prefers-reduced-motion:no-preference){#spol-nowa .sp-brawo:active .sp-brawo-c{transform:scale(1.1)}}" +
     "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
     "#spol-nowa .sp-szk.k{width:55%}" +
@@ -524,19 +526,41 @@
     var o = opis({ rodzaj: co.rodzaj, typ: co.typ, km: co.km, bieg: co.bieg });
     return o ? o.tekst + (co.rodzaj === "trening" && o.km ? " " + o.km + NBSP + "km" : "") : "";
   }
-  /** Wiersz „Dla Ciebie” z brawami: imiona (do 3; link tylko przy id z bazy), „i N innych”, za co. Tylko autor to dostaje. */
+  /** Wiersz „Dla Ciebie” z brawami (blizna-482, decyzja Filipa 2.12): JEDEN na zdarzenie — najnowsze imię i „i N innych osób: <za co>”. Baza oddaje
+      tylko zdarzenia z NIEPRZECZYTANYM wpisem „brawa” w dzwonku, do 48 h od ostatniego brawa. Cały wiersz to przycisk: dotknięcie oznacza wpis jako
+      przeczytany (znika z karty i z licznika dzwonka) i pokazuje listę osób, przy treningu na arkuszu treningu. Tylko autor to dostaje. */
   function wierszBraw(x) {
-    var osoby = (Array.isArray(x.osoby) ? x.osoby : []).filter(function (o) { return o && typeof o === "object"; }).slice(0, 3);
+    var osoby = (Array.isArray(x.osoby) ? x.osoby : []).filter(function (o) { return o && typeof o === "object"; }).slice(0, 1);
     var ile = Math.max(osoby.length, Math.floor(Number(x.ile)) || 0), za = opisCo(x.co);
-    if (!osoby.length || !za) return null;
-    var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), kolko = el("span", "sp-av sp-av-b", "\uD83D\uDC4F");
-    kolko.setAttribute("aria-hidden", "true"); li.appendChild(kolko);
-    var kto = el("span", "sp-kto"); g.appendChild(kto);   /* jeden element: przecinki bez odstępów układu flex */
-    osoby.forEach(function (o, i) { if (i) kto.appendChild(d.createTextNode(", ")); kto.appendChild(imie(o.id, o.imie)); });
-    if (ile > osoby.length) kto.appendChild(d.createTextNode(" i " + (ile - osoby.length) + " " + odmiana(ile - osoby.length, "inna osoba", "inne osoby", "innych osób")));
-    g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", "brawa: " + za));
-    t.appendChild(g); t.appendChild(el("p", "sp-m", temu(x.kiedy)));
-    li.appendChild(t); return li;
+    if (!osoby.length || !za || typeof x.klucz !== "string" || !x.klucz) return null;
+    var li = el("li", "sp-w sp-w-dla"), b = el("button", "sp-dla-b"), t = el("span", "sp-t"), g = el("span", "sp-g"), kolko = el("span", "sp-av sp-av-b", "\uD83D\uDC4F");
+    b.setAttribute("type", "button"); kolko.setAttribute("aria-hidden", "true"); b.appendChild(kolko);
+    var kto = imieTekst(osoby[0].imie) + (ile > 1 ? " i " + (ile - 1) + " " + odmiana(ile - 1, "inna osoba", "inne osoby", "innych osób") : "");
+    g.appendChild(el("span", "sp-kto", kto + ":")); g.appendChild(d.createTextNode(" ")); g.appendChild(el("span", "bmb-rodzaj", za));   /* dwukropek przy imieniu: przy łamaniu wiersza nie zaczyna drugiej linii */
+    t.appendChild(g); t.appendChild(el("span", "sp-m", temu(x.kiedy)));
+    b.appendChild(t); b.setAttribute("aria-label", kto + ": brawa za " + za + ". Pokaż, kto dał brawa");
+    b.addEventListener("click", function () { dotknijBraw(x, b); });
+    li.appendChild(b); return li;
+  }
+  /** Dotknięcie wiersza braw: wpis w dzwonku przeczytany (zapytanie jak w dzwonku, RLS: tylko własne), wiersz znika od razu, potem arkusz. */
+  function dotknijBraw(x, wroc) {
+    przeczytajBrawa(x.klucz);
+    stan.dla = (stan.dla || []).filter(function (y) { return !(y && y.rodzaj === "brawa" && y.klucz === x.klucz); });
+    if (stan.dobra[stan.zakres]) zapamietaj();
+    rysujDla();
+    var id = x.co && x.co.rodzaj === "trening" && x.klucz.slice(0, 2) === "t:" && RE_UUID.test(x.klucz.slice(2)) ? x.klucz.slice(2) : null;
+    var lista = function () { if (typeof w.bmBrawaOsoby === "function") return w.bmBrawaOsoby(x.klucz, { wroc: wroc }); };
+    try {
+      if (id && typeof w.bmSzczegolTreningu === "function") {
+        Promise.resolve(w.bmSzczegolTreningu(id, { imie: "Ty", brawa: Math.max(0, Math.floor(Number(x.ile)) || 0), wroc: wroc, klucz: x.klucz })).then(function (ok) { if (ok) return lista(); }).catch(function () {});
+      } else Promise.resolve(lista()).catch(function () {});
+    } catch (z) {}
+  }
+  function przeczytajBrawa(klucz) {
+    try {
+      Promise.resolve(stan.sb.from("notifications").update({ read: true }).eq("type", "brawa").eq("klucz", klucz))
+        .then(function () { if (typeof w.checkNotifications === "function") w.checkNotifications(); }, function () {});   /* błąd: wpis wróci przy następnym wczytaniu */
+    } catch (z) {}
   }
   function rysujDla() {
     var c = stan.czesc, wazne = (stan.dla || []).filter(function (x) { return x && typeof x === "object" && isFinite(czasMs(x.kiedy)); });
@@ -669,6 +693,12 @@
     if (stan.wczytano && Date.now() - stan.wczytano < SWIEZE_MS) return Promise.resolve();
     return wczytaj();
   }
+
+  /* blizna-482: dzwonek otwarty = wszystkie wpisy przeczytane → brawa znikają z karty od razu (bez czekania na następne wczytanie). */
+  try { w.addEventListener("bm-powiadomienia-przeczytane", function () {
+    var przed = (stan.dla || []).length; stan.dla = (stan.dla || []).filter(function (y) { return !(y && y.rodzaj === "brawa"); });
+    if (stan.dla.length !== przed && stan.czesc) { if (stan.dobra[stan.zakres]) zapamietaj(); rysujDla(); }
+  }); } catch (z) {}
 
   w.BM_SPOL = { _pasDnia: pasDnia, start: start, zglos: zglos, ETAPY: ETAPY, ILE: ILE, SWIEZE_MS: SWIEZE_MS, opis: opis, temu: temu, etykietaDnia: etykietaDnia, nazwaOdznaki: nazwaOdznaki,
     NAGLOWEK: STYL_B.GRAFIKI + "naglowek.webp", _stan: function () { return stan; } };

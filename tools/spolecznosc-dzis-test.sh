@@ -14,6 +14,8 @@ wytnij() { sed -e '/^begin;$/d' -e '/^commit;$/d' -e '/^notify pgrst/d' "$1"; }
   if [ "${SD_Z_WYCOFANIEM:-0}" = "1" ]; then wytnij supabase/migrations/20261237_WYCOFANIE_spolecznosc_dzis_awatar_odznaki.sql; fi
   # SD_Z_KSZTALT=1 dokłada niewdrożoną migrację 20261240 (pole ksztalt): ten test ma przejść także na nowej wersji funkcji
   if [ "${SD_Z_KSZTALT:-0}" = "1" ]; then wytnij supabase/migrations/20261240_spolecznosc_dzis_ksztalt.sql; fi
+  # SD_Z_DLA48=1 dokłada niewdrożoną migrację 20261248 (kafel woła spolecznosc_imie: Ktoś z BiegaMy); test ma przejść na obu wersjach
+  if [ "${SD_Z_DLA48:-0}" = "1" ]; then wytnij supabase/migrations/20261248_spolecznosc_dla_ciebie_48h.sql; fi
   cat tools/spolecznosc-dzis-test.sql
   echo 'rollback;'; } > "$TMP"
 OUT="$(supabase db query --linked --workdir "${BM_SB_WORKDIR:-$HOME/.cache/sb-audit}" -o json -f "$TMP" 2>&1 || true)"

@@ -170,7 +170,9 @@ test('(4) błąd albo odmowa cofa zmianę: zdanie po polsku; client_errors tylko
   assert.equal(dwa.wpisy.length, 1, 'ten sam etap raz na załadowanie strony');
 });
 
-test('(5) „Dla Ciebie”: autor widzi imiona (do 3, link tylko przy id z bazy), „i N innych”, za co; wszystko jako tekst; bez opisu albo osób wiersza nie ma', async () => {
+/* blizna-482 (decyzja Filipa 2.12): jeden wiersz na zdarzenie z NAJNOWSZYM imieniem i liczbą („Ola i 4 inne osoby: …”); cały wiersz to przycisk (lista osób),
+   więc imię nie jest linkiem. Wcześniej: do 3 imion z linkami. */
+test('(5) „Dla Ciebie”: autor widzi najnowsze imię i „i N innych osób: za co”; wszystko jako tekst; bez opisu albo osób wiersza nie ma', async () => {
   const ZLE = '<img src=x onerror=1>';
   const s = strona([dane([], [
     { rodzaj: 'brawa', klucz: 't:1', kiedy: iso(11), ile: 5, osoby: [{ id: B, imie: 'Ola' }, { id: null, imie: 'Cichy' }, { id: 'nie-uuid', imie: ZLE }, { id: A, imie: 'Czwarta' }], co: { rodzaj: 'trening', typ: 'wybieganie', km: 8.21 } },
@@ -186,13 +188,18 @@ test('(5) „Dla Ciebie”: autor widzi imiona (do 3, link tylko przy id z bazy)
   assert.equal(dla.hidden, false);
   const w = zKlasa(dla, 'sp-w').map((x) => zKlasa(x, 'sp-g')[0].textContent.replace(/\u00a0/g, ' ') + ' | ' + zKlasa(x, 'sp-m')[0].textContent);
   assert.deepEqual(w, [
-    'Ola, Cichy, ' + ZLE + ' i 2 inne osoby brawa: Wybieganie 8,2 km | 1 h temu',
+    'Ola i 4 inne osoby: Wybieganie 8,2 km | 1 h temu',
     'Ola obserwuje Cię | 2 h temu',
-    'Ola brawa: 3 odznaki | 3 h temu',
-    'Ola, Zuzanna brawa: Bieg Próbny ukończony | 4 h temu',
+    'Ola: 3 odznaki | 3 h temu',
+    'Ola i 1 inna osoba: Bieg Próbny ukończony | 4 h temu',
   ], 'najwyżej trzy wiersze braw (czwarty i wadliwe pominięte), razem z obserwacją po czasie');
-  const imiona = zKlasa(zKlasa(dla, 'sp-w')[0], 'sp-imie');
-  assert.deepEqual(imiona.map((x) => [x.tagName, x.getAttribute('href')]), [['A', 'profil.html?id=' + B], ['SPAN', null], ['SPAN', null]], 'link tylko z id profilu publicznego');
+  const w0 = zKlasa(dla, 'sp-w')[0], przycisk = zKlasa(w0, 'sp-dla-b');
+  assert.equal(przycisk.length, 1); assert.equal(przycisk[0].tagName, 'BUTTON'); assert.equal(przycisk[0].getAttribute('type'), 'button');
+  assert.equal(wszystkie(w0).filter((x) => x.tagName === 'A').length, 0, 'w wierszu braw nie ma linków: cały wiersz otwiera listę osób');
+  assert.equal(przycisk[0].getAttribute('aria-label').replace(/ /g, ' '), 'Ola i 4 inne osoby: brawa za Wybieganie 8,2 km. Pokaż, kto dał brawa');
+  const zly = strona([dane([], [{ rodzaj: 'brawa', klucz: 't:1', kiedy: iso(11), ile: 1, osoby: [{ id: null, imie: ZLE }], co: { rodzaj: 'trening', typ: 'Spokojny', km: 6 } }])]);
+  await zly.start(); await plukanie();
+  assert.equal(zKlasa(zKlasa(zly.korzen, 'sp-dla')[0], 'sp-kto')[0].textContent, ZLE + ':', 'imię jako tekst, nie znaczniki');
   for (const x of wszystkie(dla)) assert.ok(x._html == null, 'bez innerHTML w „Dla Ciebie”');
   const sam = strona([dane([z('t:9', { brawa: 1, moje: false })], [{ rodzaj: 'brawa', klucz: 't:1', kiedy: iso(11), ile: 1, osoby: [{ id: B, imie: 'Ola' }], co: null }])]);
   await sam.start(); await plukanie();

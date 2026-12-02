@@ -49,6 +49,7 @@ declare
   bo uuid; bs uuid; nr int; r1 jsonb; r2 jsonb; r3 jsonb; e jsonb; tekst text; t timestamptz; przed timestamptz; pk text; strony int := 0;
   klucze text[] := '{}'; poprz timestamptz; oczek text; nr_s int; g_s int; p oid := to_regprocedure('public.spolecznosc_tablica(timestamptz, text, integer, text)');
   ma_ja boolean := false; ma_ksztalt boolean := false; lg_a uuid; lg_s uuid; kv jsonb;
+  ma_dla48 boolean := false; zast text;
   POLA_TRENING constant text := 'awatar,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,typ';
   POLA_BIEG constant text := 'awatar,bieg,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,slug';
   POLA_ODZNAKI constant text := 'awatar,brawa,id,ile,imie,kiedy,klucz,miasto,moje,odznaki,rodzaj';
@@ -73,6 +74,9 @@ begin
   /* dwie wersje funkcji: sprzed 20261242 (własnych wpisów nie ma) i po niej (własne są, z polem ja = true) */
   ma_ja := position('''ja'',' in pg_get_functiondef('public.spolecznosc_tablica(timestamp with time zone, text, integer, text)'::regprocedure)) > 0;
   /* i wersja po 20261246 (publiczny kształt trasy przy treningu, tylko przy zgodzie autora) */
+  /* 20261248: „dla Ciebie” z nieprzeczytanych wpisów dzwonka (jedno imię na zdarzenie) i zastępnik imienia z funkcji (Zawodnik → Ktoś z BiegaMy) */
+  ma_dla48 := position('n.read is not true' in pg_get_functiondef('public.spolecznosc_tablica(timestamp with time zone, text, integer, text)'::regprocedure)) > 0;
+  zast := public.spolecznosc_imie('Al Bo');
   ma_ksztalt := position('''ksztalt''' in pg_get_functiondef('public.spolecznosc_tablica(timestamp with time zone, text, integer, text)'::regprocedure)) > 0;
   select bg.id into bo from public.akcja_biegi bg join public.akcje ak on ak.slug = bg.akcja_slug
    where bg.status <> 'szkic' and ak.testowa is not true order by bg.dzien_od desc limit 1;
@@ -154,8 +158,8 @@ begin
     if jsonb_array_length(pg_temp.spt_ich(pg_temp.spt_jako(v_u, null, null, 20, 'obserwowani'), v)) is distinct from 0 then raise exception 'FAIL 1e6: własne wpisy w zakresie „obserwowani”'; end if;
   end if;
   if jsonb_array_length(pg_temp.spt_ich(pg_temp.spt_jako(a_u), v, 'trening')) <> 1 then raise exception 'FAIL 1f: dla A trening V (publiczny) powinien być'; end if;
-  if (pg_temp.spt_ich(r1, d, 'trening')->0->>'imie') <> 'Zawodnik' or jsonb_typeof(pg_temp.spt_ich(r1, d, 'trening')->0->'miasto') <> 'null' then raise exception 'FAIL 1g: krótkie imię D albo puste miasto'; end if;
-  if (pg_temp.spt_ich(r1, b, 'trening')->0->>'imie') <> 'Zawodnik' then raise exception 'FAIL 1h: adres w imieniu B nie zamieniony'; end if;
+  if (pg_temp.spt_ich(r1, d, 'trening')->0->>'imie') is distinct from public.spolecznosc_imie('Al Bo') or jsonb_typeof(pg_temp.spt_ich(r1, d, 'trening')->0->'miasto') <> 'null' then raise exception 'FAIL 1g: krótkie imię D albo puste miasto'; end if;
+  if (pg_temp.spt_ich(r1, b, 'trening')->0->>'imie') is distinct from public.spolecznosc_imie('ktos@przyklad.test') or (pg_temp.spt_ich(r1, b, 'trening')->0->>'imie') ~ '@' then raise exception 'FAIL 1h: adres w imieniu B nie zamieniony'; end if;
   r3 := pg_temp.spt_jako(v_u, now() - interval '6 days 22 hours', null, 50);
   if not exists (select 1 from jsonb_array_elements(pg_temp.spt_ich(r3, a, 'trening')) x where (x->>'kiedy')::timestamptz = now() - interval '6 days 23 hours') then
     raise exception 'FAIL 1i: trening sprzed 6 dni 23 h (w oknie 7 dni) nie wrócił na dalszej stronie'; end if;
@@ -374,7 +378,10 @@ begin
   select x into b1 from jsonb_array_elements(r3->'dla_ciebie') x where x->>'rodzaj' = 'brawa' and x->>'klucz' = k_t;
   if b1 is null or (b1->>'ile')::int <> 3 or pg_temp.spt_klucze(b1) <> 'co,ile,kiedy,klucz,osoby,rodzaj' or b1->'co'->>'typ' <> 'Wybieganie' or (b1->'co'->>'km')::numeric <> 8.2 then
     raise exception 'FAIL 13j: brawa w „dla Ciebie” autora: %', b1; end if;
-  if not (b1->'osoby' @> jsonb_build_array(jsonb_build_object('id', v, 'imie', 'Widz'), jsonb_build_object('id', d, 'imie', 'Zawodnik'), jsonb_build_object('imie', 'Cichy')))
+  if ma_dla48 then   -- 20261248: jeden wiersz, najnowsze imię (C, profil prywatny: autor widzi imię, bez id)
+    if jsonb_array_length(b1->'osoby') <> 1 or b1->'osoby'->0->>'imie' is distinct from 'Cichy' or jsonb_typeof(b1->'osoby'->0->'id') <> 'null' then
+      raise exception 'FAIL 13k: najnowsze imię w „dla Ciebie” (20261248): %', b1->'osoby'; end if;
+  elsif not (b1->'osoby' @> jsonb_build_array(jsonb_build_object('id', v, 'imie', 'Widz'), jsonb_build_object('id', d, 'imie', zast), jsonb_build_object('imie', 'Cichy')))
      or exists (select 1 from jsonb_array_elements(b1->'osoby') x where x->>'imie' = 'Cichy' and jsonb_typeof(x->'id') <> 'null') or jsonb_array_length(b1->'osoby') <> 3 then
     raise exception 'FAIL 13k: imiona bijących brawo (id prywatnego ma być puste): %', b1->'osoby'; end if;
   if b1::text ~ '(Testowy|Bo)' then raise exception 'FAIL 13l: nazwisko w brawach'; end if;

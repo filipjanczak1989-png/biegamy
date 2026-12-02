@@ -10673,7 +10673,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = '2db81bb184';
+const SPOL_V = 'dfabae6134';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -11923,6 +11923,7 @@ async function openNotifications() {
       }).join('');
 
       await sb.from('notifications').update({ read: true }).eq('athlete_id', _athleteId).eq('read', false);
+      try { window.dispatchEvent(new Event('bm-powiadomienia-przeczytane')); } catch (e) {}   /* blizna-482: karta „Dla Ciebie” zdejmuje brawa (wspólny stan przeczytane) */
       const dot = document.getElementById('zawodnik-bell-dot');
       if (dot) dot.style.display = 'none';
     }
