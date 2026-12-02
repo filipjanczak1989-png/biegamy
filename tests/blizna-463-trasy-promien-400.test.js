@@ -28,7 +28,7 @@ function swiat({ wpisy = [], trasy = [], odp = () => ({ status: 200, json: [tamI
   const svc = { from(t) { const q = { t, f: [] };
     const l = { select(k) { wybory.push([t, k]); return l; }, eq(k, v) { q.f.push(['eq', k, v]); return l; }, not() { return l; }, lt(k, v) { q.f.push(['lt', k, v]); return l; }, order() { return l; }, limit(n) { q.limit = n; return l; },
       maybeSingle() { return Promise.resolve({ data: { access_token: 'tok', api_key: null }, error: null }); },
-      upsert(w, o) { zapisy.push(['zapis', w.log_id, w.wersja, w.ksztalt_pub == null ? null : 'pub']); return Promise.resolve({ error: null }); },
+      upsert(w, o) { if (t === 'trasy_mapa') return Promise.resolve({ error: null }); zapisy.push(['zapis', w.log_id, w.wersja, w.ksztalt_pub == null ? null : 'pub']); return Promise.resolve({ error: null }); },
       update(w) { return { eq(k, v) { zapisy.push(['zmiana', v, goly(w)]); return Promise.resolve({ error: bladZmiany }); } }; },
       then(a, b) { let dane = t === 'trasy' ? trasy.slice() : wpisy.slice().sort((p, r) => String(r.logged_at).localeCompare(String(p.logged_at)));
         if (t === 'training_logs') { const lt = q.f.find((x) => x[0] === 'lt'); if (lt) dane = dane.filter((x) => x.logged_at < lt[2]); }

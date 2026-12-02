@@ -36,14 +36,20 @@ test('(1) obie wersje: 1.4, ta sama data, lista zmian; wersja angielska dogonił
 test('(2) trasy: kształt każdego treningu z GPS, wersja publiczna tylko po zgodzie i przy profilu publicznym, mapa bez zapisu współrzędnych', () => {
   for (const [t, zdania] of [[TPL, [/od 1 grudnia 2026 z każdego treningu ze śladem GPS zapisujemy kształt trasy/, /bez współrzędnych/, /400–500 m wokół startu i mety/,
     /wyłącznie wtedy, gdy masz profil publiczny i wyrazisz na to osobną zgodę/, /Zgodę cofasz tym samym przełącznikiem w profilu/, /tylko dla Ciebie i Twojego trenera/, /nigdzie ich nie zapisujemy/,
-    /Po cofnięciu zgody wersja publiczna Twoich tras od razu przestaje być pokazywana innym/, /pokazywanie Twoich tras innym osobom/, /razem z kształtami ich tras/]],
+    /Po cofnięciu zgody albo przejściu na profil prywatny linie tras zapisane do pokazania innym na mapie są od razu usuwane/, /zapisane linie od razu usuwamy/, /Uzupełnienie z 2 grudnia 2026/, /linię trasy do pokazania na mapie innym : współrzędne już bez początku i końca trasy|linię trasy do pokazania na mapie innym: współrzędne już bez początku i końca trasy/, /pokazywanie Twoich tras innym osobom/, /razem z kształtami ich tras/]],
   [TEN, [/since 1 December 2026 we store the route shape of every workout that has a GPS track/, /no coordinates/, /400–500 m around the start and the finish/,
     /only if your profile is public and you give separate consent/, /You withdraw the consent with the same switch in your profile/, /only for you and your coach/, /not stored anywhere/,
-    /the public version of your routes immediately stops being shown to others/, /showing your routes to other people/, /together with their route shapes/]]]) for (const z of zdania) assert.match(t, z);
+    /the route lines stored for showing to others on the map are deleted immediately/, /the stored lines are deleted immediately/, /Addition of 2 December 2026/, /route line to be shown to others on the map ?: coordinates already without the beginning and the end of the route/, /showing your routes to other people/, /together with their route shapes/]]]) for (const z of zdania) assert.match(t, z);
   /* stare, nieprawdziwe zdanie z sekcji 2 nie wraca (lista zmian może je opisywać, ale nie w tym brzmieniu) */
   assert.doesNotMatch(TPL, /Ślad GPS z zegarka zapisujemy wyłącznie u uczestników wyprawy, tylko do policzenia/);
   assert.doesNotMatch(TEN, /A GPS track from a watch is stored only for expedition participants, only to count/);
   assert.doesNotMatch(sekcja(PL, 'id="dane"', '<!-- 3 -->'), /wyłącznie u uczestników wyprawy/); assert.doesNotMatch(sekcja(EN, 'What we collect and why', '<!-- 3 -->'), /only for expedition participants/);
+  /* blizna-469: polityka mówi „usuwamy”, więc baza MUSI kasować: wyzwalacz na cofnięcie zgody i na profil prywatny */
+  assert.doesNotMatch(TPL, /od razu przestaje być pokazywana innym/); assert.doesNotMatch(TEN, /immediately stops being shown to others/);
+  const m = czytaj('supabase/migrations/20261244_trasy_mapa.sql');
+  assert.match(m, /create trigger athletes_trasy_mapa_kasuj after update of trasy_publiczne, is_public on public\.athletes/);
+  assert.match(m, /if new\.trasy_publiczne is not true or new\.is_public is not true then\n\s*delete from public\.trasy_mapa where athlete_id = new\.id;/);
+  assert.match(czytaj('supabase/functions/_shared/trasy-mapa-dociagnij.mjs'), /export const DNI = 30,/, 'polityka mówi o ostatnich 30 dniach');
   /* przełącznik w profilu nazywa się tak, jak pisze polityka */
   const profil = czytaj('profil.html');
   assert.ok(profil.includes('Pokazuj moje trasy na mapie innym.')); assert.ok(TPL.includes('„Pokazuj moje trasy na mapie innym”')); assert.ok(TEN.includes('“Pokazuj moje trasy na mapie innym”'));

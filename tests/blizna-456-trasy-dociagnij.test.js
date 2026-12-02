@@ -30,7 +30,7 @@ function swiat({ wpisy = [], gotowe = [], cred = { access_token: 'tok', api_key:
     const l = { select() { return l; }, eq(k, v) { q.f.push(['eq', k, v]); return l; }, not(k, o, v) { q.f.push(['not', k, o, v]); return l; }, lt(k, v) { q.f.push(['lt', k, v]); return l; },
       order(k, o) { q.kolejnosc = [k, o]; return l; }, limit(n) { q.limit = n; return l; },
       maybeSingle() { zapytania.push(q); return Promise.resolve({ data: cred, error: null }); },
-      upsert(w, o) { zapisy.push([t, goly(w), o]); return Promise.resolve({ error: null }); },
+      upsert(w, o) { if (t !== 'trasy_mapa') zapisy.push([t, goly(w), o]); return Promise.resolve({ error: null }); },   /* linia do mapy: blizna-469 */
       update(w) { return { eq(k, v) { zapisy.push([t + ':zmiana', goly(w), [k, v]]); return Promise.resolve({ error: null }); } }; },
       then(a, b) { zapytania.push(q);
         let dane = t === 'trasy' ? gotowe.map((x) => (typeof x === 'string' ? { log_id: x, wersja: 2 } : x)) : wpisy.slice();

@@ -635,12 +635,21 @@ async function wczytajZgodeTras() {
     updateTrasyBtn(res.data.trasy_publiczne);
   } catch (e) { updateTrasyBtn(null); }
 }
+/* blizna-469: po włączeniu zgody serwer dociąga linie do mapy z ostatnich 30 dni (wcześniej nie wolno było ich zapisać). Bez czekania i bez
+   komunikatu: to praca w tle; gdy się nie uda, nowe treningi i tak dostaną linię przy imporcie. */
+async function _trasyMapaDociagnij() {
+  try {
+    var s = await sb.auth.getSession(); var sesja = s && s.data ? s.data.session : null; if (!sesja) return;
+    fetch((window.SB_FN_URL || 'https://afqojgkaveykxbltxzwm.supabase.co/functions/v1') + '/trasy-mapa-dociagnij', { method: 'POST', headers: { 'Authorization': 'Bearer ' + sesja.access_token, 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {});
+  } catch (e) {}
+}
 async function toggleTrasyPubliczne() {
   if (!_myId || _trasyPubliczne === null) return;
   var newVal = !_trasyPubliczne;
   var res = await sb.from('athletes').update({trasy_publiczne: newVal}).eq('id', _myId);
   if (res.error) { showToast('Błąd: ' + res.error.message); return; }
   updateTrasyBtn(newVal);
+  if (newVal) _trasyMapaDociagnij();
   showToast(newVal ? 'Kształt Twoich tras jest teraz widoczny dla innych' : 'Kształt Twoich tras jest teraz ukryty');
 }
 function updateHrPrivacyBtn(hrPublic) {

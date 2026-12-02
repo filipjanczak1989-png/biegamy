@@ -147,6 +147,29 @@ export function zbudujKsztalty({ logId, strumien, czyBieg }) {
   return { ksztalt: koduj(wlasny), ksztalt_pub: pub, dystans_m: Math.round(dlugoscM(odc)), wersja: WERSJA };
 }
 
+/* ── blizna-469: LINIA DO MAPY DLA INNYCH (tabela trasy_mapa, migracja 20261244) ──
+   Współrzędne, ale JUŻ UCIĘTE: ten sam promień i te same reguły co publiczny kształt (tylko bieg, co najmniej 2 km po ucięciu), więc mapa
+   pokazuje dokładnie to, co publiczny rysunek, i nic bliżej startu ani mety. Najwyżej 200 punktów, 5 miejsc po przecinku.
+   Kodowanie jak kształt: odcinki rozdzielone spacją, w odcinku różnice (szerokość, długość) × 100000 od zera. */
+export const MAPA_PUB_PUNKTY = 200, WERSJA_LINII = 1;
+export function liniaPubliczna({ logId, strumien, czyBieg }) {
+  if (!czyBieg) return null;
+  const ll = punktyZeStrumienia(strumien);
+  if (ll.length < 2) return null;
+  const odc = odcinki(doMetrow(ll).map((p, i) => [p[0], p[1], ll[i][0], ll[i][1]]));   // metry do liczenia, stopnie jadą obok
+  if (!odc.length || pudelko(odc).rozp < MIN_ROZPIETOSC_M) return null;
+  const t = przytnij(odc, promienDla(logId));
+  if (!t.length || dlugoscM(t) < MIN_PUB_M) return null;
+  const wynik = uprosc(t, MAPA_PUB_PUNKTY).map((s) => {
+    const out = [];
+    for (const p of s) { const q = [Math.round(p[2] * 1e5), Math.round(p[3] * 1e5)], o = out[out.length - 1]; if (!o || o[0] !== q[0] || o[1] !== q[1]) out.push(q); }
+    return out;
+  }).filter((s) => s.length > 1);
+  return wynik.length ? koduj(wynik) : null;
+}
+/** Linia z bazy → odcinki [[szerokość, długość], …] w stopniach (dla strony i testów). */
+export function liniaNaPunkty(napis) { return dekoduj(napis).map((s) => s.map((p) => [p[0] / 1e5, p[1] / 1e5])); }
+
 /** Flaga TRASY_WLACZONE: tylko dokładnie '1' włącza. */
 export function trasyWlaczone(wartosc) { return wartosc === '1'; }
 
@@ -173,6 +196,10 @@ export async function zapiszTrase(svc, { logId, athleteId, activityId, auth, czy
   if (!k) return { zapisano: false, powod: 'bez trasy' };
   try {
     const { error } = await svc.from('trasy').upsert({ log_id: logId, athlete_id: athleteId, ...k }, { onConflict: 'log_id' });
-    return error ? { zapisano: false, powod: 'zapis ' + (error.code || error.message) } : { zapisano: true };
+    if (error) return { zapisano: false, powod: 'zapis ' + (error.code || error.message) };
+    /* blizna-469: linia do mapy dla innych. Wysyłamy ją zawsze, gdy da się policzyć; o tym, czy WOLNO ją zapisać (zgoda i profil publiczny
+       autora), decyduje baza: bez zgody wyzwalacz po cichu odrzuca wiersz. Błąd tego zapisu nie psuje zapisu kształtu. */
+    try { const linia = liniaPubliczna({ logId, strumien: latlng, czyBieg: !!czyBieg }); if (linia) await svc.from('trasy_mapa').upsert({ log_id: logId, athlete_id: athleteId, linia, wersja: WERSJA_LINII }, { onConflict: 'log_id' }); } catch (e) { /* bez linii do mapy */ }
+    return { zapisano: true };
   } catch (e) { return { zapisano: false, powod: 'zapis wyjątek' }; }
 }

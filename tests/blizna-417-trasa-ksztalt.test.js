@@ -116,7 +116,7 @@ test('(9) kodowanie: dekoduj(koduj(x)) = x dla wielu odcinków i ujemnych różn
 
 test('(10) zapis: pobranie śladu z intervals i upsert do trasy; błędy nie rzucają i nic nie zapisują', async () => {
   const M = await T();
-  const baza = () => { const z = []; return { z, from: (t) => ({ upsert: async (w, o) => { z.push({ t, w, o }); return { error: null }; } }) }; };
+  const baza = () => { const z = []; return { z, from: (t) => ({ upsert: async (w, o) => { if (t !== 'trasy_mapa') z.push({ t, w, o }); return { error: null }; }   /* linia do mapy: blizna-469 */ }) }; };
   const odp = (status, cialo) => async (url, opt) => { odp.url = url; odp.opt = opt; return { ok: status === 200, status, json: async () => cialo }; };
   let b = baza();
   let r = await M.zapiszTrase(b, { logId: 'L1', athleteId: 'A1', activityId: 'i123', auth: 'Bearer x', czyBieg: true, fetchFn: odp(200, [strumien(petla(1500))]) });
