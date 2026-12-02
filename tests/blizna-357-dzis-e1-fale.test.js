@@ -126,7 +126,7 @@ test('(3) kafle z danymi: Ulica z licznikiem i wkładem, Trening na dziś, Ostat
   assert.equal(s.wezel('[data-kafel="ulica"] [data-dn="wklad"]').innerHTML, 'Twój wkład: <b>42 km</b>');
   assert.equal(u.hidden, false); assert.equal('aria-busy' in u._a, false);
   const t = s.kafel('trening').innerHTML;
-  assert.match(t, /<h2 class="dn-etykieta">Trening na dziś<\/h2><div class="dn-kto">od trenera<\/div>/);
+  assert.match(t, /<h2 class="dn-etykieta">Trening na dziś<span class="dn-kto-obok"> · od trenera<\/span><\/h2>/);   // od blizna-475 źródło planu w wierszu etykiety
   assert.match(t, /<div class="dn-plan-g"><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-[123]-96\.webp"[^>]*><span class="dn-typ dn-typ-b">Interwały<\/span><\/div><span class="dn-cel"><span>8,0 km ·<\/span> <span>4:30 \/km<\/span><\/span>/);   // od blizna-389 pigułka nad celem, cel w członach
   assert.match(t, /<p class="dn-tekst">Rozgrzewka 2 km, potem 4 × 1 km\.<\/p>/);
   assert.match(t, /href="kalendarz\.html\?role=athlete">Plan ›/);

@@ -42,7 +42,7 @@ function strona({ cache = undefined, treningi = [{ id: 't1', type: 'Spokojny', d
   return { w, korzen, zapytania, st, tik, B: w.BM_DZIS, trening: wezel('[data-kafel="trening"]') };
 }
 // Od blizna-382 (audyt A2) źródło planu i pogoda stoją w dwóch wierszach. Brzmienie zostało, więc pomocnik składa je z powrotem w jedno zdanie.
-const kto = (html) => [(html.match(/<div class="dn-kto">([^<]*)<\/div>/) || [])[1] || '', ((html.match(/<p class="dn-pog">(.*?)<\/p>/) || [])[1] || '').replace(/<[^>]+>/g, '')].filter(Boolean).join(' · ');
+const kto = (html) => [(html.match(/<span class="dn-kto-obok"> · ([^<]*)<\/span>/) || [])[1]   /* od blizna-475 w wierszu etykiety */ || '', ((html.match(/<p class="dn-pog">(.*?)<\/p>/) || [])[1] || '').replace(/<[^>]+>/g, '')].filter(Boolean).join(' · ');
 
 test('(1) linia z dzisiejszego dnia starego kafla: zakres temperatur i opis z funkcji pogody; doklejona do podtytułu treningu', async () => {
   const B = strona().B, t = (c) => { const s = strona({ cache: c }); return s.B.pogodaTekst(D0); };

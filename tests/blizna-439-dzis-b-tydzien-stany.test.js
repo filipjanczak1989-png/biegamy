@@ -64,14 +64,13 @@ test('(2) tło „Trening na dziś” i pas „Ostatni trening”: wymiary, waga
   }
   const s = strona(); s.B.start(); await s.doKonca();
   const t = s.kafel('trening').innerHTML;
-  assert.match(t, /<div class="dn-dzialania" data-dn="dzialania"><\/div><span class="dn-karta-tlo" aria-hidden="true"><img src="assets\/ui\/dzis\/karty\/trening-720\.webp" srcset="assets\/ui\/dzis\/karty\/trening-720\.webp 720w, assets\/ui\/dzis\/karty\/trening-1080\.webp 1080w" sizes="[^"]+" alt="" decoding="async"><\/span>$/, 'tło na końcu: treść kafla i jej testy zaczynają się nagłówkiem');
+  assert.match(t, /<div class="dn-dzialania" data-dn="dzialania"><\/div>$/, 'tło na końcu: treść kafla i jej testy zaczynają się nagłówkiem');
   for (const [opis, o] of [['bez planu', { trening: [] }], ['dzień wolny', { trening: [plan('w', '2026-11-26', 'Odpoczynek', null)] }], ['plan zrobiony', { trening: [plan('z', '2026-11-26', 'Interwały', 8, 'done')] }]]) {
     const x = strona(o); x.B.start(); await x.doKonca(); assert.doesNotMatch(x.kafel('trening').innerHTML, /dn-karta-tlo/, opis + ': własna ilustracja stanu, bez drugiego obrazka');
   }
-  assert.match(KOD, /"#dzis-nowy \.dn-kafel\[data-kafel=trening\]\{position:relative;isolation:isolate\}"/, 'kafel jest własnym kontekstem warstw');
-  assert.match(KOD, /#dzis-nowy \.dn-karta-tlo\{position:absolute;left:0;right:0;top:0;height:104px;z-index:-1;/, 'tło pod treścią bez ruszania pozycji dzieci (132 → 104 px od blizna-474)');
+  /* od blizna-475 (zwarta karta) bez sceny w tle: ikona rodzaju 64 px obok rodzaju i celu; pliki karty/trening-* zostają w repo, nikt ich nie pobiera */
+  assert.doesNotMatch(KOD, /dn-karta-tlo|karty\/trening|isolation:isolate/, 'kodu sceny nie ma');
   assert.doesNotMatch(KOD, /data-kafel=trening\]>/, 'żadnej reguły na dzieci kafla: .dn-ukryte zostaje position:absolute');
-  assert.match(KOD, /linear-gradient\(90deg,#0f0f13 32%,rgba\(15,15,19,0\) 78%\),linear-gradient\(180deg,#0f0f13 22%/, 'lewa strona i górne 22% czyste pod tekst (kontrast mierzony na planszy)');
   const o = s.kafel('ostatni').innerHTML;
   assert.match(o, /^<div class="dn-pas-karty" aria-hidden="true"><img src="assets\/ui\/dzis\/karty\/ostatni-390\.webp" srcset="assets\/ui\/dzis\/karty\/ostatni-390\.webp 390w, assets\/ui\/dzis\/karty\/ostatni-780\.webp 780w" sizes="[^"]+" width="390" height="78" alt="" loading="lazy" decoding="async"><\/div><div class="dn-gora">/, 'pas NAD treścią: liczby nie leżą na grafice');
   assert.doesNotMatch(s.B.ostatniHtml(null), /dn-pas-karty/, 'pusto: zamiast pasa ilustracja „pierwszy trening”');
@@ -86,8 +85,8 @@ test('(3) „Trening na dziś”: „Twój plan”, chip rodzaju bez ikony (ilus
   assert.equal(pigulki, 0, 'pigułka z ikoną (błyskawica) nie stoi obok ilustracji interwałów'); assert.doesNotMatch(KOD, /renderTypePill/);
   assert.match(KOD, /#dzis-nowy \.dn-typ-b\{[^}]*text-transform:uppercase/);
   const B = s.B, gen = (o) => Object.assign({ id: 'g', type: 'Tempo', distance_km: 6, plan_source: 'generator', coach_id: null, status: 'planned' }, o);
-  assert.match(B.treningHtml([gen({})], ''), /<div class="dn-kto">Twój plan<\/div>/);
-  assert.match(B.treningHtml([], '', 'wolne'), /<div class="dn-kto">Twój plan<\/div>/);
+  assert.match(B.treningHtml([gen({})], ''), /<span class="dn-kto-obok"> · Twój plan<\/span>/);
+  assert.match(B.treningHtml([], '', 'wolne'), /<span class="dn-kto-obok"> · Twój plan<\/span>/);
   assert.doesNotMatch(KOD, /"z generatora"/, 'napis „z generatora” zniknął z modułu');
   assert.match(B.treningHtml([], '', 'brak'), /stany\/bez-planu-96\.webp[^>]*><div><h3 class="dn-tytul">Dziś bez planu<\/h3>/);
   assert.match(B.treningHtml([], '', 'wolne'), /stany\/dzien-wolny-96\.webp[^>]*><div><h3 class="dn-tytul">Dziś wolne<\/h3>/);

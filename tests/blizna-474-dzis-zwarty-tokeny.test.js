@@ -30,7 +30,7 @@ test('(2) odstępy 8: między kartami, pod Zapytaj, pod linią tygodnia, pod nag
   ma(N + '.dn-kafle{display:flex;flex-direction:column;gap:8px}');
   ma(N + '.dn-rzad{display:flex;align-items:center;gap:8px;margin:0 0 8px}');
   ma(N + '.dn-zapytaj{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;');
-  ma(N + '.dn-tydz{margin:-2px 0 8px;');
+  ma(N + '.dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;');   // od blizna-475 pasek tygodnia zamiast linii
   ma(N + '.dn-gora{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 8px}');
   assert.match(px(reguly.find((r) => r.sel === N + '.dn-etykieta').dekl, 'margin'), /^0 0 8px$/);
 });
@@ -39,7 +39,7 @@ test('(3) wnętrze kart 12; elementy dosunięte do krawędzi karty liczą się o
   ma(N + '.dn-kafel{background:#0f0f13;border:1px solid #232329;border-radius:18px;padding:12px}');
   ma(N + '.dn-pas-karty{position:relative;height:56px;margin:-12px -12px 8px;');
   ma(N + '.dn-ul-mur{margin:-14px -12px 8px}');   // góra −14 znosi 14 px pod oknem sceny (blizna-400), boki od wnętrza 12
-  ma(N + '.dn-karta-tlo{position:absolute;left:0;right:0;top:0;height:104px;');
+  /* tło karty (104 px w 474) usunięte w blizna-475: zwarta karta z ikoną 64 px */
   ma(N + '.dn-stan-i{display:block;flex:none;width:64px;height:64px}');
   for (const r of reguly) assert.doesNotMatch(r.dekl, /margin:-16px -16px/, r.sel + ': ujemny margines od dawnego wnętrza 16 px');
 });

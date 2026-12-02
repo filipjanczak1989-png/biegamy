@@ -23,7 +23,7 @@ const { strona, wpis, MODUL } = require('./_dzis-nowy-strona.js');
 const KORZEN = path.join(__dirname, '..');
 const RODZAJE = ['bieg', 'wybieganie', 'interwaly', 'tempo', 'regeneracja', 'start', 'spacer', 'rower', 'silownia', 'plywanie', 'inne'];
 const BIEGOWE = RODZAJE.slice(0, 6);
-const ilu = (h) => [...h.matchAll(/<img class="dn-ilu" src="assets\/ui\/rodzaje\/([a-z]+)-([1-4])-96\.webp" srcset="assets\/ui\/rodzaje\/\1-\2-96\.webp 1x, assets\/ui\/rodzaje\/\1-\2-144\.webp 2x" width="44" height="44" alt="" loading="lazy" decoding="async">/g)].map((m) => m[1] + '-' + m[2]);
+const ilu = (h) => [...h.matchAll(/<img class="dn-ilu" src="assets\/ui\/rodzaje\/([a-z]+)-([1-4])-96\.webp" srcset="assets\/ui\/rodzaje\/\1-\2-96\.webp 1x, assets\/ui\/rodzaje\/\1-\2-144\.webp 2x" width="(?:44|64)" height="(?:44|64)" alt="" loading="lazy" decoding="async">/g)].map((m) => m[1] + '-' + m[2]);
 /** Szerokość i wysokość WebP z nagłówka (VP8, VP8L, VP8X) — bez bibliotek. */
 function wymiaryWebp(b) {
   assert.equal(b.toString('ascii', 0, 4), 'RIFF'); assert.equal(b.toString('ascii', 8, 12), 'WEBP');

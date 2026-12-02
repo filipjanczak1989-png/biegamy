@@ -43,8 +43,8 @@ test('(2) bez planu: kilometry i liczba treningów (od blizna-386, wcześniej �
 
 test('(3) linia nie przesuwa ekranu: miejsce jest w szkielecie od początku, ze stałą wysokością, pod nagłówkiem, przed polem „Zapytaj”', async () => {
   const s = strona({ trening: PLANY, wpisyTyg: WPISY }); s.B.start();
-  assert.match(s.korzen.innerHTML, /<\/header><p class="dn-tydz" data-dn="tydzien-linia"><\/p><div class="dn-rzad">/, 'pusta linia stoi w szkielecie, zanim przyjdą dane');
-  assert.match(MODUL, /#dzis-nowy \.dn-tydz\{margin:-2px 0 8px;min-height:18px;font:500 13px\/18px /, 'jedna linijka tekstu = dokładnie zarezerwowana wysokość (odstępy od blizna-474)');
+  assert.match(s.korzen.innerHTML, /<\/header><button type="button" class="dn-tp" data-dn="tydzien-pasek" disabled><span class="dn-ukryte" data-dn="tydzien-linia"><\/span>/, 'pusta linia stoi w szkielecie, zanim przyjdą dane (od blizna-475 w pasku tygodnia, dla czytnika ekranu)');
+  assert.match(MODUL, /#dzis-nowy \.dn-tp\{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;/, 'od blizna-475 pasek tygodnia ma stałą wysokość 52 px od początku: ekran się nie przesuwa');
   await s.tik(); assert.equal(linia(s), '', 'przed danymi pusto, bez zgadywania');
   await s.doKonca(); assert.match(linia(s), /^Ten tydzień: /);
   const przed = linia(s); s.B.start(); await s.doKonca(); assert.equal(linia(s), przed);
@@ -76,14 +76,14 @@ test('(5) podtytuł kafla treningu po przejściu na plany tygodnia: „od trener
   const KOLUMNY = '.select("id,date,type,distance_km,duration_min,pace,description,status,plan_source,coach_id")';
   const s = strona({ trening: PLANY, wpisyTyg: WPISY }); s.B.start(); await s.doKonca();
   assert.ok(s.zapytania.find((z) => z.nazwa === 'trainings').opis.startsWith(KOLUMNY + '.eq("athlete_id","a-1").gte("date",'), 'plany tygodnia: komplet kolumn, w tym źródło planu i trener');
-  assert.match(s.kafel('trening').innerHTML, /<div class="dn-kto">od trenera/, 'plan z coach_id');
+  assert.match(s.kafel('trening').innerHTML, /<span class="dn-kto-obok"> · od trenera/, 'plan z coach_id');
   const gen = strona({ trening: PLANY.map((p) => Object.assign({}, p, { plan_source: 'generator', coach_id: null })), wpisyTyg: WPISY }); gen.B.start(); await gen.doKonca();
-  assert.match(gen.kafel('trening').innerHTML, /<div class="dn-kto">Twój plan/);
+  assert.match(gen.kafel('trening').innerHTML, /<span class="dn-kto-obok"> · Twój plan/);
   const wlasny = strona({ trening: PLANY.map((p) => Object.assign({}, p, { plan_source: null, coach_id: null })), wpisyTyg: WPISY }); wlasny.B.start(); await wlasny.doKonca();
   assert.doesNotMatch(wlasny.kafel('trening').innerHTML, /od trenera|z generatora|Twój plan/);
   // źródło bierzemy z planu DNIA, nie z pierwszego wiersza tygodnia: poniedziałek od trenera, dziś z generatora
   const mieszany = strona({ trening: PLANY.map((p) => (p.date === '2026-11-26' ? Object.assign({}, p, { plan_source: 'generator', coach_id: null }) : p)), wpisyTyg: WPISY }); mieszany.B.start(); await mieszany.doKonca();
-  assert.match(mieszany.kafel('trening').innerHTML, /<div class="dn-kto">Twój plan/);
+  assert.match(mieszany.kafel('trening').innerHTML, /<span class="dn-kto-obok"> · Twój plan/);
   const stary = strona({ bezTygodnia: true }); stary.B.start(); await stary.doKonca();
   assert.ok(stary.zapytania.find((z) => z.nazwa === 'trainings').opis.startsWith(KOLUMNY + '.eq("athlete_id","a-1").eq("date",'), 'droga zapasowa: te same kolumny');
 });

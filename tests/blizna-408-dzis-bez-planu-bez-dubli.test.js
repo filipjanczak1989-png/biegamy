@@ -45,7 +45,7 @@ test('(2) z trenerem i z planem na dziś: dolny rząd ma tylko cichy „Napisz d
   assert.deepEqual(ciche(s), ['today-bol-btn Coś boli — zgłoś dolegliwość'], '„Coś boli” tylko jako pozycja wyboru');
   assert.match(s.cz('dzialania').innerHTML, /^<div class="dn-ciche"><button type="button" class="dn-cichy dn-tr-wybor" data-dn="trener-wybor"/);
   assert.equal(ile(caly(s), 'Napisz do trenera'), 1);
-  assert.match(s.kafel('trening').innerHTML, /<div class="dn-kto">od trenera<\/div>/, 'źródło planu przy planie zostaje');
+  assert.match(s.kafel('trening').innerHTML, /<span class="dn-kto-obok"> · od trenera<\/span>/, 'źródło planu przy planie zostaje');
 });
 
 test('(3) bez trenera, dziś bez planu: „Ułóż plan”, bez linii „bez planu”, dolny rząd pusty, „Coś boli” w nagłówku', async () => {
@@ -69,7 +69,7 @@ test('(4) reguła planu niewczytana (stan nieznany): neutralne „Dziś bez plan
 
 test('(5) „Dziś wolne” (plan z generatora, dziś bez treningu) zostawia „Twój plan”; pogoda w każdym stanie bez planu zostaje', async () => {
   const B = strona().B;
-  assert.match(B.treningHtml([], 'dziś 3–8 °C, deszcz', 'wolne'), /<div class="dn-kto">Twój plan<\/div>.*<h3 class="dn-tytul">Dziś wolne<\/h3>/);
+  assert.match(B.treningHtml([], 'dziś 3–8 °C, deszcz', 'wolne'), /<span class="dn-kto-obok"> · Twój plan<\/span>.*<h3 class="dn-tytul">Dziś wolne<\/h3>/);
   for (const stan of ['trener', 'generator', null]) {
     const h = B.treningHtml([], 'dziś 3–8 °C, deszcz', stan);
     assert.match(h, /<p class="dn-pog"><span>dziś 3–8 °C,<\/span> <span>deszcz<\/span><\/p><div class="dn-stan"><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/bez-planu-96\.webp"[^>]*><div><h3 class="dn-tytul">Dziś bez planu<\/h3>/, 'pogoda zostaje: ' + stan);
