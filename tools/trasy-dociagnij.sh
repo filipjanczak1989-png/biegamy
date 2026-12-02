@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # T3: dociągnięcie kształtów tras dla JEDNEGO konta, partiami, aż do końca albo do stopu (429 / 401 / błąd). Wznawialne: uruchom ponownie.
 #   TRASY_SEKRET=<sekret funkcji> bash tools/trasy-dociagnij.sh <athlete_id> [limit partii, domyślnie 40] [maks. partii, domyślnie 30]
+# TRASY_TYLKO_STARE=1: tylko trasy zapisane w starszej wersji kształtu (przeliczenie po zmianie promienia ucięcia, blizna-463).
 # Sekret tylko ze zmiennej środowiskowej (nie zapisuj go w pliku ani w historii poleceń). Identyfikator konta zostaje w terminalu.
 # Funkcja robi jedno zapytanie do intervals na sekundę; między partiami skrypt czeka 2 s. Przy 429 kończy i mówi, ile odczekać.
 # Kody wyjścia: 0 gotowe albo wyczerpany limit partii, 1 błąd, 2 złe wywołanie, 3 stop z intervals (429 albo 401).

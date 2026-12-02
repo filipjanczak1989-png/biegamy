@@ -6,8 +6,11 @@
 //   • odpowiedź 429 (limit) albo 401 (wygasłe połączenie) KOŃCZY partię od razu; wynik mówi, ile odczekać;
 //   • wznawialne: bierze tylko treningi bez zapisanego kształtu; kursor `przed` pozwala iść dalej w głąb historii bez ponownego pytania
 //     o treningi, które kształtu mieć nie będą (bieżnia, za krótki ślad);
-//   • kształt liczy i zapisuje TEN SAM kod co import (zapiszTrase z trasa-ksztalt.mjs), więc T3 nie może dać innego kształtu niż T2.
-import { zapiszTrase, naglowekIntervals } from './trasa-ksztalt.mjs';
+//   • kształt liczy i zapisuje TEN SAM kod co import (zapiszTrase z trasa-ksztalt.mjs), więc T3 nie może dać innego kształtu niż T2;
+//   • (blizna-463) trasa zapisana w STARSZEJ wersji kształtu (mniejszy promień ucięcia startu i mety) liczy się jak brak kształtu: jest pytana
+//     i zapisywana od nowa. `tylkoStare` ogranicza partię do takich tras (przeliczenie po zmianie promienia, bez ruszania reszty historii).
+//     Gdy intervals nie ma już śladu takiej trasy, jej wersja publiczna jest KASOWANA (stary, płytszy kształt nie zostaje widoczny).
+import { zapiszTrase, naglowekIntervals, WERSJA } from './trasa-ksztalt.mjs';
 
 export const LIMIT_DOMYSLNY = 40, LIMIT_MAKS = 60, ODSTEP_MS = 1000, STRONA = 400;
 const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,11 +23,11 @@ export function maSlad(w) { return !!w && Array.isArray(w.icu_stream_types) && w
 
 /** Jedna partia dla jednego konta. Nie rzuca. Wynik:
  *  { ok, sprawdzone, zapisane, bez_trasy, bledy: { powód: ile }, zostalo, wiecej, nastepny_przed, stop: null | '429' | '401' | 'brak połączenia', czekaj_s } */
-export async function dociagnijTrasy({ svc, athleteId, limit, przed, fetchFn = globalThis.fetch, czekaj = (ms) => new Promise((ok) => setTimeout(ok, ms)), czyBieg = () => false }) {
+export async function dociagnijTrasy({ svc, athleteId, limit, przed, tylkoStare = false, fetchFn = globalThis.fetch, czekaj = (ms) => new Promise((ok) => setTimeout(ok, ms)), czyBieg = () => false }) {
   const wynik = { ok: false, sprawdzone: 0, zapisane: 0, bez_trasy: 0, bledy: {}, zostalo: 0, wiecej: false, nastepny_przed: null, stop: null, czekaj_s: null };
   if (!svc || !RE_UUID.test(String(athleteId || ''))) return { ...wynik, blad: 'złe konto' };
   const ile = limitPartii(limit);
-  let cred, wpisy, gotowe;
+  let cred, wpisy, gotowe, stare;
   try {
     const c = await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id', athleteId).maybeSingle();
     cred = c && !c.error ? c.data : null;
@@ -34,14 +37,17 @@ export async function dociagnijTrasy({ svc, athleteId, limit, przed, fetchFn = g
     const w = await q.order('logged_at', { ascending: false }).limit(STRONA);
     if (!w || w.error) return { ...wynik, blad: 'odczyt treningów' };
     wpisy = w.data || [];
-    const t = await svc.from('trasy').select('log_id').eq('athlete_id', athleteId).limit(5000);
+    const t = await svc.from('trasy').select('log_id,wersja').eq('athlete_id', athleteId).limit(5000);
     if (!t || t.error) return { ...wynik, blad: 'odczyt tras' };
-    gotowe = new Set((t.data || []).map((x) => x.log_id));
+    /* wersja nieznana albo starsza = do przeliczenia (bezpieczna strona: wolimy zapytać drugi raz, niż zostawić płytsze ucięcie) */
+    const aktualna = (x) => Number.isFinite(Number(x.wersja)) && x.wersja !== null && Number(x.wersja) >= WERSJA;
+    gotowe = new Set((t.data || []).filter(aktualna).map((x) => x.log_id));
+    stare = new Set((t.data || []).filter((x) => !aktualna(x)).map((x) => x.log_id));
   } catch (e) { return { ...wynik, blad: 'odczyt bazy' }; }
   const auth = naglowekIntervals(cred);
   if (!auth) return { ...wynik, ok: true, stop: 'brak połączenia' };
 
-  const kandydaci = wpisy.filter((x) => maSlad(x) && !gotowe.has(x.id));
+  const kandydaci = tylkoStare === true ? wpisy.filter((x) => stare.has(x.id)) : wpisy.filter((x) => (maSlad(x) || stare.has(x.id)) && !gotowe.has(x.id));
   const partia = kandydaci.slice(0, ile);
   wynik.wiecej = wpisy.length >= STRONA;
   let ostatniCzekaj = null;
@@ -59,6 +65,12 @@ export async function dociagnijTrasy({ svc, athleteId, limit, przed, fetchFn = g
     }
     wynik.sprawdzone++; wynik.nastepny_przed = w.logged_at;
     if (r.zapisano) wynik.zapisane++;
+    else if (stare.has(w.id) && (r.powod === 'bez trasy' || r.powod === 'intervals 404')) {
+      /* śladu już nie ma (usunięty w intervals, zmieniony na bieżnię): starej wersji publicznej nie da się przyciąć od nowa, więc znika */
+      let blad = null;
+      try { const u = await svc.from('trasy').update({ ksztalt_pub: null, wersja: WERSJA }).eq('log_id', w.id); blad = u && u.error ? (u.error.code || 'błąd') : null; } catch (e) { blad = 'wyjątek'; }
+      if (blad) wynik.bledy['wygaszenie ' + blad] = (wynik.bledy['wygaszenie ' + blad] || 0) + 1; else wynik.bez_trasy++;
+    }
     else if (r.powod === 'bez trasy') wynik.bez_trasy++;
     else wynik.bledy[r.powod || 'nieznany'] = (wynik.bledy[r.powod || 'nieznany'] || 0) + 1;
   }

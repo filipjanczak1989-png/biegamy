@@ -1,5 +1,5 @@
 // T3: dociągnięcie kształtów tras do starych treningów z zegarka. Uruchamiana RĘCZNIE partiami (tools/trasy-dociagnij.sh), nigdy z przeglądarki.
-// Wejście (POST, JSON): { athlete_id, limit?, przed? }. Jedna partia = jedno konto, najwyżej 60 treningów, jedno zapytanie do intervals na sekundę;
+// Wejście (POST, JSON): { athlete_id, limit?, przed?, tylko_stare? } (tylko_stare: sam przelicznik tras w starszej wersji kształtu, blizna-463). Jedna partia = jedno konto, najwyżej 60 treningów, jedno zapytanie do intervals na sekundę;
 // odpowiedź 429 albo 401 z intervals kończy partię. Logika i jej zasady: ../_shared/trasy-dociagnij.mjs (blizna-456).
 // Dostęp: nagłówek x-trasy-sekret równy sekretowi TRASY_SEKRET; bez ustawionego sekretu funkcja odmawia każdemu. Działa tylko przy TRASY_WLACZONE=1.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     if (!trasyWlaczone(Deno.env.get('TRASY_WLACZONE'))) return J(200, { ok: false, error: 'trasy_wylaczone' });
     const body = await req.json().catch(() => ({}));
     const svc = createClient(SB_URL, SVCKEY);
-    const w = await dociagnijTrasy({ svc, athleteId: body.athlete_id, limit: body.limit, przed: body.przed, czyBieg: isRunType });
+    const w = await dociagnijTrasy({ svc, athleteId: body.athlete_id, limit: body.limit, przed: body.przed, tylkoStare: body.tylko_stare === true, czyBieg: isRunType });
     return J(200, w);
   } catch (e) { return J(500, { ok: false, error: 'wyjatek' }); }
 });

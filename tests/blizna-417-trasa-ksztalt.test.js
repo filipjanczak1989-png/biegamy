@@ -99,13 +99,13 @@ test('(7) w danych nie ma położenia: ta sama trasa przesunięta o ok. 50 km da
   assert.doesNotMatch(JSON.stringify(a), /52\.3|16\.7/, 'ani śladu stopni');
 });
 
-test('(8) R ucięcia: 300–500 m, stałe dla tego samego treningu, rozrzucone między treningami', async () => {
+test('(8) R ucięcia: 400–500 m (blizna-463; do 1.12.2026 było 300–500), stałe dla tego samego treningu, rozrzucone między treningami', async () => {
   const M = await T();
   assert.equal(M.promienDla('a-1'), M.promienDla('a-1'));
   const r = Array.from({ length: 1000 }, (_, i) => M.promienDla('log-' + i));
-  assert.ok(Math.min(...r) >= 300 && Math.max(...r) <= 500);
-  assert.ok(Math.min(...r) < 315 && Math.max(...r) > 485, 'cały przedział w użyciu');
-  assert.ok(new Set(r).size > 150, 'różne wartości: ' + new Set(r).size);
+  assert.ok(Math.min(...r) >= 400 && Math.max(...r) <= 500);
+  assert.ok(Math.min(...r) < 406 && Math.max(...r) > 494, 'cały przedział w użyciu');
+  assert.ok(new Set(r).size > 80, 'różne wartości: ' + new Set(r).size);
 });
 
 test('(9) kodowanie: dekoduj(koduj(x)) = x dla wielu odcinków i ujemnych różnic', async () => {

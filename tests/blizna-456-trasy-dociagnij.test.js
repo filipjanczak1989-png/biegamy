@@ -31,8 +31,9 @@ function swiat({ wpisy = [], gotowe = [], cred = { access_token: 'tok', api_key:
       order(k, o) { q.kolejnosc = [k, o]; return l; }, limit(n) { q.limit = n; return l; },
       maybeSingle() { zapytania.push(q); return Promise.resolve({ data: cred, error: null }); },
       upsert(w, o) { zapisy.push([t, goly(w), o]); return Promise.resolve({ error: null }); },
+      update(w) { return { eq(k, v) { zapisy.push([t + ':zmiana', goly(w), [k, v]]); return Promise.resolve({ error: null }); } }; },
       then(a, b) { zapytania.push(q);
-        let dane = t === 'trasy' ? gotowe.map((x) => ({ log_id: x })) : wpisy.slice();
+        let dane = t === 'trasy' ? gotowe.map((x) => (typeof x === 'string' ? { log_id: x, wersja: 2 } : x)) : wpisy.slice();
         if (t === 'training_logs') { const lt = q.f.find((x) => x[0] === 'lt'); if (lt) dane = dane.filter((x) => x.logged_at < lt[2]); dane = dane.sort((p, r) => String(r.logged_at).localeCompare(String(p.logged_at))).slice(0, q.limit || 1000); }
         return Promise.resolve({ data: dane, error: null }).then(a, b); } };
     return l; } };
@@ -110,10 +111,10 @@ test('(6) funkcja Edge: tylko z sekretem (bez sekretu w środowisku odmawia każ
   assert.match(EF, /const chce = Deno\.env\.get\('TRASY_SEKRET'\);\n\s*const ma = req\.headers\.get\('x-trasy-sekret'\) \|\| '';\n\s*if \(!chce \|\| chce\.length < 24 \|\| ma !== chce\) return J\(401, \{ ok: false, error: 'unauthorized' \}\);/);
   assert.ok(EF.indexOf("return J(401") < EF.indexOf('createClient(SB_URL, SVCKEY)'), 'sekret sprawdzany przed sięgnięciem do bazy');
   assert.match(EF, /if \(!trasyWlaczone\(Deno\.env\.get\('TRASY_WLACZONE'\)\)\) return J\(200, \{ ok: false, error: 'trasy_wylaczone' \}\);/);
-  assert.match(EF, /dociagnijTrasy\(\{ svc, athleteId: body\.athlete_id, limit: body\.limit, przed: body\.przed, czyBieg: isRunType \}\)/);
+  assert.match(EF, /dociagnijTrasy\(\{ svc, athleteId: body\.athlete_id, limit: body\.limit, przed: body\.przed, tylkoStare: body\.tylko_stare === true, czyBieg: isRunType \}\)/);
   assert.doesNotMatch(EF, /Access-Control-Allow-Origin/, 'funkcja nie jest dla przeglądarki');
   assert.doesNotMatch(EF + MODUL, /console\.log\([^)]*(sekret|token|api_key|auth)/i, 'sekret i token nie trafiają do logu');
-  assert.match(MODUL, /import \{ zapiszTrase, naglowekIntervals \} from '\.\/trasa-ksztalt\.mjs';/); assert.doesNotMatch(MODUL, /zbudujKsztalty|koduj\(/, 'kształt liczy wyłącznie kod importu');
+  assert.match(MODUL, /import \{ zapiszTrase, naglowekIntervals, WERSJA \} from '\.\/trasa-ksztalt\.mjs';/); assert.doesNotMatch(MODUL, /zbudujKsztalty|koduj\(/, 'kształt liczy wyłącznie kod importu');
   assert.match(KONFIG, /\[functions\.trasy-dociagnij\]\nverify_jwt = false[^\n]*sekret x-trasy-sekret obowiązkowy/);
 });
 

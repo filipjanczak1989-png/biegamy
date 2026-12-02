@@ -3,7 +3,7 @@
 //   node trasy-dociagnij-json.cjs cialo <athlete_id> <limit> [przed]   → JSON żądania
 //   node trasy-dociagnij-json.cjs wynik  (odpowiedź na wejściu)        → STAN|sprawdzone|zapisane|bez_trasy|zostało|następny_przed|stop|więcej|opis
 // Puste pole to „-” (skrypt czyta pola przez read z separatorem „|”; puste pola by się skleiły). Opis nie zawiera znaku „|”.
-function cialo(konto, limit, przed) { const o = { athlete_id: String(konto || ''), limit: Number(limit) || 40 }; if (przed && przed !== '-') o.przed = String(przed); return JSON.stringify(o); }
+function cialo(konto, limit, przed) { const o = { athlete_id: String(konto || ''), limit: Number(limit) || 40 }; if (przed && przed !== '-') o.przed = String(przed); if (process.env.TRASY_TYLKO_STARE === '1') o.tylko_stare = true; return JSON.stringify(o); }
 function wynik(tekst) {
   let j; try { j = JSON.parse(tekst); } catch (e) { j = null; }
   const czysty = (x) => String(x == null ? '' : x).replace(/[|\r\n]+/g, ' ').trim();

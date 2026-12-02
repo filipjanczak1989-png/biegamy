@@ -5,15 +5,16 @@
 // Wyjście do tabeli trasy (migracja 20261232): dwa napisy z kształtem w pudełku 0–1000 (dłuższy bok = 1000, północ u góry), bez stopni i metrów:
 //   ksztalt     — cały ślad, dla właściciela i jego trenera (mała trasa w „Ostatnim treningu”);
 //   ksztalt_pub — tylko bieg, z ucięciem wokół startu i mety: usuwamy KAŻDY punkt bliżej niż R od startu albo od mety (także gdy trasa wraca
-//                 pod dom w połowie), R = 300 m + 0–200 m stałe dla danego treningu (z id wpisu); po ucięciu co najmniej 2 km, inaczej null.
+//                 pod dom w połowie), R = 400 m + 0–100 m stałe dla danego treningu (z id wpisu); po ucięciu co najmniej 2 km, inaczej null.
+//                 Do 1.12.2026 (wersja 1) R było 300–500 m; decyzja Filipa: nie mniej niż 400 m. Trasy w wersji 1 przelicza dociąganie (T3).
 //                 Pokazanie w Społeczności dopiero ze zgodą (T5) i tylko u profili publicznych; tu tylko liczymy.
 // Dziura w śladzie (skok > 300 m między kolejnymi próbkami, utrata GPS) dzieli kształt na odcinki: bez kreski przez miejsce, którego nie było.
 // Bieżnia i ślad drgający w miejscu (rozpiętość < 100 m) = brak kształtu. Najwyżej 60 punktów na kształt (Douglas–Peucker), ok. 150–250 B.
 // Kodowanie: odcinki rozdzielone spacją; w odcinku różnice x, y jak w polilinii Google (znaki 63–126), od (0,0) na początku każdego odcinka.
-export const WERSJA = 1, PUNKTY_MAKS = 60, MIN_PUB_M = 2000, R_BAZA_M = 300, R_ROZRZUT_M = 200, DZIURA_M = 300, MIN_ROZPIETOSC_M = 100, SKALA = 1000;
+export const WERSJA = 2, PUNKTY_MAKS = 60, MIN_PUB_M = 2000, R_BAZA_M = 400, R_ROZRZUT_M = 100, DZIURA_M = 300, MIN_ROZPIETOSC_M = 100, SKALA = 1000;
 const ZIEMIA_M = 6371000;
 
-/** R ucięcia dla treningu: 300–500 m, zawsze to samo dla tego samego id (FNV-1a), różne dla różnych treningów. */
+/** R ucięcia dla treningu: 400–500 m, zawsze to samo dla tego samego id (FNV-1a), różne dla różnych treningów. */
 export function promienDla(logId) {
   let h = 0x811c9dc5;
   const s = String(logId || '');
