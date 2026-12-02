@@ -66,13 +66,13 @@ test('(4) zgoda wyłączona: przełącznik widać tylko przy profilu publicznym;
   s.api.updatePrivacyBtn(true); assert.equal(s.el['trasy-privacy-row'].style.display, 'none', 'przed odczytem zgody: schowany');
   await s.api.wczytajZgodeTras();
   assert.equal(s.api.stan(), false); assert.equal(s.el['trasy-privacy-row'].style.display, 'block');
-  assert.match(s.el['trasy-privacy-btn'].innerHTML, /Kształt tras ukryty/);
+  assert.match(s.el['trasy-privacy-btn'].innerHTML, /Trasy na mapie ukryte/);   // od blizna-466 napis „na mapie”
   assert.deepEqual(goly(s.zapytania[0]), { t: 'athletes', filtry: [['id', 'konto-1']], select: 'trasy_publiczne' });
   s.api.updatePrivacyBtn(false); assert.equal(s.el['trasy-privacy-row'].style.display, 'none', 'profil prywatny: zgoda nie ma znaczenia, przełącznik schowany');
   s.api.updatePrivacyBtn(true); assert.equal(s.el['trasy-privacy-row'].style.display, 'block');
   await s.api.toggleTrasyPubliczne();
   assert.deepEqual(goly(s.zapytania[1]), { t: 'athletes', filtry: [['id', 'konto-1']], update: { trasy_publiczne: true } });
-  assert.equal(s.api.stan(), true); assert.match(s.el['trasy-privacy-btn'].innerHTML, /Kształt tras widoczny/);
+  assert.equal(s.api.stan(), true); assert.match(s.el['trasy-privacy-btn'].innerHTML, /Trasy na mapie widoczne/);   // od blizna-466
   assert.deepEqual(goly(s.tosty), ['Kształt Twoich tras jest teraz widoczny dla innych']);
   await s.api.toggleTrasyPubliczne();
   assert.deepEqual(goly(s.zapytania[2].update), { trasy_publiczne: false }); assert.equal(s.api.stan(), false);
@@ -83,13 +83,13 @@ test('(5) profil prywatny przy odczycie: zgoda wczytana, ale przełącznik schow
   const s = strona(() => ({ data: { trasy_publiczne: true }, error: null }));
   s.api.updatePrivacyBtn(false); await s.api.wczytajZgodeTras();
   assert.equal(s.api.stan(), true); assert.equal(s.el['trasy-privacy-row'].style.display, 'none');
-  s.api.updatePrivacyBtn(true); assert.equal(s.el['trasy-privacy-row'].style.display, 'block'); assert.match(s.el['trasy-privacy-btn'].innerHTML, /widoczny/);
+  s.api.updatePrivacyBtn(true); assert.equal(s.el['trasy-privacy-row'].style.display, 'block'); assert.match(s.el['trasy-privacy-btn'].innerHTML, /widoczne/);   // od blizna-466 „Trasy na mapie widoczne”
 });
 
 test('(6) błąd zapisu: stan i napis zostają, użytkownik widzi komunikat; bez konta nic nie idzie do bazy', async () => {
   const s = strona((q) => (q.update ? { error: { message: 'odmowa' } } : { data: { trasy_publiczne: false }, error: null }));
   s.api.updatePrivacyBtn(true); await s.api.wczytajZgodeTras(); await s.api.toggleTrasyPubliczne();
-  assert.equal(s.api.stan(), false); assert.match(s.el['trasy-privacy-btn'].innerHTML, /ukryty/); assert.deepEqual(goly(s.tosty), ['Błąd: odmowa']);
+  assert.equal(s.api.stan(), false); assert.match(s.el['trasy-privacy-btn'].innerHTML, /ukryte/); /* od blizna-466 */ assert.deepEqual(goly(s.tosty), ['Błąd: odmowa']);
   const przed = s.zapytania.length; s.api.bezKonta(); await s.api.toggleTrasyPubliczne(); await s.api.wczytajZgodeTras();
   assert.equal(s.zapytania.length, przed);
 });
