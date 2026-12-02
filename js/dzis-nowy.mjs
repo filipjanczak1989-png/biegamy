@@ -120,7 +120,12 @@
   function korzen() { return d.getElementById("dzis-nowy"); }
   function html() { return d.documentElement; }
   function wlaczone() { return html().classList.contains("dzis-nowy"); }
-  function naDzis() { var s = w._currentSection; return !s || s === "home"; }
+  /** Przed pierwszym showSection() sekcję mówi adres: ?tab=social z innej strony to nie Dziś (blizna-483: nowe Dziś nie przykrywa Społeczności). */
+  function naDzis() {
+    var s = w._currentSection;
+    if (!s) { try { var t = new URLSearchParams(w.location.search).get("tab"); return !t || t === "home"; } catch (e) { return true; } }
+    return s === "home";
+  }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /** client_errors, kind 'dzis-nowy': sam etap, każdy raz na załadowanie strony, adres bez parametrów. Nigdy nie rzuca. */
@@ -568,6 +573,7 @@
     var k = korzen(), aktywny = wlaczone() && !ustepuje() && !wstrzymane, widac = aktywny && naDzis();
     html().classList[aktywny ? "add" : "remove"]("dzis-gotowy");
     html().classList[widac ? "add" : "remove"]("dzis-na-dzis");
+    html().classList.remove("dzis-czeka");   // blizna-483: rama z bloku DZIS-E0 1 kończy się tu (szkielet albo stary ekran)
     if (k) k.hidden = !widac;
     if (!widac) menuKonta(false);
     if (widac) odswiezNaglowek();
@@ -2138,7 +2144,7 @@
   /** Powrót do starego ekranu: korzeń ukryty, stare Dziś odsłonięte. */
   function stop() {
     var k = korzen(); if (k) k.hidden = true;
-    html().classList.remove("dzis-gotowy"); html().classList.remove("dzis-na-dzis");
+    html().classList.remove("dzis-gotowy"); html().classList.remove("dzis-na-dzis"); html().classList.remove("dzis-czeka");
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,

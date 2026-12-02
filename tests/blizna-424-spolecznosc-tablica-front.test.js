@@ -111,7 +111,7 @@ test('(1) loader: SPOL_V = skrót modułu; adres tylko w loaderze; wywołania ty
   assert.ok(BLOK.includes("el.src = 'js/spolecznosc-nowa.mjs?v=' + SPOL_V;"));
   assert.doesNotMatch(ZAW, /<script[^>]*spolecznosc-nowa/, 'bez znacznika <script> (ładowanie tylko z loadera)');
   const wywolania = [...ZAW.matchAll(/_spolAktywnosc\(\)/g)].map((m) => ZAW.slice(Math.max(0, m.index - 120), m.index + 16));
-  const poza = wywolania.filter((x) => !/function _spolAktywnosc\(\)/.test(x));
+  const poza = wywolania.filter((x) => !/function _spolAktywnosc\(\)|_spolCzekaDzisN\+\+; _spolAktywnosc\(\)/.test(x));   // blizna-483: ponowienie w środku funkcji (czekanie na moduł Dziś) to nie wejście
   assert.equal(poza.length, 3, 'wywołania: ' + poza.length);
   assert.ok(poza.some((x) => x.includes("getElementById('section-social').style.display = 'block';")), 'showSection(\'social\')');
   assert.ok(poza.some((x) => x.includes("if (tab==='feed') _spolAktywnosc()")), 'zakładka Aktywność');
@@ -120,12 +120,21 @@ test('(1) loader: SPOL_V = skrót modułu; adres tylko w loaderze; wywołania ty
   assert.doesNotMatch(czytaj('sw.js'), /spolecznosc-nowa/, 'bez precache (jak dzis-nowy.mjs)');
 });
 
-test('(2) loader: bez nowego Dziś, bez BM_DZIS, ?spol=stara albo bez konta = stara Aktywność, bez modułu', () => {
-  for (const [opis, o] of [['bez klasy', { klasy: [] }], ['bez BM_DZIS', { bezDzis: true }], ['?spol=stara', { search: '?spol=stara' }]]) {
+test('(2) loader: bez nowego Dziś, ?spol=stara albo bez konta = stara Aktywność, bez modułu; bez BM_DZIS przy nowym Dziś (od blizna-483) najpierw czeka 5 s w stylu B', () => {
+  for (const [opis, o] of [['bez klasy', { klasy: [] }], ['bez klasy i bez BM_DZIS', { klasy: [], bezDzis: true }], ['?spol=stara', { search: '?spol=stara' }]]) {
     const l = loader(o); l.f.aktywnosc();
     assert.deepEqual(l.stare, [false], opis + ': stara Aktywność'); assert.equal(l.skrypty.length, 0, opis + ': bez modułu');
     assert.equal(l.n.hidden, true); assert.equal(l.s.style.display, '');
   }
+  const cz = loader({ bezDzis: true }); cz.f.aktywnosc(); cz.f.aktywnosc();
+  assert.equal(cz.stare.length + cz.skrypty.length, 0, 'bez BM_DZIS przy html.dzis-nowy: ani stara Aktywność, ani moduł tablicy, tylko czekanie');
+  assert.equal(cz.timery.length, 1, 'jedno ponowienie naraz'); assert.equal(cz.timery[0].ms, 100);
+  assert.equal(cz.n.hidden, false, 'czekanie w stylu B'); assert.equal(cz.s.style.display, 'none', 'stara Aktywność schowana');
+  cz.win.BM_DZIS = { km: () => '1,0' }; cz.timery[0].fn();
+  assert.equal(cz.skrypty.length, 1, 'moduł Dziś doszedł → tablica jak zwykle'); assert.equal(cz.stare.length, 0);
+  const nie = loader({ bezDzis: true }); nie.f.aktywnosc();
+  for (let i = 0; i < 60 && nie.stare.length === 0; i++) nie.timery[nie.timery.length - 1].fn();
+  assert.equal(nie.timery.length, 50, '50 ponowień co 100 ms = 5 s'); assert.deepEqual(nie.stare, [false], 'po 5 s bez modułu Dziś: stara Aktywność'); assert.equal(nie.skrypty.length, 0);
   const l = loader({ bezKonta: true }); l.f.aktywnosc();
   assert.equal(l.stare.length + l.skrypty.length, 0, 'bez konta: nic (deep link zawoła jeszcze raz po zalogowaniu)');
 });

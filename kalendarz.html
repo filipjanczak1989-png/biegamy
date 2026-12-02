@@ -19,6 +19,20 @@
 <title>BiegaMy — Kalendarz</title>
 <link rel="stylesheet" href="theme.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!-- blizna-483 (Filip 2.12: „pierwsza klatka = właściwy szkielet”): rola i widok planu znane przed pierwszym malowaniem — ta sama reguła co _calView niżej
+     (zawodnik: zapamiętany widok, „classic” i brak → tydzień; trener: zapamiętany albo tabela). setView() przestawia atrybut przy każdej zmianie widoku. -->
+<script>(function () { try { var h = document.documentElement, r = new URLSearchParams(location.search).get('role') || 'athlete', v = null;
+  try { v = localStorage.getItem('calendarView_' + r); } catch (e) {}
+  if (r === 'athlete' && (v === null || v === 'classic')) v = 'mobile';
+  if (['tiles', 'mobile', 'classic'].indexOf(v) < 0) v = r === 'athlete' ? 'mobile' : 'classic';
+  h.setAttribute('data-kal-rola', r); h.setAttribute('data-kal-widok', v); } catch (e) {} })();</script>
+<style>
+html[data-kal-widok="mobile"] #classic-view, html[data-kal-widok="tiles"] #classic-view{display:none!important}
+html[data-kal-widok="mobile"] #mobile-view, html[data-kal-widok="tiles"] #tiles-view{display:block!important}
+html[data-kal-rola="athlete"] #vtab-classic{display:none!important}
+html[data-kal-widok="mobile"] #vtab-mobile, html[data-kal-widok="tiles"] #vtab-tiles, html[data-kal-widok="classic"] #vtab-classic{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+#nav-goals-list:empty::before{content:"Brak celów";visibility:hidden;font-size:10px;font-family:DM Mono,monospace;letter-spacing:0.05em}
+</style>
 <style>
 /* ══ BIEGAMY KALENDARZ — PREMIUM UI v3 ═══════════════════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -928,7 +942,20 @@ html { scroll-behavior: smooth; }
 <div class="cal-toolbar">
   <div class="week-nav">
     <button class="week-nav-btn" onclick="changeWeek(-1)">‹</button>
-    <div class="week-label" id="week-label">30 Mar — 5 Kwi 2026</div>
+    <div class="week-label" id="week-label"></div>
+    <script>/* blizna-483: etykieta bieżącego tygodnia (albo miesiąca) od pierwszej klatki, w formacie tego widoku, który zaraz ją przepisze (renderMobile, renderTiles, render);
+       dzień z ?date= jak _initialDate. Błąd = pusta etykieta, nigdy zmyślona data. */
+    (function () { try {
+      var q = new URLSearchParams(location.search).get('date'), d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : new Date();
+      var M = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+      var MP = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+      var p = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getDay() === 0 ? -6 : 1 - d.getDay())), k = new Date(p.getFullYear(), p.getMonth(), p.getDate() + 6);
+      var v = document.documentElement.getAttribute('data-kal-widok'), t;
+      if (v === 'tiles') t = MP[d.getMonth()] + ' ' + d.getFullYear();
+      else if (v === 'mobile') t = p.getMonth() === k.getMonth() ? p.getDate() + ' — ' + k.getDate() + ' ' + M[p.getMonth()] + ' ' + p.getFullYear() : p.getDate() + ' ' + M[p.getMonth()] + ' — ' + k.getDate() + ' ' + M[k.getMonth()] + ' ' + k.getFullYear();
+      else t = p.getDate() + ' ' + M[p.getMonth()] + ' — ' + k.getDate() + ' ' + M[k.getMonth()] + ' ' + k.getFullYear();
+      document.getElementById('week-label').textContent = t;
+    } catch (e) {} })();</script>
     <button class="week-nav-btn" onclick="changeWeek(1)">›</button>
   </div>
   <button class="today-btn" onclick="goToday()">Dziś</button>
@@ -4348,6 +4375,7 @@ let _calView = _calViewStored || (_urlRole === 'athlete' ? 'mobile' : 'classic')
 
 function setView(v) {
   if (v === 'classic' && _urlRole === 'athlete') v = 'mobile';
+  document.documentElement.setAttribute('data-kal-widok', v);   // blizna-483: CSS widoku od pierwszej klatki idzie za wyborem
   _calView = v;
   // Podświetl aktywne taby (wszystkie instancje)
   ['tiles','mobile','classic'].forEach(t => {
