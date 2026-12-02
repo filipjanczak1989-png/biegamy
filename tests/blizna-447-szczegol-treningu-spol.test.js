@@ -194,19 +194,21 @@ test('(7) trasa: linia w kolorze akcentu bez znaczników startu i mety; dekoder 
   assert.match(s.ctx._icuTrasaSvg(koduj([[[0, 0], [5000, 300]], [[0, 0], [400, 300]]])), /^<svg viewBox="0 0 460 360"/, 'zły odcinek odpada, dobry zostaje');
   const karta = new El('div'); s.body.appendChild(karta);
   await s.ctx._icuTrasa({ id: LOG }, karta);
-  const sek = karta.childNodes.filter((c) => c.id === 'ds-icu-trasa');
+  /* blizna-462: sekcja jest osobną kartą tuż NAD kartą wykresów (rodzeństwo), nie jej dzieckiem */
+  const sek = s.body.childNodes.filter((c) => c.id === 'ds-icu-trasa');
+  assert.equal(karta.childNodes.filter((c) => c.id === 'ds-icu-trasa').length, 0); assert.equal(s.body.childNodes.indexOf(sek[0]), s.body.childNodes.indexOf(karta) - 1);
   assert.equal(sek.length, 1); assert.match(sek[0].innerHTML, /<div class="ds-label"[^>]*>Trasa<\/div>/); assert.match(sek[0].innerHTML, /<polyline/);
   assert.deepEqual(goly(s.zapytania[0]), { t: 'trasy', filtry: [['log_id', LOG]], select: 'ksztalt' });
-  await s.ctx._icuTrasa({ id: LOG }, karta); assert.equal(karta.childNodes.filter((c) => c.id === 'ds-icu-trasa').length, 1, 'bez drugiej sekcji');
+  await s.ctx._icuTrasa({ id: LOG }, karta); assert.equal(s.body.childNodes.filter((c) => c.id === 'ds-icu-trasa').length, 1, 'bez drugiej sekcji');
   for (const baza of [() => ({ data: null, error: null }), () => ({ data: null, error: { code: '42501' } }), () => ({ data: { ksztalt: napis }, error: { message: 'częściowy błąd' } }), () => ({ data: { ksztalt: '' }, error: null }), () => { throw new Error('sieć'); }]) {
     const p = strona({ baza }), k = new El('div'); p.body.appendChild(k);
-    await p.ctx._icuTrasa({ id: LOG }, k); assert.equal(k.childNodes.length, 0, 'żadnej pustej ramki');
+    await p.ctx._icuTrasa({ id: LOG }, k); assert.equal(k.childNodes.length, 0, 'żadnej pustej ramki'); assert.equal(p.body.childNodes.filter((c) => c.id === 'ds-icu-trasa').length, 0, 'ani obok karty');
   }
   const z = strona(), k2 = new El('div'); z.body.appendChild(k2);
   await z.ctx._icuTrasa({ id: 'zly' }, k2); await z.ctx._icuTrasa(null, k2); assert.equal(z.zapytania.length, 0, 'zły identyfikator: bez zapytania');
   let odp; const wolna = strona({ baza: () => new Promise((ok) => { odp = ok; }) }), k3 = new El('div'); wolna.body.appendChild(k3);
   const czeka = wolna.ctx._icuTrasa({ id: LOG }, k3); await plukanie(); k3.dataset.icuTrasa = 'inny'; odp({ data: { ksztalt: napis }, error: null }); await czeka;
-  assert.equal(k3.childNodes.length, 0, 'spóźniona odpowiedź nie trafia do innego treningu');
+  assert.equal(k3.childNodes.length, 0, 'spóźniona odpowiedź nie trafia do innego treningu'); assert.equal(wolna.body.childNodes.filter((c) => c.id === 'ds-icu-trasa').length, 0);
   assert.match(WSPOLNY, /window\._icuTrasa\(icuLogs\[0\], card\);/); assert.match(WSPOLNY, /const st = document\.getElementById\('ds-icu-trasa'\); if \(st && st\.parentNode\) st\.parentNode\.removeChild\(st\);/);
 });
 

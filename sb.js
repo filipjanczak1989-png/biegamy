@@ -4107,9 +4107,11 @@ window._icuTrasa = async function (log, card) {
     const svg = window._icuTrasaSvg(r.data.ksztalt);
     if (card.dataset.icuTrasa !== log.id) return;   // w międzyczasie otwarto inny trening
     if (!svg || document.getElementById('ds-icu-trasa') || !card.parentNode) return;
-    const sek = document.createElement('div'); sek.id = 'ds-icu-trasa'; sek.dataset.log = log.id;
-    sek.innerHTML = '<div class="ds-label" style="margin:14px 0 8px;">Trasa</div><div style="border-radius:14px;background:rgba(255,255,255,0.03);padding:6px;">' + svg + '</div>';
-    card.appendChild(sek);
+    /* blizna-462: trasa jest OSOBNĄ kartą NAD kartą wykresów, nie jej ostatnim dzieckiem. Doklejona na końcu karty była widoczna tylko do chwili,
+       gdy doszły wykres, kilometry i strefy: wtedy lądowała pod nimi, poza ekranem („ślad miga”, zgłoszenie 1.12). Tu nic jej nie przesuwa. */
+    const sek = document.createElement('div'); sek.id = 'ds-icu-trasa'; sek.className = 'ds-card'; sek.dataset.log = log.id;
+    sek.innerHTML = '<div class="ds-label">Trasa</div><div style="border-radius:14px;background:rgba(255,255,255,0.03);padding:6px;">' + svg + '</div>';
+    card.parentNode.insertBefore(sek, card);
   } catch (e) { /* brak tabeli, sieci albo uprawnień: sekcji po prostu nie ma */ }
 };
 
@@ -4262,7 +4264,7 @@ window.bmSzczegolTreningu = async function (logId, info) {
   const wznios = Number(l.elevation_gain) > 0 ? Math.round(Number(l.elevation_gain)) : null;
   const kom = (etykieta, wartosc, jedn) => (wartosc == null || wartosc === '') ? '' :
     '<div class="ds-stat-cell"><div class="ds-stat-label">' + etykieta + '</div><div style="display:flex;align-items:baseline;gap:3px;"><span class="ds-stat-val">' + esc(String(wartosc)) + '</span>' + (jedn ? '<span class="ds-stat-unit">' + jedn + '</span>' : '') + '</div></div>';
-  const komorki = [kom('Dystans', km, 'km'), kom('Czas', l.duration, ''), kom('Tempo', l.pace, '/km'), kom('Przewyższenie', wznios != null ? '+' + wznios : null, 'm'), kom('Brawa', brawa, '')].join('');
+  const komorki = [kom('Dystans', km, 'km'), kom('Czas', l.duration, ''), kom('Tempo', l.pace, '/km'), kom('Przewyższenie', wznios != null ? '+' + wznios : null, 'm'), kom('Brawa', brawa > 0 ? brawa : null, '')].join('');   // blizna-462: „Brawa 0” nie pokazujemy
   const styl = '<style>#bm-szczegol .ds-card{background:#161A20;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;margin-bottom:16px}'
     + "#bm-szczegol .ds-label{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.5);margin-bottom:10px}"
     + '#bm-szczegol .ds-stat-cell{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px 14px}'

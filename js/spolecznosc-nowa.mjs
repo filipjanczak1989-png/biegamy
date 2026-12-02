@@ -171,8 +171,10 @@
     return a;
   }
   /** Imię: link do profilu tylko z poprawnym UUID z bazy, inaczej sam tekst. */
-  function imie(id, x) {
-    if (RE_UUID.test(String(id || ""))) { var a = el("a", "sp-imie", imieTekst(x)); a.setAttribute("href", "profil.html?id=" + encodeURIComponent(String(id))); return a; }
+  /** Adres profilu osoby. Własny wpis (blizna-462) prowadzi do MOJEGO profilu: profil.html bez id; z id strona pokazałaby mnie widokiem dla obcych. */
+  function adresProfilu(id, ja) { return ja === true ? "profil.html" : "profil.html?id=" + encodeURIComponent(String(id)); }
+  function imie(id, x, ja) {
+    if (RE_UUID.test(String(id || ""))) { var a = el("a", "sp-imie", imieTekst(x)); a.setAttribute("href", adresProfilu(id, ja)); return a; }
     return el("span", "sp-imie", imieTekst(x));
   }
 
@@ -364,9 +366,9 @@
     /* blizna-447: dwa osobne cele. Osoba (awatar, imię) → profil; reszta karty treningu → szczegół tego treningu. Awatar jest drugim linkiem do tego
        samego profilu, więc czytnik i klawiatura go pomijają (imię wystarcza). */
     var av = awatar(e.id, e.imie, e.awatar);
-    if (RE_UUID.test(String(e.id || ""))) { var osoba = el("a", "sp-osoba"); osoba.setAttribute("href", "profil.html?id=" + encodeURIComponent(String(e.id))); osoba.setAttribute("tabindex", "-1"); osoba.setAttribute("aria-hidden", "true"); osoba.appendChild(av); li.appendChild(osoba); }
+    if (RE_UUID.test(String(e.id || ""))) { var osoba = el("a", "sp-osoba"); osoba.setAttribute("href", adresProfilu(e.id, e.ja)); osoba.setAttribute("tabindex", "-1"); osoba.setAttribute("aria-hidden", "true"); osoba.appendChild(av); li.appendChild(osoba); }
     else li.appendChild(av);
-    g.appendChild(imie(e.id, e.imie));
+    g.appendChild(imie(e.id, e.imie, e.ja));
     /* blizna-460: własny wpis (baza: ja = true) ma znaczek „Ty”; czytnik słyszy „to Ty” zaraz po imieniu */
     if (e.ja === true) { li.setAttribute("data-ja", "1"); var ty = el("span", "sp-ty", "Ty"); ty.setAttribute("aria-label", "to Ty"); g.appendChild(d.createTextNode(" ")); g.appendChild(ty); }
     if (o.ikona) co.appendChild(ikona(o.ikona));
@@ -388,7 +390,7 @@
       var idTreningu = treningZKlucza(e);
       if (idTreningu) {
         var otw = el("button", "sp-otw"); otw.setAttribute("type", "button");
-        otw.setAttribute("aria-label", "Szczegół treningu: " + o.tekst + (o.km ? " " + o.km + " km" : "") + ", " + imieTekst(e.imie));
+        otw.setAttribute("aria-label", "Szczegół treningu: " + o.tekst + (o.km ? " " + o.km + " km" : "") + ", " + (e.ja === true ? "Twój trening" : imieTekst(e.imie)));
         otw.appendChild(ilu); li.appendChild(otw);
         li.setAttribute("data-otw", "1");
         otw.addEventListener("click", function (z) { if (z && z.stopPropagation) z.stopPropagation(); otworzTrening(e, idTreningu, otw); });
@@ -412,7 +414,7 @@
     return false;
   }
   function otworzTrening(e, id, wroc) {
-    try { var p = w.bmSzczegolTreningu(id, { imie: imieTekst(e.imie), brawa: typeof e.brawa === "number" ? e.brawa : null, wroc: wroc }); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (z) {}
+    try { var p = w.bmSzczegolTreningu(id, { imie: e.ja === true ? "Ty" : imieTekst(e.imie), brawa: typeof e.brawa === "number" ? e.brawa : null, wroc: wroc }); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (z) {}
   }
   /** Kafel tygodnia: tylko z pola tydzien z bazy (liczby całkowite ≥ 0, co najmniej jedna osoba); inaczej schowany. Suma km bez miejsc po przecinku (kmSuma). */
   function rysujTydzien() {
