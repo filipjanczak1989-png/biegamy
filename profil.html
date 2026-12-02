@@ -317,7 +317,7 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
     </div>
     <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ edytuj</div>
   </div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;">Odblokowuje odznakę <strong style="color:var(--accent);">urodzinowy_run</strong> 🎉</div>
+  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;"><!-- blizna-472: nazwa odznaki jak w katalogu odznak (zawodnik.html, odznaki.html), nie jej kod; zgodność pilnuje test -->Odblokowuje odznakę <strong style="color:var(--accent);" id="dob-odznaka">Urodzinowy run</strong> 🎉</div>
   <div id="gender-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:12px;">
     <div style="font-size:22px;flex-shrink:0;">⚥</div>
     <div style="flex:1;min-width:0;">
@@ -1724,8 +1724,7 @@ async function loadPosts() {
           .select('id,training_type,distance_km,pace,feel,comment,logged_at,attachment_url')
           .eq('athlete_id', _targetId)
           .not('training_type', 'like', '__badge__%')
-          .or('attachment_url.not.is.null,comment.not.is.null')
-          .order('logged_at', { ascending: false })
+          .order('logged_at', { ascending: false })   /* blizna-472: wszystkie treningi; zdjęcie i komentarz pokazują się, gdy są */
           .limit(50)
       : sb.from('public_training_logs')
           .select('id,training_type,distance_km,pace,logged_at,external_id,source')
@@ -1737,14 +1736,11 @@ async function loadPosts() {
 
   if (window.bmOfflineGdy(postsRes.error, el, 'aktywności') || window.bmOfflineGdy(logsRes.error, el, 'aktywności')) return;
   const posts = postsRes.data || [];
-  // Tylko logi które mają zdjęcie LUB komentarz (ten warunek już jest w .or, ale dla pewności filtr)
-  // Plus dodatkowy bezpiecznik: nigdy odznak (`__badge__...`)
+  /* blizna-472: lista pokazuje WSZYSTKIE treningi (do 2.12.2026 u właściciela i trenera tylko te ze zdjęciem albo komentarzem, więc przy sześciu
+     zwykłych treningach z zegarka „Aktywność” była pusta). Zostaje jeden bezpiecznik: nigdy wpisów odznak (`__badge__...`).
+     Obcy dalej dostaje wyłącznie pola jawne z widoku public_training_logs (bez komentarza, zdjęcia i odczucia). */
   const logs = (logsRes.data || []).filter(function(l) {
-    if (l.training_type && (''+l.training_type).startsWith('__badge__')) return false;
-    if (!_canSeeFull) return true;   // obcy: publiczne treningi z widoku BEZ filtra zdjęcie/komentarz (widok ich nie wystawia — inaczej pusto)
-    const hasImg = l.attachment_url && l.attachment_url.trim();
-    const hasCmt = l.comment && l.comment.trim();
-    return hasImg || hasCmt;
+    return !(l.training_type && (''+l.training_type).startsWith('__badge__'));
   });
 
   // Wymieszaj chronologicznie
@@ -1759,7 +1755,7 @@ async function loadPosts() {
 
   if (!items.length) {
     let msg;
-    if (_feedFilter === 'trainings') msg = _isOwnProfile ? 'Brak treningów ze zdjęciem lub komentarzem' : 'Brak treningów';
+    if (_feedFilter === 'trainings') msg = 'Brak treningów';
     else if (_feedFilter === 'posts') msg = _isOwnProfile ? 'Dodaj swoje pierwsze zdjęcie lub cytat!' : 'Brak postów';
     else msg = _isOwnProfile ? 'Dodaj zdjęcie, cytat lub trening' : 'Brak aktywności';
     el.innerHTML = '<div class="empty">'
