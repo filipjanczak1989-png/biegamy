@@ -91,11 +91,11 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
   <div class="meta-bar">
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Obowiązuje od: 16 listopada 2026
+      Obowiązuje od: 2 grudnia 2026
     </div>
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-      Wersja 1.3
+      Wersja 1.4 · <a href="#zmiany">co się zmieniło</a>
     </div>
   </div>
 
@@ -137,7 +137,8 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
       <li><strong>Dane konta i tożsamości</strong> — adres e-mail, imię i nazwisko, opcjonalnie telefon, data urodzenia, płeć, miasto, zdjęcie profilowe. Cel: prowadzenie konta, kontakt, personalizacja.</li>
       <li><strong>Dane treningowe</strong> — treningi (dystans, czas, tempo, przewyższenie, kalorie, samopoczucie, komentarze), rekordy życiowe, cele startowe, zapisy na zawody, zdjęcia/zrzuty ekranu z zegarka lub aplikacji, wyniki mini-gier. Cel: rejestrowanie i analiza treningu, współpraca z trenerem.</li>
       <li><strong>Dane o zdrowiu</strong> (patrz sekcja 4) — tętno, waga, wzrost, przemiana materii (BMR/TDEE), kalorie i makroskładniki diety, a w ankiecie wstępnej opcjonalnie skany badań krwi. Cel: analiza formy i planowanie diety.</li>
-      <li><strong>Lokalizacja (zgrubna)</strong> — nazwa miasta, którą sam podajesz. Cel: prognoza pogody dla Twoich treningów. Z telefonu nie zbieramy dokładnej lokalizacji GPS. Ślad GPS z zegarka zapisujemy wyłącznie u uczestników wyprawy, tylko do policzenia kilometrów, i nie jest publiczny (<a href="#akcja">sekcja 13</a>).</li>
+      <li><strong>Lokalizacja (zgrubna)</strong> — nazwa miasta, którą sam podajesz. Cel: prognoza pogody dla Twoich treningów. Z telefonu nie zbieramy dokładnej lokalizacji GPS.</li>
+      <li id="trasy"><strong>Trasy treningów z zegarka</strong> — jeśli łączysz konto z zegarkiem (intervals.icu), od 1 grudnia 2026 z każdego treningu ze śladem GPS zapisujemy <strong>kształt trasy</strong>: sam rysunek linii, bez współrzędnych i bez informacji, w którym miejscu na mapie przebiega. Widzisz go Ty i Twój trener. Dla biegów zapisujemy też <strong>wersję publiczną</strong> tego kształtu, z której usunięty jest początek i koniec trasy (400–500 m wokół startu i mety). Innym osobom pokazujemy ją <strong>wyłącznie wtedy, gdy masz profil publiczny i wyrazisz na to osobną zgodę</strong> (pytanie w aplikacji albo przełącznik „Pokazuj moje trasy na mapie innym” w profilu; domyślnie jest wyłączony). Zgodę cofasz tym samym przełącznikiem w profilu: od tej chwili Twoich tras nie pokazujemy nikomu poza Tobą i trenerem. <strong>Mapa trasy</strong> w szczególe treningu jest tylko dla Ciebie i Twojego trenera: współrzędne pobieramy wtedy z intervals.icu na czas wyświetlenia mapy i <strong>nigdzie ich nie zapisujemy</strong>. Cel: pokazanie przebiegu treningu Tobie i trenerowi, a za Twoją zgodą także społeczności. Osobny przypadek śladu GPS uczestników wyprawy opisuje <a href="#akcja">sekcja 13</a>.</li>
       <li><strong>Komunikacja</strong> — wiadomości i komentarze między Tobą a trenerem oraz znajomymi, powiadomienia. Cel: komunikacja w ramach coachingu i społeczności.</li>
       <li><strong>Dane techniczne</strong> — dane sesji logowania oraz — jeśli włączysz powiadomienia — identyfikator subskrypcji push i typ przeglądarki. Cel: działanie i bezpieczeństwo aplikacji.</li>
       <li><strong>Klucze integracji</strong> — jeśli łączysz konto z intervals.icu (a w przyszłości bezpośrednio z Garmin Connect), przechowujemy dane potrzebne do połączenia (patrz sekcja 5).</li>
@@ -151,8 +152,8 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <div class="section-title">Podstawa prawna</div>
     <p>Przetwarzamy Twoje dane na następujących podstawach RODO:</p>
     <ul>
-      <li><strong>Wykonanie usługi (art. 6 ust. 1 lit. b)</strong> — prowadzenie konta, rejestrowanie treningów i komunikacja trener–zawodnik. To rdzeń działania aplikacji.</li>
-      <li><strong>Twoja zgoda (art. 6 ust. 1 lit. a)</strong> — powiadomienia push, połączenie z integracjami (intervals.icu, w przyszłości Garmin Connect), generowanie raportów przez AI i korzystanie z asystenta „Okienko”. Zgodę możesz wycofać w każdej chwili.</li>
+      <li><strong>Wykonanie usługi (art. 6 ust. 1 lit. b)</strong> — prowadzenie konta, rejestrowanie treningów (w tym kształtu trasy i mapy widocznych dla Ciebie i Twojego trenera) i komunikacja trener–zawodnik. To rdzeń działania aplikacji.</li>
+      <li><strong>Twoja zgoda (art. 6 ust. 1 lit. a)</strong> — powiadomienia push, połączenie z integracjami (intervals.icu, w przyszłości Garmin Connect), generowanie raportów przez AI, korzystanie z asystenta „Okienko” oraz <strong>pokazywanie Twoich tras innym osobom</strong>. Zgodę możesz wycofać w każdej chwili.</li>
       <li><strong>Wyraźna zgoda na dane o zdrowiu (art. 9 ust. 2 lit. a)</strong> — dane zdrowotne podajesz dobrowolnie i przetwarzamy je wyłącznie za Twoją wyraźną zgodą (sekcja 4).</li>
       <li><strong>Uzasadniony interes (art. 6 ust. 1 lit. f)</strong> — bezpieczeństwo aplikacji i zapobieganie nadużyciom.</li>
     </ul>
@@ -188,12 +189,27 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
 
     <div class="svc">
       <div class="svc-name"><a href="https://intervals.icu/privacy" target="_blank" rel="noopener">intervals.icu</a> — import treningów z zegarka</div>
-      <div class="svc-desc">Jeśli połączysz konto, pobieramy Twoje aktywności z intervals.icu (dane z Garmin/Polar/Coros/Suunto, które sam tam podłączasz) i zapisujemy je jako treningi w BiegaMy. Twój klucz API jest przechowywany po stronie serwera i <strong>nigdy nie jest odczytywany przez przeglądarkę</strong>. Do intervals.icu nie wysyłamy żadnych Twoich danych poza tym, co potrzebne do połączenia (Twój identyfikator i klucz).</div>
+      <div class="svc-desc">Jeśli połączysz konto, pobieramy Twoje aktywności z intervals.icu (dane z Garmin/Polar/Coros/Suunto, które sam tam podłączasz) i zapisujemy je jako treningi w BiegaMy. Twój klucz API jest przechowywany po stronie serwera i <strong>nigdy nie jest odczytywany przez przeglądarkę</strong>. Do intervals.icu nie wysyłamy żadnych Twoich danych poza tym, co potrzebne do połączenia (Twój identyfikator i klucz). Z intervals.icu pobieramy też ślad GPS treningu: do policzenia kształtu trasy (sekcja 2) oraz, gdy otwierasz mapę własnego treningu, na czas jej wyświetlenia.</div>
     </div>
 
     <div class="svc">
-      <div class="svc-name">Zewnętrzni dostawcy usług sztucznej inteligencji — podmioty przetwarzające na podstawie umowy</div>
-      <div class="svc-desc">Część funkcji działa z użyciem modeli AI zewnętrznych dostawców, z którymi mamy umowę powierzenia przetwarzania. Trafia do nich wyłącznie to, co jest potrzebne do danej funkcji, zawsze po stronie serwera i bez Twojego adresu e-mail: <strong>raporty, plany i analizy</strong> — odpowiednie dane treningowe i zdrowotne (w tym treningi zaimportowane z zegarka); <strong>rozpoznawanie zdjęć</strong> — zdjęcie treningu lub posiłku, które sam wysyłasz; <strong>asystent „Okienko”</strong> — treść Twojego pytania, poprzednie wymiany w tej rozmowie oraz, gdy odpowiedź tego wymaga, dane z aplikacji potrzebne do odpowiedzi (np. Twoje ostatnie treningi), a przy wyszukiwaniu w sieci wyłącznie treść pytania; <strong>okładki zawodów</strong> — opis imprezy (typ, miejsce, pora roku), bez danych osobowych. Dostawcy ci mają siedziby w Stanach Zjednoczonych i dane mogą być tam przetwarzane; przekazanie odbywa się na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską (art. 46 RODO) albo innego mechanizmu uznanego w RODO, zgodnie z umową z danym dostawcą. Na żądanie (kontakt w sekcji 11) podamy aktualną listę podmiotów przetwarzających.</div>
+      <div class="svc-name">Dostawcy usług sztucznej inteligencji: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> (modele Gemini) i <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic</a> (modele Claude) — podmioty przetwarzające na podstawie umowy</div>
+      <div class="svc-desc">Część funkcji działa z użyciem modeli AI tych dwóch dostawców, z którymi mamy umowę powierzenia przetwarzania. Trafia do nich wyłącznie to, co jest potrzebne do danej funkcji, zawsze po stronie serwera i bez Twojego adresu e-mail. <strong>Google (Gemini)</strong>: asystent „Okienko” — treść Twojego pytania, poprzednie wymiany w tej rozmowie oraz, gdy odpowiedź tego wymaga, dane z aplikacji potrzebne do odpowiedzi (np. Twoje ostatnie treningi), a przy wyszukiwaniu w sieci wyłącznie treść pytania; okładki zawodów — opis imprezy (typ, miejsce, pora roku), bez danych osobowych. <strong>Anthropic (Claude)</strong>: raporty, plany i analizy — odpowiednie dane treningowe i zdrowotne (w tym treningi zaimportowane z zegarka); rozpoznawanie zdjęć — zdjęcie treningu lub posiłku, które sam wysyłasz. Żaden z dostawców AI nie dostaje kształtu ani współrzędnych Twoich tras. Dostawcy ci mają siedziby w Stanach Zjednoczonych i dane mogą być tam przetwarzane; przekazanie odbywa się na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską (art. 46 RODO) albo innego mechanizmu uznanego w RODO, zgodnie z umową z danym dostawcą.</div>
+    </div>
+
+    <div class="svc">
+      <div class="svc-name"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> — kafle mapy</div>
+      <div class="svc-desc">Mapę trasy wyświetlamy z użyciem kafli mapy z serwisu OpenFreeMap. Gdy dotkniesz „Pokaż mapę”, Twoja przeglądarka pobiera je bezpośrednio z tego serwisu, więc jego operator <strong>widzi Twój adres IP i to, jaki fragment mapy oglądasz</strong>. <strong>Nie widzi</strong> samej trasy, Twojego konta ani żadnych danych treningowych: linię trasy rysuje na mapie Twoja przeglądarka. Dopóki nie otworzysz mapy, nic do OpenFreeMap nie trafia.</div>
+    </div>
+
+    <div class="svc">
+      <div class="svc-name"><a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">jsDelivr</a> — biblioteki wykresów i mapy</div>
+      <div class="svc-desc">Bibliotekę wykresów (gdy aplikacja rysuje wykres) i bibliotekę mapy (po dotknięciu „Pokaż mapę”) Twoja przeglądarka pobiera z sieci jsDelivr; tak samo skaner kodów kreskowych w dzienniku żywienia oraz, awaryjnie, bibliotekę łączącą aplikację z bazą, gdy nie uda się jej wczytać z naszego hostingu. Operator jsDelivr <strong>widzi przy tym Twój adres IP</strong> i nazwę pobieranego pliku. <strong>Nie widzi</strong> Twojego konta, treningów ani tras: nie przekazujemy mu żadnych danych.</div>
+    </div>
+
+    <div class="svc">
+      <div class="svc-name"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a> — czcionki na części stron</div>
+      <div class="svc-desc">Główne ekrany aplikacji (Dziś, profil, kalendarz, panel trenera) używają czcionek z naszego hostingu. Część stron dodatkowych (m.in. bieg wirtualny, akcja i miasto, gra, dziennik żywienia, ankieta) pobiera czcionki z Google Fonts: Google <strong>widzi wtedy Twój adres IP</strong> i nazwę czcionki. <strong>Nie widzi</strong> Twojego konta ani żadnych danych z aplikacji.</div>
     </div>
 
     <div class="svc">
@@ -242,6 +258,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     </ul>
     <h4>Kto widzi Twoje dane</h4>
     <p>Dostęp do Twoich danych masz <strong>Ty</strong> oraz <strong>Twój trener</strong> (w celach coachingowych). Reguły dostępu w bazie (Row Level Security) zostały w całości przejrzane we wrześniu 2026 i ograniczają każdy zapis do jego właściciela i jego trenera. Wyjątkiem jest tylko to, co sam udostępniasz w społeczności: profil publiczny, posty i znajomości oraz zbiorcze liczniki (np. wspólne kilometry) bez danych osobowych. Profil możesz oznaczyć jako prywatny w ustawieniach (domyślnie jest prywatny).</p>
+    <p><strong>Trasy.</strong> Kształt trasy i mapę treningu widzisz Ty i Twój trener. Inne osoby widzą wyłącznie wersję publiczną kształtu (bez początku i końca trasy) i tylko wtedy, gdy masz profil publiczny oraz włączoną zgodę na pokazywanie tras. Mapy ze współrzędnymi Twojego treningu nie widzi nikt poza Tobą i Twoim trenerem.</p>
   </div>
 
   <!-- 7 -->
@@ -249,6 +266,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <div class="section-num">07</div>
     <div class="section-title">Jak długo przechowujemy dane</div>
     <p>Twoje dane przechowujemy tak długo, jak długo masz konto w BiegaMy. Gdy usuniesz konto, dane treningowe, zdrowotne i klucze integracji są <strong>usuwane natychmiast</strong> (szczegóły w sekcji 9).</p>
+    <p><strong>Trasy i zgody.</strong> Kształt trasy i jego wersję publiczną przechowujemy razem z treningiem: tak długo, jak trening jest na Twoim koncie, i usuwamy je razem z nim (także przy usunięciu konta). Współrzędnych pobieranych do mapy nie przechowujemy wcale. Informację o zgodzie na pokazywanie tras i datę Twojej odpowiedzi trzymamy w profilu, dopóki masz konto. Po cofnięciu zgody wersja publiczna Twoich tras od razu przestaje być pokazywana innym.</p>
     <p>Kopie zapasowe infrastruktury mogą przez krótki czas zawierać dane, zanim zostaną nadpisane w zwykłym cyklu tworzenia backupów. Rejestrujemy jedynie techniczny fakt usunięcia konta (bez Twoich danych osobowych).</p>
   </div>
 
@@ -258,13 +276,13 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <div class="section-title">Twoje prawa (RODO)</div>
     <p>W każdej chwili masz prawo do:</p>
     <ul>
-      <li><strong>dostępu</strong> do swoich danych i uzyskania ich kopii — na żądanie podamy też aktualną listę podmiotów przetwarzających (dostawców z sekcji 5),</li>
+      <li><strong>dostępu</strong> do swoich danych i uzyskania ich kopii (w tym zapisanych kształtów tras) — aktualna lista podmiotów przetwarzających jest w sekcji 5,</li>
       <li><strong>sprostowania</strong> nieprawidłowych danych (większość edytujesz sam w profilu),</li>
       <li><strong>usunięcia</strong> danych („prawo do bycia zapomnianym") — patrz sekcja 9,</li>
       <li><strong>ograniczenia</strong> przetwarzania,</li>
       <li><strong>przenoszenia</strong> danych,</li>
       <li><strong>sprzeciwu</strong> wobec przetwarzania,</li>
-      <li><strong>wycofania zgody</strong> w dowolnym momencie — bez wpływu na przetwarzanie, które odbyło się wcześniej.</li>
+      <li><strong>wycofania zgody</strong> w dowolnym momencie — bez wpływu na przetwarzanie, które odbyło się wcześniej. Zgodę na pokazywanie tras innym cofasz sam: przełącznikiem „Pokazuj moje trasy na mapie innym” w profilu.</li>
     </ul>
     <p>Masz też prawo wnieść skargę do organu nadzorczego — w Polsce jest to <a href="https://uodo.gov.pl" target="_blank" rel="noopener">Prezes Urzędu Ochrony Danych Osobowych</a>.</p>
   </div>
@@ -276,7 +294,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <p>Konto usuniesz samodzielnie: <strong>Profil → Ustawienia → Usuń konto</strong>. Dla bezpieczeństwa poprosimy o wpisanie frazy „USUŃ KONTO" (oraz hasła, jeśli logujesz się e-mailem).</p>
     <h4>Co dokładnie się dzieje</h4>
     <ul>
-      <li><strong>Trwale usuwamy:</strong> wszystkie treningi, dane diety i profilu żywieniowego, dane zdrowotne i ankietę wstępną (w tym skany badań krwi), rekordy, powiadomienia, subskrypcje push, dane mini-gier, <strong>klucz API intervals.icu (a w przyszłości tokeny Garmin Connect)</strong>, zapisy na zawody, posty i znajomości.</li>
+      <li><strong>Trwale usuwamy:</strong> wszystkie treningi razem z kształtami ich tras (także w wersji publicznej), dane diety i profilu żywieniowego, dane zdrowotne i ankietę wstępną (w tym skany badań krwi), rekordy, powiadomienia, subskrypcje push, dane mini-gier, <strong>klucz API intervals.icu (a w przyszłości tokeny Garmin Connect)</strong>, zapisy na zawody, posty i znajomości.</li>
       <li><strong>Anonimizujemy Twój profil</strong> — dane osobowe są usuwane, a profil zostaje oznaczony jako „Usunięty użytkownik". Konto logowania jest dezaktywowane i pozbawione danych osobowych.</li>
       <li><strong>Pliki</strong> (zdjęcia, zrzuty ekranu, skany) są usuwane z magazynu.</li>
     </ul>
@@ -304,6 +322,14 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <div class="section-num">11</div>
     <div class="section-title">Kontakt i zmiany</div>
     <p>Jeśli aktualizujemy tę politykę, zmienimy datę „Obowiązuje od" na górze, a o istotnych zmianach poinformujemy w aplikacji. Dalsze korzystanie z BiegaMy po zmianie oznacza zapoznanie się z nową wersją.</p>
+    <h4 id="zmiany">Co się zmieniło w wersji 1.4 (2 grudnia 2026)</h4>
+    <ul>
+      <li><strong>Trasy treningów</strong> (sekcja 2): opisaliśmy, że od 1 grudnia 2026 zapisujemy kształt trasy każdego treningu ze śladem GPS z zegarka. Poprzednia wersja mówiła, że ślad GPS zapisujemy wyłącznie u uczestników wyprawy; po wprowadzeniu kształtów tras to zdanie przestało być prawdziwe i zostało zastąpione.</li>
+      <li><strong>Pokazywanie tras innym</strong> (sekcje 2, 3, 6): tylko po Twojej osobnej zgodzie i przy profilu publicznym, zawsze bez początku i końca trasy; opisaliśmy, jak zgodę cofnąć.</li>
+      <li><strong>Mapa trasy</strong> (sekcje 2, 5, 6): tylko dla Ciebie i Twojego trenera, współrzędne nie są zapisywane.</li>
+      <li><strong>Dostawcy</strong> (sekcja 5): nazwaliśmy dostawców AI (Google, Anthropic) i dopisaliśmy OpenFreeMap (kafle mapy) oraz jsDelivr (biblioteki wykresów i mapy).</li>
+      <li><strong>Przechowywanie i usuwanie</strong> (sekcje 7, 9): dopisaliśmy trasy i zgody.</li>
+    </ul>
   </div>
 
   <!-- 12 -->

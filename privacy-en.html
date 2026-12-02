@@ -80,11 +80,11 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
   <div class="meta-bar">
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Effective: 4 November 2026
+      Effective: 2 December 2026
     </div>
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-      Version 1.2
+      Version 1.4 · <a href="#zmiany">what changed</a>
     </div>
   </div>
 
@@ -107,7 +107,8 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
       <li><strong>Account & identity</strong> — email, name, optionally phone, date of birth, gender, city, profile photo. For running your account and personalising the app.</li>
       <li><strong>Training data</strong> — workouts (distance, time, pace, elevation, calories, feel, comments), personal bests, race goals, sign-ups, watch/app screenshots, mini-game results. For logging and analysing training with your coach.</li>
       <li><strong>Health data</strong> (see §4) — heart rate, weight, height, BMR/TDEE, meal calories & macros, and optionally blood-test scans in the intake form. For fitness and nutrition analysis.</li>
-      <li><strong>Coarse location</strong> — the city name you provide, used only for weather. We don't collect precise GPS location from your phone. A GPS track from a watch is stored only for expedition participants, only to count kilometres, and it is not public (<a href="#akcja">section 13</a>).</li>
+      <li><strong>Coarse location</strong> — the city name you provide, used only for weather. We don't collect precise GPS location from your phone.</li>
+      <li id="trasy"><strong>Routes of watch workouts</strong> — if you connect your watch (intervals.icu), since 1 December 2026 we store the <strong>route shape</strong> of every workout that has a GPS track: just the drawing of the line, with no coordinates and no information about where on the map it runs. It is visible to you and your coach. For runs we also store a <strong>public version</strong> of that shape with the beginning and the end of the route removed (400–500 m around the start and the finish). We show it to other people <strong>only if your profile is public and you give separate consent</strong> (a question in the app, or the “Pokazuj moje trasy na mapie innym” switch in your profile; it is off by default). You withdraw the consent with the same switch in your profile: from that moment your routes are shown to no one but you and your coach. The <strong>route map</strong> in the workout detail is only for you and your coach: the coordinates are fetched from intervals.icu for the time the map is displayed and are <strong>not stored anywhere</strong>. Purpose: showing the course of a workout to you and your coach and, with your consent, to the community. The separate case of the GPS track of expedition participants is described in <a href="#akcja">section 13</a>.</li>
       <li><strong>Communication</strong> — messages and comments with your coach and friends, notifications.</li>
       <li><strong>Technical</strong> — login session and, if you enable them, a push subscription id and browser type.</li>
       <li><strong>Integration keys</strong> — if you connect intervals.icu (and, in future, Garmin Connect directly), the data needed for the connection (see §5).</li>
@@ -120,8 +121,8 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <div class="section-num">03</div>
     <div class="section-title">Legal basis (GDPR)</div>
     <ul>
-      <li><strong>Performance of a service (Art. 6(1)(b))</strong> — running your account, logging training, coach–athlete communication.</li>
-      <li><strong>Your consent (Art. 6(1)(a))</strong> — push notifications, integrations (intervals.icu, in future Garmin Connect), AI report generation and use of the “Okienko” assistant. Withdrawable anytime.</li>
+      <li><strong>Performance of a service (Art. 6(1)(b))</strong> — running your account, logging training (including the route shape and the map visible to you and your coach), coach–athlete communication.</li>
+      <li><strong>Your consent (Art. 6(1)(a))</strong> — push notifications, integrations (intervals.icu, in future Garmin Connect), AI report generation, use of the “Okienko” assistant and <strong>showing your routes to other people</strong>. Withdrawable anytime.</li>
       <li><strong>Explicit consent for health data (Art. 9(2)(a))</strong> — health data is provided voluntarily and processed only with your explicit consent.</li>
       <li><strong>Legitimate interest (Art. 6(1)(f))</strong> — app security and abuse prevention.</li>
     </ul>
@@ -147,15 +148,27 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     </div>
     <div class="svc">
       <div class="svc-name"><a href="https://intervals.icu/privacy" target="_blank" rel="noopener">intervals.icu</a> — watch training import</div>
-      <div class="svc-desc">If you connect it, we pull your activities (Garmin/Polar/Coros/Suunto data you connect there yourself) into BiegaMy as workouts. Your API key is stored server-side and <strong>never read by the browser</strong>. We send intervals.icu nothing beyond what's needed to connect (your id and key).</div>
+      <div class="svc-desc">If you connect it, we pull your activities (Garmin/Polar/Coros/Suunto data you connect there yourself) into BiegaMy as workouts. Your API key is stored server-side and <strong>never read by the browser</strong>. We send intervals.icu nothing beyond what's needed to connect (your id and key). We also fetch the workout's GPS track from intervals.icu: to compute the route shape (section 2) and, when you open the map of your own workout, for the time it is displayed.</div>
     </div>
     <div class="svc">
-      <div class="svc-name">External artificial-intelligence service providers — processors under a data-processing agreement</div>
-      <div class="svc-desc">Some features use AI models from external providers with whom we have a data-processing agreement. They receive only what a given feature needs, always server-side and without your e-mail address: <strong>reports, plans and analyses</strong> — the relevant training and health data (including workouts imported from your watch); <strong>image recognition</strong> — the training or meal photo you submit yourself; <strong>the “Okienko” assistant</strong> — the text of your question, the previous turns of that conversation and, where needed to answer, app data required for the reply (e.g. your recent workouts), and for a web search only the question text; <strong>race cover images</strong> — the event description (type, place, season), no personal data. These providers are based in the United States and data may be processed there; transfers rely on Standard Contractual Clauses approved by the European Commission (Art. 46 GDPR) or another mechanism recognised under the GDPR, as set out in the agreement with each provider. On request (see section 11) we will provide the current list of processors.</div>
+      <div class="svc-name">Artificial-intelligence service providers: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> (Gemini models) and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic</a> (Claude models) — processors under a data-processing agreement</div>
+      <div class="svc-desc">Some features use AI models from these two providers, with whom we have a data-processing agreement. They receive only what a given feature needs, always server-side and without your e-mail address. <strong>Google (Gemini)</strong>: the “Okienko” assistant — the text of your question, the previous turns of that conversation and, where needed to answer, app data required for the reply (e.g. your recent workouts), and for a web search only the question text; race cover images — the event description (type, place, season), no personal data. <strong>Anthropic (Claude)</strong>: reports, plans and analyses — the relevant training and health data (including workouts imported from your watch); image recognition — the training or meal photo you submit yourself. Neither AI provider receives the shape or the coordinates of your routes. These providers are based in the United States and data may be processed there; transfers rely on Standard Contractual Clauses approved by the European Commission (Art. 46 GDPR) or another mechanism recognised under the GDPR, as set out in the agreement with each provider.</div>
+    </div>
+    <div class="svc">
+      <div class="svc-name"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> — map tiles</div>
+      <div class="svc-desc">The route map is displayed using map tiles from OpenFreeMap. When you tap “Pokaż mapę” (Show map), your browser downloads them directly from that service, so its operator <strong>sees your IP address and which part of the map you are viewing</strong>. It <strong>does not see</strong> the route itself, your account or any training data: the route line is drawn on the map by your browser. Until you open the map, nothing is sent to OpenFreeMap.</div>
+    </div>
+    <div class="svc">
+      <div class="svc-name"><a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">jsDelivr</a> — chart and map libraries</div>
+      <div class="svc-desc">Your browser downloads the chart library (when the app draws a chart) and the map library (after you tap “Pokaż mapę”) from the jsDelivr network; likewise the barcode scanner in the food diary and, as a fallback, the library connecting the app to the database when it cannot be loaded from our own hosting. The jsDelivr operator <strong>sees your IP address</strong> and the name of the downloaded file. It <strong>does not see</strong> your account, workouts or routes: we pass it no data.</div>
+    </div>
+    <div class="svc">
+      <div class="svc-name"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a> — fonts on some pages</div>
+      <div class="svc-desc">The main app screens (Today, profile, calendar, coach panel) use fonts from our own hosting. Some additional pages (including the virtual run, the campaign and city pages, the game, the food diary, the intake form) load fonts from Google Fonts: Google then <strong>sees your IP address</strong> and the font name. It <strong>does not see</strong> your account or any app data.</div>
     </div>
     <div class="svc">
       <div class="svc-name"><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend</a> — email delivery</div>
-      <div class="svc-desc">Sends transactional emails and training reports to your address (unless you opt out). Receives your email and message content.</div>
+      <div class="svc-desc">Sends transactional emails and training reports to your address (unless you opt out) and, with your consent, a reminder about the virtual run. Receives your email and message content.</div>
     </div>
     <div class="svc">
       <div class="svc-name">Web Push (Google / Mozilla / Microsoft)</div>
@@ -187,6 +200,7 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <p>Data is stored with Supabase in the <strong>European Union (Ireland)</strong>, over encrypted connections (HTTPS). Row Level Security gates database access (anonymous users have none). The intervals.icu API key is server-side only. Screenshots and blood-test scans live in a private, non-public storage bucket; profile avatars are served from a public URL.</p>
     <h4>Who can see your data</h4>
     <p>Your data is accessible to <strong>you</strong> and <strong>your coach</strong> (for coaching). The database access rules (Row Level Security) were fully reviewed in September 2026 and restrict every record to its owner and their coach. The only exceptions are what you share in the community yourself: a public profile, posts and friendships, and aggregate counters (e.g. community kilometres) that contain no personal data. You can mark your profile private in settings (it is private by default).</p>
+    <p><strong>Routes.</strong> The route shape and the workout map are visible to you and your coach. Other people see only the public version of the shape (without the beginning and the end of the route), and only if your profile is public and your consent to showing routes is on. The map with the coordinates of your workout is visible to no one but you and your coach.</p>
   </div>
 
   <!-- 7 -->
@@ -194,13 +208,14 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <div class="section-num">07</div>
     <div class="section-title">Retention</div>
     <p>We keep your data while your account exists. On deletion, training data, health data and integration keys are <strong>removed immediately</strong> (see §9). Infrastructure backups may briefly contain data before being overwritten in the normal backup cycle.</p>
+    <p><strong>Routes and consents.</strong> The route shape and its public version are kept together with the workout: for as long as the workout is in your account, and they are deleted with it (also when you delete your account). Coordinates fetched for the map are not kept at all. The record of your consent to showing routes and the date of your answer stay in your profile while you have an account. After you withdraw the consent, the public version of your routes immediately stops being shown to others.</p>
   </div>
 
   <!-- 8 -->
   <div class="section">
     <div class="section-num">08</div>
     <div class="section-title">Your rights (GDPR)</div>
-    <p>You have the right to access, rectify, erase, restrict, port and object to processing of your data, and to withdraw consent at any time (without affecting prior processing). On request we will also provide the current list of processors (the providers in section 5). You may also lodge a complaint with a supervisory authority — in Poland, the <a href="https://uodo.gov.pl" target="_blank" rel="noopener">President of the Personal Data Protection Office (UODO)</a>.</p>
+    <p>You have the right to access (including the stored route shapes), rectify, erase, restrict, port and object to processing of your data, and to withdraw consent at any time (without affecting prior processing). You withdraw the consent to showing routes to others yourself, with the “Pokazuj moje trasy na mapie innym” switch in your profile. The current list of processors is in section 5. You may also lodge a complaint with a supervisory authority — in Poland, the <a href="https://uodo.gov.pl" target="_blank" rel="noopener">President of the Personal Data Protection Office (UODO)</a>.</p>
   </div>
 
   <!-- 9 -->
@@ -209,7 +224,7 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <div class="section-title">How to delete your account & data</div>
     <p>Delete your account yourself: <strong>Profile → Settings → Delete account</strong> (you type “USUŃ KONTO” and your password if you use email login).</p>
     <ul>
-      <li><strong>Permanently deleted:</strong> all workouts, nutrition data, health data and intake form (including blood-test scans), personal bests, notifications, push subscriptions, game data, <strong>the intervals.icu API key (and, in future, Garmin Connect tokens)</strong>, race sign-ups, posts and friendships.</li>
+      <li><strong>Permanently deleted:</strong> all workouts together with their route shapes (including the public version), nutrition data, health data and intake form (including blood-test scans), personal bests, notifications, push subscriptions, game data, <strong>the intervals.icu API key (and, in future, Garmin Connect tokens)</strong>, race sign-ups, posts and friendships.</li>
       <li><strong>Profile anonymised</strong> — personal data removed, profile marked “Deleted user”; the login account is deactivated and stripped of personal data.</li>
       <li><strong>Files</strong> (photos, screenshots, scans) are removed from storage.</li>
     </ul>
@@ -231,6 +246,15 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <div class="section-num">11</div>
     <div class="section-title">Contact & changes</div>
     <p>If we update this policy, we'll change the “Effective” date above and announce significant changes in the app.</p>
+    <h4 id="zmiany">What changed in version 1.4 (2 December 2026)</h4>
+    <ul>
+      <li><strong>Workout routes</strong> (section 2): we described that since 1 December 2026 we store the route shape of every workout with a GPS track from a watch. The previous version said a GPS track is stored only for expedition participants; once route shapes were introduced that sentence was no longer true and has been replaced.</li>
+      <li><strong>Showing routes to others</strong> (sections 2, 3, 6): only with your separate consent and a public profile, always without the beginning and the end of the route; we described how to withdraw the consent.</li>
+      <li><strong>Route map</strong> (sections 2, 5, 6): only for you and your coach, coordinates are not stored.</li>
+      <li><strong>Providers</strong> (section 5): we named the AI providers (Google, Anthropic) and added OpenFreeMap (map tiles) and jsDelivr (chart and map libraries).</li>
+      <li><strong>Retention and deletion</strong> (sections 7, 9): routes and consents added.</li>
+      <li>This English summary was also brought up to date with the Polish version 1.3 (virtual run, section 14).</li>
+    </ul>
   </div>
 
   <!-- 12 -->
@@ -251,6 +275,16 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <p><strong>The Cegiełki game.</strong> For your account we store round results, your golden brick balance, purchased add-ons and your nickname. The ranking is public and shows only the nickname. Nicknames pass an automatic filter and we can remove an offensive one. Bricks are in-game currency only and have no monetary value. Game data is deleted together with your account. Playing without an account sends no results.</p>
     <p><strong>Donations and thanks.</strong> Money goes to the official fundraiser; BiegaMy does not handle it. A donor's first name appears in the wall by the street only with consent.</p>
     <p><strong>Image.</strong> Photos and drawings of people in campaign materials are published with their consent, and for a child with a parent's consent.</p>
+  </div>
+
+  <div class="section" id="bieg">
+    <div class="section-num">14</div>
+    <div class="section-title">Virtual run</div>
+    <p><strong>Virtual run.</strong> If you sign up for a virtual run, we process: your first name, bib number, chosen distance, the workout accepted as your result and the information that you finished. If you add a child, we process the child's first name, bib number, the distance you state and the date of your declaration as a parent or legal guardian. We do not collect surnames, age or place of residence.</p>
+    <p>The data is needed to hold the run in line with its rules (Art. 6(1)(b) GDPR). Your first name on the public list of finishers and the reminder e-mail are used only with your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time. A child's data is processed on the basis of the consent of a parent or legal guardian.</p>
+    <p>Your time is visible only to you unless you agree to take part in the ranking: then your time and place are shown on the run's page. The guardian of the child the run is held for and the organisation running the fundraiser receive aggregate numbers only.</p>
+    <p>If you send a confirmation of a donation to the fundraiser, it is used only to award the golden badge and the brick. We delete it after checking, within 14 days at the latest. We do not publish amounts.</p>
+    <p>Sign-up data is deleted 90 days after the run ends. Aggregate numbers, earned badges and the names on the list for which consent was given remain until that consent is withdrawn. You have the rights described in this policy: access, rectification, erasure, restriction, objection and a complaint to the President of UODO.</p>
   </div>
 
   <div class="contact-card">
