@@ -1660,6 +1660,17 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 
 <!-- GENERATOR PLANU — wzorzec #goal-modal. Trzy pytania; poziom liczymy z training_logs,
      więc o niego NIE pytamy. Silnik: window.GeneratorPlanu (js/generator-planu.js). -->
+<!-- blizna-477 (2.12.2026): formularz generatora czytelny na telefonie. Podpisy pól zwykłym pismem co najmniej 12 px (były drobne wersaliki
+     10 px), pola i przyciski co najmniej 44 px. Reguły tylko w obrębie #gen-modal; !important, bo podpisy mają style wpisane w znaczniku. -->
+<style>
+#gen-modal label{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--fg2)!important;font-family:'DM Sans',sans-serif!important;font-weight:600;line-height:1.35}
+#gen-modal .gen-pod{margin:6px 0 0;font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;line-height:1.5}
+#gen-modal .type-pill{min-height:44px;padding:8px 16px;font-size:13px;letter-spacing:0.02em}
+#gen-modal button{min-height:44px}
+#gen-modal input[type=text],#gen-modal input[type=number],#gen-modal input[type=date]{min-height:44px;font-size:16px!important;box-sizing:border-box}
+#gen-modal .czas-et{font-size:12px!important;letter-spacing:0!important}
+#gen-modal .gen-link{display:inline-flex;align-items:center;margin:4px 0 12px;padding:0;border:0;background:none;color:var(--accent);font:600 13px/1.3 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer;text-align:left}
+</style>
 <div id="gen-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--card);border:1px solid var(--accent);border-radius:16px;width:100%;max-width:380px;padding:24px;max-height:90vh;overflow-y:auto;">
     <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;margin-bottom:16px;">Ułóż plan</div>
@@ -1669,7 +1680,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 
     <div id="gen-form">
       <div style="margin-bottom:16px;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:8px;">Dystans</label>
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:8px;">Na jaki dystans?</label>
         <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gen-dystans">
           <button type="button" class="type-pill" onclick="genSelDystans(this,'5k')">5 km</button>
           <button type="button" class="type-pill" onclick="genSelDystans(this,'10k')">10 km</button>
@@ -1684,12 +1695,13 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
            z twardym sufitem 15%. NIE jest to stała 8% — była nią do 18.08.2026
            i to był błąd (limit nie patrzył na horyzont). -->
       <div style="margin-bottom:16px;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;">Masz cel czasowy? (opcjonalnie)</label>
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;" id="gen-cel-etykieta">Cel czasowy (opcjonalnie)</label>
         <div id="gen-cel-pola"></div>
+        <div class="gen-pod">Zostaw puste, jeśli nie masz celu: tempa policzymy z Twoich treningów.</div>
       </div>
 
       <div style="margin-bottom:6px;position:relative;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;">Kiedy — wpisz nazwę biegu</label>
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;" for="gen-race-input">Na jaki bieg się szykujesz?</label>
         <input id="gen-race-input" type="text" placeholder="np. Maraton Warszawski 2026" autocomplete="off"
           oninput="goalSuggest(this.value, { sugId:'gen-suggest', pick:'genPickRace' })"
           style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
@@ -1700,18 +1712,18 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
              pusta i podpowiedź ma czego dotyczyć. Sięga jednak tylko do 25.10 —
              stąd druga połowa zdania: kto celuje dalej, ma od razu wiedzieć,
              że wpisze datę ręcznie, zamiast szukać biegu, którego tam nie ma. -->
-        <div style="margin-top:6px;font-size:11px;color:var(--muted);font-family:'DM Sans',sans-serif;line-height:1.5;">
-          Wpisz dwie litery — podpowiemy biegi z kalendarza startów. Nie ma Twojego? Wpisz nazwę ręcznie i podaj datę niżej.
-        </div>
+        <div class="gen-pod">Wpisz dwie litery, a podpowiemy biegi z kalendarza startów.</div>
       </div>
       <div id="gen-race-linked" style="display:none;background:rgba(61,184,112,0.1);border:1px solid rgba(61,184,112,0.3);border-radius:8px;padding:9px 10px;margin-bottom:8px;font-size:12px;color:var(--green);"></div>
-      <div style="margin-bottom:16px;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;">…albo sama data startu</label>
+      <!-- blizna-477: jedno pytanie o termin. Data pokazuje się dopiero, gdy biegu nie ma na liście (albo gdy zabrakło jej przy „Ułóż plan”). -->
+      <button type="button" id="gen-data-pokaz" class="gen-link" onclick="genPokazDate()">Nie ma go na liście? Podaj datę startu</button>
+      <div id="gen-data-blok" style="display:none;margin-bottom:16px;">
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;" for="gen-date-input">Data startu</label>
         <input id="gen-date-input" type="date" style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:DM Mono,monospace;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
       </div>
 
       <div style="margin-bottom:20px;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:8px;">Dni biegania w tygodniu</label>
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:8px;">Ile dni w tygodniu chcesz biegać?</label>
         <div style="display:flex;gap:6px;" id="gen-dni">
           <button type="button" class="type-pill" onclick="genSelDni(this,3)">3</button>
           <button type="button" class="type-pill" onclick="genSelDni(this,4)">4</button>
@@ -1732,15 +1744,26 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
              może poprawić. Domyślna treść = ta pierwsza; drugą wstawia
              genPoprawKotwice(), a _genFbReset() przywraca domyślną. -->
         <div id="gen-fb-tytul" style="font-size:13px;color:var(--fg);line-height:1.6;margin-bottom:12px;">Nie mam jeszcze Twoich biegów. Podaj ostatni wynik:</div>
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:8px;">Na jakim dystansie?</label>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="gen-fb-dystans">
           <button type="button" class="type-pill" onclick="genSelFbDystans(this,'5k')">5 km</button>
           <button type="button" class="type-pill" onclick="genSelFbDystans(this,'10k')">10 km</button>
           <button type="button" class="type-pill" onclick="genSelFbDystans(this,'half')">Półmaraton</button>
           <button type="button" class="type-pill" onclick="genSelFbDystans(this,'marathon')">Maraton</button>
         </div>
-        <div id="gen-fb-czas-pola" style="margin-bottom:10px;"></div>
-        <input id="gen-fb-km" type="number" inputmode="decimal" min="0" step="1" placeholder="ile km tygodniowo biegasz teraz — np. 25"
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;">Twój czas na tym dystansie</label>
+        <div id="gen-fb-czas-pola" style="margin-bottom:14px;"></div>
+        <!-- blizna-477: to pole nie miało żadnego podpisu; po wpisaniu albo podstawieniu liczby (np. „35”) znikała też podpowiedź w polu. -->
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;" for="gen-fb-km">Ile km biegasz tygodniowo?</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="gen-fb-km-szybkie">
+          <button type="button" class="type-pill" data-km="15" onclick="genFbKmWybierz(this)">do 20</button>
+          <button type="button" class="type-pill" data-km="28" onclick="genFbKmWybierz(this)">20–35</button>
+          <button type="button" class="type-pill" data-km="42" onclick="genFbKmWybierz(this)">35–50</button>
+          <button type="button" class="type-pill" data-km="55" onclick="genFbKmWybierz(this)">50+</button>
+        </div>
+        <input id="gen-fb-km" type="number" inputmode="decimal" min="0" step="1" placeholder="albo wpisz liczbę, np. 25" oninput="genFbKmZaznacz()"
           style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:DM Mono,monospace;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
+        <div class="gen-pod">Policz zwykły tydzień z ostatniego miesiąca. Przedział wpisuje środek zakresu; liczbę możesz poprawić.</div>
         <div id="gen-fb-blad" style="display:none;margin-top:10px;font-size:12px;color:#fbbf24;font-family:'DM Sans',sans-serif;line-height:1.5;"></div>
       </div>
 
@@ -5470,7 +5493,7 @@ function _czasPolaHtml(prefix) {
       + ' oninput="_czasOnInput(this,\'' + prefix + '\',\'' + sufiks + '\')"'
       + ' style="width:100%;box-sizing:border-box;background:var(--card2);border:1px solid var(--border);color:var(--fg);'
       + 'font-family:DM Mono,monospace;font-size:16px;text-align:center;padding:10px 4px;border-radius:8px;outline:none;">'
-      + '<div style="text-align:center;font-size:9px;color:var(--muted);font-family:DM Mono,monospace;margin-top:3px;letter-spacing:0.1em;">' + etykieta + '</div>'
+      + '<div class="czas-et" style="text-align:center;font-size:9px;color:var(--muted);font-family:DM Mono,monospace;margin-top:3px;letter-spacing:0.1em;">' + etykieta + '</div>'
       + '</div>';
   };
   return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">'
@@ -5658,6 +5681,7 @@ function openGenModal() {
   if (fbp && !fbp.innerHTML) fbp.innerHTML = _czasPolaHtml('gen-fb-czas');
   _czasResetPol('gen-cel'); _czasResetPol('gen-fb-czas');
   _genBlad('');
+  _genCelEtykieta(); _genSchowajDate();   /* blizna-477 */
   const lk = document.getElementById('gen-race-linked'); if (lk) lk.style.display = 'none';
   const sg = document.getElementById('gen-suggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
   document.getElementById('gen-form').style.display = 'block';
@@ -5671,7 +5695,41 @@ function genSelDystans(btn, key) {
   _genDystans = key;
   document.querySelectorAll('#gen-dystans .type-pill').forEach(b => b.classList.remove('on'));
   btn.classList.add('on');
+  _genCelEtykieta();
 }
+/* ── blizna-477: formularz generatora po ludzku. Poniższe funkcje zmieniają WYŁĄCZNIE to, co widać; do silnika idą te same pola co dotąd. ── */
+/** Podpis celu czasowego z nazwą wybranego dystansu („Cel na 10 km”, „Cel na półmaraton”); bez dystansu ogólny. */
+function _genCelTekst(klucz) {
+  const d = klucz && window.GeneratorPlanu && window.GeneratorPlanu.DYSTANSE[klucz];
+  return d ? 'Cel na ' + String(d.etykieta).toLowerCase() + ' (opcjonalnie)' : 'Cel czasowy (opcjonalnie)';
+}
+function _genCelEtykieta() { const e = document.getElementById('gen-cel-etykieta'); if (e) e.textContent = _genCelTekst(_genDystans); }
+/** Termin: pole daty pokazujemy dopiero na życzenie (biegu nie ma na liście) albo gdy zabrakło daty przy „Ułóż plan”. */
+function genPokazDate(bezFokusu) {
+  const b = document.getElementById('gen-data-blok'), l = document.getElementById('gen-data-pokaz');
+  if (b) b.style.display = 'block';
+  if (l) l.style.display = 'none';
+  if (!bezFokusu) { const d = document.getElementById('gen-date-input'); if (d && d.focus) d.focus(); }
+}
+function _genSchowajDate() {
+  const b = document.getElementById('gen-data-blok'), l = document.getElementById('gen-data-pokaz');
+  if (b) b.style.display = 'none';
+  if (l) l.style.display = '';
+}
+/** Szybki wybór tygodniowego kilometrażu. Przedział wpisuje do pola swój środek (liczbę widać i można ją poprawić); granice jak na przyciskach. */
+const _GEN_KM_PRZEDZIALY = [{ od: 0, do_: 20, km: 15 }, { od: 20, do_: 35, km: 28 }, { od: 35, do_: 50, km: 42 }, { od: 50, do_: Infinity, km: 55 }];
+function _genKmPrzedzial(v) { const n = parseFloat(v); if (!(n > 0)) return -1; return _GEN_KM_PRZEDZIALY.findIndex(function (p) { return n >= p.od && n < p.do_; }); }
+function genFbKmZaznacz() {
+  const pole = document.getElementById('gen-fb-km'), i = _genKmPrzedzial(pole ? pole.value : '');
+  document.querySelectorAll('#gen-fb-km-szybkie .type-pill').forEach(function (b, nr) { b.classList.toggle('on', nr === i); });
+}
+function genFbKmWybierz(btn) {
+  const pole = document.getElementById('gen-fb-km'), km = parseFloat(btn && btn.getAttribute('data-km'));
+  if (!pole || !(km > 0)) return;
+  pole.value = String(km);
+  genFbKmZaznacz();
+}
+window.genPokazDate = genPokazDate; window.genFbKmWybierz = genFbKmWybierz; window.genFbKmZaznacz = genFbKmZaznacz;
 function genSelDni(btn, n) {
   _genDni = n;
   document.querySelectorAll('#gen-dni .type-pill').forEach(b => b.classList.remove('on'));
@@ -5745,6 +5803,7 @@ function genPoprawKotwice() {
   const obj = window._genOstatniPoziom && window._genOstatniPoziom.objetoscTygodniowa;
   const km = document.getElementById('gen-fb-km');
   if (km && obj > 0) km.value = String(Math.round(obj));
+  genFbKmZaznacz();   /* blizna-477: podstawiona liczba podświetla swój przedział */
   _genFbTrybPoprawka = true;          // PO _genFbReset(), bo on ją zeruje
   fb.style.display = 'block';
   fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -5792,6 +5851,7 @@ window.genPickRace = function (raceId, raceName, raceDate) {
   const sg = document.getElementById('gen-suggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
   const lk = document.getElementById('gen-race-linked');
   if (lk) { lk.textContent = 'Z kalendarza startów: ' + raceDate; lk.style.display = 'block'; }
+  _genSchowajDate();   /* blizna-477: bieg z listy niesie datę, osobne pole nie jest potrzebne */
 };
 
 /* Poziom wyjściowy — WYŁĄCZNIE z training_logs, zgodnie ze specem.
@@ -5885,7 +5945,7 @@ async function genUlozPlan() {
   const data = _genRaceDate || (document.getElementById('gen-date-input').value || '').trim();
   _genBlad('');                       // czyścimy przy każdej próbie
   if (!_genDystans) { _genBlad('Wybierz dystans.'); return; }
-  if (!data)        { _genBlad('Podaj datę startu albo wybierz bieg z kalendarza.'); return; }
+  if (!data)        { _genBlad('Podaj datę startu albo wybierz bieg z kalendarza.'); genPokazDate(true); return; }
   if (!_genDni)     { _genBlad('Wybierz, ile dni w tygodniu biegasz.'); return; }
   // Niepełny cel NIE MOŻE cicho zniknąć — inaczej plan powstaje z historii,
   // a człowiek jest przekonany, że policzyliśmy go pod jego cel.
