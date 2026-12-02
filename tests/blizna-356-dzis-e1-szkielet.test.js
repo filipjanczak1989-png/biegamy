@@ -48,7 +48,7 @@ test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolej
   assert.equal(s.korzen.hidden, false);
   assert.deepEqual([...s.klasy].sort(), ['dzis-gotowy', 'dzis-na-dzis', 'dzis-nowy'], 'dzis-gotowy uruchamia chowanie starego Dziś z bloku DZIS-E0 2');
   const h = s.korzen.innerHTML;
-  assert.deepEqual([...h.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'ulica', 'spol', 'skroty', 'ostatni', 'tydzien', 'lista']   /* od blizna-434: Społeczność zaraz pod Ulicą (od blizna-406 do 1.12 przed listą) */);   // trening nad Ulicą od blizna-381
+  assert.deepEqual([...h.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'trasy', 'ulica', 'spol', 'skroty', 'ostatni', 'tydzien', 'lista'] /* od blizna-464: ukryta sekcja karty pytania o trasy zaraz pod treningiem */   /* od blizna-434: Społeczność zaraz pod Ulicą (od blizna-406 do 1.12 przed listą) */);   // trening nad Ulicą od blizna-381
   assert.deepEqual([...h.matchAll(/class="dn-etykieta">([^<]*)</g)].map((m) => m[1]), ['Trening na dziś', 'Ulica', 'Społeczność', 'Ostatni trening', 'Ten tydzień', 'Twoje ostatnie treningi']);
   assert.deepEqual([...h.matchAll(/data-skrot="([a-z]+)"/g)].map((m) => m[1]), ['cialo', 'jedzenie', 'starty', 'wyzwania', 'odznaki', 'radio', 'czat', 'gra']);
   assert.deepEqual([...h.matchAll(/<a class="dn-skrot" href="([^"]+)"/g)].map((m) => m[1]), ['nutrition.html', 'races.html', 'wyzwania.html', 'odznaki.html', 'radio.html', 'gra.html']);
@@ -146,7 +146,7 @@ test('(5) zgłoszenia: kind dzis-nowy, sam etap, raz na stronę, adres bez param
 
 test('(6) granice: moduł czyta przez klienta bazy; DWA wyjątki od „tylko odczyt” (blizna-363): jeden update odczucia i jeden klucz pamięci telefonu; cały CSS tylko pod #dzis-nowy albo html.dzis-gotowy', () => {
   const kod = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  assert.doesNotMatch(kod, /fetch\(|XMLHttpRequest|sessionStorage\.(setItem|removeItem|clear)|indexedDB|\.cookie|sendBeacon|\.(insert|upsert|delete)\(|\.rpc\("(?!akcja_licznik|akcja_moj_wklad|spolecznosc_dzis|akcja_kafel_ukryj)/, 'żadnych własnych żądań, żadnego dopisywania ani kasowania (od blizna-406 także rpc spolecznosc_dzis, tylko odczyt; od blizna-439 akcja_kafel_ukryj, wyłącznie po dotknięciu „Zwiń”/„Rozwiń” Ulicy, jak w starym Dziś; pilnuje blizna-439)');
+  assert.doesNotMatch(kod, /fetch\(|XMLHttpRequest|sessionStorage\.(setItem|removeItem|clear)|indexedDB|\.cookie|sendBeacon|\.(insert|upsert|delete)\(|\.rpc\("(?!akcja_licznik|akcja_moj_wklad|spolecznosc_dzis|akcja_kafel_ukryj|trasy_pytanie)/, 'od blizna-464 także rpc trasy_pytanie (odczyt) i trasy_pytanie_odpowiedz (odpowiedź, wyłącznie po dotknięciu); żadnych własnych żądań, żadnego dopisywania ani kasowania (od blizna-406 także rpc spolecznosc_dzis, tylko odczyt; od blizna-439 akcja_kafel_ukryj, wyłącznie po dotknięciu „Zwiń”/„Rozwiń” Ulicy, jak w starym Dziś; pilnuje blizna-439)');
   assert.deepEqual(kod.match(/\.update\([^\n]*/g), ['.update(zmiana).eq("id", stan.id).select("id")).then(function (wiersze) {'],'jedyny zapis: jeden wiersz po id, z odesłaniem id');
   assert.match(kod, /pytaj\(sb\.from\("training_logs"\)\.update\(zmiana\)/, 'i tylko w training_logs');
   assert.match(kod, /var zmiana = \{ feel: stan\.kod \}, kom = komentarzDoZapisu\(stan\.komentarz, notatka, stan\.doklej\);[^\n]*\n\s*if \(kom === false\) \{[^\n]*return; \}\n\s*if \(kom\) zmiana\.comment = kom;/, 'zapisywane pola: feel i comment tylko z reguły komentarzDoZapisu (od blizna-404; wcześniej: bez nadpisywania)');

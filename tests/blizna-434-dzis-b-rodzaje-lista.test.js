@@ -145,7 +145,7 @@ test('(6) „Trening na dziś” i „Ostatni trening”: ilustracja rodzaju 44 
 
 test('(7) a) Społeczność zaraz pod Ulicą; pierwszy ekran nadal bez zapytania o nią (rpc dopiero, gdy kafel jest blisko ekranu)', async () => {
   const s = strona(); s.B.start();
-  assert.deepEqual([...s.korzen.innerHTML.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'ulica', 'spol', 'skroty', 'ostatni', 'tydzien', 'lista']);
+  assert.deepEqual([...s.korzen.innerHTML.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'trasy', 'ulica', 'spol', 'skroty', 'ostatni', 'tydzien', 'lista'] /* od blizna-464: ukryta sekcja karty pytania o trasy zaraz pod treningiem */);
   await s.doKonca();
   assert.equal(s.zapytania.filter((q) => q.nazwa === 'rpc spolecznosc_dzis').length, 0, 'bez obserwatora i przewinięcia: zero zapytań o Społeczność');
 });

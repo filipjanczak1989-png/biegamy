@@ -53,7 +53,7 @@ test('(1) plakietka zegarka z danych profilu: WATCH.render(badge) dostaje stan z
   const s = strona();
   s.B.start(); await s.doKonca();
   assert.deepEqual(s.zapytania.map((z) => z.nazwa), ['rpc akcja_licznik', 'rpc akcja_moj_wklad', 'athletes', 'trainings', 'training_logs'], 'budżet bez zmian: żadnego osobnego zapytania o zegarek');
-  assert.equal(s.zapytania[2].opis, 'select("id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at").eq("user_id","u-1").maybeSingle()');
+  assert.equal(s.zapytania[2].opis, 'select("id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at,is_public").eq("user_id","u-1").maybeSingle()');
   assert.equal(s.rendery.length, 1);
   assert.equal(s.rendery[0][0], 'badge');
   assert.deepEqual(plain(s.rendery[0][1]), { athleteId: PROFIL.id, returnTo: 'zawodnik.html', stan: { polaczony: true, od_kiedy: '2026-09-01T08:00:00+00:00', moze_wysylac: true, tokenMartwy: false } }, 'te same argumenty co stary pasek + stan z profilu');

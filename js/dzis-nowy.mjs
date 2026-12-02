@@ -103,7 +103,7 @@
   var WOLNE = ["Odpoczynek", "Wolne", "Dzień wolny", "Rest"];
   var STARE_PRZYCISKI = ["today-bol-btn", "today-bol-koniec", "today-bol-nadal", "today-nie-zrobilem"];   // jedyne stare elementy, które wolno kliknąć z kafla treningu („Napisz do trenera” idzie własną drogą „napisz”, tą samą co stary)
   var dane = { t: 0, nr: 0, profil: null, imie: "", odswieza: 0, wpisy: [], trener: null, trening: null, wiadomosc: null, pogoda: "", kafleStoja: false, uid: null, bezSieci: false, tsTelefonu: 0, wpisyZTelefonu: false, wpisyZnane: false, wToku: 0, zakres: null, plany: null, wpisyTyg: null, tydzien: null }, wstrzymane = false, czekaNaDom = false, owinietaSynchronizacja = false, owinietyZapis = false, owinietaPogoda = false, trenerWidziany = false, nasluchDokumentu = false, nasluchSieci = false;
-  var PROFIL_KOLUMNY = "id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at";
+  var PROFIL_KOLUMNY = "id,full_name,coach_id,intervals_athlete_id,intervals_connected_at,intervals_can_write,intervals_token_dead_at,is_public";   // is_public: karta pytania o trasy (blizna-464), to samo zapytanie
   /* Trzecie pole = plik ilustracji skrótu w SKROTY_KAT (styl B, D-B paczka 1, 1.12, blizna-435): <nazwa>-96.webp (1×) i <nazwa>-144.webp (2×), wyświetlane 68 px. */
   var SKROTY = [["cialo", "Ciało", "cialo", "sekcja", "cwiczenia"], ["jedzenie", "Odżywianie", "odzywianie", "strona", "nutrition.html"], ["starty", "Starty", "starty", "strona", "races.html"], ["wyzwania", "Wyzwania", "wyzwania", "strona", "wyzwania.html"],
     ["odznaki", "Odznaki", "odznaki", "strona", "odznaki.html"], ["radio", "Radio", "radio", "strona", "radio.html"], ["czat", "Czat", "czat", "sekcja", "msgs"], ["gra", "Gra", "gra", "strona", "gra.html"]],
@@ -336,6 +336,8 @@
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
     /* linia trasy biegu (T4c, blizna-459): to samo pole co ilustracja rodzaju (44 px, to samo tło i zaokrąglenie), kreska stałej grubości niezależnie od skali kształtu */
     "#dzis-nowy .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#0f0f13;overflow:hidden}#dzis-nowy .dn-trasa svg{display:block;width:100%;height:100%}" +
+    "#dzis-nowy .dn-pyt-g{display:flex;align-items:center;gap:12px;margin-top:10px}#dzis-nowy .dn-pyt-t{margin:0;color:#f5f3ef;font:500 15px/1.4 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-pyt-blad{margin:8px 0 0;color:#ff6b5e;font:400 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-pyt button:disabled{opacity:.6;cursor:default}" +
     "#dzis-nowy .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
@@ -379,7 +381,7 @@
       }
       return '<section class="dn-kafel" data-kafel="' + k[0] + '" aria-busy="true"><h2 class="dn-etykieta">' + esc(k[1]) + '</h2>' +
         '<span class="dn-szkielet"></span><span class="dn-szkielet k"></span>' + (k[0] === "trening" ? '<span class="dn-szkielet w"></span>' : "") +
-        '<span class="dn-ukryte">Wczytuję…</span></section>';
+        '<span class="dn-ukryte">Wczytuję…</span></section>' + (k[0] === "trening" ? TRASY_SEKCJA : "");
     }).join("");
     var kadr = null; try { kadr = kadrNaTeraz(); } catch (e) { kadr = null; }
     kadrTeraz = kadr;
@@ -447,6 +449,53 @@
       wyborTrenera(false); var b = czesc("trener-wybor"); if (b && b.focus) b.focus();
     } catch (err) {}
   }
+  /* KARTA PYTANIA O KSZTAŁT TRAS (MAPKI, 2.12.2026, blizna-464; baza: trasy_pytanie i trasy_pytanie_odpowiedz, migracja 20261243, blizna-461).
+     „Pokazywać Twoje trasy na mapie w Społeczności? Start i meta są ukryte.”, duży „Tak, pokazuj”, mały „Nie teraz” (tekst Filipa). Stoi POD „Treningiem
+     na dziś” (pusta, ukryta sekcja w szkielecie zaraz za nim; bez szkieletu, bo zwykle jej nie ma). Pokazuje się TYLKO, gdy trasy_pytanie() oddaje
+     pytac = true; wszystkie warunki (profil publiczny, brak zgody, zegarek, 30 dni po „Nie teraz”) liczy baza, front niczego nie zgaduje.
+     Koszt: jedno rpc w fali 2, tylko dla konta z profilem publicznym (is_public z tego samego zapytania o profil, bez nowego zapytania), najwyżej raz
+     na życie strony: wynik zostaje w pamięci modułu, więc powroty do Dziś i odświeżenia danych już nie pytają (pamięci przeglądarki moduł nie zapisuje,
+     blizna-356). Brak funkcji (przed migracją), błąd albo brak sieci = karty nie ma, po cichu (bez client_errors), w tej stronie bez ponawiania.
+     Odpowiedź: trasy_pytanie_odpowiedz(p_tak). ok = true chowa kartę; błąd albo brak sieci zostawia kartę i mówi jednym zdaniem, że się nie zapisało
+     (pytanie wróci przy następnym otwarciu). Przyciski na czas zapisu wyłączone, bez przerysowania karty (fokus zostaje na przycisku). */
+  var trasyPyt = { uid: null, stan: "", wysyla: false },
+    TRASY_SEKCJA = '<section class="dn-kafel dn-pyt" data-kafel="trasy" aria-labelledby="dn-pyt-e" hidden></section>';
+  function trasyHtml() {
+    return '<h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2><div class="dn-pyt-g"><span class="dn-trasa" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><polyline points="16,70 27,46 41,38 53,51 66,29 84,35"/></svg></span>' +
+      '<p class="dn-pyt-t">Pokazywać Twoje trasy na mapie w Społeczności? Start i meta są ukryte.</p></div>' +
+      '<button type="button" class="dn-glowny" data-dn="trasy-tak">Tak, pokazuj</button><button type="button" class="dn-cichy dn-pod" data-dn="trasy-nie">Nie teraz</button>' +
+      '<p class="dn-pyt-blad" data-dn="trasy-blad" role="status" hidden></p>';
+  }
+  function trasyChowaj() { var el = kafel("trasy"); if (el && !el.hidden) schowaj("trasy"); }
+  /** Fala 2, po profilu: karta z pamięci tej strony albo jedno rpc (tylko profil publiczny). */
+  function trasyPytanie(sb, a) {
+    var uid = dane.uid;
+    if (!a || a.is_public !== true || !uid) { trasyChowaj(); return; }
+    if (trasyPyt.uid !== uid) { trasyPyt.uid = uid; trasyPyt.stan = ""; trasyPyt.wysyla = false; }
+    if (trasyPyt.stan === "pytac") { var el = kafel("trasy"); if (el && el.hidden) wpisz("trasy", trasyHtml()); return; }
+    if (trasyPyt.stan) { if (trasyPyt.stan === "nie") trasyChowaj(); return; }   // „nie” albo „czeka” (rpc już w drodze)
+    if (dane.bezSieci || (w.navigator && w.navigator.onLine === false) || !sb || typeof sb.rpc !== "function") return;
+    trasyPyt.stan = "czeka";
+    pytaj(sb.rpc("trasy_pytanie")).then(function (d) {
+      if (trasyPyt.uid !== uid) return;
+      var tak = !!d && typeof d === "object" && d.pytac === true;
+      trasyPyt.stan = tak ? "pytac" : "nie";
+      if (tak) wpisz("trasy", trasyHtml()); else trasyChowaj();
+    }, function () { if (trasyPyt.uid === uid) { trasyPyt.stan = "nie"; trasyChowaj(); } });
+  }
+  function trasyOdpowiedz(tak) {
+    var sb = klient(), uid = trasyPyt.uid, el = kafel("trasy");
+    if (!sb || typeof sb.rpc !== "function" || !el || trasyPyt.stan !== "pytac" || trasyPyt.wysyla) return;
+    var przyciski = [el.querySelector('[data-dn="trasy-tak"]'), el.querySelector('[data-dn="trasy-nie"]')], blad = el.querySelector('[data-dn="trasy-blad"]');
+    var stan = function (wl) { przyciski.forEach(function (p) { if (p) p.disabled = !wl; }); if (wl) el.removeAttribute("aria-busy"); else el.setAttribute("aria-busy", "true"); };
+    trasyPyt.wysyla = true; stan(false); if (blad) blad.hidden = true;
+    var nieZapisane = function () { trasyPyt.wysyla = false; stan(true); if (blad) { blad.textContent = "Nie udało się zapisać odpowiedzi. Zapytamy przy następnym otwarciu."; blad.hidden = false; } };
+    pytaj(sb.rpc("trasy_pytanie_odpowiedz", { p_tak: !!tak })).then(function (d) {
+      if (trasyPyt.uid !== uid) return;
+      if (!(d && typeof d === "object" && d.ok === true)) { nieZapisane(); return; }
+      trasyPyt.wysyla = false; trasyPyt.stan = "nie"; trasyChowaj();
+    }, function () { if (trasyPyt.uid === uid) nieZapisane(); });
+  }
   /** Jedno delegowane kliknięcie na korzeniu: Okienko i dzwonek wołają to, co stary ekran; skróty-sekcje wołają showSection. */
   function klik(e) {
     var t = e && e.target && e.target.closest ? e.target.closest("[data-dn],[data-sekcja]") : null;
@@ -469,6 +518,7 @@
       else if (co === "okienko") { var pole = d.getElementById("okienko-pole"); if (pole && pole.click) pole.click(); }
       else if (co === "dzwonek") { if (typeof w.openNotifications === "function") w.openNotifications(); }
       else if (co === "ponow") { rysuj(); odswiezNaglowek(); wczytaj(true); }
+      else if (co === "trasy-tak" || co === "trasy-nie") trasyOdpowiedz(co === "trasy-tak");
       else if (co === "stary") { var sid = t.getAttribute("data-stary"), stp = STARE_PRZYCISKI.indexOf(sid) >= 0 ? d.getElementById(sid) : null; if (stp && stp.click) stp.click(); }
       else if (co === "generator") { if (typeof w.openGenModal === "function") w.openGenModal(); }   // stare okno „Ułóż plan”, ta sama droga co w starym Dziś
       else if (co === "rada" || co === "napisz") napisz();
@@ -1897,6 +1947,7 @@
             rysujWpisy(sb); if (dane.tydzien) rysujTydzien();
             if (dane.trening && !dane.trening.length) rysujTrening();   // dzień bez planu: „Dziś zrobione” zależy od wpisów (blizna-452)
           }, function (e) { if (przejete(sb, nr, e, proba)) return; zglosDane("wpisy"); if (e && e.siec && awaryjnieWpisy(nr, sb)) return; bladKafla("ostatni", "Ostatni trening"); schowaj("lista"); });
+        trasyPytanie(sb, a);   // karta pytania o trasy: jedno rpc tylko przy profilu publicznym (blizna-464)
         spol.czeka = nr; spol.czekaSb = sb;   // fala 2 wysłana: kafel Społeczność podepnie się, gdy wszystkie zapytania pierwszego ekranu się skończą
         return a;
       }, function (e) {
@@ -1991,5 +2042,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, trasaMini: trasaMini, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, trasaMini: trasaMini, trasyHtml: trasyHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

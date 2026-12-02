@@ -44,7 +44,7 @@ test('(1) migracja: kolumna domyślnie fałsz i bez pustych, odczyt tylko dla za
 
 test('(2) przełącznik: opis jak w decyzji, domyślnie schowany, zgoda czytana osobnym zapytaniem (nie w głównym odczycie profilu)', () => {
   assert.match(PROFIL, /<div id="trasy-privacy-row" style="display:none;">\s*<button id="trasy-privacy-btn" onclick="toggleTrasyPubliczne\(\)"/);
-  assert.ok(PROFIL.includes('Pokazuj kształt moich tras innym. Start i meta są ukryte.'));
+  assert.ok(PROFIL.includes('Pokazuj moje trasy na mapie innym. Start i meta są ukryte.'), 'od blizna-464 (Filip 1.12 23:52): trasy „na mapie”');
   assert.equal(PROFIL.split("select('trasy_publiczne')").length - 1, 1, 'jedno osobne zapytanie o zgodę');
   for (const m of PROFIL.matchAll(/\.select\('([^']*)'\)/g)) if (m[1] !== 'trasy_publiczne') assert.ok(!m[1].includes('trasy_publiczne'), 'kolumna zgody w szerszym odczycie: przed migracją wywróci profil');
   assert.match(PROFIL, /updateHrPrivacyBtn\(!!ath\.hr_public\);\n\s*wczytajZgodeTras\(\);/, 'odczyt zgody tylko na własnym profilu');
