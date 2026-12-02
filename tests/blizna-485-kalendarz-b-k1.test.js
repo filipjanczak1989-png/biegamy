@@ -42,7 +42,7 @@ function tydzien({ dzis, trainings = {}, logi = {}, gotowe = true, klasy = ['kal
   const el = {};
   const getEl = (id) => (el[id] = el[id] || { id, innerHTML: '', textContent: '', style: {} });
   const kod = ['getWeekStart', 'dateStr', 'addDays', '_miesiacTygodnia', '_matchDayLogs', '_calDzienNieznany', '_mIsKey', '_mDayState', '_mRing', '_mSpine', '_mCheckDisc',
-    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', 'renderMobile'].map(fn).join('\n') + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ');
+    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_kalB', 'renderMobile'].map(fn).join('\n') + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ');
   const okno = { _calLogs: logi, _calDaneGotowe: gotowe, _raceDays: [], _calWeatherMap: null, _calOffline: null };
   const ctx = { window: okno, document: { getElementById: getEl, documentElement: { classList: { contains: (c) => klasy.includes(c) } } }, Date: zegar(dzis), Math, JSON, Map, Set, parseFloat, isNaN, Number, String,
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), trainings, _initialDate: null, _tileMonth: null };
@@ -99,20 +99,14 @@ test('(3) tokeny 474 i cele dotyku: karty #0f0f13, obwódki #2a2a30, przyciski i
   assert.ok(px.length >= 6 && px.every((x) => x >= 12), 'napisy ≥ 12 px: ' + px.join(','));
 });
 
-test('(4) bez nowego skoku: szkielet tygodnia od pierwszej klatki = szkielet z renderMobile; wiersze jednej wysokości; pasek o stałym układzie; „Brak celów” w rozmiarze K1', () => {
-  const sk = KAL.slice(KAL.indexOf('<div id="mobile-days-container"></div>')).match(/<script>([\s\S]*?)<\/script>/)[1];
-  const statyczny = (dzis, attr, klasy = ['kal-b'], search = '') => { const c = { innerHTML: '' };
-    vm.runInNewContext(sk, { Date: zegar(dzis), location: { search }, URLSearchParams, document: { documentElement: { getAttribute: () => attr, classList: { contains: (x) => klasy.includes(x) } }, getElementById: () => c } }); return c.innerHTML; };
+test('(4) bez nowego skoku: szkielet przed danymi (pierwsza klatka od blizna-486 w teście 486, tu zapasowy K1 bez modułu Dziś); wiersze jednej wysokości; pasek o stałym układzie; „Brak celów” w rozmiarze K1', () => {
+  /* od blizna-486 pierwszą klatkę rysuje szkielet K2 (window._kalBSzkielet, pilnuje test 486); tu: zapasowy szkielet K1 w renderMobile, gdy modułu Dziś brak */
   for (const d of ['2026-12-02', '2026-12-31', '2027-01-03', '2026-11-30']) {
-    const s = statyczny(d, 'mobile'), r = tydzien({ dzis: d, gotowe: false }).wiersze;
-    assert.equal(s, r, 'pierwsza klatka = szkielet renderMobile przed danymi: ' + d);
-    assert.equal((s.match(/class="mday mday--szkielet/g) || []).length, 7); assert.equal((s.match(/mday--today/g) || []).length, 1, 'dziś zaznaczone');
-    assert.doesNotMatch(s, /Zaloguj|onclick/, 'szkielet bez stanu dnia i bez kliknięć');
+    const r = tydzien({ dzis: d, gotowe: false }).wiersze;
+    assert.equal((r.match(/class="mday mday--szkielet/g) || []).length, 7); assert.equal((r.match(/mday--today/g) || []).length, 1, 'dziś zaznaczone');
+    assert.doesNotMatch(r, /Zaloguj|onclick/, 'szkielet bez stanu dnia i bez kliknięć');
   }
-  assert.match(tekst(statyczny('2026-12-31', 'mobile')), /^PN 28 WT 29 ŚR 30 CZ 31 PT 1 SB 2 ND 3$/, 'zmiana roku, prawdziwe daty');
-  assert.match(tekst(statyczny('2026-12-02', 'mobile', ['kal-b'], '?date=2026-03-05')), /^PN 2 WT 3 ŚR 4 CZ 5 PT 6 SB 7 ND 8$/, '?date= jak _initialDate');
-  assert.equal(statyczny('2026-12-02', 'tiles'), '', 'miesiąc: bez szkieletu tygodnia');
-  assert.equal(statyczny('2026-12-02', 'mobile', []), '', 'trener: bez zmian');
+  assert.match(tekst(tydzien({ dzis: '2026-12-31', gotowe: false }).wiersze), /^PN 28 WT 29 ŚR 30 CZ 31 PT 1 SB 2 ND 3$/, 'zmiana roku, prawdziwe daty');
   assert.doesNotMatch(tydzien({ dzis: '2026-12-02', gotowe: false, klasy: [] }).wiersze, /mday--szkielet/, 'trener przed danymi bez szkieletu (jak dotąd)');
   const css = KAL.slice(KAL.indexOf('/* ── KALENDARZ B · K1'), KAL.indexOf('/* ── BACKGROUND PHOTO '));
   for (const r of ['html.kal-b .mday{min-height:80px}', 'html.kal-b .week-nav{flex:1 1 auto;min-width:0}', 'html.kal-b .week-label{flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',

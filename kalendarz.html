@@ -471,6 +471,44 @@ html.kal-b .mday--szkielet{cursor:default}html.kal-b .mday-szk{display:block;hei
 html.kal-b .kal-tytul{flex:0 0 88px}
 html.kal-b .week-nav{flex:1 1 auto;min-width:0}html.kal-b .week-label{flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.kal-b .toolbar-spacer{display:none}html.kal-b .today-btn{flex:0 0 60px;justify-content:center;padding:0}
+/* ── KALENDARZ B · K2 (blizna-486, 2.12.2026): tydzień jak lista Dziś. Reguły paska tygodnia i wierszy listy przepisane z js/dzis-nowy.mjs (#dzis-nowy → html.kal-b #mobile-view),
+   test pilnuje, że są takie same jak w module; niżej własne: karta listy (tokeny kafla), kolumna daty, stany dnia, szkielet. ── */
+html.kal-b #mobile-view .dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;padding:4px 12px;border:1px solid #232329;border-radius:14px;background:#0f0f13;color:#f5f3ef;font:inherit;text-align:left;cursor:pointer}
+html.kal-b #mobile-view .dn-tp-l{flex:none;min-width:0}
+html.kal-b #mobile-view .dn-tp-e{display:block;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8f8c97}
+html.kal-b #mobile-view .dn-tp-km{display:flex;align-items:baseline;gap:4px;min-height:26px;white-space:nowrap;color:#bcb8b2;font:500 13px/1.2 'DM Sans',sans-serif}
+html.kal-b #mobile-view .dn-tp-km b{font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:#f5f3ef}
+html.kal-b #mobile-view .dn-tp-sl{flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end}
+html.kal-b #mobile-view .dn-tp-d{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+html.kal-b #mobile-view .dn-tp-p{position:relative;display:block;width:100%;max-width:16px;height:24px}
+html.kal-b #mobile-view .dn-tp-p i{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;border-radius:4px 4px 1px 1px}
+html.kal-b #mobile-view .dn-tp-p i.plan{border:1.5px dashed #77726b}
+html.kal-b #mobile-view .dn-tp-p i.zrob{background:#ff7a45}
+html.kal-b #mobile-view .dn-tp-dz{font:500 12px/1.1 'DM Mono',monospace;text-transform:uppercase;color:#a09b95}
+html.kal-b #mobile-view .dn-tp-d.dzis .dn-tp-dz{color:#ff7a45}
+html.kal-b #mobile-view img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13}
+html.kal-b #mobile-view .dn-wiersze{list-style:none;margin:0;padding:0}
+html.kal-b #mobile-view .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid #262630}
+html.kal-b #mobile-view .dn-wiersz:first-child{border-top:0;padding-top:0;min-height:54px}
+html.kal-b #mobile-view .dn-wiersz:last-child{padding-bottom:0}
+html.kal-b #mobile-view .dn-w-co{flex:1;min-width:0;color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.kal-b #mobile-view .dn-w-co small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}
+html.kal-b #mobile-view .dn-w-ile{flex:none;white-space:nowrap;text-align:right}
+html.kal-b #mobile-view .dn-w-ile b{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}
+html.kal-b #mobile-view .dn-w-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}
+html.kal-b #mobile-view .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.kal-b #mobile-view .kal-lista{margin:0 0 8px;padding:12px;border:1px solid #232329;border-radius:18px;background:#0f0f13}
+html.kal-b #mobile-view .kal-w{cursor:pointer}html.kal-b #mobile-view .kal-w--szkielet{cursor:default}
+html.kal-b #mobile-view .kal-w:focus-visible{outline:2px solid #ff7a45;outline-offset:2px;border-radius:12px}
+html.kal-b #mobile-view .kal-dt{flex:0 0 32px;display:flex;flex-direction:column;align-items:center;gap:2px}
+html.kal-b #mobile-view .kal-dt small{font:500 12px/1.1 'DM Mono',monospace;text-transform:uppercase;color:#a09b95}
+html.kal-b #mobile-view .kal-dt b{font:400 22px/1 'Bebas Neue','DM Sans',sans-serif;color:#f5f3ef}
+html.kal-b #mobile-view .kal-w--dzis .kal-dt small,html.kal-b #mobile-view .kal-w--dzis .kal-dt b{color:#ff7a45}
+html.kal-b #mobile-view .kal-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#1b1b21}
+html.kal-b #mobile-view .kal-szk{display:block;height:12px;width:70%;margin:4px 0;border-radius:6px;background:#1b1b21}html.kal-b #mobile-view .kal-szk.k{width:40%}
+html.kal-b #mobile-view .kal-w--ghost .dn-w-ile b,html.kal-b #mobile-view .kal-w--empty-future .dn-w-co{color:#8f8c97}
+html.kal-b #mobile-view .kal-w--empty-cta .dn-w-co{color:#ff7a45}html.kal-b #mobile-view .kal-ok{color:#34d17f}
+html.kal-b #mobile-view .kal-tp{cursor:default}
 /* ── BACKGROUND PHOTO ───────────────────────────────────────────────── */
 body::before{
   content:'';
@@ -1071,15 +1109,23 @@ html { scroll-behavior: smooth; }
   </div>
 
   <div id="mobile-days-container"></div>
-  <script>/* blizna-485 (mday-szk-start): szkielet bieżącego tygodnia od pierwszej klatki — te same znaczniki co gałąź szkieletu w renderMobile, która go zastąpi */
+  <script>/* blizna-485 (mday-szk-start), od blizna-486 szkielet K2: pasek tygodnia i karta listy z prawdziwymi datami, bez danych; tę samą funkcję
+     woła renderMobile przed danymi (window._kalBSzkielet), więc pierwsza klatka i szkielet z kodu są identyczne. Znaczniki paska = slupkiPaska z modułu Dziś dla pustego tygodnia. */
   (function () { try {
+    var L = ['pn', 'wt', '\u015br', 'cz', 'pt', 'sb', 'nd'], A = ['PN', 'WT', '\u015aR', 'CZ', 'PT', 'SB', 'ND'];
+    var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    window._kalBSzkielet = function (d, dzis) {
+      var p = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getDay() === 0 ? -6 : 1 - d.getDay())), dni = [], i, j, biez = false, sl = '', li = '';
+      for (i = 0; i < 7; i++) { dni.push(new Date(p.getFullYear(), p.getMonth(), p.getDate() + i)); if (iso(dni[i]) === dzis) biez = true; }
+      for (i = 0; i < 7; i++) { j = iso(dni[i]) === dzis;
+        sl += '<span class="dn-tp-d' + (j ? ' dzis' : '') + '"><span class="dn-tp-p"></span><span class="dn-tp-dz">' + L[i] + '</span></span>';
+        li += '<li class="dn-wiersz kal-w kal-w--szkielet' + (j ? ' kal-w--dzis' : '') + '" aria-hidden="true"><span class="kal-dt"><small>' + A[i] + '</small><b>' + dni[i].getDate() + '</b></span><span class="kal-ilu"></span><span class="dn-w-co"><span class="kal-szk"></span><span class="kal-szk k"></span></span></li>'; }
+      return '<div class="dn-tp kal-tp"><span class="dn-ukryte"></span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">' + (biez ? 'Ten tydzień' : 'Tydzień') + '</span><span class="dn-tp-km"></span></span><span class="dn-tp-sl" aria-hidden="true">' + sl + '</span></div>'
+        + '<div class="kal-lista"><ul class="dn-wiersze">' + li + '</ul></div>';
+    };
     var h = document.documentElement; if (!h.classList.contains('kal-b') || h.getAttribute('data-kal-widok') !== 'mobile') return;
-    var q = new URLSearchParams(location.search).get('date'), d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : new Date(), t = new Date();
-    var A = ['ND', 'PN', 'WT', '\u015aR', 'CZ', 'PT', 'SB'], z = function (x) { return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); }, dzis = z(t), out = '';
-    for (var i = 0; i < 7; i++) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getDay() === 0 ? -6 : 1 - d.getDay()) + i), j = z(x) === dzis;
-      out += '<div class="mday mday--szkielet' + (j ? ' mday--today' : '') + '" aria-hidden="true"><div class="mday-date' + (j ? ' is-today' : '') + '"><div class="mday-dow">' + A[x.getDay()] + '</div><div class="mday-dnum">' + x.getDate() + '</div></div>'
-        + '<div class="mday-body"><span class="mday-szk"></span><span class="mday-szk k"></span></div></div>'; }
-    document.getElementById('mobile-days-container').innerHTML = out;
+    var q = new URLSearchParams(location.search).get('date'), d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : new Date();
+    document.getElementById('mobile-days-container').innerHTML = window._kalBSzkielet(d, iso(new Date()));
   } catch (e) {} })();</script>
   <!-- ⚠️ WYŚRODKOWANIE MUSI TU BYĆ, bo renderMobileWeekSummary pokazuje ten
        przycisk przez style.display='flex'. Bez align-items/justify-content flex
@@ -1405,7 +1451,8 @@ html { scroll-behavior: smooth; }
 <script src="js/dzis-offline.js"></script>
 <script src="js/akcja-cytaty.mjs"></script>
 <script src="js/odznaki-akcji.mjs"></script>
-<script src="js/plan-zmiany.mjs"></script><!-- blizna-450: zmiany planu ze śladem (arkusz „Przesuń”, „Nie zrobię”, „Cofnij”, historia) -->
+<script src="js/plan-zmiany.mjs"></script>
+<script src="js/dzis-nowy.mjs"></script><!-- blizna-486: Kalendarz B K2 bierze pasek tygodnia i wiersze dni z modułu Dziś (wspólne funkcje, nie kopia). Bez ?v= jak każde odwołanie w repo: wersjonuje artefakt (blizna-47/353) tym samym skrótem treści co MODUL_V w zawodnik.html (17dbddadd7), więc to ten sam plik w pamięci --><!-- blizna-450: zmiany planu ze śladem (arkusz „Przesuń”, „Nie zrobię”, „Cofnij”, historia) -->
 <script>
 /* Odznaka akcji od razu po logu (Filip 5.11): Dziś przekierowuje tu po zapisie, więc przyznanie nie może czekać na powrót. Dotyczy tylko własnego konta. */
 window._odznakiAkcjiPoLogu = async function () {
@@ -3051,7 +3098,7 @@ function _calPlanOffline(userId) {
     const ds = t.date;
     if (!trainings[ds]) trainings[ds] = [];
     trainings[ds].push({
-      _id: t.id, _coachId: t.coach_id || null, type: t.type || 'Spokojny', exercise_ref: t.exercise_ref || null,
+      _id: t.id, _coachId: t.coach_id || null, plan_source: t.plan_source || null, type: t.type || 'Spokojny', exercise_ref: t.exercise_ref || null,   // plan_source: blizna-486
       dist: parseFloat(t.distance_km) || 0, time: t.duration_min || 0, pace: t.pace || '', hr: t.heart_rate || '',
       desc: t.description || '', steps: t.steps || null, status: t.status || 'planned'
     });
@@ -3112,6 +3159,7 @@ async function loadTrainingsFromDB() {
            typ i dostaje 403 zamiast wyjaśnienia. `coach_id` jest tym samym
            kryterium, którego używa trigger i polityka coach_manage_trainings. */
         _coachId: t.coach_id || null,
+        plan_source: t.plan_source || null,   // blizna-486: „od trenera / z generatora / plan” w wierszu tygodnia
         type: t.type || 'Spokojny',
         exercise_ref: t.exercise_ref || null,
         dist: parseFloat(t.distance_km) || 0,
@@ -4620,6 +4668,65 @@ function _durMin(s){
 }
 function _mFmtH(min){ var t=Math.round(min), h=Math.floor(t/60), m=t%60; return h+':'+(m<10?'0':'')+m+' h'; }
 
+/* ── KALENDARZ B · K2 (blizna-486): tydzień jak lista Dziś ─────────────────────────────────────────────────────────────────────────────────────────
+   Pasek tygodnia i wiersze dni z funkcji modułu Dziś (window.BM_DZIS: policzTydzien, tydzienKmHtml, tydzienLinia, slupkiPaska, ilustracjaRodzaju,
+   wariantyWpisow, km, czas), te same co w Dziś. Tylko zawodnik (html.kal-b) z wczytanym modułem; trener i brak modułu — wiersze jak dotąd.
+   Przed danymi window._kalBSzkielet (ta sama funkcja co pierwsza klatka). Dotknięcie wiersza: jak dotąd (pusty dzień → zapis biegu, reszta → ekran dnia). */
+const _KAL_DNI = ['PN', 'WT', '\u015aR', 'CZ', 'PT', 'SB', 'ND'];
+function _kalB() { return document.documentElement.classList.contains('kal-b') && !!(window.BM_DZIS && typeof window.BM_DZIS.slupkiPaska === 'function' && typeof window._kalBSzkielet === 'function'); }
+function _kalBZrodlo(t) { return t && t._coachId ? 'od trenera' : t && t.plan_source === 'generator' ? 'z generatora' : 'plan'; }
+function _kalBPasek(t, z, biez) {
+  var B = window.BM_DZIS, sr = t ? B.tydzienLinia(t) : '';
+  if (!biez) sr = sr.replace(/^Ten tydzień/, 'Tydzień');
+  return '<div class="dn-tp kal-tp"><span class="dn-ukryte">' + sr + '</span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">' + (biez ? 'Ten tydzień' : 'Tydzień') + '</span><span class="dn-tp-km">'
+    + (t ? B.tydzienKmHtml(t) : '') + '</span></span><span class="dn-tp-sl" aria-hidden="true">' + B.slupkiPaska(t, z) + '</span></div>';
+}
+function _kalBWiersz(ds, i, today, ilu) {
+  var B = window.BM_DZIS, items = trainings[ds] || [], dayLogs = (window._calLogs && window._calLogs[ds]) || [], isToday = ds === today, d = new Date(ds + 'T12:00:00');
+  var raceGoal = window._raceDays && window._raceDays.find(function (g) { return g.date === ds; });
+  var main = items[0] || null, extra = items.length > 1 ? ' · +' + (items.length - 1) : '';
+  var st = _mDayState(items, dayLogs, ds > today, items.length > 0 && items[0].type === 'Odpoczynek');
+  var klik = st.state === 'empty-cta' ? "openLogModal(event,'" + ds + "',0)" : "_tileClick('" + ds + "')";
+  var tyt = '', det = '', ile = 0, czysty = '';
+  if (_calDzienNieznany(ds)) { tyt = 'Brak połączenia'; det = _CAL_OFFLINE_TXT; st = { state: 'empty-future' }; klik = ''; }
+  else if (raceGoal && raceGoal.name) { tyt = raceGoal.name + ' ★'; det = 'start'; ile = main ? main.dist : 0; }
+  else if (st.state === 'done') {
+    var m = _matchDayLogs(items, dayLogs), zr = 0; items.forEach(function (t) { var lg = m.byPlan.get(t._id); if (lg) zr += parseFloat(lg.distance_km) || 0; });
+    tyt = main.type || 'Trening'; czysty = 'zrobione' + (main.dist > 0 ? ' · plan ' + B.km(main.dist) + ' km' : ''); det = '<span class="kal-ok">✓</span> ' + escapeHtml(czysty); ile = zr || main.dist;
+  } else if (st.state === 'ghost') {
+    tyt = main.type || 'Trening'; czysty = (isToday ? 'dziś · ' : ds < today ? 'niezrobione · ' : '') + _kalBZrodlo(main) + (main.pace ? ' · ' + _mPace(main.pace) : ''); ile = main.dist;
+  } else if (st.state === 'rest') { tyt = 'Odpoczynek'; czysty = _kalBZrodlo(main); }
+  else if (st.state === 'log') {
+    var lg = st.log, cz = B.czas(lg.duration), tp = _mPace(lg.pace);
+    tyt = lg.training_type || 'Bieg'; czysty = ['bez planu', cz !== '—' ? cz : '', tp].filter(Boolean).join(' · '); ile = parseFloat(lg.distance_km) || 0;
+  } else if (st.state === 'empty-cta') { tyt = '+ Zaloguj bieg'; czysty = 'bez planu'; }
+  else { tyt = 'Bez planu'; }
+  if (!det) det = escapeHtml(czysty + (czysty ? extra : ''));
+  var k = ile > 0 ? B.km(ile) : '', opis = _KAL_DNI[i] + ' ' + d.getDate() + ': ' + tyt + (czysty ? ', ' + czysty : '') + (k ? ', ' + k + ' km' : '');
+  return '<li class="dn-wiersz kal-w kal-w--' + st.state + (isToday ? ' kal-w--dzis' : '') + '"' + (klik ? ' role="button" tabindex="0" onclick="' + klik + '"' : '') + ' aria-label="' + escapeHtml(opis) + '">'
+    + '<span class="kal-dt" aria-hidden="true"><small>' + _KAL_DNI[i] + '</small><b>' + d.getDate() + '</b></span>'
+    + (ilu || '<span class="kal-ilu"></span>')
+    + '<span class="dn-w-co" aria-hidden="true">' + escapeHtml(tyt) + '<small>' + det + '</small></span>'
+    + (k ? '<span class="dn-w-ile" aria-hidden="true"><b>' + escapeHtml(k) + '</b><span class="dn-w-jedn"> km</span></span>' : '')
+    + '</li>';
+}
+function _kalBTresc(days, today) {
+  if (!window._calDaneGotowe) return window._kalBSzkielet(new Date(days[0] + 'T12:00:00'), today);
+  var B = window.BM_DZIS, z = { od: days[0], do: days[6], poprzOd: addDays(days[0], -7), dzis: today, dni: days.slice() }, plany = [], wpisy = [], t = null;
+  days.forEach(function (ds) { (trainings[ds] || []).forEach(function (x) { plany.push({ date: ds, type: x.type, distance_km: x.dist, status: x.status }); }); });
+  Object.keys(window._calLogs || {}).forEach(function (k) { (window._calLogs[k] || []).forEach(function (l) { wpisy.push(l); }); });
+  try { t = B.policzTydzien(plany, wpisy, z); } catch (e) { t = null; }
+  var zIlu = [], idx = [];
+  days.forEach(function (ds, i) {
+    if (_calDzienNieznany(ds)) return;
+    var it = trainings[ds] || [], lg = (window._calLogs && window._calLogs[ds]) || [], x = it[0] ? { id: it[0]._id, training_type: it[0].type } : lg[0] ? { id: lg[0].id, training_type: lg[0].training_type } : null;
+    if (x) { zIlu.push(x); idx.push(i); }
+  });
+  var war = zIlu.length ? B.wariantyWpisow(zIlu) : [], ilu = {};
+  idx.forEach(function (i, n) { ilu[i] = B.ilustracjaRodzaju(zIlu[n].training_type, war[n], 44); });
+  return _kalBPasek(t, z, days.indexOf(today) >= 0) + '<div class="kal-lista"><ul class="dn-wiersze">' + days.map(function (ds, i) { return _kalBWiersz(ds, i, today, ilu[i]); }).join('') + '</ul></div>';
+}
+
 function renderMobile() {
   const container = document.getElementById('mobile-days-container');
   if (!container) return;
@@ -4655,7 +4762,7 @@ function renderMobile() {
 
   const defaultOpen = days.includes(today) ? today : days[0];
 
-  container.innerHTML = days.map(function(ds) {
+  container.innerHTML = _kalB() ? _kalBTresc(days, today) : days.map(function(ds) {   // blizna-486: zawodnik z modułem Dziś = tydzień jak lista Dziś
     if (!window._calDaneGotowe && document.documentElement.classList.contains('kal-b')) {   // blizna-485: przed danymi szkielet z prawdziwą datą, bez stanu dnia
       const dS = new Date(ds + 'T12:00:00');
       return '<div class="mday mday--szkielet' + (ds === today ? ' mday--today' : '') + '" aria-hidden="true"><div class="mday-date' + (ds === today ? ' is-today' : '') + '"><div class="mday-dow">' + dayAbbrPL[dS.getDay()] + '</div><div class="mday-dnum">' + dS.getDate() + '</div></div>'
