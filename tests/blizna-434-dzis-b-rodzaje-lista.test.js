@@ -182,7 +182,7 @@ test('(9) „Jak poszło?” w jednym miejscu: pasek pusty, kafel „Ostatni tre
   assert.match(bezRodzica.kafel('ostatni').innerHTML, /class="dn-jp"/, 'bez rodzica w DOM (atrapa, stara przeglądarka) bez wyjątku');
 });
 
-test('(10) „stare Dziś” w menu konta jako „Poprzedni wygląd Dziś”; pod kaflami nic', () => {
+test('(10) bez linku do starego ekranu (od blizna-476, tytuł poprawiony w blizna-485); pod kaflami nic', () => {
   const s = strona(); s.B.start(); const h = s.korzen.innerHTML;
   assert.doesNotMatch(h, /Poprzedni wygląd Dziś/, 'od blizna-476 bez linku do starego ekranu (nowe Dziś dla wszystkich)');
   assert.doesNotMatch(h, /dn-stare|stare Dziś ›/);

@@ -18,6 +18,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <title>BiegaMy — Kalendarz</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="preload" href="https://filipjanczak1989-png.github.io/biegamy-assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin><!-- blizna-485: tytuł i etykieta tygodnia bez podmiany kroju po pierwszym rysowaniu -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <!-- blizna-483 (Filip 2.12: „pierwsza klatka = właściwy szkielet”): rola i widok planu znane przed pierwszym malowaniem — ta sama reguła co _calView niżej
      (zawodnik: zapamiętany widok, „classic” i brak → tydzień; trener: zapamiętany albo tabela). setView() przestawia atrybut przy każdej zmianie widoku. -->
@@ -25,7 +26,9 @@
   try { v = localStorage.getItem('calendarView_' + r); } catch (e) {}
   if (r === 'athlete' && (v === null || v === 'classic')) v = 'mobile';
   if (['tiles', 'mobile', 'classic'].indexOf(v) < 0) v = r === 'athlete' ? 'mobile' : 'classic';
-  h.setAttribute('data-kal-rola', r); h.setAttribute('data-kal-widok', v); } catch (e) {} })();</script>
+  h.setAttribute('data-kal-rola', r); h.setAttribute('data-kal-widok', v);
+  if (r === 'athlete') h.classList.add('kal-b');   /* blizna-485: Kalendarz B zawodnika (K1) od pierwszej klatki; trener ma role=coach w adresie (initRole przeładowuje) */
+} catch (e) {} })();</script>
 <style>
 html[data-kal-widok="mobile"] #classic-view, html[data-kal-widok="tiles"] #classic-view{display:none!important}
 html[data-kal-widok="mobile"] #mobile-view, html[data-kal-widok="tiles"] #tiles-view{display:block!important}
@@ -441,6 +444,33 @@ nav{
   box-shadow:0 0 16px rgba(224,80,80,0.12);
 }
 
+/* ── KALENDARZ B · K1 (blizna-485, 2.12.2026): szkielet zawodnika w stylu Dziś, tokeny z blizna-474 (karty #0f0f13, obwódka #232329/#2a2a30, odstępy 8,
+   wnętrze 12, etykiety ≥ 12 px, cele dotyku ≥ 44 px). Bez logo, „Powrót”, „Mój plan”, banera i zdjęcia w tle (dolne menu prowadzi do Dziś); tytuł „Plan”;
+   cele i „+ Cel” zostają; „Nowy trening” = przycisk „+” w obu widokach; jedna para zakładek „Tydzień | Miesiąc” zamiast trzech kopii z emoji. ── */
+.kal-tytul,.kal-zakladki{display:none}
+html.kal-b body::before{display:none}html.kal-b .bm-hero{display:none}
+html.kal-b nav{flex-wrap:wrap;gap:8px;padding:14px 16px 6px;background:transparent;border-bottom:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.kal-b .nav-logo,html.kal-b #back-link,html.kal-b #role-label,html.kal-b #btn-new-training{display:none!important}
+html.kal-b .kal-tytul{display:block;margin:0;font:400 34px/40px 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#f5f3ef}
+html.kal-b .nav-right{flex:1;justify-content:flex-end;min-width:0}html.kal-b #nav-goals-wrap{gap:8px!important;justify-content:flex-end}
+html.kal-b #nav-goals-wrap>button{display:inline-flex!important;align-items:center;box-sizing:border-box;min-height:44px;padding:0 14px!important;border:1px solid #2a2a30!important;border-radius:22px!important;background:#0f0f13!important;color:#f5f3ef!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html.kal-b #nav-goals-list>div{min-height:44px;box-sizing:border-box;border-radius:12px!important}html.kal-b #nav-goals-list span{font-size:12px!important;letter-spacing:0!important}
+html.kal-b .cal-toolbar{gap:8px;padding:4px 16px 8px;background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.kal-b .week-nav-btn{width:44px;height:44px;border-radius:12px;border:1px solid #2a2a30;background:#0f0f13;color:#f5f3ef;font-size:20px}
+html.kal-b .week-label{font:400 22px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:#f5f3ef}
+html.kal-b .today-btn{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 16px;border:1px solid #2a2a30;border-radius:22px;background:#0f0f13;color:#f5f3ef;font:600 14px/1 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
+html.kal-b .view-tabs{display:none!important}
+html.kal-b .kal-zakladki{display:grid;grid-template-columns:1fr 1fr;margin:0 16px 8px;border:1px solid #2a2a30;border-radius:14px;overflow:hidden;background:#0f0f13}
+html.kal-b .kal-zakladka{min-height:44px;border:0;background:none;color:#bcb8b2;font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}html.kal-b .kal-zakladka+.kal-zakladka{border-left:1px solid #2a2a30}
+/* blizna-485: zaznaczenie zakładki z atrybutu widoku z nagłówka (483) — jest od pierwszej klatki, setView przestawia atrybut; miejsce na „Brak celów” w rozmiarze napisu K1 */
+html.kal-b[data-kal-widok="mobile"] .kal-zakladka[data-widok="mobile"],html.kal-b[data-kal-widok="tiles"] .kal-zakladka[data-widok="tiles"]{background:rgba(255,122,69,.14);color:#ff7a45}html.kal-b .kal-zakladka:focus-visible{outline:2px solid #ff7a45;outline-offset:-2px}
+html.kal-b #nav-goals-list:empty::before{font-size:12px;letter-spacing:0}
+/* blizna-485: bez skoków po danych i po foncie — wiersze tygodnia jednej wysokości (80 px = wiersz z planem), szkielet przed danymi, pasek tygodnia o stałym układzie */
+html.kal-b .mday{min-height:80px}
+html.kal-b .mday--szkielet{cursor:default}html.kal-b .mday-szk{display:block;height:12px;width:58%;margin:5px 0;border-radius:6px;background:#1b1b21}html.kal-b .mday-szk.k{width:34%}
+html.kal-b .kal-tytul{flex:0 0 88px}
+html.kal-b .week-nav{flex:1 1 auto;min-width:0}html.kal-b .week-label{flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.kal-b .toolbar-spacer{display:none}html.kal-b .today-btn{flex:0 0 60px;justify-content:center;padding:0}
 /* ── BACKGROUND PHOTO ───────────────────────────────────────────────── */
 body::before{
   content:'';
@@ -910,6 +940,7 @@ html { scroll-behavior: smooth; }
 
 <!-- NAV -->
 <nav>
+  <h1 class="kal-tytul">Plan</h1>
   <a href="o-nas.html" class="nav-logo" id="nav-logo-back">Biega<span>My</span></a>
   <div class="nav-links" style="display:flex;gap:4px;">
     <a href="#" class="nav-link" id="back-link" onclick="goBack();return false;">← Powrót</a>
@@ -963,6 +994,9 @@ html { scroll-behavior: smooth; }
 
   <div class="week-km-badge" style="display:none;" id="week-km-wrap">Km: <span id="week-total-km">0</span></div>
 </div>
+<!-- Kalendarz B (blizna-485): jedna para zakładek zawodnika; trener ma dawne zakładki w każdym widoku (z „Tabelą”) -->
+<div class="kal-zakladki" role="tablist" aria-label="Widok planu"><button type="button" role="tab" class="kal-zakladka" data-widok="mobile" aria-selected="false" onclick="setView('mobile')">Tydzień</button><button type="button" role="tab" class="kal-zakladka" data-widok="tiles" aria-selected="false" onclick="setView('tiles')">Miesiąc</button></div>
+<script>/* blizna-485: aria-selected od razu z widoku z nagłówka (wygląd zaznaczenia daje CSS z tego samego atrybutu) */(function () { try { var v = document.documentElement.getAttribute('data-kal-widok'); document.querySelectorAll('.kal-zakladka').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-widok') === v ? 'true' : 'false'); }); } catch (e) {} })();</script>
 
 
 <!-- TILES VIEW -->
@@ -1037,6 +1071,16 @@ html { scroll-behavior: smooth; }
   </div>
 
   <div id="mobile-days-container"></div>
+  <script>/* blizna-485 (mday-szk-start): szkielet bieżącego tygodnia od pierwszej klatki — te same znaczniki co gałąź szkieletu w renderMobile, która go zastąpi */
+  (function () { try {
+    var h = document.documentElement; if (!h.classList.contains('kal-b') || h.getAttribute('data-kal-widok') !== 'mobile') return;
+    var q = new URLSearchParams(location.search).get('date'), d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : new Date(), t = new Date();
+    var A = ['ND', 'PN', 'WT', '\u015aR', 'CZ', 'PT', 'SB'], z = function (x) { return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); }, dzis = z(t), out = '';
+    for (var i = 0; i < 7; i++) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getDay() === 0 ? -6 : 1 - d.getDay()) + i), j = z(x) === dzis;
+      out += '<div class="mday mday--szkielet' + (j ? ' mday--today' : '') + '" aria-hidden="true"><div class="mday-date' + (j ? ' is-today' : '') + '"><div class="mday-dow">' + A[x.getDay()] + '</div><div class="mday-dnum">' + x.getDate() + '</div></div>'
+        + '<div class="mday-body"><span class="mday-szk"></span><span class="mday-szk k"></span></div></div>'; }
+    document.getElementById('mobile-days-container').innerHTML = out;
+  } catch (e) {} })();</script>
   <!-- ⚠️ WYŚRODKOWANIE MUSI TU BYĆ, bo renderMobileWeekSummary pokazuje ten
        przycisk przez style.display='flex'. Bez align-items/justify-content flex
        stosuje domyślne stretch + flex-start: plusik lądował w LEWYM GÓRNYM rogu
@@ -1045,8 +1089,9 @@ html { scroll-behavior: smooth; }
        więc nawet po wyśrodkowaniu linii stoi ~2 px nad środkiem geometrycznym,
        a `<button>` i tak nie dziedziczy font-family. Dwie kreski po 20 px
        przecinające się w (26,26) nie mają metryki, którą można przesunąć. -->
-  <button id="mobile-new-btn" onclick="openModal(null)" aria-label="Dodaj trening" style="display:none;align-items:center;justify-content:center;position:fixed;bottom:80px;right:20px;background:var(--accent);color:var(--fg);border:none;border-radius:50%;width:52px;height:52px;padding:0;line-height:1;cursor:pointer;z-index:90;box-shadow:0 4px 16px rgba(212,80,26,0.5);"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="11" y1="3" x2="11" y2="19"/><line x1="3" y1="11" x2="19" y2="11"/></svg></button>
 </div>
+<!-- blizna-485: „+” poza #mobile-view, żeby był też w widoku miesiąca (rodzic z display:none chował go); position:fixed, układ bez zmian -->
+  <button id="mobile-new-btn" onclick="openModal(null)" aria-label="Dodaj trening" style="display:none;align-items:center;justify-content:center;position:fixed;bottom:80px;right:20px;background:var(--accent);color:var(--fg);border:none;border-radius:50%;width:52px;height:52px;padding:0;line-height:1;cursor:pointer;z-index:90;box-shadow:0 4px 16px rgba(212,80,26,0.5);"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="11" y1="3" x2="11" y2="19"/><line x1="3" y1="11" x2="19" y2="11"/></svg></button>
 
 
 <!-- blizna-450: lista zmian w planie; POD wszystkimi widokami (miesięczny, tygodniowy, tabela), bo w widoku tabeli na telefonie nikt by jej nie zobaczył -->
@@ -3014,6 +3059,7 @@ function _calPlanOffline(userId) {
   window._calLogs = {};
   window._stravaActivities = {};
   if (zakresy.length) DzisOffline.pokazPasek(m.ts);
+  window._calDaneGotowe = true;   // blizna-485: plan z migawki to też dane (koniec szkieletu)
   render();
 }
 /* Czy dzień ds jest w trybie offline NIEZNANY (poza wszystkimi zakresami migawki). Poza trybem offline — zawsze false. */
@@ -3154,6 +3200,7 @@ async function loadTrainingsFromDB() {
   await loadMealsForWeek();
 
   window._calZaladowano = { ts: Date.now(), dzien: dateStr(new Date()) };   // ładowanie Z SIECI (wznowienie z tła)
+  window._calDaneGotowe = true;   // blizna-485: koniec szkieletu tygodnia
   render();
   _planHistoria();   // blizna-450: lista zmian w planie (trener widzi zmiany zawodnika i może je cofnąć)
   if (!window._calWeatherLoaded) { window._calWeatherLoaded = true; loadCalendarWeather(); }
@@ -4401,6 +4448,7 @@ function setView(v) {
     }
   });
   localStorage.setItem(_calViewKey, v);
+  document.querySelectorAll('.kal-zakladka').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-widok') === v ? 'true' : 'false'); });   // blizna-485
   const classic = document.getElementById('classic-view');
   const mobile  = document.getElementById('mobile-view');
   const tiles   = document.getElementById('tiles-view');
@@ -4428,6 +4476,7 @@ function setView(v) {
     if(btnT){ btnT.style.background='rgba(212,80,26,0.12)'; btnT.style.color='var(--accent)'; }
     const sh = document.querySelector('.shell');
     if(sh) sh.style.minHeight = 'unset';
+    if(mBtn && document.documentElement.classList.contains('kal-b')) mBtn.style.display = 'flex';   // blizna-485: „+” także w miesiącu (bez „Nowy trening” w nagłówku)
     renderTiles();
   } else {
     if(classic) classic.style.display = '';
@@ -4505,7 +4554,7 @@ function _mCheckDisc(){
 function _mPace(p){
   if(p==null || p==='') return '';
   var s = (''+p).trim();
-  return /km/i.test(s) ? s : (s + ' /km');
+  return /km/i.test(s) ? s.replace(/(\d)\s*\/\s*km$/i, '$1 /km') : (s + ' /km');   // blizna-485: „5:40/km” z generatora jak reszta („5:40 /km”)
 }
 function _mVol(t){
   if(!t) return '';
@@ -4607,6 +4656,11 @@ function renderMobile() {
   const defaultOpen = days.includes(today) ? today : days[0];
 
   container.innerHTML = days.map(function(ds) {
+    if (!window._calDaneGotowe && document.documentElement.classList.contains('kal-b')) {   // blizna-485: przed danymi szkielet z prawdziwą datą, bez stanu dnia
+      const dS = new Date(ds + 'T12:00:00');
+      return '<div class="mday mday--szkielet' + (ds === today ? ' mday--today' : '') + '" aria-hidden="true"><div class="mday-date' + (ds === today ? ' is-today' : '') + '"><div class="mday-dow">' + dayAbbrPL[dS.getDay()] + '</div><div class="mday-dnum">' + dS.getDate() + '</div></div>'
+        + '<div class="mday-body"><span class="mday-szk"></span><span class="mday-szk k"></span></div></div>';
+    }
     if (_calDzienNieznany(ds)) {
       const dN = new Date(ds + 'T12:00:00');
       return '<div class="mday" style="display:flex;align-items:center;gap:12px;padding:12px 14px;opacity:0.75;">'
@@ -5395,7 +5449,8 @@ function kalCalcBothAuto(){
 render();
 loadAthletesSelect();
 loadGoals();
-loadTrainingsFromDB().then(() => setView(_calView));
+/* blizna-485: po wczytaniu — także nieudanym (brak sesji, błąd) — koniec szkieletu tygodnia: lepszy pusty tydzień niż szkielet na zawsze */
+loadTrainingsFromDB().catch((e) => { console.error('[plan] wczytanie:', e); }).then(() => { window._calDaneGotowe = true; setView(_calView); });
 
 /* WZNOWIENIE Z TŁA — Plan zawodnika (08.10.2026, ta sama przyczyna co „Dziś" w zawodnik.html: przywrócona
    z tła aplikacja to TEN SAM dokument, dane ładowały się tylko przy starcie strony). Powrót przy sieci:

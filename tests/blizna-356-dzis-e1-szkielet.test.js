@@ -41,7 +41,7 @@ function strona({ search = '', hash = '', sekcja = 'home', imie = 'Ola Nowak', d
   return { w, d, klasy, korzen, czesci, menu, el, style, wpisy, sekcje, obserwowane, B: w.BM_DZIS };
 }
 
-test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolejności makiety, 8 skrótów, „Poprzedni wygląd Dziś” w menu konta (od blizna-434)', () => {
+test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolejności makiety, 8 skrótów, bez linku do starego ekranu w menu konta (od blizna-476; tytuł poprawiony w blizna-485)', () => {
   const s = strona();
   assert.equal(s.B.etap, 'E1');
   s.B.start();
