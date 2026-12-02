@@ -17,6 +17,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formaSeria, monotoniaIStrain, sumaKmBiegowych } from "../_shared/reguly-treningow.mjs";
 import { zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN } from "../_shared/zmiany-planu-zdanie.mjs";   // blizna-457
+import { dzienWarszawa, zajmijBrief, zwolnijBrief } from "../_shared/brief-dnia.mjs";   // blizna-470
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -64,6 +65,9 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  /* blizna-470: zamek „jeden brief na trenera i dzień” dla żądań samoczynnych (panel przy pierwszym otwarciu dnia). Zmienne poza try,
+     żeby po każdym nieudanym generowaniu zwolnić zajęty dzień. */
+  let zajetyPrzez: { admin: any; coachId: string; dzien: string } | null = null;
   try {
     // ━━ 1. AUTORYZACJA TRENERA ━━
     const authHeader = req.headers.get("Authorization");
@@ -95,7 +99,19 @@ Deno.serve(async (req) => {
       return jsonResp({ error: "Nie jesteś trenerem" }, 403);
     }
 
-    console.log(`[Klaudiusz] Generuję brief dla trenera: ${coach.full_name}`);
+    /* blizna-470: dzień briefu w czasie polskim (nie UTC). Żądanie samoczynne (auto: true) najpierw zajmuje dzień: gdy brief już jest,
+       oddajemy go bez wołania modelu; gdy inne żądanie właśnie go liczy, mówimy „w toku”. Ręczne „↻” (bez auto) generuje zawsze. */
+    const body = await req.json().catch(() => ({}));
+    const dzien = dzienWarszawa();
+    if (body && body.auto === true) {
+      const z = await zajmijBrief(admin, coach.id, dzien);
+      if (z.stan === "gotowy") return jsonResp({ success: true, brief: z.brief, generated_at: z.generated_at, z_bazy: true });
+      if (z.stan === "w_toku") return jsonResp({ success: false, w_toku: true });
+      if (z.stan !== "zajety") return jsonResp({ success: false, error: "blokada" });
+      zajetyPrzez = { admin, coachId: coach.id, dzien };
+    }
+
+    console.log(`[Klaudiusz] Generuję brief dla trenera`);
 
     // ━━ 2. ZBIERZ KONTEKST ━━
     const context = await collectCoachContext(admin, coach.id);
@@ -111,7 +127,7 @@ Deno.serve(async (req) => {
         stats: { km_week: 0, regularity_pct: 0, pending_intakes: context.pending_intakes },
         actions: [],
       };
-      await saveBrief(admin, coach.id, emptyBrief, 0, 0);
+      await saveBrief(admin, coach.id, emptyBrief, 0, 0, dzien);
       return jsonResp({ success: true, brief: emptyBrief });
     }
 
@@ -120,6 +136,7 @@ Deno.serve(async (req) => {
 
     // ━━ 3b. JSON-fallback: parse_error → graceful 200 {success:false} (klient czyta json.success/json.error; nie 500, nie sanitize null) ━━
     if (!brief) {
+      if (zajetyPrzez) await zwolnijBrief(zajetyPrzez.admin, zajetyPrzez.coachId, zajetyPrzez.dzien);
       return jsonResp({ success: false, error: "parse_error" });
     }
 
@@ -139,7 +156,7 @@ Deno.serve(async (req) => {
         if (zdanie) brief.zmiany_planu = zdanie; else delete brief.zmiany_planu;
       } catch (e) { console.error('[Klaudiusz] zmiany planu:', (e as Error)?.message); }
     }
-    await saveBrief(admin, coach.id, brief, tokens_in, tokens_out);
+    await saveBrief(admin, coach.id, brief, tokens_in, tokens_out, dzien);
 
     // ━━ 5. LOG KOSZTÓW ━━
     await admin.from("ai_usage_log").insert({
@@ -153,7 +170,8 @@ Deno.serve(async (req) => {
 
   } catch (e) {
     console.error("[Klaudiusz] Błąd:", e);
-    return jsonResp({ error: e.message || String(e) }, 500);
+    if (zajetyPrzez) await zwolnijBrief(zajetyPrzez.admin, zajetyPrzez.coachId, zajetyPrzez.dzien);
+    return jsonResp({ error: (e as Error)?.message || String(e) }, 500);
   }
 });
 
@@ -1073,8 +1091,8 @@ async function zmianyPlanuDlaTrenera(admin: any, coachId: string, athletes: any[
   return zdanieZmianPlanu({ zmiany, imiona, typy, trenerUid: coachId });
 }
 
-async function saveBrief(admin: any, coachId: string, brief: any, tokens_in: number, tokens_out: number) {
-  const today = new Date().toISOString().slice(0, 10);
+async function saveBrief(admin: any, coachId: string, brief: any, tokens_in: number, tokens_out: number, dzien: string) {
+  const today = dzien;   // blizna-470: dzień w czasie polskim, ten sam, który zajęło żądanie
 
   // Upsert — jeśli już jest brief na dziś, nadpisz
   const { error } = await admin

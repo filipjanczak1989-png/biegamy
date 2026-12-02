@@ -851,7 +851,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
 <script src="sb.js"></script><script src="js/moderacja.mjs"></script><!-- filtr imion i nazw przy zbiórce (Filip 4.11) --><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
-<script src="js/okienko-panelu.js"></script><!-- okienko potwierdzenia i edycji zamiast window.confirm (6.11) --><script src="js/firmy-panel.mjs" defer></script><script src="js/bieg-panel.mjs" defer></script><script src="js/logo-firmy.mjs"></script><script src="js/akcja.mjs"></script><!-- firmy wspierające akcję: walidacja formularza i helpery listy (BM_AKCJA) -->
+<script src="js/brief-dnia.js"></script><!-- brief trenera: dzień w czasie polskim i samoczynne generowanie (blizna-470) --><script src="js/okienko-panelu.js"></script><!-- okienko potwierdzenia i edycji zamiast window.confirm (6.11) --><script src="js/firmy-panel.mjs" defer></script><script src="js/bieg-panel.mjs" defer></script><script src="js/logo-firmy.mjs"></script><script src="js/akcja.mjs"></script><!-- firmy wspierające akcję: walidacja formularza i helpery listy (BM_AKCJA) -->
 <script src="js/silnik-momentu.js"></script>
 <script src="js/silnik-anim.js"></script>
 <script src="js/wiedza-panel.mjs"></script><!-- baza wiedzy Okienka: panel kandydatów (Filip 3.11) -->
@@ -8096,7 +8096,7 @@ document.addEventListener('keydown', (e) => {
     const dateEl = document.getElementById('kbDate');
     if (dateEl) dateEl.textContent = kbFormatDate();
     try {
-      const today = new Date().toISOString().slice(0,10);
+      const today = window.BM_BRIEF.dzien();   /* blizna-470: dzień w czasie polskim, nie UTC */
       const { data: { user }, error: kbUserErr } = await sb.auth.getUser();
       if (_trOffline(kbUserErr, 'kbWrap', 'briefu na dziś')) return;   // bez tego: „Zaloguj się żeby zobaczyć brief."
       if (!user) { kbRenderEmpty('Zaloguj się żeby zobaczyć brief.', false); return; }
@@ -8115,15 +8115,44 @@ document.addEventListener('keydown', (e) => {
         return;
       }
 
-      if (data) {
+      /* blizna-470: brak briefu na dziś = generujemy sami (pierwsze otwarcie panelu tego dnia); znacznik „w toku” = ktoś już generuje, czekamy */
+      if (data && !window.BM_BRIEF.toZnacznik(data.content_json)) {
+        _kbProby = 0;
         kbRender(data.content_json, data.generated_at);
+      } else if (data) {
+        kbCzekaj();
       } else {
-        kbRenderEmpty('Brief na dziś jeszcze nie został wygenerowany.', true);
+        kbAuto();
       }
     } catch(e) {
       console.error('[Klaudiusz] Load error:', e);
       kbRenderError(e.message || String(e));
     }
+  }
+
+  /* ── blizna-470: samoczynny brief ──
+     kbAuto: jedno żądanie z auto: true (funkcja pilnuje, żeby dwa otwarcia naraz nie wywołały modelu dwa razy). „W toku” = czekamy i czytamy
+     bazę ponownie co 6 s, najwyżej 30 razy; błąd albo brak wyniku = dotychczasowy pusty stan z przyciskiem. */
+  let _kbProby = 0;
+  function kbLadowanie(){
+    const wrap = document.getElementById('kbWrap');
+    if (wrap) wrap.innerHTML = `<div class="kb-card"><div class="kb-loading">Klaudiusz analizuje Twoich zawodników<span class="kb-loading-dots"></span></div></div>`;
+  }
+  function kbCzekaj(){
+    if (_kbProby >= window.BM_BRIEF.PROB) { _kbProby = 0; kbRenderEmpty('Brief na dziś jeszcze nie został wygenerowany.', true); return; }
+    _kbProby++; kbLadowanie();
+    setTimeout(kbLoad, window.BM_BRIEF.CZEKAJ_MS);
+  }
+  async function kbAuto(){
+    kbLadowanie();
+    let wynik = { stan: 'blad' };
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) wynik = await window.BM_BRIEF.auto({ adres: `${window.SB_FN_URL}/generate-coach-brief`, token: session.access_token, klucz: window.SB_KEY });
+    } catch(e) { wynik = { stan: 'blad' }; }
+    if (wynik.stan === 'gotowy') { _kbProby = 0; kbRender(wynik.brief, wynik.generated_at); }
+    else if (wynik.stan === 'w_toku') kbCzekaj();
+    else kbRenderEmpty('Brief na dziś jeszcze nie został wygenerowany.', true);
   }
 
   function kbRenderEmpty(msg, showButton){
@@ -8439,6 +8468,7 @@ document.addEventListener('keydown', (e) => {
       const { data, error: kbArchErr } = await sb.from('daily_briefs')
         .select('brief_date, generated_at, content_json')
         .eq('coach_id', user.id)
+        .or('model_used.is.null,model_used.neq.w_toku')   /* blizna-470: bez znacznika „w toku” */
         .order('brief_date', { ascending: false })
         .limit(30);
       const listEl = document.getElementById('kb-archive-list');

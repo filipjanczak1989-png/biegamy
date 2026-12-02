@@ -79,7 +79,7 @@ test('(5) pigułka na karcie: tylko przy zmianach, otwiera kalendarz zawodnika n
 
 test('(6) brief: zdanie dopisuje kod po wygenerowaniu, błąd go nie wywraca; panel pokazuje je jako tekst', () => {
   assert.match(EF, /import \{ zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN \} from "\.\.\/_shared\/zmiany-planu-zdanie\.mjs";/);
-  assert.match(EF, /if \(brief && typeof brief === 'object'\) \{\n\s*try \{\n\s*const zdanie = await zmianyPlanuDlaTrenera\(admin, coach\.id, context\.athletes\);\n\s*if \(zdanie\) brief\.zmiany_planu = zdanie; else delete brief\.zmiany_planu;\n\s*\} catch \(e\) \{[^\n]*\}\n\s*\}\n\s*await saveBrief\(admin, coach\.id, brief, tokens_in, tokens_out\);/);
+  assert.match(EF, /if \(brief && typeof brief === 'object'\) \{\n\s*try \{\n\s*const zdanie = await zmianyPlanuDlaTrenera\(admin, coach\.id, context\.athletes\);\n\s*if \(zdanie\) brief\.zmiany_planu = zdanie; else delete brief\.zmiany_planu;\n\s*\} catch \(e\) \{[^\n]*\}\n\s*\}\n\s*await saveBrief\(admin, coach\.id, brief, tokens_in, tokens_out, dzien\);/);   /* blizna-470: zapis z dniem w czasie polskim */
   assert.ok(EF.includes("} catch (e) { console.error('[Klaudiusz] zmiany planu:', (e as Error)?.message); }"), 'błąd zdania zostaje w logu, brief zapisuje się bez niego');
   const f = EF.slice(EF.indexOf('async function zmianyPlanuDlaTrenera('), EF.indexOf('async function saveBrief('));
   assert.match(f, /\.in\("athlete_id", ids\)\.gte\("utworzono", od\)\.is\("cofnieto_at", null\)/, 'tylko zawodnicy tego trenera, 48 h, niecofnięte');
