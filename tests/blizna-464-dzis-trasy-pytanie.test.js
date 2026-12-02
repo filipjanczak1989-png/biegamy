@@ -43,8 +43,10 @@ test('(2) profil publiczny + pytac = true: JEDNO rpc trasy_pytanie bez argumentu
   assert.equal(s.zapytania.filter((z) => z.nazwa === 'athletes').length, 1, 'profil dalej raz');
   const k = karta(s);
   assert.equal(k.hidden, false);
-  assert.equal(k.innerHTML, '<h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2><div class="dn-pyt-g"><span class="dn-trasa" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><polyline points="16,70 27,46 41,38 53,51 66,29 84,35"/></svg></span>' +
-    '<p class="dn-pyt-t">' + TEKST + '</p></div><button type="button" class="dn-glowny" data-dn="trasy-tak">Tak, pokazuj</button><button type="button" class="dn-cichy dn-pod" data-dn="trasy-nie">Nie teraz</button>' +
+  /* od blizna-468: w nagłówku „Jak to działa ›” do polityki, zamiast linii 44 px podgląd mapy (statyczny obrazek, blizna-468 pilnuje pliku) */
+  assert.equal(k.innerHTML, '<div class="dn-gora"><div><h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2></div><a class="dn-link" href="privacy.html#trasy">Jak to działa ›</a></div>' +
+    '<img class="dn-pyt-mapa" src="assets/ui/dzis/mapa/przyklad-390.webp" srcset="assets/ui/dzis/mapa/przyklad-390.webp 1x, assets/ui/dzis/mapa/przyklad-780.webp 2x" width="390" height="180" alt="Przykład: trasa na mapie, start i meta ukryte" loading="lazy" decoding="async">' +
+    '<p class="dn-pyt-t">' + TEKST + '</p><button type="button" class="dn-glowny" data-dn="trasy-tak">Tak, pokazuj</button><button type="button" class="dn-cichy dn-pod" data-dn="trasy-nie">Nie teraz</button>' +
     '<p class="dn-pyt-blad" data-dn="trasy-blad" role="status" hidden></p>');
 });
 

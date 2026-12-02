@@ -336,8 +336,10 @@
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
     /* linia trasy biegu (T4c, blizna-459): to samo pole co ilustracja rodzaju (44 px, to samo tło i zaokrąglenie), kreska stałej grubości niezależnie od skali kształtu */
     "#dzis-nowy .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#0f0f13;overflow:hidden}#dzis-nowy .dn-trasa svg{display:block;width:100%;height:100%}" +
-    "#dzis-nowy .dn-pyt-g{display:flex;align-items:center;gap:12px;margin-top:10px}#dzis-nowy .dn-pyt-t{margin:0;color:#f5f3ef;font:500 15px/1.4 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-pyt-mapa{display:block;width:100%;height:auto;aspect-ratio:390/180;margin:12px 0 0;border-radius:12px;background:#0f0d18}#dzis-nowy .dn-pyt-t{margin:12px 0 0;color:#f5f3ef;font:500 15px/1.4 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-pyt-blad{margin:8px 0 0;color:#ff6b5e;font:400 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-pyt button:disabled{opacity:.6;cursor:default}" +
+    "#dzis-nowy .dn-ost-trasa{margin-top:14px}#dzis-nowy .dn-ost-linia{border-radius:14px;background:rgba(255,255,255,.03);padding:6px}#dzis-nowy .dn-ost-linia svg{max-height:150px!important}" +
+    "#dzis-nowy .dn-ost-trasa .dn-drugi{margin-top:10px}#dzis-nowy .dn-ost-inf{margin:8px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
@@ -461,8 +463,10 @@
   var trasyPyt = { uid: null, stan: "", wysyla: false },
     TRASY_SEKCJA = '<section class="dn-kafel dn-pyt" data-kafel="trasy" aria-labelledby="dn-pyt-e" hidden></section>';
   function trasyHtml() {
-    return '<h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2><div class="dn-pyt-g"><span class="dn-trasa" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><polyline points="16,70 27,46 41,38 53,51 66,29 84,35"/></svg></span>' +
-      '<p class="dn-pyt-t">Pokazywać Twoje trasy na mapie w Społeczności? Start i meta są ukryte.</p></div>' +
+    var a = "assets/ui/dzis/mapa/przyklad";   /* podgląd mapy (blizna-468): statyczny obrazek ze stylu A, trasa zmyślona, start i meta ucięte, bez kafli na żywo */
+    return '<div class="dn-gora"><div><h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2></div><a class="dn-link" href="privacy.html#trasy">Jak to działa ›</a></div>' +
+      '<img class="dn-pyt-mapa" src="' + a + '-390.webp" srcset="' + a + '-390.webp 1x, ' + a + '-780.webp 2x" width="390" height="180" alt="Przykład: trasa na mapie, start i meta ukryte" loading="lazy" decoding="async">' +
+      '<p class="dn-pyt-t">Pokazywać Twoje trasy na mapie w Społeczności? Start i meta są ukryte.</p>' +
       '<button type="button" class="dn-glowny" data-dn="trasy-tak">Tak, pokazuj</button><button type="button" class="dn-cichy dn-pod" data-dn="trasy-nie">Nie teraz</button>' +
       '<p class="dn-pyt-blad" data-dn="trasy-blad" role="status" hidden></p>';
   }
@@ -494,7 +498,17 @@
       if (trasyPyt.uid !== uid) return;
       if (!(d && typeof d === "object" && d.ok === true)) { nieZapisane(); return; }
       trasyPyt.wysyla = false; trasyPyt.stan = "nie"; trasyChowaj();
+      if (tak) trasyDociagnij(sb);   // blizna-468: dopiero po zapisanym „Tak”
     }, function () { if (trasyPyt.uid === uid) nieZapisane(); });
+  }
+  /** Po „Tak” zapisanym w bazie (ok: true): w tle trasy-mapa-dociagnij (blizna-469 okna 2) — linie do mapy dla innych z ostatnich 30 dni, tylko dla
+      zalogowanego konta (profil robi to samo po włączeniu przełącznika). Bez czekania i bez komunikatu: brak klienta funkcji, sesji, sieci albo błąd
+      funkcji niczego nie zmienia (karta jest już schowana); linie powstaną wtedy przy kolejnych treningach. Token sesji dokłada klient bazy. */
+  function trasyDociagnij(sb) {
+    try {
+      if (!sb || !sb.functions || typeof sb.functions.invoke !== "function") return;
+      Promise.resolve(sb.functions.invoke("trasy-mapa-dociagnij", { body: {} })).then(null, function () {});
+    } catch (e) {}
   }
   /** Jedno delegowane kliknięcie na korzeniu: Okienko i dzwonek wołają to, co stary ekran; skróty-sekcje wołają showSection. */
   function klik(e) {
@@ -519,6 +533,7 @@
       else if (co === "dzwonek") { if (typeof w.openNotifications === "function") w.openNotifications(); }
       else if (co === "ponow") { rysuj(); odswiezNaglowek(); wczytaj(true); }
       else if (co === "trasy-tak" || co === "trasy-nie") trasyOdpowiedz(co === "trasy-tak");
+      else if (co === "ost-mapa") ostMapa(t);
       else if (co === "stary") { var sid = t.getAttribute("data-stary"), stp = STARE_PRZYCISKI.indexOf(sid) >= 0 ? d.getElementById(sid) : null; if (stp && stp.click) stp.click(); }
       else if (co === "generator") { if (typeof w.openGenModal === "function") w.openGenModal(); }   // stare okno „Ułóż plan”, ta sama droga co w starym Dziś
       else if (co === "rada" || co === "napisz") napisz();
@@ -1263,12 +1278,63 @@
     try { Promise.resolve(S.otworz(l, { mozeEdytowac: true })).then(function (ok) { if (ok === false) zglosDane("karta-dnia"); }, function () { zglosDane("karta-dnia"); }); }
     catch (e) { zglosDane("karta-dnia"); }
   }
+  /* LINIA TRASY I „POKAŻ MAPĘ” W „OSTATNIM TRENINGU” (MAPKI, 2.12.2026, blizna-468; jak w szczególe treningu: linia blizna-447, mapa blizna-465).
+     Kształt trasy najnowszego wpisu z zegarka (intervals, z external_id) z tabeli trasy (RLS: właściciel i jego trener) jednym małym zapytaniem,
+     LENIWIE: dopiero gdy kafel jest 300 px od ekranu (IntersectionObserver; bez niego od razu), raz na wpis na życie strony; pierwszy ekran bez zmian.
+     Linia = window._icuTrasaSvg (ta sama co w szczególe). „Pokaż mapę” = window._icuMapaPokaz z opcjami tego kafla (ta sama funkcja: ślad z funkcji Edge,
+     biblioteka i kafle mapy dopiero po dotknięciu). Brak tabeli, kształtu, uprawnień albo sieci = kafel jak dotąd, bez pustej ramki. */
+  var ost = { id: null, log: null, sb: null, stan: "", ksztalt: null, obs: null };
+  function ostMozna(log) { return !!log && RE_UUID.test(String(log.id || "")) && log.external_source === "intervals" && typeof log.external_id === "string" && !!log.external_id; }
+  function ostTrasaBlok() {
+    var svg = ""; try { svg = typeof w._icuTrasaSvg === "function" ? String(w._icuTrasaSvg(ost.ksztalt) || "") : ""; } catch (e) { svg = ""; }
+    if (!svg) return "";
+    return '<div class="dn-ost-trasa"><div class="dn-ost-linia">' + svg + "</div>" + (typeof w._icuMapaPokaz === "function" && dane.aid ? '<button type="button" class="dn-drugi" data-dn="ost-mapa">Pokaż mapę</button><p class="dn-ost-inf" role="status" hidden></p>' : "") + "</div>";
+  }
+  function ostTrasaMiejsce(log) { return ostMozna(log) ? '<div class="dn-ost-miejsce">' + (ost.id === log.id && ost.ksztalt ? ostTrasaBlok() : "") + "</div>" : ""; }
+  function ostTrasaUzbroj(sb, log) {
+    if (!ostMozna(log) || dane.wpisyZTelefonu || !sb) return;
+    if (ost.id === log.id && ost.stan) return;   // ten wpis już pytany (albo czeka na ekran)
+    if (ost.obs && ost.obs.disconnect) { try { ost.obs.disconnect(); } catch (e) {} }
+    ost.obs = null; ost.id = log.id; ost.log = log; ost.sb = sb; ost.stan = "czeka"; ost.ksztalt = null;
+    var el = kafel("ostatni");
+    if (w.IntersectionObserver && el) {
+      try {
+        var obs = new w.IntersectionObserver(function (wp) { for (var i = 0; i < wp.length; i++) if (wp[i].isIntersecting) { try { obs.disconnect(); } catch (e) {} ostTrasaPytaj(); return; } }, { rootMargin: "300px 0px" });
+        obs.observe(el); ost.obs = obs; return;
+      } catch (e) {}
+    }
+    ostTrasaPytaj();
+  }
+  function ostTrasaPytaj() {
+    var id = ost.id, sb = ost.sb; if (!sb || ost.stan !== "czeka") return;
+    if (dane.bezSieci || (w.navigator && w.navigator.onLine === false)) { ost.stan = "blad"; return; }
+    ost.stan = "pyta";
+    pytaj(sb.from("trasy").select("ksztalt").eq("log_id", id).maybeSingle()).then(function (r) {
+      if (ost.id !== id) return;
+      ost.stan = "jest"; ost.ksztalt = r && typeof r.ksztalt === "string" && r.ksztalt.length <= 4000 ? r.ksztalt : null;
+      var el = kafel("ostatni"), m = el && el.querySelector ? el.querySelector(".dn-ost-miejsce") : null;
+      if (m && ost.ksztalt) m.innerHTML = ostTrasaBlok();
+    }, function () { if (ost.id === id) ost.stan = "blad"; });   // po cichu: kafel jak dotąd
+  }
+  function ostMapa(btn) {
+    var el = kafel("ostatni"), sek = el && el.querySelector ? el.querySelector(".dn-ost-trasa") : null, log = ost.log;
+    if (!sek || !log || !btn || typeof w._icuMapaPokaz !== "function" || !dane.aid) return;
+    var linia = sek.querySelector(".dn-ost-linia"), inf = sek.querySelector(".dn-ost-inf");
+    var poZdjeciu = function () {   // mapę zdjął ktoś inny (otwarty szczegół, przerysowanie kafla): wraca linia i przycisk
+      var pole = sek.querySelector ? sek.querySelector("#dn-ost-mapa") : null; if (pole && pole.parentNode) pole.parentNode.removeChild(pole);
+      if (linia) linia.style.display = ""; btn.style.display = ""; btn.disabled = false; btn.textContent = "Pokaż mapę";
+    };
+    poZdjeciu.bmDzis = true;
+    w._icuMapaPokaz({ id: log.id, athlete_id: dane.aid, external_id: log.external_id }, sek, btn, inf, { linia: linia, idPola: "dn-ost-mapa", wysokosc: 220, poZdjeciu: poZdjeciu,
+      zywa: function () { var k = kafel("ostatni"); return !!k && !!sek.parentNode && (typeof k.contains !== "function" || k.contains(sek)); } });
+  }
+  function ostMapaZdejmij() { var m = w._icuMapa; if (m && m._bmPoZdjeciu && m._bmPoZdjeciu.bmDzis && typeof w._icuMapaSprzataj === "function") w._icuMapaSprzataj(); }
   /** Kafel Ostatni trening: najnowszy wpis, z regułą 14 dni w podpisie. zKarta: link „Karta dnia ›” w prawym górnym rogu (kartaWpisu). */
   function ostatniHtml(log, teraz, zKarta, wariant) {
     if (!log) return gora("Ostatni trening", "", null) + stanHtml("pierwszy-trening", "Jeszcze pusto", "Tu pojawi się dystans, czas i tempo pierwszego treningu.");
     var kd = kiedy(log.logged_at, teraz);
     return pasOstatniegoHtml() + gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
-      '<div class="dn-liczby">' + liczbyWpisu(log).map(function (x) { return '<div class="dn-l"><b' + (x[3] ? ' class="dn-slowo"' : "") + ">" + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>";
+      '<div class="dn-liczby">' + liczbyWpisu(log).map(function (x) { return '<div class="dn-l"><b' + (x[3] ? ' class="dn-slowo"' : "") + ">" + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>" + ostTrasaMiejsce(log);
   }
   /** Kafel Twoje ostatnie treningi: wpisy od przedostatniego (najnowszy stoi w kaflu wyżej). Wiersz jak na tablicy (D-B paczka 1, blizna-434): ilustracja rodzaju
       44 px, rodzaj, pod nim dzień · czas · tempo drobno, km DUŻĄ liczbą (Bebas) po prawej; bez km nic po prawej. warianty: z wariantyWpisow na CAŁEJ liście
@@ -1440,8 +1506,10 @@
     if (jp && jpBrudny() && (kand ? kand.id === jp.id : dane.wpisyZTelefonu)) return;
     var szkic = kand ? czytajSzkic(kand.id) : null;
     jp = kand ? { id: kand.id, kod: szkic ? szkic.k : null, zapisuje: false, zapisane: false, opis: jpOpis(kand), komentarz: String(kand.comment || ""), doklej: dokleja(kand), sb: sb || (jp && jp.sb) || null } : null;
+    ostMapaZdejmij();   // mapa z tego kafla (blizna-468) nie zostaje w odłączonym polu
     wpisz("ostatni", ostatniHtml(l[0] || null, undefined, kartaWpisu(l[0], true), wv[0]) + (kand ? jakPoszloHtml(kand, kand !== l[0], undefined, jp.kod, szkic && szkic.t !== null ? szkic.t : undefined) : ""));
     if (kand) ostatniPodTreningiem();
+    ostTrasaUzbroj(sb || klient(), l[0]);   // linia trasy najnowszego wpisu: leniwie, raz na wpis (blizna-468)
   }
   /* Kolor (audyt A3, blizna-392): pomarańczowy był wszędzie, więc niczego nie wyróżniał. Etykiety kafli („Trening na dziś”, „Ulica”, „Jak poszło?”)
      są szare (#8f8c97); pomarańcz zostaje dla linków i przycisków. „Zapisz raport” jest pełny dopiero po wyborze miny: wcześniej to przycisk
@@ -1915,7 +1983,7 @@
       return pProfil.then(function (a) {
         if (nr !== dane.nr) return a;
         if (!a) { wstrzymane = true; stop(); return null; }   // konto bez wiersza zawodnika: pierwsze kroki zostają na starym ekranie
-        dane.imie = String(a.full_name || ""); dane.trener = !!a.coach_id; odswiezNaglowek(); zegarek(a, nr);
+        dane.imie = String(a.full_name || ""); dane.trener = !!a.coach_id; dane.aid = a.id; odswiezNaglowek(); zegarek(a, nr);
         zapamietaj(nr, "profil", { id: a.id, full_name: a.full_name || null, trener: !!a.coach_id, intervals_athlete_id: a.intervals_athlete_id || null, intervals_connected_at: a.intervals_connected_at || null,
           intervals_can_write: a.intervals_can_write == null ? null : a.intervals_can_write, intervals_token_dead_at: a.intervals_token_dead_at || null });
         /* FALA 2: wszystko, co potrzebuje id zawodnika */
@@ -1940,7 +2008,7 @@
           pytaj(sb.from("messages").select("body,sent_at").eq("athlete_id", a.id).eq("sender", "coach").gte("sent_at", new Date(Date.now() - OKNO_WIADOMOSCI_DNI * 864e5).toISOString()).order("sent_at", { ascending: false }).limit(1))
             .then(function (m) { if (nr !== dane.nr) return; dane.wiadomosc = m && m[0] ? m[0] : null; zapamietaj(nr, "wiadomosc", dane.wiadomosc); rysujTrening(); }, function (e) { if (przejete(sb, nr, e, proba)) return; zglosDane("wiadomosc"); if (e && e.siec && awaryjnieWiadomosc(nr)) return; dane.wiadomosc = null; rysujTrening(); });
         } else { dane.wiadomosc = null; zapamietaj(nr, "wiadomosc", null); }
-        pytaj(sb.from("training_logs").select("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,comment,card_bg_url").eq("athlete_id", a.id).not("training_type", "like", "__badge__%").order("logged_at", { ascending: false }).limit(ILE_WPISOW))
+        pytaj(sb.from("training_logs").select("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,external_id,comment,card_bg_url").eq("athlete_id", a.id).not("training_type", "like", "__badge__%").order("logged_at", { ascending: false }).limit(ILE_WPISOW))
           .then(function (l) {
             if (nr !== dane.nr) return; l = l || [];
             dane.wpisy = l; dane.wpisyZTelefonu = false; dane.wpisyZnane = true; zapamietaj(nr, "wpisy", l);

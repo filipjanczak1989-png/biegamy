@@ -79,7 +79,7 @@ test('(1) kiedy pytamy: wpis z zegarka, do 48 h, bez odczucia, niepominięty; na
 test('(2) blok w kaflu „Ostatni trening”: cztery miny kreską w kolejności starej karty, notatka, „Zapisz raport”, „Pomiń”; bez nowych zapytań', async () => {
   const s = strona(); s.B.start(); await s.doKonca();
   assert.deepEqual(s.zapytania.map((z) => z.nazwa), ['rpc akcja_licznik', 'rpc akcja_moj_wklad', 'athletes', 'trainings', 'training_logs'], 'budżet bez zmian: 5 zapytań');
-  assert.match(s.zapytania[4].opis, /^\.select\("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,comment,card_bg_url"\)/);   // card_bg_url: karta dnia (P1d, blizna-411)
+  assert.match(s.zapytania[4].opis, /^\.select\("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,external_id,comment,card_bg_url"\)/);   // card_bg_url: karta dnia (P1d, blizna-411)
   const h = s.ostatni.innerHTML;
   assert.match(h, /<div class="dn-liczby">.*<\/div><div class="dn-jp" data-dn="jp"><div class="dn-jp-t">Jak poszło\?<small>zegarek tego nie wie<\/small><\/div>/, 'pod czterema liczbami');
   assert.deepEqual([...h.matchAll(/data-dn="jp-mina" data-kod="([a-z]+)" aria-pressed="false"><svg data-mina="([a-z]+)" width="22"><\/svg><span>([^<]+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]),

@@ -4138,7 +4138,8 @@ window.BM_MAPA = { STYL: 'assets/mapa/mapa-noc.json', WERSJA: '5.24.0', CZEKAJ_M
 window._icuMapa = null;
 let _icuMapaBibl = null;
 window._icuMapaSprzataj = function () {
-  if (window._icuMapa) { try { window._icuMapa.remove(); } catch (e) {} window._icuMapa = null; }
+  const m = window._icuMapa;
+  if (m) { try { m.remove(); } catch (e) {} window._icuMapa = null; if (typeof m._bmPoZdjeciu === 'function') { try { m._bmPoZdjeciu(); } catch (e) {} } }   // blizna-468: Dziś wraca wtedy do linii
 };
 window._icuMapaBiblioteka = function () {
   if (window.maplibregl && typeof window.maplibregl.Map === 'function') return Promise.resolve();
@@ -4160,9 +4161,11 @@ window._icuMapaOdcinki = function (slad) {
   const dobry = function (p) { return Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number' && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180; };
   return slad.filter(function (s) { return Array.isArray(s) && s.length <= 2000; }).map(function (s) { return s.filter(dobry).map(function (p) { return [p[1], p[0]]; }); }).filter(function (s) { return s.length > 1; });
 };
-window._icuMapaPokaz = async function (log, sek, btn, inf) {
+/* blizna-468: opcje (wszystkie nieobowiązkowe) dla innego miejsca niż arkusz szczegółu, np. kafla „Ostatni trening” w Dziś: linia (element linii trasy),
+   zywa() (czy karta wciąż jest na ekranie), idPola, wysokosc (px), poZdjeciu() (mapę zdjął ktoś inny, np. otwarty szczegół). Bez opcji: jak dotąd. */
+window._icuMapaPokaz = async function (log, sek, btn, inf, opcje) {
   if (!log || !sek || !btn || btn.disabled) return;
-  const M = window.BM_MAPA, linia = document.getElementById('ds-icu-trasa-linia');
+  const M = window.BM_MAPA, o = opcje || {}, linia = o.linia || document.getElementById('ds-icu-trasa-linia');
   let pole = null, koniec = false, zegar = null;
   const zostajeLinia = function () {
     if (koniec) return; koniec = true;
@@ -4185,16 +4188,16 @@ window._icuMapaPokaz = async function (log, sek, btn, inf) {
     const odc = d && d.ok === true ? window._icuMapaOdcinki(d.slad) : [];
     if (!odc.length) throw new Error('bez_sladu');
     await Promise.race([window._icuMapaBiblioteka(), new Promise(function (_, zle) { setTimeout(function () { zle(new Error('czas')); }, M.CZEKAJ_MS); })]);
-    if (!sek.parentNode || document.getElementById('ds-icu-trasa') !== sek) return;   // w międzyczasie zamknięto arkusz albo otwarto inny trening
+    if (!sek.parentNode || (typeof o.zywa === 'function' ? !o.zywa() : document.getElementById('ds-icu-trasa') !== sek)) return;   // w międzyczasie zamknięto arkusz albo otwarto inny trening
     window._icuMapaSprzataj();
-    pole = document.createElement('div'); pole.id = 'ds-icu-mapa';
-    pole.style.cssText = 'height:260px;border-radius:14px;overflow:hidden;background:' + M.OBRYS + ';';
+    pole = document.createElement('div'); pole.id = o.idPola || 'ds-icu-mapa';
+    pole.style.cssText = 'height:' + (o.wysokosc > 0 ? o.wysokosc : 260) + 'px;border-radius:14px;overflow:hidden;background:' + M.OBRYS + ';';
     sek.insertBefore(pole, btn);
     const gl = window.maplibregl, wsz = odc.reduce(function (a, s) { return a.concat(s); }, []);
     let w = wsz[0][0], e = wsz[0][0], s0 = wsz[0][1], n = wsz[0][1];
     wsz.forEach(function (p) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s0) s0 = p[1]; if (p[1] > n) n = p[1]; });
     const mapa = new gl.Map({ container: pole, style: M.STYL, bounds: [[w, s0], [e, n]], fitBoundsOptions: { padding: 28 }, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, cooperativeGestures: true });
-    window._icuMapa = mapa;
+    window._icuMapa = mapa; if (typeof o.poZdjeciu === 'function') mapa._bmPoZdjeciu = o.poZdjeciu;
     let gotowa = false;
     zegar = setTimeout(function () { if (!gotowa) zostajeLinia(); }, M.CZEKAJ_MS);
     mapa.on('error', function () { if (!gotowa) zostajeLinia(); });   // po wstaniu mapy pojedynczy brakujący kafel jej nie zdejmuje

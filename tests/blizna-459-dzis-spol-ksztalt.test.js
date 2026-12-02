@@ -92,5 +92,6 @@ test('(6) zero nowych zapytań: pierwszy ekran bez Społeczności, po przewinię
   v.obs.filter((x) => x.o && x.o.rootMargin === '400px 0px').forEach((x) => x.f(x.cele.map((t) => ({ target: t, isIntersecting: true })))); await s.doKonca();
   assert.equal(s.zapytania.length - przed, 1); assert.equal(s.zapytania.filter((q) => q.nazwa === 'rpc spolecznosc_dzis').length, 1);
   assert.equal((s.kafel('spol').innerHTML.match(/class="dn-trasa"/g) || []).length, 2, 'oba biegi z linią');
-  assert.doesNotMatch(MODUL, /from\(\s*["']trasy["']\)|_icuTrasa\(/, 'kafel nie pyta o trasy osobno');
+  const kodSpol = MODUL.slice(MODUL.indexOf('function spolUzbroj'), MODUL.indexOf('function zalogujHtml'));   // od blizna-468 moduł pyta o trasę „Ostatniego treningu”, kafel Społeczność dalej nie
+  assert.ok(kodSpol.length > 2000); assert.doesNotMatch(kodSpol, /from\(\s*["']trasy["']\)|_icuTrasa\(/, 'kafel nie pyta o trasy osobno');
 });
