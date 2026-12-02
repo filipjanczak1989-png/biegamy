@@ -17,7 +17,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formaSeria, monotoniaIStrain, sumaKmBiegowych } from "../_shared/reguly-treningow.mjs";
 import { zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN } from "../_shared/zmiany-planu-zdanie.mjs";   // blizna-457
-import { dzienWarszawa, zajmijBrief, zwolnijBrief } from "../_shared/brief-dnia.mjs";   // blizna-470
+import { dzienWarszawa, zajmijBrief, zwolnijBrief, MODEL_W_TOKU } from "../_shared/brief-dnia.mjs";   // blizna-470
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
 
   /* blizna-470: zamek „jeden brief na trenera i dzień” dla żądań samoczynnych (panel przy pierwszym otwarciu dnia). Zmienne poza try,
      żeby po każdym nieudanym generowaniu zwolnić zajęty dzień. */
-  let zajetyPrzez: { admin: any; coachId: string; dzien: string } | null = null;
+  let zajetyPrzez: ReturnType<typeof briefBaza> | null = null;
   try {
     // ━━ 1. AUTORYZACJA TRENERA ━━
     const authHeader = req.headers.get("Authorization");
@@ -104,11 +104,12 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const dzien = dzienWarszawa();
     if (body && body.auto === true) {
-      const z = await zajmijBrief(admin, coach.id, dzien);
+      const db = briefBaza(admin, coach.id, dzien);
+      const z = await zajmijBrief(db);
       if (z.stan === "gotowy") return jsonResp({ success: true, brief: z.brief, generated_at: z.generated_at, z_bazy: true });
       if (z.stan === "w_toku") return jsonResp({ success: false, w_toku: true });
       if (z.stan !== "zajety") return jsonResp({ success: false, error: "blokada" });
-      zajetyPrzez = { admin, coachId: coach.id, dzien };
+      zajetyPrzez = db;
     }
 
     console.log(`[Klaudiusz] Generuję brief dla trenera`);
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
 
     // ━━ 3b. JSON-fallback: parse_error → graceful 200 {success:false} (klient czyta json.success/json.error; nie 500, nie sanitize null) ━━
     if (!brief) {
-      if (zajetyPrzez) await zwolnijBrief(zajetyPrzez.admin, zajetyPrzez.coachId, zajetyPrzez.dzien);
+      if (zajetyPrzez) await zwolnijBrief(zajetyPrzez);
       return jsonResp({ success: false, error: "parse_error" });
     }
 
@@ -170,7 +171,7 @@ Deno.serve(async (req) => {
 
   } catch (e) {
     console.error("[Klaudiusz] Błąd:", e);
-    if (zajetyPrzez) await zwolnijBrief(zajetyPrzez.admin, zajetyPrzez.coachId, zajetyPrzez.dzien);
+    if (zajetyPrzez) await zwolnijBrief(zajetyPrzez);
     return jsonResp({ error: (e as Error)?.message || String(e) }, 500);
   }
 });
@@ -1089,6 +1090,21 @@ async function zmianyPlanuDlaTrenera(admin: any, coachId: string, athletes: any[
   const imiona: Record<string, string> = {};
   for (const a of (athletes || [])) imiona[a.id] = String(a.full_name || "").trim().split(/\s+/)[0] || "Zawodnik";
   return zdanieZmianPlanu({ zmiany, imiona, typy, trenerUid: coachId });
+}
+
+/* blizna-470: cztery operacje zamka „jeden brief na trenera i dzień” na wierszu JEDNEGO trenera i dnia. Stoją tutaj, obok klienta serwera
+   (jak saveBrief): tabela daily_briefs nie ma polityki zapisu dla zalogowanych (blizna-50), więc zapis musi iść klientem admin z tego pliku.
+   Kolejność i decyzje (kto zajmuje, kto czeka) są w ../_shared/brief-dnia.mjs. */
+function briefBaza(admin: any, coachId: string, dzien: string) {
+  return {
+    /* znacznik: unikalność (coach_id, brief_date) w bazie sprawia, że wstawi go dokładnie jedno żądanie */
+    wstaw: (iso: string) => admin.from("daily_briefs").insert({ coach_id: coachId, brief_date: dzien, content_json: { w_toku: true }, generated_at: iso, model_used: MODEL_W_TOKU, tokens_in: 0, tokens_out: 0 }),
+    czytaj: () => admin.from("daily_briefs").select("content_json, generated_at").eq("coach_id", coachId).eq("brief_date", dzien).maybeSingle(),
+    /* przejęcie porzuconego znacznika: warunek na starą chwilę, więc trafia w wiersz tylko jedno z żądań */
+    przejmij: (staraChwila: string, iso: string) => admin.from("daily_briefs").update({ generated_at: iso }).eq("coach_id", coachId).eq("brief_date", dzien).eq("model_used", MODEL_W_TOKU).eq("generated_at", staraChwila).select("brief_date"),
+    /* zwolnienie kasuje TYLKO znacznik, gotowego briefu nie dotyka */
+    zwolnij: () => admin.from("daily_briefs").delete().eq("coach_id", coachId).eq("brief_date", dzien).eq("model_used", MODEL_W_TOKU),
+  };
 }
 
 async function saveBrief(admin: any, coachId: string, brief: any, tokens_in: number, tokens_out: number, dzien: string) {

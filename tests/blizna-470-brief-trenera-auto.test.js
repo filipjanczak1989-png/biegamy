@@ -5,6 +5,8 @@
 //   dzień liczony w czasie polskim (wcześniej UTC: brief z 0:30 dostawał wczorajszą datę, a panel do 1:00 szukał wczorajszego);
 //   dwa otwarcia naraz (dwie karty, telefon i komputer) nie mogą wywołać modelu dwa razy.
 //   Zamek: wiersz-znacznik w daily_briefs; unikalność (coach_id, brief_date) w bazie sprawia, że zajmuje go dokładnie jedno żądanie.
+//   Operacje na tabeli stoją w index.ts funkcji, obok klienta serwera (blizna-50: tabela bez polityki zapisu dla zalogowanych; pierwsza
+//   wersja trzymała je w module wspólnym z klientem „z zewnątrz” i CI słusznie ją zatrzymało). Moduł wspólny ma samą logikę zamka.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -19,13 +21,20 @@ const M = () => import(pathToFileURL(path.join(KORZEN, 'supabase/functions/_shar
 const EF = czytaj('supabase/functions/generate-coach-brief/index.ts'), TRENER = czytaj('trener.html'), SKRYPT = czytaj('js/brief-dnia.js');
 const goly = (x) => JSON.parse(JSON.stringify(x));
 const TRENER_ID = '22222222-3333-4444-8555-666666666666';
+/** PRAWDZIWE operacje zamka z funkcji (briefBaza z index.ts, po zdjęciu adnotacji typów), puszczane na atrapie tabeli. */
+function operacje(admin, coachId, dzien) {
+  const a = EF.indexOf('function briefBaza(admin: any, coachId: string, dzien: string) {'), b = EF.indexOf('\n}\n', a);
+  assert.ok(a > 0 && b > a, 'briefBaza w index.ts');
+  const js = EF.slice(a, b + 2).replace(/: (any|string)\b/g, '');
+  return vm.runInNewContext('(' + js + ')', { MODEL_W_TOKU: 'w_toku' })(admin, coachId, dzien);
+}
 function panel(fetchFn) { const w = { fetch: fetchFn }; vm.runInNewContext(SKRYPT, { window: w, Intl, Date, Promise, JSON, String }); return w.BM_BRIEF; }
 
 /** Atrapa tabeli daily_briefs z prawdziwą regułą bazy: jeden wiersz na (coach_id, brief_date). Każda operacja kończy się w osobnym takcie. */
 function baza(wiersze = []) {
   const t = wiersze.map((x) => Object.assign({}, x)), dziennik = [];
   const pasuje = (w, f) => f.every(([k, v]) => w[k] === v);
-  const admin = { from(nazwa) { assert.equal(nazwa, 'daily_briefs');
+  const admin = { from(nazwa) { assert.equal(nazwa, 'daily_briefs'); dziennik.push('from');
     return {
       insert(w) { return Promise.resolve().then(() => { dziennik.push('insert'); if (t.some((x) => x.coach_id === w.coach_id && x.brief_date === w.brief_date)) return { error: { code: '23505' } }; t.push(Object.assign({}, w)); return { error: null }; }); },
       select() { const f = []; const l = { eq(k, v) { f.push([k, v]); return l; }, maybeSingle() { return Promise.resolve().then(() => { const w = t.find((x) => pasuje(x, f)); return { data: w ? goly(w) : null, error: null }; }); } }; return l; },
@@ -48,29 +57,29 @@ test('(2) zamek: dwa żądania naraz zajmują dzień dokładnie raz; gotowy brie
   const { zajmijBrief, zwolnijBrief, W_TOKU_MS, MODEL_W_TOKU } = await M();
   const TERAZ = Date.parse('2026-12-02T07:00:00Z'), DZIEN = '2026-12-02';
   const a = baza();
-  const [r1, r2, r3] = await Promise.all([zajmijBrief(a.admin, TRENER_ID, DZIEN, TERAZ), zajmijBrief(a.admin, TRENER_ID, DZIEN, TERAZ + 5), zajmijBrief(a.admin, TRENER_ID, DZIEN, TERAZ + 9)]);
+  const [r1, r2, r3] = await Promise.all([zajmijBrief(operacje(a.admin, TRENER_ID, DZIEN), TERAZ), zajmijBrief(operacje(a.admin, TRENER_ID, DZIEN), TERAZ + 5), zajmijBrief(operacje(a.admin, TRENER_ID, DZIEN), TERAZ + 9)]);
   assert.deepEqual([r1.stan, r2.stan, r3.stan].sort(), ['w_toku', 'w_toku', 'zajety'], 'trzy otwarcia naraz: jedno generuje, dwa czekają');
-  assert.equal(a.t.length, 1); assert.deepEqual(a.t[0].content_json, { w_toku: true }); assert.equal(a.t[0].model_used, MODEL_W_TOKU); assert.equal(a.t[0].brief_date, DZIEN); assert.equal(a.t[0].coach_id, TRENER_ID);
+  assert.equal(a.t.length, 1); assert.deepEqual(goly(a.t[0].content_json), { w_toku: true }); assert.equal(a.t[0].model_used, MODEL_W_TOKU); assert.equal(a.t[0].brief_date, DZIEN); assert.equal(a.t[0].coach_id, TRENER_ID);
   /* inny trener i inny dzień mają własne zamki */
-  assert.equal((await zajmijBrief(a.admin, '99999999-3333-4444-8555-666666666666', DZIEN, TERAZ)).stan, 'zajety'); assert.equal((await zajmijBrief(a.admin, TRENER_ID, '2026-12-03', TERAZ)).stan, 'zajety');
+  assert.equal((await zajmijBrief(operacje(a.admin, '99999999-3333-4444-8555-666666666666', DZIEN), TERAZ)).stan, 'zajety'); assert.equal((await zajmijBrief(operacje(a.admin, TRENER_ID, '2026-12-03'), TERAZ)).stan, 'zajety');
   /* gotowy brief: oddany, bez zajmowania */
   const BRIEF = { greeting: 'Dzień dobry', urgent: [] };
   const g = baza([{ coach_id: TRENER_ID, brief_date: DZIEN, content_json: BRIEF, generated_at: '2026-12-02T06:00:00.000Z', model_used: 'model' }]);
-  assert.deepEqual(goly(await zajmijBrief(g.admin, TRENER_ID, DZIEN, TERAZ)), { stan: 'gotowy', brief: BRIEF, generated_at: '2026-12-02T06:00:00.000Z' }); assert.deepEqual(g.t[0].content_json, BRIEF, 'gotowy brief nietknięty');
+  assert.deepEqual(goly(await zajmijBrief(operacje(g.admin, TRENER_ID, DZIEN), TERAZ)), { stan: 'gotowy', brief: BRIEF, generated_at: '2026-12-02T06:00:00.000Z' }); assert.deepEqual(g.t[0].content_json, BRIEF, 'gotowy brief nietknięty');
   /* świeży znacznik: w toku; tuż przed 3 minutami dalej w toku */
   const znacznik = (ileTemu) => [{ coach_id: TRENER_ID, brief_date: DZIEN, content_json: { w_toku: true }, generated_at: new Date(TERAZ - ileTemu).toISOString(), model_used: MODEL_W_TOKU }];
   assert.equal(W_TOKU_MS, 180000);
-  for (const ms of [0, 60000, W_TOKU_MS - 1]) assert.equal((await zajmijBrief(baza(znacznik(ms)).admin, TRENER_ID, DZIEN, TERAZ)).stan, 'w_toku', 'znacznik sprzed ' + ms + ' ms');
+  for (const ms of [0, 60000, W_TOKU_MS - 1]) assert.equal((await zajmijBrief(operacje(baza(znacznik(ms)).admin, TRENER_ID, DZIEN), TERAZ)).stan, 'w_toku', 'znacznik sprzed ' + ms + ' ms');
   /* porzucony znacznik (funkcja padła): przejmuje go dokładnie jedno z dwóch żądań naraz */
   const p = baza(znacznik(W_TOKU_MS + 1000));
-  const [p1, p2] = await Promise.all([zajmijBrief(p.admin, TRENER_ID, DZIEN, TERAZ), zajmijBrief(p.admin, TRENER_ID, DZIEN, TERAZ + 3)]);
+  const [p1, p2] = await Promise.all([zajmijBrief(operacje(p.admin, TRENER_ID, DZIEN), TERAZ), zajmijBrief(operacje(p.admin, TRENER_ID, DZIEN), TERAZ + 3)]);
   assert.deepEqual([p1.stan, p2.stan].sort(), ['w_toku', 'zajety']); assert.equal(p.t.length, 1);
   /* błąd bazy inny niż „już jest”: nie generujemy na ślepo */
   const zla = { from: () => ({ insert: () => Promise.resolve({ error: { code: '42501' } }) }) };
-  assert.equal((await zajmijBrief(zla, TRENER_ID, DZIEN, TERAZ)).stan, 'blad'); assert.equal((await zajmijBrief({ from() { throw new Error('x'); } }, TRENER_ID, DZIEN, TERAZ)).stan, 'blad');
+  assert.equal((await zajmijBrief(operacje(zla, TRENER_ID, DZIEN), TERAZ)).stan, 'blad'); assert.equal((await zajmijBrief(operacje({ from() { throw new Error('x'); } }, TRENER_ID, DZIEN), TERAZ)).stan, 'blad');
   /* zwolnienie kasuje tylko znacznik */
-  const z = baza(znacznik(1000)); await zwolnijBrief(z.admin, TRENER_ID, DZIEN); assert.equal(z.t.length, 0);
-  await zwolnijBrief(g.admin, TRENER_ID, DZIEN); assert.equal(g.t.length, 1, 'gotowy brief zostaje'); await zwolnijBrief({ from() { throw new Error('x'); } }, TRENER_ID, DZIEN);
+  const z = baza(znacznik(1000)); await zwolnijBrief(operacje(z.admin, TRENER_ID, DZIEN)); assert.equal(z.t.length, 0);
+  await zwolnijBrief(operacje(g.admin, TRENER_ID, DZIEN)); assert.equal(g.t.length, 1, 'gotowy brief zostaje'); await zwolnijBrief(operacje({ from() { throw new Error('x'); } }, TRENER_ID, DZIEN));
 });
 
 test('(3) panel: jedno żądanie naraz z tej karty, treść auto: true, rozpoznanie „gotowy”, „w toku” i błędu', async () => {
@@ -98,11 +107,20 @@ test('(4) funkcja: zamek tylko dla żądań samoczynnych, przed zebraniem danych
   assert.ok(gdzie('return jsonResp({ error: "Nie jesteś trenerem" }, 403);') < zamek, 'najpierw sprawdzenie, że to trener');
   assert.ok(zamek < gdzie('const context = await collectCoachContext(admin, coach.id);') && zamek < gdzie('await callClaude(coach, context);'), 'zamek przed zebraniem danych i przed modelem');
   const g = EF.slice(zamek, gdzie('console.log(`[Klaudiusz] Generuję brief dla trenera`);'));
-  assert.match(g, /const z = await zajmijBrief\(admin, coach\.id, dzien\);/);
+  assert.match(g, /const db = briefBaza\(admin, coach\.id, dzien\);\n\s*const z = await zajmijBrief\(db\);/);
   assert.match(g, /if \(z\.stan === "gotowy"\) return jsonResp\(\{ success: true, brief: z\.brief, generated_at: z\.generated_at, z_bazy: true \}\);/);
   assert.match(g, /if \(z\.stan === "w_toku"\) return jsonResp\(\{ success: false, w_toku: true \}\);/);
   assert.match(g, /if \(z\.stan !== "zajety"\) return jsonResp\(\{ success: false, error: "blokada" \}\);/);
-  assert.match(g, /error: "blokada" \}\);\n\s*zajetyPrzez = \{ admin, coachId: coach\.id, dzien \};\n\s*\}/, 'zajęty dzień jest zapamiętany, żeby dało się go zwolnić');
+  assert.match(g, /error: "blokada" \}\);\n\s*zajetyPrzez = db;\n\s*\}/, 'zajęty dzień jest zapamiętany, żeby dało się go zwolnić');
+  /* blizna-50: każda operacja na daily_briefs stoi w index.ts i idzie klientem admin utworzonym w tym pliku kluczem serwera; moduł wspólny nie dotyka bazy */
+  const wspolny = czytaj('supabase/functions/_shared/brief-dnia.mjs');
+  assert.doesNotMatch(wspolny.split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n'), /\.from\(|createClient|daily_briefs/, 'moduł wspólny bez dostępu do bazy');
+  assert.match(EF, /const admin = createClient\(SUPABASE_URL, SERVICE_ROLE_KEY\);/);
+  const bz = EF.slice(EF.indexOf('function briefBaza('), EF.indexOf('async function saveBrief('));
+  assert.equal(bz.split('admin.from("daily_briefs")').length - 1, 4, 'cztery operacje, wszystkie klientem admin'); assert.equal(bz.split('.from(').length - 1, 4);
+  assert.match(bz, /przejmij: [^\n]*\.eq\("model_used", MODEL_W_TOKU\)\.eq\("generated_at", staraChwila\)\.select\("brief_date"\)/, 'przejęcie tylko znacznika z dokładnie tą starą chwilą');
+  assert.match(bz, /zwolnij: [^\n]*\.delete\(\)\.eq\("coach_id", coachId\)\.eq\("brief_date", dzien\)\.eq\("model_used", MODEL_W_TOKU\)/, 'zwolnienie kasuje tylko znacznik tego trenera i dnia');
+  for (const op of ['wstaw', 'czytaj', 'przejmij', 'zwolnij']) assert.match(bz, new RegExp(op + ': [^\\n]*coachId[^\\n]*dzien|' + op + ': [^\\n]*coach_id: coachId, brief_date: dzien'), op + ': zawężone do trenera i dnia');
   assert.equal(EF.split('zajmijBrief(').length - 1, 1, 'ręczne „↻” (bez auto) nie przechodzi przez zamek i generuje zawsze');
   assert.match(EF, /const dzien = dzienWarszawa\(\);/); assert.equal(EF.split('zwolnijBrief(').length - 1, 2, 'zwolnienie po złej odpowiedzi modelu i po wyjątku');
   assert.match(EF, /if \(!brief\) \{\n\s*if \(zajetyPrzez\) await zwolnijBrief\(/); assert.match(EF, /console\.error\("\[Klaudiusz\] Błąd:", e\);\n\s*if \(zajetyPrzez\) await zwolnijBrief\(/);
