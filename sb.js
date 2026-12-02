@@ -4104,17 +4104,39 @@ window._icuTrasa = async function (log, card) {
     if (!log || !card || typeof log.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(log.id)) return;
     card.dataset.icuTrasa = log.id;
     const r = await sb.from('trasy').select('ksztalt').eq('log_id', log.id).maybeSingle();
-    if (!r || r.error || !r.data) return;
-    const svg = window._icuTrasaSvg(r.data.ksztalt);
+    let ksztalt = r && !r.error && r.data ? r.data.ksztalt : null, liniaPubliczna = null;
+    /* blizna-479: cudzy trening. Tabela trasy oddaje kształt tylko właścicielowi i jego trenerowi (RLS); obcy pyta funkcję trasa_mapa, która
+       za KAŻDYM razem sprawdza zgodę autora i jego profil publiczny i oddaje wersję publiczną: rysunek bez początku i końca trasy oraz linię
+       do mapy, ucięte tak samo (400–500 m). Bez zgody nic nie przychodzi i karty trasy nie ma. */
+    if (!ksztalt) {
+      const p = await sb.rpc('trasa_mapa', { p_log: log.id });
+      const d = p && !p.error ? p.data : null;
+      if (d && d.swoj !== true && typeof d.ksztalt === 'string' && d.ksztalt && typeof d.linia === 'string' && d.linia) { ksztalt = d.ksztalt; liniaPubliczna = d.linia; }
+    }
+    if (!ksztalt) return;
+    const svg = window._icuTrasaSvg(ksztalt);
     if (card.dataset.icuTrasa !== log.id) return;   // w międzyczasie otwarto inny trening
     if (!svg || document.getElementById('ds-icu-trasa') || !card.parentNode) return;
     /* blizna-462: trasa jest OSOBNĄ kartą NAD kartą wykresów, nie jej ostatnim dzieckiem. Doklejona na końcu karty była widoczna tylko do chwili,
        gdy doszły wykres, kilometry i strefy: wtedy lądowała pod nimi, poza ekranem („ślad miga”, zgłoszenie 1.12). Tu nic jej nie przesuwa. */
     const sek = document.createElement('div'); sek.id = 'ds-icu-trasa'; sek.className = 'ds-card'; sek.dataset.log = log.id;
-    sek.innerHTML = '<div class="ds-label">Trasa</div><div id="ds-icu-trasa-linia" style="border-radius:14px;background:rgba(255,255,255,0.03);padding:6px;">' + svg + '</div>';
+    sek.innerHTML = '<div class="ds-label">Trasa</div>'
+      + (liniaPubliczna ? '<div id="ds-icu-trasa-uwaga" style="margin:-4px 0 8px;font-size:12px;color:rgba(240,237,232,0.6);font-family:\'DM Sans\',sans-serif;">Początek i koniec trasy są ukryte.</div>' : '')
+      + '<div id="ds-icu-trasa-linia" style="border-radius:14px;background:rgba(255,255,255,0.03);padding:6px;">' + svg + '</div>';
     /* blizna-465: „Pokaż mapę”. Kartę trasy widzi tylko właściciel i jego trener (RLS tabeli trasy), więc tylko oni mają przycisk; funkcja Edge
-       i tak sprawdza to drugi raz. Mapa ładuje się dopiero po dotknięciu (biblioteka i kafle to ok. 1,2 MB). */
-    if (typeof log.athlete_id === 'string' && typeof log.external_id === 'string' && log.external_id) {
+       i tak sprawdza to drugi raz. Mapa ładuje się dopiero po dotknięciu (biblioteka i kafle to ok. 1,2 MB).
+       blizna-479: obcy dostaje przycisk tylko z linią publiczną z bazy: mapa rysuje ją bez pytania intervals i bez znaczników startu i mety. */
+    if (liniaPubliczna) {
+      const odcinki = window._icuMapaLinia(liniaPubliczna);
+      if (odcinki.length) {
+        const b = document.createElement('button'); b.id = 'ds-icu-mapa-btn'; b.type = 'button'; b.textContent = 'Pokaż mapę';
+        b.style.cssText = "display:block;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;";
+        const inf = document.createElement('div'); inf.id = 'ds-icu-mapa-info'; inf.setAttribute('role', 'status');
+        inf.style.cssText = "display:none;margin-top:8px;font-family:'DM Sans',sans-serif;font-size:12px;color:rgba(240,237,232,0.6);";
+        b.onclick = function () { window._icuMapaPokaz(log, sek, b, inf, { odcinki: odcinki, bezZnacznikow: true }); };
+        sek.appendChild(b); sek.appendChild(inf);
+      }
+    } else if (typeof log.athlete_id === 'string' && typeof log.external_id === 'string' && log.external_id) {
       const b = document.createElement('button'); b.id = 'ds-icu-mapa-btn'; b.type = 'button'; b.textContent = 'Pokaż mapę';
       b.style.cssText = "display:block;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;";
       const inf = document.createElement('div'); inf.id = 'ds-icu-mapa-info'; inf.setAttribute('role', 'status');
@@ -4161,6 +4183,27 @@ window._icuMapaOdcinki = function (slad) {
   const dobry = function (p) { return Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number' && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180; };
   return slad.filter(function (s) { return Array.isArray(s) && s.length <= 2000; }).map(function (s) { return s.filter(dobry).map(function (p) { return [p[1], p[0]]; }); }).filter(function (s) { return s.length > 1; });
 };
+/** blizna-479: linia publiczna z bazy (trasa_mapa: już ucięta, kodowanie jak kształt, punkty × 100000) → odcinki [dł, szer] dla mapy. Zły napis = []. */
+window._icuMapaLinia = function (napis) {
+  if (typeof napis !== 'string' || !napis || napis.length > 6000) return [];
+  const odc = napis.split(' ').filter(Boolean).map(function (t) {
+    const out = []; let i = 0, x = 0, y = 0;
+    const jedna = function () { let wynik = 0, przes = 0, b; do { b = t.charCodeAt(i++) - 63; wynik |= (b & 0x1f) << przes; przes += 5; } while (b >= 0x20 && i < t.length + 1); return wynik & 1 ? ~(wynik >> 1) : wynik >> 1; };
+    while (i < t.length) { x += jedna(); y += jedna(); out.push([x / 1e5, y / 1e5]); }
+    return out;
+  });
+  return window._icuMapaOdcinki(odc);
+};
+/** blizna-479: podpis źródeł mapy zwinięty do „ⓘ”. Biblioteka przy wąskiej mapie pokazuje go rozwiniętego i zasłania dół mapy; dotknięcie „ⓘ”
+    rozwija go z „© OpenStreetMap”. Zwijamy raz, po wstaniu mapy (biblioteka nie rozwija go potem sama). */
+window._icuMapaZwinPodpis = function (mapa) {
+  try {
+    const c = mapa && typeof mapa.getContainer === 'function' ? mapa.getContainer() : null;
+    const el = c && c.querySelector ? c.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show') : null;
+    if (el) el.classList.remove('maplibregl-compact-show');
+    return !!el;
+  } catch (e) { return false; }
+};
 /* blizna-468: opcje (wszystkie nieobowiązkowe) dla innego miejsca niż arkusz szczegółu, np. kafla „Ostatni trening” w Dziś: linia (element linii trasy),
    zywa() (czy karta wciąż jest na ekranie), idPola, wysokosc (px), poZdjeciu() (mapę zdjął ktoś inny, np. otwarty szczegół). Bez opcji: jak dotąd. */
 window._icuMapaPokaz = async function (log, sek, btn, inf, opcje) {
@@ -4178,14 +4221,19 @@ window._icuMapaPokaz = async function (log, sek, btn, inf, opcje) {
   };
   btn.disabled = true; btn.textContent = 'Ładuję mapę…';
   try {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) throw new Error('no_session');
-    const fnUrl = (window.SB_FN_URL || 'https://afqojgkaveykxbltxzwm.supabase.co/functions/v1') + '/intervals-activity-detail';
-    const res = await fetch(fnUrl, { method: 'POST', cache: 'no-store',
-      headers: { 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ athlete_id: log.athlete_id, activity_id: log.external_id, mapa: true }) });
-    const d = res && res.ok ? await res.json().catch(function () { return null; }) : null;
-    const odc = d && d.ok === true ? window._icuMapaOdcinki(d.slad) : [];
+    let odc;
+    if (Array.isArray(o.odcinki)) {
+      odc = o.odcinki;   // blizna-479: linia publiczna z bazy (cudzy trening przy zgodzie autora): bez pytania funkcji i intervals
+    } else {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) throw new Error('no_session');
+      const fnUrl = (window.SB_FN_URL || 'https://afqojgkaveykxbltxzwm.supabase.co/functions/v1') + '/intervals-activity-detail';
+      const res = await fetch(fnUrl, { method: 'POST', cache: 'no-store',
+        headers: { 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ athlete_id: log.athlete_id, activity_id: log.external_id, mapa: true }) });
+      const d = res && res.ok ? await res.json().catch(function () { return null; }) : null;
+      odc = d && d.ok === true ? window._icuMapaOdcinki(d.slad) : [];
+    }
     if (!odc.length) throw new Error('bez_sladu');
     await Promise.race([window._icuMapaBiblioteka(), new Promise(function (_, zle) { setTimeout(function () { zle(new Error('czas')); }, M.CZEKAJ_MS); })]);
     if (!sek.parentNode || (typeof o.zywa === 'function' ? !o.zywa() : document.getElementById('ds-icu-trasa') !== sek)) return;   // w międzyczasie zamknięto arkusz albo otwarto inny trening
@@ -4198,6 +4246,7 @@ window._icuMapaPokaz = async function (log, sek, btn, inf, opcje) {
     wsz.forEach(function (p) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s0) s0 = p[1]; if (p[1] > n) n = p[1]; });
     const mapa = new gl.Map({ container: pole, style: M.STYL, bounds: [[w, s0], [e, n]], fitBoundsOptions: { padding: 28 }, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, cooperativeGestures: true });
     window._icuMapa = mapa; if (typeof o.poZdjeciu === 'function') mapa._bmPoZdjeciu = o.poZdjeciu;
+    window._icuMapaZwinPodpis(mapa);   // blizna-479
     let gotowa = false;
     zegar = setTimeout(function () { if (!gotowa) zostajeLinia(); }, M.CZEKAJ_MS);
     mapa.on('error', function () { if (!gotowa) zostajeLinia(); });   // po wstaniu mapy pojedynczy brakujący kafel jej nie zdejmuje
@@ -4209,8 +4258,11 @@ window._icuMapaPokaz = async function (log, sek, btn, inf, opcje) {
       mapa.addLayer({ id: 'bm-trasa-linia', type: 'line', source: 'bm-trasa', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': M.LINIA, 'line-width': 4 } });
       const punkt = function (kolor, opis) { const el = document.createElement('div'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', opis); el.style.cssText = 'width:12px;height:12px;border-radius:50%;border:2px solid ' + M.OBRYS + ';background:' + kolor + ';'; return el; };
       const ost = odc[odc.length - 1];
-      new gl.Marker({ element: punkt(M.META, 'Meta') }).setLngLat(ost[ost.length - 1]).addTo(mapa);
-      new gl.Marker({ element: punkt(M.START, 'Start') }).setLngLat(odc[0][0]).addTo(mapa);
+      if (!o.bezZnacznikow) {   // blizna-479: na linii publicznej (cudzy trening) start i meta nie są zaznaczane: tam linia jest już ucięta
+        new gl.Marker({ element: punkt(M.META, 'Meta') }).setLngLat(ost[ost.length - 1]).addTo(mapa);
+        new gl.Marker({ element: punkt(M.START, 'Start') }).setLngLat(odc[0][0]).addTo(mapa);
+      }
+      window._icuMapaZwinPodpis(mapa);   // blizna-479: po wstaniu mapy podpis źródeł zwinięty do „ⓘ”
       if (linia) linia.style.display = 'none';
       btn.style.display = 'none';
     });

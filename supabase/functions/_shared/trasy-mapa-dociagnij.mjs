@@ -24,6 +24,11 @@ export async function dociagnijMapy({ svc, athlete, teraz = Date.now(), fetchFn 
     const t = await svc.from('trasy_mapa').select('log_id').eq('athlete_id', athlete.id).limit(5000);
     if (!t || t.error) return { ...wynik, error: 'odczyt' };
     gotowe = new Set((t.data || []).map((x) => x.log_id));
+    /* blizna-479: trening, którego kształt już policzyliśmy i który NIE ma wersji publicznej (za krótki po ucięciu startu i mety), linii do mapy
+       też nie dostanie (te same reguły). Nie pytamy o niego intervals przy każdym włączeniu zgody (było: 3 zbędne zapytania na konto Filipa). */
+    const k = await svc.from('trasy').select('log_id').eq('athlete_id', athlete.id).is('ksztalt_pub', null).limit(5000);
+    if (!k || k.error) return { ...wynik, error: 'odczyt' };
+    for (const x of (k.data || [])) gotowe.add(x.log_id);
   } catch (e) { return { ...wynik, error: 'odczyt' }; }
   const auth = naglowekIntervals(cred);
   if (!auth) return { ...wynik, ok: true, stop: 'brak połączenia' };

@@ -70,11 +70,12 @@ test('(3) dociągnięcie po zgodzie: tylko własne biegi z GPS z 30 dni bez lini
   assert.deepEqual([DNI, LIMIT, ODSTEP_MS], [30, 40, 1000]);
   const TERAZ = Date.parse('2026-12-02T10:00:00Z');
   const wpis = (n, dod) => Object.assign({ id: id(n), external_id: 'i' + n, training_type: 'Spokojny', icu_trainer: false, icu_stream_types: ['time', 'latlng'], logged_at: new Date(TERAZ - n * 864e5 + 3600e3).toISOString() }, dod || {});
-  function swiat({ wpisy, gotowe = [], cred = { access_token: 'tok', api_key: null }, odp = () => ({ status: 200 }) }) {
+  /* bezPub: treningi z policzonym kształtem BEZ wersji publicznej (blizna-479: dociąganie o nie nie pyta) */
+  function swiat({ wpisy, gotowe = [], bezPub = [], cred = { access_token: 'tok', api_key: null }, odp = () => ({ status: 200 }) }) {
     const pobrania = [], zapisy = [], filtry = [], czekania = [];
-    const svc = { from(t) { const q = { t, f: [] }; const l = { select() { return l; }, eq(k, v) { q.f.push(['eq', k, v]); return l; }, not() { return l; }, gte(k, v) { q.f.push(['gte', k, v]); return l; }, order() { return l; }, limit() { return l; },
+    const svc = { from(t) { const q = { t, f: [] }; const l = { select() { return l; }, eq(k, v) { q.f.push(['eq', k, v]); return l; }, not() { return l; }, is(k, v) { q.f.push(['is', k, v]); return l; }, gte(k, v) { q.f.push(['gte', k, v]); return l; }, order() { return l; }, limit() { return l; },
       maybeSingle() { return Promise.resolve({ data: cred, error: null }); }, upsert(w) { zapisy.push([t, w.log_id]); return Promise.resolve({ error: null }); },
-      then(a, b) { filtry.push(q); const g = q.f.find((y) => y[0] === 'gte'); const dane = t === 'trasy_mapa' ? gotowe.map((x) => ({ log_id: x })) : wpisy.filter((x) => !g || x.logged_at >= g[2]); return Promise.resolve({ data: dane, error: null }).then(a, b); } }; return l; } };
+      then(a, b) { filtry.push(q); const g = q.f.find((y) => y[0] === 'gte'); const dane = t === 'trasy_mapa' ? gotowe.map((x) => ({ log_id: x })) : t === 'trasy' ? bezPub.map((x) => ({ log_id: x })) : wpisy.filter((x) => !g || x.logged_at >= g[2]); return Promise.resolve({ data: dane, error: null }).then(a, b); } }; return l; } };
     const fetchFn = (adres) => { pobrania.push(adres.replace(/^.*activity\//, '').replace(/\/streams.*$/, '')); const o = odp(pobrania.length); return Promise.resolve({ ok: o.status === 200, status: o.status, json: () => Promise.resolve([tamIZPowrotem(4000)]), headers: { get: () => null } }); };
     return { svc, fetchFn, czekaj: (ms) => { czekania.push(ms); return Promise.resolve(); }, pobrania, zapisy, filtry, czekania };
   }

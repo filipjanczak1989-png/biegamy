@@ -230,6 +230,8 @@
     "#spol-nowa .sp-w[data-otw]{cursor:pointer}" +
     "#spol-nowa .sp-otw{flex:none;display:block;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer}" +
     "#spol-nowa .sp-otw .sp-ilu{pointer-events:none}" +
+    "#spol-nowa .sp-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:var(--bmb-tlo);overflow:hidden;pointer-events:none}#spol-nowa .sp-trasa svg{display:block;width:100%;height:100%}" +
+    "#spol-nowa .sp-trasa polyline{fill:none;stroke:var(--bmb-akcent);stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#spol-nowa .sp-kto{color:var(--bmb-tekst);font:400 15px/1.3 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}" +
     "#spol-nowa .sp-ik svg{display:block}" +
@@ -387,6 +389,7 @@
     if (e.rodzaj === "trening") {   /* blizna-441: ilustracja rodzaju 44 px przy km (jak kafel Społeczność w Dziś); wariant policzony dla całej listy w rysuj() */
       var adres = STYL_B.ikonaRodzaju(e.typ, e._wariant), ilu = obraz(adres + "-96.webp", 44, "sp-ilu");
       ilu.setAttribute("srcset", adres + "-96.webp 1x, " + adres + "-144.webp 2x");
+      var linia = trasaMini(e.ksztalt); if (linia) ilu = linia;   /* blizna-479: przy zgodzie autora linia trasy zamiast ilustracji rodzaju */
       var idTreningu = treningZKlucza(e);
       if (idTreningu) {
         var otw = el("button", "sp-otw"); otw.setAttribute("type", "button");
@@ -402,6 +405,27 @@
     var b = brawoPrzycisk(e); if (b) prawa.appendChild(b);
     if (prawa.firstChild) li.appendChild(prawa);
     return li;
+  }
+  /* ── blizna-479: mała linia trasy na liście ──
+     Pole ksztalt z tablicy (migracja 20261246) to PUBLICZNY kształt trasy (rysunek bez współrzędnych, początek i koniec ucięte) i przychodzi tylko
+     przy zgodzie autora i jego profilu publicznym. Rysujemy go w miejscu ilustracji rodzaju, w tym samym polu 44 px i w tym samym stylu co
+     kafel Społeczność w Dziś (blizna-459). Dekoder jest jeden: window._icuDekodujKsztalt z sb.js. Brak pola, zły napis albo brak dekodera =
+     ilustracja jak dotąd, nigdy pusta ramka. SVG budujemy elementami (bez innerHTML: jedyne innerHTML modułu to stałe ikony). */
+  function trasaMini(napis) {
+    try {
+      var dek = w._icuDekodujKsztalt;
+      if (typeof napis !== "string" || !napis || napis.length > 4000 || typeof dek !== "function") return null;
+      var odc = dek(napis), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      if (!Array.isArray(odc) || !odc.length) return null;
+      odc.forEach(function (s) { s.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+      var rozp = Math.max(x1 - x0, y1 - y0); if (!(rozp > 0 && isFinite(rozp))) return null;
+      var bok = rozp * 1.36, lx = (x0 + x1 - bok) / 2, ly = (y0 + y1 - bok) / 2;
+      var NS = "http://www.w3.org/2000/svg", svg = d.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", Math.round(lx) + " " + Math.round(ly) + " " + Math.round(bok) + " " + Math.round(bok)); svg.setAttribute("focusable", "false");
+      odc.forEach(function (s) { var pl = d.createElementNS(NS, "polyline"); pl.setAttribute("points", s.map(function (p) { return Math.round(p[0]) + "," + Math.round(p[1]); }).join(" ")); svg.appendChild(pl); });
+      var sp = el("span", "sp-trasa"); sp.setAttribute("aria-hidden", "true"); sp.appendChild(svg);
+      return sp;
+    } catch (z) { return null; }
   }
   /** Id wpisu treningu z klucza zdarzenia „t:<uuid>”; null dla innych zdarzeń, złego klucza albo strony bez arkusza szczegółu. */
   function treningZKlucza(e) {

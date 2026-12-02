@@ -9,7 +9,7 @@
 //   2) „Ułóż plan” i „Zapisz do kalendarza” leżały pod zgięciem ekranu (zmierzone przy 360 × 640: 723 px i 985 px). Teraz są w pasku
 //      przyklejonym do dołu okna; wynik zaczyna się od trzech liczb, a cały plan dzień po dniu jest zwinięty pod „Zobacz cały plan”.
 //   3) Przy celu 22:00 na 5 km podsumowanie mówiło „4:34/km na dziesiątce”: równoważnik, którego nikt nie biegł. Teraz „4:24/km na 5 km”.
-//   4) Tempa w kalendarzu muszą być tymi z podglądu: pilnuje tego test (zgłoszenie okazało się zgodne: cel 20:00 daje tempo progowe 4:14).
+//   4) Tempa w kalendarzu muszą być tymi z podglądu: pilnuje tego test (przykład: cel 20:00 na 5 km daje tempo progowe 4:14 w podglądzie i w kalendarzu).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -92,7 +92,7 @@ test('(3) tempo celu mówimy w dystansie użytkownika, bez równoważnika na 10 
 
 test('(4) tempa w kalendarzu są tempami z podglądu: każdy typ treningu niesie swoją strefę z „Twoich temp”', () => {
   const STREFA = { 'Bieg spokojny': 'E', 'Wybieganie': 'E', 'Tempo': 'T', 'Interwały': 'I' };
-  for (const [opis, wejscie] of [['cel 20:00 na 5 km, 44:00 na 10 km, 35 km/tydz (zgłoszenie Filipa)', we('2026-12-02')], ['bez celu', we('2026-12-02', { celCzasowy: null })], ['półmaraton 5 dni', we('2026-12-02', { dystans: 'half', celCzasowy: null, dniWTygodniu: 5 })], ['10 km z celem', we('2026-12-02', { dystans: '10k', celCzasowy: 43 * 60 })]]) {
+  for (const [opis, wejscie] of [['cel 20:00 na 5 km, 44:00 na 10 km, 35 km/tydz', we('2026-12-02')], ['bez celu', we('2026-12-02', { celCzasowy: null })], ['półmaraton 5 dni', we('2026-12-02', { dystans: 'half', celCzasowy: null, dniWTygodniu: 5 })], ['10 km z celem', we('2026-12-02', { dystans: '10k', celCzasowy: 43 * 60 })]]) {
     const r = G.uloz(wejscie); assert.equal(r.ok, true, opis + (r.ok ? '' : ': ' + r.sciana.kod));
     const typy = new Set();
     for (const t of r.tydzienZero.concat(r.treningi)) {
@@ -104,7 +104,7 @@ test('(4) tempa w kalendarzu są tempami z podglądu: każdy typ treningu niesie
     assert.ok(typy.has('Bieg spokojny') && typy.has('Tempo'), opis + ': plan ma spokojne i tempo');
   }
   const f = G.uloz(we('2026-12-02'));
-  assert.equal(f.meta.tempa.T, '4:14'); assert.equal(f.treningi.find((x) => x.date === '2026-12-09').target_pace, '4:14/km', '„Tempo 6 km 4:14/km” z kalendarza Filipa to tempo progowe z podglądu');
+  assert.equal(f.meta.tempa.T, '4:14'); assert.equal(f.treningi.find((x) => x.date === '2026-12-09').target_pace, '4:14/km', '„Tempo 6 km 4:14/km” w kalendarzu to tempo progowe z podglądu');
 });
 
 test('(5) strona: „dziś jest wpis” idzie do silnika; do kalendarza trafia tydzień 0 i pełne tygodnie, jednostkami planu są tylko pełne tygodnie', () => {

@@ -16,6 +16,9 @@ wytnij() { sed -e '/^begin;$/d' -e '/^commit;$/d' -e '/^notify pgrst/d' "$1"; }
   # (test ma wtedy przejść jak na wersji sprzed migracji, a samo wycofanie sprawdza, że funkcja wróciła co do znaku)
   if [ "${SPT_Z_WLASNE:-0}" = "1" ]; then wytnij supabase/migrations/20261242_spolecznosc_tablica_wlasne.sql; fi
   if [ "${SPT_Z_WLASNE_WYCOFANIE:-0}" = "1" ]; then wytnij supabase/migrations/20261242_WYCOFANIE_spolecznosc_tablica_wlasne.sql; fi
+  # SPT_Z_KSZTALTEM=1 dokłada niewdrożoną migrację 20261246 (publiczny kształt trasy przy treningu); SPT_Z_KSZTALTEM_WYCOFANIE=1 jej WYCOFANIE
+  if [ "${SPT_Z_KSZTALTEM:-0}" = "1" ]; then wytnij supabase/migrations/20261246_spolecznosc_tablica_ksztalt.sql; fi
+  if [ "${SPT_Z_KSZTALTEM_WYCOFANIE:-0}" = "1" ]; then wytnij supabase/migrations/20261246_WYCOFANIE_spolecznosc_tablica_ksztalt.sql; fi
   cat tools/spolecznosc-tablica-test.sql
   echo 'rollback;'; } > "$TMP"
 OUT="$(supabase db query --linked --workdir "${BM_SB_WORKDIR:-$HOME/.cache/sb-audit}" -o json -f "$TMP" 2>&1 || true)"

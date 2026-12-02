@@ -35,10 +35,10 @@ test('(1) obie wersje: 1.4, ta sama data, lista zmian; wersja angielska dogonił
 
 test('(2) trasy: kształt każdego treningu z GPS, wersja publiczna tylko po zgodzie i przy profilu publicznym, mapa bez zapisu współrzędnych', () => {
   for (const [t, zdania] of [[TPL, [/od 1 grudnia 2026 z każdego treningu ze śladem GPS zapisujemy kształt trasy/, /bez współrzędnych/, /400–500 m wokół startu i mety/,
-    /wyłącznie wtedy, gdy masz profil publiczny i wyrazisz na to osobną zgodę/, /Zgodę cofasz tym samym przełącznikiem w profilu/, /tylko dla Ciebie i Twojego trenera/, /nigdzie ich nie zapisujemy/,
+    /wyłącznie wtedy, gdy masz profil publiczny i wyrazisz na to osobną zgodę/, /Zgodę cofasz tym samym przełącznikiem w profilu/, /tylko dla Ciebie i Twojego trenera/, /inne osoby mogą zobaczyć na mapie wyłącznie linię bez początku i końca trasy, bez zaznaczonego startu i mety/, /Uzupełnienie z 2 grudnia 2026 \(mapa w Społeczności\) \(sekcje 2, 6\): przy włączonej zgodzie inne osoby mogą zobaczyć na mapie linię Twojej trasy bez początku i końca; pełna mapa zostaje tylko dla Ciebie i trenera\./, /nigdzie ich nie zapisujemy/,
     /Po cofnięciu zgody albo przejściu na profil prywatny linie tras zapisane do pokazania innym na mapie są od razu usuwane/, /zapisane linie od razu usuwamy/, /Uzupełnienie z 2 grudnia 2026/, /linię trasy do pokazania na mapie innym : współrzędne już bez początku i końca trasy|linię trasy do pokazania na mapie innym: współrzędne już bez początku i końca trasy/, /pokazywanie Twoich tras innym osobom/, /razem z kształtami ich tras/]],
   [TEN, [/since 1 December 2026 we store the route shape of every workout that has a GPS track/, /no coordinates/, /400–500 m around the start and the finish/,
-    /only if your profile is public and you give separate consent/, /You withdraw the consent with the same switch in your profile/, /only for you and your coach/, /not stored anywhere/,
+    /only if your profile is public and you give separate consent/, /You withdraw the consent with the same switch in your profile/, /only for you and your coach/, /other people can see on a map only the line without the beginning and the end of the route, with no start or finish marked/, /Addition of 2 December 2026 \(map in the Community\) \(sections 2, 6\): with the consent on, other people can see the line of your route on a map without the beginning and the end; the full map stays only for you and your coach\./, /not stored anywhere/,
     /the route lines stored for showing to others on the map are deleted immediately/, /the stored lines are deleted immediately/, /Addition of 2 December 2026/, /route line to be shown to others on the map ?: coordinates already without the beginning and the end of the route/, /showing your routes to other people/, /together with their route shapes/]]]) for (const z of zdania) assert.match(t, z);
   /* stare, nieprawdziwe zdanie z sekcji 2 nie wraca (lista zmian może je opisywać, ale nie w tym brzmieniu) */
   assert.doesNotMatch(TPL, /Ślad GPS z zegarka zapisujemy wyłącznie u uczestników wyprawy, tylko do policzenia/);
@@ -50,6 +50,11 @@ test('(2) trasy: kształt każdego treningu z GPS, wersja publiczna tylko po zgo
   assert.match(m, /create trigger athletes_trasy_mapa_kasuj after update of trasy_publiczne, is_public on public\.athletes/);
   assert.match(m, /if new\.trasy_publiczne is not true or new\.is_public is not true then\n\s*delete from public\.trasy_mapa where athlete_id = new\.id;/);
   assert.match(czytaj('supabase/functions/_shared/trasy-mapa-dociagnij.mjs'), /export const DNI = 30,/, 'polityka mówi o ostatnich 30 dniach');
+  /* blizna-479: polityka mówi, że inni widzą na mapie tylko linię bez początku i końca i bez startu i mety: tak musi robić arkusz cudzego treningu */
+  assert.doesNotMatch(TPL, /Mapy ze współrzędnymi Twojego treningu nie widzi nikt poza Tobą/); assert.doesNotMatch(TEN, /The map with the coordinates of your workout is visible to no one but you/);
+  const wsp = czytaj('s' + 'b.js');
+  assert.match(wsp, /window\._icuMapaPokaz\(log, sek, b, inf, \{ odcinki: odcinki, bezZnacznikow: true \}\)/, 'cudzy trening: mapa z linii publicznej, bez znaczników');
+  assert.match(wsp, /const p = await sb\.rpc\('trasa_mapa', \{ p_log: log\.id \}\);/, 'linia obcego wyłącznie przez funkcję sprawdzającą zgodę');
   /* przełącznik w profilu nazywa się tak, jak pisze polityka */
   const profil = czytaj('profil.html');
   assert.ok(profil.includes('Pokazuj moje trasy na mapie innym.')); assert.ok(TPL.includes('„Pokazuj moje trasy na mapie innym”')); assert.ok(TEN.includes('“Pokazuj moje trasy na mapie innym”'));

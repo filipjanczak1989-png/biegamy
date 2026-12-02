@@ -48,7 +48,7 @@ declare
   v uuid; a uuid; b uuid; c uuid; d uuid; v_u uuid; a_u uuid; b_u uuid; c_u uuid; d_u uuid;
   bo uuid; bs uuid; nr int; r1 jsonb; r2 jsonb; r3 jsonb; e jsonb; tekst text; t timestamptz; przed timestamptz; pk text; strony int := 0;
   klucze text[] := '{}'; poprz timestamptz; oczek text; nr_s int; g_s int; p oid := to_regprocedure('public.spolecznosc_tablica(timestamptz, text, integer, text)');
-  ma_ja boolean := false;
+  ma_ja boolean := false; ma_ksztalt boolean := false; lg_a uuid; lg_s uuid; kv jsonb;
   POLA_TRENING constant text := 'awatar,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,typ';
   POLA_BIEG constant text := 'awatar,bieg,brawa,id,imie,kiedy,klucz,km,miasto,moje,rodzaj,slug';
   POLA_ODZNAKI constant text := 'awatar,brawa,id,ile,imie,kiedy,klucz,miasto,moje,odznaki,rodzaj';
@@ -67,8 +67,13 @@ begin
   /* Konta testowe to prawdziwe konta: ich PRAWDZIWE odznaki z ostatnich dni nie mogą mieszać się z odznakami testu (1.12.2026 test padał na 4a,
      choć funkcja działała poprawnie; ta sama klasa co 8a w teście kafla). Usunięcie w tej samej wycofywanej transakcji: w bazie nic nie znika. */
   delete from public.achievements where athlete_id = any (ids) and earned_at > now() - interval '8 days';
+  /* to samo z PRAWDZIWYMI brawami tych kont (2.12.2026 17:07 ktoś dał brawo prawdziwemu wpisowi konta B i test padł na 13i, choć funkcja
+     działała poprawnie). Usunięcie w tej samej wycofywanej transakcji: w bazie nic nie znika. */
+  delete from public.spolecznosc_brawa where komu = any (ids) or kto = any (ids);
   /* dwie wersje funkcji: sprzed 20261242 (własnych wpisów nie ma) i po niej (własne są, z polem ja = true) */
   ma_ja := position('''ja'',' in pg_get_functiondef('public.spolecznosc_tablica(timestamp with time zone, text, integer, text)'::regprocedure)) > 0;
+  /* i wersja po 20261246 (publiczny kształt trasy przy treningu, tylko przy zgodzie autora) */
+  ma_ksztalt := position('''ksztalt''' in pg_get_functiondef('public.spolecznosc_tablica(timestamp with time zone, text, integer, text)'::regprocedure)) > 0;
   select bg.id into bo from public.akcja_biegi bg join public.akcje ak on ak.slug = bg.akcja_slug
    where bg.status <> 'szkic' and ak.testowa is not true order by bg.dzien_od desc limit 1;
   select bg.id into bs from public.akcja_biegi bg left join public.akcje ak on ak.slug = bg.akcja_slug
@@ -162,7 +167,7 @@ begin
   if pg_temp.spt_klucze(r1) <> 'dalej,dla_ciebie,tydzien,zdarzenia' then raise exception 'FAIL 2a: pola wyniku %', pg_temp.spt_klucze(r1); end if;
   for e in select x from jsonb_array_elements(r1->'zdarzenia') x loop
     select case e->>'rodzaj' when 'trening' then POLA_TRENING when 'zapis' then POLA_BIEG when 'ukonczenie' then POLA_BIEG when 'odznaki' then POLA_ODZNAKI end into oczek;
-    if pg_temp.spt_klucze(e - 'ja') is distinct from oczek or (ma_ja and not (e ? 'ja')) then
+    if pg_temp.spt_klucze(e - 'ja' - 'ksztalt') is distinct from oczek or (ma_ja and not (e ? 'ja')) or ((e ? 'ksztalt') and not (ma_ksztalt and e->>'rodzaj' = 'trening')) then
       raise exception 'FAIL 2b: zdarzenie % ma pola %', e->>'rodzaj', pg_temp.spt_klucze(e); end if;
     if position('@' in coalesce(e->>'imie', '@')) > 0 then raise exception 'FAIL 2c: imię z adresem albo puste'; end if;
   end loop;
@@ -443,6 +448,38 @@ begin
   r2 := pg_temp.spt_dzis(v_u);
   if r2->'odznaka'->>'odznaka' is distinct from 'akcja-1km' or (r2->'odznaka'->>'id')::uuid <> a then raise exception 'FAIL 10c: odznaka akcji (nie sponsor) powinna zostać: %', r2->'odznaka'; end if;
   n := n + 3;
+
+  -- 12. (20261246) publiczny kształt trasy przy treningu: tylko ksztalt_pub, tylko przy zgodzie autora i profilu publicznym, na żywo
+  select id into lg_a from public.training_logs where athlete_id = a and training_type = 'Wybieganie' and logged_at = (select max(logged_at) from public.training_logs where athlete_id = a and training_type = 'Wybieganie' and logged_at <= now());
+  select id into lg_s from public.training_logs where athlete_id = a and training_type = 'Siłownia' order by logged_at desc limit 1;
+  if lg_a is null or lg_s is null then raise exception 'FAIL 12 (narzędzie): brak treningów A'; end if;
+  delete from public.trasy where log_id in (lg_a, lg_s);
+  insert into public.trasy (log_id, athlete_id, ksztalt, ksztalt_pub, dystans_m, wersja) values (lg_a, a, 'PELNY_SPT_ksztalt', 'PUBLICZNY_SPT_ksztalt', 8200, 2);
+  update public.athletes set trasy_publiczne = false where id = a;
+  kv := pg_temp.spt_ich(pg_temp.spt_jako(v_u), a, 'trening');
+  if exists (select 1 from jsonb_array_elements(kv) x where x ? 'ksztalt') then raise exception 'FAIL 12a: kształt bez zgody autora: %', kv; end if;
+  update public.athletes set trasy_publiczne = true where id = a;
+  kv := pg_temp.spt_ich(pg_temp.spt_jako(v_u), a, 'trening');
+  if not ma_ksztalt then
+    if exists (select 1 from jsonb_array_elements(kv) x where x ? 'ksztalt') then raise exception 'FAIL 12b: wersja sprzed 20261246 oddaje kształt'; end if;
+  else
+    if (select x->>'ksztalt' from jsonb_array_elements(kv) x where x->>'klucz' = 't:' || lg_a) is distinct from 'PUBLICZNY_SPT_ksztalt' then raise exception 'FAIL 12c: przy zgodzie brak publicznego kształtu: %', kv; end if;
+    if kv::text like '%PELNY_SPT%' then raise exception 'FAIL 12d: tablica oddaje PEŁNY kształt (z początkiem i końcem trasy)'; end if;
+    if exists (select 1 from jsonb_array_elements(kv) x where x->>'klucz' = 't:' || lg_s and x ? 'ksztalt') then raise exception 'FAIL 12e: kształt przy treningu bez trasy'; end if;
+    if (select x->>'ksztalt' from jsonb_array_elements(pg_temp.spt_ich(pg_temp.spt_jako(d_u), a, 'trening')) x where x->>'klucz' = 't:' || lg_a) is distinct from 'PUBLICZNY_SPT_ksztalt' then raise exception 'FAIL 12f: inny obcy nie widzi kształtu przy zgodzie'; end if;
+    if ma_ja and (select x->>'ksztalt' from jsonb_array_elements(pg_temp.spt_ich(pg_temp.spt_jako(a_u), a, 'trening')) x where x->>'klucz' = 't:' || lg_a) is distinct from 'PUBLICZNY_SPT_ksztalt' then raise exception 'FAIL 12g: autor nie widzi swojego publicznego kształtu na tablicy'; end if;
+    update public.trasy set ksztalt_pub = null where log_id = lg_a;
+    if exists (select 1 from jsonb_array_elements(pg_temp.spt_ich(pg_temp.spt_jako(v_u), a, 'trening')) x where x ? 'ksztalt') then raise exception 'FAIL 12h: kształt bez wersji publicznej (za krótka trasa po ucięciu)'; end if;
+    update public.trasy set ksztalt_pub = 'PUBLICZNY_SPT_ksztalt' where log_id = lg_a;
+    update public.athletes set trasy_publiczne = false where id = a;
+    if exists (select 1 from jsonb_array_elements(pg_temp.spt_ich(pg_temp.spt_jako(v_u), a, 'trening')) x where x ? 'ksztalt') then raise exception 'FAIL 12i: po cofnięciu zgody kształt dalej na tablicy'; end if;
+    update public.athletes set trasy_publiczne = true, is_public = false where id = a;
+    if jsonb_array_length(pg_temp.spt_ich(pg_temp.spt_jako(v_u), a)) <> 0 then raise exception 'FAIL 12j: profil prywatny na tablicy'; end if;
+    update public.athletes set is_public = true where id = a;
+    if pg_temp.spt_jako(null) is not null then raise exception 'FAIL 12k: gość dostał tablicę'; end if;
+    n := n + 9;
+  end if;
+  n := n + 1;
 
   create temp table if not exists _spt_wynik (wynik text) on commit drop;
   insert into _spt_wynik values ('TESTY SPOLECZNOSC_TABLICA ZIELONE: ' || n || ' asercji');
