@@ -245,7 +245,8 @@
     "#spol-nowa .sp-brawo{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:-6px -4px -8px 0;padding:0 4px;border:0;background:none;cursor:pointer}" +
     "#spol-nowa .sp-brawo-c{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1px var(--bmb-cichy);color:var(--bmb-tekst);font:700 13px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ty{flex:none;align-self:center;padding:2px 7px;border-radius:9px;background:var(--bmb-akcent);color:var(--bmb-tlo);font:700 11px/1.2 'DM Sans',sans-serif;letter-spacing:.02em}" +
-    "#spol-nowa .sp-brawo-sam{cursor:default}" +
+    "#spol-nowa .sp-brawa{display:inline-flex;align-items:center;justify-content:flex-end}" +
+    "#spol-nowa .sp-brawo-ile{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-6px -6px -8px 4px;padding:0;border:0;background:none;color:var(--bmb-tekst);font:700 14px/1 'DM Sans',sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:var(--bmb-cichy);text-underline-offset:3px}" +
     "#spol-nowa .sp-brawo-z{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;font-size:16px;line-height:1}" +
     "#spol-nowa .sp-brawo-i{display:block;width:22px;height:22px}" +
     "#spol-nowa .sp-brawo[aria-pressed=true] .sp-brawo-c{background:var(--bmb-akcent);box-shadow:none;color:var(--bmb-tlo)}" +
@@ -438,7 +439,7 @@
     return false;
   }
   function otworzTrening(e, id, wroc) {
-    try { var p = w.bmSzczegolTreningu(id, { imie: e.ja === true ? "Ty" : imieTekst(e.imie), brawa: typeof e.brawa === "number" ? e.brawa : null, wroc: wroc }); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (z) {}
+    try { var p = w.bmSzczegolTreningu(id, { imie: e.ja === true ? "Ty" : imieTekst(e.imie), brawa: typeof e.brawa === "number" ? e.brawa : null, wroc: wroc, klucz: e.klucz }); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (z) {}
   }
   /** Kafel tygodnia: tylko z pola tydzien z bazy (liczby całkowite ≥ 0, co najmniej jedna osoba); inaczej schowany. Suma km bez miejsc po przecinku (kmSuma). */
   function rysujTydzien() {
@@ -455,7 +456,8 @@
   }
   /* ── brawa (S-B3) ─────────────────────────────────────────────────────────────────────── */
   function powiedz(tekst) { try { if (tekst && typeof w.toast === "function") w.toast(tekst); } catch (e) {} }
-  /** Przycisk braw: tylko gdy baza oddaje liczbę (pole brawa). Cel dotyku 44 px, w środku mały znaczek z licznikiem. */
+  /** Przyciski braw: tylko gdy baza oddaje liczbę (pole brawa). blizna-480 (decyzja Filipa 2.12): DŁONIE dają albo cofają brawo, LICZBA to osobny
+      przycisk (cel 44 px) i otwiera listę osób (window.bmBrawaOsoby z sb.js, rpc spolecznosc_brawa_osoby). Zero braw = bez liczby. */
   function brawoPrzycisk(e) {
     if (typeof e.brawa !== "number" || !isFinite(e.brawa) || e.brawa < 0) return null;
     var b = el("button", "sp-brawo"), znaczek = el("span", "sp-brawo-c"), dlonie = el("span", "sp-brawo-z"), licznik = el("span", "sp-brawo-n");
@@ -464,22 +466,34 @@
     ikona.setAttribute("srcset", STYL_B.GRAFIKI + "brawo-44.webp 1x, " + STYL_B.GRAFIKI + "brawo-88.webp 2x");
     ikona.addEventListener("error", function () { dlonie.textContent = "\uD83D\uDC4F"; });
     dlonie.appendChild(ikona);
-    /* blizna-460: sobie braw się nie daje. Przy własnym wpisie zamiast przycisku jest sama liczba braw od innych (zero = nic). */
+    var para = el("span", "sp-brawa");
+    /* blizna-460: sobie braw się nie daje. Przy własnym wpisie zamiast przełącznika jest znaczek z liczbą braw od innych (zero = nic);
+       blizna-480: dotknięcie znaczka pokazuje, kto dał brawa (wcześniej sama liczba, imiona tylko w „Dla Ciebie”). */
     if (e.ja === true) {
       var ileMoich = Math.max(0, Math.floor(Number(e.brawa) || 0)); if (!ileMoich) return null;
-      var sam = el("span", "sp-brawo sp-brawo-sam"); sam.setAttribute("role", "img"); sam.setAttribute("aria-label", "Brawa od innych: " + ileMoich);
+      var sam = el("button", "sp-brawo sp-brawo-sam"); sam.setAttribute("type", "button"); sam.setAttribute("aria-label", "Brawa od innych: " + ileMoich + ". Pokaż, kto dał brawa");
       dlonie.setAttribute("aria-hidden", "true"); licznik.textContent = String(ileMoich); licznik.setAttribute("aria-hidden", "true");
-      znaczek.appendChild(dlonie); znaczek.appendChild(licznik); sam.appendChild(znaczek); return sam;
+      znaczek.appendChild(dlonie); znaczek.appendChild(licznik); sam.appendChild(znaczek);
+      sam.addEventListener("click", function () { listaBraw(e, sam); });
+      para.appendChild(sam); return para;
     }
     b.setAttribute("type", "button"); dlonie.setAttribute("aria-hidden", "true");
-    znaczek.appendChild(dlonie); znaczek.appendChild(licznik); b.appendChild(znaczek);
+    znaczek.appendChild(dlonie); b.appendChild(znaczek);
+    var kto = el("button", "sp-brawo-ile"); kto.setAttribute("type", "button"); kto.appendChild(licznik);
     var ustaw = function () {
       var ile = Math.max(0, Math.floor(Number(e.brawa) || 0)), moje = e.moje === true;
       b.setAttribute("aria-pressed", String(moje)); b.setAttribute("aria-label", (moje ? "Cofnij brawo" : "Daj brawo") + ". Brawa: " + ile);
       licznik.textContent = ile > 0 ? String(ile) : "";
+      kto.hidden = !(ile > 0); kto.setAttribute("aria-label", "Kto dał brawa: " + ile);
     };
     ustaw(); b.addEventListener("click", function () { brawo(e, ustaw); });
-    return b;
+    kto.addEventListener("click", function () { listaBraw(e, kto); });
+    para.appendChild(b); para.appendChild(kto);
+    return para;
+  }
+  /** blizna-480: lista osób, które dały brawa (arkusz z sb.js). Bez funkcji strony albo bez klucza nic się nie dzieje. */
+  function listaBraw(e, wroc) {
+    try { if (typeof w.bmBrawaOsoby === "function" && typeof e.klucz === "string") { var p = w.bmBrawaOsoby(e.klucz, { wroc: wroc }); if (p && typeof p.catch === "function") p.catch(function () {}); } } catch (z) {}
   }
   /** Przełącza brawo: stan od razu, potem jedno rpc; odpowiedź bazy jest ostateczna, błąd albo odmowa cofa zmianę. */
   function brawo(e, ustaw) {

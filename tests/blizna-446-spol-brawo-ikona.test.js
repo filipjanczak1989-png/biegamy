@@ -66,7 +66,9 @@ test('(1) przycisk braw: ikona stylu B 22 px z plikiem 44 i 88, ukryta przed czy
     assert.ok(!b.textContent.includes(DLONIE), 'bez emoji obok ikony');
     assert.match(b.getAttribute('aria-label'), /^(Daj|Cofnij) brawo\. Brawa: \d+$/);
   }
-  assert.equal(guziki[0].textContent, '3', 'widoczny tekst przycisku to sama liczba'); assert.equal(guziki[1].textContent, '');
+  /* blizna-480: przełącznik to same dłonie (bez tekstu), liczba jest obok w przycisku listy osób */
+  assert.equal(guziki[0].textContent, '', 'przełącznik bez tekstu'); assert.equal(guziki[1].textContent, '');
+  assert.equal(zKlasa(guziki[0].parentNode, 'sp-brawo-ile')[0].textContent, '3', 'widoczna liczba w przycisku obok'); assert.equal(zKlasa(guziki[1].parentNode, 'sp-brawo-ile')[0].textContent, '');
 });
 
 test('(2) plik ikony nie doszedł: w miejscu ikony wraca znak dłoni, przycisk nie zostaje pusty i dalej działa', async () => {
@@ -76,7 +78,7 @@ test('(2) plik ikony nie doszedł: w miejscu ikony wraca znak dłoni, przycisk n
   assert.equal(dlonie.childNodes.filter((c) => c.tagName === 'IMG').length, 0, 'zepsuty obraz usunięty');
   assert.equal(dlonie.textContent, DLONIE); assert.equal(dlonie.getAttribute('aria-hidden'), 'true');
   (b._ls.click || []).forEach((f) => f({ target: b })); await plukanie();
-  assert.equal(b.getAttribute('aria-pressed'), 'true'); assert.equal(b.textContent, DLONIE + '1');
+  assert.equal(b.getAttribute('aria-pressed'), 'true'); assert.equal(b.textContent, DLONIE); assert.equal(zKlasa(b.parentNode, 'sp-brawo-ile')[0].textContent, '1', 'blizna-480: liczba obok dłoni');
   const inny = zKlasa(zKlasa(s.korzen, 'sp-brawo')[0], 'sp-brawo-z')[0];
   assert.equal(inny.childNodes[0].tagName, 'IMG', 'błąd jednej ikony nie rusza pozostałych');
 });

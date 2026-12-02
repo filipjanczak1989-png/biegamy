@@ -161,7 +161,8 @@ test('(4) własny wpis na tablicy: osoba → mój profil (bez id), trening → t
   assert.equal(w[0].getAttribute('data-otw'), '1');
   w[0].klik(zKlasa(w[0], 'sp-m')[0]); otw.klik(); w[0].klik(zKlasa(w[0], 'sp-ty')[0]);
   assert.deepEqual(s.otwarte, [[LOG, 'Ty', 2, 'sp-otw'], [LOG, 'Ty', 2, 'sp-otw'], [LOG, 'Ty', 2, 'sp-otw']], 'karta, przycisk i znaczek „Ty” otwierają arkusz');
-  w[0].klik(zKlasa(w[0], 'sp-brawo')[0]); assert.equal(s.otwarte.length, 4, 'liczba braw przy własnym wpisie nie jest osobnym celem: też otwiera arkusz');
-  w[1].klik(zKlasa(w[1], 'sp-m')[0]); assert.deepEqual(s.otwarte[4].slice(0, 2), [LOG.replace(/^1/, '2'), 'Tomek']);
+  /* blizna-480: liczba braw przy własnym wpisie to od 2.12 osobny cel (lista osób, decyzja Filipa), więc arkusza treningu NIE otwiera */
+  w[0].klik(zKlasa(w[0], 'sp-brawo')[0]); assert.equal(s.otwarte.length, 3, 'liczba braw przy własnym wpisie otwiera listę osób, nie arkusz');
+  w[1].klik(zKlasa(w[1], 'sp-m')[0]); assert.deepEqual(s.otwarte[3].slice(0, 2), [LOG.replace(/^1/, '2'), 'Tomek']);
   assert.equal(zKlasa(w[2], 'sp-otw').length, 0, 'wiersz odznak nie ma arkusza (jak u innych)');
 });

@@ -71,12 +71,14 @@ test('(1) własny wpis ma znaczek „Ty” i znacznik data-ja; cudzy nie', async
   assert.match(regula('#spol-nowa .sp-ty'), /background:var\(--bmb-akcent\)/);
 });
 
-test('(2) sobie braw się nie daje: przy własnym wpisie sama liczba (nie przycisk), przy zerze nic; cudzy ma zwykły przycisk', async () => {
+test('(2) sobie braw się nie daje: przy własnym wpisie liczba nie jest przełącznikiem (od blizny 480 otwiera listę osób), przy zerze nic; cudzy ma zwykły przycisk', async () => {
   const s = strona(ZD); await s.start(); await plukanie();
   const w = wiersze(s);
   const sam = zKlasa(w[0], 'sp-brawo'); assert.equal(sam.length, 1);
-  assert.equal(sam[0].tagName, 'SPAN'); assert.equal(sam[0].getAttribute('role'), 'img'); assert.equal(sam[0].getAttribute('aria-label'), 'Brawa od innych: 2');
-  assert.equal(sam[0].getAttribute('aria-pressed'), null); assert.equal((sam[0]._ls.click || []).length, 0, 'liczba nie jest klikalna');
+  /* blizna-480 (decyzja Filipa 2.12): dotknięcie liczby przy własnym wpisie pokazuje, kto dał brawa; brawa sobie dalej nie da (bez aria-pressed) */
+  assert.equal(sam[0].tagName, 'BUTTON'); assert.equal(sam[0].getAttribute('aria-label'), 'Brawa od innych: 2. Pokaż, kto dał brawa');
+  assert.equal(sam[0].getAttribute('aria-pressed'), null, 'nie przełącznik'); assert.equal((sam[0]._ls.click || []).length, 1, 'jedno działanie: lista osób');
+  assert.equal(zKlasa(w[0], 'sp-brawo-ile').length, 0, 'przy własnym wpisie bez drugiego przycisku');
   assert.equal(zKlasa(sam[0], 'sp-brawo-n')[0].textContent, '2');
   assert.equal(zKlasa(w[2], 'sp-brawo').length, 0, 'własny wpis bez braw: nic');
   const cudzy = zKlasa(w[1], 'sp-brawo'); assert.equal(cudzy.length, 1); assert.equal(cudzy[0].tagName, 'BUTTON'); assert.equal(cudzy[0].getAttribute('aria-pressed'), 'false');

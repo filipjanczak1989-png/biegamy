@@ -4418,7 +4418,13 @@ window.bmSzczegolTreningu = async function (logId, info) {
   const wznios = Number(l.elevation_gain) > 0 ? Math.round(Number(l.elevation_gain)) : null;
   const kom = (etykieta, wartosc, jedn) => (wartosc == null || wartosc === '') ? '' :
     '<div class="ds-stat-cell"><div class="ds-stat-label">' + etykieta + '</div><div style="display:flex;align-items:baseline;gap:3px;"><span class="ds-stat-val">' + esc(String(wartosc)) + '</span>' + (jedn ? '<span class="ds-stat-unit">' + jedn + '</span>' : '') + '</div></div>';
-  const komorki = [kom('Dystans', km, 'km'), kom('Czas', l.duration, ''), kom('Tempo', l.pace, '/km'), kom('Przewyższenie', wznios != null ? '+' + wznios : null, 'm'), kom('Brawa', brawa > 0 ? brawa : null, '')].join('');   // blizna-462: „Brawa 0” nie pokazujemy
+  /* blizna-480: „Brawa N” to przycisk z listą osób, gdy znamy klucz zdarzenia tablicy i strona ma arkusz listy; inaczej zwykła komórka. Klucz idzie
+     przez dataset (wzorzec anty-XSS), obsługa kliknięcia po wstawieniu, bez kodu w atrybucie. */
+  const kluczBraw = info && typeof info.klucz === 'string' && /^[tzuo]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:[0-9]{4}-[0-9]{2}-[0-9]{2})?$/i.test(info.klucz) && typeof window.bmBrawaOsoby === 'function' ? info.klucz : null;
+  const komBraw = brawa > 0 && kluczBraw
+    ? '<button type="button" id="bm-szczegol-brawa" class="ds-stat-cell" data-klucz="' + esc(kluczBraw) + '" aria-label="Kto dał brawa: ' + brawa + '" style="text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:44px;"><div class="ds-stat-label">Brawa</div><div style="display:flex;align-items:baseline;gap:6px;"><span class="ds-stat-val">' + brawa + '</span><span style="font-family:\'DM Sans\',sans-serif;font-size:12px;color:rgba(240,237,232,0.7);text-decoration:underline;">kto?</span></div></button>'
+    : kom('Brawa', brawa > 0 ? brawa : null, '');
+  const komorki = [kom('Dystans', km, 'km'), kom('Czas', l.duration, ''), kom('Tempo', l.pace, '/km'), kom('Przewyższenie', wznios != null ? '+' + wznios : null, 'm'), komBraw].join('');   // blizna-462: „Brawa 0” nie pokazujemy
   const styl = '<style>#bm-szczegol .ds-card{background:#161A20;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;margin-bottom:16px}'
     + "#bm-szczegol .ds-label{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.5);margin-bottom:10px}"
     + '#bm-szczegol .ds-stat-cell{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px 14px}'
@@ -4451,9 +4457,62 @@ window.bmSzczegolTreningu = async function (logId, info) {
     try { if (info && info.wroc && typeof info.wroc.focus === 'function') info.wroc.focus(); } catch (e) {}
   });
   document.getElementById('bm-szczegol-zamknij').onclick = zamknij;
+  { const bb = document.getElementById('bm-szczegol-brawa'); if (bb) bb.addEventListener('click', function () { window.bmBrawaOsoby(bb.dataset.klucz, { wroc: bb }); }); }   // blizna-480
   ov.addEventListener('click', function (ev) { if (ev.target === ov) zamknij(); });
   try { document.getElementById('bm-szczegol-zamknij').focus(); } catch (e) {}
   if (l.source === 'intervals' && l.external_id) { try { await window._renderIcuDetail([l]); } catch (e) {} }
+  return true;
+};
+
+/* ── blizna-480: kto dał brawa (rpc spolecznosc_brawa_osoby, migracja 20261247) ──
+   Decyzja Filipa 2.12: dotknięcie liczby braw (wiersz Społeczności, własny wpis, komórka „Brawa” w szczególe) pokazuje listę osób. Kto co widzi,
+   pilnuje baza: listę dostaje tylko ten, kto widzi zdarzenie na tablicy; osoby z profilem publicznym z imieniem, zdjęciem i linkiem do profilu,
+   osobę z profilem PRYWATNYM z imienia widzi tylko autor (bez zdjęcia i linku), a pozostali dostają ją jako „i N osób” (bez zmiany prywatności
+   z 1.12). Arkusz leży nad szczegółem treningu (z-index 9100), zamyka go Zamknij, tło i przycisk wstecz (bmWarstwa). */
+window.bmBrawaOsoby = async function (klucz, opcje) {
+  const esc = window.escapeHtml, o = opcje || {};
+  if (typeof klucz !== 'string' || !/^[tzuo]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:[0-9]{4}-[0-9]{2}-[0-9]{2})?$/i.test(klucz) || document.getElementById('bm-brawa')) return false;
+  let d = null;
+  try { const r = await sb.rpc('spolecznosc_brawa_osoby', { p_klucz: klucz }); d = r && !r.error ? r.data : null; } catch (e) { d = null; }
+  if (!d || typeof d !== 'object' || !Array.isArray(d.osoby)) { if (typeof window.toast === 'function') window.toast('Nie udało się pokazać, kto dał brawa.'); return false; }
+  if (document.getElementById('bm-brawa')) return false;
+  const RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const odm = (n, a, b, c) => (n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c);
+  const ukryte = Math.max(0, Math.floor(Number(d.ukrytych) || 0)), ile = Math.max(0, Math.floor(Number(d.ile) || 0));
+  const mini = (id, wersja) => {
+    const v = Number(wersja); if (!RE.test(id) || !(isFinite(v) && v > 0 && Math.floor(v) === v)) return '';
+    try { const u = sb.storage.from('biegamy-assets').getPublicUrl('avatars/' + id.toLowerCase() + '.jpg.mini'); const a = u && u.data && typeof u.data.publicUrl === 'string' ? u.data.publicUrl + '?v=' + v : ''; return a && typeof window.safeUrlAttr === 'function' ? window.safeUrlAttr(a) : ''; } catch (e) { return ''; }
+  };
+  const wiersze = d.osoby.filter((x) => x && typeof x === 'object').slice(0, 200).map((x) => {
+    const ja = x.ja === true, id = !ja && RE.test(String(x.id || '')) ? String(x.id).toLowerCase() : null;
+    const imie = ja ? 'Ty' : (typeof x.imie === 'string' && x.imie.trim() ? x.imie.trim().slice(0, 30) : 'Zawodnik');
+    const zdj = id ? mini(id, x.awatar) : '';
+    const kolko = '<span class="bm-br-av" aria-hidden="true">' + esc((Array.from(imie)[0] || '?').toUpperCase()) + (zdj ? '<img src="' + esc(zdj) + '" alt="" width="40" height="40" loading="lazy">' : '') + '</span>';
+    const tresc = kolko + '<span class="bm-br-im">' + esc(imie) + '</span>';
+    return '<li>' + (id ? '<a class="bm-br-w" href="profil.html?id=' + encodeURIComponent(id) + '">' + tresc + '</a>' : '<span class="bm-br-w">' + tresc + '</span>') + '</li>';
+  });
+  if (ukryte > 0) wiersze.push('<li><span class="bm-br-w bm-br-ukr">i ' + ukryte + ' ' + odm(ukryte, 'osoba', 'osoby', 'osób') + '</span></li>');
+  const ov = document.createElement('div'); ov.id = 'bm-brawa';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Kto dał brawa');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;justify-content:center;';
+  ov.innerHTML = '<style>#bm-brawa .bm-br-lista{list-style:none;margin:0;padding:0}#bm-brawa .bm-br-w{display:flex;align-items:center;gap:12px;min-height:52px;color:#f0ede8;text-decoration:none;font:600 15px/1.3 \'DM Sans\',sans-serif}'
+    + '#bm-brawa .bm-br-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#262630;color:#f0ede8;font:700 16px/1 \'DM Sans\',sans-serif}'
+    + '#bm-brawa .bm-br-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#bm-brawa .bm-br-ukr{color:rgba(240,237,232,0.7);font-weight:400;padding-left:52px}</style>'
+    + '<div style="width:100%;max-width:480px;max-height:70vh;max-height:70dvh;overflow-y:auto;background:#0f0d18;border-radius:24px 24px 0 0;padding:10px 20px max(env(safe-area-inset-bottom,0px),20px);">'
+    + '<div style="position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 8px;background:#0f0d18;">'
+    + '<h2 style="margin:0;font:400 26px/1.1 \'Bebas Neue\',sans-serif;color:#fff;">Brawa' + (ile > 0 ? ' · ' + ile : '') + '</h2>'
+    + '<button id="bm-brawa-zamknij" type="button" style="flex:none;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font:600 14px/1 \'DM Sans\',sans-serif;cursor:pointer;">Zamknij</button></div>'
+    + (wiersze.length ? '<ul class="bm-br-lista">' + wiersze.join('') + '</ul>' : '<p style="margin:8px 0 4px;font:400 14px/1.4 \'DM Sans\',sans-serif;color:rgba(240,237,232,0.7);">Nikt jeszcze nie dał brawa.</p>')
+    + '</div>';
+  ov.querySelectorAll('img').forEach(function (i) { i.addEventListener('error', function () { if (i.parentNode) i.parentNode.removeChild(i); }); });
+  document.body.appendChild(ov);
+  const zamknij = window.bmWarstwa.otworz(function () {
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    try { if (o.wroc && typeof o.wroc.focus === 'function') o.wroc.focus(); } catch (e) {}
+  });
+  document.getElementById('bm-brawa-zamknij').onclick = zamknij;
+  ov.addEventListener('click', function (ev) { if (ev.target === ov) zamknij(); });
+  try { document.getElementById('bm-brawa-zamknij').focus(); } catch (e) {}
   return true;
 };
 

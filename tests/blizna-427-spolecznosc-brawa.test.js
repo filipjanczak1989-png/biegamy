@@ -60,7 +60,8 @@ const z = (klucz, dane, h = 10) => Object.assign({ rodzaj: 'trening', klucz, id:
 const dane = (zd, dla) => ({ zdarzenia: zd, dalej: null, dla_ciebie: dla || [], tydzien: null });
 const ok = (moje, ile) => ({ data: { moje, ile }, error: null });
 const przycisk = (s, n = 0) => zKlasa(s.korzen, 'sp-brawo')[n];
-const stan = (b) => [b.getAttribute('aria-pressed'), zKlasa(b, 'sp-brawo-n')[0].textContent, b.getAttribute('aria-label')];
+/* blizna-480: liczba braw jest w osobnym przycisku obok dłoni (otwiera listę osób), nie wewnątrz przełącznika */
+const stan = (b) => [b.getAttribute('aria-pressed'), zKlasa(b.parentNode, 'sp-brawo-n')[0].textContent, b.getAttribute('aria-label')];
 
 test('(1) migracja 20261236: tabela zamknięta dla przeglądarki, brawo tylko funkcją, imiona tylko dla autora; tablica = tekst z bazy + wstawki', () => {
   const nowa = tablica(MIG), stara = tablica(WYC);
@@ -113,6 +114,10 @@ test('(2) przycisk tylko, gdy baza oddaje pole brawa; liczba i stan; „obserwuj
   assert.deepEqual(stan(p[0]), ['true', '3', 'Cofnij brawo. Brawa: 3']);
   assert.deepEqual(stan(p[1]), ['false', '', 'Daj brawo. Brawa: 0'], 'zero braw: sam znaczek, bez liczby');
   assert.equal(p[0].getAttribute('type'), 'button');
+  /* blizna-480: liczba to osobny przycisk z listą osób; przy zerze schowany */
+  const ile0 = zKlasa(p[0].parentNode, 'sp-brawo-ile')[0], ile1 = zKlasa(p[1].parentNode, 'sp-brawo-ile')[0];
+  assert.equal(ile0.tagName, 'BUTTON'); assert.equal(ile0.getAttribute('aria-label'), 'Kto dał brawa: 3'); assert.equal(ile0.hidden, false); assert.equal(ile1.hidden, true);
+  assert.equal(zKlasa(p[0], 'sp-brawo-n').length, 0, 'w przełączniku same dłonie');
   assert.equal(zKlasa(p[0], 'sp-brawo-z')[0].getAttribute('aria-hidden'), 'true');
   assert.equal(zKlasa(zKlasa(s.korzen, 'sp-dla')[0], 'sp-brawo').length, 0, '„obserwuje Cię” bez braw');
   const bezKm = zKlasa(s.korzen, 'sp-w').find((w) => /odznaka/.test(w.textContent));

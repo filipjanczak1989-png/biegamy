@@ -106,7 +106,7 @@ test('(4) przycisk braw czyta się czytnikiem: aria-pressed i liczba w nazwie, t
   const s = strona(ZDARZENIA, [], [{ data: { moje: true, ile: 1 }, error: null }]); await s.start(); await plukanie();
   const guziki = zKlasa(s.korzen, 'sp-brawo');
   assert.equal(guziki.length, 5, 'zdarzenie bez pola brawa nie ma przycisku');
-  const stan = (b) => [b.getAttribute('aria-pressed'), b.getAttribute('aria-label'), zKlasa(b, 'sp-brawo-n')[0].textContent, zKlasa(b, 'sp-brawo-z')[0].getAttribute('aria-hidden')];
+  const stan = (b) => [b.getAttribute('aria-pressed'), b.getAttribute('aria-label'), zKlasa(b.parentNode, 'sp-brawo-n')[0].textContent /* blizna-480: liczba obok, w przycisku listy */, zKlasa(b, 'sp-brawo-z')[0].getAttribute('aria-hidden')];
   assert.deepEqual(stan(guziki[0]), ['true', 'Cofnij brawo. Brawa: 3', '3', 'true']);
   assert.deepEqual(stan(guziki[1]), ['false', 'Daj brawo. Brawa: 0', '', 'true']);
   for (const b of guziki) { assert.equal(b.tagName, 'BUTTON'); assert.equal(b.getAttribute('type'), 'button'); }

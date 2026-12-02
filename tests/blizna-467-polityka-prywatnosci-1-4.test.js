@@ -50,6 +50,14 @@ test('(2) trasy: kształt każdego treningu z GPS, wersja publiczna tylko po zgo
   assert.match(m, /create trigger athletes_trasy_mapa_kasuj after update of trasy_publiczne, is_public on public\.athletes/);
   assert.match(m, /if new\.trasy_publiczne is not true or new\.is_public is not true then\n\s*delete from public\.trasy_mapa where athlete_id = new\.id;/);
   assert.match(czytaj('supabase/functions/_shared/trasy-mapa-dociagnij.mjs'), /export const DNI = 30,/, 'polityka mówi o ostatnich 30 dniach');
+  /* blizna-480: zdanie o liście braw (decyzja Filipa 2.12: bez zmiany prywatności z 1.12) i ta sama reguła w bazie */
+  assert.ok(PL.includes('<p id="brawa"><strong>Brawa.</strong> Gdy dajesz brawo, Twoje imię (i zdjęcie, jeśli masz profil publiczny) zobaczą na liście braw osoby, które widzą ten wpis; przy profilu prywatnym Twoje imię widzi tylko autor wpisu, a inni widzą jedynie, ile osób dało brawa.</p>'));
+  assert.ok(EN.includes('<p id="brawa"><strong>Claps.</strong> When you give a clap, your first name (and photo, if your profile is public) appears on the list of claps to people who can see that entry; with a private profile only the author of the entry sees your name, and others see only how many people clapped.</p>'));
+  assert.ok(PL.includes('<li><strong>Uzupełnienie z 2 grudnia 2026 (brawa)</strong> (sekcja 6): kto widzi Twoje imię na liście braw.</li>'));
+  assert.ok(EN.includes('<li><strong>Addition of 2 December 2026 (claps)</strong> (section 6): who sees your name on the list of claps.</li>'));
+  { const mig = czytaj('supabase/migrations/20261247_spolecznosc_brawa_powiadomienia.sql');
+    assert.ok(mig.includes('(a.is_public is true or v_autor or coalesce(b.kto = v_ja, false)) as widac'), 'baza: prywatnego widzi tylko autor (i on sam), jak pisze polityka');
+    assert.ok(mig.includes("case when a.is_public is true then a.id end as id") && mig.includes("case when a.is_public is true then (select extract(epoch"), 'baza: zdjęcie i link tylko przy profilu publicznym'); }
   /* blizna-479: polityka mówi, że inni widzą na mapie tylko linię bez początku i końca i bez startu i mety: tak musi robić arkusz cudzego treningu */
   assert.doesNotMatch(TPL, /Mapy ze współrzędnymi Twojego treningu nie widzi nikt poza Tobą/); assert.doesNotMatch(TEN, /The map with the coordinates of your workout is visible to no one but you/);
   const wsp = czytaj('s' + 'b.js');

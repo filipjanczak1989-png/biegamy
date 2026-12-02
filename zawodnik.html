@@ -10575,7 +10575,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = 'a3dbdd1d70';
+const SPOL_V = '2db81bb184';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -11758,7 +11758,7 @@ async function openNotifications() {
         badge: 'badge', ai_report: 'ai_report'
       };
       // Fallback gdyby plik nie istniał — emoji
-      var emojiFallback = { follow: '👤', message: '💬', like: '🔥', friend_request: '🤝', friend_accepted: '✅', chat: '💬', coach: '👨‍🏫', coach_message: '👨‍🏫', training_change: '📋', training_updated: '📋', comment: '💬', log_comment: '💬', duel: '⚔️', race_signup: '🏁', race_added: '🏁', badge: '🏅', ai_report: '📋' };
+      var emojiFallback = { brawa: '👏', follow: '👤', message: '💬', like: '🔥', friend_request: '🤝', friend_accepted: '✅', chat: '💬', coach: '👨‍🏫', coach_message: '👨‍🏫', training_change: '📋', training_updated: '📋', comment: '💬', log_comment: '💬', duel: '⚔️', race_signup: '🏁', race_added: '🏁', badge: '🏅', ai_report: '📋' };
       
       listEl.innerHTML = notifs.map(n => {
         const time = new Date(n.created_at).toLocaleDateString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
@@ -11781,6 +11781,8 @@ async function openNotifications() {
           notifClick = "location.href='races.html';";
         } else if (n.type==='nowosc') {   /* PUSH-NOWOSC: ogloszenia funkcji -> Forma */
           notifClick = "document.getElementById('notif-panel')?.remove();showSection('forma');";
+        } else if (n.type==='brawa') {   /* blizna-480: brawa za trening, odznaki albo bieg -> Społeczność (jeden wpis na zdarzenie) */
+          notifClick = "document.getElementById('notif-panel')?.remove();showSection('social');setTimeout(function(){switchSocialTab('feed');},400);";
         } else if (n.type==='badge') {
           notifClick = "location.href='odznaki.html';";
         } else if (n.type==='ai_report') {
@@ -11794,7 +11796,7 @@ async function openNotifications() {
         }
         // Premium ikona — WebP z fallback do emoji
         var iconName = iconMap[n.type];
-        var iconUrl = iconName ? (ICONS_BASE + iconName + iconExt) : null;
+        var iconUrl = n.type === 'brawa' ? 'assets/ui/spolecznosc/brawo-88.webp' : (iconName ? (ICONS_BASE + iconName + iconExt) : null);   /* blizna-480: ikona braw z tablicy */
         var emoji = emojiFallback[n.type] || '🔔';
         var iconHtml = iconUrl
           ? `<img src="${iconUrl}" style="width:44px;height:44px;border-radius:10px;flex-shrink:0;box-shadow:0 2px 8px rgba(var(--accent-rgb),0.15);" onerror="this.outerHTML='<span style=\\'font-size:20px;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),0.1);border-radius:10px;border:1px solid rgba(var(--accent-rgb),0.2);\\'>${emoji}</span>'">`
