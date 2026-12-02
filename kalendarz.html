@@ -98,6 +98,9 @@ nav{
   cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;border-radius:8px;
 }
 .today-btn:hover{border-color:var(--accent);color:var(--fg);background:rgba(var(--accent-rgb),0.06);}
+/* blizna-471: przy 360 px „Dziś” było ucięte (etykieta z min-width 220 px, strzałki i odstępy nie mieściły się w pasku). Na wąskim ekranie
+   etykieta może się zwęzić (najwyżej wielokropek), „Dziś” nigdy. */
+@media (max-width:420px){.cal-toolbar{padding:10px 12px;gap:8px}.week-nav{min-width:0;flex:0 1 auto}.week-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.today-btn{flex:none;white-space:nowrap}}
 .toolbar-spacer{flex:1;}
 .week-km-badge{font-size:10px;color:var(--muted);letter-spacing:0.1em;}
 .week-km-badge span{color:var(--accent);font-size:14px;font-family:'Bebas Neue',sans-serif;}
@@ -1362,6 +1365,16 @@ const _initialDate = (() => {
   return new Date();
 })();
 let currentWeekStart = getWeekStart(_initialDate); // aktualny tydzień (lub z URL)
+// blizna-471: miesiąc widoku miesięcznego dla pokazywanego tygodnia: DZIŚ, gdy leży w tym tygodniu; dzień z adresu (?date=), gdy leży w tym tygodniu;
+// inaczej czwartek tygodnia (ta sama zasada co etykieta widoku tygodniowego). Do 2.12 brany był poniedziałek, więc 2 grudnia (tydzień od 30 listopada)
+// widok miesięczny otwierał listopad. dzis i start tylko do testów (domyślnie: zegar telefonu i _initialDate).
+function _miesiacTygodnia(ws, dzis, start) {
+  const d0 = new Date(ws + 'T00:00:00'), d6 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 6);
+  const wTygodniu = function (d) { if (!(d instanceof Date)) return false; const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return x >= d0 && x <= d6; };
+  const t = dzis || new Date(), s = start === undefined ? _initialDate : start;
+  const ref = wTygodniu(t) ? t : wTygodniu(s) ? s : new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 3);
+  return { year: ref.getFullYear(), month: ref.getMonth() };
+}
 let editingDate = null;
 /* Czy trening otwarty w modalu ułożył trener (a my nim nie jesteśmy).
    Ustawiane w openModal(), czytane przy zapisie — patrz saveTraining(). */
@@ -1812,9 +1825,8 @@ function changeWeek(dir) {
     return;
   }
   currentWeekStart = addDays(currentWeekStart, dir * 7);
-  // Synchronizuj _tileMonth z aktualnym tygodniem
-  const ref = new Date(currentWeekStart + 'T00:00:00');
-  _tileMonth = { year: ref.getFullYear(), month: ref.getMonth() };
+  // Synchronizuj _tileMonth z aktualnym tygodniem (blizna-471: ta sama zasada co przy otwarciu)
+  _tileMonth = _miesiacTygodnia(currentWeekStart);
   // Reload posiłków na nowy tydzień, potem render
   loadMealsForWeek().then(() => {
     if (_calView === 'mobile') renderMobile();
@@ -4553,8 +4565,8 @@ function renderMobile() {
       weekLbl.textContent = s.getDate() + ' ' + mNames[s.getMonth()] + ' — ' + e.getDate() + ' ' + mNames[e.getMonth()] + ' ' + e.getFullYear();
     }
   }
-  // Synchronizuj _tileMonth z środkowym dniem tygodnia
-  _tileMonth = { year: midDay.getFullYear(), month: midDay.getMonth() };
+  // Synchronizuj _tileMonth z tygodniem (blizna-471: dziś, gdy jest w tym tygodniu; inaczej czwartek)
+  _tileMonth = _miesiacTygodnia(currentWeekStart);
 
   const dayAbbrPL = ['ND','PN','WT','\u015aR','CZ','PT','SB'];
   const monthNamesM = ['STY','LUT','MAR','KWI','MAJ','CZE','LIP','SIE','WRZ','PA\u017b','LIS','GRU'];
@@ -5508,10 +5520,7 @@ let _tileMonth = null; // osobny stan dla widoku miesięcznego
 
 function _tileMonthNav(dir) {
   // Własny stan miesiąca żeby nie psuć currentWeekStart
-  if (!_tileMonth) {
-    const ref = new Date(currentWeekStart + 'T00:00:00');
-    _tileMonth = { year: ref.getFullYear(), month: ref.getMonth() };
-  }
+  if (!_tileMonth) _tileMonth = _miesiacTygodnia(currentWeekStart);   // blizna-471
   _tileMonth.month += dir;
   if (_tileMonth.month > 11) { _tileMonth.month = 0; _tileMonth.year++; }
   if (_tileMonth.month < 0)  { _tileMonth.month = 11; _tileMonth.year--; }
@@ -5544,9 +5553,9 @@ function renderTiles() {
     year = _tileMonth.year;
     month = _tileMonth.month;
   } else {
-    const ref = new Date(currentWeekStart + 'T00:00:00');
-    year = ref.getFullYear();
-    month = ref.getMonth();
+    const m = _miesiacTygodnia(currentWeekStart);   // blizna-471: bieżący miesiąc, nie miesiąc poniedziałku
+    year = m.year;
+    month = m.month;
   }
   const _ignoreMonth = true; // już zdefiniowane wyżej
 
