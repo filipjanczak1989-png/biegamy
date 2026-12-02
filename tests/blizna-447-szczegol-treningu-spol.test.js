@@ -99,7 +99,7 @@ test('(2) obcy widz: bez kadencji, kroku, oddechu, temperatury i tętna; z hr_pu
 });
 
 test('(3) funkcja Edge: każda odpowiedź z danymi idzie przez okrojenie dla obcego; uzupełnienie zejść nie wywołuje intervals cudzym tokenem', () => {
-  assert.match(EF, /import \{ splityKm, bezZejsc, dlaObcego \} from '\.\.\/_shared\/szczegol-treningu\.mjs';/);
+  assert.match(EF, /import \{ splityKm, bezZejsc, dlaObcego, sladMapy \} from '\.\.\/_shared\/szczegol-treningu\.mjs';/);
   assert.match(EF, /const swoj = isOwner \|\| isCoach;\n\s*const wyjscie = \(p: any\) => \(swoj \? p : dlaObcego\(p, !!ath\.hr_public\)\);/);
   assert.equal(EF.split('return J(200, wyjscie(').length - 1, 3, 'trzy odpowiedzi z danymi: zapis, ostrzeżenie zapisu, świeże');
   for (const m of EF.matchAll(/return J\(200,\s*([^)]*)\)/g)) assert.ok(/^wyjscie\(|^\{ok:false/.test(m[1].trim()), 'odpowiedź 200 obok okrojenia: ' + m[0]);

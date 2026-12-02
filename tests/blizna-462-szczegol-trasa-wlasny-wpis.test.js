@@ -118,7 +118,8 @@ test('(1) trasa jest osobną kartą nad kartą wykresów i zostaje, gdy karta wy
   assert.deepEqual(ids(), ['-', 'ds-icu-trasa', 'ds-icu-card', '-']); assert.equal(karta.childNodes.filter((c) => c.id === 'ds-icu-trasa').length, 0);
   assert.match(ICU, /card\.parentNode\.insertBefore\(sek, card\);/); assert.doesNotMatch(ICU, /card\.appendChild\(sek\)/);
   /* sekcję usuwa tylko otwarcie innego treningu (początek _renderIcuDetail); żadne przerysowanie wykresów jej nie dotyka */
-  assert.equal(ICU.split("getElementById('ds-icu-trasa')").length - 1, 2, 'dwa odwołania: sprzątanie przy nowym treningu i ochrona przed drugą sekcją');
+  assert.equal(ICU.split("getElementById('ds-icu-trasa')").length - 1, 3, 'trzy odwołania: sprzątanie przy nowym treningu, ochrona przed drugą sekcją i (blizna-465) sprawdzenie, że mapa trafia do tej samej karty');
+  assert.equal(ICU.split("st.parentNode.removeChild(st)").length - 1, 1, 'usuwa tylko otwarcie innego treningu');
 });
 
 test('(2) obcy nigdy nie ma trasy: baza nie oddaje kształtu (RLS), więc nie ma sekcji ani pustej ramki', async () => {
@@ -129,7 +130,10 @@ test('(2) obcy nigdy nie ma trasy: baza nie oddaje kształtu (RLS), więc nie ma
     assert.deepEqual(goly(s.zapytania[0]), { t: 'trasy', filtry: [['log_id', LOG]], select: 'ksztalt' }, 'tylko kształt z tabeli chronionej RLS, żadnych współrzędnych');
   }
   assert.doesNotMatch(ICU, /latlng|ksztalt_pub/, 'arkusz nie czyta współrzędnych ani wersji publicznej');
-  assert.doesNotMatch(EF, /latlng/, 'funkcja szczegółów nie pobiera współrzędnych');
+  /* blizna-465: funkcja pobiera współrzędne w JEDNYM miejscu: w gałęzi mapy, za sprawdzeniem „właściciel albo jego trener” */
+  assert.equal(EF.split('types=latlng').length - 1, 1); assert.equal(EF.split('latlng').length - 1, 2);
+  const galaz = EF.slice(EF.indexOf('if (body.mapa === true) {'), EF.indexOf('types=latlng'));
+  assert.match(galaz, /^if \(body\.mapa === true\) \{\n\s*if \(!swoj\) return JBezZapisu\(403,/, 'obcy odpada przed jakimkolwiek zapytaniem o współrzędne');
 });
 
 test('(3) arkusz: „Brawa” tylko przy liczbie większej od zera', async () => {

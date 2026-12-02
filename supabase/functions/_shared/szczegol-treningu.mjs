@@ -48,3 +48,42 @@ export function dlaObcego(p, zTetnem = false) {
   if (c.stats && typeof c.stats === 'object') for (const k of ['avg_cadence', 'avg_stride_m', 'avg_temp_c', 'max_temp_c'].concat(tetno ? [] : ['max_hr', 'load', 'intensity'])) c.stats[k] = null;
   return c;
 }
+
+/* ── blizna-465: ślad do MAPY w szczególe treningu ──
+   Tylko dla właściciela treningu i jego trenera (pilnuje tego funkcja Edge). Współrzędne idą z intervals prosto do odpowiedzi: nie zapisujemy ich
+   w bazie, w logach ani w pamięci podręcznej. Tu tylko czyste przeliczenie strumienia na krótką listę punktów. */
+export const MAPA_PUNKTY_MAKS = 400, MAPA_DZIURA_M = 300, MAPA_PROBEK_MAKS = 1500;
+const _mRad = Math.PI / 180;
+function _mOdl(a, b) { const x = (b[1] - a[1]) * _mRad * Math.cos(((a[0] + b[0]) / 2) * _mRad), y = (b[0] - a[0]) * _mRad; return Math.sqrt(x * x + y * y) * 6371000; }
+function _mDp(pts, eps) {
+  if (pts.length < 3) return pts.slice();
+  const zostaw = new Uint8Array(pts.length); zostaw[0] = 1; zostaw[pts.length - 1] = 1;
+  const k = Math.cos(pts[0][0] * _mRad), stos = [[0, pts.length - 1]];
+  const odOdcinka = (q, a, b) => { const ax = a[1] * k, ay = a[0], dx = b[1] * k - ax, dy = b[0] - ay, L = dx * dx + dy * dy, qx = q[1] * k - ax, qy = q[0] - ay; const t = L ? Math.max(0, Math.min(1, (qx * dx + qy * dy) / L)) : 0; return Math.hypot(qx - t * dx, qy - t * dy); };
+  while (stos.length) {
+    const [a, b] = stos.pop(); let dmax = -1, idx = -1;
+    for (let i = a + 1; i < b; i++) { const d = odOdcinka(pts[i], pts[a], pts[b]); if (d > dmax) { dmax = d; idx = i; } }
+    if (idx > 0 && dmax > eps) { zostaw[idx] = 1; stos.push([a, idx], [idx, b]); }
+  }
+  return pts.filter((_, i) => zostaw[i]);
+}
+/** Strumień latlng z intervals (data = szerokości, data2 = długości; albo data = pary) → odcinki [[szer, dł], …] w stopniach, 5 miejsc po przecinku,
+ *  razem najwyżej `maks` punktów. Dziura w śladzie (skok ponad 300 m) dzieli ślad na odcinki. null, gdy nie ma z czego rysować. */
+export function sladMapy(strumien, maks = MAPA_PUNKTY_MAKS) {
+  if (!strumien || !Array.isArray(strumien.data)) return null;
+  const pkt = [], dobry = (a, b) => typeof a === 'number' && typeof b === 'number' && isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && !(a === 0 && b === 0);
+  if (Array.isArray(strumien.data2)) { for (let i = 0; i < strumien.data.length; i++) if (dobry(strumien.data[i], strumien.data2[i])) pkt.push([strumien.data[i], strumien.data2[i]]); }
+  else for (const x of strumien.data) if (Array.isArray(x) && dobry(x[0], x[1])) pkt.push([x[0], x[1]]);
+  if (pkt.length < 2) return null;
+  /* długi zapis (kilka godzin co sekundę) najpierw rzedniemy równo do 1500 próbek: upraszczanie ma wtedy stały, mały koszt w funkcji Edge */
+  if (pkt.length > MAPA_PROBEK_MAKS) { const krok = Math.ceil(pkt.length / MAPA_PROBEK_MAKS), ost = pkt[pkt.length - 1], rz = pkt.filter((_, i) => i % krok === 0); if (rz[rz.length - 1] !== ost) rz.push(ost); pkt.length = 0; for (const q of rz) pkt.push(q); }
+  let odc = [], cur = [pkt[0]];
+  for (let i = 1; i < pkt.length; i++) { if (_mOdl(pkt[i - 1], pkt[i]) > MAPA_DZIURA_M) { if (cur.length > 1) odc.push(cur); cur = []; } cur.push(pkt[i]); }
+  if (cur.length > 1) odc.push(cur);
+  if (!odc.length) return null;
+  const limit = Math.max(2 * odc.length, Math.floor(Number(maks)) || MAPA_PUNKTY_MAKS);
+  let eps = 0.00002, wynik = odc;
+  for (let n = 0; n < 40; n++) { wynik = odc.map((s) => _mDp(s, eps)); if (wynik.reduce((a, s) => a + s.length, 0) <= limit) break; eps *= 2; }
+  const z5 = (x) => Math.round(x * 1e5) / 1e5;
+  return wynik.map((s) => s.map((q) => [z5(q[0]), z5(q[1])]));
+}

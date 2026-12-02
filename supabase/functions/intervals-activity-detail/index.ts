@@ -1,11 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { splityKm, bezZejsc, dlaObcego } from '../_shared/szczegol-treningu.mjs';
+import { splityKm, bezZejsc, dlaObcego, sladMapy } from '../_shared/szczegol-treningu.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON   = 'sb_publishable_PeK_bJBiBt20Dxm0g5myWg_R1hc3qlY';   // publiczny (== sb.js:32) — literal przetrwa Disable legacy anon
 const SVCKEY = Deno.env.get('SB_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;   // rotacja: nowy sb_secret ma priorytet, legacy fallback do czasu dezaktywacji
 const CORS = { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, content-type', 'Content-Type':'application/json' };
 const J = (s:number,b:unknown)=>new Response(JSON.stringify(b),{status:s,headers:CORS});
+/* blizna-465: odpowiedź ze śladem do mapy: żaden pośrednik ani przeglądarka nie może jej zachować */
+const JBezZapisu = (s:number,b:unknown)=>new Response(JSON.stringify(b),{status:s,headers:{ ...CORS, 'Cache-Control':'no-store' }});
 // E2 (#15): 401 z intervals = token martwy. Flaga TYLKO przy pierwszym wykryciu (NULL→now) +
 // dwutorowa notyfikacja (zawodnik + trener). Best-effort: blad tu NIE psuje odpowiedzi EF.
 async function markIntervalsDead(svc: any, athleteId: string) {
@@ -83,6 +85,21 @@ Deno.serve(async (req)=>{
     const refreshOk = refresh && (isOwner || isCoach);
     const swoj = isOwner || isCoach;
     const wyjscie = (p: any) => (swoj ? p : dlaObcego(p, !!ath.hr_public));   // HR domyślnie PRYWATNY (hr_public=false)
+
+    /* blizna-465: ŚLAD DO MAPY (żądanie z polem mapa: true). Tylko właściciel i jego trener: profil publiczny NIE wystarcza.
+       Współrzędne idą z intervals prosto do odpowiedzi; ta gałąź niczego nie zapisuje w bazie i niczego nie loguje. */
+    if (body.mapa === true) {
+      if (!swoj) return JBezZapisu(403,{ok:false,error:'forbidden'});
+      const { data: credM }=await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id',athlete_id).maybeSingle();
+      if(!credM) return JBezZapisu(200,{ok:false,error:'not_connected'});
+      const authM = credM.access_token ? ('Bearer '+credM.access_token) : ('Basic '+btoa('API_KEY:'+credM.api_key));
+      const mr = await fetch(`https://intervals.icu/api/v1/activity/${activity_id}/streams?types=latlng`,{headers:{Authorization:authM}});
+      if(mr.status===401) await markIntervalsDead(svc, athlete_id);
+      if(!mr.ok) return JBezZapisu(200,{ok:false,error:'intervals_streams_'+mr.status});
+      const ms = await mr.json().catch(()=>null);
+      const slad = sladMapy((Array.isArray(ms)?ms:[]).find((x:any)=>x && x.type==='latlng'));
+      return JBezZapisu(200, slad ? {ok:true, slad} : {ok:false,error:'bez_sladu'});
+    }
 
     const { data: cached }=await svc.from('intervals_activities')
       .select('id,raw_data').eq('athlete_id',athlete_id).eq('intervals_activity_id',activity_id).maybeSingle();
