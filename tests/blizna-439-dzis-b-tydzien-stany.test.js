@@ -69,7 +69,7 @@ test('(2) tło „Trening na dziś” i pas „Ostatni trening”: wymiary, waga
     const x = strona(o); x.B.start(); await x.doKonca(); assert.doesNotMatch(x.kafel('trening').innerHTML, /dn-karta-tlo/, opis + ': własna ilustracja stanu, bez drugiego obrazka');
   }
   assert.match(KOD, /"#dzis-nowy \.dn-kafel\[data-kafel=trening\]\{position:relative;isolation:isolate\}"/, 'kafel jest własnym kontekstem warstw');
-  assert.match(KOD, /#dzis-nowy \.dn-karta-tlo\{position:absolute;left:0;right:0;top:0;height:132px;z-index:-1;/, 'tło pod treścią bez ruszania pozycji dzieci');
+  assert.match(KOD, /#dzis-nowy \.dn-karta-tlo\{position:absolute;left:0;right:0;top:0;height:104px;z-index:-1;/, 'tło pod treścią bez ruszania pozycji dzieci (132 → 104 px od blizna-474)');
   assert.doesNotMatch(KOD, /data-kafel=trening\]>/, 'żadnej reguły na dzieci kafla: .dn-ukryte zostaje position:absolute');
   assert.match(KOD, /linear-gradient\(90deg,#0f0f13 32%,rgba\(15,15,19,0\) 78%\),linear-gradient\(180deg,#0f0f13 22%/, 'lewa strona i górne 22% czyste pod tekst (kontrast mierzony na planszy)');
   const o = s.kafel('ostatni').innerHTML;

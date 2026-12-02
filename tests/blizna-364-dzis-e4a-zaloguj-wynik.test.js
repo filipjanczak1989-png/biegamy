@@ -94,6 +94,6 @@ test('(3) po udanym zapisie (formularz zamknięty) kafle wczytują się od nowa;
 });
 
 test('(4) cel dotyku i styl: przyciski 48 px, tylko pod #dzis-nowy', () => {
-  assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:48px/);
+  assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:44px/);   // 48 → 44 od blizna-474 (granica Filipa: ≥ 44)
   for (const sel of MODUL.match(/[^"{}]*\.dn-(glowny|drugi)[^{]*\{/g)) for (const jeden of sel.replace(/\{$/, '').split(',')) assert.match(jeden.trim(), /^#dzis-nowy /, 'selektor poza nowym Dziś: ' + jeden);
 });

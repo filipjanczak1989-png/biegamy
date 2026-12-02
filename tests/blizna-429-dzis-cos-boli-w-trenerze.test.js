@@ -130,7 +130,7 @@ test('(7) akcja zamknięta, konto próby i wejście bez sieci (kafel z telefonu)
 test('(8) dostępność i styl: cele ≥ 44 px, strzałka tylko przy rozwijanym, bez animacji przy ograniczonym ruchu, wszystko pod #dzis-nowy', () => {
   assert.match(MODUL, /#dzis-nowy \.dn-wybor button\{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:48px;/);
   assert.match(MODUL, /#dzis-nowy \.dn-bol-gora\{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;/, '44 px bez rozpychania nagłówka (jak „Plan ›”)');
-  assert.match(MODUL, /#dzis-nowy \.dn-cichy\{min-height:44px/); assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:48px/);
+  assert.match(MODUL, /#dzis-nowy \.dn-cichy\{min-height:44px/); assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:44px/);   // 48 → 44 od blizna-474
   assert.match(MODUL, /#dzis-nowy \.dn-tr-wybor:not\(\[aria-expanded\]\) \.dn-svg\{display:none\}/);
   assert.match(MODUL, /#dzis-nowy \.dn-tr-wybor\[aria-expanded=true\] \.dn-svg\{transform:rotate\(180deg\)\}/);
   assert.match(MODUL, /@media \(prefers-reduced-motion:reduce\)\{[^"]*#dzis-nowy \.dn-tr-wybor \.dn-svg\{transition:none\}/);

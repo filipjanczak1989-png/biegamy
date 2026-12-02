@@ -44,7 +44,7 @@ test('(2) bez planu: kilometry i liczba treningów (od blizna-386, wcześniej �
 test('(3) linia nie przesuwa ekranu: miejsce jest w szkielecie od początku, ze stałą wysokością, pod nagłówkiem, przed polem „Zapytaj”', async () => {
   const s = strona({ trening: PLANY, wpisyTyg: WPISY }); s.B.start();
   assert.match(s.korzen.innerHTML, /<\/header><p class="dn-tydz" data-dn="tydzien-linia"><\/p><div class="dn-rzad">/, 'pusta linia stoi w szkielecie, zanim przyjdą dane');
-  assert.match(MODUL, /#dzis-nowy \.dn-tydz\{margin:-6px 0 12px;min-height:18px;font:500 13px\/18px /, 'jedna linijka tekstu = dokładnie zarezerwowana wysokość');
+  assert.match(MODUL, /#dzis-nowy \.dn-tydz\{margin:-2px 0 8px;min-height:18px;font:500 13px\/18px /, 'jedna linijka tekstu = dokładnie zarezerwowana wysokość (odstępy od blizna-474)');
   await s.tik(); assert.equal(linia(s), '', 'przed danymi pusto, bez zgadywania');
   await s.doKonca(); assert.match(linia(s), /^Ten tydzień: /);
   const przed = linia(s); s.B.start(); await s.doKonca(); assert.equal(linia(s), przed);

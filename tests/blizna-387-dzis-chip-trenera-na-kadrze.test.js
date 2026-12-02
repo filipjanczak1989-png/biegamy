@@ -14,18 +14,18 @@ const { strona, MODUL } = require('./_dzis-nowy-strona.js');
 
 const naglowek = (s) => (s.korzen.innerHTML.match(/<header[\s\S]*?<\/header>/) || [''])[0];
 // od blizna-413 (paczka I2): wygląd chipu (48 px, obwódka i tło jak kółka zegarka i dzwonka) w regule ogólnej, na kadrze samo położenie
-const REGULA = '#dzis-nowy .dn-kadr .dn-trener{position:absolute;left:0;bottom:112px;margin:0;white-space:nowrap}';
+const REGULA = '#dzis-nowy .dn-kadr .dn-trener{position:absolute;left:0;bottom:60px;margin:0;white-space:nowrap}';   // od blizna-474 (ramka 128 px)
 
 test('(1) w ramce kadru: lewy górny róg, ciemna pigułka jak przyciski, cel dotyku 44 px; położenie nie zależy od długości imienia ani daty', () => {
   assert.ok(MODUL.includes(REGULA), 'reguła chipu na kadrze');
-  // ramka 184 px, odstęp dolny 14 px, dół kolumny tekstu na 170 px: bottom 112 px + wysokość 48 px = góra chipu 10 px od góry ramki (jak przed blizna-413)
-  assert.equal(184 - 14 - 112 - 48, 10);
+  // od blizna-474: ramka 128 px, odstęp dolny 10 px, dół kolumny tekstu na 118 px: bottom 60 px + wysokość 48 px = góra chipu 10 px od góry ramki (jak od blizna-413)
+  assert.equal(128 - 10 - 60 - 48, 10);
   assert.ok(MODUL.includes('#dzis-nowy .dn-trener{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;'), 'chip 48 px, jak kółka');
-  assert.ok(MODUL.includes('height:184px;margin:0 -16px 12px;padding:0 16px 14px;align-items:flex-end;'), 'liczby, z których wynika położenie chipu');
+  assert.ok(MODUL.includes('height:128px;margin:0 -16px 8px;padding:0 16px 10px;align-items:flex-end;'), 'liczby, z których wynika położenie chipu');
   const wyglad = 'border:1px solid rgba(255,255,255,.08);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f5f3ef;';
   assert.ok(MODUL.includes('#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge{width:48px;height:48px;box-sizing:border-box;border-radius:50%;' + wyglad), 'kółka zegarka i dzwonka');
   assert.ok(MODUL.includes('border-radius:24px;' + wyglad), 'chip: ta sama obwódka, tło i kolor co kółka (od blizna-413)');
-  assert.ok(MODUL.includes('#dzis-nowy .dn-kadr .dn-powitanie{line-height:34px;white-space:nowrap;'), 'kolumna tekstu ma stałą wysokość (blizna-385), więc chip liczony od jej dołu stoi zawsze w tym samym miejscu');
+  assert.ok(MODUL.includes('#dzis-nowy .dn-kadr .dn-powitanie{line-height:40px;margin:-1px 0 -3px;white-space:nowrap;'), 'kolumna tekstu ma stałą wysokość (blizna-385), więc chip liczony od jej dołu stoi zawsze w tym samym miejscu');
 });
 
 test('(2) kolejność w dokumencie bez zmian: chip jest pierwszy w kolumnie tekstu (czytnik ekranu i klawiatura: Trener, data, powitanie, przyciski)', () => {

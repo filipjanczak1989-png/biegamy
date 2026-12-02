@@ -74,5 +74,5 @@ test('(6) ilustracje stanów: WebP z kanałem alfa (przezroczyste rogi zamiast t
     const bok = Number(/-(\d+)\.webp$/.exec(f)[1]); assert.deepEqual([1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)], [bok, bok], f);
     assert.ok(b.length <= (bok === 96 ? 6 : 12) * 1024, f + ' ' + b.length + ' B');
   }
-  assert.match(MODUL, /#dzis-nowy \.dn-stan-i\{display:block;flex:none;width:96px;height:96px\}/, 'bez tła w CSS: przez rogi widać kartę');
+  assert.match(MODUL, /#dzis-nowy \.dn-stan-i\{display:block;flex:none;width:64px;height:64px\}/, 'bez tła w CSS: przez rogi widać kartę (64 px od blizna-474)');
 });

@@ -24,7 +24,7 @@ test('(1) pod oknem sceny kontener muru: pusty (wszystko w jednym rzędzie) jest
   const h = s.kafel('ulica').innerHTML;
   assert.match(h, /^<div class="dn-ul-scena">[\s\S]*?<\/div><div class="dn-ul-mur"><\/div><div class="dn-gora">/, 'zaraz pod oknem, przed nagłówkiem kafla');
   assert.doesNotMatch(h, /dn-ul-mur"[^>]*data-dn/, 'bez data-dn: kliknięcie w cegłę pod oknem nie trafia do obsługi modułu');
-  assert.match(MODUL, /#dzis-nowy \.dn-ul-mur\{margin:-14px -16px 14px\}#dzis-nowy \.dn-ul-mur:empty\{display:none\}/, 'od krawędzi do krawędzi, przyklejony do okna (−14 px znosi odstęp pod oknem); pusty schowany');
+  assert.match(MODUL, /#dzis-nowy \.dn-ul-mur\{margin:-14px -12px 8px\}#dzis-nowy \.dn-ul-mur:empty\{display:none\}/, 'od krawędzi do krawędzi (wnętrze karty 12 px od blizna-474), przyklejony do okna (−14 px znosi odstęp pod oknem); pusty schowany');
 });
 
 test('(2) scena dostaje kontener w opcji murDol, przy pierwszym i każdym kolejnym wywołaniu', async () => {

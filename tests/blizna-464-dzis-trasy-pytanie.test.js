@@ -109,5 +109,5 @@ test('(7) granice: tylko dwie nowe funkcje, odpowiedź wyłącznie z dotknięcia
   assert.deepEqual((kod.match(/\.rpc\("trasy_[a-z_]+"/g) || []).sort(), ['.rpc("trasy_pytanie"', '.rpc("trasy_pytanie_odpowiedz"']);
   assert.match(kod, /else if \(co === "trasy-tak" \|\| co === "trasy-nie"\) trasyOdpowiedz\(co === "trasy-tak"\);/, 'odpowiedź tylko z dotknięcia');
   assert.doesNotMatch(kod.slice(kod.indexOf('var trasyPyt'), kod.indexOf('function trasyOdpowiedz') + 1600), /localStorage|sessionStorage|zglos\(/, 'bez pamięci przeglądarki i bez client_errors');
-  assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:48px/); assert.match(MODUL, /#dzis-nowy \.dn-cichy\{min-height:44px/);
+  assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:44px/); /* 48 → 44 od blizna-474 */ assert.match(MODUL, /#dzis-nowy \.dn-cichy\{min-height:44px/);
 });

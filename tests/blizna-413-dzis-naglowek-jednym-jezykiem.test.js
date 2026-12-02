@@ -32,7 +32,7 @@ test('(2) licznik nieprzeczytanych bez zmian: liczba ze starego dzwonka, schowan
   assert.equal(s.cz('licznik').textContent, '3'); assert.equal(s.cz('licznik').hidden, false);
   const t = strona(); t.B.start(); await t.doKonca();
   assert.equal(t.cz('licznik').hidden, true, 'stary dzwonek schowany = licznika nie ma');
-  assert.ok(MODUL.includes("#dzis-nowy .dn-licznik{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c44a13;color:#fff;font:700 11px/20px 'DM Sans',sans-serif;text-align:center}"));
+  assert.ok(MODUL.includes("#dzis-nowy .dn-licznik{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c44a13;color:#fff;font:700 12px/20px 'DM Sans',sans-serif;text-align:center}"));   // 12 px od blizna-474 (etykiety ≥ 12)
 });
 
 test('(3) zegarek i dzwonek: JEDNA reguła (nie rozjadą się), 48 px, obwódka, tło i kolor ikony jak kółka skrótów', () => {
@@ -66,9 +66,9 @@ test('(5) czytelność na zdjęciu: przyciemnione tło z rozmyciem; bez backdrop
 });
 
 test('(6) chip „← Trener”: wysokość kółek (48 px, pigułka), ta sama obwódka, tło, kolor i rozmycie; czcionka bez zmian; na kadrze tylko położenie', () => {
-  assert.ok(MODUL.includes("\"#dzis-nowy .dn-trener{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:0 16px;border-radius:24px;" + WYGLAD + "font:500 11px/1 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:border-color .15s}"));
-  assert.ok(MODUL.includes('#dzis-nowy .dn-kadr .dn-trener{position:absolute;left:0;bottom:112px;margin:0;white-space:nowrap}'));
-  assert.equal(184 - 14 - 112 - 48, 10, 'górna krawędź chipu 10 px od góry ramki, jak przed zmianą (44 px przy bottom 116)');
+  assert.ok(MODUL.includes("\"#dzis-nowy .dn-trener{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:0 16px;border-radius:24px;" + WYGLAD + "font:500 12px/1 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:border-color .15s}"));
+  assert.ok(MODUL.includes('#dzis-nowy .dn-kadr .dn-trener{position:absolute;left:0;bottom:60px;margin:0;white-space:nowrap}'));
+  assert.equal(128 - 10 - 60 - 48, 10, 'górna krawędź chipu 10 px od góry ramki, jak przed zmianą (od blizna-474: ramka 128, odstęp 10)');
 });
 
 test('(7) dotknięcie: obwódka akcentu i lekkie wciśnięcie dla zegarka, dzwonka i chipu; bez ruchu przy ograniczonym ruchu', () => {
