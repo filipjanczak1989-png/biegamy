@@ -6212,6 +6212,8 @@ async function genUlozPlan() {
       // _silnikToSec zwraca null dla pustego pola → puste = jak dotąd, tempa z historii
       celCzasowy: _czasZPol('gen-cel'),
       dzisJestWpis: poziom.dzisJestWpis === true,   /* blizna-478 */
+      /* blizna-493: metodyka V2 (tempa) tylko na wyraźne życzenie testera: localStorage bm_generator_metodyka = 'v2'. Domyślnie V1 jak dotąd. */
+      metodyka: (function () { try { return localStorage.getItem('bm_generator_metodyka') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } })(),
       /* ⚠️ `opis` idzie STĄD, nie z silnika. Odmieniona nazwa miejsca („ból
          kolana") żyje w `window.BOL.bolCzego` — słownik dopełniaczy ma już dwie
          kopie (sb.js i EF, ta druga świadomie, bo EF nie widzi kodu klienta).
