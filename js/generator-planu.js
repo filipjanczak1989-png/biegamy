@@ -780,6 +780,51 @@
     return t > TEMPO_MARSZU ? TEMPO_MARSZU : t;
   }
 
+  /* ── METODYKA V2: TEMPA (blizna-493, 4.12.2026; decyzje Filipa 2.12 23:25) ─────
+     Za przełącznikiem `we.metodyka === 'v2'`; domyślnie V1 (Daniels) i NIC się nie zmienia.
+     Strefy z praktyki Filipa jako MNOŻNIKI P10 (środek zakresu): spokojne i wybieganie ×1,30–1,37, regeneracja ×1,43–1,50
+     (i co najmniej 20 s/km wolniej niż wolny koniec spokojnego), próg ×1,08–1,13, interwały 400–1000 m ×1,00–1,03.
+     Spokojne i regeneracja ZAWSZE z formy (p10Formy), nigdy z celu. Próg i interwały: z formy, schodzą o krok po każdym tygodniu
+     lżejszym (co ZRZUT_CO), największy krok 4 s/km, i nie dalej niż do tempa z celu. Cel wymagający więcej niż suma kroków
+     NIE jest po cichu ścinany: meta.v2.celAmbitny niesie jasny komunikat. Tempo startowe (M) i R zostają jak w V1. */
+  var V2_MNOZNIKI = { E: [1.30, 1.37], Reg: [1.43, 1.50], T: [1.08, 1.13], I: [1.00, 1.03] };
+  var V2_REG_MIN_POWYZEJ_E_S = 20;      // regeneracja co najmniej tyle s/km wolniej niż wolny koniec spokojnego
+  var V2_KROK_MAX_S = 4;                // największy krok tempa akcentów na tydzień lżejszy
+  function v2Srodek(strefa) { return (V2_MNOZNIKI[strefa][0] + V2_MNOZNIKI[strefa][1]) / 2; }
+  /* Plan kroków: ile tygodni lżejszych mieści się w budowie (każdy daje jeden krok w następnym tygodniu) i jak duży jest krok. */
+  function v2PlanKrokow(p10Formy, p10Cel, budowa) {
+    var ile = Math.floor((budowa - 1) / ZRZUT_CO);                 // tygodnie lżejsze 4, 8, … z następnym tygodniem budowy
+    var luka = p10Cel != null ? Math.max(0, p10Formy - p10Cel) : 0;
+    var krok = ile > 0 && luka > 0 ? Math.min(V2_KROK_MAX_S, Math.round(luka / ile)) : 0;
+    return { ile: ile, luka: luka, krok: krok, maxPrzesuniecie: ile * krok };
+  }
+  function v2Tempo(p10Formy, strefa, przesuniecie) {
+    var p = p10Formy, t;
+    if (strefa === 'E') t = p * v2Srodek('E');
+    else if (strefa === 'Reg') t = Math.max(p * v2Srodek('Reg'), p * V2_MNOZNIKI.E[1] + V2_REG_MIN_POWYZEJ_E_S);
+    else if (strefa === 'T') t = p * v2Srodek('T') - przesuniecie;
+    else if (strefa === 'I') t = p * v2Srodek('I') - przesuniecie;
+    else return null;
+    return t > TEMPO_MARSZU ? TEMPO_MARSZU : t;
+  }
+  /* Jedyne miejsce, które plan woła po tempo strefy. V1: dokładnie tempoStrefy(k.p10, strefa). V2: wzór wyżej; nrTyg tylko dla T i I. */
+  function tempoPlanu(k, strefa, nrTyg) {
+    if (!k || k.metodyka !== 'v2' || strefa === 'M' || strefa === 'R') return tempoStrefy(k.p10, strefa);
+    var kroki = k.v2Kroki, wTyg = nrTyg == null ? 1 : nrTyg;
+    var zrobione = Math.min(kroki.ile, Math.floor((wTyg - 1) / ZRZUT_CO));
+    var przes = Math.min(kroki.luka, zrobione * kroki.krok);
+    return v2Tempo(k.p10Formy, strefa, przes);
+  }
+
+  /* Co V2 mówi o torze temp: tempa na początek i na koniec budowy, krok i jasny komunikat „cel ambitny” (bez cichego ścinania). */
+  function v2Meta(k) {
+    var kr = k.v2Kroki, ost = kr.ile * ZRZUT_CO + 1, ambitny = kr.luka > kr.maxPrzesuniecie + 0.5;
+    return { krokiTempa: kr.ile, krokS: kr.krok, lukaFormaCel_s: Math.round(kr.luka),
+             tempaNaKoniecBudowy: { T: fmtTempo(tempoPlanu(k, 'T', ost)), I: fmtTempo(tempoPlanu(k, 'I', ost)) },
+             celAmbitny: ambitny ? { brakuje_s: Math.round(kr.luka - kr.maxPrzesuniecie),
+               komunikat: 'Cel jest ambitny: do tempa z celu brakuje ' + Math.round(kr.luka - kr.maxPrzesuniecie) + ' s/km więcej, niż plan zdąży dołożyć w ' + kr.ile + ' krokach po ' + kr.krok + ' s/km. Akcenty zbliżają się do celu, ale go nie dościgają; tempo startowe zostaje z celu.' } : null };
+  }
+
   // ── ŚCIANA ─────────────────────────────────────────────────────────────────
   function odmowa(kod, komunikat, szczegoly) {
     return { ok: false, sciana: { kod: kod, komunikat: komunikat, szczegoly: szczegoly || {} } };
@@ -1305,7 +1350,9 @@
       }
     }
 
-    return { ok: true, kontekst: { d: d, p10: p10, p10Formy: p10Formy, tygodnie: tygodnie, idxPn: idxPn, idxStart: idxStart,
+    var metodykaV2 = we.metodyka === 'v2';   /* blizna-493: V2 tylko na wyraźne życzenie; brak pola = V1 */
+    return { ok: true, kontekst: { metodyka: metodykaV2 ? 'v2' : 'v1', v2Kroki: metodykaV2 ? v2PlanKrokow(p10Formy, we.celCzasowy != null ? p10 : null, budowa) : null,
+                                   d: d, p10: p10, p10Formy: p10Formy, tygodnie: tygodnie, idxPn: idxPn, idxStart: idxStart,
                                    obecna: obecna, peak: peak, startTyg: startTyg, budowa: budowa, rezim: rezim,
                                    taperTyg: taperTyg, startWNiedziele: startWNiedziele,
                                    przesunieteTyg: przesunieteTyg, idxToday: idxToday,
@@ -1703,11 +1750,11 @@
     return MAX_ODCINKOW;
   }
 
-  function jednostkaJakosci(typ, kmZUdzialu, p10, baza) {
+  function jednostkaJakosci(typ, kmZUdzialu, p10, baza, k, nrTyg) {
     var kmPracy = Math.max(1, Math.round(kmZUdzialu - ROZGRZEWKA - SCHLODZENIE));
     if (typ === 'Interwały') {
       var n = liczbaOdcinkow(kmPracy);          // liczbaOdcinkow tnie do MAX_ODCINKOW
-      var tempo = fmtTempo(tempoStrefy(p10, 'I'));
+      var tempo = fmtTempo(k ? tempoPlanu(k, 'I', nrTyg) : tempoStrefy(p10, 'I'));
       return {
         km: ROZGRZEWKA + n * (ODCINEK_M / 1000) + SCHLODZENIE,
         opis: 'Rozgrzewka ' + ROZGRZEWKA + ' km spokojnie, ' + n + ' × ' + ODCINEK_M + ' m @ ' + tempo +
@@ -1721,7 +1768,7 @@
        fizjologiczna ciągłego biegu progowego, nie granica objętościowa.
        Zmierzone: przy bazie 88 i p10 3:25 to ona, a nie 15,8 km z bazy, ustala
        pracę na ~12 km. Sufit z bazy zdejmuje blokadę, minuty pilnują sensu. */
-    var tempoPace = tempoStrefy(p10, 'T');
+    var tempoPace = k ? tempoPlanu(k, 'T', nrTyg) : tempoStrefy(p10, 'T');
     kmPracy = Math.min(kmPracy, sufitPracyAkcentu(baza, p10));
     kmPracy = Math.max(1, kmPracy);
     var minuty = Math.round(kmPracy * tempoPace / 60);
@@ -1831,7 +1878,7 @@
       if (typy[i] === 'Wybieganie')        { km[i] = Math.min(Math.max(k.d.udzialDlugiego * kmTyg, MIN_WYBIEGANIA_KM), _sufitDlugie); zajete += km[i]; }
       else if (typy[i] === 'Regeneracja')  { km[i] = Math.min(0.10 * kmTyg, _sufitDlugie); zajete += km[i]; }
       else if (typy[i] === 'Tempo' || typy[i] === 'Interwały') {
-        var j = jednostkaJakosci(typy[i], 0.20 * kmTyg, k.p10, k.obecna);
+        var j = jednostkaJakosci(typy[i], 0.20 * kmTyg, k.p10, k.obecna, k, nrTyg);
         km[i] = j.km; opisy[i] = j.opis; zajete += j.km;
       } else spokojne.push(i);
     }
@@ -2196,14 +2243,14 @@
         }
         if (!jest) { treningi.push(trening(idx, dow, t, 'Odpoczynek', null, null, null)); continue; }
         var strefa = STREFA_TYPU[jest.typ];
-        treningi.push(trening(idx, dow, t, jest.typ, jest.km, fmtTempo(tempoStrefy(k.p10, strefa)) + '/km', null, jest.opis));
+        treningi.push(trening(idx, dow, t, jest.typ, jest.km, fmtTempo(tempoPlanu(k, strefa, t)) + '/km', null, jest.opis));
       }
     }
 
     /* Korekta ostatnich dni MUSI stać przed bramką wybiegania i przed liczeniem
        objetosciFaktyczne — inaczej bramka mierzyłaby plan sprzed korekty, a meta
        podawałaby kilometry, których w planie już nie ma. */
-    nadpiszOstatnieDni(treningi, k.idxStart, fmtTempo(tempoStrefy(k.p10, 'E')) + '/km');
+    nadpiszOstatnieDni(treningi, k.idxStart, fmtTempo(tempoPlanu(k, 'E', 1)) + '/km');
 
     /* DRUGA BRAMKA — mierzona na GOTOWYM planie, nie na prognozie.
        Poprawna arytmetyka objętości nie gwarantuje sensownego wybiegania: długie to
@@ -2382,7 +2429,7 @@
     /* blizna-478: plan od DZIŚ. Pełne tygodnie dalej zaczynają się w poniedziałek (od liczby tygodni zależą wszystkie ściany wyżej), a dni do
        niedzieli wypełnia „tydzień 0”: same spokojne biegi. Nie dotyczy planu, który rusza później niż w najbliższy poniedziałek. */
     var zero = startOdroczony ? { treningi: [], info: null } : tydzienZero({
-      today: wejscie.today, treningi: treningi, tempoE: fmtTempo(tempoStrefy(k.p10, 'E')), dzisJestWpis: wejscie.dzisJestWpis === true });
+      today: wejscie.today, treningi: treningi, tempoE: fmtTempo(tempoPlanu(k, 'E', 1)), dzisJestWpis: wejscie.dzisJestWpis === true });
 
     return {
       ok: true,
@@ -2405,13 +2452,15 @@
               tempo: fmtTempo(k.kotwica.tempo_s) }
           : null,
         tempa: {
-          E:   fmtTempo(tempoStrefy(k.p10, 'E')),
-          Reg: fmtTempo(tempoStrefy(k.p10, 'Reg')),
+          E:   fmtTempo(tempoPlanu(k, 'E', 1)),
+          Reg: fmtTempo(tempoPlanu(k, 'Reg', 1)),
           M:   fmtTempo(tempoStrefy(k.p10, 'M')),
-          T:   fmtTempo(tempoStrefy(k.p10, 'T')),
-          I:   fmtTempo(tempoStrefy(k.p10, 'I')),
+          T:   fmtTempo(tempoPlanu(k, 'T', 1)),
+          I:   fmtTempo(tempoPlanu(k, 'I', 1)),
           R:   fmtTempo(tempoStrefy(k.p10, 'R'))
         },
+        metodyka: k.metodyka,                 // blizna-493: 'v1' (domyślnie) albo 'v2'
+        v2: k.metodyka === 'v2' ? v2Meta(k) : null,
         rezim: k.rezim,                       // 'progresja' | 'mieszany' | 'fala'
         tygodnie: k.tygodnie,
         objetosciTygodni: objetosci,          // planowane — nadają kształt
@@ -2904,6 +2953,7 @@
   // ── EKSPORT ────────────────────────────────────────────────────────────────
   var API = {
     uloz: uloz,
+    V2: { MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
     oceniAdaptacje: oceniAdaptacje,
     STREFY: STREFY,
     DYSTANSE: DYSTANSE,
