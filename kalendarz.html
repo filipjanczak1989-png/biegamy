@@ -1511,6 +1511,7 @@ html { scroll-behavior: smooth; }
 <script src="js/akcja-cytaty.mjs"></script>
 <script src="js/odznaki-akcji.mjs"></script>
 <script src="js/plan-zmiany.mjs"></script>
+<script src="js/sceny-katalog.js"></script><!-- blizna-491: jedyna lista scen nagłówka ekranu dnia (window.BM_SCENY) -->
 <script src="js/dzis-nowy.mjs"></script><!-- blizna-486: Kalendarz B K2 bierze pasek tygodnia i wiersze dni z modułu Dziś (wspólne funkcje, nie kopia). Bez ?v= jak każde odwołanie w repo: wersjonuje artefakt (blizna-47/353) tym samym skrótem treści co MODUL_V w zawodnik.html (17dbddadd7), więc to ten sam plik w pamięci --><!-- blizna-450: zmiany planu ze śladem (arkusz „Przesuń”, „Nie zrobię”, „Cofnij”, historia) -->
 <script>
 /* Odznaka akcji od razu po logu (Filip 5.11): Dziś przekierowuje tu po zapisie, więc przyznanie nie może czekać na powrót. Dotyczy tylko własnego konta. */
@@ -6090,6 +6091,24 @@ function _shiftDayScreen(delta){
   _openDayScreen(nds);   // re-render in-place; dataset.ds nadpisze się na górze
 }
 
+/* blizna-491: scena w nagłówku ekranu dnia — jedna funkcja (katalog: js/sceny-katalog.js). */
+function _dsScena(img, ds, typ, zapas) {
+  if (!img) return;
+  var sc = window.BM_SCENY && typeof window.BM_SCENY.wybierz === 'function' ? window.BM_SCENY.wybierz(ds, typ) : null;
+  var zastap = function () {
+    img.onerror = null; img.removeAttribute('srcset');
+    var z = zapas && typeof window.safeUrlAttr === 'function' ? window.safeUrlAttr(zapas) : '';
+    if (z) { img.onload = function () { img.style.opacity = '1'; }; img.src = z; } else { img.removeAttribute('src'); img.style.opacity = '0'; }
+    delete img.dataset.scena;
+  };
+  if (!sc) { zastap(); return; }
+  if (img.dataset.scena === sc.nazwa && img.complete && img.naturalWidth > 0) { img.style.opacity = '1'; return; }
+  img.style.opacity = '0';
+  img.onload = function () { img.style.opacity = '1'; };
+  img.onerror = zastap;
+  img.dataset.scena = sc.nazwa;
+  img.srcset = sc.srcset; img.src = sc.src;
+}
 function _openDayScreen(ds, zAdresu) {
   const screen = document.getElementById('day-screen');
   if (!screen) return;
@@ -6118,19 +6137,12 @@ function _openDayScreen(ds, zAdresu) {
   const hasLog  = logs.length > 0;
   const hasPlan = items.length > 0;
 
-  // ── Hero BG ──────────────────────────────────────────────────────
-  const heroDiv = document.getElementById('ds-hero-bg');
+  // ── Nagłówek: scena dnia (blizna-491) ─────────────────────────
+  /* Scena z katalogu (pora roku z daty dnia; zimą typ z własną sceną). Nie wczytała się: pierwszy zrzut z wpisu (safeUrlAttr), inaczej gradient
+     kontenera. Ten sam plik co przy poprzednim dniu: obraz już jest, więc bez czekania na load (który by nie przyszedł). */
+  const heroImg = document.getElementById('ds-hero-bg');
   const screens = logs.flatMap(l => l.attachment_url ? l.attachment_url.split(',').filter(Boolean) : []);
-  const heroUrl = _heroUrl(ds);
-  heroDiv.style.backgroundImage = '';
-  heroDiv.style.opacity = '0';
-  const tryHero = new Image();
-  tryHero.onload = () => { heroDiv.style.backgroundImage = `url("${heroUrl}")`; heroDiv.style.opacity = '1'; };
-  tryHero.onerror = () => {
-    if (screens[0]) { heroDiv.style.backgroundImage = `url("${screens[0]}")`; heroDiv.style.opacity = '1'; }
-    else { heroDiv.style.background = 'linear-gradient(160deg,#0e0d14,#1a1828)'; heroDiv.style.opacity = '1'; }
-  };
-  tryHero.src = heroUrl;
+  _dsScena(heroImg, ds, raceGoal ? 'Start' : (hasLog ? (logs[0].training_type || '') : (hasPlan ? (items[0].type || '') : '')), screens[0] || '');
 
   // ── Data ─────────────────────────────────────────────────────────
   document.getElementById('ds-date').textContent =
@@ -6565,8 +6577,9 @@ document.addEventListener('keydown', e => {
 <div id="day-screen" style="display:none;position:fixed;inset:0;z-index:200;background:#0F1115;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity 0.22s ease;">
 
   <!-- HERO -->
-  <div id="ds-hero" style="position:relative;width:100%;height:40vh;min-height:210px;max-height:320px;overflow:hidden;flex-shrink:0;">
-    <div id="ds-hero-bg" style="position:absolute;inset:0;background-size:cover;background-position:center 25%;transition:opacity 0.4s;"></div>
+  <!-- blizna-491: scena dnia (js/sceny-katalog.js) zamiast zdjęcia AI pory roku; wymiary stałe od pierwszej klatki (aspect-ratio 714/458, img 714×458) — bez skoku -->
+  <div id="ds-hero" style="position:relative;width:100%;aspect-ratio:714/458;max-height:320px;overflow:hidden;flex-shrink:0;background:linear-gradient(160deg,#0e0d14,#1a1828);">
+    <img id="ds-hero-bg" alt="" width="714" height="458" sizes="100vw" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;transition:opacity 0.4s;">
     <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 50%,rgba(0,0,0,0.82) 100%);"></div>
     <!-- Powrót -->
     <button onclick="_closeDayScreen()" style="position:absolute;top:max(env(safe-area-inset-top,0px),14px);left:14px;z-index:3;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.18);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;line-height:1;">‹</button>
