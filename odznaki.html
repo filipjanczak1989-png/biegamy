@@ -124,7 +124,7 @@ const KATALOG = () => BADGES.filter(b => !b.bez_reguly).concat(_OA() && _OA().ka
 /* blizna-484: obraz z katalogu (js/odznaki-katalog.js): nowa grafika z assets/ui/odznaki albo stara z biegamy-assets; srcset i pierścień tylko dla nowych. */
 const _odzSrc = (id, bok) => (_OA() && _OA().czyAkcyjna(id)) ? _OA().src(id) : window.bmOdznakaSrc(id, bok || 56);
 const _odzSet = (id, bok) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaSrcset(id, bok || 56);
-const _odzPier = (id) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaPierscien(id);
+const _odzWst = (id) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaWstazka(id);   /* 484b: wstążka poziomu zamiast pierścienia */
 const _odzKsz = (id) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaKsztalt(id);
 const _odzErr = (id, domyslny) => (_OA() && _OA().czyAkcyjna(id)) ? _OA().onerrorAttr(id) : domyslny;
 
@@ -183,10 +183,10 @@ function renderBadgesSection() {
         <div onclick="showBadgeDetail('${b.id}',false)" style="background:#13111f;border:1px solid ${col}55;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 0 16px ${col}18;cursor:pointer;transition:transform 0.15s, border-color 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.borderColor='${col}'" onmouseout="this.style.transform='';this.style.borderColor='${col}55'">
           <div style="position:relative;width:56px;height:56px;">
             <img src="${_odzSrc(b.id, 56)}" srcset="${_odzSet(b.id, 56)}" data-odz="${b.id}" alt="${safeName}" loading="lazy"
-              style="width:56px;height:56px;border-radius:10px;object-fit:cover;box-shadow:0 0 12px ${col}44;display:block;${_odzKsz(b.id)}${_odzPier(b.id)}"
+              style="width:56px;height:56px;border-radius:10px;object-fit:cover;box-shadow:0 0 12px ${col}44;display:block;${_odzKsz(b.id)}"
               onerror="${_odzErr(b.id, "this.style.display='none';this.nextElementSibling.style.display='flex';")}">
             <div style="display:none;width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,${col}33,${col}11);border:1px solid ${col}44;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:28px;color:${col};box-shadow:0 0 12px ${col}44;">${initial}</div>
-          </div>${_odzPier(b.id) ? window.bmOdznakaKropki(b.id) : ''}
+          </div>${_odzWst(b.id)}
           <div style="font-size:11px;font-weight:600;line-height:1.2;">${b.name}</div>
           <span style="font-size:8px;letter-spacing:0.1em;text-transform:uppercase;font-family:'DM Mono',monospace;color:${col};background:${col}18;padding:2px 6px;border-radius:4px;">${RARITY_LABEL[b.rarity]}</span>
         </div>`;
@@ -210,7 +210,7 @@ function renderBadgesSection() {
               onerror="${_odzErr(b.id, "this.style.display='none';this.nextElementSibling.style.display='flex';")}">
             <div style="display:none;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px dashed rgba(255,255,255,0.15);align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:rgba(255,255,255,0.4);">${isHidden?'?':initial}</div>
           </div>
-          <div style="font-size:8px;color:var(--muted);line-height:1.2;">${isHidden?'?':b.name}</div>
+          ${isHidden ? '' : _odzWst(b.id)}<div style="font-size:8px;color:var(--muted);line-height:1.2;">${isHidden?'?':b.name}</div>
         </div>`;
     }
     html += `</div>`;
@@ -249,7 +249,7 @@ async function showBadgeDetail(badgeId, isHidden) {
 
   // Sekretne + niezdobyte → ukryj treść
   img.removeAttribute('srcset');   // blizna-484: srcset poprzedniej odznaki wygrałby z nowym src (także w sekrecie i przy odznace akcji)
-  window.bmOdznakaUstawPierscien(img, isHidden && !earned ? null : badge.id);
+  window.bmOdznakaUstawPoziom(img, isHidden && !earned ? null : badge.id);
   if (isHidden && !earned) {
     img.src = '';
     img.style.opacity = '0.15';

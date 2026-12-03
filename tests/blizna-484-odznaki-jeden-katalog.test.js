@@ -60,7 +60,7 @@ test('(2) katalog: 144 odznaki, id ASCII i bez dubli, 31 bez_reguly; zawodnik.ht
 test('(3) grafiki: każda zmapowana ma 96/144/256 w assets/ui/odznaki (WebP, małe), żadnej sieroty, mapowanie wskazuje odznaki z katalogu', () => {
   const { BADGES, GRAFIKI } = zaladuj();
   const ids = new Set(BADGES.map((b) => b.id)), uzyte = new Set(Object.values(GRAFIKI));
-  assert.equal(Object.keys(GRAFIKI).length, 31, 'tylko mapowania PEWNE z planszy 3.12 (prawdopodobne czekają na OK Filipa)');
+  assert.equal(Object.keys(GRAFIKI).length, 40, '31 pewnych (484) + 8 przyjętych 3.12 02:05 + poranek_5 (484b)');
   for (const id of Object.keys(GRAFIKI)) assert.ok(ids.has(id), 'grafika dla odznaki spoza katalogu: ' + id);
   const LIMIT = { 96: 8000, 144: 15000, 256: 36000 };
   for (const p of uzyte) for (const r of [96, 144, 256]) {
@@ -91,39 +91,49 @@ test('(4) bmOdznakaSrc: nowa grafika wg wyświetlanego boku, reszta stara z bieg
   assert.equal(w.bmOdznakaSrc('po_kontuzji', 56), 'assets/ui/odznaki/regularnosc-powrot-96.webp', 'próg rodziny bez własnej grafiki bierze grafikę rodziny');
 });
 
-test('(5) poziomy: rodzina „powrót” brąz → srebro → złoto; poza rodziną bez pierścienia; ponad 4 progi kropki, od 4. progu platyna', () => {
+test('(5) poziomy (484b): rodziny powrót / tempo / krąg; wstążka z numerem i kolorem metalu; poza rodziną bez wstążki; powyżej 4 progów platyna z kolejnym numerem', () => {
   const { w, RODZINY } = zaladuj();
-  assert.equal(JSON.stringify(RODZINY), JSON.stringify({ powrot: ['wracam_do_gry', 'powrot_silniejszy', 'po_kontuzji'] }));
+  assert.equal(JSON.stringify(RODZINY), JSON.stringify({ powrot: ['wracam_do_gry', 'powrot_silniejszy', 'po_kontuzji'], tempo: ['sub_5min_km', 'sub_4min_km', 'sub_3_30_km'], krag: ['pierwszy_kumpel', 'krag_5', 'krag_25', 'krag_50'] }));
   assert.equal(['wracam_do_gry', 'powrot_silniejszy', 'po_kontuzji'].map((id) => w.bmOdznakaPoziom(id).nazwa).join(), 'brąz,srebro,złoto');
-  assert.equal(w.bmOdznakaPierscien('wracam_do_gry'), 'outline:3px solid #b87333;outline-offset:2px;border-radius:50%;');
-  assert.equal(w.bmOdznakaPierscien('pierwsza_5tka'), '', 'rodzina z osobną grafiką na próg (albo bez rodziny): bez pierścienia');
+  assert.equal(['pierwszy_kumpel', 'krag_5', 'krag_25', 'krag_50'].map((id) => w.bmOdznakaPoziom(id).nazwa).join(), 'brąz,srebro,złoto,platyna');
+  assert.match(w.bmOdznakaWstazka('powrot_silniejszy'), /^<span class="bm-odz-wst" role="img" aria-label="poziom 2 z 3, srebro" style="[^"]*clip-path:polygon[^"]*background:#c4cbd3">2<\/span>$/);
+  assert.match(w.bmOdznakaWstazka('wracam_do_gry'), /background:#b87333">1<\/span>$/);
+  for (const id of ['pierwsza_5tka', 'dwucyfrowy', 'half_marathon', 'maratonczyk', 'streak_7', 'streak_30', 'dystans_50']) assert.equal(w.bmOdznakaWstazka(id), '', id + ': osobna grafika na próg albo bez rodziny — bez wstążki');
+  assert.equal(w.bmOdznakaPoziom('pierwsza_5tka'), null);
   assert.equal(w.bmOdznakaKsztalt('pierwsza_5tka'), 'border-radius:50%;', 'nowa grafika jest okrągła: ramka i poświata też');
   assert.equal(w.bmOdznakaKsztalt('dystans_50'), '', 'stara grafika zostaje kwadratowa');
   assert.equal(w.bmOdznakaKsztalt('po_kontuzji'), 'border-radius:50%;', 'próg rodziny z grafiką rodziny');
-  assert.equal(w.bmOdznakaPoziom('pierwsza_5tka'), null);
-  assert.equal(w.bmOdznakaKropki('po_kontuzji'), '', '3 progi: bez kropek');
-  RODZINY.cztery = ['c1', 'c2', 'c3', 'c4'];
-  assert.equal(w.bmOdznakaKropki('c4'), '', '4 progi: sam pierścień, bez kropek');
-  RODZINY.proba = ['p1', 'p2', 'p3', 'p4', 'p5'];
-  assert.equal([w.bmOdznakaPoziom('p4').nazwa, w.bmOdznakaPoziom('p5').nazwa].join(), 'platyna,platyna');
-  const k = w.bmOdznakaKropki('p2');
-  assert.equal((k.match(/<i /g) || []).length, 5);
-  assert.equal((k.match(/background:#c4cbd3/g) || []).length, 2, 'dwie pełne kropki w kolorze poziomu');
-  assert.match(k, /aria-label="poziom 2 z 5"/);
+  assert.equal(w.bmOdznakaSrc('krag_50', 56), 'assets/ui/odznaki/spolecznosc-pierwszy-znajomy-96.webp', 'krąg: grafika rodziny');
+  assert.equal(w.bmOdznakaSrc('sub_3_30_km', 56), 'assets/ui/odznaki/teren-szybkosc-96.webp', 'tempo: grafika rodziny');
+  RODZINY.proba = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+  assert.equal(['p4', 'p5', 'p6'].map((id) => w.bmOdznakaPoziom(id).nazwa).join(), 'platyna,platyna,platyna');
+  assert.match(w.bmOdznakaWstazka('p6'), /aria-label="poziom 6 z 6, platyna"[^>]*>6<\/span>$/);
 });
 
-test('(6) bmOdznakaUstawPierscien: ustawia na rodzinie i ZDEJMUJE po przejściu na inną odznakę (jeden węzeł arkusza)', () => {
+test('(6) bmOdznakaUstawPoziom: kształt i wstążka przy obrazku arkusza; zmiana odznaki podmienia, bez rodziny i sekret ZDEJMUJĄ wstążkę', () => {
   const { w } = zaladuj();
-  const img = { style: { borderRadius: '18px' }, dataset: {} };
-  w.bmOdznakaUstawPierscien(img, 'powrot_silniejszy');
-  assert.equal([img.style.outline, img.style.outlineOffset, img.style.borderRadius].join('|'), '3px solid #c4cbd3|2px|50%');
-  w.bmOdznakaUstawPierscien(img, 'pierwsza_5tka');
-  assert.equal([img.style.outline, img.style.outlineOffset, img.style.borderRadius].join('|'), '||50%', 'nowa grafika bez rodziny: okrągła, bez pierścienia');
-  w.bmOdznakaUstawPierscien(img, 'dystans_50');
-  assert.equal([img.style.outline, img.style.outlineOffset, img.style.borderRadius].join('|'), '||18px', 'stara grafika: promień wraca do pierwotnego');
-  w.bmOdznakaUstawPierscien(img, 'po_kontuzji'); w.bmOdznakaUstawPierscien(img, null);
-  assert.equal(img.style.outline, '', 'sekret: bez pierścienia');
-  w.bmOdznakaUstawPierscien(null, 'po_kontuzji');   // brak węzła: bez wyjątku
+  const doc = { el: {}, getElementById(id) { return this.el[id] || null; }, createElement() { return { style: {}, attrs: {}, textContent: '', setAttribute(k, v) { this.attrs[k] = v; } }; } };
+  const rodzic = { dzieci: [], insertBefore(e) { this.dzieci.push(e); doc.el[e.id] = e; e.parentNode = rodzic; }, removeChild(e) { this.dzieci = this.dzieci.filter((x) => x !== e); delete doc.el[e.id]; } };
+  const img = { id: 'bd-img', style: { borderRadius: '18px' }, dataset: {}, ownerDocument: doc, parentNode: rodzic, nextSibling: null };
+  w.bmOdznakaUstawPoziom(img, 'powrot_silniejszy');
+  assert.equal(img.style.borderRadius, '50%');
+  assert.equal(rodzic.dzieci.length, 1);
+  const e = rodzic.dzieci[0];
+  assert.equal([e.id, e.textContent, e.attrs['aria-label']].join('|'), 'bd-img-wst|2|poziom 2 z 3, srebro');
+  assert.match(e.style.cssText, /background:#c4cbd3$/);
+  w.bmOdznakaUstawPoziom(img, 'po_kontuzji');
+  assert.equal(rodzic.dzieci.length, 1, 'ten sam węzeł, bez drugiej wstążki');
+  assert.equal(rodzic.dzieci[0].textContent, '3');
+  w.bmOdznakaUstawPoziom(img, 'pierwsza_5tka');
+  assert.equal(rodzic.dzieci.length, 0, 'nowa grafika bez rodziny: bez wstążki');
+  assert.equal(img.style.borderRadius, '50%');
+  w.bmOdznakaUstawPoziom(img, 'dystans_50');
+  assert.equal(img.style.borderRadius, '18px', 'stara grafika: promień wraca do pierwotnego');
+  w.bmOdznakaUstawPoziom(img, 'krag_25'); w.bmOdznakaUstawPoziom(img, null);
+  assert.equal(rodzic.dzieci.length, 0, 'sekret: bez wstążki');
+  assert.equal(img.style.borderRadius, '18px');
+  w.bmOdznakaUstawPoziom(null, 'po_kontuzji');   // brak węzła: bez wyjątku
+  w.bmOdznakaUstawPoziom({ id: 'x', style: {}, dataset: {}, ownerDocument: doc, parentNode: null }, 'po_kontuzji');   // poza dokumentem: bez wyjątku
 });
 
 test('(7) każde miejsce z obrazkiem odznaki idzie przez katalog; arkusz i okienko czyszczą srcset PRZED nowym obrazem', () => {
@@ -141,24 +151,26 @@ test('(7) każde miejsce z obrazkiem odznaki idzie przez katalog; arkusz i okien
   assert.ok(z.includes("window.BM_ODZNAKI_AKCJI.ustawObraz(_pi, badge.id, true)"), 'odznaka akcji też po wyczyszczeniu srcset');
   przed(o, "img.removeAttribute('srcset');", "img.src = '';");
   przed(o, "img.removeAttribute('srcset');", "img.src = window.bmOdznakaSrc(badge.id, 120);");
-  assert.ok(o.includes("window.bmOdznakaUstawPierscien(img, isHidden && !earned ? null : badge.id);"));
-  assert.ok(z.includes("window.bmOdznakaUstawPierscien(_bi, badge.id);") && z.includes("window.bmOdznakaUstawPierscien(document.getElementById('bd-img'), null);"));
+  assert.ok(o.includes("window.bmOdznakaUstawPoziom(img, isHidden && !earned ? null : badge.id);"));
+  assert.ok(z.includes("window.bmOdznakaUstawPoziom(_bi, badge.id);") && z.includes("window.bmOdznakaUstawPoziom(document.getElementById('bd-img'), null);"));
+  for (const [n, h] of [['zawodnik.html', z], ['odznaki.html', o]]) assert.ok(!/bmOdznakaPierscien|bmOdznakaKropki|bmOdznakaUstawPierscien|_odzPier/.test(h), n + ': pierścień albo kropki wróciły (484b: wstążka)');
 });
 
-test('(8) siatki: nowa grafika z srcset i pierścieniem; odznaki akcji bez zmian (własny moduł)', () => {
+test('(8) siatki: nowa grafika z srcset, okrągła, ze wstążką poziomu; odznaki akcji bez zmian (własny moduł)', () => {
   const z = czytaj('zawodnik.html'), o = czytaj('odznaki.html');
-  assert.ok(z.includes("window.bmOdznakaSrc(b.id, 60)}\"${_O && _O.czyAkcyjna(b.id) ? '' : ` srcset=\"${window.bmOdznakaSrcset(b.id, 60)}\" style=\"${window.bmOdznakaKsztalt(b.id)}${window.bmOdznakaPierscien(b.id)}\"`}"));
+  assert.ok(z.includes("window.bmOdznakaSrc(b.id, 60)}\"${_O && _O.czyAkcyjna(b.id) ? '' : ` srcset=\"${window.bmOdznakaSrcset(b.id, 60)}\" style=\"${window.bmOdznakaKsztalt(b.id)}\"`}"));
   assert.ok(z.includes('box-shadow:0 0 12px ${col}55;${window.bmOdznakaKsztalt(badge.id)}" loading="lazy">'), 'wpis w aktywności: okrągła poświata');
   for (const h of [z, czytaj('wyzwania.html')]) assert.ok(h.includes('border-radius:10px;flex-shrink:0;${window.bmOdznakaKsztalt(ch.badge)}${earned?'), 'karta wyzwania: okrągła poświata');
-  assert.ok(o.includes('display:block;${_odzKsz(b.id)}${_odzPier(b.id)}"') && o.includes('brightness(0.4);display:block;${_odzKsz(b.id)}"'), 'siatki odznak: kształt (i pierścień tylko w zdobytych)');
-  assert.ok(z.includes("window.bmOdznakaUstawPierscien(_pi, window.BM_ODZNAKI_AKCJI && window.BM_ODZNAKI_AKCJI.czyAkcyjna(badge.id) ? null : badge.id);"), 'okienko nowej odznaki: kształt i pierścień');
-  assert.ok(z.includes("${_O && _O.czyAkcyjna(b.id) ? '' : window.bmOdznakaKropki(b.id)}"));
+  assert.ok(o.includes('display:block;${_odzKsz(b.id)}"') && o.includes('brightness(0.4);display:block;${_odzKsz(b.id)}"'), 'siatki odznak: okrągły kształt nowych grafik');
+  assert.ok(z.includes("window.bmOdznakaUstawPoziom(_pi, window.BM_ODZNAKI_AKCJI && window.BM_ODZNAKI_AKCJI.czyAkcyjna(badge.id) ? null : badge.id);"), 'okienko nowej odznaki: kształt i wstążka');
+  assert.ok(z.includes("${_O && _O.czyAkcyjna(b.id) ? '' : window.bmOdznakaWstazka(b.id)}"), 'siatka w zawodniku: wstążka');
+  assert.ok(o.includes("${isHidden ? '' : _odzWst(b.id)}<div style=\"font-size:8px;"), 'do zdobycia: wstążka, ale nie przy sekrecie');
   assert.match(o, /const _odzSrc = \(id, bok\) => \(_OA\(\) && _OA\(\)\.czyAkcyjna\(id\)\) \? _OA\(\)\.src\(id\) : window\.bmOdznakaSrc\(id, bok \|\| 56\);/);
   assert.ok(o.includes('srcset="${_odzSet(b.id, 56)}"') && o.includes('srcset="${_odzSet(b.id, 40)}"'));
   assert.ok(o.includes("const _odzSet = (id, bok) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaSrcset(id, bok || 56);"));
-  assert.ok(o.includes("const _odzPier = (id) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaPierscien(id);"));
+  assert.ok(o.includes("const _odzWst = (id) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaWstazka(id);"));
   assert.ok(o.includes("const _odzKsz = (id) => (_OA() && _OA().czyAkcyjna(id)) ? '' : window.bmOdznakaKsztalt(id);"));
-  assert.ok(o.includes("</div>${_odzPier(b.id) ? window.bmOdznakaKropki(b.id) : ''}"));
+  assert.ok(o.includes('</div>${_odzWst(b.id)}'), 'zdobyte: wstążka pod obrazkiem');
 });
 
 test('(9) kopia nazw dla funkcji Edge powstaje z katalogu (tools/kopie-okienka.js) i ma te same pary co katalog', async () => {

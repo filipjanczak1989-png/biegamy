@@ -7,9 +7,10 @@
 
    GRAFIKI (decyzja Filipa 3.12): nowe grafiki w stylu BiegaMy leżą w assets/ui/odznaki/<plik>-<96|144|256>.webp (256 tylko do arkusza
    odznaki, 120 px na ekranie). Odznaka bez nowej grafiki bierze starą z biegamy-assets/badges/<id>.webp (zapas). W BM_ODZNAKI_GRAFIKI
-   są tylko mapowania PEWNE (31 z planszy 3.12); prawdopodobne czekają na OK Filipa — dopisanie = jedna linia.
-   RODZINY: progi jednej odznaki ze WSPÓLNĄ nową grafiką. Poziom = pierścień w kodzie (brąz, srebro, złoto, platyna), przy więcej niż
-   4 progach także kropki pod obrazkiem. Rodziny z osobną grafiką na każdy próg (dystans 5/10/21/42, seria 7/30) nie mają pierścienia. */
+   są mapowania z planszy 3.12: 31 pewnych (blizna-484) + 8 przyjętych przez Filipa 3.12 02:05 i poranek_5 (484b).
+   RODZINY: progi jednej odznaki ze WSPÓLNĄ nową grafiką. Poziom = mała kolorowa WSTĄŻKA z numerem pod obrazkiem (brąz, srebro, złoto,
+   platyna; dalej platyna z kolejnym numerem) — decyzja Filipa 3.12 02:05 zamiast pierścienia, bo grafiki mają własną obwódkę (484b).
+   Rodziny z osobną grafiką na każdy próg (dystans 5/10/21/42, seria 7/30) nie mają wstążki. */
 /* 07.10.2026: pozycje z `bez_reguly:true` NIE są pokazywane — silnik nie ma dla nich reguły, więc
    katalog obiecywałby cel, którego nie da się osiągnąć (spec odznaki-katalog-vs-silnik: „obietnica
    bez pokrycia"). Definicje ZOSTAJĄ (ikony, nazwy, decyzja o dopisaniu reguł jest produktowa).
@@ -216,7 +217,10 @@ const BADGES = [
 
 const BM_ODZNAKI_GRAFIKI = {
   '100km_miesiaca': 'dystans-100-w-miesiacu',
+  '100km_wrzesien_2026': 'polska-charytatywne-100',
   '5_dni_ruchu': 'wyzwania-5-w-tygodniu',
+  '7_usmiechow': 'plan-odczucie',
+  'bez_dnia_przerwy': 'wyzwania-codziennie-miesiac',
   '5_startow': 'starty-5-startow',
   'deszcz': 'pogoda-deszcz',
   'dwucyfrowy': 'dystans-10',
@@ -234,14 +238,20 @@ const BM_ODZNAKI_GRAFIKI = {
   'nowy_rok': 'pogoda-pierwszy-w-roku',
   'pierwsza_5tka': 'dystans-5',
   'pierwszy_krok': 'dystans-pierwszy-bieg',
+  'pierwszy_kumpel': 'spolecznosc-pierwszy-znajomy',
   'pierwszy_start': 'starty-pierwszy-start',
   'plan_ukonczony': 'plan-plan-ukonczony',
+  'pliszka': 'spolecznosc-zaproszenie',
+  'poranek_5': 'dystans-poranny-rekord',
   'razem_wrzesien_2026': 'spolecznosc-razem',
+  'rutyna_mistrza': 'regularnosc-4-tygodnie',
   'snieg': 'pogoda-snieg',
   'streak_30': 'regularnosc-seria-30',
   'streak_7': 'regularnosc-seria-7',
+  'sub_5min_km': 'teren-szybkosc',
   'swiateczny': 'pogoda-swiateczny',
   'tempo_killer': 'teren-tempo',
+  'ultra': 'dystans-50',
   'upal': 'pogoda-upal',
   'urodzinowy_run': 'wyzwania-urodziny',
   'weekend_runner': 'regularnosc-weekendowy',
@@ -249,7 +259,9 @@ const BM_ODZNAKI_GRAFIKI = {
 };
 /* Rodzina = lista id od najniższego progu. Grafika rodziny = pierwsza zmapowana w BM_ODZNAKI_GRAFIKI. */
 const BM_ODZNAKI_RODZINY = {
-  powrot: ['wracam_do_gry', 'powrot_silniejszy', 'po_kontuzji']   // powrót po 7 / 14 / 30 dniach przerwy
+  powrot: ['wracam_do_gry', 'powrot_silniejszy', 'po_kontuzji'],   // powrót po 7 / 14 / 30 dniach przerwy
+  tempo: ['sub_5min_km', 'sub_4min_km', 'sub_3_30_km'],            // średnie tempo poniżej 5:00 / 4:00 / 3:30 (grafika bez cyfr)
+  krag: ['pierwszy_kumpel', 'krag_5', 'krag_25', 'krag_50']       // 1 / 5 / 25 / 50 znajomych (grafika bez cyfr)
 };
 (function (w) {
   var STARY = 'https://filipjanczak1989-png.github.io/biegamy-assets/badges/', NOWY = 'assets/ui/odznaki/';
@@ -276,35 +288,36 @@ const BM_ODZNAKI_RODZINY = {
     if (!p) return '';
     return [96, 144, 256].map(function (n) { return NOWY + p + '-' + n + '.webp ' + Math.round(n / b * 100) / 100 + 'x'; }).join(', ');
   };
-  /** Poziom w rodzinie: { poziom, z, nazwa, kolor, kropki } albo null (odznaka bez rodziny). */
+  /** Poziom w rodzinie: { poziom, z, nazwa, kolor } albo null (odznaka bez rodziny). Powyżej 4 progów kolor zostaje platynowy. */
   w.bmOdznakaPoziom = function (id) {
     var r = rodzina(String(id));
     if (!r) return null;
     var p = POZIOMY[Math.min(r.i, POZIOMY.length - 1)];
-    return { poziom: r.i + 1, z: r.lista.length, nazwa: p[0], kolor: p[1], kropki: r.lista.length > 4 };
-  };
-  /** Styl pierścienia poziomu (do atrybutu style obrazka); pusty poza rodzinami. Obrys z przerwą 2 px, bo grafiki mają własną obwódkę. */
-  w.bmOdznakaPierscien = function (id) {
-    var p = w.bmOdznakaPoziom(id);
-    return p ? 'outline:3px solid ' + p.kolor + ';outline-offset:2px;border-radius:50%;' : '';
+    return { poziom: r.i + 1, z: r.lista.length, nazwa: p[0], kolor: p[1] };
   };
   /** Kształt obrazka: nowe grafiki są okrągłe, więc ramka i poświata (box-shadow) też mają być okrągłe; stare zostają kwadratowe. */
   w.bmOdznakaKsztalt = function (id) { return plik(String(id)) ? 'border-radius:50%;' : ''; };
-  /** Pierścień i kształt na istniejącym <img> (arkusz, okienko): ustawia albo zdejmuje, żeby nie zostały po poprzedniej odznace. */
-  w.bmOdznakaUstawPierscien = function (img, id) {
-    if (!img || !img.style || !img.dataset) return;
-    var p = id == null ? null : w.bmOdznakaPoziom(id), okragla = id != null && !!plik(String(id));
-    if (img.dataset.bmPromien == null) img.dataset.bmPromien = img.style.borderRadius || '';
-    img.style.outline = p ? '3px solid ' + p.kolor : '';
-    img.style.outlineOffset = p ? '2px' : '';
-    img.style.borderRadius = p || okragla ? '50%' : img.dataset.bmPromien;
-  };
-  /** Kropki poziomu pod obrazkiem (tylko rodziny z więcej niż 4 progami). */
-  w.bmOdznakaKropki = function (id) {
+  var STYL_WST = 'display:block;width:max-content;min-width:22px;margin:4px auto 0;padding:0 7px;height:15px;font:700 10px/15px \'DM Sans\',sans-serif;'
+    + 'letter-spacing:0;text-align:center;color:#16110e;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 50%,100% 100%,0 100%,4px 50%);';
+  /** Wstążka poziomu pod obrazkiem (HTML) albo '' poza rodzinami. Numer = poziom w rodzinie, kolor = metal poziomu. */
+  w.bmOdznakaWstazka = function (id) {
     var p = w.bmOdznakaPoziom(id);
-    if (!p || !p.kropki) return '';
-    var h = '';
-    for (var i = 1; i <= p.z; i++) h += '<i style="display:inline-block;width:6px;height:6px;margin:0 1.5px;border-radius:50%;background:' + (i <= p.poziom ? p.kolor : 'rgba(255,255,255,0.15)') + '"></i>';
-    return '<span class="bm-odz-kropki" aria-label="poziom ' + p.poziom + ' z ' + p.z + '" style="display:block;line-height:6px;margin-top:4px;text-align:center">' + h + '</span>';
+    if (!p) return '';
+    return '<span class="bm-odz-wst" role="img" aria-label="poziom ' + p.poziom + ' z ' + p.z + ', ' + p.nazwa + '" style="' + STYL_WST + 'background:' + p.kolor + '">' + p.poziom + '</span>';
+  };
+  /** Kształt i wstążka przy istniejącym <img> (arkusz, okienko): ustawia albo zdejmuje, żeby nie zostały po poprzedniej odznace. */
+  w.bmOdznakaUstawPoziom = function (img, id) {
+    if (!img || !img.style || !img.dataset) return;
+    var okragla = id != null && !!plik(String(id)), p = id == null ? null : w.bmOdznakaPoziom(id);
+    if (img.dataset.bmPromien == null) img.dataset.bmPromien = img.style.borderRadius || '';
+    img.style.borderRadius = okragla ? '50%' : img.dataset.bmPromien;
+    var d = img.ownerDocument, idW = (img.id || 'bm-odz') + '-wst', stara = d && d.getElementById ? d.getElementById(idW) : null;
+    if (!p) { if (stara && stara.parentNode) stara.parentNode.removeChild(stara); return; }
+    var el = stara;
+    if (!el && !img.parentNode) return;   // obrazek poza dokumentem: kształt ustawiony, wstążki nie ma gdzie wstawić
+    if (!el) { el = d.createElement('span'); el.id = idW; el.className = 'bm-odz-wst'; el.setAttribute('role', 'img'); img.parentNode.insertBefore(el, img.nextSibling); }
+    el.setAttribute('aria-label', 'poziom ' + p.poziom + ' z ' + p.z + ', ' + p.nazwa);
+    el.style.cssText = STYL_WST + 'background:' + p.kolor;
+    el.textContent = String(p.poziom);
   };
 })(window);

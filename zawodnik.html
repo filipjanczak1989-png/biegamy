@@ -14651,7 +14651,7 @@ function showBadgePopup(badge) {
   _pi.removeAttribute('srcset');   // blizna-484: srcset poprzedniej odznaki wygrałby z nowym src (także przy odznace akcji)
   if (window.BM_ODZNAKI_AKCJI && window.BM_ODZNAKI_AKCJI.czyAkcyjna(badge.id)) window.BM_ODZNAKI_AKCJI.ustawObraz(_pi, badge.id, true);
   else { _pi.src = window.bmOdznakaSrc(badge.id, 120); const _ps = window.bmOdznakaSrcset(badge.id, 120); if (_ps) _pi.srcset = _ps; }
-  window.bmOdznakaUstawPierscien(_pi, window.BM_ODZNAKI_AKCJI && window.BM_ODZNAKI_AKCJI.czyAkcyjna(badge.id) ? null : badge.id);
+  window.bmOdznakaUstawPoziom(_pi, window.BM_ODZNAKI_AKCJI && window.BM_ODZNAKI_AKCJI.czyAkcyjna(badge.id) ? null : badge.id);
   document.getElementById('badge-popup-name').textContent = badge.name;
   document.getElementById('badge-popup-desc').textContent = badge.desc;
   const rarEl = document.getElementById('badge-popup-rarity');
@@ -14687,7 +14687,7 @@ async function showBadgeDetail(badgeId, isHidden) {
   // Hidden + not earned → pokaż jako sekret
   if (isHidden && !earned) {
     document.getElementById('bd-img').removeAttribute('srcset');   // blizna-484: bez tego sekret pokazałby obraz poprzedniej odznaki
-    window.bmOdznakaUstawPierscien(document.getElementById('bd-img'), null);
+    window.bmOdznakaUstawPoziom(document.getElementById('bd-img'), null);
     document.getElementById('bd-img').src = '';
     document.getElementById('bd-img').style.opacity = '0.15';
     document.getElementById('bd-img').alt = '?';
@@ -14708,7 +14708,7 @@ async function showBadgeDetail(badgeId, isHidden) {
     _bi.removeAttribute('srcset');   // blizna-484: srcset poprzedniej odznaki wygrałby z nowym src
     if (window.BM_ODZNAKI_AKCJI && window.BM_ODZNAKI_AKCJI.czyAkcyjna(badge.id)) window.BM_ODZNAKI_AKCJI.ustawObraz(_bi, badge.id, true);
     else { _bi.src = window.bmOdznakaSrc(badge.id, 120); const _bs = window.bmOdznakaSrcset(badge.id, 120); if (_bs) _bi.srcset = _bs; }
-    window.bmOdznakaUstawPierscien(_bi, badge.id);
+    window.bmOdznakaUstawPoziom(_bi, badge.id);
     document.getElementById('bd-img').style.opacity = earned ? '1' : '0.4';
     document.getElementById('bd-img').alt = badge.name;
     document.getElementById('bd-name').textContent = badge.name;
@@ -15590,7 +15590,7 @@ function renderBadgesSection() {
       } else {
         html += `<div class="badge-item${earned?' earned':' locked'}" onclick="showBadgeDetail('${b.id}',false)" title="${b.desc}">
           ${earned ? '<div class="badge-new-dot" style="display:none;"></div>' : ''}
-          <img src="${_O && _O.czyAkcyjna(b.id) ? _O.src(b.id) : window.bmOdznakaSrc(b.id, 60)}"${_O && _O.czyAkcyjna(b.id) ? '' : ` srcset="${window.bmOdznakaSrcset(b.id, 60)}" style="${window.bmOdznakaKsztalt(b.id)}${window.bmOdznakaPierscien(b.id)}"`} data-odz="${b.id}" alt="${b.name}" loading="lazy" onerror="${_O && _O.czyAkcyjna(b.id) ? _O.onerrorAttr(b.id) : 'this.style.opacity=0.2'}">${_O && _O.czyAkcyjna(b.id) ? '' : window.bmOdznakaKropki(b.id)}
+          <img src="${_O && _O.czyAkcyjna(b.id) ? _O.src(b.id) : window.bmOdznakaSrc(b.id, 60)}"${_O && _O.czyAkcyjna(b.id) ? '' : ` srcset="${window.bmOdznakaSrcset(b.id, 60)}" style="${window.bmOdznakaKsztalt(b.id)}"`} data-odz="${b.id}" alt="${b.name}" loading="lazy" onerror="${_O && _O.czyAkcyjna(b.id) ? _O.onerrorAttr(b.id) : 'this.style.opacity=0.2'}">${_O && _O.czyAkcyjna(b.id) ? '' : window.bmOdznakaWstazka(b.id)}
           <div class="badge-item-name">${b.name}</div>
           ${earned ? `<div style="font-size:8px;font-family:DM Mono,monospace;color:${col};letter-spacing:0.1em;">${RARITY_LABEL[b.rarity]}</div>` : ''}
         </div>`;
