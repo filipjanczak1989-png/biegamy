@@ -1406,6 +1406,7 @@ async function loadBadges() {
     .eq('athlete_id', _targetId);
   if (!logs?.length) return;
   const badgeSect = document.getElementById('badges-section');
+  if (!badgeSect || !document.getElementById('badges-list')) return;   // blizna-492: sekcji nie ma w HTML (odznaki są w odznaki.html); bez tego wyjątek przy pierwszej odznace __badge__
   badgeSect.style.display = 'block';
   const badgeMap = {
     '__badge__first_log': { icon: '🏃', label: 'Pierwsza trasa' },
@@ -1508,6 +1509,18 @@ async function sendFriendRequest() {
   _friendStatus = 'pending_sent';
   renderActionBtns();
   showToast('Zaproszenie wysłane ✓');
+  _powiadomRelacje(_targetId, 'friend_request', ' chce zostać Twoim znajomym');
+}
+
+/* blizna-492: powiadomienie o relacji tak jak w zawodnik.html (_sendNotification) i quickAddFriend; wstawiane PO udanym zapisie znajomości, bo polityka
+   notifications_insert_relacja (20261231) wymaga wiersza friendships między nami. Błąd nie psuje akcji. */
+async function _powiadomRelacje(adresatId, typ, koncowka) {
+  try {
+    if (!_myId || !adresatId) return;
+    var me = await sb.from('athletes').select('full_name').eq('id', _myId).maybeSingle();
+    var imie = (me && me.data && me.data.full_name) || 'Ktoś';
+    await sb.from('notifications').insert({ athlete_id: adresatId, type: typ, from_athlete_id: _myId, message: imie + koncowka, read: false, created_at: new Date().toISOString() });
+  } catch (e) {}
 }
 
 async function cancelFriendRequest() {
@@ -1527,6 +1540,7 @@ async function acceptFriendRequest() {
   renderActionBtns();
   document.getElementById('ps-friends').textContent = parseInt(document.getElementById('ps-friends').textContent || 0) + 1;
   showToast('Jesteście znajomymi! 🎉');
+  _powiadomRelacje(_targetId, 'friend_accepted', ' zaakceptował(a) Twoje zaproszenie');
 }
 
 async function rejectFriendRequest() {
@@ -2525,7 +2539,7 @@ async function loadProfileFriends() {
     var fs = myStatuses[a.id];
     var actionEl = document.createElement('div');
     actionEl.style.cssText = 'flex-shrink:0;';
-    if (!a.id === _myId && _myId) {
+    if (a.id !== _myId && _myId) {   // blizna-492: było `!a.id === _myId` (zawsze fałsz), więc „+ Znajomy” nigdy się nie pokazywał
       if (fs === 'accepted') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--green);padding:5px 8px;">✓ Znajomi</span>'; }
       else if (fs === 'pending_sent') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--accent);">⏳</span>'; }
       else {
