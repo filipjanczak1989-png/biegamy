@@ -175,17 +175,17 @@ test('(d) kalkulator: liczby tylko z pytania; tempo ↔ km/h ↔ czas; bez liczb
   for (const q of ['tempo 5:30 na predkosc', 'jaki czas na 10 km w tempie 5:00']) assert.ok(!/\d/.test(z(q).zdanie.replace(/5:30|10,9|12|5:00|10 km|50:00/g, '')), 'tylko liczby z pytania i wyniku: ' + q);
 });
 
-test('(e) biegi za granicą → jedno zdanie; EF loguje zdania routera z nazwą (powitanie / kalkulator / biegi_zagranica); opis odznaki z odznaki.html', async () => {
+test('(e) biegi za granicą → jedno zdanie; EF loguje zdania routera z nazwą (powitanie / kalkulator / biegi_zagranica); opis odznaki z js/odznaki-katalog.js', async () => {
   const R = await zaladuj('supabase/functions/okienko/router.mjs');
   for (const q of ['biegi za granica w styczniu', 'maratony zagraniczne 2027', 'jakie biegi poza polska']) assert.deepEqual(R.dopasuj(q, DZIS), { zdanie: R.ODP_TYLKO_POLSKA, log: 'biegi_zagranica' }, q);
   assert.equal(R.dopasuj('jakie biegi w styczniu', DZIS).narzedzie, 'biegi_nadchodzace');
   const ef = czytaj('supabase', 'functions', 'okienko', 'index.ts');
   assert.match(ef, /tryb: "router", narzedzia: \[traf\.log\]/);
   const { NAZWY_ODZNAK, OPISY_ODZNAK, opisOdznaki } = await zaladuj('supabase/functions/_shared/odznaki-nazwy.mjs');
-  const h = czytaj('odznaki.html');
+  const h = czytaj('js', 'odznaki-katalog.js');   // blizna-484: jedna lista
   const i = h.indexOf('const BADGES = ['), j = h.indexOf('\n];', i);
   const B = vm.runInNewContext(h.slice(i + 15, j + 3));
-  assert.deepEqual(OPISY_ODZNAK, Object.fromEntries(B.map((b) => [b.id, b.desc])), 'opisy rozjechane z odznaki.html — node tools/kopie-okienka.js');
+  assert.deepEqual(OPISY_ODZNAK, Object.fromEntries(B.map((b) => [b.id, b.desc])), 'opisy rozjechane z js/odznaki-katalog.js — node tools/kopie-okienka.js');
   assert.deepEqual(Object.keys(OPISY_ODZNAK), Object.keys(NAZWY_ODZNAK));
   assert.equal(opisOdznaki('wracam_do_gry'), 'Powrót po 7 dniach przerwy'); assert.equal(opisOdznaki('nie_ma_takiej'), null);
   const K = await zaladuj('supabase/functions/okienko/katalog.mjs');

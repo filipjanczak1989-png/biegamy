@@ -1,6 +1,6 @@
 // M3-2: generuje KOPIE dla EF (Deno) z jedynych źródeł w aplikacji:
 //   sb.js window.METRIC_TOOLTIPS → supabase/functions/_shared/pojecia.mjs (tytuł + „Co to jest" jako czysty tekst)
-//   odznaki.html BADGES → supabase/functions/_shared/odznaki-nazwy.mjs (nazwy + opisy)
+//   js/odznaki-katalog.js BADGES (jedyna lista od 3.12.2026, blizna-484) → supabase/functions/_shared/odznaki-nazwy.mjs (nazwy + opisy)
 const fs = require('fs'), vm = require('vm');
 const K = process.argv[2] || '.';
 const sb = fs.readFileSync(K + '/sb.js', 'utf8');
@@ -26,17 +26,17 @@ export const POJECIA = {
 ${poj}
 };
 `);
-const h = fs.readFileSync(K + '/odznaki.html', 'utf8');
+const h = fs.readFileSync(K + '/js/odznaki-katalog.js', 'utf8');
 const a = h.indexOf('const BADGES = ['), b = h.indexOf('\n];', a);
 const B = eval(h.slice(a + 15, b + 3));
 const ids = new Set(); for (const x of B) { if (ids.has(x.id)) throw 'dubel ' + x.id; ids.add(x.id); }
 const pary = B.map((x) => `  ${JSON.stringify(x.id)}: ${JSON.stringify(x.name)},`).join('\n');
 const opisy = B.map((x) => `  ${JSON.stringify(x.id)}: ${JSON.stringify(x.desc || '')},`).join('\n');
 fs.writeFileSync(K + '/supabase/functions/_shared/odznaki-nazwy.mjs',
-`// Nazwy i opisy odznak dla funkcji Edge (Deno) — KOPIA par id → name / id → desc z katalogu BADGES w odznaki.html (to samo
-// źródło, które widzi zawodnik na ekranie Odznaki). odznaki.html jest źródłem; tę kopię pilnuje
-// tests/blizna-64-okienko-narzedzia.test.js (nazwy) i blizna-84 (opisy). Zmiana w odznaki.html bez zmiany tutaj = czerwony
-// test. Generator: tools/kopie-okienka.js. Wygenerowane 1.11.2026 z odznaki.html (${B.length} odznak).
+`// Nazwy i opisy odznak dla funkcji Edge (Deno) — KOPIA par id → name / id → desc z katalogu BADGES w js/odznaki-katalog.js
+// (jedyna lista od 3.12.2026, ta sama, którą widzi zawodnik na ekranie Odznaki). Katalog jest źródłem; tę kopię pilnuje
+// tests/blizna-64-okienko-narzedzia.test.js (nazwy) i blizna-84 (opisy). Zmiana w katalogu bez zmiany tutaj = czerwony
+// test. Generator: tools/kopie-okienka.js (${B.length} odznak).
 import "../../../js/odznaki-akcji.mjs";   // BM_ODZNAKI_AKCJI — nazwy odznak akcji (poza BADGES)
 export const NAZWY_ODZNAK = {
 ${pary}

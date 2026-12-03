@@ -20,7 +20,7 @@ const pigulka = () => {
   if (!m) throw new Error('nie ma renderTypePill w kliencie');
   const g = { window: { escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';') } }; vm.createContext(g); vm.runInContext(m[0] + '\nwindow.renderTypePill = renderTypePill;', g); return g.window.renderTypePill;
 };
-const BADGES = (() => { const h = czytaj('zawodnik.html'), m = /\{id:'pierwszy_krok',\s*name:'([^']+)'/.exec(h); return [{ id: 'pierwszy_krok', name: m ? m[1] : null }, { id: 'zla_nazwa', name: '<img src=x>' }]; })();
+const BADGES = (() => { const h = czytaj('js/odznaki-katalog.js'), m = /\{id:'pierwszy_krok',\s*name:'([^']+)'/.exec(h);   /* blizna-484: jedna lista */ return [{ id: 'pierwszy_krok', name: m ? m[1] : null }, { id: 'zla_nazwa', name: '<img src=x>' }]; })();
 const wiersz = (s, odznaka) => s.B.spolHtml({ osob: 0, km: 0, miasta: [], biegi: [], odznaka: { id: U(3), imie: 'Tomek', odznaka, kiedy: new Date().toISOString() } });
 
 test('(1) kafel „Społeczność” stoi zaraz pod Ulicą, nad skrótami (od blizna-434; od blizna-407 do 1.12 przed „Twoimi ostatnimi treningami”)', () => {
@@ -31,7 +31,7 @@ test('(1) kafel „Społeczność” stoi zaraz pod Ulicą, nad skrótami (od bl
 });
 
 test('(2) nazwy odznak z katalogów: osobista z BADGES, akcja i bieg wirtualny z odznaki-akcji; nieznana = „nowa odznaka”, nigdy surowy kod', () => {
-  assert.equal(BADGES[0].name, 'Pierwszy krok', 'BADGES w zawodnik.html ma tę odznakę');
+  assert.equal(BADGES[0].name, 'Pierwszy krok', 'BADGES w js/odznaki-katalog.js ma tę odznakę');
   const s = strona(); s.w.BADGES = BADGES; s.w.BM_ODZNAKI_AKCJI = odznakiAkcji();
   const co = (h) => (/<span class="dn-sp-ik" aria-hidden="true"><svg[\s\S]*?<\/svg><\/span>([^<]*)<\/span>/.exec(h) || [])[1];   // tekst po medalu (od blizna-430)
   assert.match(wiersz(s, 'pierwszy_krok'), /<b>Tomek<\/b> <span class="dn-sp-rodzaj">/); assert.equal(co(wiersz(s, 'pierwszy_krok')), 'odznaka „Pierwszy krok”');

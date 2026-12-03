@@ -38,7 +38,7 @@ async function lista({ tryb = 'wlasciciel', treningi = [], posty = [], filtr = '
 
 test('(1) pod datą urodzenia jest nazwa odznaki, taka sama jak w katalogach odznak; kodu odznaki użytkownik nie widzi', () => {
   const nazwaW = (plik) => { const m = /\{\s*id:\s*'urodzinowy_run',\s*name:\s*'([^']+)'/.exec(czytaj(plik)); assert.ok(m, plik + ': odznaka w katalogu'); return m[1]; };
-  const nazwa = nazwaW('zawodnik.html'); assert.equal(nazwaW('odznaki.html'), nazwa, 'oba katalogi mówią to samo');
+  const nazwa = nazwaW('js/odznaki-katalog.js');   /* blizna-484: jeden katalog dla obu stron */
   const m = /Odblokowuje odznakę <strong[^>]*id="dob-odznaka">([^<]+)<\/strong>/.exec(PROFIL); assert.ok(m, 'zdanie pod datą urodzenia');
   assert.equal(m[1], nazwa, 'nazwa w profilu = nazwa w katalogu odznak');
   const widoczne = PROFIL.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');

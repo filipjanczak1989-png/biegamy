@@ -148,9 +148,11 @@ test('(6) grafiki stylu B: komplet w assets/ui/spolecznosc, WebP w limitach wagi
 });
 
 test('(7) odznaki: każda odznaka z katalogu ma miniaturę 80 px w repo (do 6 kB, WebP); wyjątki jawne; żadnej sieroty', () => {
-  const i = ZAW.indexOf('const BADGES = ['), osobiste = [...ZAW.slice(i, ZAW.indexOf('\n];', i)).matchAll(/\{id:'([A-Za-z0-9_]+)'/g)].map((m) => m[1]);
+  /* blizna-484: jedna lista w js/odznaki-katalog.js. Miniatura potrzebna odznakom, które da się zdobyć (bez bez_reguly); miniatura odznaki bez reguły nie jest sierotą, póki odznaka jest w katalogu. */
+  const KAT = fs.readFileSync(path.join(KORZEN, 'js/odznaki-katalog.js'), 'utf8'), ik = KAT.indexOf('const BADGES = [');
+  const wszystkie = new Function('return [' + KAT.slice(ik + 16, KAT.indexOf('\n];', ik)) + ']')(), osobiste = wszystkie.filter((b) => !b.bez_reguly).map((b) => b.id), wKatalogu = wszystkie.map((b) => b.id);
   const akcji = [...czytaj('js/odznaki-akcji.mjs').matchAll(/\{ id: "(akcja-[a-z0-9-]+)"/g)].map((m) => m[1]);
-  assert.ok(osobiste.length >= 120 && akcji.length >= 6, 'katalogi: ' + osobiste.length + ' + ' + akcji.length);
+  assert.ok(osobiste.length >= 110 && akcji.length >= 6,   /* blizna-484: widoczne (bez bez_reguly) = 113 */ 'katalogi: ' + osobiste.length + ' + ' + akcji.length);
   const BEZ_MINIATURY = ['pionier_biegamy'];   // nadawana przez bazę, bez grafiki w biegamy-assets (plan-s2 §5); tablica jej nie pokazuje (20261234)
   const male = fs.readdirSync(path.join(KORZEN, MALE)).map((f) => f.replace(/\.webp$/, ''));
   for (const id of osobiste.concat(akcji)) {
@@ -158,7 +160,7 @@ test('(7) odznaki: każda odznaka z katalogu ma miniaturę 80 px w repo (do 6 kB
     assert.ok(male.includes(id), 'odznaka bez miniatury: ' + id + ' (python odznaki-male.py, raport S-B1)');
     const n = webp(MALE + '/' + id + '.webp'); assert.ok(n > 0 && n <= 6000, id + ': ' + n + ' B');
   }
-  for (const id of male) assert.ok(osobiste.includes(id) || akcji.includes(id), 'miniatura bez odznaki w katalogu: ' + id);
+  for (const id of male) assert.ok(wKatalogu.includes(id) || akcji.includes(id), 'miniatura bez odznaki w katalogu: ' + id);
   assert.ok(MODUL.includes('ODZNAKI_MALE = "assets/odznaki/male/"'));
 });
 

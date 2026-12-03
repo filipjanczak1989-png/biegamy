@@ -18,7 +18,7 @@ const DOBA = { osob: 6, km: 36.4, od_polnocy: true, miasta: ['Poznań', 'Gniezno
   biegi: [{ id: U(1), imie: 'Kasia', miasto: 'Poznań', rodzaj: 'Wybieganie', km: 4, kiedy: TEMU(95) },
           { id: U(2), imie: 'Piotr', miasto: 'Gniezno', rodzaj: 'Interwały', km: 10.24, kiedy: TEMU(240) }],
   odznaka: { id: U(3), imie: 'Ola', odznaka: 'pierwszy_krok', kiedy: TEMU(180) } };
-const BADGES = (() => { const m = /\{id:'pierwszy_krok',\s*name:'([^']+)'/.exec(czytaj('zawodnik.html')); return [{ id: 'pierwszy_krok', name: m[1] }]; })();
+const BADGES = (() => { const m = /\{id:'pierwszy_krok',\s*name:'([^']+)'/.exec(czytaj('js/odznaki-katalog.js'));   /* blizna-484: jedna lista */ return [{ id: 'pierwszy_krok', name: m[1] }]; })();
 const kafelka = (d) => { const s = strona(); s.w.BADGES = BADGES; return s.B.spolHtml(d, T0); };
 const wiersz = (km) => kafelka({ osob: 1, km: 1, miasta: [], biegi: [{ id: U(1), imie: 'Kasia', miasto: null, rodzaj: 'Spokojny', km, kiedy: TEMU(10) }] });
 const suma = (km) => kafelka({ osob: 2, km, miasta: [], biegi: [], od_polnocy: true });

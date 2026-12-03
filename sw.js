@@ -95,6 +95,7 @@ const PRECACHE_URLS = [
   '/js/okienko.js',         // M1 „Zapytaj" na Dziś — offline pokazuje wyszukiwarkę ekranów, więc skrypt musi być w cache
   '/js/wyniki-api.js',
   '/js/odznaki-akcji.mjs',   // odznaki akcji (projekt F dzień 4)
+  '/js/odznaki-katalog.js',  // jedyna lista odznak + adresy grafik (zawodnik, odznaki, wyzwania) — blizna-484
   '/js/plan-zmiany.mjs',     // zmiany planu ze śladem (kalendarz, blizna-450)
   '/js/akcja.mjs',   // karta akcji (Dziś, index, dla-fabianka) — projekt F dzień 3
   '/js/akcja-cytaty.mjs',   // cytaty akcji w banerze cytatu na Dziś (2.11.2026)      // K5: zawodnik.html — podpowiedź imprez w modalu celu (bez sieci: brak podpowiedzi, cel działa)

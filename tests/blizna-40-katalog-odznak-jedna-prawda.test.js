@@ -21,10 +21,15 @@ const path = require('node:path');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (f) => fs.readFileSync(path.join(KORZEN, f), 'utf8');
 
+/* blizna-484 (3.12.2026): lista żyje w JEDNYM pliku js/odznaki-katalog.js, który obie strony dołączają przed swoimi skryptami.
+   SILNIK i KATALOG to dalej dwie strony (reguły w zawodnik.html, render w odznaki.html), ale lista jest ta sama. */
+const KAT_SRC = czytaj('js/odznaki-katalog.js');
 function badges(plik) {
   const src = czytaj(plik);
-  const m = src.match(/const BADGES\s*=\s*\[[\s\S]*?\n\];/);
-  assert.ok(m, plik + ': brak const BADGES');
+  assert.ok(src.includes('<script src="js/odznaki-katalog.js"></script>'), plik + ': nie dołącza js/odznaki-katalog.js');
+  assert.ok(!/const BADGES\s*=\s*\[/.test(src), plik + ': własna kopia listy odznak wróciła (blizna-484)');
+  const m = KAT_SRC.match(/const BADGES\s*=\s*\[[\s\S]*?\n\];/);
+  assert.ok(m, 'js/odznaki-katalog.js: brak const BADGES');
   const lista = new Function(m[0] + ' return BADGES;')();   // literał obiektów, bez zależności
   const mapa = new Map();
   for (const b of lista) { assert.ok(!mapa.has(b.id), plik + ': duplikat id ' + b.id); mapa.set(b.id, b); }

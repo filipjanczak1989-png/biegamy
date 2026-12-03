@@ -176,6 +176,10 @@ function stabilnyDom(ctx) {
 /** Kontekst z sb.js + wszystkimi blokami <script> danej strony. */
 function zaladujStrone(plikHtml) {
   const ctx = zamrozTimery(zaladujSb());
+  // blizna-484: lista odznak żyje w js/odznaki-katalog.js (strona dołącza go przed swoimi skryptami) — ta sama kolejność tutaj
+  if (fs.readFileSync(path.join(KORZEN, plikHtml), 'utf8').includes('<script src="js/odznaki-katalog.js"></script>')) {
+    cicho(ctx, fs.readFileSync(path.join(KORZEN, 'js', 'odznaki-katalog.js'), 'utf8'), 'js/odznaki-katalog.js');
+  }
   blokiSkryptow(plikHtml).forEach((kod, i) => cicho(ctx, kod, `${plikHtml}#${i}`));
   return ctx;
 }

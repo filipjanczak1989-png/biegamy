@@ -17,7 +17,7 @@ const { pathToFileURL } = require('node:url');
 
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
-const ZAW = czytaj('zawodnik.html'), ODZ = czytaj('odznaki.html'), NAZWY = czytaj('supabase/functions/_shared/odznaki-nazwy.mjs'), KLIENT = czytaj('s' + 'b.js'), WYZ = czytaj('supabase/functions/_shared/wyzwania.mjs');
+const ZAW = czytaj('zawodnik.html'), KAT = czytaj('js/odznaki-katalog.js'), NAZWY = czytaj('supabase/functions/_shared/odznaki-nazwy.mjs'), KLIENT = czytaj('s' + 'b.js'), WYZ = czytaj('supabase/functions/_shared/wyzwania.mjs');
 const OD = 'async function _checkBadgeRules(logs, ctx) {\n', i0 = ZAW.indexOf(OD), CIALO = ZAW.slice(i0 + OD.length, ZAW.indexOf('\n}\n\n', i0));
 const mjs = (p) => import(pathToFileURL(path.join(KORZEN, p)).href);
 const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -37,18 +37,16 @@ async function odznaki(wpisy, ctx = {}, teraz = SRODA) {
 }
 const ma = async (id, ...a) => (await odznaki(...a)).has(id);
 
-test('(1) opisy w trzech katalogach identyczne i zgodne z regułą', () => {
+test('(1) opisy w katalogu (jedna lista od blizny-484) i w kopii dla funkcji Edge identyczne i zgodne z regułą', () => {
   const OPISY = { nie_zatrzymuje: '10 zapisanych treningów', szybki_tydzien: '2 akcenty w tygodniu: tempo lub interwały', bez_skipa: '4 dni treningu w tygodniu, bez przerwy ponad 2 dni',
     pierwsza_z_pierwszych: 'Konto z pierwszych miesięcy BiegaMy', nocny_wojownik: 'Trening po 22:00 (z zegarka)', early_bird: 'Trening przed 6:00 (z zegarka)', ultra_m: '150 km w miesiącu', granice: '250 km w miesiącu',
     powrot_silniejszy: 'Powrót po 14 dniach przerwy', '5_dni_ruchu': '5 dni z treningiem w tygodniu', wracam_do_gry: 'Powrót po 7 dniach przerwy', '100km_miesiaca': '100 km w jednym miesiącu', half_marathon: '21 km w jednym treningu',
     pierwszy_kumpel: 'Pierwsza zaakceptowana znajomość', krag_5: '5 znajomych' };
   for (const [id, opis] of Object.entries(OPISY)) {
-    for (const [nazwa, t] of [['zawodnik.html', ZAW], ['odznaki.html', ODZ]]) { const m = new RegExp("\\{id:'" + id + "',[^\\n]*?desc:'([^']*)'").exec(t); assert.ok(m, nazwa + ': ' + id); assert.equal(m[1], opis, nazwa + ': ' + id); }
+    for (const [nazwa, t] of [['js/odznaki-katalog.js', KAT]]) { const m = new RegExp("\\{id:'" + id + "',[^\\n]*?desc:'([^']*)'").exec(t); assert.ok(m, nazwa + ': ' + id); assert.equal(m[1], opis, nazwa + ': ' + id); }
     assert.ok(NAZWY.includes('"' + id + '": "' + opis + '"'), 'nazwy dla funkcji Edge: ' + id);
   }
-  const kat = (t) => new Function('return [' + t.slice(t.indexOf('const BADGES = [') + 16, t.indexOf('\n];', t.indexOf('const BADGES = ['))) + ']')();
-  const z = kat(ZAW), o = new Map(kat(ODZ).map((b) => [b.id, b]));
-  for (const b of z) { assert.equal(o.get(b.id).desc, b.desc, 'opis różni się między katalogami: ' + b.id); assert.equal(o.get(b.id).name, b.name, b.id); }
+  for (const t of [ZAW, czytaj('odznaki.html')]) assert.ok(!t.includes('const BADGES = ['), 'druga kopia listy odznak wróciła do strony');
 });
 
 test('(2) kilometry miesiąca: 100 km daje tylko „100 km miesiąca”, „Ultra” od 150, „Granice” od 250', async () => {

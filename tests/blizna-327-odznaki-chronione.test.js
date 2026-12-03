@@ -34,8 +34,7 @@ test('migracja 20261223: chronione = bieg-*, akcja-sponsor i odznaki z_bazy z ka
   const m = cialo.match(/if new\.badge_id like 'bieg-%' or new\.badge_id in \(([^)]*)\) then return null; end if;/);
   assert.ok(m, 'warunek chronionych');
   const lista = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
-  assert.deepEqual(lista, ['akcja-sponsor', ...zBazy('zawodnik.html')].sort(), 'lista chronionych = akcja-sponsor + z_bazy z katalogu');
-  assert.deepEqual(zBazy('zawodnik.html'), zBazy('odznaki.html'));
+  assert.deepEqual(lista, ['akcja-sponsor', ...zBazy('js/odznaki-katalog.js')].sort(), 'lista chronionych = akcja-sponsor + z_bazy z katalogu (jedna lista od blizny-484)');
   assert.doesNotMatch(cialo, /raise exception/, 'błąd wywróciłby paczkę odznak klienta');
 });
 

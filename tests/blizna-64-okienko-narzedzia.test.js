@@ -255,13 +255,13 @@ test('EF okienko: wymagajUsera na wejściu, athlete_id z sesji, verify_jwt w con
   assert.match(fs.readFileSync(path.join(KORZEN, 'supabase', 'config.toml'), 'utf8'), /\[functions\.okienko\]\s*\nverify_jwt = true/);
 });
 
-test('nazwy odznak (_shared/odznaki-nazwy.mjs) = katalog BADGES z odznaki.html; karta odznaki bez podkreśleń (test Filipa 1.11: „pierwszy_start")', async () => {
+test('nazwy odznak (_shared/odznaki-nazwy.mjs) = katalog BADGES z js/odznaki-katalog.js; karta odznaki bez podkreśleń (test Filipa 1.11: „pierwszy_start")', async () => {
   const { NAZWY_ODZNAK, nazwaOdznaki } = await zaladuj('supabase/functions/_shared/odznaki-nazwy.mjs');
-  const h = fs.readFileSync(path.join(KORZEN, 'odznaki.html'), 'utf8');
+  const h = fs.readFileSync(path.join(KORZEN, 'js/odznaki-katalog.js'), 'utf8');   // blizna-484: jedna lista
   const i = h.indexOf('const BADGES = ['), j = h.indexOf('\n];', i);
   const B = new Function('return ' + h.slice(i + 15, j + 3))();
   assert.ok(B.length > 100);
-  assert.equal(JSON.stringify(NAZWY_ODZNAK), JSON.stringify(Object.fromEntries(B.map((b) => [b.id, b.name]))), 'kopia rozjechana z odznaki.html — wygeneruj ponownie');
+  assert.equal(JSON.stringify(NAZWY_ODZNAK), JSON.stringify(Object.fromEntries(B.map((b) => [b.id, b.name]))), 'kopia rozjechana z js/odznaki-katalog.js — node tools/kopie-okienka.js');
   assert.equal(nazwaOdznaki('pierwszy_start'), 'Pierwszy start');
   assert.equal(nazwaOdznaki('nie_ma_takiej'), 'Odznaka', 'id spoza katalogu nie wychodzi jako slug');
   assert.equal(nazwaOdznaki('__proto__'), 'Odznaka');

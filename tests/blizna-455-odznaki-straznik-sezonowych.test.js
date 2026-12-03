@@ -24,7 +24,7 @@ test('(1) te same cztery odznaki i te same okresy w bazie co na stronie (doba wa
   assert.ok(STRONA.includes("if (_wMies(['12', '01', '02'])) awardBadge('zimowy_wojownik');"));
   assert.ok(STRONA.includes("if (_wMies(['06', '07', '08'])) awardBadge('letnia_forma');"));
   assert.ok(STRONA.includes("if (_mmdd.indexOf('01-01') >= 0) awardBadge('nowy_rok');"));
-  const sezonoweNaStronie = [...STRONA.matchAll(/\{id:'([a-z_]+)',[^}]*cat:'Sezonowe'\}/g)].map((m) => m[1]);
+  const sezonoweNaStronie = [...czytaj('js/odznaki-katalog.js').matchAll(/\{id:'([a-z_]+)',[^}]*cat:'Sezonowe'\}/g)].map((m) => m[1]);   /* blizna-484: jedna lista */
   // baza
   const wBazie = /new\.badge_id !~ '\^\(([a-z_|]+)\)\$' then return new;/.exec(FUNKCJA);
   assert.ok(wBazie, 'lista odznak w strażniku');

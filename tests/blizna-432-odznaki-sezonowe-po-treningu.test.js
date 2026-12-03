@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ZAW = fs.readFileSync(path.join(__dirname, '..', 'zawodnik.html'), 'utf8').replace(/\r\n/g, '\n');
+const KATALOG = fs.readFileSync(path.join(__dirname, '..', 'js', 'odznaki-katalog.js'), 'utf8').replace(/\r\n/g, '\n');   /* blizna-484: lista odznak poza stroną */
 const OD = 'async function _checkBadgeRules(logs, ctx) {\n', i0 = ZAW.indexOf(OD), CIALO = ZAW.slice(i0 + OD.length, ZAW.indexOf('\n}\n\n', i0));
 const SEZONOWE = ['swiateczny', 'zimowy_wojownik', 'letnia_forma', 'nowy_rok'];
 const BIEGOWE = ['spokojny', 'bieg spokojny', 'wybieganie', 'długi', 'tempo', 'progresja', 'interwały', 'start', 'wyścig', 'regeneracja'];
@@ -81,5 +82,5 @@ test('(6) w regułach nie ma już odznaki zależnej wyłącznie od dzisiejszej d
   assert.doesNotMatch(CIALO, /now\.getMonth\(\)\s*===|const month = now\.getMonth\(\)|now\.getDate\(\)\s*===/);
   for (const id of SEZONOWE) assert.equal(CIALO.split("awardBadge('" + id + "')").length - 1, 1, id + ' przyznawana w jednym miejscu');
   const opisy = { swiateczny: 'Trening w Święta', zimowy_wojownik: 'Trening zimą', letnia_forma: 'Trening w lecie', nowy_rok: 'Trening 1 stycznia' };
-  for (const [id, opis] of Object.entries(opisy)) assert.match(ZAW, new RegExp("\\{id:'" + id + "',[^}]*desc:'" + opis + "'"), 'opis widoczny dla zawodnika: ' + id);
+  for (const [id, opis] of Object.entries(opisy)) assert.match(KATALOG, new RegExp("\\{id:'" + id + "',[^}]*desc:'" + opis + "'"), 'opis widoczny dla zawodnika: ' + id);
 });

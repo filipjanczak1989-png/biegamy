@@ -1,7 +1,7 @@
-// Nazwy i opisy odznak dla funkcji Edge (Deno) — KOPIA par id → name / id → desc z katalogu BADGES w odznaki.html (to samo
-// źródło, które widzi zawodnik na ekranie Odznaki). odznaki.html jest źródłem; tę kopię pilnuje
-// tests/blizna-64-okienko-narzedzia.test.js (nazwy) i blizna-84 (opisy). Zmiana w odznaki.html bez zmiany tutaj = czerwony
-// test. Generator: tools/kopie-okienka.js. Wygenerowane 1.11.2026 z odznaki.html (143 odznak).
+// Nazwy i opisy odznak dla funkcji Edge (Deno) — KOPIA par id → name / id → desc z katalogu BADGES w js/odznaki-katalog.js
+// (jedyna lista od 3.12.2026, ta sama, którą widzi zawodnik na ekranie Odznaki). Katalog jest źródłem; tę kopię pilnuje
+// tests/blizna-64-okienko-narzedzia.test.js (nazwy) i blizna-84 (opisy). Zmiana w katalogu bez zmiany tutaj = czerwony
+// test. Generator: tools/kopie-okienka.js (144 odznak).
 import "../../../js/odznaki-akcji.mjs";   // BM_ODZNAKI_AKCJI — nazwy odznak akcji (poza BADGES)
 export const NAZWY_ODZNAK = {
   "pierwszy_krok": "Pierwszy krok",

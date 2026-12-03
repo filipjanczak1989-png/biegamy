@@ -44,7 +44,9 @@ function stanowisko(plik) {
      wykonać ORYGINALNY kod zamiast go przepisywać. */
   globalThis.escapeHtml = (x) => String(x == null ? '' : x);
   const src = wytnij(H, '  function buildCard(ch, prog, earned, isMonthly) {', '\n  }');
-  const buildCard = new Function('BASE', src + '\n  return buildCard;')('');
+  /* blizna-484: obraz odznaki wyzwania z window.bmOdznakaSrc (js/odznaki-katalog.js) — prawdziwy katalog w osobnym kontekście */
+  const okno = (() => { const vm = require('node:vm'), c = { window: {} }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(KORZEN, 'js', 'odznaki-katalog.js'), 'utf8'), c); return c.window; })();
+  const buildCard = new Function('BASE', 'window', src + '\n  return buildCard;')('', okno);
   return { WEEKLY, MONTHLY, buildCard, wszystkie: [...WEEKLY, ...MONTHLY] };
 }
 

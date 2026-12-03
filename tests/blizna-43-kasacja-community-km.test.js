@@ -46,7 +46,7 @@ test('odznaki wyzwania: WYZWANIA nadal odwołują się do stałych SPOL_* (regu�
   assert.match(w[1], /id: '100km_wrzesien_2026'[^}]*prog_km: SPOL_PROG_INDYW[^}]*od: SPOL_OKNO_OD[^}]*do: SPOL_OKNO_DO/, '100km_wrzesien_2026 ma iść przez stałe, nie literały');
   assert.match(w[1], /id: 'razem_wrzesien_2026'[^}]*od: SPOL_OKNO_OD[^}]*do: SPOL_OKNO_DO/);
   for (const id of ['100km_wrzesien_2026', 'razem_wrzesien_2026']) {
-    assert.ok(czytaj('odznaki.html').includes("id:'" + id + "'"), id + ' zniknęła z katalogu odznak');
+    assert.ok(czytaj('js/odznaki-katalog.js').includes("id:'" + id + "'"), id + ' zniknęła z katalogu odznak');   /* blizna-484: jedna lista */
   }
 });
 

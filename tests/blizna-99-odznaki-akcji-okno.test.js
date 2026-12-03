@@ -94,16 +94,17 @@ test('zawodnik.html: bramka okna w awardBadge i w paczce; #100kmDlaKasi dziś ni
   assert.equal(okno(WYZW, null, '2026-09-20')('razem_wrzesien_2026'), true, 'ostatni dzień okna');
   assert.equal(okno(WYZW, null, '2026-11-02')('pierwszy_krok'), true, 'odznaka bez okna');
   assert.equal(okno(WYZW, null, '2026-11-07')('akcja-100'), false, 'akcja bez stanu = zamknięte');
-  const B = z.slice(z.indexOf('const BADGES = ['), z.indexOf('\n];', z.indexOf('const BADGES = [')));
-  assert.doesNotMatch(B, /akcja-/);
+  const KT = czytaj('js/odznaki-katalog.js'), B = KT.slice(KT.indexOf('const BADGES = ['), KT.indexOf('\n];', KT.indexOf('const BADGES = [')));   // blizna-484: jedna lista
+  assert.ok(B.length > 1000); assert.doesNotMatch(B, /akcja-/);
   assert.match(z, /for \(const id of O\.doPrzyznania\(d, wklad, dni\)\) await awardBadge\(id\);/);
-  assert.match(z, /_KAT = BADGES\.concat\(_O && _O\.katalogWidoczny\(window\._akcjaStan\) \? _O\.LISTA : \[\]\)/);
+  assert.match(z, /_KAT = _WID\.concat\(_O && _O\.katalogWidoczny\(window\._akcjaStan\) \? _O\.LISTA : \[\]\)/);
+  assert.match(z, /const _WID = BADGES\.filter\(b => !b\.bez_reguly\);/, 'blizna-484: siatka bez pozycji bez reguły, jak odznaki.html');
 });
 
 test('odznaki.html: katalog akcji dopiero po starcie, obraz z assets/odznaki z zaślepką; okienko zna nazwy akcji', async () => {
   const h = czytaj('odznaki.html');
   assert.match(h, /const KATALOG = \(\) => BADGES\.filter\(b => !b\.bez_reguly\)\.concat\(_OA\(\) && _OA\(\)\.katalogWidoczny\(window\._akcjaStan\) \? _OA\(\)\.LISTA : \[\]\);/);
-  assert.equal((h.match(/<img src="\$\{_odzSrc\(b\.id\)\}" data-odz="\$\{b\.id\}"/g) || []).length, 3, 'zdobyte, do zdobycia, kategoria akcji');
+  assert.equal((h.match(/<img src="\$\{_odzSrc\(b\.id(, (56|40))?\)\}"( srcset="\$\{_odzSet\(b\.id, (56|40)\)\}")? data-odz="\$\{b\.id\}"/g) || []).length, 3, 'zdobyte, do zdobycia, kategoria akcji');
   assert.match(h, /<script src="js\/odznaki-akcji\.mjs"><\/script>/);
   const N = await import(pathToFileURL(path.join(KORZEN, 'supabase/functions/_shared/odznaki-nazwy.mjs')).href);
   assert.equal(N.nazwaOdznaki('akcja-co-tydzien'), '7 dni z rzędu');

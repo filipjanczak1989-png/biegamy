@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r/g, '');
-const Z = czytaj('zawodnik.html'), O = czytaj('odznaki.html'), N = czytaj('supabase/functions/_shared/odznaki-nazwy.mjs');
+const Z = czytaj('zawodnik.html'), O = czytaj('odznaki.html'), N = czytaj('supabase/functions/_shared/odznaki-nazwy.mjs'), KAT = czytaj('js/odznaki-katalog.js');   // blizna-484: jedna lista
 
 test('obFinish nie liczy athletes i nie przyznaje „pierwszej z pierwszych”; nikt w przeglądarce jej nie przyznaje', () => {
   const i = Z.indexOf('async function obFinish()');
@@ -19,11 +19,11 @@ test('obFinish nie liczy athletes i nie przyznaje „pierwszej z pierwszych”; 
   assert.ok(!/awardBadge\(\s*'(pierwsza_z_pierwszych|pionier_biegamy)'/.test(Z + O), 'przeglądarka przyznaje odznakę z bazy');
 });
 
-test('„Pionier BiegaMy” w obu katalogach (ta sama definicja, ukryta, z_bazy) i w nazwach Okienka', () => {
+test('„Pionier BiegaMy” w katalogu odznak (jedna lista, ukryta, z_bazy; obie strony go dołączają) i w nazwach Okienka', () => {
   const wiersz = "{id:'pionier_biegamy',      name:'Pionier BiegaMy',      desc:'Konto założone w 2026 — pierwszym roku BiegaMy', rarity:'rare', cat:'Sekretne', hidden:true, z_bazy:true},";
-  assert.ok(Z.includes(wiersz) && O.includes(wiersz), 'definicja w zawodnik.html i odznaki.html');
-  assert.ok(Z.includes("desc:'Konto z pierwszych miesięcy BiegaMy',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},") &&
-            O.includes("desc:'Konto z pierwszych miesięcy BiegaMy',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},"));
+  assert.ok(KAT.includes(wiersz), 'definicja w js/odznaki-katalog.js');
+  for (const [n, s] of [['zawodnik.html', Z], ['odznaki.html', O]]) assert.ok(s.includes('<script src="js/odznaki-katalog.js"></script>') && !s.includes('const BADGES = ['), n + ': dołącza katalog, bez własnej kopii');
+  assert.ok(KAT.includes("desc:'Konto z pierwszych miesięcy BiegaMy',     rarity:'legendary', cat:'Sekretne', hidden:true, z_bazy:true},"));
   assert.ok(N.includes('"pionier_biegamy": "Pionier BiegaMy",') && N.includes('"pionier_biegamy": "Konto założone w 2026 — pierwszym roku BiegaMy",'));
   assert.match('pionier_biegamy', /^[a-z0-9_]+$/, 'id = nazwa pliku .webp');
 });

@@ -18,7 +18,7 @@
 <title>BiegaMy — Wyzwania</title>
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="sb.js"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="sb.js"></script><script src="js/dzis-offline.js"></script><script src="js/odznaki-katalog.js"></script><!-- blizna-484: obraz odznaki wyzwania z katalogu --><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
@@ -208,8 +208,7 @@ function loadChallenges() {
      i Profilu liczy z tej samej funkcji; druga kopia rozjechałaby % na kaflu z paskiem tutaj (blizna-60). */
   const now = new Date();
   const A = window.WYZWANIA.aktywne(now);
-  const mS = A.mS;
-  const BASE = 'https://filipjanczak1989-png.github.io/biegamy-assets/badges/';
+  const mS = A.mS;   // obraz odznaki wyzwania: window.bmOdznakaSrc z js/odznaki-katalog.js (blizna-484)
   const [w1, w2, w3] = A.tydzien;
   const [m1, m2] = A.miesiac;
 
@@ -235,7 +234,7 @@ function loadChallenges() {
         : '';
     return `<div style="background:var(--card);border:1px solid ${earned?col:'var(--border)'};border-radius:16px;padding:14px 16px;margin-bottom:10px;${earned?'box-shadow:0 0 16px '+col+'22;':''}">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-        <img src="${BASE}${ch.badge}.webp" style="width:48px;height:48px;border-radius:10px;flex-shrink:0;${earned?'box-shadow:0 0 12px '+col+'55;':'filter:grayscale(0.4) brightness(0.7);'}" onerror="this.style.display='none'">
+        <img src="${window.bmOdznakaSrc(ch.badge, 48)}" srcset="${window.bmOdznakaSrcset(ch.badge, 48)}" style="width:48px;height:48px;border-radius:10px;flex-shrink:0;${window.bmOdznakaKsztalt(ch.badge)}${earned?'box-shadow:0 0 12px '+col+'55;':'filter:grayscale(0.4) brightness(0.7);'}" onerror="this.style.display='none'">
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <div style="font-size:14px;font-weight:600;">${ch.title}</div>
