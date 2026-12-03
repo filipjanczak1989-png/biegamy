@@ -509,6 +509,23 @@ html.kal-b #mobile-view .kal-szk{display:block;height:12px;width:70%;margin:4px 
 html.kal-b #mobile-view .kal-w--ghost .dn-w-ile b,html.kal-b #mobile-view .kal-w--empty-future .dn-w-co{color:#8f8c97}
 html.kal-b #mobile-view .kal-w--empty-cta .dn-w-co{color:#ff7a45}html.kal-b #mobile-view .kal-ok{color:#34d17f}
 html.kal-b #mobile-view .kal-tp{cursor:default}
+/* ── KALENDARZ B · K4 (blizna-489, 3.12.2026, zgłoszenia z telefonu): nagłówek w jednym wierszu (cel jako pigułka z wielokropkiem), podsumowanie
+   tygodnia w karcie „Ten tydzień”, bez pływającego „+”, dół listy nad dolnym menu. ── */
+html.kal-b nav{flex-wrap:nowrap;padding:10px 16px 4px}html.kal-b .nav-right{flex-wrap:nowrap!important}
+html.kal-b #nav-goals-wrap{flex:1 1 auto;min-width:0;flex-wrap:nowrap!important}html.kal-b #nav-goals-wrap>button{flex:none}
+html.kal-b #nav-goals-list{flex:0 1 auto;min-width:0;flex-wrap:nowrap!important;overflow:hidden}
+html.kal-b #nav-goals-list>div{max-width:100%;min-width:0;overflow:hidden;white-space:nowrap}html.kal-b #nav-goals-list>div>span{flex:none}
+html.kal-b #nav-goals-list>div>span:nth-child(2){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.kal-b #mobile-new-btn{display:none!important}
+html.kal-b #mobile-view{padding-top:4px!important;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 96px)!important}
+/* gęściej, żeby tydzień z podsumowaniem mieścił się przy 360×640 nad dolnym menu (zmierzone: K3 przewijał o 221 px): wiersz dnia 52 px (ilustracja 44 zostaje),
+   wnętrze karty listy 8, mniejsze odstępy paska tygodnia i zakładek; cele dotyku dalej ≥ 44 px */
+html.kal-b .cal-toolbar{padding-top:2px;padding-bottom:4px}html.kal-b .kal-zakladki{margin-bottom:6px}
+html.kal-b #mobile-view .kal-lista{padding:8px 12px}html.kal-b #mobile-view .kal-w{min-height:52px;padding:4px 0}html.kal-b #mobile-view .kal-w:first-child{min-height:48px;padding-top:0}html.kal-b #mobile-view .kal-w:last-child{padding-bottom:0}
+html.kal-b #mobile-view .kal-tp{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+html.kal-b #mobile-view .kal-tp-sum{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid #232329}
+html.kal-b #mobile-view .kal-tp-sum span{min-width:0}html.kal-b #mobile-view .kal-tp-sum small{display:block;font:400 12px/1.2 'DM Sans',sans-serif;color:#9d99a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.kal-b #mobile-view .kal-tp-sum b{display:block;min-height:17px;font:600 14px/17px 'DM Sans',sans-serif;color:#f5f3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ── KALENDARZ B · K3 (blizna-487, 3.12.2026): miesiąc z kierunku A — siatka pełnych komórek, kropka stanu na stałym miejscu, dziś w obwódce,
    legenda; komórka ≥ 44 px przy 360 (marginesy 8, odstęp 3); karta na tokenach kafla Dziś. ── */
 html.kal-b #tiles-grid{padding:0 8px calc(env(safe-area-inset-bottom,0px) + 96px)!important}html.kal-b #tiles-month-progress{margin:0 8px 6px!important}
@@ -1158,8 +1175,8 @@ html { scroll-behavior: smooth; }
       for (i = 0; i < 7; i++) { j = iso(dni[i]) === dzis;
         sl += '<span class="dn-tp-d' + (j ? ' dzis' : '') + '"><span class="dn-tp-p"></span><span class="dn-tp-dz">' + L[i] + '</span></span>';
         li += '<li class="dn-wiersz kal-w kal-w--szkielet' + (j ? ' kal-w--dzis' : '') + '" aria-hidden="true"><span class="kal-dt"><small>' + A[i] + '</small><b>' + dni[i].getDate() + '</b></span><span class="kal-ilu"></span><span class="dn-w-co"><span class="kal-szk"></span><span class="kal-szk k"></span></span></li>'; }
-      return '<div class="dn-tp kal-tp"><span class="dn-ukryte"></span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">' + (biez ? 'Ten tydzień' : 'Tydzień') + '</span><span class="dn-tp-km"></span></span><span class="dn-tp-sl" aria-hidden="true">' + sl + '</span></div>'
-        + '<div class="kal-lista"><ul class="dn-wiersze">' + li + '</ul></div>';
+      return '<div class="dn-tp kal-tp"><span class="dn-ukryte"></span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">' + (biez ? 'Ten tydzień' : 'Tydzień') + '</span><span class="dn-tp-km"></span></span><span class="dn-tp-sl" aria-hidden="true">' + sl + '</span>' + '<div class="kal-tp-sum" aria-hidden="true"><span><small>dystans</small><b></b></span><span><small>czas</small><b></b></span><span><small>treningi</small><b></b></span><span><small>obciążenie</small><b></b></span></div>' + '</div>'
+        + '<div class="kal-lista"><ul class="dn-wiersze">' + li + '</ul></div>';   // blizna-489: miejsca podsumowania w szkielecie karty
     };
     var h = document.documentElement; if (!h.classList.contains('kal-b') || h.getAttribute('data-kal-widok') !== 'mobile') return;
     var q = new URLSearchParams(location.search).get('date'), d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : new Date();
@@ -4562,7 +4579,7 @@ function setView(v) {
     if(btnT){ btnT.style.background='rgba(212,80,26,0.12)'; btnT.style.color='var(--accent)'; }
     const sh = document.querySelector('.shell');
     if(sh) sh.style.minHeight = 'unset';
-    if(mBtn && document.documentElement.classList.contains('kal-b')) mBtn.style.display = 'flex';   // blizna-485: „+” także w miesiącu (bez „Nowy trening” w nagłówku)
+    // blizna-489: u zawodnika „+” schowany w obu widokach (CSS html.kal-b #mobile-new-btn) — dodawanie przez B albo dotknięcie dnia
     renderTiles();
   } else {
     if(classic) classic.style.display = '';
@@ -4713,11 +4730,13 @@ function _mFmtH(min){ var t=Math.round(min), h=Math.floor(t/60), m=t%60; return 
 const _KAL_DNI = ['PN', 'WT', '\u015aR', 'CZ', 'PT', 'SB', 'ND'];
 function _kalB() { return document.documentElement.classList.contains('kal-b') && !!(window.BM_DZIS && typeof window.BM_DZIS.slupkiPaska === 'function' && typeof window._kalBSzkielet === 'function'); }
 function _kalBZrodlo(t) { return t && t._coachId ? 'od trenera' : t && t.plan_source === 'generator' ? 'z generatora' : 'plan'; }
-function _kalBPasek(t, z, biez) {
-  var B = window.BM_DZIS, sr = t ? B.tydzienLinia(t) : '';
+function _kalBPasek(t, z, biez, ps) {
+  var B = window.BM_DZIS, sr = t ? B.tydzienLinia(t) : '', c = function (e, v) { return '<span><small>' + e + '</small><b>' + v + '</b></span>'; };
   if (!biez) sr = sr.replace(/^Ten tydzień/, 'Tydzień');
+  if (ps) sr += (sr ? ' · ' : '') + 'łącznie ' + ps.km.toFixed(0) + ' km, czas ' + _mFmtH(ps.czas) + ', treningi ' + ps.treningi + ', obciążenie ' + ps.obciazenie;   // blizna-489
   return '<div class="dn-tp kal-tp"><span class="dn-ukryte">' + sr + '</span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">' + (biez ? 'Ten tydzień' : 'Tydzień') + '</span><span class="dn-tp-km">'
-    + (t ? B.tydzienKmHtml(t) : '') + '</span></span><span class="dn-tp-sl" aria-hidden="true">' + B.slupkiPaska(t, z) + '</span></div>';
+    + (t ? B.tydzienKmHtml(t) : '') + '</span></span><span class="dn-tp-sl" aria-hidden="true">' + B.slupkiPaska(t, z) + '</span>'
+    + '<div class="kal-tp-sum" aria-hidden="true">' + c('dystans', ps ? ps.km.toFixed(0) + ' km' : '') + c('czas', ps ? _mFmtH(ps.czas) : '') + c('treningi', ps ? ps.treningi : '') + c('obciążenie', ps ? String(ps.obciazenie) : '') + '</div></div>';   // blizna-489: podsumowanie w karcie
 }
 function _kalBWiersz(ds, i, today, ilu) {
   var B = window.BM_DZIS, items = trainings[ds] || [], dayLogs = (window._calLogs && window._calLogs[ds]) || [], isToday = ds === today, d = new Date(ds + 'T12:00:00');
@@ -4762,9 +4781,21 @@ function _kalBTresc(days, today) {
   });
   var war = zIlu.length ? B.wariantyWpisow(zIlu) : [], ilu = {};
   idx.forEach(function (i, n) { ilu[i] = B.ilustracjaRodzaju(zIlu[n].training_type, war[n], 44); });
-  return _kalBPasek(t, z, days.indexOf(today) >= 0) + '<div class="kal-lista"><ul class="dn-wiersze">' + days.map(function (ds, i) { return _kalBWiersz(ds, i, today, ilu[i]); }).join('') + '</ul></div>';
+  return _kalBPasek(t, z, days.indexOf(today) >= 0, _mPodsumowanie(days)) + '<div class="kal-lista"><ul class="dn-wiersze">' + days.map(function (ds, i) { return _kalBWiersz(ds, i, today, ilu[i]); }).join('') + '</ul></div>';
 }
 
+/* Podsumowanie wyświetlanego tygodnia (dawny pasek pod listą; od blizna-489 u zawodnika w karcie „Ten tydzień”): km i czas ze wszystkich wpisów,
+   treningi = zrobione/zaplanowane (bez planu: liczba wpisów), obciążenie = formaTRIMP po wpisach tego tygodnia (nie computeFormaStats). */
+function _mPodsumowanie(days) {
+  var km = 0, czas = 0, zrob = 0, plan = 0, logi = [];
+  days.forEach(function (ds) {
+    var it = trainings[ds] || [], lg = (window._calLogs && window._calLogs[ds]) || [], m = _matchDayLogs(it, lg); plan += it.length;
+    it.forEach(function (t) { if (m.byPlan.get(t._id)) zrob++; });
+    lg.forEach(function (l) { km += parseFloat(l.distance_km) || 0; czas += _durMin(l.duration); logi.push(l); });
+  });
+  var obc = Math.round(logi.reduce(function (s, l) { return s + (window.formaTRIMP ? window.formaTRIMP(l) : 0); }, 0));
+  return { km: km, czas: czas, treningi: plan > 0 ? (zrob + '/' + plan) : ('' + logi.length), obciazenie: obc };
+}
 function renderMobile() {
   const container = document.getElementById('mobile-days-container');
   if (!container) return;
@@ -4854,26 +4885,17 @@ function renderMobile() {
       + '</div>';
   }).join('');
 
-  // ── PLASTER 1: pasek podsumowania tygodnia ──
-  var _wkKm=0, _wkTime=0, _wkDone=0, _wkPlan=0, _wkLogs=[];
-  days.forEach(function(ds){
-    var it=(trainings[ds]||[]); _wkPlan+=it.length;
-    var lg=(window._calLogs&&window._calLogs[ds])||[];
-    var _mw=_matchDayLogs(it,lg);
-    it.forEach(function(t){ if(_mw.byPlan.get(t._id)) _wkDone++; });
-    lg.forEach(function(l){ _wkKm+=parseFloat(l.distance_km)||0; _wkTime+=_durMin(l.duration); _wkLogs.push(l); });
-  });
-  // OBCIĄŻENIE: formaTRIMP per-log po logach WYŚWIETLANEGO tygodnia (NIE computeFormaStats — re-filtruje bieżący tydzień)
-  var _load = Math.round(_wkLogs.reduce(function(s,l){ return s + (window.formaTRIMP ? window.formaTRIMP(l) : 0); }, 0));
-  var _wkRuns = _wkLogs.length;
-  var _trainCell = _wkPlan > 0 ? (_wkDone+'/'+_wkPlan) : (''+_wkRuns);   // z planem: wykonane/zaplan.; bez planu: liczba biegów
-  container.innerHTML +=
-    '<div class="mweek-sum">'
-    + '<div class="mws-cell"><div class="mws-lbl">DYSTANS</div><div class="mws-val">'+_wkKm.toFixed(0)+' km</div></div>'
-    + '<div class="mws-cell"><div class="mws-lbl">CZAS</div><div class="mws-val">'+_mFmtH(_wkTime)+'</div></div>'
-    + '<div class="mws-cell"><div class="mws-lbl">TRENINGI</div><div class="mws-val">'+_trainCell+'</div></div>'
-    + '<div class="mws-cell"><div class="mws-lbl">OBCIĄŻENIE</div><div class="mws-val">'+_load+'</div></div>'
-    + '</div>';
+  // ── PLASTER 1: pasek podsumowania tygodnia ── (od blizna-489 liczby w _mPodsumowanie; zawodnik ma je w karcie „Ten tydzień”, pasek pod listą tylko u trenera)
+  if (!_kalB()) {
+    var _ps = _mPodsumowanie(days);
+    container.innerHTML +=
+      '<div class="mweek-sum">'
+      + '<div class="mws-cell"><div class="mws-lbl">DYSTANS</div><div class="mws-val">'+_ps.km.toFixed(0)+' km</div></div>'
+      + '<div class="mws-cell"><div class="mws-lbl">CZAS</div><div class="mws-val">'+_mFmtH(_ps.czas)+'</div></div>'
+      + '<div class="mws-cell"><div class="mws-lbl">TRENINGI</div><div class="mws-val">'+_ps.treningi+'</div></div>'
+      + '<div class="mws-cell"><div class="mws-lbl">OBCIĄŻENIE</div><div class="mws-val">'+_ps.obciazenie+'</div></div>'
+      + '</div>';
+  }
 
   const mBtn = document.getElementById('mobile-new-btn');
   if (mBtn) mBtn.style.display = 'flex';

@@ -47,7 +47,7 @@ function tydzien({ dzis, trainings = {}, logi = {}, gotowe = true, klasy = ['kal
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), trainings, _initialDate: null, _tileMonth: null };
   vm.runInNewContext(SZK, ctx);   // definiuje window._kalBSzkielet (pierwsza klatka: tu widok „tiles”, więc kontenera nie rusza)
   const kod = ['getWeekStart', 'dateStr', 'addDays', '_miesiacTygodnia', '_matchDayLogs', '_calDzienNieznany', '_mIsKey', '_mDayState', '_mRing', '_mSpine', '_mCheckDisc',
-    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_kalB', '_kalBZrodlo', '_kalBPasek', '_kalBWiersz', '_kalBTresc', 'renderMobile'].map(fn).join('\n')
+    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_mPodsumowanie', '_kalB', '_kalBZrodlo', '_kalBPasek', '_kalBWiersz', '_kalBTresc', 'renderMobile'].map(fn).join('\n')
     + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ') + '\n' + linia('const _KAL_DNI = ');
   vm.runInNewContext(kod + '\nvar currentWeekStart = getWeekStart(new Date());\nrenderMobile();', ctx);
   const html = el['mobile-days-container'].innerHTML.split('<div class="mweek-sum">')[0];
@@ -101,8 +101,8 @@ test('(3) bez nowego skoku: pierwsza klatka = szkielet renderMobile przed danymi
     const z = { od: dni[0], do: dni[6], poprzOd: '', dzis: d, dni };
     assert.ok(s.includes('<span class="dn-tp-sl" aria-hidden="true">' + B.slupkiPaska(B.policzTydzien([], [], z), z) + '</span>'), 'słupki szkieletu = moduł dla pustego tygodnia: ' + d);
   }
-  assert.match(tekst(pierwszaKlatka('2026-12-31')), /^Ten tydzień pn wt śr cz pt sb nd PN 28 WT 29 ŚR 30 CZ 31 PT 1 SB 2 ND 3$/, 'zmiana roku, prawdziwe daty');
-  assert.match(tekst(pierwszaKlatka('2026-12-02', 'mobile', ['kal-b'], '?date=2026-03-05')), /^Tydzień pn wt śr cz pt sb nd PN 2 WT 3 ŚR 4 CZ 5 PT 6 SB 7 ND 8$/, '?date=: inny tydzień bez „Ten”');
+  assert.match(tekst(pierwszaKlatka('2026-12-31')), /^Ten tydzień pn wt śr cz pt sb nd dystans czas treningi obciążenie PN 28 WT 29 ŚR 30 CZ 31 PT 1 SB 2 ND 3$/, 'zmiana roku, prawdziwe daty (od blizna-489 z miejscami podsumowania)');
+  assert.match(tekst(pierwszaKlatka('2026-12-02', 'mobile', ['kal-b'], '?date=2026-03-05')), /^Tydzień pn wt śr cz pt sb nd dystans czas treningi obciążenie PN 2 WT 3 ŚR 4 CZ 5 PT 6 SB 7 ND 8$/, '?date=: inny tydzień bez „Ten”');
   assert.equal(pierwszaKlatka('2026-12-02', 'tiles'), ''); assert.equal(pierwszaKlatka('2026-12-02', 'mobile', []), '', 'trener: bez zmian');
   assert.match(KAL, /container\.innerHTML = _kalB\(\) \? _kalBTresc\(days, today\) : days\.map\(function\(ds\) \{/);
   assert.match(fn('_kalBTresc'), /if \(!window\._calDaneGotowe\) return window\._kalBSzkielet\(new Date\(days\[0\] \+ 'T12:00:00'\), today\);/);

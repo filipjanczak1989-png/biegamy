@@ -42,7 +42,7 @@ function tydzien({ dzis, trainings = {}, logi = {}, gotowe = true, klasy = ['kal
   const el = {};
   const getEl = (id) => (el[id] = el[id] || { id, innerHTML: '', textContent: '', style: {} });
   const kod = ['getWeekStart', 'dateStr', 'addDays', '_miesiacTygodnia', '_matchDayLogs', '_calDzienNieznany', '_mIsKey', '_mDayState', '_mRing', '_mSpine', '_mCheckDisc',
-    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_kalB', 'renderMobile'].map(fn).join('\n') + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ');
+    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_mPodsumowanie', '_kalB', 'renderMobile'].map(fn).join('\n') + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ');
   const okno = { _calLogs: logi, _calDaneGotowe: gotowe, _raceDays: [], _calWeatherMap: null, _calOffline: null };
   const ctx = { window: okno, document: { getElementById: getEl, documentElement: { classList: { contains: (c) => klasy.includes(c) } } }, Date: zegar(dzis), Math, JSON, Map, Set, parseFloat, isNaN, Number, String,
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), trainings, _initialDate: null, _tileMonth: null };
@@ -83,7 +83,7 @@ test('(2) zakładki „Tydzień | Miesiąc”: jedna para, 44 px, zaznaczenie z 
   assert.ok(sv.indexOf("localStorage.setItem(_calViewKey, v);") < sv.indexOf("document.querySelectorAll('.kal-zakladka').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-widok') === v ? 'true' : 'false'); });"), 'setView: zapis wyboru, potem aria-selected');
   assert.match(sv, /document\.documentElement\.setAttribute\('data-kal-widok', v\);/, 'setView przestawia atrybut (483) — zaznaczenie idzie za wyborem');
   assert.equal(naglowek({ zapisany: { calendarView_athlete: 'tiles' } }).atr.get('data-kal-widok'), 'tiles', 'zapamiętany miesiąc wraca od pierwszej klatki');
-  assert.match(sv, /if\(mBtn && document\.documentElement\.classList\.contains\('kal-b'\)\) mBtn\.style\.display = 'flex';/, '„+” także w miesiącu');
+  assert.match(KAL, /html\.kal-b #mobile-new-btn\{display:none!important\}/, 'od blizna-489 (K4, zgłoszenie z telefonu) „+” u zawodnika schowany w obu widokach — dodawanie przez B albo dotknięcie dnia');
   const mv = KAL.indexOf('<div id="mobile-view"'), plus = KAL.indexOf('<button id="mobile-new-btn"'); let g = 0;
   for (const m of KAL.slice(mv, plus).matchAll(/<div\b|<\/div>/g)) g += m[0] === '</div>' ? -1 : 1;
   assert.ok(mv > 0 && plus > mv && g === 0, '„+” poza #mobile-view — w miesiącu rodzic ma display:none i chowałby przycisk');
