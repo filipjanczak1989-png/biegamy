@@ -526,6 +526,10 @@ html.kal-b #mobile-view .kal-tp{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
 html.kal-b #mobile-view .kal-tp-sum{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid #232329}
 html.kal-b #mobile-view .kal-tp-sum span{min-width:0}html.kal-b #mobile-view .kal-tp-sum small{display:block;font:400 12px/1.2 'DM Sans',sans-serif;color:#9d99a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.kal-b #mobile-view .kal-tp-sum b{display:block;min-height:17px;font:600 14px/17px 'DM Sans',sans-serif;color:#f5f3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* blizna-488: linia trasy w polu ilustracji — reguły .dn-trasa z js/dzis-nowy.mjs, tylko tło #1b1b21 (na karcie listy #0f0f13 kafelek by zniknął) */
+html.kal-b #mobile-view .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#1b1b21;overflow:hidden}
+html.kal-b #mobile-view .dn-trasa svg{display:block;width:100%;height:100%}
+html.kal-b #mobile-view .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 /* ── KALENDARZ B · K3 (blizna-487, 3.12.2026): miesiąc z kierunku A — siatka pełnych komórek, kropka stanu na stałym miejscu, dziś w obwódce,
    legenda; komórka ≥ 44 px przy 360 (marginesy 8, odstęp 3); karta na tokenach kafla Dziś. ── */
 html.kal-b #tiles-grid{padding:0 8px calc(env(safe-area-inset-bottom,0px) + 96px)!important}html.kal-b #tiles-month-progress{margin:0 8px 6px!important}
@@ -3269,6 +3273,8 @@ async function loadTrainingsFromDB() {
     if (!window._calLogs[ds]) window._calLogs[ds] = [];
     window._calLogs[ds].push(l);
   });
+  // blizna-488: trasy oglądanego tygodnia równolegle ze Stravą i posiłkami; czekamy na nie przed _calDaneGotowe (pierwsza klatka z liniami), najwyżej 2,5 s
+  const _trasyObietnica = _kalBTrasyPobierz(Array.from({ length: 7 }, (_, i) => addDays(currentWeekStart, i)));
 
   // Załaduj aktywności Stravy — dla zawodnika i dla trenera gdy wybrany zawodnik
   let stravaAthleteId = null;
@@ -3302,6 +3308,9 @@ async function loadTrainingsFromDB() {
   // Załaduj posiłki dla aktualnego tygodnia (nutrition)
   await loadMealsForWeek();
 
+  let _trasyNaCzas = false;   // blizna-488
+  await Promise.race([_trasyObietnica.then(() => { _trasyNaCzas = true; }), new Promise((r) => setTimeout(r, 2500))]);
+  _trasyObietnica.then((nowe) => { if (nowe && !_trasyNaCzas && _calView === 'mobile') renderMobile(); });
   window._calZaladowano = { ts: Date.now(), dzien: dateStr(new Date()) };   // ładowanie Z SIECI (wznowienie z tła)
   window._calDaneGotowe = true;   // blizna-485: koniec szkieletu tygodnia
   render();
@@ -4767,6 +4776,49 @@ function _kalBWiersz(ds, i, today, ilu) {
     + (k ? '<span class="dn-w-ile" aria-hidden="true"><b>' + escapeHtml(k) + '</b><span class="dn-w-jedn"> km</span></span>' : '')
     + '</li>';
 }
+/* ── KALENDARZ B · LINIA TRASY (blizna-488, 3.12.2026; zwiad okna 2 z 2.12 23:35, wariant A) ───────────────────────────────────────────────
+   Wpis z zegarka (source = intervals) z kształtem trasy dostaje w wierszu tygodnia linię zamiast ilustracji, w tym samym polu 44 px (bez skoku).
+   Jedno zapytanie trasy?select=log_id,ksztalt&log_id=in.(…) na tydzień, tylko o wpisy, których nie ma w pamięci tej wizyty (window._calTrasy:
+   log_id → kształt albo null = wpis bez trasy). RLS: właściciel albo jego trener (trasy_odczyt_wlasciciel_trener); tu tylko zawodnik (html.kal-b).
+   Offline, błąd zapytania = ilustracja po cichu, a błędne wpisy nie są ponawiane w tej wizycie. Linia: BM_DZIS.trasaMini (dekoder z sb.js), bez kopii.
+   Przy kilku wpisach jednego dnia linia wpisu, który opisuje wiersz (dopasowany do planu albo pierwszy), bez pożyczania kształtu z innego wpisu. */
+window._calTrasy = window._calTrasy || {};
+var _calTrasyBlad = {}, _calTrasyWToku = {};
+function _kalBLogWiersza(ds) {
+  var it = trainings[ds] || [], lg = (window._calLogs && window._calLogs[ds]) || [];
+  if (!it.length) return lg[0] || null;
+  if (it[0].type === 'Odpoczynek') return null;
+  return _matchDayLogs(it, lg).byPlan.get(it[0]._id) || null;
+}
+function _kalBTrasyIdTygodnia(days) {
+  var ids = [], T = window._calTrasy || {};
+  days.forEach(function (ds) { ((window._calLogs && window._calLogs[ds]) || []).forEach(function (l) {
+    if (l && l.id && l.source === 'intervals' && !(l.id in T) && !_calTrasyBlad[l.id] && ids.indexOf(l.id) < 0) ids.push(l.id); }); });
+  return ids;
+}
+async function _kalBTrasyPobierz(days) {
+  try {
+    if (!document.documentElement.classList.contains('kal-b') || _urlRole !== 'athlete') return false;
+    if (window.navigator && window.navigator.onLine === false) return false;
+    var ids = _kalBTrasyIdTygodnia(days); if (!ids.length) return false;
+    var klucz = ids.join(','); if (_calTrasyWToku[klucz]) return _calTrasyWToku[klucz];
+    return (_calTrasyWToku[klucz] = (async function () {
+      try {
+        const { data, error } = await sb.from('trasy').select('log_id,ksztalt').in('log_id', ids);
+        if (error || !Array.isArray(data)) { ids.forEach(function (id) { _calTrasyBlad[id] = true; }); return false; }
+        var m = {}, nowe = false;
+        data.forEach(function (r) { if (r && r.log_id) m[r.log_id] = typeof r.ksztalt === 'string' && r.ksztalt ? r.ksztalt : null; });
+        ids.forEach(function (id) { window._calTrasy[id] = m[id] || null; if (m[id]) nowe = true; });
+        return nowe;
+      } catch (e) { ids.forEach(function (id) { _calTrasyBlad[id] = true; }); return false; }
+      finally { delete _calTrasyWToku[klucz]; }
+    })());
+  } catch (e) { return false; }
+}
+/** Inny tydzień niż przy wczytaniu: ilustracje od razu, po odpowiedzi linia w tym samym polu (renderMobile jeszcze raz, już bez zapytania). */
+function _kalBTrasyDociagnij(days) {
+  _kalBTrasyPobierz(days).then(function (nowe) { if (nowe && currentWeekStart === days[0] && _calView === 'mobile') renderMobile(); }, function () {});
+}
 function _kalBTresc(days, today) {
   if (!window._calDaneGotowe) return window._kalBSzkielet(new Date(days[0] + 'T12:00:00'), today);
   var B = window.BM_DZIS, z = { od: days[0], do: days[6], poprzOd: addDays(days[0], -7), dzis: today, dni: days.slice() }, plany = [], wpisy = [], t = null;
@@ -4781,6 +4833,12 @@ function _kalBTresc(days, today) {
   });
   var war = zIlu.length ? B.wariantyWpisow(zIlu) : [], ilu = {};
   idx.forEach(function (i, n) { ilu[i] = B.ilustracjaRodzaju(zIlu[n].training_type, war[n], 44); });
+  days.forEach(function (ds, i) {   // blizna-488: linia trasy wpisu z wiersza zamiast ilustracji (to samo pole 44 px)
+    if (_calDzienNieznany(ds)) return;
+    var rl = _kalBLogWiersza(ds), k = rl && (window._calTrasy || {})[rl.id], tr = k ? B.trasaMini(k) : '';
+    if (tr) ilu[i] = tr;
+  });
+  _kalBTrasyDociagnij(days);
   return _kalBPasek(t, z, days.indexOf(today) >= 0, _mPodsumowanie(days)) + '<div class="kal-lista"><ul class="dn-wiersze">' + days.map(function (ds, i) { return _kalBWiersz(ds, i, today, ilu[i]); }).join('') + '</ul></div>';
 }
 

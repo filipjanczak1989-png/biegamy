@@ -20,7 +20,7 @@ const MODUL = czytaj('js/dzis-nowy.mjs');
 const G = require('../js/generator-planu.js');
 
 function fn(nazwa) {
-  const a = KAL.indexOf('\nfunction ' + nazwa + '(') + 1; assert.ok(a > 0, 'funkcja ' + nazwa);
+  let a = KAL.indexOf('\nfunction ' + nazwa + '(') + 1; if (a <= 0) a = KAL.indexOf('\nasync function ' + nazwa + '(') + 1; assert.ok(a > 0, 'funkcja ' + nazwa);
   const l1 = KAL.slice(a, KAL.indexOf('\n', a));
   if (/\}\s*$/.test(l1) && (l1.match(/\{/g) || []).length === (l1.match(/\}/g) || []).length) return l1;
   return KAL.slice(a, KAL.indexOf('\n}', a) + 2);
@@ -47,8 +47,9 @@ function tydzien({ dzis, trainings = {}, logi = {}, gotowe = true, klasy = ['kal
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), trainings, _initialDate: null, _tileMonth: null };
   vm.runInNewContext(SZK, ctx);   // definiuje window._kalBSzkielet (pierwsza klatka: tu widok „tiles”, więc kontenera nie rusza)
   const kod = ['getWeekStart', 'dateStr', 'addDays', '_miesiacTygodnia', '_matchDayLogs', '_calDzienNieznany', '_mIsKey', '_mDayState', '_mRing', '_mSpine', '_mCheckDisc',
-    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_mPodsumowanie', '_kalB', '_kalBZrodlo', '_kalBPasek', '_kalBWiersz', '_kalBTresc', 'renderMobile'].map(fn).join('\n')
-    + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ') + '\n' + linia('const _KAL_DNI = ');
+    '_mPace', '_mVol', '_mRowParts', '_durMin', '_mFmtH', '_mPodsumowanie', '_kalB', '_kalBZrodlo', '_kalBPasek', '_kalBWiersz', '_kalBLogWiersza', '_kalBTrasyIdTygodnia', '_kalBTrasyPobierz',
+    '_kalBTrasyDociagnij', '_kalBTresc', 'renderMobile'].map(fn).join('\n')   // od blizna-488 _kalBTresc woła też funkcje linii trasy (tu bez klienta bazy: zostają ilustracje)
+    + '\n' + linia('const _matchNorm = ') + '\n' + linia('var _M_KEY = ') + '\n' + linia('const _CAL_OFFLINE_TXT = ') + '\n' + linia('const _KAL_DNI = ') + '\n' + linia('var _calTrasyBlad = ');
   vm.runInNewContext(kod + '\nvar currentWeekStart = getWeekStart(new Date());\nrenderMobile();', ctx);
   const html = el['mobile-days-container'].innerHTML.split('<div class="mweek-sum">')[0];
   return { el, html, okno, dni: (html.match(/<li class="dn-wiersz[\s\S]*?<\/li>/g) || []) };
