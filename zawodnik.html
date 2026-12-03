@@ -621,6 +621,42 @@ body > *{position:relative;z-index:1;}
 .feel-btn.sel-good{border-color:var(--green);background:rgba(61,184,112,0.12);}
 .feel-btn.sel-mid{border-color:var(--yellow);background:rgba(232,184,64,0.12);}
 .feel-btn.sel-bad{border-color:var(--red);background:rgba(224,80,80,0.12);}
+/* ── OKNO LOGOWANIA · P1 (blizna-490, 3.12.2026, plansza przyjęta): menu dolne schowane na czas okna (decyzja Filipa: tylko przy oknie logowania;
+   reguła „PASEK ZAWSZE” z theme.css zostaje dla innych okien — tu przebita selektorem z #modal-bg), okno na całą wysokość, treść przewijana, „Zapisz”
+   przyklejony; napisy ≥ 12 px, cele dotyku ≥ 44 px (chip 40 px + 2 px pola nad i pod). ── */
+body:has(#modal-bg.open) #nav-mount{display:none}
+#modal-bg,body:has(#nav-mount .bottom-nav) #modal-bg{bottom:0}
+#modal-bg .modal,body:has(#nav-mount .bottom-nav) #modal-bg .modal{display:flex;flex-direction:column;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:hidden;padding-bottom:0}
+#modal-bg .modal-handle{flex:none;margin:8px auto 0;position:relative}#modal-bg .modal-handle::after{content:'';position:absolute;left:-40px;right:-40px;top:-8px;bottom:-8px}
+#modal-bg .log-gora{flex:none;display:flex;align-items:center;gap:6px;padding:4px 10px 8px 20px}
+#modal-bg .log-gora .modal-title{flex:1;min-width:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal-bg .log-data{flex:none;display:flex;align-items:center;border:1px solid rgba(255,255,255,0.1);border-radius:22px}
+#modal-bg .log-data button{width:36px;height:44px;padding:0;border:0;background:none;color:var(--fg);font-size:18px;cursor:pointer}
+#modal-bg #l-date-display{min-width:56px;text-align:center;font:500 13px/1 'DM Sans',sans-serif}
+#modal-bg .log-zamknij{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer}
+#modal-bg .modal-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 12px}
+#modal-bg .field{margin-bottom:12px}
+#modal-bg .field label{font-size:12px;letter-spacing:0.12em;margin-bottom:6px}
+#modal-bg #ocr-row{margin-bottom:12px}
+#modal-bg #ocr-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border:1px solid var(--accent);border-radius:14px;background:rgba(var(--accent-rgb),0.08);color:var(--fg);font:700 14px/1.25 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+#modal-bg #ocr-btn svg{flex:none;color:var(--accent)}#modal-bg #ocr-btn small{display:block;font:400 12px/1.3 'DM Sans',sans-serif;color:var(--muted)}
+#modal-bg #ocr-status{font-size:12px!important}#modal-bg #ocr-status:empty,#modal-bg #log-watch-slot:empty{display:none}
+#modal-bg .log-chipy{display:flex;flex-wrap:wrap;gap:4px 6px}
+#modal-bg .type-pill{position:relative;height:40px;padding:0 12px;font:500 13px/1 'DM Sans',sans-serif;letter-spacing:0}
+#modal-bg .type-pill::after{content:'';position:absolute;left:0;right:0;top:-2px;bottom:-2px}
+#modal-bg #log-form{gap:8px;align-items:end}#modal-bg #log-form .field{margin-bottom:6px}
+#modal-bg .log-tempo{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+#modal-bg .log-tempo label{font-size:13px}
+#modal-bg .log-tempo input{width:72px;height:44px;padding:0 8px;border:1px solid rgba(255,255,255,0.09);border-radius:12px;background:rgba(255,255,255,0.04);color:var(--accent);font:700 16px/1 'DM Sans',sans-serif;text-align:center;outline:none}
+#modal-bg .feel-btn{min-height:44px;padding:6px 4px}#modal-bg .feel-lbl{font-size:12px}
+#modal-bg .field textarea{min-height:56px;height:56px}
+#modal-bg .log-wiecej{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:0 2px;border:0;border-top:1px solid rgba(255,255,255,0.08);background:none;color:var(--fg);font:700 14px/1.2 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+#modal-bg .log-wiecej small{flex:1;min-width:0;font:400 12px/1.3 'DM Sans',sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal-bg .log-wiecej[aria-expanded="true"] small{visibility:hidden}#modal-bg .log-wiecej[aria-expanded="true"] span{transform:rotate(180deg)}
+#modal-bg #log-wiecej{padding-top:8px}
+#modal-bg .log-usun{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#e05050;font:500 14px/1 'DM Sans',sans-serif;cursor:pointer}
+#modal-bg .modal-footer{flex:none;padding:10px 20px calc(14px + env(safe-area-inset-bottom, 0px));border-top:1px solid rgba(255,255,255,0.08);background:var(--card2)}
+#modal-bg #save-btn{width:100%;min-height:52px}
 
 /* ── FADE ANIMATIONS ────────────────────────────────────────────────── */
 .fade-in{animation:fadeSlideUp 0.5s cubic-bezier(0.16,1,0.3,1) both;}
@@ -1898,29 +1934,49 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
   </div>
 </div>
 
-<div class="modal-bg" id="modal-bg" onclick="closeMBg(event)">
+<div class="modal-bg" id="modal-bg" onclick="closeMBg(event)" role="dialog" aria-modal="true" aria-labelledby="log-tytul">
+  <!-- blizna-490 (P1 jednego okna logowania, plansza przyjęta 3.12): „Skanuj” na górze, rodzaj bez emoji, dystans + czas z tempem liczonym samo,
+       samopoczucie, komentarz; reszta pod „Więcej”; „Zapisz” przyklejony; menu dolne schowane na czas okna. Pola i ich id bez zmian (saveLog, OCR, edycja). -->
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title">Zaloguj trening</div>
-    <div class="modal-sub" id="modal-sub">Dziś</div>
+    <div class="log-gora">
+      <div class="modal-title" id="log-tytul">Zaloguj trening</div>
+      <div class="log-data" role="group" aria-label="Data treningu">
+        <button type="button" onclick="shiftLogDate(-1)" aria-label="Dzień wcześniej">‹</button>
+        <span id="l-date-display" aria-live="polite"></span>
+        <button type="button" onclick="shiftLogDate(1)" aria-label="Dzień później">›</button>
+      </div>
+      <button type="button" class="log-zamknij" onclick="closeModal()" aria-label="Zamknij">×</button>
+    </div>
+    <div class="modal-sub" id="modal-sub" hidden>Dziś</div>
     <div class="modal-body">
 
-      <!-- TYP TRENINGU -->
+      <!-- SKANER TRENINGU -->
+      <div id="ocr-row">
+        <input type="file" id="ocr-file" accept="image/*" multiple style="display:none;">
+        <button type="button" id="ocr-btn" onclick="var f=document.getElementById('ocr-file');f.value='';f.click()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Skanuj trening<small>zdjęcie ekranu podsumowania (nie okrążeń)</small></span></button>
+        <div id="ocr-status" style="margin-top:8px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.04em;text-align:center;min-height:14px;"></div>
+      </div>
+
+      <!-- POŁĄCZ ZEGAREK (light) — tylko niepołączeni; wypełniany w mountLogWatchCta -->
+      <div id="log-watch-slot" style="margin-bottom:14px;"></div>
+
+      <!-- RODZAJ -->
       <div class="field">
-        <label>Typ treningu</label>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;" id="type-pills">
-          <button class="type-pill on" onclick="selType(this,'Spokojny')">🏃 Spokojny</button>
-          <button class="type-pill" onclick="selType(this,'Spacer')">🚶 Spacer</button>
-          <button class="type-pill" onclick="selType(this,'Interwały')">⚡ Interwały</button>
-          <button class="type-pill" onclick="selType(this,'Tempo')">🔥 Tempo</button>
-          <button class="type-pill" onclick="selType(this,'Wybieganie')">🛤️ Wybieganie</button>
-          <button class="type-pill" onclick="selType(this,'Regeneracja')">💚 Regeneracja</button>
-          <button class="type-pill" onclick="selType(this,'Wzmacniający')">💪 Wzmacniający</button>
-          <button class="type-pill" onclick="selType(this,'Start')">🏁 Start</button>
-          <button class="type-pill" onclick="selType(this,'Rower')">🚴 Rower</button>
-          <button class="type-pill" onclick="selType(this,'Pływanie')">🏊 Pływanie</button>
-          <button class="type-pill" onclick="selType(this,'Siłownia')">🏋️ Siłownia</button>
-          <button class="type-pill" onclick="selType(this,'Zastępczy')">🔄 Zastępczy</button>
+        <label>Rodzaj</label>
+        <div class="log-chipy" id="type-pills">
+          <button class="type-pill" onclick="selType(this,'Spokojny')">Spokojny</button>
+          <button class="type-pill" onclick="selType(this,'Spacer')">Spacer</button>
+          <button class="type-pill" onclick="selType(this,'Interwały')">Interwały</button>
+          <button class="type-pill" onclick="selType(this,'Tempo')">Tempo</button>
+          <button class="type-pill" onclick="selType(this,'Wybieganie')">Wybieganie</button>
+          <button class="type-pill" onclick="selType(this,'Regeneracja')">Regeneracja</button>
+          <button class="type-pill" onclick="selType(this,'Wzmacniający')">Wzmacniający</button>
+          <button class="type-pill" onclick="selType(this,'Start')">Start</button>
+          <button class="type-pill" onclick="selType(this,'Rower')">Rower</button>
+          <button class="type-pill" onclick="selType(this,'Pływanie')">Pływanie</button>
+          <button class="type-pill" onclick="selType(this,'Siłownia')">Siłownia</button>
+          <button class="type-pill" onclick="selType(this,'Zastępczy')">Zastępczy</button>
         </div>
       </div>
 
@@ -1955,59 +2011,12 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
         </div>
       </div>
 
-      <!-- SKANER TRENINGU -->
-      <div id="ocr-row" style="margin-bottom:14px;">
-        <input type="file" id="ocr-file" accept="image/*" multiple style="display:none;">
-        <button type="button" id="ocr-btn" onclick="var f=document.getElementById('ocr-file');f.value='';f.click()" style="width:100%;background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;border:none;border-radius:10px;padding:12px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:600;box-shadow:0 4px 12px rgba(139,92,246,0.35);"><img data-ic="icon-nut-camera.webp" style="width:15px;height:15px;vertical-align:-3px;margin-right:6px;" alt="">Skanuj trening</button>
-        <div style="margin-top:7px;font-family:'Inter',sans-serif;font-size:10px;line-height:1.55;color:rgba(255,255,255,0.55);text-align:center;">
-          <div><span style="color:#4ade80;font-weight:700;">✓</span> ekran <b style="color:rgba(255,255,255,0.8);">podsumowania</b> (czas · dystans · tętno)</div>
-          <div><span style="color:#f87171;font-weight:700;">✗</span> nie tabela okrążeń / międzyczasów</div>
-          <div style="opacity:0.8;margin-top:2px;">Zdjęcie zawsze się zapisze — pola uzupełnisz ręcznie jeśli trzeba.</div>
-        </div>
-        <div id="ocr-status" style="margin-top:8px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.04em;text-align:center;min-height:14px;"></div>
-      </div>
-
-      <!-- POŁĄCZ ZEGAREK (light) — tylko niepołączeni; wypełniany w mountLogWatchCta -->
-      <div id="log-watch-slot" style="margin-bottom:14px;"></div>
-
       <!-- DYSTANS + CZAS -->
       <div class="f-row" id="log-form">
         <div class="field"><label>Dystans (km)</label><input type="number" id="l-dist" placeholder="10.0" step="0.1" inputmode="decimal" oninput="calcBothAuto();uwagaCzasu('l-time','l-time-uwaga','l-dist',false)"></div>
-        <div class="field"><label>Czas (np. 1:05:00) <span id="time-auto" style="color:var(--accent);font-size:9px;margin-left:4px;"></span></label><input type="text" id="l-time" placeholder="1:05:00" maxlength="8" oninput="autoColonTime(this);calcPaceAuto();calcKcalAuto();uwagaCzasu('l-time','l-time-uwaga','l-dist',false)" inputmode="numeric"><div id="l-time-uwaga" role="status" hidden style="font-size:11px;line-height:1.35;margin-top:4px;"></div></div>
+        <div class="field"><label>Czas <span id="time-auto" style="color:var(--accent);font-size:9px;margin-left:4px;"></span></label><input type="text" id="l-time" placeholder="1:05:00" maxlength="8" oninput="autoColonTime(this);calcPaceAuto();calcKcalAuto();uwagaCzasu('l-time','l-time-uwaga','l-dist',false)" inputmode="numeric"><div id="l-time-uwaga" role="status" hidden style="font-size:11px;line-height:1.35;margin-top:4px;"></div></div>
       </div>
-
-      <!-- DATA LOGU -->
-      <div class="field" style="margin-bottom:10px;">
-        <label style="display:flex;align-items:center;justify-content:space-between;">
-          <span>Data treningu</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button type="button" onclick="shiftLogDate(-1)" style="background:var(--card2);border:1px solid var(--border);color:var(--fg);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">‹</button>
-            <span id="l-date-display" style="font-family:DM Mono,monospace;font-size:11px;color:var(--accent);min-width:80px;text-align:center;"></span>
-            <button type="button" onclick="shiftLogDate(1)" style="background:var(--card2);border:1px solid var(--border);color:var(--fg);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">›</button>
-          </div>
-        </label>
-      </div>
-
-      <!-- TEMPO + TĘTNO -->
-      <div class="f-row">
-        <div class="field"><label>Tempo /km <span id="pace-auto" style="color:var(--accent);font-size:9px;margin-left:4px;"></span></label><input type="text" id="l-pace" placeholder="5:30" maxlength="5" oninput="autoColonPace(this);calcTimeAuto()"></div>
-        <div class="field"><label>Tętno (bpm)</label><input type="number" id="l-hr" placeholder="145" inputmode="numeric"></div>
-      </div>
-
-      <!-- PRZEWYŻSZENIE -->
-      <div class="f-row">
-        <div class="field"><label>Przewyższenie (m) <span style="font-size:9px;color:#3db870;">▲</span></label><input type="number" id="l-elevation" placeholder="120" inputmode="numeric" min="0"></div>
-        <div class="field"></div>
-      </div>
-
-      <!-- KALORIE — opcjonalne, auto-suggest z MET pokazany jako podpis w label -->
-      <div style="margin-bottom:10px;">
-        <label style="display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--fg2);font-family:'DM Mono',monospace;margin-bottom:4px;">
-          <span>🔥 Kalorie spalone</span>
-          <span id="l-kcal-suggest" style="color:var(--accent);font-size:9px;letter-spacing:0;text-transform:none;font-family:'Inter',sans-serif;font-style:italic;"></span>
-        </label>
-        <input type="number" id="l-calories" min="0" max="10000" placeholder="opcjonalnie — auto z MET jeśli puste" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-family:'DM Mono',monospace;font-size:14px;outline:none;">
-      </div>
+      <div class="log-tempo"><label for="l-pace">tempo</label><input type="text" id="l-pace" placeholder="5:30" maxlength="5" oninput="autoColonPace(this);calcTimeAuto()"><span>/km · liczone samo</span><span id="pace-auto" hidden></span></div>
 
       <!-- SAMOPOCZUCIE -->
       <div class="field">
@@ -2022,7 +2031,23 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
       </div>
 
       <!-- KOMENTARZ -->
-      <div class="field"><label>Komentarz dla trenera</label><textarea id="l-comment" placeholder="Jak poszło? Co czułeś?"></textarea></div>
+      <div class="field"><label for="l-comment">Komentarz dla trenera</label><textarea id="l-comment" placeholder="Jak poszło? Co czułeś?"></textarea></div>
+
+      <button type="button" class="log-wiecej" id="log-wiecej-btn" aria-expanded="false" aria-controls="log-wiecej" onclick="_logWiecej(this.getAttribute('aria-expanded') !== 'true')">Więcej<small>tętno, przewyższenie, kalorie, link, zdjęcie</small><span aria-hidden="true">▾</span></button>
+      <div id="log-wiecej" hidden>
+      <div class="f-row">
+        <div class="field"><label>Tętno (bpm)</label><input type="number" id="l-hr" placeholder="145" inputmode="numeric"></div>
+        <div class="field"><label>Przewyższenie (m) <span style="font-size:9px;color:#3db870;">▲</span></label><input type="number" id="l-elevation" placeholder="120" inputmode="numeric" min="0"></div>
+      </div>
+
+      <!-- KALORIE — opcjonalne, auto-suggest z MET pokazany jako podpis w label -->
+      <div style="margin-bottom:10px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--fg2);font-family:'DM Mono',monospace;margin-bottom:4px;">
+          <span>🔥 Kalorie spalone</span>
+          <span id="l-kcal-suggest" style="color:var(--accent);font-size:9px;letter-spacing:0;text-transform:none;font-family:'Inter',sans-serif;font-style:italic;"></span>
+        </label>
+        <input type="number" id="l-calories" min="0" max="10000" placeholder="opcjonalnie — auto z MET jeśli puste" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-family:'DM Mono',monospace;font-size:14px;outline:none;">
+      </div>
 
       <!-- STRAVA LINK -->
       <div class="field"><label>Link Strava / Garmin (opcjonalnie)</label><input type="url" id="l-strava" placeholder="https://strava.com/activities/..."></div>
@@ -2039,11 +2064,11 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
         <div id="file-preview-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
       </div>
 
+      </div>
+      <button type="button" class="log-usun" id="delete-log-btn" style="display:none;" onclick="deleteLogFromModal()">Usuń wpis</button>
     </div>
-    <div class="modal-footer" style="display:flex;gap:8px;">
-      <button class="btn" style="background:var(--card2);color:var(--muted);border:1px solid var(--border);width:auto;padding:12px 20px;" onclick="closeModal()">← Wstecz</button>
-      <button class="btn" id="delete-log-btn" style="background:rgba(224,80,80,0.12);border:1px solid rgba(224,80,80,0.35);color:#e05050;width:auto;padding:12px 16px;display:none;" onclick="deleteLogFromModal()"><img data-ic="icon-radio-trash.webp" style="width:15px;height:15px;vertical-align:-3px;margin-right:6px;" alt="">Usuń</button>
-      <button class="btn btn-primary" style="flex:1;" id="save-btn" onclick="saveLog()">Zapisz log →</button>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="save-btn" onclick="saveLog()">Zapisz log →</button>
     </div>
   </div>
 </div>
@@ -2484,7 +2509,7 @@ async function openModal() {
   setTimeout(_updateLogDateDisplay, 50);
   document.getElementById('modal-sub').textContent = new Date().toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
   _updateLogDateDisplay();
-  document.getElementById('modal-bg').classList.add('open');
+  _logOtworz();   // blizna-490: okno jako warstwa (wstecz zamyka)
   mountLogWatchCta();   // light CTA 'Połącz zegarek' — tylko niepołączeni
 
   // Reset pól przed prefillowaniem (jak w openModalForDate)
@@ -2567,7 +2592,7 @@ function openModalForDate(dateStr, e) {
   const [y,m,d] = dateStr.split('-').map(Number);
   const date = new Date(y, m-1, d);
   document.getElementById('modal-sub').textContent = date.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('modal-bg').classList.add('open');
+  _logOtworz();   // blizna-490: okno jako warstwa (wstecz zamyka)
   mountLogWatchCta();   // light CTA 'Połącz zegarek' — tylko niepołączeni
 
   // Reset pól przed prefillowaniem
@@ -2661,7 +2686,19 @@ async function _prefillLogFromDate(dateStr) {
     try { calcPaceAuto(); } catch(e) {}
   }
 }
+/* blizna-490: okno logowania to warstwa window.bmWarstwa (sb.js, blizna-447 — jak szczegół treningu i lista braw): systemowe „wstecz” zamyka okno
+   zamiast wychodzić ze strony; ×, tło, Escape, gest w dół, zapis i usunięcie idą przez closeModal → funkcję zwróconą z warstwy, która cofa swój wpis
+   historii (nic po oknie w historii nie zostaje), a popstate woła _logZamknij — tę samą drogę co „wstecz”. Bez bmWarstwa: zamknięcie jak dotąd. */
+var _logWarstwa = null;
+function _logOtworz() {
+  document.getElementById('modal-bg').classList.add('open');
+  if (!_logWarstwa && window.bmWarstwa && typeof window.bmWarstwa.otworz === 'function') _logWarstwa = window.bmWarstwa.otworz(function () { _logWarstwa = null; _logZamknij(); });
+}
 function closeModal(){
+  if (_logWarstwa) { var z = _logWarstwa; _logWarstwa = null; z(); return; }
+  _logZamknij();
+}
+function _logZamknij(){
   document.getElementById('modal-bg').classList.remove('open');
   // Reset timera
   if (window._timerRunning) stopTimer();
@@ -2678,8 +2715,29 @@ function closeModal(){
   // Ukryj button Usuń (tryb nowy log)
   const delBtn = document.getElementById('delete-log-btn');
   if (delBtn) delBtn.style.display = 'none';
+  _logWiecej(false);   // blizna-490: „Więcej” zwinięte przy następnym otwarciu
 }
 function closeMBg(e){if(e.target===document.getElementById('modal-bg'))closeModal();}
+/* blizna-490: „Więcej” w oknie logowania (tętno, przewyższenie, kalorie, link, zdjęcie). Pola są w DOM zawsze (saveLog czyta je po id), schowane tylko wizualnie. */
+function _logWiecej(otworz) {
+  var p = document.getElementById('log-wiecej'), b = document.getElementById('log-wiecej-btn');
+  if (!p || !b) return;
+  p.hidden = !otworz; b.setAttribute('aria-expanded', otworz ? 'true' : 'false');
+}
+window._logWiecej = _logWiecej;
+/* blizna-490: gest w dół — przeciągnięcie uchwytu albo nagłówka okna o > 90 px zamyka je (closeModal → warstwa); mniej = okno wraca na miejsce. */
+(function () {
+  var bg = document.getElementById('modal-bg'), m = bg && bg.querySelector('.modal'); if (!m) return;
+  var y0 = null, dy = 0;
+  var start = function (e) { if (!e.touches || e.touches.length !== 1) return; y0 = e.touches[0].clientY; dy = 0; m.style.transition = 'none'; };
+  var ruch = function (e) { if (y0 === null || !e.touches || !e.touches.length) return; dy = Math.max(0, e.touches[0].clientY - y0); m.style.transform = dy ? 'translateY(' + dy + 'px)' : ''; };
+  var koniec = function () { if (y0 === null) return; y0 = null; m.style.transition = ''; m.style.transform = ''; var zamknij = dy > 90; dy = 0; if (zamknij) closeModal(); };
+  [bg.querySelector('.modal-handle'), bg.querySelector('.log-gora')].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', ruch, { passive: true });
+    el.addEventListener('touchend', koniec); el.addEventListener('touchcancel', koniec);
+  });
+})();
 function selFeel(el,t){
   document.querySelectorAll('.feel-btn').forEach(b=>b.className='feel-btn');
   el.classList.add('sel-'+t);feel=t;
@@ -2825,6 +2883,7 @@ window._ocrSetup = function() {
           filled++;
         }
       }
+      if (ocrFields.some(function (id) { return id === 'l-hr' || id === 'l-elevation' || id === 'l-calories'; })) _logWiecej(true);   // blizna-490: skan wypełnił pola spod „Więcej” — pokaż je
 
       // Parse activity_date z OCR + ewentualny auto-shift _logDate (cap 7 dni wstecz)
       let _ocrDateInfo = '';
@@ -9124,12 +9183,13 @@ function editLog(idx) {
   // Pokaż button Usuń (tryb edycji)
   const delBtn = document.getElementById('delete-log-btn');
   if (delBtn) delBtn.style.display = '';
+  _logWiecej(!!(l.heart_rate || l.elevation_gain || l.calories || l.strava_link || (window._existingAttachments || []).length));   // blizna-490: wpis z tymi polami — widać je od razu
   const _ws = document.getElementById('log-watch-slot'); if (_ws) _ws.innerHTML = '';   // brak CTA zegarka w edycji loga
   // Panel karty (własne tło + Udostępnij) — komponent współdzielony z kalendarzem, sb.js.
   // mozeEdytowac zawsze true: w zawodnik.html _athleteId to ZAWSZE zalogowany,
   // więc otwarty log jest z definicji własny.
   if (window.SHARECARD) SHARECARD.mount('log-watch-slot', l, { mozeEdytowac: true });
-  document.getElementById('modal-bg').classList.add('open');
+  _logOtworz();   // blizna-490: okno jako warstwa (wstecz zamyka)
 }
 
 
