@@ -75,7 +75,7 @@ test('(5) V2, start poza niedzielą: niepełny tydzień startowy dokłada jeden 
 test('(6) V2: tygodnie lżejsze nie dostają drugiego akcentu; reszta planu (dni, rodzaje) w tygodniach przed pierwszym lżejszym jak w V1', () => {
   for (const [id, p] of Object.entries(PROFILE)) {
     const v1 = ulozOk(p), v2 = ulozOk(p, 'v2');
-    const pierwsze = (r) => r.treningi.filter((t) => t.workout_type && t.week_number <= 3).map((t) => [t.date, t.workout_type, t.target_distance_km]);
+    const pierwsze = (r) => r.treningi.filter((t) => t.workout_type && t.week_number <= 3).map((t) => [t.date, t.workout_type]);   /* paczka 3b zmienia km wybiegania, więc dni i rodzaje */
     assert.equal(JSON.stringify(pierwsze(v2)), JSON.stringify(pierwsze(v1)), id);
     const b2 = v2.meta.tygodnie - v2.meta.taperTygodni;
     for (const i of G.V2.lzejszeTygodnie(b2)) {

@@ -116,9 +116,9 @@ test('(5) V2, cel ambitny: gdy cel wymaga więcej niż suma kroków, plan NIE ś
   for (const id of ['E', 'F', 'D']) { assert.equal(r[id].celAmbitny, null, id); assert.equal(r[id].krokS, 0, id); assert.equal(r[id].lukaFormaCel_s, 0, id); }
 });
 
-test('(6) V2 nie dotyka początku planu: pierwsze 3 tygodnie (przed pierwszym lżejszym) mają te same dni, rodzaje i kilometry co V1 (paczka 1: tylko tempa; paczka 2 zmienia lżejsze i odpuszczenie, dalej)', () => {
+test('(6) V2 nie dotyka początku planu: pierwsze 3 tygodnie (przed pierwszym lżejszym) mają te same dni i rodzaje co V1 (paczka 1: tylko tempa; paczka 2 zmienia lżejsze i odpuszczenie, dalej)', () => {
   for (const [id, p] of Object.entries(PROFILE)) {
-    const pierwsze = (r) => pole(r).filter((t) => t.week_number <= 3).map((t) => [t.date || t.data, t.workout_type, t.target_distance_km]);
+    const pierwsze = (r) => pole(r).filter((t) => t.week_number <= 3).map((t) => [t.date || t.data, t.workout_type]);   /* paczka 3b zmienia km wybiegania od 1. tygodnia, więc dni i rodzaje */
     const a = pierwsze(ulozOk(p, 'v1')), b = pierwsze(ulozOk(p, 'v2'));
     assert.ok(a.length > 6, id);
     assert.equal(JSON.stringify(b), JSON.stringify(a), id);

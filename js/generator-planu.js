@@ -832,6 +832,21 @@
     if (nrTyg <= f.baza) return 'baza';
     return nrTyg <= f.baza + f.budowanie ? 'budowanie' : 'specyficzna';
   }
+  /* ── METODYKA V2: WYBIEGANIE (blizna-499, 4.12.2026; decyzje Filipa 2.12 23:25, 3.12 00:50, 4.12) ───────────────
+     Udział wybiegania w tygodniu: półmaraton i maraton 45%, 5 i 10 km 35% (V1: 30/33/36/40%). Limit PODWÓJNY, liczony ze spokojnego tempa V2:
+     maraton min(3 h, 32 km), półmaraton min(2 h, 22 km), 5 i 10 km min(1 h 45 min, 24 km) (V1: sufit z bazy, podłoga 14/18/22/34 km). Limit tylko UCINA
+     od góry: w tygodniu o małej objętości wybieganie zostaje przy udziale (km = min(udział × tydzień, limit)), a kilometry ucięte przez limit
+     dostaje reszta tygodnia (spokojne), nie giną. Sufit udziału (40% tygodnia w V1) w V2 dla półmaratonu i maratonu = 45%. Bramka „za krótkie
+     wybieganie” w V2 wymaga min(55% dystansu, limit): limit nie może sam robić odmowy (maraton przy spokojnym 8:00/km ma limit 22,5 km < 23,2 km). */
+  var V2_UDZIAL_WYBIEGANIA = { '5k': 0.35, '10k': 0.35, half: 0.45, marathon: 0.45 };
+  var V2_LIMIT_WYBIEGANIA = { '5k': [105, 24], '10k': [105, 24], half: [120, 22], marathon: [180, 32] };   // [minuty, km]
+  function udzialWybiegania(k) { return k.metodyka === 'v2' ? V2_UDZIAL_WYBIEGANIA[k.dystansKlucz] : k.d.udzialDlugiego; }
+  function maxUdzialWybiegania(k) { return k.metodyka === 'v2' ? Math.max(MAX_UDZIAL_DLUGIEGO, V2_UDZIAL_WYBIEGANIA[k.dystansKlucz]) : MAX_UDZIAL_DLUGIEGO; }
+  function sufitDlugiegoPlanu(k) {
+    if (k.metodyka !== 'v2') return sufitWybiegania(k.d, k.obecna);
+    var l = V2_LIMIT_WYBIEGANIA[k.dystansKlucz];
+    return Math.floor(Math.min(l[1], l[0] * 60 / tempoPlanu(k, 'E', 1)) / KROK_KM) * KROK_KM;   /* w dół do siatki 0,5 km: zaokrąglone wybieganie nie przekracza limitu */
+  }
   var V2_REG_MIN_POWYZEJ_E_S = 20;      // regeneracja co najmniej tyle s/km wolniej niż wolny koniec spokojnego
   var V2_KROK_MAX_S = 4;                // największy krok tempa akcentów na tydzień lżejszy
   function v2Srodek(strefa) { return (V2_MNOZNIKI[strefa][0] + V2_MNOZNIKI[strefa][1]) / 2; }
@@ -1890,7 +1905,7 @@
        tydzień. Liczony raz, bo używają go cztery miejsca niżej (kotwica,
        Regeneracja, wykrycie `przySuficie`, ratunek DLUGIE_NAD_SPOKOJNYM)
        i rozjazd między nimi byłby niewidoczny. */
-    var _sufitDlugie = sufitWybiegania(k.d, k.obecna);
+    var _sufitDlugie = sufitDlugiegoPlanu(k);
     for (i = 0; i < typy.length; i++) {
       /* ⚠️ PODŁOGA DOTYCZY WYBIEGANIA, NIE KAŻDEJ JEDNOSTKI — i to rozróżnienie
          jest sednem zarzutu, nie szczegółem.
@@ -1926,7 +1941,7 @@
          ⚠️ NIE NAPRAWIAM TEGO PRZY OKAZJI: kolejność „podłoga → sufit udziału →
          domknięcie sumy" jest opisana niżej jako świadoma, więc zmiana wymaga
          decyzji, która z trzech reguł ustępuje. Zapisane jako zaległość. */
-      if (typy[i] === 'Wybieganie')        { km[i] = Math.min(Math.max(k.d.udzialDlugiego * kmTyg, MIN_WYBIEGANIA_KM), _sufitDlugie); zajete += km[i]; }
+      if (typy[i] === 'Wybieganie')        { km[i] = Math.min(Math.max(udzialWybiegania(k) * kmTyg, MIN_WYBIEGANIA_KM), _sufitDlugie); zajete += km[i]; }
       else if (typy[i] === 'Regeneracja')  { km[i] = Math.min(0.10 * kmTyg, _sufitDlugie); zajete += km[i]; }
       else if (typy[i] === 'Tempo' || typy[i] === 'Interwały') {
         var j = jednostkaJakosci(typy[i], 0.20 * kmTyg, k.p10, k.obecna, k, nrTyg);
@@ -1967,7 +1982,7 @@
        „Najdłuższa jednostka tygodnia" i przy 3 dniach bywa teraz remisem —
        jeśli to ma wrócić, wraca razem z opisem, nie samo. */
     if (idxDlugie >= 0 && spokojne.length) {
-      var sufitUdzialu = MAX_UDZIAL_DLUGIEGO * kmTyg;
+      var sufitUdzialu = maxUdzialWybiegania(k) * kmTyg;
       if (km[idxDlugie] > sufitUdzialu + 0.001) {
         naSpokojny = (reszta + km[idxDlugie] - sufitUdzialu) / spokojne.length;
         km[idxDlugie] = sufitUdzialu;
@@ -2001,7 +2016,7 @@
       for (var krok40 = 0; krok40 < 8; krok40++) {
         var sumaTyg = 0;
         for (i = 0; i < km.length; i++) sumaTyg += km[i] || 0;
-        var sufitDost = MAX_UDZIAL_DLUGIEGO * sumaTyg;
+        var sufitDost = maxUdzialWybiegania(k) * sumaTyg;
         if (km[idxDlugie] <= sufitDost + 0.001) break;
         var oddaje = km[idxDlugie] - sufitDost;
         km[idxDlugie] = sufitDost;
@@ -2312,6 +2327,13 @@
       return w.workout_type === 'Wybieganie' ? Math.max(m, w.target_distance_km || 0) : m;
     }, 0);
     var progDlugiego = k.d.minDlugieProc * k.d.km;
+    /* blizna-499 (decyzja Filipa 4.12): limit czasu NIE robi odmowy, ale mała objętość dalej tak. Rozdział:
+       (a) limit < 55% dystansu, a wybieganie z udziału × szczytowa objętość tygodnia dosięgłoby 55% bez limitu czasu → przyjmujemy, wymóg = limit;
+       (b) nawet bez limitu czasu udział × szczyt nie sięga 55% (za mała objętość) → odmowa jak w V1, ten sam kod i wymóg 55%. */
+    if (k.metodyka === 'v2') {
+      var limitDlugiego = Math.floor(sufitDlugiegoPlanu(k) / KROK_KM) * KROK_KM;
+      if (limitDlugiego < progDlugiego && udzialWybiegania(k) * Math.max.apply(null, objetosci) >= progDlugiego - 1e-9) progDlugiego = limitDlugiego;
+    }
     /* ⚠️ PORÓWNANIE IDZIE PO SIATCE, W GÓRĘ — nie przez poluzowanie progu.
        Wybieganie jest już zaokrąglone do 0,5 km, a próg (0,55 × 42,195 = 23,207)
        na siatce nie istnieje. Pierwsza WYRAŻALNA długość, która go osiąga, to
@@ -2338,7 +2360,7 @@
        odpowiedzia — wlasciwa jest zgoda POWIEDZIANA WPROST. Nota ponizej
        (`zalozenia`) mowi liczbe, ktorej brakuje, zamiast ukrywac ja za odmowa. */
     if (!k.bolPoziom && najdluzsze < Math.ceil(progDlugiego / KROK_KM) * KROK_KM - 0.001) {
-      var potrzebnyPeak = progDlugiego / k.d.udzialDlugiego;
+      var potrzebnyPeak = progDlugiego / udzialWybiegania(k);
       /* ⚠️ TEN SAM MNOŻNIK I TEN SAM `tygodnie`, CO PRZY LICZENIU SZCZYTU —
          inaczej komunikat podałby bazę wyższą, niż silnik naprawdę wymaga przy
          tym horyzoncie, i wysłał człowieka budować kilometry, których nie
@@ -2536,7 +2558,7 @@
                'po zgłoszeniu bólu — ten plan ma Cię przeprowadzić przez kontuzję, nie do mety.']
             : [])).concat(
           szczytTyg < Math.max.apply(null, objetosci) * 0.95
-            ? ['Sufity jednostek (wybieganie do ' + doKroku(sufitWybiegania(k.d, k.obecna)) + ' km, akcent do ' +
+            ? ['Sufity jednostek (wybieganie do ' + doKroku(sufitDlugiegoPlanu(k)) + ' km, akcent do ' +
                sufitPracyAkcentu(k.obecna, k.p10) + ' km pracy, czyli ' + MAX_TEMPO_MIN + ' min w tempie progowym' +
                ') nie pozwalają rozłożyć pełnej objętości na ' + dni + ' dni — plan zadaje ' +
                Math.round(szczytTyg) + ' km/tydz w szczycie zamiast ' + Math.round(Math.max.apply(null, objetosci)) + '.']
@@ -3004,7 +3026,7 @@
   // ── EKSPORT ────────────────────────────────────────────────────────────────
   var API = {
     uloz: uloz,
-    V2: { FAZY_UDZIALY: V2_FAZY_UDZIALY, MIN_TYG_Z_BAZA: V2_MIN_TYG_Z_BAZA, fazy: v2Fazy, ZRZUT: V2_ZRZUT, ODPUSZCZENIE: V2_ODPUSZCZENIE, lzejszeTygodnie: v2LzejszeTygodnie, MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
+    V2: { UDZIAL_WYBIEGANIA: V2_UDZIAL_WYBIEGANIA, LIMIT_WYBIEGANIA: V2_LIMIT_WYBIEGANIA, sufitWybiegania: sufitDlugiegoPlanu, FAZY_UDZIALY: V2_FAZY_UDZIALY, MIN_TYG_Z_BAZA: V2_MIN_TYG_Z_BAZA, fazy: v2Fazy, ZRZUT: V2_ZRZUT, ODPUSZCZENIE: V2_ODPUSZCZENIE, lzejszeTygodnie: v2LzejszeTygodnie, MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
     oceniAdaptacje: oceniAdaptacje,
     STREFY: STREFY,
     DYSTANSE: DYSTANSE,
