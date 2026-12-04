@@ -19,7 +19,7 @@
 <!-- build: 2026-05-18-coach-picker -->
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
@@ -232,6 +232,21 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 .pb-zawody button,.pb-pusty button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),0.5);background:rgba(var(--accent-rgb),0.1);color:var(--accent);font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
 /* posty w stylu Facebooka schowane (blizna-498, decyzja Filipa 4.12): kod (openAddPost, submitPost, editPost, loadPosts) zostaje, tabele bez zmian; wrócą po zdjęciu tej reguły i window._postyWidoczne = true */
 #feed-tabs,#add-post-btn{display:none!important;}
+/* ── PROFIL B paczka 4 (blizna-500): karta treningu ── */
+.pb-k{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background:#14141a;cursor:pointer;}
+.pb-k-scena{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;}
+.pb-k-tr{position:absolute;left:0;right:0;top:0;height:90px;display:flex;align-items:center;justify-content:center;z-index:1;}
+.pb-k .dn-trasa{display:block;width:76px;height:76px;background:transparent;}
+.pb-k .dn-trasa svg{display:block;width:100%;height:100%;}
+.pb-k .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+.pb-k img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13;}
+.pb-k-tresc{position:relative;z-index:1;padding:10px 14px 12px;}
+.pb-k-wiersz{display:flex;align-items:center;gap:10px;}
+.pb-k-txt{flex:1;min-width:0;}
+.pb-k-tyt{font:700 15px/1.25 'DM Sans',sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pb-k-pod{font:500 12px/1.3 'DM Sans',sans-serif;color:rgba(255,255,255,0.7);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pb-k-km{flex:none;font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9);}
+.pb-k-km small{font:500 12px 'DM Sans',sans-serif;color:rgba(255,255,255,0.6);margin-left:3px;}
 .post-actions{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:5;}
 .post-act-btn{background:rgba(0,0,0,0.6);border:none;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);}
 .post-act-btn:hover{background:var(--accent);}
@@ -1956,7 +1971,7 @@ async function loadPosts() {
       .limit(50),
     _canSeeFull
       ? sb.from('training_logs')
-          .select('id,training_type,distance_km,pace,feel,comment,logged_at,attachment_url')
+          .select('id,training_type,distance_km,pace,feel,comment,logged_at,attachment_url,source')
           .eq('athlete_id', _targetId)
           .not('training_type', 'like', '__badge__%')
           .order('logged_at', { ascending: false })   /* blizna-472: wszystkie treningi; zdjęcie i komentarz pokazują się, gdy są */
@@ -1978,6 +1993,7 @@ async function loadPosts() {
     return !(l.training_type && (''+l.training_type).startsWith('__badge__'));
   });
 
+  if (_canSeeFull) await _pobierzTrasyLogow(logs);   /* blizna-500: linia trasy w tle karty (właściciel i trener) */
   // Wymieszaj chronologicznie
   let items = [];
   if (_feedFilter === 'all' || _feedFilter === 'posts') {
@@ -2049,6 +2065,33 @@ function _renderPostItem(p, idx) {
   return '';
 }
 
+/* blizna-500 (Profil B paczka 4): karta treningu na profilu.
+   Tło: linia trasy z zegarka (tylko właściciel i trener, window._profTrasy: log_id → kształt), inaczej scena pory roku z katalogu 491 (BM_SCENY).
+   Tytuł: nazwa aktywności z zegarka (source = intervals; w komentarzu tej samej treści, więc cytat nie dubluje tytułu), inaczej rodzaj treningu.
+   Jedna ikona rodzaju (BM_DZIS.ilustracjaRodzaju 44 px, ta sama co w Kalendarzu B), dystans z jednostką „km”. Obcy nie dostaje komentarza (widok go nie oddaje). */
+function _kartaTytul(l, type) {
+  const zZegarka = l.source === 'intervals' && typeof l.comment === 'string' && l.comment.trim();
+  if (!zZegarka) return { tytul: type, notatka: l.comment ? String(l.comment) : '' };
+  const linie = l.comment.trim().split(/\r?\n/).map(function(x) { return x.trim(); }).filter(Boolean);
+  return { tytul: linie[0].slice(0, 80), notatka: linie.slice(1).join(' ') };
+}
+function _kartaTlo(l, type) {
+  const k = window._profTrasy && window._profTrasy[l.id];
+  const B = window.BM_DZIS;
+  const tr = (k && B && typeof B.trasaMini === 'function') ? B.trasaMini(k) : '';
+  if (tr) return '<div class="pb-k-tr">' + tr + '</div>';
+  const d = l.logged_at ? new Date(l.logged_at) : null;
+  if (!d || isNaN(d) || !window.BM_SCENY || typeof window.BM_SCENY.wybierz !== 'function') return '';
+  const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const sc = window.BM_SCENY.wybierz(ds, type);
+  if (!sc) return '';
+  return '<img class="pb-k-scena" src="' + escAttr(sc.src) + '" srcset="' + escAttr(sc.srcset) + '" sizes="(max-width:480px) 100vw, 480px" alt="" loading="lazy" decoding="async">';
+}
+function _kartaIkona(l, type) {
+  const B = window.BM_DZIS;
+  if (!B || typeof B.ilustracjaRodzaju !== 'function' || typeof B.wariantWpisu !== 'function') return '';
+  try { return B.ilustracjaRodzaju(type, B.wariantWpisu({ id: l.id, training_type: type }), 44); } catch (e) { return ''; }
+}
 function _renderTrainingItem(l, idx) {
   // Bezpiecznik: nigdy nie renderuj wpisów odznak (gdyby przeszły mimo filtra w query)
   if (l && l.training_type && (''+l.training_type).startsWith('__badge__')) return '';
@@ -2057,40 +2100,26 @@ function _renderTrainingItem(l, idx) {
   const dist = l.distance_km ? parseFloat(l.distance_km).toFixed(1) : '';
   const _logDate = l.logged_at ? new Date(l.logged_at) : null;
   const dateStr = (_logDate && !isNaN(_logDate)) ? _logDate.toLocaleDateString('pl-PL',{day:'numeric',month:'short'}) : '';
-  // Tło z run1-77 — varied per index
-  const bgImg = _runImgs[(idx||0) % _runImgs.length];
-  // Screen z treningu (jeśli jest)
+  const t = _kartaTytul(l, type);
   const urls = (l.attachment_url||'').split(',').filter(function(u){return u && u.trim();});
   const screenImg = urls[0] || '';
-
-  // feel emoji
   const feelEmoji = window.feelSvg(l.feel, 20);   /* SSOT: window.feelSvg (sb.js). Brak oceny -> pusty napis. */
+  const pod = [t.tytul !== type ? '<span style="color:' + col + ';">' + escHtml(type) + '</span>' : '', dateStr, l.pace ? escHtml(l.pace) + ' /km' : ''].filter(Boolean).join(' · ');
 
-  let html = '<div onclick="_openTrainingDetail(\''+l.id+'\')" style="position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background-image:url('+escAttr(bgImg)+');background-size:cover;background-position:center 25%;cursor:pointer;">';
-  // Gradient
+  let html = '<div class="pb-k" onclick="_openTrainingDetail(\''+l.id+'\')">';
+  html += _kartaTlo(l, type);
   html += '<div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,5,12,0) 0%,rgba(7,5,12,0.45) 40%,rgba(7,5,12,0.97) 100%);pointer-events:none;"></div>';
-  // Spacer 90px (jak w społeczności)
   html += '<div style="height:90px;"></div>';
-  // Content
-  html += '<div style="position:relative;z-index:1;padding:10px 14px 12px;">';
-  // Top row: type + date
-  html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">'
-    +'<span style="font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:'+col+';font-family:DM Mono,monospace;background:rgba(0,0,0,0.55);padding:3px 7px;border-radius:6px;border:1px solid '+col+'55;">'+escHtml(type)+'</span>'
-    +'<span style="font-size:9px;color:rgba(255,255,255,0.55);font-family:DM Mono,monospace;">'+dateStr+'</span>'
-    +(feelEmoji?'<div style="margin-left:auto;">'+feelEmoji+'</div>':'')
-    +'</div>';
-  // Stats
-  if (dist) {
-    html += '<div style="display:flex;gap:10px;align-items:baseline;margin-bottom:3px;">'
-      +'<span style="font-family:Bebas Neue,sans-serif;font-size:24px;line-height:1;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9);">'+dist+'<span style="font-size:9px;color:rgba(255,255,255,0.55);font-family:DM Mono,monospace;margin-left:2px;">KM</span></span>'
-      +(l.pace?'<span style="font-family:Bebas Neue,sans-serif;font-size:18px;line-height:1;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9);">'+escHtml(l.pace)+'<span style="font-size:9px;color:rgba(255,255,255,0.55);font-family:DM Mono,monospace;margin-left:2px;">/KM</span></span>':'')
-      +'</div>';
+  html += '<div class="pb-k-tresc">';
+  html += '<div class="pb-k-wiersz">'
+    + _kartaIkona(l, type)
+    + '<div class="pb-k-txt"><div class="pb-k-tyt">' + escHtml(t.tytul) + '</div><div class="pb-k-pod">' + pod + '</div></div>'
+    + (dist ? '<div class="pb-k-km">' + dist + '<small>km</small></div>' : '')
+    + (feelEmoji ? '<div style="flex:none;">' + feelEmoji + '</div>' : '')
+    + '</div>';
+  if (t.notatka) {
+    html += '<div style="font-size:11px;color:rgba(255,255,255,0.85);font-style:italic;margin-top:6px;line-height:1.5;">"'+escHtml(t.notatka)+'"</div>';
   }
-  // Comment
-  if (l.comment) {
-    html += '<div style="font-size:11px;color:rgba(255,255,255,0.85);font-style:italic;margin-top:4px;line-height:1.5;">"'+escHtml(l.comment)+'"</div>';
-  }
-  // Screen miniaturka (jeśli jest screen z treningu)
   if (screenImg) {
     // v6.8 W2 Step 2a: DUAL MODE — legacy https przez safeUrlAttr, PATH przez data-sp
     const _spAttrs = window._spImgSrc(screenImg);
@@ -2102,6 +2131,21 @@ function _renderTrainingItem(l, idx) {
   }
   html += '</div></div>';
   return html;
+}
+
+/* blizna-500: kształty tras dla listy (jedno zapytanie na listę, tylko właściciel i trener — RLS trasy_odczyt_wlasciciel_trener; obcy nie pyta wcale).
+   Błąd, offline albo brak trasy = scena pory roku po cichu. */
+async function _pobierzTrasyLogow(logs) {
+  window._profTrasy = window._profTrasy || {};
+  const ids = (logs || []).filter(function(l) { return l && l.id && l.source === 'intervals' && !(l.id in window._profTrasy); }).map(function(l) { return l.id; });
+  if (!ids.length) return;
+  try {
+    const r = await sb.from('trasy').select('log_id,ksztalt').in('log_id', ids);
+    if (r.error || !Array.isArray(r.data)) return;
+    const m = {};
+    r.data.forEach(function(x) { if (x && x.log_id) m[x.log_id] = (typeof x.ksztalt === 'string' && x.ksztalt) ? x.ksztalt : null; });
+    ids.forEach(function(id) { window._profTrasy[id] = m[id] || null; });
+  } catch (e) {}
 }
 
 // Modal podglądu treningu

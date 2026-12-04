@@ -17,7 +17,7 @@ const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const PROFIL = czytaj('profil.html');
 const wytnij = (od, doT) => { const a = PROFIL.indexOf(od), b = PROFIL.indexOf(doT, a + 1); assert.ok(a >= 0 && b > a, 'blok: ' + od); return PROFIL.slice(a, b); };
-const KOD_LISTY = wytnij('async function loadPosts() {', 'function _renderPostItem(') + wytnij('function _renderTrainingItem(l, idx) {', '// Modal podglądu treningu');
+const KOD_LISTY = wytnij('async function loadPosts() {', 'function _renderPostItem(') + wytnij('function _kartaTytul(', '// Modal podglądu treningu');
 const ID = '11111111-2222-4333-8444-555555555555';
 const tr = (n, dod) => Object.assign({ id: 'log-' + n, training_type: 'Spokojny', distance_km: 6 + n, pace: '5:3' + n, feel: null, comment: null, logged_at: '2026-11-' + String(10 + n) + 'T07:00:00Z', attachment_url: null }, dod || {});
 
@@ -72,7 +72,9 @@ test('(3) obcy: tylko pola jawne z widoku publicznego; bez komentarza, zdjęcia,
   assert.equal(q.select, 'id,training_type,distance_km,pace,logged_at,external_id,source'); assert.doesNotMatch(q.select, /comment|attachment|feel|heart|\*/);
   assert.ok(!s.zapytania.some((x) => x.t === 'training_logs' || x.t === 'trasy' || x.t === 'trasy_mapa'), 'lista u obcego nie sięga po tabelę treningów ani po trasy');
   /* nawet gdyby widok oddał więcej, zapytanie o to nie prosi; a sam kod listy nie zna tras */
-  assert.doesNotMatch(KOD_LISTY, /trasy|ksztalt|trasa_mapa/, 'lista „Aktywność” nie pokazuje tras (osobna decyzja, osobna paczka)');
+  /* blizna-500: linię trasy w tle karty dostaje tylko pełny widok (właściciel, trener; RLS trasy); obcy nie sięga po trasy wcale */
+  assert.match(KOD_LISTY, /if \(_canSeeFull\) await _pobierzTrasyLogow\(logs\);/);
+  assert.doesNotMatch(KOD_LISTY, /trasa_mapa|ksztalt_pub/, 'lista nie czyta ani mapy trasy, ani publicznego kształtu');
 });
 
 test('(4) pusta lista: uczciwy komunikat bez wzmianki o zdjęciu i komentarzu; w kodzie nie ma już filtra, który chował treningi', async () => {

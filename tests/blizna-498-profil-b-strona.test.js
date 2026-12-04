@@ -69,7 +69,7 @@ test('(5) posty schowane, ale kod zostaje: loadPosts nie pyta o profile_posts, p
     const zap = [], el = { innerHTML: '' };
     const l = (t) => { const o = { select() { return o; }, eq() { return o; }, not() { return o; }, order() { return o; }, limit() { return o; }, then(a, b) { zap.push(t); return Promise.resolve({ data: [], error: null }).then(a, b); } }; return o; };
     const ctx = { sb: { from: l }, document: { getElementById: () => el }, window: { bmOfflineGdy: () => false, _postyWidoczne: flaga }, _targetId: 'x', _canSeeFull: true, _isOwnProfile: true, _feedFilter: 'all', Promise };
-    vm.runInNewContext(funkcja('loadPosts') + ';globalThis.__s = loadPosts;', ctx);
+    vm.runInNewContext(funkcja('loadPosts') + funkcja('_pobierzTrasyLogow') + ';globalThis.__s = loadPosts;', ctx);
     return ctx.__s().then(() => zap);
   };
   const [a, b] = [await mk(undefined), await mk(true)];
