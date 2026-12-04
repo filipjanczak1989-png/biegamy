@@ -103,7 +103,7 @@ test('(6) ⚙ i „Edytuj profil” otwierają Ustawienia jako warstwę bmWarstw
   const klasy = new Set(), ov = { classList: { add: (c) => klasy.add(c), remove: (c) => klasy.delete(c) } }, body = { style: {} };
   const el = {}; const ge = (id) => (id === 'settings-overlay' ? ov : (el[id] = el[id] || { style: {} }));
   const okno = { addEventListener: (t, f) => { if (t === 'popstate') nasl.push(f); } };
-  const ctx = vm.createContext({ window: okno, history, document: { getElementById: ge, body }, _isCoach: false, _isOwnProfile: true, sprawdzUkrytaAkcje() {}, checkIntervalsStatus: () => Promise.resolve(), Promise });
+  const ctx = vm.createContext({ window: okno, history, document: { getElementById: ge, body }, _isCoach: false, _isOwnProfile: true, sprawdzUkrytaAkcje() {}, odswiezPush() {}, checkIntervalsStatus: () => Promise.resolve(), Promise });
   vm.runInContext(BM, ctx);
   vm.runInContext('var _ustWarstwa = null;\n' + fn('openSettings') + '\n' + fn('closeSettings') + '\n' + fn('_zamknijUstawienia'), ctx);
   vm.runInContext('openSettings();', ctx); assert.ok(klasy.has('open')); assert.equal(poz, 1, 'jeden wpis historii');

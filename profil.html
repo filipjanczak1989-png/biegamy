@@ -201,6 +201,25 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 .pb-o{flex:none;width:56px;text-align:center;}
 .pb-o img{display:block;width:56px;height:56px;object-fit:cover;background:var(--card);}
 .pb-o .bm-odz-wst{margin-top:2px;}
+
+/* ── USTAWIENIA jako osobny ekran (blizna-496): pełna wysokość, nagłówek z ‹, dolne menu schowane na czas ekranu ── */
+#settings-overlay{align-items:stretch;}
+#settings-overlay .add-sheet.pb-ust,body:has(#nav-mount .bottom-nav) #settings-overlay .add-sheet.pb-ust{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0 20px;transform:none;}
+body:has(#nav-mount .bottom-nav) #settings-overlay{bottom:0;}
+body:has(#settings-overlay.open) #nav-mount{display:none;}
+.pb-ust-gora{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:0 -20px 12px;padding:calc(env(safe-area-inset-top,0px) + 4px) 20px 4px 8px;min-height:56px;background:var(--card2);border-bottom:1px solid var(--border);}
+.pb-ust-wstecz{flex:none;width:44px;height:44px;border-radius:50%;background:none;border:0;color:var(--fg);font-size:26px;line-height:1;cursor:pointer;}
+.pb-push{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;margin:0 0 18px;padding:10px 14px;border-radius:14px;border:1px solid var(--accent);background:rgba(var(--accent-rgb),0.1);color:var(--fg);text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.pb-push-t{flex:1;min-width:0;font-size:15px;font-weight:700;}
+.pb-push-t small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--fg2);line-height:1.3;}
+.pb-push-pill{flex:none;min-width:44px;text-align:center;padding:6px 10px;border-radius:10px;font:500 12px/1 'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;background:rgba(255,255,255,0.08);color:var(--fg2);}
+.pb-push.wl{border-color:rgba(61,184,112,0.4);background:rgba(61,184,112,0.08);}
+.pb-push.wl .pb-push-pill{background:rgba(61,184,112,0.18);color:var(--green);}
+.pb-push.zablokowane,.pb-push.niedostepne{border-color:var(--border);background:var(--card);cursor:default;}
+.pb-opis{font-size:12px;color:var(--fg2);line-height:1.5;margin:0 0 8px;padding:0 3px;}
+#settings-overlay .section{padding:0;margin:0 0 8px;}
+#settings-overlay .section-hdr{display:none;}
+#settings-overlay .st-label{font-size:12px;}
 .post-actions{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:5;}
 .post-act-btn{background:rgba(0,0,0,0.6);border:none;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);}
 .post-act-btn:hover{background:var(--accent);}
@@ -311,18 +330,6 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 <!-- TAB: PROFIL -->
 <div id="tab-profile">
 
-<!-- RADIO (tylko własny profil) -->
-<div class="section" id="radio-section" style="display:none;">
-  <div onclick="location.href='radio.html'" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-    <div style="font-size:22px;flex-shrink:0;">📻</div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Radio BiegaMy</div>
-      <div style="font-size:14px;font-weight:600;color:var(--accent);">Muzyka do biegania →</div>
-    </div>
-    <div style="font-size:18px;color:var(--muted);flex-shrink:0;">›</div>
-  </div>
-</div>
-
 <!-- ZYCIÓWKI -->
 <div class="section">
   <div class="section-hdr">
@@ -334,50 +341,6 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
     <div class="pb-card skeleton" style="height:70px;"></div>
     <div class="pb-card skeleton" style="height:70px;"></div>
   </div>
-</div>
-
-<!-- DANE OSOBISTE (data urodzenia) - tylko własny profil -->
-<div class="section" id="personal-data-section" style="display:none;">
-  <div class="section-hdr">
-    <div class="section-title">Dane <span>osobiste</span></div>
-  </div>
-  <div onclick="editDateOfBirth()" id="dob-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-    <div style="font-size:22px;flex-shrink:0;">🎂</div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Data urodzenia</div>
-      <div style="font-size:14px;font-weight:600;" id="dob-value">—</div>
-    </div>
-    <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ edytuj</div>
-  </div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;"><!-- blizna-472: nazwa odznaki jak w katalogu odznak (zawodnik.html, odznaki.html), nie jej kod; zgodność pilnuje test -->Odblokowuje odznakę <strong style="color:var(--accent);" id="dob-odznaka">Urodzinowy run</strong> 🎉</div>
-  <div id="gender-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:12px;">
-    <div style="font-size:22px;flex-shrink:0;">⚥</div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;">Płeć</div>
-      <div style="display:flex;gap:6px;">
-        <button onclick="setGender('M')" id="gender-btn-M" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Mężczyzna</button>
-        <button onclick="setGender('K')" id="gender-btn-K" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Kobieta</button>
-      </div>
-    </div>
-  </div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;">Potrzebne do porównania życiówek (% rekordu świata)</div>
-</div>
-
-<!-- TRENER - tylko własny profil -->
-<div class="section" id="coach-section" style="display:none;">
-  <div class="section-hdr">
-    <div class="section-title">Tre<span>ner</span></div>
-  </div>
-  <div onclick="openCoachPicker()" id="coach-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-    <div id="coach-icon" style="font-size:22px;flex-shrink:0;">🏃</div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Twój trener</div>
-      <div style="font-size:14px;font-weight:600;" id="coach-value">—</div>
-    </div>
-    <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ zmień</div>
-  </div>
-  <div id="coach-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--fg);background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-top:8px;"></div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;line-height:1.5;">Zmiana trenera nie usuwa Twoich treningów ani celów.</div>
 </div>
 
 <!-- MIASTO (publiczne) -->
@@ -470,20 +433,83 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
   </div>
 </div>
 
-<!-- USTAWIENIA SHEET -->
-<div class="add-overlay" id="settings-overlay" onclick="handleSettingsClick(event)">
-  <div class="add-sheet">
-    <div class="sheet-handle"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <div class="sheet-title" style="margin-bottom:0;">Usta<span>wienia</span></div>
-      <button onclick="closeSettings()" aria-label="Zamknij" style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--fg3);font-size:14px;cursor:pointer;flex-shrink:0;">✕</button>
+<!-- USTAWIENIA: osobny ekran-warstwa (blizna-496, Profil B paczka 2): Powiadomienia push, Dane osobowe, Trener, Prywatność, Połączenia, Wygląd / Hasło / Radio, O aplikacji, Konto.
+     Bloki przeniesione dosłownie z dawnego arkusza i ze strony profilu; ID (settings-city, privacy-row, icu-section, haslo-section, danger-zone, coach-section, personal-data-section) bez zmian. -->
+<div class="add-overlay" id="settings-overlay" onclick="handleSettingsClick(event)" role="dialog" aria-modal="true" aria-labelledby="ust-tytul">
+  <div class="add-sheet pb-ust">
+    <div class="pb-ust-gora">
+      <button type="button" class="pb-ust-wstecz" onclick="closeSettings()" aria-label="Wstecz">‹</button>
+      <div class="sheet-title" id="ust-tytul" style="margin-bottom:0;">Usta<span>wienia</span></div>
     </div>
 
-    <!-- Konto: Miasto + Prywatność -->
-    <div class="st-group"><div class="st-label">Konto</div>
-    <!-- Miasto (edytor — własny profil) -->
-    <div id="settings-city"></div>
+    <!-- Powiadomienia push NA GÓRZE ze stanem (logika wspólna: sb.js bmPushStan / bmPushPrzelacz) -->
+    <button type="button" id="set-push" class="pb-push" onclick="przelaczPush()" aria-live="polite">
+      <span class="pb-push-t">Powiadomienia push<small id="set-push-opis">Sprawdzam…</small></span>
+      <span class="pb-push-pill" id="set-push-pill">—</span>
+    </button>
 
+    <div class="st-group" id="grupa-dane"><div class="st-label">Dane osobowe</div>
+<!-- DANE OSOBISTE (data urodzenia) - tylko własny profil -->
+<div class="section" id="personal-data-section" style="display:none;">
+  <div class="section-hdr">
+    <div class="section-title">Dane <span>osobiste</span></div>
+  </div>
+  <div onclick="editDateOfBirth()" id="dob-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:22px;flex-shrink:0;">🎂</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Data urodzenia</div>
+      <div style="font-size:14px;font-weight:600;" id="dob-value">—</div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ edytuj</div>
+  </div>
+  <div id="dob-edytor" style="display:none;margin-top:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;">
+    <label for="dob-input" style="display:block;font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;">Data urodzenia</label>
+    <input id="dob-input" type="date" min="1900-01-01" style="width:100%;box-sizing:border-box;min-height:44px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 12px;color:var(--fg);font:500 15px 'DM Sans',sans-serif;">
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="pb-btn g" onclick="saveDateOfBirth()">Zapisz</button>
+      <button type="button" class="pb-btn" onclick="clearDateOfBirth()">Usuń datę</button>
+      <button type="button" class="pb-btn" onclick="closeDobEditor()">Anuluj</button>
+    </div>
+  </div>
+  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;"><!-- blizna-472: nazwa odznaki jak w katalogu odznak (zawodnik.html, odznaki.html), nie jej kod; zgodność pilnuje test -->Odblokowuje odznakę <strong style="color:var(--accent);" id="dob-odznaka">Urodzinowy run</strong> 🎉</div>
+  <div id="gender-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:12px;">
+    <div style="font-size:22px;flex-shrink:0;">⚥</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;">Płeć</div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="setGender('M')" id="gender-btn-M" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Mężczyzna</button>
+        <button onclick="setGender('K')" id="gender-btn-K" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Kobieta</button>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;">Potrzebne do porównania życiówek (% rekordu świata)</div>
+</div>
+
+      <div id="settings-city"></div>
+    </div>
+
+    <div class="st-group" id="grupa-trener"><div class="st-label">Trener</div>
+<!-- TRENER - tylko własny profil -->
+<div class="section" id="coach-section" style="display:none;">
+  <div class="section-hdr">
+    <div class="section-title">Tre<span>ner</span></div>
+  </div>
+  <div onclick="openCoachPicker()" id="coach-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div id="coach-icon" style="font-size:22px;flex-shrink:0;">🏃</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Twój trener</div>
+      <div style="font-size:14px;font-weight:600;" id="coach-value">—</div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ zmień</div>
+  </div>
+  <div id="coach-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--fg);background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-top:8px;"></div>
+  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;line-height:1.5;">Zmiana trenera nie usuwa Twoich treningów ani celów.</div>
+</div>
+
+    </div>
+
+    <div class="st-group" id="grupa-prywatnosc"><div class="st-label">Prywatność</div>
+      <div id="privacy-opis" class="pb-opis"></div>
     <!-- Prywatność (przeniesione) -->
     <div id="privacy-row" style="display:none;">
       <button id="privacy-btn" onclick="togglePrivacy()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
@@ -499,31 +525,30 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
         <a id="trasy-privacy-link" href="privacy.html" style="display:inline-block;padding:12px 3px;font-size:10px;color:var(--fg2);font-family:DM Mono,monospace;letter-spacing:0.04em;text-decoration:underline;">Polityka prywatności</a>
       </div>
     </div>
+
     </div>
 
-    <!-- Akcja (9.11.2026): krzyżyk „Ukryj” na kaflu akcji chowa go dla konta (akcja_kafel_ukryj, zapis w profilu). Tu wraca. Widać tylko, gdy kafel jest ukryty. -->
-    <div class="st-group" id="akcja-ukryta-section" style="display:none;">
-      <div class="st-label">Akcja</div>
-      <button id="akcja-pokaz-btn" type="button" onclick="pokazAkcje()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:.06em;cursor:pointer;">Pokaż kafel akcji</button>
-      <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Kafel akcji wróci na Dziś. Kilometry liczą się cały czas, także gdy kafel jest ukryty.</div>
-    </div>
-
-    <!-- Hasło (1.11.2026) — pierwsza w aplikacji ścieżka zmiany hasła; tylko własny profil (openSettings). supabase.auth.updateUser. -->
-    <div class="st-group" id="haslo-section" style="display:none;scroll-margin-top:12px;">
-      <div class="st-label">Hasło</div>
-      <div style="position:relative;margin-bottom:8px;">
-        <input id="haslo-nowe" type="password" autocomplete="new-password" placeholder="Nowe hasło (min. 8 znaków)" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 64px 11px 13px;color:var(--fg);font-size:13px;">
-        <button type="button" onclick="togglePass('haslo-nowe', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
+<!-- intervals.icu — zegarek (Garmin/Polar/Coros → trener) -->
+    <div class="st-group" id="icu-section" style="display:none;margin-bottom:10px;scroll-margin-top:12px;">
+      <div class="st-label">Połączenia</div>
+      <!-- WATCH 'status' — SSOT (Połączono ✓/Rozłącz ↔ Autoryzuj), wypełniany w checkIntervalsStatus -->
+      <div id="icu-status-slot"></div>
+      <button id="icu-sync-btn" onclick="syncIntervals()" style="display:none;width:100%;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;margin-bottom:10px;">↻ Pobierz zaległe treningi</button>
+      <div id="icu-connect-form">
+        <details class="wc-adv"><summary>Zaawansowane: połącz kluczem API</summary>
+          <div class="wc-adv-body">
+            <input id="icu-athlete-id" placeholder="Athlete ID (np. i123456)" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--fg);font-family:DM Mono,monospace;font-size:12px;margin-bottom:8px;">
+            <input id="icu-api-key" type="password" placeholder="Klucz API" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--fg);font-family:DM Mono,monospace;font-size:12px;margin-bottom:8px;">
+            <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;line-height:1.5;">intervals.icu → Settings → Developer Settings.</div>
+            <button id="icu-connect-btn" onclick="connectIntervals()" style="width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Połącz kluczem API</button>
+          </div>
+        </details>
       </div>
-      <div style="position:relative;margin-bottom:10px;">
-        <input id="haslo-powtorz" type="password" autocomplete="new-password" placeholder="Powtórz nowe hasło" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 64px 11px 13px;color:var(--fg);font-size:13px;">
-        <button type="button" onclick="togglePass('haslo-powtorz', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
-      </div>
-      <div id="haslo-blad" style="display:none;font-size:11px;color:#f08080;line-height:1.5;margin-bottom:8px;padding:0 3px;"></div>
-      <button id="haslo-btn" onclick="changePassword()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;">Zmień hasło</button>
     </div>
 
-    <!-- Wygląd / Motyw (przeniesione) -->
+    
+    <div class="st-group" id="grupa-wyglad"><div class="st-label">Wygląd, hasło, radio</div></div>
+<!-- Wygląd / Motyw (przeniesione) -->
     <div class="st-group" id="wyglad-section" style="display:none;">
       <div class="st-label">Wygląd</div>
       <div style="display:flex;gap:8px;">
@@ -550,31 +575,54 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
       </div>
     </div>
 
-    <!-- intervals.icu — zegarek (Garmin/Polar/Coros → trener) -->
-    <div class="st-group" id="icu-section" style="display:none;margin-bottom:10px;scroll-margin-top:12px;">
-      <div class="st-label">Połączenia</div>
-      <!-- WATCH 'status' — SSOT (Połączono ✓/Rozłącz ↔ Autoryzuj), wypełniany w checkIntervalsStatus -->
-      <div id="icu-status-slot"></div>
-      <button id="icu-sync-btn" onclick="syncIntervals()" style="display:none;width:100%;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;margin-bottom:10px;">↻ Pobierz zaległe treningi</button>
-      <div id="icu-connect-form">
-        <details class="wc-adv"><summary>Zaawansowane: połącz kluczem API</summary>
-          <div class="wc-adv-body">
-            <input id="icu-athlete-id" placeholder="Athlete ID (np. i123456)" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--fg);font-family:DM Mono,monospace;font-size:12px;margin-bottom:8px;">
-            <input id="icu-api-key" type="password" placeholder="Klucz API" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--fg);font-family:DM Mono,monospace;font-size:12px;margin-bottom:8px;">
-            <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;line-height:1.5;">intervals.icu → Settings → Developer Settings.</div>
-            <button id="icu-connect-btn" onclick="connectIntervals()" style="width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Połącz kluczem API</button>
-          </div>
-        </details>
+    <!-- Hasło (1.11.2026) — pierwsza w aplikacji ścieżka zmiany hasła; tylko własny profil (openSettings). supabase.auth.updateUser. -->
+    <div class="st-group" id="haslo-section" style="display:none;scroll-margin-top:12px;">
+      <div class="st-label">Hasło</div>
+      <div style="position:relative;margin-bottom:8px;">
+        <input id="haslo-nowe" type="password" autocomplete="new-password" placeholder="Nowe hasło (min. 8 znaków)" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 64px 11px 13px;color:var(--fg);font-size:13px;">
+        <button type="button" onclick="togglePass('haslo-nowe', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
       </div>
+      <div style="position:relative;margin-bottom:10px;">
+        <input id="haslo-powtorz" type="password" autocomplete="new-password" placeholder="Powtórz nowe hasło" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 64px 11px 13px;color:var(--fg);font-size:13px;">
+        <button type="button" onclick="togglePass('haslo-powtorz', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
+      </div>
+      <div id="haslo-blad" style="display:none;font-size:11px;color:#f08080;line-height:1.5;margin-bottom:8px;padding:0 3px;"></div>
+      <button id="haslo-btn" onclick="changePassword()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;">Zmień hasło</button>
     </div>
 
-    <div style="border-top:1px solid var(--border);margin:16px 0 12px;"></div>
+    <!-- RADIO (tylko własny profil) -->
+<div class="section" id="radio-section" style="display:none;">
+  <div onclick="location.href='radio.html'" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:22px;flex-shrink:0;">📻</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Radio BiegaMy</div>
+      <div style="font-size:14px;font-weight:600;color:var(--accent);">Muzyka do biegania →</div>
+    </div>
+    <div style="font-size:18px;color:var(--muted);flex-shrink:0;">›</div>
+  </div>
+</div>
+
+
+<!-- Akcja (9.11.2026): krzyżyk „Ukryj” na kaflu akcji chowa go dla konta (akcja_kafel_ukryj, zapis w profilu). Tu wraca. Widać tylko, gdy kafel jest ukryty. -->
+    <div class="st-group" id="akcja-ukryta-section" style="display:none;">
+      <div class="st-label">Akcja</div>
+      <button id="akcja-pokaz-btn" type="button" onclick="pokazAkcje()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:.06em;cursor:pointer;">Pokaż kafel akcji</button>
+      <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Kafel akcji wróci na Dziś. Kilometry liczą się cały czas, także gdy kafel jest ukryty.</div>
+    </div>
+
+    
+    <div class="st-group" id="o-aplikacji">
+      <div class="st-label">O aplikacji</div>
+      <div class="pb-opis" style="margin:0;">Dane pogodowe w kartach pogody: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">Weather data by Open-Meteo.com</a> (licencja CC BY 4.0).</div>
+    </div>
+
+<div style="border-top:1px solid var(--border);margin:16px 0 12px;"></div>
     <button onclick="logout()" style="width:100%;background:rgba(255,255,255,0.04);color:var(--fg2);border:1px solid var(--border);border-radius:12px;padding:13px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">→ Wyloguj się</button>
     <div id="danger-zone" style="display:none;margin-top:14px;border:1px solid rgba(224,80,80,0.2);border-radius:14px;padding:12px 14px;">
       <div class="st-label" style="color:#e05050;opacity:0.8;margin-bottom:8px;">Strefa niebezpieczna</div>
       <button id="delacc-btn" onclick="openDeleteAccount()" style="width:100%;background:transparent;color:rgba(224,80,80,0.85);border:1px solid rgba(224,80,80,0.3);border-radius:10px;padding:11px;font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Usuń konto…</button>
     </div>
-    <div style="height:calc(env(safe-area-inset-bottom,0px) + 8px);"></div>
+        <div style="height:calc(env(safe-area-inset-bottom,0px) + 16px);"></div>
   </div>
 </div>
 
@@ -632,6 +680,11 @@ function updatePrivacyBtn(isPublic) {
     btn.style.color = '#ff6060';
     btn.style.background = 'rgba(255,80,80,0.08)';
   }
+  /* blizna-496: jasny opis skutków obok przełącznika */
+  var opis = document.getElementById('privacy-opis');
+  if (opis) opis.textContent = isPublic
+    ? 'Profil publiczny: inni widzą Twoje imię, zdjęcie, miasto, życiówki, cele, odznaki i treningi (tempo i dystans), mogą Cię obserwować i dodać do znajomych. Komentarze do treningów i notatki widzisz tylko Ty i Twój trener.'
+    : 'Profil prywatny: Twój profil widzisz tylko Ty i Twój trener. Inni nie zobaczą Cię w wyszukiwarce ani na tablicy, a Twoje treningi nie pojawią się w Społeczności.';
   // HR-toggle sensowny tylko przy profilu publicznym → pokaż/ukryj wg is_public
   var hrRow = document.getElementById('hr-privacy-row');
   if (hrRow) hrRow.style.display = isPublic ? 'block' : 'none';
@@ -1303,39 +1356,41 @@ async function selectCoach(newCoachId) {
   showToast(idProsby ? 'Prośba wysłana — trener potwierdzi' : 'Zostajesz u obecnego trenera ✓');
 }
 
-async function editDateOfBirth() {
+/* blizna-496: edytor daty urodzenia w arkuszu (pole <input type="date">) zamiast prompt() — w zainstalowanej PWA prompt bywa blokowany bez śladu. */
+function editDateOfBirth() {
   if (!_myId) return;
-  const current = _profileData?.date_of_birth || '';
-  const val = prompt('Podaj datę urodzenia (format: DD.MM.RRRR, np. 15.06.1989):', 
-    current ? new Date(current).toLocaleDateString('pl-PL').replaceAll('/','.') : '');
-  if (val === null) return; // anulowano
-  if (val.trim() === '') {
-    // Usuń datę
-    const { error } = await sb.from('athletes').update({ date_of_birth: null }).eq('id', _myId);
-    if (error) { showToast('Błąd: ' + error.message); return; }
-    if (_profileData) _profileData.date_of_birth = null;
-    showToast('Data usunięta');
-    renderDOB(_profileData);
-    return;
-  }
-  // Parse DD.MM.RRRR lub DD/MM/RRRR
-  const m = val.trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);
-  if (!m) {
-    showToast('Nieprawidłowy format. Użyj: DD.MM.RRRR');
-    return;
-  }
-  const day = parseInt(m[1]), month = parseInt(m[2]), year = parseInt(m[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > new Date().getFullYear()) {
-    showToast('Nieprawidłowa data');
-    return;
-  }
-  // Format ISO YYYY-MM-DD
-  const iso = year + '-' + String(month).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+  var ed = document.getElementById('dob-edytor'), inp = document.getElementById('dob-input');
+  if (!ed || !inp) return;
+  var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  inp.max = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  inp.value = (_profileData && _profileData.date_of_birth) ? String(_profileData.date_of_birth).slice(0, 10) : '';
+  ed.style.display = 'block';
+  try { inp.focus(); } catch (e) {}
+}
+function closeDobEditor() { var ed = document.getElementById('dob-edytor'); if (ed) ed.style.display = 'none'; }
+function _dobPoprawna(v) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); if (!m) return false;
+  var y = +m[1], mo = +m[2], da = +m[3], t = new Date(Date.UTC(y, mo - 1, da));
+  return y >= 1900 && y <= new Date().getFullYear() && t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === da && t.getTime() <= Date.now();
+}
+async function saveDateOfBirth() {
+  if (!_myId) return;
+  var inp = document.getElementById('dob-input'), iso = inp ? inp.value : '';
+  if (!iso) { showToast('Wybierz datę albo użyj „Usuń datę”'); return; }
+  if (!_dobPoprawna(iso)) { showToast('Nieprawidłowa data'); return; }
   const { error } = await sb.from('athletes').update({ date_of_birth: iso }).eq('id', _myId);
   if (error) { showToast('Błąd: ' + error.message); return; }
   if (_profileData) _profileData.date_of_birth = iso;
   showToast('Data zapisana ✓');
-  renderDOB(_profileData);
+  renderDOB(_profileData); closeDobEditor();
+}
+async function clearDateOfBirth() {
+  if (!_myId) return;
+  const { error } = await sb.from('athletes').update({ date_of_birth: null }).eq('id', _myId);
+  if (error) { showToast('Błąd: ' + error.message); return; }
+  if (_profileData) _profileData.date_of_birth = null;
+  showToast('Data usunięta');
+  renderDOB(_profileData); closeDobEditor();
 }
 
 function renderGender(ath) {
@@ -2102,10 +2157,27 @@ function handleAddClick(e) {
 /* blizna-494: Ustawienia to warstwa window.bmWarstwa (sb.js, blizna-447): systemowe „wstecz” zamyka je zamiast wychodzić z profilu; ×, tło i zapis idą przez closeSettings,
    które cofa wpis historii; wejścia z ?open=… też przez openSettings. Bez bmWarstwa: jak dotąd. */
 var _ustWarstwa = null;
+/* blizna-496: Powiadomienia push w Ustawieniach — stan i przełącznik ze wspólnych funkcji sb.js (bmPushStan / bmPushPrzelacz) */
+function _malujPush(st) {
+  var b = document.getElementById('set-push'), o = document.getElementById('set-push-opis'), p = document.getElementById('set-push-pill');
+  if (!b || !st) return;
+  b.className = 'pb-push ' + st.kod; if (o) o.textContent = st.tekst; if (p) p.textContent = st.pill;
+  b.setAttribute('aria-pressed', st.wl ? 'true' : 'false');
+}
+async function odswiezPush() {
+  if (typeof window.bmPushStan !== 'function') return;
+  _malujPush(await window.bmPushStan());
+}
+async function przelaczPush() {
+  if (typeof window.bmPushPrzelacz !== 'function') return;
+  var r = await window.bmPushPrzelacz(_myId);
+  _malujPush(r.stan); if (r.komunikat) showToast(r.komunikat);
+}
 function openSettings() {
   document.getElementById('settings-overlay').classList.add('open');
   if (!_ustWarstwa && window.bmWarstwa && typeof window.bmWarstwa.otworz === 'function') _ustWarstwa = window.bmWarstwa.otworz(function () { _ustWarstwa = null; _zamknijUstawienia(); });
   document.body.style.overflow = 'hidden';
+  odswiezPush();
   // "Usuń konto" tylko dla zawodnika na własnym profilu (coach → RPC i tak odrzuci backstopem)
   const _dz = document.getElementById('danger-zone');
   if (_dz) _dz.style.display = (!_isCoach && _isOwnProfile) ? 'block' : 'none';

@@ -335,6 +335,30 @@
     }
   };
 
+  /* blizna-496 (Profil B, Ustawienia): wspólny stan i przełącznik powiadomień push dla ekranów, które nie mają własnej kopii (profil.html).
+     zawodnik.html i trener.html zostają przy swoich kopiach (zmiana tam ruszyłaby hash testu 336). bmPushStan() nic nie pyta przeglądarkę o zgodę;
+     bmPushPrzelacz(athleteId) włącza (prosi o zgodę) albo wyłącza i zwraca { ok, komunikat, stan }. Teksty stanu jak w zawodnik.html (refreshPushToggleUI). */
+  window.bmPushStan = async function() {
+    try {
+      if (!window.isPushSupported || !window.isPushSupported()) return { kod: 'niedostepne', wl: false, pill: '—', tekst: 'Niedostępne w tej przeglądarce' };
+      const perm = window.getPushPermission();
+      if (perm === 'denied') return { kod: 'zablokowane', wl: false, pill: 'Off', tekst: 'Zablokowane w przeglądarce — odblokuj w ustawieniach' };
+      const sub = await window.isPushSubscribed();
+      if (sub && perm === 'granted') return { kod: 'wl', wl: true, pill: 'On', tekst: 'Włączone — będziesz dostawać powiadomienia' };
+      return { kod: 'wyl', wl: false, pill: 'Off', tekst: 'Wyłączone — dotknij, żeby włączyć' };
+    } catch (e) { return { kod: 'niedostepne', wl: false, pill: '—', tekst: 'Nie udało się sprawdzić stanu' }; }
+  };
+  window.bmPushPrzelacz = async function(athleteId) {
+    if (!athleteId) return { ok: false, komunikat: 'Najpierw się zaloguj', stan: await window.bmPushStan() };
+    const st = await window.bmPushStan();
+    if (st.kod === 'niedostepne') return { ok: false, komunikat: 'Twoja przeglądarka nie wspiera powiadomień push', stan: st };
+    if (st.kod === 'zablokowane') return { ok: false, komunikat: 'Powiadomienia są zablokowane w ustawieniach przeglądarki. Odblokuj i odśwież stronę.', stan: st };
+    const r = st.wl ? await window.unsubscribeFromPush() : await window.subscribeToPush(athleteId);
+    const po = await window.bmPushStan();
+    if (r && r.ok) return { ok: true, komunikat: st.wl ? 'Powiadomienia wyłączone' : '🔔 Powiadomienia włączone!', stan: po };
+    return { ok: false, komunikat: (r && (r.error || r.komunikat)) || 'Nie udało się zmienić powiadomień', stan: po };
+  };
+
   // ─── PUSH AUTO-HEAL (W3, 2026-05-26): reconcile DB vs aktualna subskrypcja ──
   // Wołane po initAuth (gdy znamy athleteId) + po SW 'push-resubscribed'.
   // Tylko gdy permission=granted (NIGDY nie promptuje). Upsert-only (nie kasuje
