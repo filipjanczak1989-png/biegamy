@@ -812,6 +812,26 @@
     if (!k || k.metodyka !== 'v2') return nrTyg % ZRZUT_CO === 0;
     return nrTyg % ZRZUT_CO === 0 && nrTyg <= k.budowa - 2;
   }
+  /* ── METODYKA V2: FAZY (blizna-497, 4.12.2026; decyzje Filipa 2.12 23:25, 4.12) ───────────────────────────────
+     Budowa (tygodnie przed odpuszczeniem) dzieli się na bazę, budowanie i fazę specyficzną w proporcji 30/35/25 (suma 90); plan krótszy niż
+     V2_MIN_TYG_Z_BAZA tygodni jest BEZ BAZY: budowanie i specyficzna dzielą budowę 35/25. Zaokrąglenia: baza i budowanie zaokrąglane,
+     specyficzna = reszta. V1 liczył fazy ułamkiem numeru tygodnia (do 0,34 baza, od 0,67 szczyt). Paczka 3a zmienia TYLKO to, który
+     tydzień jest której fazy, i z tego rodzaj akcentu (baza: tempo ciągłe; budowanie: na przemian; specyficzna: interwały z tempem co 3. tydzień)
+     oraz „nie od razu” przy drugim akcencie. Biblioteka akcentów i objętość w fazach to osobne paczki. */
+  var V2_FAZY_UDZIALY = { baza: 30, budowanie: 35, specyficzna: 25 };
+  var V2_MIN_TYG_Z_BAZA = 8;
+  function v2Fazy(budowa, tygodnie) {
+    var zBazy = tygodnie >= V2_MIN_TYG_Z_BAZA, suma = zBazy ? 90 : 60;
+    var baza = zBazy ? Math.round(budowa * V2_FAZY_UDZIALY.baza / suma) : 0;
+    var bud = Math.min(Math.round(budowa * V2_FAZY_UDZIALY.budowanie / suma), budowa - baza);
+    return { baza: baza, budowanie: bud, specyficzna: budowa - baza - bud };
+  }
+  function v2FazaTygodnia(k, nrTyg) {
+    var f = k.v2Fazy;
+    if (nrTyg > k.budowa) return 'odpuszczenie';
+    if (nrTyg <= f.baza) return 'baza';
+    return nrTyg <= f.baza + f.budowanie ? 'budowanie' : 'specyficzna';
+  }
   var V2_REG_MIN_POWYZEJ_E_S = 20;      // regeneracja co najmniej tyle s/km wolniej niż wolny koniec spokojnego
   var V2_KROK_MAX_S = 4;                // największy krok tempa akcentów na tydzień lżejszy
   function v2Srodek(strefa) { return (V2_MNOZNIKI[strefa][0] + V2_MNOZNIKI[strefa][1]) / 2; }
@@ -843,7 +863,7 @@
   /* Co V2 mówi o torze temp: tempa na początek i na koniec budowy, krok i jasny komunikat „cel ambitny” (bez cichego ścinania). */
   function v2Meta(k) {
     var kr = k.v2Kroki, ost = kr.ile * ZRZUT_CO + 1, ambitny = kr.luka > kr.maxPrzesuniecie + 0.5;
-    return { krokiTempa: kr.ile, krokS: kr.krok, lukaFormaCel_s: Math.round(kr.luka),
+    return { fazy: { baza: k.v2Fazy.baza, budowanie: k.v2Fazy.budowanie, specyficzna: k.v2Fazy.specyficzna, odpuszczenie: k.taperTyg, bezBazy: k.tygodnie < V2_MIN_TYG_Z_BAZA }, krokiTempa: kr.ile, krokS: kr.krok, lukaFormaCel_s: Math.round(kr.luka),
              tempaNaKoniecBudowy: { T: fmtTempo(tempoPlanu(k, 'T', ost)), I: fmtTempo(tempoPlanu(k, 'I', ost)) },
              celAmbitny: ambitny ? { brakuje_s: Math.round(kr.luka - kr.maxPrzesuniecie),
                komunikat: 'Cel jest ambitny: do tempa z celu brakuje ' + Math.round(kr.luka - kr.maxPrzesuniecie) + ' s/km więcej, niż plan zdąży dołożyć w ' + kr.ile + ' krokach po ' + kr.krok + ' s/km. Akcenty zbliżają się do celu, ale go nie dościgają; tempo startowe zostaje z celu.' } : null };
@@ -1375,7 +1395,7 @@
     }
 
     var metodykaV2 = we.metodyka === 'v2';   /* blizna-493: V2 tylko na wyraźne życzenie; brak pola = V1 */
-    return { ok: true, kontekst: { dystansKlucz: we.dystans, metodyka: metodykaV2 ? 'v2' : 'v1', v2Kroki: metodykaV2 ? v2PlanKrokow(p10Formy, we.celCzasowy != null ? p10 : null, budowa) : null,
+    return { ok: true, kontekst: { dystansKlucz: we.dystans, metodyka: metodykaV2 ? 'v2' : 'v1', v2Fazy: metodykaV2 ? v2Fazy(budowa, tygodnie) : null, v2Kroki: metodykaV2 ? v2PlanKrokow(p10Formy, we.celCzasowy != null ? p10 : null, budowa) : null,
                                    d: d, p10: p10, p10Formy: p10Formy, tygodnie: tygodnie, idxPn: idxPn, idxStart: idxStart,
                                    obecna: obecna, peak: peak, startTyg: startTyg, budowa: budowa, rezim: rezim,
                                    taperTyg: taperTyg, startWNiedziele: startWNiedziele,
@@ -1711,7 +1731,14 @@
 
   // ── FAZA I JEDNOSTKA JAKOŚCIOWA ────────────────────────────────────────────
   // Baza → tempo ciągłe; szczyt → interwały. Tydzień zrzutowy bez jakości.
-  function jakoscTygodnia(nrTyg, budowa, tygodnie) {
+  function jakoscTygodnia(nrTyg, budowa, tygodnie, k) {
+    if (k && k.metodyka === 'v2') {   /* blizna-497: fazy 30/35/25 zamiast ułamka numeru tygodnia */
+      if (nrTyg >= tygodnie) return null;
+      var fz = v2FazaTygodnia(k, nrTyg);
+      if (fz === 'baza') return 'Tempo';
+      if (fz === 'budowanie') return nrTyg % 2 === 0 ? 'Interwały' : 'Tempo';
+      return nrTyg % 3 === 0 ? 'Tempo' : 'Interwały';
+    }
     // Zrzut i taper mają być LŻEJSZE, nie PUSTE. Objętość tygodnia jest już obniżona,
     // więc jednostka jakościowa kurczy się sama — dokładanie do tego zera jakości
     // dawało cztery tygodnie z rzędu bez akcentu tuż przed startem.
@@ -1757,10 +1784,10 @@
     if (!(kmTyg >= PROG_DRUGIEJ_JAKOSCI)) return null;
     if (nrTyg > k.budowa) return null;                       // taper
     if (lzejszyTydzien(k, nrTyg)) return null;               // tydzień zrzutowy
-    if (nrTyg / Math.max(1, k.budowa) <= 0.34) return null;  // faza bazowa
+    if (k.metodyka === 'v2' ? v2FazaTygodnia(k, nrTyg) === 'baza' : nrTyg / Math.max(1, k.budowa) <= 0.34) return null;  // faza bazowa
     // Druga jakość jest DOPEŁNIENIEM pierwszej: gdy tydzień ma interwały,
     // dokładamy tempo i odwrotnie. Nigdy dwa razy tego samego bodźca.
-    return jakoscTygodnia(nrTyg, k.budowa, k.tygodnie) === 'Interwały' ? 'Tempo' : 'Interwały';
+    return jakoscTygodnia(nrTyg, k.budowa, k.tygodnie, k) === 'Interwały' ? 'Tempo' : 'Interwały';
   }
 
   // ── JEDNOSTKA JAKOŚCIOWA: rozgrzewka + praca + schłodzenie ─────────────────
@@ -1812,7 +1839,7 @@
        ma jak sprawdzić, czy interwały „już były i przebiegały bezboleśnie".
        Wybieramy wersję ostrzejszą, zgodnie z zasadą tego pliku: przy braku
        danych nie zgadujemy w górę. */
-    var jakosc = k.bolPoziom ? null : jakoscTygodnia(nrTyg, k.budowa, k.tygodnie);
+    var jakosc = k.bolPoziom ? null : jakoscTygodnia(nrTyg, k.budowa, k.tygodnie, k);
     var sloty = UKLAD_DNI[dni].slice();            // ostatni = niedziela = długie
     var typy = new Array(sloty.length), i;
 
@@ -2977,7 +3004,7 @@
   // ── EKSPORT ────────────────────────────────────────────────────────────────
   var API = {
     uloz: uloz,
-    V2: { ZRZUT: V2_ZRZUT, ODPUSZCZENIE: V2_ODPUSZCZENIE, lzejszeTygodnie: v2LzejszeTygodnie, MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
+    V2: { FAZY_UDZIALY: V2_FAZY_UDZIALY, MIN_TYG_Z_BAZA: V2_MIN_TYG_Z_BAZA, fazy: v2Fazy, ZRZUT: V2_ZRZUT, ODPUSZCZENIE: V2_ODPUSZCZENIE, lzejszeTygodnie: v2LzejszeTygodnie, MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
     oceniAdaptacje: oceniAdaptacje,
     STREFY: STREFY,
     DYSTANSE: DYSTANSE,
