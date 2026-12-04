@@ -100,9 +100,11 @@ test('(7) zakres: MODUL_V przeliczony (nowy skrót modułu w zawodnik.html i w a
   const ZAW = fs.readFileSync(path.join(KORZEN, 'zawodnik.html'), 'utf8').replace(/\r\n/g, '\n'), V = sha10(fs.readFileSync(path.join(KORZEN, 'js/dzis-nowy.mjs')));
   assert.ok(ZAW.includes("MODUL_V = '" + V + "'"), 'zawodnik.html niesie skrót nowego modułu');
   const git = (...a) => spawnSync('git', a, { cwd: KORZEN, encoding: 'utf8' });
-  const stary = git('show', 'origin/main:js/dzis-nowy.mjs').stdout; if (stary) assert.notEqual(sha10(stary), V, 'moduł się zmienił, więc skrót też');
+  /* CI klonuje płytko (actions/checkout bez historii): origin/main tam nie ma, więc porównania z main robimy tylko, gdy ref istnieje (lokalnie i w łańcuchu); treść (skrót w zawodnik.html i w artefakcie) sprawdzana zawsze */
+  const maMain = git('rev-parse', '--verify', '-q', 'origin/main').status === 0;
+  const stary = maMain ? git('show', 'origin/main:js/dzis-nowy.mjs').stdout : ''; if (stary) assert.notEqual(sha10(stary), V, 'moduł się zmienił, więc skrót też');
   const rozn = git('diff', '-U0', 'origin/main', '--', 'zawodnik.html').stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
-  assert.equal(rozn.length, 2, 'tylko jedna linia (stara i nowa)'); assert.ok(rozn.every((l) => /MODUL_V = '[0-9a-f]{10}'/.test(l)), 'zmieniona wyłącznie stała MODUL_V');
+  if (maMain) assert.equal(rozn.length, 2, 'tylko jedna linia (stara i nowa)'); assert.ok(rozn.every((l) => /MODUL_V = '[0-9a-f]{10}'/.test(l)), 'zmieniona wyłącznie stała MODUL_V');
   const { wersjonuj } = require('../tools/wersjonuj-zasoby.js');
   const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'blizna505-'));
   try {
