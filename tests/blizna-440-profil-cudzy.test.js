@@ -35,8 +35,8 @@ test('(2) cudzy profil: bez kafli własnych sekcji, bez paska własnych zakłade
   assert.equal(P.split("querySelector('.p-nav-grid'); if (_ng)").length - 1, 1, 'kafle chowa tylko ścieżka cudzego profilu');
   assert.equal(P.split('<div id="ptabs" style="padding:0 20px;margin-bottom:16px;">').length - 1, 1);
   assert.ok(P.indexOf('<div id="ptabs"') < P.indexOf('<button id="ptab-profile"') && P.indexOf('<button id="ptab-find"') < P.indexOf('<!-- TAB: PROFIL -->'), 'uchwyt obejmuje trzy zakładki');
-  assert.ok(P.includes('<div class="p-hero-tile">'), 'zdjęcie u góry profilu zostaje');
-  for (const k of ['wyzwania', 'czat', 'odznaki', 'cialo']) assert.ok(P.includes('data-kafel="' + k + '"'), 'kafel na własnym profilu: ' + k);
+  assert.ok(P.includes('<div class="p-hero-tile pb-okladka">'), 'okładka u góry profilu zostaje (od blizna-494: jedna scena z katalogu 491)');
+  for (const k of ['wyzwania', 'czat', 'starty']) assert.ok(P.includes('data-kafel="' + k + '"'), 'skrót na własnym profilu: ' + k);   // blizna-494: Odznaki mają pasek, Ciało jest na Dziś, Ustawienia pod ⚙
 });
 
 test('(3) zakładki „Znajomi” i „Znajdź” są moje: na cudzym profilu nie otwiera ich licznik ani adres', () => {
@@ -52,7 +52,10 @@ test('(3) zakładki „Znajomi” i „Znajdź” są moje: na cudzym profilu ni
   const wlasny = uruchom(true, 'friends');
   assert.equal(wlasny.wczytano, 1); assert.equal(wlasny.stan['tab-friends'].style.display, 'block'); assert.equal(wlasny.stan['tab-profile'].style.display, 'none');
   assert.equal(uruchom(false, 'profile').stan['tab-profile'].style.display, 'block', 'zakładka „Profil” działa zawsze');
-  assert.ok(P.includes("if (!_isOwnProfile) { const zi = document.querySelector('.profile-stats .ps-item'); if (zi) zi.style.cursor = 'default'; }"), 'licznik „Znajomi” nie udaje przycisku');
+  /* blizna-494: „Znajomi” to przycisk TYLKO własnego profilu (#pb-znajomi w kontenerze #pb-wlasne, pokazywanym wyłącznie przy _isOwnProfile) */
+  assert.ok(P.includes('<div class="pb-wlasne" id="pb-wlasne">') && P.includes('id="pb-znajomi" onclick="switchProfileTab(\'friends\')"'));
+  assert.ok(P.includes("var pw=document.getElementById('pb-wlasne');if(pw)pw.style.display='flex';"), 'pokazywany tylko w ścieżce własnego profilu');
+  assert.doesNotMatch(P.slice(P.indexOf('<div class="profile-stats">'), P.indexOf('<div class="pb-wlasne"')), /switchProfileTab/, 'liczby nie otwierają moich zakładek');
 });
 
 test('(4) przyciski jak w S-B4: „+ Dodaj do znajomych” główny, „Obserwuj” wyciszony, wszystkie 44 px, DM Sans 12 px', () => {

@@ -89,7 +89,8 @@ test('WYZWANIA: jedno źródło — wyzwania.html i zawodnik.html bez własnych 
 test('każdy kafel ma ikonę w puli G5 i odwrotnie (+ dzwonek z topbaru); nowa ikona ma zapas na stary plik', () => {
   const kafle = new Set([...zaw.matchAll(/data-kafel="([a-z]+)"/g), ...prof.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]));
   const pula = [...gen.slice(gen.indexOf('const IKONY = ['), gen.indexOf('];', gen.indexOf('const IKONY = ['))).matchAll(/slug: "([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual([...pula].sort(), [...new Set([...kafle, 'dzwonek'])].sort());
+  /* blizna-494: „ustawienia” zostaje w puli (plik ikony i generator), ale w profilu jest już tylko ⚙ w rogu okładki, nie kafel */
+  assert.deepEqual([...pula].sort(), [...new Set([...kafle, 'dzwonek', 'ustawienia'])].sort());
   for (const html of [zaw, prof]) {
     const img = [...html.matchAll(/data-kafel="[a-z]+"[^>]*>(?:<span[^>]*><\/span>)?<img ([^>]*)>/g)];
     assert.equal(img.length, [...html.matchAll(/data-kafel="/g)].length, 'kafel bez <img> tuż po znaczniku — test przeszedłby na pusto');

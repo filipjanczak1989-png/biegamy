@@ -51,8 +51,8 @@ test('(3) profil: listę obserwujących otwiera tylko właściciel; na cudzym pr
   const p = czytaj('profil.html');
   assert.match(p, /async function openFollowersList\(\)\{\r?\n  if\(!_isOwnProfile\)return;\r?\n/);
   assert.ok(p.includes("var r=await sb.from('follows').select('follower_id').eq('following_id',_myId).limit(50);"), 'lista: obserwujący MNIE (na własnym profilu _targetId = _myId, ale wprost)');
-  assert.ok(p.includes('<div class="ps-item" id="ps-followers-item" onclick="openFollowersList()" style="cursor:pointer;">'));
-  assert.ok(p.includes("if (!_isOwnProfile) { const fi = document.getElementById('ps-followers-item'); if (fi) fi.style.cursor = 'default'; }"));
+  assert.ok(p.includes('<button type="button" class="pb-obs" id="ps-followers-item" onclick="openFollowersList()">'), 'blizna-494: „N obserwujących” pod imieniem, przycisk otwierający listę');
+  assert.ok(p.includes("if (!_isOwnProfile) { const fi = document.getElementById('ps-followers-item'); if (fi) { fi.style.cursor = 'default'; fi.classList.add('pb-obs-cudzy'); fi.removeAttribute('onclick'); } }"), 'na cudzym profilu bez przycisku (i bez onclick)');
 });
 
 test('(4) każdy rodzaj powiadomienia „od siebie” z przeglądarki ma relację w powiadomienie_relacja', () => {
