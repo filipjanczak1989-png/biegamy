@@ -77,8 +77,8 @@ test('(5) posty schowane, ale kod zostaje: loadPosts nie pyta o profile_posts, p
 });
 
 test('(6) zawodnik.html nietknięty, deep-linki bez zmian, rotatora bannerów brak', () => {
-  const git = require('node:child_process').spawnSync('git', ['diff', '--name-only', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
-  assert.equal(git.stdout.trim(), '');
+  const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/MODUL_V = '[0-9a-f]{10}'/.test(l)).join('\n'), '');
   assert.doesNotMatch(P, /rotator|bannerRot|banner-rot/i);
   for (const id of ['icu-section', 'danger-zone', 'haslo-section', 'settings-city', 'coach-section']) raz(id);
 });

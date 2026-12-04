@@ -115,7 +115,8 @@
   /* Trening na dziś stoi NAD Ulicą (decyzja Filipa 25.11, blizna-381): to pierwsza rzecz dnia, a z kadrem w nagłówku przycisk wyniku wypadałby pod dolne menu.
      Społeczność zaraz POD Ulicą, nad skrótami i tygodniem (D-B paczka 1, 1.12, blizna-434). Zapytanie dalej leniwe: obserwator podpina się dopiero po falach
      pierwszego ekranu, więc pierwszy ekran zostaje 6/7 zapytań; kafel bliżej góry pyta zaraz po nich, bez przewijania. */
-  var KAFLE = [["trening", "Trening na dziś"], ["ulica", "Ulica"], ["spol", "Społeczność"], ["skroty", ""], ["ostatni", "Ostatni trening"], ["tydzien", "Ten tydzień"], ["lista", "Twoje ostatnie treningi"]];
+  /* Ostatni trening stoi zaraz POD Treningiem na dziś (blizna-505, Filip 4.12): na telefonie to druga rzecz dnia; wcześniej leżał pod skrótami i podjeżdżał pod trening tylko na czas pytania „Jak poszło?”. */
+  var KAFLE = [["trening", "Trening na dziś"], ["ostatni", "Ostatni trening"], ["ulica", "Ulica"], ["spol", "Społeczność"], ["skroty", ""], ["tydzien", "Ten tydzień"], ["lista", "Twoje ostatnie treningi"]];
 
   function korzen() { return d.getElementById("dzis-nowy"); }
   function html() { return d.documentElement; }
@@ -254,8 +255,8 @@
     "#dzis-nowy .dn-ul-zw-r{flex:none;display:inline-flex;align-items:center;gap:4px;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif}#dzis-nowy .dn-ul-zw-r .dn-svg{width:18px;height:18px}" +
     /* stany, tło karty treningu, pas karty „Ostatni trening”, chip bez ikony, tydzień (D-B paczka 3) */
     "#dzis-nowy .dn-stan{display:flex;align-items:center;gap:12px;margin:0 0 4px}#dzis-nowy .dn-stan>div{min-width:0}#dzis-nowy .dn-stan-i{display:block;flex:none;width:64px;height:64px}#dzis-nowy .dn-stan .dn-tytul{margin-bottom:4px}" +
-    "#dzis-nowy .dn-pas-karty{position:relative;height:56px;margin:-12px -12px 8px;overflow:hidden;border-radius:17px 17px 0 0}#dzis-nowy .dn-pas-karty img{display:block;width:100%;height:100%;object-fit:cover}" +
-    "#dzis-nowy .dn-pas-karty::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 55%,#0f0f13 100%)}" +
+    "#dzis-nowy .dn-baner{position:relative;height:128px;margin:-12px -12px 10px;overflow:hidden;border-radius:17px 17px 0 0;background:linear-gradient(160deg,#1c1a24,#0f0f13)}#dzis-nowy .dn-baner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%}" +
+    "#dzis-nowy .dn-baner::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 45%,#0f0f13 100%)}" +
     "#dzis-nowy .dn-typ-b{padding:6px 12px;border:1px solid #3a3a42;border-radius:999px;background:#16161b;color:#f5f3ef;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}" +
     "#dzis-nowy .dn-ty-g{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}#dzis-nowy .dn-ty-l{min-width:0}" +
     "#dzis-nowy .dn-ty-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ty-km b{font:400 52px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:#f5f3ef}#dzis-nowy .dn-ty-km span{color:#bcb8b2;font:500 15px/1.2 'DM Sans',sans-serif}" +
@@ -355,7 +356,7 @@
     "#dzis-nowy .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#0f0f13;overflow:hidden}#dzis-nowy .dn-trasa svg{display:block;width:100%;height:100%}" +
     "#dzis-nowy .dn-pyt-mapa{display:block;width:100%;height:auto;aspect-ratio:390/180;margin:12px 0 0;border-radius:12px;background:#0f0d18}#dzis-nowy .dn-pyt-t{margin:12px 0 0;color:#f5f3ef;font:500 15px/1.4 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-pyt-blad{margin:8px 0 0;color:#ff6b5e;font:400 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-pyt button:disabled{opacity:.6;cursor:default}" +
-    "#dzis-nowy .dn-ost-trasa{margin-top:14px}#dzis-nowy .dn-ost-linia{border-radius:14px;background:rgba(255,255,255,.03);padding:6px}#dzis-nowy .dn-ost-linia svg{max-height:150px!important}" +
+    "#dzis-nowy .dn-ost-trasa{margin-top:14px}#dzis-nowy .dn-ost-linia{border-radius:14px;background:rgba(255,255,255,.03);padding:6px}#dzis-nowy .dn-ost-linia svg{max-height:100px!important}" +
     "#dzis-nowy .dn-ost-trasa .dn-drugi{margin-top:10px}#dzis-nowy .dn-ost-inf{margin:8px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
@@ -400,7 +401,7 @@
       }
       return '<section class="dn-kafel" data-kafel="' + k[0] + '" aria-busy="true"><h2 class="dn-etykieta">' + esc(k[1]) + '</h2>' +
         '<span class="dn-szkielet"></span><span class="dn-szkielet k"></span>' + (k[0] === "trening" ? '<span class="dn-szkielet w"></span>' : "") +
-        '<span class="dn-ukryte">Wczytuję…</span></section>' + (k[0] === "trening" ? TRASY_SEKCJA : "");
+        '<span class="dn-ukryte">Wczytuję…</span></section>' + (k[0] === "ostatni" ? TRASY_SEKCJA : "");
     }).join("");
     var kadr = null; try { kadr = kadrNaTeraz(); } catch (e) { kadr = null; }
     kadrTeraz = kadr;
@@ -1241,9 +1242,10 @@
   /** Kafel Trening na dziś. lista = wiersze trainings z dzisiejszą datą; pogoda = gotowa linia albo ""; stan = wynik stanBezPlanu() (liczy się tylko przy pustej liście). */
   function treningHtml(lista, pogoda, stan, dzis) {
     lista = lista || [];
-    if (!lista.length) return goraTreningu(stan === "wolne" ? "Twój plan" : "") + pogodaHtml(pogoda) + (dzis && dzis.length ? zrobioneHtml(dzis) : bezPlanuHtml(stan));   // dzis: wpisy z dziś (blizna-452)   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
+    var baner = banerHtml(banerDnia(), typTreninguDnia(lista, dzis), true);
+    if (!lista.length) return baner + goraTreningu(stan === "wolne" ? "Twój plan" : "") + pogodaHtml(pogoda) + (dzis && dzis.length ? zrobioneHtml(dzis) : bezPlanuHtml(stan));   // dzis: wpisy z dziś (blizna-452)   // „bez planu” pod etykietą powtarzało nagłówek „Dziś bez planu” (P1a, blizna-408)
     var kto = lista[0].plan_source === "generator" ? "Twój plan" : lista[0].coach_id ? "od trenera" : "";   // „Twój plan” zamiast „z generatora” (decyzja Filipa 1.12, plansza konta z generatorem)
-    return goraTreningu(kto) + pogodaHtml(pogoda) + lista.map(function (t) {
+    return baner + goraTreningu(kto) + pogodaHtml(pogoda) + lista.map(function (t) {
       if (WOLNE.indexOf(String(t.type || "").trim()) >= 0) return stanHtml("dzien-wolny", "Dzień wolny", esc(t.description || "Odpoczynek też buduje formę."));
       var cel = [], opis = String(t.description || "");
       if (Number(t.distance_km) > 0) cel.push(km(t.distance_km) + " km");
@@ -1253,6 +1255,8 @@
         (opis ? '<p class="dn-tekst">' + esc(opis.length > 160 ? opis.slice(0, 157) + "…" : opis) + "</p>" : "");
     }).join("") + (planZrobiony(lista) ? stanHtml("plan-zrobiony", "", "<b>Plan na dziś zrobiony.</b> Dobra robota.") : "") + zalogujHtml(lista.some(function (t) { return WOLNE.indexOf(String(t.type || "").trim()) < 0 && t.status !== "done"; }));
   }
+  /** Rodzaj, po którym wybieramy scenę dnia: pierwszy trening z planu, bez planu rodzaj tego, co już zrobione dziś, inaczej pusty (pula pory roku). */
+  function typTreninguDnia(lista, dzis) { var t = treningiPlanu(lista)[0]; if (t) return t.type; return dzis && dzis.length && dzis[0] ? dzis[0].training_type : ""; }
   function treningiPlanu(lista) { return (lista || []).filter(function (t) { return t && WOLNE.indexOf(String(t.type || "").trim()) < 0; }); }
   /** Plan na dziś zrobiony: jest co najmniej jeden trening (nie dzień wolny) i każdy taki ma status „done”. */
   function planZrobiony(lista) { var tr = treningiPlanu(lista); return tr.length > 0 && tr.every(function (t) { return t.status === "done"; }); }
@@ -1355,7 +1359,7 @@
   function ostatniHtml(log, teraz, zKarta, wariant) {
     if (!log) return gora("Ostatni trening", "", null) + stanHtml("pierwszy-trening", "Jeszcze pusto", "Tu pojawi się dystans, czas i tempo pierwszego treningu.");
     var kd = kiedy(log.logged_at, teraz);
-    return pasOstatniegoHtml() + gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
+    return banerHtml(banerDnia(log.logged_at), log.training_type, false) + gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
       '<div class="dn-liczby">' + liczbyWpisu(log).map(function (x) { return '<div class="dn-l"><b' + (x[3] ? ' class="dn-slowo"' : "") + ">" + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>" + ostTrasaMiejsce(log);
   }
   /** Kafel Twoje ostatnie treningi: wpisy od przedostatniego (najnowszy stoi w kaflu wyżej). Wiersz jak na tablicy (D-B paczka 1, blizna-434): ilustracja rodzaju
@@ -1455,7 +1459,41 @@
   function stanIlu(nazwa) { var a = STANY_KAT + nazwa; return '<img class="dn-stan-i" src="' + a + '-96.webp" srcset="' + a + '-96.webp 1x, ' + a + '-192.webp 2x" width="96" height="96" alt="" loading="lazy" decoding="async">'; }
   /** Stan z ilustracją: obrazek 96 px i tekst obok. tytul i tekst to gotowy HTML (stałe albo esc z danych). */
   function stanHtml(nazwa, tytul, tekst) { return '<div class="dn-stan">' + stanIlu(nazwa) + "<div>" + (tytul ? '<h3 class="dn-tytul">' + tytul + "</h3>" : "") + (tekst ? '<p class="dn-tekst">' + tekst + "</p>" : "") + "</div></div>"; }
-  function pasOstatniegoHtml() { var a = KARTY_KAT + "ostatni"; return '<div class="dn-pas-karty" aria-hidden="true"><img src="' + a + '-390.webp" srcset="' + a + '-390.webp 390w, ' + a + '-780.webp 780w" sizes="(max-width: 460px) 100vw, 420px" width="390" height="78" alt="" loading="lazy" decoding="async"></div>'; }
+  /* BANERY SCEN (blizna-505): sceny z katalogu BM_SCENY (js/sceny-katalog.js, ta sama funkcja wybierz co profil i Kalendarz) w kaflach „Trening na dziś”
+     (data dzisiejsza + rodzaj planu; bez planu: pula pory roku) i „Ostatni trening” (data i rodzaj wpisu, jak karta w profilu). Stała wysokość 128 px,
+     obraz przycięty (zero CLS), gradient do koloru karty pod spodem, tekst leży POD banerem. zawodnik.html katalogu nie ładuje (test 336), więc moduł
+     dociąga go sam; do tego czasu (i gdy się nie wczyta) baner to sam gradient, bez błędu. Pierwszy ekran bez lazy, reszta lazy. */
+  var KATALOG_SCEN = "js/sceny-katalog.js", katalogStan = "";
+  function banerDnia(iso) { var t = arguments.length ? new Date(iso == null ? NaN : iso) : new Date();   /* bez argumentu: dziś; z argumentem (też pustym): data wpisu albo "" */ if (isNaN(t.getTime())) return ""; var p = function (n) { return (n < 10 ? "0" : "") + n; }; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()); }
+  function banerObraz(ds, typ) {
+    var S = w.BM_SCENY; if (!ds || !S || typeof S.wybierz !== "function") return null;
+    try { var sc = S.wybierz(ds, String(typ || "")); return sc && sc.src && sc.srcset ? sc : null; } catch (e) { return null; }
+  }
+  function banerImg(sc, pilne) { return '<img src="' + esc(sc.src) + '" srcset="' + esc(sc.srcset) + '" sizes="(max-width: 480px) 100vw, 480px" width="' + esc(sc.szer) + '" height="' + esc(sc.wys) + '" alt="" ' + (pilne ? 'fetchpriority="high" ' : 'loading="lazy" ') + 'decoding="async">'; }
+  function banerHtml(ds, typ, pilne) {
+    var sc = banerObraz(ds, typ);
+    return '<div class="dn-baner" aria-hidden="true" data-sc-ds="' + esc(ds) + '" data-sc-typ="' + esc(typ == null ? "" : typ) + '" data-sc-pilne="' + (pilne ? "1" : "0") + '">' + (sc ? banerImg(sc, pilne) : "") + "</div>";
+  }
+  /** Banery narysowane przed katalogiem (sam gradient) dostają obraz po jego wczytaniu; już wypełnionych nie ruszamy. */
+  function banerWypelnij() {
+    var k = korzen(); if (!k || typeof k.querySelectorAll !== "function") return;
+    var l = k.querySelectorAll(".dn-baner");
+    for (var i = 0; i < l.length; i++) {
+      var b = l[i]; if (b.querySelector && b.querySelector("img")) continue;
+      var sc = banerObraz(b.getAttribute("data-sc-ds"), b.getAttribute("data-sc-typ"));
+      if (sc) b.innerHTML = banerImg(sc, b.getAttribute("data-sc-pilne") === "1");
+    }
+  }
+  function banerKatalog() {
+    if (katalogStan || (w.BM_SCENY && typeof w.BM_SCENY.wybierz === "function")) return;
+    katalogStan = "laduje";
+    try {
+      var el = d.createElement("script"); el.src = KATALOG_SCEN; el.async = true;
+      el.onload = function () { katalogStan = "gotowy"; try { banerWypelnij(); } catch (e) {} };
+      el.onerror = function () { katalogStan = "brak"; };
+      d.head.appendChild(el);
+    } catch (e) { katalogStan = "brak"; }
+  }
   /** Chip rodzaju bez ikony: w karcie treningu ilustracja rodzaju stoi obok, ikona w chipie (renderTypePill) powtarzała ten sam znak (propozycja do zrzutu przed/po). */
   function chipRodzaju(typ) { return '<span class="dn-typ dn-typ-b">' + esc(String(typ || "Trening")) + "</span>"; }
 
@@ -2089,6 +2127,7 @@
       if (!k) { zglos("start"); return; }
       if (ustepuje() || wstrzymane) { pokaz(); return; }
       wstawCss();
+      banerKatalog();
       pilnujPaska();
       przygotujPowrot();
       if (k.getAttribute("data-etap") !== ETAP) {
@@ -2148,5 +2187,5 @@
   }
   w.BM_DZIS = { etap: ETAP, start: start, stop: stop, zglos: zglos, ustepuje: ustepuje, dataDzis: dataDzis, ETAPY: ETAPY, SKROTY: SKROTY, KAFLE: KAFLE,
     profil: function () { return dane.profil || Promise.resolve(null); }, wczytaj: wczytaj, kiedy: kiedy, kluczDnia: kluczDnia, czas: czas, tempo: tempo, km: km, kmSuma: kmSuma,
-    ulicaHtml: ulicaHtml, trasaMini: trasaMini, trasyHtml: trasyHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienKmHtml: tydzienKmHtml, slupkiPaska: slupkiPaska, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
+    ulicaHtml: ulicaHtml, trasaMini: trasaMini, trasyHtml: trasyHtml, treningHtml: treningHtml, ostatniHtml: ostatniHtml, banerHtml: banerHtml, banerWypelnij: banerWypelnij, banerDnia: banerDnia, listaHtml: listaHtml, odczucie: odczucie, bolHtml: bolHtml, bolGoraHtml: bolGoraHtml, wyborTreneraHtml: wyborTreneraHtml, wczorajHtml: wczorajHtml, radaHtml: radaHtml, pogodaTekst: pogodaTekst, celHtml: celHtml, zakresTygodnia: zakresTygodnia, bezPlanuHtml: bezPlanuHtml, stanBezPlanu: stanBezPlanu, generatorWTygodniu: generatorWTygodniu, policzTydzien: policzTydzien, tydzienLinia: tydzienLinia, tydzienKmHtml: tydzienKmHtml, slupkiPaska: slupkiPaska, tydzienHtml: tydzienHtml, KADRY: KADRY, wybierzKadr: wybierzKadr, adresTla: adresTla, tloKadru: tloKadru, kadrNaTeraz: kadrNaTeraz, kadrHtml: kadrHtml, pogodaKadru: pogodaKadru, pamiecKadrow: pamiecKadrow, tydzien: function () { return dane.tydzien; }, OKNO_WIADOMOSCI_DNI: OKNO_WIADOMOSCI_DNI, STARE_PRZYCISKI: STARE_PRZYCISKI, PROFIL_KOLUMNY: PROFIL_KOLUMNY, kandydatOdczucia: kandydatOdczucia, jakPoszloHtml: jakPoszloHtml, komentarzDoZapisu: komentarzDoZapisu, spolHtml: spolHtml, spolOsoba: spolOsoba, nazwaOdznaki: nazwaOdznaki, temu: temu, podpisPoZapisie: podpisPoZapisie, rodzajIlu: rodzajIlu, stanHtml: stanHtml, wpisyDzis: wpisyDzis, zrobioneHtml: zrobioneHtml, dzienWpisu: dzienWpisu, adresDnia: adresDnia, pasekAkcjiHtml: pasekAkcjiHtml, tytulUlicy: tytulUlicy, licznikUlicy: licznikUlicy, porownanieHtml: porownanieHtml, stanTygodnia: stanTygodnia, seriaDni: seriaDni, ulicaZwinietaHtml: ulicaZwinietaHtml, kluczZwiniecia: kluczZwiniecia, ulicaZwinieta: ulicaZwinieta, planZrobiony: planZrobiony, wariantZId: wariantZId, wariantWpisu: wariantWpisu, ileWariantow: ileWariantow, wariantyWpisow: wariantyWpisow, ilustracjaRodzaju: ilustracjaRodzaju, RODZAJE_KAT: RODZAJE_KAT, WARIANTOW: WARIANTOW, SKROTY_KAT: SKROTY_KAT, OKNO_ODCZUCIA_MS: OKNO_ODCZUCIA_MS, LIMIT_MS: LIMIT_MS, SWIEZE_MS: SWIEZE_MS, ILE_WPISOW: ILE_WPISOW };
 })(window, document);

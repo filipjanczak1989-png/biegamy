@@ -73,7 +73,7 @@ test('(4) konto bez trenera (plan z generatora, dziś bez planu, „Dziś wolne�
   const wolne = zKarta({ profil: BEZ_TRENERA, trening: [], wiadomosc: [] }, { czat: false }); wolne.w._maPlanGeneratora = true; wolne.B.start(); await wolne.doKonca(); stany.push(wolne);
   assert.match(kafel(stany[1]), /Ułóż plan/); assert.match(kafel(stany[2]), /Dziś wolne/);
   for (const s of stany) {
-    assert.match(kafel(s), /^<div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś(<span class="dn-kto-obok"> · [^<]*<\/span>)?<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="kalendarz\.html\?role=athlete">Plan ›<\/a><\/div><\/div>/, 'miejsce w nagłówku, przed „Plan ›”');
+    assert.match(kafel(s), /^<div class="dn-baner"[^>]*><\/div><div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś(<span class="dn-kto-obok"> · [^<]*<\/span>)?<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="kalendarz\.html\?role=athlete">Plan ›<\/a><\/div><\/div>/, 'miejsce w nagłówku, przed „Plan ›”');
     assert.equal(gora(s), '<button type="button" class="dn-bol-gora" data-dn="stary" data-stary="today-bol-btn">Coś boli</button>');
     assert.equal(pas(s), ''); assert.equal(cosBoliNaDole(s), false);
     assert.equal(ile(kafel(s) + pas(s) + gora(s), 'Napisz do trenera'), 0);

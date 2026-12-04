@@ -37,7 +37,7 @@ test('(2) odstępy 8: między kartami, pod Zapytaj, pod linią tygodnia, pod nag
 
 test('(3) wnętrze kart 12; elementy dosunięte do krawędzi karty liczą się od 12, nie od dawnych 16', () => {
   ma(N + '.dn-kafel{background:#0f0f13;border:1px solid #232329;border-radius:18px;padding:12px}');
-  ma(N + '.dn-pas-karty{position:relative;height:56px;margin:-12px -12px 8px;');
+  ma(N + '.dn-baner{position:relative;height:128px;margin:-12px -12px 10px;');
   ma(N + '.dn-ul-mur{margin:-14px -12px 8px}');   // góra −14 znosi 14 px pod oknem sceny (blizna-400), boki od wnętrza 12
   /* tło karty (104 px w 474) usunięte w blizna-475: zwarta karta z ikoną 64 px */
   ma(N + '.dn-stan-i{display:block;flex:none;width:64px;height:64px}');

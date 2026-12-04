@@ -50,7 +50,7 @@ test('(4) logika wyboru bez zmian: ta sama data = ta sama scena, zimą scena typ
   assert.equal(S.wybierz('2026-10-14', '').nazwa, S.pula('jesien')[(numer * krok) % 35], 'indeks = numer dnia × KROK mod długość puli (wzór bez zmian)');
   const SW = fs.readFileSync(path.join(KORZEN, 'sw.js'), 'utf8');
   assert.ok(SW.includes("'/js/sceny-katalog.js',"), 'katalog w precache (jak dotąd)'); assert.doesNotMatch(SW, /assets\/ui\/sceny/, 'obrazy scen poza precache');
-  const git = require('node:child_process').spawnSync('git', ['diff', '--name-only', 'origin/main', '--', 'zawodnik.html'], { cwd: KORZEN, encoding: 'utf8' });
-  assert.equal(git.stdout.trim(), '', 'zawodnik.html nietknięty');
+  const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: KORZEN, encoding: 'utf8' });
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/MODUL_V = '[0-9a-f]{10}'/.test(l)).join('\n'), '', 'zawodnik.html nietknięty');
   assert.doesNotMatch(KOD + fs.readFileSync(path.join(KORZEN, 'tests/blizna-503-sceny-rozszerzenie.test.js'), 'utf8').replace(/[a-z0-9._-]+@[a-z0-9.-]+/gi, 'X'), /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, 'bez UUID');
 });

@@ -48,8 +48,8 @@ test('(1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolej
   assert.equal(s.korzen.hidden, false);
   assert.deepEqual([...s.klasy].sort(), ['dzis-gotowy', 'dzis-na-dzis', 'dzis-nowy'], 'dzis-gotowy uruchamia chowanie starego Dziś z bloku DZIS-E0 2');
   const h = s.korzen.innerHTML;
-  assert.deepEqual([...h.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'trasy', 'ulica', 'spol', 'skroty', 'ostatni', 'tydzien', 'lista'] /* od blizna-464: ukryta sekcja karty pytania o trasy zaraz pod treningiem */   /* od blizna-434: Społeczność zaraz pod Ulicą (od blizna-406 do 1.12 przed listą) */);   // trening nad Ulicą od blizna-381
-  assert.deepEqual([...h.matchAll(/class="dn-etykieta">([^<]*)</g)].map((m) => m[1]), ['Trening na dziś', 'Ulica', 'Społeczność', 'Ostatni trening', 'Ten tydzień', 'Twoje ostatnie treningi']);
+  assert.deepEqual([...h.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]), ['trening', 'ostatni', 'trasy', 'ulica', 'spol', 'skroty', 'tydzien', 'lista'] /* od blizna-505: Ostatni trening zaraz pod Treningiem na dziś, pytanie o trasy pod nim */   /* od blizna-434: Społeczność zaraz pod Ulicą (od blizna-406 do 1.12 przed listą) */);   // trening nad Ulicą od blizna-381
+  assert.deepEqual([...h.matchAll(/class="dn-etykieta">([^<]*)</g)].map((m) => m[1]), ['Trening na dziś', 'Ostatni trening', 'Ulica', 'Społeczność', 'Ten tydzień', 'Twoje ostatnie treningi']);
   assert.deepEqual([...h.matchAll(/data-skrot="([a-z]+)"/g)].map((m) => m[1]), ['cialo', 'jedzenie', 'starty', 'wyzwania', 'odznaki', 'radio', 'czat', 'gra']);
   assert.deepEqual([...h.matchAll(/<a class="dn-skrot" href="([^"]+)"/g)].map((m) => m[1]), ['nutrition.html', 'races.html', 'wyzwania.html', 'odznaki.html', 'radio.html', 'gra.html']);
   assert.match(h, /<a class="dn-skrot" href="nutrition\.html" data-skrot="jedzenie"><span class="dn-krazek"><img src="assets\/ui\/dzis\/skroty\/odzywianie-96\.webp"[^>]*><\/span><span>Odżywianie<\/span><\/a>/, 'decyzja Filipa 25.11: odżywianie jako skrót (stare Dziś miało kafel „Odżywianie dziś”)');
@@ -162,7 +162,8 @@ test('(6) granice: moduł czyta przez klienta bazy; DWA wyjątki od „tylko odc
   assert.equal((kod.match(/sessionStorage/g) || []).length, 1);
   const s = strona(); s.B.start();
   const css = s.style[0].textContent;
-  assert.equal(s.style.length, 1); s.B.start(); assert.equal(s.style.length, 1, 'arkusz wstawiany raz');
+  const arkusze = () => s.style.filter((x) => x.id === 'dzis-nowy-css').length;   // od blizna-505 head.appendChild dostaje też skrypt katalogu scen
+  assert.equal(arkusze(), 1); s.B.start(); assert.equal(arkusze(), 1, 'arkusz wstawiany raz');
   const klatki = css.match(/@keyframes [^{]+/g) || [];
   for (const k of klatki) assert.match(k, /^@keyframes dn-[a-z-]+$/, 'animacja spoza nowego Dziś: ' + k);   // nazwy animacji są globalne, więc z własnym przedrostkiem
   const selektory = css.replace(/@keyframes [^{]+\{(?:[^{}]*\{[^}]*\})*\}/g, '').replace(/@(media|supports)[^{]*\{/g, '').replace(/\{[^}]*\}/g, ',').split(',').map((x) => x.trim().replace(/^\}/, '')).filter(Boolean);   // „}” na początku = koniec reguły @media

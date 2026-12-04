@@ -26,7 +26,7 @@ const wiersz = (s, odznaka) => s.B.spolHtml({ osob: 0, km: 0, miasta: [], biegi:
 test('(1) kafel „Społeczność” stoi zaraz pod Ulicą, nad skrótami (od blizna-434; od blizna-407 do 1.12 przed „Twoimi ostatnimi treningami”)', () => {
   const s = strona(); s.B.start();
   const kolej = [...s.korzen.innerHTML.matchAll(/data-kafel="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(kolej.filter((k) => k !== 'trasy' /* od blizna-464: ukryta karta pytania o trasy */).slice(1, 4), ['ulica', 'spol', 'skroty']);
+  assert.deepEqual(kolej.filter((k) => k !== 'trasy' /* od blizna-464: ukryta karta pytania o trasy */).slice(2, 5), ['ulica', 'spol', 'skroty']);
   assert.match(MODUL, /\["ulica", "Ulica"\], \["spol", "Społeczność"\], \["skroty", ""\]/);
 });
 
