@@ -6,19 +6,25 @@
    Wybór (deterministyczny, bez Math.random i bez strefy czasowej — liczony z samego „RRRR-MM-DD”):
    · pora roku z daty treningu: XII–II zima, III–V wiosna, VI–VIII lato, IX–XI jesień;
    · zimą typ z własną sceną bierze ją (easy, long, race, speed); pozostałe przypadki: scena z puli pory roku (zimą bez scen typów),
-     indeks = numer dnia × 7 mod długość puli — ten sam dzień daje tę samą scenę, sąsiednie dni różne (7 względnie pierwsze z 12 i 16). */
+     indeks = numer dnia × KROK mod długość puli — ten sam dzień daje tę samą scenę, sąsiednie dni różne.
+   blizna-503 (4.12.2026, +42 sceny): pule 20 (zima bez scen typów), 23, 24, 35; KROK 7 → 11, bo 7 dzieli 35 (jesień pokazywałaby 5 z 35 scen); 11 jest
+   względnie pierwsze ze wszystkimi czterema długościami, a test 491 pilnuje, że każda scena puli się pojawia. */
 (function (w) {
   'use strict';
-  var KAT = 'assets/ui/sceny/', SZER = 714, WYS = 458, SZER_MALA = 480, KROK = 7;
+  var KAT = 'assets/ui/sceny/', SZER = 714, WYS = 458, SZER_MALA = 480, KROK = 11;
   var SCENY = {
     zima: ['zima-easy', 'zima-long', 'zima-race', 'zima-speed', 'zima-grupa-alejka', 'zima-grupa-las', 'zima-jezioro', 'zima-odpoczynek-szczyt', 'zima-pies-sznurowki',
-      'zima-po-starcie-folia', 'zima-rozciaganie-lawka', 'zima-rozciaganie-stadion', 'zima-schody', 'zima-szczyt-radosc', 'zima-szlak-gorski', 'zima-trojka-przyjaciol'],
+      'zima-po-starcie-folia', 'zima-rozciaganie-lawka', 'zima-rozciaganie-stadion', 'zima-schody', 'zima-szczyt-radosc', 'zima-szlak-gorski', 'zima-trojka-przyjaciol',
+      'zima-gory-para-jodly', 'zima-gory-para-roz', 'zima-gory-solo-pomarancz', 'zima-gory-solo-wschod', 'zima-kwitnace-para', 'zima-las-para-wschod', 'zima-pole-solo-wschod', 'zima-zachod-solo-las'],
     wiosna: ['wiosna-bulwar-miasto', 'wiosna-grupa-alejka', 'wiosna-grupa-las', 'wiosna-jezioro', 'wiosna-laka', 'wiosna-lawka-sprzet', 'wiosna-odpoczynek-szczyt', 'wiosna-piatka',
-      'wiosna-podbieg-szczyt', 'wiosna-rozciaganie-lawka', 'wiosna-rozciaganie-roller', 'wiosna-schody', 'wiosna-stadion', 'wiosna-szlak-gorski', 'wiosna-szlak-las', 'wiosna-trojka-przyjaciol'],
+      'wiosna-podbieg-szczyt', 'wiosna-rozciaganie-lawka', 'wiosna-rozciaganie-roller', 'wiosna-schody', 'wiosna-stadion', 'wiosna-szlak-gorski', 'wiosna-szlak-las', 'wiosna-trojka-przyjaciol',
+      'wiosna-plot-wies', 'wiosna-pole-rzepak-solo', 'wiosna-sad-kosciol', 'wiosna-sad-kosciol-plecak', 'wiosna-sad-para', 'wiosna-sad-plecak', 'wiosna-sad-roz'],
     lato: ['lato-czworka', 'lato-drzemka', 'lato-grupa-jezioro', 'lato-grupa-sloneczniki', 'lato-hamak', 'lato-jezioro', 'lato-laka-maki', 'lato-namiot', 'lato-picie-jezioro',
-      'lato-polewanie', 'lato-szlak-gorski', 'lato-trener-laptop', 'lato-trojka-przyjaciol', 'lato-widok-odpoczynek', 'lato-wybrzeze', 'lato-zrodelko'],
+      'lato-polewanie', 'lato-szlak-gorski', 'lato-trener-laptop', 'lato-trojka-przyjaciol', 'lato-widok-odpoczynek', 'lato-wybrzeze', 'lato-zrodelko',
+      'lato-gory-skaly-szczyt', 'lato-gory-sosny-zachod', 'lato-jezioro-para-zaglowka', 'lato-jezioro-zachod-kobieta', 'lato-jezioro-zachod-plecak', 'lato-laka-lawenda', 'lato-pomost-zaglowka', 'lato-szlak-grzbiet-mgla'],
     jesien: ['jesien-czworka', 'jesien-jezioro', 'jesien-kubek-zegarek', 'jesien-las-swiatlo', 'jesien-lawka-medal', 'jesien-lawka-sprzet', 'jesien-notes-plan', 'jesien-oddech',
-      'jesien-radosc', 'jesien-rozciaganie-plot', 'jesien-szczyt-zmeczenie', 'jesien-szlak', 'jesien-trojka-las', 'jesien-widok-mgla', 'jesien-widok-odpoczynek', 'jesien-zolwik']
+      'jesien-radosc', 'jesien-rozciaganie-plot', 'jesien-szczyt-zmeczenie', 'jesien-szlak', 'jesien-trojka-las', 'jesien-widok-mgla', 'jesien-widok-odpoczynek', 'jesien-zolwik',
+      'jesien-bieznia-zachod', 'jesien-brzozy-trojka', 'jesien-grzbiet-para-mgla', 'jesien-jezioro-mgla-kobieta', 'jesien-jezioro-plecak', 'jesien-las-mgla-solo', 'jesien-las-para-mgla', 'jesien-las-para-swiatlo', 'jesien-las-solo-plecak', 'jesien-las-solo-pomarancz', 'jesien-las-trojka-promienie', 'jesien-park-latarnia', 'jesien-plaza-zachod', 'jesien-pole-balotki', 'jesien-pomost-butelka', 'jesien-pomost-kubek', 'jesien-rozciaganie-pomost', 'jesien-start-tlum', 'jesien-wzgorza-plot-solo']
   };
   /* sceny zimowe przypisane typom treningu (nie wchodzą do zimowej puli) */
   var ZIMA_TYP = { easy: 'zima-easy', long: 'zima-long', race: 'zima-race', speed: 'zima-speed' };

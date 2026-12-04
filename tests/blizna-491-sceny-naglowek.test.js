@@ -26,10 +26,11 @@ function wymiary(b) {
 const dzien = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 const kolejne = (od, ile) => { const t0 = Date.UTC(+od.slice(0, 4), +od.slice(5, 7) - 1, +od.slice(8, 10)); return Array.from({ length: ile }, (_, i) => new Date(t0 + i * 864e5).toISOString().slice(0, 10)); };
 
-test('(1) katalog = jedyna lista: 64 sceny, po 16 na porę roku, nazwy z prefiksem pory; każda pozycja ma OBA pliki (714 i 480) jako prawdziwe WebP; na dysku nic spoza listy', () => {
+test('(1) katalog = jedyna lista: 106 scen (blizna-503: zima 24, wiosna 23, lato 24, jesień 35), nazwy z prefiksem pory; każda pozycja ma OBA pliki (714 i 480) jako prawdziwe WebP; na dysku nic spoza listy', () => {
   const lista = S.lista();
-  assert.equal(lista.length, 64); assert.equal(new Set(lista).size, 64, 'bez powtórek');
-  for (const p of ['zima', 'wiosna', 'lato', 'jesien']) { assert.equal(S.SCENY[p].length, 16, p); for (const n of S.SCENY[p]) assert.ok(n.startsWith(p + '-'), n); }
+  assert.equal(lista.length, 106); assert.equal(new Set(lista).size, 106, 'bez powtórek');
+  const ILE = { zima: 24, wiosna: 23, lato: 24, jesien: 35 };
+  for (const p of ['zima', 'wiosna', 'lato', 'jesien']) { assert.equal(S.SCENY[p].length, ILE[p], p); for (const n of S.SCENY[p]) assert.ok(n.startsWith(p + '-'), n); }
   for (const k of ['easy', 'long', 'race', 'speed']) assert.ok(S.SCENY.zima.includes('zima-' + k), 'zima-' + k);
   for (const n of lista) {
     for (const [plik, szer] of [[n + '.webp', 714], [n + '-480.webp', 480]]) {
@@ -41,7 +42,7 @@ test('(1) katalog = jedyna lista: 64 sceny, po 16 na porę roku, nazwy z prefiks
   }
   const naDysku = fs.readdirSync(DIR);
   assert.deepEqual(naDysku.filter((f) => !lista.some((n) => f === n + '.webp' || f === n + '-480.webp')), [], 'pliki spoza katalogu');
-  assert.equal(naDysku.length, 128);
+  assert.equal(naDysku.length, 212);
   /* jedno miejsce: nazwy scen nie żyją w innych plikach strony */
   for (const f of ['kalendarz.html', 'zawodnik.html', 'sb.js', 'js/dzis-nowy.mjs']) assert.doesNotMatch(czytaj(f), /(zima|wiosna|lato|jesien)-(easy|long|race|speed|jezioro|schody|szlak)/, f);
 });
@@ -62,7 +63,7 @@ test('(3) zimą typ z własną sceną bierze ją (easy, long, race, speed); poza
   assert.notEqual(S.wybierz(z, 'Bieg z numerem').nazwa, 'zima-race', 'bez jestStartem ten typ nie jest startem');
   const typowe = Object.values(S.ZIMA_TYP);
   for (const typ of ['Rower', 'Siłownia', 'Spacer', 'Pływanie', '', null, 'Zastępczy']) { const n = S.wybierz(z, typ).nazwa; assert.ok(n.startsWith('zima-') && !typowe.includes(n), typ + ' → ' + n); }
-  assert.equal(S.pula('zima').length, 12, 'zimowa pula bez scen typów');
+  assert.equal(S.pula('zima').length, 20, 'zimowa pula bez scen typów');
   for (const [d, typ] of [['2026-07-03', 'Wybieganie'], ['2026-04-10', 'Start'], ['2026-10-01', 'Interwały']]) { const n = S.wybierz(d, typ).nazwa; assert.ok(n.startsWith(S.pora(d) + '-'), d + ' ' + typ); assert.ok(!typowe.includes(n)); }
 });
 
