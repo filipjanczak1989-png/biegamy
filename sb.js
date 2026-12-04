@@ -7397,30 +7397,39 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   // v6.9 (2026-05-27): downscale image → JPEG blob (max maxDim px) PRZED uploadem.
   // Free-plan egress/storage opt. NIGDY nie rzuca — fallback resolve(file) gdy
   // nie-image / HEIF nie do zdekodowania (Android canvas) / już mały / brak zysku.
-  window.downscaleImage = function(file, maxDim, quality) {
+  /* blizna-501 (prywatność): opcje.publikacja === true = obraz przeznaczony do publikacji (awatar, zdjęcie wpisu, okładka). ZAWSZE przechodzi przez canvas
+     i jest zapisywany od nowa (bez EXIF: GPS i godzina znikają), bez skrótów „mały plik” i „wynik nie mniejszy”. Gdy się nie da (nie-obraz, dekoder
+     zawiedzie, np. HEIC) zwraca null, NIGDY oryginał. Bez opcji zachowanie jak dotąd (zrzuty, czat). */
+  window.downscaleImage = function(file, maxDim, quality, opcje) {
     maxDim = maxDim || 1600; quality = quality || 0.85;
+    var pub = !!(opcje && opcje.publikacja === true), nie = pub ? null : file;
     return new Promise(function(resolve) {
-      if (!file || !file.type || file.type.indexOf('image/') !== 0) { resolve(file); return; }
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) { resolve(nie); return; }
       var img = new Image();
       var url = URL.createObjectURL(file);
       img.onload = function() {
         URL.revokeObjectURL(url);
-        var scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-        if (scale >= 1 && file.size < 300 * 1024) { resolve(file); return; }
-        var c = document.createElement('canvas');
-        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(function(blob) {
-          if (!blob || blob.size >= file.size) { resolve(file); return; }
-          resolve(blob);
-        }, 'image/jpeg', quality);
+        try {
+          var scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          if (!pub && scale >= 1 && file.size < 300 * 1024) { resolve(file); return; }
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function(blob) {
+            if (!blob) { resolve(nie); return; }
+            if (!pub && blob.size >= file.size) { resolve(file); return; }
+            resolve(blob);
+          }, 'image/jpeg', quality);
+        } catch (e) { resolve(nie); }
       };
-      img.onerror = function() { URL.revokeObjectURL(url); resolve(file); };
+      img.onerror = function() { URL.revokeObjectURL(url); resolve(nie); };
       img.src = url;
     });
   };
+  window.KOMUNIKAT_PRZETWARZANIE = 'Nie udało się przetworzyć zdjęcia. Wybierz inne albo zapisz je jako JPG.';
+  window.AWATAR_MAX_BAJTOW = 512 * 1024;   /* awatary (profil.html, zawodnik.html) wołają prepUpload z tym limitem: to one są trybem „publikacja” bez zmiany w zawodnik.html */
 
   // Przygotowanie pliku do uploadu — SSOT kompresji + strażnik rozmiaru.
   // Nieskompresowalny (wideo / HEIC-fail) i > maxRawBytes → {ok:false,tooBig}. Inaczej {ok,data,ext,contentType}.
@@ -7455,12 +7464,22 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
        zrzutu z zegarka jako zdjecia profilowego. Komunikat, ktory doradza rzecz
        niepasujaca do sytuacji, jest gorszy od samego „za duzy plik": wyglada na
        pomylke aplikacji, wiec czlowiek przestaje mu ufac. */
+    /* blizna-501: po nieudanym przetworzeniu zdjęcia do publikacji (prepUpload) wołający pokazuje ten sam komunikat „za duży”, więc tu podmieniamy go na prawdziwy powód */
+    if (window._bmBladPrzetwarzania && Date.now() - window._bmBladPrzetwarzania < 5000) { window._bmBladPrzetwarzania = 0; return window.KOMUNIKAT_PRZETWARZANIE; }
     var rada = window.RADY_ZA_DUZY[kontekst] || window.RADY_ZA_DUZY.ogolna;
     return 'Plik ma ' + mb(bajty) + ' MB, a maksimum to ' + mb(maxBajtow) + ' MB. ' + rada;
   };
 
-  window.prepUpload = async function(file, maxDim, quality, maxRawBytes) {
+  window.prepUpload = async function(file, maxDim, quality, maxRawBytes, opcje) {
+    /* blizna-501: publikacja = jawne opcje.publikacja albo limit awatara (AWATAR_MAX_BAJTOW). Zawsze nowy JPEG z canvasa; porażka = {ok:false, przetwarzanie:true}, oryginał nie wychodzi. */
+    var pub = !!(opcje && opcje.publikacja === true) || maxRawBytes === window.AWATAR_MAX_BAJTOW;
     maxRawBytes = maxRawBytes || 15 * 1024 * 1024;
+    if (pub) {
+      var gotowy = await window.downscaleImage(file, maxDim || 1600, quality || 0.85, { publikacja: true });
+      if (!gotowy || gotowy === file) { window._bmBladPrzetwarzania = Date.now(); return { ok: false, przetwarzanie: true, komunikat: window.KOMUNIKAT_PRZETWARZANIE }; }
+      if (gotowy.size > maxRawBytes) return { ok: false, tooBig: true };
+      return { ok: true, data: gotowy, ext: 'jpg', contentType: 'image/jpeg' };
+    }
     var up = await window.downscaleImage(file, maxDim || 1600, quality || 0.85);
     var shrunk = up !== file;
     if (!shrunk && file.size > maxRawBytes) return { ok: false, tooBig: true };
@@ -7477,7 +7496,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   window.wgrajMiniatureAwatara = async function (athleteId, plik) {
     try {
       if (!athleteId || !plik || !/^[0-9a-f-]{36}$/i.test(String(athleteId))) return false;
-      var maly = await window.downscaleImage(plik, window.AWATAR_MINI.bok, window.AWATAR_MINI.jakosc);
+      var maly = await window.downscaleImage(plik, window.AWATAR_MINI.bok, window.AWATAR_MINI.jakosc, { publikacja: true });   // blizna-501: miniatura jest publiczna, więc zawsze nowy JPEG bez EXIF; null = nie wgrywamy
       if (!maly || maly.size > window.AWATAR_MINI.limit) return false;
       var r = await sb.storage.from('biegamy-assets').upload(window.AWATAR_MINI.sciezka(athleteId), maly,
         { upsert: true, contentType: maly === plik ? (plik.type || 'image/jpeg') : 'image/jpeg', cacheControl: '31536000' });

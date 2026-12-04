@@ -2527,8 +2527,8 @@ async function submitPost() {
   if (!_myId) return;
   if (_postType === 'photo') {
     if (!_postImgFile) { showToast('Wybierz zdjęcie'); return; }
-    const prep = await window.prepUpload(_postImgFile, 1600, 0.85);
-    if (!prep.ok) { showToast(window.komunikatZaDuzy(_postImgFile.size, 15 * 1024 * 1024, 'zrzut')); return; }
+    const prep = await window.prepUpload(_postImgFile, 1600, 0.85, undefined, { publikacja: true });   // blizna-501: zdjęcie wpisu jest publiczne: bez EXIF, bez oryginału
+    if (!prep.ok) { showToast(prep.przetwarzanie ? prep.komunikat : window.komunikatZaDuzy(_postImgFile.size, 15 * 1024 * 1024, 'zrzut')); return; }
     const path = `${(await sb.auth.getUser()).data.user.id}/${Date.now()}.${prep.ext}`;
     const { error: upErr } = await sb.storage.from('profile-posts').upload(path, prep.data, {contentType: prep.contentType});
     if (upErr) { showToast('Błąd uploadu: ' + upErr.message); return; }
