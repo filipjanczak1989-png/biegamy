@@ -64,7 +64,7 @@ test('(3) V2: spokojne, wybieganie i regeneracja stoją na jednym tempie z formy
 test('(4) V2: kroki tempa akcentów — co tydzień lżejszy, największy krok 4 s/km, nie dalej niż do celu; plan krokowy liczony z liczby tygodni budowy', () => {
   for (const [id, p] of Object.entries(PROFILE)) {
     const r = ulozOk(p, 'v2'), pf = r.meta.p10sec_forma, pc = p.cel ? r.meta.p10sec : null;   /* P10 celu liczy silnik (meta.p10sec = z czego liczone strefy, przy celu: z celu) */
-    const budowa = r.meta.tygodnie - r.meta.taperTygodni, ile = Math.floor((budowa - 1) / G.LIMITY.ZRZUT_CO), luka = r.meta.v2.lukaFormaCel_s;
+    const budowa = r.meta.tygodnie - r.meta.taperTygodni, ile = Math.floor((budowa - 2) / G.LIMITY.ZRZUT_CO), luka = r.meta.v2.lukaFormaCel_s;   /* tygodnie lżejsze 4, 8, … nie później niż budowa − 2 (paczka 2, blizna-495) */
     assert.ok(Math.abs(luka - (pc != null ? Math.max(0, pf - pc) : 0)) <= 1, id + ': luka forma → cel zgodna z meta (±1 s na zaokrąglenia)');
     const krok = ile > 0 && luka > 0 ? Math.min(4, Math.round(luka / ile)) : 0;
     assert.equal(r.meta.v2.krokiTempa, ile, id); assert.equal(r.meta.v2.krokS, krok, id);
@@ -107,19 +107,20 @@ test('(4c) formularz (zawodnik.html): V2 tylko przez localStorage bm_generator_m
 
 test('(5) V2, cel ambitny: gdy cel wymaga więcej niż suma kroków, plan NIE ścina po cichu — meta.v2.celAmbitny z liczbą i zdaniem; cel w zasięgu formy i brak celu: bez komunikatu i bez kroków', () => {
   const r = {}; for (const id of Object.keys(PROFILE)) r[id] = ulozOk(PROFILE[id], 'v2').meta.v2;
-  for (const id of ['A', 'C']) {
+  for (const id of ['A', 'B', 'C']) {   /* B od paczki 2: budowa 13 tyg. ma tylko 2 tygodnie lżejsze (nie w 2 ostatnich), więc 2 kroki × 4 s < 9 s */
     const a = r[id].celAmbitny; assert.ok(a, id + ': cel ambitny');
     assert.equal(a.brakuje_s, Math.round(r[id].lukaFormaCel_s - r[id].krokiTempa * r[id].krokS), id);
     assert.match(a.komunikat, /^Cel jest ambitny: do tempa z celu brakuje \d+ s\/km więcej, niż plan zdąży dołożyć w \d+ krokach po \d s\/km\./);
     assert.ok(!/ścin|obcin/i.test(a.komunikat));
   }
-  assert.equal(r.B.celAmbitny, null, 'B: 9 s/km mieści się w krokach');
   for (const id of ['E', 'F', 'D']) { assert.equal(r[id].celAmbitny, null, id); assert.equal(r[id].krokS, 0, id); assert.equal(r[id].lukaFormaCel_s, 0, id); }
 });
 
-test('(6) V2 nie dotyka reszty planu: te same dni, rodzaje i kilometry co V1 (paczka 1 zmienia wyłącznie tempa)', () => {
+test('(6) V2 nie dotyka początku planu: pierwsze 3 tygodnie (przed pierwszym lżejszym) mają te same dni, rodzaje i kilometry co V1 (paczka 1: tylko tempa; paczka 2 zmienia lżejsze i odpuszczenie, dalej)', () => {
   for (const [id, p] of Object.entries(PROFILE)) {
-    const a = pole(ulozOk(p, 'v1')).map((t) => [t.date || t.data, t.workout_type, t.target_distance_km]), b = pole(ulozOk(p, 'v2')).map((t) => [t.date || t.data, t.workout_type, t.target_distance_km]);
+    const pierwsze = (r) => pole(r).filter((t) => t.week_number <= 3).map((t) => [t.date || t.data, t.workout_type, t.target_distance_km]);
+    const a = pierwsze(ulozOk(p, 'v1')), b = pierwsze(ulozOk(p, 'v2'));
+    assert.ok(a.length > 6, id);
     assert.equal(JSON.stringify(b), JSON.stringify(a), id);
   }
 });
@@ -130,6 +131,6 @@ test('(7) stałe V2 wystawione i zgodne z decyzją: mnożniki, 20 s regeneracji,
   assert.equal(mmss(G.V2.tempo(300, 'E', 0)), mmss(300 * 1.335)); assert.equal(G.V2.tempo(300, 'M', 0), null);
   assert.ok(Math.abs(G.V2.tempo(300, 'Reg', 0) - 439.5) < 1e-9);
   assert.ok(Math.abs(G.V2.tempo(150, 'Reg', 0) - (150 * 1.37 + 20)) < 1e-9, 'przy bardzo szybkim P10 liczy się zapas 20 s');
-  const pk = G.V2.planKrokow(300, 291, 13); assert.equal(JSON.stringify(pk), JSON.stringify({ ile: 3, luka: 9, krok: 3, maxPrzesuniecie: 9 }));
-  assert.equal(G.V2.planKrokow(300, null, 13).krok, 0); assert.equal(G.V2.planKrokow(300, 310, 13).krok, 0, 'cel wolniejszy od formy: bez kroków'); assert.equal(G.V2.planKrokow(300, 280, 4).ile, 0, 'krótka budowa: bez kroków');
+  const pk = G.V2.planKrokow(300, 291, 14); assert.equal(JSON.stringify(pk), JSON.stringify({ ile: 3, luka: 9, krok: 3, maxPrzesuniecie: 9 }));
+  assert.equal(G.V2.planKrokow(300, null, 14).krok, 0); assert.equal(G.V2.planKrokow(300, 310, 14).krok, 0, 'cel wolniejszy od formy: bez kroków'); assert.equal(G.V2.planKrokow(300, 280, 4).ile, 0, 'krótka budowa: bez kroków');
 });

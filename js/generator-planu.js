@@ -788,12 +788,36 @@
      lżejszym (co ZRZUT_CO), największy krok 4 s/km, i nie dalej niż do tempa z celu. Cel wymagający więcej niż suma kroków
      NIE jest po cichu ścinany: meta.v2.celAmbitny niesie jasny komunikat. Tempo startowe (M) i R zostają jak w V1. */
   var V2_MNOZNIKI = { E: [1.30, 1.37], Reg: [1.43, 1.50], T: [1.08, 1.13], I: [1.00, 1.03] };
+  /* ── METODYKA V2: TYDZIEŃ LŻEJSZY I ODPUSZCZENIE (blizna-495, 4.12.2026; decyzje Filipa 2.12 23:25) ─────────────
+     Tydzień lżejszy co 4., -25% (V1: -30%), ale NIE w ciągu 2 tygodni przed odpuszczeniem (czyli tylko gdy numer <= budowa - 2).
+     Odpuszczenie wg dystansu, wartości względem szczytu, ostatni element = tydzień startu: 5 km 1 tydzień -20%, 10 km 1 tydzień -30%,
+     półmaraton 2 tygodnie -20% / -40%, maraton 2 tygodnie -25% / -50% (V1: 1/1/2/3 tygodnie z innymi schodkami). Start poza niedzielą
+     dokłada jeden NIEPEŁNY tydzień startowy (jak w V1), który dostaje ten sam współczynnik co ostatni schodek. Ostatnie dni przed startem
+     (dzień przed wolne, dwa dni przed spokojnie z przebieżkami, trzy dni przed krótki akcent) liczy nadpiszOstatnieDni jak dotąd. */
+  var V2_ZRZUT = 0.75;
+  var V2_ODPUSZCZENIE = { '5k': [0.80], '10k': [0.70], half: [0.80, 0.60], marathon: [0.75, 0.50] };
+  function v2TaperTygodni(klucz) { return (V2_ODPUSZCZENIE[klucz] || V2_ODPUSZCZENIE.marathon).length; }
+  function v2Odpuszczenie(klucz, taperTyg) {
+    var a = (V2_ODPUSZCZENIE[klucz] || V2_ODPUSZCZENIE.marathon).slice();
+    while (a.length < taperTyg) a.push(a[a.length - 1]);
+    return a;
+  }
+  function v2LzejszeTygodnie(budowa) {
+    var out = [], i;
+    for (i = ZRZUT_CO; i <= budowa - 2; i += ZRZUT_CO) out.push(i);
+    return out;
+  }
+  /* Jedno miejsce decydujące, czy tydzień jest lżejszy. V1: co ZRZUT_CO bez wyjątku. */
+  function lzejszyTydzien(k, nrTyg) {
+    if (!k || k.metodyka !== 'v2') return nrTyg % ZRZUT_CO === 0;
+    return nrTyg % ZRZUT_CO === 0 && nrTyg <= k.budowa - 2;
+  }
   var V2_REG_MIN_POWYZEJ_E_S = 20;      // regeneracja co najmniej tyle s/km wolniej niż wolny koniec spokojnego
   var V2_KROK_MAX_S = 4;                // największy krok tempa akcentów na tydzień lżejszy
   function v2Srodek(strefa) { return (V2_MNOZNIKI[strefa][0] + V2_MNOZNIKI[strefa][1]) / 2; }
   /* Plan kroków: ile tygodni lżejszych mieści się w budowie (każdy daje jeden krok w następnym tygodniu) i jak duży jest krok. */
   function v2PlanKrokow(p10Formy, p10Cel, budowa) {
-    var ile = Math.floor((budowa - 1) / ZRZUT_CO);                 // tygodnie lżejsze 4, 8, … z następnym tygodniem budowy
+    var ile = v2LzejszeTygodnie(budowa).length;                    // tygodnie lżejsze 4, 8, … (nie w 2 ostatnich tygodniach budowy), po każdym krok
     var luka = p10Cel != null ? Math.max(0, p10Formy - p10Cel) : 0;
     var krok = ile > 0 && luka > 0 ? Math.min(V2_KROK_MAX_S, Math.round(luka / ile)) : 0;
     return { ile: ile, luka: luka, krok: krok, maxPrzesuniecie: ile * krok };
@@ -1113,7 +1137,7 @@
        wprost zamiast zostawiać ją jako emergentną własność tabeli DYSTANSE.
        Gdyby ktoś kiedyś zmienił `taper` w tabeli, ta linia nie da zejść poniżej
        dwóch tygodni tam, gdzie dwa tygodnie to metodyczne minimum. */
-    var taperTyg = d.taper + (startWNiedziele ? 0 : 1);
+    var taperTyg = (we.metodyka === 'v2' ? v2TaperTygodni(we.dystans) : d.taper) + (startWNiedziele ? 0 : 1);   /* blizna-495: V2 ma własną długość odpuszczenia */
     if (d.km >= DYSTANSE.half.km) taperTyg = Math.max(taperTyg, MIN_TAPER_DLUGIE);
     var budowa = Math.max(1, tygodnie - taperTyg);
 
@@ -1351,7 +1375,7 @@
     }
 
     var metodykaV2 = we.metodyka === 'v2';   /* blizna-493: V2 tylko na wyraźne życzenie; brak pola = V1 */
-    return { ok: true, kontekst: { metodyka: metodykaV2 ? 'v2' : 'v1', v2Kroki: metodykaV2 ? v2PlanKrokow(p10Formy, we.celCzasowy != null ? p10 : null, budowa) : null,
+    return { ok: true, kontekst: { dystansKlucz: we.dystans, metodyka: metodykaV2 ? 'v2' : 'v1', v2Kroki: metodykaV2 ? v2PlanKrokow(p10Formy, we.celCzasowy != null ? p10 : null, budowa) : null,
                                    d: d, p10: p10, p10Formy: p10Formy, tygodnie: tygodnie, idxPn: idxPn, idxStart: idxStart,
                                    obecna: obecna, peak: peak, startTyg: startTyg, budowa: budowa, rezim: rezim,
                                    taperTyg: taperTyg, startWNiedziele: startWNiedziele,
@@ -1676,11 +1700,11 @@
     var przyrostTyg = k.rezim === 'fala' ? MAX_PRZYROST_TYG : maxPrzyrostDla(k.obecna);
     for (i = 1; i <= k.budowa; i++) {
       if (i > 1) biezaca = Math.min(k.peak, biezaca * (1 + przyrostTyg));
-      out.push(i % ZRZUT_CO === 0 ? biezaca * ZRZUT : biezaca);   // co 4. tydzień zrzut
+      out.push(lzejszyTydzien(k, i) ? biezaca * (k.metodyka === 'v2' ? V2_ZRZUT : ZRZUT) : biezaca);   // co 4. tydzień zrzut (V2: -25%, nie tuż przed odpuszczeniem)
     }
     var szczyt = Math.max.apply(null, out);
     var TAPER = { 1: [0.60], 2: [0.75, 0.55], 3: [0.80, 0.60, 0.45], 4: [0.85, 0.70, 0.55, 0.40] };
-    var t = TAPER[k.taperTyg] || TAPER[3];
+    var t = k.metodyka === 'v2' ? v2Odpuszczenie(k.dystansKlucz, k.taperTyg) : (TAPER[k.taperTyg] || TAPER[3]);
     for (i = 0; i < t.length; i++) out.push(szczyt * t[i]);
     return out.slice(0, k.tygodnie).map(function (x) { return Math.round(x * 10) / 10; });
   }
@@ -1732,7 +1756,7 @@
     if (dni < MIN_DNI_DRUGIEJ_JAKOSCI) return null;
     if (!(kmTyg >= PROG_DRUGIEJ_JAKOSCI)) return null;
     if (nrTyg > k.budowa) return null;                       // taper
-    if (nrTyg % ZRZUT_CO === 0) return null;                 // tydzień zrzutowy
+    if (lzejszyTydzien(k, nrTyg)) return null;               // tydzień zrzutowy
     if (nrTyg / Math.max(1, k.budowa) <= 0.34) return null;  // faza bazowa
     // Druga jakość jest DOPEŁNIENIEM pierwszej: gdy tydzień ma interwały,
     // dokładamy tempo i odwrotnie. Nigdy dwa razy tego samego bodźca.
@@ -2953,7 +2977,7 @@
   // ── EKSPORT ────────────────────────────────────────────────────────────────
   var API = {
     uloz: uloz,
-    V2: { MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
+    V2: { ZRZUT: V2_ZRZUT, ODPUSZCZENIE: V2_ODPUSZCZENIE, lzejszeTygodnie: v2LzejszeTygodnie, MNOZNIKI: V2_MNOZNIKI, KROK_MAX_S: V2_KROK_MAX_S, REG_MIN_POWYZEJ_E_S: V2_REG_MIN_POWYZEJ_E_S, tempo: v2Tempo, planKrokow: v2PlanKrokow },
     oceniAdaptacje: oceniAdaptacje,
     STREFY: STREFY,
     DYSTANSE: DYSTANSE,
