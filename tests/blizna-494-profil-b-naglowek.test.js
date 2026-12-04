@@ -24,7 +24,7 @@ test('(1) okładka: jedna statyczna scena z katalogu 491, wymiary stałe; bez sl
   assert.ok(P.includes('<script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script>'), 'katalogi przed skryptami strony, bez ?v=');
   assert.ok(P.indexOf('js/sceny-katalog.js') < P.indexOf('<div class="p-tiles-row">'));
   assert.doesNotMatch(P, /_pHero|p-hero-dot|p-hero-bg|p-hero-layer|p-hero-inner/, 'slideshow usunięty');
-  const kod = fn('_pbScena');
+  const kod = 'var _okladkaScena = null;\n' + fn('_okNazwaOk') + fn('_okAutomat') + fn('_pbScena');   // blizna-504: okładka = zapisana scena albo automat z daty
   assert.doesNotMatch(kod, /setInterval|setTimeout|Math\.random/, 'bez timerów i losowania');
   const wybrane = [];
   const img = { style: {}, complete: false, naturalWidth: 0, removeAttribute(k) { delete this[k]; } };
@@ -42,7 +42,7 @@ test('(2) kolejność nagłówka: okładka (⚙ w rogu) → awatar → imię →
     'id="ps-logs"', 'id="ps-km"', 'id="ps-seria"', 'id="pb-wlasne"', 'id="action-btns"', 'class="p-nav-grid"', 'id="pb-odz"', 'id="ptabs"'].map((x) => { const i = P.indexOf(x); assert.ok(i >= 0, x); return i; });
   for (let i = 1; i < kolej.length; i++) assert.ok(kolej[i] > kolej[i - 1], 'kolejność, pozycja ' + i);
   assert.ok(P.includes('<button type="button" id="p-tile-settings" class="pb-zebat" aria-label="Ustawienia" onclick="openSettings()" style="display:none;">⚙</button>'));
-  assert.ok(P.includes("var stTile=document.getElementById('p-tile-settings');if(stTile)stTile.style.display='flex';   // ⚙ w rogu okładki (blizna-494)\n"), '⚙ tylko na własnym profilu');
+  assert.ok(P.includes("var stTile=document.getElementById('p-tile-settings');if(stTile)stTile.style.display='flex';"), '⚙ tylko na własnym profilu');
   assert.ok(P.includes('<button type="button" class="pb-obs" id="ps-followers-item" onclick="openFollowersList()"><span id="ps-followers"'), '„N obserwujących” pod imieniem; etykieta „obserwujących”');
   assert.doesNotMatch(P, />s*Obserwujes*</, 'stara etykieta „Obserwuje” zniknęła'); assert.ok(P.includes('</span> obserwujących</button>'));
   const stats = P.slice(P.indexOf('<div class="profile-stats">'), P.indexOf('<div class="pb-wlasne"'));

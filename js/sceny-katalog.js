@@ -65,5 +65,7 @@
     return obraz(l[i]);
   }
   function lista() { var o = []; for (var p in SCENY) o = o.concat(SCENY[p]); return o; }
-  w.BM_SCENY = { KAT: KAT, SZER: SZER, WYS: WYS, SZER_MALA: SZER_MALA, SCENY: SCENY, ZIMA_TYP: ZIMA_TYP, pora: pora, typSceny: typSceny, pula: pula, wybierz: wybierz, lista: lista };
+  /** Obraz po nazwie (blizna-504): dla nazwy z listy te same dane co wybierz; zły format albo nazwa spoza listy = null (okładka wraca do automatu). */
+  function poNazwie(n) { return typeof n === 'string' && /^(zima|wiosna|lato|jesien)-[a-z0-9-]+$/.test(n) && n.length <= 40 && lista().indexOf(n) >= 0 ? obraz(n) : null; }
+  w.BM_SCENY = { KAT: KAT, SZER: SZER, WYS: WYS, SZER_MALA: SZER_MALA, SCENY: SCENY, ZIMA_TYP: ZIMA_TYP, pora: pora, typSceny: typSceny, pula: pula, wybierz: wybierz, lista: lista, poNazwie: poNazwie };
 })(window);

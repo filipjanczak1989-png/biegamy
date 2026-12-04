@@ -232,6 +232,30 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 .pb-zawody button,.pb-pusty button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),0.5);background:rgba(var(--accent-rgb),0.1);color:var(--accent);font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
 /* posty w stylu Facebooka schowane (blizna-498, decyzja Filipa 4.12): kod (openAddPost, submitPost, editPost, loadPosts) zostaje, tabele bez zmian; wrócą po zdjęciu tej reguły i window._postyWidoczne = true */
 #feed-tabs,#add-post-btn{display:none!important;}
+/* ── WYBÓR OKŁADKI (blizna-504) ── */
+.pb-okl-btn{position:absolute;right:8px;bottom:8px;z-index:3;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(0,0,0,0.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);color:#fff;font:600 13px 'DM Sans',sans-serif;cursor:pointer;align-items:center;justify-content:center;}
+#okladka-overlay{align-items:stretch;}
+#okladka-overlay .add-sheet.pb-ust,body:has(#nav-mount .bottom-nav) #okladka-overlay .add-sheet.pb-ust{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0 20px;transform:none;}
+body:has(#nav-mount .bottom-nav) #okladka-overlay{bottom:0;}
+body:has(#okladka-overlay.open) #nav-mount{display:none;}
+.okl-auto{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;min-height:64px;padding:12px 44px 12px 14px;margin-bottom:12px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;color:var(--fg);cursor:pointer;font:500 12px 'DM Sans',sans-serif;}
+.okl-auto b{font:700 15px 'DM Sans',sans-serif;}
+.okl-auto span{color:var(--muted);}
+.okl-ok{display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px/26px 'DM Sans',sans-serif;text-align:center;font-style:normal;}
+.okl-auto[aria-pressed="true"],.okl-k[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),0.45);}
+.okl-auto[aria-pressed="true"] .okl-ok,.okl-k[aria-pressed="true"] .okl-ok{display:block;}
+.okl-taby{display:flex;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.okl-taby button{flex:1;min-height:44px;background:transparent;border:none;border-left:1px solid var(--border);color:var(--muted);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.okl-taby button:first-child{border-left:none;}
+.okl-taby button[aria-selected="true"]{background:rgba(var(--accent-rgb),0.12);color:var(--accent);}
+.okl-siatka{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.okl-siatka[hidden]{display:none;}
+.okl-k{position:relative;display:block;padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#14141a;cursor:pointer;aspect-ratio:480/308;}
+.okl-k img{display:block;width:100%;height:100%;object-fit:cover;}
+.okl-k .okl-ok{right:8px;top:8px;transform:none;}
+.okl-wiersz{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:0 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;text-align:left;}
+.okl-wiersz span:first-child{flex:1;}
+.okl-wart{font-weight:500;color:var(--muted);}
 /* ── PROFIL B paczka 4 (blizna-500): karta treningu ── */
 .pb-k{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background:#14141a;cursor:pointer;}
 .pb-k-scena{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;}
@@ -271,6 +295,7 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
     <div class="p-hero-tile pb-okladka">
       <img id="pb-scena" class="pb-scena" alt="" width="714" height="458" sizes="100vw" decoding="async">
       <button type="button" id="p-tile-settings" class="pb-zebat" aria-label="Ustawienia" onclick="openSettings()" style="display:none;">⚙</button>
+      <button type="button" id="p-tile-okladka" class="pb-okl-btn" aria-label="Zmień tło okładki" onclick="openOkladka()" style="display:none;">Zmień tło</button>
     </div>
   </div>
 </div>
@@ -628,6 +653,7 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
           <span style="font-size:9px;color:var(--fg2);font-family:DM Mono,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Złoto</span>
         </button>
       </div>
+      <button type="button" class="okl-wiersz" onclick="openOkladka()"><span>Tło profilu</span><span class="okl-wart" id="okl-wiersz-wart">Automat</span><span aria-hidden="true">›</span></button>
     </div>
 
     <!-- Hasło (1.11.2026) — pierwsza w aplikacji ścieżka zmiany hasła; tylko własny profil (openSettings). supabase.auth.updateUser. -->
@@ -682,6 +708,27 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 </div>
 
 <!-- USUŃ KONTO -->
+<!-- WYBÓR TŁA OKŁADKI (blizna-504, Profil B paczka B2): arkusz-warstwa (bmWarstwa); Automat + sceny z katalogu 491 w zakładkach pór roku, obrazy zakładki dopiero po jej otwarciu -->
+<div class="add-overlay" id="okladka-overlay" onclick="handleOkladkaClick(event)" role="dialog" aria-modal="true" aria-labelledby="okl-tytul">
+  <div class="add-sheet pb-ust">
+    <div class="pb-ust-gora">
+      <button type="button" class="pb-ust-wstecz" onclick="closeOkladka()" aria-label="Wstecz">‹</button>
+      <div class="sheet-title" id="okl-tytul" style="margin-bottom:0;">Wybierz <span>tło</span></div>
+    </div>
+    <button type="button" id="okl-auto" class="okl-auto" aria-pressed="false" onclick="wybierzOkladke(null)"><b>Automat</b><span>Scena z daty, zmienia się z porą roku</span><i class="okl-ok">✓</i></button>
+    <div class="okl-taby" role="tablist">
+      <button type="button" role="tab" data-pora="zima" onclick="_okPokazPore('zima')">Zima</button>
+      <button type="button" role="tab" data-pora="wiosna" onclick="_okPokazPore('wiosna')">Wiosna</button>
+      <button type="button" role="tab" data-pora="lato" onclick="_okPokazPore('lato')">Lato</button>
+      <button type="button" role="tab" data-pora="jesien" onclick="_okPokazPore('jesien')">Jesień</button>
+    </div>
+    <div id="okl-siatka">
+      <div class="okl-siatka" data-sc="zima" hidden></div><div class="okl-siatka" data-sc="wiosna" hidden></div><div class="okl-siatka" data-sc="lato" hidden></div><div class="okl-siatka" data-sc="jesien" hidden></div>
+    </div>
+    <div style="height:calc(env(safe-area-inset-bottom,0px) + 16px);"></div>
+  </div>
+</div>
+
 <div class="add-overlay" id="delacc-overlay" onclick="handleDelAccClick(event)">
   <div class="add-sheet">
     <div class="sheet-handle"></div>
@@ -912,7 +959,7 @@ function _profilOffline() {
     var pr=document.getElementById('privacy-row');if(pr)pr.style.display='block';
     var rs=document.getElementById('radio-section');if(rs)rs.style.display='block';
     var ws=document.getElementById('wyglad-section');if(ws){ws.style.display='block';try{markTheme(window.getTheme?window.getTheme():'default');}catch(e){}}
-    var stTile=document.getElementById('p-tile-settings');if(stTile)stTile.style.display='flex';   // ⚙ w rogu okładki (blizna-494)
+    var stTile=document.getElementById('p-tile-settings');if(stTile)stTile.style.display='flex';var okTile=document.getElementById('p-tile-okladka');if(okTile)okTile.style.display='flex';   // blizna-504: tylko tryb A (własny profil)   // ⚙ w rogu okładki (blizna-494)
     var pw=document.getElementById('pb-wlasne');if(pw)pw.style.display='flex';
     var ng0=document.querySelector('.p-nav-grid');if(ng0)ng0.style.display='grid';
     var ow0=document.getElementById('pb-odz-wszystkie');if(ow0)ow0.style.display='block';
@@ -1029,7 +1076,7 @@ async function initPublicView(id) {
   // Zdejmij całą powierzchnię wymagającą sesji (nav montuje się bezwarunkowo na dole pliku).
   ['nav-mount','tab-friends','tab-find','radio-section','personal-data-section','coach-section',
    'profile-city','wyglad-section','privacy-row','hr-privacy-row','feed-tabs','add-post-btn',
-   'add-goal-btn','av-edit-btn','p-tile-settings','action-btns','profile-quote','pb-wlasne','pb-odz','ps-followers-item']
+   'add-goal-btn','av-edit-btn','p-tile-settings','p-tile-okladka','action-btns','profile-quote','pb-wlasne','pb-odz','ps-followers-item']
     .forEach(function(x){ var el = document.getElementById(x); if (el) el.style.display = 'none'; });
   ['.p-tiles-row','.profile-stats','.p-nav-grid']
     .forEach(function(s){ var el = document.querySelector(s); if (el) el.style.display = 'none'; });
@@ -1078,18 +1125,19 @@ async function loadProfile() {
   let ath, athErr;
   if (_isOwnProfile || _canSeeFull) {
     ({ data: ath, error: athErr } = await sb.from('athletes')
-      .select('id,full_name,goal,target_date,race_goals,pb_marathon,pb_half,pb_10k,pb_5k,avatar_url,is_public,hr_public,date_of_birth,coach_id,city,gender')
+      .select('id,full_name,goal,target_date,race_goals,pb_marathon,pb_half,pb_10k,pb_5k,avatar_url,is_public,hr_public,date_of_birth,coach_id,city,gender,okladka_scena')
       .eq('id', _targetId)
       .maybeSingle());
   } else {
     /* cudzy: widok public_athletes; target_date, hr_public i city dochodzą do widoku migracją 20261112 — do tego czasu zapas na stary zestaw kolumn */
-    let r = await sb.from('public_athletes').select('id,full_name,goal,target_date,race_goals,pb_marathon,pb_half,pb_10k,pb_5k,avatar_url,hr_public,city').eq('id', _targetId).maybeSingle();
+    let r = await sb.from('public_athletes').select('id,full_name,goal,target_date,race_goals,pb_marathon,pb_half,pb_10k,pb_5k,avatar_url,hr_public,city,okladka_scena').eq('id', _targetId).maybeSingle();
     if (r.error && /42703|column/i.test(String(r.error.code || '') + ' ' + String(r.error.message || ''))) r = await sb.from('public_athletes').select('id,full_name,goal,race_goals,pb_marathon,pb_half,pb_10k,pb_5k,avatar_url').eq('id', _targetId).maybeSingle();
     ath = r.data ? Object.assign({ is_public: true }, r.data) : null; athErr = r.error;
   }
   if (window.bmBladSieci(athErr)) { _profilOffline(); return; }
   if (!ath) return;
   _profileData = ath;
+  _okZProfilu(ath);   // blizna-504: zapisana okładka (własny, trener, cudzy publiczny); nieznana nazwa / null / brak pola = automat
 
   // Data urodzenia (tylko własny profil)
   renderDOB(ath);
@@ -2981,16 +3029,90 @@ async function quickFollow(targetId, btn, isFollowing) {
 const BASE_ASSETS = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
 /* Scena z katalogu 491 (js/sceny-katalog.js): pora roku z DZISIEJSZEJ daty (lokalnej), ta sama przez cały dzień, bez rotacji i bez timerów. <img> ma stałe wymiary
    714×458 w kontenerze 150 px (zero CLS); nie wczytała się albo katalogu nie ma: gradient kontenera. */
+var _okladkaScena = null, _okWarstwa = null, _okPora = null;
+/* blizna-504: zapisana scena (athletes.okladka_scena; własny profil, trener, cudzy publiczny przez widok) albo automat z DZISIEJSZEJ daty. Nieznana nazwa, null, brak pola = automat. */
+function _okNazwaOk(n) { return !!(n && window.BM_SCENY && typeof window.BM_SCENY.poNazwie === 'function' && window.BM_SCENY.poNazwie(n)); }
+function _okAutomat() {
+  var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  return window.BM_SCENY && typeof window.BM_SCENY.wybierz === 'function' ? window.BM_SCENY.wybierz(d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), '') : null;
+}
 function _pbScena() {
   var img = document.getElementById('pb-scena');
   if (!img) return;
-  var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-  var sc = window.BM_SCENY && typeof window.BM_SCENY.wybierz === 'function' ? window.BM_SCENY.wybierz(d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), '') : null;
+  var sc = _okNazwaOk(_okladkaScena) ? window.BM_SCENY.poNazwie(_okladkaScena) : _okAutomat();
   if (!sc) return;
   img.onload = function () { img.style.opacity = '1'; };
   img.onerror = function () { img.removeAttribute('srcset'); img.removeAttribute('src'); };
   img.srcset = sc.srcset; img.src = sc.src;
   if (img.complete && img.naturalWidth > 0) img.style.opacity = '1';
+}
+/** Okładka z wiersza profilu (wołane po wczytaniu athletes / public_athletes). */
+function _okZProfilu(ath) {
+  _okladkaScena = ath && _okNazwaOk(ath.okladka_scena) ? ath.okladka_scena : null;
+  _pbScena(); _okOznacz();
+}
+function _okOznacz() {
+  var a = document.getElementById('okl-auto'); if (a) a.setAttribute('aria-pressed', _okladkaScena ? 'false' : 'true');
+  document.querySelectorAll('#okladka-overlay .okl-k').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.n === _okladkaScena ? 'true' : 'false'); });
+  var w = document.getElementById('okl-wiersz-wart'); if (w) w.textContent = _okladkaScena ? 'Wybrane' : 'Automat';
+}
+/** Zakładka pory roku: kafle (miniatury -480, lazy, stałe wymiary) powstają dopiero przy pierwszym otwarciu zakładki. */
+function _okPokazPore(p) {
+  var S = window.BM_SCENY; if (!S || !S.SCENY[p]) return;
+  _okPora = p;
+  document.querySelectorAll('#okladka-overlay .okl-taby button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.pora === p ? 'true' : 'false'); });
+  document.querySelectorAll('#okl-siatka [data-sc]').forEach(function (box) {
+    box.hidden = box.dataset.sc !== p;
+    if (box.dataset.sc === p && !box.dataset.gotowe) {
+      box.dataset.gotowe = '1';
+      box.innerHTML = S.SCENY[p].map(function (n) {
+        return '<button type="button" class="okl-k" data-n="' + escAttr(n) + '" aria-pressed="false" aria-label="' + escAttr(n.replace(/-/g, ' ')) + '" onclick="wybierzOkladke(this.dataset.n)">'
+          + '<img src="' + escAttr(S.KAT + n + '-480.webp') + '" width="480" height="308" alt="" loading="lazy" decoding="async"><i class="okl-ok">✓</i></button>';
+      }).join('');
+    }
+  });
+  _okOznacz();
+}
+function openOkladka() {
+  if (!_isOwnProfile) return;
+  var ov = document.getElementById('okladka-overlay'); if (!ov || !window.BM_SCENY) return;
+  ov.classList.add('open');
+  if (!_okWarstwa && window.bmWarstwa && typeof window.bmWarstwa.otworz === 'function') _okWarstwa = window.bmWarstwa.otworz(function () { _okWarstwa = null; _zamknijOkladka(); });
+  document.body.style.overflow = 'hidden';
+  var m = _okladkaScena && /^(zima|wiosna|lato|jesien)-/.exec(_okladkaScena);
+  _okPokazPore(m ? m[1] : (window.BM_SCENY.pora((function () { var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); })()) || 'zima'));
+}
+function closeOkladka() {
+  if (_okWarstwa) { var z = _okWarstwa; _okWarstwa = null; z(); return; }
+  _zamknijOkladka();
+}
+function _zamknijOkladka() {
+  var ov = document.getElementById('okladka-overlay'); if (ov) ov.classList.remove('open');
+  var us = document.getElementById('settings-overlay');
+  if (!(us && us.classList.contains('open'))) document.body.style.overflow = '';
+}
+function handleOkladkaClick(e) { if (e.target === document.getElementById('okladka-overlay')) closeOkladka(); }
+/** Zapis: nazwę spoza katalogu nigdy nie wysyłamy; okładka zmienia się od razu, błąd zapisu cofa i pokazuje jeden komunikat. */
+async function wybierzOkladke(nazwa) {
+  if (!_isOwnProfile || !_myId) return;
+  nazwa = nazwa || null;
+  if (nazwa !== null && !_okNazwaOk(nazwa)) return;
+  var poprz = _okladkaScena;
+  if (nazwa === (poprz || null)) { closeOkladka(); return; }
+  _okladkaScena = nazwa; if (_profileData) _profileData.okladka_scena = nazwa;
+  _pbScena(); _okOznacz(); closeOkladka();
+  var blad = null;
+  try {
+    var r = await sb.from('athletes').update({ okladka_scena: nazwa }).eq('id', _myId).select('id');
+    if (r.error) blad = r.error; else if (!r.data || !r.data.length) blad = { message: 'zapis bez skutku' };
+  } catch (e) { blad = e || { message: 'wyjątek' }; }
+  if (!blad) return;
+  if (_okladkaScena === nazwa) {   // w międzyczasie wybrano inną okładkę? Wtedy jej nie cofamy; inaczej wracamy do poprzedniej
+    _okladkaScena = poprz; if (_profileData) _profileData.okladka_scena = poprz;
+    _pbScena(); _okOznacz();
+  }
+  if (window.zglosNieudanyZapis) window.zglosNieudanyZapis('update', 'athletes/okladka', blad);
+  showToast('Nie udało się zmienić tła. Wróciło poprzednie.');
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', _pbScena);
