@@ -76,8 +76,8 @@ test('(3) obcy: tylko pola jawne z widoku publicznego; bez komentarza, zdjęcia,
 });
 
 test('(4) pusta lista: uczciwy komunikat bez wzmianki o zdjęciu i komentarzu; w kodzie nie ma już filtra, który chował treningi', async () => {
-  const p = await lista({ treningi: [], filtr: 'trainings' }); assert.match(p.html, /class="empty"/); assert.match(p.html, /<div>Brak treningów<\/div>/);
-  assert.match((await lista({ tryb: 'obcy', treningi: [], filtr: 'trainings' })).html, /<div>Brak treningów<\/div>/);
+  const p = await lista({ treningi: [], filtr: 'trainings' }); assert.match(p.html, /class="pb-pusty"/); assert.match(p.html, /<span>Nie masz jeszcze treningów\.<\/span>/);   /* blizna-498: krótki tekst + jeden przycisk */
+  assert.match((await lista({ tryb: 'obcy', treningi: [], filtr: 'trainings' })).html, /<span>Brak treningów\.<\/span>/);
   assert.doesNotMatch(PROFIL, /Brak treningów ze zdjęciem lub komentarzem/);
   assert.doesNotMatch(KOD_LISTY, /attachment_url\.not\.is\.null|comment\.not\.is\.null|hasImg \|\| hasCmt/);
   assert.equal(PROFIL.split(".or('attachment_url.not.is.null").length - 1, 0);

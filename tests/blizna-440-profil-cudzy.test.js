@@ -33,8 +33,8 @@ test('(2) cudzy profil: bez kafli własnych sekcji, bez paska własnych zakłade
   assert.ok(blok.includes("var _pt = document.getElementById('ptabs'); if (_pt) _pt.style.display = 'none';"));
   assert.ok(blok.includes("['tab-friends','tab-find'].forEach(function(id){ var el = document.getElementById(id); if (el) el.style.display = 'none'; });"));
   assert.equal(P.split("querySelector('.p-nav-grid'); if (_ng)").length - 1, 1, 'kafle chowa tylko ścieżka cudzego profilu');
-  assert.equal(P.split('<div id="ptabs" style="padding:0 20px;margin-bottom:16px;">').length - 1, 1);
-  assert.ok(P.indexOf('<div id="ptabs"') < P.indexOf('<button id="ptab-profile"') && P.indexOf('<button id="ptab-find"') < P.indexOf('<!-- TAB: PROFIL -->'), 'uchwyt obejmuje trzy zakładki');
+  assert.equal(P.split('<div id="ptabs" style="padding:0;margin:0 0 14px;">').length - 1, 1);
+  assert.ok(P.indexOf('<div id="ptabs"') < P.indexOf('<button id="ptab-friends"') && P.indexOf('<button id="ptab-friends"') < P.indexOf('<button id="ptab-find"') && P.indexOf('<div id="znajomi-overlay"') < P.indexOf('<div id="ptabs"'), 'blizna-498: uchwyt obejmuje dwie zakładki na ekranie Znajomi');
   assert.ok(P.includes('<div class="p-hero-tile pb-okladka">'), 'okładka u góry profilu zostaje (od blizna-494: jedna scena z katalogu 491)');
   for (const k of ['wyzwania', 'czat', 'starty']) assert.ok(P.includes('data-kafel="' + k + '"'), 'skrót na własnym profilu: ' + k);   // blizna-494: Odznaki mają pasek, Ciało jest na Dziś, Ustawienia pod ⚙
 });
@@ -43,15 +43,15 @@ test('(3) zakładki „Znajomi” i „Znajdź” są moje: na cudzym profilu ni
   const uruchom = (wlasny, tab) => {
     const stan = {}, el = (id) => (stan[id] = stan[id] || { style: {}, focus() { stan.fokus = true; } });
     let wczytano = 0;
-    new Function('_isOwnProfile', 'document', 'loadProfileFriends', funkcja('switchProfileTab') + 'switchProfileTab(' + JSON.stringify(tab) + ');')(wlasny, { getElementById: el }, () => { wczytano++; });
+    new Function('_isOwnProfile', 'document', 'loadProfileFriends', 'window', funkcja('switchProfileTab') + funkcja('otworzZnajomi') + funkcja('closeZnajomi') + funkcja('_zamknijZnajomi') + 'var _znWarstwa = null; document.body = { style: {} }; switchProfileTab(' + JSON.stringify(tab) + ');')(wlasny, { getElementById: (id) => { const e = el(id); e.classList = e.classList || { add() { e.otwarty = true; }, remove() { e.otwarty = false; } }; return e; } }, () => { wczytano++; }, {});
     return { stan, wczytano };
   };
   const cudzy = uruchom(false, 'friends');
   assert.equal(cudzy.wczytano, 0, 'na cudzym profilu nie wczytuje moich znajomych'); assert.equal(Object.keys(cudzy.stan).length, 0, 'niczego nie pokazuje ani nie chowa');
   assert.equal(Object.keys(uruchom(false, 'find').stan).length, 0);
   const wlasny = uruchom(true, 'friends');
-  assert.equal(wlasny.wczytano, 1); assert.equal(wlasny.stan['tab-friends'].style.display, 'block'); assert.equal(wlasny.stan['tab-profile'].style.display, 'none');
-  assert.equal(uruchom(false, 'profile').stan['tab-profile'].style.display, 'block', 'zakładka „Profil” działa zawsze');
+  assert.equal(wlasny.wczytano, 1); assert.equal(wlasny.stan['tab-friends'].style.display, 'block'); assert.equal(wlasny.stan['tab-find'].style.display, 'none'); assert.equal(wlasny.stan['znajomi-overlay'].otwarty, true, 'blizna-498: ekran Znajomi otwarty');
+  assert.equal(uruchom(false, 'profile').stan['znajomi-overlay']?.otwarty, false, 'powrót na stronę główną zamyka ekran Znajomi zawsze');
   /* blizna-494: „Znajomi” to przycisk TYLKO własnego profilu (#pb-znajomi w kontenerze #pb-wlasne, pokazywanym wyłącznie przy _isOwnProfile) */
   assert.ok(P.includes('<div class="pb-wlasne" id="pb-wlasne">') && P.includes('id="pb-znajomi" onclick="switchProfileTab(\'friends\')"'));
   assert.ok(P.includes("var pw=document.getElementById('pb-wlasne');if(pw)pw.style.display='flex';"), 'pokazywany tylko w ścieżce własnego profilu');

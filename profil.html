@@ -220,6 +220,18 @@ body:has(#settings-overlay.open) #nav-mount{display:none;}
 #settings-overlay .section{padding:0;margin:0 0 8px;}
 #settings-overlay .section-hdr{display:none;}
 #settings-overlay .st-label{font-size:12px;}
+
+/* ── PROFIL B paczka 3 (blizna-498) ── */
+/* ekran Znajomi: ten sam układ co Ustawienia (pełna wysokość, ‹, dolne menu schowane) */
+#znajomi-overlay{align-items:stretch;}
+#znajomi-overlay .add-sheet.pb-ust,body:has(#nav-mount .bottom-nav) #znajomi-overlay .add-sheet.pb-ust{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0 20px;transform:none;}
+body:has(#nav-mount .bottom-nav) #znajomi-overlay{bottom:0;}
+body:has(#znajomi-overlay.open) #nav-mount{display:none;}
+/* zachęta pod życiówkami i stany puste: krótki tekst + jeden przycisk, bez ramek i ilustracji */
+.pb-zawody,.pb-pusty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0;padding:0 2px;font-size:14px;color:var(--fg2);}
+.pb-zawody button,.pb-pusty button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),0.5);background:rgba(var(--accent-rgb),0.1);color:var(--accent);font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
+/* posty w stylu Facebooka schowane (blizna-498, decyzja Filipa 4.12): kod (openAddPost, submitPost, editPost, loadPosts) zostaje, tabele bez zmian; wrócą po zdjęciu tej reguły i window._postyWidoczne = true */
+#feed-tabs,#add-post-btn{display:none!important;}
 .post-actions{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:5;}
 .post-act-btn{background:rgba(0,0,0,0.6);border:none;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);}
 .post-act-btn:hover{background:var(--accent);}
@@ -315,18 +327,6 @@ body:has(#settings-overlay.open) #nav-mount{display:none;}
   <div class="pb-odz-lista" id="pb-odz-lista"></div>
 </div>
 
-<!-- „To moje wyniki?” tylko na własnym profilu (js/moje-wyniki.mjs, blizna-143) -->
-<div id="p-moje-wyniki" style="padding:0 20px;margin-bottom:16px;" hidden></div>
-
-<!-- TABS -->
-<div id="ptabs" style="padding:0 20px;margin-bottom:16px;">
-  <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
-    <button id="ptab-profile" onclick="switchProfileTab('profile')" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;">Profil</button>
-    <button id="ptab-friends" onclick="switchProfileTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;" style="position:relative;">Znajomi<span id="profil-friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
-    <button id="ptab-find" onclick="switchProfileTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;">Znajdź</button>
-  </div>
-</div>
-
 <!-- TAB: PROFIL -->
 <div id="tab-profile">
 
@@ -341,6 +341,9 @@ body:has(#settings-overlay.open) #nav-mount{display:none;}
     <div class="pb-card skeleton" style="height:70px;"></div>
     <div class="pb-card skeleton" style="height:70px;"></div>
   </div>
+  <div class="pb-zawody" id="pb-zawody" style="display:none;"><span>Masz za sobą zawody?</span><button type="button" onclick="addGoalPrompt()">+ Dodaj start</button></div>
+  <!-- „To moje wyniki?” tylko na własnym profilu (js/moje-wyniki.mjs, blizna-143) -->
+<div id="p-moje-wyniki" style="margin:10px 0 0;" hidden></div>
 </div>
 
 <!-- MIASTO (publiczne) -->
@@ -377,6 +380,26 @@ body:has(#settings-overlay.open) #nav-mount{display:none;}
 
 </div><!-- /tab-profile -->
 
+<div style="height:90px;"></div>
+
+<div style="height:90px;"></div>
+
+<!-- EKRAN ZNAJOMI (blizna-498, Profil B paczka 3): zakładki Znajomi / Znajdź przeniesione ze strony głównej; otwierany z „Znajomi · N” (switchProfileTab), warstwa bmWarstwa.
+     ID (ptab-friends, ptab-find, tab-friends, tab-find, profile-friends-content, profile-search-inp, profile-search-results, profil-friends-badge) bez zmian. -->
+<div class="add-overlay" id="znajomi-overlay" onclick="handleZnajomiClick(event)" role="dialog" aria-modal="true" aria-labelledby="zn-tytul">
+  <div class="add-sheet pb-ust">
+    <div class="pb-ust-gora">
+      <button type="button" class="pb-ust-wstecz" onclick="closeZnajomi()" aria-label="Wstecz">‹</button>
+      <div class="sheet-title" id="zn-tytul" style="margin-bottom:0;">Znaj<span>omi</span></div>
+    </div>
+<!-- ZAKŁADKI ekranu Znajomi (blizna-498) -->
+<div id="ptabs" style="padding:0;margin:0 0 14px;">
+  <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+    <button id="ptab-friends" onclick="switchProfileTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;font-family:DM Mono,monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:0 4px;min-height:44px;cursor:pointer;position:relative;">Znajomi<span id="profil-friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
+    <button id="ptab-find" onclick="switchProfileTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:0 4px;min-height:44px;cursor:pointer;">Znajdź</button>
+  </div>
+</div>
+
 <!-- TAB: ZNAJOMI -->
 <div id="tab-friends" style="display:none;padding:0 20px;">
   <div id="profile-friends-content" style="padding-top:4px;"></div>
@@ -393,7 +416,24 @@ body:has(#settings-overlay.open) #nav-mount{display:none;}
   <div id="profile-search-results"><div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;">Wpisz imię żeby szukać</div></div>
 </div>
 
-<div style="height:90px;"></div>
+    <div style="height:calc(env(safe-area-inset-bottom,0px) + 16px);"></div>
+  </div>
+</div>
+
+<!-- ARKUSZ ŻYCIÓWKI (blizna-498): zamiast prompt() w editPB -->
+<div class="add-overlay" id="pb-overlay" onclick="handlePBClick(event)" role="dialog" aria-modal="true" aria-labelledby="pb-tytul">
+  <div class="add-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="pb-tytul">Życiówka</div>
+    <label for="pb-input" id="pb-etykieta" style="display:block;font-size:12px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;"></label>
+    <input id="pb-input" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="np. 45:30 albo 1:52:10" style="width:100%;box-sizing:border-box;min-height:48px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0 14px;color:var(--fg);font:600 18px 'DM Sans',sans-serif;">
+    <div id="pb-blad" hidden style="font-size:12px;color:#f08080;line-height:1.4;margin-top:6px;"></div>
+    <button class="sheet-submit" onclick="zapiszPBzArkusza()" style="margin-top:14px;">Zapisz</button>
+    <button class="sheet-cancel" id="pb-usun" onclick="usunPBzArkusza()">Usuń wynik</button>
+    <button class="sheet-cancel" onclick="closePBSheet()">Anuluj</button>
+    <div style="height:calc(env(safe-area-inset-bottom,0px) + 8px);"></div>
+  </div>
+</div>
 
 <!-- ADD POST SHEET -->
 <div class="add-overlay" id="add-overlay" onclick="handleAddClick(event)">
@@ -1120,6 +1160,9 @@ function renderPBs(ath) {
     { dist: 'MARATON', key: 'pb_marathon', val: ath.pb_marathon },
   ];
   var canEdit = _isOwnProfile;
+  var zaw = document.getElementById('pb-zawody'); if (zaw) zaw.style.display = canEdit ? 'flex' : 'none';   // blizna-498: zachęta „Masz za sobą zawody?” tylko u siebie
+  var sekPB = document.getElementById('pbs-grid').parentNode;   // cudzy profil bez żadnej życiówki: bez sekcji pustych kafli
+  if (sekPB) sekPB.style.display = (!canEdit && !pbs.some(function (p) { return p.val; })) ? 'none' : '';
   document.getElementById('pbs-grid').innerHTML = pbs.map(function(pb) {
     return '<div class="pb-card"' + (canEdit ? ' onclick="editPB(\''+pb.key+'\',\''+pb.dist+'\',\''+( pb.val||'')+'\')" style="cursor:pointer;"' : '') + '>'
       + '<div class="pb-dist">' + pb.dist + '</div>'
@@ -1130,11 +1173,37 @@ function renderPBs(ath) {
   }).join('');
 }
 
+/* blizna-498: edycja życiówki w arkuszu (pole tekstowe + Zapisz / Usuń wynik / Anuluj) zamiast prompt() — w zainstalowanej PWA prompt bywa blokowany bez śladu.
+   Arkusz to warstwa bmWarstwa (wstecz zamyka). Format: M:SS albo H:MM:SS, sekundy i minuty < 60. */
+var _pbKlucz = null, _pbWarstwa = null;
 function editPB(key, label, current) {
-  const val = prompt('Wpisz wynik ' + label + ' (np. 45:30 lub 1:52:10):', current || '');
-  if (val === null) return; // anulowano
-  savePB(key, val.trim());
+  var ov = document.getElementById('pb-overlay'), inp = document.getElementById('pb-input'); if (!ov || !inp) return;
+  _pbKlucz = key;
+  document.getElementById('pb-tytul').textContent = 'Życiówka';
+  document.getElementById('pb-etykieta').textContent = String(label || '');
+  inp.value = current || ''; document.getElementById('pb-blad').hidden = true;
+  document.getElementById('pb-usun').style.display = current ? '' : 'none';
+  ov.classList.add('open');
+  if (!_pbWarstwa && window.bmWarstwa && typeof window.bmWarstwa.otworz === 'function') _pbWarstwa = window.bmWarstwa.otworz(function () { _pbWarstwa = null; _zamknijPBSheet(); });
+  try { inp.focus(); } catch (e) {}
 }
+function _pbCzasPoprawny(v) {
+  var m = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/.exec(String(v || '').trim()); if (!m) return false;
+  var h = m[1] == null ? 0 : +m[1], mi = +m[2], se = +m[3];
+  return se < 60 && (m[1] == null ? mi < 100 : mi < 60) && (h > 0 || mi > 0 || se > 0);
+}
+function zapiszPBzArkusza() {
+  var inp = document.getElementById('pb-input'), v = inp ? inp.value.trim() : '', bl = document.getElementById('pb-blad');
+  if (!_pbCzasPoprawny(v)) { if (bl) { bl.textContent = 'Wpisz czas jako 45:30 albo 1:52:10.'; bl.hidden = false; } return; }
+  var klucz = _pbKlucz; closePBSheet(); savePB(klucz, v);
+}
+function usunPBzArkusza() { var klucz = _pbKlucz; closePBSheet(); savePB(klucz, ''); }
+function closePBSheet() {
+  if (_pbWarstwa) { var z = _pbWarstwa; _pbWarstwa = null; z(); return; }
+  _zamknijPBSheet();
+}
+function _zamknijPBSheet() { var ov = document.getElementById('pb-overlay'); if (ov) ov.classList.remove('open'); }
+function handlePBClick(e) { if (e.target === document.getElementById('pb-overlay')) closePBSheet(); }
 
 async function savePB(key, val) {
   if (!_myId) return;
@@ -1454,8 +1523,11 @@ function renderGoals(ath) {
   }
   const upcoming = goals.filter(g => g.date && new Date(g.date + 'T00:00:00') >= new Date()).sort((a,b) => new Date(a.date) - new Date(b.date));
   const el = document.getElementById('goals-list');
+  /* blizna-498: pusty stan = krótki tekst + jeden przycisk (u siebie), bez ilustracji i ramki; „+ Cel” z nagłówka tylko, gdy są już jakieś starty */
+  var abtn = document.getElementById('add-goal-btn'); if (abtn) abtn.style.display = (_isOwnProfile && upcoming.length) ? 'block' : 'none';
   if (!upcoming.length) {
-    el.innerHTML = PUSTKA.dekoruj('starty', '<div class="empty">Brak nadchodzących startów</div>');
+    el.innerHTML = '<div class="pb-pusty"><span>' + (_isOwnProfile ? 'Nie masz zaplanowanych startów.' : 'Brak zaplanowanych startów.') + '</span>'
+      + (_isOwnProfile ? '<button type="button" onclick="addGoalPrompt()">+ Dodaj start</button>' : '') + '</div>';
     return;
   }
   el.innerHTML = upcoming.slice(0,5).map((g, i) => {
@@ -1870,13 +1942,14 @@ function setFeedFilter(f) {
   loadPosts();
 }
 
+/* blizna-498: posty (profile_posts) schowane w profilu — kod zostaje, nic nie kasujemy. Przełącznik: window._postyWidoczne = true (razem z regułą CSS #feed-tabs,#add-post-btn). */
 async function loadPosts() {
   const el = document.getElementById('posts-container');
   if (!el) return;
 
   // Pobierz oba źródła równolegle
   const [postsRes, logsRes] = await Promise.all([
-    sb.from('profile_posts')
+    window._postyWidoczne !== true ? Promise.resolve({ data: [], error: null }) : sb.from('profile_posts')
       .select('*')
       .eq('athlete_id', _targetId)
       .order('created_at', { ascending: false })
@@ -1916,13 +1989,9 @@ async function loadPosts() {
   items.sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
 
   if (!items.length) {
-    let msg;
-    if (_feedFilter === 'trainings') msg = 'Brak treningów';
-    else if (_feedFilter === 'posts') msg = _isOwnProfile ? 'Dodaj swoje pierwsze zdjęcie lub cytat!' : 'Brak postów';
-    else msg = _isOwnProfile ? 'Dodaj zdjęcie, cytat lub trening' : 'Brak aktywności';
-    el.innerHTML = '<div class="empty">'
-      + '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
-      + '<div>' + msg + '</div></div>';
+    /* blizna-498: krótki tekst + jeden przycisk (u siebie: zaloguj trening), bez ikony i ramki */
+    el.innerHTML = '<div class="pb-pusty"><span>' + (_isOwnProfile ? 'Nie masz jeszcze treningów.' : 'Brak treningów.') + '</span>'
+      + (_isOwnProfile ? '<button type="button" onclick="location.href=\'zawodnik.html?log=1\'">Zaloguj trening</button>' : '') + '</div>';
     return;
   }
 
@@ -2457,9 +2526,20 @@ function closeLightbox() {
 
 // ── TABS ─────────────────────────────────────────────────────────
 function switchProfileTab(tab) {
-  /* blizna-440: zakładki „Znajomi” i „Znajdź” są moje — na cudzym profilu nie otwiera ich ani licznik znajomych, ani ?tab= w adresie */
+  /* blizna-440: zakładki „Znajomi” i „Znajdź” są moje — na cudzym profilu nie otwiera ich ani przycisk „Znajomi”, ani ?tab= w adresie */
   if (!_isOwnProfile && tab !== 'profile') return;
-  ['profile','friends','find'].forEach(function(t) {
+  /* blizna-498: zakładki są na osobnym ekranie (warstwa bmWarstwa), otwieranym z „Znajomi · N”; „profile” = powrót na stronę główną */
+  if (tab === 'profile') { closeZnajomi(); return; }
+  if (tab !== 'friends' && tab !== 'find') return;
+  otworzZnajomi(tab);
+}
+var _znWarstwa = null;
+function otworzZnajomi(tab) {
+  var ov = document.getElementById('znajomi-overlay'); if (!ov) return;
+  ov.classList.add('open');
+  if (!_znWarstwa && window.bmWarstwa && typeof window.bmWarstwa.otworz === 'function') _znWarstwa = window.bmWarstwa.otworz(function () { _znWarstwa = null; _zamknijZnajomi(); });
+  document.body.style.overflow = 'hidden';
+  ['friends','find'].forEach(function(t) {
     document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
     var btn = document.getElementById('ptab-' + t);
     if (btn) {
@@ -2468,9 +2548,18 @@ function switchProfileTab(tab) {
     }
   });
   if (tab === 'friends') loadProfileFriends();
-  if (tab === 'find') {
-    document.getElementById('profile-search-inp').focus();
-  }
+  if (tab === 'find') { var inp = document.getElementById('profile-search-inp'); if (inp) inp.focus(); }
+}
+function closeZnajomi() {
+  if (_znWarstwa) { var z = _znWarstwa; _znWarstwa = null; z(); return; }
+  _zamknijZnajomi();
+}
+function _zamknijZnajomi() {
+  var ov = document.getElementById('znajomi-overlay'); if (ov) ov.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleZnajomiClick(e) {
+  if (e.target === document.getElementById('znajomi-overlay')) closeZnajomi();
 }
 
 async function loadProfileFriends() {
