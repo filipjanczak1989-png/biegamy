@@ -92,7 +92,7 @@
   };
 
   var stan = { korzen: null, sb: null, zakres: "wszyscy", nr: 0, wToku: false, starszeWToku: false, wczytano: 0,
-    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {}, upr: null, poleKlucz: "", ja: null };
+    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {}, upr: null, poleKlucz: "", ja: null, prywatny: false };
 
   /* ── pomocniki ─────────────────────────────────────────────────────────────────────────── */
   function el(tag, klasa, tekst) { var e = d.createElement(tag); if (klasa) e.className = klasa; if (tekst != null) e.textContent = String(tekst); return e; }
@@ -260,6 +260,7 @@
     "#spol-nowa .sp-wpis-pasek{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}" +
     "#spol-nowa .sp-wpis-licznik{color:var(--bmb-cichy);font:400 13px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-wpis-licznik[data-za]{color:var(--bmb-akcent)}" +
+    "#spol-nowa .sp-wpis-ust{width:auto;margin:10px 0 0;padding:0 20px}" +
     "#spol-nowa .sp-wpis-wyslij{width:auto;min-width:140px;padding:0 20px}" +
     "#spol-nowa .sp-wpis-tresc{margin:8px 0 0;color:var(--bmb-mocny);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}" +
     "#spol-nowa .sp-w[data-wpis]{align-items:flex-start}" +
@@ -659,12 +660,18 @@
   /** Pole „Wpis” na górze tablicy. Przebudowa tylko przy zmianie uprawnień, żeby odświeżenie listy nie kasowało pisanego tekstu. */
   function zbudujPole() {
     var s = stan.czesc && stan.czesc.wpis, u = stan.upr; if (!s) return;
-    var klucz = !u ? "brak" : u.moze_tekst === true ? "tak" : "nie";
+    var klucz = !u ? "brak" : u.moze_tekst !== true ? "nie" : stan.prywatny === true ? "prywatny" : "tak";
     if (klucz === stan.poleKlucz) return;
     stan.poleKlucz = klucz; wyczysc(s);
     if (klucz === "brak") { s.hidden = true; return; }
     s.hidden = false; s.appendChild(el("h2", "bmb-etykieta", "Wpis"));
     if (klucz === "nie") { s.appendChild(el("p", "sp-tekst", "Wpisy odblokują się po Twoim pierwszym treningu.")); return; }
+    if (klucz === "prywatny") {   /* blizna-509: wpis konta prywatnego zapisałby się, ale tablica pokazuje tylko profile publiczne */
+      s.appendChild(el("p", "sp-tekst", "Żeby pisać wpisy, ustaw profil jako publiczny."));
+      var ust = el("button", "bmb-przycisk sp-wpis-ust", "Ustawienia profilu"); ust.setAttribute("type", "button");
+      ust.addEventListener("click", function () { try { w.location.href = "profil.html?open=prywatnosc"; } catch (e) {} });
+      s.appendChild(ust); return;
+    }
     var pole = el("textarea", "sp-wpis-pole"), pasek = el("div", "sp-wpis-pasek"), licznik = el("span", "sp-wpis-licznik", "0/" + WPIS_MAX), wyslij = el("button", "bmb-przycisk sp-wpis-wyslij", "Opublikuj");
     pole.setAttribute("rows", "3"); pole.setAttribute("aria-label", "Treść wpisu"); pole.setAttribute("placeholder", "Napisz kilka słów do społeczności");
     wyslij.setAttribute("type", "button"); wyslij.disabled = true;
@@ -680,22 +687,29 @@
   }
   function uprawnienia() {
     if (offline()) return Promise.resolve();
+    var wiersz = czytajWiersz().then(function (a) { stan.prywatny = !!a && a.is_public === false; }, function () { stan.prywatny = false; });   /* błąd odczytu = pole widoczne jak dotąd */
     return Promise.resolve().then(function () { return stan.sb.rpc("wpisy_uprawnienia"); }).then(function (r) {
-      stan.upr = r && !r.error && r.data && typeof r.data === "object" ? r.data : null; zbudujPole();
+      stan.upr = r && !r.error && r.data && typeof r.data === "object" ? r.data : null;
+      return wiersz.then(function () { zbudujPole(); });
     }, function () {});
+  }
+  /** Własny wiersz konta (jedno zapytanie, za każdym razem świeże): id, imię, miasto i is_public. Przy okazji odświeża stan.ja. */
+  function czytajWiersz() {
+    return Promise.resolve().then(function () { return stan.sb.auth.getUser(); }).then(function (r) {
+      var uid = r && r.data && r.data.user ? r.data.user.id : null; if (!uid) return null;
+      return stan.sb.from("athletes").select("id, full_name, city, is_public").eq("user_id", uid).order("created_at", { ascending: true }).limit(1);
+    }).then(function (r) {
+      var a = r && Array.isArray(r.data) ? r.data[0] : null; if (!a || !RE_UUID.test(String(a.id || ""))) return null;
+      stan.ja = { id: a.id, imie: String(a.full_name || "").trim().split(/\s+/)[0], miasto: typeof a.city === "string" ? a.city : null, awatar: null };
+      return a;
+    });
   }
   /** Autor własnego wpisu (id i imię) do karty wstawianej od razu: z własnego zdarzenia na tablicy, inaczej z własnego wiersza konta. */
   function ktoJa() {
     if (stan.ja) return Promise.resolve(stan.ja);
     var z = stan.zdarzenia.filter(function (e) { return e && e.ja === true && RE_UUID.test(String(e.id || "")); })[0];
     if (z) { stan.ja = { id: z.id, imie: z.imie, miasto: z.miasto, awatar: z.awatar }; return Promise.resolve(stan.ja); }
-    return Promise.resolve().then(function () { return stan.sb.auth.getUser(); }).then(function (r) {
-      var uid = r && r.data && r.data.user ? r.data.user.id : null; if (!uid) return null;
-      return stan.sb.from("athletes").select("id, full_name, city").eq("user_id", uid).order("created_at", { ascending: true }).limit(1);
-    }).then(function (r) {
-      var a = r && Array.isArray(r.data) ? r.data[0] : null; if (!a || !RE_UUID.test(String(a.id || ""))) return null;
-      stan.ja = { id: a.id, imie: String(a.full_name || "").trim().split(/\s+/)[0], miasto: typeof a.city === "string" ? a.city : null, awatar: null }; return stan.ja;
-    }).then(function (x) { return x; }, function () { return null; });
+    return czytajWiersz().then(function () { return stan.ja; }, function () { return null; });
   }
   function opublikuj(pole, wyslij, ustaw) {
     var tresc = pole.value.trim();
