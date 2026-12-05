@@ -63,22 +63,22 @@ test('(4) Znajomi/Znajdź: osobny ekran bmWarstwa, ID bez zmian, „Znajomi · N
   assert.match(P, /body:has\(#znajomi-overlay\.open\) #nav-mount\{display:none;\}/);
 });
 
-test('(5) posty schowane, ale kod zostaje: loadPosts nie pyta o profile_posts, przyciski ukryte regułą CSS', async () => {
-  assert.match(P, /#feed-tabs,#add-post-btn\{display:none!important;\}/);
-  const mk = (flaga) => {
+test('(5) posty usunięte (blizna-508): loadPosts nigdy nie pyta o profile_posts, zakładki Treningi / Wpisy zamiast starej reguły CSS', async () => {
+  assert.doesNotMatch(P, /#feed-tabs,#add-post-btn\{display:none!important;\}/, 'stara reguła chowająca posty zniknęła razem z kodem postów');
+  const mk = () => {
     const zap = [], el = { innerHTML: '' };
     const l = (t) => { const o = { select() { return o; }, eq() { return o; }, not() { return o; }, order() { return o; }, limit() { return o; }, then(a, b) { zap.push(t); return Promise.resolve({ data: [], error: null }).then(a, b); } }; return o; };
-    const ctx = { sb: { from: l }, document: { getElementById: () => el }, window: { bmOfflineGdy: () => false, _postyWidoczne: flaga }, _targetId: 'x', _canSeeFull: true, _isOwnProfile: true, _feedFilter: 'all', Promise };
+    const ctx = { sb: { from: l }, document: { getElementById: () => el }, window: { bmOfflineGdy: () => false, _postyWidoczne: true }, _targetId: 'x', _canSeeFull: true, _isOwnProfile: true, _feedFilter: 'trainings', Promise };
     vm.runInNewContext(funkcja('loadPosts') + funkcja('_pobierzTrasyLogow') + ';globalThis.__s = loadPosts;', ctx);
     return ctx.__s().then(() => zap);
   };
-  const [a, b] = [await mk(undefined), await mk(true)];
-  assert.ok(!a.includes('profile_posts')); assert.ok(b.includes('profile_posts'), 'przełącznik przywraca posty');
+  const a = await mk();
+  assert.ok(!a.includes('profile_posts'), 'żadnego zapytania o profile_posts, także przy dawnym przełączniku'); assert.ok(a.includes('training_logs'), 'treningi dalej się wczytują');
 });
 
 test('(6) zawodnik.html nietknięty, deep-linki bez zmian, rotatora bannerów brak', () => {
   const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
-  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/MODUL_V = '[0-9a-f]{10}'/.test(l)).join('\n'), '');
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'/.test(l)).join('\n'), '');
   assert.doesNotMatch(P, /rotator|bannerRot|banner-rot/i);
   for (const id of ['icu-section', 'danger-zone', 'haslo-section', 'settings-city', 'coach-section']) raz(id);
 });

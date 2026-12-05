@@ -56,7 +56,7 @@ function strona(odpowiedzi, opcje = {}) {
   if (!opcje.bezSafe) win.safeUrlAttr = opcje.safe || ((u) => (u.startsWith('https://projekt.supabase.co/') ? u : ''));
   vm.runInNewContext(MODUL, { window: win, document: doc, Date: DataT, setTimeout: () => 1, clearTimeout() {} });
   const kolejka = odpowiedzi.slice(), wywolania = [];
-  const sb = { rpc: (n, arg) => { wywolania.push(arg); return Promise.resolve({ data: kolejka.shift(), error: null }); } };
+  const sb = { rpc: (n, arg) => { if (n === 'wpisy_uprawnienia') return Promise.resolve({ data: null, error: null }); wywolania.push(arg); return Promise.resolve({ data: kolejka.shift(), error: null }); } };
   if (!opcje.bezStorage) sb.storage = { from: (kubelek) => ({ getPublicUrl: (p) => ({ data: { publicUrl: 'https://projekt.supabase.co/storage/v1/object/public/' + kubelek + '/' + p } }) }) };
   return { win, korzen, wywolania, start: () => win.BM_SPOL.start(korzen, sb) };
 }

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -230,8 +230,19 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 /* zachęta pod życiówkami i stany puste: krótki tekst + jeden przycisk, bez ramek i ilustracji */
 .pb-zawody,.pb-pusty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0;padding:0 2px;font-size:14px;color:var(--fg2);}
 .pb-zawody button,.pb-pusty button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),0.5);background:rgba(var(--accent-rgb),0.1);color:var(--accent);font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
-/* posty w stylu Facebooka schowane (blizna-498, decyzja Filipa 4.12): kod (openAddPost, submitPost, editPost, loadPosts) zostaje, tabele bez zmian; wrócą po zdjęciu tej reguły i window._postyWidoczne = true */
-#feed-tabs,#add-post-btn{display:none!important;}
+/* ── WPISY NA PROFILU (blizna-508): zakładki Treningi / Wpisy, karta wpisu; tekst użytkownika tylko przez textContent, nowe wiersze zachowane (pre-wrap) ── */
+#feed-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+#feed-tabs button{flex:1;min-height:44px;background:transparent;color:var(--muted);border:none;font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:0 4px;cursor:pointer;}
+#feed-tabs button+button{border-left:1px solid var(--border);}
+#feed-tabs button[aria-pressed=true]{background:rgba(var(--accent-rgb),0.12);color:var(--accent);}
+.pb-wpis{margin:0 0 10px;padding:14px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,0.03);}
+.pb-wpis-tresc{margin:0;color:var(--fg);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;}
+.pb-wpis-stopka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--fg3);font:400 12px/1.3 'DM Sans',sans-serif;}
+.pb-wpis-ukryty{color:var(--accent);font-weight:600;}
+.pb-wpis-usun{min-height:44px;padding:0 12px;border:0;background:none;color:#ff6060;font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-wpisy-wiecej{display:block;width:100%;min-height:48px;margin:4px 0 0;border:1px solid var(--border);border-radius:14px;background:none;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-blokada{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;}
+.pb-blokada button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:none;color:var(--fg);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 /* ── WYBÓR OKŁADKI (blizna-504) ── */
 .pb-okl-btn{position:absolute;right:8px;bottom:8px;z-index:3;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(0,0,0,0.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);color:#fff;font:600 13px 'DM Sans',sans-serif;cursor:pointer;align-items:center;justify-content:center;}
 #okladka-overlay{align-items:stretch;}
@@ -405,12 +416,10 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
   <div style="margin-bottom:12px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <div class="section-title">Aktywno<span>ść</span></div>
-      <button id="add-post-btn" class="btn btn-primary btn-sm" style="display:none;" onclick="openAddPost()">+ Post</button>
     </div>
-    <div id="feed-tabs" style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
-      <button id="ftab-all"      onclick="setFeedFilter('all')"      style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;">Wszystko</button>
-      <button id="ftab-trainings" onclick="setFeedFilter('trainings')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;">Treningi</button>
-      <button id="ftab-posts"     onclick="setFeedFilter('posts')"     style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 4px;cursor:pointer;">Posty</button>
+    <div id="feed-tabs" role="group" aria-label="Aktywność">
+      <button type="button" id="ftab-trainings" aria-pressed="true" onclick="setFeedFilter('trainings')">Treningi</button>
+      <button type="button" id="ftab-wpisy" aria-pressed="false" onclick="setFeedFilter('wpisy')">Wpisy</button>
     </div>
   </div>
   <div id="posts-container">
@@ -472,44 +481,6 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     <button class="sheet-cancel" id="pb-usun" onclick="usunPBzArkusza()">Usuń wynik</button>
     <button class="sheet-cancel" onclick="closePBSheet()">Anuluj</button>
     <div style="height:calc(env(safe-area-inset-bottom,0px) + 8px);"></div>
-  </div>
-</div>
-
-<!-- ADD POST SHEET -->
-<div class="add-overlay" id="add-overlay" onclick="handleAddClick(event)">
-  <div class="add-sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-title">Nowy <span>Post</span></div>
-    <div class="type-tabs">
-      <div class="type-tab active" id="tab-photo" onclick="switchPostType('photo')"><img data-ic="icon-nut-camera.webp" style="width:14px;height:14px;vertical-align:-3px;margin-right:5px;" alt="">Zdjęcie</div>
-      <div class="type-tab" id="tab-quote" onclick="switchPostType('quote')">" Cytat</div>
-    </div>
-
-    <!-- Photo form -->
-    <div id="form-photo">
-      <div class="upload-area" onclick="document.getElementById('post-img-input').click()">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:8px;opacity:0.4;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        <div>Kliknij żeby dodać zdjęcie</div>
-        <input type="file" id="post-img-input" accept="image/*" style="display:none" onchange="previewPostImg(this)">
-      </div>
-      <img id="post-img-preview" class="upload-preview" alt="">
-      <div class="field" style="margin-top:12px;">
-        <label>Opis (opcjonalnie)</label>
-        <textarea id="post-photo-desc" placeholder="Co to za bieg?"></textarea>
-      </div>
-    </div>
-
-    <!-- Quote form -->
-    <div id="form-quote" style="display:none;">
-      <div class="field">
-        <label>Twój cytat motywacyjny</label>
-        <textarea id="post-quote-text" placeholder="Np. Każdy kilometr to krok bliżej do siebie..." style="min-height:120px;"></textarea>
-      </div>
-    </div>
-
-    <button class="sheet-submit" onclick="submitPost()">Opublikuj →</button>
-    <button class="sheet-cancel" onclick="closeAddPost()">Anuluj</button>
-    <div style="height:8px;"></div>
   </div>
 </div>
 
@@ -606,6 +577,12 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
       </div>
     </div>
 
+    </div>
+
+    <!-- Zablokowane konta (blizna-508): lista z rpc moje_blokady, „Odblokuj” = uzytkownik_odblokuj; wypełniane przy otwarciu Ustawień (tylko własny profil) -->
+    <div class="st-group" id="grupa-blokady" style="display:none;">
+      <div class="st-label">Zablokowane konta</div>
+      <div id="blokady-lista" aria-live="polite"></div>
     </div>
 
 <!-- intervals.icu — zegarek (Garmin/Polar/Coros → trener) -->
@@ -879,8 +856,6 @@ let _canSeeFull = true; // F5: own ∨ trener-tego-zawodnika → tabela (pełny 
 let _isCoach = false;
 let _friendStatus = null; // null | 'pending_sent' | 'pending_received' | 'accepted'
 let _isFollowing = false;
-let _postType = 'photo';
-let _postImgFile = null;
 let _profileData = null;
 
 /* PAKA 5 (08.10.2026): bez sieci profil pokazywał „Brak profilu", kreski i szkielety bez końca
@@ -954,7 +929,7 @@ function _profilOffline() {
 
   // Pokaż przyciski edycji od razu (własny profil)
   if (_isOwnProfile) {
-    ['add-post-btn','add-goal-btn'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='block';});
+    ['add-goal-btn'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='block';});
     var ae=document.getElementById('av-edit-btn');if(ae)ae.style.display='flex';
     var pr=document.getElementById('privacy-row');if(pr)pr.style.display='block';
     var rs=document.getElementById('radio-section');if(rs)rs.style.display='block';
@@ -1075,7 +1050,7 @@ async function initPublicView(id) {
 
   // Zdejmij całą powierzchnię wymagającą sesji (nav montuje się bezwarunkowo na dole pliku).
   ['nav-mount','tab-friends','tab-find','radio-section','personal-data-section','coach-section',
-   'profile-city','wyglad-section','privacy-row','hr-privacy-row','feed-tabs','add-post-btn',
+   'profile-city','wyglad-section','privacy-row','hr-privacy-row','feed-tabs',
    'add-goal-btn','av-edit-btn','p-tile-settings','p-tile-okladka','action-btns','profile-quote','pb-wlasne','pb-odz','ps-followers-item']
     .forEach(function(x){ var el = document.getElementById(x); if (el) el.style.display = 'none'; });
   ['.p-tiles-row','.profile-stats','.p-nav-grid']
@@ -1177,7 +1152,6 @@ async function loadProfile() {
   // Edit avatar tylko dla własnego profilu
   if (_isOwnProfile) {
     document.getElementById('av-edit-btn').style.display = 'flex';
-    document.getElementById('add-post-btn').style.display = 'block';
     // Ustaw stan prywatności
     updatePrivacyBtn(!!ath.is_public);   // ustawia też widoczność #hr-privacy-row wg is_public
     updateHrPrivacyBtn(!!ath.hr_public);
@@ -1982,7 +1956,7 @@ const _runImgs = (function() {
   return imgs;
 })();
 
-let _feedFilter = 'all';
+let _feedFilter = 'trainings';
 const TRAIN_TYPE_COLORS = {
   'Spokojny':'#5090e0','Bieg spokojny':'#5090e0','Tempo':'#f06030','Interwały':'#e8b840',
   'Długi':'#5b8cff','Wybieganie':'#3db870','Regeneracja':'#9a6fe8','Wzmacniający':'#f0a830',
@@ -1991,32 +1965,19 @@ const TRAIN_TYPE_COLORS = {
 
 function setFeedFilter(f) {
   _feedFilter = f;
-  ['all','trainings','posts'].forEach(function(k){
+  ['trainings','wpisy'].forEach(function(k){
     var btn = document.getElementById('ftab-'+k);
-    if (!btn) return;
-    if (k === f) {
-      btn.style.background = 'rgba(var(--accent-rgb),0.12)';
-      btn.style.color = 'var(--accent)';
-    } else {
-      btn.style.background = 'transparent';
-      btn.style.color = 'var(--muted)';
-    }
+    if (btn) btn.setAttribute('aria-pressed', k === f ? 'true' : 'false');
   });
-  loadPosts();
+  if (f === 'wpisy') loadWpisy(false); else loadPosts();
 }
 
-/* blizna-498: posty (profile_posts) schowane w profilu — kod zostaje, nic nie kasujemy. Przełącznik: window._postyWidoczne = true (razem z regułą CSS #feed-tabs,#add-post-btn). */
+/* blizna-508: dawny moduł postów (tabela profile_posts, zapis zdjęć z przeglądarki) usunięty; w jego miejscu zakładka Wpisy (rpc wpisy_osoby). */
 async function loadPosts() {
   const el = document.getElementById('posts-container');
   if (!el) return;
 
-  // Pobierz oba źródła równolegle
-  const [postsRes, logsRes] = await Promise.all([
-    window._postyWidoczne !== true ? Promise.resolve({ data: [], error: null }) : sb.from('profile_posts')
-      .select('*')
-      .eq('athlete_id', _targetId)
-      .order('created_at', { ascending: false })
-      .limit(50),
+  const [logsRes] = await Promise.all([
     _canSeeFull
       ? sb.from('training_logs')
           .select('id,training_type,distance_km,pace,feel,comment,logged_at,attachment_url,source')
@@ -2032,8 +1993,7 @@ async function loadPosts() {
           .limit(50)   // obcy: publiczne treningi z widoku (jak społeczność); external_id/source → wykresy w _openTrainingDetail
   ]);
 
-  if (window.bmOfflineGdy(postsRes.error, el, 'aktywności') || window.bmOfflineGdy(logsRes.error, el, 'aktywności')) return;
-  const posts = postsRes.data || [];
+  if (window.bmOfflineGdy(logsRes.error, el, 'aktywności')) return;
   /* blizna-472: lista pokazuje WSZYSTKIE treningi (do 2.12.2026 u właściciela i trenera tylko te ze zdjęciem albo komentarzem, więc przy sześciu
      zwykłych treningach z zegarka „Aktywność” była pusta). Zostaje jeden bezpiecznik: nigdy wpisów odznak (`__badge__...`).
      Obcy dalej dostaje wyłącznie pola jawne z widoku public_training_logs (bez komentarza, zdjęcia i odczucia). */
@@ -2044,12 +2004,7 @@ async function loadPosts() {
   if (_canSeeFull) await _pobierzTrasyLogow(logs);   /* blizna-500: linia trasy w tle karty (właściciel i trener) */
   // Wymieszaj chronologicznie
   let items = [];
-  if (_feedFilter === 'all' || _feedFilter === 'posts') {
-    posts.forEach(function(p) { items.push({ kind:'post', date: p.created_at, data: p }); });
-  }
-  if (_feedFilter === 'all' || _feedFilter === 'trainings') {
-    logs.forEach(function(l) { items.push({ kind:'training', date: l.logged_at, data: l }); });
-  }
+  logs.forEach(function(l) { items.push({ kind:'training', date: l.logged_at, data: l }); });
   items.sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
 
   if (!items.length) {
@@ -2062,55 +2017,86 @@ async function loadPosts() {
   let html = '<div class="posts-grid">';
   let _idx = 0;
   for (const it of items) {
-    if (it.kind === 'post') html += _renderPostItem(it.data, _idx);
-    else html += _renderTrainingItem(it.data, _idx);
+    html += _renderTrainingItem(it.data, _idx);
     _idx++;
   }
   html += '</div>';
   el.innerHTML = html;
 }
 
-function _renderPostItem(p, idx) {
-  const dateStr = new Date(p.created_at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
-  if (p.type === 'photo' && p.image_url) {
-    // Karta zdjęcia w stylu społeczności — duża grafika własna jako tło
-    const editBtns = _isOwnProfile
-      ? '<div style="display:flex;gap:2px;position:absolute;top:10px;right:10px;z-index:5;">'
-        +'<button onclick="event.stopPropagation();editPost(\''+p.id+'\',\'photo\',\''+escAttr(p.content||'')+'\',\''+escAttr(p.image_url)+'\')" style="background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#fff;cursor:pointer;padding:6px 9px;border-radius:8px;font-size:13px;line-height:1;">✎</button>'
-        +'<button onclick="event.stopPropagation();deletePost(\''+p.id+'\',event)" style="background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#ff6060;cursor:pointer;padding:6px 9px;border-radius:8px;font-size:13px;line-height:1;">' + window.icHtml('radio-trash',14) + '</button>'
-        +'</div>'
-      : '';
-    return '<div onclick="openLightbox(\''+escAttr(p.image_url)+'\')" style="position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background-image:url('+escAttr(p.image_url)+');background-size:cover;background-position:center;cursor:pointer;min-height:280px;">'
-      +'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,5,12,0) 0%,rgba(7,5,12,0.4) 50%,rgba(7,5,12,0.95) 100%);pointer-events:none;"></div>'
-      +editBtns
-      +'<div style="position:relative;z-index:1;padding:200px 14px 12px;">'
-        +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">'
-          +'<span style="font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:#fff;font-family:DM Mono,monospace;background:rgba(0,0,0,0.55);padding:3px 7px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);">📷 ZDJĘCIE</span>'
-          +'<span style="font-size:9px;color:rgba(255,255,255,0.55);font-family:DM Mono,monospace;">'+dateStr+'</span>'
-        +'</div>'
-        +(p.content?'<div style="font-size:13px;color:#fff;font-family:DM Sans,sans-serif;font-style:italic;text-shadow:0 1px 4px rgba(0,0,0,0.9);">"'+escHtml(p.content)+'"</div>':'')
-      +'</div>'
-    +'</div>';
-  } else if (p.type === 'quote' && p.content) {
-    // Cytat — karta z runImg jako tło + duży tekst
-    const bgImg = _runImgs[((idx||0) * 11 + 5) % _runImgs.length];
-    const editBtns = _isOwnProfile
-      ? '<div style="display:flex;gap:2px;position:absolute;top:10px;right:10px;z-index:5;">'
-        +'<button onclick="event.stopPropagation();editPost(\''+p.id+'\',\'quote\',\''+escAttr(p.content)+'\',\'\')" style="background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#fff;cursor:pointer;padding:6px 9px;border-radius:8px;font-size:13px;line-height:1;">✎</button>'
-        +'<button onclick="event.stopPropagation();deletePost(\''+p.id+'\',event)" style="background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#ff6060;cursor:pointer;padding:6px 9px;border-radius:8px;font-size:13px;line-height:1;">' + window.icHtml('radio-trash',14) + '</button>'
-        +'</div>'
-      : '';
-    return '<div style="position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background-image:url('+escAttr(bgImg)+');background-size:cover;background-position:center;min-height:200px;">'
-      +'<div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(7,5,12,0.85) 0%,rgba(7,5,12,0.65) 100%);pointer-events:none;"></div>'
-      +editBtns
-      +'<div style="position:relative;z-index:1;padding:30px 24px;display:flex;flex-direction:column;justify-content:center;min-height:200px;">'
-        +'<div style="font-family:Bebas Neue,sans-serif;font-size:42px;color:var(--accent);line-height:0.5;margin-bottom:8px;">"</div>'
-        +'<div style="font-size:16px;line-height:1.6;color:#fff;font-style:italic;text-shadow:0 1px 4px rgba(0,0,0,0.9);">'+escHtml(p.content)+'</div>'
-        +'<div style="font-size:9px;color:rgba(255,255,255,0.5);font-family:DM Mono,monospace;margin-top:14px;letter-spacing:0.1em;">'+dateStr+'</div>'
-      +'</div>'
-    +'</div>';
+/* ── blizna-508: zakładka Wpisy ──
+   Dane: rpc wpisy_osoby(p_athlete_id, p_limit, p_przed), strony po 20, „Pokaż starsze” po kursorze dalej. Własny profil widzi też wpisy ukryte przez moderację
+   (pole ukryty), obcy nigdy. Cała treść od użytkownika wchodzi do strony wyłącznie przez textContent; nowe wiersze zachowuje CSS (pre-wrap), linki nie są klikalne. */
+var _wpisyLista = [], _wpisyDalej = null, _wpisyNr = 0, _wpisyWToku = false;
+function _wpisyKiedy(iso) {
+  var t = new Date(iso);
+  if (isNaN(t.getTime())) return '';
+  return t.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + t.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+}
+function _wpisyKarta(w) {
+  var k = document.createElement('article'); k.className = 'pb-wpis'; k.setAttribute('data-wpis', String(w.id));
+  var tresc = document.createElement('p'); tresc.className = 'pb-wpis-tresc'; tresc.textContent = String(w.tresc == null ? '' : w.tresc); k.appendChild(tresc);
+  var st = document.createElement('div'); st.className = 'pb-wpis-stopka';
+  var kiedy = document.createElement('span'); kiedy.textContent = _wpisyKiedy(w.kiedy);
+  if (w.ukryty === true) { var uk = document.createElement('span'); uk.className = 'pb-wpis-ukryty'; uk.textContent = ' · ukryty przez moderację'; kiedy.appendChild(uk); }
+  var ile = Math.max(0, Math.floor(Number(w.brawa) || 0));
+  if (ile > 0 && w.ukryty !== true) kiedy.appendChild(document.createTextNode(' · brawa: ' + ile));
+  st.appendChild(kiedy);
+  if (_isOwnProfile && w.ja === true) {
+    var u = document.createElement('button'); u.type = 'button'; u.className = 'pb-wpis-usun'; u.textContent = 'Usuń';
+    u.addEventListener('click', function () { usunWpis(w); });
+    st.appendChild(u);
   }
-  return '';
+  k.appendChild(st);
+  return k;
+}
+function _wpisyRysuj() {
+  var el = document.getElementById('posts-container'); if (!el) return;
+  while (el.firstChild) el.removeChild(el.firstChild);
+  if (!_wpisyLista.length) {
+    var p = document.createElement('div'); p.className = 'pb-pusty';
+    var s = document.createElement('span'); s.textContent = _isOwnProfile ? 'Nie masz jeszcze wpisów. Napisz pierwszy w Społeczności.' : 'Brak wpisów.'; p.appendChild(s);
+    if (_isOwnProfile) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Społeczność'; b.addEventListener('click', function () { location.href = 'zawodnik.html?tab=social'; }); p.appendChild(b); }
+    el.appendChild(p); return;
+  }
+  _wpisyLista.forEach(function (w) { el.appendChild(_wpisyKarta(w)); });
+  if (_wpisyDalej) {
+    var wiecej = document.createElement('button'); wiecej.type = 'button'; wiecej.className = 'pb-wpisy-wiecej'; wiecej.textContent = 'Pokaż starsze';
+    wiecej.addEventListener('click', function () { loadWpisy(true); });
+    el.appendChild(wiecej);
+  }
+}
+async function loadWpisy(starsze) {
+  var el = document.getElementById('posts-container');
+  if (!el || !_targetId || _wpisyWToku) return;
+  var nr = starsze ? _wpisyNr : ++_wpisyNr;
+  if (!starsze) { _wpisyLista = []; _wpisyDalej = null; }
+  _wpisyWToku = true;
+  try {
+    var arg = { p_athlete_id: _targetId, p_limit: 20 };
+    if (starsze && _wpisyDalej) arg.p_przed = _wpisyDalej;
+    var r = await sb.rpc('wpisy_osoby', arg);
+    if (nr !== _wpisyNr || _feedFilter !== 'wpisy') return;
+    if (r.error || !r.data || !Array.isArray(r.data.wpisy)) {
+      if (window.bmOfflineGdy && window.bmOfflineGdy(r.error, el, 'wpisów')) return;
+      showToast('Nie udało się wczytać wpisów.'); if (!starsze) _wpisyRysuj(); return;
+    }
+    var znane = {}; _wpisyLista.forEach(function (w) { znane[w.id] = 1; });
+    r.data.wpisy.forEach(function (w) { if (w && typeof w.id === 'string' && !znane[w.id]) _wpisyLista.push(w); });
+    _wpisyDalej = typeof r.data.dalej === 'string' && r.data.dalej ? r.data.dalej : null;
+    _wpisyRysuj();
+  } catch (e) {
+    showToast('Nie udało się wczytać wpisów.');
+  } finally { _wpisyWToku = false; }
+}
+async function usunWpis(w) {
+  if (!confirm('Usunąć ten wpis? Nie da się go przywrócić.')) return;
+  try {
+    var r = await sb.rpc('wpis_usun', { p_wpis_id: w.id });
+    if (r.error) { showToast('Nie udało się usunąć wpisu.'); return; }
+    _wpisyLista = _wpisyLista.filter(function (x) { return x.id !== w.id; });
+    _wpisyRysuj(); showToast('Wpis usunięty');
+  } catch (e) { showToast('Nie udało się usunąć wpisu.'); }
 }
 
 /* blizna-500 (Profil B paczka 4): karta treningu na profilu.
@@ -2272,49 +2258,6 @@ function _openTrainingDetail(logId) {
   });
 }
 
-async function deletePost(postId, e) {
-  if (e) e.stopPropagation();
-  if (!confirm('Usunąć post?')) return;
-  const { error } = await sb.from('profile_posts').delete().eq('id', postId);
-  if (error) { showToast('Błąd: ' + error.message); return; }
-  showToast('Post usunięty');
-  loadPosts();
-}
-
-function editPost(postId, type, content, imageUrl) {
-  if (type === 'quote') {
-    var val = prompt('Edytuj cytat:', content);
-    if (val === null) return;
-    sb.from('profile_posts').update({content: val.trim()}).eq('id', postId).then(function(r) {
-      if (r.error) { showToast('Błąd: '+r.error.message); return; }
-      showToast('Post zaktualizowany ✓');
-      loadPosts();
-    });
-  } else {
-    // Dla zdjęcia — edytuj opis
-    var val = prompt('Edytuj opis zdjęcia:', content);
-    if (val === null) return;
-    sb.from('profile_posts').update({content: val.trim()}).eq('id', postId).then(function(r) {
-      if (r.error) { showToast('Błąd: '+r.error.message); return; }
-      showToast('Opis zaktualizowany ✓');
-      loadPosts();
-    });
-  }
-}
-
-// ── ADD POST ─────────────────────────────────────────────────────
-function openAddPost() {
-  document.getElementById('add-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function closeAddPost() {
-  document.getElementById('add-overlay').classList.remove('open');
-  document.body.style.overflow = '';
-}
-function handleAddClick(e) {
-  if (e.target === document.getElementById('add-overlay')) closeAddPost();
-}
-
 /* blizna-494: Ustawienia to warstwa window.bmWarstwa (sb.js, blizna-447): systemowe „wstecz” zamyka je zamiast wychodzić z profilu; ×, tło i zapis idą przez closeSettings,
    które cofa wpis historii; wejścia z ?open=… też przez openSettings. Bez bmWarstwa: jak dotąd. */
 var _ustWarstwa = null;
@@ -2345,7 +2288,41 @@ function openSettings() {
   const _hs = document.getElementById('haslo-section');
   if (_hs) _hs.style.display = _isOwnProfile ? 'block' : 'none';
   sprawdzUkrytaAkcje();
+  wczytajBlokady();
   return checkIntervalsStatus();   // intervals.icu — pokaż/odśwież stan połączenia (promise → scroll po finalnej wysokości)
+}
+/* blizna-508: Zablokowane konta w Ustawieniach. Imiona z bazy tylko przez textContent. */
+function _blokadyRysuj(lista) {
+  var box = document.getElementById('blokady-lista'); if (!box) return;
+  while (box.firstChild) box.removeChild(box.firstChild);
+  if (!lista.length) { var p = document.createElement('div'); p.className = 'pb-opis'; p.textContent = 'Nie masz zablokowanych kont.'; box.appendChild(p); return; }
+  lista.forEach(function (b) {
+    var w = document.createElement('div'); w.className = 'pb-blokada';
+    var n = document.createElement('span'); n.textContent = String(b.imie || 'Zawodnik'); w.appendChild(n);
+    var o = document.createElement('button'); o.type = 'button'; o.textContent = 'Odblokuj';
+    o.addEventListener('click', function () { odblokujKonto(b, o); });
+    w.appendChild(o); box.appendChild(w);
+  });
+}
+async function wczytajBlokady() {
+  var g = document.getElementById('grupa-blokady'); if (!g) return;
+  if (!_isOwnProfile) { g.style.display = 'none'; return; }
+  g.style.display = 'block';
+  try {
+    var r = await sb.rpc('moje_blokady');
+    var box = document.getElementById('blokady-lista');
+    if (box && window.bmOfflineGdy && window.bmOfflineGdy(r.error, box, 'zablokowanych kont')) return;
+    if (r.error || !Array.isArray(r.data)) { if (box) box.textContent = 'Nie udało się wczytać listy. Spróbuj za chwilę.'; return; }
+    _blokadyRysuj(r.data);
+  } catch (e) { var b2 = document.getElementById('blokady-lista'); if (b2) b2.textContent = 'Nie udało się wczytać listy. Spróbuj za chwilę.'; }
+}
+async function odblokujKonto(b, przycisk) {
+  if (przycisk) przycisk.disabled = true;
+  try {
+    var r = await sb.rpc('uzytkownik_odblokuj', { p_athlete_id: b.id });
+    if (r.error) { if (przycisk) przycisk.disabled = false; showToast('Nie udało się odblokować.'); return; }
+    showToast('Odblokowano'); wczytajBlokady();
+  } catch (e) { if (przycisk) przycisk.disabled = false; showToast('Nie udało się odblokować.'); }
 }
 // AKCJA UKRYTA (9.11.2026): kafel akcji na Dziś ukryty krzyżykiem (js/akcja.mjs ukryjKafel → akcja_kafel_ukryj). Stan z profilu konta, nie z telefonu.
 const SLUGI_AKCJI = ['dla-fabianka', 'proba'];
@@ -2553,49 +2530,6 @@ async function confirmDeleteAccount() {
     err.textContent = 'Błąd połączenia. Spróbuj ponownie.'; err.style.display = 'block';
     btn.disabled = false; btn.textContent = 'Usuń trwale';
   }
-}
-
-function switchPostType(type) {
-  _postType = type;
-  document.getElementById('tab-photo').classList.toggle('active', type === 'photo');
-  document.getElementById('tab-quote').classList.toggle('active', type === 'quote');
-  document.getElementById('form-photo').style.display = type === 'photo' ? 'block' : 'none';
-  document.getElementById('form-quote').style.display = type === 'quote' ? 'block' : 'none';
-}
-
-function previewPostImg(input) {
-  if (!input.files[0]) return;
-  _postImgFile = input.files[0];
-  const prev = document.getElementById('post-img-preview');
-  prev.src = URL.createObjectURL(_postImgFile);
-  prev.style.display = 'block';
-}
-
-async function submitPost() {
-  if (!_myId) return;
-  if (_postType === 'photo') {
-    if (!_postImgFile) { showToast('Wybierz zdjęcie'); return; }
-    const prep = await window.prepUpload(_postImgFile, 1600, 0.85, undefined, { publikacja: true });   // blizna-501: zdjęcie wpisu jest publiczne: bez EXIF, bez oryginału
-    if (!prep.ok) { showToast(prep.przetwarzanie ? prep.komunikat : window.komunikatZaDuzy(_postImgFile.size, 15 * 1024 * 1024, 'zrzut')); return; }
-    const path = `${(await sb.auth.getUser()).data.user.id}/${Date.now()}.${prep.ext}`;
-    const { error: upErr } = await sb.storage.from('profile-posts').upload(path, prep.data, {contentType: prep.contentType});
-    if (upErr) { showToast('Błąd uploadu: ' + upErr.message); return; }
-    const { data: urlData } = sb.storage.from('profile-posts').getPublicUrl(path);
-    const desc = document.getElementById('post-photo-desc').value.trim();
-    await sb.from('profile_posts').insert({ athlete_id: _myId, type: 'photo', image_url: urlData.publicUrl, content: desc || null });
-  } else {
-    const text = document.getElementById('post-quote-text').value.trim();
-    if (!text) { showToast('Wpisz cytat'); return; }
-    await sb.from('profile_posts').insert({ athlete_id: _myId, type: 'quote', content: text });
-  }
-  showToast('Post dodany ✓');
-  closeAddPost();
-  _postImgFile = null;
-  document.getElementById('post-img-preview').style.display = 'none';
-  document.getElementById('post-img-preview').src = '';
-  document.getElementById('post-photo-desc').value = '';
-  document.getElementById('post-quote-text').value = '';
-  loadPosts();
 }
 
 // ── LIGHTBOX ─────────────────────────────────────────────────────

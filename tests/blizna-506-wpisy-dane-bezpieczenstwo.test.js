@@ -110,7 +110,7 @@ test('(10) test bazy i runner: wszystkie grupy asercji, warianty z migracją i z
   assert.doesNotMatch(TSH + TSQL + MIG, /origin\/main|git /, 'narzędzia testu nie zależą od refów ani od git');
 });
 
-test('(11) kto pisze do profile-posts z przeglądarki: tylko schowany kod w profil.html (przed włączeniem wpisów zastąpić go zapisem przez funkcję serwerową)', () => {
+test('(11) kto pisze do profile-posts z przeglądarki: nikt (blizna-508 usunęła schowany kod z profil.html; zdjęcia wpisów dopiero przez funkcję serwerową w paczce E)', () => {
   const pisarze = [];
   const przejdz = (d) => { for (const e of fs.readdirSync(path.join(KORZEN, d), { withFileTypes: true })) {
     if (e.isDirectory()) { if (!/^(node_modules|\.git|tests|tools|supabase|assets)$/.test(e.name) && !e.name.startsWith('.')) przejdz(path.join(d, e.name)); continue; }
@@ -119,7 +119,5 @@ test('(11) kto pisze do profile-posts z przeglądarki: tylko schowany kod w prof
     if (/from\(\s*['"`]profile-posts['"`]\s*\)\s*\.upload\(/.test(t)) pisarze.push(path.join(d, e.name).replace(/\\/g, '/').replace(/^\.\//, ''));
   } };
   przejdz('.');
-  assert.deepEqual(pisarze, ['profil.html'], 'zapis do profile-posts z przeglądarki: ' + pisarze.join(', '));
-  const p = czytaj('profil.html');
-  assert.match(p, /#feed-tabs,#add-post-btn\{display:none!important;\}/, 'przycisk dodawania posta musi zostać schowany, dopóki kod zapisuje wprost do kubełka');
+  assert.deepEqual(pisarze, [], 'zapis do profile-posts z przeglądarki: ' + pisarze.join(', '));
 });

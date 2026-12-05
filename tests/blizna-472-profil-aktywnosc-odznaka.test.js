@@ -17,7 +17,7 @@ const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const PROFIL = czytaj('profil.html');
 const wytnij = (od, doT) => { const a = PROFIL.indexOf(od), b = PROFIL.indexOf(doT, a + 1); assert.ok(a >= 0 && b > a, 'blok: ' + od); return PROFIL.slice(a, b); };
-const KOD_LISTY = wytnij('async function loadPosts() {', 'function _renderPostItem(') + wytnij('function _kartaTytul(', '// Modal podglądu treningu');
+const KOD_LISTY = wytnij('async function loadPosts() {', '/* ── blizna-508: zakładka Wpisy') + wytnij('function _kartaTytul(', '// Modal podglądu treningu');
 const ID = '11111111-2222-4333-8444-555555555555';
 const tr = (n, dod) => Object.assign({ id: 'log-' + n, training_type: 'Spokojny', distance_km: 6 + n, pace: '5:3' + n, feel: null, comment: null, logged_at: '2026-11-' + String(10 + n) + 'T07:00:00Z', attachment_url: null }, dod || {});
 
@@ -62,7 +62,7 @@ test('(2) właściciel i trener: wszystkie treningi na liście, także bez zdję
   assert.ok(m.html.includes('"Lekko &lt;b&gt;szło&lt;/b&gt;"') && !m.html.includes('<b>szło</b>'), 'komentarz jest i jest bezpieczny');
   assert.ok(m.html.includes('data-sp="u/zrzut.png"') && m.html.includes('data-feel="good"'), 'zdjęcie i odczucie są przy treningu, który je ma');
   assert.equal((m.html.match(/data-sp=/g) || []).length, 1, 'bez pustych ramek zdjęć przy treningach bez zdjęcia');
-  assert.equal((await lista({ treningi: szesc, filtr: 'trainings' })).karty.length, 6); assert.equal((await lista({ treningi: szesc, filtr: 'posts' })).karty.length, 0);
+  assert.equal((await lista({ treningi: szesc, filtr: 'trainings' })).karty.length, 6); assert.equal((await lista({ treningi: szesc, filtr: 'posts' })).karty.length, 6, 'blizna-508: lista treningów nie zna już filtra postów');
 });
 
 test('(3) obcy: tylko pola jawne z widoku publicznego; bez komentarza, zdjęcia, odczucia i trasy', async () => {

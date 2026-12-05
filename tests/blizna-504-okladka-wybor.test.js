@@ -52,14 +52,14 @@ test('(1) katalog: poNazwie oddaje te same dane co wybierz; nazwa spoza listy, z
 test('(2) wejścia: przycisk na okładce tylko w trybie A (własny profil), wiersz w Wygląd; arkusz jako warstwa bmWarstwa; odczyt okladka_scena w obu zapytaniach', () => {
   assert.equal(P.split('p-tile-okladka').length - 1, 3, 'przycisk: znacznik, odsłonięcie u siebie, ukrycie dla wylogowanego');
   assert.ok(P.includes('<button type="button" id="p-tile-okladka" class="pb-okl-btn" aria-label="Zmień tło okładki" onclick="openOkladka()" style="display:none;">Zmień tło</button>'), 'domyślnie ukryty');
-  const wlasny = P.slice(P.indexOf("  if (_isOwnProfile) {\n    ['add-post-btn'"), P.indexOf('  // Sprawdź prywatność cudzego profilu'));
+  const wlasny = P.slice(P.indexOf("  if (_isOwnProfile) {\n    ['add-goal-btn'"), P.indexOf('  // Sprawdź prywatność cudzego profilu'));
   assert.ok(wlasny.includes("getElementById('p-tile-okladka')"), 'odsłaniany tylko w bloku własnego profilu');
   assert.ok(P.slice(P.indexOf('id="wyglad-section"'), P.indexOf('id="haslo-section"')).includes('onclick="openOkladka()"'), 'wiersz w Ustawienia → Wygląd');
   assert.match(fn('openOkladka'), /bmWarstwa\.otworz\(function \(\) \{ _okWarstwa = null; _zamknijOkladka\(\); \}\)/); assert.match(fn('closeOkladka'), /var z = _okWarstwa; _okWarstwa = null; z\(\);/);
   assert.ok(P.includes('id="okladka-overlay"') && P.includes('id="okl-auto"'));
   assert.ok(P.includes("gender,okladka_scena')"), 'tabela (własny, trener)'); assert.ok(P.includes("hr_public,city,okladka_scena')"), 'widok public_athletes (cudzy publiczny)');
   assert.ok(P.indexOf('_okZProfilu(ath);') > P.indexOf('_profileData = ath;') && P.indexOf('_okZProfilu(ath);') < P.indexOf('// Data urodzenia'), 'okładka ustawiana po wczytaniu wiersza');
-  assert.ok(P.includes('#feed-tabs,#add-post-btn{display:none!important;}'), 'schowane wpisy bez zmian');
+  assert.ok(!P.includes('#feed-tabs,#add-post-btn{display:none!important;}') && !P.includes('id="add-post-btn"'), 'schowane posty usunięte razem z kodem (blizna-508)');
 });
 
 test('(3) arkusz: otwiera się przez bmWarstwa, wstecz zamyka; zakładka pory dociąga obrazy dopiero po otwarciu (nie wszystkie 106 naraz), miniatury -480, lazy, stałe wymiary', () => {
@@ -122,8 +122,8 @@ test('(7) zakres: zawodnik.html, sw.js i migracje nietknięte (test 336), bez UU
   /* CI klonuje płytko (bez origin/main): porównanie z main tylko gdy ref istnieje (lokalnie i w łańcuchu), inaczej git dawałby pustkę i asercja byłaby pusta; treść sprawdzamy zawsze */
   const git = (...a) => spawnSync('git', a, { cwd: KORZEN, encoding: 'utf8' });
   if (git('rev-parse', '--verify', '-q', 'origin/main').status === 0) {
-    const g = (...a) => git('diff', '-U0', 'origin/main', '--', ...a).stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/MODUL_V = '[0-9a-f]{10}'/.test(l)).join('\n');   // MODUL_V: paczka 505 przelicza ją w zawodnik.html
-    assert.equal(g('zawodnik.html'), ''); assert.equal(g('supabase/migrations'), '', 'migracja okładki jest już na main (502)'); assert.equal(g('sw.js'), '');
+    const g = (...a) => git('diff', '-U0', 'origin/main', '--', ...a).stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'/.test(l)).join('\n');   // MODUL_V i SPOL_V: skróty modułów przeliczane przy zmianie dzis-nowy.mjs i spolecznosc-nowa.mjs
+    assert.equal(g('zawodnik.html'), ''); assert.equal(g('sw.js'), '');   /* migracji tu nie liczymy: różnica względem main zależy od gałęzi (blizna-508); treść migracji sprawdza niżej */
   }
   const MIG = path.join(KORZEN, 'supabase/migrations');
   assert.ok(fs.readdirSync(MIG).some((f) => /okladka_scena/.test(f)), 'migracja okładki (502) jest w repo'); assert.ok(!fs.readdirSync(MIG).some((f) => /blizna-504|504_/.test(f) || /blizna-504/.test(fs.readFileSync(path.join(MIG, f), 'utf8'))), 'ta paczka nie dodaje migracji');

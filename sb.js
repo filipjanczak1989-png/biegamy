@@ -4444,7 +4444,7 @@ window.bmSzczegolTreningu = async function (logId, info) {
     '<div class="ds-stat-cell"><div class="ds-stat-label">' + etykieta + '</div><div style="display:flex;align-items:baseline;gap:3px;"><span class="ds-stat-val">' + esc(String(wartosc)) + '</span>' + (jedn ? '<span class="ds-stat-unit">' + jedn + '</span>' : '') + '</div></div>';
   /* blizna-480: „Brawa N” to przycisk z listą osób, gdy znamy klucz zdarzenia tablicy i strona ma arkusz listy; inaczej zwykła komórka. Klucz idzie
      przez dataset (wzorzec anty-XSS), obsługa kliknięcia po wstawieniu, bez kodu w atrybucie. */
-  const kluczBraw = info && typeof info.klucz === 'string' && /^[tzuo]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:[0-9]{4}-[0-9]{2}-[0-9]{2})?$/i.test(info.klucz) && typeof window.bmBrawaOsoby === 'function' ? info.klucz : null;
+  const kluczBraw = info && typeof info.klucz === 'string' && /^[tzuop]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:[0-9]{4}-[0-9]{2}-[0-9]{2})?$/i.test(info.klucz) && typeof window.bmBrawaOsoby === 'function' ? info.klucz : null;
   const komBraw = brawa > 0 && kluczBraw
     ? '<button type="button" id="bm-szczegol-brawa" class="ds-stat-cell" data-klucz="' + esc(kluczBraw) + '" aria-label="Kto dał brawa: ' + brawa + '" style="text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:44px;"><div class="ds-stat-label">Brawa</div><div style="display:flex;align-items:baseline;gap:6px;"><span class="ds-stat-val">' + brawa + '</span><span style="font-family:\'DM Sans\',sans-serif;font-size:12px;color:rgba(240,237,232,0.7);text-decoration:underline;">kto?</span></div></button>'
     : kom('Brawa', brawa > 0 ? brawa : null, '');
@@ -4495,7 +4495,7 @@ window.bmSzczegolTreningu = async function (logId, info) {
    z 1.12). Arkusz leży nad szczegółem treningu (z-index 9100), zamyka go Zamknij, tło i przycisk wstecz (bmWarstwa). */
 window.bmBrawaOsoby = async function (klucz, opcje) {
   const esc = window.escapeHtml, o = opcje || {};
-  if (typeof klucz !== 'string' || !/^[tzuo]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:[0-9]{4}-[0-9]{2}-[0-9]{2})?$/i.test(klucz) || document.getElementById('bm-brawa')) return false;
+  if (typeof klucz !== 'string' || !/^[tzuop]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:[0-9]{4}-[0-9]{2}-[0-9]{2})?$/i.test(klucz) || document.getElementById('bm-brawa')) return false;
   let d = null;
   try { const r = await sb.rpc('spolecznosc_brawa_osoby', { p_klucz: klucz }); d = r && !r.error ? r.data : null; } catch (e) { d = null; }
   if (!d || typeof d !== 'object' || !Array.isArray(d.osoby)) { if (typeof window.toast === 'function') window.toast('Nie udało się pokazać, kto dał brawa.'); return false; }

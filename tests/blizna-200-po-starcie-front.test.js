@@ -266,7 +266,7 @@ test('kafel: 4 przyciski bez mapy, „Zobacz film” i reszta karty bez zmian; U
   assert.match(p, /window\.sb\.rpc\('akcja_kafel_ukryj', \{ p_slug: slug, p_ukryj: false \}\)/);
   assert.match(p, /k\.indexOf\('bm_akcja_ukryta_'\) === 0/, 'kopia w telefonie czyszczona');
   assert.match(p, /if \(!_isOwnProfile \|\| !window\.sb\) return;/);
-  assert.match(p, /sprawdzUkrytaAkcje\(\);\n  return checkIntervalsStatus\(\);/);
+  assert.match(p, /sprawdzUkrytaAkcje\(\);\n  wczytajBlokady\(\);\n  return checkIntervalsStatus\(\);/);
   for (const plik of ['js/akcja.mjs', 'profil.html', 'js/ulica.mjs', 'js/ulica-scena.mjs', 'js/firmy-panel.mjs', 'js/firma-formularz.mjs', 'privacy.html', 'privacy-en.html']) {
     assert.doesNotMatch(czytaj(plik).replace(/dla-fabianka(\.html)?/g, ''), /fabian/i, plik + ': imię dziecka tylko z bazy');
   }

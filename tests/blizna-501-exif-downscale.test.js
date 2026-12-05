@@ -79,11 +79,11 @@ test('(5) prepUpload bez trybu (zrzuty, czat, trener): bez zmian — mały plik 
 
 test('(6) wywołania: miniatura awatara i zdjęcie wpisu w trybie publikacji; awatary w zawodnik.html pokryte limitem 512 kB (plik nietknięty)', () => {
   assert.match(SB, /window\.downscaleImage\(plik, window\.AWATAR_MINI\.bok, window\.AWATAR_MINI\.jakosc, \{ publikacja: true \}\)/);
-  assert.match(PROFIL, /prepUpload\(_postImgFile, 1600, 0\.85, undefined, \{ publikacja: true \}\)/);
+  assert.doesNotMatch(PROFIL, /prepUpload\(_postImgFile/, 'zdjęcia postów usunięte z profilu w blizna-508; zdjęcia wpisów dopiero w paczce E (przez funkcję serwerową)');
   assert.match(PROFIL, /prepUpload\(file, 400, 0\.85, 512 \* 1024\)/);
   const ZAW = fs.readFileSync(path.join(__dirname, '..', 'zawodnik.html'), 'utf8');
   assert.equal(ZAW.split('prepUpload(file, 400, 0.85, 512 * 1024)').length - 1 + ZAW.split('prepUpload(_obAvatarFile, 400, 0.85, 512 * 1024)').length - 1, 2, 'dwa awatary w zawodnik.html wołają z limitem awatara');
   assert.match(SB, /window\.AWATAR_MAX_BAJTOW = 512 \* 1024;/);
   const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
-  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/MODUL_V = '[0-9a-f]{10}'/.test(l)).join('\n'), '', 'zawodnik.html nietknięty (hash 336)');
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'/.test(l)).join('\n'), '', 'zawodnik.html nietknięty (hash 336)');
 });

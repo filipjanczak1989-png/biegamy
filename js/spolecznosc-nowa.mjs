@@ -83,7 +83,7 @@
   /* Kolor kółka liczony z id profilu tak samo jak w kaflu Społeczność nowego Dziś (spolAwatar): ten sam człowiek = ten sam kolor. */
   var AWATARY = ["#b0452f", "#3d5a99", "#2f6b3a", "#8a4fbf", "#9a6a00", "#1e7f8a"];
   var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
-  var RODZAJE = ["trening", "zapis", "ukonczenie", "odznaki"];
+  var RODZAJE = ["trening", "zapis", "ukonczenie", "odznaki", "wpis"];
   var ETAPY = ["blad", "ksztalt", "starsze", "brawo"], zgloszone = {};
   /* Ikony Lucide 1.72.0 (lucide.dev), licencja ISC, tekst: LICENSES/lucide.txt. Ścieżki jak w js/dzis-nowy.mjs (IKONY_SVG), bez zmian. */
   var IKONY = {
@@ -92,7 +92,7 @@
   };
 
   var stan = { korzen: null, sb: null, zakres: "wszyscy", nr: 0, wToku: false, starszeWToku: false, wczytano: 0,
-    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {} };
+    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {}, upr: null, poleKlucz: "", ja: null };
 
   /* ── pomocniki ─────────────────────────────────────────────────────────────────────────── */
   function el(tag, klasa, tekst) { var e = d.createElement(tag); if (klasa) e.className = klasa; if (tekst != null) e.textContent = String(tekst); return e; }
@@ -183,6 +183,7 @@
   function opis(e) {
     var bieg = typeof e.bieg === "string" && e.bieg.trim() ? e.bieg.trim().slice(0, 80) : "bieg wirtualny";
     if (e.rodzaj === "trening") return { tekst: STYL_B.nazwaRodzaju(e.typ), typ: e.typ, ikona: null, km: km(e.km) };
+    if (e.rodzaj === "wpis") return { tekst: "", wpis: true, ikona: null, km: "" };   /* blizna-508: wpis tekstowy, klucz p:<id>; osobny wiersz wierszWpisu() */
     if (e.rodzaj === "zapis") return { tekst: "zapis na " + bieg, ikona: "flaga", km: kmCel(e.km) };
     if (e.rodzaj === "ukonczenie") return { tekst: bieg + " ukończony", ikona: "flaga", km: kmCel(e.km) };
     if (e.rodzaj === "odznaki") {
@@ -254,6 +255,19 @@
     "#spol-nowa .sp-dla-b{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:inherit;line-height:inherit;text-align:left;cursor:pointer}" +
     "#spol-nowa .sp-dla-b .sp-t,#spol-nowa .sp-dla-b .sp-g,#spol-nowa .sp-dla-b .sp-m{display:block}#spol-nowa .sp-dla-b .sp-kto{font-weight:700;color:var(--bmb-mocny)}" +
     "@media (prefers-reduced-motion:no-preference){#spol-nowa .sp-brawo:active .sp-brawo-c{transform:scale(1.1)}}" +
+    "#spol-nowa .sp-wpis-box{margin:0 0 14px}" +
+    "#spol-nowa .sp-wpis-pole{display:block;width:100%;box-sizing:border-box;min-height:84px;margin:8px 0 0;padding:12px;border:1px solid var(--bmb-kreska);border-radius:14px;background:var(--bmb-tlo);color:var(--bmb-mocny);font:400 16px/1.45 'DM Sans',sans-serif;resize:vertical}" +
+    "#spol-nowa .sp-wpis-pasek{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}" +
+    "#spol-nowa .sp-wpis-licznik{color:var(--bmb-cichy);font:400 13px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-wpis-licznik[data-za]{color:var(--bmb-akcent)}" +
+    "#spol-nowa .sp-wpis-wyslij{width:auto;min-width:140px;padding:0 20px}" +
+    "#spol-nowa .sp-wpis-tresc{margin:8px 0 0;color:var(--bmb-mocny);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}" +
+    "#spol-nowa .sp-w[data-wpis]{align-items:flex-start}" +
+    "#spol-nowa .sp-menu{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-8px -8px -4px 0;padding:0;border:0;background:none;color:var(--bmb-cichy);font:700 22px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-wpis-panel{display:flex;flex-direction:column;gap:8px;margin:10px 0 0;padding:12px;border-radius:14px;background:var(--bmb-tlo)}" +
+    "#spol-nowa .sp-wpis-panel p{margin:0;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-wpis-op{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--bmb-kreska);border-radius:12px;background:none;color:var(--bmb-mocny);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-wpis-op[data-grozne]{color:var(--bmb-akcent)}" +
     "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
     "#spol-nowa .sp-szk.k{width:55%}" +
     "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--bmb-kreska);border-radius:16px;background:var(--bmb-karta);font:400 13px/1.4 'DM Sans',sans-serif}" +
@@ -294,7 +308,8 @@
     wyczysc(k);
     if (k.classList) k.classList.add("bmb"); else if ((" " + k.className + " ").indexOf(" bmb ") < 0) k.className = (k.className ? k.className + " " : "") + "bmb";
     c.tlo = el("div", "sp-tlo"); c.tlo.setAttribute("aria-hidden", "true");
-    c.filtr = el("div", "sp-filtr"); c.filtr.setAttribute("role", "group"); c.filtr.setAttribute("aria-label", "Pokaż");
+    c.wpis = el("section", "bmb-karta sp-wpis-box"); c.wpis.hidden = true; stan.poleKlucz = "";
+    c.filtr =el("div", "sp-filtr"); c.filtr.setAttribute("role", "group"); c.filtr.setAttribute("aria-label", "Pokaż");
     c.wszyscy = el("button", "sp-chip", "Wszyscy"); c.obserwowani = el("button", "sp-chip", "Obserwowani");
     [["wszyscy", c.wszyscy], ["obserwowani", c.obserwowani]].forEach(function (p) {
       p[1].setAttribute("type", "button"); p[1].setAttribute("data-zakres", p[0]);
@@ -310,9 +325,9 @@
     c.koniec = el("div", "sp-koniec"); c.koniec.hidden = true;
     c.koniec.appendChild(obraz(STYL_B.GRAFIKI + "koniec.webp", 96, "bmb-ilu")); c.koniec.appendChild(el("p", null, "To wszystko z ostatniego tygodnia."));
     c.bladStarszych = el("p", "sp-koniec", "Nie udało się wczytać starszych. Spróbuj jeszcze raz."); c.bladStarszych.hidden = true; c.bladStarszych.setAttribute("role", "status");
-    [c.tlo, c.filtr, c.baner, c.tydz, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
+    [c.tlo, c.wpis, c.filtr, c.baner, c.tydz, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
     stan.uiOk = true;
-    filtr();
+    filtr(); zbudujPole();
   }
   function filtr() {
     stan.czesc.wszyscy.setAttribute("aria-pressed", String(stan.zakres === "wszyscy"));
@@ -367,6 +382,7 @@
   /* ── rysowanie ─────────────────────────────────────────────────────────────────────────── */
   function wiersz(e, dzisiaj) {
     var o = opis(e); if (!o) return null;
+    if (o.wpis === true) return wierszWpisu(e, dzisiaj);
     var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), co = el("span", "bmb-rodzaj"), kiedyT;
     /* blizna-447: dwa osobne cele. Osoba (awatar, imię) → profil; reszta karty treningu → szczegół tego treningu. Awatar jest drugim linkiem do tego
        samego profilu, więc czytnik i klawiatura go pomijają (imię wystarcza). */
@@ -522,6 +538,7 @@
   /** Opis własnego zdarzenia w „Dla Ciebie” (pole co z bazy): „Wybieganie 8,2 km”, „zapis na …”, „… ukończony”, „3 odznaki”. */
   function opisCo(co) {
     if (!co || typeof co !== "object") return "";
+    if (co.rodzaj === "wpis") return "wpis";
     if (co.rodzaj === "odznaki") { var n = Math.max(1, Math.floor(Number(co.ile)) || 1); return n === 1 ? "odznaka" : n + " " + odmiana(n, "odznaka", "odznaki", "odznak"); }
     var o = opis({ rodzaj: co.rodzaj, typ: co.typ, km: co.km, bieg: co.bieg });
     return o ? o.tekst + (co.rodzaj === "trening" && o.km ? " " + o.km + NBSP + "km" : "") : "";
@@ -612,6 +629,186 @@
     c.starsze.hidden = !stan.dalej; c.koniec.hidden = !!stan.dalej;
   }
 
+  /* ── wpisy (blizna-508, migracje 20261250 i 20261251) ─────────────────────────────────────
+     Pole „Wpis” na górze tablicy (uprawnienia z rpc wpisy_uprawnienia; bez moze_tekst jedno spokojne zdanie), karta wpisu (klucz p:<id>) z brawem jak przy
+     treningu, menu ⋯ (Zgłoś / Zablokuj u cudzych, Usuń u własnych, każde z potwierdzeniem w karcie). Treść wpisu TYLKO przez textContent; nowe wiersze
+     zachowuje CSS (pre-wrap); linków w treści nie klikamy. Zdjęć nie ma (paczka E): pole zdjecie_sciezka jest ignorowane. */
+  var WPIS_MAX = 280;
+  var BLEDY_WPISU = {
+    WPIS_NIEZALOGOWANY: "Zaloguj się ponownie, żeby dodać wpis.",
+    WPIS_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
+    WPIS_TRESC_PUSTA: "Wpis jest pusty. Napisz kilka słów.",
+    WPIS_TRESC_ZA_DLUGA: "Wpis jest za długi. Mieści się 280 znaków.",
+    WPIS_ZA_MALO_TRENINGOW: "Wpisy odblokują się po Twoim pierwszym treningu.",
+    WPIS_LIMIT_DOBOWY: "Na dziś to już 10 wpisów. Wróć jutro."
+  };
+  var BLEDY_ZGLOSZENIA = {
+    ZGLOSZENIE_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
+    ZGLOSZENIE_ZA_MALO_TRENINGOW: "Zgłaszanie wpisów odblokuje się po Twoim pierwszym treningu.",
+    ZGLOSZENIE_NIE_ISTNIEJE: "Tego wpisu nie ma już na tablicy.",
+    ZGLOSZENIE_WLASNY_WPIS: "Własnych wpisów nie zgłaszasz. Możesz je usunąć.",
+    ZGLOSZENIE_JUZ_ISTNIEJE: "Ten wpis już został przez Ciebie zgłoszony."
+  };
+  var POWODY = [["spam", "Spam albo reklama"], ["obraza", "Obraza albo agresja"], ["nieodpowiednie", "Nieodpowiednia treść"], ["prywatnosc", "Ujawnia prywatne dane"], ["inne", "Inny powód"]];
+  function kodBledu(r) { var m = r && r.error ? String(r.error.message || "") : "", x = /[A-Z]{3,}(?:_[A-Z]+)+/.exec(m); return x ? x[0] : ""; }
+  function bezSieci(r) { return offline() || /fetch|network|Failed to/i.test(String(r && r.error ? r.error.message || "" : "")); }
+  function dlugosc(s) { return Array.from ? Array.from(String(s)).length : String(s).length; }
+  function przytnij(s) { var a = Array.from ? Array.from(String(s)) : String(s).split(""); return a.length > WPIS_MAX ? a.slice(0, WPIS_MAX).join("") : String(s); }
+  function idWpisu(e) { var k = e && typeof e.klucz === "string" ? e.klucz : ""; return k.slice(0, 2) === "p:" && RE_UUID.test(k.slice(2)) ? k.slice(2) : null; }
+
+  /** Pole „Wpis” na górze tablicy. Przebudowa tylko przy zmianie uprawnień, żeby odświeżenie listy nie kasowało pisanego tekstu. */
+  function zbudujPole() {
+    var s = stan.czesc && stan.czesc.wpis, u = stan.upr; if (!s) return;
+    var klucz = !u ? "brak" : u.moze_tekst === true ? "tak" : "nie";
+    if (klucz === stan.poleKlucz) return;
+    stan.poleKlucz = klucz; wyczysc(s);
+    if (klucz === "brak") { s.hidden = true; return; }
+    s.hidden = false; s.appendChild(el("h2", "bmb-etykieta", "Wpis"));
+    if (klucz === "nie") { s.appendChild(el("p", "sp-tekst", "Wpisy odblokują się po Twoim pierwszym treningu.")); return; }
+    var pole = el("textarea", "sp-wpis-pole"), pasek = el("div", "sp-wpis-pasek"), licznik = el("span", "sp-wpis-licznik", "0/" + WPIS_MAX), wyslij = el("button", "bmb-przycisk sp-wpis-wyslij", "Opublikuj");
+    pole.setAttribute("rows", "3"); pole.setAttribute("aria-label", "Treść wpisu"); pole.setAttribute("placeholder", "Napisz kilka słów do społeczności");
+    wyslij.setAttribute("type", "button"); wyslij.disabled = true;
+    var ustaw = function () {
+      var n = dlugosc(pole.value.trim());
+      licznik.textContent = n + "/" + WPIS_MAX; if (n > WPIS_MAX) licznik.setAttribute("data-za", "1"); else licznik.removeAttribute("data-za");
+      wyslij.disabled = !(n > 0 && n <= WPIS_MAX) || !!pole._wToku;
+    };
+    pole.addEventListener("input", function () { if (dlugosc(pole.value) > WPIS_MAX) pole.value = przytnij(pole.value); ustaw(); });
+    wyslij.addEventListener("click", function () { opublikuj(pole, wyslij, ustaw); });
+    pasek.appendChild(licznik); pasek.appendChild(wyslij);
+    s.appendChild(pole); s.appendChild(pasek);
+  }
+  function uprawnienia() {
+    if (offline()) return Promise.resolve();
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpisy_uprawnienia"); }).then(function (r) {
+      stan.upr = r && !r.error && r.data && typeof r.data === "object" ? r.data : null; zbudujPole();
+    }, function () {});
+  }
+  /** Autor własnego wpisu (id i imię) do karty wstawianej od razu: z własnego zdarzenia na tablicy, inaczej z własnego wiersza konta. */
+  function ktoJa() {
+    if (stan.ja) return Promise.resolve(stan.ja);
+    var z = stan.zdarzenia.filter(function (e) { return e && e.ja === true && RE_UUID.test(String(e.id || "")); })[0];
+    if (z) { stan.ja = { id: z.id, imie: z.imie, miasto: z.miasto, awatar: z.awatar }; return Promise.resolve(stan.ja); }
+    return Promise.resolve().then(function () { return stan.sb.auth.getUser(); }).then(function (r) {
+      var uid = r && r.data && r.data.user ? r.data.user.id : null; if (!uid) return null;
+      return stan.sb.from("athletes").select("id, full_name, city").eq("user_id", uid).order("created_at", { ascending: true }).limit(1);
+    }).then(function (r) {
+      var a = r && Array.isArray(r.data) ? r.data[0] : null; if (!a || !RE_UUID.test(String(a.id || ""))) return null;
+      stan.ja = { id: a.id, imie: String(a.full_name || "").trim().split(/\s+/)[0], miasto: typeof a.city === "string" ? a.city : null, awatar: null }; return stan.ja;
+    }).then(function (x) { return x; }, function () { return null; });
+  }
+  function opublikuj(pole, wyslij, ustaw) {
+    var tresc = pole.value.trim();
+    if (!tresc || dlugosc(tresc) > WPIS_MAX || pole._wToku) return Promise.resolve();
+    if (offline()) { powiedz("Bez internetu. Wpis nie został opublikowany."); return Promise.resolve(); }
+    pole._wToku = true; wyslij.disabled = true; wyslij.textContent = "Publikuję…";
+    var koniec = function () { pole._wToku = false; wyslij.textContent = "Opublikuj"; ustaw(); };
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_dodaj", { p_tresc: tresc }); }).then(function (r) {
+      if (r && r.error) {
+        var kod = kodBledu(r); koniec();
+        powiedz(BLEDY_WPISU[kod] || (bezSieci(r) ? "Bez internetu. Wpis nie został opublikowany." : "Nie udało się opublikować wpisu."));
+        if (kod === "WPIS_ZA_MALO_TRENINGOW") { stan.upr = { moze_tekst: false }; zbudujPole(); }
+        return;
+      }
+      var id = r ? r.data : null;
+      if (typeof id !== "string" || !RE_UUID.test(id)) { koniec(); powiedz("Nie udało się opublikować wpisu."); return; }
+      pole.value = ""; koniec();
+      if (stan.zakres !== "wszyscy") { powiedz("Wpis opublikowany. Zobaczysz go w widoku Wszyscy."); return; }
+      return ktoJa().then(function (ja) {
+        if (!ja) { powiedz("Wpis opublikowany."); return wczytaj(); }
+        var e = { rodzaj: "wpis", klucz: "p:" + id.toLowerCase(), id: ja.id, imie: ja.imie, miasto: ja.miasto || null, awatar: ja.awatar || null,
+          kiedy: new Date().toISOString(), brawa: 0, moje: false, ja: true, tresc: tresc };
+        stan.zdarzenia = [e].concat(stan.zdarzenia.filter(function (x) { return !(x && x.klucz === e.klucz); }));
+        zapamietaj(); rysuj(); powiedz("Wpis opublikowany.");
+      });
+    }, function () { koniec(); powiedz("Bez internetu. Wpis nie został opublikowany."); });
+  }
+
+  /** Karta wpisu: awatar i imię (link do profilu jak przy treningu), czas, treść, po prawej menu ⋯ i brawo. Kliknięcie karty niczego nie otwiera. */
+  function wierszWpisu(e, dzisiaj) {
+    var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), av = awatar(e.id, e.imie, e.awatar);
+    li.setAttribute("data-wpis", "1");
+    if (RE_UUID.test(String(e.id || ""))) { var osoba = el("a", "sp-osoba"); osoba.setAttribute("href", adresProfilu(e.id, e.ja)); osoba.setAttribute("tabindex", "-1"); osoba.setAttribute("aria-hidden", "true"); osoba.appendChild(av); li.appendChild(osoba); }
+    else li.appendChild(av);
+    g.appendChild(imie(e.id, e.imie, e.ja));
+    if (e.ja === true) { li.setAttribute("data-ja", "1"); var ty = el("span", "sp-ty", "Ty"); ty.setAttribute("aria-label", "to Ty"); g.appendChild(d.createTextNode(" ")); g.appendChild(ty); }
+    t.appendChild(g);
+    var miasto = typeof e.miasto === "string" ? e.miasto.trim().slice(0, 40) : "", kiedyT = dzisiaj ? temu(e.kiedy) : godzina(new Date(czasMs(e.kiedy)));
+    t.appendChild(el("p", "sp-m", [miasto, kiedyT].filter(Boolean).join(" · ")));
+    t.appendChild(el("p", "sp-wpis-tresc", typeof e.tresc === "string" ? e.tresc : ""));
+    li.appendChild(t);
+    var prawa = el("div", "sp-r"), menu = el("button", "sp-menu", "⋯");
+    menu.setAttribute("type", "button"); menu.setAttribute("aria-label", "Więcej o wpisie"); menu.setAttribute("aria-haspopup", "true"); menu.setAttribute("aria-expanded", "false");
+    menu.addEventListener("click", function () { przelaczMenu(e, t, menu); });
+    prawa.appendChild(menu);
+    var b = brawoPrzycisk(e); if (b) prawa.appendChild(b);
+    li.appendChild(prawa);
+    return li;
+  }
+  function zamknijPanel(t, menu) { var p = t.querySelector(".sp-wpis-panel"); if (p) t.removeChild(p); menu.setAttribute("aria-expanded", "false"); }
+  function przycisk(tekst, grozne, fn) { var b = el("button", "sp-wpis-op", tekst); b.setAttribute("type", "button"); if (grozne) b.setAttribute("data-grozne", "1"); b.addEventListener("click", fn); return b; }
+  function przelaczMenu(e, t, menu) {
+    if (t.querySelector(".sp-wpis-panel")) { zamknijPanel(t, menu); return; }
+    var p = el("div", "sp-wpis-panel"); p.setAttribute("role", "group"); menu.setAttribute("aria-expanded", "true");
+    var anuluj = function () { zamknijPanel(t, menu); };
+    var pokaz = function (zdanie, przyciski) { wyczysc(p); p.appendChild(el("p", null, zdanie)); przyciski.forEach(function (x) { p.appendChild(x); }); p.appendChild(przycisk("Anuluj", false, anuluj)); };
+    if (e.ja === true) {
+      p.appendChild(przycisk("Usuń wpis", true, function () { pokaz("Usunąć ten wpis? Zniknie na stałe i nie da się go przywrócić.", [przycisk("Tak, usuń", true, function () { usunWpis(e); })]); }));
+      p.appendChild(przycisk("Anuluj", false, anuluj));
+    } else {
+      p.appendChild(przycisk("Zgłoś wpis", false, function () {
+        pokaz("Zgłosić ten wpis? Wybierz powód. Trzy zgłoszenia ukrywają wpis do sprawdzenia.", POWODY.map(function (x) { return przycisk(x[1], false, function () { zglosWpis(e, x[0]); }); }));
+      }));
+      p.appendChild(przycisk("Zablokuj " + imieTekst(e.imie), true, function () {
+        pokaz("Zablokować: " + imieTekst(e.imie) + "? Wpisy i treningi tej osoby znikną z Twojej tablicy, a Twoje z jej tablicy. Odblokujesz ją w Ustawieniach profilu.", [przycisk("Tak, zablokuj", true, function () { zablokuj(e); })]);
+      }));
+      p.appendChild(przycisk("Anuluj", false, anuluj));
+    }
+    t.appendChild(p);
+  }
+  function zdejmijWpis(e) {
+    stan.zdarzenia = stan.zdarzenia.filter(function (x) { return !(x && x.klucz === e.klucz); });
+    if (stan.dobra[stan.zakres]) zapamietaj();
+    rysuj();
+  }
+  function usunWpis(e) {
+    var id = idWpisu(e); if (!id) return Promise.resolve();
+    if (offline()) { powiedz("Bez internetu. Wpis nie został usunięty."); return Promise.resolve(); }
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_usun", { p_wpis_id: id }); }).then(function (r) {
+      if (r && r.error) {
+        if (kodBledu(r) === "WPIS_USUN_BRAK") { zdejmijWpis(e); powiedz("Tego wpisu nie ma już na tablicy."); return; }
+        powiedz(bezSieci(r) ? "Bez internetu. Wpis nie został usunięty." : "Nie udało się usunąć wpisu."); return;
+      }
+      zdejmijWpis(e); powiedz("Wpis usunięty.");
+    }, function () { powiedz("Bez internetu. Wpis nie został usunięty."); });
+  }
+  function zglosWpis(e, powod) {
+    var id = idWpisu(e); if (!id) return Promise.resolve();
+    if (offline()) { powiedz("Bez internetu. Zgłoszenie nie zostało wysłane."); return Promise.resolve(); }
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_zglos", { p_wpis_id: id, p_powod: powod }); }).then(function (r) {
+      if (r && r.error) {
+        var kod = kodBledu(r);
+        if (kod === "ZGLOSZENIE_NIE_ISTNIEJE") zdejmijWpis(e);
+        powiedz(BLEDY_ZGLOSZENIA[kod] || (bezSieci(r) ? "Bez internetu. Zgłoszenie nie zostało wysłane." : "Nie udało się wysłać zgłoszenia.")); return;
+      }
+      var o = r ? r.data : null;
+      if (o && o.ukryty === true) zdejmijWpis(e); else if (stan.czesc && stan.czesc.lista) rysuj();
+      powiedz("Dziękujemy. Zgłoszenie przyjęte.");
+    }, function () { powiedz("Bez internetu. Zgłoszenie nie zostało wysłane."); });
+  }
+  function zablokuj(e) {
+    if (!RE_UUID.test(String(e.id || ""))) return Promise.resolve();
+    if (offline()) { powiedz("Bez internetu. Konto nie zostało zablokowane."); return Promise.resolve(); }
+    return Promise.resolve().then(function () { return stan.sb.rpc("uzytkownik_zablokuj", { p_athlete_id: e.id }); }).then(function (r) {
+      if (r && r.error) { powiedz(bezSieci(r) ? "Bez internetu. Konto nie zostało zablokowane." : "Nie udało się zablokować konta."); return; }
+      var kto = e.id;
+      stan.zdarzenia = stan.zdarzenia.filter(function (x) { return !(x && x.id === kto); });
+      stan.dla = (stan.dla || []).filter(function (x) { return !(x && (x.id === kto || (Array.isArray(x.osoby) && x.osoby[0] && x.osoby[0].id === kto))); });
+      stan.dobra = {}; zapamietaj(); rysuj();
+      powiedz("Zablokowano. Odblokujesz w Ustawieniach profilu.");
+    }, function () { powiedz("Bez internetu. Konto nie zostało zablokowane."); });
+  }
+
   /* ── dane ──────────────────────────────────────────────────────────────────────────────── */
   function pytaj(przed) {
     var arg = { p_ile: ILE, p_zakres: stan.zakres };
@@ -643,7 +840,8 @@
     var koniec = function () { if (nr === stan.nr) { stan.wToku = false; c.lista.removeAttribute("aria-busy"); } };
     if (offline()) { zZapasu(true); koniec(); return Promise.resolve(); }
     if (!stan.zdarzenia.length) szkielet();
-    return pytaj(null).then(function (dane) {
+    var pierwsze = pytaj(null); uprawnienia();   /* uprawnienia po zapytaniu o tablicę: kolejność wywołań rpc zostaje taka jak przed blizną 508 */
+    return pierwsze.then(function (dane) {
       if (nr !== stan.nr) return;
       if (!poprawne(dane)) { zglos("ksztalt"); zZapasu(false); return; }
       stan.zdarzenia = dane.zdarzenia.filter(poprawneZdarzenie); stan.dalej = dane.dalej || null;
