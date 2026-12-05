@@ -262,8 +262,10 @@
     "#spol-nowa .sp-wpis-licznik[data-za]{color:var(--bmb-akcent)}" +
     "#spol-nowa .sp-wpis-ust{width:auto;margin:10px 0 0;padding:0 20px}" +
     "#spol-nowa .sp-wpis-wyslij{width:auto;min-width:140px;padding:0 20px}" +
-    "#spol-nowa .sp-wpis-tresc{margin:8px 0 0;color:var(--bmb-mocny);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}" +
-    "#spol-nowa .sp-w[data-wpis]{align-items:flex-start}" +
+    "#spol-nowa .sp-wpis-tresc{margin:8px 0 0;color:var(--bmb-mocny);font:400 16px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}" +
+    "#spol-nowa .sp-w[data-wpis]{align-items:flex-start;padding-left:12px;border-left:3px solid var(--bmb-akcent)}" +
+    "#spol-nowa .sp-wpis-zwin{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0;border:0;background:none;color:var(--bmb-cichy);font:400 15px/1.3 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
+    "#spol-nowa .sp-wpis-zwin[hidden],#spol-nowa .sp-wpis-rozw[hidden]{display:none}" +
     "#spol-nowa .sp-menu{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-8px -8px -4px 0;padding:0;border:0;background:none;color:var(--bmb-cichy);font:700 22px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#spol-nowa .sp-wpis-panel{display:flex;flex-direction:column;gap:8px;margin:10px 0 0;padding:12px;border-radius:14px;background:var(--bmb-tlo)}" +
     "#spol-nowa .sp-wpis-panel p{margin:0;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
@@ -284,7 +286,7 @@
   /* Sekcja wokół tablicy (dodatek S-B3, blizna-428): zakładki i baner w stylu B, tylko gdy zawodnik.html da sekcji klasę spol-b (nowa tablica działa).
      Reguły z !important, bo znaczniki sekcji mają style w atrybutach, a przełącznik zakładek ustawia je z kodu. Kolory = wartości klocków (.bmb). */
   var CSS_SEKCJA =
-    "#section-social.spol-b .social-baner{height:200px!important;border-radius:24px!important}" +
+    "#section-social.spol-b .social-baner{height:150px!important;border-radius:24px!important}" +
     "#section-social.spol-b .social-baner-kicker{display:none!important}" +
     "#section-social.spol-b .social-baner-tytul{color:#fbf7ef!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}" +
     "#section-social.spol-b .social-baner-tytul span{display:none!important}" +
@@ -664,7 +666,8 @@
     if (klucz === stan.poleKlucz) return;
     stan.poleKlucz = klucz; wyczysc(s);
     if (klucz === "brak") { s.hidden = true; return; }
-    s.hidden = false; s.appendChild(el("h2", "bmb-etykieta", "Wpis"));
+    s.hidden = false;
+    if (klucz !== "tak") s.appendChild(el("h2", "bmb-etykieta", "Wpis"));
     if (klucz === "nie") { s.appendChild(el("p", "sp-tekst", "Wpisy odblokują się po Twoim pierwszym treningu.")); return; }
     if (klucz === "prywatny") {   /* blizna-509: wpis konta prywatnego zapisałby się, ale tablica pokazuje tylko profile publiczne */
       s.appendChild(el("p", "sp-tekst", "Żeby pisać wpisy, ustaw profil jako publiczny."));
@@ -683,7 +686,20 @@
     pole.addEventListener("input", function () { if (dlugosc(pole.value) > WPIS_MAX) pole.value = przytnij(pole.value); ustaw(); });
     wyslij.addEventListener("click", function () { opublikuj(pole, wyslij, ustaw); });
     pasek.appendChild(licznik); pasek.appendChild(wyslij);
-    s.appendChild(pole); s.appendChild(pasek);
+    /* blizna-511: pole zwinięte do jednej linii (awatar autora + podpowiedź); dotknięcie rozwija i daje fokus, Escape albo dotknięcie poza polem zwija, gdy pole jest puste */
+    var zwin = el("button", "sp-wpis-zwin"), rozw = el("div", "sp-wpis-rozw");
+    zwin.setAttribute("type", "button"); zwin.setAttribute("aria-expanded", "false"); zwin.setAttribute("aria-label", "Napisz wpis");
+    zwin.appendChild(stan.ja ? awatar(stan.ja.id, stan.ja.imie, stan.ja.awatar) : awatar("", "", null)); zwin.appendChild(el("span", null, "Napisz coś do społeczności…"));
+    rozw.hidden = true; rozw.appendChild(pole); rozw.appendChild(pasek);
+    var rozwin = function () { zwin.hidden = true; zwin.setAttribute("aria-expanded", "true"); rozw.hidden = false; if (typeof pole.focus === "function") pole.focus(); };
+    var zwinPole = function () { if (pole.value.trim() !== "" || pole._wToku) return; rozw.hidden = true; zwin.hidden = false; zwin.setAttribute("aria-expanded", "false"); };
+    pole._zwin = zwinPole;
+    zwin.addEventListener("click", rozwin);
+    pole.addEventListener("keydown", function (ev) { if (ev && ev.key === "Escape") zwinPole(); });
+    if (stan.poza && typeof d.removeEventListener === "function") d.removeEventListener("click", stan.poza);
+    stan.poza = function (ev) { if (ev && ev.target && typeof s.contains === "function" && !s.contains(ev.target)) zwinPole(); };
+    if (typeof d.addEventListener === "function") d.addEventListener("click", stan.poza);
+    s.appendChild(zwin); s.appendChild(rozw);
   }
   function uprawnienia() {
     if (offline()) return Promise.resolve();
@@ -726,7 +742,7 @@
       }
       var id = r ? r.data : null;
       if (typeof id !== "string" || !RE_UUID.test(id)) { koniec(); powiedz("Nie udało się opublikować wpisu."); return; }
-      pole.value = ""; koniec();
+      pole.value = ""; koniec(); if (typeof pole._zwin === "function") pole._zwin();
       if (stan.zakres !== "wszyscy") { powiedz("Wpis opublikowany. Zobaczysz go w widoku Wszyscy."); return; }
       return ktoJa().then(function (ja) {
         if (!ja) { powiedz("Wpis opublikowany."); return wczytaj(); }

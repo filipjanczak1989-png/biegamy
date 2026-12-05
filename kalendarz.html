@@ -5996,12 +5996,16 @@ function renderTiles() {
     const typeLabel = {'Spokojny':'Spokojny','Bieg spokojny':'Spokojny','Interwały':'Interw.','Tempo':'Tempo','Wybieganie':'Wyb.','Regeneracja':'Regen.','Wzmacniający':'Wzmacn.','Odpoczynek':'Odp.','Start':'Start'}[tileTypeName] || (typeShort||'');
     const typeColor = {'Spokojny':'#3db870','Interw.':'#e8b840','Tempo':'#f06030','Wyb.':'#f06030','Regen.':'#9a6fe8','Wzmacn.':'#e8a040','Odp.':'#555','Start':'#3db870'}[typeLabel] || 'rgba(255,255,255,0.4)';
     const hasPhoto = screens.length > 0;
+    /* blizna-511: kafel bez zdjęcia dostaje scenę z katalogu (data + rodzaj), ze zdjęciem — to zdjęcie; stare zdjęcie AI pory roku tylko gdy katalog się nie wczytał */
+    const tileScena = !hasPhoto && window.BM_SCENY && typeof BM_SCENY.wybierz === 'function' ? BM_SCENY.wybierz(ds, tileTypeName) : null;
+    const tileHero = hasPhoto ? '' : (tileScena ? tileScena.src.replace(/.webp$/, '-480.webp') : heroUrl);
+    const tileScreen = hasPhoto && window.safeUrlAttr ? safeUrlAttr(screenUrl) : '';
 
     html += `<div class="tile-day${isToday?' tile-today':''}${!hasDone&&!hasPlanned?' tile-empty':''}"
       onclick="${onclick}" data-date="${ds}">
       <div class="tile-photo">
         <div class="tile-bg ${gradCls}" id="tbg-${ds}"
-          data-hero="${heroUrl}"
+          data-hero="${tileHero}"${tileScreen ? ` data-screen="${tileScreen}"` : ''}
           style="background-size:cover;background-position:center 30%;"></div>
         <div class="tile-overlay"></div>
         <div style="position:absolute;top:3px;left:4px;z-index:2;font-size:clamp(8px,2vw,11px);font-weight:700;color:rgba(255,255,255,0.95);font-family:'DM Mono',monospace;text-shadow:0 1px 3px rgba(0,0,0,0.9);">${dt.getDate()}</div>

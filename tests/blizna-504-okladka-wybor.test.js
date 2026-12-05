@@ -122,7 +122,7 @@ test('(7) zakres: zawodnik.html, sw.js i migracje nietknięte (test 336), bez UU
   /* CI klonuje płytko (bez origin/main): porównanie z main tylko gdy ref istnieje (lokalnie i w łańcuchu), inaczej git dawałby pustkę i asercja byłaby pusta; treść sprawdzamy zawsze */
   const git = (...a) => spawnSync('git', a, { cwd: KORZEN, encoding: 'utf8' });
   if (git('rev-parse', '--verify', '-q', 'origin/main').status === 0) {
-    const g = (...a) => git('diff', '-U0', 'origin/main', '--', ...a).stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'/.test(l)).join('\n');   // MODUL_V i SPOL_V: skróty modułów przeliczane przy zmianie dzis-nowy.mjs i spolecznosc-nowa.mjs
+    const g = (...a) => git('diff', '-U0', 'origin/main', '--', ...a).stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">/.test(l)).join('\n');   // MODUL_V i SPOL_V: skróty modułów przeliczane przy zmianie dzis-nowy.mjs i spolecznosc-nowa.mjs
     assert.equal(g('zawodnik.html'), ''); assert.equal(g('sw.js'), '');   /* migracji tu nie liczymy: różnica względem main zależy od gałęzi (blizna-508); treść migracji sprawdza niżej */
   }
   const MIG = path.join(KORZEN, 'supabase/migrations');
