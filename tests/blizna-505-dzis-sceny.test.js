@@ -17,8 +17,8 @@ const KORZEN = path.join(__dirname, '..');
 const KAT = fs.readFileSync(path.join(KORZEN, 'js/sceny-katalog.js'), 'utf8');
 const js = (x) => JSON.parse(JSON.stringify(x));
 const katalog = () => { const w = {}; vm.runInNewContext(KAT, { window: w, Date, Math }); return w.BM_SCENY; };
-/* blizna-512: banery wyłączone stałą BANER_SCEN = false; przypadki (2)–(5) sprawdzają tryb włączony na kopii kodu z true, (7b) tryb wyłączony */
-const WLACZONY = MODUL.replace('var BANER_SCEN = false;', 'var BANER_SCEN = true;');
+/* blizna-512: banery wyłączone flagami BANER_SCEN_DZIS = false i BANER_SCEN_OSTATNI = true (korekta 512); przypadki (2)–(5) sprawdzają oba banery włączone na kopii kodu z true, kombinacje flag pilnuje 512 */
+const WLACZONY = MODUL.replace('var BANER_SCEN_DZIS = false, BANER_SCEN_OSTATNI = true;', 'var BANER_SCEN_DZIS = true, BANER_SCEN_OSTATNI = true;');
 const zKatalogiem = () => { const s = strona({ modul: WLACZONY }); s.w.BM_SCENY = katalog(); return s; };
 const sha10 = (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 10);
 const PLAN = [{ id: 'p1', type: 'Tempo', coach_id: 'c', distance_km: 8, status: 'planned' }];

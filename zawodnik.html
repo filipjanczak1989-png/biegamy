@@ -27,7 +27,7 @@
      html[data-start-tab] pokazuje Społeczność od pierwszej klatki, zdejmuje go pierwsze showSection(). -->
 <script>
 (function (w, d) {
-  var KLUCZ = 'bm_dzis_wersja_', MODUL_V = 'ac05e2bcb3', h = d.documentElement;
+  var KLUCZ = 'bm_dzis_wersja_', MODUL_V = '9f22401dbe', h = d.documentElement;
   function uid() { try { var s = JSON.parse(w.localStorage.getItem('sb-afqojgkaveykxbltxzwm-auth-token') || 'null'); return (s && s.user && s.user.id) || null; } catch (e) { return null; } }
   function wymuszonyStary() { try { return new URLSearchParams(w.location.search).get('dzis') === 'stary'; } catch (e) { return false; } }
   function wylacznik(u) { try { var k = JSON.parse(w.localStorage.getItem(KLUCZ + u) || 'null'); return !!(k && k.w === 'stary'); } catch (e) { return false; } }
