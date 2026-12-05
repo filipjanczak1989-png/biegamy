@@ -256,6 +256,8 @@
     /* stany, tło karty treningu, pas karty „Ostatni trening”, chip bez ikony, tydzień (D-B paczka 3) */
     "#dzis-nowy .dn-stan{display:flex;align-items:center;gap:12px;margin:0 0 4px}#dzis-nowy .dn-stan>div{min-width:0}#dzis-nowy .dn-stan-i{display:block;flex:none;width:64px;height:64px}#dzis-nowy .dn-stan .dn-tytul{margin-bottom:4px}" +
     "#dzis-nowy .dn-baner{position:relative;height:128px;margin:-12px -12px 10px;overflow:hidden;border-radius:17px 17px 0 0;background:linear-gradient(160deg,#1c1a24,#0f0f13)}#dzis-nowy .dn-baner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%}" +
+    "#dzis-nowy .dn-pas-karty{position:relative;height:56px;margin:-12px -12px 8px;overflow:hidden;border-radius:17px 17px 0 0}#dzis-nowy .dn-pas-karty img{display:block;width:100%;height:100%;object-fit:cover}" +
+    "#dzis-nowy .dn-pas-karty::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 55%,#0f0f13 100%)}" +
     "#dzis-nowy .dn-baner::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 45%,#0f0f13 100%)}" +
     "#dzis-nowy .dn-typ-b{padding:6px 12px;border:1px solid #3a3a42;border-radius:999px;background:#16161b;color:#f5f3ef;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}" +
     "#dzis-nowy .dn-ty-g{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}#dzis-nowy .dn-ty-l{min-width:0}" +
@@ -1359,7 +1361,7 @@
   function ostatniHtml(log, teraz, zKarta, wariant) {
     if (!log) return gora("Ostatni trening", "", null) + stanHtml("pierwszy-trening", "Jeszcze pusto", "Tu pojawi się dystans, czas i tempo pierwszego treningu.");
     var kd = kiedy(log.logged_at, teraz);
-    return banerHtml(banerDnia(log.logged_at), log.training_type, false) + gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
+    return (BANER_SCEN ? banerHtml(banerDnia(log.logged_at), log.training_type, false) : pasOstatniegoHtml()) + gora("Ostatni trening", String(log.training_type || "Trening") + (kd ? " · " + kd : ""), null, zKarta ? przyciskKarty(log.id, "Karta dnia") : "", ilustracjaRodzaju(log.training_type, wariant == null ? wariantWpisu(log) : wariant, 44)) +
       '<div class="dn-liczby">' + liczbyWpisu(log).map(function (x) { return '<div class="dn-l"><b' + (x[3] ? ' class="dn-slowo"' : "") + ">" + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>" + ostTrasaMiejsce(log);
   }
   /** Kafel Twoje ostatnie treningi: wpisy od przedostatniego (najnowszy stoi w kaflu wyżej). Wiersz jak na tablicy (D-B paczka 1, blizna-434): ilustracja rodzaju
@@ -1463,6 +1465,9 @@
      (data dzisiejsza + rodzaj planu; bez planu: pula pory roku) i „Ostatni trening” (data i rodzaj wpisu, jak karta w profilu). Stała wysokość 128 px,
      obraz przycięty (zero CLS), gradient do koloru karty pod spodem, tekst leży POD banerem. zawodnik.html katalogu nie ładuje (test 336), więc moduł
      dociąga go sam; do tego czasu (i gdy się nie wczyta) baner to sam gradient, bez błędu. Pierwszy ekran bez lazy, reszta lazy. */
+  /* blizna-512 (decyzja Filipa 5.12): źródła scen mają natywnie ok. 714 px i na telefonie (DPR 3) są powiększane 1,5–1,65×, więc baner jest wyłączony. false = „Trening na dziś”
+     bez banera, „Ostatni trening” z cienkim paskiem jak przed 505, katalog scen NIE jest dociągany na Dziś. true = jak w 505 (kod zostaje na powrót scen w natywnej rozdzielczości). */
+  var BANER_SCEN = false;
   var KATALOG_SCEN = "js/sceny-katalog.js", katalogStan = "";
   function banerDnia(iso) { var t = arguments.length ? new Date(iso == null ? NaN : iso) : new Date();   /* bez argumentu: dziś; z argumentem (też pustym): data wpisu albo "" */ if (isNaN(t.getTime())) return ""; var p = function (n) { return (n < 10 ? "0" : "") + n; }; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()); }
   function banerObraz(ds, typ) {
@@ -1471,9 +1476,11 @@
   }
   function banerImg(sc, pilne) { return '<img src="' + esc(sc.src) + '" srcset="' + esc(sc.srcset) + '" sizes="(max-width: 480px) 100vw, 480px" width="' + esc(sc.szer) + '" height="' + esc(sc.wys) + '" alt="" ' + (pilne ? 'fetchpriority="high" ' : 'loading="lazy" ') + 'decoding="async">'; }
   function banerHtml(ds, typ, pilne) {
+    if (!BANER_SCEN) return "";
     var sc = banerObraz(ds, typ);
     return '<div class="dn-baner" aria-hidden="true" data-sc-ds="' + esc(ds) + '" data-sc-typ="' + esc(typ == null ? "" : typ) + '" data-sc-pilne="' + (pilne ? "1" : "0") + '">' + (sc ? banerImg(sc, pilne) : "") + "</div>";
   }
+  function pasOstatniegoHtml() { var a = KARTY_KAT + "ostatni"; return '<div class="dn-pas-karty" aria-hidden="true"><img src="' + a + '-390.webp" srcset="' + a + '-390.webp 390w, ' + a + '-780.webp 780w" sizes="(max-width: 460px) 100vw, 420px" width="390" height="78" alt="" loading="lazy" decoding="async"></div>'; }
   /** Banery narysowane przed katalogiem (sam gradient) dostają obraz po jego wczytaniu; już wypełnionych nie ruszamy. */
   function banerWypelnij() {
     var k = korzen(); if (!k || typeof k.querySelectorAll !== "function") return;
@@ -1485,7 +1492,7 @@
     }
   }
   function banerKatalog() {
-    if (katalogStan || (w.BM_SCENY && typeof w.BM_SCENY.wybierz === "function")) return;
+    if (!BANER_SCEN || katalogStan || (w.BM_SCENY && typeof w.BM_SCENY.wybierz === "function")) return;
     katalogStan = "laduje";
     try {
       var el = d.createElement("script"); el.src = KATALOG_SCEN; el.async = true;

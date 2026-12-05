@@ -67,7 +67,7 @@ test('(5) pasek w CSS: 52 px, etykieta 12 px, słupki 24 px, cel dotyku cały pa
 test('(6) karta: „· od trenera” w wierszu etykiety, ikona rodzaju 64 px na siatce obok rodzaju i celu, bez sceny w tle (obrazek nie jest pobierany)', async () => {
   const s = strona({ trening: [plan('t1', '2026-11-26', 'Interwały', 8)], wpisyTyg: [] }); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
-  assert.match(h, /^<div class="dn-baner"[^>]*><\/div><div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś<span class="dn-kto-obok"> · od trenera<\/span><\/h2><\/div><div class="dn-gora-p">/);
+  assert.match(h, /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś<span class="dn-kto-obok"> · od trenera<\/span><\/h2><\/div><div class="dn-gora-p">/);
   assert.doesNotMatch(h, /class="dn-kto"/, 'bez drugiej linii pod etykietą');
   assert.match(h, /<div class="dn-plan"><div class="dn-plan-g"><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-\d-96\.webp"[^>]* width="64" height="64"/);
   assert.doesNotMatch(h, /dn-karta-tlo|karty\/trening/, 'bez sceny w tle');

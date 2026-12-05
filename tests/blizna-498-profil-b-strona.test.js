@@ -40,7 +40,8 @@ test('(2) zachęta „Masz za sobą zawody?” pod życiówkami, tylko u siebie;
   const sek = P.slice(P.indexOf('id="pbs-grid"'), P.indexOf('<!-- MIASTO (publiczne) -->'));
   assert.match(sek, /id="pb-zawody"[^>]*display:none[\s\S]*Masz za sobą zawody\?[\s\S]*onclick="addGoalPrompt\(\)"/);
   assert.ok(sek.includes('id="p-moje-wyniki"'), 'karta „To moje wyniki?” pod rekordami'); raz('p-moje-wyniki');
-  assert.match(funkcja('renderPBs'), /pb-zawody[\s\S]*canEdit \? 'flex' : 'none'/);
+  assert.match(funkcja('renderPBs'), /_pbZawody\(\);/, 'blizna-512: wiersz odświeża _pbZawody (tylko u siebie i gdy są starty)');
+  assert.match(funkcja('_pbZawody'), /pb-zawody[\s\S]*_isOwnProfile && window\._pbMaStarty === true\) \? 'flex' : 'none'/);
 });
 
 test('(3) puste stany: jeden krótki tekst i jeden przycisk, bez PUSTKA i ilustracji; „+ Cel” tylko gdy są starty', () => {

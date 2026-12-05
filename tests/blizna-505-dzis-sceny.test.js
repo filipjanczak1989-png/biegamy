@@ -17,7 +17,9 @@ const KORZEN = path.join(__dirname, '..');
 const KAT = fs.readFileSync(path.join(KORZEN, 'js/sceny-katalog.js'), 'utf8');
 const js = (x) => JSON.parse(JSON.stringify(x));
 const katalog = () => { const w = {}; vm.runInNewContext(KAT, { window: w, Date, Math }); return w.BM_SCENY; };
-const zKatalogiem = () => { const s = strona(); s.w.BM_SCENY = katalog(); return s; };
+/* blizna-512: banery wyłączone stałą BANER_SCEN = false; przypadki (2)–(5) sprawdzają tryb włączony na kopii kodu z true, (7b) tryb wyłączony */
+const WLACZONY = MODUL.replace('var BANER_SCEN = false;', 'var BANER_SCEN = true;');
+const zKatalogiem = () => { const s = strona({ modul: WLACZONY }); s.w.BM_SCENY = katalog(); return s; };
 const sha10 = (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 10);
 const PLAN = [{ id: 'p1', type: 'Tempo', coach_id: 'c', distance_km: 8, status: 'planned' }];
 const lokalnie = (iso) => { const t = new Date(iso), p = (n) => (n < 10 ? '0' : '') + n; return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); };
@@ -66,7 +68,7 @@ test('(4) nieznany rodzaj, brak danych i brak katalogu: scena z puli albo sam gr
     const h = s.B.ostatniHtml(wpis('l2', 5, Object.assign({ training_type: null }, zly)), new Date('2026-10-15T12:00:00Z'), false);
     assert.match(h, /^<div class="dn-baner"[^>]*><\/div><div class="dn-gora">/, 'bez daty: sam gradient');
   }
-  const bez = strona(); const h2 = bez.B.treningHtml(PLAN, '', 'trener', []);
+  const bez = strona({ modul: WLACZONY }); const h2 = bez.B.treningHtml(PLAN, '', 'trener', []);
   assert.match(h2, /^<div class="dn-baner"[^>]*><\/div><div class="dn-gora">/, 'bez katalogu: sam gradient'); assert.doesNotMatch(h2, /<img [^>]*sceny/);
   const zepsuty = zKatalogiem(); zepsuty.w.BM_SCENY.wybierz = () => { throw new Error('x'); };
   assert.match(zepsuty.B.treningHtml(PLAN, '', 'trener', []), /^<div class="dn-baner"[^>]*><\/div>/, 'wyjątek katalogu nie psuje kafla');
@@ -74,7 +76,7 @@ test('(4) nieznany rodzaj, brak danych i brak katalogu: scena z puli albo sam gr
 });
 
 test('(5) katalog dociągany przez moduł (zawodnik.html go nie ładuje): jeden skrypt, raz; po wczytaniu banery z samym gradientem dostają obraz', () => {
-  const dodane = [], s = strona(); s.d.head.appendChild = (e) => dodane.push(e); s.B.start(); s.B.start();
+  const dodane = [], s = strona({ modul: WLACZONY }); s.d.head.appendChild = (e) => dodane.push(e); s.B.start(); s.B.start();
   const skr = dodane.filter((x) => x && x.src);
   assert.equal(skr.length, 1, 'jeden skrypt katalogu mimo drugiego start()'); assert.equal(skr[0].src, 'js/sceny-katalog.js');
   const zd = [], z = zKatalogiem(); z.d.head.appendChild = (e) => zd.push(e); z.B.start(); assert.equal(zd.filter((x) => x && x.src).length, 0, 'katalog już jest: nic nie dociągamy');

@@ -1191,6 +1191,8 @@ async function loadOdznakiPasek() {
   box.style.display = 'block';
 }
 
+/* blizna-498: zachęta „Masz za sobą zawody?” tylko u siebie; blizna-512: tylko gdy są już jakieś starty (przy pustej liście przycisk „+ Dodaj start” jest w pustym stanie listy) */
+function _pbZawody() { var zaw = document.getElementById('pb-zawody'); if (zaw) zaw.style.display = (_isOwnProfile && window._pbMaStarty === true) ? 'flex' : 'none'; }
 function renderPBs(ath) {
   const pbs = [
     { dist: '5 KM', key: 'pb_5k', val: ath.pb_5k },
@@ -1199,7 +1201,7 @@ function renderPBs(ath) {
     { dist: 'MARATON', key: 'pb_marathon', val: ath.pb_marathon },
   ];
   var canEdit = _isOwnProfile;
-  var zaw = document.getElementById('pb-zawody'); if (zaw) zaw.style.display = canEdit ? 'flex' : 'none';   // blizna-498: zachęta „Masz za sobą zawody?” tylko u siebie
+  _pbZawody();
   var sekPB = document.getElementById('pbs-grid').parentNode;   // cudzy profil bez żadnej życiówki: bez sekcji pustych kafli
   if (sekPB) sekPB.style.display = (!canEdit && !pbs.some(function (p) { return p.val; })) ? 'none' : '';
   document.getElementById('pbs-grid').innerHTML = pbs.map(function(pb) {
@@ -1563,6 +1565,7 @@ function renderGoals(ath) {
   const upcoming = goals.filter(g => g.date && new Date(g.date + 'T00:00:00') >= new Date()).sort((a,b) => new Date(a.date) - new Date(b.date));
   const el = document.getElementById('goals-list');
   /* blizna-498: pusty stan = krótki tekst + jeden przycisk (u siebie), bez ilustracji i ramki; „+ Cel” z nagłówka tylko, gdy są już jakieś starty */
+  window._pbMaStarty = upcoming.length > 0; _pbZawody();
   var abtn = document.getElementById('add-goal-btn'); if (abtn) abtn.style.display = (_isOwnProfile && upcoming.length) ? 'block' : 'none';
   if (!upcoming.length) {
     el.innerHTML = '<div class="pb-pusty"><span>' + (_isOwnProfile ? 'Nie masz zaplanowanych startów.' : 'Brak zaplanowanych startów.') + '</span>'

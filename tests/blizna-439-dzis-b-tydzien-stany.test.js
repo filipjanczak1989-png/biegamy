@@ -72,7 +72,7 @@ test('(2) tło „Trening na dziś” i pas „Ostatni trening”: wymiary, waga
   assert.doesNotMatch(KOD, /dn-karta-tlo|karty\/trening|isolation:isolate/, 'kodu sceny nie ma');
   assert.doesNotMatch(KOD, /data-kafel=trening\]>/, 'żadnej reguły na dzieci kafla: .dn-ukryte zostaje position:absolute');
   const o = s.kafel('ostatni').innerHTML;
-  assert.match(o, /^<div class="dn-baner"[^>]*><\/div><div class="dn-gora">/, 'baner sceny NAD treścią: liczby nie leżą na grafice');
+  assert.match(o, /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora">/, 'baner sceny NAD treścią: liczby nie leżą na grafice');
   assert.doesNotMatch(s.B.ostatniHtml(null), /dn-baner/, 'pusto: zamiast banera ilustracja „pierwszy trening”');
   assert.match(s.B.ostatniHtml(null), /stany\/pierwszy-trening-96\.webp/);
 });

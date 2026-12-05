@@ -14,7 +14,7 @@ const TRENER = [{ type: 'Tempo', coach_id: 'c', distance_km: 8 }];
 
 test('(1) dwa wiersze: źródło planu w nagłówku kafla, pogoda pod nim w osobnym, pełnej szerokości', () => {
   const B = strona().B, h = B.treningHtml(TRENER, 'dziś 3–8 °C, częściowe zachmurzenie');
-  assert.match(h, /^<div class="dn-baner"[^>]*><\/div><div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś<span class="dn-kto-obok"> · od trenera<\/span><\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="[^"]*">Plan ›<\/a><\/div><\/div><p class="dn-pog"><span>dziś 3–8 °C,<\/span> <span>częściowe zachmurzenie<\/span><\/p>/,
+  assert.match(h, /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś<span class="dn-kto-obok"> · od trenera<\/span><\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="[^"]*">Plan ›<\/a><\/div><\/div><p class="dn-pog"><span>dziś 3–8 °C,<\/span> <span>częściowe zachmurzenie<\/span><\/p>/,
     'pogoda stoi PO zamknięciu nagłówka z linkiem „Plan ›”, więc ma całą szerokość kafla');
   assert.doesNotMatch(h, /od trenera · dziś|<div class="dn-kto">[^<]*°C/, 'pogody nie ma już w linii ze źródłem planu');
   assert.match(B.treningHtml([{ type: 'Tempo', plan_source: 'generator' }], 'dziś 5 °C'), /<span class="dn-kto-obok"> · Twój plan<\/span>.*?<p class="dn-pog"><span>dziś 5 °C<\/span><\/p>/, 'sama temperatura: jeden kawałek');
