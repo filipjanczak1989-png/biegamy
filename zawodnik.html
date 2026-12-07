@@ -10735,7 +10735,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = 'ce7a5f7463';
+const SPOL_V = '0f5708f04c';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -11920,12 +11920,12 @@ async function openNotifications() {
         friend_request: 'friend_request', friend_accepted: 'friend_accepted',
         chat: 'chat', coach: 'coach', coach_message: 'coach_message',
         training_change: 'training_change', training_updated: 'training_updated',
-        comment: 'comment', log_comment: 'log_comment',
+        comment: 'comment', log_comment: 'log_comment', wpis_komentarz: 'comment',
         duel: 'duel', race_signup: 'race_signup', race_added: 'race_added',
         badge: 'badge', ai_report: 'ai_report'
       };
       // Fallback gdyby plik nie istniał — emoji
-      var emojiFallback = { brawa: '👏', follow: '👤', message: '💬', like: '🔥', friend_request: '🤝', friend_accepted: '✅', chat: '💬', coach: '👨‍🏫', coach_message: '👨‍🏫', training_change: '📋', training_updated: '📋', comment: '💬', log_comment: '💬', duel: '⚔️', race_signup: '🏁', race_added: '🏁', badge: '🏅', ai_report: '📋' };
+      var emojiFallback = { brawa: '👏', follow: '👤', message: '💬', like: '🔥', friend_request: '🤝', friend_accepted: '✅', chat: '💬', coach: '👨‍🏫', coach_message: '👨‍🏫', training_change: '📋', training_updated: '📋', comment: '💬', log_comment: '💬', wpis_komentarz: '💬', duel: '⚔️', race_signup: '🏁', race_added: '🏁', badge: '🏅', ai_report: '📋' };
       
       listEl.innerHTML = notifs.map(n => {
         const time = new Date(n.created_at).toLocaleDateString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
@@ -11950,6 +11950,9 @@ async function openNotifications() {
           notifClick = "document.getElementById('notif-panel')?.remove();showSection('forma');";
         } else if (n.type==='brawa') {   /* blizna-480: brawa za trening, odznaki albo bieg -> Społeczność (jeden wpis na zdarzenie) */
           notifClick = "document.getElementById('notif-panel')?.remove();showSection('social');setTimeout(function(){switchSocialTab('feed');},400);";
+        } else if (n.type==='wpis_komentarz') {   /* blizna-515: komentarz pod wpisem -> wpis na tablicy z rozwiniętymi komentarzami; klucz p:<wpis>:k:<komentarz>, do kodu w atrybucie trafia tylko UUID */
+          var wpisId = (/^p:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):k:/i.exec(String(n.klucz || '')) || [])[1];
+          notifClick = wpisId ? "location.href='zawodnik.html?tab=social&wpis=" + wpisId + "';" : "document.getElementById('notif-panel')?.remove();showSection('social');setTimeout(function(){switchSocialTab('feed');},400);";
         } else if (n.type==='badge') {
           notifClick = "location.href='odznaki.html';";
         } else if (n.type==='ai_report') {

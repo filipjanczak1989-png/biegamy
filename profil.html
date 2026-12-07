@@ -239,6 +239,7 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 .pb-wpis-tresc{margin:0;color:var(--fg);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;}
 .pb-wpis-stopka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--fg3);font:400 12px/1.3 'DM Sans',sans-serif;}
 .pb-wpis-ukryty{color:var(--accent);font-weight:600;}
+.pb-wpis-kom{min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpis-usun{min-height:44px;padding:0 12px;border:0;background:none;color:#ff6060;font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpisy-wiecej{display:block;width:100%;min-height:48px;margin:4px 0 0;border:1px solid var(--border);border-radius:14px;background:none;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-blokada{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;}
@@ -2047,6 +2048,13 @@ function _wpisyKarta(w) {
   var ile = Math.max(0, Math.floor(Number(w.brawa) || 0));
   if (ile > 0 && w.ukryty !== true) kiedy.appendChild(document.createTextNode(' · brawa: ' + ile));
   st.appendChild(kiedy);
+  /* blizna-515: liczba komentarzy (pole z wpisy_osoby); dotknięcie otwiera wpis na tablicy Społeczności, komentarzy w profilu nie ma */
+  if (w.ukryty !== true && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(w.id))) {
+    var kom = document.createElement('button'); kom.type = 'button'; kom.className = 'pb-wpis-kom';
+    kom.textContent = 'Komentarze: ' + Math.max(0, Math.floor(Number(w.komentarze) || 0));
+    kom.addEventListener('click', function () { location.href = 'zawodnik.html?tab=social&wpis=' + encodeURIComponent(String(w.id)); });
+    st.appendChild(kom);
+  }
   if (_isOwnProfile && w.ja === true) {
     var u = document.createElement('button'); u.type = 'button'; u.className = 'pb-wpis-usun'; u.textContent = 'Usuń';
     u.addEventListener('click', function () { usunWpis(w); });

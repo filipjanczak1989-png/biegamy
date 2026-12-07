@@ -85,5 +85,5 @@ test('(6) wywołania: miniatura awatara i zdjęcie wpisu w trybie publikacji; aw
   assert.equal(ZAW.split('prepUpload(file, 400, 0.85, 512 * 1024)').length - 1 + ZAW.split('prepUpload(_obAvatarFile, 400, 0.85, 512 * 1024)').length - 1, 2, 'dwa awatary w zawodnik.html wołają z limitem awatara');
   assert.match(SB, /window\.AWATAR_MAX_BAJTOW = 512 \* 1024;/);
   const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
-  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">/.test(l)).join('\n'), '', 'zawodnik.html nietknięty (hash 336)');
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">|^\+.*(wpis_komentarz|wpisId)|^-\s+(comment: 'comment', log_comment: 'log_comment',$|var emojiFallback = \{)/.test(l)).join('\n'), '', 'zawodnik.html nietknięty (hash 336)');
 });

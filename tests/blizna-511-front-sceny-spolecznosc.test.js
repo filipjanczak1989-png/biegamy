@@ -144,7 +144,7 @@ test('(7) karta wpisu: treść 16 px/1.5, akcent po lewej, bez kolumny km; logik
   assert.match(MODUL, /#spol-nowa \.sp-wpis-tresc\{[^}]*font:400 16px\/1\.5 /);
   assert.match(MODUL, /#spol-nowa \.sp-w\[data-wpis\]\{align-items:flex-start;padding-left:12px;border-left:3px solid var\(--bmb-akcent\)\}/);
   const a = MODUL.indexOf('function wierszWpisu('), kod = MODUL.slice(a, MODUL.indexOf('\n  }\n', a)); assert.doesNotMatch(kod, /sp-km|km\(/);
-  assert.deepEqual([...new Set((MODUL.match(/rpc\("([a-z_]+)"/g) || []).map((x) => x.slice(5, -1)))].sort(), ['spolecznosc_brawo', 'spolecznosc_dla_ciebie', 'spolecznosc_tablica', 'uzytkownik_odblokuj', 'uzytkownik_zablokuj', 'wpis_dodaj', 'wpis_usun', 'wpis_zglos', 'wpisy_uprawnienia'].filter((x) => MODUL.includes('rpc("' + x + '"')).sort());
+  assert.deepEqual([...new Set((MODUL.match(/rpc\("([a-z_]+)"/g) || []).map((x) => x.slice(5, -1)))].sort(), ['spolecznosc_brawo', 'spolecznosc_dla_ciebie', 'spolecznosc_tablica', 'uzytkownik_odblokuj', 'uzytkownik_zablokuj', 'wpis_dodaj', 'wpis_komentarz_dodaj', 'wpis_komentarz_usun', 'wpis_komentarz_zglos', 'wpis_komentarze', 'wpis_szczegol', 'wpis_usun', 'wpis_zglos', 'wpisy_uprawnienia'].filter((x) => MODUL.includes('rpc("' + x + '"')).sort());
 });
 
 test('(8) SPOL_V = skrót modułu; w teście i w zmienionych plikach brak UUID', () => {

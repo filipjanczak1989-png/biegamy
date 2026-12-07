@@ -79,7 +79,7 @@ test('(5) posty usunięte (blizna-508): loadPosts nigdy nie pyta o profile_posts
 
 test('(6) zawodnik.html nietknięty, deep-linki bez zmian, rotatora bannerów brak', () => {
   const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
-  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">/.test(l)).join('\n'), '');
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">|^\+.*(wpis_komentarz|wpisId)|^-\s+(comment: 'comment', log_comment: 'log_comment',$|var emojiFallback = \{)/.test(l)).join('\n'), '');
   assert.doesNotMatch(P, /rotator|bannerRot|banner-rot/i);
   for (const id of ['icu-section', 'danger-zone', 'haslo-section', 'settings-city', 'coach-section']) raz(id);
 });

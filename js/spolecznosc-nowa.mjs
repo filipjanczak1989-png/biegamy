@@ -92,7 +92,8 @@
   };
 
   var stan = { korzen: null, sb: null, zakres: "wszyscy", nr: 0, wToku: false, starszeWToku: false, wczytano: 0,
-    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {}, upr: null, poleKlucz: "", ja: null, prywatny: false };
+    zdarzenia: [], dalej: null, dla: [], tydz: null, dobra: {}, uiOk: false, czesc: {}, upr: null, poleKlucz: "", ja: null, prywatny: false,
+    kom: {}, przypiety: null, brakWpisu: false, wejscie: "" };
 
   /* ── pomocniki ─────────────────────────────────────────────────────────────────────────── */
   function el(tag, klasa, tekst) { var e = d.createElement(tag); if (klasa) e.className = klasa; if (tekst != null) e.textContent = String(tekst); return e; }
@@ -271,6 +272,18 @@
     "#spol-nowa .sp-wpis-panel p{margin:0;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-wpis-op{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--bmb-kreska);border-radius:12px;background:none;color:var(--bmb-mocny);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#spol-nowa .sp-wpis-op[data-grozne]{color:var(--bmb-akcent)}" +
+    "#spol-nowa .sp-w[data-wpis]{flex-wrap:wrap}" +
+    "#spol-nowa .sp-kom-link{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--bmb-akcent);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-kom{flex:0 0 100%;box-sizing:border-box;margin:4px 0 0;padding:8px 0 0;border-top:1px solid var(--bmb-kreska)}" +
+    "#spol-nowa .sp-kom[hidden]{display:none}" +
+    "#spol-nowa .sp-kom-w{display:flex;align-items:flex-start;gap:12px;padding:10px 0}" +
+    "#spol-nowa .sp-kom-tresc{margin:4px 0 0;color:var(--bmb-mocny);font:400 15px/1.45 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}" +
+    "#spol-nowa .sp-kom-info{margin:8px 0;color:var(--bmb-cichy);font:400 14px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-kom-starsze{min-height:44px}" +
+    "#spol-nowa .sp-kom-pole{min-height:64px}" +
+    "#spol-nowa .sp-przyp{margin:0 0 14px}" +
+    "#spol-nowa .sp-przyp-pasek{margin:0 0 8px;color:var(--bmb-akcent);font:700 12px/1 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase}" +
+    "#spol-nowa .sp-przyp-brak{margin:0;padding:12px 0;color:var(--bmb-cichy);font:400 15px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
     "#spol-nowa .sp-szk.k{width:55%}" +
     "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--bmb-kreska);border-radius:16px;background:var(--bmb-karta);font:400 13px/1.4 'DM Sans',sans-serif}" +
@@ -322,13 +335,14 @@
     c.baner = el("div", "sp-baner"); c.baner.hidden = true; c.baner.setAttribute("role", "status");
     c.tydz = el("section", "bmb-karta sp-tydz"); c.tydz.hidden = true;
     c.dla = el("section", "bmb-karta sp-dla"); c.dla.hidden = true;
+    c.przypiety = el("section", "sp-przyp"); c.przypiety.hidden = true;
     c.lista = el("div", "sp-lista");
     c.starsze = el("button", "bmb-przycisk sp-starsze", "Pokaż starsze"); c.starsze.setAttribute("type", "button"); c.starsze.hidden = true;
     c.starsze.addEventListener("click", starsze);
     c.koniec = el("div", "sp-koniec"); c.koniec.hidden = true;
     c.koniec.appendChild(obraz(STYL_B.GRAFIKI + "koniec.webp", 96, "bmb-ilu")); c.koniec.appendChild(el("p", null, "To wszystko z ostatniego tygodnia."));
     c.bladStarszych = el("p", "sp-koniec", "Nie udało się wczytać starszych. Spróbuj jeszcze raz."); c.bladStarszych.hidden = true; c.bladStarszych.setAttribute("role", "status");
-    [c.tlo, c.wpis, c.filtr, c.baner, c.tydz, c.dla, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
+    [c.tlo, c.wpis, c.filtr, c.baner, c.tydz, c.dla, c.przypiety, c.lista, c.starsze, c.bladStarszych, c.koniec].forEach(function (x) { k.appendChild(x); });
     stan.uiOk = true;
     filtr(); zbudujPole();
   }
@@ -604,7 +618,7 @@
   function rysuj() {
     var c = stan.czesc, grupy = [], ostatnia = null, dzis = kluczDnia(new Date());
     wyczysc(c.lista); c.bladStarszych.hidden = true;
-    rysujTydzien(); rysujDla();
+    rysujTydzien(); rysujDla(); rysujPrzypiety();
     /* blizna-441: warianty ilustracji dla całej listy w kolejności na ekranie. Klucz jak w kaflu Społeczność w Dziś (osoba + chwila), żeby ten sam
        trening miał tę samą scenę w obu miejscach; zdarzenie inne niż trening przerywa sąsiedztwo. */
     var _ciag = [];
@@ -754,6 +768,238 @@
     }, function () { koniec(); powiedz("Bez internetu. Wpis nie został opublikowany."); });
   }
 
+  /* ── komentarze pod wpisami (blizna-515, migracja 20261253) ───────────────────────────────
+     Pod treścią wpisu przycisk „Komentarze (N)” albo „Skomentuj” (N z pola komentarze); dotknięcie rozwija sekcję pod kartą: lista (po 20, najnowsze na dole, „Pokaż starsze”
+     u góry) i pole jednowierszowe rozwijane do textarea (280 znaków, licznik, „Wyślij”). Rpc: wpis_komentarze, wpis_komentarz_dodaj, wpis_komentarz_usun, wpis_komentarz_zglos,
+     wpis_szczegol (wejście z powiadomienia i z pusha: ?tab=social&wpis=<uuid>). Treść komentarzy TYLKO przez textContent; nowe wiersze zachowuje CSS; linków nie klikamy. */
+  var KOM_NA_STRONE = 20;
+  var BLEDY_KOM = {
+    KOMENTARZ_NIEZALOGOWANY: "Zaloguj się ponownie, żeby dodać komentarz.",
+    KOMENTARZ_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
+    KOMENTARZ_TRESC_PUSTA: "Komentarz jest pusty. Napisz kilka słów.",
+    KOMENTARZ_TRESC_ZA_DLUGA: "Komentarz jest za długi. Mieści się 280 znaków.",
+    KOMENTARZ_ZA_MALO_TRENINGOW: "Wpisy odblokują się po Twoim pierwszym treningu.",
+    KOMENTARZ_WPIS_NIE_ISTNIEJE: "Tego wpisu już nie ma albo jest niedostępny.",
+    KOMENTARZ_LIMIT_DOBOWY: "Na dziś to już 30 komentarzy. Wróć jutro."
+  };
+  var BLEDY_USUN_KOM = {
+    KOMENTARZ_USUN_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
+    KOMENTARZ_USUN_BRAK: "Tego komentarza nie ma już pod wpisem."
+  };
+  var BLEDY_ZGLOSZENIA_KOM = {
+    ZGLOSZENIE_KOMENTARZA_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
+    ZGLOSZENIE_KOMENTARZA_POWOD: "Nie udało się wysłać zgłoszenia.",
+    ZGLOSZENIE_KOMENTARZA_ZA_MALO_TRENINGOW: "Zgłaszanie komentarzy odblokuje się po Twoim pierwszym treningu.",
+    ZGLOSZENIE_KOMENTARZA_NIE_ISTNIEJE: "Tego komentarza nie ma już pod wpisem.",
+    ZGLOSZENIE_KOMENTARZA_WLASNY: "Własnych komentarzy nie zgłaszasz. Możesz je usunąć.",
+    ZGLOSZENIE_KOMENTARZA_JUZ_ISTNIEJE: "Ten komentarz już został przez Ciebie zgłoszony."
+  };
+  var BRAK_WPISU = "Tego wpisu już nie ma albo jest niedostępny.";
+  function stanKom(id) { return stan.kom[id] || (stan.kom[id] = { otwarte: false, lista: [], dalej: null, wczytano: false, wToku: false, starszeWToku: false, blad: "", szkic: "", pole: false, wysylka: false, e: null, sekcja: null, listaEl: null, poleEl: null, przycisk: null, li: null, ustawPole: null }); }
+  function liczbaKom(e) { var n = Math.floor(Number(e && e.komentarze)); return isFinite(n) && n > 0 ? n : 0; }
+  function napisKom(e) { var n = liczbaKom(e); return n > 0 ? "Komentarze (" + n + ")" : "Skomentuj"; }
+  function poprawnyKom(c) { return !!c && typeof c === "object" && RE_UUID.test(String(c.id || "")) && typeof c.tresc === "string" && isFinite(czasMs(c.kiedy)); }
+  function przewin(x, blok) { try { if (x && typeof x.scrollIntoView === "function") x.scrollIntoView({ block: blok || "start", behavior: "smooth" }); } catch (z) {} }
+  function odswiezPrzyciskKom(e, sk) { if (sk && sk.przycisk) sk.przycisk.textContent = napisKom(e); }
+
+  /** Jeden komentarz: awatar, imię (link do profilu), czas, treść; menu ⋯ (cudzy: Zgłoś i Zablokuj, własny: Usuń, autor wpisu: Usuń przy każdym). */
+  function wierszKom(e, sk, c) {
+    var r = el("div", "sp-kom-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), a = c.autor && typeof c.autor === "object" ? c.autor : {}, av = awatar(a.id, a.imie, a.awatar);
+    r.setAttribute("data-komentarz", String(c.id));
+    if (RE_UUID.test(String(a.id || ""))) { var osoba = el("a", "sp-osoba"); osoba.setAttribute("href", adresProfilu(a.id, c.ja)); osoba.setAttribute("tabindex", "-1"); osoba.setAttribute("aria-hidden", "true"); osoba.appendChild(av); r.appendChild(osoba); }
+    else r.appendChild(av);
+    g.appendChild(imie(a.id, a.imie, c.ja));
+    if (c.ja === true) { var ty = el("span", "sp-ty", "Ty"); ty.setAttribute("aria-label", "to Ty"); g.appendChild(d.createTextNode(" ")); g.appendChild(ty); }
+    t.appendChild(g);
+    t.appendChild(el("p", "sp-m", [temu(c.kiedy), c.ukryty === true ? "ukryty przez moderację" : ""].filter(Boolean).join(" · ")));
+    t.appendChild(el("p", "sp-kom-tresc", c.tresc));
+    r.appendChild(t);
+    var mozeZglosic = c.ja !== true, mozeUsunac = c.ja === true || c.moge_usunac === true;
+    if (mozeZglosic || mozeUsunac) {
+      var menu = el("button", "sp-menu", "⋯"); menu.setAttribute("type", "button"); menu.setAttribute("aria-label", "Więcej o komentarzu"); menu.setAttribute("aria-haspopup", "true"); menu.setAttribute("aria-expanded", "false");
+      menu.addEventListener("click", function () { przelaczMenuKom(e, sk, c, t, menu, mozeZglosic, mozeUsunac); });
+      r.appendChild(menu);
+    }
+    return r;
+  }
+  function przelaczMenuKom(e, sk, c, t, menu, mozeZglosic, mozeUsunac) {
+    if (t.querySelector(".sp-wpis-panel")) { zamknijPanel(t, menu); return; }
+    var p = el("div", "sp-wpis-panel"); p.setAttribute("role", "group"); menu.setAttribute("aria-expanded", "true");
+    var anuluj = function () { zamknijPanel(t, menu); }, a = c.autor || {};
+    var pokaz = function (zdanie, przyciski) { wyczysc(p); p.appendChild(el("p", null, zdanie)); przyciski.forEach(function (x) { p.appendChild(x); }); p.appendChild(przycisk("Anuluj", false, anuluj)); };
+    if (mozeZglosic) {
+      p.appendChild(przycisk("Zgłoś komentarz", false, function () {
+        pokaz("Zgłosić ten komentarz? Wybierz powód. Trzy zgłoszenia ukrywają komentarz do sprawdzenia.", POWODY.map(function (x) { return przycisk(x[1], false, function () { zglosKom(e, sk, c, x[0]); }); }));
+      }));
+      if (RE_UUID.test(String(a.id || ""))) p.appendChild(przycisk("Zablokuj " + imieTekst(a.imie), true, function () {
+        pokaz("Zablokować: " + imieTekst(a.imie) + "? Wpisy i treningi tej osoby znikną z Twojej tablicy, a Twoje z jej tablicy. Odblokujesz ją w Ustawieniach profilu.", [przycisk("Tak, zablokuj", true, function () { zablokuj({ id: a.id, imie: a.imie }); })]);
+      }));
+    }
+    if (mozeUsunac) p.appendChild(przycisk("Usuń komentarz", true, function () { pokaz("Usunąć ten komentarz? Zniknie na stałe i nie da się go przywrócić.", [przycisk("Tak, usuń", true, function () { usunKom(e, sk, c); })]); }));
+    p.appendChild(przycisk("Anuluj", false, anuluj));
+    t.appendChild(p);
+  }
+  function rysujListeKom(e, sk) {
+    var L = sk.listaEl; if (!L) return; wyczysc(L);
+    if (sk.dalej) {
+      var st = el("button", "bmb-link sp-kom-starsze", sk.starszeWToku ? "Wczytuję…" : "Pokaż starsze komentarze"); st.setAttribute("type", "button"); st.disabled = !!sk.starszeWToku;
+      st.addEventListener("click", function () { wczytajKom(e, sk, true); }); L.appendChild(st);
+    }
+    sk.lista.forEach(function (c) { L.appendChild(wierszKom(e, sk, c)); });
+    if (sk.wToku && !sk.wczytano) L.appendChild(el("p", "sp-kom-info", "Wczytuję…"));
+    else if (sk.blad) {
+      var p = el("p", "sp-kom-info", sk.blad); p.setAttribute("role", "status"); L.appendChild(p);
+      if (!sk.nieMa) { var ponow = el("button", "bmb-link", "Spróbuj jeszcze raz"); ponow.setAttribute("type", "button"); ponow.addEventListener("click", function () { wczytajKom(e, sk, false); }); L.appendChild(ponow); }
+    } else if (sk.wczytano && !sk.lista.length) L.appendChild(el("p", "sp-kom-info", "Nikt jeszcze nie skomentował."));
+  }
+  /** Pole pod listą: bez moze_tekst zdanie jak przy polu „Wpis”, z prawem jedna linia z awatarem, po dotknięciu textarea z licznikiem i „Wyślij”; bez znanych uprawnień nic (serwer i tak pilnuje). */
+  function rysujPoleKom(e, sk) {
+    var P = sk.poleEl; if (!P) return; wyczysc(P); sk.ustawPole = null;
+    var u = stan.upr; if (!u || typeof u !== "object") return;
+    if (u.moze_tekst !== true) { P.appendChild(el("p", "sp-tekst", "Wpisy odblokują się po Twoim pierwszym treningu.")); return; }
+    if (!sk.pole && sk.szkic === "") {
+      var z = el("button", "sp-wpis-zwin sp-kom-zwin"); z.setAttribute("type", "button"); z.setAttribute("aria-label", "Napisz komentarz");
+      z.appendChild(stan.ja ? awatar(stan.ja.id, stan.ja.imie, stan.ja.awatar) : awatar("", "", null)); z.appendChild(el("span", null, "Napisz komentarz…"));
+      z.addEventListener("click", function () { sk.pole = true; rysujPoleKom(e, sk); var tx = P.querySelector(".sp-wpis-pole"); if (tx && typeof tx.focus === "function") tx.focus(); });
+      P.appendChild(z); return;
+    }
+    var pole = el("textarea", "sp-wpis-pole sp-kom-pole"), pasek = el("div", "sp-wpis-pasek"), licznik = el("span", "sp-wpis-licznik", "0/" + WPIS_MAX), wyslij = el("button", "bmb-przycisk sp-wpis-wyslij", "Wyślij");
+    pole.setAttribute("rows", "2"); pole.setAttribute("aria-label", "Treść komentarza"); pole.setAttribute("placeholder", "Napisz komentarz"); pole.value = sk.szkic;
+    wyslij.setAttribute("type", "button");
+    var ustaw = function () {
+      var n = dlugosc(pole.value.trim());
+      licznik.textContent = n + "/" + WPIS_MAX; if (n > WPIS_MAX) licznik.setAttribute("data-za", "1"); else licznik.removeAttribute("data-za");
+      wyslij.disabled = !(n > 0 && n <= WPIS_MAX) || !!sk.wysylka; wyslij.textContent = sk.wysylka ? "Wysyłam…" : "Wyślij";
+    };
+    sk.ustawPole = ustaw;
+    pole.addEventListener("input", function () { if (dlugosc(pole.value) > WPIS_MAX) pole.value = przytnij(pole.value); sk.szkic = pole.value; ustaw(); });
+    pole.addEventListener("keydown", function (ev) { if (ev && ev.key === "Escape" && pole.value.trim() === "" && !sk.wysylka) { sk.pole = false; sk.szkic = ""; rysujPoleKom(e, sk); } });
+    wyslij.addEventListener("click", function () { wyslijKom(e, sk); });
+    pasek.appendChild(licznik); pasek.appendChild(wyslij); P.appendChild(pole); P.appendChild(pasek); ustaw();
+  }
+  function rysujKom(e, sk) {
+    var S = sk.sekcja; if (!S) return; S.hidden = !sk.otwarte;
+    if (sk.przycisk) sk.przycisk.setAttribute("aria-expanded", String(!!sk.otwarte));
+    if (!sk.otwarte) return;
+    rysujListeKom(e, sk); rysujPoleKom(e, sk);
+  }
+  function odswiezPolaKom() { Object.keys(stan.kom).forEach(function (id) { var sk = stan.kom[id]; if (sk.otwarte && sk.e) rysujPoleKom(sk.e, sk); }); }
+  function przelaczKom(e, sk) {
+    sk.otwarte = !sk.otwarte; rysujKom(e, sk);
+    if (sk.otwarte && !sk.wczytano && !sk.wToku) return wczytajKom(e, sk, false);
+    return Promise.resolve();
+  }
+  function wczytajKom(e, sk, starsze) {
+    var id = idWpisu(e); if (!id || sk.wToku || sk.starszeWToku) return Promise.resolve();
+    if (offline()) { sk.blad = "Bez internetu. Komentarze wczytają się, gdy wróci sieć."; rysujListeKom(e, sk); return Promise.resolve(); }
+    var arg = { p_wpis_id: id, p_limit: KOM_NA_STRONE }; if (starsze && sk.dalej) arg.p_przed = sk.dalej;
+    sk.blad = ""; if (starsze) sk.starszeWToku = true; else sk.wToku = true; rysujListeKom(e, sk);
+    var koniec = function () { sk.wToku = false; sk.starszeWToku = false; rysujListeKom(e, sk); };
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_komentarze", arg); }).then(function (r) {
+      if (r && r.error) { sk.blad = bezSieci(r) ? "Bez internetu. Komentarze wczytają się, gdy wróci sieć." : "Nie udało się wczytać komentarzy."; koniec(); return; }
+      var o = r ? r.data : null;
+      if (!o || !Array.isArray(o.komentarze)) { sk.lista = []; sk.dalej = null; sk.wczytano = true; sk.nieMa = true; sk.blad = BRAK_WPISU; koniec(); return; }
+      var nowe = o.komentarze.filter(poprawnyKom);
+      if (starsze) { var znane = {}; sk.lista.forEach(function (c) { znane[c.id] = 1; }); sk.lista = nowe.filter(function (c) { return !znane[c.id]; }).concat(sk.lista); } else sk.lista = nowe;
+      sk.dalej = typeof o.dalej === "string" && isFinite(Date.parse(o.dalej)) ? o.dalej : null; sk.wczytano = true; sk.nieMa = false; koniec();
+    }, function () { sk.blad = "Bez internetu. Komentarze wczytają się, gdy wróci sieć."; koniec(); });
+  }
+  function wyslijKom(e, sk) {
+    var id = idWpisu(e), tresc = String(sk.szkic || "").trim();
+    if (!id || sk.wysylka || !tresc || dlugosc(tresc) > WPIS_MAX) return Promise.resolve();
+    if (offline()) { powiedz("Bez internetu. Komentarz nie został wysłany."); return Promise.resolve(); }
+    sk.wysylka = true; if (sk.ustawPole) sk.ustawPole();
+    var koniec = function () { sk.wysylka = false; if (sk.ustawPole) sk.ustawPole(); };
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_komentarz_dodaj", { p_wpis_id: id, p_tresc: tresc }); }).then(function (r) {
+      if (r && r.error) {
+        var kod = kodBledu(r); koniec();
+        powiedz(BLEDY_KOM[kod] || (bezSieci(r) ? "Bez internetu. Komentarz nie został wysłany." : "Nie udało się wysłać komentarza."));
+        if (kod === "KOMENTARZ_ZA_MALO_TRENINGOW") { stan.upr = { moze_tekst: false }; odswiezPolaKom(); }
+        if (kod === "KOMENTARZ_WPIS_NIE_ISTNIEJE") zdejmijWpis(e);
+        return;
+      }
+      var nid = r ? r.data : null;
+      if (typeof nid !== "string" || !RE_UUID.test(nid)) { koniec(); powiedz("Nie udało się wysłać komentarza."); return; }
+      sk.wysylka = false; sk.szkic = ""; sk.pole = false;
+      return ktoJa().then(function (ja) {
+        e.komentarze = liczbaKom(e) + 1; odswiezPrzyciskKom(e, sk);
+        if (!ja || !sk.wczytano) { sk.wczytano = false; rysujPoleKom(e, sk); return wczytajKom(e, sk, false); }
+        sk.lista = sk.lista.concat([{ id: nid, autor: { id: ja.id, imie: ja.imie, awatar: ja.awatar || null }, tresc: tresc, kiedy: new Date().toISOString(), ja: true, moje: true, moge_usunac: true, ukryty: false }]);
+        rysujListeKom(e, sk); rysujPoleKom(e, sk);
+        przewin(sk.listaEl && sk.listaEl.lastChild, "end");
+      });
+    }, function () { koniec(); powiedz("Bez internetu. Komentarz nie został wysłany."); });
+  }
+  function zdejmijKom(e, sk, c) {
+    sk.lista = sk.lista.filter(function (x) { return x.id !== c.id; }); e.komentarze = Math.max(0, liczbaKom(e) - 1);
+    odswiezPrzyciskKom(e, sk); rysujListeKom(e, sk);
+  }
+  function usunKom(e, sk, c) {
+    if (offline()) { powiedz("Bez internetu. Komentarz nie został usunięty."); return Promise.resolve(); }
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_komentarz_usun", { p_komentarz_id: c.id }); }).then(function (r) {
+      if (r && r.error) {
+        var kod = kodBledu(r);
+        if (kod === "KOMENTARZ_USUN_BRAK") zdejmijKom(e, sk, c);
+        powiedz(BLEDY_USUN_KOM[kod] || (bezSieci(r) ? "Bez internetu. Komentarz nie został usunięty." : "Nie udało się usunąć komentarza.")); return;
+      }
+      zdejmijKom(e, sk, c); powiedz("Komentarz usunięty.");
+    }, function () { powiedz("Bez internetu. Komentarz nie został usunięty."); });
+  }
+  function zglosKom(e, sk, c, powod) {
+    if (offline()) { powiedz("Bez internetu. Zgłoszenie nie zostało wysłane."); return Promise.resolve(); }
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_komentarz_zglos", { p_komentarz_id: c.id, p_powod: powod }); }).then(function (r) {
+      if (r && r.error) {
+        var kod = kodBledu(r);
+        if (kod === "ZGLOSZENIE_KOMENTARZA_NIE_ISTNIEJE") zdejmijKom(e, sk, c);
+        powiedz(BLEDY_ZGLOSZENIA_KOM[kod] || (bezSieci(r) ? "Bez internetu. Zgłoszenie nie zostało wysłane." : "Nie udało się wysłać zgłoszenia.")); return;
+      }
+      var o = r ? r.data : null;
+      if (o && o.ukryty === true) zdejmijKom(e, sk, c); else rysujListeKom(e, sk);
+      powiedz("Dziękujemy. Zgłoszenie przyjęte.");
+    }, function () { powiedz("Bez internetu. Zgłoszenie nie zostało wysłane."); });
+  }
+  /** Zablokowana osoba znika też z otwartych list komentarzy, a liczniki na kartach spadają o tyle, ile zniknęło. */
+  function usunKomAutora(kto) {
+    Object.keys(stan.kom).forEach(function (id) {
+      var sk = stan.kom[id], przed = sk.lista.length;
+      sk.lista = sk.lista.filter(function (c) { return !(c && c.autor && c.autor.id === kto); });
+      if (sk.e && przed !== sk.lista.length) sk.e.komentarze = Math.max(0, liczbaKom(sk.e) - (przed - sk.lista.length));
+    });
+    if (stan.przypiety && stan.przypiety.id === kto) stan.przypiety = null;
+  }
+
+  /* ── wejście z powiadomienia i z pusha: zawodnik.html?tab=social&wpis=<uuid> ─────────────────
+     Zły format uuid = parametr ignorowany. Wpis na liście: przewinięcie do niego i rozwinięcie komentarzy; poza listą: wpis_szczegol i karta u góry z paskiem „Wpis z powiadomienia”;
+     brak albo błąd: jedno zdanie. Raz na wejście. */
+  function idZAdresu() { var m = /[?&]wpis=([^&#]*)/.exec(String(w.location && w.location.search || "")), v = m ? m[1] : ""; return RE_UUID.test(v) ? v.toLowerCase() : null; }
+  function rysujPrzypiety() {
+    var P = stan.czesc && stan.czesc.przypiety; if (!P) return; wyczysc(P);
+    var e = stan.przypiety, brak = stan.brakWpisu;
+    if (brak) { var b = el("p", "sp-przyp-brak", BRAK_WPISU); b.setAttribute("role", "status"); P.appendChild(b); P.hidden = false; return; }
+    if (!e || stan.zdarzenia.some(function (x) { return x && x.klucz === e.klucz; })) { P.hidden = true; return; }
+    var ul = el("ul", "sp-wiersze"), li = wierszWpisu(e, false); li.className = "sp-w bmb-karta"; ul.appendChild(li);
+    P.appendChild(el("p", "sp-przyp-pasek", "Wpis z powiadomienia")); P.appendChild(ul); P.hidden = false;
+  }
+  function otworzKom(e, przewinDoWpisu) {
+    var sk = stanKom(idWpisu(e)); sk.otwarte = true; sk.e = e;
+    if (sk.sekcja) rysujKom(e, sk);
+    if (przewinDoWpisu) przewin(sk.li);
+    return (sk.wczytano ? Promise.resolve() : wczytajKom(e, sk, false)).then(function () { przewin(sk.listaEl && sk.listaEl.lastChild, "end"); });
+  }
+  function wejscieWpis() {
+    var id = idZAdresu(); if (!id || stan.wejscie === id) return Promise.resolve();
+    stan.wejscie = id;
+    var klucz = "p:" + id, e = stan.zdarzenia.filter(function (x) { return x && x.klucz === klucz; })[0];
+    if (e) return otworzKom(e, true);
+    if (offline()) { stan.brakWpisu = true; rysujPrzypiety(); return Promise.resolve(); }
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_szczegol", { p_wpis_id: id }); }).then(function (r) {
+      var o = r && !r.error ? r.data : null;
+      if (!o || typeof o !== "object" || o.rodzaj !== "wpis" || o.klucz !== klucz || !isFinite(czasMs(o.kiedy))) { stan.brakWpisu = true; stan.przypiety = null; rysujPrzypiety(); powiedz(BRAK_WPISU); return; }
+      stan.brakWpisu = false; stan.przypiety = o; rysujPrzypiety();
+      return otworzKom(o, true);
+    }, function () { stan.brakWpisu = true; rysujPrzypiety(); powiedz(BRAK_WPISU); });
+  }
+
   /** Karta wpisu: awatar i imię (link do profilu jak przy treningu), czas, treść, po prawej menu ⋯ i brawo. Kliknięcie karty niczego nie otwiera. */
   function wierszWpisu(e, dzisiaj) {
     var li = el("li", "sp-w"), t = el("div", "sp-t"), g = el("p", "sp-g"), av = awatar(e.id, e.imie, e.awatar);
@@ -766,6 +1012,14 @@
     var miasto = typeof e.miasto === "string" ? e.miasto.trim().slice(0, 40) : "", kiedyT = dzisiaj ? temu(e.kiedy) : godzina(new Date(czasMs(e.kiedy)));
     t.appendChild(el("p", "sp-m", [miasto, kiedyT].filter(Boolean).join(" · ")));
     t.appendChild(el("p", "sp-wpis-tresc", typeof e.tresc === "string" ? e.tresc : ""));
+    var kid = idWpisu(e), kSk = kid ? stanKom(kid) : null;
+    if (kSk) {
+      kSk.e = e; kSk.li = li; kSk.przycisk = el("button", "sp-kom-link", napisKom(e)); kSk.przycisk.setAttribute("type", "button"); kSk.przycisk.setAttribute("aria-expanded", "false");
+      kSk.przycisk.addEventListener("click", function () { przelaczKom(e, kSk); });
+      kSk.sekcja = el("div", "sp-kom"); kSk.listaEl = el("div", "sp-kom-lista"); kSk.poleEl = el("div", "sp-kom-pole-box"); kSk.sekcja.hidden = true;
+      kSk.sekcja.appendChild(kSk.listaEl); kSk.sekcja.appendChild(kSk.poleEl);
+      t.appendChild(kSk.przycisk);
+    }
     li.appendChild(t);
     var prawa = el("div", "sp-r"), menu = el("button", "sp-menu", "⋯");
     menu.setAttribute("type", "button"); menu.setAttribute("aria-label", "Więcej o wpisie"); menu.setAttribute("aria-haspopup", "true"); menu.setAttribute("aria-expanded", "false");
@@ -773,6 +1027,7 @@
     prawa.appendChild(menu);
     var b = brawoPrzycisk(e); if (b) prawa.appendChild(b);
     li.appendChild(prawa);
+    if (kSk) { li.appendChild(kSk.sekcja); rysujKom(e, kSk); }
     return li;
   }
   function zamknijPanel(t, menu) { var p = t.querySelector(".sp-wpis-panel"); if (p) t.removeChild(p); menu.setAttribute("aria-expanded", "false"); }
@@ -834,6 +1089,7 @@
       var kto = e.id;
       stan.zdarzenia = stan.zdarzenia.filter(function (x) { return !(x && x.id === kto); });
       stan.dla = (stan.dla || []).filter(function (x) { return !(x && (x.id === kto || (Array.isArray(x.osoby) && x.osoby[0] && x.osoby[0].id === kto))); });
+      usunKomAutora(kto);
       stan.dobra = {}; zapamietaj(); rysuj();
       powiedz("Zablokowano. Odblokujesz w Ustawieniach profilu.");
     }, function () { powiedz("Bez internetu. Konto nie zostało zablokowane."); });
@@ -878,6 +1134,7 @@
       stan.dla = Array.isArray(dane.dla_ciebie) ? dane.dla_ciebie : [];
       stan.tydz = dane.tydzien && typeof dane.tydzien === "object" ? dane.tydzien : null;
       stan.wczytano = Date.now(); zapamietaj(); rysuj();
+      return wejscieWpis();
     }, function (e) {
       if (nr !== stan.nr) return;
       if (!(e && e.siec)) zglos("blad");
