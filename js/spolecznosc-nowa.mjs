@@ -999,6 +999,16 @@
     var ul = el("ul", "sp-wiersze"), li = wierszWpisu(e, false); li.className = "sp-w bmb-karta"; ul.appendChild(li);
     P.appendChild(el("p", "sp-przyp-pasek", "Wpis z powiadomienia")); P.appendChild(ul); P.hidden = false;
   }
+  /** blizna-526 (TAK Filipa 8.12, wzór przeczytajBrawa): wejście w wpis z dzwonka albo z linku ?wpis= = własne powiadomienia o komentarzach pod tym wpisem
+      (typ wpis_komentarz, klucz p:<wpis>:k:<komentarz>) przeczytane. Tylko własne konto (athlete_id), tylko nieprzeczytane; bez migracji. Błąd = po cichu. */
+  function przeczytajKomentarze(id) {
+    if (!RE_UUID.test(String(id || ""))) return Promise.resolve();
+    return ktoJa().then(function (ja) {
+      if (!ja || !RE_UUID.test(String(ja.id || ""))) return;
+      return Promise.resolve(stan.sb.from("notifications").update({ read: true }).eq("athlete_id", ja.id).eq("type", "wpis_komentarz").eq("read", false).like("klucz", "p:" + String(id).toLowerCase() + ":k:%"))
+        .then(function (r) { if (!(r && r.error) && typeof w.checkNotifications === "function") w.checkNotifications(); });
+    }).then(null, function () {});
+  }
   function otworzKom(e, przewinDoWpisu) {
     var sk = stanKom(idWpisu(e)); sk.otwarte = true; sk.e = e;
     if (sk.sekcja) rysujKom(e, sk);
@@ -1008,8 +1018,8 @@
   function wejscieWpis(wprost) {
     var id = wprost || null;
     if (!id) { if (stan.adresUzyty) return Promise.resolve(); id = idZAdresu(); if (!id) return Promise.resolve(); stan.adresUzyty = true; }   /* blizna-523: adres raz na wejście, dzwonek osobno */
-    stan.wejscie = id;
-    var klucz = "p:" + id, e = stan.zdarzenia.filter(function (x) { return x && x.klucz === klucz; })[0];
+    stan.wejscie = id; przeczytajKomentarze(id);
+    var klucz = "p:" + id, e =stan.zdarzenia.filter(function (x) { return x && x.klucz === klucz; })[0];
     if (e) return otworzKom(e, true);
     if (offline()) { stan.brakWpisu = true; rysujPrzypiety(); return Promise.resolve(); }
     return Promise.resolve().then(function () { return stan.sb.rpc("wpis_szczegol", { p_wpis_id: id }); }).then(function (r) {

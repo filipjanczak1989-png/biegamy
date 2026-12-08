@@ -244,7 +244,8 @@ test('(11) dzwonek w zawodnik.html: otworzWpis, gdy jest i obsłużył (panel zn
 test('(12) zakres: polityka ma kotwicę zdjecia-wpisy; bez migracji, EF i sekretów w paczce; oznaczanie przeczytanych bez nowego zapisu; test bez literałów uuid i e-maili', () => {
   assert.equal((PRIV.match(/id="zdjecia-wpisy"/g) || []).length, 1);
   const kod = MODUL.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.equal((kod.match(/notifications/g) || []).length, 1, 'jedyny zapis powiadomień to brawa sprzed 523 (przeczytajBrawa); wpis_komentarz z linku czeka na decyzję w raporcie');
+  assert.equal((kod.match(/notifications/g) || []).length, 2, 'zapisy powiadomień: brawa sprzed 523 (przeczytajBrawa) i komentarze pod wpisem z blizny 526 (TAK Filipa), nic więcej');
+  assert.match(kod, /from\("notifications"\)\.update\(\{ read: true \}\)\.eq\("athlete_id", ja\.id\)\.eq\("type", "wpis_komentarz"\)/);
   assert.match(kod, /from\("notifications"\)\.update\(\{ read: true \}\)\.eq\("type", "brawa"\)/);
   assert.equal((kod.match(/wpis-zdjecie/g) || []).length, 1, 'jedna nazwa funkcji'); assert.match(kod, /var EF_ZDJ = "wpis-zdjecie"/);
   assert.equal(/service_role|SERVICE_ROLE|ANTHROPIC|sk-ant/.test(MODUL), false);
