@@ -239,6 +239,13 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 .pb-wpis-tresc{margin:0;color:var(--fg);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;}
 .pb-wpis-stopka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--fg3);font:400 12px/1.3 'DM Sans',sans-serif;}
 .pb-wpis-ukryty{color:var(--accent);font-weight:600;}
+.pb-wpis-foto{margin:10px 0 0;aspect-ratio:4/3;width:100%;border-radius:14px;overflow:hidden;background:var(--card2,rgba(255,255,255,.06));}
+.pb-wpis-foto[hidden]{display:none;}
+.pb-wpis-foto-b{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:zoom-in;}
+.pb-wpis-foto img{display:block;width:100%;height:100%;object-fit:cover;}
+.pb-wpis-podglad{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);}
+.pb-wpis-podglad img{max-width:100%;max-height:100%;object-fit:contain;}
+.pb-wpis-podglad-x{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.5);color:#fff;font:400 28px/1 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpis-kom{min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpis-usun{min-height:44px;padding:0 12px;border:0;background:none;color:#ff6060;font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpisy-wiecej{display:block;width:100%;min-height:48px;margin:4px 0 0;border:1px solid var(--border);border-radius:14px;background:none;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;}
@@ -2039,9 +2046,56 @@ function _wpisyKiedy(iso) {
   if (isNaN(t.getTime())) return '';
   return t.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + t.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
 }
+/* ── blizna-520 (E3): zdjęcie wpisu na profilu ──
+   Pole zdjecie_sciezka z wpisy_osoby (brak pola = brak zdjęcia). Prywatny kubełek wpisy-zdjecia: adres podpisany na 1 h w tym samym kliencie (sb), podpis dopiero,
+   gdy karta wjeżdża na ekran, ramka 4:3 od razu, po błędzie obrazu jeden nowy podpis, drugi błąd = zdjęcie znika bez komunikatu. Dotknięcie = pełny podgląd jako
+   warstwa bmWarstwa (systemowe „wstecz” ją zamyka). */
+var _WPIS_ZDJ_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/i;
+var _wpisZdjPodpisy = {};
+function _wpisZdjPodpisz(sc, swiezy) {
+  var p = _wpisZdjPodpisy[sc];
+  if (!swiezy && p && p.do - Date.now() > 60000) return Promise.resolve(p.url);
+  return Promise.resolve().then(function () { return sb.storage.from('wpisy-zdjecia').createSignedUrl(sc, 3600); }).then(function (r) {
+    var u = r && !r.error && r.data ? String(r.data.signedUrl || '') : '';
+    if (!/^https:\/\//.test(u)) { delete _wpisZdjPodpisy[sc]; return null; }
+    _wpisZdjPodpisy[sc] = { url: u, do: Date.now() + 3600000 }; return u;
+  }, function () { return null; });
+}
+function _wpisZdjecie(w) {
+  var sc = w && typeof w.zdjecie_sciezka === 'string' ? w.zdjecie_sciezka : ''; if (!_WPIS_ZDJ_RE.test(sc)) return null;
+  var f = document.createElement('figure'); f.className = 'pb-wpis-foto';
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'pb-wpis-foto-b'; b.setAttribute('aria-label', 'Powiększ zdjęcie');
+  var img = document.createElement('img'); img.alt = ''; img.setAttribute('loading', 'lazy'); img.setAttribute('decoding', 'async'); img.setAttribute('width', '1280'); img.setAttribute('height', '960');
+  var proby = 0;
+  var pokaz = function (swiezy) { return _wpisZdjPodpisz(sc, swiezy).then(function (u) { if (!u) { f.hidden = true; return; } img.setAttribute('src', u); }); };
+  img.addEventListener('error', function () { if (proby++ >= 1) { f.hidden = true; return; } pokaz(true); });
+  b.addEventListener('click', function () { var u = img.getAttribute('src'); if (u && !f.hidden) _wpisZdjPodglad(u); });
+  b.appendChild(img); f.appendChild(b);
+  if (typeof window.IntersectionObserver === 'function') {
+    try { var o = new IntersectionObserver(function (q) { if (q.some(function (x) { return x.isIntersecting; })) { o.disconnect(); pokaz(false); } }, { rootMargin: '300px 0px' }); o.observe(f); }
+    catch (e) { pokaz(false); }
+  } else pokaz(false);
+  return f;
+}
+function _wpisZdjPodglad(url) {
+  if (document.querySelector('.pb-wpis-podglad')) return;
+  var o = document.createElement('div'); o.className = 'pb-wpis-podglad'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Zdjęcie z wpisu');
+  var img = document.createElement('img'); img.alt = ''; img.setAttribute('src', url);
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'pb-wpis-podglad-x'; x.setAttribute('aria-label', 'Zamknij'); x.textContent = '×';
+  o.appendChild(img); o.appendChild(x); document.body.appendChild(o);
+  var zamknieta = false;
+  var esc = function (ev) { if (ev && ev.key === 'Escape') zamknij(); };
+  var zdejmij = function () { if (zamknieta) return; zamknieta = true; if (o.parentNode) o.parentNode.removeChild(o); document.removeEventListener('keydown', esc); };
+  var zamknij = window.bmWarstwa && typeof window.bmWarstwa.otworz === 'function' ? window.bmWarstwa.otworz(zdejmij) : zdejmij;
+  x.addEventListener('click', function () { zamknij(); });
+  o.addEventListener('click', function (ev) { if (ev && ev.target === o) zamknij(); });
+  document.addEventListener('keydown', esc);
+  if (typeof x.focus === 'function') x.focus();
+}
 function _wpisyKarta(w) {
   var k = document.createElement('article'); k.className = 'pb-wpis'; k.setAttribute('data-wpis', String(w.id));
   var tresc = document.createElement('p'); tresc.className = 'pb-wpis-tresc'; tresc.textContent = String(w.tresc == null ? '' : w.tresc); k.appendChild(tresc);
+  var zf = _wpisZdjecie(w); if (zf) k.appendChild(zf);
   var st = document.createElement('div'); st.className = 'pb-wpis-stopka';
   var kiedy = document.createElement('span'); kiedy.textContent = _wpisyKiedy(w.kiedy);
   if (w.ukryty === true) { var uk = document.createElement('span'); uk.className = 'pb-wpis-ukryty'; uk.textContent = ' · ukryty przez moderację'; kiedy.appendChild(uk); }
