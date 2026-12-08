@@ -107,7 +107,27 @@ function zBazy() {
   if (!f.size) { console.error('\n  Baza nie zwróciła żadnej funkcji. Migawka zostaje bez zmian.\n'); process.exit(2); }
   const t = zapytaj(ZAPYTANIE_TRG, 'triggery');
   for (const [k, v] of t) f.set(k, v);
+  const konta = new Set(zapytaj(ZAPYTANIE_KONTA, 'konta').keys());
+  if (!konta.size) { console.error('\n  Baza nie zwróciła identyfikatorów kont, maska byłaby pusta. Migawka zostaje bez zmian.\n'); process.exit(2); }
+  for (const [k, v] of f) f.set(k, maskujKonta(v, konta));
   return f;
+}
+
+/* MASKA KONT (blizna-540, 8.12.2026). Repo jest publiczne, a niektóre ciała funkcji mają wpisane na sztywno identyfikatory
+   kont (notify_filip_new_athlete: trener i zawodnik). Zrzut zamienia każdy UUID, który jest kontem (auth.users, athletes.id,
+   athletes.user_id, coaches.id), na placeholder — ten sam wzór co blizna-204 w migracjach. Inne UUID (np. stała nazwa pliku
+   w publicznym kubełku) zostają. Maska działa na obu stronach porównania, bo baza przechodzi przez nią w zBazy, a migawka
+   jest jej wynikiem; identyfikatory kont są tylko w pamięci procesu, nigdy w wyjściu ani w plikach. */
+const ZAPYTANIE_KONTA = `
+select k.id::text as nazwa, '' as tresc from (
+  select id from auth.users union select id from public.athletes
+  union select user_id from public.athletes where user_id is not null union select id from public.coaches) k;
+`;
+const PLACEHOLDER_KONTA = '<KONTO: wartość poza repo>';
+
+function maskujKonta(tresc, konta) {
+  return String(tresc == null ? '' : tresc).replace(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g,
+    (u) => (konta.has(u.toLowerCase()) ? PLACEHOLDER_KONTA : u));
 }
 
 function zMigawki() {
@@ -324,6 +344,9 @@ function samokontrola() {
   return wyniki.every(Boolean) ? 0 : 1;
 }
 
-if (process.argv.includes('--samokontrola')) process.exit(samokontrola());
-if (process.argv.includes('--zrzut')) { zrzut(); process.exit(0); }
-process.exit(porownaj());
+module.exports = { maskujKonta, PLACEHOLDER_KONTA, ZAPYTANIE_KONTA, roznice, suma };
+if (require.main === module) {
+  if (process.argv.includes('--samokontrola')) process.exit(samokontrola());
+  if (process.argv.includes('--zrzut')) { zrzut(); process.exit(0); }
+  process.exit(porownaj());
+}

@@ -175,7 +175,7 @@ af697fcd0e4ddb8f  messages_guard_autorstwa
 1bb99afd63ad5d54  moj_trener_id
 930e9f96a4d762de  moje_blokady
 e0f617aedb896511  notifications.notifications_send_push
-e6d620c60af5636f  notify_filip_new_athlete
+1c51dc3d197d799a  notify_filip_new_athlete
 9360dc17afefa6dc  nowe_konta_trenera
 eb44b6d69ef0d9f0  nutrition_profiles.trg_calc_bmr_tdee
 7824435969ed0368  obserwujacy_liczba

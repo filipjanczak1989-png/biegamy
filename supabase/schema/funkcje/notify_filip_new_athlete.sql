@@ -5,14 +5,14 @@ CREATE OR REPLACE FUNCTION public.notify_filip_new_athlete()
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  _filip_coach   uuid := 'bd9cbbac-c98d-4ac7-8610-9daf754b2de5';
-  _filip_athlete uuid := '56092926-2cf1-44b6-952f-38614497fdc2';
+  _filip_coach   uuid := '<KONTO: wartość poza repo>';
+  _filip_athlete uuid := '<KONTO: wartość poza repo>';
   _kto  text;
   _skad text;
 BEGIN
   IF NEW.id = _filip_athlete THEN RETURN NEW; END IF;
 
-  _kto := COALESCE(NULLIF(TRIM(NEW.full_name), ''), 'Nowy użytkownik');
+  _kto := COALESCE(NULLIF(TRIM(regexp_replace(NEW.full_name, '([^[:space:]@]{1,2})[^[:space:]@]*@[^[:space:]@]+', '\1…@…', 'g')), ''), 'Nowy użytkownik');   -- 20261248: e-mail w imieniu skrócony do „fi…@…” (push widać na zablokowanym ekranie)
   _skad := CASE
     WHEN NEW.coach_id = _filip_coach THEN 'Twój zawodnik'
     WHEN NEW.coach_id IS NULL        THEN 'rejestracja społecznościowa (bez trenera)'
