@@ -167,5 +167,11 @@ verify_jwt = false       # cron (20261128) z x-push-secret; klucz serwisowy tylk
 [functions.bieg-rezygnacja]
 verify_jwt = false       # rezygnacja z e-maila o biegu bez logowania (bieg.html?rezygnacja=, List-Unsubscribe-Post); klucz serwisowy tylko do RPC akcja_bieg_rezygnacja(token)
 
+[functions.wpis-zdjecie]
+verify_jwt = true        # Wpisy E2: wpis ze zdjęciem po moderacji (POST) i dzisiejsze limity (GET) z frontu; wymagajUsera; service role tylko do RPC E1 i kubełka wpisy-zdjecia
+
+[functions.wpisy-zdjecia-sprzatanie]
+verify_jwt = false       # cron 'wpisy-zdjecia-sprzatanie' (20261256) co 15 min z x-push-secret z Vault; kasuje pliki z kolejki pliki_do_usuniecia
+
 # Skasowane 06.10.2026 (paczka 1b), nie wracają: generate-image (0 wołających, 401 z `_debug`
 # o sekrecie), hyper-processor (fragment bez Deno.serve, identyczny na prod, bliźniak intervals-push).

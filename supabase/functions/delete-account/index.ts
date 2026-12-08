@@ -139,6 +139,16 @@ Deno.serve(async (req) => {
     return json(500, { error: 'Nie udało się usunąć konta. Spróbuj ponownie.' });
   }
 
+  /* 4b) Wpisy E2 (20261256): zdjęcia z prywatnego kubełka wpisy-zdjecia (<uid>/<uuid>.jpg) idą do kolejki pliki_do_usuniecia, którą co 15 min
+     opróżnia wpisy-zdjecia-sprzatanie. Zdjęcia wpisów dopisał już wyzwalacz przy kaskadzie konta → wpisy; tu dochodzą pliki bez wpisu.
+     Best-effort jak reszta storage: błąd listy albo zapisu nie cofa usunięcia konta (osierocone pliki zbiera też cron). */
+  const { data: zdjeciaWpisow } = await admin.storage.from('wpisy-zdjecia').list(uid, { limit: 1000 });
+  const kolejkaZdjec = (zdjeciaWpisow || []).filter((f: any) => f && f.name).map((f: any) => ({ kubelek: 'wpisy-zdjecia', sciezka: uid + '/' + f.name, powod: 'osierocony' }));
+  if (kolejkaZdjec.length) {
+    const { error: kzErr } = await admin.from('pliki_do_usuniecia').upsert(kolejkaZdjec, { onConflict: 'kubelek,sciezka', ignoreDuplicates: true });
+    if (kzErr) console.error('[delete-account] pliki_do_usuniecia FAIL', { uid, count: kolejkaZdjec.length });
+  }
+
   // ── 5) STORAGE delete PO rpc (best-effort; konto już usunięte = NIE blokujemy) ──
   const byBucket = new Map<string, string[]>();
   for (const o of objects) {
