@@ -33,9 +33,10 @@ const ZRODLA = () => {
   const sb = czytaj('sb' + '.js'), zaw = czytaj('zawodnik.html'), tre = czytaj('trener.html');
   return {
     zakladka: wycinek(sb, 'window.renderFormaForAthlete = async function(athleteId, idPrefix, options) {', '    // Compute endDate dynamic\n', '        trimpData.push(null);\n      }\n    }\n', 'sb-zakladka'),
-    odprawa: wycinek(zaw, '/* forma dzis: TSB z 90 dni logow — CACHE-LOGS: reuzyj z renderFormaForAthlete jesli swieze */', '    const dni = {};\n', '    const tsb = Math.round(ctl - atl);\n', 'zawodnik-odprawa'),
-    projekcja: wycinek(tre, 'async function _tpProjekcjaTSB(athleteId, workouts) {', '    const dni = {};\n', '    const tsbStart = Math.round(ctl - atl);\n', 'trener-projekcja'),
-    alerty: wycinek(tre, '/* FORMA-SEED v2: per zawodnik — seed od ostatniego ciaglego bloku, jak sb.js */', '      let _seedP = 0, _blkP = null;\n', '      const tsb = Math.round(ctl - atl);\n', 'trener-alerty'),
+    /* blizna-544: trzy miejsca niżej nie mają już własnej pętli; wycinek to wywołanie window.formaSeria i odczyt wyniku */
+    odprawa: wycinek(zaw, '/* forma dzis: TSB z 90 dni logow — CACHE-LOGS: reuzyj z renderFormaForAthlete jesli swieze */', '    const _fsO = window.formaSeria(', '    const tsb = _fsO.tsb;\n', 'zawodnik-odprawa'),
+    projekcja: wycinek(tre, 'async function _tpProjekcjaTSB(athleteId, workouts) {', '    const _fsT = window.formaSeria(', '    const tsbStart = _fsT.tsb;\n', 'trener-projekcja'),
+    alerty: wycinek(tre, '/* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): forma każdego zawodnika z JEDNEJ funkcji window.formaSeria', '      const _fsP = window.formaSeria(', '      const tsb = _fsP.tsb;\n', 'trener-alerty'),
   };
 };
 
@@ -79,7 +80,7 @@ async function policzKopie(logi, teraz) {
   wynik['trener-projekcja'] = { ctl: d1(pro.ctl), atl: d1(pro.atl), tsb: pro.tsb, dokl: 'dzies' };
 
   const ale = vm.runInContext(`(function (logs) {
-    const p = { dni: {} }; (logs || []).forEach(l => { const d = String(l.logged_at).slice(0, 10); p.dni[d] = (p.dni[d] || 0) + window.formaTRIMP(l); });
+    const p = { logi: logs || [] };
 ${Z.alerty}
     return { ctl: ctl, atl: atl, tsb: tsb }; })(__logi)`, ctx);
   wynik['trener-alerty'] = { ctl: d1(ale.ctl), atl: d1(ale.atl), tsb: ale.tsb, dokl: 'dzies' };

@@ -51,15 +51,18 @@ test('(3) computeFormaStats: w polskiej strefie forma na wczoraj (każda niepust
   assert.ok(mam.every((v, i) => Math.abs(v - ma[i]) <= 1), 'w UTC różnica tylko z zaokrąglenia: ' + mam + ' / ' + ma);
 });
 
-test('(4) pół godziny po północy w Warszawie: odprawa, projekcja i alerty liczą jeszcze wczoraj, zakładka już dziś', () => {
-  for (const kopia of ['zawodnik-odprawa', 'trener-projekcja', 'trener-alerty']) assert.deepEqual(rozni(kopia, 'po północy', 'Europe/Warsaw'), NIEPUSTE, kopia);
+test('(4) pół godziny po północy w Warszawie: od blizny 544 odprawa, projekcja i alerty liczą już dziś, jak zakładka i wzorzec', () => {
+  /* blizna-544: trzy kopie liczyły „dziś” z daty UTC, więc między północą a 1:00 (2:00 latem) pomijały dzisiejszy dzień.
+     Teraz wołają window.formaSeria (dzień warszawski); ich wpisy tabeli różnic zdjęte świadomie w tej paczce. */
+  for (const kopia of ['zawodnik-odprawa', 'trener-projekcja', 'trener-alerty']) {
+    for (const s of STREFY) assert.deepEqual(rozni(kopia, 'po północy', s), [], kopia + ' ' + s);
+    assert.equal(Object.values(TABELA).filter((r) => kopia in r).length, 0, kopia + ' nie ma żadnego wpisu w tabeli różnic');
+  }
   /* blizna-543: renderFormaForAthlete liczy przez window.formaSeria (dzień warszawski), więc zgadza się z wzorcem także na urządzeniu w innej strefie.
      Do 543 urządzenie w UTC dawało tu wynik o dzień wcześniejszy (8 wpisów tabeli, zdjętych świadomie w tej paczce). */
   assert.deepEqual(rozni('sb-zakladka', 'po północy', 'Europe/Warsaw'), []);
   assert.deepEqual(rozni('sb-zakladka', 'po północy', 'UTC'), [], 'zakładka nie zależy już od strefy urządzenia');
   assert.equal(Object.values(TABELA).filter((r) => 'sb-zakladka' in r).length, 0, 'zakładka nie ma żadnego wpisu w tabeli różnic');
-  const o = TABELA[klucz('regularna 12 tygodni', 'po północy', 'Europe/Warsaw')];
-  assert.equal(o['zawodnik-odprawa'], o['trener-projekcja']); assert.equal(o['zawodnik-odprawa'], o['trener-alerty'], 'trzy kopie mylą się tak samo');
 });
 
 test('(5) computeFormaSeries (bez zasiewu) różni się na każdej niepustej historii, przy każdym zegarze i strefie', () => {

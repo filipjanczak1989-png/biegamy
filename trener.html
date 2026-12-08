@@ -1838,34 +1838,22 @@ async function _tpProjekcjaTSB(athleteId, workouts) {
     if (!window.formaTRIMP || !workouts || !workouts.length || !athleteId) return null;
     const od = new Date(Date.now() - 90 * 864e5).toISOString();
     const { data: logs } = await sb.from('training_logs').select('logged_at,training_type,duration,feel').eq('athlete_id', athleteId).gte('logged_at', od).not('training_type', 'like', '__badge__%');
-    const dni = {};
-    (logs || []).forEach(l => { const d = String(l.logged_at).slice(0, 10); dni[d] = (dni[d] || 0) + window.formaTRIMP(l); });
-    /* FORMA-SEED v2: seed od ostatniego ciaglego bloku (dziura >21 dni resetuje start), jak sb.js */
-    let _seedT = 0, _blkT = null;
-    { const _sk = Object.keys(dni).sort();
-      if (_sk.length) {
-        let _bs = _sk[0];
-        for (let _i = 1; _i < _sk.length; _i++) { if ((new Date(_sk[_i]) - new Date(_sk[_i-1])) / 864e5 > 21) _bs = _sk[_i]; }
-        /* FORMA-SEED v4: pomin wiodace zerowe dni (odpoczynki, TRIMP=0) na starcie bloku — seed od pierwszego REALNEGO treningu (edge A: Malgorzata CTL27, Filip seed=0) */
-        for (let _i = 0; _i < _sk.length; _i++) { if (_sk[_i] >= _bs && dni[_sk[_i]] > 0) { _bs = _sk[_i]; break; } }
-        _blkT = _bs;
-        const _f = new Date(_bs + 'T12:00:00'); _f.setDate(_f.getDate() + 14);
-        const _cut = _f.toISOString().slice(0, 10); let _ss = 0;
-        let _mxT = 0; _sk.forEach(function(k){ if (k >= _bs && k < _cut) { _ss += dni[k]; if (dni[k] > _mxT) _mxT = dni[k]; } }); _seedT = Math.min(_ss / 14, (_ss - _mxT) / 13 * 2.5 + 20); } }   /* FORMA-SEED v3: clamp outliera (pojedynczy ultra w oknie seeda, np. 289->95) */
-    let ctl = 0, atl = 0;
-    { const _s89 = new Date(Date.now() - 89 * 864e5).toISOString().slice(0, 10);
-      if (_blkT && _blkT <= _s89) { ctl = _seedT; atl = _seedT; } }
-    for (let k = 89; k >= 0; k--) { const ds = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
-      if (_blkT && ds === _blkT) { ctl = _seedT; atl = _seedT; } const t = dni[ds] || 0; ctl += (t - ctl) * (1/42); atl += (t - atl) * (1/7); }
-    const tsbStart = Math.round(ctl - atl);
+    /* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): stan na dziś z JEDNEJ funkcji window.formaSeria („dziś” w czasie warszawskim); własna pętla zdjęta.
+       Tu zostaje wyłącznie PROGNOZA z planu: dni po dziś, od wartości z dziś (zaokrąglonych do dziesiątych, tyle oddaje formaSeria). */
+    const _fsT = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });
+    const _ostT = _fsT.seria[_fsT.seria.length - 1];
+    let ctl = _ostT ? _ostT.ctl : 0, atl = _ostT ? _ostT.atl : 0;
+    const tsbStart = _fsT.tsb;
+    const _dzisT = new Date(window.formaKluczDaty(new Date()) + 'T12:00:00Z').getTime();
+    const _poT = (n) => new Date(_dzisT + n * 864e5).toISOString().slice(0, 10);
     const EFF = window.FORMA_EFFORT_FACTORS || {};
     const planDni = {};
     workouts.forEach(w => { const typ = String(w.workout_type || '').toLowerCase().trim(); const min = w.target_duration_min || w.duration_min || (w.target_distance_km ? w.target_distance_km * 6 : 0); const tr = min * (EFF[typ] !== undefined ? EFF[typ] : 1.5); const d = String(w.date).slice(0, 10); planDni[d] = (planDni[d] || 0) + tr; });
     const daty = workouts.map(w => String(w.date).slice(0, 10)).sort();
-    const dPlan = Math.ceil((new Date(daty[daty.length - 1]).getTime() - Date.now()) / 864e5);
+    const dPlan = Math.round((new Date(daty[daty.length - 1] + 'T12:00:00Z').getTime() - _dzisT) / 864e5);   /* dni kalendarzowe od warszawskiego „dziś” do końca planu */
     if (dPlan < 1) return null;
     const seria = [{ dzien: 0, tsb: tsbStart }];
-    for (let k = 1; k <= dPlan; k++) { const ds = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10); const t = planDni[ds] || 0; ctl += (t - ctl) * (1/42); atl += (t - atl) * (1/7); seria.push({ dzien: k, tsb: Math.round(ctl - atl) }); }
+    for (let k = 1; k <= dPlan; k++) { const ds = _poT(k); const t = planDni[ds] || 0; ctl += (t - ctl) * (1/42); atl += (t - atl) * (1/7); seria.push({ dzien: k, tsb: Math.round(ctl - atl) }); }
     return { tsbStart, tsbKoniec: seria[seria.length - 1].tsb, dni: dPlan, seria };
   } catch (e) { return null; }
 }
@@ -5134,12 +5122,11 @@ async function zaladujPoranek() {
         .gte('date', odW).order('date', { ascending: false });
       (wel || []).forEach(w => { (perW[w.athlete_id] = perW[w.athlete_id] || []).push(w); });
     } catch (e) {}
-    const perA = {}; ids.forEach(i => perA[i] = { dni: {}, last: null, brakFeel: null });
+    const perA = {}; ids.forEach(i => perA[i] = { logi: [], last: null, brakFeel: null });
     const _fr48 = Date.now() - 48 * 3600 * 1000;   /* FEEL-REPORT parytet: swiezy trening z zegarka bez odczuc -> karta swiadomosci */
     (logs || []).forEach(l => {
       const p = perA[l.athlete_id]; if (!p) return;
-      const d = String(l.logged_at).slice(0, 10);
-      p.dni[d] = (p.dni[d] || 0) + window.formaTRIMP(l);
+      p.logi.push(l);
       if (!p.last || l.logged_at > p.last) p.last = l.logged_at;
       if (l.external_source === 'intervals' && (l.feel == null || l.feel === '') && new Date(l.logged_at).getTime() >= _fr48
           && (!p.brakFeel || l.logged_at > p.brakFeel.logged_at)) p.brakFeel = l;
@@ -5147,28 +5134,12 @@ async function zaladujPoranek() {
     const alerty = [];
     (ath || []).forEach(a => {
       const p = perA[a.id]; const sig = [];
-      /* FORMA-SEED v2: per zawodnik — seed od ostatniego ciaglego bloku, jak sb.js */
-      let _seedP = 0, _blkP = null;
-      { const _sk = Object.keys(p.dni).sort();
-        if (_sk.length) {
-          let _bs = _sk[0];
-          for (let _i = 1; _i < _sk.length; _i++) { if ((new Date(_sk[_i]) - new Date(_sk[_i-1])) / 864e5 > 21) _bs = _sk[_i]; }
-          /* FORMA-SEED v4: pomin wiodace zerowe dni (odpoczynki, TRIMP=0) na starcie bloku — seed od pierwszego REALNEGO treningu (edge A: Malgorzata CTL27, Filip seed=0) */
-        for (let _i = 0; _i < _sk.length; _i++) { if (_sk[_i] >= _bs && p.dni[_sk[_i]] > 0) { _bs = _sk[_i]; break; } }
-        _blkP = _bs;
-          const _f = new Date(_bs + 'T12:00:00'); _f.setDate(_f.getDate() + 14);
-          const _cut = _f.toISOString().slice(0, 10); let _ss = 0;
-          let _mxP = 0; _sk.forEach(function(k2){ if (k2 >= _bs && k2 < _cut) { _ss += p.dni[k2]; if (p.dni[k2] > _mxP) _mxP = p.dni[k2]; } }); _seedP = Math.min(_ss / 14, (_ss - _mxP) / 13 * 2.5 + 20); } }   /* FORMA-SEED v3: clamp outliera (pojedynczy ultra w oknie seeda, np. 289->95) */
-      let ctl = 0, atl = 0; const dTR = [];
-      { const _s89 = new Date(Date.now() - 89 * 864e5).toISOString().slice(0, 10);
-        if (_blkP && _blkP <= _s89) { ctl = _seedP; atl = _seedP; } }
-      for (let k = 89; k >= 0; k--) {
-        const ds = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
-        if (_blkP && ds === _blkP) { ctl = _seedP; atl = _seedP; }
-        const t = p.dni[ds] || 0; dTR.push(t);
-        ctl = ctl + (t - ctl) * (1 / 42); atl = atl + (t - atl) * (1 / 7);
-      }
-      const tsb = Math.round(ctl - atl);
+      /* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): forma każdego zawodnika z JEDNEJ funkcji window.formaSeria („dziś” w czasie warszawskim); własna pętla zdjęta.
+         dTR = dzienny TRIMP z ostatnich 90 dni tej samej serii (monotonia, strain). */
+      const _fsP = window.formaSeria(p.logi, { koniec: new Date(), dni: 90 });
+      const _ostP = _fsP.seria[_fsP.seria.length - 1];
+      const ctl = _ostP ? _ostP.ctl : 0, atl = _ostP ? _ostP.atl : 0, dTR = _fsP.seria.slice(-90).map((x) => x.trimp);
+      const tsb = _fsP.tsb;
       const mono7 = w => {
         const sr = w.reduce((x, y) => x + y, 0) / 7;
         if (sr <= 0) return 0;

@@ -33,58 +33,34 @@
  },
  "trzy treningi | po północy | Europe/Warsaw": {
   "sb-stats": "17/25/-8 zamiast 17/21/-4",
-  "zawodnik-odprawa": "17.1/24.7/-8 zamiast 16.7/21.2/-4",
-  "trener-projekcja": "17.1/24.7/-8 zamiast 16.7/21.2/-4",
-  "trener-alerty": "17.1/24.7/-8 zamiast 16.7/21.2/-4",
   "sb-seria": "4.4/15.8/-11 zamiast 16.7/21.2/-4"
  },
  "regularna 12 tygodni | po północy | Europe/Warsaw": {
   "sb-stats": "54/42/12 zamiast 53/36/17",
-  "zawodnik-odprawa": "54.2/42.5/12 zamiast 52.9/36.4/17",
-  "trener-projekcja": "54.2/42.5/12 zamiast 52.9/36.4/17",
-  "trener-alerty": "54.2/42.5/12 zamiast 52.9/36.4/17",
   "sb-seria": "46.8/37.7/9 zamiast 52.9/36.4/17"
  },
  "prawie pełne okno | po północy | Europe/Warsaw": {
   "sb-stats": "63/58/5 zamiast 62/49/12",
-  "zawodnik-odprawa": "63.1/57.7/5 zamiast 61.6/49.4/12",
-  "trener-projekcja": "63.1/57.7/5 zamiast 61.6/49.4/12",
-  "trener-alerty": "63.1/57.7/5 zamiast 61.6/49.4/12",
   "sb-seria": "54.4/50.5/4 zamiast 61.6/49.4/12"
  },
  "dziura ponad 21 dni | po północy | Europe/Warsaw": {
   "sb-stats": "33/27/6 zamiast 32/23/9",
-  "zawodnik-odprawa": "33/26.9/6 zamiast 32.2/23.1/9",
-  "trener-projekcja": "33/26.9/6 zamiast 32.2/23.1/9",
-  "trener-alerty": "33/26.9/6 zamiast 32.2/23.1/9",
   "sb-seria": "19.7/23.3/-4 zamiast 32.2/23.1/9"
  },
  "wiodące odpoczynki | po północy | Europe/Warsaw": {
   "sb-stats": "34/31/2 zamiast 33/27/6",
-  "zawodnik-odprawa": "33.8/31.4/2 zamiast 33/26.9/6",
-  "trener-projekcja": "33.8/31.4/2 zamiast 33/26.9/6",
-  "trener-alerty": "33.8/31.4/2 zamiast 33/26.9/6",
   "sb-seria": "16/26.9/-11 zamiast 33/26.9/6"
  },
  "jedno ultra | po północy | Europe/Warsaw": {
   "sb-stats": "106/45/61 zamiast 104/38/65",
-  "zawodnik-odprawa": "106.3/44.8/61 zamiast 103.7/38.4/65",
-  "trener-projekcja": "106.3/44.8/61 zamiast 103.7/38.4/65",
-  "trener-alerty": "106.3/44.8/61 zamiast 103.7/38.4/65",
   "sb-seria": "45.5/37.9/8 zamiast 103.7/38.4/65"
  },
  "trening dziś | po północy | Europe/Warsaw": {
   "sb-stats": "38/59/-21 zamiast 37/51/-13",
-  "zawodnik-odprawa": "38.2/59/-21 zamiast 37.3/50.6/-13",
-  "trener-projekcja": "38.2/59/-21 zamiast 37.3/50.6/-13",
-  "trener-alerty": "38.2/59/-21 zamiast 37.3/50.6/-13",
   "sb-seria": "29.7/53.7/-24 zamiast 37.3/50.6/-13"
  },
  "treningi po północy | po północy | Europe/Warsaw": {
   "sb-stats": "33/27/6 zamiast 32/23/9",
-  "zawodnik-odprawa": "32.9/26.9/6 zamiast 32.2/23.1/9",
-  "trener-projekcja": "32.9/26.9/6 zamiast 32.2/23.1/9",
-  "trener-alerty": "32.9/26.9/6 zamiast 32.2/23.1/9",
   "sb-seria": "20.1/27.3/-7 zamiast 32.2/23.1/9"
  },
  "trzy treningi | południe | UTC": {
@@ -114,58 +90,34 @@
  },
  "trzy treningi | po północy | UTC": {
   "sb-stats": "17/25/-8 zamiast 17/21/-4",
-  "zawodnik-odprawa": "17.1/24.7/-8 zamiast 16.7/21.2/-4",
-  "trener-projekcja": "17.1/24.7/-8 zamiast 16.7/21.2/-4",
-  "trener-alerty": "17.1/24.7/-8 zamiast 16.7/21.2/-4",
   "sb-seria": "4.5/18.2/-14 zamiast 16.7/21.2/-4"
  },
  "regularna 12 tygodni | po północy | UTC": {
   "sb-stats": "54/42/12 zamiast 53/36/17",
-  "zawodnik-odprawa": "54.2/42.5/12 zamiast 52.9/36.4/17",
-  "trener-projekcja": "54.2/42.5/12 zamiast 52.9/36.4/17",
-  "trener-alerty": "54.2/42.5/12 zamiast 52.9/36.4/17",
   "sb-seria": "47.9/43.5/4 zamiast 52.9/36.4/17"
  },
  "prawie pełne okno | po północy | UTC": {
   "sb-stats": "63/58/5 zamiast 62/49/12",
-  "zawodnik-odprawa": "63.1/57.7/5 zamiast 61.6/49.4/12",
-  "trener-projekcja": "63.1/57.7/5 zamiast 61.6/49.4/12",
-  "trener-alerty": "63.1/57.7/5 zamiast 61.6/49.4/12",
   "sb-seria": "55.9/58.2/-2 zamiast 61.6/49.4/12"
  },
  "dziura ponad 21 dni | po północy | UTC": {
   "sb-stats": "33/27/6 zamiast 32/23/9",
-  "zawodnik-odprawa": "33/26.9/6 zamiast 32.2/23.1/9",
-  "trener-projekcja": "33/26.9/6 zamiast 32.2/23.1/9",
-  "trener-alerty": "33/26.9/6 zamiast 32.2/23.1/9",
   "sb-seria": "20.2/26.9/-7 zamiast 32.2/23.1/9"
  },
  "wiodące odpoczynki | po północy | UTC": {
   "sb-stats": "34/31/2 zamiast 33/27/6",
-  "zawodnik-odprawa": "33.8/31.4/2 zamiast 33/26.9/6",
-  "trener-projekcja": "33.8/31.4/2 zamiast 33/26.9/6",
-  "trener-alerty": "33.8/31.4/2 zamiast 33/26.9/6",
   "sb-seria": "16.3/31/-15 zamiast 33/26.9/6"
  },
  "jedno ultra | po północy | UTC": {
   "sb-stats": "106/45/61 zamiast 104/38/65",
-  "zawodnik-odprawa": "106.3/44.8/61 zamiast 103.7/38.4/65",
-  "trener-projekcja": "106.3/44.8/61 zamiast 103.7/38.4/65",
-  "trener-alerty": "106.3/44.8/61 zamiast 103.7/38.4/65",
   "sb-seria": "46.6/43.7/3 zamiast 103.7/38.4/65"
  },
  "trening dziś | po północy | UTC": {
   "sb-stats": "38/59/-21 zamiast 37/51/-13",
-  "zawodnik-odprawa": "38.2/59/-21 zamiast 37.3/50.6/-13",
-  "trener-projekcja": "38.2/59/-21 zamiast 37.3/50.6/-13",
-  "trener-alerty": "38.2/59/-21 zamiast 37.3/50.6/-13",
   "sb-seria": "30.2/57.3/-27 zamiast 37.3/50.6/-13"
  },
  "treningi po północy | po północy | UTC": {
   "sb-stats": "33/27/6 zamiast 32/23/9",
-  "zawodnik-odprawa": "32.9/26.9/6 zamiast 32.2/23.1/9",
-  "trener-projekcja": "32.9/26.9/6 zamiast 32.2/23.1/9",
-  "trener-alerty": "32.9/26.9/6 zamiast 32.2/23.1/9",
   "sb-seria": "20.1/27.3/-7 zamiast 32.2/23.1/9"
  }
 }

@@ -86,7 +86,7 @@ test('(3) wynik nie zależy od strefy urządzenia (stare pętle zależały: pomi
   assert.equal(wyniki[0], JSON.stringify(probki.map(([l, o]) => W.formaSeria(l, o))));
 });
 
-test('(4) nową funkcję woła tylko renderFormaForAthlete w sb.js (od blizny 543); pozostałe pętle zostają', () => {
+test('(4) nową funkcję wołają: renderFormaForAthlete w sb.js (543) oraz odprawa, projekcja i alerty trenera (544); pętle compare.html zostają', () => {
   const pliki = fs.readdirSync(KORZEN).filter((f) => /\.(html|js)$/.test(f))
     .concat(fs.readdirSync(path.join(KORZEN, 'js')).filter((f) => /\.(js|mjs)$/.test(f)).map((f) => 'js/' + f));
   assert.ok(pliki.includes(SB) && pliki.includes('zawodnik.html') && pliki.includes('trener.html') && pliki.includes('compare.html') && pliki.length >= 30, 'przeszukano ' + pliki.length);
@@ -95,8 +95,15 @@ test('(4) nową funkcję woła tylko renderFormaForAthlete w sb.js (od blizny 54
     const t = czytaj(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
     for (const m of t.matchAll(/formaSeria|formaKluczDaty/g)) trafienia.push(p + ': ' + t.slice(Math.max(0, m.index - 22), m.index + 26).replace(/\s+/g, ' '));
   }
-  assert.deepEqual(trafienia.map((x) => x.split(':')[0]).filter((p) => p !== SB), [], 'nowa funkcja użyta poza sb.js: ' + trafienia.join(' | '));
-  assert.equal(trafienia.length, 5, trafienia.join(' | '));
+  assert.deepEqual(trafienia.map((x) => x.split(':')[0]).filter((p) => p !== SB), ['trener.html', 'trener.html', 'trener.html', 'zawodnik.html'], 'nowa funkcja użyta w nieznanym miejscu: ' + trafienia.join(' | '));
+  assert.equal(trafienia.length, 9, trafienia.join(' | '));
+  {
+    const z = czytaj('zawodnik.html'), tr = czytaj('trener.html');
+    assert.equal(z.split('const _fsO = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });').length, 2, 'odprawa');
+    assert.equal(tr.split('const _fsT = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });').length, 2, 'projekcja');
+    assert.equal(tr.split('const _fsP = window.formaSeria(p.logi, { koniec: new Date(), dni: 90 });').length, 2, 'alerty');
+    for (const stare of ['_seedO', '_blkO', '_seedT', '_blkT', '_seedP', '_blkP', '(1 / 42)', '(1/7)']) assert.ok(!(z + tr).replace(/ctl \+= \(t - ctl\) \* \(1\/42\); atl \+= \(t - atl\) \* \(1\/7\); seria\.push/, '').includes(stare), 'została część własnej pętli: ' + stare);
+  }
   {
     const s = czytaj(SB), a = s.indexOf('\n  window.renderFormaForAthlete = async function('), cialo = s.slice(a, s.indexOf('\n  };\n', a));
     assert.equal(cialo.split('window.formaSeria(logs || [], { koniec: today, dni: 90 })').length, 2, 'zakładka bierze historię formy z formaSeria');

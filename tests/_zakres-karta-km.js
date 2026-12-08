@@ -12,6 +12,8 @@ function zakresyFormy() {
   const para = (a, b) => { if (a > 0 && b > a) out.push([a, b - 1]); };
   para(nr('/* FORMA-B (blizna-543): karta Kilometry bierze'), nr('/* ═══ PORANNA ODPRAWA: werdykt dnia zawodnika'));
   para(nr('<div id="section-forma"'), nr('(function resolveDataIc(){'));
+  /* blizna-544: odprawa liczy formę przez window.formaSeria (sześć linii w miejscu dawnej pętli); treść sprawdza tests/blizna-544-forma-odprawa-trener.test.js */
+  para(nr('    /* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): forma z JEDNEJ funkcji'), nr('    const tsb = _fsO.tsb;') + 1);
   return out;
 }
 
