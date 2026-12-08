@@ -117,7 +117,8 @@ test('(7) zakres: MODUL_V przeliczony (nowy skrót modułu w zawodnik.html i w a
     assert.ok(fs.readFileSync(path.join(kat, 'zawodnik.html'), 'utf8').includes("MODUL_V = '" + V + "'"), 'artefakt ładuje js/dzis-nowy.mjs?v=<ten sam skrót>');
     assert.ok(fs.readFileSync(path.join(kat, 'kalendarz.html'), 'utf8').includes('js/dzis-nowy.mjs?v=' + V), 'kalendarz w artefakcie: ten sam skrót');
   } finally { fs.rmSync(kat, { recursive: true, force: true }); }
-  if (maMain) assert.equal(git('diff', '--name-only', 'origin/main', '--', 'sw.js').stdout.trim(), '', 'sw.js nietknięty');   /* migracje celowo nie są tu liczone: różnica względem main zależy od gałęzi, a nie od treści (blizna-508) */
+  const bezKlikuPush = (t) => String(t).replace(/\r\n/g, '\n').replace(/const CACHE_VERSION = '[^']*';/, '').replace(/\/\/ Klik w powiadomienie[\s\S]*?\/\/ ─── MESSAGE CHANNEL/, '');   /* blizna-522: obsługa kliknięcia w push to osobny zakres; reszta sw.js (precache, fetch) porównywana znak w znak */
+  if (maMain) assert.equal(bezKlikuPush(fs.readFileSync(path.join(KORZEN, 'sw.js'), 'utf8')), bezKlikuPush(git('show', 'origin/main:sw.js').stdout), 'sw.js nietknięty poza kliknięciem w push');   /* migracje celowo nie są tu liczone: różnica względem main zależy od gałęzi, a nie od treści (blizna-508) */
   const sam = fs.readFileSync(__filename, 'utf8').replace(/[a-z0-9._-]+@[a-z0-9.-]+/gi, 'X');
   assert.doesNotMatch(sam, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
 });

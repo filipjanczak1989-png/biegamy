@@ -528,6 +528,19 @@ self.addEventListener('push', (event) => {
 //   - Jeśli karta jest zamknięta → openWindow z deep-linkiem
 //     (handler URL params w zawodnik.html zajmie się resztą)
 // ════════════════════════════════════════════════════════════════════
+/* blizna-522: adres wpisu z powiadomienia wpis_komentarz tylko wtedy, gdy to nasza domena, ścieżka /zawodnik.html, tab=social i wpis w postaci uuid;
+   inaczej null i klik idzie starą drogą. Inne typy powiadomień bez zmian. */
+function adresWpisuZPowiadomienia(typ, adres) {
+  if (typ !== 'wpis_komentarz' || typeof adres !== 'string') return null;
+  try {
+    const u = new URL(adres, self.location.origin);
+    const id = u.searchParams.get('wpis') || '';
+    if (u.origin !== self.location.origin || u.pathname !== '/zawodnik.html' || u.searchParams.get('tab') !== 'social') return null;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+    return u.origin + '/zawodnik.html?tab=social&wpis=' + id.toLowerCase();
+  } catch (e) { return null; }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
@@ -539,6 +552,7 @@ self.addEventListener('notificationclick', (event) => {
   // Wyciągnij ścieżkę i query do oddzielnych zmiennych — przyda się
   // przy decyzji "czy ta sama strona już jest otwarta"
   const targetPath = targetUrl.split('?')[0];
+  const wpisUrl = adresWpisuZPowiadomienia(notifType, targetUrl);
 
   event.waitUntil((async () => {
     const allClients = await clients.matchAll({
@@ -548,7 +562,8 @@ self.addEventListener('notificationclick', (event) => {
 
     // Szukamy otwartej karty z BiegaMy (origin match)
     const myOrigin = self.location.origin;
-    const matched = allClients.find((c) => {
+    const naZawodniku = (c) => { try { const u = new URL(c.url); return u.origin === myOrigin && u.pathname === '/zawodnik.html'; } catch (e) { return false; } };
+    const matched = (wpisUrl && allClients.find(naZawodniku)) || allClients.find((c) => {
       try {
         const u = new URL(c.url);
         return u.origin === myOrigin;
@@ -556,6 +571,16 @@ self.addEventListener('notificationclick', (event) => {
         return false;
       }
     });
+
+    /* blizna-522: komentarz pod wpisem, a otwarta karta to inna strona niż zawodnik.html (profil, kalendarz…): tylko zawodnik.html i trener.html słuchają
+       PUSH_NOTIFICATION_CLICK, więc sam focus gubił ?wpis=. Wtedy focus + navigate na sprawdzony adres; navigate odrzucone (karta niekontrolowana) = nowe okno. */
+    if (matched && wpisUrl && !naZawodniku(matched)) {
+      try { await matched.focus(); } catch (e) {}
+      let poszlo = false;
+      if ('navigate' in matched) { try { poszlo = !!(await matched.navigate(wpisUrl)); } catch (e) { poszlo = false; } }
+      if (!poszlo && clients.openWindow) await clients.openWindow(wpisUrl);
+      return;
+    }
 
     if (matched) {
       // Karta otwarta — fokusuj i wyślij postMessage

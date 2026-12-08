@@ -6953,6 +6953,7 @@ async function initAuth() {
     // Poczekaj chwilę (OAuth callback lub email confirmation może być w toku)
     await new Promise(r => setTimeout(r, 1200));
     const { data: { session: s2 } } = await sb.auth.getSession();
+    if (!s2) { try { var wpisId = new URLSearchParams(location.search).get('wpis'); if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(wpisId || '')) sessionStorage.setItem('bm_po_logowaniu_wpis', JSON.stringify({ wpis: wpisId.toLowerCase(), do: Date.now() + 30 * 60000 })); } catch (e) {} }   /* blizna-522: wpisId z linku powiadomienia przeżywa logowanie (index.html celZawodnika, jeden raz, 30 min) */
     if (!s2) { window.location.href = 'index.html'; return; }
     // Kontynuuj z s2 jako sesją
     const user2 = s2.user;

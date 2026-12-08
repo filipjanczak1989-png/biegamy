@@ -945,6 +945,16 @@ async function logoutSession() {
    (formularz sponsora na Dziś otwiera się sam). Hash zostaje tylko dla zawodnika; trener idzie jak dotąd. */
 function celZawodnika(onboarding) {
   const sponsor = location.hash === '#sponsor';
+  /* blizna-522: link z powiadomienia o komentarzu (zawodnik.html?tab=social&wpis=<uuid>) bez sesji szedł na logowanie, a po nim na Dziś. zawodnik.html
+     zapisuje id wpisu w sessionStorage; tu jest zdejmowany zawsze (jeden użytek), przyjęty tylko jako uuid przed upływem 30 min i nie przy rejestracji. */
+  let wpis = null;
+  try {
+    const surowy = sessionStorage.getItem('bm_po_logowaniu_wpis');
+    sessionStorage.removeItem('bm_po_logowaniu_wpis');
+    const z = JSON.parse(surowy || 'null');
+    if (z && typeof z.wpis === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(z.wpis) && Number(z.do) > Date.now()) wpis = z.wpis.toLowerCase();
+  } catch (e) { wpis = null; }
+  if (wpis && !onboarding) return 'zawodnik.html?tab=social&wpis=' + wpis + (sponsor ? '#sponsor' : '');
   return 'zawodnik.html' + (onboarding ? '?onboarding=1' : '') + (sponsor ? '#sponsor' : '');
 }
 /* 23.11 (blizna-342): przekierowanie zalogowanego przez location.replace — strona startowa nie zostaje w historii. Z location.href wstecz z Dziś

@@ -123,7 +123,8 @@ test('(7) zakres: zawodnik.html, sw.js i migracje nietknięte (test 336), bez UU
   const git = (...a) => spawnSync('git', a, { cwd: KORZEN, encoding: 'utf8' });
   if (git('rev-parse', '--verify', '-q', 'origin/main').status === 0) {
     const g = (...a) => git('diff', '-U0', 'origin/main', '--', ...a).stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">|^\+.*(wpis_komentarz|wpisId)|^-\s+(comment: 'comment', log_comment: 'log_comment',$|var emojiFallback = \{)/.test(l)).join('\n');   // MODUL_V i SPOL_V: skróty modułów przeliczane przy zmianie dzis-nowy.mjs i spolecznosc-nowa.mjs
-    assert.equal(g('zawodnik.html'), ''); assert.equal(g('sw.js'), '');   /* migracji tu nie liczymy: różnica względem main zależy od gałęzi (blizna-508); treść migracji sprawdza niżej */
+    const bezKlikuPush = (t) => String(t).replace(/\r\n/g, '\n').replace(/const CACHE_VERSION = '[^']*';/, '').replace(/\/\/ Klik w powiadomienie[\s\S]*?\/\/ ─── MESSAGE CHANNEL/, '');   /* blizna-522: obsługa kliknięcia w push to osobny zakres; reszta sw.js (precache, fetch) porównywana znak w znak */
+    assert.equal(g('zawodnik.html'), ''); assert.equal(bezKlikuPush(fs.readFileSync(path.join(KORZEN, 'sw.js'), 'utf8')), bezKlikuPush(git('show', 'origin/main:sw.js').stdout), 'sw.js nietknięty poza kliknięciem w push');   /* migracji tu nie liczymy: różnica względem main zależy od gałęzi (blizna-508); treść migracji sprawdza niżej */
   }
   const MIG = path.join(KORZEN, 'supabase/migrations');
   assert.ok(fs.readdirSync(MIG).some((f) => /okladka_scena/.test(f)), 'migracja okładki (502) jest w repo'); assert.ok(!fs.readdirSync(MIG).some((f) => /blizna-504|504_/.test(f) || /blizna-504/.test(fs.readFileSync(path.join(MIG, f), 'utf8'))), 'ta paczka nie dodaje migracji');

@@ -280,8 +280,8 @@ test('(19) dzwonek w zawodnik.html: typ wpis_komentarz otwiera adres tablicy z u
   assert.ok(ZAW.includes("startSekcja") && ZAW.includes(".get('tab')"), 'parametr tab=social obsługiwany od 483');
 });
 
-test('(20) push: sw.js otwiera adres z danych pusha i zostaje bez zmian (adres pusha to zakres H1)', () => {
-  assert.ok(SW.includes("const targetUrl = data.url || '/zawodnik.html';")); assert.ok(SW.includes('clients.openWindow(targetUrl)')); assert.equal(SW.includes('wpis_komentarz'), false, 'sw.js bez zmian');
+test('(20) push: sw.js otwiera adres z danych pusha; wpis_komentarz tylko przez sprawdzony adres z blizny 522', () => {
+  assert.ok(SW.includes("const targetUrl = data.url || '/zawodnik.html';")); assert.ok(SW.includes('clients.openWindow(targetUrl)')); assert.deepEqual(SW.match(/'wpis_komentarz'/g), ["'wpis_komentarz'"], 'jedno miejsce: adresWpisuZPowiadomienia (blizna-522)');
 });
 
 test('(21) profil.html, zakładka Wpisy: „Komentarze: N” obok wpisu, dotknięcie otwiera tablicę z wpisem, bez interfejsu komentarzy; ukryty wpis i zły id bez przycisku', () => {
