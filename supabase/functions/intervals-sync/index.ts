@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
        dostawal po podlaczeniu zegarka komplet duplikatow. Zmierzone: piec osob
        ma dni z obydwoma zrodlami, jedna z nich 62 dni od kwietnia. */
     const { data: reczne } = await svc.from('training_logs')
-      .select('id, logged_at, distance_km, training_type, external_id, source')
+      .select('id, logged_at, distance_km, training_type, duration, external_id, external_source, source')
       .eq('athlete_id', athlete_id)
       .gte('logged_at', oldest).lte('logged_at', newest + 'T23:59:59');
     const recznePoDacie = new Map<string, any[]>();
@@ -217,7 +217,7 @@ Deno.serve(async (req) => {
       const kandydaci = (recznePoDacie.get(dateKey) || [])
         .filter((k: any) => !zajeteCele.has(k.id));
       const d = rozstrzygnijKolizje(
-        { distance_km: r.distance_km, isRun: r.pace != null },
+        { distance_km: r.distance_km, isRun: r.pace != null, duration: r.duration },   // blizna-541: czas potwierdza, że to ten sam trening
         kandydaci);
       const cel = d && d.akcja === 'wzbogac' ? String(d.cel || '') : '';
       if (cel) {

@@ -43,7 +43,10 @@ test('intervals-sync / webhook: wydmuszki osobno przed filtrem ogryzków, nigdy 
   const w = czytaj('supabase/functions/intervals-webhook/index.ts');
   assert.match(w, /const wydmuszka = czyWydmuszka\(a\);/); assert.match(w, /if \(!wydmuszka && _sec < 60 && _m < 300\) \{ skipped\+\+; continue; \}/);
   assert.match(w, /const row = wydmuszka \? wierszWydmuszki\(a, ath\.id, typeForActivity\(a, plan\?\.type \?\? null\), rawActivityType\(a\)\) : mapActivity\(/);
-  assert.doesNotMatch(w, /training_logs'\)\s*\.(delete|update)/, 'webhook tylko wstawia');
+  assert.doesNotMatch(w, /training_logs'\)\s*\.delete/, 'webhook nie kasuje');
+  /* 8.12.2026 (blizna-541): jedyny UPDATE w webhooku to wzbogacenie wpisu człowieka telemetrią (ta sama reguła co w sync). */
+  assert.deepEqual([...w.matchAll(/from\('training_logs'\)\.update\(([^)]*)\)/g)].map((m) => m[1]), ['wzb'], 'jedyny UPDATE logów w webhooku = wzbogacenie');
+  assert.match(w, /if \(!wydmuszka\) \{\n\s+const t0 = Date\.parse/, 'wydmuszki nigdy nie wzbogacają wpisu człowieka');
   for (const ef of ['intervals-status', 'intervals-oauth', 'intervals-push', 'intervals-activity-detail', 'intervals-hr-aggregate']) {
     const p = path.join(KORZEN, 'supabase/functions', ef, 'index.ts'); if (!fs.existsSync(p)) continue;
     assert.doesNotMatch(fs.readFileSync(p, 'utf8'), /training_logs["']\)\s*\.(delete|update|upsert)/, ef + ': nie rusza logów');

@@ -28,11 +28,38 @@
        siebie (u Natalii 15.08 dwie aktywności dzieli 1,5 godziny, ale
        u kogoś na siłowni odstęp bywa minutowy). */
 
-/* Tolerancja dystansu. ⚠️ OSĄD, NIE POMIAR — 5% wybrane jako „mieści się błąd
-   GPS i zaokrąglenie ręcznego wpisu, nie mieści się inny trening".
-   DO ZMIERZENIA: 62 dni Damiana Bolewskiego z obydwoma źródłami to gotowa
-   próbka rozkładu różnic; policzyć przed utrwaleniem progu. */
-export const TOLERANCJA_DYSTANSU = 0.05;
+/* REGUŁA OD 8.12.2026 (blizna-541, decyzja Filipa po raporcie dubli, blizna-534). Dopasowanie TYLKO jednoznaczne:
+   ten sam dzień w Warszawie (wybiera wołający), ta sama klasa (bieg / nie-bieg), dystans równy co do 0,1 km, OBA czasy
+   podane i zgodne (różnica ≤ max(2 min, 10 %), ta sama tolerancja co w raporcie dubli) i DOKŁADNIE JEDEN taki wpis
+   człowieka. Do 8.12 wystarczał dystans w 5 % bez czasu, ale reguła i tak nie działała: odrzucała każdy wpis z
+   `external_id`, a od warstwy D (klucz formularza, external_source='app') ma go każdy wpis z aplikacji, ręczny i OCR;
+   do tego intervals-webhook w ogóle jej nie wołał. Raport dubli 8.12: 99 ze 100 par zegarek + człowiek to import PO
+   wpisie człowieka. Przy KAŻDEJ wątpliwości (brak czasu, czas różny, dwóch podobnych, wpis już w parze z zegarkiem)
+   import idzie osobno jak dotąd. */
+export const TOLERANCJA_CZASU_S = 120;
+export const TOLERANCJA_CZASU_UDZIAL = 0.1;
+
+/* Czas m:ss albo h:mm:ss na sekundy; inny zapis = null (ta sama reguła co forma_czas_s w bazie, migracja 20261258). */
+export function czasS(txt) {
+  const s = String(txt == null ? '' : txt).trim();
+  if (!/^[0-9]+:[0-9]{2}(:[0-9]{2})?$/.test(s)) return null;
+  const c = s.split(':').map(Number);
+  return c.length === 3 ? c[0] * 3600 + c[1] * 60 + c[2] : c[0] * 60 + c[1];
+}
+
+export function czasZgodny(a, b) {
+  const x = czasS(a), y = czasS(b);
+  if (x == null || y == null || x <= 0 || y <= 0) return false;
+  return Math.abs(x - y) <= Math.max(TOLERANCJA_CZASU_S, TOLERANCJA_CZASU_UDZIAL * Math.max(x, y));
+}
+
+/* Dystans co do 0,1 km jako liczba całkowita setek metrów — bez porównywania ułamków dziesiętnych. */
+export function km01(x) {
+  const n = Number(x);
+  return n > 0 ? Math.round(n * 10) : null;
+}
+
+const zZegarka = (k) => String(k.source || '') === 'intervals' || String(k.external_source || '') === 'intervals';
 
 /* 07.10.2026: lista biegowa NIE jest już kopią — idzie z reguly-treningow.mjs (jedyna kopia
    po stronie Deno, porównywana z sb.js przez tools/bramka-reguly.js). Do tego dnia była tu
@@ -49,8 +76,9 @@ export function jestBiegiem(typ) {
 }
 
 /**
- * @param akt        {{ distance_km:number|null, isRun:boolean }} aktywność z zegarka
- * @param kandydaci  wpisy zawodnika z TEJ SAMEJ doby lokalnej, dowolnego źródła
+ * @param akt        {{ distance_km:number|null, isRun:boolean, duration:string|null }} aktywność z zegarka
+ * @param kandydaci  wpisy zawodnika z TEJ SAMEJ doby warszawskiej, dowolnego źródła (także z zegarka: po nich
+ *                   rozpoznajemy wpis człowieka, który już ma parę z zegarka — starych par nie ruszamy)
  * @returns {{akcja:'wzbogac'|'wstaw', cel?:string, powod:string}}
  */
 export function rozstrzygnijKolizje(akt, kandydaci) {
@@ -61,30 +89,27 @@ export function rozstrzygnijKolizje(akt, kandydaci) {
      a jednego dnia mieści się kilka takich jednostek. */
   const km = Number(akt && akt.distance_km);
   if (!(km > 0)) return { akcja: 'wstaw', powod: 'brak_dystansu' };
+  /* Bez czasu z zegarka nie ma czym potwierdzić, że to ten sam trening. */
+  if (czasS(akt && akt.duration) == null) return { akcja: 'wstaw', powod: 'brak_czasu' };
 
-  const pasujace = lista.filter(k => {
-    /* Wpis już wzbogacony ma external_id — drugi raz go nie ruszamy, bo
-       to znaczy, że jakaś aktywność już się z nim zrosła. */
-    if (k.external_id) return false;
-    /* Wiersze pochodzące z importu pomijamy: dedup po external_id robi to
-       piętro wyżej, a tutaj szukamy WYŁĄCZNIE pracy człowieka. */
-    if (String(k.source || '') === 'intervals') return false;
-    /* Klasa aktywności musi się zgadzać — patrz komentarz przy RUN_TYPES. */
-    if (jestBiegiem(k.training_type) !== !!(akt && akt.isRun)) return false;
-    const kkm = Number(k.distance_km);
-    if (!(kkm > 0)) return false;
-    return Math.abs(kkm - km) / km <= TOLERANCJA_DYSTANSU;
-  });
-
-  if (pasujace.length === 1) {
-    return { akcja: 'wzbogac', cel: pasujace[0].id, powod: 'jednoznaczna' };
+  const bieg = !!(akt && akt.isRun), dz = km01(km);
+  const tenSamRodzaj = (k) => jestBiegiem(k.training_type) === bieg && km01(k.distance_km) === dz;
+  /* Wpisy człowieka tej samej klasy i dystansu, jeszcze bez zegarka. Wpis już wzbogacony ma
+     external_source='intervals' (nie: dowolny external_id, bo wpisy z aplikacji mają tam klucz formularza). */
+  const podobne = lista.filter((k) => !zZegarka(k) && tenSamRodzaj(k));
+  if (!podobne.length) return { akcja: 'wstaw', powod: 'brak_dopasowania' };
+  /* ⚠️ WIĘCEJ NIŻ JEDEN PODOBNY = NIEJEDNOZNACZNIE, nawet gdy tylko jeden ma zgodny czas: dwa wpisy o tym samym
+     dystansie tego samego dnia to albo dwa realne wyjścia, albo podwójny zapis — a tego stąd nie widać. */
+  if (podobne.length > 1) return { akcja: 'wstaw', powod: 'wielu_kandydatow' };
+  const k = podobne[0];
+  /* Stara para: tego dnia jest już wiersz z zegarka zgodny z tym wpisem. Nowa aktywność nie jest wtedy jego
+     brakującą połową; wpisu nie ruszamy (decyzja Filipa 8.12: istniejących par nie dotykamy). */
+  if (lista.some((z) => zZegarka(z) && z !== k && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration))) {
+    return { akcja: 'wstaw', powod: 'wpis_ma_juz_pare' };
   }
-  /* ⚠️ WIĘCEJ NIŻ JEDEN PASUJĄCY = NIEJEDNOZNACZNIE, mimo że kuszące byłoby
-     wziąć „najbliższy". Dwa wpisy ręczne o zbliżonym dystansie tego samego dnia
-     to albo dwa realne wyjścia, albo podwójny zapis — a tego stąd nie widać.
-     Wybór najbliższego zlałby import z przypadkowym z nich. */
-  if (pasujace.length > 1) return { akcja: 'wstaw', powod: 'wielu_kandydatow' };
-  return { akcja: 'wstaw', powod: 'brak_dopasowania' };
+  if (czasS(k.duration) == null) return { akcja: 'wstaw', powod: 'brak_czasu_wpisu' };
+  if (!czasZgodny(akt.duration, k.duration)) return { akcja: 'wstaw', powod: 'czas_rozny' };
+  return { akcja: 'wzbogac', cel: k.id, powod: 'jednoznaczna' };
 }
 
 /* Pola, które import WOLNO dopisać do wpisu ręcznego. Świadomie NIE MA tu

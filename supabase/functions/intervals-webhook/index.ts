@@ -20,7 +20,8 @@ import { czyWydmuszka, wierszWydmuszki } from '../_shared/wydmuszka.mjs';   // p
 import { RUN_ACT, typeForActivity, rawActivityType, strumienieAktywnosci, trenazerAktywnosci } from '../_shared/typ-aktywnosci.mjs';
 import { trasyWlaczone, zapiszTrase, naglowekIntervals } from '../_shared/trasa-ksztalt.mjs';
 import { isRunType } from '../_shared/reguly-treningow.mjs';
-import { domknijPlanyPoImporcie } from '../_shared/domknij-plan.mjs';
+import { domknijPlanyPoImporcie, kluczDnia } from '../_shared/domknij-plan.mjs';
+import { rozstrzygnijKolizje, zbudujWzbogacenie } from '../_shared/kolizja-importu.mjs';   // blizna-541: ta sama reguła co intervals-sync
 import { chwilaStartu } from '../_shared/chwila-startu.mjs';
 import { sekretWebhookaOk } from '../_shared/sekret-webhooka.mjs';   // 12.11: jedna czysta funkcja, testowana w Node
 function secToClock(sec: number): string {
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
 
   const svc = createClient(SB_URL, SVCKEY);   // default OK dla legacy i sb_secret; NIE dodawać Authorization:'' — łamie legacy (42501)
   const events = Array.isArray(body.events) ? body.events : [];
-  let imported = 0, dup = 0, skipped = 0, unmatched = 0, domkniete = 0;
+  let imported = 0, dup = 0, skipped = 0, unmatched = 0, domkniete = 0, wzbogacone = 0;
   let ostatniAth: string | null = null;   // 3.11: `ath` jest stałą pętli — hak wyprawy niżej czytał ją spoza pętli (ReferenceError przy imported > 0)
 
   for (const ev of events) {
@@ -132,6 +133,34 @@ Deno.serve(async (req) => {
       .select('type').eq('athlete_id', ath.id).eq('date', dateKey).maybeSingle();
     const row = wydmuszka ? wierszWydmuszki(a, ath.id, typeForActivity(a, plan?.type ?? null), rawActivityType(a)) : mapActivity(a, ath.id, plan?.type ?? null);
 
+    // ── 4b) KOLIZJA Z WPISEM CZŁOWIEKA (blizna-541, 8.12.2026) — reguła w ../_shared/kolizja-importu.mjs, ta sama co w sync.
+    //    Do 8.12 webhook jej nie wołał: trening wpisany ręcznie albo z OCR, a potem przysłany z zegarka, wpadał drugi raz.
+    //    Jednoznaczne dopasowanie → UPDATE wpisu człowieka TYLKO telemetrią (km, typ, czas, komentarz, samopoczucie zostają),
+    //    przy każdej wątpliwości albo błędzie odczytu → zwykły insert jak dotąd. Wydmuszki nigdy nie wzbogacają.
+    //    Ponowne doręczenie tego samego eventu: wzbogacony wpis ma już external_source/external_id tej aktywności,
+    //    więc reguła go pomija, a insert niżej kończy się 23505 → dup (idempotentnie).
+    if (!wydmuszka) {
+      const t0 = Date.parse(String((row as any).logged_at || ''));
+      if (Number.isFinite(t0)) {
+        const dzien = kluczDnia((row as any).logged_at);
+        const { data: dnia, error: eDnia } = await svc.from('training_logs')
+          .select('id, logged_at, distance_km, training_type, duration, external_id, external_source, source')
+          .eq('athlete_id', ath.id)
+          .gte('logged_at', new Date(t0 - 36 * 3600e3).toISOString()).lte('logged_at', new Date(t0 + 36 * 3600e3).toISOString());
+        if (!eDnia) {
+          const kandydaci = (dnia || []).filter((k: any) => kluczDnia(k.logged_at) === dzien);
+          const d = rozstrzygnijKolizje({ distance_km: (row as any).distance_km, isRun: (row as any).pace != null, duration: (row as any).duration }, kandydaci);
+          if (d.akcja === 'wzbogac' && d.cel) {
+            const wzb = zbudujWzbogacenie(row as any);
+            const { data: zm, error: eW } = await svc.from('training_logs').update(wzb).eq('id', d.cel).eq('athlete_id', ath.id).select('id');
+            if (!eW && zm && zm.length === 1) { wzbogacone++; continue; }   // 0 wierszy (wpis zniknął w międzyczasie) → insert niżej, import nie ginie
+            if (eW && eW.code === '23505') { dup++; continue; }
+            console.error('intervals-webhook wzbogacenie', rawId, eW ? eW.message : '0 wierszy');   // nie wyszło → zwykły insert niżej
+          }
+        }
+      }
+    }
+
     // ── 5) IDEMPOTENCJA — insert + catch 23505 (unique training_logs_external_uniq) ──
     // ⚠️ NIE upsert onConflict: indeks jest PARTIAL (WHERE external_source/external_id NOT NULL),
     //    supabase-js nie dopisze predykatu → ON CONFLICT nie znajdzie arbitra. Catch 23505 jest odporny.
@@ -174,5 +203,5 @@ Deno.serve(async (req) => {
     } catch (e) { console.error('intervals-webhook wyprawa', (e as Error)?.message); }
   }
   // ── 6) ZAWSZE 200 przy poprawnym secret (miss/skip/dup też) — inaczej intervals retry-uje w kółko ──
-  return J(200, { ok: true, imported, dup, skipped, unmatched, domkniete });
+  return J(200, { ok: true, imported, dup, skipped, unmatched, domkniete, wzbogacone });
 });

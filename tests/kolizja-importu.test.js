@@ -24,9 +24,10 @@ test.before(async () => {
   M = await import('../supabase/functions/_shared/kolizja-importu.mjs');
 });
 
-const bieg = (km) => ({ distance_km: km, isRun: true });
-const reczny = (id, km, typ) => ({
-  id, distance_km: km, training_type: typ || 'Spokojny',
+/* 8.12.2026 (blizna-541): reguła wymaga też zgodnego czasu, więc obie strony mają domyślnie ten sam czas 50:00. */
+const bieg = (km, czas) => ({ distance_km: km, isRun: true, duration: czas === undefined ? '50:00' : czas });
+const reczny = (id, km, typ, czas) => ({
+  id, distance_km: km, training_type: typ || 'Spokojny', duration: czas === undefined ? '50:00' : czas,
   external_id: null, source: 'ocr'
 });
 
@@ -38,9 +39,9 @@ test('ŚCIEŻKA 1 — kolizja jednoznaczna → wzbogacenie', async (t) => {
     assert.strictEqual(d.cel, 'A');
   });
 
-  await t.test('różnica na granicy tolerancji (5%) nadal scala', () => {
+  await t.test('od 8.12 dystans co do 0,1 km: 5 % różnicy (10,0 vs 9,5) już NIE scala', () => {
     const d = M.rozstrzygnijKolizje(bieg(10.0), [reczny('A', 9.5)]);
-    assert.strictEqual(d.akcja, 'wzbogac');
+    assert.strictEqual(d.akcja, 'wstaw');
   });
 
   await t.test('wzbogacenie NIE dotyka wkładu człowieka', () => {
@@ -61,14 +62,15 @@ test('ŚCIEŻKA 1 — kolizja jednoznaczna → wzbogacenie', async (t) => {
 
 test('ŚCIEŻKA 2 — dwa wpisy ręczne tego samego dnia → import obok', async (t) => {
   await t.test('⚠️ dwa pasujące → NIE zgadujemy, który', () => {
-    const d = M.rozstrzygnijKolizje(bieg(10.0), [reczny('A', 10.0), reczny('B', 9.9)]);
+    const d = M.rozstrzygnijKolizje(bieg(10.0), [reczny('A', 10.0), reczny('B', 10.04)]);
     assert.strictEqual(d.akcja, 'wstaw');
     assert.strictEqual(d.powod, 'wielu_kandydatow');
   });
 
-  await t.test('…nawet gdy jeden jest „bliższy" — najbliższy to zgadywanie', () => {
-    const d = M.rozstrzygnijKolizje(bieg(10.0), [reczny('A', 10.0), reczny('B', 10.2)]);
+  await t.test('…nawet gdy tylko jeden ma zgodny czas — to zgadywanie', () => {
+    const d = M.rozstrzygnijKolizje(bieg(10.0), [reczny('A', 10.0), reczny('B', 10.0, null, '1:10:00')]);
     assert.strictEqual(d.akcja, 'wstaw');
+    assert.strictEqual(d.powod, 'wielu_kandydatow');
   });
 
   /* ⚠️ ROZSTRZYGNIĘCIE, KTÓRE TRZEBA ZNAĆ: „dwa wpisy tego samego dnia" nie
@@ -112,9 +114,14 @@ test('BARIERY, bez których reguła szkodzi', async (t) => {
     assert.strictEqual(d.powod, 'brak_dystansu');
   });
 
-  await t.test('wpis już wzbogacony nie jest ruszany drugi raz', () => {
-    const k = reczny('A', 10.0); k.external_id = 'i123';
+  await t.test('wpis już wzbogacony (external_source=intervals) nie jest ruszany drugi raz', () => {
+    const k = reczny('A', 10.0); k.external_id = 'i123'; k.external_source = 'intervals';
     assert.strictEqual(M.rozstrzygnijKolizje(bieg(10.0), [k]).akcja, 'wstaw');
+  });
+
+  await t.test('8.12: klucz formularza aplikacji (external_source=app) NIE znaczy „wzbogacony”', () => {
+    const k = reczny('A', 10.0); k.external_id = 'klucz-formularza'; k.external_source = 'app';
+    assert.strictEqual(M.rozstrzygnijKolizje(bieg(10.0), [k]).akcja, 'wzbogac');
   });
 
   await t.test('wiersz z importu nie jest kandydatem (dedup robi to piętro wyżej)', () => {
