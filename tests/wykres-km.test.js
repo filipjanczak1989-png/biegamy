@@ -45,11 +45,9 @@ function zamrozZegar(iso) {
 }
 afterEach(() => { ctx.Date = DATA_ORYG; });
 
-function atrapaSb(logi) {
-  const b = { then: (r, j) => Promise.resolve({ data: logi, error: null }).then(r, j) };
-  for (const m of ['select', 'eq', 'gte', 'not', 'order', 'limit']) b[m] = () => b;
-  return { from: () => b };
-}
+/* blizna-543: karta nie pobiera już wpisów i nie liczy tygodni. Dostaje odpowiedź funkcji bazy forma_statystyki;
+   tu składa ją z wpisów testu wspólny pomocnik tests/_forma-odpowiedz.js (regułę bazy pilnuje test 533). */
+const odpowiedzBazy = (logi, kiedy) => require('./_forma-odpowiedz.js').odpowiedzBazy(logi, kiedy, ctx.window.isRunType);
 
 /** Rozkłada innerHTML na kolumny. Render nie ma innego wyjścia niż HTML. */
 function kolumny(html) {
@@ -62,14 +60,14 @@ function kolumny(html) {
 
 async function renderuj(tryb, logi, kiedy) {
   zamrozZegar(kiedy);
-  ctx.sb = atrapaSb(logi);
+  ctx.__odp = logi.length ? odpowiedzBazy(logi, kiedy) : null;
   const box = dom.daj('forma-km-longterm');
   const suma = dom.daj('forma-km-longterm-sum');
   const karta = dom.daj('forma-km-longterm-card');
   box.innerHTML = ''; suma.textContent = ''; karta.style.display = 'NIETKNIETE';
   await vm.runInContext(`(async () => {
     _athleteId = 'ATLETA-TEST';
-    _kmLtLogs = null; _kmLtFor = null;             // bez tego drugi test czyta cache pierwszego
+    window.BM_FORMA_ZAKLADKA.daneKm(__odp);        // blizna-543: źródłem karty jest odpowiedź bazy
     await window._renderKmLongterm(${JSON.stringify(tryb)});
   })()`, ctx);
   return { kol: kolumny(box.innerHTML), suma: suma.textContent, karta, html: box.innerHTML };
@@ -155,7 +153,7 @@ describe('Miesiące i Lata — oś zostaje KOMPLETNA', () => {
 
 describe('kilometry w kubełkach', () => {
   test('trening nie-biegowy NIE dolicza się do sumy', async () => {
-    // window.isRunType, ten sam SSOT co reguły odznak i sumy tygodniowe.
+    // km karty to pole `km` z bazy (biegi); `inne_km` nie wchodzi do słupków ani do sumy.
     const zBiegiem = await renderuj('week', [log(SOBOTA, 10, 'Spokojny')], SOBOTA);
     const zRowerem = await renderuj('week', [log(SOBOTA, 10, 'Zastępczy')], SOBOTA);
     assert.match(zBiegiem.suma, /: 10 km$/);

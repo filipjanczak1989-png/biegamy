@@ -32,7 +32,7 @@ function wycinek(tekst, po, od, doo, nazwa) {
 const ZRODLA = () => {
   const sb = czytaj('sb' + '.js'), zaw = czytaj('zawodnik.html'), tre = czytaj('trener.html');
   return {
-    zakladka: wycinek(sb, 'window.renderFormaForAthlete = async function(athleteId, idPrefix, options) {', "    // FORMA-DATA-FIX: lokalna data YYYY-MM-DD (nie UTC) — zgodna z logged_at.split('T')[0]", "      if (isFuture) {\n        trimpData.push(null);\n      }\n    }\n", 'sb-zakladka'),
+    zakladka: wycinek(sb, 'window.renderFormaForAthlete = async function(athleteId, idPrefix, options) {', '    // Compute endDate dynamic\n', '        trimpData.push(null);\n      }\n    }\n', 'sb-zakladka'),
     odprawa: wycinek(zaw, '/* forma dzis: TSB z 90 dni logow — CACHE-LOGS: reuzyj z renderFormaForAthlete jesli swieze */', '    const dni = {};\n', '    const tsb = Math.round(ctl - atl);\n', 'zawodnik-odprawa'),
     projekcja: wycinek(tre, 'async function _tpProjekcjaTSB(athleteId, workouts) {', '    const dni = {};\n', '    const tsbStart = Math.round(ctl - atl);\n', 'trener-projekcja'),
     alerty: wycinek(tre, '/* FORMA-SEED v2: per zawodnik — seed od ostatniego ciaglego bloku, jak sb.js */', '      let _seedP = 0, _blkP = null;\n', '      const tsb = Math.round(ctl - atl);\n', 'trener-alerty'),

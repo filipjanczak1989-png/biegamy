@@ -86,7 +86,7 @@ test('(3) wynik nie zależy od strefy urządzenia (stare pętle zależały: pomi
   assert.equal(wyniki[0], JSON.stringify(probki.map(([l, o]) => W.formaSeria(l, o))));
 });
 
-test('(4) nikt jeszcze nie woła nowej funkcji: stare pętle zostają, liczby na ekranie bez zmian', () => {
+test('(4) nową funkcję woła tylko renderFormaForAthlete w sb.js (od blizny 543); pozostałe pętle zostają', () => {
   const pliki = fs.readdirSync(KORZEN).filter((f) => /\.(html|js)$/.test(f))
     .concat(fs.readdirSync(path.join(KORZEN, 'js')).filter((f) => /\.(js|mjs)$/.test(f)).map((f) => 'js/' + f));
   assert.ok(pliki.includes(SB) && pliki.includes('zawodnik.html') && pliki.includes('trener.html') && pliki.includes('compare.html') && pliki.length >= 30, 'przeszukano ' + pliki.length);
@@ -96,7 +96,13 @@ test('(4) nikt jeszcze nie woła nowej funkcji: stare pętle zostają, liczby na
     for (const m of t.matchAll(/formaSeria|formaKluczDaty/g)) trafienia.push(p + ': ' + t.slice(Math.max(0, m.index - 22), m.index + 26).replace(/\s+/g, ' '));
   }
   assert.deepEqual(trafienia.map((x) => x.split(':')[0]).filter((p) => p !== SB), [], 'nowa funkcja użyta poza sb.js: ' + trafienia.join(' | '));
-  assert.equal(trafienia.length, 3, trafienia.join(' | '));
+  assert.equal(trafienia.length, 5, trafienia.join(' | '));
+  {
+    const s = czytaj(SB), a = s.indexOf('\n  window.renderFormaForAthlete = async function('), cialo = s.slice(a, s.indexOf('\n  };\n', a));
+    assert.equal(cialo.split('window.formaSeria(logs || [], { koniec: today, dni: 90 })').length, 2, 'zakładka bierze historię formy z formaSeria');
+    assert.equal(cialo.split('const todayDateStr = window.formaKluczDaty(today);').length, 2, 'dziś w czasie warszawskim, z tej samej funkcji');
+    for (const stare of ['_seedVal', '_seedBlockStart', 'dailyTRIMP', 'CTL_DAYS', '_localYMD']) assert.ok(!cialo.includes(stare), 'w renderFormaForAthlete została część własnej pętli: ' + stare);
+  }
   const sb = czytaj(SB);
   assert.match(sb, /\n  window\.formaKluczDaty = function\(d, strefa\) \{/); assert.match(sb, /\n  window\.formaSeria = function\(logi, opcje\) \{/); assert.match(sb, /\n    const kluczDaty = window\.formaKluczDaty;/);
   for (const stare of ['window.computeFormaStats = function', 'window.computeFormaSeries = function', 'window.computeFormaProjection = function', 'window.renderFormaForAthlete = async function']) assert.equal(sb.split(stare).length, 2, stare);

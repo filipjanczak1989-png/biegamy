@@ -105,6 +105,7 @@ const PRECACHE_URLS = [
   '/js/przepisy-szukaj.mjs', // M3c: pole „Szukaj przepisu" w Jedzeniu
   '/js/tekst.mjs',           // porządek 1.11: normalizacja, miesiące, odmiana (ładowany przed sb.js)
   '/js/karta-km.mjs',        // blizna-535: słupki km (Forma, potem profil) — zwykły <script src>, bez sieci też
+  '/js/forma-zakladka.mjs',  // blizna-543: zakładka Forma (pierwszy ekran, wiersze, stan bez sieci) — zwykły <script src>
   '/js/riegel.js'            // 3.11: wykładnik Riegela — jedno źródło (predyktor Forma, generator planu), ładowany przed nimi
 ];
 

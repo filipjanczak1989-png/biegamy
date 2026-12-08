@@ -211,24 +211,24 @@ afterEach(() => { ctx.Date = DATA_ORYG; });
 async function naStronie(tryb, logi, kiedy) {
   const T = new DATA_ORYG(kiedy).getTime();
   ctx.Date = class extends DATA_ORYG { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } };
-  const b = { then: (r, j) => Promise.resolve({ data: logi, error: null }).then(r, j) };
-  for (const m of ['select', 'eq', 'gte', 'not', 'order', 'limit']) b[m] = () => b;
-  ctx.sb = { from: () => b };
+  /* blizna-543: karta bierze okresy z odpowiedzi bazy forma_statystyki (przez js/forma-zakladka.mjs), nie z wpisów pobranych w stronie */
+  ctx.__odp = require('./_forma-odpowiedz.js').odpowiedzBazy(logi, kiedy, ctx.window.isRunType);
   const box = dom.daj('forma-km-longterm'), suma = dom.daj('forma-km-longterm-sum');
   box.innerHTML = ''; suma.textContent = '';
-  await vm.runInContext(`(async () => { _athleteId = 'ATLETA-TEST'; _kmLtLogs = null; _kmLtFor = null; await window._renderKmLongterm(${JSON.stringify(tryb)}); })()`, ctx);
+  await vm.runInContext(`(async () => { _athleteId = 'ATLETA-TEST'; window.BM_FORMA_ZAKLADKA.daneKm(__odp); await window._renderKmLongterm(${JSON.stringify(tryb)}); })()`, ctx);
   return { k: kolumny(box.innerHTML), suma: suma.textContent };
 }
 const log = (iso, km, typ) => ({ logged_at: iso, distance_km: km, training_type: typ || 'Spokojny' });
 const SOBOTA = '2026-08-15T12:00:00.000Z';
 
-test('(7) zawodnik.html: funkcja zostawia sobie pobranie i złożenie okresów, rysuje moduł; okres dymka: tydzień pn–nd, miesiąc z rokiem, rok', async () => {
-  const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = async function(tryb) {'), STRONA.indexOf('window.loadFormaSection = async function() {'));
-  assert.ok(f.length > 500);
-  assert.equal(f.split('window.BM_KARTA_KM.rysuj(box, sumEl, ').length - 1, 1, 'jedno wywołanie karty');
+test('(7) zawodnik.html: od blizny 543 okresy przychodzą z bazy przez js/forma-zakladka.mjs, rysuje moduł karty; okres dymka: tydzień pn–nd, miesiąc z rokiem, rok', async () => {
+  const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = function(tryb) {'), STRONA.indexOf('window.loadFormaSection = async function() {'));
+  assert.ok(f.length > 60 && f.length < 400, 'funkcja strony tylko przekazuje tryb');
+  assert.equal(f.split('window.BM_FORMA_ZAKLADKA.km(').length - 1, 1);
+  assert.equal(czytaj('js/forma-zakladka.mjs').split('g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm)').length - 1, 1, 'jedno wywołanie karty');
   assert.doesNotMatch(f, /box\.innerHTML = buckets|sumEl\.textContent = 'Suma|const maxKm|coKtora/, 'starego rysowania w stronie nie ma (jedna kopia: moduł)');
   assert.equal(STRONA.split('<script src="js/karta-km.mjs"></script>').length - 1, 1, 'moduł dołączony raz, zwykłym skryptem');
-  assert.ok(STRONA.indexOf('<script src="js/karta-km.mjs"></script>') < STRONA.indexOf('window._renderKmLongterm = async function'), 'przed kodem, który go woła');
+  assert.ok(STRONA.indexOf('<script src="js/karta-km.mjs"></script>') < STRONA.indexOf('window._renderKmLongterm = function'), 'przed kodem, który go woła');
   assert.equal(typeof ctx.BM_KARTA_KM.rysuj, 'function');
 
   const logi = [log(SOBOTA, 10), log('2026-08-11T06:00:00Z', 7.4), log('2026-07-29T06:00:00Z', 12), log('2026-08-12T06:00:00Z', 30, 'Zastępczy'), log('2025-03-02T10:00:00Z', 21)];
@@ -247,8 +247,9 @@ test('(8) bez sieci i zakres: moduł w precache sw.js; bez nowych zapytań w str
   const sw = czytaj('sw.js');
   const lista = sw.slice(sw.indexOf('PRECACHE_URLS'), sw.indexOf('];', sw.indexOf('PRECACHE_URLS')));
   assert.equal(lista.split("'/js/karta-km.mjs'").length - 1, 1, 'słupki km działają offline: plik w precache');
-  const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = async function(tryb) {'), STRONA.indexOf('window.loadFormaSection = async function() {'));
-  assert.equal(f.split('.from(').length - 1, 1, 'dalej jedno zapytanie o logi (z pamięcią _kmLtLogs)'); assert.doesNotMatch(f, /\.rpc\(/);
+  const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = function(tryb) {'), STRONA.indexOf('window.loadFormaSection = async function() {'));
+  assert.doesNotMatch(f, /\.from\(|\.rpc\(|_kmLtLogs/, 'od blizny 543 strona nie pobiera wpisów dla karty');
+  assert.equal(czytaj('js/forma-zakladka.mjs').split('.rpc("forma_statystyki"').length - 1, 1, 'jedno zapytanie: funkcja bazy');
   for (const p of ['js/karta-km.mjs', 'tests/blizna-535-karta-km.test.js', 'tests/_zakres-karta-km.js']) {
     const t = czytaj(p);
     assert.doesNotMatch(t, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, p); assert.doesNotMatch(t, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, p);

@@ -5805,7 +5805,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     if (start === target) { el.textContent = fmt(target); return; }
     const range = target - start, t0 = performance.now(), dur = 700;
     (function step(now) {
-      const p = Math.min(1, (now - t0) / dur);
+      const p = Math.max(0, Math.min(1, (now - t0) / dur));   /* blizna-543: znacznik klatki bywa sprzed t0; ujemny postęp dawał liczby spoza zakresu start..cel */
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = fmt(start + range * eased);
       if (p < 1) requestAnimationFrame(step);
@@ -6041,25 +6041,18 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     // v4: visibleMetrics — domyślnie wszystkie ON (backward-compat dla starych wywołań)
     const vm = (options && options.visibleMetrics) ? options.visibleMetrics : { tsb: true, ctl: true, atl: true };
 
-    // Lazy-load Chart.js
-    if (typeof Chart === 'undefined') {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
-        s.onload = resolve; s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    // Lazy-load annotation plugin
-    if (typeof Chart !== 'undefined' && !Chart.registry?.plugins?.get('annotation')) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js';
-        s.onload = resolve; s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
+    /* FORMA-B (blizna-543): Chart.js i wtyczka adnotacji przychodzą z sieci. Bez sieci ich brak nie może zrywać całej Formy:
+       liczby i słupki własne rysują się dalej, a wynik funkcji mówi `wykres: false` (zakładka pokazuje wtedy zdanie zamiast pustej ramki). */
+    const _doladuj = (src) => new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    try {
+      if (typeof Chart === 'undefined') await _doladuj('https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js');
+      if (typeof Chart !== 'undefined' && !Chart.registry?.plugins?.get('annotation')) await _doladuj('https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js');
+    } catch (_) {}
+    const _jestWykres = typeof Chart !== 'undefined' && !!Chart.registry?.plugins?.get('annotation');
 
     // Fetch 90 dni training_logs
     const today = new Date();
@@ -6067,13 +6060,13 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     start.setDate(start.getDate() - 90);
 
     const { data: logs, error } = await sb.from('training_logs')
-      .select('logged_at,duration,training_type,feel,distance_km,pace,heart_rate,gap_pace,cadence,icu_load,elevation_gain,calories,source,external_id')
+      .select('id,logged_at,duration,training_type,feel,distance_km,pace,heart_rate,gap_pace,cadence,icu_load,elevation_gain,calories,source,external_id')
       .eq('athlete_id', athleteId)
       .not('training_type', 'like', '__badge__%')
       .gte('logged_at', start.toISOString())
       .order('logged_at', { ascending: true });
 
-    if (error) { console.error('[forma] fetch err', error); return; }
+    if (error) { console.error('[forma] fetch err', error); return { blad: true }; }
     /* CACHE-LOGS: udostepnij pobrane logi (90d, pelne kolumny) dla _renderOdprawa — unika 2. round-tripu */
     try { window._formaLogsCache = { athleteId: athleteId, at: Date.now(), logs: logs || [] }; } catch(_) {}
 
@@ -6098,31 +6091,21 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       weightKg = nutProfile?.weight_kg || 0;
     } catch(e) { console.warn('[forma] nutrition_profiles fetch err', e); }
 
-    // FORMA-DATA-FIX: lokalna data YYYY-MM-DD (nie UTC) — zgodna z logged_at.split('T')[0]
-    const _localYMD = (dt) => dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
-    // Build daily TRIMP map
-    const dailyTRIMP = {};
-    (logs || []).forEach(log => {
-      const dateStr = log.logged_at.split('T')[0];
-      dailyTRIMP[dateStr] = (dailyTRIMP[dateStr] || 0) + window.formaTRIMP(log);
-    });
-
     // Compute endDate dynamic
     const maxRaceFutureDays = raceMarkers.length
       ? Math.ceil((raceMarkers[raceMarkers.length - 1].ms - today.getTime()) / 86400000) + 5
       : 30;
     const cappedMaxFuture = Math.min(maxRaceFutureDays, 90);
-    const endDate = new Date(today);
-    endDate.setDate(endDate.getDate() + cappedMaxFuture);
-
-    const todayDateStr = _localYMD(today);   /* FORMA-DATA-FIX */
+    /* FORMA-B (blizna-543): „dziś” i dni prognozy w czasie warszawskim, z tej samej funkcji co formaSeria (dawniej zegar urządzenia). */
+    const todayDateStr = window.formaKluczDaty(today);
+    const _dzienPo = (n) => new Date(new Date(todayDateStr + 'T12:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10);
 
     /* ═ E1a PROGNOZA (23.07): przyszly TRIMP z ZAPLANOWANYCH treningow (bylo: 0 = czysty rozpad).
        Ten sam wzor co historia: duration_min x FORMA_EFFORT_FACTORS[type] (feel=1.0). Runalyze
        ekstrapoluje — my znamy plan od trenera. Fallback przy braku planu = 0 (stare zachowanie). ═ */
     const planTRIMP = {};
     try {
-      const endDateStr = endDate.toISOString().slice(0, 10);
+      const endDateStr = _dzienPo(cappedMaxFuture);
       const { data: plan } = await sb.from('trainings')
         .select('date,type,duration_min,distance_km')
         .eq('athlete_id', athleteId)
@@ -6138,61 +6121,30 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       });
     } catch (e) { /* prognoza opcjonalna — blad = stare zachowanie */ }
 
-    // Compute series CTL/ATL/TSB (EMA)
+    /* FORMA-B (blizna-543, plan CTL/ATL krok 3): historia z JEDNEJ funkcji window.formaSeria (zasiew, krok 1/42 i 1/7, dzień warszawski).
+       Własna pętla tej funkcji zdjęta. Tu zostaje wyłącznie PROGNOZA: dni po dziś liczone z planu, od wartości z dziś.
+       Prognoza startuje od wartości zaokrąglonych do dziesiątych (tyle oddaje formaSeria), więc może różnić się od dawnej o 0,1. */
+    const _fs = window.formaSeria(logs || [], { koniec: today, dni: 90 });
     const labels = [];
     const ctlData = [];
     const atlData = [];
     const tsbData = [];
     const trimpData = [];
-    /* FORMA-SEED v2: seed od OSTATNIEGO ciaglego bloku danych (dziura >21 dni = izolowane stare
-       wpisy nie moga byc baza; np. Kasia: 1 ultra 20.04 + 8 tyg pustki + dane od 15.06 — seed z
-       kwietnia rozpuszczal sie przez dziure do zera). EMA resetuje sie do seeda w dniu startu bloku. */
-    let _seedVal = 0, _seedBlockStart = null;
+    _fs.seria.forEach((p) => {
+      labels.push(p.dzien.slice(5)); ctlData.push(p.ctl); atlData.push(p.atl); tsbData.push(p.tsb); trimpData.push(p.trimp);
+    });
     {
-      const _sk = Object.keys(dailyTRIMP).sort();
-      if (_sk.length) {
-        let _bs = _sk[0];
-        for (let _i = 1; _i < _sk.length; _i++) {
-          if ((new Date(_sk[_i]) - new Date(_sk[_i-1])) / 864e5 > 21) _bs = _sk[_i];
-        }
-        /* FORMA-SEED v4: pomin wiodace zerowe dni (odpoczynki, TRIMP=0) na starcie bloku — seed od pierwszego REALNEGO treningu (edge A: Malgorzata CTL27, Filip seed=0) */
-        for (let _i = 0; _i < _sk.length; _i++) { if (_sk[_i] >= _bs && dailyTRIMP[_sk[_i]] > 0) { _bs = _sk[_i]; break; } }
-        _seedBlockStart = _bs;
-        const _f = new Date(_bs + 'T12:00:00'); _f.setDate(_f.getDate() + 14);
-        const _cut = _f.toISOString().slice(0, 10);
-        let _ss = 0;
-        let _mx = 0;
-        _sk.forEach(function(k){ if (k >= _bs && k < _cut) { _ss += dailyTRIMP[k]; if (dailyTRIMP[k] > _mx) _mx = dailyTRIMP[k]; } });
-        _seedVal = Math.min(_ss / 14, (_ss - _mx) / 13 * 2.5 + 20);   /* FORMA-SEED v3: clamp outliera (pojedynczy ultra w oknie seeda, np. 289->95) */
-      }
-    }
-    let ctl = 0, atl = 0;
-    /* blok zaczal sie PRZED oknem 90 dni -> seed od razu na starcie */
-    if (_seedBlockStart && _seedBlockStart <= _localYMD(start)) { ctl = _seedVal; atl = _seedVal; }
-    const CTL_DAYS = 42, ATL_DAYS = 7;
-
-    for (let d = new Date(start); d <= endDate; d.setDate(d.getDate() + 1)) {
-      const dateStr = _localYMD(d);   /* FORMA-DATA-FIX: lokalna nie UTC */
-      if (_seedBlockStart && dateStr === _seedBlockStart) { ctl = _seedVal; atl = _seedVal; }   /* FORMA-SEED v2: reset EMA na starcie bloku */
-      const isFuture = dateStr > todayDateStr;
-
-      if (isFuture) {
+      const _ost = _fs.seria[_fs.seria.length - 1];
+      let ctl = _ost ? _ost.ctl : 0, atl = _ost ? _ost.atl : 0;
+      for (let n = 1; n <= cappedMaxFuture; n++) {
+        const dateStr = _dzienPo(n);
         const trimp = planTRIMP[dateStr] || 0;   /* E1a PROGNOZA */
-        ctl = ctl + (trimp - ctl) / CTL_DAYS;
-        atl = atl + (trimp - atl) / ATL_DAYS;
-      } else {
-        const trimp = dailyTRIMP[dateStr] || 0;
-        ctl = ctl + (trimp - ctl) / CTL_DAYS;
-        atl = atl + (trimp - atl) / ATL_DAYS;
-        trimpData.push(trimp);
-      }
-
-      labels.push(dateStr.slice(5));
-      ctlData.push(Math.round(ctl * 10) / 10);
-      atlData.push(Math.round(atl * 10) / 10);
-      tsbData.push(Math.round((ctl - atl) * 10) / 10);
-
-      if (isFuture) {
+        ctl = ctl + (trimp - ctl) / 42;
+        atl = atl + (trimp - atl) / 7;
+        labels.push(dateStr.slice(5));
+        ctlData.push(Math.round(ctl * 10) / 10);
+        atlData.push(Math.round(atl * 10) / 10);
+        tsbData.push(Math.round((ctl - atl) * 10) / 10);
         trimpData.push(null);
       }
     }
@@ -6570,7 +6522,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
 
     // v4: TRIMP bars w osobnym mini-chart canvasie POD głównym chartem — szuka #PREFIX-trimp-bars
     const trimpBarsEl = document.getElementById(px + '-trimp-bars');
-    if (trimpBarsEl && typeof Chart !== 'undefined') {
+    if (trimpBarsEl && _jestWykres) {
       const trimpCtx = trimpBarsEl.getContext('2d');
       const trimpChartKey = '_formaTrimpChart_' + px;
       if (window[trimpChartKey]) window[trimpChartKey].destroy();
@@ -6616,7 +6568,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
 
     // Render Chart — per-prefix instance żeby zawodnik i trener panel mogły coexist
     const chartEl = document.getElementById(px + '-chart');
-    if (chartEl) {
+    if (chartEl && _jestWykres) {
       const ctx = chartEl.getContext('2d');
       const chartKey = '_formaChart_' + px;
       if (window[chartKey]) window[chartKey].destroy();
@@ -6710,14 +6662,25 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     }
 
     // 2 dodatkowe sekcje — pass prefix
-    window._renderFormaWeekly(logs || [], px, undefined, !!(options && options.animate));
+    const _tygodnie = window._renderFormaWeekly(logs || [], px, undefined, !!(options && options.animate));
     window._renderFormaTypes(logs || [], px, !!(options && options.animate));
     window._renderFormaHeatmap(logs || [], px, weightKg, undefined, !!(options && options.animate), athleteId);
     window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate));
-    if (window.renderFormaHrZones) window.renderFormaHrZones(athleteId, px, { isCoach: px === 'pfo' });   // agregat stref HR (async, non-blocking; authz owner+coach server-side)
+    const _hrZ = window.renderFormaHrZones ? window.renderFormaHrZones(athleteId, px, { isCoach: px === 'pfo' }) : null;   // agregat stref HR (async, non-blocking; authz owner+coach server-side)
     if (window._renderFormaWatchActs) window._renderFormaWatchActs(logs || [], px, athleteId);
     if (window._renderFormaEfTrend) window._renderFormaEfTrend(logs || [], px);   /* E2-K4 */
-    if (window._renderFormaWellness) window._renderFormaWellness(athleteId, px);   /* E3-K5 (async, fire&forget) */   // ⌚ lista treningów z zegarka → drill-down dnia
+    const _wel = window._renderFormaWellness ? window._renderFormaWellness(athleteId, px) : null;   /* E3-K5 (async, fire&forget) */   // ⌚ lista treningów z zegarka → drill-down dnia
+    /* FORMA-B (blizna-543): wynik dla zakładki (wiersze z gotową liczbą, próg danych, stan bez wykresu). Panel trenera go nie czyta. */
+    const _bezCzasu = (logs || []).filter((l) => !(window.formaDurationToMin(l.duration) > 0) && String(l.training_type || '').toLowerCase().trim() !== 'odpoczynek');
+    return {
+      ctl: lastCtl, atl: lastAtl, tsb: lastTsb, ctl30: ctl30dAgo,
+      logow: (logs || []).length,
+      bezCzasu: _bezCzasu.length,
+      bezCzasuId: _bezCzasu.length ? (_bezCzasu[_bezCzasu.length - 1].id || null) : null,
+      wykres: _jestWykres,
+      tygodnie: _tygodnie || [],
+      zegarek: Promise.allSettled([_hrZ, _wel]),
+    };
   };
 
   // ⌚ Ostatnie treningi z zegarka — lista → drill-down dnia (wykresy per-activity).
@@ -6885,6 +6848,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       el.addEventListener('pointerdown', e => { const w = e.target.closest('.fwb-bar-wrap'); if (w) showTip(w); });
       document.addEventListener('pointerdown', e => { if (!e.target.closest('#' + px + '-weekly-bars')) hideTip(); });
     }
+    return buckets;
   };
 
   // Types pie renderer — parametryzowany prefix

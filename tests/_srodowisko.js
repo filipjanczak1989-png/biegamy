@@ -183,6 +183,8 @@ function zaladujStrone(plikHtml) {
   // blizna-535: słupki km żyją w js/karta-km.mjs (strona dołącza go zwykłym <script src>) — bez niego _renderKmLongterm nie ma czym rysować
   if (fs.readFileSync(path.join(KORZEN, plikHtml), 'utf8').includes('<script src="js/karta-km.mjs"></script>')) {
     cicho(ctx, fs.readFileSync(path.join(KORZEN, 'js', 'karta-km.mjs'), 'utf8'), 'js/karta-km.mjs');
+    // blizna-543: zakładka Forma (dane karty km z odpowiedzi bazy, wiersze) żyje w js/forma-zakladka.mjs
+    if (fs.readFileSync(path.join(KORZEN, plikHtml), 'utf8').includes('<script src="js/forma-zakladka.mjs"></script>')) cicho(ctx, fs.readFileSync(path.join(KORZEN, 'js', 'forma-zakladka.mjs'), 'utf8'), 'js/forma-zakladka.mjs');
   }
   blokiSkryptow(plikHtml).forEach((kod, i) => cicho(ctx, kod, `${plikHtml}#${i}`));
   return ctx;

@@ -3,17 +3,34 @@
    Co dokładnie zostało w zawodnik.html, sprawdza tests/blizna-535-karta-km.test.js (treść, nie różnica). */
 'use strict';
 
-/** Filtr linii wyniku `git diff -U0`: odrzuca kawałki z wnętrza _renderKmLongterm i linię dołączenia modułu. Stanowy: nowy na każde porównanie. */
+/* blizna-543: zakładka Forma w wariancie B to kolejny osobny zakres w zawodnik.html: znaczniki sekcji #section-forma, wejście zakładki
+   (od komentarza nad _renderKmLongterm do odprawy) i jedna linia w _renderPredykcje. Zakresy liczone z bieżącego pliku, po numerach linii nowej strony.
+   Co dokładnie jest w tych miejscach, sprawdza tests/blizna-543-forma-zakladka.test.js (treść, nie różnica). */
+function zakresyFormy() {
+  const linie = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'zawodnik.html'), 'utf8').split('\n');
+  const nr = (pocz) => linie.findIndex((l) => l.startsWith(pocz)) + 1, out = [];
+  const para = (a, b) => { if (a > 0 && b > a) out.push([a, b - 1]); };
+  para(nr('/* FORMA-B (blizna-543): karta Kilometry bierze'), nr('/* ═══ PORANNA ODPRAWA: werdykt dnia zawodnika'));
+  para(nr('<div id="section-forma"'), nr('(function resolveDataIc(){'));
+  return out;
+}
+
+/** Filtr linii wyniku `git diff -U0`: odrzuca kawałki z wnętrza _renderKmLongterm, z zakresów zakładki Forma i linię dołączenia modułów. Stanowy: nowy na każde porównanie. */
 function pozaKartaKm() {
   let wKarcie = false;
+  const formy = zakresyFormy();
   return (l) => {
-    if (/^@@ /.test(l)) { wKarcie = /@@ window\._renderKmLongterm = async function\(tryb\) \{/.test(l); return true; }
+    if (/^@@ /.test(l)) {
+      const m = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(l), a = m ? Number(m[1]) : 0, ile = m && m[2] !== undefined ? Number(m[2]) : 1, b = a + Math.max(ile, 1) - 1;
+      wKarcie = /@@ window\._renderKmLongterm = async function\(tryb\) \{/.test(l) || formy.some(([od, doo]) => a >= od - (ile === 0 ? 1 : 0) && b <= doo);
+      return true;
+    }
     if (wKarcie && /^[+-]/.test(l)) return false;
-    return !/^[+-].*<script src="js\/riegel\.js"><\/script>/.test(l);
+    return !/^[+-].*<script src="js\/riegel\.js"><\/script>/.test(l) && !/^\+\s+if \(window\.BM_FORMA_ZAKLADKA\) window\.BM_FORMA_ZAKLADKA\.predykcje\(/.test(l);
   };
 }
 
-/** sw.js bez linii precache modułu karty. */
-const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '');
+/** sw.js bez linii precache modułu karty i modułu zakładki Forma. */
+const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '');
 
 module.exports = { pozaKartaKm, swBezKartyKm };

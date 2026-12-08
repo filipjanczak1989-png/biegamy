@@ -1,0 +1,319 @@
+// FORMA, ZAKŁADKA W WARIANCIE B (blizna-543, Filip 8.12.2026). Plik BEZ import/export (globalThis.BM_FORMA_ZAKLADKA), zwykły <script src>.
+// Pierwszy ekran odpowiada: „Ten tydzień” z trzema kaflami, karta Kilometry, niżej wiersze z gotową liczbą (rozwinięty naraz jeden).
+// Skąd liczby: kilometry i sumy z funkcji bazy forma_statystyki (blizna-533), forma (TSB, CTL, ATL) z renderFormaForAthlete,
+// która liczy ją przez window.formaSeria. Ten plik niczego nie sumuje z wpisów i nie zna wzoru formy.
+// Tekst wchodzi do strony wyłącznie przez textContent (żadnego innerHTML z danych).
+// Stany: nowe konto (jedna spokojna karta), wpisy bez czasu (zdanie z „Uzupełnij”), brak sieci (ostatni zapisany stan z dopiskiem „stan z ...”),
+// błąd (komunikat i „Spróbuj ponownie”; gdy padł jeden blok, komunikat tylko w nim).
+(function (g) {
+  "use strict";
+  var MIES = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+  var MIES_M = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+  var MIES_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+  var PROG_FORMY = 5;        /* tyle treningów w 90 dniach, żeby pokazać formę (ta sama liczba co dotychczasowe „Za mało danych”) */
+  var TYGODNI_NA_KARCIE = 12;
+  var BRAK = "brak danych";
+  var WIERSZE_FORMY = ["forma", "trend", "obciazenie", "wiecej"];
+  var WIERSZE = ["forma", "trend", "obciazenie", "predykcje", "wiecej", "porownaj"];
+
+  function liczba(x) { if (x === null || x === undefined || x === "" || typeof x === "boolean") return null; var n = Number(x); return isFinite(n) && n >= 0 ? n : null; }
+  function pole(o, k) { return o && typeof o === "object" ? liczba(o[k]) : null; }
+  function data(s) { var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? "" : s)); return p ? new Date(Date.UTC(+p[1], +p[2] - 1, +p[3])) : null; }
+  function dw(n) { return (n < 10 ? "0" : "") + n; }
+  function odmiana(n, f) { var j = n % 10, d = n % 100; return n === 1 ? f[0] : (j >= 2 && j <= 4 && (d < 12 || d > 14) ? f[1] : f[2]); }
+  /* km do wyświetlenia: poniżej 100 z jedną cyfrą po przecinku, od 100 w całości */
+  function km(n) { return n === null || n === undefined || !isFinite(n) ? BRAK : (n >= 100 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString("pl-PL"); }
+  function czas(s) { if (s === null) return ""; var m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + " h " + (m % 60) + " min" : m + " min"; }
+  function zeZnakiem(n) { var r = Math.round(n); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); }
+
+  function okresTygodnia(od, krotko) {
+    var ost = new Date(od.getTime() + 6 * 864e5), M = krotko ? MIES : MIES_D;
+    if (od.getUTCMonth() === ost.getUTCMonth()) return od.getUTCDate() + "–" + ost.getUTCDate() + " " + M[ost.getUTCMonth()];
+    return od.getUTCDate() + " " + MIES[od.getUTCMonth()] + "–" + ost.getUTCDate() + " " + MIES[ost.getUTCMonth()];
+  }
+
+  /* Odpowiedź forma_statystyki → wszystko, co widać na pierwszym ekranie. null w polu zostaje „brak danych”, zero z bazy zostaje zerem. */
+  function model(w) {
+    w = w && typeof w === "object" ? w : {};
+    var dzis = data(w.dzis) || data(w.tydzien && w.tydzien.od), t = w.tydzien, odT = data(t && t.od);
+    var biegi = pole(t, "liczba"), cz = pole(t, "czas_s"), inne = pole(t, "inne_liczba"), inneKm = pole(t, "inne_km"), pop = pole(w.poprzedni_tydzien, "km");
+    var szczegoly = [];
+    if (biegi !== null) szczegoly.push(biegi + " " + odmiana(biegi, ["bieg", "biegi", "biegów"]));
+    if (cz !== null && cz > 0) szczegoly.push(czas(cz));
+    var kafel = function (et, o) { var k = pole(o, "km"); return { et: et, v: k === null ? BRAK : km(k) + " km", brak: k === null }; };
+    var odM = data(w.miesiac && w.miesiac.od);
+    var tyg = [], mies = [], lata = [];
+    (Array.isArray(w.tygodnie) ? w.tygodnie : []).slice(-TYGODNI_NA_KARCIE).forEach(function (o) {
+      var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
+      tyg.push({ lbl: dw(od.getUTCDate()) + "." + dw(od.getUTCMonth() + 1), km: k === null ? 0 : Math.round(k), okres: okresTygodnia(od, true) });
+    });
+    (Array.isArray(w.miesiace) ? w.miesiace : []).forEach(function (o) {
+      var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
+      mies.push({ lbl: MIES[od.getUTCMonth()], km: k === null ? 0 : Math.round(k), okres: MIES[od.getUTCMonth()] + " " + od.getUTCFullYear(), rok: od.getUTCFullYear() });
+    });
+    (Array.isArray(w.lata) ? w.lata : []).forEach(function (o) {
+      var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
+      lata.push({ lbl: String(od.getUTCFullYear()), km: k === null ? 0 : Math.round(k), okres: String(od.getUTCFullYear()) });
+    });
+    var zakres = "";
+    if (mies.length) {
+      var a = mies[0], b = mies[mies.length - 1], ra = String(a.rok).slice(2), rb = String(b.rok).slice(2);
+      zakres = ra === rb ? a.lbl + " – " + b.lbl + " '" + rb : a.lbl + " '" + ra + " – " + b.lbl + " '" + rb;
+    }
+    return {
+      pusto: pole(w.calosc, "treningi") === 0,
+      naglowek: "Ten tydzień" + (odT ? " · " + okresTygodnia(odT, false) : ""),
+      km: km(pole(t, "km")), kmBrak: pole(t, "km") === null,
+      szczegoly: szczegoly.join(" · "),
+      poprzedni: pop === null ? "" : "poprzedni tydzień: " + km(pop) + " km",
+      inne: inne ? "+ " + inne + " " + odmiana(inne, ["inna aktywność", "inne aktywności", "innych aktywności"]) + (inneKm ? " · " + km(inneKm) + " km" : "") : "",
+      kafle: [kafel(odM ? MIES_M[odM.getUTCMonth()] : "ten miesiąc", w.miesiac), kafel(dzis ? "rok " + dzis.getUTCFullYear() : "ten rok", w.rok), kafel("od początku", w.calosc)],
+      wykres: { tygodnie: tyg, miesiace: mies.map(function (x) { return { lbl: x.lbl, km: x.km, okres: x.okres }; }), lata: lata, zakresMiesiecy: zakres },
+    };
+  }
+
+  /* Wynik renderFormaForAthlete → gotowe liczby w wierszach. Same liczby i nazwa strefy z istniejących progów, bez ocen człowieka. */
+  function wiersze(f, strefa) {
+    f = f || {};
+    var jest = function (x) { return typeof x === "number" && isFinite(x); }, logow = liczba(f.logow) || 0;
+    var podProgiem = logow < PROG_FORMY, brakuje = PROG_FORMY - logow;
+    var tyg = Array.isArray(f.tygodnie) ? f.tygodnie.map(function (b) { return b && jest(b.trimp) ? b.trimp : 0; }) : [];
+    var sr = tyg.length ? Math.round(tyg.reduce(function (s, x) { return s + x; }, 0) / tyg.length) : null;
+    return {
+      podProgiem: podProgiem,
+      zdanieProgu: podProgiem ? "Formę pokażemy po " + PROG_FORMY + " treningach z ostatnich 90 dni. " + (logow ? "Masz " + logow + ", brakuje " : "Brakuje ") + brakuje + "." : "",
+      forma: podProgiem ? "za mało danych" : (jest(f.tsb) ? (strefa ? String(strefa(Math.round(f.tsb))).toLowerCase() + " · " : "") + zeZnakiem(f.tsb) : ""),
+      trend: podProgiem ? "" : (f.wykres === false ? "bez internetu" : (jest(f.ctl) ? "kondycja " + (jest(f.ctl30) && f.ctl30 > 0 ? Math.round(f.ctl30) + " → " : "") + Math.round(f.ctl) : "")),
+      obciazenie: tyg.length ? "tydzień " + tyg[tyg.length - 1] + " · średnio " + sr : "",
+      bezCzasu: liczba(f.bezCzasu) || 0,
+      zdanieBezCzasu: f.bezCzasu ? f.bezCzasu + " " + odmiana(f.bezCzasu, ["wpis nie ma", "wpisy nie mają", "wpisów nie ma"]) + " czasu trwania, więc nie " + (f.bezCzasu === 1 ? "liczy" : "liczą") + " się do formy." : "",
+      liczby: jest(f.tsb) && jest(f.ctl) && jest(f.atl) ? { forma: zeZnakiem(f.tsb), kondycja: String(Math.round(f.ctl)), zmeczenie: String(Math.round(f.atl)) } : null,
+    };
+  }
+
+  /* „stan z 8.12, 7:40” w czasie warszawskim */
+  function kiedyTekst(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return "";
+    var p = {}; new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit", hour12: false }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    return p.day + "." + p.month + ", " + (+p.hour) + ":" + p.minute;
+  }
+
+  var KLUCZ = "bm_forma_stan_";
+  function zapisz(pamiec, id, w, f, teraz) {
+    try {
+      var bez = {}; Object.keys(w).forEach(function (k) { if (k !== "prywatne") bez[k] = w[k]; });
+      pamiec.setItem(KLUCZ + id, JSON.stringify({ kiedy: new Date(teraz === undefined ? Date.now() : teraz).toISOString(), w: bez,
+        f: f && !f.blad ? { ctl: f.ctl, atl: f.atl, tsb: f.tsb, ctl30: f.ctl30, logow: f.logow, bezCzasu: f.bezCzasu,
+          tygodnie: (f.tygodnie || []).map(function (b) { return { trimp: b && b.trimp }; }) } : null }));
+    } catch (e) {}
+  }
+  function odczytaj(pamiec, id) {
+    try { var s = JSON.parse(pamiec.getItem(KLUCZ + id) || "null"); return s && typeof s === "object" && s.w && typeof s.w === "object" && typeof s.kiedy === "string" && kiedyTekst(s.kiedy) ? s : null; } catch (e) { return null; }
+  }
+
+  /* ── DOM ── */
+  function el(doc, tag, klasa, tekst) { var e = doc.createElement(tag); if (klasa) e.className = klasa; if (tekst !== undefined && tekst !== null) e.textContent = tekst; return e; }
+  function czysc(e) { while (e && e.firstChild) e.removeChild(e.firstChild); }
+  function ukryj(e, tak) { if (e) e.hidden = !!tak; }
+  function przycisk(doc, tekst, klik) { var b = el(doc, "button", "fz-przycisk", tekst); b.type = "button"; b.onclick = klik; return b; }
+
+  function rysujGore(doc, m) {
+    var box = doc.getElementById("fz-gora"); if (!box) return;
+    czysc(box); ukryj(box, false);
+    var k = el(doc, "div", "fz-karta");
+    k.appendChild(el(doc, "div", "fz-et", m.naglowek));
+    var rz = el(doc, "div", "fz-tydzien"), duza = el(doc, "div", "fz-duza" + (m.kmBrak ? " fz-brak" : ""), m.km);
+    if (!m.kmBrak) duza.appendChild(el(doc, "small", "", " km"));
+    rz.appendChild(duza);
+    var bok = el(doc, "div", "fz-bok");
+    if (m.szczegoly) bok.appendChild(el(doc, "div", "", m.szczegoly));
+    if (m.poprzedni) bok.appendChild(el(doc, "div", "", m.poprzedni));
+    rz.appendChild(bok); k.appendChild(rz);
+    if (m.inne) k.appendChild(el(doc, "div", "fz-inne", m.inne));
+    var trzy = el(doc, "div", "fz-trzy");
+    m.kafle.forEach(function (x) {
+      var kf = el(doc, "div", "fz-kaf");
+      kf.appendChild(el(doc, "b", (x.brak ? "fz-brak" : "") + (!x.brak && x.v.length > 8 ? " fz-dluga" : ""), x.v));
+      kf.appendChild(el(doc, "span", "", x.et));
+      trzy.appendChild(kf);
+    });
+    k.appendChild(trzy); box.appendChild(k);
+  }
+
+  function komunikat(doc, klasa, mocno, reszta, tekstPrzycisku, klik) {
+    var k = el(doc, "div", "fz-info " + klasa), t = el(doc, "div", "fz-info-t");
+    t.appendChild(el(doc, "b", "", mocno)); if (reszta) t.appendChild(doc.createTextNode(" " + reszta));
+    k.appendChild(t); if (tekstPrzycisku) k.appendChild(przycisk(doc, tekstPrzycisku, klik));
+    return k;
+  }
+
+  /* Rozwinięty naraz tylko jeden wiersz; dotknięcie rozwiniętego zwija go. */
+  function przelacz(doc, klucz) {
+    var otwarty = null;
+    WIERSZE.forEach(function (k) {
+      var n = doc.getElementById("fz-n-" + k), c = doc.getElementById("fz-c-" + k); if (!n || !c) return;
+      var ma = k === klucz && n.getAttribute("aria-expanded") !== "true";
+      n.setAttribute("aria-expanded", ma ? "true" : "false"); c.hidden = !ma;
+      if (ma) otwarty = klucz;
+    });
+    if (otwarty === "trend") { try { var ch = g._formaChart_forma, tb = g._formaTrimpChart_forma; if (ch && ch.resize) ch.resize(); if (tb && tb.resize) tb.resize(); } catch (e) {} }
+    return otwarty;
+  }
+  function otworz(doc, klucz) {
+    var w = wiersz(doc, klucz), n = doc.getElementById("fz-n-" + klucz);
+    if (w && n && n.getAttribute("aria-expanded") !== "true" && !w.hidden) przelacz(doc, klucz);
+  }
+  function podlacz(doc) {
+    var lista = doc.getElementById("fz-lista"); if (!lista || lista._fz) return;
+    lista._fz = true;
+    lista.addEventListener("click", function (e) {
+      var n = e.target && e.target.closest ? e.target.closest(".fz-wn") : null; if (!n || !lista.contains(n)) return;
+      przelacz(doc, String(n.id).replace("fz-n-", ""));
+    });
+  }
+  function liczbaWiersza(doc, klucz, tekst) { var e = doc.getElementById("fz-l-" + klucz); if (e) e.textContent = tekst || ""; }
+  function wiersz(doc, klucz) { return doc.getElementById("fz-w-" + klucz); }
+  function maKlase(e, k) { return (" " + (e.className || "") + " ").indexOf(" " + k + " ") >= 0; }
+  function notka(doc, klucz, klasa, budowa) {
+    var c = doc.getElementById("fz-c-" + klucz); if (!c) return;
+    [].slice.call(c.children).forEach(function (x) { if (maKlase(x, klasa)) c.removeChild(x); });
+    if (!budowa) return;
+    var n = el(doc, "div", "fz-notka " + klasa); budowa(n); c.insertBefore(n, c.firstChild);
+  }
+
+  /* „Więcej”: bloki powstają z wzorca przed każdym wczytaniem i znikają z DOM, gdy nie dostały danych (zegarek, strefy tętna, kalorie). */
+  function przygotujWiecej(doc) {
+    var c = doc.getElementById("fz-c-wiecej"), wz = doc.getElementById("fz-wiecej-wzor"); if (!c || !wz || !wz.content) return;
+    czysc(c); c.appendChild(wz.content.cloneNode(true));
+    if (g.assetUrl && c.querySelectorAll) [].forEach.call(c.querySelectorAll("img[data-ic]"), function (i) { i.src = g.assetUrl(i.getAttribute("data-ic")); });
+  }
+  function sprzatnijWiecej(doc) {
+    var c = doc.getElementById("fz-c-wiecej"); if (!c) return [];
+    [].slice.call(c.children).forEach(function (b) { if (b.getAttribute("data-fz-gdy-dane") !== null && b.style.display === "none") c.removeChild(b); });
+    var nazwy = [].map.call(c.children, function (b) { return b.getAttribute("data-fz-nazwa"); }).filter(Boolean);
+    liczbaWiersza(doc, "wiecej", nazwy.join(", "));
+    return nazwy;
+  }
+
+  function rysujWiersze(doc, wm, o) {
+    liczbaWiersza(doc, "forma", wm.forma); liczbaWiersza(doc, "trend", wm.trend); liczbaWiersza(doc, "obciazenie", wm.obciazenie);
+    ukryj(doc.getElementById("fz-forma-kafle"), wm.podProgiem || !!o.zeStanu);
+    notka(doc, "forma", "fz-n-prog", wm.podProgiem ? function (n) { n.textContent = wm.zdanieProgu; } : null);
+    notka(doc, "forma", "fz-n-czas", !wm.podProgiem && wm.bezCzasu ? function (n) {
+      n.appendChild(doc.createTextNode(wm.zdanieBezCzasu + " "));
+      if (o.uzupelnij) { var a = przycisk(doc, "Uzupełnij", o.uzupelnij); a.className = "fz-odnosnik"; n.appendChild(a); }
+    } : null);
+    notka(doc, "forma", "fz-n-stan", o.zeStanu && !wm.podProgiem && wm.liczby ? function (n) {
+      var trzy = el(doc, "div", "fz-trzy");
+      [["forma", wm.liczby.forma], ["kondycja", wm.liczby.kondycja], ["zmęczenie", wm.liczby.zmeczenie]].forEach(function (p) {
+        var kf = el(doc, "div", "fz-kaf"); kf.appendChild(el(doc, "b", "", p[1])); kf.appendChild(el(doc, "span", "", p[0])); trzy.appendChild(kf);
+      });
+      n.appendChild(trzy);
+    } : null);
+    var bezWykresu = !!o.zeStanu || o.wykres === false;
+    ukryj(doc.getElementById("fz-trend-wykres"), bezWykresu);
+    notka(doc, "trend", "fz-n-siec", bezWykresu ? function (n) { n.textContent = "Wykres trendu wymaga internetu." + (o.zeStanu ? " Liczby formy są z ostatniego odczytu." : ""); } : null);
+    ukryj(doc.getElementById("fz-obc-slupki"), !!o.zeStanu);
+    notka(doc, "obciazenie", "fz-n-siec", o.zeStanu ? function (n) { n.textContent = "Słupki obciążenia wrócą razem z internetem."; } : null);
+    ukryj(wiersz(doc, "wiecej"), !!o.zeStanu);
+  }
+
+  var trybKm = "week", daneKm = null;
+  function rysujKm(doc, tryb) {
+    if (tryb) trybKm = tryb;
+    var karta = doc.getElementById("forma-km-longterm-card"), box = doc.getElementById("forma-km-longterm"), sum = doc.getElementById("forma-km-longterm-sum");
+    if (!karta || !box) return;
+    if (!daneKm || !g.BM_KARTA_KM) { karta.style.display = "none"; return; }
+    karta.style.display = "block";
+    [["week", "km-lt-btn-week"], ["month", "km-lt-btn-month"], ["year", "km-lt-btn-year"]].forEach(function (p) {
+      var b = doc.getElementById(p[1]); if (!b) return; var on = p[0] === trybKm;
+      b.style.background = on ? "var(--accent)" : "transparent"; b.style.color = on ? "#fff" : "rgba(255,255,255,0.5)"; b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm);
+  }
+
+  var bieg = 0;
+  /* Jedno wejście zakładki. o: { doc, athleteId, sb, pamiec, siec(), forma(), poFormie(), predykcje(), zapisTreningu(), uzupelnij(id), strefa(tsb), teraz } */
+  function zaladuj(o) {
+    var doc = o.doc || g.document, moj = ++bieg, id = o.athleteId;
+    var pamiec = o.pamiec || g.localStorage, ponow = function () { return zaladuj(o); };
+    var gora = doc.getElementById("fz-gora"), pasek = doc.getElementById("fz-pasek"), reszta = doc.getElementById("fz-reszta"), lista = doc.getElementById("fz-lista"), bladFormy = doc.getElementById("fz-lista-blad");
+    podlacz(doc);
+    przygotujWiecej(doc);
+    var pStat = Promise.resolve().then(function () { return o.sb.rpc("forma_statystyki", { p_athlete_id: id }); })
+      .then(function (r) { return r && !r.error && r.data && typeof r.data === "object" ? { w: r.data } : { blad: true }; }, function () { return { blad: true }; });
+    var pForma = Promise.resolve().then(function () { return o.forma(); }).then(function (f) { return f && !f.blad ? f : { blad: true }; }, function () { return { blad: true }; });
+    return Promise.all([pStat, pForma]).then(function (r) {
+      if (moj !== bieg) return "nieaktualne";
+      var st = r[0], f = r[1], stan = null, wynik;
+      /* liczba w banerze pochodzi z formy: widać ją tylko, gdy forma jest policzona teraz i powyżej progu danych */
+      var baner = doc.getElementById("forma-baner-wynik"); ukryj(baner, true);
+      czysc(pasek); ukryj(pasek, true); ukryj(bladFormy, true); czysc(bladFormy); ukryj(reszta, false); ukryj(lista, false);
+      WIERSZE_FORMY.forEach(function (k) { ukryj(wiersz(doc, k), false); });
+      if (st.blad) {
+        stan = odczytaj(pamiec, id);
+        if (!stan && f.blad) {
+          /* nic się nie wczytało i nie ma czego pokazać z pamięci: jeden komunikat na całą zakładkę */
+          czysc(gora); ukryj(gora, true); ukryj(reszta, true); daneKm = null;
+          pasek.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać Formy.", "Twoje treningi są bezpieczne, to tylko kłopot z połączeniem.", "Spróbuj ponownie", ponow));
+          ukryj(pasek, false);
+          return "blad";
+        }
+      }
+      if (stan) {
+        var bezSieci = o.siec ? o.siec() === false : (g.navigator && g.navigator.onLine === false);
+        pasek.appendChild(komunikat(doc, "fz-off", bezSieci ? "Bez internetu." : "Nie udało się odświeżyć.", "Pokazuję stan z " + kiedyTekst(stan.kiedy) + ".", "Spróbuj ponownie", ponow));
+        ukryj(pasek, false);
+      }
+      var w = stan ? stan.w : st.w, m = w ? model(w) : null;
+      if (m && m.pusto) {
+        /* nowe konto: jeden spokojny stan, bez pustych kafli i wykresów */
+        czysc(gora); ukryj(gora, false); ukryj(reszta, true); daneKm = null;
+        var k = el(doc, "div", "fz-karta fz-pusto");
+        k.appendChild(el(doc, "div", "fz-pusto-t", "Tu pojawią się Twoje kilometry i forma."));
+        k.appendChild(el(doc, "div", "fz-pusto-p", "Wystarczy pierwszy trening. Formę pokażemy po " + PROG_FORMY + " treningach."));
+        if (o.zapisTreningu) k.appendChild(przycisk(doc, "Zapisz trening", o.zapisTreningu));
+        gora.appendChild(k);
+        return "pusto";
+      }
+      if (m) { rysujGore(doc, m); daneKm = m.wykres; rysujKm(doc); }
+      else {
+        /* padły tylko kilometry i sumy: komunikat w ich miejscu, forma niżej działa */
+        czysc(gora); ukryj(gora, false); daneKm = null; rysujKm(doc);
+        gora.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać kilometrów.", "", "Spróbuj ponownie", ponow));
+      }
+      var zeStanu = !!(stan && f.blad);
+      if (f.blad && !(stan && stan.f)) {
+        /* padła tylko forma: komunikat w liście, wiersze formy schowane; Predykcje i Porównaj zostają */
+        WIERSZE_FORMY.forEach(function (k2) { ukryj(wiersz(doc, k2), true); });
+        bladFormy.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać formy.", "", "Spróbuj ponownie", ponow));
+        ukryj(bladFormy, false);
+        wynik = stan ? "stan" : "blad-formy";
+      } else {
+        var ff = f.blad ? stan.f : f, wm = wiersze(ff, o.strefa || g.formaZoneLabel);
+        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
+        ukryj(baner, zeStanu || wm.podProgiem);
+        if (!zeStanu) {
+          sprzatnijWiecej(doc);
+          if (ff.zegarek && ff.zegarek.then) ff.zegarek.then(function () { if (moj === bieg) sprzatnijWiecej(doc); });
+        }
+        wynik = stan ? "stan" : "ok";
+        if (!WIERSZE.some(function (k3) { var n3 = doc.getElementById("fz-n-" + k3); return n3 && n3.getAttribute("aria-expanded") === "true"; })) otworz(doc, "forma");
+      }
+      if (!stan && !f.blad && st.w) zapisz(pamiec, id, st.w, f, o.teraz);
+      try { if (o.poFormie) o.poFormie(); } catch (e) {}
+      try { if (o.predykcje) o.predykcje(); } catch (e) {}
+      return wynik;
+    });
+  }
+
+  /* Wiersz „Predykcje”: liczba w wierszu to rekordy, z których liczy karta; bez rekordów wiersza nie ma. */
+  function predykcje(doc, rekordy) {
+    var w = wiersz(doc, "predykcje"); if (!w) return;
+    var jest = Array.isArray(rekordy) && rekordy.length > 0;
+    ukryj(w, !jest);
+    liczbaWiersza(doc, "predykcje", jest ? rekordy.slice(0, 2).map(function (r) { return String(r.n).toLowerCase() + " " + r.czas; }).join(" · ") : "");
+  }
+
+  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
+})(globalThis);

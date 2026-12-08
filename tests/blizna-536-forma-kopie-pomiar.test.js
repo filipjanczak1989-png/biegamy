@@ -53,8 +53,11 @@ test('(3) computeFormaStats: w polskiej strefie forma na wczoraj (każda niepust
 
 test('(4) pół godziny po północy w Warszawie: odprawa, projekcja i alerty liczą jeszcze wczoraj, zakładka już dziś', () => {
   for (const kopia of ['zawodnik-odprawa', 'trener-projekcja', 'trener-alerty']) assert.deepEqual(rozni(kopia, 'po północy', 'Europe/Warsaw'), NIEPUSTE, kopia);
-  assert.deepEqual(rozni('sb-zakladka', 'po północy', 'Europe/Warsaw'), [], 'zakładka bierze datę urządzenia, w Warszawie zgodną z wzorcem');
-  assert.deepEqual(rozni('sb-zakladka', 'po północy', 'UTC'), NIEPUSTE, 'urządzenie w UTC: zakładka też o dzień wcześniej niż wzorzec (wzorzec liczy dzień warszawski)');
+  /* blizna-543: renderFormaForAthlete liczy przez window.formaSeria (dzień warszawski), więc zgadza się z wzorcem także na urządzeniu w innej strefie.
+     Do 543 urządzenie w UTC dawało tu wynik o dzień wcześniejszy (8 wpisów tabeli, zdjętych świadomie w tej paczce). */
+  assert.deepEqual(rozni('sb-zakladka', 'po północy', 'Europe/Warsaw'), []);
+  assert.deepEqual(rozni('sb-zakladka', 'po północy', 'UTC'), [], 'zakładka nie zależy już od strefy urządzenia');
+  assert.equal(Object.values(TABELA).filter((r) => 'sb-zakladka' in r).length, 0, 'zakładka nie ma żadnego wpisu w tabeli różnic');
   const o = TABELA[klucz('regularna 12 tygodni', 'po północy', 'Europe/Warsaw')];
   assert.equal(o['zawodnik-odprawa'], o['trener-projekcja']); assert.equal(o['zawodnik-odprawa'], o['trener-alerty'], 'trzy kopie mylą się tak samo');
 });
