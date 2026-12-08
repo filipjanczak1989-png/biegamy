@@ -25,6 +25,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import * as webpush from "https://esm.sh/web-push@3.6.7";
 import { wCiszyNocnej } from "../_shared/cisza-nocna.mjs";
+import { adresKomentarza, trescKomentarza } from "../_shared/push-komentarz.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -107,7 +108,7 @@ Deno.serve(async (req) => {
       if (!_isSystem) return await _reject("notification_id_requires_hook");
       const { data: notif, error } = await supabase
         .from("notifications")
-        .select("athlete_id, type, message, from_athlete_id")
+        .select("athlete_id, type, message, from_athlete_id, klucz")
         .eq("id", body.notification_id)
         .maybeSingle();
 
@@ -120,10 +121,18 @@ Deno.serve(async (req) => {
 
       athlete_id = notif.athlete_id;
       type = notif.type;
-      bodyText = notif.message || "Masz nową aktywność";
+      bodyText = type === "wpis_komentarz" ? trescKomentarza(notif.message) : (notif.message || "Masz nową aktywność");
 
       // blizna-480: brawa w ciszy nocnej (22:00–7:00 w Polsce) — push przepada, wpis w dzwonku zostaje (decyzja Filipa 2.12.2026)
       if (type === "brawa" && wCiszyNocnej(new Date())) {
+        return new Response(
+          JSON.stringify({ ok: true, sent: 0, pominiete: "cisza_nocna" }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // blizna-514 (H1): komentarze pod wpisami w ciszy nocnej jak brawa: push przepada, wpis w dzwonku zostaje. Kolejne komentarze w oknie godziny to UPDATE powiadomienia w bazie (wyzwalacz pusha jest tylko po INSERT), więc tu nic nie wysyła drugi raz.
+      if (type === "wpis_komentarz" && wCiszyNocnej(new Date())) {
         return new Response(
           JSON.stringify({ ok: true, sent: 0, pominiete: "cisza_nocna" }),
           { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -147,6 +156,7 @@ Deno.serve(async (req) => {
         badge: { title: "Nowa odznaka 🏅", url: "/odznaki.html" },
         race_added: { title: "Nowy start", url: "/races.html" },
         ai_report: { title: "Nowy raport od trenera", url: "/raporty.html" },
+        wpis_komentarz: { title: "Nowy komentarz", url: adresKomentarza(notif.klucz) },   // blizna-514: adres z klucza p:<wpis>:k:<komentarz>
         brawa: { title: "Brawa 👏", url: "/zawodnik.html?section=social" },   // blizna-480: jeden push na zdarzenie (pierwsze brawo)
       };
       let meta = map[type] || { title: "BiegaMy", url: "/zawodnik.html" };
