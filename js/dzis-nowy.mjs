@@ -98,6 +98,26 @@
 // Plik BEZ import/export (globalThis.BM_DZIS), jak js/ulica.mjs. Zmiana tego pliku = nowa stała MODUL_V w bloku DZIS-E0 1 (blizna-336).
 (function (w, d) {
   "use strict";
+  /* IKONY LUCIDE (od paczki I1 27.11, blizna-412; od D-B paczki 1, 1.12, blizna-435): Lucide 1.72.0 (lucide.dev), licencja ISC; tekst: LICENSES/lucide.txt.
+     Skróty od 1.12 to ilustracje stylu B (SKROTY_KAT, decyzja Filipa i szefa: Lucide w skrótach „średnio się podobają”); dolne menu zostaje na Feather/Lucide.
+     Tu zostają tylko ikony poza skrótami: dzwonek w nagłówku (bell, blizna-413), medal przy odznace w kaflu Społeczność, strzałka wyboru „Napisz do trenera”
+     (chevron-down, blizna-429). Kreska 1,6 przy 24 px = ta sama grubość co menu (1,7 przy 22 px). Ścieżki z paczki lucide-static@1.72.0 bez zmian. */
+  var IKONY_SVG = {
+    medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
+    rozwin: '<path d="m6 9 6 6 6-6"/>',
+    dzwonek: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'
+  };
+  function ikonaSvg(nazwa) {
+    return Object.prototype.hasOwnProperty.call(IKONY_SVG, nazwa) ? '<svg class="dn-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IKONY_SVG[nazwa] + "</svg>" : "";
+  }
+
+  /* STAŁE IKONY Z WŁASNYMI ATRYBUTAMI (blizna-517, czysty refaktor 8.12.2026): wcześniej wpisane wprost w HTML nagłówka i przycisku „Nowy moment!”.
+     Znak w znak te same napisy co przed przeniesieniem (lupa 18 px przy „Zapytaj”, gwiazdka 22 px przy momencie); test 517 porównuje wyrenderowany kod. */
+  var IKONY_STALE = {
+    zapytaj: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    moment: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9L17 19l-5-3-5 3 1.4-5.8L4 9.3l5.8-.7z"/></svg>'
+  };
+
   var ETAP = "E1", owiniete = false, zgloszone = {}, obserwatorzy = false;
   var ETAPY = ["modul", "start", "render", "klient", "profil", "akcja", "trening", "wpisy", "sesja", "odczucie", "wiadomosc", "tydzien", "spolecznosc", "karta-dnia"];
   var OKNO_WIADOMOSCI_DNI = 7, OKNO_ODCZUCIA_MS = 48 * 3600 * 1000, PODZIEKOWANIE_MS = 2600, MINY = ["great", "good", "mid", "bad"], jp = null, LIMIT_NOTATKI = 500, PROG_LICZNIKA = 400;
@@ -148,19 +168,6 @@
       if (h === "#log-list") return "historia";
     } catch (e) {}
     return "";
-  }
-
-  /* IKONY LUCIDE (od paczki I1 27.11, blizna-412; od D-B paczki 1, 1.12, blizna-435): Lucide 1.72.0 (lucide.dev), licencja ISC; tekst: LICENSES/lucide.txt.
-     Skróty od 1.12 to ilustracje stylu B (SKROTY_KAT, decyzja Filipa i szefa: Lucide w skrótach „średnio się podobają”); dolne menu zostaje na Feather/Lucide.
-     Tu zostają tylko ikony poza skrótami: dzwonek w nagłówku (bell, blizna-413), medal przy odznace w kaflu Społeczność, strzałka wyboru „Napisz do trenera”
-     (chevron-down, blizna-429). Kreska 1,6 przy 24 px = ta sama grubość co menu (1,7 przy 22 px). Ścieżki z paczki lucide-static@1.72.0 bez zmian. */
-  var IKONY_SVG = {
-    medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
-    rozwin: '<path d="m6 9 6 6 6-6"/>',
-    dzwonek: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'
-  };
-  function ikonaSvg(nazwa) {
-    return Object.prototype.hasOwnProperty.call(IKONY_SVG, nazwa) ? '<svg class="dn-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IKONY_SVG[nazwa] + "</svg>" : "";
   }
 
   /* TOKENY „WYRAŹNIE” (blizna-474, 2.12.2026, wybór Filipa z planszy gęstości): na 360×640 nad dolnym menu jest 551 px treści, a nagłówek, Zapytaj,
@@ -409,7 +416,7 @@
       '<div class="dn-akcje"><span class="dn-zegarek" data-dn="zegarek" hidden></span>' +
       '<button type="button" class="dn-okr" data-dn="dzwonek" aria-label="Powiadomienia">' + ikonaSvg("dzwonek") + '<span class="dn-licznik" data-dn="licznik" hidden></span></button></div></header>' +
       '<button type="button" class="dn-tp" data-dn="tydzien-pasek" disabled><span class="dn-ukryte" data-dn="tydzien-linia"></span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">Ten tydzień</span><span class="dn-tp-km" data-dn="tydzien-km"></span></span><span class="dn-tp-sl" data-dn="tydzien-slupki" aria-hidden="true"></span></button>' +
-      '<div class="dn-rzad"><button type="button" class="dn-zapytaj" data-dn="okienko" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Zapytaj</span></button>' +
+      '<div class="dn-rzad"><button type="button" class="dn-zapytaj" data-dn="okienko" aria-haspopup="dialog">' + IKONY_STALE.zapytaj + '<span>Zapytaj</span></button>' +
       '<button type="button" class="dn-okr dn-awatar" data-dn="konto" aria-haspopup="menu" aria-expanded="false" aria-label="Konto"><span data-dn="inicjaly"></span><img data-dn="foto" alt="" hidden></button></div>' +
       '<div class="dn-menu" data-dn="menu" role="menu" hidden><div class="dn-menu-kto" data-dn="email"></div>' +
       '<button type="button" role="menuitem" data-dn="m-profil">Mój profil</button><button type="button" role="menuitem" data-dn="m-dzwieki">Dźwięki</button>' +
@@ -600,8 +607,7 @@
   }
 
   function czesc(n) { var k = korzen(); return k && k.querySelector ? k.querySelector('[data-dn="' + n + '"]') : null; }
-  var MOMENT_HTML = '<button type="button" class="dn-moment" data-dn="moment"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9L17 19l-5-3-5 3 1.4-5.8L4 9.3l5.8-.7z"/></svg><span>Nowy moment!<small>Dotknij, żeby zobaczyć</small></span><i aria-hidden="true">›</i></button>';
+  var MOMENT_HTML = '<button type="button" class="dn-moment" data-dn="moment">' + IKONY_STALE.moment + '<span>Nowy moment!<small>Dotknij, żeby zobaczyć</small></span><i aria-hidden="true">›</i></button>';
   /** Czy stary kod (loadMomenty) odsłonił przycisk „Nowy moment!”: jest zatwierdzony, niepokazany moment. */
   function momentCzeka() { var b = d.getElementById("moment-baner"), ds = b && b.style ? String(b.style.display || "") : ""; return !!b && ds !== "" && ds !== "none"; }
   function wysokoscPaska(el) { try { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; return el.hidden || !r ? 0 : r.height + 12; } catch (e) { return 0; } }
