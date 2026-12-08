@@ -288,7 +288,7 @@
     "#spol-nowa .sp-przyp-brak{margin:0;padding:12px 0;color:var(--bmb-cichy);font:400 15px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-zdj{margin:10px 0 0}" +
     "#spol-nowa .sp-zdj-dodaj,#spol-nowa .sp-zdj-usun{display:inline-flex;align-items:center;min-height:44px;padding:0}" +
-    "#spol-nowa .sp-zdj-licznik,#spol-nowa .sp-zdj-rada{margin:2px 0 0;color:var(--bmb-cichy);font:400 13px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-zdj-licznik,#spol-nowa .sp-zdj-status{margin:2px 0 0;color:var(--bmb-cichy);font:400 13px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-zdj-blad{margin:6px 0;color:var(--bmb-akcent);font:400 14px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-zdj-bez{width:auto;margin:4px 0 0;padding:0 20px}" +
     "#spol-nowa .sp-zdj-podglad{margin:0;aspect-ratio:4/3;max-width:240px;border-radius:12px;overflow:hidden;background:var(--bmb-tlo)}" +
@@ -722,12 +722,12 @@
     zwin.appendChild(stan.ja ? awatar(stan.ja.id, stan.ja.imie, stan.ja.awatar) : awatar("", "", null)); zwin.appendChild(el("span", null, "Napisz coś do społeczności…"));
     rozw.hidden = true; rozw.appendChild(pole); var zbox = poleZdjecia(); if (zbox) rozw.appendChild(zbox); rozw.appendChild(pasek);
     var rozwin = function () { zwin.hidden = true; zwin.setAttribute("aria-expanded", "true"); rozw.hidden = false; if (typeof pole.focus === "function") pole.focus(); };
-    var zwinPole = function () { if (pole.value.trim() !== "" || pole._wToku || stan.zdjecie) return; rozw.hidden = true; zwin.hidden = false; zwin.setAttribute("aria-expanded", "false"); };
+    var zwinPole = function () { if (pole.value.trim() !== "" || pole._wToku || stan.zdjecie || stan.zdjPotw || stan.zdjPrzygotowanie) return; rozw.hidden = true; zwin.hidden = false; zwin.setAttribute("aria-expanded", "false"); };
     pole._zwin = zwinPole;
     zwin.addEventListener("click", rozwin);
     pole.addEventListener("keydown", function (ev) { if (ev && ev.key === "Escape") zwinPole(); });
     if (stan.poza && typeof d.removeEventListener === "function") d.removeEventListener("click", stan.poza);
-    stan.poza = function (ev) { if (ev && ev.target && typeof s.contains === "function" && !s.contains(ev.target)) zwinPole(); };
+    stan.poza = function (ev) { if (ev && ev.target && ev.target.isConnected !== false && typeof s.contains === "function" && !s.contains(ev.target)) zwinPole(); };   /* blizna-527: element odpięty przez przerysowanie pola (Dodaj zdjęcie, Rozumiem, Anuluj) to nie dotknięcie poza polem */
     if (typeof d.addEventListener === "function") d.addEventListener("click", stan.poza);
     s.appendChild(zwin); s.appendChild(rozw);
     if (pole.value.trim() !== "" || stan.zdjecie) { zwin.hidden = true; zwin.setAttribute("aria-expanded", "true"); rozw.hidden = false; }
@@ -1220,7 +1220,7 @@
   var ZDJ_KUBEL = "wpisy-zdjecia", ZDJ_TTL_S = 3600, ZDJ_BOK = 1280, ZDJ_MAX = 1024 * 1024, ZDJ_DZIENNIE = 3, ZDJ_PROG_DNI = 3;
   var ZDJ_JAKOSCI = [0.85, 0.78, 0.7, 0.62, 0.55, 0.48, 0.4];
   var RE_ZDJ = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/i;
-  var PODPOWIEDZ_TRASY = "Nie publikuj trasy, która zaczyna się pod Twoim domem.";
+  var ZDJ_SPRAWDZANIE = "Trwa sprawdzanie zdjęcia…";
   /* Jedno miejsce na komunikaty zdjęć: kody bazy z migracji 20261254 i kody frontu (przygotowanie, adapter). Kody moderacji z funkcji wpis-zdjecie dojdą w E2;
      do tego czasu nieznany kod = zdanie ogólne „Nie udało się sprawdzić zdjęcia.”. Po każdym błędzie jest „Opublikuj bez zdjęcia”. */
   var BLEDY_ZDJECIA = {
@@ -1299,7 +1299,7 @@
   /* ── potwierdzenie przed pierwszym zdjęciem (blizna-523, decyzja Filipa 8.12) ─────────────────────────────
      Pierwsze dotknięcie „Dodaj zdjęcie” pokazuje w polu kartę z jednym zdaniem i linkiem do polityki (sekcja „Zdjęcia we Wpisach”); wybór pliku dopiero po „Rozumiem”.
      Potwierdzenie w localStorage tego urządzenia; gdy localStorage nie działa, pamięta je tylko ta strona. „Anuluj” niczego nie zapisuje. Bez bazy i bez nowych zgód. */
-  var ZDJ_AI_KLUCZ = "bm_wpis_zdjecie_ai_ok", ZDJ_AI_TEKST = "Zdjęcie sprawdza automatycznie model AI, zanim ktokolwiek je zobaczy. Szczegóły w ", ZDJ_AI_LINK = "privacy.html#zdjecia-wpisy";
+  var ZDJ_AI_KLUCZ = "bm_wpis_zdjecie_ai_ok", ZDJ_AI_TEKST = "Zdjęcie jest automatycznie sprawdzane, zanim ktokolwiek je zobaczy. Szczegóły w ", ZDJ_AI_LINK = "privacy.html#zdjecia-wpisy";
   function potwierdzoneAI() {
     if (stan.zdjAiOk) return true;
     try { return !!(w.localStorage && w.localStorage.getItem(ZDJ_AI_KLUCZ) === "1"); } catch (e) { return false; }
@@ -1388,17 +1388,21 @@
   /** Część pola Wpis ze zdjęciem; null, gdy wysyłki zdjęć nie ma. Pusta, dopóki funkcja wpis-zdjecie nie powie zdjecia_wlaczone (blizna-523). */
   function poleZdjecia() {
     if (!zdjeciaDostepne()) { stan.czesc.zdj = null; return null; }
-    var box = el("div", "sp-zdj"); stan.czesc.zdj = box; rysujPoleZdjecia(); return box;
+    var box = el("div", "sp-zdj"), wej = el("input", "sp-zdj-plik"); stan.czesc.zdj = box;
+    wej.setAttribute("type", "file"); wej.setAttribute("accept", "image/*"); wej.setAttribute("tabindex", "-1"); wej.setAttribute("aria-hidden", "true"); wej.hidden = true;
+    wej.addEventListener("change", function () { var f = wej.files && wej.files[0]; if (f) wybierzZdjecie(f); });
+    stan.zdjWej = wej;   /* blizna-527: jedno pole pliku na pole Wpis; przerysowanie go nie podmienia, więc plik wybrany w trakcie przerysowania trafia do pola */
+    rysujPoleZdjecia(); return box;
   }
   function rysujPoleZdjecia() {
     var b = stan.czesc && stan.czesc.zdj, u = stan.upr || {}, p = stan.poleWpisu; if (!b) return; wyczysc(b);
     var wToku = !!(p && p.pole && p.pole._wToku), L = stan.zdjLimity;
-    stan.zdjWej = null;
     if (!stan.zdjecie && !zdjeciaWlaczone()) return;   /* blizna-523: wyłączone, nieznane albo brak funkcji = pole jak przed E3, bez błędu; wybrane zdjęcie zostaje, rozstrzyga POST */
     if (u.moze_zdjecie !== true) { b.appendChild(el("p", "sp-tekst sp-zdj-prog", zdanieProgu(u))); return; }
     if (stan.zdjecie) {
       var fig = el("figure", "sp-zdj-podglad"), img = el("img"); img.setAttribute("alt", "Wybrane zdjęcie"); if (stan.zdjecie.url) img.setAttribute("src", stan.zdjecie.url);
       fig.appendChild(img); b.appendChild(fig);
+      if (wToku) { var st = el("p", "sp-zdj-status", ZDJ_SPRAWDZANIE); st.setAttribute("role", "status"); b.appendChild(st); }
       var usun = el("button", "bmb-link sp-zdj-usun", "Usuń zdjęcie"); usun.setAttribute("type", "button"); usun.disabled = wToku;
       usun.addEventListener("click", function () { usunZdjecie(); rysujPoleZdjecia(); if (p && p.ustaw) p.ustaw(); });
       b.appendChild(usun);
@@ -1413,16 +1417,12 @@
     var n = Math.max(zdjeciaDzis(), Math.floor(Number(L.zdjecia_dzis)) || 0); stan.zdjN = zdjeciaDzis();
     if (n >= ZDJ_DZIENNIE) { b.appendChild(el("p", "sp-tekst sp-zdj-limit", "Na dziś to już " + ZDJ_DZIENNIE + " zdjęcia. Wróć jutro.")); return; }
     if (L.mozna !== true) { var zl = zdanieLimitu(L, u); if (zl) b.appendChild(el("p", "sp-tekst sp-zdj-limit", zl)); return; }
-    if (stan.zdjPotw) { kartaPotwierdzenia(b); return; }
-    var dodaj = el("button", "bmb-link sp-zdj-dodaj", stan.zdjPrzygotowanie ? "Przygotowuję zdjęcie…" : "Dodaj zdjęcie"), wej = el("input", "sp-zdj-plik");
+    if (stan.zdjPotw) { kartaPotwierdzenia(b); if (stan.zdjWej) b.appendChild(stan.zdjWej); return; }
+    var dodaj = el("button", "bmb-link sp-zdj-dodaj", stan.zdjPrzygotowanie ? "Przygotowuję zdjęcie…" : "Dodaj zdjęcie");
     dodaj.setAttribute("type", "button"); dodaj.disabled = !!stan.zdjPrzygotowanie || wToku;
-    wej.setAttribute("type", "file"); wej.setAttribute("accept", "image/*"); wej.setAttribute("tabindex", "-1"); wej.setAttribute("aria-hidden", "true"); wej.hidden = true;
-    stan.zdjWej = wej;
     dodaj.addEventListener("click", function () { if (!potwierdzoneAI()) { stan.zdjPotw = true; rysujPoleZdjecia(); return; } otworzWyborPliku(); });
-    wej.addEventListener("change", function () { var f = wej.files && wej.files[0]; if (f) wybierzZdjecie(f); });
-    b.appendChild(dodaj); b.appendChild(wej);
+    b.appendChild(dodaj); if (stan.zdjWej) b.appendChild(stan.zdjWej);
     b.appendChild(el("p", "sp-zdj-licznik", "Zdjęcia dziś: " + n + " z " + ZDJ_DZIENNIE));
-    b.appendChild(el("p", "sp-zdj-rada", PODPOWIEDZ_TRASY));
   }
   /** Lista przyszła po zbudowaniu pola: przebudowa części zdjęcia tylko, gdy zmieniła się liczba dzisiejszych zdjęć i nic nie jest wybrane ani w toku. */
   function odswiezLicznikZdjec() {
@@ -1431,7 +1431,7 @@
   }
   function opublikujZeZdjeciem(pole, wyslij, ustaw, tresc) {
     if (offline()) { stan.bladZdjecia = "SIEC"; stan.bladZdjeciaTekst = ""; rysujPoleZdjecia(); powiedz(komunikatZdjecia("SIEC")); return Promise.resolve(); }
-    pole._wToku = true; wyslij.disabled = true; wyslij.textContent = "Sprawdzam zdjęcie…"; stan.bladZdjecia = ""; stan.bladZdjeciaTekst = ""; rysujPoleZdjecia();
+    pole._wToku = true; wyslij.disabled = true; wyslij.textContent = ZDJ_SPRAWDZANIE; stan.bladZdjecia = ""; stan.bladZdjeciaTekst = ""; rysujPoleZdjecia();
     var koniec = function () { pole._wToku = false; wyslij.textContent = "Opublikuj"; ustaw(); rysujPoleZdjecia(); };
     return wyslijZdjecieWpisu(tresc, stan.zdjecie.blob).then(function (r) {
       if (!r.ok && r.kod === "ZDJECIA_WYLACZONE") {   /* blizna-523: stan normalny, nie błąd: zdjęcie znika, tekst zostaje, „Opublikuj” wyśle wpis bez zdjęcia */

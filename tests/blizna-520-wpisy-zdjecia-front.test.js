@@ -117,7 +117,7 @@ test('(3) z moze_zdjecie: „Dodaj zdjęcie”, ukryte pole pliku image/* (galer
   const s = await ze(moje, UPR(3, 3, true));
   const wej = jeden(s, 'sp-zdj-plik');
   assert.equal(jeden(s, 'sp-zdj-dodaj').textContent, 'Dodaj zdjęcie'); assert.equal(wej.getAttribute('type'), 'file'); assert.equal(wej.getAttribute('accept'), 'image/*'); assert.equal(wej.getAttribute('capture'), null, 'bez capture: telefon daje wybór galeria albo aparat'); assert.equal(wej.hidden, true);
-  assert.equal(jeden(s, 'sp-zdj-rada').textContent, 'Nie publikuj trasy, która zaczyna się pod Twoim domem.');
+  assert.equal(zKlasa(s.korzen, 'sp-zdj-rada').length, 0, 'blizna-527: uwaga o trasie spod domu zdjęta z ekranu (do regulaminu)');
   assert.equal(jeden(s, 'sp-zdj-licznik').textContent, 'Zdjęcia dziś: 2 z 3', 'liczą się tylko własne, dzisiejsze, z poprawną ścieżką');
   assert.deepEqual(s.wolania.map((w) => w[0]).sort(), ['spolecznosc_tablica', 'wpisy_uprawnienia']);
   let klik = 0; wej.click = () => klik++; jeden(s, 'sp-zdj-dodaj').klik(); assert.equal(klik, 1, 'przycisk otwiera wybór pliku');
