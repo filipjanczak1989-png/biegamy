@@ -44,7 +44,7 @@ begin
   w := pg_temp.wartosc(null, 'select count(*) from public.wpisy_komentarze'); perform pg_temp.zakladam(w like 'ERR 42501%', 'T4: anon nie czyta tabeli komentarzy (' || left(w, 60) || ')');
   w := pg_temp.wartosc(a_u, 'select count(*) from public.komentarze_zgloszenia'); perform pg_temp.zakladam(w like 'ERR 42501%', 'T5: zalogowany nie czyta zgłoszeń komentarzy (' || left(w, 60) || ')');
   w := pg_temp.polecenie(a_u, format('insert into public.wpisy_komentarze (wpis_id, athlete_id, tresc) values (%L, %L, ''x'')', wb, a)); perform pg_temp.zakladam(w like 'ERR 42501%', 'T6: zalogowany nie wstawia komentarza wprost (' || left(w, 60) || ')');
-  foreach w in array array['public.wpis_komentarz_dodaj(uuid,text)', 'public.wpis_komentarze(uuid,integer,timestamptz)', 'public.wpis_komentarz_usun(uuid)', 'public.wpis_komentarz_zglos(uuid,text)', 'public.wpis_szczegol(uuid)'] loop
+  foreach w in array array['public.wpis_komentarz_dodaj(uuid,text)', 'public.wpis_komentarze(uuid,integer,timestamptz)', coalesce(to_regprocedure('public.wpis_komentarz_usun(uuid,text)'), to_regprocedure('public.wpis_komentarz_usun(uuid)'))::text /* 20261257: p_powod */, 'public.wpis_komentarz_zglos(uuid,text)', 'public.wpis_szczegol(uuid)'] loop
     perform pg_temp.zakladam(not has_function_privilege('anon', w, 'EXECUTE') and has_function_privilege('authenticated', w, 'EXECUTE'), 'T7: uprawnienia ' || w);
   end loop;
   foreach w in array array['public.wpis_widoczny_autor(uuid,uuid)', 'public.wpis_komentarze_strona(uuid,uuid,uuid,integer,timestamptz)', 'public.wpisy_komentarze_kasuj_powiadomienia()'] loop
