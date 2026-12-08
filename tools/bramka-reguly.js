@@ -98,6 +98,65 @@ const PROBKI_DOMKNIECIA = [
 const BOL_TOLERANCJA = 0.01;
 const BOL_EF_PLIK = 'supabase/functions/generate-training-plan/index.ts';
 
+/* ── Część F — FORMA (CTL/ATL/TSB): window.formaSeria w sb.js vs formaSeria w _shared (blizna-537) ──
+   Funkcja formy żyje w dwóch kopiach z tego samego powodu co tabele wyżej. Tu nie porównujemy stałych, tylko WYNIK:
+   obie kopie liczą te same sztuczne historie i muszą oddać to samo co do pola (liczby na dziś, zasiew, początek bloku
+   i cała seria dzień po dniu). Daty stałe, żadnego „teraz”: bramka ma dawać ten sam wynik każdego dnia.
+   ⚠️ Próg liczby próbek i próg próbek z niezerową formą są twarde: dwie funkcje oddające same zera też byłyby „zgodne”. */
+const MIN_PROBEK_FORMY = 17;
+const MIN_PROBEK_FORMY_NIEZEROWYCH = 15;
+const FORMA_KONIEC = '2026-12-08T11:00:00Z';
+function probkiFormy() {
+  const DOBA = 864e5, T = Date.parse(FORMA_KONIEC), dzien0 = Math.floor(T / DOBA) * DOBA;
+  const log = (wstecz, o) => Object.assign({ logged_at: new Date(dzien0 - wstecz * DOBA + 11 * 36e5).toISOString().replace('.000Z', '+00:00'), duration: '45:00', training_type: 'Spokojny', feel: 'good' }, o || {});
+  const co = (od, doo, krok) => { const t = []; for (let d = od; d >= doo; d -= krok) t.push(d); return t; };
+  const regularna = co(84, 1, 2).map((d, i) => log(d, i % 4 === 3 ? { duration: '1:45:00', training_type: 'Długi' } : {}));
+  const K = new Date(T);
+  return [
+    ['pusta historia', [], { koniec: K, dni: 90 }],
+    ['brak listy', null, { koniec: K, dni: 90 }],
+    ['trzy treningi', [5, 3, 1].map((d) => log(d)), { koniec: K, dni: 90 }],
+    ['regularna 12 tygodni', regularna, { koniec: K, dni: 90 }],
+    ['prawie pełne okno', co(89, 1, 1).filter((d) => d % 7 !== 0).map((d) => log(d, { duration: d % 3 ? '40:00' : '1:10:00' })), { koniec: K, dni: 90 }],
+    ['dziura ponad 21 dni', co(88, 60, 2).concat(co(28, 1, 2)).map((d) => log(d)), { koniec: K, dni: 90 }],
+    ['wiodące odpoczynki', [30, 29].map((d) => log(d, { training_type: 'Odpoczynek', duration: '0:00' })).concat(co(27, 1, 2).map((d) => log(d))), { koniec: K, dni: 90 }],
+    ['jedno ultra', [log(20, { duration: '6:10:00', training_type: 'Start', feel: 'bad' })].concat(co(18, 1, 2).map((d) => log(d))), { koniec: K, dni: 90 }],
+    ['trening dziś', co(60, 2, 2).map((d) => log(d)).concat([log(0, { duration: '1:30:00', training_type: 'Długi' })]), { koniec: K, dni: 90 }],
+    ['blok starszy niż okno', co(140, 1, 2).map((d) => log(d)), { koniec: K, dni: 90 }],
+    ['okno 30 dni', regularna, { koniec: K, dni: 30 }],
+    ['koniec po północy w Warszawie', regularna, { koniec: new Date(Date.parse('2026-12-07T23:30:00Z')), dni: 90 }],
+    ['strefa UTC', regularna, { koniec: new Date(Date.parse('2026-12-07T23:30:00Z')), dni: 90, strefa: 'UTC' }],
+    ['koniec jako tekst', regularna, { koniec: FORMA_KONIEC, dni: 90 }],
+    ['data jako obiekt i pole date', [{ date: new Date(dzien0 - 3 * DOBA + 23.5 * 36e5), duration: '50:00', training_type: 'Tempo', feel: 'mid' }, log(2), log(1, { duration: '1:02:30', feel: 'great' })], { koniec: K, dni: 90 }],
+    ['nieznany typ i zły czas', [log(4, { training_type: 'Coś nowego', duration: '55' }), log(3, { duration: 'abc' }), log(2, { duration: '', feel: null }), log(1, { training_type: ' WYBIEGANIE ', duration: '1:00:00' })], { koniec: K, dni: 90 }],
+    ['domyślne dni i strefa', regularna, { koniec: K }],
+  ];
+}
+/** Pierwsza różnica między dwoma wynikami formy albo null. Porównanie całości, łącznie z serią. */
+function roznicaFormy(a, b) {
+  if (!a || !b) return 'brak wyniku';
+  for (const pole of ['ctl', 'atl', 'tsb', 'forma', 'seed', 'blok_start']) if (a[pole] !== b[pole]) return `${pole}: sb.js=${a[pole]} vs _shared=${b[pole]}`;
+  const sa = a.seria || [], sb2 = b.seria || [];
+  if (sa.length !== sb2.length) return `długość serii: sb.js=${sa.length} vs _shared=${sb2.length}`;
+  for (let i = 0; i < sa.length; i++) for (const pole of ['dzien', 'trimp', 'ctl', 'atl', 'tsb']) {
+    if (sa[i][pole] !== sb2[i][pole]) return `seria[${i}].${pole}: sb.js=${sa[i][pole]} vs _shared=${sb2[i][pole]}`;
+  }
+  if (JSON.stringify(a) !== JSON.stringify(b)) return 'inny kształt wyniku (pola spoza listy)';
+  return null;
+}
+/** Liczy próbki obiema funkcjami. Zwraca { zgodne, niezerowe, rozne: [opis] }. */
+function porownajForme(fSb, fShared) {
+  const w = { zgodne: 0, niezerowe: 0, rozne: [] };
+  for (const [nazwa, logi, opcje] of probkiFormy()) {
+    let a, b;
+    try { a = JSON.parse(JSON.stringify(fSb(logi, opcje))); b = JSON.parse(JSON.stringify(fShared(logi, opcje))); }
+    catch (e) { w.rozne.push(`„${nazwa}”: wyjątek ${String(e.message || e).split('\n')[0]}`); continue; }
+    const r = roznicaFormy(a, b);
+    if (r) w.rozne.push(`„${nazwa}”: ${r}`); else { w.zgodne++; if (b.ctl > 0 && b.seria.length > 1) w.niezerowe++; }
+  }
+  return w;
+}
+
 const bledy = [];
 const uwagi = [];
 
@@ -306,6 +365,20 @@ async function main() {
     if (/function\s+wybierzPlanDoDomkniecia\s*\(|status\s*!==\s*['"]missed['"]/.test(kod)) bledy.push(`${ef}: własna kopia reguły domykania.`);
   }
 
+  /* ── CZĘŚĆ F: forma — window.formaSeria (sb.js) vs formaSeria (_shared), ten sam wynik na sztucznych historiach ── */
+  const ileProbekFormy = probkiFormy().length;
+  if (ileProbekFormy < MIN_PROBEK_FORMY) bledy.push(`część F: ${ileProbekFormy} próbek formy, próg to ${MIN_PROBEK_FORMY}.`);
+  if (typeof sb.formaSeria !== 'function') {
+    bledy.push('część F: sb.js nie wystawia `formaSeria` — bramka nie ma czego porównać.');
+  } else if (typeof shared.formaSeria !== 'function') {
+    bledy.push('część F: _shared/reguly-treningow.mjs nie wystawia `formaSeria`.');
+  } else {
+    const wf = porownajForme(sb.formaSeria, shared.formaSeria);
+    wf.rozne.forEach((r) => bledy.push('część F: forma ' + r + ' — kopie się rozjechały'));
+    if (wf.niezerowe < MIN_PROBEK_FORMY_NIEZEROWYCH) bledy.push(`część F: tylko ${wf.niezerowe} próbek z niezerową formą, próg to ${MIN_PROBEK_FORMY_NIEZEROWYCH} — zgodność na zerach to nie zgodność.`);
+    if (!wf.rozne.length) uwagi.push(`część F: forma (CTL/ATL/TSB) — ${wf.zgodne} próbek, obie kopie zgodne co do pola, ${wf.niezerowe} z niezerową formą`);
+  }
+
   if (samokontrola) {
     /* Część E: podmieniona kopia MUSI być złapana (odwrotność: sb.js zostaje, moduł „zepsuty"). */
     if (dp && typeof sb.wybierzPlanDoDomkniecia === 'function') {
@@ -388,7 +461,32 @@ async function main() {
        powodu, ale raport wskazywal na zly krok.
        Self-test ma odpowiadac na pytanie „czy bramka umie zlapac", a nie
        „czy dzis jest co lapac" — to dwa rozne pytania. */
-    process.exit((zlapane && zlapanyProg && zlapanyWzor && zlapanyBol && przepuszcza) ? 0 : 1);
+    /* Część F: zepsuta kopia funkcji formy MUSI być złapana, a zgodna para przepuszczona. */
+    let formaOk = false;
+    if (typeof shared.formaSeria === 'function') {
+      const wz = shared.formaSeria;
+      const zepsute = [
+        ['wynik na dziś o 1 większy', (l, o) => { const r = wz(l, o); return { ...r, ctl: r.ctl + 1 }; }],
+        ['jeden dzień serii inny o 0,1', (l, o) => { const r = wz(l, o); const s = r.seria.map((x) => ({ ...x })); if (s.length > 5) s[5].atl = Math.round((s[5].atl + 0.1) * 10) / 10; return { ...r, seria: s }; }],
+        ['seria krótsza o dzień', (l, o) => { const r = wz(l, o); return { ...r, seria: r.seria.slice(1) }; }],
+        ['bez zasiewu', (l, o) => { const r = wz(l, o); return { ...r, seed: 0 }; }],
+        ['same zera', () => ({ ctl: 0, atl: 0, tsb: 0, forma: 'neutralna', seed: 0, blok_start: null, seria: [] })],
+      ];
+      const niezlapane = zepsute.filter(([, f]) => porownajForme(f, wz).rozne.length === 0).map(([n]) => n);
+      const para = porownajForme(wz, wz);
+      const zeraObustronne = porownajForme(zepsute[4][1], zepsute[4][1]);
+      const progZer = zeraObustronne.niezerowe < MIN_PROBEK_FORMY_NIEZEROWYCH;
+      formaOk = niezlapane.length === 0 && para.rozne.length === 0 && para.niezerowe >= MIN_PROBEK_FORMY_NIEZEROWYCH && progZer;
+      console.log(niezlapane.length === 0 ? '  ✓ samokontrola: zepsuta kopia funkcji formy ZŁAPANA (' + zepsute.length + ' odmian)'
+                                          : '  ✗ SAMOKONTROLA PADŁA: zepsuta funkcja formy NIE została wykryta → ' + niezlapane.join('; '));
+      console.log(para.rozne.length === 0 && para.niezerowe >= MIN_PROBEK_FORMY_NIEZEROWYCH ? '  ✓ samokontrola: zgodna para funkcji formy PRZEPUSZCZONA'
+                                          : '  ✗ SAMOKONTROLA PADŁA: zgodna para funkcji formy zgłoszona jako rozjazd');
+      console.log(progZer ? '  ✓ samokontrola: dwie kopie oddające same zera ZŁAPANE (próg niezerowych działa)'
+                          : '  ✗ SAMOKONTROLA PADŁA: zgodność na samych zerach przeszłaby');
+    } else {
+      console.log('  ✗ SAMOKONTROLA PADŁA: _shared nie wystawia formaSeria');
+    }
+    process.exit((zlapane && zlapanyProg && zlapanyWzor && zlapanyBol && przepuszcza && formaOk) ? 0 : 1);
   }
 
   /* ── Część C: progi kontuzji EF (prompt) vs silnik kliencki (arytmetyka) ── */

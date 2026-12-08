@@ -5263,6 +5263,77 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     };
   };
 
+  /* FORMA-SERIA (blizna-537, plan CTL/ATL krok 2): JEDNA funkcja formy dla przeglądarki, przepisana 1:1 z wzorca
+     `formaSeria` w supabase/functions/_shared/reguly-treningow.mjs (zasiew v2/v3/v4, krok 1/42 i 1/7, dzień treningu z daty
+     zapisanej we wpisie, „dziś” w czasie warszawskim, wynik do dziesiątych). Bramka tools/bramka-reguly.js liczy oboma
+     te same sztuczne historie i wymaga równych wyników, więc zmiana tu albo tam bez drugiej strony zatrzyma commit.
+     ⚠️ Na razie NIKT jej nie woła: stare pętle (computeFormaStats, renderFormaForAthlete, strony) przechodzą na nią
+        w następnych krokach planu. Do tego czasu żadna liczba na ekranie się nie zmienia. */
+  window.formaKluczDaty = function(d, strefa) {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: strefa || 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(d instanceof Date ? d : new Date(d));
+  };
+  window.formaSeria = function(logi, opcje) {
+    const o = opcje || {};
+    const koniec = o.koniec !== undefined ? o.koniec : new Date();
+    const dni = o.dni !== undefined ? o.dni : 90;
+    const strefa = o.strefa !== undefined ? o.strefa : 'Europe/Warsaw';
+    const kluczDaty = window.formaKluczDaty;
+    const d1 = (x) => Math.round(x * 10) / 10;
+    const dzienne = {};
+    for (const l of logi || []) {
+      /* dzień treningu = data ZAPISANA we wpisie (jak wzorzec i jak dotychczasowe pętle), nie przeliczenie do strefy */
+      const sur = l.logged_at || l.date;
+      const k = typeof sur === 'string' ? sur.split('T')[0] : kluczDaty(sur, strefa);
+      dzienne[k] = (dzienne[k] || 0) + window.formaTRIMP(l);
+    }
+
+    const klucze = Object.keys(dzienne).sort();
+    let seed = 0, blokStart = null;
+    if (klucze.length) {
+      let bs = klucze[0];
+      for (let i = 1; i < klucze.length; i++) {
+        if ((new Date(klucze[i]) - new Date(klucze[i - 1])) / 864e5 > 21) bs = klucze[i];
+      }
+      for (let i = 0; i < klucze.length; i++) {
+        if (klucze[i] >= bs && dzienne[klucze[i]] > 0) { bs = klucze[i]; break; }
+      }
+      blokStart = bs;
+      const cut = kluczDaty(new Date(new Date(bs + 'T12:00:00Z').getTime() + 14 * 864e5), 'UTC');
+      let suma = 0, max = 0;
+      for (const k of klucze) {
+        if (k >= bs && k < cut) { suma += dzienne[k]; if (dzienne[k] > max) max = dzienne[k]; }
+      }
+      seed = Math.min(suma / 14, (suma - max) / 13 * 2.5 + 20);
+    }
+
+    const kon = kluczDaty(koniec, strefa);
+    const start = kluczDaty(new Date(new Date(kon + 'T12:00:00Z').getTime() - dni * 864e5), 'UTC');
+
+    let ctl = 0, atl = 0;
+    if (blokStart && blokStart <= start) { ctl = seed; atl = seed; }
+    const seria = [];
+    for (let d = new Date(start + 'T12:00:00Z'); kluczDaty(d, 'UTC') <= kon; d = new Date(d.getTime() + 864e5)) {
+      const k = kluczDaty(d, 'UTC');
+      if (blokStart && k === blokStart) { ctl = seed; atl = seed; }
+      const t = dzienne[k] || 0;
+      ctl += (t - ctl) / 42;
+      atl += (t - atl) / 7;
+      seria.push({ dzien: k, trimp: t, ctl: d1(ctl), atl: d1(atl), tsb: d1(ctl - atl) });
+    }
+
+    const tsb = Math.round(d1(ctl - atl));
+    /* nazwa strefy z tych samych progów co formaZoneLabel (jedno miejsce progów w przeglądarce); wzorzec nazywa najwyższą „świeżość” */
+    const strefaFormy = String(window.formaZoneLabel(tsb)).toLowerCase();
+    return {
+      ctl: Math.round(d1(ctl)), atl: Math.round(d1(atl)), tsb: tsb,
+      forma: strefaFormy === 'wypoczęty' ? 'świeżość' : strefaFormy,
+      seed: Math.round(seed), blok_start: blokStart,
+      seria: seria,
+    };
+  };
+
   // ────────────────────────────────────────────────────────────────────────
   // computeFormaSeries — time-series CTL/ATL/TSB/TRIMP per day
   // Reusable dla compare.html, future AI reports, future viz
