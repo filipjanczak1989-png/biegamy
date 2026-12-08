@@ -55,7 +55,7 @@ begin
     select coalesce(jsonb_agg(jsonb_build_object('nazwa', f.nazwa, 'link', f.link, 'logo_url', case when f.logo_zgoda then f.logo_url end, 'rodzaj', f.rodzaj, 'wsparcie', f.wsparcie,
                                                  'plakat_url', case when f.logo_zgoda then f.plakat_url end, 'plakat_tekst', case when f.logo_zgoda then f.plakat_tekst end,
                                                  'kwota_gr', case when f.zgoda_na_kwote then f.kwota_gr end) order by f.dodano, f.id), '[]'::jsonb)
-      into v_firmy from public.akcja_firmy f where f.akcja_slug = a.slug and not f.ukryta;
+      into v_firmy from public.akcja_firmy f where f.akcja_slug = a.slug and not f.ukryta and f.usunieta_at is null;
   exception when others then v_firmy := '[]'::jsonb;
   end;
 
@@ -84,5 +84,5 @@ begin
     'wizerunek',           case when a.wizerunek_zgoda then a.wizerunek_url end,
     'plakat_url',          case when a.wizerunek_zgoda then a.plakat_url end,   -- plakat: po starcie I tylko ze zgodą mamy (Filip 2.11 19:20)
     'firmy',               v_firmy,
-    'ulica', public.akcja_ulica_publiczna(a.slug), 'koparka_postac', case when a.wizerunek_zgoda and not a.testowa and a.koparka_url is not null then a.koparka_postac end, 'koparka_url', case when a.wizerunek_zgoda and not a.testowa and a.koparka_postac is not null then a.koparka_url end, 'koparka_arkusz_url', case when a.wizerunek_zgoda and not a.testowa and a.koparka_postac is not null then a.koparka_arkusz_url end, 'film_akcji_url', case when a.wizerunek_zgoda and not a.testowa then a.film_akcji_url end, 'muzyka', case when a.wizerunek_zgoda and not a.testowa then a.muzyka - (case when a.rowerzysta_wlaczony then array[]::text[] else array['rower'] end) end, 'prog_domku_zl', a.prog_domku_zl, 'prog_wiezowca_zl', a.prog_wiezowca_zl, 'firmy_zgloszenia', a.firmy_zgloszenia, 'kontakt_firmy', a.kontakt_firmy, 'testowa',             a.testowa);
+    'ulica', public.akcja_ulica_publiczna(a.slug), 'koparka_postac', case when a.wizerunek_zgoda and not a.testowa and a.koparka_url is not null then a.koparka_postac end, 'koparka_url', case when a.wizerunek_zgoda and not a.testowa and a.koparka_postac is not null then a.koparka_url end, 'koparka_arkusz_url', case when a.wizerunek_zgoda and not a.testowa and a.koparka_postac is not null then a.koparka_arkusz_url end, 'film_akcji_url', case when a.wizerunek_zgoda and not a.testowa then a.film_akcji_url end, 'muzyka', case when a.wizerunek_zgoda and not a.testowa then a.muzyka - (case when a.rowerzysta_wlaczony then array[]::text[] else array['rower'] end) end, 'prog_domku_zl', a.prog_domku_zl, 'prog_wiezowca_zl', a.prog_wiezowca_zl, 'bieg', public.akcja_bieg_publiczny(a.slug), 'prog', public.akcja_prog_publiczny(a.id), 'firmy_zgloszenia', a.firmy_zgloszenia, 'kontakt_firmy', a.kontakt_firmy, 'testowa',             a.testowa);
 end $function$

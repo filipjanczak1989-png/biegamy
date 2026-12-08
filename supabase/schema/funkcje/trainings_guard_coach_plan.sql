@@ -8,6 +8,7 @@ declare
   zmienione text[] := '{}';
 begin
   if uid is null then return new; end if;
+  if current_user not in ('authenticated', 'anon') then return new; end if;   -- 20261239: zapis przez funkcje bazy (plan_przesun i pokrewne)
   if old.coach_id = uid then return new; end if;
 
   if new.coach_id is distinct from old.coach_id then

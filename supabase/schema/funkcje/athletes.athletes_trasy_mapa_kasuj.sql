@@ -1,0 +1,1 @@
+CREATE TRIGGER athletes_trasy_mapa_kasuj AFTER UPDATE OF trasy_publiczne, is_public ON public.athletes FOR EACH ROW WHEN (((old.trasy_publiczne IS DISTINCT FROM new.trasy_publiczne) OR (old.is_public IS DISTINCT FROM new.is_public))) EXECUTE FUNCTION athletes_trasy_mapa_kasuj()

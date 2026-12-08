@@ -1,0 +1,1 @@
+CREATE TRIGGER wpisy_komentarze_kasuj_powiadomienia AFTER DELETE ON public.wpisy_komentarze FOR EACH ROW EXECUTE FUNCTION wpisy_komentarze_kasuj_powiadomienia()

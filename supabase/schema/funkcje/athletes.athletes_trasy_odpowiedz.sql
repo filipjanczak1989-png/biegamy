@@ -1,0 +1,1 @@
+CREATE TRIGGER athletes_trasy_odpowiedz BEFORE UPDATE OF trasy_publiczne ON public.athletes FOR EACH ROW WHEN ((old.trasy_publiczne IS DISTINCT FROM new.trasy_publiczne)) EXECUTE FUNCTION athletes_trasy_odpowiedz()

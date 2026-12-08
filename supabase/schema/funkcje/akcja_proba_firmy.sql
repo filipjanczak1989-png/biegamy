@@ -9,7 +9,7 @@ begin
   if auth.uid() is null or not public.auth_is_coach() then raise exception 'akcja_proba_firmy: tylko trener' using errcode = '42501'; end if;
   if p_dodaj then
     delete from public.akcja_firmy where akcja_slug = 'proba' and nazwa in ('Partner Próbny', 'Wieżowiec Próbny', 'Domek Próbny', 'Osiedle Próbne', 'Galeria Próbna', 'Fabryka Próbna');
-    select f.logo_url into v_logo from public.akcja_firmy f where f.logo_url is not null order by f.dodano limit 1;
+    v_logo := 'https://afqojgkaveykxbltxzwm.supabase.co/storage/v1/object/public/akcja-firmy-logo/aaaaaaaa-0000-4000-8000-00000000f1f1.png';   -- plik zastępczy próby (wgrywa start-akcji.html), nigdy logo prawdziwej firmy (20261113)
     insert into public.akcja_firmy (akcja_slug, nazwa, link, logo_url, rodzaj, wsparcie, potwierdzenie_widziane, zgoda_na_wymienienie) values
       ('proba', 'Partner Próbny', 'https://biegamy.run/', v_logo, 'wiezowiec', 'rzeczowe', false, true),
       ('proba', 'Wieżowiec Próbny', 'https://biegamy.run/', null, 'wiezowiec', 'wplata', true, true),

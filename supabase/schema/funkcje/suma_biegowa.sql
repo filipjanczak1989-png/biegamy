@@ -8,17 +8,7 @@ AS $function$
     coalesce(sum(t.distance_km), 0)::numeric                       as suma,
     count(*)::integer                                              as ile,
     coalesce(max(t.distance_km), 0)::numeric                       as najdluzszy,
-    coalesce(sum(
-      case when t.duration ~ '^[0-9]+:[0-9]{2}(:[0-9]{2})?$' then
-        case when length(t.duration) - length(replace(t.duration, ':', '')) = 2
-             then split_part(t.duration, ':', 1)::bigint * 3600
-                + split_part(t.duration, ':', 2)::bigint * 60
-                + split_part(t.duration, ':', 3)::bigint
-             else split_part(t.duration, ':', 1)::bigint * 60
-                + split_part(t.duration, ':', 2)::bigint
-        end
-      else 0 end
-    ), 0)::bigint                                                  as sekundy
+    coalesce(sum(coalesce(public.forma_czas_s(t.duration), 0)), 0)::bigint as sekundy   -- 20261258: wspólny parser z forma_statystyki
   from public.training_logs t
   where t.athlete_id = p_athlete_id
     and t.logged_at >= p_od
