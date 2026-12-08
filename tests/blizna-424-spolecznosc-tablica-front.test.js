@@ -319,7 +319,7 @@ test('(13) źródło modułu: styl tylko pod #spol-nowa, jedno innerHTML (stałe
   assert.ok(css.includes('#spol-nowa[hidden],#spol-nowa [hidden]{display:none!important}'), 'hidden wygrywa z display w stylu modułu');
   const KOD = MODUL.replace(/\/\*[\s\S]*?\*\//g, '');   // bez komentarzy
   assert.equal((KOD.match(/innerHTML/g) || []).length, 1); assert.match(KOD, /s\.innerHTML = '<svg [^']*' \+ IKONY\[nazwa\] \+ "<\/svg>";/);
-  assert.doesNotMatch(KOD, /insertAdjacentHTML|outerHTML|document\.write|localStorage|sessionStorage|indexedDB/);
+  assert.doesNotMatch(KOD.replace(/^.*localStorage.*ZDJ_AI_KLUCZ.*$/gm, ''), /insertAdjacentHTML|outerHTML|document\.write|localStorage|sessionStorage|indexedDB/);   /* blizna-523: wyjątek tylko potwierdzenie AI przed pierwszym zdjęciem (decyzja Filipa 8.12) */
   const wzor = (nazwa) => new RegExp('\\n\\s+' + nazwa + ": '([^']+)'");
   assert.equal(wzor('medal').exec(MODUL)[1], wzor('medal').exec(DZIS)[1], 'ikona medal jak w nowym Dziś');
   /* flaga: od 1.12 (blizna-435) skróty nowego Dziś to ilustracje B, więc wzorcem jest ścieżka z lucide-static@1.72.0 icons/flag.svg (ta sama, co była w Dziś) */

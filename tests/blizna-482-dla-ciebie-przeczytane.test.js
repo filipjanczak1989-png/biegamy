@@ -108,7 +108,7 @@ test('(4) wspólny stan z dzwonkiem: otwarcie dzwonka zdejmuje brawa z karty od 
   assert.equal(dla(t).hidden, false); t.wyslij('bm-powiadomienia-przeczytane'); assert.equal(dla(t).hidden, true);
   const Z = czytaj('zawodnik.html');
   assert.match(Z, /await sb\.from\('notifications'\)\.update\(\{ read: true \}\)\.eq\('athlete_id', _athleteId\)\.eq\('read', false\);\n\s*try \{ window\.dispatchEvent\(new Event\('bm-powiadomienia-przeczytane'\)\); \} catch \(e\) \{\}/, 'dzwonek ogłasza „przeczytane” po zapisie');
-  assert.doesNotMatch(MODUL, /localStorage|sessionStorage/, 'bez osobnego „ukryte” w pamięci przeglądarki');
+  assert.doesNotMatch(MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^.*localStorage.*ZDJ_AI_KLUCZ.*$/gm, ''), /localStorage|sessionStorage/, 'bez osobnego „ukryte” w pamięci przeglądarki');   /* blizna-523: wyjątek tylko potwierdzenie AI zdjęć */
 });
 
 test('(5) pusta karta: brak wpisów albo same wadliwe = sekcja niewidoczna (bez pustej karty)', async () => {

@@ -81,7 +81,7 @@ test('(5) obcy: karta bez komentarza (widok go nie oddaje), nigdy trasy; zawodni
   assert.match(o, /<div class="pb-k-tyt">Spokojny<\/div>/); assert.doesNotMatch(o, /italic/);
   assert.doesNotMatch(funkcja('_kartaTlo'), /select\(|sb\.from/, 'tło nie czyta bazy; trasy z jednej funkcji w pełnym widoku');
   const git = require('node:child_process').spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
-  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">|^\+.*(wpis_komentarz|wpisId)|^-\s+(comment: 'comment', log_comment: 'log_comment',$|var emojiFallback = \{)/.test(l)).join('\n'), '');
+  assert.equal(git.stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">|^\+.*(wpis_komentarz|wpisId)|^-\s+notifClick = wpisId \?|^-\s+(comment: 'comment', log_comment: 'log_comment',$|var emojiFallback = \{)/.test(l)).join('\n'), '');
   assert.equal(P.split('<script src="js/dzis-nowy.mjs"></script>').length - 1, 1, 'moduł ładowany tak samo jak w Kalendarzu (bez ?v=)');
   assert.match(P, /\.pb-k-km small\{/);
 });

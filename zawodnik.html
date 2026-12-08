@@ -10736,7 +10736,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = '5a2e37fa3a';
+const SPOL_V = '4e8a49a5ed';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -11953,7 +11953,7 @@ async function openNotifications() {
           notifClick = "document.getElementById('notif-panel')?.remove();showSection('social');setTimeout(function(){switchSocialTab('feed');},400);";
         } else if (n.type==='wpis_komentarz') {   /* blizna-515: komentarz pod wpisem -> wpis na tablicy z rozwiniętymi komentarzami; klucz p:<wpis>:k:<komentarz>, do kodu w atrybucie trafia tylko UUID */
           var wpisId = (/^p:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):k:/i.exec(String(n.klucz || '')) || [])[1];
-          notifClick = wpisId ? "location.href='zawodnik.html?tab=social&wpis=" + wpisId + "';" : "document.getElementById('notif-panel')?.remove();showSection('social');setTimeout(function(){switchSocialTab('feed');},400);";
+          notifClick = wpisId ? "if(window.BM_SPOL&&typeof BM_SPOL.otworzWpis==='function'&&BM_SPOL.otworzWpis('" + wpisId + "')){document.getElementById('notif-panel')?.remove();}else{location.href='zawodnik.html?tab=social&wpis=" + wpisId + "';}" : "document.getElementById('notif-panel')?.remove();showSection('social');setTimeout(function(){switchSocialTab('feed');},400);";
         } else if (n.type==='badge') {
           notifClick = "location.href='odznaki.html';";
         } else if (n.type==='ai_report') {

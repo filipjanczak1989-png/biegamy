@@ -270,7 +270,7 @@ test('(19) dzwonek w zawodnik.html: typ wpis_komentarz otwiera adres tablicy z u
   const kod = ZAW.slice(a, b).replace(/^\} else if \(n\.type==='wpis_komentarz'\) \{/, '');
   const dzwon = (n) => { const ctx = { n, notifClick: '' }; vm.runInNewContext(kod + '\n;globalThis.__w = { notifClick };', ctx); return ctx.__w; };
   const w = dzwon({ type: 'wpis_komentarz', klucz: 'p:' + P1 + ':k:' + K1, message: 'x' });
-  assert.equal(w.notifClick, "location.href='zawodnik.html?tab=social&wpis=" + P1 + "';");
+  assert.equal(w.notifClick, "if(window.BM_SPOL&&typeof BM_SPOL.otworzWpis==='function'&&BM_SPOL.otworzWpis('" + P1 + "')){document.getElementById('notif-panel')?.remove();}else{location.href='zawodnik.html?tab=social&wpis=" + P1 + "';}");   /* blizna-523: na otwartej Społeczności bez przeładowania, inaczej adres jak w 515 */
   assert.equal(/iconMap\.|emojiFallback\./.test(kod), false, 'w gałęzi kliknięcia żadnych przypisań do map ikon');
   const mapa = /var iconMap = \{([\s\S]*?)\};/.exec(ZAW)[1], emo = /var emojiFallback = \{([^\n]*)\};/.exec(ZAW)[1];
   assert.match(mapa, /comment: 'comment', log_comment: 'log_comment', wpis_komentarz: 'comment',/, 'wpis_komentarz w mapie ikon obok pozostałych typów');

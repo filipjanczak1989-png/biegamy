@@ -69,8 +69,11 @@ function strona(tablica, obsluga = {}, opcje = {}) {
     bmWarstwa: { otworz: (f) => { const w = { zamknij: f, zamknieta: 0 }; warstwy.push(w); return () => { w.zamknieta++; f(); }; } } };
   if (opcje.prepUpload !== null) win.prepUpload = opcje.prepUpload || (async (plik, bok, q, max, o) => { prep.push([bok, q, max, JSON.stringify(o)]); return { ok: true, data: jpeg(200 * 1024), ext: 'jpg', contentType: 'image/jpeg' }; });
   if (opcje.IO) win.IntersectionObserver = opcje.IO;
+  win.localStorage = { getItem: () => (opcje.aiOk === false ? null : '1'), setItem() {} };   /* blizna-523: potwierdzenie AI zapisane (osobno w teście 523) */
   vm.runInNewContext(MODUL, { window: win, document: doc, Date: DataT, setTimeout: () => 1, clearTimeout() {} });
-  if (opcje.wysylka !== null) win.BM_SPOL._wysylkaZdjecia(opcje.wysylka || (async (tresc, blob) => { wysylki.push([tresc, blob]); return { ok: true }; }));
+  const LIM = { ok: true, mozna: true, powod: null, zdjecia_dzis: 0, limit_zdjec: 3, limit_prob: 5, zdjecia_wlaczone: true };   /* blizna-523: odpowiedź GET wpis-zdjecie */
+  if (opcje.wysylka !== null) win.BM_SPOL._wysylkaZdjecia(opcje.wysylka || (async (tresc, blob) => { wysylki.push([tresc, blob]); return { ok: true }; }), opcje.limity || (async () => LIM));
+  else win.BM_SPOL._wysylkaZdjecia(null, null);
   const sb = {
     rpc: (nazwa, arg) => {
       wolania.push([nazwa, JSON.parse(JSON.stringify(arg || {}))]);
@@ -268,8 +271,10 @@ test('(14) jedna droga wysyłki: wysylkaZdjecia wołana tylko z adaptera wyslijZ
   assert.equal((KOD.match(/wysylkaZdjecia\(/g) || []).length, 1, 'jedno wywołanie implementacji');
   assert.equal((KOD.match(/wyslijZdjecieWpisu\(/g) || []).length, 2, 'definicja + jedno wywołanie');
   assert.match(BLOK, /function wyslijZdjecieWpisu\(tresc, blob\) \{/);
-  assert.match(BLOK, /var wysylkaZdjecia = null;/, 'przed E2 brak implementacji: przycisk się nie pokazuje');
-  assert.equal(/\bfetch\(|\.upload\(|functions\.invoke|XMLHttpRequest|innerHTML|insertAdjacentHTML|outerHTML|getPublicUrl|p_zdjecie_sciezka/.test(BLOK), false);
+  assert.match(BLOK, /var wysylkaZdjecia = adapterWyslij, limityZdjec = adapterLimity;/, 'blizna-523: implementacja to adapter funkcji wpis-zdjecie (test 523)');
+  const BEZ_ADAPTERA = BLOK.slice(0, BLOK.indexOf('/* ── adapter funkcji wpis-zdjecie')) + BLOK.slice(BLOK.indexOf('  var wysylkaZdjecia = adapterWyslij'));
+  assert.ok(BEZ_ADAPTERA.length < BLOK.length - 1500, 'adapter wycięty');
+  assert.equal(/\bfetch\(|\.upload\(|functions\.invoke|XMLHttpRequest|innerHTML|insertAdjacentHTML|outerHTML|getPublicUrl|p_zdjecie_sciezka/.test(BEZ_ADAPTERA), false);
   assert.equal(/^\s*(import|export)\s/m.test(MODUL), false);
   assert.equal(MODUL.split('\n').filter((l) => /\.innerHTML\s*=/.test(l)).length, 1, 'jak dotąd jedno innerHTML (stała ikona)');
   assert.match(BLOK, /createSignedUrl\(sciezka, ZDJ_TTL_S\)/); assert.match(BLOK, /ZDJ_TTL_S = 3600/); assert.match(BLOK, /ZDJ_KUBEL = "wpisy-zdjecia"/);
