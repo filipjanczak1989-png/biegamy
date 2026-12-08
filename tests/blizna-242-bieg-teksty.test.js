@@ -65,7 +65,7 @@ test('privacy.html: punkt 14 „Bieg wirtualny” (spis treści, 5 akapitów), R
   assert.equal((s14[1].match(/<p>/g) || []).length, 5);
   assert.match(s14[1], /art\. 6 ust\. 1 lit\. b RODO/); assert.match(s14[1], /Usuwamy je po sprawdzeniu, najpóźniej po 14 dniach\./); assert.match(s14[1], /Dane zapisów usuwamy po 90 dniach od zakończenia biegu\./);
   assert.match(p, /Resend<\/a> — wysyłka e-maili[\s\S]{0,400}za Twoją zgodą także przypomnienie o biegu wirtualnym/);
-  assert.match(p, /Wersja 1\.4/); assert.match(p, /Obowiązuje od: 2 grudnia 2026/);   /* blizna-467: wersja 1.4 (punkt 14 i Resend bez zmian) */
+  assert.match(p, /Wersja 1\.5/); assert.match(p, /Obowiązuje od: 8 grudnia 2026/);   /* blizna-467: wersja 1.4, blizna-525: 1.5 (punkt 14 i Resend bez zmian) */
   assert.match(B.TEKSTY_KROTKIE.polityka, /^Administratorem danych jest BiegaMy\. .*Szczegóły: Polityka prywatności\.$/);
 });
 

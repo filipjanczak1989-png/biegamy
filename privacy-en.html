@@ -80,11 +80,11 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
   <div class="meta-bar">
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Effective: 2 December 2026
+      Effective: 8 December 2026
     </div>
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-      Version 1.4 · <a href="#zmiany">what changed</a>
+      Version 1.5 · <a href="#zmiany">what changed</a>
     </div>
   </div>
 
@@ -152,7 +152,7 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     </div>
     <div class="svc">
       <div class="svc-name">Artificial-intelligence service providers: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> (Gemini models) and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic</a> (Claude models) — processors under a data-processing agreement</div>
-      <div class="svc-desc">Some features use AI models from these two providers, with whom we have a data-processing agreement. They receive only what a given feature needs, always server-side and without your e-mail address. <strong>Google (Gemini)</strong>: the “Okienko” assistant — the text of your question, the previous turns of that conversation and, where needed to answer, app data required for the reply (e.g. your recent workouts), and for a web search only the question text; race cover images — the event description (type, place, season), no personal data. <strong>Anthropic (Claude)</strong>: reports, plans and analyses — the relevant training and health data (including workouts imported from your watch); image recognition — the training or meal photo you submit yourself. Neither AI provider receives the shape or the coordinates of your routes. These providers are based in the United States and data may be processed there; transfers rely on Standard Contractual Clauses approved by the European Commission (Art. 46 GDPR) or another mechanism recognised under the GDPR, as set out in the agreement with each provider.</div>
+      <div class="svc-desc">Some features use AI models from these two providers, with whom we have a data-processing agreement. They receive only what a given feature needs, always server-side and without your e-mail address. <strong>Google (Gemini)</strong>: the “Okienko” assistant — the text of your question, the previous turns of that conversation and, where needed to answer, app data required for the reply (e.g. your recent workouts), and for a web search only the question text; race cover images — the event description (type, place, season), no personal data. <strong>Anthropic (Claude)</strong>: reports, plans and analyses — the relevant training and health data (including workouts imported from your watch); image recognition — the training or meal photo you submit yourself; checking photos in Posts — the photo you want to attach to a post, before anyone sees it; the model receives only the image (without the text of the post, your name or your e-mail address), and we store only the result of the check, not a copy of the image. Neither AI provider receives the shape or the coordinates of your routes. These providers are based in the United States and data may be processed there; transfers rely on Standard Contractual Clauses approved by the European Commission (Art. 46 GDPR) or another mechanism recognised under the GDPR, as set out in the agreement with each provider.</div>
     </div>
     <div class="svc">
       <div class="svc-name"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> — map tiles</div>
@@ -202,6 +202,7 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <p>Your data is accessible to <strong>you</strong> and <strong>your coach</strong> (for coaching). The database access rules (Row Level Security) were fully reviewed in September 2026 and restrict every record to its owner and their coach. The only exceptions are what you share in the community yourself: a public profile, posts and friendships, and aggregate counters (e.g. community kilometres) that contain no personal data. You can mark your profile private in settings (it is private by default).</p>
     <p><strong>Routes.</strong> The route shape and the workout map are visible to you and your coach. Other people see only the public version: the shape and the line on the map without the beginning and the end of the route, and only if your profile is public and your consent to showing routes is on. The full route map (with the beginning and the end) is visible to no one but you and your coach; with your consent, others see on a map only the line without the beginning and the end.</p>
     <p id="brawa"><strong>Claps.</strong> When you give a clap, your first name (and photo, if your profile is public) appears on the list of claps to people who can see that entry; with a private profile only the author of the entry sees your name, and others see only how many people clapped.</p>
+    <p id="zdjecia-wpisy"><strong>Photos in Posts.</strong> Attaching a photo is voluntary. Before publishing we remove metadata from the file (e.g. where and when the photo was taken, the phone model) and check the image automatically with an AI model (Anthropic, section 5). We do not publish photos showing nudity, violence, legible documents, licence plates or addresses, or photos in which children can be recognised. A rejected photo, or one that could not be checked, <strong>is not stored anywhere</strong>. An approved photo is kept in private storage: it is visible only to signed-in people who can see your post (not to blocked people, and to no one when the post is hidden or the profile is private). When you delete the post or your account, the photo file is deleted automatically (within one day at the latest). Legal basis: performance of the contract, i.e. providing the Posts feature (Art. 6(1)(b) GDPR), and, for checking the content, our legitimate interest in keeping the community safe (Art. 6(1)(f) GDPR).</p>
   </div>
 
   <!-- 7 -->
@@ -247,7 +248,11 @@ html,body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;
     <div class="section-num">11</div>
     <div class="section-title">Contact & changes</div>
     <p>If we update this policy, we'll change the “Effective” date above and announce significant changes in the app.</p>
-    <h4 id="zmiany">What changed in version 1.4 (2 December 2026)</h4>
+    <h4 id="zmiany">What changed in version 1.5 (8 December 2026)</h4>
+    <ul>
+      <li><strong>Photos in Posts</strong> (sections 5, 6): posts can include photos. We described metadata removal, automatic checking of photos with an Anthropic model, storage in private storage and deletion together with the post.</li>
+    </ul>
+    <h4 id="zmiany-1-4">What changed in version 1.4 (2 December 2026)</h4>
     <ul>
       <li><strong>Workout routes</strong> (section 2): we described that since 1 December 2026 we store the route shape of every workout with a GPS track from a watch. The previous version said a GPS track is stored only for expedition participants; once route shapes were introduced that sentence was no longer true and has been replaced.</li>
       <li><strong>Showing routes to others</strong> (sections 2, 3, 6): only with your separate consent and a public profile, always without the beginning and the end of the route; we described how to withdraw the consent.</li>

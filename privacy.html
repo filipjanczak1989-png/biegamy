@@ -91,11 +91,11 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
   <div class="meta-bar">
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Obowiązuje od: 2 grudnia 2026
+      Obowiązuje od: 8 grudnia 2026
     </div>
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-      Wersja 1.4 · <a href="#zmiany">co się zmieniło</a>
+      Wersja 1.5 · <a href="#zmiany">co się zmieniło</a>
     </div>
   </div>
 
@@ -194,7 +194,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
 
     <div class="svc">
       <div class="svc-name">Dostawcy usług sztucznej inteligencji: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> (modele Gemini) i <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic</a> (modele Claude) — podmioty przetwarzające na podstawie umowy</div>
-      <div class="svc-desc">Część funkcji działa z użyciem modeli AI tych dwóch dostawców, z którymi mamy umowę powierzenia przetwarzania. Trafia do nich wyłącznie to, co jest potrzebne do danej funkcji, zawsze po stronie serwera i bez Twojego adresu e-mail. <strong>Google (Gemini)</strong>: asystent „Okienko” — treść Twojego pytania, poprzednie wymiany w tej rozmowie oraz, gdy odpowiedź tego wymaga, dane z aplikacji potrzebne do odpowiedzi (np. Twoje ostatnie treningi), a przy wyszukiwaniu w sieci wyłącznie treść pytania; okładki zawodów — opis imprezy (typ, miejsce, pora roku), bez danych osobowych. <strong>Anthropic (Claude)</strong>: raporty, plany i analizy — odpowiednie dane treningowe i zdrowotne (w tym treningi zaimportowane z zegarka); rozpoznawanie zdjęć — zdjęcie treningu lub posiłku, które sam wysyłasz. Żaden z dostawców AI nie dostaje kształtu ani współrzędnych Twoich tras. Dostawcy ci mają siedziby w Stanach Zjednoczonych i dane mogą być tam przetwarzane; przekazanie odbywa się na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską (art. 46 RODO) albo innego mechanizmu uznanego w RODO, zgodnie z umową z danym dostawcą.</div>
+      <div class="svc-desc">Część funkcji działa z użyciem modeli AI tych dwóch dostawców, z którymi mamy umowę powierzenia przetwarzania. Trafia do nich wyłącznie to, co jest potrzebne do danej funkcji, zawsze po stronie serwera i bez Twojego adresu e-mail. <strong>Google (Gemini)</strong>: asystent „Okienko” — treść Twojego pytania, poprzednie wymiany w tej rozmowie oraz, gdy odpowiedź tego wymaga, dane z aplikacji potrzebne do odpowiedzi (np. Twoje ostatnie treningi), a przy wyszukiwaniu w sieci wyłącznie treść pytania; okładki zawodów — opis imprezy (typ, miejsce, pora roku), bez danych osobowych. <strong>Anthropic (Claude)</strong>: raporty, plany i analizy — odpowiednie dane treningowe i zdrowotne (w tym treningi zaimportowane z zegarka); rozpoznawanie zdjęć — zdjęcie treningu lub posiłku, które sam wysyłasz; sprawdzanie zdjęć we Wpisach — zdjęcie, które chcesz dołączyć do wpisu, zanim ktokolwiek je zobaczy; model dostaje tylko obraz (bez treści wpisu, imienia i adresu e-mail), a my zapisujemy wyłącznie wynik sprawdzenia, nie kopię obrazu. Żaden z dostawców AI nie dostaje kształtu ani współrzędnych Twoich tras. Dostawcy ci mają siedziby w Stanach Zjednoczonych i dane mogą być tam przetwarzane; przekazanie odbywa się na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską (art. 46 RODO) albo innego mechanizmu uznanego w RODO, zgodnie z umową z danym dostawcą.</div>
     </div>
 
     <div class="svc">
@@ -260,6 +260,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <p>Dostęp do Twoich danych masz <strong>Ty</strong> oraz <strong>Twój trener</strong> (w celach coachingowych). Reguły dostępu w bazie (Row Level Security) zostały w całości przejrzane we wrześniu 2026 i ograniczają każdy zapis do jego właściciela i jego trenera. Wyjątkiem jest tylko to, co sam udostępniasz w społeczności: profil publiczny, posty i znajomości oraz zbiorcze liczniki (np. wspólne kilometry) bez danych osobowych. Profil możesz oznaczyć jako prywatny w ustawieniach (domyślnie jest prywatny).</p>
     <p><strong>Trasy.</strong> Kształt trasy i mapę treningu widzisz Ty i Twój trener. Inne osoby widzą wyłącznie wersję publiczną: kształt i linię na mapie bez początku i końca trasy, i tylko wtedy, gdy masz profil publiczny oraz włączoną zgodę na pokazywanie tras. Pełnej mapy trasy (z początkiem i końcem) nie widzi nikt poza Tobą i Twoim trenerem; inni, przy zgodzie, widzą na mapie tylko linię bez początku i końca.</p>
     <p id="brawa"><strong>Brawa.</strong> Gdy dajesz brawo, Twoje imię (i zdjęcie, jeśli masz profil publiczny) zobaczą na liście braw osoby, które widzą ten wpis; przy profilu prywatnym Twoje imię widzi tylko autor wpisu, a inni widzą jedynie, ile osób dało brawa.</p>
+    <p id="zdjecia-wpisy"><strong>Zdjęcia we Wpisach.</strong> Zdjęcie dołączasz dobrowolnie. Przed publikacją usuwamy z pliku metadane (np. miejsce i czas zrobienia zdjęcia, model telefonu) i sprawdzamy obraz automatycznie modelem AI (Anthropic, sekcja 5). Nie publikujemy zdjęć z nagością, przemocą, czytelnymi dokumentami, tablicami rejestracyjnymi albo adresami oraz zdjęć, na których rozpoznać można dzieci. Zdjęcie odrzucone albo takie, którego nie udało się sprawdzić, <strong>nie jest nigdzie zapisywane</strong>. Zatwierdzone zdjęcie przechowujemy w prywatnym magazynie: widzą je tylko zalogowane osoby, które widzą Twój wpis (nie widzą go osoby zablokowane ani nikt, gdy wpis jest ukryty albo profil prywatny). Gdy usuniesz wpis albo konto, plik zdjęcia kasujemy automatycznie (najpóźniej w ciągu doby). Podstawa: wykonanie umowy, czyli udostępnienie funkcji Wpisów (art. 6 ust. 1 lit. b RODO), a w zakresie sprawdzania treści — nasz prawnie uzasadniony interes w bezpieczeństwie społeczności (art. 6 ust. 1 lit. f RODO).</p>
   </div>
 
   <!-- 7 -->
@@ -323,7 +324,11 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <div class="section-num">11</div>
     <div class="section-title">Kontakt i zmiany</div>
     <p>Jeśli aktualizujemy tę politykę, zmienimy datę „Obowiązuje od" na górze, a o istotnych zmianach poinformujemy w aplikacji. Dalsze korzystanie z BiegaMy po zmianie oznacza zapoznanie się z nową wersją.</p>
-    <h4 id="zmiany">Co się zmieniło w wersji 1.4 (2 grudnia 2026)</h4>
+    <h4 id="zmiany">Co się zmieniło w wersji 1.5 (8 grudnia 2026)</h4>
+    <ul>
+      <li><strong>Zdjęcia we Wpisach</strong> (sekcje 5, 6): Wpisy mogą mieć zdjęcia. Opisaliśmy usuwanie metadanych, automatyczne sprawdzanie zdjęć modelem Anthropic, przechowywanie w prywatnym magazynie i kasowanie razem z wpisem.</li>
+    </ul>
+    <h4 id="zmiany-1-4">Co się zmieniło w wersji 1.4 (2 grudnia 2026)</h4>
     <ul>
       <li><strong>Trasy treningów</strong> (sekcja 2): opisaliśmy, że od 1 grudnia 2026 zapisujemy kształt trasy każdego treningu ze śladem GPS z zegarka. Poprzednia wersja mówiła, że ślad GPS zapisujemy wyłącznie u uczestników wyprawy; po wprowadzeniu kształtów tras to zdanie przestało być prawdziwe i zostało zastąpione.</li>
       <li><strong>Pokazywanie tras innym</strong> (sekcje 2, 3, 6): tylko po Twojej osobnej zgodzie i przy profilu publicznym, zawsze bez początku i końca trasy; opisaliśmy, jak zgodę cofnąć.</li>
