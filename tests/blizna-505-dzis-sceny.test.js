@@ -105,7 +105,7 @@ test('(7) zakres: MODUL_V przeliczony (nowy skrót modułu w zawodnik.html i w a
   /* CI klonuje płytko (actions/checkout bez historii): origin/main tam nie ma, więc porównania z main robimy tylko, gdy ref istnieje (lokalnie i w łańcuchu); treść (skrót w zawodnik.html i w artefakcie) sprawdzana zawsze */
   const maMain = git('rev-parse', '--verify', '-q', 'origin/main').status === 0;
   const stary = maMain ? git('show', 'origin/main:js/dzis-nowy.mjs').stdout : '';
-  const rozn = git('diff', '-U0', 'origin/main', '--', 'zawodnik.html').stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
+  const rozn = git('diff', '-U0', 'origin/main', '--', 'zawodnik.html').stdout.split('\n').filter(require('./_zakres-karta-km.js').pozaKartaKm()).filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
   /* przed scaleniem moduł różni się od main, więc zmienia się DOKŁADNIE jedna linia zawodnik.html (stara i nowa MODUL_V); po scaleniu moduł jest ten sam i różnicy nie ma */
   if (maMain && stary) assert.equal(rozn.filter((l) => /MODUL_V = /.test(l)).length, sha10(stary) === V ? 0 : 2, 'moduł inny niż na main: jedna linia (stara i nowa), ten sam: zero'); assert.ok(rozn.every((l) => /(MODUL_V|SPOL_V) = '[0-9a-f]{10}'|^[+-]<style id="spol-b-sekcja">|^\+.*(wpis_komentarz|wpisId)|^-\s+notifClick = wpisId \?|^-\s+(comment: 'comment', log_comment: 'log_comment',$|var emojiFallback = \{)/.test(l)), 'zmieniają się wyłącznie stałe skrótów modułów (MODUL_V, a przy zmianie tablicy Społeczności SPOL_V)');
   const { wersjonuj } = require('../tools/wersjonuj-zasoby.js');
@@ -117,7 +117,7 @@ test('(7) zakres: MODUL_V przeliczony (nowy skrót modułu w zawodnik.html i w a
     assert.ok(fs.readFileSync(path.join(kat, 'zawodnik.html'), 'utf8').includes("MODUL_V = '" + V + "'"), 'artefakt ładuje js/dzis-nowy.mjs?v=<ten sam skrót>');
     assert.ok(fs.readFileSync(path.join(kat, 'kalendarz.html'), 'utf8').includes('js/dzis-nowy.mjs?v=' + V), 'kalendarz w artefakcie: ten sam skrót');
   } finally { fs.rmSync(kat, { recursive: true, force: true }); }
-  const bezKlikuPush = (t) => String(t).replace(/\r\n/g, '\n').replace(/const CACHE_VERSION = '[^']*';/, '').replace(/\/\/ Klik w powiadomienie[\s\S]*?\/\/ ─── MESSAGE CHANNEL/, '');   /* blizna-522: obsługa kliknięcia w push to osobny zakres; reszta sw.js (precache, fetch) porównywana znak w znak */
+  const bezKlikuPush = (t) => require('./_zakres-karta-km.js').swBezKartyKm(String(t).replace(/\r\n/g, '\n')).replace(/const CACHE_VERSION = '[^']*';/, '').replace(/\/\/ Klik w powiadomienie[\s\S]*?\/\/ ─── MESSAGE CHANNEL/, '');   /* blizna-522: obsługa kliknięcia w push to osobny zakres; reszta sw.js (precache, fetch) porównywana znak w znak */
   if (maMain) assert.equal(bezKlikuPush(fs.readFileSync(path.join(KORZEN, 'sw.js'), 'utf8')), bezKlikuPush(git('show', 'origin/main:sw.js').stdout), 'sw.js nietknięty poza kliknięciem w push');   /* migracje celowo nie są tu liczone: różnica względem main zależy od gałęzi, a nie od treści (blizna-508) */
   const sam = fs.readFileSync(__filename, 'utf8').replace(/[a-z0-9._-]+@[a-z0-9.-]+/gi, 'X');
   assert.doesNotMatch(sam, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);

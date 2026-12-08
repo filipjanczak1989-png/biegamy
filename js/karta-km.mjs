@@ -1,0 +1,130 @@
+/* KARTA „KILOMETRY” — wspólny moduł słupków km (blizna-535, Filip 8.12): zakładka Forma w zawodnik.html, potem profil.html.
+   Dane wchodzą jako GOTOWY obiekt: { tygodnie, miesiace, lata, zakresMiesiecy }, każdy okres = { lbl, km, okres }.
+   Karta niczego nie pobiera, nie liczy tygodni i nie sięga do sieci: rysuje słupki, przerzedza oś, pisze sumę i pokazuje dymek po dotknięciu.
+   Kształt HTML kolumny (trzy divy: liczba, słupek, podpis) jest przypięty testem tests/wykres-km.test.js; decyzje o osi opisane niżej pochodzą z tamtych blizn. */
+(function (w) {
+  "use strict";
+  var d = w.document, STANY = new WeakMap();
+  var LISTY = { week: "tygodnie", month: "miesiace", year: "lata" };
+  var WYS = 110, MIN_WYS = 3;
+  var PODPIS = 15, ODSTEP = 6;   /* wiersz podpisu pod słupkiem z odstępem (gdy nie da się zmierzyć) i odstęp dymka od słupka */
+  function maxKm(buckets) { return Math.max.apply(null, buckets.map(function (b) { return b.km; }).concat([1])); }
+  function wysSlupka(b, max) { return Math.max(MIN_WYS, Math.round(WYS * b.km / max)); }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function okresy(dane, tryb) {
+    var l = dane && dane[LISTY[tryb] || "miesiace"];
+    return (Array.isArray(l) ? l : []).map(function (b) {
+      var km = Number(b && b.km); return { lbl: String(b && b.lbl != null ? b.lbl : ""), km: isFinite(km) && km > 0 ? km : 0, okres: String(b && b.okres != null ? b.okres : (b && b.lbl != null ? b.lbl : "")) };
+    });
+  }
+  /** Która kolumna leży pod palcem: cała szerokość wykresu dzielona równo, więc każde dotknięcie w wykresie trafia w najbliższy słupek
+      (przy 12 słupkach na 320 px kolumna ma ok. 22 px, celu 44 px szerokości nie da się zmieścić; wysokość celu to cały wykres, 130 px). */
+  function kolumnaZX(n, x, szer) {
+    if (!(n > 0) || !(szer > 0)) return -1;
+    var i = Math.floor(x / (szer / n)); return i < 0 ? 0 : (i > n - 1 ? n - 1 : i);
+  }
+  function tekstDymka(b) { return b.okres + " · " + b.km.toLocaleString("pl-PL") + " km"; }
+  function tekstSumy(tryb, buckets, zakresMies) {
+    var total = buckets.reduce(function (s, b) { return s + b.km; }, 0);
+    var okres = tryb === "year" ? (buckets.length + " lat") : tryb === "week" ? (buckets.length + " tygodni") : (buckets.length + " miesięcy (" + zakresMies + ")");
+    return "Suma " + okres + ": " + total.toLocaleString("pl-PL") + " km";
+  }
+
+  function html(buckets, tryb, wybrany) {
+    var max = maxKm(buckets);
+    /* PRZERZEDZENIE OSI. Etykieta DD.MM ma 24 px (DM Mono 8 px), a kolumna przy 12 kubełkach 19,5 px na ekranie 360 px i 16,2 px na 320 px.
+       white-space:nowrap nie pozwala jej zawinąć -> "27.0703.0810.08". Co druga etykieta daje zapas.
+       !! KOTWICA OD KOŃCA, nie `i % 2`: przy parzystej liczbie kubełków naiwne modulo zostawiłoby bez podpisu OSTATNI słupek, czyli bieżący tydzień.
+       !! Próg 8: poniżej dziewięciu kubełków etykieta się mieści i przerzedzanie tylko odbierałoby informację.
+       !! Miesiące i Lata się NIE przerzedzają: tam problemem był wyłącznie sufiks roku, zdjęty do podpisu sumy. */
+    var coKtora = (tryb === "week" && buckets.length > 8) ? 2 : 1;
+    return buckets.map(function (b, i) {
+      var pokazEt = (buckets.length - 1 - i) % coKtora === 0;
+      var h = wysSlupka(b, max);
+      /* Podświetlamy BIEŻĄCY okres, nie rekord (21.08.2026): bieżący okres jest zawsze niepełny, a akcent na rekordzie mylił. */
+      var isBiezacy = i === buckets.length - 1 && b.km > 0;
+      var col = isBiezacy ? "linear-gradient(180deg,#e8561e,#fb923c)" : "rgba(232,86,30,0.45)";
+      var obrys = i === wybrany ? "outline:2px solid rgba(255,255,255,0.85);outline-offset:1px;" : "";
+      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;" data-kmk="' + i + '" aria-label="' + esc(tekstDymka(b)) + '">'
+        + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Mono\',monospace;">' + (b.km || "") + "</div>"
+        + '<div style="width:100%;max-width:26px;height:' + h + "px;background:" + col + ";border-radius:4px 4px 0 0;transition:height 0.6s var(--ease-out,ease-out);" + obrys + '"></div>'
+        /* &nbsp; zamiast pustki: div bez treści nie tworzy line boxa i ma wysokość 0, więc kolumna bez podpisu byłaby niższa i jej słupek zjechałby w dół. */
+        + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;white-space:nowrap;">' + (pokazEt ? esc(b.lbl) : "&nbsp;") + "</div></div>";
+    }).join("");
+  }
+
+  function dymek(st) {
+    if (st.dymek) return st.dymek;
+    var e = d.createElement("div"); e.className = "kmk-dymek"; e.setAttribute("role", "status");
+    e.style.cssText = "position:absolute;bottom:0;left:0;transform:translateX(-50%);display:none;pointer-events:none;padding:8px 12px;border-radius:10px;"
+      + "background:rgba(20,15,30,0.97);border:1px solid rgba(255,255,255,0.14);color:#fff;font:500 12px/1.3 'DM Mono',monospace;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);";
+    st.dymek = e; return e;
+  }
+  function maluj(box) {
+    var st = STANY.get(box); if (!st) return;
+    box.innerHTML = html(st.buckets, st.tryb, st.wybrany);
+    var e = dymek(st), b = st.buckets[st.wybrany];
+    /* ⚠️ Najpierw wstawienie, potem pomiar: dymek poza dokumentem ma szerokość 0, więc granice przy skrajnych słupkach nie działały
+       (próba w przeglądarce 8.12: dymek pierwszego słupka wychodził 23 px poza kartę). */
+    box.appendChild(e);
+    if (!b) { e.textContent = ""; e.style.display = "none"; return; }
+    e.textContent = tekstDymka(b); e.style.display = "block";
+    var r = typeof box.getBoundingClientRect === "function" ? box.getBoundingClientRect() : null, szer = r && r.width > 0 ? r.width : 0;
+    if (szer) { var x = (st.wybrany + 0.5) * szer / st.buckets.length, pol = (e.offsetWidth || 0) / 2; e.style.left = Math.round(Math.max(pol, Math.min(szer - pol, x))) + "px"; }
+    else e.style.left = ((st.wybrany + 0.5) * 100 / st.buckets.length) + "%";
+    /* W pionie: tuż nad dotkniętym słupkiem, ale ZAWSZE w obrębie wykresu. Dymek nad wykresem zasłaniał przełącznik Tydzień / Miesiące / Lata
+       w nagłówku karty (ta sama próba), więc przy wysokim słupku nachodzi na jego górę zamiast wychodzić w górę. */
+    var kol = box.children && box.children[st.wybrany], slupek = kol && kol.children && kol.children[1];
+    var gora = r && slupek && typeof slupek.getBoundingClientRect === "function" ? Number(slupek.getBoundingClientRect().top) : NaN;
+    var dol = isFinite(gora) && r.height > 0 ? (r.top + r.height - gora + ODSTEP) : (wysSlupka(b, maxKm(st.buckets)) + PODPIS + ODSTEP);
+    var maks = r && r.height > 0 && e.offsetHeight > 0 ? r.height - e.offsetHeight : dol;
+    e.style.bottom = Math.round(Math.max(0, Math.min(dol, maks))) + "px";
+  }
+  /** Zaznacz słupek i (słupek poza zakresem albo ten sam drugi raz przy przelacz = true: zdejmij zaznaczenie). */
+  function wybierz(box, i, przelacz) {
+    var st = STANY.get(box); if (!st) return -1;
+    var n = st.buckets.length, j = (typeof i === "number" && i >= 0 && i < n) ? Math.floor(i) : -1;
+    if (przelacz && j === st.wybrany) j = -1;
+    if (j === st.wybrany) return j;
+    st.wybrany = j; maluj(box); return j;
+  }
+  function zX(box, ev) {
+    var st = STANY.get(box); if (!st || typeof box.getBoundingClientRect !== "function") return -1;
+    var r = box.getBoundingClientRect(); return kolumnaZX(st.buckets.length, Number(ev && ev.clientX) - r.left, r.width);
+  }
+  function podepnij(box, st) {
+    if (st.podpiete) return; st.podpiete = true;
+    box.addEventListener("click", function (ev) { var i = zX(box, ev); if (i >= 0) wybierz(box, i, true); });
+    /* przeciągnięcie palcem po wykresie przenosi dymek ze słupka na słupek; touch-action: pan-y zostawia przewijanie strony w pionie */
+    box.addEventListener("pointermove", function (ev) { if (!ev || !(ev.buttons > 0 || ev.pointerType === "touch")) return; var i = zX(box, ev); if (i >= 0) wybierz(box, i, false); });
+    box.addEventListener("keydown", function (ev) {
+      var s = STANY.get(box), k = ev && ev.key; if (!s || !s.buckets.length) return;
+      if (k === "ArrowLeft") wybierz(box, s.wybrany < 0 ? s.buckets.length - 1 : Math.max(0, s.wybrany - 1), false);
+      else if (k === "ArrowRight") wybierz(box, s.wybrany < 0 ? s.buckets.length - 1 : Math.min(s.buckets.length - 1, s.wybrany + 1), false);
+      else if (k === "Escape") wybierz(box, -1, false);
+      else return;
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+    });
+    /* ⚠️ Faza przechwytywania (trzeci argument true), nie bąbelkowania: dotknięcie słupka przerysowuje wykres, więc w bąbelkowaniu cel zdarzenia
+       jest już poza dokumentem, box.contains daje fałsz i dymek znikał w tej samej chwili, w której się pokazał (próba w przeglądarce 8.12). */
+    if (d && typeof d.addEventListener === "function") d.addEventListener("click", function (ev) {
+      var t = ev && ev.target; if (t && typeof box.contains === "function" && !box.contains(t)) wybierz(box, -1, false);
+    }, true);
+  }
+
+  /** Rysuje kartę. box: kontener słupków, sumEl: podpis sumy (może być null), dane: gotowy obiekt, tryb: week | month | year. Zwraca liczbę słupków. */
+  function rysuj(box, sumEl, dane, tryb) {
+    if (!box) return 0;
+    var t = LISTY[tryb] ? tryb : "month", buckets = okresy(dane, t);
+    var st = STANY.get(box); if (!st) { st = { podpiete: false, dymek: null }; STANY.set(box, st); }
+    st.buckets = buckets; st.tryb = t; st.wybrany = -1;
+    if (box.style) { box.style.position = "relative"; box.style.touchAction = "pan-y"; box.style.cursor = "pointer"; }
+    if (typeof box.setAttribute === "function") { box.setAttribute("tabindex", "0"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Kilometry: dotknij słupka, żeby zobaczyć okres i dystans"); }
+    maluj(box); podepnij(box, st);
+    if (sumEl) sumEl.textContent = tekstSumy(t, buckets, String(dane && dane.zakresMiesiecy != null ? dane.zakresMiesiecy : ""));
+    return buckets.length;
+  }
+
+  w.BM_KARTA_KM = { rysuj: rysuj, wybierz: wybierz, kolumnaZX: kolumnaZX, tekstDymka: tekstDymka, tekstSumy: tekstSumy };
+})(typeof window !== "undefined" ? window : globalThis);

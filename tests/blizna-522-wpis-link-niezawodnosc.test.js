@@ -85,7 +85,7 @@ test('(1f) adresWpisuZPowiadomienia: tylko nasza domena, /zawodnik.html, tab=soc
 test('(1g) zakres sw.js: zmiana tylko w sekcji kliknięcia w push; push, precache i fetch bez zmian; listener w zawodnik.html bez zmian', () => {
   const g = spawnSync('git', ['rev-parse', '--verify', '-q', 'origin/main'], { cwd: KORZEN });
   if (g.status === 0) {
-    const bez = (t) => String(t).replace(/\r\n/g, '\n').replace(/const CACHE_VERSION = '[^']*';/, '').replace(/\/\/ Klik w powiadomienie[\s\S]*?\/\/ ─── MESSAGE CHANNEL/, '');
+    const bez = (t) => require('./_zakres-karta-km.js').swBezKartyKm(String(t).replace(/\r\n/g, '\n')).replace(/const CACHE_VERSION = '[^']*';/, '').replace(/\/\/ Klik w powiadomienie[\s\S]*?\/\/ ─── MESSAGE CHANNEL/, '');
     assert.equal(bez(SW), bez(spawnSync('git', ['show', 'origin/main:sw.js'], { cwd: KORZEN, encoding: 'utf8' }).stdout));
   }
   assert.match(ZAW, /if \(msg\.targetUrl && msg\.targetUrl !== location\.pathname \+ location\.search\) \{\n\s*try \{ location\.assign\(msg\.targetUrl\); \}/, 'zawodnik.html przechodzi na adres z postMessage (bez zmian)');
@@ -138,7 +138,7 @@ test('(2c) od początku do końca: link z powiadomienia bez sesji → logowanie 
 test('(2d) zakres: w zawodnik.html względem main dochodzi tylko linia zapisu; redirectUser i rejestracja bez zmian (replace, blizna-342)', () => {
   const g = spawnSync('git', ['rev-parse', '--verify', '-q', 'origin/main'], { cwd: KORZEN });
   if (g.status === 0) {
-    const rozn = spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: KORZEN, encoding: 'utf8' }).stdout.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'/.test(l) && !/^[+-]\s+notifClick = wpisId \?/.test(l));   /* blizna-523: linia dzwonka to osobny zakres */
+    const rozn = spawnSync('git', ['diff', '-U0', 'origin/main', '--', 'zawodnik.html'], { cwd: KORZEN, encoding: 'utf8' }).stdout.split('\n').filter(require('./_zakres-karta-km.js').pozaKartaKm()).filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && !/(MODUL_V|SPOL_V) = '[0-9a-f]{10}'/.test(l) && !/^[+-]\s+notifClick = wpisId \?/.test(l));   /* blizna-523: linia dzwonka to osobny zakres */
     assert.ok(rozn.length === 0 || (rozn.length === 1 && rozn[0] === '+' + LINIA), 'poza linią zapisu (przed wejściem 522 na main) nic: ' + rozn.join(' | '));
     assert.ok(ZAW.split('\n').includes(LINIA), 'linia zapisu jest w pliku (także po wejściu 522 na main)');
   }

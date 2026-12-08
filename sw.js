@@ -104,6 +104,7 @@ const PRECACHE_URLS = [
   '/js/cwiczenia-nazwy.mjs', // M3c: nazwy ćwiczeń — zwykły <script src> w zawodnik.html (bez niego zakładka Ćwiczenia bez nazw)
   '/js/przepisy-szukaj.mjs', // M3c: pole „Szukaj przepisu" w Jedzeniu
   '/js/tekst.mjs',           // porządek 1.11: normalizacja, miesiące, odmiana (ładowany przed sb.js)
+  '/js/karta-km.mjs',        // blizna-535: słupki km (Forma, potem profil) — zwykły <script src>, bez sieci też
   '/js/riegel.js'            // 3.11: wykładnik Riegela — jedno źródło (predyktor Forma, generator planu), ładowany przed nimi
 ];
 

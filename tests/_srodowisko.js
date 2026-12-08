@@ -180,6 +180,10 @@ function zaladujStrone(plikHtml) {
   if (fs.readFileSync(path.join(KORZEN, plikHtml), 'utf8').includes('<script src="js/odznaki-katalog.js"></script>')) {
     cicho(ctx, fs.readFileSync(path.join(KORZEN, 'js', 'odznaki-katalog.js'), 'utf8'), 'js/odznaki-katalog.js');
   }
+  // blizna-535: słupki km żyją w js/karta-km.mjs (strona dołącza go zwykłym <script src>) — bez niego _renderKmLongterm nie ma czym rysować
+  if (fs.readFileSync(path.join(KORZEN, plikHtml), 'utf8').includes('<script src="js/karta-km.mjs"></script>')) {
+    cicho(ctx, fs.readFileSync(path.join(KORZEN, 'js', 'karta-km.mjs'), 'utf8'), 'js/karta-km.mjs');
+  }
   blokiSkryptow(plikHtml).forEach((kod, i) => cicho(ctx, kod, `${plikHtml}#${i}`));
   return ctx;
 }

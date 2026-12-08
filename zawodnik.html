@@ -2078,7 +2078,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
 <script src="js/tekst.mjs"></script>
-<script src="js/riegel.js"></script><!-- wykładnik Riegela: jedno źródło (predyktor Forma, generator planu) -->
+<script src="js/riegel.js"></script><script src="js/karta-km.mjs"></script><!-- KARTA-KM (blizna-535): słupki km, wspólne z profilem --><!-- wykładnik Riegela: jedno źródło (predyktor Forma, generator planu) -->
 <script src="js/akcja.mjs"></script><script src="js/odznaki-akcji.mjs"></script><!-- odznaki akcji (projekt F dzień 4) --><script src="js/odznaki-katalog.js"></script><!-- blizna-484: jedyna lista odznak + grafiki --><!-- karta akcji na Dziś (projekt F dzień 3): liczby i teksty z akcja_licznik -->
 <script src="js/akcja-cytaty.mjs"></script><!-- cytaty akcji (2.11.2026): baner cytatu na Dziś, pierwszeństwo przed zwykłym -->
 <script src="sb.js"></script>
@@ -5081,7 +5081,7 @@ window._renderKmLongterm = async function(tryb) {
     const byY = {};
     logs.forEach(l => { const y = new Date(l.logged_at).getFullYear(); byY[y] = (byY[y] || 0) + kmOf(l); });
     const yrs = Object.keys(byY).map(Number).sort();
-    buckets = yrs.map(y => ({ lbl: String(y), km: Math.round(byY[y]) }));
+    buckets = yrs.map(y => ({ lbl: String(y), km: Math.round(byY[y]), okres: String(y) }));   /* KARTA-KM (blizna-535) */
   } else if (tryb === 'week') {
     /* KM-TYGODNIE: 12 ostatnich tygodni (poniedzialek-niedziela) */
     const now = new Date(); now.setHours(0,0,0,0);
@@ -5093,7 +5093,8 @@ window._renderKmLongterm = async function(tryb) {
       const km = logs.filter(l => { const dl = new Date(l.logged_at); return dl >= wStart && dl < wEnd; })
         .reduce((sm, l) => sm + kmOf(l), 0);
       const dd = String(wStart.getDate()).padStart(2,'0') + '.' + String(wStart.getMonth()+1).padStart(2,'0');
-      buckets.push({ lbl: dd, km: Math.round(km) });
+      const wOst = new Date(wEnd); wOst.setDate(wEnd.getDate() - 1);   /* KARTA-KM (blizna-535) */
+      buckets.push({ lbl: dd, km: Math.round(km), okres: wStart.getDate() + (wStart.getMonth() === wOst.getMonth() ? '' : ' ' + MON[wStart.getMonth()]) + '–' + wOst.getDate() + ' ' + MON[wOst.getMonth()] });
     }
   } else {
     const now = new Date();
@@ -5110,7 +5111,7 @@ window._renderKmLongterm = async function(tryb) {
       if (i === 0)  { doMies = MON[m]; doRok = String(y).slice(2); }
       const km = logs.filter(l => { const dl = new Date(l.logged_at); return dl.getFullYear() === y && dl.getMonth() === m; })
         .reduce((s, l) => s + kmOf(l), 0);
-      buckets.push({ lbl: MON[m], km: Math.round(km) });
+      buckets.push({ lbl: MON[m], km: Math.round(km), okres: MON[m] + ' ' + y });   /* KARTA-KM (blizna-535) */
     }
     /* Gdy oba konce sa w tym samym roku (okno konczace sie w grudniu), rok
        pada raz: "sty – gru '26" zamiast "sty '26 – gru '26". */
@@ -5118,52 +5119,8 @@ window._renderKmLongterm = async function(tryb) {
       ? odMies + ' – ' + doMies + " '" + doRok
       : odMies + " '" + odRok + ' – ' + doMies + " '" + doRok;
   }
-  const maxKm = Math.max(...buckets.map(b => b.km), 1);
-  /* PRZERZEDZENIE OSI. Etykieta DD.MM ma 24 px (DM Mono 8 px), a kolumna
-     przy 12 kubelkach 19,5 px na ekranie 360 px i 16,2 px na 320 px.
-     white-space:nowrap nie pozwala jej zawinac -> "27.0703.0810.08".
-     Co druga etykieta daje 45 px / 38,3 px na podpis, czyli zapas 89% / 60%.
-     !! KOTWICA OD KONCA, nie `i % 2`: przy parzystej liczbie kubelkow naiwny
-        modulo zostawilby bez podpisu OSTATNI slupek, czyli biezacy tydzien.
-     !! Prog 8: ponizej dziewieciu kubelkow kolumna ma >= 27 px nawet na 320 px,
-        wiec etykieta sie miesci i przerzedzanie tylko odbieraloby informacje
-        (przy 2 kubelkach zostalby JEDEN podpis). Dzis week/month zawsze daja
-        12, ale prog chroni przed zmiana tej stalej w przyszlosci.
-     !! Miesiace i Lata sie NIE przerzedzaja — tam etykiety sie mieszcza,
-        problemem byl wylacznie suffix roku, zdjety wyzej. */
-  const coKtora = (tryb === 'week' && buckets.length > 8) ? 2 : 1;
-  box.innerHTML = buckets.map((b, i) => {
-    const pokazEt = (buckets.length - 1 - i) % coKtora === 0;
-    const h = Math.max(3, Math.round(110 * b.km / maxKm));
-    /* ⚠️ PODSWIETLAMY BIEZACY OKRES, NIE REKORD (21.08.2026, zgloszenie Macka:
-       „podswietla sie slupek w ktorym bylo najwiecej km. Malo to logiczne").
-       Stara regula `b.km === maxKm` byla ZAMIERZONA — oznaczala rekord — ale klada
-       akcent na przeszlosc, a przy okazji myli, bo BIEZACY OKRES JEST ZAWSZE
-       NIEPELNY: w piatek slupek tego tygodnia jest krotki I wyszarzony naraz,
-       czyli wyglada na regres, a jest po prostu kalendarzem.
-
-       ⚠️ W ZAKLADCE „LATA" ZMIANA JEST NIEWIDOCZNA I TO NIE JEST USTERKA.
-       Zmierzone 21.08.2026: z 39 osob z logami WSZYSTKIE 39 maja biezacy rok
-       rownoczesnie jako maksimum, a 37 z nich ma dane tylko z JEDNEGO roku,
-       wiec widza jeden slupek. Kto sprawdza efekt, ma patrzec na Tydzien
-       albo Miesiace — na Latach stary i nowy warunek wskazuja to samo. */
-    const isBiezacy = i === buckets.length - 1 && b.km > 0;
-    const col = isBiezacy ? 'linear-gradient(180deg,#e8561e,#fb923c)' : 'rgba(232,86,30,0.45)';
-    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;">'
-      + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Mono\',monospace;">' + (b.km || '') + '</div>'
-      + '<div style="width:100%;max-width:26px;height:' + h + 'px;background:' + col + ';border-radius:4px 4px 0 0;transition:height 0.6s var(--ease-out);"></div>'
-      /* &nbsp; zamiast pustki: div bez tresci nie tworzy line boxa i ma
-         wysokosc 0, wiec kolumna bez podpisu bylaby nizsza, a przy
-         align-items:flex-end jej slupek zjechalby w dol. Wysokosc line boxa
-         zalezy od metryk fontu i line-height, nie od tego, ktory to glif —
-         wiec "&nbsp;" i "27.07" daja identyczna wysokosc. */
-      + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;white-space:nowrap;">' + (pokazEt ? b.lbl : '&nbsp;') + '</div></div>';
-  }).join('');
-  const total = buckets.reduce((s, b) => s + b.km, 0);
-  const okres = tryb === 'year' ? (buckets.length + ' lat')
-              : tryb === 'week' ? '12 tygodni'
-              : '12 miesięcy (' + zakresMies + ')';
-  if (sumEl) sumEl.textContent = 'Suma ' + okres + ': ' + total.toLocaleString('pl-PL') + ' km';
+  /* KARTA-KM (blizna-535): rysowanie, przerzedzanie osi, suma i dymek po dotknięciu są w js/karta-km.mjs (wspólne z profilem). Tu zostaje tylko pobranie logów i złożenie gotowego obiektu. */
+  window.BM_KARTA_KM.rysuj(box, sumEl, { [tryb === 'year' ? 'lata' : tryb === 'week' ? 'tygodnie' : 'miesiace']: buckets, zakresMiesiecy: zakresMies }, tryb);
 };
 window.loadFormaSection = async function() {
   if (!_athleteId) return;   // PKT5: wczesny call z deep-linku (przed initAuth) = no-op; initAuth doładuje po _athleteId
