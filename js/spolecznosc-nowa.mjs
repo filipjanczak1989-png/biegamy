@@ -274,6 +274,8 @@
     "#spol-nowa .sp-wpis-panel p{margin:0;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-wpis-op{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--bmb-kreska);border-radius:12px;background:none;color:var(--bmb-mocny);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#spol-nowa .sp-wpis-op[data-grozne]{color:var(--bmb-akcent)}" +
+    "#spol-nowa .sp-mod-l{display:flex;flex-direction:column;gap:6px;color:var(--bmb-tekst2,var(--bmb-tekst));font:500 13px/1.4 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-mod-powod{min-height:44px;padding:0 12px;border:1px solid var(--bmb-kreska);border-radius:12px;background:var(--bmb-karta,transparent);color:var(--bmb-tekst);font:400 15px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-w[data-wpis]{flex-wrap:wrap}" +
     "#spol-nowa .sp-kom-link{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--bmb-akcent);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#spol-nowa .sp-kom{flex:0 0 100%;box-sizing:border-box;margin:4px 0 0;padding:8px 0 0;border-top:1px solid var(--bmb-kreska)}" +
@@ -770,7 +772,7 @@
       if (r && r.error) {
         var kod = kodBledu(r); koniec();
         powiedz(BLEDY_WPISU[kod] || (bezSieci(r) ? "Bez internetu. Wpis nie został opublikowany." : "Nie udało się opublikować wpisu."));
-        if (kod === "WPIS_ZA_MALO_TRENINGOW") { stan.upr = { moze_tekst: false }; zbudujPole(); }
+        if (kod === "WPIS_ZA_MALO_TRENINGOW") { stan.upr = { moze_tekst: false, moderator: jestModeratorem() }; zbudujPole(); }
         return;
       }
       var id = r ? r.data : null;
@@ -801,9 +803,12 @@
     KOMENTARZ_WPIS_NIE_ISTNIEJE: "Tego wpisu już nie ma albo jest niedostępny.",
     KOMENTARZ_LIMIT_DOBOWY: "Na dziś to już 30 komentarzy. Wróć jutro."
   };
+  var NAPIS_MODERACJI = "Usuń (moderacja)", USUNIETO_MODERACJA = "Usunięto (moderacja).", POWOD_MAX = 200,
+    POWOD_ZA_DLUGI = "Powód może mieć najwyżej 200 znaków. Nic nie zostało usunięte.";
   var BLEDY_USUN_KOM = {
     KOMENTARZ_USUN_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
-    KOMENTARZ_USUN_BRAK: "Tego komentarza nie ma już pod wpisem."
+    KOMENTARZ_USUN_BRAK: "Tego komentarza nie ma już pod wpisem.",
+    MODERACJA_POWOD_ZA_DLUGI: POWOD_ZA_DLUGI
   };
   var BLEDY_ZGLOSZENIA_KOM = {
     ZGLOSZENIE_KOMENTARZA_BRAK_KONTA: "Nie znaleźliśmy Twojego konta zawodnika.",
@@ -855,6 +860,7 @@
       }));
     }
     if (mozeUsunac) p.appendChild(przycisk("Usuń komentarz", true, function () { pokaz("Usunąć ten komentarz? Zniknie na stałe i nie da się go przywrócić.", [przycisk("Tak, usuń", true, function () { usunKom(e, sk, c); })]); }));
+    else if (c.ja !== true && jestModeratorem()) p.appendChild(przycisk(NAPIS_MODERACJI, true, function () { kartaModeracji(p, "Usunąć ten komentarz jako moderator? Zniknie na stałe dla wszystkich.", anuluj, function (powod) { usunKom(e, sk, c, powod); }); }));
     p.appendChild(przycisk("Anuluj", false, anuluj));
     t.appendChild(p);
   }
@@ -933,7 +939,7 @@
       if (r && r.error) {
         var kod = kodBledu(r); koniec();
         powiedz(BLEDY_KOM[kod] || (bezSieci(r) ? "Bez internetu. Komentarz nie został wysłany." : "Nie udało się wysłać komentarza."));
-        if (kod === "KOMENTARZ_ZA_MALO_TRENINGOW") { stan.upr = { moze_tekst: false }; odswiezPolaKom(); }
+        if (kod === "KOMENTARZ_ZA_MALO_TRENINGOW") { stan.upr = { moze_tekst: false, moderator: jestModeratorem() }; odswiezPolaKom(); }
         if (kod === "KOMENTARZ_WPIS_NIE_ISTNIEJE") zdejmijWpis(e);
         return;
       }
@@ -953,15 +959,16 @@
     sk.lista = sk.lista.filter(function (x) { return x.id !== c.id; }); e.komentarze = Math.max(0, liczbaKom(e) - 1);
     odswiezPrzyciskKom(e, sk); rysujListeKom(e, sk);
   }
-  function usunKom(e, sk, c) {
+  function usunKom(e, sk, c, powod) {
     if (offline()) { powiedz("Bez internetu. Komentarz nie został usunięty."); return Promise.resolve(); }
-    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_komentarz_usun", { p_komentarz_id: c.id }); }).then(function (r) {
+    var arg = { p_komentarz_id: c.id }; if (powod) arg.p_powod = powod;
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_komentarz_usun", arg); }).then(function (r) {
       if (r && r.error) {
         var kod = kodBledu(r);
         if (kod === "KOMENTARZ_USUN_BRAK") zdejmijKom(e, sk, c);
         powiedz(BLEDY_USUN_KOM[kod] || (bezSieci(r) ? "Bez internetu. Komentarz nie został usunięty." : "Nie udało się usunąć komentarza.")); return;
       }
-      zdejmijKom(e, sk, c); powiedz("Komentarz usunięty.");
+      zdejmijKom(e, sk, c); powiedz(r && r.data && r.data.moderacja === true ? USUNIETO_MODERACJA : "Komentarz usunięty.");
     }, function () { powiedz("Bez internetu. Komentarz nie został usunięty."); });
   }
   function zglosKom(e, sk, c, powod) {
@@ -1090,24 +1097,43 @@
       p.appendChild(przycisk("Zablokuj " + imieTekst(e.imie), true, function () {
         pokaz("Zablokować: " + imieTekst(e.imie) + "? Wpisy i treningi tej osoby znikną z Twojej tablicy, a Twoje z jej tablicy. Odblokujesz ją w Ustawieniach profilu.", [przycisk("Tak, zablokuj", true, function () { zablokuj(e); })]);
       }));
+      if (jestModeratorem()) p.appendChild(przycisk(NAPIS_MODERACJI, true, function () { kartaModeracji(p, "Usunąć ten wpis jako moderator? Zniknie na stałe dla wszystkich.", anuluj, function (powod) { usunWpis(e, powod); }); }));
       p.appendChild(przycisk("Anuluj", false, anuluj));
     }
     t.appendChild(p);
+  }
+  /** blizna-531 (kontrakt okna 2, migracja 20261257): moderator (wpisy_uprawnienia().moderator, to samo wywołanie co dla zdjęć) usuwa cudzy
+      wpis i komentarz; potwierdzenie z jednym opcjonalnym polem powodu (do 200 znaków). Dla pozostałych kont przycisku nie ma w DOM. */
+  function jestModeratorem() { return !!stan.upr && stan.upr.moderator === true; }
+  function kartaModeracji(p, zdanie, anuluj, fn) {
+    wyczysc(p); p.appendChild(el("p", null, zdanie));
+    var lab = el("label", "sp-mod-l", "Powód (nieobowiązkowy, do 200 znaków)"), pole = el("input", "sp-mod-powod");
+    pole.setAttribute("type", "text"); pole.setAttribute("maxlength", String(POWOD_MAX)); pole.setAttribute("autocomplete", "off");
+    lab.appendChild(pole); p.appendChild(lab);
+    p.appendChild(przycisk("Tak, usuń", true, function () {
+      var powod = String(pole.value || "").trim();
+      if (Array.from(powod).length > POWOD_MAX) { powiedz(POWOD_ZA_DLUGI); return; }
+      fn(powod);
+    }));
+    p.appendChild(przycisk("Anuluj", false, anuluj));
   }
   function zdejmijWpis(e) {
     stan.zdarzenia = stan.zdarzenia.filter(function (x) { return !(x && x.klucz === e.klucz); });
     if (stan.dobra[stan.zakres]) zapamietaj();
     rysuj();
   }
-  function usunWpis(e) {
+  function usunWpis(e, powod) {
     var id = idWpisu(e); if (!id) return Promise.resolve();
     if (offline()) { powiedz("Bez internetu. Wpis nie został usunięty."); return Promise.resolve(); }
-    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_usun", { p_wpis_id: id }); }).then(function (r) {
+    var arg = { p_wpis_id: id }; if (powod) arg.p_powod = powod;
+    return Promise.resolve().then(function () { return stan.sb.rpc("wpis_usun", arg); }).then(function (r) {
       if (r && r.error) {
-        if (kodBledu(r) === "WPIS_USUN_BRAK") { zdejmijWpis(e); powiedz("Tego wpisu nie ma już na tablicy."); return; }
+        var kod = kodBledu(r);
+        if (kod === "WPIS_USUN_BRAK") { zdejmijWpis(e); powiedz("Tego wpisu nie ma już na tablicy."); return; }
+        if (kod === "MODERACJA_POWOD_ZA_DLUGI") { powiedz(POWOD_ZA_DLUGI); return; }
         powiedz(bezSieci(r) ? "Bez internetu. Wpis nie został usunięty." : "Nie udało się usunąć wpisu."); return;
       }
-      zdejmijWpis(e); powiedz("Wpis usunięty.");
+      zdejmijWpis(e); powiedz(r && r.data && r.data.moderacja === true ? USUNIETO_MODERACJA : "Wpis usunięty.");
     }, function () { powiedz("Bez internetu. Wpis nie został usunięty."); });
   }
   function zglosWpis(e, powod) {

@@ -77,7 +77,7 @@ test('(1) kontrakt: każda funkcja rpc użyta we froncie istnieje w migracjach 2
     ['wpis_zglos(p_wpis_id uuid, p_powod text)', M50, MODUL, /rpc\("wpis_zglos", \{ p_wpis_id: id, p_powod: powod \}\)/],
     ['uzytkownik_zablokuj(p_athlete_id uuid)', M50, MODUL, /rpc\("uzytkownik_zablokuj", \{ p_athlete_id: e\.id \}\)/],
     ['uzytkownik_odblokuj(p_athlete_id uuid)', M50, PROFIL, /rpc\('uzytkownik_odblokuj', \{ p_athlete_id: b\.id \}\)/],
-    ['wpis_usun(p_wpis_id uuid)', M51, MODUL, /rpc\("wpis_usun", \{ p_wpis_id: id \}\)/],
+    ['wpis_usun(p_wpis_id uuid)', M51, MODUL, /var arg = \{ p_wpis_id: id \}; if \(powod\) arg\.p_powod = powod;\n[^\n]*rpc\("wpis_usun", arg\)/],   /* blizna-531: p_powod tylko od moderatora (20261257) */
     ['wpis_usun(p_wpis_id uuid)', M51, PROFIL, /rpc\('wpis_usun', \{ p_wpis_id: w\.id \}\)/],
     ['wpisy_osoby(p_athlete_id uuid, p_limit integer default 20, p_przed timestamptz default null)', M51, PROFIL, /rpc\('wpisy_osoby', arg\)/],
     ['moje_blokady()', M51, PROFIL, /rpc\('moje_blokady'\)/],
