@@ -7,6 +7,7 @@
   var d = w.document, STANY = new WeakMap();
   var LISTY = { week: "tygodnie", month: "miesiace", year: "lata" };
   var WYS = 110, MIN_WYS = 3;
+  var GESTO_OD = 16;
   var PODPIS = 15, ODSTEP = 6;   /* wiersz podpisu pod słupkiem z odstępem (gdy nie da się zmierzyć) i odstęp dymka od słupka */
   function maxKm(buckets) { return Math.max.apply(null, buckets.map(function (b) { return b.km; }).concat([1])); }
   function wysSlupka(b, max) { return Math.max(MIN_WYS, Math.round(WYS * b.km / max)); }
@@ -38,7 +39,10 @@
        !! KOTWICA OD KOŃCA, nie `i % 2`: przy parzystej liczbie kubełków naiwne modulo zostawiłoby bez podpisu OSTATNI słupek, czyli bieżący tydzień.
        !! Próg 8: poniżej dziewięciu kubełków etykieta się mieści i przerzedzanie tylko odbierałoby informację.
        !! Miesiące i Lata się NIE przerzedzają: tam problemem był wyłącznie sufiks roku, zdjęty do podpisu sumy. */
-    var coKtora = (tryb === "week" && buckets.length > 8) ? 2 : 1;
+    /* GĘSTO (blizna-539, profil: 26 tygodni): ponad 16 słupków kolumna na 320 px ma ok. 8 px, więc podpis zostaje co czwarty (dalej od końca),
+          a liczba nad słupkiem znika (zachodziłaby na sąsiadów); dystans pokazuje dymek i aria-label. Do 16 słupków nic się nie zmienia. */
+    var gesto = buckets.length > GESTO_OD;
+    var coKtora = (tryb === "week" && buckets.length > 8) ? (gesto ? 4 : 2) : 1;
     return buckets.map(function (b, i) {
       var pokazEt = (buckets.length - 1 - i) % coKtora === 0;
       var h = wysSlupka(b, max);
@@ -47,7 +51,7 @@
       var col = isBiezacy ? "linear-gradient(180deg,#e8561e,#fb923c)" : "rgba(232,86,30,0.45)";
       var obrys = i === wybrany ? "outline:2px solid rgba(255,255,255,0.85);outline-offset:1px;" : "";
       return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;" data-kmk="' + i + '" aria-label="' + esc(tekstDymka(b)) + '">'
-        + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Mono\',monospace;">' + (b.km || "") + "</div>"
+        + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Mono\',monospace;">' + (gesto ? "&nbsp;" : (b.km || "")) + "</div>"
         + '<div style="width:100%;max-width:26px;height:' + h + "px;background:" + col + ";border-radius:4px 4px 0 0;transition:height 0.6s var(--ease-out,ease-out);" + obrys + '"></div>'
         /* &nbsp; zamiast pustki: div bez treści nie tworzy line boxa i ma wysokość 0, więc kolumna bez podpisu byłaby niższa i jej słupek zjechałby w dół. */
         + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;white-space:nowrap;">' + (pokazEt ? esc(b.lbl) : "&nbsp;") + "</div></div>";

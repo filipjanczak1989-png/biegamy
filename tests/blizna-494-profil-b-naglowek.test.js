@@ -65,22 +65,18 @@ test('(3) skróty: tylko Wyzwania · Czat · Starty; bez kafli Odznaki, Ciało i
   assert.ok(P.includes("['.p-tiles-row','.profile-stats','.p-nav-grid']"), 'widok publiczny (wylogowany) chowa okładkę, liczby i skróty');
 });
 
-test('(4) liczby: km w bieżącym roku (tylko biegi), seria = tygodnie pn–nd z rzędu z ≥ 1 treningiem; od bieżącego tygodnia, a gdy pusty — od poprzedniego; „+” przy obciętych danych', () => {
-  const f = vm.runInNewContext(fn('_pbLiczby') + '\n_pbLiczby;', { isRunType: (t) => /bieg|spokojny|tempo|interwa|wybieg/i.test(String(t)), Math, Date, Infinity, isNaN });
-  const L = (ds, km, typ) => ({ logged_at: ds + 'T10:00:00', distance_km: String(km), training_type: typ || 'Spokojny' });
-  const teraz = new Date('2026-12-03T12:00:00');   // czwartek; tydzień pn 30.11 – nd 6.12
-  let w = f([L('2026-12-01', 8.2), L('2026-11-24', 6), L('2026-11-17', 10), L('2026-11-03', 12)], teraz);
-  assert.equal(w.seria, 3, 'tygodnie 30.11, 23.11 i 16.11 z rzędu; 2.11 po przerwie nie liczy się'); assert.equal(w.km, 36, 'km w 2026');
-  w = f([L('2026-11-25', 5), L('2026-11-18', 5)], teraz); assert.equal(w.seria, 2, 'bieżący tydzień pusty: seria liczona od poprzedniego, nie pęka');
-  w = f([L('2026-11-11', 5)], teraz); assert.equal(w.seria, 0, 'przerwa ponad tydzień: seria 0');
-  w = f([L('2025-12-30', 20), L('2026-01-04', 7)], teraz); assert.equal(w.km, 7, 'km tylko z bieżącego roku');
-  w = f([L('2026-12-02', 40, 'Rower'), L('2026-12-02', 5, 'Spokojny')], teraz); assert.equal(w.km, 5, 'rower nie liczy się do km'); assert.equal(w.seria, 1, 'ale liczy się do serii (dowolny trening)');
-  w = f([L('2026-12-02', 40, 'Rower')], teraz); assert.equal(w.seria, 1, 'sam rower też podtrzymuje serię'); assert.equal(w.km, 0);
-  assert.equal(f([], teraz).seria, 0); assert.equal(f(null, teraz).km, 0);
-  const pn = (ds) => f([L(ds, 1)], new Date(ds + 'T23:00:00')).seria; assert.equal(pn('2026-11-30'), 1, 'poniedziałek'); assert.equal(pn('2026-12-06'), 1, 'niedziela');
-  const wiele = []; for (let i = 0; i < 1000; i++) wiele.push(L(new Date(Date.UTC(2026, 11, 3) - i * 7 * 864e5).toISOString().slice(0, 10), 1));
-  assert.equal(f(wiele, teraz).plus, true, 'pełny limit i seria do najstarszego tygodnia: „+”'); assert.equal(f(wiele.slice(0, 3), teraz).plus, false);
-  const ls = fn('loadStats'); assert.match(ls, /count: nTr/); assert.ok(ls.includes("lbl.textContent = 'km w ' + new Date().getFullYear();"), 'etykieta z rokiem'); assert.match(ls, /\.gte\('logged_at', od\.toISOString\(\)\)/); assert.match(ls, /_canSeeFull \? 'training_logs' : 'public_training_logs'/, 'cudzy: widok public_training_logs');
+test('(4) liczby: Treningi z licznika; km w roku i seria tygodni od blizny 539 z funkcji bazy forma_statystyki (liczenie w przeglądarce zdjęte)', () => {
+  /* Do 8.12.2026 ten test pilnował _pbLiczby: km roku i serii liczonych w przeglądarce z okna 2 lat i 1000 wpisów („+” przy obciętych danych).
+     Decyzja Filipa 8.12: sumy liczy baza (blizna 533), profil je tylko pokazuje. Zachowanie liczb pilnuje tests/blizna-539-profil-forma.test.js
+     i test bazy tools/forma-test.sh (tydzień pn–nd w Warszawie, seria od bieżącego albo poprzedniego tygodnia, km tylko z biegów). */
+  assert.doesNotMatch(P, /_pbLiczby/, 'starej funkcji nie ma');
+  const ls = fn('loadStats'); assert.match(ls, /count: nTr/); assert.match(ls, /_canSeeFull \? 'training_logs' : 'public_training_logs'/);
+  assert.doesNotMatch(ls, /\.limit\(1000\)|\.gte\('logged_at'/, 'bez pobierania wpisów na liczby nagłówka');
+  assert.match(ls, /\n  await loadForma\(\);\n\}$/, 'km w roku i seria przychodzą z loadForma');
+  const nag = fn('_pfNaglowek');
+  assert.ok(nag.includes("if (lbl && m.rokNr) lbl.textContent = 'km w ' + m.rokNr;"), 'etykieta z rokiem z odpowiedzi bazy (czas warszawski), nie z zegara urządzenia');
+  assert.ok(nag.includes("if (kmEl && m.kmRok !== null) kmEl.textContent = Math.round(m.kmRok).toLocaleString('pl-PL');"));
+  assert.ok(nag.includes("if (seEl && m.seria !== null) seEl.textContent = String(Math.round(m.seria));"), 'bez „+”: baza liczy pełną historię');
   assert.ok(P.includes("if (!window.bmBladSieci(frErr)) document.getElementById('ps-friends').textContent = fr?.length || 0;"), 'licznik znajomych (w przycisku) dalej z loadStats');
 });
 

@@ -19,7 +19,7 @@
 <!-- build: 2026-05-18-coach-picker -->
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
@@ -71,6 +71,20 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 .section-add{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:11px;font-family:DM Mono,monospace;padding:4px 10px;cursor:pointer;}
 .section-add:hover{border-color:var(--accent);color:var(--accent);}
 
+/* ── FORMA (blizna-539): sekcja nad życiówkami, liczby z funkcji bazy forma_statystyki, słupki z js/karta-km.mjs ── */
+.pf-liczby{display:flex;gap:8px;margin-bottom:14px;}
+.pf-k{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center;}
+.pf-k-v{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:var(--fg);white-space:nowrap;}
+.pf-k-v small{font-family:DM Mono,monospace;font-size:11px;color:var(--muted);margin-left:3px;}
+.pf-k-v.pf-dluga{font-size:20px;line-height:26px;}
+.pf-k-v.pf-brak{font-family:DM Mono,monospace;font-size:12px;line-height:26px;color:var(--muted);}
+.pf-k-e{font-size:11px;font-family:DM Mono,monospace;letter-spacing:0.04em;text-transform:uppercase;color:var(--muted);margin-top:4px;white-space:nowrap;}
+.pf-k-p{font-size:11px;font-family:DM Mono,monospace;color:var(--muted);margin-top:4px;white-space:nowrap;}
+.pf-k-i{font-size:10px;font-family:DM Mono,monospace;color:var(--muted);opacity:0.8;margin-top:2px;white-space:nowrap;}
+.pf-wykres{display:flex;align-items:flex-end;gap:2px;height:130px;}
+.pf-zdanie{margin-top:10px;font-size:12px;line-height:1.4;font-family:DM Mono,monospace;color:var(--muted);text-align:center;}
+.pf-blad{border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.pf-blad button{min-height:44px;min-width:44px;padding:0 14px;background:none;border:1px solid var(--border);border-radius:10px;color:var(--fg);font-size:12px;font-family:DM Mono,monospace;cursor:pointer;flex-shrink:0;}
 /* PBs grid */
 .pbs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .pb-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;}
@@ -343,7 +357,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 
   <div class="profile-quote" id="profile-quote" style="display:none;"></div>
 
-  <!-- Liczby: Treningi · km w roku · seria tygodni z rzędu (z training_logs albo public_training_logs, blizna-494) -->
+  <!-- Liczby: Treningi (licznik z training_logs albo public_training_logs) · km w roku · seria tygodni z rzędu (obie z forma_statystyki, blizna-539) -->
   <div class="profile-stats">
     <div class="ps-item" onclick="openTrainingsList()" style="cursor:pointer;">
       <div class="ps-val" id="ps-logs">—</div>
@@ -1682,42 +1696,111 @@ async function loadStats() {
   const { data: folN, error: folErr } = await sb.rpc('obserwujacy_liczba', { p_athlete: _targetId });
   if (!folErr && typeof folN === 'number') document.getElementById('ps-followers').textContent = folN;
 
-  // Treningi (liczba dokładna, bez limitu 1000 wierszy) + km w roku + seria tygodni (blizna-494; widok public_training_logs ma logged_at, distance_km i training_type)
+  // Treningi (liczba dokładna, bez limitu 1000 wierszy). Km w roku i seria tygodni: od blizny 539 z funkcji bazy forma_statystyki (loadForma), nie z liczenia w przeglądarce
   const tab = _canSeeFull ? 'training_logs' : 'public_training_logs';
   const { count: nTr, error: logsErr } = await sb.from(tab).select('id', { count: 'exact', head: true })
     .eq('athlete_id', _targetId)
     .not('training_type', 'like', '__badge__%');
   if (!window.bmBladSieci(logsErr) && typeof nTr === 'number') document.getElementById('ps-logs').textContent = nTr;
-  const od = new Date(); od.setFullYear(od.getFullYear() - 2);
-  const { data: logi, error: logiErr } = await sb.from(tab).select('logged_at,distance_km,training_type')
-    .eq('athlete_id', _targetId)
-    .not('training_type', 'like', '__badge__%')
-    .gte('logged_at', od.toISOString())
-    .order('logged_at', { ascending: false })
-    .limit(1000);
-  if (!logiErr && Array.isArray(logi)) {
-    const lz = _pbLiczby(logi, new Date());
-    const kmEl = document.getElementById('ps-km'), seEl = document.getElementById('ps-seria'), lbl = document.getElementById('ps-km-lbl');
-    if (kmEl) kmEl.textContent = lz.km.toLocaleString('pl-PL');
-    if (lbl) lbl.textContent = 'km w ' + new Date().getFullYear();
-    if (seEl) seEl.textContent = lz.seria + (lz.plus ? '+' : '');
-  }
+  await loadForma();
 }
 
-/* blizna-494: km w bieżącym roku (tylko biegi, isRunType z sb.js) i seria = tygodnie (pn–nd) z rzędu z co najmniej jednym treningiem dowolnego rodzaju.
-   Licząc od bieżącego tygodnia; gdy w tym jeszcze nic nie ma, od poprzedniego (seria nie pęka w poniedziałek rano). Okno danych: 2 lata, 1000 wpisów:
-   gdy seria sięga najstarszego wczytanego tygodnia przy pełnym limicie, wynik dostaje „+”. */
-function _pbLiczby(logi, teraz) {
-  var rok = teraz.getFullYear(), km = 0, tyg = {}, min = Infinity;
-  var nr = function (d) { return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1970, 0, 5)) / 6048e5); };
-  (logi || []).forEach(function (l) {
-    var d = new Date(l.logged_at); if (isNaN(d.getTime())) return;
-    var w = nr(d); tyg[w] = 1; if (w < min) min = w;
-    if (d.getFullYear() === rok && (typeof isRunType !== 'function' || isRunType(l.training_type))) km += parseFloat(l.distance_km) || 0;
+/* blizna-539 (Filip 8.12.2026): sekcja „Forma” nad życiówkami, na własnym i cudzym profilu ta sama.
+   Liczby daje baza: sb.rpc('forma_statystyki') (blizna 533; tydzień pn–nd w czasie warszawskim, km = tylko biegi). Przeglądarka niczego nie sumuje
+   poza średnią z 4 tygodni w zdaniu podsumowania. Zastępuje liczenie km roku i serii tygodni z blizny 494 (okno 2 lata i 1000 wpisów, „+” przy obcięciu).
+   Wynik null (profil prywatny, blokada) albo brak zalogowania: sekcji NIE MA w DOM, a liczby nagłówka zostają „—” (nie wiadomo, nie zero).
+   Błąd pobrania: krótki komunikat w miejscu sekcji, reszta profilu działa. Bez TSB, tętna i kalorii: pole `prywatne` nie jest czytane. */
+async function loadForma() {
+  _pfWstaw(null);
+  if (!_myId || !_targetId) return;
+  var dla = _targetId, w = null, blad = null;
+  try { var r = await sb.rpc('forma_statystyki', { p_athlete_id: dla }); w = r && r.data; blad = r && r.error; } catch (e) { blad = e || {}; }
+  if (dla !== _targetId) return;
+  if (blad) {
+    if (String(blad.code || '') === '42501' || String(blad.message || '').indexOf('FORMA_NIEZALOGOWANY') >= 0) return;
+    _pfWstaw({ blad: true }); return;
+  }
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return;
+  var m = _pfModel(w);
+  _pfNaglowek(m);
+  _pfWstaw(m);
+}
+
+/* Z odpowiedzi funkcji bazy: trzy kafle, 26 tygodni dla modułu słupków, liczby nagłówka i jedno zdanie. null w polu = „brak danych”, nigdy zero. */
+function _pfModel(w) {
+  var MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+  var liczba = function (x) { if (x === null || x === undefined || x === '' || typeof x === 'boolean') return null; var n = Number(x); return isFinite(n) && n >= 0 ? n : null; };
+  var pole = function (o, k) { return o && typeof o === 'object' ? liczba(o[k]) : null; };
+  var data = function (s) { var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? '' : s)); return p ? new Date(Date.UTC(+p[1], +p[2] - 1, +p[3])) : null; };
+  var dw = function (n) { return (n < 10 ? '0' : '') + n; };
+  var dzis = data(w.dzis) || data(w.rok && w.rok.od);
+  var kafel = function (et, o) { return { et: et, km: pole(o, 'km'), biegi: pole(o, 'liczba'), inne: pole(o, 'inne_liczba') }; };
+  var surowe = [], tygodnie = [];
+  (Array.isArray(w.tygodnie) ? w.tygodnie : []).forEach(function (o) {
+    var od = data(o && o.od); if (!od) return;
+    var ost = new Date(od.getTime() + 6 * 864e5), km = pole(o, 'km');
+    surowe.push(km);
+    tygodnie.push({ lbl: dw(od.getUTCDate()) + '.' + dw(od.getUTCMonth() + 1), km: km === null ? 0 : Math.round(km),
+      okres: od.getUTCDate() + (od.getUTCMonth() === ost.getUTCMonth() ? '' : ' ' + MIES[od.getUTCMonth()]) + '–' + ost.getUTCDate() + ' ' + MIES[ost.getUTCMonth()] });
   });
-  var t = nr(teraz), n = 0; if (!tyg[t]) t--;
-  while (tyg[t]) { n++; t--; }
-  return { km: Math.round(km), seria: n, plus: (logi || []).length >= 1000 && n > 0 && t + 1 === min };
+  /* zdanie: średnia z 4 pełnych tygodni przed bieżącym (bieżący jest niepełny); tylko gdy wszystkie cztery mają liczbę */
+  var cztery = surowe.slice(-5, -1), zdanie = '';
+  if (surowe.length >= 5 && cztery.every(function (x) { return x !== null; })) {
+    var sr = cztery.reduce(function (s, x) { return s + x; }, 0) / 4;
+    zdanie = 'Średnio ' + _pfKm(sr) + ' km na tydzień w 4 poprzednich tygodniach.';
+  }
+  return {
+    rokNr: dzis ? dzis.getUTCFullYear() : null,
+    kafle: [kafel('ten tydzień', w.tydzien), kafel('ten miesiąc', w.miesiac), kafel(dzis ? 'rok ' + dzis.getUTCFullYear() : 'ten rok', w.rok)],
+    tygodnie: tygodnie, zdanie: zdanie, kmRok: pole(w.rok, 'km'), seria: liczba(w.seria_tygodni),
+  };
+}
+
+/* km do wyświetlenia: poniżej 100 z jedną cyfrą po przecinku, od 100 w całości */
+function _pfKm(n) {
+  if (n === null || n === undefined || !isFinite(n)) return 'brak danych';
+  return (n >= 100 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('pl-PL');
+}
+
+/* liczby nagłówka (km w roku, seria tygodni) z tej samej odpowiedzi co sekcja; brak liczby zostawia „—” */
+function _pfNaglowek(m) {
+  var kmEl = document.getElementById('ps-km'), seEl = document.getElementById('ps-seria'), lbl = document.getElementById('ps-km-lbl');
+  if (kmEl && m.kmRok !== null) kmEl.textContent = Math.round(m.kmRok).toLocaleString('pl-PL');
+  if (lbl && m.rokNr) lbl.textContent = 'km w ' + m.rokNr;
+  if (seEl && m.seria !== null) seEl.textContent = String(Math.round(m.seria));
+}
+
+/* Wstawia sekcję nad życiówkami (albo ją zdejmuje: m = null). Sama treść przez textContent, bez innerHTML. */
+function _pfWstaw(m) {
+  var stara = document.getElementById('pf-forma'); if (stara && stara.parentNode) stara.parentNode.removeChild(stara);
+  if (!m) return null;
+  var siatka = document.getElementById('pbs-grid'), przed = siatka && siatka.parentNode; if (!przed || !przed.parentNode) return null;
+  var el = function (tag, kl, tekst) { var e = document.createElement(tag); if (kl) e.className = kl; if (tekst !== undefined && tekst !== null) e.textContent = tekst; return e; };
+  var sek = el('div', 'section pf-forma'); sek.id = 'pf-forma';
+  var hdr = el('div', 'section-hdr'), tyt = el('div', 'section-title', 'For'); tyt.appendChild(el('span', '', 'ma')); hdr.appendChild(tyt); sek.appendChild(hdr);
+  if (m.blad) {
+    var b = el('div', 'pf-blad'); b.setAttribute('role', 'status'); b.appendChild(el('span', '', 'Nie udało się wczytać formy.'));
+    var p = el('button', '', 'Ponów'); p.type = 'button'; p.onclick = function () { loadForma(); }; b.appendChild(p);
+    sek.appendChild(b); przed.parentNode.insertBefore(sek, przed); return sek;
+  }
+  var odm = function (n, f) { return window.BM_TEKST && window.BM_TEKST.odmiana ? window.BM_TEKST.odmiana(n, f) : f[2]; };
+  var rz = el('div', 'pf-liczby');
+  m.kafle.forEach(function (k) {
+    var kf = el('div', 'pf-k'), v;
+    if (k.km === null) v = el('div', 'pf-k-v pf-brak', 'brak danych');
+    else { var zapis = _pfKm(k.km); v = el('div', 'pf-k-v' + (zapis.length > 5 ? ' pf-dluga' : ''), zapis); v.appendChild(el('small', '', 'km')); }   /* „12 346” przy 26 px nie mieści się w kaflu na 320 px (próba w przeglądarce 8.12) */
+    kf.appendChild(v); kf.appendChild(el('div', 'pf-k-e', k.et));
+    if (k.biegi !== null) kf.appendChild(el('div', 'pf-k-p', k.biegi + ' ' + odm(k.biegi, ['bieg', 'biegi', 'biegów'])));
+    if (k.inne !== null && k.inne > 0) { var ia = el('div', 'pf-k-i', 'inne: ' + k.inne); ia.setAttribute('title', 'Inne aktywności (poza biegami): ' + k.inne); kf.appendChild(ia); }   /* krótko: pełne „+ 14 innych aktywności” wychodziło poza kafel */
+    rz.appendChild(kf);
+  });
+  sek.appendChild(rz);
+  var rysuj = window.BM_KARTA_KM && m.tygodnie.length ? window.BM_KARTA_KM.rysuj : null, box = null;
+  if (rysuj) { box = el('div', 'pf-wykres'); box.id = 'pf-wykres'; sek.appendChild(box); }
+  if (m.zdanie) sek.appendChild(el('div', 'pf-zdanie', m.zdanie));
+  przed.parentNode.insertBefore(sek, przed);
+  if (rysuj) rysuj(box, null, { tygodnie: m.tygodnie }, 'week');   /* po wstawieniu: moduł mierzy szerokość dymka w dokumencie */
+  return sek;
 }
 
 // ── FRIEND STATUS ─────────────────────────────────────────────────
