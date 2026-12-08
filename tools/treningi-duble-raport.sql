@@ -5,8 +5,11 @@
 --   zrodla_rozne_czas_zgodny   zegarek (intervals, circuit) + wpis ręczny lub OCR, oba czasy podane, różnica ≤ max(2 min, 10 %): TEN SAM TRENING
 --   zrodla_rozne_bez_czasu     zegarek + ręczny/OCR, w jednym brak czasu: najpewniej TEN SAM TRENING
 --   zrodla_rozne_czas_rozny    zegarek + ręczny/OCR, czasy różne: NIEPEWNE
---   zrodlo_jedno_start_10min   to samo rodzaj źródła (oba z zegarka albo oba ręczne/OCR), starty w ciągu 10 min: TEN SAM TRENING (dubel importu/zapisu)
---   zrodlo_jedno_po_kolei      ten sam rodzaj źródła, drugi start po końcu pierwszego (start + czas): PRAWDZIWE DWA TRENINGI
+--   zrodlo_jedno_po_kolei      ten sam rodzaj źródła, drugi start po końcu pierwszego (start + czas): PRAWDZIWE DWA TRENINGI. Sprawdzane PRZED
+--                              „start w 10 min” (blizna-542, 8.12): krótkie odcinki interwałów zapisane przez zegarek jako osobne aktywności
+--                              (np. 1:30 co 8 min) to prawdziwe treningi, a do 8.12 trafiały do „ten sam trening” (10 par)
+--   zrodlo_jedno_start_10min   ten sam rodzaj źródła (oba z zegarka albo oba ręczne/OCR), drugi start w ciągu 10 min, a pierwszy jeszcze trwa
+--                              albo nie ma czasu: TEN SAM TRENING (dubel importu/zapisu)
 --   zrodlo_jedno_niepewne      ten sam rodzaj źródła, starty > 10 min, ale bez czasu pierwszego albo się nakładają: NIEPEWNE
 -- Czas: ta sama reguła co suma_biegowa (m:ss albo h:mm:ss; inny zapis = brak czasu).
 begin;
@@ -40,8 +43,8 @@ pary as (
                 and abs(czas - nast_czas) <= greatest(120, 0.1 * greatest(czas, nast_czas)) then 'zrodla_rozne_czas_zgodny'
            when rodzaj <> nast_rodzaj and (czas is null or nast_czas is null) then 'zrodla_rozne_bez_czasu'
            when rodzaj <> nast_rodzaj then 'zrodla_rozne_czas_rozny'
-           when nast_start - logged_at < interval '10 minutes' then 'zrodlo_jedno_start_10min'
            when czas is not null and nast_start >= logged_at + czas * interval '1 second' then 'zrodlo_jedno_po_kolei'
+           when nast_start - logged_at < interval '10 minutes' then 'zrodlo_jedno_start_10min'
            else 'zrodlo_jedno_niepewne'
          end as klasa
     from w where nast_start is not null

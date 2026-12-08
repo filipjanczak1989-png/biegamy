@@ -46,14 +46,17 @@ begin
   perform pg_temp.tr(a, 'Spokojny', 0, '50:00', '2019-03-11 08:01', 'manual');
   perform pg_temp.tr(a, 'Spokojny', 9, '45:00', '2019-03-12 23:30', 'intervals');       -- 23:30 i 00:30 w Warszawie: dwa różne dni
   perform pg_temp.tr(a, 'Spokojny', 9, '45:00', '2019-03-13 00:30', 'manual');
+  perform pg_temp.tr(a, 'Spokojny', 0.4, '1:30', '2019-03-14 07:00', 'intervals');      -- odcinki interwałów z zegarka co 8 min (blizna-542): prawdziwe treningi
+  perform pg_temp.tr(a, 'Spokojny', 0.4, '1:32', '2019-03-14 07:08', 'intervals');
+  perform pg_temp.tr(a, 'Spokojny', 0.4, '1:29', '2019-03-14 07:16', 'intervals');
   r1 := pg_temp.raport();
-  perform pg_temp.zakladam((r1 ->> 'wpisy')::int - (r0 ->> 'wpisy')::int = 21, 'R1: wpisy z dystansem +21 (bez odznak i zera km)');
-  perform pg_temp.zakladam((r1 ->> 'grupy')::int - (r0 ->> 'grupy')::int = 8 and (r1 ->> 'pary')::int - (r0 ->> 'pary')::int = 9, 'R2: +8 grup i +9 par (' || r1::text || ')');
+  perform pg_temp.zakladam((r1 ->> 'wpisy')::int - (r0 ->> 'wpisy')::int = 24, 'R1: wpisy z dystansem +24 (bez odznak i zera km)');
+  perform pg_temp.zakladam((r1 ->> 'grupy')::int - (r0 ->> 'grupy')::int = 9 and (r1 ->> 'pary')::int - (r0 ->> 'pary')::int = 11, 'R2: +9 grup i +11 par');
   perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodla_rozne_czas_zgodny', 'pary') = 2 and pg_temp.d(r1, r0, 'zrodla_rozne_czas_zgodny', 'km_biegu') = 10, 'R3: zegarek + ręczny, czas zgodny: +2 pary, +10 km biegu (spacer bez km)');
   perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodla_rozne_bez_czasu', 'pary') = 1 and pg_temp.d(r1, r0, 'zrodla_rozne_bez_czasu', 'km_biegu') = 12, 'R4: bez czasu w jednym');
   perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodla_rozne_czas_rozny', 'pary') = 1 and pg_temp.d(r1, r0, 'zrodla_rozne_czas_rozny', 'km_biegu') = 8, 'R5: czasy różne');
   perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodlo_jedno_start_10min', 'pary') = 1 and pg_temp.d(r1, r0, 'zrodlo_jedno_start_10min', 'km_biegu') = 5, 'R6: to samo źródło, start w 10 min');
-  perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodlo_jedno_po_kolei', 'pary') = 3 and pg_temp.d(r1, r0, 'zrodlo_jedno_po_kolei', 'km_biegu') = 14, 'R7: jeden po drugim: +3 pary (w tym grupa z trzech)');
+  perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodlo_jedno_po_kolei', 'pary') = 5 and pg_temp.d(r1, r0, 'zrodlo_jedno_po_kolei', 'km_biegu') = 14.8, 'R7: jeden po drugim: +5 par (grupa z trzech ręcznych i trzy odcinki interwałów co 8 min)');
   perform pg_temp.zakladam(pg_temp.d(r1, r0, 'zrodlo_jedno_niepewne', 'pary') = 1 and pg_temp.d(r1, r0, 'zrodlo_jedno_niepewne', 'km_biegu') = 7, 'R8: nakładające się');
   perform pg_temp.zakladam(r1::text !~ '[0-9a-f]{8}-[0-9a-f]{4}-' , 'R9: w wyniku nie ma żadnego id');
   perform set_config('test.wynik', 'TESTY RAPORTU DUBLI ZIELONE: ' || current_setting('test.n') || ' asercji (klasy par, grupy, odznaki i zero km, granica dnia w Warszawie, bez id); transakcja wycofana', true);
