@@ -115,8 +115,16 @@ begin
   perform pg_temp.tr(b, 4, 'Spokojny', pg_temp.waw('2026-01-07', '08:00'), 'manual');
   perform pg_temp.tr(y, 4, 'Spokojny', pg_temp.waw('2026-01-05', '08:00'), 'manual');
   sc := b_u::text || '/' || gen_random_uuid()::text || '.jpg';
+  /* blizna-530: od E1 (20261254) przeglądarka w ogóle nie dodaje zdjęcia przez wpis_dodaj; zdjęcie idzie tylko przez EF wpis-zdjecie
+     (wpis_dodaj_ze_zdjeciem), i tam działa reguła „3 dni treningowe i konto starsze niż 3 dni” sprawdzana tu wcześniej w wpis_dodaj */
   w := pg_temp.wartosc(b_u, format('select public.wpis_dodaj(''test'', %L)::text', sc));
-  perform pg_temp.zakladam(w like 'ERR P0001|WPIS_ZDJECIE_NIEDOSTEPNE%', 'P10: zdjęcie na koncie sprzed doby przeszło albo zły kod (' || w || ')');
+  perform pg_temp.zakladam(w like 'ERR P0001|WPIS_ZDJECIE_TYLKO_Z_MODERACJA%', 'P10: zdjęcie przez wpis_dodaj przeszło albo zły kod (' || w || ')');
+  begin perform public.wpis_dodaj_ze_zdjeciem(b_u, 'test', sc, 'claude-opus-5-5'); w := 'przeszło'; exception when others then w := sqlerrm; end;
+  perform pg_temp.zakladam(w like 'WPIS_ZDJECIE_NIEDOSTEPNE%', 'P10b: zdjęcie z EF na koncie sprzed doby (3 dni treningowe) przeszło albo zły kod (' || w || ')');
+  update public.athletes set created_at = now() - interval '10 days' where id = b;
+  begin perform public.wpis_dodaj_ze_zdjeciem(b_u, 'test', sc, 'claude-opus-5-5'); w := 'przeszło'; exception when others then w := sqlerrm; end;
+  perform pg_temp.zakladam(w like 'WPIS_ZDJECIE_BRAK_PLIKU%', 'P10c: to samo konto po 10 dniach przechodzi regułę wieku (dalej brak pliku) (' || w || ')');
+  update public.athletes set created_at = now() - interval '1 day' where id = b;
 
   -- treść
   w := pg_temp.wartosc(a_u, 'select public.wpis_dodaj(''  ala ma kota  '')::text');
@@ -135,20 +143,29 @@ begin
   end loop;
   select count(*) into n from public.wpisy where athlete_id = a;
   perform pg_temp.zakladam(n = 3, 'T7: odrzucone wpisy nie mogą zostawić wierszy (jest ' || n || ', ma być 3)');
-  perform pg_temp.zakladam(exists (select 1 from pg_constraint where conrelid = 'public.wpisy'::regclass and contype = 'c') and (select count(*) from pg_constraint where conrelid = 'public.wpisy'::regclass and contype = 'c') = 2, 'T8: ograniczenia CHECK tabeli wpisy');
+  /* blizna-530: E1 (20261254) dołożyło 3 ograniczenia zdjęć; lista nazw zamiast liczby */
+  perform pg_temp.zakladam((select array_agg(conname::text order by conname) from pg_constraint where conrelid = 'public.wpisy'::regclass and contype = 'c')
+    = array['wpisy_tresc_check', 'wpisy_zdjecie_ocenil_check', 'wpisy_zdjecie_sciezka_check', 'wpisy_zdjecie_spojne', 'wpisy_zdjecie_status_check'], 'T8: ograniczenia CHECK tabeli wpisy (C1: treść i ścieżka, E1: status, ocenił, spójność)');
   begin insert into public.wpisy (athlete_id, tresc) values (a, repeat('a', 281)); w := 'przeszło'; exception when check_violation then w := 'ok'; end;
   perform pg_temp.zakladam(w = 'ok', 'T9: CHECK 280 znaków na tabeli');
   begin insert into public.wpisy (athlete_id, tresc) values (a, ' x'); w := 'przeszło'; exception when check_violation then w := 'ok'; end;
   perform pg_temp.zakladam(w = 'ok', 'T10: CHECK nieprzyciętej treści');
 
   -- zdjęcie
+  /* blizna-530: od E1 (20261254) zdjęcie dodaje tylko EF wpis-zdjecie przez wpis_dodaj_ze_zdjeciem (tam własna ścieżka i jej format);
+     wpis_dodaj z przeglądarki odrzuca każdą ścieżkę. Wpis ze zdjęciem nadal powstaje dziś (ścieżką EF), więc liczniki L0–L3 bez zmian. */
   sc := a_u::text || '/' || gen_random_uuid()::text || '.jpg';
+  insert into storage.objects (bucket_id, name) values ('wpisy-zdjecia', sc);
   w := pg_temp.wartosc(a_u, format('select public.wpis_dodaj(''ze zdjęciem'', %L)::text', sc));
-  perform pg_temp.zakladam(w !~ '^ERR' and (select zdjecie_sciezka from public.wpisy where id = w::uuid) = sc, 'Z1: zdjęcie z własną ścieżką odrzucone (' || w || ')');
+  perform pg_temp.zakladam(w like 'ERR P0001|WPIS_ZDJECIE_TYLKO_Z_MODERACJA%' and not exists (select 1 from public.wpisy where zdjecie_sciezka = sc), 'Z1: przeglądarka dodała zdjęcie przez wpis_dodaj albo zły kod (' || w || ')');
+  begin wid2 := public.wpis_dodaj_ze_zdjeciem(a_u, 'ze zdjęciem', sc, 'claude-opus-5-5'); w := 'ok'; exception when others then w := sqlerrm; end;
+  perform pg_temp.zakladam(w = 'ok' and (select zdjecie_sciezka from public.wpisy where id = wid2) = sc, 'Z1b: zdjęcie z własną ścieżką odrzucone w ścieżce EF (' || w || ')');
   foreach t in array array[x_u::text || '/' || gen_random_uuid()::text || '.jpg', a_u::text || '/../' || gen_random_uuid()::text || '.jpg', a_u::text || '/' || gen_random_uuid()::text || '.png',
                            a_u::text || '/abc.jpg', gen_random_uuid()::text || '.jpg', upper(a_u::text) || '/' || gen_random_uuid()::text || '.jpg', 'x/' || a_u::text || '/' || gen_random_uuid()::text || '.jpg'] loop
     w := pg_temp.wartosc(a_u, format('select public.wpis_dodaj(''ze zdjęciem'', %L)::text', t));
-    perform pg_temp.zakladam(w like 'ERR P0001|WPIS_ZDJECIE_SCIEZKA%', 'Z2: zła ścieżka zdjęcia przeszła albo zły kod [' || t || '] (' || w || ')');
+    perform pg_temp.zakladam(w like 'ERR P0001|WPIS_ZDJECIE_TYLKO_Z_MODERACJA%', 'Z2: zła ścieżka przez wpis_dodaj przeszła albo zły kod [' || t || '] (' || w || ')');
+    begin perform public.wpis_dodaj_ze_zdjeciem(a_u, 'ze zdjęciem', t, 'claude-opus-5-5'); w := 'przeszło'; exception when others then w := sqlerrm; end;
+    perform pg_temp.zakladam(w like 'WPIS_ZDJECIE_SCIEZKA%', 'Z2b: zła ścieżka w ścieżce EF przeszła albo zły kod [' || t || '] (' || w || ')');
   end loop;
   begin insert into public.wpisy (athlete_id, tresc, zdjecie_sciezka) values (a, 'x', a_u::text || '/../' || gen_random_uuid()::text || '.jpg'); w := 'przeszło'; exception when check_violation then w := 'ok'; end;
   perform pg_temp.zakladam(w = 'ok', 'Z3: CHECK formatu ścieżki na tabeli');

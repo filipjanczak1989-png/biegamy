@@ -61,12 +61,16 @@ begin
   j := pg_temp.wartosc(a_u, 'select public.spolecznosc_tablica(null, null, 50, ''wszyscy'')::text')::jsonb;
   perform pg_temp.zakladam((pg_temp.ma(j, kp) ->> 'ja')::boolean is true and pg_temp.ma(j, kp2) is null, 'N4: własny wpis A ma ja=true, ukryty nie widać nawet autorowi');
   select count(*) into n from jsonb_array_elements(j -> 'zdarzenia') e where e ->> 'rodzaj' = 'wpis' and (e ->> 'id')::uuid = a; perform pg_temp.zakladam(n = 1, 'N5: dokładnie jeden jawny wpis A');
-  /* zdjęcia dopiero w paczce E: nawet wpis z zapisaną ścieżką nie pokazuje jej ani na tablicy, ani na profilu */
-  insert into public.wpisy (athlete_id, tresc, zdjecie_sciezka, created_at) values (a, 'wpis ze ścieżką zdjęcia', a_u::text || '/' || gen_random_uuid()::text || '.jpg', now() - interval '1 minute') returning id into w3;
+  /* blizna-530: od E1 (20261254) ścieżka zdjęcia wymaga statusu (CHECK wpisy_zdjecie_spojne), od E1b (20261255) odczyty oddają ścieżkę
+     zatwierdzonego zdjęcia temu, kto może odczytać plik (publiczny profil A, B bez blokady); szczegółowe przypadki w tools/wpisy-e1b-test.sh */
+  t := a_u::text || '/' || gen_random_uuid()::text || '.jpg';
+  insert into storage.objects (bucket_id, name) values ('wpisy-zdjecia', t);
+  insert into public.wpisy (athlete_id, tresc, zdjecie_sciezka, zdjecie_status, zdjecie_ocenil, zdjecie_ocena_at, created_at)
+  values (a, 'wpis ze ścieżką zdjęcia', t, 'zatwierdzone', 'model:claude-opus-5-5', now(), now() - interval '1 minute') returning id into w3;
   j := pg_temp.wartosc(b_u, 'select public.spolecznosc_tablica(null, null, 50, ''wszyscy'')::text')::jsonb;
-  perform pg_temp.zakladam(pg_temp.ma(j, 'p:' || w3::text) is not null and pg_temp.ma(j, 'p:' || w3::text) -> 'zdjecie_sciezka' = 'null'::jsonb, 'N5b: tablica pokazuje ścieżkę zdjęcia przed paczką E');
+  perform pg_temp.zakladam(pg_temp.ma(j, 'p:' || w3::text) is not null and pg_temp.ma(j, 'p:' || w3::text) ->> 'zdjecie_sciezka' = t, 'N5b: tablica nie oddaje ścieżki zatwierdzonego zdjęcia widzowi profilu (E1b)');
   j := pg_temp.wartosc(b_u, format('select public.wpisy_osoby(%L, 50)::text', a))::jsonb;
-  perform pg_temp.zakladam((select e -> 'zdjecie_sciezka' from jsonb_array_elements(j -> 'wpisy') e where e ->> 'tresc' = 'wpis ze ścieżką zdjęcia') = 'null'::jsonb, 'N5c: lista wpisów osoby pokazuje ścieżkę zdjęcia przed paczką E');
+  perform pg_temp.zakladam((select e ->> 'zdjecie_sciezka' from jsonb_array_elements(j -> 'wpisy') e where e ->> 'tresc' = 'wpis ze ścieżką zdjęcia') = t, 'N5c: lista wpisów osoby nie oddaje ścieżki zatwierdzonego zdjęcia (E1b)');
   delete from public.wpisy where id = w3;
   j := pg_temp.wartosc(y_u, 'select public.spolecznosc_tablica(null, null, 50, ''obserwowani'')::text')::jsonb;
   perform pg_temp.zakladam(pg_temp.ma(j, kp) is null, 'N6: Y nie obserwuje A, więc w zakresie obserwowani wpisu nie ma');
