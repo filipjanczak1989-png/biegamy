@@ -248,6 +248,10 @@ body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 .pb-wpis-podglad-x{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.5);color:#fff;font:400 28px/1 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpis-kom{min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-wpis-usun{min-height:44px;padding:0 12px;border:0;background:none;color:#ff6060;font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-wpis-modp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;}
+.pb-wpis-modp p{flex:1 1 100%;margin:0;color:var(--fg2);font:400 14px/1.45 'DM Sans',sans-serif;}
+.pb-wpis-mod-l{display:flex;flex:1 1 100%;flex-direction:column;gap:6px;color:var(--fg3);font:500 12px/1.3 'DM Sans',sans-serif;}
+.pb-wpis-mod-powod{min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:none;color:var(--fg2);font:400 15px/1.4 'DM Sans',sans-serif;}
 .pb-wpisy-wiecej{display:block;width:100%;min-height:48px;margin:4px 0 0;border:1px solid var(--border);border-radius:14px;background:none;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-blokada{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;}
 .pb-blokada button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:none;color:var(--fg);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
@@ -2113,9 +2117,56 @@ function _wpisyKarta(w) {
     var u = document.createElement('button'); u.type = 'button'; u.className = 'pb-wpis-usun'; u.textContent = 'Usuń';
     u.addEventListener('click', function () { usunWpis(w); });
     st.appendChild(u);
+  } else if (!_isOwnProfile && w.ja !== true && _wpisyModerator === true && _WPIS_ID_RE.test(String(w.id))) {
+    var mu = document.createElement('button'); mu.type = 'button'; mu.className = 'pb-wpis-usun'; mu.textContent = 'Usuń (moderacja)';
+    mu.addEventListener('click', function () { _wpisModPanel(k, w); });
+    st.appendChild(mu);
   }
   k.appendChild(st);
   return k;
+}
+/* blizna-532 (Filip 8.12, jak 531 w Społeczności; baza 529 / 20261257): moderator (wpisy_uprawnienia().moderator) usuwa cudzy wpis na cudzym profilu.
+   Jedno wywołanie uprawnień na stronę, tylko na cudzym profilu zalogowanego konta; potwierdzenie z jednym opcjonalnym polem powodu do 200 znaków.
+   Dla pozostałych kont przycisku nie ma w DOM. */
+var _wpisyModerator = false, _wpisyModObietnica = null, _WPIS_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, _WPIS_MOD_MAX = 200;
+var _WPIS_MOD_ZA_DLUGI = 'Powód może mieć najwyżej 200 znaków. Nic nie zostało usunięte.';
+function _wpisyModeratorCzytaj() {
+  if (_isOwnProfile || !_myId) return Promise.resolve(false);
+  if (!_wpisyModObietnica) _wpisyModObietnica = Promise.resolve().then(function () { return sb.rpc('wpisy_uprawnienia'); }).then(function (r) {
+    _wpisyModerator = !!(r && !r.error && r.data && r.data.moderator === true); return _wpisyModerator;
+  }, function () { _wpisyModerator = false; return false; });
+  return _wpisyModObietnica;
+}
+function _wpisModPanel(k, w) {
+  if (k.querySelector('.pb-wpis-modp')) return;
+  var p = document.createElement('div'); p.className = 'pb-wpis-modp'; p.setAttribute('role', 'group');
+  var z = document.createElement('p'); z.textContent = 'Usunąć ten wpis jako moderator? Zniknie na stałe dla wszystkich.'; p.appendChild(z);
+  var lab = document.createElement('label'); lab.className = 'pb-wpis-mod-l'; lab.textContent = 'Powód (nieobowiązkowy, do 200 znaków)';
+  var pole = document.createElement('input'); pole.className = 'pb-wpis-mod-powod'; pole.setAttribute('type', 'text'); pole.setAttribute('maxlength', String(_WPIS_MOD_MAX)); pole.setAttribute('autocomplete', 'off');
+  lab.appendChild(pole); p.appendChild(lab);
+  var tak = document.createElement('button'); tak.type = 'button'; tak.className = 'pb-wpis-usun'; tak.textContent = 'Tak, usuń';
+  var nie = document.createElement('button'); nie.type = 'button'; nie.className = 'pb-wpis-kom'; nie.textContent = 'Anuluj';
+  tak.addEventListener('click', function () {
+    var powod = String(pole.value || '').trim();
+    if (Array.from(powod).length > _WPIS_MOD_MAX) { showToast(_WPIS_MOD_ZA_DLUGI); return; }
+    tak.disabled = true; _wpisModUsun(w, powod).then(function () { tak.disabled = false; });
+  });
+  nie.addEventListener('click', function () { if (p.parentNode) p.parentNode.removeChild(p); });
+  p.appendChild(tak); p.appendChild(nie); k.appendChild(p);
+}
+async function _wpisModUsun(w, powod) {
+  var zdejmij = function () { _wpisyLista = _wpisyLista.filter(function (x) { return x.id !== w.id; }); _wpisyRysuj(); };
+  try {
+    var arg = { p_wpis_id: w.id }; if (powod) arg.p_powod = powod;
+    var r = await sb.rpc('wpis_usun', arg);
+    if (r && r.error) {
+      var m = String(r.error.message || ''), kod = m.split(':')[0];
+      if (kod === 'WPIS_USUN_BRAK') { zdejmij(); showToast('Tego wpisu nie ma już na profilu.'); return; }
+      if (kod === 'MODERACJA_POWOD_ZA_DLUGI') { showToast(_WPIS_MOD_ZA_DLUGI); return; }
+      showToast(/fetch|network|internet/i.test(m) ? 'Bez internetu. Wpis nie został usunięty.' : 'Nie udało się usunąć wpisu.'); return;
+    }
+    zdejmij(); showToast(r && r.data && r.data.moderacja === true ? 'Usunięto (moderacja).' : 'Wpis usunięty');
+  } catch (e) { showToast('Bez internetu. Wpis nie został usunięty.'); }
 }
 function _wpisyRysuj() {
   var el = document.getElementById('posts-container'); if (!el) return;
@@ -2142,7 +2193,9 @@ async function loadWpisy(starsze) {
   try {
     var arg = { p_athlete_id: _targetId, p_limit: 20 };
     if (starsze && _wpisyDalej) arg.p_przed = _wpisyDalej;
+    var mod = _wpisyModeratorCzytaj();
     var r = await sb.rpc('wpisy_osoby', arg);
+    await mod;
     if (nr !== _wpisyNr || _feedFilter !== 'wpisy') return;
     if (r.error || !r.data || !Array.isArray(r.data.wpisy)) {
       if (window.bmOfflineGdy && window.bmOfflineGdy(r.error, el, 'wpisów')) return;

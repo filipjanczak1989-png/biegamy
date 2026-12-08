@@ -274,7 +274,7 @@ test('(11b) zakładka Wpisy na profilu w atrapie: strony po 20 po kursorze, ukry
   function profil(wlasny, odpowiedzi, potwierdz = true) {
     const kontener = new El('div'); kontener.id = 'posts-container'; const wolania = [], dymki = [];
     const ctx = { document: { getElementById: (id) => (id === 'posts-container' ? kontener : null), createElement: (t) => new El(t), createTextNode: (t) => new Tekst(t) }, location: { href: '' }, Promise, Array, Math, Number, String, isNaN, Date,
-      _targetId: A, _isOwnProfile: wlasny, _feedFilter: 'wpisy', showToast: (t) => dymki.push(t), confirm: () => potwierdz, window: {},
+      _targetId: A, _myId: wlasny ? A : null, _isOwnProfile: wlasny, _feedFilter: 'wpisy', showToast: (t) => dymki.push(t), confirm: () => potwierdz, window: {},
       sb: { rpc: async (n, a) => { wolania.push([n, JSON.parse(JSON.stringify(a || {}))]); const o = odpowiedzi[n]; return typeof o === 'function' ? o(a) : o; } } };
     vm.runInNewContext(kod, ctx);
     return { kontener, wolania, dymki, ctx };
@@ -307,7 +307,10 @@ test('(12) martwy moduł postów usunięty: nic nie sięga do kubełka profile-p
   assert.doesNotMatch(PROFIL + MODUL, /submitPost|openAddPost|closeAddPost|previewPostImg|switchPostType|handleAddClick|editPost\(|deletePost\(|_postyWidoczne|add-post-btn|id="add-overlay"|post-img-input|_renderPostItem/, 'martwy kod postów');
   const wpisy = MODUL.slice(MODUL.indexOf('/* ── wpisy (blizna-508'), MODUL.indexOf('/* ── dane ──')) + PROFIL.slice(PROFIL.indexOf('/* ── blizna-508: zakładka Wpisy'), PROFIL.indexOf('/* blizna-500 (Profil B paczka 4)'));
   assert.ok(wpisy.length > 3000);
-  assert.doesNotMatch(wpisy, /type="file"|accept=|createElement\(["']input["']\)|\.files\b|getPublicUrl|\.upload\(|prepUpload|p_zdjecie_sciezka/, 'żadnego wyboru ani wysyłania zdjęć (paczka E)');
+  assert.doesNotMatch(wpisy, /type="file"|accept=|\.files\b|getPublicUrl|\.upload\(|prepUpload|p_zdjecie_sciezka/, 'żadnego wyboru ani wysyłania zdjęć (paczka E)');
+  const pola = [...wpisy.matchAll(/createElement\(["']input["']\)/g)];
+  assert.ok(pola.length >= 1, 'pole powodu moderacji na profilu (blizna-532)');
+  for (const m of pola) assert.match(wpisy.slice(m.index, m.index + 200), /setAttribute\(["']type["'], ["']text["']\)/, 'każde pole w Wpisach jest tekstowe (powód moderacji), żadnego pola pliku');
 });
 
 test('(13) SPOL_V = skrót js/spolecznosc-nowa.mjs; w pliku testu nie ma literałów uuid ani adresów e-mail', () => {
