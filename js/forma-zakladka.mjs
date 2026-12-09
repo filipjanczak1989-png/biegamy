@@ -321,6 +321,7 @@
     var bezWykresu = !!o.zeStanu || o.wykres === false;
     ukryj(doc.getElementById("fz-trend-wykres"), bezWykresu);
     notka(doc, "trend", "fz-n-siec", bezWykresu ? function (n) { n.textContent = "Wykres trendu wymaga internetu." + (o.zeStanu ? " Liczby formy są z ostatniego odczytu." : ""); } : null);
+    notka(doc, "trend", "fz-n-prognoza", Z && !bezWykresu ? function (n) { n.textContent = liczba(o.planDni) !== null && o.planDni > 0 ? Z.WYKRES.plan : Z.WYKRES.bezPlanu; } : null);
     ukryj(doc.getElementById("fz-obc-slupki"), !!o.zeStanu);
     notka(doc, "obciazenie", "fz-n-siec", o.zeStanu ? function (n) { n.textContent = "Słupki obciążenia wrócą razem z internetem."; } : null);
     ukryj(wiersz(doc, "wiecej"), !!o.zeStanu);
@@ -404,7 +405,7 @@
       } else {
         var ff = f.blad ? stan.f : f, wm = wiersze(ff, o.strefa || nazwaStanu());
         rysujKarteFormy(doc, ff, kon, w && w.dzis);
-        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, kadencja: ff.kadencja, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
+        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, planDni: ff.planDni, kadencja: ff.kadencja, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
         if (!zeStanu) {
           sprzatnijWiecej(doc);
           if (ff.zegarek && ff.zegarek.then) ff.zegarek.then(function () { if (moj === bieg) sprzatnijWiecej(doc); });

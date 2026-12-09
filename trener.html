@@ -647,21 +647,21 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;min-h
         <!-- v4 Strava-style toggle controls (trener panel) -->
         <div id="pfo-toggles" style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;">
           <label data-metric="tsb" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:rgba(255,255,255,0.65);transition:color 0.15s;">
-            <span class="pfo-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#4ade80;display:inline-block;transition:opacity 0.2s;"></span>
-            <span class="pfo-toggle-label">FORMA ŚWIEŻA</span>
-            <span class="pfo-toggle-switch" style="width:24px;height:13px;background:rgba(74,222,128,0.4);border-radius:7px;position:relative;transition:background 0.2s;">
+            <span class="pfo-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#f4c04a;display:inline-block;transition:opacity 0.2s;"></span>
+            <span class="pfo-toggle-label">FORMA</span>
+            <span class="pfo-toggle-switch" style="width:24px;height:13px;background:rgba(244,192,74,0.4);border-radius:7px;position:relative;transition:background 0.2s;">
               <span style="position:absolute;top:1.5px;left:12px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left 0.2s;"></span>
             </span>
           </label>
           <label data-metric="ctl" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:rgba(255,255,255,0.4);transition:color 0.15s;">
-            <span class="pfo-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#60a5fa;display:inline-block;opacity:0.3;transition:opacity 0.2s;"></span>
-            <span class="pfo-toggle-label">FORMA DŁUGA</span>
+            <span class="pfo-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#63a6f4;display:inline-block;opacity:0.3;transition:opacity 0.2s;"></span>
+            <span class="pfo-toggle-label">KONDYCJA</span>
             <span class="pfo-toggle-switch" style="width:24px;height:13px;background:rgba(255,255,255,0.1);border-radius:7px;position:relative;transition:background 0.2s;">
               <span style="position:absolute;top:1.5px;left:1.5px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.6);transition:left 0.2s;"></span>
             </span>
           </label>
           <label data-metric="atl" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:rgba(255,255,255,0.4);transition:color 0.15s;">
-            <span class="pfo-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#f87171;display:inline-block;opacity:0.3;transition:opacity 0.2s;"></span>
+            <span class="pfo-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#ff5a1f;display:inline-block;opacity:0.3;transition:opacity 0.2s;"></span>
             <span class="pfo-toggle-label">ZMĘCZENIE</span>
             <span class="pfo-toggle-switch" style="width:24px;height:13px;background:rgba(255,255,255,0.1);border-radius:7px;position:relative;transition:background 0.2s;">
               <span style="position:absolute;top:1.5px;left:1.5px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.6);transition:left 0.2s;"></span>
@@ -2607,7 +2607,7 @@ function applyPfoToggleVisualState(metric, isOn) {
   const dot = label.querySelector('.pfo-toggle-dot');
   const switchBg = label.querySelector('.pfo-toggle-switch');
   const switchDot = switchBg ? switchBg.querySelector('span') : null;
-  const accentByMetric = { tsb: 'rgba(74,222,128,0.4)', ctl: 'rgba(96,165,250,0.4)', atl: 'rgba(248,113,113,0.4)' };
+  const accentByMetric = { tsb: 'rgba(244,192,74,0.4)', ctl: 'rgba(99,166,244,0.4)', atl: 'rgba(255,90,31,0.4)' };   /* blizna-552: kolory linii wykresu */
   if (isOn) {
     label.style.color = 'rgba(255,255,255,0.85)';
     if (dot) dot.style.opacity = '1';

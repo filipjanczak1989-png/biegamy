@@ -6506,6 +6506,10 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const extendedLabels = projection ? labels.concat(projection.labels) : labels;
     const padNullsToProj = (arr) => projection ? arr.concat(new Array(projection.labels.length).fill(null)) : arr;
     const padNullsFromHist = (projArr) => projection ? new Array(labels.length).fill(null).concat(projArr) : [];
+    /* blizna-552: linie zaczynają się w pierwszym dniu z treningiem w oknie. Dni przed nim formaSeria liczy od zera (zasiew wchodzi
+       dopiero w dniu początku bloku), więc wykres rysował skok kondycji od zera. Liczby i wzór bez zmian: to tylko początek rysunku. */
+    const _pierwszyDzien = trimpData.findIndex((t) => t > 0);
+    const odPierwszego = (arr) => (_pierwszyDzien > 0 ? arr.map((v, i) => (i < _pierwszyDzien ? null : v)) : arr);
 
     // Render race markers POD chartem w osobnym DIV (Strava-style) — szuka #PREFIX-races
     const racesContainerEl = document.getElementById(px + '-races');
@@ -6611,15 +6615,15 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           datasets: [
             // CTL — GŁÓWNA linia (forma długa = progres sezonu): gruba (3px), wypełniona = ciężar wizualny.
             // order:3 → rysowana ZA liniami pomocniczymi, niebieski fill NIE przemywa TSB/ATL; dominuje grubością.
-            vm.ctl && { label: 'kondycja', data: padNullsToProj(ctlData), borderColor: '#63a6f4', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y', order: 3 }  /* WYKRES-PROTOTYP: CTL tlo cienkie */,
+            vm.ctl && { label: 'kondycja', data: padNullsToProj(odPierwszego(ctlData)), borderColor: '#63a6f4', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y', order: 3 }  /* WYKRES-PROTOTYP: CTL tlo cienkie */,
             // TSB — pomocnicza (cienka), krystaliczna na wierzchu (order:0). Fill tylko w trybie TSB-solo (graceful fallback dawnego widoku).
-            vm.tsb && { label: 'forma', data: padNullsToProj(tsbData), borderColor: '#f4c04a', backgroundColor: 'rgba(244,192,74,0.14)', tension: 0.35, pointRadius: 0, borderWidth: 2.6, fill: true, yAxisID: 'y', order: 0 }  /* WYKRES-PROTOTYP: TSB zolty bohater + fill */,
+            vm.tsb && { label: 'forma', data: padNullsToProj(odPierwszego(tsbData)), borderColor: '#f4c04a', backgroundColor: 'rgba(244,192,74,0.14)', tension: 0.35, pointRadius: 0, borderWidth: 2.6, fill: true, yAxisID: 'y', order: 0 }  /* WYKRES-PROTOTYP: TSB zolty bohater + fill */,
             // ATL — pomocnicza (cienka)
-            vm.atl && { label: 'zmęczenie', data: padNullsToProj(atlData), borderColor: '#ff5a1f', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, yAxisID: 'y', order: 1 }  /* WYKRES-PROTOTYP: ATL pomaranczowy tlo */,
+            vm.atl && { label: 'zmęczenie', data: padNullsToProj(odPierwszego(atlData)), borderColor: '#ff5a1f', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, yAxisID: 'y', order: 1 }  /* WYKRES-PROTOTYP: ATL pomaranczowy tlo */,
             // Projection (dashed) — hidden z legend filter
-            vm.ctl && projection && { label: 'kondycja (prognoza)', data: padNullsFromHist(projection.ctlData), borderColor: 'rgba(96,165,250,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
-            vm.atl && projection && { label: 'zmęczenie (prognoza)', data: padNullsFromHist(projection.atlData), borderColor: 'rgba(248,113,113,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
-            vm.tsb && projection && { label: 'forma (prognoza)', data: padNullsFromHist(projection.tsbData), borderColor: 'rgba(74,222,128,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.ctl && projection && { label: 'kondycja (prognoza)', data: padNullsFromHist(projection.ctlData), borderColor: 'rgba(99,166,244,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.atl && projection && { label: 'zmęczenie (prognoza)', data: padNullsFromHist(projection.atlData), borderColor: 'rgba(255,90,31,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.tsb && projection && { label: 'forma (prognoza)', data: padNullsFromHist(projection.tsbData), borderColor: 'rgba(244,192,74,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
           ].filter(Boolean)
         },
         options: {
@@ -6712,6 +6716,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       wykres: _jestWykres,
       tygodnie: _tygodnie || [],
       zegarek: Promise.allSettled([_hrZ, _wel]),
+      planDni: Object.keys(planTRIMP).length,   /* blizna-552: podpis prognozy na wykresie (według planu albo bez treningów) */
       starty: _datyStartow,
       kadencja: (logs || []).reduce((k, l) => { const v = window.kadencjaSpm ? window.kadencjaSpm(l.cadence, l.training_type) : null; return v != null ? v : k; }, null),
     };

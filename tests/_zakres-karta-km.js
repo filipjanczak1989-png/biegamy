@@ -28,6 +28,8 @@ function pozaKartaKm() {
       return true;
     }
     if (wKarcie && /^[+-]/.test(l)) return false;
+    /* blizna-552: kolory tła przełączników wykresu trendu (jedna linia w applyToggleVisualState, poza sekcją Formy); treść sprawdza test 552 */
+    if (/^[+-]\s+const accentByMetric = \{ tsb: 'rgba\(/.test(l)) return false;
     return !/^[+-].*<script src="js\/riegel\.js"><\/script>/.test(l) && !/^\+\s+if \(window\.BM_FORMA_ZAKLADKA\) window\.BM_FORMA_ZAKLADKA\.predykcje\(/.test(l);
   };
 }

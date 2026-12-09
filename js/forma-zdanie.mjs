@@ -48,6 +48,8 @@
   var PLAN_DZIS = "Dziś w planie: {T}";
   var DOPISEK = "Forma to szacunek z czasu, rodzaju treningu i samopoczucia, nie pomiar z tętna.";
   var KADENCJA = "Kadencja ostatniego biegu: {K} kroków na minutę.";
+  /* podpis części wykresu trendu po prawej od linii „Dziś” (blizna-552) */
+  var WYKRES = { plan: "Po prawej od „Dziś”: prognoza według planu. Linia przerywana: jeśli potem nie będziesz trenować.", bezPlanu: "Po prawej od „Dziś”: prognoza, jeśli nie będziesz trenować." };
 
   function liczba(x) { return typeof x === "number" && isFinite(x); }
   function odmiana(n, a, b, c) { var d = n % 10, s = n % 100; return n === 1 ? a : (d >= 2 && d <= 4 && !(s >= 12 && s <= 14)) ? b : c; }
@@ -117,6 +119,6 @@
 
   function prognoza(maPlan) { return maPlan ? PROGNOZA.plan : PROGNOZA.bez; }
 
-  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA,
+  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA, WYKRES: WYKRES,
     stanFormy: stanFormy, zmianaProc: zmianaProc, kierunek: kierunek, zdanie: zdanie, obciazenie: obciazenie, dawnyWynik: dawnyWynik, prognoza: prognoza, treningi: treningi, dni: dni, sygnalZegarka: sygnalZegarka, pasek: pasek };
 })(globalThis);

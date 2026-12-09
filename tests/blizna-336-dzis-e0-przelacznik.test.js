@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = 'c25adb31b8d213603040be58b5de697cdfae38bb60b22535d409be80a9580dd8';   // 9.12 (blizna-551): wiersz „Twoje rekordy”
+const PRZED_E0 = 'f90d990b75abcc51b4e6527b0674400372864b8c474c0fbf65a5a6dab9697fa8';   // 9.12 (blizna-552): kolory przełączników wykresu trendu
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');
