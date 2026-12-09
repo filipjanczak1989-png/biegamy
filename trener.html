@@ -7786,7 +7786,7 @@ async function loadPanelDiet() {
       .select('tdee, bmr, goal, weight_kg, height_cm, age, activity_level')
       .eq('athlete_id', nutriUid)
       .maybeSingle();
-    
+
     // Pobierz posiłki z ostatnich 30 dni
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -7853,7 +7853,7 @@ async function loadPanelDiet() {
     
     // Render
     const targetKcal = window.computeTargetKcal(nProfile?.tdee, nProfile?.goal) || 0;
-    const goalLabel = nProfile ? ({deficit:'Redukcja', surplus:'Masa', maintain:'Utrzymanie'}[nProfile.goal] || '—') : '—';
+    const goalLabel = nProfile ? ({surplus:'Masa', maintain:'Utrzymanie'}[window.normalizujCelZywieniowy(nProfile.goal)]) : '—';
     const todayPct = targetKcal > 0 ? Math.round((todayData.kcal / targetKcal) * 100) : 0;
     
     container.innerHTML = `

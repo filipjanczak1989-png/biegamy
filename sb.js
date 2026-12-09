@@ -2203,10 +2203,12 @@
   };
 
   // Cel kcal = TDEE (maintenance, liczony triggerem DB calc_bmr_tdee) + korekta celu. Single source dla ±300.
-  window.GOAL_KCAL_ADJUST = { deficit: -300, surplus: 300, maintain: 0 };
+  window.GOAL_KCAL_ADJUST = { surplus: 300, maintain: 0 };
+  /* blizna-566: cel „deficyt” zniknął (migracja 20261259); stary wiersz z deficytem liczy się jak utrzymanie i front nigdy nie wysyła tej wartości do bazy */
+  window.normalizujCelZywieniowy = function(goal) { return goal === 'surplus' ? 'surplus' : 'maintain'; };
   window.computeTargetKcal = function(tdee, goal) {
-    if (!tdee) return null;                                 // brak tdee → null (callsite decyduje fallback)
-    return tdee + (window.GOAL_KCAL_ADJUST[goal] || 0);     // nieznany goal → 0
+    if (!tdee) return null;                                 // brak tdee → null: bez kompletnego profilu nie ma celu kalorii
+    return tdee + (window.GOAL_KCAL_ADJUST[window.normalizujCelZywieniowy(goal)] || 0);
   };
 
   /* blizna-560: obrazki jedzenia w JEDNYM miejscu (były dwie kopie, w nutrition.html i kalendarz.html, które

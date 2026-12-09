@@ -4045,7 +4045,6 @@ body {
         <label class="field-label">Cel</label>
         <select id="ob-goal">
           <option value="maintain" selected>Utrzymanie wagi</option>
-          <option value="deficit">Redukcja (-300 kcal/dzień)</option>
           <option value="surplus">Masa (+300 kcal/dzień)</option>
         </select>
       </div>
@@ -4193,7 +4192,6 @@ body {
       <label class="field-label">Cel</label>
       <select id="pf-goal">
         <option value="maintain">Utrzymanie wagi</option>
-        <option value="deficit">Lekka redukcja (-300 kcal)</option>
         <option value="surplus">Lekki przyrost (+300 kcal)</option>
       </select>
     </div>
@@ -4555,7 +4553,7 @@ function mountNav(id){ var m=document.getElementById('nav-mount'); if(m && windo
   // Pierwsze wejście — uruchom onboarding (ale NIE jeśli przyszli z ?date= param)
   const hasDateParam = new URLSearchParams(window.location.search).has('date');
   const onboarded = localStorage.getItem('nutrition_onboarded');
-  if (!onboarded && !_profile && !hasDateParam && !window._nutProfilOffline) {   // PAKA 5: offline profil NIEZNANY ≠ brak
+  if (!onboarded && (!_profile || !_profile.tdee) && !hasDateParam && !window._nutProfilOffline) {   // PAKA 5: offline profil NIEZNANY ≠ brak
     setTimeout(() => openOnboarding(), 300);
   }
 })();
@@ -4641,7 +4639,7 @@ async function saveOnboardProfile() {
   const weight = parseFloat(document.getElementById('ob-weight').value);
   const height = parseInt(document.getElementById('ob-height').value, 10);
   const activity = parseFloat(document.getElementById('ob-activity').value);
-  const goal = document.getElementById('ob-goal').value;
+  const goal = window.normalizujCelZywieniowy(document.getElementById('ob-goal').value);
 
   if (!age || age < 14 || age > 100) {
     showToast('Podaj wiek (14-100)');
@@ -4711,9 +4709,10 @@ async function loadProfile() {
      (offline nowy-użytkownik-ekran dostawał każdy, kto otworzył Jedzenie w trybie samolotowym). */
   window._nutProfilOffline = !!(error && window.bmBladSieci && window.bmBladSieci(error));
   _profile = data;
+  if (_profile) _profile.goal = window.normalizujCelZywieniowy(_profile.goal);   // blizna-566: stary deficit = utrzymanie
   if (window._nutProfilOffline) { document.getElementById('profile-prompt').style.display = 'none'; return; }
-  // Toggle prompt
-  document.getElementById('profile-prompt').style.display = _profile ? 'none' : 'block';
+  // Toggle prompt: sam wiersz ze zgodami (bez wagi, wzrostu, wieku) to jeszcze nie profil
+  document.getElementById('profile-prompt').style.display = (_profile && _profile.tdee) ? 'none' : 'block';
 }
 
 function openProfileModal() {
@@ -4723,7 +4722,7 @@ function openProfileModal() {
     document.getElementById('pf-weight').value = _profile.weight_kg || '';
     document.getElementById('pf-height').value = _profile.height_cm || '';
     document.getElementById('pf-activity').value = _profile.activity_level || 1.4;
-    document.getElementById('pf-goal').value = _profile.goal || 'maintain';
+    document.getElementById('pf-goal').value = window.normalizujCelZywieniowy(_profile.goal);
   }
   document.getElementById('profile-modal').classList.remove('hidden');
 }
@@ -4748,7 +4747,7 @@ async function saveProfile() {
   const weight = parseFloat(document.getElementById('pf-weight').value);
   const height = parseFloat(document.getElementById('pf-height').value);
   const activity = parseFloat(document.getElementById('pf-activity').value);
-  const goal = document.getElementById('pf-goal').value;
+  const goal = window.normalizujCelZywieniowy(document.getElementById('pf-goal').value);
 
   if (!age || !weight || !height) {
     showToast('Wypełnij wszystkie pola');
@@ -4996,8 +4995,10 @@ function refreshDashboard() {
 
   // Target i progress (jeśli profil)
   let target = null;
+  const _ringWrap = document.querySelector('.hero-ring-wrap');
   if (_profile && _profile.tdee) {
     target = window.computeTargetKcal(_profile.tdee, _profile.goal);
+    if (_ringWrap) _ringWrap.style.display = '';
     document.getElementById('hero-target').textContent = 'cel: ' + target + ' kcal';
     const pct = Math.min(100, Math.round(totals.kcal / target * 100));
     document.getElementById('hero-progress-fill').style.width = pct + '%';
@@ -5011,7 +5012,9 @@ function refreshDashboard() {
     }
     if (pctEl) pctEl.textContent = pct + '%';
   } else {
-    document.getElementById('hero-target').textContent = 'skonfiguruj profil';
+    /* blizna-566: bez kompletnego profilu nie ma celu kalorii, karta dnia pokazuje samą sumę (bez kółka, bez „zostało”) */
+    if (_ringWrap) _ringWrap.style.display = 'none';
+    document.getElementById('hero-target').textContent = '';
     document.getElementById('hero-progress-fill').style.width = '0%';
     const ringArc = document.getElementById('hero-ring-arc');
     if (ringArc) ringArc.style.strokeDashoffset = '226.2';
@@ -5645,8 +5648,6 @@ async function loadTrainingContext(eatenKcal, target) {
       } else {
         txt += ` · Netto: ${Math.round(net)} kcal · <span class="ctx-neg">+${Math.abs(Math.round(remaining))} ponad pułap</span>`;
       }
-    } else {
-      txt += ` · Netto: ${Math.round(net)} kcal`;
     }
     ctxEl.innerHTML = txt;
   } else {
@@ -5655,58 +5656,17 @@ async function loadTrainingContext(eatenKcal, target) {
 }
 
 // ════════════════════════════════════════════════════════════
-// ESTYMACJA KCAL Z TRENINGU — fizjologicznie
-// Wzór: kcal = waga(kg) × km × multiplier(intensywność)
-// Dla biegacza ~70kg, średnie tempo: ~1 kcal/km/kg = 70 kcal/km
+// KALORIE TRENINGU — zapisane przy treningu, a bez nich wzór z wagi (wspólny z Formą)
 // ════════════════════════════════════════════════════════════
 function estimateTrainingKcal(log) {
   if (!log) return 0;
   // Pomijaj badge entries i inne nie-treningowe
   if ((log.training_type || '').startsWith('__badge__')) return 0;
 
-  const km = parseFloat(log.distance_km) || 0;
-  if (km <= 0) return 0;
-
-  // Waga z profilu, fallback 70kg
-  const weightKg = (_profile?.weight_kg) || 70;
-
-  // Tempo per km — szukaj różnych formatów: pace_min_per_km, duration_min, pace
-  let paceMinPerKm = null;
-
-  if (log.pace_min_per_km) {
-    paceMinPerKm = parseFloat(log.pace_min_per_km);
-  } else if (log.pace) {
-    // Może być "5:30" string
-    if (typeof log.pace === 'string' && log.pace.includes(':')) {
-      const [m, s] = log.pace.split(':').map(Number);
-      paceMinPerKm = m + (s || 0) / 60;
-    } else {
-      paceMinPerKm = parseFloat(log.pace);
-    }
-  } else if (log.duration_min && km > 0) {
-    paceMinPerKm = parseFloat(log.duration_min) / km;
-  } else if (log.duration_seconds && km > 0) {
-    paceMinPerKm = (parseFloat(log.duration_seconds) / 60) / km;
-  }
-
-  // Multiplier intensywności (na podstawie tempa)
-  let multiplier = 1.0;  // średnie tempo (5-6 min/km)
-  if (paceMinPerKm) {
-    if (paceMinPerKm < 4.5) multiplier = 1.20;       // sprint/interwały
-    else if (paceMinPerKm < 5.0) multiplier = 1.10;  // szybko
-    else if (paceMinPerKm < 6.0) multiplier = 1.0;   // normalnie
-    else if (paceMinPerKm < 7.0) multiplier = 0.92;  // łagodnie
-    else multiplier = 0.85;                          // jogging/spacer
-  }
-
-  // Korekta gdy training_type wskazuje typ aktywności
-  const type = (log.training_type || '').toLowerCase();
-  if (type.includes('spacer') || type.includes('walk')) multiplier = 0.55;
-  if (type.includes('interw') || type.includes('sprint')) multiplier = Math.max(multiplier, 1.20);
-  if (type.includes('rower') || type.includes('bike') || type.includes('cycl')) multiplier = 0.40;  // rowery mniej kcal/km
-
-  // clamp: literówka (np. distance_km=999) nie wypaczy bilansu dnia
-  return Math.min(weightKg * km * multiplier, 5000);
+  /* blizna-566: jeden wspólny wzór z Formą (formaCalories): kalorie zapisane przy treningu mają pierwszeństwo,
+     wzór z wagi tylko gdy waga jest; bez wagi i bez zapisanych kalorii treningu nie liczymy (zero, nie wartość domyślna) */
+  const kg = Number(_profile?.weight_kg) > 0 ? Number(_profile.weight_kg) : null;
+  return Math.min(window.formaCalories(log, kg), 5000);   // clamp: literówka nie wypaczy bilansu dnia
 }
 
 // ════════════════════════════════════════════════════════════
@@ -6311,7 +6271,6 @@ function recalcMacrosForGrams(g) {
     { label: 'Sód', val: sodiumDisplay, unit: 'mg', decimals: 0, indent: true, who: { limit: 2000, type: 'max' } }
   ];
 
-  const dailyTarget = _profile?.tdee || 2000;
   document.getElementById('pc-detail-list').innerHTML = rows.map(r => {
     let pctText = '';
     let valCls = '';
@@ -6966,8 +6925,8 @@ async function loadWeekView() {
     : '—';
 }
 
-// Próg białka g/kg masy wg celu — biegacze potrzebują więcej (szczególnie na redukcji)
-const PROTEIN_GKG = { deficit: 1.8, maintain: 1.6, surplus: 1.4 };
+// Próg białka g/kg masy wg celu
+const PROTEIN_GKG = { maintain: 1.6, surplus: 1.4 };
 
 // ── GRADING — ocena dnia w skali dobry/średni/słaby
 // Algorytm: punkty (0-100) na podstawie 4 kryteriów:
@@ -6989,11 +6948,15 @@ function gradeDay(d, target, weight, goal) {
     score += 15; // bez targetu — neutralnie
   }
 
-  // białko — próg g/kg zależny od celu (deficit 1.8 / maintain 1.6 / surplus 1.4); fallback 70kg
-  const proteinTarget = (weight || 70) * (PROTEIN_GKG[goal] || 1.6);
-  if (d.protein >= proteinTarget) score += 25;
-  else if (d.protein >= proteinTarget * 0.7) score += 15;
-  else score += 5;
+  // białko — próg g/kg zależny od celu (maintain 1.6 / surplus 1.4); bez wagi progu nie ma, kryterium neutralne
+  if (weight > 0) {
+    const proteinTarget = weight * (PROTEIN_GKG[goal] || 1.6);
+    if (d.protein >= proteinTarget) score += 25;
+    else if (d.protein >= proteinTarget * 0.7) score += 15;
+    else score += 5;
+  } else {
+    score += 15;
+  }
 
   // błonnik — ≥ 25g WHO
   if (d.fiber >= 25) score += 20;
@@ -7045,7 +7008,7 @@ function renderDayGrading(days, target, todayKey) {
 
 // ── MACRO CARDS — 7 mini wykresów (kcal + B + W + T + błonnik + cukier + sól)
 function renderMacroCards(days, target, todayKey) {
-  const weight = _profile?.weight_kg || 70;
+  const weight = _profile?.weight_kg > 0 ? _profile.weight_kg : null;
   const goal = _profile?.goal;
   const macros = [
     {
@@ -7059,7 +7022,7 @@ function renderMacroCards(days, target, todayKey) {
     {
       key: 'protein', label: 'Białko', icon: MACRO_ICONS.protein,
       values: days.map(d => d.protein),
-      target: Math.round(weight * (PROTEIN_GKG[goal] || 1.6)),
+      target: weight ? Math.round(weight * (PROTEIN_GKG[goal] || 1.6)) : null,
       unit: 'g',
       compare: 'min',  // min = min target
       decimals: 0
