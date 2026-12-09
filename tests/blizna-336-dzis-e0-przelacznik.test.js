@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '1b563f4a6c6c6d37e8e8fe878ce464b115e7cf4b32c397e8c48dcc56bbf04a61';   // 9.12 (blizna-549): plan tygodnia i wygląd kafli
+const PRZED_E0 = 'c25adb31b8d213603040be58b5de697cdfae38bb60b22535d409be80a9580dd8';   // 9.12 (blizna-551): wiersz „Twoje rekordy”
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

@@ -15,7 +15,9 @@
   var MIN_SLUPKOW = 4;   /* krótka historia: słupki od pierwszego okresu z treningiem, ale nie mniej niż tyle pozycji */
   var BRAK = "brak danych";
   var WIERSZE_FORMY = ["forma", "trend", "obciazenie", "wiecej"];
-  var WIERSZE = ["forma", "trend", "obciazenie", "predykcje", "wiecej", "porownaj"];
+  var WIERSZE = ["forma", "trend", "obciazenie", "rekordy", "predykcje", "wiecej", "porownaj"];
+  var SERIA_MIN = 2;         /* seria tygodni jest rekordem dopiero od dwóch tygodni z rzędu */
+  var OKRESY_REKORDU = 2;    /* „najlepszy tydzień / miesiąc” ma sens, gdy jest z czym porównać: tyle okresów z biegiem */
 
   function liczba(x) { if (x === null || x === undefined || x === "" || typeof x === "boolean") return null; var n = Number(x); return isFinite(n) && n >= 0 ? n : null; }
   function pole(o, k) { return o && typeof o === "object" ? liczba(o[k]) : null; }
@@ -50,6 +52,26 @@
     var planKm = plan && typeof plan === "object" && odT && data(plan.od) && data(plan.od).getTime() === odT.getTime() ? liczba(plan.km) : null;
     var kmRok = pole(w.rok, "km"), kmCalosc = pole(w.calosc, "km");
     var tyg = [], mies = [], lata = [];
+    /* blizna-551: rekordy wprost z odpowiedzi bazy (najdłuższy bieg, seria tygodni, najlepszy z listy tygodni i miesięcy); zakładka nie czyta treningów.
+       Najlepszy tydzień i miesiąc mówią, z ilu okresów pochodzą, bo baza oddaje ograniczone okno. Przy remisie wygrywa okres późniejszy. */
+    var rek = [], skrot = [];
+    var nb = w.najdluzszy_bieg, nbKm = pole(nb, "km"), nbD = data(nb && nb.data), nbCz = pole(nb, "czas_s");
+    if (nbKm !== null && nbKm > 0) {
+      rek.push({ n: km(nbKm), j: "km", et: "najdłuższy bieg", pod: [nbD ? nbD.getUTCDate() + " " + MIES[nbD.getUTCMonth()] + " " + nbD.getUTCFullYear() : "", nbCz !== null && nbCz > 0 ? czas(nbCz) : ""].filter(Boolean).join(" · ") });
+      skrot.push("najdłuższy bieg " + km(nbKm) + " km");
+    }
+    var seria = liczba(w.seria_tygodni), TYG = ["tydzień", "tygodnie", "tygodni"];
+    if (seria !== null && seria >= SERIA_MIN) {
+      seria = Math.round(seria); rek.push({ n: String(seria), j: odmiana(seria, TYG), et: "seria z rzędu", pod: "tygodnie z biegiem" }); skrot.push("seria " + seria + " " + odmiana(seria, TYG));
+    }
+    var najlepszy = function (lista) {
+      var b = null, ile = 0, l = Array.isArray(lista) ? lista : [];
+      l.forEach(function (o) { var k = pole(o, "km"), od = data(o && o.od); if (k === null || k <= 0 || !od) return; ile++; if (!b || k >= b.km) b = { km: k, od: od }; });
+      return b && ile >= OKRESY_REKORDU ? { km: b.km, od: b.od, z: l.length } : null;
+    };
+    var nt = najlepszy(w.tygodnie), nm = najlepszy(w.miesiace);
+    if (nt) rek.push({ n: km(nt.km), j: "km", et: "najlepszy tydzień", pod: okresTygodnia(nt.od, true) + " · z " + nt.z + " tyg." });
+    if (nm) rek.push({ n: km(nm.km), j: "km", et: "najlepszy miesiąc", pod: MIES[nm.od.getUTCMonth()] + " " + nm.od.getUTCFullYear() + " · z " + nm.z + " mies." });
     /* blizna-550: konto z krótką historią nie dostaje rzędu pustych słupków. Lista zaczyna się od pierwszego okresu z jakimkolwiek treningiem,
        ale zostaje co najmniej MIN_SLUPKOW ostatnich pozycji; okresy bez treningu PO pierwszym treningu zostają (przerwa to informacja).
        Pozycje dopełniające, sprzed pierwszego treningu, niosą przed: true i karta nie bierze ich do średniej. */
@@ -88,6 +110,7 @@
       kafle: [kafel(odM ? MIES_M[odM.getUTCMonth()] : "ten miesiąc", w.miesiac), kafel(odP ? MIES_M[odP.getUTCMonth()] : "poprzedni miesiąc", popM), kafel(dzis ? "rok " + dzis.getUTCFullYear() : "ten rok", w.rok)],
       /* „od początku” tylko wtedy, gdy mówi coś innego niż kafel roku (konto starsze niż bieżący rok) */
       calosc: kmCalosc !== null && kmRok !== null && km(kmCalosc) !== km(kmRok) ? "od początku: " + km(kmCalosc) + " km" : "",
+      rekordy: { skrot: skrot.join(" · "), kafle: rek },
       wykres: { tygodnie: tyg, miesiace: mies.map(function (x) { var o = { lbl: x.lbl, km: x.km, okres: x.okres }; if (x.przed) o.przed = true; return o; }), lata: lata, zakresMiesiecy: zakres },
     };
   }
@@ -137,6 +160,25 @@
   function ukryj(e, tak) { if (e) e.hidden = !!tak; }
   function przycisk(doc, tekst, klik) { var b = el(doc, "button", "fz-przycisk", tekst); b.type = "button"; b.onclick = klik; return b; }
 
+  /* Wiersz „Twoje rekordy” (blizna-551): zwinięty pokazuje gotową liczbę, kafle są w rozwinięciu; bez rekordów wiersza nie ma. */
+  function rysujRekordy(doc, r) {
+    var w = wiersz(doc, "rekordy"), box = doc.getElementById("fz-rekordy-kafle"); if (!w || !box) return;
+    var kafle = r && Array.isArray(r.kafle) ? r.kafle : [];
+    czysc(box); liczbaWiersza(doc, "rekordy", kafle.length ? r.skrot : "");
+    if (!kafle.length) {
+      var n = doc.getElementById("fz-n-rekordy"), c = doc.getElementById("fz-c-rekordy");
+      if (n) n.setAttribute("aria-expanded", "false"); if (c) c.hidden = true;
+      ukryj(w, true); return;
+    }
+    kafle.forEach(function (x) {
+      var kf = el(doc, "div", "fz-kaf"), lb = el(doc, "b", "", x.n);
+      lb.appendChild(el(doc, "small", "", " " + x.j)); kf.appendChild(lb);
+      kf.appendChild(el(doc, "span", "", x.et));
+      if (x.pod) kf.appendChild(el(doc, "span", "fz-rek-pod", x.pod));
+      box.appendChild(kf);
+    });
+    ukryj(w, false);
+  }
   function rysujGore(doc, m) {
     var box = doc.getElementById("fz-gora"); if (!box) return;
     czysc(box); ukryj(box, false);
@@ -346,10 +388,10 @@
         gora.appendChild(k);
         return "pusto";
       }
-      if (m) { rysujGore(doc, m); daneKm = m.wykres; rysujKm(doc); }
+      if (m) { rysujGore(doc, m); daneKm = m.wykres; rysujKm(doc); rysujRekordy(doc, m.rekordy); }
       else {
         /* padły tylko kilometry i sumy: komunikat w ich miejscu, forma niżej działa */
-        czysc(gora); ukryj(gora, false); daneKm = null; rysujKm(doc);
+        czysc(gora); ukryj(gora, false); daneKm = null; rysujKm(doc); rysujRekordy(doc, null);
         gora.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać kilometrów.", "", "Spróbuj ponownie", ponow));
       }
       var zeStanu = !!(stan && f.blad);
@@ -388,5 +430,5 @@
   /* SŁOWNIK FORMY (blizna-547): nazwa stanu w wierszu „Forma teraz” z progów js/forma-zdanie.mjs (zmęczony, w rytmie, wypoczęty); bez tego modułu wiersz pokazuje samą liczbę */
   function nazwaStanu() { var z = g.BM_FORMA_ZDANIE; return z ? function (forma) { return z.NAZWY[z.stanFormy(forma)]; } : null; }
 
-  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, kartaFormy: rysujKarteFormy, startZaDni: startZaDni, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
+  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, rekordy: rysujRekordy, kartaFormy: rysujKarteFormy, startZaDni: startZaDni, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
 })(globalThis);

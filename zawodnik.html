@@ -13981,6 +13981,8 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     .fz-kaf b.fz-dluga{font-size:18px;}
     .fz-kaf b small{font:500 11px/1 'Inter',sans-serif;color:rgba(255,255,255,0.6);letter-spacing:0;}
     .fz-calosc{font:400 11px/16px 'DM Mono',monospace;color:rgba(255,255,255,0.5);text-align:center;margin-top:10px;}
+    .fz-rekordy{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 6px 8px;}
+    .fz-rekordy .fz-kaf span.fz-rek-pod{white-space:normal;overflow:visible;color:rgba(255,255,255,0.4);margin-top:2px;}
     .fz-wplanie{color:#fff;}
     .fz-kaf b.fz-brak{font:500 11px/26px 'Inter',sans-serif;color:rgba(255,255,255,0.5);letter-spacing:0;}
     .fz-kaf span{display:block;font:400 10px/14px 'DM Mono',monospace;color:rgba(255,255,255,0.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -14161,6 +14163,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   </div>
     </div>
     </div></div>
+    <div class="fz-w" id="fz-w-rekordy" hidden><button type="button" class="fz-wn" id="fz-n-rekordy" aria-expanded="false" aria-controls="fz-c-rekordy"><b>Twoje rekordy</b><em id="fz-l-rekordy"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-rekordy" hidden><div class="fz-rekordy" id="fz-rekordy-kafle"></div></div></div>
     <div class="fz-w" id="fz-w-predykcje" hidden><button type="button" class="fz-wn" id="fz-n-predykcje" aria-expanded="false" aria-controls="fz-c-predykcje"><b>Predykcje</b><em id="fz-l-predykcje"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-predykcje" hidden>
   <!-- E1c PREDYKTOR CZASOW: Riegel z pb_* + korekta o dzisiejsze TSB -->
   <div id="forma-predykcje" style="display:none;background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:12px;">
