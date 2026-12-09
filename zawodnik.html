@@ -5200,7 +5200,8 @@ async function _renderPredykcje() {
       const daleko = !maRekord && !sprzecznosc && stosunek >= PROG_ZAKRESU;
       const gorny = daleko ? baza.s * Math.pow(stosunek, K_GORNA) : null;
       const wartosc = maRekord ? fmt(p.s) : (sprzecznosc ? '—' : fmt(dzis));
-      const etykieta = maRekord ? 'Twój rekord' : (sprzecznosc ? 'PB się nie zgadzają' : 'szacunek');
+      const rokRek = Number(p.kiedy);
+      const etykieta = maRekord ? 'Twój rekord' + (Number.isFinite(rokRek) && rokRek > 1900 ? ' (' + Math.round(rokRek) + ')' : '') : (sprzecznosc ? 'rekordy się nie zgadzają' : 'szacunek');
       const kolor = maRekord ? '#3db870' : (sprzecznosc ? 'rgba(255,255,255,0.35)' : '#e8561e');
       /* Drugi wiersz zamiast dluzszej liczby: „4:39:23-4:57:22" to 15 znakow
          w kolumnie, ktora dzis ma 7. Kolumna zostaje 7-znakowa. */
@@ -5216,9 +5217,9 @@ async function _renderPredykcje() {
          wszedzie zamiast pokazania jej tam, gdzie jest — ta sama zasada, co
          przy pasmie. Progi i ich brak pokrycia: patrz sb.js/pbWiek. */
       const wiek = (maRekord && window.pbWiek) ? window.pbWiek(p.kiedy) : { tekst: '', ostrzega: false };
-      const podwiersz = maRekord ? wiek.tekst
+      const podwiersz = maRekord ? (wiek.ostrzega ? 'dawny rekord, dziś może być poza zasięgiem' : '')
         : daleko ? 'realnie do ' + fmt(gorny)
-        : (sprzecznosc ? 'sprawdź życiówki na krótszych dystansach' : '');
+        : (sprzecznosc ? 'sprawdź rekordy na krótszych dystansach' : '');
       /* Ostrzezenie ma byc widoczne jako ostrzezenie, nie jako kolejna szara
          linijka — inaczej znika w tle dokladnie tam, gdzie ma zatrzymac wzrok. */
       const kolorPod = wiek.ostrzega ? '#e8b840' : 'rgba(255,255,255,0.4)';
@@ -13996,7 +13997,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     .fz-wc{padding:2px 2px 6px;}
     .fz-notka{font:400 12px/18px 'Inter',sans-serif;color:rgba(255,255,255,0.7);padding:4px 6px 12px;}
     .fz-i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.5);color:#fff;font:700 12px/1 'DM Mono',monospace;cursor:pointer;}
-    .fz-i-rog{position:absolute;top:6px;right:6px;z-index:2;}
+    .fz-i-rog{position:absolute;top:36px;right:6px;z-index:2;}
     .fz-i-obok{vertical-align:middle;margin-left:6px;}
     .fz-dzial{font:700 10px/1 'DM Mono',monospace;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:18px 8px 6px;border-top:1px solid rgba(255,255,255,0.07);}
     #fz-c-start #forma-tsb-start{margin:0 6px 10px;}
@@ -14019,6 +14020,8 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     .fz-licznik{font:400 40px/38px 'Bebas Neue',sans-serif;color:#fff;margin-bottom:8px;}
     .fz-licznik small{font:500 13px/1 'Inter',sans-serif;color:rgba(255,255,255,0.6);}
     .fz-pasek3{margin-top:14px;}
+    .fz-pasek3-maly{margin-top:6px;margin-bottom:4px;}
+    .fz-dzial-koniec{height:0;border-top:1px solid rgba(255,255,255,0.16);margin:14px 0 6px;}
     .fz-pasek3-tor{position:relative;display:flex;gap:2px;height:6px;}
     .fz-pasek3-tor i{display:block;height:6px;border-radius:3px;opacity:0.35;}
     .fz-pasek3-tor i.fz-s-on{opacity:1;}
@@ -14070,12 +14073,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
       <!-- FORMA-PREMIUM-CYFRY: gradient bialy->kolor + glow, jak prototyp -->
       <div id="forma-tsb-val" style="font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:0.85;margin-bottom:6px;background:linear-gradient(180deg,#fff,#f4c04a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(244,192,74,0.35));">—</div>
       <div id="forma-tsb-label" style="font-size:10px;font-family:'Inter',sans-serif;color:rgba(255,255,255,0.7);font-style:italic;margin-bottom:10px;line-height:1.2;">—</div>
-      <div style="position:relative;height:4px;background:linear-gradient(90deg, rgba(248,113,113,0.4), rgba(251,146,60,0.3), rgba(255,255,255,0.1), rgba(74,222,128,0.6), rgba(251,191,36,0.4));border-radius:2px;overflow:visible;">
-        <div id="forma-tsb-indicator" style="position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:#fff;border:2px solid #4ade80;border-radius:50%;left:60%;box-shadow:0 0 6px rgba(74,222,128,0.6);"></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:8px;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;margin-top:4px;">
-        <span>-30</span><span>0</span><span>+15</span>
-      </div>
+      <div id="fz-kafel-pasek"></div>
     </div>
     <!-- CTL — forma długa, trend indicator -->
     <div id="forma-ctl-tile" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 12px;">
@@ -14172,14 +14170,14 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     <div class="fz-w" id="fz-w-start" hidden><button type="button" class="fz-wn" id="fz-n-start" aria-expanded="false" aria-controls="fz-c-start"><b>Do startu</b><em id="fz-l-start"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-start" hidden><div class="fz-notka" id="fz-start-tresc"></div>
     <div id="forma-tsb-start" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(232,86,30,0.06);border:1px solid rgba(232,86,30,0.25);border-radius:10px;font-size:11.5px;font-family:'DM Mono',monospace;line-height:1.5;"></div>
     </div></div>
-    <div class="fz-w" id="fz-w-predykcje" hidden><button type="button" class="fz-wn" id="fz-n-predykcje" aria-expanded="false" aria-controls="fz-c-predykcje"><b>Predykcje</b><em id="fz-l-predykcje"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-predykcje" hidden>
+    <div class="fz-w" id="fz-w-predykcje" hidden><button type="button" class="fz-wn" id="fz-n-predykcje" aria-expanded="false" aria-controls="fz-c-predykcje"><b>Przewidywane czasy</b><em id="fz-l-predykcje"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-predykcje" hidden>
   <!-- E1c PREDYKTOR CZASOW: Riegel z pb_* + korekta o dzisiejsze TSB -->
   <div id="forma-predykcje" style="display:none;background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:12px;">
-    <div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;margin-bottom:10px;">🔮 Predykcje czasów</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;margin-bottom:10px;">Przewidywane czasy</div>
     <div id="forma-predykcje-tabela"></div>
-    <div style="margin-top:8px;font-size:9px;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;">Szacunek z Twoich rekordów, nie z bieżącej formy: mówi, co wynika z rekordu, nie co zrobisz dziś.</div>
   </div>
     </div></div>
+    <div class="fz-dzial-koniec" id="fz-dzial-koniec" hidden></div>
     <div class="fz-w" id="fz-w-wiecej"><button type="button" class="fz-wn" id="fz-n-wiecej" aria-expanded="false" aria-controls="fz-c-wiecej"><b>Więcej</b><em id="fz-l-wiecej"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-wiecej" hidden>
     </div></div>
     <div class="fz-w" id="fz-w-porownaj"><button type="button" class="fz-wn" id="fz-n-porownaj" aria-expanded="false" aria-controls="fz-c-porownaj"><b>Porównaj ze znajomym</b><em id="fz-l-porownaj"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-porownaj" hidden>
@@ -14213,6 +14211,10 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 
   <!-- Strefy tętna (agregat 90 dni z intervals) — wypełniane przez window.renderFormaHrZones -->
   <div id="forma-hrzones" data-fz-gdy-dane data-fz-nazwa="tętno" style="display:none;background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;"></div>
+
+  <!-- blizna-556: sygnały z zegarka i baza tlenowa (wypełnia wspólny rysownik formy); bez danych zostaje jedna linia i blok nie dokłada nazwy do wiersza -->
+  <div id="forma-gotowosc" data-fz-nazwa="sygnały"></div>
+  <div id="forma-ef-trend" data-fz-nazwa="baza tlenowa"></div>
 
   <!-- Kalorie weekly bars — 8 ostatnich tygodni sum kcal (wymaga weight w nutrition_profiles) -->
   <div id="forma-kcal-card" data-fz-gdy-dane data-fz-nazwa="kalorie" style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;">

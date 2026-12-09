@@ -5557,7 +5557,9 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);animation:tipFadeIn 0.2s ease;';
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
 
-    const sectionsHtml = data.sections.map(s =>
+    /* blizna-556: strona może dopisać do objaśnienia własne sekcje z bieżącymi liczbami (słownik METRIC_TOOLTIPS zostaje bez zmian, ma kopię po stronie serwera) */
+    const dodatki = (window.FORMA_OBJASNIENIA_DODATKI && window.FORMA_OBJASNIENIA_DODATKI[key]) || [];
+    const sectionsHtml = data.sections.concat(dodatki).map(s =>
       '<div style="margin-bottom:16px;">' +
         '<div style="font-family:\'DM Mono\',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#e8561e;font-weight:700;margin-bottom:6px;">' + s.heading + '</div>' +
         '<div style="font-family:\'Inter\',sans-serif;font-size:13px;line-height:1.6;color:rgba(255,255,255,0.88);">' + s.body + '</div>' +
@@ -5687,10 +5689,10 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   window.formaIntensityColor = function(level) {
     const colors = [
       'rgba(255,255,255,0.04)',  // 0 — brak treningu
-      'rgba(74,222,128,0.25)',   // 1 — lekki (1-30 TRIMP)
-      'rgba(74,222,128,0.55)',   // 2 — średni (31-60)
-      'rgba(232,86,30,0.65)',    // 3 — wysoki (61-100)
-      'rgba(248,113,113,0.75)',  // 4 — bardzo wysoki (100+)
+      '#4a1d0c',                 // 1 — lekki (1-30 pkt); blizna-556: jedna barwa marki, od ciemnej do jasnej
+      '#8f3613',                 // 2 — średni (31-60)
+      '#e8561e',                 // 3 — wysoki (61-100)
+      '#ffa573',                 // 4 — bardzo wysoki (100+)
     ];
     return colors[level] || colors[0];
   };
@@ -5916,37 +5918,62 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   /* ═══ E3-K4+K5 GOTOWOSC DNIA: wellness (RHR/HRV/sen) vs baseline 7 dni; jezyk trenera,
      zero diagnoz. Stany: brak intervals=ukryty · token bez flagi=CTA re-auth (K4) ·
      flaga bez danych=czekamy na Garmina · dane=werdykt. Wspolny renderer -> trener gratis. ═══ */
+  /* blizna-556: dwa bloki z zegarka (sygnały i baza tlenowa). Gdy strona ma gotowe miejsce (#<px>-gotowosc, #<px>-ef-trend w „Więcej”),
+     blok rysuje się tam; bez niego (panel trenera) dokleja się pod słupkami obciążenia jak dotąd. Bez danych zostaje jedna linia, nie pudło. */
+  window._formaBlokZegarka = function(px, id) {
+    let el = document.getElementById(px + id);
+    if (el) return el;
+    const kotw = document.getElementById(px + '-mono-line') || document.getElementById(px + '-weekly-bars');
+    if (!kotw) return null;
+    el = document.createElement('div');
+    el.id = px + id;
+    kotw.insertAdjacentElement('afterend', el);
+    return el;
+  };
+  window._formaBlokPelny = function(el, html) {
+    el.removeAttribute('data-fz-pusty');
+    el.style.cssText = 'margin-top:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;';
+    el.innerHTML = html;
+  };
+  window._formaBlokLinia = function(el, nazwa, tekst, przycisk) {
+    el.setAttribute('data-fz-pusty', '');
+    el.style.cssText = 'margin-top:12px;padding:0 2px;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,0.55);';
+    el.innerHTML = '<span style="color:rgba(255,255,255,0.85);font-weight:600;">' + nazwa + '.</span> ' + tekst + (przycisk || '');
+  };
+  window.FORMA_ZEGAREK_TEKSTY = {
+    sygnaly: 'Sygnały z zegarka (tętno spoczynkowe, HRV, sen)',
+    sygnalyKrotko: 'Sygnały z zegarka',
+    polacz: 'Połącz zegarek, żeby to zobaczyć.',
+    ponownie: 'Połącz zegarek ponownie, żeby to zobaczyć.',
+    jutro: 'Zegarek nie przysłał jeszcze nowych pomiarów. Wróć jutro.',
+    pierwsze: 'Zegarek jest połączony, czekamy na pierwsze pomiary.',
+    baza: 'Baza tlenowa',
+    potrzeba: 'Potrzeba 5 spokojnych biegów z zapisem tętna (masz {N}).'
+  };
+
+  /* Sygnały z zegarka: tętno spoczynkowe, HRV i sen na tle wcześniejszych 7 dni. Stany: brak połączenia = „połącz zegarek” ·
+     połączenie bez zgody na pomiary = „połącz ponownie” · zgoda bez pomiarów = czekamy (albo „wróć jutro”, gdy pomiary już kiedyś przyszły) · pomiary = ocena. */
   window._renderFormaWellness = async function(athleteId, px) {
     try {
-      const kotw = document.getElementById(px + '-mono-line') || document.getElementById(px + '-weekly-bars');
-      if (!kotw) return;
-      let el = document.getElementById(px + '-gotowosc');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = px + '-gotowosc';
-        el.style.cssText = 'margin-top:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;';
-        kotw.insertAdjacentElement('afterend', el);
-      }
-      const nag = '<div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:8px;">\ud83d\udecc Gotowo\u015b\u0107 dnia \u00b7 HRV / t\u0119tno / sen</div>';
+      const T = window.FORMA_ZEGAREK_TEKSTY;
+      const el = window._formaBlokZegarka(px, '-gotowosc');
+      if (!el) return;
+      const nag = '<div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:8px;">' + T.sygnaly + '</div>';
       const { data: ath } = await sb.from('athletes')
         .select('intervals_connected_at,intervals_can_wellness').eq('id', athleteId).maybeSingle();
-      if (!ath || !ath.intervals_connected_at) { el.style.display = 'none'; return; }
       el.style.display = 'block';
-      if (ath.intervals_can_wellness !== true) {   /* K4: CTA re-auth */
-        el.innerHTML = nag + '<div style="font-size:11.5px;color:rgba(255,255,255,0.6);line-height:1.55;margin-bottom:8px;">Odblokuj HRV, t\u0119tno spoczynkowe i sen z Twojego zegarka \u2014 wystarczy po\u0142\u0105czy\u0107 ponownie (15 s).</div>'
-          + '<button onclick="window.WATCH&&WATCH.odpalOAuth()" style="background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:12px;font-weight:600;font-family:DM Sans,sans-serif;cursor:pointer;">Po\u0142\u0105cz ponownie</button>';
+      if (!ath || !ath.intervals_connected_at) { window._formaBlokLinia(el, T.sygnalyKrotko, T.polacz); return; }
+      if (ath.intervals_can_wellness !== true) {
+        window._formaBlokLinia(el, T.sygnalyKrotko, T.ponownie, px === 'forma'
+          ? ' <button onclick="window.WATCH&&WATCH.odpalOAuth()" class="fz-odnosnik" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;font:inherit;cursor:pointer;">Połącz ponownie</button>' : '');
         return;
       }
       const od = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
       const { data: w } = await sb.from('wellness')
-        .select('date,resting_hr,hrv,sleep_secs,readiness').eq('athlete_id', athleteId)   /* +readiness (WELLNESS-2) */
+        .select('date,resting_hr,hrv,sleep_secs,readiness').eq('athlete_id', athleteId)
         .gte('date', od).order('date', { ascending: false }).limit(30);
       const dni = w || [];
-      if (!dni.length) {
-        el.innerHTML = nag + '<div style="font-size:11px;color:rgba(255,255,255,0.45);font-family:DM Mono,monospace;line-height:1.5;">Po\u0142\u0105czenie aktywne \u2014 Garmin jeszcze nie podes\u0142a\u0142 danych. Wr\u00f3\u0107 jutro.</div>';
-        return;
-      }
-      const ost = dni[0], baza = dni.slice(1, 8);
+      const ost = dni[0] || {}, baza = dni.slice(1, 8);
       const sr = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
       const bR = sr(baza.map(d => d.resting_hr).filter(v => v != null));
       const bH = sr(baza.map(d => d.hrv).filter(v => v != null));
@@ -5955,12 +5982,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       if (ost.resting_hr != null) {
         const zle = bR != null && (ost.resting_hr - bR) > 5;
         if (zle) alarmy++;
-        wiersze += row('T\u0119tno spocz.', ost.resting_hr + ' bpm', bR != null ? '(baza ' + Math.round(bR) + ')' : '', zle ? '#fb923c' : null);
+        wiersze += row('Tętno spoczynkowe', ost.resting_hr + ' ud./min', bR != null ? '(zwykle ' + Math.round(bR) + ')' : '', zle ? '#fb923c' : null);
       }
       if (ost.hrv != null) {
         const zle = bH != null && bH > 0 && (bH - ost.hrv) / bH > 0.15;
         if (zle) alarmy++;
-        wiersze += row('HRV', ost.hrv + ' ms', bH != null ? '(baza ' + Math.round(bH) + ')' : '', zle ? '#fb923c' : null);
+        wiersze += row('HRV', ost.hrv + ' ms', bH != null ? '(zwykle ' + Math.round(bH) + ')' : '', zle ? '#fb923c' : null);
       }
       if (ost.sleep_secs != null) {
         const h = Math.floor(ost.sleep_secs / 3600), m = Math.round(ost.sleep_secs % 3600 / 60);
@@ -5968,20 +5995,26 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         wiersze += row('Sen', h + ':' + String(m).padStart(2, '0') + ' h', '', malo ? 'rgba(255,255,255,0.5)' : null);
         if (malo) alarmy += 0.5;
       }
-      if (ost.readiness != null) {   /* WELLNESS-2: syntetyczny werdykt Garmina 0-100 */
+      if (ost.readiness != null) {
         const r = +ost.readiness;
         const zle = r < 40; if (zle) alarmy++;
-        wiersze += row('Gotowo\u015b\u0107 (Garmin)', r + '/100', '', r >= 70 ? '#4ade80' : zle ? '#fb923c' : '#eab308');
+        wiersze += row('Ocena z zegarka', r + '/100', '', r >= 70 ? '#4ade80' : zle ? '#fb923c' : '#eab308');
       }
       if (!wiersze) {
-        el.innerHTML = nag + '<div style="font-size:11px;color:rgba(255,255,255,0.45);font-family:DM Mono,monospace;">Garmin jeszcze nie podes\u0142a\u0142 danych. Wr\u00f3\u0107 jutro.</div>';
+        /* „wróć jutro” tylko wtedy, gdy pomiary już kiedyś przyszły; inaczej czekamy na pierwsze */
+        let bylo = dni.length > 0;
+        if (!bylo) {
+          const { data: kiedys } = await sb.from('wellness').select('date').eq('athlete_id', athleteId).limit(1);
+          bylo = !!(kiedys && kiedys.length);
+        }
+        window._formaBlokLinia(el, T.sygnalyKrotko, bylo ? T.jutro : T.pierwsze);
         return;
       }
-      const wer = alarmy >= 2 ? ['#fb923c', 'Dzi\u015b lepiej spokojnie \u2014 organizm pracuje'] : alarmy >= 1 ? ['#eab308', 'Trenuj, ale s\u0142uchaj organizmu'] : ['#4ade80', 'Organizm gotowy na mocny akcent'];
-      /* GOTOWOSC-TREND: mini-sparkline RHR/HRV z ~21 dni — czy organizm sie poprawia */
+      const wer = alarmy >= 2 ? ['#fb923c', 'Dziś lepiej spokojnie: organizm pracuje'] : alarmy >= 1 ? ['#eab308', 'Trenuj, ale słuchaj organizmu'] : ['#4ade80', 'Pomiary w normie, można trenować mocno'];
+      /* mini-wykres tętna spoczynkowego i HRV z ok. 3 tygodni: czy organizm się poprawia */
       var trendHtml = '';
       try {
-        var ser = (w || []).slice().reverse();   /* chronologicznie */
+        var ser = dni.slice().reverse();
         function spark(pole, nazwa, dobryKierunek) {
           var pts = ser.filter(function (d) { return d[pole] != null; }).map(function (d) { return d[pole]; });
           if (pts.length < 5) return '';
@@ -5994,28 +6027,31 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           var poprawa = dobryKierunek === 'dol' ? delta < -0.5 : delta > 0.5;
           var pogorsz = dobryKierunek === 'dol' ? delta > 0.5 : delta < -0.5;
           var kolor = poprawa ? '#4ade80' : pogorsz ? '#fb923c' : 'rgba(255,255,255,0.5)';
-          var strzalka = poprawa ? '\u2197' : pogorsz ? '\u2198' : '\u2192';
+          var strzalka = poprawa ? '↗' : pogorsz ? '↘' : '→';
           return '<div style="display:flex;align-items:center;gap:6px;">'
-            + '<span style="font-size:9px;color:rgba(255,255,255,0.45);width:34px;">' + nazwa + '</span>'
+            + '<span style="font-size:9px;color:rgba(255,255,255,0.45);width:40px;">' + nazwa + '</span>'
             + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;height:' + H + 'px;"><path d="' + path + '" fill="none" stroke="' + kolor + '" stroke-width="1.5"/></svg>'
             + '<span style="font-size:11px;color:' + kolor + ';">' + strzalka + '</span></div>';
         }
-        var sRHR = spark('resting_hr', 'RHR', 'dol');    /* nizsze RHR = lepiej */
-        var sHRV = spark('hrv', 'HRV', 'gora');           /* wyzsze HRV = lepiej */
+        var sRHR = spark('resting_hr', 'tętno', 'dol');
+        var sHRV = spark('hrv', 'HRV', 'gora');
         if (sRHR || sHRV) {
           trendHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">'
             + '<div style="font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px;">Trend 3 tygodnie</div>'
             + '<div style="display:flex;flex-direction:column;gap:4px;">' + sRHR + sHRV + '</div></div>';
         }
       } catch (_) {}
-      el.innerHTML = nag + wiersze + trendHtml + '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;font-family:DM Mono,monospace;color:' + wer[0] + ';">' + wer[1] + '</div>';
+      window._formaBlokPelny(el, nag + wiersze + trendHtml + '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;font-family:DM Mono,monospace;color:' + wer[0] + ';">' + wer[1] + '</div>');
     } catch (e) {}
   };
 
+  /* Baza tlenowa: prędkość na uderzenie serca w SPOKOJNYCH biegach (interwały i tempo fałszują, stąd własny filtr, nie isRunType).
+     Tempo wyrównane (gap_pace) ma pierwszeństwo przed zwykłym. */
   window._renderFormaEfTrend = function(logs, px) {
     try {
-      var TLEN = /spokoj|wybieg|d\u0142ug|dlug|regener|trucht|\u0142atwy|latwy/;
-      var WYKL = /interwa|tempo|progres|start|wy\u015bcig|wyscig|zawod|sprawdzian|si\u0142|sil/;
+      var T = window.FORMA_ZEGAREK_TEKSTY;
+      var TLEN = /spokoj|wybieg|dług|dlug|regener|trucht|łatwy|latwy/;
+      var WYKL = /interwa|tempo|progres|start|wyścig|wyscig|zawod|sprawdzian|sił|sil/;
       var pts = [];
       (logs || []).forEach(function (l) {
         var t = String(l.training_type || '').toLowerCase();
@@ -6026,26 +6062,16 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         var sek = (+m[1]) * 60 + (+m[2]); if (sek < 150 || sek > 720) return;
         pts.push({ x: new Date(l.logged_at).getTime() / 86400000, y: (1000 / sek) / hr * 1000 });
       });
-      var kotw = document.getElementById(px + '-mono-line') || document.getElementById(px + '-weekly-bars');
-      if (!kotw) return;
-      var el = document.getElementById(px + '-ef-trend');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = px + '-ef-trend';
-        el.style.cssText = 'margin-top:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;';
-        kotw.insertAdjacentElement('afterend', el);
-      }
-      var naglowek = '<div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:8px;">\ud83e\udec1 Baza tlenowa \u00b7 trend EF 90 dni</div>';
-      if (pts.length < 5) {
-        el.innerHTML = naglowek + '<div style="font-size:11px;color:rgba(255,255,255,0.45);font-family:DM Mono,monospace;line-height:1.5;">Wymaga min. 5 tlenowych bieg\u00f3w z zapisem t\u0119tna (masz: ' + pts.length + '). Za\u0142\u00f3\u017c pasek HR \u2014 wykres uro\u015bnie sam.</div>';
-        return;
-      }
+      var el = window._formaBlokZegarka(px, '-ef-trend');
+      if (!el) return;
+      if (pts.length < 5) { window._formaBlokLinia(el, T.baza, T.potrzeba.replace('{N}', String(pts.length))); return; }
+      var naglowek = '<div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:8px;">' + T.baza + ' · 90 dni</div>';
       var n = pts.length, sx = 0, sy = 0, sxy = 0, sxx = 0;
       pts.forEach(function (p) { sx += p.x; sy += p.y; sxy += p.x * p.y; sxx += p.x * p.x; });
       var slope = (n * sxy - sx * sy) / (n * sxx - sx * sx || 1);
       var srY = sy / n;
       var pct = Math.round(slope * 90 / (srY || 1) * 1000) / 10;
-      var oc = pct >= 2 ? ['#4ade80', 'baza tlenowa ro\u015bnie'] : pct <= -2 ? ['#fb923c', 'spada \u2014 sprawd\u017a regeneracj\u0119'] : ['#e5e7eb', 'stabilnie'];
+      var oc = pct >= 2 ? ['#4ade80', 'baza tlenowa rośnie'] : pct <= -2 ? ['#fb923c', 'spada, sprawdź regenerację'] : ['#e5e7eb', 'stabilnie'];
       var tygodnie = {};
       pts.forEach(function (p) { var w = Math.floor(p.x / 7); (tygodnie[w] = tygodnie[w] || []).push(p.y); });
       var klucze = Object.keys(tygodnie).sort(function (a, b) { return a - b; }).slice(-12);
@@ -6055,11 +6081,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         var h = 6 + Math.round((v - mn) / zak * 26);
         return '<div style="flex:1;height:' + h + 'px;background:rgba(232,86,30,0.55);border-radius:2px;"></div>';
       }).join('');
-      el.innerHTML = naglowek
+      window._formaBlokPelny(el, naglowek
         + '<div style="display:flex;align-items:flex-end;gap:3px;height:34px;margin-bottom:8px;">' + slupki + '</div>'
-        + '<div style="font-size:12px;font-family:DM Mono,monospace;"><strong style="color:' + oc[0] + ';">' + (pct > 0 ? '+' : '') + pct + '% / 90 dni</strong> <span style="color:rgba(255,255,255,0.5);">\u00b7 ' + oc[1] + ' \u00b7 ' + n + ' bieg\u00f3w tlenowych z HR</span></div>';
+        + '<div style="font-size:12px;font-family:DM Mono,monospace;"><strong style="color:' + oc[0] + ';">' + (pct > 0 ? '+' : '') + String(pct).replace('.', ',') + '% w 90 dni</strong> <span style="color:rgba(255,255,255,0.5);">· ' + oc[1] + ' · spokojnych biegów z tętnem: ' + n + '</span></div>');
     } catch (e) {}
   };
+
 
   window.renderFormaForAthlete = async function(athleteId, idPrefix, options) {
     if (!athleteId) return;
@@ -6223,7 +6250,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
 
           if (dniZPlanem < MIN_DNI_PLANU_DO_PROGNOZY) {
             tsbStartEl.innerHTML = '<span style="color:rgba(255,255,255,0.55);">'
-              + 'Brak zaplanowanych treningów — prognoza policzy się, gdy pojawi się plan.</span>';
+              + 'Brak zaplanowanych treningów. Prognoza policzy się, gdy pojawi się plan.</span>';
             tsbStartEl.style.display = 'block';
           } else if (tsbR != null) {
             const ocena = tsbR > 25 ? ['#eab308','bardzo wysoka: przy tak lekkim planie kondycja może spadać']
@@ -6348,7 +6375,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       let ctlTxt;
       if (Math.abs(ctlTrend) > 55) ctlTxt = ctlTrend > 0 ? 'kondycja mocno rośnie' : 'kondycja niższa niż miesiąc temu';
       else if (Math.abs(ctlTrend) <= 3) ctlTxt = 'kondycja bez zmian';
-      else ctlTxt = (ctlTrend > 0 ? '+' : '') + ctlTrend + '% do miesiąca temu';
+      else ctlTxt = (ctlTrend > 0 ? '+' : '') + ctlTrend + '% w miesiąc';
       ctlTrendEl.textContent = ctlTxt;
     }
 
@@ -6375,7 +6402,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       let atlTxt;
       if (Math.abs(atlTrend) > 55) atlTxt = atlTrend > 0 ? 'dużo większe zmęczenie' : 'dużo mniejsze zmęczenie niż miesiąc temu';
       else if (Math.abs(atlTrend) <= 3) atlTxt = 'zmęczenie bez zmian';
-      else atlTxt = (atlTrend > 0 ? '+' : '') + atlTrend + '% do miesiąca temu';
+      else atlTxt = (atlTrend > 0 ? '+' : '') + atlTrend + '% w miesiąc';
       atlTrendEl.textContent = atlTxt;
     }
 
@@ -6556,6 +6583,9 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     }
 
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* blizna-556: etykiety dni są kluczami MM-DD (linia „Dziś”, znaczniki startów); na osi i w dymku pokazujemy je jako DD.MM */
+    const _ddmm = (l) => { const m = /^(\d{1,2})-(\d{2})$/.exec(String(l)); return m ? m[2] + '.' + (m[1].length < 2 ? '0' : '') + m[1] : String(l); };
+    const _tytulDymka = (items) => (items && items.length ? _ddmm(items[0].label) : '');
 
     // v4: TRIMP bars w osobnym mini-chart canvasie POD głównym chartem — szuka #PREFIX-trimp-bars
     const trimpBarsEl = document.getElementById(px + '-trimp-bars');
@@ -6587,7 +6617,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               borderWidth: 1,
               padding: 8,
               titleFont: { family: 'DM Mono', size: 10 },
-              bodyFont: { family: 'DM Sans', size: 11 }
+              bodyFont: { family: 'DM Sans', size: 11 },
+              callbacks: { title: _tytulDymka }
             }
           },
           scales: {
@@ -6643,6 +6674,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               limits: { x: { minRange: 7 } }
             },
             legend: {
+              display: !document.getElementById(px + '-toggles'),   /* blizna-556: przełączniki nad wykresem zastępują legendę */
               labels: {
                 color: 'rgba(255,255,255,0.7)',
                 font: { size: 10, family: 'DM Mono' },
@@ -6652,12 +6684,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               },
               position: 'bottom',
             },
-            tooltip: { backgroundColor: 'rgba(20,15,30,0.95)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 10, titleFont: { family: 'DM Mono', size: 11 }, bodyFont: { family: 'DM Sans', size: 12 } },
+            tooltip: { backgroundColor: 'rgba(20,15,30,0.95)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 10, titleFont: { family: 'DM Mono', size: 11 }, bodyFont: { family: 'DM Sans', size: 12 }, callbacks: { title: _tytulDymka } },
             annotation: { annotations: annotations }
           },
           scales: {
             x: {
-              ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 10 }, maxRotation: 0, autoSkipPadding: 20 },
+              ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 10 }, maxRotation: 0, autoSkipPadding: 20, callback: function (v) { return _ddmm(this.getLabelForValue(v)); } },
               grid: { display: false }
             },
             y: {
@@ -6711,6 +6743,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const _bezCzasu = (logs || []).filter((l) => !(window.formaDurationToMin(l.duration) > 0) && String(l.training_type || '').toLowerCase().trim() !== 'odpoczynek');
     return {
       ctl: lastCtl, atl: lastAtl, tsb: lastTsb, ctl30: ctl30dAgo,
+      ctlStart: ctlData[Math.max(0, _pierwszyDzien)] || 0,   /* blizna-556: kondycja w pierwszym dniu wykresu (początek okna 90 dni albo pierwszy trening w oknie) */
       logow: (logs || []).length,
       bezCzasu: _bezCzasu.length,
       bezCzasuId: _bezCzasu.length ? (_bezCzasu[_bezCzasu.length - 1].id || null) : null,
@@ -6720,7 +6753,6 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       startyOpis: _startyOpis,
       planDni: Object.keys(planTRIMP).length,   /* blizna-552: podpis prognozy na wykresie (według planu albo bez treningów) */
       starty: _datyStartow,
-      kadencja: (logs || []).reduce((k, l) => { const v = window.kadencjaSpm ? window.kadencjaSpm(l.cadence, l.training_type) : null; return v != null ? v : k; }, null),
     };
   };
 
@@ -6743,7 +6775,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const label = isNaN(d.getTime()) ? esc(dateStr) : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
       const bits = [
         l.training_type ? esc(l.training_type) : null,
-        l.distance_km ? parseFloat(l.distance_km).toFixed(1) + ' km' : null,
+        l.distance_km ? parseFloat(l.distance_km).toFixed(1).replace('.', ',') + ' km' : null,
         l.pace ? esc(String(l.pace)) + '/km' : null,
         l.heart_rate ? '♥ ' + esc(String(l.heart_rate)) : null
       ].filter(Boolean).join(' · ');
@@ -6807,22 +6839,22 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
 
     const localMax = Math.max(...buckets.map(b => b.trimp), 1);
     const max = (globalMax && globalMax > 0) ? globalMax : localMax;
-    const peakIdx = buckets.reduce((mi, b, i, a) => b.trimp > a[mi].trimp ? i : mi, 0);
     const curIdx = buckets.length - 1;
 
     el.style.position = 'relative';  // kontener dla absolutnego tooltipa
     el.innerHTML = buckets.map((b, i) => {
       const h = Math.max((b.trimp / max) * 100, 2);
-      const isPeak = b.trimp > 0 && i === peakIdx;
       const isCur = i === curIdx;
-      const grad = isPeak ? 'linear-gradient(180deg,#ff7a3d,#ffb27a)' : 'linear-gradient(180deg,#e8561e,#ff7a3d)';
-      const glow = isPeak ? 'box-shadow:0 0 10px rgba(255,122,61,0.45);' : '';
+      /* blizna-556: wyróżniony jest ostatni PEŁNY tydzień (o nim mówi zdanie nad słupkami), nie rekord i nie tydzień w toku */
+      const isPelny = i === curIdx - 1;
+      const grad = isPelny ? 'linear-gradient(180deg,#ff7a3d,#ffb27a)' : (isCur ? 'rgba(232,86,30,0.3)' : 'rgba(232,86,30,0.55)');
+      const glow = isPelny ? 'box-shadow:0 0 10px rgba(255,122,61,0.45);' : '';
       const barTrans = doAnim ? 'transition:height 0.55s cubic-bezier(0.215,0.61,0.355,1);transition-delay:' + (i * 45) + 'ms;' : '';
       const valTrans = doAnim ? 'transition:opacity 0.3s ease;transition-delay:' + (i * 45 + 480) + 'ms;' : '';
-      return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-trimp="' + b.trimp + '" data-count="' + b.count + '"' + (b.wToku ? ' data-toku="1"' : '') + ' style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
+      return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-trimp="' + b.trimp + '" data-count="' + b.count + '"' + (b.wToku ? ' data-toku="1"' : '') + (isPelny ? ' data-pelny="1"' : '') + ' style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
         + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.trimp || '') + '</div>'
         + '<div class="fwb-bar" style="width:100%;background:' + grad + ';border-radius:4px 4px 0 0;height:' + (doAnim ? 0 : h) + '%;min-height:2px;' + glow + barTrans + '"></div>'
-        + '<div class="fwb-lbl" style="font-size:' + (isCur ? '8' : '9') + 'px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Mono,monospace;white-space:nowrap;">' + (isCur ? 'w toku' : b.lbl) + '</div>'   /* blizna-553: bieżący tydzień podpisany, nie oznaczony kropką */
+        + '<div class="fwb-lbl" style="font-size:' + (isCur ? '8' : '9') + 'px;color:rgba(255,255,255,' + (isPelny ? '0.9' : isCur ? '0.6' : '0.4') + ');font-family:DM Mono,monospace;white-space:nowrap;">' + (isCur ? 'w toku' : b.lbl) + '</div>'   /* blizna-553: bieżący tydzień podpisany, nie oznaczony kropką */
         + '</div>';
     }).join('')
     + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
@@ -6861,7 +6893,22 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         el.insertAdjacentElement('afterend', mEl);
       }
       mEl.innerHTML = mHtml;
-      mEl.style.display = mHtml ? 'block' : 'none';
+      if (px === 'forma') {
+        /* blizna-556: u zawodnika jednostajność (monotonia) i obciążenie z poprawką (strain) są w objaśnieniu pod „i”, dla ostatniego PEŁNEGO tygodnia */
+        const pelny = buckets[buckets.length - 2], wcz = buckets.slice(-6, -2).filter(b => b.strain > 0);
+        const srWcz = wcz.length ? wcz.reduce((a, b) => a + b.strain, 0) / wcz.length : 0;
+        const dod = [];
+        if (pelny && pelny.trimp > 0) {
+          const j = Math.round(pelny.mono * 10) / 10;
+          const ocena = j >= 2.5 ? 'bardzo jednostajnie, zróżnicuj treningi' : j >= 2.0 ? 'jednostajnie, dorzuć lżejszy dzień' : 'dobra zmienność treningów';
+          dod.push({ heading: 'Jednostajność tygodnia', body: 'Ostatni pełny tydzień (' + esc(pelny.range) + '): jednostajność <b>' + String(j).replace('.', ',') + '</b>, ' + ocena + '. '
+            + 'Liczymy ją z dziennego obciążenia: im bardziej podobne do siebie dni, tym wyższa. Od 2,0 warto dorzucić lżejszy dzień.<br><br>'
+            + 'Obciążenie z poprawką na jednostajność (punkty tygodnia razy jednostajność): <b>' + pelny.strain + ' pkt</b>.'
+            + (srWcz > 0 && pelny.strain > srWcz * 1.5 ? ' To o ' + Math.round((pelny.strain / srWcz - 1) * 100) + '% więcej niż średnia z wcześniejszych tygodni.' : '') });
+        }
+        window.FORMA_OBJASNIENIA_DODATKI = Object.assign({}, window.FORMA_OBJASNIENIA_DODATKI, { weekly_km: dod });
+      }
+      mEl.style.display = (mHtml && px !== 'forma') ? 'block' : 'none';   /* blizna-556: u zawodnika monotonia jest w objaśnieniu pod „i” */
     } catch (e) {}
 
     // Tooltip per słupek (hover desktop + tap mobile) — bind RAZ na kontener (przeżywa re-render innerHTML)
@@ -6924,7 +6971,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     let legend = '';
     entries.forEach(([type, km], si) => {
       const pct = km / total;
-      const tip = type + ' · ' + km.toFixed(1) + ' km · ' + Math.round(pct * 100) + '%';
+      const kmTxt = km.toFixed(1).replace('.', ',');
+      const tip = type + ' · ' + kmTxt + ' km · ' + Math.round(pct * 100) + '%';
       const isTop = si === 0;
       const stroke = isTop ? ' stroke="rgba(255,255,255,0.45)" stroke-width="1.5"' : '';
       const endAngle = startAngle + pct * 2 * Math.PI;
@@ -6942,15 +6990,16 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       legend += '<div class="fpie-legrow" data-tip="' + esc(tip) + '" style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;cursor:pointer;' + (isTop ? 'font-weight:600;' : '') + '">'
         + '<div style="width:10px;height:10px;background:' + color + ';border-radius:2px;flex-shrink:0;"></div>'
         + '<div style="flex:1;color:rgba(255,255,255,0.85);">' + esc(type) + '</div>'
-        + '<div style="color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;">' + km.toFixed(1) + ' km</div>'
+        + '<div style="color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;">' + kmTxt + ' km</div>'
         + '</div>';
     });
 
     const gStyle = doAnim ? 'opacity:0;transform:scale(0.7) rotate(-12deg);transform-box:view-box;transform-origin:60px 60px;transition:opacity 0.5s ease,transform 0.5s cubic-bezier(0.215,0.61,0.355,1);' : '';
     const tipHtml = '<div class="fwb-tip" style="position:absolute;left:0;top:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 9px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
     el.style.position = 'relative';
+    /* blizna-556: jeden rodzaj treningu to pełne koło w jednym kolorze, które nic nie mówi; zostaje sam wiersz */
     el.innerHTML = '<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">'
-      + '<svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;overflow:visible;"><g class="fpie-g" style="' + gStyle + '">' + paths + '</g></svg>'
+      + (entries.length > 1 ? '<svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;overflow:visible;"><g class="fpie-g" style="' + gStyle + '">' + paths + '</g></svg>' : '')
       + '<div style="flex:1;min-width:120px;">' + legend + '</div>'
       + '</div>' + tipHtml;
 
@@ -7051,13 +7100,13 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         const isFuture = date.getTime() > today.getTime();
         const dayDateLabel = date.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
         const titleAttr = isFuture
-          ? dayDateLabel + ' — przyszłość'
+          ? dayDateLabel + ' · przyszłość'
           : trimp > 0
-            ? dayDateLabel + ' · TRIMP ' + trimp + (kcal > 0 ? ' · ' + kcal + ' kcal' : '')
+            ? dayDateLabel + ' · ' + trimp + ' pkt' + (kcal > 0 ? ' · ' + kcal + ' kcal' : '')
             : dayDateLabel + ' · brak treningu';
         const opacity = isFuture ? 0.25 : 1;
         const isToday = !isFuture && date.getTime() === today.getTime();
-        const ring = isToday ? 'outline:1.5px solid #4ade80;outline-offset:1px;' : '';
+        const ring = isToday ? 'outline:1.5px solid #fff;outline-offset:1px;' : '';
         const animStyle = doAnim
           ? 'opacity:0;transform:scale(0.6);transition:opacity 0.3s ease,transform 0.3s cubic-bezier(0.215,0.61,0.355,1);transition-delay:' + (w * 40) + 'ms;'
           : 'opacity:' + opacity + ';transition:transform 0.15s;';
@@ -7162,10 +7211,10 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       });
 
       const kcal = Math.round(weekLogs.reduce((sum, log) => sum + window.formaCalories(log, weightKg), 0));
-      const lbl = (weekStart.getMonth() + 1) + '/' + weekStart.getDate();
+      const lbl = String(weekStart.getDate()).padStart(2, '0') + '.' + String(weekStart.getMonth() + 1).padStart(2, '0');
       const endDt = new Date(weekEnd); endDt.setDate(endDt.getDate() - 1);
       const m1 = MON[weekStart.getMonth()], m2 = MON[endDt.getMonth()];
-      const range = (m1 === m2) ? (weekStart.getDate() + '-' + endDt.getDate() + ' ' + m1)
+      const range = (m1 === m2) ? (weekStart.getDate() + '–' + endDt.getDate() + ' ' + m1)
                                 : (weekStart.getDate() + ' ' + m1 + '–' + endDt.getDate() + ' ' + m2);
       buckets.push({ kcal, lbl, range, count: weekLogs.length });
     }
@@ -7187,7 +7236,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-kcal="' + b.kcal + '" data-count="' + b.count + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
         + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.kcal > 0 ? b.kcal : '') + '</div>'
         + '<div class="fwb-bar" style="width:100%;background:' + grad + ';border-radius:4px 4px 0 0;height:' + (doAnim ? 0 : h) + '%;min-height:2px;' + glow + barTrans + '"></div>'
-        + '<div style="font-size:9px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Mono,monospace;display:flex;align-items:center;gap:3px;">' + b.lbl + (isCur ? '<span style="width:4px;height:4px;border-radius:50%;background:#4ade80;display:inline-block;"></span>' : '') + '</div>'
+        + '<div style="font-size:9px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Mono,monospace;display:flex;align-items:center;gap:3px;">' + b.lbl + '</div>'
         + '</div>';
     }).join('')
     + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';

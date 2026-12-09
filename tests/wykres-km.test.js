@@ -63,7 +63,7 @@ function kolumny(html) {
 const pelnaHistoria = (logi, kiedy, tryb) => { if (tryb === 'year') return logi; const t = new Date(kiedy), m = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 11, 15, 12));
   return logi.concat([{ logged_at: new Date(t.getTime() - 77 * 864e5).toISOString(), distance_km: 0, training_type: 'Siłownia' }, { logged_at: m.toISOString(), distance_km: 0, training_type: 'Siłownia' }]); };
 /* wartość średniej w podpisie sprawdza tests/blizna-550-forma-km-srednia.test.js; tu liczy się sama suma */
-const samaSuma = (tekst) => String(tekst).split(' · średnio')[0];
+const samaSuma = (tekst) => String(tekst).split(' · z bieżącym ').pop();   /* blizna-556: ze średnią podpis kończy się na „z bieżącym razem N km” */
 async function renderuj(tryb, logi, kiedy) {
   zamrozZegar(kiedy);
   ctx.__odp = logi.length ? odpowiedzBazy(pelnaHistoria(logi, kiedy, tryb), kiedy) : null;
@@ -140,7 +140,7 @@ describe('Miesiące i Lata — oś zostaje KOMPLETNA', () => {
 
   test('rok zdjęty z osi trafia do podpisu sumy, a nie ginie', async () => {
     const { suma } = await renderuj('month', [log(SOBOTA, 10)], SOBOTA);
-    assert.match(suma, /^Suma 12 miesięcy \(wrz '25 – sie '26\): /, suma);
+    assert.match(suma, /^razem 10 km \(wrz '25 – sie '26\)$/, suma);
   });
 
   test('oba końce w tym samym roku: rok pada RAZ', async () => {
@@ -162,8 +162,8 @@ describe('kilometry w kubełkach', () => {
     // km karty to pole `km` z bazy (biegi); `inne_km` nie wchodzi do słupków ani do sumy.
     const zBiegiem = await renderuj('week', [log(SOBOTA, 10, 'Spokojny')], SOBOTA);
     const zRowerem = await renderuj('week', [log(SOBOTA, 10, 'Zastępczy')], SOBOTA);
-    assert.match(zBiegiem.suma, /: 10 km$/);
-    assert.match(zRowerem.suma, /: 0 km$/, 'zastępczy liczy się jako trening, ale nie jako kilometry');
+    assert.match(zBiegiem.suma, /^razem 10 km$/);
+    assert.match(zRowerem.suma, /^razem 0 km$/, 'zastępczy liczy się jako trening, ale nie jako kilometry');
   });
 
   test('kolumna bez kilometrów ma pusty licznik, ale zachowuje słupek', async () => {

@@ -28,6 +28,8 @@ function pozaKartaKm() {
       return true;
     }
     if (wKarcie && /^[+-]/.test(l)) return false;
+    /* blizna-556: etykiety w tabeli przewidywanych czasów (rok przy rekordzie, słowo „rekordy” zamiast „PB” i „życiówki”); treść sprawdza test 556 */
+    if (/^[+-]\s+const (rokRek|etykieta|podwiersz) = /.test(l) || /^[+-]\s+: \(sprzecznosc \? 'sprawdź /.test(l)) return false;
     /* blizna-552: kolory tła przełączników wykresu trendu (jedna linia w applyToggleVisualState, poza sekcją Formy); treść sprawdza test 552 */
     if (/^[+-]\s+const accentByMetric = \{ tsb: 'rgba\(/.test(l)) return false;
     return !/^[+-].*<script src="js\/riegel\.js"><\/script>/.test(l) && !/^[+-]\s+if \(window\.BM_FORMA_ZAKLADKA\) window\.BM_FORMA_ZAKLADKA\.predykcje\(/.test(l);   /* blizna-554: ta linia się zmienia (dochodzi rok rekordu) */

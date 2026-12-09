@@ -149,9 +149,9 @@ test('(4) wczytanie zakładki: karta z kontekstem konta; błąd albo brak kontek
   let s = swiat(); const Z = s.Z;
   assert.equal(await s.F.zaladuj(wejscie(s, forma(Z.PROGI.swiezy + 5, 60, 50, 30, { kadencja: 171.6 }), () => Promise.resolve({ trener: true, planDzis: 'Tempo 10 km', zegarek: false }))), 'ok');
   assert.equal(s.karta().hidden, false); assert.deepEqual(teksty(s, 'fz-zdanie'), [Z.ZDANIA['swiezy|rosnie'][1]]); assert.deepEqual(teksty(s, 'fz-plan'), ['Dziś w planie: Tempo 10 km']);
-  /* dopisek o szacunku i kadencja stoją w rozwinięciu „Forma teraz”, nie w karcie */
+  /* dopisek o szacunku stoi w rozwinięciu „Forma teraz”, nie w karcie; zdanie o kadencji zdjęte (blizna-556: kadencja zostaje w szczegółach treningu) */
   const rozw = s.$('fz-c-forma');
-  assert.deepEqual(s.klasa('fz-n-szacunek', rozw).map((e) => e.textContent), [Z.DOPISEK]); assert.deepEqual(s.klasa('fz-n-kadencja', rozw).map((e) => e.textContent), [Z.KADENCJA.replace('{K}', '172')]);
+  assert.deepEqual(s.klasa('fz-n-szacunek', rozw).map((e) => e.textContent), [Z.DOPISEK]); assert.equal(s.klasa('fz-n-kadencja', rozw).length, 0); assert.doesNotMatch(s.root.textContent, /[Kk]adencj/);
   assert.ok(!s.karta().textContent.includes(Z.DOPISEK)); assert.doesNotMatch(s.root.textContent, /gotowo|\/100/i, 'liczba gotowości nie wraca');
   /* kontekst synchroniczny, pusty, rzucający i odrzucony: zakładka działa, zdanie bez szczegółów konta */
   for (const [opis, k] of [['obiekt', () => ({ zegarek: true })], ['brak funkcji', undefined], ['null', () => null], ['rzuca', () => { throw new Error('x'); }], ['odrzucony', () => Promise.reject(new Error('x'))], ['napis', () => 'x']]) {
@@ -242,8 +242,8 @@ test('(6) bm_gotowosc: zapis z identyfikatorem konta tylko z zakładki zawodnika
   /* wylogowanie na banerze sesji */
   assert.match(czytaj('index.html'), /try \{ window\.formaStanWyczysc\(\); \} catch \(e\) \{\}[^\n]*\n {2}try \{ window\.gotowoscWyczysc\(\); \} catch \(e\) \{\}\n/);
   assert.match(czytaj('login.html'), /\n {2}try \{ localStorage\.removeItem\('bm_gotowosc'\); \} catch \(e\) \{\}\n/);
-  /* wynik rysownika niesie daty startów i kadencję ostatniego biegu */
-  assert.match(sb, /\n {6}starty: _datyStartow,\n {6}kadencja: \(logs \|\| \[\]\)\.reduce\(/);
+  /* wynik rysownika niesie daty startów; kadencji już nie (blizna-556) */
+  assert.match(sb, /\n {6}starty: _datyStartow,\n/); assert.doesNotMatch(sb, /\n {6}kadencja: \(logs/);
   assert.match(sb, /_datyStartow = rg\.filter\(r => r && r\.date\)\.map\(r => String\(r\.date\)\.slice\(0, 10\)\);/);
   const t = czytaj('tests/blizna-548-forma-karta.test.js');
   assert.doesNotMatch(t, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(t, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);

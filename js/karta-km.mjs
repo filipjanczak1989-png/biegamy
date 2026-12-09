@@ -9,6 +9,7 @@
   var WYS = 110, MIN_WYS = 3;
   var GESTO_OD = 16;
   var SREDNIA_MIN = 2;   /* linia średniej wymaga tylu PEŁNYCH okresów (bieżący, ostatni słupek, jest niepełny i do średniej nie wchodzi) */
+  var NAD = 30;   /* blizna-556: miejsce nad słupkami na dymek (opcja dymekNad), żeby nie zasłaniał słupków ani przełącznika w nagłówku */
   var PODPIS = 15, ODSTEP = 6;   /* wiersz podpisu pod słupkiem z odstępem (gdy nie da się zmierzyć) i odstęp dymka od słupka */
   function maxKm(buckets) { return Math.max.apply(null, buckets.map(function (b) { return b.km; }).concat([1])); }
   function wysSlupka(b, max) { return Math.max(MIN_WYS, Math.round(WYS * b.km / max)); }
@@ -26,12 +27,13 @@
     if (!(n > 0) || !(szer > 0)) return -1;
     var i = Math.floor(x / (szer / n)); return i < 0 ? 0 : (i > n - 1 ? n - 1 : i);
   }
+  function razem(buckets) { return buckets.reduce(function (s, b) { return s + b.km; }, 0).toLocaleString("pl-PL"); }
   function tekstDymka(b) { return b.okres + " · " + b.km.toLocaleString("pl-PL") + " km"; }
   var NAZWY_OKRESOW = { week: ["tydzień", "tygodnie", "tygodni"], month: ["miesiąc", "miesiące", "miesięcy"], year: ["rok", "lata", "lat"] };
   function odmiana(n, f) { var j = n % 10, s = n % 100; return n === 1 ? f[0] : (j >= 2 && j <= 4 && (s < 12 || s > 14) ? f[1] : f[2]); }
   function tekstSumy(tryb, buckets, zakresMies) {
-    var total = buckets.reduce(function (s, b) { return s + b.km; }, 0), n = buckets.length, f = NAZWY_OKRESOW[tryb] || NAZWY_OKRESOW.month;
-    return "Suma " + n + " " + odmiana(n, f) + (tryb !== "year" && tryb !== "week" && zakresMies ? " (" + zakresMies + ")" : "") + ": " + total.toLocaleString("pl-PL") + " km";
+    var n = buckets.length, f = NAZWY_OKRESOW[tryb] || NAZWY_OKRESOW.month;
+    return "Suma " + n + " " + odmiana(n, f) + (tryb !== "year" && tryb !== "week" && zakresMies ? " (" + zakresMies + ")" : "") + ": " + razem(buckets) + " km";
   }
   /** Średnia z PEŁNYCH okresów (bez ostatniego, bieżącego) i bez okresów sprzed pierwszego treningu (pole przed: dopełnienie krótkiej historii);
       null, gdy takich okresów jest mniej niż SREDNIA_MIN. */
@@ -39,10 +41,12 @@
     var pelne = buckets.slice(0, -1).filter(function (b) { return !b.przed; }); if (pelne.length < SREDNIA_MIN) return null;
     return pelne.reduce(function (s, b) { return s + b.km; }, 0) / pelne.length;
   }
+  /** „Średnio 61 km na tydzień (11 pełnych tygodni)”: średnia z pełnych okresów i ich liczba; pusty napis, gdy średniej nie ma. */
   function tekstSredniej(tryb, buckets) {
     var sr = srednia(buckets); if (sr === null) return "";
     var f = NAZWY_OKRESOW[tryb] || NAZWY_OKRESOW.month;
-    return "średnio " + sr.toLocaleString("pl-PL", { maximumFractionDigits: sr >= 10 ? 0 : 1 }) + " km na " + f[0] + " (bez bieżącego)";
+    var n = buckets.slice(0, -1).filter(function (b) { return !b.przed; }).length;
+    return "Średnio " + sr.toLocaleString("pl-PL", { maximumFractionDigits: sr >= 10 ? 0 : 1 }) + " km na " + f[0] + " (" + n + " " + odmiana(n, ["pełny", "pełne", "pełnych"]) + " " + odmiana(n, f) + ")";
   }
 
   function html(buckets, tryb, wybrany) {
@@ -103,7 +107,8 @@
     var gora = r && slupek && typeof slupek.getBoundingClientRect === "function" ? Number(slupek.getBoundingClientRect().top) : NaN;
     var dol = isFinite(gora) && r.height > 0 ? (r.top + r.height - gora + ODSTEP) : (wysSlupka(b, maxKm(st.buckets)) + PODPIS + ODSTEP);
     var maks = r && r.height > 0 && e.offsetHeight > 0 ? r.height - e.offsetHeight : dol;
-    e.style.bottom = Math.round(Math.max(0, Math.min(dol, maks))) + "px";
+    /* blizna-556: z opcją dymekNad dymek stoi w zarezerwowanym pasie NAD wykresem (nie zasłania słupków) */
+    e.style.bottom = (st.dymekNad ? Math.round((r && r.height > 0 ? r.height : WYS + PODPIS + 5) + 2) : Math.round(Math.max(0, Math.min(dol, maks)))) + "px";
   }
   /** Zaznacz słupek i (słupek poza zakresem albo ten sam drugi raz przy przelacz = true: zdejmij zaznaczenie). */
   function wybierz(box, i, przelacz) {
@@ -138,17 +143,19 @@
   }
 
   /** Rysuje kartę. box: kontener słupków, sumEl: podpis sumy (może być null), dane: gotowy obiekt, tryb: week | month | year,
-      opcje.srednia: linia średniej z pełnych okresów i jej wartość w podpisie. Zwraca liczbę słupków. */
+      opcje.srednia: linia średniej z pełnych okresów i jej wartość w podpisie; opcje.dymekNad: dymek w pasie nad wykresem. Zwraca liczbę słupków. */
   function rysuj(box, sumEl, dane, tryb, opcje) {
     if (!box) return 0;
     var t = LISTY[tryb] ? tryb : "month", buckets = okresy(dane, t);
     var st = STANY.get(box); if (!st) { st = { podpiete: false, dymek: null }; STANY.set(box, st); }
-    st.buckets = buckets; st.tryb = t; st.wybrany = -1; st.srednia = !!(opcje && opcje.srednia);
-    if (box.style) { box.style.position = "relative"; box.style.touchAction = "pan-y"; box.style.cursor = "pointer"; }
+    st.buckets = buckets; st.tryb = t; st.wybrany = -1; st.srednia = !!(opcje && opcje.srednia); st.dymekNad = !!(opcje && opcje.dymekNad);
+    if (box.style) { if (st.dymekNad) box.style.marginTop = NAD + "px"; box.style.position = "relative"; box.style.touchAction = "pan-y"; box.style.cursor = "pointer"; }
     if (typeof box.setAttribute === "function") { box.setAttribute("tabindex", "0"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Kilometry: dotknij słupka, żeby zobaczyć okres i dystans"); }
     maluj(box); podepnij(box, st);
     var ts = st.srednia ? tekstSredniej(t, buckets) : "";
-    if (sumEl) sumEl.textContent = tekstSumy(t, buckets, String(dane && dane.zakresMiesiecy != null ? dane.zakresMiesiecy : "")) + (ts ? " · " + ts : "");
+    /* blizna-556: ze średnią podpis zaczyna się od niej, a suma mówi wprost, że zawiera bieżący, niepełny okres */
+    var zakres = String(dane && dane.zakresMiesiecy != null ? dane.zakresMiesiecy : "");
+    if (sumEl) sumEl.textContent = ts ? ts + " · z bieżącym razem " + razem(buckets) + " km" + (t === "month" && zakres ? " (" + zakres + ")" : "") : tekstSumy(t, buckets, zakres);
     return buckets.length;
   }
 

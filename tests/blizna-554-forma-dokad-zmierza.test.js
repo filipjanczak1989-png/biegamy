@@ -118,7 +118,7 @@ test('(3) podpis predykcji: rekordy z rokiem, dawny wynik i spadek kondycji; kol
   let s = swiat(); await s.F.zaladuj(wejscie(s, forma(50, 50)));
   s.F.predykcje(s.doc, [R5, R10, RPOL]);
   assert.deepEqual(podpis(s), [ZR + '5 km, 10 km (2026), półmaraton (2023). ' + DAWNE('półmaraton (2023)')]);
-  assert.equal(s.$('fz-l-predykcje').textContent, '5 km 21:12 · 10 km 44:12', 'liczba wiersza bez zmian'); assert.equal(s.$('fz-dzial-dokad').hidden, false);
+  assert.equal(s.$('fz-l-predykcje').textContent, 'z rekordu: 10 km 44:12 (2026)', 'blizna-556: wiersz pokazuje najnowszy rekord z rokiem'); assert.equal(s.$('fz-dzial-dokad').hidden, false);
   assert.equal(s.$('fz-c-predykcje').children[0].className, 'fz-notka fz-n-pred', 'podpis na górze rozwinięcia');
   s.F.predykcje(s.doc, [R10]); assert.deepEqual(podpis(s), [ZR + '10 km (2026).'], 'stary podpis znika, nie dokleja się');
   /* reguła: ponad 6 miesięcy od końca roku rekordu */
@@ -130,15 +130,15 @@ test('(3) podpis predykcji: rekordy z rokiem, dawny wynik i spadek kondycji; kol
   for (const zly of [null, undefined, '', 0, -3, 'kiedyś', true]) assert.equal(await wDniu('2026-12-08', zly), ZR + '10 km.', 'rekord bez roku: bez nawiasu i bez dopisku, ' + JSON.stringify(zly));
   /* spadek kondycji o ponad 10 % względem miesiąca temu */
   const zKond = async (ctl, ctl30) => { const x = swiat(); await x.F.zaladuj(wejscie(x, forma(ctl, ctl30))); x.F.predykcje(x.doc, [R10]); return podpis(x)[0]; };
-  assert.equal(await zKond(40, 50), ZR + '10 km (2026). Kondycja jest o 20 % niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.');
-  assert.equal(await zKond(45, 50), ZR + '10 km (2026).', 'równo 10 %: bez dopisku'); assert.equal(await zKond(44.9, 50), ZR + '10 km (2026). Kondycja jest o 10 % niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.');
+  assert.equal(await zKond(40, 50), ZR + '10 km (2026). Kondycja jest o 20% niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.');
+  assert.equal(await zKond(45, 50), ZR + '10 km (2026).', 'równo 10 %: bez dopisku'); assert.equal(await zKond(44.9, 50), ZR + '10 km (2026). Kondycja jest o 10% niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.');
   assert.equal(await zKond(60, 50), ZR + '10 km (2026).'); assert.equal(await zKond(40, null), ZR + '10 km (2026).', 'miesiąc temu kondycji nie było');
   s = swiat(); await s.F.zaladuj(wejscie(s, forma(40, 50))); s.F.predykcje(s.doc, [RPOL]);
-  assert.deepEqual(podpis(s), [ZR + 'półmaraton (2023). ' + DAWNE('półmaraton (2023)') + ' Kondycja jest o 20 % niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.']);
+  assert.deepEqual(podpis(s), [ZR + 'półmaraton (2023). ' + DAWNE('półmaraton (2023)') + ' Kondycja jest o 20% niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.']);
   /* predykcje przyszły PRZED formą: podpis uzupełnia się po wczytaniu */
   s = swiat(); s.F.predykcje(s.doc, [RPOL]); assert.deepEqual(podpis(s), [ZR + 'półmaraton (2023).'], 'bez „dziś” nie oceniamy wieku');
   await s.F.zaladuj(wejscie(s, forma(40, 50)));
-  assert.deepEqual(podpis(s), [ZR + 'półmaraton (2023). ' + DAWNE('półmaraton (2023)') + ' Kondycja jest o 20 % niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.']);
+  assert.deepEqual(podpis(s), [ZR + 'półmaraton (2023). ' + DAWNE('półmaraton (2023)') + ' Kondycja jest o 20% niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.']);
   /* padła forma: zdanie o kondycji znika, wiek rekordu zostaje (dzień znamy z poprzedniego wczytania) */
   s.pamiec.removeItem(s.F.KLUCZ + 'A'); await s.F.zaladuj(wejscie(s, 'blad')); assert.deepEqual(podpis(s), [ZR + 'półmaraton (2023). ' + DAWNE('półmaraton (2023)')]);
   /* brak rekordów: wiersz, podpis i nagłówek znikają */
@@ -155,7 +155,7 @@ test('(4) nagłówek działu tylko nad choć jednym wierszem; strona, rysownik i
   await s.F.zaladuj(wejscie(s, forma(50, 50))); assert.equal(s.$('fz-dzial-dokad').hidden, true);
   /* stałe w jednym miejscu */
   assert.equal(JSON.stringify(s.Z.START), JSON.stringify({ dzis: 'Start dziś.', jutro: 'Start jutro.', za: 'Do startu {D}.', wWierszu: { dzis: 'dziś', jutro: 'jutro', za: 'za {D}' } }));
-  assert.equal(JSON.stringify(s.Z.PREDYKCJE), JSON.stringify({ zrodlo: 'Szacunki liczymy z Twoich rekordów: {L}.', dawne: 'Dawne wyniki: {L}. Szacunki z nich mogą być dziś za szybkie.', kondycja: 'Kondycja jest o {P} % niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.' }));
+  assert.equal(JSON.stringify(s.Z.PREDYKCJE), JSON.stringify({ zrodlo: 'Szacunki liczymy z Twoich rekordów: {L}.', wWierszu: 'z rekordu: ', dawne: 'Dawne wyniki: {L}. Szacunki z nich mogą być dziś za szybkie.', kondycja: 'Kondycja jest o {P}% niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.' }));
   assert.equal(s.Z.PROGI.rekordStaryMies, 6); assert.equal(s.Z.PROGI.spadekPredProc, 10);
   for (const t of ['Do startu {D}', 'Start dziś', 'Dawne wyniki', 'Szacunki liczymy', 'poza zasięgiem', 'rekordStaryMies', 'spadekPredProc']) assert.ok(!MODUL.includes(t), 'zdania i progi tylko w module zdań: ' + t);
   assert.doesNotMatch(MODUL.slice(MODUL.indexOf('function najblizszyStart'), MODUL.indexOf('function startZaDni')), /Date\.now|new Date\(\)/, 'dzień bierze się z odpowiedzi bazy');

@@ -29,7 +29,7 @@ test('(1) kafle: polskie znaki, słownik forma, kondycja, zmęczenie; „wypocz�
   const kafle = wytnij(RYSOWNIK, '// CTL tile', '// Strefa interpretacji');
   for (const t of napisy(kafle)) { assert.doesNotMatch(t, BEZ_OGONKOW, 'bez polskich znaków: ' + t); assert.doesNotMatch(t, /\bbaz[aęy]\b|obciążeni|świeżs|TSB|CTL|ATL/, 'poza słownikiem: ' + t); }
   for (const t of ["'kondycja mocno rośnie'", "'kondycja niższa niż miesiąc temu'", "'kondycja bez zmian'", "'dużo większe zmęczenie'", "'dużo mniejsze zmęczenie niż miesiąc temu'", "'zmęczenie bez zmian'"]) assert.equal(kafle.split(t).length, 2, t);
-  assert.equal(kafle.split("'% do miesiąca temu'").length, 3, 'kondycja i zmęczenie');
+  assert.equal(kafle.split("'% w miesiąc'").length, 3, 'kondycja i zmęczenie');
   assert.match(kafle, /ctlLabelEl\.textContent = ctlTrend > 5 \? 'rośnie' : ctlTrend < -5 \? 'spada' : 'bez zmian';/);
   assert.match(kafle, /atlLabelEl\.textContent = lastAtl > lastCtl \* 1\.2 \? 'wysokie' : lastAtl < lastCtl \* 0\.7 \? 'niskie' : 'typowe';/, 'zmęczenie jest wysokie albo niskie, nie „wypoczęte”');
   assert.doesNotMatch(kafle, /wypoczęt/);
@@ -85,5 +85,5 @@ test('(4) wiersz „Forma teraz”: nazwa stanu z progów modułu zdań; bez mod
   assert.equal(STRONA.split('<script src="js/forma-zdanie.mjs"></script><script src="js/forma-zakladka.mjs"></script>').length, 2); assert.equal(STRONA.split('js/forma-zdanie.mjs').length, 2);
   const sw = czytaj('sw.js'); assert.equal(sw.split("\n  '/js/forma-zdanie.mjs',").length, 2); assert.ok(sw.indexOf("'/js/forma-zdanie.mjs'") < sw.indexOf("'/js/forma-zakladka.mjs'"));
   assert.equal(SEKCJA.split('data-fz-nazwa="kalendarz"').length, 2); assert.doesNotMatch(SEKCJA, /data-fz-nazwa="mapa"/);
-  assert.deepEqual([...SEKCJA.matchAll(/data-fz-nazwa="([^"]+)"/g)].map((m) => m[1]), ['kalendarz', 'zegarek', 'tętno', 'kalorie', 'rodzaje']);
+  assert.deepEqual([...SEKCJA.matchAll(/data-fz-nazwa="([^"]+)"/g)].map((m) => m[1]), ['kalendarz', 'zegarek', 'tętno', 'sygnały', 'baza tlenowa', 'kalorie', 'rodzaje']);
 });

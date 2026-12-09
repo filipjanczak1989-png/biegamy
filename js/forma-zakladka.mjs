@@ -58,20 +58,22 @@
     var nb = w.najdluzszy_bieg, nbKm = pole(nb, "km"), nbD = data(nb && nb.data), nbCz = pole(nb, "czas_s");
     if (nbKm !== null && nbKm > 0) {
       rek.push({ n: km(nbKm), j: "km", et: "najdłuższy bieg", pod: [nbD ? nbD.getUTCDate() + " " + MIES[nbD.getUTCMonth()] + " " + nbD.getUTCFullYear() : "", nbCz !== null && nbCz > 0 ? czas(nbCz) : ""].filter(Boolean).join(" · ") });
-      skrot.push("najdłuższy bieg " + km(nbKm) + " km");
+      skrot.push(km(nbKm) + " km");
     }
     var seria = liczba(w.seria_tygodni), TYG = ["tydzień", "tygodnie", "tygodni"];
     if (seria !== null && seria >= SERIA_MIN) {
-      seria = Math.round(seria); rek.push({ n: String(seria), j: odmiana(seria, TYG), et: "seria z rzędu", pod: "tygodnie z biegiem" }); skrot.push("seria " + seria + " " + odmiana(seria, TYG));
+      seria = Math.round(seria); rek.push({ n: String(seria), j: odmiana(seria, TYG), et: "seria z rzędu", pod: "tygodnie z biegiem" }); skrot.push("seria " + seria + " tyg.");
     }
+    /* blizna-556: wiersz zwinięty w jednej linii („49,4 km · seria 37 tyg.”); sam najdłuższy bieg, bez serii, zostaje podpisany */
+    if (skrot.length === 1 && nbKm !== null && nbKm > 0) skrot[0] = "najdłuższy bieg " + skrot[0];
     var najlepszy = function (lista) {
       var b = null, ile = 0, l = Array.isArray(lista) ? lista : [];
       l.forEach(function (o) { var k = pole(o, "km"), od = data(o && o.od); if (k === null || k <= 0 || !od) return; ile++; if (!b || k >= b.km) b = { km: k, od: od }; });
       return b && ile >= OKRESY_REKORDU ? { km: b.km, od: b.od, z: l.length } : null;
     };
     var nt = najlepszy(w.tygodnie), nm = najlepszy(w.miesiace);
-    if (nt) rek.push({ n: km(nt.km), j: "km", et: "najlepszy tydzień", pod: okresTygodnia(nt.od, true) + " · z " + nt.z + " tyg." });
-    if (nm) rek.push({ n: km(nm.km), j: "km", et: "najlepszy miesiąc", pod: MIES[nm.od.getUTCMonth()] + " " + nm.od.getUTCFullYear() + " · z " + nm.z + " mies." });
+    if (nt) rek.push({ n: km(nt.km), j: "km", et: "najlepszy tydzień", pod: okresTygodnia(nt.od, true) + " · z ostatnich " + nt.z + " tyg." });
+    if (nm) rek.push({ n: km(nm.km), j: "km", et: "najlepszy miesiąc", pod: MIES[nm.od.getUTCMonth()] + " " + nm.od.getUTCFullYear() + " · z ostatnich " + nm.z + " mies." });
     /* blizna-550: konto z krótką historią nie dostaje rzędu pustych słupków. Lista zaczyna się od pierwszego okresu z jakimkolwiek treningiem,
        ale zostaje co najmniej MIN_SLUPKOW ostatnich pozycji; okresy bez treningu PO pierwszym treningu zostają (przerwa to informacja).
        Pozycje dopełniające, sprzed pierwszego treningu, niosą przed: true i karta nie bierze ich do średniej. */
@@ -133,7 +135,7 @@
       podProgiem: podProgiem,
       zdanieProgu: podProgiem ? "Formę pokażemy po " + PROG_FORMY + " treningach z ostatnich 90 dni. " + (logow ? "Masz " + logow + ", brakuje " : "Brakuje ") + brakuje + "." : "",
       forma: podProgiem ? "za mało danych" : (jest(f.tsb) ? (strefa ? String(strefa(Math.round(f.tsb))).toLowerCase() + " · " : "") + "forma " + zeZnakiem(f.tsb) : ""),
-      trend: podProgiem ? "" : (f.wykres === false ? "bez internetu" : (jest(f.ctl) ? "kondycja " + (jest(f.ctl30) && f.ctl30 > 0 ? Math.round(f.ctl30) + " → " : "") + Math.round(f.ctl) : "")),
+      trend: podProgiem ? "" : (f.wykres === false ? "bez internetu" : (jest(f.ctl) ? "kondycja " + (jest(f.ctlStart) && f.ctlStart > 0 ? Math.round(f.ctlStart) + " → " : "") + Math.round(f.ctl) : "")),
       obciazenie: !n ? "" : ost === null ? "w toku: " + biez + " pkt" : (oc ? oc.slowo + " · " : "ostatni tydzień ") + ost + " pkt",
       obcZdanie: zd.join(" "),
       bezCzasu: liczba(f.bezCzasu) || 0,
@@ -154,7 +156,7 @@
     try {
       var bez = {}; Object.keys(w).forEach(function (k) { if (k !== "prywatne") bez[k] = w[k]; });
       pamiec.setItem(KLUCZ + id, JSON.stringify({ kiedy: new Date(teraz === undefined ? Date.now() : teraz).toISOString(), w: bez,
-        f: f && !f.blad ? { ctl: f.ctl, atl: f.atl, tsb: f.tsb, ctl30: f.ctl30, logow: f.logow, bezCzasu: f.bezCzasu,
+        f: f && !f.blad ? { ctl: f.ctl, atl: f.atl, tsb: f.tsb, ctl30: f.ctl30, ctlStart: f.ctlStart, logow: f.logow, bezCzasu: f.bezCzasu,
           tygodnie: (f.tygodnie || []).map(function (b) { return { trimp: b && b.trimp }; }) } : null }));
     } catch (e) {}
   }
@@ -228,10 +230,12 @@
     });
     return naj;
   }
-  /* Nagłówek działu „Dokąd to zmierza” widać tylko wtedy, gdy jest pod nim choć jeden wiersz (start albo predykcje). */
+  /* Nagłówek działu „Dokąd to zmierza” widać tylko wtedy, gdy jest pod nim choć jeden wiersz (start albo przewidywane czasy);
+     razem z nim kreska, która zamyka dział przed wierszami „Więcej” i „Porównaj ze znajomym” (blizna-556). */
   function dzial(doc) {
     var e = doc.getElementById("fz-dzial-dokad"), s = wiersz(doc, "start"), p = wiersz(doc, "predykcje");
-    ukryj(e, !((s && !s.hidden) || (p && !p.hidden)));
+    var widac = !!((s && !s.hidden) || (p && !p.hidden));
+    ukryj(e, !widac); ukryj(doc.getElementById("fz-dzial-koniec"), !widac);
   }
   /* Wiersz „Do startu” (blizna-554): tylko z celem w przyszłości. W wierszu liczba dni i nazwa, w rozwinięciu nazwa, data i zdanie. */
   function rysujStart(doc, opisy, dzis) {
@@ -253,6 +257,19 @@
     return naj;
   }
   function styl(e, k, v) { if (e && e.style) e.style[k] = v; }
+  /* Pasek trzech stref ze znacznikiem: szerokości i położenie z progów modułu zdań (Z.pasek). */
+  function pasek3(doc, forma, stan, podpisy) {
+    var p = g.BM_FORMA_ZDANIE.pasek(forma), ps = el(doc, "div", "fz-pasek3" + (podpisy ? "" : " fz-pasek3-maly")), tor = el(doc, "div", "fz-pasek3-tor"), klucze = ["zmeczony", "rytm", "swiezy"];
+    p.strefy.forEach(function (s, i) { var seg = el(doc, "i", "fz-s-" + klucze[i] + (klucze[i] === stan ? " fz-s-on" : "")); styl(seg, "width", s + "%"); tor.appendChild(seg); });
+    var zn = el(doc, "b", "fz-pasek3-zn"); styl(zn, "left", Math.max(1, Math.min(99, p.znacznik)) + "%"); tor.appendChild(zn);
+    ps.appendChild(tor);
+    if (podpisy) {
+      var pod = el(doc, "div", "fz-pasek3-pod");
+      p.nazwy.forEach(function (n, i) { var e = el(doc, "span", klucze[i] === stan ? "fz-s-on" : "", n); styl(e, "width", p.strefy[i] + "%"); pod.appendChild(e); });
+      ps.appendChild(pod);
+    }
+    return ps;
+  }
   /* blizna-548: karta formy na górze zakładki. Etykieta stanu, JEDNO zdanie, „Dziś w planie” (konto z trenerem) i pasek trzech stref ze znacznikiem.
      Brzmienia i progi: js/forma-zdanie.mjs. Pod progiem danych licznik treningów zamiast paska. ff = wynik rysownika formy, k = kontekst konta, dzis = dzień z bazy. */
   function rysujKarteFormy(doc, ff, k, dzis) {
@@ -273,13 +290,10 @@
     }
     karta.appendChild(el(doc, "div", "fz-zdanie", z.zdanie));
     if (z.plan) karta.appendChild(el(doc, "div", "fz-plan", z.plan));
-    if (z.stan) {
-      var p = Z.pasek(forma), ps = el(doc, "div", "fz-pasek3"), tor = el(doc, "div", "fz-pasek3-tor"), pod = el(doc, "div", "fz-pasek3-pod"), klucze = ["zmeczony", "rytm", "swiezy"];
-      p.strefy.forEach(function (s, i) { var seg = el(doc, "i", "fz-s-" + klucze[i] + (klucze[i] === z.stan ? " fz-s-on" : "")); styl(seg, "width", s + "%"); tor.appendChild(seg); });
-      var zn = el(doc, "b", "fz-pasek3-zn"); styl(zn, "left", Math.max(1, Math.min(99, p.znacznik)) + "%"); tor.appendChild(zn);
-      p.nazwy.forEach(function (n, i) { var e = el(doc, "span", klucze[i] === z.stan ? "fz-s-on" : "", n); styl(e, "width", p.strefy[i] + "%"); pod.appendChild(e); });
-      ps.appendChild(tor); ps.appendChild(pod); karta.appendChild(ps);
-    }
+    if (z.stan) karta.appendChild(pasek3(doc, forma, z.stan, true));
+    /* blizna-556: kafel „Forma” w rozwinięciu ma ten sam pasek i te same progi co karta (bez podpisów stref: nie mieszczą się w kaflu) */
+    var kp = doc.getElementById("fz-kafel-pasek");
+    if (kp) { czysc(kp); if (z.stan) kp.appendChild(pasek3(doc, forma, z.stan, false)); }
     box.appendChild(karta); ukryj(box, false);
     return z;
   }
@@ -334,7 +348,7 @@
   function sprzatnijWiecej(doc) {
     var c = doc.getElementById("fz-c-wiecej"); if (!c) return [];
     [].slice.call(c.children).forEach(function (b) { if (b.getAttribute("data-fz-gdy-dane") !== null && b.style.display === "none") c.removeChild(b); });
-    var nazwy = [].map.call(c.children, function (b) { return b.getAttribute("data-fz-nazwa"); }).filter(Boolean);
+    var nazwy = [].map.call(c.children, function (b) { return b.getAttribute("data-fz-pusty") === null ? b.getAttribute("data-fz-nazwa") : null; }).filter(Boolean);
     liczbaWiersza(doc, "wiecej", nazwy.join(", "));
     return nazwy;
   }
@@ -355,7 +369,6 @@
       n.appendChild(trzy);
     } : null);
     var Z = g.BM_FORMA_ZDANIE;
-    notka(doc, "forma", "fz-n-kadencja", Z && !wm.podProgiem && !o.zeStanu && liczba(o.kadencja) !== null ? function (n) { n.textContent = Z.KADENCJA.replace("{K}", String(Math.round(o.kadencja))); } : null);
     notka(doc, "forma", "fz-n-szacunek", Z && !wm.podProgiem ? function (n) { n.textContent = Z.DOPISEK; } : null);
     var bezWykresu = !!o.zeStanu || o.wykres === false;
     ukryj(doc.getElementById("fz-trend-wykres"), bezWykresu);
@@ -380,7 +393,7 @@
       var b = doc.getElementById(p[1]); if (!b) return; var on = p[0] === trybKm;
       b.style.background = on ? "var(--accent)" : "transparent"; b.style.color = on ? "#fff" : "rgba(255,255,255,0.5)"; b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true });
+    g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true, dymekNad: true });
   }
 
   var bieg = 0;
@@ -451,7 +464,7 @@
         ostDzis = (w && w.dzis) || (o.teraz !== undefined ? dzienWaw(o.teraz) : null);   /* bez własnego zegara: zapas tylko z czasu podanego przez stronę */
         ostKond = g.BM_FORMA_ZDANIE ? g.BM_FORMA_ZDANIE.zmianaProc(ff.ctl, ff.ctl30) : null;
         rysujStart(doc, ff.startyOpis, ostDzis); podpisPredykcji(doc);
-        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, planDni: ff.planDni, kadencja: ff.kadencja, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
+        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, planDni: ff.planDni, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
         if (!zeStanu) {
           sprzatnijWiecej(doc);
           if (ff.zegarek && ff.zegarek.then) ff.zegarek.then(function () { if (moj === bieg) sprzatnijWiecej(doc); });
@@ -466,12 +479,15 @@
     });
   }
 
-  /* Wiersz „Predykcje”: liczba w wierszu to rekordy, z których liczy karta; bez rekordów wiersza nie ma. */
+  /* Wiersz „Przewidywane czasy”: w wierszu rekordy, z których liczy karta („z rekordu: maraton 2:27:00 (2023)”, jeden, najnowszy); bez rekordów wiersza nie ma. */
   function predykcje(doc, rekordy) {
     var w = wiersz(doc, "predykcje"); if (!w) return;
     var jest = Array.isArray(rekordy) && rekordy.length > 0;
     ukryj(w, !jest);
-    liczbaWiersza(doc, "predykcje", jest ? rekordy.slice(0, 2).map(function (r) { return String(r.n).toLowerCase() + " " + r.czas; }).join(" · ") : "");
+    var Zp = g.BM_FORMA_ZDANIE, rokW = function (r) { var x = liczba(r && r.rok); return x !== null && x > 0 ? " (" + Math.round(x) + ")" : ""; };
+    /* jeden rekord w wierszu (więcej nie mieści się na telefonie): najnowszy, przy tym samym roku albo bez lat ostatni z listy, czyli najdłuższy dystans; wszystkie wymienia podpis w rozwinięciu */
+    var naj = null; if (jest) rekordy.forEach(function (r) { var x = liczba(r && r.rok) || 0; if (naj === null || x >= (liczba(naj.rok) || 0)) naj = r; });
+    liczbaWiersza(doc, "predykcje", naj ? (Zp ? Zp.PREDYKCJE.wWierszu : "") + String(naj.n).toLowerCase() + " " + naj.czas + rokW(naj) : "");
     ostRekordy = jest ? rekordy : null; podpisPredykcji(doc); dzial(doc);
   }
   /* blizna-554: podpis mówi, z których rekordów są szacunki i z którego roku; dawny wynik (reguła w module zdań) i spadek kondycji dostają osobne zdanie.

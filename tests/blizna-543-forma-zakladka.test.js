@@ -95,7 +95,7 @@ function odpowiedz(zm) {
   Object.defineProperty(w, 'prywatne', { enumerable: true, get() { throw new Error('zakładka czyta pole prywatne'); } });
   return w;
 }
-const forma = (zm) => Object.assign({ ctl: 52.4, atl: 58.1, tsb: -5.7, ctl30: 44.2, logow: 40, bezCzasu: 0, bezCzasuId: null, wykres: true,
+const forma = (zm) => Object.assign({ ctl: 52.4, atl: 58.1, tsb: -5.7, ctl30: 44.2, ctlStart: 38.6, logow: 40, bezCzasu: 0, bezCzasuId: null, wykres: true,
   tygodnie: [410, 455, 300, 520, 560, 380, 540, 210].map((trimp) => ({ trimp })), zegarek: Promise.resolve() }, zm || {});
 const strefa = (tsb) => (tsb >= 15 ? 'Wypoczęty' : tsb >= 5 ? 'Optimum' : tsb >= -10 ? 'Neutralna' : 'Obciążenie');
 function wejscie(s, stat, f, wiecej) {
@@ -160,9 +160,9 @@ test('(3) karta Kilometry: 12 ostatnich tygodni, 12 miesięcy i lata z bazy; rok
 test('(4) wiersze: gotowa liczba z wyniku formy; próg 5 treningów i zdanie, ile brakuje; zdanie o wpisach bez czasu', () => {
   const s = swiat(), W = (f) => s.F.wiersze(f, strefa);
   const w = W(forma());
-  assert.equal(w.podProgiem, false); assert.equal(w.forma, 'neutralna · forma −6'); assert.equal(w.trend, 'kondycja 44 → 52'); assert.equal(w.obciazenie, 'ostatni tydzień 540 pkt');
+  assert.equal(w.podProgiem, false); assert.equal(w.forma, 'neutralna · forma −6'); assert.equal(w.trend, 'kondycja 39 → 52'); assert.equal(w.obciazenie, 'ostatni tydzień 540 pkt');
   assert.deepEqual(goly(w.liczby), { forma: '−6', kondycja: '52', zmeczenie: '58' }); assert.equal(w.zdanieProgu, ''); assert.equal(w.zdanieBezCzasu, '');
-  assert.equal(W(forma({ tsb: 12.2 })).forma, 'optimum · forma +12'); assert.equal(W(forma({ tsb: 0.2 })).forma, 'neutralna · forma 0'); assert.equal(W(forma({ ctl30: 0 })).trend, 'kondycja 52');
+  assert.equal(W(forma({ tsb: 12.2 })).forma, 'optimum · forma +12'); assert.equal(W(forma({ tsb: 0.2 })).forma, 'neutralna · forma 0'); assert.equal(W(forma({ ctlStart: 0 })).trend, 'kondycja 52'); assert.equal(W(forma({ ctlStart: undefined })).trend, 'kondycja 52', 'blizna-556: wiersz pokazuje kondycję z początku okna, nie sprzed miesiąca');
   assert.equal(W(forma({ wykres: false })).trend, 'bez internetu'); assert.equal(W(forma({ tygodnie: [] })).obciazenie, ''); assert.equal(s.F.wiersze(forma()).forma, 'forma −6', 'bez funkcji strefy sama liczba z podpisem');
   assert.equal(s.F.PROG_FORMY, 5);
   const p4 = W(forma({ logow: 4 })), p5 = W(forma({ logow: 5 })), p0 = W(forma({ logow: 0 })), p3 = W(forma({ logow: 3 }));
@@ -184,14 +184,14 @@ test('(5) wczytanie: jedno zapytanie do funkcji bazy, pierwszy ekran, karta km, 
   const gora = s.$('fz-gora').textContent;
   assert.equal(gora, 'Ten tydzień · 7–13 grudnia18,2 km2 biegi · 1 h 42 minpoprzedni tydzień: 46,4 km+ 1 inna aktywność64,3 kmgrudzień101 kmlistopad2105 kmrok 2026od początku: 3945 km');
   assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(s.klasa('fz-brak').length, 0); assert.equal(s.rysunki.length, 1); assert.equal(s.rysunki[0].tryb, 'week'); assert.equal(s.rysunki[0].dane.tygodnie.length, 12);
-  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'ostatni tydzień 540 pkt');
+  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 39 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'ostatni tydzień 540 pkt');
   assert.deepEqual(s.otwarte(), ['forma']); assert.equal(s.$('fz-c-forma').hidden, false); assert.equal(s.$('fz-forma-kafle').hidden, false);
   assert.equal(s.$('fz-pasek').hidden, true); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-reszta').hidden, false);
   assert.equal(zapis.poFormie, 1); assert.equal(zapis.predykcje, 1);
   assert.equal(s.klasa('fz-n-prog').length + s.klasa('fz-n-czas').length + s.klasa('fz-n-stan').length + s.klasa('fz-n-siec').length, 0);
   const stan = JSON.parse(s.pamiecDane['bm_forma_stan_konto']);
   assert.equal(stan.kiedy, '2026-12-08T06:40:00.000Z'); assert.equal(stan.w.tydzien.km, 18.24); assert.equal('prywatne' in stan.w, false, 'pole prywatne nie trafia do pamięci telefonu');
-  assert.deepEqual(stan.f, { ctl: 52.4, atl: 58.1, tsb: -5.7, ctl30: 44.2, logow: 40, bezCzasu: 0, tygodnie: [410, 455, 300, 520, 560, 380, 540, 210].map((trimp) => ({ trimp })) });
+  assert.deepEqual(stan.f, { ctl: 52.4, atl: 58.1, tsb: -5.7, ctl30: 44.2, ctlStart: 38.6, logow: 40, bezCzasu: 0, tygodnie: [410, 455, 300, 520, 560, 380, 540, 210].map((trimp) => ({ trimp })) });
   /* null w polu na ekranie: „brak danych” z osobną klasą, bez jednostki */
   const sb = swiat(); await sb.F.zaladuj(wejscie(sb, odpowiedz({ tydzien: okres('2026-12-07', null, null, 0), rok: okres('2026-01-01', null, 0, 0) }), forma()).o);
   assert.equal(sb.klasa('fz-duza')[0].textContent, 'brak danych'); assert.equal(sb.klasa('fz-brak').length, 2); assert.equal(sb.klasa('fz-bok')[0].textContent, 'poprzedni tydzień: 46,4 km'); assert.equal(sb.klasa('fz-bok')[0].children.length, 1);
@@ -345,7 +345,7 @@ test('(12) odpowiedź, która wraca po nowszym wejściu, niczego nie rysuje; wie
   pusc(); assert.equal(await p1, 'nieaktualne'); assert.match(s.$('fz-gora').textContent, /18,2 km/); assert.doesNotMatch(s.$('fz-gora').textContent, /99/); assert.equal(wolne.zapis.poFormie, 0);
   assert.equal(s.$('fz-w-predykcje').hidden, true);
   s.F.predykcje(s.doc, [{ n: '5 km', czas: '23:35' }, { n: 'Półmaraton', czas: '1:48:29' }, { n: 'Maraton', czas: '3:50:00' }]);
-  assert.equal(s.$('fz-w-predykcje').hidden, false); assert.equal(s.$('fz-l-predykcje').textContent, '5 km 23:35 · półmaraton 1:48:29', 'dwa pierwsze rekordy');
+  assert.equal(s.$('fz-w-predykcje').hidden, false); assert.equal(s.$('fz-l-predykcje').textContent, 'maraton 3:50:00', 'blizna-556: jeden rekord (bez lat ostatni z listy); tu bez modułu zdań, więc bez „z rekordu:”');
   s.F.predykcje(s.doc, []); assert.equal(s.$('fz-w-predykcje').hidden, true); assert.equal(s.$('fz-l-predykcje').textContent, '');
   s.F.predykcje(s.doc, [{ n: '10 km', czas: '49:10' }]); assert.equal(s.$('fz-l-predykcje').textContent, '10 km 49:10');
   s.F.predykcje(s.doc, null); assert.equal(s.$('fz-w-predykcje').hidden, true);
@@ -383,7 +383,7 @@ test('(14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęt
   const a = STRONA.indexOf('<div id="section-forma"'), sek = STRONA.slice(a, STRONA.indexOf('(function resolveDataIc(){', a));
   for (const martwe of ['forma-dial-', 'pulsGrad', 'pulsGlow', 'Puls formy', 'FORMA-PREMIUM-PULS', 'FORMA-PREMIUM-DIAL']) assert.ok(!sek.includes(martwe), 'zostało: ' + martwe);
   const nazwy = [...sek.matchAll(/<div class="fz-w" id="fz-w-([a-z]+)"(?: hidden)?><button type="button" class="fz-wn" id="fz-n-\1" aria-expanded="false" aria-controls="fz-c-\1"><b>([^<]+)<\/b><em id="fz-l-\1"><\/em><i aria-hidden="true"><\/i><\/button><div class="fz-wc" id="fz-c-\1" hidden>/g)].map((m) => m[1] + ':' + m[2]);
-  assert.deepEqual(nazwy, ['forma:Forma teraz', 'trend:Trend 90 dni', 'obciazenie:Obciążenie', 'rekordy:Twoje rekordy', 'start:Do startu', 'predykcje:Predykcje', 'wiecej:Więcej', 'porownaj:Porównaj ze znajomym']);
+  assert.deepEqual(nazwy, ['forma:Forma teraz', 'trend:Trend 90 dni', 'obciazenie:Obciążenie', 'rekordy:Twoje rekordy', 'start:Do startu', 'predykcje:Przewidywane czasy', 'wiecej:Więcej', 'porownaj:Porównaj ze znajomym']);
   assert.match(sek, /\.fz-wn b\{[^}]*white-space:nowrap;/, 'nazwy wierszy się nie zawijają'); assert.match(sek, /\.fz-wn\{[^}]*min-height:52px;/); assert.match(sek, /#section-forma \[hidden\]\{display:none !important;\}/);
   assert.match(sek, /\.fz-przycisk\{min-height:44px;/); assert.match(sek, /\.fz-odnosnik\{[^}]*min-height:44px;/);
   const kol = ['id="fz-pasek" hidden', 'id="fz-forma-karta" hidden', 'id="fz-gora"', 'id="fz-reszta"', 'id="forma-km-longterm-card"', 'id="fz-lista"', 'id="fz-lista-blad" hidden', 'id="fz-w-forma"', 'id="fz-forma-kafle"', 'id="forma-tsb-tile"', 'id="fz-w-trend"', 'id="fz-trend-wykres"', 'id="forma-chart"',

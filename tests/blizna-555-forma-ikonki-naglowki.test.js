@@ -36,14 +36,14 @@ test('(1) ikonki „i”: jedna klasa, jeden kolor, widoczna litera; żadna nie 
   const lit = /(^|;)font:700 (\d+)px\/1 'DM Mono',monospace(;|$)/.exec(r); assert.ok(lit, 'krój litery'); assert.ok(Number(lit[2]) >= 12, 'litera co najmniej 12 px');
   assert.ok(!/var\(--accent|#[0-9a-f]{6}/i.test(r), 'kolor nie zależy od kafla ani od motywu');
   for (const w of ['fz-i-rog', 'fz-i-obok']) assert.ok(!/color|background|border|font/.test(regula(w)), w + ' ustawia tylko położenie');
-  assert.match(regula('fz-i-rog'), /^position:absolute;top:6px;right:6px;z-index:2;$/); assert.match(regula('fz-i-obok'), /^vertical-align:middle;margin-left:6px;$/);
+  assert.match(regula('fz-i-rog'), /^position:absolute;top:36px;right:6px;z-index:2;$/, 'blizna-556: ikonka obok liczby, nie na tytule kafla'); assert.match(regula('fz-i-obok'), /^vertical-align:middle;margin-left:6px;$/);
   /* każda ikonka ma podpowiedź pytaniem, słowami ze słownika */
   assert.deepEqual(p.map((b) => /title="([^"]*)"/.exec(b)[1]), ['Co to forma?', 'Co to kondycja?', 'Co to zmęczenie?', 'Co to forma?', 'Co to obciążenie?', 'Co to obciążenie tygodnia?', 'Co to kalendarz aktywności?', 'Skąd kalorie?', 'Po co różne rodzaje treningów?']);
 });
 
 test('(2) nagłówki kart: jeden styl; karta nazywa się tak, jak zapowiada ją wiersz „Więcej”', () => {
   const STYL = "font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;";
-  const naglowki = ['Trend · 90 dni', 'Obciążenie tygodnia (8 ostatnich)', '🔮 Predykcje czasów', 'Porównaj formę', 'Kalendarz (13 tygodni)', '🔥 Kalorie (8 ostatnich)', '🥧 Rodzaje treningów (7 dni)'];
+  const naglowki = ['Trend · 90 dni', 'Obciążenie tygodnia (8 ostatnich)', 'Przewidywane czasy</div>', 'Porównaj formę', 'Kalendarz (13 tygodni)', '🔥 Kalorie (8 ostatnich)', '🥧 Rodzaje treningów (7 dni)'];
   for (const n of naglowki) {
     const i = SEKCJA.indexOf(n); assert.ok(i > 0, 'nagłówek: ' + n); assert.equal(SEKCJA.split(n).length, 2, n + ' raz');
     const div = SEKCJA.lastIndexOf('<div style="', i), styl = SEKCJA.slice(div, SEKCJA.indexOf('">', div));
@@ -56,5 +56,5 @@ test('(2) nagłówki kart: jeden styl; karta nazywa się tak, jak zapowiada ją 
     assert.ok(dalej.includes(naglowek), 'karta „' + nazwa + '” ma nagłówek „' + naglowek + '”'); assert.ok(naglowek.toLowerCase().includes(nazwa));
   }
   for (const stare of ['Aktywność (13 tygodni)', 'Typy treningów (7 dni)', 'miks typów', 'z Twoich życiówek']) assert.ok(!SEKCJA.includes(stare), 'stary napis: ' + stare);
-  assert.equal(SEKCJA.split('Szacunek z Twoich rekordów, nie z bieżącej formy: mówi, co wynika z rekordu, nie co zrobisz dziś.</div>').length, 2);
+  assert.ok(!SEKCJA.includes('Szacunek z Twoich rekordów, nie z bieżącej formy'), 'blizna-556: jedno wyjaśnienie (podpis na górze rozwinięcia), drobny druk pod tabelą zdjęty');
 });

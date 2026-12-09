@@ -45,12 +45,13 @@ test('(1) średnia: z pełnych okresów, bez bieżącego; poniżej dwóch pełny
   /* okresy dopełniające krótką historię (sprzed pierwszego treningu) nie zaniżają średniej */
   const zPrzed = (przed, km) => okresy(Array(przed).fill(0).concat(km)).map((o, i) => (i < przed ? { ...o, przed: true } : o));
   assert.equal(K.srednia(zPrzed(2, [5, 12])), null, 'jeden pełny tydzień od pierwszego treningu: średniej nie ma'); assert.equal(K.srednia(zPrzed(1, [10, 20, 99])), 15); assert.equal(K.srednia(zPrzed(4, [])), null);
-  assert.equal(K.tekstSredniej('week', zPrzed(2, [5, 12])), ''); assert.equal(K.tekstSredniej('week', zPrzed(1, [10, 0, 99])), 'średnio 5 km na tydzień (bez bieżącego)', 'przerwa po pierwszym treningu liczy się jako zero');
-  assert.equal(K.tekstSredniej('week', okresy([30, 42, 5])), 'średnio 36 km na tydzień (bez bieżącego)');
-  assert.equal(K.tekstSredniej('month', okresy([120.4, 131, 5])), 'średnio 126 km na miesiąc (bez bieżącego)');
-  assert.equal(K.tekstSredniej('year', okresy([1500, 2105, 300])), 'średnio ' + (1803).toLocaleString('pl-PL') + ' km na rok (bez bieżącego)');
-  assert.equal(K.tekstSredniej('week', okresy([5, 4.5, 5, 30])), 'średnio 4,8 km na tydzień (bez bieżącego)', 'poniżej 10 km jedno miejsce po przecinku');
-  assert.equal(K.tekstSredniej('week', okresy([9, 11, 30])), 'średnio 10 km na tydzień (bez bieżącego)'); assert.equal(K.tekstSredniej('week', okresy([0, 0, 30])), 'średnio 0 km na tydzień (bez bieżącego)');
+  assert.equal(K.tekstSredniej('week', zPrzed(2, [5, 12])), ''); assert.equal(K.tekstSredniej('week', zPrzed(1, [10, 0, 99])), 'Średnio 5 km na tydzień (2 pełne tygodnie)', 'przerwa po pierwszym treningu liczy się jako zero');
+  assert.equal(K.tekstSredniej('week', okresy([30, 42, 5])), 'Średnio 36 km na tydzień (2 pełne tygodnie)');
+  assert.equal(K.tekstSredniej('month', okresy([120.4, 131, 5])), 'Średnio 126 km na miesiąc (2 pełne miesiące)');
+  assert.equal(K.tekstSredniej('year', okresy([1500, 2105, 300])), 'Średnio ' + (1803).toLocaleString('pl-PL') + ' km na rok (2 pełne lata)');
+  assert.equal(K.tekstSredniej('week', okresy([10, 20, 30, 40, 50, 7])), 'Średnio 30 km na tydzień (5 pełnych tygodni)'); assert.equal(K.tekstSredniej('month', okresy(Array(12).fill(10))), 'Średnio 10 km na miesiąc (11 pełnych miesięcy)'); assert.equal(K.tekstSredniej('year', okresy([1, 1, 1, 1, 1, 1])), 'Średnio 1 km na rok (5 pełnych lat)');
+  assert.equal(K.tekstSredniej('week', okresy([5, 4.5, 5, 30])), 'Średnio 4,8 km na tydzień (3 pełne tygodnie)', 'poniżej 10 km jedno miejsce po przecinku');
+  assert.equal(K.tekstSredniej('week', okresy([9, 11, 30])), 'Średnio 10 km na tydzień (2 pełne tygodnie)'); assert.equal(K.tekstSredniej('week', okresy([0, 0, 30])), 'Średnio 0 km na tydzień (2 pełne tygodnie)');
   assert.equal(K.tekstSredniej('week', okresy([40, 7])), ''); assert.equal(K.tekstSredniej('week', []), '');
 });
 
@@ -61,7 +62,7 @@ test('(2) linia średniej: bez etykiety, na wysokości słupka o tej wartości; 
   assert.equal(l.textContent, '', 'linia nie ma etykiety na wykresie'); assert.equal(l.attrs['aria-hidden'], 'true');
   assert.equal(dol(l), PODPIS + Math.round(WYS * 50 / 80), 'średnia 50 km przy najwyższym słupku 80 km'); assert.match(l.style.cssText, /position:absolute;left:0;right:0;/); assert.match(l.style.cssText, /pointer-events:none;/, 'linia nie zabiera dotyku słupkom');
   assert.match(l.style.cssText, /border-top:1px dashed/);
-  assert.equal(s.textContent, 'Suma 5 tygodni: 210 km · średnio 50 km na tydzień (bez bieżącego)');
+  assert.equal(s.textContent, 'Średnio 50 km na tydzień (4 pełne tygodnie) · z bieżącym razem 210 km');
   assert.ok(!b.innerHTML.includes('średni'), 'w słupkach nie ma napisu o średniej');
   /* dotknięcie słupka przerysowuje wykres: linia zostaje, jedna */
   K.wybierz(b, 1, false); assert.equal(linie(b).length, 1); assert.equal(dol(linie(b)[0]), PODPIS + Math.round(WYS * 50 / 80)); K.wybierz(b, -1, false); assert.equal(linie(b).length, 1);
@@ -71,13 +72,13 @@ test('(2) linia średniej: bez etykiety, na wysokości słupka o tej wartości; 
   /* krótka historia (zrzut konta z dwoma tygodniami, 9.12): dopełnienie sprzed pierwszego treningu nie daje ani linii, ani średniej w podpisie */
   const kr = (przed, kmy) => ({ tygodnie: okresy(Array(przed).fill(0).concat(kmy)).map((o, i) => (i < przed ? { ...o, przed: true } : o)) });
   K.rysuj(b, s, kr(2, [5, 12]), 'week', { srednia: true }); assert.equal(linie(b).length, 0); assert.equal(s.textContent, 'Suma 4 tygodnie: 17 km');
-  K.rysuj(b, s, kr(1, [10, 30, 40]), 'week', { srednia: true }); assert.equal(dol(linie(b)[0]), PODPIS + Math.round(WYS * 20 / 40)); assert.equal(s.textContent, 'Suma 4 tygodnie: 80 km · średnio 20 km na tydzień (bez bieżącego)');
-  K.rysuj(b, s, { tygodnie: okresy([0, 10, 30, 40]).map((o) => ({ ...o, przed: 'tak' })) }, 'week', { srednia: true }); assert.equal(s.textContent, 'Suma 4 tygodnie: 80 km · średnio 13 km na tydzień (bez bieżącego)', 'znacznikiem jest tylko prawda');
+  K.rysuj(b, s, kr(1, [10, 30, 40]), 'week', { srednia: true }); assert.equal(dol(linie(b)[0]), PODPIS + Math.round(WYS * 20 / 40)); assert.equal(s.textContent, 'Średnio 20 km na tydzień (2 pełne tygodnie) · z bieżącym razem 80 km');
+  K.rysuj(b, s, { tygodnie: okresy([0, 10, 30, 40]).map((o) => ({ ...o, przed: 'tak' })) }, 'week', { srednia: true }); assert.equal(s.textContent, 'Średnio 13 km na tydzień (3 pełne tygodnie) · z bieżącym razem 80 km', 'znacznikiem jest tylko prawda');
   /* miesiące i lata: własna średnia i własne słowo */
-  K.rysuj(b, s, dane, 'month', { srednia: true }); assert.equal(dol(linie(b)[0]), PODPIS + Math.round(WYS * 150 / 200)); assert.equal(s.textContent, "Suma 3 miesiące (paź – gru '26): 350 km · średnio 150 km na miesiąc (bez bieżącego)");
+  K.rysuj(b, s, dane, 'month', { srednia: true }); assert.equal(dol(linie(b)[0]), PODPIS + Math.round(WYS * 150 / 200)); assert.equal(s.textContent, "Średnio 150 km na miesiąc (2 pełne miesiące) · z bieżącym razem 350 km (paź – gru '26)", 'zakres miesięcy z rokiem zostaje w podpisie');
   K.rysuj(b, s, dane, 'year', { srednia: true }); assert.equal(linie(b).length, 0, 'jeden pełny rok: bez linii'); assert.equal(s.textContent, 'Suma 2 lata: ' + (1200).toLocaleString('pl-PL') + ' km');
   /* pełne okresy bez biegania: linia na zerze nic nie mówi, więc jej nie ma; podpis uczciwie podaje zero */
-  K.rysuj(b, s, { tygodnie: okresy([0, 0, 0, 12]) }, 'week', { srednia: true }); assert.equal(linie(b).length, 0); assert.equal(s.textContent, 'Suma 4 tygodnie: 12 km · średnio 0 km na tydzień (bez bieżącego)');
+  K.rysuj(b, s, { tygodnie: okresy([0, 0, 0, 12]) }, 'week', { srednia: true }); assert.equal(linie(b).length, 0); assert.equal(s.textContent, 'Średnio 0 km na tydzień (3 pełne tygodnie) · z bieżącym razem 12 km');
   /* bez opcji (profil): jak dotąd, także po wcześniejszym rysowaniu z opcją w tym samym miejscu */
   for (const opcje of [undefined, null, {}, { srednia: false }]) { K.rysuj(b, s, dane, 'week', opcje); assert.equal(linie(b).length, 0, JSON.stringify(opcje)); assert.equal(s.textContent, 'Suma 5 tygodni: 210 km'); K.wybierz(b, 2, false); assert.equal(linie(b).length, 0); }
   K.rysuj(b, null, dane, 'week', { srednia: true }); assert.equal(linie(b).length, 1, 'bez wiersza sumy linia i tak jest');
@@ -121,7 +122,7 @@ test('(4) krótka historia: słupki od pierwszego okresu z treningiem, najmniej 
   let m = F.model(odp({ 0: 12 }, null, { 0: 17, 1: 40 })).wykres; assert.deepEqual(JSON.parse(JSON.stringify(m.miesiace.map((x) => x.lbl + ' ' + x.km))), ['wrz 0', 'paź 0', 'lis 40', 'gru 17']); assert.equal(m.zakresMiesiecy, "wrz – gru '26"); assert.deepEqual(JSON.parse(JSON.stringify(m.miesiace)).map((x) => x.przed === true), [true, true, false, false]);
   m = F.model(odp({ 0: 12 }, null, { 0: 17, 11: 40 })).wykres; assert.equal(m.miesiace.length, 12); assert.equal(m.zakresMiesiecy, "sty – gru '26");
   m = F.model(odp({ 0: 12 }, null, { 0: 17, 7: 40 })).wykres; assert.equal(m.miesiace.length, 8); assert.equal(m.miesiace[0].lbl, 'maj');
-  assert.match(ZAKLADKA, /var MIN_SLUPKOW = 4;/); assert.equal(ZAKLADKA.split('g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true });').length, 2, 'zakładka prosi kartę o średnią');
+  assert.match(ZAKLADKA, /var MIN_SLUPKOW = 4;/); assert.equal(ZAKLADKA.split('g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true, dymekNad: true });').length, 2, 'zakładka prosi kartę o średnią i o dymek nad wykresem');
   const t0 = czytaj('tests/blizna-550-forma-km-srednia.test.js');
   assert.doesNotMatch(t0, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(t0, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
 });

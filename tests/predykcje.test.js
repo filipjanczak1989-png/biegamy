@@ -313,7 +313,7 @@ describe('⚠️ SANITY (wariant B) — szacunek sprzeczny z PB znika, nie jest 
        Dane są sprzeczne i NIE WIADOMO, które pole jest błędne — więc nie
        pokazujemy nic, zamiast wybierać za człowieka. */
     assert.equal(hm.wartosc, '—', 'sprzeczny szacunek ma zniknąć, nie zostać obcięty');
-    assert.equal(hm.etykieta, 'PB się nie zgadzają');
+    assert.equal(hm.etykieta, 'rekordy się nie zgadzają');
   });
 
   test('kontrola negatywna: ta sama dziesiątka z sensowną piątką daje normalny szacunek', async () => {
@@ -431,7 +431,7 @@ describe('⚠️ SANITY I DOLNA KRAWĘDŹ PASMA TO JEDNA REGUŁA, NIE DWIE', () 
     assert.ok(blokHM, 'blok półmaratonu ma istnieć');
     assert.ok(!/realnie do/.test(blokHM),
       'skasowany wiersz nie może zostawić po sobie podwiersza z górną krawędzią');
-    assert.ok(/sprawdź życiówki/.test(blokHM), 'ma powiedzieć, co jest nie tak');
+    assert.ok(/sprawdź rekordy/.test(blokHM), 'ma powiedzieć, co jest nie tak');
     /* kontrola dodatnia: maraton TEGO SAMEGO człowieka pasmo dostaje */
     const blokM = bloki.find((b) => b.includes('Maraton') && !b.includes('Półmaraton'));
     assert.ok(/realnie do/.test(blokM), 'maraton nie jest sprzeczny, więc pasmo ma zostać');

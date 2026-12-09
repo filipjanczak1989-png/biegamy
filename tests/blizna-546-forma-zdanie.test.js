@@ -57,7 +57,7 @@ test('(2) każda z dziewięciu kombinacji ma swoje zdanie; trener i kontuzja dos
   assert.equal(widziane.size, 9, 'każda kombinacja ma własne brzmienie (świeży+rośnie i świeży+stoi też)');
   /* konto z blizny: po miesiącu luzu nie ma zachęty, jest procent spadku */
   const luz = Z.zdanie({ treningow: 96, forma: 25, kondycja: 57, kondycja30: 67 });
-  assert.equal(luz.stan, 'swiezy'); assert.equal(luz.kierunek, 'spada'); assert.match(luz.zdanie, /o 15 % przez miesiąc/); assert.doesNotMatch(luz.zdanie, RADA);
+  assert.equal(luz.stan, 'swiezy'); assert.equal(luz.kierunek, 'spada'); assert.match(luz.zdanie, /o 15% przez miesiąc/); assert.doesNotMatch(luz.zdanie, RADA);
   /* linia planu tylko dla konta z trenerem i tylko gdy plan jest */
   assert.equal(Z.zdanie(wej('rytm', 'rosnie', { trener: true, planDzis: 'bieg spokojny, 10 km' })).plan, Z.PLAN_DZIS.replace('{T}', 'bieg spokojny, 10 km'));
   for (const bez of [{ planDzis: 'x' }, { trener: true }, { trener: true, planDzis: '' }, { trener: false, planDzis: 'x' }]) assert.equal(Z.zdanie(wej('rytm', 'rosnie', bez)).plan, null);
@@ -151,5 +151,5 @@ test('(6) zmiana to jedna linia: funkcje czytają progi i zdania ze stałych; mo
   assert.doesNotMatch(poProgach.replace(/function odmiana[^\n]*/, '').replace(/\/\/[^\n]*/g, '').replace(/"[^"\n]*"/g, '""'), /[<>]=?\s*-?\d{2,}|\b(?:30|14|70|130)\b/, 'próg wpisany w kod zamiast do PROGI');
   assert.doesNotMatch(zrodlo, /^\s*(import|export)\b|document\.|localStorage|innerHTML|fetch\(|\.rpc\(|\.from\(/m);
   assert.doesNotMatch(zrodlo, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(zrodlo, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
-  assert.deepEqual(Object.keys(swiat()).sort(), ['DOPISEK', 'KADENCJA', 'NAZWY', 'OBCIAZENIE', 'OBC_ZDANIA', 'PLAN_DZIS', 'PREDYKCJE', 'PROGI', 'PROGNOZA', 'START', 'WYJATKI', 'WYKRES', 'ZDANIA', 'dawnyWynik', 'dni', 'kierunek', 'obciazenie', 'pasek', 'prognoza', 'stanFormy', 'sygnalZegarka', 'treningi', 'zdanie', 'zmianaProc']);
+  assert.deepEqual(Object.keys(swiat()).sort(), ['DOPISEK', 'NAZWY', 'OBCIAZENIE', 'OBC_ZDANIA', 'PLAN_DZIS', 'PREDYKCJE', 'PROGI', 'PROGNOZA', 'START', 'WYJATKI', 'WYKRES', 'ZDANIA', 'dawnyWynik', 'dni', 'kierunek', 'obciazenie', 'pasek', 'prognoza', 'stanFormy', 'sygnalZegarka', 'treningi', 'zdanie', 'zmianaProc']);
 });
