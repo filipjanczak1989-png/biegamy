@@ -96,7 +96,8 @@ test('(4) nową funkcję wołają: renderFormaForAthlete w sb.js (543) oraz odpr
     for (const m of t.matchAll(/formaSeria|formaKluczDaty/g)) trafienia.push(p + ': ' + t.slice(Math.max(0, m.index - 22), m.index + 26).replace(/\s+/g, ' '));
   }
   assert.deepEqual(trafienia.map((x) => x.split(':')[0]).filter((p) => p !== SB), ['trener.html', 'trener.html', 'trener.html'], 'nowa funkcja użyta w nieznanym miejscu: ' + trafienia.join(' | '));
-  assert.equal(trafienia.length, 8, trafienia.join(' | '));
+  /* blizna-553: dwa nowe użycia formaKluczDaty w rysowniku słupków obciążenia (tydzień warszawski zamiast zegara urządzenia) */
+  assert.equal(trafienia.length, 10, trafienia.join(' | '));
   {
     const z = czytaj('zawodnik.html'), tr = czytaj('trener.html');
     assert.ok(!z.includes('formaSeria('), 'blizna-548: zawodnik.html nie liczy formy sam (blok gotowości zdjęty, karta bierze liczby z zakładki)');

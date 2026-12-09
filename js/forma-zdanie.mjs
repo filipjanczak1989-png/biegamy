@@ -44,6 +44,13 @@
   };
   var NAZWY = { zmeczony: "zmęczony", rytm: "w rytmie", swiezy: "wypoczęty", brak: "za mało danych" };
   var OBCIAZENIE = { lekki: "lekki tydzień", typowy: "typowy tydzień", ciezki: "ciężki tydzień" };
+  /* zdania wiersza „Obciążenie” (blizna-553): {P} punkty ostatniego pełnego tygodnia, {S} słowo, {K} liczba wcześniejszych tygodni, {M} ich średnia, {N} próg, {B} tydzień w toku */
+  var OBC_ZDANIA = {
+    pelny: "Ostatni pełny tydzień: {P} pkt, {S}. Twoja średnia z {K} wcześniejszych tygodni: {M} pkt.",
+    bezSlowa: "Ostatni pełny tydzień: {P} pkt. Ocenę tygodnia pokażemy po {N} wcześniejszych tygodniach treningów.",
+    wToku: "Bieżący tydzień jest w toku: {B} pkt.",
+    punkty: "Punkty obciążenia liczymy z czasu, rodzaju treningu i samopoczucia.",
+  };
   var PROGNOZA = { plan: "według planu", bez: "jeśli nie będziesz trenować" };
   var PLAN_DZIS = "Dziś w planie: {T}";
   var DOPISEK = "Forma to szacunek z czasu, rodzaju treningu i samopoczucia, nie pomiar z tętna.";
@@ -119,6 +126,6 @@
 
   function prognoza(maPlan) { return maPlan ? PROGNOZA.plan : PROGNOZA.bez; }
 
-  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA, WYKRES: WYKRES,
+  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, OBC_ZDANIA: OBC_ZDANIA, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA, WYKRES: WYKRES,
     stanFormy: stanFormy, zmianaProc: zmianaProc, kierunek: kierunek, zdanie: zdanie, obciazenie: obciazenie, dawnyWynik: dawnyWynik, prognoza: prognoza, treningi: treningi, dni: dni, sygnalZegarka: sygnalZegarka, pasek: pasek };
 })(globalThis);

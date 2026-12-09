@@ -160,7 +160,7 @@ test('(3) karta Kilometry: 12 ostatnich tygodni, 12 miesięcy i lata z bazy; rok
 test('(4) wiersze: gotowa liczba z wyniku formy; próg 5 treningów i zdanie, ile brakuje; zdanie o wpisach bez czasu', () => {
   const s = swiat(), W = (f) => s.F.wiersze(f, strefa);
   const w = W(forma());
-  assert.equal(w.podProgiem, false); assert.equal(w.forma, 'neutralna · forma −6'); assert.equal(w.trend, 'kondycja 44 → 52'); assert.equal(w.obciazenie, 'tydzień 210 · średnio 422');
+  assert.equal(w.podProgiem, false); assert.equal(w.forma, 'neutralna · forma −6'); assert.equal(w.trend, 'kondycja 44 → 52'); assert.equal(w.obciazenie, 'ostatni tydzień 540 pkt');
   assert.deepEqual(goly(w.liczby), { forma: '−6', kondycja: '52', zmeczenie: '58' }); assert.equal(w.zdanieProgu, ''); assert.equal(w.zdanieBezCzasu, '');
   assert.equal(W(forma({ tsb: 12.2 })).forma, 'optimum · forma +12'); assert.equal(W(forma({ tsb: 0.2 })).forma, 'neutralna · forma 0'); assert.equal(W(forma({ ctl30: 0 })).trend, 'kondycja 52');
   assert.equal(W(forma({ wykres: false })).trend, 'bez internetu'); assert.equal(W(forma({ tygodnie: [] })).obciazenie, ''); assert.equal(s.F.wiersze(forma()).forma, 'forma −6', 'bez funkcji strefy sama liczba z podpisem');
@@ -184,7 +184,7 @@ test('(5) wczytanie: jedno zapytanie do funkcji bazy, pierwszy ekran, karta km, 
   const gora = s.$('fz-gora').textContent;
   assert.equal(gora, 'Ten tydzień · 7–13 grudnia18,2 km2 biegi · 1 h 42 minpoprzedni tydzień: 46,4 km+ 1 inna aktywność64,3 kmgrudzień101 kmlistopad2105 kmrok 2026od początku: 3945 km');
   assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(s.klasa('fz-brak').length, 0); assert.equal(s.rysunki.length, 1); assert.equal(s.rysunki[0].tryb, 'week'); assert.equal(s.rysunki[0].dane.tygodnie.length, 12);
-  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
+  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'ostatni tydzień 540 pkt');
   assert.deepEqual(s.otwarte(), ['forma']); assert.equal(s.$('fz-c-forma').hidden, false); assert.equal(s.$('fz-forma-kafle').hidden, false);
   assert.equal(s.$('fz-pasek').hidden, true); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-reszta').hidden, false);
   assert.equal(zapis.poFormie, 1); assert.equal(zapis.predykcje, 1);
@@ -306,7 +306,7 @@ test('(11) bez internetu: ostatni zapisany stan z dopiskiem „stan z ...”, tr
   assert.equal(await s.F.zaladuj(wejscie(s, 'blad', { blad: true }).o), 'stan');
   assert.equal(s.$('fz-pasek').hidden, false); assert.equal(s.$('fz-pasek').textContent, 'Bez internetu. Pokazuję stan z 8.12, 7:40.Spróbuj ponownie', 'godzina w czasie warszawskim');
   assert.equal(s.$('fz-gora').textContent, przed); assert.equal(s.rysunki.length, 2, 'karta Kilometry rysuje się z zapisanego stanu');
-  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-forma-kafle').hidden, true); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
+  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-forma-kafle').hidden, true); assert.equal(s.$('fz-l-obciazenie').textContent, 'ostatni tydzień 540 pkt');
   assert.equal(s.klasa('fz-n-stan').length, 1); assert.equal(s.klasa('fz-n-stan')[0].textContent, '−6forma52kondycja58zmęczenie');
   assert.equal(s.$('fz-trend-wykres').hidden, true); assert.equal(s.$('fz-c-trend').children[0].textContent, 'Wykres trendu wymaga internetu. Liczby formy są z ostatniego odczytu.');
   assert.equal(s.$('fz-obc-slupki').hidden, true); assert.equal(s.$('fz-c-obciazenie').children[0].textContent, 'Słupki obciążenia wrócą razem z internetem.'); assert.equal(s.$('fz-w-wiecej').hidden, true);

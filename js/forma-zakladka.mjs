@@ -121,13 +121,21 @@
     var jest = function (x) { return typeof x === "number" && isFinite(x); }, logow = liczba(f.logow) || 0;
     var podProgiem = logow < PROG_FORMY, brakuje = PROG_FORMY - logow;
     var tyg = Array.isArray(f.tygodnie) ? f.tygodnie.map(function (b) { return b && jest(b.trimp) ? b.trimp : 0; }) : [];
-    var sr = tyg.length ? Math.round(tyg.reduce(function (s, x) { return s + x; }, 0) / tyg.length) : null;
+    /* blizna-553: ocenę dostaje OSTATNI PEŁNY tydzień (przedostatni kubełek) na tle wcześniejszych; ostatni kubełek to tydzień w toku.
+       Tygodnie sprzed pierwszego treningu nie wchodzą do średniej (nowe konto nie dostaje „ciężkiego” tygodnia z samego początku). */
+    var n = tyg.length, biez = n ? tyg[n - 1] : null, ost = n >= 2 ? tyg[n - 2] : null, wcz = tyg.slice(0, Math.max(0, n - 2));
+    while (wcz.length && !(wcz[0] > 0)) wcz.shift();
+    if (ost !== null && !(ost > 0) && !wcz.length) ost = null;   /* pierwszy tydzień konta: przed nim nie było pełnego tygodnia, o którym warto mówić */
+    var Zd = g.BM_FORMA_ZDANIE, oc = Zd && ost !== null ? Zd.obciazenie(ost, wcz) : null, zd = [];
+    if (Zd && ost !== null) zd.push(oc ? Zd.OBC_ZDANIA.pelny.replace("{P}", ost).replace("{S}", oc.slowo).replace("{K}", wcz.length).replace("{M}", oc.srednia) : Zd.OBC_ZDANIA.bezSlowa.replace("{P}", ost).replace("{N}", Zd.PROGI.tygodniDoSredniej));
+    if (Zd && biez !== null) { zd.push(Zd.OBC_ZDANIA.wToku.replace("{B}", biez)); zd.push(Zd.OBC_ZDANIA.punkty); }
     return {
       podProgiem: podProgiem,
       zdanieProgu: podProgiem ? "Formę pokażemy po " + PROG_FORMY + " treningach z ostatnich 90 dni. " + (logow ? "Masz " + logow + ", brakuje " : "Brakuje ") + brakuje + "." : "",
       forma: podProgiem ? "za mało danych" : (jest(f.tsb) ? (strefa ? String(strefa(Math.round(f.tsb))).toLowerCase() + " · " : "") + "forma " + zeZnakiem(f.tsb) : ""),
       trend: podProgiem ? "" : (f.wykres === false ? "bez internetu" : (jest(f.ctl) ? "kondycja " + (jest(f.ctl30) && f.ctl30 > 0 ? Math.round(f.ctl30) + " → " : "") + Math.round(f.ctl) : "")),
-      obciazenie: tyg.length ? "tydzień " + tyg[tyg.length - 1] + " · średnio " + sr : "",
+      obciazenie: !n ? "" : ost === null ? "w toku: " + biez + " pkt" : (oc ? oc.slowo + " · " : "ostatni tydzień ") + ost + " pkt",
+      obcZdanie: zd.join(" "),
       bezCzasu: liczba(f.bezCzasu) || 0,
       zdanieBezCzasu: f.bezCzasu ? f.bezCzasu + " " + odmiana(f.bezCzasu, ["wpis nie ma", "wpisy nie mają", "wpisów nie ma"]) + " czasu trwania, więc nie " + (f.bezCzasu === 1 ? "liczy" : "liczą") + " się do formy." : "",
       liczby: jest(f.tsb) && jest(f.ctl) && jest(f.atl) ? { forma: zeZnakiem(f.tsb), kondycja: String(Math.round(f.ctl)), zmeczenie: String(Math.round(f.atl)) } : null,
@@ -323,6 +331,7 @@
     notka(doc, "trend", "fz-n-siec", bezWykresu ? function (n) { n.textContent = "Wykres trendu wymaga internetu." + (o.zeStanu ? " Liczby formy są z ostatniego odczytu." : ""); } : null);
     notka(doc, "trend", "fz-n-prognoza", Z && !bezWykresu ? function (n) { n.textContent = liczba(o.planDni) !== null && o.planDni > 0 ? Z.WYKRES.plan : Z.WYKRES.bezPlanu; } : null);
     ukryj(doc.getElementById("fz-obc-slupki"), !!o.zeStanu);
+    notka(doc, "obciazenie", "fz-n-obc", wm.obcZdanie ? function (n) { n.textContent = wm.obcZdanie; } : null);
     notka(doc, "obciazenie", "fz-n-siec", o.zeStanu ? function (n) { n.textContent = "Słupki obciążenia wrócą razem z internetem."; } : null);
     ukryj(wiersz(doc, "wiecej"), !!o.zeStanu);
   }

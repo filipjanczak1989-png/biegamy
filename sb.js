@@ -6771,40 +6771,36 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const esc = window.escapeHtml || (s => String(s));
     const MON = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
 
+    /* blizna-553: tydzień warszawski (jak kilometry z bazy), nie zegar urządzenia. Dzień wpisu = dzień warszawski chwili zapisu,
+       poniedziałek liczony od warszawskiego „dziś”. Ostatni kubełek to tydzień w toku (wToku), więc nie nadaje się do oceny. */
     const buckets = [];
-    const today = new Date();
+    const _dzisPol = new Date(window.formaKluczDaty(new Date()) + 'T12:00:00Z');
+    const _odPon = (_dzisPol.getUTCDay() + 6) % 7;
+    const _dzienWpisu = (l) => { const d = new Date(l && l.logged_at); return isNaN(d.getTime()) ? String((l && l.logged_at) || '').split('T')[0] : window.formaKluczDaty(d); };
+    const _dni = logs.map(_dzienWpisu);
+    const _dw = (n) => (n < 10 ? '0' : '') + n;
     for (let i = 7; i >= 0; i--) {
-      const weekStart = new Date(today);
-      const dow = today.getDay();
-      const mondayOffset = dow === 0 ? -6 : 1 - dow;
-      weekStart.setDate(today.getDate() + mondayOffset - i * 7);
-      weekStart.setHours(0, 0, 0, 0);
-      const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekStart.getDate() + 7);
-
-      const weekLogs = logs.filter(l => {
-        const d = new Date(l.logged_at);
-        return d >= weekStart && d < weekEnd;
-      });
+      const pon = new Date(_dzisPol.getTime() - (_odPon + i * 7) * 864e5), nd = new Date(pon.getTime() + 6 * 864e5);
+      const odK = pon.toISOString().slice(0, 10), doK = nd.toISOString().slice(0, 10);
+      const weekLogs = logs.filter((l, j) => _dni[j] >= odK && _dni[j] <= doK);
 
       const trimp = Math.round(weekLogs.reduce((sum, log) => sum + window.formaTRIMP(log), 0));
       /* E1b MONOTONIA+STRAIN (Foster): mono = srednia dzienna / odch.std (7 dni, dni wolne = 0);
          strain = TRIMP tygodnia x mono. Wysoka mono = ta sama harowka codziennie = ryzyko. */
       const dzienne = new Array(7).fill(0);
-      weekLogs.forEach(log => {
-        const di = Math.floor((new Date(log.logged_at) - weekStart) / 86400000);
+      logs.forEach((log, j) => {
+        const di = Math.round((new Date(_dni[j] + 'T12:00:00Z') - pon) / 864e5);
         if (di >= 0 && di < 7) dzienne[di] += window.formaTRIMP(log);
       });
       const srD = dzienne.reduce((a, b) => a + b, 0) / 7;
       const sdD = Math.sqrt(dzienne.reduce((a, b) => a + (b - srD) * (b - srD), 0) / 7);
       const mono = (srD <= 0) ? 0 : (sdD > 0 ? Math.min(srD / sdD, 4) : 4);
       const strain = Math.round(trimp * mono);
-      const lbl = (weekStart.getMonth() + 1) + '/' + weekStart.getDate();
-      const endDt = new Date(weekEnd); endDt.setDate(endDt.getDate() - 1);
-      const m1 = MON[weekStart.getMonth()], m2 = MON[endDt.getMonth()];
-      const range = (m1 === m2) ? (weekStart.getDate() + '-' + endDt.getDate() + ' ' + m1)
-                                : (weekStart.getDate() + ' ' + m1 + '–' + endDt.getDate() + ' ' + m2);
-      buckets.push({ trimp, lbl, range, count: weekLogs.length, mono, strain });
+      const lbl = _dw(pon.getUTCDate()) + '.' + _dw(pon.getUTCMonth() + 1);
+      const m1 = MON[pon.getUTCMonth()], m2 = MON[nd.getUTCMonth()];
+      const range = (m1 === m2) ? (pon.getUTCDate() + '–' + nd.getUTCDate() + ' ' + m1)
+                                : (pon.getUTCDate() + ' ' + m1 + '–' + nd.getUTCDate() + ' ' + m2);
+      buckets.push({ trimp, lbl, range, count: weekLogs.length, mono, strain, od: odK, wToku: i === 0 });
     }
 
     const localMax = Math.max(...buckets.map(b => b.trimp), 1);
@@ -6821,10 +6817,10 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const glow = isPeak ? 'box-shadow:0 0 10px rgba(255,122,61,0.45);' : '';
       const barTrans = doAnim ? 'transition:height 0.55s cubic-bezier(0.215,0.61,0.355,1);transition-delay:' + (i * 45) + 'ms;' : '';
       const valTrans = doAnim ? 'transition:opacity 0.3s ease;transition-delay:' + (i * 45 + 480) + 'ms;' : '';
-      return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-trimp="' + b.trimp + '" data-count="' + b.count + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
+      return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-trimp="' + b.trimp + '" data-count="' + b.count + '"' + (b.wToku ? ' data-toku="1"' : '') + ' style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
         + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.trimp || '') + '</div>'
         + '<div class="fwb-bar" style="width:100%;background:' + grad + ';border-radius:4px 4px 0 0;height:' + (doAnim ? 0 : h) + '%;min-height:2px;' + glow + barTrans + '"></div>'
-        + '<div style="font-size:9px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Mono,monospace;display:flex;align-items:center;gap:3px;">' + b.lbl + (isCur ? '<span style="width:4px;height:4px;border-radius:50%;background:#4ade80;display:inline-block;"></span>' : '') + '</div>'
+        + '<div class="fwb-lbl" style="font-size:' + (isCur ? '8' : '9') + 'px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Mono,monospace;white-space:nowrap;">' + (isCur ? 'w toku' : b.lbl) + '</div>'   /* blizna-553: bieżący tydzień podpisany, nie oznaczony kropką */
         + '</div>';
     }).join('')
     + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
@@ -6873,7 +6869,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         const tip = el.querySelector('.fwb-tip'); if (!tip || !wrap) return;
         const cn = +wrap.dataset.count;
         const word = cn === 1 ? 'trening' : (cn >= 2 && cn <= 4 ? 'treningi' : 'treningów');
-        tip.innerHTML = esc(wrap.dataset.week) + ' · <b>' + wrap.dataset.trimp + ' TRIMP</b> · ' + cn + ' ' + word;
+        tip.innerHTML = esc(wrap.dataset.week) + ' · <b>' + wrap.dataset.trimp + ' pkt</b> · ' + cn + ' ' + word + (wrap.dataset.toku === '1' ? ' · w toku' : '');
         const r = wrap.getBoundingClientRect(), er = el.getBoundingClientRect();
         let left = r.left - er.left + r.width / 2;
         const half = tip.offsetWidth / 2, contW = el.clientWidth;
