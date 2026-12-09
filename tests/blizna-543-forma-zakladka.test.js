@@ -64,7 +64,7 @@ function swiat(opcje) {
     if (k === 'predykcje') w.hidden = true;
   });
   const wz = dodaj(root, 'template', 'fz-wiecej-wzor'); wz.content = new El('#fragment'); wz.content.fragment = true;
-  [['mapa', 'forma-heatmap-k', false, ''], ['zegarek', 'forma-watch-acts', true, 'none'], ['tętno', 'forma-hrzones', true, 'none'], ['kalorie', 'forma-kcal-card', true, ''], ['rodzaje', 'forma-types-k', false, '']].forEach(([nazwa, id, gdy, disp]) => {
+  [['kalendarz', 'forma-heatmap-k', false, ''], ['zegarek', 'forma-watch-acts', true, 'none'], ['tętno', 'forma-hrzones', true, 'none'], ['kalorie', 'forma-kcal-card', true, ''], ['rodzaje', 'forma-types-k', false, '']].forEach(([nazwa, id, gdy, disp]) => {
     const b = new El('div'); b.id = id; b.setAttribute('data-fz-nazwa', nazwa); if (gdy) b.setAttribute('data-fz-gdy-dane', ''); if (disp) b.style.display = disp; wz.content.appendChild(b);
   });
   const doc = {
@@ -161,10 +161,10 @@ test('(3) karta Kilometry: 12 ostatnich tygodni, 12 miesięcy i lata z bazy; rok
 test('(4) wiersze: gotowa liczba z wyniku formy; próg 5 treningów i zdanie, ile brakuje; zdanie o wpisach bez czasu', () => {
   const s = swiat(), W = (f) => s.F.wiersze(f, strefa);
   const w = W(forma());
-  assert.equal(w.podProgiem, false); assert.equal(w.forma, 'neutralna · −6'); assert.equal(w.trend, 'kondycja 44 → 52'); assert.equal(w.obciazenie, 'tydzień 210 · średnio 422');
+  assert.equal(w.podProgiem, false); assert.equal(w.forma, 'neutralna · forma −6'); assert.equal(w.trend, 'kondycja 44 → 52'); assert.equal(w.obciazenie, 'tydzień 210 · średnio 422');
   assert.deepEqual(goly(w.liczby), { forma: '−6', kondycja: '52', zmeczenie: '58' }); assert.equal(w.zdanieProgu, ''); assert.equal(w.zdanieBezCzasu, '');
-  assert.equal(W(forma({ tsb: 12.2 })).forma, 'optimum · +12'); assert.equal(W(forma({ tsb: 0.2 })).forma, 'neutralna · 0'); assert.equal(W(forma({ ctl30: 0 })).trend, 'kondycja 52');
-  assert.equal(W(forma({ wykres: false })).trend, 'bez internetu'); assert.equal(W(forma({ tygodnie: [] })).obciazenie, ''); assert.equal(s.F.wiersze(forma()).forma, '−6', 'bez funkcji strefy sama liczba');
+  assert.equal(W(forma({ tsb: 12.2 })).forma, 'optimum · forma +12'); assert.equal(W(forma({ tsb: 0.2 })).forma, 'neutralna · forma 0'); assert.equal(W(forma({ ctl30: 0 })).trend, 'kondycja 52');
+  assert.equal(W(forma({ wykres: false })).trend, 'bez internetu'); assert.equal(W(forma({ tygodnie: [] })).obciazenie, ''); assert.equal(s.F.wiersze(forma()).forma, 'forma −6', 'bez funkcji strefy sama liczba z podpisem');
   assert.equal(s.F.PROG_FORMY, 5);
   const p4 = W(forma({ logow: 4 })), p5 = W(forma({ logow: 5 })), p0 = W(forma({ logow: 0 })), p3 = W(forma({ logow: 3 }));
   assert.equal(p5.podProgiem, false); assert.equal(p4.podProgiem, true); assert.equal(p4.forma, 'za mało danych'); assert.equal(p4.trend, '');
@@ -185,7 +185,7 @@ test('(5) wczytanie: jedno zapytanie do funkcji bazy, pierwszy ekran, karta km, 
   const gora = s.$('fz-gora').textContent;
   assert.equal(gora, 'Ten tydzień · 7–13 grudnia18,2 km2 biegi · 1 h 42 minpoprzedni tydzień: 46,4 km+ 1 inna aktywność64,3 kmgrudzień2105 kmrok 20263945 kmod początku');
   assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(s.klasa('fz-brak').length, 0); assert.equal(s.rysunki.length, 1); assert.equal(s.rysunki[0].tryb, 'week'); assert.equal(s.rysunki[0].dane.tygodnie.length, 12);
-  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
+  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
   assert.deepEqual(s.otwarte(), ['forma']); assert.equal(s.$('fz-c-forma').hidden, false); assert.equal(s.$('fz-forma-kafle').hidden, false);
   assert.equal(s.$('fz-pasek').hidden, true); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-reszta').hidden, false); assert.equal(s.baner.hidden, false);
   assert.equal(zapis.poFormie, 1); assert.equal(zapis.predykcje, 1);
@@ -223,12 +223,12 @@ test('(7) „Więcej”: bloki bez danych znikają z DOM (zegarek, strefy tętna
   const { o } = wejscie(s, odpowiedz(), forma({ zegarek: new Promise((r) => { pozniej = r; }) }), (sw) => { sw.$('forma-kcal-card').style.display = 'none'; sw.$('forma-watch-acts').style.display = 'block'; sw.$('forma-hrzones').style.display = 'block'; });
   assert.equal(await s.F.zaladuj(o), 'ok');
   assert.equal(s.$('forma-kcal-card'), null, 'kalorie bez wagi: bloku nie ma w DOM'); assert.ok(s.$('forma-watch-acts')); assert.ok(s.$('forma-hrzones'));
-  assert.equal(s.$('fz-l-wiecej').textContent, 'mapa, zegarek, tętno, rodzaje');
+  assert.equal(s.$('fz-l-wiecej').textContent, 'kalendarz, zegarek, tętno, rodzaje');
   s.$('forma-hrzones').style.display = 'none'; pozniej(); await chwila();
-  assert.equal(s.$('forma-hrzones'), null, 'strefy tętna odpowiedziały pustką po chwili: blok usunięty'); assert.equal(s.$('fz-l-wiecej').textContent, 'mapa, zegarek, rodzaje');
+  assert.equal(s.$('forma-hrzones'), null, 'strefy tętna odpowiedziały pustką po chwili: blok usunięty'); assert.equal(s.$('fz-l-wiecej').textContent, 'kalendarz, zegarek, rodzaje');
   const s2 = swiat();
   await s2.F.zaladuj(wejscie(s2, odpowiedz(), forma()).o);
-  assert.equal(s2.$('forma-watch-acts'), null); assert.equal(s2.$('forma-hrzones'), null); assert.ok(s2.$('forma-kcal-card')); assert.equal(s2.$('fz-l-wiecej').textContent, 'mapa, kalorie, rodzaje');
+  assert.equal(s2.$('forma-watch-acts'), null); assert.equal(s2.$('forma-hrzones'), null); assert.ok(s2.$('forma-kcal-card')); assert.equal(s2.$('fz-l-wiecej').textContent, 'kalendarz, kalorie, rodzaje');
   assert.equal(s2.$('fz-c-wiecej').children.length, 3);
   await s2.F.zaladuj(wejscie(s2, odpowiedz(), forma(), (sw) => { sw.$('forma-watch-acts').style.display = 'block'; }).o);
   assert.ok(s2.$('forma-watch-acts'), 'po połączeniu zegarka blok wraca bez przeładowania strony'); assert.equal(s2.$('fz-c-wiecej').children.length, 4, 'bloki nie dublują się przy kolejnym wejściu');
@@ -268,7 +268,7 @@ test('(10) błąd jednego bloku: komunikat tylko w nim, reszta działa; błąd w
   let s = swiat(), w = wejscie(s, 'blad', forma());
   assert.equal(await s.F.zaladuj(w.o), 'ok');
   assert.equal(s.$('fz-gora').textContent, 'Nie udało się wczytać kilometrów.Spróbuj ponownie'); assert.equal(s.klasa('fz-kaf').length, 0); assert.equal(s.$('forma-km-longterm-card').style.display, 'none');
-  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · −6'); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-pasek').hidden, true); assert.equal(Object.keys(s.pamiecDane).length, 0, 'połowiczny stan nie nadpisuje pamięci');
+  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-pasek').hidden, true); assert.equal(Object.keys(s.pamiecDane).length, 0, 'połowiczny stan nie nadpisuje pamięci');
   for (const st of [{ data: 'x', error: null }, { data: null, error: null }]) { const sx = swiat(), wx = wejscie(sx, odpowiedz(), forma()); wx.o.sb.rpc = () => Promise.resolve(st); assert.equal(await sx.F.zaladuj(wx.o), 'ok'); assert.match(sx.$('fz-gora').textContent, /^Nie udało się wczytać kilometrów\./, 'odpowiedź bez obiektu to błąd, nie nowe konto'); }
   /* kilometry padły po udanym wejściu, a w pamięci nic nie ma: stare liczby nie zostają na ekranie */
   { const sx = swiat({ pamiecPelna: true }); assert.equal(await sx.F.zaladuj(wejscie(sx, odpowiedz(), forma()).o), 'ok'); assert.equal(await sx.F.zaladuj(wejscie(sx, 'blad', forma()).o), 'ok');
@@ -307,7 +307,7 @@ test('(11) bez internetu: ostatni zapisany stan z dopiskiem „stan z ...”, tr
   assert.equal(await s.F.zaladuj(wejscie(s, 'blad', { blad: true }).o), 'stan');
   assert.equal(s.$('fz-pasek').hidden, false); assert.equal(s.$('fz-pasek').textContent, 'Bez internetu. Pokazuję stan z 8.12, 7:40.Spróbuj ponownie', 'godzina w czasie warszawskim');
   assert.equal(s.$('fz-gora').textContent, przed); assert.equal(s.rysunki.length, 2, 'karta Kilometry rysuje się z zapisanego stanu');
-  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · −6'); assert.equal(s.$('fz-forma-kafle').hidden, true); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
+  assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-forma-kafle').hidden, true); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
   assert.equal(s.klasa('fz-n-stan').length, 1); assert.equal(s.klasa('fz-n-stan')[0].textContent, '−6forma52kondycja58zmęczenie');
   assert.equal(s.$('fz-trend-wykres').hidden, true); assert.equal(s.$('fz-c-trend').children[0].textContent, 'Wykres trendu wymaga internetu. Liczby formy są z ostatniego odczytu.');
   assert.equal(s.$('fz-obc-slupki').hidden, true); assert.equal(s.$('fz-c-obciazenie').children[0].textContent, 'Słupki obciążenia wrócą razem z internetem.'); assert.equal(s.$('fz-w-wiecej').hidden, true); assert.equal(s.baner.hidden, true);
@@ -316,7 +316,7 @@ test('(11) bez internetu: ostatni zapisany stan z dopiskiem „stan z ...”, tr
   s.g.navigator.onLine = true;
   assert.equal(await s.F.zaladuj(wejscie(s, 'blad', { blad: true }).o), 'stan'); assert.match(s.$('fz-pasek').textContent, /^Nie udało się odświeżyć\. Pokazuję stan z 8\.12, 7:40\./); assert.equal(s.$('fz-pasek').children.length, 1, 'pasek się nie dubluje');
   /* padły tylko kilometry: zapisane kilometry z dopiskiem, forma żywa */
-  assert.equal(await s.F.zaladuj(wejscie(s, 'blad', forma({ tsb: 9 })).o), 'stan'); assert.equal(s.$('fz-l-forma').textContent, 'optimum · +9'); assert.equal(s.$('fz-forma-kafle').hidden, false); assert.equal(s.klasa('fz-n-stan').length, 0);
+  assert.equal(await s.F.zaladuj(wejscie(s, 'blad', forma({ tsb: 9 })).o), 'stan'); assert.equal(s.$('fz-l-forma').textContent, 'optimum · forma +9'); assert.equal(s.$('fz-forma-kafle').hidden, false); assert.equal(s.klasa('fz-n-stan').length, 0);
   assert.equal(s.$('fz-w-wiecej').hidden, false); assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(JSON.parse(s.pamiecDane['bm_forma_stan_konto']).f.tsb, -5.7, 'połowiczne wczytanie nie nadpisuje zapisanego stanu');
   /* wszystko wraca */
   assert.equal(await s.F.zaladuj(wejscie(s, odpowiedz(), forma()).o), 'ok');
@@ -392,7 +392,7 @@ test('(14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęt
     '<template id="fz-wiecej-wzor">', 'id="forma-heatmap"', 'id="forma-watch-acts"', 'id="forma-hrzones"', 'id="forma-kcal-card"', 'id="forma-types-content"', '</template>'];
   let p = -1; for (const k of kol) { assert.equal(sek.split(k).length, 2, 'raz: ' + k); const i = sek.indexOf(k); assert.ok(i > p, 'kolejność: ' + k); p = i; }
   assert.match(sek, /id="fz-c-wiecej" hidden>\n {4}<\/div><\/div>/, 'wiersz „Więcej” jest pusty, bloki przychodzą z wzorca');
-  for (const b of ['<div id="forma-watch-acts" data-fz-gdy-dane data-fz-nazwa="zegarek"', '<div id="forma-hrzones" data-fz-gdy-dane data-fz-nazwa="tętno"', '<div id="forma-kcal-card" data-fz-gdy-dane data-fz-nazwa="kalorie"', '<div data-fz-nazwa="mapa"', '<div data-fz-nazwa="rodzaje"']) assert.equal(sek.split(b).length, 2, b);
+  for (const b of ['<div id="forma-watch-acts" data-fz-gdy-dane data-fz-nazwa="zegarek"', '<div id="forma-hrzones" data-fz-gdy-dane data-fz-nazwa="tętno"', '<div id="forma-kcal-card" data-fz-gdy-dane data-fz-nazwa="kalorie"', '<div data-fz-nazwa="kalendarz"', '<div data-fz-nazwa="rodzaje"']) assert.equal(sek.split(b).length, 2, b);
   assert.deepEqual([...sek.matchAll(/id="km-lt-btn-(week|month|year)"[^>]*>([^<]+)<\/button>/g)].map((m) => m[2]), ['Tydzień', 'Miesiąc', 'Rok']);
   const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = function(tryb) {'), STRONA.indexOf('/* ═══ PORANNA ODPRAWA: werdykt dnia zawodnika'));
   assert.ok(f.length > 300 && f.length < 1900, 'wejście zakładki jest krótkie: ' + f.length);
@@ -402,7 +402,7 @@ test('(14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęt
   assert.equal(f.split('window.BM_FORMA_ZAKLADKA.zaladuj({').length, 2); assert.equal(f.split("window.renderFormaForAthlete(_athleteId, 'forma', { visibleMetrics: getFormaToggles(), animate: true })").length, 2);
   assert.match(f, /athleteId: _athleteId, sb: sb,/); assert.match(f, /if \(!_athleteId\) return;/);
   assert.match(f, /zapisTreningu: function\(\) \{ openModal\(\); \}/); assert.match(f, /uzupelnij: function\(id\) \{ editFeedLog\(id\); \}/);
-  assert.equal(STRONA.split('<script src="js/karta-km.mjs"></script><script src="js/forma-zakladka.mjs"></script>').length, 2, 'moduł dołączony raz, po karcie km');
+  assert.equal(STRONA.split('<script src="js/karta-km.mjs"></script><script src="js/forma-zdanie.mjs"></script><script src="js/forma-zakladka.mjs"></script>').length, 2, 'moduł dołączony raz, po karcie km i po stałych zdań (blizna-547)');
   assert.equal(STRONA.split('if (window.BM_FORMA_ZAKLADKA) window.BM_FORMA_ZAKLADKA.predykcje(document, majace.map(p => ({ n: p.n, czas: window._secsToTime(p.s) })));').length, 2);
   assert.ok(STRONA.indexOf('window.BM_FORMA_ZAKLADKA.predykcje(document, majace.map') < STRONA.indexOf("if (!majace.length) { box.style.display = 'none'; return; }"), 'wiersz chowa się także wtedy, gdy rekordów nie ma');
   const sw = czytaj('sw.js'), lista = sw.slice(sw.indexOf('PRECACHE_URLS'), sw.indexOf('];', sw.indexOf('PRECACHE_URLS')));

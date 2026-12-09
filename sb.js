@@ -6213,13 +6213,13 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               + 'Brak zaplanowanych treningów — prognoza policzy się, gdy pojawi się plan.</span>';
             tsbStartEl.style.display = 'block';
           } else if (tsbR != null) {
-            const ocena = tsbR > 25 ? ['#eab308','over-rested — możesz tracić formę']
-              : tsbR >= 5 ? ['#4ade80','optimum — gotowość startowa']
-              : tsbR >= -10 ? ['#e5e7eb','neutralnie — dołóż tapering']
-              : ['#f87171','obciążenie — plan przewiduje ciężki blok'];
+            const ocena = tsbR > 25 ? ['#eab308','bardzo wysoka: przy tak lekkim planie kondycja może spadać']
+              : tsbR >= 5 ? ['#4ade80','wysoka: tak ma być przed startem']
+              : tsbR >= -10 ? ['#e5e7eb','w rytmie']
+              : ['#f87171','niska: plan przewiduje ciężki blok przed startem'];
             const dd = rDate.slice(8,10) + '.' + rDate.slice(5,7);
             tsbStartEl.innerHTML = '🎯 <span style="color:rgba(255,255,255,0.85);">Prognoza na start (' + dd + '):</span> '
-              + '<strong style="color:' + ocena[0] + ';">TSB ' + (tsbR > 0 ? '+' : '') + tsbR + '</strong>'
+              + '<strong style="color:' + ocena[0] + ';">forma ' + (tsbR > 0 ? '+' : '') + tsbR + '</strong>'
               + ' <span style="color:rgba(255,255,255,0.55);">· ' + ocena[1] + '</span>'
               + '<span style="display:block;font-size:9px;color:rgba(255,255,255,0.4);margin-top:2px;">wg zaplanowanych treningów w kalendarzu</span>';
             tsbStartEl.style.display = 'block';
@@ -6290,6 +6290,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     else { tsbColor = '#f87171'; tsbLabelText = 'przeciążenie'; }
 
     if (tsbDotEl) { tsbDotEl.style.background = tsbColor; tsbDotEl.style.color = tsbColor; }
+    /* SŁOWNIK FORMY (blizna-547): tam, gdzie strona ma js/forma-zdanie.mjs, nazwa stanu pochodzi z jego progów (zmęczony, w rytmie, wypoczęty) */
+    if (window.BM_FORMA_ZDANIE) tsbLabelText = window.BM_FORMA_ZDANIE.NAZWY[window.BM_FORMA_ZDANIE.stanFormy(lastTsb)];
     if (tsbLabelEl) tsbLabelEl.textContent = tsbLabelText;
     if (tsbValEl) tsbValEl.style.color = tsbColor;
 
@@ -6320,7 +6322,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       ctlArrowEl.textContent = ctlTrend > 2 ? '↗' : ctlTrend < -2 ? '↘' : '→';
       ctlArrowEl.style.color = ctlTrend > 2 ? '#4ade80' : ctlTrend < -2 ? '#f87171' : '#60a5fa';
     }
-    if (ctlLabelEl) ctlLabelEl.textContent = ctlTrend > 5 ? 'rośnie' : ctlTrend < -5 ? 'spada' : 'stabilna';
+    if (ctlLabelEl) ctlLabelEl.textContent = ctlTrend > 5 ? 'rośnie' : ctlTrend < -5 ? 'spada' : 'bez zmian';
     if (ctlFillEl) {
       const ctlFillPct = 50 + Math.max(-50, Math.min(50, ctlTrend));
       ctlFillEl.style.width = ctlFillPct + '%';
@@ -6328,9 +6330,9 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     if (ctlTrendEl) {
       // TREND-CZYTELNY: ekstremalne % myli (np. -99% = po prostu swiezy), wiec opis stanu zamiast liczby
       let ctlTxt;
-      if (Math.abs(ctlTrend) > 55) ctlTxt = ctlTrend > 0 ? 'baza mocno rosnie' : 'nizsza baza niz miesiac temu';
-      else if (Math.abs(ctlTrend) <= 3) ctlTxt = 'stabilna baza';
-      else ctlTxt = (ctlTrend > 0 ? '+' : '') + ctlTrend + '% do miesiaca temu';
+      if (Math.abs(ctlTrend) > 55) ctlTxt = ctlTrend > 0 ? 'kondycja mocno rośnie' : 'kondycja niższa niż miesiąc temu';
+      else if (Math.abs(ctlTrend) <= 3) ctlTxt = 'kondycja bez zmian';
+      else ctlTxt = (ctlTrend > 0 ? '+' : '') + ctlTrend + '% do miesiąca temu';
       ctlTrendEl.textContent = ctlTxt;
     }
 
@@ -6346,7 +6348,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       atlArrowEl.style.color = atlTrend > 2 ? '#f87171' : atlTrend < -2 ? '#4ade80' : '#60a5fa';
     }
     if (atlLabelEl) {
-      atlLabelEl.textContent = lastAtl > lastCtl * 1.2 ? 'zmęczony' : lastAtl < lastCtl * 0.7 ? 'wypoczęty' : 'normalny';
+      atlLabelEl.textContent = lastAtl > lastCtl * 1.2 ? 'wysokie' : lastAtl < lastCtl * 0.7 ? 'niskie' : 'typowe';
     }
     if (atlFillEl) {
       const ratio = lastCtl > 0 ? Math.min(100, (lastAtl / lastCtl) * 70) : 50;
@@ -6355,9 +6357,9 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     if (atlTrendEl) {
       // TREND-CZYTELNY: ATL -99% NIE znaczy problem, znaczy "swiezy". Opis zamiast strasznej liczby.
       let atlTxt;
-      if (Math.abs(atlTrend) > 55) atlTxt = atlTrend > 0 ? 'duzo wieksze obciazenie' : 'duzo swiezszy niz miesiac temu';
-      else if (Math.abs(atlTrend) <= 3) atlTxt = 'obciazenie bez zmian';
-      else atlTxt = (atlTrend > 0 ? '+' : '') + atlTrend + '% do miesiaca temu';
+      if (Math.abs(atlTrend) > 55) atlTxt = atlTrend > 0 ? 'dużo większe zmęczenie' : 'dużo mniejsze zmęczenie niż miesiąc temu';
+      else if (Math.abs(atlTrend) <= 3) atlTxt = 'zmęczenie bez zmian';
+      else atlTxt = (atlTrend > 0 ? '+' : '') + atlTrend + '% do miesiąca temu';
       atlTrendEl.textContent = atlTxt;
     }
 
@@ -6369,7 +6371,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         zoneText = 'ℹ️ Za mało danych — loguj więcej treningów, by zobaczyć formę';
         zoneColor = 'rgba(255,255,255,0.7)';
       } else if (lastTsb >= 15) { zoneText = '⚠️ Bardzo wypoczęty — możliwy spadek formy bez treningu'; zoneColor = '#fbbf24'; }
-      else if (lastTsb >= 5) { zoneText = '🟢 Forma świeża — gotowy do startów lub mocnych treningów'; zoneColor = '#4ade80'; }
+      else if (lastTsb >= 5) { zoneText = '🟢 Wypoczęty — gotowy do startów lub mocnych treningów'; zoneColor = '#4ade80'; }
       else if (lastTsb >= -10) { zoneText = '🔵 Trening neutralny — kontynuuj plan'; zoneColor = '#60a5fa'; }
       else if (lastTsb >= -30) { zoneText = '🟠 Wyraźne obciążenie — uważaj na regenerację'; zoneColor = '#fb923c'; }
       else { zoneText = '🔴 Przeciążenie — ryzyko kontuzji, odpocznij'; zoneColor = '#f87171'; }
@@ -6546,7 +6548,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         data: {
           labels: extendedLabels,
           datasets: [{
-            label: 'TRIMP',
+            label: 'obciążenie dnia',
             data: padNullsToProj(trimpData),
             backgroundColor: 'rgba(255,255,255,0.15)',
             borderColor: 'rgba(255,255,255,0.25)',
@@ -6594,15 +6596,15 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           datasets: [
             // CTL — GŁÓWNA linia (forma długa = progres sezonu): gruba (3px), wypełniona = ciężar wizualny.
             // order:3 → rysowana ZA liniami pomocniczymi, niebieski fill NIE przemywa TSB/ATL; dominuje grubością.
-            vm.ctl && { label: 'CTL (forma długa)', data: padNullsToProj(ctlData), borderColor: '#63a6f4', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y', order: 3 }  /* WYKRES-PROTOTYP: CTL tlo cienkie */,
+            vm.ctl && { label: 'kondycja', data: padNullsToProj(ctlData), borderColor: '#63a6f4', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y', order: 3 }  /* WYKRES-PROTOTYP: CTL tlo cienkie */,
             // TSB — pomocnicza (cienka), krystaliczna na wierzchu (order:0). Fill tylko w trybie TSB-solo (graceful fallback dawnego widoku).
-            vm.tsb && { label: 'TSB (forma świeża)', data: padNullsToProj(tsbData), borderColor: '#f4c04a', backgroundColor: 'rgba(244,192,74,0.14)', tension: 0.35, pointRadius: 0, borderWidth: 2.6, fill: true, yAxisID: 'y', order: 0 }  /* WYKRES-PROTOTYP: TSB zolty bohater + fill */,
+            vm.tsb && { label: 'forma', data: padNullsToProj(tsbData), borderColor: '#f4c04a', backgroundColor: 'rgba(244,192,74,0.14)', tension: 0.35, pointRadius: 0, borderWidth: 2.6, fill: true, yAxisID: 'y', order: 0 }  /* WYKRES-PROTOTYP: TSB zolty bohater + fill */,
             // ATL — pomocnicza (cienka)
-            vm.atl && { label: 'ATL (zmęczenie)', data: padNullsToProj(atlData), borderColor: '#ff5a1f', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, yAxisID: 'y', order: 1 }  /* WYKRES-PROTOTYP: ATL pomaranczowy tlo */,
+            vm.atl && { label: 'zmęczenie', data: padNullsToProj(atlData), borderColor: '#ff5a1f', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, yAxisID: 'y', order: 1 }  /* WYKRES-PROTOTYP: ATL pomaranczowy tlo */,
             // Projection (dashed) — hidden z legend filter
-            vm.ctl && projection && { label: 'CTL projection', data: padNullsFromHist(projection.ctlData), borderColor: 'rgba(96,165,250,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
-            vm.atl && projection && { label: 'ATL projection', data: padNullsFromHist(projection.atlData), borderColor: 'rgba(248,113,113,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
-            vm.tsb && projection && { label: 'TSB projection', data: padNullsFromHist(projection.tsbData), borderColor: 'rgba(74,222,128,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.ctl && projection && { label: 'kondycja (prognoza)', data: padNullsFromHist(projection.ctlData), borderColor: 'rgba(96,165,250,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.atl && projection && { label: 'zmęczenie (prognoza)', data: padNullsFromHist(projection.atlData), borderColor: 'rgba(248,113,113,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.tsb && projection && { label: 'forma (prognoza)', data: padNullsFromHist(projection.tsbData), borderColor: 'rgba(74,222,128,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
           ].filter(Boolean)
         },
         options: {
@@ -6626,7 +6628,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
                 font: { size: 10, family: 'DM Mono' },
                 boxWidth: 10,
                 padding: 12,
-                filter: (item) => !item.text.includes('projection')
+                filter: (item) => !item.text.includes('(prognoza)')
               },
               position: 'bottom',
             },
@@ -6655,7 +6657,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           chartParent.style.position = 'relative';
           const btn = document.createElement('button');
           btn.id = px + '-reset-zoom';
-          btn.textContent = '⟲ Reset';
+          btn.textContent = '⟲ Cały zakres';
           btn.style.cssText = 'position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:4px 10px;font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;border-radius:6px;cursor:pointer;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:5;';
           btn.onclick = function() {
             if (window[chartKey] && typeof window[chartKey].resetZoom === 'function') {

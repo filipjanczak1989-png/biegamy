@@ -33,6 +33,6 @@ function pozaKartaKm() {
 }
 
 /** sw.js bez linii precache modułu karty i modułu zakładki Forma. */
-const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '');
+const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '');
 
 module.exports = { pozaKartaKm, swBezKartyKm };

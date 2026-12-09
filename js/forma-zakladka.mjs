@@ -82,7 +82,7 @@
     return {
       podProgiem: podProgiem,
       zdanieProgu: podProgiem ? "Formę pokażemy po " + PROG_FORMY + " treningach z ostatnich 90 dni. " + (logow ? "Masz " + logow + ", brakuje " : "Brakuje ") + brakuje + "." : "",
-      forma: podProgiem ? "za mało danych" : (jest(f.tsb) ? (strefa ? String(strefa(Math.round(f.tsb))).toLowerCase() + " · " : "") + zeZnakiem(f.tsb) : ""),
+      forma: podProgiem ? "za mało danych" : (jest(f.tsb) ? (strefa ? String(strefa(Math.round(f.tsb))).toLowerCase() + " · " : "") + "forma " + zeZnakiem(f.tsb) : ""),
       trend: podProgiem ? "" : (f.wykres === false ? "bez internetu" : (jest(f.ctl) ? "kondycja " + (jest(f.ctl30) && f.ctl30 > 0 ? Math.round(f.ctl30) + " → " : "") + Math.round(f.ctl) : "")),
       obciazenie: tyg.length ? "tydzień " + tyg[tyg.length - 1] + " · średnio " + sr : "",
       bezCzasu: liczba(f.bezCzasu) || 0,
@@ -292,7 +292,7 @@
         ukryj(bladFormy, false);
         wynik = stan ? "stan" : "blad-formy";
       } else {
-        var ff = f.blad ? stan.f : f, wm = wiersze(ff, o.strefa || g.formaZoneLabel);
+        var ff = f.blad ? stan.f : f, wm = wiersze(ff, o.strefa || nazwaStanu());
         rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
         ukryj(baner, zeStanu || wm.podProgiem);
         if (!zeStanu) {
@@ -317,5 +317,8 @@
     liczbaWiersza(doc, "predykcje", jest ? rekordy.slice(0, 2).map(function (r) { return String(r.n).toLowerCase() + " " + r.czas; }).join(" · ") : "");
   }
 
-  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
+  /* SŁOWNIK FORMY (blizna-547): nazwa stanu w wierszu „Forma teraz” z progów js/forma-zdanie.mjs (zmęczony, w rytmie, wypoczęty); bez tego modułu wiersz pokazuje samą liczbę */
+  function nazwaStanu() { var z = g.BM_FORMA_ZDANIE; return z ? function (forma) { return z.NAZWY[z.stanFormy(forma)]; } : null; }
+
+  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
 })(globalThis);

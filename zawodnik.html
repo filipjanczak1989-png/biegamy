@@ -2078,7 +2078,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
 <script src="js/tekst.mjs"></script>
-<script src="js/riegel.js"></script><script src="js/karta-km.mjs"></script><script src="js/forma-zakladka.mjs"></script><!-- KARTA-KM (blizna-535): słupki km, wspólne z profilem --><!-- wykładnik Riegela: jedno źródło (predyktor Forma, generator planu) -->
+<script src="js/riegel.js"></script><script src="js/karta-km.mjs"></script><script src="js/forma-zdanie.mjs"></script><script src="js/forma-zakladka.mjs"></script><!-- KARTA-KM (blizna-535): słupki km, wspólne z profilem --><!-- wykładnik Riegela: jedno źródło (predyktor Forma, generator planu) -->
 <script src="js/akcja.mjs"></script><script src="js/odznaki-akcji.mjs"></script><!-- odznaki akcji (projekt F dzień 4) --><script src="js/odznaki-katalog.js"></script><!-- blizna-484: jedyna lista odznak + grafiki --><!-- karta akcji na Dziś (projekt F dzień 3): liczby i teksty z akcja_licznik -->
 <script src="js/akcja-cytaty.mjs"></script><!-- cytaty akcji (2.11.2026): baner cytatu na Dziś, pierwszeństwo przed zwykłym -->
 <script src="sb.js"></script>
@@ -14228,10 +14228,10 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-bottom:18px;padding:6px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:linear-gradient(165deg,rgba(30,20,40,0.5),rgba(16,11,22,0.7));box-shadow:0 20px 50px -26px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.04);">
     <!-- TSB — forma świeża, status indicator -->
     <div id="forma-tsb-tile" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 12px;transition:all 0.3s ease;">
-      <button onclick="event.stopPropagation();window.showMetricTooltip('tsb')" title="Co to TSB?" style="position:absolute;top:6px;right:6px;background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:2;">i</button>
+      <button onclick="event.stopPropagation();window.showMetricTooltip('tsb')" title="Co to forma?" style="position:absolute;top:6px;right:6px;background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:2;">i</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
         <span id="forma-tsb-dot" style="width:8px;height:8px;border-radius:50%;background:#4ade80;flex-shrink:0;box-shadow:0 0 8px currentColor;color:#4ade80;"></span>
-        <span style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.6);">TSB</span>
+        <span style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.6);">Forma</span>
       </div>
       <!-- FORMA-PREMIUM-CYFRY: gradient bialy->kolor + glow, jak prototyp -->
       <div id="forma-tsb-val" style="font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:0.85;margin-bottom:6px;background:linear-gradient(180deg,#fff,#f4c04a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(244,192,74,0.35));">—</div>
@@ -14245,10 +14245,10 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     </div>
     <!-- CTL — forma długa, trend indicator -->
     <div id="forma-ctl-tile" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 12px;">
-      <button onclick="event.stopPropagation();window.showMetricTooltip('ctl')" title="Co to CTL?" style="position:absolute;top:6px;right:6px;background:rgba(96,165,250,0.15);border:1px solid rgba(96,165,250,0.35);color:#60a5fa;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:2;">i</button>
+      <button onclick="event.stopPropagation();window.showMetricTooltip('ctl')" title="Co to kondycja?" style="position:absolute;top:6px;right:6px;background:rgba(96,165,250,0.15);border:1px solid rgba(96,165,250,0.35);color:#60a5fa;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:2;">i</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
         <span id="forma-ctl-arrow" style="font-size:11px;color:#60a5fa;">→</span>
-        <span style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.6);">CTL</span>
+        <span style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);">Kondycja</span>
       </div>
       <div id="forma-ctl-val" style="font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:0.85;margin-bottom:6px;background:linear-gradient(180deg,#fff,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(96,165,250,0.35));">—</div>
       <div id="forma-ctl-label" style="font-size:10px;font-family:'Inter',sans-serif;color:rgba(255,255,255,0.7);font-style:italic;margin-bottom:10px;line-height:1.2;">—</div>
@@ -14259,10 +14259,10 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     </div>
     <!-- ATL — zmęczenie, level indicator -->
     <div id="forma-atl-tile" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 12px;">
-      <button onclick="event.stopPropagation();window.showMetricTooltip('atl')" title="Co to ATL?" style="position:absolute;top:6px;right:6px;background:rgba(248,113,113,0.15);border:1px solid rgba(248,113,113,0.35);color:#f87171;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:2;">i</button>
+      <button onclick="event.stopPropagation();window.showMetricTooltip('atl')" title="Co to zmęczenie?" style="position:absolute;top:6px;right:6px;background:rgba(248,113,113,0.15);border:1px solid rgba(248,113,113,0.35);color:#f87171;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:2;">i</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
         <span id="forma-atl-arrow" style="font-size:11px;color:#f87171;">→</span>
-        <span style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.6);">ATL</span>
+        <span style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);">Zmęczenie</span>
       </div>
       <div id="forma-atl-val" style="font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:0.85;margin-bottom:6px;background:linear-gradient(180deg,#fff,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,122,69,0.35));">—</div>
       <div id="forma-atl-label" style="font-size:10px;font-family:'Inter',sans-serif;color:rgba(255,255,255,0.7);font-style:italic;margin-bottom:10px;line-height:1.2;">—</div>
@@ -14287,7 +14287,6 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 
   <!-- Strefa formy — interpretacja TSB -->
   <div id="forma-zone" style="display:none;background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25);border-radius:10px;padding:10px 14px;margin-bottom:16px;text-align:center;font-size:12px;color:#4ade80;font-family:'Inter',sans-serif;">
-    🟢 Forma świeża — gotowy do startów lub mocnych treningów
   </div>
     </div>
     </div></div>
@@ -14296,21 +14295,21 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <!-- Canvas dla Chart.js -->
   <div style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-bottom:16px;">
     <div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;margin-bottom:10px;">
-      <img data-ic="icon-nav-trend.webp" style="width:16px;height:16px;flex-shrink:0;" alt="">Trend formy · 90 dni
-      <button onclick="event.stopPropagation();window.showMetricTooltip('tsb')" title="Co to TSB?" style="background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;">i</button>
+      <img data-ic="icon-nav-trend.webp" style="width:16px;height:16px;flex-shrink:0;" alt="">Trend · 90 dni
+      <button onclick="event.stopPropagation();window.showMetricTooltip('tsb')" title="Co to forma?" style="background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;">i</button>
     </div>
     <!-- v4 Strava-style toggle controls -->
     <div id="forma-toggles" style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;">
       <label data-metric="tsb" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:rgba(255,255,255,0.85);transition:color 0.15s;">
         <span class="forma-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#4ade80;display:inline-block;transition:opacity 0.2s;"></span>
-        <span class="forma-toggle-label">FORMA ŚWIEŻA</span>
+        <span class="forma-toggle-label">FORMA</span>
         <span class="forma-toggle-switch" style="width:24px;height:13px;background:rgba(74,222,128,0.4);border-radius:7px;position:relative;transition:background 0.2s;">
           <span style="position:absolute;top:1.5px;left:12px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left 0.2s;"></span>
         </span>
       </label>
       <label data-metric="ctl" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:rgba(255,255,255,0.85);transition:color 0.15s;">
         <span class="forma-toggle-dot" style="width:10px;height:10px;border-radius:50%;background:#60a5fa;display:inline-block;transition:opacity 0.2s;"></span>
-        <span class="forma-toggle-label">FORMA DŁUGA</span>
+        <span class="forma-toggle-label">KONDYCJA</span>
         <span class="forma-toggle-switch" style="width:24px;height:13px;background:rgba(96,165,250,0.4);border-radius:7px;position:relative;transition:background 0.2s;">
           <span style="position:absolute;top:1.5px;left:12px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left 0.2s;"></span>
         </span>
@@ -14334,7 +14333,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
          METRIC_TOOLTIPS bez ani jednego wywołania — pełne wyjaśnienie istniało
          w sb.js i nie dało się do niego dojść z żadnego ekranu. Pytanie Maćka
          („nie ma co to trimp") miało odpowiedź napisaną, tylko schowaną. -->
-    <div style="text-align:center;margin-top:2px;font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.4);letter-spacing:0.1em;">TRIMP DZIENNY<button onclick="event.stopPropagation();window.showMetricTooltip('trimp')" title="Co to TRIMP?" style="background:rgba(232,86,30,0.15);border:1px solid rgba(232,86,30,0.35);color:#e8561e;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;margin-left:6px;">i</button></div>
+    <div style="text-align:center;margin-top:2px;font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.4);letter-spacing:0.1em;">OBCIĄŻENIE DZIENNE<button onclick="event.stopPropagation();window.showMetricTooltip('trimp')" title="Co to obciążenie?" style="background:rgba(232,86,30,0.15);border:1px solid rgba(232,86,30,0.35);color:#e8561e;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;margin-left:6px;">i</button></div>
   </div>
     </div>
     </div></div>
@@ -14343,8 +14342,8 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <!-- Stres tygodnia 8 tygodni — CSS bar chart -->
   <div style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;">
     <div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;margin-bottom:12px;">
-      <img data-ic="icon-nav-bars.webp" style="width:16px;height:16px;flex-shrink:0;" alt="">Stres tygodnia (8 ostatnich)
-      <button onclick="event.stopPropagation();window.showMetricTooltip('weekly_km')" title="Co to stres tygodnia?" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.35);color:#4ade80;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;">i</button>
+      <img data-ic="icon-nav-bars.webp" style="width:16px;height:16px;flex-shrink:0;" alt="">Obciążenie tygodnia (8 ostatnich)
+      <button onclick="event.stopPropagation();window.showMetricTooltip('weekly_km')" title="Co to obciążenie tygodnia?" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.35);color:#4ade80;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;">i</button>
     </div>
     <div id="forma-weekly-bars" style="display:flex;align-items:flex-end;gap:6px;height:120px;"></div>
   </div>
@@ -14385,10 +14384,10 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <!-- FORMA-B: wzorzec bloków „Więcej”. Powstają przed każdym wczytaniem; blok bez danych (zegarek, strefy tętna, kalorie) jest usuwany z DOM, nie chowany. -->
   <template id="fz-wiecej-wzor">
   <!-- Heatmap aktywności (GitHub-style) — 13 tygodni × 7 dni -->
-  <div data-fz-nazwa="mapa" style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;">
+  <div data-fz-nazwa="kalendarz" style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;">
     <div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;margin-bottom:12px;">
       <img data-ic="icon-nav-calendar.webp" style="width:16px;height:16px;flex-shrink:0;" alt="">Aktywność (13 tygodni)
-      <button onclick="event.stopPropagation();window.showMetricTooltip('heatmap')" title="Co to heatmap?" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.35);color:#4ade80;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;">i</button>
+      <button onclick="event.stopPropagation();window.showMetricTooltip('heatmap')" title="Co to kalendarz aktywności?" style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.35);color:#4ade80;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;">i</button>
     </div>
     <div id="forma-heatmap" style="overflow-x:auto;"></div>
   </div>
