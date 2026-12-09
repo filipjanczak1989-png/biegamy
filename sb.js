@@ -5277,6 +5277,17 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     } catch (e) {}
     return ile;
   };
+  /* blizna-548: `bm_gotowosc` (podpowiedź do cytatu na Dziś) to też dana konta. Bez identyfikatora usuwa zapis zawsze (wylogowanie na banerze sesji);
+     z identyfikatorem usuwa zapis innego konta i stary zapis bez pola k. Zwraca true, gdy coś usunęła. */
+  window.gotowoscWyczysc = function(zostawId, pamiec) {
+    try {
+      const s = pamiec || window.localStorage, surowy = s.getItem('bm_gotowosc');
+      if (surowy === null || surowy === undefined) return false;
+      if (zostawId) { let z = null; try { z = JSON.parse(surowy); } catch (e) {} if (z && z.k === zostawId) return false; }
+      s.removeItem('bm_gotowosc');
+      return true;
+    } catch (e) { return false; }
+  };
 
   /* FORMA-SERIA (blizna-537, plan CTL/ATL krok 2): JEDNA funkcja formy dla przeglądarki, przepisana 1:1 z wzorca
      `formaSeria` w supabase/functions/_shared/reguly-treningow.mjs (zasiew v2/v3/v4, krok 1/42 i 1/7, dzień treningu z daty
@@ -6087,9 +6098,10 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
 
     // Fetch race_goals
     const { data: ath } = await sb.from('athletes').select('race_goals').eq('id', athleteId).maybeSingle();
-    let raceMarkers = [];
+    let raceMarkers = [], _datyStartow = [];
     try {
       const rg = window.parseRaceGoals(ath?.race_goals, 'sb.js:forma');
+      _datyStartow = rg.filter(r => r && r.date).map(r => String(r.date).slice(0, 10));   /* blizna-548: zdanie o starcie w karcie formy */
       const todayMs = today.getTime();
       const sixtyDaysLater = todayMs + 60 * 24 * 60 * 60 * 1000;
       raceMarkers = rg
@@ -6243,10 +6255,13 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
        świeżości w `gotowoscDoCytatu` (patrz tam: max doba wstecz).
        localStorage, nie kolumna w bazie: to podpowiedź dla UI, nie dana
        o zawodniku — nie ma po co jej synchronizować ani wozić przez sieć. */
+    /* blizna-548: zapis tylko z zakładki zawodnika (podgląd trenera liczy cudzą formę) i z identyfikatorem konta w polu k,
+       żeby po zmianie konta na tym samym telefonie dało się go rozpoznać i usunąć (window.gotowoscWyczysc). */
     try {
-      localStorage.setItem('bm_gotowosc', JSON.stringify({
+      if (px === 'forma') localStorage.setItem('bm_gotowosc', JSON.stringify({
         g: Math.max(0, Math.min(100, Math.round(lastTsb + 50))),
         d: window._dzienWaw(new Date().toISOString()),
+        k: athleteId,
       }));
     } catch (_) {}
     /* FORMA-PREMIUM-DIAL: orb gotowosci = TSB przeskalowany na 0-100 (clamp(TSB+50)) */
@@ -6697,6 +6712,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       wykres: _jestWykres,
       tygodnie: _tygodnie || [],
       zegarek: Promise.allSettled([_hrZ, _wel]),
+      starty: _datyStartow,
+      kadencja: (logs || []).reduce((k, l) => { const v = window.kadencjaSpm ? window.kadencjaSpm(l.cadence, l.training_type) : null; return v != null ? v : k; }, null),
     };
   };
 

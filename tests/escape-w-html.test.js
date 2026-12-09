@@ -84,7 +84,8 @@ describe('⚠️ żaden escape \\uXXXX nie może siedzieć w treści HTML', () =
     const zaw = fs.readFileSync(path.join(KORZEN, 'zawodnik.html'), 'utf8');
     const wSkryptach = [...zaw.matchAll(/<script[^>]*>[\s\S]*?<\/script>/g)]
       .map((m) => m[0]).join('').match(ESC) || [];
-    assert.ok(wSkryptach.length > 50,
-      'escape\'ów w JS jest ' + wSkryptach.length + ' — spodziewane ~90');
+    /* blizna-548: zdjęty blok gotowości niósł około 60 takich zapisów; zostało 32, próg obniżony z 50 do 20 */
+    assert.ok(wSkryptach.length > 20,
+      'escape\'ów w JS jest ' + wSkryptach.length + ' — spodziewane ~30');
   });
 });

@@ -934,6 +934,7 @@ function continueSession() {
 async function logoutSession() {
   await sb.auth.signOut();
   try { window.formaStanWyczysc(); } catch (e) {}   /* blizna-545: zapisany stan zakładki Forma to dane konta, znika przy wylogowaniu */
+  try { window.gotowoscWyczysc(); } catch (e) {}
   localStorage.removeItem('biegamy_needs_onboarding');
   localStorage.removeItem('biegamy_reg_name');
   const banner = document.getElementById('session-banner');

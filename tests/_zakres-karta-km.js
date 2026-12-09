@@ -10,10 +10,10 @@ function zakresyFormy() {
   const linie = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'zawodnik.html'), 'utf8').split('\n');
   const nr = (pocz) => linie.findIndex((l) => l.startsWith(pocz)) + 1, out = [];
   const para = (a, b) => { if (a > 0 && b > a) out.push([a, b - 1]); };
-  para(nr('/* FORMA-B (blizna-543): karta Kilometry bierze'), nr('/* ═══ PORANNA ODPRAWA: werdykt dnia zawodnika'));
+  /* blizna-548: blok „Twoja gotowość” (odprawa) zdjęty, w jego miejscu kontekst konta do karty formy; zakres sięga do predyktora czasów.
+     Treść sprawdza tests/blizna-548-forma-karta.test.js. */
+  para(nr('/* FORMA-B (blizna-543): karta Kilometry bierze'), nr('/* ═══ E1c PREDYKTOR CZASOW'));
   para(nr('<div id="section-forma"'), nr('(function resolveDataIc(){'));
-  /* blizna-544: odprawa liczy formę przez window.formaSeria (sześć linii w miejscu dawnej pętli); treść sprawdza tests/blizna-544-forma-odprawa-trener.test.js */
-  para(nr('    /* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): forma z JEDNEJ funkcji'), nr('    const tsb = _fsO.tsb;') + 1);
   return out;
 }
 

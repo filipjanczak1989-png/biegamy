@@ -20,7 +20,8 @@ const { policzKopie, wycinek, HISTORIE } = require('./_forma-kopie.js');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const TRENER = czytaj('trener.html'), ZAWODNIK = czytaj('zawodnik.html');
-const TRZY = ['zawodnik-odprawa', 'trener-projekcja', 'trener-alerty'];
+/* blizna-548: odprawa zawodnika (blok „Twoja gotowość”) zdjęta; zostały dwa miejsca u trenera */
+const TRZY = ['trener-projekcja', 'trener-alerty'];
 const DOBA = 864e5;
 const goly = (x) => JSON.parse(JSON.stringify(x));
 /* zegary: zima 0:30 w Warszawie (UTC: 23:30 poprzedniego dnia), lato 1:30 w Warszawie (UTC: 23:30 poprzedniego dnia), południe */
@@ -121,15 +122,12 @@ test('(4) alerty: dzienny TRIMP z tej samej serii, 90 dni, ostatni to warszawski
 });
 
 test('(5) żadne z trzech miejsc nie ma własnej pętli ani zasiewu; wywołania dokładnie po jednym; reszta kodu czyta te same zmienne', () => {
-  assert.equal(ZAWODNIK.split('const _fsO = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });').length, 2);
+  assert.ok(!ZAWODNIK.includes('formaSeria(') && !ZAWODNIK.includes('_fsO'), 'blizna-548: zawodnik.html nie liczy formy sam');
   assert.equal(TRENER.split('const _fsT = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });').length, 2);
   assert.equal(TRENER.split('const _fsP = window.formaSeria(p.logi, { koniec: new Date(), dni: 90 });').length, 2);
-  assert.equal((ZAWODNIK.match(/window\.formaSeria\(/g) || []).length, 1); assert.equal((TRENER.match(/window\.formaSeria\(/g) || []).length, 2);
+  assert.equal((TRENER.match(/window\.formaSeria\(/g) || []).length, 2);
   for (const stare of ['_seedO', '_blkO', '_seedT', '_blkT', '_seedP', '_blkP', '_mxO', '_mxT', '_mxP', '_s89', "T12:00:00'); _f.setDate"]) assert.ok(!(ZAWODNIK + TRENER).includes(stare), 'została część własnej pętli: ' + stare);
   assert.equal((TRENER.match(/\(1 ?\/ ?42\)/g) || []).length, 1, 'krok 1/42 w trener.html tylko w prognozie z planu'); assert.equal((ZAWODNIK.match(/\* \(1 ?\/ ?42\)/g) || []).length, 0);
-  const o = ZAWODNIK.indexOf('const _fsO = window.formaSeria('), odprawa = ZAWODNIK.slice(o, o + 600);
-  assert.match(odprawa, /const _ostO = _fsO\.seria\[_fsO\.seria\.length - 1\];\n {4}const ctl = _ostO \? _ostO\.ctl : 0, atl = _ostO \? _ostO\.atl : 0;\n {4}const tsb = _fsO\.tsb;\n/);
-  assert.match(ZAWODNIK, /if \(ctl >= 30\) sk\.push\(\['plus', 'Solidna baza treningowa \(CTL ' \+ Math\.round\(ctl\) \+ '\)'\]\);/, 'składniki odprawy dalej czytają ctl');
   const p = TRENER.indexOf('const _fsT = window.formaSeria('), proj = TRENER.slice(p, TRENER.indexOf('\n}\n', p));
   assert.match(proj, /const tsbStart = _fsT\.tsb;\n {4}const _dzisT = new Date\(window\.formaKluczDaty\(new Date\(\)\) \+ 'T12:00:00Z'\)\.getTime\(\);/);
   assert.match(proj, /const dPlan = Math\.round\(\(new Date\(daty\[daty\.length - 1\] \+ 'T12:00:00Z'\)\.getTime\(\) - _dzisT\) \/ 864e5\);/);

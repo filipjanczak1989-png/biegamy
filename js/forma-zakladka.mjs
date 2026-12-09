@@ -140,6 +140,44 @@
     k.appendChild(trzy); box.appendChild(k);
   }
 
+  /* blizna-548: dni do najbliższego startu (0 = dziś), liczone na dniach kalendarza z bazy; null, gdy nie ma startu przed sobą */
+  function startZaDni(daty, dzis) {
+    var d0 = data(dzis), naj = null; if (!d0) return null;
+    (Array.isArray(daty) ? daty : []).forEach(function (s) { var d = data(String(s == null ? "" : s).slice(0, 10)); if (!d) return; var n = Math.round((d.getTime() - d0.getTime()) / 864e5); if (n >= 0 && (naj === null || n < naj)) naj = n; });
+    return naj;
+  }
+  function styl(e, k, v) { if (e && e.style) e.style[k] = v; }
+  /* blizna-548: karta formy na górze zakładki. Etykieta stanu, JEDNO zdanie, „Dziś w planie” (konto z trenerem) i pasek trzech stref ze znacznikiem.
+     Brzmienia i progi: js/forma-zdanie.mjs. Pod progiem danych licznik treningów zamiast paska. ff = wynik rysownika formy, k = kontekst konta, dzis = dzień z bazy. */
+  function rysujKarteFormy(doc, ff, k, dzis) {
+    var box = doc.getElementById("fz-forma-karta"), Z = g.BM_FORMA_ZDANIE; if (!box) return null;
+    czysc(box);
+    if (!Z || !ff) { ukryj(box, true); return null; }
+    k = k || {};
+    var jest = typeof ff.tsb === "number" && isFinite(ff.tsb), logow = liczba(ff.logow) || 0, forma = jest ? Math.round(ff.tsb) : null;
+    var z = Z.zdanie({ treningow: logow, forma: forma, kondycja: ff.ctl, kondycja30: ff.ctl30, trener: !!k.trener, kontuzja: !!k.kontuzja, zegarek: !!k.zegarek, startZaDni: startZaDni(ff.starty, dzis), planDzis: k.planDzis || null });
+    var karta = el(doc, "div", "fz-karta fz-forma"), gl = el(doc, "div", "fz-forma-gl");
+    gl.appendChild(el(doc, "div", "fz-et", "Forma"));
+    gl.appendChild(el(doc, "div", "fz-stan fz-stan-" + (z.stan || "brak"), z.nazwa));
+    karta.appendChild(gl);
+    if (!z.stan) {
+      var licz = el(doc, "div", "fz-licznik", Math.min(logow, Z.PROGI.progDanych) + "/" + Z.PROGI.progDanych);
+      licz.appendChild(el(doc, "small", "", " treningów"));
+      karta.appendChild(licz);
+    }
+    karta.appendChild(el(doc, "div", "fz-zdanie", z.zdanie));
+    if (z.plan) karta.appendChild(el(doc, "div", "fz-plan", z.plan));
+    if (z.stan) {
+      var p = Z.pasek(forma), ps = el(doc, "div", "fz-pasek3"), tor = el(doc, "div", "fz-pasek3-tor"), pod = el(doc, "div", "fz-pasek3-pod"), klucze = ["zmeczony", "rytm", "swiezy"];
+      p.strefy.forEach(function (s, i) { var seg = el(doc, "i", "fz-s-" + klucze[i] + (klucze[i] === z.stan ? " fz-s-on" : "")); styl(seg, "width", s + "%"); tor.appendChild(seg); });
+      var zn = el(doc, "b", "fz-pasek3-zn"); styl(zn, "left", Math.max(1, Math.min(99, p.znacznik)) + "%"); tor.appendChild(zn);
+      p.nazwy.forEach(function (n, i) { var e = el(doc, "span", klucze[i] === z.stan ? "fz-s-on" : "", n); styl(e, "width", p.strefy[i] + "%"); pod.appendChild(e); });
+      ps.appendChild(tor); ps.appendChild(pod); karta.appendChild(ps);
+    }
+    box.appendChild(karta); ukryj(box, false);
+    return z;
+  }
+
   function komunikat(doc, klasa, mocno, reszta, tekstPrzycisku, klik) {
     var k = el(doc, "div", "fz-info " + klasa), t = el(doc, "div", "fz-info-t");
     t.appendChild(el(doc, "b", "", mocno)); if (reszta) t.appendChild(doc.createTextNode(" " + reszta));
@@ -210,6 +248,9 @@
       });
       n.appendChild(trzy);
     } : null);
+    var Z = g.BM_FORMA_ZDANIE;
+    notka(doc, "forma", "fz-n-kadencja", Z && !wm.podProgiem && !o.zeStanu && liczba(o.kadencja) !== null ? function (n) { n.textContent = Z.KADENCJA.replace("{K}", String(Math.round(o.kadencja))); } : null);
+    notka(doc, "forma", "fz-n-szacunek", Z && !wm.podProgiem ? function (n) { n.textContent = Z.DOPISEK; } : null);
     var bezWykresu = !!o.zeStanu || o.wykres === false;
     ukryj(doc.getElementById("fz-trend-wykres"), bezWykresu);
     notka(doc, "trend", "fz-n-siec", bezWykresu ? function (n) { n.textContent = "Wykres trendu wymaga internetu." + (o.zeStanu ? " Liczby formy są z ostatniego odczytu." : ""); } : null);
@@ -237,26 +278,27 @@
   function zaladuj(o) {
     var doc = o.doc || g.document, moj = ++bieg, id = o.athleteId;
     var pamiec = o.pamiec || g.localStorage, ponow = function () { return zaladuj(o); };
-    var gora = doc.getElementById("fz-gora"), pasek = doc.getElementById("fz-pasek"), reszta = doc.getElementById("fz-reszta"), lista = doc.getElementById("fz-lista"), bladFormy = doc.getElementById("fz-lista-blad");
+    var kartaFormy = doc.getElementById("fz-forma-karta"), gora = doc.getElementById("fz-gora"), pasek = doc.getElementById("fz-pasek"), reszta = doc.getElementById("fz-reszta"), lista = doc.getElementById("fz-lista"), bladFormy = doc.getElementById("fz-lista-blad");
     /* blizna-545: w pamięci telefonu zostaje tylko zapis tego konta (zapisy innych kont z tego telefonu znikają przy wejściu) */
     try { if (id && g.formaStanWyczysc) g.formaStanWyczysc(id, o.pamiec); } catch (e) {}
+    try { if (id && g.gotowoscWyczysc) g.gotowoscWyczysc(id, o.pamiec); } catch (e) {}
     podlacz(doc);
     przygotujWiecej(doc);
     var pStat = Promise.resolve().then(function () { return o.sb.rpc("forma_statystyki", { p_athlete_id: id }); })
       .then(function (r) { return r && !r.error && r.data && typeof r.data === "object" ? { w: r.data } : { blad: true }; }, function () { return { blad: true }; });
     var pForma = Promise.resolve().then(function () { return o.forma(); }).then(function (f) { return f && !f.blad ? f : { blad: true }; }, function () { return { blad: true }; });
-    return Promise.all([pStat, pForma]).then(function (r) {
+    /* blizna-548: kontekst konta do zdania o formie (trener, kontuzja, sygnał z zegarka, dzisiejszy plan); jego brak albo błąd nie zatrzymuje zakładki */
+    var pKontekst = Promise.resolve().then(function () { return o.kontekst ? o.kontekst() : null; }).then(function (k) { return k && typeof k === "object" ? k : {}; }, function () { return {}; });
+    return Promise.all([pStat, pForma, pKontekst]).then(function (r) {
       if (moj !== bieg) return "nieaktualne";
-      var st = r[0], f = r[1], stan = null, wynik;
-      /* liczba w banerze pochodzi z formy: widać ją tylko, gdy forma jest policzona teraz i powyżej progu danych */
-      var baner = doc.getElementById("forma-baner-wynik"); ukryj(baner, true);
+      var st = r[0], f = r[1], kon = r[2], stan = null, wynik;
       czysc(pasek); ukryj(pasek, true); ukryj(bladFormy, true); czysc(bladFormy); ukryj(reszta, false); ukryj(lista, false);
       WIERSZE_FORMY.forEach(function (k) { ukryj(wiersz(doc, k), false); });
       if (st.blad) {
         stan = odczytaj(pamiec, id);
         if (!stan && f.blad) {
           /* nic się nie wczytało i nie ma czego pokazać z pamięci: jeden komunikat na całą zakładkę */
-          czysc(gora); ukryj(gora, true); ukryj(reszta, true); daneKm = null;
+          czysc(gora); ukryj(gora, true); ukryj(reszta, true); ukryj(kartaFormy, true); daneKm = null;
           pasek.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać Formy.", "Twoje treningi są bezpieczne, to tylko kłopot z połączeniem.", "Spróbuj ponownie", ponow));
           ukryj(pasek, false);
           return "blad";
@@ -270,7 +312,7 @@
       var w = stan ? stan.w : st.w, m = w ? model(w) : null;
       if (m && m.pusto) {
         /* nowe konto: jeden spokojny stan, bez pustych kafli i wykresów */
-        czysc(gora); ukryj(gora, false); ukryj(reszta, true); daneKm = null;
+        czysc(gora); ukryj(gora, false); ukryj(reszta, true); ukryj(kartaFormy, true); daneKm = null;
         var k = el(doc, "div", "fz-karta fz-pusto");
         k.appendChild(el(doc, "div", "fz-pusto-t", "Tu pojawią się Twoje kilometry i forma."));
         k.appendChild(el(doc, "div", "fz-pusto-p", "Wystarczy pierwszy trening. Formę pokażemy po " + PROG_FORMY + " treningach."));
@@ -289,12 +331,12 @@
         /* padła tylko forma: komunikat w liście, wiersze formy schowane; Predykcje i Porównaj zostają */
         WIERSZE_FORMY.forEach(function (k2) { ukryj(wiersz(doc, k2), true); });
         bladFormy.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać formy.", "", "Spróbuj ponownie", ponow));
-        ukryj(bladFormy, false);
+        ukryj(bladFormy, false); ukryj(kartaFormy, true);
         wynik = stan ? "stan" : "blad-formy";
       } else {
         var ff = f.blad ? stan.f : f, wm = wiersze(ff, o.strefa || nazwaStanu());
-        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
-        ukryj(baner, zeStanu || wm.podProgiem);
+        rysujKarteFormy(doc, ff, kon, w && w.dzis);
+        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, kadencja: ff.kadencja, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
         if (!zeStanu) {
           sprzatnijWiecej(doc);
           if (ff.zegarek && ff.zegarek.then) ff.zegarek.then(function () { if (moj === bieg) sprzatnijWiecej(doc); });
@@ -320,5 +362,5 @@
   /* SŁOWNIK FORMY (blizna-547): nazwa stanu w wierszu „Forma teraz” z progów js/forma-zdanie.mjs (zmęczony, w rytmie, wypoczęty); bez tego modułu wiersz pokazuje samą liczbę */
   function nazwaStanu() { var z = g.BM_FORMA_ZDANIE; return z ? function (forma) { return z.NAZWY[z.stanFormy(forma)]; } : null; }
 
-  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
+  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, kartaFormy: rysujKarteFormy, startZaDni: startZaDni, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
 })(globalThis);

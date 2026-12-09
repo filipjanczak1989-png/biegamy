@@ -6,7 +6,7 @@
      wzorzec          supabase/functions/_shared/reguly-treningow.mjs  formaSeria (funkcje Edge)
      sb-stats         sb.js  computeFormaStats (compare.html: kafle)
      sb-zakladka      sb.js  renderFormaForAthlete (zakładka Forma, podgląd u trenera)
-     zawodnik-odprawa zawodnik.html  forma w odprawie na Dziś
+     (kopia zawodnik-odprawa zdjęta w bliźnie 548: blok „Twoja gotowość” zniknął, karta formy bierze liczby z zakładki)
      trener-projekcja trener.html  _tpProjekcjaTSB (prognoza TSB z planu)
      trener-alerty    trener.html  alerty poranne zawodników
      sb-seria         sb.js  computeFormaSeries (compare.html: wykres), jedyna bez zasiewu */
@@ -34,7 +34,6 @@ const ZRODLA = () => {
   return {
     zakladka: wycinek(sb, 'window.renderFormaForAthlete = async function(athleteId, idPrefix, options) {', '    // Compute endDate dynamic\n', '        trimpData.push(null);\n      }\n    }\n', 'sb-zakladka'),
     /* blizna-544: trzy miejsca niżej nie mają już własnej pętli; wycinek to wywołanie window.formaSeria i odczyt wyniku */
-    odprawa: wycinek(zaw, '/* forma dzis: TSB z 90 dni logow — CACHE-LOGS: reuzyj z renderFormaForAthlete jesli swieze */', '    const _fsO = window.formaSeria(', '    const tsb = _fsO.tsb;\n', 'zawodnik-odprawa'),
     projekcja: wycinek(tre, 'async function _tpProjekcjaTSB(athleteId, workouts) {', '    const _fsT = window.formaSeria(', '    const tsbStart = _fsT.tsb;\n', 'trener-projekcja'),
     alerty: wycinek(tre, '/* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): forma każdego zawodnika z JEDNEJ funkcji window.formaSeria', '      const _fsP = window.formaSeria(', '      const tsb = _fsP.tsb;\n', 'trener-alerty'),
   };
@@ -73,8 +72,6 @@ async function policzKopie(logi, teraz) {
   })(__logi, 'A', __sbAtrapa)`, ctx);
   wynik['sb-zakladka'] = { ctl: zak.ctl, atl: zak.atl, tsb: Math.round(zak.tsbSerii), dokl: 'dzies' };
 
-  const odp = vm.runInContext(`(function (logs) {\n${Z.odprawa}\n    return { ctl: ctl, atl: atl, tsb: tsb }; })(__logi)`, ctx);
-  wynik['zawodnik-odprawa'] = { ctl: d1(odp.ctl), atl: d1(odp.atl), tsb: odp.tsb, dokl: 'dzies' };
 
   const pro = vm.runInContext(`(function (logs) {\n${Z.projekcja}\n    return { ctl: ctl, atl: atl, tsb: tsbStart }; })(__logi)`, ctx);
   wynik['trener-projekcja'] = { ctl: d1(pro.ctl), atl: d1(pro.atl), tsb: pro.tsb, dokl: 'dzies' };
@@ -114,7 +111,7 @@ const HISTORIE = {
 /* zegary: południe w Warszawie i pół godziny po północy w Warszawie (w UTC to jeszcze poprzedni dzień) */
 const ZEGARY = { 'południe': Date.UTC(2026, 11, 8, 11, 0, 0), 'po północy': Date.UTC(2026, 11, 7, 23, 30, 0) };
 const STREFY = ['Europe/Warsaw', 'UTC'];
-const KOPIE = ['sb-stats', 'sb-zakladka', 'zawodnik-odprawa', 'trener-projekcja', 'trener-alerty', 'sb-seria'];
+const KOPIE = ['sb-stats', 'sb-zakladka', 'trener-projekcja', 'trener-alerty', 'sb-seria'];
 
 /** Cały pomiar: { 'historia | zegar | strefa': { kopia: opis różnicy } } tylko dla różnic. */
 async function pomiar() {

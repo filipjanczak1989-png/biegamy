@@ -16,7 +16,11 @@
     ciezkiProc: 130,      // powyżej 130 %: ciężki tydzień; pomiędzy: typowy
     tygodniDoSredniej: 4, // średnia obciążenia z mniej niż tylu tygodni nie daje słowa
     rekordStaryMies: 6,   // predykcje: rekord starszy niż tyle miesięcy (liczone od końca roku rekordu) to dawny wynik
-    spadekPredProc: 10    // predykcje: kondycja niższa o ponad tyle % niż miesiąc temu daje ten sam dopisek
+    spadekPredProc: 10,   // predykcje: kondycja niższa o ponad tyle % niż miesiąc temu daje ten sam dopisek
+    zegarekTetno: 5,      // sygnał z zegarka: tętno spoczynkowe wyższe o ponad tyle uderzeń niż średnia z wcześniejszych dni
+    zegarekHrvProc: 15,   // sygnał z zegarka: zmienność tętna (HRV) niższa o ponad tyle % niż średnia z wcześniejszych dni
+    zegarekGotowosc: 40,  // sygnał z zegarka: ocena gotowości z zegarka poniżej tej wartości
+    pasekZapas: 30        // pasek trzech stref: ile punktów formy widać poza progami „zmęczony” i „wypoczęty”
   };
   // [zdanie pełne, sam opis dla konta z trenerem albo z aktywną kontuzją]; null = zdanie pełne nie zawiera rady
   var ZDANIA = {
@@ -42,6 +46,8 @@
   var OBCIAZENIE = { lekki: "lekki tydzień", typowy: "typowy tydzień", ciezki: "ciężki tydzień" };
   var PROGNOZA = { plan: "według planu", bez: "jeśli nie będziesz trenować" };
   var PLAN_DZIS = "Dziś w planie: {T}";
+  var DOPISEK = "Forma to szacunek z czasu, rodzaju treningu i samopoczucia, nie pomiar z tętna.";
+  var KADENCJA = "Kadencja ostatniego biegu: {K} kroków na minutę.";
 
   function liczba(x) { return typeof x === "number" && isFinite(x); }
   function odmiana(n, a, b, c) { var d = n % 10, s = n % 100; return n === 1 ? a : (d >= 2 && d <= 4 && !(s >= 12 && s <= 14)) ? b : c; }
@@ -93,8 +99,24 @@
     return { rekord: rekord, kondycja: kond, dawny: rekord || kond };
   }
 
+  // sygnał z zegarka: najnowszy pomiar na tle średniej z wcześniejszych dni. pomiary: od najnowszego, pola resting_hr, hrv, readiness (jak w tabeli pomiarów).
+  function sygnalZegarka(pomiary) {
+    var p = (pomiary || []).filter(function (x) { return x && typeof x === "object"; });
+    if (!p.length) return false;
+    var o = p[0], sr = function (k) { var v = p.slice(1).map(function (x) { return x[k]; }).filter(liczba); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; };
+    var t0 = sr("resting_hr"), h0 = sr("hrv");
+    if (liczba(o.resting_hr) && t0 !== null && o.resting_hr - t0 > PROGI.zegarekTetno) return true;
+    if (liczba(o.hrv) && h0 !== null && h0 > 0 && (h0 - o.hrv) / h0 * 100 > PROGI.zegarekHrvProc) return true;
+    return liczba(o.readiness) && o.readiness < PROGI.zegarekGotowosc;
+  }
+  // pasek trzech stref: położenie znacznika (0–100 %) i szerokości stref (zmęczony, w rytmie, wypoczęty) na skali od progu „zmęczony” − zapas do progu „wypoczęty” + zapas
+  function pasek(forma) {
+    var od = PROGI.zmeczony - PROGI.pasekZapas, dl = PROGI.swiezy + PROGI.pasekZapas - od, proc = function (x) { return (x - od) / dl * 100; };
+    return { znacznik: liczba(forma) ? Math.max(0, Math.min(100, proc(forma))) : null, strefy: [proc(PROGI.zmeczony), proc(PROGI.swiezy) - proc(PROGI.zmeczony), 100 - proc(PROGI.swiezy)], nazwy: [NAZWY.zmeczony, NAZWY.rytm, NAZWY.swiezy] };
+  }
+
   function prognoza(maPlan) { return maPlan ? PROGNOZA.plan : PROGNOZA.bez; }
 
-  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS,
-    stanFormy: stanFormy, zmianaProc: zmianaProc, kierunek: kierunek, zdanie: zdanie, obciazenie: obciazenie, dawnyWynik: dawnyWynik, prognoza: prognoza, treningi: treningi, dni: dni };
+  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA,
+    stanFormy: stanFormy, zmianaProc: zmianaProc, kierunek: kierunek, zdanie: zdanie, obciazenie: obciazenie, dawnyWynik: dawnyWynik, prognoza: prognoza, treningi: treningi, dni: dni, sygnalZegarka: sygnalZegarka, pasek: pasek };
 })(globalThis);

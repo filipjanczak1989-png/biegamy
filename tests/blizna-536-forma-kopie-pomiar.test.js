@@ -30,12 +30,12 @@ const zmierz = () => (_zmierzone = _zmierzone || pomiar());
 test('(1) stan zastany: pomiar wszystkich kopii równy zapisanej tabeli, co do liczby', async () => {
   assert.deepEqual(await zmierz(), TABELA, 'kopie pętli formy liczą inaczej niż w zapisanym pomiarze (albo zmieniła się historia w uprzęży)');
   assert.equal(Object.keys(HISTORIE).length, 9); assert.deepEqual(Object.keys(ZEGARY), ['południe', 'po północy']); assert.deepEqual(STREFY, ['Europe/Warsaw', 'UTC']);
-  assert.deepEqual(KOPIE, ['sb-stats', 'sb-zakladka', 'zawodnik-odprawa', 'trener-projekcja', 'trener-alerty', 'sb-seria']);
+  assert.deepEqual(KOPIE, ['sb-stats', 'sb-zakladka', 'trener-projekcja', 'trener-alerty', 'sb-seria'], 'blizna-548: kopia zawodnik-odprawa zdjęta razem z blokiem gotowości');
   for (const [k, r] of Object.entries(TABELA)) { assert.equal(k.split(' | ').length, 3, k); for (const kopia of Object.keys(r)) assert.ok(KOPIE.includes(kopia), kopia); }
 });
 
-test('(2) w południe w Warszawie cztery kopie z zasiewem zgadzają się z wzorcem na każdej historii', () => {
-  for (const kopia of ['sb-zakladka', 'zawodnik-odprawa', 'trener-projekcja', 'trener-alerty']) {
+test('(2) w południe w Warszawie trzy kopie z zasiewem zgadzają się z wzorcem na każdej historii', () => {
+  for (const kopia of ['sb-zakladka', 'trener-projekcja', 'trener-alerty']) {
     assert.deepEqual(rozni(kopia, 'południe', 'Europe/Warsaw'), [], kopia);
     assert.deepEqual(rozni(kopia, 'południe', 'UTC'), [], kopia + ' (urządzenie w UTC)');
   }
@@ -51,10 +51,10 @@ test('(3) computeFormaStats: w polskiej strefie forma na wczoraj (każda niepust
   assert.ok(mam.every((v, i) => Math.abs(v - ma[i]) <= 1), 'w UTC różnica tylko z zaokrąglenia: ' + mam + ' / ' + ma);
 });
 
-test('(4) pół godziny po północy w Warszawie: od blizny 544 odprawa, projekcja i alerty liczą już dziś, jak zakładka i wzorzec', () => {
+test('(4) pół godziny po północy w Warszawie: od blizny 544 projekcja i alerty liczą już dziś, jak zakładka i wzorzec', () => {
   /* blizna-544: trzy kopie liczyły „dziś” z daty UTC, więc między północą a 1:00 (2:00 latem) pomijały dzisiejszy dzień.
      Teraz wołają window.formaSeria (dzień warszawski); ich wpisy tabeli różnic zdjęte świadomie w tej paczce. */
-  for (const kopia of ['zawodnik-odprawa', 'trener-projekcja', 'trener-alerty']) {
+  for (const kopia of ['trener-projekcja', 'trener-alerty']) {
     for (const s of STREFY) assert.deepEqual(rozni(kopia, 'po północy', s), [], kopia + ' ' + s);
     assert.equal(Object.values(TABELA).filter((r) => kopia in r).length, 0, kopia + ' nie ma żadnego wpisu w tabeli różnic');
   }

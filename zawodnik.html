@@ -5055,10 +5055,10 @@ window.loadFormaSection = async function() {
   if (!_athleteId) return;   // PKT5: wczesny call z deep-linku (przed initAuth) = no-op; initAuth doładuje po _athleteId
   return window.BM_FORMA_ZAKLADKA.zaladuj({
     athleteId: _athleteId, sb: sb,
+    kontekst: _formaKontekst,
     forma: function() { return window.renderFormaForAthlete(_athleteId, 'forma', { visibleMetrics: getFormaToggles(), animate: true }); },
     poFormie: function() {
       try { initFormaToggles(); } catch (e) {}
-      try { _renderOdprawa(); } catch (e) { console.warn('[odprawa]', e); }            /* PORANNA ODPRAWA */
       try { if (typeof _loadOdprawaPushState === 'function') _loadOdprawaPushState(); } catch (e) {}
     },
     predykcje: function() { try { _renderPredykcje(); } catch (e) { console.warn('[predykcje]', e); } },        /* E1c */
@@ -5067,194 +5067,25 @@ window.loadFormaSection = async function() {
   });
 };
 
-/* ═══ PORANNA ODPRAWA: werdykt dnia zawodnika — jak jestes + co z tym zrobic. Motywujaco, po ludzku.
-   Dane: gotowosc (wellness RHR/HRV/readiness), forma (TSB z logow), sen, kadencja z ostatniego biegu. ═══ */
-async function _renderOdprawa() {
-  try {
-    const box = document.getElementById('odprawa');
-    const tresc = document.getElementById('odprawa-tresc');
-    const dataEl = document.getElementById('odprawa-data');
-    if (!box || !tresc || !_athleteId || !window.formaTRIMP) return;
-    if (dataEl) dataEl.textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
-
-    /* forma dzis: TSB z 90 dni logow — CACHE-LOGS: reuzyj z renderFormaForAthlete jesli swieze */
-    let logs;
-    const _lc = window._formaLogsCache;
-    if (_lc && _lc.athleteId === _athleteId && (Date.now() - _lc.at) < 120000 && Array.isArray(_lc.logs)) {
-      logs = _lc.logs;   /* z cache (renderFormaForAthlete pobral te same 90d) */
-    } else {
-      const od = new Date(Date.now() - 90 * 864e5).toISOString();
-      const r = await sb.from('training_logs')
-        .select('logged_at,training_type,duration,feel,heart_rate,cadence,gap_pace,pace')
-        .eq('athlete_id', _athleteId).gte('logged_at', od)
-        .not('training_type', 'like', '__badge__%').order('logged_at', { ascending: false });
-      logs = r.data || [];
-    }
-    /* FORMA-SERIA (blizna-544, plan CTL/ATL krok 4): forma z JEDNEJ funkcji window.formaSeria (zasiew, krok 1/42 i 1/7, „dziś” w czasie warszawskim).
-       Własna pętla odprawy zdjęta: liczyła „dziś” z daty UTC, więc między północą a 1:00 (2:00 latem) pomijała dzisiejszy dzień. */
-    const _fsO = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });
-    const _ostO = _fsO.seria[_fsO.seria.length - 1];
-    const ctl = _ostO ? _ostO.ctl : 0, atl = _ostO ? _ostO.atl : 0;
-    const tsb = _fsO.tsb;
-
-    /* gotowosc z wellness (8 dni) */
-    let gotSig = null, welData = [];   /* welData: szerszy scope dla trendu snu (fix ReferenceError) */
-    try {
-      const odW = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
-      const _welAll = await _getWellness();   /* CACHE-WELLNESS */
-      const wel = _welAll.filter(w => String(w.date) >= odW);   /* 21d z cache 60d */
-      welData = wel || [];
-      if (wel && wel.length >= 1) {
-        const o = wel[0], baza = wel.slice(1);
-        const sr = arr => { const v = arr.filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
-        const bR = sr(baza.map(x => x.resting_hr)), bH = sr(baza.map(x => x.hrv));
-        gotSig = { rhrUp: (o.resting_hr != null && bR != null && (o.resting_hr - bR) > 5),
-          hrvDown: (o.hrv != null && bH != null && bH > 0 && (bH - o.hrv) / bH > 0.15),
-          sen: o.sleep_secs, readiness: o.readiness };
-      }
-    } catch (_) {}
-
-    /* werdykt dnia — priorytet: gotowosc > forma */
-    let ikona = '\ud83d\udfe2', naglowek = '', wskazowka = '';
-    const zmeczonyWellness = gotSig && (gotSig.rhrUp || gotSig.hrvDown || (gotSig.readiness != null && gotSig.readiness < 40));
-    if (zmeczonyWellness) {
-      ikona = '\ud83d\udfe0';
-      naglowek = 'Organizm jeszcze pracuje';
-      wskazowka = 'Dzi\u015b lepiej spokojnie \u2014 lekkie rozbieganie albo dzie\u0144 wolny. Forma wr\u00f3ci mocniejsza.';
-    } else if (tsb <= -25) {
-      ikona = '\ud83d\udd34';
-      naglowek = 'Zm\u0119czenie siedzi w nogach';
-      wskazowka = 'Po ci\u0119\u017ckim bloku dzi\u015b nic mocnego \u2014 daj sobie odetchn\u0105\u0107, to cz\u0119\u015b\u0107 planu.';
-    } else if (tsb >= 15) {
-      ikona = '\ud83d\ude80';
-      naglowek = 'Możesz dziś docisnąć';
-      wskazowka = 'Dobry dzie\u0144 na mocny akcent albo start. Wykorzystaj t\u0119 form\u0119!';
-    } else if (tsb <= -10) {
-      ikona = '🟡';
-      naglowek = 'Lekkie zmęczenie';
-      wskazowka = 'Nogi trochę ciężkie — dziś spokojniejszy akcent, nie ścigaj się z tempem.';
-    } else {
-      ikona = '\ud83d\udfe2';
-      naglowek = 'Gotowy na trening';
-      wskazowka = 'Forma w r\u00f3wnowadze \u2014 trenuj zgodnie z planem, s\u0142uchaj cia\u0142a.';
-    }
-
-    /* linijki danych */
-    var linie = [];
-    if (gotSig && gotSig.sen != null) {
-      var h = Math.floor(gotSig.sen / 3600), m = Math.round(gotSig.sen % 3600 / 60);
-      var senTxt = h + ':' + String(m).padStart(2, '0') + ' h';
-      linie.push(['\ud83d\udecc Sen', senTxt + (gotSig.sen < 6 * 3600 ? ' \u2014 kr\u00f3tko, zadbaj dzi\u015b' : '')]);
-    }
-    if (gotSig && gotSig.readiness != null) linie.push(['\u26a1 Gotowo\u015b\u0107 (Garmin)', gotSig.readiness + '/100']);
-    /* ⚠️ „ostatni bieg” musi znaczyć BIEG. Filtr po samym `l.cadence` łapał
-       rower i siłownię, a karta podpisywała to „kroków/min”. */
-    var ostBieg = (logs || []).find(function (l) { return window.kadencjaSpm(l.cadence, l.training_type) != null; });
-    /* TREND-ODPRAWA: mini-sparkline snu (21 dni wellness) + kadencji (biegi z logow) */
-    function _sparkT(pts, dobryKierunek, jednostka) {
-      if (!pts || pts.length < 4) return '';
-      var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), zak = (mx - mn) || 1, W = 56, H = 16;
-      var path = pts.map(function (v, i) { return (i === 0 ? 'M' : 'L') + (i / (pts.length - 1) * W).toFixed(1) + ',' + (H - (v - mn) / zak * H).toFixed(1); }).join(' ');
-      var n3 = Math.ceil(pts.length / 3);
-      var pocz = pts.slice(0, n3).reduce(function (a, b) { return a + b; }, 0) / n3;
-      var ost = pts.slice(-n3).reduce(function (a, b) { return a + b; }, 0) / n3;
-      var d = ost - pocz;
-      var poprawa = dobryKierunek === 'gora' ? d > 0 : d < 0;
-      var istotna = Math.abs(d) > (jednostka === 'sen' ? 900 : 1.5);   /* sen: 15min, kadencja: 1.5 */
-      var kolor = (istotna && poprawa) ? '#4ade80' : (istotna && !poprawa) ? '#fb923c' : 'rgba(255,255,255,0.4)';
-      var strz = (istotna && poprawa) ? '\u2197' : (istotna && !poprawa) ? '\u2198' : '\u2192';
-      return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;height:' + H + 'px;"><path d="' + path + '" fill="none" stroke="' + kolor + '" stroke-width="1.5"/></svg><span style="color:' + kolor + ';font-size:11px;">' + strz + '</span>';
-    }
-    /* sen: chronologicznie, godziny */
-    var senPts = (welData || []).slice().reverse().filter(function (w) { return w.sleep_secs != null; }).map(function (w) { return w.sleep_secs; });
-    var senTrend = _sparkT(senPts, 'gora', 'sen');
-    /* kadencja: z biegow (logi), chronologicznie */
-    var kadPts = (logs || []).slice().reverse().map(function (l) { return window.kadencjaSpm(l.cadence, l.training_type); }).filter(function (v) { return v != null; });
-    var kadTrend = _sparkT(kadPts, 'gora', 'kad');
-    if (ostBieg) linie.push(['\ud83d\udc63 Kadencja (ost.)', window.kadencjaSpm(ostBieg.cadence, ostBieg.training_type) + ' krok\u00f3w/min']);
-
-    var _gval = Math.max(0, Math.min(100, Math.round(tsb + 50)));
-    var _gcol = tsb >= 5 ? '#3ad884' : tsb >= -10 ? '#63a6f4' : tsb >= -25 ? '#f4c04a' : '#ff7a45';
-    var _goff = Math.round(339 * (1 - _gval / 100));
-    var _kadNow = (typeof kadPts !== 'undefined' && kadPts && kadPts.length) ? Math.round(kadPts.reduce(function(a,b){return a+b;},0)/kadPts.length) : null;
-    /* GOTOWOSC-GPT: orb + werdykt + rzad 3 czynnikow (layout wg grafiki GPT) */
-    var html = '<div style="display:flex;align-items:center;gap:18px;">'
-      + '<div style="position:relative;width:112px;height:112px;flex-shrink:0;">'
-      +   '<svg viewBox="0 0 112 112" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="56" cy="56" r="54" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3"/><circle cx="56" cy="56" r="54" fill="none" stroke="' + _gcol + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="' + _goff + '" style="transition:stroke-dashoffset 0.8s ease;"/></svg>'
-      +   '<div style="position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,' + _gcol + '33,transparent 66%);"></div>'
-      +   '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:46px;line-height:0.8;color:#fff;">' + _gval + '</div><div style="font-size:8px;letter-spacing:0.2em;color:rgba(255,255,255,0.45);font-weight:700;font-family:\'DM Mono\',monospace;margin-top:2px;">GOTOWOŚĆ</div></div>'
-      + '</div>'
-      + '<div style="flex:1;min-width:0;"><div style="font-size:22px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin-bottom:6px;color:var(--fg);">' + naglowek + '</div>'
-      +   '<div style="font-size:12.5px;color:var(--fg2);line-height:1.5;">' + wskazowka + '</div></div>'
-      + '</div>';
-    /* ⚠️ KAFEL, KTOREGO NIE MA, NIE KLAMIE — MYSLNIK KLAMIE. „—" pod napisem
-       „krokow/min" sugeruje pomiar, ktory wyszedl pusty; brak kafla mowi
-       uczciwie, ze tej wielkosci po prostu nie ma. Dotyczy 30% biegow
-       z intervals i wszystkich wpisow recznych.
-       Kafle sklada sie z tablicy, bo znikniecie srodkowego zabieralo tez
-       kreske rozdzielajaca — obramowanie idzie teraz z POZYCJI, nie na sztywno. */
-    var _kafle = [
-      { t: 'TSB',   v: '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;line-height:0.8;color:#f4c04a;">' + (tsb>=0?'+':'') + tsb + '</div>' },
-      _kadNow ? { t: 'Kadencja', v: '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;line-height:0.8;color:#fff;">' + _kadNow + '</div><div style="font-size:9px;color:rgba(255,255,255,0.4);margin-top:2px;">kroków/min</div>' } : null,
-      { t: 'Trend', v: '<div style="font-size:24px;line-height:0.9;color:#3ad884;">↑</div>' }
-    ].filter(Boolean);
-    html += '<div style="display:flex;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">'
-      + _kafle.map(function (k, i) {
-          return '<div style="flex:1;text-align:center;' + (i ? 'border-left:1px solid rgba(255,255,255,0.08);' : '') + '">'
-            + '<div style="font-size:9px;letter-spacing:0.14em;color:rgba(255,255,255,0.42);text-transform:uppercase;font-weight:700;margin-bottom:5px;">' + k.t + '</div>'
-            + k.v + '</div>';
-        }).join('')
-      + '</div>';
-    /* DLACZEGO-GOTOWOSC: rozwijane skladniki (pkt 4 GPT) */
-    (function(){
-      var sk = [];
-      if (ctl >= 30) sk.push(['plus', 'Solidna baza treningowa (CTL ' + Math.round(ctl) + ')']);
-      else if (ctl > 0) sk.push(['minus', 'Baza dopiero rośnie (CTL ' + Math.round(ctl) + ')']);
-      /* FIX: trzy progi ATL bez dziury (bylo: miedzy ctl a ctl+10 zaden skladnik) */
-      var _d = atl - ctl;
-      if (_d > 8) sk.push(['minus', 'Świeże obciążenie podwyższone (ATL ' + Math.round(atl) + ')']);
-      else if (_d < -8) sk.push(['plus', 'Dobrze wypoczęty (ATL ' + Math.round(atl) + ')']);
-      else sk.push(['plus', 'Obciążenie zbalansowane (ATL ' + Math.round(atl) + ')']);
-      if (tsb >= 5) sk.push(['plus', 'Dodatni bilans świeżości (TSB ' + (tsb>=0?'+':'') + tsb + ')']);
-      else if (tsb <= -10) sk.push(['minus', 'Nogi jeszcze zmęczone (TSB ' + tsb + ')']);
-      else sk.push(['plus', 'Forma w równowadze (TSB ' + (tsb>=0?'+':'') + tsb + ')']);
-      if (_kadNow) sk.push(['plus', 'Kadencja stabilna (' + _kadNow + ' kroków/min)']);
-      var rows = sk.map(function(x){
-        var kol = x[0]==='plus' ? '#3ad884' : '#f4c04a';
-        var znak = x[0]==='plus' ? '+' : '−';
-        return '<div style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;"><span style="color:'+kol+';font-weight:700;font-size:13px;flex-shrink:0;">'+znak+'</span><span style="font-size:12px;color:var(--fg2);line-height:1.3;">'+x[1]+'</span></div>';
-      }).join('');
-      html += '<details style="margin-top:12px;"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--accent);padding:6px 0;">Co wpływa na gotowość ›</summary><div style="margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">' + rows + '</div></details>';
-    })();
-    /* POGODA-ODPRAWA: miekka sugestia z pogody (NIE wyrocznia, ton warunkowy) */
-    try {
-      var wc = window._weatherCache;
-      var dzis = wc && wc.days && wc.days[0];
-      if (dzis) {
-        var tmax = dzis.temp_max, code = dzis.weather_code, sug = '';
-        if (tmax != null && tmax >= 27) sug = 'Zapowiada się upał — weź wodę i odpuść mocne tempo w pełnym słońcu.';
-        else if (tmax != null && tmax <= 0) sug = 'Ma być mroźno — dłuższa rozgrzewka i warstwy się przydadzą.';
-        else if (code != null && code >= 61 && code <= 67) sug = 'Może padać — sprawdź przed wyjściem, może warto przesunąć godzinę.';
-        else if (code != null && code >= 71 && code <= 77) sug = 'Może sypnąć śniegiem — uważaj na ślisko.';
-        else if (code != null && code >= 80 && code <= 82) sug = 'Mogą być przelotne opady — rzuć okiem na niebo przed startem.';
-        if (sug) {
-          html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:flex-start;gap:7px;">'
-            + '<span style="font-size:13px;flex-shrink:0;">🌤️</span>'
-            + '<span style="font-size:11.5px;color:var(--fg2);line-height:1.4;">' + sug + '</span></div>';
-        }
-      }
-    } catch (e) {}
-    if (senTrend || kadTrend) {
-      html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">'
-        + '<div style="font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Trend 3 tygodnie</div>'
-        + '<div style="display:flex;flex-direction:column;gap:5px;">'
-        + (senTrend ? '<div style="display:flex;align-items:center;gap:7px;"><span style="font-size:10px;color:rgba(255,255,255,0.5);width:56px;">\ud83d\udecc Sen</span>' + senTrend + '</div>' : '')
-        + (kadTrend ? '<div style="display:flex;align-items:center;gap:7px;"><span style="font-size:10px;color:rgba(255,255,255,0.5);width:56px;">\ud83d\udc63 Kadencja</span>' + kadTrend + '</div>' : '')
-        + '</div></div>';
-    }
-    tresc.innerHTML = html;
-    box.style.display = 'block';
-  } catch (e) { console.warn('[odprawa]', e); }
+/* blizna-548: kontekst konta do JEDNEGO zdania o formie w karcie na górze zakładki (js/forma-zakladka.mjs, brzmienia i progi w module zdań o formie).
+   Zastępuje dawny blok gotowości na dole zakładki: liczba gotowości (forma plus 50) zniknęła z zakładki, została jedna skala formy. Formy tu nie liczymy:
+   karta bierze ją z wyniku window.renderFormaForAthlete. Każda część osobno odporna na błąd: brak odpowiedzi daje zdanie bez tego szczegółu. */
+async function _formaKontekst() {
+  const k = { trener: window._brakTrenera === false, kontuzja: !!window._aktywnaKontuzja, zegarek: false, planDzis: null };
+  const zegarek = (async function () {
+    const odW = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
+    const pomiary = (await _getWellness()).filter(function (w) { return String(w.date) >= odW; });   /* 21 dni z pamięci 60 dni, od najnowszego */
+    k.zegarek = window.BM_FORMA_ZDANIE.sygnalZegarka(pomiary);
+  })().catch(function () {});
+  const plan = (async function () {
+    if (!k.trener) return;
+    const dzis = window._dzienWaw(new Date().toISOString());
+    const r = await sb.from('trainings').select('type,distance_km').eq('athlete_id', _athleteId).eq('date', dzis);
+    const lista = (r.data || []).filter(function (x) { return x && x.type; }).map(function (x) { const km = parseFloat(x.distance_km); return String(x.type) + (km > 0 ? ' ' + String(Math.round(km * 10) / 10).replace('.', ',') + ' km' : ''); });
+    if (lista.length) k.planDzis = lista.join(', ');
+  })().catch(function () {});
+  await Promise.all([zegarek, plan]);
+  return k;
 }
 
 /* ═══ E1c PREDYKTOR CZASOW: Riegel T2=T1*(D2/D1)^1.06 z najblizszego dystansem PB,
@@ -14131,36 +13962,6 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 </div>
 
 <div id="section-forma" style="display:none;padding:16px;">
-  <!-- v5: Solo hero banner dla Forma section (solo-hero.png, bez tekstu — title pod chartem) -->
-  <div class="forma-hero-banner" style="position:relative;width:calc(100% - 32px);margin:0 16px 16px;height:220px;background-image:url('assets/ui/banery/baner-forma-bg.webp');background-size:cover;background-position:center;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 50px -24px rgba(0,0,0,0.7);">
-    <!-- FORMA-PREMIUM: gradient czytelnosci (ciemny dol pod tytul, jasny gora - biegacz widoczny) -->
-    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0.1) 0%,rgba(7,7,10,0) 34%,rgba(7,7,10,0.5) 66%,rgba(7,7,10,0.92) 99%),linear-gradient(90deg,rgba(7,7,10,0.6) 0%,transparent 52%);border-radius:18px;"></div>
-    <!-- ciepla poswiata dol -->
-    <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:radial-gradient(120% 100% at 18% 130%,rgba(232,86,30,0.24),transparent 58%);"></div>
-    <!-- FORMA tytul + data na dole -->
-    <div style="position:absolute;left:18px;right:18px;bottom:16px;z-index:2;">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:0.8;color:#fff;letter-spacing:0.01em;margin-top:2px;text-shadow:0 6px 30px rgba(0,0,0,0.55),0 2px 10px rgba(0,0,0,0.7);">FORMA</div>
-      <div style="width:44px;height:3px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,#e8561e,#ff7a45);box-shadow:0 0 12px rgba(232,86,30,0.7);"></div>
-    </div>
-    <!-- FORMA-BANER-LIVE: zywy wynik gotowosci w pierscieniu grafiki (76.5% x, 48% y) -->
-    <div id="forma-baner-wynik" style="position:absolute;left:76.5%;top:51%;transform:translate(-50%,-50%);z-index:3;text-align:center;line-height:0.78;text-shadow:0 2px 14px rgba(0,0,0,0.65);">
-      <!-- ⚠️ ZDJETY PODPIS „FORMA" POD LICZBA (21.08.2026, zgloszenie Macka „2x forma").
-           Slowo stalo dwa razy w jednym banerze: raz jako tytul ekranu (56 px, lewy
-           dolny rog, z kreska) i raz jako 9-pikselowy podpis pod liczba, ~120 px dalej.
-           ⚠️ CENA JEST REALNA I ZOSTAJE ZAPISANA: liczba w pierscieniu grafiki nie ma
-           teraz zadnej etykiety. Bronia jej dwie rzeczy — tytul ekranu tuz obok oraz
-           to, ze siedzi w pierscieniu, ktory sam sugeruje wskaznik. Gdyby okazalo sie
-           to za malo, wlasciwa poprawka NIE jest przywrocenie slowa „FORMA", tylko
-           nazwanie tego, czym ta liczba jest naprawde (wynik gotowosci 0-100). -->
-      <div id="forma-baner-num" style="font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;">--</div>
-    </div>
-  </div>
-  <style>
-    @media (max-width: 700px) {
-      .forma-hero-banner { height: 80px !important; margin: 0 12px 14px !important; width: calc(100% - 24px) !important; }
-    }
-  </style>
-    <!-- FORMA-PREMIUM: naglowek "Twoja forma" przeniesiony do hero bannera -->
   <style>
     /* FORMA-B (blizna-543): pierwszy ekran i wiersze zakładki. Budowę treści robi js/forma-zakladka.mjs. */
     #section-forma [hidden]{display:none !important;}
@@ -14195,12 +13996,33 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     .fz-info.fz-off{background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.3);}
     .fz-info .fz-przycisk{flex:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);font-size:12px;padding:0 12px;}
     .fz-lista .fz-info{margin:8px 2px;}
+    .fz-forma-gl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+    .fz-stan{font:600 13px/20px 'Inter',sans-serif;padding:3px 12px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,0.2);color:#fff;background:rgba(255,255,255,0.06);}
+    .fz-stan-zmeczony{color:#fbbf24;border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.1);}
+    .fz-stan-rytm{color:#7cb7ff;border-color:rgba(96,165,250,0.45);background:rgba(96,165,250,0.1);}
+    .fz-stan-swiezy{color:#4ade80;border-color:rgba(74,222,128,0.45);background:rgba(74,222,128,0.1);}
+    .fz-stan-brak{color:rgba(255,255,255,0.7);}
+    .fz-zdanie{font:500 16px/23px 'Inter',sans-serif;color:#fff;overflow-wrap:anywhere;}
+    .fz-plan{font:400 13px/19px 'Inter',sans-serif;color:rgba(255,255,255,0.75);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);overflow-wrap:anywhere;}
+    .fz-licznik{font:400 40px/38px 'Bebas Neue',sans-serif;color:#fff;margin-bottom:8px;}
+    .fz-licznik small{font:500 13px/1 'Inter',sans-serif;color:rgba(255,255,255,0.6);}
+    .fz-pasek3{margin-top:14px;}
+    .fz-pasek3-tor{position:relative;display:flex;gap:2px;height:6px;}
+    .fz-pasek3-tor i{display:block;height:6px;border-radius:3px;opacity:0.35;}
+    .fz-pasek3-tor i.fz-s-on{opacity:1;}
+    .fz-s-zmeczony{background:#fbbf24;} .fz-s-rytm{background:#60a5fa;} .fz-s-swiezy{background:#4ade80;}
+    .fz-pasek3-zn{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(16,11,22,0.9);}
+    .fz-pasek3-pod{display:flex;gap:2px;margin-top:6px;font:400 10px/14px 'DM Mono',monospace;color:rgba(255,255,255,0.5);}
+    .fz-pasek3-pod span{display:block;text-align:center;white-space:nowrap;min-width:0;}
+    .fz-pasek3-pod span.fz-s-on{color:#fff;}
     .fz-pusto{text-align:center;padding:28px 18px;}
     .fz-pusto-t{font:600 16px/22px 'Inter',sans-serif;color:#fff;margin-bottom:6px;}
     .fz-pusto-p{font:400 13px/19px 'Inter',sans-serif;color:rgba(255,255,255,0.6);margin-bottom:18px;}
   </style>
   <!-- FORMA-B (blizna-543): pasek stanu (brak sieci, błąd całej zakładki), „Ten tydzień” z trzema kaflami; treść wstawia js/forma-zakladka.mjs -->
   <div id="fz-pasek" hidden></div>
+  <!-- blizna-548: karta formy (etykieta stanu, jedno zdanie, „Dziś w planie”, pasek trzech stref); brzmienia i progi w module zdań o formie -->
+  <div id="fz-forma-karta" hidden></div>
   <div id="fz-gora"></div>
   <div id="fz-reszta">
 
@@ -14273,21 +14095,6 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     </div>
   </div>
 
-  <!-- Storytelling header — premium glassmorphism z radial gradient + duża ikona pulse + callout zalecenie -->
-  <div id="forma-story" style="display:none;position:relative;overflow:hidden;background:rgba(20,15,30,0.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px;margin-bottom:16px;text-align:center;transition:all 0.4s cubic-bezier(0.4,0,0.2,1);">
-    <div id="forma-story-bg" style="position:absolute;inset:0;background:radial-gradient(circle at 30% 20%, rgba(var(--accent-rgb),0.15) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(var(--accent-rgb),0.1) 0%, transparent 50%);transition:all 0.6s ease;pointer-events:none;"></div>
-    <div id="forma-story-icon" style="position:relative;font-size:56px;line-height:1;margin-bottom:14px;animation:storyPulse 2.4s ease-in-out infinite;">⏳</div>
-    <div id="forma-story-headline" style="position:relative;font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.06em;color:#fff;margin-bottom:6px;line-height:1.05;">WCZYTUJĘ FORMĘ</div>
-    <div id="forma-story-subline" style="position:relative;font-family:'Inter',sans-serif;font-size:14px;font-style:italic;color:rgba(255,255,255,0.75);line-height:1.5;margin-bottom:0;max-width:340px;margin-left:auto;margin-right:auto;"></div>
-    <div id="forma-story-rec-wrap" style="position:relative;display:none;margin-top:18px;padding:12px 14px;background:rgba(255,255,255,0.05);border-left:3px solid var(--accent);border-radius:8px;text-align:left;">
-      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;font-weight:700;">💡 Zalecenie</div>
-      <div id="forma-story-rec" style="font-family:'Inter',sans-serif;font-size:12.5px;color:rgba(255,255,255,0.9);line-height:1.5;"></div>
-    </div>
-  </div>
-
-  <!-- Strefa formy — interpretacja TSB -->
-  <div id="forma-zone" style="display:none;background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25);border-radius:10px;padding:10px 14px;margin-bottom:16px;text-align:center;font-size:12px;color:#4ade80;font-family:'Inter',sans-serif;">
-  </div>
     </div>
     </div></div>
     <div class="fz-w" id="fz-w-trend"><button type="button" class="fz-wn" id="fz-n-trend" aria-expanded="false" aria-controls="fz-c-trend"><b>Trend 90 dni</b><em id="fz-l-trend"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-trend" hidden>
@@ -14371,13 +14178,6 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     </div></div>
   </div>
 
-  <!-- PORANNA ODPRAWA: dzienny werdykt zawodnika (gotowosc + forma + wskazowka) -->
-  <!-- FORMA-PREMIUM-ODPRAWA: spojny wyglad z hero+kartami -->
-  <div id="odprawa" style="display:none;position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(30,20,40,0.7),rgba(16,11,22,0.88));border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:0 18px 44px -26px rgba(0,0,0,0.85);">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--accent);margin-bottom:2px;">Twoja gotowość</div>
-    <div id="odprawa-data" style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:12px;"></div>
-    <div id="odprawa-tresc"></div>
-  </div>
 
   </div>
 

@@ -49,7 +49,6 @@ function szukaj(e, f, out) { if (f(e)) out.push(e); e.children.forEach((c) => sz
 function swiat(opcje) {
   const o = opcje || {}, root = new El('body');
   const dodaj = (rodzic, tag, id, klasa) => { const e = new El(tag); e.id = id || ''; e.className = klasa || ''; rodzic.appendChild(e); return e; };
-  const baner = dodaj(root, 'div', 'forma-baner-wynik');
   const pasek = dodaj(root, 'div', 'fz-pasek'); pasek.hidden = true;
   dodaj(root, 'div', 'fz-gora');
   const reszta = dodaj(root, 'div', 'fz-reszta');
@@ -76,7 +75,7 @@ function swiat(opcje) {
   const g = vm.createContext({ document: doc, localStorage: pamiec, navigator: { onLine: true }, BM_KARTA_KM: { rysuj: (box, sum, dane, tryb) => rysunki.push({ box: box.id, sum: sum.id, dane, tryb }) }, console });
   vm.runInContext(MODUL, g, { filename: 'js/forma-zakladka.mjs' });
   const $ = doc.getElementById;
-  return { g, F: g.BM_FORMA_ZAKLADKA, doc, $, root, pamiec, pamiecDane, rysunki, baner,
+  return { g, F: g.BM_FORMA_ZAKLADKA, doc, $, root, pamiec, pamiecDane, rysunki,
     klasa: (k) => szukaj(root, (e) => (' ' + e.className + ' ').includes(' ' + k + ' '), []),
     otwarte: () => WIERSZE.filter((k) => $('fz-n-' + k).getAttribute('aria-expanded') === 'true') };
 }
@@ -187,7 +186,7 @@ test('(5) wczytanie: jedno zapytanie do funkcji bazy, pierwszy ekran, karta km, 
   assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(s.klasa('fz-brak').length, 0); assert.equal(s.rysunki.length, 1); assert.equal(s.rysunki[0].tryb, 'week'); assert.equal(s.rysunki[0].dane.tygodnie.length, 12);
   assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
   assert.deepEqual(s.otwarte(), ['forma']); assert.equal(s.$('fz-c-forma').hidden, false); assert.equal(s.$('fz-forma-kafle').hidden, false);
-  assert.equal(s.$('fz-pasek').hidden, true); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-reszta').hidden, false); assert.equal(s.baner.hidden, false);
+  assert.equal(s.$('fz-pasek').hidden, true); assert.equal(s.$('fz-lista-blad').hidden, true); assert.equal(s.$('fz-reszta').hidden, false);
   assert.equal(zapis.poFormie, 1); assert.equal(zapis.predykcje, 1);
   assert.equal(s.klasa('fz-n-prog').length + s.klasa('fz-n-czas').length + s.klasa('fz-n-stan').length + s.klasa('fz-n-siec').length, 0);
   const stan = JSON.parse(s.pamiecDane['bm_forma_stan_konto']);
@@ -238,7 +237,7 @@ test('(7) „Więcej”: bloki bez danych znikają z DOM (zegarek, strefy tętna
 test('(8) nowe konto: jedna karta z przyciskiem zapisu treningu, bez kafli, wykresów i wierszy; nic nie trafia do pamięci', async () => {
   const s = swiat(), { o, zapis } = wejscie(s, odpowiedz({ calosc: okres(null, 0, 0, 0), tydzien: okres('2026-12-07', 0, 0, 0) }), forma({ logow: 0, tsb: 0, ctl: 0, atl: 0 }));
   assert.equal(await s.F.zaladuj(o), 'pusto');
-  assert.equal(s.$('fz-reszta').hidden, true); assert.equal(s.klasa('fz-kaf').length, 0); assert.equal(s.rysunki.length, 0); assert.equal(s.baner.hidden, true, 'liczba w banerze nie udaje danych');
+  assert.equal(s.$('fz-reszta').hidden, true); assert.equal(s.klasa('fz-kaf').length, 0); assert.equal(s.rysunki.length, 0);
   assert.equal(s.$('fz-gora').children.length, 1); assert.equal(s.$('fz-gora').textContent, 'Tu pojawią się Twoje kilometry i forma.Wystarczy pierwszy trening. Formę pokażemy po 5 treningach.Zapisz trening');
   const b = s.klasa('fz-przycisk'); assert.equal(b.length, 1); b[0].click(); assert.equal(zapis.modal, 1);
   assert.equal(Object.keys(s.pamiecDane).length, 0); assert.equal(zapis.poFormie, 0);
@@ -251,11 +250,11 @@ test('(9) pod progiem danych: jedno zdanie zamiast kafli formy; wpisy bez czasu:
   const s = swiat();
   assert.equal(await s.F.zaladuj(wejscie(s, odpowiedz(), forma({ logow: 3, bezCzasu: 2, bezCzasuId: 'wpis-9' })).o), 'ok');
   assert.equal(s.$('fz-forma-kafle').hidden, true); assert.equal(s.klasa('fz-n-prog').length, 1); assert.equal(s.klasa('fz-n-prog')[0].textContent, 'Formę pokażemy po 5 treningach z ostatnich 90 dni. Masz 3, brakuje 2.');
-  assert.equal(s.klasa('fz-n-czas').length, 0, 'pod progiem jedno zdanie, nie dwa'); assert.equal(s.$('fz-l-forma').textContent, 'za mało danych'); assert.equal(s.baner.hidden, true);
+  assert.equal(s.klasa('fz-n-czas').length, 0, 'pod progiem jedno zdanie, nie dwa'); assert.equal(s.$('fz-l-forma').textContent, 'za mało danych');
   assert.equal(s.$('fz-c-forma').children[0].className, 'fz-notka fz-n-prog', 'zdanie stoi nad kaflami'); assert.deepEqual(s.otwarte(), ['forma']);
   const w = wejscie(s, odpowiedz(), forma({ bezCzasu: 3, bezCzasuId: 'wpis-9' }));
   assert.equal(await s.F.zaladuj(w.o), 'ok');
-  assert.equal(s.klasa('fz-n-prog').length, 0, 'stare zdanie znika'); assert.equal(s.$('fz-forma-kafle').hidden, false); assert.equal(s.baner.hidden, false);
+  assert.equal(s.klasa('fz-n-prog').length, 0, 'stare zdanie znika'); assert.equal(s.$('fz-forma-kafle').hidden, false);
   const n = s.klasa('fz-n-czas'); assert.equal(n.length, 1); assert.equal(n[0].textContent, '3 wpisy nie mają czasu trwania, więc nie liczą się do formy. Uzupełnij');
   s.klasa('fz-odnosnik')[0].click(); assert.deepEqual(w.zapis.edycja, ['wpis-9']);
   await s.F.zaladuj(wejscie(s, odpowiedz(), forma({ bezCzasu: 3, bezCzasuId: null })).o);
@@ -278,7 +277,7 @@ test('(10) błąd jednego bloku: komunikat tylko w nim, reszta działa; błąd w
   assert.equal(await s.F.zaladuj(w.o), 'blad-formy');
   assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(s.rysunki.length, 1); assert.equal(s.$('fz-lista-blad').hidden, false); assert.equal(s.$('fz-lista-blad').textContent, 'Nie udało się wczytać formy.Spróbuj ponownie');
   for (const k of ['forma', 'trend', 'obciazenie', 'wiecej']) assert.equal(s.$('fz-w-' + k).hidden, true, k);
-  assert.equal(s.$('fz-w-porownaj').hidden, false); assert.equal(s.baner.hidden, true); assert.deepEqual(s.otwarte(), []);
+  assert.equal(s.$('fz-w-porownaj').hidden, false); assert.deepEqual(s.otwarte(), []);
   assert.equal(Object.keys(s.pamiecDane).length, 0); assert.equal(w.zapis.predykcje, 1, 'predykcje nie zależą od formy');
   for (const zly of ['wyjatek', null, undefined]) { const sx = swiat(); assert.equal(await sx.F.zaladuj(wejscie(sx, odpowiedz(), zly).o), 'blad-formy', String(zly)); }
   /* po udanym ponowieniu wiersze formy wracają */
@@ -310,7 +309,7 @@ test('(11) bez internetu: ostatni zapisany stan z dopiskiem „stan z ...”, tr
   assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-forma-kafle').hidden, true); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
   assert.equal(s.klasa('fz-n-stan').length, 1); assert.equal(s.klasa('fz-n-stan')[0].textContent, '−6forma52kondycja58zmęczenie');
   assert.equal(s.$('fz-trend-wykres').hidden, true); assert.equal(s.$('fz-c-trend').children[0].textContent, 'Wykres trendu wymaga internetu. Liczby formy są z ostatniego odczytu.');
-  assert.equal(s.$('fz-obc-slupki').hidden, true); assert.equal(s.$('fz-c-obciazenie').children[0].textContent, 'Słupki obciążenia wrócą razem z internetem.'); assert.equal(s.$('fz-w-wiecej').hidden, true); assert.equal(s.baner.hidden, true);
+  assert.equal(s.$('fz-obc-slupki').hidden, true); assert.equal(s.$('fz-c-obciazenie').children[0].textContent, 'Słupki obciążenia wrócą razem z internetem.'); assert.equal(s.$('fz-w-wiecej').hidden, true);
   assert.equal(JSON.parse(s.pamiecDane['bm_forma_stan_konto']).kiedy, '2026-12-08T06:40:00.000Z', 'odczyt z pamięci nie odświeża daty zapisu');
   /* sieć jest, ale zapytania padły: inny początek, ten sam stan */
   s.g.navigator.onLine = true;
@@ -387,14 +386,14 @@ test('(14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęt
   assert.deepEqual(nazwy, ['forma:Forma teraz', 'trend:Trend 90 dni', 'obciazenie:Obciążenie', 'predykcje:Predykcje', 'wiecej:Więcej', 'porownaj:Porównaj ze znajomym']);
   assert.match(sek, /\.fz-wn b\{[^}]*white-space:nowrap;/, 'nazwy wierszy się nie zawijają'); assert.match(sek, /\.fz-wn\{[^}]*min-height:52px;/); assert.match(sek, /#section-forma \[hidden\]\{display:none !important;\}/);
   assert.match(sek, /\.fz-przycisk\{min-height:44px;/); assert.match(sek, /\.fz-odnosnik\{[^}]*min-height:44px;/);
-  const kol = ['id="fz-pasek" hidden', 'id="fz-gora"', 'id="fz-reszta"', 'id="forma-km-longterm-card"', 'id="fz-lista"', 'id="fz-lista-blad" hidden', 'id="fz-w-forma"', 'id="fz-forma-kafle"', 'id="forma-tsb-tile"', 'id="fz-w-trend"', 'id="fz-trend-wykres"', 'id="forma-chart"',
+  const kol = ['id="fz-pasek" hidden', 'id="fz-forma-karta" hidden', 'id="fz-gora"', 'id="fz-reszta"', 'id="forma-km-longterm-card"', 'id="fz-lista"', 'id="fz-lista-blad" hidden', 'id="fz-w-forma"', 'id="fz-forma-kafle"', 'id="forma-tsb-tile"', 'id="fz-w-trend"', 'id="fz-trend-wykres"', 'id="forma-chart"',
     'id="fz-w-obciazenie"', 'id="fz-obc-slupki"', 'id="forma-weekly-bars"', 'id="fz-w-predykcje" hidden', 'id="forma-predykcje-tabela"', 'id="fz-w-wiecej"', 'id="fz-w-porownaj"', 'id="forma-compare-result"',
     '<template id="fz-wiecej-wzor">', 'id="forma-heatmap"', 'id="forma-watch-acts"', 'id="forma-hrzones"', 'id="forma-kcal-card"', 'id="forma-types-content"', '</template>'];
   let p = -1; for (const k of kol) { assert.equal(sek.split(k).length, 2, 'raz: ' + k); const i = sek.indexOf(k); assert.ok(i > p, 'kolejność: ' + k); p = i; }
   assert.match(sek, /id="fz-c-wiecej" hidden>\n {4}<\/div><\/div>/, 'wiersz „Więcej” jest pusty, bloki przychodzą z wzorca');
   for (const b of ['<div id="forma-watch-acts" data-fz-gdy-dane data-fz-nazwa="zegarek"', '<div id="forma-hrzones" data-fz-gdy-dane data-fz-nazwa="tętno"', '<div id="forma-kcal-card" data-fz-gdy-dane data-fz-nazwa="kalorie"', '<div data-fz-nazwa="kalendarz"', '<div data-fz-nazwa="rodzaje"']) assert.equal(sek.split(b).length, 2, b);
   assert.deepEqual([...sek.matchAll(/id="km-lt-btn-(week|month|year)"[^>]*>([^<]+)<\/button>/g)].map((m) => m[2]), ['Tydzień', 'Miesiąc', 'Rok']);
-  const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = function(tryb) {'), STRONA.indexOf('/* ═══ PORANNA ODPRAWA: werdykt dnia zawodnika'));
+  const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = function(tryb) {'), STRONA.indexOf('/* blizna-548: kontekst konta do JEDNEGO zdania o formie'));
   assert.ok(f.length > 300 && f.length < 1900, 'wejście zakładki jest krótkie: ' + f.length);
   assert.doesNotMatch(f, /\.from\(|\.rpc\(|_kmLtLogs|getFullYear|setDate|isRunType|distance_km/, 'strona nie pobiera wpisów i nie liczy okresów');
   assert.ok(!STRONA.includes('_kmLtLogs'), 'pamięć wpisów starej karty zdjęta');

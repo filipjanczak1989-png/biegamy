@@ -95,11 +95,11 @@ test('(4) nową funkcję wołają: renderFormaForAthlete w sb.js (543) oraz odpr
     const t = czytaj(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
     for (const m of t.matchAll(/formaSeria|formaKluczDaty/g)) trafienia.push(p + ': ' + t.slice(Math.max(0, m.index - 22), m.index + 26).replace(/\s+/g, ' '));
   }
-  assert.deepEqual(trafienia.map((x) => x.split(':')[0]).filter((p) => p !== SB), ['trener.html', 'trener.html', 'trener.html', 'zawodnik.html'], 'nowa funkcja użyta w nieznanym miejscu: ' + trafienia.join(' | '));
-  assert.equal(trafienia.length, 9, trafienia.join(' | '));
+  assert.deepEqual(trafienia.map((x) => x.split(':')[0]).filter((p) => p !== SB), ['trener.html', 'trener.html', 'trener.html'], 'nowa funkcja użyta w nieznanym miejscu: ' + trafienia.join(' | '));
+  assert.equal(trafienia.length, 8, trafienia.join(' | '));
   {
     const z = czytaj('zawodnik.html'), tr = czytaj('trener.html');
-    assert.equal(z.split('const _fsO = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });').length, 2, 'odprawa');
+    assert.ok(!z.includes('formaSeria('), 'blizna-548: zawodnik.html nie liczy formy sam (blok gotowości zdjęty, karta bierze liczby z zakładki)');
     assert.equal(tr.split('const _fsT = window.formaSeria(logs || [], { koniec: new Date(), dni: 90 });').length, 2, 'projekcja');
     assert.equal(tr.split('const _fsP = window.formaSeria(p.logi, { koniec: new Date(), dni: 90 });').length, 2, 'alerty');
     for (const stare of ['_seedO', '_blkO', '_seedT', '_blkT', '_seedP', '_blkP', '(1 / 42)', '(1/7)']) assert.ok(!(z + tr).replace(/ctl \+= \(t - ctl\) \* \(1\/42\); atl \+= \(t - atl\) \* \(1\/7\); seria\.push/, '').includes(stare), 'została część własnej pętli: ' + stare);
