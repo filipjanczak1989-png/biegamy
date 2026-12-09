@@ -50,7 +50,9 @@ test('(1) linie zaczynają się w pierwszym dniu z treningiem; liczby formy i s�
     assert.ok(d.slice(0, pierwszy).every((v) => v === null), nazwa + ': przed pierwszym treningiem linii nie ma');
     assert.deepEqual(goly(d.slice(pierwszy, n)), wz.seria.slice(pierwszy).map((p) => p[pole]), nazwa + ': od pierwszego treningu wartości wzorca, bez zmian');
     assert.ok(d[pierwszy] !== null && d[pierwszy] !== 0);
-    assert.ok(d.slice(n, n + 30).every((v) => typeof v === 'number'), nazwa + ': prognoza po dziś zostaje');
+    /* blizna-557: bez planu linia ciągła kończy się dziś, prognozę po dziś niesie linia przerywana (od dziś, wspólny punkt) */
+    assert.ok(d.slice(n, n + 30).every((v) => v === null), nazwa + ': bez planu ciągła kończy się dziś');
+    const pr = w.zb(nazwa + ' (prognoza)').data; assert.ok(pr.slice(0, n - 1).every((v) => v === null)); assert.equal(pr[n - 1], d[n - 1], nazwa + ': przerywana zaczyna się w punkcie „dziś”'); assert.ok(pr.slice(n, n + 30).every((v) => typeof v === 'number'), nazwa + ': prognoza po dziś zostaje');
   }
   assert.ok(w.zb('kondycja').data[pierwszy] > 20, 'linia kondycji zaczyna się na poziomie zasiewu, nie od zera');
   /* liczby w wyniku (kafle, karta formy) te same co we wzorcu */
@@ -119,14 +121,15 @@ test('(4) podpis prognozy w wierszu „Trend”: według planu albo bez trening�
   const podpisy = async (s, f) => { await s.F.zaladuj({ doc: s.doc, athleteId: 'A', pamiec: s.pamiec, teraz: T, sb: { rpc: () => Promise.resolve({ data: stat, error: null }) }, forma: () => Promise.resolve(f) });
     return s.$('fz-c-trend').children.filter((e) => (' ' + e.className + ' ').includes(' fz-n-prognoza ')).map((e) => e.textContent); };
   const s = swiat();
-  assert.equal(s.Z.WYKRES.plan, 'Po prawej od „Dziś”: prognoza według planu. Linia przerywana: jeśli potem nie będziesz trenować.');
-  assert.equal(s.Z.WYKRES.bezPlanu, 'Po prawej od „Dziś”: prognoza, jeśli nie będziesz trenować.');
-  assert.deepEqual(await podpisy(s, forma({ planDni: 3 })), [s.Z.WYKRES.plan]); assert.deepEqual(await podpisy(s, forma({ planDni: 1 })), [s.Z.WYKRES.plan], 'jeden podpis także po drugim wczytaniu');
-  for (const brak of [0, undefined, null, 'x', -1]) assert.deepEqual(await podpisy(s, forma({ planDni: brak })), [s.Z.WYKRES.bezPlanu], String(brak));
+  assert.equal(s.Z.WYKRES.plan, 'Po prawej od „Dziś”: linia ciągła według planu do {D}, dalej przerywana: jeśli potem nie będziesz trenować.');
+  const PLAN = s.Z.WYKRES.plan.replace('{D}', '11.12');
+  assert.equal(s.Z.WYKRES.bezPlanu, 'Po prawej od „Dziś” linia przerywana: prognoza, jeśli nie będziesz trenować.');
+  assert.deepEqual(await podpisy(s, forma({ planDo: '2026-12-11' })), [PLAN]); assert.deepEqual(await podpisy(s, forma({ planDo: '2026-12-11', planDni: 1 })), [PLAN], 'jeden podpis także po drugim wczytaniu');
+  for (const brak of [0, undefined, null, 'x', -1, '11.12', '2026-12']) assert.deepEqual(await podpisy(s, forma({ planDo: brak, planDni: 3 })), [s.Z.WYKRES.bezPlanu], String(brak));
   assert.match(s.$('fz-c-trend').children[0].className, /^fz-notka fz-n-prognoza$/);
   /* Chart.js nie doszedł: wykresu nie ma, więc nie ma czego podpisywać */
-  assert.deepEqual(await podpisy(s, forma({ planDni: 3, wykres: false })), []); assert.equal(s.$('fz-trend-wykres').hidden, true);
-  assert.deepEqual(await podpisy(s, forma({ planDni: 3 })), [s.Z.WYKRES.plan], 'wraca razem z wykresem');
+  assert.deepEqual(await podpisy(s, forma({ planDo: '2026-12-11', wykres: false })), []); assert.equal(s.$('fz-trend-wykres').hidden, true);
+  assert.deepEqual(await podpisy(s, forma({ planDo: '2026-12-11' })), [PLAN], 'wraca razem z wykresem');
   const t0 = czytaj('tests/blizna-552-forma-trend-wykres.test.js');
   assert.doesNotMatch(t0, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(t0, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
 });

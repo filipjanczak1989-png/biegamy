@@ -373,7 +373,7 @@
     var bezWykresu = !!o.zeStanu || o.wykres === false;
     ukryj(doc.getElementById("fz-trend-wykres"), bezWykresu);
     notka(doc, "trend", "fz-n-siec", bezWykresu ? function (n) { n.textContent = "Wykres trendu wymaga internetu." + (o.zeStanu ? " Liczby formy są z ostatniego odczytu." : ""); } : null);
-    notka(doc, "trend", "fz-n-prognoza", Z && !bezWykresu ? function (n) { n.textContent = liczba(o.planDni) !== null && o.planDni > 0 ? Z.WYKRES.plan : Z.WYKRES.bezPlanu; } : null);
+    notka(doc, "trend", "fz-n-prognoza", Z && !bezWykresu ? function (n) { var pd = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(o.planDo == null ? "" : o.planDo)); n.textContent = pd ? Z.WYKRES.plan.replace("{D}", pd[2] + "." + pd[1]) : Z.WYKRES.bezPlanu; } : null);
     ukryj(doc.getElementById("fz-obc-slupki"), !!o.zeStanu);
     notka(doc, "obciazenie", "fz-n-obc", wm.obcZdanie ? function (n) { n.textContent = wm.obcZdanie; } : null);
     notka(doc, "obciazenie", "fz-n-siec", o.zeStanu ? function (n) { n.textContent = "Słupki obciążenia wrócą razem z internetem."; } : null);
@@ -464,7 +464,7 @@
         ostDzis = (w && w.dzis) || (o.teraz !== undefined ? dzienWaw(o.teraz) : null);   /* bez własnego zegara: zapas tylko z czasu podanego przez stronę */
         ostKond = g.BM_FORMA_ZDANIE ? g.BM_FORMA_ZDANIE.zmianaProc(ff.ctl, ff.ctl30) : null;
         rysujStart(doc, ff.startyOpis, ostDzis); podpisPredykcji(doc);
-        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, planDni: ff.planDni, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
+        rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, planDo: ff.planDo, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
         if (!zeStanu) {
           sprzatnijWiecej(doc);
           if (ff.zegarek && ff.zegarek.then) ff.zegarek.then(function () { if (moj === bieg) sprzatnijWiecej(doc); });

@@ -6524,16 +6524,29 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       },
     };
 
-    // v5 Strava-style: 14-day projection (dashed line) — "co jutro jeśli odpoczynę"
-    // Liczone tu (poza chart block) bo race markers + TRIMP bars muszą się alignować z chart canvas
-    const lastCTL = ctlData[ctlData.length - 1] || 0;
-    const lastATL = atlData[atlData.length - 1] || 0;
-    const projection = (typeof window.computeFormaProjection === 'function')
-      ? window.computeFormaProjection(lastCTL, lastATL, 14)
-      : null;
-    const extendedLabels = projection ? labels.concat(projection.labels) : labels;
-    const padNullsToProj = (arr) => projection ? arr.concat(new Array(projection.labels.length).fill(null)) : arr;
-    const padNullsFromHist = (projArr) => projection ? new Array(labels.length).fill(null).concat(projArr) : [];
+    /* blizna-557 (Filip 9.12): PROGNOZA NA WYKRESIE. Dni po dziś liczą się z planu, a dzień bez wpisu w planie to zero obciążenia. Dopóki plan trwa,
+       zero znaczy dzień wolny; PO ostatnim wpisie planu zero znaczy tylko „nie wiemy”, a linia ciągła rysowała je jak plan i kondycja „według planu”
+       spadała tygodniami (plan na kilka dni, horyzont do startu za miesiąc). Liczby zostają te same; zmienia się rysunek:
+       linia ciągła sięga do ostatniego dnia z wpisem w planie, dalej jest przerywana („jeśli potem nie będziesz trenować”).
+       Bez planu po dziś ciągłej części w przyszłości nie ma wcale. Ogon 14 dni za horyzontem liczony tak jak dotąd (zero obciążenia), z datami warszawskimi.
+       Liczone tu (poza blokiem wykresu), bo znaczniki startów i słupki dzienne muszą trafiać w te same kolumny. */
+    const OGON_DNI = 14;
+    const _planDo = Object.keys(planTRIMP).filter((d) => d > todayDateStr && d <= _dzienPo(cappedMaxFuture) && !isNaN(new Date(d + 'T12:00:00Z'))).sort().pop() || null;   /* tylko prawdziwe daty po dziś, w horyzoncie */
+    const _dniPlanu = _planDo ? Math.max(0, Math.min(cappedMaxFuture, Math.round((new Date(_planDo + 'T12:00:00Z') - new Date(todayDateStr + 'T12:00:00Z')) / 864e5))) : 0;
+    const _koniecPlanu = labels.length - 1 - cappedMaxFuture + _dniPlanu;   /* kolumna ostatniego dnia z planem; bez planu to kolumna „dziś” */
+    const projection = { labels: [], ctlData: [], atlData: [], tsbData: [] };
+    {
+      let ctl = ctlData[ctlData.length - 1] || 0, atl = atlData[atlData.length - 1] || 0;
+      for (let n = 1; n <= OGON_DNI; n++) {
+        ctl = ctl - ctl / 42; atl = atl - atl / 7;
+        projection.labels.push(_dzienPo(cappedMaxFuture + n).slice(5));
+        projection.ctlData.push(Math.round(ctl * 10) / 10); projection.atlData.push(Math.round(atl * 10) / 10); projection.tsbData.push(Math.round((ctl - atl) * 10) / 10);
+      }
+    }
+    const extendedLabels = labels.concat(projection.labels);
+    const padNullsToProj = (arr) => arr.concat(new Array(OGON_DNI).fill(null));
+    const doPlanu = (arr) => arr.map((v, i) => (i > _koniecPlanu ? null : v));                      /* linia ciągła: historia i dni planu */
+    const odPlanu = (arr, ogon) => arr.map((v, i) => (i < _koniecPlanu ? null : v)).concat(ogon);   /* przerywana: od ostatniego dnia planu (wspólny punkt) do końca */
     /* blizna-552: linie zaczynają się w pierwszym dniu z treningiem w oknie. Dni przed nim formaSeria liczy od zera (zasiew wchodzi
        dopiero w dniu początku bloku), więc wykres rysował skok kondycji od zera. Liczby i wzór bez zmian: to tylko początek rysunku. */
     const _pierwszyDzien = trimpData.findIndex((t) => t > 0);
@@ -6647,15 +6660,15 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           datasets: [
             // CTL — GŁÓWNA linia (forma długa = progres sezonu): gruba (3px), wypełniona = ciężar wizualny.
             // order:3 → rysowana ZA liniami pomocniczymi, niebieski fill NIE przemywa TSB/ATL; dominuje grubością.
-            vm.ctl && { label: 'kondycja', data: padNullsToProj(odPierwszego(ctlData)), borderColor: '#63a6f4', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y', order: 3 }  /* WYKRES-PROTOTYP: CTL tlo cienkie */,
+            vm.ctl && { label: 'kondycja', data: padNullsToProj(doPlanu(odPierwszego(ctlData))), borderColor: '#63a6f4', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y', order: 3 }  /* WYKRES-PROTOTYP: CTL tlo cienkie */,
             // TSB — pomocnicza (cienka), krystaliczna na wierzchu (order:0). Fill tylko w trybie TSB-solo (graceful fallback dawnego widoku).
-            vm.tsb && { label: 'forma', data: padNullsToProj(odPierwszego(tsbData)), borderColor: '#f4c04a', backgroundColor: 'rgba(244,192,74,0.14)', tension: 0.35, pointRadius: 0, borderWidth: 2.6, fill: true, yAxisID: 'y', order: 0 }  /* WYKRES-PROTOTYP: TSB zolty bohater + fill */,
+            vm.tsb && { label: 'forma', data: padNullsToProj(doPlanu(odPierwszego(tsbData))), borderColor: '#f4c04a', backgroundColor: 'rgba(244,192,74,0.14)', tension: 0.35, pointRadius: 0, borderWidth: 2.6, fill: true, yAxisID: 'y', order: 0 }  /* WYKRES-PROTOTYP: TSB zolty bohater + fill */,
             // ATL — pomocnicza (cienka)
-            vm.atl && { label: 'zmęczenie', data: padNullsToProj(odPierwszego(atlData)), borderColor: '#ff5a1f', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, yAxisID: 'y', order: 1 }  /* WYKRES-PROTOTYP: ATL pomaranczowy tlo */,
+            vm.atl && { label: 'zmęczenie', data: padNullsToProj(doPlanu(odPierwszego(atlData))), borderColor: '#ff5a1f', backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, yAxisID: 'y', order: 1 }  /* WYKRES-PROTOTYP: ATL pomaranczowy tlo */,
             // Projection (dashed) — hidden z legend filter
-            vm.ctl && projection && { label: 'kondycja (prognoza)', data: padNullsFromHist(projection.ctlData), borderColor: 'rgba(99,166,244,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
-            vm.atl && projection && { label: 'zmęczenie (prognoza)', data: padNullsFromHist(projection.atlData), borderColor: 'rgba(255,90,31,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
-            vm.tsb && projection && { label: 'forma (prognoza)', data: padNullsFromHist(projection.tsbData), borderColor: 'rgba(244,192,74,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.ctl && { label: 'kondycja (prognoza)', data: odPlanu(ctlData, projection.ctlData), borderColor: 'rgba(99,166,244,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.atl && { label: 'zmęczenie (prognoza)', data: odPlanu(atlData, projection.atlData), borderColor: 'rgba(255,90,31,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
+            vm.tsb && { label: 'forma (prognoza)', data: odPlanu(tsbData, projection.tsbData), borderColor: 'rgba(244,192,74,0.5)', backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [5,5], yAxisID: 'y', order: 5 },
           ].filter(Boolean)
         },
         options: {
@@ -6751,6 +6764,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       tygodnie: _tygodnie || [],
       zegarek: Promise.allSettled([_hrZ, _wel]),
       startyOpis: _startyOpis,
+      planDo: _planDo,   /* blizna-557: ostatni dzień z wpisem w planie (RRRR-MM-DD) albo null; do tego dnia sięga linia ciągła */
       planDni: Object.keys(planTRIMP).length,   /* blizna-552: podpis prognozy na wykresie (według planu albo bez treningów) */
       starty: _datyStartow,
     };

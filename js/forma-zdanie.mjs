@@ -62,8 +62,8 @@
     dawne: "Dawne wyniki: {L}. Szacunki z nich mogą być dziś za szybkie.",
     kondycja: "Kondycja jest o {P}% niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.",
   };
-  /* podpis części wykresu trendu po prawej od linii „Dziś” (blizna-552) */
-  var WYKRES = { plan: "Po prawej od „Dziś”: prognoza według planu. Linia przerywana: jeśli potem nie będziesz trenować.", bezPlanu: "Po prawej od „Dziś”: prognoza, jeśli nie będziesz trenować." };
+  /* podpis części wykresu trendu po prawej od linii „Dziś” (blizna-552, blizna-557): {D} ostatni dzień z wpisem w planie jako DD.MM */
+  var WYKRES = { plan: "Po prawej od „Dziś”: linia ciągła według planu do {D}, dalej przerywana: jeśli potem nie będziesz trenować.", bezPlanu: "Po prawej od „Dziś” linia przerywana: prognoza, jeśli nie będziesz trenować." };
 
   function liczba(x) { return typeof x === "number" && isFinite(x); }
   function odmiana(n, a, b, c) { var d = n % 10, s = n % 100; return n === 1 ? a : (d >= 2 && d <= 4 && !(s >= 12 && s <= 14)) ? b : c; }
