@@ -139,7 +139,7 @@ test('(4) strona: wiersz po „Obciążeniu”, przed „Predykcjami”, domyśl
   const kolej = ['fz-w-forma', 'fz-w-trend', 'fz-w-obciazenie', 'fz-w-rekordy', 'fz-w-predykcje', 'fz-w-wiecej', 'fz-w-porownaj'].map((id) => STRONA.indexOf('id="' + id + '"'));
   assert.ok(kolej.every((p, i) => p > 0 && (i === 0 || p > kolej[i - 1])), 'kolejność wierszy: ' + kolej.join(','));
   assert.match(STRONA, /\.fz-rekordy\{display:grid;grid-template-columns:1fr 1fr;/); assert.match(STRONA, /\.fz-rekordy \.fz-kaf span\.fz-rek-pod\{white-space:normal;/, 'podpis kafla może się zawinąć na 320 px');
-  assert.match(MODUL, /var WIERSZE = \["forma", "trend", "obciazenie", "rekordy", "predykcje", "wiecej", "porownaj"\];/);
+  assert.match(MODUL, /var WIERSZE = \["forma", "trend", "obciazenie", "rekordy", "start", "predykcje", "wiecej", "porownaj"\];/);
   assert.match(MODUL, /var SERIA_MIN = 2;/); assert.match(MODUL, /var OKRESY_REKORDU = 2;/);
   assert.doesNotMatch(MODUL, /training_logs|distance_km|\.from\(/, 'rekordy z odpowiedzi bazy, nie z treningów');
   const t0 = czytaj('tests/blizna-551-forma-rekordy.test.js');

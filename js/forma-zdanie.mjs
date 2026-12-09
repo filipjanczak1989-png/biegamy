@@ -55,6 +55,13 @@
   var PLAN_DZIS = "Dziś w planie: {T}";
   var DOPISEK = "Forma to szacunek z czasu, rodzaju treningu i samopoczucia, nie pomiar z tętna.";
   var KADENCJA = "Kadencja ostatniego biegu: {K} kroków na minutę.";
+  /* dział „Dokąd to zmierza” (blizna-554): {D} liczba dni z odmianą, {L} lista rekordów z rokiem, {P} procent */
+  var START = { dzis: "Start dziś.", jutro: "Start jutro.", za: "Do startu {D}.", wWierszu: { dzis: "dziś", jutro: "jutro", za: "za {D}" } };
+  var PREDYKCJE = {
+    zrodlo: "Szacunki liczymy z Twoich rekordów: {L}.",
+    dawne: "Dawne wyniki: {L}. Szacunki z nich mogą być dziś za szybkie.",
+    kondycja: "Kondycja jest o {P} % niższa niż miesiąc temu, więc dziś te czasy mogą być poza zasięgiem.",
+  };
   /* podpis części wykresu trendu po prawej od linii „Dziś” (blizna-552) */
   var WYKRES = { plan: "Po prawej od „Dziś”: prognoza według planu. Linia przerywana: jeśli potem nie będziesz trenować.", bezPlanu: "Po prawej od „Dziś”: prognoza, jeśli nie będziesz trenować." };
 
@@ -126,6 +133,6 @@
 
   function prognoza(maPlan) { return maPlan ? PROGNOZA.plan : PROGNOZA.bez; }
 
-  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, OBC_ZDANIA: OBC_ZDANIA, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA, WYKRES: WYKRES,
+  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, OBC_ZDANIA: OBC_ZDANIA, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, KADENCJA: KADENCJA, WYKRES: WYKRES, START: START, PREDYKCJE: PREDYKCJE,
     stanFormy: stanFormy, zmianaProc: zmianaProc, kierunek: kierunek, zdanie: zdanie, obciazenie: obciazenie, dawnyWynik: dawnyWynik, prognoza: prognoza, treningi: treningi, dni: dni, sygnalZegarka: sygnalZegarka, pasek: pasek };
 })(globalThis);

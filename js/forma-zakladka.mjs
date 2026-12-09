@@ -15,7 +15,7 @@
   var MIN_SLUPKOW = 4;   /* krótka historia: słupki od pierwszego okresu z treningiem, ale nie mniej niż tyle pozycji */
   var BRAK = "brak danych";
   var WIERSZE_FORMY = ["forma", "trend", "obciazenie", "wiecej"];
-  var WIERSZE = ["forma", "trend", "obciazenie", "rekordy", "predykcje", "wiecej", "porownaj"];
+  var WIERSZE = ["forma", "trend", "obciazenie", "rekordy", "start", "predykcje", "wiecej", "porownaj"];
   var SERIA_MIN = 2;         /* seria tygodni jest rekordem dopiero od dwóch tygodni z rzędu */
   var OKRESY_REKORDU = 2;    /* „najlepszy tydzień / miesiąc” ma sens, gdy jest z czym porównać: tyle okresów z biegiem */
 
@@ -216,6 +216,37 @@
   }
 
   /* blizna-548: dni do najbliższego startu (0 = dziś), liczone na dniach kalendarza z bazy; null, gdy nie ma startu przed sobą */
+  /* Dzień warszawski chwili `ms` jako RRRR-MM-DD: zapas, gdy odpowiedź bazy z „dziś” nie doszła. */
+  function dzienWaw(ms) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms)); } catch (e) { return null; } }
+  /* Najbliższy start nie wcześniej niż dziś: { dni, data, nazwa } albo null. opisy: [{ data: "RRRR-MM-DD", nazwa }]. Przy tej samej dacie pierwszy z listy. */
+  function najblizszyStart(opisy, dzis) {
+    var d0 = data(dzis), naj = null; if (!d0) return null;
+    (Array.isArray(opisy) ? opisy : []).forEach(function (s) {
+      var d = data(String(s && s.data != null ? s.data : "").slice(0, 10)); if (!d) return;
+      var n = Math.round((d.getTime() - d0.getTime()) / 864e5);
+      if (n >= 0 && (naj === null || n < naj.dni)) naj = { dni: n, data: d, nazwa: String(s.nazwa == null ? "" : s.nazwa).trim() };
+    });
+    return naj;
+  }
+  /* Nagłówek działu „Dokąd to zmierza” widać tylko wtedy, gdy jest pod nim choć jeden wiersz (start albo predykcje). */
+  function dzial(doc) {
+    var e = doc.getElementById("fz-dzial-dokad"), s = wiersz(doc, "start"), p = wiersz(doc, "predykcje");
+    ukryj(e, !((s && !s.hidden) || (p && !p.hidden)));
+  }
+  /* Wiersz „Do startu” (blizna-554): tylko z celem w przyszłości. W wierszu liczba dni i nazwa, w rozwinięciu nazwa, data i zdanie. */
+  function rysujStart(doc, opisy, dzis) {
+    var w = wiersz(doc, "start"), tr = doc.getElementById("fz-start-tresc"), Z = g.BM_FORMA_ZDANIE; if (!w) return;
+    var s = Z ? najblizszyStart(opisy, dzis) : null;
+    if (!s) {
+      var n = doc.getElementById("fz-n-start"), c = doc.getElementById("fz-c-start");
+      if (n) n.setAttribute("aria-expanded", "false"); if (c) c.hidden = true;
+      liczbaWiersza(doc, "start", ""); if (tr) tr.textContent = ""; ukryj(w, true); dzial(doc); return;
+    }
+    var klucz = s.dni === 0 ? "dzis" : s.dni === 1 ? "jutro" : "za", ile = Z.dni(s.dni);
+    liczbaWiersza(doc, "start", Z.START.wWierszu[klucz].replace("{D}", ile) + (s.nazwa ? " · " + s.nazwa : ""));
+    if (tr) tr.textContent = (s.nazwa ? s.nazwa + ", " : "Start ") + s.data.getUTCDate() + " " + MIES_D[s.data.getUTCMonth()] + " " + s.data.getUTCFullYear() + ". " + Z.START[klucz].replace("{D}", ile);
+    ukryj(w, false); dzial(doc);
+  }
   function startZaDni(daty, dzis) {
     var d0 = data(dzis), naj = null; if (!d0) return null;
     (Array.isArray(daty) ? daty : []).forEach(function (s) { var d = data(String(s == null ? "" : s).slice(0, 10)); if (!d) return; var n = Math.round((d.getTime() - d0.getTime()) / 864e5); if (n >= 0 && (naj === null || n < naj)) naj = n; });
@@ -337,6 +368,8 @@
   }
 
   var trybKm = "week", daneKm = null;
+  /* ostatni odczyt potrzebny podpisowi predykcji (blizna-554): dzień warszawski i zmiana kondycji w % */
+  var ostDzis = null, ostKond = null, ostRekordy = null;
   function rysujKm(doc, tryb) {
     if (tryb) trybKm = tryb;
     var karta = doc.getElementById("forma-km-longterm-card"), box = doc.getElementById("forma-km-longterm"), sum = doc.getElementById("forma-km-longterm-sum");
@@ -410,10 +443,14 @@
         WIERSZE_FORMY.forEach(function (k2) { ukryj(wiersz(doc, k2), true); });
         bladFormy.appendChild(komunikat(doc, "fz-blad", "Nie udało się wczytać formy.", "", "Spróbuj ponownie", ponow));
         ukryj(bladFormy, false); ukryj(kartaFormy, true);
+        ostKond = null; rysujStart(doc, null, null); podpisPredykcji(doc);
         wynik = stan ? "stan" : "blad-formy";
       } else {
         var ff = f.blad ? stan.f : f, wm = wiersze(ff, o.strefa || nazwaStanu());
         rysujKarteFormy(doc, ff, kon, w && w.dzis);
+        ostDzis = (w && w.dzis) || (o.teraz !== undefined ? dzienWaw(o.teraz) : null);   /* bez własnego zegara: zapas tylko z czasu podanego przez stronę */
+        ostKond = g.BM_FORMA_ZDANIE ? g.BM_FORMA_ZDANIE.zmianaProc(ff.ctl, ff.ctl30) : null;
+        rysujStart(doc, ff.startyOpis, ostDzis); podpisPredykcji(doc);
         rysujWiersze(doc, wm, { zeStanu: zeStanu, wykres: ff.wykres, planDni: ff.planDni, kadencja: ff.kadencja, uzupelnij: o.uzupelnij && ff.bezCzasuId ? function () { o.uzupelnij(ff.bezCzasuId); } : null });
         if (!zeStanu) {
           sprzatnijWiecej(doc);
@@ -435,10 +472,26 @@
     var jest = Array.isArray(rekordy) && rekordy.length > 0;
     ukryj(w, !jest);
     liczbaWiersza(doc, "predykcje", jest ? rekordy.slice(0, 2).map(function (r) { return String(r.n).toLowerCase() + " " + r.czas; }).join(" · ") : "");
+    ostRekordy = jest ? rekordy : null; podpisPredykcji(doc); dzial(doc);
+  }
+  /* blizna-554: podpis mówi, z których rekordów są szacunki i z którego roku; dawny wynik (reguła w module zdań) i spadek kondycji dostają osobne zdanie.
+     Rysuje się po predykcjach i po wczytaniu formy, bo kolejność obu odpowiedzi nie jest stała. */
+  function podpisPredykcji(doc) {
+    var rekordy = ostRekordy, jest = !!rekordy;
+    var Z = g.BM_FORMA_ZDANIE, zd = [];
+    if (Z && jest) {
+      var rokR = function (r) { var x = liczba(r && r.rok); return x !== null && x > 0 ? Math.round(x) : null; };
+      var opis = function (r) { return String(r.n).toLowerCase() + (rokR(r) !== null ? " (" + rokR(r) + ")" : ""); };
+      zd.push(Z.PREDYKCJE.zrodlo.replace("{L}", rekordy.map(opis).join(", ")));
+      var dawne = rekordy.filter(function (r) { return rokR(r) !== null && Z.dawnyWynik(rokR(r), ostDzis, null).rekord; });
+      if (dawne.length) zd.push(Z.PREDYKCJE.dawne.replace("{L}", dawne.map(opis).join(", ")));
+      if (Z.dawnyWynik(null, ostDzis, ostKond).kondycja) zd.push(Z.PREDYKCJE.kondycja.replace("{P}", Math.abs(Math.round(ostKond))));
+    }
+    notka(doc, "predykcje", "fz-n-pred", zd.length ? function (n) { n.textContent = zd.join(" "); } : null);
   }
 
   /* SŁOWNIK FORMY (blizna-547): nazwa stanu w wierszu „Forma teraz” z progów js/forma-zdanie.mjs (zmęczony, w rytmie, wypoczęty); bez tego modułu wiersz pokazuje samą liczbę */
   function nazwaStanu() { var z = g.BM_FORMA_ZDANIE; return z ? function (forma) { return z.NAZWY[z.stanFormy(forma)]; } : null; }
 
-  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, rekordy: rysujRekordy, kartaFormy: rysujKarteFormy, startZaDni: startZaDni, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
+  g.BM_FORMA_ZAKLADKA = { model: model, wiersze: wiersze, nazwaStanu: nazwaStanu, kiedyTekst: kiedyTekst, zapisz: zapisz, odczytaj: odczytaj, przelacz: przelacz, zaladuj: zaladuj, km: function (tryb, doc) { rysujKm(doc || g.document, tryb); }, daneKm: function (w) { daneKm = w ? model(w).wykres : null; }, predykcje: predykcje, start: rysujStart, najblizszyStart: najblizszyStart, rekordy: rysujRekordy, kartaFormy: rysujKarteFormy, startZaDni: startZaDni, PROG_FORMY: PROG_FORMY, KLUCZ: KLUCZ };
 })(globalThis);

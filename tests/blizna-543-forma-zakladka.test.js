@@ -383,7 +383,7 @@ test('(14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęt
   const a = STRONA.indexOf('<div id="section-forma"'), sek = STRONA.slice(a, STRONA.indexOf('(function resolveDataIc(){', a));
   for (const martwe of ['forma-dial-', 'pulsGrad', 'pulsGlow', 'Puls formy', 'FORMA-PREMIUM-PULS', 'FORMA-PREMIUM-DIAL']) assert.ok(!sek.includes(martwe), 'zostało: ' + martwe);
   const nazwy = [...sek.matchAll(/<div class="fz-w" id="fz-w-([a-z]+)"(?: hidden)?><button type="button" class="fz-wn" id="fz-n-\1" aria-expanded="false" aria-controls="fz-c-\1"><b>([^<]+)<\/b><em id="fz-l-\1"><\/em><i aria-hidden="true"><\/i><\/button><div class="fz-wc" id="fz-c-\1" hidden>/g)].map((m) => m[1] + ':' + m[2]);
-  assert.deepEqual(nazwy, ['forma:Forma teraz', 'trend:Trend 90 dni', 'obciazenie:Obciążenie', 'rekordy:Twoje rekordy', 'predykcje:Predykcje', 'wiecej:Więcej', 'porownaj:Porównaj ze znajomym']);
+  assert.deepEqual(nazwy, ['forma:Forma teraz', 'trend:Trend 90 dni', 'obciazenie:Obciążenie', 'rekordy:Twoje rekordy', 'start:Do startu', 'predykcje:Predykcje', 'wiecej:Więcej', 'porownaj:Porównaj ze znajomym']);
   assert.match(sek, /\.fz-wn b\{[^}]*white-space:nowrap;/, 'nazwy wierszy się nie zawijają'); assert.match(sek, /\.fz-wn\{[^}]*min-height:52px;/); assert.match(sek, /#section-forma \[hidden\]\{display:none !important;\}/);
   assert.match(sek, /\.fz-przycisk\{min-height:44px;/); assert.match(sek, /\.fz-odnosnik\{[^}]*min-height:44px;/);
   const kol = ['id="fz-pasek" hidden', 'id="fz-forma-karta" hidden', 'id="fz-gora"', 'id="fz-reszta"', 'id="forma-km-longterm-card"', 'id="fz-lista"', 'id="fz-lista-blad" hidden', 'id="fz-w-forma"', 'id="fz-forma-kafle"', 'id="forma-tsb-tile"', 'id="fz-w-trend"', 'id="fz-trend-wykres"', 'id="forma-chart"',
@@ -402,7 +402,7 @@ test('(14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęt
   assert.match(f, /athleteId: _athleteId, sb: sb,/); assert.match(f, /if \(!_athleteId\) return;/);
   assert.match(f, /zapisTreningu: function\(\) \{ openModal\(\); \}/); assert.match(f, /uzupelnij: function\(id\) \{ editFeedLog\(id\); \}/);
   assert.equal(STRONA.split('<script src="js/karta-km.mjs"></script><script src="js/forma-zdanie.mjs"></script><script src="js/forma-zakladka.mjs"></script>').length, 2, 'moduł dołączony raz, po karcie km i po stałych zdań (blizna-547)');
-  assert.equal(STRONA.split('if (window.BM_FORMA_ZAKLADKA) window.BM_FORMA_ZAKLADKA.predykcje(document, majace.map(p => ({ n: p.n, czas: window._secsToTime(p.s) })));').length, 2);
+  assert.equal(STRONA.split('if (window.BM_FORMA_ZAKLADKA) window.BM_FORMA_ZAKLADKA.predykcje(document, majace.map(p => ({ n: p.n, czas: window._secsToTime(p.s), rok: p.kiedy })));').length, 2);
   assert.ok(STRONA.indexOf('window.BM_FORMA_ZAKLADKA.predykcje(document, majace.map') < STRONA.indexOf("if (!majace.length) { box.style.display = 'none'; return; }"), 'wiersz chowa się także wtedy, gdy rekordów nie ma');
   const sw = czytaj('sw.js'), lista = sw.slice(sw.indexOf('PRECACHE_URLS'), sw.indexOf('];', sw.indexOf('PRECACHE_URLS')));
   assert.equal(lista.split(/\n {2}'\/js\/forma-zakladka\.mjs',/).length, 2, 'zakładka działa bez sieci: moduł w precache');

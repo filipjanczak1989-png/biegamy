@@ -6098,10 +6098,11 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
 
     // Fetch race_goals
     const { data: ath } = await sb.from('athletes').select('race_goals').eq('id', athleteId).maybeSingle();
-    let raceMarkers = [], _datyStartow = [];
+    let raceMarkers = [], _datyStartow = [], _startyOpis = [];
     try {
       const rg = window.parseRaceGoals(ath?.race_goals, 'sb.js:forma');
       _datyStartow = rg.filter(r => r && r.date).map(r => String(r.date).slice(0, 10));   /* blizna-548: zdanie o starcie w karcie formy */
+      _startyOpis = rg.filter(r => r && r.date).map(r => ({ data: String(r.date).slice(0, 10), nazwa: r.name ? String(r.name) : '' }));   /* blizna-554: wiersz „Do startu” */
       const todayMs = today.getTime();
       const sixtyDaysLater = todayMs + 60 * 24 * 60 * 60 * 1000;
       raceMarkers = rg
@@ -6716,6 +6717,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       wykres: _jestWykres,
       tygodnie: _tygodnie || [],
       zegarek: Promise.allSettled([_hrZ, _wel]),
+      startyOpis: _startyOpis,
       planDni: Object.keys(planTRIMP).length,   /* blizna-552: podpis prognozy na wykresie (według planu albo bez treningów) */
       starty: _datyStartow,
       kadencja: (logs || []).reduce((k, l) => { const v = window.kadencjaSpm ? window.kadencjaSpm(l.cadence, l.training_type) : null; return v != null ? v : k; }, null),
