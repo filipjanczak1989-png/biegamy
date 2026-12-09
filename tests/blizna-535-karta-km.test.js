@@ -71,7 +71,8 @@ function staryRysunek(buckets, tryb, zakresMies) {
       + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;white-space:nowrap;">' + (pokazEt ? b.lbl : '&nbsp;') + '</div></div>';
   }).join('');
   const total = buckets.reduce((s, b) => s + b.km, 0);
-  const okres = tryb === 'year' ? (buckets.length + ' lat') : tryb === 'week' ? '12 tygodni' : '12 miesięcy (' + zakresMies + ')';
+  /* blizna-550: liczba okresów w podpisie ma odmianę (2 lata, 5 lat); wzorzec starego kodu zna tu tylko pełne okna 12 tygodni i 12 miesięcy */
+  const okres = tryb === 'year' ? (buckets.length + (buckets.length === 1 ? ' rok' : buckets.length < 5 ? ' lata' : ' lat')) : tryb === 'week' ? '12 tygodni' : '12 miesięcy (' + zakresMies + ')';
   return { html, suma: 'Suma ' + okres + ': ' + total.toLocaleString('pl-PL') + ' km' };
 }
 const bezNowego = (html) => html.replace(/ data-kmk="\d+" aria-label="[^"]*"/g, '').replace(/var\(--ease-out,ease-out\)/g, 'var(--ease-out)');
@@ -85,8 +86,8 @@ test('(1) gotowy obiekt wchodzi, karta rysuje: tyle słupków, ile okresów, pod
   assert.deepEqual(k.map((x) => x.km), T12.map((x) => (x.km ? String(x.km) : '')));
   assert.equal(k[11].lbl, '12.06'); assert.equal(k[10].lbl, '&nbsp;', '12 tygodni: co druga etykieta, kotwica od końca');
   assert.equal(s.textContent, 'Suma 12 tygodni: ' + T12.reduce((a, x) => a + x.km, 0).toLocaleString('pl-PL') + ' km');
-  assert.equal(K.rysuj(b, s, DANE, 'month'), 2); assert.equal(s.textContent, "Suma 2 miesięcy (lis – gru '26): 168 km");
-  assert.equal(K.rysuj(b, s, DANE, 'year'), 2); assert.equal(s.textContent, 'Suma 2 lat: ' + (3945).toLocaleString('pl-PL') + ' km');
+  assert.equal(K.rysuj(b, s, DANE, 'month'), 2); assert.equal(s.textContent, "Suma 2 miesiące (lis – gru '26): 168 km");
+  assert.equal(K.rysuj(b, s, DANE, 'year'), 2); assert.equal(s.textContent, 'Suma 2 lata: ' + (3945).toLocaleString('pl-PL') + ' km');
   assert.deepEqual(kolumny(b.innerHTML).map((x) => x.lbl), ['2025', '2026']);
   assert.equal(K.rysuj(b, s, { tygodnie: [] }, 'week'), 0); assert.equal(b.innerHTML, ''); assert.equal(b.dziecko.style.display, 'none');
   assert.equal(K.rysuj(b, s, null, 'week'), 0); assert.equal(K.rysuj(b, null, DANE, 'week'), 12, 'bez pola sumy też rysuje');
@@ -200,7 +201,7 @@ test('(6) karta niczego nie pobiera i nie liczy tygodni: w module brak sieci, ba
   vm.runInNewContext(MODUL, { window: win, fetch: pulapka, XMLHttpRequest: pulapka, Date: new Proxy(function () {}, { construct: pulapka, apply: pulapka, get: pulapka }) });
   const b = { style: {}, innerHTML: '', appendChild() {}, setAttribute() {}, addEventListener() {}, getBoundingClientRect: () => ({ left: 0, width: 300 }) };
   assert.equal(win.BM_KARTA_KM.rysuj(b, null, DANE, 'week'), 12); win.BM_KARTA_KM.wybierz(b, 4);
-  assert.deepEqual(Object.keys(win.BM_KARTA_KM).sort(), ['kolumnaZX', 'rysuj', 'tekstDymka', 'tekstSumy', 'wybierz']);
+  assert.deepEqual(Object.keys(win.BM_KARTA_KM).sort(), ['kolumnaZX', 'rysuj', 'srednia', 'tekstDymka', 'tekstSredniej', 'tekstSumy', 'wybierz']);
 });
 
 /* ── prawdziwa strona: _renderKmLongterm składa obiekt i oddaje go karcie ── */
@@ -208,15 +209,21 @@ const ctx = zaladujStrone('zawodnik.html');
 const dom = stabilnyDom(ctx);
 const DATA_ORYG = ctx.Date;
 afterEach(() => { ctx.Date = DATA_ORYG; });
+/* blizna-550: karta przycina historię do pierwszego okresu z treningiem. Testy osi badają 12 słupków, więc dostają dwa wpisy bez kilometrów
+   (siłownia 11 tygodni i 11 miesięcy przed „teraz”): sumy kilometrów zostają te same, a okno jest pełne. W trybie lat nic nie dochodzi. */
+const pelnaHistoria = (logi, kiedy, tryb) => { if (tryb === 'year') return logi; const t = new Date(kiedy), m = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 11, 15, 12));
+  return logi.concat([{ logged_at: new Date(t.getTime() - 77 * 864e5).toISOString(), distance_km: 0, training_type: 'Siłownia' }, { logged_at: m.toISOString(), distance_km: 0, training_type: 'Siłownia' }]); };
+/* wartość średniej w podpisie sprawdza tests/blizna-550-forma-km-srednia.test.js; tu liczy się sama suma */
+const samaSuma = (tekst) => String(tekst).split(' · średnio')[0];
 async function naStronie(tryb, logi, kiedy) {
   const T = new DATA_ORYG(kiedy).getTime();
   ctx.Date = class extends DATA_ORYG { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } };
   /* blizna-543: karta bierze okresy z odpowiedzi bazy forma_statystyki (przez js/forma-zakladka.mjs), nie z wpisów pobranych w stronie */
-  ctx.__odp = require('./_forma-odpowiedz.js').odpowiedzBazy(logi, kiedy, ctx.window.isRunType);
+  ctx.__odp = require('./_forma-odpowiedz.js').odpowiedzBazy(pelnaHistoria(logi, kiedy, tryb), kiedy, ctx.window.isRunType);
   const box = dom.daj('forma-km-longterm'), suma = dom.daj('forma-km-longterm-sum');
   box.innerHTML = ''; suma.textContent = '';
   await vm.runInContext(`(async () => { _athleteId = 'ATLETA-TEST'; window.BM_FORMA_ZAKLADKA.daneKm(__odp); await window._renderKmLongterm(${JSON.stringify(tryb)}); })()`, ctx);
-  return { k: kolumny(box.innerHTML), suma: suma.textContent };
+  return { k: kolumny(box.innerHTML), suma: samaSuma(suma.textContent) };
 }
 const log = (iso, km, typ) => ({ logged_at: iso, distance_km: km, training_type: typ || 'Spokojny' });
 const SOBOTA = '2026-08-15T12:00:00.000Z';
@@ -225,7 +232,7 @@ test('(7) zawodnik.html: od blizny 543 okresy przychodzą z bazy przez js/forma-
   const f = STRONA.slice(STRONA.indexOf('window._renderKmLongterm = function(tryb) {'), STRONA.indexOf('window.loadFormaSection = async function() {'));
   assert.ok(f.length > 60 && f.length < 400, 'funkcja strony tylko przekazuje tryb');
   assert.equal(f.split('window.BM_FORMA_ZAKLADKA.km(').length - 1, 1);
-  assert.equal(czytaj('js/forma-zakladka.mjs').split('g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm)').length - 1, 1, 'jedno wywołanie karty');
+  assert.equal(czytaj('js/forma-zakladka.mjs').split('g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true })').length - 1, 1, 'jedno wywołanie karty');
   assert.doesNotMatch(f, /box\.innerHTML = buckets|sumEl\.textContent = 'Suma|const maxKm|coKtora/, 'starego rysowania w stronie nie ma (jedna kopia: moduł)');
   assert.equal(STRONA.split('<script src="js/karta-km.mjs"></script>').length - 1, 1, 'moduł dołączony raz, zwykłym skryptem');
   assert.ok(STRONA.indexOf('<script src="js/karta-km.mjs"></script>') < STRONA.indexOf('window._renderKmLongterm = function'), 'przed kodem, który go woła');
@@ -240,7 +247,7 @@ test('(7) zawodnik.html: od blizny 543 okresy przychodzą z bazy przez js/forma-
   assert.equal(m.k.length, 12); assert.equal(m.k[11].opis, 'sie 2026 · 17 km'); assert.equal(m.k[10].opis, 'lip 2026 · 12 km'); assert.equal(m.k[0].opis, 'wrz 2025 · 0 km');
   assert.equal(m.suma, "Suma 12 miesięcy (wrz '25 – sie '26): 29 km");
   const r = await naStronie('year', logi, SOBOTA);
-  assert.deepEqual(r.k.map((x) => x.opis), ['2025 · 21 km', '2026 · 29 km']); assert.equal(r.suma, 'Suma 2 lat: 50 km');
+  assert.deepEqual(r.k.map((x) => x.opis), ['2025 · 21 km', '2026 · 29 km']); assert.equal(r.suma, 'Suma 2 lata: 50 km');
 });
 
 test('(8) bez sieci i zakres: moduł w precache sw.js; bez nowych zapytań w stronie; w nowych plikach brak UUID i adresów', () => {

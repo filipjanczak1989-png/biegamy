@@ -8,6 +8,7 @@
   var LISTY = { week: "tygodnie", month: "miesiace", year: "lata" };
   var WYS = 110, MIN_WYS = 3;
   var GESTO_OD = 16;
+  var SREDNIA_MIN = 2;   /* linia średniej wymaga tylu PEŁNYCH okresów (bieżący, ostatni słupek, jest niepełny i do średniej nie wchodzi) */
   var PODPIS = 15, ODSTEP = 6;   /* wiersz podpisu pod słupkiem z odstępem (gdy nie da się zmierzyć) i odstęp dymka od słupka */
   function maxKm(buckets) { return Math.max.apply(null, buckets.map(function (b) { return b.km; }).concat([1])); }
   function wysSlupka(b, max) { return Math.max(MIN_WYS, Math.round(WYS * b.km / max)); }
@@ -16,7 +17,7 @@
   function okresy(dane, tryb) {
     var l = dane && dane[LISTY[tryb] || "miesiace"];
     return (Array.isArray(l) ? l : []).map(function (b) {
-      var km = Number(b && b.km); return { lbl: String(b && b.lbl != null ? b.lbl : ""), km: isFinite(km) && km > 0 ? km : 0, okres: String(b && b.okres != null ? b.okres : (b && b.lbl != null ? b.lbl : "")) };
+      var km = Number(b && b.km); var o = { lbl: String(b && b.lbl != null ? b.lbl : ""), km: isFinite(km) && km > 0 ? km : 0, okres: String(b && b.okres != null ? b.okres : (b && b.lbl != null ? b.lbl : "")) }; if (b && b.przed === true) o.przed = true; return o;
     });
   }
   /** Która kolumna leży pod palcem: cała szerokość wykresu dzielona równo, więc każde dotknięcie w wykresie trafia w najbliższy słupek
@@ -26,10 +27,22 @@
     var i = Math.floor(x / (szer / n)); return i < 0 ? 0 : (i > n - 1 ? n - 1 : i);
   }
   function tekstDymka(b) { return b.okres + " · " + b.km.toLocaleString("pl-PL") + " km"; }
+  var NAZWY_OKRESOW = { week: ["tydzień", "tygodnie", "tygodni"], month: ["miesiąc", "miesiące", "miesięcy"], year: ["rok", "lata", "lat"] };
+  function odmiana(n, f) { var j = n % 10, s = n % 100; return n === 1 ? f[0] : (j >= 2 && j <= 4 && (s < 12 || s > 14) ? f[1] : f[2]); }
   function tekstSumy(tryb, buckets, zakresMies) {
-    var total = buckets.reduce(function (s, b) { return s + b.km; }, 0);
-    var okres = tryb === "year" ? (buckets.length + " lat") : tryb === "week" ? (buckets.length + " tygodni") : (buckets.length + " miesięcy (" + zakresMies + ")");
-    return "Suma " + okres + ": " + total.toLocaleString("pl-PL") + " km";
+    var total = buckets.reduce(function (s, b) { return s + b.km; }, 0), n = buckets.length, f = NAZWY_OKRESOW[tryb] || NAZWY_OKRESOW.month;
+    return "Suma " + n + " " + odmiana(n, f) + (tryb !== "year" && tryb !== "week" && zakresMies ? " (" + zakresMies + ")" : "") + ": " + total.toLocaleString("pl-PL") + " km";
+  }
+  /** Średnia z PEŁNYCH okresów (bez ostatniego, bieżącego) i bez okresów sprzed pierwszego treningu (pole przed: dopełnienie krótkiej historii);
+      null, gdy takich okresów jest mniej niż SREDNIA_MIN. */
+  function srednia(buckets) {
+    var pelne = buckets.slice(0, -1).filter(function (b) { return !b.przed; }); if (pelne.length < SREDNIA_MIN) return null;
+    return pelne.reduce(function (s, b) { return s + b.km; }, 0) / pelne.length;
+  }
+  function tekstSredniej(tryb, buckets) {
+    var sr = srednia(buckets); if (sr === null) return "";
+    var f = NAZWY_OKRESOW[tryb] || NAZWY_OKRESOW.month;
+    return "średnio " + sr.toLocaleString("pl-PL", { maximumFractionDigits: sr >= 10 ? 0 : 1 }) + " km na " + f[0] + " (bez bieżącego)";
   }
 
   function html(buckets, tryb, wybrany) {
@@ -68,6 +81,13 @@
   function maluj(box) {
     var st = STANY.get(box); if (!st) return;
     box.innerHTML = html(st.buckets, st.tryb, st.wybrany);
+    /* blizna-550: linia średniej bez etykiety na wykresie (wartość stoi w podpisie pod spodem); wysokość liczona tak jak słupki */
+    var sr = st.srednia ? srednia(st.buckets) : null;
+    if (sr !== null && sr > 0) {
+      var linia = d.createElement("div"); linia.className = "kmk-srednia"; linia.setAttribute("aria-hidden", "true");
+      linia.style.cssText = "position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,0.6);pointer-events:none;z-index:2;bottom:" + (PODPIS + Math.round(WYS * sr / maxKm(st.buckets))) + "px;";
+      box.appendChild(linia);
+    }
     var e = dymek(st), b = st.buckets[st.wybrany];
     /* ⚠️ Najpierw wstawienie, potem pomiar: dymek poza dokumentem ma szerokość 0, więc granice przy skrajnych słupkach nie działały
        (próba w przeglądarce 8.12: dymek pierwszego słupka wychodził 23 px poza kartę). */
@@ -117,18 +137,20 @@
     }, true);
   }
 
-  /** Rysuje kartę. box: kontener słupków, sumEl: podpis sumy (może być null), dane: gotowy obiekt, tryb: week | month | year. Zwraca liczbę słupków. */
-  function rysuj(box, sumEl, dane, tryb) {
+  /** Rysuje kartę. box: kontener słupków, sumEl: podpis sumy (może być null), dane: gotowy obiekt, tryb: week | month | year,
+      opcje.srednia: linia średniej z pełnych okresów i jej wartość w podpisie. Zwraca liczbę słupków. */
+  function rysuj(box, sumEl, dane, tryb, opcje) {
     if (!box) return 0;
     var t = LISTY[tryb] ? tryb : "month", buckets = okresy(dane, t);
     var st = STANY.get(box); if (!st) { st = { podpiete: false, dymek: null }; STANY.set(box, st); }
-    st.buckets = buckets; st.tryb = t; st.wybrany = -1;
+    st.buckets = buckets; st.tryb = t; st.wybrany = -1; st.srednia = !!(opcje && opcje.srednia);
     if (box.style) { box.style.position = "relative"; box.style.touchAction = "pan-y"; box.style.cursor = "pointer"; }
     if (typeof box.setAttribute === "function") { box.setAttribute("tabindex", "0"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Kilometry: dotknij słupka, żeby zobaczyć okres i dystans"); }
     maluj(box); podepnij(box, st);
-    if (sumEl) sumEl.textContent = tekstSumy(t, buckets, String(dane && dane.zakresMiesiecy != null ? dane.zakresMiesiecy : ""));
+    var ts = st.srednia ? tekstSredniej(t, buckets) : "";
+    if (sumEl) sumEl.textContent = tekstSumy(t, buckets, String(dane && dane.zakresMiesiecy != null ? dane.zakresMiesiecy : "")) + (ts ? " · " + ts : "");
     return buckets.length;
   }
 
-  w.BM_KARTA_KM = { rysuj: rysuj, wybierz: wybierz, kolumnaZX: kolumnaZX, tekstDymka: tekstDymka, tekstSumy: tekstSumy };
+  w.BM_KARTA_KM = { rysuj: rysuj, wybierz: wybierz, kolumnaZX: kolumnaZX, tekstDymka: tekstDymka, tekstSumy: tekstSumy, tekstSredniej: tekstSredniej, srednia: srednia };
 })(typeof window !== "undefined" ? window : globalThis);

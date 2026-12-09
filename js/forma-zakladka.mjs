@@ -12,6 +12,7 @@
   var MIES_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
   var PROG_FORMY = 5;        /* tyle treningów w 90 dniach, żeby pokazać formę (ta sama liczba co dotychczasowe „Za mało danych”) */
   var TYGODNI_NA_KARCIE = 12;
+  var MIN_SLUPKOW = 4;   /* krótka historia: słupki od pierwszego okresu z treningiem, ale nie mniej niż tyle pozycji */
   var BRAK = "brak danych";
   var WIERSZE_FORMY = ["forma", "trend", "obciazenie", "wiecej"];
   var WIERSZE = ["forma", "trend", "obciazenie", "predykcje", "wiecej", "porownaj"];
@@ -49,14 +50,24 @@
     var planKm = plan && typeof plan === "object" && odT && data(plan.od) && data(plan.od).getTime() === odT.getTime() ? liczba(plan.km) : null;
     var kmRok = pole(w.rok, "km"), kmCalosc = pole(w.calosc, "km");
     var tyg = [], mies = [], lata = [];
+    /* blizna-550: konto z krótką historią nie dostaje rzędu pustych słupków. Lista zaczyna się od pierwszego okresu z jakimkolwiek treningiem,
+       ale zostaje co najmniej MIN_SLUPKOW ostatnich pozycji; okresy bez treningu PO pierwszym treningu zostają (przerwa to informacja).
+       Pozycje dopełniające, sprzed pierwszego treningu, niosą przed: true i karta nie bierze ich do średniej. */
+    var odPierwszego = function (lista) {
+      var pierwszy = -1; lista.forEach(function (x, i) { if (pierwszy < 0 && x.jest) pierwszy = i; });
+      var start = Math.max(0, Math.min(pierwszy < 0 ? lista.length : pierwszy, lista.length - MIN_SLUPKOW));
+      return lista.slice(start).map(function (x, i) { var o = {}; Object.keys(x).forEach(function (k) { if (k !== "jest") o[k] = x[k]; }); if (pierwszy < 0 || start + i < pierwszy) o.przed = true; return o; });
+    };
+    var jest = function (o, k) { return (k !== null && k > 0) || (pole(o, "treningi") || 0) > 0; };
     (Array.isArray(w.tygodnie) ? w.tygodnie : []).slice(-TYGODNI_NA_KARCIE).forEach(function (o) {
       var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
-      tyg.push({ lbl: dw(od.getUTCDate()) + "." + dw(od.getUTCMonth() + 1), km: k === null ? 0 : Math.round(k), okres: okresTygodnia(od, true) });
+      tyg.push({ lbl: dw(od.getUTCDate()) + "." + dw(od.getUTCMonth() + 1), km: k === null ? 0 : Math.round(k), okres: okresTygodnia(od, true), jest: jest(o, k) });
     });
     (Array.isArray(w.miesiace) ? w.miesiace : []).forEach(function (o) {
       var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
-      mies.push({ lbl: MIES[od.getUTCMonth()], km: k === null ? 0 : Math.round(k), okres: MIES[od.getUTCMonth()] + " " + od.getUTCFullYear(), rok: od.getUTCFullYear() });
+      mies.push({ lbl: MIES[od.getUTCMonth()], km: k === null ? 0 : Math.round(k), okres: MIES[od.getUTCMonth()] + " " + od.getUTCFullYear(), rok: od.getUTCFullYear(), jest: jest(o, k) });
     });
+    tyg = odPierwszego(tyg); mies = odPierwszego(mies);
     (Array.isArray(w.lata) ? w.lata : []).forEach(function (o) {
       var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
       lata.push({ lbl: String(od.getUTCFullYear()), km: k === null ? 0 : Math.round(k), okres: String(od.getUTCFullYear()) });
@@ -77,7 +88,7 @@
       kafle: [kafel(odM ? MIES_M[odM.getUTCMonth()] : "ten miesiąc", w.miesiac), kafel(odP ? MIES_M[odP.getUTCMonth()] : "poprzedni miesiąc", popM), kafel(dzis ? "rok " + dzis.getUTCFullYear() : "ten rok", w.rok)],
       /* „od początku” tylko wtedy, gdy mówi coś innego niż kafel roku (konto starsze niż bieżący rok) */
       calosc: kmCalosc !== null && kmRok !== null && km(kmCalosc) !== km(kmRok) ? "od początku: " + km(kmCalosc) + " km" : "",
-      wykres: { tygodnie: tyg, miesiace: mies.map(function (x) { return { lbl: x.lbl, km: x.km, okres: x.okres }; }), lata: lata, zakresMiesiecy: zakres },
+      wykres: { tygodnie: tyg, miesiace: mies.map(function (x) { var o = { lbl: x.lbl, km: x.km, okres: x.okres }; if (x.przed) o.przed = true; return o; }), lata: lata, zakresMiesiecy: zakres },
     };
   }
 
@@ -284,7 +295,7 @@
       var b = doc.getElementById(p[1]); if (!b) return; var on = p[0] === trybKm;
       b.style.background = on ? "var(--accent)" : "transparent"; b.style.color = on ? "#fff" : "rgba(255,255,255,0.5)"; b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm);
+    g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true });
   }
 
   var bieg = 0;

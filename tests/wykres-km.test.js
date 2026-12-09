@@ -58,9 +58,15 @@ function kolumny(html) {
   });
 }
 
+/* blizna-550: karta przycina historię do pierwszego okresu z treningiem. Testy osi badają 12 słupków, więc dostają dwa wpisy bez kilometrów
+   (siłownia 11 tygodni i 11 miesięcy przed „teraz”): sumy kilometrów zostają te same, a okno jest pełne. W trybie lat nic nie dochodzi. */
+const pelnaHistoria = (logi, kiedy, tryb) => { if (tryb === 'year') return logi; const t = new Date(kiedy), m = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 11, 15, 12));
+  return logi.concat([{ logged_at: new Date(t.getTime() - 77 * 864e5).toISOString(), distance_km: 0, training_type: 'Siłownia' }, { logged_at: m.toISOString(), distance_km: 0, training_type: 'Siłownia' }]); };
+/* wartość średniej w podpisie sprawdza tests/blizna-550-forma-km-srednia.test.js; tu liczy się sama suma */
+const samaSuma = (tekst) => String(tekst).split(' · średnio')[0];
 async function renderuj(tryb, logi, kiedy) {
   zamrozZegar(kiedy);
-  ctx.__odp = logi.length ? odpowiedzBazy(logi, kiedy) : null;
+  ctx.__odp = logi.length ? odpowiedzBazy(pelnaHistoria(logi, kiedy, tryb), kiedy) : null;
   const box = dom.daj('forma-km-longterm');
   const suma = dom.daj('forma-km-longterm-sum');
   const karta = dom.daj('forma-km-longterm-card');
@@ -70,7 +76,7 @@ async function renderuj(tryb, logi, kiedy) {
     window.BM_FORMA_ZAKLADKA.daneKm(__odp);        // blizna-543: źródłem karty jest odpowiedź bazy
     await window._renderKmLongterm(${JSON.stringify(tryb)});
   })()`, ctx);
-  return { kol: kolumny(box.innerHTML), suma: suma.textContent, karta, html: box.innerHTML };
+  return { kol: kolumny(box.innerHTML), suma: samaSuma(suma.textContent), karta, html: box.innerHTML };
 }
 
 const log = (iso, km, typ) => ({ logged_at: iso, distance_km: km, training_type: typ || 'Spokojny' });
