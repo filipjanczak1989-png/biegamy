@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '91d7b5c8ac092d6d8abe793594ef115b9d2e2b9795cc68b554b218bfa3b53d47';   // 9.12 (blizna-554): dział „Dokąd to zmierza”, wiersz „Do startu”
+const PRZED_E0 = '496f5f802e2367ff7a03c0db96594f97035ffbfba5a32a1278437da45d5a3503';   // 9.12 (blizna-555): jeden styl ikonek „i” i nagłówków kart Formy
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');
