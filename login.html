@@ -346,6 +346,8 @@ function continueSession() {
 
 async function logoutSession() {
   await sb.auth.signOut();
+  /* blizna-545: zapisany stan zakładki Forma to dane konta, znika przy wylogowaniu (ta strona nie ładuje sb.js, więc czyści sama) */
+  try { Object.keys(localStorage).filter((k) => k.indexOf('bm_forma_stan_') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
   const banner = document.getElementById('session-banner');
   if (banner) banner.style.display = 'none';
   window._activeSession = null;

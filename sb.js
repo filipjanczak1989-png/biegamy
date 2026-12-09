@@ -5263,6 +5263,21 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     };
   };
 
+  /* FORMA-STAN (blizna-545): zakładka Forma zapisuje ostatni stan w pamięci telefonu pod kluczem `bm_forma_stan_<id konta>` (js/forma-zakladka.mjs).
+     To dane treningowe konta, więc znikają razem z nim: wylogowanie w aplikacji i usunięcie konta czyszczą całą pamięć (localStorage.clear()),
+     a „Wyloguj” na banerze sesji (index.html, login.html) pamięci nie czyści, więc woła tę funkcję. Zakładka woła ją z identyfikatorem konta:
+     wtedy zostaje tylko zapis tego konta (zmiana konta na tym samym telefonie nie zostawia cudzego stanu). Zwraca liczbę usuniętych kluczy. */
+  window.formaStanWyczysc = function(zostawId, pamiec) {
+    const PREFIKS = 'bm_forma_stan_';
+    let ile = 0;
+    try {
+      const s = pamiec || window.localStorage, doKasacji = [];
+      for (let i = 0; i < s.length; i++) { const k = s.key(i); if (k && k.indexOf(PREFIKS) === 0 && !(zostawId && k === PREFIKS + zostawId)) doKasacji.push(k); }
+      doKasacji.forEach((k) => { try { s.removeItem(k); ile++; } catch (e) {} });
+    } catch (e) {}
+    return ile;
+  };
+
   /* FORMA-SERIA (blizna-537, plan CTL/ATL krok 2): JEDNA funkcja formy dla przeglądarki, przepisana 1:1 z wzorca
      `formaSeria` w supabase/functions/_shared/reguly-treningow.mjs (zasiew v2/v3/v4, krok 1/42 i 1/7, dzień treningu z daty
      zapisanej we wpisie, „dziś” w czasie warszawskim, wynik do dziesiątych). Bramka tools/bramka-reguly.js liczy oboma

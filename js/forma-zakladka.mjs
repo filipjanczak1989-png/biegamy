@@ -238,6 +238,8 @@
     var doc = o.doc || g.document, moj = ++bieg, id = o.athleteId;
     var pamiec = o.pamiec || g.localStorage, ponow = function () { return zaladuj(o); };
     var gora = doc.getElementById("fz-gora"), pasek = doc.getElementById("fz-pasek"), reszta = doc.getElementById("fz-reszta"), lista = doc.getElementById("fz-lista"), bladFormy = doc.getElementById("fz-lista-blad");
+    /* blizna-545: w pamięci telefonu zostaje tylko zapis tego konta (zapisy innych kont z tego telefonu znikają przy wejściu) */
+    try { if (id && g.formaStanWyczysc) g.formaStanWyczysc(id, o.pamiec); } catch (e) {}
     podlacz(doc);
     przygotujWiecej(doc);
     var pStat = Promise.resolve().then(function () { return o.sb.rpc("forma_statystyki", { p_athlete_id: id }); })
