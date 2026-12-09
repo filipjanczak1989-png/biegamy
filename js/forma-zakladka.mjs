@@ -33,15 +33,21 @@
   }
 
   /* Odpowiedź forma_statystyki → wszystko, co widać na pierwszym ekranie. null w polu zostaje „brak danych”, zero z bazy zostaje zerem. */
-  function model(w) {
+  /* plan (blizna-549): { od, km } z ekranu Dziś, czyli kilometry biegowe z planu na tydzień zaczynający się w dniu „od”; liczy się tylko dla tego samego tygodnia co odpowiedź bazy */
+  function model(w, plan) {
     w = w && typeof w === "object" ? w : {};
     var dzis = data(w.dzis) || data(w.tydzien && w.tydzien.od), t = w.tydzien, odT = data(t && t.od);
     var biegi = pole(t, "liczba"), cz = pole(t, "czas_s"), inne = pole(t, "inne_liczba"), inneKm = pole(t, "inne_km"), pop = pole(w.poprzedni_tydzien, "km");
     var szczegoly = [];
     if (biegi !== null) szczegoly.push(biegi + " " + odmiana(biegi, ["bieg", "biegi", "biegów"]));
     if (cz !== null && cz > 0) szczegoly.push(czas(cz));
-    var kafel = function (et, o) { var k = pole(o, "km"); return { et: et, v: k === null ? BRAK : km(k) + " km", brak: k === null }; };
+    var kafel = function (et, o) { var k = pole(o, "km"); return { et: et, v: k === null ? BRAK : km(k) + " km", n: k === null ? "" : km(k), brak: k === null }; };
     var odM = data(w.miesiac && w.miesiac.od);
+    /* poprzedni miesiąc z listy miesięcy bazy (ten, który zaczyna się miesiąc przed bieżącym); gdy lista go nie ma, kafel mówi „brak danych” */
+    var odP = odM ? new Date(Date.UTC(odM.getUTCFullYear(), odM.getUTCMonth() - 1, 1)) : null, popM = null;
+    if (odP) (Array.isArray(w.miesiace) ? w.miesiace : []).forEach(function (o) { var od = data(o && o.od); if (od && od.getTime() === odP.getTime()) popM = o; });
+    var planKm = plan && typeof plan === "object" && odT && data(plan.od) && data(plan.od).getTime() === odT.getTime() ? liczba(plan.km) : null;
+    var kmRok = pole(w.rok, "km"), kmCalosc = pole(w.calosc, "km");
     var tyg = [], mies = [], lata = [];
     (Array.isArray(w.tygodnie) ? w.tygodnie : []).slice(-TYGODNI_NA_KARCIE).forEach(function (o) {
       var od = data(o && o.od); if (!od) return; var k = pole(o, "km");
@@ -66,8 +72,11 @@
       km: km(pole(t, "km")), kmBrak: pole(t, "km") === null,
       szczegoly: szczegoly.join(" · "),
       poprzedni: pop === null ? "" : "poprzedni tydzień: " + km(pop) + " km",
+      plan: planKm !== null && planKm > 0 ? "w planie: " + km(planKm) + " km" : "",
       inne: inne ? "+ " + inne + " " + odmiana(inne, ["inna aktywność", "inne aktywności", "innych aktywności"]) + (inneKm ? " · " + km(inneKm) + " km" : "") : "",
-      kafle: [kafel(odM ? MIES_M[odM.getUTCMonth()] : "ten miesiąc", w.miesiac), kafel(dzis ? "rok " + dzis.getUTCFullYear() : "ten rok", w.rok), kafel("od początku", w.calosc)],
+      kafle: [kafel(odM ? MIES_M[odM.getUTCMonth()] : "ten miesiąc", w.miesiac), kafel(odP ? MIES_M[odP.getUTCMonth()] : "poprzedni miesiąc", popM), kafel(dzis ? "rok " + dzis.getUTCFullYear() : "ten rok", w.rok)],
+      /* „od początku” tylko wtedy, gdy mówi coś innego niż kafel roku (konto starsze niż bieżący rok) */
+      calosc: kmCalosc !== null && kmRok !== null && km(kmCalosc) !== km(kmRok) ? "od początku: " + km(kmCalosc) + " km" : "",
       wykres: { tygodnie: tyg, miesiace: mies.map(function (x) { return { lbl: x.lbl, km: x.km, okres: x.okres }; }), lata: lata, zakresMiesiecy: zakres },
     };
   }
@@ -126,6 +135,7 @@
     if (!m.kmBrak) duza.appendChild(el(doc, "small", "", " km"));
     rz.appendChild(duza);
     var bok = el(doc, "div", "fz-bok");
+    if (m.plan) bok.appendChild(el(doc, "div", "fz-wplanie", m.plan));
     if (m.szczegoly) bok.appendChild(el(doc, "div", "", m.szczegoly));
     if (m.poprzedni) bok.appendChild(el(doc, "div", "", m.poprzedni));
     rz.appendChild(bok); k.appendChild(rz);
@@ -133,11 +143,15 @@
     var trzy = el(doc, "div", "fz-trzy");
     m.kafle.forEach(function (x) {
       var kf = el(doc, "div", "fz-kaf");
-      kf.appendChild(el(doc, "b", (x.brak ? "fz-brak" : "") + (!x.brak && x.v.length > 8 ? " fz-dluga" : ""), x.v));
+      var lb = el(doc, "b", (x.brak ? "fz-brak" : "") + (!x.brak && x.v.length > 8 ? " fz-dluga" : ""), x.brak ? x.v : x.n);
+      if (!x.brak) lb.appendChild(el(doc, "small", "", " km"));   /* jednostka małymi literami: krój liczb ma same wersaliki */
+      kf.appendChild(lb);
       kf.appendChild(el(doc, "span", "", x.et));
       trzy.appendChild(kf);
     });
-    k.appendChild(trzy); box.appendChild(k);
+    k.appendChild(trzy);
+    if (m.calosc) k.appendChild(el(doc, "div", "fz-calosc", m.calosc));
+    box.appendChild(k);
   }
 
   /* blizna-548: dni do najbliższego startu (0 = dziś), liczone na dniach kalendarza z bazy; null, gdy nie ma startu przed sobą */
@@ -278,6 +292,7 @@
   function zaladuj(o) {
     var doc = o.doc || g.document, moj = ++bieg, id = o.athleteId;
     var pamiec = o.pamiec || g.localStorage, ponow = function () { return zaladuj(o); };
+    var planTyg = null; try { planTyg = o.planTygodnia ? o.planTygodnia() : null; } catch (e) { planTyg = null; }
     var kartaFormy = doc.getElementById("fz-forma-karta"), gora = doc.getElementById("fz-gora"), pasek = doc.getElementById("fz-pasek"), reszta = doc.getElementById("fz-reszta"), lista = doc.getElementById("fz-lista"), bladFormy = doc.getElementById("fz-lista-blad");
     /* blizna-545: w pamięci telefonu zostaje tylko zapis tego konta (zapisy innych kont z tego telefonu znikają przy wejściu) */
     try { if (id && g.formaStanWyczysc) g.formaStanWyczysc(id, o.pamiec); } catch (e) {}
@@ -309,7 +324,7 @@
         pasek.appendChild(komunikat(doc, "fz-off", bezSieci ? "Bez internetu." : "Nie udało się odświeżyć.", "Pokazuję stan z " + kiedyTekst(stan.kiedy) + ".", "Spróbuj ponownie", ponow));
         ukryj(pasek, false);
       }
-      var w = stan ? stan.w : st.w, m = w ? model(w) : null;
+      var w = stan ? stan.w : st.w, m = w ? model(w, planTyg) : null;
       if (m && m.pusto) {
         /* nowe konto: jeden spokojny stan, bez pustych kafli i wykresów */
         czysc(gora); ukryj(gora, false); ukryj(reszta, true); ukryj(kartaFormy, true); daneKm = null;

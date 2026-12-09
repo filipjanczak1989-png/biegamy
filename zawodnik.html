@@ -5056,6 +5056,8 @@ window.loadFormaSection = async function() {
   return window.BM_FORMA_ZAKLADKA.zaladuj({
     athleteId: _athleteId, sb: sb,
     kontekst: _formaKontekst,
+    /* blizna-549: kilometry z planu na ten tydzień policzył już ekran Dziś (BM_DZIS.policzTydzien); bez niego linii „w planie” nie ma */
+    planTygodnia: function() { var t = window.BM_DZIS && window.BM_DZIS.tydzien ? window.BM_DZIS.tydzien() : null; return t ? { od: t.od, km: t.planKm } : null; },
     forma: function() { return window.renderFormaForAthlete(_athleteId, 'forma', { visibleMetrics: getFormaToggles(), animate: true }); },
     poFormie: function() {
       try { initFormaToggles(); } catch (e) {}
@@ -13977,6 +13979,9 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     .fz-kaf{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 4px;text-align:center;min-width:0;}
     .fz-kaf b{display:block;font:400 22px/26px 'Bebas Neue',sans-serif;color:#fff;white-space:nowrap;letter-spacing:0.02em;}
     .fz-kaf b.fz-dluga{font-size:18px;}
+    .fz-kaf b small{font:500 11px/1 'Inter',sans-serif;color:rgba(255,255,255,0.6);letter-spacing:0;}
+    .fz-calosc{font:400 11px/16px 'DM Mono',monospace;color:rgba(255,255,255,0.5);text-align:center;margin-top:10px;}
+    .fz-wplanie{color:#fff;}
     .fz-kaf b.fz-brak{font:500 11px/26px 'Inter',sans-serif;color:rgba(255,255,255,0.5);letter-spacing:0;}
     .fz-kaf span{display:block;font:400 10px/14px 'DM Mono',monospace;color:rgba(255,255,255,0.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .fz-lista{padding:0 6px;}

@@ -112,7 +112,7 @@ test('(1) model: liczby pierwszego ekranu prosto z odpowiedzi bazy; poprzedni ty
   assert.equal(m.naglowek, 'Ten tydzień · 7–13 grudnia'); assert.equal(m.km, '18,2'); assert.equal(m.kmBrak, false);
   assert.equal(m.szczegoly, '2 biegi · 1 h 42 min'); assert.equal(m.poprzedni, 'poprzedni tydzień: 46,4 km'); assert.doesNotMatch(m.poprzedni + m.szczegoly, /%/, 'bez procentów');
   assert.equal(m.inne, '+ 1 inna aktywność'); assert.equal(m.pusto, false);
-  assert.deepEqual(goly(m.kafle), [{ et: 'grudzień', v: '64,3 km', brak: false }, { et: 'rok 2026', v: '2105 km', brak: false }, { et: 'od początku', v: '3945 km', brak: false }]);
+  assert.deepEqual(goly(m.kafle), [{ et: 'grudzień', v: '64,3 km', n: '64,3', brak: false }, { et: 'listopad', v: '101 km', n: '101', brak: false }, { et: 'rok 2026', v: '2105 km', n: '2105', brak: false }]);
   assert.equal(s.F.model(odpowiedz({ tydzien: okres('2026-11-30', 5, 5, 3, 3540) })).naglowek, 'Ten tydzień · 30 lis–6 gru', 'tydzień na przełomie miesięcy');
   const o = s.F.model(odpowiedz({ tydzien: Object.assign(okres('2026-12-07', 120.4, 22, 5, 3600), { inne_km: 31.26 }) }));
   assert.equal(o.km, '120'); assert.equal(o.szczegoly, '22 biegi · 1 h 0 min'); assert.equal(o.inne, '+ 5 innych aktywności · 31,3 km');
@@ -182,7 +182,7 @@ test('(5) wczytanie: jedno zapytanie do funkcji bazy, pierwszy ekran, karta km, 
   assert.equal(await s.F.zaladuj(o), 'ok');
   assert.deepEqual(goly(zapis.rpc), ['forma_statystyki', { p_athlete_id: 'konto' }]);
   const gora = s.$('fz-gora').textContent;
-  assert.equal(gora, 'Ten tydzień · 7–13 grudnia18,2 km2 biegi · 1 h 42 minpoprzedni tydzień: 46,4 km+ 1 inna aktywność64,3 kmgrudzień2105 kmrok 20263945 kmod początku');
+  assert.equal(gora, 'Ten tydzień · 7–13 grudnia18,2 km2 biegi · 1 h 42 minpoprzedni tydzień: 46,4 km+ 1 inna aktywność64,3 kmgrudzień101 kmlistopad2105 kmrok 2026od początku: 3945 km');
   assert.equal(s.klasa('fz-kaf').length, 3); assert.equal(s.klasa('fz-brak').length, 0); assert.equal(s.rysunki.length, 1); assert.equal(s.rysunki[0].tryb, 'week'); assert.equal(s.rysunki[0].dane.tygodnie.length, 12);
   assert.equal(s.$('fz-l-forma').textContent, 'neutralna · forma −6'); assert.equal(s.$('fz-l-trend').textContent, 'kondycja 44 → 52'); assert.equal(s.$('fz-l-obciazenie').textContent, 'tydzień 210 · średnio 422');
   assert.deepEqual(s.otwarte(), ['forma']); assert.equal(s.$('fz-c-forma').hidden, false); assert.equal(s.$('fz-forma-kafle').hidden, false);
