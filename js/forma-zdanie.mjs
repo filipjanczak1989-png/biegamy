@@ -44,7 +44,8 @@
   };
   var NAZWY = { zmeczony: "zmęczony", rytm: "w rytmie", swiezy: "wypoczęty", brak: "za mało danych" };
   /* blizna-558: emblematy (ozdoba karty formy i sekcji rekordów). Jeden na kartę, wybierany tam, gdzie zdanie: wyjątek z własną grafiką zastępuje
-     emblemat stanu, wyjątek bez grafiki (sygnał z zegarka, zmęczenie bardzo wysokie) zostaje przy emblemacie stanu. Plik: katalog + "forma-" + nazwa + ".webp". */
+     emblemat stanu, wyjątek bez grafiki (sygnał z zegarka, zmęczenie bardzo wysokie) zostaje przy emblemacie stanu,
+     a gdy stanu nie ma (sygnał z zegarka pod progiem danych, blizna-559), przy emblemacie progu danych: karta nigdy nie jest bez emblematu. Plik: katalog + "forma-" + nazwa + ".webp". */
   var EMBLEMATY = {
     katalog: "assets/ui/forma/", bok: 76, bokSekcji: 64,
     stan: { zmeczony: "zmeczony", rytm: "w-rytmie", swiezy: "wypoczety" },
@@ -93,7 +94,7 @@
     var n = liczba(w.treningow) && w.treningow > 0 ? Math.floor(w.treningow) : 0, samOpis = !!(w.trener || w.kontuzja);
     var plan = w.trener && w.planDzis ? PLAN_DZIS.replace("{T}", String(w.planDzis)) : null;
     var maForme = n >= PROGI.progDanych && liczba(w.forma), stan = maForme ? stanFormy(w.forma) : null;
-    var wynik = function (tekst, wyj, k, proc) { return { zdanie: tekst, stan: stan, nazwa: NAZWY[stan || "brak"], emblemat: EMBLEMATY.wyjatek[wyj] || EMBLEMATY.stan[stan] || null, kierunek: k || null, wyjatek: wyj, procent: liczba(proc) ? proc : null, plan: plan }; };
+    var wynik = function (tekst, wyj, k, proc) { return { zdanie: tekst, stan: stan, nazwa: NAZWY[stan || "brak"], emblemat: EMBLEMATY.wyjatek[wyj] || EMBLEMATY.stan[stan] || EMBLEMATY.wyjatek.prog, kierunek: k || null, wyjatek: wyj, procent: liczba(proc) ? proc : null, plan: plan }; };
     if (w.zegarek) return wynik(WYJATKI.zegarek[samOpis ? 1 : 0], "zegarek");
     if (!maForme) { var brak = treningow(Math.max(1, PROGI.progDanych - n)); return wynik(n ? WYJATKI.brakuje.replace("{MA}", treningi(n)).replace("{BRAK}", brak) : WYJATKI.brakujeZero.replace("{BRAK}", brak), "prog"); }
     var proc = zmianaProc(w.kondycja, w.kondycja30), k = kierunek(proc);

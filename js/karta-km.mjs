@@ -9,6 +9,7 @@
   var WYS = 110, MIN_WYS = 3;
   var GESTO_OD = 16;
   var SREDNIA_MIN = 2;   /* linia średniej wymaga tylu PEŁNYCH okresów (bieżący, ostatni słupek, jest niepełny i do średniej nie wchodzi) */
+  var RUCH = 10, PO_DOTKNIECIU_MS = 700;   /* blizna-559: ruch palca ponad RUCH px to nie dotknięcie; tyle po dotknięciu click z tego samego gestu jest pomijany */
   var NAD = 30;   /* blizna-556: miejsce nad słupkami na dymek (opcja dymekNad), żeby nie zasłaniał słupków ani przełącznika w nagłówku */
   var PODPIS = 15, ODSTEP = 6;   /* wiersz podpisu pod słupkiem z odstępem (gdy nie da się zmierzyć) i odstęp dymka od słupka */
   function maxKm(buckets) { return Math.max.apply(null, buckets.map(function (b) { return b.km; }).concat([1])); }
@@ -122,11 +123,39 @@
     var st = STANY.get(box); if (!st || typeof box.getBoundingClientRect !== "function") return -1;
     var r = box.getBoundingClientRect(); return kolumnaZX(st.buckets.length, Number(ev && ev.clientX) - r.left, r.width);
   }
+  /* blizna-559: dotknięcie przerysowuje wykres już przy pointerup, więc cel późniejszego click bywa poza wykresem albo poza dokumentem; rozstrzyga miejsce dotknięcia */
+  function wProstokacie(box, ev) {
+    if (typeof box.getBoundingClientRect !== "function") return false;
+    var r = box.getBoundingClientRect(), x = Number(ev && ev.clientX), y = Number(ev && ev.clientY);
+    return r.width > 0 && r.height > 0 && x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height;
+  }
   function podepnij(box, st) {
     if (st.podpiete) return; st.podpiete = true;
-    box.addEventListener("click", function (ev) { var i = zX(box, ev); if (i >= 0) wybierz(box, i, true); });
-    /* przeciągnięcie palcem po wykresie przenosi dymek ze słupka na słupek; touch-action: pan-y zostawia przewijanie strony w pionie */
-    box.addEventListener("pointermove", function (ev) { if (!ev || !(ev.buttons > 0 || ev.pointerType === "touch")) return; var i = zX(box, ev); if (i >= 0) wybierz(box, i, false); });
+    /* blizna-559 (Filip 9.12, telefon): DOTKNIĘCIE = palec w dół i w górę bez ruchu ponad RUCH px. Wcześniej pointermove palca zaznaczał słupek jeszcze
+       w trakcie dotknięcia, a click po puszczeniu palca odznaczał ten sam słupek (przełącznik), więc krótkie dotknięcie nie zostawiało dymka;
+       zostawał dopiero po długim przytrzymaniu, bo po nim przeglądarka nie wysyła click. Ten sam ruch palca otwierał dymek przy przewijaniu strony.
+       Teraz wybiera pointerup (bez czekania na click), a ruch palca niczego nie wybiera. Mysz z wciśniętym przyciskiem dalej przenosi dymek. */
+    var start = null, poDotknieciu = null;
+    var czas = function (ev) { var t = Number(ev && ev.timeStamp); return isFinite(t) ? t : 0; };
+    var ruszyl = function (s, ev) { return Math.abs(Number(ev.clientX) - s.x) > RUCH || Math.abs(Number(ev.clientY) - s.y) > RUCH; };
+    box.addEventListener("pointerdown", function (ev) { poDotknieciu = null; start = ev ? { id: ev.pointerId, x: Number(ev.clientX), y: Number(ev.clientY), ruch: false } : null; });
+    box.addEventListener("pointermove", function (ev) {
+      if (!ev) return;
+      if (start && ev.pointerId === start.id && ruszyl(start, ev)) start.ruch = true;
+      if (ev.pointerType === "mouse" && ev.buttons > 0) { if (start) start.ruch = true; var i = zX(box, ev); if (i >= 0) wybierz(box, i, false); }
+    });
+    box.addEventListener("pointercancel", function () { start = null; });   /* przeglądarka przejęła gest: przewijanie strony */
+    box.addEventListener("pointerup", function (ev) {
+      var s = start; start = null; if (!s || !ev || ev.pointerId !== s.id) return;
+      poDotknieciu = czas(ev);   /* click z tego samego gestu już nie przełącza */
+      if (s.ruch || ruszyl(s, ev)) return;
+      var i = zX(box, ev); if (i >= 0) wybierz(box, i, true);
+    });
+    /* click zostaje dla wejść bez zdarzeń wskaźnika (czytnik ekranu, stare przeglądarki) */
+    box.addEventListener("click", function (ev) {
+      if (poDotknieciu !== null) { var swiezy = czas(ev) - poDotknieciu < PO_DOTKNIECIU_MS; poDotknieciu = null; if (swiezy) return; }
+      var i = zX(box, ev); if (i >= 0) wybierz(box, i, true);
+    });
     box.addEventListener("keydown", function (ev) {
       var s = STANY.get(box), k = ev && ev.key; if (!s || !s.buckets.length) return;
       if (k === "ArrowLeft") wybierz(box, s.wybrany < 0 ? s.buckets.length - 1 : Math.max(0, s.wybrany - 1), false);
@@ -138,7 +167,7 @@
     /* ⚠️ Faza przechwytywania (trzeci argument true), nie bąbelkowania: dotknięcie słupka przerysowuje wykres, więc w bąbelkowaniu cel zdarzenia
        jest już poza dokumentem, box.contains daje fałsz i dymek znikał w tej samej chwili, w której się pokazał (próba w przeglądarce 8.12). */
     if (d && typeof d.addEventListener === "function") d.addEventListener("click", function (ev) {
-      var t = ev && ev.target; if (t && typeof box.contains === "function" && !box.contains(t)) wybierz(box, -1, false);
+      var t = ev && ev.target; if (t && typeof box.contains === "function" && !box.contains(t) && !wProstokacie(box, ev)) wybierz(box, -1, false);
     }, true);
   }
 

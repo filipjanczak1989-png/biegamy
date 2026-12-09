@@ -148,7 +148,7 @@ test('(3) dymek po dotknięciu: okres i km; drugie dotknięcie tego samego słup
   assert.equal(b.dziecko.style.pointerEvents || /pointer-events:none/.test(b.dziecko.style.cssText) && 'none', 'none', 'dymek nie zasłania dotyku');
 });
 
-test('(4) cel dotyku: cała szerokość i wysokość wykresu, każdy punkt trafia w słupek; przeciągnięcie palcem przenosi dymek; klawiatura', () => {
+test('(4) cel dotyku: cała szerokość i wysokość wykresu, każdy punkt trafia w słupek; przeciągnięcie myszą przenosi dymek (palec: blizna-559); klawiatura', () => {
   const { K, pudlo, zdarz } = swiat(240);
   for (const [n, x, szer, i] of [[12, 0, 240, 0], [12, 19.9, 240, 0], [12, 20, 240, 1], [12, 239.9, 240, 11], [12, 240, 240, 11], [12, -30, 240, 0], [12, 999, 240, 11], [1, 100, 240, 0], [0, 10, 240, -1], [12, 10, 0, -1], [3, 50, NaN, -1]]) {
     assert.equal(K.kolumnaZX(n, x, szer), i, `${n} słupków, x=${x}, szer=${szer}`);
@@ -158,9 +158,11 @@ test('(4) cel dotyku: cała szerokość i wysokość wykresu, każdy punkt trafi
   const b = pudlo(); K.rysuj(b, null, DANE, 'week');
   assert.equal(b.style.touchAction, 'pan-y', 'przewijanie strony w pionie zostaje'); assert.equal(b.style.position, 'relative');
   assert.equal(b.attrs.tabindex, '0'); assert.match(b.attrs['aria-label'], /dotknij słupka/);
-  zdarz(b, 'pointermove', { clientX: 20 + 41, pointerType: 'touch', buttons: 0 }); assert.equal(b.dziecko.textContent, 'tydzień 3 · 16 km');
-  zdarz(b, 'pointermove', { clientX: 20 + 45, pointerType: 'touch' }); assert.equal(b.dziecko.textContent, 'tydzień 3 · 16 km', 'ten sam słupek: dymek zostaje (bez przełączania)');
-  const pisane = b.pisane; zdarz(b, 'pointermove', { clientX: 20 + 50, pointerType: 'touch' }); assert.equal(b.pisane, pisane, 'ruch w obrębie słupka nie przerysowuje wykresu');
+  /* blizna-559: sam ruch palca niczego nie wybiera (to przewijanie albo gest); wybiera dotknięcie. Mysz z wciśniętym przyciskiem przenosi dymek jak dotąd. */
+  zdarz(b, 'pointermove', { clientX: 20 + 41, pointerType: 'touch', buttons: 0 }); assert.equal(b.dziecko.style.display, 'none', 'ruch palca nie otwiera dymka');
+  zdarz(b, 'pointermove', { clientX: 20 + 41, pointerType: 'mouse', buttons: 1 }); assert.equal(b.dziecko.textContent, 'tydzień 3 · 16 km');
+  zdarz(b, 'pointermove', { clientX: 20 + 45, pointerType: 'mouse', buttons: 1 }); assert.equal(b.dziecko.textContent, 'tydzień 3 · 16 km', 'ten sam słupek: dymek zostaje (bez przełączania)');
+  const pisane = b.pisane; zdarz(b, 'pointermove', { clientX: 20 + 50, pointerType: 'mouse', buttons: 1 }); assert.equal(b.pisane, pisane, 'ruch w obrębie słupka nie przerysowuje wykresu');
   zdarz(b, 'pointermove', { clientX: 20 + 81, pointerType: 'mouse', buttons: 0 }); assert.equal(b.dziecko.textContent, 'tydzień 3 · 16 km', 'sam ruch myszy bez przycisku nic nie zmienia');
   zdarz(b, 'pointermove', { clientX: 20 + 81, pointerType: 'mouse', buttons: 1 }); assert.equal(b.dziecko.textContent, 'tydzień 5 · 22 km');
   zdarz(b, 'pointermove', null);

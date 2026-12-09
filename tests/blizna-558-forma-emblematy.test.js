@@ -91,12 +91,12 @@ test('(1) zdanie → emblemat dla wszystkich wierszy tabeli: stan zwykły, wyją
   assert.equal(Z.zdanie({ treningow: 40, forma: null }).emblemat, 'malo-danych', 'brak liczby formy to też próg danych');
   assert.equal(Z.zdanie({ treningow: 12, forma: 12, kondycja: 60, kondycja30: 60, startZaDni: Z.PROGI.startDni }).emblemat, 'start'); assert.equal(Z.zdanie({ treningow: 12, forma: 12, kondycja: 60, kondycja30: 60, startZaDni: Z.PROGI.startDni + 1 }).emblemat, 'wypoczety');
   assert.equal(Z.zdanie({ treningow: 12, forma: 12, kondycja: 60, kondycja30: 60, startZaDni: 0 }).zdanie, Z.WYJATKI.startDzis);
-  /* sygnał z zegarka pod progiem danych: nie ma stanu, więc nie ma emblematu (wyjątek bez własnej grafiki) */
-  const zg = Z.zdanie({ treningow: 2, forma: null, zegarek: true }); assert.equal(zg.wyjatek, 'zegarek'); assert.equal(zg.stan, null); assert.equal(zg.emblemat, null);
+  /* sygnał z zegarka pod progiem danych: nie ma stanu, więc emblemat progu danych (blizna-559; karta bez emblematu wyglądałaby jak błąd) */
+  const zg = Z.zdanie({ treningow: 2, forma: null, zegarek: true }); assert.equal(zg.wyjatek, 'zegarek'); assert.equal(zg.stan, null); assert.equal(zg.emblemat, 'malo-danych');
   assert.equal(Z.zdanie().emblemat, 'malo-danych'); assert.equal(Z.zdanie(null).emblemat, 'malo-danych');
   assert.deepEqual([...widziane].sort(), ['kontuzja', 'malo-danych', 'start', 'w-rytmie', 'wypoczety', 'zmeczony'], 'sześć emblematów karty, każdy osiągalny');
   /* jedno miejsce wyboru: w funkcji zdania, z tej samej gałęzi co tekst; zakładka nie zna nazw emblematów */
-  assert.equal(ZDANIA.split('emblemat: ').length - 1, 1); assert.ok(ZDANIA.includes('emblemat: EMBLEMATY.wyjatek[wyj] || EMBLEMATY.stan[stan] || null,'));
+  assert.equal(ZDANIA.split('emblemat: ').length - 1, 1); assert.ok(ZDANIA.includes('emblemat: EMBLEMATY.wyjatek[wyj] || EMBLEMATY.stan[stan] || EMBLEMATY.wyjatek.prog,'));
   for (const n of ['malo-danych', 'w-rytmie', 'wypoczety', 'forma-rekordy']) assert.ok(!MODUL.includes(n), 'zakładka nie wybiera emblematu sama: ' + n);
   assert.doesNotMatch(STRONA, /forma-(zmeczony|w-rytmie|wypoczety|kontuzja|malo-danych|start|rekordy)\.webp/);
 });
@@ -116,8 +116,8 @@ test('(2) karta formy: emblemat przed zdaniem w jednym bloku (pływa, tekst go o
   const start = rysuj(forma(12, 60, 60, 30, { starty: ['2026-12-13'] })); assert.equal(start.z.emblemat, 'start'); assert.equal(start.img[0].attrs.src, 'assets/ui/forma/forma-start.webp');
   /* pod progiem danych: emblemat, licznik, zdanie */
   const malo = rysuj(forma(null, 0, 0, 3)); assert.deepEqual(malo.kl, ['fz-emblemat', 'fz-licznik', 'fz-zdanie']); assert.equal(malo.img[0].attrs.src, 'assets/ui/forma/forma-malo-danych.webp'); assert.equal(malo.img[0].attrs.loading, undefined);
-  /* zdanie bez emblematu: blok bez obrazka, nic się nie sypie */
-  const bez = rysuj(forma(null, 0, 0, 2), { zegarek: true }); assert.equal(bez.z.emblemat, null); assert.deepEqual(bez.kl, ['fz-licznik', 'fz-zdanie']);
+  /* blizna-559: sygnał z zegarka pod progiem danych też ma emblemat (mało danych) */
+  const zeg = rysuj(forma(null, 0, 0, 2), { zegarek: true }); assert.equal(zeg.z.wyjatek, 'zegarek'); assert.equal(zeg.z.emblemat, 'malo-danych'); assert.deepEqual(zeg.kl, ['fz-emblemat', 'fz-licznik', 'fz-zdanie']);
   /* kolejne rysowanie nie dokłada drugiego emblematu */
   rysuj(forma(12, 60, 60)); rysuj(forma(-18, 60, 60)); assert.deepEqual(s.klasa('fz-emblemat', s.$('fz-forma-karta')).map((e) => e.attrs.src), ['assets/ui/forma/forma-zmeczony.webp']);
   /* starszy moduł zdań bez stałej (stara kopia w pamięci podręcznej): karta bez emblematu, zdanie zostaje */

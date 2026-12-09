@@ -6810,6 +6810,33 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   };
 
   // Weekly bars renderer — parametryzowany prefix
+  /* blizna-559 (Filip 9.12, telefon): dymek słupka po KRÓTKIM dotknięciu. Wcześniej dymek pokazywał pointerdown, a chował pointerout, który przy palcu
+     przychodzi zaraz po jego podniesieniu: dymek było widać tylko, dopóki palec leżał na słupku, i otwierał się też przy przewijaniu strony.
+     Teraz: dotknięcie (palec w dół i w górę bez ruchu ponad 10 px) pokazuje dymek i obrys słupka; zostają do dotknięcia innego słupka albo miejsca
+     poza wykresem; drugie dotknięcie tego samego słupka chowa. Liczy się cała kolumna od góry do dołu, przerwy między kolumnami należą do bliższej.
+     Najechanie myszą działa jak dotąd. Wspólne dla „Obciążenia tygodnia” i „Kalorii”. */
+  window._formaDotykSlupkow = function(el, pokaz, schowaj) {
+    const RUCH = 10; let start = null, wybrany = null;
+    const obrys = (k, jest) => { const s = k && k.querySelector && k.querySelector('.fwb-bar'); if (s) { s.style.outline = jest ? '2px solid rgba(255,255,255,0.85)' : ''; s.style.outlineOffset = jest ? '1px' : ''; } };
+    const kolumna = (x) => { let naj = null, odl = Infinity;
+      Array.from(el.querySelectorAll('.fwb-bar-wrap')).forEach((k) => { const r = k.getBoundingClientRect(), d = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0); if (d < odl) { odl = d; naj = k; } });
+      return naj; };
+    const zaznacz = (k) => { obrys(wybrany, false); wybrany = k; if (k) { obrys(k, true); pokaz(k); } else schowaj(); };
+    const ruszyl = (s, e) => Math.abs(e.clientX - s.x) > RUCH || Math.abs(e.clientY - s.y) > RUCH;
+    el.style.touchAction = 'pan-y';
+    el.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || wybrany) return; const w = e.target && e.target.closest && e.target.closest('.fwb-bar-wrap'); if (w) pokaz(w); });
+    el.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse' || wybrany) return; if (!e.relatedTarget || !el.contains(e.relatedTarget)) schowaj(); });
+    el.addEventListener('pointerdown', e => { start = { id: e.pointerId, x: e.clientX, y: e.clientY, ruch: false }; });
+    el.addEventListener('pointermove', e => { if (start && e.pointerId === start.id && ruszyl(start, e)) start.ruch = true; });
+    el.addEventListener('pointercancel', () => { start = null; });   /* przeglądarka przejęła gest: przewijanie strony */
+    el.addEventListener('pointerup', e => {
+      const s = start; start = null; if (!s || e.pointerId !== s.id || s.ruch || ruszyl(s, e)) return;
+      const k = kolumna(e.clientX), tenSam = k && k === wybrany && el.contains(k);   /* po przerysowaniu wykresu dawny słupek nie jest już w wykresie */
+      zaznacz(tenSam ? null : k);
+    });
+    document.addEventListener('pointerdown', e => { if (!el.contains(e.target)) zaznacz(null); });
+  };
+
   window._renderFormaWeekly = function(logs, idPrefix, globalMax, animate) {
     const px = idPrefix || 'forma';
     const el = document.getElementById(px + '-weekly-bars');
@@ -6941,10 +6968,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         tip.style.opacity = '1';
       };
       const hideTip = () => { const tip = el.querySelector('.fwb-tip'); if (tip) tip.style.opacity = '0'; };
-      el.addEventListener('pointerover', e => { const w = e.target.closest('.fwb-bar-wrap'); if (w) showTip(w); });
-      el.addEventListener('pointerout', e => { if (!e.relatedTarget || !el.contains(e.relatedTarget)) hideTip(); });
-      el.addEventListener('pointerdown', e => { const w = e.target.closest('.fwb-bar-wrap'); if (w) showTip(w); });
-      document.addEventListener('pointerdown', e => { if (!e.target.closest('#' + px + '-weekly-bars')) hideTip(); });
+      window._formaDotykSlupkow(el, showTip, hideTip);   /* blizna-559 */
     }
     return buckets;
   };
@@ -7280,10 +7304,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         tip.style.opacity = '1';
       };
       const hideTip = () => { const tip = el.querySelector('.fwb-tip'); if (tip) tip.style.opacity = '0'; };
-      el.addEventListener('pointerover', e => { const w = e.target.closest('.fwb-bar-wrap'); if (w) showTip(w); });
-      el.addEventListener('pointerout', e => { if (!e.relatedTarget || !el.contains(e.relatedTarget)) hideTip(); });
-      el.addEventListener('pointerdown', e => { const w = e.target.closest('.fwb-bar-wrap'); if (w) showTip(w); });
-      document.addEventListener('pointerdown', e => { if (!e.target.closest('#' + px + '-kcal-weekly')) hideTip(); });
+      window._formaDotykSlupkow(el, showTip, hideTip);   /* blizna-559 */
     }
   };
 
