@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '6d683785bbcdc437389275958601dfe5cc440c5398ff1b935b5481fb453138b1';   // 9.12 (blizna-556): runda 3 Formy, porządki tekstów i formatu
+const PRZED_E0 = '30d07b99c3c2230d945aad90c031174c15d7c02cae84cf1da180cb420aaedc62';   // 9.12 (blizna-556): runda 3 Formy, porządki tekstów i formatu
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

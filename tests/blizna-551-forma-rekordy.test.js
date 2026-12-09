@@ -134,7 +134,7 @@ test('(3) rysunek: wiersz zwinięty z liczbą, kafle w rozwinięciu; bez rekord�
 });
 
 test('(4) strona: wiersz po „Obciążeniu”, przed „Predykcjami”, domyślnie schowany i zwinięty; moduł nie czyta treningów', () => {
-  const wiersz = '<div class="fz-w" id="fz-w-rekordy" hidden><button type="button" class="fz-wn" id="fz-n-rekordy" aria-expanded="false" aria-controls="fz-c-rekordy"><b>Twoje rekordy</b><em id="fz-l-rekordy"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-rekordy" hidden><div class="fz-rekordy" id="fz-rekordy-kafle"></div></div></div>';
+  const wiersz = '<div class="fz-w" id="fz-w-rekordy" hidden><button type="button" class="fz-wn" id="fz-n-rekordy" aria-expanded="false" aria-controls="fz-c-rekordy"><b>Twoje rekordy</b><em id="fz-l-rekordy"></em><i aria-hidden="true"></i></button><div class="fz-wc" id="fz-c-rekordy" hidden><div class="fz-rek-gl" id="fz-rekordy-gl" hidden></div><div class="fz-rekordy" id="fz-rekordy-kafle"></div></div></div>';
   assert.equal(STRONA.split(wiersz).length - 1, 1);
   const kolej = ['fz-w-forma', 'fz-w-trend', 'fz-w-obciazenie', 'fz-w-rekordy', 'fz-w-predykcje', 'fz-w-wiecej', 'fz-w-porownaj'].map((id) => STRONA.indexOf('id="' + id + '"'));
   assert.ok(kolej.every((p, i) => p > 0 && (i === 0 || p > kolej[i - 1])), 'kolejność wierszy: ' + kolej.join(','));

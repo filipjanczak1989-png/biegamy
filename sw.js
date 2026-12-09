@@ -135,6 +135,13 @@ const PRECACHE_KRYTYCZNE = [
 // Opcjonalne pliki — jeśli nie istnieją, NIE pokazuj ostrzeżenia
 // Klaudiusz oczekuje że zostaną dodane w przyszłości (PWA ikony)
 const OPTIONAL_PRECACHE_URLS = [
+  '/assets/ui/forma/forma-zmeczony.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
+  '/assets/ui/forma/forma-w-rytmie.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
+  '/assets/ui/forma/forma-wypoczety.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
+  '/assets/ui/forma/forma-kontuzja.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
+  '/assets/ui/forma/forma-malo-danych.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
+  '/assets/ui/forma/forma-start.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
+  '/assets/ui/forma/forma-rekordy.webp',   // blizna-558: emblemat zakładki Forma (ozdoba; brak pliku nie wstrzymuje instalacji)
   '/icon-192.png',
   '/icon-512.png'
 ];
@@ -265,6 +272,7 @@ function isStaticAsset(request, url) {
   if (url.origin === self.location.origin) {
     // .mjs (js/*.mjs w PRECACHE_URLS) — do 2.11.2026 regex znał tylko .js, więc moduły szły do sieci mimo precache (audyt projektu F)
     return /\.(html|css|m?js|png|jpg|jpeg|svg|ico|woff2?|ttf|json)$/i.test(url.pathname)
+      || /^\/assets\/ui\/forma\/[a-z0-9-]+\.webp$/.test(url.pathname)   // blizna-558: emblematy Formy z pamięci podręcznej (bez tej linii wpisy precache byłyby martwe)
       || url.pathname === '/';
   }
   return false;

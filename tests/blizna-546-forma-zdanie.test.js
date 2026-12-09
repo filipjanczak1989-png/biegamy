@@ -151,5 +151,5 @@ test('(6) zmiana to jedna linia: funkcje czytają progi i zdania ze stałych; mo
   assert.doesNotMatch(poProgach.replace(/function odmiana[^\n]*/, '').replace(/\/\/[^\n]*/g, '').replace(/"[^"\n]*"/g, '""'), /[<>]=?\s*-?\d{2,}|\b(?:30|14|70|130)\b/, 'próg wpisany w kod zamiast do PROGI');
   assert.doesNotMatch(zrodlo, /^\s*(import|export)\b|document\.|localStorage|innerHTML|fetch\(|\.rpc\(|\.from\(/m);
   assert.doesNotMatch(zrodlo, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(zrodlo, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
-  assert.deepEqual(Object.keys(swiat()).sort(), ['DOPISEK', 'NAZWY', 'OBCIAZENIE', 'OBC_ZDANIA', 'PLAN_DZIS', 'PREDYKCJE', 'PROGI', 'PROGNOZA', 'START', 'WYJATKI', 'WYKRES', 'ZDANIA', 'dawnyWynik', 'dni', 'kierunek', 'obciazenie', 'pasek', 'prognoza', 'stanFormy', 'sygnalZegarka', 'treningi', 'zdanie', 'zmianaProc']);
+  assert.deepEqual(Object.keys(swiat()).sort(), ['DOPISEK', 'EMBLEMATY', 'NAZWY', 'OBCIAZENIE', 'OBC_ZDANIA', 'PLAN_DZIS', 'PREDYKCJE', 'PROGI', 'PROGNOZA', 'START', 'WYJATKI', 'WYKRES', 'ZDANIA', 'dawnyWynik', 'dni', 'kierunek', 'obciazenie', 'pasek', 'prognoza', 'stanFormy', 'sygnalZegarka', 'treningi', 'zdanie', 'zmianaProc']);
 });

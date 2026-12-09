@@ -171,6 +171,15 @@
   function przycisk(doc, tekst, klik) { var b = el(doc, "button", "fz-przycisk", tekst); b.type = "button"; b.onclick = klik; return b; }
 
   /* Wiersz „Twoje rekordy” (blizna-551): zwinięty pokazuje gotową liczbę, kafle są w rozwinięciu; bez rekordów wiersza nie ma. */
+  /* blizna-558: emblemat to ozdoba: pusty alt, aria-hidden, stałe wymiary (układ nie skacze, także gdy plik nie dojdzie). Poza kartą górną ładowany leniwie. */
+  function emblemat(doc, nazwa, bok, leniwie) {
+    var E = g.BM_FORMA_ZDANIE && g.BM_FORMA_ZDANIE.EMBLEMATY; if (!E || !nazwa) return null;
+    var im = el(doc, "img", "fz-emblemat");
+    im.setAttribute("src", E.katalog + "forma-" + nazwa + ".webp"); im.setAttribute("alt", ""); im.setAttribute("aria-hidden", "true");
+    im.setAttribute("width", String(bok)); im.setAttribute("height", String(bok)); im.setAttribute("decoding", "async");
+    if (leniwie) im.setAttribute("loading", "lazy");
+    return im;
+  }
   function rysujRekordy(doc, r) {
     var w = wiersz(doc, "rekordy"), box = doc.getElementById("fz-rekordy-kafle"); if (!w || !box) return;
     var kafle = r && Array.isArray(r.kafle) ? r.kafle : [];
@@ -180,6 +189,8 @@
       if (n) n.setAttribute("aria-expanded", "false"); if (c) c.hidden = true;
       ukryj(w, true); return;
     }
+    var gl = doc.getElementById("fz-rekordy-gl"), E = g.BM_FORMA_ZDANIE && g.BM_FORMA_ZDANIE.EMBLEMATY, eRek = E ? emblemat(doc, E.sekcja.rekordy, E.bokSekcji, true) : null;
+    if (gl) { czysc(gl); if (eRek) gl.appendChild(eRek); ukryj(gl, !eRek); }
     kafle.forEach(function (x) {
       var kf = el(doc, "div", "fz-kaf"), lb = el(doc, "b", "", x.n);
       lb.appendChild(el(doc, "small", "", " " + x.j)); kf.appendChild(lb);
@@ -283,12 +294,16 @@
     gl.appendChild(el(doc, "div", "fz-et", "Forma"));
     gl.appendChild(el(doc, "div", "fz-stan fz-stan-" + (z.stan || "brak"), z.nazwa));
     karta.appendChild(gl);
+    /* blizna-558: emblemat pływa po prawej od pierwszej linii, zdanie go opływa; blok zamyka pływanie, więc karta ma wysokość większego z dwojga */
+    var blok = el(doc, "div", "fz-zd-blok"), emb = emblemat(doc, z.emblemat, Z.EMBLEMATY ? Z.EMBLEMATY.bok : 0, false);
+    if (emb) blok.appendChild(emb);
     if (!z.stan) {
       var licz = el(doc, "div", "fz-licznik", Math.min(logow, Z.PROGI.progDanych) + "/" + Z.PROGI.progDanych);
       licz.appendChild(el(doc, "small", "", " treningów"));
-      karta.appendChild(licz);
+      blok.appendChild(licz);
     }
-    karta.appendChild(el(doc, "div", "fz-zdanie", z.zdanie));
+    blok.appendChild(el(doc, "div", "fz-zdanie", z.zdanie));
+    karta.appendChild(blok);
     if (z.plan) karta.appendChild(el(doc, "div", "fz-plan", z.plan));
     if (z.stan) karta.appendChild(pasek3(doc, forma, z.stan, true));
     /* blizna-556: kafel „Forma” w rozwinięciu ma ten sam pasek i te same progi co karta (bez podpisów stref: nie mieszczą się w kaflu) */

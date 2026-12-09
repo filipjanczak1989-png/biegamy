@@ -43,6 +43,14 @@
     brakujeZero: "Do oceny formy brakuje {BRAK}."
   };
   var NAZWY = { zmeczony: "zmęczony", rytm: "w rytmie", swiezy: "wypoczęty", brak: "za mało danych" };
+  /* blizna-558: emblematy (ozdoba karty formy i sekcji rekordów). Jeden na kartę, wybierany tam, gdzie zdanie: wyjątek z własną grafiką zastępuje
+     emblemat stanu, wyjątek bez grafiki (sygnał z zegarka, zmęczenie bardzo wysokie) zostaje przy emblemacie stanu. Plik: katalog + "forma-" + nazwa + ".webp". */
+  var EMBLEMATY = {
+    katalog: "assets/ui/forma/", bok: 76, bokSekcji: 64,
+    stan: { zmeczony: "zmeczony", rytm: "w-rytmie", swiezy: "wypoczety" },
+    wyjatek: { kontuzja: "kontuzja", prog: "malo-danych", start: "start" },
+    sekcja: { rekordy: "rekordy" }
+  };
   var OBCIAZENIE = { lekki: "lekki tydzień", typowy: "typowy tydzień", ciezki: "ciężki tydzień" };
   /* zdania wiersza „Obciążenie” (blizna-553): {P} punkty ostatniego pełnego tygodnia, {S} słowo, {K} liczba wcześniejszych tygodni, {M} ich średnia, {N} próg, {B} tydzień w toku */
   var OBC_ZDANIA = {
@@ -85,7 +93,7 @@
     var n = liczba(w.treningow) && w.treningow > 0 ? Math.floor(w.treningow) : 0, samOpis = !!(w.trener || w.kontuzja);
     var plan = w.trener && w.planDzis ? PLAN_DZIS.replace("{T}", String(w.planDzis)) : null;
     var maForme = n >= PROGI.progDanych && liczba(w.forma), stan = maForme ? stanFormy(w.forma) : null;
-    var wynik = function (tekst, wyj, k, proc) { return { zdanie: tekst, stan: stan, nazwa: NAZWY[stan || "brak"], kierunek: k || null, wyjatek: wyj, procent: liczba(proc) ? proc : null, plan: plan }; };
+    var wynik = function (tekst, wyj, k, proc) { return { zdanie: tekst, stan: stan, nazwa: NAZWY[stan || "brak"], emblemat: EMBLEMATY.wyjatek[wyj] || EMBLEMATY.stan[stan] || null, kierunek: k || null, wyjatek: wyj, procent: liczba(proc) ? proc : null, plan: plan }; };
     if (w.zegarek) return wynik(WYJATKI.zegarek[samOpis ? 1 : 0], "zegarek");
     if (!maForme) { var brak = treningow(Math.max(1, PROGI.progDanych - n)); return wynik(n ? WYJATKI.brakuje.replace("{MA}", treningi(n)).replace("{BRAK}", brak) : WYJATKI.brakujeZero.replace("{BRAK}", brak), "prog"); }
     var proc = zmianaProc(w.kondycja, w.kondycja30), k = kierunek(proc);
@@ -133,6 +141,6 @@
 
   function prognoza(maPlan) { return maPlan ? PROGNOZA.plan : PROGNOZA.bez; }
 
-  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, OBCIAZENIE: OBCIAZENIE, OBC_ZDANIA: OBC_ZDANIA, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, WYKRES: WYKRES, START: START, PREDYKCJE: PREDYKCJE,
+  g.BM_FORMA_ZDANIE = { PROGI: PROGI, ZDANIA: ZDANIA, WYJATKI: WYJATKI, NAZWY: NAZWY, EMBLEMATY: EMBLEMATY, OBCIAZENIE: OBCIAZENIE, OBC_ZDANIA: OBC_ZDANIA, PROGNOZA: PROGNOZA, PLAN_DZIS: PLAN_DZIS, DOPISEK: DOPISEK, WYKRES: WYKRES, START: START, PREDYKCJE: PREDYKCJE,
     stanFormy: stanFormy, zmianaProc: zmianaProc, kierunek: kierunek, zdanie: zdanie, obciazenie: obciazenie, dawnyWynik: dawnyWynik, prognoza: prognoza, treningi: treningi, dni: dni, sygnalZegarka: sygnalZegarka, pasek: pasek };
 })(globalThis);
