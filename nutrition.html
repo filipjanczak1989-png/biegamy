@@ -3355,7 +3355,7 @@ body {
 <section class="bm-hero" data-bm-hero="nutrition">
   <div class="bm-hero-tresc">
     <h1 class="bm-hero-tytul">Paliwo na <span>trening</span></h1>
-    <p class="bm-hero-opis">Posiłki, makroskładniki i nawodnienie dnia.</p>
+    <p class="bm-hero-opis">Posiłki i makroskładniki dnia.</p>
   </div>
 </section>
 
@@ -4460,137 +4460,9 @@ body {
 // ════════════════════════════════════════════════════════════
 // STATE
 // ════════════════════════════════════════════════════════════
-// ════════════════════════════════════════════════════════════
-// FOOD IMAGES — pula 55 grafik j1.webp ... j55.webp
-// ════════════════════════════════════════════════════════════
-const FOOD_IMG_COUNT = 55;
-const FOOD_IMG_BASE = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
-
-// Losowa grafika (przy każdym wywołaniu inna)
-function getRandomFoodImage() {
-  const n = Math.floor(Math.random() * FOOD_IMG_COUNT) + 1;
-  return FOOD_IMG_BASE + 'j' + n + '.webp';
-}
-
-// Deterministyczna grafika z seeda (np. data → zawsze ten sam obraz dla tego dnia)
-// Używa prostego hash z stringa
-function getFoodImageFromSeed(seed) {
-  let hash = 0;
-  const s = String(seed);
-  for (let i = 0; i < s.length; i++) {
-    hash = ((hash << 5) - hash) + s.charCodeAt(i);
-    hash = hash & hash;
-  }
-  const n = Math.abs(hash) % FOOD_IMG_COUNT + 1;
-  return FOOD_IMG_BASE + 'j' + n + '.webp';
-}
-
-// ════════════════════════════════════════════════════════════
-// FOOD IMAGE LOOKUP — Unsplash + cache
-// 3-warstwowy cache:
-// 1. In-memory (window._foodImageCache) — natychmiastowy
-// 2. food_images table — przez edge function (Supabase cache)
-// 3. Edge function pobiera z Unsplash + zapisuje
-// ════════════════════════════════════════════════════════════
-window._foodImageCache = window._foodImageCache || {};
-
-function normalizeFoodName(name) {
-  let s = String(name || '').toLowerCase().trim();
-
-  // Smart parens: jeśli prefix to generic word (produkt/produkty/itp) → weź zawartość nawiasów
-  // np. "Produkt (Coca-Cola)" → "coca-cola"
-  const parenMatch = s.match(/^(produkt|produkty|item|food|napój|napoj|jedzenie|posiłek|posilek)\s*\(([^)]+)\)/i);
-  if (parenMatch) {
-    s = parenMatch[2].toLowerCase().trim();
-  } else {
-    // W innych przypadkach: nawiasy = metadata, usuń
-    s = s.replace(/\([^)]*\)/g, '');
-  }
-
-  return s
-    .replace(/\d+\s*(g|kg|ml|l|szt)\.?/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .substring(0, 100);
-}
-
-// Pobiera obrazek dla nazwy. Async, z lokalnym cache.
-// Fallback: jeśli edge function nie odpowie → losowa z j1-j55 (seed z nazwy)
-async function getFoodImageForName(name) {
-  const key = normalizeFoodName(name);
-  if (!key) return getFoodImageFromSeed('default_' + name);
-
-  // 1. In-memory cache hit
-  if (window._foodImageCache[key]) {
-    return window._foodImageCache[key];
-  }
-
-  // 2. Wywołaj edge function (która sprawdza DB cache + Unsplash)
-  try {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) {
-      // Bez sesji → fallback
-      const fallback = getFoodImageFromSeed(key);
-      window._foodImageCache[key] = fallback;
-      return fallback;
-    }
-
-    const r = await fetch(
-      `${window.SB_FN_URL || 'https://afqojgkaveykxbltxzwm.supabase.co/functions/v1'}/food-image-fetch`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
-        },
-        body: JSON.stringify({ name: key })
-      }
-    );
-
-    if (!r.ok) throw new Error('food-image-fetch HTTP ' + r.status);
-    const result = await r.json();
-
-    if (result.url) {
-      // Zapisz oba (full + thumb) w cache
-      const url = result.thumb || result.url;
-      window._foodImageCache[key] = url;
-      return url;
-    }
-  } catch (e) {
-    console.warn('food-image-fetch failed:', e);
-  }
-
-  // 3. Fallback do losowej naszej grafiki
-  const fallback = getFoodImageFromSeed(key);
-  window._foodImageCache[key] = fallback;
-  return fallback;
-}
-
-// Synchroniczna wersja — zwraca URL z cache (już znany) lub fallback
-// Używana w renderach żeby nie blokować UI
-/* Adres obrazka do CSS url('…'): tylko https/http i bez znaków, które wychodzą z url() albo z atrybutu style
-   (ten sam wzorzec co w wyszukiwarce niżej); cache obrazków jest współdzielony między kontami (pisze EF), więc to dane obce. */
-function cssUrlJedzenia(u) {
-  if (!u || typeof u !== 'string') return '';
-  /* encodeURIComponent zostawia apostrof i nawiasy bez zmian, więc kody wpisane wprost */
-  try { const x = new URL(u); if (x.protocol !== 'https:' && x.protocol !== 'http:') return ''; return x.href.replace(/['"()\\<>]/g, (c) => ({ "'": '%27', '"': '%22', '(': '%28', ')': '%29', '\\': '%5C', '<': '%3C', '>': '%3E' })[c]); } catch (_) { return ''; }
-}
-function getFoodImageSync(name) {
-  const key = normalizeFoodName(name);
-  if (window._foodImageCache[key]) return window._foodImageCache[key];
-  return getFoodImageFromSeed(key);  // fallback do naszego seeda
-}
-
-// Prefetch — pobiera obrazki dla listy nazw w tle, populuje cache
-async function prefetchFoodImages(names) {
-  const unique = [...new Set(names.map(normalizeFoodName).filter(n => n && !window._foodImageCache[n]))];
-  // Concurrent ale ograniczone (max 4 naraz żeby nie zalać)
-  const BATCH = 4;
-  for (let i = 0; i < unique.length; i += BATCH) {
-    const batch = unique.slice(i, i + BATCH);
-    await Promise.all(batch.map(n => getFoodImageForName(n).catch(() => {})));
-  }
-}
+/* blizna-560: obrazki jedzenia (getFoodImageSync, prefetchFoodImages, cssUrlJedzenia, FOOD_IMG_*) są we wspólnym
+   skrypcie klienta, jedna kopia dla tej strony i kalendarza. */
+const FOOD_IMG_COUNT = window.FOOD_IMG_COUNT, FOOD_IMG_BASE = window.FOOD_IMG_BASE;
 
 let _athleteId = null;
 let _athleteRowId = null;   // athletes.id (training_logs.athlete_id = athletes.id, NIE user_id)
@@ -5395,7 +5267,7 @@ async function loadQuickAdd() {
       const name = el.getAttribute('data-quick-name');
       const newImg = getFoodImageSync(name);
       el.style.backgroundImage =
-        `linear-gradient(135deg,rgba(10,8,9,0.4),rgba(15,15,20,0.2)),url('${newImg}')`;
+        `linear-gradient(135deg,rgba(10,8,9,0.4),rgba(15,15,20,0.2)),url('${cssUrlJedzenia(newImg)}')`;
     });
   });
 }
@@ -6139,7 +6011,7 @@ async function prefetchAndUpdateMealImages(meals) {
     const currentBg = el.style.backgroundImage;
     if (currentBg && !currentBg.includes(newImg)) {
       el.style.backgroundImage =
-        `linear-gradient(135deg,rgba(10,8,9,0.45),rgba(15,15,20,0.25)),url('${newImg}')`;
+        `linear-gradient(135deg,rgba(10,8,9,0.45),rgba(15,15,20,0.25)),url('${cssUrlJedzenia(newImg)}')`;
     }
   });
 }
@@ -6332,12 +6204,12 @@ function showProductConfirm(food) {
 
   // Async — pobierz obraz (z food.image_url jeśli OFF, inaczej z naszego cache)
   if (food.image_url) {
-    heroImg.style.backgroundImage = `url('${food.image_url}')`;
+    heroImg.style.backgroundImage = `url('${cssUrlJedzenia(food.image_url)}')`;
   } else {
     // Fallback: użyj getFoodImageForName jeśli istnieje
     if (typeof getFoodImageForName === 'function') {
       getFoodImageForName(heroName).then(url => {
-        if (url) heroImg.style.backgroundImage = `url('${url}')`;
+        if (url) heroImg.style.backgroundImage = `url('${cssUrlJedzenia(url)}')`;
       }).catch(() => {});
     }
     // Tymczasowy gradient zanim się pobierze

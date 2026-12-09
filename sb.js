@@ -2209,6 +2209,70 @@
     return tdee + (window.GOAL_KCAL_ADJUST[goal] || 0);     // nieznany goal → 0
   };
 
+  /* blizna-560: obrazki jedzenia w JEDNYM miejscu (były dwie kopie, w nutrition.html i kalendarz.html, które
+     się rozjechały). Adres obrazka to dane obce: do pamięci strony trafia tylko adres, który przeszedł
+     cssUrlJedzenia, a miejsce wstawienia sprawdza go drugi raz. */
+  window.FOOD_IMG_COUNT = 55;
+  window.FOOD_IMG_BASE = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
+  window._foodImageCache = window._foodImageCache || {};
+  window.getFoodImageFromSeed = function(seed) {
+    let hash = 0;
+    const s = String(seed);
+    for (let i = 0; i < s.length; i++) {
+      hash = ((hash << 5) - hash) + s.charCodeAt(i);
+      hash = hash & hash;
+    }
+    return window.FOOD_IMG_BASE + 'j' + (Math.abs(hash) % window.FOOD_IMG_COUNT + 1) + '.webp';
+  };
+  window.normalizeFoodName = function(name) {
+    let s = String(name || '').toLowerCase().trim();
+    const parenMatch = s.match(/^(produkt|produkty|item|food|napój|napoj|jedzenie|posiłek|posilek)\s*\(([^)]+)\)/i);
+    if (parenMatch) s = parenMatch[2].toLowerCase().trim();
+    else s = s.replace(/\([^)]*\)/g, '');
+    return s.replace(/\d+\s*(g|kg|ml|l|szt)\.?/gi, '').replace(/\s+/g, ' ').trim().substring(0, 100);
+  };
+  /* Adres obrazka do CSS url('…'): tylko https/http i bez znaków, które wychodzą z url() albo z atrybutu style
+     (encodeURIComponent zostawia apostrof i nawiasy bez zmian, więc kody wpisane wprost). */
+  window.cssUrlJedzenia = function(u) {
+    if (!u || typeof u !== 'string') return '';
+    try { const x = new URL(u); if (x.protocol !== 'https:' && x.protocol !== 'http:') return ''; return x.href.replace(/['"()\\<>]/g, (c) => ({ "'": '%27', '"': '%22', '(': '%28', ')': '%29', '\\': '%5C', '<': '%3C', '>': '%3E' })[c]); } catch (_) { return ''; }
+  };
+  window.getFoodImageSync = function(name) {
+    const key = window.normalizeFoodName(name);
+    return window._foodImageCache[key] || window.getFoodImageFromSeed(key || 'default');
+  };
+  window.getFoodImageForName = async function(name) {
+    const key = window.normalizeFoodName(name);
+    if (!key) return window.getFoodImageFromSeed('default_' + name);
+    if (window._foodImageCache[key]) return window._foodImageCache[key];
+    try {
+      const { data: { session } } = await window.sb.auth.getSession();
+      if (session) {
+        const r = await fetch(window.SB_FN_URL + '/food-image-fetch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+          body: JSON.stringify({ name: key })
+        });
+        if (!r.ok) throw new Error('food-image-fetch HTTP ' + r.status);
+        const result = await r.json();
+        const url = window.cssUrlJedzenia(result && (result.thumb || result.url));
+        if (url) { window._foodImageCache[key] = url; return url; }
+      }
+    } catch (e) {
+      console.warn('food-image-fetch failed:', e);
+    }
+    const fallback = window.getFoodImageFromSeed(key);
+    window._foodImageCache[key] = fallback;
+    return fallback;
+  };
+  window.prefetchFoodImages = async function(names) {
+    const unique = [...new Set((names || []).map(window.normalizeFoodName).filter(n => n && !window._foodImageCache[n]))];
+    const BATCH = 4;
+    for (let i = 0; i < unique.length; i += BATCH) {
+      await Promise.all(unique.slice(i, i + BATCH).map(n => window.getFoodImageForName(n).catch(() => {})));
+    }
+  };
+
   // Losowe tło oddechowe (20 grafik breath-bg-1..20.webp w biegamy-assets) + ciemny veil dla czytelności
   // białego tekstu na jasnych grafikach. Zwraca string do element.style.backgroundImage (veil NA WIERZCHU, foto pod).
   window.randomBreathBg = function(alphaTop, alphaBot) {
@@ -5198,6 +5262,19 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     'wyścig': 14,
   };
 
+  /* blizna-560: jedyne miejsce, które pyta o wagę do kalorii. Argument to identyfikator KONTA (auth, czyli
+     athletes.user_id), bo tak jest kluczowany profil żywieniowy. Wynik: kg = liczba większa od zera albo null
+     (brak wagi; nigdy zero ani wartość domyślna), blad = true, gdy pytanie się nie udało. */
+  window.bmWagaZawodnika = async function(userId) {
+    if (!userId) return { kg: null, blad: false };
+    try {
+      const { data, error } = await window.sb.from('nutrition_profiles').select('weight_kg').eq('athlete_id', userId).maybeSingle();
+      if (error) return { kg: null, blad: true };
+      const kg = data ? Number(data.weight_kg) : NaN;
+      return { kg: (isFinite(kg) && kg > 0) ? kg : null, blad: false };
+    } catch (e) { return { kg: null, blad: true }; }
+  };
+
   window.formaCalories = function(log, weightKg) {
     // Priority: stored value (manual input lub OCR) > MET compute z weight
     if (log && log.calories && log.calories > 0) return log.calories;
@@ -6124,7 +6201,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     try { window._formaLogsCache = { athleteId: athleteId, at: Date.now(), logs: logs || [] }; } catch(_) {}
 
     // Fetch race_goals
-    const { data: ath } = await sb.from('athletes').select('race_goals').eq('id', athleteId).maybeSingle();
+    const { data: ath } = await sb.from('athletes').select('race_goals, user_id').eq('id', athleteId).maybeSingle();
     let raceMarkers = [], _datyStartow = [], _startyOpis = [];
     try {
       const rg = window.parseRaceGoals(ath?.race_goals, 'sb.js:forma');
@@ -6139,12 +6216,11 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         .sort((a, b) => a.ms - b.ms);
     } catch(e) { console.warn('[forma] race_goals parse err', e); }
 
-    // Fetch weight_kg dla calorie calc (heatmap tooltip) — soft fail jeśli brak nutrition_profiles
-    let weightKg = 0;
-    try {
-      const { data: nutProfile } = await sb.from('nutrition_profiles').select('weight_kg').eq('athlete_id', athleteId).maybeSingle();
-      weightKg = nutProfile?.weight_kg || 0;
-    } catch(e) { console.warn('[forma] nutrition_profiles fetch err', e); }
+    /* blizna-560: waga z profilu żywieniowego. Tabela jest kluczowana identyfikatorem KONTA (athletes.user_id),
+       nie wiersza zawodnika; pytanie przez athletes.id zawsze wracało puste. null = wagi nie ma (albo nie
+       doszła) i nic jej nie zastępuje. */
+    const _waga = await window.bmWagaZawodnika(ath && ath.user_id);
+    const weightKg = _waga.kg;
 
     // Compute endDate dynamic
     const maxRaceFutureDays = raceMarkers.length
@@ -7219,13 +7295,23 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const px = idPrefix || 'forma';
     const el = document.getElementById(px + '-kcal-weekly');
     if (!el) return;
-    var _kcalCard = document.getElementById(px + '-kcal-card');   /* KALORIE-HIDE */
-    if (!weightKg || weightKg <= 0) {
-      if (_kcalCard) { _kcalCard.style.display = 'none'; return; }
-      el.innerHTML = '<div style="font-size:11px;color:rgba(255,255,255,0.5);text-align:center;padding:14px;">🔥 Brak danych — wpisz wagę w sekcji <a href="nutrition.html" style="color:var(--accent);text-decoration:underline;">Odżywianie</a></div>';
-      return;
-    }
-    if (_kcalCard) _kcalCard.style.display = '';   /* KALORIE-HIDE: waga jest -> pokaz */
+    var _kcalCard = document.getElementById(px + '-kcal-card');
+    /* blizna-560: waga jest (> 0): zapisane kalorie mają pierwszeństwo, brakujące liczone z wagi (formaCalories).
+       Wagi nie ma albo nie udało się jej wczytać (to samo): sumy liczą wyłącznie kalorie zapisane przy treningach
+       (zegarek, wpis ręczny), treningi bez nich nie wchodzą do sumy i nic ich nie zastępuje (ani zero, ani waga
+       domyślna), a pod wykresem stoi jedno zdanie drobnym drukiem. Gdy w 8 tygodniach nie ma żadnych zapisanych
+       kalorii: karta schowana, bez prośby o wagę i bez odsyłacza. */
+    const zWaga = weightKg > 0, kg = zWaga ? weightKg : 0;
+    const _kontener = _kcalCard || (px === 'pfo' ? el.parentNode : null);
+    const _uwaga = (tekst) => {
+      var u = document.getElementById(px + '-kcal-uwaga');
+      if (!u && tekst) {
+        u = document.createElement('div'); u.id = px + '-kcal-uwaga';
+        u.style.cssText = 'font-size:9px;line-height:1.4;color:rgba(255,255,255,0.4);font-family:DM Mono,monospace;margin-top:6px;';
+        if (el.parentNode) el.parentNode.insertBefore(u, el.nextSibling);
+      }
+      if (u) { u.textContent = tekst || ''; u.style.display = tekst ? '' : 'none'; }
+    };
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doAnim = !!animate && !reduce;
     const esc = window.escapeHtml || (s => String(s));
@@ -7248,14 +7334,24 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         return d >= weekStart && d < weekEnd;
       });
 
-      const kcal = Math.round(weekLogs.reduce((sum, log) => sum + window.formaCalories(log, weightKg), 0));
+      const naLog = weekLogs.map(log => window.formaCalories(log, kg));
+      const kcal = Math.round(naLog.reduce((sum, k) => sum + k, 0));
       const lbl = String(weekStart.getDate()).padStart(2, '0') + '.' + String(weekStart.getMonth() + 1).padStart(2, '0');
       const endDt = new Date(weekEnd); endDt.setDate(endDt.getDate() - 1);
       const m1 = MON[weekStart.getMonth()], m2 = MON[endDt.getMonth()];
       const range = (m1 === m2) ? (weekStart.getDate() + '–' + endDt.getDate() + ' ' + m1)
                                 : (weekStart.getDate() + ' ' + m1 + '–' + endDt.getDate() + ' ' + m2);
-      buckets.push({ kcal, lbl, range, count: weekLogs.length });
+      buckets.push({ kcal, lbl, range, count: zWaga ? weekLogs.length : naLog.filter(k => k > 0).length });
     }
+
+    if (!zWaga && !buckets.some(b => b.kcal > 0)) {
+      _uwaga('');
+      if (_kontener) { _kontener.style.display = 'none'; el.innerHTML = ''; }
+      else el.innerHTML = '<div class="fwb-brak" style="font-size:11px;color:rgba(255,255,255,0.5);text-align:center;padding:14px;width:100%;align-self:center;">Brak zapisanych kalorii.</div>';
+      return;
+    }
+    if (_kontener) _kontener.style.display = '';
+    _uwaga(zWaga ? '' : 'Tylko treningi z zapisanymi kaloriami.');
 
     const localMax = Math.max(...buckets.map(b => b.kcal), 1);
     const max = (globalMax && globalMax > 0) ? globalMax : localMax;

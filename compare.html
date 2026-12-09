@@ -303,8 +303,8 @@ async function renderCompare() {
     _sb.from('public_athletes').select('full_name,avatar_url,race_goals').eq('id', _friendId).maybeSingle().then(r => { if (r.error && window.bmBladSieci && window.bmBladSieci(r.error)) return { __offline: true }; return r.data; }),
     _sb.from('training_logs').select('logged_at,duration,training_type,feel,distance_km,calories').eq('athlete_id', _myAthleteId).not('training_type', 'like', '__badge__%').gte('logged_at', startISO).order('logged_at', { ascending: true }).then(r => r.data || []),
     _sb.from('training_logs').select('logged_at,duration,training_type,feel,distance_km,calories').eq('athlete_id', _friendId).not('training_type', 'like', '__badge__%').gte('logged_at', startISO).order('logged_at', { ascending: true }).then(r => r.data || []),
-    _sb.from('nutrition_profiles').select('weight_kg').eq('athlete_id', _myAthleteId).maybeSingle().then(r => r.data?.weight_kg || 0).catch(() => 0),
-    _sb.from('nutrition_profiles').select('weight_kg').eq('athlete_id', _friendId).maybeSingle().then(r => r.data?.weight_kg || 0).catch(() => 0)
+    _sb.auth.getSession().then(r => window.bmWagaZawodnika(r.data.session && r.data.session.user.id)).then(w => w.kg).catch(() => null),   /* blizna-560: profil żywieniowy jest kluczowany identyfikatorem konta, nie athletes.id */
+    Promise.resolve(null)   /* blizna-560: wagi znajomego baza nie wydaje (czyta ją tylko właściciel i jego trener); nic jej nie zastępuje */
   ]);
 
   if (friendProf && friendProf.__offline) { window.bmStanOffline(document.querySelector('main'), 'porównania'); return; }
@@ -397,8 +397,8 @@ async function renderCompare() {
     }
     return maxT;
   }
-  function _calcWeeklyMaxKcal(logs, weight) {
-    if (!weight || weight <= 0) return 0;
+  function _calcWeeklyMaxKcal(logs, weight, tylkoZapisane) {
+    if (!(weight > 0) && !tylkoZapisane) return 0;   /* blizna-560: skala wykresu liczy też same zapisane kalorie, porównanie (delta) nadal wymaga wagi */
     const today = new Date();
     let maxK = 0;
     for (let i = 7; i >= 0; i--) {
@@ -416,7 +416,7 @@ async function renderCompare() {
   }
 
   const globalMaxTRIMP = Math.max(_calcWeeklyMaxTRIMP(myLogs), _calcWeeklyMaxTRIMP(friendLogs), 1);
-  const globalMaxKcal = Math.max(_calcWeeklyMaxKcal(myLogs, myWeight), _calcWeeklyMaxKcal(friendLogs, friendWeight), 1);
+  const globalMaxKcal = Math.max(_calcWeeklyMaxKcal(myLogs, myWeight, true), _calcWeeklyMaxKcal(friendLogs, friendWeight, true), 1);
 
   if (typeof window._renderFormaWeekly === 'function') {
     window._renderFormaWeekly(myLogs, 'cmp-me', globalMaxTRIMP);

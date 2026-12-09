@@ -84,7 +84,7 @@ html.dzis-nowy.dzis-gotowy body > #daily-motivation, html.dzis-nowy.dzis-gotowy 
 html.dzis-nowy.dzis-gotowy body > #today-card, html.dzis-nowy.dzis-gotowy body > #akcja-karta, html.dzis-nowy.dzis-gotowy body > #weather-widget,
 html.dzis-nowy.dzis-gotowy body > #feel-report-card, html.dzis-nowy.dzis-gotowy body > #radio-home-banner, html.dzis-nowy.dzis-gotowy body > .sec-hdr,
 html.dzis-nowy.dzis-gotowy body > #week-strip, html.dzis-nowy.dzis-gotowy body > .week-sum, html.dzis-nowy.dzis-gotowy body > #week-km-bar-wrap,
-html.dzis-nowy.dzis-gotowy body > #nut-widget, html.dzis-nowy.dzis-gotowy body > #home-social-preview, html.dzis-nowy.dzis-gotowy body > #coach-msg-section,
+html.dzis-nowy.dzis-gotowy body > #home-social-preview, html.dzis-nowy.dzis-gotowy body > #coach-msg-section,
 html.dzis-nowy.dzis-gotowy body > #ai-reports-tile-section, html.dzis-nowy.dzis-gotowy body > #log-list, html.dzis-nowy.dzis-gotowy body > #icu-home-banner{display:none!important}
 /* blizna-483: czekanie na moduł (html.dzis-czeka) chowa to samo co dzis-gotowy plus stary nagłówek i pole Okienka (jak dzis-na-dzis w module) i pokazuje
    ramę: te same pudełka co szkielet modułu, zmierzone w Chromium 2.12 przy 360 i 390 px (nagłówek 128, pasek tygodnia 52, rząd Zapytaj 48, karty 147/99/99, odstęp 8). */
@@ -92,7 +92,7 @@ html.dzis-nowy.dzis-czeka body > #daily-motivation, html.dzis-nowy.dzis-czeka bo
 html.dzis-nowy.dzis-czeka body > #today-card, html.dzis-nowy.dzis-czeka body > #akcja-karta, html.dzis-nowy.dzis-czeka body > #weather-widget,
 html.dzis-nowy.dzis-czeka body > #feel-report-card, html.dzis-nowy.dzis-czeka body > #radio-home-banner, html.dzis-nowy.dzis-czeka body > .sec-hdr,
 html.dzis-nowy.dzis-czeka body > #week-strip, html.dzis-nowy.dzis-czeka body > .week-sum, html.dzis-nowy.dzis-czeka body > #week-km-bar-wrap,
-html.dzis-nowy.dzis-czeka body > #nut-widget, html.dzis-nowy.dzis-czeka body > #home-social-preview, html.dzis-nowy.dzis-czeka body > #coach-msg-section,
+html.dzis-nowy.dzis-czeka body > #home-social-preview, html.dzis-nowy.dzis-czeka body > #coach-msg-section,
 html.dzis-nowy.dzis-czeka body > #ai-reports-tile-section, html.dzis-nowy.dzis-czeka body > #log-list, html.dzis-nowy.dzis-czeka body > #icu-home-banner,
 html.dzis-nowy.dzis-czeka body > #okienko-pole, html.dzis-nowy.dzis-czeka body > .topbar{display:none!important}
 html.dzis-nowy.dzis-czeka #dzis-nowy[hidden]{display:block!important;padding:4px 16px 8px}
@@ -118,7 +118,7 @@ html[data-start-tab="social"] body > #dzis-nowy, html[data-start-tab="social"] b
 html[data-start-tab="social"] body > #today-card, html[data-start-tab="social"] body > #akcja-karta, html[data-start-tab="social"] body > #weather-widget,
 html[data-start-tab="social"] body > #feel-report-card, html[data-start-tab="social"] body > #radio-home-banner, html[data-start-tab="social"] body > .sec-hdr,
 html[data-start-tab="social"] body > #week-strip, html[data-start-tab="social"] body > .week-sum, html[data-start-tab="social"] body > #week-km-bar-wrap,
-html[data-start-tab="social"] body > #nut-widget, html[data-start-tab="social"] body > #home-social-preview, html[data-start-tab="social"] body > #coach-msg-section,
+html[data-start-tab="social"] body > #home-social-preview, html[data-start-tab="social"] body > #coach-msg-section,
 html[data-start-tab="social"] body > #ai-reports-tile-section, html[data-start-tab="social"] body > #log-list, html[data-start-tab="social"] body > #icu-home-banner,
 html[data-start-tab="social"] body > #okienko-pole, html[data-start-tab="social"] body > .fade-in, html[data-start-tab="social"] body > .today-hero,
 html[data-start-tab="social"] body > .coach-box{display:none!important}
@@ -395,62 +395,6 @@ body > *{position:relative;z-index:1;}
 .ws-sub{font-size:10px;color:var(--muted);font-family:DM Mono,monospace;}
 .ws-km{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;text-align:right;color:var(--fg);}
 .ws-km-lbl{font-size:9px;color:var(--muted);font-family:DM Mono,monospace;text-align:right;letter-spacing:0.1em;}
-
-/* ── NUTRITION WIDGET ─────────────────────────────────────────────── */
-.nut-widget{
-  margin:0 16px 16px;
-  background:linear-gradient(145deg,rgba(22,18,30,0.9),rgba(11,11,17,0.95));
-  border-radius:var(--tile-radius);
-  border:1px solid rgba(255,255,255,0.07);
-  padding:14px 16px;
-  display:flex;align-items:center;gap:14px;
-  cursor:pointer;
-  text-decoration:none;
-  color:inherit;
-  transition:border-color 0.18s,box-shadow 0.18s,transform 0.15s;
-  box-shadow:var(--tile-shadow);
-  position:relative;
-}
-.nut-widget:hover{
-  border-color:rgba(var(--accent-rgb),0.25);
-  box-shadow:0 12px 40px rgba(0,0,0,0.6),0 0 24px rgba(var(--accent-rgb),0.08);
-}
-.nut-widget:active{transform:scale(0.99);}
-.nut-ring{position:relative;width:58px;height:58px;flex-shrink:0;}
-.nut-ring svg{transform:rotate(-90deg);}
-.nut-ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--accent);}
-.nut-info{flex:1;min-width:0;}
-.nut-title{font-size:13px;font-weight:500;color:var(--fg);margin-bottom:3px;display:flex;align-items:center;gap:6px;}
-.nut-title-icon{
-  width:14px;height:14px;color:var(--accent);
-  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
-}
-.nut-sub{font-size:10px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.04em;}
-.nut-macros{display:flex;gap:10px;margin-top:5px;font-size:10px;font-family:DM Mono,monospace;color:var(--fg2);letter-spacing:0.04em;}
-.nut-macros span{display:inline-flex;align-items:baseline;gap:3px;}
-.nut-macros b{font-family:'Bebas Neue',sans-serif;font-size:13px;font-weight:400;color:var(--fg);letter-spacing:0;}
-.nut-kcal-wrap{text-align:right;}
-.nut-kcal{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;color:var(--fg);}
-.nut-kcal-lbl{font-size:9px;color:var(--muted);font-family:DM Mono,monospace;text-align:right;letter-spacing:0.1em;text-transform:uppercase;}
-.nut-empty{
-  display:flex;align-items:center;justify-content:space-between;
-  width:100%;gap:12px;
-}
-.nut-empty-msg{font-size:12px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.04em;}
-.nut-empty-cta{
-  font-size:9px;letter-spacing:0.16em;text-transform:uppercase;
-  color:var(--accent);font-family:DM Mono,monospace;
-  padding:7px 12px;border:1px solid rgba(var(--accent-rgb),0.35);
-  border-radius:8px;background:rgba(var(--accent-rgb),0.08);
-  white-space:nowrap;
-}
-.nut-warn-tag{
-  position:absolute;top:8px;right:10px;
-  font-size:8px;letter-spacing:0.14em;text-transform:uppercase;
-  color:#ff8a6c;font-family:DM Mono,monospace;font-weight:700;
-  padding:2px 6px;background:rgba(var(--accent-rgb),0.12);
-  border:1px solid rgba(var(--accent-rgb),0.32);border-radius:5px;
-}
 
 /* ── COACH BOX ─────────────────────────────────────────────────────── */
 .coach-box{
@@ -1350,15 +1294,6 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     <div id="week-km-bar-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#e8561e,#fb923c);border-radius:4px;transition:width 0.9s var(--ease-out);"></div>
   </div>
 </div>
-
-<!-- ── NUTRITION WIDGET ── -->
-<div class="sec-hdr fade-in" style="margin-top:4px;">
-  <div class="sec-title">Odżywianie dziś</div>
-  <a href="nutrition.html" class="sec-link">Pełny widok →</a>
-</div>
-<a href="nutrition.html" class="nut-widget fade-in" id="nut-widget" style="display:none;">
-  <!-- generowane JS -->
-</a>
 
 <div class="sec-hdr fade-in" style="margin-top:4px;">
   <div class="sec-title"><span style="color:var(--accent)">SPOŁE</span><span>CZNOŚĆ</span></div>
@@ -3261,22 +3196,25 @@ function calcPaceAuto() {
   document.getElementById('l-pace').value = pm + ':' + ps;
   if(lbl) lbl.textContent = '← auto';
 }
+/* blizna-560: własna waga z profilu żywieniowego, raz na sesję. Profil jest kluczowany identyfikatorem KONTA,
+   nie _athleteId (athletes.id), więc pytanie przez _athleteId zawsze wracało puste. null = wagi nie ma i nic jej
+   nie zastępuje; nieudane pytanie nie jest zapamiętywane. */
+async function _wagaSwoja() {
+  if (window._athleteWeight !== undefined) return window._athleteWeight;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const w = await window.bmWagaZawodnika(session && session.user && session.user.id);
+    if (!w.blad) window._athleteWeight = w.kg;
+    return w.kg;
+  } catch (e) { return null; }
+}
 async function calcKcalAuto() {
   const calInput = document.getElementById('l-calories');
   const suggestEl = document.getElementById('l-kcal-suggest');
   const timeEl = document.getElementById('l-time');
   if (!suggestEl || !timeEl) return;
 
-  // Lazy-load weight from nutrition_profiles ONCE per session
-  if (window._athleteWeight === undefined) {
-    window._athleteWeight = 0;
-    try {
-      if (_athleteId) {
-        const { data } = await sb.from('nutrition_profiles').select('weight_kg').eq('athlete_id', _athleteId).maybeSingle();
-        window._athleteWeight = data?.weight_kg || 0;
-      }
-    } catch(e) { /* keep 0 */ }
-  }
+  await _wagaSwoja();   /* blizna-560 */
 
   if (!window._athleteWeight || typeof window.formaCalories !== 'function') {
     suggestEl.textContent = '';
@@ -3337,7 +3275,6 @@ function showSection(name) {
     document.getElementById('log-list')?.style.setProperty('display','none');
     // ✅ Fix wycieków: kafelek raportów AI i nutrition widget (oba siedzą w głównym layout, nie w overlayowych sekcjach)
     document.getElementById('ai-reports-tile-section')?.style.setProperty('display','none');
-    document.getElementById('nut-widget')?.style.setProperty('display','none');
     document.getElementById('icu-home-banner')?.style.setProperty('display','none');
     document.getElementById('radio-home-banner')?.style.setProperty('display','none');
   }
@@ -3374,21 +3311,19 @@ function showSection(name) {
     if (_athleteId) {
       loadWeekPlan();
       if (!_isFromTrenerHome) {
-        loadNutritionWidget();
         loadHomeSocialPreview();
         loadHomeAIReportsTile();
         checkIntervalsHomeBanner();   // re-show baneru "Połącz zegarek" na powrocie do home (sam sprawdza stan połączenia)
       } else {
         // Trener wraca z forma/social do home → ukryj widgety re-show'ed przez showSection's general code
         // (pogoda celowo NIE ukrywana w trybie trenera — odsłonięta)
-        document.getElementById('nut-widget')?.style.setProperty('display','none');
         document.getElementById('ai-reports-tile-section')?.style.setProperty('display','none');
         document.getElementById('icu-home-banner')?.style.setProperty('display','none');
       }
     }
     requestAnimationFrame(() => {
       /* .today-hero poza listą (31.10.2026): hero ma jeden własny moment (Ken Burns + podpis), bez wjazdu kart. */
-      document.querySelectorAll('.week-sum,.nut-widget,.coach-box').forEach((el,i) => {
+      document.querySelectorAll('.week-sum,.coach-box').forEach((el,i) => {
         el.style.opacity = '0'; el.style.transform = 'translateY(14px)';
         setTimeout(() => {
           el.style.transition = `opacity 0.38s cubic-bezier(0.16,1,0.3,1) ${i*60}ms, transform 0.38s cubic-bezier(0.16,1,0.3,1) ${i*60}ms`;
@@ -7894,145 +7829,6 @@ function _startProfileBanner() {
   el._bannerInterval = interval;
 }
 
-// ════════════════════════════════════════════════════════════
-// NUTRITION WIDGET — kcal dzisiaj + ring postępu + makro
-// ════════════════════════════════════════════════════════════
-async function loadNutritionWidget() {
-  if (!_athleteId) return;
-  const widget = document.getElementById('nut-widget');
-  if (!widget) return;
-
-  // Dziś — od północy lokalnie do północy lokalnie
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
-
-  // Pobierz posiłki dziś (uwaga: nutrition_meals może nie istnieć jeśli user wcale nie odpalił sekcji odżywiania — to OK, łapiemy błąd)
-  let meals = [];
-  try {
-    const { data, error } = await sb.from('nutrition_meals')
-      .select('kcal, protein_g, carbs_g, fat_g, salt_g, sugar_g')
-      .eq('athlete_id', _athleteId)
-      .gte('eaten_at', today.toISOString())
-      .lt('eaten_at', tomorrow.toISOString());
-    if (error) {
-      // Tabela może nie istnieć / brak uprawnień — schowaj widget cicho
-      console.warn('Nutrition widget skipped:', error.message);
-      widget.style.display = 'none';
-      return;
-    }
-    meals = data || [];
-  } catch (e) {
-    widget.style.display = 'none';
-    return;
-  }
-
-  // Pobierz target kcal z nutrition_profiles (zawodnik ma do tego RLS)
-  let targetKcal = null;
-  try {
-    const { data: prof } = await sb.from('nutrition_profiles')
-      .select('tdee, goal')
-      .eq('athlete_id', _athleteId)
-      .maybeSingle();
-    if (prof && prof.tdee) {
-      const goalAdjust = prof.goal === 'deficit' ? -300 : prof.goal === 'surplus' ? 300 : 0;
-      targetKcal = prof.tdee + goalAdjust;
-    }
-  } catch (e) {
-    // bez targetu, pokażemy tylko surowe kcal
-  }
-
-  if ((window._currentSection || 'home') === 'home') widget.style.display = '';
-
-  // EMPTY STATE — brak posiłków
-  if (!meals.length) {
-    widget.innerHTML = `
-      <div class="nut-empty">
-        <div>
-          <div class="nut-title">
-            <span class="nut-title-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 4-5 5-5 9a5 5 0 0 0 10 0c0-2-1-4-2-5"/></svg>
-            </span>
-            Odżywianie
-          </div>
-          <div class="nut-sub">Brak posiłków dziś</div>
-        </div>
-        <div class="nut-empty-cta">+ Dodaj posiłek</div>
-      </div>`;
-    return;
-  }
-
-  // SUMA dziś
-  const totals = meals.reduce((acc, m) => ({
-    kcal: acc.kcal + (m.kcal || 0),
-    protein: acc.protein + (parseFloat(m.protein_g) || 0),
-    carbs: acc.carbs + (parseFloat(m.carbs_g) || 0),
-    fat: acc.fat + (parseFloat(m.fat_g) || 0),
-    salt: acc.salt + (parseFloat(m.salt_g) || 0),
-    sugar: acc.sugar + (parseFloat(m.sugar_g) || 0)
-  }), { kcal: 0, protein: 0, carbs: 0, fat: 0, salt: 0, sugar: 0 });
-
-  // Ring — % celu
-  const C = 2 * Math.PI * 22; // obwód koła r=22
-  let pct = 0;
-  let ringText = '—';
-  let warnTag = '';
-  if (targetKcal) {
-    pct = Math.min(100, Math.round((totals.kcal / targetKcal) * 100));
-    ringText = pct + '%';
-    // Warning jeśli ponad cel
-    if (totals.kcal > targetKcal * 1.15) {
-      warnTag = `<div class="nut-warn-tag">+${Math.round(((totals.kcal / targetKcal) - 1) * 100)}%</div>`;
-    }
-  }
-  // Jeśli brak targetu — pokaż wypełnienie proporcjonalne do 2000 (placeholder)
-  const ringPctForArc = targetKcal ? pct : Math.min(100, (totals.kcal / 2000) * 100);
-  const ringDashOffset = C - (ringPctForArc / 100) * C;
-
-  // Sub: posiłki + status
-  let subText = `${meals.length} ${meals.length === 1 ? 'posiłek' : meals.length < 5 ? 'posiłki' : 'posiłków'}`;
-  if (targetKcal) {
-    const remaining = targetKcal - totals.kcal;
-    if (remaining > 100) {
-      subText += ` · zostało ${Math.round(remaining)} kcal`;
-    } else if (remaining < -100) {
-      subText += ` · ponad cel`;
-    } else {
-      subText += ` · przy celu`;
-    }
-  }
-
-  widget.innerHTML = `
-    ${warnTag}
-    <div class="nut-ring">
-      <svg width="58" height="58" viewBox="0 0 56 56">
-        <circle cx="28" cy="28" r="22" fill="none" stroke="var(--border)" stroke-width="4"/>
-        <defs><linearGradient id="nutRingGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent2)"/></linearGradient></defs>
-        <circle cx="28" cy="28" r="22" fill="none" stroke="url(#nutRingGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${ringDashOffset.toFixed(2)}"/>
-      </svg>
-      <div class="nut-ring-text">${ringText}</div>
-    </div>
-    <div class="nut-info">
-      <div class="nut-title">
-        <span class="nut-title-icon">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 4-5 5-5 9a5 5 0 0 0 10 0c0-2-1-4-2-5"/></svg>
-        </span>
-        Odżywianie
-      </div>
-      <div class="nut-sub">${subText}</div>
-      <div class="nut-macros">
-        <span><b>${Math.round(totals.protein)}</b>g B</span>
-        <span><b>${Math.round(totals.carbs)}</b>g W</span>
-        <span><b>${Math.round(totals.fat)}</b>g T</span>
-      </div>
-    </div>
-    <div class="nut-kcal-wrap">
-      <div class="nut-kcal">${Math.round(totals.kcal)}</div>
-      <div class="nut-kcal-lbl">kcal</div>
-    </div>`;
-}
-
 async function loadWeekPlan() {
   if (!_athleteId) return;
 
@@ -8236,13 +8032,11 @@ async function loadLogs() {
     const _isFromTrener = (new URLSearchParams(window.location.search).get('from') === 'trener')
                        || sessionStorage.getItem('_fromTrener') === '1';
     if (!_isFromTrener) {
-      loadNutritionWidget(); // widget kcal dziś
       loadHomeSocialPreview();
       loadHomeAIReportsTile();
     } else {
       // Trener-view: explicit hide widgety które mogłyby zostać z poprzednich state'ów
       // (pogoda celowo NIE ukrywana w trybie trenera — odsłonięta)
-      document.getElementById('nut-widget')?.style.setProperty('display','none');
       document.getElementById('ai-reports-tile-section')?.style.setProperty('display','none');
       document.getElementById('icu-home-banner')?.style.setProperty('display','none');
     }
@@ -10045,8 +9839,7 @@ const CIRCUIT = {
 
   _fmt: function(s){ return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
   _ensureWeight: async function(){
-    if (window._athleteWeight > 0) return;
-    try { const { data } = await sb.from('nutrition_profiles').select('weight_kg').eq('athlete_id', _athleteId).maybeSingle(); window._athleteWeight = (data && data.weight_kg) || 0; } catch(e) {}
+    await _wagaSwoja();   /* blizna-560 */
   },
   _confetti: function(){
     if (this._reduce()) return;                       // reduced-motion → bez animacji
@@ -10079,7 +9872,7 @@ const CIRCUIT = {
     }
     this._el('circuit-next').textContent = this.st.name;
     const dur = this._fmt(this.st.elapsed);   // realny czas pracy (work-only), nie teoretyczny czas z konfiguracji
-    const kcal = (window.formaCalories) ? window.formaCalories({ training_type: 'Wzmacniający', duration: dur }, window._athleteWeight || 0) : 0;
+    const kcal = (window.formaCalories) ? window.formaCalories({ training_type: 'Wzmacniający', duration: dur }, window._athleteWeight) : 0;
     if (this._el('cs-time')) this._el('cs-time').textContent = dur;
     if (this._el('cs-kcal')) this._el('cs-kcal').textContent = kcal > 0 ? kcal : '—';
     if (this._el('cs-ex'))   this._el('cs-ex').textContent = this.st.completed + '/' + M;
@@ -10108,7 +9901,7 @@ const CIRCUIT = {
     if (b) { b.disabled = true; b.textContent = 'Zapisuję…'; }
     const cfg = CIRCUIT_CFG;
     const dur = this._fmt(this.st.elapsed);   // realny czas pracy (work-only)
-    const kcal = (window.formaCalories) ? window.formaCalories({ training_type: 'Wzmacniający', duration: dur }, window._athleteWeight || 0) : 0;
+    const kcal = (window.formaCalories) ? window.formaCalories({ training_type: 'Wzmacniający', duration: dur }, window._athleteWeight) : 0;
     const now = new Date();
     const d = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const off = -new Date(d + 'T12:00:00').getTimezoneOffset();

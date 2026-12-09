@@ -128,12 +128,13 @@ test('runda 2: sb.js stary format zdjęcia w czacie otwiera this.src, nie adres 
 
 test('runda 2: nutrition.html obrazki jedzenia w url() przez cssUrlJedzenia (https/http + percent-encode); races i compare avatary przez safeUrlAttr', () => {
   const n = czytaj('nutrition.html');
-  assert.ok(n.includes('function cssUrlJedzenia(u)'));
+  /* blizna-560: helper przeniesiony do wspólnego skryptu (jedna kopia dla Jedzenia i kalendarza) */
+  assert.ok(!n.includes('function cssUrlJedzenia(u)') && SB.includes('window.cssUrlJedzenia = function(u) {'));
   assert.equal((n.match(/url\('\$\{cssUrlJedzenia\((?:initImg|initialImg)\)\}'\)/g) || []).length, 3);
   assert.ok(!/url\('\$\{initImg\}'\)|url\('\$\{initialImg\}'\)/.test(n));
   /* helper wycięty z pliku i uruchomiony: apostrof i nawias nie wychodzą z url('…'), javascript: odpada, Unsplash przechodzi */
-  const kod = n.slice(n.indexOf('function cssUrlJedzenia(u)'), n.indexOf('function getFoodImageSync'));
-  const ctx = { URL, encodeURIComponent }; vm.runInNewContext(kod + '\nthis.f = cssUrlJedzenia;', ctx);
+  const kod = SB.slice(SB.indexOf('window.cssUrlJedzenia = function(u) {'), SB.indexOf('window.getFoodImageSync = function'));
+  const ctx = { URL, encodeURIComponent }; ctx.window = ctx; vm.runInNewContext(kod + '\nthis.f = window.cssUrlJedzenia;', ctx);
   assert.equal(ctx.f("javascript:alert(1)"), '');
   assert.match(ctx.f("https://images.unsplash.com/photo-1?x='),url(\"javascript:alert(1)\")"), /^https:\/\/images\.unsplash\.com\//);
   assert.doesNotMatch(ctx.f("https://images.unsplash.com/photo-1?x='),url(\"javascript:alert(1)\")"), /['"()<>]/);

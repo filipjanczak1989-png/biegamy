@@ -18,16 +18,29 @@ function zakresyFormy() {
 }
 
 /** Filtr linii wyniku `git diff -U0`: odrzuca kawałki z wnętrza _renderKmLongterm, z zakresów zakładki Forma i linię dołączenia modułów. Stanowy: nowy na każde porównanie. */
+/* blizna-560: porządki po rozpoznaniu „Jedzenia” w zawodnik.html: widżet „Odżywianie dziś” usunięty w całości (styl, znaczniki, funkcja,
+   wywołania) i waga do kalorii pytana przez _wagaSwoja. Trzy wycięte bloki rozpoznawane po miejscu, w którym zniknęły (linia tuż przed
+   kotwicą w nowym pliku), kawałki z _wagaSwoja po nowej stronie różnicy. Co zostało i czego nie ma, sprawdza tests/blizna-560-jedzenie-porzadki.test.js. */
+function zakres560() {
+  const linie = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'zawodnik.html'), 'utf8').split('\n');
+  const nr = (pocz) => linie.findIndex((l) => l.startsWith(pocz)) + 1;
+  const wyciete = [nr('/* ── COACH BOX ') - 1, nr('  <div class="sec-title"><span style="color:var(--accent)">SPOŁE</span>') - 2, nr('async function loadWeekPlan() {') - 1].filter((n) => n > 0);
+  const waga = [nr('/* blizna-560: własna waga z profilu żywieniowego'), nr('async function calcKcalAuto() {') - 1];
+  return (a, ile, b) => (ile === 0 && wyciete.includes(a)) || (waga[0] > 0 && a >= waga[0] && b <= waga[1]) || (ile === 1 && /^\s+await _wagaSwoja\(\);   \/\* blizna-560 \*\/$/.test(linie[a - 1] || ''));
+}
+const LINIE_560 = /^[+-]html(\.dzis-nowy\.dzis-(gotowy|czeka)|\[data-start-tab="social"\]) body > (#nut-widget, html\S* body > )?#home-social-preview, |^-\s+document\.getElementById\('nut-widget'\)\?\.style\.setProperty\('display','none'\);$|^-\s+loadNutritionWidget\(\);( \/\/ widget kcal dziś)?$|^[+-]\s+document\.querySelectorAll\('\.week-sum,(\.nut-widget,)?\.coach-box'\)\.forEach\(|^[+-]\s+const kcal = \(window\.formaCalories\) \? window\.formaCalories\(\{ training_type: 'Wzmacniający', duration: dur \}, window\._athleteWeight( \|\| 0)?\) : 0;$/;
+
 function pozaKartaKm() {
   let wKarcie = false;
-  const formy = zakresyFormy();
+  const formy = zakresyFormy(), w560 = zakres560();
   return (l) => {
     if (/^@@ /.test(l)) {
       const m = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(l), a = m ? Number(m[1]) : 0, ile = m && m[2] !== undefined ? Number(m[2]) : 1, b = a + Math.max(ile, 1) - 1;
-      wKarcie = /@@ window\._renderKmLongterm = async function\(tryb\) \{/.test(l) || formy.some(([od, doo]) => a >= od - (ile === 0 ? 1 : 0) && b <= doo);
+      wKarcie = /@@ window\._renderKmLongterm = async function\(tryb\) \{/.test(l) || formy.some(([od, doo]) => a >= od - (ile === 0 ? 1 : 0) && b <= doo) || w560(a, ile, b);
       return true;
     }
     if (wKarcie && /^[+-]/.test(l)) return false;
+    if (LINIE_560.test(l)) return false;
     /* blizna-556: etykiety w tabeli przewidywanych czasów (rok przy rekordzie, słowo „rekordy” zamiast „PB” i „życiówki”); treść sprawdza test 556 */
     if (/^[+-]\s+const (rokRek|etykieta|podwiersz) = /.test(l) || /^[+-]\s+: \(sprzecznosc \? 'sprawdź /.test(l)) return false;
     /* blizna-552: kolory tła przełączników wykresu trendu (jedna linia w applyToggleVisualState, poza sekcją Formy); treść sprawdza test 552 */
