@@ -41,7 +41,8 @@ begin
   perform pg_temp.zakladam(n_def = 0, 'po migracji nikt nie ma celu deficit');
   select count(*) into n_kopia from public.nutrition_profiles_cel_deficyt_kopia;
   select count(*) into n_maint from public.nutrition_profiles where goal = 'maintain';
-  perform pg_temp.zakladam(n_kopia = current_setting('test.deficit_przed', true)::int, 'kopia ma tyle kont, ile było z celem deficit przed migracją');
+  /* porównanie z licznikiem sprzed migracji ma sens tylko wtedy, gdy baza miała jeszcze profile z celem deficit; na bazie już po wdrożeniu (0 takich profili) kopia jest stanem trwałym i nie ma z czym jej porównać (bug 10.12: kontrola końcowa łańcucha 561b dawała kod 1) */
+  perform pg_temp.zakladam(coalesce(nullif(current_setting('test.deficit_przed', true), ''), '0')::int = 0 or n_kopia = current_setting('test.deficit_przed', true)::int, 'kopia ma tyle kont, ile było z celem deficit przed migracją (gdy takie były)');
   perform pg_temp.zakladam(n_maint >= n_kopia, 'wszyscy z kopii mają teraz maintain');
   perform pg_temp.zakladam(not exists (select 1 from public.nutrition_profiles_cel_deficyt_kopia k join public.nutrition_profiles p on p.athlete_id = k.athlete_id where p.goal is distinct from 'maintain'), 'każdy przeniesiony ma maintain');
 
