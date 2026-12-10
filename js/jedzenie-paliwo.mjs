@@ -109,5 +109,117 @@
     };
   }
 
-  g.BM_JEDZENIE_PALIWO = { KATEGORIE: KATEGORIE, TEKSTY: TEKSTY, MOMENTY: MOMENTY, STOPKA: STOPKA, kategoriaTypu: kategoriaTypu, kategoria: kategoria, paliwo: paliwo };
+  // ── PRZEPISY (blizna-570): pory z tabeli przepisy_reczne, dobór do kategorii dnia, limity z migracji 20261261, komunikaty błędów ──
+  var PORY = {
+    przed_treningiem: "Przed treningiem",
+    po_treningu: "Po treningu",
+    po_dlugim_biegu: "Po długim biegu",
+    dzien_przed_startem: "Dzień przed startem",
+    dzien_odpoczynku: "Dzień odpoczynku",
+    na_co_dzien: "Na co dzień"
+  };
+  // kategoria dnia → pory przepisów, które do niej pasują (przepisy z pasującą porą idą pierwsze, reszta za nimi)
+  var PORY_DNIA = {
+    "lekki": ["przed_treningiem", "po_treningu", "na_co_dzien"],
+    "jakosci": ["przed_treningiem", "po_treningu"],
+    "dlugi": ["przed_treningiem", "po_dlugim_biegu", "po_treningu"],
+    "przed-startem": ["dzien_przed_startem"],
+    "start": ["przed_treningiem", "po_dlugim_biegu"],
+    "wolny": ["dzien_odpoczynku", "na_co_dzien"],
+    "brak-planu": ["na_co_dzien"]
+  };
+  var LIMITY = { tytul: 120, opis: 400, skladniki: 60, skladnikZnakow: 400, kroki: 40, krokZnakow: 1000, czasMax: 1440, porcjeMin: 1, porcjeMax: 50, zdjecieBajty: 1048576 };
+
+  function przepisPasuje(przepis, kategoriaDnia) {
+    var pasujace = PORY_DNIA[kategoriaDnia];
+    if (!pasujace || !przepis || !Array.isArray(przepis.pory)) return false;
+    return przepis.pory.some(function (p) { return pasujace.indexOf(p) >= 0; });
+  }
+  // stabilnie: najpierw pasujące do dnia (w kolejności z listy), potem reszta (w kolejności z listy); bez kategorii kolejność bez zmian
+  function uporzadkujPrzepisy(przepisy, kategoriaDnia) {
+    var lista = Array.isArray(przepisy) ? przepisy.slice() : [];
+    if (!PORY_DNIA[kategoriaDnia]) return lista;
+    return lista.filter(function (p) { return przepisPasuje(p, kategoriaDnia); }).concat(lista.filter(function (p) { return !przepisPasuje(p, kategoriaDnia); }));
+  }
+
+  function czyscListe(lista) {
+    return (Array.isArray(lista) ? lista : []).map(function (x) { return String(x == null ? "" : x).trim(); }).filter(function (x) { return x.length > 0; });
+  }
+  function liczbaCalkowita(x) {
+    if (x === "" || x == null) return null;
+    var n = Number(x);
+    return isFinite(n) && Math.floor(n) === n ? n : NaN;
+  }
+  // formularz: { tytul, opis, skladniki[], kroki[], czas, porcje, pory[], opublikowany } → { ok, bledy: [zdania], wiersz: obiekt do zapisu }
+  function sprawdzFormularz(f) {
+    f = f || {};
+    var bledy = [], tytul = String(f.tytul == null ? "" : f.tytul).trim(), opis = String(f.opis == null ? "" : f.opis).trim();
+    var skladniki = czyscListe(f.skladniki), kroki = czyscListe(f.kroki), czas = liczbaCalkowita(f.czas), porcje = liczbaCalkowita(f.porcje);
+    var pory = (Array.isArray(f.pory) ? f.pory : []).filter(function (p, i, a) { return a.indexOf(p) === i; });
+    if (!tytul) bledy.push("Wpisz tytuł przepisu.");
+    else if (tytul.length > LIMITY.tytul) bledy.push("Tytuł może mieć do " + LIMITY.tytul + " znaków.");
+    if (opis.length > LIMITY.opis) bledy.push("Opis może mieć do " + LIMITY.opis + " znaków.");
+    if (skladniki.length > LIMITY.skladniki) bledy.push("Składników może być do " + LIMITY.skladniki + ".");
+    if (skladniki.some(function (x) { return x.length > LIMITY.skladnikZnakow; })) bledy.push("Jeden składnik może mieć do " + LIMITY.skladnikZnakow + " znaków.");
+    if (kroki.length > LIMITY.kroki) bledy.push("Kroków może być do " + LIMITY.kroki + ".");
+    if (kroki.some(function (x) { return x.length > LIMITY.krokZnakow; })) bledy.push("Jeden krok może mieć do " + LIMITY.krokZnakow + " znaków.");
+    if (czas !== null && (isNaN(czas) || czas < 0 || czas > LIMITY.czasMax)) bledy.push("Czas to liczba minut od 0 do " + LIMITY.czasMax + ".");
+    if (porcje !== null && (isNaN(porcje) || porcje < LIMITY.porcjeMin || porcje > LIMITY.porcjeMax)) bledy.push("Porcje to liczba od " + LIMITY.porcjeMin + " do " + LIMITY.porcjeMax + ".");
+    if (pory.some(function (p) { return !Object.prototype.hasOwnProperty.call(PORY, p); })) bledy.push("Wybrana pora jest nieznana.");
+    if (f.opublikowany && (!skladniki.length || !kroki.length)) bledy.push("Żeby opublikować przepis, dodaj co najmniej jeden składnik i jeden krok.");
+    return {
+      ok: bledy.length === 0,
+      bledy: bledy,
+      wiersz: { tytul: tytul, opis: opis || null, skladniki: skladniki, kroki: kroki, czas_min: czas, porcje: porcje, pory: pory, opublikowany: !!f.opublikowany }
+    };
+  }
+
+  // błąd z bazy albo ze Storage na zwykłe zdanie (nazwy ograniczeń z migracji 20261261 i 20261262)
+  function zdanieBledu(err) {
+    var tekst = String(err && (err.message || err.error_description || err.error || err.details) || err || "") + " " + String(err && err.code || "") + " " + String(err && err.statusCode || "");
+    var t = tekst.toLowerCase();
+    var wg = [
+      ["przepisy_reczne_tytul_check", "Tytuł musi mieć od 1 do " + LIMITY.tytul + " znaków."],
+      ["przepisy_reczne_opis_check", "Opis może mieć do " + LIMITY.opis + " znaków."],
+      ["przepisy_reczne_czas_check", "Czas to liczba minut od 0 do " + LIMITY.czasMax + "."],
+      ["przepisy_reczne_porcje_check", "Porcje to liczba od " + LIMITY.porcjeMin + " do " + LIMITY.porcjeMax + "."],
+      ["przepisy_reczne_pory_check", "Wybrana pora jest nieznana."],
+      ["przepisy_reczne_sciezka_check", "Nazwa pliku ze zdjęciem jest nieprawidłowa. Spróbuj wybrać zdjęcie jeszcze raz."],
+      ["przepisy_reczne_skladniki_check", "Składniki: do " + LIMITY.skladniki + " pozycji, każda od 1 do " + LIMITY.skladnikZnakow + " znaków."],
+      ["przepisy_reczne_kroki_check", "Kroki: do " + LIMITY.kroki + " pozycji, każdy od 1 do " + LIMITY.krokZnakow + " znaków."],
+      ["przepisy_reczne_publikacja_check", "Żeby opublikować przepis, dodaj co najmniej jeden składnik i jeden krok."]
+    ];
+    for (var i = 0; i < wg.length; i++) if (t.indexOf(wg[i][0]) >= 0) return wg[i][1];
+    if (t.indexOf("row-level security") >= 0 || t.indexOf("row level security") >= 0 || t.indexOf("42501") >= 0 || t.indexOf("unauthorized") >= 0) return "Przepisy mogą zapisywać tylko moderatorzy.";
+    if (t.indexOf("exceeded the maximum") >= 0 || t.indexOf("too large") >= 0 || t.indexOf("413") >= 0 || t.indexOf("payload") >= 0) return "Zdjęcie jest za duże. Wybierz mniejsze.";
+    if (t.indexOf("mime") >= 0 || t.indexOf("415") >= 0 || t.indexOf("not supported") >= 0) return "To zdjęcie ma nieobsługiwany format. Wybierz zdjęcie z galerii albo zrób je aparatem.";
+    if (t.indexOf("already exists") >= 0 || t.indexOf("duplicate") >= 0 || t.indexOf("409") >= 0) return "Takie zdjęcie już istnieje. Spróbuj jeszcze raz.";
+    if (t.indexOf("failed to fetch") >= 0 || t.indexOf("network") >= 0 || t.indexOf("timeout") >= 0) return "Brak połączenia. Spróbuj jeszcze raz za chwilę.";
+    return "Nie udało się zapisać przepisu. Spróbuj jeszcze raz.";
+  }
+
+  // nazwa pliku w kubełku przepisy-zdjecia: ^[a-z0-9][a-z0-9_-]{0,80}\.jpg$
+  function nazwaZdjecia(losowe) {
+    var s = String(losowe == null ? Math.random().toString(36).slice(2) : losowe).toLowerCase().replace(/[^a-z0-9]/g, "");
+    return "p" + (s || "0").slice(0, 40) + ".jpg";
+  }
+  var DRABINA = [[1280, 0.82], [1280, 0.7], [1024, 0.7], [1024, 0.58], [800, 0.58], [800, 0.45], [640, 0.45], [480, 0.4]];
+  // rysuj(bok, jakosc) → Promise<Blob>: zwraca pierwszy wynik mieszczący się w limicie kubełka (1 MB) albo null
+  function zmniejszDoLimitu(rysuj, limit) {
+    var granica = limit || LIMITY.zdjecieBajty, i = 0;
+    function dalej() {
+      if (i >= DRABINA.length) return Promise.resolve(null);
+      var krok = DRABINA[i++];
+      return Promise.resolve(rysuj(krok[0], krok[1])).then(function (blob) {
+        return blob && blob.size > 0 && blob.size <= granica ? blob : dalej();
+      });
+    }
+    return dalej();
+  }
+
+  g.BM_JEDZENIE_PALIWO = {
+    KATEGORIE: KATEGORIE, TEKSTY: TEKSTY, MOMENTY: MOMENTY, STOPKA: STOPKA, kategoriaTypu: kategoriaTypu, kategoria: kategoria, paliwo: paliwo,
+    PORY: PORY, PORY_DNIA: PORY_DNIA, LIMITY: LIMITY, DRABINA: DRABINA, przepisPasuje: przepisPasuje, uporzadkujPrzepisy: uporzadkujPrzepisy,
+    sprawdzFormularz: sprawdzFormularz, zdanieBledu: zdanieBledu, nazwaZdjecia: nazwaZdjecia, zmniejszDoLimitu: zmniejszDoLimitu
+  };
 })(globalThis);

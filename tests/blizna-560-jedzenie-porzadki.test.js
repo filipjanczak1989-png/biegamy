@@ -182,7 +182,7 @@ test('(2) obrazki jedzenia: jedna kopia, adres sprawdzany przy zapisie do pamię
     for (const w of wstawienia) assert.match(w, /^url\('\$\{(cssUrlJedzenia\((initImg|initialImg|newImg|url|food\.image_url)\)|url|safeImg|dayImg)\}'\)$/, nazwa + ': ' + w);
   }
   assert.equal(ile(KAL, "url('${cssUrlJedzenia("), 2); assert.equal(ile(NUT, "url('${cssUrlJedzenia("), 2);   /* 569: miniatury posiłków i „Często jadane” bez zdjęć, zostają dwa miejsca (zdjęcie produktu) */
-  assert.equal(ile(NUT, "url('${url}')"), 2, 'dwa pokazy slajdów z własnych grafik'); assert.equal(ile(NUT, "map(n => FOOD_IMG_BASE + 'j' + n + '.webp')"), 1);
+  assert.equal(ile(NUT, "url('${url}')"), 1, 'jeden pokaz slajdów z własnych grafik (od 570 bez karty cytatu)'); assert.equal(ile(NUT, "map(n => FOOD_IMG_BASE + 'j' + n + '.webp')"), 1);
   assert.ok(NUT.includes('const safeImg = cssUrlJedzenia(food.image_url);')); assert.equal(ile(KAL, "getFoodImageFromSeed('day_' + ds)"), 1);
   assert.equal(ile(SB, 'window.cssUrlJedzenia = function'), 1); assert.equal(ile(SB, 'window.getFoodImageForName = async function'), 1);
 
@@ -256,5 +256,5 @@ test('(4) widżet „Odżywianie dziś” usunięty w całości; (5) nagłówek 
   assert.ok(ZAW.includes("document.querySelectorAll('.week-sum,.coach-box')"));
   assert.match(ZAW, /<a class="nav-it" href="nutrition\.html" title="Odżywianie">/, 'wejście do Jedzenia z nawigacji zostaje');
   assert.doesNotMatch(NUT, /nawodnieni/i);
-  assert.ok(NUT.includes('<p class="bm-hero-opis">Posiłki i makroskładniki dnia.</p>'));
+  assert.ok(NUT.includes('<p class="bm-hero-opis">Co zjeść przed treningiem, w trakcie i po.</p>'));
 });

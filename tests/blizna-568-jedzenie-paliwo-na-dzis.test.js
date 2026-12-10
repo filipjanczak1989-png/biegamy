@@ -109,10 +109,11 @@ test('(3c) paliwo(): kształt wyniku (trzy wiersze albo jeden tekst, zawsze stop
 });
 
 /* ═════ ekran ═════ */
-function baza({ treningi, ath, blad, przepisy, bladPrzepisow }) {
+function baza({ treningi, ath, blad, przepisy, bladPrzepisow, moderator }) {
   const pytania = [];
   return {
     pytania,
+    rpc() { return Promise.resolve({ data: moderator ? true : null, error: null }); },   /* 570: przepisy_czy_moderator */
     from(tab) {
       const p = { tab, eq: [] }; pytania.push(p);
       const wynik = () => {
@@ -165,10 +166,10 @@ test('(5) przepisy Filipa: ukryte bez tabeli, bez błędu i gdy nic nie opubliko
   assert.equal(brakTabeli.el('paliwo-przepisy').style.display, 'none'); assert.equal(brakTabeli.el('paliwo-przepisy').innerHTML, '');
   const pusta = strona({ przepisy: [] }); await pusta.f.zaladujPrzepisyReczne(); assert.equal(pusta.el('paliwo-przepisy').style.display, 'none');
   const wyjatek = strona({}); wyjatek.ctx.sb.from = () => { throw new Error('sieć'); }; await wyjatek.f.zaladujPrzepisyReczne(); assert.equal(wyjatek.el('paliwo-przepisy').style.display, 'none');
-  const jest = strona({ przepisy: [{ id: 'r1', tytul: 'Makaron <b>z pesto</b>', czas_min: 25 }, { id: 'r2', tytul: 'Owsianka', czas_min: null }] }); await jest.f.zaladujPrzepisyReczne();
+  const jest = strona({ przepisy: [{ id: 'r1', tytul: 'Makaron <b>z pesto</b>', czas_min: 25, opublikowany: true }, { id: 'r2', tytul: 'Owsianka', czas_min: null, opublikowany: true }] }); await jest.f.zaladujPrzepisyReczne();
   assert.equal(jest.el('paliwo-przepisy').style.display, ''); const h = jest.el('paliwo-przepisy').innerHTML;
-  assert.match(h, /Przepisy Filipa/); assert.match(h, /Makaron &lt;b&gt;z pesto&lt;\/b&gt;/); assert.doesNotMatch(h, /<b>/); assert.match(h, /25 min/); assert.equal((h.match(/paliwo-przepis-m/g) || []).length, 1);
-  assert.deepEqual(plain(jest.pytania.find((p) => p.tab === 'przepisy_reczne').eq), [['opublikowany', true]], 'tylko opublikowane');
+  assert.match(h, />Przepisy</); assert.doesNotMatch(h, /Filipa/); assert.match(h, /Makaron &lt;b&gt;z pesto&lt;\/b&gt;/); assert.doesNotMatch(h, /<b>/); assert.match(h, /25 min/); assert.equal((h.match(/paliwo-przepis-m/g) || []).length, 1);
+  assert.deepEqual(plain(jest.pytania.find((p) => p.tab === 'przepisy_reczne').eq), [], 'filtr opublikowanych robi baza (RLS), front nie ufa sobie');   /* 570 */
 });
 
 test('(6) licznik dziennika: polska odmiana, bez kalorii; dziennik zwinięty i przełączany', () => {
@@ -189,7 +190,7 @@ test('(7) kształt strony: karta, przepisy, zwinięty dziennik, Co widzi trener;
   assert.ok(kart < prz && prz < dz && dz < fridge && fridge < bib && bib < zgo, 'kolejność: karta, przepisy, dziennik (w nim propozycja i biblioteka przepisów), trener');
   const dzTresc = NUT.slice(i('id="dz-zwij-tresc"'), zgo);
   for (const id of ['date-bar', 'hero-kcal', 'hero-ring-arc', 'quick-add-list', 'meal-slots', 'meals-list', 'meals-section-title']) assert.ok(dzTresc.includes('id="' + id + '"'), 'wewnątrz dziennika: ' + id);
-  assert.ok(dzTresc.includes('fridge-row') && dzTresc.includes('id="recipe-card"') && dzTresc.includes('openRecipeLibrary()'), 'od 569 Zaproponuj posiłek i Biblioteka przepisów są we wnętrzu dziennika'); assert.ok(i('id="quote-card"') > zgo, 'cytat dnia poza dziennikiem');
+  assert.ok(dzTresc.includes('fridge-row') && dzTresc.includes('id="recipe-card"') && dzTresc.includes('openRecipeLibrary()'), 'od 569 Zaproponuj posiłek i Biblioteka przepisów są we wnętrzu dziennika'); assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
   assert.match(NUT, /id="dz-zwij-tresc" hidden>/); assert.match(NUT, /id="zt-tresc" hidden>/);
   const naglowek = NUT.slice(i('id="dz-zwij-gl"'), i('id="dz-zwij-tresc"'));
   assert.doesNotMatch(naglowek, /kcal/i); assert.match(naglowek, /id="dz-licznik"/); assert.match(naglowek, /aria-expanded="false"/);

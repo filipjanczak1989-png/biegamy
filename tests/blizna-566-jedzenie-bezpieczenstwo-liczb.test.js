@@ -33,8 +33,8 @@ function strona(profil, logi) {
     document: { getElementById: el, querySelector: (s) => (s === '.hero-ring-wrap' ? pierscien : null) },
     sb: { from: () => { const q = { select: () => q, eq: () => q, gte: () => q, lte: () => Promise.resolve({ data: logi || [] }) }; return q; } },
   });
-  const kod = wytnij(NUT, 'async function loadTrainingContext', '// DATE BAR') + '\n' + wytnij(NUT, 'const PROTEIN_GKG', 'function renderDayGrading') +
-    '\nthis.estimateTrainingKcal = estimateTrainingKcal; this.loadTrainingContext = loadTrainingContext; this.gradeDay = gradeDay;';
+  const kod = wytnij(NUT, 'async function loadTrainingContext', '// DATE BAR') + '\n' + wytnij(NUT, 'const PROTEIN_GKG', '// ── MACRO CARDS') +
+    '\nthis.estimateTrainingKcal = estimateTrainingKcal; this.loadTrainingContext = loadTrainingContext;';
   vm.runInContext(kod, ctx);
   const blokHero = wytnij(NUT, "  let target = null;\n  const _ringWrap", '  // Kontekst — kalorie z treningu');
   vm.runInContext('this.hero = function(totals) {\n' + blokHero + '\n  return target; }', ctx);
@@ -83,19 +83,19 @@ test('(b) karta dnia: bez tdee sama suma, bez kółka i bez celu; z tdee kółko
   assert.ok(NUT.includes("document.getElementById('profile-prompt').style.display = (_profile && _profile.tdee) ? 'none' : 'block';"), 'sam wiersz ze zgodami to jeszcze nie profil');
 });
 
-test('(b) kontekst dnia: bez celu nie ma „Do pułapu” ani „Netto”; z celem są', async () => {
+test('(b) kontekst dnia: bez celu nie ma „Do celu” ani „Netto”; z celem są', async () => {
   const bieg = [{ training_type: 'Rozbieganie', distance_km: 10, calories: 600 }];
   const bez = strona({ tdee: null, weight_kg: 70 }, bieg);
   await bez.ctx.loadTrainingContext(1500, null);
   const t1 = bez.el('hero-context').innerHTML;
   assert.match(t1, /Trening: <span class="ctx-pos">-600 kcal<\/span>/);
-  assert.doesNotMatch(t1, /Netto|pułap/);
+  assert.doesNotMatch(t1, /Netto|Do celu/);
   const pusty = strona({ tdee: null }, []);
   await pusty.ctx.loadTrainingContext(1500, null);
   assert.equal(pusty.el('hero-context').innerHTML, '', 'bez celu i bez treningu nic');
   const z = strona({ tdee: 2400, weight_kg: 70 }, bieg);
   await z.ctx.loadTrainingContext(1500, 2400);
-  assert.match(z.el('hero-context').innerHTML, /Netto: 900 kcal · Do pułapu: 1500/);
+  assert.match(z.el('hero-context').innerHTML, /Netto: 900 kcal · Do celu: 1500/);
 });
 
 test('(c) kalorie treningu: zapisane najpierw, wzór z wagi tylko gdy waga jest, bez wagi zero; wspólny wzór z Formą', () => {
@@ -117,16 +117,10 @@ test('(c) bez wagi nie ma wiersza „Trening: -N kcal”', async () => {
   const s = strona({ tdee: 2400 }, [{ training_type: 'Rozbieganie', distance_km: 10, duration: '1:00:00' }]);
   await s.ctx.loadTrainingContext(1500, 2400);
   assert.doesNotMatch(s.el('hero-context').innerHTML, /Trening/);
-  assert.match(s.el('hero-context').innerHTML, /Do pułapu: 900 kcal/);
+  assert.match(s.el('hero-context').innerHTML, /Do celu: 900 kcal/);
 });
 
-test('(b) próg białka bez wagi: kryterium neutralne i brak celu na karcie, nie 70 kg', () => {
-  const s = strona({ tdee: 2400 });
-  const dzien = { kcal: 2400, protein: 10, fiber: 30, salt: 1, sugar: 10 };
-  const bezWagi = s.ctx.gradeDay(dzien, 2400, null, 'maintain');
-  const zWaga = s.ctx.gradeDay(dzien, 2400, 70, 'maintain');
-  assert.equal(bezWagi.score - zWaga.score, 15 - 5, 'bez wagi neutralne 15 zamiast 5 za niskie białko');
-  assert.equal(s.ctx.gradeDay({ ...dzien, protein: 200 }, 2400, 70, 'deficit').score, s.ctx.gradeDay({ ...dzien, protein: 200 }, 2400, 70, 'maintain').score);
+test('(b) próg białka bez wagi: brak celu na karcie, nie 70 kg (ocena dni usunięta w 570, zostają karty makro)', () => {
   assert.ok(NUT.includes('target: weight ? Math.round(weight * (PROTEIN_GKG[goal] || 1.6)) : null,'));
   assert.ok(NUT.includes('const weight = _profile?.weight_kg > 0 ? _profile.weight_kg : null;'));
 });

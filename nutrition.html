@@ -917,95 +917,8 @@ body {
 .mwc-who-line.warn { background: rgba(var(--accent-rgb),0.55); }
 .mwc-who-line.warn::before {
   color: rgba(var(--accent-rgb),0.85);
-  content: 'limit';
+  content: 'WHO';
 }
-
-/* ── GRADING DNI — kolorowe kropki ── */
-.day-grading {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.dg-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.dg-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.dg-legend {
-  display: flex;
-  gap: 10px;
-  font-size: 9px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-}
-.dg-legend span { display: inline-flex; align-items: center; gap: 4px; }
-.dg-legend i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.dg-grid {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-}
-.dg-day {
-  flex: 1;
-  text-align: center;
-}
-.dg-day-label {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  color: var(--muted);
-  margin-bottom: 6px;
-  letter-spacing: 0.04em;
-}
-.dg-day-label.today { color: var(--accent); font-weight: 700; }
-.dg-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: 'DM Mono', monospace;
-  border: 1.5px solid transparent;
-}
-.dg-dot.good { background: rgba(91,185,104,0.18); border-color: rgba(91,185,104,0.5); color: #7dd494; }
-.dg-dot.medium { background: rgba(240,173,78,0.18); border-color: rgba(240,173,78,0.5); color: #f8c878; }
-.dg-dot.poor { background: rgba(var(--accent-rgb),0.18); border-color: rgba(var(--accent-rgb),0.5); color: #ff8a6c; }
-.dg-dot.empty { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: var(--muted); }
-.dg-dot-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 14px;
-}
-.dg-summary {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--border);
-  font-size: 10px;
-  color: var(--fg2);
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.04em;
-}
-.dg-summary span b { color: var(--fg); font-weight: 700; }
 
 /* WEEK SUMMARY CARDS */
 .week-summary {
@@ -1618,6 +1531,7 @@ body {
   padding-right: 30px;
   cursor: pointer;
 }
+.field select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .field select option {
   background: #14141c;
   color: #f5f5f7;
@@ -2562,195 +2476,6 @@ body {
 }
 .ai-suggestion:active { background: rgba(var(--accent-rgb),0.15); color: var(--accent); }
 
-/* ═══════════════════ QUOTE CARD — 1 cytat + 4 grafiki rotujące w tle ═══════════════════ */
-.quote-card {
-  position: relative;
-  border: 1px solid rgba(var(--accent-rgb),0.18);
-  border-radius: 22px;
-  margin-bottom: 18px;
-  overflow: hidden;
-  animation: quoteFade 0.6s cubic-bezier(0.16,1,0.3,1);
-  box-shadow:
-    0 16px 48px rgba(0,0,0,0.55),
-    0 0 24px rgba(var(--accent-rgb),0.08),
-    inset 0 1px 0 rgba(255,255,255,0.06);
-  background: rgba(14,12,16,1);  /* fallback gdy grafiki się nie ładują */
-  min-height: 240px;
-}
-@keyframes quoteFade {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Slider grafik — warstwa pod treścią */
-.quote-bg-slider {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-.quote-bg-slide {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transition: opacity 1.2s ease-in-out;
-  pointer-events: none;
-}
-.quote-bg-slide.active {
-  opacity: 1;
-}
-
-/* Overlay ciemny dla czytelności */
-.quote-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(135deg, rgba(10,8,9,0.78) 0%, rgba(14,12,16,0.62) 50%, rgba(var(--accent-rgb),0.10) 100%);
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* Glow w prawym górnym */
-.quote-card::before {
-  content: '';
-  position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 220px;
-  height: 220px;
-  background: radial-gradient(circle, rgba(var(--accent-rgb),0.12) 0%, transparent 70%);
-  pointer-events: none;
-  animation: quoteGlow 6s ease-in-out infinite;
-  z-index: 3;
-}
-@keyframes quoteGlow {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-/* Content na wierzchu */
-.quote-content {
-  position: relative;
-  z-index: 4;
-  padding: 22px 24px 16px;
-}
-
-.quote-mark {
-  position: absolute;
-  top: -6px;
-  left: 18px;
-  font-family: 'Georgia', serif;
-  font-size: 100px;
-  line-height: 1;
-  color: var(--accent);
-  opacity: 0.32;
-  pointer-events: none;
-  font-weight: bold;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.7);
-}
-.quote-label {
-  position: relative;
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  text-shadow: 0 0 12px rgba(var(--accent-rgb),0.4);
-}
-.quote-label::before {
-  content: '';
-  display: inline-block;
-  width: 18px;
-  height: 1px;
-  background: var(--accent);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb),0.5);
-}
-.quote-text {
-  font-family: 'Georgia', serif;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--fg);
-  font-style: italic;
-  font-weight: 400;
-  margin-bottom: 16px;
-  letter-spacing: 0.005em;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.85), 0 0 20px rgba(0,0,0,0.6);
-}
-.quote-author {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  color: var(--fg);
-  letter-spacing: 0.08em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.85);
-}
-.quote-author::before {
-  content: '—';
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 14px;
-}
-.quote-category {
-  margin-left: auto;
-  font-size: 9px;
-  color: var(--accent);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  background: rgba(var(--accent-rgb),0.20);
-  border: 1px solid rgba(var(--accent-rgb),0.45);
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-weight: 700;
-  backdrop-filter: blur(8px);
-}
-
-/* Dots indicator dla rotujących grafik */
-.quote-dots {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 0 14px;
-}
-.quote-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.25);
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: all 0.3s;
-  -webkit-tap-highlight-color: transparent;
-}
-.quote-dot.active {
-  width: 24px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--accent), #ffb74d);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb),0.5);
-}
-.quote-loading {
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-
 /* ═══════════════════ ONBOARDING — PREMIUM ═══════════════════ */
 .onboard {
   position: fixed;
@@ -3342,6 +3067,27 @@ body {
 .paliwo-przepis { flex: 0 0 150px; background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .paliwo-przepis-t { font-size: 12px; font-weight: 600; color: var(--fg); }
 .paliwo-przepis-m { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.przepisy-gl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.przepisy-gl .paliwo-nazwa { margin-bottom: 0; }
+button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; display: block; }
+.paliwo-przepis-a { font-size: 10px; color: var(--muted); margin-top: 6px; opacity: 0.85; }
+.przepis-szkic { color: var(--accent); }
+.przepis-dodaj { background: none; border: 0; color: var(--accent); font-size: 13px; font-weight: 600; padding: 8px 0; cursor: pointer; font-family: inherit; }
+.przepis-zdj { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+.przepis-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.przepis-opis { font-size: 14px; color: var(--fg); margin: 0 0 14px; }
+.przepis-lista { margin: 0 0 14px; padding-left: 20px; font-size: 14px; color: var(--fg); }
+.przepis-lista li { margin-bottom: 6px; }
+.przepis-autor { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.przepis-blad { background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.4); color: #ff9a9a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.przepis-poz { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.przepis-poz input, .przepis-poz textarea { flex: 1; min-width: 0; }
+.przepis-usun { flex: 0 0 36px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted); cursor: pointer; }
+#pf2-kroki .przepis-poz::before { content: attr(data-nr) "."; flex: 0 0 18px; padding-top: 11px; font-size: 13px; color: var(--muted); }
+.przepis-pory { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.przepis-pora { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg); cursor: pointer; }
+.przepis-pora input { width: 20px; height: 20px; flex: 0 0 auto; padding: 0; -webkit-appearance: checkbox; -moz-appearance: checkbox; appearance: auto; accent-color: var(--accent); }
+.przepis-publ { margin-top: 4px; align-items: flex-start; }
 .zw-blok { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; }
 .zw-gl { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; background: none; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .zw-tyt { font-weight: 700; font-size: 14px; }
@@ -3375,7 +3121,7 @@ body {
 <section class="bm-hero" data-bm-hero="nutrition">
   <div class="bm-hero-tresc">
     <h1 class="bm-hero-tytul">Paliwo na <span>trening</span></h1>
-    <p class="bm-hero-opis">Posiłki i makroskładniki dnia.</p>
+    <p class="bm-hero-opis">Co zjeść przed treningiem, w trakcie i po.</p>
   </div>
 </section>
 
@@ -3383,7 +3129,7 @@ body {
   <!-- Profile prompt (jeśli brak profilu) -->
   <div id="profile-prompt" class="profile-prompt" style="display:none;">
     <div class="profile-prompt-title">Skonfiguruj profil</div>
-    <div class="profile-prompt-text">Bez profilu pokazujemy tylko sumy. Podaj wagę, wzrost i cel — policzymy twój dzienny pułap.</div>
+    <div class="profile-prompt-text">Bez profilu pokazujemy tylko sumy. Profil jest opcjonalny i potrzebny tylko do kalorii w dzienniku.</div>
     <button class="btn-primary" onclick="openProfileModal()">Skonfiguruj</button>
   </div>
 
@@ -3569,29 +3315,6 @@ body {
     </div>
   </div>
 
-  <!-- QUOTE CARD — 1 cytat dnia + 4 grafiki rotujące w tle -->
-  <div class="quote-card" id="quote-card" style="display:none;">
-    <!-- Slider grafik w tle (4 rotujące) -->
-    <div class="quote-bg-slider" id="quote-bg-slider">
-      <!-- divy z background-image generowane przez JS -->
-    </div>
-    <div class="quote-overlay"></div>
-    <!-- Treść cytatu na wierzchu -->
-    <div class="quote-content">
-      <div class="quote-mark">"</div>
-      <div class="quote-label">Cytat dnia</div>
-      <div class="quote-text" id="quote-text">—</div>
-      <div class="quote-author">
-        <span id="quote-author">—</span>
-        <span class="quote-category" id="quote-category"></span>
-      </div>
-    </div>
-    <!-- Kropki indicatora grafiki -->
-    <div class="quote-dots" id="quote-dots">
-      <!-- generowane przez JS -->
-    </div>
-  </div>
-
   </div><!-- /view-today -->
 
   <!-- VIEW: WEEK -->
@@ -3600,20 +3323,6 @@ body {
     <div class="range-toggle">
       <button class="range-btn active" id="range-week" onclick="setWeekRange('week')">7 dni</button>
       <button class="range-btn" id="range-month" onclick="setWeekRange('month')">30 dni</button>
-    </div>
-
-    <!-- GRADING — kolorowe kropki dni (tylko dla 7 dni) -->
-    <div class="day-grading" id="day-grading">
-      <div class="dg-header">
-        <div class="dg-title">Ocena dni</div>
-        <div class="dg-legend">
-          <span><i style="background:#7dd494"></i>dobry</span>
-          <span><i style="background:#f8c878"></i>średni</span>
-          <span><i style="background:#ff8a6c"></i>słaby</span>
-        </div>
-      </div>
-      <div class="dg-grid" id="dg-grid"><!-- generowane JS --></div>
-      <div class="dg-summary" id="dg-summary"><!-- generowane JS --></div>
     </div>
 
     <!-- 7 wykresów per makro -->
@@ -3732,9 +3441,7 @@ body {
 
   <!-- DISCLAIMER -->
   <div class="disclaimer">
-    BiegaMy Nutrition to <b>tracker faktów</b> — pokazuje wartości odżywcze
-    posiłków bez sugestii i planów dietetycznych. Nie zastępuje konsultacji
-    z dietetykiem ani lekarzem.
+    Dziennik pokazuje, co zjadłeś. Nie ocenia i nie układa diety. Nie zastępuje dietetyka ani lekarza.
     <div id="ai-quota-info" style="margin-top:8px;font-size:10px;color:var(--muted);"></div>
   </div>
 
@@ -3881,7 +3588,7 @@ body {
         <!-- WHO info -->
         <div class="pc-who-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="width:13px;height:13px;flex-shrink:0;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-          <span>WHO zaleca dziennie: błonnik ≥25g, cukier ≤50g, sól ≤5g</span>
+          <span>Wartości odniesienia WHO na dobę: błonnik 25 g, cukier 50 g, sól 5 g</span>
         </div>
       </div>
 
@@ -4063,7 +3770,7 @@ body {
     </div>
     <div class="onboard-title">Uzupełnij <span>profil</span></div>
     <div class="onboard-text">
-      Opcjonalnie. Z tymi danymi policzymy dzienny pułap w dzienniku. Bez nich zostaje sama suma dnia.
+      Opcjonalnie. Z tymi danymi pokażemy w dzienniku cel dnia. Bez nich zostaje sama suma dnia.
     </div>
     <div class="onboard-form">
       <div class="field-row">
@@ -4101,8 +3808,8 @@ body {
       <div class="field">
         <label class="field-label">Cel</label>
         <select id="ob-goal">
-          <option value="maintain" selected>Utrzymanie wagi</option>
-          <option value="surplus">Masa (+300 kcal/dzień)</option>
+          <option value="maintain" selected>Utrzymanie</option>
+          <option value="surplus">Budowanie masy</option>
         </select>
       </div>
     </div>
@@ -4185,6 +3892,61 @@ body {
 <!-- ─────────────────────────────────────── -->
 <!-- MODAL: PROFILE -->
 <!-- ─────────────────────────────────────── -->
+<!-- blizna-570: widok przepisu i formularz moderatora -->
+<div id="przepis-widok" class="modal hidden" onclick="if(event.target===this) zamknijPrzepis()">
+  <div class="modal-card">
+    <img id="pw-zdj" class="przepis-zdj" alt="" style="display:none;">
+    <div class="modal-title" id="pw-tytul" style="margin-bottom:6px;"></div>
+    <div class="przepis-meta" id="pw-meta"></div>
+    <p class="przepis-opis" id="pw-opis"></p>
+    <div id="pw-skladniki-sek"><div class="field-label">Składniki</div><ul class="przepis-lista" id="pw-skladniki"></ul></div>
+    <div id="pw-kroki-sek"><div class="field-label">Przygotowanie</div><ol class="przepis-lista" id="pw-kroki"></ol></div>
+    <div class="przepis-autor" id="pw-autor"></div>
+    <div class="btn-row" id="pw-akcje" style="display:none;margin-top:14px;">
+      <button type="button" class="btn-secondary" onclick="usunPrzepis(this.parentElement.dataset.id)">Usuń</button>
+      <button type="button" class="btn-secondary" onclick="otworzFormularzPrzepisu(this.parentElement.dataset.id)">Edytuj</button>
+      <button type="button" class="btn-primary" onclick="zamknijPrzepis()">Zamknij</button>
+    </div>
+    <div class="btn-row" style="margin-top:14px;" id="pw-zamknij-rz"><button type="button" class="btn-primary" onclick="zamknijPrzepis()">Zamknij</button></div>
+  </div>
+</div>
+<div id="przepis-form" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-title" id="pf2-naglowek">Nowy przepis</div>
+    <div class="modal-sub">Tytuł, składniki i kroki. Zdjęcie jest opcjonalne.</div>
+    <div id="pf2-blad" class="przepis-blad" role="alert" style="display:none;"></div>
+    <div class="field"><label class="field-label" for="pf2-tytul">Tytuł (do 120 znaków)</label><input id="pf2-tytul" type="text" maxlength="120" autocomplete="off"></div>
+    <div class="field"><label class="field-label" for="pf2-opis">Krótki opis (do 400 znaków)</label><textarea id="pf2-opis" rows="2" maxlength="400"></textarea></div>
+    <div class="field">
+      <label class="field-label">Składniki (do 60, każdy do 400 znaków)</label>
+      <div id="pf2-skladniki"></div>
+      <button type="button" class="przepis-dodaj" onclick="przepisDodajPozycje('skladnik')">+ Dodaj składnik</button>
+    </div>
+    <div class="field">
+      <label class="field-label">Kroki (do 40, każdy do 1000 znaków)</label>
+      <div id="pf2-kroki"></div>
+      <button type="button" class="przepis-dodaj" onclick="przepisDodajPozycje('krok')">+ Dodaj krok</button>
+    </div>
+    <div class="field-row" style="align-items:end;">
+      <div class="field"><label class="field-label" for="pf2-czas">Czas (minuty, 0 do 1440)</label><input id="pf2-czas" type="number" inputmode="numeric" min="0" max="1440" step="1"></div>
+      <div class="field"><label class="field-label" for="pf2-porcje">Porcje (1 do 50)</label><input id="pf2-porcje" type="number" inputmode="numeric" min="1" max="50" step="1"></div>
+    </div>
+    <div class="field"><label class="field-label">Pory</label><div id="pf2-pory" class="przepis-pory"></div></div>
+    <div class="field">
+      <label class="field-label" for="pf2-plik">Zdjęcie (zmniejszymy je do 1 MB, jpeg)</label>
+      <img id="pf2-podglad" class="przepis-zdj" alt="" style="display:none;">
+      <input id="pf2-plik" type="file" accept="image/*" onchange="przepisWybierzZdjecie(this.files && this.files[0])">
+      <button type="button" class="przepis-dodaj" id="pf2-zdj-usun" style="display:none;" onclick="przepisUsunZdjecie()">Usuń zdjęcie</button>
+    </div>
+    <label class="przepis-pora przepis-publ"><input id="pf2-publ" type="checkbox"><span>Opublikowany (widzą go wszyscy zalogowani; wymaga co najmniej jednego składnika i jednego kroku)</span></label>
+    <div class="btn-row" style="margin-top:14px;">
+      <button type="button" class="btn-secondary" id="pf2-usun-przepis" style="display:none;" onclick="usunPrzepis(_przepisFormId)">Usuń przepis</button>
+      <button type="button" class="btn-secondary" onclick="zamknijFormularzPrzepisu()">Anuluj</button>
+      <button type="button" class="btn-primary" id="pf2-zapisz" onclick="zapiszPrzepis()">Zapisz</button>
+    </div>
+  </div>
+</div>
+
 <div id="recipe-library-modal" class="modal hidden" onclick="if(event.target===this) closeRecipeLibrary()">
   <div class="modal-card recipe-lib-card">
     <div class="recipe-lib-head">
@@ -4208,48 +3970,48 @@ body {
       </div>
     </div>
     <div class="modal-title">Profil odżywczy</div>
-    <div class="modal-sub">Twoje dane do liczenia dziennego pułapu</div>
-
-    <div class="field">
-      <label class="field-label">Płeć</label>
-      <select id="pf-sex">
-        <option value="M">Mężczyzna</option>
-        <option value="F">Kobieta</option>
-      </select>
-    </div>
+    <div class="modal-sub">Potrzebne tylko do kalorii w dzienniku. Możesz to pominąć.</div>
 
     <div class="field-row">
       <div class="field">
-        <label class="field-label">Wiek</label>
-        <input type="number" id="pf-age" min="14" max="100" inputmode="numeric">
-      </div>
-      <div class="field">
-        <label class="field-label">Aktywność</label>
-        <select id="pf-activity">
-          <option value="1.2">Siedzący tryb</option>
-          <option value="1.4" selected>Lekki (3-4 treningi/tyg.)</option>
-          <option value="1.55">Umiarkowany (5-6/tyg.)</option>
-          <option value="1.75">Aktywny (7+/tyg.)</option>
+        <label class="field-label" for="pf-sex">Płeć</label>
+        <select id="pf-sex">
+          <option value="M">Mężczyzna</option>
+          <option value="F">Kobieta</option>
         </select>
       </div>
+      <div class="field">
+        <label class="field-label" for="pf-age">Wiek</label>
+        <input type="number" id="pf-age" min="14" max="100" inputmode="numeric">
+      </div>
     </div>
 
     <div class="field-row">
       <div class="field">
-        <label class="field-label">Waga (kg)</label>
+        <label class="field-label" for="pf-weight">Waga (kg)</label>
         <input type="number" id="pf-weight" min="30" max="200" step="0.1" inputmode="decimal">
       </div>
       <div class="field">
-        <label class="field-label">Wzrost (cm)</label>
+        <label class="field-label" for="pf-height">Wzrost (cm)</label>
         <input type="number" id="pf-height" min="120" max="220" inputmode="numeric">
       </div>
     </div>
 
     <div class="field">
+      <label class="field-label" for="pf-activity">Aktywność</label>
+      <select id="pf-activity">
+        <option value="1.2">Siedzący tryb</option>
+        <option value="1.4" selected>Lekki (3-4 treningi tygodniowo)</option>
+        <option value="1.55">Umiarkowany (5-6 treningów tygodniowo)</option>
+        <option value="1.75">Aktywny (7 i więcej treningów tygodniowo)</option>
+      </select>
+    </div>
+
+    <div class="field">
       <label class="field-label">Cel</label>
       <select id="pf-goal">
-        <option value="maintain">Utrzymanie wagi</option>
-        <option value="surplus">Lekki przyrost (+300 kcal)</option>
+        <option value="maintain">Utrzymanie</option>
+        <option value="surplus">Budowanie masy</option>
       </select>
     </div>
 
@@ -4986,13 +4748,15 @@ let _paliwoPlan = null;   // { treningi, starty }: plan na dziś i jutro oraz da
 function odswiezPaliwo() {
   const el = document.getElementById('paliwo-karta');
   if (!el) return;
-  if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; _paliwoKategoria = null; rysujPrzepisy(); return; }
   const p = window.BM_JEDZENIE_PALIWO.paliwo(new Date().toLocaleDateString('en-CA'), _paliwoPlan.treningi, _paliwoPlan.starty);
   const tresc = p.wiersze
     ? p.wiersze.map(w => '<div class="paliwo-wiersz"><div class="paliwo-moment">' + escapeHtml(w[0]) + '</div><div class="paliwo-tekst">' + escapeHtml(w[1]) + '</div></div>').join('')
     : '<div class="paliwo-wiersz"><div class="paliwo-tekst">' + escapeHtml(p.tekst) + '</div></div>';
   el.innerHTML = '<div class="paliwo-nazwa" data-kategoria="' + escapeHtml(p.kategoria) + '">Paliwo na dziś · ' + escapeHtml(p.nazwa) + '</div>' + tresc + '<div class="paliwo-stopka">' + escapeHtml(p.stopka) + '</div>';
   el.style.display = '';
+  _paliwoKategoria = p.kategoria;
+  rysujPrzepisy();
 }
 async function zaladujPaliwo() {
   try {
@@ -5011,17 +4775,278 @@ async function zaladujPaliwo() {
     odswiezPaliwo();
   } catch (e) { console.warn('[paliwo]', e); }
 }
+/* blizna-570: przepisy pisane ręcznie. Czytają zalogowani (opublikowane), piszą moderatorzy (baza pilnuje, front tylko ukrywa przyciski). */
+const PRZEPISY_KOLUMNY = 'id, tytul, opis, skladniki, kroki, czas_min, porcje, pory, zdjecie_sciezka, opublikowany, autor_id, zmieniono_at';
+const PRZEPISY_KUBELEK = 'przepisy-zdjecia';
+let _przepisy = [];
+let _przepisyModerator = false;
+let _przepisyAutorzy = {};
+let _paliwoKategoria = null;
+let _przepisFormId = null;
+let _przepisFormZdjecie = { blob: null, adres: '', staraSciezka: null, usun: false };
+let _przepisZapis = false;
+function przepisPaliwoMod() { return window.BM_JEDZENIE_PALIWO || null; }
+function tekstPorcji(n) {
+  const mod10 = n % 10, mod100 = n % 100;
+  return n + ' ' + (n === 1 ? 'porcja' : (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) ? 'porcje' : 'porcji');
+}
+function rysujPrzepisy() {
+  const el = document.getElementById('paliwo-przepisy');
+  const M = przepisPaliwoMod();
+  if (!el || !M) return;
+  if (!_przepisy.length && !_przepisyModerator) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const lista = M.uporzadkujPrzepisy(_przepisy, _paliwoKategoria);
+  const dodaj = _przepisyModerator ? '<button type="button" class="przepis-dodaj" onclick="otworzFormularzPrzepisu(null)">+ Dodaj przepis</button>' : '';
+  const karty = lista.length ? lista.map(r => {
+    const autor = _przepisyAutorzy[r.autor_id];
+    return '<button type="button" class="paliwo-przepis" data-id="' + escapeHtml(String(r.id)) + '" onclick="otworzPrzepis(this.dataset.id)">' +
+      '<div class="paliwo-przepis-t">' + escapeHtml(r.tytul || '') + '</div>' +
+      (r.czas_min > 0 ? '<div class="paliwo-przepis-m">' + Number(r.czas_min) + ' min</div>' : '') +
+      (r.opublikowany ? '' : '<div class="paliwo-przepis-m przepis-szkic">Szkic</div>') +
+      (autor ? '<div class="paliwo-przepis-a">' + escapeHtml(autor) + '</div>' : '') + '</button>';
+  }).join('') : '';
+  el.innerHTML = '<div class="przepisy-gl"><div class="paliwo-nazwa">Przepisy</div>' + dodaj + '</div><div class="paliwo-przepisy-rz">' + karty + '</div>';
+  el.style.display = '';
+}
 async function zaladujPrzepisyReczne() {
   const el = document.getElementById('paliwo-przepisy');
   if (!el) return;
   el.style.display = 'none';
   try {
-    const { data, error } = await sb.from('przepisy_reczne').select('id, tytul, czas_min').eq('opublikowany', true).order('zmieniono_at', { ascending: false }).limit(12);
-    if (error || !Array.isArray(data) || data.length === 0) return;   // tabela może nie istnieć albo nic nie jest opublikowane: sekcja zostaje ukryta, bez komunikatu
-    el.innerHTML = '<div class="paliwo-nazwa" style="margin-bottom:6px;">Przepisy Filipa</div><div class="paliwo-przepisy-rz">' +
-      data.map(r => '<div class="paliwo-przepis"><div class="paliwo-przepis-t">' + escapeHtml(r.tytul || '') + '</div>' + (r.czas_min > 0 ? '<div class="paliwo-przepis-m">' + Number(r.czas_min) + ' min</div>' : '') + '</div>').join('') + '</div>';
-    el.style.display = '';
+    const [lista, mod] = await Promise.all([
+      sb.from('przepisy_reczne').select(PRZEPISY_KOLUMNY).order('zmieniono_at', { ascending: false }).limit(60),
+      sb.rpc('przepisy_czy_moderator')
+    ]);
+    _przepisyModerator = !mod.error && mod.data === true;
+    _przepisy = (!lista.error && Array.isArray(lista.data)) ? lista.data : [];   // tabela może nie istnieć: sekcja zostaje ukryta, bez komunikatu
+    const ids = [...new Set(_przepisy.map(r => r.autor_id).filter(Boolean))];
+    _przepisyAutorzy = {};
+    if (ids.length) {
+      try {
+        const a = await sb.from('athletes').select('id, full_name').in('id', ids);
+        (a.data || []).forEach(x => { const imie = String(x.full_name || '').trim().split(/\s+/)[0]; if (imie) _przepisyAutorzy[x.id] = imie; });
+      } catch (e) { /* imiona autorów są dodatkiem */ }
+    }
+    rysujPrzepisy();
   } catch (e) { /* bez tabeli przepisów sekcja zostaje ukryta */ }
+}
+function przepisPoId(id) { return _przepisy.find(r => String(r.id) === String(id)) || null; }
+async function przepisAdresZdjecia(sciezka) {
+  if (!sciezka) return '';
+  try {
+    const r = await sb.storage.from(PRZEPISY_KUBELEK).createSignedUrl(sciezka, 3600);
+    return (!r.error && r.data && r.data.signedUrl) ? safeUrlAttr(r.data.signedUrl) : '';
+  } catch (e) { return ''; }
+}
+async function otworzPrzepis(id) {
+  const r = przepisPoId(id), M = przepisPaliwoMod();
+  if (!r || !M) return;
+  const meta = [];
+  if (r.czas_min > 0) meta.push(Number(r.czas_min) + ' min');
+  if (r.porcje > 0) meta.push(tekstPorcji(Number(r.porcje)));
+  (r.pory || []).forEach(p => { if (M.PORY[p]) meta.push(M.PORY[p]); });
+  const autor = _przepisyAutorzy[r.autor_id];
+  document.getElementById('pw-tytul').textContent = r.tytul || '';
+  document.getElementById('pw-opis').textContent = r.opis || '';
+  document.getElementById('pw-opis').style.display = r.opis ? '' : 'none';
+  document.getElementById('pw-meta').textContent = meta.join(' · ') + (r.opublikowany ? '' : (meta.length ? ' · ' : '') + 'Szkic');
+  document.getElementById('pw-autor').textContent = autor ? 'Autor: ' + autor : '';
+  document.getElementById('pw-skladniki').innerHTML = (r.skladniki || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('');
+  document.getElementById('pw-kroki').innerHTML = (r.kroki || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('');
+  document.getElementById('pw-skladniki-sek').style.display = (r.skladniki || []).length ? '' : 'none';
+  document.getElementById('pw-kroki-sek').style.display = (r.kroki || []).length ? '' : 'none';
+  const zdj = document.getElementById('pw-zdj');
+  zdj.removeAttribute('src');
+  zdj.style.display = 'none';
+  document.getElementById('pw-akcje').style.display = _przepisyModerator ? '' : 'none';
+  document.getElementById('pw-zamknij-rz').style.display = _przepisyModerator ? 'none' : '';
+  document.getElementById('pw-akcje').dataset.id = String(r.id);
+  document.getElementById('przepis-widok').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  if (r.zdjecie_sciezka) {
+    const adres = await przepisAdresZdjecia(r.zdjecie_sciezka);
+    if (adres && !document.getElementById('przepis-widok').classList.contains('hidden') && document.getElementById('pw-akcje').dataset.id === String(r.id)) { zdj.src = adres; zdj.style.display = ''; }
+  }
+}
+function zamknijPrzepis() {
+  document.getElementById('przepis-widok').classList.add('hidden');
+  if (document.getElementById('przepis-form').classList.contains('hidden')) document.body.style.overflow = '';
+}
+function przepisWiersz(rodzaj, wartosc) {
+  const wrap = document.getElementById(rodzaj === 'skladnik' ? 'pf2-skladniki' : 'pf2-kroki');
+  const M = przepisPaliwoMod();
+  const wiersz = document.createElement('div');
+  wiersz.className = 'przepis-poz';
+  const pole = document.createElement(rodzaj === 'skladnik' ? 'input' : 'textarea');
+  if (rodzaj === 'skladnik') { pole.type = 'text'; pole.maxLength = M.LIMITY.skladnikZnakow; pole.placeholder = 'np. 2 banany'; }
+  else { pole.rows = 2; pole.maxLength = M.LIMITY.krokZnakow; pole.placeholder = 'Opisz krok'; }
+  pole.value = wartosc || '';
+  const usun = document.createElement('button');
+  usun.type = 'button';
+  usun.className = 'przepis-usun';
+  usun.textContent = '✕';
+  usun.setAttribute('aria-label', rodzaj === 'skladnik' ? 'Usuń składnik' : 'Usuń krok');
+  usun.onclick = () => { wiersz.remove(); przepisPrzenumeruj(); };
+  wiersz.appendChild(pole);
+  wiersz.appendChild(usun);
+  wrap.appendChild(wiersz);
+  przepisPrzenumeruj();
+  return pole;
+}
+function przepisPrzenumeruj() {
+  document.querySelectorAll('#pf2-kroki .przepis-poz').forEach((w, i) => { w.dataset.nr = String(i + 1); });
+}
+function przepisDodajPozycje(rodzaj) {
+  const M = przepisPaliwoMod(), wrap = document.getElementById(rodzaj === 'skladnik' ? 'pf2-skladniki' : 'pf2-kroki');
+  const limit = rodzaj === 'skladnik' ? M.LIMITY.skladniki : M.LIMITY.kroki;
+  if (wrap.children.length >= limit) { przepisBlad('Można dodać najwyżej ' + limit + (rodzaj === 'skladnik' ? ' składników.' : ' kroków.')); return; }
+  przepisBlad('');
+  przepisWiersz(rodzaj, '').focus();
+}
+function przepisBlad(tekst) {
+  const el = document.getElementById('pf2-blad');
+  el.textContent = tekst || '';
+  el.style.display = tekst ? '' : 'none';
+}
+function przepisPokazZdjecie() {
+  const z = _przepisFormZdjecie, img = document.getElementById('pf2-podglad'), usun = document.getElementById('pf2-zdj-usun');
+  if (z.adres) { img.src = z.adres; img.style.display = ''; usun.style.display = ''; }
+  else { img.removeAttribute('src'); img.style.display = 'none'; usun.style.display = 'none'; }
+}
+async function otworzFormularzPrzepisu(id) {
+  if (!_przepisyModerator) return;
+  const M = przepisPaliwoMod(), r = id ? przepisPoId(id) : null;
+  if (id && !r) return;
+  _przepisFormId = r ? r.id : null;
+  _przepisFormZdjecie = { blob: null, adres: '', staraSciezka: r ? (r.zdjecie_sciezka || null) : null, usun: false };
+  przepisBlad('');
+  document.getElementById('pf2-naglowek').textContent = r ? 'Edytuj przepis' : 'Nowy przepis';
+  document.getElementById('pf2-tytul').value = r ? (r.tytul || '') : '';
+  document.getElementById('pf2-opis').value = r ? (r.opis || '') : '';
+  document.getElementById('pf2-czas').value = r && r.czas_min != null ? r.czas_min : '';
+  document.getElementById('pf2-porcje').value = r && r.porcje != null ? r.porcje : '';
+  document.getElementById('pf2-publ').checked = r ? !!r.opublikowany : false;
+  document.getElementById('pf2-plik').value = '';
+  document.getElementById('pf2-skladniki').innerHTML = '';
+  document.getElementById('pf2-kroki').innerHTML = '';
+  ((r && r.skladniki) || []).forEach(x => przepisWiersz('skladnik', x));
+  ((r && r.kroki) || []).forEach(x => przepisWiersz('krok', x));
+  document.getElementById('pf2-pory').innerHTML = Object.keys(M.PORY).map(k =>
+    '<label class="przepis-pora"><input type="checkbox" value="' + escapeHtml(k) + '"' + (r && (r.pory || []).indexOf(k) >= 0 ? ' checked' : '') + '><span>' + escapeHtml(M.PORY[k]) + '</span></label>').join('');
+  document.getElementById('pf2-usun-przepis').style.display = r ? '' : 'none';
+  document.getElementById('przepis-widok').classList.add('hidden');
+  document.getElementById('przepis-form').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  przepisPokazZdjecie();
+  if (r && r.zdjecie_sciezka) {
+    const adres = await przepisAdresZdjecia(r.zdjecie_sciezka);
+    if (adres && _przepisFormId === r.id && !_przepisFormZdjecie.blob && !_przepisFormZdjecie.usun) { _przepisFormZdjecie.adres = adres; przepisPokazZdjecie(); }
+  }
+}
+function zamknijFormularzPrzepisu() {
+  if (_przepisFormZdjecie.adres && _przepisFormZdjecie.blob) { try { URL.revokeObjectURL(_przepisFormZdjecie.adres); } catch (e) { /* adres lokalny */ } }
+  document.getElementById('przepis-form').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+function przepisWczytajObraz(plik) {
+  return new Promise((ok, blad) => {
+    const u = URL.createObjectURL(plik), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); ok(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); blad(new Error('obraz')); };
+    im.src = u;
+  });
+}
+async function przepisWybierzZdjecie(plik) {
+  if (!plik) return;
+  przepisBlad('');
+  try {
+    const im = await przepisWczytajObraz(plik), M = przepisPaliwoMod();
+    const rysuj = (bok, jakosc) => new Promise(ok => {
+      const skala = Math.min(1, bok / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * skala)); c.height = Math.max(1, Math.round(im.naturalHeight * skala));
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      c.toBlob(b => ok(b), 'image/jpeg', jakosc);
+    });
+    const blob = await M.zmniejszDoLimitu(rysuj, M.LIMITY.zdjecieBajty);
+    if (!blob) { przepisBlad('Nie udało się zmniejszyć zdjęcia do 1 MB. Wybierz inne.'); document.getElementById('pf2-plik').value = ''; return; }
+    if (_przepisFormZdjecie.blob && _przepisFormZdjecie.adres) { try { URL.revokeObjectURL(_przepisFormZdjecie.adres); } catch (e) { /* adres lokalny */ } }
+    _przepisFormZdjecie.blob = blob; _przepisFormZdjecie.adres = URL.createObjectURL(blob); _przepisFormZdjecie.usun = false;
+    przepisPokazZdjecie();
+  } catch (e) { przepisBlad('Nie udało się odczytać zdjęcia. Wybierz inne.'); document.getElementById('pf2-plik').value = ''; }
+}
+function przepisUsunZdjecie() {
+  if (_przepisFormZdjecie.blob && _przepisFormZdjecie.adres) { try { URL.revokeObjectURL(_przepisFormZdjecie.adres); } catch (e) { /* adres lokalny */ } }
+  _przepisFormZdjecie.blob = null; _przepisFormZdjecie.adres = ''; _przepisFormZdjecie.usun = true;
+  document.getElementById('pf2-plik').value = '';
+  przepisPokazZdjecie();
+}
+function przepisZbierzFormularz() {
+  const tekst = id => document.getElementById(id).value;
+  return {
+    tytul: tekst('pf2-tytul'), opis: tekst('pf2-opis'), czas: tekst('pf2-czas'), porcje: tekst('pf2-porcje'),
+    skladniki: [...document.querySelectorAll('#pf2-skladniki .przepis-poz input')].map(x => x.value),
+    kroki: [...document.querySelectorAll('#pf2-kroki .przepis-poz textarea')].map(x => x.value),
+    pory: [...document.querySelectorAll('#pf2-pory input:checked')].map(x => x.value),
+    opublikowany: document.getElementById('pf2-publ').checked
+  };
+}
+async function przepisUsunPlik(sciezka) {
+  if (!sciezka) return;
+  try { await sb.storage.from(PRZEPISY_KUBELEK).remove([sciezka]); } catch (e) { /* plik osierocony nie psuje przepisu */ }
+}
+async function zapiszPrzepis() {
+  if (_przepisZapis || !_przepisyModerator) return;
+  const M = przepisPaliwoMod(), spr = M.sprawdzFormularz(przepisZbierzFormularz());
+  if (!spr.ok) { przepisBlad(spr.bledy.join(' ')); return; }
+  _przepisZapis = true;
+  const btn = document.getElementById('pf2-zapisz');
+  btn.disabled = true;
+  przepisBlad('');
+  let nowaSciezka = null;
+  try {
+    const z = _przepisFormZdjecie, wiersz = spr.wiersz;
+    let sciezka = z.usun ? null : z.staraSciezka;
+    if (z.blob) {
+      const nazwa = M.nazwaZdjecia();
+      const up = await sb.storage.from(PRZEPISY_KUBELEK).upload(nazwa, z.blob, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      nowaSciezka = nazwa; sciezka = nazwa;
+    }
+    wiersz.zdjecie_sciezka = sciezka;
+    const wynik = _przepisFormId
+      ? await sb.from('przepisy_reczne').update(wiersz).eq('id', _przepisFormId).select('id')
+      : await sb.from('przepisy_reczne').insert(wiersz).select('id');
+    if (wynik.error) throw wynik.error;
+    if (!Array.isArray(wynik.data) || wynik.data.length !== 1) throw { message: 'row-level security' };
+    if (_przepisFormId && z.staraSciezka && z.staraSciezka !== sciezka) await przepisUsunPlik(z.staraSciezka);
+    zamknijFormularzPrzepisu();
+    showToast('Przepis zapisany');
+    await zaladujPrzepisyReczne();
+  } catch (e) {
+    if (nowaSciezka) await przepisUsunPlik(nowaSciezka);
+    przepisBlad(przepisPaliwoMod().zdanieBledu(e));
+  } finally {
+    _przepisZapis = false;
+    btn.disabled = false;
+  }
+}
+async function usunPrzepis(id) {
+  const r = przepisPoId(id);
+  if (!r || !_przepisyModerator || _przepisZapis) return;
+  if (!confirm('Usunąć przepis „' + (r.tytul || '') + '” na stałe?')) return;
+  _przepisZapis = true;
+  try {
+    const w = await sb.from('przepisy_reczne').delete().eq('id', r.id).select('id');
+    if (w.error) throw w.error;
+    if (!Array.isArray(w.data) || w.data.length !== 1) throw { message: 'row-level security' };
+    await przepisUsunPlik(r.zdjecie_sciezka);
+    zamknijFormularzPrzepisu();
+    zamknijPrzepis();
+    showToast('Przepis usunięty');
+    await zaladujPrzepisyReczne();
+  } catch (e) { przepisBlad(przepisPaliwoMod().zdanieBledu(e)); }
+  finally { _przepisZapis = false; }
 }
 
 function goToToday() {
@@ -5223,168 +5248,6 @@ function refreshDashboard() {
   // Quick-add (często jadane)
   loadQuickAdd();
 
-  // 🆕 Cytat dnia (rotuje codziennie deterministycznie)
-  loadQuoteOfDay();
-}
-
-// ════════════════════════════════════════════════════════════
-// QUOTE CARD — 1 cytat dnia + 4 grafiki rotujące w tle co 6s
-// ════════════════════════════════════════════════════════════
-let _quoteImageState = {
-  images: [],
-  currentIdx: 0,
-  autoTimer: null,
-  pauseTimer: null
-};
-
-async function loadQuoteOfDay() {
-  const card = document.getElementById('quote-card');
-  if (!card) return;
-
-  // Cache w sessionStorage
-  const today = new Date().toLocaleDateString('en-CA');
-  const cacheKey = 'quote_of_day_' + today;
-  const cached = sessionStorage.getItem(cacheKey);
-  if (cached) {
-    try {
-      renderQuoteCard(JSON.parse(cached));
-      return;
-    } catch(e) { /* invalid cache, fetch fresh */ }
-  }
-
-  // Pobierz wszystkie aktywne cytaty
-  const { data, error } = await sb.from('nutrition_quotes')
-    .select('text_pl, author, category')
-    .eq('is_active', true)
-    .order('display_order');
-
-  if (error || !data || data.length === 0) {
-    card.style.display = 'none';
-    return;
-  }
-
-  // Wybór deterministyczny: 1 cytat dnia (wszyscy widzą ten sam dziś)
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-  const idx = dayOfYear % data.length;
-  const quote = data[idx];
-
-  sessionStorage.setItem(cacheKey, JSON.stringify(quote));
-  renderQuoteCard(quote);
-}
-
-function renderQuoteCard(quote) {
-  if (!quote) return;
-  const card = document.getElementById('quote-card');
-  const textEl = document.getElementById('quote-text');
-  const authorEl = document.getElementById('quote-author');
-  const catEl = document.getElementById('quote-category');
-  const bgSlider = document.getElementById('quote-bg-slider');
-  const dotsWrap = document.getElementById('quote-dots');
-
-  if (!card || !textEl || !authorEl || !bgSlider || !dotsWrap) return;
-
-  // Treść cytatu (jeden, statyczny)
-  textEl.textContent = quote.text_pl;
-  authorEl.textContent = quote.author || 'Anonim';
-  const catMap = {
-    nutrition: 'Żywienie',
-    motivation: 'Motywacja',
-    mindset: 'Filozofia',
-    science: 'Nauka',
-    sport: 'Sport',
-    general: 'Inspiracja'
-  };
-  if (catEl) {
-    catEl.textContent = catMap[quote.category] || '';
-    catEl.style.display = quote.category ? '' : 'none';
-  }
-
-  // Wybór 4 grafik na dziś (deterministycznie z dnia)
-  const today = new Date().toLocaleDateString('en-CA');
-  const images = pickQuoteImages(today, 4);
-  _quoteImageState.images = images;
-  _quoteImageState.currentIdx = 0;
-
-  // Render warstw grafik
-  bgSlider.innerHTML = images.map((url, i) => `
-    <div class="quote-bg-slide ${i === 0 ? 'active' : ''}" data-idx="${i}" style="background-image:url('${url}')"></div>
-  `).join('');
-
-  // Render dots
-  dotsWrap.innerHTML = images.map((_, i) => `
-    <button class="quote-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" aria-label="Grafika ${i+1}"></button>
-  `).join('');
-  dotsWrap.querySelectorAll('.quote-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      const idx = parseInt(dot.dataset.idx, 10);
-      goToQuoteImage(idx);
-      pauseQuoteAutoRotate();
-    });
-  });
-
-  card.style.display = 'block';
-  startQuoteAutoRotate();
-}
-
-// Wybiera 4 unikalne grafiki na bazie daty (deterministycznie)
-function pickQuoteImages(dateStr, count) {
-  const total = 55;
-  const indices = new Set();
-  // Hash z daty
-  let hash = 0;
-  for (let i = 0; i < dateStr.length; i++) {
-    hash = ((hash << 5) - hash) + dateStr.charCodeAt(i);
-    hash = hash & hash;
-  }
-  hash = Math.abs(hash);
-  let i = 0;
-  while (indices.size < count && i < count * 10) {
-    const n = ((hash + i * 13) % total) + 1;
-    indices.add(n);
-    i++;
-  }
-  const baseUrl = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
-  return [...indices].map(n => `${baseUrl}j${n}.webp`);
-}
-
-function goToQuoteImage(idx) {
-  if (!_quoteImageState.images.length) return;
-  const bgSlider = document.getElementById('quote-bg-slider');
-  const dotsWrap = document.getElementById('quote-dots');
-  if (!bgSlider || !dotsWrap) return;
-
-  bgSlider.querySelectorAll('.quote-bg-slide').forEach((sl, i) => {
-    sl.classList.toggle('active', i === idx);
-  });
-  dotsWrap.querySelectorAll('.quote-dot').forEach((dot, i) => {
-    dot.classList.toggle('active', i === idx);
-  });
-  _quoteImageState.currentIdx = idx;
-}
-
-function startQuoteAutoRotate() {
-  stopQuoteAutoRotate();
-  _quoteImageState.autoTimer = setInterval(() => {
-    if (!_quoteImageState.images.length) return;
-    const next = (_quoteImageState.currentIdx + 1) % _quoteImageState.images.length;
-    goToQuoteImage(next);
-  }, 6000);  // co 6s zmiana grafiki
-}
-
-function stopQuoteAutoRotate() {
-  if (_quoteImageState.autoTimer) {
-    clearInterval(_quoteImageState.autoTimer);
-    _quoteImageState.autoTimer = null;
-  }
-  if (_quoteImageState.pauseTimer) {
-    clearTimeout(_quoteImageState.pauseTimer);
-    _quoteImageState.pauseTimer = null;
-  }
-}
-
-function pauseQuoteAutoRotate() {
-  stopQuoteAutoRotate();
-  _quoteImageState.pauseTimer = setTimeout(() => startQuoteAutoRotate(), 20000);
 }
 
 // ════════════════════════════════════════════════════════════
@@ -5523,7 +5386,7 @@ async function proposeMeal(btn) {
     const base = await _recipeContext();
     if (!fridgeMode && (!base.remaining_kcal || base.remaining_kcal <= 0)) {
       _renderRecipeCard(null, (_profile && _profile.tdee)
-        ? 'Masz już pełny pułap kalorii dziś 💪 (wpisz składniki, by dostać przepis mimo to)'
+        ? 'Zapisane posiłki pokrywają już dzienny cel. Wpisz składniki, a przygotujemy przepis mimo to.'
         : 'Ustaw profil (waga/cel) — albo wpisz składniki, by dostać przepis bez celu kcal.');
       return;
     }
@@ -5820,14 +5683,14 @@ async function loadTrainingContext(eatenKcal, target) {
     if (target) {
       const remaining = target - net;
       if (remaining > 0) {
-        txt += ` · Netto: ${Math.round(net)} kcal · Do pułapu: ${Math.round(remaining)}`;
+        txt += ` · Netto: ${Math.round(net)} kcal · Do celu: ${Math.round(remaining)}`;
       } else {
-        txt += ` · Netto: ${Math.round(net)} kcal · <span class="ctx-neg">+${Math.abs(Math.round(remaining))} ponad pułap</span>`;
+        txt += ` · Netto: ${Math.round(net)} kcal · Powyżej celu o ${Math.abs(Math.round(remaining))}`;
       }
     }
     ctxEl.innerHTML = txt;
   } else {
-    ctxEl.innerHTML = target ? `Do pułapu: ${Math.round(target - eatenKcal)} kcal` : '';
+    ctxEl.innerHTML = target ? `Do celu: ${Math.round(target - eatenKcal)} kcal` : '';
   }
 }
 
@@ -6428,13 +6291,11 @@ function recalcMacrosForGrams(g) {
       const ref = r.who.good || r.who.limit;
       const pct = Math.round((r.val / ref) * 100);
       if (r.who.type === 'max' && pct > 100) {
-        pctText = `<span class="pc-detail-pct warn">(${pct}% dziennego limitu)</span>`;
-        valCls = 'warn';
+        pctText = `<span class="pc-detail-pct">(${pct}% wartości odniesienia)</span>`;
       } else if (r.who.type === 'min' && pct >= 50) {
         pctText = `<span class="pc-detail-pct">(${pct}% dziennego celu)</span>`;
-        if (pct >= 100) valCls = 'good';
       } else if (r.who.type === 'max') {
-        pctText = `<span class="pc-detail-pct">(${pct}% dziennego limitu)</span>`;
+        pctText = `<span class="pc-detail-pct">(${pct}% wartości odniesienia)</span>`;
       } else {
         pctText = `<span class="pc-detail-pct">(${pct}% dziennego celu)</span>`;
       }
@@ -6728,11 +6589,11 @@ async function loadHistoryView() {
   if (target) {
     const diff = avgKcal - target;
     if (Math.abs(diff) < 100) {
-      ctxEl.innerHTML = `Cel: ${target} kcal · <span class="ctx-pos">~zgodnie</span>`;
+      ctxEl.innerHTML = `Cel: ${target} kcal · blisko celu`;
     } else if (diff > 0) {
-      ctxEl.innerHTML = `Cel: ${target} kcal · <span class="ctx-neg">+${Math.round(diff)} ponad</span>`;
+      ctxEl.innerHTML = `Cel: ${target} kcal · +${Math.round(diff)} kcal względem celu`;
     } else {
-      ctxEl.innerHTML = `Cel: ${target} kcal · <span class="ctx-neg">${Math.round(diff)} pod</span>`;
+      ctxEl.innerHTML = `Cel: ${target} kcal · ${Math.round(diff)} kcal względem celu`;
     }
   } else {
     ctxEl.innerHTML = `${activeDays.length}/30 dni z wpisami`;
@@ -6975,8 +6836,6 @@ function setWeekRange(range) {
   _weekRange = range;
   document.getElementById('range-week').classList.toggle('active', range === 'week');
   document.getElementById('range-month').classList.toggle('active', range === 'month');
-  // Grading sensowny tylko dla 7 dni (na 30 zrobiłby się ścisk)
-  document.getElementById('day-grading').style.display = range === 'week' ? '' : 'none';
   loadWeekView();
 }
 
@@ -7042,11 +6901,6 @@ async function loadWeekView() {
   const todayKey = new Date().toISOString().slice(0, 10);
   const daysWithData = days.filter(d => d.kcal > 0);
 
-  // ── GRADING DNI (tylko dla 7 dni)
-  if (_weekRange === 'week') {
-    renderDayGrading(days, target, todayKey);
-  }
-
   // ── PER-MACRO MINI CHARTS
   renderMacroCards(days, target, todayKey);
 
@@ -7076,84 +6930,6 @@ async function loadWeekView() {
 
 // Próg białka g/kg masy wg celu
 const PROTEIN_GKG = { maintain: 1.6, surplus: 1.4 };
-
-// ── GRADING — ocena dnia w skali dobry/średni/słaby
-// Algorytm: punkty (0-100) na podstawie 4 kryteriów:
-//   - kcal w zakresie ±15% od targetu (0-30pkt)
-//   - białko ≥ 1.4-1.8g / kg wg celu diety (0-25pkt)
-//   - błonnik ≥ 25g (0-20pkt)
-//   - sól ≤ 5g i cukier ≤ 50g (0-25pkt)
-function gradeDay(d, target, weight, goal) {
-  if (d.kcal === 0) return null;  // pusty dzień
-  let score = 0;
-
-  // kcal — w zakresie ±15% od targetu
-  if (target) {
-    const ratio = d.kcal / target;
-    if (ratio >= 0.85 && ratio <= 1.15) score += 30;
-    else if (ratio >= 0.7 && ratio <= 1.3) score += 18;
-    else score += 5;
-  } else {
-    score += 15; // bez targetu — neutralnie
-  }
-
-  // białko — próg g/kg zależny od celu (maintain 1.6 / surplus 1.4); bez wagi progu nie ma, kryterium neutralne
-  if (weight > 0) {
-    const proteinTarget = weight * (PROTEIN_GKG[goal] || 1.6);
-    if (d.protein >= proteinTarget) score += 25;
-    else if (d.protein >= proteinTarget * 0.7) score += 15;
-    else score += 5;
-  } else {
-    score += 15;
-  }
-
-  // błonnik — ≥ 25g WHO
-  if (d.fiber >= 25) score += 20;
-  else if (d.fiber >= 15) score += 12;
-  else if (d.fiber >= 5) score += 5;
-
-  // sól + cukier — w limitach WHO
-  let bonus = 25;
-  if (d.salt > 5) bonus -= 10;
-  if (d.sugar > 50) bonus -= 10;
-  score += Math.max(0, bonus);
-
-  return { score, grade: score >= 75 ? 'good' : score >= 50 ? 'medium' : 'poor' };
-}
-
-function renderDayGrading(days, target, todayKey) {
-  const weight = _profile?.weight_kg || null;
-  const goal = _profile?.goal || null;
-  const grids = days.map(d => {
-    const g = gradeDay(d, target, weight, goal);
-    if (!g) return { html: `
-      <div class="dg-day">
-        <div class="dg-day-label ${d.key === todayKey ? 'today' : ''}">${d.label}</div>
-        <div class="dg-dot empty">—</div>
-      </div>`, grade: null };
-    return { html: `
-      <div class="dg-day" title="${d.dayNum} ${d.label} • ${g.score}/100">
-        <div class="dg-day-label ${d.key === todayKey ? 'today' : ''}">${d.label}</div>
-        <div class="dg-dot ${g.grade}"><span class="dg-dot-num">${g.score}</span></div>
-      </div>`, grade: g.grade };
-  });
-
-  document.getElementById('dg-grid').innerHTML = grids.map(g => g.html).join('');
-
-  // Summary — ile dobrych/średnich/słabych
-  const tally = grids.reduce((acc, g) => {
-    if (g.grade === 'good') acc.good++;
-    else if (g.grade === 'medium') acc.medium++;
-    else if (g.grade === 'poor') acc.poor++;
-    return acc;
-  }, { good: 0, medium: 0, poor: 0 });
-
-  document.getElementById('dg-summary').innerHTML = `
-    <span><b>${tally.good}</b> dobrych</span>
-    <span><b>${tally.medium}</b> średnich</span>
-    <span><b>${tally.poor}</b> słabych</span>
-  `;
-}
 
 // ── MACRO CARDS — 7 mini wykresów (kcal + B + W + T + błonnik + cukier + sól)
 function renderMacroCards(days, target, todayKey) {
@@ -7207,7 +6983,7 @@ function renderMacroCards(days, target, todayKey) {
       target: 50,
       unit: 'g',
       compare: 'max',  // max = limit
-      whoLabel: 'limit 50g',
+      whoLabel: 'WHO 50g',
       whoWarn: true,
       decimals: 0
     },
@@ -7217,7 +6993,7 @@ function renderMacroCards(days, target, todayKey) {
       target: 5,
       unit: 'g',
       compare: 'max',
-      whoLabel: 'limit 5g',
+      whoLabel: 'WHO 5g',
       whoWarn: true,
       decimals: 1
     }
@@ -7265,34 +7041,14 @@ function renderMacroCards(days, target, todayKey) {
     let targetCls = '';
     if (m.target) {
       if (m.compare === 'max') {
-        // max = limit (cukier/sól) — chcemy < target
-        if (avg <= m.target) {
-          targetText = `✓ poniżej ${m.target}${m.unit}`;
-          targetCls = 'good';
-        } else {
-          targetText = `⚠ ponad ${m.target}${m.unit}`;
-          targetCls = 'over';
-        }
+        targetText = avg <= m.target ? `poniżej ${m.target}${m.unit}` : `powyżej ${m.target}${m.unit}`;
       } else if (m.compare === 'min') {
-        // min = chcemy ≥ target (białko, błonnik)
-        if (avg >= m.target) {
-          targetText = `✓ powyżej ${m.target}${m.unit}`;
-          targetCls = 'good';
-        } else {
-          targetText = `cel: ${m.target}${m.unit}`;
-        }
+        targetText = avg >= m.target ? `powyżej ${m.target}${m.unit}` : `cel: ${m.target}${m.unit}`;
       } else {
-        // range (kcal/węgle/tłuszcz)
         const r = avg / m.target;
-        if (r >= 0.85 && r <= 1.15) {
-          targetText = `✓ przy celu ${m.target}${m.unit}`;
-          targetCls = 'good';
-        } else if (r > 1.15) {
-          targetText = `+${Math.round((r - 1) * 100)}% ponad cel`;
-          targetCls = 'over';
-        } else {
-          targetText = `−${Math.round((1 - r) * 100)}% poniżej celu`;
-        }
+        if (r >= 0.85 && r <= 1.15) targetText = `przy celu ${m.target}${m.unit}`;
+        else if (r > 1.15) targetText = `+${Math.round((r - 1) * 100)}% względem celu`;
+        else targetText = `−${Math.round((1 - r) * 100)}% względem celu`;
       }
     }
 

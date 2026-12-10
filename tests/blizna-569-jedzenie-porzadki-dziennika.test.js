@@ -79,6 +79,6 @@ test('(4) „Zaproponuj posiłek” i „Biblioteka przepisów” we wnętrzu dz
   for (const w of ['class="fridge-row"', 'onclick="proposeMeal(this)"', 'id="recipe-card"', 'onclick="openRecipeLibrary()"']) assert.ok(dz.includes(w), 'w dzienniku: ' + w);
   assert.ok(!NUT.slice(0, od).includes('onclick="openRecipeLibrary()"') && !NUT.slice(doo).includes('onclick="openRecipeLibrary()"'), 'przycisk biblioteki tylko w dzienniku');
   assert.ok(!NUT.slice(0, od).includes('class="fridge-row"') && !NUT.slice(doo).includes('class="fridge-row"'), 'wiersz propozycji tylko w dzienniku');
-  assert.ok(NUT.indexOf('id="quote-card"') > doo, 'cytat dnia po wierszu „Co widzi trener”, poza dziennikiem');
+  assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
   assert.ok(dz.indexOf('id="meal-slots"') < dz.indexOf('class="fridge-row"'), 'najpierw posiłki dnia, potem propozycja i biblioteka');
 });
