@@ -131,3 +131,46 @@ test('parser db query: pierwszy pełny blok JSON, tekst CLI przed i po jest igno
   assert.throws(() => wyciagnijWiersze('Error: connection refused [skip]'), /nie umiem odczytać/);
   assert.throws(() => wyciagnijWiersze(''), /nie umiem odczytać/);
 });
+
+function atrapa(poczatek, usuwaj) {
+  const istnieja = new Set(poczatek.nazwy.map((n) => 'radio-audio/' + n));
+  const wywolania = [];
+  return {
+    wywolania,
+    rm: (sciezki) => { wywolania.push(sciezki); if (usuwaj) sciezki.forEach((s) => istnieja.delete(s)); },
+    stan: () => ({ licz: { 'radio-audio': istnieja.size + poczatek.okladki }, istnieja: new Set(istnieja) }),
+  };
+}
+
+test('kasowanie: CLI „zwróciło 0”, ale pliki zostały → ok:false z powodem (10.12: storage rm bez --yes pytał o potwierdzenie i odpowiadał N)', async () => {
+  const { wykonajKasowanie } = await mod();
+  const nazwy = Array.from({ length: 45 }, (_v, i) => 'u' + i + '.mp3');
+  const plan = nazwy.map((n) => ({ b: 'radio-audio', n, s: 1, sha: 'x', rodzaj: 'mp3' }));
+  const d = atrapa({ nazwy, okladki: 89 }, false);
+  const w = wykonajKasowanie(plan, d);
+  assert.equal(w.ok, false);
+  assert.match(w.powod, /spadek 0, w planie 45/); assert.match(w.powod, /nadal istnieje 45/);
+  assert.equal(d.wywolania.length, 3, 'paczki po 20: 20+20+5');
+});
+
+test('kasowanie: pliki naprawdę zniknęły → ok:true; zniknęła tylko część → ok:false', async () => {
+  const { wykonajKasowanie } = await mod();
+  const nazwy = Array.from({ length: 30 }, (_v, i) => 'u' + i + '.mp3');
+  const plan = nazwy.map((n) => ({ b: 'radio-audio', n, s: 1, sha: 'x', rodzaj: 'mp3' }));
+  const w = wykonajKasowanie(plan, atrapa({ nazwy, okladki: 89 }, true));
+  assert.equal(w.ok, true); assert.equal(w.usuniete, 30);
+  assert.deepEqual([w.przed['radio-audio'], w.po['radio-audio']], [119, 89]);
+  const d = atrapa({ nazwy, okladki: 89 }, true);
+  const rm = d.rm; d.rm = (s) => rm(s.slice(0, Math.max(1, s.length - 3)));
+  const c = wykonajKasowanie(plan, d);
+  assert.equal(c.ok, false); assert.match(c.powod, /spadek/);
+});
+
+test('kasowanie: storage rm dostaje --yes, wynik jest potwierdzany w bazie, niepowodzenie = kod 4 i komunikat; plik usuniete-* tylko po potwierdzeniu', () => {
+  assert.match(kod, /"--yes"/);
+  assert.match(kod, /KASOWANIE NIE ZADZIAŁAŁO/);
+  assert.match(kod, /process\.exit\(4\)/);
+  assert.match(kod, /POTWIERDZONO W BAZIE/);
+  assert.ok(kod.indexOf('writeFileSync(join(kopia') > kod.indexOf('POTWIERDZONO W BAZIE'), 'lista usuniętych powstaje dopiero po potwierdzeniu');
+  assert.doesNotMatch(kod, /Usunięto \$\{usuniete\} z/, 'stary komunikat sukcesu bez potwierdzenia usunięty');
+});

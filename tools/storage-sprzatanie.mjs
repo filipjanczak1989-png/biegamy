@@ -6,7 +6,7 @@
 //   - film nie jest wskazywany w żadnej kolumnie tekstowej bazy (inaczej zostaje i raport mówi gdzie).
 // Domyślnie --sucho: lista, suma MB i skrót planu, nic nie jest kasowane. Prawdziwe kasowanie: --usun --plan <skrót z --sucho>
 // (zmiana stanu między próbą a kasowaniem zmienia skrót i narzędzie odmawia). Kasowanie idzie przez `supabase storage rm`
-// (Storage API usuwa też plik, nie tylko wiersz); wymaga zalogowanego i podlinkowanego CLI jak db query.
+// (Storage API usuwa też plik, nie tylko wiersz; z --yes, bez niego CLI pyta i bez TTY odpowiada N); po kasowaniu liczba obiektów w bazie MUSI spaść o plan, inaczej kod 4; wymaga zalogowanego i podlinkowanego CLI jak db query.
 //   node tools/storage-sprzatanie.mjs --kopia <folder> --lista <LISTA-SHA256.txt> [--zostaw 10] [--bez-filmu | --film-mimo-odwolan] [--krotko] [--oczekiwany <skrót>] [--sucho | --usun --plan <skrót>]
 import { createHash } from "node:crypto";
 import { readFileSync, createReadStream, statSync, existsSync, writeFileSync } from "node:fs";
@@ -98,6 +98,25 @@ function odwolania(nazwaBezSciezki) {
   return wyn.filter((w) => Number(w.n) > 0).map((w) => `${w.k} (${w.n})`);
 }
 
+/** Kasowanie z potwierdzeniem w bazie. deps: rm(sciezki) woła Storage API/CLI, stan() zwraca { licz: { kubelek: liczba }, istnieja: Set("kubelek/nazwa") }.
+ *  Wynik ok tylko wtedy, gdy liczba obiektów w każdym kubełku spadła dokładnie o liczbę z planu i żadna planowana pozycja już nie istnieje.
+ *  Samo „CLI zwróciło 0” niczego nie dowodzi: 10.12 `storage rm` bez --yes zapytał o potwierdzenie, dostał pusty stdin, odpowiedział N i wyszedł z kodem 0. */
+export function wykonajKasowanie(plan, deps, paczka = 20) {
+  const przed = deps.stan();
+  for (let i = 0; i < plan.length; i += paczka) deps.rm(plan.slice(i, i + paczka).map((p) => `${p.b}/${p.n}`));
+  const po = deps.stan();
+  const planowe = new Map();
+  for (const p of plan) planowe.set(p.b, (planowe.get(p.b) || 0) + 1);
+  const braki = [];
+  for (const [b, n] of planowe) {
+    const spadek = (przed.licz[b] || 0) - (po.licz[b] || 0);
+    if (spadek !== n) braki.push(`${b}: spadek ${spadek}, w planie ${n}`);
+  }
+  const zostaly = plan.filter((p) => po.istnieja.has(`${p.b}/${p.n}`));
+  if (zostaly.length) braki.push(`nadal istnieje ${zostaly.length} planowanych plików (np. ${zostaly[0].b}/${zostaly[0].n})`);
+  return braki.length ? { ok: false, powod: braki.join("; "), przed: przed.licz, po: po.licz } : { ok: true, usuniete: plan.length, przed: przed.licz, po: po.licz };
+}
+
 async function main() {
   const a = process.argv.slice(2);
   const arg = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
@@ -147,16 +166,27 @@ async function main() {
   if (!usun) { process.exit(zle.length ? 2 : (oczekiwany && oczekiwany !== skrot) ? 3 : 0); }
   if (zle.length) { console.error("Są odrzucone pozycje: nic nie kasuję. Najpierw przebieg --sucho do czysta."); process.exit(2); }
   if (arg("--plan") !== skrot) { console.error(`Skrót planu ${skrot} ≠ podany ${arg("--plan")}: stan się zmienił od próby, nic nie kasuję.`); process.exit(3); }
-  let usuniete = 0;
-  for (const p of dobre) {
-    const r = spawnSync(SB, ["storage", "rm", `ss:///${p.b}/${p.n}`, "--linked", "--workdir", join(homedir(), ".cache/sb-audit"), "--experimental"], { encoding: "utf8" });
-    if (r.status !== 0) { console.error(`BŁĄD kasowania ${p.b}/${p.n}: ${(r.stderr || "").slice(-200)}`); break; }
-    usuniete++;
+  const katSb = join(homedir(), ".cache/sb-audit");
+  const deps = {
+    rm: (sciezki) => {
+      const r = spawnSync(SB, ["storage", "rm", ...sciezki.map((s) => `ss:///${s}`), "--yes", "--linked", "--workdir", katSb, "--experimental"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      if (r.status !== 0) { console.error(`BŁĄD storage rm (kod ${r.status}): ${((r.stderr || "") + (r.stdout || "")).slice(-300)}`); }
+    },
+    stan: () => {
+      const licz = {};
+      for (const w of sbQuery("select bucket_id b, count(*) n from storage.objects where bucket_id in ('radio-audio','training-screenshots') group by 1")) licz[w.b] = Number(w.n);
+      const istnieja = new Set(sbQuery("select bucket_id || '/' || name k from storage.objects where bucket_id = 'radio-audio' and name like '%.mp3'").map((w) => w.k));
+      return { licz, istnieja };
+    },
+  };
+  const wynik = wykonajKasowanie(dobre, deps);
+  if (!wynik.ok) {
+    console.error(`KASOWANIE NIE ZADZIAŁAŁO: ${wynik.powod}. Przed: ${JSON.stringify(wynik.przed)}, po: ${JSON.stringify(wynik.po)}`);
+    process.exit(4);
   }
-  const po = sbQuery("select bucket_id b, count(*) n from storage.objects where bucket_id in ('radio-audio','training-screenshots') group by 1");
-  console.log(`Usunięto ${usuniete} z ${dobre.length}. Po: ${JSON.stringify(po)}`);
-  writeFileSync(join(kopia, `usuniete-${new Date().toISOString().slice(0, 10)}.txt`), dobre.map((p) => `${p.sha}  ${p.b}/${p.n}`).join("\n") + "\n");
-  process.exit(usuniete === dobre.length ? 0 : 4);
+  console.log(`POTWIERDZONO W BAZIE: usunięto ${wynik.usuniete} z ${dobre.length}. Przed: ${JSON.stringify(wynik.przed)}. Po: ${JSON.stringify(wynik.po)}`);
+  writeFileSync(join(kopia, `usuniete-${new Date().toISOString().slice(0, 10)}.txt`), dobre.map((p) => `${p.sha}  ${p.b}/${p.n}`).join(String.fromCharCode(10)) + String.fromCharCode(10));
+  process.exit(0);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) main().catch((e) => { console.error(e.message); process.exit(1); });
