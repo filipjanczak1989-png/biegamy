@@ -4196,6 +4196,20 @@ body {
       </select>
     </div>
 
+    <!-- blizna-567: Co widzi trener. Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
+    <div class="field" id="zgoda-trenera" style="display:none;">
+      <label class="field-label">Co widzi trener</label>
+      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
+        <input type="checkbox" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)" style="width:18px;height:18px;flex:none;">
+        <span>Moje posiłki</span>
+      </label>
+      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
+        <input type="checkbox" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)" style="width:18px;height:18px;flex:none;">
+        <span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
+      </label>
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
+    </div>
+
     <div class="btn-row">
       <button class="btn-secondary" onclick="closeProfileModal()">Anuluj</button>
       <button class="btn-primary" onclick="saveProfile()">Zapisz</button>
@@ -4725,6 +4739,48 @@ function openProfileModal() {
     document.getElementById('pf-goal').value = window.normalizujCelZywieniowy(_profile.goal);
   }
   document.getElementById('profile-modal').classList.remove('hidden');
+  zaladujZgodyTrenera();
+}
+
+/* blizna-567: zgoda zawodnika na wgląd trenera. Wiersz pojawia się tylko, gdy konto ma trenera i baza zna jedzenie_zgody_trenera
+   (po migracji 20261260); przed nią brak funkcji to cisza, bez komunikatu i bez wpisu w konsoli. */
+async function zaladujZgodyTrenera() {
+  const blok = document.getElementById('zgoda-trenera');
+  if (!blok) return;
+  blok.style.display = 'none';
+  try {
+    if (!_athleteRowId) return;
+    const { data: ath } = await sb.from('athletes').select('coach_id').eq('id', _athleteRowId).maybeSingle();
+    if (!ath || !ath.coach_id) return;
+    const r = await sb.rpc('jedzenie_zgody_trenera', { p_athlete_id: _athleteRowId });
+    if (!r || r.error || !r.data || Array.isArray(r.data)) return;
+    document.getElementById('zt-posilki').checked = r.data.posilki === true;
+    document.getElementById('zt-waga').checked = r.data.waga === true;
+    blok.style.display = '';
+  } catch (e) { /* bez funkcji zgód wiersz zostaje ukryty */ }
+}
+
+async function zapiszZgodeTrenera(kolumna, pole) {
+  const wlaczona = !!pole.checked;
+  pole.disabled = true;
+  let blad = null;
+  try {
+    const zmiana = { [kolumna]: wlaczona };
+    const { data: zmienione, error: e1 } = await sb.from('nutrition_profiles').update(zmiana).eq('athlete_id', _athleteId).select('athlete_id');
+    blad = e1;
+    if (!e1 && (!zmienione || zmienione.length === 0)) {
+      const { error: e2 } = await sb.from('nutrition_profiles').insert({ athlete_id: _athleteId, ...zmiana });
+      blad = e2;
+    }
+  } catch (e) { blad = e; }
+  pole.disabled = false;
+  if (blad) {
+    pole.checked = !wlaczona;
+    showToast('Nie udało się zapisać');
+    return;
+  }
+  if (_profile) _profile[kolumna] = wlaczona;
+  else await loadProfile();
 }
 
 function closeProfileModal() {

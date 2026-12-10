@@ -65,7 +65,7 @@ test('(1) pięć miejsc: nikt poza wspólną funkcją nie pyta profilu żywienio
   assert.ok(f.includes("from('nutrition_profiles').select('weight_kg').eq('athlete_id', userId)"));
   const forma = wytnij(SB, "select('race_goals, user_id').eq('id', athleteId)", 'Compute endDate dynamic');
   assert.ok(forma.includes('const _waga = await window.bmWagaZawodnika(ath && ath.user_id);') && forma.includes('const weightKg = _waga.kg;'));
-  assert.ok(SB.includes('window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate));'), 'karta dostaje samą wagę (null, gdy brak albo pytanie się nie udało)');
+  assert.ok(SB.includes('window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate), wagaNieudostepniona);'), 'karta dostaje samą wagę (null, gdy brak albo pytanie się nie udało)');
   for (const [nazwa, t] of [['zawodnik.html', ZAW], ['compare.html', CMP]]) { assert.equal(ile(t, "from('nutrition_profiles')"), 0, nazwa); assert.equal(ile(t, "from('nutrition_meals')"), 0, nazwa); }
   assert.doesNotMatch(ZAW + CMP + SB, /_athleteWeight\s*=\s*0|_athleteWeight \|\| 0|weight_kg \|\| 0|weight_kg\) \|\| 0/, 'zero nie zastępuje brakującej wagi');
   assert.equal(ile(ZAW, 'await _wagaSwoja();'), 2, 'podpowiedź kalorii w logu i sesja ćwiczeń');
@@ -161,9 +161,9 @@ test('(1) karta „Kalorie”: zmiany po drodze (waga pojawia się i znika, kart
     k.W._renderFormaKcalWeekly(LOGI_BEZ_KALORII, px, null); assert.equal(k.ukryta(), true); assert.equal(k.uwaga(), '', px + ': znów schowana, bez zdania');
   }
   /* wołający nie przekazuje już błędu wczytania wagi: nieudane pytanie to to samo co brak wagi, bez komunikatu w Formie */
-  assert.ok(SB.includes('window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate));'));
+  assert.ok(SB.includes('window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate), wagaNieudostepniona);'));
   assert.doesNotMatch(SB, /wagaBlad|nie udało się wczytać wagi|data-kcal-brak|potrzebna jest waga/);
-  const k = kartaKcal('forma', true); assert.equal(k.W._renderFormaKcalWeekly.length, 5, 'pięć argumentów, bez znacznika błędu');
+  const k = kartaKcal('forma', true); assert.equal(k.W._renderFormaKcalWeekly.length, 6, 'sześć argumentów: szósty to tylko „zawodnik nie udostępnia wagi” (567), nie znacznik błędu wczytania');
   /* pojedynczy trening bez wagi: zapisane kalorie zostają, bez nich wynik to zero, które karta pomija */
   assert.equal(k.W.formaCalories({ duration: '50:00', training_type: 'Spokojny', calories: 333 }, null), 333);
   assert.equal(k.W.formaCalories({ duration: '50:00', training_type: 'Spokojny' }, 72), 510); assert.equal(k.W.formaCalories({ duration: '50:00', training_type: 'Spokojny' }, null), 0);

@@ -6223,6 +6223,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
        doszła) i nic jej nie zastępuje. */
     const _waga = await window.bmWagaZawodnika(ath && ath.user_id);
     const weightKg = _waga.kg;
+    /* blizna-567: w panelu trenera (prefiks 'pfo') waga zawodnika jest za jego zgodą. Przed migracją 20261260 funkcji nie ma,
+       błąd = zgody nieznane = jak dotąd; po migracji brak zgody to stan „zawodnik nie udostępnia”, nie „brak danych”. */
+    let wagaNieudostepniona = false;
+    if (px === 'pfo' && !(weightKg > 0)) {
+      try { const _z = await sb.rpc('jedzenie_zgody_trenera', { p_athlete_id: athleteId }); wagaNieudostepniona = !!(_z && !_z.error && _z.data && !Array.isArray(_z.data) && _z.data.waga !== true); } catch (e) { wagaNieudostepniona = false; }
+    }
 
     // Compute endDate dynamic
     const maxRaceFutureDays = raceMarkers.length
@@ -6825,7 +6831,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const _tygodnie = window._renderFormaWeekly(logs || [], px, undefined, !!(options && options.animate));
     window._renderFormaTypes(logs || [], px, !!(options && options.animate));
     window._renderFormaHeatmap(logs || [], px, weightKg, undefined, !!(options && options.animate), athleteId);
-    window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate));
+    window._renderFormaKcalWeekly(logs || [], px, weightKg, undefined, !!(options && options.animate), wagaNieudostepniona);
     const _hrZ = window.renderFormaHrZones ? window.renderFormaHrZones(athleteId, px, { isCoach: px === 'pfo' }) : null;   // agregat stref HR (async, non-blocking; authz owner+coach server-side)
     if (window._renderFormaWatchActs) window._renderFormaWatchActs(logs || [], px, athleteId);
     if (window._renderFormaEfTrend) window._renderFormaEfTrend(logs || [], px);   /* E2-K4 */
@@ -7293,7 +7299,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   };
 
   // Kalorie weekly bars — 8 tygodni sum kcal (analog do _renderFormaWeekly ale dla kcal)
-  window._renderFormaKcalWeekly = function(logs, idPrefix, weightKg, globalMax, animate) {
+  window._renderFormaKcalWeekly = function(logs, idPrefix, weightKg, globalMax, animate, niedostepna) {
     const px = idPrefix || 'forma';
     const el = document.getElementById(px + '-kcal-weekly');
     if (!el) return;
@@ -7346,14 +7352,23 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       buckets.push({ kcal, lbl, range, count: zWaga ? weekLogs.length : naLog.filter(k => k > 0).length });
     }
 
+    /* blizna-567: trener widzi wagę zawodnika tylko po jego zgodzie. „Zawodnik nie udostępnia wagi” (zgoda wyłączona)
+       to inny stan niż „brak danych”: pudełko zostaje i mówi, czego nie widać, zamiast się chować. */
+    const nieUdostepnia = !zWaga && niedostepna === true;
     if (!zWaga && !buckets.some(b => b.kcal > 0)) {
+      if (nieUdostepnia) {
+        _uwaga('');
+        if (_kontener) _kontener.style.display = '';
+        el.innerHTML = '<div class="fwb-brak" data-stan="nie-udostepnia-wagi" style="font-size:11px;color:rgba(255,255,255,0.5);text-align:center;padding:14px;width:100%;align-self:center;">Zawodnik nie udostępnia wagi.</div>';
+        return;
+      }
       _uwaga('');
       if (_kontener) { _kontener.style.display = 'none'; el.innerHTML = ''; }
       else el.innerHTML = '<div class="fwb-brak" style="font-size:11px;color:rgba(255,255,255,0.5);text-align:center;padding:14px;width:100%;align-self:center;">Brak zapisanych kalorii.</div>';
       return;
     }
     if (_kontener) _kontener.style.display = '';
-    _uwaga(zWaga ? '' : 'Tylko treningi z zapisanymi kaloriami.');
+    _uwaga(zWaga ? '' : (nieUdostepnia ? 'Zawodnik nie udostępnia wagi. Tylko treningi z zapisanymi kaloriami.' : 'Tylko treningi z zapisanymi kaloriami.'));
 
     const localMax = Math.max(...buckets.map(b => b.kcal), 1);
     const max = (globalMax && globalMax > 0) ? globalMax : localMax;

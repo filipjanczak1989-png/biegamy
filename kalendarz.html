@@ -1619,9 +1619,18 @@ async function getCurrentNutritionUserId() {
 async function loadMealsForWeek() {
   // Pobierz posiłki dla aktualnie wyświetlanego tygodnia (7 dni)
   window._calMeals = {};
+  window._calPosilkiNieudostepnione = false;
   const userId = await getCurrentNutritionUserId();
   window._calCurrentUserId = userId;
   if (!userId) return;
+
+  /* blizna-567: trener czyta posiłki tylko po zgodzie zawodnika. Przed migracją 20261260 funkcji nie ma (błąd = jak dotąd, bez komunikatu);
+     po migracji brak zgody to osobny stan „zawodnik nie udostępnia”, a nie „brak posiłków”. */
+  if (_urlRole === 'coach' && window._calSelectedAthleteId) {
+    let zgody = null;
+    try { const r = await sb.rpc('jedzenie_zgody_trenera', { p_athlete_id: window._calSelectedAthleteId }); zgody = r && !r.error && r.data && !Array.isArray(r.data) ? r.data : null; } catch (e) { zgody = null; }
+    if (zgody && zgody.posilki !== true) { window._calPosilkiNieudostepnione = true; return; }
+  }
 
   const startDate = currentWeekStart instanceof Date ? currentWeekStart : new Date(currentWeekStart + 'T00:00:00');
   const endDate = new Date(startDate);
@@ -2409,6 +2418,13 @@ function closeMealsOnBg(e) {
 
 function renderDayMealsList(meals) {
   const wrap = document.getElementById('meals-list-wrap');
+  if (_urlRole === 'coach' && window._calPosilkiNieudostepnione) {
+    wrap.innerHTML = `
+      <div data-stan="nie-udostepnia" style="text-align:center;padding:30px 20px;color:var(--muted);">
+        <div style="font-size:13px;color:var(--fg2);">Zawodnik nie udostępnia posiłków</div>
+      </div>`;
+    return;
+  }
   if (!meals || meals.length === 0) {
     wrap.innerHTML = `
       <div style="text-align:center;padding:30px 20px;color:var(--muted);">
@@ -2466,10 +2482,11 @@ function updateDayMealsTotals(meals) {
     acc.f += parseFloat(m.fat_g) || 0;
     return acc;
   }, { kcal: 0, p: 0, c: 0, f: 0 });
-  document.getElementById('meals-total-kcal').textContent = Math.round(totals.kcal);
-  document.getElementById('meals-total-p').textContent = Math.round(totals.p);
-  document.getElementById('meals-total-c').textContent = Math.round(totals.c);
-  document.getElementById('meals-total-f').textContent = Math.round(totals.f);
+  const brak = _urlRole === 'coach' && window._calPosilkiNieudostepnione;   // blizna-567: nie „0 kcal”, tylko kreska
+  document.getElementById('meals-total-kcal').textContent = brak ? '—' : Math.round(totals.kcal);
+  document.getElementById('meals-total-p').textContent = brak ? '—' : Math.round(totals.p);
+  document.getElementById('meals-total-c').textContent = brak ? '—' : Math.round(totals.c);
+  document.getElementById('meals-total-f').textContent = brak ? '—' : Math.round(totals.f);
 }
 
 // Edycja posiłku
