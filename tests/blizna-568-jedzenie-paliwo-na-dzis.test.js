@@ -186,10 +186,10 @@ test('(6) licznik dziennika: polska odmiana, bez kalorii; dziennik zwinięty i p
 test('(7) kształt strony: karta, przepisy, zwinięty dziennik, Co widzi trener; dziennik niezmieniony w środku; modal bez wiersza zgód', () => {
   const i = (s) => { const x = NUT.indexOf(s); assert.ok(x >= 0, s); return x; };
   const kart = i('id="paliwo-karta"'), prz = i('id="paliwo-przepisy"'), dz = i('id="dz-zwij"'), zgo = i('id="zgoda-trenera"'), fridge = i('class="fridge-row"'), bib = i('onclick="openRecipeLibrary()"');
-  assert.ok(kart < prz && prz < dz && dz < zgo && zgo < fridge, 'kolejność: karta, przepisy, dziennik, trener, reszta');
+  assert.ok(kart < prz && prz < dz && dz < fridge && fridge < bib && bib < zgo, 'kolejność: karta, przepisy, dziennik (w nim propozycja i biblioteka przepisów), trener');
   const dzTresc = NUT.slice(i('id="dz-zwij-tresc"'), zgo);
   for (const id of ['date-bar', 'hero-kcal', 'hero-ring-arc', 'quick-add-list', 'meal-slots', 'meals-list', 'meals-section-title']) assert.ok(dzTresc.includes('id="' + id + '"'), 'wewnątrz dziennika: ' + id);
-  assert.ok(!dzTresc.includes('fridge-row'), 'Zaproponuj posiłek poza dziennikiem w tej paczce'); assert.ok(bib > zgo);
+  assert.ok(dzTresc.includes('fridge-row') && dzTresc.includes('id="recipe-card"') && dzTresc.includes('openRecipeLibrary()'), 'od 569 Zaproponuj posiłek i Biblioteka przepisów są we wnętrzu dziennika'); assert.ok(i('id="quote-card"') > zgo, 'cytat dnia poza dziennikiem');
   assert.match(NUT, /id="dz-zwij-tresc" hidden>/); assert.match(NUT, /id="zt-tresc" hidden>/);
   const naglowek = NUT.slice(i('id="dz-zwij-gl"'), i('id="dz-zwij-tresc"'));
   assert.doesNotMatch(naglowek, /kcal/i); assert.match(naglowek, /id="dz-licznik"/); assert.match(naglowek, /aria-expanded="false"/);

@@ -130,7 +130,7 @@ test('runda 2: nutrition.html obrazki jedzenia w url() przez cssUrlJedzenia (htt
   const n = czytaj('nutrition.html');
   /* blizna-560: helper przeniesiony do wspólnego skryptu (jedna kopia dla Jedzenia i kalendarza) */
   assert.ok(!n.includes('function cssUrlJedzenia(u)') && SB.includes('window.cssUrlJedzenia = function(u) {'));
-  assert.equal((n.match(/url\('\$\{cssUrlJedzenia\((?:initImg|initialImg)\)\}'\)/g) || []).length, 3);
+  assert.equal((n.match(/url\('\$\{cssUrlJedzenia\((?:initImg|initialImg)\)\}'\)/g) || []).length, 0);   /* blizna-569: miniatury posiłków i „Często jadane” bez zdjęć */
   assert.ok(!/url\('\$\{initImg\}'\)|url\('\$\{initialImg\}'\)/.test(n));
   /* helper wycięty z pliku i uruchomiony: apostrof i nawias nie wychodzą z url('…'), javascript: odpada, Unsplash przechodzi */
   const kod = SB.slice(SB.indexOf('window.cssUrlJedzenia = function(u) {'), SB.indexOf('window.getFoodImageSync = function'));

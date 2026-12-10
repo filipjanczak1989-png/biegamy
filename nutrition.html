@@ -3330,6 +3330,7 @@ body {
   margin-bottom: 12px;
 }
 /* blizna-568: Paliwo na dziś, zwinięty dziennik i wiersz „Co widzi trener” */
+.meal-ikona { display: flex; align-items: center; justify-content: center; background: rgba(var(--accent-rgb),0.08); }
 .paliwo-karta { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
 .paliwo-nazwa { font-size: 12px; color: var(--accent); margin-bottom: 4px; }
 .paliwo-wiersz { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
@@ -3534,6 +3535,17 @@ body {
   <!-- Legacy meal-list ukryta (zachowany dla quick search innych view) -->
   <div id="meals-list" style="display:none;"></div>
 
+  <!-- 🍳 Przepis — pod hero (remaining kcal + bias z nadchodzącego treningu) -->
+  <div class="fridge-row">
+    <input id="fridge-input" type="text" maxlength="500" class="fridge-input" placeholder="🥗 Składniki lub nazwa dania (opcjonalnie)">
+    <button id="recipe-btn" class="recipe-btn fridge-btn" onclick="proposeMeal(this)"><img data-ic="icon-nut-recipe.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Zaproponuj posiłek</button>
+    <div class="fridge-hint">Puste = pod Twój cel · lub wpisz np. pizza</div>
+  </div>
+  <div id="recipe-card" style="display:none;"></div>
+
+  <!-- 📚 Biblioteka przepisów — przycisk otwiera overlay -->
+  <button class="recipe-btn recipe-btn-secondary" onclick="openRecipeLibrary()"><img data-ic="icon-nut-library.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Biblioteka przepisów</button>
+
     </div>
   </div>
 
@@ -3557,14 +3569,6 @@ body {
     </div>
   </div>
 
-  <!-- 🍳 Przepis — pod hero (remaining kcal + bias z nadchodzącego treningu) -->
-  <div class="fridge-row">
-    <input id="fridge-input" type="text" maxlength="500" class="fridge-input" placeholder="🥗 Składniki lub nazwa dania (opcjonalnie)">
-    <button id="recipe-btn" class="recipe-btn fridge-btn" onclick="proposeMeal(this)"><img data-ic="icon-nut-recipe.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Zaproponuj posiłek</button>
-    <div class="fridge-hint">Puste = pod Twój cel · lub wpisz np. pizza</div>
-  </div>
-  <div id="recipe-card" style="display:none;"></div>
-
   <!-- QUOTE CARD — 1 cytat dnia + 4 grafiki rotujące w tle -->
   <div class="quote-card" id="quote-card" style="display:none;">
     <!-- Slider grafik w tle (4 rotujące) -->
@@ -3587,9 +3591,6 @@ body {
       <!-- generowane przez JS -->
     </div>
   </div>
-
-  <!-- 📚 Biblioteka przepisów — przycisk otwiera overlay -->
-  <button class="recipe-btn recipe-btn-secondary" onclick="openRecipeLibrary()"><img data-ic="icon-nut-library.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Biblioteka przepisów</button>
 
   </div><!-- /view-today -->
 
@@ -3740,7 +3741,7 @@ body {
 </div>
 
 <!-- FAB row -->
-<div class="fab-row">
+<div class="fab-row" id="fab-row" style="display:none;">
   <button class="fab-btn" onclick="openTextModal()" title="Wyszukaj produkt">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="7"/>
@@ -3946,10 +3947,10 @@ body {
         </svg>
       </div>
     </div>
-    <div class="onboard-title">Witaj w <span>Nutrition</span></div>
+    <div class="onboard-title">Witaj w <span>Jedzeniu</span></div>
     <div class="onboard-text">
-      Tracker faktów dla biegaczy.<br>
-      Skanuj jedzenie, śledź kalorie, łącz z treningami.
+      Paliwo dopasowane do dnia z Twojego planu.<br>
+      Na górze zobaczysz, co jeść przed treningiem, w jego trakcie i po nim.
     </div>
     <div class="onboard-features">
       <div class="onboard-feature">
@@ -3961,8 +3962,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Bez sugestii diet</div>
-          <div class="onboard-feature-sub">Pokazujemy fakty: ile zjadłeś, jaki balans makro. Decyzje należą do ciebie.</div>
+          <div class="onboard-feature-title">Paliwo na dziś</div>
+          <div class="onboard-feature-sub">Karta na górze podpowiada, co zwykle pasuje do dzisiejszego treningu. To ogólne wskazówki, nie dieta.</div>
         </div>
       </div>
       <div class="onboard-feature">
@@ -3973,8 +3974,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Łączy się z treningami</div>
-          <div class="onboard-feature-sub">Twoje przebiegnięte kilometry liczymy do dziennego bilansu kcal.</div>
+          <div class="onboard-feature-title">Zależy od planu</div>
+          <div class="onboard-feature-sub">Inaczej przed spokojnym biegiem, inaczej przed długim, a jeszcze inaczej w dzień startu i w dzień wolny.</div>
         </div>
       </div>
       <div class="onboard-feature">
@@ -3984,8 +3985,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Szybkie dodawanie</div>
-          <div class="onboard-feature-sub">3 sekundy: barcode, zdjęcie z AI, lub jeden tap "często jadane".</div>
+          <div class="onboard-feature-title">Dziennik, gdy go potrzebujesz</div>
+          <div class="onboard-feature-sub">Rozwiń „Dziennik posiłków”, żeby coś zapisać: wyszukaj produkt, zeskanuj kod kreskowy albo zrób zdjęcie.</div>
         </div>
       </div>
     </div>
@@ -4002,7 +4003,7 @@ body {
         </svg>
       </div>
     </div>
-    <div class="onboard-title">3 sposoby <span>dodawania</span></div>
+    <div class="onboard-title">3 sposoby <span>zapisu</span></div>
     <div class="onboard-text">
       Wybierz najwygodniejszy. Wszystkie razem działają.
     </div>
@@ -4019,8 +4020,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Barcode (najdokładniej)</div>
-          <div class="onboard-feature-sub">Skanuj kod produktu — Tymbark, jogurt, paluszki. Dane prosto z producenta.</div>
+          <div class="onboard-feature-title">Kod kreskowy (najdokładniej)</div>
+          <div class="onboard-feature-sub">Zeskanuj kod produktu: sok, jogurt, paluszki. Dane prosto z bazy produktów.</div>
         </div>
       </div>
       <div class="onboard-feature">
@@ -4031,8 +4032,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Zdjęcie + AI</div>
-          <div class="onboard-feature-sub">Sfotografuj posiłek. AI rozpozna składniki i policzy kalorie. Idealne do gotowanego.</div>
+          <div class="onboard-feature-title">Zdjęcie posiłku</div>
+          <div class="onboard-feature-sub">Sfotografuj posiłek, a sztuczna inteligencja rozpozna składniki. Dobre do domowych dań.</div>
         </div>
       </div>
       <div class="onboard-feature">
@@ -4043,8 +4044,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Ręcznie / Wyszukaj</div>
-          <div class="onboard-feature-sub">Wpisz nazwę i kalorie, lub wyszukaj zeskanowany wcześniej produkt z bazy.</div>
+          <div class="onboard-feature-title">Ręcznie lub z wyszukiwarki</div>
+          <div class="onboard-feature-sub">Wpisz nazwę posiłku albo wyszukaj produkt w bazie.</div>
         </div>
       </div>
     </div>
@@ -4060,9 +4061,9 @@ body {
         </svg>
       </div>
     </div>
-    <div class="onboard-title">Skonfiguruj <span>profil</span></div>
+    <div class="onboard-title">Uzupełnij <span>profil</span></div>
     <div class="onboard-text">
-      Bez tego nie obliczymy twojego dziennego celu kalorycznego.
+      Opcjonalnie. Z tymi danymi policzymy dzienny pułap w dzienniku. Bez nich zostaje sama suma dnia.
     </div>
     <div class="onboard-form">
       <div class="field-row">
@@ -4117,9 +4118,9 @@ body {
         </svg>
       </div>
     </div>
-    <div class="onboard-title">Gotowe! <span>Pierwszy krok</span></div>
+    <div class="onboard-title">Gotowe! <span>Pierwszy zapis</span></div>
     <div class="onboard-text">
-      Wybierz sposób dodania pierwszego posiłku — albo zacznij jutro.
+      Wybierz sposób zapisania pierwszego posiłku albo zacznij od karty „Paliwo na dziś”.
     </div>
     <div class="onboard-features">
       <div class="onboard-feature" onclick="finishOnboarding(()=>openScanner())">
@@ -4134,8 +4135,8 @@ body {
           </svg>
         </div>
         <div class="onboard-feature-text">
-          <div class="onboard-feature-title">Skanuj barcode</div>
-          <div class="onboard-feature-sub">Weź dowolny produkt z szafki i zeskanuj kod kreskowy.</div>
+          <div class="onboard-feature-title">Zeskanuj kod kreskowy</div>
+          <div class="onboard-feature-sub">Weź dowolny produkt z szafki i zeskanuj jego kod.</div>
         </div>
         <svg class="onboard-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18 l6 -6 l-6 -6"/>
@@ -4150,7 +4151,7 @@ body {
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Sfotografuj jedzenie</div>
-          <div class="onboard-feature-sub">Wybierz zdjęcie z galerii lub zrób kamerą. AI rozpozna posiłek.</div>
+          <div class="onboard-feature-sub">Wybierz zdjęcie z galerii albo zrób je aparatem. Sztuczna inteligencja rozpozna posiłek.</div>
         </div>
         <svg class="onboard-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18 l6 -6 l-6 -6"/>
@@ -4165,7 +4166,7 @@ body {
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Wyszukaj lub wpisz</div>
-          <div class="onboard-feature-sub">Znajdź w bazie zeskanowanych albo dodaj ręcznie z kaloriami.</div>
+          <div class="onboard-feature-sub">Znajdź produkt w bazie albo zapisz posiłek ręcznie.</div>
         </div>
         <svg class="onboard-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18 l6 -6 l-6 -6"/>
@@ -4962,6 +4963,14 @@ function ustawDziennik(otwarty) {
   if (!gl || !tr) return;
   gl.setAttribute('aria-expanded', otwarty ? 'true' : 'false');
   tr.hidden = !otwarty;
+  odswiezPasekDodawania();
+}
+/* blizna-569: pasek Szukaj, Skanuj, Zdjęcie widać tylko przy rozwiniętym dzienniku (i tylko na karcie „Dzisiaj”) */
+function odswiezPasekDodawania() {
+  const pasek = document.getElementById('fab-row'), gl = document.getElementById('dz-zwij-gl'), dzis = document.getElementById('view-today');
+  if (!pasek) return;
+  const widok = !dzis || dzis.style.display !== 'none';
+  pasek.style.display = (widok && gl && gl.getAttribute('aria-expanded') === 'true') ? '' : 'none';
 }
 function przelaczDziennik() {
   const gl = document.getElementById('dz-zwij-gl');
@@ -5428,12 +5437,11 @@ async function loadQuickAdd() {
     const sorted = [...g.samples].sort((a, b) => (a.kcal || 0) - (b.kcal || 0));
     const median = sorted[Math.floor(sorted.length / 2)];
     window._quickAddCache[i] = median;
-    const initImg = getFoodImageSync(g.name);
     return `
       <div class="quick-card" onclick="quickAddMeal(${i})">
         <div class="qc-count">×${g.count}</div>
-        <div class="quick-card-thumb" data-quick-name="${escapeHtml(g.name)}" style="background-image:linear-gradient(135deg,rgba(10,8,9,0.4),rgba(15,15,20,0.2)),url('${cssUrlJedzenia(initImg)}');background-size:cover;background-position:center;"></div>
-        <div class="qc-info">
+        <div class="quick-card-thumb meal-ikona" aria-hidden="true">${mealIcHtml(median.meal_type, 20)}</div>
+                <div class="qc-info">
           <div class="qc-name">${escapeHtml(g.name)}</div>
           <div class="qc-meta">${Math.round(median.kcal)} kcal${median.weight_g ? ' · ' + Math.round(median.weight_g) + 'g' : ''}</div>
         </div>
@@ -5441,16 +5449,6 @@ async function loadQuickAdd() {
   }).join('');
   wrap.style.display = 'block';
 
-  // Prefetch w tle dla ulubionych — często powtarzane → wpadną do cache
-  const quickNames = top.map(g => g.name);
-  prefetchFoodImages(quickNames).then(() => {
-    document.querySelectorAll('.quick-card-thumb[data-quick-name]').forEach(el => {
-      const name = el.getAttribute('data-quick-name');
-      const newImg = getFoodImageSync(name);
-      el.style.backgroundImage =
-        `linear-gradient(135deg,rgba(10,8,9,0.4),rgba(15,15,20,0.2)),url('${cssUrlJedzenia(newImg)}')`;
-    });
-  });
 }
 
 async function quickAddMeal(idx) {
@@ -6028,10 +6026,9 @@ function renderMealSlots() {
           'W:' + Math.round(m.carbs_g || 0) + 'g',
           'T:' + Math.round(m.fat_g || 0) + 'g'
         ].filter(Boolean).join(' · ');
-        const initImg = getFoodImageSync(m.name);
         itemsHtml += `
           <div class="meal-slot-item" onclick="event.stopPropagation();openMealActions(window._mealsById['${m.id}'])">
-            <div class="meal-slot-item-icon" data-meal-name="${escapeHtml(m.name)}" style="background-image:linear-gradient(135deg,rgba(10,8,9,0.4),rgba(15,15,20,0.2)),url('${cssUrlJedzenia(initImg)}');"></div>
+            <div class="meal-slot-item-icon meal-ikona" aria-hidden="true">${mealIcHtml(m.meal_type, 20)}</div>
             <div class="meal-slot-item-info">
               <div class="meal-slot-item-name">${escapeHtml(m.name)}</div>
               <div class="meal-slot-item-meta">${meta}</div>
@@ -6062,9 +6059,6 @@ function renderMealSlots() {
       </div>`;
   }
   wrap.innerHTML = html;
-
-  // Prefetch obrazów dla wszystkich posiłków
-  prefetchAndUpdateMealImages(_todayMeals);
 }
 
 // Helper: dodaj posiłek do konkretnego slotu — przekierowuje do search modal
@@ -6115,13 +6109,9 @@ function renderMealsList() {
       Math.round(m.carbs_g || 0) + 'g W',
       Math.round(m.fat_g || 0) + 'g T'
     ].filter(Boolean).join(' · ');
-    // Synchroniczna wersja — zwraca cache lub fallback (j1-j55 z seeda nazwy)
-    const initialImg = getFoodImageSync(m.name);
     return `
       <div class="meal-item" onclick="openMealActions(window._mealsById['${m.id}'])">
-        <div class="meal-icon" data-meal-name="${escapeHtml(m.name)}" style="background-image:linear-gradient(135deg,rgba(10,8,9,0.45),rgba(15,15,20,0.25)),url('${cssUrlJedzenia(initialImg)}');background-size:cover;background-position:center;border:1px solid rgba(var(--accent-rgb),0.3);position:relative;color:transparent;">
-          <span style="position:absolute;bottom:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:rgba(10,8,9,0.95);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--fg);">${mealIcHtml(m.meal_type, 12)}</span>
-        </div>
+        <div class="meal-icon" aria-hidden="true">${mealIcHtml(m.meal_type, 22)}</div>
         <div class="meal-info">
           <div class="meal-name">${escapeHtml(m.name)}</div>
           <div class="meal-meta">${meta}</div>
@@ -6132,26 +6122,6 @@ function renderMealsList() {
         </div>
       </div>`;
   }).join('');
-
-  // Prefetch w tle — jak Unsplash znajdzie lepsze obrazki, podmienić w DOM
-  prefetchAndUpdateMealImages(_todayMeals);
-}
-
-// Po prefetchu update obrazków w DOM
-async function prefetchAndUpdateMealImages(meals) {
-  if (!meals || !meals.length) return;
-  const names = meals.map(m => m.name).filter(Boolean);
-  await prefetchFoodImages(names);
-  // Po prefetchu — podmień obrazy w DOM
-  document.querySelectorAll('.meal-icon[data-meal-name]').forEach(el => {
-    const name = el.getAttribute('data-meal-name');
-    const newImg = getFoodImageSync(name);
-    const currentBg = el.style.backgroundImage;
-    if (currentBg && !currentBg.includes(newImg)) {
-      el.style.backgroundImage =
-        `linear-gradient(135deg,rgba(10,8,9,0.45),rgba(15,15,20,0.25)),url('${cssUrlJedzenia(newImg)}')`;
-    }
-  });
 }
 
 // LEGACY: stara funkcja deleteMeal — zostawiam dla kompatybilności gdyby gdzieś była, ale nieużywana
@@ -6702,6 +6672,7 @@ function switchTab(tab) {
   document.getElementById('view-today').style.display = tab === 'today' ? '' : 'none';
   document.getElementById('view-week').style.display = tab === 'week' ? '' : 'none';
   document.getElementById('view-history').style.display = tab === 'history' ? '' : 'none';
+  odswiezPasekDodawania();
   if (tab === 'week') loadWeekView();
   if (tab === 'history') loadHistoryView();
 }
