@@ -158,7 +158,7 @@ function stronaJedzenia(opcje) {
   const toasty = [];
   const ctx = vm.createContext({ sb: k, _athleteRowId: 'zaw-1', _athleteId: 'konto-1', _profile: opcje.profil === undefined ? { athlete_id: 'konto-1' } : opcje.profil, document: { getElementById: dom }, showToast: (t) => toasty.push(t), console, Promise,
     loadProfile: async () => { ctx._profile = { athlete_id: 'konto-1' }; } });
-  vm.runInContext(wytnij(NUT, 'async function zaladujZgodyTrenera', 'function closeProfileModal') + '\nthis.f = { zaladujZgodyTrenera, zapiszZgodeTrenera };', ctx);
+  vm.runInContext(wytnij(NUT, 'function odswiezPodsumowanieZgod', 'function closeProfileModal') + '\nthis.f = { zaladujZgodyTrenera, zapiszZgodeTrenera, przelaczZgodyTrenera, odswiezPodsumowanieZgod };', ctx);
   return { f: ctx.f, ctx, el: dom, pytania: k.pytania, toasty };
 }
 
@@ -193,12 +193,12 @@ test('(a) zapis zgody: zmienia tylko swoją kolumnę własnego profilu; brak wie
   await wylacz.f.zapiszZgodeTrenera('udostepnia_trenerowi_posilki', p3); assert.deepEqual(plain(wylacz.pytania.find((p) => p.op === 'update').zmiana), { udostepnia_trenerowi_posilki: false });
 });
 
-test('(a) kształt strony: wiersz w oknie profilu, dwa przełączniki bez zaznaczenia, onboarding nie bierze samego wiersza ze zgodami za profil', () => {
-  assert.match(NUT, /<div class="field" id="zgoda-trenera" style="display:none;">/);
+test('(a) kształt strony: wiersz na pierwszym ekranie (zwinięty), dwa przełączniki bez zaznaczenia, onboarding nie bierze samego wiersza ze zgodami za profil', () => {
+  assert.match(NUT, /<div class="zw-blok" id="zgoda-trenera" style="display:none;">/);   /* od 568 wiersz stoi na pierwszym ekranie, zwinięty */
   assert.match(NUT, /id="zt-posilki" onchange="zapiszZgodeTrenera\('udostepnia_trenerowi_posilki', this\)"/);
   assert.match(NUT, /id="zt-waga" onchange="zapiszZgodeTrenera\('udostepnia_trenerowi_wage', this\)"/);
   for (const m of NUT.match(/<input[^>]*id="zt-(posilki|waga)"[^>]*>/g)) assert.doesNotMatch(m, /checked/); assert.equal(NUT.match(/<input[^>]*id="zt-(posilki|waga)"[^>]*>/g).length, 2);
-  assert.ok(NUT.includes('zaladujZgodyTrenera();\n}'), 'wiersz ładowany przy otwarciu okna profilu');
+  assert.ok(NUT.includes('zaladujPaliwo(); zaladujPrzepisyReczne(); zaladujZgodyTrenera();'), 'wiersz ładowany przy starcie strony (od 568 nie z okna profilu)');
   assert.ok(NUT.includes('if (!onboarded && (!_profile || !_profile.tdee) && !hasDateParam'));
 });
 

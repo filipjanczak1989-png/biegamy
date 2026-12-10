@@ -49,8 +49,8 @@ function pozaKartaKm() {
   };
 }
 
-/** sw.js bez linii precache modułu karty i modułu zakładki Forma. */
-const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '')
+/** sw.js bez linii precache modułu karty, modułu zakładki Forma i modułu karty „Paliwo na dziś”. */
+const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/jedzenie-paliwo\.mjs',[^\n]*/, '')   /* blizna-568: moduł karty „Paliwo na dziś” */
   /* blizna-558: emblematy Formy: siedem wpisów opcjonalnego precache i jedna linia w isStaticAsset */
   .replace(/\n {2}'\/assets\/ui\/forma\/forma-[a-z-]+\.webp',[^\n]*blizna-558[^\n]*/g, '').replace(/\n {6}\|\| \/\^\\\/assets\\\/ui\\\/forma\\\/[^\n]*blizna-558[^\n]*/, '');
 

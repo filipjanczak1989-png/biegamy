@@ -17,7 +17,7 @@
 
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script>
+<script src="js/tekst.mjs"></script><script src="js/jedzenie-paliwo.mjs"></script>
 <script src="sb.js"></script>
 <script src="js/przepisy-szukaj.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <!-- ZXing for barcode scanning -->
@@ -3329,6 +3329,25 @@ body {
   color: var(--fg2);
   margin-bottom: 12px;
 }
+/* blizna-568: Paliwo na dziś, zwinięty dziennik i wiersz „Co widzi trener” */
+.paliwo-karta { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+.paliwo-nazwa { font-size: 12px; color: var(--accent); margin-bottom: 4px; }
+.paliwo-wiersz { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.paliwo-wiersz:first-of-type { border-top: 0; }
+.paliwo-moment { flex: 0 0 74px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; font-family: 'DM Mono', monospace; }
+.paliwo-tekst { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; color: var(--fg); }
+.paliwo-stopka { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+.paliwo-przepisy-rz { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+.paliwo-przepis { flex: 0 0 150px; background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.paliwo-przepis-t { font-size: 12px; font-weight: 600; color: var(--fg); }
+.paliwo-przepis-m { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.zw-blok { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; }
+.zw-gl { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; background: none; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.zw-tyt { font-weight: 700; font-size: 14px; }
+.zw-pod { margin-left: auto; font-size: 12px; color: var(--muted); }
+.zw-str { color: var(--muted); transition: transform 0.2s; }
+.zw-gl[aria-expanded="true"] .zw-str { transform: rotate(180deg); }
+.zw-tresc { padding: 0 14px 12px; border-top: 1px solid var(--border); padding-top: 12px; }
 /* M3c: element otwarty z okienka (?przepis= / ?utwor=) */
 .lib-row.lib-podswietl{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px;}
 </style>
@@ -3394,6 +3413,20 @@ body {
     <button onclick="goToToday()" style="background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.4);color:var(--accent);border-radius:9px;padding:7px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">Dziś →</button>
   </div>
 
+  <!-- blizna-568: PALIWO NA DZIŚ (js/jedzenie-paliwo.mjs). Karta tylko dla dzisiejszego dnia; treść z planu, bez danych z dziennika. -->
+  <div id="paliwo-karta" class="paliwo-karta" style="display:none;"></div>
+
+  <!-- blizna-568: przepisy Filipa. Ukryte, dopóki tabela przepisów nie istnieje albo nic w niej nie jest opublikowane (bez błędów na ekranie). -->
+  <div id="paliwo-przepisy" style="display:none;"></div>
+
+  <!-- blizna-568: DZIENNIK POSIŁKÓW, zwinięty. W nagłówku tylko licznik posiłków, bez kalorii. Wnętrze działa jak dotąd. -->
+  <div class="zw-blok" id="dz-zwij">
+    <button type="button" class="zw-gl" id="dz-zwij-gl" aria-expanded="false" aria-controls="dz-zwij-tresc" onclick="przelaczDziennik()">
+      <span class="zw-tyt">Dziennik posiłków</span>
+      <span class="zw-pod" id="dz-licznik"></span>
+      <span class="zw-str" aria-hidden="true">▾</span>
+    </button>
+    <div class="zw-tresc" id="dz-zwij-tresc" hidden>
   <!-- DATE BAR — 7 dni z aktywnym kółkiem (jak fitatu) -->
   <div class="date-bar" id="date-bar">
     <button class="date-nav-btn" onclick="shiftDateWeek(-1)" title="Poprzedni tydzień">‹</button>
@@ -3483,6 +3516,47 @@ body {
     </div>
   </div>
 
+  <!-- QUICK ADD — często jadane -->
+  <div id="quick-add-wrap" style="display:none;">
+    <div class="section-header">
+      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
+    </div>
+    <div class="quick-add-row" id="quick-add-list"></div>
+  </div>
+
+  <!-- POSIŁKI — 5 slotów per meal_type (jak fitatu) -->
+  <div class="section-header">
+    <div class="section-title" id="meals-section-title">Dzisiaj zjedzone</div>
+  </div>
+  <div id="meal-slots">
+    <!-- generowane przez JS — każdy slot to grupa posiłków per meal_type -->
+  </div>
+  <!-- Legacy meal-list ukryta (zachowany dla quick search innych view) -->
+  <div id="meals-list" style="display:none;"></div>
+
+    </div>
+  </div>
+
+  <!-- blizna-568: Co widzi trener (przeniesione z okna profilu). Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
+  <div class="zw-blok" id="zgoda-trenera" style="display:none;">
+    <button type="button" class="zw-gl" id="zt-gl" aria-expanded="false" aria-controls="zt-tresc" onclick="przelaczZgodyTrenera()">
+      <span class="zw-tyt">Co widzi trener</span>
+      <span class="zw-pod" id="zt-podsumowanie">nic nie udostępniasz</span>
+      <span class="zw-str" aria-hidden="true">▾</span>
+    </button>
+    <div class="zw-tresc" id="zt-tresc" hidden>
+      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
+        <input type="checkbox" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)" style="width:18px;height:18px;flex:none;">
+        <span>Moje posiłki</span>
+      </label>
+      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
+        <input type="checkbox" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)" style="width:18px;height:18px;flex:none;">
+        <span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
+      </label>
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
+    </div>
+  </div>
+
   <!-- 🍳 Przepis — pod hero (remaining kcal + bias z nadchodzącego treningu) -->
   <div class="fridge-row">
     <input id="fridge-input" type="text" maxlength="500" class="fridge-input" placeholder="🥗 Składniki lub nazwa dania (opcjonalnie)">
@@ -3513,24 +3587,6 @@ body {
       <!-- generowane przez JS -->
     </div>
   </div>
-
-  <!-- QUICK ADD — często jadane -->
-  <div id="quick-add-wrap" style="display:none;">
-    <div class="section-header">
-      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
-    </div>
-    <div class="quick-add-row" id="quick-add-list"></div>
-  </div>
-
-  <!-- POSIŁKI — 5 slotów per meal_type (jak fitatu) -->
-  <div class="section-header">
-    <div class="section-title" id="meals-section-title">Dzisiaj zjedzone</div>
-  </div>
-  <div id="meal-slots">
-    <!-- generowane przez JS — każdy slot to grupa posiłków per meal_type -->
-  </div>
-  <!-- Legacy meal-list ukryta (zachowany dla quick search innych view) -->
-  <div id="meals-list" style="display:none;"></div>
 
   <!-- 📚 Biblioteka przepisów — przycisk otwiera overlay -->
   <button class="recipe-btn recipe-btn-secondary" onclick="openRecipeLibrary()"><img data-ic="icon-nut-library.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Biblioteka przepisów</button>
@@ -4196,20 +4252,6 @@ body {
       </select>
     </div>
 
-    <!-- blizna-567: Co widzi trener. Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
-    <div class="field" id="zgoda-trenera" style="display:none;">
-      <label class="field-label">Co widzi trener</label>
-      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
-        <input type="checkbox" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)" style="width:18px;height:18px;flex:none;">
-        <span>Moje posiłki</span>
-      </label>
-      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
-        <input type="checkbox" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)" style="width:18px;height:18px;flex:none;">
-        <span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
-      </label>
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
-    </div>
-
     <div class="btn-row">
       <button class="btn-secondary" onclick="closeProfileModal()">Anuluj</button>
       <button class="btn-primary" onclick="saveProfile()">Zapisz</button>
@@ -4563,6 +4605,7 @@ function mountNav(id){ var m=document.getElementById('nav-mount'); if(m && windo
   _dateBarWeekStart = getMonday(new Date(_viewDate + 'T00:00:00'));
   renderDateBar();
   loadDateBarMealIndicators();
+  zaladujPaliwo(); zaladujPrzepisyReczne(); zaladujZgodyTrenera();   // blizna-568: pierwszy ekran (każde samo łapie błędy)
 
   // Pierwsze wejście — uruchom onboarding (ale NIE jeśli przyszli z ?date= param)
   const hasDateParam = new URLSearchParams(window.location.search).has('date');
@@ -4739,11 +4782,23 @@ function openProfileModal() {
     document.getElementById('pf-goal').value = window.normalizujCelZywieniowy(_profile.goal);
   }
   document.getElementById('profile-modal').classList.remove('hidden');
-  zaladujZgodyTrenera();
 }
 
-/* blizna-567: zgoda zawodnika na wgląd trenera. Wiersz pojawia się tylko, gdy konto ma trenera i baza zna jedzenie_zgody_trenera
-   (po migracji 20261260); przed nią brak funkcji to cisza, bez komunikatu i bez wpisu w konsoli. */
+/* blizna-567/568: zgoda zawodnika na wgląd trenera. Wiersz „Co widzi trener” (zwinięty, pod dziennikiem na pierwszym ekranie) pojawia się tylko,
+   gdy konto ma trenera i baza zna jedzenie_zgody_trenera (po migracji 20261260); przed nią brak funkcji to cisza, bez komunikatu i bez wpisu w konsoli. */
+function odswiezPodsumowanieZgod() {
+  const p = document.getElementById('zt-posilki'), w = document.getElementById('zt-waga'), el = document.getElementById('zt-podsumowanie');
+  if (!el) return;
+  const a = !!(p && p.checked), b = !!(w && w.checked);
+  el.textContent = a && b ? 'posiłki i waga' : a ? 'posiłki' : b ? 'waga' : 'nic nie udostępniasz';
+}
+function przelaczZgodyTrenera() {
+  const gl = document.getElementById('zt-gl'), tr = document.getElementById('zt-tresc');
+  if (!gl || !tr) return;
+  const otwarte = gl.getAttribute('aria-expanded') === 'true';
+  gl.setAttribute('aria-expanded', otwarte ? 'false' : 'true');
+  tr.hidden = otwarte;
+}
 async function zaladujZgodyTrenera() {
   const blok = document.getElementById('zgoda-trenera');
   if (!blok) return;
@@ -4756,6 +4811,7 @@ async function zaladujZgodyTrenera() {
     if (!r || r.error || !r.data || Array.isArray(r.data)) return;
     document.getElementById('zt-posilki').checked = r.data.posilki === true;
     document.getElementById('zt-waga').checked = r.data.waga === true;
+    odswiezPodsumowanieZgod();
     blok.style.display = '';
   } catch (e) { /* bez funkcji zgód wiersz zostaje ukryty */ }
 }
@@ -4781,6 +4837,7 @@ async function zapiszZgodeTrenera(kolumna, pole) {
   }
   if (_profile) _profile[kolumna] = wlaczona;
   else await loadProfile();
+  odswiezPodsumowanieZgod();
 }
 
 function closeProfileModal() {
@@ -4890,7 +4947,72 @@ function updateViewDateUI() {
     }
     if (heroLabel) heroLabel.textContent = label;
     if (sectionTitle) sectionTitle.textContent = 'Posiłki tego dnia';
+    ustawDziennik(true);   // oglądany inny dzień: dziennik od razu otwarty (karta paliwa dotyczy tylko dziś)
   }
+  odswiezPaliwo();
+  const licznik = document.getElementById('dz-licznik');
+  if (licznik) licznik.textContent = window._nutPosilkiOffline ? '' : tekstLicznikaPosilkow(_todayMeals.length);
+}
+
+/* ════════════════════════════════════════════════════════════
+   blizna-568: PIERWSZY EKRAN. Karta „Paliwo na dziś” (js/jedzenie-paliwo.mjs), przepisy Filipa, zwinięty dziennik z samym licznikiem
+   ════════════════════════════════════════════════════════════ */
+function ustawDziennik(otwarty) {
+  const gl = document.getElementById('dz-zwij-gl'), tr = document.getElementById('dz-zwij-tresc');
+  if (!gl || !tr) return;
+  gl.setAttribute('aria-expanded', otwarty ? 'true' : 'false');
+  tr.hidden = !otwarty;
+}
+function przelaczDziennik() {
+  const gl = document.getElementById('dz-zwij-gl');
+  ustawDziennik(!(gl && gl.getAttribute('aria-expanded') === 'true'));
+}
+function tekstLicznikaPosilkow(n) {
+  if (!(n > 0)) return 'brak wpisów';
+  const mod10 = n % 10, mod100 = n % 100;
+  const forma = n === 1 ? 'posiłek' : (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) ? 'posiłki' : 'posiłków';
+  return n + ' ' + forma;
+}
+let _paliwoPlan = null;   // { treningi, starty }: plan na dziś i jutro oraz daty startów; null = nie wiemy (brak karty, nie „brak planu”)
+function odswiezPaliwo() {
+  const el = document.getElementById('paliwo-karta');
+  if (!el) return;
+  if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const p = window.BM_JEDZENIE_PALIWO.paliwo(new Date().toLocaleDateString('en-CA'), _paliwoPlan.treningi, _paliwoPlan.starty);
+  const tresc = p.wiersze
+    ? p.wiersze.map(w => '<div class="paliwo-wiersz"><div class="paliwo-moment">' + escapeHtml(w[0]) + '</div><div class="paliwo-tekst">' + escapeHtml(w[1]) + '</div></div>').join('')
+    : '<div class="paliwo-wiersz"><div class="paliwo-tekst">' + escapeHtml(p.tekst) + '</div></div>';
+  el.innerHTML = '<div class="paliwo-nazwa" data-kategoria="' + escapeHtml(p.kategoria) + '">Paliwo na dziś · ' + escapeHtml(p.nazwa) + '</div>' + tresc + '<div class="paliwo-stopka">' + escapeHtml(p.stopka) + '</div>';
+  el.style.display = '';
+}
+async function zaladujPaliwo() {
+  try {
+    if (!_athleteRowId) return;
+    const dzis = new Date().toLocaleDateString('en-CA');
+    const j = new Date(); j.setDate(j.getDate() + 1);
+    const jutro = j.toLocaleDateString('en-CA');
+    const [tr, ath] = await Promise.all([
+      sb.from('trainings').select('date, type, status').eq('athlete_id', _athleteRowId).gte('date', dzis).lte('date', jutro),
+      sb.from('athletes').select('race_goals, target_date').eq('id', _athleteRowId).maybeSingle()
+    ]);
+    if (tr.error || ath.error || !Array.isArray(tr.data)) return;   // plan nieznany: karta się nie pokazuje (nie udajemy pustego planu)
+    const starty = (ath.data ? window.parseRaceGoals(ath.data.race_goals, 'nutrition.html:paliwo') : []).map(g => String(g && g.date || '').slice(0, 10));
+    if (ath.data && ath.data.target_date) starty.push(String(ath.data.target_date).slice(0, 10));
+    _paliwoPlan = { treningi: tr.data, starty: starty };
+    odswiezPaliwo();
+  } catch (e) { console.warn('[paliwo]', e); }
+}
+async function zaladujPrzepisyReczne() {
+  const el = document.getElementById('paliwo-przepisy');
+  if (!el) return;
+  el.style.display = 'none';
+  try {
+    const { data, error } = await sb.from('przepisy_reczne').select('id, tytul, czas_min').eq('opublikowany', true).order('zmieniono_at', { ascending: false }).limit(12);
+    if (error || !Array.isArray(data) || data.length === 0) return;   // tabela może nie istnieć albo nic nie jest opublikowane: sekcja zostaje ukryta, bez komunikatu
+    el.innerHTML = '<div class="paliwo-nazwa" style="margin-bottom:6px;">Przepisy Filipa</div><div class="paliwo-przepisy-rz">' +
+      data.map(r => '<div class="paliwo-przepis"><div class="paliwo-przepis-t">' + escapeHtml(r.tytul || '') + '</div>' + (r.czas_min > 0 ? '<div class="paliwo-przepis-m">' + Number(r.czas_min) + ' min</div>' : '') + '</div>').join('') + '</div>';
+    el.style.display = '';
+  } catch (e) { /* bez tabeli przepisów sekcja zostaje ukryta */ }
 }
 
 function goToToday() {
