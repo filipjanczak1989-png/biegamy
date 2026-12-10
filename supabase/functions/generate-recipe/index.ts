@@ -5,6 +5,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
+import { celZywieniowy } from "../_shared/cel-zywieniowy.mjs";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -104,7 +105,7 @@ serve(async (req) => {
     const isIngredientsMode = ingredients.length > 0;
 
     const biasTag = VALID_BIAS.includes(ctx.bias_tag) ? ctx.bias_tag : "zbalansowane";
-    const goal = typeof ctx.goal === "string" ? ctx.goal : "maintain";
+    const goal = celZywieniowy(ctx.goal);
 
     let targetKcal = Math.round(Number(ctx.remaining_kcal));
     if (!isIngredientsMode) {
