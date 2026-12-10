@@ -294,7 +294,7 @@ test('(11) przewodowanie: karta „Paliwo na dziś” ustawia kategorię dnia, w
   const s = ekran({ moderator: false, przepisy: [R('r1', 'Zupa', { pory: ['na_co_dzien'] }), R('r2', 'Ryż', { pory: ['po_dlugim_biegu'] })] });
   const dom = { 'paliwo-karta': el('paliwo-karta') }; let dzisiaj = true;
   const ctx = s.ctx; ctx._paliwoPlan = null; ctx.isViewingToday = () => dzisiaj; ctx.document.getElementById = ((stare) => (id) => dom[id] || stare(id))(ctx.document.getElementById);
-  vm.runInContext(wytnij(NUT, 'let _paliwoPlan', 'async function zaladujPaliwo') + '\nthis.odswiez = odswiezPaliwo; this.ustawPlan = (p) => { _paliwoPlan = p; };', ctx);
+  vm.runInContext(wytnij(NUT, 'let _paliwoPlan', 'async function zaladujPaliwo') + '\nthis.odswiez = odswiezPaliwo; this.ustawPlan = (p) => { _paliwoPlan = p; _paliwoPlanProba = true; };', ctx);
   await s.f.zaladujPrzepisyReczne();
   const kolej = () => [...s.el('paliwo-przepisy').innerHTML.matchAll(/class="paliwo-przepis-t">([^<]*)</g)].map((m) => m[1]);
   assert.deepEqual(kolej(), ['Zupa', 'Ryż'], 'plan nieznany: kolejność z bazy');

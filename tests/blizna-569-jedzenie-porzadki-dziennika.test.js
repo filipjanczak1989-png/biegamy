@@ -61,24 +61,23 @@ function pasek(otwarty, widok) {
   return { f: ctx.f, el: dom };
 }
 
-test('(3) pasek Szukaj, Skanuj, Zdjęcie: ukryty zwinięty, widoczny przy rozwiniętym dzienniku, znika poza kartą „Dzisiaj”', () => {
-  assert.match(NUT, /<div class="fab-row" id="fab-row" style="display:none;">/);
+test('(3) pasek Szukaj, Skanuj, Zdjęcie (od 572): widać zawsze na karcie „Dzisiaj”, także przy zwiniętym dzienniku; znika na Tygodniu i w Historii', () => {
+  assert.match(NUT, /<div class="fab-row" id="fab-row">/);
   const s = pasek();
-  assert.equal(s.el('fab-row').style.display, 'none');
-  s.f.ustawDziennik(true); assert.equal(s.el('fab-row').style.display, '', 'rozwinięty dziennik: pasek widać');
-  s.f.przelaczDziennik(); assert.equal(s.el('fab-row').style.display, 'none', 'zwinięty: pasek znika'); assert.equal(s.el('dz-zwij-tresc').hidden, true);
-  s.f.ustawDziennik(true); s.f.switchTab('week'); assert.equal(s.el('fab-row').style.display, 'none', 'Tydzień: bez paska'); s.f.switchTab('history'); assert.equal(s.el('fab-row').style.display, 'none');
-  s.f.switchTab('today'); assert.equal(s.el('fab-row').style.display, '', 'powrót na „Dzisiaj” z rozwiniętym dziennikiem: pasek wraca');
-  s.f.ustawDziennik(false); s.f.switchTab('today'); assert.equal(s.el('fab-row').style.display, 'none');
+  s.f.ustawDziennik(false); assert.equal(s.el('fab-row').style.display, '', 'zwinięty dziennik: pasek jest');
+  s.f.przelaczDziennik(); assert.equal(s.el('fab-row').style.display, '', 'rozwinięty: pasek jest'); s.f.przelaczDziennik(); assert.equal(s.el('fab-row').style.display, '');
+  s.f.switchTab('week'); assert.equal(s.el('fab-row').style.display, 'none', 'Tydzień: bez paska'); s.f.switchTab('history'); assert.equal(s.el('fab-row').style.display, 'none');
+  s.f.switchTab('today'); assert.equal(s.el('fab-row').style.display, '', 'powrót na „Dzisiaj”: pasek wraca');
 });
 
-test('(4) „Zaproponuj posiłek” i „Biblioteka przepisów” we wnętrzu dziennika; cytat dnia poza nim', () => {
-  const od = NUT.indexOf('id="dz-zwij-tresc"'), doo = NUT.indexOf('<!-- blizna-568: Co widzi trener (przeniesione');   /* koniec dziennika = komentarz przed wierszem trenera */
+test('(4) „Zaproponuj posiłek”, „Biblioteka przepisów” i „Często jadane” (od 572) poza wnętrzem dziennika, pod jego paskiem; cytat dnia usunięty', () => {
+  const od = NUT.indexOf('id="dz-zwij-tresc"'), doo = NUT.indexOf('<!-- blizna-572: Często jadane');
   assert.ok(od > 0 && doo > od);
   const dz = NUT.slice(od, doo);
-  for (const w of ['class="fridge-row"', 'onclick="proposeMeal(this)"', 'id="recipe-card"', 'onclick="openRecipeLibrary()"']) assert.ok(dz.includes(w), 'w dzienniku: ' + w);
-  assert.ok(!NUT.slice(0, od).includes('onclick="openRecipeLibrary()"') && !NUT.slice(doo).includes('onclick="openRecipeLibrary()"'), 'przycisk biblioteki tylko w dzienniku');
-  assert.ok(!NUT.slice(0, od).includes('class="fridge-row"') && !NUT.slice(doo).includes('class="fridge-row"'), 'wiersz propozycji tylko w dzienniku');
+  for (const w of ['class="fridge-row', 'id="recipe-card"', 'onclick="openRecipeLibrary()"', 'id="quick-add-wrap"']) {
+    assert.ok(!dz.includes(w), 'nie w dzienniku: ' + w);
+  }
+  for (const w of ['class="fridge-row', 'id="recipe-card"', 'onclick="openRecipeLibrary()"']) { const x = NUT.indexOf(w); assert.ok(x > NUT.indexOf('id="paliwo-przepisy"') && x < NUT.indexOf('id="dz-zwij"'), 'nad dziennikiem, pod kartą Paliwa i przepisami: ' + w); }
+  { const x = NUT.indexOf('id="quick-add-wrap"'); assert.ok(x > doo && x < NUT.indexOf('id="zgoda-trenera"'), 'Często jadane pod dziennikiem, nad wierszem trenera'); }
   assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
-  assert.ok(dz.indexOf('id="meal-slots"') < dz.indexOf('class="fridge-row"'), 'najpierw posiłki dnia, potem propozycja i biblioteka');
 });

@@ -129,7 +129,7 @@ function baza({ treningi, ath, blad, przepisy, bladPrzepisow, moderator }) {
   };
 }
 function strona(opcje, { dzis = true } = {}) {
-  const el = {}; const dom = (id) => el[id] || (el[id] = { style: { display: '' }, innerHTML: '', textContent: '', hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });
+  const el = {}; const dom = (id) => el[id] || (el[id] = { style: { display: '' }, innerHTML: '', textContent: '', hidden: true, attrs: {}, classList: { add() {}, remove() {} }, removeAttribute() {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });
   const ctx = vm.createContext({ sb: baza(opcje), Date: Zegar, console: { warn() {}, log() {} }, Promise, Array, Number, String, JSON,
     _athleteRowId: 'zaw-1', _viewDate: dzis ? DZIS : WCZORAJ, _todayMeals: [], document: { getElementById: dom },
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) });
@@ -186,11 +186,11 @@ test('(6) licznik dziennika: polska odmiana, bez kalorii; dziennik zwinięty i p
 
 test('(7) kształt strony: karta, przepisy, zwinięty dziennik, Co widzi trener; dziennik niezmieniony w środku; modal bez wiersza zgód', () => {
   const i = (s) => { const x = NUT.indexOf(s); assert.ok(x >= 0, s); return x; };
-  const kart = i('id="paliwo-karta"'), prz = i('id="paliwo-przepisy"'), dz = i('id="dz-zwij"'), zgo = i('id="zgoda-trenera"'), fridge = i('class="fridge-row"'), bib = i('onclick="openRecipeLibrary()"');
-  assert.ok(kart < prz && prz < dz && dz < fridge && fridge < bib && bib < zgo, 'kolejność: karta, przepisy, dziennik (w nim propozycja i biblioteka przepisów), trener');
-  const dzTresc = NUT.slice(i('id="dz-zwij-tresc"'), zgo);
-  for (const id of ['date-bar', 'hero-kcal', 'hero-ring-arc', 'quick-add-list', 'meal-slots', 'meals-list', 'meals-section-title']) assert.ok(dzTresc.includes('id="' + id + '"'), 'wewnątrz dziennika: ' + id);
-  assert.ok(dzTresc.includes('fridge-row') && dzTresc.includes('id="recipe-card"') && dzTresc.includes('openRecipeLibrary()'), 'od 569 Zaproponuj posiłek i Biblioteka przepisów są we wnętrzu dziennika'); assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
+  const kart = i('id="paliwo-karta"'), prz = i('id="paliwo-przepisy"'), dz = i('id="dz-zwij"'), zgo = i('id="zgoda-trenera"'), fridge = i('class="fridge-row '), bib = i('onclick="openRecipeLibrary()"');
+  assert.ok(kart < prz && prz < fridge && fridge < bib && bib < dz && dz < zgo, 'kolejność (od 572): karta, przepisy, szukanie i biblioteka przepisów (zawsze widoczne), zwinięty dziennik, trener');
+  const dzTresc = NUT.slice(i('id="dz-zwij-tresc"'), i('<!-- blizna-572: Często jadane'));
+  for (const id of ['date-bar', 'hero-kcal', 'hero-ring-arc', 'meal-slots', 'meals-list', 'meals-section-title']) assert.ok(dzTresc.includes('id="' + id + '"'), 'wewnątrz dziennika: ' + id);
+  assert.ok(!dzTresc.includes('fridge-row') && !dzTresc.includes('id="recipe-card"') && !dzTresc.includes('openRecipeLibrary()') && !dzTresc.includes('id="quick-add-list"'), 'od 572 propozycja, biblioteka i „Często jadane” stoją poza dziennikiem'); assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
   assert.match(NUT, /id="dz-zwij-tresc" hidden>/); assert.match(NUT, /id="zt-tresc" hidden>/);
   const naglowek = NUT.slice(i('id="dz-zwij-gl"'), i('id="dz-zwij-tresc"'));
   assert.doesNotMatch(naglowek, /kcal/i); assert.match(naglowek, /id="dz-licznik"/); assert.match(naglowek, /aria-expanded="false"/);

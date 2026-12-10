@@ -74,14 +74,15 @@ test('(3) „Ostatni trening”: wpis z zegarka → jedno zapytanie o kształt (
 test('(4) bez linii i bez pustej ramki: wpis ręczny, bez external_id, id nie-UUID, kształt null, zły napis, błąd, brak tabeli, brak sieci', async () => {
   for (const wpis of [{ external_source: null }, { external_id: null }, { external_id: '' }, { id: 'l1' }]) {
     const s = zTrasa({ wpis }); s.B.start(); await s.doKonca();
-    assert.equal(s.trasy.length, 0, JSON.stringify(wpis)); assert.doesNotMatch(s.kafel('ostatni').innerHTML, /dn-ost-/, JSON.stringify(wpis));
+    assert.equal(s.trasy.length, 0, JSON.stringify(wpis)); assert.doesNotMatch(s.kafel('ostatni').innerHTML, /dn-ost-(linia|trasa)|Pokaż mapę/, JSON.stringify(wpis)); assert.match(s.kafel('ostatni').innerHTML, /<p class="dn-ost-brak">Bez śladu trasy<\/p>/, 'wpis bez zegarka: napis zamiast pustego miejsca (572)');
   }
   const wzor = zTrasa({ pyt: { data: null, error: null } }); wzor.B.start(); await wzor.doKonca();
   for (const pyt of [{ data: null, error: null }, { data: { ksztalt: null }, error: null }, { data: { ksztalt: '?' }, error: null }, { data: { ksztalt: 'x'.repeat(4001) }, error: null },
     { data: null, error: { code: '42P01', message: 'relation "trasy" does not exist' } }, { data: null, error: { message: 'TypeError: Failed to fetch' }, status: 0 }, new Error('sieć')]) {
     const s = zTrasa({ pyt }); s.B.start(); await s.doKonca();
-    assert.equal(s.trasy.length, 1); assert.equal(miejsce(s).innerHTML, '', JSON.stringify(pyt).slice(0, 60));
-    assert.match(s.kafel('ostatni').innerHTML, /<div class="dn-ost-miejsce"><\/div>/, 'puste miejsce bez ramki i bez wysokości');
+    const blad = !!(pyt instanceof Error || (pyt && pyt.error));
+    assert.equal(s.trasy.length, 1); assert.equal(miejsce(s).innerHTML, blad ? '' : '<p class="dn-ost-brak">Bez śladu trasy</p>', JSON.stringify(pyt).slice(0, 60));
+    assert.doesNotMatch(s.kafel('ostatni').innerHTML, /dn-ost-linia|Pokaż mapę/, 'bez linii i przycisku'); /* 572: odpowiedź bez kształtu = napis; błąd = bez napisu (nie wiemy) */
     assert.equal(s.zgloszenia.length, wzor.zgloszenia.length, 'po cichu');
   }
   const bezSieci = zTrasa({ strona: { online: false } }); bezSieci.B.start(); await bezSieci.doKonca(); assert.equal(bezSieci.trasy.length, 0);

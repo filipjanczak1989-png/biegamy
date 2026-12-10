@@ -550,7 +550,10 @@ body {
 .lib-row { display:flex; align-items:center; gap:10px; padding:11px 12px; margin-bottom:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; cursor:pointer; transition:border-color 0.15s; }
 .lib-row:hover { border-color:rgba(var(--accent-rgb),0.35); }
 .lib-emoji { font-size:24px; line-height:1; flex-shrink:0; }
-.lib-title { flex:1; font-size:13px; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lib-title { flex:1 1 auto; min-width:96px; font-size:13px; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lib-row .recipe-tag { flex:0 1 auto; min-width:0; max-width:34%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lib-row .fav-star { flex:none; }
+@media (max-width:420px) { .lib-row .recipe-tag { display:none; } }
 .lib-kcal { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); flex-shrink:0; }
 .lib-expand { margin:-2px 0 10px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.08); }
 .lib-expand .recipe-head { padding:16px; }
@@ -3057,12 +3060,29 @@ body {
 /* blizna-568: Paliwo na dziś, zwinięty dziennik i wiersz „Co widzi trener” */
 .meal-ikona { display: flex; align-items: center; justify-content: center; background: rgba(var(--accent-rgb),0.08); }
 .paliwo-karta { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+.paliwo-szkielet { min-height: 200px; }
+.przepisy-szkielet { min-height: 96px; margin-bottom: 12px; }
 .paliwo-nazwa { font-size: 12px; color: var(--accent); margin-bottom: 4px; }
 .paliwo-wiersz { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .paliwo-wiersz:first-of-type { border-top: 0; }
 .paliwo-moment { flex: 0 0 74px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; font-family: 'DM Mono', monospace; }
 .paliwo-tekst { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; color: var(--fg); }
 .paliwo-stopka { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+.przepisy-szukaj { margin-bottom:12px; }
+.przepisy-szukaj .przepisy-forma { flex-direction:row; align-items:stretch; margin-top:0; }
+.przepisy-szukaj .fridge-input { flex:1; min-width:0; }
+.przepisy-szukaj .fridge-btn { width:auto; flex:none; padding:0 18px; margin:0; }
+.przepisy-szukaj .recipe-btn-secondary { margin-top:10px; }
+.przepisy-wyn-gl { margin:12px 0 6px; font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:0.04em; }
+.przepisy-wyn-pusto { padding:12px 2px; font-size:13px; color:var(--fg2); }
+.przepisy-wyn-rz { display:flex; align-items:center; gap:10px; width:100%; margin-bottom:6px; padding:11px 12px; text-align:left; font:inherit; color:var(--fg); background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; cursor:pointer; }
+.przepisy-wyn-rz .lib-title { flex:1; min-width:0; }
+.przepisy-znacznik { display:inline-block; margin-top:4px; padding:1px 6px; font-size:9px; letter-spacing:0.04em; color:var(--accent2); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:999px; font-family:'DM Mono',monospace; }
+.przepisy-wyn-gen { margin-top:8px; }
+#przepis-form .modal-card { display:flex; flex-direction:column; overflow:hidden; padding-bottom:0; }
+#przepis-form .przepis-tresc { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:12px; }
+#przepis-form .btn-row { position:static; flex:none; margin:0 -24px; padding:12px 24px calc(14px + env(safe-area-inset-bottom,0px)); background:rgb(18,18,26); border-top:1px solid rgba(255,255,255,0.08); }
+#przepis-form .field-row .field-label { white-space:nowrap; letter-spacing:0; font-size:10px; }
 .paliwo-przepisy-rz { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
 .paliwo-przepis { flex: 0 0 150px; background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .paliwo-przepis-t { font-size: 12px; font-weight: 600; color: var(--fg); }
@@ -3161,10 +3181,22 @@ button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; displa
   </div>
 
   <!-- blizna-568: PALIWO NA DZIŚ (js/jedzenie-paliwo.mjs). Karta tylko dla dzisiejszego dnia; treść z planu, bez danych z dziennika. -->
-  <div id="paliwo-karta" class="paliwo-karta" style="display:none;"></div>
+  <div id="paliwo-karta" class="paliwo-karta paliwo-szkielet" aria-hidden="true"></div>
 
   <!-- blizna-568: przepisy Filipa. Ukryte, dopóki tabela przepisów nie istnieje albo nic w niej nie jest opublikowane (bez błędów na ekranie). -->
-  <div id="paliwo-przepisy" style="display:none;"></div>
+  <div id="paliwo-przepisy" class="przepisy-szkielet" aria-hidden="true"></div>
+
+  <!-- blizna-572: sekcja PRZEPISY, zawsze widoczna pod kartą Paliwa: szukanie (przepisy ręczne + biblioteka), przy braku wyniku generowanie, biblioteka wspólna -->
+  <div id="przepisy-szukaj" class="przepisy-szukaj">
+    <div class="przepisy-gl"><div class="paliwo-nazwa">Szukaj przepisu</div></div>
+    <form class="fridge-row przepisy-forma" onsubmit="return przepisySzukajWyslij(event)">
+      <input id="fridge-input" type="text" maxlength="500" class="fridge-input" placeholder="Wpisz danie albo składniki" autocomplete="off" enterkeyhint="search" oninput="przepisySzukajWpis()">
+      <button id="przepisy-szukaj-btn" type="submit" class="recipe-btn fridge-btn">Szukaj</button>
+    </form>
+    <div id="przepisy-wyniki"></div>
+    <div id="recipe-card" style="display:none;"></div>
+    <button type="button" class="recipe-btn recipe-btn-secondary" onclick="openRecipeLibrary()"><img data-ic="icon-nut-library.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Biblioteka przepisów</button>
+  </div>
 
   <!-- blizna-568: DZIENNIK POSIŁKÓW, zwinięty. W nagłówku tylko licznik posiłków, bez kalorii. Wnętrze działa jak dotąd. -->
   <div class="zw-blok" id="dz-zwij">
@@ -3263,14 +3295,6 @@ button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; displa
     </div>
   </div>
 
-  <!-- QUICK ADD — często jadane -->
-  <div id="quick-add-wrap" style="display:none;">
-    <div class="section-header">
-      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
-    </div>
-    <div class="quick-add-row" id="quick-add-list"></div>
-  </div>
-
   <!-- POSIŁKI — 5 slotów per meal_type (jak fitatu) -->
   <div class="section-header">
     <div class="section-title" id="meals-section-title">Dzisiaj zjedzone</div>
@@ -3281,18 +3305,17 @@ button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; displa
   <!-- Legacy meal-list ukryta (zachowany dla quick search innych view) -->
   <div id="meals-list" style="display:none;"></div>
 
-  <!-- 🍳 Przepis — pod hero (remaining kcal + bias z nadchodzącego treningu) -->
-  <div class="fridge-row">
-    <input id="fridge-input" type="text" maxlength="500" class="fridge-input" placeholder="🥗 Składniki lub nazwa dania (opcjonalnie)">
-    <button id="recipe-btn" class="recipe-btn fridge-btn" onclick="proposeMeal(this)"><img data-ic="icon-nut-recipe.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Zaproponuj posiłek</button>
-    <div class="fridge-hint">Puste = pod Twój cel · lub wpisz np. pizza</div>
-  </div>
-  <div id="recipe-card" style="display:none;"></div>
-
-  <!-- 📚 Biblioteka przepisów — przycisk otwiera overlay -->
-  <button class="recipe-btn recipe-btn-secondary" onclick="openRecipeLibrary()"><img data-ic="icon-nut-library.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Biblioteka przepisów</button>
 
     </div>
+  </div>
+
+  <!-- blizna-572: Często jadane pod zwiniętym dziennikiem; sekcja Przepisy stoi wyżej, pod kartą Paliwa -->
+  <!-- QUICK ADD — często jadane -->
+  <div id="quick-add-wrap" style="display:none;">
+    <div class="section-header">
+      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
+    </div>
+    <div class="quick-add-row" id="quick-add-list"></div>
   </div>
 
   <!-- blizna-568: Co widzi trener (przeniesione z okna profilu). Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
@@ -3448,7 +3471,7 @@ button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; displa
 </div>
 
 <!-- FAB row -->
-<div class="fab-row" id="fab-row" style="display:none;">
+<div class="fab-row" id="fab-row">
   <button class="fab-btn" onclick="openTextModal()" title="Wyszukaj produkt">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="7"/>
@@ -3912,6 +3935,7 @@ button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; displa
 </div>
 <div id="przepis-form" class="modal hidden">
   <div class="modal-card">
+    <div class="przepis-tresc">
     <div class="modal-title" id="pf2-naglowek">Nowy przepis</div>
     <div class="modal-sub">Tytuł, składniki i kroki. Zdjęcie jest opcjonalne.</div>
     <div id="pf2-blad" class="przepis-blad" role="alert" style="display:none;"></div>
@@ -3939,7 +3963,8 @@ button.paliwo-przepis { text-align: left; font: inherit; cursor: pointer; displa
       <button type="button" class="przepis-dodaj" id="pf2-zdj-usun" style="display:none;" onclick="przepisUsunZdjecie()">Usuń zdjęcie</button>
     </div>
     <label class="przepis-pora przepis-publ"><input id="pf2-publ" type="checkbox"><span>Opublikowany (widzą go wszyscy zalogowani; wymaga co najmniej jednego składnika i jednego kroku)</span></label>
-    <div class="btn-row" style="margin-top:14px;">
+    </div>
+    <div class="btn-row">
       <button type="button" class="btn-secondary" id="pf2-usun-przepis" style="display:none;" onclick="usunPrzepis(_przepisFormId)">Usuń przepis</button>
       <button type="button" class="btn-secondary" onclick="zamknijFormularzPrzepisu()">Anuluj</button>
       <button type="button" class="btn-primary" id="pf2-zapisz" onclick="zapiszPrzepis()">Zapisz</button>
@@ -4285,6 +4310,7 @@ let _athleteId = null;
 let _athleteRowId = null;   // athletes.id (training_logs.athlete_id = athletes.id, NIE user_id)
 let _profile = null;
 let _todayMeals = [];
+let _posilkiPierwszyOdczyt = false;
 let _scannedProduct = null;  // produkt aktualnie pokazywany w modalu confirm
 let _scanner = null;          // ZXing reader instance
 
@@ -4680,7 +4706,10 @@ async function loadTodayMeals() {
     .order('eaten_at', { ascending: false });
   if (error) console.warn('meals:', error);
   window._nutPosilkiOffline = !!(error && window.bmBladSieci && window.bmBladSieci(error));   // PAKA 5: refreshDashboard nie rysuje zer
+  const bylo = _todayMeals.length, bylaProba = _posilkiPierwszyOdczyt;
   _todayMeals = data || [];
+  _posilkiPierwszyOdczyt = true;
+  if (bylaProba && _todayMeals.length > bylo) ustawDziennik(true);   // blizna-572: dodanie posiłku (każdy przycisk) pokazuje go w dzienniku
 
   // Update has-meals indicator dla bieżącego dnia w pasku
   if (_mealsHasDataByDate) {
@@ -4727,12 +4756,11 @@ function ustawDziennik(otwarty) {
   tr.hidden = !otwarty;
   odswiezPasekDodawania();
 }
-/* blizna-569: pasek Szukaj, Skanuj, Zdjęcie widać tylko przy rozwiniętym dzienniku (i tylko na karcie „Dzisiaj”) */
+/* blizna-572: pasek Szukaj, Skanuj, Zdjęcie widać zawsze na karcie „Dzisiaj” (nie zależy od dziennika), na Tygodniu i w Historii go nie ma */
 function odswiezPasekDodawania() {
-  const pasek = document.getElementById('fab-row'), gl = document.getElementById('dz-zwij-gl'), dzis = document.getElementById('view-today');
+  const pasek = document.getElementById('fab-row'), dzis = document.getElementById('view-today');
   if (!pasek) return;
-  const widok = !dzis || dzis.style.display !== 'none';
-  pasek.style.display = (widok && gl && gl.getAttribute('aria-expanded') === 'true') ? '' : 'none';
+  pasek.style.display = (!dzis || dzis.style.display !== 'none') ? '' : 'none';
 }
 function przelaczDziennik() {
   const gl = document.getElementById('dz-zwij-gl');
@@ -4744,10 +4772,12 @@ function tekstLicznikaPosilkow(n) {
   const forma = n === 1 ? 'posiłek' : (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) ? 'posiłki' : 'posiłków';
   return n + ' ' + forma;
 }
+let _paliwoPlanProba = false;   // blizna-572: true po zakończeniu wczytywania planu (także nieudanego)
 let _paliwoPlan = null;   // { treningi, starty }: plan na dziś i jutro oraz daty startów; null = nie wiemy (brak karty, nie „brak planu”)
 function odswiezPaliwo() {
   const el = document.getElementById('paliwo-karta');
   if (!el) return;
+  if (!_paliwoPlanProba && isViewingToday()) return;   // blizna-572: plan jeszcze się wczytuje, szkielet o stałej wysokości zostaje
   if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; _paliwoKategoria = null; rysujPrzepisy(); return; }
   const p = window.BM_JEDZENIE_PALIWO.paliwo(new Date().toLocaleDateString('en-CA'), _paliwoPlan.treningi, _paliwoPlan.starty);
   const tresc = p.wiersze
@@ -4755,6 +4785,7 @@ function odswiezPaliwo() {
     : '<div class="paliwo-wiersz"><div class="paliwo-tekst">' + escapeHtml(p.tekst) + '</div></div>';
   el.innerHTML = '<div class="paliwo-nazwa" data-kategoria="' + escapeHtml(p.kategoria) + '">Paliwo na dziś · ' + escapeHtml(p.nazwa) + '</div>' + tresc + '<div class="paliwo-stopka">' + escapeHtml(p.stopka) + '</div>';
   el.style.display = '';
+  el.classList.remove('paliwo-szkielet'); el.removeAttribute('aria-hidden');
   _paliwoKategoria = p.kategoria;
   rysujPrzepisy();
 }
@@ -4774,11 +4805,13 @@ async function zaladujPaliwo() {
     _paliwoPlan = { treningi: tr.data, starty: starty };
     odswiezPaliwo();
   } catch (e) { console.warn('[paliwo]', e); }
+  finally { _paliwoPlanProba = true; odswiezPaliwo(); }
 }
 /* blizna-570: przepisy pisane ręcznie. Czytają zalogowani (opublikowane), piszą moderatorzy (baza pilnuje, front tylko ukrywa przyciski). */
 const PRZEPISY_KOLUMNY = 'id, tytul, opis, skladniki, kroki, czas_min, porcje, pory, zdjecie_sciezka, opublikowany, autor_id, zmieniono_at';
 const PRZEPISY_KUBELEK = 'przepisy-zdjecia';
 let _przepisy = [];
+let _przepisyGotowe = false;
 let _przepisyModerator = false;
 let _przepisyAutorzy = {};
 let _paliwoKategoria = null;
@@ -4793,7 +4826,8 @@ function tekstPorcji(n) {
 function rysujPrzepisy() {
   const el = document.getElementById('paliwo-przepisy');
   const M = przepisPaliwoMod();
-  if (!el || !M) return;
+  if (!el || !M || !_przepisyGotowe) return;   // blizna-572: do końca wczytywania stoi szkielet
+  el.classList.remove('przepisy-szkielet'); el.removeAttribute('aria-hidden');
   if (!_przepisy.length && !_przepisyModerator) { el.style.display = 'none'; el.innerHTML = ''; return; }
   const lista = M.uporzadkujPrzepisy(_przepisy, _paliwoKategoria);
   const dodaj = _przepisyModerator ? '<button type="button" class="przepis-dodaj" onclick="otworzFormularzPrzepisu(null)">+ Dodaj przepis</button>' : '';
@@ -4803,7 +4837,7 @@ function rysujPrzepisy() {
       '<div class="paliwo-przepis-t">' + escapeHtml(r.tytul || '') + '</div>' +
       (r.czas_min > 0 ? '<div class="paliwo-przepis-m">' + Number(r.czas_min) + ' min</div>' : '') +
       (r.opublikowany ? '' : '<div class="paliwo-przepis-m przepis-szkic">Szkic</div>') +
-      (autor ? '<div class="paliwo-przepis-a">' + escapeHtml(autor) + '</div>' : '') + '</button>';
+      (autor ? '<div class="paliwo-przepis-a">' + escapeHtml(autor) + '</div>' : '') + '<span class="przepisy-znacznik">od trenerów</span></button>';
   }).join('') : '';
   el.innerHTML = '<div class="przepisy-gl"><div class="paliwo-nazwa">Przepisy</div>' + dodaj + '</div><div class="paliwo-przepisy-rz">' + karty + '</div>';
   el.style.display = '';
@@ -4811,7 +4845,6 @@ function rysujPrzepisy() {
 async function zaladujPrzepisyReczne() {
   const el = document.getElementById('paliwo-przepisy');
   if (!el) return;
-  el.style.display = 'none';
   try {
     const [lista, mod] = await Promise.all([
       sb.from('przepisy_reczne').select(PRZEPISY_KOLUMNY).order('zmieniono_at', { ascending: false }).limit(60),
@@ -4827,8 +4860,8 @@ async function zaladujPrzepisyReczne() {
         (a.data || []).forEach(x => { const imie = String(x.full_name || '').trim().split(/\s+/)[0]; if (imie) _przepisyAutorzy[x.id] = imie; });
       } catch (e) { /* imiona autorów są dodatkiem */ }
     }
-    rysujPrzepisy();
   } catch (e) { /* bez tabeli przepisów sekcja zostaje ukryta */ }
+  finally { _przepisyGotowe = true; rysujPrzepisy(); }
 }
 function przepisPoId(id) { return _przepisy.find(r => String(r.id) === String(id)) || null; }
 async function przepisAdresZdjecia(sciezka) {
@@ -5568,6 +5601,72 @@ function _libRowHtml(r) {
 }
 
 let _libQ = '';
+/* blizna-572: sekcja Przepisy pod kartą Paliwa. Szukanie: przepisy ręczne (przepisy_reczne) + biblioteka (recipes) tą samą funkcją co biblioteka (BM_SZUKAJ);
+   bez wyniku przycisk „Wygeneruj przepis” woła proposeMeal (generate-recipe), przepis trafia do biblioteki jak dawniej. Puste pole: podpowiedzi z kategorii dnia i pory. */
+let _libDaneProba = false;
+async function _libDane() {
+  if (_libRecipes.length || _libDaneProba) return _libRecipes;
+  _libDaneProba = true;
+  try {
+    const { data, error } = await sb.from('recipes').select('id,emoji,title,kcal,protein_g,carbs_g,fat_g,prep_minutes,description,ingredients,steps,tags').order('created_at', { ascending: false });
+    if (!error && Array.isArray(data)) { _libRecipes = data; await _loadFavs(); }
+  } catch (e) { console.warn('[przepisy] biblioteka', e); }
+  return _libRecipes;
+}
+function _przepisyPoliczReczne(q) {
+  const S = window.BM_SZUKAJ; if (!S) return [];
+  const mapa = _przepisy.map(r => ({ id: r.id, title: r.tytul, ingredients: r.skladniki, tags: r.pory || [], _r: r }));
+  return S.szukajPrzepisow(mapa, q).map(x => x.p._r);
+}
+function _przepisyWierszReczny(r) {
+  return '<button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(r.id)) + '" onclick="otworzPrzepis(this.dataset.id)"><span class="lib-title">' + escapeHtml(r.tytul || '') + '<br><span class="przepisy-znacznik">od trenerów</span></span>' + (r.czas_min > 0 ? '<span class="lib-kcal">' + Number(r.czas_min) + ' min</span>' : '') + '</button>';
+}
+function _przepisyWierszBiblioteki(r) {
+  return '<button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(r.id)) + '" onclick="przepisyPokazZBiblioteki(this.dataset.id)"><span class="lib-emoji">' + escapeHtml(r.emoji || '🍽️') + '</span><span class="lib-title">' + escapeHtml(r.title || 'Przepis') + '</span><span class="lib-kcal">' + (Number(r.kcal) || '—') + ' kcal</span></button>';
+}
+function przepisyPokazZBiblioteki(id) {
+  const r = _libRecipes.find(x => String(x.id) === String(id));
+  if (r) _renderRecipeCard(r);
+}
+function _przepisyPodpowiedzi() {
+  const M = przepisPaliwoMod();
+  const reczne = M ? _przepisy.filter(r => r.opublikowany && M.przepisPasuje(r, _paliwoKategoria)).slice(0, 2) : [];   /* PORY_DNIA: ręczne pasujące do kategorii dnia z karty Paliwa */
+  const mt = (typeof guessMealType === 'function') ? guessMealType() : '';
+  const pora = MEAL_KEY2RECIPEPL[mt] || '';
+  const kat = _paliwoKategoria, bias = (kat === 'dlugi' || kat === 'jakosci' || kat === 'przed-startem') ? 'wysokowęglowe' : 'zbalansowane';
+  const ocena = r => { const t = Array.isArray(r.tags) ? r.tags : []; return (pora && t.includes(pora) ? 2 : 0) + (t.includes(bias) ? 1 : 0); };
+  const bib = _libRecipes.map(r => ({ r, o: ocena(r) })).filter(x => x.o > 0).sort((x, y) => y.o - x.o).slice(0, 3).map(x => x.r);
+  return { reczne, bib };
+}
+async function przepisySzukajWpis() {
+  const inp = document.getElementById('fridge-input'), el = document.getElementById('przepisy-wyniki');
+  if (!inp || !el) return;
+  const q = inp.value.trim();
+  if (q.length >= 3) return;
+  await _libDane();
+  if (inp.value.trim().length >= 3) return;
+  const pod = _przepisyPodpowiedzi();
+  el.innerHTML = (pod.reczne.length || pod.bib.length) ? '<div class="przepisy-wyn-gl">Na dziś i o tej porze</div>' + pod.reczne.map(_przepisyWierszReczny).join('') + pod.bib.map(_przepisyWierszBiblioteki).join('') : '';
+}
+async function przepisySzukajWyslij(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  const inp = document.getElementById('fridge-input'), el = document.getElementById('przepisy-wyniki');
+  if (!inp || !el) return false;
+  const q = inp.value.trim().slice(0, 500);
+  const card = document.getElementById('recipe-card'); if (card) { card.style.display = 'none'; card.innerHTML = ''; }
+  if (q.length < 3) { await przepisySzukajWpis(); return false; }
+  await _libDane();
+  const rec = _przepisyPoliczReczne(q);
+  const bib = (window.BM_SZUKAJ ? window.BM_SZUKAJ.szukajPrzepisow(_libRecipes, q) : []).map(x => x.p);
+  if (rec.length || bib.length) {
+    el.innerHTML = '<div class="przepisy-wyn-gl">Znaleziono: ' + (rec.length + bib.length) + '</div>' + rec.map(_przepisyWierszReczny).join('') + bib.map(_przepisyWierszBiblioteki).join('')
+      + '<button type="button" class="recipe-btn recipe-btn-secondary przepisy-wyn-gen" onclick="proposeMeal(this)">Wygeneruj nowy przepis</button>';
+  } else {
+    el.innerHTML = '<div class="przepisy-wyn-pusto">Nie ma jeszcze takiego przepisu.</div><button type="button" class="recipe-btn przepisy-wyn-gen" onclick="proposeMeal(this)">Wygeneruj przepis</button>';
+  }
+  try { document.getElementById('przepisy-szukaj').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* przewinięcie jest dodatkiem */ }
+  return false;
+}
 /* M3c: filtr w miejscu — BM_SZUKAJ.szukajPrzepisow (js/przepisy-szukaj.mjs), ta sama funkcja co katalog okienka. */
 function _libSzukaj(q) { _libQ = String(q || '').trim(); _renderRecipeLibrary(); }
 function _renderRecipeLibrary() {

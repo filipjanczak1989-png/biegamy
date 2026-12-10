@@ -364,7 +364,7 @@
     "#dzis-nowy .dn-pyt-mapa{display:block;width:100%;height:auto;aspect-ratio:390/180;margin:12px 0 0;border-radius:12px;background:#0f0d18}#dzis-nowy .dn-pyt-t{margin:12px 0 0;color:#f5f3ef;font:500 15px/1.4 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-pyt-blad{margin:8px 0 0;color:#ff6b5e;font:400 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-pyt button:disabled{opacity:.6;cursor:default}" +
     "#dzis-nowy .dn-ost-trasa{margin-top:14px}#dzis-nowy .dn-ost-linia{border-radius:14px;background:rgba(255,255,255,.03);padding:6px}#dzis-nowy .dn-ost-linia svg{max-height:100px!important}" +
-    "#dzis-nowy .dn-ost-trasa .dn-drugi{margin-top:10px}#dzis-nowy .dn-ost-inf{margin:8px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ost-brak{margin:10px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-ost-trasa .dn-drugi{margin-top:10px}#dzis-nowy .dn-ost-inf{margin:8px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
@@ -1322,7 +1322,18 @@
     if (!svg) return "";
     return '<div class="dn-ost-trasa"><div class="dn-ost-linia">' + svg + "</div>" + (typeof w._icuMapaPokaz === "function" && dane.aid ? '<button type="button" class="dn-drugi" data-dn="ost-mapa">Pokaż mapę</button><p class="dn-ost-inf" role="status" hidden></p>' : "") + "</div>";
   }
-  function ostTrasaMiejsce(log) { return ostMozna(log) ? '<div class="dn-ost-miejsce">' + (ost.id === log.id && ost.ksztalt ? ostTrasaBlok() : "") + "</div>" : ""; }
+  /* blizna-572: trening bez śladu trasy (bieżnia, wpis ręczny, zegarek bez GPS) dostaje szary napis zamiast pustego miejsca. Bez nowych zapytań: wpis z zegarka czeka na odpowiedź o kształt,
+     którą kafel i tak już zadaje (napis dopiero gdy odpowiedź jest, a kształtu nie ma; błąd sieci = bez napisu, bo nie wiemy), wpis bez zegarka nie ma czego pytać. Tylko wpisy z dystansem. */
+  function ostBrakSladu(log) {
+    if (!log || !(Number(log.distance_km) > 0)) return "";
+    if (ostMozna(log) && !(ost.id === log.id && ost.stan === "jest")) return "";
+    var bieznia = /^(VirtualRun|Treadmill)/i.test(String(log.external_type || "")) || /bie[żz]ni/i.test(String(log.training_type || ""));   /* surowy typ z zegarka (external_type) albo nazwa typu */
+    return '<p class="dn-ost-brak">' + (bieznia ? "Bieżnia" : "Bez śladu trasy") + "</p>";
+  }
+  function ostTrasaMiejsce(log) {
+    if (!ostMozna(log)) return ostBrakSladu(log) ? '<div class="dn-ost-miejsce">' + ostBrakSladu(log) + "</div>" : "";
+    return '<div class="dn-ost-miejsce">' + ((ost.id === log.id && ost.ksztalt && ostTrasaBlok()) || ostBrakSladu(log)) + "</div>";
+  }
   function ostTrasaUzbroj(sb, log) {
     if (!ostMozna(log) || dane.wpisyZTelefonu || !sb) return;
     if (ost.id === log.id && ost.stan) return;   // ten wpis już pytany (albo czeka na ekran)
@@ -1345,7 +1356,7 @@
       if (ost.id !== id) return;
       ost.stan = "jest"; ost.ksztalt = r && typeof r.ksztalt === "string" && r.ksztalt.length <= 4000 ? r.ksztalt : null;
       var el = kafel("ostatni"), m = el && el.querySelector ? el.querySelector(".dn-ost-miejsce") : null;
-      if (m && ost.ksztalt) m.innerHTML = ostTrasaBlok();
+      if (m) m.innerHTML = (ost.ksztalt && ostTrasaBlok()) || ostBrakSladu(ost.log);
     }, function () { if (ost.id === id) ost.stan = "blad"; });   // po cichu: kafel jak dotąd
   }
   function ostMapa(btn) {
@@ -2095,7 +2106,7 @@
           pytaj(sb.from("messages").select("body,sent_at").eq("athlete_id", a.id).eq("sender", "coach").gte("sent_at", new Date(Date.now() - OKNO_WIADOMOSCI_DNI * 864e5).toISOString()).order("sent_at", { ascending: false }).limit(1))
             .then(function (m) { if (nr !== dane.nr) return; dane.wiadomosc = m && m[0] ? m[0] : null; zapamietaj(nr, "wiadomosc", dane.wiadomosc); rysujTrening(); }, function (e) { if (przejete(sb, nr, e, proba)) return; zglosDane("wiadomosc"); if (e && e.siec && awaryjnieWiadomosc(nr)) return; dane.wiadomosc = null; rysujTrening(); });
         } else { dane.wiadomosc = null; zapamietaj(nr, "wiadomosc", null); }
-        pytaj(sb.from("training_logs").select("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,external_id,comment,card_bg_url").eq("athlete_id", a.id).not("training_type", "like", "__badge__%").order("logged_at", { ascending: false }).limit(ILE_WPISOW))
+        pytaj(sb.from("training_logs").select("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,external_id,comment,card_bg_url,external_type").eq("athlete_id", a.id).not("training_type", "like", "__badge__%").order("logged_at", { ascending: false }).limit(ILE_WPISOW))
           .then(function (l) {
             if (nr !== dane.nr) return; l = l || [];
             dane.wpisy = l; dane.wpisyZTelefonu = false; dane.wpisyZnane = true; zapamietaj(nr, "wpisy", l);
