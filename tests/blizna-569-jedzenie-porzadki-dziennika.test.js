@@ -56,7 +56,7 @@ test('(2) powitanie po polsku, o pierwszym ekranie, bez licznika kalorii', () =>
 
 function pasek(otwarty, widok) {
   const el = {}; const dom = (id) => el[id] || (el[id] = { style: { display: id === 'fab-row' ? 'none' : '' }, hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, classList: { toggle() {} } });
-  const ctx = vm.createContext({ document: { getElementById: dom }, console, loadWeekView() {}, loadHistoryView() {}, zaladujTydzien() {} });
+  const ctx = vm.createContext({ document: { getElementById: dom }, console, loadWeekView() {}, loadHistoryView() {}, zaladujTydzien() {}, ulubOtworz() {} });
   vm.runInContext(wytnij(NUT, 'function ustawDziennik', 'function tekstLicznikaPosilkow') + '\n' + wytnij(NUT, 'function switchTab', '// ═══════════════════════════════════════════════════════') + '\nthis.f = { ustawDziennik, przelaczDziennik, odswiezPasekDodawania, switchTab };', ctx);
   return { f: ctx.f, el: dom };
 }

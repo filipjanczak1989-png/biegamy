@@ -543,9 +543,7 @@ body {
 .recipe-tags { padding:0 18px 16px; display:flex; flex-wrap:wrap; gap:6px; }
 .recipe-tag { font-size:9px; font-family:'DM Mono',monospace; letter-spacing:0.05em; color:var(--accent2); background:rgba(var(--accent-rgb),0.12); border:1px solid rgba(var(--accent-rgb),0.3); border-radius:6px; padding:3px 8px; }
 .recipe-empty { padding:18px; text-align:center; color:var(--muted); font-size:12px; font-family:'DM Mono',monospace; }
-.fav-star { background:none; border:none; cursor:pointer; font-size:18px; line-height:1; padding:2px 4px; flex-shrink:0; }
 .recipe-head { position:relative; }
-.fav-star-lg { position:absolute; top:10px; right:12px; font-size:24px; padding:0; }
 .recipe-btn-secondary { background:transparent; color:var(--accent2); border:1.5px solid rgba(var(--accent-rgb),0.45); box-shadow:none; }
 .fridge-row { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
 .fridge-input { width:100%; box-sizing:border-box; padding:11px 13px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.04); color:var(--fg); font-family:'DM Sans',sans-serif; font-size:13px; outline:none; }
@@ -3106,6 +3104,23 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .tyd-podsum-gl { font-weight: 700; color: var(--fg); }
 .tyd-zakupy { margin-top: 4px; color: var(--fg2); }
 .ulub-pusto { padding: 18px 0 8px; text-align: center; }
+/* blizna-579: serduszko, karta „Tydzień startowy”, grupa Moje */
+.serce { width:40px; height:40px; border:0; border-radius:50%; background:none; color:var(--muted); font-size:22px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.serce.on { color:var(--accent); }
+.wyn-obal { position:relative; margin-bottom:6px; }
+.wyn-obal .przepisy-wyn-rz { margin-bottom:0; padding-right:52px; }
+.wyn-obal .serce { position:absolute; top:50%; right:6px; transform:translateY(-50%); }
+.pod-obal { position:relative; flex:0 0 64%; scroll-snap-align:start; }
+.pod-obal .pod-karta { flex:none; width:100%; }
+.pod-obal .serce { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.5); color:#fff; }
+.pod-obal .serce.on { color:var(--accent); }
+.serce-lg { position:absolute; top:10px; right:12px; z-index:3; background:rgba(0,0,0,0.5); color:#fff; }
+.serce-lg.on { color:var(--accent); }
+#pw-reczny { position:relative; }
+#pw-tytul { padding-right:44px; }
+.start-karta { margin-bottom:12px; }
+.start-karta .paliwo-wiersz.dzis .paliwo-moment { color:var(--accent); }
+.gr-moje { background-color:#1b1620; background-size:cover; background-position:center; background-repeat:no-repeat; background-image:url(assets/ui/jedzenie/grupa-biblioteka.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.6), rgba(40,25,70,0.65)); }
 .pusta-grafika { display:block; width:58%; max-width:220px; margin:10px auto 0; }
 .gr-sniadania, .gr-obiady, .gr-kolacje, .gr-przekaski, .gr-przed, .gr-po, .gr-slodkie, .gr-trenerzy, .gr-inne, .gr-biblioteka { background-color:#1b1620; background-size:cover; background-position:center; background-repeat:no-repeat; }
 .gr-sniadania { background-image:url(assets/ui/jedzenie/grupa-sniadania.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.50), rgba(70,45,100,0.55)); }
@@ -3220,6 +3235,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   </div>
 
   <!-- blizna-568: PALIWO NA DZIŚ (js/jedzenie-paliwo.mjs). Karta tylko dla dzisiejszego dnia; treść z planu, bez danych z dziennika. -->
+  <div id="start-karta" class="paliwo-karta start-karta" style="display:none;"></div>
   <div id="paliwo-karta" class="paliwo-karta paliwo-szkielet" aria-hidden="true"></div>
 
   <!-- blizna-572: sekcja PRZEPISY, zawsze widoczna pod kartą Paliwa: szukanie (przepisy ręczne + biblioteka), przy braku wyniku generowanie, biblioteka wspólna -->
@@ -3512,10 +3528,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- blizna-577: ULUBIONE, na razie pusty stan (serduszko przy przepisie w następnej paczce) -->
   <div id="view-ulubione" style="display:none;">
-    <div class="ulub-pusto">
-      <img class="pusta-grafika" src="assets/ui/jedzenie/pusta-sekcja.webp" alt="" width="240" height="160" decoding="async">
-      <div class="przepisy-wyn-pusto">Wkrótce: serduszko przy przepisie.</div>
-    </div>
+    <div id="ulub-lista"></div>
   </div><!-- /view-ulubione -->
 
   <!-- DISCLAIMER -->
@@ -3976,6 +3989,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div class="modal-card">
     <div id="pw-karta" style="display:none;"></div>
     <div id="pw-reczny">
+    <button type="button" class="serce serce-lg" id="pw-serce" style="display:none" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)"></button>
     <img id="pw-zdj" class="przepis-zdj" alt="" style="display:none;">
     <div class="modal-title" id="pw-tytul" style="margin-bottom:6px;"></div>
     <div class="przepis-meta" id="pw-meta"></div>
@@ -4830,10 +4844,25 @@ function ustawBaner(kategoria) {
   img.onerror = function () { img.classList.remove('on'); hero.classList.remove('z-baner'); };
   img.src = adres;
 }
+/* blizna-579: karta „Tydzień startowy” nad Paliwem, gdy start jest za 0 do 3 dni; dystans z celu (distance_km) albo z wiersza startu w planie */
+function odswiezStart() {
+  const el = document.getElementById('start-karta'), M = window.BM_JEDZENIE_PALIWO;
+  if (!el) return;
+  const s = (_paliwoPlan && isViewingToday() && M && typeof M.tydzienStartowy === 'function') ? M.tydzienStartowy(new Date().toLocaleDateString('en-CA'), _paliwoPlan.cele, _paliwoPlan.treningi) : null;
+  if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const graf = M.grafikaPaliwa(s.dniDoStartu === 0 ? 'start' : 'przed-startem');
+  const dyst = s.dystansKm !== null ? ' · ' + String(s.dystansKm).replace('.', ',') + ' km' : '';
+  el.innerHTML = (graf ? '<img class="paliwo-grafika" src="' + escapeHtml(graf) + '" alt="" width="64" height="64" decoding="async">' : '')
+    + '<div class="paliwo-nazwa" data-kategoria="przed-startem">Tydzień startowy' + escapeHtml(dyst) + '</div>'
+    + s.wiersze.map(w => '<div class="paliwo-wiersz' + (w.dzis ? ' dzis' : '') + '"><div class="paliwo-moment">' + escapeHtml(w.etykieta) + '</div><div class="paliwo-tekst">' + escapeHtml(w.tekst) + '</div></div>').join('')
+    + '<div class="paliwo-stopka">' + escapeHtml(s.stopka) + '</div>';
+  el.style.display = '';
+}
 function odswiezPaliwo() {
   const el = document.getElementById('paliwo-karta');
   if (!el) return;
   if (!_paliwoPlanProba && isViewingToday()) return;   // blizna-572: plan jeszcze się wczytuje, szkielet o stałej wysokości zostaje
+  odswiezStart();
   if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; _paliwoKategoria = null; ustawBaner(null); if (typeof przepisyRysuj === 'function') przepisyRysuj(); return; }
   const p = window.BM_JEDZENIE_PALIWO.paliwo(new Date().toLocaleDateString('en-CA'), _paliwoPlan.treningi, _paliwoPlan.starty);
   const tresc = paliwoTrescHtml(p);
@@ -4852,13 +4881,15 @@ async function zaladujPaliwo() {
     const j = new Date(); j.setDate(j.getDate() + 1);
     const jutro = j.toLocaleDateString('en-CA');
     const [tr, ath] = await Promise.all([
-      sb.from('trainings').select('date, type, status').eq('athlete_id', _athleteRowId).gte('date', dzis).lte('date', jutro),
+      sb.from('trainings').select('date, type, status, distance_km').eq('athlete_id', _athleteRowId).gte('date', dzis).lte('date', jutro),
       sb.from('athletes').select('race_goals, target_date').eq('id', _athleteRowId).maybeSingle()
     ]);
     if (tr.error || ath.error || !Array.isArray(tr.data)) return;   // plan nieznany: karta się nie pokazuje (nie udajemy pustego planu)
     const starty = (ath.data ? window.parseRaceGoals(ath.data.race_goals, 'nutrition.html:paliwo') : []).map(g => String(g && g.date || '').slice(0, 10));
     if (ath.data && ath.data.target_date) starty.push(String(ath.data.target_date).slice(0, 10));
-    _paliwoPlan = { treningi: tr.data, starty: starty };
+    const cele = (ath.data ? window.parseRaceGoals(ath.data.race_goals, 'nutrition.html:paliwo') : []).map(g => ({ date: String(g && g.date || '').slice(0, 10), distance_km: Number(g && g.distance_km) > 0 ? Number(g.distance_km) : null }));
+    if (ath.data && ath.data.target_date) cele.push({ date: String(ath.data.target_date).slice(0, 10), distance_km: null });
+    _paliwoPlan = { treningi: tr.data, starty: starty, cele: cele };
     odswiezPaliwo();
   } catch (e) { console.warn('[paliwo]', e); }
   finally { _paliwoPlanProba = true; odswiezPaliwo(); }
@@ -4891,7 +4922,7 @@ function tydzienRysuj() {
   const w = M.tydzien(_tydzienDane.dzis, _tydzienDane.treningi, _tydzienDane.starty);
   if (!w) { lista.textContent = ''; pod.textContent = ''; return; }
   lista.innerHTML = w.dni.map((d, i) => {
-    const otwarty = _tydzienOtwarty === i, graf = M.grafikaPaliwa(d.kategoria);
+    const otwarty = _tydzienOtwarty === i, graf = M.grafikaPaliwa(d.emblemat || d.kategoria);
     const p = otwarty ? M.paliwo(d.data, _tydzienDane.treningi, _tydzienDane.starty) : null;
     if (p && p.kategoria === 'brak-planu' && i > 0) p.tekst = M.BRAK_PLANU_INNY_DZIEN;
     return '<div class="tyd-dzien' + (otwarty ? ' otwarty' : '') + '" data-kategoria="' + escapeHtml(d.kategoria) + '">'
@@ -4960,6 +4991,7 @@ async function otworzPrzepis(id) {
   const autor = _przepisyAutorzy[r.autor_id];
   document.getElementById('pw-karta').style.display = 'none'; document.getElementById('pw-reczny').style.display = '';
   document.getElementById('pw-tytul').textContent = r.tytul || '';
+  const sr = document.getElementById('pw-serce'); sr.dataset.rodzaj = 'reczny'; sr.dataset.rid = String(r.id); sr.style.display = ''; _ustawSerca('reczny', r.id);
   document.getElementById('pw-opis').textContent = r.opis || '';
   document.getElementById('pw-opis').style.display = r.opis ? '' : 'none';
   document.getElementById('pw-meta').textContent = meta.join(' · ') + (r.opublikowany ? '' : (meta.length ? ' · ' : '') + 'Szkic');
@@ -5535,7 +5567,7 @@ function _recipeCardHtml(recipe) {
   }).join('') : '';
   const steps = Array.isArray(recipe.steps) ? recipe.steps.map(s => '<li>' + esc(String(s)) + '</li>').join('') : '';
   const tags = Array.isArray(recipe.tags) ? recipe.tags.map(t => '<span class="recipe-tag">' + esc(String(t)) + '</span>').join('') : '';
-  const star = recipe.id ? '<button class="fav-star fav-star-lg" data-rid="' + esc(String(recipe.id)) + '" onclick="event.stopPropagation(); toggleFavorite(this.dataset.rid)" aria-label="Ulubione">' + (_libFavs.has(recipe.id) ? '⭐' : '☆') + '</button>' : '';
+  const star = recipe.id ? _serceHtml('biblioteka', recipe.id, true) : '';
   const mealEN = _recipeMealTypeFromTags(recipe.tags);
   const kBase = Number(recipe.kcal) || 0;
   const hasMicro = (recipe.fiber_g != null || recipe.sugar_g != null || recipe.salt_g != null);
@@ -5614,7 +5646,8 @@ async function addRecipeToJournal(btn) {
 
 // ── 📚 Przepisy: jedno okno (blizna-575). Szukanie, lista (ręczne od trenerów + biblioteka wspólna) i szczegół w arkuszu #przepis-widok ──
 let _libRecipes = [];
-let _libFavs = new Set();
+/* blizna-579: ulubione z tabeli przepisy_ulubione (konto, rodzaj biblioteka albo reczny); najnowsze pierwsze */
+let _ulubLista = [];
 let _favsLoaded = false;
 let _libPromise = null;
 let _libGotowe = false;
@@ -5627,11 +5660,58 @@ let _grupaOtwarta = null;
 async function _loadFavs() {
   if (_favsLoaded) return;
   try {
-    const { data } = await sb.from('recipe_favorites').select('recipe_id').eq('athlete_id', _athleteId);
-    _libFavs = new Set((data || []).map(f => f.recipe_id));
+    const { data, error } = await sb.from('przepisy_ulubione').select('rodzaj, przepis_id, created_at').order('created_at', { ascending: false });
+    if (error) throw error;
+    _ulubLista = Array.isArray(data) ? data : [];
     _favsLoaded = true;
-  } catch (e) { console.warn('[fav] load', e); }
+  } catch (e) { console.warn('[ulubione] odczyt', e); }
 }
+function _ulubJest(rodzaj, id) { return _ulubLista.some(f => f.rodzaj === rodzaj && String(f.przepis_id) === String(id)); }
+/* Serduszko: ten sam przycisk na karcie listy, w widoku przepisu z biblioteki i w widoku przepisu ręcznego */
+function _serceHtml(rodzaj, id, duze) {
+  const on = _ulubJest(rodzaj, id);
+  return '<button type="button" class="serce' + (duze ? ' serce-lg' : '') + (on ? ' on' : '') + '" data-rodzaj="' + rodzaj + '" data-rid="' + escapeHtml(String(id)) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych') + '" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)">' + (on ? '♥' : '♡') + '</button>';
+}
+function _ustawSerca(rodzaj, id) {
+  const on = _ulubJest(rodzaj, id);
+  document.querySelectorAll('.serce[data-rodzaj="' + rodzaj + '"]').forEach(b => {
+    if (String(b.dataset.rid) !== String(id)) return;
+    b.textContent = on ? '♥' : '♡'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
+  });
+}
+/* Zapis: od razu na ekranie, potem do bazy; błąd cofa. Ten sam przepis dwa razy (23505) to nie błąd. Konto wpisuje baza (user_id domyślnie auth.uid()). */
+async function toggleUlubiony(rodzaj, id) {
+  if (!id || (rodzaj !== 'biblioteka' && rodzaj !== 'reczny')) return;
+  const bylo = _ulubJest(rodzaj, id), poprzednia = _ulubLista;
+  _ulubLista = bylo ? _ulubLista.filter(f => !(f.rodzaj === rodzaj && String(f.przepis_id) === String(id))) : [{ rodzaj: rodzaj, przepis_id: id, created_at: new Date().toISOString() }].concat(_ulubLista);
+  _ustawSerca(rodzaj, id); przepisyRysuj(); ulubRysuj();
+  try {
+    if (bylo) { const { error } = await sb.from('przepisy_ulubione').delete().eq('rodzaj', rodzaj).eq('przepis_id', id); if (error) throw error; }
+    else { const { error } = await sb.from('przepisy_ulubione').insert({ rodzaj: rodzaj, przepis_id: id }); if (error && error.code !== '23505') throw error; }
+  } catch (e) {
+    console.warn('[ulubione] zapis', e);
+    _ulubLista = poprzednia; _ustawSerca(rodzaj, id); przepisyRysuj(); ulubRysuj();
+    if (typeof showToast === 'function') showToast('Nie udało się zapisać. Spróbuj jeszcze raz.');
+  }
+}
+/* Ulubione (zakładka): zapamiętane przepisy, najnowsze na górze; pozycja bez przepisu (usunięty) jest pomijana */
+function _ulubElementy() {
+  const wyn = [];
+  _ulubLista.forEach(f => {
+    const r = f.rodzaj === 'reczny' ? _przepisyWidoczneReczne().find(x => String(x.id) === String(f.przepis_id)) : _libRecipes.find(x => String(x.id) === String(f.przepis_id));
+    if (r) wyn.push(_przepisyElem(f.rodzaj === 'reczny' ? 'r' : 'b', r));
+  });
+  return wyn;
+}
+function ulubRysuj() {
+  const el = document.getElementById('ulub-lista');
+  if (!el || !_przepisyGotowe || !_libGotowe) return;
+  const lista = _ulubElementy();
+  el.textContent = '';
+  if (!lista.length) { _przepisyPusto(el, 'Dotknij serduszka przy przepisie, żeby go tu zapisać.'); return; }
+  el.innerHTML = lista.map(_przepisyWiersz).join('');
+}
+async function ulubOtworz() { await _libDane(); ulubRysuj(); }
 
 /* Biblioteka (recipes, czytają wszyscy zalogowani) wczytywana raz; błąd pozwala ponowić przy następnym wywołaniu. */
 function _libDane() {
@@ -5667,12 +5747,12 @@ function _przepisyZnaczniki(x) { return x.z === 'r' ? ' <span class="przepisy-zn
 const _przepisyKlik = (x) => x.z === 'r' ? 'otworzPrzepis(this.dataset.id)' : 'przepisyPokazZBiblioteki(this.dataset.id)';
 /* Lista: bez kcal (kalorie są w widoku przepisu), tytuł do 2 linii, krótka informacja: czas przygotowania albo nazwa grupy; miniatura = tło grupy, bez emoji. */
 function _przepisyWiersz(x) {
-  return '<button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="przepis-miniatura gr-' + x.grupy[0] + '"></span><span class="przepis-tekst"><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></span></button>';
+  return '<div class="wyn-obal"><button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="przepis-miniatura gr-' + x.grupy[0] + '"></span><span class="przepis-tekst"><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
 }
 /* Karta podpowiedzi: większa, ze zdjęciem przepisu (ręczne: z prywatnego kubełka, adres podpisany po narysowaniu), a bez zdjęcia z grafiką grupy. */
 function _przepisyKarta(x) {
   const zdj = x.z === 'r' && x.r.zdjecie_sciezka ? ' data-zdj="' + escapeHtml(String(x.r.zdjecie_sciezka)) + '"' : '';
-  return '<button type="button" class="pod-karta" data-id="' + escapeHtml(String(x.r.id)) + '"' + zdj + ' onclick="' + _przepisyKlik(x) + '"><span class="pod-zdjecie gr-' + x.grupy[0] + '"></span><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></button>';
+  return '<div class="pod-obal"><button type="button" class="pod-karta" data-id="' + escapeHtml(String(x.r.id)) + '"' + zdj + ' onclick="' + _przepisyKlik(x) + '"><span class="pod-zdjecie gr-' + x.grupy[0] + '"></span><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
 }
 async function _przepisyDolozZdjecia(el) {
   if (!el || !el.querySelectorAll) return;
@@ -5740,7 +5820,7 @@ function przepisyRysuj() {
     el.innerHTML = '<div class="przepisy-wyn-gl">Znaleziono: ' + wyn.length + '</div>' + wyn.slice(0, _przepisyLimit).map(_przepisyWiersz).join('') + _przepisyWiecejHtml(wyn.length);
     return;
   }
-  const wsz = _przepisyElementy();
+  const wsz = _przepisyElementy(), ulub = _ulubElementy();
   const dodaj = _przepisyModerator ? '<button type="button" class="przepis-dodaj bib-dodaj" onclick="otworzFormularzPrzepisu(null)">+ Dodaj przepis</button>' : '';
   if (!wsz.length) { _przepisyPusto(el, navigator.onLine === false ? 'Brak połączenia. Przepisy wczytają się po powrocie sieci.' : 'Nie ma jeszcze przepisów. Wpisz danie i wygeneruj pierwszy.'); if (dodaj) el.insertAdjacentHTML('beforeend', dodaj); return; }
   const pod = _przepisyPodpowiedzi();
@@ -5749,11 +5829,11 @@ function przepisyRysuj() {
   if (_bibOtwarta) {
     html += dodaj;
     if (_grupaOtwarta) {
-      const lista = wsz.filter(x => x.grupy.includes(_grupaOtwarta));
+      const lista = _grupaOtwarta === 'moje' ? ulub : wsz.filter(x => x.grupy.includes(_grupaOtwarta));
       html += '<div class="bib-gl"><button type="button" class="bib-wstecz" onclick="przepisyGrupa(null)">← Grupy</button><span>' + escapeHtml(M ? M.nazwaGrupy(_grupaOtwarta) : '') + ' (' + lista.length + ')</span></div>' + lista.slice(0, _przepisyLimit).map(_przepisyWiersz).join('') + _przepisyWiecejHtml(lista.length);
     } else {
-      const kolej = (M ? M.GRUPY.map(g => g.klucz).concat([M.GRUPA_INNE.klucz]) : []);
-      html += '<div class="bib-grupy">' + kolej.map(k => { const n = wsz.filter(x => x.grupy.includes(k)).length; return n ? '<button type="button" class="bib-grupa gr-' + k + '" onclick="przepisyGrupa(\'' + k + '\')"><span class="bib-grupa-nazwa">' + escapeHtml(M.nazwaGrupy(k)) + '</span><span class="bib-grupa-licz">' + n + '</span></button>' : ''; }).join('') + '</div>';
+      const kolej = (M ? (ulub.length ? [M.GRUPA_MOJE.klucz] : []).concat(M.GRUPY.map(g => g.klucz), [M.GRUPA_INNE.klucz]) : []);
+      html += '<div class="bib-grupy">' + kolej.map(k => { const n = k === 'moje' ? ulub.length : wsz.filter(x => x.grupy.includes(k)).length; return n ? '<button type="button" class="bib-grupa gr-' + k + '" onclick="przepisyGrupa(\'' + k + '\')"><span class="bib-grupa-nazwa">' + escapeHtml(M.nazwaGrupy(k)) + '</span><span class="bib-grupa-licz">' + n + '</span></button>' : ''; }).join('') + '</div>';
     }
   }
   el.innerHTML = html;
@@ -5818,31 +5898,6 @@ function _pasekPrzewijanie() {
   if (Math.abs(roznica) > 6) _pasekOstatnieY = y;
 }
 window.addEventListener('scroll', function () { if (!_pasekRamka) { _pasekRamka = true; requestAnimationFrame(_pasekPrzewijanie); } }, { passive: true });
-
-function _applyFavStars(rid) {
-  const s = _libFavs.has(rid) ? '⭐' : '☆';
-  document.querySelectorAll('.fav-star[data-rid="' + rid + '"]').forEach(b => b.textContent = s);
-}
-
-async function toggleFavorite(rid) {
-  if (!rid) return;
-  const wasFav = _libFavs.has(rid);
-  if (wasFav) _libFavs.delete(rid); else _libFavs.add(rid);   // optymistycznie
-  _applyFavStars(rid);
-  try {
-    if (wasFav) {
-      const { error } = await sb.from('recipe_favorites').delete().eq('athlete_id', _athleteId).eq('recipe_id', rid);
-      if (error) throw error;
-    } else {
-      const { error } = await sb.from('recipe_favorites').insert({ athlete_id: _athleteId, recipe_id: rid });
-      if (error && error.code !== '23505') throw error;   // 23505 = już ulubiony (race) → idempotent
-    }
-  } catch (e) {
-    console.warn('[fav] toggle', e);
-    if (wasFav) _libFavs.add(rid); else _libFavs.delete(rid);   // rollback
-    _applyFavStars(rid);
-  }
-}
 
 async function loadTrainingContext(eatenKcal, target) {
   const ctxEl = document.getElementById('hero-context');
@@ -6722,6 +6777,7 @@ function switchTab(tab) {
   document.getElementById('view-ulubione').style.display = tab === 'ulubione' ? '' : 'none';
   odswiezPasekDodawania();
   if (tab === 'week') zaladujTydzien();
+  if (tab === 'ulubione') ulubOtworz();
 }
 /* blizna-577: zakres dziennika: dzień (jak dotąd), wykresy tygodnia i miesiąca, historia 30 dni; dane ładują się dopiero po wybraniu */
 function dziennikZakres(z) {

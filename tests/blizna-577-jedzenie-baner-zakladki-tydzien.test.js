@@ -57,7 +57,7 @@ test('(3) strona: zakładki Dzisiaj / Tydzień / Ulubione, Historia wewnątrz zw
   for (const id of ['dz-zakres-dzien', 'dz-zakres-wykresy', 'dz-zakres-historia', 'dz-sw-dzien', 'dz-sw-wykresy', 'dz-sw-historia', 'hist-avg-kcal', 'macro-cards', 'meal-slots']) assert.ok(dz.includes('id="' + id + '"'), 'w dzienniku: ' + id);
   assert.ok(dz.includes('onclick="exportCSV()"'), 'eksport CSV z historią w dzienniku');
   assert.match(dz, /id="dz-sw-wykresy" hidden/); assert.match(dz, /id="dz-sw-historia" hidden/);
-  const ul = wytnij('<div id="view-ulubione"', '</div><!-- /view-ulubione -->'); assert.ok(ul.includes('Wkrótce: serduszko przy przepisie.') && ul.includes('style="display:none;"'));
+  const ul = wytnij('<div id="view-ulubione"', '</div><!-- /view-ulubione -->'); assert.ok(ul.includes('id="ulub-lista"') && ul.includes('style="display:none;"'), 'Ulubione: lista wypełniana od 579');
   const kod = wytnij('function switchTab', 'function dziennikZakres'); assert.match(kod, /tab === 'week'\) zaladujTydzien\(\)/); assert.doesNotMatch(kod, /loadHistoryView|loadWeekView/, 'zakładki nie ładują już historii');
   const zakres = wytnij('function dziennikZakres', '// ═══════'); assert.match(zakres, /z === 'wykresy'\) loadWeekView\(\)/); assert.match(zakres, /z === 'historia'\) loadHistoryView\(\)/);
   assert.match(NUT, /_nutWidokOffline\('dz-sw-historia'/); assert.match(NUT, /_nutWidokOffline\('dz-sw-wykresy'/);

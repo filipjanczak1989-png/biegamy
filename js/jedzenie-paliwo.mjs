@@ -254,6 +254,12 @@
     if (!m) return null;
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)).toISOString().slice(0, 10);
   }
+  // Emblemat dnia w Tygodniu: dzień startu = start, 1 do 3 dni przed startem = przed-startem, inaczej kategoria dnia
+  function emblematDnia(d, k, treningi, starty) {
+    if (k === KATEGORIE.start) return KATEGORIE.start;
+    for (var j = 1; j <= 3; j++) if (kategoria(dodajDni(d, j), treningi, starty) === KATEGORIE.start) return KATEGORIE.przedStartem;
+    return k;
+  }
   // 7 dni od dzis (włącznie); treningi muszą obejmować 8 dni (dzień po ostatnim daje „Wieczór przed”)
   // → { dni: [{ data, dzien, kategoria, nazwa, zdanie, wieczor }], podsumowanie, zakupy }
   function tydzien(dzis, treningi, starty) {
@@ -270,10 +276,56 @@
         kategoria: k,
         nazwa: TEKSTY[k].nazwa,
         zdanie: TYDZIEN_ZDANIE[k],
+        emblemat: emblematDnia(d, k, treningi, starty),
         wieczor: (nast === KATEGORIE.dlugi || nast === KATEGORIE.jakosci) ? WIECZOR_PRZED[nast] : null
       });
     }
     return { dni: dni, podsumowanie: "W tym tygodniu: " + dlugie + " długie, " + mocne + " mocne.", zakupy: (dlugie > 0 || mocne > 0) ? ZAKUPY : "" };
+  }
+  // ── TYDZIEŃ STARTOWY (blizna-579): karta nad Paliwem, gdy start jest w ciągu 3 dni (od dziś do dnia startu) ──
+  var PROG_DLUGI_START_KM = 21;
+  var START_TEKSTY = {
+    trzy: "Do startu 3 dni. Jedz normalnie, ale do każdego posiłku dołóż porcję węglowodanów: makaron, ryż, ziemniaki albo pieczywo.",
+    dwa: "Do startu 2 dni. Węglowodany w każdym posiłku, mniej surowych warzyw i ostrych przypraw. Pij regularnie.",
+    przed: "Jutro start. Kolacja wcześnie i znana: makaron albo ryż, bez nowości i ciężkich sosów. Przygotuj śniadanie i to, co weźmiesz na trasę.",
+    rano: "Śniadanie 2-3 godziny przed startem, takie jak przed mocnymi treningami. Ostatnie łyki wody do 30 minut przed.",
+    trasa: "Na trasie żel albo coś słodkiego co 30-45 minut, popijane wodą. Tylko to, co sprawdziłeś na treningu.",
+    meta: "Najpierw picie i coś słodkiego, w ciągu 2 godzin normalny posiłek.",
+    krotki: "Krótki start. Nie musisz jeść więcej, liczy się znana kolacja i dobre śniadanie."
+  };
+  var START_ETYKIETY = { trzy: "3 dni przed", dwa: "2 dni przed", przed: "Dzień przed", rano: "Dzień startu, rano", trasa: "Na trasie", meta: "Po mecie", krotki: "Krótki start" };
+  function roznicaDni(od, doDnia) {
+    var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(od), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(doDnia);
+    if (!a || !b) return null;
+    return Math.round((Date.UTC(+b[1], +b[2] - 1, +b[3]) - Date.UTC(+a[1], +a[2] - 1, +a[3])) / 86400000);
+  }
+  // cele: [{ date, distance_km }] (race_goals); treningi: wiersze planu [{ date, type, status, distance_km }], z nich bierzemy dystans, gdy cel go nie ma
+  // → null (brak startu w ciągu 3 dni) albo { dniDoStartu, dystansKm (liczba albo null), wiersze: [{ klucz, etykieta, tekst, dzis }], stopka }
+  function tydzienStartowy(dzis, cele, treningi) {
+    var lista = Array.isArray(cele) ? cele : [], wiersze = Array.isArray(treningi) ? treningi.filter(function (w) { return w && w.status !== "missed"; }) : [];
+    var n = null, dystans = null, i, c, d, x;
+    for (i = 0; i < lista.length; i++) {
+      c = lista[i]; d = roznicaDni(dzis, dzien10(c && c.date));
+      if (d !== null && d >= 0 && d <= 3 && (n === null || d < n)) { n = d; dystans = Number(c.distance_km) > 0 ? Number(c.distance_km) : null; }
+    }
+    for (i = 0; i < wiersze.length; i++) {
+      x = wiersze[i]; d = roznicaDni(dzis, dzien10(x.date));
+      if (d !== null && d >= 0 && d <= 3 && kategoriaTypu(x.type) === KATEGORIE.start && (n === null || d <= n)) { n = d; if (dystans === null && Number(x.distance_km) > 0) dystans = Number(x.distance_km); }
+    }
+    if (n === null) return null;
+    var krotki = dystans !== null && dystans < PROG_DLUGI_START_KM, klucze = [];
+    if (krotki) { if (n >= 2) klucze.push({ k: "krotki", dzis: n >= 2 }); }
+    else { if (n >= 3) klucze.push({ k: "trzy", dzis: n === 3 }); if (n >= 2) klucze.push({ k: "dwa", dzis: n === 2 }); }
+    if (n >= 1) klucze.push({ k: "przed", dzis: n === 1 });
+    klucze.push({ k: "rano", dzis: n === 0 });
+    if (dystans !== null && dystans >= PROG_DLUGI_START_KM) klucze.push({ k: "trasa", dzis: false });
+    klucze.push({ k: "meta", dzis: false });
+    return {
+      dniDoStartu: n,
+      dystansKm: dystans,
+      wiersze: klucze.map(function (e) { return { klucz: e.k, etykieta: START_ETYKIETY[e.k], tekst: START_TEKSTY[e.k], dzis: e.dzis }; }),
+      stopka: STOPKA
+    };
   }
   // Grupa = tag z tabeli recipes (tags), pora z przepisy_reczne (pory) albo słowo w tytule i składnikach (rdzenie bez polskich znaków, dopasowanie do początku słowa).
   // Przepis może być w kilku grupach; bez żadnej: „inne”. Ręczne przepisy trenerów są też zawsze w „od trenerów”.
@@ -288,6 +340,8 @@
     { klucz: "trenerzy", nazwa: "Od trenerów", reczne: true }
   ];
   var GRUPA_INNE = { klucz: "inne", nazwa: "Inne" };
+  // „Moje”: ulubione przepisy konta (blizna-579); nie z tagów, widoczna tylko gdy coś jest zapamiętane, grafika grupa-biblioteka.webp
+  var GRUPA_MOJE = { klucz: "moje", nazwa: "Moje" };
   function bezZnakow(s) { return String(s == null ? "" : s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function poczatkiSlow(s) { return " " + bezZnakow(s).replace(/[^a-z0-9]+/g, " ") + " "; }
   // zrodlo: "reczny" (przepisy_reczne: tytul, skladniki[], pory[]) albo "biblioteka" (recipes: title, ingredients[{item}], tags[]) → tablica kluczy grup
@@ -309,7 +363,7 @@
     return wynik.length ? wynik : [GRUPA_INNE.klucz];
   }
   function nazwaGrupy(klucz) {
-    var wszystkie = GRUPY.concat([GRUPA_INNE]);
+    var wszystkie = GRUPY.concat([GRUPA_INNE, GRUPA_MOJE]);
     for (var i = 0; i < wszystkie.length; i++) if (wszystkie[i].klucz === klucz) return wszystkie[i].nazwa;
     return "";
   }
@@ -318,7 +372,8 @@
     KATEGORIE: KATEGORIE, TEKSTY: TEKSTY, MOMENTY: MOMENTY, STOPKA: STOPKA, kategoriaTypu: kategoriaTypu, kategoria: kategoria, paliwo: paliwo,
     PORY: PORY, PORY_DNIA: PORY_DNIA, LIMITY: LIMITY, DRABINA: DRABINA, przepisPasuje: przepisPasuje, uporzadkujPrzepisy: uporzadkujPrzepisy,
     sprawdzFormularz: sprawdzFormularz, zdanieBledu: zdanieBledu, nazwaZdjecia: nazwaZdjecia, zmniejszDoLimitu: zmniejszDoLimitu,
-    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, grafikaPaliwa: grafikaPaliwa, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy,
-    banerPaliwa: banerPaliwa, DNI_TYGODNIA: DNI_TYGODNIA, TYDZIEN_ZDANIE: TYDZIEN_ZDANIE, WIECZOR_PRZED: WIECZOR_PRZED, ZAKUPY: ZAKUPY, BRAK_PLANU_INNY_DZIEN: BRAK_PLANU_INNY_DZIEN, tydzien: tydzien
+    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, grafikaPaliwa: grafikaPaliwa, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, GRUPA_MOJE: GRUPA_MOJE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy,
+    banerPaliwa: banerPaliwa, DNI_TYGODNIA: DNI_TYGODNIA, TYDZIEN_ZDANIE: TYDZIEN_ZDANIE, WIECZOR_PRZED: WIECZOR_PRZED, ZAKUPY: ZAKUPY, BRAK_PLANU_INNY_DZIEN: BRAK_PLANU_INNY_DZIEN, tydzien: tydzien,
+    PROG_DLUGI_START_KM: PROG_DLUGI_START_KM, START_TEKSTY: START_TEKSTY, START_ETYKIETY: START_ETYKIETY, tydzienStartowy: tydzienStartowy
   };
 })(globalThis);

@@ -151,7 +151,7 @@ function ekran(opcje = {}) {
   const ctx = vm.createContext({ sb, console: { warn() {}, log() {}, error() {} }, Promise, Array, Number, String, JSON, Object, Set, Math, Date, URL: { createObjectURL: () => 'blob:x', revokeObjectURL() {} },
     document: { getElementById: pobierz, body: { style: {} }, querySelectorAll: (s) => listy[s] || [], createElement: (t) => el(t) },
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-    safeUrlAttr: (u) => (/^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(u) ? u : ''), showToast: (t) => toasty.push(t), confirm: () => potwierdzenie });
+    safeUrlAttr: (u) => (/^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(u) ? u : ''), showToast: (t) => toasty.push(t), confirm: () => potwierdzenie, _ustawSerca() {} });
   ctx.window = ctx; vm.runInContext(MODUL, ctx);
   vm.runInContext(wytnij(NUT, 'const PRZEPISY_KOLUMNY', 'function goToToday') + '\nthis.f = { zaladujPrzepisyReczne, otworzPrzepis, zamknijPrzepis, otworzFormularzPrzepisu, zapiszPrzepis, usunPrzepis, przepisWybierzZdjecie, przepisUsunZdjecie, przepisDodajPozycje, przepisZbierzFormularz, tekstPorcji, stan: () => ({ kat: _paliwoKategoria, autorzy: _przepisyAutorzy, gotowe: _przepisyGotowe, przepisy: _przepisy, moderator: _przepisyModerator, formId: _przepisFormId, zdj: _przepisFormZdjecie }), ustaw: (k, m) => { _paliwoKategoria = k; if (m !== undefined) _przepisyModerator = m; } };', ctx);
   return { f: ctx.f, ctx, sb, el: pobierz, listy, toasty, potwierdz: (v) => { potwierdzenie = v; } };
