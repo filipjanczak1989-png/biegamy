@@ -75,6 +75,17 @@ jobs:
           echo "kod=$?" >> "$GITHUB_OUTPUT"
           set -e
 
+      # 10.12 (Storage 0,94 z 1 GB): sekcja „Storage” w raporcie nocy i alarm przy 85 % limitu (tools/czujka-storage.mjs; kod 5 = próg, 6 = nie odczytała)
+      - name: Czujka Storage (zajętość kubełków, próg 85 %)
+        id: storage
+        env:
+          RAPORT_SECRET: ${{ secrets.RAPORT_SECRET }}
+        run: |
+          set +e
+          node tools/czujka-storage.mjs
+          echo "kod=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
       - name: Commit raportu (bez deployu)
         run: |
           git config user.name "okienko-noc"
@@ -94,6 +105,15 @@ jobs:
           { cat docs/okienko-raport/.alarm 2>/dev/null || echo "patrz raport"; echo; echo "Raport: docs/okienko-raport/$D.md";
             echo "Poranna pętla: „przeczytaj raport okienka i przygotuj poprawki” → gałąź okienko/poprawki-$D → OK Filipa → merge + deploy (ręcznie)."; } > "$RUNNER_TEMP/issue.md"
           gh issue create --title "Okienko: alarm ławki $D" --body-file "$RUNNER_TEMP/issue.md" --label okienko || true
+
+      - name: Issue alarmu Storage (ponad 85 % limitu albo czujka nie odczytała)
+        if: steps.storage.outputs.kod == '5' || steps.storage.outputs.kod == '6'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          D=$(date -u +%F)
+          { cat docs/okienko-raport/.storage-alarm 2>/dev/null || echo "patrz raport"; echo; echo "Raport: docs/okienko-raport/$D.md (sekcja Storage)."; } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Storage: alarm zajętości $D" --body-file "$RUNNER_TEMP/issue.md" || true
 
       - name: Issue czujki (nowy post Davida o Garminie)
         if: steps.czujka.outputs.kod == '4'
