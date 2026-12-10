@@ -116,6 +116,7 @@
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
 <script src="sb.js"></script>
+<script src="js/potwierdzenie-maila.js"></script>
 <script src="js/akcja.mjs"></script>
 <link rel="stylesheet" href="theme.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -342,6 +343,11 @@ body::after{
 .success-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--green);margin-bottom:8px;letter-spacing:0.04em;}
 .success-msg{font-size:13px;color:var(--fg2);line-height:1.65;}
 .success-redirect{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:14px;letter-spacing:0.08em;}
+.sk-wysylka{margin-top:18px;}
+.sk-info{margin-top:10px;font-size:13px;line-height:1.5;color:var(--fg2);min-height:18px;}
+.sk-info.err{color:#ff9a9a;}
+#login-ponownie{margin-top:10px;}
+.btn:disabled{opacity:0.6;cursor:default;}
 
 /* ── FOOTER ─────────────────────────────────────────────────────────── */
 .footer-note{
@@ -693,6 +699,7 @@ body.loading::after {
         <div class="forgot"><a href="#" onclick="forgotPassword();return false;">Zapomniałem hasła</a></div>
       </div>
       <button class="btn" id="btn-login" onclick="login()">Zaloguj się →</button>
+      <div id="login-ponownie" style="display:none;"><button class="btn" id="btn-resend-login" type="button" onclick="wyslijLinkPonownie('logowanie')">Wyślij link jeszcze raz</button></div>
       <a href="demo.html" style="display:block;text-align:center;margin-top:14px;padding:12px;border:1px solid rgba(232,86,30,0.4);border-radius:12px;color:#e8561e;background:rgba(232,86,30,0.06);font-weight:700;font-size:14px;text-decoration:none;">👀 Zobacz aplikację od środka — demo bez konta</a>
       <button onclick="shareBiegamy()" style="display:block;width:100%;text-align:center;margin-top:10px;padding:11px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;color:rgba(240,237,232,0.75);background:rgba(255,255,255,0.03);font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;">↗ Poleć BiegaMy znajomym</button>
     </div>
@@ -758,8 +765,13 @@ body.loading::after {
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="20 6 9 17 4 12" stroke-width="2"/></svg>
       </div>
       <div class="success-title">Gotowe!</div>
-      <div class="success-msg" id="success-msg">Sprawdź skrzynkę e-mail i kliknij link aktywacyjny.</div>
+      <div class="success-msg" id="success-msg">Konto zostało utworzone.</div>
       <div class="success-redirect" id="success-redirect"></div>
+      <div class="sk-wysylka" id="sk-wysylka" style="display:none;">
+        <button class="btn" id="btn-resend" type="button" onclick="wyslijLinkPonownie('rejestracja')">Wyślij link jeszcze raz</button>
+        <div class="sk-info" id="sk-info" role="status"></div>
+        <div class="forgot" style="text-align:center;margin-top:14px;"><a href="#" onclick="wrocDoRejestracji();return false;">Wpisałem zły adres</a></div>
+      </div>
     </div>
 
   </div>
@@ -979,6 +991,28 @@ async function redirectUser(user) {
   window.location.replace(celZawodnika(false));
 }
 
+// ── POTWIERDZENIE E-MAILA (blizna-573) ──────────────────────────────────────
+const _PM = window.BM_POTWIERDZENIE;
+let _wysylkaRej = null, _wysylkaLog = null, _adresPotwierdzenia = '';
+function _powrot() { return _PM.adresPowrotu(window.location.origin); }
+function _infoRej(tekst, rodzaj) { const el = document.getElementById('sk-info'); if (el) { el.textContent = tekst; el.className = 'sk-info' + (rodzaj === 'error' ? ' err' : ''); } }
+function _wysylkaRejestracji() {
+  if (!_wysylkaRej) _wysylkaRej = _PM.wysylka({ sb, powrot: _powrot(), przycisk: document.getElementById('btn-resend'), email: () => _adresPotwierdzenia, info: _infoRej });
+  return _wysylkaRej;
+}
+function _wysylkaLogowania() {
+  if (!_wysylkaLog) _wysylkaLog = _PM.wysylka({ sb, powrot: _powrot(), przycisk: document.getElementById('btn-resend-login'), email: () => document.getElementById('login-email').value, info: (t, rodzaj) => showAlert(t, rodzaj === 'error' ? 'error' : 'success') });
+  return _wysylkaLog;
+}
+function wyslijLinkPonownie(skad) { return (skad === 'rejestracja' ? _wysylkaRejestracji() : _wysylkaLogowania()).klik(); }
+function wrocDoRejestracji() {
+  document.getElementById('success-state').style.display = 'none';
+  document.getElementById('form-register').style.display = 'block';
+  document.getElementById('sk-wysylka').style.display = 'none';
+  hideAlert();
+}
+function _ukryjPonownieLogowanie() { const b = document.getElementById('login-ponownie'); if (b) b.style.display = 'none'; }
+
 // ── TAB SWITCH ────────────────────────────────────────────────────────────────
 function switchTab(tab) {
   currentTab = tab;
@@ -987,6 +1021,7 @@ function switchTab(tab) {
   document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
   document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
   document.getElementById('success-state').style.display = 'none';
+  _ukryjPonownieLogowanie();
   hideAlert();
 }
 
@@ -1026,6 +1061,7 @@ async function login() {
   if (!email || !password) { showAlert('Wypełnij wszystkie pola'); return; }
 
   hideAlert();
+  _ukryjPonownieLogowanie();
   _loggingIn = true;
   setLoading('btn-login', true);
 
@@ -1034,12 +1070,9 @@ async function login() {
   if (error) {
     setLoading('btn-login', false);
     _loggingIn = false;
-    const msgs = {
-      'Invalid login credentials': 'Nieprawidłowy e-mail lub hasło',
-      'Email not confirmed': 'Potwierdź e-mail przed logowaniem',
-      'Too many requests': 'Za dużo prób — poczekaj chwilę',
-    };
-    showAlert(msgs[error.message] || error.message);
+    const b = _PM.bladLogowania(error);
+    showAlert(b.tekst);
+    if (b.ponownie) { document.getElementById('login-ponownie').style.display = 'block'; _wysylkaLogowania().rysuj(); }
     return;
   }
 
@@ -1077,23 +1110,25 @@ async function register() {
     email,
     password,
     options: {
-      data: { full_name: name, role: 'athlete' }
+      data: { full_name: name, role: 'athlete' },
+      emailRedirectTo: _powrot()   // blizna-573: link z maila wraca na index.html, który zalogowanego przeprowadza dalej
     }
   });
 
   if (error) {
     setLoading('btn-register', false);
     _registering = false;
-    const msgs = {
-      'User already registered': 'Ten e-mail jest już zarejestrowany',
-      'Password should be at least 6 characters': 'Hasło musi mieć co najmniej 6 znaków',
-    };
-    showAlert(msgs[error.message] || error.message);
+    showAlert(_PM.bladRejestracji(error));
     return;
   }
 
   setLoading('btn-register', false);
   _registering = false;
+
+  if (!data.session && _PM.adresZajety(data)) {   // potwierdzanie włączone: zajęty adres nie dostaje maila ani błędu
+    showAlert(_PM.bladRejestracji({ message: 'User already registered' }));
+    return;
+  }
 
   // Zawsze pokaż success — niezależnie czy sesja istnieje (email confirmation może być włączone)
   // Ustaw flagi dla onboardingu — nie polegaj wyłącznie na URL params (Supabase email redirect je gubi)
@@ -1107,6 +1142,8 @@ async function register() {
 
   const roleLabel = selectedRole === 'coach' ? 'trenera' : 'zawodnika';
 
+  document.querySelector('#success-state .success-title').textContent = data.session ? 'Gotowe!' : 'Sprawdź skrzynkę';
+  document.getElementById('sk-wysylka').style.display = 'none';
   if (data.session) {
     // Auto-login (email confirmation wyłączone) — przekieruj od razu
     document.getElementById('success-msg').textContent = `Witaj, ${name}! Konto ${roleLabel} zostało utworzone.`;
@@ -1115,14 +1152,13 @@ async function register() {
       window.location.replace(selectedRole === 'coach' ? 'trener.html' : celZawodnika(true));   // 23.11 (blizna-342): jak redirectUser, bez wpisu index w historii
     }, 1500);
   } else {
-    // Email confirmation włączone — poinformuj i zostań na stronie
-    if (selectedRole === 'coach') {
-      document.getElementById('success-msg').textContent = `Konto trenera dla ${name} zostało utworzone! Sprawdź skrzynkę ${email} i kliknij link aktywacyjny.`;
-      document.getElementById('success-redirect').textContent = 'Po aktywacji zaloguj się tutaj.';
-    } else {
-      document.getElementById('success-msg').textContent = `Konto zawodnika dla ${name} zostało utworzone! Sprawdź skrzynkę ${email} i kliknij link aktywacyjny.`;
-      document.getElementById('success-redirect').textContent = 'Po aktywacji zaloguj się — zostaniesz przywitany przez system.';
-    }
+    // Potwierdzanie maila włączone (blizna-573): ekran „Sprawdź skrzynkę” z adresem i ponownym wysłaniem linku (odliczanie 60 s od pierwszego maila)
+    document.getElementById('success-msg').textContent = 'Wysłaliśmy link potwierdzający na adres ' + email + '. Kliknij go, a zalogujemy Cię i przeniesiemy dalej.';
+    document.getElementById('success-redirect').textContent = 'Nie ma wiadomości? Zajrzyj do SPAM-u albo wyślij link jeszcze raz.';
+    _adresPotwierdzenia = email;
+    document.getElementById('sk-info').textContent = '';
+    document.getElementById('sk-wysylka').style.display = 'block';
+    _wysylkaRejestracji().start();
   }
 }
 
@@ -1184,6 +1220,12 @@ document.addEventListener('keydown', e => {
 }, { passive: true });
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
+if (/error_code=otp_expired|error=access_denied/.test(location.hash || '')) {   // blizna-573: link potwierdzający wygasł albo był już użyty
+  try { history.replaceState({}, '', location.pathname + location.search); } catch (e) {}
+  try { localStorage.setItem('biegamy_seen_landing', 'true'); } catch (e) {}
+  document.body.classList.remove('show-hero');
+  showAlert('Ten link wygasł albo został już użyty. Wpisz e-mail i hasło, a jeśli konto nie jest jeszcze potwierdzone, wyślemy nowy link.');
+}
 checkSession(); // od razu, nie setTimeout - żeby loading state nie flashował
 
 // Safety: jeśli checkSession utknął >3s, ukryj loading (network problem)
@@ -1207,6 +1249,8 @@ window.logoutSession = logoutSession;
 window.dismissHero = dismissHero;
 window.skipToLogin = skipToLogin;
 window.doRejestracji = doRejestracji;
+window.wyslijLinkPonownie = wyslijLinkPonownie;
+window.wrocDoRejestracji = wrocDoRejestracji;
 
 }); // end DOMContentLoaded
 </script>

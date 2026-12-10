@@ -202,6 +202,11 @@ body::after{
 .success-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--green);margin-bottom:8px;letter-spacing:0.04em;}
 .success-msg{font-size:13px;color:var(--fg2);line-height:1.65;}
 .success-redirect{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:14px;letter-spacing:0.08em;}
+.sk-wysylka{margin-top:18px;}
+.sk-info{margin-top:10px;font-size:13px;line-height:1.5;color:var(--fg2);min-height:18px;}
+.sk-info.err{color:#ff9a9a;}
+#login-ponownie{margin-top:10px;}
+.btn:disabled{opacity:0.6;cursor:default;}
 
 /* ── FOOTER ─────────────────────────────────────────────────────────── */
 .footer-note{
@@ -259,6 +264,7 @@ body::after{
         <div class="forgot"><a href="#" onclick="forgotPassword();return false;">Zapomniałem hasła</a></div>
       </div>
       <button class="btn btn-primary btn-block btn-login-cta" id="btn-login" onclick="login()">Zaloguj się →</button>
+      <div id="login-ponownie" style="display:none;"><button class="btn" id="btn-resend-login" type="button" onclick="wyslijLinkPonownie('logowanie')">Wyślij link jeszcze raz</button></div>
     </div>
 
     <!-- REGISTER FORM -->
@@ -300,8 +306,13 @@ body::after{
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="20 6 9 17 4 12" stroke-width="2"/></svg>
       </div>
       <div class="success-title">Gotowe!</div>
-      <div class="success-msg" id="success-msg">Sprawdź skrzynkę e-mail i kliknij link aktywacyjny.</div>
+      <div class="success-msg" id="success-msg">Konto zostało utworzone.</div>
       <div class="success-redirect" id="success-redirect"></div>
+      <div class="sk-wysylka" id="sk-wysylka" style="display:none;">
+        <button class="btn" id="btn-resend" type="button" onclick="wyslijLinkPonownie('rejestracja')">Wyślij link jeszcze raz</button>
+        <div class="sk-info" id="sk-info" role="status"></div>
+        <div class="forgot" style="text-align:center;margin-top:14px;"><a href="#" onclick="wrocDoRejestracji();return false;">Wpisałem zły adres</a></div>
+      </div>
     </div>
 
   </div>
@@ -314,6 +325,7 @@ body::after{
   </div>
 </div>
 
+<script src="js/potwierdzenie-maila.js"></script>
 <script>
 // ── SUPABASE INIT ─────────────────────────────────────────────────────────────
 const SUPABASE_URL = 'https://afqojgkaveykxbltxzwm.supabase.co';
@@ -364,6 +376,28 @@ function redirectUser(user) {
   }
 }
 
+// ── POTWIERDZENIE E-MAILA (blizna-573) ──────────────────────────────────────
+const _PM = window.BM_POTWIERDZENIE;
+let _wysylkaRej = null, _wysylkaLog = null, _adresPotwierdzenia = '';
+function _powrot() { return _PM.adresPowrotu(window.location.origin); }
+function _infoRej(tekst, rodzaj) { const el = document.getElementById('sk-info'); if (el) { el.textContent = tekst; el.className = 'sk-info' + (rodzaj === 'error' ? ' err' : ''); } }
+function _wysylkaRejestracji() {
+  if (!_wysylkaRej) _wysylkaRej = _PM.wysylka({ sb, powrot: _powrot(), przycisk: document.getElementById('btn-resend'), email: () => _adresPotwierdzenia, info: _infoRej });
+  return _wysylkaRej;
+}
+function _wysylkaLogowania() {
+  if (!_wysylkaLog) _wysylkaLog = _PM.wysylka({ sb, powrot: _powrot(), przycisk: document.getElementById('btn-resend-login'), email: () => document.getElementById('login-email').value, info: (t, rodzaj) => showAlert(t, rodzaj === 'error' ? 'error' : 'success') });
+  return _wysylkaLog;
+}
+function wyslijLinkPonownie(skad) { return (skad === 'rejestracja' ? _wysylkaRejestracji() : _wysylkaLogowania()).klik(); }
+function wrocDoRejestracji() {
+  document.getElementById('success-state').style.display = 'none';
+  document.getElementById('form-register').style.display = 'block';
+  document.getElementById('sk-wysylka').style.display = 'none';
+  hideAlert();
+}
+function _ukryjPonownieLogowanie() { const b = document.getElementById('login-ponownie'); if (b) b.style.display = 'none'; }
+
 // ── TAB SWITCH ────────────────────────────────────────────────────────────────
 function switchTab(tab) {
   currentTab = tab;
@@ -372,6 +406,7 @@ function switchTab(tab) {
   document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
   document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
   document.getElementById('success-state').style.display = 'none';
+  _ukryjPonownieLogowanie();
   hideAlert();
 }
 
@@ -409,6 +444,7 @@ async function login() {
   if (!email || !password) { showAlert('Wypełnij wszystkie pola'); return; }
 
   hideAlert();
+  _ukryjPonownieLogowanie();
   setLoading('btn-login', true);
 
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -416,12 +452,9 @@ async function login() {
   setLoading('btn-login', false);
 
   if (error) {
-    const msgs = {
-      'Invalid login credentials': 'Nieprawidłowy e-mail lub hasło',
-      'Email not confirmed': 'Potwierdź e-mail przed logowaniem',
-      'Too many requests': 'Za dużo prób — poczekaj chwilę',
-    };
-    showAlert(msgs[error.message] || error.message);
+    const b = _PM.bladLogowania(error);
+    showAlert(b.tekst);
+    if (b.ponownie) { document.getElementById('login-ponownie').style.display = 'block'; _wysylkaLogowania().rysuj(); }
     return;
   }
 
@@ -456,7 +489,8 @@ async function register() {
     email,
     password,
     options: {
-      data: { full_name: name, role: 'athlete' }
+      data: { full_name: name, role: 'athlete' },
+      emailRedirectTo: _powrot()   // blizna-573: link z maila wraca na index.html, który zalogowanego przeprowadza dalej
     }
   });
 
@@ -464,17 +498,23 @@ async function register() {
   _registering = false;
 
   if (error) {
-    const msgs = {
-      'User already registered': 'Ten e-mail jest już zarejestrowany',
-      'Password should be at least 6 characters': 'Hasło musi mieć co najmniej 6 znaków',
-    };
-    showAlert(msgs[error.message] || error.message);
+    showAlert(_PM.bladRejestracji(error));
     return;
   }
+  if (!data.session && _PM.adresZajety(data)) {   // potwierdzanie włączone: zajęty adres nie dostaje maila ani błędu
+    showAlert(_PM.bladRejestracji({ message: 'User already registered' }));
+    return;
+  }
+  try {   // jak w index.html: po linku z maila zawodnik trafia na index.html, a onboarding poznaje po fladze
+    localStorage.setItem('biegamy_needs_onboarding', '1');
+    if (name) localStorage.setItem('biegamy_reg_name', name);
+  } catch (e) {}
 
   // Zawsze pokaż success — niezależnie czy sesja istnieje (email confirmation może być włączone)
   document.getElementById('form-register').style.display = 'none';
   document.getElementById('success-state').style.display = 'block';
+  document.querySelector('#success-state .success-title').textContent = data.session ? 'Gotowe!' : 'Sprawdź skrzynkę';
+  document.getElementById('sk-wysylka').style.display = 'none';
 
   const roleLabel = selectedRole === 'coach' ? 'trenera' : 'zawodnika';
 
@@ -486,14 +526,13 @@ async function register() {
       window.location.href = selectedRole === 'coach' ? 'trener.html' : 'zawodnik.html?onboarding=1';
     }, 1500);
   } else {
-    // Email confirmation włączone — poinformuj i zostań na stronie
-    if (selectedRole === 'coach') {
-      document.getElementById('success-msg').textContent = `Konto trenera dla ${name} zostało utworzone! Sprawdź skrzynkę ${email} i kliknij link aktywacyjny.`;
-      document.getElementById('success-redirect').textContent = 'Po aktywacji zaloguj się tutaj.';
-    } else {
-      document.getElementById('success-msg').textContent = `Konto zawodnika dla ${name} zostało utworzone! Sprawdź skrzynkę ${email} i kliknij link aktywacyjny.`;
-      document.getElementById('success-redirect').textContent = 'Po aktywacji zaloguj się — zostaniesz przywitany przez system.';
-    }
+    // Potwierdzanie maila włączone (blizna-573): ekran „Sprawdź skrzynkę” z adresem i ponownym wysłaniem linku (odliczanie 60 s od pierwszego maila)
+    document.getElementById('success-msg').textContent = 'Wysłaliśmy link potwierdzający na adres ' + email + '. Kliknij go, a zalogujemy Cię i przeniesiemy dalej.';
+    document.getElementById('success-redirect').textContent = 'Nie ma wiadomości? Zajrzyj do SPAM-u albo wyślij link jeszcze raz.';
+    _adresPotwierdzenia = email;
+    document.getElementById('sk-info').textContent = '';
+    document.getElementById('sk-wysylka').style.display = 'block';
+    _wysylkaRejestracji().start();
   }
 }
 
