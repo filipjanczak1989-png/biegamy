@@ -3061,10 +3061,13 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .przepis-tytul { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; font-weight:600; line-height:1.3; color:var(--fg); }
 .przepis-info { display:block; margin-top:3px; font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; }
 .przepis-miniatura { flex:0 0 52px; height:52px; border-radius:10px; }
+.zdj-ramka { position:relative; overflow:hidden; }
+.zdj-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.zdj-wid { aspect-ratio:3/2; border-radius:12px; margin-bottom:12px; background-color:#1b1620; background-size:cover; background-position:center; }
+.zdj-wid .przepis-zdj { position:absolute; inset:0; width:100%; height:100%; max-height:none; margin:0; border-radius:0; object-fit:cover; }
 .pod-rz { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; margin-bottom:4px; }
 .pod-karta { flex:0 0 64%; scroll-snap-align:start; display:block; padding:0 0 12px; text-align:left; font:inherit; color:var(--fg); background:linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; }
-.pod-zdjecie { display:block; position:relative; height:104px; margin-bottom:10px; overflow:hidden; }
-.pod-zdjecie img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.pod-zdjecie { display:block; aspect-ratio:3/2; margin-bottom:10px; }
 .pod-karta .przepis-tytul, .pod-karta .przepis-info { padding:0 12px; }
 .bib-kafel, .bib-grupa { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:16px; font:inherit; color:#fff; text-align:left; cursor:pointer; }
 .bib-kafel::before, .bib-grupa::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg, rgba(0,0,0,0.62), rgba(0,0,0,0) 70%); }
@@ -3990,7 +3993,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <div id="pw-karta" style="display:none;"></div>
     <div id="pw-reczny">
     <button type="button" class="serce serce-lg" id="pw-serce" style="display:none" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)"></button>
-    <img id="pw-zdj" class="przepis-zdj" alt="" style="display:none;">
+    <div class="zdj-ramka zdj-wid" id="pw-ramka"><img id="pw-zdj" class="przepis-zdj" alt="" style="display:none;"></div>
     <div class="modal-title" id="pw-tytul" style="margin-bottom:6px;"></div>
     <div class="przepis-meta" id="pw-meta"></div>
     <p class="przepis-opis" id="pw-opis"></p>
@@ -4974,11 +4977,17 @@ async function zaladujPrzepisyReczne() {
   finally { _przepisyGotowe = true; if (typeof przepisyRysuj === 'function') { przepisyRysuj(); _libDane().then(przepisyRysuj); } }
 }
 function przepisPoId(id) { return _przepisy.find(r => String(r.id) === String(id)) || null; }
+/* adresy podpisane prywatnego kubełka (przepisy ręczne) pamiętane 50 minut: lista nie podpisuje tych samych zdjęć przy każdym rysowaniu */
+const _zdjPodpisy = {};
 async function przepisAdresZdjecia(sciezka) {
   if (!sciezka) return '';
+  const jest = _zdjPodpisy[sciezka];
+  if (jest && jest.do > Date.now()) return jest.adres;
   try {
     const r = await sb.storage.from(PRZEPISY_KUBELEK).createSignedUrl(sciezka, 3600);
-    return (!r.error && r.data && r.data.signedUrl) ? safeUrlAttr(r.data.signedUrl) : '';
+    const adres = (!r.error && r.data && r.data.signedUrl) ? safeUrlAttr(r.data.signedUrl) : '';
+    if (adres) _zdjPodpisy[sciezka] = { adres: adres, do: Date.now() + 50 * 60 * 1000 };
+    return adres;
   } catch (e) { return ''; }
 }
 async function otworzPrzepis(id) {
@@ -5000,7 +5009,9 @@ async function otworzPrzepis(id) {
   document.getElementById('pw-kroki').innerHTML = (r.kroki || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('');
   document.getElementById('pw-skladniki-sek').style.display = (r.skladniki || []).length ? '' : 'none';
   document.getElementById('pw-kroki-sek').style.display = (r.kroki || []).length ? '' : 'none';
+  const ramka = document.getElementById('pw-ramka'); if (ramka) ramka.className = 'zdj-ramka zdj-wid gr-' + M.grupyPrzepisu(r, 'reczny')[0];
   const zdj = document.getElementById('pw-zdj');
+  zdj.onerror = function () { zdj.style.display = 'none'; };
   zdj.removeAttribute('src');
   zdj.style.display = 'none';
   document.getElementById('pw-akcje').style.display = _przepisyModerator ? '' : 'none';
@@ -5014,6 +5025,7 @@ async function otworzPrzepis(id) {
   }
 }
 function zamknijPrzepis() {
+  _widokPrzepisId = null;
   document.getElementById('przepis-widok').classList.add('hidden');
   if (document.getElementById('przepis-form').classList.contains('hidden')) document.body.style.overflow = '';
 }
@@ -5718,7 +5730,7 @@ function _libDane() {
   if (_libPromise) return _libPromise;
   _libPromise = (async () => {
     try {
-      const { data, error } = await sb.from('recipes').select('id,emoji,title,kcal,protein_g,carbs_g,fat_g,prep_minutes,description,ingredients,steps,tags').order('created_at', { ascending: false });
+      const { data, error } = await sb.from('recipes').select('id,emoji,title,kcal,protein_g,carbs_g,fat_g,prep_minutes,description,ingredients,steps,tags,zdjecie_sciezka').order('created_at', { ascending: false });
       if (error) throw error;
       _libRecipes = Array.isArray(data) ? data : [];
       await _loadFavs();
@@ -5737,6 +5749,17 @@ function _przepisyPoliczReczne(q) {
 /* Element listy = { z: 'r' (przepisy_reczne) | 'b' (recipes), r: wiersz, grupy: [klucze] }; grupy z js/jedzenie-paliwo.mjs (tagi, pory, słowa w tytule i składnikach, inaczej „inne”). */
 function _przepisyElem(z, r) { const M = przepisPaliwoMod(); return { z, r, grupy: M ? M.grupyPrzepisu(r, z === 'r' ? 'reczny' : 'biblioteka') : ['inne'] }; }
 function _przepisyElementy() { return _przepisyWidoczneReczne().map(r => _przepisyElem('r', r)).concat(_libRecipes.map(r => _przepisyElem('b', r))); }
+/* blizna-582: zdjęcia przepisów z biblioteki (recipes.zdjecie_sciezka, publiczny kubełek przepisy-zdjecia-pub, biblioteka/<uuid>.jpg|webp).
+   Ramka ma stałe proporcje i tło z grafiką grupy: zdjęcie leży na niej, a brak zdjęcia albo błąd ładowania zostawia grafikę (nic nie skacze). */
+const PRZEPISY_PUB_KUBELEK = 'przepisy-zdjecia-pub';
+const ZDJ_BIBLIOTEKA_WZOR = /^biblioteka\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|webp)$/;
+function przepisZdjeciePub(sciezka) {
+  if (typeof sciezka !== 'string' || !ZDJ_BIBLIOTEKA_WZOR.test(sciezka)) return '';
+  try { const w = sb.storage.from(PRZEPISY_PUB_KUBELEK).getPublicUrl(sciezka); return safeUrlAttr((w && w.data && w.data.publicUrl) || ''); } catch (e) { return ''; }
+}
+function _zdjImgHtml(adres) {
+  return adres ? '<img class="zdj-img" src="' + escapeHtml(adres) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
+}
 const _przepisyTytul = (x) => (x.z === 'r' ? x.r.tytul : x.r.title) || '';
 function _przepisyInfo(x) {
   const czas = Number(x.z === 'r' ? x.r.czas_min : x.r.prep_minutes);
@@ -5746,27 +5769,30 @@ function _przepisyInfo(x) {
 function _przepisyZnaczniki(x) { return x.z === 'r' ? ' <span class="przepisy-znacznik">od trenerów</span>' + (x.r.opublikowany ? '' : ' <span class="przepisy-znacznik">Szkic</span>') : ''; }
 const _przepisyKlik = (x) => x.z === 'r' ? 'otworzPrzepis(this.dataset.id)' : 'przepisyPokazZBiblioteki(this.dataset.id)';
 /* Lista: bez kcal (kalorie są w widoku przepisu), tytuł do 2 linii, krótka informacja: czas przygotowania albo nazwa grupy; miniatura = tło grupy, bez emoji. */
+/* ręczne: ścieżka w prywatnym kubełku, adres podpisany po narysowaniu; z biblioteki: adres publiczny od razu w znacznikach */
+function _przepisyZdjData(x) { return x.z === 'r' && x.r.zdjecie_sciezka ? ' data-zdj="' + escapeHtml(String(x.r.zdjecie_sciezka)) + '"' : ''; }
+function _przepisyZdjPub(x) { return x.z === 'b' ? _zdjImgHtml(przepisZdjeciePub(x.r.zdjecie_sciezka)) : ''; }
 function _przepisyWiersz(x) {
-  return '<div class="wyn-obal"><button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="przepis-miniatura gr-' + x.grupy[0] + '"></span><span class="przepis-tekst"><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
+  return '<div class="wyn-obal"><button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="przepis-miniatura zdj-ramka gr-' + x.grupy[0] + '"' + _przepisyZdjData(x) + '>' + _przepisyZdjPub(x) + '</span><span class="przepis-tekst"><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
 }
 /* Karta podpowiedzi: większa, ze zdjęciem przepisu (ręczne: z prywatnego kubełka, adres podpisany po narysowaniu), a bez zdjęcia z grafiką grupy. */
 function _przepisyKarta(x) {
-  const zdj = x.z === 'r' && x.r.zdjecie_sciezka ? ' data-zdj="' + escapeHtml(String(x.r.zdjecie_sciezka)) + '"' : '';
-  return '<div class="pod-obal"><button type="button" class="pod-karta" data-id="' + escapeHtml(String(x.r.id)) + '"' + zdj + ' onclick="' + _przepisyKlik(x) + '"><span class="pod-zdjecie gr-' + x.grupy[0] + '"></span><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
+  return '<div class="pod-obal"><button type="button" class="pod-karta" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="pod-zdjecie zdj-ramka gr-' + x.grupy[0] + '"' + _przepisyZdjData(x) + '>' + _przepisyZdjPub(x) + '</span><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
 }
 async function _przepisyDolozZdjecia(el) {
   if (!el || !el.querySelectorAll) return;
-  for (const k of Array.prototype.slice.call(el.querySelectorAll('.pod-karta[data-zdj]'))) {
-    const adres = await przepisAdresZdjecia(k.dataset.zdj), box = k.querySelector('.pod-zdjecie');
-    if (!adres || !box) continue;
-    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.src = adres; img.onerror = function () { img.remove(); };
-    box.appendChild(img);
-  }
+  await Promise.all(Array.prototype.slice.call(el.querySelectorAll('[data-zdj]')).map(async (ramka) => {
+    const adres = await przepisAdresZdjecia(ramka.dataset.zdj);
+    if (!adres || !ramka.isConnected || ramka.querySelector('img')) return;
+    ramka.insertAdjacentHTML('beforeend', _zdjImgHtml(adres));
+  }));
 }
 function pokazPrzepisKarta(recipe) {
   const k = document.getElementById('pw-karta'), rz = document.getElementById('pw-reczny');
   if (!k || !rz || !recipe) return;
-  k.innerHTML = _recipeCardHtml(recipe); k.style.display = ''; rz.style.display = 'none';
+  const M = przepisPaliwoMod(), g = M ? M.grupyPrzepisu(recipe, 'biblioteka')[0] : 'inne';
+  k.innerHTML = '<div class="zdj-ramka zdj-wid gr-' + g + '" id="pw-karta-ramka">' + _zdjImgHtml(przepisZdjeciePub(recipe.zdjecie_sciezka)) + '</div>' + _recipeCardHtml(recipe); k.style.display = ''; rz.style.display = 'none';
+  _widokPrzepisId = String(recipe.id || '');
   document.getElementById('pw-akcje').style.display = 'none';
   document.getElementById('pw-zamknij-rz').style.display = '';
   document.getElementById('przepis-widok').classList.remove('hidden');
@@ -5783,6 +5809,30 @@ function _renderRecipeCard(recipe, errMsg) {
   if (recipe.id && !_libRecipes.some(x => String(x.id) === String(recipe.id))) _libRecipes.unshift(recipe);   // zapisany przez EF do wspólnej biblioteki: od razu na liście
   przepisyRysuj();
   pokazPrzepisKarta(recipe);
+  if (recipe.id && !recipe.zdjecie_sciezka) przepisyCzekajNaZdjecie(recipe.id);
+}
+/* Zdjęcie nowego przepisu powstaje w tle po kilkunastu sekundach: widok otwiera się od razu z grafiką grupy; ponowny odczyt po 15 s i po 40 s (bez stałego odpytywania),
+   znalezione zdjęcie podmienia grafikę w widoku i na listach */
+const ZDJ_PO_GENEROWANIU_MS = [15000, 40000];
+let _widokPrzepisId = null;
+const _zdjSprawdzane = new Set();
+function przepisyCzekajNaZdjecie(id) {
+  const klucz = String(id || '');
+  if (!klucz || _zdjSprawdzane.has(klucz)) return;
+  _zdjSprawdzane.add(klucz);
+  ZDJ_PO_GENEROWANIU_MS.forEach(ms => setTimeout(() => przepisyOdczytajZdjecie(klucz), ms));
+}
+async function przepisyOdczytajZdjecie(id) {
+  const r = _libRecipes.find(x => String(x.id) === id);
+  if (!r || r.zdjecie_sciezka) return;   // znalezione przy wcześniejszym odczycie: drugiego nie robimy
+  try {
+    const { data, error } = await sb.from('recipes').select('zdjecie_sciezka').eq('id', id).maybeSingle();
+    if (error || !data || !data.zdjecie_sciezka) return;
+    r.zdjecie_sciezka = data.zdjecie_sciezka;
+  } catch (e) { return; }
+  przepisyRysuj(); ulubRysuj();
+  const ramka = _widokPrzepisId === id ? document.getElementById('pw-karta-ramka') : null;
+  if (ramka && !ramka.querySelector('img')) ramka.insertAdjacentHTML('beforeend', _zdjImgHtml(przepisZdjeciePub(r.zdjecie_sciezka)));
 }
 
 /* Trzy podpowiedzi do dnia: ręczne pasujące do kategorii dnia z karty Paliwa (PORY_DNIA), potem z biblioteki wg pory dnia i obciążenia. */

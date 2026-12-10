@@ -92,7 +92,7 @@ test('(3) listy: bez kcal, bez emoji, tytuł do 2 linii, informacja = czas albo 
   const s = strona({ reczne: REC, biblioteka: BIB(4, ['obiad']) }); await s.f._libDane(); s.f.przepisyBiblioteka(); s.f.przepisyGrupa('obiady');
   const h = s.el('przepisy-wyniki').innerHTML;
   assert.doesNotMatch(h, /kcal|🍲|🍽/); assert.match(h, /class="przepis-tytul">Przepis obiadowy 0</); assert.match(h, /<span class="przepis-info">Obiady</, 'bez czasu: nazwa grupy'); assert.match(h, /<span class="przepis-info">20 min</, 'z czasem: czas'); assert.match(h, /40 min/);
-  assert.match(h, /przepis-miniatura gr-obiady/, 'miniatura = tło grupy'); assert.match(h, /od trenerów/);
+  assert.match(h, /przepis-miniatura zdj-ramka gr-obiady/, 'miniatura = tło grupy'); assert.match(h, /od trenerów/);
   assert.match(NUT, /\.przepis-tytul \{ display:-webkit-box; -webkit-line-clamp:2;/); assert.ok(!/\.przepis-tytul \{[^}]*white-space:\s*nowrap/.test(NUT), 'tytuł nie jest ucinany po jednej linii');
   const karta = wytnij('function _przepisyKarta', 'async function _przepisyDolozZdjecia'); assert.doesNotMatch(karta + wytnij('function _przepisyWiersz', 'function _przepisyKarta'), /kcal|emoji/);
   assert.match(NUT, /const wynik = _recipeCardHtml|recipe\.kcal|mv\(recipe\.kcal\)/, 'kcal w widoku przepisu');
