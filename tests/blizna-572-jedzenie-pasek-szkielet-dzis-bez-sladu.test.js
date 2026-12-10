@@ -47,7 +47,7 @@ test('(1) pasek dodawania: w znacznikach bez ukrycia, funkcja zależy tylko od k
   const fn = wytnij('function odswiezPasekDodawania', '\nfunction przelaczDziennik');
   assert.doesNotMatch(fn, /aria-expanded|dz-zwij/, 'pasek nie zależy od dziennika');
   const dziennik = pozycja('id="dz-zwij"'), tresc = pozycja('id="dz-zwij-tresc"'), koniec = pozycja('<!-- blizna-572: Często jadane');
-  for (const w of ['class="fridge-row ', 'id="przepisy-szukaj"', 'przepisySzukajWyslij', 'id="przepisy-wyniki"']) assert.ok(pozycja(w) > pozycja('id="paliwo-przepisy"') && pozycja(w) < dziennik, 'nad dziennikiem, pod kartą Paliwa: ' + w);
+  for (const w of ['class="fridge-row ', 'id="przepisy-szukaj"', 'przepisySzukajWyslij', 'id="przepisy-wyniki"']) assert.ok(pozycja(w) > pozycja('id="paliwo-karta"') && pozycja(w) < dziennik, 'nad dziennikiem, pod kartą Paliwa: ' + w);
   for (const w of ['id="quick-add-wrap"', 'id="quick-add-list"']) assert.ok(pozycja(w) > tresc && pozycja(w) < pozycja('id="zgoda-trenera"'), 'Często jadane pod dziennikiem: ' + w);
   const wnetrze = NUT.slice(tresc, koniec);
   for (const id of ['date-bar', 'hero-kcal', 'meal-slots']) assert.ok(wnetrze.includes('id="' + id + '"'), 'dziennik zachowuje: ' + id);
@@ -71,15 +71,15 @@ test('(2) dodany posiłek otwiera dziennik: wzrost liczby posiłków po pierwszy
 
 test('(3) pierwsza klatka: szkielet karty paliwa i rzędu przepisów w znacznikach; plan lub przepisy w drodze nie chowają szkieletu; błąd i inny dzień go zdejmują', async () => {
   assert.match(NUT, /<div id="paliwo-karta" class="paliwo-karta paliwo-szkielet" aria-hidden="true"><\/div>/);
-  assert.match(NUT, /<div id="paliwo-przepisy" class="przepisy-szkielet" aria-hidden="true"><\/div>/);
-  assert.doesNotMatch(NUT, /id="paliwo-karta"[^>]*display:none/); assert.doesNotMatch(NUT, /id="paliwo-przepisy"[^>]*display:none/);
-  assert.match(NUT, /\.paliwo-szkielet \{ min-height: 200px; \}/); assert.match(NUT, /\.przepisy-szkielet \{ min-height: 96px;/);
+  assert.match(NUT, /<div id="przepisy-szukaj" class="przepisy-szukaj przepisy-szkielet" aria-hidden="true">/);
+  assert.doesNotMatch(NUT, /id="paliwo-karta"[^>]*display:none/); assert.doesNotMatch(NUT, /id="przepisy-szukaj"[^>]*display:none/);
+  assert.match(NUT, /\.paliwo-szkielet \{ min-height: 200px; \}/); assert.match(NUT, /\.przepisy-szkielet \{ min-height: 360px;/);
   const klasy = () => { const k = new Set(); return { add: (c) => k.add(c), remove: (c) => k.delete(c), contains: (c) => k.has(c) }; };
   const wez = (cl) => ({ style: { display: '' }, innerHTML: '', attrs: { 'aria-hidden': 'true' }, classList: Object.assign(klasy(), {}), removeAttribute(k) { delete this.attrs[k]; } });
   const karta = wez(), przep = wez(); karta.classList.add('paliwo-szkielet'); przep.classList.add('przepisy-szkielet');
   let dzis = true; const rysowania = [];
-  const ctx = vm.createContext({ document: { getElementById: (id) => (id === 'paliwo-karta' ? karta : id === 'paliwo-przepisy' ? przep : null) }, isViewingToday: () => dzis, console, escapeHtml: (x) => x,
-    rysujPrzepisy: () => rysowania.push(1), BM_JEDZENIE_PALIWO: { paliwo: () => ({ kategoria: 'lekki', nazwa: 'Dzień lekki', tekst: 'x', wiersze: null, stopka: 's' }) } });
+  const ctx = vm.createContext({ document: { getElementById: (id) => (id === 'paliwo-karta' ? karta : id === 'przepisy-szukaj' ? przep : null) }, isViewingToday: () => dzis, console, escapeHtml: (x) => x,
+    przepisyRysuj: () => rysowania.push(1), BM_JEDZENIE_PALIWO: { grafikaPaliwa: () => null, paliwo: () => ({ kategoria: 'lekki', nazwa: 'Dzień lekki', tekst: 'x', wiersze: null, stopka: 's' }) } });
   ctx.window = ctx;
   vm.runInContext(wytnij('let _paliwoPlanProba', 'async function zaladujPaliwo') + '\nthis.odswiez = odswiezPaliwo; this.ustaw = (p, proba) => { _paliwoPlan = p; _paliwoPlanProba = proba; };', ctx);
   ctx.odswiez(); assert.equal(karta.style.display, '', 'plan w drodze: szkielet zostaje'); assert.equal(karta.innerHTML, ''); assert.equal(karta.classList.contains('paliwo-szkielet'), true); assert.equal(rysowania.length, 0);
@@ -89,8 +89,9 @@ test('(3) pierwsza klatka: szkielet karty paliwa i rzędu przepisów w znacznika
   dzis = true; ctx.ustaw(null, false); karta.style.display = ''; ctx.odswiez(); assert.equal(karta.style.display, '', 'dzień dziś i próba jeszcze trwa: bez ukrywania');
   const ladowanie = wytnij('async function zaladujPaliwo', '/* blizna-570');
   assert.match(ladowanie, /finally \{ _paliwoPlanProba = true; odswiezPaliwo\(\); \}/, 'próba kończy się zawsze, także po błędzie i braku wiersza zawodnika');
-  const rp = wytnij('function rysujPrzepisy', 'async function zaladujPrzepisyReczne');
-  assert.match(rp, /!_przepisyGotowe\) return/); assert.match(wytnij('async function zaladujPrzepisyReczne', 'function przepisPoId'), /finally \{ _przepisyGotowe = true; rysujPrzepisy\(\);/);
+  const rp = wytnij('function przepisyRysuj()', 'function przepisyBiblioteka()');
+  assert.match(rp, /!_przepisyGotowe \|\| !_libGotowe\) return/, 'do końca wczytywania obu źródeł stoi szkielet'); assert.match(rp, /sek\.classList\.remove\('przepisy-szkielet'\)/);
+  assert.match(wytnij('async function zaladujPrzepisyReczne', 'function przepisPoId'), /finally \{ _przepisyGotowe = true; if \(typeof przepisyRysuj === 'function'\)/);
   assert.doesNotMatch(wytnij('async function zaladujPrzepisyReczne', 'function przepisPoId'), /style\.display = 'none';\n  try/, 'ładowanie nie chowa sekcji na starcie (to był skok)');
 });
 

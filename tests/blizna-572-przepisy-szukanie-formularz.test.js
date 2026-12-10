@@ -15,6 +15,6 @@ test('(1) formularz: treść przewijana nad przyciskami, etykiety czasu i porcji
   const f = wytnij('<div id="przepis-form"', '<div id="profile-modal"');
   assert.ok(f.indexOf('class="przepis-tresc"') < f.indexOf('id="pf2-plik"') && f.indexOf('id="pf2-plik"') < f.indexOf('class="btn-row"'), 'pole zdjęcia w przewijanej treści, nad przyciskami');
   assert.ok(f.indexOf('id="pf2-publ"') < f.indexOf('class="btn-row"'));
-  assert.ok(NUT.indexOf('id="przepisy-szukaj"') > NUT.indexOf('id="paliwo-przepisy"') && NUT.indexOf('id="przepisy-szukaj"') < NUT.indexOf('id="dz-zwij"'));
-  assert.match(NUT, /placeholder="Wpisz danie albo składniki"/); assert.match(NUT, /<span class="przepisy-znacznik">od trenerów<\/span><\/button>/);
+  assert.ok(NUT.indexOf('id="przepisy-szukaj"') > NUT.indexOf('id="paliwo-karta"') && NUT.indexOf('id="przepisy-szukaj"') < NUT.indexOf('id="dz-zwij"'));
+  assert.match(NUT, /placeholder="Wpisz danie albo składniki"/);
 });

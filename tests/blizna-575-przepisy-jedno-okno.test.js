@@ -1,5 +1,5 @@
 /* BLIZNA 575 (10.12.2026): Jedzenie, sekcja Przepisy jako jedno okno.
-   1) puste pole: 3 podpowiedzi do dnia + cała biblioteka (ręczne „od trenerów” + wygenerowane), po 10, „Pokaż więcej” dociąga kolejne 10;
+   1) (od 576 układ strony głównej sekcji: test blizna-576)
    2) wpisana fraza: oba źródła na jednej liście, filtr po 250 ms, SZUKAJ od razu; brak wyników: zdanie z frazą przez textContent i „Wygeneruj przepis”;
    3) wygenerowany przepis: od razu na liście, otwarty w tym samym arkuszu co przepis z listy; zamknięcie nie rusza listy ani frazy;
    4) stary widok biblioteki usunięty, link ?przepis= prowadzi do sekcji i otwiera przepis (nieznany id: sama sekcja);
@@ -16,7 +16,7 @@ const wytnij = (od, doPrzed) => { const i = NUT.indexOf(od), j = NUT.indexOf(doP
 
 function strona({ reczne = [], biblioteka = [], kategoria = 'dlugi', pora = 'lunch', szukaj = '', moderator = false } = {}) {
   const el = {}, zegar = [];
-  const nowy = (id) => ({ id, value: '', innerHTML: '', textContent: '', style: {}, children: [], classList: { dodane: new Set(), add(x) { this.dodane.add(x); }, remove(x) { this.dodane.delete(x); }, contains(x) { return this.dodane.has(x); } }, appendChild(c) { this.children.push(c); }, scrollIntoView() { this.przewiniete = true; } });
+  const nowy = (id) => ({ id, value: '', innerHTML: '', textContent: '', style: {}, children: [], classList: { dodane: new Set(), add(x) { this.dodane.add(x); }, remove(x) { this.dodane.delete(x); }, contains(x) { return this.dodane.has(x); } }, appendChild(c) { this.children.push(c); }, removeAttribute() {}, insertAdjacentHTML(_, h) { this.innerHTML += h; }, querySelectorAll() { return []; }, scrollIntoView() { this.przewiniete = true; } });
   const get = (id) => el[id] || (el[id] = nowy(id));
   const ctx = vm.createContext({ console, Promise, Array, Object, Number, String, JSON, Set, Math, URLSearchParams, escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) });
   ctx.window = ctx; ctx.addEventListener = () => {};
@@ -29,7 +29,7 @@ function strona({ reczne = [], biblioteka = [], kategoria = 'dlugi', pora = 'lun
   ctx._athleteId = 'a-1'; ctx.guessMealType = () => pora; ctx.MEAL_KEY2RECIPEPL = { breakfast: 'śniadanie', lunch: 'obiad', dinner: 'obiad', snack: 'przekąska', evening: 'kolacja' };
   ctx._recipeCardHtml = (r) => '<karta>' + r.title + '</karta>'; ctx.proposeMeal = (b) => { ctx.__generuj = b; };
   ctx.otworzPrzepis = (id) => { ctx.__reczny = id; };
-  const kod = 'let _przepisy = ' + JSON.stringify(reczne) + '; let _przepisyModerator = ' + moderator + '; let _paliwoKategoria = ' + JSON.stringify(kategoria) + '; function przepisPoId(id) { return _przepisy.find(r => String(r.id) === String(id)) || null; }\n' +
+  const kod = 'let _przepisy = ' + JSON.stringify(reczne) + '; let _przepisyGotowe = true; let _przepisyAutorzy = {}; function przepisAdresZdjecia() { return Promise.resolve(null); } let _przepisyModerator = ' + moderator + '; let _paliwoKategoria = ' + JSON.stringify(kategoria) + '; function przepisPoId(id) { return _przepisy.find(r => String(r.id) === String(id)) || null; }\n' +
     wytnij('function przepisPaliwoMod()', 'function tekstPorcji') + wytnij('// ── 📚 Przepisy: jedno okno', '/* Pasek Szukaj/Skanuj/Zdjęcie') + '\nthis.f = { przepisyRysuj, przepisySzukajWpis, przepisySzukajWyslij, przepisyWiecej, _renderRecipeCard, _przepisZAdresu, pokazPrzepisKarta, _libDane, przepisyPokazZBiblioteki, dane: () => _libRecipes };';
   vm.runInContext(kod, ctx);
   return { f: ctx.f, el: get, zapytania, ctx, zegar, uplyw: async () => { for (const z of zegar.splice(0)) if (!z.anulowany) await z.f(); } };
@@ -37,18 +37,6 @@ function strona({ reczne = [], biblioteka = [], kategoria = 'dlugi', pora = 'lun
 const BIB = (n) => Array.from({ length: n }, (_, i) => ({ id: 'b' + i, title: 'Przepis ' + i, emoji: '🍽️', kcal: 300 + i, tags: i % 2 ? ['obiad', 'wysokowęglowe'] : ['śniadanie'], ingredients: [{ item: 'x' + i }] }));
 const REC = [{ id: 'r1', tytul: 'Pizza domowa', skladniki: ['mąka', 'ser'], pory: ['dzien_przed_startem'], opublikowany: true, czas_min: 40 }, { id: 'r2', tytul: 'Zupa', skladniki: ['marchew'], pory: ['dzien_odpoczynku'], opublikowany: true }, { id: 'r3', tytul: 'Szkic pizzy', skladniki: ['mąka'], pory: [], opublikowany: false }];
 const wiersze = (h) => (h.match(/class="przepisy-wyn-rz"/g) || []).length;
-
-test('(1) puste pole: 3 podpowiedzi, pod nimi cała biblioteka po 10; „Pokaż więcej” dociąga kolejne 10; szkice tylko dla moderatora', async () => {
-  const s = strona({ reczne: REC, biblioteka: BIB(25), kategoria: 'przed-startem' });
-  await s.f._libDane(); s.f.przepisyRysuj();
-  let h = s.el('przepisy-wyniki').innerHTML;
-  assert.match(h, /Na dziś i o tej porze/); assert.match(h, /Biblioteka przepisów: 27/, '2 ręczne opublikowane + 25 z biblioteki (szkic ukryty)');
-  assert.equal(wiersze(h), 3 + 10, '3 podpowiedzi + pierwsze 10'); assert.match(h, /Pokaż więcej/); assert.doesNotMatch(h, /Szkic pizzy/);
-  assert.ok(h.indexOf('Pizza domowa') < h.indexOf('Przepis 0'), 'ręczne na górze listy'); assert.match(h, /od trenerów/);
-  s.f.przepisyWiecej(); assert.equal(wiersze(s.el('przepisy-wyniki').innerHTML), 3 + 20);
-  s.f.przepisyWiecej(); h = s.el('przepisy-wyniki').innerHTML; assert.equal(wiersze(h), 3 + 27); assert.doesNotMatch(h, /Pokaż więcej/);
-  const m = strona({ reczne: REC, biblioteka: [], moderator: true }); await m.f._libDane(); m.f.przepisyRysuj(); assert.match(m.el('przepisy-wyniki').innerHTML, /Szkic pizzy/);
-});
 
 test('(2) fraza: filtr po 250 ms na jednej liście z obu źródeł; SZUKAJ od razu; biblioteka pobrana raz', async () => {
   const bib = BIB(3).concat([{ id: 'p1', title: 'Pizza z patelni', tags: ['obiad'], ingredients: [{ item: 'mąka' }], kcal: 600, emoji: '🍕' }]);
@@ -68,8 +56,9 @@ test('(2b) brak wyników: zdanie z frazą wstawioną przez textContent (bez HTML
   s.el('fridge-input').value = '<img src=x onerror=1> kotlet'; await s.f.przepisySzukajWyslij();
   const w = s.el('przepisy-wyniki');
   assert.equal(w.innerHTML, '', 'nic nie wstawione jako HTML');
-  assert.equal(w.children[0].textContent, 'Nie mamy jeszcze przepisu na: <img src=x onerror=1> kotlet. Wygeneruj go, trafi do biblioteki dla wszystkich.');
-  assert.equal(w.children[1].textContent, 'Wygeneruj przepis'); w.children[1].onclick(); assert.equal(s.ctx.__generuj, w.children[1], 'woła proposeMeal (generate-recipe bez zmian)');
+  const zd = w.children.find((c) => c.className === 'przepisy-wyn-pusto'), pr = w.children.find((c) => c.type === 'button');
+  assert.equal(zd.textContent, 'Nie mamy jeszcze przepisu na: <img src=x onerror=1> kotlet. Wygeneruj go, trafi do biblioteki dla wszystkich.');
+  assert.equal(pr.textContent, 'Wygeneruj przepis'); pr.onclick(); assert.equal(s.ctx.__generuj, pr, 'woła proposeMeal (generate-recipe bez zmian)');
 });
 
 test('(3) wygenerowany przepis: na liście od razu i otwarty w arkuszu jak przepis z listy; zamknięcie zostawia listę i frazę; błąd to komunikat nad listą', async () => {

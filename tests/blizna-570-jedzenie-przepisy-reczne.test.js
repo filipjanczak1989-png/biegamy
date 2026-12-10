@@ -153,31 +153,21 @@ function ekran(opcje = {}) {
     escapeHtml: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     safeUrlAttr: (u) => (/^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(u) ? u : ''), showToast: (t) => toasty.push(t), confirm: () => potwierdzenie });
   ctx.window = ctx; vm.runInContext(MODUL, ctx);
-  vm.runInContext(wytnij(NUT, 'const PRZEPISY_KOLUMNY', 'function goToToday') + '\nthis.f = { rysujPrzepisy, zaladujPrzepisyReczne, otworzPrzepis, zamknijPrzepis, otworzFormularzPrzepisu, zapiszPrzepis, usunPrzepis, przepisWybierzZdjecie, przepisUsunZdjecie, przepisDodajPozycje, przepisZbierzFormularz, tekstPorcji, stan: () => ({ przepisy: _przepisy, moderator: _przepisyModerator, formId: _przepisFormId, zdj: _przepisFormZdjecie }), ustaw: (k, m) => { _paliwoKategoria = k; if (m !== undefined) _przepisyModerator = m; } };', ctx);
+  vm.runInContext(wytnij(NUT, 'const PRZEPISY_KOLUMNY', 'function goToToday') + '\nthis.f = { zaladujPrzepisyReczne, otworzPrzepis, zamknijPrzepis, otworzFormularzPrzepisu, zapiszPrzepis, usunPrzepis, przepisWybierzZdjecie, przepisUsunZdjecie, przepisDodajPozycje, przepisZbierzFormularz, tekstPorcji, stan: () => ({ kat: _paliwoKategoria, autorzy: _przepisyAutorzy, gotowe: _przepisyGotowe, przepisy: _przepisy, moderator: _przepisyModerator, formId: _przepisFormId, zdj: _przepisFormZdjecie }), ustaw: (k, m) => { _paliwoKategoria = k; if (m !== undefined) _przepisyModerator = m; } };', ctx);
   return { f: ctx.f, ctx, sb, el: pobierz, listy, toasty, potwierdz: (v) => { potwierdzenie = v; } };
 }
 const R = (id, tytul, extra) => Object.assign({ id, tytul, czas_min: null, porcje: null, pory: [], skladniki: ['a'], kroki: ['b'], opublikowany: true, autor_id: 'a1', zdjecie_sciezka: null }, extra || {});
 
-test('(6) karty: nagłówek „Przepisy” bez imienia, pasujące do dnia pierwsze, autor małym drukiem (samo imię), szkice i przycisk dodawania tylko dla moderatora', async () => {
-  const lista = [R('r1', 'Zupa', { pory: ['na_co_dzien'] }), R('r2', 'Ryż <i>z kurczakiem</i>', { pory: ['po_dlugim_biegu'], czas_min: 30 }), R('r3', 'Banan', { pory: ['przed_treningiem'] }), R('r4', 'Szkic', { opublikowany: false })];
+test('(6) wczytanie: moderator z funkcji bazy, imiona autorów (samo imię), błędy tabeli i sieci nie rzucają; widok list w teście 576', async () => {
+  const lista = [R('r1', 'Zupa', { pory: ['na_co_dzien'] }), R('r2', 'Ryż', { pory: ['po_dlugim_biegu'], czas_min: 30 }), R('r4', 'Szkic', { opublikowany: false })];
   const s = ekran({ przepisy: lista, moderator: false, autorzy: [{ id: 'a1', full_name: 'Anna Kowalska' }] });
-  s.f.ustaw('dlugi'); await s.f.zaladujPrzepisyReczne();
-  const h = s.el('paliwo-przepisy').innerHTML;
-  assert.equal(s.el('paliwo-przepisy').style.display, ''); assert.match(h, /<div class="paliwo-nazwa">Przepisy<\/div>/); assert.doesNotMatch(h, /Filip|Kasi/);
-  assert.deepEqual([...h.matchAll(/class="paliwo-przepis-t">([^<]*)</g)].map((m) => m[1]), ['Ryż &lt;i&gt;z kurczakiem&lt;/i&gt;', 'Banan', 'Zupa', 'Szkic'], 'dzień długi: po długim biegu i przed treningiem pierwsze, reszta za nimi');
-  assert.match(h, /<div class="paliwo-przepis-a">Anna<\/div>/); assert.doesNotMatch(h, /Kowalska/); assert.doesNotMatch(h, /<i>/); assert.match(h, /30 min/);
-  assert.doesNotMatch(h, /przepis-dodaj/, 'zwykły użytkownik: bez przycisku dodawania'); assert.match(h, /data-id="r2" onclick="otworzPrzepis\(this\.dataset\.id\)"/);
+  await s.f.zaladujPrzepisyReczne();
+  const st = s.f.stan(); assert.equal(st.przepisy.length, 3); assert.equal(st.moderator, false); assert.equal(st.gotowe, true); assert.deepEqual(plain(st.autorzy), { a1: 'Anna' }, 'tylko imię');
   assert.ok(s.sb.wywolania.some((w) => w[0] === 'rpc' && w[1] === 'przepisy_czy_moderator'), 'moderator rozpoznany przez funkcję bazy');
-  const mod = ekran({ przepisy: lista, moderator: true }); mod.f.ustaw('wolny'); await mod.f.zaladujPrzepisyReczne();
-  const hm = mod.el('paliwo-przepisy').innerHTML;
-  assert.match(hm, /przepis-dodaj" onclick="otworzFormularzPrzepisu\(null\)">\+ Dodaj przepis/); assert.match(hm, /przepis-szkic">Szkic/); assert.equal((hm.match(/przepis-szkic/g) || []).length, 1, 'tylko szkic ma znacznik');
-  assert.doesNotMatch(hm, /paliwo-przepis-a/, 'bez imion, gdy nie dało się ich odczytać');
-  const brak = ekran({ przepisy: [], moderator: false }); await brak.f.zaladujPrzepisyReczne(); assert.equal(brak.el('paliwo-przepisy').style.display, 'none');
-  const modPusty = ekran({ przepisy: [], moderator: true }); await modPusty.f.zaladujPrzepisyReczne(); assert.equal(modPusty.el('paliwo-przepisy').style.display, ''); assert.match(modPusty.el('paliwo-przepisy').innerHTML, /Dodaj przepis/); assert.doesNotMatch(modPusty.el('paliwo-przepisy').innerHTML, /paliwo-przepis"/);
-  const bladTabeli = ekran({ bladLista: { code: 'PGRST205', message: 'x' }, moderator: false }); await bladTabeli.f.zaladujPrzepisyReczne(); assert.equal(bladTabeli.el('paliwo-przepisy').style.display, 'none'); assert.equal(bladTabeli.el('paliwo-przepisy').innerHTML, '');
-  const sieć = ekran({}); sieć.ctx.sb.from = () => { throw new Error('sieć'); }; await sieć.f.zaladujPrzepisyReczne(); assert.equal(sieć.el('paliwo-przepisy').style.display, 'none');
-  s.f.ustaw('przed-startem'); s.f.rysujPrzepisy(); assert.deepEqual([...s.el('paliwo-przepisy').innerHTML.matchAll(/class="paliwo-przepis-t">([^<]*)</g)].map((m) => m[1])[0], 'Zupa', 'inna kategoria: ta sama lista bez przestawiania');
-  s.f.ustaw(null); s.f.rysujPrzepisy(); assert.match(s.el('paliwo-przepisy').innerHTML, /Zupa/);
+  const mod = ekran({ przepisy: lista, moderator: true }); await mod.f.zaladujPrzepisyReczne(); assert.equal(mod.f.stan().moderator, true); assert.deepEqual(plain(mod.f.stan().autorzy), {}, 'bez imion, gdy nie dało się ich odczytać');
+  const brak = ekran({ przepisy: [], moderator: false }); await brak.f.zaladujPrzepisyReczne(); assert.equal(brak.f.stan().przepisy.length, 0); assert.equal(brak.f.stan().gotowe, true);
+  const bladTabeli = ekran({ bladLista: { code: 'PGRST205', message: 'x' }, moderator: false }); await bladTabeli.f.zaladujPrzepisyReczne(); assert.equal(bladTabeli.f.stan().przepisy.length, 0);
+  const sieć = ekran({}); sieć.ctx.sb.from = () => { throw new Error('sieć'); }; await sieć.f.zaladujPrzepisyReczne(); assert.equal(sieć.f.stan().gotowe, true);
   assert.equal(s.f.tekstPorcji(1), '1 porcja'); assert.equal(s.f.tekstPorcji(3), '3 porcje'); assert.equal(s.f.tekstPorcji(5), '5 porcji'); assert.equal(s.f.tekstPorcji(12), '12 porcji'); assert.equal(s.f.tekstPorcji(22), '22 porcje');
 });
 
@@ -277,8 +267,8 @@ test('(10) kształt strony: dwa modale z polami i limitami przy polach, przycisk
   assert.match(NUT, /\.przepis-pora input \{[^}]*appearance: auto;[^}]*accent-color/, 'pola wyboru pór widać (ogólny styl pól je wygasza)');
   assert.match(widok, /<div class="field-row" style="align-items:end;">\s*<div class="field"><label class="field-label" for="pf2-czas">/, 'czas i porcje w jednej linii mimo różnej długości etykiet');
   assert.match(kod, /pole\.maxLength = M\.LIMITY\.skladnikZnakow/); assert.match(kod, /pole\.maxLength = M\.LIMITY\.krokZnakow/);
-  assert.equal((NUT.match(/otworzFormularzPrzepisu\(null\)/g) || []).length, 1, 'jedyny przycisk dodawania'); assert.ok(kod.includes("'<button type=\"button\" class=\"przepis-dodaj\" onclick=\"otworzFormularzPrzepisu(null)\">+ Dodaj przepis</button>' : ''"));
-  assert.ok(kod.includes('const dodaj = _przepisyModerator ?'), 'przycisk tylko dla moderatora'); assert.ok(kod.includes("sb.rpc('przepisy_czy_moderator')") && kod.includes('mod.data === true'));
+  assert.equal((NUT.match(/otworzFormularzPrzepisu\(null\)/g) || []).length, 1, 'jedyny przycisk dodawania'); assert.ok(NUT.includes("'<button type=\"button\" class=\"przepis-dodaj bib-dodaj\" onclick=\"otworzFormularzPrzepisu(null)\">+ Dodaj przepis</button>' : ''"));
+  assert.ok(NUT.includes('const dodaj = _przepisyModerator ?'), 'przycisk tylko dla moderatora'); assert.ok(kod.includes("sb.rpc('przepisy_czy_moderator')") && kod.includes('mod.data === true'));
   assert.ok(kod.includes("if (!_przepisyModerator) return;") && kod.includes('if (_przepisZapis || !_przepisyModerator) return;'), 'formularz i zapis też zamknięte dla niemoderatora');
   assert.doesNotMatch(widok + kod, /kcal|kalori|białk|węglowodan|tłuszcz|makroskładn|protein|carbs|\bfat_g/i, 'przepisy bez kalorii i makro');
   assert.doesNotMatch(kod, /innerHTML\s*=\s*[^;]*\br\.(tytul|opis)\b(?![^;]*escapeHtml)/, 'tytuł i opis tylko przez escapeHtml'); assert.ok(kod.includes('safeUrlAttr(r.data.signedUrl)'), 'adres zdjęcia przez safeUrlAttr');
@@ -296,14 +286,14 @@ test('(11) przewodowanie: karta „Paliwo na dziś” ustawia kategorię dnia, w
   const ctx = s.ctx; ctx._paliwoPlan = null; ctx.isViewingToday = () => dzisiaj; ctx.document.getElementById = ((stare) => (id) => dom[id] || stare(id))(ctx.document.getElementById);
   vm.runInContext(wytnij(NUT, 'let _paliwoPlan', 'async function zaladujPaliwo') + '\nthis.odswiez = odswiezPaliwo; this.ustawPlan = (p) => { _paliwoPlan = p; _paliwoPlanProba = true; };', ctx);
   await s.f.zaladujPrzepisyReczne();
-  const kolej = () => [...s.el('paliwo-przepisy').innerHTML.matchAll(/class="paliwo-przepis-t">([^<]*)</g)].map((m) => m[1]);
-  assert.deepEqual(kolej(), ['Zupa', 'Ryż'], 'plan nieznany: kolejność z bazy');
+  const kat = () => s.f.stan().kat;
+  assert.equal(kat(), null, 'plan nieznany: bez kategorii (kolejność z bazy)');
   ctx.ustawPlan({ treningi: [{ date: DZIS, type: 'Wybieganie', status: 'planned' }], starty: [] }); const dataDzis = new Date().toLocaleDateString('en-CA');
   ctx.ustawPlan({ treningi: [{ date: dataDzis, type: 'Wybieganie', status: 'planned' }], starty: [] }); ctx.odswiez();
-  assert.deepEqual(kolej(), ['Ryż', 'Zupa'], 'dzień długi: przepis na po długim biegu idzie pierwszy'); assert.match(dom['paliwo-karta'].innerHTML, /data-kategoria="dlugi"/);
-  ctx.ustawPlan({ treningi: [{ date: dataDzis, type: 'Odpoczynek', status: 'planned' }], starty: [] }); ctx.odswiez(); assert.deepEqual(kolej(), ['Zupa', 'Ryż'], 'dzień wolny: na co dzień pierwsze');
+  assert.equal(kat(), 'dlugi', 'dzień długi: kategoria dnia z karty Paliwa'); assert.match(dom['paliwo-karta'].innerHTML, /data-kategoria="dlugi"/);
+  ctx.ustawPlan({ treningi: [{ date: dataDzis, type: 'Odpoczynek', status: 'planned' }], starty: [] }); ctx.odswiez(); assert.equal(kat(), 'wolny', 'dzień wolny');
   ctx.ustawPlan({ treningi: [{ date: dataDzis, type: 'Wybieganie', status: 'planned' }], starty: [] }); ctx.odswiez(); dzisiaj = false; ctx.odswiez();
-  assert.deepEqual(kolej(), ['Zupa', 'Ryż'], 'oglądany inny dzień: bez układania według dzisiejszego planu'); assert.equal(dom['paliwo-karta'].style.display, 'none');
+  assert.equal(kat(), null, 'oglądany inny dzień: bez układania według dzisiejszego planu'); assert.equal(dom['paliwo-karta'].style.display, 'none');
 });
 
 /* ═════ 570b: bez cytatu dnia i oceny dni, profil odżywczy, neutralne teksty ═════ */

@@ -77,7 +77,7 @@ test('(4) „Zaproponuj posiłek”, „Biblioteka przepisów” i „Często ja
   for (const w of ['class="fridge-row', 'id="przepisy-wyniki"', 'id="quick-add-wrap"']) {
     assert.ok(!dz.includes(w), 'nie w dzienniku: ' + w);
   }
-  for (const w of ['class="fridge-row', 'id="przepisy-wyniki"']) { const x = NUT.indexOf(w); assert.ok(x > NUT.indexOf('id="paliwo-przepisy"') && x < NUT.indexOf('id="dz-zwij"'), 'nad dziennikiem, pod kartą Paliwa i przepisami: ' + w); }
+  for (const w of ['class="fridge-row', 'id="przepisy-wyniki"']) { const x = NUT.indexOf(w); assert.ok(x > NUT.indexOf('id="paliwo-karta"') && x < NUT.indexOf('id="dz-zwij"'), 'nad dziennikiem, pod kartą Paliwa i przepisami: ' + w); }
   { const x = NUT.indexOf('id="quick-add-wrap"'); assert.ok(x > doo && x < NUT.indexOf('id="zgoda-trenera"'), 'Często jadane pod dziennikiem, nad wierszem trenera'); }
   assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
 });

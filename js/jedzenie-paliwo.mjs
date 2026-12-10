@@ -217,9 +217,57 @@
     return dalej();
   }
 
+  // ── GRUPY PRZEPISÓW I GRAFIKI (blizna-576) ──
+  // Grafiki: assets/ui/jedzenie/. Karta Paliwa: paliwo-<kategoria>.webp (wybory z planszy: lekki B, jakości A, długi A, przed startem B, start C, wolny B, brak planu A).
+  // Grupy: assets/ui/jedzenie/grupa-<klucz>.webp (pliki dorabia okno 2; do czasu ich powstania kafel ma tło w kolorach marki).
+  var KATALOG_GRAFIK = "assets/ui/jedzenie/";
+  var GRAFIKI = { naglowek: "naglowek.webp", pustaSekcja: "pusta-sekcja.webp" };
+  function grafikaPaliwa(kategoria) {
+    return TEKSTY[kategoria] ? KATALOG_GRAFIK + "paliwo-" + kategoria + ".webp" : null;
+  }
+  // Grupa = tag z tabeli recipes (tags), pora z przepisy_reczne (pory) albo słowo w tytule i składnikach (rdzenie bez polskich znaków, dopasowanie do początku słowa).
+  // Przepis może być w kilku grupach; bez żadnej: „inne”. Ręczne przepisy trenerów są też zawsze w „od trenerów”.
+  var GRUPY = [
+    { klucz: "sniadania", nazwa: "Śniadania", tagi: ["śniadanie"], slowa: ["sniadan", "owsian", "jajeczn", "omlet", "musli", "granol", "jaglank", "szakszuk", "tost", "platki"] },
+    { klucz: "obiady", nazwa: "Obiady", tagi: ["obiad", "lunch"], slowa: ["obiad", "makaron", "spaghetti", "lazan", "ryz ", "ryzu", "ryzem", "ryzow", "risotto", "kasz", "ziemniak", "kurczak", "indyk", "wolowin", "wieprz", "schab", "kotlet", "pizza", "zup", "gulasz", "leczo", "curry", "pierog", "kluski", "losos", "dorsz", "ryba", "burger", "bigos", "zapiekan"] },
+    { klucz: "kolacje", nazwa: "Kolacje", tagi: ["kolacja"], slowa: ["kolacj", "salatk", "kanapk", "wrap", "tortill", "twarog"] },
+    { klucz: "przekaski", nazwa: "Przekąski", tagi: ["przekąska"], slowa: ["przekask", "baton", "orzech", "smoothie", "koktajl", "hummus", "kulki"] },
+    { klucz: "przed", nazwa: "Przed treningiem", tagi: ["wysokowęglowe", "pre-trening", "przed-treningiem", "przed biegiem"], pory: ["przed_treningiem", "dzien_przed_startem"], slowa: ["przed treningiem", "przed biegiem", "przed startem"] },
+    { klucz: "po", nazwa: "Po treningu", tagi: ["wysokobiałkowe"], pory: ["po_treningu", "po_dlugim_biegu"], slowa: ["po treningu", "po biegu", "regenerac", "bialkow"] },
+    { klucz: "slodkie", nazwa: "Słodkie", tagi: ["słodkie"], slowa: ["slodk", "ciast", "ciastk", "deser", "czekolad", "miod", "nalesnik", "placek", "brownie", "muffin", "szarlot", "lody", "budyn", "kisiel", "sernik", "babk", "rogal", "dzem", "pancake", "wafl"] },
+    { klucz: "trenerzy", nazwa: "Od trenerów", reczne: true }
+  ];
+  var GRUPA_INNE = { klucz: "inne", nazwa: "Inne" };
+  function bezZnakow(s) { return String(s == null ? "" : s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function poczatkiSlow(s) { return " " + bezZnakow(s).replace(/[^a-z0-9]+/g, " ") + " "; }
+  // zrodlo: "reczny" (przepisy_reczne: tytul, skladniki[], pory[]) albo "biblioteka" (recipes: title, ingredients[{item}], tags[]) → tablica kluczy grup
+  function grupyPrzepisu(przepis, zrodlo) {
+    var reczny = zrodlo === "reczny", p = przepis || {};
+    var tytul = reczny ? p.tytul : p.title;
+    var skl = (reczny ? p.skladniki : p.ingredients) || [];
+    var tagi = reczny ? [] : (Array.isArray(p.tags) ? p.tags : []);
+    var pory = reczny && Array.isArray(p.pory) ? p.pory : [];
+    var tekst = poczatkiSlow([tytul].concat(Array.isArray(skl) ? skl.map(function (x) { return x && typeof x === "object" ? x.item : x; }) : []).join(" "));
+    var wynik = [];
+    GRUPY.forEach(function (gr) {
+      var trafia = (gr.reczne && reczny)
+        || (gr.tagi || []).some(function (x) { return tagi.indexOf(x) >= 0; })
+        || (gr.pory || []).some(function (x) { return pory.indexOf(x) >= 0; })
+        || (gr.slowa || []).some(function (w) { return tekst.indexOf(" " + w) >= 0; });
+      if (trafia) wynik.push(gr.klucz);
+    });
+    return wynik.length ? wynik : [GRUPA_INNE.klucz];
+  }
+  function nazwaGrupy(klucz) {
+    var wszystkie = GRUPY.concat([GRUPA_INNE]);
+    for (var i = 0; i < wszystkie.length; i++) if (wszystkie[i].klucz === klucz) return wszystkie[i].nazwa;
+    return "";
+  }
+
   g.BM_JEDZENIE_PALIWO = {
     KATEGORIE: KATEGORIE, TEKSTY: TEKSTY, MOMENTY: MOMENTY, STOPKA: STOPKA, kategoriaTypu: kategoriaTypu, kategoria: kategoria, paliwo: paliwo,
     PORY: PORY, PORY_DNIA: PORY_DNIA, LIMITY: LIMITY, DRABINA: DRABINA, przepisPasuje: przepisPasuje, uporzadkujPrzepisy: uporzadkujPrzepisy,
-    sprawdzFormularz: sprawdzFormularz, zdanieBledu: zdanieBledu, nazwaZdjecia: nazwaZdjecia, zmniejszDoLimitu: zmniejszDoLimitu
+    sprawdzFormularz: sprawdzFormularz, zdanieBledu: zdanieBledu, nazwaZdjecia: nazwaZdjecia, zmniejszDoLimitu: zmniejszDoLimitu,
+    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, grafikaPaliwa: grafikaPaliwa, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy
   };
 })(globalThis);

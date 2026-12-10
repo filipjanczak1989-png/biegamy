@@ -161,14 +161,11 @@ test('(4) karta na ekranie: dzień długi z planu, cel startowy jutro, plan niez
   inny.ctx._viewDate = DZIS; inny.f.odswiezPaliwo(); assert.match(inny.el('paliwo-karta').innerHTML, /jakosci/, 'po powrocie na dziś karta wraca');
 });
 
-test('(5) przepisy Filipa: ukryte bez tabeli, bez błędu i gdy nic nie opublikowano; pokazane, gdy są opublikowane', async () => {
+test('(5) przepisy ręczne (od 576 w sekcji Przepisy): ładowanie nie rzuca przy braku tabeli, pustej liście ani błędzie sieci; filtr opublikowanych robi baza', async () => {
   const brakTabeli = strona({ bladPrzepisow: { code: 'PGRST205', message: 'relation does not exist' } }); await brakTabeli.f.zaladujPrzepisyReczne();
-  assert.equal(brakTabeli.el('paliwo-przepisy').style.display, 'none'); assert.equal(brakTabeli.el('paliwo-przepisy').innerHTML, '');
-  const pusta = strona({ przepisy: [] }); await pusta.f.zaladujPrzepisyReczne(); assert.equal(pusta.el('paliwo-przepisy').style.display, 'none');
-  const wyjatek = strona({}); wyjatek.ctx.sb.from = () => { throw new Error('sieć'); }; await wyjatek.f.zaladujPrzepisyReczne(); assert.equal(wyjatek.el('paliwo-przepisy').style.display, 'none');
-  const jest = strona({ przepisy: [{ id: 'r1', tytul: 'Makaron <b>z pesto</b>', czas_min: 25, opublikowany: true }, { id: 'r2', tytul: 'Owsianka', czas_min: null, opublikowany: true }] }); await jest.f.zaladujPrzepisyReczne();
-  assert.equal(jest.el('paliwo-przepisy').style.display, ''); const h = jest.el('paliwo-przepisy').innerHTML;
-  assert.match(h, />Przepisy</); assert.doesNotMatch(h, /Filipa/); assert.match(h, /Makaron &lt;b&gt;z pesto&lt;\/b&gt;/); assert.doesNotMatch(h, /<b>/); assert.match(h, /25 min/); assert.equal((h.match(/paliwo-przepis-m/g) || []).length, 1);
+  const pusta = strona({ przepisy: [] }); await pusta.f.zaladujPrzepisyReczne();
+  const wyjatek = strona({}); wyjatek.ctx.sb.from = () => { throw new Error('sieć'); }; await wyjatek.f.zaladujPrzepisyReczne();
+  const jest = strona({ przepisy: [{ id: 'r1', tytul: 'Makaron <b>z pesto</b>', czas_min: 25, opublikowany: true }] }); await jest.f.zaladujPrzepisyReczne();
   assert.deepEqual(plain(jest.pytania.find((p) => p.tab === 'przepisy_reczne').eq), [], 'filtr opublikowanych robi baza (RLS), front nie ufa sobie');   /* 570 */
 });
 
@@ -186,7 +183,7 @@ test('(6) licznik dziennika: polska odmiana, bez kalorii; dziennik zwinięty i p
 
 test('(7) kształt strony: karta, przepisy, zwinięty dziennik, Co widzi trener; dziennik niezmieniony w środku; modal bez wiersza zgód', () => {
   const i = (s) => { const x = NUT.indexOf(s); assert.ok(x >= 0, s); return x; };
-  const kart = i('id="paliwo-karta"'), prz = i('id="paliwo-przepisy"'), dz = i('id="dz-zwij"'), zgo = i('id="zgoda-trenera"'), fridge = i('class="fridge-row '), bib = i('id="przepisy-wyniki"');
+  const kart = i('id="paliwo-karta"'), prz = i('id="przepisy-szukaj"'), dz = i('id="dz-zwij"'), zgo = i('id="zgoda-trenera"'), fridge = i('class="fridge-row '), bib = i('id="przepisy-wyniki"');
   assert.ok(kart < prz && prz < fridge && fridge < bib && bib < dz && dz < zgo, 'kolejność (od 572): karta, przepisy, szukanie i biblioteka przepisów (zawsze widoczne), zwinięty dziennik, trener');
   const dzTresc = NUT.slice(i('id="dz-zwij-tresc"'), i('<!-- blizna-572: Często jadane'));
   for (const id of ['date-bar', 'hero-kcal', 'hero-ring-arc', 'meal-slots', 'meals-list', 'meals-section-title']) assert.ok(dzTresc.includes('id="' + id + '"'), 'wewnątrz dziennika: ' + id);
