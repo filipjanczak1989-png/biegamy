@@ -3079,6 +3079,33 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .bib-dodaj { display:block; width:100%; text-align:left; padding:6px 2px 10px; }
 .bib-gl { display:flex; align-items:center; gap:12px; margin:4px 0 10px; font-size:13px; font-weight:600; color:var(--fg); }
 .bib-wstecz { background:none; border:0; padding:6px 0; color:var(--accent); font:inherit; font-weight:600; cursor:pointer; }
+/* blizna-577: baner dnia (tło w kolorach marki do czasu plików baner-<typ>.webp), zakres dziennika, tydzień na talerzu, ulubione */
+.bm-hero[data-bm-hero="nutrition"] { background: radial-gradient(120% 140% at 100% 0%, rgba(var(--accent-rgb),0.45) 0%, rgba(var(--accent-rgb),0) 60%), linear-gradient(135deg, rgba(60,35,95,0.9) 0%, var(--card) 60%, var(--bg) 100%); }
+.bm-hero[data-baner="dlugi"] { background-image: radial-gradient(120% 140% at 0% 100%, rgba(var(--accent-rgb),0.6) 0%, rgba(var(--accent-rgb),0) 62%), linear-gradient(135deg, rgba(90,45,110,0.9), var(--bg)); }
+.bm-hero[data-baner="jakosci"] { background-image: radial-gradient(120% 140% at 100% 100%, rgba(var(--accent-rgb),0.5) 0%, rgba(var(--accent-rgb),0) 60%), linear-gradient(135deg, rgba(110,40,80,0.85), var(--bg)); }
+.bm-hero[data-baner="start"], .bm-hero[data-baner="przed-startem"] { background-image: radial-gradient(120% 140% at 50% 0%, rgba(var(--accent-rgb),0.62) 0%, rgba(var(--accent-rgb),0) 62%), linear-gradient(135deg, rgba(120,50,60,0.85), var(--bg)); }
+.bm-hero[data-baner="wolny"] { background-image: radial-gradient(120% 140% at 100% 0%, rgba(120,110,200,0.35) 0%, rgba(120,110,200,0) 60%), linear-gradient(135deg, rgba(45,40,80,0.9), var(--bg)); }
+.bm-hero.z-baner .bm-hero-grafika { display: none; }
+.dz-zakres { display: flex; gap: 6px; margin-bottom: 12px; }
+.dz-zakres-btn { flex: 1; padding: 8px 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.dz-zakres-btn.active { color: var(--accent); border-color: rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.1); }
+.tyd-wstep { margin: 2px 2px 12px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.tyd-szkielet { min-height: 420px; }
+.tyd-dzien { margin-bottom: 8px; background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.tyd-rz { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; cursor: pointer; }
+.tyd-emblemat { flex: 0 0 40px; width: 40px; height: 40px; object-fit: contain; }
+.tyd-tekst { flex: 1; min-width: 0; display: block; }
+.tyd-nazwa { display: block; font-size: 14px; font-weight: 700; text-transform: capitalize; }
+.tyd-dzis { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-left: 4px; }
+.tyd-zdanie { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: var(--fg2); }
+.tyd-etyk { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tyd-rz[aria-expanded="true"] .zw-str { transform: rotate(180deg); }
+.tyd-szczegol { padding: 4px 14px 12px; border-top: 1px solid var(--border); }
+.tyd-szczegol .paliwo-nazwa { margin: 10px 0 6px; }
+.tyd-podsum { margin: 14px 2px 6px; font-size: 13px; line-height: 1.5; }
+.tyd-podsum-gl { font-weight: 700; color: var(--fg); }
+.tyd-zakupy { margin-top: 4px; color: var(--fg2); }
+.ulub-pusto { padding: 18px 0 8px; text-align: center; }
 .pusta-grafika { display:block; width:58%; max-width:220px; margin:10px auto 0; }
 .gr-sniadania, .gr-obiady, .gr-kolacje, .gr-przekaski, .gr-przed, .gr-po, .gr-slodkie, .gr-trenerzy, .gr-inne, .gr-biblioteka { background-color:#1b1620; background-size:cover; background-position:center; background-repeat:no-repeat; }
 .gr-sniadania { background-image:url(assets/ui/jedzenie/grupa-sniadania.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.50), rgba(70,45,100,0.55)); }
@@ -3147,7 +3174,9 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
 <div class="content">
 <!-- HERO WIDOKU (komponent bm-hero: CSS w theme.css, obraz z BANERY w sb.js; zastępuje NAGLOWEK-T3) -->
-<section class="bm-hero" data-bm-hero="nutrition">
+<section class="bm-hero z-obrazem" data-bm-hero="nutrition" data-baner="brak-planu" id="jedz-hero">
+  <!-- blizna-577: baner dnia z karty Paliwa (assets/ui/jedzenie/baner-<typ>.webp, pliki dorabia okno 2); własny .bm-hero-img wyłącza zdjęcie parku ze wspólnego skryptu, do czasu plików tło w kolorach marki -->
+  <img class="bm-hero-img" id="jedz-baner" alt="" decoding="async">
   <div class="bm-hero-tresc">
     <h1 class="bm-hero-tytul">Paliwo na <span>trening</span></h1>
     <p class="bm-hero-opis">Co zjeść przed treningiem, w trakcie i po.</p>
@@ -3163,11 +3192,11 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <button class="btn-primary" onclick="openProfileModal()">Skonfiguruj</button>
   </div>
 
-  <!-- TABS — Dzisiaj / Tydzień / Historia -->
+  <!-- TABS — Dzisiaj / Tydzień / Ulubione (od 577; historia dziennika w zwiniętym Dzienniku posiłków) -->
   <div class="tabs">
     <button class="tab active" id="tab-today" onclick="switchTab('today')">Dzisiaj</button>
     <button class="tab" id="tab-week" onclick="switchTab('week')">Tydzień</button>
-    <button class="tab" id="tab-history" onclick="switchTab('history')">Historia</button>
+    <button class="tab" id="tab-ulubione" onclick="switchTab('ulubione')">Ulubione</button>
   </div>
 
   <!-- VIEW: TODAY -->
@@ -3212,6 +3241,13 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       <span class="zw-str" aria-hidden="true">▾</span>
     </button>
     <div class="zw-tresc" id="dz-zwij-tresc" hidden>
+  <!-- blizna-577: historia dziennika (wykresy tygodnia i 30 dni) przeniesiona tu z zakładek -->
+  <div class="dz-zakres" role="group" aria-label="Zakres dziennika">
+    <button type="button" class="dz-zakres-btn active" id="dz-zakres-dzien" aria-pressed="true" onclick="dziennikZakres('dzien')">Dzień</button>
+    <button type="button" class="dz-zakres-btn" id="dz-zakres-wykresy" aria-pressed="false" onclick="dziennikZakres('wykresy')">Wykresy</button>
+    <button type="button" class="dz-zakres-btn" id="dz-zakres-historia" aria-pressed="false" onclick="dziennikZakres('historia')">Historia 30 dni</button>
+  </div>
+  <div id="dz-sw-dzien">
   <!-- DATE BAR — 7 dni z aktywnym kółkiem (jak fitatu) -->
   <div class="date-bar" id="date-bar">
     <button class="date-nav-btn" onclick="shiftDateWeek(-1)" title="Poprzedni tydzień">‹</button>
@@ -3310,44 +3346,9 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   </div>
   <!-- Legacy meal-list ukryta (zachowany dla quick search innych view) -->
   <div id="meals-list" style="display:none;"></div>
-
-
-    </div>
-  </div>
-
-  <!-- blizna-572: Często jadane pod zwiniętym dziennikiem; sekcja Przepisy stoi wyżej, pod kartą Paliwa -->
-  <!-- QUICK ADD — często jadane -->
-  <div id="quick-add-wrap" style="display:none;">
-    <div class="section-header">
-      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
-    </div>
-    <div class="quick-add-row" id="quick-add-list"></div>
-  </div>
-
-  <!-- blizna-568: Co widzi trener (przeniesione z okna profilu). Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
-  <div class="zw-blok" id="zgoda-trenera" style="display:none;">
-    <button type="button" class="zw-gl" id="zt-gl" aria-expanded="false" aria-controls="zt-tresc" onclick="przelaczZgodyTrenera()">
-      <span class="zw-tyt">Co widzi trener</span>
-      <span class="zw-pod" id="zt-podsumowanie">nic nie udostępniasz</span>
-      <span class="zw-str" aria-hidden="true">▾</span>
-    </button>
-    <div class="zw-tresc" id="zt-tresc" hidden>
-      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
-        <input type="checkbox" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)" style="width:18px;height:18px;flex:none;">
-        <span>Moje posiłki</span>
-      </label>
-      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
-        <input type="checkbox" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)" style="width:18px;height:18px;flex:none;">
-        <span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
-      </label>
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
-    </div>
-  </div>
-
-  </div><!-- /view-today -->
-
-  <!-- VIEW: WEEK -->
-  <div id="view-week" style="display:none;">
+  </div><!-- /dz-sw-dzien -->
+  <div id="dz-sw-wykresy" hidden>
+  
     <!-- TOGGLE: Tydzień / Miesiąc -->
     <div class="range-toggle">
       <button class="range-btn active" id="range-week" onclick="setWeekRange('week')">7 dni</button>
@@ -3383,10 +3384,11 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
         <div class="summary-sub" id="week-carbs-avg">— / dzień</div>
       </div>
     </div>
-  </div><!-- /view-week -->
 
-  <!-- VIEW: HISTORIA — 30 dni heatmap + bar chart -->
-  <div id="view-history" style="display:none;">
+
+  </div>
+  <div id="dz-sw-historia" hidden>
+  
     <!-- 30-dni stats summary -->
     <div class="hero-card" style="margin-bottom:14px;">
       <div class="hero-label">Ostatnie 30 dni</div>
@@ -3466,7 +3468,55 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <button class="btn-secondary" style="margin-top:16px;" onclick="exportCSV()">
       <img data-ic="icon-nut-export.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Eksport CSV (30 dni)
     </button>
-  </div><!-- /view-history -->
+  </div>
+    </div>
+  </div>
+
+  <!-- blizna-572: Często jadane pod zwiniętym dziennikiem; sekcja Przepisy stoi wyżej, pod kartą Paliwa -->
+  <!-- QUICK ADD — często jadane -->
+  <div id="quick-add-wrap" style="display:none;">
+    <div class="section-header">
+      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
+    </div>
+    <div class="quick-add-row" id="quick-add-list"></div>
+  </div>
+
+  <!-- blizna-568: Co widzi trener (przeniesione z okna profilu). Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
+  <div class="zw-blok" id="zgoda-trenera" style="display:none;">
+    <button type="button" class="zw-gl" id="zt-gl" aria-expanded="false" aria-controls="zt-tresc" onclick="przelaczZgodyTrenera()">
+      <span class="zw-tyt">Co widzi trener</span>
+      <span class="zw-pod" id="zt-podsumowanie">nic nie udostępniasz</span>
+      <span class="zw-str" aria-hidden="true">▾</span>
+    </button>
+    <div class="zw-tresc" id="zt-tresc" hidden>
+      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
+        <input type="checkbox" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)" style="width:18px;height:18px;flex:none;">
+        <span>Moje posiłki</span>
+      </label>
+      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
+        <input type="checkbox" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)" style="width:18px;height:18px;flex:none;">
+        <span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
+      </label>
+      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
+    </div>
+  </div>
+
+  </div><!-- /view-today -->
+
+  <!-- blizna-577: TYDZIEŃ NA TALERZU. 7 dni od dziś, bez dat i kalorii; klik w dzień rozwija pełne Paliwo -->
+  <div id="view-week" style="display:none;">
+    <div class="tyd-wstep">Co zwykle pasuje do kolejnych dni z planu. To ogólne wskazówki, nie dieta.</div>
+    <div id="tyd-lista"><div class="tyd-szkielet" aria-hidden="true"></div></div>
+    <div id="tyd-podsum" class="tyd-podsum"></div>
+  </div><!-- /view-week -->
+
+  <!-- blizna-577: ULUBIONE, na razie pusty stan (serduszko przy przepisie w następnej paczce) -->
+  <div id="view-ulubione" style="display:none;">
+    <div class="ulub-pusto">
+      <img class="pusta-grafika" src="assets/ui/jedzenie/pusta-sekcja.webp" alt="" width="240" height="160" decoding="async">
+      <div class="przepisy-wyn-pusto">Wkrótce: serduszko przy przepisie.</div>
+    </div>
+  </div><!-- /view-ulubione -->
 
   <!-- DISCLAIMER -->
   <div class="disclaimer">
@@ -4761,20 +4811,38 @@ function tekstLicznikaPosilkow(n) {
 }
 let _paliwoPlanProba = false;   // blizna-572: true po zakończeniu wczytywania planu (także nieudanego)
 let _paliwoPlan = null;   // { treningi, starty }: plan na dziś i jutro oraz daty startów; null = nie wiemy (brak karty, nie „brak planu”)
+/* blizna-577: treść Paliwa (Przed / W trakcie / Po albo jeden tekst), wspólna dla karty na Dziś i dnia w zakładce Tydzień */
+function paliwoTrescHtml(p) {
+  return p.wiersze
+    ? p.wiersze.map(w => '<div class="paliwo-wiersz"><div class="paliwo-moment">' + escapeHtml(w[0]) + '</div><div class="paliwo-tekst">' + escapeHtml(w[1]) + '</div></div>').join('')
+    : '<div class="paliwo-wiersz"><div class="paliwo-tekst">' + escapeHtml(p.tekst) + '</div></div>';
+}
+/* blizna-577: baner dnia w nagłówku; bez pliku (jeszcze go nie ma) zostaje tło w kolorach marki */
+function ustawBaner(kategoria) {
+  const hero = document.getElementById('jedz-hero'), img = document.getElementById('jedz-baner'), M = window.BM_JEDZENIE_PALIWO;
+  if (!hero || !img || !M) return;
+  hero.setAttribute('data-baner', kategoria || 'brak-planu');
+  const adres = kategoria ? M.banerPaliwa(kategoria) : null;
+  if (!adres) { img.classList.remove('on'); hero.classList.remove('z-baner'); return; }
+  if (img.getAttribute('data-k') === kategoria) return;
+  img.setAttribute('data-k', kategoria); img.classList.remove('on'); hero.classList.remove('z-baner');
+  img.onload = function () { img.classList.add('on'); hero.classList.add('z-baner'); };
+  img.onerror = function () { img.classList.remove('on'); hero.classList.remove('z-baner'); };
+  img.src = adres;
+}
 function odswiezPaliwo() {
   const el = document.getElementById('paliwo-karta');
   if (!el) return;
   if (!_paliwoPlanProba && isViewingToday()) return;   // blizna-572: plan jeszcze się wczytuje, szkielet o stałej wysokości zostaje
-  if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; _paliwoKategoria = null; if (typeof przepisyRysuj === 'function') przepisyRysuj(); return; }
+  if (!_paliwoPlan || !isViewingToday() || !window.BM_JEDZENIE_PALIWO) { el.style.display = 'none'; el.innerHTML = ''; _paliwoKategoria = null; ustawBaner(null); if (typeof przepisyRysuj === 'function') przepisyRysuj(); return; }
   const p = window.BM_JEDZENIE_PALIWO.paliwo(new Date().toLocaleDateString('en-CA'), _paliwoPlan.treningi, _paliwoPlan.starty);
-  const tresc = p.wiersze
-    ? p.wiersze.map(w => '<div class="paliwo-wiersz"><div class="paliwo-moment">' + escapeHtml(w[0]) + '</div><div class="paliwo-tekst">' + escapeHtml(w[1]) + '</div></div>').join('')
-    : '<div class="paliwo-wiersz"><div class="paliwo-tekst">' + escapeHtml(p.tekst) + '</div></div>';
+  const tresc = paliwoTrescHtml(p);
   const graf = window.BM_JEDZENIE_PALIWO.grafikaPaliwa(p.kategoria);
   el.innerHTML = (graf ? '<img class="paliwo-grafika" src="' + escapeHtml(graf) + '" alt="" width="64" height="64" decoding="async">' : '') + '<div class="paliwo-nazwa" data-kategoria="' + escapeHtml(p.kategoria) + '">Paliwo na dziś · ' + escapeHtml(p.nazwa) + '</div>' + tresc + '<div class="paliwo-stopka">' + escapeHtml(p.stopka) + '</div>';
   el.style.display = '';
   el.classList.remove('paliwo-szkielet'); el.removeAttribute('aria-hidden');
   _paliwoKategoria = p.kategoria;
+  ustawBaner(p.kategoria);
   if (typeof przepisyRysuj === 'function') przepisyRysuj();
 }
 async function zaladujPaliwo() {
@@ -4795,6 +4863,50 @@ async function zaladujPaliwo() {
   } catch (e) { console.warn('[paliwo]', e); }
   finally { _paliwoPlanProba = true; odswiezPaliwo(); }
 }
+/* blizna-577: TYDZIEŃ NA TALERZU. Plan na 8 dni (7 widocznych + dzień po ostatnim dla „Wieczór przed”), cele startowe jak w karcie Paliwa */
+let _tydzienDane = null, _tydzienProba = false, _tydzienBlad = false, _tydzienOtwarty = null;
+async function zaladujTydzien() {
+  try {
+    if (!_athleteRowId) return;
+    const dzis = new Date().toLocaleDateString('en-CA');
+    const k = new Date(); k.setDate(k.getDate() + 7);
+    const koniec = k.toLocaleDateString('en-CA');
+    const [tr, ath] = await Promise.all([
+      sb.from('trainings').select('date, type, status').eq('athlete_id', _athleteRowId).gte('date', dzis).lte('date', koniec),
+      sb.from('athletes').select('race_goals, target_date').eq('id', _athleteRowId).maybeSingle()
+    ]);
+    const blad = tr.error || ath.error;
+    _tydzienBlad = !!(blad && window.bmBladSieci && window.bmBladSieci(blad));
+    if (blad || !Array.isArray(tr.data)) { _tydzienDane = null; return; }
+    const starty = (ath.data ? window.parseRaceGoals(ath.data.race_goals, 'nutrition.html:tydzien') : []).map(g => String(g && g.date || '').slice(0, 10));
+    if (ath.data && ath.data.target_date) starty.push(String(ath.data.target_date).slice(0, 10));
+    _tydzienDane = { dzis: dzis, treningi: tr.data, starty: starty };
+  } catch (e) { console.warn('[tydzien]', e); _tydzienDane = null; _tydzienBlad = !!(window.bmBladSieci && window.bmBladSieci(e)); }
+  finally { _tydzienProba = true; _nutWidokOffline('view-week', 'planu tygodnia', _tydzienBlad); if (!_tydzienBlad) tydzienRysuj(); }
+}
+function tydzienRysuj() {
+  const lista = document.getElementById('tyd-lista'), pod = document.getElementById('tyd-podsum'), M = window.BM_JEDZENIE_PALIWO;
+  if (!lista || !pod || !M || !_tydzienProba) return;
+  if (!_tydzienDane) { lista.textContent = 'Nie udało się wczytać planu tygodnia. Spróbuj za chwilę.'; pod.textContent = ''; return; }
+  const w = M.tydzien(_tydzienDane.dzis, _tydzienDane.treningi, _tydzienDane.starty);
+  if (!w) { lista.textContent = ''; pod.textContent = ''; return; }
+  lista.innerHTML = w.dni.map((d, i) => {
+    const otwarty = _tydzienOtwarty === i, graf = M.grafikaPaliwa(d.kategoria);
+    const p = otwarty ? M.paliwo(d.data, _tydzienDane.treningi, _tydzienDane.starty) : null;
+    if (p && p.kategoria === 'brak-planu' && i > 0) p.tekst = M.BRAK_PLANU_INNY_DZIEN;
+    return '<div class="tyd-dzien' + (otwarty ? ' otwarty' : '') + '" data-kategoria="' + escapeHtml(d.kategoria) + '">'
+      + '<button type="button" class="tyd-rz" aria-expanded="' + (otwarty ? 'true' : 'false') + '" onclick="tydzienPrzelacz(' + i + ')">'
+      + (graf ? '<img class="tyd-emblemat" src="' + escapeHtml(graf) + '" alt="" width="40" height="40" loading="lazy" decoding="async">' : '<span class="tyd-emblemat"></span>')
+      + '<span class="tyd-tekst"><span class="tyd-nazwa">' + escapeHtml(d.dzien) + (i === 0 ? ' <span class="tyd-dzis">dziś</span>' : '') + '</span>'
+      + '<span class="tyd-zdanie"><span class="tyd-etyk">W ten dzień</span> ' + escapeHtml(d.zdanie) + '</span>'
+      + (d.wieczor ? '<span class="tyd-zdanie"><span class="tyd-etyk">Wieczór przed</span> ' + escapeHtml(d.wieczor) + '</span>' : '')
+      + '</span><span class="zw-str" aria-hidden="true">▾</span></button>'
+      + (otwarty ? '<div class="tyd-szczegol"><div class="paliwo-nazwa" data-kategoria="' + escapeHtml(p.kategoria) + '">' + escapeHtml(p.nazwa) + '</div>' + paliwoTrescHtml(p) + '<div class="paliwo-stopka">' + escapeHtml(p.stopka) + '</div></div>' : '')
+      + '</div>';
+  }).join('');
+  pod.innerHTML = '<div class="tyd-podsum-gl">' + escapeHtml(w.podsumowanie) + '</div>' + (w.zakupy ? '<div class="tyd-zakupy">' + escapeHtml(w.zakupy) + '</div>' : '');
+}
+function tydzienPrzelacz(i) { _tydzienOtwarty = _tydzienOtwarty === i ? null : i; tydzienRysuj(); }
 /* blizna-570: przepisy pisane ręcznie. Czytają zalogowani (opublikowane), piszą moderatorzy (baza pilnuje, front tylko ukrywa przyciski). */
 const PRZEPISY_KOLUMNY = 'id, tytul, opis, skladniki, kroki, czas_min, porcje, pory, zdjecie_sciezka, opublikowany, autor_id, zmieniono_at';
 const PRZEPISY_KUBELEK = 'przepisy-zdjecia';
@@ -6604,13 +6716,22 @@ function guessMealType() {
 function switchTab(tab) {
   document.getElementById('tab-today').classList.toggle('active', tab === 'today');
   document.getElementById('tab-week').classList.toggle('active', tab === 'week');
-  document.getElementById('tab-history').classList.toggle('active', tab === 'history');
+  document.getElementById('tab-ulubione').classList.toggle('active', tab === 'ulubione');
   document.getElementById('view-today').style.display = tab === 'today' ? '' : 'none';
   document.getElementById('view-week').style.display = tab === 'week' ? '' : 'none';
-  document.getElementById('view-history').style.display = tab === 'history' ? '' : 'none';
+  document.getElementById('view-ulubione').style.display = tab === 'ulubione' ? '' : 'none';
   odswiezPasekDodawania();
-  if (tab === 'week') loadWeekView();
-  if (tab === 'history') loadHistoryView();
+  if (tab === 'week') zaladujTydzien();
+}
+/* blizna-577: zakres dziennika: dzień (jak dotąd), wykresy tygodnia i miesiąca, historia 30 dni; dane ładują się dopiero po wybraniu */
+function dziennikZakres(z) {
+  [['dzien', 'dz-sw-dzien'], ['wykresy', 'dz-sw-wykresy'], ['historia', 'dz-sw-historia']].forEach(p => {
+    const w = document.getElementById(p[1]), b = document.getElementById('dz-zakres-' + p[0]);
+    if (w) w.hidden = z !== p[0];
+    if (b) { b.classList.toggle('active', z === p[0]); b.setAttribute('aria-pressed', z === p[0] ? 'true' : 'false'); }
+  });
+  if (z === 'wykresy') loadWeekView();
+  if (z === 'historia') loadHistoryView();
 }
 
 // ════════════════════════════════════════════════════════════
@@ -6638,7 +6759,7 @@ async function loadHistoryView() {
     .gte('eaten_at', startISO);
   // PAKA 5: bez sieci nie 30 dni po 0 kcal
   const _off = !!(error && window.bmBladSieci && window.bmBladSieci(error));
-  _nutWidokOffline('view-history', 'historii posiłków', _off);
+  _nutWidokOffline('dz-sw-historia', 'historii posiłków', _off);
   if (_off) return;
 
   (data || []).forEach(m => {
@@ -6955,7 +7076,7 @@ async function loadWeekView() {
     .order('eaten_at', { ascending: true });
   // PAKA 5: bez sieci nie tydzień zer
   const _off = !!(error && window.bmBladSieci && window.bmBladSieci(error));
-  _nutWidokOffline('view-week', 'podsumowania tygodnia', _off);
+  _nutWidokOffline('dz-sw-wykresy', 'podsumowania tygodnia', _off);
   if (_off) return;
 
   (data || []).forEach(m => {

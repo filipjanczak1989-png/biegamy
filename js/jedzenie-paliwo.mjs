@@ -225,6 +225,56 @@
   function grafikaPaliwa(kategoria) {
     return TEKSTY[kategoria] ? KATALOG_GRAFIK + "paliwo-" + kategoria + ".webp" : null;
   }
+  // ── BANER DNIA i TYDZIEŃ NA TALERZU (blizna-577) ──
+  // Baner nagłówka: assets/ui/jedzenie/baner-<kategoria>.webp (pliki dorabia okno 2; do czasu ich powstania nagłówek ma tło w kolorach marki).
+  function banerPaliwa(kategoria) {
+    return TEKSTY[kategoria] ? KATALOG_GRAFIK + "baner-" + kategoria + ".webp" : null;
+  }
+  var DNI_TYGODNIA = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+  // „W ten dzień”: jedno zdanie, skrót tekstu „Przed” z TEKSTY (test pilnuje, że każde zdanie jest w tekście kategorii; brak planu ma własne)
+  var TYDZIEN_ZDANIE = {
+    "lekki": "Jedz normalnie.",
+    "jakosci": "Ostatni większy posiłek 2 do 3 godzin przed: ryż, makaron, kasza albo pieczywo z czymś lekkim.",
+    "dlugi": "Śniadanie 2 do 3 godzin przed biegiem: owsianka, bułki z miodem lub dżemem, ryż na mleku.",
+    "przed-startem": "Więcej węglowodanów na talerzu niż zwykle: makaron, ryż, ziemniaki, pieczywo.",
+    "start": "Śniadanie 3 godziny przed startem, dokładnie takie jak przed długimi biegami.",
+    "wolny": "Jedz normalnie, do syta i regularnie.",
+    "brak-planu": "Nic w planie. Jedz normalnie."
+  };
+  // „Wieczór przed”: tylko gdy NASTĘPNY dzień jest długi albo jakościowy
+  var WIECZOR_PRZED = {
+    "dlugi": "Jutro długie. Na kolację porcja makaronu, ryżu albo ziemniaków, bez nowych potraw.",
+    "jakosci": "Jutro mocniej. Zwykła kolacja z porcją węglowodanów, rano zjedz 2-3 godziny przed treningiem."
+  };
+  // pełne Paliwo dnia w zakładce Tydzień: brak planu na inny dzień niż dziś nie mówi „dziś”
+  var BRAK_PLANU_INNY_DZIEN = "Nie masz tego dnia nic w planie. Gdy dodasz trening, podpowiemy, co pasuje przed nim i po nim.";
+  var ZAKUPY = "Warto mieć w domu: makaron albo ryż, banany, jogurt, miód.";
+  function dodajDni(dzien, n) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dzien || ""));
+    if (!m) return null;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)).toISOString().slice(0, 10);
+  }
+  // 7 dni od dzis (włącznie); treningi muszą obejmować 8 dni (dzień po ostatnim daje „Wieczór przed”)
+  // → { dni: [{ data, dzien, kategoria, nazwa, zdanie, wieczor }], podsumowanie, zakupy }
+  function tydzien(dzis, treningi, starty) {
+    var dni = [], dlugie = 0, mocne = 0, i, d, k, nast;
+    for (i = 0; i < 7; i++) {
+      d = dodajDni(dzis, i); if (!d) return null;
+      k = kategoria(d, treningi, starty);
+      nast = kategoria(dodajDni(d, 1), treningi, starty);
+      if (k === KATEGORIE.dlugi) dlugie++;
+      if (k === KATEGORIE.jakosci) mocne++;
+      dni.push({
+        data: d,
+        dzien: DNI_TYGODNIA[new Date(d + "T12:00:00Z").getUTCDay()],
+        kategoria: k,
+        nazwa: TEKSTY[k].nazwa,
+        zdanie: TYDZIEN_ZDANIE[k],
+        wieczor: (nast === KATEGORIE.dlugi || nast === KATEGORIE.jakosci) ? WIECZOR_PRZED[nast] : null
+      });
+    }
+    return { dni: dni, podsumowanie: "W tym tygodniu: " + dlugie + " długie, " + mocne + " mocne.", zakupy: (dlugie > 0 || mocne > 0) ? ZAKUPY : "" };
+  }
   // Grupa = tag z tabeli recipes (tags), pora z przepisy_reczne (pory) albo słowo w tytule i składnikach (rdzenie bez polskich znaków, dopasowanie do początku słowa).
   // Przepis może być w kilku grupach; bez żadnej: „inne”. Ręczne przepisy trenerów są też zawsze w „od trenerów”.
   var GRUPY = [
@@ -268,6 +318,7 @@
     KATEGORIE: KATEGORIE, TEKSTY: TEKSTY, MOMENTY: MOMENTY, STOPKA: STOPKA, kategoriaTypu: kategoriaTypu, kategoria: kategoria, paliwo: paliwo,
     PORY: PORY, PORY_DNIA: PORY_DNIA, LIMITY: LIMITY, DRABINA: DRABINA, przepisPasuje: przepisPasuje, uporzadkujPrzepisy: uporzadkujPrzepisy,
     sprawdzFormularz: sprawdzFormularz, zdanieBledu: zdanieBledu, nazwaZdjecia: nazwaZdjecia, zmniejszDoLimitu: zmniejszDoLimitu,
-    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, grafikaPaliwa: grafikaPaliwa, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy
+    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, grafikaPaliwa: grafikaPaliwa, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy,
+    banerPaliwa: banerPaliwa, DNI_TYGODNIA: DNI_TYGODNIA, TYDZIEN_ZDANIE: TYDZIEN_ZDANIE, WIECZOR_PRZED: WIECZOR_PRZED, ZAKUPY: ZAKUPY, BRAK_PLANU_INNY_DZIEN: BRAK_PLANU_INNY_DZIEN, tydzien: tydzien
   };
 })(globalThis);

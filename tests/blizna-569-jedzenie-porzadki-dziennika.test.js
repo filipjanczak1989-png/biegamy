@@ -56,17 +56,17 @@ test('(2) powitanie po polsku, o pierwszym ekranie, bez licznika kalorii', () =>
 
 function pasek(otwarty, widok) {
   const el = {}; const dom = (id) => el[id] || (el[id] = { style: { display: id === 'fab-row' ? 'none' : '' }, hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, classList: { toggle() {} } });
-  const ctx = vm.createContext({ document: { getElementById: dom }, console, loadWeekView() {}, loadHistoryView() {} });
+  const ctx = vm.createContext({ document: { getElementById: dom }, console, loadWeekView() {}, loadHistoryView() {}, zaladujTydzien() {} });
   vm.runInContext(wytnij(NUT, 'function ustawDziennik', 'function tekstLicznikaPosilkow') + '\n' + wytnij(NUT, 'function switchTab', '// ═══════════════════════════════════════════════════════') + '\nthis.f = { ustawDziennik, przelaczDziennik, odswiezPasekDodawania, switchTab };', ctx);
   return { f: ctx.f, el: dom };
 }
 
-test('(3) pasek Szukaj, Skanuj, Zdjęcie (od 572): widać zawsze na karcie „Dzisiaj”, także przy zwiniętym dzienniku; znika na Tygodniu i w Historii', () => {
+test('(3) pasek Szukaj, Skanuj, Zdjęcie (od 572): widać zawsze na karcie „Dzisiaj”, także przy zwiniętym dzienniku; znika na Tygodniu i w Ulubionych', () => {
   assert.match(NUT, /<div class="fab-row" id="fab-row">/);
   const s = pasek();
   s.f.ustawDziennik(false); assert.equal(s.el('fab-row').style.display, '', 'zwinięty dziennik: pasek jest');
   s.f.przelaczDziennik(); assert.equal(s.el('fab-row').style.display, '', 'rozwinięty: pasek jest'); s.f.przelaczDziennik(); assert.equal(s.el('fab-row').style.display, '');
-  s.f.switchTab('week'); assert.equal(s.el('fab-row').style.display, 'none', 'Tydzień: bez paska'); s.f.switchTab('history'); assert.equal(s.el('fab-row').style.display, 'none');
+  s.f.switchTab('week'); assert.equal(s.el('fab-row').style.display, 'none', 'Tydzień: bez paska'); s.f.switchTab('ulubione'); assert.equal(s.el('fab-row').style.display, 'none');
   s.f.switchTab('today'); assert.equal(s.el('fab-row').style.display, '', 'powrót na „Dzisiaj”: pasek wraca');
 });
 

@@ -52,8 +52,8 @@ test('(1) pasek dodawania: w znacznikach bez ukrycia, funkcja zależy tylko od k
   const wnetrze = NUT.slice(tresc, koniec);
   for (const id of ['date-bar', 'hero-kcal', 'meal-slots']) assert.ok(wnetrze.includes('id="' + id + '"'), 'dziennik zachowuje: ' + id);
   assert.ok(pozycja('id="zt-gl"') > pozycja('id="przepisy-wyniki"'), 'wiersz trenera stoi pod sekcją Przepisy');
-  assert.ok(pozycja('onclick="exportCSV()"') > pozycja('id="view-history"'), 'eksport CSV jest w Historii (osobna zakładka, widoczna)');
-  assert.ok(pozycja('id="tab-week"') < dziennik && pozycja('id="tab-history"') < dziennik, 'zakładki Tydzień i Historia nad dziennikiem');
+  assert.ok(pozycja('onclick="exportCSV()"') > pozycja('id="dz-sw-historia"'), 'eksport CSV jest w Historii dziennika (od 577 w zwiniętym Dzienniku posiłków)');
+  assert.ok(pozycja('id="tab-week"') < dziennik && pozycja('id="tab-ulubione"') < dziennik, 'zakładki Tydzień i Ulubione nad dziennikiem');
 });
 
 test('(2) dodany posiłek otwiera dziennik: wzrost liczby posiłków po pierwszym odczycie; pierwszy odczyt i usunięcie go nie otwierają', async () => {
