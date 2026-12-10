@@ -47,11 +47,11 @@ test('(1) pasek dodawania: w znacznikach bez ukrycia, funkcja zależy tylko od k
   const fn = wytnij('function odswiezPasekDodawania', '\nfunction przelaczDziennik');
   assert.doesNotMatch(fn, /aria-expanded|dz-zwij/, 'pasek nie zależy od dziennika');
   const dziennik = pozycja('id="dz-zwij"'), tresc = pozycja('id="dz-zwij-tresc"'), koniec = pozycja('<!-- blizna-572: Często jadane');
-  for (const w of ['class="fridge-row ', 'id="przepisy-szukaj"', 'przepisySzukajWyslij', 'id="recipe-card"', 'onclick="openRecipeLibrary()"']) assert.ok(pozycja(w) > pozycja('id="paliwo-przepisy"') && pozycja(w) < dziennik, 'nad dziennikiem, pod kartą Paliwa: ' + w);
+  for (const w of ['class="fridge-row ', 'id="przepisy-szukaj"', 'przepisySzukajWyslij', 'id="przepisy-wyniki"']) assert.ok(pozycja(w) > pozycja('id="paliwo-przepisy"') && pozycja(w) < dziennik, 'nad dziennikiem, pod kartą Paliwa: ' + w);
   for (const w of ['id="quick-add-wrap"', 'id="quick-add-list"']) assert.ok(pozycja(w) > tresc && pozycja(w) < pozycja('id="zgoda-trenera"'), 'Często jadane pod dziennikiem: ' + w);
   const wnetrze = NUT.slice(tresc, koniec);
   for (const id of ['date-bar', 'hero-kcal', 'meal-slots']) assert.ok(wnetrze.includes('id="' + id + '"'), 'dziennik zachowuje: ' + id);
-  assert.ok(pozycja('id="zt-gl"') > pozycja('onclick="openRecipeLibrary()"'), 'wiersz trenera stoi pod sekcją Przepisy');
+  assert.ok(pozycja('id="zt-gl"') > pozycja('id="przepisy-wyniki"'), 'wiersz trenera stoi pod sekcją Przepisy');
   assert.ok(pozycja('onclick="exportCSV()"') > pozycja('id="view-history"'), 'eksport CSV jest w Historii (osobna zakładka, widoczna)');
   assert.ok(pozycja('id="tab-week"') < dziennik && pozycja('id="tab-history"') < dziennik, 'zakładki Tydzień i Historia nad dziennikiem');
 });
@@ -90,7 +90,7 @@ test('(3) pierwsza klatka: szkielet karty paliwa i rzędu przepisów w znacznika
   const ladowanie = wytnij('async function zaladujPaliwo', '/* blizna-570');
   assert.match(ladowanie, /finally \{ _paliwoPlanProba = true; odswiezPaliwo\(\); \}/, 'próba kończy się zawsze, także po błędzie i braku wiersza zawodnika');
   const rp = wytnij('function rysujPrzepisy', 'async function zaladujPrzepisyReczne');
-  assert.match(rp, /!_przepisyGotowe\) return/); assert.match(wytnij('async function zaladujPrzepisyReczne', 'function przepisPoId'), /finally \{ _przepisyGotowe = true; rysujPrzepisy\(\); \}/);
+  assert.match(rp, /!_przepisyGotowe\) return/); assert.match(wytnij('async function zaladujPrzepisyReczne', 'function przepisPoId'), /finally \{ _przepisyGotowe = true; rysujPrzepisy\(\);/);
   assert.doesNotMatch(wytnij('async function zaladujPrzepisyReczne', 'function przepisPoId'), /style\.display = 'none';\n  try/, 'ładowanie nie chowa sekcji na starcie (to był skok)');
 });
 

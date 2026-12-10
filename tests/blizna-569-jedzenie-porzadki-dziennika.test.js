@@ -74,10 +74,10 @@ test('(4) „Zaproponuj posiłek”, „Biblioteka przepisów” i „Często ja
   const od = NUT.indexOf('id="dz-zwij-tresc"'), doo = NUT.indexOf('<!-- blizna-572: Często jadane');
   assert.ok(od > 0 && doo > od);
   const dz = NUT.slice(od, doo);
-  for (const w of ['class="fridge-row', 'id="recipe-card"', 'onclick="openRecipeLibrary()"', 'id="quick-add-wrap"']) {
+  for (const w of ['class="fridge-row', 'id="przepisy-wyniki"', 'id="quick-add-wrap"']) {
     assert.ok(!dz.includes(w), 'nie w dzienniku: ' + w);
   }
-  for (const w of ['class="fridge-row', 'id="recipe-card"', 'onclick="openRecipeLibrary()"']) { const x = NUT.indexOf(w); assert.ok(x > NUT.indexOf('id="paliwo-przepisy"') && x < NUT.indexOf('id="dz-zwij"'), 'nad dziennikiem, pod kartą Paliwa i przepisami: ' + w); }
+  for (const w of ['class="fridge-row', 'id="przepisy-wyniki"']) { const x = NUT.indexOf(w); assert.ok(x > NUT.indexOf('id="paliwo-przepisy"') && x < NUT.indexOf('id="dz-zwij"'), 'nad dziennikiem, pod kartą Paliwa i przepisami: ' + w); }
   { const x = NUT.indexOf('id="quick-add-wrap"'); assert.ok(x > doo && x < NUT.indexOf('id="zgoda-trenera"'), 'Często jadane pod dziennikiem, nad wierszem trenera'); }
   assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
 });

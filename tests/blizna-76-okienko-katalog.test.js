@@ -47,10 +47,10 @@ test('„ciasto" w okienku = ten sam zbiór co w Jedzeniu (jedna funkcja, atrapa
   assert.deepEqual(w.karty.filter((k) => k.typ === 'przepis').map((k) => k.dane.id).sort(), jedzenie);
   const N = czytaj('nutrition.html');
   assert.match(N, /<script src="js\/przepisy-szukaj\.mjs"><\/script>/);
-  assert.match(N, /window\.BM_SZUKAJ\.szukajPrzepisow\(_libRecipes, _libQ\)/, 'Jedzenie filtruje tą samą funkcją');
-  assert.match(N, /placeholder="Szukaj przepisu"/);
-  assert.match(N, /Brak przepisu z tym słowem\./);
-  assert.match(N, /<div class="search-wrap"[^>]*><input id="recipe-lib-q"/, 'ten sam styl co „Szukaj" produktów');
+  assert.match(N, /window\.BM_SZUKAJ\.szukajPrzepisow\(_libRecipes, q\)/, 'Jedzenie filtruje tą samą funkcją');
+  assert.match(N, /placeholder="Wpisz danie albo składniki"/);
+  assert.match(N, /Nie mamy jeszcze przepisu na: /);
+  assert.match(N, /<input id="fridge-input"[^>]*oninput="przepisySzukajWpis\(\)"/, 'pole szukania przepisów w sekcji Przepisy, filtr na bieżąco');
 });
 
 test('katalog: „zelazna" → utwór, „omlet" → przepis, „core" → program, „radio" → ekran; mocne = 0 tokenów; ≤ 5 kart', async () => {
@@ -136,8 +136,8 @@ test('?utwor= i ?przepis=: tylko UUID, raz na wejście, podświetl + przewiń; r
   assert.match(r, /\/\^\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{12\}\$\/i\.test\(id\)/);
   assert.match(r, /karta\.classList\.add\('rad-podswietl'\)/); assert.match(r, /scrollIntoView/); assert.match(r, /try \{ radioPlay\(id\); \} catch\(e\)\{\}/);
   assert.match(R, /_radioZAdresu\(\);\n?\r?\n?\}/, 'wołane po wyrenderowaniu katalogu');
-  const n = N.slice(N.indexOf('function _libOtworzZAdresu() {'), N.indexOf('function _libOtworzZAdresu() {') + 900);
+  const n = N.slice(N.indexOf('async function _przepisZAdresu() {'), N.indexOf('async function _przepisZAdresu() {') + 1100);
   assert.match(n, /\/\^\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{12\}\$\/i\.test\(id\)/);
-  assert.match(n, /toggleLibRow\(row\)/); assert.match(n, /row\.classList\.add\('lib-podswietl'\)/);
-  assert.match(N, /_renderRecipeLibrary\(\);\r?\n\s*_libOtworzZAdresu\(\);/);
+  assert.match(n, /przepisyPokazZBiblioteki\(id\)/); assert.match(n, /scrollIntoView/, 'nieznany id: sama sekcja Przepisy, bez błędu');
+  assert.match(N, /window\.addEventListener\('load', function \(\) \{ setTimeout\(_przepisZAdresu, 600\); \}\);/);
 });

@@ -268,7 +268,7 @@ test('(9) edycja i usuwanie: update po id, stare zdjęcie sprzątane po udanym z
 });
 
 test('(10) kształt strony: dwa modale z polami i limitami przy polach, przycisk dodawania tylko z moderatora, dwa teksty Filipa, bez kalorii w przepisach', () => {
-  const widok = wytnij(NUT, '<div id="przepis-widok"', '<div id="recipe-library-modal"');
+  const widok = wytnij(NUT, '<div id="przepis-widok"', '<div id="profile-modal"');
   for (const id of ['pw-zdj', 'pw-tytul', 'pw-meta', 'pw-opis', 'pw-skladniki', 'pw-kroki', 'pw-autor', 'pw-akcje', 'pw-zamknij-rz', 'pf2-tytul', 'pf2-opis', 'pf2-skladniki', 'pf2-kroki', 'pf2-czas', 'pf2-porcje', 'pf2-pory', 'pf2-plik', 'pf2-podglad', 'pf2-zdj-usun', 'pf2-publ', 'pf2-blad', 'pf2-zapisz', 'pf2-usun-przepis', 'pf2-naglowek']) assert.ok(widok.includes('id="' + id + '"'), 'element ' + id);
   const kod = wytnij(NUT, 'const PRZEPISY_KOLUMNY', 'function goToToday');
   for (const m of kod.matchAll(/getElementById\('([a-z0-9-]+)'\)/g)) assert.ok(NUT.includes('id="' + m[1] + '"'), 'id użyte w kodzie istnieje w stronie: ' + m[1]);
