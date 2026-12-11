@@ -997,40 +997,40 @@ body:has(#modal-bg.open) #nav-mount{display:none}
       <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,5,12,0.2) 0%,rgba(7,5,12,0.88) 100%);"></div>
       <div style="position:absolute;bottom:16px;left:16px;">
         <div class="social-baner-kicker" style="font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:rgba(255,255,255,0.55);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:2px;">Biegacze</div>
-        <div class="social-baner-tytul" style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.03em;color:#fff;line-height:1;"><span style="color:var(--accent)">SPOŁE</span><span style="color:var(--st-tekst)">CZNOŚĆ</span></div>
+        <div class="social-baner-tytul" style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.03em;color:#fff;line-height:1;"><span style="color:var(--st-akcent)">SPOŁE</span><span style="color:var(--st-tekst)">CZNOŚĆ</span></div>
       </div>
     </div>
   </div>
   <div style="padding:12px 16px 0 16px;">
-    <div id="social-tabs" style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;">
-      <button id="stab-feed" onclick="switchSocialTab('feed')" aria-pressed="true" style="flex:1;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:none;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
-      <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania</button>
-      <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span></button>
-      <button id="stab-following" onclick="switchSocialTab('following')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Obserwujesz</button>
-      <button id="stab-find" onclick="switchSocialTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;" aria-label="Znajdź biegaczy"><svg class="stab-ikona" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="stab-tekst">Znajdź</span></button>
+    <div id="social-tabs" style="display:flex;gap:0;border:1px solid var(--st-linia);border-radius:10px;overflow:hidden;margin-bottom:16px;">
+      <button id="stab-feed" onclick="switchSocialTab('feed')" aria-pressed="true" style="flex:1;background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:none;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
+      <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania</button>
+      <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--st-akcent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span></button>
+      <button id="stab-following" onclick="switchSocialTab('following')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Obserwujesz</button>
+      <button id="stab-find" onclick="switchSocialTab('find')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;" aria-label="Znajdź biegaczy"><svg class="stab-ikona" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="stab-tekst">Znajdź</span></button>
     </div>
   </div>
   <div id="social-feed" style="padding:0 16px;">
     <div id="spol-nowa" hidden></div><!-- E2 Społeczności: tablica (js/spolecznosc-nowa.mjs) za przełącznikiem nowego Dziś -->
-    <div id="social-feed-content"><div style="text-align:center;padding:40px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;line-height:1.8;">Zaobserwuj innych biegaczy<br>żeby zobaczyć ich treningi tutaj.</div></div>
+    <div id="social-feed-content"><div style="text-align:center;padding:40px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;line-height:1.8;">Zaobserwuj innych biegaczy<br>żeby zobaczyć ich treningi tutaj.</div></div>
   </div>
   <div id="social-challenges" style="display:none;padding:0 16px;">
     <div id="challenges-content"></div>
   </div>
   <div id="social-friends" style="display:none;padding:0 16px;">
-    <div id="social-friends-content"><div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;">Ładowanie...</div></div>
+    <div id="social-friends-content"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;">Ładowanie...</div></div>
   </div>
   <div id="social-following" style="display:none;padding:0 16px;">
-    <div id="social-following-content"><div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Nie obserwujesz jeszcze nikogo.</div></div>
+    <div id="social-following-content"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Nie obserwujesz jeszcze nikogo.</div></div>
   </div>
   <div id="social-find" style="display:none;padding:0 16px;">
     <div style="position:relative;margin-bottom:12px;">
       <input id="social-search-inp" type="text" placeholder="Szukaj po imieniu..." oninput="socialSearch(this.value)"
-        style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px 11px 40px;border-radius:10px;outline:none;box-sizing:border-box;"
-        onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
-      <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px 11px 40px;border-radius:10px;outline:none;box-sizing:border-box;"
+        onfocus="this.style.borderColor='var(--st-akcent)'" onblur="this.style.borderColor='var(--st-linia)'">
+      <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--st-tekst2)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
-    <div id="social-search-results"><div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Wpisz imię żeby szukać</div></div>
+    <div id="social-search-results"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Wpisz imię żeby szukać</div></div>
   </div>
 </div>
 
@@ -9523,7 +9523,7 @@ function switchSocialTab(tab) {
   ['feed','challenges','friends','following','find'].forEach(function(t) {
     const btn = document.getElementById('stab-' + t);
     const panel = document.getElementById('social-' + t);
-    if (btn) { btn.style.background = t===tab?'rgba(var(--accent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--accent)':'var(--muted)'; btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }
+    if (btn) { btn.style.background = t===tab?'rgba(var(--st-akcent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--st-akcent)':'var(--st-tekst2)'; btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }
     if (panel) panel.style.display = t===tab?'block':'none';
   });
   if (tab==='feed') _spolAktywnosc();
@@ -10295,7 +10295,7 @@ async function loadSocialFeed(compact) {
   if (!_athleteId) return;
   const feedEl = document.getElementById(compact ? 'home-social-preview' : 'social-feed-content');
   if (!feedEl) return;
-  feedEl.innerHTML = '<div style="text-align:center;padding:20px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">\u0141adowanie...</div>';
+  feedEl.innerHTML = '<div style="text-align:center;padding:20px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">\u0141adowanie...</div>';
 
   // Pobierz zawodników:
   // 1. Publicznych (is_public = true)
@@ -10333,7 +10333,7 @@ async function loadSocialFeed(compact) {
   if (_athleteId && !publicIds.includes(_athleteId)) publicIds.push(_athleteId);
 
   if (!publicIds.length) {
-    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
+    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
     return;
   }
 
@@ -10368,7 +10368,7 @@ async function loadSocialFeed(compact) {
     .slice(0, compact ? 8 : 60);
 
   if (!logs || logs.length === 0) {
-    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
+    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
     return;
   }
 
@@ -10408,10 +10408,10 @@ async function loadSocialFeed(compact) {
     // Bezpieczny escape ID: single quote w wartości, double quote dla atrybutu
     const safeId = (athId || '').replace(/'/g, '');
     const clickAttr = isOwn ? '' : ('onclick="openAthleteProfile(\'' + safeId + '\')"');
-    const hoverAttrs = isOwn ? '' : 'onmouseover="this.style.borderColor=\'rgba(212,80,26,0.3)\'" onmouseout="this.style.borderColor=\'var(--border)\'"';
-    const followBadge = (isFollowed&&!isOwn)?'<span style="font-size:8px;color:var(--accent);background:rgba(var(--accent-rgb),0.1);padding:2px 5px;border-radius:4px;margin-left:4px;">obserwujesz</span>':'';
+    const hoverAttrs = isOwn ? '' : 'onmouseover="this.style.borderColor=\'rgba(var(--st-akcent-rgb),0.3)\'" onmouseout="this.style.borderColor=\'var(--st-linia)\'"';
+    const followBadge = (isFollowed&&!isOwn)?'<span style="font-size:8px;color:var(--st-akcent);background:rgba(var(--st-akcent-rgb),0.1);padding:2px 5px;border-radius:4px;margin-left:4px;">obserwujesz</span>':'';
     const editBtns = (isOwn&&!compact)
-      ? '<div style="display:flex;gap:2px;margin-left:auto;position:relative;z-index:5;">'        +'<button onclick="event.stopPropagation();event.preventDefault();editFeedLog(\''+l.id+'\')" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--fg);cursor:pointer;padding:7px 11px;border-radius:8px;font-size:15px;line-height:1;min-width:36px;min-height:36px;touch-action:manipulation;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>'        +'<button onclick="event.stopPropagation();event.preventDefault();deleteFeedLog(\''+l.id+'\')" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:rgba(224,80,80,0.9);cursor:pointer;padding:7px 11px;border-radius:8px;font-size:15px;line-height:1;min-width:36px;min-height:36px;touch-action:manipulation;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>'        +'</div>' : '';
+      ? '<div style="display:flex;gap:2px;margin-left:auto;position:relative;z-index:5;">'        +'<button onclick="event.stopPropagation();event.preventDefault();editFeedLog(\''+l.id+'\')" style="background:rgba(255,255,255,0.08);border:1px solid var(--st-linia);color:var(--st-tekst);cursor:pointer;padding:7px 11px;border-radius:8px;font-size:15px;line-height:1;min-width:36px;min-height:36px;touch-action:manipulation;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>'        +'<button onclick="event.stopPropagation();event.preventDefault();deleteFeedLog(\''+l.id+'\')" style="background:rgba(255,255,255,0.08);border:1px solid var(--st-linia);color:rgba(var(--st-blad-rgb),0.9);cursor:pointer;padding:7px 11px;border-radius:8px;font-size:15px;line-height:1;min-width:36px;min-height:36px;touch-action:manipulation;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>'        +'</div>' : '';
     let screensHtml = '';
     if (l.attachment_url) {
       const urls = l.attachment_url.split(',').filter(Boolean);
@@ -10419,15 +10419,15 @@ async function loadSocialFeed(compact) {
     }
     const commentBtn = compact ? '' : (
       '<div style="display:flex;align-items:center;border-top:1px solid rgba(255,255,255,0.07);margin-top:10px;padding-top:8px;">'
-      +'<button onclick="event.stopPropagation();event.preventDefault();openComments(\''+l.id+'\')" style="background:none;border:none;cursor:pointer;padding:6px 10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-left:auto;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;min-height:36px;touch-action:manipulation;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="cc-'+l.id+'">0</span></button>'
+      +'<button onclick="event.stopPropagation();event.preventDefault();openComments(\''+l.id+'\')" style="background:none;border:none;cursor:pointer;padding:6px 10px;font-size:12px;color:var(--st-tekst2);display:flex;align-items:center;gap:5px;margin-left:auto;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;min-height:36px;touch-action:manipulation;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="cc-'+l.id+'">0</span></button>'
       +'</div>');
     const cardH = (l.comment || screensHtml) ? '200px' : '160px';
-    return '<div '+clickAttr+' '+hoverAttrs+' style="position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background-image:url('+_cardBg+');background-size:cover;background-position:'+_cardBgPos+';">'
+    return '<div '+clickAttr+' '+hoverAttrs+' style="position:relative;overflow:hidden;border:1px solid var(--st-linia);border-radius:14px;margin-bottom:12px;background-image:url('+_cardBg+');background-size:cover;background-position:'+_cardBgPos+';">'
       +'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,5,12,0.0) 0%,rgba(7,5,12,0.45) 40%,rgba(7,5,12,0.97) 100%);pointer-events:none;"></div>'
       +'<div style="height:90px;"></div>'
       +'<div style="position:relative;z-index:1;padding:10px 14px 12px;">'
       +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">'
-      +'<div style="width:30px;height:30px;border-radius:50%;background:'+(isOwn?'var(--accent)':'rgba(255,255,255,0.18)')+';border:1px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:12px;flex-shrink:0;overflow:hidden;color:#fff;">'+(ath.avatar_url&&safeUrlAttr(ath.avatar_url)?('<img src="'+safeUrlAttr(ath.avatar_url)+'" data-ini="'+escapeHtml(ini)+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';this.parentElement.textContent=this.dataset.ini">'):escapeHtml(ini))+'</div>'
+      +'<div style="width:30px;height:30px;border-radius:50%;background:'+(isOwn?'var(--st-akcent)':'rgba(255,255,255,0.18)')+';border:1px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:12px;flex-shrink:0;overflow:hidden;color:#fff;">'+(ath.avatar_url&&safeUrlAttr(ath.avatar_url)?('<img src="'+safeUrlAttr(ath.avatar_url)+'" data-ini="'+escapeHtml(ini)+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';this.parentElement.textContent=this.dataset.ini">'):escapeHtml(ini))+'</div>'
       +'<div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(isOwn?'Ty':escapeHtml(name))+followBadge+'</div><div style="font-size:9px;color:rgba(255,255,255,0.55);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">'+date+'</div></div>'
       +'<span style="font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:'+col+';font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;background:rgba(0,0,0,0.55);padding:3px 7px;border-radius:6px;border:1px solid '+col+'55;flex-shrink:0;">'+escapeHtml(type)+'</span>'
       +editBtns+'</div>'
@@ -10443,7 +10443,7 @@ async function loadSocialFeed(compact) {
     +'</div>'
   }
   const rendered = logs.map((l,i) => buildCard(l,i)).filter(Boolean).join('');
-  feedEl.innerHTML = rendered || PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:20px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
+  feedEl.innerHTML = rendered || PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:20px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
   if (!compact) { const ids=logs.map(function(l){return l.id;}); loadCommentCounts(ids); }
 }
 
@@ -10591,11 +10591,11 @@ async function openComments(logId) {
   const EMOJIS = ['🔥','💪','👏','🏃','⚡','❤️','😤','🥵','🏆','🎯','👊','😎','🤝','💯','🚀','😅'];
 
   modal.innerHTML = `
-  <div style="background:var(--card);border-radius:20px 20px 0 0;border-top:2px solid var(--accent);width:100%;max-width:480px;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 -8px 40px rgba(0,0,0,0.6);">
+  <div style="background:var(--st-karta);border-radius:20px 20px 0 0;border-top:2px solid var(--st-akcent);width:100%;max-width:480px;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 -8px 40px rgba(0,0,0,0.6);">
     <div style="width:36px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin:12px auto 0;flex-shrink:0;"></div>
     <div style="padding:12px 20px 0;font-family:'Bebas Neue',sans-serif;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
       Komentarze
-      <button onclick="document.getElementById('comments-modal').remove()" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+      <button onclick="document.getElementById('comments-modal').remove()" style="background:rgba(255,255,255,0.05);border:1px solid var(--st-linia);border-radius:50%;width:28px;height:28px;color:var(--st-tekst2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
     </div>
     <div id="comments-list" style="flex:1;overflow-y:auto;padding:12px 20px;min-height:60px;"></div>
 
@@ -10606,16 +10606,16 @@ async function openComments(logId) {
 
     <!-- GIF PICKER -->
     <div id="cm-gif-picker" style="display:none;padding:10px 16px;border-top:1px solid rgba(255,255,255,0.06);">
-      <input type="text" id="cm-gif-input" placeholder="Szukaj GIFa..." style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border-radius:10px;outline:none;box-sizing:border-box;margin-bottom:8px;" oninput="cmSearchGifs(this.value||'running')">
+      <input type="text" id="cm-gif-input" placeholder="Szukaj GIFa..." style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border-radius:10px;outline:none;box-sizing:border-box;margin-bottom:8px;" oninput="cmSearchGifs(this.value||'running')">
       <div id="cm-gif-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:160px;overflow-y:auto;"></div>
     </div>
 
     <!-- INPUT ROW -->
-    <div style="padding:10px 16px 28px;display:flex;gap:6px;border-top:1px solid var(--border);flex-shrink:0;align-items:center;position:relative;">
-      <button id="cm-emoji-btn" onclick="toggleCmPanel('emoji')" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;"><span class="ik ik-buzka" aria-hidden="true"></span></button>
-      <button id="cm-gif-btn" onclick="toggleCmPanel('gif')" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;height:38px;padding:0 10px;cursor:pointer;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.1em;color:var(--muted);flex-shrink:0;transition:all 0.15s;">GIF</button>
-      <input id="comment-inp" type="text" placeholder="Napisz komentarz..." style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;border-radius:12px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(var(--accent-rgb),0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.09)'" onkeydown="if(event.key==='Enter')submitComment('${logId}')">
-      <button onclick="submitComment('${logId}')" style="background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 12px rgba(var(--accent-rgb),0.35);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    <div style="padding:10px 16px 28px;display:flex;gap:6px;border-top:1px solid var(--st-linia);flex-shrink:0;align-items:center;position:relative;">
+      <button id="cm-emoji-btn" onclick="toggleCmPanel('emoji')" style="background:rgba(255,255,255,0.04);border:1px solid var(--st-linia);border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;"><span class="ik ik-buzka" aria-hidden="true"></span></button>
+      <button id="cm-gif-btn" onclick="toggleCmPanel('gif')" style="background:rgba(255,255,255,0.04);border:1px solid var(--st-linia);border-radius:10px;height:38px;padding:0 10px;cursor:pointer;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.1em;color:var(--st-tekst2);flex-shrink:0;transition:all 0.15s;">GIF</button>
+      <input id="comment-inp" type="text" placeholder="Napisz komentarz..." style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;border-radius:12px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(var(--st-akcent-rgb),0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.09)'" onkeydown="if(event.key==='Enter')submitComment('${logId}')">
+      <button onclick="submitComment('${logId}')" style="background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));border:none;border-radius:12px;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 12px rgba(var(--st-akcent-rgb),0.35);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>`;
 
@@ -10639,18 +10639,18 @@ function toggleCmPanel(type) {
     const isOpen = emojiBar.style.display !== 'none';
     emojiBar.style.display = isOpen ? 'none' : 'flex';
     gifPicker.style.display = 'none';
-    emojiBtn.style.background = isOpen ? 'rgba(255,255,255,0.04)' : 'rgba(var(--accent-rgb),0.12)';
-    emojiBtn.style.borderColor = isOpen ? 'var(--border)' : 'rgba(var(--accent-rgb),0.35)';
+    emojiBtn.style.background = isOpen ? 'rgba(255,255,255,0.04)' : 'rgba(var(--st-akcent-rgb),0.12)';
+    emojiBtn.style.borderColor = isOpen ? 'var(--st-linia)' : 'rgba(var(--st-akcent-rgb),0.35)';
     gifBtn.style.background = 'rgba(255,255,255,0.04)';
-    gifBtn.style.borderColor = 'var(--border)';
+    gifBtn.style.borderColor = 'var(--st-linia)';
   } else {
     const isOpen = gifPicker.style.display !== 'none';
     gifPicker.style.display = isOpen ? 'none' : 'block';
     emojiBar.style.display = 'none';
-    gifBtn.style.background = isOpen ? 'rgba(255,255,255,0.04)' : 'rgba(var(--accent-rgb),0.12)';
-    gifBtn.style.borderColor = isOpen ? 'var(--border)' : 'rgba(var(--accent-rgb),0.35)';
+    gifBtn.style.background = isOpen ? 'rgba(255,255,255,0.04)' : 'rgba(var(--st-akcent-rgb),0.12)';
+    gifBtn.style.borderColor = isOpen ? 'var(--st-linia)' : 'rgba(var(--st-akcent-rgb),0.35)';
     emojiBtn.style.background = 'rgba(255,255,255,0.04)';
-    emojiBtn.style.borderColor = 'var(--border)';
+    emojiBtn.style.borderColor = 'var(--st-linia)';
     if (!isOpen && !document.getElementById('cm-gif-grid').children.length) {
       cmSearchGifs('running');
     }
@@ -10669,11 +10669,11 @@ function insertCommentEmoji(emoji) {
 async function cmSearchGifs(q) {
   const grid = document.getElementById('cm-gif-grid');
   if (!grid) return;
-  grid.innerHTML = '<div style="color:var(--muted);font-size:11px;padding:8px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Szukam...</div>';
+  grid.innerHTML = '<div style="color:var(--st-tekst2);font-size:11px;padding:8px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Szukam...</div>';
   try {
     const { data: { session } } = await window.sb.auth.getSession();
     const token = session?.access_token;
-    if (!token) { grid.innerHTML = '<div style="color:var(--muted);font-size:11px;padding:8px;">Musisz być zalogowany</div>'; return; }
+    if (!token) { grid.innerHTML = '<div style="color:var(--st-tekst2);font-size:11px;padding:8px;">Musisz być zalogowany</div>'; return; }
     const r = await fetch(`https://afqojgkaveykxbltxzwm.supabase.co/functions/v1/gif-search?q=${encodeURIComponent(q||'running')}&limit=8`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
@@ -10685,9 +10685,9 @@ async function cmSearchGifs(q) {
       const safeLg = safeUrlAttr(lg);
       if (!safeSm || !safeLg) return '';
       return `<img src="${safeSm}" data-url="${safeLg}" onclick="sendCommentGif(this.dataset.url)" alt="" style="width:100%;border-radius:8px;cursor:pointer;aspect-ratio:16/9;object-fit:cover;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">`;
-    }).join('') || '<div style="color:var(--muted);font-size:11px;padding:8px;">Brak wyników</div>';
+    }).join('') || '<div style="color:var(--st-tekst2);font-size:11px;padding:8px;">Brak wyników</div>';
   } catch(e) {
-    grid.innerHTML = '<div style="color:var(--muted);font-size:11px;padding:8px;">Błąd ładowania GIFów</div>';
+    grid.innerHTML = '<div style="color:var(--st-tekst2);font-size:11px;padding:8px;">Błąd ładowania GIFów</div>';
   }
 }
 
@@ -10710,7 +10710,7 @@ async function _loadComments(logId) {
   try {
     const {data}=await sb.from('log_comments').select('id,body,created_at,athlete_id').eq('log_id',logId).order('created_at',{ascending:true}).limit(50);
     await _dopiszAutorow(data);
-    if(!data||!data.length){el.innerHTML= PUSTKA.dekoruj('wiadomosci', '<div style="text-align:center;padding:24px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak komentarzy</div>');return;}
+    if(!data||!data.length){el.innerHTML= PUSTKA.dekoruj('wiadomosci', '<div style="text-align:center;padding:24px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak komentarzy</div>');return;}
     el.innerHTML=data.map(function(cm){
       const nm=(cm.athletes&&cm.athletes.full_name)||'Biegacz';
       const av=(cm.athletes&&cm.athletes.avatar_url)||'';
@@ -10722,21 +10722,21 @@ async function _loadComments(logId) {
       const avInner=av&&safeUrlAttr(av)?'<img src="'+safeUrlAttr(av)+'" data-ini="'+iniSafe+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';this.parentElement.textContent=this.dataset.ini">':iniSafe;
       const avClick=own?'':' onclick="location.href=\'profil.html?id='+cm.athlete_id+'\'" ';
       return '<div style="display:flex;gap:10px;margin-bottom:12px;">'
-        +'<div'+avClick+' style="width:32px;height:32px;border-radius:50%;background:'+(own?'var(--accent)':'rgba(255,255,255,0.08)')+';display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:12px;flex-shrink:0;overflow:hidden;color:#fff;'+(own?'':'cursor:pointer;')+'">'+avInner+'</div>'
-        +'<div style="flex:1;background:var(--card2);border-radius:10px;padding:8px 12px;">'
+        +'<div'+avClick+' style="width:32px;height:32px;border-radius:50%;background:'+(own?'var(--st-akcent)':'rgba(255,255,255,0.08)')+';display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:12px;flex-shrink:0;overflow:hidden;color:#fff;'+(own?'':'cursor:pointer;')+'">'+avInner+'</div>'
+        +'<div style="flex:1;background:var(--st-karta2);border-radius:10px;padding:8px 12px;">'
         +'<div'+avClick+' style="font-size:12px;font-weight:600;margin-bottom:2px;'+(own?'':'cursor:pointer;')+'">'+nmSafe+'</div>'
         +'<div style="font-size:13px;line-height:1.5;">'+renderMessageBody(cm.body)+'</div>'
-        +'<div style="font-size:9px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px;">'+t+'</div>'
+        +'<div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px;">'+t+'</div>'
         +'</div>'
-        +(own?'<button onclick="deleteComment(\''+cm.id+'\',\''+logId+'\')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px;flex-shrink:0;align-self:flex-start;">\xd7</button>':'')
+        +(own?'<button onclick="deleteComment(\''+cm.id+'\',\''+logId+'\')" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:14px;padding:2px;flex-shrink:0;align-self:flex-start;">\xd7</button>':'')
         +'</div>';
     }).join('');
     el.scrollTop=el.scrollHeight;
   } catch(e){
     if(e.message&&e.message.includes('does not exist')){
-      el.innerHTML='<div style="padding:20px;color:var(--muted);font-size:12px;text-align:center;">Brak tabeli log_comments w Supabase</div>';
+      el.innerHTML='<div style="padding:20px;color:var(--st-tekst2);font-size:12px;text-align:center;">Brak tabeli log_comments w Supabase</div>';
     } else {
-      el.innerHTML='<div style="padding:20px;color:var(--muted);font-size:12px;text-align:center;">Błąd: '+escapeHtml(e.message)+'</div>';
+      el.innerHTML='<div style="padding:20px;color:var(--st-tekst2);font-size:12px;text-align:center;">Błąd: '+escapeHtml(e.message)+'</div>';
     }
   }
 }
@@ -10837,21 +10837,21 @@ function loadChallenges() {
       : (osiagniete && !earned)
         ? `<div style="font-size:10px;color:${col};font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:6px;">Próg osiągnięty ✓ — odznaka doleci po przeliczeniu</div>`
         : '';
-    return `<div style="background:var(--card);border:1px solid ${earned?col:'var(--border)'};border-radius:16px;padding:14px 16px;margin-bottom:10px;${earned?'box-shadow:0 0 16px '+col+'22;':''}">
+    return `<div style="background:var(--st-karta);border:1px solid ${earned?col:'var(--st-linia)'};border-radius:16px;padding:14px 16px;margin-bottom:10px;${earned?'box-shadow:0 0 16px '+col+'22;':''}">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
         <img src="${window.bmOdznakaSrc(ch.badge, 48)}" srcset="${window.bmOdznakaSrcset(ch.badge, 48)}" style="width:48px;height:48px;border-radius:10px;flex-shrink:0;${window.bmOdznakaKsztalt(ch.badge)}${earned?'box-shadow:0 0 12px '+col+'55;':'filter:grayscale(0.4) brightness(0.7);'}" onerror="this.style.display='none'">
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <div style="font-size:14px;font-weight:600;">${escapeHtml(ch.title)}</div>
             ${earned ? `<span style="color:var(--st-ok);font-size:13px;">✓</span>` : ''}
-            <span style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;">${isMonthly?'MIESIĄC':'TYDZIEŃ'}</span>
+            <span style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;">${isMonthly?'MIESIĄC':'TYDZIEŃ'}</span>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${ch.desc}</div>
+          <div style="font-size:11px;color:var(--st-tekst2);margin-top:2px;">${ch.desc}</div>
           ${almostLabel}
         </div>
         <div style="text-align:right;flex-shrink:0;">
           <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:${col};">${typeof prog==='number'?prog.toFixed(ch.unit==='km'?1:0):'0'}</div>
-          <div style="font-size:9px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">/ ${ch.target} ${ch.unit}</div>
+          <div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">/ ${ch.target} ${ch.unit}</div>
         </div>
       </div>
       <div style="background:rgba(255,255,255,0.06);border-radius:4px;height:4px;overflow:hidden;">
@@ -10862,15 +10862,15 @@ function loadChallenges() {
 
   // Render z zerowym postępem najpierw
   function render(progMap, earnedSet) {
-    let html = `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);padding:0 0 8px;">Ten tydzień</div>`;
+    let html = `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);padding:0 0 8px;">Ten tydzień</div>`;
     [w1,w2,w3].forEach(ch => {
       html += buildCard(ch, progMap[ch.kind]?.[ch.id]||progMap[ch.kind]||0, earnedSet.has(ch.badge), false);
     });
-    html += `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);padding:8px 0 8px;">Ten miesiąc</div>`;
+    html += `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);padding:8px 0 8px;">Ten miesiąc</div>`;
     [m1,m2].forEach(ch => {
       html += buildCard(ch, progMap['m_'+ch.id]||0, earnedSet.has(ch.badge), true);
     });
-    html += `<div style="text-align:center;padding:10px 0 0;font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Tygodniowe resetują się w poniedziałek</div>`;
+    html += `<div style="text-align:center;padding:10px 0 0;font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Tygodniowe resetują się w poniedziałek</div>`;
     el.innerHTML = html;
   }
 
@@ -10889,15 +10889,15 @@ function loadChallenges() {
 
     // Specjalna mapa dla render
     function renderWithData() {
-      let html = `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);padding:0 0 8px;">Ten tydzień</div>`;
+      let html = `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);padding:0 0 8px;">Ten tydzień</div>`;
       [w1,w2,w3].forEach(ch => {
         html += buildCard(ch, progMap[ch.id]||0, earnedSet.has(ch.badge), false);
       });
-      html += `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);padding:8px 0 8px;">Ten miesiąc</div>`;
+      html += `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);padding:8px 0 8px;">Ten miesiąc</div>`;
       [m1,m2].forEach(ch => {
         html += buildCard(ch, progMap['m_'+ch.id]||0, earnedSet.has(ch.badge), true);
       });
-      html += `<div style="text-align:center;padding:10px 0 0;font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Tygodniowe resetują się w poniedziałek</div>`;
+      html += `<div style="text-align:center;padding:10px 0 0;font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Tygodniowe resetują się w poniedziałek</div>`;
       el.innerHTML = html;
     }
     renderWithData();
@@ -10909,7 +10909,7 @@ async function loadFollowing() {
   if (!_athleteId) return;
   const el = document.getElementById('social-following-content');
   if (!el) return;
-  el.innerHTML = '<div style="text-align:center;padding:16px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Ładowanie...</div>';
+  el.innerHTML = '<div style="text-align:center;padding:16px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Ładowanie...</div>';
 
   // Krok 1: pobierz listę obserwowanych ID
   const { data: followRows, error: fErr } = await sb.from('follows')
@@ -10917,7 +10917,7 @@ async function loadFollowing() {
     .eq('follower_id', _athleteId);
 
   if (!followRows || followRows.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Nie obserwujesz jeszcze nikogo.</div>';
+    el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Nie obserwujesz jeszcze nikogo.</div>';
     return;
   }
 
@@ -10928,7 +10928,7 @@ async function loadFollowing() {
     .in('id', ids);
 
   if (!athletes || athletes.length === 0) {
-    el.innerHTML = PUSTKA.dekoruj('znajomi', '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak danych obserwowanych.</div>');
+    el.innerHTML = PUSTKA.dekoruj('znajomi', '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak danych obserwowanych.</div>');
     return;
   }
 
@@ -10938,11 +10938,11 @@ async function loadFollowing() {
     const avInner = a.avatar_url && safeUrlAttr(a.avatar_url)
       ? '<img src="'+safeUrlAttr(a.avatar_url)+'" data-ini="'+escapeHtml(ini)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display=\'none\';this.parentElement.textContent=this.dataset.ini">'
       : escapeHtml(ini);
-    return `<div onclick="openAthleteProfile('${a.id}')" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-      <div style="width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;flex-shrink:0;overflow:hidden;color:#fff;">${avInner}</div>
+    return `<div onclick="openAthleteProfile('${a.id}')" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--st-akcent)'" onmouseout="this.style.borderColor='var(--st-linia)'">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--st-akcent);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;flex-shrink:0;overflow:hidden;color:#fff;">${avInner}</div>
       <div style="flex:1;">
         <div style="font-size:14px;font-weight:600;">${escapeHtml(name)}</div>
-        ${a.goal ? `<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:1px;">${escapeHtml(a.goal)}</div>` : ''}
+        ${a.goal ? `<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:1px;">${escapeHtml(a.goal)}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
         ${/* ⚠️ Było samo „M: 2:59:07" — skrót, którego nikt nie rozwijał, i do tego
@@ -10950,8 +10950,8 @@ async function loadFollowing() {
               z ankiety, np. „Poprawa formy"). Zmierzone 28.08.2026: `pb_marathon`
               ma 13 z 63 zawodników, a `goal` — 62, więc kolumna jest rzadka
               i tym bardziej musi mówić, co pokazuje. */''}
-        ${a.pb_marathon ? `<div style="font-size:9px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">PB maraton ${escapeHtml(a.pb_marathon)}</div>` : ''}
-        <button onclick="event.stopPropagation();unfollowAthlete('${a.id}',this.closest('[onclick]'))" style="background:transparent;border:1px solid var(--border);color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px;cursor:pointer;">Przestań</button>
+        ${a.pb_marathon ? `<div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">PB maraton ${escapeHtml(a.pb_marathon)}</div>` : ''}
+        <button onclick="event.stopPropagation();unfollowAthlete('${a.id}',this.closest('[onclick]'))" style="background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px;cursor:pointer;">Przestań</button>
       </div>
     </div>`;
   }).join('');
@@ -10965,14 +10965,14 @@ function socialSearch(q) {
     loadSuggestedProfiles();
     return;
   }
-  el.innerHTML = '<div style="text-align:center;padding:16px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Szukam...</div>';
+  el.innerHTML = '<div style="text-align:center;padding:16px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Szukam...</div>';
   _searchTimer = setTimeout(()=>_doSearch(q), 400);
 }
 
 async function loadSuggestedProfiles() {
   const el = document.getElementById('social-search-results');
   if (!el) return;
-  el.innerHTML = '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:10px;">Sugerowane profile</div>';
+  el.innerHTML = '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:10px;">Sugerowane profile</div>';
 
   const { data } = await sb.from('public_athletes')
     .select('id,full_name,avatar_url,city')
@@ -10980,13 +10980,13 @@ async function loadSuggestedProfiles() {
     .limit(6);
 
   if (!data || data.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:24px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Wpisz imię żeby szukać</div>';
+    el.innerHTML = '<div style="text-align:center;padding:24px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Wpisz imię żeby szukać</div>';
     return;
   }
   const { data: myF } = await sb.from('follows').select('following_id').eq('follower_id', _athleteId);
   const fSet = new Set((myF||[]).map(f=>f.following_id));
   await loadFriendStatusesForSearch(data.map(function(a){return a.id;}));   /* S-B4: sugerowani też pokazują „Znajomi” / „Wysłano” */
-  el.innerHTML = '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:10px;">Sugerowane profile</div>'
+  el.innerHTML = '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:10px;">Sugerowane profile</div>'
     + _buildAthleteCards(data, fSet);
 }
 
@@ -11000,7 +11000,7 @@ async function _doSearch(q) {
     .limit(20);
   const results = (data || []).filter(a => a.id !== _athleteId);
   if (!results.length) {
-    el.innerHTML = PUSTKA.dekoruj('wyniki', '<div style="text-align:center;padding:24px 0;color:var(--muted);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak wyników dla "' + escapeHtml(q) + '"</div>');
+    el.innerHTML = PUSTKA.dekoruj('wyniki', '<div style="text-align:center;padding:24px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak wyników dla "' + escapeHtml(q) + '"</div>');
     return;
   }
   const { data: myF } = await sb.from('follows').select('following_id').eq('follower_id', _athleteId);
@@ -11033,30 +11033,30 @@ function _buildAthleteCards(athletes, fSet) {
       ? '<img src="'+safeUrlAttr(a.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">'
       : escapeHtml(ini);
 
-    var followBtn = '<button data-tid="'+a.id+'" data-isf="'+isF+'" onclick="event.stopPropagation();var t=this.dataset.tid,f=this.dataset.isf===\'true\';toggleFollow(t,this,f)" style="background:transparent;border:1px solid var(--border);color:var(--muted);font:500 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">'+(isF?'\u2713 Obserwujesz':'Obserwuj')+'</button>';
+    var followBtn = '<button data-tid="'+a.id+'" data-isf="'+isF+'" onclick="event.stopPropagation();var t=this.dataset.tid,f=this.dataset.isf===\'true\';toggleFollow(t,this,f)" style="background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font:500 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">'+(isF?'\u2713 Obserwujesz':'Obserwuj')+'</button>';
 
     var friendBtn = '';
     if (fsStatus === 'accepted') {
-      friendBtn = '<span style="font-size:9px;color:var(--green);padding:5px 8px;">\u2713 Znajomi</span>';
+      friendBtn = '<span style="font-size:9px;color:var(--st-ok);padding:5px 8px;">\u2713 Znajomi</span>';
     } else if (fsStatus === 'pending_sent') {
-      friendBtn = '<span style="font-size:9px;color:var(--accent);padding:5px 8px;">\u23f3 Wysłano</span>';
+      friendBtn = '<span style="font-size:9px;color:var(--st-akcent);padding:5px 8px;">\u23f3 Wysłano</span>';
     } else if (fsStatus === 'pending_received') {
-      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;acceptFriendFromSearch(r,this)" style="background:rgba(61,184,112,0.15);border:1px solid rgba(61,184,112,0.4);color:var(--green);font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>';
+      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;acceptFriendFromSearch(r,this)" style="background:rgba(var(--st-ok-rgb),0.15);border:1px solid rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>';
     } else {
-      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;sendFriendFromSearch(r,this)" style="background:var(--accent);border:1px solid var(--accent);color:#fff;font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">+ Znajomi</button>';
+      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;sendFriendFromSearch(r,this)" style="background:var(--st-akcent);border:1px solid var(--st-akcent);color:#fff;font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">+ Znajomi</button>';
     }
 
     var isPrivate = a.is_public === false;
     var privBadge = isPrivate
-      ? ' <span style="display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:5px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.05em;vertical-align:middle;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>prywatny</span>'
+      ? ' <span style="display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--st-tekst2);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:5px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.05em;vertical-align:middle;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>prywatny</span>'
       : '';
 
-    return '<div data-pid="'+a.id+'" onclick="openAthleteProfile(this.dataset.pid)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;">'
-      + '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;overflow:hidden;">' + av + '</div>'
+    return '<div data-pid="'+a.id+'" onclick="openAthleteProfile(this.dataset.pid)" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;">'
+      + '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;overflow:hidden;">' + av + '</div>'
       + '<div style="flex:1;min-width:0;">'
       + '<div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(name) + privBadge + '</div>'
       /* S-B4 (blizna-433): obcy nie dostaje na liście celu, rekordu ani wolnego tekstu — tylko miasto (albo nic). Szczegóły są na profilu. */
-      + (a.city ? '<div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(a.city) + '</div>' : '')
+      + (a.city ? '<div style="font-size:12px;color:var(--st-tekst2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(a.city) + '</div>' : '')
       + '</div>'
       + '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;" onclick="event.stopPropagation();">' + friendBtn + followBtn + '</div>'
       + '</div>';
@@ -11098,7 +11098,7 @@ async function acceptFriendFromSearch(targetId, btn) {
   if (res.error) { toast('Błąd: '+res.error.message); return; }
   if (!window._friendStatuses) window._friendStatuses={};
   window._friendStatuses[targetId]='accepted';
-  btn.outerHTML='<span style="font-size:9px;color:var(--green);padding:5px 8px;">\u2713 Znajomi</span>';
+  btn.outerHTML='<span style="font-size:9px;color:var(--st-ok);padding:5px 8px;">\u2713 Znajomi</span>';
   /* ⚠️ Stało tu `\U0001f389` — escape ze składni Pythona/C. JavaScript nie zna
      wielkiego `U`, więc gubił backslash i wypisywał goły tekst „U0001f389";
      Maciek zgłosił to jako „jakiś kod uf coś tam". Emoji spoza BMP zapisuje się
@@ -11118,7 +11118,7 @@ async function loadFriends() {
   if (!_athleteId) return;
   var el = document.getElementById('social-friends-content');
   if (!el) return;
-  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);font-size:12px;">Ładowanie...</div>';
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--st-tekst2);font-size:12px;">Ładowanie...</div>';
 
   var res = await sb.from('friendships')
     .select('id,status,requester_id,addressee_id')
@@ -11126,7 +11126,7 @@ async function loadFriends() {
   var rows = res.data || [];
 
   if (!rows.length) {
-    el.innerHTML = PUSTKA.dekoruj('znajomi', '<div style="text-align:center;padding:40px 16px;color:var(--muted);font-size:12px;line-height:2;">Nie masz jeszcze znajomych.<br>Użyj zakładki <b>Znajdź</b>!</div>');
+    el.innerHTML = PUSTKA.dekoruj('znajomi', '<div style="text-align:center;padding:40px 16px;color:var(--st-tekst2);font-size:12px;line-height:2;">Nie masz jeszcze znajomych.<br>Użyj zakładki <b>Znajdź</b>!</div>');
     return;
   }
 
@@ -11147,8 +11147,8 @@ async function loadFriends() {
     var avInner = a.avatar_url && safeUrlAttr(a.avatar_url)
       ? '<img src="'+safeUrlAttr(a.avatar_url)+'" alt="'+escapeHtml(ini)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent=this.alt">'
       : escapeHtml(ini);
-    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;">'
-      +'<div data-id="'+escapeHtml(id)+'" onclick="openAthleteProfile(this.dataset.id)" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;">'+avInner+'</div>'
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;margin-bottom:8px;">'
+      +'<div data-id="'+escapeHtml(id)+'" onclick="openAthleteProfile(this.dataset.id)" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;">'+avInner+'</div>'
       +'<div data-id="'+escapeHtml(id)+'" onclick="openAthleteProfile(this.dataset.id)" style="flex:1;cursor:pointer;"><div style="font-size:13px;font-weight:500;">'+nm+'</div></div>'
       +(extra||'')
       +'</div>';
@@ -11156,24 +11156,24 @@ async function loadFriends() {
 
   var html = '';
   if (pending_in.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">Zaproszenia ('+pending_in.length+')</div>';
+    html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-akcent);margin-bottom:8px;">Zaproszenia ('+pending_in.length+')</div>';
     html += pending_in.map(function(r){
       var rid = r.requester_id;
       return card(rid,
-        '<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;acceptFriendFromSearch(r,this)" style="background:rgba(61,184,112,0.15);border:1px solid rgba(61,184,112,0.4);color:var(--green);font-size:10px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>'
-        +'<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;rejectFriend(r)" style="background:none;border:1px solid var(--border);color:var(--muted);font-size:10px;padding:6px 10px;border-radius:8px;cursor:pointer;margin-left:4px;">&#10005;</button>');
+        '<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;acceptFriendFromSearch(r,this)" style="background:rgba(var(--st-ok-rgb),0.15);border:1px solid rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);font-size:10px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>'
+        +'<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;rejectFriend(r)" style="background:none;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:10px;padding:6px 10px;border-radius:8px;cursor:pointer;margin-left:4px;">&#10005;</button>');
     }).join('');
   }
   if (accepted.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:8px;">Znajomi ('+accepted.length+')</div>';
+    html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);margin-bottom:8px;margin-top:8px;">Znajomi ('+accepted.length+')</div>';
     html += accepted.map(function(r){
       var oid = r.requester_id===_athleteId?r.addressee_id:r.requester_id;
-      return card(oid,'<svg data-id="'+escapeHtml(oid)+'" onclick="openAthleteProfile(this.dataset.id)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="cursor:pointer;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>');
+      return card(oid,'<svg data-id="'+escapeHtml(oid)+'" onclick="openAthleteProfile(this.dataset.id)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--st-tekst2)" stroke-width="2" style="cursor:pointer;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>');
     }).join('');
   }
   if (pending_out.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:8px;">Wysłane</div>';
-    html += pending_out.map(function(r){return card(r.addressee_id,'<span style="font-size:9px;color:var(--accent);">&#x23F3; Oczekuje</span>');}).join('');
+    html += '<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);margin-bottom:8px;margin-top:8px;">Wysłane</div>';
+    html += pending_out.map(function(r){return card(r.addressee_id,'<span style="font-size:9px;color:var(--st-akcent);">&#x23F3; Oczekuje</span>');}).join('');
   }
   el.innerHTML = html;
   sb.from('notifications').update({read:true}).eq('athlete_id',_athleteId).eq('type','friend_request').then(function(){checkFriendRequests();});
@@ -11188,14 +11188,14 @@ async function toggleFollow(targetId, btn, isFollowing) {
       .eq('follower_id',_athleteId).eq('following_id',targetId);
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
     btn.textContent='Obserwuj'; btn.style.background='transparent';
-    btn.style.borderColor='var(--border)'; btn.style.color='var(--muted)';
+    btn.style.borderColor='var(--st-linia)'; btn.style.color='var(--st-tekst2)';
     btn.onclick=()=>toggleFollow(targetId,btn,false);
   } else {
     const { error } = await sb.from('follows').insert(
       {follower_id:_athleteId, following_id:targetId});
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
     btn.textContent='\u2713 Obserwujesz'; btn.style.background='transparent';
-    btn.style.borderColor='var(--border)'; btn.style.color='var(--muted)';
+    btn.style.borderColor='var(--st-linia)'; btn.style.color='var(--st-tekst2)';
     btn.onclick=()=>toggleFollow(targetId,btn,true);
     _sendFollowNotification(targetId);
   }
@@ -11250,8 +11250,8 @@ async function _apToggleFollow(targetId, isFollowing) {
       .eq('follower_id', _athleteId).eq('following_id', targetId);
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
     btn.textContent = '+ Obserwuj';
-    btn.style.background = 'var(--accent)';
-    btn.style.borderColor = 'var(--accent)';
+    btn.style.background = 'var(--st-akcent)';
+    btn.style.borderColor = 'var(--st-akcent)';
     btn.style.color = '#fff';
     btn.onclick = () => _apToggleFollow(targetId, false);
   } else {
@@ -11260,8 +11260,8 @@ async function _apToggleFollow(targetId, isFollowing) {
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
     btn.textContent = '✓ Obserwujesz';
     btn.style.background = 'transparent';
-    btn.style.borderColor = 'var(--border)';
-    btn.style.color = 'var(--muted)';
+    btn.style.borderColor = 'var(--st-linia)';
+    btn.style.color = 'var(--st-tekst2)';
     btn.onclick = () => _apToggleFollow(targetId, true);
     _sendFollowNotification(targetId);
   }
@@ -11306,9 +11306,9 @@ function toggleFriendsActivity() {
 function _syncFriendsActBtn() {
   const off = localStorage.getItem('bm_friends_activity_off') === '1';
   const icon = document.getElementById('friends-act-icon');
-  if (icon) icon.setAttribute('stroke', off ? 'var(--muted)' : 'var(--accent)');
+  if (icon) icon.setAttribute('stroke', off ? 'var(--st-tekst2)' : 'var(--st-akcent)');
   const btn = document.getElementById('friends-act-btn');
-  if (btn) btn.style.borderColor = off ? 'var(--border)' : 'rgba(var(--accent-rgb),0.5)';
+  if (btn) btn.style.borderColor = off ? 'var(--st-linia)' : 'rgba(var(--st-akcent-rgb),0.5)';
 }
 
 // ── POWIADOMIENIA ─────────────────────────────────────────────────
@@ -12712,12 +12712,12 @@ async function loadPendingDuelsBanner() {
       (athletes || []).forEach(a => nameMap[a.id] = a.full_name || 'Biegacz');
       const firstName = nameMap[pending[0].challenger_id] || 'Biegacz';
       const more = pending.length > 1 ? ' +' + (pending.length - 1) + ' inn.' : '';
-      html += '<div onclick="showSection(\'social\');switchSocialTab(\'challenges\');" style="background:linear-gradient(135deg,rgba(var(--accent-rgb),0.15),rgba(255,122,69,0.08));border:1px solid rgba(var(--accent-rgb),0.4);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;cursor:pointer;">'
+      html += '<div onclick="showSection(\'social\');switchSocialTab(\'challenges\');" style="background:linear-gradient(135deg,rgba(var(--st-akcent-rgb),0.15),rgba(var(--st-akcent-rgb),0.08));border:1px solid rgba(var(--st-akcent-rgb),0.4);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;cursor:pointer;">'
         + '<div style="flex:1;min-width:0;">'
-          + '<div style="font-size:13px;font-weight:600;color:var(--fg);">Masz nowe wyzwania!</div>'
-          + '<div style="font-size:11px;color:var(--fg2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(firstName) + ' wyzwał Cię na pojedynek' + more + '</div>'
+          + '<div style="font-size:13px;font-weight:600;color:var(--st-tekst);">Masz nowe wyzwania!</div>'
+          + '<div style="font-size:11px;color:var(--st-tekst2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(firstName) + ' wyzwał Cię na pojedynek' + more + '</div>'
         + '</div>'
-        + '<div style="background:var(--accent);color:#fff;font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:8px;font-weight:600;flex-shrink:0;">' + pending.length + '</div>'
+        + '<div style="background:var(--st-akcent);color:#fff;font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:8px;font-weight:600;flex-shrink:0;">' + pending.length + '</div>'
       + '</div>';
     } else if (active && active.length) {
       // Brak pending, ale są aktywne — info o trwających pojedynkach
@@ -12732,12 +12732,12 @@ async function loadPendingDuelsBanner() {
         const diffD = Math.floor(diffH / 24);
         timeStr = diffD > 0 ? '· kończy się za ' + diffD + 'd ' + (diffH % 24) + 'h' : '· kończy się za ' + diffH + 'h';
       }
-      html += '<div onclick="showSection(\'social\');switchSocialTab(\'challenges\');" style="background:rgba(61,184,112,0.08);border:1px solid rgba(61,184,112,0.3);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;cursor:pointer;">'
-        + '<div style="flex:1;font-size:12px;color:var(--fg);">'
+      html += '<div onclick="showSection(\'social\');switchSocialTab(\'challenges\');" style="background:rgba(var(--st-ok-rgb),0.08);border:1px solid rgba(var(--st-ok-rgb),0.3);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;cursor:pointer;">'
+        + '<div style="flex:1;font-size:12px;color:var(--st-tekst);">'
           + '<span style="font-weight:600;">Aktywne pojedynki: ' + active.length + '</span>'
-          + (timeStr ? ' <span style="color:var(--muted);font-size:10px;">' + timeStr + '</span>' : '')
+          + (timeStr ? ' <span style="color:var(--st-tekst2);font-size:10px;">' + timeStr + '</span>' : '')
         + '</div>'
-        + '<div style="color:var(--muted);font-size:14px;">›</div>'
+        + '<div style="color:var(--st-tekst2);font-size:14px;">›</div>'
       + '</div>';
     }
 
@@ -12767,9 +12767,9 @@ async function loadDuelsToContainer() {
 
   if (!duels || !duels.length) {
     // Pokaż mini banner zachęcający tylko jeśli nie ma pojedynków
-    const banner = '<div id="duels-banner" style="background:linear-gradient(135deg,rgba(var(--accent-rgb),0.08),rgba(255,122,69,0.05));border:1px solid rgba(var(--accent-rgb),0.25);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">'
-      + '<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:700;color:var(--fg);">Pojedynki 1v1</div>'
-      + '<div style="font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:3px;">Wyzwij znajomego z jego profilu</div></div>'
+    const banner = '<div id="duels-banner" style="background:linear-gradient(135deg,rgba(var(--st-akcent-rgb),0.08),rgba(var(--st-akcent-rgb),0.05));border:1px solid rgba(var(--st-akcent-rgb),0.25);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">'
+      + '<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:700;color:var(--st-tekst);">Pojedynki 1v1</div>'
+      + '<div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:3px;">Wyzwij znajomego z jego profilu</div></div>'
       + '</div>';
     target.insertAdjacentHTML('afterbegin', banner);
     return;
@@ -12800,30 +12800,30 @@ async function loadDuelsToContainer() {
 
   // Przychodzące (czekają na moją decyzję)
   if (incoming.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;">Wyzwano Cię (' + incoming.length + ')</div>';
+    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;">Wyzwano Cię (' + incoming.length + ')</div>';
     for (const d of incoming) html += _duelCardIncoming(d, athMap[d.challenger_id]);
   }
 
   // Aktywne
   if (active.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;">Aktywne (' + active.length + ')</div>';
+    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;">Aktywne (' + active.length + ')</div>';
     for (const d of active) html += _duelCardActive(d, athMap[d.challenger_id === _athleteId ? d.opponent_id : d.challenger_id]);
   }
 
   // Wysłane (czekam na akceptację)
   if (outgoing.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;">Wysłane (' + outgoing.length + ')</div>';
+    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;">Wysłane (' + outgoing.length + ')</div>';
     for (const d of outgoing) html += _duelCardOutgoing(d, athMap[d.opponent_id]);
   }
 
   // Historia (krótka, max 5)
   if (finished.length) {
-    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;"><img src="' + window.assetUrl('icon-radio-trophy.webp') + '" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;" alt="">Historia</div>';
+    html += '<div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;font-weight:700;"><img src="' + window.assetUrl('icon-radio-trophy.webp') + '" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;" alt="">Historia</div>';
     for (const d of finished) html += _duelCardFinished(d, athMap[d.challenger_id === _athleteId ? d.opponent_id : d.challenger_id]);
   }
 
   // Separator wizualny pomiędzy pojedynkami a wyzwaniami
-  html += '<div style="height:1px;background:var(--border);margin:18px 0 4px;"></div>';
+  html += '<div style="height:1px;background:var(--st-linia);margin:18px 0 4px;"></div>';
   html += '<div style="font-size:11px;font-weight:700;letter-spacing:0.05em;padding:6px 0 4px;"><img src="' + window.assetUrl('icon-radio-trophy.webp') + '" style="width:15px;height:15px;vertical-align:-3px;margin-right:6px;" alt="">WYZWANIA TYGODNIOWE</div>';
 
   // Wstaw na początku — wyzwania zostaną pod tym
@@ -12845,25 +12845,25 @@ function _duelAvatar(athl, size) {
   const inner = athl?.avatar_url && safeUrlAttr(athl.avatar_url)
     ? '<img src="' + safeUrlAttr(athl.avatar_url) + '" alt="' + escapeHtml(ini) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display=\'none\';this.parentElement.textContent=this.alt">'
     : escapeHtml(ini);
-  return '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:' + Math.round(size*0.36) + 'px;flex-shrink:0;overflow:hidden;cursor:pointer;" onclick="location.href=\'profil.html?id=' + (athl?.id || '') + '\'">' + inner + '</div>';
+  return '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:' + Math.round(size*0.36) + 'px;flex-shrink:0;overflow:hidden;cursor:pointer;" onclick="location.href=\'profil.html?id=' + (athl?.id || '') + '\'">' + inner + '</div>';
 }
 
 function _duelCardIncoming(d, challenger) {
   const t = DUEL_TYPES[d.type] || {};
-  return '<div style="background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 0 16px rgba(var(--accent-rgb),0.15);">'
+  return '<div style="background:var(--st-karta);border:1px solid var(--st-akcent);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 0 16px rgba(var(--st-akcent-rgb),0.15);">'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">'
     + _duelAvatar(challenger, 40)
     + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="location.href=\'profil.html?id=' + (challenger?.id || '') + '\'">'
     + '<div style="font-size:13px;font-weight:600;">' + escapeHtml(challenger?.full_name || 'Biegacz') + '</div>'
-    + '<div style="font-size:10px;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.05em;margin-top:1px;">wyzywa Cię na pojedynek</div>'
+    + '<div style="font-size:10px;color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.05em;margin-top:1px;">wyzywa Cię na pojedynek</div>'
     + '</div></div>'
-    + '<div style="background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:10px;">'
-    + '<div style="font-size:12px;color:var(--fg);margin-bottom:3px;">' + _duelTypeLabel(d) + '</div>'
-    + '<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">' + (t.desc || '') + '</div>'
+    + '<div style="background:var(--st-karta2);border-radius:10px;padding:10px 12px;margin-bottom:10px;">'
+    + '<div style="font-size:12px;color:var(--st-tekst);margin-bottom:3px;">' + _duelTypeLabel(d) + '</div>'
+    + '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">' + (t.desc || '') + '</div>'
     + '</div>'
     + '<div style="display:flex;gap:8px;">'
-    + '<button onclick="acceptDuel(\'' + d.id + '\')" style="flex:2;background:var(--accent);border:none;color:#fff;border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:0.05em;">PRZYJMIJ</button>'
-    + '<button onclick="rejectDuel(\'' + d.id + '\')" style="flex:1;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;letter-spacing:0.05em;">Odrzuć</button>'
+    + '<button onclick="acceptDuel(\'' + d.id + '\')" style="flex:2;background:var(--st-akcent);border:none;color:#fff;border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:0.05em;">PRZYJMIJ</button>'
+    + '<button onclick="rejectDuel(\'' + d.id + '\')" style="flex:1;background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;letter-spacing:0.05em;">Odrzuć</button>'
     + '</div></div>';
 }
 
@@ -12891,31 +12891,31 @@ function _duelCardActive(d, opponent) {
     return parseInt(v);
   }
 
-  return '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;">'
+  return '<div style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;padding:14px;margin-bottom:10px;">'
     + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
-    + '<div style="font-size:11px;color:var(--fg2);">' + _duelTypeLabel(d) + '</div>'
-    + '<div style="font-size:9px;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;background:rgba(var(--accent-rgb),0.12);padding:3px 8px;border-radius:6px;letter-spacing:0.08em;">' + timeLabel + '</div>'
+    + '<div style="font-size:11px;color:var(--st-tekst2);">' + _duelTypeLabel(d) + '</div>'
+    + '<div style="font-size:9px;color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;background:rgba(var(--st-akcent-rgb),0.12);padding:3px 8px;border-radius:6px;letter-spacing:0.08em;">' + timeLabel + '</div>'
     + '</div>'
     + '<div style="display:flex;align-items:center;gap:8px;">'
-    + '<div style="flex:1;text-align:center;padding:10px;background:' + (winningMe?'rgba(61,184,112,0.12)':(tying?'var(--card2)':'rgba(255,80,80,0.05)')) + ';border-radius:10px;border:1px solid ' + (winningMe?'rgba(61,184,112,0.35)':'var(--border)') + ';">'
-    + '<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px;">TY</div>'
-    + '<div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:' + (winningMe?'var(--st-ok)':'var(--fg)') + ';line-height:1;">' + fmtScore(myScore) + '<span style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-left:3px;">' + (t.unit || '') + '</span></div>'
+    + '<div style="flex:1;text-align:center;padding:10px;background:' + (winningMe?'rgba(var(--st-ok-rgb),0.12)':(tying?'var(--st-karta2)':'rgba(var(--st-blad-rgb),0.05)')) + ';border-radius:10px;border:1px solid ' + (winningMe?'rgba(var(--st-ok-rgb),0.35)':'var(--st-linia)') + ';">'
+    + '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px;">TY</div>'
+    + '<div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:' + (winningMe?'var(--st-ok)':'var(--st-tekst)') + ';line-height:1;">' + fmtScore(myScore) + '<span style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-left:3px;">' + (t.unit || '') + '</span></div>'
     + '</div>'
-    + '<div style="font-family:Bebas Neue,sans-serif;font-size:18px;color:var(--muted);">vs</div>'
-    + '<div style="flex:1;text-align:center;padding:10px;background:' + (!winningMe&&!tying?'rgba(255,80,80,0.05)':'var(--card2)') + ';border-radius:10px;border:1px solid var(--border);cursor:pointer;" onclick="location.href=\'profil.html?id=' + (opponent?.id || '') + '\'">'
-    + '<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((opponent?.full_name || 'Biegacz').toUpperCase()) + '</div>'
-    + '<div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:var(--fg);line-height:1;">' + fmtScore(oppScore) + '<span style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-left:3px;">' + (t.unit || '') + '</span></div>'
+    + '<div style="font-family:Bebas Neue,sans-serif;font-size:18px;color:var(--st-tekst2);">vs</div>'
+    + '<div style="flex:1;text-align:center;padding:10px;background:' + (!winningMe&&!tying?'rgba(var(--st-blad-rgb),0.05)':'var(--st-karta2)') + ';border-radius:10px;border:1px solid var(--st-linia);cursor:pointer;" onclick="location.href=\'profil.html?id=' + (opponent?.id || '') + '\'">'
+    + '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((opponent?.full_name || 'Biegacz').toUpperCase()) + '</div>'
+    + '<div style="font-family:Bebas Neue,sans-serif;font-size:24px;color:var(--st-tekst);line-height:1;">' + fmtScore(oppScore) + '<span style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-left:3px;">' + (t.unit || '') + '</span></div>'
     + '</div></div></div>';
 }
 
 function _duelCardOutgoing(d, opponent) {
-  return '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;">'
+  return '<div style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;">'
     + _duelAvatar(opponent, 36)
     + '<div style="flex:1;min-width:0;cursor:pointer;" onclick="location.href=\'profil.html?id=' + (opponent?.id || '') + '\'">'
     + '<div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(opponent?.full_name || 'Biegacz') + '</div>'
-    + '<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:1px;">' + _duelTypeLabel(d) + '</div>'
+    + '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:1px;">' + _duelTypeLabel(d) + '</div>'
     + '</div>'
-    + '<button onclick="cancelDuel(\'' + d.id + '\')" style="background:transparent;border:1px solid var(--border);color:var(--muted);font-size:10px;padding:5px 10px;border-radius:8px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;">Anuluj</button>'
+    + '<button onclick="cancelDuel(\'' + d.id + '\')" style="background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:10px;padding:5px 10px;border-radius:8px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;">Anuluj</button>'
     + '</div>';
 }
 
@@ -12936,12 +12936,12 @@ function _duelCardFinished(d, opponent) {
     return parseInt(v);
   }
   const status = won ? 'Wygrana' : (draw ? 'Remis' : 'Porażka');
-  const statusColor = won ? '#3db870' : (draw ? 'var(--muted)' : '#e05050');
-  return '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;opacity:0.85;">'
+  const statusColor = won ? 'var(--st-ok)' : (draw ? 'var(--st-tekst2)' : 'var(--st-blad)');
+  return '<div style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;opacity:0.85;">'
     + _duelAvatar(opponent, 32)
     + '<div style="flex:1;min-width:0;">'
     + '<div style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ' + escapeHtml(opponent?.full_name || 'Biegacz') + '</div>'
-    + '<div style="font-size:9px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:1px;">' + (t.label || '') + ' · ' + fmtScore(myScore) + ' vs ' + fmtScore(oppScore) + '</div>'
+    + '<div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:1px;">' + (t.label || '') + ' · ' + fmtScore(myScore) + ' vs ' + fmtScore(oppScore) + '</div>'
     + '</div>'
     + '<div style="font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:' + statusColor + ';white-space:nowrap;">' + status + '</div>'
     + '</div>';
@@ -13117,18 +13117,18 @@ function openDuelModal(targetAthleteId, targetName) {
     modal.id = 'duel-modal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;';
     modal.onclick = function(e){ if(e.target===modal) closeDuelModal(); };
-    modal.innerHTML = '<div style="background:var(--card);border-top:1px solid var(--accent);border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:0 0 calc(20px + env(safe-area-inset-bottom,0));">'
+    modal.innerHTML = '<div style="background:var(--st-karta);border-top:1px solid var(--st-akcent);border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:0 0 calc(20px + env(safe-area-inset-bottom,0));">'
       + '<div style="width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:12px auto 14px;"></div>'
       + '<div style="padding:0 20px;">'
       + '<div style="font-family:Bebas Neue,sans-serif;font-size:26px;margin-bottom:4px;">Wyzwanie</div>'
-      + '<div style="font-size:13px;color:var(--fg2);margin-bottom:20px;" id="duel-target-name">na pojedynek</div>'
-      + '<div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Typ rywalizacji</div>'
+      + '<div style="font-size:13px;color:var(--st-tekst2);margin-bottom:20px;" id="duel-target-name">na pojedynek</div>'
+      + '<div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Typ rywalizacji</div>'
       + '<div id="duel-types" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;"></div>'
-      + '<div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Długość: <span id="duel-days-label" style="color:var(--accent);">7 dni</span></div>'
-      + '<input id="duel-days" type="range" min="3" max="60" value="7" oninput="document.getElementById(\'duel-days-label\').textContent = this.value + \' dni\'" style="width:100%;margin-bottom:18px;accent-color:var(--accent);">'
+      + '<div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Długość: <span id="duel-days-label" style="color:var(--st-akcent);">7 dni</span></div>'
+      + '<input id="duel-days" type="range" min="3" max="60" value="7" oninput="document.getElementById(\'duel-days-label\').textContent = this.value + \' dni\'" style="width:100%;margin-bottom:18px;accent-color:var(--st-akcent);">'
       + '<div style="display:flex;gap:8px;">'
-      + '<button onclick="closeDuelModal()" style="flex:1;background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Anuluj</button>'
-      + '<button onclick="sendDuelChallenge()" style="flex:2;background:var(--accent);border:none;color:#fff;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;font-weight:700;letter-spacing:0.08em;">WYŚLIJ WYZWANIE</button>'
+      + '<button onclick="closeDuelModal()" style="flex:1;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Anuluj</button>'
+      + '<button onclick="sendDuelChallenge()" style="flex:2;background:var(--st-akcent);border:none;color:#fff;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;font-weight:700;letter-spacing:0.08em;">WYŚLIJ WYZWANIE</button>'
       + '</div></div></div>';
     document.body.appendChild(modal);
   }
@@ -13138,9 +13138,9 @@ function openDuelModal(targetAthleteId, targetName) {
   const typesEl = document.getElementById('duel-types');
   window._duelSelectedType = 'km';
   typesEl.innerHTML = Object.entries(DUEL_TYPES).map(([k, v]) =>
-    '<button data-type="' + k + '" onclick="selectDuelType(this)" style="width:100%;background:' + (k==='km'?'rgba(var(--accent-rgb),0.12)':'var(--card2)') + ';border:1px solid ' + (k==='km'?'var(--accent)':'var(--border)') + ';color:var(--fg);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;">'
+    '<button data-type="' + k + '" onclick="selectDuelType(this)" style="width:100%;background:' + (k==='km'?'rgba(var(--st-akcent-rgb),0.12)':'var(--st-karta2)') + ';border:1px solid ' + (k==='km'?'var(--st-akcent)':'var(--st-linia)') + ';color:var(--st-tekst);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;">'
     + '<div style="font-size:20px;color:var(--st-akcent);"><span class="ik ik-' + v.icon + '" aria-hidden="true"></span></div>'
-    + '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">' + v.label + '</div><div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px;">' + v.desc + '</div></div>'
+    + '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">' + v.label + '</div><div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px;">' + v.desc + '</div></div>'
     + '</button>'
   ).join('');
   document.getElementById('duel-days').value = 7;
@@ -13153,11 +13153,11 @@ function selectDuelType(btn) {
   window._duelSelectedType = type;
   document.querySelectorAll('#duel-types button').forEach(b => {
     if (b.dataset.type === type) {
-      b.style.background = 'rgba(var(--accent-rgb),0.12)';
-      b.style.borderColor = 'var(--accent)';
+      b.style.background = 'rgba(var(--st-akcent-rgb),0.12)';
+      b.style.borderColor = 'var(--st-akcent)';
     } else {
-      b.style.background = 'var(--card2)';
-      b.style.borderColor = 'var(--border)';
+      b.style.background = 'var(--st-karta2)';
+      b.style.borderColor = 'var(--st-linia)';
     }
   });
 }

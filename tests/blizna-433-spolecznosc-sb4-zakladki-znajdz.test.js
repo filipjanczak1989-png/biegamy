@@ -56,7 +56,7 @@ test('(3) licznik zaproszeń: liczba z oczekujących zaproszeń, nazwa przycisku
   assert.equal(ZAW.split("getElementById('friends-badge')").length - 1, 1, 'znaczek ustawia jedno miejsce');
   assert.doesNotMatch(ZAW, /friendReqs>0\?'block':'none'/, 'ścieżka powiadomień nie chowa znaczka przy przeczytanych powiadomieniach');
   assert.ok(ZAW.includes("    checkFriendRequests();\n  } catch(e) {}"), 'ścieżka powiadomień odświeża licznik ze źródła');
-  assert.ok(ZAW.includes('<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span>'), 'stary wygląd: kropka bez liczby');
+  assert.ok(ZAW.includes('<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--st-akcent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span>'), 'stary wygląd: kropka bez liczby');
   const znaczek = regula('#section-social.spol-b #friends-badge');
   assert.match(znaczek, /position:absolute!important;top:1px!important;right:1px!important/, 'nakładka w rogu: nie zabiera szerokości zakładce (pierwszy zrzut: znaczek w rzędzie rozpychał „Znajomi”)');
   assert.match(znaczek, /min-width:16px;height:16px!important/); assert.match(znaczek, /font:700 10px\/16px 'DM Sans',sans-serif!important/); assert.match(znaczek, /pointer-events:none/);
@@ -70,7 +70,7 @@ test('(4) karty w „Znajdź”: zapytania bez celu i rekordu; na karcie samo mi
     assert.doesNotMatch(t, /pb_|goal|race_goals|target_date/, n + ': nie pobiera celu ani rekordów');
   }
   assert.doesNotMatch(karty, /a\.goal|a\.pb_|race_goals|target_date/, 'karta nie czyta celu ani rekordów');
-  assert.ok(karty.includes("+ (a.city ? '<div style=\"font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">' + escapeHtml(a.city) + '</div>' : '')"));
+  assert.ok(karty.includes("+ (a.city ? '<div style=\"font-size:12px;color:var(--st-tekst2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">' + escapeHtml(a.city) + '</div>' : '')"));
   assert.ok(sug.includes('await loadFriendStatusesForSearch(data.map(function(a){return a.id;}));'), 'sugerowani znają stan znajomości');
   // karta zbudowana naprawdę: bez miasta nie ma drugiej linii; tekst złośliwy zostaje tekstem
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,13 +82,13 @@ test('(4) karty w „Znajdź”: zapytania bez celu i rekordu; na karcie samo mi
 
 test('(5) „+ Znajomi” główny, „Obserwuj” wyciszony (także po kliknięciu); karta bez ramki po dotknięciu', () => {
   const karty = funkcja('_buildAthleteCards'), obs = ZAW.slice(ZAW.indexOf('async function toggleFollow('), ZAW.indexOf('async function checkFriendRequests'));
-  assert.ok(karty.includes("style=\"background:var(--accent);border:1px solid var(--accent);color:#fff;font:700 12px/1 \\'DM Sans\\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;\">+ Znajomi</button>';"));
-  assert.ok(karty.includes("style=\"background:transparent;border:1px solid var(--border);color:var(--muted);font:500 12px/1 \\'DM Sans\\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;\">'+(isF?'\\u2713 Obserwujesz':'Obserwuj')+'</button>';"));
+  assert.ok(karty.includes("style=\"background:var(--st-akcent);border:1px solid var(--st-akcent);color:#fff;font:700 12px/1 \\'DM Sans\\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;\">+ Znajomi</button>';"));
+  assert.ok(karty.includes("style=\"background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font:500 12px/1 \\'DM Sans\\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;\">'+(isF?'\\u2713 Obserwujesz':'Obserwuj')+'</button>';"));
   assert.ok(karty.indexOf('friendBtn + followBtn') > 0, '„+ Znajomi” nad „Obserwuj”');
   assert.equal(karty.split('min-height:44px;min-width:104px;').length - 1, 3, 'trzy przyciski karty („+ Znajomi”, „Akceptuj”, „Obserwuj”) mają cel dotyku 44 px');
   assert.doesNotMatch(karty, /<button[^>]*font-size:9px/, 'żaden przycisk karty nie został przy 9 px');
   assert.doesNotMatch(karty, /onmouseover|onmouseout|91,140,255/, 'bez ramki po najechaniu i bez niebieskiego przycisku');
-  assert.ok(obs.includes("btn.textContent='Obserwuj'; btn.style.background='transparent';\n    btn.style.borderColor='var(--border)'; btn.style.color='var(--muted)';"), 'po cofnięciu obserwacji przycisk dalej wyciszony');
+  assert.ok(obs.includes("btn.textContent='Obserwuj'; btn.style.background='transparent';\n    btn.style.borderColor='var(--st-linia)'; btn.style.color='var(--st-tekst2)';"), 'po cofnięciu obserwacji przycisk dalej wyciszony');
   assert.ok(obs.includes("btn.textContent='\\u2713 Obserwujesz'; btn.style.background='transparent';"));
-  assert.doesNotMatch(obs, /background='var\(--accent\)'/);
+  assert.doesNotMatch(obs, /background='var\(--st-akcent\)'/);
 });
