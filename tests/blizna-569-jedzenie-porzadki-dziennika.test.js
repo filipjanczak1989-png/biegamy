@@ -50,7 +50,7 @@ test('(2) powitanie po polsku, o pierwszym ekranie, bez licznika kalorii', () =>
   assert.ok(od > 0 && doo > od);
   const tekst = NUT.slice(od, doo).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<option[\s\S]*?<\/option>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');   /* opcje formularza profilu (cel z korektą kcal) to nie treść powitania */
   assert.doesNotMatch(tekst, /barcode|\btap\b|tracker|Nutrition|\bAI\b|kcal|kalori|Dashboard|scan\b|search\b/i);
-  for (const fraza of ['Witaj w Jedzeniu', 'Paliwo na dziś', 'Dziennik posiłków', 'kod kreskowy', 'sztuczna inteligencja']) assert.ok(new RegExp(fraza, 'i').test(tekst), fraza);
+  for (const fraza of ['Witaj w Jedzeniu', 'Paliwo na dziś', 'Dziennik posiłków', 'kod kreskowy', 'rozpoznamy składniki ze zdjęcia']) assert.ok(new RegExp(fraza, 'i').test(tekst), fraza);
   assert.match(tekst, /To ogólne wskazówki, nie dieta/);
 });
 

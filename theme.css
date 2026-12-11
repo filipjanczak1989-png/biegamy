@@ -54,6 +54,7 @@
         nutrition.html i trener.html. RAMKI KART ida z --border, NIE z --muted. */
   --muted:#8a8798; --muted2:#2a2830;
   --green:#3db870; --yellow:#e8b840; --red:#e05050; --blue:#4e8cd6; --purple:#8a62d8;
+  --green-rgb:61,184,112; --yellow-rgb:232,184,64; --red-rgb:224,80,80; --blue-rgb:78,140,214;
   --glow-o:rgba(232,86,30,0.32); --glow-o2:rgba(232,86,30,0.14);
   --glow-g:rgba(61,184,112,0.25); --glow-b:rgba(78,140,214,0.2);
   --tile-radius:18px; --tile-radius-lg:22px; --tile-pad:16px 18px; --tile-pad-sm:12px 14px;
@@ -78,7 +79,7 @@ html[data-theme="gold"]{ --accent:#d4a017; --accent2:#e8bf55; --accent3:#f0d27a;
    = usun lokalne .btn-* + zamien inline na class. Inline style > klasa
    (specyficznosc) -> przy migracji USUN inline. */
 .btn{
-  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.1em;
+  font-family:'DM Sans',sans-serif; font-size:11px; letter-spacing:0.1em;
   text-transform:uppercase; font-weight:700; padding:12px 20px; border-radius:12px;
   border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
   gap:6px; line-height:1; -webkit-tap-highlight-color:transparent;
@@ -104,8 +105,8 @@ html[data-theme="gold"]{ --accent:#d4a017; --accent2:#e8bf55; --accent3:#f0d27a;
 .btn-ghost{ background:rgba(255,255,255,0.05); color:var(--fg2); border:1px solid var(--border); }
 .btn-ghost:hover{ border-color:var(--border2); color:var(--fg); }
 
-.btn-danger{ background:rgba(224,80,80,0.12); color:var(--red); border:1px solid rgba(224,80,80,0.35); }
-.btn-danger:hover{ background:rgba(224,80,80,0.18); border-color:rgba(224,80,80,0.5); }
+.btn-danger{ background:rgba(var(--red-rgb),0.12); color:var(--red); border:1px solid rgba(var(--red-rgb),0.35); }
+.btn-danger:hover{ background:rgba(var(--red-rgb),0.18); border-color:rgba(var(--red-rgb),0.5); }
 
 .btn-icon{
   width:36px; height:36px; padding:0; border-radius:10px; gap:0;
@@ -118,7 +119,7 @@ html[data-theme="gold"]{ --accent:#d4a017; --accent2:#e8bf55; --accent3:#f0d27a;
   width:18px; height:18px; border-radius:50%; padding:0; flex-shrink:0;
   display:inline-flex; align-items:center; justify-content:center; line-height:1;
   background:rgba(var(--accent-rgb),0.15); border:1px solid rgba(var(--accent-rgb),0.35);
-  color:var(--accent); font-family:'DM Mono',monospace; font-size:10px; font-weight:700;
+  color:var(--accent); font-family:'DM Sans',sans-serif; font-size:10px; font-weight:700;
   cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background var(--dur-fast);
 }
 .info-dot:hover{ background:rgba(var(--accent-rgb),0.25); }
@@ -131,8 +132,10 @@ html[data-theme="gold"]{ --accent:#d4a017; --accent2:#e8bf55; --accent3:#f0d27a;
 .add-overlay.open .add-sheet{transform:translateY(0);}
 
 /* === ST — grupy/karty ustawień (wzorzec pod rollout na całą apkę) === */
+/* liczby w tabelach i czasach: równe cyfry zamiast czcionki maszynowej */
+.liczby{font-variant-numeric:tabular-nums;}
 .st-group{margin-bottom:18px;}
-.st-label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;}
+.st-label{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;}
 .st-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 15px;}
 .st-card+.st-card{margin-top:8px;}
 
@@ -160,7 +163,7 @@ html[data-theme="gold"]{ --accent:#d4a017; --accent2:#e8bf55; --accent3:#f0d27a;
       gradientu kreski. Alternatywa wymagalaby dodania --accent2-rgb do :root
       i czterech motywow — nieproporcjonalne do rozmytego halo. */
 .nav-it.active svg{stroke:var(--accent2);}
-.nav-lbl{font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;transition:color 0.15s;}
+.nav-lbl{font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-family:'DM Sans',sans-serif;white-space:nowrap;transition:color 0.15s;}
 .nav-it.active .nav-lbl{color:var(--accent2);}
 .nav-it.active::before{content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:32px;height:2px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);border-radius:0 0 3px 3px;box-shadow:0 0 14px rgba(var(--accent-rgb),0.75);}
 /* #nav-mount = wrapper montażu NAV. Na stronach z `body>*{z-index:1}` (zawodnik/kalendarz)
@@ -287,7 +290,7 @@ html[data-vt-dir="back"]::view-transition-new(root) { animation-name: bm-vt-new-
 .bm-hero-chip{
   display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;
   background:rgba(var(--accent-rgb),0.16);border:1px solid rgba(var(--accent-rgb),0.45);color:var(--fg);
-  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;
+  font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
 }
 .bm-hero-chip:empty{visibility:hidden;}
@@ -396,7 +399,7 @@ html[data-vt-dir="back"]::view-transition-new(root) { animation-name: bm-vt-new-
 
 /* Okienko: plan startowy (Filip 3.11). Tu, a nie w zawodnik.html: do 8.11 ten plik jest zamrożony. */
 .okn-karta--plan{flex-direction:column;align-items:flex-start;gap:4px;}
-.okn-rola{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);}
+.okn-rola{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);}
 .okn-rola--A{background:var(--accent);border-color:var(--accent);color:#fff;}
 .okn-rola--B{border-color:var(--accent);color:var(--accent);}
 .okn-powod{margin:2px 0;font-size:13px;}

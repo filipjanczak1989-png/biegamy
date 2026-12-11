@@ -7,7 +7,9 @@
   --st-linia: var(--border, rgba(255,255,255,0.07)); --st-linia2: var(--border2, rgba(255,255,255,0.13));
   --st-akcent: var(--accent, #e8561e); --st-akcent2: var(--accent2, #ff7040); --st-akcent3: var(--accent3, #ff9060); --st-akcent-rgb: var(--accent-rgb, 232,86,30);
   --st-tekst: var(--fg, #f0ede8); --st-tekst2: var(--fg2, rgba(240,237,232,0.65)); --st-tekst3: var(--fg3, rgba(240,237,232,0.32));
-  --st-ok: var(--green, #3db870); --st-uwaga: var(--yellow, #e8b840); --st-blad: var(--red, #e05050);
+  /* 4 tokeny statusów (blizna 592): ok, uwaga, info, błąd; wersje -rgb do półprzezroczystych teł i ramek */
+  --st-ok: var(--green, #3db870); --st-uwaga: var(--yellow, #e8b840); --st-info: var(--blue, #4e8cd6); --st-blad: var(--red, #e05050);
+  --st-ok-rgb: var(--green-rgb, 61,184,112); --st-uwaga-rgb: var(--yellow-rgb, 232,184,64); --st-info-rgb: var(--blue-rgb, 78,140,214); --st-blad-rgb: var(--red-rgb, 224,80,80);
   --st-odstep-1: 4px; --st-odstep-2: 8px; --st-odstep-3: 12px; --st-odstep-4: 16px; --st-odstep-5: 24px; --st-odstep-6: 32px;
   --st-r-1: 10px; --st-r-2: 16px; --st-r-3: 22px; --st-r-pill: 999px;
   --st-cien-1: 0 2px 8px rgba(0,0,0,0.3); --st-cien-2: 0 8px 24px rgba(0,0,0,0.5); --st-cien-3: 0 20px 50px rgba(0,0,0,0.7);
@@ -17,6 +19,8 @@
   --st-nakladka: rgba(0, 0, 0, 0.62);
   --st-ikona-linia: 1.75; --st-ruch: 200ms;
 }
+/* liczby w tabelach i czasach: równe cyfry (zamiast czcionki maszynowej) */
+.st-liczby { font-variant-numeric: tabular-nums; }
 /* ── ikony ── */
 .ik { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical-align: -0.2em; background-color: currentColor; -webkit-mask: var(--ik) center / contain no-repeat; mask: var(--ik) center / contain no-repeat; }
 .ik-duza { width: 24px; height: 24px; }

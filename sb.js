@@ -79,7 +79,7 @@
         d.id = 'bm-pasek-srodowiska';
         d.textContent = _bmSrod === 'test' ? 'ŚRODOWISKO TESTOWE — dane nieprawdziwe' : 'ŚRODOWISKO TESTOWE — BRAK KONFIGURACJI (połączenie z bazą wyłączone)';
         d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:100000;pointer-events:none;text-align:center;' +
-          'font:700 10px/1.9 \'DM Mono\',monospace;letter-spacing:0.12em;color:#111;background:' + (_bmSrod === 'test' ? '#f2c94c' : '#eb5757') + ';';
+          'font:700 10px/1.9 \'DM Sans\',sans-serif;letter-spacing:0.12em;color:#111;background:' + (_bmSrod === 'test' ? '#f2c94c' : '#eb5757') + ';';
         (document.body || document.documentElement).appendChild(d);
       } catch (e) {}
     };
@@ -427,7 +427,7 @@
       var t = document.createElement('div');
       t.textContent = 'Brak połączenia — nie można wczytać ' + (co || 'danych') + '.';
       var p = document.createElement('div');
-      p.style.cssText = 'font-size:11px;opacity:0.75;margin-top:4px;font-family:\'DM Mono\',monospace;';
+      p.style.cssText = 'font-size:11px;opacity:0.75;margin-top:4px;font-family:\'DM Sans\',sans-serif;';
       p.textContent = 'Spróbuj ponownie, gdy wróci sieć.';
       d.appendChild(t); d.appendChild(p);
       el.innerHTML = '';
@@ -541,11 +541,11 @@
           try { r = await podpowiedz(window.sb, q); } catch (x) { r = []; }
           if (moj !== nr) return;
           if (!r.length) { lista.innerHTML = ''; lista.style.display = 'none'; return; }
-          lista.innerHTML = '<div style="padding:6px 12px;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;">Kalendarz imprez w Polsce</div>'
+          lista.innerHTML = '<div style="padding:6px 12px;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;">Kalendarz imprez w Polsce</div>'
             + r.map(function (i) {
               var meta = [new Date(i.data + 'T12:00:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' }), i.miejscowosc || '', i.status === 'zgloszona' ? 'zgłoszona przez biegacza' : ''].filter(Boolean).join(' · ');
               return '<div class="imp-podp" data-klucz="' + e(i.klucz) + '" data-nazwa="' + e(i.nazwa) + '" data-data="' + e(i.data) + '" data-miejsce="' + e(i.miejscowosc || '') + '" style="padding:9px 12px;border-top:1px solid var(--border);cursor:pointer;">'
-                + '<div style="font-size:13px;font-weight:600;">' + e(i.nazwa) + '</div><div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;">' + e(meta) + '</div></div>';
+                + '<div style="font-size:13px;font-weight:600;">' + e(i.nazwa) + '</div><div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;">' + e(meta) + '</div></div>';
             }).join('');
           lista.style.display = 'block';
         }, 250);
@@ -808,7 +808,7 @@
       var pomin = document.createElement('button');
       pomin.type = 'button'; pomin.className = 'film-pomin'; pomin.textContent = 'pomiń ›'; pomin.setAttribute('aria-label', 'Pomiń film');
       pomin.style.cssText = 'position:absolute;top:10px;left:10px;z-index:4;min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);' +
-        'background:rgba(7,7,10,.55);color:#fff;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease;';
+        'background:rgba(7,7,10,.55);color:#fff;font:600 12px DM Sans,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease;';
       pomin.addEventListener('click', function (e) { e.stopPropagation(); zakoncz(); });
       function zakoncz() {
         if (koniec) return; koniec = true;
@@ -1218,7 +1218,7 @@
     const fontSize = size==='sm' ? '9px' : '10px';
     const gap = size==='sm' ? '6px' : '8px';
     const radius = size==='sm' ? '6px' : '8px';
-    return `<span style="display:inline-flex;align-items:center;gap:${gap};background:linear-gradient(90deg,#1a1a1a,#0d0d0d);border:1px solid ${m.color}88;border-radius:${radius};padding:${padX};box-shadow:0 0 8px ${m.color}26;color:#fff;font-family:'DM Mono',monospace;flex-shrink:0;">
+    return `<span style="display:inline-flex;align-items:center;gap:${gap};background:linear-gradient(90deg,#1a1a1a,#0d0d0d);border:1px solid ${m.color}88;border-radius:${radius};padding:${padX};box-shadow:0 0 8px ${m.color}26;color:#fff;font-family:'DM Sans',sans-serif;flex-shrink:0;">
       <span style="width:${iconBoxSize};height:${iconBoxSize};border-radius:5px;background:${m.color}2e;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
         <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${m.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
       </span>
@@ -1257,12 +1257,12 @@
       const typeIcon  = r.report_type === 'daily' ? '📅' : r.report_type === 'weekly' ? '📊' : r.report_type === 'monthly' ? '📈' : '📄';
       const typeLabel = r.report_type === 'daily' ? 'Dzienny' : r.report_type === 'weekly' ? 'Tygodniowy' : r.report_type === 'monthly' ? 'Miesięczny' : 'Raport';
       typeMeta = '<span style="font-size:14px;">' + typeIcon + '</span>'
-               + '<span style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.05em;">' + typeLabel + '</span>';
+               + '<span style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;letter-spacing:0.05em;">' + typeLabel + '</span>';
       sentBadge = (r.visible_to_athlete && r.sent_at)
-        ? '<span style="font-size:9px;padding:3px 8px;border-radius:6px;font-family:DM Mono,monospace;background:rgba(139,92,246,0.15);color:#a78bfa;letter-spacing:0.06em;">📤 WYSŁANY</span>'
+        ? '<span style="font-size:9px;padding:3px 8px;border-radius:6px;font-family:DM Sans,sans-serif;background:rgba(139,92,246,0.15);color:#a78bfa;letter-spacing:0.06em;">📤 WYSŁANY</span>'
         : '';
       feedbackBadge = (r.athlete_feedback || r.athlete_reaction)
-        ? '<span style="font-size:9px;padding:3px 8px;border-radius:6px;font-family:DM Mono,monospace;background:rgba(232,86,30,0.15);color:#e8561e;letter-spacing:0.06em;font-weight:600;">💬 OPINIA</span>'
+        ? '<span style="font-size:9px;padding:3px 8px;border-radius:6px;font-family:DM Sans,sans-serif;background:rgba(232,86,30,0.15);color:#e8561e;letter-spacing:0.06em;font-weight:600;">💬 OPINIA</span>'
         : '';
     }
 
@@ -1271,11 +1271,11 @@
     return '<div onclick="openAIReportModal(\'' + r.id + '\')" style="background:' + cardBg + ';border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s;" onmouseover="this.style.borderColor=\'rgba(139,92,246,0.4)\'" onmouseout="this.style.borderColor=\'var(--border)\'">'
       + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;' + headerFlexWrap + '">'
         + typeMeta
-        + '<span style="background:' + pc.bg + ';color:' + pc.fg + ';font-size:9px;padding:3px 8px;border-radius:6px;font-family:DM Mono,monospace;font-weight:600;letter-spacing:0.08em;">' + pt + '</span>'
+        + '<span style="background:' + pc.bg + ';color:' + pc.fg + ';font-size:9px;padding:3px 8px;border-radius:6px;font-family:DM Sans,sans-serif;font-weight:600;letter-spacing:0.08em;">' + pt + '</span>'
         + sentBadge
         + feedbackBadge
         + (isUnread ? '<span style="width:6px;height:6px;border-radius:50%;background:var(--accent);"></span>' : '')
-        + '<span style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-left:auto;">' + date + '</span>'
+        + '<span style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;margin-left:auto;">' + date + '</span>'
       + '</div>'
       + '<div style="font-size:12px;color:var(--fg);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + window.escapeHtml(r.summary || (r.report_type === 'daily' ? 'Raport dnia' : r.report_type === 'weekly' ? 'Raport tygodnia' : r.report_type === 'monthly' ? 'Raport miesiąca' : 'Raport')) + '</div>'
     + '</div>';
@@ -1835,7 +1835,7 @@
     var ok = document.createElement('button');
     ok.type = 'button'; ok.textContent = 'Odśwież';
     ok.style.cssText = 'background:var(--accent,#e8561e);color:#fff;border:none;border-radius:8px;' +
-      'padding:6px 12px;font-family:\'DM Mono\',monospace;font-size:11px;cursor:pointer;flex-shrink:0;';
+      'padding:6px 12px;font-family:\'DM Sans\',sans-serif;font-size:11px;cursor:pointer;flex-shrink:0;';
     ok.addEventListener('click', function () { window.location.reload(); });
     var x = document.createElement('button');
     x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Zamknij');
@@ -2583,7 +2583,7 @@
           + '<input id="_mi-inp" type="text" autocomplete="off" placeholder="np. Środa Wielkopolska" '
           + 'style="width:100%;box-sizing:border-box;background:var(--card,#141019);border:1px solid var(--border,#2a2733);border-radius:10px;padding:12px 14px;color:var(--fg,#f0ede8);font-size:16px;outline:none;">'
           + '<div id="_mi-lista" style="margin-top:10px;max-height:44vh;overflow-y:auto;"></div>'
-          + '<button id="_mi-anuluj" style="width:100%;margin-top:12px;background:transparent;color:var(--muted,#8a8798);border:1px solid var(--border,#2a2733);border-radius:10px;padding:11px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;">Anuluj</button>'
+          + '<button id="_mi-anuluj" style="width:100%;margin-top:12px;background:transparent;color:var(--muted,#8a8798);border:1px solid var(--border,#2a2733);border-radius:10px;padding:11px;font-family:DM Sans,sans-serif;font-size:11px;cursor:pointer;">Anuluj</button>'
           + '</div>';
         document.body.appendChild(ov);
         const inp = ov.querySelector('#_mi-inp');
@@ -2749,9 +2749,9 @@
           + '<div style="font-size:12px;color:var(--muted,#8a8798);margin:14px 0 8px;">Gdzie?</div>'
           + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + miejHtml + '</div>'
           + '<input id="_bol-nota" type="text" placeholder="Dopisz coś (opcjonalnie)" style="width:100%;box-sizing:border-box;margin-top:12px;background:var(--card,#141019);border:1px solid var(--border,#2a2733);border-radius:10px;padding:11px 13px;color:var(--fg,#f0ede8);font-size:16px;outline:none;">'
-          + '<button id="_bol-zapisz" disabled style="width:100%;margin-top:12px;background:var(--accent,#e8561e);color:#fff;border:none;border-radius:10px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;cursor:pointer;opacity:.45;">Zgłoś</button>'
+          + '<button id="_bol-zapisz" disabled style="width:100%;margin-top:12px;background:var(--accent,#e8561e);color:#fff;border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;cursor:pointer;opacity:.45;">Zgłoś</button>'
           + '</div>'
-          + '<button id="_bol-anuluj" style="width:100%;margin-top:10px;background:transparent;color:var(--muted,#8a8798);border:1px solid var(--border,#2a2733);border-radius:10px;padding:11px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;">Anuluj</button>'
+          + '<button id="_bol-anuluj" style="width:100%;margin-top:10px;background:transparent;color:var(--muted,#8a8798);border:1px solid var(--border,#2a2733);border-radius:10px;padding:11px;font-family:DM Sans,sans-serif;font-size:11px;cursor:pointer;">Anuluj</button>'
           + '</div>';
         document.body.appendChild(ov);
 
@@ -2941,7 +2941,7 @@
       const klucz = 'wc_pasek_' + athleteId + '_' + st.ogniwo + '_' + String(st.sprawdzono_at || '').slice(0, 10);
       try { if (localStorage.getItem(klucz)) return ''; } catch (e) {}
       const esc = window.escapeHtml || function (x) { return String(x); };
-      return '<div class="wc-pasek" data-klucz="' + esc(klucz) + '" style="display:flex;align-items:center;gap:10px;margin:8px 16px;padding:10px 12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;font-size:12.5px;background:rgba(232,184,64,.08)">'
+      return '<div class="wc-pasek" data-klucz="' + esc(klucz) + '" style="display:flex;align-items:center;gap:10px;margin:8px 16px;padding:10px 12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;font-size:12.5px;background:rgba(var(--yellow-rgb,232,184,64),.08)">'
         + '<span style="flex:1">⌚ ' + this.opisOgniwa(st) + '</span>'
         + '<a href="profil.html?open=icu" style="color:var(--accent);font-weight:600;white-space:nowrap">Napraw ›</a>'
         + '<button type="button" aria-label="Zamknij" onclick="try{localStorage.setItem(this.parentNode.dataset.klucz,\'1\')}catch(e){};this.parentNode.remove()" style="background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:0 2px">✕</button></div>';
@@ -3241,7 +3241,7 @@
       if (document.getElementById('wc-css')) return;
       const s = document.createElement('style'); s.id = 'wc-css';
       s.textContent =
-        '.wc-kreator{margin-top:10px;padding:12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;background:rgba(232,184,64,.06);font-size:13px;line-height:1.5}.wc-kr-h{font-weight:700;margin-bottom:4px}.wc-kr-p{margin:0 0 8px}.wc-kr-kroki{margin:0 0 10px;padding-left:18px}.wc-kr-kroki li{margin-bottom:6px}.wc-kr-kiedy{margin-top:8px;font-size:11px;opacity:.6}' + 
+        '.wc-kreator{margin-top:10px;padding:12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;background:rgba(var(--yellow-rgb,232,184,64),.06);font-size:13px;line-height:1.5}.wc-kr-h{font-weight:700;margin-bottom:4px}.wc-kr-p{margin:0 0 8px}.wc-kr-kroki{margin:0 0 10px;padding-left:18px}.wc-kr-kroki li{margin-bottom:6px}.wc-kr-kiedy{margin-top:8px;font-size:11px;opacity:.6}' + 
         '.wc-icon{transition:transform .2s}'
         + '@keyframes wc-pulse{0%,100%{opacity:1}50%{opacity:.5}}'
         + '.watch-pulse .wc-icon{animation:wc-pulse 2.4s ease-in-out infinite}'
@@ -3249,15 +3249,15 @@
         + '.wc-ic-lg .wc-icon{width:40px;height:40px}'
         + '.wc-full .wc-h1{font-size:20px;font-weight:600;color:var(--fg);line-height:1.15}'
         + '.wc-full .wc-sub{font-size:13px;color:var(--muted);line-height:1.55;max-width:300px}'
-        + '.wc-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'
-        + '.wc-ghost{background:none;border:none;color:var(--muted);font-family:DM Mono,monospace;font-size:12px;cursor:pointer;padding:6px}'
-        + '.wc-help{font-size:11px;color:var(--muted);font-family:DM Mono,monospace;width:100%;box-sizing:border-box;border:1px solid rgba(var(--accent-rgb),.28);border-radius:12px;padding:12px 14px;background:rgba(var(--accent-rgb),.05)}'
+        + '.wc-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'
+        + '.wc-ghost{background:none;border:none;color:var(--muted);font-family:DM Sans,sans-serif;font-size:12px;cursor:pointer;padding:6px}'
+        + '.wc-help{font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;width:100%;box-sizing:border-box;border:1px solid rgba(var(--accent-rgb),.28);border-radius:12px;padding:12px 14px;background:rgba(var(--accent-rgb),.05)}'
         + '.wc-help>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:12px;letter-spacing:.02em;list-style:none;display:flex;align-items:center;gap:8px}'
         + '.wc-help>summary::-webkit-details-marker{display:none}'
         + '.wc-help>summary::before{content:"▸";display:inline-block;transition:transform .2s;color:var(--accent)}'
         + '.wc-help[open]>summary::before{transform:rotate(90deg)}'
         + '.wc-adv{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:10px 14px}'
-        + '.wc-adv>summary{cursor:pointer;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;list-style:none;display:flex;align-items:center;gap:8px}'
+        + '.wc-adv>summary{cursor:pointer;color:var(--muted);font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;list-style:none;display:flex;align-items:center;gap:8px}'
         + '.wc-adv>summary::-webkit-details-marker{display:none}'
         + '.wc-adv>summary::before{content:"▸";display:inline-block;transition:transform .2s}'
         + '.wc-adv[open]>summary::before{transform:rotate(90deg)}'
@@ -3270,14 +3270,14 @@
            z tekstem kroku i był oczywistym celem kciuka (min-height 40 px). */
         + '.wc-icu-link{display:block;margin:8px 0 6px;padding:11px 12px;border-radius:10px;'
         + 'background:var(--accent);color:#fff;text-decoration:none;text-align:center;'
-        + 'font-family:DM Mono,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}'
+        + 'font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}'
         + '.wc-icu-co{display:block;margin:0 0 8px;font-size:11px;line-height:1.5;color:var(--muted)}'
         /* Panel „nie dosyła". Żółty jak `wc-dead` — ta sama waga wizualna, bo to
            ta sama klasa zdarzenia: połączenie jest, ale nic z niego nie wynika. */
-        + '.wc-brak{margin-top:8px;padding:12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;background:rgba(232,184,64,.06);text-align:left}'
-        + '.wc-brak-h{font-family:DM Mono,monospace;font-size:11px;letter-spacing:.06em;color:var(--yellow,#e8b840);margin-bottom:6px;font-weight:600}'
+        + '.wc-brak{margin-top:8px;padding:12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;background:rgba(var(--yellow-rgb,232,184,64),.06);text-align:left}'
+        + '.wc-brak-h{font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:.06em;color:var(--yellow,#e8b840);margin-bottom:6px;font-weight:600}'
         + '.wc-brak-p{font-size:12px;line-height:1.55;color:var(--fg2,#c9c5d0);margin-bottom:8px}'
-        + '.wc-brak-d{font-size:10px;line-height:1.5;color:var(--muted);font-family:DM Mono,monospace;margin:2px 0 10px}'
+        + '.wc-brak-d{font-size:10px;line-height:1.5;color:var(--muted);font-family:DM Sans,sans-serif;margin:2px 0 10px}'
         + '.wc-help-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px}'
         + '.wc-help-steps li{padding-left:2px}'
         + '.wc-help-steps b{color:var(--fg)}'
@@ -3287,11 +3287,11 @@
         + '.wc-medium{display:flex;align-items:center;gap:12px}'
         + '.wc-medium .wc-txt{flex:1;display:flex;flex-direction:column}'
         + '.wc-medium .wc-txt b{font-size:13px;color:var(--fg)}.wc-medium .wc-txt span{font-size:11px;color:var(--muted)}'
-        + '.wc-btn-sm{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-family:DM Mono,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}'
+        + '.wc-btn-sm{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}'
         + '.wc-light{display:flex;align-items:center;gap:8px;width:100%;background:rgba(var(--accent-rgb),.08);border:1px solid rgba(var(--accent-rgb),.25);border-radius:10px;padding:10px 12px;cursor:pointer}'
         + '.wc-light-txt{font-size:12px;color:var(--accent);font-weight:500}'
         + '.wc-ok{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg)}'
-        + '.wc-disc{margin-left:auto;font-size:10px;font-family:DM Mono,monospace;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;cursor:pointer}';
+        + '.wc-disc{margin-left:auto;font-size:10px;font-family:DM Sans,sans-serif;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;cursor:pointer}';
       s.textContent +=
         '.wc-badge{position:relative;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border:1px solid var(--border);background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));transition:all .25s ease}'
         + '.wc-badge:hover{border-color:rgba(var(--accent-rgb),.5);background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),.03));box-shadow:0 0 18px rgba(var(--accent-rgb),.18);transform:scale(1.04)}'
@@ -3302,9 +3302,9 @@
         + '.wc-badge-ok{opacity:.55}'
         + '.wc-badge-ok:hover{opacity:1}'
         + '.wc-badge-ok .wc-icon{stroke:var(--muted)}'
-        + '.wc-badge-dot{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;background:var(--accent);border:2px solid var(--bg);border-radius:7px;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;font-family:DM Mono,monospace;line-height:1;padding:0 2px}'
+        + '.wc-badge-dot{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;background:var(--accent);border:2px solid var(--bg);border-radius:7px;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;font-family:DM Sans,sans-serif;line-height:1;padding:0 2px}'
         + '.wc-badge-check{position:absolute;bottom:-2px;right:-2px;width:13px;height:13px;background:var(--green,#3db870);border:2px solid var(--bg);border-radius:50%;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;line-height:1}'
-        + '.wc-badge-warn{border-color:rgba(232,184,64,.6);background:linear-gradient(135deg,rgba(232,184,64,.16),rgba(232,184,64,.04))}'
+        + '.wc-badge-warn{border-color:rgba(var(--yellow-rgb,232,184,64),.6);background:linear-gradient(135deg,rgba(var(--yellow-rgb,232,184,64),.16),rgba(var(--yellow-rgb,232,184,64),.04))}'
         + '.wc-badge-warn .wc-icon{stroke:var(--yellow,#e8b840);animation:wc-pulse 2.4s ease-in-out infinite}'
         + '.wc-badge-warn-dot{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;background:var(--yellow,#e8b840);border:2px solid var(--bg);border-radius:7px;font-size:9px;font-weight:700;color:#1a1a24;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 1px}';
       s.textContent +=
@@ -3402,7 +3402,7 @@
     _cssBezMotywu: ".bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:rgba(7,7,11,0.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,0.07);border-radius:28px 28px 0 0;display:flex;padding:10px 6px calc(22px + env(safe-area-inset-bottom, 0px));z-index:50;box-shadow:0 -8px 40px rgba(0,0,0,0.5);}"
       + ".nav-it{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;cursor:pointer;text-decoration:none;position:relative;transition:opacity 0.15s;-webkit-tap-highlight-color:transparent;}"
       + ".nav-it svg{width:22px;height:22px;stroke:var(--muted,#8a8798);stroke-width:1.7;transition:stroke 0.15s;}"
-      + ".nav-lbl{font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted,#8a8798);font-family:'DM Mono',monospace;white-space:nowrap;transition:color 0.15s;}"
+      + ".nav-lbl{font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted,#8a8798);font-family:'DM Sans',sans-serif;white-space:nowrap;transition:color 0.15s;}"
       + "#nav-mount{ position:relative; z-index:50; }"
       + ".bottom-nav,.bottom-nav *{box-sizing:border-box;}"
       + "body.z-paskiem main{padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));}",
@@ -3899,7 +3899,7 @@
       if (!txt) return '';
       var sens = (r && r.sens) || '';
       return (sens ? '<div style="font-size:10px;color:var(--fg);opacity:0.85;margin-bottom:4px;line-height:1.4;font-style:italic;">' + esc(sens) + '</div>' : '')
-        + '<div style="font-family:\'DM Mono\',monospace;font-size:10px;color:var(--accent);line-height:1.55;margin-top:5px;padding:6px 9px;background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.18);border-radius:6px;white-space:pre-line;">' + esc(txt) + '</div>';
+        + '<div style="font-family:\'DM Sans\',sans-serif;font-size:10px;color:var(--accent);line-height:1.55;margin-top:5px;padding:6px 9px;background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.18);border-radius:6px;white-space:pre-line;">' + esc(txt) + '</div>';
     }
 
     function render(plan, workouts, opts) {
@@ -3911,29 +3911,29 @@
     <!-- Header info -->
     <div style="background:linear-gradient(135deg,rgba(34,197,94,0.1),rgba(34,197,94,0.02));border:1px solid rgba(34,197,94,0.3);border-radius:14px;padding:18px;margin-bottom:18px;">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <span style="background:${STATUS_COLORS[plan.status]}20;color:${STATUS_COLORS[plan.status]};padding:3px 10px;border-radius:5px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;font-weight:700;">${STATUS_LABELS[plan.status]}</span>
-        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">${etykietaTypu(plan)}</span>
+        <span style="background:${STATUS_COLORS[plan.status]}20;color:${STATUS_COLORS[plan.status]};padding:3px 10px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.12em;font-weight:700;">${STATUS_LABELS[plan.status]}</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">${etykietaTypu(plan)}</span>
       </div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.02em;color:var(--fg);margin-bottom:4px;">${plan.target_race_type ? RACE_LABELS[plan.target_race_type] : 'Plan ogólny'}${plan.target_time ? ' · ' + esc(plan.target_time) : ''}</div>
-      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.04em;">${new Date(plan.start_date).toLocaleDateString('pl', { day: 'numeric', month: 'long' })} → ${new Date(plan.end_date).toLocaleDateString('pl', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--muted);letter-spacing:0.04em;">${new Date(plan.start_date).toLocaleDateString('pl', { day: 'numeric', month: 'long' })} → ${new Date(plan.end_date).toLocaleDateString('pl', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
       <div style="display:flex;gap:18px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(34,197,94,0.15);">
-        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Mono,monospace;">Treningów</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_workouts || 0}</div></div>
-        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Mono,monospace;">Łącznie</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_distance_km || 0} km</div></div>
-        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Mono,monospace;">Avg/tydz</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.input_target_volume_km || '—'} km</div></div>
+        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Treningów</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_workouts || 0}</div></div>
+        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Łącznie</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_distance_km || 0} km</div></div>
+        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Avg/tydz</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.input_target_volume_km || '—'} km</div></div>
       </div>
     </div>`;
 
       if (plan.ai_summary || plan.ai_rationale) {
         html += `
       <div style="background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:18px;">
-        <div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#22c55e;font-family:'DM Mono',monospace;margin-bottom:8px;">📋 O tym planie</div>
-        ${plan.ai_summary ? `<div style="font-family:Inter,sans-serif;font-size:13px;color:var(--fg);line-height:1.6;margin-bottom:10px;">${esc(plan.ai_summary)}</div>` : ''}
-        ${plan.ai_rationale ? `<details><summary style="cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.05em;">Pełne uzasadnienie ▾</summary><div style="font-family:Inter,sans-serif;font-size:12px;color:#cbd5e1;line-height:1.7;margin-top:10px;white-space:pre-wrap;">${esc(plan.ai_rationale)}</div></details>` : ''}
-        ${plan.ai_warnings && !opts.bezOstrzezen ? `<div style="margin-top:10px;padding:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:8px;font-family:'DM Mono',monospace;font-size:11px;color:#fbbf24;">⚠️ ${esc(plan.ai_warnings)}</div>` : ''}
+        <div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#22c55e;font-family:'DM Sans',sans-serif;margin-bottom:8px;">📋 O tym planie</div>
+        ${plan.ai_summary ? `<div style="font-family:'DM Sans',sans-serif;font-size:13px;color:var(--fg);line-height:1.6;margin-bottom:10px;">${esc(plan.ai_summary)}</div>` : ''}
+        ${plan.ai_rationale ? `<details><summary style="cursor:pointer;font-family:'DM Sans',sans-serif;font-size:10px;color:var(--muted);letter-spacing:0.05em;">Pełne uzasadnienie ▾</summary><div style="font-family:'DM Sans',sans-serif;font-size:12px;color:#cbd5e1;line-height:1.7;margin-top:10px;white-space:pre-wrap;">${esc(plan.ai_rationale)}</div></details>` : ''}
+        ${plan.ai_warnings && !opts.bezOstrzezen ? `<div style="margin-top:10px;padding:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;color:#fbbf24;">⚠️ ${esc(plan.ai_warnings)}</div>` : ''}
       </div>`;
       }
 
-      html += '<div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;">📅 Plan po tygodniach</div>';
+      html += '<div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;margin-bottom:10px;">📅 Plan po tygodniach</div>';
 
       var weekNums = Object.keys(weekGroups).map(function (n) { return parseInt(n, 10); }).sort(function (a, b) { return a - b; });
       for (var i = 0; i < weekNums.length; i++) {
@@ -3949,10 +3949,10 @@
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
           <div style="flex:1;min-width:0;">
             <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--fg);">Tydzień ${wn}</span>
-            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:8px;letter-spacing:0.04em;">${weekStart} – ${weekEnd}</span>
+            <span style="font-family:'DM Sans',sans-serif;font-size:10px;color:var(--muted);margin-left:8px;letter-spacing:0.04em;">${weekStart} – ${weekEnd}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-family:'DM Mono',monospace;font-size:11px;color:#22c55e;letter-spacing:0.05em;">${weekKm.toFixed(1)} km</span>
+            <span style="font-family:'DM Sans',sans-serif;font-size:11px;color:#22c55e;letter-spacing:0.05em;">${weekKm.toFixed(1)} km</span>
             ${weekActs}
           </div>
         </div>`;
@@ -3970,18 +3970,18 @@
           html += `
         <div style="display:flex;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,0.05);align-items:flex-start;">
           <div style="min-width:48px;text-align:center;">
-            <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">${dayLabel}</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">${dayLabel}</div>
             <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--fg);">${dateLabel}</div>
           </div>
           <div style="flex:1;min-width:0;${isRest ? 'opacity:0.5;' : ''}">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-              <span style="background:${color}20;color:${color};padding:2px 8px;border-radius:4px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;font-weight:600;">${esc(String(w.workout_type || '').toUpperCase())}</span>
-              ${w.target_distance_km ? `<span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--fg);">${w.target_distance_km} km</span>` : ''}
-              ${w.target_pace ? `<span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);">@ ${esc(w.target_pace)}</span>` : ''}
-              ${w.target_hr_zone ? `<span style="font-family:'DM Mono',monospace;font-size:10px;color:#ef4444;">HR Z${w.target_hr_zone}</span>` : ''}
+              <span style="background:${color}20;color:${color};padding:2px 8px;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.1em;font-weight:600;">${esc(String(w.workout_type || '').toUpperCase())}</span>
+              ${w.target_distance_km ? `<span style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--fg);">${w.target_distance_km} km</span>` : ''}
+              ${w.target_pace ? `<span style="font-family:'DM Sans',sans-serif;font-size:10px;color:var(--muted);">@ ${esc(w.target_pace)}</span>` : ''}
+              ${w.target_hr_zone ? `<span style="font-family:'DM Sans',sans-serif;font-size:10px;color:#ef4444;">HR Z${w.target_hr_zone}</span>` : ''}
             </div>
-            ${w.title ? `<div style="font-family:Inter,sans-serif;font-size:12px;color:var(--fg);font-weight:600;margin-bottom:2px;">${esc(w.title)}</div>` : ''}
-            ${w.description ? `<div style="font-family:Inter,sans-serif;font-size:11px;color:#cbd5e1;line-height:1.5;">${esc(w.description)}</div>` : ''}
+            ${w.title ? `<div style="font-family:'DM Sans',sans-serif;font-size:12px;color:var(--fg);font-weight:600;margin-bottom:2px;">${esc(w.title)}</div>` : ''}
+            ${w.description ? `<div style="font-family:'DM Sans',sans-serif;font-size:11px;color:#cbd5e1;line-height:1.5;">${esc(w.description)}</div>` : ''}
             ${stepsHtml(w)}
           </div>
           ${wActs ? `<div style="display:flex;flex-direction:column;gap:4px;">
@@ -4039,7 +4039,7 @@ const _ICU_AXIS = { pace:'yPace', hr:'yHr', resp:'yResp', cad:'yCad', alt:'yAlt'
 const _ICU_BTN  = { pace:'ds-icu-tab-pace', hr:'ds-icu-tab-hr', resp:'ds-icu-tab-resp', cad:'ds-icu-tab-cad', alt:'ds-icu-tab-alt', temp:'ds-icu-tab-temp' };
 window._icuFmtPace = function (s){ if (s==null) return '—'; const m=Math.floor(s/60), ss=s%60; return m+':'+String(ss).padStart(2,'0'); }
 window._icuTabStyle = function (active){
-  return "font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:8px;cursor:pointer;transition:all 0.15s;"
+  return "font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:8px;cursor:pointer;transition:all 0.15s;"
     + (active ? "border:1px solid var(--accent);background:var(--accent);color:#fff;" : "border:1px solid rgba(255,255,255,0.12);background:transparent;color:var(--muted);");
 }
 // przełącznik metryki — jeden na raz (nigdy dwie naraz; oś Y przełącza się z metryką)
@@ -4141,7 +4141,7 @@ window._icuPowieksz = function () {
   gora.style.cssText = 'display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-bottom:8px;';
   const miejsceTabs = document.createElement('div'); miejsceTabs.style.cssText = 'flex:1 1 auto;min-width:0;';
   const zamknij = document.createElement('button'); zamknij.id = 'ds-icu-pelny-zamknij'; zamknij.type = 'button'; zamknij.textContent = 'Zamknij';
-  zamknij.style.cssText = "flex:0 0 auto;min-width:44px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#f0ede8;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;";
+  zamknij.style.cssText = "flex:0 0 auto;min-width:44px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#f0ede8;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.06em;cursor:pointer;";
   gora.appendChild(miejsceTabs); gora.appendChild(zamknij); ov.appendChild(gora);
   const znakW = document.createComment('ds-icu-chart-wrap'), znakT = document.createComment('ds-icu-tabs');
   const pow = document.getElementById('ds-icu-pow');   // szukany PRZED przeniesieniem wykresu: w odłączonej warstwie getElementById go nie znajdzie
@@ -4228,9 +4228,9 @@ window._icuTrasa = async function (log, card) {
       }
     } else if (typeof log.athlete_id === 'string' && typeof log.external_id === 'string' && log.external_id) {
       const b = document.createElement('button'); b.id = 'ds-icu-mapa-btn'; b.type = 'button'; b.textContent = 'Pokaż mapę';
-      b.style.cssText = "display:block;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;";
+      b.style.cssText = "display:block;width:100%;min-height:44px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.06em;cursor:pointer;";
       const inf = document.createElement('div'); inf.id = 'ds-icu-mapa-info'; inf.setAttribute('role', 'status');
-      inf.style.cssText = "display:none;margin-top:8px;font-family:'DM Mono',monospace;font-size:11px;color:rgba(240,237,232,0.6);";
+      inf.style.cssText = "display:none;margin-top:8px;font-family:'DM Sans',sans-serif;font-size:11px;color:rgba(240,237,232,0.6);";
       b.onclick = function () { window._icuMapaPokaz(log, sek, b, inf); };
       sek.appendChild(b); sek.appendChild(inf);
     }
@@ -4376,7 +4376,7 @@ window._icuRenderChart = function (d) {
   if (has(S.alt_m))   { _icuMetricIdx.alt = dsets.length; dsets.push({ label:'Wysokość', yAxisID:'yAlt', borderColor:'#3db870', backgroundColor:'rgba(61,184,112,0.08)', borderWidth:1.5, pointRadius:0, tension:0.3, fill:true, spanGaps:true, data:xy(S.alt_m) }); }
   if (has(S.resp))    { _icuMetricIdx.resp = dsets.length; dsets.push({ label:'Oddech',      yAxisID:'yResp', borderColor:'#2dd4bf', borderWidth:1.5, pointRadius:0, tension:0.3, spanGaps:true, data:xy(S.resp) }); }   // gated has() — bez HR brak streamu → null
   if (has(S.temp))    { _icuMetricIdx.temp = dsets.length; dsets.push({ label:'Temperatura', yAxisID:'yTemp', borderColor:'#f2b134', borderWidth:1.5, pointRadius:0, tension:0.3, spanGaps:true, data:xy(S.temp) }); }   // uniwersalna
-  const mono = "'DM Mono',monospace";
+  const mono = "'DM Sans',sans-serif";
   _icuChart = new Chart(document.getElementById('ds-icu-chart').getContext('2d'), {
     type:'line', data:{ datasets:dsets },
     options:{ maintainAspectRatio:false, animation:false, interaction:{mode:'index',intersect:false},
@@ -4410,7 +4410,7 @@ window._icuRenderHrZones = function (d) {
   const domCap = 'trening głównie w ' + labels[domI] + (domPL ? ' ('+domPL+')' : '');
   // paski = wspólny helper sb.js (single source; A przepięte z page-local na renderHrZoneBars)
   el.innerHTML = `<div class="ds-label" style="margin:14px 0 3px;">Strefy tętna</div>
-    <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.04em;color:rgba(240,237,232,0.5);margin-bottom:10px;">${domCap}</div>${window.renderHrZoneBars(z)}`;
+    <div style="font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.04em;color:rgba(240,237,232,0.5);margin-bottom:10px;">${domCap}</div>${window.renderHrZoneBars(z)}`;
   el.style.display='block';
 }
 
@@ -4423,7 +4423,7 @@ window._icuRenderStats = function (d) {
     `<div class="ds-stat-cell">
        <div class="ds-stat-label">${label}</div>
        <div style="display:flex;align-items:baseline;gap:3px;"><span class="ds-stat-val">${val}</span>${unit?`<span class="ds-stat-unit">${unit}</span>`:''}</div>
-       ${sub?`<div style="font-size:8px;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.32);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px;">${sub}</div>`:''}
+       ${sub?`<div style="font-size:8px;font-family:'DM Sans',sans-serif;color:rgba(240,237,232,0.32);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px;">${sub}</div>`:''}
      </div>`;
   const grp = (title, cells) => { const c = cells.filter(Boolean); return c.length ?
     `<div class="ds-label" style="margin:14px 0 8px;">${title}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${c.join('')}</div>` : ''; };
@@ -4472,7 +4472,7 @@ window._icuRenderSplits = function (d, el) {
     const w = (s.pace_s!=null && slowest>fastest) ? Math.round(100*(slowest - s.pace_s)/(slowest-fastest)) : 50;  // szybszy km = dłuższy pasek
     const mark = (!s.partial && spread && s.pace_s===fastest) ? '<span style="color:#3db870;" title="najszybszy">▲</span>'
                : (!s.partial && spread && s.pace_s===slowest) ? '<span style="color:#ff5b5b;" title="najwolniejszy">▼</span>' : '';
-    return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-family:'DM Mono',monospace;font-size:11px;color:rgba(240,237,232,0.85);">
+    return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-family:'DM Sans',sans-serif;font-size:11px;color:rgba(240,237,232,0.85);">
       <span style="width:36px;color:var(--muted);flex-shrink:0;">${s.partial? s.km.toFixed(2):(s.km+' km')}</span>
       <span style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.max(4,w)}%;background:var(--accent);"></span></span>
       <span style="width:60px;text-align:right;flex-shrink:0;">${_icuFmtPace(s.pace_s)}/km ${mark}</span>
@@ -4516,26 +4516,26 @@ window.bmSzczegolTreningu = async function (logId, info) {
     : kom('Brawa', brawa > 0 ? brawa : null, '');
   const komorki = [kom('Dystans', km, 'km'), kom('Czas', l.duration, ''), kom('Tempo', l.pace, '/km'), kom('Przewyższenie', wznios != null ? '+' + wznios : null, 'm'), komBraw].join('');   // blizna-462: „Brawa 0” nie pokazujemy
   const styl = '<style>#bm-szczegol .ds-card{background:#161A20;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;margin-bottom:16px}'
-    + "#bm-szczegol .ds-label{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.5);margin-bottom:10px}"
+    + "#bm-szczegol .ds-label{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;font-family:'DM Sans',sans-serif;color:rgba(240,237,232,0.5);margin-bottom:10px}"
     + '#bm-szczegol .ds-stat-cell{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px 14px}'
-    + "#bm-szczegol .ds-stat-label{font-size:9px;font-family:'DM Mono',monospace;color:rgba(240,237,232,0.55);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:5px}"
+    + "#bm-szczegol .ds-stat-label{font-size:9px;font-family:'DM Sans',sans-serif;color:rgba(240,237,232,0.55);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:5px}"
     + "#bm-szczegol .ds-stat-val{font-family:'Bebas Neue',sans-serif;font-size:26px;color:#fff;line-height:1}"
-    + "#bm-szczegol .ds-stat-unit{font-family:'DM Mono',monospace;font-size:10px;color:rgba(240,237,232,0.55);margin-left:3px}</style>";
+    + "#bm-szczegol .ds-stat-unit{font-family:'DM Sans',sans-serif;font-size:10px;color:rgba(240,237,232,0.55);margin-left:3px}</style>";
   const przyc = (id, m, t) => '<button id="ds-icu-tab-' + id + '" onclick="_icuSetMetric(\'' + m + '\')">' + t + '</button>';
   ov.innerHTML = styl + '<div id="bm-szczegol-arkusz" style="width:100%;max-width:480px;max-height:92vh;max-height:92dvh;background:#0f0d18;border-radius:24px 24px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 max(env(safe-area-inset-bottom,0px),24px);">'
     + '<div style="position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 6px 20px;background:#0f0d18;">'
-    + '<div style="min-width:0;font-family:\'DM Mono\',monospace;font-size:11px;letter-spacing:0.06em;color:rgba(240,237,232,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(kto) + (kto && kiedy ? ' · ' : '') + esc(kiedy) + '</div>'
-    + '<button id="bm-szczegol-zamknij" type="button" style="flex:none;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;">Zamknij</button></div>'
+    + '<div style="min-width:0;font-family:\'DM Sans\',sans-serif;font-size:11px;letter-spacing:0.06em;color:rgba(240,237,232,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(kto) + (kto && kiedy ? ' · ' : '') + esc(kiedy) + '</div>'
+    + '<button id="bm-szczegol-zamknij" type="button" style="flex:none;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#f0ede8;font-family:\'DM Sans\',sans-serif;font-size:12px;letter-spacing:0.06em;cursor:pointer;">Zamknij</button></div>'
     + '<div style="padding:4px 20px 0;">'
     + '<h2 style="margin:0 0 14px;font-family:\'Bebas Neue\',sans-serif;font-weight:400;font-size:34px;line-height:1.05;color:#fff;">' + esc(String(l.training_type || 'Trening').slice(0, 40)) + '</h2>'
     + (komorki ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">' + komorki + '</div>' : '')
     + '<div id="ds-icu-card" class="ds-card" style="display:none;">'
     + '<div id="ds-icu-multi" style="display:none;"></div>'
-    + '<div id="ds-icu-loading" style="font-family:\'DM Mono\',monospace;font-size:11px;color:rgba(240,237,232,0.6);padding:6px 0;">Ładuję szczegóły…</div>'
+    + '<div id="ds-icu-loading" style="font-family:\'DM Sans\',sans-serif;font-size:11px;color:rgba(240,237,232,0.6);padding:6px 0;">Ładuję szczegóły…</div>'
     + '<div id="ds-icu-tabs" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + przyc('pace', 'pace', 'Tempo') + przyc('hr', 'hr', 'Tętno') + przyc('resp', 'resp', 'Oddech') + przyc('cad', 'cad', 'Kadencja') + przyc('alt', 'alt', 'Wysokość') + przyc('temp', 'temp', 'Temperatura') + '</div>'
     + '<div id="ds-icu-chart-wrap" style="display:none;position:relative;height:180px;margin-bottom:12px;"><canvas id="ds-icu-chart"></canvas></div>'
     + '<div id="ds-icu-splits" style="display:none;"></div><div id="ds-icu-stats" style="display:none;"></div><div id="ds-icu-hrzones" style="display:none;"></div>'
-    + '<div id="ds-icu-msg" style="display:none;font-family:\'DM Mono\',monospace;font-size:11px;color:rgba(240,237,232,0.6);padding:6px 0;"></div>'
+    + '<div id="ds-icu-msg" style="display:none;font-family:\'DM Sans\',sans-serif;font-size:11px;color:rgba(240,237,232,0.6);padding:6px 0;"></div>'
     + '</div></div></div>';
   const przewijanie = document.body.style.overflow;
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
@@ -4618,10 +4618,10 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       m.innerHTML = '<div style="max-width:380px;width:100%;background:linear-gradient(140deg,#1a1422,#13101a);border:1px solid rgba(232,86,30,0.3);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.6);text-align:center;">'
         + '<div style="font-size:40px;line-height:1;margin-bottom:10px;">🚴</div>'
         + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;color:#fff;letter-spacing:0.03em;margin-bottom:8px;">To wygląda na rower</div>'
-        + '<div style="font-family:\'Inter\',sans-serif;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.5;margin-bottom:18px;">' + detail + ' — to tempo jest niemożliwe dla biegu. Zapisać jako trening zastępczy?</div>'
+        + '<div style="font-family:\'DM Sans\',sans-serif;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.5;margin-bottom:18px;">' + detail + ' — to tempo jest niemożliwe dla biegu. Zapisać jako trening zastępczy?</div>'
         + '<div style="display:flex;gap:10px;">'
-        + '<button id="_baRun" style="flex:1;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:12px;font-family:\'DM Mono\',monospace;font-size:12px;cursor:pointer;">To bieg</button>'
-        + '<button id="_baBike" style="flex:1;background:linear-gradient(135deg,#e8561e,#ff8a4c);color:#fff;border:none;border-radius:10px;padding:12px;font-family:\'DM Mono\',monospace;font-size:12px;font-weight:700;cursor:pointer;">To rower 🚴</button>'
+        + '<button id="_baRun" style="flex:1;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:12px;font-family:\'DM Sans\',sans-serif;font-size:12px;cursor:pointer;">To bieg</button>'
+        + '<button id="_baBike" style="flex:1;background:linear-gradient(135deg,#e8561e,#ff8a4c);color:#fff;border:none;border-radius:10px;padding:12px;font-family:\'DM Sans\',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">To rower 🚴</button>'
         + '</div></div>';
       m.addEventListener('click', (e) => { if (e.target === m) done('run'); });  // klik w tło = soft "zostaw bieg"
       document.body.appendChild(m);
@@ -4912,7 +4912,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
         + '<div style="font-size:40px;line-height:1;margin-bottom:10px;">🏃</div>'
         + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;color:#fff;letter-spacing:0.03em;margin-bottom:10px;">'
         + 'Masz już trening z tego dnia</div>'
-        + '<div style="font-family:\'DM Mono\',monospace;font-size:13px;color:#fff;background:rgba(255,255,255,0.06);'
+        + '<div style="font-family:\'DM Sans\',sans-serif;font-size:13px;color:#fff;background:rgba(255,255,255,0.06);'
         + 'border-radius:10px;padding:10px 12px;margin-bottom:12px;">' + esc(opis) + '</div>'
         + '<div style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.5;margin-bottom:16px;">'
         + 'To drugi trening czy pomyłka?</div>'
@@ -5640,8 +5640,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const dodatki = (window.FORMA_OBJASNIENIA_DODATKI && window.FORMA_OBJASNIENIA_DODATKI[key]) || [];
     const sectionsHtml = data.sections.concat(dodatki).map(s =>
       '<div style="margin-bottom:16px;">' +
-        '<div style="font-family:\'DM Mono\',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#e8561e;font-weight:700;margin-bottom:6px;">' + s.heading + '</div>' +
-        '<div style="font-family:\'Inter\',sans-serif;font-size:13px;line-height:1.6;color:rgba(255,255,255,0.88);">' + s.body + '</div>' +
+        '<div style="font-family:\'DM Sans\',sans-serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#e8561e;font-weight:700;margin-bottom:6px;">' + s.heading + '</div>' +
+        '<div style="font-family:\'DM Sans\',sans-serif;font-size:13px;line-height:1.6;color:rgba(255,255,255,0.88);">' + s.body + '</div>' +
       '</div>'
     ).join('');
 
@@ -5668,7 +5668,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
   // Helper do generowania (i) icon HTML — używany inline w templates
   window.tooltipIconHtml = function(key, style) {
     style = style || '';
-    return '<button onclick="event.stopPropagation();window.showMetricTooltip(\'' + key + '\')" title="Co to znaczy?" style="background:rgba(232,86,30,0.15);border:1px solid rgba(232,86,30,0.35);color:#e8561e;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:\'DM Mono\',monospace;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;' + style + '">i</button>';
+    return '<button onclick="event.stopPropagation();window.showMetricTooltip(\'' + key + '\')" title="Co to znaczy?" style="background:rgba(232,86,30,0.15);border:1px solid rgba(232,86,30,0.35);color:#e8561e;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;font-family:\'DM Sans\',sans-serif;font-weight:700;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;' + style + '">i</button>';
   };
 
   // Inject CSS animacja fadeIn raz (jeśli sb.js loaded multiple times — guard)
@@ -5940,7 +5940,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     return idx.slice().sort((a,b)=>(times[b]||0)-(times[a]||0)).map(i=>{
       const t=times[i]||0, pct=Math.round(100*t/total), w=Math.max(2, Math.round(100*t/maxT));
       const col=(window.HR_ZONE_COLORS||{})[labels[i]] || '#8a94a6', pl=(window.HR_ZONE_PL||{})[labels[i]], rng=bpmRange(i);
-      return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-family:'DM Mono',monospace;font-size:11px;">
+      return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-family:'DM Sans',sans-serif;font-size:11px;">
         <div style="width:88px;flex-shrink:0;line-height:1.25;">
           <div style="color:rgba(240,237,232,0.9);">${labels[i]}</div>
           ${pl?`<div style="font-size:8px;color:rgba(240,237,232,0.5);text-transform:uppercase;letter-spacing:0.05em;">${pl}</div>`:''}
@@ -5983,8 +5983,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const cap = 'ostatnie '+d.days+' dni · '+d.n_hr+' z '+d.n_runs+' biegów z tętnem · głównie '+dom
         + (d.bounds_varied ? ' · progi zmieniły się w oknie' : '');
       el.innerHTML =
-        `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;margin-bottom:6px;">❤️ Strefy tętna</div>
-         <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.03em;color:rgba(240,237,232,0.5);margin-bottom:10px;">${cap}</div>
+        `<div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:6px;">❤️ Strefy tętna</div>
+         <div style="font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.03em;color:rgba(240,237,232,0.5);margin-bottom:10px;">${cap}</div>
          ${window.renderHrZoneBars(d)}`;
       el.style.display='block';
     } catch(e){ hide(); }
@@ -6057,7 +6057,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const bR = sr(baza.map(d => d.resting_hr).filter(v => v != null));
       const bH = sr(baza.map(d => d.hrv).filter(v => v != null));
       let alarmy = 0, wiersze = '';
-      const row = (naz, val, dop, kolor) => '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;"><span style="color:rgba(255,255,255,0.6);">' + naz + '</span><span style="font-family:DM Mono,monospace;color:' + (kolor || 'rgba(255,255,255,0.85)') + ';">' + val + (dop ? ' <span style="color:rgba(255,255,255,0.4);font-size:10px;">' + dop + '</span>' : '') + '</span></div>';
+      const row = (naz, val, dop, kolor) => '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;"><span style="color:rgba(255,255,255,0.6);">' + naz + '</span><span style="font-family:DM Sans,sans-serif;color:' + (kolor || 'rgba(255,255,255,0.85)') + ';">' + val + (dop ? ' <span style="color:rgba(255,255,255,0.4);font-size:10px;">' + dop + '</span>' : '') + '</span></div>';
       if (ost.resting_hr != null) {
         const zle = bR != null && (ost.resting_hr - bR) > 5;
         if (zle) alarmy++;
@@ -6120,7 +6120,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
             + '<div style="display:flex;flex-direction:column;gap:4px;">' + sRHR + sHRV + '</div></div>';
         }
       } catch (_) {}
-      window._formaBlokPelny(el, nag + wiersze + trendHtml + '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;font-family:DM Mono,monospace;color:' + wer[0] + ';">' + wer[1] + '</div>');
+      window._formaBlokPelny(el, nag + wiersze + trendHtml + '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;font-family:DM Sans,sans-serif;color:' + wer[0] + ';">' + wer[1] + '</div>');
     } catch (e) {}
   };
 
@@ -6162,7 +6162,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       }).join('');
       window._formaBlokPelny(el, naglowek
         + '<div style="display:flex;align-items:flex-end;gap:3px;height:34px;margin-bottom:8px;">' + slupki + '</div>'
-        + '<div style="font-size:12px;font-family:DM Mono,monospace;"><strong style="color:' + oc[0] + ';">' + (pct > 0 ? '+' : '') + String(pct).replace('.', ',') + '% w 90 dni</strong> <span style="color:rgba(255,255,255,0.5);">· ' + oc[1] + ' · spokojnych biegów z tętnem: ' + n + '</span></div>');
+        + '<div style="font-size:12px;font-family:DM Sans,sans-serif;"><strong style="color:' + oc[0] + ';">' + (pct > 0 ? '+' : '') + String(pct).replace('.', ',') + '% w 90 dni</strong> <span style="color:rgba(255,255,255,0.5);">· ' + oc[1] + ' · spokojnych biegów z tętnem: ' + n + '</span></div>');
     } catch (e) {}
   };
 
@@ -6578,7 +6578,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           position: 'end',
           backgroundColor: 'rgba(255,255,255,0.15)',
           color: 'rgba(255,255,255,0.85)',
-          font: { size: 9, family: 'DM Mono' },
+          font: { size: 9, family: 'DM Sans' },
           padding: { top: 3, bottom: 3, left: 6, right: 6 },
           borderRadius: 4,
           yAdjust: -8,
@@ -6600,7 +6600,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           position: 'top',
           backgroundColor: 'rgba(20,15,30,0.9)',
           color: '#fff',
-          font: { size: 9, family: 'DM Mono', weight: 'bold' },
+          font: { size: 9, family: 'DM Sans', weight: 'bold' },
           padding: { top: 3, bottom: 3, left: 7, right: 7 },
           borderRadius: 5,
           yAdjust: -20,
@@ -6671,7 +6671,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               const daysLabel = m.daysFromNow >= 0 ? ('za ' + m.daysFromNow + ' dni') : (Math.abs(m.daysFromNow) + ' dni temu');
               return '<div style="position:absolute;left:' + m.pctX.toFixed(2) + '%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;">' +
                 '<div style="font-size:14px;line-height:1;">🏁</div>' +
-                '<div title="' + safeName + ' (' + daysLabel + ')" style="font-size:8px;font-family:DM Mono,monospace;color:#e8561e;letter-spacing:0.05em;white-space:nowrap;background:rgba(232,86,30,0.12);padding:1px 5px;border-radius:3px;border:1px solid rgba(232,86,30,0.3);max-width:80px;overflow:hidden;text-overflow:ellipsis;">' + safeName + '</div>' +
+                '<div title="' + safeName + ' (' + daysLabel + ')" style="font-size:8px;font-family:DM Sans,sans-serif;color:#e8561e;letter-spacing:0.05em;white-space:nowrap;background:rgba(232,86,30,0.12);padding:1px 5px;border-radius:3px;border:1px solid rgba(232,86,30,0.3);max-width:80px;overflow:hidden;text-overflow:ellipsis;">' + safeName + '</div>' +
               '</div>';
             }).join('') +
           '</div>';
@@ -6713,7 +6713,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               borderColor: 'rgba(255,255,255,0.1)',
               borderWidth: 1,
               padding: 8,
-              titleFont: { family: 'DM Mono', size: 10 },
+              titleFont: { family: 'DM Sans', size: 10 },
               bodyFont: { family: 'DM Sans', size: 11 },
               callbacks: { title: _tytulDymka }
             }
@@ -6774,14 +6774,14 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
               display: !document.getElementById(px + '-toggles'),   /* blizna-556: przełączniki nad wykresem zastępują legendę */
               labels: {
                 color: 'rgba(255,255,255,0.7)',
-                font: { size: 10, family: 'DM Mono' },
+                font: { size: 10, family: 'DM Sans' },
                 boxWidth: 10,
                 padding: 12,
                 filter: (item) => !item.text.includes('(prognoza)')
               },
               position: 'bottom',
             },
-            tooltip: { backgroundColor: 'rgba(20,15,30,0.95)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 10, titleFont: { family: 'DM Mono', size: 11 }, bodyFont: { family: 'DM Sans', size: 12 }, callbacks: { title: _tytulDymka } },
+            tooltip: { backgroundColor: 'rgba(20,15,30,0.95)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 10, titleFont: { family: 'DM Sans', size: 11 }, bodyFont: { family: 'DM Sans', size: 12 }, callbacks: { title: _tytulDymka } },
             annotation: { annotations: annotations }
           },
           scales: {
@@ -6807,7 +6807,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           const btn = document.createElement('button');
           btn.id = px + '-reset-zoom';
           btn.textContent = '⟲ Cały zakres';
-          btn.style.cssText = 'position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:4px 10px;font-family:DM Mono,monospace;font-size:9px;letter-spacing:0.1em;border-radius:6px;cursor:pointer;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:5;';
+          btn.style.cssText = 'position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:4px 10px;font-family:DM Sans,sans-serif;font-size:9px;letter-spacing:0.1em;border-radius:6px;cursor:pointer;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:5;';
           btn.onclick = function() {
             if (window[chartKey] && typeof window[chartKey].resetZoom === 'function') {
               window[chartKey].resetZoom();
@@ -6883,13 +6883,13 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const clickAttr = dateOk ? ' onclick="location.href=\'' + navUrl + '\'" style="cursor:pointer;' : ' style="cursor:default;';
       return '<div' + clickAttr + 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,0.05);">'
         + '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#fff;">' + bits + '</div>'
-        + '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:9px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;">' + label + '</span><span style="color:var(--accent);font-size:12px;">→</span></div>'
+        + '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:9px;color:rgba(255,255,255,0.45);font-family:\'DM Sans\',sans-serif;">' + label + '</span><span style="color:var(--accent);font-size:12px;">→</span></div>'
         + '</div>';
     }).join('');
     el.innerHTML =
-      '<div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:\'DM Mono\',monospace;font-weight:700;margin-bottom:6px;">⌚ Treningi z zegarka</div>'
+      '<div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:\'DM Sans\',sans-serif;font-weight:700;margin-bottom:6px;">⌚ Treningi z zegarka</div>'
       + rows
-      + '<div style="text-align:center;margin-top:8px;font-size:9px;color:rgba(255,255,255,0.4);font-family:\'DM Mono\',monospace;letter-spacing:0.03em;">dotknij, żeby zobaczyć wykresy</div>';
+      + '<div style="text-align:center;margin-top:8px;font-size:9px;color:rgba(255,255,255,0.4);font-family:\'DM Sans\',sans-serif;letter-spacing:0.03em;">dotknij, żeby zobaczyć wykresy</div>';
     el.style.display = 'block';
   };
 
@@ -6977,12 +6977,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const barTrans = doAnim ? 'transition:height 0.55s cubic-bezier(0.215,0.61,0.355,1);transition-delay:' + (i * 45) + 'ms;' : '';
       const valTrans = doAnim ? 'transition:opacity 0.3s ease;transition-delay:' + (i * 45 + 480) + 'ms;' : '';
       return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-trimp="' + b.trimp + '" data-count="' + b.count + '"' + (b.wToku ? ' data-toku="1"' : '') + (isPelny ? ' data-pelny="1"' : '') + ' style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
-        + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.trimp || '') + '</div>'
+        + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.trimp || '') + '</div>'
         + '<div class="fwb-bar" style="width:100%;background:' + grad + ';border-radius:4px 4px 0 0;height:' + (doAnim ? 0 : h) + '%;min-height:2px;' + glow + barTrans + '"></div>'
-        + '<div class="fwb-lbl" style="font-size:' + (isCur ? '8' : '9') + 'px;color:rgba(255,255,255,' + (isPelny ? '0.9' : isCur ? '0.6' : '0.4') + ');font-family:DM Mono,monospace;white-space:nowrap;">' + (isCur ? 'w toku' : b.lbl) + '</div>'   /* blizna-553: bieżący tydzień podpisany, nie oznaczony kropką */
+        + '<div class="fwb-lbl" style="font-size:' + (isCur ? '8' : '9') + 'px;color:rgba(255,255,255,' + (isPelny ? '0.9' : isCur ? '0.6' : '0.4') + ');font-family:DM Sans,sans-serif;white-space:nowrap;">' + (isCur ? 'w toku' : b.lbl) + '</div>'   /* blizna-553: bieżący tydzień podpisany, nie oznaczony kropką */
         + '</div>';
     }).join('')
-    + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
+    + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Sans\',sans-serif;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
 
     // Draw-on-load: flip do docelowych wysokości po 1 klatce (CSS transition + stagger robią resztę)
     if (doAnim) requestAnimationFrame(() => {
@@ -7014,7 +7014,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       if (!mEl) {
         mEl = document.createElement('div');
         mEl.id = px + '-mono-line';
-        mEl.style.cssText = 'margin-top:8px;font-size:10px;font-family:DM Mono,monospace;letter-spacing:0.3px;color:rgba(255,255,255,0.6);line-height:1.5;';
+        mEl.style.cssText = 'margin-top:8px;font-size:10px;font-family:DM Sans,sans-serif;letter-spacing:0.3px;color:rgba(255,255,255,0.6);line-height:1.5;';
         el.insertAdjacentElement('afterend', mEl);
       }
       mEl.innerHTML = mHtml;
@@ -7112,12 +7112,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       legend += '<div class="fpie-legrow" data-tip="' + esc(tip) + '" style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;cursor:pointer;' + (isTop ? 'font-weight:600;' : '') + '">'
         + '<div style="width:10px;height:10px;background:' + color + ';border-radius:2px;flex-shrink:0;"></div>'
         + '<div style="flex:1;color:rgba(255,255,255,0.85);">' + esc(type) + '</div>'
-        + '<div style="color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;">' + kmTxt + ' km</div>'
+        + '<div style="color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;">' + kmTxt + ' km</div>'
         + '</div>';
     });
 
     const gStyle = doAnim ? 'opacity:0;transform:scale(0.7) rotate(-12deg);transform-box:view-box;transform-origin:60px 60px;transition:opacity 0.5s ease,transform 0.5s cubic-bezier(0.215,0.61,0.355,1);' : '';
-    const tipHtml = '<div class="fwb-tip" style="position:absolute;left:0;top:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 9px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
+    const tipHtml = '<div class="fwb-tip" style="position:absolute;left:0;top:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 9px;font-family:\'DM Sans\',sans-serif;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
     el.style.position = 'relative';
     /* blizna-556: jeden rodzaj treningu to pełne koło w jednym kolorze, które nic nie mówi; zostaje sam wiersz */
     el.innerHTML = '<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">'
@@ -7208,7 +7208,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const monthIdx = weekStart.getMonth();
       if (monthIdx !== lastMonth) {
         const monthName = weekStart.toLocaleDateString('pl-PL', { month: 'short' });
-        monthLabels += '<div style="position:absolute;left:' + (w * (cellSize + gap)) + 'px;top:0;font-size:8px;color:rgba(255,255,255,0.4);font-family:DM Mono,monospace;">' + monthName + '</div>';
+        monthLabels += '<div style="position:absolute;left:' + (w * (cellSize + gap)) + 'px;top:0;font-size:8px;color:rgba(255,255,255,0.4);font-family:DM Sans,sans-serif;">' + monthName + '</div>';
         lastMonth = monthIdx;
       }
       for (let d = 0; d < 7; d++) {
@@ -7247,11 +7247,11 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     // Day labels column (1)
     let labels = '';
     for (let d = 0; d < 7; d++) {
-      labels += '<div style="font-size:8px;color:rgba(255,255,255,0.4);font-family:DM Mono,monospace;line-height:' + cellSize + 'px;grid-column:1;grid-row:' + (d + 1) + ';padding-right:4px;">' + (d % 2 === 0 ? dayLabels[d] : '') + '</div>';
+      labels += '<div style="font-size:8px;color:rgba(255,255,255,0.4);font-family:DM Sans,sans-serif;line-height:' + cellSize + 'px;grid-column:1;grid-row:' + (d + 1) + ';padding-right:4px;">' + (d % 2 === 0 ? dayLabels[d] : '') + '</div>';
     }
 
     // Legend
-    let legend = '<div style="display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;font-size:9px;color:rgba(255,255,255,0.5);font-family:DM Mono,monospace;">';
+    let legend = '<div style="display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;font-size:9px;color:rgba(255,255,255,0.5);font-family:DM Sans,sans-serif;">';
     legend += '<span>Mniej</span>';
     for (let l = 0; l < 5; l++) {
       legend += '<div style="width:' + cellSize + 'px;height:' + cellSize + 'px;background:' + window.formaIntensityColor(l) + ';border-radius:2px;"></div>';
@@ -7259,11 +7259,11 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     legend += '<span>Więcej</span>';
     legend += '</div>';
 
-    const tipHtml = '<div class="fwb-tip" style="position:absolute;left:0;top:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 9px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
+    const tipHtml = '<div class="fwb-tip" style="position:absolute;left:0;top:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 9px;font-family:\'DM Sans\',sans-serif;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
     const gridHtml = '<div class="fhm-grid" style="position:relative;display:grid;grid-template-columns:18px repeat(13,' + cellSize + 'px);grid-template-rows:repeat(7,' + cellSize + 'px);gap:' + gap + 'px;padding-top:12px;">' + monthLabels + labels + cells + tipHtml + '</div>';
     // L3: mikro-podpis odkrywalności (mobile-friendly, brak hover) — gdy są klikalne dni (zawodnik i trener); ZERO ramek na komórkach (kolor=intensywność zostaje czysty)
     const hint = anyClickable
-      ? '<div style="text-align:center;margin-top:8px;font-size:9px;color:rgba(255,255,255,0.4);font-family:\'DM Mono\',monospace;letter-spacing:0.03em;">dotknij dnia z treningiem, żeby zobaczyć szczegóły</div>'
+      ? '<div style="text-align:center;margin-top:8px;font-size:9px;color:rgba(255,255,255,0.4);font-family:\'DM Sans\',sans-serif;letter-spacing:0.03em;">dotknij dnia z treningiem, żeby zobaczyć szczegóły</div>'
       : '';
     el.innerHTML = gridHtml + legend + hint;
 
@@ -7315,7 +7315,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       var u = document.getElementById(px + '-kcal-uwaga');
       if (!u && tekst) {
         u = document.createElement('div'); u.id = px + '-kcal-uwaga';
-        u.style.cssText = 'font-size:9px;line-height:1.4;color:rgba(255,255,255,0.4);font-family:DM Mono,monospace;margin-top:6px;';
+        u.style.cssText = 'font-size:9px;line-height:1.4;color:rgba(255,255,255,0.4);font-family:DM Sans,sans-serif;margin-top:6px;';
         if (el.parentNode) el.parentNode.insertBefore(u, el.nextSibling);
       }
       if (u) { u.textContent = tekst || ''; u.style.display = tekst ? '' : 'none'; }
@@ -7385,12 +7385,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
       const barTrans = doAnim ? 'transition:height 0.55s cubic-bezier(0.215,0.61,0.355,1);transition-delay:' + (i * 45) + 'ms;' : '';
       const valTrans = doAnim ? 'transition:opacity 0.3s ease;transition-delay:' + (i * 45 + 480) + 'ms;' : '';
       return '<div class="fwb-bar-wrap" data-week="' + esc(b.range) + '" data-kcal="' + b.kcal + '" data-count="' + b.count + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer;">'
-        + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.kcal > 0 ? b.kcal : '') + '</div>'
+        + '<div class="fwb-val" style="font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;opacity:' + (doAnim ? 0 : 1) + ';' + valTrans + '">' + (b.kcal > 0 ? b.kcal : '') + '</div>'
         + '<div class="fwb-bar" style="width:100%;background:' + grad + ';border-radius:4px 4px 0 0;height:' + (doAnim ? 0 : h) + '%;min-height:2px;' + glow + barTrans + '"></div>'
-        + '<div style="font-size:9px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Mono,monospace;display:flex;align-items:center;gap:3px;">' + b.lbl + '</div>'
+        + '<div style="font-size:9px;color:rgba(255,255,255,' + (isCur ? '0.85' : '0.4') + ');font-family:DM Sans,sans-serif;display:flex;align-items:center;gap:3px;">' + b.lbl + '</div>'
         + '</div>';
     }).join('')
-    + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Mono\',monospace;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
+    + '<div class="fwb-tip" style="position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity 0.15s ease;background:rgba(20,15,30,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 10px;font-family:\'DM Sans\',sans-serif;font-size:10px;color:#fff;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);"></div>';
 
     // Draw-on-load: flip do docelowych wysokości po 1 klatce
     if (doAnim) requestAnimationFrame(() => {
@@ -8550,7 +8550,7 @@ window.SHARECARD = (function () {
     // Sekcja tła zniknęła z panelu: zmiana i usuwanie żyją w PODGLĄDZIE, gdzie widać
     // efekt. Jedno miejsce zamiast dwóch.
     slot.innerHTML = kompakt
-      ? '<button type="button" data-sc="share" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:DM Mono,monospace;color:var(--accent);background:none;letter-spacing:0.08em;border:1px solid rgba(212,80,26,0.3);padding:3px 10px;border-radius:6px;cursor:pointer;">Zobacz kartę</button>'
+      ? '<button type="button" data-sc="share" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:DM Sans,sans-serif;color:var(--accent);background:none;letter-spacing:0.08em;border:1px solid rgba(212,80,26,0.3);padding:3px 10px;border-radius:6px;cursor:pointer;">Zobacz kartę</button>'
       : '<div style="border:1px solid var(--border);border-radius:12px;padding:12px;">'
         + '<button type="button" data-sc="share" class="btn btn-primary btn-sm" style="width:100%;">Zobacz kartę</button>'
         + '</div>';
@@ -8598,15 +8598,15 @@ window.SHARECARD = (function () {
     // Zmierzone, nie zgadnięte — pasmo 9500–9999 jest poza tym puste w obu stronach.
     ov.style.cssText = 'position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;';
     ov.innerHTML =
-      '<div style="font-size:12px;color:var(--muted);font-family:DM Mono,monospace;">Przesuń i przybliż — kadr 4:5 · trzymaj twarze poza polami</div>'
+      '<div style="font-size:12px;color:var(--muted);font-family:DM Sans,sans-serif;">Przesuń i przybliż — kadr 4:5 · trzymaj twarze poza polami</div>'
       + '<canvas data-sc="canvas" width="' + szer + '" height="' + wys + '" style="border-radius:12px;touch-action:none;background:#000;"></canvas>'
       + '<input type="range" data-sc="zoom" min="100" max="300" value="100" style="width:' + szer + 'px;">'
       + '<div style="display:flex;gap:10px;">'
       + '<button type="button" data-sc="anuluj" class="btn btn-ghost btn-sm">Anuluj</button>'
       + '<button type="button" data-sc="ok" class="btn btn-primary btn-sm">Użyj tego kadru</button>'
       + '</div>'
-      + '<div data-sc="wskazowka" style="font-size:11px;color:var(--accent);font-family:DM Mono,monospace;max-width:' + szer + 'px;text-align:center;line-height:1.5;min-height:15px;"></div>'
-      + '<div data-sc="stan" style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;min-height:15px;text-align:center;line-height:1.5;"></div>';
+      + '<div data-sc="wskazowka" style="font-size:11px;color:var(--accent);font-family:DM Sans,sans-serif;max-width:' + szer + 'px;text-align:center;line-height:1.5;min-height:15px;"></div>'
+      + '<div data-sc="stan" style="font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;min-height:15px;text-align:center;line-height:1.5;"></div>';
     document.body.appendChild(ov);
 
     const c = ov.querySelector('[data-sc="canvas"]');
@@ -8869,7 +8869,7 @@ window.SHARECARD = (function () {
     ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;';
     ov.innerHTML =
       '<img src="' + _podgladUrl + '" alt="" style="width:' + szer + 'px;max-height:72vh;object-fit:contain;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.6);">'
-      // DWA RZĘDY, nie cztery przyciski w jednym. Zmierzone w DM Mono 10 px z letter-spacing
+      // DWA RZĘDY, nie cztery przyciski w jednym. Zmierzone w DM Sans 10 px z letter-spacing
       // 0,14em i paddingiem 2×16: ZAMKNIJ 84 + ZAPISZ 76 + ZMIEŃ TŁO 99 + UDOSTĘPNIJ 121
       // plus odstępy = ~410 px, a na iPhonie zostaje 350 (390 minus padding nakładki), na SE 335.
       // Poleganie na flex-wrap dałoby układ 3+1 zależny od szerokości ekranu; tu drugi rząd
@@ -8882,11 +8882,11 @@ window.SHARECARD = (function () {
       + '<div style="display:flex;width:' + szer + 'px;">'
       + '<button type="button" data-sc="udostepnij" class="btn btn-primary btn-sm" style="width:100%;">Udostępnij ↗</button>'
       + '</div>'
-      + (_iOS() ? '<div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;text-align:center;max-width:' + szer + 'px;line-height:1.5;">Na iPhonie plik otwiera się zamiast zapisywać — przytrzymaj obraz i wybierz „Zapisz obraz".</div>' : '')
+      + (_iOS() ? '<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;text-align:center;max-width:' + szer + 'px;line-height:1.5;">Na iPhonie plik otwiera się zamiast zapisywać — przytrzymaj obraz i wybierz „Zapisz obraz".</div>' : '')
       + (_stan.mozeEdytowac && _biezaceTlo()
-          ? '<button type="button" data-sc="usun" style="background:none;border:none;color:var(--muted);font-size:11px;font-family:DM Mono,monospace;cursor:pointer;text-decoration:underline;">Usuń własne tło</button>'
+          ? '<button type="button" data-sc="usun" style="background:none;border:none;color:var(--muted);font-size:11px;font-family:DM Sans,sans-serif;cursor:pointer;text-decoration:underline;">Usuń własne tło</button>'
           : '')
-      + '<div data-sc="stanPodgladu" style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;min-height:15px;"></div>';
+      + '<div data-sc="stanPodgladu" style="font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;min-height:15px;"></div>';
     document.body.appendChild(ov);
     ov.querySelector('[data-sc="zamknij"]').addEventListener('click', zamknijPodglad);
     ov.querySelector('[data-sc="zapisz"]').addEventListener('click', zapisz);
@@ -9049,7 +9049,7 @@ window.SHARECARD = (function () {
     // przycisk. Czekacz leży na tym samym z-indexie co podgląd (9500).
     const czekacz = document.createElement('div');
     czekacz.id = 'sc-czekacz';
-    czekacz.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;color:#a8a5a0;font-family:DM Mono,monospace;font-size:12px;';
+    czekacz.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;color:#a8a5a0;font-family:DM Sans,sans-serif;font-size:12px;';
     czekacz.textContent = 'Przygotowuję kartę…';
     document.body.appendChild(czekacz);
 
@@ -9085,7 +9085,7 @@ window.SHARECARD = (function () {
               mozeEdytowac: !opts || opts.mozeEdytowac !== false, onZamkniecie: null };
     const czekacz = document.createElement('div');
     czekacz.id = 'sc-czekacz';
-    czekacz.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;color:#a8a5a0;font-family:DM Mono,monospace;font-size:12px;';
+    czekacz.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;color:#a8a5a0;font-family:DM Sans,sans-serif;font-size:12px;';
     czekacz.textContent = 'Przygotowuję kartę…';
     document.body.appendChild(czekacz);
     try {
