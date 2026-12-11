@@ -125,7 +125,7 @@ test('(6) saveLog: pytania tylko przy nowym wpisie, przed zapisem i przed wgrani
   assert.doesNotMatch(zap, /\.eq\('training_type'/, 'zapytanie o wpisy dnia bez zawężenia do typu');
   assert.match(zap, /\.eq\('athlete_id', _athleteId\)\n\s+\.gte\('logged_at', logDate \+ 'T00:00:00'\)\n\s+\.lte\('logged_at', logDate \+ 'T23:59:59'\)\n\s+\.not\('training_type', 'like', '__badge__%'\)\n\s+\.limit\(20\);/);
   assert.ok(ZAPIS.includes('const p = _tenSam || (_juz || []).find(x => x.training_type === _logType);'), 'bez tego samego dystansu zostaje dawne pytanie o drugi trening tego samego typu');
-  assert.ok(ZAPIS.includes("? await window.BM_WPIS.pytaj({ ikona: '📋', tytul: 'Masz już taki trening', opis: opis, tekst: 'Ten sam dzień i ten sam dystans. Dodać mimo to?', nie: 'Anuluj', tak: 'Dodaj mimo to' })\n          : await window.pytajODrugiTrening(opis);"));
+  assert.ok(ZAPIS.includes("? await window.BM_WPIS.pytaj({ ikona: 'kalendarz', tytul: 'Masz już taki trening', opis: opis, tekst: 'Ten sam dzień i ten sam dystans. Dodać mimo to?', nie: 'Anuluj', tak: 'Dodaj mimo to' })\n          : await window.pytajODrugiTrening(opis);"));
   assert.ok(ZAPIS.includes("        if (!_dalej) {\n          btn.textContent = 'Zapisz log →'; btn.disabled = false; _savingLog = false;\n          return;"), 'odmowa odblokowuje przycisk i formularz');
   assert.ok(ZAPIS.slice(0, iTenSam).includes('if (!_editingLogId && _athleteId) {'), 'przy edycji nie pytamy');
   assert.doesNotMatch(ZAW.slice(OD, DO) + ZAPIS.slice(iTempo, iDuzy), /toast\(|alert\(/, 'pytanie, nie komunikat-blokada');

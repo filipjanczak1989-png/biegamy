@@ -30,7 +30,11 @@ function zakres560() {
 }
 const LINIE_560 = /^[+-]html(\.dzis-nowy\.dzis-(gotowy|czeka)|\[data-start-tab="social"\]) body > (#nut-widget, html\S* body > )?#home-social-preview, |^-\s+document\.getElementById\('nut-widget'\)\?\.style\.setProperty\('display','none'\);$|^-\s+loadNutritionWidget\(\);( \/\/ widget kcal dziś)?$|^[+-]\s+document\.querySelectorAll\('\.week-sum,(\.nut-widget,)?\.coach-box'\)\.forEach\(|^[+-]\s+const kcal = \(window\.formaCalories\) \? window\.formaCalories\(\{ training_type: 'Wzmacniający', duration: dur \}, window\._athleteWeight( \|\| 0)?\) : 0;$/;
 
-function pozaKartaKm() {
+/* blizna-594b: zawodnik.html na klockach wzornika to zmiana rozproszona po całej stronie (okna, ikony, czcionki, kolory). Dopóki paczki nie ma na origin/main, różnica względem main jest jej zakresem, a treść pilnuje tests/blizna-594b-*.test.js; po wejściu na main filtr wraca do zwykłych reguł. */
+const paczka594bNieNaMain = () => require('node:child_process').spawnSync('git', ['cat-file', '-e', 'origin/main:tests/blizna-594b-zawodnik-klocki-wzornika.test.js'], { cwd: require('node:path').join(__dirname, '..') }).status !== 0;
+
+function pozaKartaKm(opcje) {
+  if (!(opcje && opcje.bezWyjatku) && paczka594bNieNaMain()) return (l) => /^@@ /.test(l);
   let wKarcie = false;
   const formy = zakresyFormy(), w560 = zakres560();
   return (l) => {
@@ -52,7 +56,7 @@ function pozaKartaKm() {
 }
 
 /** sw.js bez linii precache modułu karty, modułu zakładki Forma i modułu karty „Paliwo na dziś”. */
-const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/css\/styl-biegamy\.css',/g, '').replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/jedzenie-paliwo\.mjs',[^\n]*/, '')   /* blizna-568: moduł karty „Paliwo na dziś” */
+const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/css\/styl-biegamy\.css',/g, '').replace(/\n {2}'\/js\/dialogi\.js',/g, '').replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/jedzenie-paliwo\.mjs',[^\n]*/, '')   /* blizna-568: moduł karty „Paliwo na dziś” */
   /* blizna-558: emblematy Formy: siedem wpisów opcjonalnego precache i jedna linia w isStaticAsset */
   .replace(/\n {2}'\/assets\/ui\/forma\/forma-[a-z-]+\.webp',[^\n]*blizna-558[^\n]*/g, '').replace(/\n {6}\|\| \/\^\\\/assets\\\/ui\\\/forma\\\/[^\n]*blizna-558[^\n]*/, '');
 

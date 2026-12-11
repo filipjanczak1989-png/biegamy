@@ -133,7 +133,7 @@ test('(5) zawodnik.html: plan tygodnia z ekranu Dziś, bez własnego liczenia; w
   assert.deepEqual(goly(uruchom({ tydzien: () => ({ od: '2026-12-07', planKm: 42, km: 18 }) })), { od: '2026-12-07', km: 42 });
   assert.equal(uruchom({ tydzien: () => null }), null); assert.equal(uruchom(undefined), null); assert.equal(uruchom({}), null);
   const sek = STRONA.slice(STRONA.indexOf('<div id="section-forma"'));
-  assert.match(sek, /\.fz-kaf b small\{font:500 11px\/1 'Inter',sans-serif;[^}]*letter-spacing:0;\}/, 'jednostka krojem z małymi literami'); assert.match(sek, /\.fz-calosc\{[^}]*text-align:center;/); assert.match(sek, /\.fz-wplanie\{color:#fff;\}/);
+  assert.match(sek, /\.fz-kaf b small\{font:500 11px\/1 DM Sans,sans-serif;[^}]*letter-spacing:0;\}/, 'jednostka krojem z małymi literami'); assert.match(sek, /\.fz-calosc\{[^}]*text-align:center;/); assert.match(sek, /\.fz-wplanie\{color:#fff;\}/);
   const t = czytaj('tests/blizna-549-forma-tydzien-plan.test.js');
   assert.doesNotMatch(t, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(t, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
 });

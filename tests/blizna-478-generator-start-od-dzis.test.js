@@ -151,6 +151,6 @@ test('(6) przycisk zawsze widoczny: pasek przyklejony do dołu okna w formularzu
   assert.doesNotMatch(wynik, />JEDNOSTEK<|>KM ŁĄCZNIE<|>TYGODNI</, 'stare trzy liczby wersalikami zastąpione');
   assert.ok(Number(/min-height:(\d+)px/.exec(regula('#gen-modal details.gen-caly > summary'))[1]) >= 44);
   assert.match(styl, /#gen-modal #gen-wynik \[style\*="font-size:9px"\],#gen-modal #gen-wynik \[style\*="font-size:10px"\],#gen-modal #gen-wynik \[style\*="font-size:11px"\]\{font-size:12px!important\}/, 'stare etykiety wyniku co najmniej 12 px');
-  assert.match(styl, /#gen-modal #gen-wynik \[style\*="DM Mono"\]\{font-family:'DM Sans',sans-serif!important;/);
+  assert.match(styl, /#gen-modal #gen-wynik \[style\*="tabular-nums"\]\{font-family:'DM Sans',sans-serif!important;/);
   for (const sel of styl.match(/^[^{\n/]+\{/gm) || []) assert.ok(sel.split(',').every((s) => s.trim().startsWith('#gen-modal')), 'reguła poza generatorem: ' + sel);
 });

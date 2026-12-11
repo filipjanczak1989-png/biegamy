@@ -222,7 +222,7 @@ test('(7) dzwonek: typ brawa z ikoną braw, prowadzi do Społeczności; treść 
   const Z = czytaj('zawodnik.html');
   assert.match(Z, /\} else if \(n\.type==='brawa'\) \{[^\n]*\n\s*notifClick = "document\.getElementById\('notif-panel'\)\?\.remove\(\);showSection\('social'\);setTimeout\(function\(\)\{switchSocialTab\('feed'\);\},400\);";/);
   assert.ok(Z.includes("var iconUrl = n.type === 'brawa' ? 'assets/ui/spolecznosc/brawo-88.webp' : (iconName ? (ICONS_BASE + iconName + iconExt) : null);"));
-  assert.ok(Z.includes("var emojiFallback = { brawa: '👏', follow: ")); assert.ok(Z.includes("var emoji = emojiFallback[n.type] || '🔔';"), 'nieznany typ dalej z dzwonkiem (blizna-280)');
+  assert.ok(Z.includes("var ikFallback = { brawa: 'serce', follow: ")); assert.ok(Z.includes("var ikNazwa = ikFallback[n.type] || 'dzwonek';"), 'nieznany typ dalej z dzwonkiem (blizna-280)');
   assert.ok(Z.includes("${escapeHtml((n.message || '').replace("), 'treść z imionami escapowana');
   assert.ok(fs.existsSync(path.join(KORZEN, 'assets/ui/spolecznosc/brawo-88.webp')));
 });

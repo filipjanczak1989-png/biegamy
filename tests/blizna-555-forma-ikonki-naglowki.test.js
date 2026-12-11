@@ -33,7 +33,7 @@ test('(1) ikonki „i”: jedna klasa, jeden kolor, widoczna litera; żadna nie 
   const r = regula('fz-i'); assert.ok(r, 'reguła .fz-i'); assert.equal(STRONA.split('\n    .fz-i{').length, 2, 'reguła raz');
   assert.match(r, /(^|;)color:#fff(;|$)/); assert.match(r, /(^|;)background:rgba\(255,255,255,0\.1\)(;|$)/); assert.match(r, /(^|;)border:1px solid rgba\(255,255,255,0\.5\)(;|$)/);
   assert.match(r, /(^|;)width:20px;height:20px(;|$)/); assert.match(r, /(^|;)border-radius:50%(;|$)/); assert.match(r, /(^|;)flex:none(;|$)/, 'kółko nie spłaszcza się w wąskim nagłówku');
-  const lit = /(^|;)font:700 (\d+)px\/1 'DM Mono',monospace(;|$)/.exec(r); assert.ok(lit, 'krój litery'); assert.ok(Number(lit[2]) >= 12, 'litera co najmniej 12 px');
+  const lit = /(^|;)font:700 (\d+)px\/1 DM Sans,sans-serif(;|$)/.exec(r); assert.ok(lit, 'krój litery'); assert.ok(Number(lit[2]) >= 12, 'litera co najmniej 12 px');
   assert.ok(!/var\(--accent|#[0-9a-f]{6}/i.test(r), 'kolor nie zależy od kafla ani od motywu');
   for (const w of ['fz-i-rog', 'fz-i-obok']) assert.ok(!/color|background|border|font/.test(regula(w)), w + ' ustawia tylko położenie');
   assert.match(regula('fz-i-rog'), /^position:absolute;top:36px;right:6px;z-index:2;$/, 'blizna-556: ikonka obok liczby, nie na tytule kafla'); assert.match(regula('fz-i-obok'), /^vertical-align:middle;margin-left:6px;$/);
@@ -42,8 +42,8 @@ test('(1) ikonki „i”: jedna klasa, jeden kolor, widoczna litera; żadna nie 
 });
 
 test('(2) nagłówki kart: jeden styl; karta nazywa się tak, jak zapowiada ją wiersz „Więcej”', () => {
-  const STYL = "font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Mono',monospace;font-weight:700;";
-  const naglowki = ['Trend · 90 dni', 'Obciążenie tygodnia (8 ostatnich)', 'Przewidywane czasy</div>', 'Porównaj formę', 'Kalendarz (13 tygodni)', '🔥 Kalorie (8 ostatnich)', '🥧 Rodzaje treningów (7 dni)'];
+  const STYL = "font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;";
+  const naglowki = ['Trend · 90 dni', 'Obciążenie tygodnia (8 ostatnich)', 'Przewidywane czasy</div>', 'Porównaj formę', 'Kalendarz (13 tygodni)', 'Kalorie (8 ostatnich)', 'Rodzaje treningów (7 dni)'];
   for (const n of naglowki) {
     const i = SEKCJA.indexOf(n); assert.ok(i > 0, 'nagłówek: ' + n); assert.equal(SEKCJA.split(n).length, 2, n + ' raz');
     const div = SEKCJA.lastIndexOf('<div style="', i), styl = SEKCJA.slice(div, SEKCJA.indexOf('">', div));
@@ -51,7 +51,7 @@ test('(2) nagłówki kart: jeden styl; karta nazywa się tak, jak zapowiada ją 
   }
   assert.equal(SEKCJA.split(STYL).length - 1, naglowki.length, 'nagłówków w tym stylu tyle, ile kart');
   /* nazwy z wiersza „Więcej” (data-fz-nazwa) są w nagłówkach swoich kart */
-  for (const [nazwa, naglowek] of [['kalendarz', 'Kalendarz (13 tygodni)'], ['kalorie', '🔥 Kalorie (8 ostatnich)'], ['rodzaje', '🥧 Rodzaje treningów (7 dni)']]) {
+  for (const [nazwa, naglowek] of [['kalendarz', 'Kalendarz (13 tygodni)'], ['kalorie', 'Kalorie (8 ostatnich)'], ['rodzaje', 'Rodzaje treningów (7 dni)']]) {
     const k = SEKCJA.indexOf('data-fz-nazwa="' + nazwa + '"'); assert.ok(k > 0, nazwa); const dalej = SEKCJA.slice(k, k + 1400);
     assert.ok(dalej.includes(naglowek), 'karta „' + nazwa + '” ma nagłówek „' + naglowek + '”'); assert.ok(naglowek.toLowerCase().includes(nazwa));
   }

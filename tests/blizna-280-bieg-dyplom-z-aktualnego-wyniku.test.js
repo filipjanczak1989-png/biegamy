@@ -201,7 +201,7 @@ test('Service Worker nie pamięta funkcji bazy ani EF; lista „ukończyli” na
   assert.match(ef, /const CACHE_MS = 60_000/); assert.match(ef, /'Cache-Control': 'public, max-age=60'/);
   const z = czytaj('zawodnik.html');
   assert.match(z, /\$\{escapeHtml\(\(n\.message \|\| ''\)\.replace\(/, 'treść powiadomienia escapowana');
-  assert.match(z, /var emoji = emojiFallback\[n\.type\] \|\| '🔔';/, 'nieznany typ: dzwonek zamiast ikony');
+  assert.match(z, /var ikNazwa = ikFallback\[n\.type\] \|\| 'dzwonek';/, 'nieznany typ: dzwonek zamiast ikony');
   assert.doesNotMatch(z, /bieg_wynik/, 'zawodnik.html bez zmian (zamrożony)');
   const mig = czytaj('supabase/migrations/20261206_akcja_bieg_dyplom_flagi.sql');
   assert.match(mig, /values \(u\.konto_id, 'bieg_wynik', null, v_msg, false, now\(\)\)/);

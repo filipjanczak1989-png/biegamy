@@ -90,6 +90,7 @@ const PRECACHE_URLS = [
      scenariusz A): po instalacji SW i wejściu na „Dziś" Plan offline wstawał BEZ js/dzis-offline.js,
      więc bez trybu offline — puste dni z „+ Zaloguj bieg". */
   '/js/dzis-offline.js',
+  '/js/dialogi.js',
   '/js/generator-planu.js',
   '/js/silnik-anim.js',
   '/js/silnik-momentu.js',
@@ -132,6 +133,7 @@ const PRECACHE_KRYTYCZNE = [
   '/vendor/supabase-js-2.112.4.min.js',
   '/theme.css',
   '/css/styl-biegamy.css',
+  '/js/dialogi.js',
   '/js/dzis-offline.js'
 ];
 

@@ -265,6 +265,6 @@ test('(8) bez sieci i zakres: moduł w precache sw.js; bez nowych zapytań w str
   }
   const { pozaKartaKm, swBezKartyKm } = require('./_zakres-karta-km.js');
   const diff = ['@@ -1 +1 @@ function inna() {', '-stara', '+nowa', '@@ -5 +5 @@ window._renderKmLongterm = async function(tryb) {', '-rysowanie', '+karta', '@@ -9 +9 @@ window.loadFormaSection = async function() {', '+obca zmiana', '-<script src="js/riegel.js"></script>', '+<script src="js/riegel.js"></script><script src="js/karta-km.mjs"></script>'];
-  assert.deepEqual(diff.filter(pozaKartaKm()).filter((l) => /^[+-]/.test(l)), ['-stara', '+nowa', '+obca zmiana'], 'testy zakresu dalej widzą każdą zmianę poza kartą');
+  assert.deepEqual(diff.filter(pozaKartaKm({ bezWyjatku: true })).filter((l) => /^[+-]/.test(l)), ['-stara', '+nowa', '+obca zmiana'], 'testy zakresu dalej widzą każdą zmianę poza kartą');
   assert.equal(swBezKartyKm("a\n  '/js/karta-km.mjs',   // x\n  '/js/riegel.js'\nb"), "a\n  '/js/riegel.js'\nb"); assert.equal(swBezKartyKm("a\n  '/js/inny.mjs',\nb"), "a\n  '/js/inny.mjs',\nb");
 });

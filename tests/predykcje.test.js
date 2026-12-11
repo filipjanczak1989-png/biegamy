@@ -66,7 +66,7 @@ async function renderuj(pb, tsb) {
  *     o LICZBACH nadal opisywały to samo zjawisko — zmienił się kształt karty,
  *     nie matematyka Riegela. */
 function wiersze(html) {
-  return [...html.matchAll(/>([^<>]+)<\/span><span style="font-family:DM Mono[^"]*"><span[^>]*>([^<]*)<\/span>\s*<strong[^>]*>([^<]+)<\/strong>/g)]
+  return [...html.matchAll(/>([^<>]+)<\/span><span style="font-family:DM Sans[^"]*"><span[^>]*>([^<]*)<\/span>\s*<strong[^>]*>([^<]+)<\/strong>/g)]
     .map((m) => {
       const etykieta = m[2].trim(), wartosc = m[3].trim();
       /* `pb` jako alias ZACHOWUJE ZNACZENIE starszych asercji: „PB odrzucone
