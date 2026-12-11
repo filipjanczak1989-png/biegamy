@@ -152,7 +152,7 @@ test('(3) karta Kilometry: 12 ostatnich tygodni, 12 miesięcy i lata z bazy; rok
   assert.equal(s.rysunki.length, 1); assert.equal(s.rysunki[0].tryb, 'month'); assert.equal(s.rysunki[0].box, 'forma-km-longterm'); assert.equal(s.rysunki[0].sum, 'forma-km-longterm-sum');
   assert.equal(s.rysunki[0].dane.miesiace.length, 12); assert.equal(s.$('forma-km-longterm-card').style.display, 'block');
   assert.equal(s.$('km-lt-btn-month').getAttribute('aria-pressed'), 'true'); assert.equal(s.$('km-lt-btn-week').getAttribute('aria-pressed'), 'false'); assert.equal(s.$('km-lt-btn-year').getAttribute('aria-pressed'), 'false');
-  assert.equal(s.$('km-lt-btn-month').style.background, 'var(--accent)'); assert.equal(s.$('km-lt-btn-week').style.background, 'transparent');
+  assert.equal(s.$('km-lt-btn-month').style.background, 'var(--st-akcent)'); assert.equal(s.$('km-lt-btn-week').style.background, 'transparent');
   s.F.km(undefined, s.doc); assert.equal(s.rysunki[1].tryb, 'month', 'bez trybu zostaje ostatnio wybrany');
   s.F.daneKm(null); s.F.km('week', s.doc); assert.equal(s.$('forma-km-longterm-card').style.display, 'none', 'bez danych karty nie ma'); assert.equal(s.rysunki.length, 2);
 });

@@ -5137,7 +5137,7 @@ async function _renderPredykcje() {
       const wartosc = maRekord ? fmt(p.s) : (sprzecznosc ? '—' : fmt(dzis));
       const rokRek = Number(p.kiedy);
       const etykieta = maRekord ? 'Twój rekord' + (Number.isFinite(rokRek) && rokRek > 1900 ? ' (' + Math.round(rokRek) + ')' : '') : (sprzecznosc ? 'rekordy się nie zgadzają' : 'szacunek');
-      const kolor = maRekord ? '#3db870' : (sprzecznosc ? 'rgba(255,255,255,0.35)' : '#e8561e');
+      const kolor = maRekord ? 'var(--st-ok)' : (sprzecznosc ? 'rgba(255,255,255,0.35)' : '#e8561e');
       /* Drugi wiersz zamiast dluzszej liczby: „4:39:23-4:57:22" to 15 znakow
          w kolumnie, ktora dzis ma 7. Kolumna zostaje 7-znakowa. */
       /* ⚠️ WIEK REKORDU. Do dzis karta mowila „Twoj rekord" i milczala o tym,
@@ -5157,7 +5157,7 @@ async function _renderPredykcje() {
         : (sprzecznosc ? 'sprawdź rekordy na krótszych dystansach' : '');
       /* Ostrzezenie ma byc widoczne jako ostrzezenie, nie jako kolejna szara
          linijka — inaczej znika w tle dokladnie tam, gdzie ma zatrzymac wzrok. */
-      const kolorPod = wiek.ostrzega ? '#e8b840' : 'rgba(255,255,255,0.4)';
+      const kolorPod = wiek.ostrzega ? 'var(--st-uwaga)' : 'rgba(255,255,255,0.4)';
       return '<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;">'
         + '<div style="display:flex;justify-content:space-between;align-items:baseline;">'
         + '<span style="color:rgba(255,255,255,0.75);">' + esc(p.n) + '</span>'
@@ -5210,8 +5210,8 @@ window._renderComparePicker = function(friends) {
   const list = friends.map(function(f) {
     const initials = ((f.full_name || '?').slice(0,2)).toUpperCase();
     const nameEsc = escapeHtml(f.full_name || 'Bez imienia');
-    return '<button data-id="' + f.id + '" data-name="' + nameEsc + '" onclick="window._runCompareWith(this.dataset.id, this.dataset.name);document.getElementById(\'compare-picker-modal\')?.remove();" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:10px 12px;border-radius:10px;text-align:left;font-family:DM Sans,sans-serif;font-size:13px;cursor:pointer;margin-bottom:6px;display:flex;align-items:center;gap:10px;transition:border-color 0.15s;" onmouseover="this.style.borderColor=\'var(--accent)\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,0.1)\'">'
-      + '<span style="width:32px;height:32px;border-radius:50%;background:rgba(var(--accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;flex-shrink:0;">' + escapeHtml(initials) + '</span>'
+    return '<button data-id="' + f.id + '" data-name="' + nameEsc + '" onclick="window._runCompareWith(this.dataset.id, this.dataset.name);document.getElementById(\'compare-picker-modal\')?.remove();" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:10px 12px;border-radius:10px;text-align:left;font-family:DM Sans,sans-serif;font-size:13px;cursor:pointer;margin-bottom:6px;display:flex;align-items:center;gap:10px;transition:border-color 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,0.1)\'">'
+      + '<span style="width:32px;height:32px;border-radius:50%;background:rgba(var(--st-akcent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;flex-shrink:0;">' + escapeHtml(initials) + '</span>'
       + '<span>' + nameEsc + '</span>'
       + '</button>';
   }).join('');
@@ -5247,7 +5247,7 @@ async function loadAvatarTopbar(athleteId) {
   const { data: ath } = await sb.from('athletes').select('avatar_url').eq('id', athleteId).maybeSingle();
   if (!ath?.avatar_url) {
     photo.style.display = 'none';
-    if (ini) ini.style.display = 'flex'; // ✨ FIX: 'flex' nie '' (span ma default inline który łamie centrowanie)
+    if (ini) ini.style.display = 'flex'; // FIX: 'flex' nie '' (span ma default inline który łamie centrowanie)
     return;
   }
   const img = new Image();
@@ -5256,7 +5256,7 @@ async function loadAvatarTopbar(athleteId) {
     photo.style.display = 'block';
     if (ini) ini.style.display = 'none';
   };
-  img.onerror = () => { photo.style.display = 'none'; if (ini) ini.style.display = 'flex'; }; // ✨ FIX
+  img.onerror = () => { photo.style.display = 'none'; if (ini) ini.style.display = 'flex'; }; // FIX
   img.src = ath.avatar_url;
 }
 
@@ -13789,8 +13789,8 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     .fz-i-obok{vertical-align:middle;margin-left:6px;}
     .fz-dzial{font:700 10px/1 DM Sans,sans-serif;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:18px 8px 6px;border-top:1px solid rgba(255,255,255,0.07);}
     #fz-c-start #forma-tsb-start{margin:0 6px 10px;}
-    .fz-odnosnik{background:none;border:none;color:var(--accent);text-decoration:underline;font:inherit;min-height:44px;padding:0 6px;margin:-13px 0;cursor:pointer;}
-    .fz-przycisk{min-height:44px;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:0 18px;font:600 14px/1 DM Sans,sans-serif;cursor:pointer;}
+    .fz-odnosnik{background:none;border:none;color:var(--st-akcent);text-decoration:underline;font:inherit;min-height:44px;padding:0 6px;margin:-13px 0;cursor:pointer;}
+    .fz-przycisk{min-height:44px;background:var(--st-akcent);color:#fff;border:none;border-radius:12px;padding:0 18px;font:600 14px/1 DM Sans,sans-serif;cursor:pointer;}
     .fz-info{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:12px 14px;margin-bottom:16px;font:400 13px/19px DM Sans,sans-serif;color:rgba(255,255,255,0.85);}
     .fz-info-t{min-width:0;}
     .fz-info.fz-blad{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);}
@@ -13839,7 +13839,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Kilometry</div>
       <div style="display:flex;gap:2px;background:rgba(255,255,255,0.05);border-radius:8px;padding:2px;">
-        <button id="km-lt-btn-week" onclick="window._renderKmLongterm('week')" style="font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border:none;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer;">Tydzień</button>
+        <button id="km-lt-btn-week" onclick="window._renderKmLongterm('week')" style="font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border:none;border-radius:6px;background:var(--st-akcent);color:#fff;cursor:pointer;">Tydzień</button>
         <button id="km-lt-btn-month" onclick="window._renderKmLongterm('month')" style="font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border:none;border-radius:6px;background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;">Miesiąc</button>
         <button id="km-lt-btn-year" onclick="window._renderKmLongterm('year')" style="font-size:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border:none;border-radius:6px;background:transparent;color:rgba(255,255,255,0.6);cursor:pointer;">Rok</button>
       </div>
@@ -13978,7 +13978,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <div style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
       <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;display:flex;align-items:center;gap:6px;"><img data-ic="icon-nav-people.webp" style="width:15px;height:15px;flex-shrink:0;" alt="">Porównaj formę</div>
-      <button onclick="window.openCompareModal()" style="background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.4);color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;cursor:pointer;">Wybierz →</button>
+      <button onclick="window.openCompareModal()" style="background:rgba(var(--st-akcent-rgb),0.15);border:1px solid rgba(var(--st-akcent-rgb),0.4);color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;cursor:pointer;">Wybierz →</button>
     </div>
     <div id="forma-compare-result" style="font-size:12px;color:rgba(255,255,255,0.55);text-align:center;padding:12px;font-family:DM Sans,sans-serif;">Klik "Wybierz" żeby porównać swoją formę z formą znajomego.</div>
   </div>

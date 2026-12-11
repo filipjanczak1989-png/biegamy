@@ -406,7 +406,7 @@
     karta.style.display = "block";
     [["week", "km-lt-btn-week"], ["month", "km-lt-btn-month"], ["year", "km-lt-btn-year"]].forEach(function (p) {
       var b = doc.getElementById(p[1]); if (!b) return; var on = p[0] === trybKm;
-      b.style.background = on ? "var(--accent)" : "transparent"; b.style.color = on ? "#fff" : "rgba(255,255,255,0.5)"; b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.style.background = on ? "var(--st-akcent)" : "transparent"; b.style.color = on ? "#fff" : "rgba(255,255,255,0.5)"; b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     g.BM_KARTA_KM.rysuj(box, sum, daneKm, trybKm, { srednia: true, dymekNad: true });
   }

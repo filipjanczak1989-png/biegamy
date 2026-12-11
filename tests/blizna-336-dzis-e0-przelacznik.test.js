@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '7791895645118020826351e0545d98aa27210b0cfce463b81f968e7fa168b4ac';   // 11.12 (blizna-598): Społeczność na tokenach; poprzednio 6281cb46: 11.12 (blizna-594b): po rebase na 596 i kolejność skryptów; poprzednio 0cc56d3b: 11.12 (blizna-594b): zawodnik.html na klockach wzornika (okna, ikony, czcionki, kolory); poprzednio 117289e7: 11.12 (blizna-594): link css/styl-biegamy.css, spol-b-sekcja i rama szkieletu na tokenach; poprzednio: 9.12 (blizna-560): waga do kalorii identyfikatorem konta, widżet „Odżywianie dziś” usunięty
+const PRZED_E0 = '41fb07cf3942a9c7addff7d41ce171f6410bc3e5f511fa5c6794507e3ab31008';   // 11.12 (blizna-600): Forma na tokenach; poprzednio 77918956; (blizna-598): Społeczność na tokenach; poprzednio 6281cb46: 11.12 (blizna-594b): po rebase na 596 i kolejność skryptów; poprzednio 0cc56d3b: 11.12 (blizna-594b): zawodnik.html na klockach wzornika (okna, ikony, czcionki, kolory); poprzednio 117289e7: 11.12 (blizna-594): link css/styl-biegamy.css, spol-b-sekcja i rama szkieletu na tokenach; poprzednio: 9.12 (blizna-560): waga do kalorii identyfikatorem konta, widżet „Odżywianie dziś” usunięty
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');
