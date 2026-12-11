@@ -27,10 +27,10 @@ test('(1) w Jedzeniu żadnego „AI” w tekstach widocznych dla użytkownika (k
 test('(2) okienko „Zdjęcie posiłku”: bez emoji i obrazków-ikon, ikony aparatu i galerii z zestawu, podpis i wskazówka zwykłą czcionką', () => {
   const m = wytnij('<div id="photo-modal" class="modal hidden">', '<!-- MODAL: AI RESULT REVIEW');
   assert.doesNotMatch(m, /\p{Extended_Pictographic}/u, 'bez emoji'); assert.doesNotMatch(m.replace('<img id="photo-preview" class="photo-preview" alt="">', ''), /data-ic=|<img/, 'bez rastrowych ikon (poza podglądem zdjęcia)'); assert.doesNotMatch(m, /\bAI\b/);
-  assert.match(m, /<span class="ik ik-aparat" aria-hidden="true"><\/span> Zdjęcie posiłku/); assert.match(m, /ik-aparat" aria-hidden="true"><\/span> Kamera/); assert.match(m, /ik-galeria" aria-hidden="true"><\/span> Galeria/);
+  assert.match(m, /<span class="ik ik-aparat" aria-hidden="true"><\/span> Zdjęcie posiłku/); assert.match(m, /st-przycisk" onclick="document.getElementById\('photo-input-cam'\)\.click\(\)"><span class="ik ik-aparat" aria-hidden="true"><\/span>Aparat/); assert.match(m, /st-przycisk st-przycisk--drugi" onclick="document.getElementById\('photo-input-gal'\)\.click\(\)"><span class="ik ik-galeria" aria-hidden="true"><\/span>Galeria/);
   assert.match(m, /<div class="modal-sub">Zrób zdjęcie, rozpoznamy składniki i policzymy porcję\.<\/div>/);
   assert.match(m, /<div class="photo-wskazowka">Najlepsze wyniki: dobre światło, posiłek w centrum, kąt z góry\.<\/div>/);
-  const reg = NUT.match(/\.photo-wskazowka \{[^}]*\}/)[0]; assert.match(reg, /font-family: var\(--st-font-tekst\)/); assert.doesNotMatch(reg, /Mono|monospace|letter-spacing/); const okienko = NUT.match(/#photo-modal \.modal-sub, #photo-modal \.btn-secondary \{[^}]*\}/)[0]; assert.match(okienko, /font-family: var\(--st-font-tekst\)/); assert.match(okienko, /text-transform: none/);
+  const reg = NUT.match(/\.photo-wskazowka \{[^}]*\}/)[0]; assert.match(reg, /font-family: var\(--st-font-tekst\)/); assert.doesNotMatch(reg, /Mono|monospace|letter-spacing/); const okienko = NUT.match(/#photo-modal \.modal-sub \{[^}]*\}/)[0]; assert.match(okienko, /font-family: var\(--st-font-tekst\)/); assert.match(okienko, /text-transform: none/);
 });
 
 test('(3) styl-biegamy.css: tokeny (kolory, odstępy, promienie, cienie, pismo), 12 ikon liniowych o grubości 1,75, bez czcionki maszynowej', () => {

@@ -42,7 +42,7 @@ test('(1) miniatury posiłków: ikona pory posiłku, żadnego losowego zdjęcia,
   assert.match(szybkie, /quick-card-thumb meal-ikona/); assert.doesNotMatch(szybkie, /background-image|cssUrlJedzenia|getFoodImageSync/);
   const legacy = wytnij(NUT, 'function renderMealsList', '// LEGACY: stara funkcja deleteMeal');
   assert.match(legacy, /class="meal-icon" aria-hidden="true">\$\{mealIcHtml\(m\.meal_type, 22\)\}/); assert.doesNotMatch(legacy, /background-image|cssUrlJedzenia|getFoodImageSync/);
-  assert.match(NUT, /\.meal-ikona \{ display: flex;/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'css', 'dziennik.css'), 'utf8'), /\.meal-ikona \{ display: flex;/);
 });
 
 test('(2) powitanie po polsku, o pierwszym ekranie, bez licznika kalorii', () => {

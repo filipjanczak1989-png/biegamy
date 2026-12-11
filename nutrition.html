@@ -25,6 +25,7 @@
 
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css"><!-- blizna-584: tokeny, ikony i klocki wspólnego stylu -->
+<link rel="stylesheet" href="css/dziennik.css"><!-- blizna-586: Dziennik posiłków na klockach wzornika -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -143,395 +144,6 @@ body {
   max-width: 600px;
   margin: 0 auto;
 }
-
-/* HERO — dzisiejsze podsumowanie */
-/* ── DATE BAR — 7 dni z aktywnym kółkiem ─────────────────────── */
-.date-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 8px 4px;
-  background: linear-gradient(135deg, rgba(20,18,22,0.85), rgba(14,12,16,0.95));
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
-  position: relative;
-}
-.date-nav-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg2);
-  cursor: pointer;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s;
-  flex-shrink: 0;
-}
-.date-nav-btn:hover {
-  background: rgba(255,255,255,0.05);
-  border-color: var(--border);
-  color: var(--fg);
-}
-.date-days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-  flex: 1;
-}
-.date-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 0;
-  border-radius: 12px;
-  cursor: pointer;
-  border: 1px solid transparent;
-  background: transparent;
-  transition: all 0.18s cubic-bezier(0.16,1,0.3,1);
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-  font-family: inherit;
-  color: var(--fg2);
-}
-.date-day:hover {
-  background: rgba(255,255,255,0.04);
-}
-.date-day-name {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
-}
-.date-day-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 17px;
-  line-height: 1;
-  color: var(--fg);
-  letter-spacing: 0.02em;
-}
-.date-day.today .date-day-num {
-  color: var(--accent);
-}
-.date-day.active {
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.25), rgba(var(--accent-rgb),0.08));
-  border-color: rgba(var(--accent-rgb),0.4);
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.2), inset 0 1px 0 rgba(255,180,77,0.15);
-}
-.date-day.active .date-day-name { color: var(--accent); }
-.date-day.active .date-day-num { color: var(--fg); }
-.date-day-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px rgba(var(--accent-rgb),0.6);
-  margin-top: 1px;
-  opacity: 0;
-}
-.date-day.has-meals .date-day-dot { opacity: 1; }
-
-/* HERO — premium dashboard */
-.hero-card {
-  background: rgba(14,12,16,0.95);
-  border: 1px solid rgba(var(--accent-rgb),0.18);
-  border-radius: 22px;
-  padding: 0;
-  margin-bottom: 16px;
-  position: relative;
-  overflow: hidden;
-  min-height: 220px;
-  box-shadow:
-    0 20px 60px rgba(0,0,0,0.6),
-    0 0 40px rgba(var(--accent-rgb),0.10),
-    inset 0 1px 0 rgba(255,255,255,0.08);
-}
-
-/* Slider grafik po prawej stronie hero (rotujące jak quote) */
-.hero-img-slider {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 46%;  /* prawa połowa — trochę węższa żeby tekst miał miejsce */
-  z-index: 1;
-}
-.hero-img-slide {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transition: opacity 1.2s ease-in-out;
-}
-.hero-img-slide.active {
-  opacity: 1;
-}
-
-/* Overlay na grafice — gradient od lewej (pełny czarny) do prawej (lekki) */
-.hero-img-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg,
-      rgba(14,12,16,1) 0%,
-      rgba(14,12,16,1) 42%,
-      rgba(14,12,16,0.85) 58%,
-      rgba(14,12,16,0.55) 80%,
-      rgba(14,12,16,0.35) 100%
-    );
-  z-index: 2;
-  pointer-events: none;
-}
-
-.hero-card::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  right: -30%;
-  width: 80%;
-  height: 200%;
-  background: radial-gradient(ellipse, rgba(255,150,80,0.18) 0%, transparent 60%);
-  pointer-events: none;
-  animation: heroGlow 8s ease-in-out infinite;
-  z-index: 3;
-}
-@keyframes heroGlow {
-  0%, 100% { opacity: 0.6; transform: translate(0,0); }
-  50% { opacity: 1; transform: translate(-20px, 20px); }
-}
-
-/* Lewa kolumna ze statystykami */
-.hero-stats {
-  position: relative;
-  z-index: 4;
-  padding: 22px 28px 22px 24px;
-  width: 64%;  /* lewa większa część */
-  min-width: 0;
-}
-
-.hero-kcal-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  margin-top: 4px;
-}
-.hero-kcal-meta {
-  margin-bottom: 8px;
-}
-.hero-kcal-unit {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg2);
-  font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-}
-
-/* Ring po prawej, NA grafice */
-.hero-ring-wrap {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  width: 86px;
-  height: 86px;
-  z-index: 5;
-}
-.hero-ring {
-  width: 86px;
-  height: 86px;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5)) drop-shadow(0 0 8px rgba(var(--accent-rgb),0.4));
-}
-#hero-ring-arc {
-  transition: stroke-dashoffset 1s cubic-bezier(0.16,1,0.3,1);
-}
-.hero-ring-pct {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 24px;
-  line-height: 1;
-  color: var(--fg);
-  letter-spacing: 0.02em;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-}
-
-.hero-label {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 8px;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  text-shadow: 0 0 20px rgba(var(--accent-rgb),0.5);
-}
-.hero-label::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.85); }
-}
-.hero-kcal {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 64px;
-  line-height: 0.9;
-  color: var(--fg);
-  letter-spacing: -0.02em;
-  text-shadow: 0 4px 20px rgba(0,0,0,0.6);
-  position: relative;
-  background: linear-gradient(180deg, #fff 0%, #d5d5dd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.hero-kcal-target {
-  font-size: 11px;
-  color: var(--fg2);
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.08em;
-  margin-top: 2px;
-  font-weight: 600;
-}
-.hero-progress {
-  background: rgba(0,0,0,0.4);
-  height: 8px;
-  border-radius: 4px;
-  margin-top: 14px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
-}
-.hero-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  border-radius: 4px;
-  transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
-  position: relative;
-  box-shadow: 0 0 8px rgba(var(--accent-rgb),0.3);
-}
-.hero-progress-fill::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-  animation: progressShine 2.5s ease-in-out infinite;
-}
-@keyframes progressShine {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-.hero-macros {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 14px;
-  position: relative;
-}
-.hero-macros-secondary {
-  margin-top: 6px !important;
-}
-.macro-pill {
-  background: rgba(0,0,0,0.55);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 8px 8px;
-  text-align: center;
-  backdrop-filter: blur(8px);
-  transition: all 0.2s;
-}
-.macro-pill:hover {
-  border-color: var(--border2);
-  background: rgba(0,0,0,0.6);
-  transform: translateY(-1px);
-}
-.macro-pill.micro {
-  padding: 5px 6px;
-  border-radius: 9px;
-  background: rgba(0,0,0,0.4);
-}
-.macro-pill.micro .macro-name {
-  font-size: 8px;
-  letter-spacing: 0.10em;
-}
-.macro-pill.micro .macro-val {
-  font-size: 17px;
-  margin-top: 2px;
-}
-.macro-pill.micro .macro-unit {
-  font-size: 9px;
-}
-/* Stan: ostrzeżenie (np. sól > 5g WHO daily) */
-.macro-pill.warning {
-  background: rgba(220,150,50,0.12);
-  border-color: rgba(220,150,50,0.4);
-}
-.macro-pill.warning .macro-name {
-  color: #e0a040;
-}
-/* Stan: pozytywny (np. błonnik > 25g WHO daily) */
-.macro-pill.good {
-  background: rgba(80,180,90,0.10);
-  border-color: rgba(80,180,90,0.35);
-}
-.macro-pill.good .macro-name {
-  color: #4fb45a;
-}
-.macro-name {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
-}
-.macro-val {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 24px;
-  line-height: 1.1;
-  color: var(--fg);
-  margin-top: 4px;
-}
-.macro-unit { font-size: 12px; color: var(--muted); margin-left: 1px; }
-.hero-context {
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--fg2);
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.06em;
-  position: relative;
-}
-.hero-context .ctx-pos { color: var(--green); font-weight: 600; }
-.hero-context .ctx-neg { color: var(--accent); font-weight: 600; }
 .recipe-btn { width:100%; margin:14px 0 0; padding:13px; border:none; border-radius:14px; cursor:pointer; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:'DM Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; box-shadow:0 4px 16px rgba(var(--accent-rgb),0.35); }
 .recipe-btn:disabled { opacity:0.7; cursor:default; }
 .recipe-desc { padding:12px 18px 0; font-size:13px; color:var(--muted); font-style:italic; }
@@ -555,32 +167,6 @@ body {
 .rp-mult.active { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff; }
 .recipe-journal-btn { width:100%; margin-top:10px; padding:11px; border-radius:12px; cursor:pointer; background:rgba(var(--accent-rgb),0.14); color:var(--accent2); border:1px solid rgba(var(--accent-rgb),0.4); font-family:'DM Mono',monospace; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
 .recipe-journal-btn:disabled { opacity:0.6; }
-
-/* SECTION */
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 18px 0 10px;
-}
-.section-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--fg2);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.section-title::before {
-  content: '';
-  display: inline-block;
-  width: 18px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent));
-}
 
 /* TABS */
 .tabs {
@@ -632,561 +218,6 @@ body {
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
   border-radius: 1px;
   box-shadow: 0 0 8px rgba(var(--accent-rgb),0.6);
-}
-
-/* WEEKLY CHART */
-.week-chart {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
-.week-chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 14px;
-}
-.week-chart-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.week-chart-avg {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px;
-  color: var(--fg);
-}
-.week-chart-avg-unit {
-  font-size: 11px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.06em;
-}
-.bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px;
-  height: 110px;
-  margin-bottom: 6px;
-}
-.bar-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-}
-.bar-stem {
-  width: 100%;
-  background: linear-gradient(to top, var(--accent), var(--accent2));
-  border-radius: 4px 4px 0 0;
-  min-height: 2px;
-  transition: height 0.4s;
-  position: relative;
-}
-.bar-stem.no-data {
-  background: rgba(255,255,255,0.06);
-}
-.bar-stem.over-target { background: linear-gradient(to top, var(--red), #ff7070); }
-.bar-stem.under-target { background: linear-gradient(to top, var(--blue), #70b0f0); }
-.bar-day {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-top: 6px;
-}
-.bar-day.today { color: var(--accent); font-weight: 700; }
-.bar-val {
-  font-family: 'DM Mono', monospace;
-  font-size: 8px;
-  color: var(--fg2);
-  margin-top: 2px;
-}
-.target-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(232,184,64,0.5);
-  pointer-events: none;
-}
-.bars-wrap { position: relative; }
-
-/* ── RANGE TOGGLE (Tydzień / Miesiąc) ── */
-.range-toggle {
-  display: flex;
-  gap: 6px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 4px;
-  margin-bottom: 14px;
-}
-.range-btn {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 9px 12px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.range-btn.active {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.25);
-}
-
-/* ── MINI MACRO CARD (jedna linia per makro) ── */
-.macro-week-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px 14px 10px;
-  margin-bottom: 10px;
-  position: relative;
-  overflow: hidden;
-}
-.mwc-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 10px;
-  gap: 12px;
-}
-.mwc-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mwc-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.16), rgba(var(--accent-rgb),0.05));
-  border: 1px solid rgba(var(--accent-rgb),0.22);
-}
-.mwc-icon svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--accent);
-  stroke-width: 1.7;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.mwc-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg);
-}
-.mwc-sub {
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 1px;
-  font-family: 'DM Mono', monospace;
-}
-.mwc-stats {
-  text-align: right;
-}
-.mwc-avg {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px;
-  color: var(--fg);
-  line-height: 1;
-}
-.mwc-avg-unit {
-  font-size: 9px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.08em;
-}
-.mwc-target {
-  font-size: 9px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  margin-top: 2px;
-  letter-spacing: 0.06em;
-}
-.mwc-target.over { color: #ff8a6c; }
-.mwc-target.good { color: #6dd49a; }
-
-/* mini bars wewnątrz karty makro */
-.mwc-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 3px;
-  height: 50px;
-  position: relative;
-  padding-bottom: 16px;
-}
-.mwc-bar-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  position: relative;
-  cursor: pointer;
-}
-.mwc-bar {
-  width: 100%;
-  border-radius: 3px 3px 0 0;
-  min-height: 2px;
-  background: linear-gradient(to top, var(--accent), var(--accent2));
-  transition: opacity 0.2s, transform 0.2s;
-}
-.mwc-bar:hover { opacity: 0.85; transform: translateY(-1px); }
-.mwc-bar.no-data { background: rgba(255,255,255,0.06); }
-.mwc-bar.over { background: linear-gradient(to top, #ff8a6c, #ffa890); }
-.mwc-bar.under { background: linear-gradient(to top, #4a90e2, #70b0f0); }
-.mwc-bar.warn { background: linear-gradient(to top, #f0ad4e, #f8c878); }
-.mwc-bar.good { background: linear-gradient(to top, #5bb968, #7dd494); }
-.mwc-bar-day {
-  position: absolute;
-  bottom: 0;
-  font-family: 'DM Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-.mwc-bar-day.today { color: var(--accent); font-weight: 700; }
-.mwc-bar-day.peak { color: var(--fg2); }
-
-/* WHO target line */
-.mwc-who-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(232,184,64,0.55);
-  pointer-events: none;
-  z-index: 2;
-}
-.mwc-who-line::before {
-  content: 'WHO';
-  position: absolute;
-  right: 0;
-  top: -10px;
-  font-family: 'DM Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  color: rgba(232,184,64,0.7);
-}
-.mwc-who-line.warn { background: rgba(var(--accent-rgb),0.55); }
-.mwc-who-line.warn::before {
-  color: rgba(var(--accent-rgb),0.85);
-  content: 'WHO';
-}
-
-/* WEEK SUMMARY CARDS */
-.week-summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
-}
-.summary-card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-.summary-label {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.summary-val {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px;
-  color: var(--fg);
-  margin-top: 2px;
-}
-.summary-sub {
-  font-size: 10px;
-  color: var(--fg2);
-  font-family: 'DM Mono', monospace;
-}
-
-/* MEAL ITEM */
-/* ── MEAL SLOTS — 5 sekcji per meal_type (Śniadanie/Lunch/Obiad/Przekąska/Kolacja) ── */
-.meal-slot {
-  background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72));
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
-  box-shadow: var(--shadow-sm);
-}
-.meal-slot.has-meals {
-  border-color: rgba(var(--accent-rgb),0.25);
-  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(var(--accent-rgb),0.06) inset;
-}
-.meal-slot-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  cursor: pointer;
-  transition: background 0.15s;
-  user-select: none;
-}
-.meal-slot-header:hover {
-  background: rgba(255,255,255,0.02);
-}
-.meal-slot-icon {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 11px;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.10), rgba(255,180,77,0.04));
-  border: 1px solid rgba(var(--accent-rgb),0.20);
-  color: var(--accent);
-  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04);
-}
-.meal-slot-icon svg {
-  width: 20px;
-  height: 20px;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
-}
-.meal-slot.has-meals .meal-slot-icon {
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.22), rgba(255,180,77,0.10));
-  border-color: rgba(var(--accent-rgb),0.45);
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.18), inset 0 1px 0 rgba(255,180,77,0.15);
-}
-.meal-slot-info {
-  flex: 1;
-  min-width: 0;
-}
-.meal-slot-name {
-  font-family: 'Inter', sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--fg);
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-}
-.meal-slot-kcal {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.05em;
-  margin-top: 3px;
-}
-.meal-slot.has-meals .meal-slot-kcal {
-  color: var(--accent);
-  font-weight: 600;
-}
-.meal-slot-actions {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.meal-slot-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: rgba(var(--accent-rgb),0.10);
-  border: 1px solid rgba(var(--accent-rgb),0.30);
-  color: var(--accent);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  transition: all 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.meal-slot-btn:hover {
-  background: rgba(var(--accent-rgb),0.20);
-  transform: scale(1.05);
-}
-.meal-slot-btn:active {
-  transform: scale(0.95);
-}
-.meal-slot-btn.ai {
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.15), rgba(255,180,77,0.10));
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-.meal-slot-items {
-  border-top: 1px solid var(--border);
-  background: rgba(0,0,0,0.25);
-  padding: 8px 12px 10px;
-}
-.meal-slot-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 8px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.meal-slot-item:hover {
-  background: rgba(255,255,255,0.04);
-}
-.meal-slot-item-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background-size: cover;
-  background-position: center;
-  flex-shrink: 0;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-}
-.meal-slot-item-info {
-  flex: 1;
-  min-width: 0;
-}
-.meal-slot-item-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.meal-slot-item-meta {
-  font-size: 10px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  margin-top: 2px;
-  letter-spacing: 0.04em;
-}
-.meal-slot-item-kcal {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 16px;
-  color: var(--fg);
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-  text-align: right;
-}
-.meal-slot-item-kcal-unit {
-  font-size: 9px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.05em;
-  display: block;
-  margin-top: -2px;
-}
-
-.meal-item {
-  background: linear-gradient(145deg, rgba(26,26,36,0.7), rgba(15,15,20,0.7));
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 13px 16px;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
-  position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
-}
-.meal-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 3px;
-  height: 100%;
-  background: linear-gradient(to bottom, var(--accent), transparent);
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.meal-item::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.06), transparent);
-  transition: left 0.7s;
-  pointer-events: none;
-}
-.meal-item:hover {
-  border-color: rgba(var(--accent-rgb),0.3);
-  background: linear-gradient(145deg, rgba(26,26,36,0.8), rgba(15,15,20,0.8));
-  transform: translateX(4px);
-  box-shadow: 0 4px 16px rgba(var(--accent-rgb),0.1);
-}
-.meal-item:hover::before { opacity: 1; }
-.meal-item:hover::after { left: 200%; }
-.meal-item:active { transform: scale(0.98); }
-.meal-icon {
-  font-size: 26px;
-  line-height: 1;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(var(--accent-rgb),0.08);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  flex-shrink: 0;
-}
-.meal-info { flex: 1; min-width: 0; }
-.meal-name {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  letter-spacing: -0.01em;
-}
-.meal-meta {
-  font-size: 10px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  margin-top: 3px;
-  letter-spacing: 0.06em;
-}
-.meal-kcal {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 26px;
-  color: var(--accent);
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 12px rgba(var(--accent-rgb),0.3);
-}
-.meal-kcal-unit {
-  font-size: 10px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
 }
 
 /* EMPTY */
@@ -2408,9 +1439,8 @@ body {
 }
 
 /* PHOTO CAPTURE preview */
-#photo-modal .modal-sub, #photo-modal .btn-secondary { font-family: var(--st-font-tekst); letter-spacing: 0; text-transform: none; }
+#photo-modal .modal-sub { font-family: var(--st-font-tekst); letter-spacing: 0; text-transform: none; }
 #photo-modal .modal-sub { font-size: 14px; line-height: 1.4; color: var(--st-tekst2); }
-#photo-modal .btn-secondary { font-size: 15px; font-weight: 600; }
 .photo-wskazowka { font-family: var(--st-font-tekst); font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-bottom: 14px; }
 .photo-preview {
   width: 100%;
@@ -2826,217 +1856,9 @@ body {
   box-shadow: 0 4px 16px rgba(var(--accent-rgb),0.4);
 }
 
-/* HEATMAP — kalendarz 30 dni */
-.heatmap-wrap {
-  display: flex;
-  gap: 8px;
-}
-.heatmap-labels {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  color: var(--muted);
-  text-align: right;
-  letter-spacing: 0.04em;
-  padding-top: 1px;
-}
-.hm-label {
-  height: 26px;
-  line-height: 26px;
-}
-.heatmap {
-  flex: 1;
-  display: grid;
-  grid-template-rows: repeat(7, 26px);
-  grid-auto-flow: column;
-  gap: 4px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.hm-cell {
-  width: 26px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.2s;
-  position: relative;
-}
-.hm-cell:active { transform: scale(0.92); }
-.hm-cell.empty {
-  background: rgba(255,255,255,0.04);
-  border: 1px dashed rgba(255,255,255,0.06);
-}
-.hm-cell.l1 { background: rgba(80,144,224,0.5); }
-.hm-cell.l2 { background: rgba(80,144,224,0.75); }
-.hm-cell.l3 { background: rgba(255,180,77,0.7); }
-.hm-cell.l4 { background: rgba(var(--accent-rgb),0.85); }
-.hm-cell.l5 { background: rgba(var(--accent-rgb),1); }
-.hm-cell.today {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.hm-cell.placeholder {
-  background: transparent;
-  border: none;
-  cursor: default;
-  pointer-events: none;
-}
-/* Bary 30-dniowe — węższe niż 7-dniowe */
-.bars-30 {
-  height: 80px !important;
-  gap: 2px !important;
-}
-.bars-30 .bar-col {
-  min-width: 0;
-}
-.bars-30 .bar-day {
-  display: none;
-}
-.bars-30 .bar-val {
-  display: none;
-}
-
 /* DAY DETAILS modal — lista posiłków z dnia */
 .day-details-list { margin-bottom: 12px; }
-.quick-add-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.quick-card {
-  background: linear-gradient(145deg, rgba(26,26,36,0.7), rgba(15,15,20,0.7));
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 12px 10px 10px;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
-  position: relative;
-  overflow: hidden;
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.04);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.quick-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.quick-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--accent-rgb),0.4);
-  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.08);
-}
-.quick-card:hover::before { opacity: 1; }
-.quick-card:active { transform: translateY(0) scale(0.97); }
-.quick-card-thumb {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  flex-shrink: 0;
-  border: 1px solid rgba(var(--accent-rgb),0.25);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-  transition: background-image 0.4s ease-out;
-}
-.quick-card .qc-info {
-  flex: 1;
-  min-width: 0;
-}
-.quick-card .qc-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.quick-card .qc-meta {
-  font-size: 10px;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  margin-top: 2px;
-  letter-spacing: 0.04em;
-}
-.quick-card .qc-count {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  font-size: 9px;
-  color: var(--accent);
-  font-family: 'DM Mono', monospace;
-  font-weight: 700;
-}
 
-/* QUICK ADD — często jadane (END) */
-
-/* TOAST */
-.toast {
-  position: fixed;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-20px);
-  background: rgba(7,7,10,0.95);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  padding: 10px 18px;
-  border-radius: 24px;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.3s;
-  z-index: 200;
-  font-weight: 600;
-}
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* SAFETY DISCLAIMER */
-.disclaimer {
-  font-size: 10px;
-  color: var(--muted);
-  line-height: 1.5;
-  margin-top: 16px;
-  padding: 12px;
-  background: rgba(255,255,255,0.03);
-  border-radius: 8px;
-  border-left: 3px solid var(--muted);
-}
-
-/* PROFILE NOT SET prompt */
-.profile-prompt {
-  background: linear-gradient(135deg, rgba(80,144,224,0.15), rgba(80,144,224,0.05));
-  border: 1px solid rgba(80,144,224,0.4);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 16px;
-  text-align: center;
-}
-.profile-prompt-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 18px;
-  margin-bottom: 6px;
-}
-.profile-prompt-text {
-  font-size: 12px;
-  color: var(--fg2);
-  margin-bottom: 12px;
-}
-/* blizna-568: Paliwo na dziś, zwinięty dziennik i wiersz „Co widzi trener” */
-.meal-ikona { display: flex; align-items: center; justify-content: center; background: rgba(var(--accent-rgb),0.08); }
 .paliwo-karta { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
 .paliwo-szkielet { min-height: 200px; }
 .przepisy-szkielet { min-height: 360px; margin-bottom: 12px; }
@@ -3092,9 +1914,6 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .bm-hero[data-baner="start"], .bm-hero[data-baner="przed-startem"] { background-image: radial-gradient(120% 140% at 50% 0%, rgba(var(--accent-rgb),0.62) 0%, rgba(var(--accent-rgb),0) 62%), linear-gradient(135deg, rgba(120,50,60,0.85), var(--bg)); }
 .bm-hero[data-baner="wolny"] { background-image: radial-gradient(120% 140% at 100% 0%, rgba(120,110,200,0.35) 0%, rgba(120,110,200,0) 60%), linear-gradient(135deg, rgba(45,40,80,0.9), var(--bg)); }
 .bm-hero.z-baner .bm-hero-grafika { display: none; }
-.dz-zakres { display: flex; gap: 6px; margin-bottom: 12px; }
-.dz-zakres-btn { flex: 1; padding: 8px 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
-.dz-zakres-btn.active { color: var(--accent); border-color: rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.1); }
 .tyd-wstep { margin: 2px 2px 12px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .tyd-szkielet { min-height: 420px; }
 .tyd-dzien { margin-bottom: 8px; background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
@@ -3163,13 +1982,6 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 .przepis-pora { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg); cursor: pointer; }
 .przepis-pora input { width: 20px; height: 20px; flex: 0 0 auto; padding: 0; -webkit-appearance: checkbox; -moz-appearance: checkbox; appearance: auto; accent-color: var(--accent); }
 .przepis-publ { margin-top: 4px; align-items: flex-start; }
-.zw-blok { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; }
-.zw-gl { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; background: none; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
-.zw-tyt { font-weight: 700; font-size: 14px; }
-.zw-pod { margin-left: auto; font-size: 12px; color: var(--muted); }
-.zw-str { color: var(--muted); transition: transform 0.2s; }
-.zw-gl[aria-expanded="true"] .zw-str { transform: rotate(180deg); }
-.zw-tresc { padding: 0 14px 12px; border-top: 1px solid var(--border); padding-top: 12px; }
 /* M3c: element otwarty z okienka (?przepis= / ?utwor=) */
 </style>
 </head>
@@ -3222,7 +2034,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div id="profile-prompt" class="profile-prompt" style="display:none;">
     <div class="profile-prompt-title">Skonfiguruj profil</div>
     <div class="profile-prompt-text">Bez profilu pokazujemy tylko sumy. Profil jest opcjonalny i potrzebny tylko do kalorii w dzienniku.</div>
-    <button class="btn-primary" onclick="openProfileModal()">Skonfiguruj</button>
+    <button type="button" class="st-przycisk" onclick="openProfileModal()">Skonfiguruj</button>
   </div>
 
   <!-- TABS — Dzisiaj / Tydzień / Ulubione (od 577; historia dziennika w zwiniętym Dzienniku posiłków) -->
@@ -3272,23 +2084,23 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <button type="button" class="zw-gl" id="dz-zwij-gl" aria-expanded="false" aria-controls="dz-zwij-tresc" onclick="przelaczDziennik()">
       <span class="zw-tyt">Dziennik posiłków</span>
       <span class="zw-pod" id="dz-licznik"></span>
-      <span class="zw-str" aria-hidden="true">▾</span>
+      <span class="zw-str ik ik-dol" aria-hidden="true"></span>
     </button>
     <div class="zw-tresc" id="dz-zwij-tresc" hidden>
   <!-- blizna-577: historia dziennika (wykresy tygodnia i 30 dni) przeniesiona tu z zakładek -->
-  <div class="dz-zakres" role="group" aria-label="Zakres dziennika">
-    <button type="button" class="dz-zakres-btn active" id="dz-zakres-dzien" aria-pressed="true" onclick="dziennikZakres('dzien')">Dzień</button>
-    <button type="button" class="dz-zakres-btn" id="dz-zakres-wykresy" aria-pressed="false" onclick="dziennikZakres('wykresy')">Wykresy</button>
-    <button type="button" class="dz-zakres-btn" id="dz-zakres-historia" aria-pressed="false" onclick="dziennikZakres('historia')">Historia 30 dni</button>
+  <div class="dz-zakres st-zakladki" role="group" aria-label="Zakres dziennika">
+    <button type="button" class="dz-zakres-btn st-zakladka active" id="dz-zakres-dzien" aria-pressed="true" onclick="dziennikZakres('dzien')">Dzień</button>
+    <button type="button" class="dz-zakres-btn st-zakladka" id="dz-zakres-wykresy" aria-pressed="false" onclick="dziennikZakres('wykresy')">Wykresy</button>
+    <button type="button" class="dz-zakres-btn st-zakladka" id="dz-zakres-historia" aria-pressed="false" onclick="dziennikZakres('historia')">Historia 30 dni</button>
   </div>
   <div id="dz-sw-dzien">
   <!-- DATE BAR — 7 dni z aktywnym kółkiem (jak fitatu) -->
   <div class="date-bar" id="date-bar">
-    <button class="date-nav-btn" onclick="shiftDateWeek(-1)" title="Poprzedni tydzień">‹</button>
+    <button type="button" class="date-nav-btn" onclick="shiftDateWeek(-1)" title="Poprzedni tydzień" aria-label="Poprzedni tydzień"><span class="ik ik-lewo" aria-hidden="true"></span></button>
     <div class="date-days" id="date-days">
       <!-- generowane przez JS -->
     </div>
-    <button class="date-nav-btn" onclick="shiftDateWeek(1)" title="Następny tydzień">›</button>
+    <button type="button" class="date-nav-btn" onclick="shiftDateWeek(1)" title="Następny tydzień" aria-label="Następny tydzień"><span class="ik ik-prawo" aria-hidden="true"></span></button>
   </div>
 
   <!-- HERO — split layout: stats po lewej + grafika rotująca po prawej -->
@@ -3348,19 +2160,15 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       <svg class="hero-ring" width="86" height="86" viewBox="0 0 86 86">
         <defs>
           <linearGradient id="ringGradHero" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="var(--accent)"/>
-            <stop offset="100%" stop-color="#ffb74d"/>
+            <stop offset="0%" stop-color="var(--st-akcent)"/>
+            <stop offset="100%" stop-color="var(--st-akcent3)"/>
           </linearGradient>
-          <filter id="ringGlow">
-            <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
         </defs>
-        <circle cx="43" cy="43" r="36" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+        <circle class="hero-ring-track" cx="43" cy="43" r="36"/>
         <circle id="hero-ring-arc" cx="43" cy="43" r="36" fill="none"
                 stroke="url(#ringGradHero)" stroke-width="6"
                 stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2"
-                transform="rotate(-90 43 43)" filter="url(#ringGlow)"/>
+                transform="rotate(-90 43 43)"/>
       </svg>
       <div class="hero-ring-pct" id="hero-ring-pct">—</div>
     </div>
@@ -3384,9 +2192,9 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div id="dz-sw-wykresy" hidden>
   
     <!-- TOGGLE: Tydzień / Miesiąc -->
-    <div class="range-toggle">
-      <button class="range-btn active" id="range-week" onclick="setWeekRange('week')">7 dni</button>
-      <button class="range-btn" id="range-month" onclick="setWeekRange('month')">30 dni</button>
+    <div class="range-toggle st-zakladki" role="group" aria-label="Zakres wykresów">
+      <button type="button" class="range-btn st-zakladka active" id="range-week" aria-pressed="true" onclick="setWeekRange('week')">7 dni</button>
+      <button type="button" class="range-btn st-zakladka" id="range-month" aria-pressed="false" onclick="setWeekRange('month')">30 dni</button>
     </div>
 
     <!-- 7 wykresów per makro -->
@@ -3424,7 +2232,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div id="dz-sw-historia" hidden>
   
     <!-- 30-dni stats summary -->
-    <div class="hero-card" style="margin-bottom:14px;">
+    <div class="hero-card hero-card--hist">
       <div class="hero-label">Ostatnie 30 dni</div>
       <div>
         <span class="hero-kcal" id="hist-avg-kcal">0</span>
@@ -3439,11 +2247,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
         <div>
           <div class="week-chart-title">Kalendarz 30 dni</div>
         </div>
-        <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;">
-          <span style="display:inline-block;width:8px;height:8px;background:rgba(255,255,255,0.06);border-radius:2px;vertical-align:middle;"></span> brak
-          <span style="display:inline-block;width:8px;height:8px;background:rgba(80,144,224,0.5);border-radius:2px;vertical-align:middle;margin-left:6px;"></span> mało
-          <span style="display:inline-block;width:8px;height:8px;background:rgba(var(--accent-rgb),0.7);border-radius:2px;vertical-align:middle;margin-left:6px;"></span> dużo
-        </div>
+        <div class="week-chart-legenda"><span><i></i>brak</span><span><i class="m"></i>mało</span><span><i class="d"></i>dużo</span></div>
       </div>
       <div class="heatmap-wrap">
         <div class="heatmap-labels">
@@ -3457,16 +2261,14 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
         </div>
         <div class="heatmap no-scrollbar" id="heatmap-grid"></div>
       </div>
-      <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;text-align:center;margin-top:10px;letter-spacing:0.06em;">
-        Tap dzień żeby zobaczyć posiłki
-      </div>
+      <div class="week-chart-podpis">Dotknij dnia, żeby zobaczyć posiłki</div>
     </div>
 
     <!-- Bar chart 30 dni — kompaktowy -->
     <div class="week-chart">
       <div class="week-chart-header">
         <div>
-          <div class="week-chart-title">Wykres 30 dni — kcal/dzień</div>
+          <div class="week-chart-title">Wykres 30 dni: kcal na dzień</div>
         </div>
       </div>
       <div class="bars-wrap">
@@ -3499,9 +2301,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     </div>
 
     <!-- EKSPORT CSV -->
-    <button class="btn-secondary" style="margin-top:16px;" onclick="exportCSV()">
-      <img data-ic="icon-nut-export.webp" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;" alt="">Eksport CSV (30 dni)
-    </button>
+    <button type="button" class="st-przycisk st-przycisk--drugi st-przycisk--pelny" style="margin-top:16px;" onclick="exportCSV()"><span class="ik ik-eksport" aria-hidden="true"></span>Eksport CSV (30 dni)</button>
   </div>
     </div>
   </div>
@@ -3510,7 +2310,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <!-- QUICK ADD — często jadane -->
   <div id="quick-add-wrap" style="display:none;">
     <div class="section-header">
-      <div class="section-title"><img data-ic="icon-nut-quick.webp" style="width:14px;height:14px;vertical-align:-2px;" alt="">Często jadane (tap = dodaj)</div>
+      <div class="section-title"><span class="ik ik-ogien" aria-hidden="true"></span>Często jadane (dotknij, żeby dodać)</div>
     </div>
     <div class="quick-add-row" id="quick-add-list"></div>
   </div>
@@ -3520,18 +2320,18 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <button type="button" class="zw-gl" id="zt-gl" aria-expanded="false" aria-controls="zt-tresc" onclick="przelaczZgodyTrenera()">
       <span class="zw-tyt">Co widzi trener</span>
       <span class="zw-pod" id="zt-podsumowanie">nic nie udostępniasz</span>
-      <span class="zw-str" aria-hidden="true">▾</span>
+      <span class="zw-str ik ik-dol" aria-hidden="true"></span>
     </button>
     <div class="zw-tresc" id="zt-tresc" hidden>
-      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
-        <input type="checkbox" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)" style="width:18px;height:18px;flex:none;">
-        <span>Moje posiłki</span>
+      <label class="zt-wiersz st-przelacznik">
+        <input type="checkbox" role="switch" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)">
+        <span class="st-przelacznik-suwak" aria-hidden="true"></span><span>Moje posiłki</span>
       </label>
-      <label class="zt-wiersz" style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--fg2);">
-        <input type="checkbox" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)" style="width:18px;height:18px;flex:none;">
-        <span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
+      <label class="zt-wiersz st-przelacznik">
+        <input type="checkbox" role="switch" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)">
+        <span class="st-przelacznik-suwak" aria-hidden="true"></span><span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
       </label>
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
+      <div class="st-podpis" style="margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
     </div>
   </div>
 
@@ -4308,13 +3108,13 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
     <div id="photo-stage-pick">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button class="btn-secondary" onclick="document.getElementById('photo-input-cam').click()"><span class="ik ik-aparat" aria-hidden="true"></span> Kamera</button>
-        <button class="btn-secondary" onclick="document.getElementById('photo-input-gal').click()"><span class="ik ik-galeria" aria-hidden="true"></span> Galeria</button>
+        <button type="button" class="st-przycisk" onclick="document.getElementById('photo-input-cam').click()"><span class="ik ik-aparat" aria-hidden="true"></span>Aparat</button>
+        <button type="button" class="st-przycisk st-przycisk--drugi" onclick="document.getElementById('photo-input-gal').click()"><span class="ik ik-galeria" aria-hidden="true"></span>Galeria</button>
       </div>
       <input type="file" id="photo-input-cam" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoFile(event)">
       <input type="file" id="photo-input-gal" accept="image/*" style="display:none;" onchange="handlePhotoFile(event)">
       <div class="photo-wskazowka">Najlepsze wyniki: dobre światło, posiłek w centrum, kąt z góry.</div>
-      <button class="btn-secondary" onclick="closePhotoModal()">Anuluj</button>
+      <button type="button" class="st-przycisk st-przycisk--drugi st-przycisk--pelny" onclick="closePhotoModal()">Anuluj</button>
     </div>
 
     <div id="photo-stage-loading" style="display:none;">
@@ -4329,7 +3129,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       <div class="empty-state">
         <div class="empty-text" id="photo-error-msg">Błąd</div>
       </div>
-      <button class="btn-secondary" onclick="closePhotoModal()">Zamknij</button>
+      <button type="button" class="st-przycisk st-przycisk--drugi st-przycisk--pelny" onclick="closePhotoModal()">Zamknij</button>
     </div>
   </div>
 </div>
@@ -4371,7 +3171,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 </div>
 
 <!-- TOAST -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="st-toast" role="status" aria-live="polite"></div>
 
 <script>
 // ════════════════════════════════════════════════════════════
@@ -4946,7 +3746,7 @@ function tydzienRysuj() {
       + '<span class="tyd-tekst"><span class="tyd-nazwa">' + escapeHtml(d.dzien) + (i === 0 ? ' <span class="tyd-dzis">dziś</span>' : '') + '</span>'
       + '<span class="tyd-zdanie"><span class="tyd-etyk">W ten dzień</span> ' + escapeHtml(d.zdanie) + '</span>'
       + (d.wieczor ? '<span class="tyd-zdanie"><span class="tyd-etyk">Wieczór przed</span> ' + escapeHtml(d.wieczor) + '</span>' : '')
-      + '</span><span class="zw-str" aria-hidden="true">▾</span></button>'
+      + '</span><span class="zw-str ik ik-dol" aria-hidden="true"></span></button>'
       + (otwarty ? '<div class="tyd-szczegol"><div class="paliwo-nazwa" data-kategoria="' + escapeHtml(p.kategoria) + '">' + escapeHtml(p.nazwa) + '</div>' + paliwoTrescHtml(p) + '<div class="paliwo-stopka">' + escapeHtml(p.stopka) + '</div></div>' : '')
       + '</div>';
   }).join('');
@@ -6130,16 +4930,17 @@ async function selectDate(ds) {
 // Granice guess (maxHour): <11 breakfast · 11-14 lunch · 14-17 dinner · 17-19 snack · 19-24 evening (pełna doba, bez dziur)
 // ── Ikony 3D nutrition — helper + mapy slug ──
 window.icHtml = window.icHtml || function(slug, size, extra){ if(!window.assetUrl) return ''; size = size || 16; return '<img src="'+window.assetUrl('icon-'+slug+'.webp')+'" style="width:'+size+'px;height:'+size+'px;object-fit:contain;vertical-align:middle;flex-shrink:0;'+(extra||'')+'" alt="">'; };
-const MEAL_IC = { breakfast:'nut-meal-breakfast', lunch:'nut-meal-lunch', dinner:'nut-meal-dinner', snack:'nut-meal-snack', evening:'nut-meal-evening', meal:'nut-meal-dinner' };
-function mealIcHtml(type, size){ return window.icHtml(MEAL_IC[type] || 'nut-meal-dinner', size || 22); }
+const MEAL_IC = { breakfast:'sniadanie', lunch:'lunch', dinner:'obiad', snack:'przekaska', evening:'kolacja', meal:'obiad' };
+/* blizna-586: ikony pór posiłków z zestawu stylu (css/styl-biegamy.css), nie zdjęcia 3D ani emoji */
+function mealIcHtml(type){ return '<span class="ik ik-' + (MEAL_IC[type] || 'obiad') + '" aria-hidden="true"></span>'; }
 const LIB_MEAL_IC = { 'śniadanie':'breakfast', 'obiad':'dinner', 'kolacja':'evening', 'przekąska':'snack', 'Inne':'meal' };
 
 const MEAL = {
-  breakfast: { label: 'Śniadanie', icon: '🌅', maxHour: 11, defaultHour: 8  },
-  lunch:     { label: 'Lunch',     icon: '🌞', maxHour: 14, defaultHour: 12 },
-  dinner:    { label: 'Obiad',     icon: '🍽', maxHour: 17, defaultHour: 15 },
-  snack:     { label: 'Przekąska', icon: '🍎', maxHour: 19, defaultHour: 17 },
-  evening:   { label: 'Kolacja',   icon: '🌙', maxHour: 24, defaultHour: 20 },
+  breakfast: { label: 'Śniadanie', maxHour: 11, defaultHour: 8  },
+  lunch:     { label: 'Lunch',     maxHour: 14, defaultHour: 12 },
+  dinner:    { label: 'Obiad',     maxHour: 17, defaultHour: 15 },
+  snack:     { label: 'Przekąska', maxHour: 19, defaultHour: 17 },
+  evening:   { label: 'Kolacja',   maxHour: 24, defaultHour: 20 },
 };
 const MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack', 'evening'];
 // klucz slotu → kategoria PL przepisu (hint EF). lunch+dinner → 'obiad' (przepisy nie znają "lunch")
@@ -6217,7 +5018,7 @@ function renderMealSlots() {
           </div>
           <div class="meal-slot-actions">
             <button class="meal-slot-btn ai" onclick="event.stopPropagation();addMealToSlotAI('${slot.key}')" title="Dodaj zdjęciem" aria-label="Dodaj zdjęciem"><span class="ik ik-aparat" aria-hidden="true"></span></button>
-            <button class="meal-slot-btn" onclick="event.stopPropagation();addMealToSlot('${slot.key}')" title="Dodaj">+</button>
+            <button class="meal-slot-btn" onclick="event.stopPropagation();addMealToSlot('${slot.key}')" title="Dodaj" aria-label="Dodaj"><span class="ik ik-plus" aria-hidden="true"></span></button>
           </div>
         </div>
         ${itemsHtml}
@@ -6252,14 +5053,13 @@ function renderMealsList() {
   if (!list) return;
   if (_todayMeals.length === 0) {
     list.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">🥗</div>
-        <div class="empty-text">Brak posiłków dzisiaj</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:6px;">Dodaj pierwszy 📊 lub ✏ z paska na dole</div>
+      <div class="st-pusty">
+        <span class="ik ik-kalendarz" aria-hidden="true"></span>
+        <div>Brak posiłków dzisiaj</div>
+        <div class="st-podpis">Dodaj pierwszy z paska na dole.</div>
       </div>`;
     return;
   }
-  const icons = { breakfast: MEAL.breakfast.icon, lunch: MEAL.lunch.icon, dinner: MEAL.dinner.icon, snack: MEAL.snack.icon, evening: MEAL.evening.icon, meal: '🍽' };
   // Mapa po id dla szybkiego dostępu z onclick handlera
   window._mealsById = {};
   _todayMeals.forEach(m => { window._mealsById[m.id] = m; });
@@ -7025,9 +5825,9 @@ async function openDayDetails(dateKey) {
   if (meals.length === 0) {
     document.getElementById('day-sub').textContent = 'Brak wpisów';
     document.getElementById('day-meals').innerHTML = `
-      <div class="empty-state" style="padding:30px 0;">
-        <div class="empty-icon">🥗</div>
-        <div class="empty-text">Tego dnia nic nie zjadłeś (lub zapomniałeś dodać)</div>
+      <div class="st-pusty">
+        <span class="ik ik-kalendarz" aria-hidden="true"></span>
+        <div>Tego dnia nic nie zjadłeś (lub zapomniałeś dodać)</div>
       </div>`;
   } else {
     const totalKcal = meals.reduce((s, m) => s + (m.kcal || 0), 0);
@@ -7037,7 +5837,6 @@ async function openDayDetails(dateKey) {
     document.getElementById('day-sub').textContent =
       `${Math.round(totalKcal)} kcal · B:${Math.round(totalP)}g W:${Math.round(totalC)}g T:${Math.round(totalF)}g · ${meals.length} ${meals.length === 1 ? 'posiłek' : meals.length < 5 ? 'posiłki' : 'posiłków'}`;
 
-    const icons = { breakfast: MEAL.breakfast.icon, lunch: MEAL.lunch.icon, dinner: MEAL.dinner.icon, snack: MEAL.snack.icon, evening: MEAL.evening.icon, meal: '🍽' };
     document.getElementById('day-meals').innerHTML = meals.map(m => {
       const t = new Date(m.eaten_at);
       const time = t.getHours().toString().padStart(2, '0') + ':' + t.getMinutes().toString().padStart(2, '0');
@@ -7148,6 +5947,8 @@ function setWeekRange(range) {
   _weekRange = range;
   document.getElementById('range-week').classList.toggle('active', range === 'week');
   document.getElementById('range-month').classList.toggle('active', range === 'month');
+  document.getElementById('range-week').setAttribute('aria-pressed', range === 'week' ? 'true' : 'false');
+  document.getElementById('range-month').setAttribute('aria-pressed', range === 'month' ? 'true' : 'false');
   loadWeekView();
 }
 
@@ -8113,12 +6914,18 @@ async function confirmAIMeal() {
 // ════════════════════════════════════════════════════════════
 // HELPERS
 // ════════════════════════════════════════════════════════════
+/* blizna-586: toast u dołu (klocek st-toast). Początkowy emoji lub ✓ w tekście zamieniamy na ikonę z zestawu: sukces = ok, błąd = zamknij. */
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const tekst = String(msg == null ? '' : msg);
+  const blad = /^\s*[❌✕⚠]/u.test(tekst), ok = /^\s*[✓✔✅]/u.test(tekst);
+  t.replaceChildren();
+  if (blad || ok) { const i = document.createElement('span'); i.className = 'ik ik-' + (blad ? 'zamknij' : 'ok'); i.setAttribute('aria-hidden', 'true'); t.appendChild(i); }
+  t.appendChild(document.createTextNode(tekst.replace(/^[\s\p{Extended_Pictographic}✓✔✕\uFE0F]+/u, '')));
+  t.classList.toggle('st-toast--blad', blad);
+  t.classList.add('st-toast--widac');
   clearTimeout(showToast._tm);
-  showToast._tm = setTimeout(() => t.classList.remove('show'), 1800);
+  showToast._tm = setTimeout(() => t.classList.remove('st-toast--widac'), 2200);
 }
 
 // Count-up animation — smooth zmiana liczby kcal (premium feel)

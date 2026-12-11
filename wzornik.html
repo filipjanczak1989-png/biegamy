@@ -21,7 +21,7 @@ section > h2 { margin: 0 0 var(--st-odstep-2); font: 600 12px/1 var(--st-font-te
 .ikony .ik { width: 28px; height: 28px; color: var(--st-akcent3); }
 .paleta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--st-odstep-2); }
 .paleta div { height: 44px; border-radius: var(--st-r-1); border: 1px solid var(--st-linia2); display: flex; align-items: flex-end; padding: 4px 6px; font-size: 10px; color: #fff; text-shadow: 0 1px 2px #000; }
-.przyklad-zdjecie { background: linear-gradient(135deg, #5a2d6e, #e8561e 70%, #ffb26b); }
+.przyklad-zdjecie { background: radial-gradient(90% 90% at 80% 20%, rgba(var(--st-akcent-rgb), 0.55), rgba(var(--st-akcent-rgb), 0) 70%), var(--st-karta3); }
 </style>
 </head>
 <body>
@@ -46,6 +46,9 @@ section > h2 { margin: 0 0 var(--st-odstep-2); font: 600 12px/1 var(--st-font-te
       <div><span class="ik ik-aparat"></span>aparat</div><div><span class="ik ik-galeria"></span>galeria</div><div><span class="ik ik-kod"></span>kod kreskowy</div><div><span class="ik ik-lupa"></span>lupa</div>
       <div><span class="ik ik-serce"></span>serce</div><div><span class="ik ik-serce-pelne"></span>serce pełne</div><div><span class="ik ik-zegar"></span>zegar</div><div><span class="ik ik-plus"></span>plus</div>
       <div><span class="ik ik-zamknij"></span>zamknij</div><div><span class="ik ik-strzalka"></span>strzałka</div><div><span class="ik ik-ogien"></span>ogień</div><div><span class="ik ik-kalendarz"></span>kalendarz</div>
+      <div><span class="ik ik-sniadanie"></span>śniadanie</div><div><span class="ik ik-lunch"></span>lunch</div><div><span class="ik ik-obiad"></span>obiad</div><div><span class="ik ik-przekaska"></span>przekąska</div>
+      <div><span class="ik ik-kolacja"></span>kolacja</div><div><span class="ik ik-eksport"></span>eksport</div><div><span class="ik ik-dol"></span>w dół</div><div><span class="ik ik-lewo"></span>w lewo</div>
+      <div><span class="ik ik-prawo"></span>w prawo</div><div><span class="ik ik-minus"></span>minus</div><div><span class="ik ik-ok"></span>ok</div>
     </div>
   </section>
 
@@ -101,10 +104,29 @@ section > h2 { margin: 0 0 var(--st-odstep-2); font: 600 12px/1 var(--st-font-te
     <div class="st-arkusz st-arkusz--podglad" style="border-bottom:1px solid var(--st-linia2);border-radius:var(--st-r-3)">
       <p class="st-tytul">Zdjęcie posiłku</p>
       <p class="st-tekst" style="margin-bottom:var(--st-odstep-3)">Zrób zdjęcie, rozpoznamy składniki i policzymy porcję.</p>
-      <div class="rzad" style="display:grid;grid-template-columns:1fr 1fr"><button type="button" class="st-przycisk st-przycisk--drugi"><span class="ik ik-aparat"></span>Aparat</button><button type="button" class="st-przycisk st-przycisk--drugi"><span class="ik ik-galeria"></span>Galeria</button></div>
+      <div class="rzad" style="display:grid;grid-template-columns:1fr 1fr"><button type="button" class="st-przycisk"><span class="ik ik-aparat"></span>Aparat</button><button type="button" class="st-przycisk st-przycisk--drugi"><span class="ik ik-galeria"></span>Galeria</button></div>
       <p class="st-podpis" style="margin:var(--st-odstep-3) 0">Najlepiej przy dobrym świetle, z posiłkiem na środku i z góry.</p>
       <button type="button" class="st-przycisk st-przycisk--drugi st-przycisk--pelny">Anuluj</button>
     </div>
+  </section>
+
+  <section id="toast"><h2>Toast u dołu</h2>
+    <div class="rzad"><span class="st-toast st-toast--podglad" role="status"><span class="ik ik-ok"></span>Zapisano</span><span class="st-toast st-toast--podglad st-toast--blad" role="status"><span class="ik ik-zamknij"></span>Nie udało się zapisać</span></div>
+  </section>
+
+  <section id="szkielet"><h2>Szkielet ładowania</h2>
+    <div class="st-karta"><div class="st-szkielet-grupa"><span class="st-szkielet st-szkielet--tytul"></span><span class="st-szkielet"></span><span class="st-szkielet" style="width:80%"></span><span class="st-szkielet st-szkielet--blok"></span></div></div>
+  </section>
+
+  <section id="przelacznik"><h2>Przełącznik on/off</h2>
+    <div class="st-karta">
+      <label class="st-przelacznik"><input type="checkbox" role="switch" checked><span class="st-przelacznik-suwak"></span>Pokazuj posiłki trenerowi</label>
+      <label class="st-przelacznik"><input type="checkbox" role="switch"><span class="st-przelacznik-suwak"></span>Przypomnienia o posiłkach</label>
+    </div>
+  </section>
+
+  <section id="liczba"><h2>Pole liczby z minus i plus</h2>
+    <div class="st-liczba"><button type="button" aria-label="Mniej"><span class="ik ik-minus"></span></button><input type="number" value="150" inputmode="numeric" aria-label="Gramy"><button type="button" aria-label="Więcej"><span class="ik ik-plus"></span></button></div>
   </section>
 </main>
 </body>

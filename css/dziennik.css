@@ -1,0 +1,200 @@
+/* dziennik.css (blizna 586, 11.12.2026): Dziennik posiłków w Jedzeniu zbudowany na klockach wzornika (css/styl-biegamy.css).
+   Tylko tokeny --st-*: kolory, odstępy, promienie, cienie. Pismo: Bebas Neue na duże liczby i nagłówki, DM Sans na resztę. Bez czcionki maszynowej i bez emoji.
+   Zasięg: blok zwijany, zakładki zakresu, pasek dat, karta dnia, sloty posiłków, wykresy, historia 30 dni, szybkie dodawanie. */
+
+/* ── blok zwijany (Dziennik posiłków, Co widzi trener, wiersze tygodnia) ── */
+.zw-blok { background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-3); margin-bottom: var(--st-odstep-3); box-shadow: var(--st-cien-1); font-family: var(--st-font-tekst); }
+.zw-gl { display: flex; align-items: center; gap: var(--st-odstep-3); width: 100%; min-height: 52px; padding: var(--st-odstep-3) var(--st-odstep-4); background: none; border: 0; color: var(--st-tekst); font: inherit; text-align: left; cursor: pointer; }
+.zw-tyt { font-family: var(--st-font-naglowek); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; line-height: 1.1; }
+.zw-pod { margin-left: auto; font-size: 13px; color: var(--st-tekst2); }
+.zw-str { color: var(--st-tekst2); transition: transform var(--st-ruch); }
+.zw-gl[aria-expanded="true"] .zw-str { transform: rotate(180deg); }
+.zw-tresc { padding: var(--st-odstep-3) var(--st-odstep-4) var(--st-odstep-4); border-top: 1px solid var(--st-linia); }
+@media (prefers-reduced-motion: reduce) { .zw-str { transition: none; } }
+
+/* ── zakładki zakresu: Dzień / Wykresy / Historia 30 dni oraz 7 / 30 dni (klocek st-zakladki) ── */
+.dz-zakres, .range-toggle { margin-bottom: var(--st-odstep-3); }
+.dz-zakres-btn, .range-btn { text-transform: none; letter-spacing: 0; font-size: 13px; padding: 0 var(--st-odstep-1); white-space: nowrap; }
+
+/* ── pasek dat ── */
+.date-bar { display: flex; align-items: center; gap: var(--st-odstep-1); margin-bottom: var(--st-odstep-4); padding: var(--st-odstep-2) var(--st-odstep-1); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); }
+.date-nav-btn { flex: none; width: 36px; height: 44px; border: 0; border-radius: var(--st-r-1); background: none; color: var(--st-tekst2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.date-nav-btn:active { background: rgba(var(--st-akcent-rgb), 0.16); color: var(--st-tekst); }
+.date-days { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.date-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; min-height: 52px; border: 1px solid transparent; border-radius: var(--st-r-1); background: none; color: var(--st-tekst2); font-family: var(--st-font-tekst); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.date-day-name { font-size: 12px; font-weight: 600; color: var(--st-tekst2); }
+.date-day-num { font-family: var(--st-font-naglowek); font-size: 20px; line-height: 1; letter-spacing: 0.02em; color: var(--st-tekst); }
+.date-day.today .date-day-num { color: var(--st-akcent); }
+.date-day.active { background: rgba(var(--st-akcent-rgb), 0.18); border-color: rgba(var(--st-akcent-rgb), 0.5); }
+.date-day.active .date-day-name { color: var(--st-akcent3); }
+.date-day-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--st-akcent); opacity: 0; }
+.date-day.has-meals .date-day-dot { opacity: 1; }
+.date-day:focus-visible, .date-nav-btn:focus-visible { outline: 2px solid var(--st-akcent3); outline-offset: 2px; }
+
+/* ── karta dnia (kcal, makro, kółko) ── */
+.hero-card { position: relative; overflow: hidden; min-height: 220px; margin-bottom: var(--st-odstep-4); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-3); box-shadow: var(--st-cien-2); font-family: var(--st-font-tekst); }
+.hero-card--hist { min-height: 0; padding: var(--st-odstep-4); }
+.hero-card--hist .hero-kcal-target { display: inline; margin-left: 6px; }
+.hero-img-slider { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; z-index: 1; }
+.hero-img-slide { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity 1.2s ease-in-out; }
+.hero-img-slide.active { opacity: 1; }
+.hero-img-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, var(--st-karta) 0%, var(--st-karta) 42%, transparent 100%); opacity: 0.94; }
+.hero-stats { position: relative; z-index: 4; width: 64%; min-width: 0; padding: var(--st-odstep-5) 28px var(--st-odstep-5) var(--st-odstep-5); box-sizing: border-box; }
+.hero-label { display: inline-flex; align-items: center; gap: var(--st-odstep-2); margin-bottom: var(--st-odstep-2); font-size: 13px; font-weight: 600; color: var(--st-akcent3); }
+.hero-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--st-akcent); }
+.hero-kcal-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 10px; margin-top: var(--st-odstep-1); }
+.hero-kcal { font-family: var(--st-font-naglowek); font-size: 64px; line-height: 0.9; letter-spacing: 0.01em; color: var(--st-tekst); }
+.hero-kcal-meta { margin-bottom: var(--st-odstep-2); }
+.hero-kcal-unit { font-size: 13px; font-weight: 600; color: var(--st-tekst2); }
+.hero-kcal-target { white-space: nowrap; margin-top: 2px; font-size: 12px; color: var(--st-tekst2); }
+.hero-context { position: relative; margin-top: var(--st-odstep-3); font-size: 13px; line-height: 1.4; color: var(--st-tekst2); }
+.hero-context .ctx-pos { color: var(--st-ok); font-weight: 600; }
+.hero-context .ctx-neg { color: var(--st-akcent3); font-weight: 600; }
+.hero-macros { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: var(--st-odstep-3); }
+.hero-macros-secondary { margin-top: 6px; }
+.macro-pill { padding: var(--st-odstep-2) 6px; text-align: center; background: var(--st-tlo); border: 1px solid var(--st-linia); border-radius: var(--st-r-1); }
+.macro-pill.micro { padding: 5px 6px; }
+.macro-pill.warning { border-color: var(--st-uwaga); }
+.macro-pill.warning .macro-name { color: var(--st-uwaga); }
+.macro-pill.good { border-color: var(--st-ok); }
+.macro-pill.good .macro-name { color: var(--st-ok); }
+.macro-name { font-size: 12px; font-weight: 500; color: var(--st-tekst2); }
+.macro-val { margin-top: 2px; font-family: var(--st-font-naglowek); font-size: 24px; line-height: 1.1; color: var(--st-tekst); }
+.macro-pill.micro .macro-val { font-size: 18px; }
+.macro-unit { margin-left: 1px; font-family: var(--st-font-tekst); font-size: 12px; color: var(--st-tekst2); }
+.hero-ring-wrap { position: absolute; top: 22px; right: 22px; width: 86px; height: 86px; z-index: 5; }
+.hero-ring { width: 86px; height: 86px; }
+.hero-ring-track { fill: none; stroke: var(--st-linia2); stroke-width: 6; }
+#hero-ring-arc { transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1); }
+.hero-ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--st-font-naglowek); font-size: 24px; line-height: 1; letter-spacing: 0.02em; color: var(--st-tekst); }
+@media (prefers-reduced-motion: reduce) { #hero-ring-arc, .hero-img-slide { transition: none; } }
+
+/* ── nagłówek sekcji ── */
+.section-header { display: flex; align-items: center; gap: var(--st-odstep-2); margin: var(--st-odstep-4) 0 var(--st-odstep-3); }
+.section-title { display: flex; align-items: center; gap: var(--st-odstep-2); font-family: var(--st-font-naglowek); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; line-height: 1.1; color: var(--st-tekst); }
+.section-title .ik { color: var(--st-akcent3); }
+
+/* ── sloty posiłków ── */
+.meal-slot { margin-bottom: var(--st-odstep-3); overflow: hidden; background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); box-shadow: var(--st-cien-1); font-family: var(--st-font-tekst); }
+.meal-slot.has-meals { border-color: rgba(var(--st-akcent-rgb), 0.35); }
+.meal-slot-header { display: flex; align-items: center; gap: var(--st-odstep-3); padding: var(--st-odstep-3) var(--st-odstep-4); cursor: pointer; user-select: none; }
+.meal-slot-icon { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-1); background: var(--st-karta2); border: 1px solid var(--st-linia); color: var(--st-tekst2); }
+.meal-slot-icon .ik { width: 22px; height: 22px; }
+.meal-slot.has-meals .meal-slot-icon { background: rgba(var(--st-akcent-rgb), 0.16); border-color: rgba(var(--st-akcent-rgb), 0.45); color: var(--st-akcent3); }
+.meal-slot-info { flex: 1; min-width: 0; }
+.meal-slot-name { font-family: var(--st-font-naglowek); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; line-height: 1.1; color: var(--st-tekst); }
+.meal-slot-kcal { margin-top: 2px; font-size: 13px; color: var(--st-tekst2); }
+.meal-slot.has-meals .meal-slot-kcal { color: var(--st-akcent3); font-weight: 600; }
+.meal-slot-actions { display: flex; gap: var(--st-odstep-2); flex: none; }
+.meal-slot-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--st-linia2); border-radius: var(--st-r-1); background: var(--st-karta2); color: var(--st-akcent3); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.meal-slot-btn:active { background: rgba(var(--st-akcent-rgb), 0.16); }
+.meal-slot-btn:focus-visible { outline: 2px solid var(--st-akcent3); outline-offset: 2px; }
+.meal-slot-items { padding: var(--st-odstep-1) var(--st-odstep-3) var(--st-odstep-2); border-top: 1px solid var(--st-linia); background: var(--st-tlo); }
+.meal-slot-item { display: flex; align-items: center; gap: var(--st-odstep-3); padding: var(--st-odstep-2); border-radius: var(--st-r-1); cursor: pointer; }
+.meal-slot-item:active { background: var(--st-karta2); }
+.meal-slot-item-icon { flex: none; width: 36px; height: 36px; border-radius: var(--st-r-1); background: var(--st-karta2); border: 1px solid var(--st-linia); display: flex; align-items: center; justify-content: center; color: var(--st-tekst2); }
+.meal-slot-item-info { flex: 1; min-width: 0; }
+.meal-slot-item-name { font-size: 14px; font-weight: 600; color: var(--st-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meal-slot-item-meta { margin-top: 2px; font-size: 12px; color: var(--st-tekst2); }
+.meal-slot-item-kcal { flex: none; text-align: right; font-family: var(--st-font-naglowek); font-size: 18px; letter-spacing: 0.02em; color: var(--st-tekst); }
+.meal-slot-item-kcal-unit { display: block; margin-top: -2px; font-family: var(--st-font-tekst); font-size: 11px; letter-spacing: 0; color: var(--st-tekst2); }
+
+/* ── wiersz posiłku w oknie „Posiłki z dnia” (historia) ── */
+.meal-item { display: flex; align-items: center; gap: var(--st-odstep-3); margin-bottom: var(--st-odstep-2); padding: var(--st-odstep-3) var(--st-odstep-4); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); cursor: pointer; font-family: var(--st-font-tekst); }
+.meal-ikona { display: flex; align-items: center; justify-content: center; }
+.meal-icon { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--st-karta2); border: 1px solid var(--st-linia); border-radius: var(--st-r-1); color: var(--st-tekst2); }
+.meal-info { flex: 1; min-width: 0; }
+.meal-name { font-size: 14px; font-weight: 600; color: var(--st-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meal-meta { margin-top: 3px; font-size: 12px; color: var(--st-tekst2); }
+.meal-kcal { font-family: var(--st-font-naglowek); font-size: 24px; letter-spacing: 0.03em; color: var(--st-akcent3); }
+.meal-kcal-unit { font-size: 11px; color: var(--st-tekst2); }
+
+/* ── wykresy: 7 i 30 dni, karty makro, sumy ── */
+.week-chart { margin-bottom: var(--st-odstep-3); padding: var(--st-odstep-4); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); font-family: var(--st-font-tekst); }
+.week-chart-header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--st-odstep-3); margin-bottom: var(--st-odstep-3); }
+.week-chart-title { font-size: 14px; font-weight: 600; color: var(--st-tekst); }
+.week-chart-legenda { display: flex; flex-wrap: wrap; gap: var(--st-odstep-3); font-size: 12px; color: var(--st-tekst2); }
+.week-chart-legenda span { display: inline-flex; align-items: center; gap: 4px; }
+.week-chart-legenda i { width: 10px; height: 10px; border-radius: 3px; background: var(--st-karta3); }
+.week-chart-legenda i.m { background: rgba(var(--st-akcent-rgb), 0.4); }
+.week-chart-legenda i.d { background: rgba(var(--st-akcent-rgb), 1); }
+.week-chart-podpis { margin-top: var(--st-odstep-3); text-align: center; font-size: 12px; color: var(--st-tekst3); }
+.bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; height: 110px; margin-bottom: 6px; }
+.bars-wrap { position: relative; }
+.bar-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; }
+.bar-stem { position: relative; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--st-akcent); transition: height 0.4s; }
+.bar-stem.no-data { background: var(--st-karta3); }
+.bar-stem.over-target { background: var(--st-blad); }
+.bar-stem.under-target { background: var(--st-tekst3); }
+.bar-day { margin-top: 6px; font-size: 11px; color: var(--st-tekst2); }
+.bar-day.today { color: var(--st-akcent3); font-weight: 700; }
+.bars-30 { height: 80px; gap: 2px; }
+.bars-30 .bar-col { min-width: 0; }
+.bars-30 .bar-day, .bars-30 .bar-val { display: none; }
+.macro-week-card { margin-bottom: var(--st-odstep-3); padding: var(--st-odstep-4) var(--st-odstep-4) var(--st-odstep-3); overflow: hidden; background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); font-family: var(--st-font-tekst); }
+.mwc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--st-odstep-3); margin-bottom: var(--st-odstep-3); }
+.mwc-label { display: flex; align-items: center; gap: var(--st-odstep-2); }
+.mwc-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-1); background: rgba(var(--st-akcent-rgb), 0.14); border: 1px solid rgba(var(--st-akcent-rgb), 0.3); }
+.mwc-icon svg { width: 18px; height: 18px; fill: none; stroke: var(--st-akcent3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mwc-title { font-size: 14px; font-weight: 600; color: var(--st-tekst); }
+.mwc-sub { margin-top: 1px; font-size: 12px; color: var(--st-tekst2); }
+.mwc-stats { text-align: right; }
+.mwc-avg { font-family: var(--st-font-naglowek); font-size: 24px; line-height: 1; color: var(--st-tekst); }
+.mwc-avg-unit { margin-left: 2px; font-size: 12px; color: var(--st-tekst2); }
+.mwc-target { margin-top: 2px; font-size: 12px; color: var(--st-tekst2); }
+.mwc-target.over { color: var(--st-blad); }
+.mwc-target.good { color: var(--st-ok); }
+.mwc-bars { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 56px; padding-bottom: 16px; }
+.mwc-bar-col { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer; }
+.mwc-bar { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--st-akcent); }
+.mwc-bar.no-data { background: var(--st-karta3); }
+.mwc-bar.over { background: var(--st-blad); }
+.mwc-bar.under { background: var(--st-tekst3); }
+.mwc-bar.warn { background: var(--st-uwaga); }
+.mwc-bar.good { background: var(--st-ok); }
+.mwc-bar-day { position: absolute; bottom: 0; font-size: 10px; color: var(--st-tekst2); }
+.mwc-bar-day.today { color: var(--st-akcent3); font-weight: 700; }
+.mwc-bar-day.peak { color: var(--st-tekst); }
+.mwc-who-line { position: absolute; left: 0; right: 0; z-index: 2; height: 1px; background: var(--st-uwaga); opacity: 0.7; pointer-events: none; }
+.mwc-who-line::before { content: "norma"; position: absolute; right: 0; top: -13px; font-size: 10px; color: var(--st-uwaga); }
+.mwc-who-line.warn { background: var(--st-akcent); }
+.mwc-who-line.warn::before { color: var(--st-akcent3); }
+.week-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--st-odstep-3); margin-top: var(--st-odstep-3); }
+.summary-card { padding: var(--st-odstep-3); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-1); font-family: var(--st-font-tekst); }
+.summary-label { font-size: 12px; color: var(--st-tekst2); }
+.summary-val { margin-top: 2px; font-family: var(--st-font-naglowek); font-size: 24px; color: var(--st-tekst); }
+.summary-sub { font-size: 12px; color: var(--st-tekst2); }
+
+/* ── historia 30 dni: kalendarz ── */
+.heatmap-wrap { display: flex; gap: var(--st-odstep-2); }
+.heatmap-labels { display: flex; flex-direction: column; gap: 4px; padding-top: 1px; font-size: 11px; color: var(--st-tekst2); text-align: right; }
+.hm-label { height: 26px; line-height: 26px; }
+.heatmap { flex: 1; min-width: 0; display: grid; grid-template-rows: repeat(7, 26px); grid-auto-flow: column; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+.hm-cell { position: relative; width: 26px; border-radius: 4px; cursor: pointer; }
+.hm-cell.empty { background: var(--st-karta2); border: 1px dashed var(--st-linia); }
+.hm-cell.l1 { background: rgba(var(--st-akcent-rgb), 0.25); }
+.hm-cell.l2 { background: rgba(var(--st-akcent-rgb), 0.4); }
+.hm-cell.l3 { background: rgba(var(--st-akcent-rgb), 0.55); }
+.hm-cell.l4 { background: rgba(var(--st-akcent-rgb), 0.75); }
+.hm-cell.l5 { background: rgba(var(--st-akcent-rgb), 1); }
+.hm-cell.today { outline: 2px solid var(--st-akcent3); outline-offset: 1px; }
+.hm-cell.placeholder { background: none; border: 0; cursor: default; pointer-events: none; }
+
+/* ── Często jadane (szybkie dodawanie) ── */
+.quick-add-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--st-odstep-2); margin-bottom: var(--st-odstep-3); }
+.quick-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 10px; background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); cursor: pointer; font-family: var(--st-font-tekst); }
+.quick-card:active { background: var(--st-karta2); }
+.quick-card-thumb { flex: none; width: 40px; height: 40px; border-radius: var(--st-r-1); border: 1px solid var(--st-linia); background: var(--st-zapas); background-size: cover; background-position: center; }
+.quick-card .qc-info { flex: 1; min-width: 0; }
+.quick-card .qc-name { font-size: 13px; font-weight: 600; color: var(--st-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-card .qc-meta { margin-top: 2px; font-size: 12px; color: var(--st-tekst2); }
+.quick-card .qc-count { position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 700; color: var(--st-akcent3); }
+
+/* ── stopka dziennika ── */
+.disclaimer { margin-top: var(--st-odstep-4); padding: var(--st-odstep-3); font-family: var(--st-font-tekst); font-size: 12px; line-height: 1.5; color: var(--st-tekst2); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-1); }
+
+
+/* ── pytanie o profil (bez profilu zostaje sama suma dnia) ── */
+.profile-prompt { margin-bottom: var(--st-odstep-4); padding: var(--st-odstep-4); text-align: center; background: var(--st-karta); border: 1px solid rgba(var(--st-akcent-rgb), 0.4); border-radius: var(--st-r-2); font-family: var(--st-font-tekst); }
+.profile-prompt-title { margin-bottom: 6px; font-family: var(--st-font-naglowek); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; color: var(--st-tekst); }
+.profile-prompt-text { margin-bottom: var(--st-odstep-3); font-size: 13px; line-height: 1.45; color: var(--st-tekst2); }
