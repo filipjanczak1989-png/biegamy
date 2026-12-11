@@ -316,7 +316,7 @@ test('(13) profil odżywczy: podtytuł, cele „Utrzymanie” i „Budowanie mas
   assert.doesNotMatch(modal, /<div class="field-row">(?:(?!<\/div>\s*<\/div>)[\s\S])*id="pf-activity"/, 'aktywność poza dwukolumnowym wierszem');
   const opcje = [...wytnij(modal, '<select id="pf-activity">', '</select>').matchAll(/<option value="([\d.]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(opcje.map((o) => o[0]), ['1.2', '1.4', '1.55', '1.75'], 'wartości aktywności bez zmian'); for (const o of opcje) assert.ok(o[1].length <= 48, 'tekst opcji mieści się w jednej linii na 360 px: ' + o[1]);
-  assert.match(NUT, /\.field select \{ text-overflow: ellipsis;/, 'długa opcja w razie czego z wielokropkiem, nie ucięta w pół litery');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'css', 'okienka.css'), 'utf8'), /\.field select \{ text-overflow: ellipsis;/, 'długa opcja w razie czego z wielokropkiem, nie ucięta w pół litery');
   const dwaPola = [...modal.matchAll(/<div class="field-row">([\s\S]*?)<\/div>\s*<\/div>\s*(?=<div class="field-row">|<div class="field">)/g)].map((m) => (m[1].match(/<(input|select)/g) || []).length);
   assert.ok(dwaPola.every((n) => n === 2), 'wiersze dwukolumnowe tylko z krótkimi polami (płeć, wiek, waga, wzrost)');
 });

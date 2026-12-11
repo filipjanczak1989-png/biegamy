@@ -51,7 +51,7 @@ test('(2) tydzien(): 7 dni od dziś z dniami tygodnia, kategorie z planu, „Wie
 });
 
 test('(3) strona: zakładki Dzisiaj / Tydzień / Ulubione, Historia wewnątrz zwiniętego Dziennika posiłków, Ulubione pusty stan, stare identyfikatory widoków zniknęły', () => {
-  assert.match(NUT, /id="tab-today"[^>]*>Dzisiaj<\/button>\s*<button class="tab" id="tab-week"[^>]*>Tydzień<\/button>\s*<button class="tab" id="tab-ulubione"[^>]*>Ulubione<\/button>/);
+  assert.match(NUT, /id="tab-today"[^>]*>Dzisiaj<\/button>\s*<button type="button" class="tab st-zakladka"[^>]*id="tab-week"[^>]*>Tydzień<\/button>\s*<button type="button" class="tab st-zakladka"[^>]*id="tab-ulubione"[^>]*>Ulubione<\/button>/);
   assert.doesNotMatch(NUT, /id="tab-history"|id="view-history"|switchTab\('history'\)|>Historia<\/button>/);
   const dz = wytnij('id="dz-zwij-tresc"', '<!-- blizna-572: Często jadane');
   for (const id of ['dz-zakres-dzien', 'dz-zakres-wykresy', 'dz-zakres-historia', 'dz-sw-dzien', 'dz-sw-wykresy', 'dz-sw-historia', 'hist-avg-kcal', 'macro-cards', 'meal-slots']) assert.ok(dz.includes('id="' + id + '"'), 'w dzienniku: ' + id);

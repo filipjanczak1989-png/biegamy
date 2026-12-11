@@ -14,6 +14,7 @@
   --st-font-naglowek: 'Bebas Neue', sans-serif; --st-font-tekst: 'DM Sans', sans-serif;
   --st-t-maly: 12px; --st-t-tekst: 14px; --st-t-duzy: 16px; --st-t-tytul: 24px; --st-t-baner: 30px;
   --st-zapas: radial-gradient(120% 120% at 100% 0%, rgba(var(--st-akcent-rgb), 0.2), rgba(var(--st-akcent-rgb), 0) 55%), var(--st-karta);
+  --st-nakladka: rgba(0, 0, 0, 0.62);
   --st-ikona-linia: 1.75; --st-ruch: 200ms;
 }
 /* ── ikony ── */
@@ -42,6 +43,9 @@
 .ik-prawo { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E"); }
 .ik-minus { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
 .ik-ok { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.ik-edytuj { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E"); }
+.ik-powtorz { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 0 1 13.6-5.7L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.6 5.7L4 16M4 20v-4h4'/%3E%3C/svg%3E"); }
+.ik-kosz { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E"); }
 
 /* ── klocki ── */
 .st-karta { background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-3); padding: var(--st-odstep-4); box-shadow: var(--st-cien-1); font-family: var(--st-font-tekst); color: var(--st-tekst); }

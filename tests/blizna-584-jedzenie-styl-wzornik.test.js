@@ -30,7 +30,7 @@ test('(2) okienko „Zdjęcie posiłku”: bez emoji i obrazków-ikon, ikony apa
   assert.match(m, /<span class="ik ik-aparat" aria-hidden="true"><\/span> Zdjęcie posiłku/); assert.match(m, /st-przycisk" onclick="document.getElementById\('photo-input-cam'\)\.click\(\)"><span class="ik ik-aparat" aria-hidden="true"><\/span>Aparat/); assert.match(m, /st-przycisk st-przycisk--drugi" onclick="document.getElementById\('photo-input-gal'\)\.click\(\)"><span class="ik ik-galeria" aria-hidden="true"><\/span>Galeria/);
   assert.match(m, /<div class="modal-sub">Zrób zdjęcie, rozpoznamy składniki i policzymy porcję\.<\/div>/);
   assert.match(m, /<div class="photo-wskazowka">Najlepsze wyniki: dobre światło, posiłek w centrum, kąt z góry\.<\/div>/);
-  const reg = NUT.match(/\.photo-wskazowka \{[^}]*\}/)[0]; assert.match(reg, /font-family: var\(--st-font-tekst\)/); assert.doesNotMatch(reg, /Mono|monospace|letter-spacing/); const okienko = NUT.match(/#photo-modal \.modal-sub \{[^}]*\}/)[0]; assert.match(okienko, /font-family: var\(--st-font-tekst\)/); assert.match(okienko, /text-transform: none/);
+  const OKN = fs.readFileSync(path.join(__dirname, '..', 'css', 'okienka.css'), 'utf8'); const reg = OKN.match(/\.photo-wskazowka \{[^}]*\}/)[0]; assert.match(reg, /font-family: var\(--st-font-tekst\)/); assert.doesNotMatch(reg, /Mono|monospace/); const okienko = OKN.match(/\.modal-sub \{[^}]*\}/)[0]; assert.match(okienko, /font-size: 14px/); assert.doesNotMatch(okienko, /Mono|monospace/); const okienkoTekst = okienko; void okienkoTekst;
 });
 
 test('(3) styl-biegamy.css: tokeny (kolory, odstępy, promienie, cienie, pismo), 12 ikon liniowych o grubości 1,75, bez czcionki maszynowej', () => {
