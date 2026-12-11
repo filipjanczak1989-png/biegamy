@@ -106,7 +106,7 @@ test('(4) „Ostatni trening” bez śladu trasy: napis „Bieżnia” przy bie�
   const blad = zTrasa({ pyt: { data: null, error: { message: 'TypeError: Failed to fetch' }, status: 0 } }); blad.B.start(); await blad.doKonca(); assert.equal(napis(blad), null, 'błąd sieci: nie wiemy, więc bez napisu');
   const zeSladem = zTrasa({ pyt: { data: { ksztalt: POPRAWNY }, error: null } }); zeSladem.B.start(); await zeSladem.doKonca(); assert.equal(napis(zeSladem), null, 'ślad jest: bez napisu');
   for (const km of [0, null]) { const s = zTrasa({ wpis: { external_source: null, external_id: null, distance_km: km, training_type: 'Wzmacniający' } }); s.B.start(); await s.doKonca(); assert.equal(napis(s), null, 'bez dystansu (siłowy): bez napisu, km=' + km); }
-  assert.match(MODUL, /dn-ost-brak\{margin:10px 0 0;color:#9d99a8;font:400 12px\/1\.35 'DM Sans',sans-serif\}/, 'szary, mały napis');
+  assert.match(MODUL, /dn-ost-brak\{margin:10px 0 0;color:var\(--st-tekst2\);font:400 12px\/1\.35 'DM Sans',sans-serif\}/, 'szary, mały napis');
   assert.match(MODUL, /select\("id,logged_at,training_type,distance_km,duration,pace,heart_rate,elevation_gain,feel,external_source,external_id,comment,card_bg_url,external_type"\)/, 'to samo zapytanie o wpisy, jedna kolumna więcej (external_type); żadnego nowego zapytania');
   const zTypem = zTrasa({ wpis: { external_source: null, external_id: null, external_type: 'Run' } }); zTypem.B.start(); await zTypem.doKonca(); assert.equal(napis(zTypem), 'Bez śladu trasy', 'zwykły bieg bez GPS to nie bieżnia');
 });

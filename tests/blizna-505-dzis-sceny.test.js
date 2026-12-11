@@ -95,7 +95,7 @@ test('(6) mapa trasy w „Ostatnim treningu”: domyślnie tylko niska linia (�
   const lin = /\.dn-ost-linia svg\{max-height:(\d+)px!important\}/.exec(MODUL); assert.ok(lin && Number(lin[1]) <= 160, 'podgląd linii niski: ' + (lin && lin[1]));
   assert.match(MODUL, /data-dn="ost-mapa">Pokaż mapę<\/button>/); assert.match(MODUL, /idPola: "dn-ost-mapa", wysokosc: 220/, 'pełna mapa dopiero w odpowiedzi na przycisk');
   assert.match(MODUL, /#dzis-nowy \.dn-baner\{position:relative;height:128px;margin:-12px -12px 10px;overflow:hidden;/); assert.match(MODUL, /#dzis-nowy \.dn-baner img\{display:block;width:100%;height:100%;object-fit:cover/);
-  assert.match(MODUL, /#dzis-nowy \.dn-baner::after\{content:\\"\\";position:absolute;[^"]*linear-gradient\(180deg,rgba\(15,15,19,0\) 45%,#0f0f13 100%\)/, 'gradient do koloru karty pod tekstem');
+  assert.match(MODUL, /#dzis-nowy \.dn-baner::after\{content:\\"\\";position:absolute;[^"]*linear-gradient\(180deg,rgba\(15,15,19,0\) 45%,var\(--st-karta\) 100%\)/, 'gradient do koloru karty pod tekstem');
 });
 
 test('(7) zakres: MODUL_V przeliczony (nowy skrót modułu w zawodnik.html i w artefakcie), zawodnik.html zmieniony tylko tą stałą, bez migracji i sw.js, bez UUID', () => {

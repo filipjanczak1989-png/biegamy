@@ -64,11 +64,11 @@ function staryRysunek(buckets, tryb, zakresMies) {
     const pokazEt = (buckets.length - 1 - i) % coKtora === 0;
     const h = Math.max(3, Math.round(110 * b.km / maxKm));
     const isBiezacy = i === buckets.length - 1 && b.km > 0;
-    const col = isBiezacy ? 'linear-gradient(180deg,#e8561e,#fb923c)' : 'rgba(232,86,30,0.45)';
+    const col = isBiezacy ? 'linear-gradient(180deg,var(--st-akcent),var(--st-akcent3))' : 'rgba(232,86,30,0.45)';
     return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;">'
-      + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Mono\',monospace;">' + (b.km || '') + '</div>'
+      + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Sans\',sans-serif;font-variant-numeric:tabular-nums;">' + (b.km || '') + '</div>'
       + '<div style="width:100%;max-width:26px;height:' + h + 'px;background:' + col + ';border-radius:4px 4px 0 0;transition:height 0.6s var(--ease-out);"></div>'
-      + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;white-space:nowrap;">' + (pokazEt ? b.lbl : '&nbsp;') + '</div></div>';
+      + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Sans\',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;">' + (pokazEt ? b.lbl : '&nbsp;') + '</div></div>';
   }).join('');
   const total = buckets.reduce((s, b) => s + b.km, 0);
   /* blizna-550: liczba okresów w podpisie ma odmianę (2 lata, 5 lat); wzorzec starego kodu zna tu tylko pełne okna 12 tygodni i 12 miesięcy */
@@ -113,7 +113,7 @@ test('(2) te same liczby co przed wydzieleniem: rysunek i suma równe wzorcowi s
   const b = pudlo(); K.rysuj(b, null, DANE, 'week');
   const k = kolumny(b.innerHTML);
   assert.equal(Math.max(...k.map((x) => x.h)), 110); assert.equal(k[3].h, 3, 'okres bez km: słupek 3 px zostaje');
-  assert.equal(k[11].kolor, 'linear-gradient(180deg,#e8561e,#fb923c)', 'wyróżniony bieżący okres, nie rekord'); assert.equal(k[5].kolor, 'rgba(232,86,30,0.45)');
+  assert.equal(k[11].kolor, 'linear-gradient(180deg,var(--st-akcent),var(--st-akcent3))', 'wyróżniony bieżący okres, nie rekord'); assert.equal(k[5].kolor, 'rgba(232,86,30,0.45)');
 });
 
 test('(3) dymek po dotknięciu: okres i km; drugie dotknięcie tego samego słupka i dotknięcie poza wykresem go chowa; słupek bez km też odpowiada', () => {

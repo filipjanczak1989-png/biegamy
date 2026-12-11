@@ -53,7 +53,7 @@ test('(4) wzornik.html: nielinkowany, noindex, bez skryptów i danych, wszystkie
   assert.doesNotMatch(WZ, /DM Mono|monospace/); assert.doesNotMatch(WZ, /\p{Extended_Pictographic}/u, 'bez emoji');
   const inne = fs.readdirSync(K).filter((f) => /\.(html|js|json|webmanifest)$/.test(f) && f !== 'wzornik.html');
   for (const f of inne) assert.ok(!czytaj(f).includes('wzornik.html'), f + ' linkuje do wzornika');
-  assert.doesNotMatch(czytaj('sw.js'), /wzornik|styl-biegamy/, 'sw.js bez zmian');
+  assert.doesNotMatch(czytaj('sw.js'), /wzornik/, 'sw.js bez wzornika (od blizna-594 precache ma css/styl-biegamy.css, bo zawodnik.html i kalendarz.html go wczytują)');
 });
 
 function hero() {

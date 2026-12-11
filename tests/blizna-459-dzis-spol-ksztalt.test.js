@@ -78,8 +78,8 @@ test('(5) wygląd: to samo pole co ilustracja (44 px, tło, zaokrąglenie), kres
   const css = (sel) => { const m = new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}').exec(MODUL); assert.ok(m, sel); return m[1]; };
   const ilu = css('#dzis-nowy img.dn-ilu'), tr = css('#dzis-nowy .dn-trasa'), lin = css('#dzis-nowy .dn-trasa polyline'), link = css('#dzis-nowy .dn-link');
   for (const k of ['width:44px', 'height:44px', 'border-radius:12px', 'flex:none']) { assert.ok(ilu.includes(k)); assert.ok(tr.includes(k), k); }
-  assert.equal(/background:(#[0-9a-f]+)/.exec(tr)[1], /background:(#[0-9a-f]+)/.exec(ilu)[1], 'to samo tło pola');
-  assert.equal(/stroke:(#[0-9a-f]+)/.exec(lin)[1], /color:(#[0-9a-f]+)/.exec(link)[1], 'akcent kafla (kolor linku „Wszystko ›”)');
+  assert.equal(/background:(#[0-9a-f]+|var\(--st-[a-z0-9]+\))/.exec(tr)[1], /background:(#[0-9a-f]+|var\(--st-[a-z0-9]+\))/.exec(ilu)[1], 'to samo tło pola');
+  assert.equal(/stroke:(#[0-9a-f]+|var\(--st-[a-z0-9]+\))/.exec(lin)[1], /color:(#[0-9a-f]+|var\(--st-[a-z0-9]+\))/.exec(link)[1], 'akcent kafla (kolor linku „Wszystko”)');
   assert.match(lin, /fill:none/); assert.match(lin, /vector-effect:non-scaling-stroke/); assert.match(lin, /stroke-linecap:round/);
 });
 

@@ -13,7 +13,7 @@
 //   - zwijanie Ulicy: ta sama kopia w telefonie co stary Dziś (bm_akcja_ukryta_<slug>_<konto>), zapytanie akcja_kafel_ukryj tylko po dotknięciu,
 //     aria-expanded, cel ≥ 44 px, imię tylko z bazy (akcja_licznik.imie przez BM_AKCJA.dopelniacz).
 //   - dopisek 16:40: wiersz „Twoje ostatnie treningi” otwiera szczegół treningu, powrót w to samo miejsce, zero nowych zapytań. Sprawdzone w kodzie:
-//     „Karta dnia ›” otwiera podgląd karty do udostępnienia (SHARECARD.otworz), a szczegół z wykresem, przewyższeniem i mapką to ekran dnia
+//     „Karta dnia” otwiera podgląd karty do udostępnienia (SHARECARD.otworz), a szczegół z wykresem, przewyższeniem i mapką to ekran dnia
 //     w kalendarzu (kalendarz.html?role=athlete&openDay=…), ten sam, który otwiera stary Dziś; wiersz linkuje tam.
 'use strict';
 const test = require('node:test');
@@ -126,16 +126,16 @@ test('(5) porównanie z zeszłym tygodniem (ten sam odcinek pn–dziś), szare s
   const t = P([], POPRZ.concat([log('2026-11-24T08:00:00+00:00', 'Spokojny', 6, '33:00')]), z);
   assert.deepEqual(Array.from(t.dni, (d) => d.kmPoprz), [0, 10, 0, 0, 0, 20, 0], 'wtorek i sobota tydzień temu (spacer się nie liczy, jak km tygodnia)');
   assert.equal(t.kmPoprz, 30);
-  assert.equal(por(t, z), '<p class="dn-ty-por w-dol"><span aria-hidden="true">▼</span> 4 km mniej niż w zeszłym tygodniu do czwartku</p>', 'pn–cz: 6 wobec 10; sobotnie 20 km jeszcze się nie liczy');
+  assert.equal(por(t, z), '<p class="dn-ty-por w-dol"><span aria-hidden="true"></span> 4 km mniej niż w zeszłym tygodniu do czwartku</p>', 'pn–cz: 6 wobec 10; sobotnie 20 km jeszcze się nie liczy');
   const nd = s.B.zakresTygodnia(Date.UTC(2026, 10, 29, 12));
-  assert.equal(por(P([], POPRZ.concat([log('2026-11-28T08:00:00+00:00', 'Spokojny', 36, '3:00:00')]), nd), nd), '<p class="dn-ty-por w-gore"><span aria-hidden="true">▲</span> 6 km więcej niż w zeszłym tygodniu</p>', 'w niedzielę cały tydzień, bez „do niedzieli”');
+  assert.equal(por(P([], POPRZ.concat([log('2026-11-28T08:00:00+00:00', 'Spokojny', 36, '3:00:00')]), nd), nd), '<p class="dn-ty-por w-gore"><span aria-hidden="true"></span> 6 km więcej niż w zeszłym tygodniu</p>', 'w niedzielę cały tydzień, bez „do niedzieli”');
   assert.equal(por(P([], [log('2026-11-17T08:00:00+00:00', 'Spokojny', 10, '55:00'), log('2026-11-24T08:00:00+00:00', 'Spokojny', 10.3, '55:00')], z), z), '<p class="dn-ty-por">Tyle samo co w zeszłym tygodniu do czwartku</p>');
   assert.equal(por(P([], [], z), z), '', 'oba puste: bez zdania');
   assert.doesNotMatch(por(t, z), /[−-]\d/, 'różnica bez minusa: słowo „mniej” mówi kierunek, strzałka tylko dla oka');
   const h = s.B.tydzienHtml(t, z);
   assert.match(h, /<div class="dn-sl"><div class="dn-sl-p"><i class="poprz" style="height:50%"><\/i><i class="zrob" style="height:30%"><\/i><\/div><b>6,0<\/b><span>wt<\/span><\/div>/, 'szary słupek pod pomarańczowym, ta sama skala (20 km = 100%)');
   assert.match(h, /sb bez biegu, tydzień temu 20,0 km/, 'czytnik słyszy też zeszły tydzień');
-  assert.match(MODUL, /#dzis-nowy \.dn-sl-p i\.poprz\{background:#2e2d35\}/);
+  assert.match(MODUL, /#dzis-nowy \.dn-sl-p i\.poprz\{background:var\(--st-linia2\)\}/);
   // seria: dni z rzędu z dowolnym wpisem, kończące się dziś albo wczoraj
   const seria = (iso) => P([], iso.map((d) => log(d + 'T08:00:00+00:00', 'Spacer', 2, '20:00')), z);
   assert.equal(seria(['2026-11-24', '2026-11-25', '2026-11-26']).seria, 3);
@@ -226,11 +226,11 @@ test('(9) zwinięty pasek: imię tylko z bazy i bezpieczne; bez imienia nazwa ul
   assert.equal(s.B.licznikUlicy({ suma_km: 120.4, cel_km: 1000 }).pTekst, '12%');
   assert.doesNotMatch(KOD, /Kilometry dla [A-ZŁŚŻ]/, 'w kodzie nie ma żadnego imienia');
   assert.match(MODUL, /#dzis-nowy \.dn-ul-zw\{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:calc\(100% \+ 24px\);min-height:56px;/, 'cały pasek to jeden cel dotyku ≥ 44 px');
-  assert.match(MODUL, /#dzis-nowy \.dn-link\{flex:none;display:inline-flex;align-items:center;min-height:44px;/, '„Zwiń” w nagłówku: ten sam cel co „Zobacz ulicę ›”');
-  assert.match(MODUL, /#dzis-nowy \.dn-ul-zw:focus-visible\{outline:2px solid #ff7a45;/);
+  assert.match(MODUL, /#dzis-nowy \.dn-link\{flex:none;display:inline-flex;align-items:center;min-height:44px;/, '„Zwiń” w nagłówku: ten sam cel co „Zobacz ulicę”');
+  assert.match(MODUL, /#dzis-nowy \.dn-ul-zw:focus-visible\{outline:2px solid var\(--st-akcent2\);/);
   assert.doesNotMatch(s.B.ulicaHtml({ suma_km: 1, cel_km: 10, nazwa: 'U' }, null, 'dla-fabianka.html#ulica-po', false, false, null), /ul-zwin/, 'przed poznaniem konta nie ma czego zapisać: bez „Zwiń”');
   s.B.start(); await s.doKonca();
-  assert.match(s.kafel('ulica').innerHTML, /<div class="dn-gora-p"><button type="button" class="dn-link" data-dn="ul-zwin" aria-expanded="true">Zwiń<\/button><a class="dn-link" href="[^"]+">Zobacz ulicę ›<\/a><\/div>/);
+  assert.match(s.kafel('ulica').innerHTML, /<div class="dn-gora-p"><button type="button" class="dn-link" data-dn="ul-zwin" aria-expanded="true">Zwiń<\/button><a class="dn-link" href="[^"]+">Zobacz ulicę<\/a><\/div>/);
   const rz = /  function ulicaZwin\(zwin\) \{[\s\S]*?\n  \}/.exec(KOD)[0];
   assert.equal((KOD.match(/\.rpc\("akcja_kafel_ukryj"/g) || []).length, 1); assert.ok(rz.includes('.rpc("akcja_kafel_ukryj"'), 'zapytanie tylko w ulicaZwin');
   assert.deepEqual([...KOD.matchAll(/ulicaZwin\((true|false)\)/g)].map((m) => m[1]), ['true', 'false'], 'ulicaZwin woła tylko dotknięcie „Zwiń”/„Rozwiń”');
@@ -238,8 +238,8 @@ test('(9) zwinięty pasek: imię tylko z bazy i bezpieczne; bez imienia nazwa ul
 });
 
 test('(10) ramka A wokół sceny Ulicy i Społeczność bez łamania imienia', () => {
-  assert.match(MODUL, /"#dzis-nowy \.dn-ul-scena\{position:relative;height:200px;margin:-8px -8px 14px;overflow:hidden;border-radius:12px;background:#1b2130;box-shadow:0 0 0 3px #0f0f13,0 0 0 4\.5px #f5f3ef\}"/, 'kremowa linia 1,5 px w 3 px od sceny');
-  assert.match(MODUL, /#dzis-nowy \.dn-ul-zw-o\{[^}]*box-shadow:0 0 0 2px #0f0f13,0 0 0 3\.5px #f5f3ef\}/, 'okienko zwiniętego paska w tej samej ramce');
+  assert.match(MODUL, /"#dzis-nowy \.dn-ul-scena\{position:relative;height:200px;margin:-8px -8px 14px;overflow:hidden;border-radius:12px;background:var\(--st-karta2\);box-shadow:0 0 0 3px var\(--st-karta\),0 0 0 4\.5px var\(--st-tekst\)\}"/, 'kremowa linia 1,5 px w 3 px od sceny');
+  assert.match(MODUL, /#dzis-nowy \.dn-ul-zw-o\{[^}]*box-shadow:0 0 0 2px var\(--st-karta\),0 0 0 3\.5px var\(--st-tekst\)\}/, 'okienko zwiniętego paska w tej samej ramce');
   assert.match(MODUL, /#dzis-nowy \.dn-sp-g\{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0\}/, 'imię i rodzaj w jednej linii');
   assert.match(MODUL, /#dzis-nowy \.dn-sp-g>b\{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}#dzis-nowy \.dn-sp-g>b:not\(:last-child\)\{max-width:60%\}/, 'imię ucina się wielokropkiem zamiast łamać; 60% tylko obok rodzaju (wiersz „4 osoby biegały” ma pełną szerokość)');
   assert.match(MODUL, /#dzis-nowy \.dn-sp-rodzaj\{display:block;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;/);
@@ -259,7 +259,7 @@ test('(11) lista „Twoje ostatnie treningi”: cały wiersz to link do ekranu d
   assert.equal(s.B.listaHtml([{ id: 'z', training_type: 'Spokojny', logged_at: 'zła data', distance_km: 5 }]).includes('<a '), false, 'bez daty zwykły wiersz, bez martwego linku');
   assert.doesNotMatch(s.B.listaHtml([{ id: 'x"><b', training_type: '<img src=x>', logged_at: wpisy[1].logged_at, distance_km: 5 }]), /<img src=x>|data-log="x"><b/);
   assert.match(MODUL, /#dzis-nowy \.dn-w-a\{display:flex;align-items:center;gap:12px;min-height:64px;/); assert.match(MODUL, /#dzis-nowy \.dn-wiersz-link:first-child \.dn-w-a\{padding-top:0;min-height:54px\}/, 'najniższy wiersz ≥ 44 px');
-  assert.match(MODUL, /#dzis-nowy \.dn-w-a:focus-visible\{outline:2px solid #ff7a45;/);
+  assert.match(MODUL, /#dzis-nowy \.dn-w-a:focus-visible\{outline:2px solid var\(--st-akcent2\);/);
   const bez = strona({ wpisy }); bez.B.start(); await bez.doKonca();
   assert.deepEqual(s.zapytania.map((x) => x.nazwa).sort(), bez.zapytania.map((x) => x.nazwa).sort());
   assert.ok(s.zapytania.every((x) => ['athletes', 'rpc akcja_licznik', 'rpc akcja_moj_wklad', 'rpc spolecznosc_dzis', 'trainings', 'training_logs', 'training_logs tydzien', 'messages'].includes(x.nazwa)), 'żadnego nowego zapytania: ' + s.zapytania.map((x) => x.nazwa));

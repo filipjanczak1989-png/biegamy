@@ -2,7 +2,7 @@
 //
 // „W tym tygodniu jeszcze bez treningu.” i „Słupki pojawią się po pierwszym treningu.” widziało i konto z trenerem,
 // i konto bez trenera. Dla konta bez trenera pusty tydzień (a zwłaszcza pierwszy tydzień konta) to najlepszy moment,
-// żeby zaproponować generator planów. Decyzja Filipa 26.11: link „Ułóż plan ›” w pustym kaflu tygodnia i w pierwszym
+// żeby zaproponować generator planów. Decyzja Filipa 26.11: link „Ułóż plan” w pustym kaflu tygodnia i w pierwszym
 // tygodniu konta, TYLKO dla konta bez trenera i bez planu z generatora, tą samą regułą z js/plan-pusty.mjs,
 // która steruje kaflem treningu (blizna-388). Konto z trenerem nigdy go nie widzi.
 'use strict';
@@ -14,14 +14,14 @@ const BEZ_TRENERA = Object.assign({}, PROFIL, { coach_id: null });
 const plan = (id, date, type, zrodlo, km) => ({ id, date, type, distance_km: km === undefined ? 8 : km, duration_min: null, pace: null, description: 'opis ' + id, status: 'planned', plan_source: zrodlo || null, coach_id: zrodlo === 'coach' ? 'c-9' : null });
 const log = (iso, typ, km, czas) => ({ logged_at: iso, training_type: typ, distance_km: km, duration: czas });
 const STARY = [wpis('dawny', 30 * 24, { feel: 'good' })];
-const LINK = '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›</button>';
+const LINK = '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan</button>';
 const kafel = async (o) => { const s = strona(o); s.B.start(); await s.doKonca(); return s; };
 
-test('(1) konto bez trenera, pusty tydzień bez planu: pod zdaniem link „Ułóż plan ›”, który otwiera stare okno generatora', async () => {
+test('(1) konto bez trenera, pusty tydzień bez planu: pod zdaniem link „Ułóż plan”, który otwiera stare okno generatora', async () => {
   const s = await kafel({ profil: BEZ_TRENERA, trening: [], wpisy: STARY, wpisyTyg: [] }), h = s.kafel('tydzien').innerHTML;
   assert.ok(h.endsWith('<div class="dn-sl"><span>nd</span></div></div>' + LINK), h.slice(-160)); assert.match(h, /<p class="dn-tekst">W tym tygodniu jeszcze bez treningu\.<\/p>/);   // od blizna-439 zdanie przy ilustracji, link pod nazwami dni
   s.dotknij('generator'); assert.deepEqual(s.stare, ['openGenModal'], 'ta sama droga co „Ułóż plan” w kaflu treningu i w starym Dziś');
-  assert.match(MODUL, /#dzis-nowy \.dn-wlink\{display:inline-flex;align-items:center;min-height:44px;[^}]*color:#ff7a45;/, 'link pomarańczowy (to akcja), cel dotyku 44 px');
+  assert.match(MODUL, /#dzis-nowy \.dn-wlink\{display:inline-flex;align-items:center;min-height:44px;[^}]*color:var\(--st-akcent2\);/, 'link pomarańczowy (to akcja), cel dotyku 44 px');
 });
 
 test('(2) pierwszy tydzień konta bez trenera: zdanie z makiety i ten sam link', async () => {
@@ -70,7 +70,7 @@ test('(5) gdy nie wiadomo, nie obiecujemy: bez reguły i bez okna generatora lin
 test('(6) jedna reguła dla obu miejsc: kafel tygodnia pyta tę samą funkcję co kafel treningu', () => {
   const kod = MODUL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   assert.match(kod, /function generatorWTygodniu\(\) \{ return stanPlanuDla\(true\) === "generator" && typeof w\.openGenModal === "function"; \}/);
-  assert.match(kod, /\(generator && !t\.zaplanowane \? '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›<\/button>' : ""\)/, 'tylko w pustym stanie i tylko gdy w tygodniu nie ma żadnego planu');
+  assert.match(kod, /\(generator && !t\.zaplanowane \? '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan<\/button>' : ""\)/, 'tylko w pustym stanie i tylko gdy w tygodniu nie ma żadnego planu');
   assert.equal((kod.match(/R\.stanPlanu\(/g) || []).length, 1, 'reguła wołana w jednym miejscu modułu');
   assert.equal(strona().B.tydzienHtml.length, 4);
 });

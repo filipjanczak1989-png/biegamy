@@ -77,6 +77,7 @@ const PRECACHE_URLS = [
      Zgodność sumy pilnuje `tools/bramka-cdn.js`. */
   '/vendor/supabase-js-2.112.4.min.js',
   '/theme.css',
+  '/css/styl-biegamy.css',
   '/manifest.json',
   '/offline.html',
   '/assets/ui/pustki/pustka-offline.webp',
@@ -130,6 +131,7 @@ const PRECACHE_KRYTYCZNE = [
   '/sb.js',
   '/vendor/supabase-js-2.112.4.min.js',
   '/theme.css',
+  '/css/styl-biegamy.css',
   '/js/dzis-offline.js'
 ];
 

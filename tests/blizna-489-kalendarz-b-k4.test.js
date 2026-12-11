@@ -80,7 +80,7 @@ test('(2) podsumowanie w karcie „Ten tydzień”: te same liczby co dawny pase
   const bezPlanu = tydzien({ dzis: '2026-12-02', logi: lg }); assert.match(bezPlanu.html, /<small>treningi<\/small><b>2<\/b>/, 'bez planu: liczba treningów');
   const szk = tydzien({ dzis: '2026-12-02', gotowe: false }).html;
   assert.match(szk, /<div class="kal-tp-sum" aria-hidden="true"><span><small>dystans<\/small><b><\/b><\/span><span><small>czas<\/small><b><\/b><\/span><span><small>treningi<\/small><b><\/b><\/span><span><small>obciążenie<\/small><b><\/b><\/span><\/div><\/div><div class="kal-lista">/, 'szkielet: te same miejsca, puste (bez skoku)');
-  for (const r of ['html.kal-b #mobile-view .kal-tp{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}', 'html.kal-b #mobile-view .kal-tp-sum{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid #232329}'])
+  for (const r of ['html.kal-b #mobile-view .kal-tp{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}', 'html.kal-b #mobile-view .kal-tp-sum{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid var(--st-karta2)}'])
     assert.ok(K4.includes(r), r);
   assert.match(K4, /\.kal-tp-sum b\{display:block;min-height:17px;/,'wartość ma stałą wysokość, także pusta w szkielecie');
   const px = [...K4.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1])); assert.ok(px.length >= 2 && px.every((x) => x >= 12), 'napisy ≥ 12 px: ' + px.join(','));

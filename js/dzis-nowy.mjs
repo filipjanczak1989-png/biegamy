@@ -176,199 +176,203 @@
      stanu 96 → 64, tło karty 132 → 104, pas „Ostatniego treningu” 72 → 56. Chip „← Trener” zostaje 10 px od góry ramki: 128 − 10 − 60 − 48 = 10.
      Ogonki Ś/Ć: pole powitania na kadrze miało 1,0 em (34 px) i overflow:hidden (wielokropek), więc sięgało 800/1000 em nad linię pisma, a akcent
      Bebas Neue 862/1000 em — górne ok. 2 px akcentu znikało. Teraz 40 px z marginesami −1 / −3 px: linia pisma i wysokość kolumny bez zmian. */
-  var CSS = "#dzis-nowy{padding:4px 16px 8px;color:#f5f3ef;font-family:'DM Sans',system-ui,sans-serif}" +
+  var CSS = "#dzis-nowy{padding:4px 16px 8px;color:var(--st-tekst);font-family:'DM Sans',system-ui,sans-serif}" +
     "#dzis-nowy .dn-naglowek{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 10px}#dzis-nowy .dn-naglowek > div:first-child{min-width:0}" +
     "#dzis-nowy .dn-rzad{display:flex;align-items:center;gap:8px;margin:0 0 8px}#dzis-nowy .dn-rzad .dn-zapytaj{flex:1;width:auto;min-width:0;margin:0}" +
-    "#dzis-nowy .dn-awatar{flex:none;overflow:hidden;color:#f5f3ef;font:600 15px/1 'DM Sans',sans-serif;letter-spacing:.02em}#dzis-nowy .dn-awatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}" +
-    "#dzis-nowy .dn-trener{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:0 16px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f5f3ef;font:500 12px/1 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:border-color .15s}" +
-    "#dzis-nowy{position:relative}#dzis-nowy .dn-menu{position:absolute;right:16px;z-index:50;min-width:220px;max-width:calc(100% - 32px);margin-top:-6px;padding:8px;border-radius:16px;border:1px solid #2a2a30;background:#16161b;box-shadow:0 16px 40px rgba(0,0,0,.7)}" +
-    "#dzis-nowy .dn-menu-kto{padding:8px 12px 10px;margin:0 0 6px;border-bottom:1px solid #2a2a30;color:#8f8c97;font:500 12px/1.3 'DM Mono',monospace;overflow-wrap:anywhere}" +
-    "#dzis-nowy .dn-menu button,#dzis-nowy .dn-menu a{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:#f5f3ef;font:500 14px/1.2 'DM Sans',sans-serif;text-align:left;text-decoration:none;cursor:pointer}" +
-    "#dzis-nowy .dn-menu a.dn-menu-cichy{color:#bcb8b2}#dzis-nowy .dn-menu button.dn-menu-wyloguj{color:#ff6b5e}" +
+    "#dzis-nowy .dn-awatar{flex:none;overflow:hidden;color:var(--st-tekst);font:600 15px/1 'DM Sans',sans-serif;letter-spacing:.02em}#dzis-nowy .dn-awatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}" +
+    "#dzis-nowy .dn-trener{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:0 16px;border-radius:24px;border:1px solid var(--st-linia);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--st-tekst);font:500 12px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:border-color .15s}" +
+    "#dzis-nowy{position:relative}#dzis-nowy .dn-menu{position:absolute;right:16px;z-index:50;min-width:220px;max-width:calc(100% - 32px);margin-top:-6px;padding:8px;border-radius:16px;border:1px solid var(--st-linia2);background:var(--st-karta);box-shadow:0 16px 40px rgba(0,0,0,.7)}" +
+    "#dzis-nowy .dn-menu-kto{padding:8px 12px 10px;margin:0 0 6px;border-bottom:1px solid var(--st-linia2);color:var(--st-tekst2);font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}" +
+    "#dzis-nowy .dn-menu button,#dzis-nowy .dn-menu a{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--st-tekst);font:500 14px/1.2 'DM Sans',sans-serif;text-align:left;text-decoration:none;cursor:pointer}" +
+    "#dzis-nowy .dn-menu a.dn-menu-cichy{color:var(--st-tekst2)}#dzis-nowy .dn-menu button.dn-menu-wyloguj{color:var(--st-blad)}" +
     "#dzis-nowy .dn-zegarek{display:flex;align-items:center}" +
-    "#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge{width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f5f3ef;opacity:1;transition:border-color .15s}" +
-    "#dzis-nowy .dn-zegarek .wc-icon{width:22px;height:22px;stroke:#f5f3ef;stroke-width:1.75}#dzis-nowy .dn-zegarek .wc-badge-warn .wc-icon{stroke:#e8b840}#dzis-nowy .dn-zegarek .wc-refresh{color:#f5f3ef;opacity:.8}" +
-    "#dzis-nowy .dn-akcje .dn-okr:active,#dzis-nowy .dn-akcje .dn-okr:focus-visible,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-zegarek .wc-badge:focus-visible,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-trener:focus-visible{border-color:#ff7a45}" +
-    "@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge,#dzis-nowy .dn-trener{background:#17161b}}" +
+    "#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge{width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:1px solid var(--st-linia);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--st-tekst);opacity:1;transition:border-color .15s}" +
+    "#dzis-nowy .dn-zegarek .wc-icon{width:22px;height:22px;stroke:var(--st-tekst);stroke-width:1.75}#dzis-nowy .dn-zegarek .wc-badge-warn .wc-icon{stroke:var(--st-uwaga)}#dzis-nowy .dn-zegarek .wc-refresh{color:var(--st-tekst);opacity:.8}" +
+    "#dzis-nowy .dn-akcje .dn-okr:active,#dzis-nowy .dn-akcje .dn-okr:focus-visible,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-zegarek .wc-badge:focus-visible,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-trener:focus-visible{border-color:var(--st-akcent2)}" +
+    "@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge,#dzis-nowy .dn-trener{background:var(--st-karta)}}" +
     "#dzis-nowy .dn-zd{margin:0 0 12px;overflow:hidden}#dzis-nowy .dn-zd .wc-pasek{margin:0!important}" +
     "#dzis-nowy .dn-zd.dn-zd-wjazd{animation:dn-zd-wjazd .24s ease-out}@keyframes dn-zd-wjazd{from{max-height:0;margin-bottom:0;opacity:0}to{max-height:140px;margin-bottom:12px;opacity:1}}" +
-    "#dzis-nowy .dn-moment{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border-radius:16px;border:1px solid rgba(255,122,69,.55);background:rgba(196,74,19,.14);color:#f5f3ef;font:600 15px/1.25 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
-    "#dzis-nowy .dn-moment svg{flex:none;stroke:#ff7a45}#dzis-nowy .dn-moment span{flex:1;min-width:0}#dzis-nowy .dn-moment small{display:block;margin-top:2px;color:#bcb8b2;font:400 13px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-moment{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border-radius:16px;border:1px solid rgba(var(--st-akcent-rgb),.55);background:rgba(var(--st-akcent-rgb),.14);color:var(--st-tekst);font:600 15px/1.25 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
+    "#dzis-nowy .dn-moment svg{flex:none;stroke:var(--st-akcent2)}#dzis-nowy .dn-moment span{flex:1;min-width:0}#dzis-nowy .dn-moment small{display:block;margin-top:2px;color:var(--st-tekst2);font:400 13px/1.3 'DM Sans',sans-serif}" +
     /* pasek akcji (D-B paczka 5): cienki (44 px, cały jest celem dotyku), okienko z koparką w ramce A, postęp ulicy kreską 3 px przy dolnej krawędzi */
-    "#dzis-nowy .dn-ap{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 14px 8px 8px;box-sizing:border-box;border:1px solid #2a2a30;border-radius:14px;background:#16161b;color:#f5f3ef;font:400 13px/1.3 'DM Sans',sans-serif;text-align:left;cursor:pointer;overflow:hidden}" +
-    "#dzis-nowy .dn-ap-o{flex:none;display:block;width:40px;height:28px;overflow:hidden;border-radius:8px;background:#c9c8dd;box-shadow:0 0 0 1.5px #0f0f13,0 0 0 2.5px #f5f3ef}#dzis-nowy .dn-ap-o img{display:block;width:34px;height:24px;margin:2px auto 0;object-fit:contain}" +
-    "#dzis-nowy .dn-ap-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#bcb8b2}#dzis-nowy .dn-ap-t b{color:#f5f3ef;font-weight:600}" +
-    "#dzis-nowy .dn-ap>i{flex:none;font-style:normal;color:#ff7a45;font-size:18px;line-height:1}#dzis-nowy .dn-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:#2a2a30}#dzis-nowy .dn-ap-p i{display:block;height:100%;background:#e8561e}" +
-    "#dzis-nowy .dn-ap:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}#dzis-nowy .dn-ap:active{transform:scale(.99)}#dzis-nowy .dn-kafel[data-kafel=ulica]{scroll-margin-top:12px}#dzis-nowy .dn-kafel[data-kafel=ulica]:focus{outline:none}" +
-    "#dzis-nowy .dn-moment i{flex:none;font-style:normal;color:#ff7a45;font-size:20px;line-height:1}#dzis-nowy .dn-moment:active{transform:scale(.99)}" +
-    "#dzis-nowy .dn-naglowek.dn-kadr{position:relative;box-sizing:border-box;height:128px;margin:0 -16px 8px;padding:0 16px 10px;align-items:flex-end;overflow:hidden;border-radius:0 0 20px 20px;background-color:#1a1d22}" +
-    "#dzis-nowy .dn-kadr > div{position:relative;z-index:1;min-width:0}#dzis-nowy .dn-kadr .dn-data{color:#f5f3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-data-m{letter-spacing:.06em}#dzis-nowy .dn-kadr .dn-data-s{letter-spacing:.02em}" +
+    "#dzis-nowy .dn-ap{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 14px 8px 8px;box-sizing:border-box;border:1px solid var(--st-linia2);border-radius:14px;background:var(--st-karta);color:var(--st-tekst);font:400 13px/1.3 'DM Sans',sans-serif;text-align:left;cursor:pointer;overflow:hidden}" +
+    "#dzis-nowy .dn-ap-o{flex:none;display:block;width:40px;height:28px;overflow:hidden;border-radius:8px;background:#c9c8dd;box-shadow:0 0 0 1.5px var(--st-karta),0 0 0 2.5px var(--st-tekst)}#dzis-nowy .dn-ap-o img{display:block;width:34px;height:24px;margin:2px auto 0;object-fit:contain}" +
+    "#dzis-nowy .dn-ap-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--st-tekst2)}#dzis-nowy .dn-ap-t b{color:var(--st-tekst);font-weight:600}" +
+    "#dzis-nowy .dn-ap>i{flex:none;font-style:normal;color:var(--st-akcent2);font-size:18px;line-height:1}#dzis-nowy .dn-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--st-linia2)}#dzis-nowy .dn-ap-p i{display:block;height:100%;background:var(--st-akcent)}" +
+    "#dzis-nowy .dn-ap:focus-visible{outline:2px solid var(--st-akcent2);outline-offset:2px}#dzis-nowy .dn-ap:active{transform:scale(.99)}#dzis-nowy .dn-kafel[data-kafel=ulica]{scroll-margin-top:12px}#dzis-nowy .dn-kafel[data-kafel=ulica]:focus{outline:none}" +
+    "#dzis-nowy .dn-moment i{flex:none;font-style:normal;color:var(--st-akcent2);font-size:20px;line-height:1}#dzis-nowy .dn-moment:active{transform:scale(.99)}" +
+    "#dzis-nowy .dn-naglowek.dn-kadr{position:relative;box-sizing:border-box;height:128px;margin:0 -16px 8px;padding:0 16px 10px;align-items:flex-end;overflow:hidden;border-radius:0 0 20px 20px;background-color:var(--st-karta2)}" +
+    "#dzis-nowy .dn-kadr > div{position:relative;z-index:1;min-width:0}#dzis-nowy .dn-kadr .dn-data{color:var(--st-tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-data-m{letter-spacing:.06em}#dzis-nowy .dn-kadr .dn-data-s{letter-spacing:.02em}" +
     "@media (max-width:359px){#dzis-nowy .dn-kadr .dn-data{font-size:10px;letter-spacing:.02em}}" +
     "#dzis-nowy .dn-kadr .dn-powitanie{line-height:40px;margin:-1px 0 -3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-pow-m{font-size:28px}#dzis-nowy .dn-kadr .dn-pow-s{font-size:24px}" +
     "#dzis-nowy .dn-kadr .dn-trener{position:absolute;left:0;bottom:60px;margin:0;white-space:nowrap}" +
     "#dzis-nowy .dn-kadr-o{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity .2s ease-out}#dzis-nowy .dn-kadr-o.jest{opacity:1}" +
     "#dzis-nowy .dn-kadr-g{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,rgba(6,6,8,.06) 0%,rgba(6,6,8,.2) 42%,rgba(6,6,8,.76) 64%,rgba(6,6,8,.9) 100%)}" +
-    "@media (min-width:900px){html.dzis-gotowy.dzis-na-dzis #dn-tlo.jest{display:block;position:fixed;top:-80px;right:-80px;bottom:-80px;left:-80px;z-index:-1;background-color:#000;background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(40px) brightness(.35);pointer-events:none;animation:dn-tlo-wejscie .6s ease-out}" +
+    "@media (min-width:900px){html.dzis-gotowy.dzis-na-dzis #dn-tlo.jest{display:block;position:fixed;top:-80px;right:-80px;bottom:-80px;left:-80px;z-index:-1;background-color:var(--st-tlo);background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(40px) brightness(.35);pointer-events:none;animation:dn-tlo-wejscie .6s ease-out}" +
     "html.dzis-gotowy.dzis-na-dzis #dn-tlo.jest::after{content:'';position:absolute;top:80px;right:80px;bottom:80px;left:80px;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(0,0,0,.85) 100%)}" +
     "html.dzis-gotowy.dzis-na-dzis body{box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 64px rgba(0,0,0,.65)}}@keyframes dn-tlo-wejscie{from{opacity:0}to{opacity:1}}" +
     "@media (prefers-reduced-motion:reduce){html.dzis-gotowy.dzis-na-dzis #dn-tlo.jest{animation:none}}@media (prefers-reduced-transparency:reduce){html.dzis-gotowy.dzis-na-dzis #dn-tlo.jest{display:none!important}}" +
-    "#dzis-nowy .dn-data{font:500 12px/1.4 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#bcb8b2}" +
+    "#dzis-nowy .dn-data{font:500 12px/1.4 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.14em;text-transform:uppercase;color:var(--st-tekst2)}" +
     /* PASEK TYGODNIA (blizna-475, 2.12.2026, „zwarty”): zamiast linii „Ten tydzień: …” pod nagłówkiem przycisk 52 px: etykieta, km z planem i 7 słupków
        dni (plan kreską, zrobione akcentem, dziś akcentem pod słupkiem); pełne zdanie z dawnej linii zostaje dla czytnika ekranu (.dn-ukryte); dotknięcie
        = kafel „Ten tydzień”. Na 360×640 pasek stoi zawsze na pierwszym ekranie (zmierzone: 140–192 px przy menu od 551 px). */
-    "#dzis-nowy .dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;padding:4px 12px;border:1px solid #232329;border-radius:14px;background:#0f0f13;color:#f5f3ef;font:inherit;text-align:left;cursor:pointer}#dzis-nowy .dn-tp:disabled{cursor:default}#dzis-nowy .dn-tp:active:not(:disabled){transform:scale(.99)}#dzis-nowy .dn-tp:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}" +
-    "#dzis-nowy .dn-tp-l{flex:none;min-width:0}#dzis-nowy .dn-tp-e{display:block;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8f8c97}#dzis-nowy .dn-tp-km{display:flex;align-items:baseline;gap:4px;min-height:26px;white-space:nowrap;color:#bcb8b2;font:500 13px/1.2 'DM Sans',sans-serif}#dzis-nowy .dn-tp-km b{font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:#f5f3ef}" +
-    "#dzis-nowy .dn-tp-sl{flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end}#dzis-nowy .dn-tp-d{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}#dzis-nowy .dn-tp-p{position:relative;display:block;width:100%;max-width:16px;height:24px}#dzis-nowy .dn-tp-p i{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;border-radius:4px 4px 1px 1px}#dzis-nowy .dn-tp-p i.plan{border:1.5px dashed #77726b}#dzis-nowy .dn-tp-p i.zrob{background:#ff7a45}#dzis-nowy .dn-tp-dz{font:500 12px/1.1 'DM Mono',monospace;text-transform:uppercase;color:#a09b95}#dzis-nowy .dn-tp-d.dzis .dn-tp-dz{color:#ff7a45}" +
+    "#dzis-nowy .dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;padding:4px 12px;border:1px solid var(--st-karta2);border-radius:14px;background:var(--st-karta);color:var(--st-tekst);font:inherit;text-align:left;cursor:pointer}#dzis-nowy .dn-tp:disabled{cursor:default}#dzis-nowy .dn-tp:active:not(:disabled){transform:scale(.99)}#dzis-nowy .dn-tp:focus-visible{outline:2px solid var(--st-akcent2);outline-offset:2px}" +
+    "#dzis-nowy .dn-tp-l{flex:none;min-width:0}#dzis-nowy .dn-tp-e{display:block;font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.14em;text-transform:uppercase;color:var(--st-tekst2)}#dzis-nowy .dn-tp-km{display:flex;align-items:baseline;gap:4px;min-height:26px;white-space:nowrap;color:var(--st-tekst2);font:500 13px/1.2 'DM Sans',sans-serif}#dzis-nowy .dn-tp-km b{font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:var(--st-tekst)}" +
+    "#dzis-nowy .dn-tp-sl{flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end}#dzis-nowy .dn-tp-d{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}#dzis-nowy .dn-tp-p{position:relative;display:block;width:100%;max-width:16px;height:24px}#dzis-nowy .dn-tp-p i{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;border-radius:4px 4px 1px 1px}#dzis-nowy .dn-tp-p i.plan{border:1.5px dashed var(--st-tekst2)}#dzis-nowy .dn-tp-p i.zrob{background:var(--st-akcent2)}#dzis-nowy .dn-tp-dz{font:500 12px/1.1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;text-transform:uppercase;color:var(--st-tekst2)}#dzis-nowy .dn-tp-d.dzis .dn-tp-dz{color:var(--st-akcent2)}" +
     /* ZWARTA KARTA (blizna-475): ikona rodzaju 64 px obok rodzaju i celu (zamiast ikony 44 px nad nimi i sceny w tle), „· od trenera” w wierszu etykiety,
        ciche przyciski obok siebie (pojedynczy na całą szerokość). Opisu ani wiadomości od trenera NIE skracamy (decyzja Filipa 2.12): dłuższa treść może
        zepchnąć ciche przyciski pod menu, pasek tygodnia zostaje widoczny. */
     "#dzis-nowy [data-kafel=trening] .dn-plan{display:grid;grid-template-columns:64px auto 1fr;column-gap:12px;row-gap:6px;align-items:center;margin:0 0 6px}#dzis-nowy [data-kafel=trening] .dn-plan-g{display:contents}#dzis-nowy [data-kafel=trening] .dn-plan img.dn-ilu{grid-column:1;grid-row:1/span 2;width:64px;height:64px}#dzis-nowy [data-kafel=trening] .dn-plan .dn-typ{grid-column:2;grid-row:1;justify-self:start}#dzis-nowy [data-kafel=trening] .dn-plan .dn-zrobione{grid-column:3;grid-row:1;justify-self:start}#dzis-nowy [data-kafel=trening] .dn-plan .dn-cel{grid-column:2/-1;grid-row:2}" +
-    "#dzis-nowy .dn-kto-obok{font:500 13px/1.3 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:#bcb8b2}" +
-    "#dzis-nowy .dn-powitanie{margin:2px 0 0;font:400 34px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#f5f3ef;overflow-wrap:anywhere}" +
+    "#dzis-nowy .dn-kto-obok{font:500 13px/1.3 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:var(--st-tekst2)}" +
+    "#dzis-nowy .dn-powitanie{margin:2px 0 0;font:400 34px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--st-tekst);overflow-wrap:anywhere}" +
     "#dzis-nowy .dn-akcje{display:flex;align-items:center;gap:8px;flex:none}" +
-    "#dzis-nowy .dn-okr{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid #2a2a30;background:#0f0f13;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}" +
+    "#dzis-nowy .dn-okr{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid var(--st-linia2);background:var(--st-karta);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}" +
     "#dzis-nowy .dn-zegarek .wc-badge:hover{transform:none;box-shadow:none}" +
     "#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active{transform:scale(.96)}" +
-    "#dzis-nowy .dn-zapytaj{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 16px 0 14px;border-radius:24px;text-align:left;border:1px solid #2a2a30;background:#0f0f13;color:#f5f3ef;font:600 14px/1 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}" +
-    "#dzis-nowy .dn-zapytaj svg{flex:none;stroke:#bcb8b2}" +
-    "#dzis-nowy .dn-licznik{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c44a13;color:#fff;font:700 12px/20px 'DM Sans',sans-serif;text-align:center}" +
+    "#dzis-nowy .dn-zapytaj{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 16px 0 14px;border-radius:24px;text-align:left;border:1px solid var(--st-linia2);background:var(--st-karta);color:var(--st-tekst);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}" +
+    "#dzis-nowy .dn-zapytaj svg{flex:none;stroke:var(--st-tekst2)}" +
+    "#dzis-nowy .dn-licznik{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--st-akcent);color:var(--st-tekst);font:700 12px/20px 'DM Sans',sans-serif;text-align:center}" +
     "#dzis-nowy .dn-licznik[hidden]{display:none}" +
     "#dzis-nowy .dn-kafle{display:flex;flex-direction:column;gap:8px}" +
-    "#dzis-nowy .dn-kafel{background:#0f0f13;border:1px solid #232329;border-radius:18px;padding:12px}" +
-    "#dzis-nowy .dn-etykieta{font:500 12px/1.4 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#8f8c97;margin:0 0 8px}" +
-    "#dzis-nowy .dn-szkielet{display:block;height:14px;border-radius:7px;background:#1b1b21;margin:0 0 10px}" +
+    "#dzis-nowy .dn-kafel{background:var(--st-karta);border:1px solid var(--st-karta2);border-radius:18px;padding:12px}" +
+    "#dzis-nowy .dn-etykieta{font:500 12px/1.4 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.16em;text-transform:uppercase;color:var(--st-tekst2);margin:0 0 8px}" +
+    "#dzis-nowy .dn-szkielet{display:block;height:14px;border-radius:7px;background:var(--st-karta2);margin:0 0 10px}" +
     "#dzis-nowy .dn-szkielet.k{width:55%}#dzis-nowy .dn-szkielet.w{height:44px;margin:14px 0 0}" +
     "#dzis-nowy .dn-skroty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;padding:2px 0}" +
     "#dzis-nowy .dn-skrot{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;background:none;border:0;padding:2px 0;" +
-    "color:#c8c5cf;font:500 12px/1.2 'DM Sans',sans-serif;text-decoration:none;cursor:pointer}" +
-    "#dzis-nowy .dn-skrot .dn-krazek{position:relative;overflow:hidden;width:68px;height:68px;box-sizing:border-box;border-radius:20px;background:#0f0f13;border:1px solid rgba(255,255,255,.08);display:block;transition:border-color .15s}" +
+    "color:var(--st-tekst2);font:500 12px/1.2 'DM Sans',sans-serif;text-decoration:none;cursor:pointer}" +
+    "#dzis-nowy .dn-skrot .dn-krazek{position:relative;overflow:hidden;width:68px;height:68px;box-sizing:border-box;border-radius:20px;background:var(--st-karta);border:1px solid var(--st-linia);display:block;transition:border-color .15s}" +
     "#dzis-nowy .dn-skrot .dn-krazek img{display:block;width:100%;height:100%;object-fit:cover}" +
-    "#dzis-nowy .dn-skrot:active .dn-krazek,#dzis-nowy .dn-skrot:focus-visible .dn-krazek{border-color:#ff7a45}#dzis-nowy .dn-svg{display:block;width:24px;height:24px;flex:none}" +
+    "#dzis-nowy .dn-skrot:active .dn-krazek,#dzis-nowy .dn-skrot:focus-visible .dn-krazek{border-color:var(--st-akcent2)}#dzis-nowy .dn-svg{display:block;width:24px;height:24px;flex:none}" +
     "#dzis-nowy [hidden]{display:none!important}" +
     "#dzis-nowy .dn-gora{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 8px}#dzis-nowy .dn-gora .dn-etykieta{margin:0}" +
-    "#dzis-nowy .dn-kto{margin:4px 0 0;color:#bcb8b2;font:500 13px/1.3 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-pog{margin:-8px 0 12px;color:#bcb8b2;font:500 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-pog span{display:inline-block}#dzis-nowy .dn-pog span:first-child{white-space:nowrap}" +
-    "#dzis-nowy .dn-link{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-14px -4px -14px 0;padding:0 4px;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif;text-decoration:none}" +
-    "#dzis-nowy .dn-tytul{margin:0 0 6px;font:400 26px/1.05 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#f5f3ef}" +
-    "#dzis-nowy .dn-tekst{margin:0;color:#bcb8b2;font:400 14px/1.45 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-tekst b{color:#f5f3ef;font-weight:600}" +
-    "#dzis-nowy .dn-ul-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ul-km b{font:400 32px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:#f5f3ef}" +
-    "#dzis-nowy .dn-ul-km span{color:#bcb8b2;font:500 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-ul-km--koniec{margin-bottom:8px}" +
+    "#dzis-nowy .dn-kto{margin:4px 0 0;color:var(--st-tekst2);font:500 13px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-pog{margin:-8px 0 12px;color:var(--st-tekst2);font:500 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-pog span{display:inline-block}#dzis-nowy .dn-pog span:first-child{white-space:nowrap}" +
+    "#dzis-nowy .dn-link{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-14px -4px -14px 0;padding:0 4px;color:var(--st-akcent2);font:600 13px/1 'DM Sans',sans-serif;text-decoration:none}" +
+    "#dzis-nowy .dn-tytul{margin:0 0 6px;font:400 26px/1.05 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--st-tekst)}" +
+    "#dzis-nowy .dn-tekst{margin:0;color:var(--st-tekst2);font:400 14px/1.45 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-tekst b{color:var(--st-tekst);font-weight:600}" +
+    "#dzis-nowy .dn-ul-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ul-km b{font:400 32px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:var(--st-tekst)}" +
+    "#dzis-nowy .dn-ul-km span{color:var(--st-tekst2);font:500 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-ul-km--koniec{margin-bottom:8px}" +
     /* ramka A „okno do innego świata” (D-B paczka 3, wybór Filipa 1.12): scena odsunięta 8 px od krawędzi karty, kremowa linia 1,5 px 3 px od sceny */
-    "#dzis-nowy .dn-ul-scena{position:relative;height:200px;margin:-8px -8px 14px;overflow:hidden;border-radius:12px;background:#1b2130;box-shadow:0 0 0 3px #0f0f13,0 0 0 4.5px #f5f3ef}" +
+    "#dzis-nowy .dn-ul-scena{position:relative;height:200px;margin:-8px -8px 14px;overflow:hidden;border-radius:12px;background:var(--st-karta2);box-shadow:0 0 0 3px var(--st-karta),0 0 0 4.5px var(--st-tekst)}" +
     "#dzis-nowy .dn-ul-zw{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:calc(100% + 24px);min-height:56px;margin:-12px;padding:6px 10px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}" +
-    "#dzis-nowy .dn-ul-zw:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}#dzis-nowy .dn-ul-zw-o{flex:none;display:block;width:72px;height:44px;overflow:hidden;border-radius:10px;background:#c9c8dd;box-shadow:0 0 0 2px #0f0f13,0 0 0 3.5px #f5f3ef}" +
+    "#dzis-nowy .dn-ul-zw:focus-visible{outline:2px solid var(--st-akcent2);outline-offset:2px}#dzis-nowy .dn-ul-zw-o{flex:none;display:block;width:72px;height:44px;overflow:hidden;border-radius:10px;background:#c9c8dd;box-shadow:0 0 0 2px var(--st-karta),0 0 0 3.5px var(--st-tekst)}" +
     "#dzis-nowy .dn-ul-zw-o img{display:block;width:62px;height:43px;margin:2px auto 0;object-fit:contain}#dzis-nowy .dn-ul-zw-t{flex:1;min-width:0}" +
-    "#dzis-nowy .dn-ul-zw-t b{display:block;color:#f5f3ef;font:700 15px/1.25 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-ul-zw-t small{display:block;margin-top:2px;color:#bcb8b2;font:400 13px/1.3 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-ul-zw-r{flex:none;display:inline-flex;align-items:center;gap:4px;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif}#dzis-nowy .dn-ul-zw-r .dn-svg{width:18px;height:18px}" +
+    "#dzis-nowy .dn-ul-zw-t b{display:block;color:var(--st-tekst);font:700 15px/1.25 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-ul-zw-t small{display:block;margin-top:2px;color:var(--st-tekst2);font:400 13px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ul-zw-r{flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--st-akcent2);font:600 13px/1 'DM Sans',sans-serif}#dzis-nowy .dn-ul-zw-r .dn-svg{width:18px;height:18px}" +
     /* stany, tło karty treningu, pas karty „Ostatni trening”, chip bez ikony, tydzień (D-B paczka 3) */
     "#dzis-nowy .dn-stan{display:flex;align-items:center;gap:12px;margin:0 0 4px}#dzis-nowy .dn-stan>div{min-width:0}#dzis-nowy .dn-stan-i{display:block;flex:none;width:64px;height:64px}#dzis-nowy .dn-stan .dn-tytul{margin-bottom:4px}" +
-    "#dzis-nowy .dn-baner{position:relative;height:128px;margin:-12px -12px 10px;overflow:hidden;border-radius:17px 17px 0 0;background:linear-gradient(160deg,#1c1a24,#0f0f13)}#dzis-nowy .dn-baner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%}" +
-    "#dzis-nowy .dn-baner::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 45%,#0f0f13 100%)}" +
-    "#dzis-nowy .dn-typ-b{padding:6px 12px;border:1px solid #3a3a42;border-radius:999px;background:#16161b;color:#f5f3ef;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}" +
+    "#dzis-nowy .dn-baner{position:relative;height:128px;margin:-12px -12px 10px;overflow:hidden;border-radius:17px 17px 0 0;background:linear-gradient(160deg,var(--st-karta2),var(--st-karta))}#dzis-nowy .dn-baner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%}" +
+    "#dzis-nowy .dn-baner::after{content:\"\";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(15,15,19,0) 45%,var(--st-karta) 100%)}" +
+    "#dzis-nowy .dn-typ-b{padding:6px 12px;border:1px solid var(--st-linia2);border-radius:999px;background:var(--st-karta);color:var(--st-tekst);font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.12em;text-transform:uppercase}" +
     "#dzis-nowy .dn-ty-g{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}#dzis-nowy .dn-ty-l{min-width:0}" +
-    "#dzis-nowy .dn-ty-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ty-km b{font:400 52px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:#f5f3ef}#dzis-nowy .dn-ty-km span{color:#bcb8b2;font:500 15px/1.2 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-ty-por{margin:8px 0 0;color:#bcb8b2;font:500 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-ty-por.w-gore>span[aria-hidden]{color:#ff9060}#dzis-nowy .dn-ty-por.w-dol>span[aria-hidden]{color:#8f8c97}" +
-    "#dzis-nowy .dn-ty-male .dn-l b{font-size:22px}#dzis-nowy .dn-sl-p i.poprz{background:#2e2d35}#dzis-nowy .dn-legenda i.poprz{background:#2e2d35}" +
+    "#dzis-nowy .dn-ty-km{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#dzis-nowy .dn-ty-km b{font:400 52px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:var(--st-tekst)}#dzis-nowy .dn-ty-km span{color:var(--st-tekst2);font:500 15px/1.2 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ty-por{margin:8px 0 0;color:var(--st-tekst2);font:500 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-ty-por.w-gore>span[aria-hidden]{color:var(--st-akcent3)}#dzis-nowy .dn-ty-por.w-dol>span[aria-hidden]{color:var(--st-tekst2)}" +
+    "#dzis-nowy .dn-ty-male .dn-l b{font-size:22px}#dzis-nowy .dn-sl-p i.poprz{background:var(--st-linia2)}#dzis-nowy .dn-legenda i.poprz{background:var(--st-linia2)}" +
     "#dzis-nowy .dn-ul-tlo{position:absolute;left:0;right:0;top:-140px}#dzis-nowy .dn-ul-tlo .us{margin:0}#dzis-nowy .dn-ul-tlo .um{margin:140px 12px 0}" +
     "#dzis-nowy .dn-ul-link{position:absolute;inset:0;z-index:2;-webkit-tap-highlight-color:transparent}" +
     "#dzis-nowy .dn-ul-mur{margin:-14px -12px 8px}#dzis-nowy .dn-ul-mur:empty{display:none}" +
-    "#dzis-nowy .dn-ul-prog{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:12px 0;padding:12px 14px 0;border:1px solid #3a2a20;border-radius:12px;background:#17120f}" +
-    "#dzis-nowy .dn-ul-prog b{font:400 22px/1.1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:#f5f3ef}#dzis-nowy .dn-ul-prog span{color:#bcb8b2;font:400 13px/1.4 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ul-prog{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:12px 0;padding:12px 14px 0;border:1px solid var(--st-linia2);border-radius:12px;background:var(--st-karta)}" +
+    "#dzis-nowy .dn-ul-prog b{font:400 22px/1.1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:var(--st-tekst)}#dzis-nowy .dn-ul-prog span{color:var(--st-tekst2);font:400 13px/1.4 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-ul-prog .dn-link{margin:0 0 0 -4px;border:0;background:none;cursor:pointer}" +
     "#dzis-nowy .dn-ul-dyplom{display:flex;margin:-4px 0 -10px}#dzis-nowy .dn-ul-dyplom .dn-link{margin:0 0 0 -4px}html.dzis-gotowy #bieg-pasek[data-wariant=dyplom]{display:none!important}" +
     "#dzis-nowy .dn-ul-przyciski{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#dzis-nowy .dn-ul-przyciski .dn-drugi{margin:0;text-decoration:none}#dzis-nowy .dn-ul-przyciski .dn-drugi:only-child{grid-column:1/-1}" +
     "#dzis-nowy .dn-ul-mur .us-mur-przelacz{overflow:visible;z-index:3}#dzis-nowy .dn-ul-mur .us-mur-przelacz::after{content:'';position:absolute;inset:-12px -4px -4px}" +
-    "#dzis-nowy .dn-pasek{height:8px;border-radius:4px;background:#1b1b21;overflow:hidden;margin:10px 0}#dzis-nowy .dn-pasek i{display:block;height:100%;border-radius:4px;background:#c44a13}" +
+    "#dzis-nowy .dn-pasek{height:8px;border-radius:4px;background:var(--st-karta2);overflow:hidden;margin:10px 0}#dzis-nowy .dn-pasek i{display:block;height:100%;border-radius:4px;background:var(--st-akcent)}" +
     "#dzis-nowy .dn-plan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 8px}#dzis-nowy .dn-plan-g{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#dzis-nowy .dn-tekst + .dn-plan,#dzis-nowy .dn-plan + .dn-plan,#dzis-nowy .dn-tekst + .dn-tytul{margin-top:14px}" +
-    "#dzis-nowy .dn-typ{display:inline-block;padding:4px 10px;border-radius:999px;background:#1b1b21;color:#f5f3ef;font:600 12px/1.3 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-cel{color:#f5f3ef;font:400 28px/1.1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em}#dzis-nowy .dn-cel span{display:inline-block;white-space:nowrap}#dzis-nowy .dn-zrobione{color:#6fcf97;font:600 12px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-typ{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--st-karta2);color:var(--st-tekst);font:600 12px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-cel{color:var(--st-tekst);font:400 28px/1.1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em}#dzis-nowy .dn-cel span{display:inline-block;white-space:nowrap}#dzis-nowy .dn-zrobione{color:var(--st-ok);font:600 12px/1.3 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-liczby{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#dzis-nowy .dn-l{min-width:0}#dzis-nowy .dn-liczby.dn-trzy{grid-template-columns:repeat(3,1fr)}" +
     "#dzis-nowy .dn-slupki{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 2px}#dzis-nowy .dn-sl{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}" +
     "#dzis-nowy .dn-sl-p{position:relative;width:100%;max-width:30px;height:64px}#dzis-nowy .dn-sl-p i{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;border-radius:6px 6px 2px 2px}" +
-    "#dzis-nowy .dn-sl-p i.plan{border:1.5px dashed #77726b}#dzis-nowy .dn-sl-p i.zrob{background:#ff7a45}" +
-    "#dzis-nowy .dn-sl b{min-height:14px;font:500 12px/14px 'DM Mono',monospace;color:#f5f3ef;white-space:nowrap}#dzis-nowy .dn-sl span{font:500 12px/1.2 'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#a09b95}" +
-    "#dzis-nowy .dn-sl.dzis span{color:#ff7a45}#dzis-nowy .dn-sl.dzis .dn-sl-p{box-shadow:0 1px 0 #ff7a45}" +
-    "#dzis-nowy .dn-legenda{display:flex;gap:14px;margin:10px 0 0;font:500 12px/1.4 'DM Sans',sans-serif;color:#bcb8b2}#dzis-nowy .dn-legenda span{display:inline-flex;align-items:center;gap:6px}" +
-    "#dzis-nowy .dn-legenda i{width:10px;height:10px;box-sizing:border-box;border-radius:3px}#dzis-nowy .dn-legenda i.plan{border:1.5px dashed #77726b}#dzis-nowy .dn-legenda i.zrob{background:#ff7a45}" +
+    "#dzis-nowy .dn-sl-p i.plan{border:1.5px dashed var(--st-tekst2)}#dzis-nowy .dn-sl-p i.zrob{background:var(--st-akcent2)}" +
+    "#dzis-nowy .dn-sl b{min-height:14px;font:500 12px/14px 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst);white-space:nowrap}#dzis-nowy .dn-sl span{font:500 12px/1.2 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.04em;text-transform:uppercase;color:var(--st-tekst2)}" +
+    "#dzis-nowy .dn-sl.dzis span{color:var(--st-akcent2)}#dzis-nowy .dn-sl.dzis .dn-sl-p{box-shadow:0 1px 0 var(--st-akcent2)}" +
+    "#dzis-nowy .dn-legenda{display:flex;gap:14px;margin:10px 0 0;font:500 12px/1.4 'DM Sans',sans-serif;color:var(--st-tekst2)}#dzis-nowy .dn-legenda span{display:inline-flex;align-items:center;gap:6px}" +
+    "#dzis-nowy .dn-legenda i{width:10px;height:10px;box-sizing:border-box;border-radius:3px}#dzis-nowy .dn-legenda i.plan{border:1.5px dashed var(--st-tekst2)}#dzis-nowy .dn-legenda i.zrob{background:var(--st-akcent2)}" +
     "#dzis-nowy .dn-tl{margin-top:10px}#dzis-nowy .dn-slupki.dn-puste{margin-bottom:0}" +
-    "#dzis-nowy .dn-wlink{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 -10px;padding:0;border:0;background:none;color:#ff7a45;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#dzis-nowy .dn-inne{margin:8px 0 0;font:400 12px/1.4 'DM Sans',sans-serif;color:#bcb8b2}" +
-    "#dzis-nowy .dn-l b{display:block;font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:#f5f3ef;white-space:nowrap}" +
-    "#dzis-nowy .dn-l b small{margin-left:3px;font:500 12px/1 'DM Mono',monospace;color:#bcb8b2;letter-spacing:.04em}#dzis-nowy .dn-l b.dn-slowo{font:600 13px/2 'DM Sans',sans-serif;letter-spacing:0}" +
-    "#dzis-nowy .dn-l span{display:block;margin-top:5px;font:500 12px/1 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8f8c97}" +
-    "#dzis-nowy img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13}" +
+    "#dzis-nowy .dn-wlink{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 -10px;padding:0;border:0;background:none;color:var(--st-akcent2);font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-inne{margin:8px 0 0;font:400 12px/1.4 'DM Sans',sans-serif;color:var(--st-tekst2)}" +
+    "#dzis-nowy .dn-l b{display:block;font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em;color:var(--st-tekst);white-space:nowrap}" +
+    "#dzis-nowy .dn-l b small{margin-left:3px;font:500 12px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);letter-spacing:.04em}#dzis-nowy .dn-l b.dn-slowo{font:600 13px/2 'DM Sans',sans-serif;letter-spacing:0}" +
+    "#dzis-nowy .dn-l span{display:block;margin-top:5px;font:500 12px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;text-transform:uppercase;color:var(--st-tekst2)}" +
+    "#dzis-nowy img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--st-karta)}" +
     "#dzis-nowy .dn-gora-z{display:flex;align-items:center;gap:12px;min-width:0}" +
-    "#dzis-nowy .dn-wiersze{list-style:none;margin:0;padding:0}#dzis-nowy .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid #262630}" +
+    "#dzis-nowy .dn-wiersze{list-style:none;margin:0;padding:0}#dzis-nowy .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid var(--st-linia2)}" +
     "#dzis-nowy .dn-wiersz:first-child{border-top:0;padding-top:0;min-height:54px}#dzis-nowy .dn-wiersz:last-child{padding-bottom:0}" +
     /* wiersz-link (dopisek Filipa 1.12 16:40): odstępy przechodzą z <li> na <a>, żeby dotyk w całym wierszu trafiał w link (najniższy wiersz ≥ 44 px) */
     "#dzis-nowy .dn-wiersz.dn-wiersz-link{display:block;min-height:0;padding:0}#dzis-nowy .dn-w-a{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}" +
-    "#dzis-nowy .dn-wiersz-link:first-child .dn-w-a{padding-top:0;min-height:54px}#dzis-nowy .dn-wiersz-link:last-child .dn-w-a{padding-bottom:0}#dzis-nowy .dn-w-a:active{background:#16161b}#dzis-nowy .dn-w-a:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}" +
-    "#dzis-nowy .dn-w-co{flex:1;min-width:0;color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    "#dzis-nowy .dn-w-co small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}" +
-    "#dzis-nowy .dn-w-ile{flex:none;white-space:nowrap;text-align:right}#dzis-nowy .dn-w-ile b{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-w-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-ponow{min-height:44px;margin:10px 0 0;padding:0 16px;border-radius:12px;border:1px solid #2a2a30;background:#16161b;color:#f5f3ef;font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-wiersz-link:first-child .dn-w-a{padding-top:0;min-height:54px}#dzis-nowy .dn-wiersz-link:last-child .dn-w-a{padding-bottom:0}#dzis-nowy .dn-w-a:active{background:var(--st-karta)}#dzis-nowy .dn-w-a:focus-visible{outline:2px solid var(--st-akcent2);outline-offset:2px}" +
+    "#dzis-nowy .dn-w-co{flex:1;min-width:0;color:var(--st-tekst);font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "#dzis-nowy .dn-w-co small{display:block;margin-top:2px;color:var(--st-tekst2);font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}" +
+    "#dzis-nowy .dn-w-ile{flex:none;white-space:nowrap;text-align:right}#dzis-nowy .dn-w-ile b{color:var(--st-tekst);font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-w-jedn{margin-left:3px;color:var(--st-tekst2);font:400 12px/1 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-ponow{min-height:44px;margin:10px 0 0;padding:0 16px;border-radius:12px;border:1px solid var(--st-linia2);background:var(--st-karta);color:var(--st-tekst);font:600 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "@media (max-width:359px){#dzis-nowy .dn-liczby{grid-template-columns:1fr 1fr;gap:12px 8px}}" +
-    "#dzis-nowy .dn-jp{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #232329}" +
-    "#dzis-nowy .dn-jp-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px;color:#8f8c97;font:500 12px/1.4 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}" +
-    "#dzis-nowy .dn-jp-t small{color:#8f8c97;font:400 12px/1.3 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}" +
-    "#dzis-nowy .dn-jp-kt{margin:0 0 10px;color:#f5f3ef;font:600 14px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-jp{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--st-karta2)}" +
+    "#dzis-nowy .dn-jp-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px;color:var(--st-tekst2);font:500 12px/1.4 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.16em;text-transform:uppercase}" +
+    "#dzis-nowy .dn-jp-t small{color:var(--st-tekst2);font:400 12px/1.3 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}" +
+    "#dzis-nowy .dn-jp-kt{margin:0 0 10px;color:var(--st-tekst);font:600 14px/1.3 'DM Sans',sans-serif}" +
     "#dzis-nowy .dn-miny{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}" +
-    "#dzis-nowy .dn-mina{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:8px 2px;border-radius:12px;border:1px solid #2a2a30;background:#16161b;color:#bcb8b2;font:500 12px/1.2 'DM Sans',sans-serif;cursor:pointer}" +
-    "#dzis-nowy .dn-mina[aria-pressed=true]{border-color:#ff7a45;background:rgba(196,74,19,.18);color:#f5f3ef}" +
-    "#dzis-nowy .dn-jp textarea{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:11px 13px;border-radius:12px;border:1px solid #2a2a30;background:#0f0f13;color:#f5f3ef;font:400 16px/1.4 'DM Sans',sans-serif;resize:vertical}#dzis-nowy .dn-jp textarea::placeholder{color:#8f8c97}" +
-    "#dzis-nowy .dn-jp-zeg{margin:10px 0 0;color:#8f8c97;font:400 13px/1.4 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-jp-zeg+textarea{margin-top:6px}" +
-    "#dzis-nowy .dn-jp-licznik{display:block;margin:4px 2px 0;text-align:right;color:#8f8c97;font:500 12px/1.3 'DM Mono',monospace}#dzis-nowy .dn-jp-licznik.dn-za-duzo{color:#ff9a8a}#dzis-nowy .dn-jp-licznik[hidden]{display:none}" +
+    "#dzis-nowy .dn-mina{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:8px 2px;border-radius:12px;border:1px solid var(--st-linia2);background:var(--st-karta);color:var(--st-tekst2);font:500 12px/1.2 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-mina[aria-pressed=true]{border-color:var(--st-akcent2);background:rgba(var(--st-akcent-rgb),.18);color:var(--st-tekst)}" +
+    "#dzis-nowy .dn-jp textarea{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:11px 13px;border-radius:12px;border:1px solid var(--st-linia2);background:var(--st-karta);color:var(--st-tekst);font:400 16px/1.4 'DM Sans',sans-serif;resize:vertical}#dzis-nowy .dn-jp textarea::placeholder{color:var(--st-tekst2)}" +
+    "#dzis-nowy .dn-jp-zeg{margin:10px 0 0;color:var(--st-tekst2);font:400 13px/1.4 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-jp-zeg+textarea{margin-top:6px}" +
+    "#dzis-nowy .dn-jp-licznik{display:block;margin:4px 2px 0;text-align:right;color:var(--st-tekst2);font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums}#dzis-nowy .dn-jp-licznik.dn-za-duzo{color:var(--st-blad)}#dzis-nowy .dn-jp-licznik[hidden]{display:none}" +
     "#dzis-nowy .dn-jp-akcje{display:flex;align-items:center;gap:8px;margin:10px 0 0}" +
-    "#dzis-nowy .dn-jp-zapisz{flex:1;min-height:48px;box-sizing:border-box;border:1.5px solid #c44a13;border-radius:12px;background:transparent;color:#ff7a45;font:700 14px/1 'DM Sans',sans-serif;cursor:pointer}#dzis-nowy .dn-jp-zapisz.dn-pelny{background:#c44a13;color:#fff}#dzis-nowy .dn-jp-zapisz[disabled]{opacity:.6;cursor:default}" +
-    "#dzis-nowy .dn-jp-pomin{min-height:48px;padding:0 14px;border:0;background:none;color:#bcb8b2;font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#dzis-nowy .dn-jp-kom{margin:10px 0 0;color:#ff9a8a;font:500 13px/1.4 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-jp-ok{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #232329;text-align:center}#dzis-nowy .dn-jp-ok b{display:block;color:#f5f3ef;font:700 14px/1.3 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-jp-ok p{margin:4px 0 0;color:#bcb8b2;font:400 12px/1.5 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-jp-zapisz{flex:1;min-height:48px;box-sizing:border-box;border:1.5px solid var(--st-akcent);border-radius:12px;background:transparent;color:var(--st-akcent2);font:700 14px/1 'DM Sans',sans-serif;cursor:pointer}#dzis-nowy .dn-jp-zapisz.dn-pelny{background:var(--st-akcent);color:var(--st-tekst)}#dzis-nowy .dn-jp-zapisz[disabled]{opacity:.6;cursor:default}" +
+    "#dzis-nowy .dn-jp-pomin{min-height:48px;padding:0 14px;border:0;background:none;color:var(--st-tekst2);font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-jp-kom{margin:10px 0 0;color:var(--st-blad);font:500 13px/1.4 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-jp-ok{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--st-karta2);text-align:center}#dzis-nowy .dn-jp-ok b{display:block;color:var(--st-tekst);font:700 14px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-jp-ok p{margin:4px 0 0;color:var(--st-tekst2);font:400 12px/1.5 'DM Sans',sans-serif}" +
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-jp-ok p.dn-jp-karta{display:flex;justify-content:center;margin:2px 0 -8px}#dzis-nowy .dn-jp-karta .dn-link{margin:0}" +
     "#dzis-nowy .dn-glowny,#dzis-nowy .dn-drugi{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:10px 0 0;border-radius:12px;font:700 14px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#dzis-nowy .dn-glowny{border:0;background:#c44a13;color:#fff}#dzis-nowy .dn-drugi{border:1px solid #2a2a30;background:#16161b;color:#f5f3ef;font-weight:600}" +
+    "#dzis-nowy .dn-glowny{border:0;background:var(--st-akcent);color:var(--st-tekst)}#dzis-nowy .dn-drugi{border:1px solid var(--st-linia2);background:var(--st-karta);color:var(--st-tekst);font-weight:600}" +
     "#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:scale(.99)}" +
     "#dzis-nowy .dn-dzialania:empty{display:none}#dzis-nowy .dn-ciche{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin:4px 0 -6px}#dzis-nowy .dn-ciche>button:only-of-type{grid-column:1/-1}#dzis-nowy .dn-ciche .dn-cichy{width:100%;padding:0 6px;justify-content:center}" +
     "#dzis-nowy .dn-cichy.dn-pod{display:block;width:100%;margin:6px 0 0}" +
-    "#dzis-nowy .dn-cichy{min-height:44px;padding:0 12px;border:0;background:none;color:#bcb8b2;font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-cichy{min-height:44px;padding:0 12px;border:0;background:none;color:var(--st-tekst2);font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#dzis-nowy .dn-tr-wybor{gap:6px}#dzis-nowy .dn-cichy.dn-tr-wybor{display:inline-flex;align-items:center;gap:4px}" +
     "#dzis-nowy .dn-tr-wybor .dn-svg{width:16px;height:16px;stroke-width:2;transition:transform .15s}#dzis-nowy .dn-tr-wybor[aria-expanded=true] .dn-svg{transform:rotate(180deg)}#dzis-nowy .dn-tr-wybor:not([aria-expanded]) .dn-svg{display:none}" +
-    "#dzis-nowy .dn-wybor{margin:8px 0 0;padding:6px;border-radius:14px;border:1px solid #2a2a30;background:#16161b}#dzis-nowy .dn-wybor[hidden]{display:none}#dzis-nowy .dn-ciche .dn-wybor{grid-column:1/-1;box-sizing:border-box;margin:0 0 10px}" +
-    "#dzis-nowy .dn-wybor button{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:#f5f3ef;font:500 14px/1.2 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
-    "#dzis-nowy .dn-wybor button:active{background:#222128}#dzis-nowy .dn-wybor button + button{margin-top:2px}" +
+    "#dzis-nowy .dn-wybor{margin:8px 0 0;padding:6px;border-radius:14px;border:1px solid var(--st-linia2);background:var(--st-karta)}#dzis-nowy .dn-wybor[hidden]{display:none}#dzis-nowy .dn-ciche .dn-wybor{grid-column:1/-1;box-sizing:border-box;margin:0 0 10px}" +
+    "#dzis-nowy .dn-wybor button{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--st-tekst);font:500 14px/1.2 'DM Sans',sans-serif;text-align:left;cursor:pointer}" +
+    "#dzis-nowy .dn-wybor button:active{background:var(--st-karta2)}#dzis-nowy .dn-wybor button + button{margin-top:2px}" +
     "#dzis-nowy .dn-gora-p{flex:none;display:flex;align-items:center;gap:14px}#dzis-nowy .dn-bol-slot:empty{display:none}" +
-    "#dzis-nowy .dn-bol-gora{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;padding:0 4px;border:0;background:none;color:#bcb8b2;font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-bol-gora{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;padding:0 4px;border:0;background:none;color:var(--st-tekst2);font:500 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#dzis-nowy .dn-bol{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(232,184,64,.55);background:rgba(232,184,64,.07)}" +
-    "#dzis-nowy .dn-bol b{display:block;color:#e8b840;font:600 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-bol p{margin:4px 0 0;color:#bcb8b2;font:400 13px/1.45 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-bol-akcje{display:flex;gap:8px;margin:10px 0 0}#dzis-nowy .dn-bol-akcje button{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a3a44;background:none;color:#f5f3ef;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
-    "#dzis-nowy .dn-rada{display:block;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid #2a2a30;background:#16161b;color:#f5f3ef;text-align:left;cursor:pointer;font:400 14px/1.45 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-rada-kto{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;color:#8f8c97;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.06em}#dzis-nowy .dn-rada-kto b{color:#f5f3ef;font-weight:700}" +
-    "#dzis-nowy .dn-rada-t{display:block;overflow-wrap:anywhere}#dzis-nowy .dn-rada-w{display:block;margin:6px 0 0;color:#ff7a45;font:600 13px/1.2 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp{list-style:none;margin:12px 0 0;padding:0}#dzis-nowy .dn-sp li{border-top:1px solid #262630}#dzis-nowy .dn-sp li:first-child{border-top:0}" +
+    "#dzis-nowy .dn-bol b{display:block;color:var(--st-uwaga);font:600 13px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-bol p{margin:4px 0 0;color:var(--st-tekst2);font:400 13px/1.45 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-bol-akcje{display:flex;gap:8px;margin:10px 0 0}#dzis-nowy .dn-bol-akcje button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--st-linia2);background:none;color:var(--st-tekst);font:600 13px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#dzis-nowy .dn-rada{display:block;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--st-linia2);background:var(--st-karta);color:var(--st-tekst);text-align:left;cursor:pointer;font:400 14px/1.45 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-rada-kto{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;color:var(--st-tekst2);font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em}#dzis-nowy .dn-rada-kto b{color:var(--st-tekst);font-weight:700}" +
+    "#dzis-nowy .dn-rada-t{display:block;overflow-wrap:anywhere}#dzis-nowy .dn-rada-w{display:block;margin:6px 0 0;color:var(--st-akcent2);font:600 13px/1.2 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp{list-style:none;margin:12px 0 0;padding:0}#dzis-nowy .dn-sp li{border-top:1px solid var(--st-linia2)}#dzis-nowy .dn-sp li:first-child{border-top:0}" +
     "#dzis-nowy .dn-sp-w{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:64px;padding:10px 0;border:0;background:none;color:inherit;text-align:left;font:inherit}#dzis-nowy button.dn-sp-w{cursor:pointer}#dzis-nowy .dn-sp li:first-child .dn-sp-w{padding-top:0}" +
-    "#dzis-nowy .dn-sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}#dzis-nowy .dn-sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
-    "#dzis-nowy .dn-sp-licz{background:#1b1b21;color:#fbf7ef;font:400 22px/1 'Bebas Neue','DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:#c8c5cf;font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-g{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0}#dzis-nowy .dn-sp-t b{color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--st-tekst);font:700 15px/1 'DM Sans',sans-serif}#dzis-nowy .dn-sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    "#dzis-nowy .dn-sp-licz{background:var(--st-karta2);color:var(--st-tekst);font:400 22px/1 'Bebas Neue','DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-t{flex:1;min-width:0;color:var(--st-tekst2);font:400 14px/1.35 'DM Sans',sans-serif;overflow-wrap:anywhere}#dzis-nowy .dn-sp-g{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0}#dzis-nowy .dn-sp-t b{color:var(--st-tekst);font:700 15px/1.3 'DM Sans',sans-serif}" +
     /* imię i rodzaj zawsze w jednej linii przy 360–390 px (decyzja Filipa 1.12): imię do 60% szerokości (tylko gdy obok stoi rodzaj; wiersz „4 osoby biegały”
        ma samo <b>), rodzaj bierze resztę i ucina się wielokropkiem */
     "#dzis-nowy .dn-sp-g>b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-sp-g>b:not(:last-child){max-width:60%}" +
-    "#dzis-nowy .dn-sp-rodzaj{display:block;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c8c5cf;font:400 14px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-sp-rodzaj .dn-sp-ik{vertical-align:-3px;margin-right:6px}" +
+    "#dzis-nowy .dn-sp-rodzaj{display:block;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--st-tekst2);font:400 14px/1.3 'DM Sans',sans-serif}#dzis-nowy .dn-sp-rodzaj .dn-sp-ik{vertical-align:-3px;margin-right:6px}" +
     "#dzis-nowy .dn-sp-ik{flex:none;display:inline-block;width:16px;height:16px;color:#1e9aa8}#dzis-nowy .dn-sp-ik .dn-svg{width:16px;height:16px;stroke-width:1.8}" +
-    "#dzis-nowy .dn-sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}#dzis-nowy .dn-sp-odz img{flex:none;width:36px;height:36px}#dzis-nowy .dn-sp-odz span{color:#9d99a8;font:600 12px/1 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-sp-t small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#dzis-nowy .dn-sp-odz{display:flex;align-items:center;gap:6px;margin:6px 0 2px}#dzis-nowy .dn-sp-odz img{flex:none;width:36px;height:36px}#dzis-nowy .dn-sp-odz span{color:var(--st-tekst2);font:600 12px/1 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-t small{display:block;margin-top:2px;color:var(--st-tekst2);font:400 12px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     /* min-width prawej strony: ilustracje rodzaju w kaflu stoją w jednej kolumnie do 99,9 km („10,2 km” = 64 px przy 360; decyzja Filipa 1.12, blizna-434) */
-    "#dzis-nowy .dn-sp-p{flex:none;min-width:68px;white-space:nowrap;text-align:right}#dzis-nowy .dn-sp-km{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-sp-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-sp-p{flex:none;min-width:68px;white-space:nowrap;text-align:right}#dzis-nowy .dn-sp-km{color:var(--st-tekst);font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}#dzis-nowy .dn-sp-jedn{margin-left:3px;color:var(--st-tekst2);font:400 12px/1 'DM Sans',sans-serif}" +
     "#dzis-nowy button.dn-link{border:0;background:none;cursor:pointer}#dzis-nowy .dn-sp-pusto{margin:12px 0 0}#dzis-nowy .dn-sp-pusto .dn-link{margin:0 -4px 0 0;min-height:44px}" +
     /* linia trasy biegu (T4c, blizna-459): to samo pole co ilustracja rodzaju (44 px, to samo tło i zaokrąglenie), kreska stałej grubości niezależnie od skali kształtu */
-    "#dzis-nowy .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#0f0f13;overflow:hidden}#dzis-nowy .dn-trasa svg{display:block;width:100%;height:100%}" +
-    "#dzis-nowy .dn-pyt-mapa{display:block;width:100%;height:auto;aspect-ratio:390/180;margin:12px 0 0;border-radius:12px;background:#0f0d18}#dzis-nowy .dn-pyt-t{margin:12px 0 0;color:#f5f3ef;font:500 15px/1.4 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-pyt-blad{margin:8px 0 0;color:#ff6b5e;font:400 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-pyt button:disabled{opacity:.6;cursor:default}" +
+    "#dzis-nowy .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:var(--st-karta);overflow:hidden}#dzis-nowy .dn-trasa svg{display:block;width:100%;height:100%}" +
+    "#dzis-nowy .dn-pyt-mapa{display:block;width:100%;height:auto;aspect-ratio:390/180;margin:12px 0 0;border-radius:12px;background:var(--st-karta)}#dzis-nowy .dn-pyt-t{margin:12px 0 0;color:var(--st-tekst);font:500 15px/1.4 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-pyt-blad{margin:8px 0 0;color:var(--st-blad);font:400 13px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-pyt button:disabled{opacity:.6;cursor:default}" +
     "#dzis-nowy .dn-ost-trasa{margin-top:14px}#dzis-nowy .dn-ost-linia{border-radius:14px;background:rgba(255,255,255,.03);padding:6px}#dzis-nowy .dn-ost-linia svg{max-height:100px!important}" +
-    "#dzis-nowy .dn-ost-brak{margin:10px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-ost-trasa .dn-drugi{margin-top:10px}#dzis-nowy .dn-ost-inf{margin:8px 0 0;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif}" +
-    "#dzis-nowy .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
+    "#dzis-nowy .dn-ost-brak{margin:10px 0 0;color:var(--st-tekst2);font:400 12px/1.35 'DM Sans',sans-serif}#dzis-nowy .dn-ost-trasa .dn-drugi{margin-top:10px}#dzis-nowy .dn-ost-inf{margin:8px 0 0;color:var(--st-tekst2);font:400 12px/1.35 'DM Sans',sans-serif}" +
+    "#dzis-nowy .dn-trasa polyline{fill:none;stroke:var(--st-akcent2);stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
     "#dzis-nowy .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "html.dzis-gotowy.dzis-na-dzis body > .topbar,html.dzis-gotowy.dzis-na-dzis body > #okienko-pole{display:none!important}" +
-    "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-tr-wybor .dn-svg{transition:none}#dzis-nowy .dn-zd.dn-zd-wjazd{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}";
+    "@media (prefers-reduced-motion:reduce){#dzis-nowy .dn-okr:active,#dzis-nowy .dn-zapytaj:active,#dzis-nowy .dn-zegarek .wc-badge:active,#dzis-nowy .dn-trener:active,#dzis-nowy .dn-moment:active,#dzis-nowy .dn-glowny:active,#dzis-nowy .dn-drugi:active{transform:none}#dzis-nowy .dn-tr-wybor .dn-svg{transition:none}#dzis-nowy .dn-zd.dn-zd-wjazd{animation:none}#dzis-nowy .dn-kadr-o{transition:none}}" +
+    /* strzałki i szewrony z zestawu ikon (blizna 594): maski z css/styl-biegamy.css, kolor z currentColor */
+    "#dzis-nowy .dn-link:not([data-dn=ul-zwin])::after,#dzis-nowy .dn-wlink::after,#dzis-nowy .dn-rada-w::after,#dzis-nowy .dn-ap>i::after,#dzis-nowy .dn-moment>i::after{content:'';display:inline-block;width:1.1em;height:1.1em;margin-left:2px;vertical-align:-.2em;background-color:currentColor;-webkit-mask:var(--ik-prawo) center/contain no-repeat;mask:var(--ik-prawo) center/contain no-repeat}" +
+    "#dzis-nowy .dn-trener::before{content:'';display:inline-block;width:1.1em;height:1.1em;margin-right:4px;vertical-align:-.2em;background-color:currentColor;-webkit-mask:var(--ik-lewo) center/contain no-repeat;mask:var(--ik-lewo) center/contain no-repeat}" +
+    "#dzis-nowy .dn-ty-por>span[aria-hidden]::before{content:'';display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em;background-color:currentColor;-webkit-mask:var(--ik-dol) center/contain no-repeat;mask:var(--ik-dol) center/contain no-repeat}#dzis-nowy .dn-ty-por.w-gore>span[aria-hidden]::before{transform:rotate(180deg)}";
 
   function wstawCss() {
     if (d.getElementById("dzis-nowy-css")) return;
@@ -412,7 +416,7 @@
     }).join("");
     var kadr = null; try { kadr = kadrNaTeraz(); } catch (e) { kadr = null; }
     kadrTeraz = kadr;
-    return '<header class="dn-naglowek' + (kadr ? ' dn-kadr" data-kadr="' + esc(kadr.id) + '" style="background-color:' + esc(kadr.tlo) + '">' + kadrHtml(kadr) : '">') + '<div><button type="button" class="dn-trener" data-dn="trener" hidden>← Trener</button><div class="' + klasaDaty(dataDzis()) + '" data-dn="data">' + esc(dataDzis()) + '</div><h1 class="' + klasaPowitania(powitanie()) + '" data-dn="powitanie">' + esc(powitanie()) + "</h1></div>" +
+    return '<header class="dn-naglowek' + (kadr ? ' dn-kadr" data-kadr="' + esc(kadr.id) + '" style="background-color:' + esc(kadr.tlo) + '">' + kadrHtml(kadr) : '">') + '<div><button type="button" class="dn-trener" data-dn="trener" hidden>Trener</button><div class="' + klasaDaty(dataDzis()) + '" data-dn="data">' + esc(dataDzis()) + '</div><h1 class="' + klasaPowitania(powitanie()) + '" data-dn="powitanie">' + esc(powitanie()) + "</h1></div>" +
       '<div class="dn-akcje"><span class="dn-zegarek" data-dn="zegarek" hidden></span>' +
       '<button type="button" class="dn-okr" data-dn="dzwonek" aria-label="Powiadomienia">' + ikonaSvg("dzwonek") + '<span class="dn-licznik" data-dn="licznik" hidden></span></button></div></header>' +
       '<button type="button" class="dn-tp" data-dn="tydzien-pasek" disabled><span class="dn-ukryte" data-dn="tydzien-linia"></span><span class="dn-tp-l" aria-hidden="true"><span class="dn-tp-e">Ten tydzień</span><span class="dn-tp-km" data-dn="tydzien-km"></span></span><span class="dn-tp-sl" data-dn="tydzien-slupki" aria-hidden="true"></span></button>' +
@@ -488,7 +492,7 @@
     TRASY_SEKCJA = '<section class="dn-kafel dn-pyt" data-kafel="trasy" aria-labelledby="dn-pyt-e" hidden></section>';
   function trasyHtml() {
     var a = "assets/ui/dzis/mapa/przyklad";   /* podgląd mapy (blizna-468): statyczny obrazek ze stylu A, trasa zmyślona, start i meta ucięte, bez kafli na żywo */
-    return '<div class="dn-gora"><div><h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2></div><a class="dn-link" href="privacy.html#trasy">Jak to działa ›</a></div>' +
+    return '<div class="dn-gora"><div><h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy</h2></div><a class="dn-link" href="privacy.html#trasy">Jak to działa</a></div>' +
       '<img class="dn-pyt-mapa" src="' + a + '-390.webp" srcset="' + a + '-390.webp 1x, ' + a + '-780.webp 2x" width="390" height="180" alt="Przykład: trasa na mapie, start i meta ukryte" loading="lazy" decoding="async">' +
       '<p class="dn-pyt-t">Pokazywać Twoje trasy na mapie w Społeczności? Start i meta są ukryte.</p>' +
       '<button type="button" class="dn-glowny" data-dn="trasy-tak">Tak, pokazuj</button><button type="button" class="dn-cichy dn-pod" data-dn="trasy-nie">Nie teraz</button>' +
@@ -537,7 +541,7 @@
   /** Jedno delegowane kliknięcie na korzeniu: Okienko i dzwonek wołają to, co stary ekran; skróty-sekcje wołają showSection. */
   function klik(e) {
     var t = e && e.target && e.target.closest ? e.target.closest("[data-dn],[data-sekcja]") : null;
-    if (!t) {   // „✕” odbitego paska zegarka: jego własny onclick już go usunął z drzewa (stąd brak przodka z data-dn); zamykamy też oryginał, żeby nie wrócił na innych sekcjach
+    if (!t) {   // krzyżyk odbitego paska zegarka: jego własny onclick już go usunął z drzewa (stąd brak przodka z data-dn); zamykamy też oryginał, żeby nie wrócił na innych sekcjach
       try { if (e && e.target && e.target.closest && e.target.closest(".wc-pasek button")) { var org = d.getElementById("watch-pasek-slot"); if (org) org.innerHTML = ""; zdarzenie(); } } catch (err) {}
       return;
     }
@@ -607,7 +611,7 @@
   }
 
   function czesc(n) { var k = korzen(); return k && k.querySelector ? k.querySelector('[data-dn="' + n + '"]') : null; }
-  var MOMENT_HTML = '<button type="button" class="dn-moment" data-dn="moment">' + IKONY_STALE.moment + '<span>Nowy moment!<small>Dotknij, żeby zobaczyć</small></span><i aria-hidden="true">›</i></button>';
+  var MOMENT_HTML = '<button type="button" class="dn-moment" data-dn="moment">' + IKONY_STALE.moment + '<span>Nowy moment!<small>Dotknij, żeby zobaczyć</small></span><i aria-hidden="true"></i></button>';
   /** Czy stary kod (loadMomenty) odsłonił przycisk „Nowy moment!”: jest zatwierdzony, niepokazany moment. */
   function momentCzeka() { var b = d.getElementById("moment-baner"), ds = b && b.style ? String(b.style.display || "") : ""; return !!b && ds !== "" && ds !== "none"; }
   function wysokoscPaska(el) { try { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; return el.hidden || !r ? 0 : r.height + 12; } catch (e) { return 0; } }
@@ -718,7 +722,7 @@
     if (!tekst && /<(img|video)\b/i.test(surowe)) tekst = "zdjęcie albo GIF";
     if (!tekst) return "";
     if (tekst.length > 140) tekst = tekst.slice(0, 137) + "…";
-    return '<button type="button" class="dn-rada" data-dn="rada"><span class="dn-rada-kto"><b>' + esc(tekstStarego("coach-nm") || "Trener") + "</b><span>" + esc(kiedy(m.sent_at, teraz)) + '</span></span><span class="dn-rada-t">' + esc(tekst) + '</span><span class="dn-rada-w">Czytaj ›</span></button>';
+    return '<button type="button" class="dn-rada" data-dn="rada"><span class="dn-rada-kto"><b>' + esc(tekstStarego("coach-nm") || "Trener") + "</b><span>" + esc(kiedy(m.sent_at, teraz)) + '</span></span><span class="dn-rada-t">' + esc(tekst) + '</span><span class="dn-rada-w">Czytaj</span></button>';
   }
   /* ── DZIŚ BEZ PLANU: generator albo trener (blizna-388) ──
      Konto BEZ trenera ma generator planów, konto Z trenerem nie (decyzja Filipa 26.11). O tym, co pokazać, gdy na dziś nie ma treningu, decyduje
@@ -828,7 +832,7 @@
   /** Nagłówek kafla. link = [napis, adres] albo null; przycisk = gotowy przycisk w miejscu linku (karta dnia), ma pierwszeństwo. */
   function gora(etykieta, kto, link, przycisk, ilu) {
     return '<div class="dn-gora">' + (ilu ? '<div class="dn-gora-z">' + ilu : "") + '<div><h2 class="dn-etykieta">' + esc(etykieta) + "</h2>" + (kto ? '<div class="dn-kto">' + esc(kto) + "</div>" : "") + "</div>" + (ilu ? "</div>" : "") +
-      (przycisk || (link ? '<a class="dn-link" href="' + esc(link[1]) + '">' + esc(link[0]) + " ›</a>" : "")) + "</div>";
+      (przycisk || (link ? '<a class="dn-link" href="' + esc(link[1]) + '">' + esc(link[0]) + "</a>" : "")) + "</div>";
   }
   function wkladTekst(wklad, koniec) {
     if (!wklad) return "";
@@ -846,11 +850,11 @@
   function ulicaHtml(d, wklad, adres, zeScena, koniec, dyplom) {
     var u = licznikUlicy(d), suma = u.suma, cel = u.cel, p = u.p;
     return (zeScena ? scenaHtml(adres) : "") + gora("Ulica", d.nazwa || "", null, '<div class="dn-gora-p">' + (kluczZwiniecia(d) ? '<button type="button" class="dn-link" data-dn="ul-zwin" aria-expanded="true">Zwiń</button>' : "") +
-      (adres ? '<a class="dn-link" href="' + esc(adres) + '">Zobacz ulicę ›</a>' : "") + "</div>") + progUlicyHtml(d) +
+      (adres ? '<a class="dn-link" href="' + esc(adres) + '">Zobacz ulicę</a>' : "") + "</div>") + progUlicyHtml(d) +
       '<div class="dn-ul-km' + (koniec ? ' dn-ul-km--koniec' : '') + '"><b>' + esc(kmSuma(suma)) + "</b><span>" + (koniec ? "km razem · akcja zakończona" : "z " + esc(kmSuma(cel)) + " km · " + esc(u.pTekst)) + "</span></div>" +
       (koniec ? "" : '<div class="dn-pasek" role="progressbar" aria-label="Postęp ulicy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p) + '"><i style="width:' + p.toFixed(1) + '%"></i></div>') +
       '<p class="dn-tekst" data-dn="wklad">' + wkladTekst(wklad, koniec) + "</p>" +
-      (dyplom ? '<div class="dn-ul-dyplom"><a class="dn-link" href="' + esc(dyplom) + '">Twój dyplom ›</a></div>' : "") + przyciskiUlicyHtml(d);
+      (dyplom ? '<div class="dn-ul-dyplom"><a class="dn-link" href="' + esc(dyplom) + '">Twój dyplom</a></div>' : "") + przyciskiUlicyHtml(d);
   }
   /* ZWIJANIE ULICY (D-B paczka 3, 1.12, blizna-439; decyzja Filipa 1.12 15:53 i 16:01): „Zwiń” w nagłówku kafla, zwinięty = jeden pasek (wycinek sceny:
      koparka w okienku z ramką A, „Kilometry dla <imię z bazy>”, km · %, „Rozwiń”), cel ≥ 44 px, aria-expanded. Stan ten sam co w starym Dziś (js/akcja.mjs,
@@ -882,7 +886,7 @@
     if (!o || !o.dn || o.koniec || !k || k.hidden || ulicaZwinieta(o.dn)) return "";
     var u = licznikUlicy(o.dn), t = tytulUlicy(o.dn), opis = t + ", " + kmSuma(u.suma) + " km, " + u.pTekst;
     return '<button type="button" class="dn-ap" data-dn="do-ulicy" aria-label="' + esc("Przewiń do Ulicy: " + opis) + '"><span class="dn-ap-o" aria-hidden="true"><img src="assets/ulica/koparka.webp" alt="" width="34" height="24" decoding="async"></span>' +
-      '<span class="dn-ap-t"><b>' + esc(t) + "</b> · " + esc(kmSuma(u.suma)) + " km · " + esc(u.pTekst) + '</span><i aria-hidden="true">›</i>' +
+      '<span class="dn-ap-t"><b>' + esc(t) + "</b> · " + esc(kmSuma(u.suma)) + " km · " + esc(u.pTekst) + '</span><i aria-hidden="true"></i>' +
       '<span class="dn-ap-p" aria-hidden="true"><i style="width:' + u.p.toFixed(1) + '%"></i></span></button>';
   }
   /** Pasek tygodnia (blizna-475) → kafel „Ten tydzień”: to samo przewinięcie i fokus co pasek Ulicy. */
@@ -943,7 +947,7 @@
   function progUlicyHtml(d) {
     var p = progUlicy(d); if (!p) return "";
     return '<div class="dn-ul-prog" role="status"><b>' + esc(akcjaF("tekstProgu")(p, d)) + "</b><span>Razem, krok po kroku. Dziękujemy.</span>" +
-      '<button type="button" class="dn-link" data-prog-udostepnij="' + esc(String(p)) + '">Udostępnij ›</button></div>';
+      '<button type="button" class="dn-link" data-prog-udostepnij="' + esc(String(p)) + '">Udostępnij</button></div>';
   }
   function przyciskiUlicyHtml(d) {
     var fp = akcjaF("plakatUrl"), fz = akcjaF("linkZbiorki"), pl = "", zb = "";
@@ -1207,8 +1211,8 @@
         esc(z.imie || "Zawodnik") + '</b> <span class="dn-sp-rodzaj"><span class="dn-sp-ik" aria-hidden="true">' + ikonaSvg("medal") + "</span>" + esc(co) + "</span></span>" +
         (widac ? '<span class="dn-sp-odz">' + obrazki + "</span>" : "") + "<small>" + esc(temu(z.kiedy, teraz)) + "</small></span></button></li>");
     }
-    return '<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność</h2></div><button type="button" class="dn-link" data-sekcja="social">Wszystko ›</button></div>' +
-      (osob > 0 || biegi.length ? "" : '<p class="dn-tekst dn-sp-pusto">Jeszcze nikt publiczny nie biegał w tej dobie. <button type="button" class="dn-link" data-sekcja="social">Zobacz Społeczność ›</button></p>') +
+    return '<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność</h2></div><button type="button" class="dn-link" data-sekcja="social">Wszystko</button></div>' +
+      (osob > 0 || biegi.length ? "" : '<p class="dn-tekst dn-sp-pusto">Jeszcze nikt publiczny nie biegał w tej dobie. <button type="button" class="dn-link" data-sekcja="social">Zobacz Społeczność</button></p>') +
       (wiersze.length ? '<ul class="dn-sp">' + wiersze.join("") + "</ul>" : "");
   }
   /** Przycisk wyniku: główny „Zaloguj wynik”, gdy na dziś jest niezrobiony plan; w dzień wolny, bez planu i po zrobionym planie mniejszy „Dodaj trening”.
@@ -1243,7 +1247,7 @@
   /** Nagłówek kafla treningu: po prawej miejsce na „Coś boli” (konto bez trenera, wypełnia je dzialania()) i „Plan ›”. */
   function goraTreningu(kto) {
     /* zwarta karta (blizna-475): „· od trenera” w wierszu etykiety zamiast drugiej linii pod nią */
-    return '<div class="dn-gora"><div><h2 class="dn-etykieta">' + esc("Trening na dziś") + (kto ? '<span class="dn-kto-obok"> · ' + esc(kto) + "</span>" : "") + "</h2></div>" + '<div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"></span><a class="dn-link" href="' + esc(PLAN) + '">Plan ›</a></div></div>';
+    return '<div class="dn-gora"><div><h2 class="dn-etykieta">' + esc("Trening na dziś") + (kto ? '<span class="dn-kto-obok"> · ' + esc(kto) + "</span>" : "") + "</h2></div>" + '<div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"></span><a class="dn-link" href="' + esc(PLAN) + '">Plan</a></div></div>';
   }
   /** Kafel Trening na dziś. lista = wiersze trainings z dzisiejszą datą; pogoda = gotowa linia albo ""; stan = wynik stanBezPlanu() (liczy się tylko przy pustej liście). */
   function treningHtml(lista, pogoda, stan, dzis) {
@@ -1289,7 +1293,7 @@
      SHARECARD.otworz (bez kopii jej kodu): „Karta dnia ›” w kaflu „Ostatni trening” (tylko trening z dziś albo z wczoraj) i „Zrób kartę dnia ›”
      pod zdaniem po zapisie „Jak poszło?”. Pierwszy ekran: zero zapytań; karta pobiera dopiero po dotknięciu (funkcja share-card, potem obraz).
      Bez sieci linku nie ma (karty nie da się zrobić). Brak SHARECARD na wczytanej stronie albo błąd przy otwarciu = wpis client_errors „karta-dnia”. */
-  function przyciskKarty(id, napis) { return '<button type="button" class="dn-link" data-dn="karta" data-log="' + esc(id) + '">' + esc(napis) + " ›</button>"; }
+  function przyciskKarty(id, napis) { return '<button type="button" class="dn-link" data-dn="karta" data-log="' + esc(id) + '">' + esc(napis) + "</button>"; }
   function kartaJest() {
     var S = w.SHARECARD;
     if (S && typeof S.otworz === "function") return true;
@@ -1593,7 +1597,7 @@
     ostTrasaUzbroj(sb || klient(), l[0]);   // linia trasy najnowszego wpisu: leniwie, raz na wpis (blizna-468)
   }
   /* Kolor (audyt A3, blizna-392): pomarańczowy był wszędzie, więc niczego nie wyróżniał. Etykiety kafli („Trening na dziś”, „Ulica”, „Jak poszło?”)
-     są szare (#8f8c97); pomarańcz zostaje dla linków i przycisków. „Zapisz raport” jest pełny dopiero po wyborze miny: wcześniej to przycisk
+     są szare (var(--st-tekst2)); pomarańcz zostaje dla linków i przycisków. „Zapisz raport” jest pełny dopiero po wyborze miny: wcześniej to przycisk
      w obrysie (dalej wygląda na przycisk i dalej reaguje: dotknięty bez miny mówi, czego brakuje), bo pełny pomarańczowy przycisk, którego
      jeszcze nie da się użyć, był najgłośniejszą rzeczą w kaflu. */
   function jpWybierz(kod) {
@@ -1628,7 +1632,7 @@
       var blok = jpCzesc("jp");
       stan.zapisane = true; usunSzkic(stan.id); zdarzenie();
       var wpis = null; for (var j = 0; j < dane.wpisy.length; j++) if (dane.wpisy[j] && dane.wpisy[j].id === stan.id) wpis = dane.wpisy[j];
-      var zKarta = kartaWpisu(wpis, false);   // „Zrób kartę dnia ›” do tego samego treningu (P1d)
+      var zKarta = kartaWpisu(wpis, false);   // „Zrób kartę dnia” do tego samego treningu (P1d)
       if (blok) { blok.className = "dn-jp-ok"; blok.innerHTML = "<b>Zapisane — dzięki!</b><p>" + esc(podpisPoZapisie(stan.kod, dane.trener === true)) + "</p>" + (zKarta ? '<p class="dn-jp-karta">' + przyciskKarty(stan.id, "Zrób kartę dnia") + "</p>" : ""); }
       if (!zKarta) w.setTimeout(function () { if (jp === stan) { jp = null; rysujWpisy(sb); } }, PODZIEKOWANIE_MS);   // z linkiem podziękowanie zostaje do następnego odświeżenia: 2,6 s nie wystarczy, żeby go dotknąć
     }).then(null, function (e) {
@@ -1885,7 +1889,7 @@
     if (!(poprz > 0) && !(teraz > 0)) return "";
     var r = teraz - poprz, ogon = DO_DNIA[ile - 1] ? " " + DO_DNIA[ile - 1] : "";
     if (Math.abs(r) < 0.5) return '<p class="dn-ty-por">Tyle samo co w zeszłym tygodniu' + ogon + "</p>";
-    return '<p class="dn-ty-por ' + (r > 0 ? "w-gore" : "w-dol") + '"><span aria-hidden="true">' + (r > 0 ? "▲" : "▼") + "</span> " + esc(kmSuma(Math.abs(r))) + " km " + (r > 0 ? "więcej" : "mniej") + " niż w zeszłym tygodniu" + ogon + "</p>";
+    return '<p class="dn-ty-por ' + (r > 0 ? "w-gore" : "w-dol") + '"><span aria-hidden="true">' + "" + "</span> " + esc(kmSuma(Math.abs(r))) + " km " + (r > 0 ? "więcej" : "mniej") + " niż w zeszłym tygodniu" + ogon + "</p>";
   }
   /** Ilustracja stanu tygodnia: pusty, cel (wszystkie dni z planem zrobione; same km w dzień bez planu to jeszcze nie cel, bo obok stoi „0 z 1”), seria (≥ 3 dni
       z rzędu), w trakcie. */
@@ -1913,7 +1917,7 @@
     }).join("");
     return gora("Ten tydzień", zakresDat(z), ["Kalendarz", PLAN]) +
       (pusto ? stanHtml("tydzien-pusty", "", (nowe ? "Słupki pojawią się po pierwszym treningu." : "W tym tygodniu jeszcze bez treningu.") + (t.kmPoprz > 0 ? " Tydzień temu: <b>" + esc(kmSuma(t.kmPoprz)) + " km</b>." : "")) +
-          '<div class="dn-slupki dn-puste" aria-hidden="true">' + slupki + "</div>" + (generator && !t.zaplanowane ? '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan ›</button>' : "")
+          '<div class="dn-slupki dn-puste" aria-hidden="true">' + slupki + "</div>" + (generator && !t.zaplanowane ? '<button type="button" class="dn-wlink" data-dn="generator">Ułóż plan</button>' : "")
         : '<div class="dn-ty-g"><div class="dn-ty-l"><div class="dn-ty-km"><b>' + esc(kmSuma(t.km)) + "</b><span>" + (!zPlanem ? "km" : ponadPlan(t) ? "km · plan " + esc(kmSuma(t.planKm)) : "z " + esc(kmSuma(t.planKm)) + " km") + "</span></div>" + porownanieHtml(t, z) + "</div>" + stanIlu(stanTygodnia(t)) + "</div>" +
           '<div class="dn-liczby dn-trzy dn-ty-male">' + L.map(function (x) { return '<div class="dn-l"><b>' + esc(x[0]) + (x[1] && x[0] !== "—" ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>"; }).join("") + "</div>" +
           '<div class="dn-slupki" role="img" aria-label="' + esc("Kilometry dzień po dniu: " + czyta.join("; ")) + '">' + slupki + "</div>" +

@@ -1,7 +1,7 @@
-// Blizna #362 (25.11.2026) — nowe Dziś, E1b: menu konta i chip „← Trener”.
+// Blizna #362 (25.11.2026) — nowe Dziś, E1b: menu konta i chip „Trener”.
 //
 // Nowe Dziś chowa na sekcji Dziś górny pasek starego ekranu. Razem z nim znikły: avatar z menu konta (jedyne „Wyloguj się”
-// i przełącznik dźwięków na tym ekranie) oraz chip „← Trener” (powrót trenera do panelu). Stare menu jest dzieckiem schowanego
+// i przełącznik dźwięków na tym ekranie) oraz chip „Trener” (powrót trenera do panelu). Stare menu jest dzieckiem schowanego
 // paska, więc nie da się go pokazać; nowe Dziś ma własny avatar i własne menu, ale pozycje wołają TE SAME funkcje starego
 // ekranu, a inicjały, zdjęcie, adres konta i napis o dźwiękach są odbiciem starych elementów (bez zapytań, bez pamięci telefonu).
 // Chip trenera: stary kod odsłania go tylko trenerom, a na czas banera momentu chowa z braku miejsca. Na nowym Dziś miejsce jest.
@@ -100,7 +100,7 @@ test('(3) menu: avatar otwiera i zamyka; pozycje wołają funkcje starego ekranu
   s.B.start(); s.B.start(); assert.equal(s.sluchaczeDok.length, 1, 'jeden nasłuch dokumentu mimo wielu startów');
 });
 
-test('(4) chip „← Trener”: tylko gdy stary kod odsłonił swój; dotknięcie klika stary odnośnik; zostaje, gdy stary chowa się na czas momentu', () => {
+test('(4) chip „Trener”: tylko gdy stary kod odsłonił swój; dotknięcie klika stary odnośnik; zostaje, gdy stary chowa się na czas momentu', () => {
   const zawodnik = strona(); zawodnik.B.start();
   assert.equal(zawodnik.cz('trener').hidden, true, 'zawodnik nie dostaje przycisku do panelu, do którego nie ma prawa');
   zawodnik.dotknij('trener'); assert.equal(zawodnik.staryChip.klikniec, 1);
@@ -112,11 +112,11 @@ test('(4) chip „← Trener”: tylko gdy stary kod odsłonił swój; dotknięc
   assert.equal(s.cz('trener').hidden, false, 'na nowym Dziś miejsce jest: chip zostaje');
   s.dotknij('trener'); assert.equal(s.staryChip.klikniec, 1, 'stary odnośnik: ten sam adres i to samo sprzątanie po podglądzie');
   assert.match(HTML, /<a id="back-to-trener" href="trener\.html" onclick="sessionStorage\.removeItem\('_fromTrener'\)" style="display:none;/);
-  assert.match(s.korzen.innerHTML, /<header class="dn-naglowek[^>]*>(?:<img class="dn-kadr-o"[^>]*>)?(?:<span class="dn-kadr-g" aria-hidden="true"><\/span>)?<div><button type="button" class="dn-trener" data-dn="trener" hidden>← Trener<\/button><div class="dn-data(?: dn-data-[ms])?"/);   // klasa długiej daty (26.11) nie dotyczy chipa
+  assert.match(s.korzen.innerHTML, /<header class="dn-naglowek[^>]*>(?:<img class="dn-kadr-o"[^>]*>)?(?:<span class="dn-kadr-g" aria-hidden="true"><\/span>)?<div><button type="button" class="dn-trener" data-dn="trener" hidden>Trener<\/button><div class="dn-data(?: dn-data-[ms])?"/);   // klasa długiej daty (26.11) nie dotyczy chipa
   const wczesniej = strona({ chip: 'block' }); wczesniej.B.start();
   assert.equal(wczesniej.cz('trener').hidden, false, 'chip odsłonięty przed startem modułu');
   const podglad = strona({ chip: 'block', search: '?from=trener' }); podglad.B.start();
-  assert.notEqual(podglad.korzen.innerHTML, '', 'od blizna-476 podgląd trenera (własne konto) ma nowe Dziś'); assert.equal(podglad.cz('trener').hidden, false, 'z chipem „← Trener”');
+  assert.notEqual(podglad.korzen.innerHTML, '', 'od blizna-476 podgląd trenera (własne konto) ma nowe Dziś'); assert.equal(podglad.cz('trener').hidden, false, 'z chipem „Trener”');
 });
 
 test('(5) granice: moduł bez własnego wylogowania i bez sprzątania pamięci telefonu; cele dotyku 44 px; style tylko pod #dzis-nowy', () => {

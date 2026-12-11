@@ -29,7 +29,7 @@
      Reguły powtórzone z js/dzis-nowy.mjs co do znaku (tablica nie woła Dziś, bo Dziś bywa niezaładowane): rodzajIlu(typ, zBiegu) → 11 rodzajów,
      ileWariantow(rodzaj) → 4 dla biegu, 3 dla reszty, wariantZId(id, n) → FNV-1a z id, wariantyWpisow(wpisy) → sąsiad z tym samym rodzajem i wariantem
      dostaje następny, ikonaRodzaju(typ, wariant, zBiegu) → adres bez końcówki rozmiaru. Listy typów biegowych tu NIE MA: bieg rozpoznaje window.isRunType.
-     Grafiki: assets/ui/spolecznosc/ (ten sam styl: ciemne tło #0f0f13, pomarańcz, krem, morski; bez tekstu i twarzy).
+     Grafiki: assets/ui/spolecznosc/ (ten sam styl: ciemne tło var(--st-karta), pomarańcz, krem, morski; bez tekstu i twarzy).
      Gdy Dziś przejdzie na B, tę sekcję wynosimy do osobnego pliku ładowanego zwykłym <script src> (wtedy wersjonuje go deploy). */
   var STYL_B = {
     GRAFIKI: "assets/ui/spolecznosc/",
@@ -61,7 +61,7 @@
       return STYL_B.RODZAJE_KAT + r + "-" + ((v >= 0 && v < STYL_B.ileWariantow(r) ? v : 0) + 1);
     },
     CSS:
-      ".bmb{--bmb-tlo:#0f0f13;--bmb-karta:#17171d;--bmb-kreska:#262630;--bmb-tekst:#c8c5cf;--bmb-mocny:#fbf7ef;--bmb-cichy:#9d99a8;--bmb-akcent:#ff9060;--bmb-akcent-tlo:rgba(255,144,96,.12);--bmb-odstep:14px;--bmb-promien:24px;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
+      ".bmb{--bmb-tlo:var(--st-karta);--bmb-karta:var(--st-karta);--bmb-kreska:var(--st-linia2);--bmb-tekst:var(--st-tekst2);--bmb-mocny:var(--st-tekst);--bmb-cichy:var(--st-tekst2);--bmb-akcent:var(--st-akcent3);--bmb-akcent-tlo:rgba(255,144,96,.12);--bmb-odstep:14px;--bmb-promien:24px;color:var(--bmb-tekst);font:400 14px/1.45 'DM Sans',sans-serif}" +
       ".bmb .bmb-karta{background:var(--bmb-karta);border:0;border-radius:var(--bmb-promien);padding:16px;margin:0 0 var(--bmb-odstep)}" +
       ".bmb .bmb-etykieta{margin:0 0 4px;color:var(--bmb-akcent);font:700 11px/1.4 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase}" +
       ".bmb .bmb-liczba{color:var(--bmb-mocny);font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}" +
@@ -222,7 +222,7 @@
     "#spol-nowa .sp-pas-t{position:absolute;left:14px;right:14px;bottom:10px;color:var(--bmb-mocny)}" +
     "#spol-nowa .sp-dzien .sp-w{min-height:72px;margin:0 0 8px;padding:12px 14px;border-top:0;border-radius:18px}" +
     "#spol-nowa .sp-dzien .sp-w:last-child{margin-bottom:0}" +
-    "#spol-nowa .sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 15px/1 'DM Sans',sans-serif}" +
+    "#spol-nowa .sp-av{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--st-tekst);font:700 15px/1 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
     "#spol-nowa .sp-tydz .bmb-liczba{font-size:44px}" +
     "#spol-nowa .sp-tydz-o{margin:6px 0 0;color:var(--bmb-tekst);font:400 14px/1.4 'DM Sans',sans-serif}" +
@@ -299,7 +299,7 @@
     "#spol-nowa .sp-wpis-foto-b{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:zoom-in}" +
     "#spol-nowa .sp-podglad{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92)}" +
     "#spol-nowa .sp-podglad img{max-width:100%;max-height:100%;object-fit:contain}" +
-    "#spol-nowa .sp-podglad-x{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.5);color:#fff;font:400 28px/1 'DM Sans',sans-serif;cursor:pointer}" +
+    "#spol-nowa .sp-podglad-x{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.5);color:var(--st-tekst);font:400 28px/1 'DM Sans',sans-serif;cursor:pointer}" +
     "#spol-nowa .sp-szk{display:block;height:14px;border-radius:7px;background:var(--bmb-kreska);margin:10px 0}" +
     "#spol-nowa .sp-szk.k{width:55%}" +
     "#spol-nowa .sp-baner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--bmb-kreska);border-radius:16px;background:var(--bmb-karta);font:400 13px/1.4 'DM Sans',sans-serif}" +
@@ -309,7 +309,7 @@
     "#spol-nowa .sp-koniec{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 0;color:var(--bmb-cichy);font:400 13px/1.4 'DM Sans',sans-serif}" +
     "#spol-nowa .sp-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
     "@media (min-width:900px){#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bmb-tlo)}" +
-    "#spol-nowa .sp-tlo::before{content:\"\";position:absolute;left:0;right:0;bottom:0;height:46vh;background:url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/cover no-repeat;filter:brightness(.32) saturate(.45);-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}" +
+    "#spol-nowa .sp-tlo::before{content:\"\";position:absolute;left:0;right:0;bottom:0;height:46vh;background:url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/cover no-repeat;filter:brightness(.32) saturate(.45);-webkit-mask-image:linear-gradient(transparent,var(--st-tlo) 70%);mask-image:linear-gradient(transparent,var(--st-tlo) 70%)}" +
     "#spol-nowa .sp-tlo::after{content:\"\";position:absolute;top:0;bottom:0;left:50%;width:680px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(15,15,19,0),rgba(15,15,19,.96) 18%,rgba(15,15,19,.96) 82%,rgba(15,15,19,0))}}" +
     "@media (prefers-reduced-transparency:reduce){#spol-nowa .sp-tlo{display:none!important}}";
   /* Sekcja wokół tablicy (dodatek S-B3, blizna-428): zakładki i baner w stylu B, tylko gdy zawodnik.html da sekcji klasę spol-b (nowa tablica działa).
@@ -317,18 +317,18 @@
   var CSS_SEKCJA =
     "#section-social.spol-b .social-baner{height:150px!important;border-radius:24px!important}" +
     "#section-social.spol-b .social-baner-kicker{display:none!important}" +
-    "#section-social.spol-b .social-baner-tytul{color:#fbf7ef!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}" +
+    "#section-social.spol-b .social-baner-tytul{color:var(--st-tekst)!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}" +
     "#section-social.spol-b .social-baner-tytul span{display:none!important}" +
     "#section-social.spol-b .social-baner-tytul::after{content:\"Społeczność\"}" +
-    "#section-social.spol-b #social-tabs{gap:2px!important;margin-bottom:12px!important;padding:4px!important;border:0!important;border-radius:16px!important;background:#17171d!important;overflow:hidden!important}" +
-    "#section-social.spol-b #social-tabs button{flex:1 1 auto!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9d99a8!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}" +
+    "#section-social.spol-b #social-tabs{gap:2px!important;margin-bottom:12px!important;padding:4px!important;border:0!important;border-radius:16px!important;background:var(--st-karta)!important;overflow:hidden!important}" +
+    "#section-social.spol-b #social-tabs button{flex:1 1 auto!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--st-tekst2)!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}" +
     "@media (max-width:379px){#section-social.spol-b #social-tabs button{font-size:12px!important}}" +
     "#section-social.spol-b #social-tabs #stab-find{flex:0 0 44px!important;display:flex!important;align-items:center;justify-content:center}" +
     "#section-social.spol-b #stab-find .stab-ikona{display:block!important}" +
     "#section-social.spol-b #stab-find .stab-tekst{display:none!important}" +
-    "#section-social.spol-b #friends-badge{position:absolute!important;top:1px!important;right:1px!important;width:auto!important;min-width:16px;height:16px!important;padding:0 4px;border-radius:8px!important;background:#ff9060!important;color:#1a0f08;font:700 10px/16px 'DM Sans',sans-serif!important;text-align:center;box-sizing:border-box;pointer-events:none}" +
-    "#section-social.spol-b #social-tabs button[aria-pressed=true]{background:#2c1c14!important;color:#fbf7ef!important;box-shadow:inset 0 0 0 1px #ff9060}" +
-    "#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid #ff9060;outline-offset:-2px}";
+    "#section-social.spol-b #friends-badge{position:absolute!important;top:1px!important;right:1px!important;width:auto!important;min-width:16px;height:16px!important;padding:0 4px;border-radius:8px!important;background:var(--st-akcent3)!important;color:var(--st-karta);font:700 10px/16px 'DM Sans',sans-serif!important;text-align:center;box-sizing:border-box;pointer-events:none}" +
+    "#section-social.spol-b #social-tabs button[aria-pressed=true]{background:var(--st-karta2)!important;color:var(--st-tekst)!important;box-shadow:inset 0 0 0 1px var(--st-akcent3)}" +
+    "#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid var(--st-akcent3);outline-offset:-2px}";
   function styl() {
     if (d.getElementById("spol-nowa-styl")) return;
     var s = d.createElement("style"); s.id = "spol-nowa-styl"; s.textContent = STYL_B.CSS + CSS + CSS_SEKCJA; d.head.appendChild(s);

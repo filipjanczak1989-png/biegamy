@@ -176,7 +176,7 @@ describe('kilometry w kubełkach', () => {
   test('najwyższy słupek dostaje 110 px i wyróżnienie', async () => {
     const { kol, html } = await renderuj('week', [log(SOBOTA, 42)], SOBOTA);
     assert.equal(Math.max(...kol.map((k) => k.h)), 110);
-    assert.equal(html.includes('linear-gradient(180deg,#e8561e,#fb923c)'), true);
+    assert.equal(html.includes('linear-gradient(180deg,var(--st-akcent),var(--st-akcent3))'), true);
   });
 
   test('brak logów chowa całą kartę', async () => {

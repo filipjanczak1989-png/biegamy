@@ -1,5 +1,5 @@
 /* BLIZNA 488 (Filip 3.12 00:50): linia trasy w Kalendarzu B (zwiad okna 2 z 2.12 23:35, wariant A). Wpis z zegarka (source = intervals) z kształtem
-   trasy dostaje w wierszu tygodnia linię ZAMIAST ilustracji, w tym samym polu 44 px (bez skoku), tło kafelka #1b1b21. Jedno zapytanie
+   trasy dostaje w wierszu tygodnia linię ZAMIAST ilustracji, w tym samym polu 44 px (bez skoku), tło kafelka var(--st-karta2). Jedno zapytanie
    trasy?select=log_id,ksztalt&log_id=in.(…) na oglądany tydzień, pamięć po log_id (powrót do tygodnia bez zapytania), linia także rower i spacer,
    przy kilku wpisach linia wpisu z wiersza bez pożyczania; offline i błąd = ilustracja po cichu; trener bez zapytania; BM_DZIS.trasaMini
    i _icuDekodujKsztalt bez kopiowania; przy wczytaniu zapytanie równolegle ze Stravą przed _calDaneGotowe (pierwsza klatka z liniami). Bez migracji. */
@@ -124,13 +124,13 @@ test('(4) inny tydzień: ilustracja od razu, po odpowiedzi linia w tym samym pol
   s.rysuj(); await odczekaj(); assert.equal(s.zap.length, 1, 'kolejne rysowanie: z pamięci');
 });
 
-test('(5) bez kopii: BM_DZIS.trasaMini i dekoder z sb.js; reguły .dn-trasa z modułu, tylko tło #1b1b21', () => {
+test('(5) bez kopii: BM_DZIS.trasaMini i dekoder z sb.js; reguły .dn-trasa z modułu, tylko tło var(--st-karta2)', () => {
   assert.doesNotMatch(KAL, /function trasaMini\(|_icuDekodujKsztalt\s*=|function _icuDekodujKsztalt/, 'kalendarz nie ma własnego rysowania ani dekodera');
   assert.match(fn('_kalBTresc'), /tr = k \? B\.trasaMini\(k\) : ''/);
   const css = eval(MODUL.slice(MODUL.indexOf('var CSS = ') + 10, MODUL.lastIndexOf(';', MODUL.indexOf('function wstawCss'))));
   const m = (suf) => css.match(new RegExp('#dzis-nowy ' + suf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}'))[1];
   const k = (suf) => { const x = KAL.match(new RegExp('html\\.kal-b #mobile-view ' + suf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}')); assert.ok(x, suf); return x[1]; };
-  assert.equal(k('.dn-trasa'), m('.dn-trasa').replace('background:#0f0f13', 'background:#1b1b21'), 'kafelek jak w Dziś, tło jak pusty kafelek K2');
+  assert.equal(k('.dn-trasa'), m('.dn-trasa').replace('background:var(--st-karta)', 'background:var(--st-karta2)'), 'kafelek jak w Dziś, tło jak pusty kafelek K2');
   assert.match(k('.dn-trasa'), /width:44px;height:44px/, 'to samo pole co ilustracja');
   assert.equal(k('.dn-trasa svg'), m('.dn-trasa svg')); assert.equal(k('.dn-trasa polyline'), m('.dn-trasa polyline'));
   assert.doesNotMatch(KAL.slice(KAL.indexOf('KALENDARZ B · LINIA TRASY')), /trasy_mapa|ksztalt_pub|trasa_mapa/, 'własny trening: pełny kształt z tabeli, bez wersji dla obcych');

@@ -89,11 +89,11 @@ test('(3) CSS ramy: czekanie chowa wszystko, co chowa gotowy ekran, plus stary n
   const wys = (k) => { const m = css.match(new RegExp('#dzis-nowy \\.dn-rama \\.' + k + '\\{[^}]*height:(\\d+)px')); assert.ok(m, k); return Number(m[1]); };
   assert.deepEqual([wys('dn-r-n'), wys('dn-r-tp'), wys('dn-r-rz'), wys('dn-r-t'), wys('dn-r-k')], [128, 52, 48, 147, 99], 'wysokości zmierzone w szkielecie modułu 2.12 (360 i 390 px)');
   const reg = (sel) => { const m = MODUL.match(new RegExp('#dzis-nowy \\.' + sel + '\\{([^}]*)\\}')); assert.ok(m, sel); return m[1]; };
-  assert.match(reg('dn-tp'), /min-height:52px;margin:0 0 8px;[^}]*border:1px solid #232329;border-radius:14px;background:#0f0f13/, 'pasek tygodnia modułu = rama');
-  assert.match(reg('dn-okr'), /width:48px;height:48px;border-radius:50%;border:1px solid #2a2a30;background:#0f0f13/, 'kółko modułu = rama');
-  assert.match(reg('dn-zapytaj'), /min-height:44px;[^}]*border-radius:24px;[^}]*border:1px solid #2a2a30;background:#0f0f13/, 'Zapytaj modułu = rama');
-  assert.match(reg('dn-kafel'), /background:#0f0f13;border:1px solid #232329;border-radius:18px/, 'karta modułu = rama');
-  assert.match(css, /#dzis-nowy \.dn-rama i\{[^}]*margin:0 0 8px;border:1px solid #232329;border-radius:18px;background:#0f0f13\}/);
+  assert.match(reg('dn-tp'), /min-height:52px;margin:0 0 8px;[^}]*border:1px solid var\(--st-karta2\);border-radius:14px;background:var\(--st-karta\)/, 'pasek tygodnia modułu = rama');
+  assert.match(reg('dn-okr'), /width:48px;height:48px;border-radius:50%;border:1px solid var\(--st-linia2\);background:var\(--st-karta\)/, 'kółko modułu = rama');
+  assert.match(reg('dn-zapytaj'), /min-height:44px;[^}]*border-radius:24px;[^}]*border:1px solid var\(--st-linia2\);background:var\(--st-karta\)/, 'Zapytaj modułu = rama');
+  assert.match(reg('dn-kafel'), /background:var\(--st-karta\);border:1px solid var\(--st-karta2\);border-radius:18px/, 'karta modułu = rama');
+  assert.match(css, /#dzis-nowy \.dn-rama i\{[^}]*margin:0 0 8px;border:1px solid var\(--st-karta2\);border-radius:18px;background:var\(--st-karta\)\}/);
 });
 
 test('(4) moduł: rama kończy się przy pokaz() i stop(); przed pierwszym showSection() sekcję mówi adres (?tab=social to nie Dziś)', () => {

@@ -27,9 +27,9 @@ const RAZEM = (t) => '<span class="dn-sp-p"><span class="dn-ukryte">razem </span
 const RODZAJ = (nazwa) => '<span class="dn-sp-rodzaj">' + nazwa + '</span>';   // od blizna-434 sama nazwa; ilustracja 44 px stoi przy km
 const bezIlu = (h) => h.replace(/<img class="dn-ilu"[^>]*>/g, '');
 
-test('(1) bez podpisu „profile publiczne”: pod etykietą nic, „Wszystko ›” zostaje', () => {
+test('(1) bez podpisu „profile publiczne”: pod etykietą nic, „Wszystko” zostaje', () => {
   const h = kafelka(DOBA);
-  assert.ok(h.startsWith('<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność</h2></div><button type="button" class="dn-link" data-sekcja="social">Wszystko ›</button></div>'));
+  assert.ok(h.startsWith('<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność</h2></div><button type="button" class="dn-link" data-sekcja="social">Wszystko</button></div>'));
   assert.doesNotMatch(h, /dn-kto|profile publiczne/);
   assert.doesNotMatch(MODUL.replace(/\/\*[\s\S]*?\*\//g, ''), /<div class="dn-kto">profile publiczne/);
 });

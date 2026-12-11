@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '54a16dc4dc364d8ac05ce3096d4f25de6668f6af8b516f121213ff6d7d7fe3db';   // 9.12 (blizna-560): waga do kalorii identyfikatorem konta, widżet „Odżywianie dziś” usunięty
+const PRZED_E0 = '117289e7e156c10775655fce0e8c26706b8321999c82d1636ad01b55cfd8a693';   // 11.12 (blizna-594): link css/styl-biegamy.css, spol-b-sekcja i rama szkieletu na tokenach; poprzednio: 9.12 (blizna-560): waga do kalorii identyfikatorem konta, widżet „Odżywianie dziś” usunięty
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

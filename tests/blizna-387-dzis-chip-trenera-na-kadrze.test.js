@@ -1,4 +1,4 @@
-// Blizna #387 (26.11.2026) — nowe Dziś: chip „← Trener” wisiał na środku zdjęcia w nagłówku.
+// Blizna #387 (26.11.2026) — nowe Dziś: chip „Trener” wisiał na środku zdjęcia w nagłówku.
 //
 // Chip (powrót do panelu trenera w podglądzie konta zawodnika) stoi w kolumnie tekstu nad datą. Bez zdjęcia to
 // dobre miejsce. Po wejściu kadru (blizna-385) kolumna tekstu leży na dole ramki, więc chip wypadł w połowie
@@ -22,7 +22,7 @@ test('(1) w ramce kadru: lewy górny róg, ciemna pigułka jak przyciski, cel do
   assert.equal(128 - 10 - 60 - 48, 10);
   assert.ok(MODUL.includes('#dzis-nowy .dn-trener{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;'), 'chip 48 px, jak kółka');
   assert.ok(MODUL.includes('height:128px;margin:0 -16px 8px;padding:0 16px 10px;align-items:flex-end;'), 'liczby, z których wynika położenie chipu');
-  const wyglad = 'border:1px solid rgba(255,255,255,.08);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f5f3ef;';
+  const wyglad = 'border:1px solid var(--st-linia);background:rgba(23,22,27,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--st-tekst);';
   assert.ok(MODUL.includes('#dzis-nowy .dn-akcje .dn-okr,#dzis-nowy .dn-zegarek .wc-badge{width:48px;height:48px;box-sizing:border-box;border-radius:50%;' + wyglad), 'kółka zegarka i dzwonka');
   assert.ok(MODUL.includes('border-radius:24px;' + wyglad), 'chip: ta sama obwódka, tło i kolor co kółka (od blizna-413)');
   assert.ok(MODUL.includes('#dzis-nowy .dn-kadr .dn-powitanie{line-height:40px;margin:-1px 0 -3px;white-space:nowrap;'), 'kolumna tekstu ma stałą wysokość (blizna-385), więc chip liczony od jej dołu stoi zawsze w tym samym miejscu');
@@ -30,7 +30,7 @@ test('(1) w ramce kadru: lewy górny róg, ciemna pigułka jak przyciski, cel do
 
 test('(2) kolejność w dokumencie bez zmian: chip jest pierwszy w kolumnie tekstu (czytnik ekranu i klawiatura: Trener, data, powitanie, przyciski)', () => {
   const s = strona(); s.B.start();
-  assert.match(naglowek(s), /<span class="dn-kadr-g" aria-hidden="true"><\/span><div><button type="button" class="dn-trener" data-dn="trener" hidden>← Trener<\/button><div class="dn-data/);
+  assert.match(naglowek(s), /<span class="dn-kadr-g" aria-hidden="true"><\/span><div><button type="button" class="dn-trener" data-dn="trener" hidden>Trener<\/button><div class="dn-data/);
   assert.ok(MODUL.includes('#dzis-nowy .dn-kadr > div{position:relative;z-index:1;min-width:0}'), 'chip pozycjonowany względem kolumny tekstu, nad zdjęciem i gradientem');
 });
 

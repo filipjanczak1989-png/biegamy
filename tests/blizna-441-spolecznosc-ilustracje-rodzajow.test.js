@@ -115,7 +115,7 @@ test('(4) styl: ilustracja 44 px z promieniem 12 px na tle klocków; prawa stron
   assert.ok(wDzis && naTablicy); assert.equal(naTablicy[1], wDzis[1], 'te same deklaracje co .dn-sp-p w Dziś');
   assert.match(naTablicy[1], /min-width:68px/);
   assert.match(/#spol-nowa \.sp-r\{([^}]*)\}/.exec(MODUL)[1], /min-width:68px/, 'wiersz bez km trzyma tę samą kolumnę');
-  assert.match(MODUL, /--bmb-tlo:#0f0f13/);
+  assert.match(MODUL, /--bmb-tlo:var\(--st-karta\)/);
 });
 
 test('(5) sąsiedzi na liście: ten sam rodzaj i ten sam wariant → następny; inne zdarzenie przerywa sąsiedztwo; klucz jak w kaflu Dziś', async () => {

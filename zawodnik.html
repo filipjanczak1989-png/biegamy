@@ -18,6 +18,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <title>BiegaMy — Mój Plan</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <!-- DZIS-E0 1 początek: nowe Dziś (plan 13.11 §1–2, Filip 23.11; od blizna-476 dla wszystkich). Od blizna-483 (Filip 2.12: „od pierwszej klatki nowy
      wygląd”) decyzja zapada TU, bez czekania na bazę: każda sesja dostaje html.dzis-nowy od razu. Stary ekran tylko przy ?dzis=stary albo po odpowiedzi
@@ -27,7 +28,7 @@
      html[data-start-tab] pokazuje Społeczność od pierwszej klatki, zdejmuje go pierwsze showSection(). -->
 <script>
 (function (w, d) {
-  var KLUCZ = 'bm_dzis_wersja_', MODUL_V = '4f79d01087', h = d.documentElement;
+  var KLUCZ = 'bm_dzis_wersja_', MODUL_V = '25515b066d', h = d.documentElement;
   function uid() { try { var s = JSON.parse(w.localStorage.getItem('sb-afqojgkaveykxbltxzwm-auth-token') || 'null'); return (s && s.user && s.user.id) || null; } catch (e) { return null; } }
   function wymuszonyStary() { try { return new URLSearchParams(w.location.search).get('dzis') === 'stary'; } catch (e) { return false; } }
   function wylacznik(u) { try { var k = JSON.parse(w.localStorage.getItem(KLUCZ + u) || 'null'); return !!(k && k.w === 'stary'); } catch (e) { return false; } }
@@ -98,17 +99,17 @@ html.dzis-nowy.dzis-czeka body > #okienko-pole, html.dzis-nowy.dzis-czeka body >
 html.dzis-nowy.dzis-czeka #dzis-nowy[hidden]{display:block!important;padding:4px 16px 8px}
 #dzis-nowy .dn-rama{display:none}
 html.dzis-nowy.dzis-czeka #dzis-nowy .dn-rama{display:block}
-#dzis-nowy .dn-rama i{display:block;position:relative;box-sizing:border-box;margin:0 0 8px;border:1px solid #232329;border-radius:18px;background:#0f0f13}
-#dzis-nowy .dn-rama i::before{content:"";position:absolute;left:12px;top:14px;width:112px;height:10px;border-radius:5px;background:#1b1b21}
-#dzis-nowy .dn-rama .dn-r-n{height:128px;margin:0 -16px 8px;border:0;border-radius:0 0 20px 20px;background:#161818}
+#dzis-nowy .dn-rama i{display:block;position:relative;box-sizing:border-box;margin:0 0 8px;border:1px solid var(--st-karta2);border-radius:18px;background:var(--st-karta)}
+#dzis-nowy .dn-rama i::before{content:"";position:absolute;left:12px;top:14px;width:112px;height:10px;border-radius:5px;background:var(--st-karta2)}
+#dzis-nowy .dn-rama .dn-r-n{height:128px;margin:0 -16px 8px;border:0;border-radius:0 0 20px 20px;background:var(--st-karta2)}
 #dzis-nowy .dn-rama .dn-r-n::before{left:16px;top:73px;width:132px}
-#dzis-nowy .dn-rama .dn-r-n::after{content:"";position:absolute;left:16px;top:92px;width:150px;height:26px;border-radius:8px;background:#1b1b21}
-#dzis-nowy .dn-rama .dn-r-n b{position:absolute;right:16px;top:74px;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:1px solid #2a2a30;background:#0f0f13}
+#dzis-nowy .dn-rama .dn-r-n::after{content:"";position:absolute;left:16px;top:92px;width:150px;height:26px;border-radius:8px;background:var(--st-karta2)}
+#dzis-nowy .dn-rama .dn-r-n b{position:absolute;right:16px;top:74px;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:1px solid var(--st-linia2);background:var(--st-karta)}
 #dzis-nowy .dn-rama .dn-r-tp{height:52px;border-radius:14px}
 #dzis-nowy .dn-rama .dn-r-tp::before{top:20px}
 #dzis-nowy .dn-rama .dn-r-rz{display:flex;align-items:center;gap:8px;height:48px;border:0;border-radius:0;background:none}
 #dzis-nowy .dn-rama .dn-r-rz::before{display:none}
-#dzis-nowy .dn-rama .dn-r-rz b{flex:1 1 auto;height:44px;box-sizing:border-box;border-radius:24px;border:1px solid #2a2a30;background:#0f0f13}
+#dzis-nowy .dn-rama .dn-r-rz b{flex:1 1 auto;height:44px;box-sizing:border-box;border-radius:24px;border:1px solid var(--st-linia2);background:var(--st-karta)}
 #dzis-nowy .dn-rama .dn-r-rz b + b{flex:0 0 48px;height:48px;border-radius:50%}
 #dzis-nowy .dn-rama .dn-r-t{height:147px}
 #dzis-nowy .dn-rama .dn-r-k{height:99px}
@@ -126,7 +127,7 @@ html[data-start-tab="social"] body > .coach-box{display:none!important}
 <!-- DZIS-E0 2 koniec -->
 <!-- blizna-483: sekcja Społeczności w stylu B od pierwszej klatki. Kopia CSS_SEKCJA z modułu tablicy Społeczności znak w znak (moduł dochodzi dopiero po
      zalogowaniu; pilnuje tego test blizna-483), do tego stara Aktywność schowana i miejsce tablicy widoczne pod spol-b. -->
-<style id="spol-b-sekcja">#section-social.spol-b .social-baner{height:150px!important;border-radius:24px!important}#section-social.spol-b .social-baner-kicker{display:none!important}#section-social.spol-b .social-baner-tytul{color:#fbf7ef!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}#section-social.spol-b .social-baner-tytul span{display:none!important}#section-social.spol-b .social-baner-tytul::after{content:"Społeczność"}#section-social.spol-b #social-tabs{gap:2px!important;margin-bottom:12px!important;padding:4px!important;border:0!important;border-radius:16px!important;background:#17171d!important;overflow:hidden!important}#section-social.spol-b #social-tabs button{flex:1 1 auto!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9d99a8!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}@media (max-width:379px){#section-social.spol-b #social-tabs button{font-size:12px!important}}#section-social.spol-b #social-tabs #stab-find{flex:0 0 44px!important;display:flex!important;align-items:center;justify-content:center}#section-social.spol-b #stab-find .stab-ikona{display:block!important}#section-social.spol-b #stab-find .stab-tekst{display:none!important}#section-social.spol-b #friends-badge{position:absolute!important;top:1px!important;right:1px!important;width:auto!important;min-width:16px;height:16px!important;padding:0 4px;border-radius:8px!important;background:#ff9060!important;color:#1a0f08;font:700 10px/16px 'DM Sans',sans-serif!important;text-align:center;box-sizing:border-box;pointer-events:none}#section-social.spol-b #social-tabs button[aria-pressed=true]{background:#2c1c14!important;color:#fbf7ef!important;box-shadow:inset 0 0 0 1px #ff9060}#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid #ff9060;outline-offset:-2px}
+<style id="spol-b-sekcja">#section-social.spol-b .social-baner{height:150px!important;border-radius:24px!important}#section-social.spol-b .social-baner-kicker{display:none!important}#section-social.spol-b .social-baner-tytul{color:var(--st-tekst)!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}#section-social.spol-b .social-baner-tytul span{display:none!important}#section-social.spol-b .social-baner-tytul::after{content:"Społeczność"}#section-social.spol-b #social-tabs{gap:2px!important;margin-bottom:12px!important;padding:4px!important;border:0!important;border-radius:16px!important;background:var(--st-karta)!important;overflow:hidden!important}#section-social.spol-b #social-tabs button{flex:1 1 auto!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--st-tekst2)!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}@media (max-width:379px){#section-social.spol-b #social-tabs button{font-size:12px!important}}#section-social.spol-b #social-tabs #stab-find{flex:0 0 44px!important;display:flex!important;align-items:center;justify-content:center}#section-social.spol-b #stab-find .stab-ikona{display:block!important}#section-social.spol-b #stab-find .stab-tekst{display:none!important}#section-social.spol-b #friends-badge{position:absolute!important;top:1px!important;right:1px!important;width:auto!important;min-width:16px;height:16px!important;padding:0 4px;border-radius:8px!important;background:var(--st-akcent3)!important;color:var(--st-karta);font:700 10px/16px 'DM Sans',sans-serif!important;text-align:center;box-sizing:border-box;pointer-events:none}#section-social.spol-b #social-tabs button[aria-pressed=true]{background:var(--st-karta2)!important;color:var(--st-tekst)!important;box-shadow:inset 0 0 0 1px var(--st-akcent3)}#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid var(--st-akcent3);outline-offset:-2px}
 #section-social.spol-b #social-feed-content{display:none}#section-social.spol-b #spol-nowa[hidden]{display:block}</style>
 <style>
 /* ══ BIEGAMY — PREMIUM UI v3 ══════════════════════════════════════════ */
@@ -10238,7 +10239,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = '1c9ed3b6cb';
+const SPOL_V = 'f07eec2adf';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {

@@ -19,7 +19,7 @@ test('(1) pigułka rodzaju nad celem; cel fontem liczb 28 px; licznik Ulicy 32 p
   const B = strona().B, h = B.treningHtml([T({})], '');
   assert.match(h, /<div class="dn-plan"><div class="dn-plan-g"><img class="dn-ilu" src="assets\/ui\/rodzaje\/interwaly-[123]-96\.webp"[^>]*><span class="dn-typ dn-typ-b">Interwały<\/span><\/div><span class="dn-cel"><span>8,0 km ·<\/span> <span>4:30 \/km<\/span><\/span><\/div>/, 'najpierw rząd z pigułką, pod nim cel');
   assert.ok(MODUL.includes('#dzis-nowy .dn-plan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 8px}'), 'kolumna: pigułka nad celem');
-  assert.ok(MODUL.includes("#dzis-nowy .dn-cel{color:#f5f3ef;font:400 28px/1.1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em}"), 'cel fontem liczb 28 px (ten sam krój co liczby w kaflach)');
+  assert.ok(MODUL.includes("#dzis-nowy .dn-cel{color:var(--st-tekst);font:400 28px/1.1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.02em}"), 'cel fontem liczb 28 px (ten sam krój co liczby w kaflach)');
   assert.ok(MODUL.includes("#dzis-nowy .dn-ul-km b{font:400 32px/1 'Bebas Neue','DM Sans',sans-serif;"), 'licznik Ulicy 32 px: mniejszy niż dotąd (40), większy od celu o jeden stopień');
   assert.doesNotMatch(MODUL, /\.dn-cel\{[^}]*15px|\.dn-ul-km b\{[^}]*40px/);
 });

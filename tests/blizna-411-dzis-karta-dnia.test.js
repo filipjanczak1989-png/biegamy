@@ -5,8 +5,8 @@
 // Na karcie: imię, zdjęcie profilu, data (godzina tylko z zegarka), dystans, rodzaj, czas i tempo, przewyższenie, kalorie;
 // tętno tylko przy hr_public (wybór zawodnika). Bez komentarza i bez odczucia (share-card ich nie czyta).
 // Nowe wejścia (oba przez SHARECARD.otworz, bez kopii kodu karty w module):
-//   1. „Karta dnia ›” w prawym górnym rogu kafla „Ostatni trening” (styl .dn-link jak „Plan ›”), tylko trening z dziś albo z wczoraj;
-//   2. „Zrób kartę dnia ›” pod zdaniem po udanym zapisie „Jak poszło?”, do tego samego treningu; z linkiem podziękowanie zostaje
+//   1. „Karta dnia” w prawym górnym rogu kafla „Ostatni trening” (styl .dn-link jak „Plan”), tylko trening z dziś albo z wczoraj;
+//   2. „Zrób kartę dnia” pod zdaniem po udanym zapisie „Jak poszło?”, do tego samego treningu; z linkiem podziękowanie zostaje
 //      do następnego odświeżenia (2,6 s nie wystarczy, żeby trafić); bez karty jak dotąd znika po 2,6 s.
 // Pierwszy ekran: zero nowych zapytań (pobieranie dopiero po dotknięciu). Bez sieci linku nie ma.
 // Brak SHARECARD na wczytanej stronie albo błąd przy otwarciu = linku nie ma / wpis client_errors „karta-dnia”.
@@ -25,10 +25,10 @@ const dotknijKarte = (s, id) => s.korzen._zd.click({ target: { closest: (sel) =>
 const zgl = (s) => s.zgloszenia.map((a) => a[0] && a[0].message);
 const wczytana = async (o) => { const s = strona(o); s.B.start(); await s.doKonca(); return s; };
 
-test('(1) „Ostatni trening” z wczoraj: „Karta dnia ›” w rogu jak „Plan ›”; dotknięcie otwiera kartę TEGO wpisu; zero nowych zapytań', async () => {
+test('(1) „Ostatni trening” z wczoraj: „Karta dnia” w rogu jak „Plan”; dotknięcie otwiera kartę TEGO wpisu; zero nowych zapytań', async () => {
   const bez = await wczytana({ bezKarty: true }), s = await wczytana();
   const h = s.kafel('ostatni').innerHTML;
-  assert.match(h, /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2><div class="dn-kto">Spokojny · wczoraj<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›<\/button><\/div>/);
+  assert.match(h, /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora"><div class="dn-gora-z"><img class="dn-ilu" src="assets\/ui\/rodzaje\/bieg-[1-4]-96\.webp"[^>]*><div><h2 class="dn-etykieta">Ostatni trening<\/h2><div class="dn-kto">Spokojny · wczoraj<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia<\/button><\/div>/);
   assert.deepEqual(s.zapytania.map((z) => z.nazwa), bez.zapytania.map((z) => z.nazwa), 'te same zapytania z kartą i bez');
   const ile = s.zapytania.length;
   dotknijKarte(s, 'l1'); await s.tik();
@@ -38,7 +38,7 @@ test('(1) „Ostatni trening” z wczoraj: „Karta dnia ›” w rogu jak „Pl
 });
 
 test('(2) tylko dziś albo wczoraj: przedwczoraj i starsze bez linku; dziś z linkiem; bez dystansu (share-card odrzuca) bez linku', async () => {
-  assert.match((await wczytana({ wpisy: [wpis('l1', 2)] })).kafel('ostatni').innerHTML, /Spokojny · dziś<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia ›/);
+  assert.match((await wczytana({ wpisy: [wpis('l1', 2)] })).kafel('ostatni').innerHTML, /Spokojny · dziś<\/div><\/div><\/div><button type="button" class="dn-link" data-dn="karta" data-log="l1">Karta dnia/);
   for (const [w0, opis] of [[wpis('l1', 40), 'przedwczoraj'], [wpis('l1', 24 * 9), '9 dni'], [wpis('l1', 2, { distance_km: null }), 'bez dystansu']]) {
     const s = await wczytana({ wpisy: [w0] });
     assert.doesNotMatch(s.kafel('ostatni').innerHTML, /data-dn="karta"/, opis);
@@ -65,11 +65,11 @@ test('(4) brak SHARECARD na wczytanej stronie: linku nie ma, jeden wpis client_e
   assert.deepEqual(nieznany.stare, [], 'dotknięcie z id spoza wpisów nic nie otwiera');
 });
 
-test('(5) „Jak poszło?”: po udanym zapisie pod zdaniem „Zrób kartę dnia ›” do tego samego treningu; podziękowanie zostaje', async () => {
+test('(5) „Jak poszło?”: po udanym zapisie pod zdaniem „Zrób kartę dnia” do tego samego treningu; podziękowanie zostaje', async () => {
   const s = await wczytana({ wpisy: [wpis('l1', 20)] });   // atrapa odsyła na update całą listę wpisów, a moduł przyjmuje tylko jeden wiersz
   s.dotknij('jp-mina', 'good'); s.dotknij('jp-zapisz'); await s.doKonca();
   assert.equal(s.jp('jp').className, 'dn-jp-ok');
-  assert.equal(s.jp('jp').innerHTML, '<b>Zapisane — dzięki!</b><p>Trener to zobaczy, a forma policzy się dokładniej.</p><p class="dn-jp-karta"><button type="button" class="dn-link" data-dn="karta" data-log="l1">Zrób kartę dnia ›</button></p>');
+  assert.equal(s.jp('jp').innerHTML, '<b>Zapisane — dzięki!</b><p>Trener to zobaczy, a forma policzy się dokładniej.</p><p class="dn-jp-karta"><button type="button" class="dn-link" data-dn="karta" data-log="l1">Zrób kartę dnia</button></p>');
   assert.equal(s.czasomierze.filter((c) => c.zywy && c.ms === 2600).length, 0, 'z linkiem podziękowanie nie znika po 2,6 s');
   dotknijKarte(s, 'l1'); await s.tik();
   assert.deepEqual(s.stare, ['SHARECARD.otworz l1 {"mozeEdytowac":true}']);

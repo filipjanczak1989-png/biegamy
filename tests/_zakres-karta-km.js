@@ -41,6 +41,8 @@ function pozaKartaKm() {
     }
     if (wKarcie && /^[+-]/.test(l)) return false;
     if (LINIE_560.test(l)) return false;
+    /* blizna-594: Dziś na tokenach wzornika: zawodnik.html wczytuje css/styl-biegamy.css (tokeny --st-* i maski ikon); treść pilnuje tests/blizna-594-*.test.js */
+    if (/^\+<link rel="stylesheet" href="css\/styl-biegamy\.css">$/.test(l) || /^[+-]#dzis-nowy \.dn-rama |^[+-]<style id="spol-b-sekcja">/.test(l)) return false;   /* + rama szkieletu i style Społeczności na tokenach */
     /* blizna-556: etykiety w tabeli przewidywanych czasów (rok przy rekordzie, słowo „rekordy” zamiast „PB” i „życiówki”); treść sprawdza test 556 */
     if (/^[+-]\s+const (rokRek|etykieta|podwiersz) = /.test(l) || /^[+-]\s+: \(sprzecznosc \? 'sprawdź /.test(l)) return false;
     /* blizna-552: kolory tła przełączników wykresu trendu (jedna linia w applyToggleVisualState, poza sekcją Formy); treść sprawdza test 552 */
@@ -50,7 +52,7 @@ function pozaKartaKm() {
 }
 
 /** sw.js bez linii precache modułu karty, modułu zakładki Forma i modułu karty „Paliwo na dziś”. */
-const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/jedzenie-paliwo\.mjs',[^\n]*/, '')   /* blizna-568: moduł karty „Paliwo na dziś” */
+const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/css\/styl-biegamy\.css',/g, '').replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/jedzenie-paliwo\.mjs',[^\n]*/, '')   /* blizna-568: moduł karty „Paliwo na dziś” */
   /* blizna-558: emblematy Formy: siedem wpisów opcjonalnego precache i jedna linia w isStaticAsset */
   .replace(/\n {2}'\/assets\/ui\/forma\/forma-[a-z-]+\.webp',[^\n]*blizna-558[^\n]*/g, '').replace(/\n {6}\|\| \/\^\\\/assets\\\/ui\\\/forma\\\/[^\n]*blizna-558[^\n]*/, '');
 

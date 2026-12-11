@@ -62,7 +62,7 @@ test('(4) wpis z zegarka z komentarzem („Morning Run”): podpis „Z zegarka:
   assert.deepEqual(aktualizacje(tenSam), ['.update({"feel":"mid","comment":"Morning Run\\nMorning Run"}).eq("id","l1").select("id")'], 'przy zegarku każdy niepusty tekst jest nowy: doklejamy');
   const x = await pokaz({ wpisy: Z_ZEGARKA({ comment: 'Bieg <b>poranny</b> & "wiatr"' }) });
   assert.match(x.kafel('ostatni').innerHTML, /<p class="dn-jp-zeg">Z zegarka: Bieg &lt;b&gt;poranny&lt;\/b&gt; &amp; &quot;wiatr&quot;<\/p>/);
-  assert.match(MODUL, /#dzis-nowy \.dn-jp-zeg\{margin:10px 0 0;color:#8f8c97;font:400 13px\/1\.4 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}/, 'szary, 13 px, jedna linia z wielokropkiem');
+  assert.match(MODUL, /#dzis-nowy \.dn-jp-zeg\{margin:10px 0 0;color:var\(--st-tekst2\);font:400 13px\/1\.4 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}/, 'szary, 13 px, jedna linia z wielokropkiem');
 });
 
 test('(5) limit przy zegarku liczy tylko nowy tekst: długi komentarz z zegarka + 500 znaków idzie, 501 nie', async () => {
@@ -128,9 +128,9 @@ test('(8) szkic w pamięci telefonu trzyma tylko NOWY tekst: po zamknięciu apli
 });
 
 test('(9) style w duchu A3: 16 px (iOS bez powiększania), tło kafla, szare podpowiedź, podpis i licznik; licznik [hidden] naprawdę schowany', () => {
-  assert.match(MODUL, /#dzis-nowy \.dn-jp textarea\{[^}]*background:#0f0f13;[^}]*font:400 16px\/1\.4 'DM Sans',sans-serif;/);
-  assert.match(MODUL, /#dzis-nowy \.dn-jp textarea::placeholder\{color:#8f8c97\}/);
-  assert.match(MODUL, /#dzis-nowy \.dn-jp-licznik\{display:block;[^}]*color:#8f8c97;/);
+  assert.match(MODUL, /#dzis-nowy \.dn-jp textarea\{[^}]*background:var\(--st-karta\);[^}]*font:400 16px\/1\.4 'DM Sans',sans-serif;/);
+  assert.match(MODUL, /#dzis-nowy \.dn-jp textarea::placeholder\{color:var\(--st-tekst2\)\}/);
+  assert.match(MODUL, /#dzis-nowy \.dn-jp-licznik\{display:block;[^}]*color:var\(--st-tekst2\);/);
   assert.match(MODUL, /#dzis-nowy \.dn-jp-licznik\[hidden\]\{display:none\}/, 'display:block przebiłby atrybut hidden');
-  assert.doesNotMatch(MODUL.match(/#dzis-nowy \.dn-jp(-licznik|-zeg| textarea)[^{]*\{[^}]*\}/g).join(''), /#ff7a45/, 'bez nowego pomarańczu');
+  assert.doesNotMatch(MODUL.match(/#dzis-nowy \.dn-jp(-licznik|-zeg| textarea)[^{]*\{[^}]*\}/g).join(''), /var\(--st-akcent2\)/, 'bez nowego pomarańczu');
 });

@@ -88,7 +88,7 @@ test('(2) CSS paska i wierszy = reguły modułu (#dzis-nowy → html.kal-b #mobi
     assert.ok(m && k, x); assert.equal(k[1], m[1], 'reguła jak w Dziś: ' + x);
   }
   const kafel = css.match(/#dzis-nowy \.dn-kafel\{([^}]*)\}/)[1];
-  for (const t of ['background:#0f0f13', 'border:1px solid #232329', 'border-radius:18px', 'padding:12px']) { assert.ok(kafel.includes(t), 'kafel Dziś: ' + t); assert.match(KAL, new RegExp('html\\.kal-b #mobile-view \\.kal-lista\\{[^}]*' + esc(t))); }
+  for (const t of ['background:var\(--st-karta\)', 'border:1px solid var\(--st-karta2\)', 'border-radius:18px', 'padding:12px']) { assert.ok(kafel.includes(t), 'kafel Dziś: ' + t); assert.match(KAL, new RegExp('html\\.kal-b #mobile-view \\.kal-lista\\{[^}]*' + esc(t))); }
 });
 
 test('(3) bez nowego skoku: pierwsza klatka = szkielet renderMobile przed danymi (jedna funkcja); pasek szkieletu = slupkiPaska modułu dla pustego tygodnia', () => {

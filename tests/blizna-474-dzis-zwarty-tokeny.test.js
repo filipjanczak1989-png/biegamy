@@ -20,7 +20,7 @@ const CSS = [...MODUL.matchAll(/"((?:#dzis-nowy|@media|html\.)[^"]*)"\s*\+?/g)].
 const reguly = [...CSS.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), dekl: m[2] }));
 const px = (d, wl) => { const m = new RegExp('(?:^|;)' + wl + ':([^;]*)').exec(d); return m ? m[1] : null; };
 
-test('(1) nagłówek ze zdjęciem −30 % (184 → 128 px), chip „← Trener” dalej 10 px od góry ramki', () => {
+test('(1) nagłówek ze zdjęciem −30 % (184 → 128 px), chip „Trener” dalej 10 px od góry ramki', () => {
   ma(N + '.dn-naglowek.dn-kadr{position:relative;box-sizing:border-box;height:128px;margin:0 -16px 8px;padding:0 16px 10px;');
   assert.equal(Math.round(184 * 0.7), 129); assert.ok(128 <= 184 * 0.7 && 128 >= 184 * 0.69, '−30 %');
   ma(N + '.dn-kadr .dn-trener{position:absolute;left:0;bottom:60px;'); assert.equal(128 - 10 - 60 - 48, 10);
@@ -36,7 +36,7 @@ test('(2) odstępy 8: między kartami, pod Zapytaj, pod linią tygodnia, pod nag
 });
 
 test('(3) wnętrze kart 12; elementy dosunięte do krawędzi karty liczą się od 12, nie od dawnych 16', () => {
-  ma(N + '.dn-kafel{background:#0f0f13;border:1px solid #232329;border-radius:18px;padding:12px}');
+  ma(N + '.dn-kafel{background:var(--st-karta);border:1px solid var(--st-karta2);border-radius:18px;padding:12px}');
   ma(N + '.dn-baner{position:relative;height:128px;margin:-12px -12px 10px;');
   ma(N + '.dn-ul-mur{margin:-14px -12px 8px}');   // góra −14 znosi 14 px pod oknem sceny (blizna-400), boki od wnętrza 12
   /* tło karty (104 px w 474) usunięte w blizna-475: zwarta karta z ikoną 64 px */
@@ -48,8 +48,8 @@ test('(4) etykiety ≥ 12 px w całym module (wyjątek: data na ekranach węższ
   const male = reguly.map((r) => { const m = /font:[^;]*?(\d+(?:\.\d+)?)px|font-size:(\d+(?:\.\d+)?)px/.exec(r.dekl); return m ? [r.sel, Number(m[1] || m[2])] : null; }).filter((x) => x && x[1] < 12);
   assert.deepEqual(male, []);
   assert.match(CSS, /@media \(max-width:359px\)\{#dzis-nowy \.dn-kadr \.dn-data\{font-size:10px;/, 'wyjątek tylko poniżej 360 px');
-  ma(N + ".dn-etykieta{font:500 12px/1.4 'DM Mono',monospace;letter-spacing:.16em;");
-  ma(N + ".dn-data{font:500 12px/1.4 'DM Mono',monospace;letter-spacing:.14em;");
+  ma(N + ".dn-etykieta{font:500 12px/1.4 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.16em;");
+  ma(N + ".dn-data{font:500 12px/1.4 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.14em;");
 });
 
 test('(5) przyciski ≥ 44 px: główne i drugie, Zapytaj, ciche, chip trenera, kółka nagłówka', () => {

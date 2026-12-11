@@ -1,6 +1,6 @@
 // Blizna #378 (26.11.2026) — nowe Dziś, Tydzień (E6a), commit 3: kafel „Ten tydzień”.
 //
-// Po linii pod powitaniem (blizna-377) dochodzi kafel z makiety r5, po „Ostatnim treningu”: zakres dat, „Kalendarz ›”,
+// Po linii pod powitaniem (blizna-377) dochodzi kafel z makiety r5, po „Ostatnim treningu”: zakres dat, „Kalendarz”,
 // trzy liczby (czas w ruchu, kilometry do planu, średnie tempo; bez planu kilometrów „tydzień temu” zamiast „do planu”),
 // siedem słupków pn–nd (plan obrysem, zrobione wypełnieniem, dziś wyróżnione, kilometry dnia pod słupkiem), legenda
 // i mała linia aktywności niebiegowych. Decyzje Filipa 26.11: trzy liczby jak w makiecie; niebiegowe w osobnej małej
@@ -24,12 +24,12 @@ const kafel = (s) => s.kafel('tydzien');
 const szare = (h) => [...h.matchAll(/<div class="dn-sl(?: dzis)?"><div class="dn-sl-p">(.*?)<\/div><b>/g)].map((m) => (/poprz" style="height:(\d+)%/.exec(m[1]) || [])[1] || '');
 const slupki = (h) => [...h.matchAll(/<div class="dn-sl( dzis)?"><div class="dn-sl-p">(.*?)<\/div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g)].map((m) => [m[4], m[3], (/plan" style="height:(\d+)%/.exec(m[2]) || [])[1] || '', (/zrob" style="height:(\d+)%/.exec(m[2]) || [])[1] || '', m[1] ? 'dziś' : '']);
 
-test('(1) z planem: zakres dat, „Kalendarz ›”, trzy liczby, siedem słupków pn–nd, legenda, linia niebiegowych', async () => {
+test('(1) z planem: zakres dat, „Kalendarz”, trzy liczby, siedem słupków pn–nd, legenda, linia niebiegowych', async () => {
   const s = strona({ trening: PLANY, wpisyTyg: WPISY }); s.B.start(); await s.doKonca();
   const h = kafel(s).innerHTML;
   assert.equal(kafel(s).hidden, false);
-  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Ten tydzień<\/h2><div class="dn-kto">23–29 listopada<\/div><\/div><a class="dn-link" href="kalendarz\.html\?role=athlete">Kalendarz ›<\/a><\/div>/);
-  assert.match(h, /<div class="dn-ty-g"><div class="dn-ty-l"><div class="dn-ty-km"><b>25<\/b><span>z 38 km<\/span><\/div><p class="dn-ty-por w-gore"><span aria-hidden="true">▲<\/span> 25 km więcej niż w zeszłym tygodniu do czwartku<\/p><\/div><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/seria-96\.webp"/,
+  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Ten tydzień<\/h2><div class="dn-kto">23–29 listopada<\/div><\/div><a class="dn-link" href="kalendarz\.html\?role=athlete">Kalendarz<\/a><\/div>/);
+  assert.match(h, /<div class="dn-ty-g"><div class="dn-ty-l"><div class="dn-ty-km"><b>25<\/b><span>z 38 km<\/span><\/div><p class="dn-ty-por w-gore"><span aria-hidden="true"><\/span> 25 km więcej niż w zeszłym tygodniu do czwartku<\/p><\/div><img class="dn-stan-i" src="assets\/ui\/dzis\/stany\/seria-96\.webp"/,
     'duża liczba: biegowe km tygodnia z planem; porównanie z pn–cz tydzień temu (wtedy sam spacer, 0 km biegu); pn–cz z ruchem = seria 4 dni');
   assert.deepEqual([...h.matchAll(/<div class="dn-l"><b>(.*?)<\/b><span>([^<]*)<\/span><\/div>/g)].map((m) => [m[1], m[2]]),
     [['3:16<small>h</small>', 'czas w ruchu'], ['5:20<small>/km</small>', 'śr. tempo'], ['3<small>z 5</small>', 'plan']], 'czas wszystkich aktywności; tempo tylko z biegów; 3 z 5 dni z planem z wpisem (rower we wtorek to dzień wolny)');

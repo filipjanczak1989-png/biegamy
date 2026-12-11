@@ -49,9 +49,9 @@ test('(3) siatka 4 w rzędzie, komórka może się zwężać (360 px), cel dotyk
   const k = css('#dzis-nowy .dn-skrot');
   assert.match(k, /min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center/, 'ilustracja 68 + odstęp 6 + podpis: cel ≥ 48 px wysokości i na całą szerokość kolumny');
   const r = css('#dzis-nowy .dn-skrot .dn-krazek');
-  assert.match(r, /width:68px;height:68px;box-sizing:border-box;border-radius:20px;background:#0f0f13;border:1px solid rgba\(255,255,255,\.08\)/, '68 px (64–72), tło jak tło ilustracji');
+  assert.match(r, /width:68px;height:68px;box-sizing:border-box;border-radius:20px;background:var\(--st-karta\);border:1px solid var\(--st-linia\)/, '68 px (64–72), tło jak tło ilustracji');
   assert.match(css('#dzis-nowy .dn-skrot .dn-krazek img'), /display:block;width:100%;height:100%;object-fit:cover/);
-  assert.match(MODUL, /#dzis-nowy \.dn-skrot:active \.dn-krazek,#dzis-nowy \.dn-skrot:focus-visible \.dn-krazek\{border-color:#ff7a45\}/, ':active jak dotąd');
+  assert.match(MODUL, /#dzis-nowy \.dn-skrot:active \.dn-krazek,#dzis-nowy \.dn-skrot:focus-visible \.dn-krazek\{border-color:var\(--st-akcent2\)\}/, ':active jak dotąd');
   assert.ok((390 - 2 * 16 - 3 * 6) / 4 >= 68 && (360 - 2 * 16 - 3 * 6) / 4 >= 68, 'kolumna mieści 68 px przy 390 i 360 px (odstęp 6 px, margines strony 16 px)');
   const s = strona(); s.B.start(); assert.equal(typeof s.korzen._zd.touchstart, 'function', 'iOS pokazuje :active tylko przy nasłuchu dotyku');
 });

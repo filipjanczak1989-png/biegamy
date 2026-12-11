@@ -26,7 +26,7 @@ test('(1) ramka: stała wysokość 184 px, kolor tła kadru od pierwszej klatki,
   assert.ok(h.includes('<img class="dn-kadr-o" src="' + p + '-960.webp" srcset="' + p + '-960.webp 960w, ' + p + '-1280.webp 1280w" sizes="100vw" width="960" height="411" alt="" aria-hidden="true" decoding="async"'), 'jedno zdjęcie, przeglądarka wybiera 960 albo 1280 px; ozdobne (puste alt)');
   assert.equal((s.korzen.innerHTML.match(/<img class="dn-kadr-o"/g) || []).length, 1, 'jedno żądanie obrazu na wejście');
   assert.match(h, /<span class="dn-kadr-g" aria-hidden="true"><\/span><div><button type="button" class="dn-trener"/, 'kolejność: zdjęcie, gradient, potem treść');
-  assert.ok(CSS.includes('#dzis-nowy .dn-naglowek.dn-kadr{position:relative;box-sizing:border-box;height:128px;margin:0 -16px 8px;padding:0 16px 10px;align-items:flex-end;overflow:hidden;border-radius:0 0 20px 20px;background-color:#1a1d22}'),
+  assert.ok(CSS.includes('#dzis-nowy .dn-naglowek.dn-kadr{position:relative;box-sizing:border-box;height:128px;margin:0 -16px 8px;padding:0 16px 10px;align-items:flex-end;overflow:hidden;border-radius:0 0 20px 20px;background-color:var(--st-karta2)}'),
     'wysokość stała w CSS, nie z wymiarów zdjęcia; pełna szerokość ekranu; treść i przyciski przy dolnej krawędzi (184 → 128 px od blizna-474)');
   assert.ok(CSS.includes('background:linear-gradient(180deg,rgba(6,6,8,.06) 0%,rgba(6,6,8,.2) 42%,rgba(6,6,8,.76) 64%,rgba(6,6,8,.9) 100%)'), 'gradient 6 → 20 (42%) → 76 (64%) → 90');
   assert.ok(CSS.includes('#dzis-nowy .dn-kadr-o{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity .2s ease-out}#dzis-nowy .dn-kadr-o.jest{opacity:1}'), 'zdjęcie nie zajmuje miejsca w układzie i wchodzi przenikaniem');
@@ -66,7 +66,7 @@ test('(3) ten sam kadr przez cały pobyt na stronie i po „Spróbuj ponownie”
 test('(4) powitanie i data na kadrze zawsze w jednym wierszu: długie imię i długa data dostają mniejszą czcionkę albo ciaśniejsze odstępy', async () => {
   assert.ok(CSS.includes('#dzis-nowy .dn-kadr .dn-powitanie{line-height:40px;margin:-1px 0 -3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-pow-m{font-size:28px}#dzis-nowy .dn-kadr .dn-pow-s{font-size:24px}'),
     'jeden wiersz o stałej wysokości (od blizna-474: 40 px z marginesami −1/−3 = te same 36 px co 2 + 34): data nad nim nigdy nie wędruje w jasną część zdjęcia');
-  assert.ok(CSS.includes('#dzis-nowy .dn-kadr .dn-data{color:#f5f3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-data-m{letter-spacing:.06em}#dzis-nowy .dn-kadr .dn-data-s{letter-spacing:.02em}'));
+  assert.ok(CSS.includes('#dzis-nowy .dn-kadr .dn-data{color:var(--st-tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzis-nowy .dn-kadr .dn-data-m{letter-spacing:.06em}#dzis-nowy .dn-kadr .dn-data-s{letter-spacing:.02em}'));
   assert.ok(CSS.includes('#dzis-nowy .dn-kadr > div{position:relative;z-index:1;min-width:0}'), 'kolumna z tekstem może się zwęzić: przyciski nie wyjeżdżają poza ramkę');
   const klasa = (h, co) => (h.match(new RegExp('class="([^"]*)" data-dn="' + co + '"')) || [])[1];
   const imie = async (pelne) => { const s = strona({ profil: Object.assign({}, require('./_dzis-nowy-strona.js').PROFIL, { full_name: pelne }) }); s.el['topbar-name'].textContent = '—'; s.B.start(); await s.doKonca(); return s; };

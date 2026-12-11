@@ -60,10 +60,10 @@ test('(2) reguły starego kodu: plakat spoza białej listy, zbiórka bez https i
   assert.match(MODUL, /#dzis-nowy \.dn-ul-przyciski \.dn-drugi:only-child\{grid-column:1\/-1\}/, 'jeden przycisk: cała szerokość');
 });
 
-test('(3) baner progu pod nagłówkiem: tekst ze starego kodu, „Udostępnij ›” obsługuje stary kod (data-prog-udostepnij), bez data-dn', async () => {
+test('(3) baner progu pod nagłówkiem: tekst ze starego kodu, „Udostępnij” obsługuje stary kod (data-prog-udostepnij), bez data-dn', async () => {
   const d = { ...LICZNIK, prog: { km: 3000, at: '2026-11-26T08:00:00Z', cel: false } };
   const { s } = await pokaz(zAkcja(d)), h = s.kafel('ulica').innerHTML;
-  const B = '<div class="dn-ul-prog" role="status"><b>' + A.tekstProgu(3000, d) + '</b><span>Razem, krok po kroku. Dziękujemy.</span><button type="button" class="dn-link" data-prog-udostepnij="3000">Udostępnij ›</button></div>';
+  const B = '<div class="dn-ul-prog" role="status"><b>' + A.tekstProgu(3000, d) + '</b><span>Razem, krok po kroku. Dziękujemy.</span><button type="button" class="dn-link" data-prog-udostepnij="3000">Udostępnij</button></div>';
   assert.match(A.tekstProgu(3000, d), /^3.000 km razem$/);
   assert.ok(h.includes('</div>' + B + '<div class="dn-ul-km">'), 'między nagłówkiem a liczbami: ' + h.slice(0, 400));
   const cel = { ...LICZNIK, prog: { km: 12500, at: '2026-11-26T08:00:00Z', cel: true } };
@@ -92,6 +92,6 @@ test('(5) bez starego kodu akcji: kafel jak dotąd (bez przycisków i progu); ze
 
 test('(6) style: bez nowego pomarańczowego tekstu (pomarańcz tylko z istniejących .dn-link i przycisków), przyciski jak „Dodaj trening”', () => {
   const nowe = (MODUL.match(/#dzis-nowy \.dn-ul-(prog|przyciski)[^{]*\{[^}]*\}/g) || []).join('');
-  assert.ok(nowe.length > 100); assert.doesNotMatch(nowe, /#ff7a45|#c44a13/);
+  assert.ok(nowe.length > 100); assert.doesNotMatch(nowe, /var\(--st-akcent2\)|var\(--st-akcent\)/);
   assert.match(MODUL, /#dzis-nowy \.dn-ul-przyciski\{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px\}/);
 });

@@ -66,13 +66,13 @@
       var h = wysSlupka(b, max);
       /* Podświetlamy BIEŻĄCY okres, nie rekord (21.08.2026): bieżący okres jest zawsze niepełny, a akcent na rekordzie mylił. */
       var isBiezacy = i === buckets.length - 1 && b.km > 0;
-      var col = isBiezacy ? "linear-gradient(180deg,#e8561e,#fb923c)" : "rgba(232,86,30,0.45)";
+      var col = isBiezacy ? "linear-gradient(180deg,var(--st-akcent),var(--st-akcent3))" : "rgba(232,86,30,0.45)";
       var obrys = i === wybrany ? "outline:2px solid rgba(255,255,255,0.85);outline-offset:1px;" : "";
       return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;" data-kmk="' + i + '" aria-label="' + esc(tekstDymka(b)) + '">'
-        + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Mono\',monospace;">' + (gesto ? "&nbsp;" : (b.km || "")) + "</div>"
+        + '<div style="font-size:8px;color:rgba(255,255,255,0.5);font-family:\'DM Sans\',sans-serif;font-variant-numeric:tabular-nums;">' + (gesto ? "&nbsp;" : (b.km || "")) + "</div>"
         + '<div style="width:100%;max-width:26px;height:' + h + "px;background:" + col + ";border-radius:4px 4px 0 0;transition:height 0.6s var(--ease-out,ease-out);" + obrys + '"></div>'
         /* &nbsp; zamiast pustki: div bez treści nie tworzy line boxa i ma wysokość 0, więc kolumna bez podpisu byłaby niższa i jej słupek zjechałby w dół. */
-        + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Mono\',monospace;white-space:nowrap;">' + (pokazEt ? esc(b.lbl) : "&nbsp;") + "</div></div>";
+        + '<div style="font-size:8px;color:rgba(255,255,255,0.45);font-family:\'DM Sans\',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;">' + (pokazEt ? esc(b.lbl) : "&nbsp;") + "</div></div>";
     }).join("");
   }
 
@@ -80,7 +80,7 @@
     if (st.dymek) return st.dymek;
     var e = d.createElement("div"); e.className = "kmk-dymek"; e.setAttribute("role", "status");
     e.style.cssText = "position:absolute;bottom:0;left:0;transform:translateX(-50%);display:none;pointer-events:none;padding:8px 12px;border-radius:10px;"
-      + "background:rgba(20,15,30,0.97);border:1px solid rgba(255,255,255,0.14);color:#fff;font:500 12px/1.3 'DM Mono',monospace;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);";
+      + "background:rgba(20,15,30,0.97);border:1px solid rgba(255,255,255,0.14);color:var(--st-tekst);font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,0.45);";
     st.dymek = e; return e;
   }
   function maluj(box) {

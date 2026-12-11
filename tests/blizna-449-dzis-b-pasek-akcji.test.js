@@ -22,7 +22,7 @@ test('(1) aktywna akcja: w miejscu zdarzeń cienki pasek z imieniem z bazy, km i
   const s = await wejdz();
   assert.equal(pasek(s).hidden, false);
   assert.equal(pasek(s).innerHTML, '<button type="button" class="dn-ap" data-dn="do-ulicy" aria-label="Przewiń do Ulicy: Kilometry dla Jana, 607 km, 29%"><span class="dn-ap-o" aria-hidden="true"><img src="assets/ulica/koparka.webp" alt="" width="34" height="24" decoding="async"></span>' +
-    '<span class="dn-ap-t"><b>Kilometry dla Jana</b> · 607 km · 29%</span><i aria-hidden="true">›</i><span class="dn-ap-p" aria-hidden="true"><i style="width:28.9%"></i></span></button>');
+    '<span class="dn-ap-t"><b>Kilometry dla Jana</b> · 607 km · 29%</span><i aria-hidden="true"></i><span class="dn-ap-p" aria-hidden="true"><i style="width:28.9%"></i></span></button>');
   assert.ok(s.zapytania.every((z) => ZAPYTANIA.includes(z.nazwa)), 'żadnego nowego zapytania: ' + s.zapytania.map((z) => z.nazwa));
   const bez = await wejdz({ licznik: Object.assign({}, LICZNIK, { imie: null }) });
   assert.match(pasek(bez).innerHTML, /<b>Ulica · Ulica próbna<\/b> · 607 km · 29%/, 'bez imienia w danych: nazwa ulicy z bazy, nigdy imię z kodu');
@@ -72,9 +72,9 @@ test('(5) wygląd: cienki (44 px, cały pasek jest celem dotyku), długi tytuł 
   assert.match(MODUL, /#dzis-nowy \.dn-ap\{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;/);
   assert.match(MODUL, /#dzis-nowy \.dn-ap-t\{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;/);
   assert.match(MODUL, /#dzis-nowy \.dn-ap-p\{position:absolute;left:0;right:0;bottom:0;height:3px;/);
-  assert.match(MODUL, /#dzis-nowy \.dn-ap:focus-visible\{outline:2px solid #ff7a45;/);
+  assert.match(MODUL, /#dzis-nowy \.dn-ap:focus-visible\{outline:2px solid var\(--st-akcent2\);/);
   assert.match(MODUL, /#dzis-nowy \.dn-kafel\[data-kafel=ulica\]\{scroll-margin-top:12px\}/, 'po przewinięciu kafel nie przykleja się do krawędzi');
-  assert.match(MODUL, /#dzis-nowy \.dn-ap-o\{[^}]*box-shadow:0 0 0 1\.5px #0f0f13,0 0 0 2\.5px #f5f3ef\}/, 'okienko w ramce A, jak zwinięty pasek i scena');
+  assert.match(MODUL, /#dzis-nowy \.dn-ap-o\{[^}]*box-shadow:0 0 0 1\.5px var\(--st-karta\),0 0 0 2\.5px var\(--st-tekst\)\}/, 'okienko w ramce A, jak zwinięty pasek i scena');
   assert.match(KOD, /if \(n === "ulica"\) zdarzenie\(\); if \(powrot\) kotwica\(\); \}\n  function schowaj/, 'każde narysowanie kafla Ulica przelicza pasek');
   assert.match(KOD, /if \(n === "ulica"\) zdarzenie\(\); if \(powrot\) kotwica\(\); \} \}/, 'każde schowanie kafla Ulica też');
 });

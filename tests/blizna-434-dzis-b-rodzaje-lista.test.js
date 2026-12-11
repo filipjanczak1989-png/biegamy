@@ -11,7 +11,7 @@
 //    funkcja spolecznosc_dzis czasu nie oddaje, więc po prawej sama ilustracja, bez liczby; d) „4 osoby biegały w ostatniej dobie” łamało się przy 390 px:
 //    „w ostatniej dobie” idzie do małej linii; e) „16 z 8 km” przy przekroczonym planie → „16 km (plan 8)”;
 //  - „Jak poszło?” było dwa razy (pasek u góry + karta z minami): zostaje tylko w kaflu „Ostatni trening”, który na czas pytania stoi pod treningiem;
-//  - link „stare Dziś ›” pod kaflami przechodzi do menu konta jako „Poprzedni wygląd Dziś”.
+//  - link „stare Dziś” pod kaflami przechodzi do menu konta jako „Poprzedni wygląd Dziś”.
 // Mapowanie rodzaju nie przepisuje listy typów biegowych (blizna-376): słowa podtypów, a każdy inny bieg z isRunType (lista pod bramką reguł).
 'use strict';
 const test = require('node:test');
@@ -120,7 +120,7 @@ test('(5) „Ostatni trening” + lista: sąsiedzi bez powtórek także na styku
   assert.match(w[0], /^<img class="dn-ilu" [^>]*><span class="dn-w-co">Spokojny<small>[a-zś]{2,3} \d{1,2}\.\d{2} · 55:10 · 5:31 \/km<\/small><\/span><span class="dn-w-ile"><span class="dn-ukryte">dystans <\/span><b>8,2<\/b><span class="dn-w-jedn"> km<\/span><\/span>$/);
   assert.match(w[2], /<\/small><\/span>$/, 'bez km: po prawej nic (czas jest już w małej linii)');
   const css = (sel) => (new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}').exec(MODUL) || [])[1] || '';
-  assert.match(css('#dzis-nowy img.dn-ilu'), /width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13/);
+  assert.match(css('#dzis-nowy img.dn-ilu'), /width:44px;height:44px;border-radius:12px;object-fit:cover;background:var\(--st-karta\)/);
   assert.match(css('#dzis-nowy .dn-wiersz'), /display:flex;align-items:center;gap:12px;min-height:64px/);
   assert.match(css('#dzis-nowy .dn-w-ile b'), /font:400 30px\/\.9 'Bebas Neue'/, 'km dużą liczbą jak na tablicy');
   assert.match(css('#dzis-nowy .dn-w-co'), /flex:1;min-width:0;[^}]*text-overflow:ellipsis;white-space:nowrap/, 'długa nazwa nie rozpycha wiersza przy 360 px');
@@ -185,7 +185,7 @@ test('(9) „Jak poszło?” w jednym miejscu: pasek pusty, kafel „Ostatni tre
 test('(10) bez linku do starego ekranu (od blizna-476, tytuł poprawiony w blizna-485); pod kaflami nic', () => {
   const s = strona(); s.B.start(); const h = s.korzen.innerHTML;
   assert.doesNotMatch(h, /Poprzedni wygląd Dziś/, 'od blizna-476 bez linku do starego ekranu (nowe Dziś dla wszystkich)');
-  assert.doesNotMatch(h, /dn-stare|stare Dziś ›/);
+  assert.doesNotMatch(h, /dn-stare|stare Dziś/);
   assert.doesNotMatch(MODUL, /\.dn-stare\{/, 'styl linku usunięty razem z nim');
   assert.ok(h.endsWith('</section></div>'), 'ostatni element ekranu to kafel listy');
 });

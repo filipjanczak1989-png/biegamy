@@ -18,6 +18,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <title>BiegaMy — Kalendarz</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="preload" href="https://filipjanczak1989-png.github.io/biegamy-assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin><!-- blizna-485: tytuł i etykieta tygodnia bez podmiany kroju po pierwszym rysowaniu -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <!-- blizna-483 (Filip 2.12: „pierwsza klatka = właściwy szkielet”): rola i widok planu znane przed pierwszym malowaniem — ta sama reguła co _calView niżej
@@ -473,41 +474,41 @@ html.kal-b .week-nav{flex:1 1 auto;min-width:0}html.kal-b .week-label{flex:1 1 a
 html.kal-b .toolbar-spacer{display:none}html.kal-b .today-btn{flex:0 0 60px;justify-content:center;padding:0}
 /* ── KALENDARZ B · K2 (blizna-486, 2.12.2026): tydzień jak lista Dziś. Reguły paska tygodnia i wierszy listy przepisane z js/dzis-nowy.mjs (#dzis-nowy → html.kal-b #mobile-view),
    test pilnuje, że są takie same jak w module; niżej własne: karta listy (tokeny kafla), kolumna daty, stany dnia, szkielet. ── */
-html.kal-b #mobile-view .dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;padding:4px 12px;border:1px solid #232329;border-radius:14px;background:#0f0f13;color:#f5f3ef;font:inherit;text-align:left;cursor:pointer}
+html.kal-b #mobile-view .dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;padding:4px 12px;border:1px solid var(--st-karta2);border-radius:14px;background:var(--st-karta);color:var(--st-tekst);font:inherit;text-align:left;cursor:pointer}
 html.kal-b #mobile-view .dn-tp-l{flex:none;min-width:0}
-html.kal-b #mobile-view .dn-tp-e{display:block;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8f8c97}
-html.kal-b #mobile-view .dn-tp-km{display:flex;align-items:baseline;gap:4px;min-height:26px;white-space:nowrap;color:#bcb8b2;font:500 13px/1.2 'DM Sans',sans-serif}
-html.kal-b #mobile-view .dn-tp-km b{font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:#f5f3ef}
+html.kal-b #mobile-view .dn-tp-e{display:block;font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.14em;text-transform:uppercase;color:var(--st-tekst2)}
+html.kal-b #mobile-view .dn-tp-km{display:flex;align-items:baseline;gap:4px;min-height:26px;white-space:nowrap;color:var(--st-tekst2);font:500 13px/1.2 'DM Sans',sans-serif}
+html.kal-b #mobile-view .dn-tp-km b{font:400 26px/1 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em;color:var(--st-tekst)}
 html.kal-b #mobile-view .dn-tp-sl{flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end}
 html.kal-b #mobile-view .dn-tp-d{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 html.kal-b #mobile-view .dn-tp-p{position:relative;display:block;width:100%;max-width:16px;height:24px}
 html.kal-b #mobile-view .dn-tp-p i{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;border-radius:4px 4px 1px 1px}
-html.kal-b #mobile-view .dn-tp-p i.plan{border:1.5px dashed #77726b}
-html.kal-b #mobile-view .dn-tp-p i.zrob{background:#ff7a45}
-html.kal-b #mobile-view .dn-tp-dz{font:500 12px/1.1 'DM Mono',monospace;text-transform:uppercase;color:#a09b95}
-html.kal-b #mobile-view .dn-tp-d.dzis .dn-tp-dz{color:#ff7a45}
-html.kal-b #mobile-view img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13}
+html.kal-b #mobile-view .dn-tp-p i.plan{border:1.5px dashed var(--st-tekst2)}
+html.kal-b #mobile-view .dn-tp-p i.zrob{background:var(--st-akcent2)}
+html.kal-b #mobile-view .dn-tp-dz{font:500 12px/1.1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;text-transform:uppercase;color:var(--st-tekst2)}
+html.kal-b #mobile-view .dn-tp-d.dzis .dn-tp-dz{color:var(--st-akcent2)}
+html.kal-b #mobile-view img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--st-karta)}
 html.kal-b #mobile-view .dn-wiersze{list-style:none;margin:0;padding:0}
-html.kal-b #mobile-view .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid #262630}
+html.kal-b #mobile-view .dn-wiersz{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:10px 0;border-top:1px solid var(--st-linia2)}
 html.kal-b #mobile-view .dn-wiersz:first-child{border-top:0;padding-top:0;min-height:54px}
 html.kal-b #mobile-view .dn-wiersz:last-child{padding-bottom:0}
-html.kal-b #mobile-view .dn-w-co{flex:1;min-width:0;color:#fbf7ef;font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.kal-b #mobile-view .dn-w-co small{display:block;margin-top:2px;color:#9d99a8;font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}
+html.kal-b #mobile-view .dn-w-co{flex:1;min-width:0;color:var(--st-tekst);font:700 15px/1.3 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.kal-b #mobile-view .dn-w-co small{display:block;margin-top:2px;color:var(--st-tekst2);font:400 12px/1.35 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}
 html.kal-b #mobile-view .dn-w-ile{flex:none;white-space:nowrap;text-align:right}
-html.kal-b #mobile-view .dn-w-ile b{color:#fbf7ef;font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}
-html.kal-b #mobile-view .dn-w-jedn{margin-left:3px;color:#9d99a8;font:400 12px/1 'DM Sans',sans-serif}
+html.kal-b #mobile-view .dn-w-ile b{color:var(--st-tekst);font:400 30px/.9 'Bebas Neue','DM Sans',sans-serif;letter-spacing:.01em}
+html.kal-b #mobile-view .dn-w-jedn{margin-left:3px;color:var(--st-tekst2);font:400 12px/1 'DM Sans',sans-serif}
 html.kal-b #mobile-view .dn-ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html.kal-b #mobile-view .kal-lista{margin:0 0 8px;padding:12px;border:1px solid #232329;border-radius:18px;background:#0f0f13}
+html.kal-b #mobile-view .kal-lista{margin:0 0 8px;padding:12px;border:1px solid var(--st-karta2);border-radius:18px;background:var(--st-karta)}
 html.kal-b #mobile-view .kal-w{cursor:pointer}html.kal-b #mobile-view .kal-w--szkielet{cursor:default}
-html.kal-b #mobile-view .kal-w:focus-visible{outline:2px solid #ff7a45;outline-offset:2px;border-radius:12px}
+html.kal-b #mobile-view .kal-w:focus-visible{outline:2px solid var(--st-akcent2);outline-offset:2px;border-radius:12px}
 html.kal-b #mobile-view .kal-dt{flex:0 0 32px;display:flex;flex-direction:column;align-items:center;gap:2px}
-html.kal-b #mobile-view .kal-dt small{font:500 12px/1.1 'DM Mono',monospace;text-transform:uppercase;color:#a09b95}
-html.kal-b #mobile-view .kal-dt b{font:400 22px/1 'Bebas Neue','DM Sans',sans-serif;color:#f5f3ef}
-html.kal-b #mobile-view .kal-w--dzis .kal-dt small,html.kal-b #mobile-view .kal-w--dzis .kal-dt b{color:#ff7a45}
-html.kal-b #mobile-view .kal-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#1b1b21}
-html.kal-b #mobile-view .kal-szk{display:block;height:12px;width:70%;margin:4px 0;border-radius:6px;background:#1b1b21}html.kal-b #mobile-view .kal-szk.k{width:40%}
-html.kal-b #mobile-view .kal-w--ghost .dn-w-ile b,html.kal-b #mobile-view .kal-w--empty-future .dn-w-co{color:#8f8c97}
-html.kal-b #mobile-view .kal-w--empty-cta .dn-w-co{color:#ff7a45}html.kal-b #mobile-view .kal-ok{color:#34d17f}
+html.kal-b #mobile-view .kal-dt small{font:500 12px/1.1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;text-transform:uppercase;color:var(--st-tekst2)}
+html.kal-b #mobile-view .kal-dt b{font:400 22px/1 'Bebas Neue','DM Sans',sans-serif;color:var(--st-tekst)}
+html.kal-b #mobile-view .kal-w--dzis .kal-dt small,html.kal-b #mobile-view .kal-w--dzis .kal-dt b{color:var(--st-akcent2)}
+html.kal-b #mobile-view .kal-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:var(--st-karta2)}
+html.kal-b #mobile-view .kal-szk{display:block;height:12px;width:70%;margin:4px 0;border-radius:6px;background:var(--st-karta2)}html.kal-b #mobile-view .kal-szk.k{width:40%}
+html.kal-b #mobile-view .kal-w--ghost .dn-w-ile b,html.kal-b #mobile-view .kal-w--empty-future .dn-w-co{color:var(--st-tekst2)}
+html.kal-b #mobile-view .kal-w--empty-cta .dn-w-co{color:var(--st-akcent2)}html.kal-b #mobile-view .kal-ok{color:#34d17f}
 html.kal-b #mobile-view .kal-tp{cursor:default}
 /* ── KALENDARZ B · K4 (blizna-489, 3.12.2026, zgłoszenia z telefonu): nagłówek w jednym wierszu (cel jako pigułka z wielokropkiem), podsumowanie
    tygodnia w karcie „Ten tydzień”, bez pływającego „+”, dół listy nad dolnym menu. ── */
@@ -523,13 +524,13 @@ html.kal-b #mobile-view{padding-top:4px!important;padding-bottom:calc(env(safe-a
 html.kal-b .cal-toolbar{padding-top:2px;padding-bottom:4px}html.kal-b .kal-zakladki{margin-bottom:6px}
 html.kal-b #mobile-view .kal-lista{padding:8px 12px}html.kal-b #mobile-view .kal-w{min-height:52px;padding:4px 0}html.kal-b #mobile-view .kal-w:first-child{min-height:48px;padding-top:0}html.kal-b #mobile-view .kal-w:last-child{padding-bottom:0}
 html.kal-b #mobile-view .kal-tp{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
-html.kal-b #mobile-view .kal-tp-sum{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid #232329}
-html.kal-b #mobile-view .kal-tp-sum span{min-width:0}html.kal-b #mobile-view .kal-tp-sum small{display:block;font:400 12px/1.2 'DM Sans',sans-serif;color:#9d99a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.kal-b #mobile-view .kal-tp-sum b{display:block;min-height:17px;font:600 14px/17px 'DM Sans',sans-serif;color:#f5f3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.kal-b #mobile-view .kal-tp-sum{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid var(--st-karta2)}
+html.kal-b #mobile-view .kal-tp-sum span{min-width:0}html.kal-b #mobile-view .kal-tp-sum small{display:block;font:400 12px/1.2 'DM Sans',sans-serif;color:var(--st-tekst2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.kal-b #mobile-view .kal-tp-sum b{display:block;min-height:17px;font:600 14px/17px 'DM Sans',sans-serif;color:var(--st-tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* blizna-488: linia trasy w polu ilustracji — reguły .dn-trasa z js/dzis-nowy.mjs, tylko tło #1b1b21 (na karcie listy #0f0f13 kafelek by zniknął) */
-html.kal-b #mobile-view .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:#1b1b21;overflow:hidden}
+html.kal-b #mobile-view .dn-trasa{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:var(--st-karta2);overflow:hidden}
 html.kal-b #mobile-view .dn-trasa svg{display:block;width:100%;height:100%}
-html.kal-b #mobile-view .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+html.kal-b #mobile-view .dn-trasa polyline{fill:none;stroke:var(--st-akcent2);stroke-width:2.25px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 /* ── KALENDARZ B · K3 (blizna-487, 3.12.2026): miesiąc z kierunku A — siatka pełnych komórek, kropka stanu na stałym miejscu, dziś w obwódce,
    legenda; komórka ≥ 44 px przy 360 (marginesy 8, odstęp 3); karta na tokenach kafla Dziś. ── */
 html.kal-b #tiles-grid{padding:0 8px calc(env(safe-area-inset-bottom,0px) + 96px)!important}html.kal-b #tiles-month-progress{margin:0 8px 6px!important}

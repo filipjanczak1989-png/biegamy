@@ -98,20 +98,20 @@
   }
   /* Styl: tokeny motywu zawodnik.html (--card, --border, --fg, --fg2, --accent); 360 px: liczby 2×2, miniatura 96 px; od 400 px: miniatura obok czterech liczb w rzędzie. */
   var CSS = ".dd{display:flex;flex-direction:column;gap:8px;margin:8px 16px 6px}" +
-    ".dd-karta{background:var(--card,#15151a);border:1px solid var(--border,rgba(255,255,255,.08));border-radius:16px;padding:12px 14px;color:var(--fg,#f0ede8)}" +
+    ".dd-karta{background:var(--card,var(--st-karta));border:1px solid var(--border,var(--st-linia));border-radius:16px;padding:12px 14px;color:var(--st-tekst)}" +
     ".dd-naglowek{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}" +
-    ".dd-etykieta{font:600 10px/1 'DM Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--accent,#ff6a1f)}" +
-    ".dd-kto{font:500 10px/1 'DM Mono',monospace;letter-spacing:.08em;color:var(--fg2,rgba(240,237,232,.6))}" +
-    ".dd-plan-wiersz{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dd-cel{font:600 14px/1.3 Inter,sans-serif}" +
-    ".dd-typ{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.14));font:600 11px/1 Inter,sans-serif;letter-spacing:.04em}" +
-    ".dd-tekst{margin:8px 0 0;font:400 13px/1.5 Inter,sans-serif;color:var(--fg2,rgba(240,237,232,.75))}.dd-tekst b{color:var(--fg,#f0ede8)}.dd-tekst--plan span{color:var(--fg,#f0ede8)}.dd-komentarz{display:block;margin-top:2px;font-style:normal;color:var(--fg2,rgba(240,237,232,.6))}" +
-    ".dd-link{display:inline-block;margin-top:8px;color:var(--accent,#ff6a1f);font:600 13px/1 Inter,sans-serif;text-decoration:none;padding:8px 0}" +
+    ".dd-etykieta{font:600 10px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.15em;text-transform:uppercase;color:var(--st-akcent2)}" +
+    ".dd-kto{font:500 10px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--fg2,rgba(240,237,232,.6))}" +
+    ".dd-plan-wiersz{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dd-cel{font:600 14px/1.3 'DM Sans',sans-serif}" +
+    ".dd-typ{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.14));font:600 11px/1 'DM Sans',sans-serif;letter-spacing:.04em}" +
+    ".dd-tekst{margin:8px 0 0;font:400 13px/1.5 'DM Sans',sans-serif;color:var(--fg2,rgba(240,237,232,.75))}.dd-tekst b{color:var(--st-tekst)}.dd-tekst--plan span{color:var(--st-tekst)}.dd-komentarz{display:block;margin-top:2px;font-style:normal;color:var(--fg2,rgba(240,237,232,.6))}" +
+    ".dd-link{display:inline-block;margin-top:8px;color:var(--st-akcent2);font:600 13px/1 'DM Sans',sans-serif;text-decoration:none;padding:8px 0}" +
     ".dd-wykonanie-wiersz{display:flex;gap:12px;align-items:center}" +
-    ".dd-mini{flex:0 0 96px;width:96px;height:96px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border,rgba(255,255,255,.08));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--fg2,rgba(240,237,232,.6));font:500 10px/1.2 'DM Mono',monospace;letter-spacing:.06em;text-align:center;overflow:hidden}" +
+    ".dd-mini{flex:0 0 96px;width:96px;height:96px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border,var(--st-linia));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--fg2,rgba(240,237,232,.6));font:500 10px/1.2 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;text-align:center;overflow:hidden}" +
     ".dd-mini svg{display:block}.dd-mini--trasa{background:rgba(255,255,255,.03)}.dd-mini--bieznia svg{color:var(--fg2,rgba(240,237,232,.6))}" +
     ".dd-liczby{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}" +
-    ".dd-liczba b{display:block;font:400 22px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em;color:var(--fg,#f0ede8)}.dd-liczba b small{font:600 10px/1 'DM Mono',monospace;margin-left:3px;color:var(--fg2,rgba(240,237,232,.6));letter-spacing:.04em}" +
-    ".dd-liczba b.dd-slowo{font:600 15px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none}.dd-liczba span{display:block;margin-top:3px;font:500 9px/1 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2,rgba(240,237,232,.55))}" +
+    ".dd-liczba b{display:block;font:400 22px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em;color:var(--st-tekst)}.dd-liczba b small{font:600 10px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;margin-left:3px;color:var(--fg2,rgba(240,237,232,.6));letter-spacing:.04em}" +
+    ".dd-liczba b.dd-slowo{font:600 15px/1.4 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}.dd-liczba span{display:block;margin-top:3px;font:500 9px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2,rgba(240,237,232,.55))}" +
     "@media(min-width:400px){.dd-liczby{grid-template-columns:repeat(4,1fr)}.dd-liczba b{font-size:24px}}";
   g.BM_DZIS_DANE = { esc: esc, liczba: liczba, km: km, czas: czas, tempo: tempo, zrodloWpisu: zrodloWpisu, stan: stan, liczbyWykonania: liczbyWykonania, miniaturaHtml: miniaturaHtml, kartaPlanuHtml: kartaPlanuHtml, kartaWykonaniaHtml: kartaWykonaniaHtml, dzisHtml: dzisHtml, CSS: CSS, WOLNE: WOLNE };
 })(typeof globalThis !== "undefined" ? globalThis : this);

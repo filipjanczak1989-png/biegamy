@@ -40,9 +40,9 @@ const POPRAWNY = (() => { const zn = (v) => { let u = v < 0 ? ~(v << 1) : v << 1
   let t = '', px = 0, py = 0; for (const [x, y] of [[0, 500], [300, 200], [600, 450], [1000, 300]]) { t += zn(x - px) + zn(y - py); px = x; py = y; } return t; })();
 const miejsce = (s) => s.kafel('ostatni').querySelector('.dn-ost-miejsce');
 
-test('(1) karta pytania: „Jak to działa ›” do privacy.html#trasy (kotwica jest w polityce), podgląd mapy zamiast linii 44 px, opisowy alt, leniwie', () => {
+test('(1) karta pytania: „Jak to działa” do privacy.html#trasy (kotwica jest w polityce), podgląd mapy zamiast linii 44 px, opisowy alt, leniwie', () => {
   const h = strona().B.trasyHtml();
-  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy<\/h2><\/div><a class="dn-link" href="privacy\.html#trasy">Jak to działa ›<\/a><\/div>/);
+  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta" id="dn-pyt-e">Twoje trasy<\/h2><\/div><a class="dn-link" href="privacy\.html#trasy">Jak to działa<\/a><\/div>/);
   assert.match(czytaj('privacy.html'), /<li id="trasy">/, 'kotwica w polityce 1.4 (blizna-467)');
   assert.match(h, /<img class="dn-pyt-mapa" src="assets\/ui\/dzis\/mapa\/przyklad-390\.webp" srcset="assets\/ui\/dzis\/mapa\/przyklad-390\.webp 1x, assets\/ui\/dzis\/mapa\/przyklad-780\.webp 2x" width="390" height="180" alt="Przykład: trasa na mapie, start i meta ukryte" loading="lazy" decoding="async">/);
   assert.doesNotMatch(h, /dn-trasa|<svg|data-dn="trasy-jak"/, 'bez dawnej linii 44 px; link to zwykły odnośnik (klik modułu go nie przechwytuje)');

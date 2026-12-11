@@ -122,7 +122,7 @@ test('(6) obrazek, który się nie wczytał, znika z kafla Społeczność (zosta
 });
 
 test('(7) kolory i miary z klocków stylu B (BM_STYL_B w js/spolecznosc-nowa.mjs): ten sam język bez drugiej kopii logiki', () => {
-  const zm = (n) => new RegExp('--bmb-' + n + ':(#[0-9a-f]{6})').exec(SPOL)[1];
+  const zm = (n) => new RegExp('--bmb-' + n + ':(#[0-9a-f]{6}|var\\(--st-[a-z0-9]+\\))').exec(SPOL)[1].replace(/[()]/g, '\\$&');
   const css = (sel) => (new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}').exec(MODUL) || [])[1] || '';
   assert.match(css('#dzis-nowy .dn-sp-km'), new RegExp('color:' + zm('mocny') + ';font:400 30px/\\.9 \'Bebas Neue\''), 'liczba jak bmb-liczba');
   assert.match(SPOL, /\.bmb \.bmb-liczba\{color:var\(--bmb-mocny\);font:400 30px\/\.9 'Bebas Neue'/);

@@ -80,7 +80,7 @@ test('(4) treść: nagłówek, podsumowanie (dziś / w ostatniej dobie, odmiana)
   const { s, v } = await pokaz({ spol: DANE }); v.blisko(); await s.doKonca();
   const h = kafel(s).innerHTML;
   assert.equal(kafel(s).hidden, false);
-  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność<\/h2><\/div><button type="button" class="dn-link" data-sekcja="social">Wszystko ›<\/button><\/div>/, 'od blizna-414 bez podpisu „profile publiczne”');
+  assert.match(h, /^<div class="dn-gora"><div><h2 class="dn-etykieta">Społeczność<\/h2><\/div><button type="button" class="dn-link" data-sekcja="social">Wszystko<\/button><\/div>/, 'od blizna-414 bez podpisu „profile publiczne”');
   // od blizna-430 wiersze w języku tablicy: km dużą liczbą po prawej, rodzaj z wielkiej litery z ilustracją, odznaka z kółkiem osoby
   assert.match(h, /<span class="dn-sp-av dn-sp-licz" aria-hidden="true">5<\/span><span class="dn-sp-t"><span class="dn-sp-g"><b>5 osób biegało<\/b><\/span><small>dziś · Poznań, Gniezno, Swarzędz<\/small><\/span><span class="dn-sp-p"><span class="dn-ukryte">razem <\/span><span class="dn-sp-km">41<\/span>/);
   assert.match(h, /<button type="button" class="dn-sp-w" data-dn="sp-profil" data-id="00000001-[^"]+"><span class="dn-sp-av" style="background:#[0-9a-f]{6}" aria-hidden="true">K<\/span><span class="dn-sp-t"><span class="dn-sp-g"><b>Kasia<\/b> <span class="dn-sp-rodzaj">Wybieganie<\/span><\/span><small>Poznań · 2 h temu<\/small><\/span><img class="dn-ilu" src="assets\/ui\/rodzaje\/wybieganie-[123]-96\.webp"[^>]*><span class="dn-sp-p"><span class="dn-sp-km">10,2<\/span>/);
@@ -109,12 +109,12 @@ test('(5) escapowanie i tylko id w kształcie UUID; pola spoza funkcji nie wchod
 test('(6) pusto (decyzja 7): zdanie z linkiem do Społeczności, kafel NIE znika; odznaka z 7 dni zostaje pod zdaniem', async () => {
   const { s, v } = await pokaz({ spol: { osob: 0, km: 0, miasta: [], od_polnocy: true, biegi: [], odznaka: null } }); v.blisko(); await s.doKonca();
   assert.equal(kafel(s).hidden, false);
-  assert.match(kafel(s).innerHTML, /<p class="dn-tekst dn-sp-pusto">Jeszcze nikt publiczny nie biegał w tej dobie\. <button type="button" class="dn-link" data-sekcja="social">Zobacz Społeczność ›<\/button><\/p>$/);
+  assert.match(kafel(s).innerHTML, /<p class="dn-tekst dn-sp-pusto">Jeszcze nikt publiczny nie biegał w tej dobie\. <button type="button" class="dn-link" data-sekcja="social">Zobacz Społeczność<\/button><\/p>$/);
   const z = s.B.spolHtml({ osob: 0, km: 0, miasta: [], biegi: [], odznaka: { id: U(3), imie: 'Tomek', odznaka: 'x', kiedy: temuIso(60 * 30) } });
   assert.match(z, /Jeszcze nikt publiczny nie biegał w tej dobie\.[\s\S]*<b>Tomek<\/b> <span class="dn-sp-rodzaj"><span class="dn-sp-ik" aria-hidden="true"><svg[\s\S]*?<\/svg><\/span>nowa odznaka<\/span><\/span><small>wczoraj<\/small>/);
 });
 
-test('(7) dotknięcia: wiersz osoby → jej profil (tylko UUID), „Wszystko ›” i „Zobacz Społeczność ›” → sekcja Społeczność', async () => {
+test('(7) dotknięcia: wiersz osoby → jej profil (tylko UUID), „Wszystko” i „Zobacz Społeczność” → sekcja Społeczność', async () => {
   const { s, v } = await pokaz({ spol: DANE }); v.blisko(); await s.doKonca();
   const otwarte = []; s.w.openAthleteProfile = (id) => otwarte.push(id);
   const dotknij = (atr) => s.korzen._zd.click({ target: { closest: (sel) => (sel === '[data-dn],[data-sekcja]' ? { getAttribute: (k) => atr[k] || null } : null) } });
@@ -147,7 +147,7 @@ test('(9) cudzych danych nie zapisujemy w pamięci telefonu', async () => {
 
 test('(10) style: wiersze ≥ 44 px (od blizna-430 64 px jak na tablicy), szare podpisy (kolor tablicy), bez nowego pomarańczu', () => {
   const nowe = (MODUL.match(/#dzis-nowy (\.dn-sp|button\.dn-link)[^{]*\{[^}]*\}/g) || []).join('');
-  assert.ok(nowe.length > 200); assert.doesNotMatch(nowe, /#ff7a45|#c44a13/);
+  assert.ok(nowe.length > 200); assert.doesNotMatch(nowe, /var\(--st-akcent2\)|var\(--st-akcent\)/);
   assert.match(MODUL, /#dzis-nowy \.dn-sp-w\{[^}]*min-height:64px;/);
-  assert.match(MODUL, /#dzis-nowy \.dn-sp-t small\{[^}]*color:#9d99a8;[^}]*text-overflow:ellipsis\}/);
+  assert.match(MODUL, /#dzis-nowy \.dn-sp-t small\{[^}]*color:var\(--st-tekst2\);[^}]*text-overflow:ellipsis\}/);
 });

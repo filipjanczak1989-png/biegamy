@@ -57,10 +57,10 @@ test('(4) dotknięcie paska: przewinięcie i fokus na kaflu „Ten tydzień” (
 
 test('(5) pasek w CSS: 52 px, etykieta 12 px, słupki 24 px, cel dotyku cały pasek, fokus widoczny', () => {
   assert.ok(MODUL.includes(N + '.dn-tp{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;margin:0 0 8px;'));
-  assert.ok(MODUL.includes(N + ".dn-tp-e{display:block;font:500 12px/1.3 'DM Mono',monospace;"));
+  assert.ok(MODUL.includes(N + ".dn-tp-e{display:block;font:500 12px/1.3 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;"));
   assert.ok(MODUL.includes(N + '.dn-tp-p{position:relative;display:block;width:100%;max-width:16px;height:24px}'));
-  assert.ok(MODUL.includes(N + ".dn-tp-dz{font:500 12px/1.1 'DM Mono',monospace;"));
-  assert.ok(MODUL.includes(N + '.dn-tp:focus-visible{outline:2px solid #ff7a45;outline-offset:2px}'));
+  assert.ok(MODUL.includes(N + ".dn-tp-dz{font:500 12px/1.1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;"));
+  assert.ok(MODUL.includes(N + '.dn-tp:focus-visible{outline:2px solid var(--st-akcent2);outline-offset:2px}'));
   assert.doesNotMatch(MODUL, /#dzis-nowy \.dn-tydz\{/, 'reguły dawnej linii nie ma');
 });
 

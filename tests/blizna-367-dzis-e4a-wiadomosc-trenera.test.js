@@ -47,9 +47,9 @@ function strona({ trener = 'c-1', wiadomosci = [wiad(1)], odp = null, search = '
   return { w, el, korzen, zapytania, zgloszenia, czasomierze, wolania, obserwowane, doKonca, tik, dotknij, B: w.BM_DZIS, trening: wezel('[data-kafel="trening"]') };
 }
 
-test('(1) świeża wiadomość trenera stoi w kaflu treningu między przyciskiem wyniku a pasem działań; kto, kiedy, treść, „Czytaj ›”', async () => {
+test('(1) świeża wiadomość trenera stoi w kaflu treningu między przyciskiem wyniku a pasem działań; kto, kiedy, treść, „Czytaj”', async () => {
   const s = strona(); s.B.start(); await s.doKonca();
-  assert.match(s.trening.innerHTML, /data-dn="zaloguj">Zaloguj wynik<\/button><button type="button" class="dn-rada" data-dn="rada"><span class="dn-rada-kto"><b>Marek<\/b><span>wczoraj<\/span><\/span><span class="dn-rada-t">Jutro spokojnie, nogi mają odpocząć\.<\/span><span class="dn-rada-w">Czytaj ›<\/span><\/button><div class="dn-dzialania" data-dn="dzialania"><\/div>$/);   // od blizna-475 bez sceny w tle (zwarta karta)
+  assert.match(s.trening.innerHTML, /data-dn="zaloguj">Zaloguj wynik<\/button><button type="button" class="dn-rada" data-dn="rada"><span class="dn-rada-kto"><b>Marek<\/b><span>wczoraj<\/span><\/span><span class="dn-rada-t">Jutro spokojnie, nogi mają odpocząć\.<\/span><span class="dn-rada-w">Czytaj<\/span><\/button><div class="dn-dzialania" data-dn="dzialania"><\/div>$/);   // od blizna-475 bez sceny w tle (zwarta karta)
   assert.equal(s.zapytania.filter((z) => z.nazwa === 'messages').length, 1);
   assert.deepEqual(s.zgloszenia, []);
   assert.match(strona({ nazwa: '' }).B.radaHtml(wiad(0), D0), /<b>Trener<\/b><span>dziś<\/span>/, 'bez imienia w starej sekcji: „Trener”');

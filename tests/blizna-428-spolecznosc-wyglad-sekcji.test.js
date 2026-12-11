@@ -38,11 +38,11 @@ test('(3) zakładki: znaczniki mają uchwyty, przełącznik ustawia aria-pressed
   assert.ok(ZAW.includes('<button id="stab-feed" onclick="switchSocialTab(\'feed\')" aria-pressed="true" style='), 'Aktywność aktywna od wejścia');
   assert.ok(ZAW.includes("btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }"), 'przełącznik ustawia aria-pressed i przewija pasek do aktywnej zakładki');
   const pasek = regula(SEKCJA, '#section-social.spol-b #social-tabs'), guzik = regula(SEKCJA, '#section-social.spol-b #social-tabs button'), aktywna = regula(SEKCJA, '#section-social.spol-b #social-tabs button[aria-pressed=true]');
-  assert.match(pasek, /overflow:hidden!important/, 'od S-B4 bez przewijania: pięć zakładek mieści się naraz (blizna-433)'); assert.match(pasek, /background:#17171d!important/);
+  assert.match(pasek, /overflow:hidden!important/, 'od S-B4 bez przewijania: pięć zakładek mieści się naraz (blizna-433)'); assert.match(pasek, /background:var\(--st-karta\)!important/);
   assert.match(guzik, /flex:1 1 auto!important;min-width:44px!important/, 'zakładki dzielą szerokość paska, żadna węższa niż 44 px');
   assert.match(guzik, /min-height:44px!important/); assert.match(guzik, /font:600 13px\/1 'DM Sans',sans-serif!important/);
   assert.match(guzik, /text-transform:none!important/); assert.match(guzik, /letter-spacing:0!important/); assert.match(guzik, /white-space:nowrap/);
-  assert.match(aktywna, /background:#2c1c14!important;color:#fbf7ef!important;box-shadow:inset 0 0 0 1px #ff9060/);
+  assert.match(aktywna, /background:var\(--st-karta2\)!important;color:var\(--st-tekst\)!important;box-shadow:inset 0 0 0 1px var\(--st-akcent3\)/);
   for (const r of [pasek, guzik, aktywna]) for (const d of r.split(';').filter((x) => /^(background|color|font|padding|border|min-height|flex|letter-spacing|text-transform|gap|margin-bottom|border-radius|overflow)/.test(x))) {
     assert.match(d, /!important$/, 'deklaracja musi wygrać ze stylem w atrybucie i z kodu: ' + d);
   }
@@ -69,7 +69,7 @@ test('(6) tło na komputerze przyciemnione, tylko u dołu, z cieniem pod kolumn�
   const i = TABLICA.indexOf('@media (min-width:900px){'), blok = TABLICA.slice(i, TABLICA.indexOf('}}', i) + 2);
   assert.ok(blok.includes('#spol-nowa .sp-tlo{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bmb-tlo)}'));
   assert.ok(blok.includes('#spol-nowa .sp-tlo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46vh;background:url(assets/ui/spolecznosc/tlo-komputer.webp) center bottom/cover no-repeat;filter:brightness(.32) saturate(.45);'), 'obraz tylko u dołu, przyciemniony i przygaszony');
-  assert.match(blok, /mask-image:linear-gradient\(transparent,#000 70%\)/, 'górna krawędź obrazu wygaszona');
+  assert.match(blok, /mask-image:linear-gradient\(transparent,var\(--st-tlo\) 70%\)/, 'górna krawędź obrazu wygaszona');
   assert.match(blok, /#spol-nowa \.sp-tlo::after\{[^}]*left:50%;width:680px;transform:translateX\(-50%\);background:linear-gradient\(90deg,rgba\(15,15,19,0\),rgba\(15,15,19,\.96\) 18%/, 'cień pod kolumną treści');
   assert.ok(TABLICA.includes('#spol-nowa .sp-tlo{display:none}') && TABLICA.includes('@media (prefers-reduced-transparency:reduce){#spol-nowa .sp-tlo{display:none!important}}'));
 });

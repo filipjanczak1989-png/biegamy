@@ -6,7 +6,7 @@
 // sekcja wiadomości, wątek trenera) i „Coś boli — zgłoś dolegliwość” (dotychczasowe „Coś boli”, w środku bez zmian: klik starego
 // #today-bol-btn). Pod dużym przyciskiem zostaje tylko „Dodaj trening”.
 // Konto BEZ trenera nie ma „Napisz do trenera”, a „Coś boli” nie może zniknąć (jedyne wejście do zgłoszenia bólu w aplikacji):
-// stoi w nagłówku kafla, obok „Plan ›”, czyli na górze kafla, nie nad Ulicą.
+// stoi w nagłówku kafla, obok „Plan”, czyli na górze kafla, nie nad Ulicą.
 // Dostępność: wybór to zwykły przycisk z aria-expanded/aria-controls (wzorzec disclosure); pozycje są zaraz za przyciskiem (Tab),
 // Escape zamyka i wraca na przycisk; cele ≥ 44 px. Gdy zgłoszenia nie da się zrobić (aktywne zgłoszenie, stary kod jeszcze nie
 // ustalił stanu), przycisk nie udaje rozwijanego i od razu otwiera wiadomości.
@@ -67,13 +67,13 @@ test('(3) z trenerem, plan zrobiony („Dodaj trening”) i reguła planu niezna
   assert.ok(wybor(pas(n)), 'jedyna droga do trenera zostaje, z wyborem'); assert.equal(cosBoliNaDole(n), false); assert.equal(gora(n), '');
 });
 
-test('(4) konto bez trenera (plan z generatora, dziś bez planu, „Dziś wolne”): „Coś boli” w nagłówku obok „Plan ›”, dolny rząd pusty, zero „Napisz do trenera”', async () => {
+test('(4) konto bez trenera (plan z generatora, dziś bez planu, „Dziś wolne”): „Coś boli” w nagłówku obok „Plan”, dolny rząd pusty, zero „Napisz do trenera”', async () => {
   const stany = [await wejdz({ profil: BEZ_TRENERA, trening: PLAN_BEZ_TRENERA, wiadomosc: [] }, { czat: false }),
     await wejdz({ profil: BEZ_TRENERA, trening: [], wiadomosc: [] }, { czat: false })];
   const wolne = zKarta({ profil: BEZ_TRENERA, trening: [], wiadomosc: [] }, { czat: false }); wolne.w._maPlanGeneratora = true; wolne.B.start(); await wolne.doKonca(); stany.push(wolne);
   assert.match(kafel(stany[1]), /Ułóż plan/); assert.match(kafel(stany[2]), /Dziś wolne/);
   for (const s of stany) {
-    assert.match(kafel(s), /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś(<span class="dn-kto-obok"> · [^<]*<\/span>)?<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="kalendarz\.html\?role=athlete">Plan ›<\/a><\/div><\/div>/, 'miejsce w nagłówku, przed „Plan ›”');
+    assert.match(kafel(s), /^(?:<div class="dn-baner"[^>]*><\/div>|<div class="dn-pas-karty"[^>]*><img [^>]*><\/div>)?<div class="dn-gora"><div><h2 class="dn-etykieta">Trening na dziś(<span class="dn-kto-obok"> · [^<]*<\/span>)?<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link" href="kalendarz\.html\?role=athlete">Plan<\/a><\/div><\/div>/, 'miejsce w nagłówku, przed „Plan”');
     assert.equal(gora(s), '<button type="button" class="dn-bol-gora" data-dn="stary" data-stary="today-bol-btn">Coś boli</button>');
     assert.equal(pas(s), ''); assert.equal(cosBoliNaDole(s), false);
     assert.equal(ile(kafel(s) + pas(s) + gora(s), 'Napisz do trenera'), 0);
@@ -129,7 +129,7 @@ test('(7) akcja zamknięta, konto próby i wejście bez sieci (kafel z telefonu)
 
 test('(8) dostępność i styl: cele ≥ 44 px, strzałka tylko przy rozwijanym, bez animacji przy ograniczonym ruchu, wszystko pod #dzis-nowy', () => {
   assert.match(MODUL, /#dzis-nowy \.dn-wybor button\{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:48px;/);
-  assert.match(MODUL, /#dzis-nowy \.dn-bol-gora\{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;/, '44 px bez rozpychania nagłówka (jak „Plan ›”)');
+  assert.match(MODUL, /#dzis-nowy \.dn-bol-gora\{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;/, '44 px bez rozpychania nagłówka (jak „Plan”)');
   assert.match(MODUL, /#dzis-nowy \.dn-cichy\{min-height:44px/); assert.match(MODUL, /#dzis-nowy \.dn-glowny,#dzis-nowy \.dn-drugi\{[^}]*min-height:44px/);   // 48 → 44 od blizna-474
   assert.match(MODUL, /#dzis-nowy \.dn-tr-wybor:not\(\[aria-expanded\]\) \.dn-svg\{display:none\}/);
   assert.match(MODUL, /#dzis-nowy \.dn-tr-wybor\[aria-expanded=true\] \.dn-svg\{transform:rotate\(180deg\)\}/);

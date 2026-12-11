@@ -42,7 +42,7 @@ test('(3) nowe klocki: toast, szkielet z prefers-reduced-motion, przełącznik, 
   for (const id of ['toast', 'szkielet', 'przelacznik', 'liczba']) assert.match(WZ, new RegExp('<section id="' + id + '">'), id);
   assert.match(WZ, /role="switch"/); assert.match(WZ, /class="st-liczba"[\s\S]*ik-minus[\s\S]*type="number"[\s\S]*ik-plus/);
   const ikony = ['sniadanie', 'lunch', 'obiad', 'przekaska', 'kolacja', 'eksport', 'dol', 'lewo', 'prawo', 'minus', 'ok'];
-  for (const n of ikony) { assert.match(ST, new RegExp('\\.ik-' + n + ' \\{ --ik: url\\("data:image/svg\\+xml[^"]*stroke-width=\'1\\.75\'')); assert.ok(WZ.includes('ik-' + n), 'wzornik: ' + n); }
+  for (const n of ikony) { assert.match(ST, new RegExp('\\.ik-' + n + ' \\{ --ik: (?:url\\("data:image/svg\\+xml[^"]*stroke-width=\'1\\.75\'|var\\(--ik-' + n + '\\))')); assert.ok(WZ.includes('ik-' + n), 'wzornik: ' + n); }
   assert.match(ST, /\.st-zakladka\[aria-selected="true"\], \.st-zakladka\[aria-pressed="true"\]/);
 });
 
@@ -74,7 +74,7 @@ test('(6) markup dziennika: zakładki z klocka, ikony z zestawu, bez emoji, strz
   assert.equal((dz.match(/class="range-btn st-zakladka/g) || []).length, 2);
   assert.match(dz, /id="range-week" aria-pressed="true"/);
   assert.match(dz, /ik-lewo[\s\S]*ik-prawo/); assert.match(dz, /ik ik-eksport/);
-  assert.doesNotMatch(dz, EMOJI); assert.doesNotMatch(dz, /[▾‹›]|<img|DM Mono|font-family|rgba\(/);
+  assert.doesNotMatch(dz, EMOJI); assert.doesNotMatch(dz, /[▾‹]|<img|DM Mono|font-family|rgba\(/);
   assert.doesNotMatch(dz.replace(/<!--[\s\S]*?-->/g, ''), /Tap dzień|kcal\/dzień| — /);
   const ring = wytnij(NUT, '<svg class="hero-ring"', '</svg>');
   assert.match(ring, /var\(--st-akcent3\)/); assert.match(ring, /class="hero-ring-track"/); assert.doesNotMatch(ring, /#[0-9a-f]{3,6}|rgba\(|filter/);

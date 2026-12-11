@@ -32,7 +32,7 @@ const ciche = (s) => [...s.cz('dzialania').innerHTML.matchAll(/data-stary="([a-z
 test('(1) z trenerem, dziś bez planu: duży „Napisz do trenera” raz (z wyborem), dolny rząd pusty, bez linii „bez planu”', async () => {
   const s = zKartaBolu({ trening: [], wiadomosc: [] }, true); s.B.start(); await s.doKonca();
   const h = s.kafel('trening').innerHTML;
-  assert.match(h, /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link"[^>]*>Plan ›<\/a><\/div><\/div>.*<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><\/div><\/div><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg /);
+  assert.match(h, /<h2 class="dn-etykieta">Trening na dziś<\/h2><\/div><div class="dn-gora-p"><span class="dn-bol-slot" data-dn="bol-gora"><\/span><a class="dn-link"[^>]*>Plan<\/a><\/div><\/div>.*<h3 class="dn-tytul">Dziś bez planu<\/h3><p class="dn-tekst">Trener jeszcze nie wysłał planu na dziś\.<\/p><\/div><\/div><button type="button" class="dn-glowny dn-tr-wybor" data-dn="trener-wybor" aria-controls="dn-tr-wybor">Napisz do trenera<svg /);
   assert.doesNotMatch(h, /dn-kto/, 'pod etykietą nie ma już linii „bez planu”');
   assert.deepEqual(ciche(s), [], 'dolny rząd pusty: „Coś boli” jest w wyborze');
   assert.equal(s.cz('bol-gora').innerHTML, '', 'i nie w nagłówku');
