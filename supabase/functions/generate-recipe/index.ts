@@ -6,12 +6,10 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { celZywieniowy } from "../_shared/cel-zywieniowy.mjs";
-import { zdjecieDlaPrzepisu } from "../_shared/zdjecie-przepisu.mjs";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") || "";
 const MODEL = "claude-haiku-4-5-20251001";
 const RECIPE_DAILY_LIMIT = 10;
 const MAX_MEAL_KCAL = 1000;
@@ -236,17 +234,7 @@ serve(async (req) => {
       console.error("[recipe] insert error:", insErr.message);
       return jsonResponse({ ok: true, cached: false, saved: false, recipe: row }, 200);
     }
-    // Zdjęcie dania: tylko dla przepisu, który trafił do bazy (jedno na przepis); w tle, odpowiedź nie czeka; błąd nie psuje przepisu (front pokaże grafikę grupy).
-    const zapiszSciezke = async (id: string, sciezka: string) => {
-      const { data, error } = await supabase.from("recipes").update({ zdjecie_sciezka: sciezka }).eq("id", id).is("zdjecie_sciezka", null).select("id");
-      return error || !data || data.length !== 1 ? { ok: false, powod: error?.message || "brak wiersza" } : { ok: true };
-    };
-    const zadanieZdjecia = zdjecieDlaPrzepisu(supabase, GEMINI_API_KEY, inserted, zapiszSciezke)
-      .then((w: { ok: boolean; powod?: string }) => { if (!w.ok) console.warn("[recipe] zdjęcie pominięte:", w.powod); })
-      .catch((e: Error) => console.warn("[recipe] zdjęcie błąd:", e?.message));
-    // deno-lint-ignore no-explicit-any
-    const rt = (globalThis as any).EdgeRuntime;
-    if (rt && typeof rt.waitUntil === "function") rt.waitUntil(zadanieZdjecia); else await zadanieZdjecia;
+    // Zdjęcie dania robi osobna kolejka (EF zdjecia-przepisow-kolejka, cron co 2 min, migracja 20261269); tu tylko zapis przepisu (zdjęcie w tle po odpowiedzi nie dochodziło do końca).
     return jsonResponse({ ok: true, cached: false, saved: true, recipe: inserted }, 200);
 
   } catch (e) {

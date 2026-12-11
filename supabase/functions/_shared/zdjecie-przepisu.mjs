@@ -1,4 +1,4 @@
-// ZDJĘCIA PRZEPISÓW: część OBRAZOWA (Deno): Gemini Interactions API (generujGemini z okladka-gemini.mjs), skalowanie do 720x480 i jpeg.wasm z drabinką jakości do 45 KB.
+// ZDJĘCIA PRZEPISÓW: część OBRAZOWA (Deno): Gemini Interactions API (generujGemini z okladka-gemini.mjs), skalowanie do 720x480 i jpeg.wasm z drabinką jakości do 60 KB (LIMIT_BAJTOW).
 // Część czysta (prompt, ścieżka, orkiestracja) w zdjecie-przepisu-prompt.mjs.
 import * as jpeg from "https://deno.land/x/imagescript@1.2.15/utils/wasm/jpeg.js";
 import { generujGemini, przeskaluj } from "./okladka-gemini.mjs";
@@ -28,6 +28,7 @@ export function przygotujJpeg(surowy) {
 }
 
 /** Zdjęcie dla przepisu zapisanego w bazie; nie rzuca. sb = klient service_role (tu tylko Storage), zapiszSciezke = zapis do recipes z pliku z klientem, klucz = sekret EF (GEMINI_API_KEY). */
-export function zdjecieDlaPrzepisu(sb, klucz, przepis, zapiszSciezke) {
-  return dodajZdjecie({ sb, klucz, przepis, zapiszSciezke, generuj: (prompt) => generujGemini({ klucz, prompt, aspect: "3:2", rozmiar: "1K" }), przygotuj: przygotujJpeg });
+export function zdjecieDlaPrzepisu(sb, klucz, przepis, zapiszSciezke, { nadpisz = false, mierz = null } = {}) {
+  const przygotuj = mierz ? (o) => { const t0 = performance.now(); try { return przygotujJpeg(o); } finally { mierz(performance.now() - t0); } } : przygotujJpeg;
+  return dodajZdjecie({ sb, klucz, przepis, zapiszSciezke, nadpisz, generuj: (prompt) => generujGemini({ klucz, prompt, aspect: "3:2", rozmiar: "1K" }), przygotuj });
 }

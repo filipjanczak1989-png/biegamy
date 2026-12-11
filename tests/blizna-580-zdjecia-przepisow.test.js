@@ -37,18 +37,19 @@ test('wycofanie odmawia przy zdjęciach i plikach, potem usuwa check, kolumnę i
 test('prompt: realistyczne zdjęcie, z góry lub 45 stopni, ciemne tło, zakaz tekstu, ludzi i logo; nazwa i składniki z przepisu', async () => {
   const P = await imp('supabase/functions/_shared/zdjecie-przepisu-prompt.mjs');
   const t = P.promptZdjecia({ title: 'Placki bananowe', ingredients: [{ item: 'Banan', amount: '1' }, 'Jajko', { name: 'Mąka' }] });
-  assert.match(t, /Realistic food photograph/);
+  assert.match(t, /Realistic dark food photography/);
   assert.match(t, /Placki bananowe/);
-  assert.match(t, /Banan, Jajko, Mąka/);
-  assert.match(t, /from directly above or from a 45 degree angle/);
-  assert.match(t, /Dark moody background/);
+  assert.match(t, /Banan, Jajko/);
+  assert.ok(!t.includes("Mąka"), "mąka pominięta jako składnik tła");
+  assert.match(t, /45 degree angle/);
+  assert.match(t, /almost pure black background/);
   assert.match(t, /no text/);
   assert.match(t, /no people/);
   assert.match(t, /no logos/);
   assert.throws(() => P.promptZdjecia({ title: '  ' }));
   assert.equal(P.sciezkaZdjecia('0AAAAAAA-0000-4000-8000-000000000001'), 'biblioteka/0aaaaaaa-0000-4000-8000-000000000001.jpg');
   assert.throws(() => P.sciezkaZdjecia('../x'));
-  assert.equal(P.LIMIT_BAJTOW, 46080);
+  assert.equal(P.LIMIT_BAJTOW, 61440);
   assert.equal(P.SZEROKOSC, 720);
   assert.equal(P.WYSOKOSC, 480);
 });
@@ -93,7 +94,7 @@ test('dodajZdjecie: błąd modelu, braku klucza, zapisu i za dużego pliku NIE r
   a = atrapa({ uploadBlad: true });
   assert.equal((await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(5), mime: 'image/jpeg' }), przygotuj: (o) => o })).ok, false);
   a = atrapa();
-  const duzy = await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(46081), mime: 'image/jpeg' }), przygotuj: (o) => o });
+  const duzy = await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(61441), mime: 'image/jpeg' }), przygotuj: (o) => o });
   assert.equal(duzy.ok, false); assert.equal(a.log.upload.length, 0);
   a = atrapa({ updateOk: false });
   const bezWiersza = await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(5), mime: 'image/jpeg' }), przygotuj: (o) => o });
@@ -104,21 +105,11 @@ test('dodajZdjecie: błąd modelu, braku klucza, zapisu i za dużego pliku NIE r
   assert.equal((await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: { title: 'bez id' }, generuj: async () => { throw new Error('nie wolno'); }, przygotuj: (o) => o })).ok, false);
 });
 
-test('generate-recipe: zdjęcie tylko po udanym zapisie, w tle (waitUntil), klucz z sekretu EF, błąd tylko w logu', () => {
+test('generate-recipe: NIE robi zdjęcia (ani w tle, ani synchronicznie): tylko zapis przepisu; zdjęcie robi kolejka (585)', () => {
   const s = czytaj('supabase/functions/generate-recipe/index.ts');
-  assert.match(s, /import \{ zdjecieDlaPrzepisu \} from "\.\.\/_shared\/zdjecie-przepisu\.mjs";/);
-  assert.match(s, /const GEMINI_API_KEY = Deno\.env\.get\("GEMINI_API_KEY"\) \|\| "";/);
-  const iIns = s.indexOf('const { data: inserted, error: insErr }');
-  const iZdj = s.indexOf('zdjecieDlaPrzepisu(supabase, GEMINI_API_KEY, inserted, zapiszSciezke)');
-  const iErr = s.indexOf('if (insErr)');
-  const iRet = s.indexOf('saved: true, recipe: inserted');
-  assert.ok(iIns > 0 && iErr > iIns && iZdj > iErr && iRet > iZdj, 'zdjęcie dopiero za sprawdzeniem błędu zapisu i przed odpowiedzią');
-  assert.equal((s.match(/zdjecieDlaPrzepisu\(/g) || []).length, 1, 'jedno wywołanie na przepis');
-  assert.match(s, /waitUntil/);
-  assert.ok(s.includes('.update({ zdjecie_sciezka: sciezka }).eq("id", id).is("zdjecie_sciezka", null)'), 'update tylko przy null, w pliku z klientem');
+  assert.ok(!/zdjecieDlaPrzepisu|GEMINI_API_KEY|waitUntil|zdjecie-przepisu/.test(s), 'generate-recipe bez wywołania zdjęcia');
+  assert.ok(s.includes('saved: true, recipe: inserted'));
   assert.ok(!czytaj('supabase/functions/_shared/zdjecie-przepisu-prompt.mjs').includes('from("recipes")'), 'zapis do tabeli nie w _shared (blizna 50)');
-  assert.match(s, /\.catch\(\(e: Error\) => console\.warn\("\[recipe\] zdjęcie błąd:"/);
-  assert.ok(!/AIza|GEMINI_API_KEY\s*=\s*"[^"]/.test(s), 'klucz nie jest w kodzie');
 });
 
 test('zdjecie-przepisu.mjs: Gemini 3:2, skalowanie do limitu, drabinka jakości jpeg, wynik nie przekracza 45 KB', () => {
