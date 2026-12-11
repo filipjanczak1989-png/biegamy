@@ -74,7 +74,7 @@ test('(6) markup dziennika: zakładki z klocka, ikony z zestawu, bez emoji, strz
   assert.equal((dz.match(/class="range-btn st-zakladka/g) || []).length, 2);
   assert.match(dz, /id="range-week" aria-pressed="true"/);
   assert.match(dz, /ik-lewo[\s\S]*ik-prawo/); assert.match(dz, /ik ik-eksport/);
-  assert.doesNotMatch(dz, EMOJI); assert.doesNotMatch(dz, /[▾‹]|<img|DM Mono|font-family|rgba\(/);
+  assert.doesNotMatch(dz, EMOJI); assert.doesNotMatch(dz, /[▾‹]|<img(?! class="hero-foto" id="hero-foto")|DM Mono|font-family|rgba\(/);
   assert.doesNotMatch(dz.replace(/<!--[\s\S]*?-->/g, ''), /Tap dzień|kcal\/dzień| — /);
   const ring = wytnij(NUT, '<svg class="hero-ring"', '</svg>');
   assert.match(ring, /var\(--st-akcent3\)/); assert.match(ring, /class="hero-ring-track"/); assert.doesNotMatch(ring, /#[0-9a-f]{3,6}|rgba\(|filter/);

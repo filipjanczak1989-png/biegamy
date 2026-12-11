@@ -194,3 +194,19 @@
 .profile-prompt { margin-bottom: var(--st-odstep-4); padding: var(--st-odstep-4); text-align: center; background: var(--st-karta); border: 1px solid rgba(var(--st-akcent-rgb), 0.4); border-radius: var(--st-r-2); font-family: var(--st-font-tekst); }
 .profile-prompt-title { margin-bottom: 6px; font-family: var(--st-font-naglowek); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; color: var(--st-tekst); }
 .profile-prompt-text { margin-bottom: var(--st-odstep-3); font-size: 13px; line-height: 1.45; color: var(--st-tekst2); }
+
+/* ── blizna-595: zdjęcia w Dzienniku ── */
+/* slot posiłku: kwadratowa miniatura 56 px (kadr na danie); ikona zostaje pod spodem jako zapas, gdy zdjęcie się nie wczyta */
+.meal-slot-foto { position: relative; overflow: hidden; width: 56px; height: 56px; border-radius: var(--st-r-1); }
+.meal-slot-foto .ik { width: 24px; height: 24px; }
+.meal-slot-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; border-radius: inherit; }
+/* karta dnia: zdjęcie typu dnia po prawej, wygaszone maską od lewej (tekst zostaje na ciemnym tle); kółko na przyciemnionej podkładce */
+.hero-foto { position: absolute; top: 0; right: 0; bottom: 0; width: 44%; height: 100%; object-fit: cover; object-position: 82% 50%; opacity: 0.5; z-index: 1; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 40%); mask-image: linear-gradient(90deg, transparent 0%, black 40%); }
+.hero-foto[hidden] { display: none; }
+.hero-ring-wrap::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; background: var(--st-nakladka); z-index: -1; }
+/* pusty dzień */
+.dz-pusty { overflow: hidden; margin-bottom: var(--st-odstep-3); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); box-shadow: var(--st-cien-1); font-family: var(--st-font-tekst); }
+.dz-pusty-foto { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 80% 50%; -webkit-mask-image: linear-gradient(180deg, black 55%, transparent 100%); mask-image: linear-gradient(180deg, black 55%, transparent 100%); }
+.dz-pusty-tresc { display: flex; flex-direction: column; gap: var(--st-odstep-2); padding: 0 var(--st-odstep-4) var(--st-odstep-4); margin-top: calc(-1 * var(--st-odstep-3)); }
+.dz-pusty-tytul { font-family: var(--st-font-naglowek); font-weight: 400; font-size: var(--st-t-tytul); letter-spacing: 0.03em; line-height: 1.1; color: var(--st-tekst); }
+.dz-pusty-sub { font-size: var(--st-t-tekst); line-height: 1.45; color: var(--st-tekst2); }

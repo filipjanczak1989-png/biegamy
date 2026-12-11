@@ -59,7 +59,7 @@ test('(3) css/onboarding.css i css/przepisy.css: tylko tokeny, bez hex, rgb, emo
 test('(4) onboarding: 4 kroki, ikony z zestawu zamiast svg, przyciski z ikonami, kroki w skrypcie', () => {
   const o = wytnij(NUT, '<div id="onboarding" class="onboard hidden">', '<!-- MODAL: PROFILE -->');
   for (const n of [1, 2, 3, 4]) assert.match(o, new RegExp('id="ob-step-' + n + '"')), assert.match(o, new RegExp('id="ob-dot-' + n + '"'));
-  assert.doesNotMatch(o, /<svg|<img|DM Mono|font-family|rgba\(|#[0-9a-fA-F]{3,6}\b/);
+  assert.doesNotMatch(o, /<svg|<img(?! src="assets\/ui\/jedzenie\/(grupa|baner)-[a-z-]+\.webp")|DM Mono|font-family|rgba\(|#[0-9a-fA-F]{3,6}\b/);
   assert.doesNotMatch(bezKomentarzy(o), EMOJI);
   for (const ik of ['jablko', 'cel', 'kalendarz', 'ogien', 'obiad', 'kod', 'aparat', 'edytuj', 'osoba', 'ok-kolo', 'lupa', 'prawo']) assert.match(o, new RegExp('ik ik-' + ik + '[ "]'), 'ikona: ' + ik);
   assert.match(o, /id="ob-btn-back" onclick="onboardingBack\(\)" style="display:none;"><span class="ik ik-lewo" aria-hidden="true"><\/span>Wstecz<\/button>/);

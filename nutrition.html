@@ -390,6 +390,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- HERO — split layout: stats po lewej + grafika rotująca po prawej -->
   <div class="hero-card">
+    <img class="hero-foto" id="hero-foto" alt="" width="600" height="262" loading="lazy" decoding="async" hidden><!-- blizna-595: baner-<typ dnia>.webp, ustawia ustawBaner() -->
     <!-- Treść po lewej -->
     <div class="hero-stats">
       <div class="hero-label" id="hero-label">Dziś</div>
@@ -815,6 +816,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- KROK 1 — Welcome -->
   <div class="onboard-content" id="ob-step-1">
+    <div class="onboard-foto"><img src="assets/ui/jedzenie/grupa-biblioteka.webp" alt="" width="640" height="360" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
                 <span class="ik ik-jablko" aria-hidden="true"></span>
@@ -858,6 +860,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- KROK 2 — 3 sposoby dodawania -->
   <div class="onboard-content" id="ob-step-2" style="display:none;">
+    <div class="onboard-foto"><img src="assets/ui/jedzenie/baner-dlugi.webp" alt="" width="640" height="360" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
         <span class="ik ik-obiad" aria-hidden="true"></span>
@@ -900,6 +903,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- KROK 3 — Profil -->
   <div class="onboard-content" id="ob-step-3" style="display:none;">
+    <div class="onboard-foto"><img src="assets/ui/jedzenie/grupa-obiady.webp" alt="" width="640" height="360" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
         <span class="ik ik-osoba" aria-hidden="true"></span>
@@ -954,6 +958,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- KROK 4 — Gotowe! -->
   <div class="onboard-content" id="ob-step-4" style="display:none;">
+    <div class="onboard-foto"><img src="assets/ui/jedzenie/baner-lekki.webp" alt="" width="640" height="360" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
         <span class="ik ik-ok-kolo" aria-hidden="true"></span>
@@ -1856,6 +1861,8 @@ function ustawBaner(kategoria) {
   if (!hero || !img || !M) return;
   hero.setAttribute('data-baner', kategoria || 'brak-planu');
   const adres = kategoria ? M.banerPaliwa(kategoria) : null;
+  const fotoKarty = document.getElementById('hero-foto');
+  if (fotoKarty) { if (adres) { fotoKarty.onerror = function () { fotoKarty.hidden = true; }; fotoKarty.src = adres; fotoKarty.hidden = false; } else { fotoKarty.hidden = true; } }
   if (!adres) { img.classList.remove('on'); hero.classList.remove('z-baner'); hero.setAttribute('data-baner-stan', 'zapas'); return; }
   try { localStorage.setItem('bm_jedz_baner', JSON.stringify({ d: new Date().toLocaleDateString('en-CA'), k: kategoria })); } catch (e) { /* tryb prywatny: bez pamięci typu dnia */ }
   if (img.getAttribute('data-k') === kategoria) return;
@@ -3068,7 +3075,7 @@ async function selectDate(ds) {
 // MEAL SLOTS — 5 slotów per meal_type (jak fitatu)
 // ════════════════════════════════════════════════════════════
 
-// ── SSOT pór posiłków — JEDEN słownik. 5 slotów: Śniadanie/Lunch/Obiad/Przekąska/Kolacja ──
+// ── SSOT pór posiłków — JEDEN słownik. 5 slotów: Śniadanie/Drugie śniadanie/Obiad/Przekąska/Kolacja ──
 // Granice guess (maxHour): <11 breakfast · 11-14 lunch · 14-17 dinner · 17-19 snack · 19-24 evening (pełna doba, bez dziur)
 // ── Ikony 3D nutrition — helper + mapy slug ──
 window.icHtml = window.icHtml || function(slug, size, extra){ if(!window.assetUrl) return ''; size = size || 16; return '<img src="'+window.assetUrl('icon-'+slug+'.webp')+'" style="width:'+size+'px;height:'+size+'px;object-fit:contain;vertical-align:middle;flex-shrink:0;'+(extra||'')+'" alt="">'; };
@@ -3079,7 +3086,7 @@ const LIB_MEAL_IC = { 'śniadanie':'breakfast', 'obiad':'dinner', 'kolacja':'eve
 
 const MEAL = {
   breakfast: { label: 'Śniadanie', maxHour: 11, defaultHour: 8  },
-  lunch:     { label: 'Lunch',     maxHour: 14, defaultHour: 12 },
+  lunch:     { label: 'Drugie śniadanie', maxHour: 14, defaultHour: 12 },
   dinner:    { label: 'Obiad',     maxHour: 17, defaultHour: 15 },
   snack:     { label: 'Przekąska', maxHour: 19, defaultHour: 17 },
   evening:   { label: 'Kolacja',   maxHour: 24, defaultHour: 20 },
@@ -3090,13 +3097,22 @@ const MEAL_KEY2RECIPEPL = { breakfast: 'śniadanie', lunch: 'obiad', dinner: 'ob
 // tag PL przepisu → klucz slotu (insert do dziennika). obiad→dinner, kolacja→evening
 const RECIPEPL2MEAL_KEY = { 'śniadanie': 'breakfast', 'obiad': 'dinner', 'kolacja': 'evening', 'przekąska': 'snack' };
 
+/* blizna-595: zdjęcie slotu (istniejące assets/ui/jedzenie/grupa-*.webp); drugie śniadanie = lekki zestaw jak przed treningiem */
+const SLOT_FOTO = { breakfast: 'grupa-sniadania.webp', lunch: 'grupa-przed-treningiem.webp', dinner: 'grupa-obiady.webp', snack: 'grupa-przekaski.webp', evening: 'grupa-kolacje.webp' };
 const MEAL_TYPES = MEAL_ORDER.map(k => ({
   key: k,
   label: MEAL[k].label,
   defaultHour: MEAL[k].defaultHour,
-  iconSvg: mealIcHtml(k, 22)
+  iconSvg: mealIcHtml(k, 22),
+  foto: SLOT_FOTO[k]
 }));
 
+/* blizna-595: pusty dzień: małe zdjęcie, zdanie i przycisk zamiast samego „0” (przycisk otwiera dodawanie do slotu pasującego do godziny) */
+function pustyDzienHtml() {
+  return '<div class="dz-pusty" id="dz-pusty"><img class="dz-pusty-foto" src="assets/ui/jedzenie/baner-brak-planu.webp" alt="" width="600" height="262" loading="lazy" decoding="async" onerror="this.remove()">'
+    + '<div class="dz-pusty-tresc"><div class="dz-pusty-tytul">Dodaj pierwszy posiłek</div><div class="dz-pusty-sub">Dziennik jest pusty. Zapisz, co zjesz, a karta dnia policzy kalorie i makro.</div>'
+    + '<button type="button" class="st-przycisk st-przycisk--pelny" onclick="addMealToSlot(guessMealType())"><span class="ik ik-plus" aria-hidden="true"></span>Dodaj posiłek</button></div></div>';
+}
 function renderMealSlots() {
   const wrap = document.getElementById('meal-slots');
   if (!wrap) return;
@@ -3115,7 +3131,7 @@ function renderMealSlots() {
     byType[t].push(m);
   }
 
-  let html = '';
+  let html = _todayMeals.length ? '' : pustyDzienHtml();
   for (const slot of MEAL_TYPES) {
     const meals = byType[slot.key] || [];
     const totalKcal = meals.reduce((s, m) => s + (m.kcal || 0), 0);
@@ -3153,7 +3169,7 @@ function renderMealSlots() {
     html += `
       <div class="meal-slot ${hasMeals ? 'has-meals' : ''}">
         <div class="meal-slot-header" onclick="addMealToSlot('${slot.key}')">
-          <div class="meal-slot-icon">${slot.iconSvg}</div>
+          <div class="meal-slot-icon meal-slot-foto">${slot.iconSvg}${slot.foto ? '<img src="assets/ui/jedzenie/' + slot.foto + '" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">' : ''}</div>
           <div class="meal-slot-info">
             <div class="meal-slot-name">${slot.label}</div>
             <div class="meal-slot-kcal">${hasMeals ? Math.round(totalKcal) + ' kcal · ' + meals.length + (meals.length === 1 ? ' pozycja' : ' pozycje') : '0 kcal'}</div>

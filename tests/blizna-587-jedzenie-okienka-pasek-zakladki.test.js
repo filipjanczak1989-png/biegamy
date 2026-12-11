@@ -53,7 +53,7 @@ test('(3) stare reguły okienek, paska i zakładek wyszły z nutrition.html, zos
 test('(4) markup okienek: ikony z zestawu, bez obrazków 3D, emoji, kolorów i czcionki maszynowej w stylach inline', () => {
   const m = MODALE();
   assert.doesNotMatch(m, EMOJI);
-  assert.doesNotMatch(m.replace(/<img id="(photo-preview|pw-zdj|pf2-podglad)"[^>]*>/g, ''), /data-ic=|<img/, 'obrazki tylko jako zdjęcia (podgląd zdjęcia posiłku i zdjęcia przepisów)');
+  assert.doesNotMatch(m.replace(/<img id="(photo-preview|pw-zdj|pf2-podglad)"[^>]*>/g, '').replace(/<img src="assets\/ui\/jedzenie\/(grupa|baner)-[a-z-]+\.webp"[^>]*>/g, ''), /data-ic=|<img/, 'obrazki tylko jako zdjęcia (podgląd zdjęcia posiłku i zdjęcia przepisów; od 595 także zdjęcia kroków onboardingu z assets/ui/jedzenie)');
   assert.doesNotMatch(m, /DM Mono|font-family|rgba\(|#[0-9a-fA-F]{3,6}\b|var\(--(?!st-)/);
   assert.match(m, /<span class="ik ik-kod" aria-hidden="true"><\/span>Skan kodu kreskowego/);
   assert.match(m, /<span class="ik ik-lupa" aria-hidden="true"><\/span>Znajdź produkt/);
