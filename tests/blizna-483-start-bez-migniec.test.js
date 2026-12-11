@@ -165,9 +165,9 @@ test('(6) Kalendarz: rola i widok przed pierwszym malowaniem tą samą regułą 
   for (const r of ['html[data-kal-widok="mobile"] #classic-view, html[data-kal-widok="tiles"] #classic-view{display:none!important}',
     'html[data-kal-widok="mobile"] #mobile-view, html[data-kal-widok="tiles"] #tiles-view{display:block!important}',
     'html[data-kal-rola="athlete"] #vtab-classic{display:none!important}',
-    'html[data-kal-widok="mobile"] #vtab-mobile, html[data-kal-widok="tiles"] #vtab-tiles, html[data-kal-widok="classic"] #vtab-classic{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}',
-    '#nav-goals-list:empty::before{content:"Brak celów";visibility:hidden;font-size:10px;font-family:DM Mono,monospace;letter-spacing:0.05em}']) assert.ok(KAL.includes(r), r);
-  assert.ok(KAL.includes("list.innerHTML = '<span style=\"font-size:10px;color:var(--muted2);font-family:DM Mono,monospace;letter-spacing:0.05em;\">Brak celów</span>';"), 'miejsce na „Brak celów” ma te same wymiary co napis');
+    'html[data-kal-widok="mobile"] #vtab-mobile, html[data-kal-widok="tiles"] #vtab-tiles, html[data-kal-widok="classic"] #vtab-classic{background:var(--st-akcent);color:#fff;border-color:var(--st-akcent);font-weight:700}',
+    '#nav-goals-list:empty::before{content:"Brak celów";visibility:hidden;font-size:10px;font-family:DM Sans,sans-serif;letter-spacing:0.05em}']) assert.ok(KAL.includes(r), r);
+  assert.ok(KAL.includes("list.innerHTML = '<span style=\"font-size:10px;color:var(--muted2);font-family:DM Sans,sans-serif;letter-spacing:0.05em;\">Brak celów</span>';"), 'miejsce na „Brak celów” ma te same wymiary co napis');
   assert.ok(KAL.indexOf('data-kal-widok') < KAL.indexOf('<body'), 'atrybut ustawiany w <head>');
 });
 

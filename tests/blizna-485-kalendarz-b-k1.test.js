@@ -71,7 +71,7 @@ test('(2) zakładki „Tydzień | Miesiąc”: jedna para, 44 px, zaznaczenie z 
   assert.equal((KAL.match(/class="kal-zakladki"/g) || []).length, 1);
   assert.match(KAL, /<div class="kal-zakladki" role="tablist" aria-label="Widok planu"><button type="button" role="tab" class="kal-zakladka" data-widok="mobile" aria-selected="false" onclick="setView\('mobile'\)">Tydzień<\/button><button type="button" role="tab" class="kal-zakladka" data-widok="tiles" aria-selected="false" onclick="setView\('tiles'\)">Miesiąc<\/button><\/div>/);
   assert.match(KAL, /html\.kal-b \.kal-zakladka\{min-height:44px;/);
-  assert.ok(KAL.includes('html.kal-b[data-kal-widok="mobile"] .kal-zakladka[data-widok="mobile"],html.kal-b[data-kal-widok="tiles"] .kal-zakladka[data-widok="tiles"]{background:rgba(255,122,69,.14);color:#ff7a45}'), 'zaznaczenie z atrybutu ustawionego w nagłówku');
+  assert.ok(KAL.includes('html.kal-b[data-kal-widok="mobile"] .kal-zakladka[data-widok="mobile"],html.kal-b[data-kal-widok="tiles"] .kal-zakladka[data-widok="tiles"]{background:rgba(255,122,69,.14);color:var(--st-akcent2)}'), 'zaznaczenie z atrybutu ustawionego w nagłówku');
   assert.doesNotMatch(KAL, /\.kal-zakladka\[aria-selected="true"\]\{/, 'wygląd zaznaczenia nie czeka na skrypt');
   const sk = KAL.slice(KAL.indexOf('<div class="kal-zakladki"')).match(/<script>([\s\S]*?)<\/script>/)[1];
   for (const v of ['mobile', 'tiles']) {
@@ -91,10 +91,10 @@ test('(2) zakładki „Tydzień | Miesiąc”: jedna para, 44 px, zaznaczenie z 
 
 test('(3) tokeny 474 i cele dotyku: karty #0f0f13, obwódki #2a2a30, przyciski i zakładki ≥ 44 px, napisy ≥ 12 px', () => {
   const css = KAL.slice(KAL.indexOf('/* ── KALENDARZ B · K1'), KAL.indexOf('/* ── BACKGROUND PHOTO '));
-  assert.match(css, /html\.kal-b \.week-nav-btn\{width:44px;height:44px;border-radius:12px;border:1px solid #2a2a30;background:#0f0f13/);
-  assert.match(css, /html\.kal-b \.today-btn\{display:inline-flex;[^}]*min-height:44px;[^}]*border:1px solid #2a2a30;[^}]*background:#0f0f13/);
+  assert.match(css, /html\.kal-b \.week-nav-btn\{width:44px;height:44px;border-radius:12px;border:1px solid #2a2a30;background:var\(--st-karta\)/);
+  assert.match(css, /html\.kal-b \.today-btn\{display:inline-flex;[^}]*min-height:44px;[^}]*border:1px solid #2a2a30;[^}]*background:var\(--st-karta\)/);
   assert.match(css, /html\.kal-b #nav-goals-wrap>button\{[^}]*min-height:44px;/); assert.match(css, /html\.kal-b #nav-goals-list>div\{min-height:44px;/);
-  assert.match(css, /html\.kal-b \.kal-zakladki\{[^}]*border:1px solid #2a2a30;[^}]*background:#0f0f13\}/);
+  assert.match(css, /html\.kal-b \.kal-zakladki\{[^}]*border:1px solid #2a2a30;[^}]*background:var\(--st-karta\)\}/);
   const px = [...css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1]));
   assert.ok(px.length >= 6 && px.every((x) => x >= 12), 'napisy ≥ 12 px: ' + px.join(','));
 });

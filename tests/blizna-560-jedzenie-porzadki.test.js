@@ -237,7 +237,7 @@ test('(3) kalendarz: trener nie ma przycisków edycji ani usuwania posiłku zawo
     const pisano = [];
     const tabela = { update: () => { pisano.push('update'); return { eq: () => Promise.resolve({ error: null }) }; }, delete: () => { pisano.push('delete'); return { eq: () => Promise.resolve({ error: null }) }; } };
     const pole = () => ({ value: '10', classList: { add() {}, remove() {} }, style: {}, textContent: '' });
-    const g = vm.createContext({ _urlRole: rola, window: { _editingMealId: 'p1', _calMeals: { d: POSILKI.map((p) => ({ ...p })) }, _currentDayKey: 'd' }, sb: { from: () => tabela }, document: { getElementById: pole }, confirm: () => true, alert() {}, console: { error() {} },
+    const g = vm.createContext({ _urlRole: rola, window: { _editingMealId: 'p1', _calMeals: { d: POSILKI.map((p) => ({ ...p })) }, _currentDayKey: 'd' }, sb: { from: () => tabela }, potwierdz: async () => true, okno: async () => {}, document: { getElementById: pole }, confirm: () => true, alert() {}, console: { error() {} },
       parseInt, parseFloat, Math, Date, loadMealsForWeek: () => Promise.resolve(), renderDayMealsList() {}, updateDayMealsTotals() {}, render() {}, closeCalMealEdit() {}, renderWeek() {}, renderCalendar() {} });
     vm.runInContext(kod + '\nthis.zapisz = saveCalMealEdit; this.usun = deleteCalMeal; this.otworz = openCalMealEdit;', g);
     g.window._editingMealId = null; try { g.otworz('p1'); } catch (e) { /* wypełnianie formularza nie jest przedmiotem testu */ }

@@ -60,7 +60,7 @@ test('(1) nagłówek w jednym wierszu: bez zawijania, cel jako pigułka z nazwą
     vm.runInNewContext(fn('renderGoals') + '\nrenderGoals();', { window: { _goals: goals, _calSelectedAthleteId: null }, document: { getElementById: () => list, documentElement: { classList: { contains: (c) => c === 'kal-b' } } },
       _urlRole: 'athlete', Date: zegar('2026-12-03'), escapeHtml: (x) => String(x), openGoalModal: () => {} }); return list.innerHTML; };
   const b = rysuj([{ id: 'b', name: 'Półmaraton Warszawski bardzo długa nazwa', date: '2027-03-29' }]);
-  assert.match(b, /^<div [^>]*>\s*<span style="font-size:13px;">🏁<\/span>\s*<span style="font-size:11px;font-weight:600;color:var\(--fg\);">Półmaraton Warszawski bardzo długa nazwa<\/span>\s*<span [^>]*>[^<]+<\/span>\s*<span [^>]*>116d<\/span>\s*<\/div>$/,'pigułka: flaga, NAZWA (drugi span), data, dni');
+  assert.match(b, /^<div [^>]*>\s*<span style="font-size:13px;">🏁<\/span>\s*<span style="font-size:11px;font-weight:600;color:var\(--st-tekst\);">Półmaraton Warszawski bardzo długa nazwa<\/span>\s*<span [^>]*>[^<]+<\/span>\s*<span [^>]*>116d<\/span>\s*<\/div>$/,'pigułka: flaga, NAZWA (drugi span), data, dni');
   assert.match(rysuj([]), /Brak celów/, 'bez celu: „Brak celów” jak dotąd');
 });
 

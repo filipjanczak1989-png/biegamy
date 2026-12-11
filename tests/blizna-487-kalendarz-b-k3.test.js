@@ -102,7 +102,7 @@ test('(4) komórka ≥ 44 px przy 360: marginesy siatki 8, karta 8 + obwódka 1,
   const marg = px(/html\.kal-b #tiles-grid\{padding:0 (\d+)px /), pad = px(/html\.kal-b \.kal-mies\{padding:12px (\d+)px;border:1px/), gap = px(/repeat\(7,minmax\(0,1fr\)\);gap:(\d+)px\}/);
   assert.ok((360 - 2 * marg - 2 * (pad + 1) - 6 * gap) / 7 >= 44, 'szerokość komórki przy 360: ' + (360 - 2 * marg - 2 * (pad + 1) - 6 * gap) / 7);
   assert.ok(px(/\.kal-m-d\{[^}]*min-height:(\d+)px/) >= 44);
-  assert.match(css, /html\.kal-b \.kal-mies\{padding:12px 8px;border:1px solid #232329;border-radius:18px;background:#0f0f13\}/, 'tokeny kafla Dziś');
+  assert.match(css, /html\.kal-b \.kal-mies\{padding:12px 8px;border:1px solid #232329;border-radius:18px;background:var\(--st-karta\)\}/, 'tokeny kafla Dziś');
   const sel = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^}]*\}/g, ',').split(',').map((x) => x.trim()).filter(Boolean);
   for (const x of sel) assert.ok(x.startsWith('html.kal-b'), 'reguła poza kal-b (rusza trenera): ' + x);
   assert.match(css, /\.kal-m-k\{display:block;width:8px;height:8px;/, 'miejsce na kropkę zawsze to samo (także pusta)');
