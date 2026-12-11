@@ -133,8 +133,8 @@ test('migracja 20261269: kolumny prób, licznik bez uprawnień, funkcje z pustym
   for (const f of ['cron.unschedule', 'drop function if exists public.zdjecia_kolejka_zajmij()', 'drop table if exists public.przepisy_zdjecia_licznik', 'drop column if exists zdjecie_proby']) assert.ok(w.includes(f), f);
 });
 
-test('generate-recipe nie woła zdjęcia (waitUntil usunięty), limit pliku 60 KB', async () => {
+test('generate-recipe nie woła zdjęcia (waitUntil usunięty), limit pliku 75 KB', async () => {
   assert.ok(!/zdjecieDlaPrzepisu|waitUntil|GEMINI_API_KEY/.test(czytaj('supabase/functions/generate-recipe/index.ts')));
   const P = await imp();
-  assert.equal(P.LIMIT_BAJTOW, 60 * 1024);
+  assert.equal(P.LIMIT_BAJTOW, 75 * 1024);
 });

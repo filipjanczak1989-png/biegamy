@@ -3,7 +3,7 @@
 export const BUCKET = "przepisy-zdjecia-pub";
 export const SZEROKOSC = 720;
 export const WYSOKOSC = 480;
-export const LIMIT_BAJTOW = 60 * 1024;
+export const LIMIT_BAJTOW = 75 * 1024;
 export const KOSZT_USD = 0.05;
 export const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

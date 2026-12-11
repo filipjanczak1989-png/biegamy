@@ -1,4 +1,4 @@
-// ZDJĘCIA PRZEPISÓW: część OBRAZOWA (Deno): Gemini Interactions API (generujGemini z okladka-gemini.mjs), skalowanie do 720x480 i jpeg.wasm z drabinką jakości do 60 KB (LIMIT_BAJTOW).
+// ZDJĘCIA PRZEPISÓW: część OBRAZOWA (Deno): Gemini Interactions API (generujGemini z okladka-gemini.mjs), skalowanie do 720x480 i jpeg.wasm z drabinką jakości do 75 KB (LIMIT_BAJTOW).
 // Część czysta (prompt, ścieżka, orkiestracja) w zdjecie-przepisu-prompt.mjs.
 import * as jpeg from "https://deno.land/x/imagescript@1.2.15/utils/wasm/jpeg.js";
 import { generujGemini, przeskaluj } from "./okladka-gemini.mjs";

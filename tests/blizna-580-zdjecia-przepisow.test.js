@@ -49,7 +49,7 @@ test('prompt: realistyczne zdjęcie, z góry lub 45 stopni, ciemne tło, zakaz t
   assert.throws(() => P.promptZdjecia({ title: '  ' }));
   assert.equal(P.sciezkaZdjecia('0AAAAAAA-0000-4000-8000-000000000001'), 'biblioteka/0aaaaaaa-0000-4000-8000-000000000001.jpg');
   assert.throws(() => P.sciezkaZdjecia('../x'));
-  assert.equal(P.LIMIT_BAJTOW, 61440);
+  assert.equal(P.LIMIT_BAJTOW, 76800);
   assert.equal(P.SZEROKOSC, 720);
   assert.equal(P.WYSOKOSC, 480);
 });
@@ -94,7 +94,7 @@ test('dodajZdjecie: błąd modelu, braku klucza, zapisu i za dużego pliku NIE r
   a = atrapa({ uploadBlad: true });
   assert.equal((await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(5), mime: 'image/jpeg' }), przygotuj: (o) => o })).ok, false);
   a = atrapa();
-  const duzy = await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(61441), mime: 'image/jpeg' }), przygotuj: (o) => o });
+  const duzy = await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(76801), mime: 'image/jpeg' }), przygotuj: (o) => o });
   assert.equal(duzy.ok, false); assert.equal(a.log.upload.length, 0);
   a = atrapa({ updateOk: false });
   const bezWiersza = await P.dodajZdjecie({ sb: a.sb, zapiszSciezke: a.zapiszSciezke, klucz: 'k', przepis: PRZEPIS, generuj: async () => ({ bajty: new Uint8Array(5), mime: 'image/jpeg' }), przygotuj: (o) => o });
