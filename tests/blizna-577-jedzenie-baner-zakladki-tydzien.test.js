@@ -104,7 +104,7 @@ test('(5) błędy: sieć = stan offline widoku (bez udawania pustego planu), inn
 });
 
 test('(6) baner dnia: nagłówek ma własny obraz (wyłącza zdjęcie parku), adres wg typu dnia, brak pliku zostawia tło w kolorach marki; plan nieznany = bez banera', () => {
-  assert.match(NUT, /<section class="bm-hero z-obrazem" data-bm-hero="nutrition" data-baner="brak-planu" id="jedz-hero">/); assert.match(NUT, /<img class="bm-hero-img" id="jedz-baner" alt="" decoding="async">/);
+  assert.match(NUT, /<section class="bm-hero z-obrazem" data-bm-hero="nutrition" data-baner="brak-planu" data-baner-stan="ladowanie" id="jedz-hero">/); assert.match(NUT, /<img class="bm-hero-img" id="jedz-baner" alt="" decoding="async">/);
   const s = ekran({}); const hero = s.el('jedz-hero'), img = s.el('jedz-baner');
   s.f.ustawBaner('dlugi'); assert.equal(img.src, 'assets/ui/jedzenie/baner-dlugi.webp'); assert.equal(hero.attrs['data-baner'], 'dlugi');
   img.onload(); assert.ok(img.classList.contains('on') && hero.classList.contains('z-baner'), 'plik wczytany: baner widoczny');

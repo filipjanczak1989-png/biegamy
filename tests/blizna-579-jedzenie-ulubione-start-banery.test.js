@@ -98,7 +98,7 @@ test('(4) ulubione: odczyt z przepisy_ulubione, zakładka z listą najnowszych n
   assert.match(g, /class="bib-grupa gr-moje"[^>]*><span class="bib-grupa-nazwa">Moje<\/span><span class="bib-grupa-licz">2</); assert.ok(g.indexOf('bib-grupa gr-moje') < g.indexOf('bib-grupa gr-obiady'), 'Moje na początku kafli');
   s.f.przepisyGrupa('moje'); const calosc = s.el('przepisy-wyniki').innerHTML, l = calosc.slice(calosc.indexOf('class="bib-gl"')); assert.match(l, /Moje \(2\)/); assert.deepEqual([...l.matchAll(/class="przepis-tytul">([^<]*)</g)].map((m) => m[1]), ['Przepis obiadowy 1', 'Owsianka trenera']);
   s.f.przepisyGrupa(null); assert.match(s.el('przepisy-wyniki').innerHTML, /class="serce( on)?" data-rodzaj="biblioteka"/, 'serduszko też w podpowiedziach i na liście');
-  assert.match(s.f._serceHtml('biblioteka', 'b9', true), /class="serce serce-lg" data-rodzaj="biblioteka" data-rid="b9" aria-pressed="false" aria-label="Dodaj do ulubionych"[^>]*>♡</);
+  assert.match(s.f._serceHtml('biblioteka', 'b9', true), /class="serce serce-lg" data-rodzaj="biblioteka" data-rid="b9" aria-pressed="false" aria-label="Dodaj do ulubionych"[^>]*><span class="ik ik-serce" aria-hidden="true"><\/span><\/button>/);
   assert.match(wytnij('function _recipeCardHtml', 'function '), /_serceHtml\('biblioteka', recipe\.id, true\)/, 'serduszko w widoku przepisu z biblioteki');
   assert.match(NUT, /id="pw-serce"/); assert.match(wytnij('async function otworzPrzepis', 'function zamknijPrzepis'), /_ustawSerca\('reczny', r\.id\)/, 'serduszko w widoku przepisu ręcznego');
 });

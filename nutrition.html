@@ -24,6 +24,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@latest/umd/index.min.js"></script>
 
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css"><!-- blizna-584: tokeny, ikony i klocki wspólnego stylu -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -533,9 +534,6 @@ body {
 .hero-context .ctx-neg { color: var(--accent); font-weight: 600; }
 .recipe-btn { width:100%; margin:14px 0 0; padding:13px; border:none; border-radius:14px; cursor:pointer; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:'DM Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; box-shadow:0 4px 16px rgba(var(--accent-rgb),0.35); }
 .recipe-btn:disabled { opacity:0.7; cursor:default; }
-.recipe-head { background:linear-gradient(135deg,var(--accent),var(--accent2)); padding:22px 18px; text-align:center; }
-.recipe-emoji { font-size:52px; line-height:1; display:block; margin-bottom:6px; }
-.recipe-title { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:0.02em; color:#fff; line-height:1.1; }
 .recipe-desc { padding:12px 18px 0; font-size:13px; color:var(--muted); font-style:italic; }
 .recipe-macros { padding:10px 18px; font-family:'DM Mono',monospace; font-size:11px; color:var(--fg); letter-spacing:0.03em; }
 .recipe-sub { padding:8px 18px 2px; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); }
@@ -543,7 +541,6 @@ body {
 .recipe-tags { padding:0 18px 16px; display:flex; flex-wrap:wrap; gap:6px; }
 .recipe-tag { font-size:9px; font-family:'DM Mono',monospace; letter-spacing:0.05em; color:var(--accent2); background:rgba(var(--accent-rgb),0.12); border:1px solid rgba(var(--accent-rgb),0.3); border-radius:6px; padding:3px 8px; }
 .recipe-empty { padding:18px; text-align:center; color:var(--muted); font-size:12px; font-family:'DM Mono',monospace; }
-.recipe-head { position:relative; }
 .recipe-btn-secondary { background:transparent; color:var(--accent2); border:1.5px solid rgba(var(--accent-rgb),0.45); box-shadow:none; }
 .fridge-row { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
 .fridge-input { width:100%; box-sizing:border-box; padding:11px 13px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.04); color:var(--fg); font-family:'DM Sans',sans-serif; font-size:13px; outline:none; }
@@ -2411,6 +2408,10 @@ body {
 }
 
 /* PHOTO CAPTURE preview */
+#photo-modal .modal-sub, #photo-modal .btn-secondary { font-family: var(--st-font-tekst); letter-spacing: 0; text-transform: none; }
+#photo-modal .modal-sub { font-size: 14px; line-height: 1.4; color: var(--st-tekst2); }
+#photo-modal .btn-secondary { font-size: 15px; font-weight: 600; }
+.photo-wskazowka { font-family: var(--st-font-tekst); font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-bottom: 14px; }
 .photo-preview {
   width: 100%;
   border-radius: 12px;
@@ -3063,8 +3064,7 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .przepis-miniatura { flex:0 0 52px; height:52px; border-radius:10px; }
 .zdj-ramka { position:relative; overflow:hidden; }
 .zdj-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.zdj-wid { aspect-ratio:3/2; border-radius:12px; margin-bottom:12px; background-color:#1b1620; background-size:cover; background-position:center; }
-.zdj-wid .przepis-zdj { position:absolute; inset:0; width:100%; height:100%; max-height:none; margin:0; border-radius:0; object-fit:cover; }
+.st-przepis-glowa .przepis-zdj { position:absolute; inset:0; width:100%; height:100%; max-height:none; margin:0; border-radius:0; object-fit:cover; }
 .pod-rz { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; margin-bottom:4px; }
 .pod-karta { flex:0 0 64%; scroll-snap-align:start; display:block; padding:0 0 12px; text-align:left; font:inherit; color:var(--fg); background:linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; }
 .pod-zdjecie { display:block; aspect-ratio:3/2; margin-bottom:10px; }
@@ -3080,6 +3080,11 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .bib-dodaj { display:block; width:100%; text-align:left; padding:6px 2px 10px; }
 .bib-gl { display:flex; align-items:center; gap:12px; margin:4px 0 10px; font-size:13px; font-weight:600; color:var(--fg); }
 .bib-wstecz { background:none; border:0; padding:6px 0; color:var(--accent); font:inherit; font-weight:600; cursor:pointer; }
+/* blizna-584: baner bez mignięcia: do ustalenia typu dnia (stan ladowanie) i pod wczytanym obrazem ciemne tło marki, tło zastępcze tylko przy błędzie ładowania; obraz wchodzi przez fade 200 ms */
+.bm-hero[data-bm-hero="nutrition"][data-baner-stan="ladowanie"], .bm-hero[data-bm-hero="nutrition"][data-baner-stan="obraz"] { background: linear-gradient(135deg, var(--card3) 0%, var(--bg) 100%); }
+.bm-hero[data-baner-stan="ladowanie"] .bm-hero-grafika { display: none; }
+#jedz-baner { transition: opacity 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { #jedz-baner { transition: none; } }
 /* blizna-577: baner dnia (tło w kolorach marki do czasu plików baner-<typ>.webp), zakres dziennika, tydzień na talerzu, ulubione */
 .bm-hero[data-bm-hero="nutrition"] { background: radial-gradient(120% 140% at 100% 0%, rgba(var(--accent-rgb),0.45) 0%, rgba(var(--accent-rgb),0) 60%), linear-gradient(135deg, rgba(60,35,95,0.9) 0%, var(--card) 60%, var(--bg) 100%); }
 .bm-hero[data-baner="dlugi"] { background-image: radial-gradient(120% 140% at 0% 100%, rgba(var(--accent-rgb),0.6) 0%, rgba(var(--accent-rgb),0) 62%), linear-gradient(135deg, rgba(90,45,110,0.9), var(--bg)); }
@@ -3108,8 +3113,6 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .tyd-zakupy { margin-top: 4px; color: var(--fg2); }
 .ulub-pusto { padding: 18px 0 8px; text-align: center; }
 /* blizna-579: serduszko, karta „Tydzień startowy”, grupa Moje */
-.serce { width:40px; height:40px; border:0; border-radius:50%; background:none; color:var(--muted); font-size:22px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-.serce.on { color:var(--accent); }
 .wyn-obal { position:relative; margin-bottom:6px; }
 .wyn-obal .przepisy-wyn-rz { margin-bottom:0; padding-right:52px; }
 .wyn-obal .serce { position:absolute; top:50%; right:6px; transform:translateY(-50%); }
@@ -3117,10 +3120,7 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .pod-obal .pod-karta { flex:none; width:100%; }
 .pod-obal .serce { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.5); color:#fff; }
 .pod-obal .serce.on { color:var(--accent); }
-.serce-lg { position:absolute; top:10px; right:12px; z-index:3; background:rgba(0,0,0,0.5); color:#fff; }
-.serce-lg.on { color:var(--accent); }
 #pw-reczny { position:relative; }
-#pw-tytul { padding-right:44px; }
 .start-karta { margin-bottom:12px; }
 .start-karta .paliwo-wiersz.dzis .paliwo-moment { color:var(--accent); }
 .gr-moje { background-color:#1b1620; background-size:cover; background-position:center; background-repeat:no-repeat; background-image:url(assets/ui/jedzenie/grupa-biblioteka.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.6), rgba(40,25,70,0.65)); }
@@ -3192,7 +3192,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
 <div class="content">
 <!-- HERO WIDOKU (komponent bm-hero: CSS w theme.css, obraz z BANERY w sb.js; zastępuje NAGLOWEK-T3) -->
-<section class="bm-hero z-obrazem" data-bm-hero="nutrition" data-baner="brak-planu" id="jedz-hero">
+<section class="bm-hero z-obrazem" data-bm-hero="nutrition" data-baner="brak-planu" data-baner-stan="ladowanie" id="jedz-hero">
   <!-- blizna-577: baner dnia z karty Paliwa (assets/ui/jedzenie/baner-<typ>.webp, pliki dorabia okno 2); własny .bm-hero-img wyłącza zdjęcie parku ze wspólnego skryptu, do czasu plików tło w kolorach marki -->
   <img class="bm-hero-img" id="jedz-baner" alt="" decoding="async">
   <div class="bm-hero-tresc">
@@ -3201,6 +3201,21 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   </div>
   <img class="bm-hero-grafika" src="assets/ui/jedzenie/naglowek.webp" alt="" width="240" height="160" decoding="async">
 </section>
+<script>
+/* blizna-584: baner bez mignięcia. Do ustalenia typu dnia: ciemne tło marki bez obrazka (data-baner-stan="ladowanie"); ostatni typ dnia z localStorage (tylko z dzisiejszą datą) wchodzi od razu, reszta po wyliczeniu planu w ustawBaner. */
+(function () {
+  try {
+    var h = JSON.parse(localStorage.getItem('bm_jedz_baner') || 'null'), M = window.BM_JEDZENIE_PALIWO;
+    if (!h || h.d !== new Date().toLocaleDateString('en-CA') || !M) return;
+    var adres = M.banerPaliwa(h.k), hero = document.getElementById('jedz-hero'), img = document.getElementById('jedz-baner');
+    if (!adres || !hero || !img) return;
+    hero.setAttribute('data-baner', h.k); img.setAttribute('data-k', h.k);
+    img.onload = function () { img.classList.add('on'); hero.classList.add('z-baner'); hero.setAttribute('data-baner-stan', 'obraz'); };
+    img.onerror = function () { img.classList.remove('on'); hero.classList.remove('z-baner'); hero.setAttribute('data-baner-stan', 'zapas'); };
+    img.src = adres;
+  } catch (e) { /* bez zapamiętanego typu: tło marki do czasu planu */ }
+})();
+</script>
 
 
   <!-- Profile prompt (jeśli brak profilu) -->
@@ -3562,7 +3577,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     </svg>
     <div class="fab-label">Skanuj</div>
   </button>
-  <button class="fab-btn" onclick="openPhotoModal()" title="Zdjęcie posiłku (AI)">
+  <button class="fab-btn" onclick="openPhotoModal()" title="Zdjęcie posiłku">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 7 a2 2 0 0 1 2 -2 h3 l2 -3 h4 l2 3 h3 a2 2 0 0 1 2 2 v11 a2 2 0 0 1 -2 2 h-14 a2 2 0 0 1 -2 -2 z"/>
       <circle cx="12" cy="13" r="4"/>
@@ -3691,7 +3706,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       <div class="pc-tab-content" id="pc-tab-micro" style="display:none;">
         <div class="pc-micro-loading" id="pc-micro-loading" style="display:none;">
           <div class="spinner-sm"></div>
-          <span>AI wylicza wartości…</span>
+          <span>Wyliczam wartości…</span>
         </div>
         <div class="pc-micro-source" id="pc-micro-source"></div>
         <div class="pc-micro-section">
@@ -3992,9 +4007,8 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div class="modal-card">
     <div id="pw-karta" style="display:none;"></div>
     <div id="pw-reczny">
-    <button type="button" class="serce serce-lg" id="pw-serce" style="display:none" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)"></button>
-    <div class="zdj-ramka zdj-wid" id="pw-ramka"><img id="pw-zdj" class="przepis-zdj" alt="" style="display:none;"></div>
-    <div class="modal-title" id="pw-tytul" style="margin-bottom:6px;"></div>
+    <div class="st-przepis-glowa zdj-ramka" id="pw-ramka"><img id="pw-zdj" class="przepis-zdj" alt="" style="display:none;"><div class="st-przepis-tytul" id="pw-tytul"></div>
+    <button type="button" class="serce serce-lg" id="pw-serce" style="display:none" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)"></button></div>
     <div class="przepis-meta" id="pw-meta"></div>
     <p class="przepis-opis" id="pw-opis"></p>
     <div id="pw-skladniki-sek"><div class="field-label">Składniki</div><ul class="przepis-lista" id="pw-skladniki"></ul></div>
@@ -4289,19 +4303,17 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 <!-- ─────────────────────────────────────── -->
 <div id="photo-modal" class="modal hidden">
   <div class="modal-card">
-    <div class="modal-title"><img data-ic="icon-nut-camera.webp" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px;" alt="">Zdjęcie posiłku</div>
-    <div class="modal-sub">AI rozpozna składniki i policzy kalorie</div>
+    <div class="modal-title"><span class="ik ik-aparat" aria-hidden="true"></span> Zdjęcie posiłku</div>
+    <div class="modal-sub">Zrób zdjęcie, rozpoznamy składniki i policzymy porcję.</div>
 
     <div id="photo-stage-pick">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button class="btn-secondary" onclick="document.getElementById('photo-input-cam').click()"><img data-ic="icon-nut-camera.webp" style="width:15px;height:15px;vertical-align:-3px;margin-right:6px;" alt="">Kamera</button>
-        <button class="btn-secondary" onclick="document.getElementById('photo-input-gal').click()"><img data-ic="icon-nut-gallery.webp" style="width:15px;height:15px;vertical-align:-3px;margin-right:6px;" alt="">Galeria</button>
+        <button class="btn-secondary" onclick="document.getElementById('photo-input-cam').click()"><span class="ik ik-aparat" aria-hidden="true"></span> Kamera</button>
+        <button class="btn-secondary" onclick="document.getElementById('photo-input-gal').click()"><span class="ik ik-galeria" aria-hidden="true"></span> Galeria</button>
       </div>
       <input type="file" id="photo-input-cam" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoFile(event)">
       <input type="file" id="photo-input-gal" accept="image/*" style="display:none;" onchange="handlePhotoFile(event)">
-      <div style="font-size:10px;color:var(--muted);text-align:center;font-family:DM Mono,monospace;letter-spacing:0.06em;margin-bottom:14px;">
-        Najlepsze wyniki: dobre światło, posiłek w centrum, kąt z góry
-      </div>
+      <div class="photo-wskazowka">Najlepsze wyniki: dobre światło, posiłek w centrum, kąt z góry.</div>
       <button class="btn-secondary" onclick="closePhotoModal()">Anuluj</button>
     </div>
 
@@ -4309,13 +4321,12 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       <img id="photo-preview" class="photo-preview" alt="">
       <div class="ai-loader">
         <div class="ai-spinner"></div>
-        <div class="ai-loader-text">AI analizuje zdjęcie...</div>
+        <div class="ai-loader-text">Analizuję zdjęcie…</div>
       </div>
     </div>
 
     <div id="photo-stage-error" style="display:none;">
       <div class="empty-state">
-        <div class="empty-icon">😕</div>
         <div class="empty-text" id="photo-error-msg">Błąd</div>
       </div>
       <button class="btn-secondary" onclick="closePhotoModal()">Zamknij</button>
@@ -4329,7 +4340,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 <div id="ai-result-modal" class="modal hidden">
   <div class="modal-card">
     <div class="modal-title" id="ai-result-title">Co zjadłeś?</div>
-    <div class="modal-sub">Edytuj gramatury jeśli AI się pomylił</div>
+    <div class="modal-sub">Popraw gramaturę, jeśli coś się nie zgadza</div>
 
     <div id="ai-confidence-wrap"></div>
     <div id="ai-note-wrap"></div>
@@ -4840,11 +4851,12 @@ function ustawBaner(kategoria) {
   if (!hero || !img || !M) return;
   hero.setAttribute('data-baner', kategoria || 'brak-planu');
   const adres = kategoria ? M.banerPaliwa(kategoria) : null;
-  if (!adres) { img.classList.remove('on'); hero.classList.remove('z-baner'); return; }
+  if (!adres) { img.classList.remove('on'); hero.classList.remove('z-baner'); hero.setAttribute('data-baner-stan', 'zapas'); return; }
+  try { localStorage.setItem('bm_jedz_baner', JSON.stringify({ d: new Date().toLocaleDateString('en-CA'), k: kategoria })); } catch (e) { /* tryb prywatny: bez pamięci typu dnia */ }
   if (img.getAttribute('data-k') === kategoria) return;
-  img.setAttribute('data-k', kategoria); img.classList.remove('on'); hero.classList.remove('z-baner');
-  img.onload = function () { img.classList.add('on'); hero.classList.add('z-baner'); };
-  img.onerror = function () { img.classList.remove('on'); hero.classList.remove('z-baner'); };
+  img.setAttribute('data-k', kategoria); img.classList.remove('on'); hero.classList.remove('z-baner'); hero.setAttribute('data-baner-stan', 'ladowanie');
+  img.onload = function () { img.classList.add('on'); hero.classList.add('z-baner'); hero.setAttribute('data-baner-stan', 'obraz'); };
+  img.onerror = function () { img.classList.remove('on'); hero.classList.remove('z-baner'); hero.setAttribute('data-baner-stan', 'zapas'); };
   img.src = adres;
 }
 /* blizna-579: karta „Tydzień startowy” nad Paliwem, gdy start jest za 0 do 3 dni; dystans z celu (distance_km) albo z wiersza startu w planie */
@@ -5009,7 +5021,7 @@ async function otworzPrzepis(id) {
   document.getElementById('pw-kroki').innerHTML = (r.kroki || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('');
   document.getElementById('pw-skladniki-sek').style.display = (r.skladniki || []).length ? '' : 'none';
   document.getElementById('pw-kroki-sek').style.display = (r.kroki || []).length ? '' : 'none';
-  const ramka = document.getElementById('pw-ramka'); if (ramka) ramka.className = 'zdj-ramka zdj-wid gr-' + M.grupyPrzepisu(r, 'reczny')[0];
+  const ramka = document.getElementById('pw-ramka'); if (ramka) ramka.className = 'st-przepis-glowa zdj-ramka' + (r.zdjecie_sciezka ? ' st-oczekuje' : '');
   const zdj = document.getElementById('pw-zdj');
   zdj.onerror = function () { zdj.style.display = 'none'; };
   zdj.removeAttribute('src');
@@ -5570,7 +5582,6 @@ async function proposeMeal(btn) {
 
 function _recipeCardHtml(recipe) {
   const esc = window.escapeHtml || ((s) => String(s).replace(/[<>&"]/g, c => ({ '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;' }[c])));
-  const emoji = esc(recipe.emoji || '🍽️');
   const mv = (v) => (v === null || v === undefined || v === '') ? '—' : esc(String(v));
   const ing = Array.isArray(recipe.ingredients) ? recipe.ingredients.map(i => {
     const item = (i && typeof i === 'object') ? (i.item || '') : i;
@@ -5596,8 +5607,8 @@ function _recipeCardHtml(recipe) {
     + ' data-kcal="' + kBase + '" data-p="' + (recipe.protein_g ?? '') + '" data-c="' + (recipe.carbs_g ?? '') + '" data-f="' + (recipe.fat_g ?? '') + '"'
     + ' data-fiber="' + (recipe.fiber_g ?? '') + '" data-sugar="' + (recipe.sugar_g ?? '') + '" data-salt="' + (recipe.salt_g ?? '') + '"'
     + ' data-name="' + esc(String(recipe.title || 'Przepis')) + '" data-meal="' + esc(mealEN) + '" data-mult="1">'
-    + '<div class="recipe-head"><span class="recipe-emoji">' + emoji + '</span>'
-    + '<div class="recipe-title">' + esc(recipe.title || 'Przepis') + '</div>' + star + '</div>'
+    + '<div class="st-przepis-glowa zdj-ramka" id="pw-karta-ramka">' + _zdjImgHtml(przepisZdjeciePub(recipe.zdjecie_sciezka))
+    + '<div class="st-przepis-tytul">' + esc(recipe.title || 'Przepis') + '</div>' + star + '</div>'
     + (recipe.description ? '<div class="recipe-desc">' + esc(recipe.description) + '</div>' : '')
     + '<div class="recipe-macros">🔥 <span class="rm-kcal">' + mv(recipe.kcal) + '</span> kcal · B <span class="rm-p">' + mv(recipe.protein_g) + '</span> · W <span class="rm-c">' + mv(recipe.carbs_g) + '</span> · T <span class="rm-f">' + mv(recipe.fat_g) + '</span>'
     + (recipe.prep_minutes ? ' · ⏱ ' + mv(recipe.prep_minutes) + ' min' : '') + '</div>'
@@ -5682,13 +5693,13 @@ function _ulubJest(rodzaj, id) { return _ulubLista.some(f => f.rodzaj === rodzaj
 /* Serduszko: ten sam przycisk na karcie listy, w widoku przepisu z biblioteki i w widoku przepisu ręcznego */
 function _serceHtml(rodzaj, id, duze) {
   const on = _ulubJest(rodzaj, id);
-  return '<button type="button" class="serce' + (duze ? ' serce-lg' : '') + (on ? ' on' : '') + '" data-rodzaj="' + rodzaj + '" data-rid="' + escapeHtml(String(id)) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych') + '" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)">' + (on ? '♥' : '♡') + '</button>';
+  return '<button type="button" class="serce' + (duze ? ' serce-lg' : '') + (on ? ' on' : '') + '" data-rodzaj="' + rodzaj + '" data-rid="' + escapeHtml(String(id)) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych') + '" onclick="event.stopPropagation(); toggleUlubiony(this.dataset.rodzaj, this.dataset.rid)">' + '<span class="ik ' + (on ? 'ik-serce-pelne' : 'ik-serce') + '" aria-hidden="true"></span></button>';
 }
 function _ustawSerca(rodzaj, id) {
   const on = _ulubJest(rodzaj, id);
   document.querySelectorAll('.serce[data-rodzaj="' + rodzaj + '"]').forEach(b => {
     if (String(b.dataset.rid) !== String(id)) return;
-    b.textContent = on ? '♥' : '♡'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
+    b.innerHTML = '<span class="ik ' + (on ? 'ik-serce-pelne' : 'ik-serce') + '" aria-hidden="true"></span>'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
   });
 }
 /* Zapis: od razu na ekranie, potem do bazy; błąd cofa. Ten sam przepis dwa razy (23505) to nie błąd. Konto wpisuje baza (user_id domyślnie auth.uid()). */
@@ -5784,14 +5795,13 @@ async function _przepisyDolozZdjecia(el) {
   await Promise.all(Array.prototype.slice.call(el.querySelectorAll('[data-zdj]')).map(async (ramka) => {
     const adres = await przepisAdresZdjecia(ramka.dataset.zdj);
     if (!adres || !ramka.isConnected || ramka.querySelector('img')) return;
-    ramka.insertAdjacentHTML('beforeend', _zdjImgHtml(adres));
+    ramka.insertAdjacentHTML('afterbegin', _zdjImgHtml(adres));
   }));
 }
 function pokazPrzepisKarta(recipe) {
   const k = document.getElementById('pw-karta'), rz = document.getElementById('pw-reczny');
   if (!k || !rz || !recipe) return;
-  const M = przepisPaliwoMod(), g = M ? M.grupyPrzepisu(recipe, 'biblioteka')[0] : 'inne';
-  k.innerHTML = '<div class="zdj-ramka zdj-wid gr-' + g + '" id="pw-karta-ramka">' + _zdjImgHtml(przepisZdjeciePub(recipe.zdjecie_sciezka)) + '</div>' + _recipeCardHtml(recipe); k.style.display = ''; rz.style.display = 'none';
+  k.innerHTML = _recipeCardHtml(recipe); k.style.display = ''; rz.style.display = 'none';
   _widokPrzepisId = String(recipe.id || '');
   document.getElementById('pw-akcje').style.display = 'none';
   document.getElementById('pw-zamknij-rz').style.display = '';
@@ -5809,7 +5819,7 @@ function _renderRecipeCard(recipe, errMsg) {
   if (recipe.id && !_libRecipes.some(x => String(x.id) === String(recipe.id))) _libRecipes.unshift(recipe);   // zapisany przez EF do wspólnej biblioteki: od razu na liście
   przepisyRysuj();
   pokazPrzepisKarta(recipe);
-  if (recipe.id && !recipe.zdjecie_sciezka) przepisyCzekajNaZdjecie(recipe.id);
+  if (recipe.id && !recipe.zdjecie_sciezka) { przepisyCzekajNaZdjecie(recipe.id); const ram = document.getElementById('pw-karta-ramka'); if (ram) ram.classList.add('st-oczekuje'); }
 }
 /* Zdjęcie nowego przepisu powstaje w tle po kilkunastu sekundach: widok otwiera się od razu z grafiką grupy; ponowny odczyt po 15 s i po 40 s (bez stałego odpytywania),
    znalezione zdjęcie podmienia grafikę w widoku i na listach */
@@ -5832,7 +5842,7 @@ async function przepisyOdczytajZdjecie(id) {
   } catch (e) { return; }
   przepisyRysuj(); ulubRysuj();
   const ramka = _widokPrzepisId === id ? document.getElementById('pw-karta-ramka') : null;
-  if (ramka && !ramka.querySelector('img')) ramka.insertAdjacentHTML('beforeend', _zdjImgHtml(przepisZdjeciePub(r.zdjecie_sciezka)));
+  if (ramka && !ramka.querySelector('img')) ramka.insertAdjacentHTML('afterbegin', _zdjImgHtml(przepisZdjeciePub(r.zdjecie_sciezka)));
 }
 
 /* Trzy podpowiedzi do dnia: ręczne pasujące do kategorii dnia z karty Paliwa (PORY_DNIA), potem z biblioteki wg pory dnia i obciążenia. */
@@ -6206,7 +6216,7 @@ function renderMealSlots() {
             <div class="meal-slot-kcal">${hasMeals ? Math.round(totalKcal) + ' kcal · ' + meals.length + (meals.length === 1 ? ' pozycja' : ' pozycje') : '0 kcal'}</div>
           </div>
           <div class="meal-slot-actions">
-            <button class="meal-slot-btn ai" onclick="event.stopPropagation();addMealToSlotAI('${slot.key}')" title="Dodaj zdjęciem (AI)">AI</button>
+            <button class="meal-slot-btn ai" onclick="event.stopPropagation();addMealToSlotAI('${slot.key}')" title="Dodaj zdjęciem" aria-label="Dodaj zdjęciem"><span class="ik ik-aparat" aria-hidden="true"></span></button>
             <button class="meal-slot-btn" onclick="event.stopPropagation();addMealToSlot('${slot.key}')" title="Dodaj">+</button>
           </div>
         </div>
@@ -6683,7 +6693,7 @@ async function loadMicroNutrients() {
   // Source label
   const srcLabel = micros.source === 'usda'
     ? '<b>USDA</b> · oficjalne dane laboratoryjne'
-    : '<b>AI</b> · oszacowane na podstawie typowych wartości';
+    : '<b>Szacunek</b> · oszacowane na podstawie typowych wartości';
   sourceEl.innerHTML = srcLabel;
 
   // Render vitamins
@@ -7079,7 +7089,7 @@ async function exportCSV() {
 
   // Generuj CSV — używamy ; jako separatora (lepsze dla Excel PL)
   const headers = ['Data', 'Godzina', 'Posiłek', 'Typ', 'Waga (g)', 'kcal', 'Białko (g)', 'Węgle (g)', 'Tłuszcz (g)', 'Błonnik (g)', 'Źródło'];
-  const sourceMap = { barcode: 'kod kreskowy', text: 'tekst', photo: 'zdjęcie AI', manual: 'ręcznie', database: 'baza' };
+  const sourceMap = { barcode: 'kod kreskowy', text: 'tekst', photo: 'zdjęcie', manual: 'ręcznie', database: 'baza' };
 
   const rows = data.map(m => {
     const t = new Date(m.eaten_at);
@@ -7851,7 +7861,7 @@ async function handlePhotoFile(event) {
     // Wywołaj edge function
     const res = await callFoodRecognize({ mode: 'vision', image_base64: resized });
     closePhotoModal();
-    showAIResult(res, '📸 Wynik AI');
+    showAIResult(res, 'Wynik ze zdjęcia');
     if (res._cache) showToast('⚡ Z cache (darmowo)');
     refreshAIQuota();
   } catch (e) {
@@ -7860,12 +7870,12 @@ async function handlePhotoFile(event) {
     document.getElementById('photo-stage-error').style.display = '';
     if (e.code === 'limit_exceeded') {
       document.getElementById('photo-error-msg').innerHTML =
-        '⏰ Dzienny limit zdjęć AI osiągnięty (5/5)<br><br>' +
-        '<span style="font-size:11px;color:var(--muted);">Reset jutro o 00:00. Możesz dalej dodawać przez 📊 barcode lub ✏ ręcznie.</span>';
+        'Dzienny limit zdjęć osiągnięty (5/5)<br><br>' +
+        '<span style="font-size:11px;color:var(--muted);">Reset jutro o 00:00. Możesz dalej dodawać skanem kodu kreskowego albo ręcznie.</span>';
     } else {
       document.getElementById('photo-error-msg').textContent =
-        e.message?.includes('429') ? 'Zbyt wiele zapytań — spróbuj za chwilę' :
-        e.message?.includes('500') ? 'Problem z AI — spróbuj ponownie' :
+        e.message?.includes('429') ? 'Zbyt wiele zapytań, spróbuj za chwilę' :
+        e.message?.includes('500') ? 'Problem z rozpoznaniem, spróbuj ponownie' :
         'Nie udało się: ' + (e.message || 'błąd');
     }
   } finally {
@@ -7923,7 +7933,7 @@ async function callFoodRecognize(payload) {
   // 429 = limit przekroczony — specjalna obsługa
   if (res.status === 429) {
     const data = await res.json().catch(() => ({}));
-    const err = new Error(data.message || 'Dzienny limit AI osiągnięty');
+    const err = new Error(data.message || 'Dzienny limit osiągnięty');
     err.code = 'limit_exceeded';
     err.data = data;
     throw err;
@@ -7973,10 +7983,10 @@ let _aiOriginal = null; // oryginalne dane AI (żeby przeliczać proporcjonalnie
 
 function showAIResult(result, title) {
   if (!result || !Array.isArray(result.items) || result.items.length === 0) {
-    showToast('AI nic nie znalazł — spróbuj inaczej');
+    showToast('Nic nie znaleziono, spróbuj inaczej');
     return;
   }
-  document.getElementById('ai-result-title').textContent = title || 'Wynik AI';
+  document.getElementById('ai-result-title').textContent = title || 'Wynik';
   // Confidence
   const cWrap = document.getElementById('ai-confidence-wrap');
   const conf = result.confidence || 'medium';
