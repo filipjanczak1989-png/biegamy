@@ -32,3 +32,14 @@ test('migracja 20261270: zeruje próby tylko przepisom BEZ zdjęcia z 3 próbami
   assert.ok(m.includes("column_name = 'zdjecie_proby'"));
   assert.ok(!/\b(update|delete|drop|alter|insert)\b/i.test(w.replace(/--.*$/gm, '')));
 });
+
+test('test po wdrożeniu (bez zmiennych) sprawdza STAN bazy bez wstawiania danych; efekt migracji na świeżym wierszu tylko w trybie z migracją (591b)', () => {
+  const po = czytaj('tools/zdjecia-reset-po-wdrozeniu.sql');
+  const sh = czytaj('tools/zdjecia-reset-test.sh');
+  assert.ok(!/\binsert\b|\bupdate\b|\bdelete\b/i.test(po.replace(/--.*$/gm, '')), 'bez zapisu w teście po wdrożeniu');
+  assert.ok(po.includes('Z5') && po.includes('zdjecie_sciezka is null and x.zdjecie_proby >= 3'));
+  assert.ok(po.includes('TESTY ZDJECIA RESET ZIELONE'));
+  for (const f of ['ZDR_Z_MIGRACJA', 'ZDR_BEZ_MIGRACJI', 'ZDR_PODSUN_WYCZERPANY', 'zdjecia-reset-po-wdrozeniu.sql']) assert.ok(sh.includes(f), f);
+  const przed = czytaj('tools/zdjecia-reset-po.sql');
+  assert.ok(przed.includes('Z1'), 'Z1 (efekt migracji) zostaje w trybie z migracją');
+});
