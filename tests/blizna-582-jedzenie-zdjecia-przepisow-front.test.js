@@ -36,7 +36,7 @@ const BIB = (n, z) => Array.from({ length: n }, (_, i) => ({ id: 'b' + i, title:
 
 test('(1) odczyt: biblioteka pobiera zdjecie_sciezka; adres publiczny tylko dla poprawnej ścieżki z kubełka przepisy-zdjecia-pub', async () => {
   const s = strona({ biblioteka: BIB(2, true) }); await s.f._libDane();
-  const q = s.wywolania.find((w) => w.tab === 'recipes'); assert.match(q.sel, /,zdjecie_sciezka$/);
+  const q = s.wywolania.find((w) => w.tab === 'recipes'); assert.match(q.sel, /,zdjecie_sciezka,created_at$/);
   assert.equal(s.ctx.przepisZdjeciePub(SCIEZKA), 'https://abc.supabase.co/storage/v1/object/public/przepisy-zdjecia-pub/' + SCIEZKA); assert.deepEqual(plain(s.publiczne[0]), ['przepisy-zdjecia-pub', SCIEZKA]);
   for (const zla of [null, undefined, '', 'biblioteka/../x.jpg', 'inne/0a1b2c3d-1111-4222-8333-444455556666.jpg', 'biblioteka/0a1b2c3d-1111-4222-8333-444455556666.png', '<img src=x>', 42]) assert.equal(s.ctx.przepisZdjeciePub(zla), '', 'odrzucona: ' + String(zla));
   assert.equal(s.ctx.przepisZdjeciePub('biblioteka/0a1b2c3d-1111-4222-8333-444455556666.webp') !== '', true, 'webp też');
@@ -47,10 +47,10 @@ test('(2) karty i listy: zdjęcie w ramce o stałych proporcjach z grafiką grup
   const s = strona({ biblioteka: BIB(3, true) }); await s.f._libDane(); s.f.przepisyRysuj();
   let h = s.el('przepisy-wyniki').innerHTML;
   const karty = h.slice(h.indexOf('pod-rz'), h.indexOf('bib-kafel'));
-  assert.match(karty, /<span class="pod-zdjecie zdj-ramka gr-obiady"><img class="zdj-img" src="https:\/\/abc\.supabase\.co\/storage\/v1\/object\/public\/przepisy-zdjecia-pub\/biblioteka\/0a1b2c3d[^"]*\.jpg" alt="" loading="lazy" decoding="async" onerror="this\.remove\(\)"><\/span>/);
+  assert.match(karty, /<span class="pod-zdjecie zdj-ramka zdj-zapas"><img class="zdj-img" src="https:\/\/abc\.supabase\.co\/storage\/v1\/object\/public\/przepisy-zdjecia-pub\/biblioteka\/0a1b2c3d[^"]*\.jpg" alt="" loading="lazy" decoding="async" onerror="this\.remove\(\)"><\/span>/);
   assert.equal((karty.match(/class="zdj-img"/g) || []).length, 1, 'tylko przepis ze zdjęciem; reszta: sama grafika grupy'); assert.equal((karty.match(/class="pod-zdjecie zdj-ramka/g) || []).length, 3);
   s.f.przepisyBiblioteka(); s.f.przepisyGrupa('obiady'); h = s.el('przepisy-wyniki').innerHTML; const lista = h.slice(h.indexOf('class="bib-gl"'));
-  assert.match(lista, /class="przepis-miniatura zdj-ramka gr-obiady"><img class="zdj-img"/); assert.equal((lista.match(/class="zdj-img"/g) || []).length, 1); assert.equal((lista.match(/class="przepis-miniatura zdj-ramka/g) || []).length, 3);
+  assert.match(lista, /class="przepis-miniatura zdj-ramka zdj-zapas"><img class="zdj-img"/); assert.equal((lista.match(/class="zdj-img"/g) || []).length, 1); assert.equal((lista.match(/class="przepis-miniatura zdj-ramka/g) || []).length, 3);
   assert.match(NUT, /\.pod-zdjecie \{ display:block; aspect-ratio:3\/2;/); assert.match(fs.readFileSync(path.join(K, 'css', 'styl-biegamy.css'), 'utf8'), /\.st-przepis-glowa:has\(\.zdj-img\), \.st-przepis-glowa\.st-oczekuje \{ aspect-ratio: 3 \/ 2; \}/); assert.match(NUT, /\.przepis-miniatura \{ flex:0 0 52px; height:52px;/, 'stałe wymiary: nic nie skacze');
   assert.match(NUT, /\.zdj-img \{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; \}/);
   assert.doesNotMatch(h, /kcal/, 'listy dalej bez kcal');
@@ -59,7 +59,7 @@ test('(2) karty i listy: zdjęcie w ramce o stałych proporcjach z grafiką grup
 test('(3) Ulubione: zdjęcia jak na liście', async () => {
   const s = strona({ biblioteka: BIB(2, true), ulubione: [{ rodzaj: 'biblioteka', przepis_id: 'b0', created_at: '2026-12-10T10:00:00Z' }, { rodzaj: 'biblioteka', przepis_id: 'b1', created_at: '2026-12-09T10:00:00Z' }] });
   await s.f._libDane(); s.f.ulubRysuj(); const h = s.el('ulub-lista').innerHTML;
-  assert.equal((h.match(/class="zdj-img"/g) || []).length, 1); assert.match(h, /przepis-miniatura zdj-ramka gr-obiady"><img class="zdj-img"/);
+  assert.equal((h.match(/class="zdj-img"/g) || []).length, 1); assert.match(h, /przepis-miniatura zdj-ramka zdj-zapas"><img class="zdj-img"/);
 });
 
 test('(4) widok przepisu z biblioteki: ramka 3:2 z grafiką grupy, zdjęcie gdy jest, bez zdjęcia sama grafika; przepis ręczny: ramka na istniejące zdjęcie z prywatnego kubełka', () => {
@@ -82,7 +82,7 @@ test('(5) ręczne: adres podpisany z pamięcią 50 min (jedno podpisanie na zdj�
 test('(6) po „Wygeneruj przepis”: widok od razu z grafiką, odczyt po 15 s i po 40 s (tylko dwa, bez odpytywania); znalezione zdjęcie podmienia grafikę i kończy czekanie', async () => {
   let wynik = null; const s = strona({ biblioteka: BIB(1, false), odczyt: () => wynik }); await s.f._libDane();
   const nowy = { id: 'n1', title: 'Nowa zupa', tags: ['obiad'], ingredients: [] };
-  s.f._renderRecipeCard(nowy); assert.match(s.el('pw-karta').innerHTML, /id="pw-karta-ramka"><div class="st-przepis-tytul">Nowa zupa<\/div>/, 'otwiera się od razu, bez zdjęcia'); assert.ok(s.el('pw-karta-ramka').classList.contains('st-oczekuje'), 'miejsce 3:2 zarezerwowane, zdjęcie nie przesunie tekstu');
+  s.f._renderRecipeCard(nowy); assert.match(s.el('pw-karta').innerHTML, /id="pw-karta-ramka"><span class="zdj-zapas-tekst">Zdjęcie w drodze<\/span><div class="st-przepis-tytul">Nowa zupa<\/div>/, 'otwiera się od razu, bez zdjęcia, z napisem Zdjęcie w drodze (602)'); assert.ok(s.el('pw-karta-ramka').classList.contains('st-oczekuje'), 'miejsce 3:2 zarezerwowane, zdjęcie nie przesunie tekstu');
   assert.deepEqual(plain(s.timery.map((t) => t.ms)), [15000, 40000], 'dwa odczyty, nic więcej'); assert.equal(s.wywolania.filter((w) => w.tab === 'recipes' && w.eq).length, 0, 'nic nie czyta przed czasem');
   await s.timery[0].f(); assert.equal(s.wywolania.filter((w) => w.tab === 'recipes' && w.eq).length, 1); assert.deepEqual(plain(s.wywolania.filter((w) => w.eq).pop().eq), ['id', 'n1']);
   assert.doesNotMatch(s.el('pw-karta').innerHTML, /<img/, 'po 15 s jeszcze nie ma zdjęcia');

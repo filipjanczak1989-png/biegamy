@@ -43,11 +43,11 @@ test('(3) biblioteka: kafle grup 3:2 w dwóch kolumnach, nazwa z liczbą na grad
   assert.doesNotMatch(NUT.match(/\.bib-grupa-licz \{[^}]*\}/)[0], /Mono/);
 });
 
-test('(4) miniatura 52 px: zdjęcie przepisu na wierzchu, grafika grupy tylko zapasem, wyśrodkowane', () => {
+test('(4) miniatura 52 px: zdjęcie przepisu na wierzchu, zapas to ciemna karta (od 602 bez grafiki grupy), wyśrodkowane', () => {
   assert.match(NUT, /\.przepis-miniatura \{ flex:0 0 52px; height:52px;/);
   assert.match(NUT, /\.zdj-img \{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; \}/);
   const w = wytnij(NUT, 'function _przepisyWiersz(x) {', 'function _przepisyKarta');
-  assert.match(w, /<span class="przepis-miniatura zdj-ramka gr-' \+ x\.grupy\[0\] \+ '"' \+ _przepisyZdjData\(x\) \+ '>' \+ _przepisyZdjPub\(x\) \+ '<\/span>/);
+  assert.match(w, /<span class="przepis-miniatura zdj-ramka zdj-zapas"' \+ _przepisyZdjData\(x\) \+ '>' \+ _przepisyZdjPub\(x\) \+ '<\/span>/);
   assert.match(NUT, /\.zdj-ramka \{ position:relative; overflow:hidden; \}/);
   assert.match(NUT, /\.gr-sniadania, [^{]*\{ background-color:var\(--st-karta2\); background-size:cover; background-position:center;/);
 });

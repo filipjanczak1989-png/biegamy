@@ -333,7 +333,7 @@
     { klucz: "przekaski", nazwa: "Przekąski", tagi: ["przekąska"], slowa: ["przekask", "baton", "orzech", "smoothie", "koktajl", "hummus", "kulki"] },
     { klucz: "przed", nazwa: "Przed treningiem", tagi: ["wysokowęglowe", "pre-trening", "przed-treningiem", "przed biegiem"], pory: ["przed_treningiem", "dzien_przed_startem"], slowa: ["przed treningiem", "przed biegiem", "przed startem"] },
     { klucz: "po", nazwa: "Po treningu", tagi: ["wysokobiałkowe"], pory: ["po_treningu", "po_dlugim_biegu"], slowa: ["po treningu", "po biegu", "regenerac", "bialkow"] },
-    { klucz: "slodkie", nazwa: "Słodkie", tagi: ["słodkie"], slowa: ["slodk", "ciast", "ciastk", "deser", "czekolad", "miod", "nalesnik", "placek", "brownie", "muffin", "szarlot", "lody", "budyn", "kisiel", "sernik", "babk", "rogal", "dzem", "pancake", "wafl"] },
+    { klucz: "slodkie", nazwa: "Słodkie", tagi: ["słodkie"], slowa: ["slodk", "ciast", "ciastk", "deser", "czekolad", "miod", "nalesnik", "placek", "brownie", "muffin", "szarlot", "lody", "budyn", "kisiel", "sernik", "babk", "rogal", "dzem", "pancake", "wafl", "tiramisu", "pudding", "brulee", "panna cotta", "sorbet", "makowiec"] },
     { klucz: "trenerzy", nazwa: "Od trenerów", reczne: true }
   ];
   var GRUPA_INNE = { klucz: "inne", nazwa: "Inne" };
@@ -342,6 +342,9 @@
   // Śniadaniowy tytuł (jajecznica, omlet, owsianka…) bez tagu „obiad” nie trafia do Obiadów przez składnik typu kurczak czy wołowina (blizna-597b). Danie główne w TYTULE przesądza: pizza, makaron itp. nie jest śniadaniem, nawet gdy tag w bazie mówi „śniadanie” (blizna-599). Samo „drożdżowe” niczego nie przesądza.
   var DANIA_GLOWNE = ["pizza", "makaron", "pasta", "spaghetti", "lazan", "zapiekan", "burger", "pierog", "zup", "gulasz", "curry", "risotto", "sushi", "kotlet", "bigos", "kluski"];
   var SNIADANIOWY_TYTUL = ["sniadan", "owsian", "jajeczn", "omlet", "musli", "granol", "jaglank", "szakszuk", "tost", "platki"];
+  // Słodki tytuł (blizna-602): deser po nazwie to „Słodkie”, nie „Kolacje” ani „Obiady”, nawet gdy tag w bazie mówi „kolacja”. Rdzenie dopasowane do początku słowa, krótkie słowa („mus”, „lody”, „tarta”) tylko jako całe słowo.
+  var SLODKI_TYTUL = ["deser", "ciast", "ciastk", "sernik", "tiramisu", "panna cotta", "brulee", "pudding", "budyn", "brownie", "muffin", "szarlot", "kisiel", "babk", "makowiec", "sorbet", "galaretk"];
+  var SLODKI_TYTUL_CALE = ["mus", "lody"];
   function bezZnakow(s) { return String(s == null ? "" : s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function poczatkiSlow(s) { return " " + bezZnakow(s).replace(/[^a-z0-9]+/g, " ") + " "; }
   // zrodlo: "reczny" (przepisy_reczne: tytul, skladniki[], pory[]) albo "biblioteka" (recipes: title, ingredients[{item}], tags[]) → tablica kluczy grup
@@ -367,6 +370,11 @@
     if (danieGlowne && !sniadaniowy && wynik.indexOf("sniadania") >= 0) {
       wynik = wynik.filter(function (k) { return k !== "sniadania"; });
       if (wynik.indexOf("obiady") < 0 && wynik.indexOf("kolacje") < 0) wynik.unshift("obiady");
+    }
+    var slodkiTytul = SLODKI_TYTUL.some(function (w) { return tytulSlow.indexOf(" " + w) >= 0; }) || SLODKI_TYTUL_CALE.some(function (w) { return tytulSlow.indexOf(" " + w + " ") >= 0; }) || (tytulSlow.indexOf(" tart") >= 0 && tytulSlow.indexOf(" slodk") >= 0);
+    if (slodkiTytul && !danieGlowne) {
+      wynik = wynik.filter(function (k) { return k !== "kolacje" && k !== "obiady"; });
+      if (wynik.indexOf("slodkie") < 0) wynik.push("slodkie");
     }
     return wynik.length ? wynik : [GRUPA_INNE.klucz];
   }

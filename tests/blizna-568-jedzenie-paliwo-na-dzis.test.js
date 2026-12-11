@@ -181,10 +181,10 @@ test('(6) licznik dziennika: polska odmiana, bez kalorii; dziennik zwinięty i p
   assert.ok(hook.includes('ustawDziennik(true)'), 'inny dzień: dziennik otwarty');
 });
 
-test('(7) kształt strony: karta, przepisy, zwinięty dziennik, Co widzi trener; dziennik niezmieniony w środku; modal bez wiersza zgód', () => {
+test('(7) kształt strony: karta, przepisy, zwinięty dziennik; dziennik niezmieniony w środku; wiersz Co widzi trener od 602 w oknie ustawień (zębatka)', () => {
   const i = (s) => { const x = NUT.indexOf(s); assert.ok(x >= 0, s); return x; };
   const kart = i('id="paliwo-karta"'), prz = i('id="przepisy-szukaj"'), dz = i('id="dz-zwij"'), zgo = i('id="zgoda-trenera"'), fridge = i('class="fridge-row '), bib = i('id="przepisy-wyniki"');
-  assert.ok(kart < prz && prz < fridge && fridge < bib && bib < dz && dz < zgo, 'kolejność (od 572): karta, przepisy, szukanie i biblioteka przepisów (zawsze widoczne), zwinięty dziennik, trener');
+  assert.ok(kart < prz && prz < fridge && fridge < bib && bib < dz && dz < zgo, 'kolejność (od 572): karta, przepisy, szukanie i biblioteka przepisów (zawsze widoczne), zwinięty dziennik; od 602 wiersz trenera w oknie ustawień');
   const dzTresc = NUT.slice(i('id="dz-zwij-tresc"'), i('<!-- blizna-572: Często jadane'));
   for (const id of ['date-bar', 'hero-kcal', 'hero-ring-arc', 'meal-slots', 'meals-list', 'meals-section-title']) assert.ok(dzTresc.includes('id="' + id + '"'), 'wewnątrz dziennika: ' + id);
   assert.ok(!dzTresc.includes('fridge-row') && !dzTresc.includes('id="przepisy-wyniki"') && !dzTresc.includes('id="quick-add-list"'), 'od 572 propozycja, biblioteka i „Często jadane” stoją poza dziennikiem'); assert.ok(!NUT.includes('id="quote-card"'), 'cytat dnia usunięty w 570');
@@ -192,7 +192,7 @@ test('(7) kształt strony: karta, przepisy, zwinięty dziennik, Co widzi trener;
   const naglowek = NUT.slice(i('id="dz-zwij-gl"'), i('id="dz-zwij-tresc"'));
   assert.doesNotMatch(naglowek, /kcal/i); assert.match(naglowek, /id="dz-licznik"/); assert.match(naglowek, /aria-expanded="false"/);
   assert.match(NUT, /<div class="zw-blok" id="zgoda-trenera" style="display:none;">/);
-  const m0 = NUT.indexOf('id="profile-modal"'); assert.ok(m0 > 0); assert.ok(!NUT.slice(m0, NUT.indexOf('<div class="btn-row">', m0)).includes('zt-posilki'), 'wiersz zgód nie siedzi w oknie profilu');
+  const m0 = NUT.indexOf('id="profile-modal"'); assert.ok(m0 > 0); assert.ok(NUT.slice(m0, NUT.indexOf('<div class="btn-row">', m0)).includes('id="zt-posilki"'), 'od 602 wiersz zgód siedzi w oknie ustawień (profile-modal), przed przyciskami'); assert.ok(zgo > m0, 'i nie na stronie');
   assert.ok(NUT.includes('zaladujPaliwo(); zaladujPrzepisyReczne(); zaladujZgodyTrenera();'));
   assert.ok(NUT.includes('<script src="js/jedzenie-paliwo.mjs"></script>'));
   assert.ok(SW.includes("'/js/jedzenie-paliwo.mjs'"), 'moduł w pamięci podręcznej offline');

@@ -68,7 +68,7 @@ test('(5) stare reguły dziennika wyszły z nutrition.html, zostały w dziennik.
 });
 
 test('(6) markup dziennika: zakładki z klocka, ikony z zestawu, bez emoji, strzałek tekstowych i obrazków 3D', () => {
-  const dz = wytnij(NUT, '<div class="zw-blok" id="dz-zwij">', '<!-- blizna-568: Co widzi trener');
+  const dz = wytnij(NUT, '<div class="zw-blok" id="dz-zwij">', '<!-- blizna-602: wiersz „Co widzi trener”');
   assert.match(dz, /<div class="dz-zakres st-zakladki" role="group"/);
   assert.equal((dz.match(/class="dz-zakres-btn st-zakladka/g) || []).length, 3);
   assert.equal((dz.match(/class="range-btn st-zakladka/g) || []).length, 2);
@@ -79,7 +79,7 @@ test('(6) markup dziennika: zakładki z klocka, ikony z zestawu, bez emoji, strz
   const ring = wytnij(NUT, '<svg class="hero-ring"', '</svg>');
   assert.match(ring, /var\(--st-akcent3\)/); assert.match(ring, /class="hero-ring-track"/); assert.doesNotMatch(ring, /#[0-9a-f]{3,6}|rgba\(|filter/);
   assert.equal((NUT.match(/class="zw-str ik ik-dol" aria-hidden="true"/g) || []).length, 3);
-  const tr = wytnij(NUT, 'id="zt-tresc"', '</div><!-- /view-today -->');
+  const tr = wytnij(NUT, 'id="zt-tresc"', '<div class="btn-row">');
   assert.equal((tr.match(/class="zt-wiersz st-przelacznik"/g) || []).length, 2);
   assert.match(tr, /role="switch" id="zt-posilki"/); assert.match(tr, /role="switch" id="zt-waga"/); assert.doesNotMatch(tr, /DM Mono|font-family/);
   assert.match(NUT, /<button type="button" class="st-przycisk" onclick="openProfileModal\(\)">Skonfiguruj<\/button>/);

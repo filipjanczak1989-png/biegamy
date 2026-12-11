@@ -171,9 +171,13 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .przepis-info { display:block; margin-top:3px; font-size:11px; color:var(--muted); font-family: var(--st-font-tekst); font-variant-numeric: tabular-nums; }
 .przepis-miniatura { flex:0 0 52px; height:52px; border-radius:10px; }
 .zdj-ramka { position:relative; overflow:hidden; }
+/* blizna-602: bez zdjęcia przepisu ciemna karta z pomarańczową poświatą (--st-zapas), nigdy grafika grupy (to zdjęcie innego dania); grafiki grup tylko na kaflach grup */
+.zdj-zapas { background:var(--st-zapas); }
+.zdj-zapas-tekst { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; padding:0 12px; text-align:center; font:600 12px/1.3 var(--st-font-tekst); color:var(--st-tekst2); pointer-events:none; }
 .zdj-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
 .st-przepis-glowa .przepis-zdj { position:absolute; inset:0; width:100%; height:100%; max-height:none; margin:0; border-radius:0; object-fit:cover; }
-.pod-rz { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; margin-bottom:4px; }
+.pod-rz { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; margin-bottom:4px; scrollbar-width:none; -ms-overflow-style:none; }
+.pod-rz::-webkit-scrollbar { display:none; width:0; height:0; }
 .pod-karta { flex:0 0 64%; scroll-snap-align:start; display:block; padding:0 0 12px; text-align:left; font:inherit; color:var(--fg); background:linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; }
 .pod-zdjecie { display:block; aspect-ratio:3/2; margin-bottom:10px; }
 .pod-karta .przepis-tytul, .pod-karta .przepis-info { padding:0 12px; }
@@ -584,6 +588,11 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <!-- EKSPORT CSV -->
     <button type="button" class="st-przycisk st-przycisk--drugi st-przycisk--pelny" style="margin-top:16px;" onclick="exportCSV()"><span class="ik ik-eksport" aria-hidden="true"></span>Eksport CSV (30 dni)</button>
   </div>
+    <!-- blizna-602: notka o dzienniku na dole rozwiniętego Dziennika posiłków (nie na dole strony) -->
+    <div class="disclaimer">
+      Dziennik pokazuje, co zjadłeś. Nie ocenia i nie układa diety. Nie zastępuje dietetyka ani lekarza.
+      <div id="ai-quota-info" style="margin-top:8px;font-size:10px;color:var(--muted);"></div>
+    </div>
     </div>
   </div>
 
@@ -596,26 +605,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <div class="quick-add-row" id="quick-add-list"></div>
   </div>
 
-  <!-- blizna-568: Co widzi trener (przeniesione z okna profilu). Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera. -->
-  <div class="zw-blok" id="zgoda-trenera" style="display:none;">
-    <button type="button" class="zw-gl" id="zt-gl" aria-expanded="false" aria-controls="zt-tresc" onclick="przelaczZgodyTrenera()">
-      <span class="zw-tyt">Co widzi trener</span>
-      <span class="zw-pod" id="zt-podsumowanie">nic nie udostępniasz</span>
-      <span class="zw-str ik ik-dol" aria-hidden="true"></span>
-    </button>
-    <div class="zw-tresc" id="zt-tresc" hidden>
-      <label class="zt-wiersz st-przelacznik">
-        <input type="checkbox" role="switch" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)">
-        <span class="st-przelacznik-suwak" aria-hidden="true"></span><span>Moje posiłki</span>
-      </label>
-      <label class="zt-wiersz st-przelacznik">
-        <input type="checkbox" role="switch" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)">
-        <span class="st-przelacznik-suwak" aria-hidden="true"></span><span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
-      </label>
-      <div class="st-podpis" style="margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
-    </div>
-  </div>
-
+  <!-- blizna-602: wiersz „Co widzi trener” przeniesiony do okna ustawień pod zębatką (profile-modal); na stronie nic po nim nie zostaje -->
   </div><!-- /view-today -->
 
   <!-- blizna-577: TYDZIEŃ NA TALERZU. 7 dni od dziś, bez dat i kalorii; klik w dzień rozwija pełne Paliwo -->
@@ -629,12 +619,6 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div id="view-ulubione" style="display:none;">
     <div id="ulub-lista"></div>
   </div><!-- /view-ulubione -->
-
-  <!-- DISCLAIMER -->
-  <div class="disclaimer">
-    Dziennik pokazuje, co zjadłeś. Nie ocenia i nie układa diety. Nie zastępuje dietetyka ani lekarza.
-    <div id="ai-quota-info" style="margin-top:8px;font-size:10px;color:var(--muted);"></div>
-  </div>
 
 </div>
 
@@ -1126,6 +1110,26 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
         <option value="maintain">Utrzymanie</option>
         <option value="surplus">Budowanie masy</option>
       </select>
+    </div>
+
+    <!-- blizna-568/602: Co widzi trener (okno ustawień pod zębatką). Ukryte, dopóki baza nie zna funkcji zgód (migracja 20261260) i dopóki konto nie ma trenera; przełączniki zapisują się od razu. -->
+    <div class="zw-blok" id="zgoda-trenera" style="display:none;">
+      <button type="button" class="zw-gl" id="zt-gl" aria-expanded="false" aria-controls="zt-tresc" onclick="przelaczZgodyTrenera()">
+        <span class="zw-tyt">Co widzi trener</span>
+        <span class="zw-pod" id="zt-podsumowanie">nic nie udostępniasz</span>
+        <span class="zw-str ik ik-dol" aria-hidden="true"></span>
+      </button>
+      <div class="zw-tresc" id="zt-tresc" hidden>
+        <label class="zt-wiersz st-przelacznik">
+          <input type="checkbox" role="switch" id="zt-posilki" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_posilki', this)">
+          <span class="st-przelacznik-suwak" aria-hidden="true"></span><span>Moje posiłki</span>
+        </label>
+        <label class="zt-wiersz st-przelacznik">
+          <input type="checkbox" role="switch" id="zt-waga" onchange="zapiszZgodeTrenera('udostepnia_trenerowi_wage', this)">
+          <span class="st-przelacznik-suwak" aria-hidden="true"></span><span>Moja waga i dane profilu (wzrost, wiek, zapotrzebowanie)</span>
+        </label>
+        <div class="st-podpis" style="margin-top:4px;">Domyślnie trener nie widzi nic. Możesz to zmienić w każdej chwili.</div>
+      </div>
     </div>
 
     <div class="btn-row">
@@ -1658,7 +1662,7 @@ function openProfileModal() {
   document.getElementById('profile-modal').classList.remove('hidden');
 }
 
-/* blizna-567/568: zgoda zawodnika na wgląd trenera. Wiersz „Co widzi trener” (zwinięty, pod dziennikiem na pierwszym ekranie) pojawia się tylko,
+/* blizna-567/568: zgoda zawodnika na wgląd trenera. Wiersz „Co widzi trener” (zwinięty, w oknie ustawień pod zębatką od 602) pojawia się tylko,
    gdy konto ma trenera i baza zna jedzenie_zgody_trenera (po migracji 20261260); przed nią brak funkcji to cisza, bez komunikatu i bez wpisu w konsoli. */
 function odswiezPodsumowanieZgod() {
   const p = document.getElementById('zt-posilki'), w = document.getElementById('zt-waga'), el = document.getElementById('zt-podsumowanie');
@@ -2556,7 +2560,7 @@ function _recipeCardHtml(recipe) {
     + ' data-kcal="' + kBase + '" data-p="' + (recipe.protein_g ?? '') + '" data-c="' + (recipe.carbs_g ?? '') + '" data-f="' + (recipe.fat_g ?? '') + '"'
     + ' data-fiber="' + (recipe.fiber_g ?? '') + '" data-sugar="' + (recipe.sugar_g ?? '') + '" data-salt="' + (recipe.salt_g ?? '') + '"'
     + ' data-name="' + esc(String(recipe.title || 'Przepis')) + '" data-meal="' + esc(mealEN) + '" data-mult="1">'
-    + '<div class="st-przepis-glowa zdj-ramka" id="pw-karta-ramka">' + _zdjImgHtml(przepisZdjeciePub(recipe.zdjecie_sciezka))
+    + '<div class="st-przepis-glowa zdj-ramka" id="pw-karta-ramka">' + _zdjImgHtml(przepisZdjeciePub(recipe.zdjecie_sciezka)) + _przepisyZapasTekst(recipe)
     + '<div class="st-przepis-tytul">' + esc(recipe.title || 'Przepis') + '</div>' + star + '</div>'
     + (recipe.description ? '<div class="recipe-desc">' + esc(recipe.description) + '</div>' : '')
     + '<div class="recipe-macros"><span class="ik ik-ogien" aria-hidden="true"></span><span class="rm-kcal">' + mv(recipe.kcal) + '</span> kcal · B <span class="rm-p">' + mv(recipe.protein_g) + '</span> · W <span class="rm-c">' + mv(recipe.carbs_g) + '</span> · T <span class="rm-f">' + mv(recipe.fat_g) + '</span>'
@@ -2690,7 +2694,7 @@ function _libDane() {
   if (_libPromise) return _libPromise;
   _libPromise = (async () => {
     try {
-      const { data, error } = await sb.from('recipes').select('id,emoji,title,kcal,protein_g,carbs_g,fat_g,prep_minutes,description,ingredients,steps,tags,zdjecie_sciezka').order('created_at', { ascending: false });
+      const { data, error } = await sb.from('recipes').select('id,emoji,title,kcal,protein_g,carbs_g,fat_g,prep_minutes,description,ingredients,steps,tags,zdjecie_sciezka,created_at').order('created_at', { ascending: false });
       if (error) throw error;
       _libRecipes = Array.isArray(data) ? data : [];
       await _loadFavs();
@@ -2710,13 +2714,22 @@ function _przepisyPoliczReczne(q) {
 function _przepisyElem(z, r) { const M = przepisPaliwoMod(); return { z, r, grupy: M ? M.grupyPrzepisu(r, z === 'r' ? 'reczny' : 'biblioteka') : ['inne'] }; }
 function _przepisyElementy() { return _przepisyWidoczneReczne().map(r => _przepisyElem('r', r)).concat(_libRecipes.map(r => _przepisyElem('b', r))); }
 /* blizna-582: zdjęcia przepisów z biblioteki (recipes.zdjecie_sciezka, publiczny kubełek przepisy-zdjecia-pub, biblioteka/<uuid>.jpg|webp).
-   Ramka ma stałe proporcje i tło z grafiką grupy: zdjęcie leży na niej, a brak zdjęcia albo błąd ładowania zostawia grafikę (nic nie skacze). */
+   Ramka ma stałe proporcje i ciemne tło zapasowe (od 602 bez grafiki grupy): zdjęcie leży na nim, a brak zdjęcia albo błąd ładowania zostawia kartę (nic nie skacze). */
 const PRZEPISY_PUB_KUBELEK = 'przepisy-zdjecia-pub';
 const ZDJ_BIBLIOTEKA_WZOR = /^biblioteka\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|webp)$/;
 function przepisZdjeciePub(sciezka) {
   if (typeof sciezka !== 'string' || !ZDJ_BIBLIOTEKA_WZOR.test(sciezka)) return '';
   try { const w = sb.storage.from(PRZEPISY_PUB_KUBELEK).getPublicUrl(sciezka); return safeUrlAttr((w && w.data && w.data.publicUrl) || ''); } catch (e) { return ''; }
 }
+/* blizna-602: „Zdjęcie w drodze” tylko dla przepisu z biblioteki bez zdjęcia, młodszego niż 30 minut (zdjęcie powstaje w tle po wygenerowaniu); starszy bez zdjęcia to sama ciemna karta bez napisu */
+const ZDJ_MLODY_MS = 30 * 60 * 1000;
+function _przepisMlody(r) {
+  if (!r || r.zdjecie_sciezka) return false;
+  if (r._swiezy) return true;
+  const t = Date.parse(r.created_at || ''), roznica = Date.now() - t;
+  return Number.isFinite(t) && roznica >= 0 && roznica < ZDJ_MLODY_MS;
+}
+function _przepisyZapasTekst(r) { return _przepisMlody(r) ? '<span class="zdj-zapas-tekst">Zdjęcie w drodze</span>' : ''; }
 function _zdjImgHtml(adres) {
   return adres ? '<img class="zdj-img" src="' + escapeHtml(adres) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
 }
@@ -2728,16 +2741,16 @@ function _przepisyInfo(x) {
 }
 function _przepisyZnaczniki(x) { return x.z === 'r' ? ' <span class="przepisy-znacznik">od trenerów</span>' + (x.r.opublikowany ? '' : ' <span class="przepisy-znacznik">Szkic</span>') : ''; }
 const _przepisyKlik = (x) => x.z === 'r' ? 'otworzPrzepis(this.dataset.id)' : 'przepisyPokazZBiblioteki(this.dataset.id)';
-/* Lista: bez kcal (kalorie są w widoku przepisu), tytuł do 2 linii, krótka informacja: czas przygotowania albo nazwa grupy; miniatura = tło grupy, bez emoji. */
+/* Lista: bez kcal (kalorie są w widoku przepisu), tytuł do 2 linii, krótka informacja: czas przygotowania albo nazwa grupy; miniatura = zdjęcie albo ciemna karta zapasowa (od 602 bez grafiki grupy), bez emoji. */
 /* ręczne: ścieżka w prywatnym kubełku, adres podpisany po narysowaniu; z biblioteki: adres publiczny od razu w znacznikach */
 function _przepisyZdjData(x) { return x.z === 'r' && x.r.zdjecie_sciezka ? ' data-zdj="' + escapeHtml(String(x.r.zdjecie_sciezka)) + '"' : ''; }
 function _przepisyZdjPub(x) { return x.z === 'b' ? _zdjImgHtml(przepisZdjeciePub(x.r.zdjecie_sciezka)) : ''; }
 function _przepisyWiersz(x) {
-  return '<div class="wyn-obal"><button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="przepis-miniatura zdj-ramka gr-' + x.grupy[0] + '"' + _przepisyZdjData(x) + '>' + _przepisyZdjPub(x) + '</span><span class="przepis-tekst"><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
+  return '<div class="wyn-obal"><button type="button" class="przepisy-wyn-rz" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="przepis-miniatura zdj-ramka zdj-zapas"' + _przepisyZdjData(x) + '>' + _przepisyZdjPub(x) + '</span><span class="przepis-tekst"><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
 }
-/* Karta podpowiedzi: większa, ze zdjęciem przepisu (ręczne: z prywatnego kubełka, adres podpisany po narysowaniu), a bez zdjęcia z grafiką grupy. */
+/* Karta podpowiedzi: większa, ze zdjęciem przepisu (ręczne: z prywatnego kubełka, adres podpisany po narysowaniu), a bez zdjęcia z ciemną kartą zapasową (od 602 bez grafiki grupy). */
 function _przepisyKarta(x) {
-  return '<div class="pod-obal"><button type="button" class="pod-karta" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="pod-zdjecie zdj-ramka gr-' + x.grupy[0] + '"' + _przepisyZdjData(x) + '>' + _przepisyZdjPub(x) + '</span><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
+  return '<div class="pod-obal"><button type="button" class="pod-karta" data-id="' + escapeHtml(String(x.r.id)) + '" onclick="' + _przepisyKlik(x) + '"><span class="pod-zdjecie zdj-ramka zdj-zapas"' + _przepisyZdjData(x) + '>' + _przepisyZdjPub(x) + _przepisyZapasTekst(x.z === 'b' ? x.r : null) + '</span><span class="przepis-tytul">' + escapeHtml(_przepisyTytul(x)) + '</span><span class="przepis-info">' + escapeHtml(_przepisyInfo(x)) + _przepisyZnaczniki(x) + '</span></button>' + _serceHtml(x.z === 'r' ? 'reczny' : 'biblioteka', x.r.id, false) + '</div>';
 }
 async function _przepisyDolozZdjecia(el) {
   if (!el || !el.querySelectorAll) return;
@@ -2765,6 +2778,7 @@ function przepisyKomunikat(tekst) { const el = document.getElementById('przepisy
 function _renderRecipeCard(recipe, errMsg) {
   if (!recipe) { przepisyKomunikat(errMsg || '—'); return; }
   przepisyKomunikat('');
+  if (recipe.id && !recipe.zdjecie_sciezka && !recipe.created_at) recipe._swiezy = true;   // wygenerowany przed chwilą: zdjęcie jest w drodze
   if (recipe.id && !_libRecipes.some(x => String(x.id) === String(recipe.id))) _libRecipes.unshift(recipe);   // zapisany przez EF do wspólnej biblioteki: od razu na liście
   przepisyRysuj();
   pokazPrzepisKarta(recipe);
@@ -2791,7 +2805,7 @@ async function przepisyOdczytajZdjecie(id) {
   } catch (e) { return; }
   przepisyRysuj(); ulubRysuj();
   const ramka = _widokPrzepisId === id ? document.getElementById('pw-karta-ramka') : null;
-  if (ramka && !ramka.querySelector('img')) ramka.insertAdjacentHTML('afterbegin', _zdjImgHtml(przepisZdjeciePub(r.zdjecie_sciezka)));
+  if (ramka && !ramka.querySelector('img')) { const nap = ramka.querySelector('.zdj-zapas-tekst'); if (nap) nap.remove(); ramka.insertAdjacentHTML('afterbegin', _zdjImgHtml(przepisZdjeciePub(r.zdjecie_sciezka))); }
 }
 
 /* Trzy podpowiedzi do dnia: ręczne pasujące do kategorii dnia z karty Paliwa (PORY_DNIA), potem z biblioteki wg pory dnia i obciążenia. */
