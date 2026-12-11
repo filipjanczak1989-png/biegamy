@@ -1,0 +1,37 @@
+/* onboarding.css (blizna 590, 11.12.2026): onboarding Jedzenia (4 kroki) na klockach wzornika.
+   Tylko tokeny --st-*, Bebas Neue na tytuły i DM Sans na resztę; ikony z zestawu (.ik), bez emoji, DM Mono, hex-ów i kolorów rgb.
+   Klasy .onboard* zostały, żeby nie ruszać skryptów kroków (showOnboardStep, onboardingNext, onboardingBack). */
+.onboard { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; overflow: hidden; background: var(--st-tlo); font-family: var(--st-font-tekst); color: var(--st-tekst); }
+.onboard.hidden { display: none; }
+.onboard::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 50% at 50% 0%, rgba(var(--st-akcent-rgb), 0.16), rgba(var(--st-akcent-rgb), 0) 70%); }
+.onboard-top { position: relative; z-index: 2; display: flex; align-items: center; padding: var(--st-odstep-4); padding-top: max(var(--st-odstep-4), env(safe-area-inset-top, 16px)); }
+.onboard-progress-wrap { flex: 1; display: flex; gap: 6px; margin: 0 var(--st-odstep-4); }
+.onboard-dot { flex: 1; height: 4px; border-radius: 2px; background: var(--st-linia2); transition: background var(--st-ruch) ease; }
+.onboard-dot.active { background: var(--st-akcent); }
+.onboard-dot.done { background: rgba(var(--st-akcent-rgb), 0.45); }
+.onboard-skip { min-height: 44px; padding: 0 var(--st-odstep-2); border: 0; background: none; color: var(--st-tekst2); font: 600 14px/1 var(--st-font-tekst); cursor: pointer; }
+.onboard-skip:focus-visible, .onboard-btn-back:focus-visible, .onboard-btn-next:focus-visible, .onboard-feature[onclick]:focus-visible { outline: 2px solid var(--st-akcent3); outline-offset: 2px; }
+.onboard-content { position: relative; z-index: 2; flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: var(--st-odstep-5) var(--st-odstep-5) var(--st-odstep-4); text-align: center; }
+.onboard-hero { display: flex; align-items: center; justify-content: center; margin: var(--st-odstep-3) auto var(--st-odstep-5); }
+.onboard-hero-circle { width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(var(--st-akcent-rgb), 0.14); border: 1px solid rgba(var(--st-akcent-rgb), 0.4); color: var(--st-akcent3); box-shadow: var(--st-cien-2); }
+.onboard-hero-circle .ik { width: 48px; height: 48px; }
+.onboard-title { margin: 0 0 var(--st-odstep-3); font-family: var(--st-font-naglowek); font-weight: 400; font-size: var(--st-t-baner); letter-spacing: 0.03em; line-height: 1.1; color: var(--st-tekst); }
+.onboard-title span { color: var(--st-akcent); }
+.onboard-text { max-width: 380px; margin: 0 0 var(--st-odstep-5); font-size: 15px; line-height: 1.5; color: var(--st-tekst2); }
+.onboard-features { display: flex; flex-direction: column; gap: var(--st-odstep-3); width: 100%; max-width: 380px; margin-bottom: var(--st-odstep-3); }
+.onboard-feature { display: flex; align-items: flex-start; gap: var(--st-odstep-3); padding: var(--st-odstep-3) var(--st-odstep-4); text-align: left; background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-2); }
+.onboard-feature[onclick] { cursor: pointer; }
+.onboard-feature[onclick]:active { border-color: rgba(var(--st-akcent-rgb), 0.5); background: var(--st-karta2); }
+.onboard-feature-icon { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-1); background: rgba(var(--st-akcent-rgb), 0.14); border: 1px solid rgba(var(--st-akcent-rgb), 0.3); color: var(--st-akcent3); }
+.onboard-feature-icon .ik { width: 22px; height: 22px; }
+.onboard-feature-text { flex: 1; min-width: 0; padding-top: 2px; }
+.onboard-feature-title { margin-bottom: var(--st-odstep-1); font-size: 15px; font-weight: 700; color: var(--st-tekst); }
+.onboard-feature-sub { font-size: 13px; line-height: 1.45; color: var(--st-tekst2); }
+.onboard-feature-arrow { flex: none; align-self: center; width: 20px; height: 20px; color: var(--st-tekst3); }
+.onboard-form { width: 100%; max-width: 380px; text-align: left; }
+.onboard-bottom { position: relative; z-index: 3; display: flex; gap: var(--st-odstep-3); padding: var(--st-odstep-3) var(--st-odstep-5); padding-bottom: max(var(--st-odstep-5), env(safe-area-inset-bottom, 20px)); background: linear-gradient(180deg, transparent, var(--st-tlo) 35%); }
+.onboard-btn-back, .onboard-btn-next { display: flex; align-items: center; justify-content: center; gap: var(--st-odstep-2); box-sizing: border-box; min-height: 52px; border-radius: var(--st-r-2); font: 600 16px/1 var(--st-font-tekst); cursor: pointer; }
+.onboard-btn-back { flex: 0 0 auto; padding: 0 var(--st-odstep-5); background: var(--st-karta2); border: 1px solid var(--st-linia2); color: var(--st-tekst); }
+.onboard-btn-next { flex: 1; border: 1px solid transparent; background: linear-gradient(135deg, var(--st-akcent), var(--st-akcent2)); color: var(--st-tekst); box-shadow: var(--st-cien-1); }
+.onboard-btn-next .ik, .onboard-btn-back .ik { width: 20px; height: 20px; }
+.onboard-btn-next:disabled { opacity: 0.45; cursor: default; }

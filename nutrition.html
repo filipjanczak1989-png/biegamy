@@ -11,9 +11,6 @@
 <meta name="apple-mobile-web-app-title" content="BiegaMy Nutrition">
 <meta name="theme-color" content="#07070a">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
@@ -26,15 +23,17 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css"><!-- blizna-584: tokeny, ikony i klocki wspólnego stylu -->
 <link rel="stylesheet" href="css/dziennik.css"><!-- blizna-586: Dziennik posiłków na klockach wzornika -->
-<link rel="stylesheet" href="css/okienka.css"><!-- blizna-587: okienka, pasek dodawania i zakładki główne na klockach wzornika -->
+<link rel="stylesheet" href="css/okienka.css">
+<link rel="stylesheet" href="css/onboarding.css"><!-- blizna-590: onboarding na klockach wzornika -->
+<link rel="stylesheet" href="css/przepisy.css"><!-- blizna-590: przyciski i karta przepisu na klockach wzornika --><!-- blizna-587: okienka, pasek dodawania i zakładki główne na klockach wzornika -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
-  font-family: 'Inter', sans-serif;
-  background: #07070a;
-  color: #f5f5f7;
+  font-family: var(--st-font-tekst);
+  background: var(--st-tlo);
+  color: var(--st-tekst);
   min-height: 100vh;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
@@ -124,7 +123,7 @@ body {
   font-family: 'Bebas Neue', sans-serif;
   font-size: 24px;
   letter-spacing: 0.08em;
-  background: linear-gradient(135deg, #fff 0%, #b5b5bd 100%);
+  background: linear-gradient(135deg, var(--st-tekst) 0%, var(--st-tekst2) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -145,404 +144,6 @@ body {
   max-width: 600px;
   margin: 0 auto;
 }
-.recipe-btn { width:100%; margin:14px 0 0; padding:13px; border:none; border-radius:14px; cursor:pointer; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:'DM Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; box-shadow:0 4px 16px rgba(var(--accent-rgb),0.35); }
-.recipe-btn:disabled { opacity:0.7; cursor:default; }
-.recipe-desc { padding:12px 18px 0; font-size:13px; color:var(--muted); font-style:italic; }
-.recipe-macros { padding:10px 18px; font-family:'DM Mono',monospace; font-size:11px; color:var(--fg); letter-spacing:0.03em; }
-.recipe-sub { padding:8px 18px 2px; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); }
-.recipe-list { margin:4px 0 0; padding:0 18px 12px 36px; font-size:13px; color:var(--fg); line-height:1.6; }
-.recipe-tags { padding:0 18px 16px; display:flex; flex-wrap:wrap; gap:6px; }
-.recipe-tag { font-size:9px; font-family:'DM Mono',monospace; letter-spacing:0.05em; color:var(--accent2); background:rgba(var(--accent-rgb),0.12); border:1px solid rgba(var(--accent-rgb),0.3); border-radius:6px; padding:3px 8px; }
-.recipe-empty { padding:18px; text-align:center; color:var(--muted); font-size:12px; font-family:'DM Mono',monospace; }
-.recipe-btn-secondary { background:transparent; color:var(--accent2); border:1.5px solid rgba(var(--accent-rgb),0.45); box-shadow:none; }
-.fridge-row { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
-.fridge-input { width:100%; box-sizing:border-box; padding:11px 13px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.04); color:var(--fg); font-family:'DM Sans',sans-serif; font-size:13px; outline:none; }
-.fridge-input::placeholder { color:var(--muted); }
-.fridge-input:focus { border-color:rgba(var(--accent-rgb),0.45); }
-.fridge-btn { margin:0; }
-.fridge-hint { font-size:10px; color:var(--muted); text-align:center; margin-top:6px; font-family:'DM Mono',monospace; letter-spacing:0.04em; }
-.recipe-micros { font-size:11px; color:var(--muted); margin-top:4px; }
-.recipe-portion { display:flex; align-items:center; gap:6px; margin-top:12px; flex-wrap:wrap; }
-.rp-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-right:2px; }
-.rp-mult { padding:5px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:transparent; color:var(--fg); font-size:12px; font-weight:700; cursor:pointer; }
-.rp-mult.active { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff; }
-.recipe-journal-btn { width:100%; margin-top:10px; padding:11px; border-radius:12px; cursor:pointer; background:rgba(var(--accent-rgb),0.14); color:var(--accent2); border:1px solid rgba(var(--accent-rgb),0.4); font-family:'DM Mono',monospace; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
-.recipe-journal-btn:disabled { opacity:0.6; }
-@keyframes fabShimmer {
-  0%, 100% { transform: translate(-100%, -100%) rotate(45deg); opacity: 0; }
-  50% { transform: translate(100%, 100%) rotate(45deg); opacity: 1; }
-}
-@supports not (max-height: 90dvh) {
-}
-
-/* ═══════════════════ ONBOARDING — PREMIUM ═══════════════════ */
-.onboard {
-  position: fixed;
-  inset: 0;
-  background: #07070a;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  animation: onboardIn 0.4s cubic-bezier(0.16,1,0.3,1);
-  overflow: hidden;
-}
-.onboard.hidden { display: none; }
-@keyframes onboardIn {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* Animowane orby w tle — premium feel */
-.onboard::before,
-.onboard::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.4;
-  pointer-events: none;
-  z-index: 0;
-}
-.onboard::before {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-  top: -100px;
-  right: -100px;
-  animation: orbFloat1 18s ease-in-out infinite;
-}
-.onboard::after {
-  width: 350px;
-  height: 350px;
-  background: radial-gradient(circle, #4a90e2 0%, transparent 70%);
-  bottom: -80px;
-  left: -80px;
-  animation: orbFloat2 22s ease-in-out infinite;
-  opacity: 0.3;
-}
-@keyframes orbFloat1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-40px, 60px) scale(1.1); }
-}
-@keyframes orbFloat2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(50px, -40px) scale(1.15); }
-}
-
-/* Topbar z premium feel */
-.onboard-top {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  padding-top: max(16px, env(safe-area-inset-top, 16px));
-  position: relative;
-  z-index: 2;
-}
-.onboard-progress-wrap {
-  flex: 1;
-  display: flex;
-  gap: 6px;
-  margin: 0 16px;
-}
-.onboard-dot {
-  flex: 1;
-  height: 3px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 2px;
-  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
-  position: relative;
-  overflow: hidden;
-}
-.onboard-dot.active {
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  box-shadow: 0 0 12px rgba(var(--accent-rgb),0.5);
-}
-.onboard-dot.done {
-  background: var(--accent);
-  opacity: 0.4;
-}
-
-.onboard-skip {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  padding: 8px;
-  transition: color 0.2s;
-}
-.onboard-skip:active { color: var(--fg); }
-
-/* Content area */
-.onboard-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 24px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  position: relative;
-  z-index: 2;
-  animation: contentSlide 0.4s cubic-bezier(0.16,1,0.3,1);
-}
-@keyframes contentSlide {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Hero icon — premium z glow */
-.onboard-hero {
-  position: relative;
-  width: 110px;
-  height: 110px;
-  margin: 18px auto 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.onboard-hero::before {
-  content: '';
-  position: absolute;
-  inset: -20px;
-  background: radial-gradient(circle, rgba(var(--accent-rgb),0.4) 0%, transparent 70%);
-  filter: blur(20px);
-  animation: heroPulse 3s ease-in-out infinite;
-}
-@keyframes heroPulse {
-  0%, 100% { transform: scale(1); opacity: 0.6; }
-  50% { transform: scale(1.15); opacity: 1; }
-}
-.onboard-hero-circle {
-  position: relative;
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.15), rgba(74,144,226,0.1));
-  border: 1px solid rgba(var(--accent-rgb),0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 48px;
-  backdrop-filter: blur(10px);
-  z-index: 2;
-  animation: heroFloat 4s ease-in-out infinite;
-}
-@keyframes heroFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-.onboard-hero-circle svg {
-  width: 56px;
-  height: 56px;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-}
-
-.onboard-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 38px;
-  letter-spacing: 0.04em;
-  line-height: 1.0;
-  margin-bottom: 14px;
-  max-width: 340px;
-  background: linear-gradient(135deg, var(--fg) 0%, #b5b5bd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.onboard-title span {
-  background: linear-gradient(135deg, var(--accent), #ffb74d);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.onboard-text {
-  font-size: 14px;
-  color: var(--fg2);
-  line-height: 1.55;
-  max-width: 320px;
-  margin-bottom: 26px;
-}
-
-/* Feature cards — premium */
-.onboard-features {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  max-width: 380px;
-  margin-bottom: 12px;
-}
-.onboard-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  padding: 14px 16px;
-  text-align: left;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
-}
-.onboard-feature::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.05), transparent);
-  transition: left 0.6s;
-}
-.onboard-feature:hover::before { left: 100%; }
-.onboard-feature[onclick]:active {
-  transform: scale(0.98);
-  border-color: rgba(var(--accent-rgb),0.4);
-}
-.onboard-feature[onclick] {
-  cursor: pointer;
-}
-.onboard-feature-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),0.15), rgba(var(--accent-rgb),0.05));
-  border: 1px solid rgba(var(--accent-rgb),0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.onboard-feature-icon svg {
-  width: 22px;
-  height: 22px;
-  stroke: var(--accent);
-  stroke-width: 1.8;
-}
-.onboard-feature-icon-emoji {
-  font-size: 22px;
-  line-height: 1;
-}
-.onboard-feature-text { flex: 1; min-width: 0; padding-top: 2px; }
-.onboard-feature-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--fg);
-  margin-bottom: 4px;
-  letter-spacing: -0.01em;
-}
-.onboard-feature-sub {
-  font-size: 12px;
-  color: var(--fg2);
-  line-height: 1.45;
-}
-.onboard-feature-arrow {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--muted);
-  align-self: center;
-  opacity: 0.4;
-}
-
-/* Mockup screen w step 2 — pokazuje przykładowy widok apki */
-.onboard-mockup {
-  width: 240px;
-  height: 320px;
-  margin: 0 auto 24px;
-  background: linear-gradient(135deg, #0e0e15, #14141c);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 22px;
-  padding: 14px;
-  position: relative;
-  box-shadow: 
-    0 30px 60px rgba(0,0,0,0.6),
-    0 0 0 1px rgba(var(--accent-rgb),0.1),
-    inset 0 1px 0 rgba(255,255,255,0.06);
-  animation: heroFloat 5s ease-in-out infinite;
-}
-.onboard-mockup-notch {
-  width: 50px;
-  height: 4px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 2px;
-  margin: 0 auto 12px;
-}
-
-/* Profile form w onboardingu */
-.onboard-form {
-  width: 100%;
-  max-width: 380px;
-}
-
-/* CTA bottom — premium */
-.onboard-bottom {
-  padding: 14px 20px;
-  padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));
-  background: linear-gradient(180deg, transparent, rgba(7,7,10,0.95) 30%);
-  display: flex;
-  gap: 10px;
-  position: relative;
-  z-index: 3;
-}
-.onboard-btn-back {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: var(--fg2);
-  border-radius: 14px;
-  padding: 14px 18px;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-.onboard-btn-back:active { background: rgba(255,255,255,0.1); }
-.onboard-btn-next {
-  flex: 1;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff;
-  border: none;
-  border-radius: 14px;
-  padding: 14px;
-  font-family: 'DM Mono', monospace;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 
-    0 8px 24px rgba(var(--accent-rgb),0.4),
-    inset 0 1px 0 rgba(255,255,255,0.2);
-  transition: all 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-.onboard-btn-next::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.6s;
-}
-.onboard-btn-next:hover::before { left: 100%; }
-.onboard-btn-next:active {
-  transform: scale(0.98);
-  box-shadow: 0 4px 16px rgba(var(--accent-rgb),0.4);
-}
 
 .paliwo-karta { background: linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
 .paliwo-szkielet { min-height: 200px; }
@@ -550,7 +151,7 @@ body {
 .paliwo-nazwa { font-size: 12px; color: var(--accent); margin-bottom: 4px; }
 .paliwo-wiersz { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .paliwo-wiersz:first-of-type { border-top: 0; }
-.paliwo-moment { flex: 0 0 74px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; font-family: 'DM Mono', monospace; }
+.paliwo-moment { flex: 0 0 74px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; font-family: var(--st-font-tekst); }
 .paliwo-tekst { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; color: var(--fg); }
 .paliwo-stopka { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
 body.klawiatura-otwarta .fab-row { display:none !important; }
@@ -560,14 +161,14 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .przepisy-szukaj .fridge-input { flex:1; min-width:0; }
 .przepisy-szukaj .fridge-btn { width:auto; flex:none; padding:0 18px; margin:0; }
 .przepisy-szukaj .recipe-btn-secondary { margin-top:10px; }
-.przepisy-wyn-gl { margin:12px 0 6px; font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:0.04em; }
+.przepisy-wyn-gl { margin:12px 0 6px; font-size:11px; color:var(--muted); font-family: var(--st-font-tekst); letter-spacing:0.04em; }
 .przepisy-wyn-pusto { padding:12px 2px; font-size:13px; color:var(--fg2); }
-.przepisy-znacznik { display:inline-block; margin-top:4px; padding:1px 6px; font-size:9px; letter-spacing:0.04em; color:var(--accent2); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:999px; font-family:'DM Mono',monospace; }
+.przepisy-znacznik { display:inline-block; margin-top:4px; padding:1px 6px; font-size:9px; letter-spacing:0.04em; color:var(--accent2); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:999px; font-family: var(--st-font-tekst); }
 .przepisy-wyn-gen { margin-top:8px; }
 .przepisy-wyn-rz { display:flex; align-items:center; gap:12px; width:100%; margin-bottom:6px; padding:9px 12px 9px 9px; text-align:left; font:inherit; color:var(--fg); background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; cursor:pointer; }
 .przepis-tekst { flex:1; min-width:0; }
 .przepis-tytul { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; font-weight:600; line-height:1.3; color:var(--fg); }
-.przepis-info { display:block; margin-top:3px; font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; }
+.przepis-info { display:block; margin-top:3px; font-size:11px; color:var(--muted); font-family: var(--st-font-tekst); }
 .przepis-miniatura { flex:0 0 52px; height:52px; border-radius:10px; }
 .zdj-ramka { position:relative; overflow:hidden; }
 .zdj-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
@@ -576,7 +177,7 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .pod-karta { flex:0 0 64%; scroll-snap-align:start; display:block; padding:0 0 12px; text-align:left; font:inherit; color:var(--fg); background:linear-gradient(145deg, rgba(26,26,36,0.55), rgba(15,15,20,0.72)); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; }
 .pod-zdjecie { display:block; aspect-ratio:3/2; margin-bottom:10px; }
 .pod-karta .przepis-tytul, .pod-karta .przepis-info { padding:0 12px; }
-.bib-kafel, .bib-grupa { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:16px; font:inherit; color:#fff; text-align:left; cursor:pointer; }
+.bib-kafel, .bib-grupa { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:16px; font:inherit; color:var(--st-tekst); text-align:left; cursor:pointer; }
 .bib-kafel::before, .bib-grupa::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg, rgba(0,0,0,0.62), rgba(0,0,0,0) 70%); }
 .bib-kafel { height:84px; margin:14px 0 10px; font-weight:700; font-size:15px; }
 .bib-strz { font-size:14px; opacity:0.85; }
@@ -607,9 +208,9 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .tyd-emblemat { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: right center; background: var(--card3); }
 .tyd-tekst { flex: 1; min-width: 0; display: block; }
 .tyd-nazwa { display: block; font-size: 14px; font-weight: 700; text-transform: capitalize; }
-.tyd-dzis { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-left: 4px; }
+.tyd-dzis { font-size: 10px; font-family: var(--st-font-tekst); color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-left: 4px; }
 .tyd-zdanie { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: var(--fg2); }
-.tyd-etyk { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tyd-etyk { font-family: var(--st-font-tekst); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .tyd-rz[aria-expanded="true"] .zw-str { transform: rotate(180deg); }
 .tyd-szczegol { padding: 4px 14px 12px; border-top: 1px solid var(--border); }
 .tyd-szczegol .paliwo-nazwa { margin: 10px 0 6px; }
@@ -623,14 +224,14 @@ body.klawiatura-otwarta .fab-row { display:none !important; }
 .wyn-obal .serce { position:absolute; top:50%; right:6px; transform:translateY(-50%); }
 .pod-obal { position:relative; flex:0 0 64%; scroll-snap-align:start; }
 .pod-obal .pod-karta { flex:none; width:100%; }
-.pod-obal .serce { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.5); color:#fff; }
+.pod-obal .serce { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.5); color:var(--st-tekst); }
 .pod-obal .serce.on { color:var(--accent); }
 #pw-reczny { position:relative; }
 .start-karta { margin-bottom:12px; }
 .start-karta .paliwo-wiersz.dzis .paliwo-moment { color:var(--accent); }
-.gr-moje { background-color:#1b1620; background-size:cover; background-position:center; background-repeat:no-repeat; background-image:url(assets/ui/jedzenie/grupa-biblioteka.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.6), rgba(40,25,70,0.65)); }
+.gr-moje { background-color:var(--st-karta2); background-size:cover; background-position:center; background-repeat:no-repeat; background-image:url(assets/ui/jedzenie/grupa-biblioteka.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.6), rgba(40,25,70,0.65)); }
 .pusta-grafika { display:block; width:58%; max-width:220px; margin:10px auto 0; }
-.gr-sniadania, .gr-obiady, .gr-kolacje, .gr-przekaski, .gr-przed, .gr-po, .gr-slodkie, .gr-trenerzy, .gr-inne, .gr-biblioteka { background-color:#1b1620; background-size:cover; background-position:center; background-repeat:no-repeat; }
+.gr-sniadania, .gr-obiady, .gr-kolacje, .gr-przekaski, .gr-przed, .gr-po, .gr-slodkie, .gr-trenerzy, .gr-inne, .gr-biblioteka { background-color:var(--st-karta2); background-size:cover; background-position:center; background-repeat:no-repeat; }
 .gr-sniadania { background-image:url(assets/ui/jedzenie/grupa-sniadania.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.50), rgba(70,45,100,0.55)); }
 .gr-obiady { background-image:url(assets/ui/jedzenie/grupa-obiady.webp), linear-gradient(135deg, rgba(var(--accent-rgb),0.42), rgba(60,35,90,0.6)); }
 .gr-kolacje { background-image:url(assets/ui/jedzenie/grupa-kolacje.webp), linear-gradient(135deg, rgba(90,50,120,0.6), rgba(var(--accent-rgb),0.34)); }
@@ -657,7 +258,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 .przepis-lista { margin: 0 0 14px; padding-left: 20px; font-size: 14px; color: var(--fg); }
 .przepis-lista li { margin-bottom: 6px; }
 .przepis-autor { font-size: 10px; color: var(--muted); margin-top: 4px; }
-.przepis-blad { background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.4); color: #ff9a9a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.przepis-blad { background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.4); color: var(--st-blad); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
 .przepis-poz { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
 .przepis-poz input, .przepis-poz textarea { flex: 1; min-width: 0; }
 .przepis-usun { flex: 0 0 36px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted); cursor: pointer; }
@@ -732,9 +333,9 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div id="view-today">
 
   <!-- BANNER: oglądany dzień (gdy nie dzisiejszy) -->
-  <div id="view-date-banner" style="display:none;background:linear-gradient(135deg,rgba(80,144,224,0.15),rgba(80,144,224,0.05));border:1px solid rgba(80,144,224,0.3);border-radius:12px;padding:10px 14px;margin-bottom:14px;align-items:center;gap:10px;">
-    <div style="width:36px;height:36px;border-radius:10px;background:rgba(80,144,224,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5090e0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <div id="view-date-banner" style="display:none;background:linear-gradient(135deg,rgba(var(--st-akcent-rgb),0.15),rgba(var(--st-akcent-rgb),0.05));border:1px solid rgba(var(--st-akcent-rgb),0.3);border-radius:12px;padding:10px 14px;margin-bottom:14px;align-items:center;gap:10px;">
+    <div style="width:36px;height:36px;border-radius:10px;background:rgba(var(--st-akcent-rgb),0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--st-akcent3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="2"/>
         <line x1="16" y1="2" x2="16" y2="6"/>
         <line x1="8" y1="2" x2="8" y2="6"/>
@@ -742,10 +343,10 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       </svg>
     </div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px;">Oglądasz</div>
+      <div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family: var(--st-font-tekst);margin-bottom:2px;">Oglądasz</div>
       <div id="view-date-label" style="font-size:14px;font-weight:600;color:var(--fg);">—</div>
     </div>
-    <button onclick="goToToday()" style="background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.4);color:var(--accent);border-radius:9px;padding:7px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">Dziś →</button>
+    <button onclick="goToToday()" style="background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.4);color:var(--accent);border-radius:9px;padding:0 12px;min-height:36px;font-family:var(--st-font-tekst);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;">Dziś<span class="ik ik-prawo" aria-hidden="true"></span></button>
   </div>
 
   <!-- blizna-568: PALIWO NA DZIŚ (js/jedzenie-paliwo.mjs). Karta tylko dla dzisiejszego dnia; treść z planu, bez danych z dziennika. -->
@@ -789,11 +390,6 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 
   <!-- HERO — split layout: stats po lewej + grafika rotująca po prawej -->
   <div class="hero-card">
-    <!-- Slider grafik po prawej stronie -->
-    <div class="hero-img-slider" id="hero-img-slider"></div>
-    <!-- Overlay gradientem od lewej do prawej (czytelność tekstu po lewej) -->
-    <div class="hero-img-overlay"></div>
-
     <!-- Treść po lewej -->
     <div class="hero-stats">
       <div class="hero-label" id="hero-label">Dziś</div>
@@ -1221,11 +817,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div class="onboard-content" id="ob-step-1">
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
-        <!-- Apple + arrow ikona -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2 C 14 4, 14 6, 12 7 C 10 6, 10 4, 12 2 Z"/>
-          <path d="M19 11 c 0 6 -3 10 -7 10 c -4 0 -7 -4 -7 -10 c 0 -3 2 -5 5 -5 c 1 0 2 1 2 1 c 0 0 1 -1 2 -1 c 3 0 5 2 5 5 z"/>
-        </svg>
+                <span class="ik ik-jablko" aria-hidden="true"></span>
       </div>
     </div>
     <div class="onboard-title">Witaj w <span>Jedzeniu</span></div>
@@ -1236,11 +828,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <div class="onboard-features">
       <div class="onboard-feature">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <circle cx="12" cy="12" r="6"/>
-            <circle cx="12" cy="12" r="2"/>
-          </svg>
+          <span class="ik ik-cel" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Paliwo na dziś</div>
@@ -1249,10 +837,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       </div>
       <div class="onboard-feature">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 4 v6 h6"/>
-            <path d="M3 12 a9 9 0 1 0 9 -9"/>
-          </svg>
+          <span class="ik ik-kalendarz" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Zależy od planu</div>
@@ -1261,9 +846,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       </div>
       <div class="onboard-feature">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 2 L4 14 h7 l-1 8 l9 -12 h-7 z"/>
-          </svg>
+          <span class="ik ik-ogien" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Dziennik, gdy go potrzebujesz</div>
@@ -1277,11 +860,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div class="onboard-content" id="ob-step-2" style="display:none;">
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2 v4"/>
-          <path d="M3 9 c0 8 4 13 9 13 c5 0 9 -5 9 -13"/>
-          <path d="M3 9 c2 -2 7 -2 9 0 c2 -2 7 -2 9 0"/>
-        </svg>
+        <span class="ik ik-obiad" aria-hidden="true"></span>
       </div>
     </div>
     <div class="onboard-title">3 sposoby <span>zapisu</span></div>
@@ -1291,14 +870,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <div class="onboard-features">
       <div class="onboard-feature">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 5 v14"/>
-            <path d="M7 5 v14"/>
-            <path d="M11 5 v14"/>
-            <path d="M15 5 v14"/>
-            <path d="M19 5 v14"/>
-            <path d="M21 5 v14"/>
-          </svg>
+          <span class="ik ik-kod" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Kod kreskowy (najdokładniej)</div>
@@ -1307,10 +879,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       </div>
       <div class="onboard-feature">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 7 a2 2 0 0 1 2 -2 h3 l2 -3 h4 l2 3 h3 a2 2 0 0 1 2 2 v11 a2 2 0 0 1 -2 2 h-14 a2 2 0 0 1 -2 -2 z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
+          <span class="ik ik-aparat" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Zdjęcie posiłku</div>
@@ -1319,10 +888,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
       </div>
       <div class="onboard-feature">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 3 l4 4 l-12 12 l-5 1 l1 -5 z"/>
-            <path d="M14 6 l4 4"/>
-          </svg>
+          <span class="ik ik-edytuj" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Ręcznie lub z wyszukiwarki</div>
@@ -1336,10 +902,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div class="onboard-content" id="ob-step-3" style="display:none;">
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 21 c 0 -4 4 -7 8 -7 c 4 0 8 3 8 7"/>
-        </svg>
+        <span class="ik ik-osoba" aria-hidden="true"></span>
       </div>
     </div>
     <div class="onboard-title">Uzupełnij <span>profil</span></div>
@@ -1393,10 +956,7 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
   <div class="onboard-content" id="ob-step-4" style="display:none;">
     <div class="onboard-hero">
       <div class="onboard-hero-circle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M8 12 l3 3 l5 -7"/>
-        </svg>
+        <span class="ik ik-ok-kolo" aria-hidden="true"></span>
       </div>
     </div>
     <div class="onboard-title">Gotowe! <span>Pierwszy zapis</span></div>
@@ -1406,60 +966,41 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
     <div class="onboard-features">
       <div class="onboard-feature" onclick="finishOnboarding(()=>openScanner())">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 5 v14"/>
-            <path d="M7 5 v14"/>
-            <path d="M11 5 v14"/>
-            <path d="M15 5 v14"/>
-            <path d="M19 5 v14"/>
-            <path d="M21 5 v14"/>
-          </svg>
+          <span class="ik ik-kod" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Zeskanuj kod kreskowy</div>
           <div class="onboard-feature-sub">Weź dowolny produkt z szafki i zeskanuj jego kod.</div>
         </div>
-        <svg class="onboard-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18 l6 -6 l-6 -6"/>
-        </svg>
+        <span class="ik ik-prawo onboard-feature-arrow" aria-hidden="true"></span>
       </div>
       <div class="onboard-feature" onclick="finishOnboarding(()=>openPhotoModal())">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 7 a2 2 0 0 1 2 -2 h3 l2 -3 h4 l2 3 h3 a2 2 0 0 1 2 2 v11 a2 2 0 0 1 -2 2 h-14 a2 2 0 0 1 -2 -2 z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
+          <span class="ik ik-aparat" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Sfotografuj jedzenie</div>
           <div class="onboard-feature-sub">Wybierz zdjęcie z galerii albo zrób je aparatem. Sztuczna inteligencja rozpozna posiłek.</div>
         </div>
-        <svg class="onboard-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18 l6 -6 l-6 -6"/>
-        </svg>
+        <span class="ik ik-prawo onboard-feature-arrow" aria-hidden="true"></span>
       </div>
       <div class="onboard-feature" onclick="finishOnboarding(()=>openTextModal())">
         <div class="onboard-feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="M21 21 l-5 -5"/>
-          </svg>
+          <span class="ik ik-lupa" aria-hidden="true"></span>
         </div>
         <div class="onboard-feature-text">
           <div class="onboard-feature-title">Wyszukaj lub wpisz</div>
           <div class="onboard-feature-sub">Znajdź produkt w bazie albo zapisz posiłek ręcznie.</div>
         </div>
-        <svg class="onboard-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18 l6 -6 l-6 -6"/>
-        </svg>
+        <span class="ik ik-prawo onboard-feature-arrow" aria-hidden="true"></span>
       </div>
     </div>
   </div>
 
   <!-- BOTTOM: Back + Next -->
   <div class="onboard-bottom" id="ob-bottom">
-    <button class="onboard-btn-back" id="ob-btn-back" onclick="onboardingBack()" style="display:none;">← Wstecz</button>
-    <button class="onboard-btn-next" id="ob-btn-next" onclick="onboardingNext()">Dalej →</button>
+    <button class="onboard-btn-back" id="ob-btn-back" onclick="onboardingBack()" style="display:none;"><span class="ik ik-lewo" aria-hidden="true"></span>Wstecz</button>
+    <button class="onboard-btn-next" id="ob-btn-next" onclick="onboardingNext()">Dalej<span class="ik ik-prawo" aria-hidden="true"></span></button>
   </div>
 </div>
 
@@ -1844,7 +1385,6 @@ body.pasek-schowany .fab-row { transform:translate(-50%, 170%); opacity:0; point
 // ════════════════════════════════════════════════════════════
 /* blizna-560: obrazki jedzenia (getFoodImageSync, prefetchFoodImages, cssUrlJedzenia, FOOD_IMG_*) są we wspólnym
    skrypcie klienta, jedna kopia dla tej strony i kalendarza. */
-const FOOD_IMG_COUNT = window.FOOD_IMG_COUNT, FOOD_IMG_BASE = window.FOOD_IMG_BASE;
 
 let _athleteId = null;
 let _athleteRowId = null;   // athletes.id (training_logs.athlete_id = athletes.id, NIE user_id)
@@ -1985,11 +1525,11 @@ function showOnboardStep(n) {
   // Next button label
   const btnNext = document.getElementById('ob-btn-next');
   if (n === ONBOARD_TOTAL) {
-    btnNext.textContent = 'Zaczynam ✓';
+    btnNext.innerHTML = 'Zaczynam<span class="ik ik-ok" aria-hidden="true"></span>';
   } else if (n === 3) {
-    btnNext.textContent = 'Zapisz profil →';
+    btnNext.innerHTML = 'Zapisz profil<span class="ik ik-prawo" aria-hidden="true"></span>';
   } else {
-    btnNext.textContent = 'Dalej →';
+    btnNext.innerHTML = 'Dalej<span class="ik ik-prawo" aria-hidden="true"></span>';
   }
 }
 
@@ -2061,12 +1601,12 @@ async function saveOnboardProfile() {
     error = insertError;
   }
   if (error) {
-    showToast('Błąd zapisu: ' + (error.message || error.code || 'nieznany'));
+    showToast('Błąd zapisu: ' + (error.message || error.code || 'nieznany'), 'blad');
     console.error('saveOnboardProfile:', error);
     return;
   }
 
-  showToast('✓ Profil zapisany');
+  showToast('Profil zapisany', 'ok');
   await loadProfile();
   refreshDashboard();
   // Idziemy do kroku 4
@@ -2161,7 +1701,7 @@ async function zapiszZgodeTrenera(kolumna, pole) {
   pole.disabled = false;
   if (blad) {
     pole.checked = !wlaczona;
-    showToast('Nie udało się zapisać');
+    showToast('Nie udało się zapisać', 'blad');
     return;
   }
   if (_profile) _profile[kolumna] = wlaczona;
@@ -2210,11 +1750,11 @@ async function saveProfile() {
   }
 
   if (error) {
-    showToast('Błąd zapisu: ' + (error.message || error.code || 'nieznany'));
+    showToast('Błąd zapisu: ' + (error.message || error.code || 'nieznany'), 'blad');
     console.error('saveProfile error:', error, 'code:', error.code, 'hint:', error.hint);
     return;
   }
-  showToast('✓ Profil zapisany');
+  showToast('Profil zapisany', 'ok');
   closeProfileModal();
   await loadProfile();
   refreshDashboard();
@@ -2515,7 +2055,7 @@ function przepisWiersz(rodzaj, wartosc) {
   const usun = document.createElement('button');
   usun.type = 'button';
   usun.className = 'przepis-usun';
-  usun.textContent = '✕';
+  usun.innerHTML = '<span class="ik ik-zamknij" aria-hidden="true"></span>';
   usun.setAttribute('aria-label', rodzaj === 'skladnik' ? 'Usuń składnik' : 'Usuń krok');
   usun.onclick = () => { wiersz.remove(); przepisPrzenumeruj(); };
   wiersz.appendChild(pole);
@@ -2696,63 +2236,6 @@ function goToToday() {
 // ════════════════════════════════════════════════════════════
 // DASHBOARD REFRESH
 // ════════════════════════════════════════════════════════════
-// ════════════════════════════════════════════════════════════
-// HERO IMAGE SLIDER — 4 grafiki rotujące w prawej połowie hero
-// ════════════════════════════════════════════════════════════
-let _heroSliderState = {
-  images: [],
-  currentIdx: 0,
-  autoTimer: null
-};
-
-function setupHeroImageSlider() {
-  const slider = document.getElementById('hero-img-slider');
-  if (!slider) return;
-
-  // Tylko inicjalizuj raz na sesję — żeby slider nie wracał do 1 przy każdym refresh
-  if (_heroSliderState.images.length > 0) return;
-
-  // 4 grafiki dnia (deterministycznie)
-  const today = new Date().toLocaleDateString('en-CA');
-  const indices = new Set();
-  let hash = 0;
-  const seed = 'hero_imgs_' + today;
-  for (let i = 0; i < seed.length; i++) {
-    hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-    hash = hash & hash;
-  }
-  hash = Math.abs(hash);
-  let i = 0;
-  while (indices.size < 4 && i < 40) {
-    const n = ((hash + i * 17) % FOOD_IMG_COUNT) + 1;
-    indices.add(n);
-    i++;
-  }
-  const images = [...indices].map(n => FOOD_IMG_BASE + 'j' + n + '.webp');
-  _heroSliderState.images = images;
-
-  // Render slidów
-  slider.innerHTML = images.map((url, idx) => `
-    <div class="hero-img-slide ${idx === 0 ? 'active' : ''}" style="background-image:url('${url}')"></div>
-  `).join('');
-
-  // Auto-rotate
-  startHeroAutoRotate();
-}
-
-function startHeroAutoRotate() {
-  if (_heroSliderState.autoTimer) clearInterval(_heroSliderState.autoTimer);
-  _heroSliderState.autoTimer = setInterval(() => {
-    if (!_heroSliderState.images.length) return;
-    const slider = document.getElementById('hero-img-slider');
-    if (!slider) return;
-    const next = (_heroSliderState.currentIdx + 1) % _heroSliderState.images.length;
-    slider.querySelectorAll('.hero-img-slide').forEach((sl, i) => {
-      sl.classList.toggle('active', i === next);
-    });
-    _heroSliderState.currentIdx = next;
-  }, 7000);  // co 7s
-}
 
 /* PAKA 5 (08.10.2026): widok bez danych przez brak sieci — dzieci widoku chowane (z zapamiętaniem
    wcześniejszego display), na górze komunikat „Brak połączenia — nie można wczytać …". Po udanym odczycie
@@ -2773,9 +2256,6 @@ function refreshDashboard() {
   // PAKA 5: bez sieci posiłki dnia NIEZNANE — nie „0 kcal" w każdej porze
   _nutWidokOffline('view-today', 'posiłków z tego dnia', !!window._nutPosilkiOffline);
   if (window._nutPosilkiOffline) return;
-  // Slider 4 grafik w hero (rotujące co 7s, deterministyczne z dnia — codziennie inne 4)
-  setupHeroImageSlider();
-
   // Sumy — z rozszerzonymi makro
   const totals = _todayMeals.reduce((acc, m) => {
     acc.kcal += m.kcal || 0;
@@ -2963,14 +2443,14 @@ async function quickAddMeal(idx) {
     source_data: m.source_data
   };
   const { error } = await sb.from('nutrition_meals').insert(dup);
-  if (error) { showToast('Błąd: ' + (error.message || 'spróbuj ponownie')); console.error(error); return; }
-  showToast('✓ Dodano: ' + m.kcal + ' kcal');
+  if (error) { showToast('Błąd: ' + (error.message || 'spróbuj ponownie'), 'blad'); console.error(error); return; }
+  showToast('Dodano: ' + m.kcal + ' kcal', 'ok');
   await loadTodayMeals();
   refreshDashboard();
   if (navigator.vibrate) navigator.vibrate([15, 25, 40]);
 }
 
-// ── 🍳 Przepisy — kontekst + generacja + render (EF generate-recipe, cache-first) ──
+// ── Przepisy — kontekst + generacja + render (EF generate-recipe, cache-first) ──
 async function _recipeContext() {
   // meal_type (PL) + target PER POSIŁEK — nie cały gap dnia (inaczej model robi 2700kcal makaron)
   const _MEAL_TARGET = { 'śniadanie': 500, 'obiad': 700, 'kolacja': 600, 'przekąska': 250 };
@@ -3012,7 +2492,7 @@ async function proposeMeal(btn) {
   const inp = document.getElementById('fridge-input');
   const ingredients = ((inp && inp.value) || '').trim().slice(0, 500);
   const fridgeMode = ingredients.length >= 3;
-  if (btn) { btn.disabled = true; btn.dataset._orig = btn.innerHTML; btn.innerHTML = fridgeMode ? '⏳ Kombinuję...' : '⏳ Szukam posiłku...'; }
+  if (btn) { btn.disabled = true; btn.dataset._orig = btn.innerHTML; btn.innerHTML = fridgeMode ? 'Kombinuję…' : 'Szukam posiłku…'; }
   try {
     const base = await _recipeContext();
     if (!fridgeMode && (!base.remaining_kcal || base.remaining_kcal <= 0)) {
@@ -3031,8 +2511,8 @@ async function proposeMeal(btn) {
     });
     const j = await r.json();
     if (j && j.ok && j.recipe) { await _loadFavs(); _renderRecipeCard(j.recipe); }
-    else if (j && j.error === 'inedible') _renderRecipeCard(null, 'Nie udało się — te składniki nie tworzą sensownego przepisu 🤔' + (j.reason ? ' (' + j.reason + ')' : ''));
-    else if (j && j.error === 'rate_limited') _renderRecipeCard(null, 'Limit 10 przepisów / 24h osiągnięty — wróć później 🍳');
+    else if (j && j.error === 'inedible') _renderRecipeCard(null, 'Nie udało się — te składniki nie tworzą sensownego przepisu.' + (j.reason ? ' (' + j.reason + ')' : ''));
+    else if (j && j.error === 'rate_limited') _renderRecipeCard(null, 'Limit 10 przepisów / 24h osiągnięty — wróć później.');
     else _renderRecipeCard(null, 'Nie udało się — spróbuj ponownie.');
   } catch (e) {
     console.warn('[recipe] propose', e);
@@ -3057,13 +2537,13 @@ function _recipeCardHtml(recipe) {
   const kBase = Number(recipe.kcal) || 0;
   const hasMicro = (recipe.fiber_g != null || recipe.sugar_g != null || recipe.salt_g != null);
   const micro = hasMicro
-    ? '<div class="recipe-micros">🌾 <span class="rm-fiber">' + mv(recipe.fiber_g) + '</span>g błonnik · 🍬 <span class="rm-sugar">' + mv(recipe.sugar_g) + '</span>g cukier · 🧂 <span class="rm-salt">' + mv(recipe.salt_g) + '</span>g sól</div>'
+    ? '<div class="recipe-micros">Błonnik <span class="rm-fiber">' + mv(recipe.fiber_g) + '</span> g · cukier <span class="rm-sugar">' + mv(recipe.sugar_g) + '</span> g · sól <span class="rm-salt">' + mv(recipe.salt_g) + '</span> g</div>'
     : '';
   const portion = recipe.id ? (
       '<div class="recipe-portion"><span class="rp-label">Porcja</span>'
     + [0.5, 1, 1.5, 2].map(m => '<button class="rp-mult' + (m === 1 ? ' active' : '') + '" onclick="_recipeSetMult(this,' + m + ')">' + m + '×</button>').join('')
     + '</div>'
-    + '<button class="recipe-journal-btn" onclick="addRecipeToJournal(this)">✓ Dodaj do dziennika</button>'
+    + '<button class="recipe-journal-btn" onclick="addRecipeToJournal(this)"><span class="ik ik-ok" aria-hidden="true"></span>Dodaj do dziennika</button>'
   ) : '';
   return '<div class="recipe-scope" data-rid="' + esc(String(recipe.id || '')) + '"'
     + ' data-kcal="' + kBase + '" data-p="' + (recipe.protein_g ?? '') + '" data-c="' + (recipe.carbs_g ?? '') + '" data-f="' + (recipe.fat_g ?? '') + '"'
@@ -3072,8 +2552,8 @@ function _recipeCardHtml(recipe) {
     + '<div class="st-przepis-glowa zdj-ramka" id="pw-karta-ramka">' + _zdjImgHtml(przepisZdjeciePub(recipe.zdjecie_sciezka))
     + '<div class="st-przepis-tytul">' + esc(recipe.title || 'Przepis') + '</div>' + star + '</div>'
     + (recipe.description ? '<div class="recipe-desc">' + esc(recipe.description) + '</div>' : '')
-    + '<div class="recipe-macros">🔥 <span class="rm-kcal">' + mv(recipe.kcal) + '</span> kcal · B <span class="rm-p">' + mv(recipe.protein_g) + '</span> · W <span class="rm-c">' + mv(recipe.carbs_g) + '</span> · T <span class="rm-f">' + mv(recipe.fat_g) + '</span>'
-    + (recipe.prep_minutes ? ' · ⏱ ' + mv(recipe.prep_minutes) + ' min' : '') + '</div>'
+    + '<div class="recipe-macros"><span class="ik ik-ogien" aria-hidden="true"></span><span class="rm-kcal">' + mv(recipe.kcal) + '</span> kcal · B <span class="rm-p">' + mv(recipe.protein_g) + '</span> · W <span class="rm-c">' + mv(recipe.carbs_g) + '</span> · T <span class="rm-f">' + mv(recipe.fat_g) + '</span>'
+    + (recipe.prep_minutes ? ' · <span class="ik ik-zegar" aria-hidden="true"></span>' + mv(recipe.prep_minutes) + ' min' : '') + '</div>'
     + micro
     + portion
     + (ing ? '<div class="recipe-sub">Składniki</div><ul class="recipe-list">' + ing + '</ul>' : '')
@@ -3123,8 +2603,8 @@ async function addRecipeToJournal(btn) {
   btn.disabled = true;
   const { error } = await sb.from('nutrition_meals').insert(meal);
   btn.disabled = false;
-  if (error) { showToast('Błąd zapisu'); console.error(error); return; }
-  showToast('✓ Dodano: ' + (meal.kcal ?? 0) + ' kcal'); zamknijPrzepis();
+  if (error) { showToast('Błąd zapisu', 'blad'); console.error(error); return; }
+  showToast('Dodano: ' + (meal.kcal ?? 0) + ' kcal', 'ok'); zamknijPrzepis();
   await loadTodayMeals(); refreshDashboard();
   if (navigator.vibrate) navigator.vibrate([20, 30, 50]);
 }
@@ -3176,7 +2656,7 @@ async function toggleUlubiony(rodzaj, id) {
   } catch (e) {
     console.warn('[ulubione] zapis', e);
     _ulubLista = poprzednia; _ustawSerca(rodzaj, id); przepisyRysuj(); ulubRysuj();
-    if (typeof showToast === 'function') showToast('Nie udało się zapisać. Spróbuj jeszcze raz.');
+    if (typeof showToast === 'function') showToast('Nie udało się zapisać. Spróbuj jeszcze raz.', 'blad');
   }
 }
 /* Ulubione (zakładka): zapamiętane przepisy, najnowsze na górze; pozycja bez przepisu (usunięty) jest pomijana */
@@ -3352,7 +2832,7 @@ function przepisyRysuj() {
     html += dodaj;
     if (_grupaOtwarta) {
       const lista = _grupaOtwarta === 'moje' ? ulub : wsz.filter(x => x.grupy.includes(_grupaOtwarta));
-      html += '<div class="bib-gl"><button type="button" class="bib-wstecz" onclick="przepisyGrupa(null)">← Grupy</button><span>' + escapeHtml(M ? M.nazwaGrupy(_grupaOtwarta) : '') + ' (' + lista.length + ')</span></div>' + lista.slice(0, _przepisyLimit).map(_przepisyWiersz).join('') + _przepisyWiecejHtml(lista.length);
+      html += '<div class="bib-gl"><button type="button" class="bib-wstecz" onclick="przepisyGrupa(null)"><span class="ik ik-lewo" aria-hidden="true"></span>Grupy</button><span>' + escapeHtml(M ? M.nazwaGrupy(_grupaOtwarta) : '') + ' (' + lista.length + ')</span></div>' + lista.slice(0, _przepisyLimit).map(_przepisyWiersz).join('') + _przepisyWiecejHtml(lista.length);
     } else {
       const kolej = (M ? (ulub.length ? [M.GRUPA_MOJE.klucz] : []).concat(M.GRUPY.map(g => g.klucz), [M.GRUPA_INNE.klucz]) : []);
       html += '<div class="bib-grupy">' + kolej.map(k => { const n = k === 'moje' ? ulub.length : wsz.filter(x => x.grupy.includes(k)).length; return n ? '<button type="button" class="bib-grupa gr-' + k + '" onclick="przepisyGrupa(\'' + k + '\')"><span class="bib-grupa-nazwa">' + escapeHtml(M.nazwaGrupy(k)) + '</span><span class="bib-grupa-licz">' + n + '</span></button>' : ''; }).join('') + '</div>';
@@ -3443,7 +2923,7 @@ async function loadTrainingContext(eatenKcal, target) {
 
   if (burnedKcal > 0) {
     const net = eatenKcal - burnedKcal;
-    let txt = `🏃 Trening: <span class="ctx-pos">-${Math.round(burnedKcal)} kcal</span>`;
+    let txt = `Trening: <span class="ctx-pos">-${Math.round(burnedKcal)} kcal</span>`;
     if (target) {
       const remaining = target - net;
       if (remaining > 0) {
@@ -3755,8 +3235,8 @@ function renderMealsList() {
 async function deleteMeal(id, name) {
   if (!confirm(`Usunąć "${name}"?`)) return;
   const { error } = await sb.from('nutrition_meals').delete().eq('id', id);
-  if (error) { showToast('Błąd usuwania'); return; }
-  showToast('✓ Usunięto');
+  if (error) { showToast('Błąd usuwania', 'blad'); return; }
+  showToast('Usunięto', 'ok');
   await loadTodayMeals();
   refreshDashboard();
 }
@@ -3806,7 +3286,7 @@ async function openScanner() {
       console.error('getUserMedia error:', permErr);
       if (permErr.name === 'NotAllowedError' || permErr.name === 'PermissionDeniedError') {
         status.innerHTML = 'Brak pozwolenia na kamerę.<br><br>' +
-          '<span style="font-size:11px;color:var(--muted);">Kliknij kłódkę w pasku adresu → Permissions → Camera → Allow</span>';
+          '<span style="font-size:11px;color:var(--muted);">Kliknij kłódkę w pasku adresu, potem Uprawnienia, Aparat, Zezwól</span>';
       } else if (permErr.name === 'NotFoundError') {
         status.textContent = 'Nie wykryto kamery na urządzeniu.';
       } else if (permErr.name === 'NotReadableError') {
@@ -3864,7 +3344,7 @@ function closeScanner() {
 // (cache w food_database + fetch z Open Food Facts + zapisuje pełne dane)
 // ════════════════════════════════════════════════════════════
 async function lookupBarcode(barcode) {
-  showToast('🔍 Szukam: ' + barcode);
+  showToast('Szukam: ' + barcode);
 
   try {
     const session = (await sb.auth.getSession()).data.session;
@@ -3881,19 +3361,19 @@ async function lookupBarcode(barcode) {
     });
 
     if (!r.ok) {
-      showToast('❌ Błąd serwera (' + r.status + ')');
+      showToast('Błąd serwera (' + r.status + ')', 'blad');
       return;
     }
 
     const data = await r.json();
     if (!data.product) {
-      showToast('❌ Nie znaleziono produktu');
+      showToast('Nie znaleziono produktu', 'blad');
       return;
     }
 
     const p = data.product;
     if (!p.kcal_per_100 || p.kcal_per_100 <= 0) {
-      showToast('❌ Brak danych o kaloriach');
+      showToast('Brak danych o kaloriach', 'blad');
       return;
     }
 
@@ -3917,7 +3397,7 @@ async function lookupBarcode(barcode) {
 
     showProductConfirm(food);
   } catch (e) {
-    showToast('❌ Błąd połączenia');
+    showToast('Błąd połączenia', 'blad');
     console.error(e);
   }
 }
@@ -3948,7 +3428,7 @@ function showProductConfirm(food) {
       }).catch(() => {});
     }
     // Tymczasowy gradient zanim się pobierze
-    heroImg.style.background = 'linear-gradient(135deg,#1a1a24,#0f0f14)';
+    heroImg.style.background = 'linear-gradient(135deg,var(--st-karta3),var(--st-karta))';
   }
 
   // Source tag
@@ -4146,7 +3626,7 @@ async function loadMicroNutrients() {
   }
 
   if (!micros || (!micros.vitamins && !micros.minerals)) {
-    vitsEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:11px;padding:20px;font-family:DM Mono,monospace;">Brak danych o witaminach</div>';
+    vitsEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:11px;padding:20px;font-family: var(--st-font-tekst);">Brak danych o witaminach</div>';
     minsEl.innerHTML = '';
     sourceEl.innerHTML = '';
     return;
@@ -4266,8 +3746,8 @@ async function confirmMeal() {
   };
 
   const { error } = await sb.from('nutrition_meals').insert(meal);
-  if (error) { showToast('Błąd zapisu'); console.error(error); return; }
-  showToast('✓ Dodano: ' + meal.kcal + ' kcal');
+  if (error) { showToast('Błąd zapisu', 'blad'); console.error(error); return; }
+  showToast('Dodano: ' + meal.kcal + ' kcal', 'ok');
   closeMealConfirm();
   await loadTodayMeals();
   refreshDashboard();
@@ -4541,7 +4021,7 @@ async function exportCSV() {
     .order('eaten_at', { ascending: true });
 
   if (error) {
-    showToast('Błąd: ' + (error.message || 'spróbuj ponownie'));
+    showToast('Błąd: ' + (error.message || 'spróbuj ponownie'), 'blad');
     console.error('exportCSV:', error);
     return;
   }
@@ -4588,7 +4068,7 @@ async function exportCSV() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast(`✓ Pobrano ${data.length} wpisów`);
+  showToast(`Pobrano ${data.length} wpisów`, 'ok');
 }
 
 function csvEscape(s) {
@@ -5153,8 +4633,8 @@ async function saveManualMeal() {
     source_data: null
   };
   const { error } = await sb.from('nutrition_meals').insert(meal);
-  if (error) { showToast('Błąd zapisu'); console.error(error); return; }
-  showToast('✓ Dodano: ' + kcal + ' kcal');
+  if (error) { showToast('Błąd zapisu', 'blad'); console.error(error); return; }
+  showToast('Dodano: ' + kcal + ' kcal', 'ok');
   closeManualModal();
   await loadTodayMeals();
   refreshDashboard();
@@ -5197,8 +4677,8 @@ async function duplicateMeal() {
     source_data: m.source_data
   };
   const { error } = await sb.from('nutrition_meals').insert(dup);
-  if (error) { showToast('Błąd'); return; }
-  showToast('✓ Zduplikowano');
+  if (error) { showToast('Błąd', 'blad'); return; }
+  showToast('Zduplikowano', 'ok');
   closeMealActions();
   await loadTodayMeals();
   refreshDashboard();
@@ -5210,8 +4690,8 @@ async function deleteMealConfirm() {
   const name = _selectedMeal.name;
   if (!confirm(`Usunąć "${name}"?`)) return;
   const { error } = await sb.from('nutrition_meals').delete().eq('id', _selectedMeal.id);
-  if (error) { showToast('Błąd usuwania'); return; }
-  showToast('✓ Usunięto');
+  if (error) { showToast('Błąd usuwania', 'blad'); return; }
+  showToast('Usunięto', 'ok');
   closeMealActions();
   await loadTodayMeals();
   refreshDashboard();
@@ -5279,11 +4759,11 @@ async function saveEditMeal() {
     .update(update)
     .eq('id', id);
   if (error) {
-    showToast('Błąd zapisu: ' + (error.message || error.code || 'nieznany'));
+    showToast('Błąd zapisu: ' + (error.message || error.code || 'nieznany'), 'blad');
     console.error('saveEditMeal:', error);
     return;
   }
-  showToast('✓ Zaktualizowano');
+  showToast('Zaktualizowano', 'ok');
   closeEditMeal();
   _selectedMeal = null;
   await loadTodayMeals();
@@ -5566,9 +5046,9 @@ async function confirmAIMeal() {
     source_data: null
   }));
   const { error } = await sb.from('nutrition_meals').insert(records);
-  if (error) { showToast('Błąd zapisu'); console.error(error); return; }
+  if (error) { showToast('Błąd zapisu', 'blad'); console.error(error); return; }
   const totalKcal = records.reduce((s, r) => s + r.kcal, 0);
-  showToast(`✓ Dodano ${records.length} produktów: ${totalKcal} kcal`);
+  showToast(`Dodano ${records.length} produktów: ${totalKcal} kcal`, 'ok');
   closeAIResult();
   await loadTodayMeals();
   refreshDashboard();
@@ -5578,14 +5058,14 @@ async function confirmAIMeal() {
 // ════════════════════════════════════════════════════════════
 // HELPERS
 // ════════════════════════════════════════════════════════════
-/* blizna-586: toast u dołu (klocek st-toast). Początkowy emoji lub ✓ w tekście zamieniamy na ikonę z zestawu: sukces = ok, błąd = zamknij. */
-function showToast(msg) {
+/* blizna-586, 590: toast u dołu (klocek st-toast). Drugi argument: 'ok' = ikona ok, 'blad' = ikona zamknij i kolor błędu, bez argumentu = sam tekst. */
+function showToast(msg, rodzaj) {
   const t = document.getElementById('toast');
   const tekst = String(msg == null ? '' : msg);
-  const blad = /^\s*[❌✕⚠]/u.test(tekst), ok = /^\s*[✓✔✅]/u.test(tekst);
+  const blad = rodzaj === 'blad', ok = rodzaj === 'ok';
   t.replaceChildren();
   if (blad || ok) { const i = document.createElement('span'); i.className = 'ik ik-' + (blad ? 'zamknij' : 'ok'); i.setAttribute('aria-hidden', 'true'); t.appendChild(i); }
-  t.appendChild(document.createTextNode(tekst.replace(/^[\s\p{Extended_Pictographic}✓✔✕\uFE0F]+/u, '')));
+  t.appendChild(document.createTextNode(tekst));
   t.classList.toggle('st-toast--blad', blad);
   t.classList.add('st-toast--widac');
   clearTimeout(showToast._tm);

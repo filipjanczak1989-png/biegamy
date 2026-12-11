@@ -35,11 +35,7 @@
 .hero-card { position: relative; overflow: hidden; min-height: 220px; margin-bottom: var(--st-odstep-4); background: var(--st-karta); border: 1px solid var(--st-linia); border-radius: var(--st-r-3); box-shadow: var(--st-cien-2); font-family: var(--st-font-tekst); }
 .hero-card--hist { min-height: 0; padding: var(--st-odstep-4); }
 .hero-card--hist .hero-kcal-target { display: inline; margin-left: 6px; }
-.hero-img-slider { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; z-index: 1; }
-.hero-img-slide { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity 1.2s ease-in-out; }
-.hero-img-slide.active { opacity: 1; }
-.hero-img-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, var(--st-karta) 0%, var(--st-karta) 42%, transparent 100%); opacity: 0.94; }
-.hero-stats { position: relative; z-index: 4; width: 64%; min-width: 0; padding: var(--st-odstep-5) 28px var(--st-odstep-5) var(--st-odstep-5); box-sizing: border-box; }
+.hero-stats { position: relative; z-index: 4; width: 100%; min-width: 0; padding: var(--st-odstep-5) 124px var(--st-odstep-5) var(--st-odstep-5); box-sizing: border-box; }
 .hero-label { display: inline-flex; align-items: center; gap: var(--st-odstep-2); margin-bottom: var(--st-odstep-2); font-size: 13px; font-weight: 600; color: var(--st-akcent3); }
 .hero-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--st-akcent); }
 .hero-kcal-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 10px; margin-top: var(--st-odstep-1); }
@@ -67,7 +63,7 @@
 .hero-ring-track { fill: none; stroke: var(--st-linia2); stroke-width: 6; }
 #hero-ring-arc { transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1); }
 .hero-ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--st-font-naglowek); font-size: 24px; line-height: 1; letter-spacing: 0.02em; color: var(--st-tekst); }
-@media (prefers-reduced-motion: reduce) { #hero-ring-arc, .hero-img-slide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #hero-ring-arc { transition: none; } }
 
 /* ── nagłówek sekcji ── */
 .section-header { display: flex; align-items: center; gap: var(--st-odstep-2); margin: var(--st-odstep-4) 0 var(--st-odstep-3); }

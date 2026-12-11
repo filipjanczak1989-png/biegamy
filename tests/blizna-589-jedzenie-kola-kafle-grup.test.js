@@ -49,7 +49,7 @@ test('(4) miniatura 52 px: zdjęcie przepisu na wierzchu, grafika grupy tylko za
   const w = wytnij(NUT, 'function _przepisyWiersz(x) {', 'function _przepisyKarta');
   assert.match(w, /<span class="przepis-miniatura zdj-ramka gr-' \+ x\.grupy\[0\] \+ '"' \+ _przepisyZdjData\(x\) \+ '>' \+ _przepisyZdjPub\(x\) \+ '<\/span>/);
   assert.match(NUT, /\.zdj-ramka \{ position:relative; overflow:hidden; \}/);
-  assert.match(NUT, /\.gr-sniadania, [^{]*\{ background-color:#1b1620; background-size:cover; background-position:center;/);
+  assert.match(NUT, /\.gr-sniadania, [^{]*\{ background-color:var\(--st-karta2\); background-size:cover; background-position:center;/);
 });
 
 test('(5) paliwo-*.webp wyszły z repo i nic się do nich nie odwołuje', () => {

@@ -106,7 +106,7 @@ test('(7) sloty i listy posiłków: ikony pór z zestawu zamiast emoji i obrazk�
   assert.doesNotMatch(wytnij(poza, 'async function openDayDetails', 'function closeDayDetails'), EMOJI);
 });
 
-test('(8) toast: ikona z zestawu zamiast emoji, sukces ok, błąd zamknij, zwykły tekst bez ikony', () => {
+test('(8) toast: ikona z zestawu zamiast emoji, drugi argument ok albo blad, zwykły tekst bez ikony', () => {
   assert.match(NUT, /<div id="toast" class="st-toast" role="status" aria-live="polite"><\/div>/);
   const kod = wytnij(NUT, 'function showToast', '// Count-up animation');
   const t = { dzieci: [], klasy: new Set(), replaceChildren() { this.dzieci = []; }, appendChild(d) { this.dzieci.push(d); }, classList: { add: (k) => t.klasy.add(k), remove: (k) => t.klasy.delete(k), toggle: (k, v) => (v ? t.klasy.add(k) : t.klasy.delete(k)) } };
@@ -114,10 +114,10 @@ test('(8) toast: ikona z zestawu zamiast emoji, sukces ok, błąd zamknij, zwyk�
   const ctx = vm.createContext({ document: { getElementById: () => t, createElement: el, createTextNode: (x) => ({ tekst: x }) }, setTimeout: () => 1, clearTimeout() {}, String });
   vm.runInContext(kod + '\nthis.f = showToast;', ctx);
   const wynik = () => t.dzieci.map((d) => (d.tag ? '<' + d.className + '>' : d.tekst)).join('|');
-  ctx.f('✓ Zapisano'); assert.equal(wynik(), '<ik ik-ok>|Zapisano'); assert.ok(t.klasy.has('st-toast--widac')); assert.ok(!t.klasy.has('st-toast--blad'));
-  ctx.f('✓ Dodano: 420 kcal'); assert.equal(wynik(), '<ik ik-ok>|Dodano: 420 kcal');
-  ctx.f('❌ Brak danych o kaloriach'); assert.equal(wynik(), '<ik ik-zamknij>|Brak danych o kaloriach'); assert.ok(t.klasy.has('st-toast--blad'));
-  ctx.f('🔍 Szukam: 590'); assert.equal(wynik(), 'Szukam: 590'); assert.ok(!t.klasy.has('st-toast--blad'));
+  ctx.f('Zapisano', 'ok'); assert.equal(wynik(), '<ik ik-ok>|Zapisano'); assert.ok(t.klasy.has('st-toast--widac')); assert.ok(!t.klasy.has('st-toast--blad'));
+  ctx.f('Dodano: 420 kcal', 'ok'); assert.equal(wynik(), '<ik ik-ok>|Dodano: 420 kcal');
+  ctx.f('Brak danych o kaloriach', 'blad'); assert.equal(wynik(), '<ik ik-zamknij>|Brak danych o kaloriach'); assert.ok(t.klasy.has('st-toast--blad'));
+  ctx.f('Szukam: 590'); assert.equal(wynik(), 'Szukam: 590'); assert.ok(!t.klasy.has('st-toast--blad'));
   ctx.f('Usunięto'); assert.equal(wynik(), 'Usunięto');
   ctx.f(null); assert.equal(wynik(), '');
 });

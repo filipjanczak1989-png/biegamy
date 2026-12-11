@@ -82,7 +82,7 @@ test('(2) strona sekcji: podpowiedzi z kartami, kafel biblioteki zwinięty; po r
   assert.deepEqual(grupy.map((x) => x[0]), ['obiady', 'przed', 'trenerzy'], 'puste grupy (śniadania, kolacje, przekąski, po, inne) ukryte; kolejność jak w zleceniu');
   assert.equal(grupy.find((x) => x[0] === 'obiady')[2], 25 + 1, 'pizza ręczna też w obiadach (słowo „pizza”)');
   s.f.przepisyGrupa('obiady'); h = s.el('przepisy-wyniki').innerHTML;
-  assert.match(h, /Obiady \(26\)/); assert.equal(wiersze(h), 10); assert.match(h, /Pokaż więcej/); assert.match(h, /← Grupy/);
+  assert.match(h, /Obiady \(26\)/); assert.equal(wiersze(h), 10); assert.match(h, /Pokaż więcej/); assert.match(h, /ik-lewo" aria-hidden="true"><\/span>Grupy/);
   s.f.przepisyWiecej(); assert.equal(wiersze(s.el('przepisy-wyniki').innerHTML), 20); s.f.przepisyWiecej(); h = s.el('przepisy-wyniki').innerHTML; assert.equal(wiersze(h), 26); assert.doesNotMatch(h, /Pokaż więcej/);
   s.f.przepisyGrupa(null); assert.match(s.el('przepisy-wyniki').innerHTML, /bib-grupy/, 'wstecz wraca do kafli'); s.f.przepisyBiblioteka(); assert.doesNotMatch(s.el('przepisy-wyniki').innerHTML, /bib-grupy/, 'ponowny klik zwija');
   const zw = strona({ reczne: REC, biblioteka: BIB(2), moderator: false }); await zw.f._libDane(); zw.f.przepisyBiblioteka(); assert.doesNotMatch(zw.el('przepisy-wyniki').innerHTML, /Dodaj przepis/, 'tylko moderator');
