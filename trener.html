@@ -18,6 +18,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <title>BiegaMy — Panel Trenera</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css"><!-- blizna-593: klocki okienka od dołu (js/dialogi.js) -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 
@@ -850,7 +851,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="sb.js"></script><script src="js/moderacja.mjs"></script><!-- filtr imion i nazw przy zbiórce (Filip 4.11) --><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="sb.js"></script><script src="js/dialogi.js"></script><!-- blizna-593: okno/potwierdz/zapytaj zamiast alert/confirm/prompt --><script src="js/moderacja.mjs"></script><!-- filtr imion i nazw przy zbiórce (Filip 4.11) --><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <script src="js/brief-dnia.js"></script><!-- brief trenera: dzień w czasie polskim i samoczynne generowanie (blizna-470) --><script src="js/okienko-panelu.js"></script><!-- okienko potwierdzenia i edycji zamiast window.confirm (6.11) --><script src="js/firmy-panel.mjs" defer></script><script src="js/bieg-panel.mjs" defer></script><script src="js/logo-firmy.mjs"></script><script src="js/akcja.mjs"></script><!-- firmy wspierające akcję: walidacja formularza i helpery listy (BM_AKCJA) -->
 <script src="js/silnik-momentu.js"></script>
 <script src="js/silnik-anim.js"></script>
@@ -1357,7 +1358,7 @@ async function loadPanelTrainingPlans() {
 
 // ── MODAL: NOWY PLAN ────────────────────────────────────────────────
 async function openCreateTrainingPlanModal() {
-  if (!window._selectedAthleteId) { alert('Wybierz najpierw zawodnika'); return; }
+  if (!window._selectedAthleteId) { await okno('Wybierz najpierw zawodnika'); return; }
   
   // Reset stanu — domyślnie WEEKLY (najczęściej używane)
   _tpSelectedType = 'weekly';
@@ -1622,10 +1623,10 @@ window.selectTpType = selectTpType;
 
 async function generateTrainingPlan() {
   const athleteId = window._selectedAthleteId;
-  if (!athleteId) { alert('Wybierz zawodnika'); return; }
+  if (!athleteId) { await okno('Wybierz zawodnika'); return; }
 
   const startDate = document.getElementById('tp-start-date').value;
-  if (!startDate) { alert('Wybierz datę startu planu'); return; }
+  if (!startDate) { await okno('Wybierz datę startu planu'); return; }
 
   const targetRace = document.getElementById('tp-target-race').value || null;
   const targetDate = document.getElementById('tp-target-date').value || null;
@@ -1824,7 +1825,7 @@ function _projWerdykt(p){return (p.tsbKoniec>=5&&p.tsbKoniec<=20)?'koniec planu 
 function _projSVG(p){var s=p.seria,mn=Math.min.apply(null,s.map(function(x){return x.tsb;})),mx=Math.max.apply(null,s.map(function(x){return x.tsb;})),zak=(mx-mn)||1;var krok=Math.max(1,Math.floor(s.length/40));var pts=s.filter(function(_,i){return i%krok===0;});var W=300,H=54;var path=pts.map(function(q,i){return (i===0?'M':'L')+(i/(pts.length-1)*W).toFixed(1)+','+(H-(q.tsb-mn)/zak*H).toFixed(1);}).join(' ');var y0=(mn<=0&&mx>=0)?(H-(0-mn)/zak*H).toFixed(1):null;return (y0?'<line x1="0" y1="'+y0+'" x2="'+W+'" y2="'+y0+'" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3,3"/>':'')+'<path d="'+path+'" fill="none" stroke="'+_projKolor(p)+'" stroke-width="2" stroke-dasharray="4,3"/>';}
 async function tpUsunWorkout(workoutId, btn) {
   if (!workoutId) return;
-  if (!confirm('Usun\u0105\u0107 ten trening z planu?')) return;
+  if (!await potwierdz('Usun\u0105\u0107 ten trening z planu?', { tak: 'Usuń', niebezpieczne: true })) return;
   try {
     btn.disabled = true; btn.textContent = '\u2026';
     const { error } = await sb.from('training_plan_workouts').delete().eq('id', workoutId);
@@ -2086,7 +2087,7 @@ async function approveTrainingPlanFlow() {
   if (!_tpCurrentPlanId) return;
 
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { alert('Brak sesji'); return; }
+  if (!session) { await okno('Brak sesji'); return; }
 
   const fnUrl = (window.SB_FN_URL || (window.SB_URL + '/functions/v1')) + '/approve-training-plan';
 
@@ -2104,7 +2105,7 @@ async function approveTrainingPlanFlow() {
     conflictsResp = await r.json();
     if (!r.ok) throw new Error(conflictsResp.error || 'Błąd sprawdzania');
   } catch (e) {
-    alert('Błąd: ' + e.message);
+    await okno('Błąd: ' + e.message);
     return;
   }
 
@@ -2124,7 +2125,7 @@ async function approveTrainingPlanFlow() {
       ? `\n\n⛔ ${dniWykonane} ${dniWykonane === 1 ? 'dzień ma' : 'dni mają'} już WYKONANY lub opuszczony trening — plan je pominie, cokolwiek wybierzesz.`
       : '';
 
-    const choice = prompt(
+    const choice = await zapytaj(
       `⚠️ Konflikty w ${conflicts.length} dniach (z ${conflictsResp.total_days}):\n\n${conflictsList}${moreText}${wykonaneText}\n\nWpisz:\n  1 = Nadpisz zaplanowane (skasuj istniejące PLANY; wykonane zostają)\n  2 = Pomiń te dni (zachowaj istniejące)\n  3 = Wstaw obok (2 treningi/dzień)\n  ESC = Anuluj`,
       '2'
     );
@@ -2133,9 +2134,9 @@ async function approveTrainingPlanFlow() {
     if (choice === '1') resolution = 'overwrite';
     else if (choice === '2') resolution = 'skip';
     else if (choice === '3') resolution = 'keep_both';
-    else { alert('Nieprawidłowa opcja'); return; }
+    else { await okno('Nieprawidłowa opcja'); return; }
   } else {
-    if (!confirm(`Zatwierdzić plan? ${conflictsResp.total_days} treningów wstawi się do kalendarza zawodnika.`)) return;
+    if (!await potwierdz(`Zatwierdzić plan? ${conflictsResp.total_days} treningów wstawi się do kalendarza zawodnika.`, { tak: 'Zatwierdź' })) return;
   }
 
   // Krok 2: approve z wybraną resolution
@@ -2155,19 +2156,19 @@ async function approveTrainingPlanFlow() {
     if (data.skipped > 0) msg += `\nPominięto: ${data.skipped}`;
     if (data.overwritten > 0) msg += `\nNadpisano: ${data.overwritten}`;
     if (data.pominiete_wykonane > 0) msg += `\nPominięto dni z wykonanym/opuszczonym treningiem: ${data.pominiete_wykonane}`;
-    alert(msg);
+    await okno(msg);
 
     closeViewTrainingPlanModal();
     loadPanelTrainingPlans();
   } catch (e) {
-    alert('Błąd: ' + e.message);
+    await okno('Błąd: ' + e.message);
   }
 }
 window.approveTrainingPlanFlow = approveTrainingPlanFlow;
 
 async function rejectTrainingPlan() {
   if (!_tpCurrentPlanId) return;
-  const reason = prompt('Powód odrzucenia (opcjonalny):', '');
+  const reason = await zapytaj('Powód odrzucenia (opcjonalny):', '');
   if (reason === null) return;
 
   const { error } = await sb.from('training_plans')
@@ -2178,7 +2179,7 @@ async function rejectTrainingPlan() {
     })
     .eq('id', _tpCurrentPlanId);
 
-  if (error) { alert('Błąd: ' + error.message); return; }
+  if (error) { await okno('Błąd: ' + error.message); return; }
   closeViewTrainingPlanModal();
   loadPanelTrainingPlans();
 }
@@ -2189,7 +2190,7 @@ window.rejectTrainingPlan = rejectTrainingPlan;
 // ════════════════════════════════════════════════════════════════════
 async function editWorkout(workoutId) {
   const w = (_tpCurrentWorkouts || []).find(x => x.id === workoutId);
-  if (!w) { alert('Nie znaleziono treningu'); return; }
+  if (!w) { await okno('Nie znaleziono treningu'); return; }
 
   // Pokaż modal edycji
   const types = ['Bieg spokojny','Interwały','Tempo','Wybieganie','Regeneracja','Wzmacniający','Odpoczynek','Start','Zastępczy'];
@@ -2302,9 +2303,9 @@ async function saveEditedWorkout(workoutId) {
   } else {
     let parsedSteps;
     try { parsedSteps = JSON.parse(stepsRaw); }
-    catch (e) { alert('Błąd JSON w strukturze (steps):\n' + e.message); return; }
+    catch (e) { await okno('Błąd JSON w strukturze (steps):\n' + e.message); return; }
     const v = window.validateWorkoutSteps ? window.validateWorkoutSteps(parsedSteps) : { ok: true, errors: [] };
-    if (!v.ok) { alert('Struktura (steps) niepoprawna:\n• ' + v.errors.join('\n• ')); return; }
+    if (!v.ok) { await okno('Struktura (steps) niepoprawna:\n• ' + v.errors.join('\n• ')); return; }
     updates.steps = parsedSteps;
     updates.steps_version = 1;
   }
@@ -2312,7 +2313,7 @@ async function saveEditedWorkout(workoutId) {
   const { error } = await sb.from('training_plan_workouts')
     .update(updates).eq('id', workoutId);
 
-  if (error) { alert('Błąd zapisu: ' + error.message); return; }
+  if (error) { await okno('Błąd zapisu: ' + error.message); return; }
 
   closeEditWorkoutModal();
   // Przeładuj plan
@@ -2380,7 +2381,7 @@ async function openCopyToAthleteDialog(workouts, kind) {
     .order('full_name');
 
   if (!athletes || athletes.length === 0) {
-    alert('Brak zawodników do kopiowania');
+    await okno('Brak zawodników do kopiowania');
     return;
   }
 
@@ -2388,7 +2389,7 @@ async function openCopyToAthleteDialog(workouts, kind) {
   const others = athletes.filter(a => a.id !== currentAthleteId);
 
   if (others.length === 0) {
-    alert('Brak innych zawodników (poza obecnym)');
+    await okno('Brak innych zawodników (poza obecnym)');
     return;
   }
 
@@ -2440,11 +2441,11 @@ async function doCopyToAthlete(targetAthleteId, targetName, workoutIds) {
 
   // Pobierz dane workoutów
   const sourceWorkouts = (_tpCurrentWorkouts || []).filter(w => workoutIds.includes(w.id));
-  if (sourceWorkouts.length === 0) { alert('Brak treningów'); return; }
+  if (sourceWorkouts.length === 0) { await okno('Brak treningów'); return; }
 
   // Data startu (z input)
   const newStartDate = document.getElementById('tp-copy-start-date').value;
-  if (!newStartDate) { alert('Wybierz datę'); return; }
+  if (!newStartDate) { await okno('Wybierz datę'); return; }
 
   // Sortuj po dacie i policz przesunięcie dni
   sourceWorkouts.sort((a, b) => a.date.localeCompare(b.date));
@@ -2477,14 +2478,14 @@ async function doCopyToAthlete(targetAthleteId, targetName, workoutIds) {
   closeCopyDialog();
 
   if (error) { 
-    alert('Błąd kopiowania: ' + error.message); 
+    await okno('Błąd kopiowania: ' + error.message); 
     return; 
   }
   
   if (typeof showToast === 'function') {
     showToast(`✅ Skopiowano ${inserts.length} ${inserts.length === 1 ? 'trening' : 'treningów'} → ${targetName}`);
   } else {
-    alert(`✅ Skopiowano ${inserts.length} treningów do ${targetName}`);
+    await okno(`✅ Skopiowano ${inserts.length} treningów do ${targetName}`);
   }
 }
 window.doCopyToAthlete = doCopyToAthlete;
@@ -3387,7 +3388,7 @@ ${a.bol ? `<div data-badge="bol" onclick="event.stopPropagation();openNotesModal
 }
 
 async function deleteAthlete(id, name) {
-  if (!confirm('Usunąć zawodnika: ' + name + '?\nZostaną usunięte wszystkie jego treningi i wiadomości. Operacja nieodwracalna.')) return;
+  if (!await potwierdz('Usunąć zawodnika: ' + name + '?\nZostaną usunięte wszystkie jego treningi i wiadomości. Operacja nieodwracalna.', { tak: 'Usuń', niebezpieczne: true })) return;
 
   /* Trzy kasowania powiazanych tabel zdjete 16.08.2026. Zmierzone na produkcji:
      training_logs.athlete_id, trainings.athlete_id i messages.athlete_id maja
@@ -3857,7 +3858,7 @@ async function togglePushNotifs() {
   }
 
   if (subscribed) {
-    if (!confirm('Wyłączyć powiadomienia push?')) return;
+    if (!await potwierdz('Wyłączyć powiadomienia push?', { tak: 'Wyłącz' })) return;
     const r = await window.unsubscribeFromPush();
     if (r.ok) { showToast('Powiadomienia wyłączone'); refreshPushToggleUI(); }
     else { showToast('Błąd: ' + r.error); }
@@ -4204,11 +4205,11 @@ function applyDrillToSelected() {
   document.getElementById('drill-details')?.removeAttribute('open');
 }
 
-function drillDelete(drillId) {
+async function drillDelete(drillId) {
   const lib = getDrillLibrary();
   const drill = lib.find(d => d.id === drillId);
   if (!drill) return;
-  if (!confirm(`Usunąć "${drill.name}"?`)) return;
+  if (!await potwierdz(`Usunąć "${drill.name}"?`, { tak: 'Usuń', niebezpieczne: true })) return;
   const newLib = lib.filter(d => d.id !== drillId);
   _drillLibrary = newLib;
   saveDrillsLibrary(newLib);
@@ -5368,7 +5369,7 @@ async function clearCoachChat() {
      ⚠️ Filtr `sender` jest TAKŻE tutaj, nie tylko w polityce — żeby zapytanie
      prosiło dokładnie o to, co dostanie. Bez niego baza cicho odsiewałaby
      resztę, a klient nie miałby jak odróżnić „odmówiono" od „nie było czego". */
-  if (!confirm('Usunąć swoje wiadomości? Wiadomości zawodnika zostaną.')) return;
+  if (!await potwierdz('Usunąć swoje wiadomości? Wiadomości zawodnika zostaną.', { tak: 'Usuń', niebezpieczne: true })) return;
   await sb.from('messages').delete().eq('athlete_id', _currentChatAthleteId).eq('sender', 'coach');
   await loadCoachChat();
 }
@@ -6017,7 +6018,7 @@ window.exportAIReportToPDF = exportAIReportToPDF;
 
 async function deleteAIReport() {
   if (!_currentReportInModal) return;
-  if (!confirm('Usunąć ten raport? Ta operacja jest nieodwracalna.')) return;
+  if (!await potwierdz('Usunąć ten raport? Ta operacja jest nieodwracalna.', { tak: 'Usuń', niebezpieczne: true })) return;
   
   const { error } = await sb.from('ai_reports').delete()
     .eq('id', _currentReportInModal.id);
@@ -6037,7 +6038,7 @@ window.deleteAIReport = deleteAIReport;
 // ✨ Cofnij wysłanie - ukrywa raport przed zawodnikiem, ale nie kasuje
 async function unsendAIReport() {
   if (!_currentReportInModal) return;
-  if (!confirm('Cofnąć wysłanie? Raport zniknie z aplikacji zawodnika, ale zostanie u Ciebie. Możesz go potem edytować i wysłać ponownie.')) return;
+  if (!await potwierdz('Cofnąć wysłanie? Raport zniknie z aplikacji zawodnika, ale zostanie u Ciebie. Możesz go potem edytować i wysłać ponownie.', { tak: 'Cofnij wysłanie' })) return;
   
   const { error } = await sb.from('ai_reports').update({
     visible_to_athlete: false,
@@ -6144,7 +6145,7 @@ async function sendAIReportToAthlete() {
   const confirmMsg = wasSent
     ? 'Raport jest już udostępniony zawodnikowi. Wysłać ponownie powiadomienie i email?'
     : 'Wysłać raport do zawodnika? Stanie się widoczny w jego aplikacji + dostanie push i email.';
-  if (!confirm(confirmMsg)) return;
+  if (!await potwierdz(confirmMsg, { tak: 'Wyślij' })) return;
   
   const sendBtn = document.getElementById('airm-send-btn');
   const orig = sendBtn.innerHTML;
@@ -6537,7 +6538,7 @@ async function loadProsbyTrenera() {
 }
 
 async function rozpatrzProsbe(id, przyjmij, btn) {
-  if (!przyjmij && !confirm('Odrzucić prośbę? Zawodnik nie zostanie przypisany do Ciebie i może poprosić ponownie.')) return;
+  if (!przyjmij && !await potwierdz('Odrzucić prośbę? Zawodnik nie zostanie przypisany do Ciebie i może poprosić ponownie.', { tak: 'Odrzuć', niebezpieczne: true })) return;
   if (btn) btn.disabled = true;
   const { data, error } = await sb.rpc('rozpatrz_prosbe', { p_id: id, p_przyjmij: przyjmij });
   if (error) { showToast('Błąd: ' + error.message); await loadProsbyTrenera(); return; }
@@ -7522,7 +7523,7 @@ async function openNotesModal(athleteId, tagStartowy) {
   let athletesList = [];
   try {
     const { data: { user } } = await sb.auth.getUser();
-    if (!user) { alert('Nie jesteś zalogowany'); return; }
+    if (!user) { await okno('Nie jesteś zalogowany'); return; }
     
     const { data, error } = await sb.from('athletes')
       .select('id, full_name')
@@ -7533,12 +7534,12 @@ async function openNotesModal(athleteId, tagStartowy) {
     athletesList = data || [];
   } catch (e) {
     console.error('[notes] błąd pobierania zawodników:', e);
-    alert('Nie udało się pobrać listy zawodników');
+    await okno('Nie udało się pobrać listy zawodników');
     return;
   }
   
   if (athletesList.length === 0) {
-    alert('Nie masz żadnych aktywnych zawodników');
+    await okno('Nie masz żadnych aktywnych zawodników');
     return;
   }
   
@@ -7654,9 +7655,9 @@ async function saveCoachNote() {
   const noteText = textArea.value.trim();
   const eventDate = eventDateInput?.value || null;
   
-  if (!athleteId) { alert('Wybierz zawodnika'); return; }
-  if (!noteText) { alert('Wpisz treść notatki'); return; }
-  if (noteText.length > 500) { alert('Maksymalnie 500 znaków'); return; }
+  if (!athleteId) { await okno('Wybierz zawodnika'); return; }
+  if (!noteText) { await okno('Wpisz treść notatki'); return; }
+  if (noteText.length > 500) { await okno('Maksymalnie 500 znaków'); return; }
   
   saveBtn.disabled = true;
   saveBtn.textContent = '⏳ Zapisuję...';
@@ -7688,7 +7689,7 @@ async function saveCoachNote() {
     
   } catch (err) {
     console.error('[saveCoachNote] error:', err);
-    alert('Błąd zapisu: ' + (err.message || err));
+    await okno('Błąd zapisu: ' + (err.message || err));
     saveBtn.disabled = false;
     saveBtn.textContent = '💾 Zapisz';
   }
@@ -8005,7 +8006,7 @@ async function resolveCoachNote(noteId, athleteId) {
     if (error) throw error;
     if (athleteId) loadCoachNotesForAthlete(athleteId);
   } catch (e) {
-    alert('Błąd: ' + (e.message || e));
+    await okno('Błąd: ' + (e.message || e));
   }
 }
 window.resolveCoachNote = resolveCoachNote;
@@ -8019,13 +8020,13 @@ async function unresolveCoachNote(noteId, athleteId) {
     if (error) throw error;
     if (athleteId) loadCoachNotesForAthlete(athleteId);
   } catch (e) {
-    alert('Błąd: ' + (e.message || e));
+    await okno('Błąd: ' + (e.message || e));
   }
 }
 window.unresolveCoachNote = unresolveCoachNote;
 
 async function deleteCoachNote(noteId, athleteId) {
-  if (!confirm('Usunąć notatkę?')) return;
+  if (!await potwierdz('Usunąć notatkę?', { tak: 'Usuń', niebezpieczne: true })) return;
   try {
     const { error } = await sb.from('coach_athlete_notes')
       .delete()
@@ -8033,7 +8034,7 @@ async function deleteCoachNote(noteId, athleteId) {
     if (error) throw error;
     if (athleteId) loadCoachNotesForAthlete(athleteId);
   } catch (e) {
-    alert('Błąd: ' + (e.message || e));
+    await okno('Błąd: ' + (e.message || e));
   }
 }
 window.deleteCoachNote = deleteCoachNote;
@@ -8875,13 +8876,13 @@ document.addEventListener('keydown', (e) => {
       console.error('[Intake] accept error:', e);
       btn.textContent = '✓ Akceptuj';
       btn.disabled = false; btnR.disabled = false;
-      alert('Błąd akceptacji: ' + e.message);
+      await okno('Błąd akceptacji: ' + e.message);
     }
   };
 
   window.rejectIntake = async function(){
     if (!_currentIntakeId) return;
-    const reason = prompt('Powód odrzucenia (opcjonalnie):');
+    const reason = await zapytaj('Powód odrzucenia (opcjonalnie):');
     if (reason === null) return; // anulowane
 
     const btn = document.getElementById('intake-btn-reject');
@@ -8912,7 +8913,7 @@ document.addEventListener('keydown', (e) => {
       console.error('[Intake] reject error:', e);
       btn.textContent = '✕ Odrzuć';
       btn.disabled = false; btnA.disabled = false;
-      alert('Błąd odrzucenia: ' + e.message);
+      await okno('Błąd odrzucenia: ' + e.message);
     }
   };
 

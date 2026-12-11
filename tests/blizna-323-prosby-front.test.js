@@ -91,7 +91,7 @@ test('trener.html: sekcja „Prośby o trenera” (escapeHtml imienia, Przyjmij/
   const roz = funkcja(T, 'rozpatrzProsbe');
   assert.ok(roz.includes("sb.rpc('rozpatrz_prosbe', { p_id: id, p_przyjmij: przyjmij })") && roz.includes('await loadAthletes();'));
   /* przy prośbie o ZMIANĘ zawodnik zostaje u obecnego trenera — tekst nie może mówić „zostanie bez trenera” */
-  assert.ok(roz.includes("confirm('Odrzucić prośbę? Zawodnik nie zostanie przypisany do Ciebie i może poprosić ponownie.')"));
+  assert.ok(roz.includes("potwierdz('Odrzucić prośbę? Zawodnik nie zostanie przypisany do Ciebie i może poprosić ponownie.', { tak: 'Odrzuć', niebezpieczne: true })"));
   assert.ok(!T.includes('zostanie bez trenera'));
   /* „+ Nowy” (wpis zawodnika bez konta, odrzucany przez RLS) zdjęty razem z „Przypisz po e-mailu”; okno „Dodaj zawodnika” tylko informuje */
   for (const zle of ['saveAthlete', '_ATH_PB_POLA', 'switchAthTab', 'ath-tab-new', "from('athletes').insert(", '>Nowy zawodnik<'])

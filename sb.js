@@ -1277,7 +1277,7 @@
         + (isUnread ? '<span style="width:6px;height:6px;border-radius:50%;background:var(--accent);"></span>' : '')
         + '<span style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-left:auto;">' + date + '</span>'
       + '</div>'
-      + '<div style="font-size:12px;color:var(--fg);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + window.escapeHtml(r.summary || 'Raport AI') + '</div>'
+      + '<div style="font-size:12px;color:var(--fg);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + window.escapeHtml(r.summary || (r.report_type === 'daily' ? 'Raport dnia' : r.report_type === 'weekly' ? 'Raport tygodnia' : r.report_type === 'monthly' ? 'Raport miesiąca' : 'Raport')) + '</div>'
     + '</div>';
   }
   window.renderAIReportCard = renderAIReportCard;

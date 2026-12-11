@@ -6,7 +6,7 @@
 // literałach i przypisuje każde do funkcji, w której stoi. Dla funkcji sprawdza: czy czyta z Supabase
 // (sb.from / .rpc / supabase.from) i czy rozpoznaje błąd SIECI (DzisOffline.czyBladSieci / bmStanOffline).
 // Wiersz „loader bez obsługi sieci" = funkcja czyta z bazy, renderuje pusty stan i nie odróżnia „nie ma"
-// od „nie wiem" — kandydat do poprawki. Komunikaty walidacji (alert/notify/toast/confirm) są pomijane.
+// od „nie wiem" — kandydat do poprawki. Komunikaty walidacji (alert/okno/notify/toast/confirm/potwierdz) są pomijane.
 //
 // To heurystyka tekstowa: granice funkcji wyznacza ostatni nagłówek funkcji nad linią. Wynik
 // potwierdza dynamicznie tools/smoke-offline.js SMOKE_PUSTE=1 (co człowiek WIDZI offline).
@@ -21,7 +21,7 @@ const KORZEN = path.join(__dirname, '..');
 const STRONY = ['nutrition.html', 'races.html', 'radio.html', 'profil.html', 'wyzwania.html', 'odznaki.html', 'compare.html', 'raporty.html', 'trener.html', 'ankieta.html'];
 const L = 'A-Za-z0-9_ąćęłńóśźżĄĆĘŁŃÓŚŹŻ';
 const ZDANIE = new RegExp('(?:^|[^' + L + '])(Brak (?!połączenia)|brak (?!połączenia)|Nie masz|nie masz|Nie ma |Jeszcze nie|jeszcze nie|Jeszcze brak|Dodaj pierwsz|dodaj pierwsz|Żadn|żadn|Pusto|Nikt |nikt |Nie znaleziono|Bądź pierwsz|Nic tu|PUSTKA\\.dekoruj\\()');
-const WALIDACJA = /\b(alert|confirm|prompt|notify|showToast|toast|bmToast|zglosNieudanyZapis|komunikatBledu|console\.(log|warn|error))\s*\(/;
+const WALIDACJA = /\b(alert|confirm|prompt|okno|potwierdz|zapytaj|notify|showToast|toast|bmToast|zglosNieudanyZapis|komunikatBledu|console\.(log|warn|error))\s*\(/;
 const NAGLOWEK = /^\s*(?:async\s+)?function\s+([\w$]+)\s*\(|^\s*(?:window\.)?([\w$]+)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>)|^\s*(?:const|let|var)\s+([\w$]+)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>)/;
 const CZYTA = /(?:^|[^\w$.])(?:_sbN|_sb|sb|supabase|window\.sb)\s*\.\s*(?:from|rpc)\s*\(|\.rpc\s*\(/;   // aliasy klienta zmierzone: sb 252, _sb 39, window.sb 7, _sbN 1
 // lokalne pomocniki stron (trener/profil/nutrition) same wołają bmBladSieci — liczą się jako obsługa sieci
