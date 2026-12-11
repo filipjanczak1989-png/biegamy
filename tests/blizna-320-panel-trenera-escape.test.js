@@ -184,7 +184,7 @@ test('trener.html: brak parsowania treści wiadomości przez innerHTML, pola zaw
   const t = fs.readFileSync(path.join(KORZEN, 'trener.html'), 'utf8').replace(/\r/g, '');
   assert.ok(!t.includes('stripHtmlChat'), 'stary podgląd wrócił');
   assert.doesNotMatch(t, /createElement\(['"]div['"]\)\s*;\s*\w+\.innerHTML\s*=\s*\w+\s*;\s*return\s+\w+\.textContent/, 'wzorzec „usuń tagi przez innerHTML”');
-  for (const w of ["${escapeHtml(a.pb_marathon)}</span>", "${escapeHtml(l.training_type||'Trening')}</div>", "font-family:'DM Mono',monospace;\">${escapeHtml(l.pace)}</div>",
+  for (const w of ["${escapeHtml(a.pb_marathon)}</span>", "${escapeHtml(l.training_type||'Trening')}</div>", "font-family:'DM Sans',sans-serif;\">${escapeHtml(l.pace)}</div>",
     "flex-shrink:0;\">${escapeHtml(initials)}</div>", "flex-shrink:0;\">'+escapeHtml(ini)+'</div>'", "value=\"${escapeHtml(l.coach_comment||'')}\"",
     "${escHtml(initials(it.full_name))}", "${escHtml(initials(nm))}", "${escapeHtml(details)}</div>", "${escapeHtml(p.plan_type)} ·",
     "escapeHtml(raceLabels[p.target_race_type] || p.target_race_type)", "const prev=a.lastMsg?podgladWiadomosci(a.lastMsg.body)"])

@@ -87,5 +87,5 @@ test('(6) brief: zdanie dopisuje kod po wygenerowaniu, błąd go nie wywraca; pa
   assert.doesNotMatch(EF.slice(EF.indexOf('const systemPrompt'), EF.indexOf('async function zmianyPlanuDlaTrenera(')), /zmiany_planu/, 'model nie dostaje i nie pisze tego pola');
   assert.doesNotMatch(f, /notifications|send-push|push_subscriptions/, 'bez nowych powiadomień');
   assert.match(TRENER, /\$\{brief\.zmiany_planu \? `<div class="kb-zmiany">\$\{kbEscape\(String\(brief\.zmiany_planu\)\)\}<\/div>` : ''\}/);
-  assert.match(TRENER, /\.kb-zmiany\{padding:0 20px 10px;font-size:14px;color:var\(--yellow\);line-height:1\.5;\}/);
+  assert.match(TRENER, /\.kb-zmiany\{padding:0 20px 10px;font-size:14px;color:var\(--st-uwaga\);line-height:1\.5;\}/);
 });
