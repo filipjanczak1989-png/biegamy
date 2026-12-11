@@ -339,7 +339,7 @@
   var GRUPA_INNE = { klucz: "inne", nazwa: "Inne" };
   // „Moje”: ulubione przepisy konta (blizna-579); nie z tagów, widoczna tylko gdy coś jest zapamiętane, grafika grupa-biblioteka.webp
   var GRUPA_MOJE = { klucz: "moje", nazwa: "Moje" };
-  // Danie główne w TYTULE przesądza: pizza, makaron itp. nie jest śniadaniem, nawet gdy tag w bazie mówi „śniadanie” (blizna-599). Samo „drożdżowe” niczego nie przesądza.
+  // Śniadaniowy tytuł (jajecznica, omlet, owsianka…) bez tagu „obiad” nie trafia do Obiadów przez składnik typu kurczak czy wołowina (blizna-597b). Danie główne w TYTULE przesądza: pizza, makaron itp. nie jest śniadaniem, nawet gdy tag w bazie mówi „śniadanie” (blizna-599). Samo „drożdżowe” niczego nie przesądza.
   var DANIA_GLOWNE = ["pizza", "makaron", "pasta", "spaghetti", "lazan", "zapiekan", "burger", "pierog", "zup", "gulasz", "curry", "risotto", "sushi", "kotlet", "bigos", "kluski"];
   var SNIADANIOWY_TYTUL = ["sniadan", "owsian", "jajeczn", "omlet", "musli", "granol", "jaglank", "szakszuk", "tost", "platki"];
   function bezZnakow(s) { return String(s == null ? "" : s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
@@ -363,6 +363,7 @@
     var tytulSlow = poczatkiSlow(tytul);
     var danieGlowne = DANIA_GLOWNE.some(function (w) { return tytulSlow.indexOf(" " + w) >= 0; });
     var sniadaniowy = SNIADANIOWY_TYTUL.some(function (w) { return tytulSlow.indexOf(" " + w) >= 0; });
+    if (sniadaniowy && !danieGlowne && tagi.indexOf("obiad") < 0 && tagi.indexOf("lunch") < 0) wynik = wynik.filter(function (k) { return k !== "obiady"; });
     if (danieGlowne && !sniadaniowy && wynik.indexOf("sniadania") >= 0) {
       wynik = wynik.filter(function (k) { return k !== "sniadania"; });
       if (wynik.indexOf("obiady") < 0 && wynik.indexOf("kolacje") < 0) wynik.unshift("obiady");

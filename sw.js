@@ -78,6 +78,7 @@ const PRECACHE_URLS = [
   '/vendor/supabase-js-2.112.4.min.js',
   '/theme.css',
   '/css/styl-biegamy.css',
+  '/css/plan.css',            // ikony Planu (blizna-597b)
   '/manifest.json',
   '/offline.html',
   '/assets/ui/pustki/pustka-offline.webp',

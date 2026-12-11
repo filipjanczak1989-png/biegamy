@@ -51,7 +51,7 @@ test('kalendarz.html: typ, tempo, tętno, czas, nazwa aktywności, imię przy ce
     "${escapeHtml(t.type.toUpperCase())}", "${displayPace?escapeHtml(displayPace)+'/km':''}", "<span>${escapeHtml(type.toUpperCase())}</span>", "${pace?escapeHtml(pace)+'/km':''}",
     "data-url=\"${escapeHtml(url)}\" onclick=\"event.stopPropagation();openMoveScreenModal('${logId}',this.dataset.url,'${ds}')\"", "${escapeHtml(a.name)}</div>", "${escapeHtml(g.athlete_name.split(' ')[0])}",
     "<img src=\"${safeUrlAttr(url)}\" style=\"width:100%;max-height:120px;", "onclick=\"executeMoveScreen('${logId}',this.dataset.url,'${currentDs}')\"", "${escapeHtml(typeLabel||'')}",
-    "⏱ ${escapeHtml(pace)}/km", "♥ ${escapeHtml(hr)} bpm", "<span class=\"ds-stat-val\">${escapeHtml(c.val)}</span>", "${escapeHtml(planItem.type)}</strong>", "${escapeHtml(planItem.pace)}/km",
+    "<span class=\"ik ik-zegar\" aria-hidden=\"true\"></span> ${escapeHtml(pace)}/km", "<span class=\"ik ik-serce-pelne\" aria-hidden=\"true\"></span> ${escapeHtml(hr)} bpm", "<span class=\"ds-stat-val\">${escapeHtml(c.val)}</span>", "${escapeHtml(planItem.type)}</strong>", "${escapeHtml(planItem.pace)}/km",
     "<img src=\"${safeUrlAttr(url)}\" data-url=\"${escapeHtml(url)}\" onclick=\"_openDsPhoto(this.dataset.url)\"", "stravaLink.href = safeExternalHref(sv);",
   ]) assert.ok(k.includes(w), 'kalendarz: ' + w);
   assert.equal((k.match(/\$\{escapeHtml\(typeLabel\|\|''\)\}/g) || []).length, 2);
