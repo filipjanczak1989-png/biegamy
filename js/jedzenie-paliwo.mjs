@@ -218,15 +218,12 @@
   }
 
   // ── GRUPY PRZEPISÓW I GRAFIKI (blizna-576) ──
-  // Grafiki: assets/ui/jedzenie/. Karta Paliwa: paliwo-<kategoria>.webp (wybory z planszy: lekki B, jakości A, długi A, przed startem B, start C, wolny B, brak planu A).
+  // Grafiki: assets/ui/jedzenie/. Karta Paliwa nie ma emblematu (baner dnia pokazuje typ dnia); w Tygodniu wiersz ma okrągłe zdjęcie z baner-<kategoria>.webp.
   // Grupy: assets/ui/jedzenie/grupa-<klucz>.webp (pliki dorabia okno 2; do czasu ich powstania kafel ma tło w kolorach marki).
   var KATALOG_GRAFIK = "assets/ui/jedzenie/";
   var GRAFIKI = { naglowek: "naglowek.webp", pustaSekcja: "pusta-sekcja.webp" };
-  function grafikaPaliwa(kategoria) {
-    return TEKSTY[kategoria] ? KATALOG_GRAFIK + "paliwo-" + kategoria + ".webp" : null;
-  }
   // ── BANER DNIA i TYDZIEŃ NA TALERZU (blizna-577) ──
-  // Baner nagłówka: assets/ui/jedzenie/baner-<kategoria>.webp (pliki dorabia okno 2; do czasu ich powstania nagłówek ma tło w kolorach marki).
+  // Baner nagłówka: assets/ui/jedzenie/baner-<kategoria>.webp (zdjęcia jedzenia, blizna-588).
   function banerPaliwa(kategoria) {
     return TEKSTY[kategoria] ? KATALOG_GRAFIK + "baner-" + kategoria + ".webp" : null;
   }
@@ -372,7 +369,7 @@
     KATEGORIE: KATEGORIE, TEKSTY: TEKSTY, MOMENTY: MOMENTY, STOPKA: STOPKA, kategoriaTypu: kategoriaTypu, kategoria: kategoria, paliwo: paliwo,
     PORY: PORY, PORY_DNIA: PORY_DNIA, LIMITY: LIMITY, DRABINA: DRABINA, przepisPasuje: przepisPasuje, uporzadkujPrzepisy: uporzadkujPrzepisy,
     sprawdzFormularz: sprawdzFormularz, zdanieBledu: zdanieBledu, nazwaZdjecia: nazwaZdjecia, zmniejszDoLimitu: zmniejszDoLimitu,
-    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, grafikaPaliwa: grafikaPaliwa, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, GRUPA_MOJE: GRUPA_MOJE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy,
+    KATALOG_GRAFIK: KATALOG_GRAFIK, GRAFIKI: GRAFIKI, GRUPY: GRUPY, GRUPA_INNE: GRUPA_INNE, GRUPA_MOJE: GRUPA_MOJE, grupyPrzepisu: grupyPrzepisu, nazwaGrupy: nazwaGrupy,
     banerPaliwa: banerPaliwa, DNI_TYGODNIA: DNI_TYGODNIA, TYDZIEN_ZDANIE: TYDZIEN_ZDANIE, WIECZOR_PRZED: WIECZOR_PRZED, ZAKUPY: ZAKUPY, BRAK_PLANU_INNY_DZIEN: BRAK_PLANU_INNY_DZIEN, tydzien: tydzien,
     PROG_DLUGI_START_KM: PROG_DLUGI_START_KM, START_TEKSTY: START_TEKSTY, START_ETYKIETY: START_ETYKIETY, tydzienStartowy: tydzienStartowy
   };

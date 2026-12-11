@@ -52,7 +52,7 @@ test('(2) karty i listy: zdjęcie w ramce o stałych proporcjach z grafiką grup
   s.f.przepisyBiblioteka(); s.f.przepisyGrupa('obiady'); h = s.el('przepisy-wyniki').innerHTML; const lista = h.slice(h.indexOf('class="bib-gl"'));
   assert.match(lista, /class="przepis-miniatura zdj-ramka gr-obiady"><img class="zdj-img"/); assert.equal((lista.match(/class="zdj-img"/g) || []).length, 1); assert.equal((lista.match(/class="przepis-miniatura zdj-ramka/g) || []).length, 3);
   assert.match(NUT, /\.pod-zdjecie \{ display:block; aspect-ratio:3\/2;/); assert.match(fs.readFileSync(path.join(K, 'css', 'styl-biegamy.css'), 'utf8'), /\.st-przepis-glowa:has\(\.zdj-img\), \.st-przepis-glowa\.st-oczekuje \{ aspect-ratio: 3 \/ 2; \}/); assert.match(NUT, /\.przepis-miniatura \{ flex:0 0 52px; height:52px;/, 'stałe wymiary: nic nie skacze');
-  assert.match(NUT, /\.zdj-img \{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; \}/);
+  assert.match(NUT, /\.zdj-img \{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; \}/);
   assert.doesNotMatch(h, /kcal/, 'listy dalej bez kcal');
 });
 

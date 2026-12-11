@@ -35,16 +35,16 @@ test('(1) grupy: tagi, pory i słowa; kilka grup naraz; bez dopasowania „inne�
   assert.deepEqual(g({ title: 'Ryzyko', tags: [] }, 'biblioteka'), ['inne'], 'słowo „ryz” nie łapie „ryzyka” (cały wyraz)'); assert.deepEqual(g({ title: 'Ryż z jabłkami', tags: [] }, 'biblioteka').includes('obiady'), true);
 });
 
-test('(4) grafiki: 7 kategorii Paliwa, nagłówek i pusta sekcja istnieją; ścieżki do grup w stałej; tło zastępcze w CSS', () => {
-  for (const k of Object.values(M.KATEGORIE)) { const s = M.grafikaPaliwa(k); assert.ok(s && s.startsWith('assets/ui/jedzenie/paliwo-'), k); assert.ok(fs.existsSync(path.join(K, s)), 'plik istnieje: ' + s); }
-  assert.equal(M.grafikaPaliwa('nieistnieje'), null);
+test('(4) grafiki: nagłówek i pusta sekcja istnieją; ścieżki do grup w stałej; tło zastępcze w CSS', () => {
+  for (const k of Object.values(M.KATEGORIE)) { const s = M.banerPaliwa(k); assert.ok(s && s.startsWith('assets/ui/jedzenie/baner-'), k); assert.ok(fs.existsSync(path.join(K, s)), 'plik istnieje: ' + s); }
+  assert.equal(M.banerPaliwa('nieistnieje'), null);
   for (const f of [M.GRAFIKI.naglowek, M.GRAFIKI.pustaSekcja]) assert.ok(fs.existsSync(path.join(K, M.KATALOG_GRAFIK + f)), f);
   const PLIK = { sniadania: 'sniadania', obiady: 'obiady', kolacje: 'kolacje', przekaski: 'przekaski', przed: 'przed-treningiem', po: 'po-treningu', slodkie: 'slodkie', trenerzy: 'od-trenerow', inne: 'biblioteka', biblioteka: 'biblioteka' };
   for (const g of M.GRUPY.concat([M.GRUPA_INNE, { klucz: 'biblioteka' }])) {
     assert.match(NUT, new RegExp('\\.gr-' + g.klucz + ' \\{ background-image:url\\(assets/ui/jedzenie/grupa-' + PLIK[g.klucz] + '\\.webp\\), linear-gradient'), 'grafika grupy z tłem zastępczym: ' + g.klucz);
     const f = path.join(K, 'assets/ui/jedzenie/grupa-' + PLIK[g.klucz] + '.webp'); assert.ok(fs.existsSync(f) && fs.statSync(f).size < 60000, 'plik grupy < 60 KB: ' + g.klucz);
   }
-  assert.match(NUT, /<img class="bm-hero-grafika" src="assets\/ui\/jedzenie\/naglowek\.webp"/); assert.match(NUT, /class="paliwo-grafika" src="' \+ escapeHtml\(graf\)/);
+  assert.match(NUT, /<img class="bm-hero-grafika" src="assets\/ui\/jedzenie\/naglowek\.webp"/); assert.doesNotMatch(NUT, /paliwo-grafika/);
   assert.match(NUT, /\.przepisy-szkielet \{ min-height: 360px;/);
 });
 

@@ -58,7 +58,7 @@ test('(3) tydzien(): dzień startu ma emblemat start, 1 do 3 dni przed nim przed
   assert.deepEqual(plain(w.dni.map((d) => d.kategoria)), ['brak-planu', 'brak-planu', 'brak-planu', 'przed-startem', 'start', 'brak-planu', 'brak-planu'], 'kategoria dnia bez zmian');
   const dlugi = M.tydzien(D, [{ date: dp(1), type: 'Wybieganie', status: 'planned' }], [dp(3)]); assert.equal(dlugi.dni[1].emblemat, 'przed-startem'); assert.equal(dlugi.dni[1].kategoria, 'dlugi');
   const wtp = M.tydzien(D, [{ date: dp(1), type: 'Start', status: 'planned' }], []); assert.deepEqual(plain(wtp.dni.slice(0, 3).map((d) => d.emblemat)), ['przed-startem', 'start', 'brak-planu']);
-  assert.match(NUT, /M\.grafikaPaliwa\(d\.emblemat \|\| d\.kategoria\)/);
+  assert.match(NUT, /M\.banerPaliwa\(d\.emblemat \|\| d\.kategoria\)/);
 });
 
 function elem(id) { return { id, value: '', innerHTML: '', textContent: '', hidden: false, style: {}, children: [], attrs: {}, dataset: {}, classList: { s: new Set(), add(x) { this.s.add(x); }, remove(x) { this.s.delete(x); }, toggle(x, v) { v ? this.s.add(x) : this.s.delete(x); }, contains(x) { return this.s.has(x); } }, appendChild(c) { this.children.push(c); }, removeAttribute() {}, setAttribute(k, v) { this.attrs[k] = v; }, insertAdjacentHTML(_, h) { this.innerHTML += h; }, querySelectorAll() { return []; } }; }
@@ -130,10 +130,10 @@ test('(6) karta „Tydzień startowy”: nad kartą Paliwa, półmaraton 6 wiers
   const pol = ekranStart({ treningi: [], starty: [plus(3)], cele: [{ date: plus(3), distance_km: 21.1 }] }); pol.f(); const h = pol.el.innerHTML;
   assert.equal(pol.el.style.display, ''); assert.match(h, /Tydzień startowy · 21,1 km/); assert.equal((h.match(/paliwo-wiersz/g) || []).length, 6); assert.match(h, /paliwo-wiersz dzis"><div class="paliwo-moment">3 dni przed</);
   assert.match(h, /Na trasie żel albo coś słodkiego co 30-45 minut/); assert.match(h, /To ogólne wskazówki, nie dieta\./); assert.doesNotMatch(h, /kcal|[—–]/);
-  assert.match(h, /paliwo-grafika" src="assets\/ui\/jedzenie\/paliwo-przed-startem\.webp"/);
+  assert.doesNotMatch(h, /paliwo-grafika|paliwo-przed-startem/, 'karta startowa bez emblematu');
   const krotki = ekranStart({ treningi: [], starty: [plus(2)], cele: [{ date: plus(2), distance_km: 5 }] }); krotki.f(); const k = krotki.el.innerHTML;
   assert.match(k, /Krótki start\. Nie musisz jeść więcej/); assert.doesNotMatch(k, /Do startu 2 dni|Do startu 3 dni|Na trasie/); assert.match(k, /Jutro start\./); assert.match(k, /Tydzień startowy · 5 km/);
-  const dzienStartu = ekranStart({ treningi: [], starty: [dzis], cele: [{ date: dzis, distance_km: 42.2 }] }); dzienStartu.f(); assert.match(dzienStartu.el.innerHTML, /paliwo-wiersz dzis"><div class="paliwo-moment">Dzień startu, rano/); assert.match(dzienStartu.el.innerHTML, /paliwo-start\.webp/);
+  const dzienStartu = ekranStart({ treningi: [], starty: [dzis], cele: [{ date: dzis, distance_km: 42.2 }] }); dzienStartu.f(); assert.match(dzienStartu.el.innerHTML, /paliwo-wiersz dzis"><div class="paliwo-moment">Dzień startu, rano/); assert.doesNotMatch(dzienStartu.el.innerHTML, /paliwo-start\.webp|<img/);
   const nieznany = ekranStart({ treningi: [], starty: [plus(1)], cele: [{ date: plus(1), distance_km: null }] }); nieznany.f(); assert.doesNotMatch(nieznany.el.innerHTML, /Na trasie/); assert.doesNotMatch(nieznany.el.innerHTML, / km</);
   const daleko = ekranStart({ treningi: [], starty: [plus(5)], cele: [{ date: plus(5), distance_km: 42 }] }); daleko.el.style.display = ''; daleko.f(); assert.equal(daleko.el.style.display, 'none'); assert.equal(daleko.el.innerHTML, '');
   const innyDzien = ekranStart({ treningi: [], starty: [plus(1)], cele: [{ date: plus(1), distance_km: 42 }] }, false); innyDzien.el.style.display = ''; innyDzien.f(); assert.equal(innyDzien.el.style.display, 'none');
