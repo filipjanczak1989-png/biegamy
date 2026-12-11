@@ -52,6 +52,8 @@ function jsonResponse(obj: unknown, status = 200): Response {
    jakimkolwiek sprawdzeniem usera. Zastąpione `wymagajUsera` (getUser przez GoTrue)
    na samym wejściu — patrz ../_shared/wymagaj-usera.mjs. */
 
+const WYMOG_JEZYKA = `- JĘZYK: poprawna polszczyzna i zwykłe kuchenne słownictwo (podsmażana, duszona, pieczona, gotowana), bez wymyślnych, rzadkich i zmyślonych słów, bez literówek. Tytuł najwyżej ok. 50 znaków, opis 1–2 krótkie zdania.`;
+
 const SYSTEM_PROMPT = `Jesteś dietetykiem sportowym tworzącym przepisy dla biegaczy. Na podstawie kontekstu wygeneruj JEDEN przepis.
 
 ZASADY:
@@ -67,6 +69,7 @@ ZASADY:
 - "emoji": jedno trafne emoji dania.
 - Oszacuj realistycznie błonnik (fiber_g), cukier (sugar_g) i sól (salt_g) w gramach NA PORCJĘ — na podstawie składników. Sól jako sól kuchenna (NaCl) w gramach, nie sód.
 - To przepis na JEDEN posiłek — realistyczne porcje, NIE sumuj całego dnia.
+${WYMOG_JEZYKA}
 
 ZWRÓĆ WYŁĄCZNIE JSON (bez markdown):
 {"emoji":"🥣","title":"...","description":"...","ingredients":[{"item":"...","amount":"..."}],"steps":["..."],"kcal":520,"protein_g":18,"carbs_g":75,"fat_g":14,"fiber_g":7,"sugar_g":12,"salt_g":0.8,"prep_minutes":10,"tags":["wysokowęglowe","śniadanie"]}`;
@@ -78,6 +81,8 @@ B) NAZWA DANIA (np. "pizza", "chlebek bananowy", "spaghetti carbonara", "naleśn
 C) NONSENS / NIEJADALNE / bełkot → {"ok": false, "reason": "krótko po polsku czemu"}.
 
 Kalorie ELASTYCZNE — autentyczność dania / wykorzystanie składników ważniejsze niż dokładne kcal.
+
+${WYMOG_JEZYKA}
 
 WALIDACJA (KLUCZOWE):
 - Przykłady C: "śmierdzące skarpety, gwoździe" → {"ok": false, "reason": "To nie są jadalne składniki."}; "asdf qwerty" → {"ok": false, "reason": "Nie rozpoznaję ani składników, ani dania."}.

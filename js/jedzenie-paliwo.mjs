@@ -339,6 +339,9 @@
   var GRUPA_INNE = { klucz: "inne", nazwa: "Inne" };
   // „Moje”: ulubione przepisy konta (blizna-579); nie z tagów, widoczna tylko gdy coś jest zapamiętane, grafika grupa-biblioteka.webp
   var GRUPA_MOJE = { klucz: "moje", nazwa: "Moje" };
+  // Danie główne w TYTULE przesądza: pizza, makaron itp. nie jest śniadaniem, nawet gdy tag w bazie mówi „śniadanie” (blizna-599). Samo „drożdżowe” niczego nie przesądza.
+  var DANIA_GLOWNE = ["pizza", "makaron", "pasta", "spaghetti", "lazan", "zapiekan", "burger", "pierog", "zup", "gulasz", "curry", "risotto", "sushi", "kotlet", "bigos", "kluski"];
+  var SNIADANIOWY_TYTUL = ["sniadan", "owsian", "jajeczn", "omlet", "musli", "granol", "jaglank", "szakszuk", "tost", "platki"];
   function bezZnakow(s) { return String(s == null ? "" : s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function poczatkiSlow(s) { return " " + bezZnakow(s).replace(/[^a-z0-9]+/g, " ") + " "; }
   // zrodlo: "reczny" (przepisy_reczne: tytul, skladniki[], pory[]) albo "biblioteka" (recipes: title, ingredients[{item}], tags[]) → tablica kluczy grup
@@ -357,6 +360,13 @@
         || (gr.slowa || []).some(function (w) { return tekst.indexOf(" " + w) >= 0; });
       if (trafia) wynik.push(gr.klucz);
     });
+    var tytulSlow = poczatkiSlow(tytul);
+    var danieGlowne = DANIA_GLOWNE.some(function (w) { return tytulSlow.indexOf(" " + w) >= 0; });
+    var sniadaniowy = SNIADANIOWY_TYTUL.some(function (w) { return tytulSlow.indexOf(" " + w) >= 0; });
+    if (danieGlowne && !sniadaniowy && wynik.indexOf("sniadania") >= 0) {
+      wynik = wynik.filter(function (k) { return k !== "sniadania"; });
+      if (wynik.indexOf("obiady") < 0 && wynik.indexOf("kolacje") < 0) wynik.unshift("obiady");
+    }
     return wynik.length ? wynik : [GRUPA_INNE.klucz];
   }
   function nazwaGrupy(klucz) {
