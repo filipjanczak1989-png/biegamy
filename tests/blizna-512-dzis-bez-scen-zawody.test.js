@@ -61,7 +61,7 @@ test('(5) profil.html: „Masz za sobą zawody?” tylko u siebie i gdy są już
   const b = PROFIL.indexOf('function renderGoals(ath) {'), kodC = PROFIL.slice(b, PROFIL.indexOf('// Otwórz autocomplete modal', b));
   const bieg = (wlasny, race_goals) => {
     const el = { 'goals-list': { innerHTML: '' }, 'add-goal-btn': { style: {} }, 'pb-zawody': { style: { display: 'none' } } };
-    const ctx = { window: { parseRaceGoals: (x) => x || [], icHtml: () => '' }, document: { getElementById: (id) => el[id] || null }, _isOwnProfile: wlasny, escHtml: (x) => String(x), Date, String, Math };
+    const ctx = { window: { parseRaceGoals: (x) => x || [], icHtml: () => '' }, ikHtml: (n) => '<ik ' + n + '>', document: { getElementById: (id) => el[id] || null }, _isOwnProfile: wlasny, escHtml: (x) => String(x), Date, String, Math };
     vm.runInNewContext(kodZ + '\n' + kodC + '\n;globalThis.__r = renderGoals; globalThis.__z = _pbZawody;', ctx);
     ctx.__r({ race_goals }); const po = el['pb-zawody'].style.display; ctx.__z(); return { po, potem: el['pb-zawody'].style.display, lista: el['goals-list'].innerHTML };
   };

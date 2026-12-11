@@ -274,7 +274,7 @@ test('(11b) zakładka Wpisy na profilu w atrapie: strony po 20 po kursorze, ukry
   function profil(wlasny, odpowiedzi, potwierdz = true) {
     const kontener = new El('div'); kontener.id = 'posts-container'; const wolania = [], dymki = [];
     const ctx = { document: { getElementById: (id) => (id === 'posts-container' ? kontener : null), createElement: (t) => new El(t), createTextNode: (t) => new Tekst(t) }, location: { href: '' }, Promise, Array, Math, Number, String, isNaN, Date,
-      _targetId: A, _myId: wlasny ? A : null, _isOwnProfile: wlasny, _feedFilter: 'wpisy', showToast: (t) => dymki.push(t), confirm: () => potwierdz, window: {},
+      _targetId: A, _myId: wlasny ? A : null, _isOwnProfile: wlasny, _feedFilter: 'wpisy', showToast: (t) => dymki.push(t), potwierdz: async () => potwierdz, window: {},
       sb: { rpc: async (n, a) => { wolania.push([n, JSON.parse(JSON.stringify(a || {}))]); const o = odpowiedzi[n]; return typeof o === 'function' ? o(a) : o; } } };
     vm.runInNewContext(kod, ctx);
     return { kontener, wolania, dymki, ctx };

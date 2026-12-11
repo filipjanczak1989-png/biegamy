@@ -26,7 +26,7 @@ function strona(odpowiedz) {
     const lancuch = { select(k) { q.select = k; return lancuch; }, update(o) { q.update = o; return lancuch; }, eq(k, v) { q.filtry.push([k, v]); return lancuch; },
       maybeSingle() { zapytania.push(q); return Promise.resolve().then(() => odpowiedz(q)); }, then(f, g) { zapytania.push(q); return Promise.resolve().then(() => odpowiedz(q)).then(f, g); } };
     return lancuch; } };
-  const ctx = vm.createContext({ document: { getElementById: (id) => el[id] || null }, sb, showToast: (t) => tosty.push(t), console });
+  const ctx = vm.createContext({ document: { getElementById: (id) => el[id] || null }, sb, showToast: (t) => tosty.push(t), console, ikHtml: (n) => '<ik ' + n + '>' });
   vm.runInContext(PROFIL.slice(od, po) + '\nvar _myId = "konto-1"; this.api = { updatePrivacyBtn, wczytajZgodeTras, toggleTrasyPubliczne, stan: () => _trasyPubliczne, bezKonta: () => { _myId = null; } };', ctx);
   return { api: ctx.api, el, zapytania, tosty };
 }

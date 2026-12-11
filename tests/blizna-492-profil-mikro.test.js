@@ -24,7 +24,7 @@ function baza(zapisy, { friendshipsBlad = null, imie = 'Ola K.' } = {}) {
 }
 function strona(zapisy, opcje) {
   const toasty = [], e = { 'ps-friends': { textContent: '2' } };
-  const ctx = vm.createContext({ sb: baza(zapisy, opcje), _myId: 'ja-id', _targetId: 'on-id', _friendStatus: null, renderActionBtns: () => {}, showToast: (t) => toasty.push(t), parseInt,
+  const ctx = vm.createContext({ sb: baza(zapisy, opcje), _myId: 'ja-id', _targetId: 'on-id', _friendStatus: null, renderActionBtns: () => {}, showToast: (t) => toasty.push(t), parseInt, ikHtml: (n) => '<ik ' + n + '>',
     document: { getElementById: (id) => e[id] || null } });
   vm.runInContext(fn('_powiadomRelacje') + '\n' + fn('sendFriendRequest') + '\n' + fn('acceptFriendRequest'), ctx);
   return { ctx, toasty };
@@ -34,10 +34,10 @@ test('(a) loadBadges: bez #badges-section wychodzi cicho (nie rzuca), z sekcją 
   const kod = fn('loadBadges');
   const wiersze = [{ training_type: '__badge__first_log' }, { training_type: '__badge__nieznana' }];
   const sb = { from: () => ({ select: () => ({ like: () => ({ eq: async () => ({ data: wiersze }) }) }) }) };
-  await assert.doesNotReject(vm.runInNewContext(kod + '\nloadBadges();', { sb, _canSeeFull: true, _targetId: 'x', document: { getElementById: () => null }, escHtml: (s) => s }));
-  await assert.doesNotReject(vm.runInNewContext(kod + '\nloadBadges();', { sb, _canSeeFull: true, _targetId: 'x', document: { getElementById: (id) => (id === 'badges-section' ? { style: {} } : null) }, escHtml: (s) => s }), 'jest sekcja, brak listy');
+  await assert.doesNotReject(vm.runInNewContext(kod + '\nloadBadges();', { sb, _canSeeFull: true, _targetId: 'x', document: { getElementById: () => null }, escHtml: (s) => s, ikHtml: (n) => '<ik ' + n + '>' }));
+  await assert.doesNotReject(vm.runInNewContext(kod + '\nloadBadges();', { sb, _canSeeFull: true, _targetId: 'x', document: { getElementById: (id) => (id === 'badges-section' ? { style: {} } : null) }, escHtml: (s) => s, ikHtml: (n) => '<ik ' + n + '>' }), 'jest sekcja, brak listy');
   const sekcja = { style: {} }, lista = { innerHTML: '' };
-  await vm.runInNewContext(kod + '\nloadBadges();', { sb, _canSeeFull: true, _targetId: 'x', document: { getElementById: (id) => (id === 'badges-section' ? sekcja : id === 'badges-list' ? lista : null) }, escHtml: (s) => s });
+  await vm.runInNewContext(kod + '\nloadBadges();', { sb, _canSeeFull: true, _targetId: 'x', document: { getElementById: (id) => (id === 'badges-section' ? sekcja : id === 'badges-list' ? lista : null) }, escHtml: (s) => s, ikHtml: (n) => '<ik ' + n + '>' });
   assert.equal(sekcja.style.display, 'block'); assert.match(lista.innerHTML, /Pierwsza trasa/); assert.match(lista.innerHTML, /nieznana/);
   assert.doesNotMatch(P, /id="badges-section"/, 'sekcji nadal nie ma w HTML (odznaki: odznaki.html)');
 });
@@ -64,7 +64,7 @@ test('(c) akceptacja: update friendships, potem powiadomienie friend_accepted do
   await vm.runInContext('acceptFriendRequest()', ctx); await tyle();
   assert.deepEqual(zapisy.map((x) => x[0] + ':' + x[1]), ['friendships:update', 'notifications:insert']);
   const n = zapisy[1][2]; assert.equal(n.type, 'friend_accepted'); assert.equal(n.athlete_id, 'on-id'); assert.equal(n.message, 'Ola K. zaakceptował(a) Twoje zaproszenie');
-  assert.ok(toasty.includes('Jesteście znajomymi! 🎉'));
+  assert.ok(toasty.includes('Jesteście znajomymi!'));
 });
 
 test('(c) błąd zapisu znajomości: brak powiadomienia; brak imienia: „Ktoś”; błąd powiadomienia nie psuje akcji', async () => {

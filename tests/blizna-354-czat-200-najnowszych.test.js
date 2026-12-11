@@ -47,7 +47,7 @@ const numery = (html) => [...html.matchAll(/wiadomość nr (\d+) /g)].map((m) =>
 
 const FUNKCJE = [
   ['zawodnik.html', '_loadPeerThreadZ', 'msgs-thread', (kod, sb, el) => new Function('sb', 'document', 'window', '_athleteId', 'var _msgPaginationActive = true;\n' + kod + '\nreturn _loadPeerThreadZ;')(sb, { getElementById: (id) => (id === 'msgs-thread' ? el : null) }, { bmBladSieci: () => false }, JA)],
-  ['profil.html', '_pcLoad', 'pc-thread', (kod, sb, el) => new Function('sb', 'document', 'window', '_myId', 'function escHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }\n' + kod + '\nreturn _pcLoad;')(sb, { getElementById: (id) => (id === 'pc-thread' ? el : null) }, { bmBladSieci: () => false, bmStanOffline: () => {} }, JA)],
+  ['profil.html', '_pcLoad', 'pc-thread', (kod, sb, el) => new Function('sb', 'document', 'window', '_myId', 'function escHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }\nfunction ikHtml(n) { return "<ik " + n + ">"; }\n' + kod + '\nreturn _pcLoad;')(sb, { getElementById: (id) => (id === 'pc-thread' ? el : null) }, { bmBladSieci: () => false, bmStanOffline: () => {} }, JA)],
 ];
 function zrodlo(plik, nazwa) {
   const m = czytaj(plik).match(new RegExp('async function ' + nazwa + '\\([^)]*\\)\\s*\\{[\\s\\S]*?\\n\\}\\n'));

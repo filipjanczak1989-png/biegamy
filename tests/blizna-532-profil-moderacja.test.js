@@ -43,7 +43,7 @@ function profil({ wlasny = false, zalogowany = true, odp = {} } = {}) {
   const kontener = new El('div'); const wolania = [], dymki = [];
   const ctx = { document: { getElementById: (id) => (id === 'posts-container' ? kontener : null), createElement: (t) => new El(t), createTextNode: (t) => new Tekst(t) }, location: { href: '' },
     Promise, Array, Math, Number, String, isNaN, Date, encodeURIComponent,
-    _targetId: wlasny ? JA : ONA, _myId: zalogowany ? JA : null, _isOwnProfile: wlasny, _feedFilter: 'wpisy', showToast: (t) => dymki.push(t), confirm: () => true, window: {},
+    _targetId: wlasny ? JA : ONA, _myId: zalogowany ? JA : null, _isOwnProfile: wlasny, _feedFilter: 'wpisy', showToast: (t) => dymki.push(t), potwierdz: async () => true, window: {},
     sb: { rpc: async (n, a) => { wolania.push([n, JSON.parse(JSON.stringify(a || {}))]); const o = odp[n]; return typeof o === 'function' ? o(a) : o; } } };
   vm.runInNewContext(KOD, ctx);
   return { kontener, wolania, dymki, ctx, rpc: (n) => wolania.filter((w) => w[0] === n), karty: () => zKlasa(kontener, 'pb-wpis') };

@@ -60,18 +60,18 @@ test('(3) zakładki „Znajomi” i „Znajdź” są moje: na cudzym profilu ni
 
 test('(4) przyciski jak w S-B4: „+ Dodaj do znajomych” główny, „Obserwuj” wyciszony, wszystkie 44 px, DM Sans 12 px', () => {
   for (const k of ['.btn-friend', '.btn-follow', '.btn-msg']) { const r = css(k); assert.match(r, /min-height:44px;min-width:150px;/, k); assert.match(r, /font:(700|500) 12px\/1 'DM Sans',sans-serif;/, k); assert.doesNotMatch(r, /DM Mono|letter-spacing/, k); }
-  assert.match(css('.btn-friend.add'), /background:var\(--accent\);border-color:var\(--accent\);color:#fff;/, 'główny');
-  assert.match(css('.btn-follow'), /border:1px solid var\(--border\);background:transparent;color:var\(--muted\);/, 'wyciszony');
+  assert.match(css('.btn-friend.add'), /background:var\(--st-akcent\);border-color:var\(--st-akcent\);color:#fff;/, 'główny');
+  assert.match(css('.btn-follow'), /border:1px solid var\(--st-linia\);background:transparent;color:var\(--st-tekst2\);/, 'wyciszony');
   assert.doesNotMatch(css('.btn-follow.following'), /91,140,255|--blue/, 'bez niebieskiego stanu „Obserwujesz”');
   const rysuj = (status, obserwuje, wlasny) => {
     const el = { innerHTML: null };
-    new Function('document', '_isOwnProfile', '_friendStatus', '_isFollowing', funkcja('renderActionBtns') + 'renderActionBtns();')({ getElementById: () => el }, wlasny, status, obserwuje);
+    new Function('document', '_isOwnProfile', '_friendStatus', '_isFollowing', 'function ikHtml(n) { return ""; }\n' + funkcja('renderActionBtns') + 'renderActionBtns();')({ getElementById: () => el }, wlasny, status, obserwuje);
     return el.innerHTML;
   };
   const guziki = (html) => [...html.matchAll(/<button class="([^"]+)"[^>]*>\s*(?:<svg[\s\S]*?<\/svg>)?\s*([^<]*?)\s*<\/button>/g)].map((m) => m[1] + ' | ' + m[2].trim());
   assert.deepEqual(guziki(rysuj(null, false, false)), ['btn-friend add | + Dodaj do znajomych', 'btn-follow | Obserwuj']);
   assert.deepEqual(guziki(rysuj('accepted', true, false)), ['btn-friend friends | ✓ Znajomi', 'btn-follow following | ✓ Obserwujesz', 'btn-msg | Napisz'], 'do rozmowy prowadzi „Napisz”, nie kafel');
-  assert.deepEqual(guziki(rysuj('pending_sent', false, false)), ['btn-friend pending | ⏳ Wysłano zaproszenie', 'btn-follow | Obserwuj']);
+  assert.deepEqual(guziki(rysuj('pending_sent', false, false)), ['btn-friend pending | Wysłano zaproszenie', 'btn-follow | Obserwuj']);
   assert.deepEqual(guziki(rysuj('pending_received', false, false)).slice(0, 2), ['btn-friend add | ✓ Akceptuj zaproszenie', 'btn-friend | ✕ Odrzuć']);
   assert.equal(rysuj(null, false, true), '', 'na własnym profilu przycisków nie ma');
   assert.doesNotMatch(funkcja('renderActionBtns'), /\+ Obserwuj|font-size:10px/);

@@ -19,12 +19,14 @@
 <!-- build: 2026-05-18-coach-picker -->
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css">
+<link rel="stylesheet" href="css/profil.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+html,body{font-variant-numeric:tabular-nums;padding-bottom:90px;min-height:100%;background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
 
 /* ── HERO ── */
 .hero{position:relative;height:260px;overflow:hidden;}
@@ -36,80 +38,80 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 .profile-head{padding:0 20px;margin-top:-40px;position:relative;z-index:2;}   /* blizna-494: awatar zachodzi na okładkę */
 .avatar-row{display:flex;align-items:flex-end;gap:14px;margin-bottom:12px;}
 .avatar-wrap{position:relative;flex-shrink:0;width:88px;height:88px;}
-.avatar{width:88px;height:88px;border-radius:50%;border:3px solid var(--bg);object-fit:cover;background:rgba(var(--accent-rgb),0.2);}
-.avatar-initials{width:88px;height:88px;border-radius:50%;border:3px solid var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;letter-spacing:0.05em;}
-.avatar-edit{position:absolute;bottom:2px;right:2px;background:var(--accent);border:2px solid var(--bg);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;}
+.avatar{width:88px;height:88px;border-radius:50%;border:3px solid var(--st-tlo);object-fit:cover;background:rgba(var(--st-akcent-rgb),0.2);}
+.avatar-initials{width:88px;height:88px;border-radius:50%;border:3px solid var(--st-tlo);background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;letter-spacing:0.05em;}
+.avatar-edit{position:absolute;bottom:2px;right:2px;background:var(--st-akcent);border:2px solid var(--st-tlo);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;}
 .action-btns{flex:1;display:flex;flex-direction:column;gap:7px;align-items:flex-end;padding-bottom:4px;}
 
 /* Friend / Follow buttons */
 .btn-friend{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:700 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid;transition:all 0.15s;white-space:nowrap;}
-.btn-friend.add{background:var(--accent);border-color:var(--accent);color:#fff;}
-.btn-friend.pending{background:rgba(var(--accent-rgb),0.1);border-color:rgba(var(--accent-rgb),0.3);color:var(--accent);}
-.btn-friend.friends{background:rgba(61,184,112,0.12);border-color:rgba(61,184,112,0.35);color:var(--green);}
-.btn-follow{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:500 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.15s;white-space:nowrap;}
-.btn-follow.following{color:var(--fg2);}
-.btn-msg{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:500 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--fg2);transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}
-.btn-msg:hover{border-color:rgba(var(--accent-rgb),0.4);}
+.btn-friend.add{background:var(--st-akcent);border-color:var(--st-akcent);color:#fff;}
+.btn-friend.pending{background:rgba(var(--st-akcent-rgb),0.1);border-color:rgba(var(--st-akcent-rgb),0.3);color:var(--st-akcent);}
+.btn-friend.friends{background:rgba(var(--st-ok-rgb),0.12);border-color:rgba(var(--st-ok-rgb),0.35);color:var(--st-ok);}
+.btn-follow{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:500 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--st-linia);background:transparent;color:var(--st-tekst2);transition:all 0.15s;white-space:nowrap;}
+.btn-follow.following{color:var(--st-tekst2);}
+.btn-msg{border-radius:10px;min-height:44px;min-width:150px;padding:0 14px;font:500 12px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--st-linia);background:transparent;color:var(--st-tekst2);transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}
+.btn-msg:hover{border-color:rgba(var(--st-akcent-rgb),0.4);}
 
 .profile-name{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:0.04em;line-height:1;margin-bottom:4px;}
-.profile-quote{font-size:13px;color:var(--fg3);line-height:1.5;font-style:italic;margin-bottom:10px;}
+.profile-quote{font-size:13px;color:var(--st-tekst3);line-height:1.5;font-style:italic;margin-bottom:10px;}
 
 /* Stats row */
-.profile-stats{display:flex;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
-.ps-item{flex:1;text-align:center;padding:10px 6px;border-right:1px solid var(--border);}
+.profile-stats{display:flex;gap:0;border:1px solid var(--st-linia);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.ps-item{flex:1;text-align:center;padding:10px 6px;border-right:1px solid var(--st-linia);}
 .ps-item:last-child{border-right:none;}
-.ps-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--fg);line-height:1;}
-.ps-lbl{font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-top:2px;white-space:nowrap;}
+.ps-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--st-tekst);line-height:1;}
+.ps-lbl{font-size:12px;font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:var(--st-tekst2);margin-top:2px;white-space:nowrap;}
 .ps-val{font-size:26px;}
 #profile-city{display:none!important;}   /* blizna-494: miasto jest w nagłówku (#pb-miasto); karta miasta cudzego profilu schowana */
 
 /* ── SECTIONS ── */
 .section{padding:0 20px;margin-bottom:20px;}
 .section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.section-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.06em;color:var(--fg);}
-.section-title span{color:var(--accent);}
-.section-add{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:11px;font-family:DM Mono,monospace;padding:4px 10px;cursor:pointer;}
-.section-add:hover{border-color:var(--accent);color:var(--accent);}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.06em;color:var(--st-tekst);}
+.section-title span{color:var(--st-akcent);}
+.section-add{background:none;border:1px solid var(--st-linia);border-radius:8px;color:var(--st-tekst2);font-size:11px;font-family:DM Sans,sans-serif;padding:4px 10px;cursor:pointer;}
+.section-add:hover{border-color:var(--st-akcent);color:var(--st-akcent);}
 
 /* ── FORMA (blizna-539): sekcja nad życiówkami, liczby z funkcji bazy forma_statystyki, słupki z js/karta-km.mjs ── */
 .pf-liczby{display:flex;gap:8px;margin-bottom:14px;}
-.pf-k{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center;}
-.pf-k-v{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:var(--fg);white-space:nowrap;}
-.pf-k-v small{font-family:DM Mono,monospace;font-size:11px;color:var(--muted);margin-left:3px;}
+.pf-k{flex:1;min-width:0;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;padding:10px 4px;text-align:center;}
+.pf-k-v{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:var(--st-tekst);white-space:nowrap;}
+.pf-k-v small{font-family:DM Sans,sans-serif;font-size:11px;color:var(--st-tekst2);margin-left:3px;}
 .pf-k-v.pf-dluga{font-size:20px;line-height:26px;}
-.pf-k-v.pf-brak{font-family:DM Mono,monospace;font-size:12px;line-height:26px;color:var(--muted);}
-.pf-k-e{font-size:11px;font-family:DM Mono,monospace;letter-spacing:0.04em;text-transform:uppercase;color:var(--muted);margin-top:4px;white-space:nowrap;}
-.pf-k-p{font-size:11px;font-family:DM Mono,monospace;color:var(--muted);margin-top:4px;white-space:nowrap;}
-.pf-k-i{font-size:10px;font-family:DM Mono,monospace;color:var(--muted);opacity:0.8;margin-top:2px;white-space:nowrap;}
+.pf-k-v.pf-brak{font-family:DM Sans,sans-serif;font-size:12px;line-height:26px;color:var(--st-tekst2);}
+.pf-k-e{font-size:11px;font-family:DM Sans,sans-serif;letter-spacing:0.04em;text-transform:uppercase;color:var(--st-tekst2);margin-top:4px;white-space:nowrap;}
+.pf-k-p{font-size:11px;font-family:DM Sans,sans-serif;color:var(--st-tekst2);margin-top:4px;white-space:nowrap;}
+.pf-k-i{font-size:10px;font-family:DM Sans,sans-serif;color:var(--st-tekst2);opacity:0.8;margin-top:2px;white-space:nowrap;}
 .pf-wykres{display:flex;align-items:flex-end;gap:2px;height:130px;}
-.pf-zdanie{margin-top:10px;font-size:12px;line-height:1.4;font-family:DM Mono,monospace;color:var(--muted);text-align:center;}
-.pf-blad{border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.pf-blad button{min-height:44px;min-width:44px;padding:0 14px;background:none;border:1px solid var(--border);border-radius:10px;color:var(--fg);font-size:12px;font-family:DM Mono,monospace;cursor:pointer;flex-shrink:0;}
+.pf-zdanie{margin-top:10px;font-size:12px;line-height:1.4;font-family:DM Sans,sans-serif;color:var(--st-tekst2);text-align:center;}
+.pf-blad{border:1px solid var(--st-linia);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--st-tekst2);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.pf-blad button{min-height:44px;min-width:44px;padding:0 14px;background:none;border:1px solid var(--st-linia);border-radius:10px;color:var(--st-tekst);font-size:12px;font-family:DM Sans,sans-serif;cursor:pointer;flex-shrink:0;}
 /* PBs grid */
 .pbs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.pb-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;}
-.pb-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
-.pb-dist{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:4px;}
-.pb-time{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--fg);line-height:1;}
-.pb-empty{color:var(--fg3);font-size:18px;}
-.pb-pace{font-size:10px;color:var(--fg3);font-family:DM Mono,monospace;margin-top:2px;}
+.pb-card{background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;}
+.pb-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--st-akcent),transparent);}
+.pb-dist{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-bottom:4px;}
+.pb-time{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--st-tekst);line-height:1;}
+.pb-empty{color:var(--st-tekst3);font-size:18px;}
+.pb-pace{font-size:10px;color:var(--st-tekst3);font-family:DM Sans,sans-serif;margin-top:2px;}
 
 /* Goals */
-.goal-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
-.goal-date-badge{flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;padding:5px 8px;text-align:center;min-width:42px;}
+.goal-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;margin-bottom:8px;}
+.goal-date-badge{flex-shrink:0;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));border-radius:8px;padding:5px 8px;text-align:center;min-width:42px;}
 .goal-date-day{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1;color:#fff;}
-.goal-date-mon{font-size:8px;font-family:DM Mono,monospace;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.8);}
-.goal-name{font-size:13px;font-weight:500;color:var(--fg);flex:1;}
-.goal-days{font-size:10px;font-family:DM Mono,monospace;color:var(--fg3);}
+.goal-date-mon{font-size:8px;font-family:DM Sans,sans-serif;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.8);}
+.goal-name{font-size:13px;font-weight:500;color:var(--st-tekst);flex:1;}
+.goal-days{font-size:10px;font-family:DM Sans,sans-serif;color:var(--st-tekst3);}
 
 /* Badges */
 .badges-row{display:flex;flex-wrap:wrap;gap:8px;}
-.badge-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg2);}
+.badge-item{background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--st-tekst2);}
 .badge-icon{font-size:16px;}
 
 /* Posts grid */
 .posts-grid{display:flex;flex-direction:column;gap:10px;}
-.post-photo{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;background:#0d0d0d;}
+.post-photo{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;background:var(--st-karta);}
 .post-photo img{width:100%;height:100%;object-fit:cover;transition:transform 0.3s;}
 .post-photo:hover img{transform:scale(1.03);}
 .post-photo-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 50%);opacity:0;transition:opacity 0.2s;}
@@ -117,47 +119,47 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 .post-photo-del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);border:none;border-radius:6px;color:#fff;font-size:10px;padding:3px 7px;cursor:pointer;display:none;}
 .post-photo:hover .post-photo-del{display:block;}
 /* Training card — gif feel: duża grafika + dane na dole */
-.training-card{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#0d0d0d;cursor:pointer;}
-.training-card-img{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#0d0d0d;position:relative;}
+.training-card{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--st-linia);background:var(--st-karta);cursor:pointer;}
+.training-card-img{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:var(--st-karta);position:relative;}
 .training-card-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(7,5,12,0.55) 65%,rgba(7,5,12,0.92) 100%);}
 .training-card-info{position:absolute;bottom:0;left:0;right:0;padding:10px 14px 12px;z-index:2;}
 .training-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
-.training-card-type{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Mono,monospace;background:rgba(0,0,0,0.55);border:1px solid;border-radius:6px;padding:3px 8px;}
-.training-card-date{font-size:10px;font-family:DM Mono,monospace;color:rgba(255,255,255,0.6);}
+.training-card-type{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Sans,sans-serif;background:rgba(0,0,0,0.55);border:1px solid;border-radius:6px;padding:3px 8px;}
+.training-card-date{font-size:10px;font-family:DM Sans,sans-serif;color:rgba(255,255,255,0.6);}
 .training-card-stats{display:flex;align-items:baseline;gap:14px;}
 .training-card-dist{font-family:'Bebas Neue',sans-serif;font-size:32px;line-height:1;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9);}
-.training-card-dist span{font-size:11px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;margin-left:3px;}
+.training-card-dist span{font-size:11px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-left:3px;}
 .training-card-pace{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9);}
-.training-card-pace span{font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Mono,monospace;margin-left:2px;}
+.training-card-pace span{font-size:9px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-left:2px;}
 .training-card-comment{font-size:12px;color:rgba(255,255,255,0.85);font-style:italic;margin-top:6px;font-family:'DM Sans',sans-serif;line-height:1.4;}
-.training-card-noimg{aspect-ratio:auto;padding:14px 16px;background:linear-gradient(160deg,#0f0f12 0%,#16121d 100%);}
+.training-card-noimg{aspect-ratio:auto;padding:14px 16px;background:linear-gradient(160deg,var(--st-karta) 0%,var(--st-karta2) 100%);}
 
-.post-quote{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;}
-.post-quote-text{font-size:15px;line-height:1.7;color:var(--fg);font-style:italic;}
-.post-quote-text::before{content:'"';font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--accent);line-height:0.5;display:block;margin-bottom:8px;}
-.post-quote-del{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--border);border-radius:6px;color:var(--fg3);font-size:10px;padding:2px 7px;cursor:pointer;}
-.post-date{font-size:10px;font-family:DM Mono,monospace;color:var(--muted);margin-top:8px;}
+.post-quote{background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;padding:18px;position:relative;}
+.post-quote-text{font-size:15px;line-height:1.7;color:var(--st-tekst);font-style:italic;}
+.post-quote-text::before{content:'"';font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--st-akcent);line-height:0.5;display:block;margin-bottom:8px;}
+.post-quote-del{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--st-linia);border-radius:6px;color:var(--st-tekst3);font-size:10px;padding:2px 7px;cursor:pointer;}
+.post-date{font-size:10px;font-family:DM Sans,sans-serif;color:var(--st-tekst2);margin-top:8px;}
 
 /* ── ADD POST SHEET ── */
 .sheet-handle{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);margin:12px auto 16px;}
 .sheet-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.04em;margin-bottom:16px;}
-.sheet-title span{color:var(--accent);}
+.sheet-title span{color:var(--st-akcent);}
 .type-tabs{display:flex;gap:8px;margin-bottom:16px;}
-.type-tab{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-size:11px;font-family:DM Mono,monospace;letter-spacing:0.08em;color:var(--fg3);transition:all 0.15s;}
-.type-tab.active{background:rgba(var(--accent-rgb),0.15);border-color:rgba(var(--accent-rgb),0.5);color:var(--accent);}
+.type-tab{flex:1;background:var(--st-karta2);border:1px solid var(--st-linia);border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-size:11px;font-family:DM Sans,sans-serif;letter-spacing:0.08em;color:var(--st-tekst3);transition:all 0.15s;}
+.type-tab.active{background:rgba(var(--st-akcent-rgb),0.15);border-color:rgba(var(--st-akcent-rgb),0.5);color:var(--st-akcent);}
 .field{margin-bottom:14px;}
-.field label{display:block;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:6px;}
-.field textarea,.field input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;}
+.field label{display:block;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-bottom:6px;}
+.field textarea,.field input{width:100%;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst);border-radius:10px;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;}
 .field textarea{min-height:90px;}
-.field textarea:focus,.field input:focus{border-color:rgba(var(--accent-rgb),0.5);}
-.upload-area{border:1px dashed rgba(var(--accent-rgb),0.4);border-radius:12px;padding:24px;text-align:center;cursor:pointer;color:var(--fg3);font-size:13px;transition:border-color 0.15s;}
-.upload-area:hover{border-color:var(--accent);}
+.field textarea:focus,.field input:focus{border-color:rgba(var(--st-akcent-rgb),0.5);}
+.upload-area{border:1px dashed rgba(var(--st-akcent-rgb),0.4);border-radius:12px;padding:24px;text-align:center;cursor:pointer;color:var(--st-tekst3);font-size:13px;transition:border-color 0.15s;}
+.upload-area:hover{border-color:var(--st-akcent);}
 .upload-preview{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:10px;display:none;}
-.sheet-submit{width:100%;background:var(--accent);border:none;color:#fff;border-radius:12px;padding:14px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
-.sheet-cancel{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--fg3);border-radius:12px;padding:12px;font-size:13px;cursor:pointer;margin-top:8px;}
+.sheet-submit{width:100%;background:var(--st-akcent);border:none;color:#fff;border-radius:12px;padding:14px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
+.sheet-cancel{width:100%;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst3);border-radius:12px;padding:12px;font-size:13px;cursor:pointer;margin-top:8px;}
 
 /* Toast */
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(22,18,30,0.97);border:1px solid rgba(255,255,255,0.1);color:var(--fg);border-radius:14px;padding:11px 20px;font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,0.6);z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--st-karta3);border:1px solid var(--st-linia);color:var(--st-tekst);border-radius:14px;padding:11px 20px;font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,0.6);z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
 /* Loader */
@@ -165,7 +167,7 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 /* Empty state */
-.empty{text-align:center;padding:32px 20px;color:var(--fg3);font-size:13px;font-family:DM Mono,monospace;line-height:1.8;}
+.empty{text-align:center;padding:32px 20px;color:var(--st-tekst3);font-size:13px;font-family:DM Sans,sans-serif;line-height:1.8;}
 .empty svg{opacity:0.25;margin-bottom:12px;}
 
 .bottom-pad{height:env(safe-area-inset-bottom,20px);height:calc(env(safe-area-inset-bottom,0px) + 20px);}
@@ -174,46 +176,46 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 .lightbox{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s;}
 .lightbox.open{opacity:1;pointer-events:all;}
 .lightbox img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:8px;}
-.lightbox-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.1);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lightbox-close{position:absolute;top:16px;right:16px;background:var(--st-karta3);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 
 /* ── OKŁADKA (blizna-494, Profil B paczka 1): jedna statyczna scena pory roku z katalogu 491 (js/sceny-katalog.js), bez rotacji; wymiary stałe ── */
 .p-tiles-row{margin:8px 16px 4px;}
 .p-hero-tile{width:100%;border-radius:18px;overflow:hidden;position:relative;}
-.pb-okladka{height:150px;background:linear-gradient(160deg,#0e0d14,#1a1828);}
+.pb-okladka{height:150px;background:linear-gradient(160deg,var(--st-karta),var(--st-karta2));}
 .pb-okladka::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,5,12,0.35) 0%,rgba(7,5,12,0) 40%,rgba(7,5,12,0.9) 100%);pointer-events:none;}
 .pb-scena{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;transition:opacity 0.3s;}
 .pb-zebat{position:absolute;top:8px;right:8px;z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,0.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:22px;line-height:1;cursor:pointer;align-items:center;justify-content:center;}
 
 /* ── SKRÓTY (tylko własny profil): Wyzwania · Czat · Starty ── */
 .p-nav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 20px 14px;}
-.p-nav-tile{background:var(--card);border:1px solid var(--border);border-radius:14px;min-height:52px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:transform var(--dur-fast,0.18s) var(--ease-out,ease),box-shadow var(--dur-fast,0.18s),border-color var(--dur-fast,0.18s);-webkit-tap-highlight-color:transparent;}
-.p-nav-tile:hover{transform:translateY(-2px);border-color:rgba(var(--accent-rgb),0.5);box-shadow:0 8px 22px rgba(0,0,0,0.4),0 0 16px var(--glow-o2,rgba(232,86,30,0.14));}
+.p-nav-tile{background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;min-height:52px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:transform var(--dur-fast,0.18s) var(--ease-out,ease),box-shadow var(--dur-fast,0.18s),border-color var(--dur-fast,0.18s);-webkit-tap-highlight-color:transparent;}
+.p-nav-tile:hover{transform:translateY(-2px);border-color:rgba(var(--st-akcent-rgb),0.5);box-shadow:0 8px 22px rgba(0,0,0,0.4),0 0 16px var(--glow-o2,rgba(var(--st-akcent-rgb),0.14));}
 .p-nav-tile:active{transform:scale(0.97);}
 .p-nav-tile img{width:28px;height:28px;object-fit:contain;}
-.p-nav-tile .lbl{font-size:12px;letter-spacing:0.04em;color:var(--fg);font-weight:700;font-family:'DM Sans',sans-serif;text-align:center;line-height:1.2;}
+.p-nav-tile .lbl{font-size:12px;letter-spacing:0.04em;color:var(--st-tekst);font-weight:700;font-family:'DM Sans',sans-serif;text-align:center;line-height:1.2;}
 
 /* ── NAGŁÓWEK B: awatar + imię + miasto/trener/obserwujący, liczby, przyciski, pasek odznak ── */
 .pb-kto{flex:1;min-width:0;padding-bottom:6px;}
-.pb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:20px;font-size:13px;color:var(--fg2);}
+.pb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:20px;font-size:13px;color:var(--st-tekst2);}
 .pb-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
-.pb-obs{background:none;border:0;padding:0;min-height:20px;color:var(--fg2);font:inherit;cursor:pointer;}
+.pb-obs{background:none;border:0;padding:0;min-height:20px;color:var(--st-tekst2);font:inherit;cursor:pointer;}
 .pb-obs.pb-obs-cudzy{cursor:default;}
 .pb-wlasne,.action-btns{display:flex;flex-direction:row;gap:8px;margin-bottom:12px;}
 .pb-wlasne{display:none;}
-.pb-btn{flex:1;min-width:0;min-height:44px;padding:0 10px;border-radius:14px;font:700 14px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--fg2);position:relative;white-space:nowrap;}
-.pb-btn.g{background:var(--accent);border-color:var(--accent);color:#fff;}
-.pb-btn.z{border-color:rgba(var(--accent-rgb),0.5);color:var(--accent);background:rgba(var(--accent-rgb),0.1);}
-.pb-btn .pb-dot{display:none;position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+.pb-btn{flex:1;min-width:0;min-height:44px;padding:0 10px;border-radius:14px;font:700 14px/1 'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--st-linia);background:transparent;color:var(--st-tekst2);position:relative;white-space:nowrap;}
+.pb-btn.g{background:var(--st-akcent);border-color:var(--st-akcent);color:#fff;}
+.pb-btn.z{border-color:rgba(var(--st-akcent-rgb),0.5);color:var(--st-akcent);background:rgba(var(--st-akcent-rgb),0.1);}
+.pb-btn .pb-dot{display:none;position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--st-akcent);}
 .action-btns .btn-friend,.action-btns .btn-follow,.action-btns .btn-msg{flex:1;min-width:0;border-radius:14px;font-size:14px;line-height:1.15;padding:0 8px;white-space:normal;text-align:center;}
 .action-btns>div{display:flex;flex-direction:row;gap:8px;width:100%;}
 .action-btns:not(:has(*)){display:none;}   /* własny profil: pusty kontener cudzych przycisków nie zajmuje miejsca */
 .pb-odz{margin:0 20px 14px;}
-.pb-et{display:flex;justify-content:space-between;align-items:center;min-height:24px;margin-bottom:6px;font:500 12px/1.3 'DM Mono',monospace;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);}
-.pb-et button{background:none;border:0;min-height:44px;padding:0 0 0 12px;color:var(--accent);font:inherit;letter-spacing:0.04em;cursor:pointer;}
+.pb-et{display:flex;justify-content:space-between;align-items:center;min-height:24px;margin-bottom:6px;font:500 12px/1.3 'DM Sans',sans-serif;letter-spacing:0.14em;text-transform:uppercase;color:var(--st-tekst2);}
+.pb-et button{background:none;border:0;min-height:44px;padding:0 0 0 12px;color:var(--st-akcent);font:inherit;letter-spacing:0.04em;cursor:pointer;}
 .pb-odz-lista{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
 .pb-odz-lista::-webkit-scrollbar{display:none;}
 .pb-o{flex:none;width:56px;text-align:center;}
-.pb-o img{display:block;width:56px;height:56px;object-fit:cover;background:var(--card);}
+.pb-o img{display:block;width:56px;height:56px;object-fit:cover;background:var(--st-karta);}
 .pb-o .bm-odz-wst{margin-top:2px;}
 
 /* ── USTAWIENIA jako osobny ekran (blizna-496): pełna wysokość, nagłówek z ‹, dolne menu schowane na czas ekranu ── */
@@ -221,16 +223,16 @@ html,body{padding-bottom:90px;min-height:100%;background:var(--bg);color:var(--f
 #settings-overlay .add-sheet.pb-ust,body:has(#nav-mount .bottom-nav) #settings-overlay .add-sheet.pb-ust{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0 20px;transform:none;}
 body:has(#nav-mount .bottom-nav) #settings-overlay{bottom:0;}
 body:has(#settings-overlay.open) #nav-mount{display:none;}
-.pb-ust-gora{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:0 -20px 12px;padding:calc(env(safe-area-inset-top,0px) + 4px) 20px 4px 8px;min-height:56px;background:var(--card2);border-bottom:1px solid var(--border);}
-.pb-ust-wstecz{flex:none;width:44px;height:44px;border-radius:50%;background:none;border:0;color:var(--fg);font-size:26px;line-height:1;cursor:pointer;}
-.pb-push{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;margin:0 0 18px;padding:10px 14px;border-radius:14px;border:1px solid var(--accent);background:rgba(var(--accent-rgb),0.1);color:var(--fg);text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.pb-ust-gora{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:0 -20px 12px;padding:calc(env(safe-area-inset-top,0px) + 4px) 20px 4px 8px;min-height:56px;background:var(--st-karta2);border-bottom:1px solid var(--st-linia);}
+.pb-ust-wstecz{flex:none;width:44px;height:44px;border-radius:50%;background:none;border:0;color:var(--st-tekst);font-size:26px;line-height:1;cursor:pointer;}
+.pb-push{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;margin:0 0 18px;padding:10px 14px;border-radius:14px;border:1px solid var(--st-akcent);background:rgba(var(--st-akcent-rgb),0.1);color:var(--st-tekst);text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;}
 .pb-push-t{flex:1;min-width:0;font-size:15px;font-weight:700;}
-.pb-push-t small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--fg2);line-height:1.3;}
-.pb-push-pill{flex:none;min-width:44px;text-align:center;padding:6px 10px;border-radius:10px;font:500 12px/1 'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;background:rgba(255,255,255,0.08);color:var(--fg2);}
-.pb-push.wl{border-color:rgba(61,184,112,0.4);background:rgba(61,184,112,0.08);}
-.pb-push.wl .pb-push-pill{background:rgba(61,184,112,0.18);color:var(--green);}
-.pb-push.zablokowane,.pb-push.niedostepne{border-color:var(--border);background:var(--card);cursor:default;}
-.pb-opis{font-size:12px;color:var(--fg2);line-height:1.5;margin:0 0 8px;padding:0 3px;}
+.pb-push-t small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--st-tekst2);line-height:1.3;}
+.pb-push-pill{flex:none;min-width:44px;text-align:center;padding:6px 10px;border-radius:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:0.06em;text-transform:uppercase;background:var(--st-karta3);color:var(--st-tekst2);}
+.pb-push.wl{border-color:rgba(var(--st-ok-rgb),0.4);background:rgba(var(--st-ok-rgb),0.08);}
+.pb-push.wl .pb-push-pill{background:rgba(var(--st-ok-rgb),0.18);color:var(--st-ok);}
+.pb-push.zablokowane,.pb-push.niedostepne{border-color:var(--st-linia);background:var(--st-karta);cursor:default;}
+.pb-opis{font-size:12px;color:var(--st-tekst2);line-height:1.5;margin:0 0 8px;padding:0 3px;}
 #settings-overlay .section{padding:0;margin:0 0 8px;}
 #settings-overlay .section-hdr{display:none;}
 #settings-overlay .st-label{font-size:12px;}
@@ -242,65 +244,65 @@ body:has(#settings-overlay.open) #nav-mount{display:none;}
 body:has(#nav-mount .bottom-nav) #znajomi-overlay{bottom:0;}
 body:has(#znajomi-overlay.open) #nav-mount{display:none;}
 /* zachęta pod życiówkami i stany puste: krótki tekst + jeden przycisk, bez ramek i ilustracji */
-.pb-zawody,.pb-pusty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0;padding:0 2px;font-size:14px;color:var(--fg2);}
-.pb-zawody button,.pb-pusty button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),0.5);background:rgba(var(--accent-rgb),0.1);color:var(--accent);font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-zawody,.pb-pusty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0;padding:0 2px;font-size:14px;color:var(--st-tekst2);}
+.pb-zawody button,.pb-pusty button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--st-akcent-rgb),0.5);background:rgba(var(--st-akcent-rgb),0.1);color:var(--st-akcent);font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
 /* ── WPISY NA PROFILU (blizna-508): zakładki Treningi / Wpisy, karta wpisu; tekst użytkownika tylko przez textContent, nowe wiersze zachowane (pre-wrap) ── */
-#feed-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
-#feed-tabs button{flex:1;min-height:44px;background:transparent;color:var(--muted);border:none;font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:0 4px;cursor:pointer;}
-#feed-tabs button+button{border-left:1px solid var(--border);}
-#feed-tabs button[aria-pressed=true]{background:rgba(var(--accent-rgb),0.12);color:var(--accent);}
-.pb-wpis{margin:0 0 10px;padding:14px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,0.03);}
-.pb-wpis-tresc{margin:0;color:var(--fg);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;}
-.pb-wpis-stopka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--fg3);font:400 12px/1.3 'DM Sans',sans-serif;}
-.pb-wpis-ukryty{color:var(--accent);font-weight:600;}
-.pb-wpis-foto{margin:10px 0 0;aspect-ratio:4/3;width:100%;border-radius:14px;overflow:hidden;background:var(--card2,rgba(255,255,255,.06));}
+#feed-tabs{display:flex;gap:0;border:1px solid var(--st-linia);border-radius:10px;overflow:hidden;}
+#feed-tabs button{flex:1;min-height:44px;background:transparent;color:var(--st-tekst2);border:none;font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:0 4px;cursor:pointer;}
+#feed-tabs button+button{border-left:1px solid var(--st-linia);}
+#feed-tabs button[aria-pressed=true]{background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);}
+.pb-wpis{margin:0 0 10px;padding:14px;border:1px solid var(--st-linia);border-radius:14px;background:var(--st-karta2);}
+.pb-wpis-tresc{margin:0;color:var(--st-tekst);font:400 15px/1.5 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;}
+.pb-wpis-stopka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--st-tekst3);font:400 12px/1.3 'DM Sans',sans-serif;}
+.pb-wpis-ukryty{color:var(--st-akcent);font-weight:600;}
+.pb-wpis-foto{margin:10px 0 0;aspect-ratio:4/3;width:100%;border-radius:14px;overflow:hidden;background:var(--st-karta2,rgba(255,255,255,.06));}
 .pb-wpis-foto[hidden]{display:none;}
 .pb-wpis-foto-b{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:zoom-in;}
 .pb-wpis-foto img{display:block;width:100%;height:100%;object-fit:cover;}
 .pb-wpis-podglad{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);}
 .pb-wpis-podglad img{max-width:100%;max-height:100%;object-fit:contain;}
 .pb-wpis-podglad-x{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.5);color:#fff;font:400 28px/1 'DM Sans',sans-serif;cursor:pointer;}
-.pb-wpis-kom{min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
-.pb-wpis-usun{min-height:44px;padding:0 12px;border:0;background:none;color:#ff6060;font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
-.pb-wpis-modp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;}
-.pb-wpis-modp p{flex:1 1 100%;margin:0;color:var(--fg2);font:400 14px/1.45 'DM Sans',sans-serif;}
-.pb-wpis-mod-l{display:flex;flex:1 1 100%;flex-direction:column;gap:6px;color:var(--fg3);font:500 12px/1.3 'DM Sans',sans-serif;}
-.pb-wpis-mod-powod{min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:none;color:var(--fg2);font:400 15px/1.4 'DM Sans',sans-serif;}
-.pb-wpisy-wiecej{display:block;width:100%;min-height:48px;margin:4px 0 0;border:1px solid var(--border);border-radius:14px;background:none;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-wpis-kom{min-height:44px;padding:0 12px;border:0;background:none;color:var(--st-akcent);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-wpis-usun{min-height:44px;padding:0 12px;border:0;background:none;color:var(--st-blad);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-wpis-modp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--st-linia);border-radius:12px;}
+.pb-wpis-modp p{flex:1 1 100%;margin:0;color:var(--st-tekst2);font:400 14px/1.45 'DM Sans',sans-serif;}
+.pb-wpis-mod-l{display:flex;flex:1 1 100%;flex-direction:column;gap:6px;color:var(--st-tekst3);font:500 12px/1.3 'DM Sans',sans-serif;}
+.pb-wpis-mod-powod{min-height:44px;padding:0 12px;border:1px solid var(--st-linia);border-radius:10px;background:none;color:var(--st-tekst2);font:400 15px/1.4 'DM Sans',sans-serif;}
+.pb-wpisy-wiecej{display:block;width:100%;min-height:48px;margin:4px 0 0;border:1px solid var(--st-linia);border-radius:14px;background:none;color:var(--st-tekst);font:600 14px 'DM Sans',sans-serif;cursor:pointer;}
 .pb-blokada{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;}
-.pb-blokada button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:none;color:var(--fg);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.pb-blokada button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--st-linia);background:none;color:var(--st-tekst);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 /* ── WYBÓR OKŁADKI (blizna-504) ── */
 .pb-okl-btn{position:absolute;right:8px;bottom:8px;z-index:3;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(0,0,0,0.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);color:#fff;font:600 13px 'DM Sans',sans-serif;cursor:pointer;align-items:center;justify-content:center;}
 #okladka-overlay{align-items:stretch;}
 #okladka-overlay .add-sheet.pb-ust,body:has(#nav-mount .bottom-nav) #okladka-overlay .add-sheet.pb-ust{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0 20px;transform:none;}
 body:has(#nav-mount .bottom-nav) #okladka-overlay{bottom:0;}
 body:has(#okladka-overlay.open) #nav-mount{display:none;}
-.okl-auto{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;min-height:64px;padding:12px 44px 12px 14px;margin-bottom:12px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;color:var(--fg);cursor:pointer;font:500 12px 'DM Sans',sans-serif;}
+.okl-auto{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;min-height:64px;padding:12px 44px 12px 14px;margin-bottom:12px;text-align:left;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:14px;color:var(--st-tekst);cursor:pointer;font:500 12px 'DM Sans',sans-serif;}
 .okl-auto b{font:700 15px 'DM Sans',sans-serif;}
-.okl-auto span{color:var(--muted);}
-.okl-ok{display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px/26px 'DM Sans',sans-serif;text-align:center;font-style:normal;}
-.okl-auto[aria-pressed="true"],.okl-k[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),0.45);}
+.okl-auto span{color:var(--st-tekst2);}
+.okl-ok{display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--st-akcent);color:#fff;font:700 14px/26px 'DM Sans',sans-serif;text-align:center;font-style:normal;}
+.okl-auto[aria-pressed="true"],.okl-k[aria-pressed="true"]{border-color:var(--st-akcent);box-shadow:0 0 0 2px rgba(var(--st-akcent-rgb),0.45);}
 .okl-auto[aria-pressed="true"] .okl-ok,.okl-k[aria-pressed="true"] .okl-ok{display:block;}
-.okl-taby{display:flex;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
-.okl-taby button{flex:1;min-height:44px;background:transparent;border:none;border-left:1px solid var(--border);color:var(--muted);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
+.okl-taby{display:flex;margin-bottom:12px;border:1px solid var(--st-linia);border-radius:10px;overflow:hidden;}
+.okl-taby button{flex:1;min-height:44px;background:transparent;border:none;border-left:1px solid var(--st-linia);color:var(--st-tekst2);font:600 13px 'DM Sans',sans-serif;cursor:pointer;}
 .okl-taby button:first-child{border-left:none;}
-.okl-taby button[aria-selected="true"]{background:rgba(var(--accent-rgb),0.12);color:var(--accent);}
+.okl-taby button[aria-selected="true"]{background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);}
 .okl-siatka{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .okl-siatka[hidden]{display:none;}
-.okl-k{position:relative;display:block;padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#14141a;cursor:pointer;aspect-ratio:480/308;}
+.okl-k{position:relative;display:block;padding:0;border:1px solid var(--st-linia);border-radius:12px;overflow:hidden;background:var(--st-karta2);cursor:pointer;aspect-ratio:480/308;}
 .okl-k img{display:block;width:100%;height:100%;object-fit:cover;}
 .okl-k .okl-ok{right:8px;top:8px;transform:none;}
-.okl-wiersz{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:0 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--fg);font:600 14px 'DM Sans',sans-serif;cursor:pointer;text-align:left;}
+.okl-wiersz{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:0 14px;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;color:var(--st-tekst);font:600 14px 'DM Sans',sans-serif;cursor:pointer;text-align:left;}
 .okl-wiersz span:first-child{flex:1;}
-.okl-wart{font-weight:500;color:var(--muted);}
+.okl-wart{font-weight:500;color:var(--st-tekst2);}
 /* ── PROFIL B paczka 4 (blizna-500): karta treningu ── */
-.pb-k{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background:#14141a;cursor:pointer;}
+.pb-k{position:relative;overflow:hidden;border:1px solid var(--st-linia);border-radius:14px;margin-bottom:12px;background:var(--st-karta2);cursor:pointer;}
 .pb-k-scena{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;}
 .pb-k-tr{position:absolute;left:0;right:0;top:0;height:90px;display:flex;align-items:center;justify-content:center;z-index:1;}
 .pb-k .dn-trasa{display:block;width:76px;height:76px;background:transparent;}
 .pb-k .dn-trasa svg{display:block;width:100%;height:100%;}
-.pb-k .dn-trasa polyline{fill:none;stroke:#ff7a45;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
-.pb-k img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0f0f13;}
+.pb-k .dn-trasa polyline{fill:none;stroke:var(--st-akcent2);stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+.pb-k img.dn-ilu{display:block;flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--st-karta2);}
 .pb-k-tresc{position:relative;z-index:1;padding:10px 14px 12px;}
 .pb-k-wiersz{display:flex;align-items:center;gap:10px;}
 .pb-k-txt{flex:1;min-width:0;}
@@ -310,15 +312,15 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 .pb-k-km small{font:500 12px 'DM Sans',sans-serif;color:rgba(255,255,255,0.6);margin-left:3px;}
 .post-actions{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:5;}
 .post-act-btn{background:rgba(0,0,0,0.6);border:none;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);}
-.post-act-btn:hover{background:var(--accent);}
+.post-act-btn:hover{background:var(--st-akcent);}
 .post-quote{position:relative;}
 /* E3-ii-b: karty drill-down intervals (1:1 z kalendarza @5705-5745) */
-.ds-card { background: #161A20; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-.ds-label { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; font-family: 'DM Mono', monospace; color: rgba(240,237,232,0.38); margin-bottom: 10px; }
-.ds-stat-cell { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px; }
-.ds-stat-label { font-size: 9px; font-family: 'DM Mono', monospace; color: rgba(240,237,232,0.4); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; }
+.ds-card { background: var(--st-karta2); border: 1px solid var(--st-linia); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+.ds-label { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; font-family: 'DM Sans', sans-serif; color: var(--st-tekst3); margin-bottom: 10px; }
+.ds-stat-cell { background: var(--st-karta2); border: 1px solid var(--st-linia); border-radius: 12px; padding: 12px 14px; }
+.ds-stat-label { font-size: 9px; font-family: 'DM Sans', sans-serif; color: var(--st-tekst3); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; }
 .ds-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #fff; line-height: 1; }
-.ds-stat-unit { font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(240,237,232,0.45); margin-left: 3px; }
+.ds-stat-unit { font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--st-tekst3); margin-left: 3px; }
 </style>
 </head>
 <body>
@@ -331,7 +333,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     <!-- blizna-494 (Profil B, paczka 1): okładka = jedna statyczna scena pory roku z katalogu 491 (js/sceny-katalog.js), bez rotacji; ⚙ w rogu (tylko własny profil) -->
     <div class="p-hero-tile pb-okladka">
       <img id="pb-scena" class="pb-scena" alt="" width="714" height="458" sizes="100vw" decoding="async">
-      <button type="button" id="p-tile-settings" class="pb-zebat" aria-label="Ustawienia" onclick="openSettings()" style="display:none;">⚙</button>
+      <button type="button" id="p-tile-settings" class="pb-zebat" aria-label="Ustawienia" onclick="openSettings()" style="display:none;"><span class="ik ik-ustawienia" aria-hidden="true"></span></button>
       <button type="button" id="p-tile-okladka" class="pb-okl-btn" aria-label="Zmień tło okładki" onclick="openOkladka()" style="display:none;">Zmień tło</button>
     </div>
   </div>
@@ -343,7 +345,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     <div class="avatar-wrap">
       <div class="avatar-initials" id="av-initials">?</div>
       <img class="avatar" id="av-img" style="display:none;position:absolute;inset:0;" alt="">
-      <div class="avatar-edit" id="av-edit-btn" style="display:none;" onclick="document.getElementById('av-upload').click()">✎</div>
+      <div class="avatar-edit" id="av-edit-btn" style="display:none;" onclick="document.getElementById('av-upload').click()"><span class="ik ik-edytuj" aria-hidden="true"></span></div>
       <input type="file" id="av-upload" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
     </div>
     <div class="pb-kto">
@@ -469,9 +471,9 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     </div>
 <!-- ZAKŁADKI ekranu Znajomi (blizna-498) -->
 <div id="ptabs" style="padding:0;margin:0 0 14px;">
-  <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
-    <button id="ptab-friends" onclick="switchProfileTab('friends')" style="flex:1;background:transparent;color:var(--muted);border:none;font-family:DM Mono,monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:0 4px;min-height:44px;cursor:pointer;position:relative;">Znajomi<span id="profil-friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--accent);width:6px;height:6px;border-radius:50%;"></span></button>
-    <button id="ptab-find" onclick="switchProfileTab('find')" style="flex:1;background:transparent;color:var(--muted);border:none;border-left:1px solid var(--border);font-family:DM Mono,monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:0 4px;min-height:44px;cursor:pointer;">Znajdź</button>
+  <div style="display:flex;gap:0;border:1px solid var(--st-linia);border-radius:10px;overflow:hidden;">
+    <button id="ptab-friends" onclick="switchProfileTab('friends')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;font-family:DM Sans,sans-serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:0 4px;min-height:44px;cursor:pointer;position:relative;">Znajomi<span id="profil-friends-badge" style="display:none;position:absolute;top:4px;right:4px;background:var(--st-akcent);width:6px;height:6px;border-radius:50%;"></span></button>
+    <button id="ptab-find" onclick="switchProfileTab('find')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:0 4px;min-height:44px;cursor:pointer;">Znajdź</button>
   </div>
 </div>
 
@@ -484,11 +486,11 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 <div id="tab-find" style="display:none;padding:0 20px;">
   <div style="position:relative;margin-bottom:12px;margin-top:4px;">
     <input id="profile-search-inp" type="text" placeholder="Szukaj biegaczy po imieniu..." oninput="profileSearch(this.value)"
-      style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px 11px 40px;border-radius:10px;outline:none;box-sizing:border-box;"
-      onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
-    <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px 11px 40px;border-radius:10px;outline:none;box-sizing:border-box;"
+      onfocus="this.style.borderColor='var(--st-akcent)'" onblur="this.style.borderColor='var(--st-linia)'">
+    <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--st-tekst2)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
   </div>
-  <div id="profile-search-results"><div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;">Wpisz imię żeby szukać</div></div>
+  <div id="profile-search-results"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;">Wpisz imię żeby szukać</div></div>
 </div>
 
     <div style="height:calc(env(safe-area-inset-bottom,0px) + 16px);"></div>
@@ -500,8 +502,8 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
   <div class="add-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-title" id="pb-tytul">Życiówka</div>
-    <label for="pb-input" id="pb-etykieta" style="display:block;font-size:12px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;"></label>
-    <input id="pb-input" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="np. 45:30 albo 1:52:10" style="width:100%;box-sizing:border-box;min-height:48px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0 14px;color:var(--fg);font:600 18px 'DM Sans',sans-serif;">
+    <label for="pb-input" id="pb-etykieta" style="display:block;font-size:12px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;"></label>
+    <input id="pb-input" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="np. 45:30 albo 1:52:10" style="width:100%;box-sizing:border-box;min-height:48px;background:var(--st-tlo);border:1px solid var(--st-linia);border-radius:12px;padding:0 14px;color:var(--st-tekst);font:600 18px 'DM Sans',sans-serif;">
     <div id="pb-blad" hidden style="font-size:12px;color:#f08080;line-height:1.4;margin-top:6px;"></div>
     <button class="sheet-submit" onclick="zapiszPBzArkusza()" style="margin-top:14px;">Zapisz</button>
     <button class="sheet-cancel" id="pb-usun" onclick="usunPBzArkusza()">Usuń wynik</button>
@@ -531,35 +533,35 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
   <div class="section-hdr">
     <div class="section-title">Dane <span>osobiste</span></div>
   </div>
-  <div onclick="editDateOfBirth()" id="dob-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-    <div style="font-size:22px;flex-shrink:0;">🎂</div>
+  <div onclick="editDateOfBirth()" id="dob-card" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--st-akcent)'" onmouseout="this.style.borderColor='var(--st-linia)'">
+    <div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);"><span class="ik ik-tort" aria-hidden="true"></span></div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Data urodzenia</div>
+      <div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Data urodzenia</div>
       <div style="font-size:14px;font-weight:600;" id="dob-value">—</div>
     </div>
-    <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ edytuj</div>
+    <div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;flex-shrink:0;"><span class="ik ik-edytuj" aria-hidden="true"></span> edytuj</div>
   </div>
-  <div id="dob-edytor" style="display:none;margin-top:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;">
-    <label for="dob-input" style="display:block;font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;">Data urodzenia</label>
-    <input id="dob-input" type="date" min="1900-01-01" style="width:100%;box-sizing:border-box;min-height:44px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 12px;color:var(--fg);font:500 15px 'DM Sans',sans-serif;">
+  <div id="dob-edytor" style="display:none;margin-top:8px;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:12px;">
+    <label for="dob-input" style="display:block;font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;">Data urodzenia</label>
+    <input id="dob-input" type="date" min="1900-01-01" style="width:100%;box-sizing:border-box;min-height:44px;background:var(--st-tlo);border:1px solid var(--st-linia);border-radius:10px;padding:0 12px;color:var(--st-tekst);font:500 15px 'DM Sans',sans-serif;">
     <div style="display:flex;gap:8px;margin-top:10px;">
       <button type="button" class="pb-btn g" onclick="saveDateOfBirth()">Zapisz</button>
       <button type="button" class="pb-btn" onclick="clearDateOfBirth()">Usuń datę</button>
       <button type="button" class="pb-btn" onclick="closeDobEditor()">Anuluj</button>
     </div>
   </div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;"><!-- blizna-472: nazwa odznaki jak w katalogu odznak (zawodnik.html, odznaki.html), nie jej kod; zgodność pilnuje test -->Odblokowuje odznakę <strong style="color:var(--accent);" id="dob-odznaka">Urodzinowy run</strong> 🎉</div>
-  <div id="gender-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:12px;">
-    <div style="font-size:22px;flex-shrink:0;">⚥</div>
+  <div style="font-size:10px;color:var(--st-tekst2);margin-top:6px;font-family:DM Sans,sans-serif;"><!-- blizna-472: nazwa odznaki jak w katalogu odznak (zawodnik.html, odznaki.html), nie jej kod; zgodność pilnuje test -->Odblokowuje odznakę <strong style="color:var(--st-akcent);" id="dob-odznaka">Urodzinowy run</strong></div>
+  <div id="gender-card" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:12px;">
+    <div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);"><span class="ik ik-osoba" aria-hidden="true"></span></div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;">Płeć</div>
+      <div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;">Płeć</div>
       <div style="display:flex;gap:6px;">
-        <button onclick="setGender('M')" id="gender-btn-M" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Mężczyzna</button>
-        <button onclick="setGender('K')" id="gender-btn-K" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Kobieta</button>
+        <button onclick="setGender('M')" id="gender-btn-M" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--st-linia);background:transparent;color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Mężczyzna</button>
+        <button onclick="setGender('K')" id="gender-btn-K" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--st-linia);background:transparent;color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;">Kobieta</button>
       </div>
     </div>
   </div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;">Potrzebne do porównania życiówek (% rekordu świata)</div>
+  <div style="font-size:10px;color:var(--st-tekst2);margin-top:6px;font-family:DM Sans,sans-serif;">Potrzebne do porównania życiówek (% rekordu świata)</div>
 </div>
 
       <div id="settings-city"></div>
@@ -571,16 +573,16 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
   <div class="section-hdr">
     <div class="section-title">Tre<span>ner</span></div>
   </div>
-  <div onclick="openCoachPicker()" id="coach-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-    <div id="coach-icon" style="font-size:22px;flex-shrink:0;">🏃</div>
+  <div onclick="openCoachPicker()" id="coach-card" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--st-akcent)'" onmouseout="this.style.borderColor='var(--st-linia)'">
+    <div id="coach-icon" style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);"><span class="ik ik-bieg" aria-hidden="true"></span></div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Twój trener</div>
+      <div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Twój trener</div>
       <div style="font-size:14px;font-weight:600;" id="coach-value">—</div>
     </div>
-    <div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ zmień</div>
+    <div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;flex-shrink:0;"><span class="ik ik-edytuj" aria-hidden="true"></span> zmień</div>
   </div>
-  <div id="coach-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--fg);background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-top:8px;"></div>
-  <div style="font-size:10px;color:var(--muted);margin-top:6px;font-family:DM Mono,monospace;line-height:1.5;">Zmiana trenera nie usuwa Twoich treningów ani celów.</div>
+  <div id="coach-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--st-tekst);background:rgba(var(--st-akcent-rgb),0.06);border:1px solid rgba(var(--st-akcent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-top:8px;"></div>
+  <div style="font-size:10px;color:var(--st-tekst2);margin-top:6px;font-family:DM Sans,sans-serif;line-height:1.5;">Zmiana trenera nie usuwa Twoich treningów ani celów.</div>
 </div>
 
     </div>
@@ -589,17 +591,17 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
       <div id="privacy-opis" class="pb-opis"></div>
     <!-- Prywatność (przeniesione) -->
     <div id="privacy-row" style="display:none;">
-      <button id="privacy-btn" onclick="togglePrivacy()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
+      <button id="privacy-btn" onclick="togglePrivacy()" style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Sans,sans-serif;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
       <!-- HR-toggle: sensowny TYLKO gdy profil publiczny (widoczność sterowana w updatePrivacyBtn) -->
       <div id="hr-privacy-row" style="display:none;">
-        <button id="hr-privacy-btn" onclick="toggleHrPublic()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
-        <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Tętno i strefy — widoczne dla innych na Twoim profilu. Tempo i dystans są publiczne zawsze.</div>
+        <button id="hr-privacy-btn" onclick="toggleHrPublic()" style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Sans,sans-serif;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
+        <div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;line-height:1.5;margin-top:5px;padding:0 3px;">Tętno i strefy — widoczne dla innych na Twoim profilu. Tempo i dystans są publiczne zawsze.</div>
       </div>
       <!-- Zgoda na kształt tras (20261238, blizna-445): domyślnie wyłączona; widać tylko przy profilu publicznym i tylko, gdy baza ma już kolumnę zgody -->
       <div id="trasy-privacy-row" style="display:none;">
-        <button id="trasy-privacy-btn" onclick="toggleTrasyPubliczne()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
-        <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Pokazuj moje trasy na mapie innym. Start i meta są ukryte.</div>
-        <a id="trasy-privacy-link" href="privacy.html" style="display:inline-block;padding:12px 3px;font-size:10px;color:var(--fg2);font-family:DM Mono,monospace;letter-spacing:0.04em;text-decoration:underline;">Polityka prywatności</a>
+        <button id="trasy-privacy-btn" onclick="toggleTrasyPubliczne()" style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:14px;padding:13px 15px;font-size:12px;font-family:DM Sans,sans-serif;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:8px;"></button>
+        <div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;line-height:1.5;margin-top:5px;padding:0 3px;">Pokazuj moje trasy na mapie innym. Start i meta są ukryte.</div>
+        <a id="trasy-privacy-link" href="privacy.html" style="display:inline-block;padding:12px 3px;font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.04em;text-decoration:underline;">Polityka prywatności</a>
       </div>
     </div>
 
@@ -616,14 +618,14 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
       <div class="st-label">Połączenia</div>
       <!-- WATCH 'status' — SSOT (Połączono ✓/Rozłącz ↔ Autoryzuj), wypełniany w checkIntervalsStatus -->
       <div id="icu-status-slot"></div>
-      <button id="icu-sync-btn" onclick="syncIntervals()" style="display:none;width:100%;background:rgba(var(--accent-rgb),0.12);color:var(--accent);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;margin-bottom:10px;">↻ Pobierz zaległe treningi</button>
+      <button id="icu-sync-btn" onclick="syncIntervals()" style="display:none;width:100%;background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:1px solid rgba(var(--st-akcent-rgb),0.3);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;margin-bottom:10px;">↻ Pobierz zaległe treningi</button>
       <div id="icu-connect-form">
         <details class="wc-adv"><summary>Zaawansowane: połącz kluczem API</summary>
           <div class="wc-adv-body">
-            <input id="icu-athlete-id" placeholder="Athlete ID (np. i123456)" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--fg);font-family:DM Mono,monospace;font-size:12px;margin-bottom:8px;">
-            <input id="icu-api-key" type="password" placeholder="Klucz API" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--fg);font-family:DM Mono,monospace;font-size:12px;margin-bottom:8px;">
-            <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:10px;line-height:1.5;">intervals.icu → Settings → Developer Settings.</div>
-            <button id="icu-connect-btn" onclick="connectIntervals()" style="width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Połącz kluczem API</button>
+            <input id="icu-athlete-id" placeholder="Athlete ID (np. i123456)" style="width:100%;box-sizing:border-box;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:11px 13px;color:var(--st-tekst);font-family:DM Sans,sans-serif;font-size:12px;margin-bottom:8px;">
+            <input id="icu-api-key" type="password" placeholder="Klucz API" style="width:100%;box-sizing:border-box;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:11px 13px;color:var(--st-tekst);font-family:DM Sans,sans-serif;font-size:12px;margin-bottom:8px;">
+            <div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-bottom:10px;line-height:1.5;">intervals.icu → Settings → Developer Settings.</div>
+            <button id="icu-connect-btn" onclick="connectIntervals()" style="width:100%;background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Połącz kluczem API</button>
           </div>
         </details>
       </div>
@@ -635,25 +637,25 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     <div class="st-group" id="wyglad-section" style="display:none;">
       <div class="st-label">Wygląd</div>
       <div style="display:flex;gap:8px;">
-        <button class="theme-sw" data-th="default" onclick="pickTheme('default')" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
-          <span style="width:24px;height:24px;border-radius:50%;background:#e8561e;flex-shrink:0;"></span>
-          <span style="font-size:9px;color:var(--fg2);font-family:DM Mono,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pomarańcz</span>
+        <button class="theme-sw" data-th="default" onclick="pickTheme('default')" style="flex:1;min-width:0;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--st-akcent);flex-shrink:0;"></span>
+          <span style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pomarańcz</span>
         </button>
-        <button class="theme-sw" data-th="ocean" onclick="pickTheme('ocean')" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
+        <button class="theme-sw" data-th="ocean" onclick="pickTheme('ocean')" style="flex:1;min-width:0;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
           <span style="width:24px;height:24px;border-radius:50%;background:#1e90e8;flex-shrink:0;"></span>
-          <span style="font-size:9px;color:var(--fg2);font-family:DM Mono,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Ocean</span>
+          <span style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Ocean</span>
         </button>
-        <button class="theme-sw" data-th="forest" onclick="pickTheme('forest')" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
+        <button class="theme-sw" data-th="forest" onclick="pickTheme('forest')" style="flex:1;min-width:0;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
           <span style="width:24px;height:24px;border-radius:50%;background:#2fae5a;flex-shrink:0;"></span>
-          <span style="font-size:9px;color:var(--fg2);font-family:DM Mono,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Las</span>
+          <span style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Las</span>
         </button>
-        <button class="theme-sw" data-th="grape" onclick="pickTheme('grape')" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
+        <button class="theme-sw" data-th="grape" onclick="pickTheme('grape')" style="flex:1;min-width:0;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
           <span style="width:24px;height:24px;border-radius:50%;background:#8a62d8;flex-shrink:0;"></span>
-          <span style="font-size:9px;color:var(--fg2);font-family:DM Mono,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Fiolet</span>
+          <span style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Fiolet</span>
         </button>
-        <button class="theme-sw" data-th="gold" onclick="pickTheme('gold')" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
+        <button class="theme-sw" data-th="gold" onclick="pickTheme('gold')" style="flex:1;min-width:0;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color 0.15s;">
           <span style="width:24px;height:24px;border-radius:50%;background:#d4a017;flex-shrink:0;"></span>
-          <span style="font-size:9px;color:var(--fg2);font-family:DM Mono,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Złoto</span>
+          <span style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Złoto</span>
         </button>
       </div>
       <button type="button" class="okl-wiersz" onclick="openOkladka()"><span>Tło profilu</span><span class="okl-wart" id="okl-wiersz-wart">Automat</span><span aria-hidden="true">›</span></button>
@@ -663,26 +665,26 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     <div class="st-group" id="haslo-section" style="display:none;scroll-margin-top:12px;">
       <div class="st-label">Hasło</div>
       <div style="position:relative;margin-bottom:8px;">
-        <input id="haslo-nowe" type="password" autocomplete="new-password" placeholder="Nowe hasło (min. 8 znaków)" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 64px 11px 13px;color:var(--fg);font-size:13px;">
-        <button type="button" onclick="togglePass('haslo-nowe', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
+        <input id="haslo-nowe" type="password" autocomplete="new-password" placeholder="Nowe hasło (min. 8 znaków)" style="width:100%;box-sizing:border-box;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:11px 64px 11px 13px;color:var(--st-tekst);font-size:13px;">
+        <button type="button" onclick="togglePass('haslo-nowe', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
       </div>
       <div style="position:relative;margin-bottom:10px;">
-        <input id="haslo-powtorz" type="password" autocomplete="new-password" placeholder="Powtórz nowe hasło" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 64px 11px 13px;color:var(--fg);font-size:13px;">
-        <button type="button" onclick="togglePass('haslo-powtorz', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
+        <input id="haslo-powtorz" type="password" autocomplete="new-password" placeholder="Powtórz nowe hasło" style="width:100%;box-sizing:border-box;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:11px 64px 11px 13px;color:var(--st-tekst);font-size:13px;">
+        <button type="button" onclick="togglePass('haslo-powtorz', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;">Pokaż</button>
       </div>
       <div id="haslo-blad" style="display:none;font-size:11px;color:#f08080;line-height:1.5;margin-bottom:8px;padding:0 3px;"></div>
-      <button id="haslo-btn" onclick="changePassword()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;">Zmień hasło</button>
+      <button id="haslo-btn" onclick="changePassword()" style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;">Zmień hasło</button>
     </div>
 
     <!-- RADIO (tylko własny profil) -->
 <div class="section" id="radio-section" style="display:none;">
-  <div onclick="location.href='radio.html'" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-    <div style="font-size:22px;flex-shrink:0;">📻</div>
+  <div onclick="location.href='radio.html'" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--st-akcent)'" onmouseout="this.style.borderColor='var(--st-linia)'">
+    <div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);"><span class="ik ik-radio" aria-hidden="true"></span></div>
     <div style="flex:1;min-width:0;">
-      <div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Radio BiegaMy</div>
-      <div style="font-size:14px;font-weight:600;color:var(--accent);">Muzyka do biegania →</div>
+      <div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Radio BiegaMy</div>
+      <div style="font-size:14px;font-weight:600;color:var(--st-akcent);">Muzyka do biegania →</div>
     </div>
-    <div style="font-size:18px;color:var(--muted);flex-shrink:0;">›</div>
+    <div style="font-size:18px;color:var(--st-tekst2);flex-shrink:0;">›</div>
   </div>
 </div>
 
@@ -690,21 +692,21 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 <!-- Akcja (9.11.2026): krzyżyk „Ukryj” na kaflu akcji chowa go dla konta (akcja_kafel_ukryj, zapis w profilu). Tu wraca. Widać tylko, gdy kafel jest ukryty. -->
     <div class="st-group" id="akcja-ukryta-section" style="display:none;">
       <div class="st-label">Akcja</div>
-      <button id="akcja-pokaz-btn" type="button" onclick="pokazAkcje()" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--fg2);border-radius:12px;padding:12px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:.06em;cursor:pointer;">Pokaż kafel akcji</button>
-      <div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;line-height:1.5;margin-top:5px;padding:0 3px;">Kafel akcji wróci na Dziś. Kilometry liczą się cały czas, także gdy kafel jest ukryty.</div>
+      <button id="akcja-pokaz-btn" type="button" onclick="pokazAkcje()" style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst2);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:.06em;cursor:pointer;">Pokaż kafel akcji</button>
+      <div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;line-height:1.5;margin-top:5px;padding:0 3px;">Kafel akcji wróci na Dziś. Kilometry liczą się cały czas, także gdy kafel jest ukryty.</div>
     </div>
 
     
     <div class="st-group" id="o-aplikacji">
       <div class="st-label">O aplikacji</div>
-      <div class="pb-opis" style="margin:0;">Dane pogodowe w kartach pogody: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">Weather data by Open-Meteo.com</a> (licencja CC BY 4.0).</div>
+      <div class="pb-opis" style="margin:0;">Dane pogodowe w kartach pogody: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:var(--st-akcent);text-decoration:underline;">Weather data by Open-Meteo.com</a> (licencja CC BY 4.0).</div>
     </div>
 
-<div style="border-top:1px solid var(--border);margin:16px 0 12px;"></div>
-    <button onclick="logout()" style="width:100%;background:rgba(255,255,255,0.04);color:var(--fg2);border:1px solid var(--border);border-radius:12px;padding:13px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">→ Wyloguj się</button>
+<div style="border-top:1px solid var(--st-linia);margin:16px 0 12px;"></div>
+    <button onclick="logout()" style="width:100%;background:var(--st-karta2);color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:12px;padding:13px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">→ Wyloguj się</button>
     <div id="danger-zone" style="display:none;margin-top:14px;border:1px solid rgba(224,80,80,0.2);border-radius:14px;padding:12px 14px;">
-      <div class="st-label" style="color:#e05050;opacity:0.8;margin-bottom:8px;">Strefa niebezpieczna</div>
-      <button id="delacc-btn" onclick="openDeleteAccount()" style="width:100%;background:transparent;color:rgba(224,80,80,0.85);border:1px solid rgba(224,80,80,0.3);border-radius:10px;padding:11px;font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Usuń konto…</button>
+      <div class="st-label" style="color:var(--st-blad);opacity:0.8;margin-bottom:8px;">Strefa niebezpieczna</div>
+      <button id="delacc-btn" onclick="openDeleteAccount()" style="width:100%;background:transparent;color:rgba(224,80,80,0.85);border:1px solid rgba(224,80,80,0.3);border-radius:10px;padding:11px;font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Usuń konto…</button>
     </div>
         <div style="height:calc(env(safe-area-inset-bottom,0px) + 16px);"></div>
   </div>
@@ -735,23 +737,23 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 <div class="add-overlay" id="delacc-overlay" onclick="handleDelAccClick(event)">
   <div class="add-sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-title" style="color:#e05050;">Usuń <span>konto</span></div>
-    <div style="font-size:12px;color:var(--fg2);line-height:1.6;margin-bottom:14px;">
-      <strong style="color:#e05050;">Operacja nieodwracalna.</strong><br>
+    <div class="sheet-title" style="color:var(--st-blad);">Usuń <span>konto</span></div>
+    <div style="font-size:12px;color:var(--st-tekst2);line-height:1.6;margin-bottom:14px;">
+      <strong style="color:var(--st-blad);">Operacja nieodwracalna.</strong><br>
       Trwale znikną: treningi, dieta, zdjęcie, cele, dane osobowe i dostęp do konta.<br>
       Twoje wiadomości i komentarze zostaną u odbiorców jako „Usunięty użytkownik".
     </div>
-    <label style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;">Wpisz <strong>USUŃ KONTO</strong></label>
+    <label style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;">Wpisz <strong>USUŃ KONTO</strong></label>
     <input id="delacc-confirm" type="text" autocomplete="off" spellcheck="false" oninput="validateDelAcc()" placeholder="USUŃ KONTO"
-      style="width:100%;margin:6px 0 12px;background:var(--bg);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:11px 12px;font-family:DM Mono,monospace;font-size:13px;outline:none;">
+      style="width:100%;margin:6px 0 12px;background:var(--st-tlo);border:1px solid var(--st-linia);color:var(--st-tekst);border-radius:10px;padding:11px 12px;font-family:DM Sans,sans-serif;font-size:13px;outline:none;">
     <div id="delacc-pass-row" style="display:none;">
-      <label style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;">Hasło</label>
+      <label style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;">Hasło</label>
       <input id="delacc-pass" type="password" autocomplete="current-password" oninput="validateDelAcc()"
-        style="width:100%;margin:6px 0 12px;background:var(--bg);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:11px 12px;font-family:DM Mono,monospace;font-size:13px;outline:none;">
+        style="width:100%;margin:6px 0 12px;background:var(--st-tlo);border:1px solid var(--st-linia);color:var(--st-tekst);border-radius:10px;padding:11px 12px;font-family:DM Sans,sans-serif;font-size:13px;outline:none;">
     </div>
-    <div id="delacc-err" style="display:none;color:#e05050;font-size:11px;font-family:DM Mono,monospace;margin-bottom:8px;"></div>
+    <div id="delacc-err" style="display:none;color:var(--st-blad);font-size:11px;font-family:DM Sans,sans-serif;margin-bottom:8px;"></div>
     <button id="delacc-go" onclick="confirmDeleteAccount()" disabled
-      style="width:100%;background:#e05050;color:#fff;border:none;border-radius:12px;padding:13px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;opacity:0.5;">Usuń trwale</button>
+      style="width:100%;background:var(--st-blad);color:#fff;border:none;border-radius:12px;padding:13px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;opacity:0.5;">Usuń trwale</button>
     <button class="sheet-cancel" onclick="closeDeleteAccount()">Anuluj</button>
     <div style="height:calc(env(safe-area-inset-bottom,0px) + 8px);"></div>
   </div>
@@ -775,15 +777,15 @@ function updatePrivacyBtn(isPublic) {
   var btn = document.getElementById('privacy-btn');
   if (!btn) return;
   if (isPublic) {
-    btn.innerHTML = '🌍 Profil publiczny — kliknij aby ukryć';
-    btn.style.borderColor = 'rgba(61,184,112,0.4)';
-    btn.style.color = 'var(--green)';
-    btn.style.background = 'rgba(61,184,112,0.08)';
+    btn.innerHTML = ikHtml('swiat') + ' Profil publiczny — kliknij aby ukryć';
+    btn.style.borderColor = 'rgba(var(--st-ok-rgb),0.4)';
+    btn.style.color = 'var(--st-ok)';
+    btn.style.background = 'rgba(var(--st-ok-rgb),0.08)';
   } else {
-    btn.innerHTML = '🔒 Profil prywatny — kliknij aby upublicznić';
-    btn.style.borderColor = 'rgba(255,80,80,0.4)';
-    btn.style.color = '#ff6060';
-    btn.style.background = 'rgba(255,80,80,0.08)';
+    btn.innerHTML = ikHtml('klodka') + ' Profil prywatny — kliknij aby upublicznić';
+    btn.style.borderColor = 'rgba(var(--st-blad-rgb),0.4)';
+    btn.style.color = 'var(--st-blad)';
+    btn.style.background = 'rgba(var(--st-blad-rgb),0.08)';
   }
   /* blizna-496: jasny opis skutków obok przełącznika */
   var opis = document.getElementById('privacy-opis');
@@ -801,15 +803,15 @@ function updateTrasyBtn(wlaczone) {
   var btn = document.getElementById('trasy-privacy-btn');
   if (btn) {
     if (wlaczone === true) {
-      btn.innerHTML = '🌍 Trasy na mapie widoczne — kliknij aby ukryć';
-      btn.style.borderColor = 'rgba(61,184,112,0.4)';
-      btn.style.color = 'var(--green)';
-      btn.style.background = 'rgba(61,184,112,0.08)';
+      btn.innerHTML = ikHtml('swiat') + ' Trasy na mapie widoczne — kliknij aby ukryć';
+      btn.style.borderColor = 'rgba(var(--st-ok-rgb),0.4)';
+      btn.style.color = 'var(--st-ok)';
+      btn.style.background = 'rgba(var(--st-ok-rgb),0.08)';
     } else {
-      btn.innerHTML = '🔒 Trasy na mapie ukryte — kliknij aby pokazać';
-      btn.style.borderColor = 'rgba(255,80,80,0.4)';
-      btn.style.color = '#ff6060';
-      btn.style.background = 'rgba(255,80,80,0.08)';
+      btn.innerHTML = ikHtml('klodka') + ' Trasy na mapie ukryte — kliknij aby pokazać';
+      btn.style.borderColor = 'rgba(var(--st-blad-rgb),0.4)';
+      btn.style.color = 'var(--st-blad)';
+      btn.style.background = 'rgba(var(--st-blad-rgb),0.08)';
     }
   }
   var trRow = document.getElementById('trasy-privacy-row');
@@ -847,15 +849,15 @@ function updateHrPrivacyBtn(hrPublic) {
   var btn = document.getElementById('hr-privacy-btn');
   if (!btn) return;
   if (hrPublic) {
-    btn.innerHTML = '🌍 Tętno widoczne — kliknij aby ukryć';
-    btn.style.borderColor = 'rgba(61,184,112,0.4)';
-    btn.style.color = 'var(--green)';
-    btn.style.background = 'rgba(61,184,112,0.08)';
+    btn.innerHTML = ikHtml('swiat') + ' Tętno widoczne — kliknij aby ukryć';
+    btn.style.borderColor = 'rgba(var(--st-ok-rgb),0.4)';
+    btn.style.color = 'var(--st-ok)';
+    btn.style.background = 'rgba(var(--st-ok-rgb),0.08)';
   } else {
-    btn.innerHTML = '🔒 Tętno ukryte — kliknij aby pokazać';
-    btn.style.borderColor = 'rgba(255,80,80,0.4)';
-    btn.style.color = '#ff6060';
-    btn.style.background = 'rgba(255,80,80,0.08)';
+    btn.innerHTML = ikHtml('klodka') + ' Tętno ukryte — kliknij aby pokazać';
+    btn.style.borderColor = 'rgba(var(--st-blad-rgb),0.4)';
+    btn.style.color = 'var(--st-blad)';
+    btn.style.background = 'rgba(var(--st-blad-rgb),0.08)';
   }
 }
 async function togglePrivacy() {
@@ -876,6 +878,8 @@ async function toggleHrPublic() {
 }
 let _myId = null;       // mój athlete ID
 let _targetId = null;   // oglądany profil (może być mój)
+/* ikona z zestawu (css/styl-biegamy.css + css/profil.css) w tekście budowanym w JS; nazwa tylko z naszych stałych */
+function ikHtml(n) { return '<span class="ik ik-' + n + '" aria-hidden="true"></span>'; }
 let _isOwnProfile = false;
 let _myUserId = null;   // auth.uid() — do porównania z target.coach_id
 let _canSeeFull = true; // F5: own ∨ trener-tego-zawodnika → tabela (pełny wiersz); else → widok (osiągi)
@@ -1001,9 +1005,9 @@ function _profilOffline() {
       document.getElementById('profile-name').textContent = privCheck.full_name || 'Biegacz';
       document.getElementById('av-initials').textContent = initials;
       document.querySelector('.profile-head').insertAdjacentHTML('beforeend',
-        '<div style="text-align:center;padding:32px 20px;color:var(--muted);font-size:13px;line-height:1.8;">'+
-        '<div style="font-size:36px;margin-bottom:12px;">🔒</div>'+
-        '<div style="font-weight:600;color:var(--fg2);margin-bottom:6px;">Profil prywatny</div>'+
+        '<div style="text-align:center;padding:32px 20px;color:var(--st-tekst2);font-size:13px;line-height:1.8;">'+
+        '<div style="font-size:36px;margin-bottom:12px;color:var(--st-tekst3);">'+ikHtml('klodka')+'</div>'+
+        '<div style="font-weight:600;color:var(--st-tekst2);margin-bottom:6px;">Profil prywatny</div>'+
         '<div>Ten zawodnik ma prywatny profil.</div></div>'
       );
       ['tab-profile','tab-friends','tab-find'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});
@@ -1115,9 +1119,9 @@ async function initPublicView(id) {
 
   // Treningi ZOSTAJĄ za logowaniem (Faza 2) — placeholder zamiast feedu.
   document.getElementById('posts-container').innerHTML =
-    '<div style="text-align:center;padding:32px 20px;background:var(--card);border:1px solid var(--border);border-radius:12px;">'
-    + '<div style="font-size:32px;margin-bottom:10px;">🔒</div>'
-    + '<div style="font-size:13px;color:var(--fg2);font-weight:600;margin-bottom:14px;line-height:1.6;">'
+    '<div style="text-align:center;padding:32px 20px;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;">'
+    + '<div style="font-size:32px;margin-bottom:10px;color:var(--st-tekst3);">' + ikHtml('klodka') + '</div>'
+    + '<div style="font-size:13px;color:var(--st-tekst2);font-weight:600;margin-bottom:14px;line-height:1.6;">'
     + 'Załóż konto, by zobaczyć treningi ' + escHtml(nazwa) + '</div>'
     + '<a href="index.html" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-block;">Załóż konto</a>'
     + '</div>';
@@ -1156,7 +1160,7 @@ async function loadProfile() {
   {
     const _mi = document.getElementById('pb-miasto'), _tr = document.getElementById('pb-trener');
     const _c = ath && ath.city && String(ath.city).trim();
-    if (_mi) { _mi.textContent = _c ? '📍 ' + _c : ''; _mi.hidden = !_c; }
+    if (_mi) { _mi.innerHTML = _c ? ikHtml('pinezka') + ' ' + escHtml(_c) : ''; _mi.hidden = !_c; }
     const _cv = document.getElementById('coach-value');
     const _trN = _isOwnProfile && ath && ath.coach_id && _cv ? String(_cv.textContent || '').trim() : '';
     if (_tr) { _tr.textContent = _trN ? 'Trener: ' + _trN : ''; _tr.hidden = !_trN; }
@@ -1234,8 +1238,8 @@ function renderPBs(ath) {
     return '<div class="pb-card"' + (canEdit ? ' onclick="editPB(\''+pb.key+'\',\''+pb.dist+'\',\''+( pb.val||'')+'\')" style="cursor:pointer;"' : '') + '>'
       + '<div class="pb-dist">' + pb.dist + '</div>'
       + (pb.val ? '<div class="pb-time">' + escHtml(pb.val) + '</div>'
-                : '<div class="pb-empty">' + (canEdit ? '<span style="font-size:11px;color:var(--accent);">+ Dodaj</span>' : '—') + '</div>')
-      + (canEdit ? '<div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;margin-top:3px;">✎ edytuj</div>' : '')
+                : '<div class="pb-empty">' + (canEdit ? '<span style="font-size:11px;color:var(--st-akcent);">+ Dodaj</span>' : '—') + '</div>')
+      + (canEdit ? '<div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-top:3px;"><span class="ik ik-edytuj" aria-hidden="true"></span> edytuj</div>' : '')
       + '</div>';
   }).join('');
 }
@@ -1297,18 +1301,18 @@ function renderDOB(ath) {
   if (ath?.date_of_birth) {
     const d = new Date(ath.date_of_birth);
     valEl.textContent = d.toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'});
-    valEl.style.color = 'var(--fg)';
+    valEl.style.color = 'var(--st-tekst)';
   } else {
     valEl.textContent = '+ Dodaj datę urodzenia';
-    valEl.style.color = 'var(--accent)';
+    valEl.style.color = 'var(--st-akcent)';
   }
 }
 
 // ── TRENER ───────────────────────────────────────────────────────
 // Lista dostępnych trenerów (hardcoded — przy 3-cim trenerze dopisać tutaj + opcję w modalu)
 const COACHES = {
-  'bd9cbbac-c98d-4ac7-8610-9daf754b2de5': { name: 'Filip Jańczak', icon: '🧡' },
-  '33dfd590-603e-4957-99f1-c9a3ff9a7360': { name: 'Katarzyna Chojnacka', icon: '🤍' }
+  'bd9cbbac-c98d-4ac7-8610-9daf754b2de5': { name: 'Filip Jańczak', icon: 'serce-pelne' },
+  '33dfd590-603e-4957-99f1-c9a3ff9a7360': { name: 'Katarzyna Chojnacka', icon: 'serce' }
 };
 
 function renderCoach(ath) {
@@ -1324,17 +1328,17 @@ function renderCoach(ath) {
   if (ath?.coach_id && COACHES[ath.coach_id]) {
     const c = COACHES[ath.coach_id];
     valEl.textContent = c.name;
-    valEl.style.color = 'var(--fg)';
-    iconEl.textContent = c.icon;
+    valEl.style.color = 'var(--st-tekst)';
+    iconEl.innerHTML = ikHtml(c.icon);
   } else if (ath?.coach_id) {
     // Coach_id istnieje, ale nieznany w hardcoded liście — fallback
     valEl.textContent = 'Trener (nieznany)';
-    valEl.style.color = 'var(--fg)';
-    iconEl.textContent = '🏃';
+    valEl.style.color = 'var(--st-tekst)';
+    iconEl.innerHTML = ikHtml('bieg');
   } else {
     valEl.textContent = '+ Wybierz trenera';
-    valEl.style.color = 'var(--accent)';
-    iconEl.textContent = '🏃';
+    valEl.style.color = 'var(--st-akcent)';
+    iconEl.innerHTML = ikHtml('bieg');
   }
   pokazProsbeOTrenera();
 }
@@ -1359,8 +1363,8 @@ async function pokazProsbeOTrenera() {
     const el = document.getElementById(id);
     if (!el) return;
     el.innerHTML = p
-      ? '<div style="flex:1;min-width:0;">⏳ Prośba do <b>' + escHtml(p.trener) + '</b> · wysłana ' + escHtml(kiedy) + ' — czeka na potwierdzenie trenera</div>'
-        + '<button type="button" onclick="event.stopPropagation();wycofajProsbeOTrenera()" style="flex-shrink:0;min-height:44px;background:none;border:1px solid var(--border);color:var(--fg);border-radius:8px;padding:0 12px;font-family:DM Mono,monospace;font-size:11px;cursor:pointer;">Wycofaj</button>'
+      ? '<div style="flex:1;min-width:0;">' + ikHtml('zegar') + ' Prośba do <b>' + escHtml(p.trener) + '</b> · wysłana ' + escHtml(kiedy) + ' — czeka na potwierdzenie trenera</div>'
+        + '<button type="button" onclick="event.stopPropagation();wycofajProsbeOTrenera()" style="flex-shrink:0;min-height:44px;background:none;border:1px solid var(--st-linia);color:var(--st-tekst);border-radius:8px;padding:0 12px;font-family:DM Sans,sans-serif;font-size:11px;cursor:pointer;">Wycofaj</button>'
       : '';
     el.style.display = p ? 'flex' : 'none';
   });
@@ -1382,20 +1386,20 @@ function renderCity(ath) {
   sec.style.display = '';
 
   const valStr = hasCity ? ath.city : 'Dodaj miasto';
-  const valColor = hasCity ? 'var(--fg)' : 'var(--accent)';
+  const valColor = hasCity ? 'var(--st-tekst)' : 'var(--st-akcent)';
   if (_isOwnProfile) {
     sec.innerHTML =
-      '<div onclick="editCity()" title="Klik by edytować" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor=\'var(--accent)\'" onmouseout="this.style.borderColor=\'var(--border)\'">'
-      + '<div style="font-size:22px;flex-shrink:0;">📍</div>'
-      + '<div style="flex:1;min-width:0;"><div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Miasto</div><div style="font-size:14px;font-weight:600;color:' + valColor + ';">' + escHtml(valStr) + '</div></div>'
-      + '<div style="font-size:9px;color:var(--muted);font-family:DM Mono,monospace;flex-shrink:0;">✎ edytuj</div>'
+      '<div onclick="editCity()" title="Klik by edytować" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'var(--st-linia)\'">'
+      + '<div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);">' + ikHtml('pinezka') + '</div>'
+      + '<div style="flex:1;min-width:0;"><div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Miasto</div><div style="font-size:14px;font-weight:600;color:' + valColor + ';">' + escHtml(valStr) + '</div></div>'
+      + '<div style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;flex-shrink:0;"><span class="ik ik-edytuj" aria-hidden="true"></span> edytuj</div>'
       + '</div>';
   } else {
     // View-only dla obcego profilu (gdy hasCity = true)
     sec.innerHTML =
-      '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;">'
-      + '<div style="font-size:22px;flex-shrink:0;">📍</div>'
-      + '<div style="flex:1;min-width:0;"><div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Miasto</div><div style="font-size:14px;font-weight:600;color:var(--fg);">' + escHtml(valStr) + '</div></div>'
+      '<div style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;">'
+      + '<div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);">' + ikHtml('pinezka') + '</div>'
+      + '<div style="flex:1;min-width:0;"><div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Miasto</div><div style="font-size:14px;font-weight:600;color:var(--st-tekst);">' + escHtml(valStr) + '</div></div>'
       + '</div>';
   }
 }
@@ -1409,15 +1413,15 @@ function openCoachPicker() {
   Object.keys(COACHES).forEach(function(uid){
     const c = COACHES[uid];
     const isCurrent = (uid === currentId);
-    const borderColor = isCurrent ? 'var(--accent)' : 'var(--border)';
-    const bgColor = isCurrent ? 'rgba(var(--accent-rgb),0.08)' : 'var(--card)';
-    const checkMark = isCurrent ? '<div style="font-size:18px;color:var(--accent);flex-shrink:0;">✓</div>' : '';
+    const borderColor = isCurrent ? 'var(--st-akcent)' : 'var(--st-linia)';
+    const bgColor = isCurrent ? 'rgba(var(--st-akcent-rgb),0.08)' : 'var(--st-karta)';
+    const checkMark = isCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;">✓</div>' : '';
     optionsHtml +=
-      '<div onclick="selectCoach(\'' + uid + '\')" style="background:' + bgColor + ';border:1px solid ' + borderColor + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--accent)\'" onmouseout="this.style.borderColor=\'' + borderColor + '\'">' +
+      '<div onclick="selectCoach(\'' + uid + '\')" style="background:' + bgColor + ';border:1px solid ' + borderColor + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'' + borderColor + '\'">' +
         '<div style="font-size:22px;flex-shrink:0;">' + c.icon + '</div>' +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:14px;font-weight:600;color:var(--fg);">' + escHtml(c.name) + '</div>' +
-          '<div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-top:2px;">trener BiegaMy</div>' +
+          '<div style="font-size:14px;font-weight:600;color:var(--st-tekst);">' + escHtml(c.name) + '</div>' +
+          '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-top:2px;">trener BiegaMy</div>' +
         '</div>' +
         checkMark +
       '</div>';
@@ -1425,15 +1429,15 @@ function openCoachPicker() {
 
   // Opcja "bez trenera"
   const noneIsCurrent = !currentId;
-  const noneBorder = noneIsCurrent ? 'var(--accent)' : 'var(--border)';
-  const noneBg = noneIsCurrent ? 'rgba(var(--accent-rgb),0.08)' : 'var(--card)';
-  const noneCheck = noneIsCurrent ? '<div style="font-size:18px;color:var(--accent);flex-shrink:0;">✓</div>' : '';
+  const noneBorder = noneIsCurrent ? 'var(--st-akcent)' : 'var(--st-linia)';
+  const noneBg = noneIsCurrent ? 'rgba(var(--st-akcent-rgb),0.08)' : 'var(--st-karta)';
+  const noneCheck = noneIsCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;">✓</div>' : '';
   optionsHtml +=
-    '<div onclick="selectCoach(null)" style="background:' + noneBg + ';border:1px solid ' + noneBorder + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--accent)\'" onmouseout="this.style.borderColor=\'' + noneBorder + '\'">' +
-      '<div style="font-size:22px;flex-shrink:0;">🏃</div>' +
+    '<div onclick="selectCoach(null)" style="background:' + noneBg + ';border:1px solid ' + noneBorder + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'' + noneBorder + '\'">' +
+      '<div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);">' + ikHtml('bieg') + '</div>' +
       '<div style="flex:1;min-width:0;">' +
-        '<div style="font-size:14px;font-weight:600;color:var(--fg);">Bez trenera</div>' +
-        '<div style="font-size:10px;color:var(--muted);font-family:DM Mono,monospace;margin-top:2px;">biegam samodzielnie</div>' +
+        '<div style="font-size:14px;font-weight:600;color:var(--st-tekst);">Bez trenera</div>' +
+        '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-top:2px;">biegam samodzielnie</div>' +
       '</div>' +
       noneCheck +
     '</div>';
@@ -1444,13 +1448,13 @@ function openCoachPicker() {
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s;';
   overlay.onclick = function(e){ if(e.target === overlay) closeCoachPicker(); };
   overlay.innerHTML =
-    '<div style="background:var(--bg);border-top:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:80vh;overflow-y:auto;padding:20px;">' +
+    '<div style="background:var(--st-tlo);border-top:1px solid var(--st-linia);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:80vh;overflow-y:auto;padding:20px;">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">' +
-        '<div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:0.03em;">Wybierz <span style="color:var(--accent);">trenera</span></div>' +
-        '<button onclick="closeCoachPicker()" style="background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:0 6px;line-height:1;">×</button>' +
+        '<div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:0.03em;">Wybierz <span style="color:var(--st-akcent);">trenera</span></div>' +
+        '<button onclick="closeCoachPicker()" style="background:none;border:none;color:var(--st-tekst2);font-size:24px;cursor:pointer;padding:0 6px;line-height:1;">×</button>' +
       '</div>' +
-      '<div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.5;">Wybrany trener dostanie Twoją prośbę i ją potwierdzi. Treningi i cele zostają niezależnie od trenera.</div>' +
-      '<div id="coach-picker-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--fg);background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-bottom:12px;"></div>' +
+      '<div style="font-size:11px;color:var(--st-tekst2);margin-bottom:14px;line-height:1.5;">Wybrany trener dostanie Twoją prośbę i ją potwierdzi. Treningi i cele zostają niezależnie od trenera.</div>' +
+      '<div id="coach-picker-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--st-tekst);background:rgba(var(--st-akcent-rgb),0.06);border:1px solid rgba(var(--st-akcent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-bottom:12px;"></div>' +
       optionsHtml +
     '</div>';
   document.body.appendChild(overlay);
@@ -1472,7 +1476,7 @@ async function selectCoach(newCoachId) {
   if (!newCoachId) {
     /* „Bez trenera”: wycofanie oczekującej prośby + coach_id = NULL (jedyny zapis trenera wprost, blizna-323).
        Potwierdzenie tylko przy odejściu od trenera — samo wycofanie prośby go nie potrzebuje. */
-    if (currentId && !confirm('Zakończyć współpracę z "' + (COACHES[currentId]?.name || 'obecnym trenerem') + '" i biegać samodzielnie?')) return;
+    if (currentId && !await potwierdz('Zakończyć współpracę z "' + (COACHES[currentId]?.name || 'obecnym trenerem') + '" i biegać samodzielnie?', { tak: 'Zakończ współpracę', niebezpieczne: true })) return;
     const { error: eW } = await sb.rpc('wycofaj_prosbe_o_trenera');
     if (eW) { showToast('Błąd: ' + eW.message); return; }
     const { error } = await sb.from('athletes').update({ coach_id: null }).eq('id', _myId);
@@ -1534,9 +1538,9 @@ function renderGender(ath) {
   if (!bM || !bK) return;
   const g = ath && ath.gender;
   function paint(btn, active) {
-    btn.style.background = active ? 'var(--accent)' : 'transparent';
-    btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
-    btn.style.color = active ? '#fff' : 'var(--fg)';
+    btn.style.background = active ? 'var(--st-akcent)' : 'transparent';
+    btn.style.borderColor = active ? 'var(--st-akcent)' : 'var(--st-linia)';
+    btn.style.color = active ? '#fff' : 'var(--st-tekst)';
     btn.style.fontWeight = active ? '700' : '400';
   }
   paint(bM, g === 'M'); paint(bK, g === 'K');
@@ -1609,17 +1613,17 @@ function renderGoals(ath) {
       ? 'showRaceDetailsById(\'' + g.race_id + '\')'
       : 'openRaceDetails(this.dataset.raceName)';   /* nazwa w data-*, nie w kodzie JS atrybutu (CLAUDE.md: anty-wzorzec JS-in-attr) */
     const ctaLine = linked
-      ? '<div style="font-size:10px;color:#3db870;font-family:DM Mono,monospace;margin-top:2px;display:flex;align-items:center;gap:4px;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>z kalendarza · zobacz uczestników</div>'
-      : '<div style="font-size:10px;color:var(--accent);font-family:DM Mono,monospace;margin-top:2px;">👥 Kto bierze udział?</div>';
+      ? '<div style="font-size:10px;color:var(--st-ok);font-family:DM Sans,sans-serif;margin-top:2px;display:flex;align-items:center;gap:4px;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>z kalendarza · zobacz uczestników</div>'
+      : '<div style="font-size:10px;color:var(--st-akcent);font-family:DM Sans,sans-serif;margin-top:2px;">' + ikHtml('ludzie') + ' Kto bierze udział?</div>';
     const linkBtn = (_isOwnProfile && !linked)
-      ? '<button onclick="event.stopPropagation();openLinkGoalModal('+i+')" title="Powiąż z kalendarzem" style="background:none;border:1px solid rgba(91,140,255,0.35);color:#5b8cff;font-size:10px;padding:3px 6px;border-radius:6px;cursor:pointer;font-family:DM Mono,monospace;">' + window.icHtml('act-link',12) + '</button>'
+      ? '<button onclick="event.stopPropagation();openLinkGoalModal('+i+')" title="Powiąż z kalendarzem" style="background:none;border:1px solid rgba(var(--st-info-rgb),0.35);color:var(--st-info);font-size:10px;padding:3px 6px;border-radius:6px;cursor:pointer;font-family:DM Sans,sans-serif;">' + window.icHtml('act-link',12) + '</button>'
       : '';
-    return '<div class="goal-item" data-race-name="' + escHtml(g.name) + '" onclick="' + clickHandler + '" style="cursor:pointer;" onmouseover="this.style.borderColor=\'rgba(var(--accent-rgb),0.4)\'" onmouseout="this.style.borderColor=\'var(--border)\'">'
+    return '<div class="goal-item" data-race-name="' + escHtml(g.name) + '" onclick="' + clickHandler + '" style="cursor:pointer;" onmouseover="this.style.borderColor=\'rgba(var(--st-akcent-rgb),0.4)\'" onmouseout="this.style.borderColor=\'var(--st-linia)\'">'
       + '<div class="goal-date-badge"><div class="goal-date-day">'+day+'</div><div class="goal-date-mon">'+mon+'</div></div>'
       + '<div class="goal-name">'+escHtml(g.name)+ctaLine+'</div>'
       + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">'
       + '<div class="goal-days">'+(daysLeft > 0 ? 'za '+daysLeft+' dni' : 'dziś!')+'</div>'
-      + (_isOwnProfile ? '<div style="display:flex;gap:4px;">' + linkBtn + '<button onclick="event.stopPropagation();removeGoal('+i+')" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 2px;">×</button></div>' : '')
+      + (_isOwnProfile ? '<div style="display:flex;gap:4px;">' + linkBtn + '<button onclick="event.stopPropagation();removeGoal('+i+')" style="background:none;border:none;color:var(--st-tekst2);font-size:16px;cursor:pointer;padding:0 2px;">×</button></div>' : '')
       + '</div>'
       + '</div>';
   }).join('');
@@ -1669,16 +1673,16 @@ async function loadBadges() {
   if (!badgeSect || !document.getElementById('badges-list')) return;   // blizna-492: sekcji nie ma w HTML (odznaki są w odznaki.html); bez tego wyjątek przy pierwszej odznace __badge__
   badgeSect.style.display = 'block';
   const badgeMap = {
-    '__badge__first_log': { icon: '🏃', label: 'Pierwsza trasa' },
-    '__badge__10_logs':   { icon: '🔟', label: '10 treningów' },
-    '__badge__100km':     { icon: '💯', label: '100 km' },
-    '__badge__marathon':  { icon: '🏅', label: 'Maratończyk' },
-    '__badge__streak_7':  { icon: '🔥', label: 'Tydzień z rzędu' },
+    '__badge__first_log': { icon: 'bieg', label: 'Pierwsza trasa' },
+    '__badge__10_logs':   { icon: 'ok-kolo', label: '10 treningów' },
+    '__badge__100km':     { icon: 'cel', label: '100 km' },
+    '__badge__marathon':  { icon: 'medal', label: 'Maratończyk' },
+    '__badge__streak_7':  { icon: 'ogien', label: 'Tydzień z rzędu' },
   };
   const badgesList = document.getElementById('badges-list');
   badgesList.innerHTML = logs.map(l => {
-    const b = badgeMap[l.training_type] || { icon: '⭐', label: l.training_type.replace('__badge__','') };
-    return `<div class="badge-item"><span class="badge-icon">${b.icon}</span>${escHtml(b.label)}</div>`;
+    const b = badgeMap[l.training_type] || { icon: 'gwiazda', label: l.training_type.replace('__badge__','') };
+    return `<div class="badge-item"><span class="badge-icon">${ikHtml(b.icon)}</span>${escHtml(b.label)}</div>`;
   }).join('');
 }
 
@@ -1835,11 +1839,11 @@ function renderActionBtns() {
   if (_friendStatus === null) {
     friendBtn = `<button class="btn-friend add" onclick="sendFriendRequest()">+ Dodaj do znajomych</button>`;
   } else if (_friendStatus === 'pending_sent') {
-    friendBtn = `<button class="btn-friend pending" onclick="cancelFriendRequest()">⏳ Wysłano zaproszenie</button>`;
+    friendBtn = `<button class="btn-friend pending" onclick="cancelFriendRequest()">${ikHtml('zegar')} Wysłano zaproszenie</button>`;
   } else if (_friendStatus === 'pending_received') {
     friendBtn = `<div style="display:flex;flex-direction:column;gap:4px;">
         <button class="btn-friend add" onclick="acceptFriendRequest()">✓ Akceptuj zaproszenie</button>
-        <button class="btn-friend" style="background:transparent;color:var(--muted);border:1px solid var(--border);font-weight:500;" onclick="rejectFriendRequest()">✕ Odrzuć</button>
+        <button class="btn-friend" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);font-weight:500;" onclick="rejectFriendRequest()">✕ Odrzuć</button>
       </div>`;
   } else if (_friendStatus === 'accepted') {
     friendBtn = `<button class="btn-friend friends" onclick="removeFriend()">✓ Znajomi</button>`;
@@ -1896,12 +1900,12 @@ async function acceptFriendRequest() {
   _friendStatus = 'accepted';
   renderActionBtns();
   document.getElementById('ps-friends').textContent = parseInt(document.getElementById('ps-friends').textContent || 0) + 1;
-  showToast('Jesteście znajomymi! 🎉');
+  showToast('Jesteście znajomymi!');
   _powiadomRelacje(_targetId, 'friend_accepted', ' zaakceptował(a) Twoje zaproszenie');
 }
 
 async function rejectFriendRequest() {
-  if (!confirm('Odrzucić zaproszenie?')) return;
+  if (!await potwierdz('Odrzucić zaproszenie?', { tak: 'Odrzuć', niebezpieczne: true })) return;
   const { error } = await sb.from('friendships').delete()
     .eq('requester_id', _targetId).eq('addressee_id', _myId);
   if (error) { showToast('Błąd: ' + error.message); return; }
@@ -1911,7 +1915,7 @@ async function rejectFriendRequest() {
 }
 
 async function removeFriend() {
-  if (!confirm('Usunąć ze znajomych?')) return;
+  if (!await potwierdz('Usunąć ze znajomych?', { tak: 'Usuń', niebezpieczne: true })) return;
   const { error } = await sb.from('friendships').delete()
     .or(`and(requester_id.eq.${_myId},addressee_id.eq.${_targetId}),and(requester_id.eq.${_targetId},addressee_id.eq.${_myId})`);
   if (error) { showToast('Błąd: ' + error.message); return; }
@@ -2293,7 +2297,7 @@ async function loadWpisy(starsze) {
   } finally { _wpisyWToku = false; }
 }
 async function usunWpis(w) {
-  if (!confirm('Usunąć ten wpis? Nie da się go przywrócić.')) return;
+  if (!await potwierdz('Usunąć ten wpis? Nie da się go przywrócić.', { tak: 'Usuń', niebezpieczne: true })) return;
   try {
     var r = await sb.rpc('wpis_usun', { p_wpis_id: w.id });
     if (r.error) { showToast('Nie udało się usunąć wpisu.'); return; }
@@ -2333,7 +2337,7 @@ function _renderTrainingItem(l, idx) {
   // Bezpiecznik: nigdy nie renderuj wpisów odznak (gdyby przeszły mimo filtra w query)
   if (l && l.training_type && (''+l.training_type).startsWith('__badge__')) return '';
   const type = l.training_type || 'Trening';
-  const col = TRAIN_TYPE_COLORS[type] || 'var(--accent)';
+  const col = TRAIN_TYPE_COLORS[type] || 'var(--st-akcent)';
   const dist = l.distance_km ? parseFloat(l.distance_km).toFixed(1) : '';
   const _logDate = l.logged_at ? new Date(l.logged_at) : null;
   const dateStr = (_logDate && !isNaN(_logDate)) ? _logDate.toLocaleDateString('pl-PL',{day:'numeric',month:'short'}) : '';
@@ -2361,7 +2365,7 @@ function _renderTrainingItem(l, idx) {
     // v6.8 W2 Step 2a: DUAL MODE — legacy https przez safeUrlAttr, PATH przez data-sp
     const _spAttrs = window._spImgSrc(screenImg);
     if (_spAttrs) {
-      html += '<div style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);">'
+      html += '<div style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid var(--st-linia);">'
         +'<img '+_spAttrs+' style="width:100%;height:auto;display:block;max-height:200px;object-fit:cover;" onerror="this.style.display=\'none\'">'
         +'</div>';
     }
@@ -2398,23 +2402,23 @@ function _openTrainingDetail(logId) {
     var _zamknijArkusz = window.bmWarstwa ? window.bmWarstwa.otworz(function(){ ov.remove(); }) : function(){ ov.remove(); };
     ov.onclick = function(e){ if(e.target===ov) _zamknijArkusz(); };
     const sh = document.createElement('div');
-    sh.style.cssText = 'width:100%;max-width:480px;max-height:90vh;background:#0f0d18;border-radius:24px 24px 0 0;overflow-y:auto;padding:0 0 env(safe-area-inset-bottom,24px);';
+    sh.style.cssText = 'width:100%;max-width:480px;max-height:90vh;background:var(--st-karta);border-radius:24px 24px 0 0;overflow-y:auto;padding:0 0 env(safe-area-inset-bottom,24px);';
     const type = l.training_type || 'Trening';
-    const col = TRAIN_TYPE_COLORS[type] || 'var(--accent)';
+    const col = TRAIN_TYPE_COLORS[type] || 'var(--st-akcent)';
     const dist = l.distance_km ? parseFloat(l.distance_km).toFixed(1) : '';
     const d = l.logged_at ? new Date(l.logged_at).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}) : '';
     const urls = (l.attachment_url||'').split(',').filter(function(u){return u && u.trim();});
 
-    let h = '<div style="display:flex;justify-content:flex-end;padding:8px 12px 0;"><button type="button" id="td-zamknij" style="min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:var(--fg);font-family:DM Mono,monospace;font-size:12px;letter-spacing:0.06em;cursor:pointer;">Zamknij</button></div>';
+    let h = '<div style="display:flex;justify-content:flex-end;padding:8px 12px 0;"><button type="button" id="td-zamknij" style="min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:var(--st-karta3);color:var(--st-tekst);font-family:DM Sans,sans-serif;font-size:12px;letter-spacing:0.06em;cursor:pointer;">Zamknij</button></div>';
     h += '<div style="padding:0 20px;">';
     h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
-      +'<span style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Mono,monospace;color:'+col+';border:1px solid '+col+'55;border-radius:6px;padding:3px 8px;">'+escHtml(type)+'</span>'
-      +'<span style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;">'+d+'</span>'
+      +'<span style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Sans,sans-serif;color:'+col+';border:1px solid '+col+'55;border-radius:6px;padding:3px 8px;">'+escHtml(type)+'</span>'
+      +'<span style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;">'+d+'</span>'
       +'</div>';
     if (dist) {
       h += '<div style="display:flex;align-items:baseline;gap:18px;margin:10px 0 14px;">'
-        +'<div style="font-family:Bebas Neue,sans-serif;font-size:48px;line-height:1;">'+dist+'<span style="font-size:14px;color:var(--muted);font-family:DM Mono,monospace;margin-left:4px;">KM</span></div>'
-        +(l.pace?'<div style="font-family:Bebas Neue,sans-serif;font-size:32px;line-height:1;color:var(--accent);">'+escHtml(l.pace)+'<span style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;margin-left:3px;">/KM</span></div>':'')
+        +'<div style="font-family:Bebas Neue,sans-serif;font-size:48px;line-height:1;">'+dist+'<span style="font-size:14px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-left:4px;">KM</span></div>'
+        +(l.pace?'<div style="font-family:Bebas Neue,sans-serif;font-size:32px;line-height:1;color:var(--st-akcent);">'+escHtml(l.pace)+'<span style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-left:3px;">/KM</span></div>':'')
         +'</div>';
     }
     if (urls.length) {
@@ -2427,16 +2431,16 @@ function _openTrainingDetail(logId) {
       h += '</div>';
     }
     if (l.comment) {
-      h += '<div style="background:var(--card2);border-radius:12px;padding:14px;font-size:14px;line-height:1.6;color:var(--fg);font-style:italic;margin-bottom:14px;">"'+escHtml(l.comment)+'"</div>';
+      h += '<div style="background:var(--st-karta2);border-radius:12px;padding:14px;font-size:14px;line-height:1.6;color:var(--st-tekst);font-style:italic;margin-bottom:14px;">"'+escHtml(l.comment)+'"</div>';
     }
     if (_isOwnProfile) {
-      h += '<a href="kalendarz.html?role=athlete" style="display:block;text-align:center;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--fg2);text-decoration:none;border-radius:10px;padding:10px;font-family:DM Mono,monospace;font-size:11px;letter-spacing:0.08em;">Edytuj w kalendarzu →</a>';
+      h += '<a href="kalendarz.html?role=athlete" style="display:block;text-align:center;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst2);text-decoration:none;border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.08em;">Edytuj w kalendarzu →</a>';
     }
     // E3-ii-b: karta wykresów intervals (scaffold 1:1 z kalendarza @5783-5799; renderer w sb.js; EF stripuje HR wg hr_public)
     h += `
       <div id="ds-icu-card" class="ds-card" style="display:none;">
-        <div id="ds-icu-multi" style="display:none;text-align:right;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;"></div>
-        <div id="ds-icu-loading" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);padding:6px 0;">Ładuję szczegóły…</div>
+        <div id="ds-icu-multi" style="display:none;text-align:right;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--st-tekst2);margin-bottom:8px;"></div>
+        <div id="ds-icu-loading" style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--st-tekst2);padding:6px 0;">Ładuję szczegóły…</div>
         <div id="ds-icu-tabs" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
           <button id="ds-icu-tab-pace" onclick="_icuSetMetric('pace')">Tempo</button>
           <button id="ds-icu-tab-hr" onclick="_icuSetMetric('hr')">Tętno</button>
@@ -2449,7 +2453,7 @@ function _openTrainingDetail(logId) {
         <div id="ds-icu-splits" style="display:none;"></div>
         <div id="ds-icu-stats" style="display:none;"></div>
         <div id="ds-icu-hrzones" style="display:none;"></div>
-        <div id="ds-icu-msg" style="display:none;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);padding:6px 0;"></div>
+        <div id="ds-icu-msg" style="display:none;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--st-tekst2);padding:6px 0;"></div>
       </div>`;
     h += '</div>';
     sh.innerHTML = h;
@@ -2639,7 +2643,7 @@ function authorizeIntervals() {
 
 async function disconnectIntervals() {
   if (!_myId) return;
-  if (!confirm('Odłączyć intervals.icu? Zaimportowane treningi pozostaną.')) return;
+  if (!await potwierdz('Odłączyć intervals.icu? Zaimportowane treningi pozostaną.', { tak: 'Odłącz', niebezpieczne: true })) return;
   await sb.from('intervals_credentials').delete().eq('athlete_id', _myId);
   const { error } = await sb.from('athletes').update({
     intervals_athlete_id: null,
@@ -2772,8 +2776,8 @@ function otworzZnajomi(tab) {
     document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
     var btn = document.getElementById('ptab-' + t);
     if (btn) {
-      btn.style.background = t === tab ? 'rgba(var(--accent-rgb),0.12)' : 'transparent';
-      btn.style.color = t === tab ? 'var(--accent)' : 'var(--muted)';
+      btn.style.background = t === tab ? 'rgba(var(--st-akcent-rgb),0.12)' : 'transparent';
+      btn.style.color = t === tab ? 'var(--st-akcent)' : 'var(--st-tekst2)';
     }
   });
   if (tab === 'friends') loadProfileFriends();
@@ -2796,7 +2800,7 @@ async function loadProfileFriends() {
   if (!el) return;
   el.innerHTML = '';
   var load = document.createElement('div');
-  load.style.cssText = 'text-align:center;padding:32px;color:var(--muted);font-size:12px;';
+  load.style.cssText = 'text-align:center;padding:32px;color:var(--st-tekst2);font-size:12px;';
   load.textContent = 'Ładowanie...';
   el.appendChild(load);
 
@@ -2825,8 +2829,8 @@ async function loadProfileFriends() {
   // ── SEKCJA: Zaproszenia do Ciebie (na górze, z badge) ──
   if (pendingIn.length) {
     var inHdr = document.createElement('div');
-    inHdr.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 0 6px;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);font-weight:600;';
-    inHdr.innerHTML = 'Zaproszenia do Ciebie <span style="background:var(--accent);color:#fff;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;">' + pendingIn.length + '</span>';
+    inHdr.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 0 6px;font-family:"DM Sans",sans-serif;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--st-akcent);font-weight:600;';
+    inHdr.innerHTML = 'Zaproszenia do Ciebie <span style="background:var(--st-akcent);color:#fff;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;">' + pendingIn.length + '</span>';
     el.appendChild(inHdr);
 
     var inIds = pendingIn.map(function(r){ return r.requester_id; });
@@ -2838,10 +2842,10 @@ async function loadProfileFriends() {
       var a = inMap[p.requester_id];
       if (!a) return;
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);';
+      row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--st-linia);';
 
       var avWrap = document.createElement('div');
-      avWrap.style.cssText = 'width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
+      avWrap.style.cssText = 'width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
       avWrap.addEventListener('click', function(){ openAthleteProfile(a.id); });
       if (a.avatar_url) {
         var img = document.createElement('img');
@@ -2860,7 +2864,7 @@ async function loadProfileFriends() {
       nm.textContent = a.full_name || 'Biegacz';
       info.appendChild(nm);
       var sub = document.createElement('div');
-      sub.style.cssText = 'font-size:10px;color:var(--muted);margin-top:2px;';
+      sub.style.cssText = 'font-size:10px;color:var(--st-tekst2);margin-top:2px;';
       sub.textContent = 'chce zostać Twoim znajomym';
       info.appendChild(sub);
 
@@ -2868,7 +2872,7 @@ async function loadProfileFriends() {
       actions.style.cssText = 'display:flex;gap:6px;flex-shrink:0;';
 
       var acceptBtn = document.createElement('button');
-      acceptBtn.style.cssText = 'background:var(--accent);border:none;color:#fff;font-size:11px;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;';
+      acceptBtn.style.cssText = 'background:var(--st-akcent);border:none;color:#fff;font-size:11px;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;';
       acceptBtn.textContent = '✓ Akceptuj';
       acceptBtn.addEventListener('click', async function(e){
         e.stopPropagation();
@@ -2888,13 +2892,13 @@ async function loadProfileFriends() {
             created_at: new Date().toISOString()
           });
         } catch(e2) {}
-        showToast('Jesteście znajomymi! 🎉');
+        showToast('Jesteście znajomymi!');
         loadProfileFriends();
       });
       actions.appendChild(acceptBtn);
 
       var rejectBtn = document.createElement('button');
-      rejectBtn.style.cssText = 'background:transparent;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:7px 10px;border-radius:8px;cursor:pointer;';
+      rejectBtn.style.cssText = 'background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:11px;padding:7px 10px;border-radius:8px;cursor:pointer;';
       rejectBtn.textContent = '✕';
       rejectBtn.title = 'Odrzuć';
       rejectBtn.addEventListener('click', async function(e){
@@ -2915,7 +2919,7 @@ async function loadProfileFriends() {
   // ── SEKCJA: Wysłane przez Ciebie ──
   if (pendingOut.length) {
     var outHdr = document.createElement('div');
-    outHdr.style.cssText = 'padding:14px 0 6px;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);';
+    outHdr.style.cssText = 'padding:14px 0 6px;font-family:"DM Sans",sans-serif;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--st-tekst2);';
     outHdr.textContent = 'Wysłane (' + pendingOut.length + ')';
     el.appendChild(outHdr);
 
@@ -2928,10 +2932,10 @@ async function loadProfileFriends() {
       var a = outMap[p.addressee_id];
       if (!a) return;
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);opacity:0.85;';
+      row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--st-linia);opacity:0.85;';
 
       var avWrap = document.createElement('div');
-      avWrap.style.cssText = 'width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
+      avWrap.style.cssText = 'width:40px;height:40px;border-radius:50%;background:var(--st-karta3);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
       avWrap.addEventListener('click', function(){ openAthleteProfile(a.id); });
       if (a.avatar_url) {
         var img = document.createElement('img');
@@ -2950,12 +2954,12 @@ async function loadProfileFriends() {
       nm.textContent = a.full_name || 'Biegacz';
       info.appendChild(nm);
       var sub = document.createElement('div');
-      sub.style.cssText = 'font-size:10px;color:var(--muted);margin-top:2px;';
-      sub.textContent = '⏳ czeka na akceptację';
+      sub.style.cssText = 'font-size:10px;color:var(--st-tekst2);margin-top:2px;';
+      sub.innerHTML = ikHtml('zegar') + ' czeka na akceptację';
       info.appendChild(sub);
 
       var cancelBtn = document.createElement('button');
-      cancelBtn.style.cssText = 'background:transparent;border:1px solid var(--border);color:var(--muted);font-size:10px;padding:6px 10px;border-radius:7px;cursor:pointer;flex-shrink:0;';
+      cancelBtn.style.cssText = 'background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:10px;padding:6px 10px;border-radius:7px;cursor:pointer;flex-shrink:0;';
       cancelBtn.textContent = 'Anuluj';
       cancelBtn.addEventListener('click', async function(e){
         e.stopPropagation();
@@ -2974,12 +2978,12 @@ async function loadProfileFriends() {
   // ── SEKCJA: Znajomi (zaakceptowani) ──
   if (rows.length) {
     var hdr = document.createElement('div');
-    hdr.style.cssText = 'padding:' + ((pendingIn.length || pendingOut.length) ? '14px' : '4px') + ' 0 6px;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);';
+    hdr.style.cssText = 'padding:' + ((pendingIn.length || pendingOut.length) ? '14px' : '4px') + ' 0 6px;font-family:"DM Sans",sans-serif;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--st-tekst2);';
     hdr.textContent = 'Znajomi (' + rows.length + ')';
     el.appendChild(hdr);
   } else if (!pendingIn.length && !pendingOut.length) {
     var empty = document.createElement('div');
-    empty.style.cssText = 'text-align:center;padding:40px 16px;color:var(--muted);font-size:13px;';
+    empty.style.cssText = 'text-align:center;padding:40px 16px;color:var(--st-tekst2);font-size:13px;';
     empty.textContent = 'Brak znajomych';
     el.appendChild(empty);
     return;
@@ -3004,10 +3008,10 @@ async function loadProfileFriends() {
 
   (athRes.data||[]).forEach(function(a) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);';
+    row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--st-linia);';
 
     var avWrap = document.createElement('div');
-    avWrap.style.cssText = 'width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
+    avWrap.style.cssText = 'width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
     avWrap.addEventListener('click', function(){ openAthleteProfile(a.id); });
     if (a.avatar_url) {
       var img = document.createElement('img');
@@ -3025,17 +3029,17 @@ async function loadProfileFriends() {
     nm.style.cssText = 'font-size:13px;font-weight:600;';
     nm.textContent = a.full_name || 'Biegacz';
     info.appendChild(nm);
-    if (a.goal) { var g = document.createElement('div'); g.style.cssText='font-size:10px;color:var(--muted);margin-top:2px;'; g.textContent=a.goal; info.appendChild(g); }
+    if (a.goal) { var g = document.createElement('div'); g.style.cssText='font-size:10px;color:var(--st-tekst2);margin-top:2px;'; g.textContent=a.goal; info.appendChild(g); }
 
     var fs = myStatuses[a.id];
     var actionEl = document.createElement('div');
     actionEl.style.cssText = 'flex-shrink:0;';
     if (a.id !== _myId && _myId) {   // blizna-492: było `!a.id === _myId` (zawsze fałsz), więc „+ Znajomy” nigdy się nie pokazywał
-      if (fs === 'accepted') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--green);padding:5px 8px;">✓ Znajomi</span>'; }
-      else if (fs === 'pending_sent') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--accent);">⏳</span>'; }
+      if (fs === 'accepted') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--st-ok);padding:5px 8px;">✓ Znajomi</span>'; }
+      else if (fs === 'pending_sent') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--st-akcent);">' + ikHtml('zegar') + '</span>'; }
       else {
         var btn = document.createElement('button');
-        btn.style.cssText = 'background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);font-size:10px;padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;';
+        btn.style.cssText = 'background:rgba(var(--st-akcent-rgb),0.12);border:1px solid rgba(var(--st-akcent-rgb),0.35);color:var(--st-akcent);font-size:10px;padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;';
         btn.textContent = '+ Znajomy';
         btn.addEventListener('click', function(e){ e.stopPropagation(); quickAddFriend(a.id, btn); });
         actionEl.appendChild(btn);
@@ -3052,10 +3056,10 @@ function profileSearch(q) {
   clearTimeout(_searchTimer);
   var el = document.getElementById('profile-search-results');
   if (!q || q.length < 2) {
-    el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:12px;">Wpisz imię żeby szukać</div>';
+    el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;">Wpisz imię żeby szukać</div>';
     return;
   }
-  el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:12px;">Szukam...</div>';
+  el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--st-tekst2);font-size:12px;">Szukam...</div>';
   _searchTimer = setTimeout(function(){ _doProfileSearch(q); }, 350);
 }
 
@@ -3069,7 +3073,7 @@ async function _doProfileSearch(q) {
 
   if (!results.length) {
     var empty = document.createElement('div');
-    empty.style.cssText = 'text-align:center;padding:24px;color:var(--muted);font-size:12px;';
+    empty.style.cssText = 'text-align:center;padding:24px;color:var(--st-tekst2);font-size:12px;';
     empty.textContent = 'Brak wyników';
     el.appendChild(empty);
     return;
@@ -3092,10 +3096,10 @@ async function _doProfileSearch(q) {
 
   results.forEach(function(a) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);';
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--st-linia);';
 
     var avWrap = document.createElement('div');
-    avWrap.style.cssText = 'width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
+    avWrap.style.cssText = 'width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;cursor:pointer;overflow:hidden;';
     avWrap.addEventListener('click', function(){ openAthleteProfile(a.id); });
     if (a.avatar_url) {
       var img = document.createElement('img'); img.src=a.avatar_url; img.style.cssText='width:100%;height:100%;object-fit:cover;'; img.onerror=function(){this.style.opacity=0;}; avWrap.appendChild(img);
@@ -3107,18 +3111,18 @@ async function _doProfileSearch(q) {
     info.style.cssText = 'flex:1;min-width:0;cursor:pointer;';
     info.addEventListener('click', function(){ openAthleteProfile(a.id); });
     var nm = document.createElement('div'); nm.style.cssText='font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'; nm.textContent=a.full_name||'Biegacz'; info.appendChild(nm);
-    if (a.goal) { var g=document.createElement('div'); g.style.cssText='font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'; g.textContent=a.goal; info.appendChild(g); }
+    if (a.goal) { var g=document.createElement('div'); g.style.cssText='font-size:10px;color:var(--st-tekst2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'; g.textContent=a.goal; info.appendChild(g); }
 
     var btns = document.createElement('div');
     btns.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;';
     var fs = myStatuses[a.id]; var isF = followSet.has(a.id);
     if (_myId) {
       var fb = document.createElement('button');
-      if (fs==='accepted') { fb.style.cssText='font-size:9px;color:var(--green);padding:4px 8px;background:none;border:none;'; fb.textContent='✓ Znajomi'; }
-      else if (fs==='pending_sent') { fb.style.cssText='font-size:9px;color:var(--accent);background:none;border:none;'; fb.textContent='⏳ Wysłano'; }
-      else { fb.style.cssText='background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;'; fb.textContent='+ Znajomy'; fb.addEventListener('click',function(){quickAddFriend(a.id,fb);}); }
+      if (fs==='accepted') { fb.style.cssText='font-size:9px;color:var(--st-ok);padding:4px 8px;background:none;border:none;'; fb.textContent='✓ Znajomi'; }
+      else if (fs==='pending_sent') { fb.style.cssText='font-size:9px;color:var(--st-akcent);background:none;border:none;'; fb.innerHTML=ikHtml('zegar')+' Wysłano'; }
+      else { fb.style.cssText='background:rgba(var(--st-akcent-rgb),0.12);border:1px solid rgba(var(--st-akcent-rgb),0.35);color:var(--st-akcent);font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;'; fb.textContent='+ Znajomy'; fb.addEventListener('click',function(){quickAddFriend(a.id,fb);}); }
       var flb = document.createElement('button');
-      flb.style.cssText='background:'+(isF?'transparent':'rgba(91,140,255,0.1)')+';border:1px solid '+(isF?'var(--border)':'rgba(91,140,255,0.35)')+';color:'+(isF?'var(--muted)':'#5b8cff')+';font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;';
+      flb.style.cssText='background:'+(isF?'transparent':'rgba(var(--st-info-rgb),0.1)')+';border:1px solid '+(isF?'var(--st-linia)':'rgba(var(--st-info-rgb),0.35)')+';color:'+(isF?'var(--st-tekst2)':'var(--st-info)')+';font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;';
       flb.textContent = isF ? '✓ Obserwujesz' : '+ Obserwuj';
       flb.addEventListener('click', function(){ quickFollow(a.id, flb, isF); });
       btns.appendChild(fb); btns.appendChild(flb);
@@ -3133,7 +3137,7 @@ async function quickAddFriend(targetId, btn) {
   if (!_myId) { showToast('Zaloguj się'); return; }
   var res = await sb.from('friendships').insert({requester_id:_myId, addressee_id:targetId});
   if (res.error) { showToast('Błąd: ' + res.error.message); return; }
-  btn.textContent = '⏳ Wysłano'; btn.disabled = true; btn.style.opacity = '0.6';
+  btn.innerHTML = ikHtml('zegar') + ' Wysłano'; btn.disabled = true; btn.style.opacity = '0.6';
   showToast('Zaproszenie wysłane ✓');
   // Powiadomienie
   var me = await sb.from('athletes').select('full_name').eq('id',_myId).maybeSingle();
@@ -3146,8 +3150,8 @@ async function quickAccept(requesterId, btn) {
   var res = await sb.from('friendships').update({status:'accepted',updated_at:new Date().toISOString()})
     .eq('requester_id',requesterId).eq('addressee_id',_myId);
   if (res.error) { showToast('Błąd: ' + res.error.message); return; }
-  btn.outerHTML = '<span style="font-size:10px;color:var(--green);">✓ Znajomi</span>';
-  showToast('Jesteście znajomymi! 🎉');
+  btn.outerHTML = '<span style="font-size:10px;color:var(--st-ok);">✓ Znajomi</span>';
+  showToast('Jesteście znajomymi!');
   document.getElementById('ps-friends').textContent = parseInt(document.getElementById('ps-friends').textContent||0)+1;
 }
 
@@ -3155,10 +3159,10 @@ async function quickFollow(targetId, btn, isFollowing) {
   if (!_myId) return;
   if (isFollowing) {
     await sb.from('follows').delete().eq('follower_id',_myId).eq('following_id',targetId);
-    btn.textContent='+ Obserwuj'; btn.style.color='#5b8cff'; btn.onclick=function(){quickFollow(targetId,btn,false);};
+    btn.textContent='+ Obserwuj'; btn.style.color='var(--st-info)'; btn.onclick=function(){quickFollow(targetId,btn,false);};
   } else {
     await sb.from('follows').insert({follower_id:_myId, following_id:targetId});
-    btn.textContent='✓ Obserwujesz'; btn.style.color='var(--muted)'; btn.onclick=function(){quickFollow(targetId,btn,true);};
+    btn.textContent='✓ Obserwujesz'; btn.style.color='var(--st-tekst2)'; btn.onclick=function(){quickFollow(targetId,btn,true);};
   }
 }
 
@@ -3346,7 +3350,7 @@ async function goalAutocomplete(q) {
     }).slice(0, 8);
 
     if (!matches.length) {
-      list.innerHTML = '<div style="padding:14px;text-align:center;font-size:11px;color:var(--muted);font-family:DM Mono,monospace;">Brak wyników w kalendarzu BiegaMy</div>';
+      list.innerHTML = '<div style="padding:14px;text-align:center;font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;">Brak wyników w kalendarzu BiegaMy</div>';
       list.style.display = 'block';
       // Pokaż propozycję trenerowi
       document.getElementById('goal-propose-section').style.display = 'block';
@@ -3358,12 +3362,12 @@ async function goalAutocomplete(q) {
       const d = new Date(r.date + 'T00:00:00');
       const dStr = d.toLocaleDateString('pl-PL', { day:'numeric', month:'short', year:'numeric' });
       const distLbl = r.distance_km ? (r.distance_km < 21 ? r.distance_km+'km' : (Math.abs(r.distance_km-21.097)<0.5 ? 'półmaraton' : Math.abs(r.distance_km-42.195)<0.5 ? 'maraton' : r.distance_km+'km')) : '';
-      return '<div onclick="selectAutocompleteRace(\'' + r.id + '\')" style="padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background 0.1s;" onmouseover="this.style.background=\'rgba(var(--accent-rgb),0.08)\'" onmouseout="this.style.background=\'\'">'
+      return '<div onclick="selectAutocompleteRace(\'' + r.id + '\')" style="padding:10px 14px;border-bottom:1px solid var(--st-linia);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background 0.1s;" onmouseover="this.style.background=\'rgba(var(--st-akcent-rgb),0.08)\'" onmouseout="this.style.background=\'\'">'
         + '<div style="flex:1;min-width:0;">'
-        + '<div style="font-size:13px;color:var(--fg);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(r.name) + '</div>'
-        + '<div style="font-size:10px;color:var(--muted);margin-top:2px;font-family:DM Mono,monospace;">' + dStr + (r.city?' · '+escHtml(r.city):'') + (distLbl?' · '+distLbl:'') + '</div>'
+        + '<div style="font-size:13px;color:var(--st-tekst);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(r.name) + '</div>'
+        + '<div style="font-size:10px;color:var(--st-tekst2);margin-top:2px;font-family:DM Sans,sans-serif;">' + dStr + (r.city?' · '+escHtml(r.city):'') + (distLbl?' · '+distLbl:'') + '</div>'
         + '</div>'
-        + '<div style="background:rgba(var(--accent-rgb),0.12);color:var(--accent);font-size:9px;padding:3px 7px;border-radius:5px;font-family:DM Mono,monospace;letter-spacing:0.08em;flex-shrink:0;">+</div>'
+        + '<div style="background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);font-size:9px;padding:3px 7px;border-radius:5px;font-family:DM Sans,sans-serif;letter-spacing:0.08em;flex-shrink:0;">+</div>'
         + '</div>';
     }).join('');
     list.style.display = 'block';
@@ -3613,18 +3617,18 @@ async function openRaceDetails(raceName) {
   overlay.style.cssText = 'position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;';
   overlay.onclick = function(e){ if(e.target===overlay) overlay.remove(); };
 
-  let html = '<div style="width:100%;max-width:480px;background:rgba(22,18,30,0.99);border-radius:24px 24px 0 0;padding:0 0 env(safe-area-inset-bottom,24px);max-height:80vh;overflow-y:auto;">';
+  let html = '<div style="width:100%;max-width:480px;background:var(--st-karta);border-radius:24px 24px 0 0;padding:0 0 env(safe-area-inset-bottom,24px);max-height:80vh;overflow-y:auto;">';
   html += '<div style="width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:12px auto 16px;"></div>';
   html += '<div style="padding:0 20px 16px;">';
-  html += '<div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:0.04em;color:var(--fg);margin-bottom:4px;">'+escHtml(raceName)+'</div>';
+  html += '<div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:0.04em;color:var(--st-tekst);margin-bottom:4px;">'+escHtml(raceName)+'</div>';
 
   if (race) {
-    html += '<div style="font-size:11px;color:var(--muted);font-family:DM Mono,monospace;margin-bottom:12px;">'
+    html += '<div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-bottom:12px;">'
       + (race.city||'') + (race.city?' · ':'') + new Date(race.date+'T12:00:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})
       + '</div>';
     var links = '';
-    if (race.url_regulamin) links += '<a href="'+race.url_regulamin+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--accent);text-decoration:none;border:1px solid rgba(var(--accent-rgb),0.3);border-radius:6px;padding:4px 10px;margin-right:6px;">📋 Regulamin</a>';
-    if (race.url_organizer) links += '<a href="'+race.url_organizer+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--fg2);text-decoration:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;">🌐 Organizator</a>';
+    if (race.url_regulamin) links += '<a href="'+race.url_regulamin+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--st-akcent);text-decoration:none;border:1px solid rgba(var(--st-akcent-rgb),0.3);border-radius:6px;padding:4px 10px;margin-right:6px;">'+ikHtml('regulamin')+' Regulamin</a>';
+    if (race.url_organizer) links += '<a href="'+race.url_organizer+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--st-tekst2);text-decoration:none;border:1px solid var(--st-linia);border-radius:6px;padding:4px 10px;">'+ikHtml('swiat')+' Organizator</a>';
     if (links) html += '<div style="margin-bottom:14px;">'+links+'</div>';
   }
 
@@ -3649,7 +3653,7 @@ function pickTheme(n){ if (window.setTheme) window.setTheme(n); markTheme(n); }
 function markTheme(n){
   document.querySelectorAll('#wyglad-section .theme-sw').forEach(function(b){
     const on = b.getAttribute('data-th') === n;
-    b.style.borderColor = on ? 'var(--accent)' : 'var(--border)';
+    b.style.borderColor = on ? 'var(--st-akcent)' : 'var(--st-linia)';
     b.style.borderWidth = on ? '2px' : '1px';
   });
 }
@@ -3667,20 +3671,20 @@ async function _openPeerChat(tid,tn){
   ov.onclick=function(e){if(e.target===ov){_pcCleanup();ov.remove();}};
 
   var sh=document.createElement('div');
-  sh.style.cssText='width:100%;max-width:480px;height:88vh;background:#0a0810;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -16px 60px rgba(0,0,0,0.7);';
+  sh.style.cssText='width:100%;max-width:480px;height:88vh;background:var(--st-tlo);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -16px 60px rgba(0,0,0,0.7);';
 
   // Header
   var hd=document.createElement('div');
-  hd.style.cssText='padding:14px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;flex-shrink:0;background:rgba(15,13,24,0.95);';
+  hd.style.cssText='padding:14px 16px 12px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;gap:12px;flex-shrink:0;background:var(--st-karta);';
 
   var bb=document.createElement('button');
   bb.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>';
-  bb.style.cssText='background:rgba(255,255,255,0.05);border:none;color:var(--fg2);width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+  bb.style.cssText='background:var(--st-karta2);border:none;color:var(--st-tekst2);width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
   bb.onclick=function(){_pcCleanup();ov.remove();};
 
   // Avatar — klikalny → profil
   var avBox=document.createElement('div');
-  avBox.style.cssText='width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:14px;color:#fff;flex-shrink:0;cursor:pointer;overflow:hidden;border:2px solid rgba(255,255,255,0.08);';
+  avBox.style.cssText='width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:14px;color:#fff;flex-shrink:0;cursor:pointer;overflow:hidden;border:2px solid var(--st-linia);';
   avBox.title='Otwórz profil';
   avBox.onclick=function(){location.href='profil.html?id='+tid;};
   if(avUrl){
@@ -3696,10 +3700,10 @@ async function _openPeerChat(tid,tn){
   nameWrap.style.cssText='flex:1;min-width:0;cursor:pointer;';
   nameWrap.onclick=function(){location.href='profil.html?id='+tid;};
   var td=document.createElement('div');
-  td.style.cssText='font-size:15px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+  td.style.cssText='font-size:15px;font-weight:600;color:var(--st-tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
   td.textContent=tn;
   var sub=document.createElement('div');
-  sub.style.cssText='font-size:10px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.05em;margin-top:1px;';
+  sub.style.cssText='font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.05em;margin-top:1px;';
   sub.textContent='znajomy · zobacz profil';
   nameWrap.appendChild(td);nameWrap.appendChild(sub);
 
@@ -3708,22 +3712,22 @@ async function _openPeerChat(tid,tn){
   // Thread
   var thr=document.createElement('div');
   thr.id='pc-thread';
-  thr.style.cssText='flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:4px;background:#0a0810;';
-  thr.innerHTML='<div style="text-align:center;padding:30px;color:var(--muted);font-size:12px;font-family:DM Mono,monospace;">Ładowanie...</div>';
+  thr.style.cssText='flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:4px;background:var(--st-tlo);';
+  thr.innerHTML='<div style="text-align:center;padding:30px;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;">Ładowanie...</div>';
 
   // Input area
   var ia=document.createElement('div');
-  ia.style.cssText='padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;flex-shrink:0;background:rgba(15,13,24,0.97);align-items:flex-end;';
+  ia.style.cssText='padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--st-linia);display:flex;gap:8px;flex-shrink:0;background:var(--st-karta);align-items:flex-end;';
 
   var inpWrap=document.createElement('div');
-  inpWrap.style.cssText='flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:6px 14px;display:flex;align-items:center;';
+  inpWrap.style.cssText='flex:1;background:var(--st-karta3);border:1px solid var(--st-linia);border-radius:20px;padding:6px 14px;display:flex;align-items:center;';
 
   var inp=document.createElement('textarea');
   inp.id='pc-inp';
   inp.placeholder='Napisz wiadomość...';
   inp.maxLength=1000;
   inp.rows=1;
-  inp.style.cssText='flex:1;background:transparent;border:none;color:var(--fg);font-size:14px;font-family:DM Sans,sans-serif;outline:none;resize:none;line-height:1.4;padding:6px 0;max-height:90px;overflow-y:auto;';
+  inp.style.cssText='flex:1;background:transparent;border:none;color:var(--st-tekst);font-size:14px;font-family:DM Sans,sans-serif;outline:none;resize:none;line-height:1.4;padding:6px 0;max-height:90px;overflow-y:auto;';
   // auto-resize
   inp.addEventListener('input',function(){
     this.style.height='auto';
@@ -3736,7 +3740,7 @@ async function _openPeerChat(tid,tn){
 
   var sb=document.createElement('button');
   sb.id='pc-send-btn';
-  sb.style.cssText='background:var(--accent);border:none;border-radius:50%;width:42px;height:42px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.15s,opacity 0.15s;';
+  sb.style.cssText='background:var(--st-akcent);border:none;border-radius:50%;width:42px;height:42px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.15s,opacity 0.15s;';
   sb.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
   sb.onclick=function(){_pcSend(tid);};
 
@@ -3780,8 +3784,8 @@ async function _pcLoad(t, silent){
   var msgs=(r.data||[]).slice().reverse();   // w oknie jak dotąd: od najstarszej do najnowszej
 
   if(!msgs.length){
-    if(!silent) el.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;line-height:1.7;font-family:DM Mono,monospace;">'
-      +'<div style="font-size:32px;margin-bottom:10px;">👋</div>'
+    if(!silent) el.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--st-tekst2);font-size:13px;line-height:1.7;font-family:DM Sans,sans-serif;">'
+      +'<div style="font-size:32px;margin-bottom:10px;color:var(--st-tekst3);">'+ikHtml('ludzie')+'</div>'
       +'Brak wiadomości.<br>Napisz pierwszą!'
       +'</div>';
     return;
@@ -3801,7 +3805,7 @@ async function _pcLoad(t, silent){
       if (d.toLocaleDateString('pl-PL') === today.toLocaleDateString('pl-PL')) dayLabel = 'Dziś';
       else if (d.toLocaleDateString('pl-PL') === yest.toLocaleDateString('pl-PL')) dayLabel = 'Wczoraj';
       else dayLabel = d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
-      html += '<div style="text-align:center;margin:12px 0 6px;font-size:10px;color:var(--muted);font-family:DM Mono,monospace;letter-spacing:0.1em;text-transform:uppercase;">'+dayLabel+'</div>';
+      html += '<div style="text-align:center;margin:12px 0 6px;font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.1em;text-transform:uppercase;">'+dayLabel+'</div>';
       lastDay = dayKey;
     }
     var me = m.from_id===_myId;
@@ -3816,11 +3820,11 @@ async function _pcLoad(t, silent){
     }
     var marginTop = prevSame ? '2px' : '8px';
     html += '<div style="display:flex;justify-content:'+(me?'flex-end':'flex-start')+';margin-top:'+marginTop+';">'
-      +'<div style="max-width:78%;background:'+(me?'linear-gradient(135deg,var(--accent),#ff7a45)':'rgba(255,255,255,0.07)')+';color:'+(me?'#fff':'var(--fg)')+';border-radius:'+radius+';padding:9px 13px;font-size:14px;line-height:1.45;word-wrap:break-word;'
-      +(me?'box-shadow:0 2px 8px rgba(var(--accent-rgb),0.3);':'')
+      +'<div style="max-width:78%;background:'+(me?'linear-gradient(135deg,var(--st-akcent),var(--st-akcent2))':'rgba(255,255,255,0.07)')+';color:'+(me?'#fff':'var(--st-tekst)')+';border-radius:'+radius+';padding:9px 13px;font-size:14px;line-height:1.45;word-wrap:break-word;'
+      +(me?'box-shadow:0 2px 8px rgba(var(--st-akcent-rgb),0.3);':'')
       +'">'
       +escHtml(m.body).replace(/\n/g,'<br>')
-      +(!nextSame?'<div style="font-size:9px;opacity:0.65;margin-top:3px;text-align:'+(me?'right':'left')+';font-family:DM Mono,monospace;">'+t2+'</div>':'')
+      +(!nextSame?'<div style="font-size:9px;opacity:0.65;margin-top:3px;text-align:'+(me?'right':'left')+';font-family:DM Sans,sans-serif;">'+t2+'</div>':'')
       +'</div></div>';
   }
   el.innerHTML = html;
@@ -3867,13 +3871,13 @@ async function openFollowersList(){
   var ov=document.createElement('div');ov.id='fol-ov';
   ov.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;';
   ov.onclick=function(e){if(e.target===ov)ov.remove();};
-  var sh=document.createElement('div');sh.style.cssText='width:100%;max-width:480px;max-height:75vh;background:#0f0d18;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;';
-  var hd=document.createElement('div');hd.style.cssText='padding:14px 20px 10px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;';
+  var sh=document.createElement('div');sh.style.cssText='width:100%;max-width:480px;max-height:75vh;background:var(--st-karta);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;';
+  var hd=document.createElement('div');hd.style.cssText='padding:14px 20px 10px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;';
   var title=document.createElement('div');title.style.cssText='font-family:Bebas Neue,sans-serif;font-size:18px;';title.textContent='Obserwujący';
-  var xb=document.createElement('button');xb.textContent='✕';xb.style.cssText='background:rgba(255,255,255,0.08);border:none;color:var(--fg2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};
+  var xb=document.createElement('button');xb.textContent='✕';xb.style.cssText='background:var(--st-karta3);border:none;color:var(--st-tekst2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};
   hd.appendChild(title);hd.appendChild(xb);
   var li=document.createElement('div');li.style.cssText='overflow-y:auto;padding:8px 16px 24px;';
-  var loading=document.createElement('div');loading.style.cssText='text-align:center;padding:24px;color:var(--muted);font-size:12px;';loading.textContent='Ładowanie...';li.appendChild(loading);
+  var loading=document.createElement('div');loading.style.cssText='text-align:center;padding:24px;color:var(--st-tekst2);font-size:12px;';loading.textContent='Ładowanie...';li.appendChild(loading);
   sh.appendChild(hd);sh.appendChild(li);ov.appendChild(sh);document.body.appendChild(ov);
 
   var r=await sb.from('follows').select('follower_id').eq('following_id',_myId).limit(50);
@@ -3881,25 +3885,25 @@ async function openFollowersList(){
   var ids=(r.data||[]).map(function(x){return x.follower_id;});
   li.innerHTML='';
   if(!ids.length){
-    var empty=document.createElement('div');empty.style.cssText='text-align:center;padding:24px;color:var(--muted);';empty.textContent='Brak obserwujących';li.appendChild(empty);return;
+    var empty=document.createElement('div');empty.style.cssText='text-align:center;padding:24px;color:var(--st-tekst2);';empty.textContent='Brak obserwujących';li.appendChild(empty);return;
   }
   var ar=await sb.from('public_athletes').select('id,full_name,avatar_url,goal').in('id',ids);
   (ar.data||[]).forEach(function(a){
     var row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;';
+    row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--st-linia);cursor:pointer;';
     row.addEventListener('click',function(){location.href='profil.html?id='+a.id;});
 
     var av=document.createElement('div');
-    av.style.cssText='width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff7a45);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;overflow:hidden;';
+    av.style.cssText='width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0;overflow:hidden;';
     if(a.avatar_url){var img=document.createElement('img');img.src=a.avatar_url;img.style.cssText='width:100%;height:100%;object-fit:cover;';img.onerror=function(){this.style.opacity=0;};av.appendChild(img);}
     else{av.textContent=(a.full_name||'?').split(' ').map(function(x){return x[0];}).join('').toUpperCase().slice(0,2);}
 
     var info=document.createElement('div');info.style.cssText='flex:1;';
     var name=document.createElement('div');name.style.cssText='font-size:13px;font-weight:600;';name.textContent=a.full_name||'Biegacz';
     info.appendChild(name);
-    if(a.goal){var goal=document.createElement('div');goal.style.cssText='font-size:10px;color:var(--muted);';goal.textContent=a.goal;info.appendChild(goal);}
+    if(a.goal){var goal=document.createElement('div');goal.style.cssText='font-size:10px;color:var(--st-tekst2);';goal.textContent=a.goal;info.appendChild(goal);}
 
-    var arr=document.createElement('div');arr.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>';
+    var arr=document.createElement('div');arr.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--st-tekst2)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>';
 
     row.appendChild(av);row.appendChild(info);row.appendChild(arr);li.appendChild(row);
   });
@@ -3909,13 +3913,13 @@ var _allTr=[];
 async function openTrainingsList(){
   if(document.getElementById('tr-ov')){document.getElementById('tr-ov').remove();return;}
   var ov=document.createElement('div');ov.id='tr-ov';ov.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;';ov.onclick=function(e){if(e.target===ov)ov.remove();};
-  var sh=document.createElement('div');sh.style.cssText='width:100%;max-width:480px;height:85vh;background:#0f0d18;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;';
-  var hd=document.createElement('div');hd.style.cssText='padding:14px 20px 10px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;';hd.innerHTML='<div style="font-family:Bebas Neue,sans-serif;font-size:20px;">Historia <span style="color:var(--accent);">Treningów</span></div>';
-  var xb=document.createElement('button');xb.textContent='✕';xb.style.cssText='background:rgba(255,255,255,0.08);border:none;color:var(--fg2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};hd.appendChild(xb);
+  var sh=document.createElement('div');sh.style.cssText='width:100%;max-width:480px;height:85vh;background:var(--st-karta);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;';
+  var hd=document.createElement('div');hd.style.cssText='padding:14px 20px 10px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;';hd.innerHTML='<div style="font-family:Bebas Neue,sans-serif;font-size:20px;">Historia <span style="color:var(--st-akcent);">Treningów</span></div>';
+  var xb=document.createElement('button');xb.textContent='✕';xb.style.cssText='background:var(--st-karta3);border:none;color:var(--st-tekst2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};hd.appendChild(xb);
   var TYPES=['Wszystkie','Spokojny','Tempo','Interwały','Długi','Odpoczynek'];
-  var fb=document.createElement('div');fb.className='no-scrollbar';fb.style.cssText='display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.05);';
-  fb.innerHTML=TYPES.map(function(t,i){return '<button data-type="'+(t==='Wszystkie'?'':t)+'" onclick="filterTr(this)" style="flex-shrink:0;background:'+(i===0?'rgba(var(--accent-rgb),0.15)':'rgba(255,255,255,0.05)')+';border:1px solid '+(i===0?'rgba(var(--accent-rgb),0.4)':'rgba(255,255,255,0.1)')+';color:'+(i===0?'var(--accent)':'var(--muted)')+';border-radius:20px;padding:5px 12px;font-size:10px;cursor:pointer;white-space:nowrap;">'+t+'</button>';}).join('');
-  var li=document.createElement('div');li.id='tr-list';li.style.cssText='flex:1;overflow-y:auto;padding:4px 16px 24px;';li.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:12px;">Ładowanie...</div>';
+  var fb=document.createElement('div');fb.className='no-scrollbar';fb.style.cssText='display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex-shrink:0;border-bottom:1px solid var(--st-linia);';
+  fb.innerHTML=TYPES.map(function(t,i){return '<button data-type="'+(t==='Wszystkie'?'':t)+'" onclick="filterTr(this)" style="flex-shrink:0;background:'+(i===0?'rgba(var(--st-akcent-rgb),0.15)':'rgba(255,255,255,0.05)')+';border:1px solid '+(i===0?'rgba(var(--st-akcent-rgb),0.4)':'rgba(255,255,255,0.1)')+';color:'+(i===0?'var(--st-akcent)':'var(--st-tekst2)')+';border-radius:20px;padding:5px 12px;font-size:10px;cursor:pointer;white-space:nowrap;">'+t+'</button>';}).join('');
+  var li=document.createElement('div');li.id='tr-list';li.style.cssText='flex:1;overflow-y:auto;padding:4px 16px 24px;';li.innerHTML='<div style="text-align:center;padding:24px;color:var(--st-tekst2);font-size:12px;">Ładowanie...</div>';
   sh.appendChild(hd);sh.appendChild(fb);sh.appendChild(li);ov.appendChild(sh);document.body.appendChild(ov);
   var r=_canSeeFull
     ? await sb.from('training_logs').select('id,training_type,distance_km,pace,heart_rate,logged_at,comment,feel,attachment_url,calories').eq('athlete_id',_targetId).not('training_type','like','__badge__%').order('logged_at',{ascending:false}).limit(300)
@@ -3923,20 +3927,20 @@ async function openTrainingsList(){
   if(window.bmOfflineGdy(r.error, li, 'treningów'))return;
   _allTr=r.data||[];renderTr('');
 }
-function filterTr(btn){document.querySelectorAll('#tr-ov button[data-type]').forEach(function(b){b.style.background='rgba(255,255,255,0.05)';b.style.borderColor='rgba(255,255,255,0.1)';b.style.color='var(--muted)';});btn.style.background='rgba(var(--accent-rgb),0.15)';btn.style.borderColor='rgba(var(--accent-rgb),0.4)';btn.style.color='var(--accent)';renderTr(btn.dataset.type||'');}
+function filterTr(btn){document.querySelectorAll('#tr-ov button[data-type]').forEach(function(b){b.style.background='rgba(255,255,255,0.05)';b.style.borderColor='rgba(255,255,255,0.1)';b.style.color='var(--st-tekst2)';});btn.style.background='rgba(var(--st-akcent-rgb),0.15)';btn.style.borderColor='rgba(var(--st-akcent-rgb),0.4)';btn.style.color='var(--st-akcent)';renderTr(btn.dataset.type||'');}
 function renderTr(filter){
   var li=document.getElementById('tr-list');if(!li)return;
   var logs=filter?_allTr.filter(function(l){return l.training_type===filter;}):_allTr;
-  if(!logs.length){li.innerHTML= PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px;color:var(--muted);font-size:13px;">Brak treningów'+(filter?' — '+filter:'')+'</div>');return;}
-  var TC={Spokojny:'#3db870',Tempo:'var(--accent)','Interwały':'#e8b840',Długi:'#5b8cff',Odpoczynek:'#9a6fe8'};var FL={good:'😊',mid:'😐',bad:'😓'};
+  if(!logs.length){li.innerHTML= PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px;color:var(--st-tekst2);font-size:13px;">Brak treningów'+(filter?' — '+filter:'')+'</div>');return;}
+  var TC={Spokojny:'#3db870',Tempo:'var(--st-akcent)','Interwały':'#e8b840',Długi:'#5b8cff',Odpoczynek:'#9a6fe8'};var FL={good:ikHtml('twarz-ok'),mid:ikHtml('twarz-srednio'),bad:ikHtml('twarz-zle')};
   var months={},mk=[];
   logs.forEach(function(l){var d=new Date(l.logged_at);var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(!months[k]){months[k]={label:d.toLocaleDateString('pl-PL',{month:'long',year:'numeric'}),items:[],km:0};mk.push(k);}months[k].items.push(l);months[k].km+=parseFloat(l.distance_km)||0;});
   var html='';
-  mk.forEach(function(k){var m=months[k];html+='<div style="font-size:9px;text-transform:uppercase;color:var(--muted);padding:12px 0 6px;display:flex;justify-content:space-between;"><span>'+m.label+'</span>'+(m.km>0?'<span style="color:var(--accent);">'+m.km.toFixed(1)+' km</span>':'')+'</div>';
+  mk.forEach(function(k){var m=months[k];html+='<div style="font-size:9px;text-transform:uppercase;color:var(--st-tekst2);padding:12px 0 6px;display:flex;justify-content:space-between;"><span>'+m.label+'</span>'+(m.km>0?'<span style="color:var(--st-akcent);">'+m.km.toFixed(1)+' km</span>':'')+'</div>';
     m.items.forEach(function(l){var d=new Date(l.logged_at);var day=d.toLocaleDateString('pl-PL',{day:'numeric',month:'short'});var km=parseFloat(l.distance_km)||0;var col=TC[l.training_type]||'#66636e';var imgs=l.attachment_url?l.attachment_url.split(',').filter(Boolean):[];
-      html+='<div onclick="_openTrainingDetail(\''+l.id+'\')" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+col+';border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:'+(km||l.comment||imgs.length?'5':'0')+'px;"><span style="font-size:9px;text-transform:uppercase;color:'+col+';font-weight:600;">'+escHtml(l.training_type||'Trening')+'</span>'+(FL[l.feel]||'')+'<span style="font-size:10px;color:var(--muted);margin-left:auto;">'+day+'</span></div>';
-      if(km>0)html+='<div style="font-family:Bebas Neue,sans-serif;font-size:24px;line-height:1;color:var(--fg);">'+km.toFixed(1)+' km'+(l.pace?'<span style="font-size:12px;color:var(--muted);margin-left:8px;">'+escHtml(l.pace)+'/km</span>':'')+(l.heart_rate?'<span style="font-size:12px;color:#e05050;margin-left:8px;">♥ '+l.heart_rate+'</span>':'')+'</div>';
-      if(l.comment)html+='<div style="font-size:12px;color:var(--fg2);margin-top:5px;line-height:1.5;">'+escHtml(l.comment)+'</div>';
+      html+='<div onclick="_openTrainingDetail(\''+l.id+'\')" style="background:var(--st-karta2);border:1px solid var(--st-linia);border-left:3px solid '+col+';border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:'+(km||l.comment||imgs.length?'5':'0')+'px;"><span style="font-size:9px;text-transform:uppercase;color:'+col+';font-weight:600;">'+escHtml(l.training_type||'Trening')+'</span>'+(FL[l.feel]||'')+'<span style="font-size:10px;color:var(--st-tekst2);margin-left:auto;">'+day+'</span></div>';
+      if(km>0)html+='<div style="font-family:Bebas Neue,sans-serif;font-size:24px;line-height:1;color:var(--st-tekst);">'+km.toFixed(1)+' km'+(l.pace?'<span style="font-size:12px;color:var(--st-tekst2);margin-left:8px;">'+escHtml(l.pace)+'/km</span>':'')+(l.heart_rate?'<span style="font-size:12px;color:var(--st-blad);margin-left:8px;">'+ikHtml('serce-pelne')+' '+l.heart_rate+'</span>':'')+'</div>';
+      if(l.comment)html+='<div style="font-size:12px;color:var(--st-tekst2);margin-top:5px;line-height:1.5;">'+escHtml(l.comment)+'</div>';
       if(imgs.length){html+='<div style="display:flex;gap:4px;margin-top:8px;">';imgs.forEach(function(u){var _a=window._spImgSrc(u);if(_a)html+='<img '+_a+' onclick="event.stopPropagation();openLightbox(this.dataset.sp || this.src)" style="height:60px;width:60px;object-fit:cover;border-radius:6px;cursor:pointer;" onerror="this.style.opacity=0">';});html+='</div>';}
       html+='</div>';});});
   li.innerHTML=html;
@@ -3980,27 +3984,27 @@ function _tileRaces() { location.href = 'races.html'; }   // kafel widoczny tylk
 </script>
 <!-- ADD GOAL MODAL (autocomplete z races) -->
 <div id="goal-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);align-items:flex-end;justify-content:center;" onclick="if(event.target===this)closeGoalModal()">
-  <div style="width:100%;max-width:480px;background:#0f0d18;border-radius:24px 24px 0 0;max-height:88vh;overflow-y:auto;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));">
+  <div style="width:100%;max-width:480px;background:var(--st-karta);border-radius:24px 24px 0 0;max-height:88vh;overflow-y:auto;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));">
     <div style="width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:12px auto 14px;"></div>
     <div style="padding:0 22px;">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.03em;margin-bottom:4px;">Dodaj cel <span style="color:var(--accent);">·</span></div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:18px;line-height:1.5;">Wpisz nazwę zawodów. Jeśli są w kalendarzu BiegaMy — automatycznie się zapiszesz.</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.03em;margin-bottom:4px;">Dodaj cel <span style="color:var(--st-akcent);">·</span></div>
+      <div style="font-size:11px;color:var(--st-tekst2);margin-bottom:18px;line-height:1.5;">Wpisz nazwę zawodów. Jeśli są w kalendarzu BiegaMy — automatycznie się zapiszesz.</div>
 
       <!-- Nazwa z autocomplete -->
       <div style="margin-bottom:14px;position:relative;">
-        <label style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;display:block;margin-bottom:5px;">Nazwa zawodów</label>
+        <label style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;display:block;margin-bottom:5px;">Nazwa zawodów</label>
         <input id="goal-name-inp" type="text" placeholder="np. Maraton Poznań" autocomplete="off"
                oninput="goalAutocomplete(this.value)"
-               style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-size:14px;padding:11px 14px;border-radius:10px;outline:none;">
-        <div id="goal-autocomplete-list" style="display:none;position:absolute;top:100%;left:0;right:0;background:#16121d;border:1px solid var(--border);border-radius:10px;margin-top:4px;max-height:240px;overflow-y:auto;z-index:10;box-shadow:0 8px 32px rgba(0,0,0,0.6);"></div>
+               style="width:100%;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst);font-size:14px;padding:11px 14px;border-radius:10px;outline:none;">
+        <div id="goal-autocomplete-list" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--st-karta2);border:1px solid var(--st-linia);border-radius:10px;margin-top:4px;max-height:240px;overflow-y:auto;z-index:10;box-shadow:0 8px 32px rgba(0,0,0,0.6);"></div>
       </div>
 
       <!-- Etap 5 (d): kalendarz imprez w Polsce (sb.js IMPREZY.podepnijPodpowiedz) — tylko wybór, bez zgłaszania -->
-      <div id="goal-imprezy-list" style="display:none;margin:-8px 0 14px;background:var(--card2);border:1px solid var(--border);border-radius:10px;max-height:220px;overflow-y:auto;"></div>
-      <div id="goal-imprezy-info" style="display:none;margin:-6px 0 14px;font-size:11px;color:var(--green);">Z kalendarza imprez w Polsce — cel powiązany z imprezą</div>
+      <div id="goal-imprezy-list" style="display:none;margin:-8px 0 14px;background:var(--st-karta2);border:1px solid var(--st-linia);border-radius:10px;max-height:220px;overflow-y:auto;"></div>
+      <div id="goal-imprezy-info" style="display:none;margin:-6px 0 14px;font-size:11px;color:var(--st-ok);">Z kalendarza imprez w Polsce — cel powiązany z imprezą</div>
 
       <!-- Linkowane do wyścigu (info) -->
-      <div id="goal-linked-info" style="display:none;background:rgba(61,184,112,0.1);border:1px solid rgba(61,184,112,0.3);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:#3db870;">
+      <div id="goal-linked-info" style="display:none;background:rgba(var(--st-ok-rgb),0.1);border:1px solid rgba(var(--st-ok-rgb),0.3);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--st-ok);">
         <div style="display:flex;align-items:center;gap:8px;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
           <span>Powiązane z wyścigiem w kalendarzu — zostaniesz automatycznie zapisany</span>
@@ -4009,22 +4013,22 @@ function _tileRaces() { location.href = 'races.html'; }   // kafel widoczny tylk
 
       <!-- Data -->
       <div style="margin-bottom:18px;">
-        <label style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Mono,monospace;display:block;margin-bottom:5px;">Data</label>
+        <label style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:DM Sans,sans-serif;display:block;margin-bottom:5px;">Data</label>
         <input id="goal-date-inp" type="date"
-               style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-size:14px;padding:11px 14px;border-radius:10px;outline:none;color-scheme:dark;">
+               style="width:100%;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst);font-size:14px;padding:11px 14px;border-radius:10px;outline:none;color-scheme:dark;">
       </div>
 
       <!-- Przyciski -->
-      <button onclick="saveGoalFromModal()" style="width:100%;background:var(--accent);border:none;color:#fff;border-radius:12px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:10px;">Zapisz cel</button>
+      <button onclick="saveGoalFromModal()" style="width:100%;background:var(--st-akcent);border:none;color:#fff;border-radius:12px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:10px;">Zapisz cel</button>
 
       <!-- Propozycja trenerowi (jeśli nie znaleziono) -->
-      <div id="goal-propose-section" style="display:none;border-top:1px solid var(--border);padding-top:14px;margin-top:6px;">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5;">Tych zawodów nie ma w kalendarzu BiegaMy. Możesz wysłać propozycję trenerowi — podaj dystans i miasto, żeby w kalendarzu nie było zgadywania:</div>
+      <div id="goal-propose-section" style="display:none;border-top:1px solid var(--st-linia);padding-top:14px;margin-top:6px;">
+        <div style="font-size:11px;color:var(--st-tekst2);margin-bottom:8px;line-height:1.5;">Tych zawodów nie ma w kalendarzu BiegaMy. Możesz wysłać propozycję trenerowi — podaj dystans i miasto, żeby w kalendarzu nie było zgadywania:</div>
         <!-- ⚠️ BEZ opcji „Ultra": w races.html „Ultra" zapisuje 100 km jako placeholder
              (osobna zaległość). Tu ultra idzie przez „Inny dystans" z prawdziwą liczbą. -->
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <select id="goal-propose-dist" onchange="document.getElementById('goal-propose-dist-custom').style.display = this.value === 'other' ? 'block' : 'none'"
-                  style="flex:1;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;color-scheme:dark;">
+                  style="flex:1;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;color-scheme:dark;">
             <option value="5">5 km</option>
             <option value="10">10 km</option>
             <option value="21.097">Półmaraton</option>
@@ -4032,14 +4036,14 @@ function _tileRaces() { location.href = 'races.html'; }   // kafel widoczny tylk
             <option value="other">Inny dystans</option>
           </select>
           <input id="goal-propose-city" type="text" placeholder="Miasto" autocomplete="off"
-                 style="flex:1;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;">
+                 style="flex:1;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;">
         </div>
         <input id="goal-propose-dist-custom" type="number" step="0.1" min="0.1" placeholder="Dystans w km, np. 15.5"
-               style="display:none;width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;margin-bottom:8px;">
-        <button onclick="proposeGoalAsRace()" style="width:100%;background:rgba(91,140,255,0.12);border:1px solid rgba(91,140,255,0.35);color:#5b8cff;border-radius:10px;padding:10px;font-size:12px;font-family:DM Mono,monospace;letter-spacing:0.05em;cursor:pointer;"><img data-ic="icon-nut-export.webp" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;" alt="">Wyślij propozycję trenerowi</button>
+               style="display:none;width:100%;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;margin-bottom:8px;">
+        <button onclick="proposeGoalAsRace()" style="width:100%;background:rgba(var(--st-info-rgb),0.12);border:1px solid rgba(var(--st-info-rgb),0.35);color:var(--st-info);border-radius:10px;padding:10px;font-size:12px;font-family:DM Sans,sans-serif;letter-spacing:0.05em;cursor:pointer;"><img data-ic="icon-nut-export.webp" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;" alt="">Wyślij propozycję trenerowi</button>
       </div>
 
-      <button onclick="closeGoalModal()" style="width:100%;background:transparent;border:none;color:var(--muted);border-radius:10px;padding:11px;font-size:12px;font-family:DM Mono,monospace;cursor:pointer;letter-spacing:0.05em;">Anuluj</button>
+      <button onclick="closeGoalModal()" style="width:100%;background:transparent;border:none;color:var(--st-tekst2);border-radius:10px;padding:11px;font-size:12px;font-family:DM Sans,sans-serif;cursor:pointer;letter-spacing:0.05em;">Anuluj</button>
     </div>
   </div>
 </div>

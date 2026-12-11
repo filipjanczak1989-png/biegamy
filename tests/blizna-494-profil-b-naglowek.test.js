@@ -41,7 +41,7 @@ test('(2) kolejność nagłówka: okładka (⚙ w rogu) → awatar → imię →
   const kolej = ['class="p-hero-tile pb-okladka"', 'id="p-tile-settings"', 'class="avatar-wrap"', 'id="profile-name"', 'id="pb-miasto"', 'id="pb-trener"', 'id="ps-followers-item"', 'class="profile-stats"',
     'id="ps-logs"', 'id="ps-km"', 'id="ps-seria"', 'id="pb-wlasne"', 'id="action-btns"', 'class="p-nav-grid"', 'id="pb-odz"', 'id="ptabs"'].map((x) => { const i = P.indexOf(x); assert.ok(i >= 0, x); return i; });
   for (let i = 1; i < kolej.length; i++) assert.ok(kolej[i] > kolej[i - 1], 'kolejność, pozycja ' + i);
-  assert.ok(P.includes('<button type="button" id="p-tile-settings" class="pb-zebat" aria-label="Ustawienia" onclick="openSettings()" style="display:none;">⚙</button>'));
+  assert.ok(P.includes('<button type="button" id="p-tile-settings" class="pb-zebat" aria-label="Ustawienia" onclick="openSettings()" style="display:none;"><span class="ik ik-ustawienia" aria-hidden="true"></span></button>'));
   assert.ok(P.includes("var stTile=document.getElementById('p-tile-settings');if(stTile)stTile.style.display='flex';"), '⚙ tylko na własnym profilu');
   assert.ok(P.includes('<button type="button" class="pb-obs" id="ps-followers-item" onclick="openFollowersList()"><span id="ps-followers"'), '„N obserwujących” pod imieniem; etykieta „obserwujących”');
   assert.doesNotMatch(P, />s*Obserwujes*</, 'stara etykieta „Obserwuje” zniknęła'); assert.ok(P.includes('</span> obserwujących</button>'));
@@ -133,7 +133,7 @@ test('(7) pasek odznak: najnowsze zdobyte z katalogu 484 (grafika, kształt, wst
 
 test('(8) miasto i trener w nagłówku; karta miasta cudzego profilu schowana; zawodnik.html i baza bez zmian w tej paczce', () => {
   const kod = fn('loadProfile');
-  assert.match(kod, /_mi\.textContent = _c \? '📍 ' \+ _c : ''; _mi\.hidden = !_c;/); assert.match(kod, /const _trN = _isOwnProfile && ath && ath\.coach_id && _cv \? String\(_cv\.textContent \|\| ''\)\.trim\(\) : '';/);
+  assert.match(kod, /_mi\.innerHTML = _c \? ikHtml\('pinezka'\) \+ ' ' \+ escHtml\(_c\) : ''; _mi\.hidden = !_c;/); assert.match(kod, /const _trN = _isOwnProfile && ath && ath\.coach_id && _cv \? String\(_cv\.textContent \|\| ''\)\.trim\(\) : '';/);
   assert.ok(kod.indexOf('renderCoach(ath);') < kod.indexOf('const _cv = document.getElementById'), 'nazwa trenera czytana po renderCoach');
   assert.ok(P.includes('#profile-city{display:none!important;}'));
   assert.ok(!/(klub|club)['"]?\s*[:=]/i.test(fn('loadProfile')), 'nagłówek nie czyta klubu (kolumny nie ma w bazie)');

@@ -60,7 +60,7 @@ test('(3) powiadomienia push: wspólne funkcje w sb.js — stan (wyłączone wyr
 
 test('(4) prywatność: opis skutków przy przełączniku zależny od stanu; tętno i trasy w tej samej grupie', () => {
   const kod = fn('updatePrivacyBtn'), opis = { textContent: '' }, el = { 'privacy-btn': { style: {} }, 'privacy-opis': opis, 'hr-privacy-row': { style: {} }, 'trasy-privacy-row': { style: {} } };
-  const run = (p) => vm.runInNewContext(kod + '\nupdatePrivacyBtn(' + p + ');', { document: { getElementById: (id) => el[id] }, _trasyPubliczne: null });
+  const run = (p) => vm.runInNewContext(kod + '\nupdatePrivacyBtn(' + p + ');', { document: { getElementById: (id) => el[id] }, _trasyPubliczne: null, ikHtml: (n) => '<ik ' + n + '>' });
   run(true); assert.match(opis.textContent, /^Profil publiczny: inni widzą Twoje imię, zdjęcie, miasto, życiówki, cele, odznaki i treningi/); assert.match(opis.textContent, /Komentarze do treningów i notatki widzisz tylko Ty i Twój trener/);
   run(false); assert.match(opis.textContent, /^Profil prywatny: Twój profil widzisz tylko Ty i Twój trener/); assert.match(opis.textContent, /nie pojawią się w Społeczności/);
   const grupa = OV.slice(poz('id="grupa-prywatnosc"'), poz('id="icu-section"')); for (const id of ['privacy-btn', 'hr-privacy-btn', 'trasy-privacy-btn']) assert.ok(grupa.includes('id="' + id + '"'), id);
