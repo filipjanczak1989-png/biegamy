@@ -25,7 +25,7 @@ const KOD = bezKom(WSZYSTKO);
 test('598: obszary Społeczności bez starych aliasów kolorów (tylko --st-*)', () => {
   const stare = KOD.match(/var\(--(?:muted2?|border2?|accent[23]?|accent-rgb|fg2?|card[23]?|bg|green|red|yellow|blue)[,)]/g) || [];
   assert.deepEqual(stare, []);
-  assert.ok((KOD.match(/var\(--st-/g) || []).length >= 230, 'tokeny użyte w obszarach');
+  assert.ok((KOD.match(/var\(--st-/g) || []).length >= 200, 'tokeny użyte w obszarach');   /* 598b: zakładki, pole szukania i stany puste przeszły z atrybutów style do klas st-* i arkusza #spol-zakladki-598b (te same tokeny) */
 });
 
 test('598: kolorowe rgba na tokeny -rgb; zostają tylko biel, czerń i ciemne tło nakładek', () => {

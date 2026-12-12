@@ -32,13 +32,13 @@ test('(1) pięć zakładek mieści się bez przewijania: pasek nie przewija, zak
 });
 
 test('(2) „Znajdź” jako lupa: nazwa dla czytnika, ikona ukryta przed czytnikiem, stary wygląd zostaje z napisem', () => {
-  const m = /<button id="stab-find" onclick="switchSocialTab\('find'\)" style="[^"]*" aria-label="Znajdź biegaczy">(<svg class="stab-ikona" style="display:none;"[^>]*aria-hidden="true" focusable="false">.*?<\/svg>)<span class="stab-tekst">Znajdź<\/span><\/button>/.exec(ZAW);
+  const m = /<button id="stab-find" class="st-zakladka" onclick="switchSocialTab\('find'\)" aria-label="Znajdź biegaczy">(<svg class="stab-ikona"[^>]*aria-hidden="true" focusable="false">.*?<\/svg>)<span class="stab-tekst">Znajdź<\/span><\/button>/.exec(ZAW);
   assert.ok(m, 'przycisk z nazwą, ikoną i napisem');
   assert.ok(m[1].includes('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'), 'lupa Lucide (search)');
   assert.match(m[1], /width="20" height="20"/);
   assert.match(regula('#section-social.spol-b #stab-find .stab-ikona'), /display:block!important/);
   assert.match(regula('#section-social.spol-b #stab-find .stab-tekst'), /display:none!important/);
-  for (const id of ['stab-feed', 'stab-challenges', 'stab-friends', 'stab-following', 'stab-find']) assert.equal(ZAW.split('<button id="' + id + '"').length - 1, 1, id);
+  for (const id of ['stab-feed', 'stab-challenges', 'stab-friends', 'stab-following', 'stab-find']) assert.equal(ZAW.split('<button id="' + id + '"').length - 1, 1, id);   /* 598b: znaczniki mają klasę st-zakladka, stary wygląd (8 px, wersaliki) w arkuszu spol-zakladki-598b */
 });
 
 test('(3) licznik zaproszeń: liczba z oczekujących zaproszeń, nazwa przycisku z odmianą, zero chowa znaczek; błąd odczytu nie zeruje', () => {

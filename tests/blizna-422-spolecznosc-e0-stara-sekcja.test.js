@@ -100,7 +100,7 @@ test('(4) Kluby schowane: lista zakładek = przyciski = panele, bez „clubs”'
   assert.ok(m, 'lista zakładek w switchSocialTab');
   const zakladki = m[1].split(',').map((s) => s.trim().replace(/'/g, ''));
   assert.deepEqual(zakladki, ['feed', 'challenges', 'friends', 'following', 'find']);
-  const przyciski = [...ZAW.matchAll(/<button id="stab-([a-z]+)" onclick="switchSocialTab\('([a-z]+)'\)"/g)];
+  const przyciski = [...ZAW.matchAll(/<button id="stab-([a-z]+)" class="st-zakladka" onclick="switchSocialTab\('([a-z]+)'\)"/g)];
   assert.deepEqual(przyciski.map((p) => p[1]), zakladki, 'przycisk na każdą zakładkę, w tej kolejności');
   for (const [, id, arg] of przyciski) assert.equal(id, arg);
   for (const t of zakladki) assert.equal((ZAW.match(new RegExp('<div id="social-' + t + '" style=', 'g')) || []).length, 1, 'panel ' + t);

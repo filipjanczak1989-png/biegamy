@@ -129,6 +129,7 @@ html[data-start-tab="social"] body > .coach-box{display:none!important}
      zalogowaniu; pilnuje tego test blizna-483), do tego stara Aktywność schowana i miejsce tablicy widoczne pod spol-b. -->
 <style id="spol-b-sekcja">#section-social.spol-b .social-baner{height:150px!important;border-radius:24px!important}#section-social.spol-b .social-baner-kicker{display:none!important}#section-social.spol-b .social-baner-tytul{color:var(--st-tekst)!important;font:800 26px/1.1 'DM Sans',sans-serif!important;letter-spacing:0!important}#section-social.spol-b .social-baner-tytul span{display:none!important}#section-social.spol-b .social-baner-tytul::after{content:"Społeczność"}#section-social.spol-b #social-tabs{gap:2px!important;margin-bottom:12px!important;padding:4px!important;border:0!important;border-radius:16px!important;background:var(--st-karta)!important;overflow:hidden!important}#section-social.spol-b #social-tabs button{flex:1 1 auto!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--st-tekst2)!important;font:600 13px/1 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}@media (max-width:379px){#section-social.spol-b #social-tabs button{font-size:12px!important}}#section-social.spol-b #social-tabs #stab-find{flex:0 0 44px!important;display:flex!important;align-items:center;justify-content:center}#section-social.spol-b #stab-find .stab-ikona{display:block!important}#section-social.spol-b #stab-find .stab-tekst{display:none!important}#section-social.spol-b #friends-badge{position:absolute!important;top:1px!important;right:1px!important;width:auto!important;min-width:16px;height:16px!important;padding:0 4px;border-radius:8px!important;background:var(--st-akcent3)!important;color:var(--st-karta);font:700 10px/16px 'DM Sans',sans-serif!important;text-align:center;box-sizing:border-box;pointer-events:none}#section-social.spol-b #social-tabs button[aria-pressed=true]{background:var(--st-karta2)!important;color:var(--st-tekst)!important;box-shadow:inset 0 0 0 1px var(--st-akcent3)}#section-social.spol-b #social-tabs button:focus-visible{outline:2px solid var(--st-akcent3);outline-offset:-2px}
 #section-social.spol-b #social-feed-content{display:none}#section-social.spol-b #spol-nowa[hidden]{display:block}</style>
+<style id="spol-zakladki-598b">#social-tabs.st-zakladki{display:flex;gap:0;padding:0;background:none;border:1px solid var(--st-linia);border-radius:10px;overflow:hidden;margin-bottom:16px}#social-tabs .st-zakladka{flex:1;position:relative;min-height:0;border:none;border-radius:0;background:transparent;color:var(--st-tekst2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;font-weight:400;line-height:normal;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer}#social-tabs .st-zakladka+.st-zakladka{border-left:1px solid var(--st-linia)}#social-tabs .st-zakladka[aria-pressed="true"]{background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);box-shadow:none}#social-tabs .stab-ikona{display:none}#social-search-inp.st-pole{min-height:0;width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:14px;line-height:normal;padding:11px 14px 11px 40px;border-radius:10px;outline:none;box-sizing:border-box}#social-search-inp.st-pole:focus-visible{outline:none}#social-search-inp.st-pole::placeholder{color:#757575}#section-social .st-pusty{display:block;text-align:center;padding:var(--sp-pusty,32px) 0;color:var(--st-tekst2);font-size:12px;line-height:normal;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums}#section-social .st-pusty.sp-pusty-wiersz{line-height:1.8}</style>
 <style>
 /* ══ BIEGAMY — PREMIUM UI v3 ══════════════════════════════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -1002,17 +1003,17 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     </div>
   </div>
   <div style="padding:12px 16px 0 16px;">
-    <div id="social-tabs" style="display:flex;gap:0;border:1px solid var(--st-linia);border-radius:10px;overflow:hidden;margin-bottom:16px;">
-      <button id="stab-feed" onclick="switchSocialTab('feed')" aria-pressed="true" style="flex:1;background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:none;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Aktywność</button>
-      <button id="stab-challenges" onclick="switchSocialTab('challenges')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Wyzwania</button>
-      <button id="stab-friends" onclick="switchSocialTab('friends')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;position:relative;">Znajomi<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--st-akcent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span></button>
-      <button id="stab-following" onclick="switchSocialTab('following')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;">Obserwujesz</button>
-      <button id="stab-find" onclick="switchSocialTab('find')" style="flex:1;background:transparent;color:var(--st-tekst2);border:none;border-left:1px solid var(--st-linia);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 3px;cursor:pointer;" aria-label="Znajdź biegaczy"><svg class="stab-ikona" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="stab-tekst">Znajdź</span></button>
+    <div id="social-tabs" class="st-zakladki">
+      <button id="stab-feed" class="st-zakladka" onclick="switchSocialTab('feed')" aria-pressed="true">Aktywność</button>
+      <button id="stab-challenges" class="st-zakladka" onclick="switchSocialTab('challenges')">Wyzwania</button>
+      <button id="stab-friends" class="st-zakladka" onclick="switchSocialTab('friends')">Znajomi<span id="friends-badge" aria-hidden="true" style="display:none;position:absolute;top:4px;right:4px;background:var(--st-akcent);width:6px;height:6px;border-radius:50%;font-size:0;overflow:hidden;"></span></button>
+      <button id="stab-following" class="st-zakladka" onclick="switchSocialTab('following')">Obserwujesz</button>
+      <button id="stab-find" class="st-zakladka" onclick="switchSocialTab('find')" aria-label="Znajdź biegaczy"><svg class="stab-ikona" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="stab-tekst">Znajdź</span></button>
     </div>
   </div>
   <div id="social-feed" style="padding:0 16px;">
     <div id="spol-nowa" hidden></div><!-- E2 Społeczności: tablica (js/spolecznosc-nowa.mjs) za przełącznikiem nowego Dziś -->
-    <div id="social-feed-content"><div style="text-align:center;padding:40px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;line-height:1.8;">Zaobserwuj innych biegaczy<br>żeby zobaczyć ich treningi tutaj.</div></div>
+    <div id="social-feed-content"><div class="st-pusty sp-pusty-wiersz" style="--sp-pusty:40px">Zaobserwuj innych biegaczy<br>żeby zobaczyć ich treningi tutaj.</div></div>
   </div>
   <div id="social-challenges" style="display:none;padding:0 16px;">
     <div id="challenges-content"></div>
@@ -1021,16 +1022,15 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     <div id="social-friends-content"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;">Ładowanie...</div></div>
   </div>
   <div id="social-following" style="display:none;padding:0 16px;">
-    <div id="social-following-content"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Nie obserwujesz jeszcze nikogo.</div></div>
+    <div id="social-following-content"><div class="st-pusty">Nie obserwujesz jeszcze nikogo.</div></div>
   </div>
   <div id="social-find" style="display:none;padding:0 16px;">
     <div style="position:relative;margin-bottom:12px;">
-      <input id="social-search-inp" type="text" placeholder="Szukaj po imieniu..." oninput="socialSearch(this.value)"
-        style="width:100%;background:var(--st-karta);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px 11px 40px;border-radius:10px;outline:none;box-sizing:border-box;"
+      <input id="social-search-inp" class="st-pole" type="text" placeholder="Szukaj po imieniu..." oninput="socialSearch(this.value)"
         onfocus="this.style.borderColor='var(--st-akcent)'" onblur="this.style.borderColor='var(--st-linia)'">
       <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--st-tekst2)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
-    <div id="social-search-results"><div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Wpisz imię żeby szukać</div></div>
+    <div id="social-search-results"><div class="st-pusty">Wpisz imię żeby szukać</div></div>
   </div>
 </div>
 
@@ -9524,7 +9524,7 @@ function switchSocialTab(tab) {
   ['feed','challenges','friends','following','find'].forEach(function(t) {
     const btn = document.getElementById('stab-' + t);
     const panel = document.getElementById('social-' + t);
-    if (btn) { btn.style.background = t===tab?'rgba(var(--st-akcent-rgb),0.12)':'transparent'; btn.style.color = t===tab?'var(--st-akcent)':'var(--st-tekst2)'; btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }
+    if (btn) { btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }
     if (panel) panel.style.display = t===tab?'block':'none';
   });
   if (tab==='feed') _spolAktywnosc();
@@ -10334,7 +10334,7 @@ async function loadSocialFeed(compact) {
   if (_athleteId && !publicIds.includes(_athleteId)) publicIds.push(_athleteId);
 
   if (!publicIds.length) {
-    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
+    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div class="st-pusty">Brak aktywno\u015bci.</div>');
     return;
   }
 
@@ -10369,7 +10369,7 @@ async function loadSocialFeed(compact) {
     .slice(0, compact ? 8 : 60);
 
   if (!logs || logs.length === 0) {
-    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
+    feedEl.innerHTML = PUSTKA.dekoruj('treningi', '<div class="st-pusty">Brak aktywno\u015bci.</div>');
     return;
   }
 
@@ -10444,7 +10444,7 @@ async function loadSocialFeed(compact) {
     +'</div>'
   }
   const rendered = logs.map((l,i) => buildCard(l,i)).filter(Boolean).join('');
-  feedEl.innerHTML = rendered || PUSTKA.dekoruj('treningi', '<div style="text-align:center;padding:20px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak aktywno\u015bci.</div>');
+  feedEl.innerHTML = rendered || PUSTKA.dekoruj('treningi', '<div class="st-pusty" style="--sp-pusty:20px">Brak aktywno\u015bci.</div>');
   if (!compact) { const ids=logs.map(function(l){return l.id;}); loadCommentCounts(ids); }
 }
 
@@ -10918,7 +10918,7 @@ async function loadFollowing() {
     .eq('follower_id', _athleteId);
 
   if (!followRows || followRows.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Nie obserwujesz jeszcze nikogo.</div>';
+    el.innerHTML = '<div class="st-pusty">Nie obserwujesz jeszcze nikogo.</div>';
     return;
   }
 
@@ -10929,7 +10929,7 @@ async function loadFollowing() {
     .in('id', ids);
 
   if (!athletes || athletes.length === 0) {
-    el.innerHTML = PUSTKA.dekoruj('znajomi', '<div style="text-align:center;padding:32px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak danych obserwowanych.</div>');
+    el.innerHTML = PUSTKA.dekoruj('znajomi', '<div class="st-pusty">Brak danych obserwowanych.</div>');
     return;
   }
 
@@ -10981,7 +10981,7 @@ async function loadSuggestedProfiles() {
     .limit(6);
 
   if (!data || data.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:24px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Wpisz imię żeby szukać</div>';
+    el.innerHTML = '<div class="st-pusty" style="--sp-pusty:24px">Wpisz imię żeby szukać</div>';
     return;
   }
   const { data: myF } = await sb.from('follows').select('following_id').eq('follower_id', _athleteId);
@@ -11001,7 +11001,7 @@ async function _doSearch(q) {
     .limit(20);
   const results = (data || []).filter(a => a.id !== _athleteId);
   if (!results.length) {
-    el.innerHTML = PUSTKA.dekoruj('wyniki', '<div style="text-align:center;padding:24px 0;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Brak wyników dla "' + escapeHtml(q) + '"</div>');
+    el.innerHTML = PUSTKA.dekoruj('wyniki', '<div class="st-pusty" style="--sp-pusty:24px">Brak wyników dla "' + escapeHtml(q) + '"</div>');
     return;
   }
   const { data: myF } = await sb.from('follows').select('following_id').eq('follower_id', _athleteId);

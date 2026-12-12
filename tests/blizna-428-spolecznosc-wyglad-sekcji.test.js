@@ -34,8 +34,8 @@ test('(2) klasa spol-b: razem z nową tablicą, zdejmowana przy starej Aktywnoś
 });
 
 test('(3) zakładki: znaczniki mają uchwyty, przełącznik ustawia aria-pressed; styl B: 13 px DM Sans, 44 px, przewijanie w poziomie, stan aktywny', () => {
-  assert.equal((ZAW.match(/<div id="social-tabs" style="display:flex;/g) || []).length, 1);
-  assert.ok(ZAW.includes('<button id="stab-feed" onclick="switchSocialTab(\'feed\')" aria-pressed="true" style='), 'Aktywność aktywna od wejścia');
+  assert.equal((ZAW.match(/<div id="social-tabs" class="st-zakladki">/g) || []).length, 1);   /* 598b: wygląd starej sekcji w arkuszu #spol-zakladki-598b */
+  assert.ok(ZAW.includes('<button id="stab-feed" class="st-zakladka" onclick="switchSocialTab(\'feed\')" aria-pressed="true">'), 'Aktywność aktywna od wejścia');
   assert.ok(ZAW.includes("btn.setAttribute('aria-pressed', String(t===tab)); if (t===tab && btn.parentNode && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) btn.parentNode.scrollLeft = Math.max(0, btn.offsetLeft - 40); }"), 'przełącznik ustawia aria-pressed i przewija pasek do aktywnej zakładki');
   const pasek = regula(SEKCJA, '#section-social.spol-b #social-tabs'), guzik = regula(SEKCJA, '#section-social.spol-b #social-tabs button'), aktywna = regula(SEKCJA, '#section-social.spol-b #social-tabs button[aria-pressed=true]');
   assert.match(pasek, /overflow:hidden!important/, 'od S-B4 bez przewijania: pięć zakładek mieści się naraz (blizna-433)'); assert.match(pasek, /background:var\(--st-karta\)!important/);
