@@ -36,7 +36,7 @@ test('trener.html: imię, inicjały, cel, reakcja, tempo, komentarz i GIF trener
   const t = czytaj('trener.html');
   for (const w of [
     "+ escapeHtml(initials) + '</div>'", "+ escapeHtml(athName) + '</span>'", "'\"' + escapeHtml(feedbackText) +",
-    "const pace = l.pace ? escapeHtml(l.pace) + '/km' : '';", "'GAP ' + escapeHtml(l.gap_pace)", "'♥ ' + escapeHtml(l.heart_rate)",
+    "const pace = l.pace ? escapeHtml(l.pace) + '/km' : '';", "'GAP ' + escapeHtml(l.gap_pace)", `'<span class="ik ik-serce-pelne" aria-hidden="true"></span> ' + escapeHtml(l.heart_rate)`,
     "${escapeHtml(l.athlete_reaction)}", "${l.coach_gif && safeUrlAttr(l.coach_gif) ? `<div style=\"margin-bottom:6px;\"><img src=\"${safeUrlAttr(l.coach_gif)}\"", "${escapeHtml(l.coach_comment)}</div>",
     "data-name=\"${escapeHtml(a.full_name || '')}\" onclick=\"doCopyToAthlete('${a.id}', this.dataset.name, ", "onclick=\"openAthleteProfile(this.dataset.id, this.dataset.name)\"",
     "+ escapeHtml(ini) + '</div>'", "+ escapeHtml(name) + '</div>'", "+ escapeHtml(a.goal) + '</div>'", "+ escapeHtml(n.name) + '</div>'",
@@ -112,7 +112,7 @@ test('runda 2: trener.html — data celu w atrybucie, tempo, ból, typ posiłku 
     "data-date=\"${escapeHtml(g.date || '')}\" data-type=\"${escapeHtml(raceType)}\"",
     "const pace=l.pace?escapeHtml(l.pace)+'/km':'';",
     "${escapeHtml(window.BOL ? BOL.nazwaPoziomu(a.bol.poziom) : a.bol.poziom)}, ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : a.bol.miejsce)}",
-    "🩹 ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : 'ból')}",
+    '<span class="ik ik-plaster" aria-hidden="true"></span> $' + "{escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : 'ból')}",
     "const typeLabel = escapeHtml(typeLabels[m.meal_type] || m.meal_type || '');",
     "Wszystko OK · ${Number(brief.ok_count)||0}",
     "${Number(s.km_week)||0}", "${Number(s.regularity_pct)||0}%", "${Number(s.pending_intakes)||0}",

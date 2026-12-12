@@ -111,16 +111,16 @@ test('(6) trener widzi to samo co dotąd: plakietka z liczbą, kolor dzwonka, to
   assert.equal(s.kropka.style.display, 'flex'); assert.equal(s.kropka.textContent, 3); assert.equal(s.kropka.style.background, '#5b8cff');
   assert.match(s.kropka.style.cssText, /min-width:16px/);
   assert.equal(s.dzwonek.atrybuty.stroke, 'var(--st-akcent)');
-  assert.deepEqual(s.toasty, ['💬 Zawodnik napisał wiadomość'], 'pierwsza nieprzeczytana');
+  assert.deepEqual(s.toasty, ['Zawodnik napisał wiadomość'], 'pierwsza nieprzeczytana');
   await s.kod.sprawdz();
   assert.equal(s.toasty.length, 1, 'ta sama liczba: bez nowego toastu');
   s.nieprzeczytane = 12; await s.kod.sprawdz();
   assert.equal(s.kropka.textContent, '9+');
-  assert.deepEqual(s.toasty.slice(1), ['💬 Nowa wiadomość od zawodnika'], 'kolejna przy już nieprzeczytanych');
+  assert.deepEqual(s.toasty.slice(1), ['Nowa wiadomość od zawodnika'], 'kolejna przy już nieprzeczytanych');
   s.nieprzeczytane = 0; await s.kod.sprawdz();
   assert.equal(s.kropka.style.display, 'none'); assert.equal(s.dzwonek.atrybuty.stroke, 'var(--st-tekst2)');
   s.nieprzeczytane = 1; await s.kod.sprawdz();
-  assert.equal(s.toasty[2], '💬 Zawodnik napisał wiadomość');
+  assert.equal(s.toasty[2], 'Zawodnik napisał wiadomość');
 });
 
 test('(7) błąd sieci nie gasi plakietki i nie blokuje następnych prób', async () => {

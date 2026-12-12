@@ -46,14 +46,14 @@ test('601a (4) wyjątki danych zostają: kolory typów treningu i paleta awatar�
 test('601a (5) teksty bez „AI”: widoczne napisy opisują, co się dzieje; w kodzie zostają tylko komunikaty konsoli', () => {
   const wiersze = K.split('\n').filter((l) => /\bAI\b/.test(l));
   for (const l of wiersze) assert.match(l, /console\.(error|warn)\(/, 'AI poza konsolą: ' + l.trim().slice(0, 90));
-  assert.ok(TRENER.includes('🧠 Raporty</button>'));
+  assert.ok(TRENER.includes('ik-mozg" aria-hidden="true"></span> Raporty</button>'));
   assert.ok(K.includes('Układamy plan... (10-30 sek)'));
   assert.ok(K.includes('zostaną użyte przy układaniu planu'));
   assert.ok(K.includes('Zapisano. Kolejne plany będą bliższe Twojemu stylowi'));
   assert.ok(K.includes("'Plan ' + athleteName"));
   assert.ok(K.includes("'Auto-zapisany z planu ('"));
   assert.ok(K.includes('Doklej screeny do planu '));
-  assert.match(TRENER, /✨ Generuj nowy raport\s*\n/);
+  assert.match(TRENER, /<\/span> Generuj nowy raport\s*\n/);
 });
 
 test('601a (6) funkcje bez zmian: skrypty inline się kompilują, escapeHtml i dialogi z 593 na miejscu', () => {

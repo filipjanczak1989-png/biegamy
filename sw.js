@@ -79,6 +79,7 @@ const PRECACHE_URLS = [
   '/theme.css',
   '/css/styl-biegamy.css',
   '/css/plan.css',            // ikony Planu (blizna-597b)
+  '/css/trener.css',          // ikony panelu trenera (blizna-601b)
   '/manifest.json',
   '/offline.html',
   '/assets/ui/pustki/pustka-offline.webp',

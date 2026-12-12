@@ -175,7 +175,7 @@ test('(5) SW: emblematy w pamięci podręcznej (opcjonalne, nie wstrzymują inst
   assert.equal(pyt('/sb' + '.js'), true); assert.equal(pyt('/'), true); assert.equal(pyt('/zawodnik.html'), true);
   /* pomocnik zakresu zdejmuje dokładnie linie tej paczki */
   const { swBezKartyKm } = require('./_zakres-karta-km.js'), bez = swBezKartyKm(SW);
-  assert.ok(!bez.includes('assets/ui/forma') && !bez.includes('blizna-558')); assert.equal(SW.split('\n').length - bez.split('\n').length, 17, 'siedem wpisów i jedna linia w isStaticAsset z tej paczki oraz cztery starsze linie modułów i dwie linie css/styl-biegamy.css (blizna 594) i dwie linie js/dialogi.js (blizna 594b) i jedna linia css/plan.css (blizna 597b) (od 568 także moduł karty „Paliwo na dziś”)');
+  assert.ok(!bez.includes('assets/ui/forma') && !bez.includes('blizna-558')); assert.equal(SW.split('\n').length - bez.split('\n').length, 18, 'siedem wpisów i jedna linia w isStaticAsset z tej paczki oraz cztery starsze linie modułów i dwie linie css/styl-biegamy.css (blizna 594) i dwie linie js/dialogi.js (blizna 594b) i jedna linia css/plan.css (blizna 597b) i jedna linia css/trener.css (blizna 601b) (od 568 także moduł karty „Paliwo na dziś”)');
   assert.ok(bez.includes("    return /\\.(html|css|m?js|png|jpg|jpeg|svg|ico|woff2?|ttf|json)$/i.test(url.pathname)\n      || url.pathname === '/';"));
   const t0 = czytaj('tests/blizna-558-forma-emblematy.test.js');
   assert.doesNotMatch(t0, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); assert.doesNotMatch(t0, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);

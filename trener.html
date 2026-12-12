@@ -18,7 +18,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <title>BiegaMy — Panel Trenera</title>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="css/styl-biegamy.css"><!-- blizna-593: klocki okienka od dołu (js/dialogi.js) -->
+<link rel="stylesheet" href="css/styl-biegamy.css"><link rel="stylesheet" href="css/trener.css"><!-- blizna-601b: ikony panelu trenera --><!-- blizna-593: klocki okienka od dołu (js/dialogi.js) -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 
@@ -323,7 +323,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
 
 <!-- ━━━━━━━━ KLAUDIUSZ BRIEF DNIA ━━━━━━━━ -->
 <div class="sec-hdr fi" style="margin-top:8px;">
-  <div class="sec-title">🟠 Klaudiusz</div>
+  <div class="sec-title"><span class="ik ik-kropka" aria-hidden="true"></span> Klaudiusz</div>
   <div class="sec-meta" id="kbDate">—</div>
 </div>
 <div class="kb-wrap fi" id="kbWrap">
@@ -341,7 +341,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
 <!-- ═══ TRENER-PORANEK v1: zbiorcze alerty "z kim dzis porozmawiac" (dane z silnika Formy) ═══ -->
 <div class="fi" id="poranek-sec" style="padding:0 16px;margin-bottom:14px;display:none;">
   <div onclick="tpTogglePoranek()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;margin-bottom:8px;">
-    <span style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.5);">☀️ Poranek trenera</span>
+    <span style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.5);"><span class="ik ik-slonce" aria-hidden="true"></span> Poranek trenera</span>
     <span id="poranek-arrow" style="font-size:11px;color:rgba(255,255,255,0.4);transition:transform 0.2s;">▼</span>
   </div>
   <div id="poranek-lista"></div>
@@ -363,7 +363,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
 <!-- Baner Radio -->
 <div class="fi" style="padding:0 16px;margin-bottom:16px;">
   <button onclick="location.href='radio.html'" style="width:100%;background:linear-gradient(135deg,rgba(var(--st-akcent-rgb),0.12),rgba(var(--st-akcent-rgb),0.06));border:1px solid rgba(var(--st-akcent-rgb),0.35);border-radius:16px;padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:left;transition:border-color 0.15s;" onmouseover="this.style.borderColor='rgba(var(--st-akcent-rgb),0.6)'" onmouseout="this.style.borderColor='rgba(var(--st-akcent-rgb),0.35)'">
-    <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 2px 10px rgba(var(--st-akcent-rgb),0.4);">📻</div>
+    <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 2px 10px rgba(var(--st-akcent-rgb),0.4);"><span class="ik ik-radio" aria-hidden="true"></span></div>
     <div style="flex:1;min-width:0;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.04em;color:var(--st-tekst);line-height:1;">Radio BiegaMy</div>
       <div style="font-size:11px;color:rgba(240,237,232,0.6);font-family:'DM Sans',sans-serif;letter-spacing:0.06em;margin-top:3px;">Wgrywaj kawałki i twórz katalog</div>
@@ -422,7 +422,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
 <div id="fresh-feedbacks-wrap" class="fi" style="display:none;margin:0 16px 16px;">
   <div class="sec-hdr" style="margin-bottom:10px;">
     <div class="sec-title" style="display:flex;align-items:center;gap:8px;">
-      <span style="color:var(--st-akcent);">💬</span>
+      <span style="color:var(--st-akcent);"><span class="ik ik-dymek" aria-hidden="true"></span></span>
       <span>Nowe opinie</span>
       <span id="fresh-feedbacks-count" style="background:var(--st-akcent);color:#fff;border-radius:10px;padding:1px 8px;font-size:10px;font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:0.04em;">0</span>
     </div>
@@ -432,21 +432,21 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
 
 <!-- ━━━━━━━━ MOMENTY DO ZATWIERDZENIA (Silnik Momentu) ━━━━━━━━ -->
 <div class="sec-hdr fi" id="moments-sec-hdr" style="display:none;">
-  <div class="sec-title" onclick="toggleMomentsSection()" style="cursor:pointer;user-select:none;"><span id="moments-caret" style="display:inline-block;transition:transform 0.15s;color:var(--st-akcent);font-size:0.8em;vertical-align:1px;">▸</span> ✨ Momenty do zatwierdzenia · <span id="moments-count" style="color:var(--st-akcent);">0</span></div>
+  <div class="sec-title" onclick="toggleMomentsSection()" style="cursor:pointer;user-select:none;"><span id="moments-caret" style="display:inline-block;transition:transform 0.15s;color:var(--st-akcent);font-size:0.8em;vertical-align:1px;">▸</span> <span class="ik ik-iskra" aria-hidden="true"></span> Momenty do zatwierdzenia · <span id="moments-count" style="color:var(--st-akcent);">0</span></div>
   <button class="sec-action" onclick="loadPendingMoments()">↻ Odśwież</button>
 </div>
 <div class="intake-section fi" id="moments-section" style="display:none;"></div>
 
 <!-- ━━━━━━━━ PROŚBY O TRENERA (K2, 20.11.2026) ━━━━━━━━ -->
 <div class="sec-hdr fi" id="prosby-sec-hdr" style="display:none;">
-  <div class="sec-title">🙋 Prośby o trenera · <span id="prosby-count" style="color:var(--st-akcent);">0</span></div>
+  <div class="sec-title"><span class="ik ik-osoba" aria-hidden="true"></span> Prośby o trenera · <span id="prosby-count" style="color:var(--st-akcent);">0</span></div>
   <button class="sec-action" onclick="loadProsbyTrenera()">↻ Odśwież</button>
 </div>
 <div class="intake-section fi" id="prosby-section"></div>
 
 <!-- ━━━━━━━━ NOWE ZGŁOSZENIA Z ANKIETY ━━━━━━━━ -->
 <div class="sec-hdr fi" id="intake-sec-hdr" style="display:none;">
-  <div class="sec-title">📋 Nowe zgłoszenia · <span id="intake-count" style="color:var(--st-akcent);">0</span></div>
+  <div class="sec-title"><span class="ik ik-regulamin" aria-hidden="true"></span> Nowe zgłoszenia · <span id="intake-count" style="color:var(--st-akcent);">0</span></div>
   <button class="sec-action" onclick="loadPendingIntakes()">↻ Odśwież</button>
 </div>
 <div class="intake-section fi" id="intake-section"></div>
@@ -468,7 +468,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
   </div>
 </div>
 
-<div class="sec-hdr fi"><div class="sec-title">Zawodnicy</div><div style="display:flex;gap:8px;"><button class="sec-action" onclick="openTemplateModal()" style="color:var(--st-ok);">📋 Szablon</button><button class="sec-action" onclick="openAthModal()">+ Dodaj</button></div></div>
+<div class="sec-hdr fi"><div class="sec-title">Zawodnicy</div><div style="display:flex;gap:8px;"><button class="sec-action" onclick="openTemplateModal()" style="color:var(--st-ok);"><span class="ik ik-regulamin" aria-hidden="true"></span> Szablon</button><button class="sec-action" onclick="openAthModal()">+ Dodaj</button></div></div>
 <div class="ath-list" id="ath-list"></div>
 
 <div class="panel-overlay" id="panel" onclick="closePanelBg(event)">
@@ -477,7 +477,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     <div class="panel-av" id="pav">MK</div>
     <div><div class="panel-name" id="pname">Marek Kowalski</div><div class="panel-meta" id="pmeta">Cel: ... PB: ...</div><div id="pname-bezkonta" style="display:none;font-size:9px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;letter-spacing:0.06em;border:1px solid var(--st-linia);border-radius:8px;padding:1px 6px;margin-top:4px;">nie dokończył rejestracji</div></div>
     <button id="p-intake-btn" onclick="openAthleteIntake()" title="Otwórz ankietę startową" style="background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.35);color:#a78bfa;width:36px;height:36px;border-radius:10px;cursor:pointer;display:none;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0;font-size:16px;" onmouseover="this.style.background='rgba(139,92,246,0.22)'" onmouseout="this.style.background='rgba(139,92,246,0.12)'">
-      📋
+      <span class="ik ik-regulamin" aria-hidden="true"></span>
     </button>
     <button onclick="viewAsAthlete()" title="Zobacz jako zawodnik" style="background:rgba(var(--st-akcent-rgb),0.12);border:1px solid rgba(var(--st-akcent-rgb),0.35);color:var(--st-akcent);width:36px;height:36px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0;" onmouseover="this.style.background='rgba(var(--st-akcent-rgb),0.22)'" onmouseout="this.style.background='rgba(var(--st-akcent-rgb),0.12)'">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -492,11 +492,11 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     <button class="ptab" onclick="ptab('cl',this)">Strefy</button>
     <button class="ptab" onclick="ptab('pb',this)">PB/Cele</button>
     <button class="ptab" onclick="ptab('st',this)">Statystyki</button>
-    <button class="ptab" onclick="ptab('fo',this)" style="color:#8b5cf6;">📈 Forma</button>
-    <button class="ptab" onclick="ptab('di',this)" style="color:var(--st-ok);">🥗 Dieta</button>
-    <button class="ptab" onclick="ptab('no',this)" style="color:var(--st-akcent);">📝 Notatki</button>
-    <button class="ptab" onclick="ptab('ai',this)" style="color:#8b5cf6;">🧠 Raporty</button>
-    <button class="ptab" onclick="ptab('tp',this)" style="color:var(--st-ok);">🏋️ Plany</button>
+    <button class="ptab" onclick="ptab('fo',this)" style="color:#8b5cf6;"><span class="ik ik-wykres-gora" aria-hidden="true"></span> Forma</button>
+    <button class="ptab" onclick="ptab('di',this)" style="color:var(--st-ok);"><span class="ik ik-jablko" aria-hidden="true"></span> Dieta</button>
+    <button class="ptab" onclick="ptab('no',this)" style="color:var(--st-akcent);"><span class="ik ik-notatka" aria-hidden="true"></span> Notatki</button>
+    <button class="ptab" onclick="ptab('ai',this)" style="color:#8b5cf6;"><span class="ik ik-mozg" aria-hidden="true"></span> Raporty</button>
+    <button class="ptab" onclick="ptab('tp',this)" style="color:var(--st-ok);"><span class="ik ik-hantla" aria-hidden="true"></span> Plany</button>
     <button class="ptab" onclick="ptab('str',this)" style="color:#FC4C02;">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="#FC4C02" style="vertical-align:middle;margin-right:3px;"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava
     </button>
@@ -510,7 +510,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
       </div>
       <!-- Telefon zawodnika -->
       <div id="pov-phone-row" style="display:none;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
-        <span style="font-size:16px;">📱</span>
+        <span style="font-size:16px;"><span class="ik ik-telefon" aria-hidden="true"></span></span>
         <div>
           <div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">Telefon</div>
           <div style="font-size:13px;font-family:'DM Sans',sans-serif;color:var(--st-tekst);margin-top:2px;" id="pov-phone">—</div>
@@ -566,7 +566,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     <!-- ZAKŁADKA FORMA — CTL/ATL/TSB dla wybranego zawodnika -->
     <div id="pfo" style="display:none;">
       <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:0.04em;">📈 Forma zawodnika</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:0.04em;"><span class="ik ik-wykres-gora" aria-hidden="true"></span> Forma zawodnika</div>
         <div style="font-size:11px;color:rgba(255,255,255,0.6);font-family:'DM Sans',sans-serif;margin-top:3px;">CTL · ATL · TSB — 90 dni</div>
       </div>
       <!-- FORMA-PREMIUM-DIAL (pfo): orb gotowosci dla podgladu trenera -->
@@ -635,11 +635,11 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
       <!-- Storytelling header dla trenera panel — premium glassmorphism analog -->
       <div id="pfo-story" style="display:none;position:relative;overflow:hidden;background:rgba(20,15,30,0.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:22px 18px;margin-bottom:14px;text-align:center;transition:all 0.4s cubic-bezier(0.4,0,0.2,1);">
         <div id="pfo-story-bg" style="position:absolute;inset:0;background:radial-gradient(circle at 30% 20%, rgba(var(--st-akcent-rgb),0.15) 0%, transparent 50%);transition:all 0.6s ease;pointer-events:none;"></div>
-        <div id="pfo-story-icon" style="position:relative;font-size:44px;line-height:1;margin-bottom:10px;animation:storyPulse 2.4s ease-in-out infinite;">⏳</div>
+        <div id="pfo-story-icon" style="position:relative;font-size:44px;line-height:1;margin-bottom:10px;animation:storyPulse 2.4s ease-in-out infinite;"><span class="ik ik-klepsydra" aria-hidden="true"></span></div>
         <div id="pfo-story-headline" style="position:relative;font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.05em;color:#fff;margin-bottom:5px;line-height:1.05;">WCZYTUJĘ FORMĘ</div>
         <div id="pfo-story-subline" style="position:relative;font-family:'DM Sans',sans-serif;font-size:12px;font-style:italic;color:rgba(255,255,255,0.75);line-height:1.45;"></div>
         <div id="pfo-story-rec-wrap" style="position:relative;display:none;margin-top:14px;padding:10px 12px;background:rgba(255,255,255,0.05);border-left:3px solid var(--st-akcent);border-radius:6px;text-align:left;">
-          <div style="font-family:'DM Sans',sans-serif;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-akcent);margin-bottom:3px;font-weight:700;">💡 Zalecenie</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-akcent);margin-bottom:3px;font-weight:700;"><span class="ik ik-zarowka" aria-hidden="true"></span> Zalecenie</div>
           <div id="pfo-story-rec" style="font-family:'DM Sans',sans-serif;font-size:11px;color:rgba(255,255,255,0.9);line-height:1.45;"></div>
         </div>
       </div>
@@ -677,21 +677,21 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
         <div style="text-align:center;margin-top:2px;font-size:8px;font-family:'DM Sans',sans-serif;color:rgba(255,255,255,0.4);letter-spacing:0.1em;">TRIMP DZIENNY</div>
       </div>
       <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;margin-bottom:14px;">
-        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;">📊 Stres tygodnia (8 ostatnich)</div>
+        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;"><span class="ik ik-slupki" aria-hidden="true"></span> Stres tygodnia (8 ostatnich)</div>
         <div id="pfo-weekly-bars" style="display:flex;align-items:flex-end;gap:5px;height:100px;"></div>
       </div>
       <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;margin-bottom:14px;">
-        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;">🗓 Aktywność (13 tyg)</div>
+        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;"><span class="ik ik-kalendarz" aria-hidden="true"></span> Aktywność (13 tyg)</div>
         <div id="pfo-heatmap" style="overflow-x:auto;"></div>
       </div>
       <div id="pfo-watch-acts" style="display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;margin-bottom:14px;"></div>
       <div id="pfo-hrzones" style="display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;margin-bottom:14px;"></div>
       <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;margin-bottom:14px;">
-        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;">🔥 Kalorie (8 ost.)</div>
+        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;"><span class="ik ik-ogien" aria-hidden="true"></span> Kalorie (8 ost.)</div>
         <div id="pfo-kcal-weekly" style="display:flex;align-items:flex-end;gap:5px;height:100px;"></div>
       </div>
       <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;">
-        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;">🥧 Typy treningów (7 dni)</div>
+        <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:10px;"><span class="ik ik-wykres-kolowy" aria-hidden="true"></span> Typy treningów (7 dni)</div>
         <div id="pfo-types-content"></div>
       </div>
     </div>
@@ -713,11 +713,11 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     <!-- ZAKŁADKA NOTATKI TRENERA -->
     <div id="pno" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">📝 Moje notatki</div>
+        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;"><span class="ik ik-notatka" aria-hidden="true"></span> Moje notatki</div>
         <button class="notes-list-add" onclick="openNotesModal(window._selectedAthleteId)">+ Dodaj</button>
       </div>
       <div style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;line-height:1.5;background:rgba(var(--st-akcent-rgb),0.06);border:1px solid rgba(var(--st-akcent-rgb),0.2);border-radius:8px;padding:10px;margin-bottom:14px;">
-        💡 Prywatne notatki — zawodnik ich NIE widzi. Klaudiusz wykorzysta je przy generowaniu planów i raportów.
+        <span class="ik ik-zarowka" aria-hidden="true"></span> Prywatne notatki — zawodnik ich NIE widzi. Klaudiusz wykorzysta je przy generowaniu planów i raportów.
       </div>
       <div id="coach-notes-list">
         <div style="padding:20px 0;text-align:center;color:var(--st-tekst2);font-size:12px;font-family:'DM Sans',sans-serif;">Wybierz zawodnika.</div>
@@ -725,12 +725,12 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     </div>
     
     <div id="pai" style="display:none;">
-      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:12px;">🧠 Analiza</div>
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:12px;"><span class="ik ik-mozg" aria-hidden="true"></span> Analiza</div>
       <!-- Przyciski generuj — NA GÓRZE z !important żeby NIC ich nie ukryło -->
       <div id="pai-gen-row" style="display:flex !important;gap:6px;margin-bottom:14px;visibility:visible !important;opacity:1 !important;min-height:42px;">
-        <button class="pai-gen-btn" data-period="1" onclick="generateAIReportFromPanel(1)" style="display:flex !important;visibility:visible !important;opacity:1 !important;flex:1;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:11px 8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;cursor:pointer;align-items:center;justify-content:center;">📅 Dzień</button>
-        <button class="pai-gen-btn" data-period="7" onclick="generateAIReportFromPanel(7)" style="display:flex !important;visibility:visible !important;opacity:1 !important;flex:1;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:11px 8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;cursor:pointer;align-items:center;justify-content:center;">📊 Tydzień</button>
-        <button class="pai-gen-btn" data-period="28" onclick="generateAIReportFromPanel(28)" style="display:flex !important;visibility:visible !important;opacity:1 !important;flex:1;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:11px 8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;cursor:pointer;align-items:center;justify-content:center;">📈 Miesiąc</button>
+        <button class="pai-gen-btn" data-period="1" onclick="generateAIReportFromPanel(1)" style="display:flex !important;visibility:visible !important;opacity:1 !important;flex:1;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:11px 8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;cursor:pointer;align-items:center;justify-content:center;"><span class="ik ik-kalendarz" aria-hidden="true"></span> Dzień</button>
+        <button class="pai-gen-btn" data-period="7" onclick="generateAIReportFromPanel(7)" style="display:flex !important;visibility:visible !important;opacity:1 !important;flex:1;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:11px 8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;cursor:pointer;align-items:center;justify-content:center;"><span class="ik ik-slupki" aria-hidden="true"></span> Tydzień</button>
+        <button class="pai-gen-btn" data-period="28" onclick="generateAIReportFromPanel(28)" style="display:flex !important;visibility:visible !important;opacity:1 !important;flex:1;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:11px 8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;cursor:pointer;align-items:center;justify-content:center;"><span class="ik ik-wykres-gora" aria-hidden="true"></span> Miesiąc</button>
       </div>
       <div id="pai-content">
         <div style="padding:20px 0;text-align:center;color:var(--st-tekst2);font-size:12px;font-family:'DM Sans',sans-serif;">Wybierz zawodnika.</div>
@@ -741,7 +741,7 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     <!-- ━━━━━━━━━━ Plany Treningowe ━━━━━━━━━━ -->
     <div id="ptp" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">🏋️ Plany Treningowe</div>
+        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;"><span class="ik ik-hantla" aria-hidden="true"></span> Plany Treningowe</div>
         <button onclick="openCreateTrainingPlanModal()" style="background:linear-gradient(135deg,var(--st-ok),#16a34a);border:none;color:#fff;padding:8px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:600;box-shadow:0 2px 8px rgba(var(--st-ok-rgb),0.3);">+ Nowy plan</button>
       </div>
       <div id="ptp-content" style="min-height:200px;">
@@ -986,7 +986,7 @@ async function generateAIReportFromPanel(periodDays) {
   
   const originalText = targetBtn.textContent;
   btns.forEach(b => { b.disabled = true; b.style.opacity = '0.5'; });
-  targetBtn.textContent = '⏳ ...';
+  targetBtn.textContent = '...';
   targetBtn.style.opacity = '0.9';
 
   try {
@@ -1018,7 +1018,7 @@ async function generateAIReportFromPanel(periodDays) {
     }
     
     const typeLabel = periodDays === 1 ? 'Dzienny' : periodDays === 7 ? 'Tygodniowy' : 'Miesięczny';
-    showToast('✨ Raport ' + typeLabel + ' wygenerowany!');
+    showToast('Raport ' + typeLabel + ' wygenerowany!');
     await loadPanelAI();
     if (data.report_id) {
       openAIReportModal(data.report_id);
@@ -1082,16 +1082,16 @@ async function pickCoachNote(options) {
          ⚠️ W wierszu RAPORTU niżej „kontuzje" ZOSTAJĄ i to nie jest przeoczenie:
          `generate-athlete-report` i `generate-coach-brief` `injuries` NIE czytają
          (sprawdzone 28.08). Ta sama fraza jest tam nadal prawdziwa. */
-      subtitle = `Plan <strong style="color:#8b5cf6;">${planLabel}</strong> dla <strong>${escapeHtml(athleteName)}</strong>${raceText}. Możesz dorzucić kontekst którego nie ma w danych — sytuacja życiowa, ostatnie starty, samopoczucie, plany dnia. <em>To opcjonalne, pomiń jeśli nie potrzeba.</em> <em style="color:#8b5cf6;display:block;margin-top:6px;font-style:normal;font-size:10px;">💡 To trwały brief tego zawodnika — zapisanie nadpisze go w bazie.</em>`;
+      subtitle = `Plan <strong style="color:#8b5cf6;">${planLabel}</strong> dla <strong>${escapeHtml(athleteName)}</strong>${raceText}. Możesz dorzucić kontekst którego nie ma w danych — sytuacja życiowa, ostatnie starty, samopoczucie, plany dnia. <em>To opcjonalne, pomiń jeśli nie potrzeba.</em> <em style="color:#8b5cf6;display:block;margin-top:6px;font-style:normal;font-size:10px;"><span class="ik ik-zarowka" aria-hidden="true"></span> To trwały brief tego zawodnika — zapisanie nadpisze go w bazie.</em>`;
       placeholder = 'np. ostatnio dużo pracował, mało spał. Lub: po ultra w górach w weekend, trzeba się rozkręcić. Lub: ma kontuzję ścięgna achilles, omijaj interwały. Lub: wraca po przerwie, trzeba spokojnie...';
-      submitLabel = '✨ Generuj plan z komentarzem';
+      submitLabel = '<span class="ik ik-iskra" aria-hidden="true"></span> Generuj plan z komentarzem';
       skipLabel = 'Pomiń — generuj bez komentarza';
     } else {
       const periodLabel = options.periodDays === 1 ? 'dziennego' : options.periodDays === 7 ? 'tygodniowego' : options.periodDays === 30 ? 'miesięcznego' : ((options.periodDays||'') + ' dni');
       title = 'Coś co warto żeby Klaudiusz wiedział?';
-      subtitle = `Raport <strong style="color:#8b5cf6;">${periodLabel}</strong> dla <strong>${escapeHtml(athleteName)}</strong>. Możesz dorzucić kontekst którego nie ma w danych — kontuzje, sytuacja życiowa, ostatnie starty, samopoczucie. <em>To opcjonalne, pomiń jeśli nie potrzeba.</em> <em style="color:#8b5cf6;display:block;margin-top:6px;font-style:normal;font-size:10px;">💡 To trwały brief tego zawodnika — zapisanie nadpisze go w bazie.</em>`;
+      subtitle = `Raport <strong style="color:#8b5cf6;">${periodLabel}</strong> dla <strong>${escapeHtml(athleteName)}</strong>. Możesz dorzucić kontekst którego nie ma w danych — kontuzje, sytuacja życiowa, ostatnie starty, samopoczucie. <em>To opcjonalne, pomiń jeśli nie potrzeba.</em> <em style="color:#8b5cf6;display:block;margin-top:6px;font-style:normal;font-size:10px;"><span class="ik ik-zarowka" aria-hidden="true"></span> To trwały brief tego zawodnika — zapisanie nadpisze go w bazie.</em>`;
       placeholder = 'np. po ultra w górach w weekend, trochę przeciążony. Lub: ma słabe wyniki krwi, suplementuje witaminy. Lub: ma ksywę Łysy, śmieje się że na szybkich akcentach poczuje wiatr we włosach...';
-      submitLabel = '✨ Generuj z komentarzem';
+      submitLabel = '<span class="ik ik-iskra" aria-hidden="true"></span> Generuj z komentarzem';
       skipLabel = 'Pomiń — generuj bez komentarza';
     }
     
@@ -1100,7 +1100,7 @@ async function pickCoachNote(options) {
         <div style="background:linear-gradient(135deg,#1a1a22,#13131a);border:1px solid rgba(139,92,246,0.3);border-radius:14px;padding:18px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.6);max-height:calc(100dvh - 32px);overflow-y:auto;">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:12px;">
             <div style="flex:1;min-width:0;">
-              <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:#8b5cf6;font-family:'DM Sans',sans-serif;margin-bottom:2px;">💬 Kontekst dla Klaudiusza</div>
+              <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:#8b5cf6;font-family:'DM Sans',sans-serif;margin-bottom:2px;"><span class="ik ik-dymek" aria-hidden="true"></span> Kontekst dla Klaudiusza</div>
               <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--st-tekst);line-height:1.1;">${title}</div>
             </div>
             <button onclick="window._cnResolve(null)" style="flex-shrink:0;background:rgba(255,255,255,0.06);border:1px solid var(--st-linia);color:var(--st-tekst);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:13px;">✕</button>
@@ -1196,14 +1196,14 @@ function pickReportDate(periodDays) {
     let title, headerTag, todayLabel, yesterdayLabel, dayBeforeLabel, customLabel;
     if (periodDays === 1) {
       title = 'Który dzień?';
-      headerTag = '📅 Raport dnia';
+      headerTag = '<span class="ik ik-kalendarz" aria-hidden="true"></span> Raport dnia';
       todayLabel = 'DZIŚ';
       yesterdayLabel = 'WCZORAJ';
       dayBeforeLabel = '2 DNI TEMU';
       customLabel = 'lub własna data (max 7 dni wstecz)';
     } else if (periodDays === 7) {
       title = 'Tydzień kończący się kiedy?';
-      headerTag = '📅 Raport tygodniowy';
+      headerTag = '<span class="ik ik-kalendarz" aria-hidden="true"></span> Raport tygodniowy';
       todayLabel = 'OSTATNIE 7 DNI';
       yesterdayLabel = 'TYDZIEŃ DO WCZORAJ';
       dayBeforeLabel = 'TYDZIEŃ DO 2 DNI TEMU';
@@ -1211,7 +1211,7 @@ function pickReportDate(periodDays) {
     } else {
       // miesięczny / inny
       title = 'Okres kończący się kiedy?';
-      headerTag = '📅 Raport ' + (periodDays === 30 ? 'miesięczny' : (periodDays + ' dni'));
+      headerTag = '<span class="ik ik-kalendarz" aria-hidden="true"></span> Raport ' + (periodDays === 30 ? 'miesięczny' : (periodDays + ' dni'));
       todayLabel = 'OSTATNIE ' + periodDays + ' DNI';
       yesterdayLabel = 'OKRES DO WCZORAJ';
       dayBeforeLabel = 'OKRES DO 2 DNI TEMU';
@@ -1347,8 +1347,8 @@ async function loadPanelTrainingPlans() {
         </div>
         ${p.ai_summary ? `<div style="font-family:'DM Sans',sans-serif;font-size:10px;color:#cbd5e1;line-height:1.5;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);">${escapeHtml(p.ai_summary)}</div>` : ''}
         <div style="display:flex;gap:14px;margin-top:8px;font-family:'DM Sans',sans-serif;font-size:9px;color:var(--st-tekst2);letter-spacing:0.05em;">
-          <span>📅 ${p.total_workouts || 0} treningów</span>
-          <span>📏 ${p.total_distance_km || 0} km</span>
+          <span><span class="ik ik-kalendarz" aria-hidden="true"></span> ${p.total_workouts || 0} treningów</span>
+          <span><span class="ik ik-linijka" aria-hidden="true"></span> ${p.total_distance_km || 0} km</span>
         </div>
       </div>`;
   }
@@ -1421,7 +1421,7 @@ async function tpHandleScreensUpload(input) {
 
   const statusEl = document.getElementById('tp-screens-status');
   statusEl.style.display = 'block';
-  statusEl.textContent = '⏳ Wgrywam ' + input.files.length + ' plik(ów)...';
+  statusEl.textContent = 'Wgrywam ' + input.files.length + ' plik(ów)...';
   
   const base = Date.now();
   let uploaded = 0;
@@ -1429,7 +1429,7 @@ async function tpHandleScreensUpload(input) {
     const file = input.files[i];
     if (!file.type.startsWith('image/')) continue;
     const prep = await window.prepUpload(file, 1600, 0.85);
-    if (!prep.ok) { statusEl.textContent = '❌ Plik za duży (max 15 MB): ' + file.name; continue; }
+    if (!prep.ok) { statusEl.textContent = 'Plik za duży (max 15 MB): ' + file.name; continue; }
     const path = athleteId + '/ai-plan-input/' + base + '_' + i + '_' + Math.random().toString(36).slice(2) + '.' + prep.ext;
 
     const { error: upErr } = await sb.storage.from('training-screenshots').upload(path, prep.data, {
@@ -1451,8 +1451,8 @@ async function tpHandleScreensUpload(input) {
   }
   
   statusEl.textContent = uploaded > 0
-    ? '✅ Wgrano ' + uploaded + ' screen(ów) — zostaną użyte przy układaniu planu'
-    : '❌ Nie udało się wgrać żadnego pliku';
+    ? '<span class="ik ik-ok-kolo" aria-hidden="true"></span> Wgrano ' + uploaded + ' screen(ów) — zostaną użyte przy układaniu planu'
+    : '<span class="ik ik-zamknij" aria-hidden="true"></span> Nie udało się wgrać żadnego pliku';
   statusEl.style.color = uploaded > 0 ? 'var(--st-ok)' : 'var(--st-akcent)';
   
   tpRenderScreenThumbs();
@@ -1486,7 +1486,7 @@ function tpRemoveScreen(idx) {
   if (statusEl && window._tpScreenUrls.length === 0) {
     statusEl.style.display = 'none';
   } else if (statusEl) {
-    statusEl.textContent = '📸 ' + window._tpScreenUrls.length + ' screen(ów) gotowych do planu';
+    statusEl.textContent = window._tpScreenUrls.length + ' screen(ów) gotowych do planu';
     statusEl.style.color = 'var(--st-tekst2)';
   }
 }
@@ -1679,13 +1679,13 @@ async function generateTrainingPlan() {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Błąd generowania');
 
-    statusEl.innerHTML = `<div style="color:var(--st-ok);">✅ Plan wygenerowany — ${data.workouts_count} treningów, ${data.total_distance_km} km</div>`;
+    statusEl.innerHTML = `<div style="color:var(--st-ok);"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Plan wygenerowany — ${data.workouts_count} treningów, ${data.total_distance_km} km</div>`;
 
     // v6.5: Auto-save tygodni jako szablony (fire-and-forget, non-blocking)
     autoSaveAIWeekTemplates(data.plan_id, athleteId).then(result => {
       if (result.saved > 0) {
         const prevHtml = statusEl.innerHTML;
-        statusEl.innerHTML = prevHtml + `<div style="color:#9a6fe8;font-size:11px;margin-top:6px;">📚 ${result.saved} tydzień${result.saved > 1 ? 'i' : ''} zapisan${result.saved > 1 ? 'e' : 'y'} jako szablon${result.saved > 1 ? 'y' : ''}</div>`;
+        statusEl.innerHTML = prevHtml + `<div style="color:#9a6fe8;font-size:11px;margin-top:6px;"><span class="ik ik-ksiazki" aria-hidden="true"></span> ${result.saved} tydzień${result.saved > 1 ? 'i' : ''} zapisan${result.saved > 1 ? 'e' : 'y'} jako szablon${result.saved > 1 ? 'y' : ''}</div>`;
       } else if (result.errors > 0) {
         console.warn('[autoSaveAI] errors during save:', result);
       }
@@ -1701,7 +1701,7 @@ async function generateTrainingPlan() {
     console.error('[generateTrainingPlan] error:', err);
     statusEl.style.background = 'rgba(var(--st-akcent-rgb),0.1)';
     statusEl.style.borderColor = 'rgba(var(--st-akcent-rgb),0.3)';
-    statusEl.innerHTML = `<div style="color:var(--st-akcent);">❌ ${escapeHtml(err.message)}</div>`;
+    statusEl.innerHTML = `<div style="color:var(--st-akcent);"><span class="ik ik-zamknij" aria-hidden="true"></span> ${escapeHtml(err.message)}</div>`;
     goBtn.disabled = false;
     goBtn.style.opacity = '1';
   }
@@ -1871,7 +1871,7 @@ async function renderPlanPreviewInCreateModal(planId) {
   // Pobierz plan + workouts
   const { data: plan } = await sb.from('training_plans').select('*').eq('id', planId).maybeSingle();
   if (!plan) {
-    document.getElementById('tp-create-status').innerHTML = '<div style="color:var(--st-akcent);">❌ Błąd ładowania podglądu</div>';
+    document.getElementById('tp-create-status').innerHTML = '<div style="color:var(--st-akcent);"><span class="ik ik-zamknij" aria-hidden="true"></span> Błąd ładowania podglądu</div>';
     return;
   }
   
@@ -1884,14 +1884,14 @@ async function renderPlanPreviewInCreateModal(planId) {
   const _proj = await _tpProjekcjaTSB(plan.athlete_id, workouts || []);   /* PLANER-2 P4 FIX: athlete z planu, nie window._tpAthleteId (undefined) */
   const totalKm = (workouts || []).reduce((s, w) => s + (parseFloat(w.target_distance_km) || 0), 0);
   const totalCount = (workouts || []).length;
-  const typeIcons = {Spokojny:'🏃',Interwały:'⚡',Tempo:'🔥',Wybieganie:'🛤️',Regeneracja:'💚',Odpoczynek:'😴'};
+  const typeIcons = {Spokojny:'<span class="ik ik-bieg" aria-hidden="true"></span>',Interwały:'<span class="ik ik-blyskawica" aria-hidden="true"></span>',Tempo:'<span class="ik ik-ogien" aria-hidden="true"></span>',Wybieganie:'<span class="ik ik-szlak" aria-hidden="true"></span>',Regeneracja:'<span class="ik ik-serce-pelne" aria-hidden="true"></span>',Odpoczynek:'<span class="ik ik-ksiezyc" aria-hidden="true"></span>'};
   
   if (!innerCard) return;
   
   // Lista workoutów (kompaktowa)
   const workoutsHtml = (workouts || []).map(w => {
     const dateStr = new Date(w.date).toLocaleDateString('pl', { weekday: 'short', day: 'numeric', month: 'short' });
-    const icon = (window.trainingTypeIconHtml ? window.trainingTypeIconHtml(w.workout_type, 15) : '') || typeIcons[w.workout_type] || '🏃';
+    const icon = (window.trainingTypeIconHtml ? window.trainingTypeIconHtml(w.workout_type, 15) : '') || typeIcons[w.workout_type] || '<span class="ik ik-bieg" aria-hidden="true"></span>';
     const details = [w.target_distance_km ? w.target_distance_km + 'km' : '', w.target_pace || ''].filter(Boolean).join(' · ');
     const _stepsTxt = (window.renderWorkoutSteps && w.steps) ? window.renderWorkoutSteps(w.steps).short : '';
     const _stepsSens = (window.renderWorkoutSteps && w.steps) ? (window.renderWorkoutSteps(w.steps).sens || '') : '';   /* P5 */
@@ -1918,7 +1918,7 @@ async function renderPlanPreviewInCreateModal(planId) {
   innerCard.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div>
-        <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Sans',sans-serif;margin-bottom:2px;">✅ Plan gotowy</div>
+        <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Sans',sans-serif;margin-bottom:2px;"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Plan gotowy</div>
         <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--st-tekst);">${escapeHtml(plan.title || 'Plan treningowy')}</div>
       </div>
       <button onclick="closeCreateTrainingPlanModal()" style="background:rgba(255,255,255,0.06);border:1px solid var(--st-linia);color:var(--st-tekst);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:13px;">✕</button>
@@ -1941,7 +1941,7 @@ async function renderPlanPreviewInCreateModal(planId) {
     
     <div style="max-height:50vh;overflow-y:auto;margin-bottom:12px;padding-right:4px;">
       ${_proj ? `<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
-        <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px;">📈 Prognoza formy (TSB) na czas planu</div>
+        <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px;"><span class="ik ik-wykres-gora" aria-hidden="true"></span> Prognoza formy (TSB) na czas planu</div>
         <svg viewBox="0 0 300 54" style="width:100%;height:54px;display:block;">${_projSVG(_proj)}</svg>
         <div style="font-size:11px;font-family:'DM Sans',sans-serif;color:${_projKolor(_proj)};margin-top:4px;">dzis TSB ${_proj.tsbStart} → koniec ${_proj.tsbKoniec} · ${_projWerdykt(_proj)}</div>
       </div>` : ''}
@@ -2015,16 +2015,16 @@ function renderPlanView(plan, workouts) {
       if (p.status === 'draft') {
         return `
       <div style="position:sticky;bottom:0;background:linear-gradient(180deg,transparent 0%,#0c0c10 30%);padding:20px 0;margin-top:20px;display:flex;gap:8px;">
-        <button onclick="rejectTrainingPlan()" style="flex:1;background:rgba(var(--st-akcent-rgb),0.1);border:1px solid rgba(var(--st-akcent-rgb),0.3);color:var(--st-akcent);padding:14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;font-weight:600;">❌ Odrzuć</button>
-        <button onclick="approveTrainingPlanFlow()" style="flex:2;background:linear-gradient(135deg,var(--st-ok),#16a34a);border:none;color:#fff;padding:14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;font-weight:700;box-shadow:0 4px 14px rgba(var(--st-ok-rgb),0.4);">✅ Zatwierdź i wstaw do kalendarza</button>
+        <button onclick="rejectTrainingPlan()" style="flex:1;background:rgba(var(--st-akcent-rgb),0.1);border:1px solid rgba(var(--st-akcent-rgb),0.3);color:var(--st-akcent);padding:14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;font-weight:600;"><span class="ik ik-zamknij" aria-hidden="true"></span> Odrzuć</button>
+        <button onclick="approveTrainingPlanFlow()" style="flex:2;background:linear-gradient(135deg,var(--st-ok),#16a34a);border:none;color:#fff;padding:14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;font-weight:700;box-shadow:0 4px 14px rgba(var(--st-ok-rgb),0.4);"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Zatwierdź i wstaw do kalendarza</button>
       </div>`;
       }
       if (p.status === 'approved') {
         return `
       <div style="margin-top:20px;padding:14px;background:rgba(var(--st-ok-rgb),0.06);border:1px solid rgba(var(--st-ok-rgb),0.25);border-radius:10px;text-align:center;">
-        <div style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--st-ok);letter-spacing:0.08em;">✅ Plan aktywny w kalendarzu zawodnika</div>
+        <div style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--st-ok);letter-spacing:0.08em;"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Plan aktywny w kalendarzu zawodnika</div>
         <div style="font-family:'DM Sans',sans-serif;font-size:9px;color:var(--st-tekst2);margin-top:4px;letter-spacing:0.04em;">Zatwierdzony: ${p.approved_at ? new Date(p.approved_at).toLocaleString('pl') : '—'}</div>
-        <button type="button" id="tp-send-watch" onclick="wyslijPlanNaZegarek('${p.athlete_id}','${p.start_date}','${p.end_date}', this, document.getElementById('tp-send-watch-status'))" style="width:100%;margin:10px 0 0;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:12px;border:none;border-radius:9px;background:var(--st-akcent);color:#fff;cursor:pointer;">⌚ Wyślij cały plan na zegarek</button>
+        <button type="button" id="tp-send-watch" onclick="wyslijPlanNaZegarek('${p.athlete_id}','${p.start_date}','${p.end_date}', this, document.getElementById('tp-send-watch-status'))" style="width:100%;margin:10px 0 0;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:12px;border:none;border-radius:9px;background:var(--st-akcent);color:#fff;cursor:pointer;"><span class="ik ik-smartwatch" aria-hidden="true"></span> Wyślij cały plan na zegarek</button>
         <div id="tp-send-watch-status" style="display:none;margin-top:8px;font-size:12px;font-family:'DM Sans',sans-serif;line-height:1.4;white-space:pre-line;"></div>
       </div>`;
       }
@@ -2068,7 +2068,7 @@ async function wyslijPlanNaZegarek(athleteId, startDate, endDate, btn, statEl){
     // 3) uczciwe podsumowanie
     btn.disabled=false; btn.textContent=_old;
     statEl.style.display='block';
-    if(ok && !noWrite && !other){ statEl.style.color='var(--st-akcent)'; statEl.textContent='⌚ Wysłano '+ok+' treningów — pojawią się na zegarku przy synchronizacji.'; }
+    if(ok && !noWrite && !other){ statEl.style.color='var(--st-akcent)'; statEl.textContent='Wysłano '+ok+' treningów — pojawią się na zegarku przy synchronizacji.'; }
     else {
       const parts=[]; if(ok)parts.push('wysłano '+ok);
       if(noWrite)parts.push(noWrite+' — zawodnik musi odblokować zegarek');
@@ -2122,11 +2122,11 @@ async function approveTrainingPlanFlow() {
     const moreText = conflicts.length > 5 ? `\n... i ${conflicts.length - 5} kolejnych` : '';
     const dniWykonane = Number(conflictsResp.dni_wykonane) || 0;
     const wykonaneText = dniWykonane
-      ? `\n\n⛔ ${dniWykonane} ${dniWykonane === 1 ? 'dzień ma' : 'dni mają'} już WYKONANY lub opuszczony trening — plan je pominie, cokolwiek wybierzesz.`
+      ? `\n\n${dniWykonane} ${dniWykonane === 1 ? 'dzień ma' : 'dni mają'} już WYKONANY lub opuszczony trening — plan je pominie, cokolwiek wybierzesz.`
       : '';
 
     const choice = await zapytaj(
-      `⚠️ Konflikty w ${conflicts.length} dniach (z ${conflictsResp.total_days}):\n\n${conflictsList}${moreText}${wykonaneText}\n\nWpisz:\n  1 = Nadpisz zaplanowane (skasuj istniejące PLANY; wykonane zostają)\n  2 = Pomiń te dni (zachowaj istniejące)\n  3 = Wstaw obok (2 treningi/dzień)\n  ESC = Anuluj`,
+      `Konflikty w ${conflicts.length} dniach (z ${conflictsResp.total_days}):\n\n${conflictsList}${moreText}${wykonaneText}\n\nWpisz:\n  1 = Nadpisz zaplanowane (skasuj istniejące PLANY; wykonane zostają)\n  2 = Pomiń te dni (zachowaj istniejące)\n  3 = Wstaw obok (2 treningi/dzień)\n  ESC = Anuluj`,
       '2'
     );
 
@@ -2152,7 +2152,7 @@ async function approveTrainingPlanFlow() {
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || 'Błąd akceptacji');
 
-    let msg = `✅ Plan zatwierdzony!\n\nWstawiono: ${data.inserted}`;
+    let msg = `Plan zatwierdzony!\n\nWstawiono: ${data.inserted}`;
     if (data.skipped > 0) msg += `\nPominięto: ${data.skipped}`;
     if (data.overwritten > 0) msg += `\nNadpisano: ${data.overwritten}`;
     if (data.pominiete_wykonane > 0) msg += `\nPominięto dni z wykonanym/opuszczonym treningiem: ${data.pominiete_wykonane}`;
@@ -2207,7 +2207,7 @@ async function editWorkout(workoutId) {
         </div>
 
         <div style="margin-bottom:12px;">
-          <label style="display:block;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:4px;">📅 Data</label>
+          <label style="display:block;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:4px;"><span class="ik ik-kalendarz" aria-hidden="true"></span> Data</label>
           <input type="date" id="ew-date" value="${w.date}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px 12px;color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;">
         </div>
 
@@ -2318,7 +2318,7 @@ async function saveEditedWorkout(workoutId) {
   closeEditWorkoutModal();
   // Przeładuj plan
   await openViewTrainingPlanModal(_tpCurrentPlanId);
-  if (typeof showToast === 'function') showToast('✅ Zapisano');
+  if (typeof showToast === 'function') showToast('Zapisano');
 }
 window.saveEditedWorkout = saveEditedWorkout;
 
@@ -2483,9 +2483,9 @@ async function doCopyToAthlete(targetAthleteId, targetName, workoutIds) {
   }
   
   if (typeof showToast === 'function') {
-    showToast(`✅ Skopiowano ${inserts.length} ${inserts.length === 1 ? 'trening' : 'treningów'} → ${targetName}`);
+    showToast(`Skopiowano ${inserts.length} ${inserts.length === 1 ? 'trening' : 'treningów'} → ${targetName}`);
   } else {
-    await okno(`✅ Skopiowano ${inserts.length} treningów do ${targetName}`);
+    await okno(`Skopiowano ${inserts.length} treningów do ${targetName}`);
   }
 }
 window.doCopyToAthlete = doCopyToAthlete;
@@ -2518,7 +2518,7 @@ async function loadStravaPanel() {
 
   if (!ath?.strava_athlete_id) {
     el.innerHTML = `<div style="padding:24px 0;text-align:center;">
-      <div style="font-size:24px;margin-bottom:8px;">📵</div>
+      <div style="font-size:24px;margin-bottom:8px;"><span class="ik ik-wycisz" aria-hidden="true"></span></div>
       <div style="font-size:13px;color:var(--st-tekst2);">Zawodnik nie połączył Stravy.</div>
     </div>`;
     return;
@@ -2570,7 +2570,7 @@ async function loadStravaPanel() {
         const pace = a.average_speed > 0
           ? (() => { const t = Math.round(1000/a.average_speed); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); })()
           : '—';
-        const hr = a.average_heartrate ? ' · ♥ ' + Math.round(a.average_heartrate) : '';
+        const hr = a.average_heartrate ? ' · <span class="ik ik-serce-pelne" aria-hidden="true"></span> ' + Math.round(a.average_heartrate) : '';
         const date = new Date(a.start_date).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'2-digit'});
         return `<div style="background:rgba(252,76,2,0.05);border:1px solid rgba(252,76,2,0.15);border-left:3px solid #FC4C02;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px;">
           <div style="flex:1;min-width:0;">
@@ -2863,7 +2863,7 @@ function renderPanelGoals(goals) {
     const days = d ? Math.ceil((d - new Date()) / 86400000) : null;
     const dateStr = d ? d.toLocaleDateString('pl-PL', {day:'numeric',month:'short',year:'numeric'}) : '';
     return `<div style="background:var(--st-karta2);border:1px solid var(--st-linia);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px;">
-      <div style="font-size:16px;">🏁</div>
+      <div style="font-size:16px;"><span class="ik ik-flaga" aria-hidden="true"></span></div>
       <div style="flex:1;">
         <div style="font-size:12px;font-weight:500;">${escapeHtml(g.name)||'—'}</div>
         <div style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">${dateStr}${days !== null && days >= 0 ? ' · ' + days + ' dni' : ''}</div>
@@ -3193,8 +3193,8 @@ async function loadFreshFeedbacks() {
     const feedbackDate = r.athlete_feedback_at 
       ? new Date(r.athlete_feedback_at).toLocaleDateString('pl-PL', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
       : '';
-    const reactionIcon = r.athlete_reaction === 'thumbs_up' ? '👍' 
-                      : r.athlete_reaction === 'thumbs_down' ? '👎' 
+    const reactionIcon = r.athlete_reaction === 'thumbs_up' ? '<span class="ik ik-kciuk-gora" aria-hidden="true"></span>' 
+                      : r.athlete_reaction === 'thumbs_down' ? '<span class="ik ik-kciuk-dol" aria-hidden="true"></span>' 
                       : '';
     const reactionColor = r.athlete_reaction === 'thumbs_up' ? 'var(--st-ok)' 
                        : r.athlete_reaction === 'thumbs_down' ? 'var(--st-blad)' 
@@ -3361,7 +3361,7 @@ async function renderDbAthletes(list) {
       <div class="ath-stripe" style="background:var(--st-akcent)"></div>
       <div class="ath-av" style="border:1px solid var(--st-akcent);color:var(--st-akcent);">${escapeHtml(initials)}</div>
       <div class="ath-info">
-        <div class="ath-name">${escapeHtml(name)}${watchAthleteIds.has(a.id) ? ' <span class="ath-watch" title="Synchronizuje z zegarkiem">⌚</span>' : ''}${_etykietaBezKonta(a)}</div>
+        <div class="ath-name">${escapeHtml(name)}${watchAthleteIds.has(a.id) ? ' <span class="ath-watch" title="Synchronizuje z zegarkiem"><span class="ik ik-smartwatch" aria-hidden="true"></span></span>' : ''}${_etykietaBezKonta(a)}</div>
         <div class="ath-goal">${escapeHtml(nextRace(a.race_goals)?.name||'')} ${a.pb_marathon?'· PB: '+escapeHtml(a.pb_marathon):''}</div>
         ${(() => {
           /* PERF-STADO: sygnal ostatniej aktywnosci na karcie */
@@ -3375,11 +3375,11 @@ async function renderDbAthletes(list) {
       </div>
       <div class="ath-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
 ${a.zmianyPlanu > 0 ? `<div data-badge="zmiany" role="link" tabindex="0" data-athlete-id="${sid}" onclick="event.stopPropagation();location.href='kalendarz.html?role=coach&athlete='+encodeURIComponent(this.dataset.athleteId)+'#plan-historia'" onkeydown="if(event.key==='Enter'){this.click();}" title="Zmiany, które zawodnik zrobił w planie w ostatnich 48 godzinach. Otwiera jego kalendarz na liście zmian." style="background:rgba(var(--st-uwaga-rgb),0.12);border:1px solid rgba(var(--st-uwaga-rgb),0.55);color:var(--st-uwaga);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;">zmiany w planie ${Number(a.zmianyPlanu)}</div>` : ''}
-${a.bol ? `<div data-badge="bol" onclick="event.stopPropagation();openNotesModal('${sid}','kontuzja')" title="Zawodnik zgłosił ból — ${escapeHtml(window.BOL ? BOL.nazwaPoziomu(a.bol.poziom) : a.bol.poziom)}, ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : a.bol.miejsce)}. Klik: dopisz notatkę." style="background:rgba(var(--st-uwaga-rgb),0.15);border:1px solid rgba(var(--st-uwaga-rgb),0.55);color:var(--st-uwaga,var(--st-uwaga));font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">🩹 ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : 'ból')}</div>` : ''}
+${a.bol ? `<div data-badge="bol" onclick="event.stopPropagation();openNotesModal('${sid}','kontuzja')" title="Zawodnik zgłosił ból — ${escapeHtml(window.BOL ? BOL.nazwaPoziomu(a.bol.poziom) : a.bol.poziom)}, ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : a.bol.miejsce)}. Klik: dopisz notatkę." style="background:rgba(var(--st-uwaga-rgb),0.15);border:1px solid rgba(var(--st-uwaga-rgb),0.55);color:var(--st-uwaga,var(--st-uwaga));font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;"><span class="ik ik-plaster" aria-hidden="true"></span> ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : 'ból')}</div>` : ''}
                 ${a.hasMissed
-          ? `<div data-badge="missed" onclick="event.stopPropagation();selA_db_logs('${sid}')" style="background:rgba(var(--st-blad-rgb),0.15);border:1px solid rgba(var(--st-blad-rgb),0.5);color:var(--st-blad);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;" title="Brak logu 2+ dni przy zaplanowanym treningu">⚠ brak logu</div>`
+          ? `<div data-badge="missed" onclick="event.stopPropagation();selA_db_logs('${sid}')" style="background:rgba(var(--st-blad-rgb),0.15);border:1px solid rgba(var(--st-blad-rgb),0.5);color:var(--st-blad);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;" title="Brak logu 2+ dni przy zaplanowanym treningu"><span class="ik ik-ostrzezenie" aria-hidden="true"></span> brak logu</div>`
           : a.newLogs > 0
-            ? `<div data-badge="new" onclick="event.stopPropagation();selA_db_logs('${sid}')" style="background:var(--st-ok);color:#0a1a0f;font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">🆕 ${a.newLogs} log</div>`
+            ? `<div data-badge="new" onclick="event.stopPropagation();selA_db_logs('${sid}')" style="background:var(--st-ok);color:#0a1a0f;font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;"><span class="ik ik-nowe" aria-hidden="true"></span> ${a.newLogs} log</div>`
             : '<div class="ath-dot off"></div>'}
         <button data-athlete-id="${sid}" data-athlete-name="${escapeHtml(name)}" onclick="event.stopPropagation();deleteAthlete(this.dataset.athleteId, this.dataset.athleteName)" style="background:none;border:none;color:#66636e;cursor:pointer;font-size:16px;padding:2px 4px;line-height:1;" title="Usuń zawodnika">${window.icHtml('radio-trash',15)}</button>
       </div>
@@ -3473,8 +3473,8 @@ async function selA_db(athleteId) {
   if (a.pb_marathon) metaText += ' · PB: ' + a.pb_marathon;
   if (_nr && _nr.date) {
     const days = Math.ceil((new Date(_nr.date + 'T00:00:00') - new Date()) / 86400000);
-    if (days > 0) metaText += ' · 🏁 ' + days + ' dni';
-    else if (days === 0) metaText += ' · 🏁 DZIŚ!';
+    if (days > 0) metaText += ' · ' + days + ' dni';
+    else if (days === 0) metaText += ' · DZIŚ!';
   }
   document.getElementById('pmeta').textContent = metaText;
   document.getElementById('panel').classList.add('open');
@@ -3606,7 +3606,7 @@ window.openCoachIcuModal = async function(logId) {
   if (!l || !l.external_id) return;
   const m = document.getElementById('coach-icu-modal');
   const t = document.getElementById('coach-icu-title');
-  if (t) t.textContent = '⌚ ' + (l.training_type || 'Trening') + ' · ' + String(l.logged_at || '').split('T')[0];
+  if (t) t.textContent = (l.training_type || 'Trening') + ' · ' + String(l.logged_at || '').split('T')[0];
   if (m) m.style.display = 'block';
   try { await _renderIcuDetail([l]); } catch(e) { console.warn('[coach-icu]', e); }
 };
@@ -3616,7 +3616,7 @@ window.closeCoachIcuModal = function() {
 };
 
 function renderLogs_db(logs) {
-  const fe = {good:'😊',mid:'😐',bad:'😓'};
+  const fe = {good:'<span class="ik ik-twarz-ok" aria-hidden="true"></span>',mid:'<span class="ik ik-twarz-srednio" aria-hidden="true"></span>',bad:'<span class="ik ik-twarz-zle" aria-hidden="true"></span>'};
   const bc = {good:'rgba(var(--st-ok-rgb),0.3)',mid:'rgba(var(--st-uwaga-rgb),0.3)',bad:'rgba(var(--st-blad-rgb),0.3)'};
   const typeColors = {Spokojny:'#5090e0','Bieg spokojny':'#5090e0',Interwały:'#e8b840',Tempo:'#d4501a',Wybieganie:'#9a6fe8',Regeneracja:'#3db870'};
   window._coachLogs = logs;
@@ -3637,10 +3637,10 @@ function renderLogs_db(logs) {
       const pace = l.pace ? escapeHtml(l.pace) + '/km' : '';
       const gap = l.gap_pace ? 'GAP ' + escapeHtml(l.gap_pace) : '';   /* E2-UI parytet trenera */
       const _kadT = window.kadencjaSpm ? window.kadencjaSpm(l.cadence, l.training_type) : null;   /* zapis = RPM jednej nogi; przeliczenie i bramka na typ w sb.js */
-      const kad = _kadT ? '👣 ' + _kadT : '';
-      const hr = l.heart_rate ? '♥ ' + escapeHtml(l.heart_rate) : '';
+      const kad = _kadT ? '<span class="ik ik-slady" aria-hidden="true"></span> ' + _kadT : '';
+      const hr = l.heart_rate ? '<span class="ik ik-serce-pelne" aria-hidden="true"></span> ' + escapeHtml(l.heart_rate) : '';
       const watch = (l.source === 'intervals' && l.external_id)
-        ? `<span onclick="event.stopPropagation();openCoachIcuModal('${l.id}')" style="color:var(--st-akcent);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;">⌚ wykresy</span>`
+        ? `<span onclick="event.stopPropagation();openCoachIcuModal('${l.id}')" style="color:var(--st-akcent);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;"><span class="ik ik-smartwatch" aria-hidden="true"></span> wykresy</span>`
         : '';
       const det = [dist, pace, gap, hr, kad, watch].filter(Boolean).join(' · ');
       const reaction = l.athlete_reaction ? `<span style="font-size:18px;">${escapeHtml(l.athlete_reaction)}</span>` : '';
@@ -3652,7 +3652,7 @@ function renderLogs_db(logs) {
               <div style="font-size:13px;font-weight:500;">${escapeHtml(type)}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              ${calLink ? `<a href="${calLink}" title="Zobacz w kalendarzu (${date})" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--st-akcent);font-family:'DM Sans',sans-serif;text-decoration:none;background:rgba(var(--st-akcent-rgb),0.1);border:1px solid rgba(var(--st-akcent-rgb),0.25);padding:3px 8px;border-radius:5px;transition:all 0.15s;letter-spacing:0.04em;" onmouseover="this.style.background='rgba(var(--st-akcent-rgb),0.2)';this.style.borderColor='rgba(var(--st-akcent-rgb),0.5)'" onmouseout="this.style.background='rgba(var(--st-akcent-rgb),0.1)';this.style.borderColor='rgba(var(--st-akcent-rgb),0.25)'">📅 ${date}</a>` : `<div style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">${date}</div>`}
+              ${calLink ? `<a href="${calLink}" title="Zobacz w kalendarzu (${date})" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--st-akcent);font-family:'DM Sans',sans-serif;text-decoration:none;background:rgba(var(--st-akcent-rgb),0.1);border:1px solid rgba(var(--st-akcent-rgb),0.25);padding:3px 8px;border-radius:5px;transition:all 0.15s;letter-spacing:0.04em;" onmouseover="this.style.background='rgba(var(--st-akcent-rgb),0.2)';this.style.borderColor='rgba(var(--st-akcent-rgb),0.5)'" onmouseout="this.style.background='rgba(var(--st-akcent-rgb),0.1)';this.style.borderColor='rgba(var(--st-akcent-rgb),0.25)'"><span class="ik ik-kalendarz" aria-hidden="true"></span> ${date}</a>` : `<div style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">${date}</div>`}
               <span style="font-size:16px;">${fe[l.feel]||''}</span>
               ${reaction}
             </div>
@@ -3660,7 +3660,7 @@ function renderLogs_db(logs) {
           ${det ? `<div style="font-size:11px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:6px;">${det}</div>` : ''}
           ${l.comment ? `<div style="font-size:12px;color:rgba(240,237,232,0.7);font-style:italic;margin-bottom:6px;">"${escapeHtml(l.comment)}"</div>` : ''}
           ${l.attachment_url ? `<div style="margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px;">${l.attachment_url.split(',').map(url => `<img ${window._spImgSrc(url)} style="width:calc(50% - 2px);max-height:140px;object-fit:cover;border-radius:6px;cursor:pointer;" onclick="window.open(this.src,'_blank')" onerror="this.style.display='none'">`).join('')}</div>` : ''}
-          ${l.strava_link ? `<a href="${safeExternalHref(l.strava_link)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:'DM Sans',sans-serif;color:var(--st-akcent);text-decoration:none;letter-spacing:0.08em;margin-bottom:6px;display:block;">↗ Strava/Garmin</a>` : ''}
+          ${l.strava_link ? `<a href="${safeExternalHref(l.strava_link)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:'DM Sans',sans-serif;color:var(--st-akcent);text-decoration:none;letter-spacing:0.08em;margin-bottom:6px;display:block;"><span class="ik ik-strzalka" aria-hidden="true"></span> Strava/Garmin</a>` : ''}
           ${l.coach_gif && safeUrlAttr(l.coach_gif) ? `<div style="margin-bottom:6px;"><img src="${safeUrlAttr(l.coach_gif)}" style="max-width:100%;max-height:160px;border-radius:8px;" onerror="this.style.display='none'"></div>` : ''}
           ${l.coach_comment ? `<div style="background:rgba(var(--st-akcent-rgb),0.08);border:1px solid rgba(var(--st-akcent-rgb),0.2);border-radius:8px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;">
             <div style="width:22px;height:22px;border-radius:50%;background:var(--st-akcent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;">T</div>
@@ -3864,7 +3864,7 @@ async function togglePushNotifs() {
     else { showToast('Błąd: ' + r.error); }
   } else {
     const r = await window.subscribeToPush(aid);
-    if (r.ok) { showToast('🔔 Powiadomienia włączone!'); refreshPushToggleUI(); }
+    if (r.ok) { showToast('Powiadomienia włączone!'); refreshPushToggleUI(); }
     else { showToast(r.error); }
   }
 }
@@ -3983,7 +3983,7 @@ function tplUpdateCount() {
   const checked = document.querySelectorAll('#tpl-ath-list input[type=checkbox]:not(#tpl-chk-all):checked').length;
   const total = document.querySelectorAll('#tpl-ath-list input[type=checkbox]:not(#tpl-chk-all)').length;
   const lbl = document.getElementById('tpl-sel-count');
-  if (lbl) lbl.textContent = checked === 0 ? '— zaznacz' : checked === total ? `👥 wszyscy (${total})` : `✓ ${checked} z ${total}`;
+  if (lbl) lbl.textContent = checked === 0 ? '— zaznacz' : checked === total ? `wszyscy (${total})` : `✓ ${checked} z ${total}`;
   const allChk = document.getElementById('tpl-chk-all');
   if (allChk) allChk.checked = checked === total && total > 0;
 }
@@ -4504,9 +4504,9 @@ async function checkUnreadMessages() {
     if (icon) icon.setAttribute('stroke', ile > 0 ? 'var(--st-akcent)' : 'var(--st-tekst2)');
     // Toast gdy nowa
     if (ile > _prevCoachMsgCount && _prevCoachMsgCount === 0) {
-      showToast('💬 Zawodnik napisał wiadomość');
+      showToast('Zawodnik napisał wiadomość');
     } else if (ile > _prevCoachMsgCount && _prevCoachMsgCount > 0) {
-      showToast('💬 Nowa wiadomość od zawodnika');
+      showToast('Nowa wiadomość od zawodnika');
     }
     _prevCoachMsgCount = ile;
   } catch(e) {
@@ -5011,8 +5011,8 @@ async function loadCoachMsgsList() {
 function podgladWiadomosci(body){
   const b=String(body==null?'':body);
   if(b==='<span class="msg-recall">Wiadomość cofnięta</span>')return 'Wiadomość cofnięta';
-  if(/^<div class="voice-msg">/.test(b))return '🎤 Wiadomość głosowa';
-  if(/^\s*(<img\b[^<>]*>\s*)+$/i.test(b))return '📷 Zdjęcie';
+  if(/^<div class="voice-msg">/.test(b))return 'Wiadomość głosowa';
+  if(/^\s*(<img\b[^<>]*>\s*)+$/i.test(b))return 'Zdjęcie';
   return b;
 }
 function relTimeChat(iso){if(!iso)return'';const d=(Date.now()-new Date(iso))/1000;if(d<60)return'teraz';if(d<3600)return Math.floor(d/60)+' min';if(d<86400)return Math.floor(d/3600)+' godz.';return Math.floor(d/86400)+' dni';}
@@ -5351,7 +5351,7 @@ async function deleteCoachMsg(e, msgId, isCoach) {
   menu.style.cssText = 'position:fixed;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:6px;z-index:500;box-shadow:0 8px 24px rgba(0,0,0,0.5);';
   menu.style.left = e.clientX + 'px';
   menu.style.top = (e.clientY - 80) + 'px';
-  menu.innerHTML = `<button onclick="recallCoachMsg('${msgId}')" style="display:block;width:100%;background:none;border:none;color:var(--st-blad);font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 14px;cursor:pointer;text-align:left;border-radius:6px;" onmouseover="this.style.background='var(--st-karta2)'" onmouseout="this.style.background='none'">↩ Cofnij wiadomość</button>
+  menu.innerHTML = `<button onclick="recallCoachMsg('${msgId}')" style="display:block;width:100%;background:none;border:none;color:var(--st-blad);font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 14px;cursor:pointer;text-align:left;border-radius:6px;" onmouseover="this.style.background='var(--st-karta2)'" onmouseout="this.style.background='none'"><span class="ik ik-powtorz" aria-hidden="true"></span> Cofnij wiadomość</button>
   <button onclick="document.getElementById('msg-ctx-menu-t').remove()" style="display:block;width:100%;background:none;border:none;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;font-size:11px;padding:8px 14px;cursor:pointer;text-align:left;border-radius:6px;">Anuluj</button>`;
   document.body.appendChild(menu);
   setTimeout(() => document.addEventListener('click', () => menu.remove(), {once:true}), 50);
@@ -5439,7 +5439,7 @@ async function toggleVoiceCoach() {
   if (_coachMediaRecorder && _coachMediaRecorder.state === 'recording') {
     _coachMediaRecorder.stop();
     btn.classList.remove('recording');
-    btn.textContent = '🎤';
+    btn.innerHTML = '<span class="ik ik-mikrofon" aria-hidden="true"></span>';
     return;
   }
   try {
@@ -5461,14 +5461,14 @@ async function toggleVoiceCoach() {
       const {error} = await sb.storage.from('training-screenshots').upload(path, blob, {upsert:true, contentType: usedMime});
       if (error) { showToast('Błąd: '+error.message); return; }
       // v6.8 W2 Step 2b: store PATH w onclick (playVoiceMsg podpisze przy odtwarzaniu)
-      const body = `<div class="voice-msg"><button class="voice-play" onclick="playVoiceMsg(this,'${path}')">▶️</button><div style="flex:1;height:3px;background:rgba(255,255,255,0.2);border-radius:2px;"><div style="height:3px;background:rgba(255,255,255,0.7);width:100%;border-radius:2px;"></div></div><span class="voice-duration">${dur}s</span></div>`;
+      const body = `<div class="voice-msg"><button class="voice-play" onclick="playVoiceMsg(this,'${path}')"><span class="ik ik-odtworz" aria-hidden="true"></span></button><div style="flex:1;height:3px;background:rgba(255,255,255,0.2);border-radius:2px;"><div style="height:3px;background:rgba(255,255,255,0.7);width:100%;border-radius:2px;"></div></div><span class="voice-duration">${dur}s</span></div>`;
       await sb.from('messages').insert({athlete_id:_currentChatAthleteId,sender:'coach',body,sent_at:new Date().toISOString()});
       _notifyCoachMessage(_currentChatAthleteId, '[wiadomość głosowa]');
       await loadCoachChat();
     };
     _coachMediaRecorder.start();
     btn.classList.add('recording');
-    btn.textContent = '⏹';
+    btn.innerHTML = '<span class="ik ik-stop" aria-hidden="true"></span>';
   } catch(e) { showToast('Brak dostępu do mikrofonu'); }
 }
 async function recallCoachMsg(msgId) {
@@ -5485,9 +5485,9 @@ async function playVoiceMsg(btn, urlOrPath) {
     if (!url) return;
   }
   const audio = new Audio(url);
-  btn.textContent = '⏸️';
+  btn.innerHTML = '<span class="ik ik-pauza" aria-hidden="true"></span>';
   audio.play();
-  audio.onended = () => btn.textContent = '▶️';
+  audio.onended = () => btn.innerHTML = '<span class="ik ik-odtworz" aria-hidden="true"></span>';
 }
 const playVoice = playVoiceMsg; // alias — zawodnik wysyla z playVoice
 async function sendCoachFile(input) {
@@ -5710,7 +5710,7 @@ async function loadAnalytics() {
           <div style="width:38px;height:38px;border-radius:50%;background:var(--st-akcent);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--st-tekst);flex-shrink:0;">${escapeHtml(initials)}</div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:500;">${escapeHtml(name)}</div>
-            ${a.daysToRace!==null?`<div style="font-size:10px;color:var(--st-ok);font-family:'DM Sans',sans-serif;">🏁 ${escapeHtml(a.raceName)} · ${a.daysToRace} dni</div>`:''}
+            ${a.daysToRace!==null?`<div style="font-size:10px;color:var(--st-ok);font-family:'DM Sans',sans-serif;"><span class="ik ik-flaga" aria-hidden="true"></span> ${escapeHtml(a.raceName)} · ${a.daysToRace} dni</div>`:''}
           </div>
           <div style="text-align:right;flex-shrink:0;">
             <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:var(--st-akcent);">${a.totalKm}</div>
@@ -5770,7 +5770,7 @@ async function generateAIReport() {
   
   const originalText = btn.textContent;
   btn.disabled = true;
-  btn.textContent = '⏳ Generuję raport... (5-15s)';
+  btn.textContent = 'Generuję raport... (5-15s)';
   btn.style.opacity = '0.7';
 
   try {
@@ -5797,7 +5797,7 @@ async function generateAIReport() {
       return;
     }
     
-    showToast('✨ Raport wygenerowany!');
+    showToast('Raport wygenerowany!');
     // Odśwież listę
     await loadAthleteAIReports(_currentAthleteIdForAI);
     // Otwórz nowy raport od razu
@@ -5858,8 +5858,8 @@ async function openAIReportModal(reportId) {
   metaEl.innerHTML = (periodFromTo ? periodFromTo + '<br>' : '') + '<span style="opacity:0.6;">' + date + '</span>';
   
   const priorityMap = {
-    red: { bg: 'rgba(var(--st-blad-rgb),0.15)', fg: 'var(--st-blad)', text: '🚨 PILNE' },
-    yellow: { bg: 'rgba(232,172,30,0.15)', fg: '#e8ac1e', text: '⚠ UWAGA' },
+    red: { bg: 'rgba(var(--st-blad-rgb),0.15)', fg: 'var(--st-blad)', text: 'PILNE' },
+    yellow: { bg: 'rgba(232,172,30,0.15)', fg: '#e8ac1e', text: 'UWAGA' },
     green: { bg: 'rgba(var(--st-ok-rgb),0.15)', fg: 'var(--st-ok)', text: '✓ OK' }
   };
   const p = priorityMap[report.priority] || priorityMap.green;
@@ -5877,7 +5877,7 @@ async function openAIReportModal(reportId) {
     if (sendBtn) sendBtn.innerHTML = window.icHtml('nut-export',12,'margin-right:5px;vertical-align:-2px;') + 'Wyślij ponownie';
     if (unsendBtn) unsendBtn.style.display = 'inline-block'; // pokaż cofnij
   } else {
-    if (visEl) visEl.textContent = '🔒 Tylko Ty';
+    if (visEl) visEl.textContent = 'Tylko Ty';
     if (sendBtn) sendBtn.innerHTML = window.icHtml('nut-export',12,'margin-right:5px;vertical-align:-2px;') + 'Wyślij';
     if (unsendBtn) unsendBtn.style.display = 'none'; // ukryj cofnij
   }
@@ -5914,8 +5914,8 @@ async function openAIReportModal(reportId) {
       feedbackSec.style.display = '';
       // Reaction
       if (reactionEl) {
-        if (report.athlete_reaction === 'thumbs_up') reactionEl.innerHTML = '<span style="background:rgba(var(--st-ok-rgb),0.15);color:var(--st-ok);padding:5px 10px;border-radius:6px;font-size:11px;font-family:DM Sans,sans-serif;">👍 Pomocne</span>';
-        else if (report.athlete_reaction === 'thumbs_down') reactionEl.innerHTML = '<span style="background:rgba(var(--st-blad-rgb),0.15);color:var(--st-blad);padding:5px 10px;border-radius:6px;font-size:11px;font-family:DM Sans,sans-serif;">👎 Mało pomocne</span>';
+        if (report.athlete_reaction === 'thumbs_up') reactionEl.innerHTML = '<span style="background:rgba(var(--st-ok-rgb),0.15);color:var(--st-ok);padding:5px 10px;border-radius:6px;font-size:11px;font-family:DM Sans,sans-serif;"><span class="ik ik-kciuk-gora" aria-hidden="true"></span> Pomocne</span>';
+        else if (report.athlete_reaction === 'thumbs_down') reactionEl.innerHTML = '<span style="background:rgba(var(--st-blad-rgb),0.15);color:var(--st-blad);padding:5px 10px;border-radius:6px;font-size:11px;font-family:DM Sans,sans-serif;"><span class="ik ik-kciuk-dol" aria-hidden="true"></span> Mało pomocne</span>';
         else reactionEl.innerHTML = '';
       }
       if (feedbackTextEl) feedbackTextEl.textContent = report.athlete_feedback || '(tylko reakcja, brak komentarza)';
@@ -6028,7 +6028,7 @@ async function deleteAIReport() {
     return;
   }
   
-  showToast('✅ Raport usunięty');
+  showToast('Raport usunięty');
   closeAIReportModal();
   if (typeof loadPanelAI === 'function') loadPanelAI();
 }
@@ -6051,7 +6051,7 @@ async function unsendAIReport() {
     return;
   }
   
-  showToast('↩ Cofnięto wysłanie. Raport jest teraz tylko u Ciebie.');
+  showToast('Cofnięto wysłanie. Raport jest teraz tylko u Ciebie.');
   await openAIReportModal(_currentReportInModal.id);
   if (typeof loadPanelAI === 'function') loadPanelAI();
 }
@@ -6100,7 +6100,7 @@ async function saveAIReportEdit() {
   const saveBtn = document.getElementById('airm-save-btn');
   const orig = saveBtn.innerHTML;
   saveBtn.disabled = true;
-  saveBtn.textContent = '⏳ Zapisuję...';
+  saveBtn.textContent = 'Zapisuję...';
   
   // Wyciągnij priority i summary z nowego markdownu (PL + EN)
   let newPriority = _currentReportInModal.priority;
@@ -6133,7 +6133,7 @@ async function saveAIReportEdit() {
     return;
   }
   
-  showToast('✅ Zapisano. Kolejne plany będą bliższe Twojemu stylowi 🧠');
+  showToast('Zapisano. Kolejne plany będą bliższe Twojemu stylowi ');
   // Odśwież modal i listę
   await openAIReportModal(_currentReportInModal.id);
   if (typeof loadPanelAI === 'function') loadPanelAI();
@@ -6150,7 +6150,7 @@ async function sendAIReportToAthlete() {
   const sendBtn = document.getElementById('airm-send-btn');
   const orig = sendBtn.innerHTML;
   sendBtn.disabled = true;
-  sendBtn.textContent = '⏳ Wysyłam...';
+  sendBtn.textContent = 'Wysyłam...';
   
   try {
     // 1. Update raportu — visible + sent_at
@@ -6214,7 +6214,7 @@ async function sendAIReportToAthlete() {
       emailStatus = ' (push, mail failed)';
     }
     
-    showToast('✅ Raport wysłany do zawodnika' + (emailStatus || (notifErr ? '' : ' (push)')));
+    showToast('Raport wysłany do zawodnika' + (emailStatus || (notifErr ? '' : ' (push)')));
     
     // Odśwież modal + listę
     await openAIReportModal(_currentReportInModal.id);
@@ -6285,7 +6285,7 @@ function openAthleteStatsModal(athleteId, name, goal) {
   const initials = name.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
   document.getElementById('asm-avatar').textContent = initials;
   document.getElementById('asm-name').textContent = name;
-  document.getElementById('asm-goal').textContent = goal ? '🏁 ' + goal : '';
+  document.getElementById('asm-goal').textContent = goal ? '' + goal : '';
   document.getElementById('asm-content').innerHTML = '<div style="text-align:center;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;padding:20px 0;">Ładowanie...</div>';
   _currentAthleteIdForAI = athleteId;
   _currentAthleteNameForAI = name;
@@ -6602,7 +6602,7 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
       <div class="pchat-sub">Komentarze i wiadomości</div>
     </div>
     <div class="pchat-search-wrap">
-      <span class="pchat-search-ico">🔍</span>
+      <span class="pchat-search-ico"><span class="ik ik-lupa" aria-hidden="true"></span></span>
       <input class="pchat-search" type="text" placeholder="Szukaj zawodnika..." oninput="filterPchatList(this.value)">
     </div>
     <div id="t-chat-rows" style="margin-top:8px;"></div>
@@ -6630,9 +6630,9 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
       <div class="pchat-input-row">
         <input id="coach-file" type="file" accept="image/*" multiple style="display:none" onchange="sendCoachFile(this)">
         <button class="pchat-act" onclick="document.getElementById('coach-file').click()"><img data-ic="icon-act-attach.webp" style="width:18px;height:18px;vertical-align:middle;" alt=""></button>
-        <button class="pchat-act" onclick="toggleEmojiPickerCoach()">😊</button>
+        <button class="pchat-act" onclick="toggleEmojiPickerCoach()"><span class="ik ik-twarz-ok" aria-hidden="true"></span></button>
         <button class="pchat-act" onclick="toggleGifPickerCoach()" style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.05em;">GIF</button>
-        <button id="t-voice-btn" class="pchat-act voice-btn-t" onclick="toggleVoiceCoach()">🎤</button>
+        <button id="t-voice-btn" class="pchat-act voice-btn-t" onclick="toggleVoiceCoach()"><span class="ik ik-mikrofon" aria-hidden="true"></span></button>
         <textarea id="coach-msg-input" placeholder="Napisz wiadomość..." rows="1" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendCoachMessage();}" oninput="tAutosizeChat(this)"></textarea>
         <button class="pchat-send" onclick="sendCoachMessage()">↑</button>
       </div>
@@ -6670,7 +6670,7 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
     
     <details style="margin-bottom:12px;" id="drill-details" ontoggle="if(this.open) renderDrillLibrary()">
       <summary style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;cursor:pointer;padding:6px 0;list-style:none;display:flex;align-items:center;gap:6px;">
-        <span style="color:var(--st-akcent);">💡</span> Baza ćwiczeń (edytowalna)
+        <span style="color:var(--st-akcent);"><span class="ik ik-zarowka" aria-hidden="true"></span></span> Baza ćwiczeń (edytowalna)
         <svg style="margin-left:auto;transition:transform 0.2s;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
       </summary>
       <div style="margin-top:8px;">
@@ -6721,10 +6721,10 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
 
     <!-- SEKCJA AI RAPORTÓW -->
     <div id="asm-ai-section" style="padding:0 20px 16px;">
-      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:10px;border-top:1px solid var(--st-linia);padding-top:16px;">🧠 Analiza</div>
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:10px;border-top:1px solid var(--st-linia);padding-top:16px;"><span class="ik ik-mozg" aria-hidden="true"></span> Analiza</div>
       <div id="asm-ai-content"></div>
       <button id="asm-ai-generate-btn" onclick="generateAIReport()" style="width:100%;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff;border-radius:10px;padding:12px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;cursor:pointer;margin-top:10px;">
-        ✨ Generuj nowy raport
+        <span class="ik ik-iskra" aria-hidden="true"></span> Generuj nowy raport
       </button>
     </div>
   </div>
@@ -6740,9 +6740,9 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
       <button id="airm-edit-btn" onclick="toggleAIReportEdit()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--st-tekst);border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;"><img data-ic="icon-nut-edit.webp" style="width:12px;height:12px;vertical-align:-2px;margin-right:5px;" alt="">Edytuj</button>
       <button id="airm-save-btn" onclick="saveAIReportEdit()" style="display:none;background:var(--st-ok);border:none;color:#fff;border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;font-weight:600;"><img data-ic="icon-act-save.webp" style="width:12px;height:12px;vertical-align:-2px;margin-right:5px;" alt="">Zapisz</button>
       <button id="airm-cancel-btn" onclick="cancelAIReportEdit()" style="display:none;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(240,237,232,0.6);border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;">Anuluj</button>
-      <button id="airm-pdf-btn" onclick="exportAIReportToPDF()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--st-tekst);border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;">📄 PDF</button>
+      <button id="airm-pdf-btn" onclick="exportAIReportToPDF()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--st-tekst);border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;"><span class="ik ik-regulamin" aria-hidden="true"></span> PDF</button>
       <button id="airm-delete-btn" onclick="deleteAIReport()" style="background:rgba(var(--st-blad-rgb),0.12);border:1px solid rgba(var(--st-blad-rgb),0.35);color:var(--st-blad);border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;"><img data-ic="icon-radio-trash.webp" style="width:13px;height:13px;vertical-align:middle;" alt=""></button>
-      <button id="airm-unsend-btn" onclick="unsendAIReport()" style="display:none;background:rgba(252,176,64,0.12);border:1px solid rgba(252,176,64,0.35);color:#fcb040;border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;">↩ Cofnij wysłanie</button>
+      <button id="airm-unsend-btn" onclick="unsendAIReport()" style="display:none;background:rgba(252,176,64,0.12);border:1px solid rgba(252,176,64,0.35);color:#fcb040;border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.06em;"><span class="ik ik-powtorz" aria-hidden="true"></span> Cofnij wysłanie</button>
       <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
         <span id="airm-visibility-status" style="font-size:10px;color:rgba(240,237,232,0.4);font-family:'DM Sans',sans-serif;"></span>
         <button id="airm-send-btn" onclick="sendAIReportToAthlete()" style="background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));border:none;color:#fff;border-radius:8px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer;letter-spacing:0.08em;font-weight:600;text-transform:uppercase;"><img data-ic="icon-nut-export.webp" style="width:12px;height:12px;vertical-align:-2px;margin-right:5px;" alt="">Wyślij</button>
@@ -6788,7 +6788,7 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
       
       <!-- Feedback od zawodnika (tylko jeśli istnieje) -->
       <div id="airm-athlete-feedback" style="display:none;padding:24px 28px;border-top:1px solid rgba(var(--st-akcent-rgb),0.2);margin-top:24px;background:rgba(var(--st-akcent-rgb),0.04);">
-        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(var(--st-akcent-rgb),0.8);font-family:'DM Sans',sans-serif;margin-bottom:12px;">💬 Opinia zawodnika</div>
+        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(var(--st-akcent-rgb),0.8);font-family:'DM Sans',sans-serif;margin-bottom:12px;"><span class="ik ik-dymek" aria-hidden="true"></span> Opinia zawodnika</div>
         <div id="airm-athlete-reaction" style="margin-bottom:10px;font-size:14px;"></div>
         <div id="airm-athlete-feedback-text" style="font-size:13px;line-height:1.6;color:var(--st-tekst);font-style:italic;background:rgba(255,255,255,0.03);padding:12px 14px;border-left:3px solid var(--st-akcent);border-radius:0 8px 8px 0;"></div>
         <div id="airm-athlete-feedback-meta" style="margin-top:8px;font-size:10px;color:rgba(240,237,232,0.4);font-family:'DM Sans',sans-serif;letter-spacing:0.06em;"></div>
@@ -6819,7 +6819,7 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
     </div>
     <div id="push-toggle-card" onclick="togglePushNotifs()" style="padding:14px 16px;border-bottom:1px solid var(--st-linia);display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="font-size:18px;">🔔</div>
+        <div style="font-size:18px;"><span class="ik ik-dzwonek" aria-hidden="true"></span></div>
         <div>
           <div style="font-size:13px;">Powiadomienia push</div>
           <div id="push-toggle-status" style="font-size:11px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-top:2px;">Sprawdzam status...</div>
@@ -6927,7 +6927,7 @@ if ('serviceWorker' in navigator) {
     <!-- Header (mały) -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div>
-        <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Sans',sans-serif;margin-bottom:2px;">🏋️ Generator</div>
+        <div style="font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Sans',sans-serif;margin-bottom:2px;"><span class="ik ik-hantla" aria-hidden="true"></span> Generator</div>
         <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--st-tekst);">Nowy plan</div>
       </div>
       <button onclick="closeCreateTrainingPlanModal()" style="background:rgba(255,255,255,0.06);border:1px solid var(--st-linia);color:var(--st-tekst);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:13px;">✕</button>
@@ -6958,7 +6958,7 @@ if ('serviceWorker' in navigator) {
 
     <!-- Cele zawodnika (auto-podpięte z race_goals) -->
     <div id="tp-athlete-goals-wrap" style="display:none;margin-bottom:12px;">
-      <label style="display:block;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:6px;">🎯 Cele startowe zawodnika</label>
+      <label style="display:block;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:6px;"><span class="ik ik-cel" aria-hidden="true"></span> Cele startowe zawodnika</label>
       <div id="tp-athlete-goals" style="display:flex;flex-direction:column;gap:5px;"></div>
     </div>
 
@@ -7010,7 +7010,7 @@ if ('serviceWorker' in navigator) {
 
     <!-- 💬 Kontekst dla Klaudiusza (inline, zamiast osobnego modala) -->
     <div style="margin-bottom:12px;">
-      <label style="display:block;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:#8b5cf6;font-family:'DM Sans',sans-serif;margin-bottom:6px;">💬 Coś co Klaudiusz powinien wiedzieć? <span style="text-transform:none;letter-spacing:0;color:rgba(255,255,255,0.35);">(opcjonalne)</span></label>
+      <label style="display:block;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:#8b5cf6;font-family:'DM Sans',sans-serif;margin-bottom:6px;"><span class="ik ik-dymek" aria-hidden="true"></span> Coś co Klaudiusz powinien wiedzieć? <span style="text-transform:none;letter-spacing:0;color:rgba(255,255,255,0.35);">(opcjonalne)</span></label>
       <textarea id="tp-coach-note" rows="3" maxlength="2000"
         placeholder="np. wraca po kontuzji, omijaj interwały · po ultra w weekend trzeba spokojnie · ma mało snu w tym tyg..."
         style="width:100%;background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.18);border-radius:7px;padding:8px 10px;color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.5;resize:vertical;outline:none;box-sizing:border-box;min-height:60px;"
@@ -7020,7 +7020,7 @@ if ('serviceWorker' in navigator) {
 
     <!-- Co bierzemy pod uwagę (info box) -->
     <div style="background:rgba(var(--st-ok-rgb),0.05);border:1px solid rgba(var(--st-ok-rgb),0.15);border-radius:8px;padding:9px 11px;margin-bottom:12px;font-family:'DM Sans',sans-serif;font-size:9px;color:var(--st-tekst2);letter-spacing:0.03em;line-height:1.5;">
-      🧠 Plan generowany w oparciu o: PB, logi (km, tempo, HR, odczucia), screenshoty Garmin/Strava, poprzednie plany, raporty z opiniami zawodnika, Twoje edycje.
+      <span class="ik ik-mozg" aria-hidden="true"></span> Plan generowany w oparciu o: PB, logi (km, tempo, HR, odczucia), screenshoty Garmin/Strava, poprzednie plany, raporty z opiniami zawodnika, Twoje edycje.
     </div>
 
     <!-- Status / loader -->
@@ -7029,7 +7029,7 @@ if ('serviceWorker' in navigator) {
     <!-- Buttons -->
     <div style="display:flex;gap:6px;">
       <button onclick="closeCreateTrainingPlanModal()" style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--st-linia);color:var(--st-tekst);padding:11px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">Anuluj</button>
-      <button id="tp-create-go-btn" onclick="generateTrainingPlan()" style="flex:2;background:linear-gradient(135deg,var(--st-ok),#16a34a);border:none;color:#fff;padding:11px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(var(--st-ok-rgb),0.4);">🚀 Wygeneruj</button>
+      <button id="tp-create-go-btn" onclick="generateTrainingPlan()" style="flex:2;background:linear-gradient(135deg,var(--st-ok),#16a34a);border:none;color:#fff;padding:11px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(var(--st-ok-rgb),0.4);"><span class="ik ik-rakieta" aria-hidden="true"></span> Wygeneruj</button>
     </div>
   </div>
 </div>
@@ -7559,7 +7559,7 @@ async function openNotesModal(athleteId, tagStartowy) {
   const html = `
     <div class="notes-modal-bg" id="notes-modal" onclick="if(event.target===this)closeNotesModal()">
       <div class="notes-modal-card">
-        <div class="notes-modal-tag">⚡ Szybka notatka</div>
+        <div class="notes-modal-tag"><span class="ik ik-blyskawica" aria-hidden="true"></span> Szybka notatka</div>
         <div class="notes-modal-title">Co warto żebym zapamiętał?</div>
         
         <div class="notes-modal-label">Zawodnik</div>
@@ -7591,7 +7591,7 @@ async function openNotesModal(athleteId, tagStartowy) {
         
         <div class="notes-modal-actions">
           <button class="notes-btn-cancel" onclick="closeNotesModal()">Anuluj</button>
-          <button class="notes-btn-save" id="note-save-btn" onclick="saveCoachNote()">✅ Zatwierdź</button>
+          <button class="notes-btn-save" id="note-save-btn" onclick="saveCoachNote()"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Zatwierdź</button>
         </div>
       </div>
     </div>
@@ -7660,7 +7660,7 @@ async function saveCoachNote() {
   if (noteText.length > 500) { await okno('Maksymalnie 500 znaków'); return; }
   
   saveBtn.disabled = true;
-  saveBtn.textContent = '⏳ Zapisuję...';
+  saveBtn.textContent = 'Zapisuję...';
   
   try {
     const { data: { user } } = await sb.auth.getUser();
@@ -7678,7 +7678,7 @@ async function saveCoachNote() {
     if (error) throw error;
     
     // Sukces!
-    saveBtn.textContent = '✅ Zapisane';
+    saveBtn.textContent = 'Zapisane';
     setTimeout(() => {
       closeNotesModal();
       // Odśwież listę notatek w profilu jeśli widoczna
@@ -7691,7 +7691,7 @@ async function saveCoachNote() {
     console.error('[saveCoachNote] error:', err);
     await okno('Błąd zapisu: ' + (err.message || err));
     saveBtn.disabled = false;
-    saveBtn.textContent = '💾 Zapisz';
+    saveBtn.textContent = 'Zapisz';
   }
 }
 window.saveCoachNote = saveCoachNote;
@@ -7724,7 +7724,7 @@ async function loadCoachNotesForAthlete(athleteId, containerId) {
       const created = new Date(n.created_at);
       const dateStr = created.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
       const eventStr = n.event_date 
-        ? '🏁 ' + new Date(n.event_date + 'T00:00:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })
+        ? '<span class="ik ik-flaga" aria-hidden="true"></span> ' + new Date(n.event_date + 'T00:00:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })
         : '';
       const resolvedClass = n.is_resolved ? 'resolved' : '';
       const tagClass = 'tag-' + n.tag;
@@ -7741,7 +7741,7 @@ async function loadCoachNotesForAthlete(athleteId, containerId) {
           <div class="note-actions">
             ${!n.is_resolved 
               ? `<button class="note-action-btn resolve" onclick="resolveCoachNote('${n.id}', '${athleteId}')">✓ Załatwione</button>`
-              : `<button class="note-action-btn" onclick="unresolveCoachNote('${n.id}', '${athleteId}')" style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;background:none;border:1px dashed rgba(255,255,255,0.15);padding:3px 8px;border-radius:5px;cursor:pointer;">↩ cofnij</button>`
+              : `<button class="note-action-btn" onclick="unresolveCoachNote('${n.id}', '${athleteId}')" style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;background:none;border:1px dashed rgba(255,255,255,0.15);padding:3px 8px;border-radius:5px;cursor:pointer;"><span class="ik ik-powtorz" aria-hidden="true"></span> cofnij</button>`
             }
             <button class="note-action-btn delete" onclick="deleteCoachNote('${n.id}', '${athleteId}')">✕</button>
           </div>
@@ -7865,7 +7865,7 @@ async function loadPanelDiet() {
     const todayPct = targetKcal > 0 ? Math.round((todayData.kcal / targetKcal) * 100) : 0;
     
     container.innerHTML = `
-      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:14px;">🥗 Odżywianie zawodnika</div>
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:14px;"><span class="ik ik-jablko" aria-hidden="true"></span> Odżywianie zawodnika</div>
       
       ${brakWagi ? `
         <div data-stan="nie-udostepnia-wagi" style="font-size:11px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;text-align:center;padding:14px;background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:14px;">
@@ -7941,7 +7941,7 @@ async function loadPanelDiet() {
       ` : ''}
       
       ${popular.length > 0 ? `
-        <div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:8px;">🏆 NAJCZĘŚCIEJ JADANE (30 dni)</div>
+        <div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:8px;"><span class="ik ik-medal" aria-hidden="true"></span> NAJCZĘŚCIEJ JADANE (30 dni)</div>
         <div style="background:rgba(255,255,255,0.02);border:1px solid var(--st-linia);border-radius:7px;overflow:hidden;margin-bottom:16px;">
           ${popular.map((p, i) => `
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;${i < popular.length - 1 ? 'border-bottom:1px solid rgba(255,255,255,0.04);' : ''}">
@@ -7985,7 +7985,7 @@ async function loadPanelDiet() {
       `}
       
       <div style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;line-height:1.5;background:rgba(var(--st-ok-rgb),0.06);border:1px solid rgba(var(--st-ok-rgb),0.2);border-radius:8px;padding:10px;margin-top:14px;">
-        💡 ${last30Days.length} ${last30Days.length === 1 ? 'dzień' : 'dni'} z logami w ostatnich 30 dniach. Dane udostępnione przez zawodnika.
+        <span class="ik ik-zarowka" aria-hidden="true"></span> ${last30Days.length} ${last30Days.length === 1 ? 'dzień' : 'dni'} z logami w ostatnich 30 dniach. Dane udostępnione przez zawodnika.
       </div>
       `}
     `;
@@ -8151,7 +8151,7 @@ document.addEventListener('keydown', (e) => {
       <div class="kb-card">
         <div class="kb-empty">
           ${kbEscape(msg)}
-          ${showButton ? '<br><button class="kb-empty-btn" onclick="kbGenerate()">⚡ Wygeneruj brief</button>' : ''}
+          ${showButton ? '<br><button class="kb-empty-btn" onclick="kbGenerate()"><span class="ik ik-blyskawica" aria-hidden="true"></span> Wygeneruj brief</button>' : ''}
         </div>
       </div>`;
   }
@@ -8182,7 +8182,7 @@ document.addEventListener('keydown', (e) => {
             <div class="kb-hdr-sub">Wygenerowano o ${time} · ${athleteCount} zawodników</div>
           </div>
           <button class="kb-refresh" onclick="kbGenerate(true)" title="Wygeneruj ponownie">↻</button>
-          <button class="kb-refresh" onclick="kbOpenArchive()" title="Archiwum briefów" style="margin-left:6px;">📂</button>
+          <button class="kb-refresh" onclick="kbOpenArchive()" title="Archiwum briefów" style="margin-left:6px;"><span class="ik ik-folder" aria-hidden="true"></span></button>
           <button class="kb-refresh" onclick="kbCollapse()" title="Zwiń brief" style="margin-left:6px;">×</button>
         </div>
         <div class="kb-greeting">${kbEscape(brief.greeting||'')}</div>${brief.zmiany_planu ? `<div class="kb-zmiany">${kbEscape(String(brief.zmiany_planu))}</div>` : ''}`;   /* blizna-457: zdanie o zmianach w planie liczy kod funkcji, nie model */
@@ -8199,11 +8199,11 @@ document.addEventListener('keydown', (e) => {
             <div class="kb-item-name">${kbEscape(it.name||'')}</div>
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="kb-item-meta">${kbEscape(it.meta||'')}</div>
-              <button class="kb-item-chat-btn" title="${hasMsg?'Otwórz czat i wklej wiadomość':'Otwórz czat'}" onclick="event.stopPropagation();kbItemChatClick(this)">💬</button>
+              <button class="kb-item-chat-btn" title="${hasMsg?'Otwórz czat i wklej wiadomość':'Otwórz czat'}" onclick="event.stopPropagation();kbItemChatClick(this)"><span class="ik ik-dymek" aria-hidden="true"></span></button>
             </div>
           </div>
           <div class="kb-item-desc">${kbEscape(it.desc||'')}</div>
-          ${hasMsg ? `<div class="kb-item-msg-preview" title="Klik 💬 wklei tę wiadomość">💬 "${kbEscape(msg)}"</div>` : ''}
+          ${hasMsg ? `<div class="kb-item-msg-preview" title="Klik, aby wkleić tę wiadomość"><span class="ik ik-dymek" aria-hidden="true"></span> "${kbEscape(msg)}"</div>` : ''}
         </div>`;
       }
       html += `</div>`;
@@ -8221,11 +8221,11 @@ document.addEventListener('keydown', (e) => {
             <div class="kb-item-name">${kbEscape(it.name||'')}</div>
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="kb-item-meta">${kbEscape(it.meta||'')}</div>
-              <button class="kb-item-chat-btn" title="${hasMsg?'Otwórz czat i wklej wiadomość':'Otwórz czat'}" onclick="event.stopPropagation();kbItemChatClick(this)">💬</button>
+              <button class="kb-item-chat-btn" title="${hasMsg?'Otwórz czat i wklej wiadomość':'Otwórz czat'}" onclick="event.stopPropagation();kbItemChatClick(this)"><span class="ik ik-dymek" aria-hidden="true"></span></button>
             </div>
           </div>
           <div class="kb-item-desc">${kbEscape(it.desc||'')}</div>
-          ${hasMsg ? `<div class="kb-item-msg-preview" title="Klik 💬 wklei tę wiadomość">💬 "${kbEscape(msg)}"</div>` : ''}
+          ${hasMsg ? `<div class="kb-item-msg-preview" title="Klik, aby wkleić tę wiadomość"><span class="ik ik-dymek" aria-hidden="true"></span> "${kbEscape(msg)}"</div>` : ''}
         </div>`;
       }
       html += `</div>`;
@@ -8444,7 +8444,7 @@ document.addEventListener('keydown', (e) => {
     modal.innerHTML = `
       <div style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:16px;padding:20px;max-width:480px;width:100%;max-height:80vh;overflow-y:auto;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.06em;">📂 ARCHIWUM BRIEFÓW</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.06em;"><span class="ik ik-folder" aria-hidden="true"></span> ARCHIWUM BRIEFÓW</div>
           <button onclick="this.closest('#kb-archive-modal').remove()" style="background:rgba(255,255,255,0.06);border:none;color:var(--st-tekst);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;">×</button>
         </div>
         <div id="kb-archive-list" style="font-family:'DM Sans',sans-serif;font-size:12px;">Wczytuję...</div>
@@ -8478,7 +8478,7 @@ document.addEventListener('keydown', (e) => {
             <div style="color:var(--st-tekst2);font-size:10px;">${tm}</div>
           </div>
           <div style="margin-top:4px;color:var(--st-tekst2);font-size:10px;">
-            🚨 ${u} pilne · ⚠️ ${w} uwagi · ✅ ${ok} OK
+            <span class="ik ik-ostrzezenie" aria-hidden="true"></span> ${u} pilne · <span class="ik ik-ostrzezenie" aria-hidden="true"></span> ${w} uwagi · <span class="ik ik-ok-kolo" aria-hidden="true"></span> ${ok} OK
           </div>
         </div>`;
       }).join('');
@@ -8592,9 +8592,9 @@ document.addEventListener('keydown', (e) => {
               <div class="intake-badge">NOWY</div>
             </div>
             <div class="intake-stats">
-              <div class="intake-stat">📅 <b>${fmtDate(it.submitted_at)}</b></div>
-              ${it.km_per_week_now ? `<div class="intake-stat">📊 <b>${escHtml(it.km_per_week_now)}</b> km/tydz</div>` : ''}
-              ${it.pb_5k ? `<div class="intake-stat">🏃 5k <b>${escHtml(it.pb_5k)}</b></div>` : ''}
+              <div class="intake-stat"><span class="ik ik-kalendarz" aria-hidden="true"></span> <b>${fmtDate(it.submitted_at)}</b></div>
+              ${it.km_per_week_now ? `<div class="intake-stat"><span class="ik ik-slupki" aria-hidden="true"></span> <b>${escHtml(it.km_per_week_now)}</b> km/tydz</div>` : ''}
+              ${it.pb_5k ? `<div class="intake-stat"><span class="ik ik-bieg" aria-hidden="true"></span> 5k <b>${escHtml(it.pb_5k)}</b></div>` : ''}
             </div>
             ${goalChips ? `<div class="intake-goals">${goalChips}</div>` : ''}
           </div>
@@ -8679,7 +8679,7 @@ document.addEventListener('keydown', (e) => {
         window._momentyById[m.id] = m;
         const nm = (m.athletes && m.athletes.full_name) || '—';
         const tpl = escHtml(defaultMomentText(m.type, m.evidence, m.payload));
-        const podglad = _MOMENT_PODGLAD.includes(m.type) ? '<button class="intake-btn" style="background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:1px solid rgba(var(--st-akcent-rgb),0.35);" onclick="previewMoment(\'' + m.id + '\')">👁 Obejrzyj</button>' : '';
+        const podglad = _MOMENT_PODGLAD.includes(m.type) ? '<button class="intake-btn" style="background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:1px solid rgba(var(--st-akcent-rgb),0.35);" onclick="previewMoment(\'' + m.id + '\')"><span class="ik ik-oko" aria-hidden="true"></span> Obejrzyj</button>' : '';
         return `
           <div class="intake-card" style="cursor:default;">
             <div class="intake-top">
@@ -8771,21 +8771,21 @@ document.addEventListener('keydown', (e) => {
     const age = ageYears(d.birth_year);
 
     return [
-      block('📞 Kontakt', [
+      block('Kontakt', [
         row('Email', d.email),
         row('Telefon', d.phone),
         row('Komunikacja', d.preferred_communication),
         row('Częstotliwość', d.contact_frequency),
       ].join('')),
 
-      block('🫀 Ciało', [
+      block('Ciało', [
         row('Płeć', d.gender),
         row('Wiek', age ? age + ' lat' : null),
         row('Wzrost', d.height_cm ? d.height_cm + ' cm' : null),
         row('Waga', d.weight_kg ? d.weight_kg + ' kg' : null),
       ].join('')),
 
-      block('🏃 Bieganie', [
+      block('Bieganie', [
         row('Biega od', d.running_since),
         row('Aktualnie km/tydz', d.km_per_week_now),
         row('Najdłuższy dystans', d.longest_distance_km ? d.longest_distance_km + ' km' : null),
@@ -8795,14 +8795,14 @@ document.addEventListener('keydown', (e) => {
         row('Regularność', d.running_regularity),
       ].join('')),
 
-      block('🏆 Rekordy życiowe', [
+      block('Rekordy życiowe', [
         row('5k', d.pb_5k),
         row('10k', d.pb_10k),
         row('Półmaraton', d.pb_half),
         row('Maraton', d.pb_marathon),
       ].join('')),
 
-      block('🎯 Cel', [
+      block('Cel', [
         row('Główny cel', d.main_goal),
         row('Docelowe zawody', d.target_race_name),
         row('Data zawodów', d.target_race_date),
@@ -8813,7 +8813,7 @@ document.addEventListener('keydown', (e) => {
         row('Główny blocker', d.main_blocker),
       ].join('')),
 
-      block('💪 Trening', [
+      block('Trening', [
         row('Dni/tydzień', d.training_days_per_week),
         row('Pora treningu', d.preferred_training_time),
         row('Siłownia 1x/tydz', d.gym_one_day_yes === true ? 'TAK' : (d.gym_one_day_yes === false ? 'NIE' : null)),
@@ -8822,7 +8822,7 @@ document.addEventListener('keydown', (e) => {
         row('Strava', d.has_strava ? `TAK (${d.strava_url || ''})` : 'NIE'),
       ].join('')),
 
-      block('😴 Styl życia', [
+      block('Styl życia', [
         row('Sen', d.sleep_hours),
         row('Zasypia', d.sleep_bedtime),
         row('Wstaje', d.sleep_wakeup),
@@ -8833,7 +8833,7 @@ document.addEventListener('keydown', (e) => {
         row('Kcal/dzień', d.diet_kcal_estimate),
       ].join('')),
 
-      block('🩹 Zdrowie i notatki', [
+      block('Zdrowie i notatki', [
         row('Aktualne kontuzje', d.current_injuries),
         row('Choroby przewlekłe', d.chronic_conditions),
         row('Tematy do unikania', d.topics_to_avoid),
@@ -8852,7 +8852,7 @@ document.addEventListener('keydown', (e) => {
     const btn = document.getElementById('intake-btn-accept');
     const btnR = document.getElementById('intake-btn-reject');
     btn.disabled = true; btnR.disabled = true;
-    btn.textContent = '⏳ Akceptuję...';
+    btn.textContent = 'Akceptuję...';
 
     try {
       const { data, error } = await sb.rpc('accept_intake_form', { p_intake_id: _currentIntakeId });
@@ -8888,7 +8888,7 @@ document.addEventListener('keydown', (e) => {
     const btn = document.getElementById('intake-btn-reject');
     const btnA = document.getElementById('intake-btn-accept');
     btn.disabled = true; btnA.disabled = true;
-    btn.textContent = '⏳ Odrzucam...';
+    btn.textContent = 'Odrzucam...';
 
     try {
       const { error } = await sb

@@ -100,7 +100,7 @@ test('bramka: zdanie pustego stanu w loaderze BEZ obsługi sieci tylko z zatwier
     "odznaki.html | showBadgeDetail | Brak opisu": "opis z lokalnego katalogu",
     "raporty.html | init | nikt": "tekst przy wysyłce opinii",
     "raporty.html | openReportModal | nikt": "tekst przy wysyłce opinii",
-    "trener.html | tpHandleScreensUpload | ❌ Nie udało się wgrać żadnego pliku": "wynik wgrywania plików",
+    "trener.html | tpHandleScreensUpload | Nie udało się wgrać żadnego pliku": "wynik wgrywania plików",
     "trener.html | generateTrainingPlan | Brak sesji": "wyjątek akcji (brak sesji)",
     "trener.html | renderPlanPreviewInCreateModal | Brak treningów": "lokalny, już wygenerowany plan",
     "trener.html | wyslijPlanNaZegarek | Brak treningów z krokami w tym planie.": "lokalny, już wygenerowany plan",

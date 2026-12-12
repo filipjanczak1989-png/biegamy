@@ -171,8 +171,8 @@ test('podgladWiadomosci: formaty mediów aplikacji → etykieta, reszta dosłown
   const { ctx, log } = panel();
   const p = ctx.podgladWiadomosci;
   assert.equal(p('<span class="msg-recall">Wiadomość cofnięta</span>'), 'Wiadomość cofnięta');
-  assert.equal(p('<div class="voice-msg"><button class="voice-play" onclick="playVoice(this,\'a/b.webm\')">▶️</button></div>'), '🎤 Wiadomość głosowa');
-  assert.equal(p('<img src="a1/x.jpg"><img src="a1/y.jpg">'), '📷 Zdjęcie');
+  assert.equal(p('<div class="voice-msg"><button class="voice-play" onclick="playVoice(this,\'a/b.webm\')">▶️</button></div>'), 'Wiadomość głosowa');
+  assert.equal(p('<img src="a1/x.jpg"><img src="a1/y.jpg">'), 'Zdjęcie');
   assert.equal(p('cześć <b>trenerze</b>'), 'cześć <b>trenerze</b>');
   assert.equal(p(null), '');
   const przed = log.length;

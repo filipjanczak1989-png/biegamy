@@ -141,7 +141,7 @@ test('(5) panel trenera: brak briefu na dziś = generowanie bez przycisku; znacz
   assert.match(auto, /setTimeout\(kbLoad, window\.BM_BRIEF\.CZEKAJ_MS\);/);
   assert.match(auto, /wynik = await window\.BM_BRIEF\.auto\(\{ adres: `\$\{window\.SB_FN_URL\}\/generate-coach-brief`, token: session\.access_token, klucz: window\.SB_KEY \}\);/);
   assert.match(auto, /if \(wynik\.stan === 'gotowy'\) \{ _kbProby = 0; kbRender\(wynik\.brief, wynik\.generated_at\); \}\n\s*else if \(wynik\.stan === 'w_toku'\) kbCzekaj\(\);\n\s*else kbRenderEmpty\('Brief na dziś jeszcze nie został wygenerowany\.', true\);/);
-  assert.match(TRENER, /onclick="kbGenerate\(\)">⚡ Wygeneruj brief<\/button>/); assert.match(TRENER, /onclick="kbGenerate\(true\)" title="Wygeneruj ponownie"/);
+  assert.match(TRENER, /onclick="kbGenerate\(\)"><span class="ik ik-blyskawica" aria-hidden="true"><\/span> Wygeneruj brief<\/button>/); assert.match(TRENER, /onclick="kbGenerate\(true\)" title="Wygeneruj ponownie"/);
   const reczne = TRENER.slice(TRENER.indexOf('window.kbGenerate = async function(force){'), TRENER.indexOf("kbToast('✓ Brief gotowy');"));
   assert.match(reczne, /body: JSON\.stringify\(\{\}\),/, 'ręczne generowanie bez auto: zawsze liczy od nowa');
   assert.match(TRENER, /\.or\('model_used\.is\.null,model_used\.neq\.w_toku'\)/, 'archiwum bez znacznika');
