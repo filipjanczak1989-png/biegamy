@@ -241,7 +241,7 @@ test('(8) filtr Obserwowani: rpc z p_zakres, aria-pressed, pusty stan z „Znajd
   assert.equal(obs.getAttribute('aria-pressed'), 'true'); assert.equal(wsz.getAttribute('aria-pressed'), 'false');
   assert.equal(zKlasa(s.korzen, 'sp-tekst')[0].textContent, 'Osoby, które obserwujesz, nie mają nic nowego z ostatniego tygodnia.');
   assert.equal(widoczne(zKlasa(s.korzen, 'sp-dla')[0]), false, 'pusty „Dla Ciebie” schowany');
-  zKlasa(s.korzen, 'bmb-link').find((x) => x.textContent === 'Znajdź ludzi ›').click();
+  zKlasa(s.korzen, 'bmb-link').find((x) => x.textContent === 'Znajdź ludzi ').click();
   assert.deepEqual(s.zakladki, ['find']);
   obs.click(); await plukanie(); assert.equal(s.wywolania.length, 2, 'ten sam filtr drugi raz: bez zapytania');
   wsz.click(); await plukanie();

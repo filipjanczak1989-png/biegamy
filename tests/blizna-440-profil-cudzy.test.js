@@ -66,7 +66,7 @@ test('(4) przyciski jak w S-B4: „+ Dodaj do znajomych” główny, „Obserwuj
   const rysuj = (status, obserwuje, wlasny) => {
     const el = { innerHTML: null };
     new Function('document', '_isOwnProfile', '_friendStatus', '_isFollowing', 'function ikHtml(n) { return ""; }\n' + funkcja('renderActionBtns') + 'renderActionBtns();')({ getElementById: () => el }, wlasny, status, obserwuje);
-    return el.innerHTML;
+    return el.innerHTML.replace(/<span class="ik ik-ok"[^>]*><\/span>/g, '✓').replace(/<span class="ik ik-zamknij"[^>]*><\/span>/g, '✕');
   };
   const guziki = (html) => [...html.matchAll(/<button class="([^"]+)"[^>]*>\s*(?:<svg[\s\S]*?<\/svg>)?\s*([^<]*?)\s*<\/button>/g)].map((m) => m[1] + ' | ' + m[2].trim());
   assert.deepEqual(guziki(rysuj(null, false, false)), ['btn-friend add | + Dodaj do znajomych', 'btn-follow | Obserwuj']);

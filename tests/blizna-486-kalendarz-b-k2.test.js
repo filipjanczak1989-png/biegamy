@@ -122,7 +122,7 @@ test('(4) dane: pasek z liczb modułu, wiersze jak lista Dziś — zrobione, pla
   assert.match(w.html, /<span class="dn-tp-km"><b>15<\/b>z 23 km<\/span>/, 'km z planem jak w Dziś (14,6 zrobione z 23 planu; odpoczynek się nie liczy)');
   assert.match(w.html, /<span class="dn-tp-d dzis"><span class="dn-tp-p"><i class="plan"/, 'dziś wyróżnione, plan kreską');
   const t = w.dni.map(tekst);
-  assert.deepEqual(t, ['PN 30 Tempo ✓ zrobione · plan 9,0 km 6,4 km', 'WT 1 Spokojny bez planu · 44:36 · 5:26 /km 8,2 km', 'ŚR 2 Interwały dziś · od trenera · 4:30 /km 8,0 km',
+  assert.deepEqual(t, ['PN 30 Tempo zrobione · plan 9,0 km 6,4 km', 'WT 1 Spokojny bez planu · 44:36 · 5:26 /km 8,2 km', 'ŚR 2 Interwały dziś · od trenera · 4:30 /km 8,0 km',
     'CZ 3 Odpoczynek z generatora', 'PT 4 Bieg spokojny z generatora · 5:40 /km 6,0 km', 'SB 5 Bez planu', 'ND 6 Bez planu']);
   assert.match(w.dni[0], /class="dn-wiersz kal-w kal-w--done"/); assert.match(w.dni[2], /kal-w--ghost kal-w--dzis/);
   assert.match(w.dni[0], /onclick="_tileClick\('2026-11-30'\)"/, 'dotknięcie = ekran dnia jak dotąd');

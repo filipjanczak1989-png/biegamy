@@ -105,7 +105,7 @@ test('20 — stan „nie dosyła"', async (t) => {
   await t.test('⚠️ stan połączony BEZ panelu wygląda dokładnie jak przedtem', async () => {
     podstaw({ zZegarka: 48, reczne: 0, odKiedy: dawno() });
     const h = await render();
-    assert.match(h, /Połączono ✓/);
+    assert.match(h, /Połączono <span class="ik ik-ok" aria-hidden="true"><\/span>/);
     assert.match(h, /disconnectIntervals\(\)/);
     assert.ok(!/Zostało podłączyć zegarek/.test(h), 'zero śladu po panelu u ludzi z działającym zegarkiem');
   });

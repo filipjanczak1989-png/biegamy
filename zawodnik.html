@@ -954,7 +954,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     <div class="topbar-name" id="topbar-name" style="opacity:0.3;">—</div>
   </div>
   <div style="position:relative;display:flex;align-items:center;gap:8px;z-index:201;flex-shrink:0;">
-    <a id="back-to-trener" href="trener.html" onclick="sessionStorage.removeItem('_fromTrener')" style="display:none;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);background:rgba(212,80,26,0.12);border:1px solid rgba(212,80,26,0.3);border-radius:8px;padding:7px 12px;text-decoration:none;">← Trener</a>
+    <a id="back-to-trener" href="trener.html" onclick="sessionStorage.removeItem('_fromTrener')" style="display:none;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);background:rgba(212,80,26,0.12);border:1px solid rgba(212,80,26,0.3);border-radius:8px;padding:7px 12px;text-decoration:none;"><span class="ik ik-strzalka-lewo" aria-hidden="true"></span> Trener</a>
     <button id="moment-baner" style="display:none;align-items:center;gap:7px;background:rgba(var(--accent-rgb,232,86,30),0.12);border:1px solid rgba(var(--accent-rgb,232,86,30),0.55);color:var(--accent,var(--st-akcent));border-radius:999px;padding:6px 13px 6px 10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;letter-spacing:0.04em;cursor:pointer;white-space:nowrap;"><img data-ic="icon-moment.webp" onerror="this.style.display='none'" style="width:17px;height:17px;object-fit:contain;flex-shrink:0;" alt="">Nowy moment!</button>
     <div id="watch-badge-slot" style="display:flex;align-items:center;"></div>
 <div id="watch-pasek-slot"></div><!-- pasek problemu z zegarkiem (WATCH.pasekProblemu, 3.11) -->
@@ -1186,7 +1186,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     <!-- Pill typu treningu (renderowana przez loadToday) -->
     <div id="today-type-pill-wrap" style="display:none;margin-bottom:12px;"></div>
     <div class="today-meta" id="today-meta" style="display:none;margin-bottom:12px;"></div>
-    <button id="today-cwiczenia-cta" onclick="showSection('cwiczenia')" style="display:none;width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:0.06em;padding:11px;border-radius:12px;cursor:pointer;margin-bottom:10px;">Otwórz Ciało →</button>
+    <button id="today-cwiczenia-cta" onclick="showSection('cwiczenia')" style="display:none;width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:0.06em;padding:11px;border-radius:12px;cursor:pointer;margin-bottom:10px;">Otwórz Ciało <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     <!-- Karta dzisiejszego ZALOGOWANEGO treningu — montowane przez renderLogsDb.
          Ta sekcja pokazuje PLAN z trainings (window._todayTraining), ktory nie ma
          training_logs.id, wiec karty z niego zrobic sie nie da — stad log z listy. -->
@@ -1270,7 +1270,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
      do biegus.html. Gra skasowana (decyzja Filipa: nikt nie gra; biegus_most 14 wierszy, ostatni zapis
      28.09, 0 odbiorów w 7 dni). biegus.html jest teraz przekierowaniem na zawodnik.html. -->
 
-<div class="sec-hdr fade-in" style="margin-top:20px;"><div class="sec-title">Ten tydzień</div><a href="kalendarz.html?role=athlete" class="sec-link">Pełny widok →</a></div>
+<div class="sec-hdr fade-in" style="margin-top:20px;"><div class="sec-title">Ten tydzień</div><a href="kalendarz.html?role=athlete" class="sec-link">Pełny widok <span class="ik ik-strzalka" aria-hidden="true"></span></a></div>
 <div id="week-strip" class="fade-in" style="margin-bottom:4px;"></div>
 
 <div class="week-sum fade-in">
@@ -1298,12 +1298,12 @@ body:has(#modal-bg.open) #nav-mount{display:none}
 
 <div class="sec-hdr fade-in" style="margin-top:4px;">
   <div class="sec-title"><span style="color:var(--accent)">SPOŁE</span><span>CZNOŚĆ</span></div>
-  <a href="#" onclick="showSection('social');return false;" class="sec-link">Więcej →</a>
+  <a href="#" onclick="showSection('social');return false;" class="sec-link">Więcej <span class="ik ik-strzalka" aria-hidden="true"></span></a>
 </div>
 <div id="home-social-preview" class="fade-in" style="margin:0 0 18px;"></div>
 
 <div id="coach-msg-section" style="display:none;">
-  <div class="sec-hdr fade-in" style="margin-top:4px;"><div class="sec-title">Wiadomość od trenera</div><span style="font-size:9px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.1em;">kliknij →</span></div>
+  <div class="sec-hdr fade-in" style="margin-top:4px;"><div class="sec-title">Wiadomość od trenera</div><span style="font-size:9px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.1em;">kliknij <span class="ik ik-strzalka" aria-hidden="true"></span></span></div>
   <div class="coach-box fade-in" id="coach-box" onclick="showSection('msgs')">
     <div class="coach-hdr">
       <div class="coach-av" id="coach-av">F</div>
@@ -1316,7 +1316,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
 
 <!-- KAFELEK RAPORTÓW AI OD TRENERA (widoczny gdy są nieprzeczytane) -->
 <div id="ai-reports-tile-section" style="display:none;">
-  <div class="sec-hdr" id="ai-reports-tile-hdr" style="margin-top:4px;"><div class="sec-title">Raporty od trenera</div><a href="raporty.html" class="sec-link">Wszystkie →</a></div>
+  <div class="sec-hdr" id="ai-reports-tile-hdr" style="margin-top:4px;"><div class="sec-title">Raporty od trenera</div><a href="raporty.html" class="sec-link">Wszystkie <span class="ik ik-strzalka" aria-hidden="true"></span></a></div>
   <div id="ai-reports-tile" onclick="window.location.href='raporty.html'" style="background:linear-gradient(135deg,rgba(var(--accent-rgb),0.08),rgba(255,107,44,0.04));border:1px solid rgba(var(--accent-rgb),0.3);border-radius:16px;padding:14px 16px;margin:0 16px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.15s;" onmouseover="this.style.borderColor='rgba(var(--accent-rgb),0.5)'" onmouseout="this.style.borderColor='rgba(var(--accent-rgb),0.3)'">
     <img src="https://filipjanczak1989-png.github.io/biegamy-assets/bm-nav.webp" style="width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
     <div style="display:none;width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));align-items:center;justify-content:center;font-size:18px;font-family:'Bebas Neue',sans-serif;color:#fff;flex-shrink:0;">B</div>
@@ -1328,7 +1328,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
   </div>
 </div>
 
-<div class="sec-hdr fade-in"><div class="sec-title">Ostatnie treningi</div><a href="#" class="sec-link">Wszystkie →</a></div>
+<div class="sec-hdr fade-in"><div class="sec-title">Ostatnie treningi</div><a href="#" class="sec-link">Wszystkie <span class="ik ik-strzalka" aria-hidden="true"></span></a></div>
 <div class="log-list" id="log-list"></div>
 
 <!-- Baner intervals.icu — generyczne CTA (widoczny tylko gdy brak połączenia z zegarkiem).
@@ -1343,7 +1343,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
       <div style="font-size:13px;font-weight:600;color:var(--fg);margin-bottom:2px;">Połącz zegarek</div>
       <div id="icu-home-banner-sub" style="font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Garmin / Polar / Coros</div>
     </div>
-    <button onclick="location.href='profil.html?id='+_athleteId+'&open=icu'" style="background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex-shrink:0;">Połącz →</button>
+    <button onclick="location.href='profil.html?id='+_athleteId+'&open=icu'" style="background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex-shrink:0;">Połącz <span class="ik ik-strzalka" aria-hidden="true"></span></button>
   </div>
 </div>
 
@@ -1386,7 +1386,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
   <div id="chat-list-view" style="flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;">
     <div style="flex-shrink:0;padding:max(52px,env(safe-area-inset-top,52px)) 16px 10px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.05em;">Wiadomości</div>
-      <button onclick="showSection('home')" style="background:rgba(255,255,255,0.07);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;">✕</button>
+      <button onclick="showSection('home')" style="background:rgba(255,255,255,0.07);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div id="chat-conv-list" style="flex:1;overflow-y:auto;"></div>
   </div>
@@ -1394,7 +1394,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
   <!-- CZAT: aktywny wątek (coach lub peer) -->
   <div id="chat-thread-view" style="flex:1;display:none;flex-direction:column;min-height:0;overflow:hidden;position:relative;">
     <div class="pchat-view-hdr" style="flex-shrink:0;padding:max(12px,env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;position:relative;z-index:5;">
-      <button type="button" id="chat-back-btn" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.18);color:#fff;width:44px;height:44px;border-radius:50%;font-size:24px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0;position:relative;z-index:100;-webkit-tap-highlight-color:rgba(255,255,255,0.2);">‹</button>
+      <button type="button" id="chat-back-btn" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.18);color:#fff;width:44px;height:44px;border-radius:50%;font-size:24px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0;position:relative;z-index:100;-webkit-tap-highlight-color:rgba(255,255,255,0.2);"><span class="ik ik-lewo" aria-hidden="true"></span></button>
       <div class="pchat-view-av" id="z-coach-av" style="cursor:pointer;" title="Otwórz profil">F</div>
       <div id="chat-thread-name-wrap" style="flex:1;cursor:pointer;min-width:0;" title="Otwórz profil">
         <div class="pchat-view-name" id="z-coach-name">Trener</div>
@@ -1419,7 +1419,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
       <button class="pchat-act" onclick="toggleGifPicker('z-gif-picker')" style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;font-weight:700;letter-spacing:0.05em;">GIF</button>
       <button id="z-voice-btn" class="pchat-act voice-btn" onclick="toggleVoice('z-voice-btn','athlete')">🎤</button>
       <textarea id="msg-input" placeholder="Napisz do trenera..." rows="1" style="color:var(--st-tekst);-webkit-text-fill-color:#f0ede8;font-size:16px;caret-color:var(--accent);background:transparent;border:none;outline:none;resize:none;font-family:'DM Sans',sans-serif;flex:1;min-width:0;padding:8px 0;line-height:1.4;max-height:120px;overflow-y:auto;-webkit-appearance:none;appearance:none;" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage();}" oninput="zAutosizeChat(this)"></textarea>
-      <button class="pchat-send" onclick="sendMessage()">↑</button>
+      <button class="pchat-send" onclick="sendMessage()"><span class="ik ik-strzalka-gora" aria-hidden="true"></span></button>
     </div>
   </div>
 
@@ -1592,7 +1592,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
       </div>
     </div>
     <div id="save-pbs-row" style="display:none;margin-bottom:20px;">
-      <button onclick="savePBs()" style="width:100%;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Zapisz Życiówki →</button>
+      <button onclick="savePBs()" style="width:100%;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Zapisz Życiówki <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
 
     <!-- Cele startowe -->
@@ -1637,7 +1637,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
     </div>
 
     <!-- Wyloguj -->
-    <button onclick="logout()" style="width:100%;background:rgba(224,80,80,0.08);color:var(--red);border:1px solid rgba(224,80,80,0.25);border-radius:10px;padding:13px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">→ Wyloguj się</button>
+    <button onclick="logout()" style="width:100%;background:rgba(224,80,80,0.08);color:var(--red);border:1px solid rgba(224,80,80,0.25);border-radius:10px;padding:13px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;"><span class="ik ik-strzalka" aria-hidden="true"></span> Wyloguj się</button>
 
     <!-- Usuwanie konta: JEDNA sciezka, w Ustawieniach (profil.html).
          16.08.2026 zdjeto stad druga implementacje. Nieodwracalna operacja
@@ -1650,7 +1650,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
              bo try/catch nie lapie bledow PostgREST (sa WARTOSCIA, nie wyjatkiem)
          Odsylacz zostaje, zeby kto raz tu widzial przycisk, nie uznal,
          ze funkcja zniknela. -->
-    <a href="profil.html?open=usuwanie" style="display:block;width:100%;background:transparent;color:rgba(224,80,80,0.4);border:none;padding:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;text-align:center;text-decoration:none;cursor:pointer;">Usuwanie konta znajdziesz w Ustawieniach →</a>
+    <a href="profil.html?open=usuwanie" style="display:block;width:100%;background:transparent;color:rgba(224,80,80,0.4);border:none;padding:10px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;text-align:center;text-decoration:none;cursor:pointer;">Usuwanie konta znajdziesz w Ustawieniach <span class="ik ik-strzalka" aria-hidden="true"></span></a>
   </div>
 
   <!-- TAB: WIADOMOŚCI -->
@@ -1683,7 +1683,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
     </div>
     <div style="display:flex;gap:8px;">
       <button onclick="closeChangeCoach()" style="flex:1;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Anuluj</button>
-      <button onclick="saveCoachChange()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Zapisz →</button>
+      <button onclick="saveCoachChange()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Zapisz <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
   </div>
 </div>
@@ -1708,7 +1708,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
       <div style="display:flex;align-items:center;gap:6px;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
         <span id="goal-linked-txt">Powiązano z kalendarzem startów — zostaniesz auto-zapisany</span>
-        <button onclick="goalUnlinkRace()" style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;">×</button>
+        <button onclick="goalUnlinkRace()" style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
       </div>
     </div>
     <div style="margin-bottom:12px;">
@@ -1722,7 +1722,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
     </div>
     <div style="display:flex;gap:8px;">
       <button onclick="closeAddGoal()" style="flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Anuluj</button>
-      <button onclick="saveGoal()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Zapisz →</button>
+      <button onclick="saveGoal()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Zapisz <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
   </div>
 </div>
@@ -1862,7 +1862,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 
       <div class="gen-pasek">
         <button onclick="closeGenModal()" style="flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Anuluj</button>
-        <button id="gen-submit" onclick="genUlozPlan()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Ułóż plan →</button>
+        <button id="gen-submit" onclick="genUlozPlan()" style="flex:2;background:var(--accent);color:var(--fg);border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Ułóż plan <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       </div>
     </div>
 
@@ -1878,11 +1878,11 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
     <div class="log-gora">
       <div class="modal-title" id="log-tytul">Zaloguj trening</div>
       <div class="log-data" role="group" aria-label="Data treningu">
-        <button type="button" onclick="shiftLogDate(-1)" aria-label="Dzień wcześniej">‹</button>
+        <button type="button" onclick="shiftLogDate(-1)" aria-label="Dzień wcześniej"><span class="ik ik-lewo" aria-hidden="true"></span></button>
         <span id="l-date-display" aria-live="polite"></span>
-        <button type="button" onclick="shiftLogDate(1)" aria-label="Dzień później">›</button>
+        <button type="button" onclick="shiftLogDate(1)" aria-label="Dzień później"><span class="ik ik-prawo" aria-hidden="true"></span></button>
       </div>
-      <button type="button" class="log-zamknij" onclick="closeModal()" aria-label="Zamknij">×</button>
+      <button type="button" class="log-zamknij" onclick="closeModal()" aria-label="Zamknij"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div class="modal-sub" id="modal-sub" hidden>Dziś</div>
     <div class="modal-body">
@@ -1938,7 +1938,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
             <input type="text" class="iv-dist" placeholder="400 m / 1 km" style="background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;border-radius:8px;outline:none;" oninput="calcIntervalPace(this)">
             <input type="text" class="iv-time" placeholder="1:45" style="background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;border-radius:8px;outline:none;" oninput="calcIntervalPace(this)">
             <div class="iv-pace" style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;color:var(--accent);text-align:center;">—/km</div>
-            <button onclick="removeInterval(this)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;line-height:1;" title="Usuń">✕</button>
+            <button onclick="removeInterval(this)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;line-height:1;" title="Usuń"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
           </div>
         </div>
         <div style="display:flex;gap:6px;margin-top:6px;">
@@ -1969,7 +1969,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
       <!-- KOMENTARZ -->
       <div class="field"><label for="l-comment">Komentarz dla trenera</label><textarea id="l-comment" placeholder="Jak poszło? Co czułeś?"></textarea></div>
 
-      <button type="button" class="log-wiecej" id="log-wiecej-btn" aria-expanded="false" aria-controls="log-wiecej" onclick="_logWiecej(this.getAttribute('aria-expanded') !== 'true')">Więcej<small>tętno, przewyższenie, kalorie, link, zdjęcie</small><span aria-hidden="true">▾</span></button>
+      <button type="button" class="log-wiecej" id="log-wiecej-btn" aria-expanded="false" aria-controls="log-wiecej" onclick="_logWiecej(this.getAttribute('aria-expanded') !== 'true')">Więcej<small>tętno, przewyższenie, kalorie, link, zdjęcie</small><span class="ik ik-dol" aria-hidden="true"></span></button>
       <div id="log-wiecej" hidden>
       <div class="f-row">
         <div class="field"><label>Tętno (bpm)</label><input type="number" id="l-hr" placeholder="145" inputmode="numeric"></div>
@@ -2004,7 +2004,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
       <button type="button" class="log-usun" id="delete-log-btn" style="display:none;" onclick="deleteLogFromModal()">Usuń wpis</button>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-primary" id="save-btn" onclick="saveLog()">Zapisz log →</button>
+      <button class="btn btn-primary" id="save-btn" onclick="saveLog()">Zapisz log <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
   </div>
 </div>
@@ -2355,7 +2355,7 @@ async function _pokazNieZrobioneWczoraj() {
   btn.style.display = 'block';
   btn.dataset.stan = t.status || 'planned';
   const zrobione = t.status === 'missed';
-  btn.textContent = zrobione ? 'Wczoraj: nie zrobione ✓ · cofnij' : 'Wczoraj nie zrobiłem';
+  window.ikonyWTekscie(btn, zrobione ? 'Wczoraj: nie zrobione ✓ · cofnij' : 'Wczoraj nie zrobiłem');
   btn.style.color = zrobione ? 'var(--fg2)' : 'var(--muted)';
   btn.style.borderColor = zrobione ? 'rgba(255,255,255,0.22)' : 'var(--border)';
 }
@@ -2372,7 +2372,7 @@ async function oznaczNieZrobione(btn) {
   t.status = nowy;
   btn.dataset.stan = nowy;
   if (nowy === 'missed') {
-    btn.textContent = 'Wczoraj: nie zrobione ✓ · cofnij';
+    window.ikonyWTekscie(btn, 'Wczoraj: nie zrobione ✓ · cofnij');
     btn.style.color = 'var(--fg2)';
     btn.style.borderColor = 'rgba(255,255,255,0.22)';
     toast('Zapisane. Plan wie, że tego dnia nie było treningu.');
@@ -2647,7 +2647,7 @@ function _logZamknij(){
   if (uploadLabel) uploadLabel.textContent = 'Kliknij aby dodać zdjęcie';
   _editingLogId = null;
   _savingLog = false;
-  const saveBtn = document.getElementById('save-btn'); if (saveBtn) { saveBtn.textContent = 'Zapisz log →'; saveBtn.disabled = false; }
+  const saveBtn = document.getElementById('save-btn'); if (saveBtn) { window.ikonyWTekscie(saveBtn, 'Zapisz log →'); saveBtn.disabled = false; }
   // Ukryj button Usuń (tryb nowy log)
   const delBtn = document.getElementById('delete-log-btn');
   if (delBtn) delBtn.style.display = 'none';
@@ -2748,7 +2748,7 @@ window._ocrSetup = function() {
         const _div = document.createElement('div');
         _div.style.cssText = 'position:relative;width:60px;height:60px;';
         _div.innerHTML = `<img src="${window.escapeHtml(_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">
-          <button onclick="removeFile(${_idx},this.parentNode)" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;line-height:1;padding:0;">×</button>
+          <button onclick="removeFile(${_idx},this.parentNode)" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;line-height:1;padding:0;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
           <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(var(--accent-rgb),0.85);color:#fff;font-size:8px;padding:1px 0;text-align:center;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">NOWE</div>`;
         _ocrList.appendChild(_div);
       }
@@ -2757,7 +2757,7 @@ window._ocrSetup = function() {
 
     // Helper: zdjęcia są JUŻ w kolejce — pokaż SUKCES zapisu + info o ręcznym wpisaniu, odblokuj UI.
     const _finishNoOcr = (suffix) => {
-      if (statusEl) { statusEl.style.color = 'var(--green)'; statusEl.textContent = `${savedWord} ✓ — ${suffix}`; }
+      if (statusEl) { statusEl.style.color = 'var(--green)'; window.ikonyWTekscie(statusEl, `${savedWord} ✓ — ${suffix}`); }
       if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
       fileInput.value = '';
     };
@@ -2873,9 +2873,9 @@ window._ocrSetup = function() {
         statusEl.style.color = _ocrDateInfo.includes('Sprawdź datę') ? 'var(--accent)' : 'var(--green)';
         const sufix = filled === 1 ? 'pole' : (filled >= 2 && filled <= 4 ? 'pola' : 'pól');
         const sourceText = files.length > 1 ? ` z ${files.length} ${wordZdj}` : '';
-        statusEl.textContent = filled > 0
+        window.ikonyWTekscie(statusEl, filled > 0
           ? `${savedWord} ✓ · wczytano ${filled} ${sufix}${sourceText}${_ocrDateInfo}${_ocrChod}`
-          : `${savedWord} ✓ — pola niewczytane, uzupełnij ręcznie`;
+          : `${savedWord} ✓ — pola niewczytane, uzupełnij ręcznie`);
       }
     } catch (e) {
       console.warn('[ocr] error (zdjęcie zakolejkowane, zapis OK):', e);
@@ -3017,7 +3017,7 @@ function addInterval(e) {
   row.innerHTML = `<input type="text" class="iv-dist" placeholder="400 m / 1 km" style="background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;border-radius:8px;outline:none;" oninput="calcIntervalPace(this)">
     <input type="text" class="iv-time" placeholder="1:45" style="background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;border-radius:8px;outline:none;" oninput="calcIntervalPace(this)">
     <div class="iv-pace" style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;color:var(--accent);text-align:center;">—/km</div>
-    <button onclick="removeInterval(this)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;line-height:1;" title="Usuń">✕</button>`;
+    <button onclick="removeInterval(this)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;line-height:1;" title="Usuń"><span class="ik ik-zamknij" aria-hidden="true"></span></button>`;
   list.appendChild(row);
   updateIvSummary();
 }
@@ -3119,7 +3119,7 @@ async function appendFile(input) {
   const div = document.createElement('div');
   div.style.cssText = 'position:relative;width:60px;height:60px;';
   div.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">
-    <button onclick="removeFile(${idx},this.parentNode)" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;line-height:1;padding:0;">×</button>
+    <button onclick="removeFile(${idx},this.parentNode)" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;line-height:1;padding:0;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(var(--accent-rgb),0.85);color:#fff;font-size:8px;padding:1px 0;text-align:center;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">NOWE</div>`;
   list.appendChild(div);
   // Update label (uwzględnia existing)
@@ -3167,7 +3167,7 @@ function previewFile(input) {
   const label = files.length === 1
     ? '✓ ' + files[0].name
     : '✓ ' + files.length + ' pliki wybrane';
-  document.getElementById('upload-label').textContent = label;
+  window.ikonyWTekscie(document.getElementById('upload-label'), label);
   document.getElementById('upload-area').style.borderColor = 'var(--green)';
 }
 // autoColonTime usunięty -> window.autoColonTime (sb.js SSOT, centralizacja czasu FAZA B)
@@ -3195,7 +3195,7 @@ function calcPaceAuto() {
   const pm = Math.floor(paceSecPerKm / 60);
   const ps = String(Math.round(paceSecPerKm % 60)).padStart(2,'0');
   document.getElementById('l-pace').value = pm + ':' + ps;
-  if(lbl) lbl.textContent = '← auto';
+  if(lbl) window.ikonyWTekscie(lbl, '← auto');
 }
 /* blizna-560: własna waga z profilu żywieniowego, raz na sesję. Profil jest kluczowany identyfikatorem KONTA,
    nie _athleteId (athletes.id), więc pytanie przez _athleteId zawsze wracało puste. null = wagi nie ma i nic jej
@@ -3240,7 +3240,7 @@ function calcTimeAuto() {
   const m = String(Math.floor((totalSecs%3600)/60)).padStart(2,'0');
   const s = String(totalSecs%60).padStart(2,'0');
   document.getElementById('l-time').value = h+':'+m+':'+s;
-  if(timeLbl) timeLbl.textContent = '← auto';
+  if(timeLbl) window.ikonyWTekscie(timeLbl, '← auto');
 }
 function goToMyProfile() {
   if (_athleteId) { location.href = 'profil.html?id=' + _athleteId; }
@@ -3799,7 +3799,7 @@ function toggleEditPBs() {
     if (dat) { dat.style.display = _editingPBs ? 'block' : 'none'; dat.style.borderColor = 'var(--border)'; }
   });
   document.getElementById('save-pbs-row').style.display = _editingPBs ? 'block' : 'none';
-  document.getElementById('edit-pbs-btn').innerHTML = _editingPBs ? '✕ Anuluj' : (window.icHtml('nut-edit',13,'margin-right:5px;vertical-align:-2px;') + 'Edytuj');
+  document.getElementById('edit-pbs-btn').innerHTML = _editingPBs ? '<span class="ik ik-zamknij" aria-hidden="true"></span> Anuluj' : (window.icHtml('nut-edit',13,'margin-right:5px;vertical-align:-2px;') + 'Edytuj');
 }
 
 /* Kolejnosc jak w gridzie — zeby bledy wyswietlily sie od gory tak, jak
@@ -4177,7 +4177,7 @@ function _showMsgToast(msg) {
   if (msgs && msgs.style.display === 'flex') return;
   const t = document.createElement('div');
   t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1a1a2e;border:1px solid rgba(91,140,255,0.5);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;z-index:9999;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.5);display:flex;align-items:center;gap:10px;max-width:90vw;white-space:nowrap;';
-  t.innerHTML = msg + '<span style="font-size:11px;color:rgba(255,255,255,0.5);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">kliknij →</span>';
+  t.innerHTML = msg + '<span style="font-size:11px;color:rgba(255,255,255,0.5);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">kliknij <span class="ik ik-strzalka" aria-hidden="true"></span></span>';
   t.onclick = () => { t.remove(); showSection('msgs'); };
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 6000);
@@ -4353,9 +4353,9 @@ async function playVoice(btn, urlOrPath) {
     if (!url) return;
   }
   const audio = new Audio(url);
-  btn.textContent = '⏸️';
+  btn.innerHTML = '<span class="ik ik-pauza" aria-hidden="true"></span>';
   audio.play();
-  audio.onended = () => btn.textContent = '▶️';
+  audio.onended = () => { btn.innerHTML = '<span class="ik ik-odtworz" aria-hidden="true"></span>'; };
 }
 const playVoiceMsg = playVoice; // alias — trener wysyla z playVoiceMsg
 
@@ -4432,12 +4432,12 @@ function toast(msg) {
   // Błędy — stary toast, sukcesy — animowany
   const isError = msg.toLowerCase().includes('błąd') || msg.toLowerCase().includes('error');
   if (!isError && typeof Anim !== 'undefined') {
-    Anim.successToast(msg);
+    Anim.successToast(msg.replace(/\s*✓/g, ''));
     return;
   }
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = msg;
+  window.ikonyWTekscie(el, msg);
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 3000);
 }
@@ -4840,7 +4840,8 @@ window._pogodaNieznaneMiasto = function(miasto) {
   zdanie.textContent = 'Nie znam miasta „' + krotka + '”. ';
   const dalej = document.createElement('span');
   dalej.style.cssText = 'color:var(--accent);font-weight:600;white-space:nowrap;';
-  dalej.textContent = 'Popraw w profilu ›';
+  dalej.textContent = 'Popraw w profilu ';
+  const dalejIk = document.createElement('span'); dalejIk.className = 'ik ik-prawo'; dalejIk.setAttribute('aria-hidden', 'true'); dalej.appendChild(dalejIk);
   a.appendChild(zdanie); a.appendChild(dalej);
   daysEl.textContent = '';
   daysEl.appendChild(a);
@@ -5219,7 +5220,7 @@ window._renderComparePicker = function(friends) {
   wrap.innerHTML = '<div style="background:linear-gradient(140deg,#241b34,#16111f);border:1px solid rgba(139,92,246,0.4);border-radius:18px;padding:22px;max-width:380px;width:100%;max-height:80vh;overflow-y:auto;">'
     + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'
     +   '<div style="font-family:Bebas Neue,sans-serif;font-size:20px;color:#fff;letter-spacing:0.04em;"><img src="' + window.assetUrl('icon-nav-people.webp') + '" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px;" alt="">Wybierz znajomego</div>'
-    +   '<button onclick="document.getElementById(\'compare-picker-modal\')?.remove()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;">✕</button>'
+    +   '<button onclick="document.getElementById(\'compare-picker-modal\')?.remove()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>'
     + '</div>'
     + '<div>' + (list || '<div style="color:rgba(255,255,255,0.5);text-align:center;padding:24px;">Brak znajomych</div>') + '</div>'
     + '</div>';
@@ -5796,12 +5797,12 @@ async function genUlozPlan() {
       // Niepełny czas to NIE to samo co brak wyniku: człowiek próbował go podać.
       // Zadanie „przebiegnij dziesiątkę" byłoby wtedy odpowiedzią na inne pytanie.
       if (_czasStan('gen-fb-czas') === 'niepelny') {
-        btn.disabled = false; btn.textContent = 'Ułóż plan →';
+        btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
         _genFbBlad('Uzupełnij czas — podaj minuty (sekundy mogą zostać na 00).');
         return;
       }
       if (!_genFbDystans || !czasS) {
-        btn.disabled = false; btn.textContent = 'Ułóż plan →';
+        btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
         /* ⚠️ DWIE SYTUACJE, DWA KOMUNIKATY — i pomylenie ich byłoby kłamstwem.
            Krok 4 otwiera się z DWÓCH powodów: bo nie mamy ani jednego biegu
            (BRAK_POZIOMU), albo bo człowiek sam kliknął „Mam lepszy wynik".
@@ -5818,18 +5819,18 @@ async function genUlozPlan() {
         return;
       }
       if (!(km > 0)) {
-        btn.disabled = false; btn.textContent = 'Ułóż plan →';
+        btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
         _genFbBlad('Podaj też, ile km tygodniowo biegasz teraz — bez tego nie wiem, od czego zacząć.');
         return;
       }
       const spr = _genSprawdzTempo(_genFbDystans, czasS);
       if (!spr.ok) {
-        btn.disabled = false; btn.textContent = 'Ułóż plan →';
+        btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
         _genFbBlad(spr.tekst);
         return;
       }
       if (spr.potwierdz && !(await potwierdz(spr.potwierdz, { tak: 'Układaj plan', nie: 'Wróć' }))) {
-        btn.disabled = false; btn.textContent = 'Ułóż plan →';
+        btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
         return;
       }
 
@@ -5869,11 +5870,11 @@ async function genUlozPlan() {
     });
     _genZalogujProbe(wynik, poziom, data);
   } catch (e) {
-    btn.disabled = false; btn.textContent = 'Ułóż plan →';
+    btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
     _genBlad('Nie udało się ułożyć planu: ' + e.message);
     return;
   }
-  btn.disabled = false; btn.textContent = 'Ułóż plan →';
+  btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
 
   // BRAK_POZIOMU to nie odmowa, tylko brak danych — dokładamy krok 4 zamiast
   // pokazywać ścianę. Formularz zostaje na ekranie, człowiek nic nie traci.
@@ -6209,9 +6210,9 @@ function _genPokazWynik(w) {
           ? '<button data-dyst="' + esc(s.szczegoly.sciezkaDystans) + '" onclick="genSciezka(this.dataset.dyst)"'
             + ' style="width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;'
             + 'font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;font-weight:600;margin-bottom:8px;">'
-            + 'Ułóż plan na ' + esc(window.GeneratorPlanu.DYSTANSE[s.szczegoly.sciezkaDystans].etykieta) + ' →</button>'
+            + 'Ułóż plan na ' + esc(window.GeneratorPlanu.DYSTANSE[s.szczegoly.sciezkaDystans].etykieta) + ' <span class="ik ik-strzalka" aria-hidden="true"></span></button>'
           : '')
-      + '<button onclick="_genWrocDoFormularza()" style="width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">← Zmień odpowiedzi</button>';
+      + '<button onclick="_genWrocDoFormularza()" style="width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;"><span class="ik ik-strzalka-lewo" aria-hidden="true"></span> Zmień odpowiedzi</button>';
     form.style.display = 'none'; box.style.display = 'block';
     return;
   }
@@ -6238,7 +6239,7 @@ function _genPokazWynik(w) {
               ? '<button data-dyst="' + esc(w.startOdroczony.sciezkaDystans) + '" onclick="genSciezkaBlizszyStart(this.dataset.dyst)"'
                 + ' style="width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;margin-top:14px;'
                 + 'font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;font-weight:600;">'
-                + 'Ułóż plan na ' + esc(window.GeneratorPlanu.DYSTANSE[w.startOdroczony.sciezkaDystans].etykieta) + ' →</button>'
+                + 'Ułóż plan na ' + esc(window.GeneratorPlanu.DYSTANSE[w.startOdroczony.sciezkaDystans].etykieta) + ' <span class="ik ik-strzalka" aria-hidden="true"></span></button>'
               : '')
           + '</div>'
         : '')
@@ -6267,7 +6268,7 @@ function _genPokazWynik(w) {
           + ' — jeśli masz lepszy wynik, podaj go.</div>'
           + '<button onclick="genPoprawKotwice()" style="width:100%;background:var(--card2);color:var(--fg);'
           + 'border:1px solid var(--border);border-radius:10px;padding:11px;margin-top:12px;'
-          + 'font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Mam lepszy wynik →</button>'
+          + 'font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">Mam lepszy wynik <span class="ik ik-strzalka" aria-hidden="true"></span></button>'
           + '</div>'
         : '')
     + (m.zalozenia && m.zalozenia.length
@@ -6284,13 +6285,13 @@ function _genPokazWynik(w) {
     // PODGLĄD planu PRZED zapisem — ten sam renderer, którego używa panel trenerski.
     // Czysty podgląd: zero przycisków akcji, zero stopki zatwierdzania.
     /* blizna-478: cały plan dzień po dniu jest zwinięty; nad nim krótkie podsumowanie, pod nim zawsze widoczny pasek z „Zapisz do kalendarza” */
-    + '<details class="gen-caly"><summary>Zobacz cały plan <span aria-hidden="true">›</span></summary><div class="gen-caly-srodek">'
+    + '<details class="gen-caly"><summary>Zobacz cały plan <span class="ik ik-prawo" aria-hidden="true"></span></summary><div class="gen-caly-srodek">'
     +   _genTydzienZeroHtml(w)
     +   (window.PLANVIEW ? window.PLANVIEW.render(p, w.treningi, { bezOstrzezen: true }) : '')
     + '</div></details>'
     + '<div id="gen-zapis-status" style="display:none;font-size:11px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;line-height:1.5;margin-bottom:10px;"></div>'
     + '<div class="gen-pasek">'
-    +   '<button onclick="_genWrocDoFormularza()" style="flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">← Zmień</button>'
+    +   '<button onclick="_genWrocDoFormularza()" style="flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;"><span class="ik ik-strzalka-lewo" aria-hidden="true"></span> Zmień</button>'
     +   '<button id="gen-zapisz" onclick="genZapiszPlan()" style="flex:2;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;font-weight:600;">Zapisz do kalendarza</button>'
     + '</div>';
   form.style.display = 'none'; box.style.display = 'block';
@@ -6322,7 +6323,7 @@ function _genPodsumowanieDane(w) {
 }
 function _genPodsumowanieHtml(w) {
   const d = _genPodsumowanieDane(w), esc = window.escapeHtml;
-  const kafel = function (liczba, podpis) { return liczba == null ? '' : '<div><b>' + esc(String(liczba)) + '</b><span>' + podpis + '</span></div>'; };
+  const kafel = function (liczba, podpis) { return liczba == null ? '' : '<div><b>' + esc(String(liczba)).replace(' → ', ' <span class="ik ik-strzalka" aria-hidden="true"></span> ') + '</b><span>' + podpis + '</span></div>'; };
   const km = d.kmStart == null ? null : (d.kmSzczyt != null && d.kmSzczyt !== d.kmStart ? d.kmStart + ' → ' + d.kmSzczyt : String(d.kmStart));
   let html = '<div class="gen-liczby">' + kafel(d.tygodnie, 'tygodni') + kafel(d.dni, 'dni w tygodniu') + kafel(km, 'km w tygodniu') + '</div>';
   if (d.zero) html += '<p class="gen-zero">Zaczynasz ' + (d.zero.od === _genKluczDaty(new Date()) ? 'dziś' : 'jutro') + ': do niedzieli ' + _genIleBiegow(d.zero.biegow) + ' (' + esc(String(d.zero.km)).replace('.', ',') + ' km). Pełne tygodnie od poniedziałku.</p>';
@@ -6468,7 +6469,7 @@ async function genZapiszPlan() {
     }
 
     pokaz('Plan zapisany — ' + (wstawione || []).length + ' treningów w kalendarzu.', '#22c55e');
-    btn.textContent = 'Zapisano ✓';
+    window.ikonyWTekscie(btn, 'Zapisano ✓');
     setTimeout(() => { closeGenModal(); location.reload(); }, 1200);
   } catch (e) {
     btn.disabled = false; btn.textContent = 'Zapisz do kalendarza';
@@ -6487,7 +6488,7 @@ function _genPokazZadanie() {
     + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--green);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Jeszcze jeden krok</div>'
     + '<div style="font-size:14px;color:var(--fg);line-height:1.6;">Przebiegnij najpierw dziesiątkę na czas, wtedy ułożę plan pod Twoje tempo.</div>'
     + '</div>'
-    + '<button onclick="_genWrocDoFormularza()" style="width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;">← Wróć</button>';
+    + '<button onclick="_genWrocDoFormularza()" style="width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;"><span class="ik ik-strzalka-lewo" aria-hidden="true"></span> Wróć</button>';
   document.getElementById('gen-form').style.display = 'none';
   box.style.display = 'block';
 }
@@ -7932,7 +7933,7 @@ async function loadWeekPlan() {
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
           ${statusDot}
-          <div style="color:var(--muted);font-size:14px;transition:transform 0.2s;" id="arr-${i}">›</div>
+          <div style="color:var(--muted);font-size:14px;transition:transform 0.2s;" id="arr-${i}"><span class="ik ik-prawo" aria-hidden="true"></span></div>
         </div>
       </div>
       <div class="day-detail" id="detail-${i}" style="display:none;padding:0 14px 14px;border-top:1px solid rgba(255,255,255,0.05);">
@@ -7949,7 +7950,7 @@ async function loadWeekPlan() {
           </div>`:''}
         </div>`:''}
         ${t.description?`<div style="font-size:13px;color:rgba(240,237,232,0.6);line-height:1.65;font-family:'DM Sans',sans-serif;">${escapeHtml(t.description)}</div>`:''}
-        ${!isDone&&!isRest?`<button onclick="openModalForDate('${t.date}',event)" style="margin-top:12px;width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 16px rgba(224,85,32,0.35);">↓ Zaloguj wynik</button>`:''}
+        ${!isDone&&!isRest?`<button onclick="openModalForDate('${t.date}',event)" style="margin-top:12px;width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 16px rgba(224,85,32,0.35);"><span class="ik ik-strzalka-dol" aria-hidden="true"></span> Zaloguj wynik</button>`:''}
       </div>
     </div></div>`;
   }).join('');
@@ -8206,7 +8207,7 @@ window._loadTodayMiniChart = async function() {
     el.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">'
       + '<span style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.5);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Tempo dziś (' + splits.length + ' km)</span>'
-      + '<span style="color:var(--accent);font-size:11px;">wykresy →</span></div>'
+      + '<span style="color:var(--accent);font-size:11px;">wykresy <span class="ik ik-strzalka" aria-hidden="true"></span></span></div>'
       + '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="width:100%;height:40px;display:block;">'
       + '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
     el.style.display = 'block';
@@ -8340,20 +8341,20 @@ async function loadTodayTraining() {
     if (_eref) {
       cwCta.style.display = 'block';
       if (_eref.kind === 'prog') {
-        cwCta.textContent = 'Otwórz Ciało →';
+        window.ikonyWTekscie(cwCta, 'Otwórz Ciało →');
         cwCta.onclick = function(){ showSection('cwiczenia'); if (typeof switchCwiczeniaTab==='function') switchCwiczeniaTab('wzmacnianie'); if (typeof openProgram==='function') openProgram(_eref.key); };
       } else {
-        cwCta.textContent = 'Ćwiczenia oddechowe →';
+        window.ikonyWTekscie(cwCta, 'Ćwiczenia oddechowe →');
         cwCta.onclick = function(){ showSection('cwiczenia'); if (typeof switchCwiczeniaTab==='function') switchCwiczeniaTab('oddech'); if (_eref.key==='wim') { if (typeof openWim==='function') openWim(); } else if (typeof openBreath==='function') openBreath(_eref.key); };
       }
     } else if (window.looksLikeStrength && window.looksLikeStrength(data.type, data.description)) {
       const _prog = window.matchProgram ? window.matchProgram(data.description) : null;
-      cwCta.textContent = 'Otwórz Ciało →';
+      window.ikonyWTekscie(cwCta, 'Otwórz Ciało →');
       cwCta.style.display = 'block';
       cwCta.onclick = function(){ showSection('cwiczenia'); if (typeof switchCwiczeniaTab==='function') switchCwiczeniaTab('wzmacnianie'); if (_prog && typeof openProgram==='function') openProgram(_prog); };
     } else if (window.looksLikeBreath && window.looksLikeBreath(data.type, data.description)) {
       const _br = window.matchBreath ? window.matchBreath(data.description) : null;
-      cwCta.textContent = 'Ćwiczenia oddechowe →';
+      window.ikonyWTekscie(cwCta, 'Ćwiczenia oddechowe →');
       cwCta.style.display = 'block';
       cwCta.onclick = function(){ showSection('cwiczenia'); if (typeof switchCwiczeniaTab==='function') switchCwiczeniaTab('oddech'); if (_br) { if (_br==='wim' && typeof openWim==='function') openWim(); else if (typeof openBreath==='function') openBreath(_br); } };
     } else {
@@ -8541,7 +8542,7 @@ function renderLogsDb(data) {
           ${typeof window.renderTypePill === 'function' ? window.renderTypePill(rawType, {size:'sm'}) : `<span style="font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:${col};font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;background:rgba(0,0,0,0.55);padding:3px 8px;border-radius:6px;border:1px solid ${col}55;">${(window.escapeHtml||String)(type)}</span>`}
           <span style="font-size:9px;color:rgba(255,255,255,0.45);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;">${date}</span>
           ${feelEmoji ? '<div style="margin-left:4px;">'+feelEmoji+'</div>' : ''}
-          <button onclick="event.stopPropagation();deleteLog('${l.id}')" style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);cursor:pointer;font-size:11px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
+          <button onclick="event.stopPropagation();deleteLog('${l.id}')" style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);cursor:pointer;font-size:11px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
         </div>
         ${dist ? `<div style="display:flex;align-items:baseline;gap:4px;margin-bottom:2px;">
           <span style="font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,0.9);">${dist}</span>
@@ -8684,7 +8685,7 @@ function editLog(idx) {
     ? new Date(_logDate+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})
     : 'Edycja logu';
   document.querySelector('#modal-bg .modal-title').textContent = 'Edytuj trening';
-  document.getElementById('save-btn').textContent = 'Zaktualizuj →';
+  window.ikonyWTekscie(document.getElementById('save-btn'), 'Zaktualizuj →');
   // Pokaż button Usuń (tryb edycji)
   const delBtn = document.getElementById('delete-log-btn');
   if (delBtn) delBtn.style.display = '';
@@ -8741,7 +8742,7 @@ function _renderExistingAttachments() {
     tag.innerHTML = (isVideo
       ? '<video ' + attrs + ' style="width:100%;height:100%;object-fit:cover;" muted></video>'
       : '<img ' + attrs + ' style="width:100%;height:100%;object-fit:cover;">'
-    ) + '<button onclick="_removeExistingAttachment(' + idx + ')" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);color:#fff;border:none;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1;padding:0;">×</button>'
+    ) + '<button onclick="_removeExistingAttachment(' + idx + ')" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);color:#fff;border:none;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1;padding:0;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>'
       + '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(61,184,112,0.85);color:#fff;font-size:8px;padding:1px 0;text-align:center;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">ZAPISANE</div>';
     list.appendChild(tag);
   });
@@ -8927,7 +8928,7 @@ async function saveLog() {
           ? await window.BM_WPIS.pytaj({ ikona: 'kalendarz', tytul: 'Masz już taki trening', opis: opis, tekst: 'Ten sam dzień i ten sam dystans. Dodać mimo to?', nie: 'Anuluj', tak: 'Dodaj mimo to' })
           : await window.pytajODrugiTrening(opis);
         if (!_dalej) {
-          btn.textContent = 'Zapisz log →'; btn.disabled = false; _savingLog = false;
+          window.ikonyWTekscie(btn, 'Zapisz log →'); btn.disabled = false; _savingLog = false;
           return;
         }
       }
@@ -9021,7 +9022,7 @@ async function saveLog() {
        odblokowanie guzika i pokazanie gotowego komunikatu.
        ⚠️ `_savingLog` MUSI wrócić na false, inaczej jeden nieudany zapis
           zamraża guzik do przeładowania strony. */
-    btn.textContent = 'Zapisz log →';
+    window.ikonyWTekscie(btn, 'Zapisz log →');
     btn.disabled = false;
     _savingLog = false;
     if (_wynik.komunikat) toast(_wynik.komunikat);
@@ -9079,7 +9080,7 @@ async function saveLog() {
     }
   }
 
-  btn.textContent = 'Zapisz log →';
+  window.ikonyWTekscie(btn, 'Zapisz log →');
   btn.disabled = false;
   _savingLog = false;
 
@@ -9108,7 +9109,7 @@ async function saveLog() {
   // Reset formularza
   _editingLogId = null;
   document.querySelector('#modal-bg .modal-title').textContent = 'Zaloguj trening';
-  document.getElementById('save-btn').textContent = 'Zapisz log →';
+  window.ikonyWTekscie(document.getElementById('save-btn'), 'Zapisz log →');
   ['l-dist','l-time','l-pace','l-hr','l-elevation','l-comment','l-strava'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   if (window.uwagaCzasu) window.uwagaCzasu('l-time', 'l-time-uwaga', 'l-dist', false);   // blizna-304
   document.querySelectorAll('.feel-btn').forEach(b=>b.className='feel-btn');
@@ -9124,7 +9125,7 @@ async function saveLog() {
     toast('Błąd: ' + saveErr.message);
   } finally {
     _savingLog = false;
-    if (document.getElementById('save-btn')) { document.getElementById('save-btn').textContent = 'Zapisz log →'; document.getElementById('save-btn').disabled = false; }
+    if (document.getElementById('save-btn')) { window.ikonyWTekscie(document.getElementById('save-btn'), 'Zapisz log →'); document.getElementById('save-btn').disabled = false; }
   }
 }
 
@@ -9594,7 +9595,7 @@ function _progCard(p) {
     + '<div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:4px;">' + p.desc + '</div>'
     + '<div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);">' + p.exerciseIds.length + ' ĆWICZEŃ</div>'
     + '</div>'
-    + '<span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;">›</span>'
+    + '<span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;"><span class="ik ik-prawo" aria-hidden="true"></span></span>'
     + '</button>';
 }
 function renderWzmProgramy() {
@@ -9607,7 +9608,7 @@ function openProgram(id) {
   const p = PROGRAMS.find(function(x){ return x.id === id; });
   if (!p) return;
   const d = document.getElementById('wzm-detail');
-  d.innerHTML = '<button onclick="closeProgram()" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:0;margin-bottom:14px;">‹ Programy</button>'
+  d.innerHTML = '<button onclick="closeProgram()" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:0;margin-bottom:14px;"><span class="ik ik-lewo" aria-hidden="true"></span> Programy</button>'
     + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:24px;color:#fff;letter-spacing:0.03em;margin-bottom:4px;display:flex;align-items:center;gap:8px;"><img src="' + window.assetUrl('icon-' + p.icon + '.webp') + '" style="width:26px;height:26px;flex-shrink:0;">' + p.name + '</div>'
     + '<div style="font-size:12px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-bottom:16px;line-height:1.4;">' + p.desc + '</div>'
     + '<button onclick="startCircuit(\'' + p.id + '\')" style="display:block;width:100%;background:var(--accent);border:none;color:#fff;font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:0.05em;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:16px;"><span class="ik ik-odtworz" aria-hidden="true"></span> Uruchom obwód · 40/20s · 2 rundy</button>'
@@ -9655,7 +9656,7 @@ const CIRCUIT = {
     if (!a) return;
     const show = (a.style.display === 'none' || a.style.display === '');
     a.style.display = show ? 'block' : 'none';
-    if (c) c.textContent = show ? '▴' : '▾';
+    if (c) c.className = 'ik ' + (show ? 'ik-gora' : 'ik-dol');
   },
   _loadCfg: function(){
     let c = null; try { c = JSON.parse(localStorage.getItem('bm_circuit_cfg')); } catch(e){}
@@ -9681,7 +9682,7 @@ const CIRCUIT = {
     this._el('circuit-next').textContent = '';
     this._el('circuit-config').style.display = 'block';
     const adv = this._el('cc-advanced'); if (adv) adv.style.display = 'none';
-    const car = this._el('cc-caret'); if (car) car.textContent = '▾';
+    const car = this._el('cc-caret'); if (car) car.className = 'ik ik-dol';
     this._el('circuit-ringwrap').style.display = 'none';
     this._setNav('hidden');
     const sv = this._el('circuit-save'); if (sv) sv.style.display = 'none';
@@ -9890,7 +9891,7 @@ const CIRCUIT = {
     if (mode === 'pause')  { b.innerHTML = '<span class="ik ik-pauza" aria-hidden="true"></span> Pauza';          b.onclick = function(){ CIRCUIT.pause(); }; }
     if (mode === 'resume') { b.innerHTML = '<span class="ik ik-odtworz" aria-hidden="true"></span> Wznów';          b.onclick = function(){ CIRCUIT.resume(); }; }
     if (mode === 'save')   { b.innerHTML = window.icHtml('act-save',15,'margin-right:6px;') + 'Zapisz trening'; b.onclick = function(){ CIRCUIT.saveCircuitLog(); }; }
-    if (mode === 'done')   { b.textContent = '✓ Zakończ';        b.onclick = function(){ CIRCUIT.close(); }; }
+    if (mode === 'done')   { window.ikonyWTekscie(b, '✓ Zakończ');        b.onclick = function(){ CIRCUIT.close(); }; }
   },
 
   saveCircuitLog: async function(){
@@ -9924,7 +9925,7 @@ const CIRCUIT = {
         this._setBtn('save');
         return;
       }
-      this._el('circuit-next').textContent = '✓ Zapisano do dziennika!';
+      window.ikonyWTekscie(this._el('circuit-next'), '✓ Zapisano do dziennika!');
       if (sv) sv.style.display = 'none';
       this._setBtn('done');
     } catch(e) {
@@ -10173,7 +10174,7 @@ const BREATH = {
     if (mode === 'start')   { b.innerHTML = '<span class="ik ik-odtworz" aria-hidden="true"></span> Start';   b.onclick = () => BREATH._wimStart(); }
     if (mode === 'hold')    { b.innerHTML = 'Wdech <span class="ik ik-odtworz" aria-hidden="true"></span>';   b.onclick = () => BREATH._wimEndRetention(); }
     if (mode === 'running') { b.innerHTML = '<span class="ik ik-stop" aria-hidden="true"></span> Stop';    b.onclick = () => BREATH.close(); }
-    if (mode === 'done')    { b.textContent = '✓ Zakończ'; b.onclick = () => BREATH.close(); }
+    if (mode === 'done')    { window.ikonyWTekscie(b, '✓ Zakończ'); b.onclick = () => BREATH.close(); }
   }
 };
 function openBreath(key) { BREATH.open(key); }
@@ -10237,7 +10238,7 @@ async function loadHomeAIReportsTile() {
    dopiero przy pierwszym wejściu w zakładkę (showSection('social'), zakładka Aktywność, ?tab=social po zalogowaniu): pierwszy ekran bez zmian.
    Moduł nie doszedł (404, błąd, 3 s) albo start się wywrócił → stara Aktywność do końca tej wizyty i jeden wpis client_errors kind
    'spolecznosc-tablica' (etap „modul” albo „start”; bez sieci nie zgłaszamy). Adres składany w kodzie: własna stała SPOL_V (jak MODUL_V, blizna-353). */
-const SPOL_V = 'f07eec2adf';
+const SPOL_V = 'a0688885b2';
 let _spolNowaCzeka = false, _spolNowaPorzucona = false;
 const _spolNowaZgloszone = {};
 function _spolNowaZglos(etap) {
@@ -10595,7 +10596,7 @@ async function openComments(logId) {
     <div style="width:36px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin:12px auto 0;flex-shrink:0;"></div>
     <div style="padding:12px 20px 0;font-family:'Bebas Neue',sans-serif;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
       Komentarze
-      <button onclick="document.getElementById('comments-modal').remove()" style="background:rgba(255,255,255,0.05);border:1px solid var(--st-linia);border-radius:50%;width:28px;height:28px;color:var(--st-tekst2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+      <button onclick="document.getElementById('comments-modal').remove()" style="background:rgba(255,255,255,0.05);border:1px solid var(--st-linia);border-radius:50%;width:28px;height:28px;color:var(--st-tekst2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div id="comments-list" style="flex:1;overflow-y:auto;padding:12px 20px;min-height:60px;"></div>
 
@@ -10835,7 +10836,7 @@ function loadChallenges() {
     const almostLabel = (!osiagniete && pct >= 60)
       ? `<div style="font-size:10px;color:${col};font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:6px;">Zostało ${(ch.target - (prog||0)).toFixed(ch.unit==='km'?1:0)} ${ch.unit} do odznaki</div>`
       : (osiagniete && !earned)
-        ? `<div style="font-size:10px;color:${col};font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:6px;">Próg osiągnięty ✓ — odznaka doleci po przeliczeniu</div>`
+        ? `<div style="font-size:10px;color:${col};font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:6px;">Próg osiągnięty <span class="ik ik-ok" aria-hidden="true"></span> — odznaka doleci po przeliczeniu</div>`
         : '';
     return `<div style="background:var(--st-karta);border:1px solid ${earned?col:'var(--st-linia)'};border-radius:16px;padding:14px 16px;margin-bottom:10px;${earned?'box-shadow:0 0 16px '+col+'22;':''}">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
@@ -10843,7 +10844,7 @@ function loadChallenges() {
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <div style="font-size:14px;font-weight:600;">${escapeHtml(ch.title)}</div>
-            ${earned ? `<span style="color:var(--st-ok);font-size:13px;">✓</span>` : ''}
+            ${earned ? `<span style="color:var(--st-ok);font-size:13px;"><span class="ik ik-ok" aria-hidden="true"></span></span>` : ''}
             <span style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-tekst2);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;">${isMonthly?'MIESIĄC':'TYDZIEŃ'}</span>
           </div>
           <div style="font-size:11px;color:var(--st-tekst2);margin-top:2px;">${ch.desc}</div>
@@ -11041,7 +11042,7 @@ function _buildAthleteCards(athletes, fSet) {
     } else if (fsStatus === 'pending_sent') {
       friendBtn = '<span style="font-size:9px;color:var(--st-akcent);padding:5px 8px;">\u23f3 Wysłano</span>';
     } else if (fsStatus === 'pending_received') {
-      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;acceptFriendFromSearch(r,this)" style="background:rgba(var(--st-ok-rgb),0.15);border:1px solid rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>';
+      friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;acceptFriendFromSearch(r,this)" style="background:rgba(var(--st-ok-rgb),0.15);border:1px solid rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;"><span class="ik ik-ok" aria-hidden="true"></span> Akceptuj</button>';
     } else {
       friendBtn = '<button data-aid="'+a.id+'" onclick="event.stopPropagation();var r=this.dataset.aid;sendFriendFromSearch(r,this)" style="background:var(--st-akcent);border:1px solid var(--st-akcent);color:#fff;font:700 12px/1 \'DM Sans\',sans-serif;min-height:44px;min-width:104px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;">+ Znajomi</button>';
     }
@@ -11160,8 +11161,8 @@ async function loadFriends() {
     html += pending_in.map(function(r){
       var rid = r.requester_id;
       return card(rid,
-        '<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;acceptFriendFromSearch(r,this)" style="background:rgba(var(--st-ok-rgb),0.15);border:1px solid rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);font-size:10px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;">&#10003; Akceptuj</button>'
-        +'<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;rejectFriend(r)" style="background:none;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:10px;padding:6px 10px;border-radius:8px;cursor:pointer;margin-left:4px;">&#10005;</button>');
+        '<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;acceptFriendFromSearch(r,this)" style="background:rgba(var(--st-ok-rgb),0.15);border:1px solid rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);font-size:10px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;"><span class="ik ik-ok" aria-hidden="true"></span> Akceptuj</button>'
+        +'<button data-rid="'+rid+'" onclick="var r=this.dataset.rid;rejectFriend(r)" style="background:none;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:10px;padding:6px 10px;border-radius:8px;cursor:pointer;margin-left:4px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>');
     }).join('');
   }
   if (accepted.length) {
@@ -11258,7 +11259,7 @@ async function _apToggleFollow(targetId, isFollowing) {
     const { error } = await sb.from('follows').insert(
       { follower_id: _athleteId, following_id: targetId });
     if (error) { toast('Błąd: ' + error.message); btn.disabled=false; return; }
-    btn.textContent = '✓ Obserwujesz';
+    window.ikonyWTekscie(btn, '✓ Obserwujesz');
     btn.style.background = 'transparent';
     btn.style.borderColor = 'var(--st-linia)';
     btn.style.color = 'var(--st-tekst2)';
@@ -11364,7 +11365,7 @@ async function openNotifications() {
           <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.04em;color:var(--st-tekst);line-height:1;margin-top:2px;">Powiadomienia</div>
         </div>
       </div>
-      <button onclick="document.getElementById('notif-panel').remove()" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.08)';this.style.color='#f0ede8'" onmouseout="this.style.background='rgba(255,255,255,0.04)';this.style.color='var(--muted)'">✕</button>
+      <button onclick="document.getElementById('notif-panel').remove()" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.08)';this.style.color='#f0ede8'" onmouseout="this.style.background='rgba(255,255,255,0.04)';this.style.color='var(--muted)'"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div id="notif-list" style="max-height:360px;overflow-y:auto;padding:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.1) transparent;">
       <div style="text-align:center;padding:24px 16px;color:var(--muted);font-size:11px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.08em;">
@@ -12287,9 +12288,11 @@ const Anim = {
         animation: toastIn 0.35s cubic-bezier(0.34,1.4,0.64,1) both;
         display:flex;align-items:center;gap:8px;
       " id="anim-toast-inner">
-        <span style="font-size:16px;">✓</span>
-        <span>${message}</span>
+        <span style="font-size:16px;"><span class="ik ik-ok" aria-hidden="true"></span></span>
+        <span id="anim-toast-tekst"></span>
       </div>`;
+    const tekstEl = el.querySelector('#anim-toast-tekst');
+    if (window.ikonyWTekscie) window.ikonyWTekscie(tekstEl, message); else tekstEl.textContent = String(message);
     document.body.appendChild(el);
 
     // Dźwięk success (Web Audio API — 50ms tick)
@@ -12737,7 +12740,7 @@ async function loadPendingDuelsBanner() {
           + '<span style="font-weight:600;">Aktywne pojedynki: ' + active.length + '</span>'
           + (timeStr ? ' <span style="color:var(--st-tekst2);font-size:10px;">' + timeStr + '</span>' : '')
         + '</div>'
-        + '<div style="color:var(--st-tekst2);font-size:14px;">›</div>'
+        + '<div style="color:var(--st-tekst2);font-size:14px;"><span class="ik ik-prawo" aria-hidden="true"></span></div>'
       + '</div>';
     }
 
@@ -13514,7 +13517,7 @@ window.sendDuelChallenge = sendDuelChallenge;
     <div id="ob-error" style="display:none;margin-top:12px;background:rgba(224,80,80,0.12);border:1px solid rgba(224,80,80,0.3);color:#f08080;border-radius:8px;padding:10px 14px;font-size:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;"></div>
   </div>
   <div class="ob-footer">
-    <button class="ob-btn" onclick="obNext(4)" id="ob-s4-next-btn">Dalej →</button>
+    <button class="ob-btn" onclick="obNext(4)" id="ob-s4-next-btn">Dalej <span class="ik ik-strzalka" aria-hidden="true"></span></button>
   </div>
 </div>
 
@@ -13558,7 +13561,7 @@ window.sendDuelChallenge = sendDuelChallenge;
 <div id="prs-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;touch-action:none;transition:opacity 0.3s ease;background:#000;">
   <canvas id="prs-confetti" style="position:absolute;inset:0;pointer-events:none;z-index:6;"></canvas>
   <div id="prs-bars" style="position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:4px;padding:14px 14px 0;z-index:5;"></div>
-  <button onclick="PRSclose()" style="position:absolute;top:calc(env(safe-area-inset-top,0px)+14px);right:16px;z-index:7;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+  <button onclick="PRSclose()" style="position:absolute;top:calc(env(safe-area-inset-top,0px)+14px);right:16px;z-index:7;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
   <div id="prs-slides-container" style="position:absolute;inset:0;z-index:1;"></div>
 </div>
 <style>
@@ -13632,7 +13635,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 <!-- ═══════════════════════════ SEKCJA FORMY (Faza A mockup) ═══════════════════════════ -->
 <div id="section-cwiczenia" style="display:none;padding:16px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-top:8px;">
-    <button onclick="showSection('home')" style="background:rgba(255,255,255,0.07);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;flex-shrink:0;line-height:1;">‹</button>
+    <button onclick="showSection('home')" style="background:rgba(255,255,255,0.07);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;flex-shrink:0;line-height:1;"><span class="ik ik-lewo" aria-hidden="true"></span></button>
     <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:#fff;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:8px;"><img data-ic="icon-ex-section.webp" style="width:24px;height:24px;flex-shrink:0;" alt="">Ciało</div>
   </div>
 
@@ -13650,7 +13653,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
         <div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">Wycisz się przed snem — głęboki relaks układu nerwowego.</div>
         <div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);">WDECH 4 · WSTRZYMAJ 7 · WYDECH 8 · 4 CYKLE</div>
       </div>
-      <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;">›</span>
+      <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;"><span class="ik ik-prawo" aria-hidden="true"></span></span>
     </button>
     <button onclick="openBreath('box')" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(20,15,30,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;margin-bottom:12px;cursor:pointer;">
       <img src="https://filipjanczak1989-png.github.io/biegamy-assets/tech-box.webp" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="this.style.visibility='hidden'">
@@ -13659,7 +13662,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
         <div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">Skup się przed startem — równy, kontrolowany rytm.</div>
         <div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);">4 · 4 · 4 · 4 · 6 CYKLI</div>
       </div>
-      <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;">›</span>
+      <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;"><span class="ik ik-prawo" aria-hidden="true"></span></span>
     </button>
     <button onclick="openWim()" style="position:relative;display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(20,15,30,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;cursor:pointer;">
       <span onclick="event.stopPropagation();wimShowInfo()" title="Bezpieczeństwo" role="button" style="position:absolute;top:10px;right:10px;background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center;">i</span>
@@ -13669,7 +13672,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
         <div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">Energia i odporność — serie szybkich oddechów + wstrzymanie. Tylko na siedząco/leżąco.</div>
         <div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);">3 RUNDY · 30 ODDECHÓW · RETENCJA + RECOVERY</div>
       </div>
-      <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;">›</span>
+      <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;"><span class="ik ik-prawo" aria-hidden="true"></span></span>
     </button>
   </div>
   <div id="cw-tab-wzmacnianie" style="display:none;padding:4px 0;">
@@ -13680,7 +13683,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 
 <div id="breath-modal" style="display:none;position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 38%, #1a1422 0%, #07050c 100%);flex-direction:column;align-items:center;justify-content:center;padding:24px;">
   <button id="breath-sound" onclick="BREATH.toggleSound()" style="position:absolute;top:16px;left:16px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;"><span class="ik ik-glosnik" aria-hidden="true"></span></button>
-  <button onclick="BREATH.close()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;">✕</button>
+  <button onclick="BREATH.close()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
   <div id="breath-title" style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:0.04em;margin-bottom:6px;">—</div>
   <div id="breath-cycle" style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:40px;">—</div>
   <div style="position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center;margin-bottom:40px;">
@@ -13711,11 +13714,11 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 </div>
 
 <div id="circuit-modal" style="display:none;position:fixed;inset:0;z-index:205;background:radial-gradient(circle at 50% 38%, #14101c 0%, #07050c 100%);flex-direction:column;align-items:center;justify-content:center;padding:24px;">
-  <button onclick="CIRCUIT.close()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;">✕</button>
+  <button onclick="CIRCUIT.close()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
   <div id="circuit-title" style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#fff;letter-spacing:0.04em;margin-bottom:4px;text-align:center;">—</div>
   <div id="circuit-progress" style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:28px;text-align:center;">—</div>
   <div id="circuit-config" style="display:none;width:100%;max-width:300px;margin-bottom:22px;">
-    <button id="cc-toggle" onclick="CIRCUIT._toggleCfg()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:10px;color:rgba(255,255,255,0.8);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.06em;cursor:pointer;"><span id="cc-summary-lbl" style="color:var(--accent);">40 s · 20 s · 2 rundy</span> <span id="cc-caret" style="opacity:0.6;">▾</span></button>
+    <button id="cc-toggle" onclick="CIRCUIT._toggleCfg()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:10px;color:rgba(255,255,255,0.8);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.06em;cursor:pointer;"><span id="cc-summary-lbl" style="color:var(--accent);">40 s · 20 s · 2 rundy</span> <span id="cc-caret" class="ik ik-dol" style="opacity:0.6;" aria-hidden="true"></span></button>
     <div id="cc-advanced" style="display:none;margin-top:14px;">
       <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:6px;">Praca: <span id="cc-work-label" style="color:var(--accent);">40 s</span></div>
       <input id="cc-work" type="range" min="20" max="60" step="5" value="40" oninput="CIRCUIT._cfgInput()" style="width:100%;margin-bottom:14px;accent-color:var(--accent);">
@@ -13872,7 +13875,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     <div id="forma-ctl-tile" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 12px;">
       <button onclick="event.stopPropagation();window.showMetricTooltip('ctl')" title="Co to kondycja?" class="fz-i fz-i-rog">i</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-        <span id="forma-ctl-arrow" style="font-size:11px;color:var(--st-info);">→</span>
+        <span id="forma-ctl-arrow" style="font-size:11px;color:var(--st-info);"><span class="ik ik-strzalka" aria-hidden="true"></span></span>
         <span style="font-size:9px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);">Kondycja</span>
       </div>
       <div id="forma-ctl-val" style="font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:0.85;margin-bottom:6px;background:linear-gradient(180deg,#fff,var(--st-info));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(96,165,250,0.35));">—</div>
@@ -13886,7 +13889,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     <div id="forma-atl-tile" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 12px;">
       <button onclick="event.stopPropagation();window.showMetricTooltip('atl')" title="Co to zmęczenie?" class="fz-i fz-i-rog">i</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-        <span id="forma-atl-arrow" style="font-size:11px;color:var(--st-blad);">→</span>
+        <span id="forma-atl-arrow" style="font-size:11px;color:var(--st-blad);"><span class="ik ik-strzalka" aria-hidden="true"></span></span>
         <span style="font-size:9px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);">Zmęczenie</span>
       </div>
       <div id="forma-atl-val" style="font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:0.85;margin-bottom:6px;background:linear-gradient(180deg,#fff,var(--st-akcent2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,122,69,0.35));">—</div>
@@ -13978,7 +13981,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <div style="background:linear-gradient(165deg,rgba(30,20,40,0.6),rgba(16,11,22,0.82));border:1px solid rgba(255,255,255,0.1);border-radius:18px;box-shadow:0 16px 40px -26px rgba(0,0,0,0.8);padding:14px;margin-top:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
       <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;display:flex;align-items:center;gap:6px;"><img data-ic="icon-nav-people.webp" style="width:15px;height:15px;flex-shrink:0;" alt="">Porównaj formę</div>
-      <button onclick="window.openCompareModal()" style="background:rgba(var(--st-akcent-rgb),0.15);border:1px solid rgba(var(--st-akcent-rgb),0.4);color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;cursor:pointer;">Wybierz →</button>
+      <button onclick="window.openCompareModal()" style="background:rgba(var(--st-akcent-rgb),0.15);border:1px solid rgba(var(--st-akcent-rgb),0.4);color:var(--st-akcent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;cursor:pointer;">Wybierz <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
     <div id="forma-compare-result" style="font-size:12px;color:rgba(255,255,255,0.55);text-align:center;padding:12px;font-family:DM Sans,sans-serif;">Klik "Wybierz" żeby porównać swoją formę z formą znajomego.</div>
   </div>
@@ -14142,7 +14145,7 @@ setTimeout(function(){ _frCheck(0); }, 1500);
 <!-- ✨ Modal szczegółów odznaki (klik na kafelek) -->
 <div id="badge-detail-modal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;animation:bdfade 0.2s ease;overflow-y:auto;" onclick="if(event.target===this)closeBadgeDetail()">
   <div id="badge-detail-card" style="background:linear-gradient(135deg,rgba(28,22,40,0.98),rgba(15,12,24,0.99));border:1px solid var(--border);border-radius:20px;padding:24px 22px;max-width:380px;width:100%;text-align:center;position:relative;animation:bdpop 0.25s ease;max-height:92vh;overflow-y:auto;margin:auto;">
-    <button onclick="closeBadgeDetail()" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.06);border:none;color:var(--fg);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:1;">×</button>
+    <button onclick="closeBadgeDetail()" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.06);border:none;color:var(--fg);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:1;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     <img id="bd-img" src="" alt="" style="width:120px;height:120px;border-radius:18px;margin:6px auto 14px;display:block;box-shadow:0 0 28px var(--glow-o);">
     <div id="bd-name" style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.04em;color:var(--fg);line-height:1.1;margin-bottom:4px;"></div>
     <div id="bd-cat" style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);margin-bottom:10px;"></div>
@@ -14151,7 +14154,7 @@ setTimeout(function(){ _frCheck(0); }, 1500);
     <!-- ✨ SEKCJA 1: Za co zdobyta (tylko dla earned) -->
     <div id="bd-earned-section" style="display:none;background:rgba(61,184,112,0.08);border:1px solid rgba(61,184,112,0.25);border-radius:12px;padding:12px 14px;margin:6px 0 12px;text-align:left;">
       <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-ok);margin-bottom:8px;display:flex;align-items:center;gap:6px;">
-        <span style="font-size:14px;">✓</span> Zdobyta
+        <span style="font-size:14px;"><span class="ik ik-ok" aria-hidden="true"></span></span> Zdobyta
       </div>
       <div id="bd-earned-date" style="font-size:13px;color:var(--fg);font-weight:600;margin-bottom:4px;"></div>
       <div id="bd-earned-context" style="font-size:12px;color:var(--fg2);line-height:1.5;"></div>
@@ -14357,7 +14360,7 @@ async function showBadgeDetail(badgeId, isHidden) {
 
     const status = document.getElementById('bd-status');
     if (earned) {
-      status.innerHTML = '✓ ZDOBYTA';
+      status.innerHTML = '<span class="ik ik-ok" aria-hidden="true"></span> ZDOBYTA';
       status.style.color = '#3db870';
       status.style.background = 'rgba(61,184,112,0.1)';
     } else {

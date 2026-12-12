@@ -32,7 +32,7 @@ const LINIE_560 = /^[+-]html(\.dzis-nowy\.dzis-(gotowy|czeka)|\[data-start-tab="
 
 /* blizna-594b: zawodnik.html na klockach wzornika to zmiana rozproszona po całej stronie (okna, ikony, czcionki, kolory). Dopóki paczki nie ma na origin/main, różnica względem main jest jej zakresem, a treść pilnuje tests/blizna-594b-*.test.js; po wejściu na main filtr wraca do zwykłych reguł. */
 /* blizna-598/600: to samo dla Społeczności i Formy (kolory na tokeny w zawodnik.html); wyjątek trwa, dopóki któregoś z testów (594b, 598, 600) nie ma na origin/main. */
-const paczka594bNieNaMain = () => ['blizna-594b-zawodnik-klocki-wzornika', 'blizna-598-spolecznosc-klocki-wzornika', 'blizna-600-forma-klocki-wzornika'].some((n) => require('node:child_process').spawnSync('git', ['cat-file', '-e', 'origin/main:tests/' + n + '.test.js'], { cwd: require('node:path').join(__dirname, '..') }).status !== 0);
+const paczka594bNieNaMain = () => ['blizna-594b-zawodnik-klocki-wzornika', 'blizna-598-spolecznosc-klocki-wzornika', 'blizna-600-forma-klocki-wzornika', 'blizna-594c-znaczki-na-ikony'].some((n) => require('node:child_process').spawnSync('git', ['cat-file', '-e', 'origin/main:tests/' + n + '.test.js'], { cwd: require('node:path').join(__dirname, '..') }).status !== 0);
 
 function pozaKartaKm(opcje) {
   if (!(opcje && opcje.bezWyjatku) && paczka594bNieNaMain()) return (l) => /^@@ /.test(l);

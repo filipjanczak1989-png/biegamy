@@ -55,7 +55,7 @@ test('(1) przycisk pokazuje się tylko wtedy, gdy stary kod odsłonił swój; na
   assert.equal(strona({ display: 'block', napis: '   ' }).B.wczorajHtml(), '', 'bez napisu nie ma pustego przycisku');
   assert.equal(strona({ display: 'block', napis: '<b>x</b>' }).B.wczorajHtml().includes('<b>x</b>'), false, 'napis escapowany');
   assert.match(HTML, /<button id="today-nie-zrobilem" onclick="oznaczNieZrobione\(this\)"/, 'stary przycisk sam woła oznaczNieZrobione(this)');
-  assert.match(HTML, /btn\.textContent = zrobione \? 'Wczoraj: nie zrobione ✓ · cofnij' : 'Wczoraj nie zrobiłem';/);
+  assert.match(HTML, /window\.ikonyWTekscie\(btn, zrobione \? 'Wczoraj: nie zrobione ✓ · cofnij' : 'Wczoraj nie zrobiłem'\);/);
   assert.match(HTML, /btn\.style\.display = 'block';/); assert.match(HTML, /const t = \(data && data\.length === 1\) \? data\[0\] : null;/, 'przy dwóch planach stary kod milczy');
 });
 

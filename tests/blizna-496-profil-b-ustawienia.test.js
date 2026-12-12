@@ -24,7 +24,7 @@ test('(1) arkusz: push na górze, potem Dane osobowe, Trener, Prywatność, Poł
     ['Dane osobowe', 'Trener', 'Prywatność', 'Połączenia', 'Wygląd, hasło, radio', 'O aplikacji']);
   for (const id of ['personal-data-section', 'coach-section', 'radio-section']) assert.ok(P.indexOf('id="' + id + '"') > P.indexOf('id="settings-overlay"'), id + ' już nie na stronie głównej');
   assert.match(OV, /^<div class="add-overlay" id="settings-overlay" onclick="handleSettingsClick\(event\)" role="dialog" aria-modal="true" aria-labelledby="ust-tytul">/);
-  assert.ok(OV.includes('<button type="button" class="pb-ust-wstecz" onclick="closeSettings()" aria-label="Wstecz">‹</button>'));
+  assert.ok(OV.includes('<button type="button" class="pb-ust-wstecz" onclick="closeSettings()" aria-label="Wstecz"><span class="ik ik-lewo" aria-hidden="true"></span></button>'));
 });
 
 test('(2) ID deep-linków i obsługa ?open=… bez zmian: icu-section, danger-zone, haslo-section, settings-city, coach-section; każde ID dokładnie raz', () => {

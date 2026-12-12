@@ -1746,6 +1746,21 @@
 
   window.PRSclose = function () { if (window.PRS) window.PRS.close(); };
 
+  /* blizna-594c: znaczki tekstowe (✓ ✕ → ← › ‹ ↗ ▾ ▴ ↑ ↓) w tekście interfejsu na ikony .ik; reszta zostaje tekstem (węzły tekstowe, bez innerHTML),
+     więc ten sam sposób jest bezpieczny dla komunikatów ze zmiennymi. Treści wpisane przez ludzi tędy nie przechodzą. */
+  var IKONY_ZNACZKI = { '✓': 'ok', '✔': 'ok', '✕': 'zamknij', '✖': 'zamknij', '→': 'strzalka', '←': 'strzalka-lewo', '›': 'prawo', '‹': 'lewo', '↗': 'trend-gora', '↘': 'trend-dol', '▾': 'dol', '▴': 'gora', '↑': 'strzalka-gora', '↓': 'strzalka-dol' };
+  window.ikonyWTekscie = function(el, tekst) {
+    if (!el) return el;
+    el.textContent = '';
+    if (!document.querySelector('link[href*="styl-biegamy.css"]')) { el.textContent = String(tekst == null ? '' : tekst); return el; }   /* strona bez zestawu ikon: zostaje tekst */
+    String(tekst == null ? '' : tekst).split(/([✓✔✕✖→←›‹↗↘▾▴↑↓])/).forEach(function(cz) {
+      if (!cz) return;
+      if (IKONY_ZNACZKI[cz]) { var s = document.createElement('span'); s.className = 'ik ik-' + IKONY_ZNACZKI[cz]; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); }
+      else el.appendChild(document.createTextNode(cz));
+    });
+    return el;
+  };
+
   window.showToast = function(msg, type) {
     type = type || 'info';
     const colors = {
@@ -1768,7 +1783,7 @@
       'box-shadow:0 8px 24px rgba(0,0,0,0.3);' +
       'animation:_toastIn 0.3s ease-out;max-width:90vw;text-align:center;' +
       'pointer-events:none;';
-    t.textContent = msg;
+    window.ikonyWTekscie(t, msg);
     document.body.appendChild(t);
     setTimeout(function() {
       t.style.animation = '_toastOut 0.3s ease-in forwards';
@@ -2943,8 +2958,8 @@
       const esc = window.escapeHtml || function (x) { return String(x); };
       return '<div class="wc-pasek" data-klucz="' + esc(klucz) + '" style="display:flex;align-items:center;gap:10px;margin:8px 16px;padding:10px 12px;border:1px solid var(--yellow,#e8b840);border-radius:12px;font-size:12.5px;background:rgba(var(--yellow-rgb,232,184,64),.08)">'
         + '<span style="flex:1">⌚ ' + this.opisOgniwa(st) + '</span>'
-        + '<a href="profil.html?open=icu" style="color:var(--accent);font-weight:600;white-space:nowrap">Napraw ›</a>'
-        + '<button type="button" aria-label="Zamknij" onclick="try{localStorage.setItem(this.parentNode.dataset.klucz,\'1\')}catch(e){};this.parentNode.remove()" style="background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:0 2px">✕</button></div>';
+        + '<a href="profil.html?open=icu" style="color:var(--accent);font-weight:600;white-space:nowrap">Napraw <span class="ik ik-prawo" aria-hidden="true"></span></a>'
+        + '<button type="button" aria-label="Zamknij" onclick="try{localStorage.setItem(this.parentNode.dataset.klucz,\'1\')}catch(e){};this.parentNode.remove()" style="background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:0 2px"><span class="ik ik-zamknij" aria-hidden="true"></span></button></div>';
     },
 
     // 2) STAN — JEDNO źródło prawdy. Zwraca {polaczony, od_kiedy}
@@ -3032,7 +3047,7 @@
         + '<li><b>Załóż darmowe konto na intervals.icu</b><br>Wejdź na intervals.icu i zarejestruj się (email, hasło, nazwa, waga — wymagana; resztę pomiń). Maila nie musisz potwierdzać.<img class="wc-help-img" src="' + window.assetUrl('krok1-rejestracja.webp') + '" alt="Krok 1 — rejestracja na intervals.icu" loading="lazy"></li>'
         + '<li><b>Ustawienia → Połączenia</b><br>Kliknij zębatkę ⚙️ w lewej kolumnie, wejdź w zakładkę Połączenia i znajdź kartę Garmin Connect.<img class="wc-help-img" src="' + window.assetUrl('krok2-polaczenia.webp') + '" alt="Krok 2 — Ustawienia → Połączenia" loading="lazy"></li>'
         + '<li><b>Podłącz zegarek</b><br>'
-        + '<a class="wc-icu-link" href="' + window.ICU_POLACZENIA_URL + '" target="_blank" rel="noopener noreferrer">Otwórz połączenia intervals.icu ↗</a>'
+        + '<a class="wc-icu-link" href="' + window.ICU_POLACZENIA_URL + '" target="_blank" rel="noopener noreferrer">Otwórz połączenia intervals.icu <span class="ik ik-zewnetrzny" aria-hidden="true"></span></a>'
         + '<span class="wc-icu-co">Znajdź swój zegarek (Garmin / Polar / Suunto) i kliknij <b>Connect</b>. Potem wróć tutaj.</span>'
         + 'Przy Garminie zaznacz trzy pola (Pobieranie aktywności, Pobierz dane kondycji, Prześlij zaplanowane treningi). Po trzecim przeniesie Cię na stronę Garmina — zaloguj się. Po wpisaniu hasła zegarek jest połączony.<img class="wc-help-img" src="' + window.assetUrl('krok3-garmin.webp') + '" alt="Krok 3 — podłącz Garmin Connect" loading="lazy"></li>'
         + '<li><b>Wróć do BiegaMy</b><br>Kliknij „Autoryzuj przez intervals.icu”, na ekranie zgody zaznacz Aktywności — Czytać ✓ i OK.<img class="wc-help-img" src="' + window.assetUrl('krok4-autoryzacja.webp') + '" alt="Krok 4 — autoryzacja w BiegaMy" loading="lazy"></li>'
@@ -3044,7 +3059,7 @@
 
       // połączony (poza 'status') → kompaktowe potwierdzenie
       if (st.polaczony && waga !== 'status' && waga !== 'badge') {
-        return '<div class="wc-ok">' + ic + '<span>Zegarek połączony ✓</span></div>';
+        return '<div class="wc-ok">' + ic + '<span>Zegarek połączony <span class="ik ik-ok" aria-hidden="true"></span></span></div>';
       }
 
       if (waga === 'full') {
@@ -3061,7 +3076,7 @@
       if (waga === 'medium') {
         return '<div class="wc wc-medium">' + ic
           + '<div class="wc-txt"><b>Połącz zegarek</b><span>Garmin/Polar/Suunto — trening sam wpadnie</span></div>'
-          + '<button class="wc-btn-sm" onclick="WATCH.odpalOAuth(' + rt + ')">Połącz →</button></div>';
+          + '<button class="wc-btn-sm" onclick="WATCH.odpalOAuth(' + rt + ')">Połącz <span class="ik ik-strzalka" aria-hidden="true"></span></button></div>';
       }
       if (waga === 'light') {
         return '<button class="wc wc-light" onclick="WATCH.odpalOAuth(' + rt + ')">'
@@ -3105,7 +3120,7 @@
             '<div class="wc-brak">'
             + '<div class="wc-brak-h">Konto połączone</div>'
             + '<div class="wc-brak-p">Zostało podłączyć zegarek po stronie intervals.icu.</div>'
-            + '<a class="wc-icu-link" href="' + window.ICU_POLACZENIA_URL + '" target="_blank" rel="noopener noreferrer">Otwórz ustawienia intervals.icu ↗</a>'
+            + '<a class="wc-icu-link" href="' + window.ICU_POLACZENIA_URL + '" target="_blank" rel="noopener noreferrer">Otwórz ustawienia intervals.icu <span class="ik ik-zewnetrzny" aria-hidden="true"></span></a>'
             + '<div class="wc-brak-p">Znajdź swój zegarek (Garmin / Polar / Suunto) i kliknij <b>Connect</b>. Potem wróć i naciśnij ↻ poniżej.</div>'
             + '<div class="wc-brak-d">Od połączenia zapisałeś ' + st2.recznePo + ' ' + WATCH._odmienTrening(st2.recznePo) + ' ręcznie, a z zegarka nie wpadło nic.</div>'
             + helpHtml(false)
@@ -3114,7 +3129,7 @@
           const stS = await this.statusSync(opts.athleteId);
           const kreator = this.kreatorHtml(stS, opts.athleteId, rt);
           const brakHtml = kreator && stS && (stS.ogniwo === 'zegarek' || stS.ogniwo === 'garmin') ? '' : brak;   // kreator mówi to samo konkretniej (źródło, kroki) — bez dwóch paneli
-          return '<div class="wc-status-wrap" data-athlete="' + opts.athleteId + '"><div class="wc-ok">' + ic + '<span>Połączono ✓' + (d ? ' · od ' + d : '') + '</span>'
+          return '<div class="wc-status-wrap" data-athlete="' + opts.athleteId + '"><div class="wc-ok">' + ic + '<span>Połączono <span class="ik ik-ok" aria-hidden="true"></span>' + (d ? ' · od ' + d : '') + '</span>'
             + '<button class="wc-disc" onclick="disconnectIntervals()">Rozłącz</button></div>' + dead + unlock + brakHtml + kreator + '</div>';
         }
         return '<div class="wc-status-connect">'
@@ -3132,7 +3147,7 @@
         if (st.polaczony) {
           return '<button class="wc-badge wc-badge-ok" title="Zegarek połączony — status/rozłącz" '
             + 'onclick="location.href=\'profil.html?open=icu\'">' + ic
-            + '<span class="wc-badge-check">✓</span>'
+            + '<span class="wc-badge-check"><span class="ik ik-ok" aria-hidden="true"></span></span>'
             + '<span class="wc-refresh" title="Synchronizuj z zegarkiem" onclick="event.stopPropagation(); WATCH._badgeSync(\'' + opts.athleteId + '\', this)">↺</span></button>';
         }
         return '<button class="wc-badge wc-badge-off" title="Połącz zegarek" '
@@ -6106,7 +6121,8 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
           var poprawa = dobryKierunek === 'dol' ? delta < -0.5 : delta > 0.5;
           var pogorsz = dobryKierunek === 'dol' ? delta > 0.5 : delta < -0.5;
           var kolor = poprawa ? '#4ade80' : pogorsz ? '#fb923c' : 'rgba(255,255,255,0.5)';
-          var strzalka = poprawa ? '↗' : pogorsz ? '↘' : '→';
+          var I = function (n) { return '<span class="ik ik-' + n + '" aria-hidden="true"></span>'; };
+          var strzalka = poprawa ? I('trend-gora') : pogorsz ? I('trend-dol') : I('strzalka');
           return '<div style="display:flex;align-items:center;gap:6px;">'
             + '<span style="font-size:9px;color:rgba(255,255,255,0.45);width:40px;">' + nazwa + '</span>'
             + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;height:' + H + 'px;"><path d="' + path + '" fill="none" stroke="' + kolor + '" stroke-width="1.5"/></svg>'
@@ -6446,7 +6462,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const ctlTrendEl = document.getElementById(px + '-ctl-trend');
     if (ctlValEl) { if (animTiles) window.formaCountUp(ctlValEl, Math.round(lastCtl), false); else ctlValEl.textContent = Math.round(lastCtl); }
     if (ctlArrowEl) {
-      ctlArrowEl.textContent = ctlTrend > 2 ? '↗' : ctlTrend < -2 ? '↘' : '→';
+      window.ikonyWTekscie(ctlArrowEl, ctlTrend > 2 ? '↗' : ctlTrend < -2 ? '↘' : '→');
       ctlArrowEl.style.color = ctlTrend > 2 ? '#4ade80' : ctlTrend < -2 ? '#f87171' : '#60a5fa';
     }
     if (ctlLabelEl) ctlLabelEl.textContent = ctlTrend > 5 ? 'rośnie' : ctlTrend < -5 ? 'spada' : 'bez zmian';
@@ -6471,7 +6487,7 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     const atlTrendEl = document.getElementById(px + '-atl-trend');
     if (atlValEl) { if (animTiles) window.formaCountUp(atlValEl, Math.round(lastAtl), false); else atlValEl.textContent = Math.round(lastAtl); }
     if (atlArrowEl) {
-      atlArrowEl.textContent = atlTrend > 2 ? '↗' : atlTrend < -2 ? '↘' : '→';
+      window.ikonyWTekscie(atlArrowEl, atlTrend > 2 ? '↗' : atlTrend < -2 ? '↘' : '→');
       atlArrowEl.style.color = atlTrend > 2 ? '#f87171' : atlTrend < -2 ? '#4ade80' : '#60a5fa';
     }
     if (atlLabelEl) {

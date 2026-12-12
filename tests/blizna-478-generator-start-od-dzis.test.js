@@ -125,7 +125,7 @@ test('(5) strona: „dziś jest wpis” idzie do silnika; do kalendarza trafia t
   const d = goly(F._genPodsumowanieDane(r));
   assert.deepEqual(d, { tygodnie: r.meta.tygodnie, dni: 4, kmStart: Math.round(r.meta.objetosciTygodni[0]), kmSzczyt: Math.round(Math.max(...r.meta.objetosciTygodni)), zero: { od: '2026-12-02', biegow: 3, km: 24 } });
   const html = F._genPodsumowanieHtml(r);
-  assert.match(html, /<div class="gen-liczby"><div><b>16<\/b><span>tygodni<\/span><\/div><div><b>4<\/b><span>dni w tygodniu<\/span><\/div><div><b>\d+ → \d+<\/b><span>km w tygodniu<\/span><\/div><\/div>/);
+  assert.match(html, /<div class="gen-liczby"><div><b>16<\/b><span>tygodni<\/span><\/div><div><b>4<\/b><span>dni w tygodniu<\/span><\/div><div><b>\d+ <span class="ik ik-strzalka" aria-hidden="true"><\/span> \d+<\/b><span>km w tygodniu<\/span><\/div><\/div>/);
   assert.ok(html.includes('<p class="gen-zero">Zaczynasz dziś: do niedzieli 3 spokojne biegi (24 km). Pełne tygodnie od poniedziałku.</p>'), html);
   assert.ok(F._genPodsumowanieHtml(G.uloz(we('2026-12-02', { dzisJestWpis: true }))).includes('Zaczynasz jutro: do niedzieli 2 spokojne biegi (16 km).'));
   assert.ok(!F._genPodsumowanieHtml(G.uloz(we('2026-11-30'))).includes('gen-zero'), 'poniedziałek: bez zdania o tygodniu 0');
@@ -146,7 +146,7 @@ test('(6) przycisk zawsze widoczny: pasek przyklejony do dołu okna w formularzu
   const wynik = wytnij("window._genWynik = w;          // trzymamy do zapisu", "form.style.display = 'none'; box.style.display = 'block';");
   assert.match(wynik, /\+ '<div class="gen-pasek">'\n\s*\+\s+'<button onclick="_genWrocDoFormularza\(\)"[^\n]*\n\s*\+\s+'<button id="gen-zapisz" onclick="genZapiszPlan\(\)"/);
   assert.ok(wynik.indexOf('_genPodsumowanieHtml(w)') > 0 && wynik.indexOf('_genPodsumowanieHtml(w)') < wynik.indexOf('esc(p.ai_summary)') && wynik.indexOf('esc(p.ai_summary)') < wynik.indexOf('<details class="gen-caly">'), 'kolejność: liczby, zdanie, tempa, zwinięty plan');
-  assert.match(wynik, /<details class="gen-caly"><summary>Zobacz cały plan <span aria-hidden="true">›<\/span><\/summary><div class="gen-caly-srodek">'\n\s*\+\s+_genTydzienZeroHtml\(w\)\n\s*\+\s+\(window\.PLANVIEW \? window\.PLANVIEW\.render\(p, w\.treningi,/);
+  assert.match(wynik, /<details class="gen-caly"><summary>Zobacz cały plan <span class="ik ik-prawo" aria-hidden="true"><\/span><\/summary><div class="gen-caly-srodek">'\n\s*\+\s+_genTydzienZeroHtml\(w\)\n\s*\+\s+\(window\.PLANVIEW \? window\.PLANVIEW\.render\(p, w\.treningi,/);
   assert.doesNotMatch(wynik, /<details class="gen-caly" open/, 'plan dzień po dniu domyślnie zwinięty');
   assert.doesNotMatch(wynik, />JEDNOSTEK<|>KM ŁĄCZNIE<|>TYGODNI</, 'stare trzy liczby wersalikami zastąpione');
   assert.ok(Number(/min-height:(\d+)px/.exec(regula('#gen-modal details.gen-caly > summary'))[1]) >= 44);

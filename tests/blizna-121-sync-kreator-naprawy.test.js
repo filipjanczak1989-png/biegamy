@@ -84,7 +84,7 @@ test('sb.js WATCH: kreator per ogniwo (kroki ①–④, źródło z intervals, l
   assert.match(sb, /localStorage\.setItem\('icu_oauth_state_ls', JSON\.stringify\(\{ n: nonce, t: Date\.now\(\) \}\)\)/, 'zapas state w localStorage');
   assert.match(sb, /statusDnia: async function\(athleteId\)[\s\S]*?< 24 \* 3600000/, 'raz na dobę w tle');
   assert.match(sb, /pasekProblemu: async function\(athleteId\)[\s\S]*?\['token', 'zegarek', 'import', 'garmin'\]\.indexOf\(st\.ogniwo\) < 0\) return '';/);
-  assert.match(sb, /href="profil\.html\?open=icu"[^>]*>Napraw ›<\/a>/); assert.match(sb, /localStorage\.setItem\(this\.parentNode\.dataset\.klucz/, 'zamknięcie paska pamiętane');
+  assert.match(sb, /href="profil\.html\?open=icu"[^>]*>Napraw <span class="ik ik-prawo" aria-hidden="true"><\/span><\/a>/); assert.match(sb, /localStorage\.setItem\(this\.parentNode\.dataset\.klucz/, 'zamknięcie paska pamiętane');
   assert.match(sb, /<div class="wc-status-wrap" data-athlete="' \+ opts\.athleteId \+ '">/); assert.match(sb, /const brakHtml = kreator && stS && \(stS\.ogniwo === 'zegarek' \|\| stS\.ogniwo === 'garmin'\) \? '' : brak;/, 'bez dwóch paneli o tym samym');
   assert.match(sb, /_odswiez: async function\(athleteId, btn, wTrakcie, etykieta\)[\s\S]*?await this\.sync\(athleteId, null, false\);[\s\S]*?await this\.sprawdzSync\(athleteId\);[\s\S]*?await this\._rerenderStatus\(athleteId\);/);
   assert.match(sb, /pobierzZalegle: function\(athleteId, btn\) \{ return this\._odswiez\(athleteId, btn, 'Pobieram…', 'Pobierz zaległe treningi'\); \}/);

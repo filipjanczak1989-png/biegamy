@@ -2848,7 +2848,7 @@ function przepisyRysuj() {
   if (!wsz.length) { _przepisyPusto(el, navigator.onLine === false ? 'Brak połączenia. Przepisy wczytają się po powrocie sieci.' : 'Nie ma jeszcze przepisów. Wpisz danie i wygeneruj pierwszy.'); if (dodaj) el.insertAdjacentHTML('beforeend', dodaj); return; }
   const pod = _przepisyPodpowiedzi();
   let html = pod.length ? '<div class="przepisy-wyn-gl">Na dziś i o tej porze</div><div class="pod-rz">' + pod.map(_przepisyKarta).join('') + '</div>' : '';
-  html += '<button type="button" class="bib-kafel gr-biblioteka" aria-expanded="' + (_bibOtwarta ? 'true' : 'false') + '" onclick="przepisyBiblioteka()"><span class="bib-kafel-tytul">Biblioteka przepisów (' + wsz.length + ')</span><span class="bib-strz">' + (_bibOtwarta ? '▴' : '▾') + '</span></button>';
+  html += '<button type="button" class="bib-kafel gr-biblioteka" aria-expanded="' + (_bibOtwarta ? 'true' : 'false') + '" onclick="przepisyBiblioteka()"><span class="bib-kafel-tytul">Biblioteka przepisów (' + wsz.length + ')</span><span class="bib-strz">' + '<span class="ik ' + (_bibOtwarta ? 'ik-gora' : 'ik-dol') + '" aria-hidden="true"></span></span></button>';
   if (_bibOtwarta) {
     html += dodaj;
     if (_grupaOtwarta) {

@@ -27,6 +27,7 @@ function element(tag, licznik) {
   Object.defineProperty(e, 'textContent', { get() { return e._t + e.dzieci.map((d) => d.textContent).join(''); }, set(v) { e._t = String(v); e.dzieci = []; } });
   Object.defineProperty(e, 'innerHTML', { get() { return ''; }, set(v) { licznik.innerHTML.push(String(v)); } });
   e.appendChild = (d) => { e.dzieci.push(d); return d; };
+  e.setAttribute = () => {};
   return e;
 }
 function strona({ miasto = 'Libartowo', odpowiedzi, sekcja = 'home', szkielet = true, idZawodnika = 'a1' } = {}) {
@@ -55,7 +56,7 @@ test('(1) miasto nieznane: kafel zostaje, jedno zdanie z nazwą miasta i odnośn
   assert.equal(s.dni.dzieci.length, 1);
   const a = s.odnosnik();
   assert.equal(a.tag, 'a'); assert.equal(a.id, 'weather-nieznane');
-  assert.equal(a.textContent, 'Nie znam miasta „Libartowo”. Popraw w profilu ›');
+  assert.equal(a.textContent, 'Nie znam miasta „Libartowo”. Popraw w profilu ');
   assert.equal(a.href, 'profil.html?id=a1&open=miasto');
   assert.equal(s.miasto.textContent, 'Libartowo', 'nagłówek kafla pokazuje wpisane miasto (dotknięcie otwiera zmianę miasta jak dotąd)');
   assert.deepEqual(s.narysowano, [], 'prognozy nie ma, więc nic się nie rysuje');
@@ -75,7 +76,7 @@ test('(3) nazwa miasta jest tekstem, nie kodem: znaczniki i cudzysłowy widać d
   const s = strona({ miasto: zle });
   await s.laduj();
   assert.deepEqual(s.licznik.innerHTML, [], 'żadnego przypisania innerHTML w tej ścieżce');
-  assert.equal(s.odnosnik().textContent, 'Nie znam miasta „' + zle + '”. Popraw w profilu ›');
+  assert.equal(s.odnosnik().textContent, 'Nie znam miasta „' + zle + '”. Popraw w profilu ');
   assert.ok(!s.odnosnik().href.includes('img') && !s.odnosnik().style.cssText.includes('img'), 'miasto nie trafia do adresu ani do stylu');
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(ZAW.slice(ZAW.indexOf('window._pogodaNieznaneMiasto = function'), ZAW.indexOf('window._renderWeather = function'))), 'w kodzie komunikatu nie ma wstawiania HTML');
 });
@@ -83,7 +84,7 @@ test('(3) nazwa miasta jest tekstem, nie kodem: znaczniki i cudzysłowy widać d
 test('(4) bardzo długa nazwa jest skracana do 40 znaków, a identyfikator w adresie kodowany', async () => {
   const s = strona({ miasto: 'W'.repeat(100), idZawodnika: 'a b&c=d' });
   await s.laduj();
-  assert.equal(s.odnosnik().textContent, 'Nie znam miasta „' + 'W'.repeat(39) + '…”. Popraw w profilu ›');
+  assert.equal(s.odnosnik().textContent, 'Nie znam miasta „' + 'W'.repeat(39) + '…”. Popraw w profilu ');
   assert.equal(s.miasto.textContent, 'W'.repeat(39) + '…');
   assert.equal(s.odnosnik().href, 'profil.html?id=a%20b%26c%3Dd&open=miasto');
 });

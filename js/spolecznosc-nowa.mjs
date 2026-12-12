@@ -385,7 +385,7 @@
     if (grafika) k.appendChild(obraz(STYL_B.GRAFIKI + grafika + ".webp", 96, "bmb-ilu"));
     t.appendChild(el("p", "sp-tekst", tekst));
     if (zPonowieniem) { var p = el("button", "bmb-link", "Spróbuj jeszcze raz"); p.setAttribute("type", "button"); p.addEventListener("click", function () { wczytaj(); }); t.appendChild(p); }
-    if (doZnajdz) { var z = el("button", "bmb-link", "Znajdź ludzi ›"); z.setAttribute("type", "button"); z.addEventListener("click", function () { if (typeof w.switchSocialTab === "function") w.switchSocialTab("find"); }); t.appendChild(z); }
+    if (doZnajdz) { var z = el("button", "bmb-link", "Znajdź ludzi "); var zi = d.createElement("span"); zi.className = "ik ik-prawo"; zi.setAttribute("aria-hidden", "true"); z.appendChild(zi); z.setAttribute("type", "button"); z.addEventListener("click", function () { if (typeof w.switchSocialTab === "function") w.switchSocialTab("find"); }); t.appendChild(z); }
     k.appendChild(t); c.lista.appendChild(k);
   }
 
@@ -1510,9 +1510,9 @@
   /** Pełny podgląd: warstwa na całym ekranie w #spol-nowa, zamykana krzyżykiem, tłem, Escape i systemowym „wstecz”. */
   function podgladZdjecia(url) {
     var k = stan.korzen; if (!k || (stan.podglad && stan.podglad.parentNode)) return;
-    var o = el("div", "sp-podglad"), img = el("img"), x = el("button", "sp-podglad-x", "×"), zamknieta = false;
+    var o = el("div", "sp-podglad"), img = el("img"), x = el("button", "sp-podglad-x"), xi = d.createElement("span"), zamknieta = false;
     o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Zdjęcie z wpisu");
-    img.setAttribute("alt", ""); img.setAttribute("src", url); x.setAttribute("type", "button"); x.setAttribute("aria-label", "Zamknij");
+    img.setAttribute("alt", ""); img.setAttribute("src", url); xi.className = "ik ik-zamknij"; xi.setAttribute("aria-hidden", "true"); x.appendChild(xi); x.setAttribute("type", "button"); x.setAttribute("aria-label", "Zamknij");
     o.appendChild(img); o.appendChild(x); k.appendChild(o); stan.podglad = o;
     var esc = function (ev) { if (ev && ev.key === "Escape") zamknij(); };
     var zdejmij = function () { if (zamknieta) return; zamknieta = true; if (o.parentNode) o.parentNode.removeChild(o); stan.podglad = null; if (typeof d.removeEventListener === "function") d.removeEventListener("keydown", esc); };

@@ -71,7 +71,7 @@
   /** KARTA PLANU (kompaktowa): typ, dystans/czas celu, tempo celu, jedno zdanie opisu. opcje: { ktoUlozyl: 'trener'|'generator'|null } */
   function kartaPlanuHtml(plan, o) {
     o = o || {}; var s = stan(plan, null);
-    if (s === "brak-planu") return '<section class="dd-karta dd-plan dd-plan--brak" data-stan="brak-planu"><div class="dd-naglowek"><span class="dd-etykieta">Plan na dziś</span></div><p class="dd-tekst">Dziś bez planu. Każdy kilometr i tak się liczy.</p>' + (o.bezTrenera ? '<a class="dd-link" href="#plan" data-dzis-plan>Ułóż plan ›</a>' : "") + '</section>';
+    if (s === "brak-planu") return '<section class="dd-karta dd-plan dd-plan--brak" data-stan="brak-planu"><div class="dd-naglowek"><span class="dd-etykieta">Plan na dziś</span></div><p class="dd-tekst">Dziś bez planu. Każdy kilometr i tak się liczy.</p>' + (o.bezTrenera ? '<a class="dd-link" href="#plan" data-dzis-plan>Ułóż plan <span class="ik ik-prawo" aria-hidden="true"></span></a>' : "") + '</section>';
     if (s === "wolne") return '<section class="dd-karta dd-plan dd-plan--wolne" data-stan="wolne"><div class="dd-naglowek"><span class="dd-etykieta">Plan na dziś</span><span class="dd-kto">' + esc(o.ktoUlozyl === "generator" ? "z generatora" : o.ktoUlozyl === "trener" ? "od trenera" : "") + '</span></div><p class="dd-tekst"><b>Dzień wolny.</b> ' + esc(plan.description || "Regeneracja też jest treningiem.") + '</p></section>';
     var cel = [];
     if (Number(plan.distance_km) > 0) cel.push(km(plan.distance_km) + " km");

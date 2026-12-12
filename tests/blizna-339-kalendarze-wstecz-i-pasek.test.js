@@ -51,7 +51,7 @@ test('P3: pasek zawodnika albo trenera według konta i wejścia; bez podświetlo
 
 test('P1: „← Powrót” w kalendarz.html cofa w historii albo zastępuje adres — nigdy nie dopisuje wpisu (bez „#”, bez location.href)', () => {
   const K = czytaj('kalendarz.html');
-  assert.match(K, /<a href="#" class="nav-link" id="back-link" onclick="goBack\(\);return false;">← Powrót<\/a>/);
+  assert.match(K, /<a href="#" class="nav-link" id="back-link" onclick="goBack\(\);return false;"><span class="ik ik-strzalka-lewo" aria-hidden="true"><\/span> Powrót<\/a>/);
   const zrodlo = funkcja(K, 'goBack');
   assert.doesNotMatch(zrodlo, /location\.href\s*=/);
   const uruchom = (referrer, dlugosc) => {

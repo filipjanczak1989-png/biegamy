@@ -24,8 +24,8 @@ test('(1) kolejność z planszy: nagłówek z datą i ×, Skanuj, rodzaj, dystan
     'class="log-tempo"', 'class="feel-grid"', 'id="l-comment"', 'id="log-wiecej-btn"', '<div id="log-wiecej" hidden>', 'id="l-hr"', 'id="l-elevation"', 'id="l-calories"', 'id="l-strava"',
     'id="upload-area"', 'id="delete-log-btn"', 'class="modal-footer"', 'id="save-btn"'].map(pozycja);
   for (let i = 1; i < kolej.length; i++) assert.ok(kolej[i] > kolej[i - 1], 'kolejność, pozycja ' + i);
-  assert.match(OKNO, /<button type="button" onclick="shiftLogDate\(-1\)" aria-label="Dzień wcześniej">‹<\/button>\s*<span id="l-date-display" aria-live="polite"><\/span>\s*<button type="button" onclick="shiftLogDate\(1\)" aria-label="Dzień później">›<\/button>/, 'data w nagłówku: ta sama shiftLogDate');
-  assert.match(OKNO, /<button type="button" class="log-zamknij" onclick="closeModal\(\)" aria-label="Zamknij">×<\/button>/);
+  assert.match(OKNO, /<button type="button" onclick="shiftLogDate\(-1\)" aria-label="Dzień wcześniej"><span class="ik ik-lewo" aria-hidden="true"><\/span><\/button>\s*<span id="l-date-display" aria-live="polite"><\/span>\s*<button type="button" onclick="shiftLogDate\(1\)" aria-label="Dzień później"><span class="ik ik-prawo" aria-hidden="true"><\/span><\/button>/, 'data w nagłówku: ta sama shiftLogDate');
+  assert.match(OKNO, /<button type="button" class="log-zamknij" onclick="closeModal\(\)" aria-label="Zamknij"><span class="ik ik-zamknij" aria-hidden="true"><\/span><\/button>/);
   assert.match(OKNO, /<div class="modal-sub" id="modal-sub" hidden>/, 'stary podpis z datą schowany (pisały go openModal i editLog; nie nadążał za ‹ ›)');
   const stopka = OKNO.slice(OKNO.indexOf('class="modal-footer"'));
   assert.equal((stopka.match(/<button /g) || []).length, 1, 'w stopce tylko Zapisz'); assert.doesNotMatch(OKNO, /← Wstecz/, 'zamykanie: × i dotknięcie tła');

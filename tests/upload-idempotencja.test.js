@@ -49,15 +49,14 @@ function stanowisko(opcje) {
   ctx.document = Object.assign({}, ctx.document, {
     addEventListener() {}, getElementById: daj,
     querySelector: (s) => (typeof s === 'string' && s[0] === '#') ? daj(s.slice(1)) : atrapaElementu(),
-    querySelectorAll: () => [], createElement: () => { const e = atrapaElementu(); e.style = {}; return e; },
+    querySelectorAll: () => [], createElement: () => { const e = atrapaElementu(); e.style = {}; return e; }, createTextNode: (t) => ({ textContent: String(t) }),
     body: { appendChild() {} }, documentElement: { setAttribute() {}, removeAttribute() {} },
     readyState: 'complete',
   });
   ctx.addEventListener = () => {};
   ctx.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   ctx.sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;  vm.createContext(ctx);
   /* !! TIMERY ZAMROŻONE. Stanowisko buduje kontekst ręcznie (potrzebuje
      własnej atrapy DOM z wartościami pól), więc omija zaladujStrone —
      a razem z nim zamrozTimery. Bez tego robota z ładowania strony budzi

@@ -88,6 +88,7 @@ test('(5) przyciski: własny profil „Edytuj profil” + „Znajomi · N” z k
   assert.match(css('.action-btns>div'), /flex-direction:row;/); assert.match(css('.pb-wlasne'), /display:none;/);
   const el = { innerHTML: '' }, ctx = { _isOwnProfile: false, _friendStatus: 'accepted', _isFollowing: true, document: { getElementById: () => el } };
   vm.runInNewContext(fn('renderActionBtns') + '\nrenderActionBtns();', ctx);
+  el.innerHTML = el.innerHTML.replace(/<span class="ik ik-ok"[^>]*><\/span>/g, '✓');
   assert.deepEqual([...el.innerHTML.matchAll(/class="(btn-[a-z ]+)"[^>]*>\s*([^<]*?)\s*(?:<svg|<\/button>)/g)].map((m) => m[1] + ' | ' + m[2].replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2), ['btn-friend friends | ✓ Znajomi', 'btn-follow following | ✓ Obserwujesz']);
   assert.match(el.innerHTML, /btn-msg/); ctx._isOwnProfile = true; vm.runInNewContext(fn('renderActionBtns') + '\nrenderActionBtns();', ctx); assert.equal(el.innerHTML, '', 'własny: kontener cudzych przycisków pusty');
 });
@@ -126,7 +127,7 @@ test('(7) pasek odznak: najnowsze zdobyte z katalogu 484 (grafika, kształt, wst
   assert.match(lista.innerHTML, /class="bm-odz-wst"/, 'wstążka poziomu rodziny'); assert.ok(lista.innerHTML.indexOf('dystans-10') < lista.innerHTML.indexOf('dystans-5-'), 'kolejność z bazy (najnowsze pierwsze)');
   await uruchom([]); assert.equal(box.style.display, undefined, 'bez odznak'); await uruchom(null, { message: 'x' }); assert.equal(box.style.display, undefined, 'błąd'); await uruchom([{ badge_id: 'dwucyfrowy' }], null, true); assert.equal(box.style.display, undefined, 'bez katalogu');
   const sel = fn('loadOdznakiPasek'); assert.match(sel, /\.eq\('athlete_id', _targetId\)\.order\('earned_at', \{ ascending: false \}\)\.limit\(30\)/);
-  assert.ok(P.includes('<button type="button" id="pb-odz-wszystkie" onclick="_tileOdznaki()" style="display:none;">WSZYSTKIE ›</button>'));
+  assert.ok(P.includes('<button type="button" id="pb-odz-wszystkie" onclick="_tileOdznaki()" style="display:none;">WSZYSTKIE <span class="ik ik-prawo" aria-hidden="true"></span></button>'));
   assert.ok(P.includes("var ow0=document.getElementById('pb-odz-wszystkie');if(ow0)ow0.style.display='block';"), '„WSZYSTKIE” tylko u siebie');
   assert.ok(P.includes('  loadBadges();\n  loadOdznakiPasek();'));
 });

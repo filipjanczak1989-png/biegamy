@@ -50,7 +50,7 @@ test('598: wyjątki z wcześniejszych paczek dalej czyste: bez DM Mono, Inter, n
 test('598: treść użytkownika nie osłabiona: liczba escapeHtml, safeUrlAttr, innerHTML i textContent w obszarach bez zmian względem 594b', () => {
   const c = (s, re) => (s.match(re) || []).length;
   const stan = (s) => [c(s, /escapeHtml\(/g), c(s, /safeUrlAttr\(/g), c(s, /innerHTML/g), c(s, /textContent/g)];
-  assert.deepEqual(stan(OBSZARY.funkcje), [24, 12, 29, 25]);
+  assert.deepEqual(stan(OBSZARY.funkcje), [24, 12, 29, 24]);   /* 594c: jedno przypisanie textContent ze znaczkiem w stałym napisie przeszło na ikonę; escapeHtml, safeUrlAttr i innerHTML bez zmian */
   assert.deepEqual(stan(OBSZARY.pojedynki), [9, 2, 4, 4]);
   assert.deepEqual(stan(OBSZARY.markup).concat(stan(OBSZARY.zakladki)), [0, 0, 0, 0, 0, 0, 0, 0]);
 });

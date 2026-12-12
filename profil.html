@@ -327,7 +327,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 
 <!-- HERO + KAFELKI -->
 <div style="padding-top:calc(env(safe-area-inset-top,0px) + 8px);position:relative;">
-  <a class="hero-back" href="javascript:history.back()" aria-label="Wstecz">‹</a>
+  <a class="hero-back" href="javascript:history.back()" aria-label="Wstecz"><span class="ik ik-lewo" aria-hidden="true"></span></a>
 
   <div class="p-tiles-row">
     <!-- blizna-494 (Profil B, paczka 1): okładka = jedna statyczna scena pory roku z katalogu 491 (js/sceny-katalog.js), bez rotacji; ⚙ w rogu (tylko własny profil) -->
@@ -402,7 +402,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 
 <!-- PASEK ODZNAK (katalog 484: grafiki i wstążki poziomu); najnowsze zdobyte, własne i cudze publiczne -->
 <div class="pb-odz" id="pb-odz" style="display:none;">
-  <div class="pb-et"><span>Odznaki</span><button type="button" id="pb-odz-wszystkie" onclick="_tileOdznaki()" style="display:none;">WSZYSTKIE ›</button></div>
+  <div class="pb-et"><span>Odznaki</span><button type="button" id="pb-odz-wszystkie" onclick="_tileOdznaki()" style="display:none;">WSZYSTKIE <span class="ik ik-prawo" aria-hidden="true"></span></button></div>
   <div class="pb-odz-lista" id="pb-odz-lista"></div>
 </div>
 
@@ -466,7 +466,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 <div class="add-overlay" id="znajomi-overlay" onclick="handleZnajomiClick(event)" role="dialog" aria-modal="true" aria-labelledby="zn-tytul">
   <div class="add-sheet pb-ust">
     <div class="pb-ust-gora">
-      <button type="button" class="pb-ust-wstecz" onclick="closeZnajomi()" aria-label="Wstecz">‹</button>
+      <button type="button" class="pb-ust-wstecz" onclick="closeZnajomi()" aria-label="Wstecz"><span class="ik ik-lewo" aria-hidden="true"></span></button>
       <div class="sheet-title" id="zn-tytul" style="margin-bottom:0;">Znaj<span>omi</span></div>
     </div>
 <!-- ZAKŁADKI ekranu Znajomi (blizna-498) -->
@@ -517,7 +517,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 <div class="add-overlay" id="settings-overlay" onclick="handleSettingsClick(event)" role="dialog" aria-modal="true" aria-labelledby="ust-tytul">
   <div class="add-sheet pb-ust">
     <div class="pb-ust-gora">
-      <button type="button" class="pb-ust-wstecz" onclick="closeSettings()" aria-label="Wstecz">‹</button>
+      <button type="button" class="pb-ust-wstecz" onclick="closeSettings()" aria-label="Wstecz"><span class="ik ik-lewo" aria-hidden="true"></span></button>
       <div class="sheet-title" id="ust-tytul" style="margin-bottom:0;">Usta<span>wienia</span></div>
     </div>
 
@@ -658,7 +658,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
           <span style="font-size:9px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Złoto</span>
         </button>
       </div>
-      <button type="button" class="okl-wiersz" onclick="openOkladka()"><span>Tło profilu</span><span class="okl-wart" id="okl-wiersz-wart">Automat</span><span aria-hidden="true">›</span></button>
+      <button type="button" class="okl-wiersz" onclick="openOkladka()"><span>Tło profilu</span><span class="okl-wart" id="okl-wiersz-wart">Automat</span><span class="ik ik-prawo" aria-hidden="true"></span></button>
     </div>
 
     <!-- Hasło (1.11.2026) — pierwsza w aplikacji ścieżka zmiany hasła; tylko własny profil (openSettings). supabase.auth.updateUser. -->
@@ -682,9 +682,9 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     <div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);"><span class="ik ik-radio" aria-hidden="true"></span></div>
     <div style="flex:1;min-width:0;">
       <div style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;">Radio BiegaMy</div>
-      <div style="font-size:14px;font-weight:600;color:var(--st-akcent);">Muzyka do biegania →</div>
+      <div style="font-size:14px;font-weight:600;color:var(--st-akcent);">Muzyka do biegania <span class="ik ik-strzalka" aria-hidden="true"></span></div>
     </div>
-    <div style="font-size:18px;color:var(--st-tekst2);flex-shrink:0;">›</div>
+    <div style="font-size:18px;color:var(--st-tekst2);flex-shrink:0;"><span class="ik ik-prawo" aria-hidden="true"></span></div>
   </div>
 </div>
 
@@ -703,7 +703,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
     </div>
 
 <div style="border-top:1px solid var(--st-linia);margin:16px 0 12px;"></div>
-    <button onclick="logout()" style="width:100%;background:var(--st-karta2);color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:12px;padding:13px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">→ Wyloguj się</button>
+    <button onclick="logout()" style="width:100%;background:var(--st-karta2);color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:12px;padding:13px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;"><span class="ik ik-strzalka" aria-hidden="true"></span> Wyloguj się</button>
     <div id="danger-zone" style="display:none;margin-top:14px;border:1px solid rgba(224,80,80,0.2);border-radius:14px;padding:12px 14px;">
       <div class="st-label" style="color:var(--st-blad);opacity:0.8;margin-bottom:8px;">Strefa niebezpieczna</div>
       <button id="delacc-btn" onclick="openDeleteAccount()" style="width:100%;background:transparent;color:rgba(224,80,80,0.85);border:1px solid rgba(224,80,80,0.3);border-radius:10px;padding:11px;font-family:DM Sans,sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Usuń konto…</button>
@@ -717,10 +717,10 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 <div class="add-overlay" id="okladka-overlay" onclick="handleOkladkaClick(event)" role="dialog" aria-modal="true" aria-labelledby="okl-tytul">
   <div class="add-sheet pb-ust">
     <div class="pb-ust-gora">
-      <button type="button" class="pb-ust-wstecz" onclick="closeOkladka()" aria-label="Wstecz">‹</button>
+      <button type="button" class="pb-ust-wstecz" onclick="closeOkladka()" aria-label="Wstecz"><span class="ik ik-lewo" aria-hidden="true"></span></button>
       <div class="sheet-title" id="okl-tytul" style="margin-bottom:0;">Wybierz <span>tło</span></div>
     </div>
-    <button type="button" id="okl-auto" class="okl-auto" aria-pressed="false" onclick="wybierzOkladke(null)"><b>Automat</b><span>Scena z daty, zmienia się z porą roku</span><i class="okl-ok">✓</i></button>
+    <button type="button" id="okl-auto" class="okl-auto" aria-pressed="false" onclick="wybierzOkladke(null)"><b>Automat</b><span>Scena z daty, zmienia się z porą roku</span><i class="okl-ok"><span class="ik ik-ok" aria-hidden="true"></span></i></button>
     <div class="okl-taby" role="tablist">
       <button type="button" role="tab" data-pora="zima" onclick="_okPokazPore('zima')">Zima</button>
       <button type="button" role="tab" data-pora="wiosna" onclick="_okPokazPore('wiosna')">Wiosna</button>
@@ -761,7 +761,7 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-close" onclick="closeLightbox()"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
   <img id="lightbox-img" src="" alt="">
 </div>
 
@@ -1415,7 +1415,7 @@ function openCoachPicker() {
     const isCurrent = (uid === currentId);
     const borderColor = isCurrent ? 'var(--st-akcent)' : 'var(--st-linia)';
     const bgColor = isCurrent ? 'rgba(var(--st-akcent-rgb),0.08)' : 'var(--st-karta)';
-    const checkMark = isCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;">✓</div>' : '';
+    const checkMark = isCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;"><span class="ik ik-ok" aria-hidden="true"></span></div>' : '';
     optionsHtml +=
       '<div onclick="selectCoach(\'' + uid + '\')" style="background:' + bgColor + ';border:1px solid ' + borderColor + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'' + borderColor + '\'">' +
         '<div style="font-size:22px;flex-shrink:0;">' + c.icon + '</div>' +
@@ -1431,7 +1431,7 @@ function openCoachPicker() {
   const noneIsCurrent = !currentId;
   const noneBorder = noneIsCurrent ? 'var(--st-akcent)' : 'var(--st-linia)';
   const noneBg = noneIsCurrent ? 'rgba(var(--st-akcent-rgb),0.08)' : 'var(--st-karta)';
-  const noneCheck = noneIsCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;">✓</div>' : '';
+  const noneCheck = noneIsCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;"><span class="ik ik-ok" aria-hidden="true"></span></div>' : '';
   optionsHtml +=
     '<div onclick="selectCoach(null)" style="background:' + noneBg + ';border:1px solid ' + noneBorder + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'' + noneBorder + '\'">' +
       '<div style="font-size:22px;flex-shrink:0;line-height:1;color:var(--st-akcent);">' + ikHtml('bieg') + '</div>' +
@@ -1451,7 +1451,7 @@ function openCoachPicker() {
     '<div style="background:var(--st-tlo);border-top:1px solid var(--st-linia);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:80vh;overflow-y:auto;padding:20px;">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">' +
         '<div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:0.03em;">Wybierz <span style="color:var(--st-akcent);">trenera</span></div>' +
-        '<button onclick="closeCoachPicker()" style="background:none;border:none;color:var(--st-tekst2);font-size:24px;cursor:pointer;padding:0 6px;line-height:1;">×</button>' +
+        '<button onclick="closeCoachPicker()" style="background:none;border:none;color:var(--st-tekst2);font-size:24px;cursor:pointer;padding:0 6px;line-height:1;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>' +
       '</div>' +
       '<div style="font-size:11px;color:var(--st-tekst2);margin-bottom:14px;line-height:1.5;">Wybrany trener dostanie Twoją prośbę i ją potwierdzi. Treningi i cele zostają niezależnie od trenera.</div>' +
       '<div id="coach-picker-prosba" style="display:none;align-items:center;gap:10px;font-size:12px;line-height:1.4;color:var(--st-tekst);background:rgba(var(--st-akcent-rgb),0.06);border:1px solid rgba(var(--st-akcent-rgb),0.25);border-radius:10px;padding:8px 12px;margin-bottom:12px;"></div>' +
@@ -1623,7 +1623,7 @@ function renderGoals(ath) {
       + '<div class="goal-name">'+escHtml(g.name)+ctaLine+'</div>'
       + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">'
       + '<div class="goal-days">'+(daysLeft > 0 ? 'za '+daysLeft+' dni' : 'dziś!')+'</div>'
-      + (_isOwnProfile ? '<div style="display:flex;gap:4px;">' + linkBtn + '<button onclick="event.stopPropagation();removeGoal('+i+')" style="background:none;border:none;color:var(--st-tekst2);font-size:16px;cursor:pointer;padding:0 2px;">×</button></div>' : '')
+      + (_isOwnProfile ? '<div style="display:flex;gap:4px;">' + linkBtn + '<button onclick="event.stopPropagation();removeGoal('+i+')" style="background:none;border:none;color:var(--st-tekst2);font-size:16px;cursor:pointer;padding:0 2px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button></div>' : '')
       + '</div>'
       + '</div>';
   }).join('');
@@ -1842,15 +1842,15 @@ function renderActionBtns() {
     friendBtn = `<button class="btn-friend pending" onclick="cancelFriendRequest()">${ikHtml('zegar')} Wysłano zaproszenie</button>`;
   } else if (_friendStatus === 'pending_received') {
     friendBtn = `<div style="display:flex;flex-direction:column;gap:4px;">
-        <button class="btn-friend add" onclick="acceptFriendRequest()">✓ Akceptuj zaproszenie</button>
-        <button class="btn-friend" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);font-weight:500;" onclick="rejectFriendRequest()">✕ Odrzuć</button>
+        <button class="btn-friend add" onclick="acceptFriendRequest()"><span class="ik ik-ok" aria-hidden="true"></span> Akceptuj zaproszenie</button>
+        <button class="btn-friend" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);font-weight:500;" onclick="rejectFriendRequest()"><span class="ik ik-zamknij" aria-hidden="true"></span> Odrzuć</button>
       </div>`;
   } else if (_friendStatus === 'accepted') {
-    friendBtn = `<button class="btn-friend friends" onclick="removeFriend()">✓ Znajomi</button>`;
+    friendBtn = `<button class="btn-friend friends" onclick="removeFriend()"><span class="ik ik-ok" aria-hidden="true"></span> Znajomi</button>`;
   }
 
   const followBtn = `<button class="btn-follow${_isFollowing ? ' following' : ''}" onclick="toggleFollow()">
-    ${_isFollowing ? '✓ Obserwujesz' : 'Obserwuj'}
+    ${_isFollowing ? '<span class="ik ik-ok" aria-hidden="true"></span> Obserwujesz' : 'Obserwuj'}
   </button>`;
 
   const msgBtn = _friendStatus === 'accepted'
@@ -2434,7 +2434,7 @@ function _openTrainingDetail(logId) {
       h += '<div style="background:var(--st-karta2);border-radius:12px;padding:14px;font-size:14px;line-height:1.6;color:var(--st-tekst);font-style:italic;margin-bottom:14px;">"'+escHtml(l.comment)+'"</div>';
     }
     if (_isOwnProfile) {
-      h += '<a href="kalendarz.html?role=athlete" style="display:block;text-align:center;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst2);text-decoration:none;border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.08em;">Edytuj w kalendarzu →</a>';
+      h += '<a href="kalendarz.html?role=athlete" style="display:block;text-align:center;background:var(--st-karta2);border:1px solid var(--st-linia);color:var(--st-tekst2);text-decoration:none;border-radius:10px;padding:10px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.08em;">Edytuj w kalendarzu <span class="ik ik-strzalka" aria-hidden="true"></span></a>';
     }
     // E3-ii-b: karta wykresów intervals (scaffold 1:1 z kalendarza @5783-5799; renderer w sb.js; EF stripuje HR wg hr_public)
     h += `
@@ -2873,7 +2873,7 @@ async function loadProfileFriends() {
 
       var acceptBtn = document.createElement('button');
       acceptBtn.style.cssText = 'background:var(--st-akcent);border:none;color:#fff;font-size:11px;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;';
-      acceptBtn.textContent = '✓ Akceptuj';
+      window.ikonyWTekscie(acceptBtn, '✓ Akceptuj');
       acceptBtn.addEventListener('click', async function(e){
         e.stopPropagation();
         acceptBtn.disabled = true; acceptBtn.style.opacity='0.6';
@@ -2899,7 +2899,7 @@ async function loadProfileFriends() {
 
       var rejectBtn = document.createElement('button');
       rejectBtn.style.cssText = 'background:transparent;border:1px solid var(--st-linia);color:var(--st-tekst2);font-size:11px;padding:7px 10px;border-radius:8px;cursor:pointer;';
-      rejectBtn.textContent = '✕';
+      window.ikonyWTekscie(rejectBtn, '✕');
       rejectBtn.title = 'Odrzuć';
       rejectBtn.addEventListener('click', async function(e){
         e.stopPropagation();
@@ -3035,7 +3035,7 @@ async function loadProfileFriends() {
     var actionEl = document.createElement('div');
     actionEl.style.cssText = 'flex-shrink:0;';
     if (a.id !== _myId && _myId) {   // blizna-492: było `!a.id === _myId` (zawsze fałsz), więc „+ Znajomy” nigdy się nie pokazywał
-      if (fs === 'accepted') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--st-ok);padding:5px 8px;">✓ Znajomi</span>'; }
+      if (fs === 'accepted') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--st-ok);padding:5px 8px;"><span class="ik ik-ok" aria-hidden="true"></span> Znajomi</span>'; }
       else if (fs === 'pending_sent') { actionEl.innerHTML = '<span style="font-size:10px;color:var(--st-akcent);">' + ikHtml('zegar') + '</span>'; }
       else {
         var btn = document.createElement('button');
@@ -3118,12 +3118,12 @@ async function _doProfileSearch(q) {
     var fs = myStatuses[a.id]; var isF = followSet.has(a.id);
     if (_myId) {
       var fb = document.createElement('button');
-      if (fs==='accepted') { fb.style.cssText='font-size:9px;color:var(--st-ok);padding:4px 8px;background:none;border:none;'; fb.textContent='✓ Znajomi'; }
+      if (fs==='accepted') { fb.style.cssText='font-size:9px;color:var(--st-ok);padding:4px 8px;background:none;border:none;'; window.ikonyWTekscie(fb, '✓ Znajomi'); }
       else if (fs==='pending_sent') { fb.style.cssText='font-size:9px;color:var(--st-akcent);background:none;border:none;'; fb.innerHTML=ikHtml('zegar')+' Wysłano'; }
       else { fb.style.cssText='background:rgba(var(--st-akcent-rgb),0.12);border:1px solid rgba(var(--st-akcent-rgb),0.35);color:var(--st-akcent);font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;'; fb.textContent='+ Znajomy'; fb.addEventListener('click',function(){quickAddFriend(a.id,fb);}); }
       var flb = document.createElement('button');
       flb.style.cssText='background:'+(isF?'transparent':'rgba(var(--st-info-rgb),0.1)')+';border:1px solid '+(isF?'var(--st-linia)':'rgba(var(--st-info-rgb),0.35)')+';color:'+(isF?'var(--st-tekst2)':'var(--st-info)')+';font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;';
-      flb.textContent = isF ? '✓ Obserwujesz' : '+ Obserwuj';
+      window.ikonyWTekscie(flb, isF ? '✓ Obserwujesz' : '+ Obserwuj');
       flb.addEventListener('click', function(){ quickFollow(a.id, flb, isF); });
       btns.appendChild(fb); btns.appendChild(flb);
     }
@@ -3150,7 +3150,7 @@ async function quickAccept(requesterId, btn) {
   var res = await sb.from('friendships').update({status:'accepted',updated_at:new Date().toISOString()})
     .eq('requester_id',requesterId).eq('addressee_id',_myId);
   if (res.error) { showToast('Błąd: ' + res.error.message); return; }
-  btn.outerHTML = '<span style="font-size:10px;color:var(--st-ok);">✓ Znajomi</span>';
+  btn.outerHTML = '<span style="font-size:10px;color:var(--st-ok);"><span class="ik ik-ok" aria-hidden="true"></span> Znajomi</span>';
   showToast('Jesteście znajomymi!');
   document.getElementById('ps-friends').textContent = parseInt(document.getElementById('ps-friends').textContent||0)+1;
 }
@@ -3162,7 +3162,7 @@ async function quickFollow(targetId, btn, isFollowing) {
     btn.textContent='+ Obserwuj'; btn.style.color='var(--st-info)'; btn.onclick=function(){quickFollow(targetId,btn,false);};
   } else {
     await sb.from('follows').insert({follower_id:_myId, following_id:targetId});
-    btn.textContent='✓ Obserwujesz'; btn.style.color='var(--st-tekst2)'; btn.onclick=function(){quickFollow(targetId,btn,true);};
+    window.ikonyWTekscie(btn, '✓ Obserwujesz'); btn.style.color='var(--st-tekst2)'; btn.onclick=function(){quickFollow(targetId,btn,true);};
   }
 }
 
@@ -3208,7 +3208,7 @@ function _okPokazPore(p) {
       box.dataset.gotowe = '1';
       box.innerHTML = S.SCENY[p].map(function (n) {
         return '<button type="button" class="okl-k" data-n="' + escAttr(n) + '" aria-pressed="false" aria-label="' + escAttr(n.replace(/-/g, ' ')) + '" onclick="wybierzOkladke(this.dataset.n)">'
-          + '<img src="' + escAttr(S.KAT + n + '-480.webp') + '" width="480" height="308" alt="" loading="lazy" decoding="async"><i class="okl-ok">✓</i></button>';
+          + '<img src="' + escAttr(S.KAT + n + '-480.webp') + '" width="480" height="308" alt="" loading="lazy" decoding="async"><i class="okl-ok"><span class="ik ik-ok" aria-hidden="true"></span></i></button>';
       }).join('');
     }
   });
@@ -3874,7 +3874,7 @@ async function openFollowersList(){
   var sh=document.createElement('div');sh.style.cssText='width:100%;max-width:480px;max-height:75vh;background:var(--st-karta);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;';
   var hd=document.createElement('div');hd.style.cssText='padding:14px 20px 10px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;';
   var title=document.createElement('div');title.style.cssText='font-family:Bebas Neue,sans-serif;font-size:18px;';title.textContent='Obserwujący';
-  var xb=document.createElement('button');xb.textContent='✕';xb.style.cssText='background:var(--st-karta3);border:none;color:var(--st-tekst2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};
+  var xb=document.createElement('button');window.ikonyWTekscie(xb, '✕');xb.style.cssText='background:var(--st-karta3);border:none;color:var(--st-tekst2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};
   hd.appendChild(title);hd.appendChild(xb);
   var li=document.createElement('div');li.style.cssText='overflow-y:auto;padding:8px 16px 24px;';
   var loading=document.createElement('div');loading.style.cssText='text-align:center;padding:24px;color:var(--st-tekst2);font-size:12px;';loading.textContent='Ładowanie...';li.appendChild(loading);
@@ -3915,7 +3915,7 @@ async function openTrainingsList(){
   var ov=document.createElement('div');ov.id='tr-ov';ov.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;';ov.onclick=function(e){if(e.target===ov)ov.remove();};
   var sh=document.createElement('div');sh.style.cssText='width:100%;max-width:480px;height:85vh;background:var(--st-karta);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;';
   var hd=document.createElement('div');hd.style.cssText='padding:14px 20px 10px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;';hd.innerHTML='<div style="font-family:Bebas Neue,sans-serif;font-size:20px;">Historia <span style="color:var(--st-akcent);">Treningów</span></div>';
-  var xb=document.createElement('button');xb.textContent='✕';xb.style.cssText='background:var(--st-karta3);border:none;color:var(--st-tekst2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};hd.appendChild(xb);
+  var xb=document.createElement('button');window.ikonyWTekscie(xb, '✕');xb.style.cssText='background:var(--st-karta3);border:none;color:var(--st-tekst2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;';xb.onclick=function(){ov.remove();};hd.appendChild(xb);
   var TYPES=['Wszystkie','Spokojny','Tempo','Interwały','Długi','Odpoczynek'];
   var fb=document.createElement('div');fb.className='no-scrollbar';fb.style.cssText='display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex-shrink:0;border-bottom:1px solid var(--st-linia);';
   fb.innerHTML=TYPES.map(function(t,i){return '<button data-type="'+(t==='Wszystkie'?'':t)+'" onclick="filterTr(this)" style="flex-shrink:0;background:'+(i===0?'rgba(var(--st-akcent-rgb),0.15)':'rgba(255,255,255,0.05)')+';border:1px solid '+(i===0?'rgba(var(--st-akcent-rgb),0.4)':'rgba(255,255,255,0.1)')+';color:'+(i===0?'var(--st-akcent)':'var(--st-tekst2)')+';border-radius:20px;padding:5px 12px;font-size:10px;cursor:pointer;white-space:nowrap;">'+t+'</button>';}).join('');

@@ -1017,7 +1017,7 @@ html { scroll-behavior: smooth; }
   <h1 class="kal-tytul">Plan</h1>
   <a href="o-nas.html" class="nav-logo" id="nav-logo-back">Biega<span>My</span></a>
   <div class="nav-links" style="display:flex;gap:4px;">
-    <a href="#" class="nav-link" id="back-link" onclick="goBack();return false;">← Powrót</a>
+    <a href="#" class="nav-link" id="back-link" onclick="goBack();return false;"><span class="ik ik-strzalka-lewo" aria-hidden="true"></span> Powrót</a>
     <a href="kalendarz.html" class="nav-link active" id="role-label">Kalendarz</a>
   </div>
   <div class="nav-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1046,7 +1046,7 @@ html { scroll-behavior: smooth; }
 <!-- TOOLBAR -->
 <div class="cal-toolbar">
   <div class="week-nav">
-    <button class="week-nav-btn" onclick="changeWeek(-1)">‹</button>
+    <button class="week-nav-btn" onclick="changeWeek(-1)"><span class="ik ik-lewo" aria-hidden="true"></span></button>
     <div class="week-label" id="week-label"></div>
     <script>/* blizna-483: etykieta bieżącego tygodnia (albo miesiąca) od pierwszej klatki, w formacie tego widoku, który zaraz ją przepisze (renderMobile, renderTiles, render);
        dzień z ?date= jak _initialDate. Błąd = pusta etykieta, nigdy zmyślona data. */
@@ -1061,7 +1061,7 @@ html { scroll-behavior: smooth; }
       else t = p.getDate() + ' ' + M[p.getMonth()] + ' — ' + k.getDate() + ' ' + M[k.getMonth()] + ' ' + k.getFullYear();
       document.getElementById('week-label').textContent = t;
     } catch (e) {} })();</script>
-    <button class="week-nav-btn" onclick="changeWeek(1)">›</button>
+    <button class="week-nav-btn" onclick="changeWeek(1)"><span class="ik ik-prawo" aria-hidden="true"></span></button>
   </div>
   <button class="today-btn" onclick="goToday()">Dziś</button>
   <div class="toolbar-spacer"></div>
@@ -1117,7 +1117,7 @@ html { scroll-behavior: smooth; }
   <div style="background:var(--st-karta);border:1px solid var(--st-linia);width:380px;max-width:92vw;max-height:88vh;overflow-y:auto;">
     <div style="padding:16px 20px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.03em;" id="goal-modal-title">Nowy cel startowy</div>
-      <button onclick="closeGoalModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;">✕</button>
+      <button onclick="closeGoalModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div style="padding:20px;">
       <div style="margin-bottom:12px;">
@@ -1210,7 +1210,7 @@ html { scroll-behavior: smooth; }
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="modal-title">Nowy trening</div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" onclick="closeModal()"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div class="modal-body">
       <div style="font-size:10px;color:var(--st-akcent);letter-spacing:0.15em;margin-bottom:8px;" id="modal-date-label"></div>
@@ -1368,7 +1368,7 @@ html { scroll-behavior: smooth; }
   <div class="wtpl-box">
     <div class="wtpl-hdr">
       <div class="wtpl-title"><span class="ik ik-tydzien" aria-hidden="true"></span> Szablon tygodnia</div>
-      <button onclick="closeWeekTemplateModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;line-height:1;">✕</button>
+      <button onclick="closeWeekTemplateModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;line-height:1;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div class="wtpl-body">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
@@ -1384,7 +1384,7 @@ html { scroll-behavior: smooth; }
       <div id="wtpl-days-list"></div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--st-linia);display:flex;gap:8px;">
         <button onclick="closeWeekTemplateModal()" style="flex:1;background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:4px;">Anuluj</button>
-        <button onclick="sendWeekTemplate()" id="wtpl-send-btn" style="flex:2;background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:4px;">Wyślij plan →</button>
+        <button onclick="sendWeekTemplate()" id="wtpl-send-btn" style="flex:2;background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:4px;">Wyślij plan <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       </div>
     </div>
   </div>
@@ -1395,7 +1395,7 @@ html { scroll-behavior: smooth; }
   <div style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;width:480px;max-width:94vw;max-height:85vh;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateY(10px);transition:transform 0.2s;" id="templates-modal-inner">
     <div style="padding:18px 20px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.03em;"><span class="ik ik-szablon" aria-hidden="true"></span> Szablony treningów</div>
-      <button onclick="closeTemplatesModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;">✕</button>
+      <button onclick="closeTemplatesModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <!-- v6.3: Tabs Treningi / Tygodnie -->
     <div style="display:flex;border-bottom:1px solid var(--st-linia);padding:0 20px;background:var(--st-karta);">
@@ -1439,7 +1439,7 @@ html { scroll-behavior: smooth; }
           <label style="display:block;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:4px;">Opis / instrukcje</label>
           <textarea id="tmpl-desc" placeholder="np. 10 km w tętnie 140-150. Pierwsze 2 km rozgrzewka..." style="width:100%;background:var(--st-tlo);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 10px;border-radius:6px;outline:none;resize:none;height:68px;line-height:1.5;box-sizing:border-box;"></textarea>
         </div>
-        <button onclick="saveTemplate()" style="width:100%;margin-top:10px;background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:10px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Zapisz szablon →</button>
+        <button onclick="saveTemplate()" style="width:100%;margin-top:10px;background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:10px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Zapisz szablon <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       </div>
       <!-- Lista szablonów -->
       <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:8px;">Zapisane szablony</div>
@@ -1454,7 +1454,7 @@ html { scroll-behavior: smooth; }
         <input id="wtmpl-name" type="text" placeholder="Nazwa (np. Tydzień bazowy 60km, Taper)" style="width:100%;background:var(--st-tlo);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border-radius:6px;outline:none;box-sizing:border-box;margin-bottom:8px;">
         <textarea id="wtmpl-desc" placeholder="Opis (opcjonalny)" style="width:100%;background:var(--st-tlo);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 10px;border-radius:6px;outline:none;resize:none;height:50px;line-height:1.5;box-sizing:border-box;margin-bottom:10px;"></textarea>
         <div id="wtmpl-preview" style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:10px;line-height:1.6;">Ładowanie podglądu tygodnia…</div>
-        <button onclick="saveWeekTemplate()" style="width:100%;background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:10px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Zapisz tydzień jako szablon →</button>
+        <button onclick="saveWeekTemplate()" style="width:100%;background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:10px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Zapisz tydzień jako szablon <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       </div>
       <!-- Lista zapisanych tygodniowych szablonów -->
       <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:8px;">Zapisane szablony tygodni</div>
@@ -1474,7 +1474,7 @@ html { scroll-behavior: smooth; }
     <input type="date" id="apply-week-date" style="width:100%;background:var(--st-tlo);border:1px solid var(--st-linia);color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:11px;padding:9px 12px;border-radius:6px;outline:none;box-sizing:border-box;margin-bottom:14px;">
     <div style="display:flex;gap:8px;">
       <button onclick="closeApplyWeekModal()" style="flex:1;background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:6px;">Anuluj</button>
-      <button onclick="confirmApplyWeekTemplate()" id="apply-week-btn" style="flex:2;background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:6px;">Zastosuj plan →</button>
+      <button onclick="confirmApplyWeekTemplate()" id="apply-week-btn" style="flex:2;background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:6px;">Zastosuj plan <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
   </div>
 </div>
@@ -1484,7 +1484,7 @@ html { scroll-behavior: smooth; }
   <div style="background:var(--st-karta);border:1px solid var(--st-linia);width:340px;max-width:92vw;">
     <div style="padding:14px 20px;border-bottom:1px solid var(--st-linia);display:flex;align-items:center;justify-content:space-between;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;">Kopiuj trening do zawodnika</div>
-      <button onclick="closeCopyModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;">✕</button>
+      <button onclick="closeCopyModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div style="padding:16px 20px;">
       <label style="display:block;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);margin-bottom:6px;font-family:'DM Sans',sans-serif;">Zawodnik</label>
@@ -1496,7 +1496,7 @@ html { scroll-behavior: smooth; }
     </div>
     <div style="padding:12px 20px;border-top:1px solid var(--st-linia);display:flex;justify-content:flex-end;gap:8px;">
       <button onclick="closeCopyModal()" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px 16px;cursor:pointer;">Anuluj</button>
-      <button onclick="copyTraining()" style="background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px 16px;cursor:pointer;">Kopiuj →</button>
+      <button onclick="copyTraining()" style="background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px 16px;cursor:pointer;">Kopiuj <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
   </div>
 </div>
@@ -1750,7 +1750,7 @@ function render() {
     const cards = ts.map((t,i) => {
       const tc = typeColors[t.type] || 'spokojny';
       const statusCls = t.status==='done'?'done':t.status==='missed'?'missed':'';
-      const statusLabel = t.status==='done'?'✓ Wykonany':t.status==='missed'?'✗ Nie wykonany':'';
+      const statusLabel = t.status==='done'?'<span class="ik ik-ok" aria-hidden="true"></span> Wykonany':t.status==='missed'?'<span class="ik ik-zamknij" aria-hidden="true"></span> Nie wykonany':'';
 
       // Jeśli trening wykonany — pokaż dane z logu zamiast planu
       const dayLog = _matchDayLogs(ts, (window._calLogs && window._calLogs[ds]) || []).byPlan.get(t._id) || null;
@@ -1772,11 +1772,11 @@ function render() {
         } else if (window.looksLikeStrength && window.looksLikeStrength(t.type, t.desc)) {
           const _pg = window.matchProgram ? window.matchProgram(t.desc) : null;
           const _url = 'zawodnik.html?tab=cwiczenia&cw=wzmacnianie' + (_pg ? '&prog=' + _pg : '');
-          cwBtn = `<button class="card-cw" onclick="event.stopPropagation();location.href='${_url}'" style="${_cwSt}"><span class="ik ik-cwiczenia" aria-hidden="true"></span> Ćwiczenia →</button>`;
+          cwBtn = `<button class="card-cw" onclick="event.stopPropagation();location.href='${_url}'" style="${_cwSt}"><span class="ik ik-cwiczenia" aria-hidden="true"></span> Ćwiczenia <span class="ik ik-strzalka" aria-hidden="true"></span></button>`;
         } else if (window.looksLikeBreath && window.looksLikeBreath(t.type, t.desc)) {
           const _br = window.matchBreath ? window.matchBreath(t.desc) : null;
           const _url = 'zawodnik.html?tab=cwiczenia' + (_br ? '&breath=' + _br : '');
-          cwBtn = `<button class="card-cw" onclick="event.stopPropagation();location.href='${_url}'" style="${_cwSt}"><span class="ik ik-oddech" aria-hidden="true"></span> Oddech →</button>`;
+          cwBtn = `<button class="card-cw" onclick="event.stopPropagation();location.href='${_url}'" style="${_cwSt}"><span class="ik ik-oddech" aria-hidden="true"></span> Oddech <span class="ik ik-strzalka" aria-hidden="true"></span></button>`;
         }
       }
 
@@ -1785,7 +1785,7 @@ function render() {
       const _obcyPlan = _urlRole !== 'coach' && !!t._coachId && !!window.BM_PLAN;
       const _delBtn = _obcyPlan
         ? (t.status === 'planned' ? '<button class="card-delete card-odpusc" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Nie zrobię tego treningu">Nie zrobię</button>' : '')
-        : '<button class="card-delete" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Usuń trening">✕</button>';
+        : '<button class="card-delete" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Usuń trening"><span class="ik ik-zamknij" aria-hidden="true"></span></button>';
       return `<div class="training-card ${statusCls} ${t.type==='Odpoczynek'?'rest-card':''}"
                    draggable="true"
                    ondragstart="dragStart(event,'${ds}',${i})"
@@ -1801,7 +1801,7 @@ function render() {
         ${t.desc?`<div class="card-desc">${escapeHtml(t.desc)}</div>`:''}
         ${cwBtn}
         ${statusLabel?`<div class="card-status ${t.status}">${statusLabel}</div>`:''}
-        ${t.status!=='done'&&t.type!=='Odpoczynek'?`<button class="card-approve" onclick="approveTraining(event,'${ds}',${i},${JSON.stringify(t._id||null)})">✓ Zatwierdź</button>`:''}
+        ${t.status!=='done'&&t.type!=='Odpoczynek'?`<button class="card-approve" onclick="approveTraining(event,'${ds}',${i},${JSON.stringify(t._id||null)})"><span class="ik ik-ok" aria-hidden="true"></span> Zatwierdź</button>`:''}
         ${/* ⚠️ „Nie zrobiłem" JEDNYM TAPNIĘCIEM, bez modala i bez pytania „dlaczego".
               Do 21.08.2026 jedyną drogą do statusu `missed` był edytor treningu —
               pięć kroków stąd, w formularzu pisanym dla trenera („instrukcje dla
@@ -1811,7 +1811,7 @@ function render() {
               się jeszcze nie zrobić. */''}
         ${t._id && t.status!=='done' && t.type!=='Odpoczynek' && _mozeNieZrobil(ds)
           ? `<button class="card-approve" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);"
-               onclick="oznaczNieZrobioneKal(event,${JSON.stringify(t._id)})">${t.status==='missed'?'Nie zrobione ✓ · cofnij':'Nie zrobiłem'}</button>`
+               onclick="oznaczNieZrobioneKal(event,${JSON.stringify(t._id)})">${t.status==='missed'?'Nie zrobione <span class="ik ik-ok" aria-hidden="true"></span> · cofnij':'Nie zrobiłem'}</button>`
           : ''}
       </div>`;
     }).join('');
@@ -1841,7 +1841,7 @@ function render() {
         </div>
         ${dist ? `<div class="card-main">${dist} km</div>` : '<div class="card-main" style="font-size:16px;color:var(--st-tekst2);">—</div>'}
         ${(pace || hr || dur) ? `<div class="card-pace">${pace?escapeHtml(pace)+'/km':''} ${hr?'· '+'<span class="ik ik-serce-pelne" aria-hidden="true"></span>'+' '+escapeHtml(hr):''} ${dur?'· '+escapeHtml(dur)+' min':''}</div>` : ''}
-        <div class="card-status done" style="background:rgba(var(--st-ok-rgb),0.15);color:rgba(var(--st-ok-rgb),1);font-size:9px;padding:2px 6px;border-radius:3px;margin-top:4px;display:inline-block;">✓ Wykonany (bez planu)</div>
+        <div class="card-status done" style="background:rgba(var(--st-ok-rgb),0.15);color:rgba(var(--st-ok-rgb),1);font-size:9px;padding:2px 6px;border-radius:3px;margin-top:4px;display:inline-block;"><span class="ik ik-ok" aria-hidden="true"></span> Wykonany (bez planu)</div>
       </div>`;
     }).join('');
     
@@ -2237,9 +2237,9 @@ function _seCard(st,arr,i,child){
   _seDnd(c,arr,i);
   const top=_seEl('div','se-top');const gr=_seGrip(arr,i);
   const ks=_seEl('select','se-kind');_SE_KINDS.forEach(([v,l])=>{const o=_seEl('option',null,l);o.value=v;ks.appendChild(o)});ks.value=st.kind;ks.onchange=()=>{st.kind=ks.value;_sePrev()};
-  const up=_seEl('button','se-ico','↑');up.type='button';up.onclick=()=>{if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];_seRender()}};
-  const dn=_seEl('button','se-ico','↓');dn.type='button';dn.onclick=()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];_seRender()}};
-  const rm=_seEl('button','se-ico del','✕');rm.type='button';rm.onclick=()=>{arr.splice(i,1);_seRender()};
+  const up=_seEl('button','se-ico');up.innerHTML='<span class="ik ik-strzalka-gora" aria-hidden="true"></span>';up.type='button';up.onclick=()=>{if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];_seRender()}};
+  const dn=_seEl('button','se-ico');dn.innerHTML='<span class="ik ik-strzalka-dol" aria-hidden="true"></span>';dn.type='button';dn.onclick=()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];_seRender()}};
+  const rm=_seEl('button','se-ico del');rm.innerHTML='<span class="ik ik-zamknij" aria-hidden="true"></span>';rm.type='button';rm.onclick=()=>{arr.splice(i,1);_seRender()};
   top.append(gr,ks,up,dn,rm);c.appendChild(top);
   const r1=_seEl('div','se-row');r1.append(_seEl('div','se-rl','Ile'),_seDur(st));c.appendChild(r1);
   const r2=_seEl('div','se-row');r2.append(_seEl('div','se-rl','Cel'),_seTgt(st));c.appendChild(r2);
@@ -2252,9 +2252,9 @@ function _seRep(rp,arr,i){
   const top=_seEl('div','se-reptop');const x=_seEl('div','se-repx');
   const ci=_seEl('input');ci.type='number';ci.min=2;ci.max=30;ci.value=rp.count;ci.oninput=()=>{rp.count=Math.max(1,parseInt(ci.value)||1);_sePrev()};
   x.append(ci,_seEl('strong','× powtórz'));
-  const up=_seEl('button','se-ico','↑');up.type='button';up.onclick=()=>{if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];_seRender()}};
-  const dn=_seEl('button','se-ico','↓');dn.type='button';dn.onclick=()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];_seRender()}};
-  const rm=_seEl('button','se-ico del','✕');rm.type='button';rm.onclick=()=>{arr.splice(i,1);_seRender()};
+  const up=_seEl('button','se-ico');up.innerHTML='<span class="ik ik-strzalka-gora" aria-hidden="true"></span>';up.type='button';up.onclick=()=>{if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];_seRender()}};
+  const dn=_seEl('button','se-ico');dn.innerHTML='<span class="ik ik-strzalka-dol" aria-hidden="true"></span>';dn.type='button';dn.onclick=()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];_seRender()}};
+  const rm=_seEl('button','se-ico del');rm.innerHTML='<span class="ik ik-zamknij" aria-hidden="true"></span>';rm.type='button';rm.onclick=()=>{arr.splice(i,1);_seRender()};
   top.append(x,_seGrip(arr,i),up,dn,rm);c.appendChild(top);
   (rp.steps||[]).forEach((cs,j)=>c.appendChild(_seCard(cs,rp.steps,j,true)));
   const add=_seEl('button','se-add sub','+ krok w bloku');add.type='button';add.onclick=()=>{rp.steps.push({kind:'run',duration:_seDefDur('distance'),target:_seDefTgt('pace'),note:''});_seRender()};
@@ -2973,7 +2973,7 @@ async function deleteLogForDay(ds) {
 // ── NOTIF ─────────────────────────────────────────────────────────────────────
 function notify(msg) {
   const el = document.getElementById('notif');
-  el.textContent = msg;
+  window.ikonyWTekscie(el, msg);
   el.classList.add('show');
   setTimeout(()=>el.classList.remove('show'),2800);
 }
@@ -4224,7 +4224,7 @@ function openMoveScreenModal(logId, url, currentDs) {
       </select>
       <div style="display:flex;gap:8px;">
         <button onclick="document.getElementById('move-screen-modal').remove()" style="flex:1;background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:8px;padding:11px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;">Anuluj</button>
-        <button data-url="${escapeHtml(url)}" onclick="executeMoveScreen('${logId}',this.dataset.url,'${currentDs}')" style="flex:2;background:var(--st-akcent);color:#fff;border:none;border-radius:8px;padding:11px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;">Przenieś →</button>
+        <button data-url="${escapeHtml(url)}" onclick="executeMoveScreen('${logId}',this.dataset.url,'${currentDs}')" style="flex:2;background:var(--st-akcent);color:#fff;border:none;border-radius:8px;padding:11px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;">Przenieś <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       </div>
     </div>`;
   modal.onclick = e => { if (e.target === modal) modal.remove(); };
@@ -4300,7 +4300,7 @@ async function executeMoveScreen(logId, url, currentDs) {
     }
   } catch(e) {
     notify('Błąd: ' + e.message);
-    if (btn) { btn.textContent = 'Przenieś →'; btn.disabled = false; }
+    if (btn) { window.ikonyWTekscie(btn, 'Przenieś →'); btn.disabled = false; }
   }
 }
 
@@ -4596,7 +4596,7 @@ function _mCheckDisc(){
   var size=40, r=18;
   return '<div class="mday-disc">'
     +'<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="rgba(52,209,127,.16)"/></svg>'
-    +'<span class="ok">✓</span>'
+    +'<span class="ok"><span class="ik ik-ok" aria-hidden="true"></span></span>'
     +'</div>';
 }
 // PLASTER 1b: guard podwójnego „/km" (dokłada tylko gdy pole go NIE zawiera)
@@ -4695,7 +4695,7 @@ function _kalBWiersz(ds, i, today, ilu) {
   else if (raceGoal && raceGoal.name) { tyt = raceGoal.name; det = 'start'; ile = main ? main.dist : 0; }
   else if (st.state === 'done') {
     var m = _matchDayLogs(items, dayLogs), zr = 0; items.forEach(function (t) { var lg = m.byPlan.get(t._id); if (lg) zr += parseFloat(lg.distance_km) || 0; });
-    tyt = main.type || 'Trening'; czysty = 'zrobione' + (main.dist > 0 ? ' · plan ' + B.km(main.dist) + ' km' : ''); det = '<span class="kal-ok">✓</span> ' + escapeHtml(czysty); ile = zr || main.dist;
+    tyt = main.type || 'Trening'; czysty = 'zrobione' + (main.dist > 0 ? ' · plan ' + B.km(main.dist) + ' km' : ''); det = '<span class="kal-ok"><span class="ik ik-ok" aria-hidden="true"></span></span> ' + escapeHtml(czysty); ile = zr || main.dist;
   } else if (st.state === 'ghost') {
     tyt = main.type || 'Trening'; czysty = (isToday ? 'dziś · ' : ds < today ? 'niezrobione · ' : '') + _kalBZrodlo(main) + (main.pace ? ' · ' + _mPace(main.pace) : ''); ile = main.dist;
   } else if (st.state === 'rest') { tyt = 'Odpoczynek'; czysty = _kalBZrodlo(main); }
@@ -5038,7 +5038,7 @@ async function renderTemplatesList() {
   const list = await getTemplates();
 
   if (list.length === 0) {
-    wrap.innerHTML = PUSTKA.dekoruj('cele', '<div style="text-align:center;color:var(--st-tekst2);padding:20px;font-size:11px;font-family:DM Sans,sans-serif;">Brak zapisanych szablonów. Stwórz pierwszy powyżej ↑</div>');
+    wrap.innerHTML = PUSTKA.dekoruj('cele', '<div style="text-align:center;color:var(--st-tekst2);padding:20px;font-size:11px;font-family:DM Sans,sans-serif;">Brak zapisanych szablonów. Stwórz pierwszy powyżej <span class="ik ik-strzalka-gora" aria-hidden="true"></span></div>');
     return;
   }
 
@@ -5061,7 +5061,7 @@ async function renderTemplatesList() {
         ${t.desc ? `<div style="font-size:10px;color:rgba(240,237,232,0.5);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.desc)}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-        <button onclick="applyTemplate('${t.id}')" style="background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;">Użyj →</button>
+        <button onclick="applyTemplate('${t.id}')" style="background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;">Użyj <span class="ik ik-strzalka" aria-hidden="true"></span></button>
         <button onclick="deleteTemplate('${t.id}')" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:6px;padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:9px;cursor:pointer;">Usuń</button>
       </div>
     </div>`;
@@ -5142,7 +5142,7 @@ async function refreshCurrentWeekPreview() {
     return `${dayNames[d.getDay()]} ${esc(t.type)}${t.distance_km ? ' ' + t.distance_km + 'km' : ''}`;
   }).join(' · ');
 
-  preview.innerHTML = `<span class="ik ik-kalendarz" aria-hidden="true"></span> ${weekStartStr} → ${weekEndStr}<br>${summary}<br><strong style="color:var(--st-akcent);">Łącznie ${totalKm.toFixed(1)} km, ${data.length} treningów</strong>`;
+  preview.innerHTML = `<span class="ik ik-kalendarz" aria-hidden="true"></span> ${weekStartStr} <span class="ik ik-strzalka" aria-hidden="true"></span> ${weekEndStr}<br>${summary}<br><strong style="color:var(--st-akcent);">Łącznie ${totalKm.toFixed(1)} km, ${data.length} treningów</strong>`;
 }
 
 async function getWeekTemplates() {
@@ -5260,7 +5260,7 @@ async function renderWeekTemplatesList() {
   const list = await getWeekTemplates();
 
   if (list.length === 0) {
-    wrap.innerHTML = PUSTKA.dekoruj('cele', '<div style="text-align:center;color:var(--st-tekst2);padding:20px;font-size:11px;font-family:DM Sans,sans-serif;">Brak zapisanych tygodni. Stwórz pierwszy powyżej ↑</div>');
+    wrap.innerHTML = PUSTKA.dekoruj('cele', '<div style="text-align:center;color:var(--st-tekst2);padding:20px;font-size:11px;font-family:DM Sans,sans-serif;">Brak zapisanych tygodni. Stwórz pierwszy powyżej <span class="ik ik-strzalka-gora" aria-hidden="true"></span></div>');
     return;
   }
 
@@ -5280,7 +5280,7 @@ async function renderWeekTemplatesList() {
         ${t.description ? `<div style="font-size:10px;color:rgba(240,237,232,0.5);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.description)}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-        <button onclick="openApplyWeekTemplate('${t.id}')" style="background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;">Użyj →</button>
+        <button onclick="openApplyWeekTemplate('${t.id}')" style="background:var(--st-akcent);color:var(--st-tekst);border:none;border-radius:6px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;">Użyj <span class="ik ik-strzalka" aria-hidden="true"></span></button>
         <button onclick="deleteWeekTemplate('${t.id}')" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:6px;padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:9px;cursor:pointer;">Usuń</button>
       </div>
     </div>`;
@@ -5350,14 +5350,14 @@ async function confirmApplyWeekTemplate() {
     .order('day_of_week');
 
   if (wErr || !workouts || workouts.length === 0) {
-    btn.textContent = 'Zastosuj plan →';
+    window.ikonyWTekscie(btn, 'Zastosuj plan →');
     btn.disabled = false;
     notify('Błąd: ' + (wErr ? wErr.message : 'brak treningów w szablonie'));
     return;
   }
 
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { btn.textContent = 'Zastosuj plan →'; btn.disabled = false; return; }
+  if (!session) { window.ikonyWTekscie(btn, 'Zastosuj plan →'); btn.disabled = false; return; }
 
   const [yyyy, mm, dd] = dateStr.split('-').map(Number);
   const weekStart = new Date(yyyy, mm-1, dd);
@@ -5407,7 +5407,7 @@ async function confirmApplyWeekTemplate() {
       .eq('id', _appliedWeekTemplateId);
   }
 
-  btn.textContent = 'Zastosuj plan →';
+  window.ikonyWTekscie(btn, 'Zastosuj plan →');
   btn.disabled = false;
 
   if (errors > 0) {
@@ -5522,7 +5522,7 @@ async function sendWeekTemplate() {
   btn.textContent = 'Wysyłam...'; btn.disabled = true;
 
   const {data:{session}} = await sb.auth.getSession();
-  if (!session) { btn.textContent = 'Wyślij plan →'; btn.disabled = false; return; }
+  if (!session) { window.ikonyWTekscie(btn, 'Wyślij plan →'); btn.disabled = false; return; }
 
   const [yyyy, mm, dd] = weekDateStr.split('-').map(Number);
   const weekStart = new Date(yyyy, mm-1, dd);
@@ -5557,7 +5557,7 @@ async function sendWeekTemplate() {
     if (error) errors++; else sent++;
   }
 
-  btn.textContent = 'Wyślij plan →'; btn.disabled = false;
+  window.ikonyWTekscie(btn, 'Wyślij plan →'); btn.disabled = false;
 
   if (errors > 0) {
     notify('Wysłano ' + sent + ', błędy: ' + errors);
@@ -6385,7 +6385,7 @@ document.addEventListener('keydown', e => {
         <div class="modal-title" id="meals-modal-title">Posiłki dnia</div>
         <div id="meals-modal-sub" style="font-size:11px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;letter-spacing:0.06em;margin-top:4px;">—</div>
       </div>
-      <button class="modal-close" onclick="closeMealsModal()">✕</button>
+      <button class="modal-close" onclick="closeMealsModal()"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div class="modal-body">
       <!-- Suma kcal hero -->
@@ -6422,7 +6422,7 @@ document.addEventListener('keydown', e => {
   <div class="modal" style="width:440px;">
     <div class="modal-header">
       <div class="modal-title"><img data-ic="icon-nut-edit.webp" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px;" alt="">Edytuj posiłek</div>
-      <button class="modal-close" onclick="closeMealEdit()">✕</button>
+      <button class="modal-close" onclick="closeMealEdit()"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div class="modal-body">
       <div class="field" style="margin-bottom:12px;">
@@ -6522,7 +6522,7 @@ document.addEventListener('keydown', e => {
     <img id="ds-hero-bg" alt="" width="714" height="458" sizes="100vw" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;transition:opacity 0.4s;">
     <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 50%,rgba(0,0,0,0.82) 100%);"></div>
     <!-- Powrót -->
-    <button onclick="_closeDayScreen()" style="position:absolute;top:max(env(safe-area-inset-top,0px),14px);left:14px;z-index:3;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.18);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;line-height:1;">‹</button>
+    <button onclick="_closeDayScreen()" style="position:absolute;top:max(env(safe-area-inset-top,0px),14px);left:14px;z-index:3;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.18);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;line-height:1;"><span class="ik ik-lewo" aria-hidden="true"></span></button>
     <!-- Data -->
     <div id="ds-date" style="position:absolute;top:max(env(safe-area-inset-top,0px),14px);right:14px;z-index:3;font-family:'DM Sans',sans-serif;font-size:10px;color:rgba(255,255,255,0.75);letter-spacing:0.12em;text-transform:uppercase;background:rgba(0,0,0,0.5);padding:5px 11px;border-radius:10px;backdrop-filter:blur(6px);"></div>
     <!-- KM na hero -->
@@ -6606,14 +6606,14 @@ document.addEventListener('keydown', e => {
 <!-- Fullscreen photo modal -->
 <div id="ds-photo-modal" onclick="_closeDsPhoto()" style="display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.95);align-items:center;justify-content:center;cursor:zoom-out;">
   <img id="ds-photo-img" src="" style="max-width:100%;max-height:100%;object-fit:contain;" onclick="event.stopPropagation()">
-  <button onclick="_closeDsPhoto()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;">✕</button>
+  <button onclick="_closeDsPhoto()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════ PRS ══ -->
 <div id="prs-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;touch-action:none;transition:opacity 0.3s ease;background:#000;">
   <canvas id="prs-confetti" style="position:absolute;inset:0;pointer-events:none;z-index:6;"></canvas>
   <div id="prs-bars" style="position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:4px;padding:14px 14px 0;z-index:5;"></div>
-  <button onclick="PRSclose()" style="position:absolute;top:calc(env(safe-area-inset-top,0px)+14px);right:16px;z-index:7;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+  <button onclick="PRSclose()" style="position:absolute;top:calc(env(safe-area-inset-top,0px)+14px);right:16px;z-index:7;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
   <div id="prs-slides-container" style="position:absolute;inset:0;z-index:1;"></div>
 </div>
 <style>
@@ -6731,7 +6731,7 @@ async function doCopyWeek() {
     <div style="width:36px;height:4px;background:var(--st-linia);border-radius:2px;margin:12px auto 0;"></div>
     <div style="padding:16px 20px 8px;display:flex;align-items:center;justify-content:space-between;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;" id="log-modal-title">Log treningu</div>
-      <button onclick="closeLogModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;">✕</button>
+      <button onclick="closeLogModal()" style="background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:18px;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div style="padding:0 20px calc(env(safe-area-inset-bottom,0px) + 100px);">
       <!-- Upload screena — NA GÓRZE, główny element -->
@@ -6815,7 +6815,7 @@ async function doCopyWeek() {
             <button class="feel-log-btn" data-feel="bad" onclick="selectFeel(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--st-blad)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg><div style="font-size:9px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;letter-spacing:0.05em;">Ciężko</div></button>
           </div>
         </div>
-        <div style="position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--st-karta);z-index:5;"><button onclick="saveLog()" style="width:100%;background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:14px;cursor:pointer;border-radius:8px;">Zapisz log →</button></div>
+        <div style="position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--st-karta);z-index:5;"><button onclick="saveLog()" style="width:100%;background:var(--st-akcent);color:var(--st-tekst);border:none;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:14px;cursor:pointer;border-radius:8px;">Zapisz log <span class="ik ik-strzalka" aria-hidden="true"></span></button></div>
       </div>
     </div>
   </div>
@@ -6826,7 +6826,7 @@ async function doCopyWeek() {
   <div style="background:var(--st-karta,#13111f);border:1px solid var(--st-linia,rgba(255,255,255,0.1));width:340px;max-width:92vw;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.5);">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.05em;">Kopiuj tydzień</div>
-      <button onclick="closeCopyWeekModal()" style="background:none;border:none;color:var(--st-tekst2,#888);cursor:pointer;font-size:20px;line-height:1;">✕</button>
+      <button onclick="closeCopyWeekModal()" style="background:none;border:none;color:var(--st-tekst2,#888);cursor:pointer;font-size:20px;line-height:1;"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
     </div>
     <div style="font-size:10px;color:var(--st-tekst2,#888);font-family:'DM Sans',sans-serif;letter-spacing:0.1em;margin-bottom:4px;">TYDZIEŃ ŹRÓDŁOWY</div>
     <div id="cw-source-label" style="font-size:14px;font-weight:600;color:var(--st-akcent,var(--st-akcent));margin-bottom:14px;font-family:'Bebas Neue',sans-serif;"></div>
@@ -6837,7 +6837,7 @@ async function doCopyWeek() {
     <input type="date" id="cw-date" style="width:100%;background:var(--st-tlo,#07050c);border:1px solid var(--st-linia,rgba(255,255,255,0.1));color:var(--st-tekst,var(--st-tekst));font-family:'DM Sans',sans-serif;font-size:12px;padding:10px;border-radius:8px;margin-bottom:18px;">
     <div style="display:flex;gap:10px;">
       <button onclick="closeCopyWeekModal()" style="flex:1;background:transparent;color:var(--st-tekst2,#888);border:1px solid var(--st-linia,rgba(255,255,255,0.1));font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;border-radius:8px;cursor:pointer;">Anuluj</button>
-      <button onclick="doCopyWeek()" style="flex:2;background:var(--st-akcent,var(--st-akcent));color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;border-radius:8px;cursor:pointer;">Kopiuj →</button>
+      <button onclick="doCopyWeek()" style="flex:2;background:var(--st-akcent,var(--st-akcent));color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:10px;border-radius:8px;cursor:pointer;">Kopiuj <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
   </div>
 </div>
