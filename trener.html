@@ -82,8 +82,8 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
 .panel-name{font-family:'Bebas Neue',sans-serif;font-size:22px;}
 .panel-meta{font-size:11px;color:var(--st-tekst2);margin-top:1px;}
 .panel-close{margin-left:auto;background:none;border:none;color:var(--st-tekst2);cursor:pointer;font-size:20px;}
-.panel-tabs{display:grid;grid-template-columns:repeat(6, 1fr);border-bottom:1px solid var(--st-linia);}
-.ptab{padding:10px 4px;text-align:center;font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.panel-tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--st-linia);}
+.ptab{flex:1 1 auto;padding:10px 8px;text-align:center;font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;min-width:0;}
 .ptab.on{color:var(--st-tekst);border-bottom-color:var(--st-akcent);}
 /* ━━━━━━ Auto-toggle (premium switch) ━━━━━━ */
 .panel-body{padding:16px 18px;}
