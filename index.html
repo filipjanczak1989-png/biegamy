@@ -119,6 +119,7 @@
 <script src="js/potwierdzenie-maila.js"></script>
 <script src="js/akcja.mjs"></script>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 /* ══ BIEGAMY LOGIN — PREMIUM UI v3 ═══════════════════════════════════ */
@@ -130,16 +131,16 @@
   --tile-shadow:0 16px 56px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.07) inset;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+html,body{height:100%;background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;}
 
 /* ── FULL SCREEN BG WITH RUNNERS ─────────────────────────────────────── */
 body{
   display:flex;align-items:center;justify-content:center;
   min-height:100vh;padding:24px 20px;
   background-image:
-    radial-gradient(ellipse 140% 60% at 50% -10%, rgba(var(--accent-rgb),0.22) 0%, transparent 58%),
-    radial-gradient(ellipse 70% 50% at 95% 70%, rgba(78,140,214,0.10) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 40% at 5% 80%, rgba(61,184,112,0.09) 0%, transparent 55%);
+    radial-gradient(ellipse 140% 60% at 50% -10%, rgba(var(--st-akcent-rgb),0.22) 0%, transparent 58%),
+    radial-gradient(ellipse 70% 50% at 95% 70%, rgba(var(--st-info-rgb), 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 5% 80%, rgba(var(--st-ok-rgb), 0.09) 0%, transparent 55%);
   position:relative;overflow:hidden;
 }
 
@@ -188,11 +189,11 @@ body::after{
   font-family:'Bebas Neue',sans-serif;font-size:52px;
   letter-spacing:0.05em;line-height:1;
   /* gradient text */
-  background:linear-gradient(145deg,var(--fg) 30%,rgba(240,237,232,0.6) 100%);
+  background:linear-gradient(145deg,var(--st-tekst) 30%,rgba(240,237,232,0.6) 100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 }
 .logo-text span{
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 }
 .logo-sub{
@@ -212,8 +213,8 @@ body::after{
 /* top accent line */
 .card::before{
   content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,transparent 0%,rgba(var(--accent-rgb),0.7) 35%,rgba(78,140,214,0.4) 70%,transparent 100%);
-  box-shadow:0 0 24px rgba(var(--accent-rgb),0.5);
+  background:linear-gradient(90deg,transparent 0%,rgba(var(--st-akcent-rgb),0.7) 35%,rgba(var(--st-info-rgb), 0.4) 70%,transparent 100%);
+  box-shadow:0 0 24px rgba(var(--st-akcent-rgb),0.5);
 }
 /* noise texture */
 .card::after{
@@ -241,9 +242,9 @@ body::after{
   transition:all 0.18s;-webkit-tap-highlight-color:transparent;
 }
 .tab.active{
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  background:linear-gradient(135deg,var(--st-akcent),var(--st-akcent2));
   color:#fff;
-  box-shadow:0 2px 12px rgba(var(--accent-rgb),0.35),0 1px 0 rgba(255,255,255,0.1) inset;
+  box-shadow:0 2px 12px rgba(var(--st-akcent-rgb),0.35),0 1px 0 rgba(255,255,255,0.1) inset;
 }
 
 /* ── FORM FIELDS ────────────────────────────────────────────────────── */
@@ -256,14 +257,14 @@ body::after{
   width:100%;
   background:rgba(255,255,255,0.04);
   border:1px solid rgba(255,255,255,0.09);
-  color:var(--fg);font-family:'DM Sans',sans-serif;font-size:15px;
+  color:var(--st-tekst);font-family:'DM Sans',sans-serif;font-size:15px;
   padding:13px 16px;border-radius:14px;outline:none;
   transition:border-color 0.2s,box-shadow 0.2s;
   -webkit-appearance:none;
 }
 .field input:focus{
-  border-color:rgba(var(--accent-rgb),0.5);
-  box-shadow:0 0 0 3px rgba(var(--accent-rgb),0.1),0 0 20px rgba(var(--accent-rgb),0.06);
+  border-color:rgba(var(--st-akcent-rgb),0.5);
+  box-shadow:0 0 0 3px rgba(var(--st-akcent-rgb),0.1),0 0 20px rgba(var(--st-akcent-rgb),0.06);
 }
 .field input::placeholder{color:var(--muted);}
 
@@ -278,36 +279,36 @@ body::after{
 }
 .role-btn:active{transform:scale(0.97);}
 .role-btn.sel{
-  border-color:rgba(var(--accent-rgb),0.45);
-  background:rgba(var(--accent-rgb),0.09);
-  box-shadow:0 0 18px rgba(var(--accent-rgb),0.1),0 4px 16px rgba(0,0,0,0.3);
+  border-color:rgba(var(--st-akcent-rgb),0.45);
+  background:rgba(var(--st-akcent-rgb),0.09);
+  box-shadow:0 0 18px rgba(var(--st-akcent-rgb),0.1),0 4px 16px rgba(0,0,0,0.3);
 }
 .role-btn.sel::before{display:none;}
 .role-icon{
   font-size:24px;margin-bottom:6px;color:var(--muted);
   display:flex;align-items:center;justify-content:center;
 }
-.role-btn.sel .role-icon{color:var(--accent);}
+.role-btn.sel .role-icon{color:var(--st-akcent);}
 .role-label{
   font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
   font-family:'DM Mono',monospace;color:var(--muted);
 }
-.role-btn.sel .role-label{color:var(--accent);}
+.role-btn.sel .role-label{color:var(--st-akcent);}
 
 /* ── BUTTON ─────────────────────────────────────────────────────────── */
 .btn{
   width:100%;
-  background:linear-gradient(135deg,#d44c18,var(--accent),var(--accent2));
+  background:linear-gradient(135deg,#d44c18,var(--st-akcent),var(--st-akcent2));
   color:#fff;border:none;border-radius:14px;
   padding:15px;font-family:'DM Mono',monospace;
   font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
   cursor:pointer;transition:all 0.18s;
   display:flex;align-items:center;justify-content:center;gap:8px;
   margin-top:8px;
-  box-shadow:0 4px 24px rgba(var(--accent-rgb),0.4),0 1px 0 rgba(255,255,255,0.1) inset;
+  box-shadow:0 4px 24px rgba(var(--st-akcent-rgb),0.4),0 1px 0 rgba(255,255,255,0.1) inset;
   -webkit-tap-highlight-color:transparent;
 }
-.btn:hover{box-shadow:0 6px 32px rgba(var(--accent-rgb),0.55);}
+.btn:hover{box-shadow:0 6px 32px rgba(var(--st-akcent-rgb),0.55);}
 .btn:active{transform:scale(0.98);}
 .btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:none;}
 
@@ -315,15 +316,15 @@ body::after{
 /* ── SESSION BANNER ─────────────────────────────────────────────────── */
 #session-banner{
   display:none;
-  background:rgba(61,184,112,0.08);
-  border:1px solid rgba(61,184,112,0.25);
+  background:rgba(var(--st-ok-rgb), 0.08);
+  border:1px solid rgba(var(--st-ok-rgb), 0.25);
   border-radius:16px;padding:14px 16px;margin-bottom:18px;
 }
 
 /* ── ALERT ──────────────────────────────────────────────────────────── */
 .alert{border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px;display:none;line-height:1.5;}
-.alert.error{background:rgba(224,80,80,0.1);border:1px solid rgba(224,80,80,0.28);color:#f08080;}
-.alert.success{background:rgba(61,184,112,0.1);border:1px solid rgba(61,184,112,0.28);color:var(--green);}
+.alert.error{background:rgba(var(--st-blad-rgb), 0.1);border:1px solid rgba(var(--st-blad-rgb), 0.28);color:#f08080;}
+.alert.success{background:rgba(var(--st-ok-rgb), 0.1);border:1px solid rgba(var(--st-ok-rgb), 0.28);color:var(--st-ok);}
 .alert.show{display:block;}
 
 /* ── SPINNER ────────────────────────────────────────────────────────── */
@@ -333,18 +334,18 @@ body::after{
 /* ── FORGOT ─────────────────────────────────────────────────────────── */
 .forgot{text-align:right;margin-top:6px;}
 .forgot a{font-size:11px;color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;letter-spacing:0.08em;transition:color 0.15s;}
-.forgot a:hover{color:var(--accent);}
+.forgot a:hover{color:var(--st-akcent);}
 .pass-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;}
-.pass-toggle:hover{color:var(--accent);}
+.pass-toggle:hover{color:var(--st-akcent);}
 
 /* ── SUCCESS STATE ──────────────────────────────────────────────────── */
 .success-state{text-align:center;padding:24px 0;display:none;}
 .success-icon{margin-bottom:16px;display:flex;align-items:center;justify-content:center;}
-.success-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--green);margin-bottom:8px;letter-spacing:0.04em;}
-.success-msg{font-size:13px;color:var(--fg2);line-height:1.65;}
+.success-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--st-ok);margin-bottom:8px;letter-spacing:0.04em;}
+.success-msg{font-size:13px;color:var(--st-tekst2);line-height:1.65;}
 .success-redirect{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:14px;letter-spacing:0.08em;}
 .sk-wysylka{margin-top:18px;}
-.sk-info{margin-top:10px;font-size:13px;line-height:1.5;color:var(--fg2);min-height:18px;}
+.sk-info{margin-top:10px;font-size:13px;line-height:1.5;color:var(--st-tekst2);min-height:18px;}
 .sk-info.err{color:#ff9a9a;}
 #login-ponownie{margin-top:10px;}
 .btn:disabled{opacity:0.6;cursor:default;}
@@ -417,7 +418,7 @@ body.show-hero .container { display: none; }
   color: #fff;
   text-shadow: 0 2px 12px rgba(0,0,0,0.6);
 }
-.hero-logo-overlay .logo-text span { color: var(--accent); }
+.hero-logo-overlay .logo-text span { color: var(--st-akcent); }
 .hero-logo-overlay .logo-sub {
   font-family: 'DM Mono', monospace;
   font-size: 9px;
@@ -437,10 +438,10 @@ body.show-hero .container { display: none; }
   font-size: 32px;
   line-height: 1.1;
   letter-spacing: 0.02em;
-  color: var(--fg);
+  color: var(--st-tekst);
   margin-bottom: 8px;
 }
-.hero-quote .accent { color: var(--accent); }
+.hero-quote .accent { color: var(--st-akcent); }
 .hero-quote .line2 { display: block; margin-top: 4px; }
 .hero-tagline {
   font-family: 'DM Mono', monospace;
@@ -460,13 +461,13 @@ body.show-hero .container { display: none; }
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.12em;
-  color: var(--fg2);
+  color: var(--st-tekst2);
   margin: 0 0 14px;
 }
 .hero-cta {
   display: block;
   width: 100%;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  background: linear-gradient(135deg, var(--st-akcent), var(--st-akcent2));
   color: #fff;
   border: none;
   border-radius: 14px;
@@ -477,11 +478,11 @@ body.show-hero .container { display: none; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 8px 28px rgba(var(--accent-rgb),0.4);
+  box-shadow: 0 8px 28px rgba(var(--st-akcent-rgb),0.4);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 .hero-cta:active { transform: scale(0.98); }
-.hero-cta:hover { box-shadow: 0 12px 32px rgba(var(--accent-rgb),0.5); }
+.hero-cta:hover { box-shadow: 0 12px 32px rgba(var(--st-akcent-rgb),0.5); }
 .hero-skip {
   background: transparent;
   border: none;
@@ -494,7 +495,7 @@ body.show-hero .container { display: none; }
   margin-top: 16px;
   padding: 8px;
 }
-.hero-skip:hover { color: var(--fg2); }
+.hero-skip:hover { color: var(--st-tekst2); }
 
 /* ── DESKTOP (>768px): SPLIT-SCREEN LAYOUT ───────────────────────── */
 @media (min-width: 769px) {
@@ -542,7 +543,7 @@ body.show-hero .container { display: none; }
     letter-spacing: 0.06em;
     color: #fff;
   }
-  .hero-logo-desktop .logo-text span { color: var(--accent); }
+  .hero-logo-desktop .logo-text span { color: var(--st-akcent); }
   .hero-logo-desktop .logo-sub {
     font-family: 'DM Mono', monospace;
     font-size: 10px;
@@ -587,7 +588,7 @@ body.loading::before {
   content: '';
   position: fixed;
   inset: 0;
-  background: var(--bg);
+  background: var(--st-tlo);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -601,8 +602,8 @@ body.loading::after {
   transform: translate(-50%, -50%);
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(var(--accent-rgb),0.15);
-  border-top-color: var(--accent);
+  border: 3px solid rgba(var(--st-akcent-rgb),0.15);
+  border-top-color: var(--st-akcent);
   border-radius: 50%;
   z-index: 10000;
   animation: load-spin 0.8s linear infinite;
@@ -610,6 +611,22 @@ body.loading::after {
 @keyframes load-spin {
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
+/* blizna-603a: style z atrybutów na klasy (te same deklaracje; własności nie nakładają się na reguły arkusza, display zostaje w atrybutach) */
+.ix-fao51a{width:100%;max-width:360px;margin-top:18px}
+.ix-1cmfsgf{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Mono',monospace;margin-bottom:6px}
+.ix-1bk4wxf{font-size:13px;color:var(--st-tekst);margin-bottom:12px}
+.ix-1x24qeg{flex:2;background:linear-gradient(135deg,#2a8a50,var(--st-ok));color:#071209;border:none;border-radius:11px;padding:11px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 14px rgba(var(--st-ok-rgb), 0.3);font-weight:600}
+.ix-178uovt{flex:1;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--st-linia);border-radius:11px;padding:11px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer}
+.ix-1cz7cci{cursor:pointer}
+.ix-1w36kmc{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.04em;margin-bottom:6px}
+.ix-wbh3ng{font-size:12px;color:var(--st-tekst2);line-height:1.6;margin-bottom:16px}
+.ix-1yeaaji{position:relative}
+.ix-vaebmg{width:46px;height:46px;border-radius:12px;flex-shrink:0}
+.ix-375wdh{flex:1;min-width:0}
+.ix-1sg7dm2{font-size:13.5px;font-weight:700;color:#f0ede8}
+.ix-1cpxp83{font-size:11px;color:rgba(240,237,232,0.6);margin-top:2px;line-height:1.35}
+.ix-1lhxqeh{background:none;border:none;color:rgba(240,237,232,0.4);font-size:18px;cursor:pointer;padding:4px;flex-shrink:0}
+.ix-s2nlpq{width:100%;background:#e8561e;color:#fff;border:none;font-family:inherit;font-size:13.5px;font-weight:700;padding:11px;border-radius:11px;cursor:pointer}
 </style>
 </head>
 <body class="loading">
@@ -655,7 +672,7 @@ body.loading::after {
     </div>
     <!-- AKCJA (projekt F dzień 3): przed startem teaser z datą (akcje.start) bez nazwy; po starcie pasek z EF akcja-licznik (rola anonimowa
          nie ma uprawnień do bazy — wariant b). Dane i teksty: js/akcja.mjs. -->
-    <div id="akcja-licznik" hidden style="width:100%;max-width:360px;margin-top:18px;"></div>
+    <div id="akcja-licznik" hidden class="ix-fao51a"></div>
     <!-- NAGROBEK (07.10.2026): tu stał licznik #100kmDlaKasi (div#hero-licznik, RPC community_km z EXECUTE dla anon).
          Okno 15.08–20.09.2026 zamknięte; licznik, stałe SPOL_* i funkcja community_km skasowane (faza 2: migracja). -->
   </div>
@@ -672,11 +689,11 @@ body.loading::after {
   <div class="card">
     <!-- Baner aktywnej sesji -->
     <div id="session-banner">
-      <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--green);font-family:'DM Mono',monospace;margin-bottom:6px;">Jesteś zalogowany</div>
-      <div style="font-size:13px;color:var(--fg);margin-bottom:12px;" id="session-email">—</div>
+      <div class="ix-1cmfsgf">Jesteś zalogowany</div>
+      <div id="session-email" class="ix-1bk4wxf">—</div>
       <div style="display:flex;gap:8px;">
-        <button onclick="continueSession()" style="flex:2;background:linear-gradient(135deg,#2a8a50,var(--green));color:#071209;border:none;border-radius:11px;padding:11px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 14px rgba(61,184,112,0.3);font-weight:600;">Kontynuuj →</button>
-        <button onclick="logoutSession()" style="flex:1;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border);border-radius:11px;padding:11px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;">Wyloguj</button>
+        <button onclick="continueSession()" class="ix-1x24qeg">Kontynuuj →</button>
+        <button onclick="logoutSession()" class="ix-178uovt">Wyloguj</button>
       </div>
     </div>
 
@@ -728,9 +745,9 @@ body.loading::after {
            by klik w regulamin nie zgubił wypełnionego formularza. Klik w link WEWNĄTRZ
            <label for> nie przełącza checkboxa (HTML spec: aktywacja nie forwarduje się
            do interaktywnych potomków), więc klik w sam tekst wciąż zaznacza. -->
-      <div class="terms-check" style="display:flex;align-items:flex-start;gap:10px;margin:4px 0 16px;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;color:var(--fg2);">
-        <input type="checkbox" id="reg-terms" style="margin-top:2px;width:17px;height:17px;flex-shrink:0;accent-color:var(--accent);cursor:pointer;">
-        <label for="reg-terms" style="cursor:pointer;">Akceptuję <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(var(--accent-rgb),0.4);">regulamin</a> i <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(var(--accent-rgb),0.4);">politykę prywatności</a></label>
+      <div class="terms-check" style="display:flex;align-items:flex-start;gap:10px;margin:4px 0 16px;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;color:var(--st-tekst2);">
+        <input type="checkbox" id="reg-terms" style="margin-top:2px;width:17px;height:17px;flex-shrink:0;accent-color:var(--st-akcent);cursor:pointer;">
+        <label for="reg-terms" class="ix-1cz7cci">Akceptuję <a href="terms.html" target="_blank" rel="noopener" style="color:var(--st-akcent);text-decoration:none;border-bottom:1px solid rgba(var(--st-akcent-rgb),0.4);">regulamin</a> i <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--st-akcent);text-decoration:none;border-bottom:1px solid rgba(var(--st-akcent-rgb),0.4);">politykę prywatności</a></label>
       </div>
 
       <button class="btn" id="btn-register" onclick="register()">Utwórz konto →</button>
@@ -739,18 +756,18 @@ body.loading::after {
     <!-- USTAW NOWE HASŁO (1.11.2026) — cel linku „Zapomniałem hasła" (?reset=1 / PASSWORD_RECOVERY). Do tej pory link
          tylko logował, a hasło zostawało stare i nieznane (zwiad 1.11: 11 resetów, 0 zmian hasła). -->
     <div id="form-reset" style="display:none;">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.04em;margin-bottom:6px;">Ustaw nowe hasło</div>
-      <div style="font-size:12px;color:var(--fg2);line-height:1.6;margin-bottom:16px;">Min. 8 znaków. Po zapisaniu zalogujemy Cię od razu.</div>
+      <div class="ix-1w36kmc">Ustaw nowe hasło</div>
+      <div class="ix-wbh3ng">Min. 8 znaków. Po zapisaniu zalogujemy Cię od razu.</div>
       <div class="field">
         <label>Nowe hasło</label>
-        <div style="position:relative;">
+        <div class="ix-1yeaaji">
           <input type="password" id="reset-pass1" placeholder="••••••••" autocomplete="new-password" style="padding-right:64px;">
           <button type="button" class="pass-toggle" onclick="togglePass('reset-pass1', this)">Pokaż</button>
         </div>
       </div>
       <div class="field">
         <label>Powtórz nowe hasło</label>
-        <div style="position:relative;">
+        <div class="ix-1yeaaji">
           <input type="password" id="reset-pass2" placeholder="••••••••" autocomplete="new-password" style="padding-right:64px;">
           <button type="button" class="pass-toggle" onclick="togglePass('reset-pass2', this)">Pokaż</button>
         </div>
@@ -762,7 +779,7 @@ body.loading::after {
     <!-- SUCCESS STATE -->
     <div class="success-state" id="success-state">
       <div class="success-icon">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="20 6 9 17 4 12" stroke-width="2"/></svg>
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--st-ok)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="20 6 9 17 4 12" stroke-width="2"/></svg>
       </div>
       <div class="success-title">Gotowe!</div>
       <div class="success-msg" id="success-msg">Konto zostało utworzone.</div>
@@ -779,9 +796,9 @@ body.loading::after {
   <div class="footer-note">
     © 2026 BiegaMy.run · Twoje dane są bezpieczne
     <div style="margin-top:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:11px;">
-      <a href="o-nas.html" style="color:var(--fg2);text-decoration:none;border-bottom:1px dotted var(--fg3);">O nas</a>
-      <a href="terms.html" style="color:var(--fg2);text-decoration:none;border-bottom:1px dotted var(--fg3);">Regulamin</a>
-      <a href="privacy.html" style="color:var(--fg2);text-decoration:none;border-bottom:1px dotted var(--fg3);">Polityka prywatności</a>
+      <a href="o-nas.html" style="color:var(--st-tekst2);text-decoration:none;border-bottom:1px dotted var(--st-tekst3);">O nas</a>
+      <a href="terms.html" style="color:var(--st-tekst2);text-decoration:none;border-bottom:1px dotted var(--st-tekst3);">Regulamin</a>
+      <a href="privacy.html" style="color:var(--st-tekst2);text-decoration:none;border-bottom:1px dotted var(--st-tekst3);">Polityka prywatności</a>
     </div>
   </div>
 </div>
@@ -1265,15 +1282,15 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
 <!-- PWA-INSTALL: chmurka "Zainstaluj aplikacje" (Android prompt / iOS instrukcja) -->
 <div id="pwa-cloud" style="display:none;position:fixed;top:12px;left:12px;right:12px;z-index:9999;background:linear-gradient(135deg,#1c1226,#120b18);border:1px solid rgba(232,86,30,0.4);border-radius:16px;padding:14px 16px;box-shadow:0 16px 44px -14px rgba(0,0,0,0.85);max-width:430px;margin:0 auto;animation:pwa-drop .35s ease;">
   <div style="display:flex;align-items:center;gap:12px;">
-    <img src="assets/ui/logo-bm-but.webp" alt="" style="width:46px;height:46px;border-radius:12px;flex-shrink:0;" onerror="this.style.display='none'">
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:13.5px;font-weight:700;color:#f0ede8;">Zainstaluj aplikację BiegaMy</div>
-      <div id="pwa-cloud-sub" style="font-size:11px;color:rgba(240,237,232,0.6);margin-top:2px;line-height:1.35;">Pełny ekran, szybki dostęp, powiadomienia.</div>
+    <img src="assets/ui/logo-bm-but.webp" alt="" onerror="this.style.display='none'" class="ix-vaebmg">
+    <div class="ix-375wdh">
+      <div class="ix-1sg7dm2">Zainstaluj aplikację BiegaMy</div>
+      <div id="pwa-cloud-sub" class="ix-1cpxp83">Pełny ekran, szybki dostęp, powiadomienia.</div>
     </div>
-    <button onclick="pwaDismiss()" style="background:none;border:none;color:rgba(240,237,232,0.4);font-size:18px;cursor:pointer;padding:4px;flex-shrink:0;">✕</button>
+    <button onclick="pwaDismiss()" class="ix-1lhxqeh">✕</button>
   </div>
   <div id="pwa-cloud-actions" style="margin-top:11px;">
-    <button id="pwa-install-btn" onclick="pwaInstall()" style="width:100%;background:#e8561e;color:#fff;border:none;font-family:inherit;font-size:13.5px;font-weight:700;padding:11px;border-radius:11px;cursor:pointer;">Zainstaluj</button>
+    <button id="pwa-install-btn" onclick="pwaInstall()" class="ix-s2nlpq">Zainstaluj</button>
   </div>
 </div>
 <style>@keyframes pwa-drop{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}</style>
