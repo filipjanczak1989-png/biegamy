@@ -1824,6 +1824,36 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
            odchodzą od konkurencji. Pytamy o świeży wynik.
            Oba pola są WYMAGANE. Objętości nie zgadujemy tym bardziej niż tempa:
            steruje reżimem progresji, więc pomyłka o 3× psuje plan w obie strony. -->
+      <!-- A1: jedno proste pytanie, gdy nie mamy Twoich treningów z ostatnich 28 dni. Objętości NIGDY nie zgadujemy
+           (silnik dawniej zakładał po cichu 20 km/tydz); „0” to prawdziwa odpowiedź i prowadzi do Pierwszego planu. -->
+      <div id="gen-objetosc" style="display:none;margin-bottom:20px;padding:14px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.22);border-radius:12px;">
+        <label for="gen-ob-km" style="display:block;font-size:13px;color:var(--fg);line-height:1.6;margin-bottom:10px;">Ile km tygodniowo biegasz? Nie widzę jeszcze Twoich treningów.</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="gen-ob-km-szybkie">
+          <button type="button" class="type-pill" data-km="0" onclick="genObKmWybierz(this)">0, dopiero zaczynam</button>
+          <button type="button" class="type-pill" data-km="6" onclick="genObKmWybierz(this)">do 10</button>
+          <button type="button" class="type-pill" data-km="15" onclick="genObKmWybierz(this)">10–20</button>
+          <button type="button" class="type-pill" data-km="28" onclick="genObKmWybierz(this)">20–35</button>
+          <button type="button" class="type-pill" data-km="42" onclick="genObKmWybierz(this)">35–50</button>
+          <button type="button" class="type-pill" data-km="55" onclick="genObKmWybierz(this)">50+</button>
+        </div>
+        <input id="gen-ob-km" type="number" inputmode="decimal" min="0" step="1" placeholder="0, jeśli dopiero zaczynasz" oninput="genObKmZaznacz()"
+          style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
+        <div class="gen-pod">Policz zwykły tydzień z ostatniego miesiąca. Przedział wpisuje środek zakresu; liczbę możesz poprawić.</div>
+      </div>
+
+      <!-- A1: pytanie tylko dla Pierwszego planu (baza poniżej progu). Odpowiedź ustawia stopień startowy drabiny; liczy go silnik. -->
+      <div id="gen-minuty" style="display:none;margin-bottom:20px;padding:14px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.22);border-radius:12px;">
+        <div style="font-size:13px;color:var(--fg);line-height:1.6;margin-bottom:10px;">Ile minut biegniesz bez zatrzymania?</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gen-minuty-pigulki">
+          <button type="button" class="type-pill" data-min="0" onclick="genMinutyWybierz(this)">0</button>
+          <button type="button" class="type-pill" data-min="2" onclick="genMinutyWybierz(this)">do 5</button>
+          <button type="button" class="type-pill" data-min="5" onclick="genMinutyWybierz(this)">5–10</button>
+          <button type="button" class="type-pill" data-min="10" onclick="genMinutyWybierz(this)">10–20</button>
+          <button type="button" class="type-pill" data-min="20" onclick="genMinutyWybierz(this)">20+</button>
+        </div>
+        <div class="gen-pod">Biegiem, bez marszu. Nie wiesz? Wybierz 0 — zaczniemy od początku.</div>
+      </div>
+
       <div id="gen-fallback" style="display:none;margin-bottom:20px;padding:14px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.22);border-radius:12px;">
         <!-- Tekst jest ZMIENNY, bo krok 4 obsługuje dwie różne sytuacje: brak
              jakiejkolwiek kotwicy (BRAK_POZIOMU) i kotwicę słabą, którą człowiek
@@ -5549,6 +5579,27 @@ function genFbKmWybierz(btn) {
   genFbKmZaznacz();
 }
 window.genPokazDate = genPokazDate; window.genFbKmWybierz = genFbKmWybierz; window.genFbKmZaznacz = genFbKmZaznacz;
+/* A1: pole objętości, gdy nie ma logów z 28 dni. Pigułka wpisuje liczbę do pola (widać ją i można poprawić). */
+function genObKmZaznacz() {
+  const pole = document.getElementById('gen-ob-km'), v = pole && pole.value.trim() !== '' ? parseFloat(pole.value) : NaN;
+  document.querySelectorAll('#gen-ob-km-szybkie .type-pill').forEach(function (b) { b.classList.toggle('on', parseFloat(b.getAttribute('data-km')) === v); });
+}
+function genObKmWybierz(btn) {
+  const pole = document.getElementById('gen-ob-km'), km = parseFloat(btn && btn.getAttribute('data-km'));
+  if (!pole || !(km >= 0)) return;
+  pole.value = String(km);
+  genObKmZaznacz();
+}
+/* A1: pigułki „ile minut biegniesz bez zatrzymania”; wartość to dolna granica przedziału (ostrożnie), stopień startowy liczy silnik. */
+window._genMinuty = null;
+function genMinutyWybierz(btn) {
+  const m = parseFloat(btn && btn.getAttribute('data-min'));
+  if (!(m >= 0)) return;
+  window._genMinuty = m;
+  document.querySelectorAll('#gen-minuty-pigulki .type-pill').forEach(function (b) { b.classList.toggle('on', b === btn); });
+}
+window.genMinutyWybierz = genMinutyWybierz;
+window.genObKmWybierz = genObKmWybierz; window.genObKmZaznacz = genObKmZaznacz;
 function genSelDni(btn, n) {
   _genDni = n;
   document.querySelectorAll('#gen-dni .type-pill').forEach(b => b.classList.remove('on'));
@@ -5579,6 +5630,10 @@ function _genFbReset() {
   const fb = document.getElementById('gen-fallback');
   if (!fb) return;
   fb.style.display = 'none';
+  const ob = document.getElementById('gen-objetosc');
+  const mi = document.getElementById('gen-minuty');
+  if (mi) { mi.style.display = 'none'; window._genMinuty = null; mi.querySelectorAll('.type-pill').forEach(b => b.classList.remove('on')); }
+  if (ob) { ob.style.display = 'none'; const obp = document.getElementById('gen-ob-km'); if (obp) obp.value = ''; genObKmZaznacz(); }
   _czasResetPol('gen-fb-czas');
   document.getElementById('gen-fb-km').value = '';
   fb.querySelectorAll('.type-pill').forEach(b => b.classList.remove('on'));
@@ -5840,6 +5895,30 @@ async function genUlozPlan() {
       poziom.objetoscTygodniowa = km;
     }
 
+    /* A1: brak logów z 28 dni = JEDNO proste pytanie, nigdy zgadywanie. „0” jest odpowiedzią (Pierwszy plan). */
+    if (typeof poziom.objetoscTygodniowa !== 'number') {
+      const ob = document.getElementById('gen-objetosc'), obPole = document.getElementById('gen-ob-km');
+      const txt = obPole ? obPole.value.trim().replace(',', '.') : '';
+      const n = txt === '' ? NaN : parseFloat(txt);
+      if (!(n >= 0)) {
+        btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
+        if (ob) { ob.style.display = 'block'; ob.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        _genBlad('Wpisz, ile km tygodniowo biegasz — 0, jeśli dopiero zaczynasz.');
+        if (obPole) { try { obPole.focus(); } catch (e) {} }
+        return;
+      }
+      poziom.objetoscTygodniowa = n;
+    }
+
+    /* A1: Pierwszy plan (baza poniżej progu) pyta jeszcze o ciągły bieg — stopień startowy drabiny. */
+    if (poziom.objetoscTygodniowa < window.GeneratorPlanu.PIERWSZY_PLAN.PROG_KM && window._genMinuty == null) {
+      btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
+      const mi2 = document.getElementById('gen-minuty');
+      if (mi2) { mi2.style.display = 'block'; mi2.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      _genBlad('Wybierz, ile minut biegniesz bez zatrzymania — 0, jeśli jeszcze wcale.');
+      return;
+    }
+
     /* ⚠️ ODCZYT KONTUZJI JEST TUTAJ, NIE W SILNIKU. `GeneratorPlanu` to czysta
        funkcja — sięgnięcie z niego po Supabase zabrałoby jedyną własność, dzięki
        której da się go testować w Node bez atrapy. Wołający czyta, silnik liczy.
@@ -5848,7 +5927,8 @@ async function genUlozPlan() {
        udający, że kontuzji nie ma po cichu — patrz `window.BOL` w sb.js. */
     const _bolAkt = window.BOL ? await window.BOL.aktywna(_athleteId) : null;
 
-    wynik = window.GeneratorPlanu.uloz({
+    /* A1: `ulozZWariantem` zamiast `uloz` — cztery odmowy zamieniają się w plan, a każda, która zostaje, niesie następny krok. */
+    wynik = window.GeneratorPlanu.ulozZWariantem({
       dystans: _genDystans,
       dataStartu: data,
       dniWTygodniu: _genDni,
@@ -5857,6 +5937,7 @@ async function genUlozPlan() {
       // _silnikToSec zwraca null dla pustego pola → puste = jak dotąd, tempa z historii
       celCzasowy: _czasZPol('gen-cel'),
       dzisJestWpis: poziom.dzisJestWpis === true,   /* blizna-478 */
+      minutCiaglego: window._genMinuty,             /* A1: tylko Pierwszy plan go czyta */
       /* blizna-493: metodyka V2 (tempa) tylko na wyraźne życzenie testera: localStorage bm_generator_metodyka = 'v2'. Domyślnie V1 jak dotąd. */
       metodyka: (function () { try { return localStorage.getItem('bm_generator_metodyka') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } })(),
       /* ⚠️ `opis` idzie STĄD, nie z silnika. Odmieniona nazwa miejsca („ból
@@ -5868,6 +5949,13 @@ async function genUlozPlan() {
         ? { poziom: Number(_bolAkt.poziom), opis: window.BOL.bolCzego(_bolAkt.miejsce) }
         : null
     });
+    if (!wynik.ok && wynik.sciana.kod === 'BRAK_OBJETOSCI') {
+      btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
+      const ob2 = document.getElementById('gen-objetosc');
+      if (ob2) ob2.style.display = 'block';
+      _genBlad(wynik.sciana.komunikat);
+      return;
+    }
     _genZalogujProbe(wynik, poziom, data);
   } catch (e) {
     btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
@@ -5881,6 +5969,12 @@ async function genUlozPlan() {
   if (!wynik.ok && wynik.sciana.kod === 'BRAK_POZIOMU') {
     const fb2 = document.getElementById('gen-fallback');
     if (fb2 && fb2.style.display === 'none') {
+      /* A1: objętość już podana w jednym pytaniu — nie pytamy drugi raz, tylko podstawiamy ją do kroku 4. */
+      const obPodana = window._genOstatniPoziom && window._genOstatniPoziom.objetoscTygodniowa;
+      const fbKm = document.getElementById('gen-fb-km');
+      if (fbKm && obPodana > 0 && !fbKm.value) { fbKm.value = String(Math.round(obPodana)); genFbKmZaznacz(); }
+      const ob3 = document.getElementById('gen-objetosc');
+      if (ob3) ob3.style.display = 'none';
       fb2.style.display = 'block';
       fb2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
@@ -6119,11 +6213,17 @@ function _genZalogujProbe(w, poziom, dataStartu) {
       /* ⚠️ PLAN ODROCZONY JEST W TELEMETRII 'plan', a nie 'odmowa' — bo nim jest.
          Ale bez tego zapisu nie da się policzyć, ilu ludziom generator oddaje
          plan zaczynający się za rok; z zewnątrz wygląda to jak zwykły sukces. */
+      /* A1: wariant (Pierwszy plan / start jako trening / cel realny) to `wynik=plan` i NULL w kod_odmowy (constraint generator_proby_kod_spojny),
+         więc o zamienionej odmowie mówi `szczegoly.wariant` + `zamiast`: tak policzymy, ile odmów stało się planami. */
       szczegoly: w.ok
-        ? (w.startOdroczony
-            ? { odroczony_tyg: w.startOdroczony.tygodni, start: w.startOdroczony.data,
-                tygodnieDoStartu: w.startOdroczony.tygodnieDoStartu }
-            : null)
+        ? (function (o) { return Object.keys(o).length ? o : null; })(Object.assign({},
+            (w.wariant ? { wariant: w.wariant.kod, wariant_kody: w.wariant.kody, zamiast: w.wariant.zamiast,
+                stopien_startowy: w.meta.stopienStartowy != null ? w.meta.stopienStartowy : undefined,
+                minut_ciaglego: w.meta.minutCiaglego != null ? w.meta.minutCiaglego : undefined } : {}),
+            (w.startOdroczony
+              ? { odroczony_tyg: w.startOdroczony.tygodni, start: w.startOdroczony.data,
+                  tygodnieDoStartu: w.startOdroczony.tygodnieDoStartu }
+              : {})))
         : ((w.sciana && w.sciana.szczegoly) || null),
       /* Znacznik sesyjny: ustawia go genSciezka(), zeruje ten zapis.
          Dzieki temu 'sciezka' opisuje DOKLADNIE jedna probe — te, ktora
@@ -6198,8 +6298,10 @@ function _genPokazWynik(w) {
     const baza = s.szczegoly && s.szczegoly.wymaganaBaza_km;
     box.innerHTML =
       '<div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.3);border-radius:12px;padding:16px;margin-bottom:14px;">'
-      + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-uwaga);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Nie ułożę tego planu</div>'
+      + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-uwaga);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Jeszcze nie ten plan</div>'
       + '<div style="font-size:14px;color:var(--fg);line-height:1.6;">' + esc(s.komunikat) + '</div>'
+      /* A1: każda odmowa, która zostaje, mówi, CO ZROBIĆ, żeby dostać plan (nastepnyKrok liczy silnik). */
+      + (s.nastepnyKrok ? '<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,191,36,0.2);font-size:13px;color:var(--fg);line-height:1.6;font-weight:600;">Co teraz: ' + esc(s.nastepnyKrok) + '</div>' : '')
       + (baza ? '<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,191,36,0.2);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);">Cel do osiągnięcia: <span style="color:var(--st-uwaga);">' + esc(String(baza)) + ' km/tydz</span></div>' : '')
       + '</div>'
       /* ŚCIEŻKA — przycisk pojawia się TYLKO wtedy, gdy silnik wskazał dystans,
@@ -6219,11 +6321,21 @@ function _genPokazWynik(w) {
 
   const p = w.plan, m = w.meta;
   window._genWynik = w;          // trzymamy do zapisu — patrz genZapiszPlan()
+  /* A1: wariant zamiast odmowy mówi na samej górze, CO to za plan i DLACZEGO nie ten, o który prosił. Kod i teksty liczy silnik. */
+  const WARIANT_NAGLOWEK = { PIERWSZY_PLAN: 'Pierwszy plan', START_JAKO_TRENING: 'Start jako trening', CEL_REALNY: 'Plan pod realny cel' };
+  const wb = w.wariant;
   box.innerHTML =
-    '<div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.25);border-radius:12px;padding:16px;margin-bottom:12px;">'
+    (wb
+      ? '<div class="gen-wariant" data-wariant="' + esc(wb.kod) + '" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;">'
+        + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">' + esc(WARIANT_NAGLOWEK[wb.kod] || 'Plan') + '</div>'
+        + '<div style="font-size:14px;color:var(--fg);line-height:1.6;">' + esc(wb.komunikat) + '</div>'
+        + (wb.dalej ? '<div style="font-size:13px;color:var(--fg2);line-height:1.6;margin-top:10px;">' + esc(wb.dalej) + '</div>' : '')
+        + '</div>'
+      : '')
+    + '<div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.25);border-radius:12px;padding:16px;margin-bottom:12px;">'
     + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--st-ok);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Plan gotowy</div>'
     + _genPodsumowanieHtml(w)
-    + '<div style="font-size:13px;color:var(--fg2);line-height:1.6;">' + esc(p.ai_summary) + '</div>'
+    + (wb && wb.dalej !== undefined ? '' : '<div style="font-size:13px;color:var(--fg2);line-height:1.6;">' + esc(p.ai_summary) + '</div>')   /* wariant z `dalej` ma całe podsumowanie w banerze nad tym polem */
     + '</div>'
     /* ── PLAN GOTOWY, ALE ZACZYNA SIĘ PÓŹNIEJ ────────────────────────────────
        ⚠️ STOI ZARAZ POD „Plan gotowy" I TO JEST CELOWE. Człowiek z celem za dwa
@@ -6243,14 +6355,14 @@ function _genPokazWynik(w) {
               : '')
           + '</div>'
         : '')
-    + '<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">'
+    + (!m.tempa ? '' : '<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">'
     + '<div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Twoje tempa</div>'
     + '<div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:var(--fg2);line-height:1.9;">'
     +   'spokojne <span style="color:var(--accent);">' + esc(m.tempa.E) + '/km</span> · '
     +   'regeneracja <span style="color:var(--accent);">' + esc(m.tempa.Reg) + '/km</span><br>'
     +   'tempo <span style="color:var(--accent);">' + esc(m.tempa.T) + '/km</span> · '
     +   'interwały <span style="color:var(--accent);">' + esc(m.tempa.I) + '/km</span>'
-    + '</div></div>'
+    + '</div></div>')
     /* ── SKĄD TE TEMPA ──────────────────────────────────────────────────────
        ⚠️ STOI ZARAZ POD TEMPAMI, NIE W ZAŁOŻENIACH. To nie jest przypis —
        to jest jedyne miejsce, w którym człowiek może złapać, że plan liczy mu

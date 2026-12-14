@@ -3921,6 +3921,8 @@
       workouts = workouts || [];
       opts = opts || {};
       var weekGroups = grupujPoTygodniach(workouts);
+      /* Plan bez kilometrów (Pierwszy plan: marszobieg w minutach) nie ma co sumować — „0 km" byłoby kłamstwem o planie. */
+      var bezKm = !(Number(plan.total_distance_km) > 0);
 
       var html = `
     <!-- Header info -->
@@ -3933,8 +3935,8 @@
       <div style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--muted);letter-spacing:0.04em;">${new Date(plan.start_date).toLocaleDateString('pl', { day: 'numeric', month: 'long' })} → ${new Date(plan.end_date).toLocaleDateString('pl', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
       <div style="display:flex;gap:18px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(34,197,94,0.15);">
         <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Treningów</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_workouts || 0}</div></div>
-        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Łącznie</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_distance_km || 0} km</div></div>
-        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Avg/tydz</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.input_target_volume_km || '—'} km</div></div>
+        ${bezKm ? '' : `<div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Łącznie</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.total_distance_km || 0} km</div></div>
+        <div><div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-family:DM Sans,sans-serif;">Avg/tydz</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#22c55e;">${plan.input_target_volume_km || '—'} km</div></div>`}
       </div>
     </div>`;
 
@@ -3967,7 +3969,7 @@
             <span style="font-family:'DM Sans',sans-serif;font-size:10px;color:var(--muted);margin-left:8px;letter-spacing:0.04em;">${weekStart} – ${weekEnd}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-family:'DM Sans',sans-serif;font-size:11px;color:#22c55e;letter-spacing:0.05em;">${weekKm.toFixed(1)} km</span>
+            ${bezKm ? '' : `<span style="font-family:'DM Sans',sans-serif;font-size:11px;color:#22c55e;letter-spacing:0.05em;">${weekKm.toFixed(1)} km</span>`}
             ${weekActs}
           </div>
         </div>`;

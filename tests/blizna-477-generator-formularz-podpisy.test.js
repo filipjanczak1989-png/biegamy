@@ -40,8 +40,8 @@ test('(1) każde pole formularza ma podpis po ludzku; pole kilometrażu nie jest
   assert.match(FORMULARZ, /for="gen-fb-km">Ile km biegasz tygodniowo\?<\/label>/);
   const km = /<input id="gen-fb-km"[^>]*>/.exec(FORMULARZ)[0];
   assert.match(km, /placeholder="albo wpisz liczbę, np\. 25"/); assert.match(km, /type="number"/); assert.match(km, /oninput="genFbKmZaznacz\(\)"/);
-  /* liczba podpisów = liczba pytań: 5 w głównej części, 3 w kroku „ostatni wynik” */
-  assert.equal((FORMULARZ.match(/<label /g) || []).length, 8);
+  /* liczba podpisów = liczba pytań: 5 w głównej części, 1 w pytaniu o objętość (A1, blizna-606), 3 w kroku „ostatni wynik” */
+  assert.equal((FORMULARZ.match(/<label /g) || []).length, 9);
 });
 
 test('(2) czytelność na telefonie: podpisy co najmniej 12 px zwykłym pismem, pola i przyciski co najmniej 44 px', () => {
@@ -101,8 +101,8 @@ test('(6) logika planu bez zmian: generator czyta te same pola i podaje silnikow
   assert.match(uloz, /const data = _genRaceDate \|\| \(document\.getElementById\('gen-date-input'\)\.value \|\| ''\)\.trim\(\);/);
   assert.match(uloz, /const km\s+= parseFloat\(document\.getElementById\('gen-fb-km'\)\.value\);/); assert.match(uloz, /poziom\.objetoscTygodniowa = km;/);
   assert.match(uloz, /if \(!\(km > 0\)\) \{[\s\S]{0,160}_genFbBlad\('Podaj też, ile km tygodniowo biegasz teraz/);
-  const arg = uloz.slice(uloz.indexOf('window.GeneratorPlanu.uloz({'));
-  assert.deepEqual([...arg.matchAll(/^      ([A-Za-z]+):/gm)].map((m) => m[1]), ['dystans', 'dataStartu', 'dniWTygodniu', 'today', 'poziom', 'celCzasowy', 'dzisJestWpis', 'metodyka', 'bol']);   /* dzisJestWpis: blizna-478 (plan od dziś); metodyka: blizna-493 (V2 tylko przez localStorage, domyślnie v1) */
+  const arg = uloz.slice(uloz.indexOf('window.GeneratorPlanu.ulozZWariantem({'))   /* A1 (blizna-606): wariant zamiast odmowy, to samo wejście */;
+  assert.deepEqual([...arg.matchAll(/^      ([A-Za-z]+):/gm)].map((m) => m[1]), ['dystans', 'dataStartu', 'dniWTygodniu', 'today', 'poziom', 'celCzasowy', 'dzisJestWpis', 'minutCiaglego', 'metodyka', 'bol']);   /* dzisJestWpis: blizna-478 (plan od dziś); metodyka: blizna-493 (V2 tylko przez localStorage, domyślnie v1) */
   assert.match(arg, /dystans: _genDystans,\n\s*dataStartu: data,\n\s*dniWTygodniu: _genDni,/); assert.match(arg, /celCzasowy: _czasZPol\('gen-cel'\),/);
   assert.doesNotMatch(FUNKCJE, /GeneratorPlanu\.uloz|objetoscTygodniowa|_genRaceDate\s*=|_genDni\s*=|_genDystans\s*=/, 'nowe funkcje formularza niczego nie liczą i nie ustawiają danych planu');
   for (const id of ['gen-dystans', 'gen-cel-pola', 'gen-race-input', 'gen-suggest', 'gen-race-linked', 'gen-date-input', 'gen-dni', 'gen-fallback', 'gen-fb-tytul', 'gen-fb-dystans', 'gen-fb-czas-pola', 'gen-fb-km', 'gen-fb-blad', 'gen-blad', 'gen-submit'])

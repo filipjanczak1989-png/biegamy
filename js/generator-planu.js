@@ -916,7 +916,7 @@
     // Ile pełnych tygodni zostało (plan startuje w najbliższy poniedziałek)
     var idxPn = najblizszyPoniedzialek(idxToday);
     var tygodnie = Math.floor((idxStart - idxPn) / 7) + 1;
-    if (tygodnie < d.minTygodni) {
+    if (tygodnie < d.minTygodni && !we._trening) {
       var zamiast = najdluzszyMieszczacySie(tygodnie, idxStart);
       /* ⚠️ MINIMUM LICZONE, NIE PRZEPISANE Z TABELI. Stało tu samo `d.minTygodni`,
          a to jest minimum METODYCZNE — obok niego stoi drugi warunek,
@@ -1190,7 +1190,7 @@
        Więc bramka idzie na to, co naprawdę jest za małe: liczbę tygodni BUDOWANIA.
        Plan, w którym buduje się krócej niż MIN_TYG_BUDOWY, nie jest planem —
        jest taperem z rozbiegiem. Odmowa niesie konkretną datę do cofnięcia. */
-    if (budowa < MIN_TYG_BUDOWY) {
+    if (budowa < MIN_TYG_BUDOWY && !we._trening) {
       return odmowa('ZA_MALO_TYGODNI',
         'Do startu zostało ' + tygodnie + ' ' + (tygodnie === 1 ? 'tydzień' : 'tyg.') + ', z czego ' + taperTyg +
         ' na wyciszenie przed zawodami — zostają ' + budowa + ' na budowanie. Potrzebuję co najmniej ' +
@@ -1210,7 +1210,7 @@
        Bez tego podziału fala ZASTĘPOWAŁABY progresję: zawodnik na 25 km/tydz przed
        półmaratonem ma rosnąć, a nie falować wokół 25. */
     var peak, startTyg, rezim;
-    if (obecna >= d.peakKm) {
+    if (obecna >= d.peakKm || we._trening) {
       rezim = 'fala';
       peak = obecna * SZCZYT_NAD_BAZA;
       startTyg = obecna * START_POD_BAZA;
@@ -1288,7 +1288,7 @@
        `tygodnie`. Gdyby bramka została na stałym 1,6, odrzucałaby bazy, dla
        których szczyt policzony linijkę wyżej jest już osiągalny; komunikat
        podawałby wtedy próg, którego silnik sam od siebie nie wymaga. */
-    if (obecna * mnoznikSzczytu(tygodnie) < d.minSzczyt) {
+    if (!we._trening && obecna * mnoznikSzczytu(tygodnie) < d.minSzczyt) {
       var wymBaza = Math.ceil(d.minSzczyt / mnoznikSzczytu(tygodnie));
       /* ⚠️ NAJWIĘKSZA STRATA STAREGO KOMUNIKATU NIE BYŁA BRAKIEM ŚCIEŻKI.
          Brzmiał „zbuduj bazę do ~35 km/tydz" — prawda o maratonie, która CHOWA
@@ -1337,7 +1337,7 @@
        Skutek dla użytkownika: więcej odmów SKOK_OBJETOSCI, za to każda niesie
        konkretną liczbę tygodni do dołożenia. */
     var limitPrzyrostu = maxPrzyrostDla(obecna);
-    if (peak > obecna) {
+    if (peak > obecna && !we._trening) {
       var przyrost = Math.pow(peak / obecna, 1 / budowa) - 1;
       /* ⚠️ TOLERANCJA JEST TU KONIECZNA, NIE KOSMETYCZNA — i pilnuje jej test.
          Od 24.08.2026 `peak` bywa USTAWIONY DOKŁADNIE na tym limicie (patrz
@@ -2359,7 +2359,7 @@
        naprawczy Z DEFINICJI ma krotkie wybiegania, wiec odmowa jest zla
        odpowiedzia — wlasciwa jest zgoda POWIEDZIANA WPROST. Nota ponizej
        (`zalozenia`) mowi liczbe, ktorej brakuje, zamiast ukrywac ja za odmowa. */
-    if (!k.bolPoziom && najdluzsze < Math.ceil(progDlugiego / KROK_KM) * KROK_KM - 0.001) {
+    if (!k.bolPoziom && !wejscie._trening && najdluzsze < Math.ceil(progDlugiego / KROK_KM) * KROK_KM - 0.001) {
       var potrzebnyPeak = progDlugiego / udzialWybiegania(k);
       /* ⚠️ TEN SAM MNOŻNIK I TEN SAM `tygodnie`, CO PRZY LICZENIU SZCZYTU —
          inaczej komunikat podałby bazę wyższą, niż silnik naprawdę wymaga przy
@@ -2595,6 +2595,259 @@
             : [])
       }
     };
+  }
+
+  /* ── WARIANTY ZAMIAST ODMOWY (A1, 14.12.2026) ──────────────────────────────
+     Decyzja Filipa: zawodnik nigdy nie kończy z samym „nie". Każda odmowa, która
+     zostaje, niesie następny krok (`sciana.nastepnyKrok`), a cztery z nich
+     zamieniają się w plan. `uloz()` NIE ZMIENIA kontraktu i dalej odmawia —
+     warianty składa dopiero `ulozZWariantem()`, więc `najblizszyOsiagalny`,
+     ścieżki i stare testy ścian liczą dokładnie to, co liczyły.
+
+     ⚠️ ŻADNEJ LICZBY NIE WYMYŚLA TEKST. Stopnie marszobiegu, tygodnie i czasy
+     liczy ten kod; komunikaty tylko je cytują. Bez modelu językowego i bez bazy.
+     ⚠️ NIE ZGADUJEMY 20 KM. Brak objętości to osobna odpowiedź (BRAK_OBJETOSCI),
+     po której klient pyta człowieka jednym polem. Zero oznacza „dopiero zaczynam"
+     i jest prawdziwą odpowiedzią, nie brakiem danych. */
+  var PP_PROG_KM = 10;            // poniżej tej objętości tygodniowej zaczynamy od Pierwszego planu
+  var PP_CEL_MIN = 30;            // cel Pierwszego planu: minut ciągłego biegu
+  var PP_BIEGI = [1, 2, 3, 4, 6, 8, 10, 15, 20, 30];   // minut biegu w odcinku, tydzień po tygodniu
+  var PP_TYGODNI = PP_BIEGI.length;
+  var PP_DNI = [2, 4, 6];         // wtorek, czwartek, sobota: dzień przerwy między jednostkami
+  var PP_ROZGRZEWKA_MIN = 5;
+  var PP_MIN_DO_STARTU = 8;       // start bliżej niż tyle tygodni od początku planu = za wcześnie, by go przebiec
+  var PP_NAZWY_DNI = { 2: 'wtorek', 4: 'czwartek', 6: 'sobota' };
+
+  function stopnieMarszobiegu() {
+    return PP_BIEGI.map(function (b, i) {
+      var marsz = b >= PP_CEL_MIN ? 0 : (b < 10 ? 2 : 1);
+      var pow = b >= PP_CEL_MIN ? 1 : Math.max(1, Math.round(PP_CEL_MIN / (b + marsz)));
+      return { tydzien: i + 1, bieg: b, marsz: marsz, powtorzenia: pow,
+               minutBiegu: b * pow, minutRazem: b * pow + marsz * (pow - 1) + 2 * PP_ROZGRZEWKA_MIN };
+    });
+  }
+  function tytulStopnia(s) {
+    return s.powtorzenia === 1
+      ? s.bieg + ' min biegu bez przerwy'
+      : 'Marszobieg: ' + s.powtorzenia + ' × (' + s.bieg + ' min biegu + ' + s.marsz + ' min marszu)';
+  }
+  function opisStopnia(s) {
+    var rozgrz = 'Rozgrzewka: ' + PP_ROZGRZEWKA_MIN + ' min szybkiego marszu. ';
+    var koniec = ' Na koniec ' + PP_ROZGRZEWKA_MIN + ' min marszu. Biegnij tak wolno, żebyś mógł mówić pełnymi zdaniami.';
+    if (s.powtorzenia === 1) {
+      return rozgrz + 'Potem ' + s.bieg + ' min biegu bez przerwy.' +
+        (s.bieg >= PP_CEL_MIN ? ' To jest cel całego planu: ' + PP_CEL_MIN + ' minut ciągłego biegu.' : '') + koniec;
+    }
+    return rozgrz + 'Potem ' + s.powtorzenia + ' × (' + s.bieg + ' min biegu, ' + s.marsz + ' min marszu).' + koniec;
+  }
+
+  function kopiaWejscia(we) {
+    var o = {};
+    for (var k in we) if (Object.prototype.hasOwnProperty.call(we, k)) o[k] = we[k];
+    o.poziom = {};
+    for (var q in (we.poziom || {})) o.poziom[q] = we.poziom[q];
+    return o;
+  }
+
+  /* Każda odmowa, która zostaje, mówi, CO ZROBIĆ, żeby dostać plan. */
+  var NASTEPNY_KROK = {
+    NIEZNANY_DYSTANS: 'Wybierz dystans z listy: 5 km, 10 km, półmaraton albo maraton.',
+    ZLA_DATA: 'Wybierz datę startu z kalendarza albo wpisz własną.',
+    START_W_PRZESZLOSCI: 'Wpisz datę, która jeszcze nie minęła.',
+    ZLE_DNI: 'Wybierz od 3 do 6 dni biegania w tygodniu.',
+    MARATON_PRZY_3_DNIACH: 'Wybierz 4 dni biegania w tygodniu albo więcej — albo ułóż plan na półmaraton.',
+    BRAK_POZIOMU: 'Podaj jeden wynik z zawodów albo z treningu (dystans i czas) — resztę policzę.',
+    POZIOM_POZA_SKALA: 'Sprawdź dystans i czas wyniku, wygląda na pomyłkę, i podaj go jeszcze raz.',
+    ZA_MALA_BAZA: 'Dołóż do tygodnia jeden spokojny bieg i ułóż plan jeszcze raz za kilka tygodni — albo wybierz krótszy dystans.',
+    ZA_KROTKIE_WYBIEGANIE: 'Dołóż kilometry w tygodniu i ułóż plan jeszcze raz — albo wybierz krótszy dystans.',
+    SKOK_OBJETOSCI: 'Wybierz późniejszą datę startu albo krótszy dystans; liczby masz w komunikacie wyżej.',
+    ZA_MALO_TYGODNI: 'Wybierz późniejszą datę startu albo krótszy dystans; liczbę potrzebnych tygodni masz w komunikacie wyżej.',
+    ZLY_CEL: 'Popraw cel czasowy albo zostaw to pole puste — policzę tempa z Twojej formy.',
+    CZAS_POZA_SKALA: 'Popraw cel czasowy albo zostaw to pole puste — policzę tempa z Twojej formy.',
+    CEL_WOLNIEJSZY_NIZ_MARSZ: 'Podaj czas, który zamierzasz przebiec, albo zostaw cel pusty.'
+  };
+  var NASTEPNY_KROK_DOMYSLNY = 'Zmień odpowiedzi i spróbuj jeszcze raz.';
+  function zNastepnymKrokiem(r) {
+    if (r && r.ok === false && r.sciana && !r.sciana.nastepnyKrok) {
+      var kod = r.sciana.kod;
+      r.sciana.nastepnyKrok = NASTEPNY_KROK[kod] ||
+        (/CEL/.test(String(kod)) ? NASTEPNY_KROK.ZLY_CEL : NASTEPNY_KROK_DOMYSLNY);
+    }
+    return r;
+  }
+  var ODMOWY_TWARDE = { NIEZNANY_DYSTANS: 1, ZLA_DATA: 1, START_W_PRZESZLOSCI: 1, ZLE_DNI: 1 };
+
+  function ulozPierwszyPlan(we, zamiast) {
+    var idxToday = dzienIdx(we.today), idxPn = najblizszyPoniedzialek(idxToday);
+    /* Pytanie „ile minut biegniesz bez zatrzymania?": stopnie, które zawodnik już opanował (bieg ≤ jego minuty), odpadają z początku drabiny.
+       Zostają ZAWSZE dwa ostatnie (20 min i cel), żeby plan nadal prowadził do 30 minut. */
+    var wszystkie = stopnieMarszobiegu();
+    var minC = (typeof we.minutCiaglego === 'number' && we.minutCiaglego > 0) ? we.minutCiaglego : 0;
+    var start0 = Math.min(wszystkie.filter(function (x) { return x.bieg <= minC; }).length, PP_TYGODNI - 2);
+    var stopnie = wszystkie.slice(start0).map(function (x, i) {
+      var c = {}; for (var q in x) c[q] = x[q]; c.tydzienDrabiny = x.tydzien; c.tydzien = i + 1; return c;
+    });
+    var tygPlanu = stopnie.length, treningi = [], t, off;
+    for (t = 1; t <= tygPlanu; t++) {
+      var s = stopnie[t - 1];
+      for (off = 0; off < 7; off++) {
+        var idx = idxPn + (t - 1) * 7 + off, dow = dzienTygodnia(idx);
+        if (PP_DNI.indexOf(dow) > -1) {
+          treningi.push(trening(idx, dow, t, 'Bieg spokojny', null, null, tytulStopnia(s), opisStopnia(s)));
+        } else {
+          treningi.push(trening(idx, dow, t, 'Odpoczynek', null, null, null));
+        }
+      }
+    }
+    var idxKoniec = idxPn + tygPlanu * 7 - 1;
+    var dystans = DYSTANSE[we.dystans] ? we.dystans : '5k';
+    var etykieta = DYSTANSE[dystans].etykieta;
+    var maStart = poprawnaData(we.dataStartu);
+    var tygDoStartu = maStart ? Math.floor((dzienIdx(we.dataStartu) - idxPn) / 7) : null;
+    var zaWczesnie = tygDoStartu != null && tygDoStartu < Math.max(1, tygPlanu - (PP_TYGODNI - PP_MIN_DO_STARTU));
+    var dniTxt = PP_DNI.map(function (d) { return PP_NAZWY_DNI[d]; }).join(', ');
+
+    var s0 = stopnie[0];
+    var odKad = start0 === 0 ? 'marszobieg od 1 minuty biegu i 2 minut marszu'
+      : (s0.powtorzenia === 1 ? 'bieg od ' + s0.bieg + ' minut bez przerwy'
+         : 'marszobieg od ' + s0.bieg + ' min biegu i ' + s0.marsz + ' min marszu');
+    var komunikat =
+      'Zaczynamy od Pierwszego planu: ' + tygPlanu + (tygPlanu >= 2 && tygPlanu <= 4 ? ' tygodnie' : ' tygodni') + ', 3 razy w tygodniu (' + dniTxt + '), ' +
+      odKad + ' aż do ' + PP_CEL_MIN + ' minut ciągłego biegu. ' +
+      (start0 > 0 ? 'Pomijam stopnie, które już masz opanowane (biegniesz ' + minC + ' min bez zatrzymania). ' : '') +
+      'To najkrótsza droga do ' + etykieta.toLowerCase() + ', która nie kończy się kontuzją.' +
+      (zaWczesnie
+        ? ' Na ten start jest za wcześnie, żeby go przebiec, ale możesz przejść go marszobiegiem, to też się liczy.'
+        : '') +
+      (we.celCzasowy != null ? ' Cel czasowy zostawiamy na później — najpierw ' + PP_CEL_MIN + ' minut biegu.' : '');
+
+    var ostatni = stopnie[stopnie.length - 1];
+    var dalej = 'Marsz to część planu, nie porażka. Po ostatnim tygodniu ułóż plan na ' + etykieta.toLowerCase() + '.';
+    var plan = {
+      source: 'self',
+      plan_type: typPlanu(tygPlanu),
+      status: 'draft',
+      start_date: isoZIdx(idxPn),
+      end_date: isoZIdx(idxKoniec),
+      target_race_type: dystans,
+      target_race_date: maStart ? we.dataStartu : isoZIdx(idxKoniec),
+      target_time: null,
+      input_current_volume_km: Math.round((we.poziom && we.poziom.objetoscTygodniowa) || 0),
+      input_target_volume_km: 0,
+      total_workouts: treningi.filter(function (w) { return w.workout_type !== 'Odpoczynek'; }).length,
+      total_distance_km: 0,
+      ai_summary: komunikat + ' ' + dalej,
+      ai_warnings: ZAMKNIECIE,
+      generated_by_model: null
+    };
+    return {
+      ok: true,
+      plan: plan,
+      treningi: treningi,
+      tydzienZero: [],
+      startOdroczony: null,
+      wariant: { kod: 'PIERWSZY_PLAN', kody: ['PIERWSZY_PLAN'], zamiast: [zamiast], komunikat: komunikat, dalej: dalej },
+      meta: {
+        tydzienZero: null,
+        p10sec: null, p10sec_forma: null, tempaZCelu: false, kotwica: null, tempa: null,
+        rezim: 'pierwszy_plan',
+        tygodnie: tygPlanu,
+        stopienStartowy: start0 + 1,
+        minutCiaglego: minC,
+        objetosciTygodni: [], objetosciFaktyczne: [], taperTygodni: 0,
+        najdluzsze_km: 0, prognoza_s: null,
+        stopnie: stopnie,
+        celMinut: PP_CEL_MIN,
+        minutCiaglegoNaKoniec: ostatni.minutBiegu,
+        tygodnieDoStartu: tygDoStartu,
+        zaWczesnie: zaWczesnie,
+        zalozenia: []
+      }
+    };
+  }
+
+  function ulozStartJakoTrening(we, r0) {
+    var d = DYSTANSE[we.dystans], szcz = r0.sciana.szczegoly || {};
+    var w2 = kopiaWejscia(we);
+    w2._trening = true;
+    w2.celCzasowy = null;
+    var r = uloz(w2);
+    if (!r.ok) return r;
+    var baza = we.poziom.objetoscTygodniowa;
+    var tyg = r.meta.tygodnie;
+    var wym = szcz.tygodnieWymagane;
+    var najdl = r.meta.najdluzsze_km;
+    var komunikat =
+      'Do startu na ' + d.etykieta.toLowerCase() + ' zostało ' + tyg + ' ' + (tyg === 1 ? 'tydzień' : 'tyg.') +
+      (wym ? ', a pełne przygotowanie wymaga ' + wym : '') + '. ' +
+      'Układam plan, który traktuje ten start jako trening: podtrzymuje Twoją formę (ok. ' + Math.round(baza) +
+      ' km/tydz) i lżejszym ostatnim tygodniem prowadzi do startu. Cel: ukończyć zdrowo, bez celu na czas.';
+    var dalej = 'Najdłuższe wybieganie w planie ma ' + fmtKmTekst(najdl) +
+      ' km, więc na starcie biegnij spokojnie, a odcinki, na których zabraknie sił, możesz przejść marszem.';
+    r.plan.ai_summary = komunikat + ' ' + dalej;
+    r.plan.target_time = null;
+    r.meta.zalozenia = [ 'Start jako trening: ' + d.etykieta.toLowerCase() + ' bez przygotowania pod wynik, ' +
+      'najdłuższe wybieganie w planie to ' + fmtKmTekst(najdl) + ' km.' ].concat(r.meta.zalozenia || []);
+    r.meta.rezim = 'start_jako_trening';
+    r.wariant = { kod: 'START_JAKO_TRENING', kody: ['START_JAKO_TRENING'],
+                  zamiast: [r0.sciana.kod], komunikat: komunikat, dalej: dalej };
+    return r;
+  }
+
+  function dolaczUwage(r, uwaga) {
+    if (!r.ok || !uwaga) return r;
+    if (!r.wariant) {
+      r.wariant = { kod: uwaga.kod, kody: [uwaga.kod], zamiast: [uwaga.zamiast], komunikat: uwaga.komunikat };
+    } else {
+      r.wariant.kody.unshift(uwaga.kod);
+      r.wariant.kod = r.wariant.kody[0];
+      r.wariant.zamiast.unshift(uwaga.zamiast);
+      r.wariant.komunikat = uwaga.komunikat + ' ' + r.wariant.komunikat;
+    }
+    return r;
+  }
+
+  function ulozZWariantem(we) {
+    var poz = (we && we.poziom) || {};
+    var baza = poz.objetoscTygodniowa;
+    if (typeof baza !== 'number' || !isFinite(baza) || baza < 0) {
+      return odmowa('BRAK_OBJETOSCI',
+        'Ile km tygodniowo biegasz? Wpisz 0, jeśli dopiero zaczynasz — od tego zależy, od czego zaczniemy.',
+        { pytanie: 'objetosc' });
+    }
+    var w = kopiaWejscia(we);
+    var uwaga = null, r = uloz(w), i;
+    if (!r.ok && ODMOWY_TWARDE[r.sciana.kod]) return zNastepnymKrokiem(r);
+    /* Poniżej progu zawsze Pierwszy plan — także gdy `uloz()` coś by ułożył.
+       Przy zerze `uloz()` założyłby po cichu 20 km/tydz i wydałby plan dla
+       kogoś, kto nie biega; tego wyniku nie używamy, patrz komentarz wyżej. */
+    if (baza < PP_PROG_KM) return ulozPierwszyPlan(w, r.ok ? 'BAZA_PONIZEJ_PROGU' : r.sciana.kod);
+    if (r.ok) return r;
+
+    for (i = 0; i < 3 && !r.ok && r.sciana.kod === 'CEL_ZA_AMBITNY'; i++) {
+      var sz = r.sciana.szczegoly || {}, cel0 = w.celCzasowy;
+      if (!(sz.celRealny_s > 0)) break;
+      var nowy = Math.ceil(sz.celRealny_s) + 1;
+      uwaga = {
+        kod: 'CEL_REALNY', zamiast: 'CEL_ZA_AMBITNY', cel_s: cel0, celRealny_s: nowy,
+        komunikat: 'Cel ' + fmtCzas(cel0) + ' jest za ambitny na ten start. Układam plan pod ' + fmtCzas(nowy) +
+          ' — to najszybszy czas, który uczciwie wynika z Twojej formy i czasu do startu.' +
+          (sz.przySuficie ? ' Szybszy cel to praca na kolejne starty.' : '')
+      };
+      w.celCzasowy = nowy;
+      r = uloz(w);
+    }
+    if (r.ok) return dolaczUwage(r, uwaga);
+    if (r.sciana.kod === 'ZA_MALO_TYGODNI' && w.dystans !== 'marathon' && baza >= DYSTANSE[w.dystans].minSzczyt / 2) {
+      var idxPn = najblizszyPoniedzialek(dzienIdx(w.today));
+      if (Math.floor((dzienIdx(w.dataStartu) - idxPn) / 7) + 1 >= 1) {
+        var rt = ulozStartJakoTrening(w, r);
+        if (rt.ok) return dolaczUwage(rt, uwaga && { kod: 'CEL_ZA_AMBITNY_ODPUSZCZONY', zamiast: 'CEL_ZA_AMBITNY',
+          komunikat: 'Cel czasowy zostawiamy: na ten start plan jest treningiem, nie próbą na wynik.' });
+        return zNastepnymKrokiem(rt);
+      }
+    }
+    return zNastepnymKrokiem(r);
   }
 
   function trening(idx, dow, tydz, typ, km, tempo, tytul, opis) {
@@ -2896,6 +3149,11 @@
         komunikat: 'Nie biegałeś od ' + dniPrzerwy + ' dni. Po takiej przerwie nie zgaduję ' +
           'Twojej formy — przebiegnij coś na czas i ułóż plan od nowa.' };
     }
+    if (dniPrzerwy >= PRZERWA_BEZ_REAKCJI && !(bazaPlanu > 0)) {
+      /* Plan bez kilometrów (Pierwszy plan: marszobieg w minutach) nie ma bazy,
+         od której dałoby się „cofnąć" — zdanie „zakłada 0 km/tydz" byłoby bzdurą. */
+      return { akcja: 'brak', powod: 'plan_bez_km' };
+    }
     if (dniPrzerwy >= PRZERWA_BEZ_REAKCJI) {
       var udzial = dniPrzerwy < 14 ? POWROT_KROTKA_PRZERWA : POWROT_DLUGA_PRZERWA;
       var od = fmtKm(bazaPlanu * udzial);
@@ -3047,6 +3305,10 @@
               DOLNY_PROG_WYKONANIA: DOLNY_PROG_WYKONANIA, GORNY_PROG_WYKONANIA: GORNY_PROG_WYKONANIA,
               OBNIZKA_PRZY_NIEDOWYKONANIU: OBNIZKA_PRZY_NIEDOWYKONANIU },
     ZAMKNIECIE: ZAMKNIECIE,
+    ulozZWariantem: ulozZWariantem,
+    stopnieMarszobiegu: stopnieMarszobiegu,
+    PIERWSZY_PLAN: { PROG_KM: PP_PROG_KM, CEL_MIN: PP_CEL_MIN, TYGODNI: PP_TYGODNI, DNI: PP_DNI.slice(),
+                     MIN_DO_STARTU: PP_MIN_DO_STARTU },
     tydzienNalezyDoNas: tydzienNalezyDoNas,
     MIN_JEDNOSTKI_KM: MIN_JEDNOSTKI_KM,
     mnoznikSzczytu: mnoznikSzczytu,
