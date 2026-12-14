@@ -117,6 +117,7 @@
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
 <script src="sb.js"></script>
 <script src="js/potwierdzenie-maila.js"></script>
+<script src="js/dialogi.js"></script>
 <script src="js/akcja.mjs"></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
@@ -198,7 +199,7 @@ body::after{
 }
 .logo-sub{
   font-size:9px;letter-spacing:0.38em;text-transform:uppercase;
-  color:var(--muted);font-family:'DM Mono',monospace;margin-top:6px;
+  color:var(--muted);font-family:'DM Sans',sans-serif;margin-top:6px;
 }
 
 /* ── CARD ───────────────────────────────────────────────────────────── */
@@ -237,7 +238,7 @@ body::after{
 .tab{
   flex:1;padding:9px;text-align:center;
   font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
-  font-family:'DM Mono',monospace;color:var(--muted);
+  font-family:'DM Sans',sans-serif;color:var(--muted);
   cursor:pointer;border-radius:11px;border:none;background:transparent;
   transition:all 0.18s;-webkit-tap-highlight-color:transparent;
 }
@@ -251,7 +252,7 @@ body::after{
 .field{margin-bottom:15px;}
 .field label{
   display:block;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;
-  color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:7px;
+  color:var(--muted);font-family:'DM Sans',sans-serif;margin-bottom:7px;
 }
 .field input{
   width:100%;
@@ -291,7 +292,7 @@ body::after{
 .role-btn.sel .role-icon{color:var(--st-akcent);}
 .role-label{
   font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
-  font-family:'DM Mono',monospace;color:var(--muted);
+  font-family:'DM Sans',sans-serif;color:var(--muted);
 }
 .role-btn.sel .role-label{color:var(--st-akcent);}
 
@@ -300,7 +301,7 @@ body::after{
   width:100%;
   background:linear-gradient(135deg,#d44c18,var(--st-akcent),var(--st-akcent2));
   color:#fff;border:none;border-radius:14px;
-  padding:15px;font-family:'DM Mono',monospace;
+  padding:15px;font-family:'DM Sans',sans-serif;
   font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
   cursor:pointer;transition:all 0.18s;
   display:flex;align-items:center;justify-content:center;gap:8px;
@@ -333,9 +334,9 @@ body::after{
 
 /* ── FORGOT ─────────────────────────────────────────────────────────── */
 .forgot{text-align:right;margin-top:6px;}
-.forgot a{font-size:11px;color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;letter-spacing:0.08em;transition:color 0.15s;}
+.forgot a{font-size:11px;color:var(--muted);text-decoration:none;font-family:'DM Sans',sans-serif;letter-spacing:0.08em;transition:color 0.15s;}
 .forgot a:hover{color:var(--st-akcent);}
-.pass-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;}
+.pass-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:6px 8px;}
 .pass-toggle:hover{color:var(--st-akcent);}
 
 /* ── SUCCESS STATE ──────────────────────────────────────────────────── */
@@ -343,7 +344,7 @@ body::after{
 .success-icon{margin-bottom:16px;display:flex;align-items:center;justify-content:center;}
 .success-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--st-ok);margin-bottom:8px;letter-spacing:0.04em;}
 .success-msg{font-size:13px;color:var(--st-tekst2);line-height:1.65;}
-.success-redirect{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:14px;letter-spacing:0.08em;}
+.success-redirect{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif;margin-top:14px;letter-spacing:0.08em;}
 .sk-wysylka{margin-top:18px;}
 .sk-info{margin-top:10px;font-size:13px;line-height:1.5;color:var(--st-tekst2);min-height:18px;}
 .sk-info.err{color:#ff9a9a;}
@@ -353,7 +354,7 @@ body::after{
 /* ── FOOTER ─────────────────────────────────────────────────────────── */
 .footer-note{
   text-align:center;font-size:10px;color:var(--muted);
-  margin-top:22px;font-family:'DM Mono',monospace;
+  margin-top:22px;font-family:'DM Sans',sans-serif;
   letter-spacing:0.08em;opacity:0.7;
 }
 
@@ -420,7 +421,7 @@ body.show-hero .container { display: none; }
 }
 .hero-logo-overlay .logo-text span { color: var(--st-akcent); }
 .hero-logo-overlay .logo-sub {
-  font-family: 'DM Mono', monospace;
+  font-family: 'DM Sans',sans-serif;
   font-size: 9px;
   letter-spacing: 0.18em;
   color: rgba(255,255,255,0.7);
@@ -444,7 +445,7 @@ body.show-hero .container { display: none; }
 .hero-quote .accent { color: var(--st-akcent); }
 .hero-quote .line2 { display: block; margin-top: 4px; }
 .hero-tagline {
-  font-family: 'DM Mono', monospace;
+  font-family: 'DM Sans',sans-serif;
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -457,7 +458,7 @@ body.show-hero .container { display: none; }
    Wcześniej były tu trzy linijki — zagęściły stronę, która ma cytat i trzy
    przyciski. Jedna linia kosztuje ~30 px zamiast ~100 px. */
 .hero-jak {
-  font-family: 'DM Mono', monospace;
+  font-family: 'DM Sans',sans-serif;
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.12em;
@@ -472,7 +473,7 @@ body.show-hero .container { display: none; }
   border: none;
   border-radius: 14px;
   padding: 16px 24px;
-  font-family: 'DM Mono', monospace;
+  font-family: 'DM Sans',sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -487,7 +488,7 @@ body.show-hero .container { display: none; }
   background: transparent;
   border: none;
   color: var(--muted);
-  font-family: 'DM Mono', monospace;
+  font-family: 'DM Sans',sans-serif;
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -545,7 +546,7 @@ body.show-hero .container { display: none; }
   }
   .hero-logo-desktop .logo-text span { color: var(--st-akcent); }
   .hero-logo-desktop .logo-sub {
-    font-family: 'DM Mono', monospace;
+    font-family: 'DM Sans',sans-serif;
     font-size: 10px;
     letter-spacing: 0.2em;
     color: rgba(255,255,255,0.5);
@@ -613,10 +614,10 @@ body.loading::after {
 }
 /* blizna-603a: style z atrybutów na klasy (te same deklaracje; własności nie nakładają się na reguły arkusza, display zostaje w atrybutach) */
 .ix-fao51a{width:100%;max-width:360px;margin-top:18px}
-.ix-1cmfsgf{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Mono',monospace;margin-bottom:6px}
+.ix-1cmfsgf{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--st-ok);font-family:'DM Sans',sans-serif;margin-bottom:6px}
 .ix-1bk4wxf{font-size:13px;color:var(--st-tekst);margin-bottom:12px}
-.ix-1x24qeg{flex:2;background:linear-gradient(135deg,#2a8a50,var(--st-ok));color:#071209;border:none;border-radius:11px;padding:11px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 14px rgba(var(--st-ok-rgb), 0.3);font-weight:600}
-.ix-178uovt{flex:1;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--st-linia);border-radius:11px;padding:11px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer}
+.ix-1x24qeg{flex:2;background:linear-gradient(135deg,#2a8a50,var(--st-ok));color:#071209;border:none;border-radius:11px;padding:11px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 14px rgba(var(--st-ok-rgb), 0.3);font-weight:600}
+.ix-178uovt{flex:1;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--st-linia);border-radius:11px;padding:11px;font-family:'DM Sans',sans-serif;font-size:10px;cursor:pointer}
 .ix-1cz7cci{cursor:pointer}
 .ix-1w36kmc{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.04em;margin-bottom:6px}
 .ix-wbh3ng{font-size:12px;color:var(--st-tekst2);line-height:1.6;margin-bottom:16px}
@@ -666,7 +667,7 @@ body.loading::after {
     </div>
     <!-- CTA -->
     <div class="hero-cta-wrap">
-      <button class="hero-cta" onclick="skipToLogin()">Zaczynamy →</button>
+      <button class="hero-cta" onclick="skipToLogin()">Zaczynamy <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       <button class="hero-skip" onclick="window.location.href='demo.html'" style="border:1px solid rgba(232,86,30,0.45);border-radius:12px;padding:12px 18px;color:#e8561e;background:rgba(232,86,30,0.07);font-weight:700;">Zobacz demo — bez konta</button>
       <button class="hero-skip" onclick="dismissHero()">O nas</button>
     </div>
@@ -692,7 +693,7 @@ body.loading::after {
       <div class="ix-1cmfsgf">Jesteś zalogowany</div>
       <div id="session-email" class="ix-1bk4wxf">—</div>
       <div style="display:flex;gap:8px;">
-        <button onclick="continueSession()" class="ix-1x24qeg">Kontynuuj →</button>
+        <button onclick="continueSession()" class="ix-1x24qeg">Kontynuuj <span class="ik ik-strzalka" aria-hidden="true"></span></button>
         <button onclick="logoutSession()" class="ix-178uovt">Wyloguj</button>
       </div>
     </div>
@@ -715,10 +716,10 @@ body.loading::after {
         <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
         <div class="forgot"><a href="#" onclick="forgotPassword();return false;">Zapomniałem hasła</a></div>
       </div>
-      <button class="btn" id="btn-login" onclick="login()">Zaloguj się →</button>
+      <button class="btn" id="btn-login" onclick="login()">Zaloguj się <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       <div id="login-ponownie" style="display:none;"><button class="btn" id="btn-resend-login" type="button" onclick="wyslijLinkPonownie('logowanie')">Wyślij link jeszcze raz</button></div>
       <a href="demo.html" style="display:block;text-align:center;margin-top:14px;padding:12px;border:1px solid rgba(232,86,30,0.4);border-radius:12px;color:#e8561e;background:rgba(232,86,30,0.06);font-weight:700;font-size:14px;text-decoration:none;">👀 Zobacz aplikację od środka — demo bez konta</a>
-      <button onclick="shareBiegamy()" style="display:block;width:100%;text-align:center;margin-top:10px;padding:11px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;color:rgba(240,237,232,0.75);background:rgba(255,255,255,0.03);font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;">↗ Poleć BiegaMy znajomym</button>
+      <button onclick="shareBiegamy()" style="display:block;width:100%;text-align:center;margin-top:10px;padding:11px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;color:rgba(240,237,232,0.75);background:rgba(255,255,255,0.03);font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;"><span class="ik ik-trend-gora" aria-hidden="true"></span> Poleć BiegaMy znajomym</button>
     </div>
 
     <!-- REGISTER FORM -->
@@ -750,7 +751,7 @@ body.loading::after {
         <label for="reg-terms" class="ix-1cz7cci">Akceptuję <a href="terms.html" target="_blank" rel="noopener" style="color:var(--st-akcent);text-decoration:none;border-bottom:1px solid rgba(var(--st-akcent-rgb),0.4);">regulamin</a> i <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--st-akcent);text-decoration:none;border-bottom:1px solid rgba(var(--st-akcent-rgb),0.4);">politykę prywatności</a></label>
       </div>
 
-      <button class="btn" id="btn-register" onclick="register()">Utwórz konto →</button>
+      <button class="btn" id="btn-register" onclick="register()">Utwórz konto <span class="ik ik-strzalka" aria-hidden="true"></span></button>
     </div>
 
     <!-- USTAW NOWE HASŁO (1.11.2026) — cel linku „Zapomniałem hasła" (?reset=1 / PASSWORD_RECOVERY). Do tej pory link
@@ -772,7 +773,7 @@ body.loading::after {
           <button type="button" class="pass-toggle" onclick="togglePass('reset-pass2', this)">Pokaż</button>
         </div>
       </div>
-      <button class="btn" id="btn-reset" onclick="setNewPassword()">Zapisz nowe hasło →</button>
+      <button class="btn" id="btn-reset" onclick="setNewPassword()">Zapisz nowe hasło <span class="ik ik-strzalka" aria-hidden="true"></span></button>
       <div class="forgot" style="text-align:center;margin-top:14px;"><a href="#" onclick="cancelReset();return false;">Wróć do logowania</a></div>
     </div>
 
@@ -920,7 +921,7 @@ async function _odswiezAkcjeLanding() {
     if (!d || !d.start) { el.hidden = true; return; }   // data startu wyłącznie z licznika (akcje.start)
     const zap = String(d.data_zapowiedzi || d.start);   // Z (Filip 3.11): data na zapowiedzi ≠ data startu — teaser z data_zapowiedzi, „Dziś…” według start
     const krotka = Number(zap.slice(8, 10)) + '.' + zap.slice(5, 7);
-    el.innerHTML = '<div style="text-align:center;font-family:&quot;Bebas Neue&quot;,Inter,sans-serif;font-size:30px;letter-spacing:.06em;color:#e8561e;">' + krotka + '</div>' +
+    el.innerHTML = '<div style="text-align:center;font-family:&quot;Bebas Neue&quot;,&quot;DM Sans&quot;,sans-serif;font-size:30px;letter-spacing:.06em;color:#e8561e;">' + krotka + '</div>' +
       '<div style="text-align:center;font-size:13px;color:rgba(240,237,232,.7);margin-top:2px;">' + (dzis >= String(d.start) ? 'Dziś. Jedno kliknięcie zmieni wszystko.' : 'Zapamiętaj tę datę.') + '</div>';
     el.hidden = false;
     return;
@@ -928,7 +929,7 @@ async function _odswiezAkcjeLanding() {
   el.innerHTML = '<div class="akcja-karta"><div class="akcja-nazwa">' + window.escapeHtml(d.nazwa || '') + '</div>' + window.BM_AKCJA.pasekHtml(d) +
     '<div class="akcja-filip">' + window.escapeHtml(window.BM_AKCJA.tekstFilipa(d)) + '</div>' +
     '<div class="akcja-przyciski">' + (d.koniec ? '' : '<a class="akcja-wiecej" href="#dolacz" onclick="doRejestracji();return false;">Dołącz i biegnij</a>') +
-    '<a class="akcja-link" href="dla-fabianka.html">Szczegóły ›</a></div></div>';
+    '<a class="akcja-link" href="dla-fabianka.html">Szczegóły <span class="ik ik-prawo" aria-hidden="true"></span></a></div></div>';
   el.hidden = false;
 }
 /* Ten kod JUŻ siedzi w obsłudze DOMContentLoaded (linia ~778) — drugi listener DOMContentLoaded dodany w trakcie tego
@@ -1061,9 +1062,9 @@ function setLoading(btnId, loading) {
   } else {
     btn.disabled = false;
     if (btnId === 'btn-login') {
-      btn.innerHTML = 'Zaloguj się →';
+      btn.innerHTML = 'Zaloguj się <span class="ik ik-strzalka" aria-hidden="true"></span>';
     } else {
-      btn.innerHTML = 'Utwórz konto →';
+      btn.innerHTML = 'Utwórz konto <span class="ik ik-strzalka" aria-hidden="true"></span>';
     }
   }
 }
@@ -1287,7 +1288,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
       <div class="ix-1sg7dm2">Zainstaluj aplikację BiegaMy</div>
       <div id="pwa-cloud-sub" class="ix-1cpxp83">Pełny ekran, szybki dostęp, powiadomienia.</div>
     </div>
-    <button onclick="pwaDismiss()" class="ix-1lhxqeh">✕</button>
+    <button onclick="pwaDismiss()" class="ix-1lhxqeh" aria-label="Zamknij"><span class="ik ik-zamknij" aria-hidden="true"></span></button>
   </div>
   <div id="pwa-cloud-actions" style="margin-top:11px;">
     <button id="pwa-install-btn" onclick="pwaInstall()" class="ix-s2nlpq">Zainstaluj</button>
@@ -1314,7 +1315,7 @@ setTimeout(function(){
   /* FORCE: ?install=1 pokazuje chmurke ZAWSZE — nawet gdy apka juz zainstalowana (brak beforeinstallprompt) */
   if(_forced && document.getElementById('pwa-cloud').style.display==='none'){
     if(!_pwaDeferred){
-      document.getElementById('pwa-cloud-sub').innerHTML='Chrome: menu <b style="color:#e8561e">⋮</b> → <b style="color:#e8561e">„Dodaj do ekranu głównego”</b> (lub „Zainstaluj aplikację”).';
+      document.getElementById('pwa-cloud-sub').innerHTML='Chrome: menu <b style="color:#e8561e">⋮</b> <span class="ik ik-strzalka" aria-hidden="true"></span> <b style="color:#e8561e">„Dodaj do ekranu głównego”</b> (lub „Zainstaluj aplikację”).';
       document.getElementById('pwa-cloud-actions').style.display='none';
     }
     document.getElementById('pwa-cloud').style.display='';
@@ -1330,8 +1331,9 @@ setTimeout(function(){
 async function shareBiegamy(){
   var data={ title:'BiegaMy \u2014 trenuj z nami', text:'Trenuj\u0119 z BiegaMy \u2014 forma, plany i trener, kt\u00F3ry jest obok. Zobacz:', url:'https://biegamy.run' };
   try{ if(navigator.share){ await navigator.share(data); return; } }catch(e){ if(e && e.name==='AbortError') return; }
-  try{ await navigator.clipboard.writeText(data.url); alert('Link skopiowany \u2014 wklej znajomym!'); }
-  catch(e){ prompt('Skopiuj link:', data.url); }
+  try{ await navigator.clipboard.writeText(data.url); }
+  catch(e){ await zapytaj('Skopiuj link:', data.url); return; }
+  await okno('Link skopiowany \u2014 wklej znajomym!');
 }
 </script>
 </body>
