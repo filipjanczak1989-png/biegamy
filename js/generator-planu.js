@@ -3338,6 +3338,8 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.GeneratorPlanu = API;
+  /* G1: bez window i bez module (import w Edge Function / Deno) silnik wystawia się na globalThis, jak js/riegel.js; w przeglądarce i w Node nic się nie zmienia */
+  if (!root && !(typeof module !== 'undefined' && module.exports) && typeof globalThis !== 'undefined') globalThis.GeneratorPlanu = API;
 
   // ── SELF-TEST (Node: `node js/generator-planu.js`) ──────────────────────────
   if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
