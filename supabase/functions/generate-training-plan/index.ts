@@ -39,6 +39,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { formaSeria, monotoniaIStrain, trendEfPct } from "../_shared/reguly-treningow.mjs";
+import { wierszZuzyciaPlanu } from "../_shared/zuzycie-planu.mjs";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SB_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;   // rotacja: nowy sb_secret priorytet, legacy fallback
@@ -1847,7 +1848,7 @@ async function fetchImageAsBase64(url: string): Promise<{ data: string; mediaTyp
 
 // ─── Wywołanie Claude API ───────────────────────────────────────────────
 // ✨ v2.6: Druga sygnatura — dla user message z obrazkami (vision)
-async function callClaude(prompt: string, imageMessages: any[] = []): Promise<any> {
+async function callClaude(prompt: string, imageMessages: any[] = [], zuzycie?: { usage?: any; model?: string }): Promise<any> {
   // Jeśli są obrazki — zbuduj content jako multimodal array
   const userContent: any[] = imageMessages.length > 0
     ? [{ type: "text", text: prompt }, ...imageMessages]
@@ -1873,6 +1874,8 @@ async function callClaude(prompt: string, imageMessages: any[] = []): Promise<an
   }
 
   const data = await response.json();
+  /* blizna 604: tylko liczby i nazwa modelu, nigdy treść; zapis robi handler w finally */
+  if (zuzycie) { zuzycie.usage = data.usage; zuzycie.model = data.model || CLAUDE_MODEL; }
   const text = data.content?.[0]?.text || "";
 
   // Parse JSON — usuń ewentualne ```json ... ``` lub inne backticki
@@ -2329,7 +2332,20 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
     }
     
     console.log(`[generate-training-plan] Calling Claude — athlete:${athlete_id} plan_type:${plan_type} weeks:${weeks}`);
-    const aiResponse = await callClaude(prompt, imageMessages);
+    const zuzycie: { usage?: any; model?: string } = {};
+    let aiResponse: any;
+    try {
+      aiResponse = await callClaude(prompt, imageMessages, zuzycie);
+    } finally {
+      /* blizna 604: pomiar kosztu planu; błąd zapisu nigdy nie psuje planu, a w logu nie ma treści */
+      try {
+        const wiersz = wierszZuzyciaPlanu({ userId: coachId, model: zuzycie.model, rodzaj: plan_type, usage: zuzycie.usage });
+        if (wiersz) {
+          const { error: eZuz } = await supabase.from("ai_usage_log").insert(wiersz);
+          if (eZuz) console.error("[generate-training-plan] zapis zużycia nieudany:", eZuz.code || eZuz.message);
+        }
+      } catch (eZ) { console.error("[generate-training-plan] zapis zużycia: wyjątek"); }
+    }
 
     // ─── Validate response ─────
     if (!aiResponse.workouts || !Array.isArray(aiResponse.workouts) || aiResponse.workouts.length === 0) {
