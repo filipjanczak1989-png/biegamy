@@ -35,7 +35,7 @@ test('603c: bieg.html ma ?v= równy skrótowi zmienionego akcja.mjs', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'bieg.html'), 'utf8'), new RegExp('js/akcja\\.mjs\\?v=' + sk));
 });
 
-test('603c: pismo i literały kolorów karty zostają (Inter na DM Sans to osobna paczka)', () => {
-  assert.match(mjs, /font-family:Inter,system-ui,sans-serif/);
+test('603c: literały kolorów karty zostają (pismo zmieniła 603d: DM Sans zamiast Intera)', () => {
+  assert.match(mjs, /font-family:'DM Sans',system-ui,sans-serif/);
   assert.match(mjs, /linear-gradient\(90deg,#e8561e,#ff8a3d\)/);
 });
