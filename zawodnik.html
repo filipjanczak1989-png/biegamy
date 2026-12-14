@@ -1791,7 +1791,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
         <input id="gen-race-input" type="text" placeholder="np. Maraton Warszawski 2026" autocomplete="off"
           oninput="goalSuggest(this.value, { sugId:'gen-suggest', pick:'genPickRace' })"
           style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
-        <div id="gen-suggest" style="display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--card2);border:1px solid var(--accent);border-radius:8px;max-height:200px;overflow-y:auto;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.6);"></div>
+        <div id="gen-suggest" style="display:none;position:relative;margin-top:4px;background:var(--card2);border:1px solid var(--accent);border-radius:8px;max-height:200px;overflow-y:auto;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.6);"></div>
         <!-- Bez tego zdania pole wygląda na zwykły wpis tekstowy i nikt nie wie,
              że coś się pod nim wysunie. Zmierzone 17.08.2026: kalendarz startów
              ma 16 zatwierdzonych biegów z datą w przyszłości, więc lista NIE jest
@@ -3927,7 +3927,7 @@ function _goalPodepnijKlik(sg) {
     if (!_GOAL_PICK[f] || typeof window[f] !== 'function') return;
     if (f === 'goalPickImpreza') window.goalPickImpreza({ klucz: w.getAttribute('data-klucz'), nazwa: w.getAttribute('data-nazwa'),
       data: w.getAttribute('data-data'), miejscowosc: w.getAttribute('data-miejsce') || null });
-    else window[f](w.getAttribute('data-race-id'), w.getAttribute('data-nazwa'), w.getAttribute('data-data'));
+    else window[f](w.getAttribute('data-race-id'), w.getAttribute('data-nazwa'), w.getAttribute('data-data'), w.getAttribute('data-km'));
   });
 }
 function _goalWiersz(attrs, dStr, nazwa, meta) {
@@ -3979,6 +3979,7 @@ async function goalSuggest(q, opts) {
         : 'Brak w kalendarzu — zapiszemy cel i zgłosimy imprezę do kalendarza';
       sg.innerHTML = '<div style="padding:10px 12px;font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">' + brak + '</div>';
       sg.style.display = 'block';
+      if (opts && typeof window.genPokazDate === 'function') window.genPokazDate(true);   /* 606b: „wpisz datę w polu niżej” — pole ma być wtedy widać */
       return;
     }
     const e = window.escapeHtml;
@@ -3986,7 +3987,7 @@ async function goalSuggest(q, opts) {
       const d = new Date(r.date + 'T00:00:00');
       const dStr = d.toLocaleDateString('pl-PL', { day:'numeric', month:'short' });
       const dist = r.distance_km ? Math.round(r.distance_km*10)/10 + ' km' : '';
-      return _goalWiersz('data-pick="' + e(pickFn) + '" data-race-id="' + e(r.id) + '" data-nazwa="' + e(r.name) + '" data-data="' + e(r.date) + '"',
+      return _goalWiersz('data-pick="' + e(pickFn) + '" data-race-id="' + e(r.id) + '" data-nazwa="' + e(r.name) + '" data-data="' + e(r.date) + '" data-km="' + e(r.distance_km == null ? '' : r.distance_km) + '"',
         dStr, r.name, (r.city || '—') + (dist ? ' · ' + dist : ''));
     }).concat(imprezy.map(function (i) {
       const dStr = new Date(i.data + 'T00:00:00').toLocaleDateString('pl-PL', { day:'numeric', month:'short' });
@@ -5332,7 +5333,8 @@ async function loadAvatarTopbar(athleteId) {
    `onfocus=select()` jest częścią tej samej poprawki: pole z gotowym „00"
    i maxlength=2 odrzucałoby wpisywanie (dwie cyfry już są). Zaznaczenie
    przy wejściu sprawia, że pierwsza wciśnięta cyfra podmienia zawartość. */
-var SEKUNDY_DOMYSLNE = '00';
+/* 606b: sekundy zaczynają PUSTE (wpisane „00” wyglądało jak podany cel); puste sekundy znaczą zero w _czasZPol, a stan „pusty” dalej liczą godziny i minuty. */
+var SEKUNDY_DOMYSLNE = '';
 function _czasPolaHtml(prefix) {
   const pole = function (sufiks, etykieta, maxLen, wartosc) {
     return '<div>'
@@ -5718,15 +5720,44 @@ function _genSprawdzTempo(dystansKlucz, czasS) {
 }
 
 // Wybór biegu z kalendarza startów — ta sama wyszukiwarka co w modalu celu
-window.genPickRace = function (raceId, raceName, raceDate) {
+/* 606b: dystans biegu z kalendarza (km → klucz silnika); poza znanymi dystansami nie zgadujemy, zostaje to, co wybrał człowiek. */
+function _genDystansZKm(km) {
+  const n = parseFloat(km);
+  if (!(n > 0)) return null;
+  if (n >= 4.5 && n <= 5.5) return '5k';
+  if (n >= 9.5 && n <= 10.5) return '10k';
+  if (n >= 20.5 && n <= 21.6) return 'half';
+  if (n >= 41.5 && n <= 43) return 'marathon';
+  return null;
+}
+window.genPickRace = function (raceId, raceName, raceDate, raceKm) {
   _genRaceDate = raceDate;
+  const klucz = _genDystansZKm(raceKm);
+  if (klucz) {
+    _genDystans = klucz;
+    document.querySelectorAll('#gen-dystans .type-pill').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('onclick') || '').indexOf("'" + klucz + "'") > -1); });
+    _genCelEtykieta();
+  }
   document.getElementById('gen-race-input').value = raceName;
   document.getElementById('gen-date-input').value = raceDate;
   const sg = document.getElementById('gen-suggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
   const lk = document.getElementById('gen-race-linked');
-  if (lk) { lk.textContent = 'Z kalendarza startów: ' + raceDate; lk.style.display = 'block'; }
+  if (lk) { lk.textContent = 'Z kalendarza startów: ' + raceDate + (klucz ? ' · ' + window.GeneratorPlanu.DYSTANSE[klucz].etykieta.toLowerCase() : ''); lk.style.display = 'block'; }
   _genSchowajDate();   /* blizna-477: bieg z listy niesie datę, osobne pole nie jest potrzebne */
 };
+
+/* 606b: lista podpowiedzi biegów zamyka się po kliknięciu poza nią i polem biegu oraz klawiszem Escape (nic nie zostaje otwarte nad resztą formularza). */
+document.addEventListener('click', function (ev) {
+  const sg = document.getElementById('gen-suggest');
+  if (!sg || sg.style.display === 'none') return;
+  if (sg.contains(ev.target) || ev.target.id === 'gen-race-input') return;
+  sg.style.display = 'none';
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Escape') return;
+  const sg = document.getElementById('gen-suggest');
+  if (sg && sg.style.display !== 'none') sg.style.display = 'none';
+});
 
 /* Poziom wyjściowy — WYŁĄCZNIE z training_logs, zgodnie ze specem.
    Świadomie NIE używamy athletes.pb_*: te wartości są niedatowane i mogą pochodzić

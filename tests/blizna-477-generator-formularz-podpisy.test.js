@@ -77,7 +77,7 @@ test('(4) termin to jedno pytanie: data pokazuje się na życzenie albo gdy jej 
   f.F._genSchowajDate(); assert.equal(f.e['gen-data-blok'].style.display, 'none'); assert.equal(f.e['gen-data-pokaz'].style.display, '');
   f.F.genPokazDate(true); assert.equal(f.e['gen-date-input'].fokus, 1, 'przy komunikacie o braku daty pole się pokazuje, ale nie porywa kursora');
   assert.match(STRONA, /if \(!data\)\s+\{ _genBlad\('Podaj datę startu albo wybierz bieg z kalendarza\.'\); genPokazDate\(true\); return; \}/);
-  assert.match(STRONA, /lk\.textContent = 'Z kalendarza startów: ' \+ raceDate; lk\.style\.display = 'block'; \}\n  _genSchowajDate\(\);/);
+  assert.match(STRONA, /lk\.textContent = 'Z kalendarza startów: ' \+ raceDate \+ \(klucz \? [^\n]*\);? ?lk\.style\.display = 'block'; \}\n  _genSchowajDate\(\);/);
   assert.match(STRONA, /_genCelEtykieta\(\); _genSchowajDate\(\);   \/\* blizna-477 \*\/\n  const lk = document\.getElementById\('gen-race-linked'\)/, 'każde otwarcie formularza zaczyna od jednego pytania');
 });
 
