@@ -157,6 +157,7 @@ Deno.serve(async (req) => {
         race_added: { title: "Nowy start", url: "/races.html" },
         ai_report: { title: "Nowy raport od trenera", url: "/raporty.html" },
         wpis_komentarz: { title: "Nowy komentarz", url: adresKomentarza(notif.klucz) },   // blizna-514: adres z klucza p:<wpis>:k:<komentarz>
+        bol_zgloszony: { title: "Zawodnik zgłosił ból", url: "/trener.html" },   // blizna-605: push do trenera od razu po zgłoszeniu bólu
         brawa: { title: "Brawa 👏", url: "/zawodnik.html?section=social" },   // blizna-480: jeden push na zdarzenie (pierwsze brawo)
       };
       let meta = map[type] || { title: "BiegaMy", url: "/zawodnik.html" };
@@ -189,6 +190,8 @@ Deno.serve(async (req) => {
           requireInteraction = true;
         }
       }
+
+      if (type === "bol_zgloszony") { requireInteraction = true; customTag = "bol_" + (notif.klucz || athlete_id); }   // blizna-605: bez ciszy nocnej, zostaje na ekranie
 
       title = meta.title;
       url = meta.url;

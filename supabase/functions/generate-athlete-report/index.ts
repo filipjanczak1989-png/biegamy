@@ -21,6 +21,8 @@ import {
   SAMOPOCZUCIE_RAPORT, SAMOPOCZUCIE_TON, TSB_PROGI, METRYKA_WERSJA,
 } from "../_shared/reguly-treningow.mjs";
 
+import { najgorszeZgloszenie, sekcjaBoluDlaPromptu, priorytetRaportuZBolu } from "../_shared/bol-trener.mjs";   // blizna-605
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -791,6 +793,13 @@ Deno.serve(async (req) => {
       .order("created_at", { ascending: false })
       .limit(20);
 
+    /* blizna-605: aktywne zgłoszenie bólu zawodnika (injuries) — do promptu i do minimalnego priorytetu raportu */
+    let bolAktywny: any = null;
+    try {
+      const { data: bolRows } = await supabase.from("injuries").select("poziom, miejsce, created_at, resolved_at").eq("athlete_id", athlete_id).is("resolved_at", null);
+      bolAktywny = najgorszeZgloszenie(bolRows || []);
+    } catch (e) { console.error("injuries:", (e as Error)?.message); }
+
     const { data: prevReportsWithReactions } = await supabase
       .from("ai_reports")
       .select("id, generated_at, report_type, summary, athlete_feedback, athlete_reaction, content_markdown_edited")
@@ -1160,6 +1169,7 @@ ${learningSignals.join("\n\n")}
       + coachStyleSection 
       + klaudiuszBriefSection 
       + persistentNotesSection 
+      + sekcjaBoluDlaPromptu(bolAktywny)
       + learningLoopSection 
       + coachNoteSection;
     
@@ -1345,6 +1355,8 @@ ${reportMarkdown}
       const priorityMatchEN = reportMarkdown.match(/PRIORITY:\s*(green|yellow|red)/i);
       if (priorityMatchEN) priority = priorityMatchEN[1].toLowerCase();
     }
+
+    priority = priorytetRaportuZBolu(priority, bolAktywny);   // blizna-605: zgłoszony ból podnosi priorytet raportu, model go nie obniży
 
     let summary = null;
     const tldrMatch = period_days === 1

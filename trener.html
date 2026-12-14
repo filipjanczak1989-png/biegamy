@@ -3327,6 +3327,7 @@ async function renderDbAthletes(list) {
       .select('athlete_id,poziom,miejsce').is('resolved_at', null).in('athlete_id', _allIds);
     (_bolRows || []).forEach(r => { if (!_bolByAth[r.athlete_id]) _bolByAth[r.athlete_id] = r; });
   } catch (e) { /* brak tabeli = lista jak przedtem */ }
+  window._bolZnane = new Set(Object.keys(_bolByAth));   /* blizna-605: stan znany panelowi, odniesienie dla sprawdzenia co minutę */
 
   /* blizna-457: ZMIANY W PLANIE zrobione przez zawodnika w ostatnich 48 godzinach (przesunięcie, zmiana km, „Nie zrobię”, usunięcie własnego treningu).
      Trener nie musi mieć włączonych powiadomień: liczba stoi na karcie zawodnika, dotknięcie otwiera jego kalendarz na liście zmian.
@@ -4470,6 +4471,22 @@ function initRealtimeNotifications() {
    Teraz: jedna funkcja i jedno żądanie (lista zawodników z pamięci strony, _dbAthletes), jeden zegar co 60 s, a przy ukrytej
    karcie zegar stoi. Po powrocie do karty jedno odświeżenie od razu i zegar rusza znowu.
    Trener widzi to samo co dotąd: plakietkę z liczbą na dzwonku, kolor dzwonka i toast o nowej wiadomości. */
+/* blizna-605: nowe zgłoszenie bólu pojawia się w panelu w ciągu minuty, bez przeładowania: toast i odświeżenie listy ze znacznikiem */
+async function sprawdzNowyBol(athleteIds) {
+  if (!window._bolZnane) return;
+  try {
+    const { data, error } = await sb.from('injuries').select('athlete_id').is('resolved_at', null).in('athlete_id', athleteIds);
+    if (error || !data) return;
+    const teraz = new Set(data.map(r => r.athlete_id));
+    const nowe = [...teraz].filter(id => !window._bolZnane.has(id));
+    window._bolZnane = teraz;
+    if (!nowe.length) return;
+    const a = (_dbAthletes || []).find(x => x.id === nowe[0]);
+    showToast((a && a.full_name ? a.full_name : 'Zawodnik') + ' zgłosił ból' + (nowe.length > 1 ? ' (+' + (nowe.length - 1) + ')' : ''));
+    if (typeof loadAthletes === 'function') await loadAthletes();
+  } catch (e) { /* następna minuta */ }
+}
+
 const NIEPRZECZYTANE_CO_MS = 60000;
 let _coachMsgInterval = null;
 let _prevCoachMsgCount = 0;
@@ -4509,6 +4526,7 @@ async function checkUnreadMessages() {
       showToast('Nowa wiadomość od zawodnika');
     }
     _prevCoachMsgCount = ile;
+    await sprawdzNowyBol(athleteIds);
   } catch(e) {
   } finally { _nieprzeczytaneWToku = false; }
 }

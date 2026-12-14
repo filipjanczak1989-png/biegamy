@@ -17,6 +17,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formaSeria, monotoniaIStrain, sumaKmBiegowych } from "../_shared/reguly-treningow.mjs";
 import { zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN } from "../_shared/zmiany-planu-zdanie.mjs";   // blizna-457
+import { najgorszeZgloszenie, bolPoLudzku, dopiszBolDoBriefu } from "../_shared/bol-trener.mjs";   // blizna-605
 import { dzienWarszawa, zajmijBrief, zwolnijBrief, MODEL_W_TOKU } from "../_shared/brief-dnia.mjs";   // blizna-470
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -147,6 +148,7 @@ Deno.serve(async (req) => {
     // ✨ v3: 3d. VALIDATE NAMES — koryguje name jeśli AI pomyliło
     // (athlete_id jest poprawny po sanitizeBrief, ale name może być pomylony)
     brief = validateBriefNames(brief, context.athletes);
+    brief = dopiszBolDoBriefu(brief, context.athletes);   // blizna-605: zgłoszony ból zawsze trafia do briefu, niezależnie od modelu
 
     // ━━ 4. ZAPISZ BRIEF ━━
     /* blizna-457: jedno zdanie o zmianach, które zawodnicy zrobili w planie w ostatnich 48 h. Liczy je kod z historii zmian (nie model),
@@ -411,6 +413,13 @@ async function collectCoachContext(admin: any, coachId: string) {
     .eq("coach_id", coachId)
     .eq("is_resolved", false);
 
+  /* blizna-605: aktywne zgłoszenia bólu (injuries, resolved_at IS NULL) — liczy kod, nie model */
+  let bolRows: any[] = [];
+  try {
+    const { data: bolData } = await admin.from("injuries").select("athlete_id, poziom, miejsce, created_at, resolved_at").in("athlete_id", athleteIds).is("resolved_at", null);
+    bolRows = bolData || [];
+  } catch (e) { console.error("[Klaudiusz] injuries:", (e as Error)?.message); }
+
   // ━━ ANKIETY (intake) — ZAAKCEPTOWANE ━━
   const { data: intakes } = await admin
     .from("athlete_intake_forms")
@@ -566,6 +575,7 @@ async function collectCoachContext(admin: any, coachId: string) {
     log_comments: logComments,
     messages: messages || [],
     notes: notes || [],
+    bol: bolRows,
     intakes: intakes || [],
     intakes_pending: intakesPending || [],
     reports: reports || [],
@@ -684,6 +694,7 @@ async function callClaude(coach: any, ctx: any) {
     return {
       id: a.id,
       name: a.full_name,
+      bol_aktywny: bolPoLudzku(najgorszeZgloszenie(ctx.bol.filter((b: any) => b.athlete_id === a.id))),
       avatar: !!a.avatar_url,
       goal: a.goal,
       target_race: a.target_race,
@@ -950,6 +961,7 @@ KRYTERIA PRIORYTETÓW:
 🚨 PILNE (red):
 - Brak logu 3+ dni przy aktywnym planie (days_since_last_log >= 3 AND ma training_plans_active)
 - Realizacja <50% planu tygodniowego (realization_pct_7d < 50)
+- Aktywne zgłoszenie bólu (pole bol_aktywny, poziom 2 lub 3) — ZAWSZE w PILNYCH, desc podaje miejsce i poziom, bez diagnozy
 - Ból/kontuzja w komentarzu (sygnały: "bolało", "ciągnęło", "ciężko z X", liczba 5+/10 w bólu)
 - Wiadomość zawodnika do trenera bez odpowiedzi >48h (unanswered_athlete_msgs[].hours_ago > 48)
 - Athlete_feedback z reaction "thumbs_down" lub negatywny feedback na raporcie AI
