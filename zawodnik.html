@@ -1765,6 +1765,39 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
     </div>
 
     <div id="gen-form">
+      <!-- blizna-606c: „Twój start” — jeden blok na górze. Wyszukiwarka biegu; wybrany bieg zamienia się w plakietkę z „zmień” i wpisuje datę oraz dystans.
+           Data startu jest ZAWSZE widoczna (min = jutro, ustawiane przy otwarciu); ręczna zmiana daty odpina bieg, dystans zostaje. Pigułki „za N tyg.” wpisują datę liczoną w kodzie. -->
+      <div id="gen-start" style="margin-bottom:18px;">
+      <div id="gen-race-szukaj" style="margin-bottom:6px;position:relative;">
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:6px;" for="gen-race-input">Na jaki bieg się szykujesz?</label>
+        <input id="gen-race-input" type="text" placeholder="np. Maraton Warszawski 2026" autocomplete="off"
+          oninput="goalSuggest(this.value, { sugId:'gen-suggest', pick:'genPickRace' })"
+          style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
+        <div id="gen-suggest" style="display:none;position:relative;margin-top:4px;background:var(--card2);border:1px solid var(--accent);border-radius:8px;max-height:200px;overflow-y:auto;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.6);"></div>
+        <!-- Bez tego zdania pole wygląda na zwykły wpis tekstowy i nikt nie wie,
+             że coś się pod nim wysunie. Zmierzone 17.08.2026: kalendarz startów
+             ma 16 zatwierdzonych biegów z datą w przyszłości, więc lista NIE jest
+             pusta i podpowiedź ma czego dotyczyć. Sięga jednak tylko do 25.10 —
+             stąd druga połowa zdania: kto celuje dalej, ma od razu wiedzieć,
+             że wpisze datę ręcznie, zamiast szukać biegu, którego tam nie ma. -->
+        <div class="gen-pod">Wpisz dwie litery, a podpowiemy biegi z kalendarza startów.</div>
+      </div>
+      <div id="gen-race-plakietka" style="display:none;align-items:center;gap:10px;background:rgba(61,184,112,0.1);border:1px solid rgba(61,184,112,0.3);border-radius:8px;padding:6px 6px 6px 12px;margin-bottom:10px;font-size:13px;color:var(--green);">
+        <span id="gen-race-plakietka-tekst" style="flex:1;min-width:0;overflow-wrap:anywhere;"></span>
+        <button type="button" class="gen-link" style="margin:0;padding:0 10px;" onclick="genZmienBieg()">zmień</button>
+      </div>
+      <div style="margin:10px 0 8px;">
+        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:6px;" for="gen-date-input">Data startu</label>
+        <input id="gen-date-input" type="date" onchange="genDataRecznie()" oninput="genDataRecznie()" style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
+      </div>
+      <div class="gen-pod" style="margin:0 0 6px;">Nie masz jeszcze startu? Wybierz termin:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gen-tyg-pigulki">
+          <button type="button" class="type-pill" data-tyg="8" onclick="genDataZaTyg(this)">za 8 tyg.</button>
+          <button type="button" class="type-pill" data-tyg="12" onclick="genDataZaTyg(this)">za 12 tyg.</button>
+          <button type="button" class="type-pill" data-tyg="16" onclick="genDataZaTyg(this)">za 16 tyg.</button>
+      </div>
+      </div>
+
       <div style="margin-bottom:16px;">
         <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Na jaki dystans?</label>
         <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gen-dystans">
@@ -1784,28 +1817,6 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
         <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:6px;" id="gen-cel-etykieta">Cel czasowy (opcjonalnie)</label>
         <div id="gen-cel-pola"></div>
         <div class="gen-pod">Zostaw puste, jeśli nie masz celu: tempa policzymy z Twoich treningów.</div>
-      </div>
-
-      <div style="margin-bottom:6px;position:relative;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:6px;" for="gen-race-input">Na jaki bieg się szykujesz?</label>
-        <input id="gen-race-input" type="text" placeholder="np. Maraton Warszawski 2026" autocomplete="off"
-          oninput="goalSuggest(this.value, { sugId:'gen-suggest', pick:'genPickRace' })"
-          style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
-        <div id="gen-suggest" style="display:none;position:relative;margin-top:4px;background:var(--card2);border:1px solid var(--accent);border-radius:8px;max-height:200px;overflow-y:auto;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.6);"></div>
-        <!-- Bez tego zdania pole wygląda na zwykły wpis tekstowy i nikt nie wie,
-             że coś się pod nim wysunie. Zmierzone 17.08.2026: kalendarz startów
-             ma 16 zatwierdzonych biegów z datą w przyszłości, więc lista NIE jest
-             pusta i podpowiedź ma czego dotyczyć. Sięga jednak tylko do 25.10 —
-             stąd druga połowa zdania: kto celuje dalej, ma od razu wiedzieć,
-             że wpisze datę ręcznie, zamiast szukać biegu, którego tam nie ma. -->
-        <div class="gen-pod">Wpisz dwie litery, a podpowiemy biegi z kalendarza startów.</div>
-      </div>
-      <div id="gen-race-linked" style="display:none;background:rgba(61,184,112,0.1);border:1px solid rgba(61,184,112,0.3);border-radius:8px;padding:9px 10px;margin-bottom:8px;font-size:12px;color:var(--green);"></div>
-      <!-- blizna-477: jedno pytanie o termin. Data pokazuje się dopiero, gdy biegu nie ma na liście (albo gdy zabrakło jej przy „Ułóż plan”). -->
-      <button type="button" id="gen-data-pokaz" class="gen-link" onclick="genPokazDate()">Nie ma go na liście? Podaj datę startu</button>
-      <div id="gen-data-blok" style="display:none;margin-bottom:16px;">
-        <label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:6px;" for="gen-date-input">Data startu</label>
-        <input id="gen-date-input" type="date" style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
       </div>
 
       <div style="margin-bottom:20px;">
@@ -3979,7 +3990,6 @@ async function goalSuggest(q, opts) {
         : 'Brak w kalendarzu — zapiszemy cel i zgłosimy imprezę do kalendarza';
       sg.innerHTML = '<div style="padding:10px 12px;font-size:11px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">' + brak + '</div>';
       sg.style.display = 'block';
-      if (opts && typeof window.genPokazDate === 'function') window.genPokazDate(true);   /* 606b: „wpisz datę w polu niżej” — pole ma być wtedy widać */
       return;
     }
     const e = window.escapeHtml;
@@ -5514,17 +5524,20 @@ async function _odswiezOcenePlanu() {
 window._odswiezOcenePlanu = _odswiezOcenePlanu;
 
 let _genDystans = null, _genDni = null, _genRaceDate = null, _genFbDystans = null;
+/* 606c: skąd jest data startu: 'bieg' (z kalendarza startów), 'recznie' (pole daty), 'pigulka' (za N tygodni); idzie do telemetrii generator_proby.szczegoly. */
+let _genZrodloDaty = null;
 /* Czy krok 4 otwarto jako POPRAWKĘ kotwicy (człowiek ma już plan), czy jako
    brak danych. Rozstrzyga wyłącznie treść komunikatu przy niepełnym wypełnieniu
    — patrz genUlozPlan(). */
 let _genFbTrybPoprawka = false;
 
 function openGenModal() {
-  _genDystans = null; _genDni = null; _genRaceDate = null; _genFbDystans = null;
+  _genDystans = null; _genDni = null; _genRaceDate = null; _genFbDystans = null; _genZrodloDaty = null;
   _genFbReset();
   document.querySelectorAll('#gen-dystans .type-pill, #gen-dni .type-pill').forEach(b => b.classList.remove('on'));
   const ri = document.getElementById('gen-race-input'); if (ri) ri.value = '';
-  const di = document.getElementById('gen-date-input'); if (di) di.value = '';
+  const di = document.getElementById('gen-date-input'); if (di) { di.value = ''; di.min = _genDataPlusDni(1); }   /* 606c: min = jutro liczone przy każdym otwarciu */
+  _genPokazSzukajke(); _genZaznaczTyg(null);
   // Komponent czasu wstrzykiwany raz, przy otwarciu — jedna implementacja na oba pola
   const clp = document.getElementById('gen-cel-pola');
   if (clp && !clp.innerHTML) clp.innerHTML = _czasPolaHtml('gen-cel');
@@ -5532,8 +5545,7 @@ function openGenModal() {
   if (fbp && !fbp.innerHTML) fbp.innerHTML = _czasPolaHtml('gen-fb-czas');
   _czasResetPol('gen-cel'); _czasResetPol('gen-fb-czas');
   _genBlad('');
-  _genCelEtykieta(); _genSchowajDate();   /* blizna-477 */
-  const lk = document.getElementById('gen-race-linked'); if (lk) lk.style.display = 'none';
+  _genCelEtykieta();
   const sg = document.getElementById('gen-suggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
   document.getElementById('gen-form').style.display = 'block';
   const wy = document.getElementById('gen-wynik'); wy.style.display = 'none'; wy.innerHTML = '';
@@ -5555,17 +5567,52 @@ function _genCelTekst(klucz) {
   return d ? 'Cel na ' + String(d.etykieta).toLowerCase() + ' (opcjonalnie)' : 'Cel czasowy (opcjonalnie)';
 }
 function _genCelEtykieta() { const e = document.getElementById('gen-cel-etykieta'); if (e) e.textContent = _genCelTekst(_genDystans); }
-/** Termin: pole daty pokazujemy dopiero na życzenie (biegu nie ma na liście) albo gdy zabrakło daty przy „Ułóż plan”. */
-function genPokazDate(bezFokusu) {
-  const b = document.getElementById('gen-data-blok'), l = document.getElementById('gen-data-pokaz');
-  if (b) b.style.display = 'block';
-  if (l) l.style.display = 'none';
-  if (!bezFokusu) { const d = document.getElementById('gen-date-input'); if (d && d.focus) d.focus(); }
+/* ── 606c: blok „Twój start”. Data startu jest zawsze widoczna; bieg z listy, pigułka „za N tyg.” i ręczny wpis to trzy źródła tej samej daty. ── */
+/** Data za `dni` dni od `od` (domyślnie teraz), jako lokalny klucz RRRR-MM-DD. Liczy kod, nie tekst pigułki. */
+function _genDataPlusDni(dni, od) {
+  const d = od ? new Date(od.getTime()) : new Date();
+  d.setDate(d.getDate() + dni);
+  return _genKluczDaty(d);
 }
-function _genSchowajDate() {
-  const b = document.getElementById('gen-data-blok'), l = document.getElementById('gen-data-pokaz');
-  if (b) b.style.display = 'none';
-  if (l) l.style.display = '';
+function _genZaznaczTyg(btn) {
+  document.querySelectorAll('#gen-tyg-pigulki .type-pill').forEach(function (b) { b.classList.toggle('on', b === btn); });
+}
+function _genPokazSzukajke() {
+  const sz = document.getElementById('gen-race-szukaj'), pl = document.getElementById('gen-race-plakietka');
+  if (sz) sz.style.display = '';
+  if (pl) pl.style.display = 'none';
+}
+/** Odpina wybrany bieg (plakietka znika, wraca wyszukiwarka z pustym polem); data i dystans zostają. */
+function _genOdepnijBieg() {
+  _genRaceDate = null;
+  const ri = document.getElementById('gen-race-input'); if (ri) ri.value = '';
+  const sg = document.getElementById('gen-suggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
+  _genPokazSzukajke();
+}
+/** „zmień” na plakietce: wraca wyszukiwarka, data zostaje jako wpisana ręcznie. */
+function genZmienBieg() {
+  _genOdepnijBieg();
+  const di = document.getElementById('gen-date-input');
+  _genZrodloDaty = di && di.value ? 'recznie' : null;
+  const ri = document.getElementById('gen-race-input'); if (ri && ri.focus) ri.focus();
+}
+/** Człowiek zmienił datę ręcznie: odpina bieg (dystans zostaje) i zdejmuje zaznaczenie pigułki. */
+function genDataRecznie() {
+  const di = document.getElementById('gen-date-input'), v = di ? String(di.value || '').trim() : '';
+  if (_genRaceDate && v === _genRaceDate) return;
+  if (_genRaceDate) _genOdepnijBieg();
+  _genZaznaczTyg(null);
+  _genZrodloDaty = v ? 'recznie' : null;
+}
+/** Pigułka „za N tyg.”: wpisuje datę liczoną w kodzie, odpina bieg. */
+function genDataZaTyg(btn) {
+  const tyg = parseInt(btn && btn.getAttribute('data-tyg'), 10);
+  if (!(tyg > 0)) return;
+  _genOdepnijBieg();
+  const di = document.getElementById('gen-date-input'); if (di) di.value = _genDataPlusDni(tyg * 7);
+  _genZaznaczTyg(btn);
+  _genZrodloDaty = 'pigulka';
+  _genBlad('');
 }
 /** Szybki wybór tygodniowego kilometrażu. Przedział wpisuje do pola swój środek (liczbę widać i można ją poprawić); granice jak na przyciskach. */
 const _GEN_KM_PRZEDZIALY = [{ od: 0, do_: 20, km: 15 }, { od: 20, do_: 35, km: 28 }, { od: 35, do_: 50, km: 42 }, { od: 50, do_: Infinity, km: 55 }];
@@ -5580,7 +5627,7 @@ function genFbKmWybierz(btn) {
   pole.value = String(km);
   genFbKmZaznacz();
 }
-window.genPokazDate = genPokazDate; window.genFbKmWybierz = genFbKmWybierz; window.genFbKmZaznacz = genFbKmZaznacz;
+window.genZmienBieg = genZmienBieg; window.genDataRecznie = genDataRecznie; window.genDataZaTyg = genDataZaTyg; window.genFbKmWybierz = genFbKmWybierz; window.genFbKmZaznacz = genFbKmZaznacz;
 /* A1: pole objętości, gdy nie ma logów z 28 dni. Pigułka wpisuje liczbę do pola (widać ją i można poprawić). */
 function genObKmZaznacz() {
   const pole = document.getElementById('gen-ob-km'), v = pole && pole.value.trim() !== '' ? parseFloat(pole.value) : NaN;
@@ -5730,6 +5777,11 @@ function _genDystansZKm(km) {
   if (n >= 41.5 && n <= 43) return 'marathon';
   return null;
 }
+/** Data RRRR-MM-DD po polsku („18 kwi 2027”); zła data wraca bez zmian. */
+function _genDataPl(iso) {
+  const d = new Date(String(iso) + 'T00:00:00');
+  return isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 window.genPickRace = function (raceId, raceName, raceDate, raceKm) {
   _genRaceDate = raceDate;
   const klucz = _genDystansZKm(raceKm);
@@ -5741,9 +5793,14 @@ window.genPickRace = function (raceId, raceName, raceDate, raceKm) {
   document.getElementById('gen-race-input').value = raceName;
   document.getElementById('gen-date-input').value = raceDate;
   const sg = document.getElementById('gen-suggest'); if (sg) { sg.style.display = 'none'; sg.innerHTML = ''; }
-  const lk = document.getElementById('gen-race-linked');
-  if (lk) { lk.textContent = 'Z kalendarza startów: ' + raceDate + (klucz ? ' · ' + window.GeneratorPlanu.DYSTANSE[klucz].etykieta.toLowerCase() : ''); lk.style.display = 'block'; }
-  _genSchowajDate();   /* blizna-477: bieg z listy niesie datę, osobne pole nie jest potrzebne */
+  /* 606c: wybrany bieg to plakietka „Nazwa · data” z przyciskiem „zmień”; wyszukiwarka się chowa */
+  const pl = document.getElementById('gen-race-plakietka'), plt = document.getElementById('gen-race-plakietka-tekst'), sz = document.getElementById('gen-race-szukaj');
+  if (plt) plt.textContent = raceName + ' · ' + _genDataPl(raceDate);
+  if (sz) sz.style.display = 'none';
+  if (pl) pl.style.display = 'flex';
+  _genZaznaczTyg(null);
+  _genZrodloDaty = 'bieg';
+  _genBlad('');
 };
 
 /* 606b: lista podpowiedzi biegów zamyka się po kliknięciu poza nią i polem biegu oraz klawiszem Escape (nic nie zostaje otwarte nad resztą formularza). */
@@ -5850,10 +5907,11 @@ function _genKluczDaty(d) {   // lokalny klucz YYYY-MM-DD, nie toISOString (cofa
 }
 
 async function genUlozPlan() {
-  const data = _genRaceDate || (document.getElementById('gen-date-input').value || '').trim();
+  const data = (document.getElementById('gen-date-input').value || '').trim();
   _genBlad('');                       // czyścimy przy każdej próbie
   if (!_genDystans) { _genBlad('Wybierz dystans.'); return; }
-  if (!data)        { _genBlad('Podaj datę startu albo wybierz bieg z kalendarza.'); genPokazDate(true); return; }
+  if (!data)        { _genBlad('Podaj datę startu, wybierz bieg z kalendarza albo termin za kilka tygodni.'); const di0 = document.getElementById('gen-date-input'); if (di0 && di0.focus) di0.focus(); return; }
+  if (data < _genDataPlusDni(1)) { _genBlad('Data startu musi być w przyszłości.'); return; }
   if (!_genDni)     { _genBlad('Wybierz, ile dni w tygodniu biegasz.'); return; }
   // Niepełny cel NIE MOŻE cicho zniknąć — inaczej plan powstaje z historii,
   // a człowiek jest przekonany, że policzyliśmy go pod jego cel.
@@ -6227,6 +6285,12 @@ window.oceniMojPlan = oceniMojPlan;
    ⚠️ ŚWIADOMIE „FIRE AND FORGET" — bez await i bez pokazywania błędu. Człowiek
    przyszedł po plan, nie po telemetrię; nieudany zapis NIE MOŻE mu zasłonić
    wyniku. Dlatego catch jest pusty, a nie „pusty przez zapomnienie". */
+/** 606c: źródło daty startu (bieg / ręcznie / pigułka) dołączone do szczegółów próby; bez źródła szczegóły bez zmian. */
+function _genSzczegolyZeZrodlem(sz) {
+  if (!_genZrodloDaty) return sz;
+  const baza = (sz && typeof sz === 'object' && !Array.isArray(sz)) ? sz : {};
+  return Object.assign({}, baza, { zrodlo_daty: _genZrodloDaty });
+}
 function _genZalogujProbe(w, poziom, dataStartu) {
   try {
     if (!_athleteId || !w) return;
@@ -6246,7 +6310,7 @@ function _genZalogujProbe(w, poziom, dataStartu) {
          plan zaczynający się za rok; z zewnątrz wygląda to jak zwykły sukces. */
       /* A1: wariant (Pierwszy plan / start jako trening / cel realny) to `wynik=plan` i NULL w kod_odmowy (constraint generator_proby_kod_spojny),
          więc o zamienionej odmowie mówi `szczegoly.wariant` + `zamiast`: tak policzymy, ile odmów stało się planami. */
-      szczegoly: w.ok
+      szczegoly: _genSzczegolyZeZrodlem(w.ok
         ? (function (o) { return Object.keys(o).length ? o : null; })(Object.assign({},
             (w.wariant ? { wariant: w.wariant.kod, wariant_kody: w.wariant.kody, zamiast: w.wariant.zamiast,
                 stopien_startowy: w.meta.stopienStartowy != null ? w.meta.stopienStartowy : undefined,
@@ -6255,7 +6319,7 @@ function _genZalogujProbe(w, poziom, dataStartu) {
               ? { odroczony_tyg: w.startOdroczony.tygodni, start: w.startOdroczony.data,
                   tygodnieDoStartu: w.startOdroczony.tygodnieDoStartu }
               : {})))
-        : ((w.sciana && w.sciana.szczegoly) || null),
+        : ((w.sciana && w.sciana.szczegoly) || null)),
       /* Znacznik sesyjny: ustawia go genSciezka(), zeruje ten zapis.
          Dzieki temu 'sciezka' opisuje DOKLADNIE jedna probe — te, ktora
          wyszla z klikniecia, a nie wszystko, co czlowiek zrobil potem. */
@@ -6311,6 +6375,7 @@ function genSciezkaBlizszyStart(dystans) {
   _genRaceDate = null;
   const di = document.getElementById('gen-date-input');
   if (di) di.value = '';
+  _genOdepnijBieg(); _genZaznaczTyg(null); _genZrodloDaty = null;
   _genWrocDoFormularza();
   _genBlad('Podaj datę bliższego startu — albo wybierz bieg z kalendarza.');
   if (di) { di.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { di.focus(); } catch (e) {} }

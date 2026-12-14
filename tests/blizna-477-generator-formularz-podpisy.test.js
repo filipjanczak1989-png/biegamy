@@ -17,7 +17,7 @@ const STRONA = fs.readFileSync(path.join(KORZEN, 'zawodnik.html'), 'utf8').repla
 const wytnij = (od, doT, zKoncem) => { const a = STRONA.indexOf(od), b = STRONA.indexOf(doT, a + 1); assert.ok(a >= 0 && b > a, 'blok: ' + od); return STRONA.slice(a, b + (zKoncem ? doT.length : 0)); };
 const FORMULARZ = wytnij('<div id="gen-modal"', '<div id="gen-wynik"');
 const STYL = wytnij('<!-- blizna-477 (2.12.2026): formularz generatora czytelny na telefonie.', '</style>');
-const FUNKCJE = wytnij('/* ── blizna-477: formularz generatora po ludzku.', 'window.genPokazDate = genPokazDate; window.genFbKmWybierz = genFbKmWybierz; window.genFbKmZaznacz = genFbKmZaznacz;', true);
+const FUNKCJE = wytnij('/* ── blizna-477: formularz generatora po ludzku.', 'window.genZmienBieg = genZmienBieg; window.genDataRecznie = genDataRecznie; window.genDataZaTyg = genDataZaTyg; window.genFbKmWybierz = genFbKmWybierz; window.genFbKmZaznacz = genFbKmZaznacz;', true);
 const tekst = (h) => h.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 /** Prawdziwe funkcje formularza ze strony na atrapie dokumentu; DYSTANSE z prawdziwego silnika. */
@@ -25,9 +25,9 @@ function formularz() {
   const win = { GeneratorPlanu: require('../js/generator-planu.js') };
   const el = (id, dod) => Object.assign({ id, style: { display: '' }, textContent: '', value: '', fokus: 0, focus() { this.fokus++; } }, dod || {});
   const chipy = [15, 28, 42, 55].map((km) => { const kl = new Set(); return { km, classList: { toggle(k, on) { if (on) kl.add(k); else kl.delete(k); }, has: (k) => kl.has(k) }, getAttribute: (a) => (a === 'data-km' ? String(km) : null) }; });
-  const e = { 'gen-cel-etykieta': el('gen-cel-etykieta'), 'gen-data-blok': el('gen-data-blok', { style: { display: 'none' } }), 'gen-data-pokaz': el('gen-data-pokaz'), 'gen-date-input': el('gen-date-input'), 'gen-fb-km': el('gen-fb-km') };
+  const e = { 'gen-cel-etykieta': el('gen-cel-etykieta'), 'gen-date-input': el('gen-date-input'), 'gen-fb-km': el('gen-fb-km') };
   const ctx = { window: win, document: { getElementById: (id) => e[id] || null, querySelectorAll: (s) => (s === '#gen-fb-km-szybkie .type-pill' ? chipy : []) }, _genDystans: null, parseFloat, String, Infinity };
-  vm.runInNewContext(FUNKCJE + '\n;globalThis.F = { _genCelTekst, _genCelEtykieta, genPokazDate, _genSchowajDate, _genKmPrzedzial, genFbKmZaznacz, genFbKmWybierz, P: _GEN_KM_PRZEDZIALY };', ctx);
+  vm.runInNewContext(FUNKCJE + '\n;globalThis.F = { _genCelTekst, _genCelEtykieta, _genKmPrzedzial, genFbKmZaznacz, genFbKmWybierz, P: _GEN_KM_PRZEDZIALY };', ctx);
   return { F: ctx.F, e, chipy, ctx, zaznaczone: () => chipy.map((c) => (c.classList.has('on') ? 1 : 0)).join('') };
 }
 
@@ -69,16 +69,18 @@ test('(3) cel czasowy nosi nazwę wybranego dystansu', () => {
   assert.match(FORMULARZ, /id="gen-cel-etykieta">Cel czasowy \(opcjonalnie\)<\/label>/);
 });
 
-test('(4) termin to jedno pytanie: data pokazuje się na życzenie albo gdy jej zabrakło; bieg z listy ją chowa', () => {
-  assert.match(FORMULARZ, /<button type="button" id="gen-data-pokaz" class="gen-link" onclick="genPokazDate\(\)">Nie ma go na liście\? Podaj datę startu<\/button>\n\s*<div id="gen-data-blok" style="display:none;margin-bottom:16px;">/);
-  assert.ok(FORMULARZ.indexOf('id="gen-race-input"') < FORMULARZ.indexOf('id="gen-data-pokaz"') && FORMULARZ.indexOf('id="gen-data-pokaz"') < FORMULARZ.indexOf('id="gen-date-input"'));
-  const f = formularz();
-  f.F.genPokazDate(); assert.equal(f.e['gen-data-blok'].style.display, 'block'); assert.equal(f.e['gen-data-pokaz'].style.display, 'none'); assert.equal(f.e['gen-date-input'].fokus, 1, 'po dotknięciu kursor ląduje w polu daty');
-  f.F._genSchowajDate(); assert.equal(f.e['gen-data-blok'].style.display, 'none'); assert.equal(f.e['gen-data-pokaz'].style.display, '');
-  f.F.genPokazDate(true); assert.equal(f.e['gen-date-input'].fokus, 1, 'przy komunikacie o braku daty pole się pokazuje, ale nie porywa kursora');
-  assert.match(STRONA, /if \(!data\)\s+\{ _genBlad\('Podaj datę startu albo wybierz bieg z kalendarza\.'\); genPokazDate\(true\); return; \}/);
-  assert.match(STRONA, /lk\.textContent = 'Z kalendarza startów: ' \+ raceDate \+ \(klucz \? [^\n]*\);? ?lk\.style\.display = 'block'; \}\n  _genSchowajDate\(\);/);
-  assert.match(STRONA, /_genCelEtykieta\(\); _genSchowajDate\(\);   \/\* blizna-477 \*\/\n  const lk = document\.getElementById\('gen-race-linked'\)/, 'każde otwarcie formularza zaczyna od jednego pytania');
+/* 606c (14.12): decyzja Filipa — pole „Data startu” jest ZAWSZE widoczne pod wyszukiwarką, link „Nie ma go na liście? Podaj datę startu” z 477 usunięty.
+   Zachowanie bloku „Twój start” sprawdza tests/blizna-606c-twoj-start.test.js. */
+test('(4) termin: pole daty zawsze widoczne pod wyszukiwarką, bez linku „Podaj datę startu” z 477', () => {
+  assert.doesNotMatch(FORMULARZ, /gen-data-pokaz|gen-data-blok|Nie ma go na liście\? Podaj datę startu/, 'link i schowany blok z 477 zostały usunięte');
+  const i = (id) => FORMULARZ.indexOf('id="' + id + '"');
+  assert.ok(i('gen-race-input') > 0 && i('gen-race-input') < i('gen-date-input') && i('gen-date-input') < i('gen-tyg-pigulki'), 'wyszukiwarka, potem data, potem pigułki terminu');
+  const poleDaty = /<input id="gen-date-input" type="date"[^>]*>/.exec(FORMULARZ);
+  assert.ok(poleDaty && !/display:none/.test(poleDaty[0]), 'pole daty bez display:none');
+  const przed = FORMULARZ.slice(FORMULARZ.lastIndexOf('<div', FORMULARZ.indexOf('<label', FORMULARZ.indexOf('for="gen-date-input"') - 220)), i('gen-date-input'));
+  assert.doesNotMatch(przed, /display:none/, 'nic nad polem daty go nie chowa');
+  assert.match(STRONA, /if \(!data\)\s+\{ _genBlad\('Podaj datę startu, wybierz bieg z kalendarza albo termin za kilka tygodni\.'\);/);
+  assert.doesNotMatch(STRONA, /genPokazDate|_genSchowajDate|gen-race-linked/, 'po usunięciu linku nic nie odwołuje się do schowanej daty');
 });
 
 test('(5) szybki wybór kilometrażu: cztery przedziały, każdy wpisuje widoczną liczbę ze swojego zakresu; wpis ręczny podświetla swój przedział', () => {
@@ -98,13 +100,13 @@ test('(5) szybki wybór kilometrażu: cztery przedziały, każdy wpisuje widoczn
 
 test('(6) logika planu bez zmian: generator czyta te same pola i podaje silnikowi te same dane', () => {
   const uloz = wytnij('async function genUlozPlan() {', '_genZalogujProbe(wynik, poziom, data);');
-  assert.match(uloz, /const data = _genRaceDate \|\| \(document\.getElementById\('gen-date-input'\)\.value \|\| ''\)\.trim\(\);/);
+  assert.match(uloz, /const data = \(document\.getElementById\('gen-date-input'\)\.value \|\| ''\)\.trim\(\);/);   /* 606c: jedno źródło daty = pole daty (bieg, pigułka i wpis ręczny wpisują do niego) */
   assert.match(uloz, /const km\s+= parseFloat\(document\.getElementById\('gen-fb-km'\)\.value\);/); assert.match(uloz, /poziom\.objetoscTygodniowa = km;/);
   assert.match(uloz, /if \(!\(km > 0\)\) \{[\s\S]{0,160}_genFbBlad\('Podaj też, ile km tygodniowo biegasz teraz/);
   const arg = uloz.slice(uloz.indexOf('window.GeneratorPlanu.ulozZWariantem({'))   /* A1 (blizna-606): wariant zamiast odmowy, to samo wejście */;
   assert.deepEqual([...arg.matchAll(/^      ([A-Za-z]+):/gm)].map((m) => m[1]), ['dystans', 'dataStartu', 'dniWTygodniu', 'today', 'poziom', 'celCzasowy', 'dzisJestWpis', 'minutCiaglego', 'metodyka', 'bol']);   /* dzisJestWpis: blizna-478 (plan od dziś); metodyka: blizna-493 (V2 tylko przez localStorage, domyślnie v1) */
   assert.match(arg, /dystans: _genDystans,\n\s*dataStartu: data,\n\s*dniWTygodniu: _genDni,/); assert.match(arg, /celCzasowy: _czasZPol\('gen-cel'\),/);
-  assert.doesNotMatch(FUNKCJE, /GeneratorPlanu\.uloz|objetoscTygodniowa|_genRaceDate\s*=|_genDni\s*=|_genDystans\s*=/, 'nowe funkcje formularza niczego nie liczą i nie ustawiają danych planu');
-  for (const id of ['gen-dystans', 'gen-cel-pola', 'gen-race-input', 'gen-suggest', 'gen-race-linked', 'gen-date-input', 'gen-dni', 'gen-fallback', 'gen-fb-tytul', 'gen-fb-dystans', 'gen-fb-czas-pola', 'gen-fb-km', 'gen-fb-blad', 'gen-blad', 'gen-submit'])
+  assert.doesNotMatch(FUNKCJE, /GeneratorPlanu\.uloz|objetoscTygodniowa|_genDni\s*=|_genDystans\s*=/, 'nowe funkcje formularza niczego nie liczą i nie ustawiają danych planu');
+  for (const id of ['gen-dystans', 'gen-cel-pola', 'gen-race-input', 'gen-suggest', 'gen-race-plakietka', 'gen-date-input', 'gen-dni', 'gen-fallback', 'gen-fb-tytul', 'gen-fb-dystans', 'gen-fb-czas-pola', 'gen-fb-km', 'gen-fb-blad', 'gen-blad', 'gen-submit'])
     assert.equal(FORMULARZ.split('id="' + id + '"').length - 1, 1, 'element formularza ' + id);
 });

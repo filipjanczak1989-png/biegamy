@@ -58,12 +58,12 @@ function ctxBieg() {
     const b = { onclick: "genSelDystans(this,'" + k + "')", on: false, getAttribute(n) { return n === 'onclick' ? this.onclick : null; }, classList: { toggle(c, v) { b.on = !!v; } } };
     return b;
   });
-  const el = { 'gen-race-input': pole(''), 'gen-date-input': pole(''), 'gen-suggest': { style: { display: 'block' }, innerHTML: 'x' }, 'gen-race-linked': { style: {}, textContent: '' } };
+  const el = { 'gen-race-input': pole(''), 'gen-date-input': pole(''), 'gen-suggest': { style: { display: 'block' }, innerHTML: 'x' }, 'gen-race-plakietka': { style: {} }, 'gen-race-plakietka-tekst': { textContent: '' }, 'gen-race-szukaj': { style: {} } };
   let etykiet = 0;
   const ctx = {
     window: { GeneratorPlanu: G }, _genDystans: null, _genRaceDate: null,
     document: { getElementById: (id) => el[id] || null, querySelectorAll: () => piguly },
-    _genCelEtykieta: () => { etykiet++; }, _genSchowajDate: () => {}
+    _genCelEtykieta: () => { etykiet++; }, _genZaznaczTyg: () => {}, _genBlad: () => {}
   };
   ctx.window.window = ctx.window;
   vm.createContext(ctx);
@@ -88,7 +88,7 @@ test('(3) wybór półmaratonu z listy ustawia dystans, pigułkę i nagłówek c
   assert.ok(etykiet() >= 1, 'nagłówek celu odświeżony');
   assert.strictEqual(el['gen-race-input'].value, 'Półmaraton Testowy');
   assert.strictEqual(el['gen-date-input'].value, '2027-04-12');
-  assert.match(el['gen-race-linked'].textContent, /2027-04-12 · półmaraton/);
+  assert.match(el['gen-race-plakietka-tekst'].textContent, /^Półmaraton Testowy · 12 .*2027$/);   /* 606c: plakietka „Nazwa · data” zamiast zielonej linii */
   assert.strictEqual(el['gen-suggest'].style.display, 'none');
 });
 
@@ -132,8 +132,7 @@ test('(4) zachowanie nasłuchów: klik poza listą ją chowa, klik w listę i w 
   nasluch.keydown({ key: 'Escape' }); assert.strictEqual(sg.style.display, 'none');
 });
 
-test('(1) data startu: pole schowane za linkiem od 477 (nie regresja 606), a „Brak w kalendarzu” samo je pokazuje', () => {
-  assert.match(HTML, /<button type="button" id="gen-data-pokaz" class="gen-link" onclick="genPokazDate\(\)">Nie ma go na liście\? Podaj datę startu<\/button>/);
-  assert.match(HTML, /<div id="gen-data-blok" style="display:none;margin-bottom:16px;">/);
-  assert.match(HTML, /if \(opts && typeof window\.genPokazDate === 'function'\) window\.genPokazDate\(true\);/);
+test('(1) data startu: link z 477 usunięty w 606c, pole daty zawsze widoczne (zachowanie: blizna-606c)', () => {
+  assert.doesNotMatch(HTML, /gen-data-pokaz|gen-data-blok|genPokazDate/);
+  assert.match(HTML, /<input id="gen-date-input" type="date"/);
 });
