@@ -649,6 +649,21 @@
      Remis jest osiągalny: przy celu 10 km i PB na 5 oraz 20 km obie odległości
      wynoszą ln 2. Krótszy, bo krótsze PB są zwykle świeższe (biega się je
      częściej), a przy równym błędzie Riegla świeższość rozstrzyga. */
+  /* 606e: ZAPAS W TEMPACH WEDŁUG WIEKU WYNIKU (decyzja Filipa 15.12.2026). Starszy wynik = ostrożniejsze tempa, liczy je Generał, nie formularz.
+     Wiek podaje zawodnik (pigułka „Kiedy go zrobiłeś?”: miesiac | 3m | 6m | rok | ponad) albo wynika z daty biegu (`data`, np. z logów).
+     „ponad” (starszy niż rok) nie jest podstawą temp: zapas 5 % tu, a bieg kontrolny w tygodniu 1 dochodzi w kolejnej paczce.
+     Brak wieku i brak daty = zapas 0, czyli zachowanie sprzed 606e. */
+  var ZAPAS_WIEK = { miesiac: 0, '3m': 0.015, '6m': 0.03, rok: 0.05, ponad: 0.05 };
+  var WIEK_DO_DNI = [['miesiac', 31], ['3m', 92], ['6m', 183], ['rok', 365]];
+  function wiekWyniku(w, today) {
+    if (w && ZAPAS_WIEK.hasOwnProperty(w.wiek)) return w.wiek;
+    if (!(w && poprawnaData(w.data) && poprawnaData(today))) return null;
+    var dni = dzienIdx(today) - dzienIdx(w.data), i;
+    for (i = 0; i < WIEK_DO_DNI.length; i++) if (dni <= WIEK_DO_DNI[i][1]) return WIEK_DO_DNI[i][0];
+    return 'ponad';
+  }
+  function zapasZWieku(wiek) { return ZAPAS_WIEK.hasOwnProperty(wiek) ? ZAPAS_WIEK[wiek] : 0; }
+
   function najblizszyWynik(wyniki, celKm) {
     var naj = null, najOdl = Infinity, i;
     for (i = 0; i < wyniki.length; i++) {
@@ -889,29 +904,36 @@
     return { ok: false, sciana: { kod: kod, komunikat: komunikat, szczegoly: szczegoly || {} } };
   }
 
-  function sprawdzSciane(we) {
+  /* 606e: ściany niezależne od człowieka (dystans, daty, dni, tygodnie do startu) w jednym miejscu. `czesciowo` = formularz sprawdza je na bieżąco,
+     zanim wszystko jest podane: brak pola jest pomijany, błędne pole dalej odmawia tym samym tekstem. Tryb pełny (sprawdzSciane) działa jak dotąd. */
+  function scianyNiezalezne(we, czesciowo) {
+    var brak = function (x) { return czesciowo && (x == null || x === ''); };
     var d = DYSTANSE[we && we.dystans];
-    if (!d) return odmowa('NIEZNANY_DYSTANS', 'Nie znam tego dystansu.', { podano: we && we.dystans });
+    if (!d && !brak(we && we.dystans)) return odmowa('NIEZNANY_DYSTANS', 'Nie znam tego dystansu.', { podano: we && we.dystans });
 
-    if (!poprawnaData(we.today)) return odmowa('ZLA_DATA', 'Brak poprawnej daty odniesienia.', { today: we.today });
-    if (!poprawnaData(we.dataStartu)) return odmowa('ZLA_DATA', 'Brak poprawnej daty startu.', { dataStartu: we.dataStartu });
+    if (!brak(we.today) && !poprawnaData(we.today)) return odmowa('ZLA_DATA', 'Brak poprawnej daty odniesienia.', { today: we.today });
+    if (!brak(we.dataStartu) && !poprawnaData(we.dataStartu)) return odmowa('ZLA_DATA', 'Brak poprawnej daty startu.', { dataStartu: we.dataStartu });
 
     var dni = we.dniWTygodniu;
-    if (!(dni >= MIN_DNI && dni <= MAX_DNI) || dni !== Math.floor(dni)) {
+    if (!brak(dni) && (!(dni >= MIN_DNI && dni <= MAX_DNI) || dni !== Math.floor(dni))) {
       return odmowa('ZLE_DNI', 'Plan układamy na 3 do 6 dni w tygodniu.', { podano: dni });
     }
 
-    var idxToday = dzienIdx(we.today), idxStart = dzienIdx(we.dataStartu);
-    if (idxStart <= idxToday) {
+    var maDaty = !(brak(we.today) || brak(we.dataStartu));
+    var idxToday = maDaty ? dzienIdx(we.today) : NaN, idxStart = maDaty ? dzienIdx(we.dataStartu) : NaN;
+    if (maDaty && idxStart <= idxToday) {
       return odmowa('START_W_PRZESZLOSCI', 'Data startu już minęła.', { today: we.today, dataStartu: we.dataStartu });
     }
 
     // Maraton na trzech jednostkach — nie ma jak rozłożyć długiego i jakości.
-    if (we.dystans === 'marathon' && dni < MARATON_MIN_DNI) {
+    if (we.dystans === 'marathon' && !brak(dni) && dni < MARATON_MIN_DNI) {
       return odmowa('MARATON_PRZY_3_DNIACH',
         'Na maraton potrzebujesz co najmniej 4 dni biegania w tygodniu. Przy trzech nie ma gdzie zmieścić długiego wybiegania i jednostki jakościowej naraz.',
         { dniPodane: dni, dniWymagane: MARATON_MIN_DNI });
     }
+
+    /* 606e: tryb częściowy (scianyWczesne) kończy tu, gdy brakuje dystansu albo dat; tryb pełny nigdy tędy nie wychodzi. */
+    if (!maDaty || !d) return { ok: true, d: d, idxToday: idxToday, idxStart: idxStart };
 
     // Ile pełnych tygodni zostało (plan startuje w najbliższy poniedziałek)
     var idxPn = najblizszyPoniedzialek(idxToday);
@@ -936,6 +958,18 @@
         { tygodnieDostepne: tygodnie, tygodnieWymagane: minRealne, dystans: we.dystans,
           alternatywnyDystans: zamiast });
     }
+    return { ok: true, d: d, idxToday: idxToday, idxStart: idxStart, idxPn: idxPn, tygodnie: tygodnie };
+  }
+
+  function scianyWczesne(we) {
+    var r = scianyNiezalezne(we || {}, true);
+    return r.ok ? { ok: true } : r;
+  }
+
+  function sprawdzSciane(we) {
+    var s0 = scianyNiezalezne(we, false);
+    if (!s0.ok) return s0;
+    var d = s0.d, idxToday = s0.idxToday, idxStart = s0.idxStart, idxPn = s0.idxPn, tygodnie = s0.tygodnie;
 
     /* ── COFNIĘCIE DO ZAWODÓW ──────────────────────────────────────────────
        Powyżej MAX_TYGODNI plan nie jest krótszy „od końca", tylko ZACZYNA SIĘ
@@ -978,9 +1012,11 @@
        `kotwicaUzyta` jest osobne od `kotwica`, bo przy podanym wprost `p10sec`
        kandydat się liczy, ale NIE jest źródłem temp; zdanie ma mówić o tym,
        z czego liczyliśmy, a nie o tym, co mieliśmy pod ręką. */
-    var kotwicaUzyta = null;
+    var kotwicaUzyta = null, wiekKotwicy = null, zapas = 0;
     if (p10 == null && kotwica) {
-      p10 = p10ZWyniku(kotwica.dystans_km, kotwica.czas_s);
+      wiekKotwicy = wiekWyniku(kotwica, we.today);
+      zapas = zapasZWieku(wiekKotwicy);
+      p10 = p10ZWyniku(kotwica.dystans_km, kotwica.czas_s) * (1 + zapas);   /* 606e: starszy wynik = wolniejsze tempa */
       kotwicaUzyta = { dystans_km: kotwica.dystans_km, czas_s: kotwica.czas_s,
                        tempo_s: kotwica.czas_s / kotwica.dystans_km };
     }
@@ -1415,7 +1451,8 @@
                                    obecna: obecna, peak: peak, startTyg: startTyg, budowa: budowa, rezim: rezim,
                                    taperTyg: taperTyg, startWNiedziele: startWNiedziele,
                                    przesunieteTyg: przesunieteTyg, idxToday: idxToday,
-                                   zalozonaObjetosc: zalozonaObjetosc, kotwica: kotwicaUzyta } };
+                                   zalozonaObjetosc: zalozonaObjetosc, kotwica: kotwicaUzyta,
+                                   zapas: zapas, kotwicaWiek: wiekKotwicy } };
   }
 
   /* ── ODMOWA MUSI NIEŚĆ WYJŚCIE ─────────────────────────────────────────────
@@ -2524,6 +2561,8 @@
               czas_s: Math.round(k.kotwica.czas_s),
               tempo: fmtTempo(k.kotwica.tempo_s) }
           : null,
+        zapas_proc: Math.round((k.zapas || 0) * 1000) / 10,   /* 606e: o ile starszy wynik spowolnił tempa; 0, gdy brak */
+        kotwica_wiek: k.kotwicaWiek || null,
         tempa: {
           E:   fmtTempo(tempoPlanu(k, 'E', 1)),
           Reg: fmtTempo(tempoPlanu(k, 'Reg', 1)),
@@ -2968,6 +3007,8 @@
             ' km (' + fmtTempo(kot.tempo_s) + '/km).'
           : 'Tempa liczone od Twojej dziesiątki (' + fmtTempo(k.p10) + '/km).');
 
+    /* 606e: zapas mówi o sobie jednym zdaniem, tylko gdy tempa liczą się z wyniku (z celu tempa idą bez zapasu) i zapas jest większy od zera. */
+    if (we.celCzasowy == null && k.zapas > 0) zrodlo += ' Wynik jest starszy, więc tempa mają zapas ' + String(Math.round(k.zapas * 1000) / 10).replace('.', ',') + ' %.';
     var s = k.d.etykieta + ' za ' + k.tygodnie + ' tyg., ' + dni + ' dni biegania w tygodniu. ' +
       objetosc + ' ' + zrodlo;
     if (we.celCzasowy != null) {
@@ -3318,6 +3359,10 @@
     SUFIT_TEMPO_UDZIAL_BAZY: SUFIT_TEMPO_UDZIAL_BAZY, SUFIT_TEMPO_CAP: SUFIT_TEMPO_CAP,
     sanityCzasu: sanityCzasu,
     _sprawdzSciane: sprawdzSciane,
+    _scianyWczesne: scianyWczesne,
+    ZAPAS_WIEK: ZAPAS_WIEK,
+    _wiekWyniku: wiekWyniku,
+    _zapasZWieku: zapasZWieku,
     _riegel: riegel,
     _p10ZWyniku: p10ZWyniku,
     _prognozaCzasu: prognozaCzasu,
