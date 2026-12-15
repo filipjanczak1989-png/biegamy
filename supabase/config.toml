@@ -181,3 +181,6 @@ verify_jwt = false       # cron 'wpisy-zdjecia-sprzatanie' (20261256) co 15 min 
 
 [functions.zdjecia-przepisow-kolejka]
 verify_jwt = false       # cron 'zdjecia-przepisow-kolejka' (20261269) co 2 min, tylko gdy jest praca, x-push-secret z Vault; zdjęcia przepisów bez zdjęcia (paczka 585)
+
+[functions.czeslaw]
+verify_jwt = true        # mózg Czesława (blizna-614): pytanie z czeslaw-demo.html w trybie ogólnym, tylko zalogowany trener (wymagajUsera + wiersz coaches); klucz serwera do odczytu coaches i do licznika oraz zapisu ai_usage_log (tryb czeslaw); tryb sesja wyłączony

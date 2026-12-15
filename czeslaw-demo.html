@@ -142,6 +142,23 @@
     window.addEventListener('offline', odswiez);
   }
 
+  /* blizna-614 (D2): pytanie do funkcji czeslaw w trybie ogólnym. Idzie tylko tekst pytania i ostatnie wymiany tej rozmowy; żadnych danych osób.
+     Każda odpowiedź inna niż { ok, odpowiedz } kończy się w scenie gotowym wejściem (plan B). */
+  async function pytajMozg(tekst, historia) {
+    var r = await sb.auth.getSession();
+    var token = r && r.data && r.data.session ? r.data.session.access_token : "";
+    if (!token) return {};
+    var odp = await fetch(window.SB_FN_URL + "/czeslaw", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
+      body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia })
+    });
+    var d = await odp.json();
+    if (d && d.limit === true) return { limit: true };
+    if (odp.ok && d && d.ok === true && typeof d.odpowiedz === "string") return { ok: true, odpowiedz: d.odpowiedz };
+    return {};
+  }
+
   function uruchom() {
     var scena = window.BM_CZESLAW.scena({
       el: { postac: $('cz-postac'), przycisk: $('cz-mow'), stan: $('cz-stan'), pytanie: $('cz-pytanie'), odpowiedz: $('cz-odpowiedz'), znaczek: $('cz-znaczek'), kwestie: $('cz-kwestie'), pisz: $('cz-pisz'), pole: $('cz-pole') },
@@ -150,7 +167,8 @@
       synteza: window.speechSynthesis || null,
       Wypowiedz: window.SpeechSynthesisUtterance || null,
       online: function () { return navigator.onLine; },
-      mozg: false
+      mozg: true,
+      pytaj: pytajMozg
     });
     scena.start();
     var spacja = false;

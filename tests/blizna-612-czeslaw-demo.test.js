@@ -431,7 +431,7 @@ test('(18) strona: scena 1920×1080 skalowana, spacja i klawisze 1-9, pełny ekr
   assert.match(HTML, /\/\^\[1-9\]\$\/\.test\(ev\.key\)\) scena\.kwestia\(Number\(ev\.key\) - 1\)/);
   assert.match(HTML, /ev\.target\.tagName === 'INPUT'/, 'pisanie w polu nie odpala klawiszy');
   assert.match(HTML, /requestFullscreen\(\)/);
-  assert.match(HTML, /mozg: false/);
+  assert.match(HTML, /mozg: true,\n\s+pytaj: pytajMozg\n/);   /* od blizny 614 (D2) scena ma mózg */
   assert.match(HTML, /Robot-asystent trenera/);
   assert.match(HTML, /<span>Mów do Czesława<\/span>/);
   assert.match(HTML, /maxlength="500"/);
