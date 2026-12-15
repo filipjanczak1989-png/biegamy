@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- BiegaMy: demo Czesława (paczka 612, etap D1). Strona tylko dla zalogowanego trenera, bez linku w menu. Postać jest rysunkiem umownym, nie podobizną żadnej osoby. -->
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>BiegaMy: Czesław</title>
+<script src="vendor/supabase-js-2.112.4.min.js"></script>
+<script src="sb.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="css/styl-biegamy.css">
+<link rel="stylesheet" href="css/czeslaw-demo.css">
+<script src="js/czeslaw-kwestie.js"></script>
+<script src="js/czeslaw-demo.mjs"></script>
+</head>
+<body class="cz-czeka">
+<div class="cz-okno">
+<main class="cz-scena" id="cz-scena">
+  <button type="button" class="cz-pelny" id="cz-pelny">Pełny ekran (F)</button>
+  <p class="cz-znaczek" id="cz-znaczek" hidden></p>
+  <div class="cz-lewa">
+    <svg class="cz-postac" id="cz-postac" viewBox="0 0 760 960" data-usta="0" data-stan="gotowy" role="img" aria-label="Czesław, rysunkowy trener w czapce z daszkiem i dresie, z gwizdkiem na szyi">
+      <g class="cz-tulow">
+        <path class="cz-dres" d="M120 960 C120 760 200 660 300 640 L460 640 C560 660 640 760 640 960 Z"/>
+        <path class="cz-dres-cien" d="M120 960 C120 800 170 710 240 670 L250 960 Z"/>
+        <path class="cz-dres-cien" d="M640 960 C640 800 590 710 520 670 L510 960 Z"/>
+        <path class="cz-pasek" d="M176 760 L196 750 L214 960 L190 960 Z"/>
+        <path class="cz-pasek" d="M584 760 L564 750 L546 960 L570 960 Z"/>
+        <path class="cz-dres-cien" d="M300 640 L380 720 L460 640 L440 620 L380 676 L320 620 Z"/>
+        <path class="cz-zamek" d="M380 722 L380 960"/>
+      </g>
+      <path class="cz-skora-cien" d="M326 560 L434 560 L440 650 L380 700 L320 650 Z"/>
+      <path class="cz-sznurek" d="M318 640 C330 740 360 790 392 806"/>
+      <path class="cz-sznurek" d="M442 640 C436 730 420 780 398 806"/>
+      <g class="cz-gwizdek-g">
+        <rect class="cz-gwizdek" x="362" y="800" width="72" height="34" rx="10"/>
+        <circle class="cz-gwizdek" cx="372" cy="826" r="24"/>
+        <circle class="cz-oko" cx="372" cy="826" r="8"/>
+      </g>
+      <g class="cz-glowa">
+        <ellipse class="cz-skora-cien" cx="222" cy="400" rx="26" ry="42"/>
+        <ellipse class="cz-skora-cien" cx="538" cy="400" rx="26" ry="42"/>
+        <path class="cz-wlosy" d="M228 330 C214 360 216 410 232 440 L250 420 L250 320 Z"/>
+        <path class="cz-wlosy" d="M532 330 C546 360 544 410 528 440 L510 420 L510 320 Z"/>
+        <ellipse class="cz-skora" cx="380" cy="400" rx="150" ry="176"/>
+        <path class="cz-czapka" d="M226 330 C220 210 300 160 380 160 C460 160 540 210 534 330 C480 306 280 306 226 330 Z"/>
+        <path class="cz-daszek" d="M214 326 C280 290 480 290 546 326 C580 340 590 366 560 366 C470 340 290 340 200 366 C170 366 180 340 214 326 Z"/>
+        <circle class="cz-pasek" cx="380" cy="168" r="14"/>
+        <path class="cz-brew" d="M286 388 C304 376 326 376 342 386"/>
+        <path class="cz-brew" d="M418 386 C434 376 456 376 474 388"/>
+        <ellipse class="cz-oko" cx="316" cy="420" rx="14" ry="17"/>
+        <ellipse class="cz-oko" cx="444" cy="420" rx="14" ry="17"/>
+        <rect class="cz-powieka" x="296" y="400" width="40" height="40" rx="14"/>
+        <rect class="cz-powieka" x="424" y="400" width="40" height="40" rx="14"/>
+        <path class="cz-kreska" d="M380 430 C372 460 366 474 378 480 L392 480"/>
+        <path class="cz-kreska" d="M282 446 C276 452 272 458 270 466"/>
+        <path class="cz-kreska" d="M478 446 C484 452 488 458 490 466"/>
+        <g class="cz-usta">
+          <path class="u u0 cz-kreska" d="M330 520 C354 538 406 538 430 520"/>
+          <g class="u u1"><ellipse class="cz-usta-tlo" cx="380" cy="524" rx="44" ry="14"/></g>
+          <g class="u u2"><ellipse class="cz-usta-tlo" cx="380" cy="528" rx="48" ry="26"/><rect class="cz-zeby" x="346" y="506" width="68" height="12" rx="5"/></g>
+          <g class="u u3"><ellipse class="cz-usta-tlo" cx="380" cy="530" rx="30" ry="32"/></g>
+          <g class="u u4"><ellipse class="cz-usta-tlo" cx="380" cy="532" rx="54" ry="38"/><rect class="cz-zeby" x="342" y="500" width="76" height="14" rx="6"/></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="cz-prawa">
+    <h1 class="cz-tytul">Czesław</h1>
+    <p class="cz-podtytul">Robot-asystent trenera. Pomaga, nie decyduje.</p>
+    <p class="cz-stan" id="cz-stan" aria-live="polite"></p>
+    <div class="cz-napisy">
+      <p class="cz-pytanie" id="cz-pytanie"></p>
+      <p class="cz-odpowiedz" id="cz-odpowiedz" aria-live="polite"></p>
+    </div>
+    <button type="button" class="cz-mow" id="cz-mow" aria-pressed="false">
+      <svg class="cz-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+      <span>Mów do Czesława</span>
+    </button>
+    <form class="cz-pisz" id="cz-pisz" hidden autocomplete="off">
+      <input class="cz-pole" id="cz-pole" type="text" maxlength="500" placeholder="Wpisz pytanie do Czesława" aria-label="Pytanie do Czesława">
+      <button class="cz-wyslij" type="submit">Zapytaj</button>
+    </form>
+    <div class="cz-kwestie" id="cz-kwestie" aria-label="Gotowe wejścia Czesława"></div>
+  </div>
+  <pre class="cz-diag" id="cz-diag" hidden></pre>
+</main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var scenaEl = $('cz-scena'), parametry = new URLSearchParams(location.search), DIAG = parametry.get('diag') === '1';
+
+  function dopasujSkale() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    scenaEl.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', dopasujSkale);
+  dopasujSkale();
+
+  function pelnyEkran() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+  $('cz-pelny').addEventListener('click', pelnyEkran);
+
+  function rozpoznawanie() {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) return null;
+    try { return new R(); } catch (e) { return null; }
+  }
+  function pokazDiagnoze() {
+    var el = $('cz-diag');
+    el.hidden = false;
+    function odswiez() {
+      el.textContent = window.BM_CZESLAW.diagnoza({
+        rozpoznawanie: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+        synteza: !!window.speechSynthesis,
+        online: navigator.onLine,
+        bezpieczne: window.isSecureContext,
+        glosy: window.speechSynthesis ? window.speechSynthesis.getVoices() : []
+      }).concat(['Przeglądarka: ' + navigator.userAgent]).join('\n');
+    }
+    odswiez();
+    if (window.speechSynthesis) window.speechSynthesis.addEventListener('voiceschanged', odswiez);
+    window.addEventListener('online', odswiez);
+    window.addEventListener('offline', odswiez);
+  }
+
+  function uruchom() {
+    var scena = window.BM_CZESLAW.scena({
+      el: { postac: $('cz-postac'), przycisk: $('cz-mow'), stan: $('cz-stan'), pytanie: $('cz-pytanie'), odpowiedz: $('cz-odpowiedz'), znaczek: $('cz-znaczek'), kwestie: $('cz-kwestie'), pisz: $('cz-pisz'), pole: $('cz-pole') },
+      kwestie: window.BM_CZESLAW_KWESTIE,
+      rozpoznawanie: rozpoznawanie,
+      synteza: window.speechSynthesis || null,
+      Wypowiedz: window.SpeechSynthesisUtterance || null,
+      online: function () { return navigator.onLine; },
+      mozg: false
+    });
+    scena.start();
+    var spacja = false;
+    document.addEventListener('keydown', function (ev) {
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      if (ev.code === 'Space') { ev.preventDefault(); if (!spacja) { spacja = true; scena.nacisnij(); } return; }
+      if (ev.key === 'f' || ev.key === 'F') { pelnyEkran(); return; }
+      if (/^[1-9]$/.test(ev.key)) scena.kwestia(Number(ev.key) - 1);
+    });
+    document.addEventListener('keyup', function (ev) { if (ev.code === 'Space' && spacja) { spacja = false; scena.pusc(); } });
+    if (DIAG) pokazDiagnoze();
+    document.body.classList.remove('cz-czeka');
+  }
+
+  /* Wejście tylko dla zalogowanego trenera: sesja + wiersz w coaches. Baza mówi „nie trener” = logowanie.
+     Baza nieosiągalna (plan B bez internetu) = wpuszcza tylko to konto, które baza potwierdziła wcześniej na tym urządzeniu; strona nie pokazuje wtedy żadnych danych, tylko gotowe wejścia. */
+  var KLUCZ_TRENERA = 'bm_czeslaw_trener';
+  function potwierdzonyWczesniej(id) { try { return localStorage.getItem(KLUCZ_TRENERA) === id; } catch (e) { return false; } }
+  async function tylkoTrener() {
+    var id = '';
+    try {
+      var r = await sb.auth.getSession();
+      var sesja = r && r.data ? r.data.session : null;
+      if (!sesja || !sesja.user) return false;
+      id = String(sesja.user.id);
+      var c = await sb.from('coaches').select('id').eq('id', id).maybeSingle();
+      if (c.error) return potwierdzonyWczesniej(id);
+      try { if (c.data) localStorage.setItem(KLUCZ_TRENERA, id); else localStorage.removeItem(KLUCZ_TRENERA); } catch (e) {}
+      return !!c.data;
+    } catch (e) { return id ? potwierdzonyWczesniej(id) : false; }
+  }
+  tylkoTrener().then(function (ok) {
+    if (ok) uruchom();
+    else window.location.replace('login.html');
+  });
+})();
+</script>
+</body>
+</html>

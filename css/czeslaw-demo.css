@@ -1,0 +1,54 @@
+/* czeslaw-demo.css (paczka 612, etap D1): scena demo Czesława, 1920×1080 skalowana do okna (laptop + monitor 15,6").
+   Interfejs tylko na tokenach --st-* z css/styl-biegamy.css. Jedyny wyjątek: paleta rysunku postaci (--cz-*), zdefiniowana raz, tutaj. */
+:root {
+  --cz-skora: #e8b894; --cz-skora-cien: #cf9a76; --cz-dres: #2f6fd6; --cz-dres-cien: #2456ab; --cz-pasek: #f4f1ea; --cz-czapka: #d43a2f; --cz-daszek: #a92a22;
+  --cz-wlosy: #c9c9cf; --cz-oko: #2a2420; --cz-usta: #6a2a2a; --cz-zeby: #f7f3ec; --cz-gwizdek: #d9b23a; --cz-sznurek: #2a2420;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--st-tlo); color: var(--st-tekst); font-family: var(--st-font-tekst, 'DM Sans', sans-serif); }
+body.cz-czeka .cz-scena { visibility: hidden; }
+.cz-okno { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+.cz-scena { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; display: grid; grid-template-columns: 860px 1fr; gap: 40px; padding: 40px 80px; box-sizing: border-box; }
+.cz-lewa { display: flex; align-items: flex-end; justify-content: center; }
+.cz-postac { width: 760px; height: 960px; display: block; }
+.cz-prawa { display: flex; flex-direction: column; justify-content: center; gap: 20px; min-width: 0; }
+.cz-tytul { margin: 0; font-family: var(--st-font-naglowek, 'Bebas Neue', sans-serif); font-weight: 400; font-size: 96px; line-height: 0.95; letter-spacing: 0.03em; color: var(--st-tekst); }
+.cz-podtytul { margin: 0; font-size: 30px; color: var(--st-tekst2); }
+.cz-stan { margin: 0; font-size: 34px; font-weight: 600; color: var(--st-akcent); min-height: 44px; }
+.cz-napisy { display: flex; flex-direction: column; gap: 16px; height: 290px; overflow: hidden; }
+.cz-pytanie { margin: 0; font-size: 30px; line-height: 1.3; color: var(--st-tekst2); min-height: 40px; overflow-wrap: anywhere; }
+.cz-pytanie:not(:empty)::before { content: 'Ty: '; color: var(--st-tekst3, var(--st-tekst2)); }
+.cz-odpowiedz { margin: 0; font-size: 42px; line-height: 1.25; font-weight: 600; color: var(--st-tekst); overflow-wrap: anywhere; }
+.cz-odpowiedz[data-dlugi="1"] { font-size: 30px; }
+.cz-mow { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; min-height: 128px; padding: 0 40px; border: 0; border-radius: 40px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(135deg, var(--st-akcent), var(--st-akcent2)); color: var(--st-na-akcencie, var(--st-tekst)); font: 700 50px/1 var(--st-font-tekst, 'DM Sans', sans-serif); }
+.cz-mow[aria-pressed="true"] { transform: scale(0.98); outline: 8px solid var(--st-ok); outline-offset: 6px; }
+.cz-mow .cz-ik { width: 56px; height: 56px; flex: none; }
+.cz-kwestie { display: flex; flex-wrap: wrap; gap: 10px; }
+.cz-kwestia { min-height: 56px; padding: 0 22px; border-radius: 18px; border: 1px solid var(--st-linia2, var(--st-linia)); background: var(--st-karta); color: var(--st-tekst); font: 600 22px/1 var(--st-font-tekst, 'DM Sans', sans-serif); cursor: pointer; }
+.cz-pisz { display: flex; gap: 12px; }
+.cz-pisz[hidden] { display: none; }
+.cz-pole { flex: 1; min-width: 0; min-height: 64px; padding: 0 20px; border-radius: 20px; border: 1px solid var(--st-linia2, var(--st-linia)); background: var(--st-karta2, var(--st-karta)); color: var(--st-tekst); font: 400 26px/1 var(--st-font-tekst, 'DM Sans', sans-serif); }
+.cz-wyslij { min-height: 64px; padding: 0 28px; border-radius: 20px; border: 0; background: var(--st-karta); color: var(--st-tekst); font: 600 24px/1 var(--st-font-tekst, 'DM Sans', sans-serif); cursor: pointer; }
+.cz-znaczek { position: absolute; top: 28px; right: 80px; padding: 10px 20px; border-radius: 999px; background: var(--st-karta); border: 1px solid var(--st-uwaga); color: var(--st-uwaga); font-size: 22px; font-weight: 600; }
+.cz-znaczek[hidden] { display: none; }
+.cz-pelny { position: absolute; top: 28px; left: 80px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--st-linia); background: transparent; color: var(--st-tekst2); font: 500 20px/1 var(--st-font-tekst, 'DM Sans', sans-serif); cursor: pointer; }
+.cz-diag { position: absolute; left: 80px; bottom: 20px; width: 800px; max-height: 420px; overflow: auto; margin: 0; padding: 16px 20px; border-radius: 16px; background: var(--st-karta); border: 1px solid var(--st-linia); color: var(--st-tekst); font: 400 18px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.cz-diag[hidden] { display: none; }
+
+/* postać */
+.cz-postac .cz-skora { fill: var(--cz-skora); } .cz-postac .cz-skora-cien { fill: var(--cz-skora-cien); }
+.cz-postac .cz-dres { fill: var(--cz-dres); } .cz-postac .cz-dres-cien { fill: var(--cz-dres-cien); } .cz-postac .cz-pasek { fill: var(--cz-pasek); }
+.cz-postac .cz-czapka { fill: var(--cz-czapka); } .cz-postac .cz-daszek { fill: var(--cz-daszek); } .cz-postac .cz-wlosy { fill: var(--cz-wlosy); }
+.cz-postac .cz-oko { fill: var(--cz-oko); } .cz-postac .cz-usta-tlo { fill: var(--cz-usta); } .cz-postac .cz-zeby { fill: var(--cz-zeby); }
+.cz-postac .cz-gwizdek { fill: var(--cz-gwizdek); } .cz-postac .cz-kreska { fill: none; stroke: var(--cz-oko); stroke-width: 7; stroke-linecap: round; }
+.cz-postac .cz-sznurek { fill: none; stroke: var(--cz-sznurek); stroke-width: 6; stroke-linecap: round; } .cz-postac .cz-zamek { fill: none; stroke: var(--cz-pasek); stroke-width: 6; stroke-linecap: round; }
+.cz-postac .cz-brew { fill: none; stroke: var(--cz-wlosy); stroke-width: 12; stroke-linecap: round; }
+.cz-postac .u { display: none; }
+.cz-postac[data-usta="0"] .u0, .cz-postac[data-usta="1"] .u1, .cz-postac[data-usta="2"] .u2, .cz-postac[data-usta="3"] .u3, .cz-postac[data-usta="4"] .u4 { display: block; }
+.cz-postac .cz-powieka { fill: var(--cz-skora); transform-origin: center; transform-box: fill-box; transform: scaleY(0); animation: cz-mrugniecie 5.2s infinite; }
+.cz-postac .cz-tulow { transform-origin: 50% 100%; transform-box: fill-box; animation: cz-oddech 4.4s ease-in-out infinite; }
+.cz-postac[data-stan="slucham"] .cz-glowa { transform: rotate(-3deg); transform-origin: 50% 80%; transform-box: fill-box; }
+.cz-postac .cz-glowa { transition: transform 0.25s ease; }
+@keyframes cz-mrugniecie { 0%, 94%, 100% { transform: scaleY(0); } 96%, 98% { transform: scaleY(1); } }
+@keyframes cz-oddech { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+@media (prefers-reduced-motion: reduce) { .cz-postac .cz-powieka, .cz-postac .cz-tulow { animation: none; } .cz-postac .cz-glowa { transition: none; } }
