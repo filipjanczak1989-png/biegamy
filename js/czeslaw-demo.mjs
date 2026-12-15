@@ -104,13 +104,14 @@
     if (!pl.length && glosy.length) w.push("UWAGA: urządzenie ma głosy, ale żadnego polskiego. Czesław nie czyta obcym głosem, zostają napisy.");
     var ost = s.ostatnio;
     if (ost) {
-      w.push("Ostatnio czytał: " + (ost.zdalny ? "głos zdalny" : ost.glos ? opisGlosu(ost.glos) : "NIC (brak polskiego głosu, same napisy)"));
+      w.push("Ostatnio czytał: " + (ost.bezGlosu ? "NIC (odpowiedź tylko na ekranie)" : ost.zdalny ? "głos zdalny" : ost.glos ? opisGlosu(ost.glos) : "NIC (brak polskiego głosu, same napisy)"));
       if (ost.pytanie !== undefined) w.push("Ostatnie pytanie: " + (ost.pytanie ? "„" + ost.pytanie + "” → " + (ost.wejscie ? "wejście " + ost.wejscie : ost.mozg ? "mózg" : "BRAK dopasowania") : "puste (mikrofon nic nie oddał)"));
     } else w.push("Ostatnio czytał: jeszcze nic");
+    if (s.znakiDzis !== undefined) w.push("Znaki wysłane dziś do dostawcy głosu (z tego urządzenia): " + s.znakiDzis);
     return w;
   }
 
-  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst), online(), zegar, mozg, los() } */
+  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst, koniec), zatrzymajGlos(), online(), zegar, mozg, los() } */
   function scena(o) {
     var el = o.el, K = o.kwestie || {}, zegar = o.zegar || g;
     var s = { stan: "gotowy", rec: null, tekst: "", historia: [], mowa: 0, usta: null, planB: "", wariant: {}, ostatnio: null };
@@ -148,6 +149,7 @@
       s.mowa++;
       if (s.usta) { zegar.clearInterval(s.usta); s.usta = null; }
       try { if (o.synteza) o.synteza.cancel(); } catch (e) {}
+      try { if (o.zatrzymajGlos) o.zatrzymajGlos(); } catch (e) {}
       usta(0);
     }
     function ruszajUstami(tekst) {
@@ -155,8 +157,9 @@
       if (s.usta) zegar.clearInterval(s.usta);
       s.usta = zegar.setInterval(function () { usta(ksztaltUst(tekst, krok++)); }, USTA_MS);
     }
-    /** Mówi tekst: głos zdalny (gdy jest), inaczej wbudowany zdanie po zdaniu, a bez głosu same napisy z ruchem ust. */
-    function mow(tekst) {
+    /** Mówi tekst: głos zdalny (gdy jest), inaczej wbudowany zdanie po zdaniu, a bez głosu same napisy z ruchem ust.
+        opcje.bezGlosu = odpowiedź tylko na ekranie: nie idzie ani do głosu zdalnego, ani do głosu przeglądarki (odpowiedzi o konkretnych osobach). */
+    function mow(tekst, opcje) {
       zatrzymajMowe();
       var moje = s.mowa, t = String(tekst || "");
       if (el.odpowiedz) { el.odpowiedz.textContent = t; el.odpowiedz.setAttribute("data-dlugi", t.length > DLUGI_OD ? "1" : "0"); }
@@ -181,6 +184,12 @@
           o.synteza.speak(w);
         })();
       }
+      if (opcje && opcje.bezGlosu === true) {
+        zapamietaj({ zdalny: false, glos: null, bezGlosu: true });
+        zegar.setTimeout(koniec, Math.max(1200, t.length * 60));
+        return;
+      }
+      zapamietaj({ bezGlosu: false });
       Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec) : false).then(function (zagrane) {
         if (moje !== s.mowa) return;
         if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
@@ -209,7 +218,7 @@
           zapamietaj({ pytanie: p, wejscie: "", mozg: true });
           s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
           if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
-          mow(r.odpowiedz);
+          mow(r.odpowiedz, { bezGlosu: r.glos === false });
         } else zPlanuB(p, r && r.limit ? "limit dzienny rozmów" : zaPozno ? "brak odpowiedzi w 6 sekund" : "błąd połączenia");
       }, function () { if (moje === s.mowa) zPlanuB(p, "błąd połączenia"); });
     }

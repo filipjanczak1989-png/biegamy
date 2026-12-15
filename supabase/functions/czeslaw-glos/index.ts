@@ -1,0 +1,85 @@
+// czeslaw-glos (blizna 616, etap D3): głos Czesława. Tekst → nagranie mp3.
+//
+// Woła zalogowany trener ze stanowiska czeslaw-demo.html. Gdy funkcja odmówi albo nie odpowie na czas, strona czyta głosem przeglądarki.
+// Ustawienie głosu jest JEDNO: sekret CZESLAW_GLOS ("dostawca:głos:model"), a bez niego wartość domyślna z _shared/czeslaw-glos.mjs.
+// Klucz dostawcy (ELEVENLABS_API_KEY) jest tylko w sekretach funkcji. Bez klucza funkcja oddaje gotowe nagrania z kubełka, a nowych nie robi.
+//
+// Pamięć nagrań: tekst z listy gotowych wejść (js/czeslaw-kwestie.js, ta sama kopia co na stronie) jest generowany raz
+// i zapisywany w prywatnym kubełku czeslaw-glos; potem idzie z pliku. Odpowiedzi mózgu nie są zapisywane.
+// Treść tekstu nie jest logowana: w logach jest tylko rodzaj zdarzenia i liczba znaków wysłanych do dostawcy.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import "../../../js/czeslaw-kwestie.js";
+import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
+import { KUBELEK, USTAWIENIE_DOMYSLNE, listaGotowych, obsluz } from "../_shared/czeslaw-glos.mjs";
+
+const CZAS_DOSTAWCY_MS = 8000;
+const CIALO_MAX = 6000;
+const GOTOWE = listaGotowych((globalThis as any).BM_CZESLAW_KWESTIE);
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
+  "Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki",
+};
+function json(status: number, cialo: unknown) {
+  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json(405, { blad: "metoda" });
+
+  const SB_URL = Deno.env.get("SUPABASE_URL");
+  const KLUCZ_SERWERA = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const KLUCZ_GLOSU = Deno.env.get("ELEVENLABS_API_KEY") || "";
+  if (!SB_URL || !KLUCZ_SERWERA) { console.error("[czeslaw-glos] brak konfiguracji funkcji"); return json(500, { blad: "konfiguracja" }); }
+
+  let cialo: unknown = null;
+  try {
+    const surowe = await req.text();
+    if (surowe.length > CIALO_MAX) return json(413, { blad: "za-duze" });
+    cialo = JSON.parse(surowe);
+  } catch (_) { return json(400, { blad: "zle-wejscie" }); }
+
+  const admin = createClient(SB_URL, KLUCZ_SERWERA);
+
+  try {
+    const wynik: any = await obsluz(cialo, {
+      ustawienie: Deno.env.get("CZESLAW_GLOS") || USTAWIENIE_DOMYSLNE,
+      maKlucz: !!KLUCZ_GLOSU,
+      gotowe: GOTOWE,
+      user: () => wymagajUsera(req),
+      czyTrener: async (id: string) => {
+        const { data, error } = await admin.from("coaches").select("id").eq("id", id).maybeSingle();
+        if (error) throw error;
+        return !!data;
+      },
+      czytajNagranie: async (sciezka: string) => {
+        const { data, error } = await admin.storage.from(KUBELEK).download(sciezka);
+        if (error || !data) return null;
+        return new Uint8Array(await data.arrayBuffer());
+      },
+      zapiszNagranie: async (sciezka: string, dzwiek: Uint8Array) => {
+        const { error } = await admin.storage.from(KUBELEK).upload(sciezka, dzwiek, { contentType: "audio/mpeg", upsert: true });
+        if (error) console.error("[czeslaw-glos] zapis nagrania nieudany");
+      },
+      syntezuj: async ({ glos, model, tekst }: { glos: string; model: string; tekst: string }) => {
+        const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(glos) + "?output_format=mp3_44100_128", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "xi-api-key": KLUCZ_GLOSU },
+          body: JSON.stringify({ text: tekst, model_id: model, language_code: "pl" }),
+          signal: AbortSignal.timeout(CZAS_DOSTAWCY_MS),
+        });
+        if (!r.ok) { console.error("[czeslaw-glos] dostawca odpowiedział kodem", r.status); return { ok: false, dzwiek: null }; }
+        return { ok: true, dzwiek: new Uint8Array(await r.arrayBuffer()) };
+      },
+      zdarzenie: (nazwa: string, znaki: number) => { console.log("[czeslaw-glos]", nazwa, "znaki:", znaki); },
+    });
+    if (wynik.status !== 200 || !wynik.dzwiek) return json(wynik.status, wynik.cialo);
+    return new Response(wynik.dzwiek, { status: 200, headers: { ...CORS, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "x-czeslaw-glos": wynik.zrodlo, "x-czeslaw-znaki": String(wynik.znaki) } });
+  } catch (e) {
+    console.error("[czeslaw-glos] błąd:", (e as Error)?.name || "bez nazwy");
+    return json(500, { blad: "blad" });
+  }
+});

@@ -184,3 +184,6 @@ verify_jwt = false       # cron 'zdjecia-przepisow-kolejka' (20261269) co 2 min,
 
 [functions.czeslaw]
 verify_jwt = true        # mózg Czesława (blizna-614): pytanie z czeslaw-demo.html w trybie ogólnym, tylko zalogowany trener (wymagajUsera + wiersz coaches); klucz serwera do odczytu coaches i do licznika oraz zapisu ai_usage_log (tryb czeslaw); tryb sesja wyłączony
+
+[functions.czeslaw-glos]
+verify_jwt = true        # głos Czesława (blizna-616): tekst na nagranie mp3 u dostawcy głosu, tylko zalogowany trener (wymagajUsera + wiersz coaches); klucz serwera do odczytu coaches i do prywatnego kubełka czeslaw-glos (nagrania gotowych wejść); klucz dostawcy tylko w sekretach

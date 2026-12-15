@@ -184,7 +184,8 @@ async function obsluz(cialo, deps) {
   }
   const odpowiedz = m && m.ok ? czyscOdpowiedz(m.tekst) : "";
   if (!odpowiedz) return J(502, { blad: "model" });
-  return J(200, { ok: true, odpowiedz });
+  /* Znacznik głosu ustawia kod, nie model: gdy do kontekstu weszły dane osoby, odpowiedź zostaje tylko na ekranie (blizna 616). */
+  return J(200, { ok: true, odpowiedz, glos: sesja === null });
 }
 
 export { LIMIT_DZIENNY, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,

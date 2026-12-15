@@ -48,7 +48,7 @@ const PYT = { tryb: 'ogolny', pytanie: 'Jak szybko biec spokojny bieg?' };
 test('(1) tryb ogólny: trener dostaje odpowiedź; model nie dostaje żadnych danych osób', async () => {
   const a = atrapa();
   const r = await M.obsluz(PYT, a.deps);
-  assert.deepStrictEqual(r, { status: 200, cialo: { ok: true, odpowiedz: 'Ręce luźno, kolego!' } });
+  assert.deepStrictEqual(r, { status: 200, cialo: { ok: true, odpowiedz: 'Ręce luźno, kolego!', glos: true } });
   assert.strictEqual(a.log.model.length, 1);
   const w = a.log.model[0];
   assert.match(w.system, /^POSTAĆ TESTOWA\n\nZASADY NADRZĘDNE/);
@@ -258,8 +258,9 @@ test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z toke
   assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia \}\)/);
   assert.match(f, /if \(!token\) return \{\};/);
   assert.match(f, /if \(d && d\.limit === true\) return \{ limit: true \};/);
-  assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz \};\n\s*return \{\};/);
+  assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};\n\s*return \{\};/);
   assert.ok(!/"sesja"|tryb: "s/.test(DEMO), 'stanowisko testowe nie zna trybu sesja');
   assert.ok(!/innerHTML|insertAdjacentHTML/.test(DEMO));
-  assert.strictEqual((DEMO.match(/fetch\(/g) || []).length, 1, 'jedno żądanie sieciowe na stronie');
+  assert.deepStrictEqual((DEMO.match(/fetch\(window\.SB_FN_URL \+ "\/[a-z-]+"/g) || []).map((x) => x.split('"')[1]).sort(), ['/czeslaw', '/czeslaw-glos'], 'strona woła tylko mózg i głos Czesława (głos od blizny 616)');
+  assert.strictEqual((DEMO.match(/fetch\(/g) || []).length, 2, 'dwa żądania sieciowe na stronie: mózg i głos');
 });
