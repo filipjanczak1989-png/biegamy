@@ -6,6 +6,14 @@
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--st-tlo); color: var(--st-tekst); font-family: var(--st-font-tekst, 'DM Sans', sans-serif); }
 body.cz-czeka .cz-scena { visibility: hidden; }
+.cz-komunikat { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center; background: var(--st-tlo); }
+.cz-komunikat[hidden] { display: none; }
+.cz-komunikat-tytul { margin: 0; font-family: var(--st-font-naglowek, 'Bebas Neue', sans-serif); font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: 0.03em; color: var(--st-tekst); }
+.cz-komunikat-tekst { margin: 0; max-width: 520px; font-size: 18px; line-height: 1.45; color: var(--st-tekst2); }
+.cz-komunikat-przyciski { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-top: 8px; }
+.cz-komunikat-przycisk { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--st-r-2); background: var(--st-akcent); color: var(--st-na-akcencie, var(--st-tekst)); font: inherit; font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.cz-komunikat-przycisk[hidden] { display: none; }
+.cz-komunikat-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 8px; color: var(--st-tekst); font-size: 17px; }
 .cz-okno { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
 .cz-scena { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; display: grid; grid-template-columns: 860px 1fr; gap: 40px; padding: 40px 80px; box-sizing: border-box; }
 .cz-lewa { display: flex; align-items: flex-end; justify-content: center; }

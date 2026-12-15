@@ -327,6 +327,7 @@ body::after{
 </div>
 
 <link rel="stylesheet" href="css/mfa.css"><script src="js/mfa.mjs"></script><!-- blizna-611a: drugi składnik (TOTP) -->
+<script src="js/powrot-po-logowaniu.js"></script><!-- blizna-612b: powrót po logowaniu po kluczu z białej listy -->
 <script src="js/potwierdzenie-maila.js"></script>
 <script>
 // ── SUPABASE INIT ─────────────────────────────────────────────────────────────
@@ -372,6 +373,10 @@ async function logoutSession() {
 
 async function redirectUser(user) {
   if (window.BM_MFA && await mfaZatrzymuje(user)) return;   /* blizna-611a: konto z TOTP na sesji aal1 najpierw podaje kod */
+  /* blizna-612b: ktoś przyszedł ze strony, która wymaga logowania (login.html?powrot=<klucz>). Klucz zamienia na plik tylko tabela w js/powrot-po-logowaniu.js;
+     nieznany klucz daje null i logowanie prowadzi jak dotąd. Do location nie trafia nic z adresu. Strona docelowa sama sprawdza, kogo wpuszcza. */
+  const powrot = window.BM_POWROT ? window.BM_POWROT.plik(window.location.search) : null;
+  if (powrot) { window.location.href = powrot; return; }
   const role = user.user_metadata?.role || 'athlete';
   if (role === 'coach' || role === 'trener') {
     window.location.href = 'trener.html';

@@ -8,6 +8,8 @@
 <title>BiegaMy: Czesław</title>
 <script src="vendor/supabase-js-2.112.4.min.js"></script>
 <script src="sb.js"></script>
+<script src="js/mfa.mjs"></script>
+<script src="js/powrot-po-logowaniu.js"></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/czeslaw-demo.css">
@@ -15,6 +17,15 @@
 <script src="js/czeslaw-demo.mjs"></script>
 </head>
 <body class="cz-czeka">
+<div class="cz-komunikat" id="cz-komunikat" role="alert" hidden>
+  <h1 class="cz-komunikat-tytul" id="cz-komunikat-tytul"></h1>
+  <p class="cz-komunikat-tekst" id="cz-komunikat-tekst"></p>
+  <div class="cz-komunikat-przyciski">
+    <button type="button" class="cz-komunikat-przycisk" id="cz-komunikat-ponow" hidden>Spróbuj jeszcze raz</button>
+    <a class="cz-komunikat-przycisk" id="cz-komunikat-inne" href="login.html" hidden>Zaloguj się innym kontem</a>
+    <a class="cz-komunikat-link" href="index.html">Wróć do aplikacji</a>
+  </div>
+</div>
 <div class="cz-okno">
 <main class="cz-scena" id="cz-scena">
   <button type="button" class="cz-pelny" id="cz-pelny">Pełny ekran (F)</button>
@@ -154,26 +165,59 @@
     document.body.classList.remove('cz-czeka');
   }
 
-  /* Wejście tylko dla zalogowanego trenera: sesja + wiersz w coaches. Baza mówi „nie trener” = logowanie.
-     Baza nieosiągalna (plan B bez internetu) = wpuszcza tylko to konto, które baza potwierdziła wcześniej na tym urządzeniu; strona nie pokazuje wtedy żadnych danych, tylko gotowe wejścia. */
+  /* Wejście tylko dla zalogowanego trenera: sesja + wiersz w coaches (blizna 612, poprawione w 612b).
+     Wynik sprawdzenia to POWÓD, nie tak/nie, bo każda odmowa musi być rozróżnialna:
+       trener      = scena;
+       brak-sesji  = logowanie z powrotem na tę stronę (po drugiej próbie odczytu sesji, jak w trener.html);
+       kod         = konto z TOTP na sesji bez kodu: logowanie od razu na kroku kodu, z powrotem tutaj;
+       nie-trener  = komunikat na stronie (baza mówi, że to konto nie jest trenerem);
+       blad        = komunikat na stronie (bazy nie dało się zapytać, a konto nie było tu wcześniej potwierdzone).
+     Baza nieosiągalna (plan B bez internetu) wpuszcza tylko to konto, które baza potwierdziła wcześniej na tym urządzeniu; strona nie pokazuje wtedy żadnych danych, tylko gotowe wejścia. */
   var KLUCZ_TRENERA = 'bm_czeslaw_trener';
+  var CZEKAJ_NA_SESJE_MS = 800;
   function potwierdzonyWczesniej(id) { try { return localStorage.getItem(KLUCZ_TRENERA) === id; } catch (e) { return false; } }
+  async function odczytajSesje() {
+    var r = await sb.auth.getSession();
+    return r && r.data && r.data.session && r.data.session.user ? r.data.session : null;
+  }
   async function tylkoTrener() {
     var id = '';
     try {
-      var r = await sb.auth.getSession();
-      var sesja = r && r.data ? r.data.session : null;
-      if (!sesja || !sesja.user) return false;
+      var sesja = await odczytajSesje();
+      if (!sesja) {
+        await new Promise(function (ok) { setTimeout(ok, CZEKAJ_NA_SESJE_MS); });
+        sesja = await odczytajSesje();
+      }
+      if (!sesja) return 'brak-sesji';
       id = String(sesja.user.id);
       var c = await sb.from('coaches').select('id').eq('id', id).maybeSingle();
-      if (c.error) return potwierdzonyWczesniej(id);
+      if (c.error) return potwierdzonyWczesniej(id) ? 'trener' : 'blad';
       try { if (c.data) localStorage.setItem(KLUCZ_TRENERA, id); else localStorage.removeItem(KLUCZ_TRENERA); } catch (e) {}
-      return !!c.data;
-    } catch (e) { return id ? potwierdzonyWczesniej(id) : false; }
+      if (!c.data) return 'nie-trener';
+      if (window.BM_MFA) { var m = await window.BM_MFA.czyWymagaKodu(sb); if (m && m.wymaga) return 'kod'; }
+      return 'trener';
+    } catch (e) { return id ? (potwierdzonyWczesniej(id) ? 'trener' : 'blad') : 'brak-sesji'; }
   }
-  tylkoTrener().then(function (ok) {
-    if (ok) uruchom();
-    else window.location.replace('login.html');
+  var KOMUNIKATY = {
+    'nie-trener': { tytul: 'To konto nie jest kontem trenera', tekst: 'Ta strona jest tylko dla trenera. Zaloguj się kontem trenera albo wróć do aplikacji.', inneKonto: true },
+    'blad': { tytul: 'Nie udało się sprawdzić konta', tekst: 'Jesteś zalogowany, ale nie dało się potwierdzić, że to konto trenera. Sprawdź połączenie z internetem i spróbuj jeszcze raz.', ponow: true }
+  };
+  function pokazKomunikat(powod) {
+    var k = KOMUNIKATY[powod], pole = $('cz-komunikat');
+    $('cz-komunikat-tytul').textContent = k.tytul;
+    $('cz-komunikat-tekst').textContent = k.tekst;
+    $('cz-komunikat-ponow').hidden = !k.ponow;
+    $('cz-komunikat-inne').hidden = !k.inneKonto;
+    $('cz-komunikat-inne').setAttribute('href', window.BM_POWROT.adresLogowania('czeslaw-demo'));
+    pole.setAttribute('data-powod', powod);
+    pole.hidden = false;
+  }
+  $('cz-komunikat-ponow').addEventListener('click', function () { window.location.reload(); });
+  tylkoTrener().then(function (powod) {
+    if (powod === 'trener') uruchom();
+    else if (powod === 'brak-sesji') window.location.replace(window.BM_POWROT.adresLogowania('czeslaw-demo'));
+    else if (powod === 'kod') window.location.replace(window.BM_POWROT.adresLogowania('czeslaw-demo', true));
+    else pokazKomunikat(powod);
   });
 })();
 </script>

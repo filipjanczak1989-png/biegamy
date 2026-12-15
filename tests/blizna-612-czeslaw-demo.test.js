@@ -83,7 +83,8 @@ test('(1) strona: tylko dla trenera, noindex, bez linku w menu i poza listą sw.
   assert.match(HTML, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(HTML, /sb\.auth\.getSession\(\)/);
   assert.match(HTML, /sb\.from\('coaches'\)\.select\('id'\)\.eq\('id', id\)\.maybeSingle\(\)/);
-  assert.match(HTML, /if \(ok\) uruchom\(\);\s*else window\.location\.replace\('login\.html'\);/);
+  assert.match(HTML, /if \(powod === 'trener'\) uruchom\(\);/, 'scena tylko przy wyniku trener (odmowy rozróżnia blizna-612b)');
+  assert.strictEqual((HTML.match(/\buruchom\(\);/g) || []).length, 1, 'jedno wywołanie uruchom()');
   assert.match(HTML, /<body class="cz-czeka">/, 'scena ukryta do potwierdzenia trenera');
   assert.match(CSS, /body\.cz-czeka \.cz-scena \{ visibility: hidden; \}/);
   assert.ok(HTML.indexOf("classList.remove('cz-czeka')") > HTML.indexOf('function uruchom()'), 'odsłonięcie tylko w uruchom()');
@@ -99,9 +100,9 @@ test('(2) baza nieosiągalna wpuszcza tylko konto potwierdzone wcześniej; „ni
   async function proba(sesja, odp, pamiec) {
     const ls = { m: Object.assign({}, pamiec), getItem(k) { return k in this.m ? this.m[k] : null; }, setItem(k, v) { this.m[k] = String(v); }, removeItem(k) { delete this.m[k]; } };
     const sb = { auth: { getSession: async () => ({ data: { session: sesja } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => { if (odp === 'wyjatek') throw new Error('sieć'); return odp; } }) }) }) };
-    const g = { sb, localStorage: ls, String }; vm.createContext(g);
+    const g = { sb, localStorage: ls, String, window: {}, setTimeout: (f) => f(), $: () => ({ addEventListener() {} }) }; vm.createContext(g);
     vm.runInContext(f + '\nglobalThis.wynik = tylkoTrener();', g);
-    return { ok: await g.wynik, m: ls.m };
+    return { ok: (await g.wynik) === 'trener', powod: await g.wynik, m: ls.m };
   }
   assert.ok(i > 0 && j > i);
   return (async () => {
