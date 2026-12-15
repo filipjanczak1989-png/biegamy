@@ -118,6 +118,7 @@
 <script src="sb.js"></script>
 <script src="js/potwierdzenie-maila.js"></script>
 <script src="js/dialogi.js"></script>
+<link rel="stylesheet" href="css/mfa.css"><script src="js/mfa.mjs"></script><!-- blizna-611a: drugi składnik (TOTP) -->
 <script src="js/akcja.mjs"></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
@@ -706,6 +707,7 @@ body.loading::after {
     <div id="alert-box" class="alert"></div>
 
     <!-- LOGIN FORM -->
+    <div id="mfa-krok" style="display:none;"></div><!-- blizna-611a: krok „kod z aplikacji” po haśle -->
     <div id="form-login">
       <div class="field">
         <label>E-mail</label>
@@ -992,6 +994,7 @@ function celZawodnika(onboarding) {
 /* 23.11 (blizna-342): przekierowanie zalogowanego przez location.replace — strona startowa nie zostaje w historii. Z location.href wstecz z Dziś
    wracało na index.html, który z sesją znowu przekierowywał na Dziś (pułapka przy wyjściu z polityki prywatności, regulaminu, 404, po logowaniu). */
 async function redirectUser(user) {
+  if (window.BM_MFA && await mfaZatrzymuje(user)) return;   /* blizna-611a: konto z TOTP na sesji aal1 najpierw podaje kod */
   // 1) Najpierw sprawdź user_metadata (szybko, dla rejestracji email/password)
   const metaRole = user.user_metadata?.role;
   if (metaRole === 'coach' || metaRole === 'trener') {
@@ -1007,6 +1010,26 @@ async function redirectUser(user) {
     }
   } catch(e) { /* fallback do zawodnika */ }
   window.location.replace(celZawodnika(false));
+}
+
+// ── DRUGI SKŁADNIK (blizna-611a, js/mfa.mjs) ──────────────────────────────────
+// Po haśle konto z włączonym TOTP musi jeszcze podać kod (sesja aal1 → aal2). Dotyczy też wejścia z zapisaną sesją i powrotu z linku resetu: wszystko przechodzi przez redirectUser.
+function pokazKrokMfa(factorId, user) {
+  ['form-login', 'form-register', 'form-reset', 'success-state', 'session-banner'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  const tabs = document.querySelector('.tabs'); if (tabs) tabs.style.display = 'none';
+  document.body.classList.remove('loading'); document.body.classList.remove('show-hero');
+  const k = document.getElementById('mfa-krok'); k.style.display = 'block';
+  hideAlert();
+  window.BM_MFA.krokKodu(k, sb, factorId, {
+    naSukces: () => redirectUser(user),
+    naAnuluj: async () => { try { await logoutSession(); } catch (e) {} location.reload(); }
+  });
+}
+async function mfaZatrzymuje(user) {
+  const m = await window.BM_MFA.czyWymagaKodu(sb);
+  if (!m.wymaga) return false;
+  pokazKrokMfa(m.factorId, user);
+  return true;
 }
 
 // ── POTWIERDZENIE E-MAILA (blizna-573) ──────────────────────────────────────

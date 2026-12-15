@@ -18,7 +18,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <title>BiegaMy — Panel Trenera</title>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="css/styl-biegamy.css"><link rel="stylesheet" href="css/trener.css"><!-- blizna-601b: ikony panelu trenera --><!-- blizna-593: klocki okienka od dołu (js/dialogi.js) -->
+<link rel="stylesheet" href="css/styl-biegamy.css"><link rel="stylesheet" href="css/trener.css"><!-- blizna-601b: ikony panelu trenera --><link rel="stylesheet" href="css/mfa.css"><!-- blizna-611a: karta Bezpieczeństwo --><!-- blizna-593: klocki okienka od dołu (js/dialogi.js) -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 
@@ -851,7 +851,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="sb.js"></script><script src="js/dialogi.js"></script><!-- blizna-593: okno/potwierdz/zapytaj zamiast alert/confirm/prompt --><script src="js/moderacja.mjs"></script><!-- filtr imion i nazw przy zbiórce (Filip 4.11) --><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/mfa.mjs"></script><!-- blizna-611a: drugi składnik (TOTP) --><!-- blizna-593: okno/potwierdz/zapytaj zamiast alert/confirm/prompt --><script src="js/moderacja.mjs"></script><!-- filtr imion i nazw przy zbiórce (Filip 4.11) --><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <script src="js/brief-dnia.js"></script><!-- brief trenera: dzień w czasie polskim i samoczynne generowanie (blizna-470) --><script src="js/okienko-panelu.js"></script><!-- okienko potwierdzenia i edycji zamiast window.confirm (6.11) --><script src="js/firmy-panel.mjs" defer></script><script src="js/bieg-panel.mjs" defer></script><script src="js/logo-firmy.mjs"></script><script src="js/akcja.mjs"></script><!-- firmy wspierające akcję: walidacja formularza i helpery listy (BM_AKCJA) -->
 <script src="js/silnik-momentu.js"></script>
 <script src="js/silnik-anim.js"></script>
@@ -3037,6 +3037,7 @@ async function initAuth() {
     const { data: coachCheck2, error: coachErr2 } = await sb.from('coaches').select('id').eq('id', s2.user.id).maybeSingle();
     if (coachErr2 && window.bmBladSieci && window.bmBladSieci(coachErr2)) { _trenerOffline(s2); return; }
     if (!coachCheck2) { window.location.href = 'zawodnik.html'; return; }
+    if (window.BM_MFA) { const m2 = await window.BM_MFA.czyWymagaKodu(sb); if (m2.wymaga) { window.location.replace('login.html?mfa=1'); return; } }   /* blizna-611a */
     const name2 = s2.user.user_metadata?.full_name || 'Trener';
     const initials2 = name2.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
     document.getElementById('av-btn').textContent = initials2;
@@ -3053,6 +3054,7 @@ async function initAuth() {
   const { data: coachCheck, error: coachErr } = await sb.from('coaches').select('id').eq('id', session.user.id).maybeSingle();
   if (coachErr && window.bmBladSieci && window.bmBladSieci(coachErr)) { _trenerOffline(session); return; }
   if (!coachCheck) { window.location.href = 'zawodnik.html'; return; }
+  if (window.BM_MFA) { const m = await window.BM_MFA.czyWymagaKodu(sb); if (m.wymaga) { window.location.replace('login.html?mfa=1'); return; } }   /* blizna-611a: konto z TOTP na sesji aal1 wraca do kroku kodu; zamkiem jest baza (611b) */
   const name = session.user.user_metadata?.full_name || 'Trener';
   const initials = name.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
   document.getElementById('av-btn').textContent = initials;
@@ -3060,6 +3062,7 @@ async function initAuth() {
   document.querySelector('.topbar-name').innerHTML = 'Trener <span>' + name.split(' ')[0] + '</span>';
   const settingsEmail = document.getElementById('settings-email');
   if (settingsEmail) settingsEmail.textContent = session.user.email;
+  if (window.BM_MFA) { const mp = document.getElementById('mfa-panel'); if (mp) window.BM_MFA.panelBezpieczenstwa(mp, sb, { komunikat: (x) => { try { showToast(x); } catch (e) {} } }).odswiez(); }   /* blizna-611a: karta Bezpieczeństwo w Ustawieniach */
   await loadAthletes();
   zaladujPoranek();   /* TRENER-PORANEK v1 (fire&forget) */
   // Inicjalizuj toggle powiadomień push
@@ -6883,6 +6886,12 @@ async function _notifyCoachMessage(athleteId, msgPreview) {
       <div style="font-size:13px;color:var(--st-blad);">Wyloguj się</div>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--st-blad)" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     </div>
+  </div>
+
+  <!-- Bezpieczeństwo (blizna-611a, js/mfa.mjs): logowanie dwuskładnikowe (TOTP), lista urządzeń, dodanie i usunięcie -->
+  <div id="mfa-karta" style="background:var(--st-karta);border:1px solid var(--st-linia);border-radius:12px;overflow:hidden;margin-bottom:12px;">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--st-linia);font-size:13px;font-weight:500;">Bezpieczeństwo</div>
+    <div id="mfa-panel" class="mfa-panel" style="padding:14px 16px;"></div>
   </div>
 </div>
 

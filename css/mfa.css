@@ -1,0 +1,23 @@
+/* mfa.css (blizna 611a): krok „kod z aplikacji” na stronach logowania i karta „Bezpieczeństwo” (js/mfa.mjs). Kolory tylko z tokenów (--st-*, z zapasem na stronach logowania, które ich nie ładują),
+   bez stałych kolorów. Szerokość robocza 360 px: wszystko w jednej kolumnie, cele dotyku min. 44 px. */
+.mfa-krok-tytul, .mfa-panel .mfa-krok-tytul { font-family: var(--st-font-naglowek, 'Bebas Neue', sans-serif); font-weight: 400; font-size: 24px; letter-spacing: 0.03em; line-height: 1.1; color: var(--st-tekst, var(--fg)); margin: 0 0 8px; }
+.mfa-krok-opis, .mfa-opis { font-size: 13px; line-height: 1.5; color: var(--st-tekst2, var(--fg2)); margin: 0 0 14px; overflow-wrap: anywhere; }
+.mfa-krok-blad, .mfa-blad { min-height: 0; font-size: 13px; line-height: 1.4; color: var(--st-blad, var(--red)); margin: 0 0 12px; }
+.mfa-krok-blad:empty { display: none; }
+.mfa-krok-inny { display: block; width: 100%; margin-top: 8px; }
+#mfa-krok .field input, .mfa-pole { text-align: center; letter-spacing: 0.4em; font-size: 22px; font-variant-numeric: tabular-nums; }
+.mfa-pole { display: block; width: 100%; box-sizing: border-box; min-height: 48px; margin: 0 0 12px; padding: 0 16px; background: var(--st-karta2, var(--card2)); border: 1px solid var(--st-linia2, var(--border2)); border-radius: var(--st-r-2, 16px); color: var(--st-tekst, var(--fg)); font-family: var(--st-font-tekst, 'DM Sans', sans-serif); }
+.mfa-status { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--st-tekst2, var(--fg2)); }
+.mfa-status .ik { flex: none; }
+.mfa-status--ok .ik { color: var(--st-ok, var(--green)); }
+.mfa-status--uwaga .ik, .mfa-status:not(.mfa-status--ok) .ik { color: var(--st-uwaga, var(--yellow)); }
+.mfa-lista { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.mfa-wiersz { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--st-karta2, var(--card2)); border: 1px solid var(--st-linia, var(--border)); border-radius: var(--st-r-2, 16px); }
+.mfa-wiersz-tekst { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--st-tekst, var(--fg)); overflow-wrap: anywhere; }
+.mfa-wiersz-tekst small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--st-tekst2, var(--fg2)); }
+.mfa-przycisk { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 0 16px; border: 1px solid var(--st-linia2, var(--border2)); border-radius: var(--st-r-2, 16px); background: var(--st-karta2, var(--card2)); color: var(--st-tekst, var(--fg)); font: 600 14px/1 var(--st-font-tekst, 'DM Sans', sans-serif); cursor: pointer; }
+.mfa-przycisk--glowny { border-color: transparent; background: linear-gradient(135deg, var(--st-akcent, var(--accent)), var(--st-akcent2, var(--accent2))); color: #fff; }
+.mfa-przycisk--usun { width: auto; margin: 0; min-width: 72px; color: var(--st-blad, var(--red)); }
+.mfa-przycisk:disabled { opacity: 0.45; cursor: default; }
+.mfa-qr { display: block; width: 200px; height: 200px; margin: 0 auto 12px; padding: 8px; box-sizing: content-box; border-radius: var(--st-r-1, 10px); background: #fff; }
+.mfa-klucz { display: block; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--st-r-1, 10px); background: var(--st-karta2, var(--card2)); border: 1px solid var(--st-linia, var(--border)); color: var(--st-tekst, var(--fg)); font: 600 14px/1.4 var(--st-font-tekst, 'DM Sans', sans-serif); letter-spacing: 0.08em; overflow-wrap: anywhere; user-select: all; }

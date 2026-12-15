@@ -19,11 +19,12 @@
 <!-- build: 2026-05-18-coach-picker -->
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/mfa.mjs"></script><!-- blizna-611a --><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/profil.css">
 <link rel="stylesheet" href="css/profil-trener.css">
+<link rel="stylesheet" href="css/mfa.css"><!-- blizna-611a: karta Bezpieczeństwo (konto trenera) -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -586,6 +587,11 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
   <div style="font-size:10px;color:var(--st-tekst2);margin-top:6px;font-family:DM Sans,sans-serif;line-height:1.5;">Zmiana trenera nie usuwa Twoich treningów ani celów.</div>
 </div>
 
+    </div>
+
+    <!-- Bezpieczeństwo (blizna-611a, js/mfa.mjs): logowanie dwuskładnikowe; tylko własny profil konta trenera -->
+    <div class="st-group" id="grupa-bezpieczenstwo" style="display:none;"><div class="st-label">Bezpieczeństwo</div>
+      <div id="mfa-panel" class="mfa-panel"></div>
     </div>
 
     <div class="st-group" id="grupa-prywatnosc"><div class="st-label">Prywatność</div>
@@ -2520,9 +2526,18 @@ function openSettings() {
   if (_dz) _dz.style.display = (!_isCoach && _isOwnProfile) ? 'block' : 'none';
   const _hs = document.getElementById('haslo-section');
   if (_hs) _hs.style.display = _isOwnProfile ? 'block' : 'none';
+  if (typeof pokazBezpieczenstwo === 'function') pokazBezpieczenstwo();   // blizna-611a: tylko konto trenera na własnym profilu
   sprawdzUkrytaAkcje();
   wczytajBlokady();
   return checkIntervalsStatus();   // intervals.icu — pokaż/odśwież stan połączenia (promise → scroll po finalnej wysokości)
+}
+/* blizna-611a: karta „Bezpieczeństwo” (logowanie dwuskładnikowe) w Ustawieniach, tylko dla konta trenera na własnym profilu; logika w js/mfa.mjs */
+function pokazBezpieczenstwo() {
+  var g = document.getElementById('grupa-bezpieczenstwo'), p = document.getElementById('mfa-panel');
+  if (!g || !p) return;
+  var wolno = !!(_isCoach && _isOwnProfile && window.BM_MFA);
+  g.style.display = wolno ? 'block' : 'none';
+  if (wolno) window.BM_MFA.panelBezpieczenstwa(p, sb, { komunikat: function (t) { showToast(t); } }).odswiez();
 }
 /* blizna-508: Zablokowane konta w Ustawieniach. Imiona z bazy tylko przez textContent. */
 function _blokadyRysuj(lista) {
