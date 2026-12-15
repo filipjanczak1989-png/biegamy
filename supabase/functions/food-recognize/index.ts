@@ -22,6 +22,7 @@ const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
+import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 const MODEL = "claude-haiku-4-5-20251001";
 const MODEL_FALLBACK = "claude-haiku-4-5";  // alias jeśli wersjonowany ID nie działa
 
@@ -278,14 +279,13 @@ async function logUsage(
   tokensIn: number,
   tokensOut: number
 ) {
-  const { error } = await supa.from("ai_usage_log").insert({
-    athlete_id: athleteId,
-    mode,
-    cache_hit: cacheHit,
-    tokens_in: tokensIn,
-    tokens_out: tokensOut,
-  });
-  if (error) console.warn("usage log:", error);
+  /* blizna-613: wspólny kształt wiersza; błąd zapisu jako console.error z kodem, bez treści; zapis nie psuje odpowiedzi */
+  const wiersz = wierszZuzycia({ userId: athleteId, mode, model: MODEL, tokensIn, tokensOut, cacheHit });
+  if (!wiersz) return;
+  try {
+    const { error: eZuz } = await supa.from("ai_usage_log").insert(wiersz);
+    if (eZuz) console.error(opisBleduZuzycia("food-recognize", eZuz));
+  } catch (eZ) { console.error(opisBleduZuzycia("food-recognize", eZ)); }
 }
 
 async function checkLimit(

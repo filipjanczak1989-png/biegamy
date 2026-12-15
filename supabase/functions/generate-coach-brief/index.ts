@@ -18,6 +18,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formaSeria, monotoniaIStrain, sumaKmBiegowych } from "../_shared/reguly-treningow.mjs";
 import { zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN } from "../_shared/zmiany-planu-zdanie.mjs";   // blizna-457
 import { najgorszeZgloszenie, bolPoLudzku, dopiszBolDoBriefu } from "../_shared/bol-trener.mjs";   // blizna-605
+import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 import { dzienWarszawa, zajmijBrief, zwolnijBrief, MODEL_W_TOKU } from "../_shared/brief-dnia.mjs";   // blizna-470
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -162,12 +163,14 @@ Deno.serve(async (req) => {
     await saveBrief(admin, coach.id, brief, tokens_in, tokens_out, dzien);
 
     // ━━ 5. LOG KOSZTÓW ━━
-    await admin.from("ai_usage_log").insert({
-      mode: "coach_brief",
-      cache_hit: false,
-      tokens_in,
-      tokens_out,
-    });
+    /* blizna-613: wiersz MUSI mieć konto (athlete_id jest wymagane i wskazuje auth.users), a błąd zapisu trzeba przeczytać, bo klient nie rzuca. Zapis nie psuje briefu. */
+    try {
+      const wiersz = wierszZuzycia({ userId: coach.id, mode: "coach_brief", model: MODEL, tokensIn: tokens_in, tokensOut: tokens_out });
+      if (wiersz) {
+        const { error: eZuz } = await admin.from("ai_usage_log").insert(wiersz);
+        if (eZuz) console.error(opisBleduZuzycia("generate-coach-brief", eZuz));
+      }
+    } catch (eZ) { console.error(opisBleduZuzycia("generate-coach-brief", eZ)); }
 
     return jsonResp({ success: true, brief });
 

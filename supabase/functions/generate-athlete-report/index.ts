@@ -21,6 +21,7 @@ import {
   SAMOPOCZUCIE_RAPORT, SAMOPOCZUCIE_TON, TSB_PROGI, METRYKA_WERSJA,
 } from "../_shared/reguly-treningow.mjs";
 
+import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 import { najgorszeZgloszenie, sekcjaBoluDlaPromptu, priorytetRaportuZBolu } from "../_shared/bol-trener.mjs";   // blizna-605
 
 const corsHeaders = {
@@ -549,6 +550,7 @@ Deno.serve(async (req) => {
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SB_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;   // rotacja: nowy sb_secret priorytet, legacy fallback
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
     const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-4-6";
+    const MODEL_POPRAWKI = "claude-sonnet-4-5-20250929";   // blizna-613: nazwa w jednym miejscu, ta sama w wywołaniu i w dzienniku kosztów
 
     if (!ANTHROPIC_API_KEY) {
       return new Response(
@@ -1216,6 +1218,17 @@ ${screensIncluded > 0 ? `\nPoniżej dołączam ${screensIncluded} screen(ów) z 
     }
 
     const anthropicData = await anthropicResp.json();
+    /* blizna-613: koszt raportu (najdroższy model w aplikacji) do dziennika. Zapis zaraz po odpowiedzi modelu, więc liczy się także raport,
+       który potem odpadnie; zapisuje konto, które wywołało; błąd zapisu nie psuje raportu, ale trafia do logów. */
+    const zapiszZuzycieRaportu = async (model: string, usage: any) => {
+      try {
+        const wiersz = wierszZuzycia({ userId: caller.id, mode: "report", model, usage });
+        if (!wiersz) return;
+        const { error: eZuz } = await supabase.from("ai_usage_log").insert(wiersz);
+        if (eZuz) console.error(opisBleduZuzycia("generate-athlete-report", eZuz));
+      } catch (eZ) { console.error(opisBleduZuzycia("generate-athlete-report", eZ)); }
+    };
+    await zapiszZuzycieRaportu(ANTHROPIC_MODEL, anthropicData.usage);
     let reportMarkdown = anthropicData.content?.[0]?.text || "";
 
     if (!reportMarkdown) {
@@ -1331,7 +1344,7 @@ ${reportMarkdown}
           "content-type": "application/json",
         },
         body: JSON.stringify({
-          model: "claude-sonnet-4-5-20250929",
+          model: MODEL_POPRAWKI,
           max_tokens: period_days === 1 ? 1000 : period_days <= 7 ? 2000 : 4000,
           messages: [{ role: "user", content: fixPrompt }],
         }),
@@ -1339,6 +1352,7 @@ ${reportMarkdown}
 
       if (fixResp.ok) {
         const fixData = await fixResp.json();
+        await zapiszZuzycieRaportu(MODEL_POPRAWKI, fixData.usage);   // blizna-613: druga odpowiedź modelu to drugi koszt
         const fixedReport = fixData.content?.[0]?.text || "";
         if (fixedReport && fixedReport.length > 100) {
           reportMarkdown = fixedReport;

@@ -10,8 +10,18 @@ import { celZywieniowy } from "../_shared/cel-zywieniowy.mjs";
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 const MODEL = "claude-haiku-4-5-20251001";
 const RECIPE_DAILY_LIMIT = 10;
+
+/* blizna-613: zapis kosztu nigdy nie psuje przepisu, ale jego błąd MUSI trafić do logów. Klient nie rzuca wyjątku, oddaje pole error. */
+async function zapiszZuzycie(supabase: any, wiersz: any) {
+  if (!wiersz) return;
+  try {
+    const { error: eZuz } = await supabase.from("ai_usage_log").insert(wiersz);
+    if (eZuz) console.error(opisBleduZuzycia("generate-recipe", eZuz));
+  } catch (eZ) { console.error(opisBleduZuzycia("generate-recipe", eZ)); }
+}
 const MAX_MEAL_KCAL = 1000;
 const CACHE_POOL_FETCH = 10;
 const CACHE_POOL_MIN = 3;
@@ -135,7 +145,7 @@ serve(async (req) => {
           .limit(CACHE_POOL_FETCH);
         if (pool && pool.length >= CACHE_POOL_MIN) {
           const recipe = pool[Math.floor(Math.random() * pool.length)];
-          if (userId) { try { await supabase.from("ai_usage_log").insert({ athlete_id: userId, mode: "recipe", cache_hit: true }); } catch (_) {} }
+          await zapiszZuzycie(supabase, wierszZuzycia({ userId, mode: "recipe", cacheHit: true }));
           return jsonResponse({ ok: true, cached: true, recipe }, 200);
         }
       } catch (e) {
@@ -197,10 +207,7 @@ serve(async (req) => {
       return jsonResponse({ ok: false, error: "parse_error" }, 200);
     }
 
-    try {
-      const u = aData.usage || {};
-      await supabase.from("ai_usage_log").insert({ athlete_id: userId, mode: "recipe", cache_hit: false, tokens_in: u.input_tokens ?? null, tokens_out: u.output_tokens ?? null });
-    } catch (e) { console.warn("[recipe] usage log skip:", (e as Error)?.message); }
+    await zapiszZuzycie(supabase, wierszZuzycia({ userId, mode: "recipe", model: MODEL, usage: aData.usage || {} }));
 
     if (parsed.ok === false) {
       const reason = (typeof parsed.reason === "string" && parsed.reason.trim()) ? parsed.reason.trim().slice(0, 200) : "Tego nie da się zrobić jako sensowny przepis.";
