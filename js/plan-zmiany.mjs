@@ -11,7 +11,12 @@
     ten_sam_dzien: "Trening już jest w tym dniu.", cel_przeszly: "Ten dzień już minął.", inny_tydzien: "Przesunąć można tylko w obrębie tego samego tygodnia.",
     dzien_startu: "W tym dniu masz start.", zrodlo: "Nie mogę zmienić tego treningu.", trenerski: "Ten trening ułożył trener. Możesz go odpuścić, usunąć może tylko trener.",
     pole: "Tego pola w treningu od trenera nie można zmienić.", wartosc: "Sprawdź wpisane wartości.", zmieniony: "Nie da się cofnąć: trening zmienił się w międzyczasie.",
-    juz_cofniete: "Ta zmiana jest już cofnięta."
+    juz_cofniete: "Ta zmiana jest już cofnięta.",
+    trenerski_prosba: "Ten trening ułożył trener. Skrócenie, zamianę i pominięcie zgłoś przez „Poproś o zmianę”.",
+    bez_trenera: "Prośby o zmianę są tylko dla kont z trenerem.", nie_trenerski: "Prośbę można złożyć tylko dla treningu od trenera.", odpoczynek: "Dnia odpoczynku nie trzeba zmieniać.",
+    start: "Start zmienia się w celach startowych, nie prośbą.", za_krotki: "Po skróceniu trening byłby za krótki.", juz_spokojny: "Ten trening jest już spokojny.",
+    juz_jest: "Prośba o ten trening już czeka na trenera.", limit_otwartych: "Masz już 5 próśb czekających na trenera.", limit_dobowy: "Dziś wysłano już dużo próśb. Spróbuj jutro.",
+    parametry: "Wybierz dzień albo wielkość skrócenia.", rodzaj: "Wybierz, o co prosisz.", rozstrzygnieta: "Ta prośba jest już rozstrzygnięta.", nieaktualna: "Trening zmienił się od prośby. Prośba jest nieaktualna."
   };
   var OSTRZEZENIA = {
     dwa_treningi: "W tym dniu jest już inny trening.", akcent_obok: "Dwa mocne treningi dzień po dniu.", przed_startem: "To mocny trening na 1–2 dni przed startem."
@@ -298,5 +303,6 @@
   }
 
   w.BM_PLAN = { przesun: przesun, odpusc: odpusc, usun: usun, edytuj: edytuj, cofnij: cofnij, historia: historia, zegarek: zegarek,
-    dzis: dzis, dniTygodnia: dniTygodnia, dzienTekst: dzienTekst, tekstBlokady: tekstBlokady, BLOKADY: BLOKADY, OSTRZEZENIA: OSTRZEZENIA, _opisZmiany: opisZmiany, _opisDnia: opisDnia };
+    dzis: dzis, dniTygodnia: dniTygodnia, dzienTekst: dzienTekst, tekstBlokady: tekstBlokady, BLOKADY: BLOKADY, OSTRZEZENIA: OSTRZEZENIA, _opisZmiany: opisZmiany, _opisDnia: opisDnia,
+    _arkusz: arkusz, _wolaj: wolaj };   /* blizna-608: arkusz i wołanie bazy dla js/plan-prosby.mjs */
 })(window, document);

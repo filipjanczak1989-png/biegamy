@@ -98,7 +98,7 @@ test('3) saveLog: przy kilku kandydatach domyka plan TEGO SAMEGO TYPU, missed ni
   assert.match(cialo, /window\.wybierzPlanDoDomkniecia\(plannedRows, _logType\)/, 'saveLog nie używa SSOT z sb.js');
   assert.doesNotMatch(cialo, /plannedRows\.length === 1\)\s*\?\s*plannedRows\[0\]/, 'stary warunek „dokładnie jeden" wrócił');
   const sbSrc = czytaj('sb.js');
-  assert.match(sbSrc, /filter\(r => r && r\.status !== 'missed'\)/, 'missed znów jest kandydatem do done (sb.js)');
+  assert.match(sbSrc, /filter\(r => r && r\.status !== 'missed' && r\.status !== 'excused'\)/, 'missed znów jest kandydatem do done (sb.js)');
 });
 
 test('3b) markDone nie wraca jako martwa gałąź', () => {

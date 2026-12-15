@@ -158,6 +158,8 @@ Deno.serve(async (req) => {
         ai_report: { title: "Nowy raport od trenera", url: "/raporty.html" },
         wpis_komentarz: { title: "Nowy komentarz", url: adresKomentarza(notif.klucz) },   // blizna-514: adres z klucza p:<wpis>:k:<komentarz>
         bol_zgloszony: { title: "Zawodnik zgłosił ból", url: "/trener.html" },   // blizna-605: push do trenera od razu po zgłoszeniu bólu
+        prosba_zmiany: { title: "Prośba o zmianę w planie", url: "/trener.html" },   // blizna-608: zawodnik prosi trenera o zmianę treningu
+        prosba_odpowiedz: { title: "Trener odpowiedział na prośbę", url: "/zawodnik.html" },   // blizna-608
         brawa: { title: "Brawa 👏", url: "/zawodnik.html?section=social" },   // blizna-480: jeden push na zdarzenie (pierwsze brawo)
       };
       let meta = map[type] || { title: "BiegaMy", url: "/zawodnik.html" };

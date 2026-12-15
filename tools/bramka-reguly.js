@@ -79,6 +79,8 @@ const PROBKI_DOMKNIECIA = [
   ['dwa plany, log do żadnego → nic',     [{ id: 'a', type: 'Spokojny', status: 'planned' }, { id: 'b', type: 'Interwały', status: 'planned' }], 'Rower', null],
   ['dwa plany tego samego typu → nic',    [{ id: 'a', type: 'Spokojny', status: 'planned' }, { id: 'b', type: 'Spokojny', status: 'planned' }], 'Spokojny', null],
   ['missed + planned → ten planned',      [{ id: 'a', type: 'Spokojny', status: 'missed' }, { id: 'b', type: 'Spokojny', status: 'planned' }], 'Rower', 'b'],
+  ['excused nie jest kandydatem',         [{ id: 'a', type: 'Spokojny', status: 'excused' }], 'Spokojny', null],
+  ['excused + planned → ten planned',     [{ id: 'a', type: 'Spokojny', status: 'excused' }, { id: 'b', type: 'Spokojny', status: 'planned' }], 'Rower', 'b'],
   ['pusto → nic',                         [], 'Spokojny', null],
   ['typ ze spacją → trim',                [{ id: 'a', type: 'Tempo', status: 'planned' }, { id: 'b', type: 'Długi', status: 'planned' }], ' Tempo ', 'a'],
 ];

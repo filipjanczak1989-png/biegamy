@@ -2115,7 +2115,7 @@ async function approveTrainingPlanFlow() {
     /* 06.10.2026: status KAŻDEGO istniejącego wiersza jest w prompcie — do tego dnia trener
        wybierając „1 = Nadpisz" nie wiedział, że w zakresie są wykonane treningi. Dni z
        done/missed EF pomija NIEZALEŻNIE od wyboru (decyzja Filipa), więc mówimy to wprost. */
-    const STATUS_PL = { planned: 'plan', done: 'WYKONANY', missed: 'opuszczony' };
+    const STATUS_PL = { planned: 'plan', done: 'WYKONANY', missed: 'opuszczony', excused: 'opuszczony za zgodą trenera' };
     const conflictsList = conflicts.slice(0, 5).map(c =>
       `• ${new Date(c.date).toLocaleDateString('pl', {day:'numeric', month:'short'})}: ${c.existing.map(e => `${e.type} ${e.distance_km || 0}km [${STATUS_PL[e.status] || e.status || '?'}]`).join(', ')}`
     ).join('\n');
@@ -3310,7 +3310,7 @@ async function renderDbAthletes(list) {
     /* 3) zaplanowane treningi niewykonane (do badge missed) */
     const { data: plannedRows } = await sb.from('trainings')
       .select('athlete_id,date').in('athlete_id', _allIds)
-      .neq('type', 'Odpoczynek').neq('status', 'done')
+      .neq('type', 'Odpoczynek').neq('status', 'done').neq('status', 'excused')
       .lte('date', twoDaysAgoStr)
       .gte('date', new Date(now.getTime() - 7 * 86400000).toISOString().split('T')[0]);
     (plannedRows || []).forEach(r => { if (!_plannedByAth[r.athlete_id]) _plannedByAth[r.athlete_id] = true; });
@@ -3343,10 +3343,25 @@ async function renderDbAthletes(list) {
     }
   } catch (e) { /* lista jak przedtem */ }
 
+  /* blizna-608: czekające prośby zawodników o zmianę planu (plan_prosby, migracja 20261274): znacznik na karcie i odniesienie dla sprawdzenia co minutę.
+     Prośba na dzień, który minął, albo starsza niż 14 dni jest wygasła (baza zamyka ją przy odświeżeniu), więc tu jej nie liczymy. Brak tabeli = bez znacznika. */
+  const _prosbyByAth = {};
+  window._prosbyZnane = new Set();
+  try {
+    if (_allIds.length) {
+      const _dzisP = new Date().toLocaleDateString('en-CA');
+      const { data: _prRows, error: _prErr } = await sb.from('plan_prosby').select('id,athlete_id,trening,utworzono').in('athlete_id', _allIds).eq('status', 'czeka');
+      if (!_prErr) (_prRows || []).forEach(r => {
+        if (!r || !r.athlete_id || String((r.trening && r.trening.date) || '') < _dzisP || new Date(r.utworzono).getTime() < now.getTime() - 14 * 86400000) return;
+        _prosbyByAth[r.athlete_id] = (_prosbyByAth[r.athlete_id] || 0) + 1; window._prosbyZnane.add(r.id);
+      });
+    }
+  } catch (e) { /* lista jak przedtem */ }
+
   const withLogs = list.map(a => {
     const hasRecentLog = _lastLogByAth[a.id] && (new Date(_lastLogByAth[a.id]) >= twoDaysAgo);
     const hasMissed = !hasRecentLog && !!_plannedByAth[a.id];
-    return { ...a, newLogs: _unreadByAth[a.id] || 0, hasMissed, lastLogAt: _lastLogByAth[a.id] || null, bol: _bolByAth[a.id] || null, zmianyPlanu: _zmianyByAth[a.id] || 0 };
+    return { ...a, newLogs: _unreadByAth[a.id] || 0, hasMissed, lastLogAt: _lastLogByAth[a.id] || null, bol: _bolByAth[a.id] || null, zmianyPlanu: _zmianyByAth[a.id] || 0, prosbyPlanu: _prosbyByAth[a.id] || 0 };
   });
 
   const totalNewLogs = withLogs.reduce((s,a) => s + a.newLogs, 0);
@@ -3375,6 +3390,7 @@ async function renderDbAthletes(list) {
         })()}
       </div>
       <div class="ath-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+${a.prosbyPlanu > 0 ? `<div data-badge="prosby" role="link" tabindex="0" data-athlete-id="${sid}" onclick="event.stopPropagation();location.href='kalendarz.html?role=coach&athlete='+encodeURIComponent(this.dataset.athleteId)+'#plan-prosby'" onkeydown="if(event.key==='Enter'){this.click();}" title="Zawodnik prosi o zmianę w planie. Otwiera jego kalendarz na liście próśb." style="background:rgba(var(--st-uwaga-rgb),0.15);border:1px solid rgba(var(--st-uwaga-rgb),0.7);color:var(--st-uwaga);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;white-space:nowrap;">prośba o zmianę ${Number(a.prosbyPlanu)}</div>` : ''}
 ${a.zmianyPlanu > 0 ? `<div data-badge="zmiany" role="link" tabindex="0" data-athlete-id="${sid}" onclick="event.stopPropagation();location.href='kalendarz.html?role=coach&athlete='+encodeURIComponent(this.dataset.athleteId)+'#plan-historia'" onkeydown="if(event.key==='Enter'){this.click();}" title="Zmiany, które zawodnik zrobił w planie w ostatnich 48 godzinach. Otwiera jego kalendarz na liście zmian." style="background:rgba(var(--st-uwaga-rgb),0.12);border:1px solid rgba(var(--st-uwaga-rgb),0.55);color:var(--st-uwaga);font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;">zmiany w planie ${Number(a.zmianyPlanu)}</div>` : ''}
 ${a.bol ? `<div data-badge="bol" onclick="event.stopPropagation();openNotesModal('${sid}','kontuzja')" title="Zawodnik zgłosił ból — ${escapeHtml(window.BOL ? BOL.nazwaPoziomu(a.bol.poziom) : a.bol.poziom)}, ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : a.bol.miejsce)}. Klik: dopisz notatkę." style="background:rgba(var(--st-uwaga-rgb),0.15);border:1px solid rgba(var(--st-uwaga-rgb),0.55);color:var(--st-uwaga,var(--st-uwaga));font-size:9px;border-radius:10px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;"><span class="ik ik-plaster" aria-hidden="true"></span> ${escapeHtml(window.BOL ? BOL.nazwaMiejsca(a.bol.miejsce) : 'ból')}</div>` : ''}
                 ${a.hasMissed
@@ -4487,6 +4503,23 @@ async function sprawdzNowyBol(athleteIds) {
   } catch (e) { /* następna minuta */ }
 }
 
+/* blizna-608: nowa prośba o zmianę planu pojawia się w panelu w ciągu minuty: toast i odświeżenie listy ze znacznikiem */
+async function sprawdzNoweProsby(athleteIds) {
+  if (!window._prosbyZnane) return;
+  try {
+    const { data, error } = await sb.from('plan_prosby').select('id,athlete_id,trening,utworzono').in('athlete_id', athleteIds).eq('status', 'czeka');
+    if (error || !data) return;
+    const dzis = new Date().toLocaleDateString('en-CA');
+    const zywe = data.filter(r => r && String((r.trening && r.trening.date) || '') >= dzis && new Date(r.utworzono).getTime() >= Date.now() - 14 * 86400000);
+    const nowe = zywe.filter(r => !window._prosbyZnane.has(r.id));
+    window._prosbyZnane = new Set(zywe.map(r => r.id));
+    if (!nowe.length) return;
+    const a = (_dbAthletes || []).find(x => x.id === nowe[0].athlete_id);
+    showToast((a && a.full_name ? a.full_name : 'Zawodnik') + ' prosi o zmianę w planie' + (nowe.length > 1 ? ' (+' + (nowe.length - 1) + ')' : ''));
+    if (typeof loadAthletes === 'function') await loadAthletes();
+  } catch (e) { /* następna minuta */ }
+}
+
 const NIEPRZECZYTANE_CO_MS = 60000;
 let _coachMsgInterval = null;
 let _prevCoachMsgCount = 0;
@@ -4527,6 +4560,7 @@ async function checkUnreadMessages() {
     }
     _prevCoachMsgCount = ile;
     await sprawdzNowyBol(athleteIds);
+    await sprawdzNoweProsby(athleteIds);
   } catch(e) {
   } finally { _nieprzeczytaneWToku = false; }
 }

@@ -1267,7 +1267,7 @@
   }
   /** Rodzaj, po którym wybieramy scenę dnia: pierwszy trening z planu, bez planu rodzaj tego, co już zrobione dziś, inaczej pusty (pula pory roku). */
   function typTreninguDnia(lista, dzis) { var t = treningiPlanu(lista)[0]; if (t) return t.type; return dzis && dzis.length && dzis[0] ? dzis[0].training_type : ""; }
-  function treningiPlanu(lista) { return (lista || []).filter(function (t) { return t && WOLNE.indexOf(String(t.type || "").trim()) < 0; }); }
+  function treningiPlanu(lista) { return (lista || []).filter(function (t) { return t && t.status !== "excused" && WOLNE.indexOf(String(t.type || "").trim()) < 0; }); }   /* odpuszczony za zgodą trenera nie jest planem na dziś */
   /** Plan na dziś zrobiony: jest co najmniej jeden trening (nie dzień wolny) i każdy taki ma status „done”. */
   function planZrobiony(lista) { var tr = treningiPlanu(lista); return tr.length > 0 && tr.every(function (t) { return t.status === "done"; }); }
   /** Tło karty tylko pod treningiem z planu, który czeka: stany bez planu, dzień wolny i plan zrobiony mają własną ilustrację (dwa obrazki naraz to tłok,

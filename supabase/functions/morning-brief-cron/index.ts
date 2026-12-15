@@ -55,7 +55,7 @@ serve(async (req) => {
 
     // treningi zaplanowane na dzis
     const { data: planToday } = await sb.from("trainings")
-      .select("athlete_id").in("athlete_id", ids).eq("date", dzisStr);
+      .select("athlete_id").in("athlete_id", ids).eq("date", dzisStr).or("status.is.null,status.neq.excused");
     const maTreningDzis = new Set((planToday || []).map((t: any) => t.athlete_id));
 
     // starty w 3 dni (race_signups + races)

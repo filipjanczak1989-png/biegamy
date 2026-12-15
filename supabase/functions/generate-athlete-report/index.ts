@@ -639,6 +639,7 @@ Deno.serve(async (req) => {
       .from("trainings")
       .select("date, type, distance_km, duration_min, pace, notes")
       .eq("athlete_id", athlete_id)
+      .or("status.is.null,status.neq.excused")   /* odpuszczony za zgodą trenera nie jest „niewykonanym planem” */
       .gte("date", periodStartIso)
       .lte("date", periodEndIso)
       .order("date", { ascending: true });

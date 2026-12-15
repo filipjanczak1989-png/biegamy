@@ -31,9 +31,10 @@ function zakres560() {
 const LINIE_560 = /^[+-]html(\.dzis-nowy\.dzis-(gotowy|czeka)|\[data-start-tab="social"\]) body > (#nut-widget, html\S* body > )?#home-social-preview, |^-\s+document\.getElementById\('nut-widget'\)\?\.style\.setProperty\('display','none'\);$|^-\s+loadNutritionWidget\(\);( \/\/ widget kcal dziś)?$|^[+-]\s+document\.querySelectorAll\('\.week-sum,(\.nut-widget,)?\.coach-box'\)\.forEach\(|^[+-]\s+const kcal = \(window\.formaCalories\) \? window\.formaCalories\(\{ training_type: 'Wzmacniający', duration: dur \}, window\._athleteWeight( \|\| 0)?\) : 0;$/;
 
 /* blizna-594b: zawodnik.html na klockach wzornika to zmiana rozproszona po całej stronie (okna, ikony, czcionki, kolory). Dopóki paczki nie ma na origin/main, różnica względem main jest jej zakresem, a treść pilnuje tests/blizna-594b-*.test.js; po wejściu na main filtr wraca do zwykłych reguł. */
+/* blizna-608: status excused w zawodnik.html (pierścień tygodnia, „Wczoraj nie zrobiłem”) i skrót modułu Dziś; treść pilnuje tests/blizna-608-*.test.js. */
 /* blizna-606: Generał w zawodnik.html (pytania o objętość i ciągły bieg, ekran wyniku, telemetria) to zmiana w kilku miejscach; treść pilnuje tests/blizna-606-*.test.js. */
 /* blizna-598/600: to samo dla Społeczności i Formy (kolory na tokeny w zawodnik.html); wyjątek trwa, dopóki któregoś z testów (594b, 598, 600) nie ma na origin/main. */
-const paczka594bNieNaMain = () => ['blizna-594b-zawodnik-klocki-wzornika', 'blizna-598-spolecznosc-klocki-wzornika', 'blizna-600-forma-klocki-wzornika', 'blizna-594c-znaczki-na-ikony', 'blizna-598b-zakladki-spolecznosci', 'blizna-606-zamiast-odmowy', 'blizna-606b-formularz-poprawki', 'blizna-606c-twoj-start'].some((n) => require('node:child_process').spawnSync('git', ['cat-file', '-e', 'origin/main:tests/' + n + '.test.js'], { cwd: require('node:path').join(__dirname, '..') }).status !== 0);
+const paczka594bNieNaMain = () => ['blizna-594b-zawodnik-klocki-wzornika', 'blizna-598-spolecznosc-klocki-wzornika', 'blizna-600-forma-klocki-wzornika', 'blizna-594c-znaczki-na-ikony', 'blizna-598b-zakladki-spolecznosci', 'blizna-606-zamiast-odmowy', 'blizna-606b-formularz-poprawki', 'blizna-606c-twoj-start', 'blizna-608-prosby-zmiany'].some((n) => require('node:child_process').spawnSync('git', ['cat-file', '-e', 'origin/main:tests/' + n + '.test.js'], { cwd: require('node:path').join(__dirname, '..') }).status !== 0);
 
 function pozaKartaKm(opcje) {
   if (!(opcje && opcje.bezWyjatku) && paczka594bNieNaMain()) return (l) => /^@@ /.test(l);
@@ -60,6 +61,6 @@ function pozaKartaKm(opcje) {
 /** sw.js bez linii precache modułu karty, modułu zakładki Forma i modułu karty „Paliwo na dziś”. */
 const swBezKartyKm = (t) => String(t).replace(/\n {2}'\/css\/styl-biegamy\.css',/g, '').replace(/\n {2}'\/js\/dialogi\.js',/g, '').replace(/\n {2}'\/css\/plan\.css',[^\n]*blizna-597b[^\n]*/g, '').replace(/\n {2}'\/css\/trener\.css',[^\n]*blizna-601b[^\n]*/g, '').replace(/\n {2}'\/js\/karta-km\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zakladka\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/forma-zdanie\.mjs',[^\n]*/, '').replace(/\n {2}'\/js\/jedzenie-paliwo\.mjs',[^\n]*/, '')   /* blizna-568: moduł karty „Paliwo na dziś” */
   /* blizna-558: emblematy Formy: siedem wpisów opcjonalnego precache i jedna linia w isStaticAsset */
-  .replace(/\n {2}'\/assets\/ui\/forma\/forma-[a-z-]+\.webp',[^\n]*blizna-558[^\n]*/g, '').replace(/\n {6}\|\| \/\^\\\/assets\\\/ui\\\/forma\\\/[^\n]*blizna-558[^\n]*/, '');
+  .replace(/\n {2}'\/assets\/ui\/forma\/forma-[a-z-]+\.webp',[^\n]*blizna-558[^\n]*/g, '').replace(/\n {6}\|\| \/\^\\\/assets\\\/ui\\\/forma\\\/[^\n]*blizna-558[^\n]*/, '').replace(/\n {2}'\/js\/plan-prosby\.mjs',[^\n]*/g, '');
 
 module.exports = { pozaKartaKm, swBezKartyKm };

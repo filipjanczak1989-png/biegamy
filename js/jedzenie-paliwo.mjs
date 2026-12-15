@@ -82,9 +82,9 @@
   }
   function dzien10(x) { return typeof x === "string" ? x.slice(0, 10) : ""; }
 
-  // dzis: "RRRR-MM-DD"; treningi: wiersze planu [{date, type, status}] (dziś i jutro; status "missed" się nie liczy); starty: daty celów startowych
+  // dzis: "RRRR-MM-DD"; treningi: wiersze planu [{date, type, status}] (dziś i jutro; statusy "missed" i "excused" się nie liczą); starty: daty celów startowych
   function kategoria(dzis, treningi, starty) {
-    var wiersze = Array.isArray(treningi) ? treningi.filter(function (w) { return w && w.status !== "missed"; }) : [];
+    var wiersze = Array.isArray(treningi) ? treningi.filter(function (w) { return w && w.status !== "missed" && w.status !== "excused"; }) : [];
     var daty = (Array.isArray(starty) ? starty : []).map(dzien10);
     var j = jutro(dzis), kat = function (d) { return wiersze.filter(function (w) { return dzien10(w.date) === d; }).map(function (w) { return kategoriaTypu(w.type); }).filter(Boolean); };
     var dzisiaj = kat(dzis), jutrzejsze = kat(j);
@@ -299,7 +299,7 @@
   // cele: [{ date, distance_km }] (race_goals); treningi: wiersze planu [{ date, type, status, distance_km }], z nich bierzemy dystans, gdy cel go nie ma
   // → null (brak startu w ciągu 3 dni) albo { dniDoStartu, dystansKm (liczba albo null), wiersze: [{ klucz, etykieta, tekst, dzis }], stopka }
   function tydzienStartowy(dzis, cele, treningi) {
-    var lista = Array.isArray(cele) ? cele : [], wiersze = Array.isArray(treningi) ? treningi.filter(function (w) { return w && w.status !== "missed"; }) : [];
+    var lista = Array.isArray(cele) ? cele : [], wiersze = Array.isArray(treningi) ? treningi.filter(function (w) { return w && w.status !== "missed" && w.status !== "excused"; }) : [];
     var n = null, dystans = null, i, c, d, x;
     for (i = 0; i < lista.length; i++) {
       c = lista[i]; d = roznicaDni(dzis, dzien10(c && c.date));

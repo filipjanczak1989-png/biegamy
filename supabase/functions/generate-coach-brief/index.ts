@@ -656,7 +656,7 @@ async function callClaude(coach: any, ctx: any) {
     const analityka_formy = (ctx.analityka && ctx.analityka[a.id]) || null;   /* BRIEF+ */
     const stats_30d = aggregateLogs([...aLogs, ...aLogsLong]); // pełne 30 dni
     // Plan tygodniowy realizacja
-    const plans7Total = aPlans.length;
+    const plans7Total = aPlans.filter((p: any) => p.status !== "excused").length;   /* odpuszczony za zgodą trenera nie obniża realizacji */
     const plans7Done = aPlans.filter((p: any) => p.status === "done").length;
     const realization_pct = plans7Total > 0 ? Math.round((plans7Done / plans7Total) * 100) : null;
 

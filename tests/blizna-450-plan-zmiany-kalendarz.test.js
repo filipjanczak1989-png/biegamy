@@ -227,16 +227,16 @@ test('(9) kalendarz: zawodnik idzie przez moduł, trener jak dotąd; bez funkcji
   assert.match(KAL, /id="f-move-btn" onclick="moveTrainingToDate\(\)" style="[^"]*min-height:44px;/);
   // usuwanie: trenerski → „Nie zrobię”, bez przejścia do kasowania; własny → funkcja bazy
   const us = KAL.slice(KAL.indexOf('async function deleteTraining(e, ds, idx) {'), KAL.indexOf('// Usuwa wszystkie logi treningowe'));
-  assert.match(us, /if \(dbId && _planDlaZawodnika\(t\) && t\._coachId\) \{\n\s*if \(t\.status !== 'planned'\) \{ notify\('Ten trening ułożył trener\. Usunąć może go tylko trener\.'\); return; \}\n\s*BM_PLAN\.odpusc\(t, _planOpcje\(ds\)\)[^\n]*\n\s*return;\n\s*\}/);
+  assert.match(us, /if \(dbId && _planDlaZawodnika\(t\) && t\._coachId\) \{\n\s*if \(t\.status !== 'planned'\) \{ notify\('Ten trening ułożył trener\. Usunąć może go tylko trener\.'\); return; \}\n\s*if \(ds >= dateStr\(new Date\(\)\) && window\.BM_PROSBY\) \{ prosbaZmiany\(null, ds, idx\); return; \}[^\n]*\n\s*BM_PLAN\.odpusc\(t, _planOpcje\(ds\)\)[^\n]*\n\s*return;\n\s*\}/);
   assert.ok(us.indexOf('BM_PLAN.odpusc(') < us.indexOf("potwierdz('Usunąć: '"), 'przy treningu trenera nie pada nawet pytanie „Usunąć?”');
   assert.doesNotMatch(us.slice(us.indexOf("if (dbId && _planDlaZawodnika(t) && t.status === 'planned') {"), us.indexOf('const _wu = await BM_PLAN.usun(')), /skasujZZegarka/, 'zegarek przy usuwaniu przez funkcję obsługuje moduł (po „Cofnij” wysyła trening z powrotem)');
   // ekran dnia: przy treningu od trenera napis „Nie zrobię”, nie kosz
   assert.ok(KAL.includes("${_dsNieZrobie ? 'padding-left:9px;padding-right:9px;letter-spacing:0.02em;white-space:normal;max-width:62px;line-height:1.25;text-align:center;' : ''}"), 'napis w dwóch liniach: przy 360 px jedna linia wypychała rząd przycisków o 19 px poza ekran (zmierzone 1.12)');
   assert.match(KAL, /const _dsNieZrobie = !!window\.BM_PLAN && !!\(\(trainings\[ds\] \|\| \[\]\)\[0\] \|\| \{\}\)\._coachId;/);
-  assert.match(KAL, /id="ds-delete-btn-plan" data-ds="\$\{ds\}" aria-label="\$\{_dsNieZrobie \? 'Nie zrobię tego treningu' : 'Usuń trening z planu'\}"[^\n]*>\$\{_dsNieZrobie \? 'Nie zrobię' : window\.icHtml\('radio-trash',15\)\}<\/button>`;/);
+  assert.match(KAL, /id="ds-delete-btn-plan" data-ds="\$\{ds\}" aria-label="\$\{_dsNieZrobie \? \(_dsEtykieta === 'Nie zrobię' \? 'Nie zrobię tego treningu' : 'Poproś trenera o zmianę tego treningu'\) : 'Usuń trening z planu'\}"[^\n]*>\$\{_dsNieZrobie \? _dsEtykieta : window\.icHtml\('radio-trash',15\)\}<\/button>`;/);
   assert.match(us, /const _wu = await BM_PLAN\.usun\(t, _planOpcje\(ds\)\);[^\n]*\n\s*if \(_wu\.ok\) return;\n\s*if \(!_wu\.brakFunkcji\) \{ notify\(_wu\.tekst \|\| 'Nie udało się usunąć\.'\); return; \}/);
   assert.match(KAL, /const _obcyPlan = _urlRole !== 'coach' && !!t\._coachId && !!window\.BM_PLAN;/);
-  assert.match(KAL, /\? \(t\.status === 'planned' \? '<button class="card-delete card-odpusc"[^\n]*aria-label="Nie zrobię tego treningu">Nie zrobię<\/button>' : ''\)/);
+  assert.match(KAL, /\? \(t\.status === 'planned' \? \(ds >= dateStr\(new Date\(\)\) && window\.BM_PROSBY\n[^]*?aria-label="Nie zrobię tego treningu">Nie zrobię<\/button>'\) : ''\)/);
   assert.equal(KAL.split('class="card-delete"').length - 1, 1, 'krzyżyk tylko w jednej gałęzi'); assert.ok(KAL.includes('        ${_delBtn}\n'));
   // edycja zaplanowanego: funkcja bazy; trening trenera tylko pola wykonania; zapis wykonania starą drogą
   assert.match(KAL, /if \(window\.BM_PLAN && existingT\.status === 'planned' && status === 'planned' && editingDate >= BM_PLAN\.dzis\(\)\) \{/);

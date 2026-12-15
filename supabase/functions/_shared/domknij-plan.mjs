@@ -23,7 +23,7 @@
 /** Czysta reguła wyboru. @param kandydaci wiersze trainings {id,type,status,distance_km}
  *  z jednego dnia (status ≠ done); @param typLogu training_type logu. @returns wiersz | null */
 export function wybierzPlanDoDomkniecia(kandydaci, typLogu) {
-  const k = (kandydaci || []).filter((r) => r && r.status !== 'missed');
+  const k = (kandydaci || []).filter((r) => r && r.status !== 'missed' && r.status !== 'excused');
   if (k.length === 1) return k[0];
   if (k.length > 1) {
     const typ = String(typLogu || '').trim();

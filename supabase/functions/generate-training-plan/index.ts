@@ -509,7 +509,7 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
   // 3. PLAN VS WYKONANIE — % wykonania w ostatnich 4 tygodniach
   const last28d = new Date(); last28d.setDate(last28d.getDate() - 28);
   const last28dStr = last28d.toISOString().slice(0, 10);
-  const trainings28 = (recentTrainings || []).filter((t: any) => t.date >= last28dStr);
+  const trainings28 = (recentTrainings || []).filter((t: any) => t.date >= last28dStr && t.status !== 'excused');   /* odpuszczony za zgodą trenera nie liczy się do planu ani do niewykonanych */
   const completed28 = trainings28.filter((t: any) => t.status === 'done');
   const missed28 = trainings28.filter((t: any) => t.status === 'missed');
   patterns.last28dPlanned = trainings28.length;
@@ -769,7 +769,7 @@ function buildPrompt(
   for (const d of sortedTrainingDates) {
     const t = trainingsByDate[d];
     const l = logsByDate[d];
-    const status = t.status === "done" ? "✅" : t.status === "missed" ? "❌" : "⚪";
+    const status = t.status === "done" ? "✅" : t.status === "missed" ? "❌" : t.status === "excused" ? "➖" : "⚪";
     const exec = l ? `wykonał ${l.distance_km || 0}km @ ${l.pace || "?"}` : "(brak logu)";
     planVsExec += `${d} ${status} plan: ${t.type} ${t.distance_km || 0}km → ${exec}\n`;
   }

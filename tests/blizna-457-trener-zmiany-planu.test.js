@@ -65,7 +65,7 @@ test('(4) licznik na kartę: zmiany niecofnięte, nie trenera, z 48 h; ta sama r
   assert.match(TRENER, /sb\.from\('plan_zmiany'\)\.select\('athlete_id,kto'\)\n\s*\.in\('athlete_id', _allIds\)\.gte\('utworzono', new Date\(now\.getTime\(\) - 48 \* 3600000\)\.toISOString\(\)\)\.is\('cofnieto_at', null\);/);
   assert.match(TRENER, /\(_zmRows \|\| \[\]\)\.forEach\(r => \{ if \(r && r\.athlete_id && r\.kto !== _jaZ\) _zmianyByAth\[r\.athlete_id\] = \(_zmianyByAth\[r\.athlete_id\] \|\| 0\) \+ 1; \}\);/);
   assert.match(TRENER, /\} catch \(e\) \{ \/\* lista jak przedtem \*\/ \}\n\n  const withLogs = list\.map/, 'brak tabeli albo sieci nie psuje listy zawodników');
-  assert.match(TRENER, /zmianyPlanu: _zmianyByAth\[a\.id\] \|\| 0 \};/);
+  assert.match(TRENER, /zmianyPlanu: _zmianyByAth\[a\.id\] \|\| 0, prosbyPlanu: _prosbyByAth\[a\.id\] \|\| 0 \};/);
 });
 
 test('(5) pigułka na karcie: tylko przy zmianach, otwiera kalendarz zawodnika na liście zmian, identyfikator przez dataset', () => {

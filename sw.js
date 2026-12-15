@@ -102,6 +102,7 @@ const PRECACHE_URLS = [
   '/js/odznaki-katalog.js',  // jedyna lista odznak + adresy grafik (zawodnik, odznaki, wyzwania) — blizna-484
   '/js/sceny-katalog.js',    // jedyna lista scen nagłówka ekranu dnia (kalendarz) — blizna-491
   '/js/plan-zmiany.mjs',     // zmiany planu ze śladem (kalendarz, blizna-450)
+  '/js/plan-prosby.mjs',     // prośby o zmianę planu (kalendarz, blizna-608)
   '/js/akcja.mjs',   // karta akcji (Dziś, index, dla-fabianka) — projekt F dzień 3
   '/js/akcja-cytaty.mjs',   // cytaty akcji w banerze cytatu na Dziś (2.11.2026)      // K5: zawodnik.html — podpowiedź imprez w modalu celu (bez sieci: brak podpowiedzi, cel działa)
   '/js/plan-pusty.mjs',     // M3b: reguła CTA „Ułóż plan" (dynamiczny import w zawodnik.html) — offline też

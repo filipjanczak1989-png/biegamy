@@ -28,7 +28,7 @@
      html[data-start-tab] pokazuje Społeczność od pierwszej klatki, zdejmuje go pierwsze showSection(). -->
 <script>
 (function (w, d) {
-  var KLUCZ = 'bm_dzis_wersja_', MODUL_V = '25515b066d', h = d.documentElement;
+  var KLUCZ = 'bm_dzis_wersja_', MODUL_V = '38640e68bf', h = d.documentElement;
   function uid() { try { var s = JSON.parse(w.localStorage.getItem('sb-afqojgkaveykxbltxzwm-auth-token') || 'null'); return (s && s.user && s.user.id) || null; } catch (e) { return null; } }
   function wymuszonyStary() { try { return new URLSearchParams(w.location.search).get('dzis') === 'stary'; } catch (e) { return false; } }
   function wylacznik(u) { try { var k = JSON.parse(w.localStorage.getItem(KLUCZ + u) || 'null'); return !!(k && k.w === 'stary'); } catch (e) { return false; } }
@@ -2391,7 +2391,7 @@ async function _pokazNieZrobioneWczoraj() {
      dotyczy, a zgadywanie zapisałoby nieprawdę. Taki dzień rozlicza się
      w kalendarzu, gdzie każda karta ma własny przycisk. */
   const t = (data && data.length === 1) ? data[0] : null;
-  if (!t || t.type === 'Odpoczynek' || t.status === 'done') { btn.style.display = 'none'; return; }
+  if (!t || t.type === 'Odpoczynek' || t.status === 'done' || t.status === 'excused') { btn.style.display = 'none'; return; }
   window._wczorajszyTrening = t;
   btn.style.display = 'block';
   btn.dataset.stan = t.status || 'planned';
@@ -8315,7 +8315,7 @@ async function updateWeekProgress() {
            if (_aw) { trainingsThisWeek = _aw.dane.trainings; logsThisWeek = _aw.dane.logs; if (_ws) _ws.style.display = ''; }
            else if (DzisOffline.czyBladSieci(e1 || e2)) { if (_ws) _ws.style.display = 'none'; return; } } }
 
-  const planned = (trainingsThisWeek||[]).filter(t => t.type !== 'Odpoczynek').length;
+  const planned = (trainingsThisWeek||[]).filter(t => t.type !== 'Odpoczynek' && t.status !== 'excused').length;
   // Zawodnik zaliczył trening jeśli status=done LUB wpisał log
   const doneByStatus = (trainingsThisWeek||[]).filter(t => t.status === 'done').length;
   const logsCount = (logsThisWeek||[]).length;

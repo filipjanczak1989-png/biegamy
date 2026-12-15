@@ -2162,7 +2162,7 @@
      samego typu co log; inaczej null (06.10.2026, paczka 2). Rozjazd kopii łapie
      tools/bramka-reguly.js część E na tych samych próbkach. */
   window.wybierzPlanDoDomkniecia = function(kandydaci, typLogu) {
-    const k = (kandydaci || []).filter(r => r && r.status !== 'missed');
+    const k = (kandydaci || []).filter(r => r && r.status !== 'missed' && r.status !== 'excused');
     if (k.length === 1) return k[0];
     if (k.length > 1) {
       const typ = String(typLogu || '').trim();
@@ -6264,11 +6264,12 @@ window.bmBrawaOsoby = async function (klucz, opcje) {
     try {
       const endDateStr = _dzienPo(cappedMaxFuture);
       const { data: plan } = await sb.from('trainings')
-        .select('date,type,duration_min,distance_km')
+        .select('date,type,duration_min,distance_km,status')
         .eq('athlete_id', athleteId)
         .gt('date', todayDateStr)
         .lte('date', endDateStr);
       (plan || []).forEach(t => {
+        if (t.status === 'excused') return;   /* odpuszczony za zgodą trenera: nie wchodzi do prognozy obciążenia */
         const key = String(t.type || '').toLowerCase().trim();
         const eff = (window.FORMA_EFFORT_FACTORS && window.FORMA_EFFORT_FACTORS[key] !== undefined)
           ? window.FORMA_EFFORT_FACTORS[key] : 1.0;

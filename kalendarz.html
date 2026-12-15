@@ -219,6 +219,7 @@ nav{
 /* Status left-border accents */
 .training-card.done{border-left:3px solid var(--st-ok);box-shadow:var(--tile-shadow),-3px 0 12px rgba(var(--st-ok-rgb),0.15);}
 .training-card.missed{border-left:3px solid var(--st-akcent);opacity:0.65;}
+.training-card.excused{border-left:3px solid var(--st-tekst2);opacity:0.65;}
 .training-card.rest-card{border-style:dashed;opacity:0.45;}
 
 .card-type{
@@ -253,6 +254,7 @@ nav{
 }
 .card-status.done{border-color:rgba(var(--st-ok-rgb),0.4);color:var(--st-ok);background:rgba(var(--st-ok-rgb),0.07);}
 .card-status.missed{border-color:rgba(var(--st-akcent-rgb),0.4);color:var(--st-akcent);background:rgba(var(--st-akcent-rgb),0.07);}
+.card-status.excused{border-color:var(--st-linia);color:var(--st-tekst2);background:rgba(255,255,255,0.04);}
 .card-delete{
   position:absolute;top:7px;right:7px;
   width:20px;height:20px;border:none;background:rgba(255,255,255,0.06);
@@ -1202,6 +1204,7 @@ html { scroll-behavior: smooth; }
 
 
 <!-- blizna-450: lista zmian w planie; POD wszystkimi widokami (miesięczny, tygodniowy, tabela), bo w widoku tabeli na telefonie nikt by jej nie zobaczył -->
+<div id="plan-prosby" hidden></div>
 <div id="plan-historia" hidden></div>
 </div><!-- /shell -->
 
@@ -1515,6 +1518,7 @@ html { scroll-behavior: smooth; }
 <script src="js/dialogi.js"></script>
 <script src="js/plan-zmiany.mjs"></script>
 <script src="js/sceny-katalog.js"></script><!-- blizna-491: jedyna lista scen nagłówka ekranu dnia (window.BM_SCENY) -->
+<script src="js/plan-prosby.mjs"></script><!-- blizna-608: prośby o zmianę planu -->
 <script src="js/dzis-nowy.mjs"></script><!-- blizna-486: Kalendarz B K2 bierze pasek tygodnia i wiersze dni z modułu Dziś (wspólne funkcje, nie kopia). Bez ?v= jak każde odwołanie w repo: wersjonuje artefakt (blizna-47/353) tym samym skrótem treści co MODUL_V w zawodnik.html (17dbddadd7), więc to ten sam plik w pamięci --><!-- blizna-450: zmiany planu ze śladem (arkusz „Przesuń”, „Nie zrobię”, „Cofnij”, historia) -->
 <script>
 /* Odznaka akcji od razu po logu (Filip 5.11): Dziś przekierowuje tu po zapisie, więc przyznanie nie może czekać na powrót. Dotyczy tylko własnego konta. */
@@ -1749,8 +1753,8 @@ function render() {
 
     const cards = ts.map((t,i) => {
       const tc = typeColors[t.type] || 'spokojny';
-      const statusCls = t.status==='done'?'done':t.status==='missed'?'missed':'';
-      const statusLabel = t.status==='done'?'<span class="ik ik-ok" aria-hidden="true"></span> Wykonany':t.status==='missed'?'<span class="ik ik-zamknij" aria-hidden="true"></span> Nie wykonany':'';
+      const statusCls = t.status==='done'?'done':t.status==='missed'?'missed':t.status==='excused'?'excused':'';
+      const statusLabel = t.status==='done'?'<span class="ik ik-ok" aria-hidden="true"></span> Wykonany':t.status==='missed'?'<span class="ik ik-zamknij" aria-hidden="true"></span> Nie wykonany':t.status==='excused'?'Odpuszczony za zgodą trenera':'';
 
       // Jeśli trening wykonany — pokaż dane z logu zamiast planu
       const dayLog = _matchDayLogs(ts, (window._calLogs && window._calLogs[ds]) || []).byPlan.get(t._id) || null;
@@ -1784,7 +1788,9 @@ function render() {
          wykonany i odpuszczony nie mają nic, bo usunąć może je tylko trener. */
       const _obcyPlan = _urlRole !== 'coach' && !!t._coachId && !!window.BM_PLAN;
       const _delBtn = _obcyPlan
-        ? (t.status === 'planned' ? '<button class="card-delete card-odpusc" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Nie zrobię tego treningu">Nie zrobię</button>' : '')
+        ? (t.status === 'planned' ? (ds >= dateStr(new Date()) && window.BM_PROSBY
+            ? '<button class="card-delete card-odpusc" onclick="prosbaZmiany(event,\'' + ds + '\',' + i + ')" aria-label="Poproś trenera o zmianę tego treningu">Poproś o zmianę</button>'
+            : '<button class="card-delete card-odpusc" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Nie zrobię tego treningu">Nie zrobię</button>') : '')
         : '<button class="card-delete" onclick="deleteTraining(event,\'' + ds + '\',' + i + ')" aria-label="Usuń trening"><span class="ik ik-zamknij" aria-hidden="true"></span></button>';
       return `<div class="training-card ${statusCls} ${t.type==='Odpoczynek'?'rest-card':''}"
                    draggable="true"
@@ -1801,7 +1807,8 @@ function render() {
         ${t.desc?`<div class="card-desc">${escapeHtml(t.desc)}</div>`:''}
         ${cwBtn}
         ${statusLabel?`<div class="card-status ${t.status}">${statusLabel}</div>`:''}
-        ${t.status!=='done'&&t.type!=='Odpoczynek'?`<button class="card-approve" onclick="approveTraining(event,'${ds}',${i},${JSON.stringify(t._id||null)})"><span class="ik ik-ok" aria-hidden="true"></span> Zatwierdź</button>`:''}
+        ${(_obcyPlan && window.BM_PROSBY && BM_PROSBY.plakietka((window._prosbyKal||{})[t._id])) ? `<div class="pr-plakietka">${escapeHtml(BM_PROSBY.plakietka((window._prosbyKal||{})[t._id]))}</div>` : ''}
+        ${t.status!=='done'&&t.status!=='excused'&&t.type!=='Odpoczynek'?`<button class="card-approve" onclick="approveTraining(event,'${ds}',${i},${JSON.stringify(t._id||null)})"><span class="ik ik-ok" aria-hidden="true"></span> Zatwierdź</button>`:''}
         ${/* ⚠️ „Nie zrobiłem" JEDNYM TAPNIĘCIEM, bez modala i bez pytania „dlaczego".
               Do 21.08.2026 jedyną drogą do statusu `missed` był edytor treningu —
               pięć kroków stąd, w formularzu pisanym dla trenera („instrukcje dla
@@ -1809,7 +1816,7 @@ function render() {
               w bazie przy 1290 wiszących `planned`.
               Tylko dla PRZESZŁYCH i DZISIEJSZYCH dni — przyszłego treningu nie da
               się jeszcze nie zrobić. */''}
-        ${t._id && t.status!=='done' && t.type!=='Odpoczynek' && _mozeNieZrobil(ds)
+        ${t._id && t.status!=='done' && t.status!=='excused' && t.type!=='Odpoczynek' && _mozeNieZrobil(ds)
           ? `<button class="card-approve" style="background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);"
                onclick="oznaczNieZrobioneKal(event,${JSON.stringify(t._id)})">${t.status==='missed'?'Nie zrobione <span class="ik ik-ok" aria-hidden="true"></span> · cofnij':'Nie zrobiłem'}</button>`
           : ''}
@@ -2920,6 +2927,7 @@ async function deleteTraining(e, ds, idx) {
      własny trening usuwa przez funkcję bazy, która zostawia go w historii i pozwala cofnąć. */
   if (dbId && _planDlaZawodnika(t) && t._coachId) {
     if (t.status !== 'planned') { notify('Ten trening ułożył trener. Usunąć może go tylko trener.'); return; }
+    if (ds >= dateStr(new Date()) && window.BM_PROSBY) { prosbaZmiany(null, ds, idx); return; }   /* blizna-608: dziś i później: prośba do trenera */
     BM_PLAN.odpusc(t, _planOpcje(ds)).then(function (w) { if (w && w.brakFunkcji) notify('Ta funkcja będzie dostępna za chwilę. Spróbuj ponownie.'); });
     return;
   }
@@ -4313,11 +4321,44 @@ function _planOpcje(ds) {
   return { sb: sb, z: ds, zrodlo: 'plan', coJestWDniu: function (d2) { return trainings[d2] || []; }, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify };
 }
 let _planMojeKonto = null;
+/* blizna-608: prośby o zmianę planu (js/plan-prosby.mjs, migracja 20261274). Zawodnik z trenerem: arkusz i status przy treningu trenera; trener: lista pod tygodniem. */
+function _planProsby(id, rola) {
+  if (!window.BM_PROSBY || !id) return;
+  if (rola === 'coach') {
+    const k = document.getElementById('plan-prosby'); if (!k) return;
+    BM_PROSBY.panelTrenera(k, { sb: sb, athleteId: id, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify }).then(function (ile) {
+      if (ile > 0 && location.hash === '#plan-prosby' && !window._planProsbyPokazane) { window._planProsbyPokazane = true; try { k.scrollIntoView({ block: 'start' }); } catch (e) {} }
+    });
+    return;
+  }
+  BM_PROSBY.wczytaj(sb, id).then(function (l) {
+    const m = BM_PROSBY.poTreningu(l), podpis = function (x) { return Object.keys(x || {}).sort().map(function (kk) { return kk + ':' + x[kk].status; }).join('|'); };
+    const zmiana = podpis(m) !== podpis(window._prosbyKal);
+    window._prosbyKal = m;
+    if (zmiana) render();
+  });
+}
+function prosbaZmiany(ev, ds, i) {
+  if (ev) ev.stopPropagation();
+  const t = trainings[ds] && trainings[ds][i];
+  if (!t || !window.BM_PROSBY) return;
+  BM_PROSBY.otworz(t, Object.assign(_planOpcje(ds), { prosba: (window._prosbyKal || {})[t._id] || null, zglosBol: _zglosBolZPlanu }));
+}
+window.prosbaZmiany = prosbaZmiany;
+/* zgłoszenie bólu z arkusza prośby: ten sam moduł bólu co na ekranie Dziś (window.BOL w sb.js) */
+async function _zglosBolZPlanu() {
+  if (!window.BOL || !_planMojeKonto) { location.href = 'zawodnik.html'; return; }
+  const w = await window.BOL.otworz();
+  if (!w) return;
+  const r = await window.BOL.zglos(_planMojeKonto, w.poziom, w.miejsce, w.notatka);
+  notify(r && r.ok ? 'Zgłoszone. Trener już wie.' : 'Nie udało się zgłosić. Spróbuj ponownie.');
+}
 function _planHistoria() {
   try {
     const k = document.getElementById('plan-historia');
     if (!k || !window.BM_PLAN) return;
     const pokaz = function (id, rola) {
+      _planProsby(id, rola);
       const p = BM_PLAN.historia(k, { sb: sb, athleteId: id, rola: rola, poZmianie: function () { loadTrainingsFromDB(); }, powiedz: notify });
       /* blizna-457: wejście z licznika w panelu trenera (#plan-historia) przewija do listy zmian, raz na otwarcie strony */
       if (p && typeof p.then === 'function' && location.hash === '#plan-historia' && !window._planHistoriaPokazana) {
@@ -4697,7 +4738,8 @@ function _kalBWiersz(ds, i, today, ilu) {
     var m = _matchDayLogs(items, dayLogs), zr = 0; items.forEach(function (t) { var lg = m.byPlan.get(t._id); if (lg) zr += parseFloat(lg.distance_km) || 0; });
     tyt = main.type || 'Trening'; czysty = 'zrobione' + (main.dist > 0 ? ' · plan ' + B.km(main.dist) + ' km' : ''); det = '<span class="kal-ok"><span class="ik ik-ok" aria-hidden="true"></span></span> ' + escapeHtml(czysty); ile = zr || main.dist;
   } else if (st.state === 'ghost') {
-    tyt = main.type || 'Trening'; czysty = (isToday ? 'dziś · ' : ds < today ? 'niezrobione · ' : '') + _kalBZrodlo(main) + (main.pace ? ' · ' + _mPace(main.pace) : ''); ile = main.dist;
+    var odp = main.status === 'excused', pk = odp ? '' : (typeof window !== 'undefined' && window.BM_PROSBY && window._prosbyKal && window._prosbyKal[main._id] ? BM_PROSBY.plakietka(window._prosbyKal[main._id]).toLowerCase() : '');   /* blizna-608: odpuszczony za zgodą trenera nie jest niezrobiony; przy oczekującej prośbie wiersz to mówi */
+    tyt = main.type || 'Trening'; czysty = (odp ? '' : isToday ? 'dziś · ' : ds < today ? 'niezrobione · ' : '') + (odp ? 'za zgodą trenera' : pk || _kalBZrodlo(main)) + (!odp && !pk && main.pace ? ' · ' + _mPace(main.pace) : ''); ile = main.dist;
   } else if (st.state === 'rest') { tyt = 'Odpoczynek'; czysty = _kalBZrodlo(main); }
   else if (st.state === 'log') {
     var lg = st.log, cz = B.czas(lg.duration), tp = _mPace(lg.pace);
@@ -6285,7 +6327,8 @@ function _openDayScreen(ds, zAdresu) {
       // Ma plan, brak logu — "Zaloguj wynik" + "Edytuj plan" + "Usuń plan"
       /* blizna-450: przy zaplanowanym treningu od trenera to nie jest kosz, tylko „Nie zrobię” (trening zostaje w planie, trener dostaje powiadomienie) */
       const _dsNieZrobie = !!window.BM_PLAN && !!((trainings[ds] || [])[0] || {})._coachId;
-      const deleteBtn = `<button id="ds-delete-btn-plan" data-ds="${ds}" aria-label="${_dsNieZrobie ? 'Nie zrobię tego treningu' : 'Usuń trening z planu'}" style="background:rgba(var(--st-blad-rgb),0.12);border:1px solid rgba(var(--st-blad-rgb),0.35);color:var(--st-blad);border-radius:12px;padding:14px 12px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;cursor:pointer;white-space:nowrap;${_dsNieZrobie ? 'padding-left:9px;padding-right:9px;letter-spacing:0.02em;white-space:normal;max-width:62px;line-height:1.25;text-align:center;' : ''}">${_dsNieZrobie ? 'Nie zrobię' : window.icHtml('radio-trash',15)}</button>`;
+      const _dsEtykieta = (_dsNieZrobie && ds >= dateStr(new Date()) && window.BM_PROSBY) ? 'Zmień plan' : 'Nie zrobię';   /* blizna-608: od dziś to prośba do trenera */
+      const deleteBtn = `<button id="ds-delete-btn-plan" data-ds="${ds}" aria-label="${_dsNieZrobie ? (_dsEtykieta === 'Nie zrobię' ? 'Nie zrobię tego treningu' : 'Poproś trenera o zmianę tego treningu') : 'Usuń trening z planu'}" style="background:rgba(var(--st-blad-rgb),0.12);border:1px solid rgba(var(--st-blad-rgb),0.35);color:var(--st-blad);border-radius:12px;padding:14px 12px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;cursor:pointer;white-space:nowrap;${_dsNieZrobie ? 'padding-left:9px;padding-right:9px;letter-spacing:0.02em;white-space:normal;max-width:62px;line-height:1.25;text-align:center;' : ''}">${_dsNieZrobie ? _dsEtykieta : window.icHtml('radio-trash',15)}</button>`;
       const editBtn = `<button id="ds-edit-btn-plan" data-ds="${ds}" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.18);color:rgba(240,237,232,0.85);border-radius:12px;padding:14px 12px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.08em;cursor:pointer;white-space:nowrap;">${window.icHtml('nut-edit',15)}</button>`;
       ctaInner.innerHTML = closeBtn + deleteBtn + editBtn +
         `<button onclick="openLogModal({stopPropagation:()=>{}}, '${ds}', 0);" style="flex:1;background:var(--st-akcent2);border:none;color:#fff;border-radius:12px;padding:14px 20px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;font-weight:700;"><span class="ik ik-ogien" aria-hidden="true"></span> Zaloguj wynik</button>`;
