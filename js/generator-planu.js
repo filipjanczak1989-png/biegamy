@@ -676,6 +676,64 @@
     }
     return naj;
   }
+  /* Jedno miejsce, które z `poziom` wybiera wynik-kotwicę: lista `wyniki` ma pierwszeństwo, pojedynczy `wynik` zostaje dla starych wywołań. */
+  function kotwicaZPoziomu(poziom, celKm) {
+    var p = poziom || {};
+    var kandydaci = (p.wyniki && p.wyniki.length) ? p.wyniki : (p.wynik ? [p.wynik] : []);
+    return kandydaci.length ? najblizszyWynik(kandydaci, celKm) : null;
+  }
+
+  /* ── 606f: BIEG KONTROLNY (decyzje Filipa 15.12.2026) ──────────────────────
+     Dwa wejścia w ten tryb, oba tylko przez `ulozZWariantem` i tylko od PP_PROG_KM km/tydz (niżej zostaje Pierwszy plan):
+       'ponad' – wynik-kotwica jest starszy niż rok: tempa z niego z zapasem 5 % (606e), w tygodniu 1 bieg kontrolny zamiast akcentu,
+                 ściana „cel za ambitny” nie działa (formy nie znamy), cel zostaje i tempa NIE liczą się z celu;
+       'brak'  – zawodnik powiedział „Nie mam wyniku” (`poziom.bezWyniku === true`) i nie ma żadnego wyniku: plan bez temp i bez akcentów,
+                 w tygodniu 1 bieg kontrolny. Akcenty wracają dopiero po ponownym ułożeniu planu z wynikiem. Silnik NIE zgaduje temp.
+     Bez flagi `bezWyniku` brak wyniku dalej daje BRAK_POZIOMU: formularz ma najpierw zapytać o wynik.
+     Bieg kontrolny to istniejący typ treningu (`BK_TYP`) z tytułem `BK_TYTUL`, bez tempa; nowego typu nie ma, bo RUN_TYPES pilnują trzy miejsca.
+     ⚠️ OSĄD: 10 km tylko wtedy, gdy to najwyżej BK_MAX_UDZIAL tygodnia zawodnika i cel jest dłuższy niż 5 km; inaczej 5 km.
+     Przy zgłoszonym bólu i w planie „start jako trening” biegu kontrolnego NIE wstawiamy (mocny bieg na czas to nowy akcent). */
+  var BK_TYTUL = 'Bieg kontrolny';
+  var BK_TYP = 'Tempo';
+  var BK_KM_KROTKI = 5, BK_KM_DLUGI = 10;
+  var BK_MAX_UDZIAL = 0.25;
+  function trybKontrolny(we) {
+    var poz = (we && we.poziom) || {}, d = we && DYSTANSE[we.dystans];
+    if (!d || poz.p10sec != null) return null;
+    var kot = kotwicaZPoziomu(poz, d.km);
+    if (kot) return wiekWyniku(kot, we.today) === 'ponad' ? 'ponad' : null;
+    return poz.bezWyniku === true ? 'brak' : null;
+  }
+  function kmBieguKontrolnego(k) {
+    return (k.d.km > BK_KM_KROTKI && BK_KM_DLUGI <= BK_MAX_UDZIAL * k.obecna) ? BK_KM_DLUGI : BK_KM_KROTKI;
+  }
+  function opisBieguKontrolnego(km, tryb) {
+    return km + ' km na czas, równym, mocnym tempem, najlepiej po płaskim. Przed biegiem 10 minut truchtu, po biegu kilka minut truchtu. ' +
+      'Zapisz czas: z niego ' + (tryb === 'brak' ? 'policzymy' : 'poprawimy') + ' Twoje tempa.';
+  }
+  /* Tydzień z biegiem kontrolnym = tydzień bez akcentu, w którym środkowy bieg spokojny (to samo miejsce, w którym stałby akcent) zastępuje bieg kontrolny. */
+  function wstawBiegKontrolny(jednostki, k) {
+    var i = Math.floor((jednostki.length - 1) / 2), km = kmBieguKontrolnego(k);
+    jednostki[i] = { dow: jednostki[i].dow, typ: BK_TYP, km: km, opis: opisBieguKontrolnego(km, k.kontrolny), kontrolny: true };
+  }
+  /* Jedno źródło zdań o trybie kontrolnym: czyta je podsumowanie planu i komunikat wariantu. `bk` = czy bieg kontrolny jest w planie. */
+  function zdanieKontrolne(tryb, bk, powod) {
+    var kiedy = powod === 'bol' ? ' Bieg kontrolny zrobisz, gdy ból minie.' : '';
+    if (tryb === 'brak') {
+      if (powod === 'trening') return 'Tempa policzymy z wyniku tego startu. Do tego czasu biegasz spokojnie, bez mocniejszych treningów.';
+      return 'Tempa policzymy po biegu kontrolnym' + (bk ? ' w 1. tygodniu' : '') + '. Do tego czasu biegasz spokojnie, bez mocniejszych treningów.' + kiedy;
+    }
+    if (powod === 'trening') return 'Twój wynik jest sprzed ponad roku, pierwsze tempa są ostrożne, poprawimy je po tym starcie.';
+    return bk ? 'Twój wynik jest sprzed ponad roku, pierwsze tempa są ostrożne, poprawimy je po biegu kontrolnym.'
+              : 'Twój wynik jest sprzed ponad roku, pierwsze tempa są ostrożne.' + kiedy;
+  }
+  var ZDANIE_CEL_PO_KONTROLNYM = 'Cel ocenimy po biegu kontrolnym.';
+  var OPISY_BEZ_TEMP = {
+    'Bieg spokojny': 'Tempo, w którym swobodnie rozmawiasz. Na zegarek nie patrz.',
+    'Wybieganie':    'Najdłuższy bieg tygodnia. Tempo, w którym swobodnie rozmawiasz, równo do końca.',
+    'Regeneracja':   'Bardzo wolno i krótko, wolniej niż tempo, w którym swobodnie rozmawiasz.'
+  };
+
   function prognozaCzasu(p10sec, km) { return riegel(p10sec * 10, 10, km); }
   /* ── STREFY SKALUJĄ SIĘ PROPORCJONALNIE, NIE PRZEZ DODAWANIE ───────────────
      Było `p10 + STREFY[strefa]`. Stałe przesunięcie zastosowane do czterokrotnego
@@ -997,9 +1055,7 @@
     /* Kotwicą jest PB NAJBLIŻSZE CELOWI, nie zawsze piątka i nie zawsze pierwsze
        z brzegu. `poziom.wyniki` (tablica) ma pierwszeństwo; `poziom.wynik`
        (pojedynczy) zostaje dla zgodności ze starymi wywołaniami. */
-    var kandydaci = (poziom.wyniki && poziom.wyniki.length) ? poziom.wyniki
-                  : (poziom.wynik ? [poziom.wynik] : []);
-    var kotwica = kandydaci.length ? najblizszyWynik(kandydaci, d.km) : null;
+    var kotwica = kotwicaZPoziomu(poziom, d.km);
     /* ⚠️ KOTWICA MUSI WYJŚĆ NA ZEWNĄTRZ, BO PODSUMOWANIE O NIEJ MÓWI.
        Do 2.09.2026 zostawała tutaj, a zdanie w `podsumowanie()` odgadywało
        źródło z `we.poziom.wynik` — pola, którego główna ścieżka klienta NIE
@@ -1020,12 +1076,19 @@
       kotwicaUzyta = { dystans_km: kotwica.dystans_km, czas_s: kotwica.czas_s,
                        tempo_s: kotwica.czas_s / kotwica.dystans_km };
     }
+    /* 606f: tryb kontrolny ustawia wyłącznie `ulozZWariantem` (`_kontrolny`), a tutaj jest jeszcze raz sprawdzany na faktach:
+       'ponad' tylko gdy tempa naprawdę idą z kotwicy starszej niż rok, 'brak' tylko gdy żadnego tempa nie ma. */
+    var kontrolny = (we._kontrolny === 'ponad' && kotwicaUzyta && wiekKotwicy === 'ponad') ? 'ponad' : null;
+    var bezTemp = false;
     if (!(p10 > 0)) {
-      return odmowa('BRAK_POZIOMU',
-        'Nie mam z czego policzyć Twoich temp. Podaj jeden wynik z zawodów albo z treningu — dystans i czas.',
-        {});
+      if (we._kontrolny !== 'brak') {
+        return odmowa('BRAK_POZIOMU',
+          'Nie mam z czego policzyć Twoich temp. Podaj jeden wynik z zawodów albo z treningu — dystans i czas.',
+          {});
+      }
+      kontrolny = 'brak'; bezTemp = true; p10 = null;
     }
-    if (p10 < 150 || p10 > 600) {
+    if (!bezTemp && (p10 < 150 || p10 > 600)) {
       return odmowa('POZIOM_POZA_SKALA',
         'Policzone tempo (' + fmtTempo(p10) + '/km na 10 km) wygląda na błąd w danych.',
         { p10sec: Math.round(p10) });
@@ -1070,8 +1133,10 @@
          nic nie wie. Sanity zostaje ZA ścianą, jako backstop na to, co ściana
          przepuściła. Odwrócenie tej kolejności psuje komunikat. */
 
+      /* 606f: w trybie kontrolnym formy nie znamy (wynik sprzed ponad roku albo żaden), więc celu nie ma z czym porównać:
+         ściana nie działa, cel zostaje, a oceni go dopiero wynik biegu kontrolnego. Sanity niżej działa dalej, bo pyta o samą liczbę. */
       var prognoza = prognozaCzasu(p10Formy, d.km);
-      var poprawa = (prognoza - we.celCzasowy) / prognoza;
+      var poprawa = kontrolny ? 0 : (prognoza - we.celCzasowy) / prognoza;
       var limitPoprawy = maxPoprawaDla(tygodnie);
       if (poprawa > limitPoprawy) {
         var celRealny = prognoza * (1 - limitPoprawy);
@@ -1152,7 +1217,8 @@
       var zleCel = sanityCzasu(we.dystans, we.celCzasowy, 'cel');
       if (zleCel) return odmowa(zleCel.kod, zleCel.komunikat, zleCel.szczegoly);
 
-      p10 = p10ZWyniku(d.km, we.celCzasowy);
+      /* 606f: w trybie kontrolnym tempa NIE idą z celu, którego nikt nie ocenił: zostają z wyniku (z zapasem) albo nie ma ich wcale. */
+      if (!kontrolny) p10 = p10ZWyniku(d.km, we.celCzasowy);
 
       /* ⚠️ GRANICA, PRZY KTÓREJ PLAN PRZESTAJE BYĆ PLANEM BIEGOWYM.
          Sanity wyżej pyta, czy CEL jest sensownym czasem. To pyta o co innego:
@@ -1169,7 +1235,7 @@
          Mierzymy strefę I, bo jest najszybsza: jeśli ONA jest wolniejsza od
          marszu, to wszystkie pozostałe też. Odmowa niesie wyjście: pole celu
          jest opcjonalne, więc zawsze można je zostawić puste. */
-      if (tempoStrefy(p10, 'I') > TEMPO_MARSZU) {
+      if (!kontrolny && tempoStrefy(p10, 'I') > TEMPO_MARSZU) {
         return odmowa('CEL_WOLNIEJSZY_NIZ_MARSZ',
           fmtCzas(we.celCzasowy) + ' na ' + d.etykieta.toLowerCase() + ' daje tempa wolniejsze niż marsz — ' +
           'nawet najszybsza jednostka wychodzi ' + fmtTempo(tempoStrefy(p10, 'I')) + '/km przy tempie marszu ' +
@@ -1208,7 +1274,9 @@
        wprost zamiast zostawiać ją jako emergentną własność tabeli DYSTANSE.
        Gdyby ktoś kiedyś zmienił `taper` w tabeli, ta linia nie da zejść poniżej
        dwóch tygodni tam, gdzie dwa tygodnie to metodyczne minimum. */
-    var taperTyg = (we.metodyka === 'v2' ? v2TaperTygodni(we.dystans) : d.taper) + (startWNiedziele ? 0 : 1);   /* blizna-495: V2 ma własną długość odpuszczenia */
+    /* 606f: plan bez temp idzie metodyką V1. V2 liczy limit wybiegania ze spokojnego tempa, a tego tempa tu nie ma. */
+    var metodykaV2 = we.metodyka === 'v2' && !bezTemp;   /* blizna-493: V2 tylko na wyraźne życzenie; brak pola = V1 */
+    var taperTyg = (metodykaV2 ? v2TaperTygodni(we.dystans) : d.taper) + (startWNiedziele ? 0 : 1);   /* blizna-495: V2 ma własną długość odpuszczenia */
     if (d.km >= DYSTANSE.half.km) taperTyg = Math.max(taperTyg, MIN_TAPER_DLUGIE);
     var budowa = Math.max(1, tygodnie - taperTyg);
 
@@ -1445,14 +1513,14 @@
       }
     }
 
-    var metodykaV2 = we.metodyka === 'v2';   /* blizna-493: V2 tylko na wyraźne życzenie; brak pola = V1 */
     return { ok: true, kontekst: { dystansKlucz: we.dystans, metodyka: metodykaV2 ? 'v2' : 'v1', v2Fazy: metodykaV2 ? v2Fazy(budowa, tygodnie) : null, v2Kroki: metodykaV2 ? v2PlanKrokow(p10Formy, we.celCzasowy != null ? p10 : null, budowa) : null,
                                    d: d, p10: p10, p10Formy: p10Formy, tygodnie: tygodnie, idxPn: idxPn, idxStart: idxStart,
                                    obecna: obecna, peak: peak, startTyg: startTyg, budowa: budowa, rezim: rezim,
                                    taperTyg: taperTyg, startWNiedziele: startWNiedziele,
                                    przesunieteTyg: przesunieteTyg, idxToday: idxToday,
                                    zalozonaObjetosc: zalozonaObjetosc, kotwica: kotwicaUzyta,
-                                   zapas: zapas, kotwicaWiek: wiekKotwicy } };
+                                   zapas: zapas, kotwicaWiek: wiekKotwicy,
+                                   kontrolny: kontrolny, bezTemp: bezTemp } };
   }
 
   /* ── ODMOWA MUSI NIEŚĆ WYJŚCIE ─────────────────────────────────────────────
@@ -1891,7 +1959,7 @@
        ma jak sprawdzić, czy interwały „już były i przebiegały bezboleśnie".
        Wybieramy wersję ostrzejszą, zgodnie z zasadą tego pliku: przy braku
        danych nie zgadujemy w górę. */
-    var jakosc = k.bolPoziom ? null : jakoscTygodnia(nrTyg, k.budowa, k.tygodnie, k);
+    var jakosc = (k.bolPoziom || k.bezTemp || k.tydzienBezAkcentu === nrTyg) ? null : jakoscTygodnia(nrTyg, k.budowa, k.tygodnie, k);   /* 606f: plan bez temp nie ma akcentów; tydzień biegu kontrolnego też nie */
     var sloty = UKLAD_DNI[dni].slice();            // ostatni = niedziela = długie
     var typy = new Array(sloty.length), i;
 
@@ -2311,7 +2379,17 @@
          jednostek. Bez tego warunku `ulozTydzien` rozłożyłby zero kilometrów
          na wszystkie dni i plan pokazałby biegi po 0 km — czyli formalnie
          „bez biegania", a dla człowieka lista pustych treningów. */
+      /* 606f: bieg kontrolny stoi w tygodniu 1, w miejscu akcentu. Nie przy bólu i nie w planie „start jako trening”. */
+      var zKontrolnym = t === 1 && !!k.kontrolny && !k.bolPoziom && !wejscie._trening && objetosci[0] > 0;
+      k.tydzienBezAkcentu = zKontrolnym ? t : null;
       var jednostki = objetosci[t - 1] > 0 ? ulozTydzien(t, objetosci[t - 1], k, dni) : [];
+      if (zKontrolnym) {
+        /* Bieg kontrolny dłuższy od biegu, który zastępuje, nie może dokładać kilometrów do tygodnia: nadwyżkę zdejmujemy z objętości
+           tygodnia i układamy go jeszcze raz. Krótszy zostaje krótszy: tydzień przed sprawdzianem ma prawo być lżejszy. */
+        var nadwyzka = kmBieguKontrolnego(k) - jednostki[Math.floor((jednostki.length - 1) / 2)].km;
+        if (nadwyzka > 0 && objetosci[0] - nadwyzka > 0) jednostki = ulozTydzien(t, objetosci[0] - nadwyzka, k, dni);
+        wstawBiegKontrolny(jednostki, k);
+      }
       var poDniu = {};
       jednostki.forEach(function (j) { poDniu[j.dow] = j; });
 
@@ -2344,16 +2422,29 @@
             MARKER_STARTU + nazwaBiegu + ' — ' + (Math.round(k.d.km * 10) / 10) + ' km'));
           continue;
         }
-        if (!jest) { treningi.push(trening(idx, dow, t, 'Odpoczynek', null, null, null)); continue; }
+        /* 606f: dzień, który układ tygodnia oddał (za mało kilometrów na tyle dni), jest zwykłym dniem wolnym. Do 606f dostawał 0 km i tempo „NaN:NaN/km”. */
+        if (!jest || jest.typ === 'Odpoczynek') { treningi.push(trening(idx, dow, t, 'Odpoczynek', null, null, null)); continue; }
+        if (jest.kontrolny) {
+          k.bkData = isoZIdx(idx);
+          treningi.push(trening(idx, dow, t, jest.typ, jest.km, null, BK_TYTUL, jest.opis));
+          continue;
+        }
         var strefa = STREFA_TYPU[jest.typ];
-        treningi.push(trening(idx, dow, t, jest.typ, jest.km, fmtTempo(tempoPlanu(k, strefa, t)) + '/km', null, jest.opis));
+        treningi.push(trening(idx, dow, t, jest.typ, jest.km, k.bezTemp ? null : fmtTempo(tempoPlanu(k, strefa, t)) + '/km', null,
+          jest.opis || (k.bezTemp ? OPISY_BEZ_TEMP[jest.typ] : null)));
       }
     }
 
     /* Korekta ostatnich dni MUSI stać przed bramką wybiegania i przed liczeniem
        objetosciFaktyczne — inaczej bramka mierzyłaby plan sprzed korekty, a meta
        podawałaby kilometry, których w planie już nie ma. */
-    nadpiszOstatnieDni(treningi, k.idxStart, fmtTempo(tempoPlanu(k, 'E', 1)) + '/km');
+    var tempoE1 = k.bezTemp ? null : fmtTempo(tempoPlanu(k, 'E', 1));   /* 606f: plan bez temp nie ma tempa spokojnego */
+    nadpiszOstatnieDni(treningi, k.idxStart, tempoE1 ? tempoE1 + '/km' : null);
+    /* Bieg kontrolny jest w planie tylko wtedy, gdy przetrwał korektę ostatnich dni (dzień ma dalej jego tytuł). */
+    var bk = null;
+    treningi.forEach(function (w) { if (w.title === BK_TYTUL && w.date === k.bkData) bk = { data: w.date, km: w.target_distance_km }; });
+    k.bk = bk;
+    k.bkPowod = bk ? null : (k.bolPoziom ? 'bol' : (wejscie._trening ? 'trening' : null));
 
     /* DRUGA BRAMKA — mierzona na GOTOWYM planie, nie na prognozie.
        Poprawna arytmetyka objętości nie gwarantuje sensownego wybiegania: długie to
@@ -2477,7 +2568,7 @@
        cel — i podsumowanie mówiło „Cel 3:45:00 przy prognozie 3:45:00".
        Zdanie ma zestawiać zamiar z obecną formą, a porównywało cel sam ze sobą.
        Bez celu p10Formy === p10, więc dla planów bez celu nic się nie zmienia. */
-    var prognoza = prognozaCzasu(k.p10Formy, k.d.km);
+    var prognoza = k.bezTemp ? null : prognozaCzasu(k.p10Formy, k.d.km);
 
     var plan = {
       source: 'self',
@@ -2539,7 +2630,7 @@
     /* blizna-478: plan od DZIŚ. Pełne tygodnie dalej zaczynają się w poniedziałek (od liczby tygodni zależą wszystkie ściany wyżej), a dni do
        niedzieli wypełnia „tydzień 0”: same spokojne biegi. Nie dotyczy planu, który rusza później niż w najbliższy poniedziałek. */
     var zero = startOdroczony ? { treningi: [], info: null } : tydzienZero({
-      today: wejscie.today, treningi: treningi, tempoE: fmtTempo(tempoPlanu(k, 'E', 1)), dzisJestWpis: wejscie.dzisJestWpis === true });
+      today: wejscie.today, treningi: treningi, tempoE: tempoE1, dzisJestWpis: wejscie.dzisJestWpis === true });
 
     return {
       ok: true,
@@ -2549,9 +2640,13 @@
       startOdroczony: startOdroczony,
       meta: {
         tydzienZero: zero.info,                     // { od, biegow, km } albo null
-        p10sec: Math.round(k.p10),                  // z czego liczone są STREFY (cel, gdy podany)
-        p10sec_forma: Math.round(k.p10Formy),       // co wynika z historii — zostaje dla porównania
-        tempaZCelu: wejscie.celCzasowy != null,
+        p10sec: k.bezTemp ? null : Math.round(k.p10),                  // z czego liczone są STREFY (cel, gdy podany)
+        p10sec_forma: k.bezTemp ? null : Math.round(k.p10Formy),       // co wynika z historii — zostaje dla porównania
+        tempaZCelu: wejscie.celCzasowy != null && !k.kontrolny,
+        /* 606f: tryb kontrolny ('ponad' | 'brak' | null), bieg kontrolny w planie ({ data, km } albo null) i czy plan jest bez temp i akcentów */
+        kontrolny: k.kontrolny || null,
+        biegKontrolny: bk,
+        bezTemp: !!k.bezTemp,
         /* Bieg, z którego policzyliśmy formę — `null`, gdy p10 przyszło wprost
            albo gdy nie było kandydatów. Klient pokazuje go człowiekowi i pyta,
            czy ma coś lepszego; to jedyna droga poprawienia kotwicy, która nie
@@ -2563,7 +2658,7 @@
           : null,
         zapas_proc: Math.round((k.zapas || 0) * 1000) / 10,   /* 606e: o ile starszy wynik spowolnił tempa; 0, gdy brak */
         kotwica_wiek: k.kotwicaWiek || null,
-        tempa: {
+        tempa: k.bezTemp ? null : {
           E:   fmtTempo(tempoPlanu(k, 'E', 1)),
           Reg: fmtTempo(tempoPlanu(k, 'Reg', 1)),
           M:   fmtTempo(tempoStrefy(k.p10, 'M')),
@@ -2579,7 +2674,7 @@
         objetosciFaktyczne: faktyczne,        // zadane w planie, po sufitach jednostek
         taperTygodni: k.taperTyg,
         najdluzsze_km: Math.round(najdluzsze * 10) / 10,
-        prognoza_s: Math.round(prognoza),
+        prognoza_s: k.bezTemp ? null : Math.round(prognoza),
         zalozenia: (k.zalozonaObjetosc
           ? ['Objętość wyjściowa nieznana — przyjęto ' + OBJETOSC_DOMYSLNA + ' km/tydz (świadomie w dół).']
           : []).concat(
@@ -2597,8 +2692,8 @@
                'po zgłoszeniu bólu — ten plan ma Cię przeprowadzić przez kontuzję, nie do mety.']
             : [])).concat(
           szczytTyg < Math.max.apply(null, objetosci) * 0.95
-            ? ['Sufity jednostek (wybieganie do ' + doKroku(sufitDlugiegoPlanu(k)) + ' km, akcent do ' +
-               sufitPracyAkcentu(k.obecna, k.p10) + ' km pracy, czyli ' + MAX_TEMPO_MIN + ' min w tempie progowym' +
+            ? ['Sufity jednostek (wybieganie do ' + doKroku(sufitDlugiegoPlanu(k)) + ' km' + (k.bezTemp ? '' : ', akcent do ' +
+               sufitPracyAkcentu(k.obecna, k.p10) + ' km pracy, czyli ' + MAX_TEMPO_MIN + ' min w tempie progowym') +
                ') nie pozwalają rozłożyć pełnej objętości na ' + dni + ' dni — plan zadaje ' +
                Math.round(szczytTyg) + ' km/tydz w szczycie zamiast ' + Math.round(Math.max.apply(null, objetosci)) + '.']
             : []).concat(
@@ -2823,7 +2918,7 @@
       ' km/tydz) i lżejszym ostatnim tygodniem prowadzi do startu. Cel: ukończyć zdrowo, bez celu na czas.';
     var dalej = 'Najdłuższe wybieganie w planie ma ' + fmtKmTekst(najdl) +
       ' km, więc na starcie biegnij spokojnie, a odcinki, na których zabraknie sił, możesz przejść marszem.';
-    r.plan.ai_summary = komunikat + ' ' + dalej;
+    r.plan.ai_summary = komunikat + ' ' + dalej + (r.meta.kontrolny ? ' ' + zdanieKontrolne(r.meta.kontrolny, false, 'trening') : '');
     r.plan.target_time = null;
     r.meta.zalozenia = [ 'Start jako trening: ' + d.etykieta.toLowerCase() + ' bez przygotowania pod wynik, ' +
       'najdłuższe wybieganie w planie to ' + fmtKmTekst(najdl) + ' km.' ].concat(r.meta.zalozenia || []);
@@ -2846,6 +2941,18 @@
     return r;
   }
 
+  /* 606f: plan ułożony w trybie kontrolnym niesie wariant BIEG_KONTROLNY. Gdy plan ma już wariant (start jako trening), kod dochodzi na koniec listy. */
+  function zKontrolnym(r, w) {
+    if (!r || !r.ok || !r.meta || !r.meta.kontrolny) return r;
+    var tryb = r.meta.kontrolny, bk = r.meta.biegKontrolny;
+    var powod = bk ? null : (w._trening || r.meta.rezim === 'start_jako_trening' ? 'trening' : (poziomBolu(w.bol) ? 'bol' : null));
+    var kom = zdanieKontrolne(tryb, !!bk, powod) + (w.celCzasowy != null && powod !== 'trening' ? ' ' + ZDANIE_CEL_PO_KONTROLNYM : '');
+    var zam = tryb === 'brak' ? 'BRAK_POZIOMU' : 'WYNIK_PONAD_ROK';
+    if (!r.wariant) r.wariant = { kod: 'BIEG_KONTROLNY', kody: ['BIEG_KONTROLNY'], zamiast: [zam], komunikat: kom };
+    else { r.wariant.kody.push('BIEG_KONTROLNY'); r.wariant.zamiast.push(zam); r.wariant.komunikat += ' ' + kom; }
+    return r;
+  }
+
   function ulozZWariantem(we) {
     var poz = (we && we.poziom) || {};
     var baza = poz.objetoscTygodniowa;
@@ -2855,13 +2962,16 @@
         { pytanie: 'objetosc' });
     }
     var w = kopiaWejscia(we);
+    /* 606f: tryb kontrolny liczy się tutaj i tylko tutaj; pole z zewnątrz jest nadpisywane. Poniżej progu zostaje Pierwszy plan. */
+    var tryb = baza >= PP_PROG_KM ? trybKontrolny(w) : null;
+    if (tryb) w._kontrolny = tryb; else delete w._kontrolny;
     var uwaga = null, r = uloz(w), i;
     if (!r.ok && ODMOWY_TWARDE[r.sciana.kod]) return zNastepnymKrokiem(r);
     /* Poniżej progu zawsze Pierwszy plan — także gdy `uloz()` coś by ułożył.
        Przy zerze `uloz()` założyłby po cichu 20 km/tydz i wydałby plan dla
        kogoś, kto nie biega; tego wyniku nie używamy, patrz komentarz wyżej. */
     if (baza < PP_PROG_KM) return ulozPierwszyPlan(w, r.ok ? 'BAZA_PONIZEJ_PROGU' : r.sciana.kod);
-    if (r.ok) return r;
+    if (r.ok) return zKontrolnym(r, w);
 
     for (i = 0; i < 3 && !r.ok && r.sciana.kod === 'CEL_ZA_AMBITNY'; i++) {
       var sz = r.sciana.szczegoly || {}, cel0 = w.celCzasowy;
@@ -2876,13 +2986,13 @@
       w.celCzasowy = nowy;
       r = uloz(w);
     }
-    if (r.ok) return dolaczUwage(r, uwaga);
+    if (r.ok) return dolaczUwage(r, uwaga);   /* tu trafia tylko plan po obniżeniu celu, a w trybie kontrolnym ściany celu nie ma */
     if (r.sciana.kod === 'ZA_MALO_TYGODNI' && w.dystans !== 'marathon' && baza >= DYSTANSE[w.dystans].minSzczyt / 2) {
       var idxPn = najblizszyPoniedzialek(dzienIdx(w.today));
       if (Math.floor((dzienIdx(w.dataStartu) - idxPn) / 7) + 1 >= 1) {
         var rt = ulozStartJakoTrening(w, r);
-        if (rt.ok) return dolaczUwage(rt, uwaga && { kod: 'CEL_ZA_AMBITNY_ODPUSZCZONY', zamiast: 'CEL_ZA_AMBITNY',
-          komunikat: 'Cel czasowy zostawiamy: na ten start plan jest treningiem, nie próbą na wynik.' });
+        if (rt.ok) return zKontrolnym(dolaczUwage(rt, uwaga && { kod: 'CEL_ZA_AMBITNY_ODPUSZCZONY', zamiast: 'CEL_ZA_AMBITNY',
+          komunikat: 'Cel czasowy zostawiamy: na ten start plan jest treningiem, nie próbą na wynik.' }), w);
         return zNastepnymKrokiem(rt);
       }
     }
@@ -3000,7 +3110,7 @@
        zmieniamy tego, CO wybieramy — zmieniamy to, czy o tym mówimy.
        Wyprowadzenie: .ai/LEKCJE.md #18. */
     var kot = k.kotwica;
-    var zrodlo = we.celCzasowy != null
+    var zrodlo = k.bezTemp ? zdanieKontrolne('brak', !!k.bk, k.bkPowod) : (we.celCzasowy != null && !k.kontrolny)
       ? tempoCeluZdanie(we)
       : (kot
           ? 'Tempa liczone z Twojego biegu na ' + (Math.round(kot.dystans_km * 10) / 10) +
@@ -3008,9 +3118,12 @@
           : 'Tempa liczone od Twojej dziesiątki (' + fmtTempo(k.p10) + '/km).');
 
     /* 606e: zapas mówi o sobie jednym zdaniem, tylko gdy tempa liczą się z wyniku (z celu tempa idą bez zapasu) i zapas jest większy od zera. */
-    if (we.celCzasowy == null && k.zapas > 0) zrodlo += ' Wynik jest starszy, więc tempa mają zapas ' + String(Math.round(k.zapas * 1000) / 10).replace('.', ',') + ' %.';
+    if (k.kontrolny === 'ponad') zrodlo += ' ' + zdanieKontrolne('ponad', !!k.bk, k.bkPowod);
+    else if (!k.kontrolny && we.celCzasowy == null && k.zapas > 0) zrodlo += ' Wynik jest starszy, więc tempa mają zapas ' + String(Math.round(k.zapas * 1000) / 10).replace('.', ',') + ' %.';
     var s = k.d.etykieta + ' za ' + k.tygodnie + ' tyg., ' + dni + ' dni biegania w tygodniu. ' +
       objetosc + ' ' + zrodlo;
+    /* 606f: w trybie kontrolnym formy nie znamy, więc nie ma ani prognozy, ani zestawienia celu z formą. */
+    if (k.kontrolny) return s + (we.celCzasowy != null ? ' ' + ZDANIE_CEL_PO_KONTROLNYM : '');
     if (we.celCzasowy != null) {
       s += ' Cel ' + fmtCzas(we.celCzasowy) + ', a z obecnej formy wychodzi ' + fmtCzas(prognoza) + '.';
       /* ⚠️ CEL PONIŻEJ FORMY — JEDNO ZDANIE, NIE OSTRZEŻENIE.
@@ -3247,7 +3360,15 @@
        ⚠️ Liczymy po `planKm`, nie po `jednostekPlan`: tydzień może mieć
        jednostki o zerowym dystansie (Odpoczynek), a wtedy mianownik i tak
        nie istnieje. */
-    var ostatnieTyg = tyg.slice(-TYGODNI_DO_REAKCJI).filter(function (t) {
+    /* 606f: niewykonany bieg kontrolny NIE jest niedowykonaniem planu. Tydzień, który go niesie (`kontrolnyKm` > 0 i `kontrolnyZrobiony` !== true),
+       liczymy bez niego: z planu schodzą jego kilometry i jedna jednostka. Brak pól = zachowanie sprzed 606f. */
+    var ostatnieTyg = tyg.slice(-TYGODNI_DO_REAKCJI).map(function (t) {
+      if (!(t && t.kontrolnyKm > 0) || t.kontrolnyZrobiony === true) return t;
+      var c = {}; for (var q in t) c[q] = t[q];
+      c.planKm = Math.max(0, (t.planKm || 0) - t.kontrolnyKm);
+      c.jednostekPlan = Math.max(0, (t.jednostekPlan || 0) - 1);
+      return c;
+    }).filter(function (t) {
       return t && t.planKm > 0;
     });
     if (ostatnieTyg.length < TYGODNI_DO_REAKCJI) return { akcja: 'brak', powod: 'za_malo_danych' };
@@ -3363,6 +3484,9 @@
     ZAPAS_WIEK: ZAPAS_WIEK,
     _wiekWyniku: wiekWyniku,
     _zapasZWieku: zapasZWieku,
+    BIEG_KONTROLNY: { TYTUL: BK_TYTUL, TYP: BK_TYP, KM: [BK_KM_KROTKI, BK_KM_DLUGI], MAX_UDZIAL: BK_MAX_UDZIAL, ZDANIE_CEL: ZDANIE_CEL_PO_KONTROLNYM },
+    _trybKontrolny: trybKontrolny,
+    _zdanieKontrolne: zdanieKontrolne,
     _riegel: riegel,
     _p10ZWyniku: p10ZWyniku,
     _prognozaCzasu: prognozaCzasu,
