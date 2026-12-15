@@ -6,21 +6,35 @@
 (function (g) {
   "use strict";
   var CZEKAJ_NA_MOZG_MS = 6000, HISTORIA_MAX = 6, PYTANIE_MAX = 500, USTA_MS = 110, USTA_KSZTALTOW = 5, DLUGI_OD = 160;
+  var PRZEDROSTKI = ["prze", "przy", "roz", "pod", "nad", "na", "wy", "po", "za", "do", "od", "ze", "z", "s", "u", "o"];
   var STANY = { gotowy: "Przytrzymaj przycisk i mów", slucham: "Słucham…", mysle: "Myślę…", mowie: "Mówię…" };
 
   /** Małe litery, bez polskich znaków i interpunkcji, pojedyncze spacje. */
   function normalizuj(s) {
     return String(s == null ? "" : s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   }
-  /** Wejście pasujące do pytania albo null. Słowo-klucz pasuje do początku wyrazu (kilka wyrazów: do fragmentu zdania). Wygrywa wyższy priorytet, potem dłuższe słowo-klucz. */
+  /** Wyrazy pytania po zdjęciu jednego przedrostka czasownika (napić → pić, zabolało → bolało); tylko gdy zostają co najmniej 3 litery. */
+  function bezPrzedrostkow(znormalizowany) {
+    var w = [];
+    String(znormalizowany || "").split(" ").forEach(function (wyraz) {
+      PRZEDROSTKI.forEach(function (pr) { if (wyraz.length >= pr.length + 3 && wyraz.indexOf(pr) === 0) w.push(wyraz.slice(pr.length)); });
+    });
+    return w.join(" ");
+  }
+  /** Wejście pasujące do pytania albo null. Słowo-klucz pasuje do początku wyrazu (kilka wyrazów: do fragmentu zdania), także po zdjęciu przedrostka;
+      zakończone kreską pionową pasuje tylko do całego wyrazu ("gora|" łapie „góra”, nie „gorąco”).
+      Wygrywa wyższy priorytet, potem dłuższe słowo-klucz. */
   function dopasujKwestie(tekst, kwestie, zDoAkceptacji) {
-    var t = " " + normalizuj(tekst) + " ", najl = null, wynik = -1;
+    var n0 = normalizuj(tekst), t = " " + n0 + " ", najl = null, wynik = -1;
     if (t.length < 3) return null;
+    var t2 = " " + bezPrzedrostkow(n0) + " ";
     (kwestie || []).forEach(function (k) {
       if (k.doAkceptacji && zDoAkceptacji === false) return;
       (k.slowa || []).forEach(function (s) {
-        var n = normalizuj(s);
-        if (!n || t.indexOf(" " + n) < 0) return;
+        var caly = /\|$/.test(String(s)), n = normalizuj(s);
+        if (!n) return;
+        if (caly) { if (t.indexOf(" " + n + " ") < 0) return; }
+        else if (t.indexOf(" " + n) < 0 && t2.indexOf(" " + n) < 0) return;
         var w = (Number(k.priorytet) || 0) * 1000 + n.length;
         if (w > wynik) { wynik = w; najl = k; }
       });
@@ -33,12 +47,13 @@
     if (!t) return [];
     return (t.match(/[^.!?…]+[.!?…]*/g) || [t]).map(function (z) { return z.trim(); }).filter(Boolean);
   }
-  /** Polski głos z listy urządzenia albo null. Bez sieci tylko głos lokalny. Mechaniczny eSpeak na końcu kolejki. */
+  /** Polski głos z listy urządzenia albo null: NIGDY głos innego języka. Bez sieci tylko głos lokalny. Mechaniczny eSpeak na końcu kolejki,
+      głosy „wielojęzyczne” (czytają polski z obcym akcentem) tuż przed nim. */
   function wybierzGlos(glosy, bezSieci) {
     var pl = (glosy || []).filter(function (v) { return v && /^pl([-_]|$)/i.test(String(v.lang || "")); });
     if (bezSieci) pl = pl.filter(function (v) { return v.localService === true; });
     if (!pl.length) return null;
-    function ocena(v) { return (/espeak/i.test(String(v.name || "")) ? 0 : 10) + (v.localService === true ? 1 : 0); }
+    function ocena(v) { var n = String(v.name || ""); return (/espeak/i.test(n) ? 0 : /multilingual|wieloj/i.test(n) ? 4 : 10) + (/^pl[-_]PL$/i.test(String(v.lang || "")) ? 2 : 0) + (v.localService === true ? 1 : 0); }
     return pl.slice().sort(function (a, b) { return ocena(b) - ocena(a); })[0];
   }
   /** Komunikat po polsku dla błędu rozpoznawania; { tekst, pisz } (pisz = pokaż pole do wpisania pytania). */
@@ -50,6 +65,23 @@
     if (k === "audio-capture") return { tekst: "Nie widzę mikrofonu. Podłącz go albo wpisz pytanie.", pisz: true };
     if (k === "no-speech" || k === "aborted") return { tekst: "", pisz: false };
     return { tekst: "Rozpoznawanie mowy nie zadziałało. Wpisz pytanie.", pisz: true };
+  }
+  /** Opis głosu do diagnozy. */
+  function opisGlosu(v) { return v ? String(v.name || "?") + " [" + String(v.lang || "?") + "] " + (v.localService ? "lokalny" : "sieciowy") : "BRAK polskiego głosu (same napisy)"; }
+  /** Indeks wariantu inny niż ostatni; los to liczba z [0, 1). Jeden wariant = zawsze on. */
+  function losujBezPowtorki(ile, ostatni, los) {
+    var n = Math.floor(Number(ile) || 0);
+    if (n <= 1) return 0;
+    var poprz = Number.isInteger(ostatni) && ostatni >= 0 && ostatni < n ? ostatni : -1;
+    var pula = poprz < 0 ? n : n - 1, x = Number(los);
+    var i = Math.min(pula - 1, Math.max(0, Math.floor((x >= 0 && x < 1 ? x : 0) * pula)));
+    return poprz >= 0 && i >= poprz ? i + 1 : i;
+  }
+  /** Wszystkie wersje wejścia: tekst podstawowy i warianty (bez pustych i powtórzeń). */
+  function wersje(tekst, warianty) {
+    var w = [];
+    [tekst].concat(Array.isArray(warianty) ? warianty : []).forEach(function (t) { var x = String(t == null ? "" : t).trim(); if (x && w.indexOf(x) < 0) w.push(x); });
+    return w;
   }
   /** Kształt ust (1..USTA_KSZTALTOW-1) dla kolejnego kroku animacji; 0 = zamknięte. Zależy od tekstu, nie od losu, więc zrzuty są powtarzalne. */
   function ksztaltUst(tekst, krok) {
@@ -69,13 +101,32 @@
     var wyb = wybierzGlos(glosy, false), lok = wybierzGlos(glosy, true);
     w.push("Wybrany głos zapasowy: " + (wyb ? String(wyb.name) : "BRAK polskiego głosu"));
     w.push("Głos bez internetu: " + (lok ? String(lok.name) : "BRAK (bez sieci tylko napisy)"));
+    if (!pl.length && glosy.length) w.push("UWAGA: urządzenie ma głosy, ale żadnego polskiego. Czesław nie czyta obcym głosem, zostają napisy.");
+    var ost = s.ostatnio;
+    if (ost) {
+      w.push("Ostatnio czytał: " + (ost.zdalny ? "głos zdalny" : ost.glos ? opisGlosu(ost.glos) : "NIC (brak polskiego głosu, same napisy)"));
+      if (ost.pytanie !== undefined) w.push("Ostatnie pytanie: " + (ost.pytanie ? "„" + ost.pytanie + "” → " + (ost.wejscie ? "wejście " + ost.wejscie : ost.mozg ? "mózg" : "BRAK dopasowania") : "puste (mikrofon nic nie oddał)"));
+    } else w.push("Ostatnio czytał: jeszcze nic");
     return w;
   }
 
-  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst), online(), zegar, mozg } */
+  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst), online(), zegar, mozg, los() } */
   function scena(o) {
     var el = o.el, K = o.kwestie || {}, zegar = o.zegar || g;
-    var s = { stan: "gotowy", rec: null, tekst: "", historia: [], mowa: 0, usta: null, planB: "" };
+    var s = { stan: "gotowy", rec: null, tekst: "", historia: [], mowa: 0, usta: null, planB: "", wariant: {}, ostatnio: null };
+    var los = typeof o.los === "function" ? o.los : function () { return 0; };
+    function wariant(id, tekst, warianty) {
+      var w = wersje(tekst, warianty), i = losujBezPowtorki(w.length, s.wariant[id], los());
+      s.wariant[id] = i;
+      return w[i] || "";
+    }
+    function tekstKwestii(k) { return wariant("k:" + k.id, k.tekst, k.warianty); }
+    function zapamietaj(pola) {
+      s.ostatnio = s.ostatnio || {};
+      Object.keys(pola).forEach(function (n) { s.ostatnio[n] = pola[n]; });
+      if (g.BM_CZESLAW) g.BM_CZESLAW.ostatnio = s.ostatnio;
+      try { if (typeof g.dispatchEvent === "function" && typeof g.Event === "function") g.dispatchEvent(new g.Event("czeslaw-diag")); } catch (e) {}
+    }
     var lista = (K.KWESTIE || []).filter(function (k) { return !k.doAkceptacji || K.POKAZUJ_DO_AKCEPTACJI !== false; });
 
     function ustawStan(n) {
@@ -118,6 +169,7 @@
       }
       function wbudowany() {
         var glos = o.synteza && o.Wypowiedz ? wybierzGlos(o.synteza.getVoices(), !o.online()) : null;
+        zapamietaj({ zdalny: false, glos: glos ? { name: glos.name, lang: glos.lang, localService: glos.localService } : null });
         if (!glos) { zegar.setTimeout(koniec, Math.max(1200, t.length * 60)); return; }
         var zdania = podzielNaZdania(t), i = 0;
         (function nastepne() {
@@ -131,19 +183,20 @@
       }
       Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec) : false).then(function (zagrane) {
         if (moje !== s.mowa) return;
-        if (!zagrane) wbudowany();
+        if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
       }, function () { if (moje === s.mowa) wbudowany(); });
     }
 
     function zPlanuB(tekst, powod) {
       znaczek(powod);
       var k = dopasujKwestie(tekst, lista, true);
-      mow(k ? k.tekst : K.BEZ_ODPOWIEDZI);
+      zapamietaj({ pytanie: String(tekst || ""), wejscie: k ? k.id : "", mozg: false });
+      mow(k ? tekstKwestii(k) : wariant("bez", K.BEZ_ODPOWIEDZI, K.BEZ_ODPOWIEDZI_WARIANTY));
     }
     function odpowiedz(pytanie) {
       var p = String(pytanie || "").replace(/\s+/g, " ").trim().slice(0, PYTANIE_MAX);
       if (el.pytanie) el.pytanie.textContent = p;
-      if (!p) { mow(K.NIE_DOSLYSZALEM); return Promise.resolve(); }
+      if (!p) { zapamietaj({ pytanie: "", wejscie: "", mozg: false }); mow(wariant("nie", K.NIE_DOSLYSZALEM, K.NIE_DOSLYSZALEM_WARIANTY)); return Promise.resolve(); }
       if (!o.mozg || !o.pytaj) { zPlanuB(p, ""); return Promise.resolve(); }
       if (!o.online()) { zPlanuB(p, "brak internetu"); return Promise.resolve(); }
       ustawStan("mysle");
@@ -153,6 +206,7 @@
         if (moje !== s.mowa) return;
         if (r && r.ok && typeof r.odpowiedz === "string" && r.odpowiedz.trim()) {
           znaczek("");
+          zapamietaj({ pytanie: p, wejscie: "", mozg: true });
           s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
           if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
           mow(r.odpowiedz);
@@ -196,7 +250,7 @@
       if (!k) return;
       if (s.rec) { var r = s.rec; s.rec = null; try { r.abort(); } catch (e) {} }
       if (el.pytanie) el.pytanie.textContent = "";
-      mow(k.tekst);
+      mow(tekstKwestii(k));
     }
 
     function start() {
@@ -221,9 +275,9 @@
       });
       ustawStan("gotowy"); usta(0); znaczek("");
     }
-    return { start: start, nacisnij: nacisnij, pusc: pusc, kwestia: kwestia, odpowiedz: odpowiedz, mow: mow, stan: function () { return s.stan; }, historia: function () { return s.historia.slice(); }, lista: lista };
+    return { start: start, nacisnij: nacisnij, pusc: pusc, kwestia: kwestia, odpowiedz: odpowiedz, mow: mow, stan: function () { return s.stan; }, historia: function () { return s.historia.slice(); }, ostatnio: function () { return s.ostatnio; }, lista: lista };
   }
 
   g.BM_CZESLAW = { normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,
-    ksztaltUst: ksztaltUst, diagnoza: diagnoza, scena: scena, CZEKAJ_NA_MOZG_MS: CZEKAJ_NA_MOZG_MS, HISTORIA_MAX: HISTORIA_MAX, PYTANIE_MAX: PYTANIE_MAX, USTA_KSZTALTOW: USTA_KSZTALTOW };
+    ksztaltUst: ksztaltUst, diagnoza: diagnoza, losujBezPowtorki: losujBezPowtorki, wersje: wersje, bezPrzedrostkow: bezPrzedrostkow, opisGlosu: opisGlosu, scena: scena, CZEKAJ_NA_MOZG_MS: CZEKAJ_NA_MOZG_MS, HISTORIA_MAX: HISTORIA_MAX, PYTANIE_MAX: PYTANIE_MAX, USTA_KSZTALTOW: USTA_KSZTALTOW };
 })(globalThis);

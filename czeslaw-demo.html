@@ -133,10 +133,12 @@
         synteza: !!window.speechSynthesis,
         online: navigator.onLine,
         bezpieczne: window.isSecureContext,
-        glosy: window.speechSynthesis ? window.speechSynthesis.getVoices() : []
+        glosy: window.speechSynthesis ? window.speechSynthesis.getVoices() : [],
+        ostatnio: window.BM_CZESLAW.ostatnio || null
       }).concat(['Przeglądarka: ' + navigator.userAgent]).join('\n');
     }
     odswiez();
+    window.addEventListener('czeslaw-diag', odswiez);
     if (window.speechSynthesis) window.speechSynthesis.addEventListener('voiceschanged', odswiez);
     window.addEventListener('online', odswiez);
     window.addEventListener('offline', odswiez);
@@ -163,6 +165,7 @@
     var scena = window.BM_CZESLAW.scena({
       el: { postac: $('cz-postac'), przycisk: $('cz-mow'), stan: $('cz-stan'), pytanie: $('cz-pytanie'), odpowiedz: $('cz-odpowiedz'), znaczek: $('cz-znaczek'), kwestie: $('cz-kwestie'), pisz: $('cz-pisz'), pole: $('cz-pole') },
       kwestie: window.BM_CZESLAW_KWESTIE,
+      los: function () { return Math.random(); },
       rozpoznawanie: rozpoznawanie,
       synteza: window.speechSynthesis || null,
       Wypowiedz: window.SpeechSynthesisUtterance || null,
