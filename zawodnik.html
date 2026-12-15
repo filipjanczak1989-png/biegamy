@@ -1891,6 +1891,8 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
         <input id="gen-fb-km" type="number" inputmode="decimal" min="0" step="1" placeholder="albo wpisz liczbę, np. 25" oninput="genFbKmZaznacz()"
           style="width:100%;background:var(--card2);border:1px solid var(--border);color:var(--fg);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;padding:10px 12px;border-radius:8px;outline:none;">
         <div class="gen-pod">Policz zwykły tydzień z ostatniego miesiąca. Przedział wpisuje środek zakresu; liczbę możesz poprawić.</div>
+        <!-- blizna-606d: wyjście dla kogoś, kto nie zna czasu na żadnym dystansie. Widoczne tylko, gdy krok 4 otworzył się z braku danych (nie w trybie „Popraw kotwicę”). -->
+        <button type="button" id="gen-fb-brak" onclick="_genNieMamWyniku()" style="display:none;margin-top:12px;background:none;border:none;padding:4px 0;color:var(--muted);font-family:DM Sans,sans-serif;font-size:12px;text-decoration:underline;cursor:pointer;">Nie mam wyniku</button>
         <div id="gen-fb-blad" style="display:none;margin-top:10px;font-size:12px;color:var(--st-uwaga);font-family:'DM Sans',sans-serif;line-height:1.5;"></div>
       </div>
 
@@ -5686,6 +5688,8 @@ function _genFbReset() {
   _czasResetPol('gen-fb-czas');
   document.getElementById('gen-fb-km').value = '';
   fb.querySelectorAll('.type-pill').forEach(b => b.classList.remove('on'));
+  _genFbDystans = null;   /* blizna-606d: zmienna musi iść za pigułkami, inaczej zostaje niewidoczny dystans */
+  const fbBrak = document.getElementById('gen-fb-brak'); if (fbBrak) fbBrak.style.display = 'none';
   const ty = document.getElementById('gen-fb-tytul');
   if (ty) ty.textContent = _GEN_FB_TYTUL_DOMYSLNY;   // wróć do wersji „brak danych"
   _genFbTrybPoprawka = false;
@@ -5747,6 +5751,8 @@ function _genFbBlad(tekst) {
   if (!el) return;
   el.textContent = tekst || '';
   el.style.display = tekst ? 'block' : 'none';
+  /* blizna-606d: komunikat pod polami leżał pod paskiem przycisków; bez przewinięcia człowiek klikał i nic nie widział */
+  if (tekst && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 /* Zwraca {ok, tekst} albo {ok:true, potwierdz}. Miękki próg PYTA zamiast
@@ -5947,19 +5953,14 @@ async function genUlozPlan() {
       }
       if (!_genFbDystans || !czasS) {
         btn.disabled = false; window.ikonyWTekscie(btn, 'Ułóż plan →');
-        /* ⚠️ DWIE SYTUACJE, DWA KOMUNIKATY — i pomylenie ich byłoby kłamstwem.
-           Krok 4 otwiera się z DWÓCH powodów: bo nie mamy ani jednego biegu
-           (BRAK_POZIOMU), albo bo człowiek sam kliknął „Mam lepszy wynik".
-           `_genPokazZadanie()` mówi „Przebiegnij najpierw dziesiątkę na czas" —
-           zdanie prawdziwe TYLKO w pierwszym przypadku. Komuś, kto ma za sobą
-           rok biegania i chciał poprawić kotwicę, jest zwyczajnie nieprawdziwe;
-           dostaje więc zwykłą walidację pola, a plan z dotychczasową kotwicą
-           nadal na niego czeka pod „← Wróć". */
-        if (_genFbTrybPoprawka) {
-          _genFbBlad('Wybierz dystans i podaj czas — albo wróć, plan z dotychczasowym tempem czeka.');
-          return;
-        }
-        _genPokazZadanie();
+        /* blizna-606d: brak dystansu albo czasu w kroku 4 to BRAK POLA, nie brak wyniku.
+           Dawniej ta gałąź pokazywała ekran-zadanie „przebiegnij na czas" —
+           człowiek, który podał cel 10 km w 32:00, dostawał na końcu zadanie zamiast
+           wskazania pustego pola. Dystans wyniku jest teraz domyślnie dystansem celu
+           (genUlozPlan, otwarcie kroku 4), więc zwykle brakuje tylko czasu. */
+        _genFbBlad(!_genFbDystans
+          ? 'Wybierz dystans, na którym zrobiłeś ten wynik, i podaj czas.'
+          : 'Podaj czas z tego dystansu (minuty i sekundy). Plan liczę z Twojego wyniku.');
         return;
       }
       if (!(km > 0)) {
@@ -6064,6 +6065,12 @@ async function genUlozPlan() {
       if (fbKm && obPodana > 0 && !fbKm.value) { fbKm.value = String(Math.round(obPodana)); genFbKmZaznacz(); }
       const ob3 = document.getElementById('gen-objetosc');
       if (ob3) ob3.style.display = 'none';
+      /* blizna-606d: wynik jest zwykle z dystansu celu — nie każ go klikać drugi raz. */
+      if (!_genFbDystans && _genDystans && window.GeneratorPlanu.DYSTANSE[_genDystans]) {
+        _genFbDystans = _genDystans;
+        document.querySelectorAll('#gen-fb-dystans .type-pill').forEach(b => b.classList.toggle('on', (b.getAttribute('onclick') || '').indexOf("'" + _genDystans + "'") > -1));
+      }
+      const fbBrak2 = document.getElementById('gen-fb-brak'); if (fbBrak2) fbBrak2.style.display = 'block';
       fb2.style.display = 'block';
       fb2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
@@ -6686,21 +6693,29 @@ async function genZapiszPlan() {
 }
 window.genZapiszPlan = genZapiszPlan;
 
-/* Odmowa po kroku 4. Świadomie NIE wygląda jak ściana: człowiek nie zrobił nic
-   źle, system po prostu nie widział go jeszcze biegnącego. To zadanie z drogą
-   powrotu, nie komunikat o błędzie. */
-function _genPokazZadanie() {
+/* blizna-606d: „Nie mam wyniku” w kroku 4. Ekran NIE każe biec dystansu celu (przy maratonie to absurd) — prosi o 5 albo 10 km na czas.
+   Wołany WYŁĄCZNIE z kliknięcia linku, nigdy z walidacji pola. Telemetria: szczegoly.sciezka = 'nie_mam_wyniku' (fire and forget, jak _genZalogujProbe). */
+function _genNieMamWyniku() {
+  try {
+    if (_athleteId) {
+      sb.from('generator_proby').insert({
+        athlete_id: _athleteId, wynik: 'odmowa', kod_odmowy: 'BRAK_POZIOMU',
+        dystans: _genDystans || null, dni_w_tygodniu: _genDni || null,
+        szczegoly: _genSzczegolyZeZrodlem({ sciezka: 'nie_mam_wyniku' })
+      }).then(function () {}, function () {});
+    }
+  } catch (e) {}
   const box = document.getElementById('gen-wynik');
   box.innerHTML =
     '<div style="background:rgba(61,184,112,0.08);border:1px solid rgba(61,184,112,0.3);border-radius:12px;padding:16px;margin-bottom:14px;">'
     + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--green);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Jeszcze jeden krok</div>'
-    + '<div style="font-size:14px;color:var(--fg);line-height:1.6;">Przebiegnij najpierw dziesiątkę na czas, wtedy ułożę plan pod Twoje tempo.</div>'
+    + '<div style="font-size:14px;color:var(--fg);line-height:1.6;">Przebiegnij na czas 5 km albo 10 km, równym, mocnym tempem, wpisz wynik i ułożymy plan.</div>'
     + '</div>'
     + '<button onclick="_genWrocDoFormularza()" style="width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;cursor:pointer;"><span class="ik ik-strzalka-lewo" aria-hidden="true"></span> Wróć</button>';
   document.getElementById('gen-form').style.display = 'none';
   box.style.display = 'block';
 }
-window._genPokazZadanie = _genPokazZadanie;
+window._genNieMamWyniku = _genNieMamWyniku;
 
 function _genWrocDoFormularza() {
   document.getElementById('gen-wynik').style.display = 'none';
