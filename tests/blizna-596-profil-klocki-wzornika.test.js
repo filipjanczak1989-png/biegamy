@@ -69,8 +69,8 @@ test('kolory: aliasy theme.css (--accent, --muted, --border, --fg…) zastąpion
 test('ikony i okienka nie zmieniły zachowania: ikHtml w opisach przełączników prywatności, trener i odznaki idą przez nazwy ze stałych', () => {
   assert.match(P, /ikHtml\('swiat'\) \+ ' Profil publiczny — kliknij aby ukryć'/);
   assert.match(P, /ikHtml\('klodka'\) \+ ' Profil prywatny — kliknij aby upublicznić'/);
-  assert.match(P, /icon: 'serce-pelne' \}/); assert.match(P, /icon: 'serce' \}/);
-  assert.match(P, /iconEl\.innerHTML = ikHtml\(c\.icon\);/);
+  /* blizna-609: trener to zdjęcie z bazy (coaches.avatar_url), nie nazwa ikony ze stałej */
+  assert.match(P, /iconEl\.innerHTML = zdjecieTrenera\(c, 40\);/);
   assert.match(P, /<span class="badge-icon">\$\{ikHtml\(b\.icon\)\}<\/span>/);
   assert.match(P, /_mi\.innerHTML = _c \? ikHtml\('pinezka'\) \+ ' ' \+ escHtml\(_c\) : ''/, 'miasto z bazy przez escHtml');
   assert.match(P, /showToast\('Jesteście znajomymi!'\)/);

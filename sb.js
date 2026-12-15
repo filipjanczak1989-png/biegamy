@@ -884,6 +884,24 @@
       .replace(/'/g, '&#39;');
   };
 
+  /* blizna-609: lista trenerów do wyboru (profil, onboarding, zmiana trenera) z JEDNEGO miejsca: funkcja lista_trenerow() oddaje imię i avatar
+     konta trenera (athletes.avatar_url, ten sam, który trener sam ustawia w profilu). Zero UUID i imion w kodzie. */
+  window.pobierzTrenerow = function () {
+    return sb.rpc('lista_trenerow').then(function (r) {
+      return r.error ? sb.from('coaches').select('id, full_name, specialization').order('full_name') : r;
+    }).then(function (r) {
+      return (r && !r.error && r.data) ? r.data.map(function (c) { return { id: c.id, full_name: c.full_name || 'Trener', specialization: c.specialization || '', avatar_url: c.avatar_url || null }; }) : null;
+    }, function () { return null; });
+  };
+  /* Zdjęcie trenera (okrągłe) albo inicjały w kółku; nigdy nazwa ikony. Style w linii, żeby działało na każdej stronie. */
+  window.trenerZdjecieHtml = function (c, px, tlo) {
+    var rozm = 'width:' + px + 'px;height:' + px + 'px;border-radius:50%;flex-shrink:0;';
+    var src = c && c.avatar_url && window.safeUrlAttr ? window.safeUrlAttr(c.avatar_url) : '';
+    if (src) return '<img src="' + window.escapeHtml(src) + '" alt="" loading="lazy" style="' + rozm + 'object-fit:cover;border:1px solid var(--st-linia,rgba(255,255,255,0.12));background:rgba(255,255,255,0.08);">';
+    var ini = String((c && c.full_name) || '?').split(' ').map(function (x) { return x && x[0]; }).filter(Boolean).join('').toUpperCase().slice(0, 2);
+    return '<div aria-hidden="true" style="' + rozm + 'background:' + (tlo || 'rgba(255,255,255,0.08)') + ';display:flex;align-items:center;justify-content:center;font-family:\'Bebas Neue\',sans-serif;font-size:' + Math.round(px * 0.38) + 'px;color:#fff;">' + window.escapeHtml(ini) + '</div>';
+  };
+
   // ─── PACE — format + normalizacja (SSOT; był fork kalendarz/zawodnik/wtpl) ───
   // normalizePaceInput MUSI być zdef. PRZED normalizePlanPace (druga woła pierwszą).
   // Normalizacja pace przy ZAPISIE (LOG, strict M:SS). "6:60"->"7:00" (carry),

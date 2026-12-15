@@ -7390,26 +7390,18 @@ async function loadCoaches() {
   const coachesEl = document.getElementById('ob-coaches');
   if (!coachesEl) return;
 
-  const { data: coachList, error } = await sb.from('coaches').select('id, full_name, specialization').order('full_name');
+  const list = await window.pobierzTrenerow();   /* blizna-609: imię i zdjęcie z bazy (sb.js), bez listy na sztywno */
   if (loading) loading.style.display = 'none';
   coachesEl.style.display = 'block';
-
-  // Always show real coaches from DB; fallback only if truly empty
-  const list = (!error && coachList && coachList.length > 0)
-    ? coachList
-    : [
-        {id: 'bd9cbbac-c98d-4ac7-8610-9daf754b2de5', full_name: 'Filip — BiegaMy Coaching', specialization: 'Bieganie długodystansowe'},
-        {id: '33dfd590-603e-4957-99f1-c9a3ff9a7360', full_name: 'Kasia — BiegaMy Coaching', specialization: 'Biegi długodystansowe'}
-      ];
+  if (!list || !list.length) { coachesEl.innerHTML = '<div style="font-size:12px;color:var(--muted);font-family:DM Sans,sans-serif;padding:8px 0;">Nie udało się wczytać listy trenerów. Odśwież stronę albo wybierz „Bez trenera”.</div>'; return; }
 
   // Auto-select first if none selected
   if (!_selectedCoachId) _selectedCoachId = list[0].id;
 
   coachesEl.innerHTML = list.map((c) => {
-    const initials = (c.full_name||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
     const isSel = c.id === _selectedCoachId;
-    return `<div class="ob-coach-card ${isSel?'selected':''}" id="ob-coach-${c.id}" onclick="selectCoach('${c.id}', this)">
-      <div style="width:40px;height:40px;border-radius:50%;background:${isSel?'var(--accent)':'rgba(255,255,255,0.08)'};display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;color:#fff;flex-shrink:0;transition:background 0.15s;">${initials}</div>
+    return `<div class="ob-coach-card ${isSel?'selected':''}" id="ob-coach-${escapeHtml(c.id)}" data-coach="${escapeHtml(c.id)}" onclick="selectCoach(this.dataset.coach, this)">
+      <div style="width:40px;height:40px;border-radius:50%;background:${isSel?'var(--accent)':'rgba(255,255,255,0.08)'};flex-shrink:0;transition:background 0.15s;overflow:hidden;">${window.trenerZdjecieHtml(c, 40, 'transparent')}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:600;color:var(--fg);">${escapeHtml(c.full_name)||'Trener'}</div>
         ${c.specialization?`<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px;">${escapeHtml(c.specialization)}</div>`:''}
@@ -7475,10 +7467,10 @@ async function wycofajProsbeOTrenera() {
   toast('Prośba wycofana');
   await Promise.all([_pokazProsbe('change-coach-prosba'), _pokazProsbe('profile-coach-prosba')]);
 }
-function _kartaTreneraHtml(id, nazwa, opis, wybrany) {
-  const initials = id === _BEZ_TRENERA ? '—' : (nazwa||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
-  return `<div class="ob-coach-card ${wybrany?'selected':''}" id="chg-coach-${id}" onclick="selectChangeCoach('${id}', document.getElementById('chg-coach-${id}'))" style="${wybrany?'background:rgba(var(--accent-rgb),0.07);border-color:rgba(var(--accent-rgb),0.4);cursor:pointer;':'cursor:pointer;'}">
-      <div style="width:38px;height:38px;border-radius:50%;background:${wybrany?'var(--accent)':'rgba(255,255,255,0.08)'};display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:#fff;flex-shrink:0;">${escapeHtml(initials)}</div>
+function _kartaTreneraHtml(id, nazwa, opis, wybrany, avatar) {
+  const zdj = id === _BEZ_TRENERA ? '—' : window.trenerZdjecieHtml({ full_name: nazwa, avatar_url: avatar }, 38, 'transparent');
+  return `<div class="ob-coach-card ${wybrany?'selected':''}" id="chg-coach-${escapeHtml(id)}" data-coach="${escapeHtml(id)}" onclick="selectChangeCoach(this.dataset.coach, this)" style="${wybrany?'background:rgba(var(--accent-rgb),0.07);border-color:rgba(var(--accent-rgb),0.4);cursor:pointer;':'cursor:pointer;'}">
+      <div style="width:38px;height:38px;border-radius:50%;background:${wybrany?'var(--accent)':'rgba(255,255,255,0.08)'};display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:#fff;flex-shrink:0;overflow:hidden;">${zdj}</div>
       <div style="flex:1;">
         <div style="font-size:13px;font-weight:600;color:var(--fg);">${escapeHtml(nazwa)}</div>
         ${opis?`<div style="font-size:10px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">${escapeHtml(opis)}</div>`:''}
@@ -7492,10 +7484,7 @@ async function openChangeCoach() {
   const list = document.getElementById('change-coaches-list');
   list.innerHTML = '<div style="font-size:12px;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;">Ładuję...</div>';
 
-  const { data: coachTable } = await sb.from('coaches').select('id, full_name, specialization').order('full_name');
-  const coachList = (coachTable && coachTable.length > 0)
-    ? coachTable
-    : [{id: 'bd9cbbac-c98d-4ac7-8610-9daf754b2de5', full_name: 'Filip — BiegaMy Coaching', specialization: 'Bieganie długodystansowe'}];
+  const coachList = (await window.pobierzTrenerow()) || [];   /* blizna-609: z bazy (sb.js), bez zapasu z UUID */
 
   // Pobierz aktualnego trenera zawodnika
   const { data: ath } = await sb.from('athletes').select('coach_id').eq('id', _athleteId).maybeSingle();
@@ -7503,7 +7492,7 @@ async function openChangeCoach() {
   _changeCoachId = currentCoachId || _BEZ_TRENERA;
   _pokazProsbe('change-coach-prosba');
 
-  list.innerHTML = coachList.map(c => _kartaTreneraHtml(c.id, c.full_name, c.specialization, c.id === currentCoachId)).join('')
+  list.innerHTML = coachList.map(c => _kartaTreneraHtml(c.id, c.full_name, c.specialization, c.id === currentCoachId, c.avatar_url)).join('')
     + _kartaTreneraHtml(_BEZ_TRENERA, 'Bez trenera', 'Biegam sam — oczekująca prośba zostanie wycofana', !currentCoachId);
 }
 

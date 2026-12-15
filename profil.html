@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/profil.css">
+<link rel="stylesheet" href="css/profil-trener.css">
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -1309,11 +1310,34 @@ function renderDOB(ath) {
 }
 
 // ── TRENER ───────────────────────────────────────────────────────
-// Lista dostępnych trenerów (hardcoded — przy 3-cim trenerze dopisać tutaj + opcję w modalu)
-const COACHES = {
-  'bd9cbbac-c98d-4ac7-8610-9daf754b2de5': { name: 'Filip Jańczak', icon: 'serce-pelne' },
-  '33dfd590-603e-4957-99f1-c9a3ff9a7360': { name: 'Katarzyna Chojnacka', icon: 'serce' }
-};
+/* blizna-609: lista trenerów, ich imiona i zdjęcia pochodzą z bazy (lista_trenerow: coaches.full_name + avatar konta trenera), nie z kodu. Dawniej były tu na sztywno
+   UUID, imiona i NAZWY IKON; picker wstawiał nazwę ikony do tekstu („serce-pelne”). Teraz zdjęcie albo inicjały, nigdy nazwa ikony. */
+const COACHES = {};
+let _trenerzyObietnica = null, _trenerzyGotowi = false;
+function zaladujTrenerow() {
+  if (!_trenerzyObietnica) {
+    /* sb.js: funkcja lista_trenerow() (imię + avatar konta trenera); gdyby jej jeszcze nie było, druga próba z samej tabeli coaches bez zdjęcia */
+    _trenerzyObietnica = window.pobierzTrenerow().then(function (lista) {
+      if (!lista) { _trenerzyObietnica = null; return COACHES; }
+      lista.forEach(function (c) { COACHES[c.id] = { name: c.full_name, avatar: c.avatar_url }; });
+      _trenerzyGotowi = true;
+      return COACHES;
+    });
+  }
+  return _trenerzyObietnica;
+}
+function zdjecieTrenera(c, px) {
+  const src = c && c.avatar && window.safeUrlAttr ? safeUrlAttr(c.avatar) : '';
+  const rozm = 'width:' + px + 'px;height:' + px + 'px;';
+  if (src) return '<img class="pr-trener-zdj" src="' + escHtml(src) + '" alt="" loading="lazy" style="' + rozm + '">';
+  const ini = String((c && c.name) || '?').split(' ').map(function (x) { return x && x[0]; }).filter(Boolean).join('').toUpperCase().slice(0, 2);
+  return '<span class="pr-trener-zdj pr-trener-zdj--ini" aria-hidden="true" style="' + rozm + '">' + escHtml(ini) + '</span>';
+}
+function odswiezNaglowekTrenera() {
+  const tr = document.getElementById('pb-trener'), cv = document.getElementById('coach-value');
+  const n = _isOwnProfile && _profileData && _profileData.coach_id && cv ? String(cv.textContent || '').trim() : '';
+  if (tr) { tr.textContent = n ? 'Trener: ' + n : ''; tr.hidden = !n; }
+}
 
 function renderCoach(ath) {
   const sec = document.getElementById('coach-section');
@@ -1329,12 +1353,13 @@ function renderCoach(ath) {
     const c = COACHES[ath.coach_id];
     valEl.textContent = c.name;
     valEl.style.color = 'var(--st-tekst)';
-    iconEl.innerHTML = ikHtml(c.icon);
+    iconEl.innerHTML = zdjecieTrenera(c, 40);
   } else if (ath?.coach_id) {
-    // Coach_id istnieje, ale nieznany w hardcoded liście — fallback
-    valEl.textContent = 'Trener (nieznany)';
+    // Lista trenerów jeszcze się ładuje (albo coach_id spoza listy): do czasu odpowiedzi bazy samo „Trener”
+    valEl.textContent = _trenerzyGotowi ? 'Trener (nieznany)' : 'Trener';
     valEl.style.color = 'var(--st-tekst)';
     iconEl.innerHTML = ikHtml('bieg');
+    if (!_trenerzyGotowi) zaladujTrenerow().then(function () { if (_trenerzyGotowi) { renderCoach(ath); odswiezNaglowekTrenera(); } });
   } else {
     valEl.textContent = '+ Wybierz trenera';
     valEl.style.color = 'var(--st-akcent)';
@@ -1404,8 +1429,9 @@ function renderCity(ath) {
   }
 }
 
-function openCoachPicker() {
+async function openCoachPicker() {
   if (!_myId || !_isOwnProfile) return;
+  await zaladujTrenerow();
   const currentId = _profileData?.coach_id || null;
 
   // Buduj opcje
@@ -1417,8 +1443,8 @@ function openCoachPicker() {
     const bgColor = isCurrent ? 'rgba(var(--st-akcent-rgb),0.08)' : 'var(--st-karta)';
     const checkMark = isCurrent ? '<div style="font-size:18px;color:var(--st-akcent);flex-shrink:0;"><span class="ik ik-ok" aria-hidden="true"></span></div>' : '';
     optionsHtml +=
-      '<div onclick="selectCoach(\'' + uid + '\')" style="background:' + bgColor + ';border:1px solid ' + borderColor + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'' + borderColor + '\'">' +
-        '<div style="font-size:22px;flex-shrink:0;">' + c.icon + '</div>' +
+      '<div data-coach="' + escHtml(uid) + '" onclick="selectCoach(this.dataset.coach)" style="background:' + bgColor + ';border:1px solid ' + borderColor + ';border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.15s;" onmouseover="this.style.borderColor=\'var(--st-akcent)\'" onmouseout="this.style.borderColor=\'' + borderColor + '\'">' +
+        '<div style="flex-shrink:0;line-height:0;">' + zdjecieTrenera(c, 44) + '</div>' +
         '<div style="flex:1;min-width:0;">' +
           '<div style="font-size:14px;font-weight:600;color:var(--st-tekst);">' + escHtml(c.name) + '</div>' +
           '<div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-top:2px;">trener BiegaMy</div>' +
