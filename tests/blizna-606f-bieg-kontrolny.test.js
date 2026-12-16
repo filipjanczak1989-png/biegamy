@@ -61,10 +61,14 @@ test('tryb kontrolny: kiedy wchodzi, a kiedy nie', async (t) => {
     assert.strictEqual(T(we({ poziom: { objetoscTygodniowa: 30, bezWyniku: true, wyniki: [{ dystans_km: 10, czas_s: 3000 }] } })), null));
   await t.test('p10 podane wprost = nie', () =>
     assert.strictEqual(T(we({ poziom: { objetoscTygodniowa: 30, bezWyniku: true, p10sec: 300 } })), null));
-  await t.test('o trybie decyduje wynik-kotwica (najbliższy dystansowi celu), nie dowolny z listy', () => {
+  await t.test('606g: świeży wynik wygrywa ze starszym niż rok, także gdy stary jest bliżej dystansu celu', () => {
     const w = we({ poziom: { objetoscTygodniowa: 40, wyniki: [{ dystans_km: 10, czas_s: 3000, wiek: 'miesiac' }, { dystans_km: 42.195, czas_s: 14400, wiek: 'ponad' }] } });
     assert.strictEqual(T(w), null);
     w.dystans = 'marathon';
+    assert.strictEqual(T(w), null);
+  });
+  await t.test('606g: same wyniki starsze niż rok = tryb kontrolny, o trybie decyduje najbliższy dystansowi celu', () => {
+    const w = we({ dystans: 'marathon', poziom: { objetoscTygodniowa: 40, wyniki: [{ dystans_km: 10, czas_s: 3000, wiek: 'ponad' }, { dystans_km: 42.195, czas_s: 14400, wiek: 'ponad' }] } });
     assert.strictEqual(T(w), 'ponad');
   });
   await t.test('nieznany dystans = nic (ścianę zgłosi uloz)', () => assert.strictEqual(T(brak({ dystans: 'x' })), null));

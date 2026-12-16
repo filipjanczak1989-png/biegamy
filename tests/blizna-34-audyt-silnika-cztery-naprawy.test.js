@@ -65,7 +65,7 @@ describe('(2) założenie 20 km/tydz mówi, że jest założeniem', () => {
   test('ZA_MALA_BAZA: „Zakładam 20 km/tydz, bo nie mam Twoich treningów" — nie „biegasz teraz"', () => {
     const r = uloz({ dystans: 'marathon', dataStartu: iso(7 * 20 - 1), poziom: bezLogow });
     assert.equal(r.sciana.kod, 'ZA_MALA_BAZA');
-    assert.match(r.sciana.komunikat, /^Zakładam 20 km\/tydz, bo nie mam Twoich treningów — zaloguj kilka, a policzę dokładniej\./);
+    assert.match(r.sciana.komunikat, /^Zakładam 20 km\/tydz, bo nie mam Twoich treningów\. Zaloguj kilka, a policzę dokładniej\./);
     assert.doesNotMatch(r.sciana.komunikat, /biegasz teraz/);
     assert.equal(r.sciana.szczegoly.objetoscZalozona, true);
   });

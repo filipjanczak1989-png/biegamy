@@ -63,7 +63,8 @@ function ctxBieg() {
   const ctx = {
     window: { GeneratorPlanu: G }, _genDystans: null, _genRaceDate: null,
     document: { getElementById: (id) => el[id] || null, querySelectorAll: () => piguly },
-    _genCelEtykieta: () => { etykiet++; }, _genZaznaczTyg: () => {}, _genBlad: () => {}
+    _genCelEtykieta: () => { etykiet++; }, _genZaznaczTyg: () => {}, _genBlad: () => {},
+    _genScianyWczesne: () => {}, _genPoziomRysuj: () => {}   /* 606g: odświeżenie ścian wczesnych i bloku „Twój poziom”; zachowanie w blizna-606g */
   };
   ctx.window.window = ctx.window;
   vm.createContext(ctx);

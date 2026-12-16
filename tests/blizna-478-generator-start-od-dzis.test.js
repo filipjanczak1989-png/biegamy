@@ -145,7 +145,7 @@ test('(6) przycisk zawsze widoczny: pasek przyklejony do dołu okna w formularzu
   assert.match(formularz, /<div class="gen-pasek">\n\s*<button onclick="closeGenModal\(\)"[^>]*>Anuluj<\/button>\n\s*<button id="gen-submit" onclick="genUlozPlan\(\)"/);
   const wynik = wytnij("window._genWynik = w;          // trzymamy do zapisu", "form.style.display = 'none'; box.style.display = 'block';");
   assert.match(wynik, /\+ '<div class="gen-pasek">'\n\s*\+\s+'<button onclick="_genWrocDoFormularza\(\)"[^\n]*\n\s*\+\s+'<button id="gen-zapisz" onclick="genZapiszPlan\(\)"/);
-  assert.ok(wynik.indexOf('_genPodsumowanieHtml(w)') > 0 && wynik.indexOf('_genPodsumowanieHtml(w)') < wynik.indexOf('esc(p.ai_summary)') && wynik.indexOf('esc(p.ai_summary)') < wynik.indexOf('<details class="gen-caly">'), 'kolejność: liczby, zdanie, tempa, zwinięty plan');
+  assert.ok(wynik.indexOf('_genPodsumowanieHtml(w)') > 0 && wynik.indexOf('_genPodsumowanieHtml(w)') < wynik.indexOf('p.ai_summary') && wynik.indexOf('p.ai_summary') < wynik.indexOf('<details class="gen-caly">'), 'kolejność: liczby, zdanie, tempa, zwinięty plan');
   assert.match(wynik, /<details class="gen-caly"><summary>Zobacz cały plan <span class="ik ik-prawo" aria-hidden="true"><\/span><\/summary><div class="gen-caly-srodek">'\n\s*\+\s+_genTydzienZeroHtml\(w\)\n\s*\+\s+\(window\.PLANVIEW \? window\.PLANVIEW\.render\(p, w\.treningi,/);
   assert.doesNotMatch(wynik, /<details class="gen-caly" open/, 'plan dzień po dniu domyślnie zwinięty');
   assert.doesNotMatch(wynik, />JEDNOSTEK<|>KM ŁĄCZNIE<|>TYGODNI</, 'stare trzy liczby wersalikami zastąpione');

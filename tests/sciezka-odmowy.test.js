@@ -88,7 +88,7 @@ test('GDY NAPRAWDĘ NIC NIE PRZECHODZI — baza 8, cel maraton', async (t) => {
   });
 
   await t.test('⚠️ mówi, ILE BRAKUJE do pierwszego planu, nie ile do celu', () => {
-    assert.match(s.komunikat, /Do pierwszego planu — na 5 km — brakuje Ci 2 km tygodniowo/);
+    assert.match(s.komunikat, /Do pierwszego planu, na 5 km, brakuje Ci 2 km tygodniowo/);
   });
 
   await t.test('…i nie obiecuje terminu co do tygodnia', () => {

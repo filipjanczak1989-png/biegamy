@@ -45,67 +45,66 @@ test('brak wyniku z objętością > 0 daje BRAK_POZIOMU (otwarcie kroku 4), nie 
   assert.strictEqual(r.sciana.kod, 'BRAK_POZIOMU');
 });
 
-test('ekran „przebiegnij na czas" jest tylko za linkiem „Nie mam wyniku", bez dystansu celu', () => {
+/* ── 606g: krok 4 stał się częścią bloku „Twój poziom”. Poniższe testy pilnują tych samych obietnic co w 606d, w nowym miejscu;
+   zachowanie bloku (co widać, kiedy) sprawdza blizna-606g na prawdziwych funkcjach. ── */
+test('606g: ekranu „przebiegnij na czas" już nie ma; „Nie mam wyniku" to wybór w bloku, który daje plan', () => {
   assert.ok(!/_genPokazZadanie/.test(HTML), 'stara funkcja zadania nie istnieje');
   assert.ok(!/Przebiegnij najpierw dziesiątkę/.test(HTML));
-  const i = HTML.indexOf('function _genNieMamWyniku()');
-  assert.ok(i > 0);
-  const blok = HTML.slice(i, HTML.indexOf('window._genNieMamWyniku =', i));
-  assert.ok(blok.indexOf('Przebiegnij na czas 5 km albo 10 km, równym, mocnym tempem, wpisz wynik i ułożymy plan.') > -1);
-  assert.ok(!/_genDystans\b[^;]*(etykieta|km)/.test(blok.replace(/dystans: _genDystans \|\| null/, '')), 'tekst nie zależy od dystansu celu (maraton)');
-  assert.ok(/Wróć/.test(blok) && /_genWrocDoFormularza\(\)/.test(blok));
-  assert.ok(/id="gen-fb-brak" onclick="_genNieMamWyniku\(\)"/.test(HTML) && />Nie mam wyniku</.test(HTML));
+  assert.ok(!/function _genNieMamWyniku\(/.test(HTML), 'osobny ekran-odmowa usunięty');
+  assert.ok(!/wpisz wynik i ułożymy plan\./.test(HTML), 'zdanie odsyłające po wynik usunięte');
+  assert.ok(/id="gen-fb-brak" class="type-pill" onclick="genBezWyniku\(true\)"[^>]*>Nie mam wyniku</.test(HTML));
+  const f = funkcja('genUlozPlan');
+  assert.ok(/\} else if \(!maZLogow\) \{[\s\S]{0,260}poziom\.bezWyniku = true;/.test(f), 'wybór idzie do silnika jako poziom.bezWyniku');
 });
 
-test('telemetria: nie_mam_wyniku w szczegoly, zgodnie z constraintem (odmowa + kod)', () => {
-  const i = HTML.indexOf('function _genNieMamWyniku()');
-  const blok = HTML.slice(i, HTML.indexOf('const box =', i));
-  assert.ok(/from\('generator_proby'\)\.insert/.test(blok));
-  assert.ok(/wynik: 'odmowa', kod_odmowy: 'BRAK_POZIOMU'/.test(blok));
-  assert.ok(/sciezka: 'nie_mam_wyniku'/.test(blok));
-  assert.ok(/catch \(e\) \{\}/.test(blok), 'fire and forget');
+test('606g telemetria: brak wyniku to plan z kotwica_zrodlo = brak, nie osobna odmowa', () => {
+  assert.ok(!/sciezka: 'nie_mam_wyniku'/.test(HTML));
+  const f = funkcja('genUlozPlan');
+  assert.ok(/let kotwicaZrodlo = maZLogow \? 'logi' : 'brak';/.test(f) && /kotwicaZrodlo = 'podany';/.test(f) && /poziom\._kotwicaZrodlo = kotwicaZrodlo;/.test(f));
+  assert.ok(/if \(poziom && poziom\._kotwicaZrodlo\) d\.kotwica_zrodlo = poziom\._kotwicaZrodlo;/.test(HTML));
   assert.ok(/kod_spojny[\s\S]*?wynik = 'odmowa' and kod_odmowy is not null/.test(
     fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20260818_generator_proby.sql'), 'utf8')));
 });
 
-test('link „Nie mam wyniku" widoczny tylko przy braku danych, chowany resetem (nie w trybie Popraw kotwicę)', () => {
+test('„Nie mam wyniku" widoczne tylko przy braku wyniku w biegach, chowane resetem (nie w trybie Popraw kotwicę)', () => {
   assert.ok(/id="gen-fb-brak"[^>]*display:none/.test(HTML));
-  const f = funkcja('genUlozPlan');
-  assert.ok(/getElementById\('gen-fb-brak'\);[^;]*fbBrak2\.style\.display = 'block'/.test(f));
+  assert.ok(/brakLink: pola && !ma, zostawLink: pola && ma,/.test(HTML), 'z wynikiem w biegach zamiast „Nie mam wyniku” jest „Zostaw wynik z moich biegów”');
   const i = HTML.indexOf('function _genFbReset()');
-  assert.ok(/gen-fb-brak'\); if \(fbBrak\) fbBrak\.style\.display = 'none'/.test(HTML.slice(i, HTML.indexOf('\n}\n', i))));
+  assert.ok(/_genBezWyniku = false;/.test(HTML.slice(i, HTML.indexOf('\n}\n', i))));
   const p = HTML.indexOf('function genPoprawKotwice()');
   assert.ok(!/gen-fb-brak/.test(HTML.slice(p, HTML.indexOf('window.genPoprawKotwice', p))));
 });
 
-test('brak dystansu lub czasu w kroku 4 = zwykły komunikat pola (oba tryby)', () => {
+test('brak dystansu lub czasu wyniku = zwykły komunikat pola (oba tryby)', () => {
   const f = funkcja('genUlozPlan');
   const i = f.indexOf('if (!_genFbDystans || !czasS) {');
   assert.ok(i > 0);
-  const blok = f.slice(i, f.indexOf('if (!(km > 0))', i));
+  const blok = f.slice(i, f.indexOf('if (!_genFbWiek)', i));
   assert.ok(/_genFbBlad\(/.test(blok), 'komunikat w polu');
   assert.ok(/Wybierz dystans, na którym zrobiłeś ten wynik/.test(blok));
   assert.ok(/Podaj czas z tego dystansu/.test(blok));
-  assert.ok(!/_genFbTrybPoprawka/.test(blok), 'jeden komunikat, bez rozgałęzienia na tryb');
+  assert.ok(!/_genFbTrybPoprawka/.test(blok), 'bez rozgałęzienia na tryb');
   assert.ok(/return;/.test(blok));
 });
 
-test('otwarcie kroku 4 podstawia dystans celu i zaznacza jego pigułkę', () => {
-  const f = funkcja('genUlozPlan');
-  const i = f.indexOf("if (!_genFbDystans && _genDystans && window.GeneratorPlanu.DYSTANSE[_genDystans])");
+test('pokazanie pytań o wynik podstawia dystans celu i zaznacza jego pigułkę', () => {
+  const p0 = HTML.indexOf('function _genPoziomRysuj(');
+  assert.ok(p0 > 0);
+  const f = HTML.slice(p0, HTML.indexOf('\n}\n', p0));
+  const i = f.indexOf("if (w.pola && !_genFbDystans && _genDystans && window.GeneratorPlanu.DYSTANSE[_genDystans])");
   assert.ok(i > 0, 'domyślny dystans wyniku');
-  const blok = f.slice(i, i + 500);
+  const blok = f.slice(i, i + 400);
   assert.ok(/_genFbDystans = _genDystans;/.test(blok));
   assert.ok(/#gen-fb-dystans \.type-pill/.test(blok) && /toggle\('on'/.test(blok));
-  const otwarcie = f.indexOf("fb2.style.display = 'block'");
-  assert.ok(i < otwarcie, 'podstawienie przed pokazaniem kroku');
 });
 
 test('kliknięta pigułka działa jak dotąd, a reset zeruje zmienną razem z pigułkami', () => {
   assert.ok(/function genSelFbDystans\(btn, klucz\) \{\s*_genFbDystans = klucz;/.test(HTML));
-  const i = HTML.indexOf('function _genFbReset()');
+  const i = HTML.indexOf('function _genFbWyczyscWynik()');
   const blok = HTML.slice(i, HTML.indexOf('\n}\n', i));
-  assert.ok(/fb\.querySelectorAll\('\.type-pill'\)\.forEach\(b => b\.classList\.remove\('on'\)\);\s*_genFbDystans = null;/.test(blok));
+  assert.ok(/'#gen-fb-dystans \.type-pill, #gen-fb-wiek \.type-pill'\)\.forEach\(b => b\.classList\.remove\('on'\)\);\s*_genFbDystans = null;/.test(blok));
+  const r = HTML.indexOf('function _genFbReset()');
+  assert.ok(/_genFbWyczyscWynik\(\);/.test(HTML.slice(r, HTML.indexOf('\n}\n', r))), 'reset formularza czyści też wynik');
 });
 
 test('klucze pigułek kroku 4 = klucze dystansów celu = klucze silnika', () => {

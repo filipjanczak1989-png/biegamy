@@ -374,7 +374,7 @@ test('EKRAN — skrypty strony i sb.js się parsują', () => {
 });
 
 test('EKRAN — pole objętości: jedno pytanie z podpowiedzią „0, jeśli dopiero zaczynasz”', () => {
-  const blok = wytnij('<div id="gen-objetosc"', '<div id="gen-fallback"');
+  const blok = wytnij('<div id="gen-objetosc"', '<div id="gen-minuty"');   /* 606g: pytanie o objętość stoi w bloku „Twój poziom” */
   assert.match(blok, /placeholder="0, jeśli dopiero zaczynasz"/);
   assert.match(blok, /<label for="gen-ob-km"[^>]*>Ile km tygodniowo biegasz\?/);
   assert.match(blok, /data-km="0"[^>]*>0, dopiero zaczynam</);
@@ -393,10 +393,11 @@ test('EKRAN — genUlozPlan: pyta o objętość PRZED silnikiem, woła wariant, 
   assert.ok(f.indexOf("'BRAK_OBJETOSCI'") < f.indexOf('_genZalogujProbe(wynik, poziom, data);'), 'pytanie o objętość nie wchodzi do telemetrii jako odmowa');
 });
 
-test('EKRAN — _genFbReset czyści pole objętości, krok 4 dostaje podaną liczbę zamiast drugiego pytania', () => {
+test('EKRAN — _genFbReset czyści pole objętości; od 606g jest JEDNO pole objętości, więc nie ma czego przepisywać między pytaniami', () => {
   assert.match(wytnij('function _genFbReset() {', 'function genPoprawKotwice'), /if \(ob\) \{ ob\.style\.display = 'none'; const obp = document\.getElementById\('gen-ob-km'\); if \(obp\) obp\.value = '';/);
   const f = wytnij('async function genUlozPlan() {', 'window.genUlozPlan = genUlozPlan;');
-  assert.match(f, /fbKm\.value = String\(Math\.round\(obPodana\)\)/);
+  assert.doesNotMatch(STRONA, /id="gen-fb-km"/, 'drugie pole objętości usunięte');
+  assert.match(f, /const n = _genBazaKm\(null, obPole \? obPole\.value : ''\);/);
 });
 
 test('EKRAN — telemetria: wariant to wynik=plan z kod_odmowy NULL i opisem w szczegoly', () => {
@@ -512,7 +513,7 @@ test('STOPIEŃ STARTOWY — opanowane stopnie odpadają z początku drabiny, lic
 });
 
 test('EKRAN — pytanie o ciągły bieg: pigułki, bramka przed silnikiem, telemetria ze stopniem', () => {
-  const blok = wytnij('<div id="gen-minuty"', '<div id="gen-fallback"');
+  const blok = wytnij('<div id="gen-minuty"', '<div id="gen-zrodlo-temp"');   /* 606g: w bloku „Twój poziom” */
   assert.match(blok, />Ile minut biegniesz bez zatrzymania\?</);
   assert.deepStrictEqual([...blok.matchAll(/data-min="(\d+)"[^>]*>([^<]+)</g)].map(m => m[2]), ['0', 'do 5', '5–10', '10–20', '20+']);
   const f = wytnij('async function genUlozPlan() {', 'window.genUlozPlan = genUlozPlan;');

@@ -167,7 +167,7 @@
     if (sek > gora) {
       return { kod: 'CZAS_POZA_SKALA',
         komunikat: d.etykieta + ' w ' + fmtCzas(sek) + ' to ' + fmtTempo(sek / d.km) +
-                   '/km — wolniej niż marsz. Sprawdź, czy dobrze wpisałeś czas.',
+                   '/km, wolniej niż marsz. Sprawdź, czy dobrze wpisałeś czas.',
         szczegoly: { podany_s: sek, prog_s: gora, dystans: dystansKey,
                      tryb: tryb || 'cel', kierunek: 'za_wolno' } };
     }
@@ -549,7 +549,7 @@
        NIE robimy: przepisywanie ostrzeżenia pod planem, który ktoś przeczytał
        i zaakceptował, to zmiana warunków po fakcie. Ten człowiek zobaczy nową
        treść, gdy ułoży plan od nowa. */
-    'Plan nie zmienia się sam — ale odezwie się, gdy po przerwie albo po ' +
+    'Plan nie zmienia się sam, ale odezwie się, gdy po przerwie albo po ' +
     'słabszych tygodniach zakłada za dużo, i wtedy ułożysz go od nowa. ' +
     'Nie widzi za to snu ani życia. Słuchaj ciała bardziej niż planu.';
 
@@ -677,10 +677,14 @@
     return naj;
   }
   /* Jedno miejsce, które z `poziom` wybiera wynik-kotwicę: lista `wyniki` ma pierwszeństwo, pojedynczy `wynik` zostaje dla starych wywołań. */
-  function kotwicaZPoziomu(poziom, celKm) {
+  /* 606g (decyzja Filipa 15.12.2026): wynik świeży (do roku) ZAWSZE wygrywa ze starszym niż rok, niezależnie od dystansu. Wśród świeżych wybiera
+     najbliższy dystansowi celu, jak dotąd; starszy niż rok decyduje tylko wtedy, gdy świeżego nie ma. Wynik bez wieku i bez daty liczy się jak świeży. */
+  function kotwicaZPoziomu(poziom, celKm, today) {
     var p = poziom || {};
     var kandydaci = (p.wyniki && p.wyniki.length) ? p.wyniki : (p.wynik ? [p.wynik] : []);
-    return kandydaci.length ? najblizszyWynik(kandydaci, celKm) : null;
+    if (!kandydaci.length) return null;
+    var swieze = kandydaci.filter(function (w) { return wiekWyniku(w, today) !== 'ponad'; });
+    return najblizszyWynik(swieze, celKm) || najblizszyWynik(kandydaci, celKm);
   }
 
   /* ── 606f: BIEG KONTROLNY (decyzje Filipa 15.12.2026) ──────────────────────
@@ -700,7 +704,7 @@
   function trybKontrolny(we) {
     var poz = (we && we.poziom) || {}, d = we && DYSTANSE[we.dystans];
     if (!d || poz.p10sec != null) return null;
-    var kot = kotwicaZPoziomu(poz, d.km);
+    var kot = kotwicaZPoziomu(poz, d.km, we.today);
     if (kot) return wiekWyniku(kot, we.today) === 'ponad' ? 'ponad' : null;
     return poz.bezWyniku === true ? 'brak' : null;
   }
@@ -1055,7 +1059,7 @@
     /* Kotwicą jest PB NAJBLIŻSZE CELOWI, nie zawsze piątka i nie zawsze pierwsze
        z brzegu. `poziom.wyniki` (tablica) ma pierwszeństwo; `poziom.wynik`
        (pojedynczy) zostaje dla zgodności ze starymi wywołaniami. */
-    var kotwica = kotwicaZPoziomu(poziom, d.km);
+    var kotwica = kotwicaZPoziomu(poziom, d.km, we.today);
     /* ⚠️ KOTWICA MUSI WYJŚĆ NA ZEWNĄTRZ, BO PODSUMOWANIE O NIEJ MÓWI.
        Do 2.09.2026 zostawała tutaj, a zdanie w `podsumowanie()` odgadywało
        źródło z `we.poziom.wynik` — pola, którego główna ścieżka klienta NIE
@@ -1083,7 +1087,7 @@
     if (!(p10 > 0)) {
       if (we._kontrolny !== 'brak') {
         return odmowa('BRAK_POZIOMU',
-          'Nie mam z czego policzyć Twoich temp. Podaj jeden wynik z zawodów albo z treningu — dystans i czas.',
+          'Nie mam z czego policzyć Twoich temp. Podaj jeden wynik z zawodów albo z treningu: dystans i czas.',
           {});
       }
       kontrolny = 'brak'; bezTemp = true; p10 = null;
@@ -1188,7 +1192,7 @@
              („1:30:00 wymaga 26%…") i wychodziły trzy czasy w czterech zdaniach
              — złapał to test liczący czasy w komunikacie. */
           tyle += ' To wymaga ' + Math.round(poprawa * 100) +
-                  '% poprawy — realnie ' + lataOpis + ' konsekwentnej pracy, bo postęp ' +
+                  '% poprawy, realnie ' + lataOpis + ' konsekwentnej pracy, bo postęp ' +
                   'nie przyspiesza liniowo z czasem.';
         } else {
           var potrzebaTyg = Math.ceil(poprawa / POPRAWA_NA_TYDZIEN);
@@ -1237,10 +1241,10 @@
          jest opcjonalne, więc zawsze można je zostawić puste. */
       if (!kontrolny && tempoStrefy(p10, 'I') > TEMPO_MARSZU) {
         return odmowa('CEL_WOLNIEJSZY_NIZ_MARSZ',
-          fmtCzas(we.celCzasowy) + ' na ' + d.etykieta.toLowerCase() + ' daje tempa wolniejsze niż marsz — ' +
+          fmtCzas(we.celCzasowy) + ' na ' + d.etykieta.toLowerCase() + ' daje tempa wolniejsze niż marsz: ' +
           'nawet najszybsza jednostka wychodzi ' + fmtTempo(tempoStrefy(p10, 'I')) + '/km przy tempie marszu ' +
           fmtTempo(TEMPO_MARSZU) + '/km. Tego nie da się przebiec, bo to nie jest bieganie. ' +
-          'Podaj czas, który zamierzasz przebiec, albo zostaw cel pusty — policzę tempa z Twoich treningów.',
+          'Podaj czas, który zamierzasz przebiec, albo zostaw cel pusty, wtedy policzę tempa z Twojej formy.',
           { cel_s: we.celCzasowy, tempoI_s: Math.round(tempoStrefy(p10, 'I')),
             tempoMarszu_s: TEMPO_MARSZU, dystans: we.dystans });
       }
@@ -1261,7 +1265,7 @@
        cytuje `obecna`: gdy zmierzona — fakt; gdy założona — założenie
        i droga do faktu. */
     var oBazie = zalozonaObjetosc
-      ? 'Zakładam ' + OBJETOSC_DOMYSLNA + ' km/tydz, bo nie mam Twoich treningów — zaloguj kilka, a policzę dokładniej. Przy ' +
+      ? 'Zakładam ' + OBJETOSC_DOMYSLNA + ' km/tydz, bo nie mam Twoich treningów. Zaloguj kilka, a policzę dokładniej. Przy ' +
         OBJETOSC_DOMYSLNA + ' km/tydz '
       : null;
 
@@ -1297,7 +1301,7 @@
     if (budowa < MIN_TYG_BUDOWY && !we._trening) {
       return odmowa('ZA_MALO_TYGODNI',
         'Do startu zostało ' + tygodnie + ' ' + (tygodnie === 1 ? 'tydzień' : 'tyg.') + ', z czego ' + taperTyg +
-        ' na wyciszenie przed zawodami — zostają ' + budowa + ' na budowanie. Potrzebuję co najmniej ' +
+        ' na wyciszenie przed zawodami, zostają ' + budowa + ' na budowanie. Potrzebuję co najmniej ' +
         MIN_TYG_BUDOWY + ', czyli w sumie ' + (MIN_TYG_BUDOWY + taperTyg) + ' tyg. ' +
         wyjscie(d, najdluzszyMieszczacySie(tygodnie, idxStart), tygodnie),
         { tygodnieDostepne: tygodnie, tygodnieWymagane: MIN_TYG_BUDOWY + taperTyg,
@@ -1405,7 +1409,7 @@
       var kiedyCel = mgliscieTygodnie(doCelu + d.minTygodni, idxToday);
       var sciezka = blizej
         ? ' Najbliżej masz ' + DYSTANSE[blizej].etykieta.toLowerCase() +
-          ' — plan na ten dystans powstanie od razu. ' + d.etykieta +
+          ': plan na ten dystans powstanie od razu. ' + d.etykieta +
           ' realnie ' + kiedyCel + '.'
         : (function () {
             /* Nic nie przechodzi DZIŚ — więc mówimy, ile brakuje do pierwszego
@@ -1414,7 +1418,7 @@
             var prog = bazaDlaDystansu(we, '5k');
             if (!(prog > obecna)) return ' ' + d.etykieta + ' realnie ' + kiedyCel + '.';
             var brak = Math.round((prog - obecna) * 10) / 10;
-            return ' Do pierwszego planu — na 5 km — brakuje Ci ' + brak +
+            return ' Do pierwszego planu, na 5 km, brakuje Ci ' + brak +
                    ' km tygodniowo, czyli ' + mgliscieTygodnie(tygodniDoBazy(obecna, prog), idxToday) +
                    ' spokojnego biegania. ' + d.etykieta + ' realnie ' + kiedyCel + '.';
           })();
@@ -1473,7 +1477,7 @@
         }
         var drogaWyjscia = lzejszy
           ? ' Przy Twojej objętości w tym czasie mieści się ' + DYSTANSE[lzejszy].etykieta.toLowerCase() +
-            ' — albo ten sam dystans przy ' + tygPotrzebne + ' tyg. przygotowania.'
+            ', albo ten sam dystans przy ' + tygPotrzebne + ' tyg. przygotowania.'
           : ' Na ten dystans potrzeba ok. ' + tygPotrzebne + ' tyg. przygotowania zamiast ' + tygodnie +
             '. Krótszy dystans też nie zmieści się w Twojej dzisiejszej objętości.';
         /* ⚠️ OBIE LICZBY MUSZĄ SIĘ RÓŻNIĆ, INACZEJ ZDANIE JEST BZDURĄ.
@@ -1497,7 +1501,7 @@
            (półmaraton, bazy 21 i 38, 10 tygodni). Człowiek stoi wtedy DOKŁADNIE
            na granicy i tak mu to mówimy — ta sama zasada co „brakuje 20 s". */
         var zdanieProc = proc
-          ? 'W ' + tygodnie + ' tyg. znaczyłoby to +' + proc[0] + '% tygodniowo — powyżej bezpiecznych ' +
+          ? 'W ' + tygodnie + ' tyg. znaczyłoby to +' + proc[0] + '% tygodniowo, powyżej bezpiecznych ' +
             proc[1] + '% przy Twojej objętości.'
           : 'W ' + tygodnie + ' tyg. znaczyłoby to ' + (Math.round(przyrost * 1000) / 10) +
             '% tygodniowo, czyli dokładnie na granicy bezpiecznego przyrostu przy Twojej objętości.';
@@ -1505,7 +1509,7 @@
           (zalozonaObjetosc ? oBazie.replace(/ Przy \d+ km\/tydz $/, ' ') + 'A ' : 'Biegasz ' + Math.round(obecna) + ' km/tydz, a ') +
           d.etykieta.toLowerCase() + ' wymaga dojścia do ok. ' + Math.round(peak) +
           ' km/tydz. ' + zdanieProc + drogaWyjscia + ' ' +
-          'Jeśli data jest nie do ruszenia, napisz do Filipa albo Kasi — człowiek ułoży to, czego automat nie potrafi.',
+          'Jeśli data jest nie do ruszenia, napisz do Filipa albo Kasi: człowiek ułoży to, czego automat nie potrafi.',
           { obecna_km: Math.round(obecna), peak_km: Math.round(peak), tygodnie: tygodnie,
             przyrostProc: Math.round(przyrost * 1000) / 10, limitProc: Math.round(limitPrzyrostu * 1000) / 10,
             tygodniePotrzebne: tygPotrzebne, osiagalnySzczyt_km: Math.round(osiagalnySzczyt),
@@ -1755,21 +1759,21 @@
   function ostatnieDniPorada(tygodnie) {
     if (tygodnie > 3) return '';
     return ' Na te ostatnie dni i tak wiadomo, co robić: ostatni bieg przed startem to ' +
-      ROZRUSZANIE_KM + ' km spokojnie + 4 × 100 m przebieżki, trzy dni przed — ' + AKCENTY_KM +
+      ROZRUSZANIE_KM + ' km spokojnie + 4 × 100 m przebieżki, trzy dni przed: ' + AKCENTY_KM +
       ' km z 3 × 1 min w tempie startowym, dzień przed wolne. Nic więcej już nie zdążysz zbudować, ' +
       'a każdy dodatkowy trening tylko zabierze świeżość.';
   }
 
   function wyjscie(d, zamiast, tygodnie) {
-    var samStart = 'Sam start i tak możesz przebiec — jako bieg do ukończenia, nie na wynik.';
-    var trener = 'Jeśli data jest nie do ruszenia, napisz do Filipa albo Kasi — człowiek ułoży to, czego automat nie potrafi.';
+    var samStart = 'Sam start i tak możesz przebiec jako bieg do ukończenia, nie na wynik.';
+    var trener = 'Jeśli data jest nie do ruszenia, napisz do Filipa albo Kasi: człowiek ułoży to, czego automat nie potrafi.';
     if (zamiast) {
       /* Dopełniacz, nie mianownik: „przygotować do półmaratonU", nie „do półmaraton".
          Etykiety 5/10 km są nieodmienne, więc mapa obejmuje tylko dwie pozycje. */
       var wDopelniaczu = { half: 'półmaratonu', marathon: 'maratonu' };
       return 'W tym czasie da się natomiast przygotować do ' +
              (wDopelniaczu[zamiast] || DYSTANSE[zamiast].etykieta.toLowerCase()) +
-             ' — ułóż plan na ten dystans i trzymaj się go. ' + samStart + ' ' + trener;
+             ': ułóż plan na ten dystans i trzymaj się go. ' + samStart + ' ' + trener;
     }
     return 'Na żaden dystans nie starczy już czasu na przygotowanie.' + ostatnieDniPorada(tygodnie) +
            ' ' + samStart + ' ' + trener;
@@ -2227,9 +2231,9 @@
   }
 
   var OPISY = {
-    'Bieg spokojny': 'Konwersacyjnie. Jeśli nie dasz rady mówić pełnym zdaniem — za szybko.',
+    'Bieg spokojny': 'Konwersacyjnie. Jeśli nie dasz rady mówić pełnym zdaniem, jest za szybko.',
     'Wybieganie':    'Najdłuższa jednostka tygodnia. Równo, bez przyspieszania na końcu.',
-    'Regeneracja':   'Bardzo wolno, świadomie. To nie jest trening — to sprzątanie po treningu.',
+    'Regeneracja':   'Bardzo wolno, świadomie. To nie jest trening, to sprzątanie po treningu.',
     'Tempo':         'Ciągły bieg w tempie progowym po rozgrzewce. Ciężko, ale kontrolowanie.',
     'Interwały':     'Odcinki w tempie zbliżonym do dziesiątki, przerwy w truchcie.',
     'Odpoczynek':    'Wolne. Odpoczynek jest częścią planu, nie przerwą w nim.'
@@ -2338,14 +2342,14 @@
     if (!poziom) return null;
     var bo = 'bo zgłosiłeś ' + (opis || 'ból') + '.';
     if (poziom === 1) {
-      return 'Bez akcentów, ' + bo + ' Objętość bez zmian. Gdy ból minie, ułóż plan od nowa — wrócą.';
+      return 'Bez akcentów, ' + bo + ' Objętość bez zmian. Gdy ból minie, ułóż plan od nowa, wtedy wrócą.';
     }
     if (poziom === 2) {
       return 'Plan jest lżejszy i bez akcentów, ' + bo +
-        ' CAŁY jest policzony z bólem — nie podniesie się sam, gdy przestanie boleć. Ułóż go wtedy od nowa.';
+        ' CAŁY jest policzony z bólem i nie podniesie się sam, gdy przestanie boleć. Ułóż go wtedy od nowa.';
     }
     return 'W pierwszym tygodniu nie ma biegania, ' + bo
-         + ' Dalej plan jest lżejszy — CAŁY, do dnia startu. Nie podniesie się sam,'
+         + ' Dalej plan jest lżejszy: CAŁY, do dnia startu. Nie podniesie się sam,'
          + ' gdy przestanie boleć; ułóż go wtedy od nowa.';
   }
 
@@ -2419,7 +2423,7 @@
              patrz zaległość „brak typu zawody". */
           var nazwaBiegu = (wejscie.nazwaBiegu && String(wejscie.nazwaBiegu).trim()) || k.d.etykieta;
           treningi.push(trening(idx, dow, t, 'Bieg spokojny', null, null, nazwaBiegu,
-            MARKER_STARTU + nazwaBiegu + ' — ' + (Math.round(k.d.km * 10) / 10) + ' km'));
+            MARKER_STARTU + nazwaBiegu + ', ' + (Math.round(k.d.km * 10) / 10) + ' km'));
           continue;
         }
         /* 606f: dzień, który układ tygodnia oddał (za mało kilometrów na tyle dni), jest zwykłym dniem wolnym. Do 606f dostawał 0 km i tempo „NaN:NaN/km”. */
@@ -2505,13 +2509,13 @@
       var doBazyW = tygodniDoBazy(k.obecna, bazaDlaDlugiego);
       var sciezkaWybiegania = (blizejW
           ? 'Najbliżej masz ' + DYSTANSE[blizejW].etykieta.toLowerCase() +
-            ' — plan na ten dystans powstanie od razu. ' : '') +
+            ': plan na ten dystans powstanie od razu. ' : '') +
         'Wybieganie rośnie razem z objętością: przy ~' + bazaDlaDlugiego +
         ' km/tydz zmieści się samo, czyli ' +
         mgliscieTygodnie(doBazyW, dzienIdx(wejscie.today)) + ' budowania.';
       return odmowa('ZA_KROTKIE_WYBIEGANIE',
         (k.zalozonaObjetosc
-          ? 'Zakładam ' + OBJETOSC_DOMYSLNA + ' km/tydz, bo nie mam Twoich treningów — zaloguj kilka, a policzę dokładniej. '
+          ? 'Zakładam ' + OBJETOSC_DOMYSLNA + ' km/tydz, bo nie mam Twoich treningów. Zaloguj kilka, a policzę dokładniej. '
           : '') +
         'Najdłuższe wybieganie w takim planie to ' + (Math.round(najdluzsze * 10) / 10) + ' km, a przed startem na ' +
         k.d.etykieta.toLowerCase() + ' trzeba dobiec co najmniej ' + (Math.round(progDlugiego * 10) / 10) + ' km (' +
@@ -2583,7 +2587,7 @@
       input_target_volume_km: Math.round(szczytTyg),
       total_workouts: treningi.filter(function (w) { return w.workout_type !== 'Odpoczynek'; }).length,
       total_distance_km: Math.round(sumaKm * 10) / 10,
-      ai_summary: podsumowanie(k, dni, szczytTyg, prognoza, wejscie),
+      ai_summary: podsumowanie(k, dni, liczbyObjetosci(k, faktyczne), prognoza, wejscie),
       ai_warnings: ostrzezenieBolem,
       generated_by_model: null
     };
@@ -2613,12 +2617,12 @@
         sciezkaDystans: bliskoTeraz,
         komunikat:
           'Do startu jest ' + doStartu + ' tyg., a najdłuższy plan, jaki układam, to ' + MAX_TYGODNI +
-          ' — dłuższy powtarzałby ten sam cykl w kółko, zamiast cokolwiek dokładać. ' +
+          ': dłuższy powtarzałby ten sam cykl w kółko, zamiast cokolwiek dokładać. ' +
           'Ten kończy się w dniu zawodów, więc rusza ' + fmtDataPl(k.idxPn) + kiedy + '. ' +
           (k.zalozonaObjetosc
-            ? 'Plan jest policzony z ZAŁOŻONYCH ' + Math.round(k.obecna) + ' km/tydz, bo nie mam Twoich treningów — ' +
-              'zaloguj kilka i ułóż go jeszcze raz, a policzę z prawdziwej objętości.'
-            : 'Do tego czasu masz jedno zadanie: nie stracić tego, co już biegasz — plan jest policzony ' +
+            ? 'Plan jest policzony z ZAŁOŻONYCH ' + Math.round(k.obecna) + ' km/tydz, bo nie mam Twoich treningów. ' +
+              'Zaloguj kilka i ułóż go jeszcze raz, a policzę z prawdziwej objętości.'
+            : 'Do tego czasu masz jedno zadanie: nie stracić tego, co już biegasz. Plan jest policzony ' +
               'z dzisiejszych ' + Math.round(k.obecna) + ' km/tydz i tyle zakłada w dniu, w którym ruszy.') +
           (bliskoTeraz
             ? ' Jeśli masz po drodze bliższy bieg, ułóż plan na ' +
@@ -2672,11 +2676,12 @@
         tygodnie: k.tygodnie,
         objetosciTygodni: objetosci,          // planowane — nadają kształt
         objetosciFaktyczne: faktyczne,        // zadane w planie, po sufitach jednostek
+        objetosc: liczbyObjetosci(k, faktyczne),   /* 606g: { baza, start, szczyt } w km, jedno źródło dla kafelka i zdania */
         taperTygodni: k.taperTyg,
         najdluzsze_km: Math.round(najdluzsze * 10) / 10,
         prognoza_s: k.bezTemp ? null : Math.round(prognoza),
         zalozenia: (k.zalozonaObjetosc
-          ? ['Objętość wyjściowa nieznana — przyjęto ' + OBJETOSC_DOMYSLNA + ' km/tydz (świadomie w dół).']
+          ? ['Objętość wyjściowa nieznana, przyjęto ' + OBJETOSC_DOMYSLNA + ' km/tydz (świadomie w dół).']
           : []).concat(
           /* ⚠️ PLAN, KTORY NIE DOWIEZIE DO DYSTANSU, MUSI TO POWIEDZIEC.
              Bramka ZA_KROTKIE_WYBIEGANIE ustepuje przy zgloszonym bolu (patrz
@@ -2689,12 +2694,12 @@
             ? ['Najdłuższe wybieganie w tym planie to ' + fmtKmTekst(najdluzsze) +
                ' km, a przed startem na ' + k.d.etykieta.toLowerCase() + ' trzeba dobiec ' +
                fmtKmTekst(progDlugiego) + ' km. Tak wychodzi z obniżonej objętości ' +
-               'po zgłoszeniu bólu — ten plan ma Cię przeprowadzić przez kontuzję, nie do mety.']
+               'po zgłoszeniu bólu: ten plan ma Cię przeprowadzić przez kontuzję, nie do mety.']
             : [])).concat(
           szczytTyg < Math.max.apply(null, objetosci) * 0.95
             ? ['Sufity jednostek (wybieganie do ' + doKroku(sufitDlugiegoPlanu(k)) + ' km' + (k.bezTemp ? '' : ', akcent do ' +
                sufitPracyAkcentu(k.obecna, k.p10) + ' km pracy, czyli ' + MAX_TEMPO_MIN + ' min w tempie progowym') +
-               ') nie pozwalają rozłożyć pełnej objętości na ' + dni + ' dni — plan zadaje ' +
+               ') nie pozwalają rozłożyć pełnej objętości na ' + dni + ' dni: plan zadaje ' +
                Math.round(szczytTyg) + ' km/tydz w szczycie zamiast ' + Math.round(Math.max.apply(null, objetosci)) + '.']
             : []).concat(
           /* ⚠️ DRUGI WARUNEK, NIE ZAMIAST PIERWSZEGO — łapią różne rzeczy.
@@ -2703,7 +2708,7 @@
              60 km w środku, albo obniżony szczyt bez ubytku gdzie indziej. */
           ubytekBudowy > luzSiatkiBudowy
             ? ['W fazie budowy plan zadaje ' + Math.round(faktBudowa) + ' km zamiast ' +
-               Math.round(deklBudowa) + ' — o ' + Math.round(ubytekBudowy) + ' km mniej, niż wynika z jego własnej krzywej. ' +
+               Math.round(deklBudowa) + ', o ' + Math.round(ubytekBudowy) + ' km mniej, niż wynika z jego własnej krzywej. ' +
                'Sufity jednostek nie pozwalają rozłożyć tej objętości na ' + dni + ' dni. ' +
                /* ⚠️ DRUGIE ZDANIE MA NIEŚĆ LICZBĘ, NIE WSPÓŁCZUCIE. Pierwsze mówi,
                   ILE plan traci; bez drugiego człowiek wie o stracie i nie wie,
@@ -2716,7 +2721,7 @@
                  return ok.length
                    ? 'Przy ' + listaDni(ok) + ' dniach plan dowiezie pełne ' + Math.round(deklBudowa) + ' km.'
                    : 'Żadna liczba dni od ' + MIN_DNI + ' do ' + MAX_DNI +
-                     ' nie rozłoży tej objętości — plan zawsze odda część kilometrów.';
+                     ' nie rozłoży tej objętości: plan zawsze odda część kilometrów.';
                })()]
             : []).concat(
           /* ⚠️ ZAŁOŻENIE, KTÓRE ROBI SIĘ FAŁSZYWE SAMO Z SIEBIE. Plan cofnięty
@@ -2725,7 +2730,7 @@
              ma o tym POWIEDZIEĆ, a nie udawać, że pytanie nie istnieje. */
           startOdroczony
             ? ['Plan rusza dopiero ' + fmtDataPl(k.idxPn) + ', a policzony jest z dzisiejszej objętości (' +
-               Math.round(k.obecna) + ' km/tydz). Jeśli do tego czasu Twoja forma się zmieni — ułóż go wtedy jeszcze raz.']
+               Math.round(k.obecna) + ' km/tydz). Jeśli do tego czasu Twoja forma się zmieni, ułóż go wtedy jeszcze raz.']
             : [])
       }
     };
@@ -2789,15 +2794,15 @@
     ZLA_DATA: 'Wybierz datę startu z kalendarza albo wpisz własną.',
     START_W_PRZESZLOSCI: 'Wpisz datę, która jeszcze nie minęła.',
     ZLE_DNI: 'Wybierz od 3 do 6 dni biegania w tygodniu.',
-    MARATON_PRZY_3_DNIACH: 'Wybierz 4 dni biegania w tygodniu albo więcej — albo ułóż plan na półmaraton.',
-    BRAK_POZIOMU: 'Podaj jeden wynik z zawodów albo z treningu (dystans i czas) — resztę policzę.',
+    MARATON_PRZY_3_DNIACH: 'Wybierz 4 dni biegania w tygodniu albo więcej, albo ułóż plan na półmaraton.',
+    BRAK_POZIOMU: 'Podaj jeden wynik z zawodów albo z treningu (dystans i czas), resztę policzę.',
     POZIOM_POZA_SKALA: 'Sprawdź dystans i czas wyniku, wygląda na pomyłkę, i podaj go jeszcze raz.',
-    ZA_MALA_BAZA: 'Dołóż do tygodnia jeden spokojny bieg i ułóż plan jeszcze raz za kilka tygodni — albo wybierz krótszy dystans.',
-    ZA_KROTKIE_WYBIEGANIE: 'Dołóż kilometry w tygodniu i ułóż plan jeszcze raz — albo wybierz krótszy dystans.',
+    ZA_MALA_BAZA: 'Dołóż do tygodnia jeden spokojny bieg i ułóż plan jeszcze raz za kilka tygodni, albo wybierz krótszy dystans.',
+    ZA_KROTKIE_WYBIEGANIE: 'Dołóż kilometry w tygodniu i ułóż plan jeszcze raz, albo wybierz krótszy dystans.',
     SKOK_OBJETOSCI: 'Wybierz późniejszą datę startu albo krótszy dystans; liczby masz w komunikacie wyżej.',
     ZA_MALO_TYGODNI: 'Wybierz późniejszą datę startu albo krótszy dystans; liczbę potrzebnych tygodni masz w komunikacie wyżej.',
-    ZLY_CEL: 'Popraw cel czasowy albo zostaw to pole puste — policzę tempa z Twojej formy.',
-    CZAS_POZA_SKALA: 'Popraw cel czasowy albo zostaw to pole puste — policzę tempa z Twojej formy.',
+    ZLY_CEL: 'Popraw cel czasowy albo zostaw to pole puste, wtedy policzę tempa z Twojej formy.',
+    CZAS_POZA_SKALA: 'Popraw cel czasowy albo zostaw to pole puste, wtedy policzę tempa z Twojej formy.',
     CEL_WOLNIEJSZY_NIZ_MARSZ: 'Podaj czas, który zamierzasz przebiec, albo zostaw cel pusty.'
   };
   var NASTEPNY_KROK_DOMYSLNY = 'Zmień odpowiedzi i spróbuj jeszcze raz.';
@@ -2853,7 +2858,7 @@
       (zaWczesnie
         ? ' Na ten start jest za wcześnie, żeby go przebiec, ale możesz przejść go marszobiegiem, to też się liczy.'
         : '') +
-      (we.celCzasowy != null ? ' Cel czasowy zostawiamy na później — najpierw ' + PP_CEL_MIN + ' minut biegu.' : '');
+      (we.celCzasowy != null ? ' Cel czasowy zostawiamy na później, najpierw ' + PP_CEL_MIN + ' minut biegu.' : '');
 
     var ostatni = stopnie[stopnie.length - 1];
     var dalej = 'Marsz to część planu, nie porażka. Po ostatnim tygodniu ułóż plan na ' + etykieta.toLowerCase() + '.';
@@ -2958,7 +2963,7 @@
     var baza = poz.objetoscTygodniowa;
     if (typeof baza !== 'number' || !isFinite(baza) || baza < 0) {
       return odmowa('BRAK_OBJETOSCI',
-        'Ile km tygodniowo biegasz? Wpisz 0, jeśli dopiero zaczynasz — od tego zależy, od czego zaczniemy.',
+        'Ile km tygodniowo biegasz? Wpisz 0, jeśli dopiero zaczynasz. Od tego zależy, od czego zaczniemy.',
         { pytanie: 'objetosc' });
     }
     var w = kopiaWejscia(we);
@@ -2980,7 +2985,7 @@
       uwaga = {
         kod: 'CEL_REALNY', zamiast: 'CEL_ZA_AMBITNY', cel_s: cel0, celRealny_s: nowy,
         komunikat: 'Cel ' + fmtCzas(cel0) + ' jest za ambitny na ten start. Układam plan pod ' + fmtCzas(nowy) +
-          ' — to najszybszy czas, który uczciwie wynika z Twojej formy i czasu do startu.' +
+          '. To najszybszy czas, który uczciwie wynika z Twojej formy i czasu do startu.' +
           (sz.przySuficie ? ' Szybszy cel to praca na kolejne starty.' : '')
       };
       w.celCzasowy = nowy;
@@ -3087,13 +3092,32 @@
     return 'Tempa liczone z Twojego celu (' + fmtTempo(we.celCzasowy / d.km) + '/km ' + CEL_NA_DYSTANSIE[we.dystans] + ').';
   }
 
-  function podsumowanie(k, dni, szczyt, prognoza, we) {
-    var od = Math.round(k.obecna), doKm = Math.round(szczyt);
-    var objetosc = doKm > od
-      ? 'Objętość rośnie z ' + od + ' do ' + doKm + ' km/tydz, co czwarty tydzień lżejszy.'
-      : doKm < od
-        ? 'Objętość schodzi z ' + od + ' do ' + doKm + ' km/tydz — sufity jednostek nie pozwalają rozłożyć więcej na ' + dni + ' dni.'
-        : 'Objętość trzyma się ' + od + ' km/tydz, co czwarty tydzień lżejszy.';
+  /* 606g (decyzja Filipa 15.12.2026): kafelek „km w tygodniu” i zdanie w podsumowaniu mówią TO SAMO, bo czytają jedne liczby:
+     pierwszy tydzień planu i szczyt, oba z tego, co plan NAPRAWDĘ zadaje (`faktyczne`, po sufitach jednostek), nie z krzywej planowanej.
+     Tydzień bez biegania (np. pierwszy przy bólu) nie jest początkiem: liczy się pierwszy tydzień z kilometrami, tak jak dotąd w kafelku. */
+  var TROCHE_MNIEJ_OD = 0.8;   // pierwszy tydzień od 80 % bazy w górę to „trochę mniej”, niżej po prostu „mniej”
+  function liczbyObjetosci(k, faktyczne) {
+    var dod = (faktyczne || []).map(Number).filter(function (x) { return x > 0; });
+    if (!dod.length) return null;
+    return { baza: Math.round(k.obecna), start: Math.round(dod[0]), szczyt: Math.round(Math.max.apply(null, dod)) };
+  }
+  function zdanieObjetosci(l, dni, bol) {
+    if (!l) return '';
+    var s = l.start, p = l.szczyt, b = l.baza;
+    if (s < b && p < b) {
+      return (p > s ? 'Zaczynamy od ' + s + ' km w tygodniu, szczyt ' + p + ' km.' : 'Plan trzyma ' + s + ' km w tygodniu.') +
+        ' To mniej niż biegasz teraz' + (bol ? '.' : ', bo na ' + dni + ' dni biegania więcej się nie rozłoży.');
+    }
+    if (s < b) {
+      return 'Zaczynamy od ' + s + ' km w tygodniu, ' + (s >= TROCHE_MNIEJ_OD * b ? 'trochę mniej' : 'mniej') + ' niż biegasz teraz' +
+        (bol ? '' : ', żeby wejść w plan spokojnie') + '. Szczyt ' + p + ' km.';
+    }
+    return p > s ? 'Zaczynamy od ' + s + ' km w tygodniu. Szczyt ' + p + ' km, co czwarty tydzień lżejszy.'
+                 : 'Plan trzyma ' + s + ' km w tygodniu, co czwarty tydzień lżejszy.';
+  }
+
+  function podsumowanie(k, dni, liczby, prognoza, we) {
+    var objetosc = zdanieObjetosci(liczby, dni, k.bolPoziom >= 2);
 
     /* Skąd NAPRAWDĘ wzięło się tempo, od którego liczą się wszystkie strefy.
        ⚠️ ŹRÓDŁO CZYTAMY Z `k.kotwica`, NIE ZGADUJEMY GO Z `we.poziom`.
@@ -3121,7 +3145,7 @@
     if (k.kontrolny === 'ponad') zrodlo += ' ' + zdanieKontrolne('ponad', !!k.bk, k.bkPowod);
     else if (!k.kontrolny && we.celCzasowy == null && k.zapas > 0) zrodlo += ' Wynik jest starszy, więc tempa mają zapas ' + String(Math.round(k.zapas * 1000) / 10).replace('.', ',') + ' %.';
     var s = k.d.etykieta + ' za ' + k.tygodnie + ' tyg., ' + dni + ' dni biegania w tygodniu. ' +
-      objetosc + ' ' + zrodlo;
+      (objetosc ? objetosc + ' ' : '') + zrodlo;
     /* 606f: w trybie kontrolnym formy nie znamy, więc nie ma ani prognozy, ani zestawienia celu z formą. */
     if (k.kontrolny) return s + (we.celCzasowy != null ? ' ' + ZDANIE_CEL_PO_KONTROLNYM : '');
     if (we.celCzasowy != null) {
@@ -3134,7 +3158,7 @@
          Próg PROG_CELU_PONIZEJ_FORMY, nie „cokolwiek wolniej": różnica rzędu
          kilkunastu sekund mieści się w błędzie Riegla i zdanie byłoby szumem. */
       if (we.celCzasowy > prognoza * (1 + PROG_CELU_PONIZEJ_FORMY)) {
-        s += ' Ten plan celuje niżej, niż wskazuje Twoja forma — świadomie, bo taki podałeś cel.';
+        s += ' Ten plan celuje niżej, niż wskazuje Twoja forma. Świadomie, bo taki podałeś cel.';
       }
     }
     else s += ' Prognoza na dziś: ' + fmtCzas(prognoza) + '.';
@@ -3301,7 +3325,7 @@
     if (dniPrzerwy >= PRZERWA_ZA_DLUGA) {
       return { akcja: 'sciana', powod: 'przerwa_za_dluga', dniPrzerwy: dniPrzerwy,
         komunikat: 'Nie biegałeś od ' + dniPrzerwy + ' dni. Po takiej przerwie nie zgaduję ' +
-          'Twojej formy — przebiegnij coś na czas i ułóż plan od nowa.' };
+          'Twojej formy. Przebiegnij coś na czas i ułóż plan od nowa.' };
     }
     if (dniPrzerwy >= PRZERWA_BEZ_REAKCJI && !(bazaPlanu > 0)) {
       /* Plan bez kilometrów (Pierwszy plan: marszobieg w minutach) nie ma bazy,
@@ -3337,7 +3361,7 @@
       return { akcja: 'cofnij', powod: 'przerwa', dniPrzerwy: dniPrzerwy,
         odKm: od, zamiastKm: fmtKm(bazaPlanu), przyrostOdbudowy: PRZYROST_ODBUDOWY,
         komunikat: 'Nie biegałeś ' + dniPrzerwy + ' dni. Ten plan zakłada ' + fmtKmTekst(bazaPlanu) +
-          ' km/tydz — po takiej przerwie to za dużo, realnie wychodzi ok. ' + fmtKmTekst(od) +
+          ' km/tydz. Po takiej przerwie to za dużo, realnie wychodzi ok. ' + fmtKmTekst(od) +
           '. Ułóż plan od nowa, a policzę go od tego, co biegasz teraz.' };
     }
 
@@ -3387,7 +3411,7 @@
        obniżony plan W CAŁOŚCI, wraca do normalnego tempa progresji. */
     if (we.wObnizce && ponizej === 0) {
       return { akcja: 'przywroc', powod: 'wykonuje_obnizony',
-        komunikat: 'Od dwóch tygodni wyrabiasz plan w całości — progresja wraca do normalnego tempa.' };
+        komunikat: 'Od dwóch tygodni wyrabiasz plan w całości, progresja wraca do normalnego tempa.' };
     }
 
     if (ponizej >= TYGODNI_DO_REAKCJI) {
@@ -3405,7 +3429,7 @@
           dniPlanu: dniPlanu,
           komunikat: 'Od dwóch tygodni ' + _odm.czas + ' średnio ' + fmtKmTekst(srednioOpuszczonych) +
             ' ' + _odm.rzecz + ' w tygodniu. Ten plan zakłada ' + dniPlanu +
-            ' dni biegania — lepiej zrobić mniej w całości niż więcej w połowie. ' +
+            ' dni biegania. Lepiej zrobić mniej w całości niż więcej w połowie. ' +
             'Ułóż plan od nowa i wybierz mniej dni.' };
       }
       var noweKm = fmtKm(bazaPlanu * OBNIZKA_PRZY_NIEDOWYKONANIU);
@@ -3424,7 +3448,7 @@
          Teraz mówi to wprost. Mechanizm bez zmian. */
       return { akcja: 'obniz', powod: 'niedowykonanie', doKm: noweKm, zKm: fmtKm(bazaPlanu),
         komunikat: 'Od dwóch tygodni biegasz mniej, niż zakłada plan. Od teraz mierzę Cię ' +
-          fmtKmTekst(noweKm) + ' km/tydz zamiast ' + fmtKmTekst(bazaPlanu) + ' — kalendarz zostaje ' +
+          fmtKmTekst(noweKm) + ' km/tydz zamiast ' + fmtKmTekst(bazaPlanu) + '. Kalendarz zostaje ' +
           'bez zmian, schodzi poprzeczka. Wróci na ' + fmtKmTekst(bazaPlanu) + ', gdy zaczniesz wyrabiać.' };
     }
 
@@ -3436,7 +3460,7 @@
          biegać więcej, żeby plan pozwolił biegać jeszcze więcej. */
       return { akcja: 'tylko_powiedz', powod: 'nadwykonanie',
         komunikat: 'Od dwóch tygodni biegasz wyraźnie więcej, niż zakłada plan. ' +
-          'Plan sam tego nie podniesie — jeśli chcesz wyżej, ułóż go od nowa, ' +
+          'Plan sam tego nie podniesie. Jeśli chcesz wyżej, ułóż go od nowa, ' +
           'weźmie Twoją obecną objętość.' };
     }
 
@@ -3483,6 +3507,9 @@
     _scianyWczesne: scianyWczesne,
     ZAPAS_WIEK: ZAPAS_WIEK,
     _wiekWyniku: wiekWyniku,
+    _kotwicaZPoziomu: kotwicaZPoziomu,
+    _liczbyObjetosci: liczbyObjetosci,
+    _zdanieObjetosci: zdanieObjetosci,
     _zapasZWieku: zapasZWieku,
     BIEG_KONTROLNY: { TYTUL: BK_TYTUL, TYP: BK_TYP, KM: [BK_KM_KROTKI, BK_KM_DLUGI], MAX_UDZIAL: BK_MAX_UDZIAL, ZDANIE_CEL: ZDANIE_CEL_PO_KONTROLNYM },
     _trybKontrolny: trybKontrolny,

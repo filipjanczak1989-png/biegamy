@@ -40,26 +40,28 @@ function swiat() {
     'gen-race-input': el('gen-race-input'), 'gen-date-input': el('gen-date-input'), 'gen-suggest': el('gen-suggest', { style: { display: 'block' } }),
     'gen-race-szukaj': el('gen-race-szukaj'), 'gen-race-plakietka': el('gen-race-plakietka', { style: { display: 'none' } }), 'gen-race-plakietka-tekst': el('gen-race-plakietka-tekst')
   };
-  let blad = '', etykiet = 0;
+  let blad = '', etykiet = 0, sciany = 0, rysowan = 0;
   const ctx = {
     window: { GeneratorPlanu: G }, Date: Stala, isNaN, parseInt, String, Array, Object,
     document: {
       getElementById: (id) => e[id] || null,
       querySelectorAll: (s) => (s === '#gen-tyg-pigulki .type-pill' ? piguly : s === '#gen-dystans .type-pill' ? dystansy : [])
     },
-    _genBlad: (t) => { blad = t; }, _genCelEtykieta: () => { etykiet++; }
+    _genBlad: (t) => { blad = t; }, _genCelEtykieta: () => { etykiet++; },
+    /* 606g: zmiana daty i dystansu odświeża ściany wczesne i blok „Twój poziom”; tu liczymy tylko wywołania (zachowanie: blizna-606g) */
+    _genScianyWczesne: () => { sciany++; }, _genPoziomRysuj: () => { rysowan++; }
   };
   ctx.window.window = ctx.window;
   vm.createContext(ctx);
   const kod = 'let _genRaceDate = null, _genZrodloDaty = null, _genDystans = null;\n'
     + wytnij('function _genKluczDaty(d)', 'async function genUlozPlan()')
-    + wytnij('/* ── 606c: blok „Twój start”.', '/** Szybki wybór tygodniowego kilometrażu.')
+    + wytnij('/* ── 606c: blok „Twój start”.', 'window.genZmienBieg = genZmienBieg;')
     + wytnij('function _genDystansZKm', '/* 606b: lista podpowiedzi biegów')
     + wytnij('/** 606c: źródło daty startu', 'function _genZalogujProbe')
     + '\n;globalThis.S = { plus: _genDataPlusDni, pick: window.genPickRace, zmien: genZmienBieg, recznie: genDataRecznie, tyg: genDataZaTyg, szcz: _genSzczegolyZeZrodlem,'
     + ' zrodlo: () => _genZrodloDaty, race: () => _genRaceDate, dystans: () => _genDystans };';
   vm.runInContext(kod, ctx);
-  return { S: ctx.S, e, piguly, dystansy, blad: () => blad, etykiet: () => etykiet };
+  return { S: ctx.S, e, piguly, dystansy, blad: () => blad, etykiet: () => etykiet, sciany: () => sciany, rysowan: () => rysowan };
 }
 const wlaczone = (b) => b.classList.has('on');
 
@@ -167,8 +169,8 @@ test('(5) telemetria: źródło daty dołączone do szczegółów, bez mutowania
 });
 
 test('(5) telemetria jest wpięta w zapis próby (plan i odmowa) i zerowana przy otwarciu formularza', () => {
-  assert.match(HTML, /szczegoly: _genSzczegolyZeZrodlem\(w\.ok\s*\n\s*\? \(function \(o\)/);
-  assert.match(HTML, /: \(\(w\.sciana && w\.sciana\.szczegoly\) \|\| null\)\),\n\s*\/\* Znacznik sesyjny/);
+  assert.match(HTML, /szczegoly: _genSzczegolyZeZrodlem\(_genSzczegolyPoziomu\(w\.ok\s*\n\s*\? \(function \(o\)/);
+  assert.match(HTML, /: \(\(w\.sciana && w\.sciana\.szczegoly\) \|\| null\), w, poziom\)\),\n\s*\/\* Znacznik sesyjny/);
   assert.match(HTML, /function openGenModal\(\) \{\n  _genDystans = null; _genDni = null; _genRaceDate = null; _genFbDystans = null; _genZrodloDaty = null;/);
 });
 
