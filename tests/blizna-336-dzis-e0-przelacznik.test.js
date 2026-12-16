@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = 'cbbe48dd2ed4d89caf9b716d5c9a0a992882cb917dffc67764684559aadf5305';   // 16.12 (blizna-606h): „Przelicz tempa” po biegu kontrolnym, panel #plan-kontrolny nad Dziś, „Liczymy z podanego wyniku”
+const PRZED_E0 = '9df17845437e300dcc222f96cbd8503c746b8efc483fae0f376a87d47d568927';   // 16.12 (blizna-606h): „Przelicz tempa” po biegu kontrolnym, panel #plan-kontrolny nad Dziś, „Liczymy z podanego wyniku”
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

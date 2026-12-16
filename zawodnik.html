@@ -987,6 +987,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
 </div>
 <!-- 606h: pytanie „Przeliczyć tempa planu?” po biegu kontrolnym i jedno przypomnienie o nim. Stoi tu, nad Dziś, a nie w karcie #today-card,
      bo tamta karta jest w nowym Dziś ukryta. Wypełnia _odswiezKontrolny(); puste, gdy plan nie ma biegu kontrolnego. -->
+<div id="plan-ocena" style="display:none;margin:8px 16px 0;"></div>
 <div id="plan-kontrolny" style="display:none;margin:8px 16px 0;"></div>
 
 <div id="dzis-nowy" hidden><div class="dn-rama" aria-hidden="true"><i class="dn-r-n"><b></b></i><i class="dn-r-tp"></i><i class="dn-r-rz"><b></b><b></b></i><i class="dn-r-t"></i><i class="dn-r-k"></i><i class="dn-r-k"></i></div></div><!-- DZIS-E0 3: korzeń nowego Dziś (ukryty bez przełącznika; rama widoczna tylko przy html.dzis-czeka, moduł zastępuje ją szkieletem) -->
@@ -1185,7 +1186,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
          albo gdy silnik nie ma nic do powiedzenia (akcja 'brak').
          ⚠️ To jedyne miejsce, w którym `oceniAdaptacje` w ogóle się odzywa —
          żaden cron tego nie woła. Kto tu nie zajrzy, nie zobaczy oceny. -->
-    <div id="plan-ocena" style="display:none;margin-bottom:12px;"></div>
+    <!-- 606i: #plan-ocena stoi na poziomie strony, nad Dziś (obok #plan-kontrolny): ta karta jest w nowym Dziś ukryta, więc ocena była niewidoczna. -->
     <!-- Pill typu treningu (renderowana przez loadToday) -->
     <div id="today-type-pill-wrap" style="display:none;margin-bottom:12px;"></div>
     <div class="today-meta" id="today-meta" style="display:none;margin-bottom:12px;"></div>
@@ -3328,6 +3329,7 @@ function showSection(name) {
   window._currentSection = name;
   /* 606h: panel biegu kontrolnego tylko na Dziś; treść zostaje, więc po powrocie wraca bez nowego odczytu */
   { const _pk = document.getElementById('plan-kontrolny'); if (_pk) _pk.style.display = (name === 'home' && _pk.innerHTML) ? 'block' : 'none'; }
+  { const _po = document.getElementById('plan-ocena'); if (_po) _po.style.display = (name === 'home' && _po.innerHTML) ? 'block' : 'none'; }
 
   // Weather widget — pokazuj na home (pogoda widoczna też w trybie trenera)
   document.getElementById('weather-widget')?.style.setProperty('display', (name === 'home') ? '' : 'none');
@@ -5516,14 +5518,14 @@ async function _odswiezOcenePlanu() {
       + (n === 1 ? 'W ostatnim tygodniu trener zmieniał Twoje treningi, więc go nie oceniam.'
                  : 'W ostatnich ' + n + ' tygodniach trener zmieniał Twoje treningi, więc ich nie oceniam.')
       + ' Jego decyzja jest świeższa niż moja reguła.</div></div>';
-    el.style.display = 'block';
+    el.style.display = _genKontrolnyNaDzis() ? 'block' : 'none';
     return;
   }
   // Brak planu, za mało danych albo plan wykonywany → milczymy. Panel, który
   // odzywa się bez powodu, uczy ludzi go nie czytać.
   if (!r || !r.ocena || r.ocena.akcja === 'brak') { el.style.display = 'none'; el.innerHTML = ''; return; }
   const s = _OCENA_STYL[r.ocena.akcja];
-  if (!s) { el.style.display = 'none'; return; }
+  if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
   const esc = window.escapeHtml;
   el.innerHTML =
     '<div style="background:' + s.tlo + ';border:1px solid ' + s.kolor + '33;border-radius:12px;padding:14px;">'
@@ -5545,7 +5547,7 @@ async function _odswiezOcenePlanu() {
         ? '<button onclick="openGenModal()" style="margin-top:12px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;font-weight:600;">Ułóż plan od nowa</button>'
         : '')
     + '</div>';
-  el.style.display = 'block';
+  el.style.display = _genKontrolnyNaDzis() ? 'block' : 'none';
 }
 window._odswiezOcenePlanu = _odswiezOcenePlanu;
 
