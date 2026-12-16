@@ -5157,7 +5157,7 @@
       _mn.dniPlanu === 5 && /zakłada 5 dni/.test(_mn.komunikat), _mn.dniPlanu);
     var _ob = ad({ tygodnie: [tydz(40, 25), tydz(40, 26)] });
     check('obniz: mówi, że schodzi POPRZECZKA, a kalendarz zostaje',
-      /kalendarz zostaje bez zmian/.test(_ob.komunikat) && !/Objętość schodzi/.test(_ob.komunikat), _ob.komunikat);
+      /[Kk]alendarz zostaje bez zmian/.test(_ob.komunikat) && !/Objętość schodzi/.test(_ob.komunikat), _ob.komunikat);
     check('ZAMKNIECIE nie obiecuje już, że plan „cofnie się po przerwie"',
       !/cofnie się/.test(ZAMKNIECIE) && /nie zmienia się sam/.test(ZAMKNIECIE), ZAMKNIECIE);
 
