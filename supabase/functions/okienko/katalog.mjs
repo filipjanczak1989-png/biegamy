@@ -63,7 +63,8 @@ export async function szukajWKatalogu(sb, tekst) {
   for (const x of S.szukajPrzepisow((rP && rP.data) || [], t)) dodaj("przepis", x.p.title, 1, { id: x.p.id, tytul: String(x.p.title || "").slice(0, 120), emoji: x.p.emoji || null });
   for (const [k, n] of Object.entries(C.programy)) dodaj("cwiczenie", n, S.wynikTytulu(n, rd), { rodzaj: "prog", klucz: k, nazwa: n });
   for (const [k, n] of Object.entries(C.oddech)) dodaj("cwiczenie", n, S.wynikTytulu(n, rd), { rodzaj: "breath", klucz: k, nazwa: n });
-  for (const [k, n] of Object.entries(C.cwiczenia)) dodaj("cwiczenie", n, S.wynikTytulu(n, rd), { rodzaj: "cw", klucz: k, nazwa: n });
+  // blizna-628: ćwiczenie trafia nazwą ALBO dawną nazwą z C.synonimy („plank” → Deska); karta zawsze niesie nazwę obecną
+  for (const [k, n] of Object.entries(C.cwiczenia)) dodaj("cwiczenie", n, Math.max(S.wynikTytulu(n, rd), ...((C.synonimy || {})[k] || []).map((s) => S.wynikTytulu(s, rd))), { rodzaj: "cw", klucz: k, nazwa: n });
   // ekran trafia nazwą ALBO słowem-kluczem (M3-2 (c): „zegarek" → Profil); najlepsze z dopasowań
   for (const [k, n] of Object.entries(NAZWY_EKRANOW)) dodaj("kat_ekran", n, Math.max(S.wynikTytulu(n, rd), ...(SYNONIMY_EKRANOW[k] || []).map((s) => S.wynikTytulu(s, rd))), { ekran: k, nazwa: n, cel: EKRANY[k] });
   for (const ch of [...WYZWANIA.WEEKLY, ...WYZWANIA.MONTHLY]) dodaj("kat_wyzwanie", ch.title, S.wynikTytulu(ch.title, rd), { nazwa: ch.title });

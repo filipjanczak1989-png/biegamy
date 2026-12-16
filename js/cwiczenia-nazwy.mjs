@@ -8,11 +8,11 @@ globalThis.BM_CWICZENIA_NAZWY = {
     "przysiad": "Przysiady",
     "wykrok": "Wykroki",
     "wykrokRotacja": "Wykrok z rotacją",
-    "mostek": "Glute bridge",
+    "mostek": "Mostek",
     "mostekJednonoz": "Mostek jednonóż",
-    "plank": "Plank (deska)",
-    "plankBok": "Side plank",
-    "deadBug": "Dead bug",
+    "plank": "Deska",
+    "plankBok": "Deska bokiem",
+    "deadBug": "Martwy robak",
     "jaskolka": "Jaskółka",
     "wspiecia": "Wspięcia na palce",
     "pompki": "Pompki",
@@ -20,7 +20,7 @@ globalThis.BM_CWICZENIA_NAZWY = {
     "superman": "Superman",
     "pompkiDiament": "Pompki diamentowe",
     "brzuszki": "Brzuszki",
-    "russianTwist": "Russian twist"
+    "russianTwist": "Skręty tułowia"
   },
   "programy": {
     "rozgrzewka": "Rozgrzewka biegacza",
@@ -34,5 +34,14 @@ globalThis.BM_CWICZENIA_NAZWY = {
     "478": "4-7-8",
     "box": "Box",
     "wim": "Wim Hof"
+  },
+  // blizna-628: dawne, angielskie nazwy ćwiczeń. Strona ich nie pokazuje; katalog Okienka szuka także po nich,
+  // żeby pytanie „plank” albo „dead bug” dalej trafiało w ćwiczenie o polskiej nazwie. Klucze = klucze z "cwiczenia".
+  "synonimy": {
+    "mostek": ["Glute bridge"],
+    "plank": ["Plank"],
+    "plankBok": ["Side plank"],
+    "deadBug": ["Dead bug"],
+    "russianTwist": ["Russian twist"]
   }
 };
