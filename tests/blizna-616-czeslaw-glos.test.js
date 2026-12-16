@@ -228,13 +228,13 @@ test('(11) scena: gdy głos zdalny odmówi albo padnie, czyta przeglądarka; now
 test('(12) strona: wysyła tylko tekst, czeka 4 sekundy, pamięta wyłączenie; nie zna dostawcy ani nazwy głosu', () => {
   assert.match(HTML, /fetch\(window\.SB_FN_URL \+ "\/czeslaw-glos", \{/);
   assert.match(HTML, /body: JSON\.stringify\(\{ tekst: tekst \}\)/);
-  assert.match(HTML, /var GLOS_CZEKAJ_MS = 4000,/); assert.match(HTML, /setTimeout\(function \(\) \{ przerwij\.abort\(\); \}, GLOS_CZEKAJ_MS\)/);
+  assert.match(HTML, /var GLOS_CZEKAJ_MS = 4000,/); assert.match(HTML, /var limit = opcje && opcje\.mozg === true \? GLOS_CZEKAJ_MOZG_MS : GLOS_CZEKAJ_MS,/); assert.match(HTML, /czas = setTimeout\(function \(\) \{ przerwij\.abort\(\); \}, limit\)/);
   assert.match(HTML, /if \(d && d\.wylacz === true\) glosWylaczony = true;/); assert.match(HTML, /if \(glosWylaczony \|\| typeof Audio !== "function"\) return false;/);
   assert.match(HTML, /glosZdalny: glosZdalny,\s*\n\s*zatrzymajGlos: zatrzymajGlos,/);
   assert.match(HTML, /a\.onended = function \(\) \{ zwolnij\(\); if \(moj === glosNr\) \{ glosOdtwarzacz = null; koniec\(\); \} \};/);
   assert.match(HTML, /"Authorization": "Bearer " \+ token, "apikey": window\.SB_KEY \},\s*\n\s*body: JSON\.stringify\(\{ tekst: tekst \}\)/);
   [HTML, MJS, KW].forEach((s) => assert.ok(!/elevenlabs|eleven_|xi-api-key|voice_id|CZESLAW_GLOS/i.test(s), 'strona i scena bez dostawcy, głosu i klucza'));
-  assert.match(MJS, /mow\(r\.odpowiedz, \{ bezGlosu: r\.glos === false \}\);/);
+  assert.match(MJS, /mow\(r\.odpowiedz, \{ bezGlosu: r\.glos === false, mozg: true \}\);/);
   assert.match(HTML, /return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};/, 'strona włącza głos tylko, gdy funkcja mózgu wprost oddała glos: true');
   assert.match(HTML, /doliczZnaki\(Number\(odp\.headers\.get\("x-czeslaw-znaki"\)\)\);/); assert.match(HTML, /znakiDzis: znakiDzis\(\)/);
   assert.match(HTML, /z && z\.dzien === dzisWarszawa\(\) && z\.znaki > 0 \? Number\(z\.znaki\) : 0;/, 'licznik liczy tylko dzisiejszy dzień');

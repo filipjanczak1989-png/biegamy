@@ -7,7 +7,7 @@
   "use strict";
   var CZEKAJ_NA_MOZG_MS = 6000, HISTORIA_MAX = 6, PYTANIE_MAX = 500, USTA_MS = 110, USTA_KSZTALTOW = 5, DLUGI_OD = 160;
   var PRZEDROSTKI = ["prze", "przy", "roz", "pod", "nad", "na", "wy", "po", "za", "do", "od", "ze", "z", "s", "u", "o"];
-  var STANY = { gotowy: "Przytrzymaj przycisk i mów", slucham: "Słucham…", mysle: "Myślę…", mowie: "Mówię…" };
+  var STANY = { gotowy: "", slucham: "Słucham…", mysle: "Myślę…", szukam: "Czesław szuka słów…", mowie: "Mówię…" };
 
   /** Małe litery, bez polskich znaków i interpunkcji, pojedyncze spacje. */
   function normalizuj(s) {
@@ -107,6 +107,9 @@
       w.push("Ostatnio czytał: " + (ost.bezGlosu ? "NIC (odpowiedź tylko na ekranie)" : ost.zdalny ? "głos zdalny" : ost.glos ? opisGlosu(ost.glos) : "NIC (brak polskiego głosu, same napisy)"));
       if (ost.pytanie !== undefined) w.push("Ostatnie pytanie: " + (ost.pytanie ? "„" + ost.pytanie + "” → " + (ost.wejscie ? "wejście " + ost.wejscie : ost.mozg ? "mózg" : "BRAK dopasowania") : "puste (mikrofon nic nie oddał)"));
     } else w.push("Ostatnio czytał: jeszcze nic");
+    var gf = s.glosFunkcja, gz = s.glosZapas;
+    if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : ""));
+    if (gz) w.push("Ostatnie przejście na głos zapasowy: " + gz.powod + " po " + gz.ms + " ms");
     if (s.znakiDzis !== undefined) w.push("Znaki wysłane dziś do dostawcy głosu (z tego urządzenia): " + s.znakiDzis);
     return w;
   }
@@ -163,8 +166,10 @@
       zatrzymajMowe();
       var moje = s.mowa, t = String(tekst || "");
       if (el.odpowiedz) { el.odpowiedz.textContent = t; el.odpowiedz.setAttribute("data-dlugi", t.length > DLUGI_OD ? "1" : "0"); }
-      ustawStan("mowie");
-      ruszajUstami(t);
+      /* Odpowiedź mózgu czeka na nagranie dłużej niż gotowe wejście (blizna 618): do pierwszego dźwięku stan „szuka słów”, usta ruszają dopiero z głosem. */
+      var czeka = !!(opcje && opcje.mozg === true && opcje.bezGlosu !== true && o.glosZdalny);
+      function ruszaj() { if (czeka) { czeka = false; ustawStan("mowie"); ruszajUstami(t); } }
+      if (czeka) ustawStan("szukam"); else { ustawStan("mowie"); ruszajUstami(t); }
       function koniec() {
         if (moje !== s.mowa) return;
         if (s.usta) { zegar.clearInterval(s.usta); s.usta = null; }
@@ -190,10 +195,11 @@
         return;
       }
       zapamietaj({ bezGlosu: false });
-      Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec) : false).then(function (zagrane) {
+      Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec, { mozg: !!(opcje && opcje.mozg === true) }) : false).then(function (zagrane) {
         if (moje !== s.mowa) return;
+        ruszaj();
         if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
-      }, function () { if (moje === s.mowa) wbudowany(); });
+      }, function () { if (moje === s.mowa) { ruszaj(); wbudowany(); } });
     }
 
     function zPlanuB(tekst, powod) {
@@ -218,7 +224,7 @@
           zapamietaj({ pytanie: p, wejscie: "", mozg: true });
           s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
           if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
-          mow(r.odpowiedz, { bezGlosu: r.glos === false });
+          mow(r.odpowiedz, { bezGlosu: r.glos === false, mozg: true });
         } else zPlanuB(p, r && r.limit ? "limit dzienny rozmów" : zaPozno ? "brak odpowiedzi w 6 sekund" : "błąd połączenia");
       }, function () { if (moje === s.mowa) zPlanuB(p, "błąd połączenia"); });
     }

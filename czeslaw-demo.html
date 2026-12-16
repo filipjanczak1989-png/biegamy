@@ -28,7 +28,6 @@
 </div>
 <div class="cz-okno">
 <main class="cz-scena" id="cz-scena">
-  <button type="button" class="cz-pelny" id="cz-pelny">Pełny ekran (F)</button>
   <p class="cz-znaczek" id="cz-znaczek" hidden></p>
   <div class="cz-lewa">
     <svg class="cz-postac" id="cz-postac" viewBox="0 0 760 960" data-usta="0" data-stan="gotowy" role="img" aria-label="Czesław, rysunkowy trener w czapce z daszkiem i dresie, z gwizdkiem na szyi">
@@ -93,7 +92,7 @@
       <input class="cz-pole" id="cz-pole" type="text" maxlength="500" placeholder="Wpisz pytanie do Czesława" aria-label="Pytanie do Czesława">
       <button class="cz-wyslij" type="submit">Zapytaj</button>
     </form>
-    <div class="cz-kwestie" id="cz-kwestie" aria-label="Gotowe wejścia Czesława"></div>
+    <div class="cz-kwestie" id="cz-kwestie" aria-label="Gotowe wejścia Czesława" hidden></div>
   </div>
   <pre class="cz-diag" id="cz-diag" hidden></pre>
 </main>
@@ -117,7 +116,6 @@
       else document.documentElement.requestFullscreen();
     } catch (e) {}
   }
-  $('cz-pelny').addEventListener('click', pelnyEkran);
 
   function rozpoznawanie() {
     var R = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -135,7 +133,9 @@
         bezpieczne: window.isSecureContext,
         glosy: window.speechSynthesis ? window.speechSynthesis.getVoices() : [],
         ostatnio: window.BM_CZESLAW.ostatnio || null,
-        znakiDzis: znakiDzis()
+        znakiDzis: znakiDzis(),
+        glosFunkcja: glosFunkcja,
+        glosZapas: glosZapas
       }).concat(['Przeglądarka: ' + navigator.userAgent]).join('\n');
     }
     odswiez();
@@ -147,7 +147,12 @@
 
   /* blizna-614 (D2): pytanie do funkcji czeslaw w trybie ogólnym. Idzie tylko tekst pytania i ostatnie wymiany tej rozmowy; żadnych danych osób.
      Każda odpowiedź inna niż { ok, odpowiedz } kończy się w scenie gotowym wejściem (plan B). */
-  var GLOS_CZEKAJ_MS = 4000, glosNr = 0, glosOdtwarzacz = null, glosWylaczony = false;
+  /* Limity głosu (blizna 618): gotowe wejście zwykle idzie z pliku, więc czeka krótko; odpowiedź mózgu jest generowana, więc czeka dłużej.
+     Oba limity liczą czas do odpowiedzi funkcji (nagłówków); pobranie samego pliku ma osobny limit, żeby nie ucinać nagrania, za które już zapłacono. */
+  var GLOS_CZEKAJ_MS = 4000, GLOS_CZEKAJ_MOZG_MS = 10000, GLOS_POBIERZ_MS = 6000, glosNr = 0, glosOdtwarzacz = null, glosWylaczony = false;
+  var glosFunkcja = null, glosZapas = null;
+  function teraz() { return (window.performance && performance.now) ? performance.now() : 0; }
+  function diagGlosu() { try { window.dispatchEvent(new Event("czeslaw-diag")); } catch (e) {} }
   function zatrzymajGlos() {
     glosNr++;
     if (glosOdtwarzacz) { try { glosOdtwarzacz.pause(); } catch (e) {} glosOdtwarzacz = null; }
@@ -165,38 +170,54 @@
     try { localStorage.setItem(ZNAKI_KLUCZ, JSON.stringify({ dzien: dzisWarszawa(), znaki: znakiDzis() + n })); } catch (e) {}
     window.dispatchEvent(new Event("czeslaw-diag"));
   }
-  async function glosZdalny(tekst, koniec) {
+  async function glosZdalny(tekst, koniec, opcje) {
     if (glosWylaczony || typeof Audio !== "function") return false;
-    var moj = ++glosNr, przerwij = new AbortController(), czas = setTimeout(function () { przerwij.abort(); }, GLOS_CZEKAJ_MS), adres = "";
+    var limit = opcje && opcje.mozg === true ? GLOS_CZEKAJ_MOZG_MS : GLOS_CZEKAJ_MS, t0 = teraz(), etap = "czas minął (funkcja nie odpowiedziała)", a = null;
+    var moj = ++glosNr, przerwij = new AbortController(), czas = setTimeout(function () { przerwij.abort(); }, limit), adres = "";
+    function rezygnuj(powod) {
+      /* Po rezygnacji nagranie nie może już zagrać: scena czyta głosem zapasowym, a dwa głosy naraz są wykluczone. */
+      try { przerwij.abort(); } catch (e) {}
+      if (a) { try { a.onended = null; a.onerror = null; a.pause(); } catch (e) {} }
+      if (moj === glosNr) glosOdtwarzacz = null;
+      if (adres) { try { URL.revokeObjectURL(adres); } catch (e2) {} }
+      glosZapas = { powod: powod, ms: Math.round(teraz() - t0) }; diagGlosu();
+      return false;
+    }
     try {
       var r = await sb.auth.getSession();
       var token = r && r.data && r.data.session ? r.data.session.access_token : "";
-      if (!token) return false;
+      if (!token) return rezygnuj("brak sesji");
       var odp = await fetch(window.SB_FN_URL + "/czeslaw-glos", {
         method: "POST", signal: przerwij.signal,
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
         body: JSON.stringify({ tekst: tekst })
       });
+      clearTimeout(czas);
+      glosFunkcja = { ms: Math.round(teraz() - t0), zrodlo: odp.ok ? String(odp.headers.get("x-czeslaw-glos") || "") : "" }; diagGlosu();
       if (!odp.ok) {
         var d = null; try { d = await odp.json(); } catch (e) {}
         if (d && d.wylacz === true) glosWylaczony = true;
-        return false;
+        return rezygnuj("kod HTTP " + odp.status);
       }
+      etap = "czas minął (pobieranie nagrania)";
+      czas = setTimeout(function () { przerwij.abort(); }, GLOS_POBIERZ_MS);
       doliczZnaki(Number(odp.headers.get("x-czeslaw-znaki")));
       var dane = await odp.blob();
+      clearTimeout(czas);
       if (moj !== glosNr) return true;
+      etap = "błąd odtwarzania";
       adres = URL.createObjectURL(dane);
-      var a = new Audio(adres), zwolniony = false;
+      a = new Audio(adres);
+      var zwolniony = false, gra = false;
       var zwolnij = function () { if (!zwolniony) { zwolniony = true; try { URL.revokeObjectURL(adres); } catch (e) {} } };
       a.onended = function () { zwolnij(); if (moj === glosNr) { glosOdtwarzacz = null; koniec(); } };
-      a.onerror = function () { zwolnij(); if (moj === glosNr) { glosOdtwarzacz = null; koniec(); } };
+      a.onerror = function () { zwolnij(); if (gra && moj === glosNr) { glosOdtwarzacz = null; koniec(); } };
       glosOdtwarzacz = a;
       await a.play();
+      gra = true;
       return true;
     } catch (e) {
-      if (moj === glosNr) glosOdtwarzacz = null;
-      if (adres) { try { URL.revokeObjectURL(adres); } catch (e2) {} }
-      return false;
+      return rezygnuj(etap);
     } finally { clearTimeout(czas); }
   }
   async function pytajMozg(tekst, historia) {
@@ -212,6 +233,24 @@
     if (d && d.limit === true) return { limit: true };
     if (odp.ok && d && d.ok === true && typeof d.odpowiedz === "string") return { ok: true, odpowiedz: d.odpowiedz, glos: d.glos === true };
     return {};
+  }
+
+  /* Odpowiedź zawsze w całości w swoim polu (blizna 618): największa czcionka, przy której tekst się mieści; przy najmniejszej pole się przewija. */
+  var ROZMIARY_ODPOWIEDZI = 4;
+  function dopasujOdpowiedz() {
+    var el = $('cz-odpowiedz');
+    for (var r = 1; r <= ROZMIARY_ODPOWIEDZI; r++) {
+      el.setAttribute('data-rozmiar', String(r));
+      if (el.scrollHeight <= el.clientHeight + 1) break;
+    }
+    el.scrollTop = 0;
+  }
+  function pilnujNapisow() {
+    var obs = new MutationObserver(dopasujOdpowiedz);
+    obs.observe($('cz-odpowiedz'), { childList: true, characterData: true, subtree: true });
+    obs.observe($('cz-pytanie'), { childList: true, characterData: true, subtree: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(dopasujOdpowiedz);
+    dopasujOdpowiedz();
   }
 
   function uruchom() {
@@ -234,9 +273,12 @@
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
       if (ev.code === 'Space') { ev.preventDefault(); if (!spacja) { spacja = true; scena.nacisnij(); } return; }
       if (ev.key === 'f' || ev.key === 'F') { pelnyEkran(); return; }
+      if (ev.key === 'h' || ev.key === 'H') { $('cz-kwestie').hidden = !$('cz-kwestie').hidden; dopasujOdpowiedz(); return; }
       if (/^[1-9]$/.test(ev.key)) scena.kwestia(Number(ev.key) - 1);
     });
     document.addEventListener('keyup', function (ev) { if (ev.code === 'Space' && spacja) { spacja = false; scena.pusc(); } });
+    $('cz-kwestie').hidden = !DIAG;
+    pilnujNapisow();
     if (DIAG) pokazDiagnoze();
     document.body.classList.remove('cz-czeka');
   }

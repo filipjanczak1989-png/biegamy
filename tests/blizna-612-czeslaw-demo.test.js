@@ -195,7 +195,7 @@ test('(7) głos: tylko polski, bez sieci tylko lokalny, eSpeak na końcu; zdania
 test('(8) przytrzymaj i mów: słucha, pokazuje napis, bez mózgu odpowiada gotowym wejściem na głos', async () => {
   const s = zbuduj();
   assert.strictEqual(s.scena.stan(), 'gotowy');
-  assert.strictEqual(s.el.stan.textContent, 'Przytrzymaj przycisk i mów');
+  assert.strictEqual(s.el.stan.textContent, '', 'w spoczynku bez napisu: duży przycisk wystarcza (blizna 618)');
   s.el.przycisk.wyslij('pointerdown', { preventDefault() {} });
   assert.strictEqual(s.scena.stan(), 'slucham');
   assert.strictEqual(s.el.przycisk.atr['aria-pressed'], 'true');
@@ -402,8 +402,8 @@ test('(16b) długa odpowiedź (z mózgu) dostaje mniejsze pismo, napisy mają st
   assert.strictEqual(s.el.odpowiedz.atr['data-dlugi'], '0');
   s.scena.mow('a'.repeat(161));
   assert.strictEqual(s.el.odpowiedz.atr['data-dlugi'], '1');
-  assert.match(CSS, /\.cz-odpowiedz\[data-dlugi="1"\] \{ font-size: 30px; \}/);
-  assert.match(CSS, /\.cz-napisy \{[^}]*height: 290px; overflow: hidden;/);
+  assert.match(CSS, /\.cz-odpowiedz\[data-rozmiar="3"\] \{ font-size: 30px; \}/, 'rozmiar czcionki dobiera strona pomiarem, nie długość tekstu (blizna 618)');
+  assert.match(CSS, /\.cz-napisy \{[^}]*height: 440px; overflow: hidden;/);
   assert.ok(!/class="ik[ "]/.test(HTML), 'klasa .ik maluje maskę, nie rysunek SVG');
   assert.match(HTML, /<svg class="cz-ik"/);
 });
