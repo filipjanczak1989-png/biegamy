@@ -10,6 +10,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import "../../../js/czeslaw-kwestie.js";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
+import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
 import { KUBELEK, USTAWIENIE_DOMYSLNE, listaGotowych, obsluz } from "../_shared/czeslaw-glos.mjs";
 
 const CZAS_DOSTAWCY_MS = 8000;
@@ -20,10 +21,12 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
-  "Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki",
+  "Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy",
 };
-function json(status: number, cialo: unknown) {
-  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+// Czasy etapów (blizna 625): same nazwy etapów i liczby milisekund, do pomiaru w ?diag=1.
+function json(status: number, cialo: unknown, czasy?: unknown) {
+  const etapy = naglowekCzasow(czasy);
+  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store", ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
 }
 
 Deno.serve(async (req) => {
@@ -46,6 +49,7 @@ Deno.serve(async (req) => {
 
   try {
     const wynik: any = await obsluz(cialo, {
+      zegarMs: () => performance.now(),
       ustawienie: Deno.env.get("CZESLAW_GLOS") || USTAWIENIE_DOMYSLNE,
       maKlucz: !!KLUCZ_GLOSU,
       gotowe: GOTOWE,
@@ -65,24 +69,27 @@ Deno.serve(async (req) => {
         if (error) console.error("[czeslaw-glos] zapis nagrania nieudany");
       },
       syntezuj: async ({ glos, model, tekst }: { glos: string; model: string; tekst: string }) => {
+        const start = performance.now();
         const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(glos) + "?output_format=mp3_44100_128", {
           method: "POST",
           headers: { "Content-Type": "application/json", "xi-api-key": KLUCZ_GLOSU },
           body: JSON.stringify({ text: tekst, model_id: model, language_code: "pl" }),
           signal: AbortSignal.timeout(CZAS_DOSTAWCY_MS),
         });
+        const pierwszyMs = performance.now() - start;
         if (!r.ok) {
           let powod = "";
           try { const j = await r.json(); powod = String(j?.detail?.code || j?.detail?.status || "").slice(0, 40); } catch (_) { powod = ""; }
           console.error("[czeslaw-glos] dostawca odpowiedział kodem", r.status, powod || "bez powodu");
           return { ok: false, dzwiek: null, kod: r.status, powod };
         }
-        return { ok: true, dzwiek: new Uint8Array(await r.arrayBuffer()) };
+        return { ok: true, dzwiek: new Uint8Array(await r.arrayBuffer()), pierwszyMs };
       },
       zdarzenie: (nazwa: string, znaki: number) => { console.log("[czeslaw-glos]", nazwa, "znaki:", znaki); },
     });
-    if (wynik.status !== 200 || !wynik.dzwiek) return json(wynik.status, wynik.cialo);
-    return new Response(wynik.dzwiek, { status: 200, headers: { ...CORS, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "x-czeslaw-glos": wynik.zrodlo, "x-czeslaw-znaki": String(wynik.znaki) } });
+    if (wynik.status !== 200 || !wynik.dzwiek) return json(wynik.status, wynik.cialo, wynik.czasy);
+    const etapy = naglowekCzasow(wynik.czasy);
+    return new Response(wynik.dzwiek, { status: 200, headers: { ...CORS, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "x-czeslaw-glos": wynik.zrodlo, "x-czeslaw-znaki": String(wynik.znaki), ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
   } catch (e) {
     console.error("[czeslaw-glos] błąd:", (e as Error)?.name || "bez nazwy");
     return json(500, { blad: "blad" });

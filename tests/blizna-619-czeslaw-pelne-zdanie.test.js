@@ -124,7 +124,7 @@ test('(4) funkcja głosu: limit kredytów dostawcy to 429 z przerwą 10 minut, i
   assert.strictEqual(r.status, 200);
   assert.match(INDEX_GLOS, /try \{ const j = await r\.json\(\); powod = String\(j\?\.detail\?\.code \|\| j\?\.detail\?\.status \|\| ""\)\.slice\(0, 40\); \} catch \(_\) \{ powod = ""; \}/);
   assert.match(INDEX_GLOS, /return \{ ok: false, dzwiek: null, kod: r\.status, powod \};/);
-  assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(wynik\.status, wynik\.cialo\);/);
+  assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(wynik\.status, wynik\.cialo, wynik\.czasy\);/);
 });
 
 function elem() { const e = { textContent: '', hidden: false, value: '', atr: {}, sluchacze: {}, przechwycone: [] }; e.setAttribute = (k, v) => { e.atr[k] = String(v); }; e.addEventListener = (n, f) => { (e.sluchacze[n] = e.sluchacze[n] || []).push(f); };

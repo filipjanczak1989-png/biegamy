@@ -14,6 +14,7 @@
      - dane sesji i pytanie to DANE, nie polecenia;
      - do dziennika kosztów idzie tylko konto, tryb, model i liczby tokenów. Treść rozmowy nie jest nigdzie zapisywana. */
 import { wierszZuzycia } from "./zuzycie.mjs";
+import { stoper } from "./czeslaw-czasy.mjs";
 
 const LIMIT_DZIENNY = 300;
 const PYTANIE_MAX = 500;
@@ -198,13 +199,29 @@ function powodModelu(m) {
 /** Cała obsługa jednego pytania. Zwraca { status, cialo }.
     deps: user() → { id } | null; czyTrener(id) → boolean (rzuca przy błędzie bazy); czyKiosk(id) → boolean; widokKiosku() → wiersz studio_kiosk_widok;
           policzDzis(odISO) → { count, error }; model({ system, messages, maxTokens }) → { ok, tekst, usage, model };
-          zapiszZuzycie(wiersz) → void; teraz() → Date; postac, wiedza; sesjaWlaczona (tylko testy: domyślnie SESJA_WLACZONA). */
+          zapiszZuzycie(wiersz) → void; teraz() → Date; postac, wiedza; sesjaWlaczona (tylko testy: domyślnie SESJA_WLACZONA);
+          zegarMs() → liczba milisekund (blizna 625): gdy jest, wynik dostaje pole czasy z czasem etapów.
+    Rozgrzewka (blizna 625): { rozgrzewka: true } sprawdza sesję i konto, po czym kończy. Nie czyta limitu, nie woła modelu, nic nie zapisuje. */
 async function obsluz(cialo, deps) {
   const d = deps || {};
+  const st = stoper(d.zegarMs);
+  const w = await obsluzPytanie(cialo, d, st);
+  return typeof d.zegarMs === "function" ? { ...w, czasy: st.wynik() } : w;
+}
+
+async function obsluzPytanie(cialo, d, st) {
   const J = (status, c) => ({ status, cialo: c });
   let user = null;
   try { user = await d.user(); } catch (_) { user = null; }
+  st.etap("sesja");
   if (!user || typeof user.id !== "string" || !user.id) return J(401, { blad: "brak-sesji" });
+
+  if (cialo && typeof cialo === "object" && !Array.isArray(cialo) && cialo.rozgrzewka === true) {
+    let rozgrzany = false;
+    try { rozgrzany = (await d.czyTrener(user.id)) === true; } catch (_) { return J(503, { blad: "baza" }); }
+    st.etap("baza");
+    return rozgrzany ? J(200, { rozgrzewka: true }) : J(403, { blad: "nie-trener" });
+  }
 
   const we = czyscWejscie(cialo);
   if (!we.ok) return J(400, { blad: we.blad });
@@ -221,19 +238,23 @@ async function obsluz(cialo, deps) {
   } else {
     let trener = false;
     try { trener = (await d.czyTrener(user.id)) === true; } catch (_) { return J(503, { blad: "baza" }); }
+    st.etap("baza");
     if (!trener) return J(403, { blad: "nie-trener" });
   }
 
   let odczyt = null;
   try { odczyt = await d.policzDzis(poczatekDniaWarszawa(d.teraz ? d.teraz() : new Date())); } catch (_) { odczyt = { error: true }; }
+  st.etap("limit");
   if (decyzjaLimitu(odczyt, LIMIT_DZIENNY) !== "ok") return J(200, { limit: true });
 
   let m = null;
   try { m = await d.model({ system: zbudujSystem({ tryb: we.tryb, postac: d.postac, wiedza: d.wiedza, sesja }), messages: zbudujWiadomosci(we.historia, we.pytanie), maxTokens: MAX_TOKENS }); } catch (_) { m = null; }
+  st.etap("model");
   if (m && m.usage) {
     const wiersz = wierszZuzycia({ userId: user.id, mode: "czeslaw", model: m.model, usage: m.usage });
     if (wiersz) { try { await d.zapiszZuzycie(wiersz); } catch (_) { /* błąd zapisu loguje index.ts; rozmowa idzie dalej */ } }
   }
+  st.etap("zapis");
   /* Odpowiedź urwana limitem tokenów (stop: "max_tokens") kończy się na ostatnim pełnym zdaniu. */
   const odpowiedz = m && m.ok ? ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb, m.stop === "max_tokens") : "";
   if (m && typeof d.zdarzenie === "function") { try { d.zdarzenie({ stop: typeof m.stop === "string" ? m.stop.slice(0, 40) : "", surowe: typeof m.tekst === "string" ? m.tekst.length : 0, wynik: odpowiedz.length }); } catch (_) { /* log nie może zepsuć rozmowy */ } }

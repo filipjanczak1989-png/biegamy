@@ -247,7 +247,8 @@ test('(14) funkcja: JWT wymagane, wymagajUsera, klucze tylko z sekretów, model 
   assert.deepStrictEqual(tabele, ['.from("ai_usage_log")', '.from("ai_usage_log")', '.from("coaches")'], 'funkcja nie czyta żadnej tabeli zawodników');
   assert.ok(!/console\.|Deno\.|fetch\(|createClient/.test(bezKomentarzy(MOZG)), 'moduł mózgu czysty: bez sieci, bazy i logów');
   assert.match(MOZG, /^import \{ wierszZuzycia \} from "\.\/zuzycie\.mjs";$/m);
-  assert.strictEqual((MOZG.match(/^import /gm) || []).length, 1);
+  assert.match(MOZG, /^import \{ stoper \} from "\.\/czeslaw-czasy\.mjs";$/m, 'stoper etapów (blizna 625) to też czysty moduł');
+  assert.strictEqual((MOZG.match(/^import /gm) || []).length, 2);
 });
 
 test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z tokenem sesji, treść dalej tylko przez textContent', () => {
@@ -263,5 +264,5 @@ test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z toke
   assert.ok(!/"sesja"|tryb: "s/.test(DEMO), 'stanowisko testowe nie zna trybu sesja');
   assert.ok(!/innerHTML|insertAdjacentHTML/.test(DEMO));
   assert.deepStrictEqual((DEMO.match(/fetch\(window\.SB_FN_URL \+ "\/[a-z-]+"/g) || []).map((x) => x.split('"')[1]).sort(), ['/czeslaw', '/czeslaw-glos'], 'strona woła tylko mózg i głos Czesława (głos od blizny 616)');
-  assert.strictEqual((DEMO.match(/fetch\(/g) || []).length, 2, 'dwa żądania sieciowe na stronie: mózg i głos');
+  assert.strictEqual((DEMO.match(/fetch\(/g) || []).length, 3, 'trzy miejsca z żądaniem sieciowym na stronie: mózg, głos i rozgrzewka obu funkcji (blizna 625)');
 });

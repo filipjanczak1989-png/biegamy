@@ -15,6 +15,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { opisBleduZuzycia } from "../_shared/zuzycie.mjs";
 import { obsluz } from "../_shared/czeslaw-mozg.mjs";
+import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
 import { POSTAC } from "../_shared/czeslaw-postac.mjs";
 import { WIEDZA } from "../_shared/czeslaw-wiedza.mjs";
 
@@ -26,9 +27,12 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
+  "Access-Control-Expose-Headers": "x-czeslaw-czasy",
 };
-function json(status: number, cialo: unknown) {
-  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+// Czasy etapów (blizna 625): same nazwy etapów i liczby milisekund, do pomiaru w ?diag=1.
+function json(status: number, cialo: unknown, czasy?: unknown) {
+  const etapy = naglowekCzasow(czasy);
+  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store", ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
 }
 
 Deno.serve(async (req) => {
@@ -50,7 +54,8 @@ Deno.serve(async (req) => {
   const admin = createClient(SB_URL, KLUCZ_SERWERA);
 
   try {
-    const wynik = await obsluz(cialo, {
+    const wynik: any = await obsluz(cialo, {
+      zegarMs: () => performance.now(),
       postac: POSTAC,
       wiedza: WIEDZA,
       teraz: () => new Date(),
@@ -96,7 +101,7 @@ Deno.serve(async (req) => {
         if (eZuz) console.error(opisBleduZuzycia("czeslaw", eZuz));
       },
     });
-    return json(wynik.status, wynik.cialo);
+    return json(wynik.status, wynik.cialo, wynik.czasy);
   } catch (e) {
     console.error("[czeslaw] błąd:", (e as Error)?.name || "bez nazwy");
     return json(500, { blad: "blad" });

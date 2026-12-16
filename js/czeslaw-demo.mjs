@@ -5,7 +5,7 @@
 // Zależności (rozpoznawanie, synteza, zegar, sieć) są podawane z zewnątrz, żeby scenę dało się sprawdzić bez przeglądarki.
 (function (g) {
   "use strict";
-  var CZEKAJ_NA_MOZG_MS = 6000, HISTORIA_MAX = 6, PYTANIE_MAX = 500, USTA_MS = 110, USTA_KSZTALTOW = 5, DLUGI_OD = 160, DOSLUCH_MS = 600;
+  var CZEKAJ_NA_MOZG_MS = 6000, HISTORIA_MAX = 6, PYTANIE_MAX = 500, USTA_MS = 110, USTA_KSZTALTOW = 5, DLUGI_OD = 160, DOSLUCH_MS = 600, OS_MAX = 10;
   var PRZEDROSTKI = ["prze", "przy", "roz", "pod", "nad", "na", "wy", "po", "za", "do", "od", "ze", "z", "s", "u", "o"];
   var STANY = { gotowy: "", czekam: "Chwila…", slucham: "Słucham…", mysle: "Myślę…", szukam: "Czesław szuka słów…", mowie: "Mówię…" };
 
@@ -88,6 +88,34 @@
     var t = String(tekst || " "), c = t.charCodeAt(krok % t.length) || 0;
     return /[\s.,!?…]/.test(t.charAt(krok % t.length)) ? 0 : 1 + (c + krok) % (USTA_KSZTALTOW - 1);
   }
+  /** Mediana liczb (blizna 625); pusta lista = null. */
+  function mediana(liczby) {
+    var l = (Array.isArray(liczby) ? liczby : []).filter(function (x) { return typeof x === "number" && isFinite(x); }).sort(function (a, b) { return a - b; });
+    if (!l.length) return null;
+    var p = Math.floor(l.length / 2);
+    return l.length % 2 ? l[p] : Math.round((l[p - 1] + l[p]) / 2);
+  }
+  /** Czasy etapów z nagłówka funkcji ("sesja=12;baza=30") jako lista [nazwa, ms]. Napis w innym kształcie = pusta lista: do diagnostyki nie przechodzi nic poza stałymi nazwami i liczbami. */
+  function czytajCzasy(napis) {
+    var t = String(napis == null ? "" : napis);
+    if (!/^[a-z]{1,12}=\d{1,6}(;[a-z]{1,12}=\d{1,6}){0,7}$/.test(t)) return [];
+    return t.split(";").map(function (cz) { var p = cz.split("="); return [p[0], Number(p[1])]; });
+  }
+  var ETAPY = { pierwszy: "dostawca do odpowiedzi" };
+  function opisCzasow(napis) { return czytajCzasy(napis).map(function (e) { return (ETAPY[e[0]] || e[0]) + " " + e[1] + " ms"; }).join(", "); }
+  var DROGI = { mozg: "odpowiedź mózgu", wejscie: "gotowe wejście", zastepczy: "tekst zastępczy", pusty: "nic nie usłyszał" }, GLOSY = { zdalny: "głos zdalny", zapasowy: "głos zapasowy" };
+  /** Oś czasu ostatniej rozmowy (blizna 625): wszystkie czasy liczone od puszczenia przycisku. */
+  function wierszeOsi(ost) {
+    var os = ost && ost.os, w = [];
+    if (!os) return w;
+    var opis = [DROGI[os.droga], GLOSY[os.glos]].filter(Boolean).join(", ");
+    w.push("Od puszczenia przycisku do pierwszego dźwięku: " + (os.dzwiek !== null ? os.dzwiek + " ms" : os.glos === "brak" ? "bez dźwięku (same napisy)" : "jeszcze nie zagrał") + (opis ? " (" + opis + ")" : ""));
+    var kroki = [["tekst z rozpoznania", os.tekst], ["odpowiedź mózgu", os.mozg], ["nagłówki funkcji głosu", os.naglowki], ["pierwszy dźwięk", os.dzwiek]]
+      .filter(function (k) { return k[1] !== null; }).map(function (k) { return k[0] + " po " + k[1] + " ms"; });
+    if (kroki.length) w.push("  " + kroki.join(", "));
+    if (ost.osProb > 0) w.push("Mediana do pierwszego dźwięku (odpowiedzi mózgu, ostatnie " + ost.osProb + "): " + ost.osMediana + " ms");
+    return w;
+  }
   /** Wiersze do trybu ?diag=1: co ta przeglądarka umie. */
   function diagnoza(srodowisko) {
     var s = srodowisko || {}, glosy = s.glosy || [], pl = glosy.filter(function (v) { return /^pl([-_]|$)/i.test(String(v.lang || "")); });
@@ -111,18 +139,22 @@
       var sl = ost.sluch;
       if (sl) w.push("Ostatni nasłuch: usłyszane " + (sl.uslyszane ? "„" + sl.uslyszane + "”" : "NIC") + "; błąd: " + (sl.blad || "brak") + "; mikrofon ruszył po " + (sl.doMikrofonuMs === null ? "— (nie zgłosił startu)" : sl.doMikrofonuMs + " ms") +
         "; przycisk trzymany " + (sl.trzymanieMs === null ? "—" : sl.trzymanieMs + " ms"));
+      wierszeOsi(ost).forEach(function (x) { w.push(x); });
     } else w.push("Ostatnio czytał: jeszcze nic");
-    var gf = s.glosFunkcja, gz = s.glosZapas;
+    var gf = s.glosFunkcja, gz = s.glosZapas, rg = s.rozgrzewka, mf = s.mozgFunkcja;
+    if (mf && opisCzasow(mf.czasy)) w.push("Funkcja mózgu w środku: " + opisCzasow(mf.czasy));
     if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : ""));
+    if (gf && opisCzasow(gf.czasy)) w.push("Funkcja głosu w środku: " + opisCzasow(gf.czasy));
+    if (rg && rg.mozg && rg.glos) w.push("Rozgrzewka funkcji: mózg " + Number(rg.mozg.ms) + " ms (kod " + Number(rg.mozg.kod) + "), głos " + Number(rg.glos.ms) + " ms (kod " + Number(rg.glos.kod) + ")");
     if (gz) w.push("Ostatnie przejście na głos zapasowy: " + gz.powod + " po " + gz.ms + " ms");
     if (s.znakiDzis !== undefined) w.push("Znaki wysłane dziś do dostawcy głosu (z tego urządzenia): " + s.znakiDzis);
     return w;
   }
 
-  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst, koniec), zatrzymajGlos(), online(), zegar, mozg, los() } */
+  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst, koniec, opcje, znacznik), zatrzymajGlos(), rozgrzej(), online(), zegar, mozg, los() } */
   function scena(o) {
     var el = o.el, K = o.kwestie || {}, zegar = o.zegar || g;
-    var s = { stan: "gotowy", rec: null, tekst: "", historia: [], mowa: 0, usta: null, planB: "", wariant: {}, ostatnio: null };
+    var s = { stan: "gotowy", rec: null, tekst: "", historia: [], mowa: 0, usta: null, planB: "", wariant: {}, ostatnio: null, os: null, osCzasy: [] };
     var los = typeof o.los === "function" ? o.los : function () { return 0; };
     function wariant(id, tekst, warianty) {
       var w = wersje(tekst, warianty), i = losujBezPowtorki(w.length, s.wariant[id], los());
@@ -136,6 +168,23 @@
       if (g.BM_CZESLAW) g.BM_CZESLAW.ostatnio = s.ostatnio;
       try { if (typeof g.dispatchEvent === "function" && typeof g.Event === "function") g.dispatchEvent(new g.Event("czeslaw-diag")); } catch (e) {}
     }
+    /* Oś czasu rozmowy (blizna 625): start przy puszczeniu przycisku, potem tekst z rozpoznania, odpowiedź mózgu, nagłówki funkcji głosu i pierwszy dźwięk.
+       Znacznik trafia tylko do rozmowy, która go zamówiła; spóźniony z poprzedniej jest pomijany. Do mediany wchodzą same odpowiedzi mózgu. */
+    function osPokaz(os) {
+      zapamietaj({ os: { tekst: os.tekst, mozg: os.mozg, naglowki: os.naglowki, dzwiek: os.dzwiek, droga: os.droga, glos: os.glos }, osMediana: mediana(s.osCzasy), osProb: s.osCzasy.length });
+    }
+    function osNowa() { s.os = { t0: czas(), tekst: null, mozg: null, naglowki: null, dzwiek: null, droga: "", glos: "" }; osPokaz(s.os); }
+    function osZnacz(os, nazwa, glos) {
+      if (!os || os !== s.os || os[nazwa] !== null) return;
+      os[nazwa] = Math.max(0, Math.round(czas() - os.t0));
+      if (nazwa === "dzwiek") {
+        os.glos = glos;
+        if (os.droga === "mozg") { s.osCzasy.push(os.dzwiek); if (s.osCzasy.length > OS_MAX) s.osCzasy = s.osCzasy.slice(-OS_MAX); }
+      }
+      osPokaz(os);
+    }
+    function osDroga(droga) { if (s.os && !s.os.droga) { s.os.droga = droga; osPokaz(s.os); } }
+    function osBezDzwieku(os) { if (os) { os.glos = "brak"; osPokaz(os); } }
     var lista = (K.KWESTIE || []).filter(function (k) { return !k.doAkceptacji || K.POKAZUJ_DO_AKCEPTACJI !== false; });
 
     function ustawStan(n) {
@@ -169,7 +218,7 @@
         opcje.bezGlosu = odpowiedź tylko na ekranie: nie idzie ani do głosu zdalnego, ani do głosu przeglądarki (odpowiedzi o konkretnych osobach). */
     function mow(tekst, opcje) {
       zatrzymajMowe();
-      var moje = s.mowa, t = String(tekst || "");
+      var moje = s.mowa, t = String(tekst || ""), os = s.os;
       if (el.odpowiedz) { el.odpowiedz.textContent = t; el.odpowiedz.setAttribute("data-dlugi", t.length > DLUGI_OD ? "1" : "0"); }
       /* Odpowiedź mózgu czeka na nagranie dłużej niż gotowe wejście (blizna 618): do pierwszego dźwięku stan „szuka słów”, usta ruszają dopiero z głosem. */
       var czeka = !!(opcje && opcje.mozg === true && opcje.bezGlosu !== true && o.glosZdalny);
@@ -183,24 +232,26 @@
       function wbudowany() {
         var glos = o.synteza && o.Wypowiedz ? wybierzGlos(o.synteza.getVoices(), !o.online()) : null;
         zapamietaj({ zdalny: false, glos: glos ? { name: glos.name, lang: glos.lang, localService: glos.localService } : null });
-        if (!glos) { zegar.setTimeout(koniec, Math.max(1200, t.length * 60)); return; }
+        if (!glos) { osBezDzwieku(os); zegar.setTimeout(koniec, Math.max(1200, t.length * 60)); return; }
         var zdania = podzielNaZdania(t), i = 0;
         (function nastepne() {
           if (moje !== s.mowa) return;
           if (i >= zdania.length) return koniec();
           var w = new o.Wypowiedz(zdania[i++]);
           w.lang = "pl-PL"; w.voice = glos; w.rate = 0.95; w.pitch = 0.8;
+          w.onstart = function () { osZnacz(os, "dzwiek", "zapasowy"); };
           w.onend = nastepne; w.onerror = nastepne;
           o.synteza.speak(w);
         })();
       }
       if (opcje && opcje.bezGlosu === true) {
         zapamietaj({ zdalny: false, glos: null, bezGlosu: true });
+        osBezDzwieku(os);
         zegar.setTimeout(koniec, Math.max(1200, t.length * 60));
         return;
       }
       zapamietaj({ bezGlosu: false });
-      Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec, { mozg: !!(opcje && opcje.mozg === true) }) : false).then(function (zagrane) {
+      Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec, { mozg: !!(opcje && opcje.mozg === true) }, function (nazwa) { if (nazwa === "naglowki" || nazwa === "dzwiek") osZnacz(os, nazwa, "zdalny"); }) : false).then(function (zagrane) {
         if (moje !== s.mowa) return;
         ruszaj();
         if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
@@ -219,16 +270,17 @@
       znaczek(powod);
       var k = dopasujKwestie(tekst, lista, true);
       zapamietaj({ pytanie: String(tekst || ""), wejscie: k ? k.id : "", mozg: false });
+      osDroga(k ? "wejscie" : "zastepczy");
       mow(k ? tekstKwestii(k) : zastepczy(rodzaj));
     }
     function odpowiedz(pytanie) {
       var p = String(pytanie || "").replace(/\s+/g, " ").trim().slice(0, PYTANIE_MAX);
       if (el.pytanie) el.pytanie.textContent = p;
-      if (!p) { zapamietaj({ pytanie: "", wejscie: "", mozg: false }); mow(wariant("nie", K.NIE_DOSLYSZALEM, K.NIE_DOSLYSZALEM_WARIANTY)); return Promise.resolve(); }
+      if (!p) { zapamietaj({ pytanie: "", wejscie: "", mozg: false }); osDroga("pusty"); mow(wariant("nie", K.NIE_DOSLYSZALEM, K.NIE_DOSLYSZALEM_WARIANTY)); return Promise.resolve(); }
       if (!o.mozg || !o.pytaj) { zPlanuB(p, ""); return Promise.resolve(); }
       if (!o.online()) { zPlanuB(p, "brak internetu", "siec"); return Promise.resolve(); }
       ustawStan("mysle");
-      var moje = ++s.mowa, zaPozno = false, t0 = czas();
+      var moje = ++s.mowa, zaPozno = false, t0 = czas(), os = s.os;
       function awaria(powod, szczegol, rodzaj) {
         zapamietaj({ bladMozgu: { powod: String(szczegol || powod).slice(0, 120), ms: Math.max(0, czas() - t0) } });
         zPlanuB(p, powod, rodzaj);
@@ -236,8 +288,10 @@
       var limit = new Promise(function (ok) { zegar.setTimeout(function () { zaPozno = true; ok({ czas: true }); }, CZEKAJ_NA_MOZG_MS); });
       return Promise.race([Promise.resolve().then(function () { return o.pytaj(p, s.historia.slice()); }), limit]).then(function (r) {
         if (moje !== s.mowa) return;
+        osZnacz(os, "mozg");
         if (r && r.ok && typeof r.odpowiedz === "string" && r.odpowiedz.trim()) {
           znaczek("");
+          osDroga("mozg");
           zapamietaj({ pytanie: p, wejscie: "", mozg: true, bladMozgu: null });
           s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
           if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
@@ -255,6 +309,9 @@
     function nacisnij() {
       if (s.stan === "slucham" || s.stan === "czekam") return;
       zatrzymajMowe();
+      s.os = null;
+      /* Rozgrzewka funkcji (blizna 625): zanim padnie pytanie, obie funkcje dostają puste żądanie; strona pilnuje, żeby nie częściej niż co pół minuty. */
+      try { if (typeof o.rozgrzej === "function") o.rozgrzej(); } catch (e) {}
       s.tekst = "";
       if (el.pytanie) el.pytanie.textContent = "";
       var rec = o.rozpoznawanie ? o.rozpoznawanie() : null;
@@ -282,6 +339,7 @@
         zapamietaj({ sluch: sluch });
         var k = blad ? komunikatRozpoznawania(blad) : null;
         if (k && k.pisz) { pokazPisanie(); if (el.odpowiedz) el.odpowiedz.textContent = k.tekst; ustawStan("gotowy"); return; }
+        osZnacz(s.os, "tekst");
         odpowiedz(s.tekst);
       };
       ustawStan("czekam");
@@ -292,6 +350,7 @@
       var rec = s.rec;
       s.puszczam = true;
       if (s.sluch) s.sluch.trzymanieMs = Math.round(czas() - s.wcisniete);
+      osNowa();
       zegar.setTimeout(function () { if (s.rec === rec) { try { rec.stop(); } catch (e) {} } }, DOSLUCH_MS);
     }
     function kwestia(i) {
@@ -299,6 +358,7 @@
       if (!k) return;
       if (s.rec) { var r = s.rec; s.rec = null; try { r.abort(); } catch (e) {} }
       if (el.pytanie) el.pytanie.textContent = "";
+      s.os = null;
       mow(tekstKwestii(k));
     }
 
@@ -325,7 +385,7 @@
         if (ev && ev.preventDefault) ev.preventDefault();
         var t = el.pole ? el.pole.value : "";
         if (el.pole) el.pole.value = "";
-        zatrzymajMowe(); odpowiedz(t);
+        zatrzymajMowe(); s.os = null; odpowiedz(t);
       });
       ustawStan("gotowy"); usta(0); znaczek("");
     }
@@ -333,5 +393,5 @@
   }
 
   g.BM_CZESLAW = { normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,
-    ksztaltUst: ksztaltUst, diagnoza: diagnoza, losujBezPowtorki: losujBezPowtorki, wersje: wersje, bezPrzedrostkow: bezPrzedrostkow, opisGlosu: opisGlosu, scena: scena, CZEKAJ_NA_MOZG_MS: CZEKAJ_NA_MOZG_MS, HISTORIA_MAX: HISTORIA_MAX, PYTANIE_MAX: PYTANIE_MAX, USTA_KSZTALTOW: USTA_KSZTALTOW };
+    ksztaltUst: ksztaltUst, diagnoza: diagnoza, losujBezPowtorki: losujBezPowtorki, wersje: wersje, bezPrzedrostkow: bezPrzedrostkow, opisGlosu: opisGlosu, mediana: mediana, czytajCzasy: czytajCzasy, scena: scena, OS_MAX: OS_MAX, CZEKAJ_NA_MOZG_MS: CZEKAJ_NA_MOZG_MS, HISTORIA_MAX: HISTORIA_MAX, PYTANIE_MAX: PYTANIE_MAX, USTA_KSZTALTOW: USTA_KSZTALTOW };
 })(globalThis);

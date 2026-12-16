@@ -135,7 +135,9 @@
         ostatnio: window.BM_CZESLAW.ostatnio || null,
         znakiDzis: znakiDzis(),
         glosFunkcja: glosFunkcja,
-        glosZapas: glosZapas
+        glosZapas: glosZapas,
+        rozgrzewka: rozgrzewka,
+        mozgFunkcja: mozgFunkcja
       }).concat(['Przeglądarka: ' + navigator.userAgent]).join('\n');
     }
     odswiez();
@@ -170,10 +172,12 @@
     try { localStorage.setItem(ZNAKI_KLUCZ, JSON.stringify({ dzien: dzisWarszawa(), znaki: znakiDzis() + n })); } catch (e) {}
     window.dispatchEvent(new Event("czeslaw-diag"));
   }
-  async function glosZdalny(tekst, koniec, opcje) {
+  async function glosZdalny(tekst, koniec, opcje, znacznik) {
     if (glosWylaczony || typeof Audio !== "function") return false;
     var limit = opcje && opcje.mozg === true ? GLOS_CZEKAJ_MOZG_MS : GLOS_CZEKAJ_MS, t0 = teraz(), etap = "czas minął (funkcja nie odpowiedziała)", a = null;
     var moj = ++glosNr, przerwij = new AbortController(), czas = setTimeout(function () { przerwij.abort(); }, limit), adres = "";
+    /* Oś czasu (blizna 625): scena dostaje chwilę nagłówków funkcji i chwilę, w której nagranie naprawdę zaczęło grać (zdarzenie playing). */
+    function znacz(nazwa) { try { if (typeof znacznik === "function") znacznik(nazwa); } catch (e) {} }
     function rezygnuj(powod) {
       /* Po rezygnacji nagranie nie może już zagrać: scena czyta głosem zapasowym, a dwa głosy naraz są wykluczone. */
       try { przerwij.abort(); } catch (e) {}
@@ -195,7 +199,8 @@
         body: JSON.stringify({ tekst: tekst })
       });
       clearTimeout(czas);
-      glosFunkcja = { ms: Math.round(teraz() - t0), zrodlo: odp.ok ? String(odp.headers.get("x-czeslaw-glos") || "") : "" }; diagGlosu();
+      glosFunkcja = { ms: Math.round(teraz() - t0), zrodlo: odp.ok ? String(odp.headers.get("x-czeslaw-glos") || "") : "", czasy: String(odp.headers.get("x-czeslaw-czasy") || "") }; diagGlosu();
+      znacz("naglowki");
       if (!odp.ok) {
         var d = null; try { d = await odp.json(); } catch (e) {}
         if (d && d.wylacz === true) glosWylaczony = true;
@@ -219,6 +224,7 @@
       var zwolnij = function () { if (!zwolniony) { zwolniony = true; try { URL.revokeObjectURL(adres); } catch (e) {} } };
       a.onended = function () { zwolnij(); if (moj === glosNr) { glosOdtwarzacz = null; koniec(); } };
       a.onerror = function () { zwolnij(); if (gra && moj === glosNr) { glosOdtwarzacz = null; koniec(); } };
+      a.onplaying = function () { if (moj === glosNr) znacz("dzwiek"); };
       glosOdtwarzacz = a;
       await a.play();
       gra = true;
@@ -226,6 +232,28 @@
     } catch (e) {
       return rezygnuj(etap);
     } finally { clearTimeout(czas); }
+  }
+  /* Rozgrzewka (blizna 625): przy otwarciu strony i przy wciśnięciu przycisku obie funkcje dostają puste żądanie { rozgrzewka: true }.
+     Funkcja sprawdza sesję i konto, nic więcej: bez modelu, bez dostawcy głosu, bez limitu i bez kosztu. Nie częściej niż co pół minuty. */
+  var ROZGRZEWKA_CO_MS = 30000, rozgrzewkaOd = 0, rozgrzewka = null, mozgFunkcja = null;
+  async function rozgrzej() {
+    var start = Date.now();
+    if (!navigator.onLine || (rozgrzewkaOd && start - rozgrzewkaOd < ROZGRZEWKA_CO_MS)) return;
+    rozgrzewkaOd = start;
+    try {
+      var r = await sb.auth.getSession();
+      var token = r && r.data && r.data.session ? r.data.session.access_token : "";
+      if (!token) return;
+      var wyniki = await Promise.all(["czeslaw", "czeslaw-glos"].map(function (funkcja) {
+        var t0 = teraz();
+        return fetch(window.SB_FN_URL + "/" + funkcja, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
+          body: JSON.stringify({ rozgrzewka: true })
+        }).then(function (odp) { return { ms: Math.round(teraz() - t0), kod: odp.status }; }, function () { return { ms: Math.round(teraz() - t0), kod: 0 }; });
+      }));
+      rozgrzewka = { mozg: wyniki[0], glos: wyniki[1] }; diagGlosu();
+    } catch (e) {}
   }
   async function pytajMozg(tekst, historia) {
     /* Każda nieudana droga oddaje scenie powód do ?diag=1 (blizna 620): same stałe słowa i kody z funkcji, bez treści rozmowy. */
@@ -244,6 +272,7 @@
       });
     } catch (e) { return { blad: "sieć (funkcja nieosiągalna)" }; }
     var d = null;
+    try { mozgFunkcja = { czasy: String(odp.headers.get("x-czeslaw-czasy") || "") }; diagGlosu(); } catch (e) { mozgFunkcja = null; }
     try { d = await odp.json(); } catch (e) { d = null; }
     if (d && d.limit === true) return { limit: true };
     if (odp.ok && d && d.ok === true && typeof d.odpowiedz === "string") return { ok: true, odpowiedz: d.odpowiedz, glos: d.glos === true };
@@ -283,10 +312,12 @@
       Wypowiedz: window.SpeechSynthesisUtterance || null,
       online: function () { return navigator.onLine; },
       teraz: function () { return Date.now(); },
+      rozgrzej: rozgrzej,
       mozg: true,
       pytaj: pytajMozg
     });
     scena.start();
+    rozgrzej();
     var spacja = false;
     document.addEventListener('keydown', function (ev) {
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
