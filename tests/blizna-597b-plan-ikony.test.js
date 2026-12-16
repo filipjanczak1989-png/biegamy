@@ -49,7 +49,7 @@ test('(5) miejsca z textContent zamienione na innerHTML ze stałym znacznikiem i
   assert.match(K, /_pb\.innerHTML = _arkusz \? 'Przesuń na inny dzień tygodnia' : '<span class="ik ik-kalendarz" aria-hidden="true"><\/span> Przenieś';/);
   assert.match(K, /kmEl\.innerHTML = '<span class="ik ik-flaga" aria-hidden="true"><\/span>';/);
   assert.match(K, /<option value="prog:rozgrzewka">Rozgrzewka biegacza<\/option>/);
-  assert.match(K, /<option value="breath:wim">Wim Hof<\/option>/);
+  assert.match(K, /<option value="breath:wim">Oddech mocy<\/option>/);
   assert.match(K, /hint\.textContent = 'Sugestia na podstawie '/);
 });
 

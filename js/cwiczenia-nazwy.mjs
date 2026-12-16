@@ -33,15 +33,16 @@ globalThis.BM_CWICZENIA_NAZWY = {
   "oddech": {
     "478": "4-7-8",
     "box": "Box",
-    "wim": "Wim Hof"
+    "wim": "Oddech mocy"
   },
-  // blizna-628: dawne, angielskie nazwy ćwiczeń. Strona ich nie pokazuje; katalog Okienka szuka także po nich,
-  // żeby pytanie „plank” albo „dead bug” dalej trafiało w ćwiczenie o polskiej nazwie. Klucze = klucze z "cwiczenia".
+  // blizna-628: dawne nazwy. Strona ich nie pokazuje; katalog Okienka szuka także po nich, żeby pytanie „plank”
+  // albo „dead bug” dalej trafiało. Klucze = klucze z "cwiczenia" albo z "oddech" (blizna-628b: dawna nazwa techniki wim).
   "synonimy": {
     "mostek": ["Glute bridge"],
     "plank": ["Plank"],
     "plankBok": ["Side plank"],
     "deadBug": ["Dead bug"],
-    "russianTwist": ["Russian twist"]
+    "russianTwist": ["Russian twist"],
+    "wim": ["Wim Hof", "Wim Hofa"]
   }
 };

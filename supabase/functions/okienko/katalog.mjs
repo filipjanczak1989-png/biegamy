@@ -51,7 +51,9 @@ export async function szukajWKatalogu(sb, tekst) {
   const rd = S.rdzenieZapytania(t, KAT_POMIN);
   if (!rd.length) return null;
   const pojecia = pojeciaZPytania(t);   // „jak dziala tsb" — klucz krótszy niż 4 znaki też liczy się jako słowo
-  if (!pojecia.length && !S.slowa(t).some((w) => (w.length >= 4 && !KAT_POMIN[w]) || /^\d+$/.test(w))) return null;   // cyfry liczą się jako słowa („4-7-8")
+  // blizna-628b: słowo z nazwy techniki oddechu („box”) albo z listy dawnych nazw (C.synonimy, „wim hof”) liczy się także, gdy ma 3 litery
+  const zSynonimow = new Set([...Object.values(C.oddech), ...Object.values(C.synonimy || {}).flat()].flatMap((n) => S.slowa(n)));
+  if (!pojecia.length && !S.slowa(t).some((w) => (w.length >= 4 && !KAT_POMIN[w]) || /^\d+$/.test(w) || (w.length >= 3 && zSynonimow.has(w)))) return null;   // cyfry liczą się jako słowa („4-7-8")
   const [rT, rP] = await Promise.all([
     sb.from("radio_tracks").select("id,title,artist,cover_slug").limit(500),
     sb.from("recipes").select("id,title,emoji,ingredients,tags").limit(500),
@@ -62,7 +64,7 @@ export async function szukajWKatalogu(sb, tekst) {
   // przepisy: TO SAMO wyszukiwanie co pole „Szukaj przepisu" w Jedzeniu — przepis z wyniku jest pełnym trafieniem
   for (const x of S.szukajPrzepisow((rP && rP.data) || [], t)) dodaj("przepis", x.p.title, 1, { id: x.p.id, tytul: String(x.p.title || "").slice(0, 120), emoji: x.p.emoji || null });
   for (const [k, n] of Object.entries(C.programy)) dodaj("cwiczenie", n, S.wynikTytulu(n, rd), { rodzaj: "prog", klucz: k, nazwa: n });
-  for (const [k, n] of Object.entries(C.oddech)) dodaj("cwiczenie", n, S.wynikTytulu(n, rd), { rodzaj: "breath", klucz: k, nazwa: n });
+  for (const [k, n] of Object.entries(C.oddech)) dodaj("cwiczenie", n, Math.max(S.wynikTytulu(n, rd), ...((C.synonimy || {})[k] || []).map((s) => S.wynikTytulu(s, rd))), { rodzaj: "breath", klucz: k, nazwa: n });
   // blizna-628: ćwiczenie trafia nazwą ALBO dawną nazwą z C.synonimy („plank” → Deska); karta zawsze niesie nazwę obecną
   for (const [k, n] of Object.entries(C.cwiczenia)) dodaj("cwiczenie", n, Math.max(S.wynikTytulu(n, rd), ...((C.synonimy || {})[k] || []).map((s) => S.wynikTytulu(s, rd))), { rodzaj: "cw", klucz: k, nazwa: n });
   // ekran trafia nazwą ALBO słowem-kluczem (M3-2 (c): „zegarek" → Profil); najlepsze z dopasowań

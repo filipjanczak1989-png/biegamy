@@ -67,7 +67,7 @@ test('nazwy po polsku w jednym pliku; pełna lista kluczy bez zmian', () => {
   assert.strictEqual(JSON.stringify(N.cwiczenia), JSON.stringify({ przysiad: 'Przysiady', wykrok: 'Wykroki', wykrokRotacja: 'Wykrok z rotacją', mostek: 'Mostek', mostekJednonoz: 'Mostek jednonóż',
     plank: 'Deska', plankBok: 'Deska bokiem', deadBug: 'Martwy robak', jaskolka: 'Jaskółka', wspiecia: 'Wspięcia na palce', pompki: 'Pompki', pompkiKolana: 'Pompki na kolanach',
     superman: 'Superman', pompkiDiament: 'Pompki diamentowe', brzuszki: 'Brzuszki', russianTwist: 'Skręty tułowia' }));
-  assert.strictEqual(JSON.stringify(N.oddech), JSON.stringify({ 478: '4-7-8', box: 'Box', wim: 'Wim Hof' }));
+  assert.strictEqual(JSON.stringify(N.oddech), JSON.stringify({ 478: '4-7-8', box: 'Box', wim: 'Oddech mocy' }));
   assert.deepStrictEqual(Object.keys(S.EXERCISES).sort(), Object.keys(N.cwiczenia).sort());
   assert.strictEqual(S.EXERCISES.plank.name, 'Deska');
   assert.strictEqual(new Set(Object.values(N.cwiczenia)).size, Object.keys(N.cwiczenia).length, 'nazwy się nie powtarzają');
@@ -83,14 +83,14 @@ test('odmiana liczebnika: 1 cykl, 2–4 cykle, 5+ i 12–14 cykli', () => {
 test('karty oddechu: liczby i nazwa z danych techniki; napis w HTML jest równy temu, co liczy funkcja', () => {
   const { S, karty } = swiat();
   assert.strictEqual(S.dawka('478'), 'WDECH 4 · WSTRZYMAJ 7 · WYDECH 8 · 4 CYKLE');
-  assert.strictEqual(S.dawka('box'), '4 · 4 · 4 · 4 · 6 CYKLI');
+  assert.strictEqual(S.dawka('box'), 'KAŻDA FAZA 4 S · 6 CYKLI');
   assert.strictEqual(S.dawka('wim'), '3 RUNDY · 30 ODDECHÓW · WSTRZYMANIE I ODPOCZYNEK');
   assert.strictEqual(S.dawka('nie-ma'), '');
   assert.strictEqual(karty.length, 6, 'trzy nazwy i trzy dawki');
   const przed = karty.map((k) => k.textContent);
   S.karty();
   assert.deepStrictEqual(karty.map((k) => k.textContent), przed, 'HTML i dane mówią to samo');
-  assert.deepStrictEqual(karty.filter((k) => k.attrs['data-oddech-nazwa']).map((k) => k.textContent), ['4-7-8', 'Box', 'Wim Hof']);
+  assert.deepStrictEqual(karty.filter((k) => k.attrs['data-oddech-nazwa']).map((k) => k.textContent), ['4-7-8', 'Box', 'Oddech mocy']);
   /* zmiana danych zmienia kartę: nie ma drugiego miejsca z liczbą */
   S.BREATH_TECHNIQUES['478'].cycles = 5; S.BREATH_TECHNIQUES.box.phases[0].sec = 5; S.WIMHOF.rounds = 5; S.WIMHOF.breaths = 22; S.BREATH_TECHNIQUES.box.name = 'Kwadrat';
   S.karty();
@@ -121,9 +121,9 @@ async function katalog(q) {
 
 test('synonimy: klucze z listy ćwiczeń, dawna nazwa nie jest nazwą obecną, strona ich nie pokazuje', () => {
   const { N } = swiat();
-  assert.strictEqual(JSON.stringify(N.synonimy), JSON.stringify({ mostek: ['Glute bridge'], plank: ['Plank'], plankBok: ['Side plank'], deadBug: ['Dead bug'], russianTwist: ['Russian twist'] }));
-  for (const k of Object.keys(N.synonimy)) assert.ok(N.cwiczenia[k], k);
-  const obecne = new Set(Object.values(N.cwiczenia).map((n) => n.toLowerCase()));
+  assert.strictEqual(JSON.stringify(N.synonimy), JSON.stringify({ mostek: ['Glute bridge'], plank: ['Plank'], plankBok: ['Side plank'], deadBug: ['Dead bug'], russianTwist: ['Russian twist'], wim: ['Wim Hof', 'Wim Hofa'] }));
+  for (const k of Object.keys(N.synonimy)) assert.ok(N.cwiczenia[k] || N.oddech[k], k);
+  const obecne = new Set([...Object.values(N.cwiczenia), ...Object.values(N.oddech)].map((n) => n.toLowerCase()));
   for (const s of Object.values(N.synonimy).flat()) assert.ok(!obecne.has(s.toLowerCase()), s);
   assert.ok(!/synonimy/.test(JS) && !/synonimy/.test(SEKCJA), 'zawodnik.html nie czyta synonimów');
 });

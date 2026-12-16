@@ -10104,26 +10104,33 @@ const EX_BASE = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
 // (loop wideo demo) — gdy ustawione, obwód odtwarza wideo zamiast static img (CIRCUIT._showMedia, fallback do img).
 const EXERCISES = {
   przysiad:       { cat:'nogi',        img:'exercise-przysiad.webp',        desc:'Stopy na szerokość bioder, biodra w tył jak na krzesło, kolana za palcami, plecy proste.', dose:'UDA · POŚLADKI · 3×12' },
-  wykrok:         { cat:'nogi',        img:'exercise-wykrok.webp',          desc:'Duży krok w przód, oba kolana zegnij do ~90°, tylne kolano tuż nad ziemią. Tułów pionowo.', dose:'UDA · POŚLADKI · 3×10 / NOGA' },
+  wykrok:         { cat:'nogi',        img:'exercise-wykrok.webp',          desc:'Duży krok w przód, oba kolana zegnij do kąta prostego, tylne kolano tuż nad ziemią. Tułów pionowo.', dose:'UDA · POŚLADKI · 3×10 / NOGA' },
   wykrokRotacja:  { cat:'nogi',        img:'exercise-wykrok-rotacja.webp',  desc:'W wykroku oprzyj rękę przy stopie, drugą wyciągnij w górę skręcając tułów. Otwiera biodra i klatkę, wzmacnia stabilizację rotacyjną.', dose:'UDA · CORE · 3×8 / STRONA' },
   mostek:         { cat:'posladki',    img:'exercise-mostek.webp',          desc:'Na plecach, kolana ugięte. Unieś biodra do linii kolana-barki, ściśnij pośladki na górze, opuść powoli.', dose:'POŚLADKI · 3×15' },
   mostekJednonoz: { cat:'posladki',    img:'exercise-mostek-jednonoz.webp', desc:'Mostek z jedną nogą wyprostowaną w górze. Unieś biodra siłą jednej nogi, miednica pozioma. Mocniejszy wariant.', dose:'POŚLADKI · 3×10 / NOGA' },
   plank:          { cat:'core',        img:'exercise-plank.webp',           desc:'Przedramiona pod barkami, ciało w linii prostej. Napnij brzuch i pośladki, nie zapadaj w biodrach.', dose:'CORE · 3×30 SEK' },
   plankBok:       { cat:'core',        img:'exercise-plank-bok.webp',       desc:'Na boku, łokieć pod barkiem, biodra wysoko, ciało w linii. Górną rękę wyciągnij w górę. Powtórz na drugą stronę.', dose:'CORE · SKOŚNE · 3×20 SEK / STRONA' },
-  deadBug:        { cat:'core',        img:'exercise-dead-bug.webp',        desc:'Na plecach, ręce w górę, kolana 90°. Opuszczaj naprzemiennie przeciwną rękę i nogę, lędźwie przy podłodze.', dose:'CORE · 3×10' },
+  deadBug:        { cat:'core',        img:'exercise-dead-bug.webp',        desc:'Na plecach, ręce w górę, kolana ugięte pod kątem prostym. Opuszczaj naprzemiennie przeciwną rękę i nogę, lędźwie przy podłodze.', dose:'CORE · 3×10' },
   jaskolka:       { cat:'stabilizacja',img:'exercise-jaskolka.webp',        desc:'Stań na jednej nodze, pochyl tułów w przód, drugą nogę wyprostuj w tył do linii pleców. Utrzymaj równowagę, wróć. Zmień nogę.', dose:'STABILIZACJA · RÓWNOWAGA · 3×8 / NOGA' },
   wspiecia:       { cat:'lydki',       img:'exercise-wspiecia.webp',        desc:'Stojąc (ręka o ścianę dla balansu), unieś pięty jak najwyżej, opuść powoli. Dla większego zakresu przód stopy na krawędzi schodka.', dose:'ŁYDKI · 3×15' },
   pompki:         { cat:'klatka',  frames:['exercise-pompki-1.webp','exercise-pompki-2.webp','exercise-pompki-3.webp'], desc:'Dłonie nieco szerzej niż barki, ciało w linii prostej (deska). Zegnij łokcie opuszczając klatkę nisko, wypchnij się w górę. Napięty brzuch i pośladki.', dose:'KLATKA · TRICEPS · 3×10' },
   pompkiKolana:   { cat:'klatka',  frames:['exercise-pompki-kolana-1.webp','exercise-pompki-kolana-2.webp','exercise-pompki-kolana-3.webp'], desc:'Łatwiejszy wariant: kolana oparte o podłoże. Ciało proste od głowy do kolan, opuść klatkę zginając łokcie, wypchnij w górę.', dose:'KLATKA · TRICEPS · 3×12' },
   superman:       { cat:'plecy',   frames:['exercise-superman-1.webp','exercise-superman-2.webp','exercise-superman-3.webp'], desc:'Leżąc na brzuchu, ręce wyciągnięte w przód. Unieś jednocześnie ręce, klatkę i nogi nad podłoże, ściśnij plecy i pośladki, opuść powoli.', dose:'PLECY · POŚLADKI · 3×12' },
   pompkiDiament:  { cat:'triceps', frames:['exercise-pompki-diament-1.webp','exercise-pompki-diament-2.webp','exercise-pompki-diament-3.webp'], desc:'Dłonie blisko siebie tworzące romb (diament) pod klatką, łokcie blisko tułowia. Opuść klatkę nisko, wypchnij. Mocno angażuje triceps.', dose:'TRICEPS · KLATKA · 3×10' },
-  brzuszki:       { cat:'core',    frames:['exercise-brzuszki-1.webp','exercise-brzuszki-2.webp','exercise-brzuszki-3.webp'], desc:'Na plecach, kolana ugięte, stopy płasko. Unieś tułów do pełnego siadu w stronę kolan (sit-up), opuść kontrolowanie. Brzuch napięty.', dose:'BRZUCH · 3×15' },
-  russianTwist:   { cat:'core',    frames:['exercise-russian-twist-1.webp','exercise-russian-twist-2.webp','exercise-russian-twist-3.webp'], desc:'Siad z tułowiem odchylonym ~45°, kolana ugięte, dłonie złączone. Skręcaj tułów naprzemiennie w lewo i prawo, prowadząc ręce w bok.', dose:'BRZUCH · SKOSY · 3×20' },
+  brzuszki:       { cat:'core',    frames:['exercise-brzuszki-1.webp','exercise-brzuszki-2.webp','exercise-brzuszki-3.webp'], desc:'Na plecach, kolana ugięte, stopy płasko. Unieś tułów do pełnego siadu w stronę kolan, opuść powoli. Brzuch napięty.', dose:'BRZUCH · 3×15' },
+  russianTwist:   { cat:'core',    frames:['exercise-russian-twist-1.webp','exercise-russian-twist-2.webp','exercise-russian-twist-3.webp'], desc:'Siad z tułowiem odchylonym o około 45 stopni, kolana ugięte, dłonie złączone. Skręcaj tułów naprzemiennie w lewo i prawo, prowadząc ręce w bok.', dose:'BRZUCH · SKOSY · 3×20' },
 };
 
+function cwBrakZdjecia(img) {
+  const d = document.createElement('div');
+  d.className = 'cw-brak-zdjecia';
+  d.style.cssText = 'width:64px;height:64px;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.45);font-size:26px;';
+  d.innerHTML = '<span class="ik ik-aparat" aria-hidden="true"></span>';
+  if (img && img.parentNode) img.parentNode.replaceChild(d, img);
+}
 function renderExerciseCard(ex, isLast) {
   return '<div style="display:flex;gap:12px;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;' + (isLast ? '' : 'margin-bottom:12px;') + '">'
-    + '<img src="' + EX_BASE + (ex.frames ? ex.frames[0] : ex.img) + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="this.style.visibility=\'hidden\'">'
+    + '<img src="' + EX_BASE + (ex.frames ? ex.frames[0] : ex.img) + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="cwBrakZdjecia(this)">'
     + '<div style="flex:1;min-width:0;">'
     + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:#fff;letter-spacing:0.03em;margin-bottom:3px;">' + ex.name + '</div>'
     + '<div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">' + ex.desc + '</div>'
@@ -10141,7 +10148,7 @@ const PROGRAMS = [
 
 function _progCard(p) {
   var visual = p.cover
-    ? '<img src="' + EX_BASE + p.cover + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="this.style.visibility=\'hidden\'">'
+    ? '<img src="' + EX_BASE + p.cover + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="cwBrakZdjecia(this)">'
     : '<img src="' + window.assetUrl('icon-' + p.icon + '.webp') + '" style="width:34px;height:34px;flex-shrink:0;">';
   return '<button onclick="openProgram(\'' + p.id + '\')" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(20,15,30,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;margin-bottom:12px;cursor:pointer;">'
     + visual
@@ -10166,7 +10173,7 @@ function openProgram(id) {
   d.innerHTML = '<button onclick="closeProgram()" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:0;margin-bottom:14px;"><span class="ik ik-lewo" aria-hidden="true"></span> Programy</button>'
     + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:24px;color:#fff;letter-spacing:0.03em;margin-bottom:4px;display:flex;align-items:center;gap:8px;"><img src="' + window.assetUrl('icon-' + p.icon + '.webp') + '" style="width:26px;height:26px;flex-shrink:0;">' + p.name + '</div>'
     + '<div style="font-size:12px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-bottom:16px;line-height:1.4;">' + p.desc + '</div>'
-    + '<button onclick="startCircuit(\'' + p.id + '\')" style="display:block;width:100%;background:var(--accent);border:none;color:#fff;font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:0.05em;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:16px;"><span class="ik ik-odtworz" aria-hidden="true"></span> Uruchom obwód · 40/20s · 2 rundy</button>'
+    + '<button onclick="startCircuit(\'' + p.id + '\')" style="display:block;width:100%;background:var(--accent);border:none;color:#fff;font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:0.05em;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:16px;"><span class="ik ik-odtworz" aria-hidden="true"></span> Uruchom obwód · 40 s / 20 s · 2 rundy</button>'
     + p.exerciseIds.map(function(eid, i){ return renderExerciseCard(EXERCISES[eid], i === p.exerciseIds.length - 1); }).join('');
   document.getElementById('wzm-programs').style.display = 'none';
   d.style.display = 'block';
@@ -10512,7 +10519,7 @@ const WIMHOF = { rounds: 3, breaths: 30, recoveryHoldSec: 15 };
   Object.keys(EXERCISES).forEach(function (k) { EXERCISES[k].name = N.cwiczenia[k] || k; });
   PROGRAMS.forEach(function (p) { p.name = N.programy[p.id] || p.id; });
   Object.keys(BREATH_TECHNIQUES).forEach(function (k) { BREATH_TECHNIQUES[k].name = N.oddech[k] || k; });
-  WIMHOF.name = N.oddech.wim || 'Wim Hof';
+  WIMHOF.name = N.oddech.wim || 'wim';
 })();
 
 /* blizna-628: nazwa i liczby na kartach zakładki Oddech biorą się z danych techniki (BREATH_TECHNIQUES, WIMHOF, plik nazw), nie z osobnego napisu.
@@ -10522,7 +10529,7 @@ function _oddechDawka(klucz) {
   if (klucz === 'wim') return WIMHOF.rounds + ' ' + _odmiana(WIMHOF.rounds, 'RUNDA', 'RUNDY', 'RUND') + ' · ' + WIMHOF.breaths + ' ' + _odmiana(WIMHOF.breaths, 'ODDECH', 'ODDECHY', 'ODDECHÓW') + ' · WSTRZYMANIE I ODPOCZYNEK';
   const t = BREATH_TECHNIQUES[klucz]; if (!t) return '';
   const rowne = t.phases.every(function (f) { return f.sec === t.phases[0].sec; });
-  return t.phases.map(function (f) { return rowne ? String(f.sec) : f.label.toUpperCase() + ' ' + f.sec; }).join(' · ') + ' · ' + t.cycles + ' ' + _odmiana(t.cycles, 'CYKL', 'CYKLE', 'CYKLI');
+  return (rowne ? 'KAŻDA FAZA ' + t.phases[0].sec + ' S' : t.phases.map(function (f) { return f.label.toUpperCase() + ' ' + f.sec; }).join(' · ')) + ' · ' + t.cycles + ' ' + _odmiana(t.cycles, 'CYKL', 'CYKLE', 'CYKLI');
 }
 function _oddechNazwa(klucz) { return klucz === 'wim' ? WIMHOF.name : (BREATH_TECHNIQUES[klucz] ? BREATH_TECHNIQUES[klucz].name : ''); }
 function _oddechKartyZDanych() {
@@ -10623,7 +10630,7 @@ const BREATH = {
     this._el('breath-sound').innerHTML = on ? '<span class="ik ik-glosnik" aria-hidden="true"></span>' : '<span class="ik ik-wycisz" aria-hidden="true"></span>';
   },
 
-  // ── WIM HOF (izolowany pod-przepływ, reuse modal/koło/audio) ──
+  // ── ODDECH MOCY, klucz wim (izolowany pod-przepływ, reuse modal/koło/audio) ──
   openWim() {
     this.st = { wim: true, round: 1, phase: 'ready', timerId: null,
                 retentionTimes: [], breathNum: 0, breathHalf: 'out', retSec: 0, secLeft: 0 };
@@ -14214,7 +14221,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   </div>
 
   <div id="cw-tab-oddech" style="padding:4px 0;">
-    <div style="font-size:13px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-bottom:14px;line-height:1.4;">Krótkie sesje oddechowe. Wycisz głowę przed snem albo skup się przed startem.</div>
+    <div id="cw-oddech-wstep" style="font-size:13px;color:rgba(255,255,255,0.9);font-family:DM Sans,sans-serif;margin:8px 8px 14px;padding:10px 12px;border-radius:10px;background:rgba(7,5,12,0.78);line-height:1.4;">Krótkie sesje oddechowe. Wycisz głowę przed snem albo skup się przed startem.</div>
     <button onclick="openBreath('478')" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(20,15,30,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;margin-bottom:12px;cursor:pointer;">
       <img src="https://filipjanczak1989-png.github.io/biegamy-assets/tech-478.webp" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="this.style.visibility='hidden'">
       <div style="flex:1;min-width:0;">
@@ -14229,7 +14236,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
       <div style="flex:1;min-width:0;">
         <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff;letter-spacing:0.03em;margin-bottom:3px;" data-oddech-nazwa="box">Box</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">Skup się przed startem. Równy, kontrolowany rytm.</div>
-        <div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);" data-oddech-dawka="box">4 · 4 · 4 · 4 · 6 CYKLI</div>
+        <div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);" data-oddech-dawka="box">KAŻDA FAZA 4 S · 6 CYKLI</div>
       </div>
       <span style="color:rgba(255,255,255,0.4);font-size:20px;flex-shrink:0;"><span class="ik ik-prawo" aria-hidden="true"></span></span>
     </button>
@@ -14237,7 +14244,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
       <span onclick="event.stopPropagation();wimShowInfo()" title="Bezpieczeństwo" role="button" style="position:absolute;top:10px;right:10px;background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--accent);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center;">i</span>
       <img src="https://filipjanczak1989-png.github.io/biegamy-assets/tech-wim.webp" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="this.style.visibility='hidden'">
       <div style="flex:1;min-width:0;padding-right:22px;">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff;letter-spacing:0.03em;margin-bottom:3px;" data-oddech-nazwa="wim">Wim Hof</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff;letter-spacing:0.03em;margin-bottom:3px;" data-oddech-nazwa="wim">Oddech mocy</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">Energia i odporność. Serie szybkich oddechów i wstrzymanie. Tylko na siedząco albo leżąco.</div>
         <div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);" data-oddech-dawka="wim">3 RUNDY · 30 ODDECHÓW · WSTRZYMANIE I ODPOCZYNEK</div>
       </div>
@@ -14270,7 +14277,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
   <div style="max-width:340px;background:#14101c;border:1px solid rgba(var(--accent-rgb),0.4);border-radius:18px;padding:24px;">
     <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:#fff;letter-spacing:0.03em;margin-bottom:12px;text-align:center;">Zanim zaczniesz</div>
     <div style="font-size:13px;color:rgba(255,255,255,0.8);font-family:DM Sans,sans-serif;line-height:1.55;margin-bottom:18px;">
-      Metoda Wim Hofa to intensywna hiperwentylacja i wstrzymanie oddechu. Może wywołać zawroty głowy lub omdlenie.<br><br>
+      Ta technika to intensywna hiperwentylacja i wstrzymanie oddechu. Może wywołać zawroty głowy lub omdlenie.<br><br>
       • Ćwicz <b>wyłącznie na siedząco lub leżąco</b>.<br>
       • <b>NIGDY</b> w wodzie, pod prysznicem, podczas prowadzenia auta ani na stojąco.<br>
       • Przerwij natychmiast przy zawrotach głowy.<br>
