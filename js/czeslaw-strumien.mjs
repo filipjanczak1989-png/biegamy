@@ -86,5 +86,25 @@
     });
   }
 
-  g.CzeslawStrumien = { TYP: TYP, mozna: mozna, graj: graj };
+  /** Odpowiedź mózgu liniami JSON (blizna 625c): każda pełna linia trafia do naObiekt(obiekt) w kolejności przychodzenia; linia, która nie jest obiektem JSON, jest pomijana.
+      Obietnica kończy się razem ze strumieniem i oddaje liczbę przyjętych obiektów; błąd czytania kończy ją odrzuceniem. */
+  function czytajLinie(cialo, naObiekt, Dekoder) {
+    var czytnik = cialo.getReader(), dekoder = new Dekoder(), bufor = "", ile = 0;
+    function linia(tekst) {
+      var t = tekst.trim(), x = null;
+      try { x = JSON.parse(t); } catch (e) { return; }
+      if (x && typeof x === "object" && !Array.isArray(x)) { ile++; naObiekt(x); }
+    }
+    function krok() {
+      return czytnik.read().then(function (k) {
+        if (k.done) { bufor += dekoder.decode(); linia(bufor); return ile; }
+        bufor += dekoder.decode(k.value, { stream: true });
+        for (var i = bufor.indexOf("\n"); i >= 0; i = bufor.indexOf("\n")) { linia(bufor.slice(0, i)); bufor = bufor.slice(i + 1); }
+        return krok();
+      });
+    }
+    return krok();
+  }
+
+  g.CzeslawStrumien = { TYP: TYP, mozna: mozna, graj: graj, czytajLinie: czytajLinie };
 })(globalThis);

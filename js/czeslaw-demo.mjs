@@ -101,7 +101,8 @@
     if (!/^[a-z]{1,12}=\d{1,6}(;[a-z]{1,12}=\d{1,6}){0,7}$/.test(t)) return [];
     return t.split(";").map(function (cz) { var p = cz.split("="); return [p[0], Number(p[1])]; });
   }
-  var ETAPY = { pierwszy: "dostawca do odpowiedzi" };
+  var ETAPY = { pierwszy: "dostawca do odpowiedzi", token: "model do pierwszego tokenu", zdanie: "model do pierwszego zdania" };
+  var PAMIEC = { trafienie: "trafienie (stała część opisu z pamięci)", zapis: "zapis (pierwsze pytanie po przerwie)", brak: "brak" };
   function opisCzasow(napis) { return czytajCzasy(napis).map(function (e) { return (ETAPY[e[0]] || e[0]) + " " + e[1] + " ms"; }).join(", "); }
   var DROGI = { mozg: "odpowiedź mózgu", wejscie: "gotowe wejście", zastepczy: "tekst zastępczy", pusty: "nic nie usłyszał" }, GLOSY = { zdalny: "głos zdalny", zapasowy: "głos zapasowy" };
   /** Oś czasu ostatniej rozmowy (blizna 625): wszystkie czasy liczone od puszczenia przycisku. */
@@ -143,6 +144,8 @@
     } else w.push("Ostatnio czytał: jeszcze nic");
     var gf = s.glosFunkcja, gz = s.glosZapas, rg = s.rozgrzewka, mf = s.mozgFunkcja;
     if (mf && opisCzasow(mf.czasy)) w.push("Funkcja mózgu w środku: " + opisCzasow(mf.czasy));
+    if (mf && PAMIEC[mf.pamiec]) w.push("Pamięć podręczna modelu: " + PAMIEC[mf.pamiec]);
+    if (ost && ost.wczesneZdanie === true) w.push("Pierwsze zdanie poszło do głosu przed końcem mózgu; cała odpowiedź " + (typeof ost.calaPoMs === "number" ? "po " + ost.calaPoMs + " ms od pytania" : "jeszcze nie doszła") + (mf && mf.urwane === true ? " (strumień mózgu urwany, zostało samo pierwsze zdanie)" : ""));
     if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : "") +
       (gf.sposob ? "; odtwarzanie " + gf.sposob : "") + (gf.urwany ? "; strumień urwany: " + gf.urwany : ""));
     if (gf && opisCzasow(gf.czasy)) w.push("Funkcja głosu w środku: " + opisCzasow(gf.czasy));
@@ -215,48 +218,69 @@
       if (s.usta) zegar.clearInterval(s.usta);
       s.usta = zegar.setInterval(function () { usta(ksztaltUst(tekst, krok++)); }, USTA_MS);
     }
-    /** Mówi tekst: głos zdalny (gdy jest), inaczej wbudowany zdanie po zdaniu, a bez głosu same napisy z ruchem ust.
+    /** Mówi tekst (w jednej części albo, przy pierwszym zdaniu wypuszczonym wcześniej, w dwóch).
         opcje.bezGlosu = odpowiedź tylko na ekranie: nie idzie ani do głosu zdalnego, ani do głosu przeglądarki (odpowiedzi o konkretnych osobach). */
     function mow(tekst, opcje) {
       zatrzymajMowe();
-      var moje = s.mowa, t = String(tekst || ""), os = s.os;
-      if (el.odpowiedz) { el.odpowiedz.textContent = t; el.odpowiedz.setAttribute("data-dlugi", t.length > DLUGI_OD ? "1" : "0"); }
-      /* Odpowiedź mózgu czeka na nagranie dłużej niż gotowe wejście (blizna 618): do pierwszego dźwięku stan „szuka słów”, usta ruszają dopiero z głosem. */
-      var czeka = !!(opcje && opcje.mozg === true && opcje.bezGlosu !== true && o.glosZdalny);
-      function ruszaj() { if (czeka) { czeka = false; ustawStan("mowie"); ruszajUstami(t); } }
-      if (czeka) ustawStan("szukam"); else { ustawStan("mowie"); ruszajUstami(t); }
+      var moje = s.mowa, os = s.os, mozg = !!(opcje && opcje.mozg === true), dalej = opcje && opcje.dalej;
+      function pokaz(t) { if (el.odpowiedz) { el.odpowiedz.textContent = t; el.odpowiedz.setAttribute("data-dlugi", t.length > DLUGI_OD ? "1" : "0"); } }
       function koniec() {
         if (moje !== s.mowa) return;
         if (s.usta) { zegar.clearInterval(s.usta); s.usta = null; }
         usta(0); ustawStan("gotowy");
       }
-      function wbudowany() {
-        var glos = o.synteza && o.Wypowiedz ? wybierzGlos(o.synteza.getVoices(), !o.online()) : null;
-        zapamietaj({ zdalny: false, glos: glos ? { name: glos.name, lang: glos.lang, localService: glos.localService } : null });
-        if (!glos) { osBezDzwieku(os); zegar.setTimeout(koniec, Math.max(1200, t.length * 60)); return; }
-        var zdania = podzielNaZdania(t), i = 0;
-        (function nastepne() {
+      /* Jedna część odpowiedzi: głos zdalny (gdy jest), inaczej wbudowany zdanie po zdaniu, a bez głosu same napisy z ruchem ust. Po części woła po(). */
+      function czesc(t, pierwsza, po) {
+        /* Odpowiedź mózgu czeka na nagranie dłużej niż gotowe wejście (blizna 618): do pierwszego dźwięku stan „szuka słów”, usta ruszają dopiero z głosem. */
+        var czeka = !!(pierwsza && mozg && !(opcje && opcje.bezGlosu === true) && o.glosZdalny);
+        function ruszaj() { if (czeka) { czeka = false; ustawStan("mowie"); ruszajUstami(t); } }
+        if (czeka) ustawStan("szukam"); else { ustawStan("mowie"); ruszajUstami(t); }
+        var skonczona = false;
+        function skoncz() { if (skonczona || moje !== s.mowa) return; skonczona = true; po(); }
+        function wbudowany() {
+          var glos = o.synteza && o.Wypowiedz ? wybierzGlos(o.synteza.getVoices(), !o.online()) : null;
+          zapamietaj({ zdalny: false, glos: glos ? { name: glos.name, lang: glos.lang, localService: glos.localService } : null });
+          if (!glos) { osBezDzwieku(os); zegar.setTimeout(skoncz, Math.max(1200, t.length * 60)); return; }
+          var zdania = podzielNaZdania(t), i = 0;
+          (function nastepne() {
+            if (moje !== s.mowa) return;
+            if (i >= zdania.length) return skoncz();
+            var w = new o.Wypowiedz(zdania[i++]);
+            w.lang = "pl-PL"; w.voice = glos; w.rate = 0.95; w.pitch = 0.8;
+            w.onstart = function () { osZnacz(os, "dzwiek", "zapasowy"); };
+            w.onend = nastepne; w.onerror = nastepne;
+            o.synteza.speak(w);
+          })();
+        }
+        if (opcje && opcje.bezGlosu === true) {
+          zapamietaj({ zdalny: false, glos: null, bezGlosu: true });
+          osBezDzwieku(os);
+          zegar.setTimeout(skoncz, Math.max(1200, t.length * 60));
+          return;
+        }
+        zapamietaj({ bezGlosu: false });
+        Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, skoncz, { mozg: mozg }, function (nazwa) { if (nazwa === "naglowki" || nazwa === "dzwiek") osZnacz(os, nazwa, "zdalny"); }) : false).then(function (zagrane) {
           if (moje !== s.mowa) return;
-          if (i >= zdania.length) return koniec();
-          var w = new o.Wypowiedz(zdania[i++]);
-          w.lang = "pl-PL"; w.voice = glos; w.rate = 0.95; w.pitch = 0.8;
-          w.onstart = function () { osZnacz(os, "dzwiek", "zapasowy"); };
-          w.onend = nastepne; w.onerror = nastepne;
-          o.synteza.speak(w);
-        })();
+          ruszaj();
+          if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
+        }, function () { if (moje === s.mowa) { ruszaj(); wbudowany(); } });
       }
-      if (opcje && opcje.bezGlosu === true) {
-        zapamietaj({ zdalny: false, glos: null, bezGlosu: true });
-        osBezDzwieku(os);
-        zegar.setTimeout(koniec, Math.max(1200, t.length * 60));
-        return;
-      }
-      zapamietaj({ bezGlosu: false });
-      Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, koniec, { mozg: !!(opcje && opcje.mozg === true) }, function (nazwa) { if (nazwa === "naglowki" || nazwa === "dzwiek") osZnacz(os, nazwa, "zdalny"); }) : false).then(function (zagrane) {
-        if (moje !== s.mowa) return;
-        ruszaj();
-        if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
-      }, function () { if (moje === s.mowa) { ruszaj(); wbudowany(); } });
+      var t1 = String(tekst || "");
+      pokaz(t1);
+      /* Pierwsze zdanie przed końcem mózgu (blizna 625c): opcje.dalej to obietnica { caly, reszta }. Cały tekst trafia na ekran, gdy tylko dojdzie;
+         reszta jest mówiona po pierwszym zdaniu. Bez reszty (albo gdy obietnica zawiedzie) mowa kończy się na pierwszym zdaniu. */
+      if (!dalej) return czesc(t1, true, koniec);
+      var reszta = Promise.resolve(dalej).then(function (r) { return r && typeof r.caly === "string" ? r : null; }, function () { return null; });
+      reszta.then(function (r) { if (moje === s.mowa && r && r.caly) pokaz(r.caly); });
+      czesc(t1, true, function () {
+        if (s.usta) { zegar.clearInterval(s.usta); s.usta = null; }
+        usta(0);
+        reszta.then(function (r) {
+          if (moje !== s.mowa) return;
+          if (!r || typeof r.reszta !== "string" || !r.reszta) return koniec();
+          czesc(r.reszta, false, koniec);
+        });
+      });
     }
 
     /* Gdy nie ma gotowego wejścia (blizna 620): przy awarii mózgu Czesław mówi uczciwie o awarii, bez sieci o sieci, po limicie o limicie.
@@ -281,27 +305,51 @@
       if (!o.mozg || !o.pytaj) { zPlanuB(p, ""); return Promise.resolve(); }
       if (!o.online()) { zPlanuB(p, "brak internetu", "siec"); return Promise.resolve(); }
       ustawStan("mysle");
-      var moje = ++s.mowa, zaPozno = false, t0 = czas(), os = s.os;
+      var moje = ++s.mowa, zaPozno = false, t0 = czas(), os = s.os, wczesne = null;
       function awaria(powod, szczegol, rodzaj) {
         zapamietaj({ bladMozgu: { powod: String(szczegol || powod).slice(0, 120), ms: Math.max(0, czas() - t0) } });
         zPlanuB(p, powod, rodzaj);
       }
       var limit = new Promise(function (ok) { zegar.setTimeout(function () { zaPozno = true; ok({ czas: true }); }, CZEKAJ_NA_MOZG_MS); });
-      return Promise.race([Promise.resolve().then(function () { return o.pytaj(p, s.historia.slice()); }), limit]).then(function (r) {
+      function przyjmij(caly) {
+        s.historia.push({ pytanie: p, odpowiedz: caly });
+        if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
+        zapamietaj({ znakiOdpowiedzi: caly.length });
+      }
+      /* Pierwsze zdanie przed końcem mózgu (blizna 625c): Czesław zaczyna je mówić od razu, reszta dojdzie w tej samej rozmowie.
+         Od tej chwili limit 6 sekund nie przełącza już na gotowe wejście: w najgorszym razie odpowiedzią jest samo pierwsze zdanie. */
+      function naPierwsze(zdanie) {
+        var z = String(zdanie == null ? "" : zdanie).trim();
+        if (moje !== s.mowa || wczesne || !z) return;
+        osZnacz(os, "mozg");
+        znaczek("");
+        osDroga("mozg");
+        zapamietaj({ pytanie: p, wejscie: "", mozg: true, bladMozgu: null, wczesneZdanie: true, calaPoMs: null });
+        wczesne = { zdanie: z, daj: null };
+        var obietnica = new Promise(function (ok) { wczesne.daj = ok; });
+        mow(z, { mozg: true, dalej: obietnica });
+        moje = s.mowa;
+      }
+      function dokonczWczesne(r) {
+        var caly = r && r.ok && typeof r.odpowiedz === "string" && r.odpowiedz.trim().indexOf(wczesne.zdanie) === 0 ? r.odpowiedz.trim() : wczesne.zdanie;
+        przyjmij(caly);
+        zapamietaj({ calaPoMs: Math.max(0, Math.round(czas() - t0)) });
+        wczesne.daj({ caly: caly, reszta: caly.slice(wczesne.zdanie.length).trim() });
+      }
+      return Promise.race([Promise.resolve().then(function () { return o.pytaj(p, s.historia.slice(), naPierwsze); }), limit]).then(function (r) {
         if (moje !== s.mowa) return;
+        if (wczesne) return dokonczWczesne(r);
         osZnacz(os, "mozg");
         if (r && r.ok && typeof r.odpowiedz === "string" && r.odpowiedz.trim()) {
           znaczek("");
           osDroga("mozg");
-          zapamietaj({ pytanie: p, wejscie: "", mozg: true, bladMozgu: null });
-          s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
-          if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
-          zapamietaj({ znakiOdpowiedzi: r.odpowiedz.length });
+          zapamietaj({ pytanie: p, wejscie: "", mozg: true, bladMozgu: null, wczesneZdanie: false, calaPoMs: null });
+          przyjmij(r.odpowiedz);
           mow(r.odpowiedz, { bezGlosu: r.glos === false, mozg: true });
         } else if (r && r.limit) awaria("limit dzienny rozmów", "", "limit");
         else if (zaPozno) awaria("brak odpowiedzi w 6 sekund", "", "awaria");
         else awaria("błąd połączenia", r && typeof r.blad === "string" && r.blad ? r.blad : "odpowiedź bez treści", "awaria");
-      }, function () { if (moje === s.mowa) awaria("błąd połączenia", "wyjątek po stronie strony", "awaria"); });
+      }, function () { if (moje !== s.mowa) return; if (wczesne) dokonczWczesne(null); else awaria("błąd połączenia", "wyjątek po stronie strony", "awaria"); });
     }
 
     function czas() { return typeof o.teraz === "function" ? Number(o.teraz()) || 0 : 0; }

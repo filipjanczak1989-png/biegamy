@@ -55,13 +55,13 @@ test('(1) funkcja: limit 250 tokenów i powód braku odpowiedzi modelu jako sta�
 });
 
 test('(2) wywołanie modelu: myślenie wyłączone dokładnie polem z dokumentacji, bez ustawiania wysiłku; każda porażka ma swój powód', () => {
-  assert.match(INDEX, /body: JSON\.stringify\(\{ model: MODEL, max_tokens: maxTokens, thinking: \{ type: "disabled" \}, system, messages \}\),/);
+  assert.match(INDEX, /body: JSON\.stringify\(\{ model: MODEL, max_tokens: maxTokens, thinking: \{ type: "disabled" \}, system: systemBloki, messages, stream: true \}\),/);
   assert.strictEqual((INDEX.match(/JSON\.stringify\(\{ model: MODEL/g) || []).length, 1, 'jedno wywołanie modelu');
   assert.ok(!/output_config|budget_tokens|"enabled"|"adaptive"|temperature|top_p|top_k/.test(INDEX), 'żadnych pól, które ten model odrzuca kodem 400 albo które włączają myślenie');
   assert.match(INDEX, /return \{ ok: false, tekst: "", usage: null, model: MODEL, powod: czas \? "czas-modelu" : "siec-modelu" \};/);
   assert.match(INDEX, /return \{ ok: false, tekst: "", usage: null, model: MODEL, powod: "kod-modelu", kod: r\.status \};/);
-  assert.match(INDEX, /powod: stop === "refusal" \? "odmowa-modelu" : ""/);
-  assert.match(INDEX, /d\.content\.filter\(\(b: any\) => b\?\.type === "text"\)/, 'tekst czytany po typie bloku, nie po pozycji');
+  assert.match(INDEX, /powod: s\.stop === "refusal" \? "odmowa-modelu" : ""/);
+  assert.match(czytaj(F + 'czeslaw-strumien-modelu.mjs'), /if \(!z\.delta \|\| z\.delta\.type !== "text_delta" \|\| typeof z\.delta\.text !== "string" \|\| !z\.delta\.text\) return;/, 'tekst czytany po typie bloku, nie po pozycji (od 625c w module strumienia modelu)');
 });
 
 function elem() { const e = { textContent: '', hidden: false, value: '', atr: {} }; e.setAttribute = (k, v) => { e.atr[k] = String(v); }; e.addEventListener = () => {}; e.appendChild = () => {}; return e; }
@@ -159,7 +159,7 @@ test('(5) kwestie awaryjne: zatwierdzone teksty, bez „nie wiem”, bez trenera
 });
 
 test('(6) strona: każda nieudana droga pytania oddaje powód; z odpowiedzi funkcji przechodzą tylko stałe słowa i kody', () => {
-  const i = HTML.indexOf('async function pytajMozg(tekst, historia) {'), f = HTML.slice(i, HTML.indexOf('\n  }\n', i));
+  const i = HTML.indexOf('async function pytajMozg(tekst, historia, naPierwsze) {'), f = HTML.slice(i, HTML.indexOf('\n  }\n', i));
   assert.ok(i > 0);
   assert.match(f, /if \(!token\) return \{ blad: "brak sesji \(zaloguj ponownie\)" \};/);
   assert.match(f, /\} catch \(e\) \{ return \{ blad: "sieć \(funkcja nieosiągalna\)" \}; \}/);

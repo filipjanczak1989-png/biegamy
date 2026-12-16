@@ -281,7 +281,7 @@ test('(14) znacznik głosu ustawia kod mózgu: z danymi osoby w kontekście glos
     assert.deepStrictEqual(Object.keys(sesja.cialo).sort(), ['glos', 'odpowiedz', 'ok']);
   }
   const kod = bezKomentarzy(czytaj(F + '_shared/czeslaw-mozg.mjs'));
-  assert.match(kod, /return J\(200, \{ ok: true, odpowiedz, glos: sesja === null \}\);/);
+  assert.match(kod, /return J\(200, \{ ok: true, odpowiedz, glos: sesja === null, /);
   assert.strictEqual((kod.match(/\bglos\b/g) || []).length, 1, 'znacznik powstaje w jednym miejscu i nie jest czytany z odpowiedzi modelu');
 });
 

@@ -253,11 +253,11 @@ test('(14) funkcja: JWT wymagane, wymagajUsera, klucze tylko z sekretów, model 
 
 test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z tokenem sesji, treść dalej tylko przez textContent', () => {
   assert.match(DEMO, /mozg: true,\n\s+pytaj: pytajMozg\n/);
-  const i = DEMO.indexOf('async function pytajMozg(tekst, historia) {'), f = DEMO.slice(i, DEMO.indexOf('\n  }\n', i));
+  const i = DEMO.indexOf('async function pytajMozg(tekst, historia, naPierwsze) {'), f = DEMO.slice(i, DEMO.indexOf('\n  }\n', i));
   assert.ok(i > 0);
   assert.match(f, /fetch\(window\.SB_FN_URL \+ "\/czeslaw", \{/);
   assert.match(f, /"Authorization": "Bearer " \+ token, "apikey": window\.SB_KEY/);
-  assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia \}\)/);
+  assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function" \}\)/);
   assert.match(f, /if \(!token\) return \{ blad: "brak sesji \(zaloguj ponownie\)" \};/);
   assert.match(f, /if \(d && d\.limit === true\) return \{ limit: true \};/);
   assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};\n/);

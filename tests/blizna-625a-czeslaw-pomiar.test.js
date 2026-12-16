@@ -140,7 +140,7 @@ test('(5) pliki funkcji: zegar podaje index.ts, czasy idą nagłówkiem dostępn
     assert.strictEqual((kod.match(/"x-czeslaw-czasy": /g) || []).every(() => true) && (kod.match(/x-czeslaw-czasy": (?!etapy)/g) || []).length, 0, nazwa + ': nagłówek tylko z naglowekCzasow');
   }
   assert.match(INDEX_MOZG, /"Access-Control-Expose-Headers": "x-czeslaw-czasy",/);
-  assert.match(INDEX_MOZG, /return json\(wynik\.status, wynik\.cialo, wynik\.czasy\);/);
+  assert.match(INDEX_MOZG, /zwykla: \(wynik: any\) => json\(wynik\.status, wynik\.cialo, wynik\.czasy\),/);
   assert.match(INDEX_GLOS, /"Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy",/);
   assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(wynik\.status, wynik\.cialo, wynik\.czasy\);/, 'odmowa funkcji głosu też oddaje czasy');
   assert.match(INDEX_GLOS, /const start = performance\.now\(\);\n        const r = await fetch\(/);
@@ -325,5 +325,5 @@ test('(12) strona: rozgrzewka przy otwarciu i z przycisku, nie częściej niż c
   assert.strictEqual((gz.match(/znacz\("dzwiek"\)/g) || []).length, 2, 'dwie drogi odtwarzania (strumień od 625b i pobranie całości), każda znaczy dźwięk raz');
   assert.match(HTML, /try \{ mozgFunkcja = \{ czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\); \} catch \(e\) \{ mozgFunkcja = null; \}/);
   assert.match(HTML, /        rozgrzewka: rozgrzewka,\n        mozgFunkcja: mozgFunkcja\n/);
-  assert.match(MJS, /o\.glosZdalny\(t, koniec, \{ mozg: !!\(opcje && opcje\.mozg === true\) \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);
+  assert.match(MJS, /o\.glosZdalny\(t, skoncz, \{ mozg: mozg \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);
 });

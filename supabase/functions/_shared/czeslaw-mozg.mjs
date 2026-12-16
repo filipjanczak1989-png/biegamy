@@ -172,18 +172,48 @@ function zdania(t) {
 
 /** Kształt odpowiedzi pilnowany kodem, nie samą instrukcją dla modelu (blizna 618): najwyżej ZDAN_MAX zdań, a na stanowisku (rozmawia trener)
     bez zdań odsyłających do trenera. Gdyby po wycięciu nie zostało nic, odpowiedź zostaje, jak była. */
-function ksztaltOdpowiedzi(tekst, tryb, uciete) {
+/** opcje (blizna 625c, reszta odpowiedzi po zdaniu wypuszczonym wcześniej): zdanMax = limit zdań, mozePuste = po wycięciu może nie zostać nic. */
+function ksztaltOdpowiedzi(tekst, tryb, uciete, opcje) {
+  const zdanMax = opcje && Number.isInteger(opcje.zdanMax) ? opcje.zdanMax : ZDAN_MAX, mozePuste = !!(opcje && opcje.mozePuste === true);
   let z = zdania(pelneZdania(tekst, uciete === true));
   const chronione = (x) => ODESLANIE_CHRONIONE.test(x);
   if (tryb !== "sesja") {
     const bez = z.filter((x) => chronione(x) || !ODSYLA_DO_TRENERA.test(x));
-    if (bez.length) z = bez;
+    if (bez.length || mozePuste) z = bez;
   }
-  if (z.length <= ZDAN_MAX) return z.join(" ");
+  if (z.length <= zdanMax) return z.join(" ");
   /* Za długa odpowiedź: zostają zdania chronione i tyle wcześniejszych zwykłych, ile się zmieści; kolejność bez zmian. */
-  const ileChronionych = Math.min(z.filter(chronione).length, ZDAN_MAX);
-  let zwykle = ZDAN_MAX - ileChronionych, wziete = 0;
+  const ileChronionych = Math.min(z.filter(chronione).length, zdanMax);
+  let zwykle = zdanMax - ileChronionych, wziete = 0;
   return z.filter((x) => (chronione(x) ? wziete++ < ileChronionych : zwykle-- > 0)).join(" ");
+}
+
+/** Pierwsze zdanie odpowiedzi, gdy model jeszcze pisze (blizna 625c). Oddaje zdanie dopiero, gdy jest pewne, że się skończyło: po znaku końca zdania
+    przyszedł odstęp i początek następnego zdania wielką literą. Zdanie odsyłające do trenera (na stanowisku wycinane z odpowiedzi) nie wychodzi wcześniej,
+    za krótkie i za długie też nie: wtedy odpowiedź idzie zwykłą drogą, w całości. */
+const PIERWSZE_MIN = 8, PIERWSZE_MAX = 200;
+const PIERWSZE = new RegExp("^(.{" + PIERWSZE_MIN + ",}?[.!?…][\"”»')\\]]*)\\s+(?=[\"„«(]?[A-ZĄĆĘŁŃÓŚŹŻ])");
+function pierwszeZdanie(dotad, tryb) {
+  const t = napis(typeof dotad === "string" ? dotad : "", ODPOWIEDZ_MAX * 4).replace(/[*_#`>|]+/g, "").replace(/\s+/g, " ").replace(/^ /, "");
+  const m = PIERWSZE.exec(t);
+  if (!m || m[1].length > PIERWSZE_MAX) return "";
+  if (tryb !== "sesja" && ODSYLA_DO_TRENERA.test(m[1]) && !ODESLANIE_CHRONIONE.test(m[1])) return "";
+  return m[1];
+}
+
+/** Opis dla modelu w dwóch blokach (blizna 625c): część stała (postać, zasady, wiedza) ze znacznikiem pamięci podręcznej dostawcy i część z danymi sesji bez znacznika.
+    Pytanie i historia rozmowy nigdy nie dostają znacznika. */
+function blokiSystemu(system) {
+  const s = String(system || ""), i = s.lastIndexOf("\n\nDANE SESJI");
+  if (i <= 0) return [{ type: "text", text: s, cache_control: { type: "ephemeral" } }];
+  return [{ type: "text", text: s.slice(0, i), cache_control: { type: "ephemeral" } }, { type: "text", text: s.slice(i) }];
+}
+
+/** Czy zapytanie trafiło w pamięć podręczną dostawcy: stałe słowo z liczników zużycia, nigdy treść. Bez liczników pamięci: "". */
+function stanPamieci(usage) {
+  const u = usage && typeof usage === "object" ? usage : {};
+  if (typeof u.cache_read_input_tokens !== "number" && typeof u.cache_creation_input_tokens !== "number") return "";
+  return u.cache_read_input_tokens > 0 ? "trafienie" : u.cache_creation_input_tokens > 0 ? "zapis" : "brak";
 }
 
 /** Powód, dla którego model nie dał odpowiedzi (blizna 620): same stałe słowa i liczby, nigdy treść. Trafia do strony i do ?diag=1. */
@@ -247,8 +277,21 @@ async function obsluzPytanie(cialo, d, st) {
   st.etap("limit");
   if (decyzjaLimitu(odczyt, LIMIT_DZIENNY) !== "ok") return J(200, { limit: true });
 
+  /* Pierwsze zdanie przed końcem modelu (blizna 625c): tylko na stanowisku (bez danych osób) i tylko gdy wołający poda, dokąd je oddać. */
+  let wczesne = "", probowane = false;
+  const odModelu = typeof d.zegarMs === "function" ? d.zegarMs() : null;
+  const naTekst = sesja === null && typeof d.pierwsze === "function" ? (dotad) => {
+    if (probowane) return;
+    const z = pierwszeZdanie(dotad, we.tryb);
+    if (!z) return;
+    probowane = true;
+    if (odModelu !== null) st.ustaw("zdanie", d.zegarMs() - odModelu);
+    try { d.pierwsze(z); wczesne = z; } catch (_) { /* nie udało się oddać: odpowiedź pójdzie zwykłą drogą, w całości */ }
+  } : undefined;
+  const system = zbudujSystem({ tryb: we.tryb, postac: d.postac, wiedza: d.wiedza, sesja });
   let m = null;
-  try { m = await d.model({ system: zbudujSystem({ tryb: we.tryb, postac: d.postac, wiedza: d.wiedza, sesja }), messages: zbudujWiadomosci(we.historia, we.pytanie), maxTokens: MAX_TOKENS }); } catch (_) { m = null; }
+  try { m = await d.model({ system, systemBloki: blokiSystemu(system), messages: zbudujWiadomosci(we.historia, we.pytanie), maxTokens: MAX_TOKENS, naTekst }); } catch (_) { m = null; }
+  if (m && typeof m.pierwszyMs === "number") st.ustaw("token", m.pierwszyMs);
   st.etap("model");
   if (m && m.usage) {
     const wiersz = wierszZuzycia({ userId: user.id, mode: "czeslaw", model: m.model, usage: m.usage });
@@ -256,12 +299,19 @@ async function obsluzPytanie(cialo, d, st) {
   }
   st.etap("zapis");
   /* Odpowiedź urwana limitem tokenów (stop: "max_tokens") kończy się na ostatnim pełnym zdaniu. */
-  const odpowiedz = m && m.ok ? ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb, m.stop === "max_tokens") : "";
+  let odpowiedz = "";
+  if (wczesne) {
+    /* Zdanie już poszło do głosu, więc zostaje na początku odpowiedzi; reszta przechodzi przez te same reguły co zawsze. Gdy model potem zawiedzie, odpowiedzią jest samo to zdanie. */
+    const caly = m && m.ok ? czyscOdpowiedz(m.tekst) : "";
+    const reszta = caly.startsWith(wczesne) ? ksztaltOdpowiedzi(caly.slice(wczesne.length), we.tryb, m.stop === "max_tokens", { zdanMax: ZDAN_MAX - 1, mozePuste: true }) : "";
+    odpowiedz = reszta ? wczesne + " " + reszta : wczesne;
+  } else if (m && m.ok) odpowiedz = ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb, m.stop === "max_tokens");
   if (m && typeof d.zdarzenie === "function") { try { d.zdarzenie({ stop: typeof m.stop === "string" ? m.stop.slice(0, 40) : "", surowe: typeof m.tekst === "string" ? m.tekst.length : 0, wynik: odpowiedz.length }); } catch (_) { /* log nie może zepsuć rozmowy */ } }
   if (!odpowiedz) return J(502, { blad: "model", ...powodModelu(m) });
   /* Znacznik głosu ustawia kod, nie model: gdy do kontekstu weszły dane osoby, odpowiedź zostaje tylko na ekranie (blizna 616). */
-  return J(200, { ok: true, odpowiedz, glos: sesja === null });
+  const pamiec = stanPamieci(m && m.usage);
+  return J(200, { ok: true, odpowiedz, glos: sesja === null, ...(wczesne ? { pierwsze: wczesne } : {}), ...(pamiec ? { pamiec } : {}) });
 }
 
 export { LIMIT_DZIENNY, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, POWODY_MODELU, powodModelu, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
-  czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, obsluz };
+  czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, pierwszeZdanie, PIERWSZE_MIN, PIERWSZE_MAX, blokiSystemu, stanPamieci, obsluz };

@@ -16,6 +16,7 @@ import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { opisBleduZuzycia } from "../_shared/zuzycie.mjs";
 import { obsluz } from "../_shared/czeslaw-mozg.mjs";
 import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
+import { czytajStrumienModelu, odpowiedzZPierwszymZdaniem } from "../_shared/czeslaw-strumien-modelu.mjs";
 import { POSTAC } from "../_shared/czeslaw-postac.mjs";
 import { WIEDZA } from "../_shared/czeslaw-wiedza.mjs";
 
@@ -53,8 +54,14 @@ Deno.serve(async (req) => {
 
   const admin = createClient(SB_URL, KLUCZ_SERWERA);
 
-  try {
-    const wynik: any = await obsluz(cialo, {
+  // Pierwsze zdanie przed końcem modelu (blizna 625c): gdy strona o to prosi i zdanie jest gotowe wcześniej, odpowiedź rusza od razu liniami JSON.
+  const chceStrumienia = !!cialo && typeof cialo === "object" && (cialo as any).strumien === true;
+  return await odpowiedzZPierwszymZdaniem({ chce: chceStrumienia, naglowki: CORS,
+    zwykla: (wynik: any) => json(wynik.status, wynik.cialo, wynik.czasy),
+    linia: (wynik: any) => ({ ...wynik.cialo, czasy: naglowekCzasow(wynik.czasy) }),
+    awaria: (e: unknown) => { console.error("[czeslaw] błąd:", (e as Error)?.name || "bez nazwy"); return json(500, { blad: "blad" }); },
+    uruchom: (pierwsze?: (zdanie: string) => void) => obsluz(cialo, {
+      pierwsze,
       zegarMs: () => performance.now(),
       postac: POSTAC,
       wiedza: WIEDZA,
@@ -73,14 +80,17 @@ Deno.serve(async (req) => {
         if (error) console.error("[czeslaw] odczyt limitu nieudany:", error.code || "bez kodu");
         return { count, error };
       },
-      model: async ({ system, messages, maxTokens }: { system: string; messages: unknown[]; maxTokens: number }) => {
+      model: async ({ systemBloki, messages, maxTokens, naTekst }: { systemBloki: unknown[]; messages: unknown[]; maxTokens: number; naTekst?: (dotad: string) => void }) => {
+        // Strumień (blizna 625c): tekst przychodzi w miarę pisania. Opis postaci idzie w blokach; stały blok ma znacznik pamięci podręcznej dostawcy, pytanie nigdy.
+        const start = performance.now();
+        let pierwszyMs: number | null = null;
         // Myślenie wyłączone (blizna 620): ten model myśli domyślnie, a myślenie liczy się do max_tokens i potrafiło zjeść cały limit przed tekstem.
         let r: Response;
         try {
           r = await fetch("https://api.anthropic.com/v1/messages", {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-api-key": KLUCZ_MODELU, "anthropic-version": "2023-06-01" },
-            body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, thinking: { type: "disabled" }, system, messages }),
+            body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, thinking: { type: "disabled" }, system: systemBloki, messages, stream: true }),
             signal: AbortSignal.timeout(CZAS_MODELU_MS),
           });
         } catch (e) {
@@ -89,10 +99,11 @@ Deno.serve(async (req) => {
           return { ok: false, tekst: "", usage: null, model: MODEL, powod: czas ? "czas-modelu" : "siec-modelu" };
         }
         if (!r.ok) { console.error("[czeslaw] model odpowiedział kodem", r.status); return { ok: false, tekst: "", usage: null, model: MODEL, powod: "kod-modelu", kod: r.status }; }
-        const d = await r.json();
-        const tekst = Array.isArray(d?.content) ? d.content.filter((b: any) => b?.type === "text").map((b: any) => b.text).join(" ") : "";
-        const stop = typeof d?.stop_reason === "string" ? d.stop_reason : "";
-        return { ok: stop !== "refusal" && !!tekst, tekst, usage: d?.usage || null, model: MODEL, stop, powod: stop === "refusal" ? "odmowa-modelu" : "" };
+        if (!r.body) return { ok: false, tekst: "", usage: null, model: MODEL, powod: "siec-modelu" };
+        const s = await czytajStrumienModelu(r.body, (dotad: string) => { if (pierwszyMs === null) pierwszyMs = performance.now() - start; if (naTekst) naTekst(dotad); });
+        // Urwany strumień nie dostaje własnego logu: powód (stałe słowo) wraca do strony i jest w ?diag=1.
+        if (s.blad) { return { ok: false, tekst: "", usage: s.usage, model: MODEL, powod: s.blad === "czas" ? "czas-modelu" : "siec-modelu", pierwszyMs }; }
+        return { ok: s.stop !== "refusal" && !!s.tekst, tekst: s.tekst, usage: s.usage, model: MODEL, stop: s.stop, powod: s.stop === "refusal" ? "odmowa-modelu" : "", pierwszyMs };
       },
       // Bez treści: tylko powód zakończenia od modelu i długości w znakach (blizna 619).
       zdarzenie: (z: { stop: string; surowe: number; wynik: number }) => { console.log("[czeslaw] koniec:", z.stop || "brak", "znaki od modelu:", z.surowe, "znaki odpowiedzi:", z.wynik); },
@@ -100,10 +111,6 @@ Deno.serve(async (req) => {
         const { error: eZuz } = await admin.from("ai_usage_log").insert(wiersz);
         if (eZuz) console.error(opisBleduZuzycia("czeslaw", eZuz));
       },
-    });
-    return json(wynik.status, wynik.cialo, wynik.czasy);
-  } catch (e) {
-    console.error("[czeslaw] błąd:", (e as Error)?.name || "bez nazwy");
-    return json(500, { blad: "blad" });
-  }
+    }),
+  });
 });

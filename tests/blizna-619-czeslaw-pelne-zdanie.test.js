@@ -82,7 +82,7 @@ test('(2) mózg: odpowiedź urwana limitem tokenów albo w pół słowa wraca ja
     const w = await M.obsluz({ tryb: 'ogolny', pytanie: 'Jak?' }, mozgProbny(t, 'max_tokens'));
     if (w.status === 200) assert.ok(KONIEC.test(w.cialo.odpowiedz), 'cięcie w znaku ' + (20 + i * 3) + ': ' + w.cialo.odpowiedz); else assert.strictEqual(w.status, 502);
   }
-  assert.match(INDEX_MOZG, /const stop = typeof d\?\.stop_reason === "string" \? d\.stop_reason : "";/);
+  assert.match(INDEX_MOZG, /tekst: s\.tekst, usage: s\.usage, model: MODEL, stop: s\.stop,/);
   assert.match(INDEX_MOZG, /zdarzenie: \(z: \{ stop: string; surowe: number; wynik: number \}\) => \{ console\.log\("\[czeslaw\] koniec:", z\.stop \|\| "brak", "znaki od modelu:", z\.surowe, "znaki odpowiedzi:", z\.wynik\); \},/);
 });
 
@@ -198,7 +198,7 @@ test('(6) strona: odmowa limitu kredytów ma własny napis i 10 minut przerwy dl
   assert.ok(f.indexOf('Date.now() < glosPrzerwaDo') < f.indexOf('await sb.auth.getSession()'), 'w czasie przerwy strona nie woła funkcji');
   assert.match(f, /if \(d && d\.blad === "limit-dostawcy"\) \{\s*var min = Number\(d\.przerwaMin\);\s*glosPrzerwaDo = Date\.now\(\) \+ \(min > 0 && min <= 60 \? min : 10\) \* 60000;\s*return rezygnuj\("limit kredytów klucza wyczerpany"\);/);
   assert.match(f, /return rezygnuj\("kod HTTP " \+ odp\.status \+ \(d && d\.powod \? " \(dostawca: " \+ String\(d\.powod\)\.slice\(0, 40\) \+ "\)" : d && d\.kod \? " \(dostawca: kod " \+ Number\(d\.kod\) \+ "\)" : ""\)\);/);
-  assert.match(MJS, /zapamietaj\(\{ znakiOdpowiedzi: r\.odpowiedz\.length \}\);/);
+  assert.match(MJS, /zapamietaj\(\{ znakiOdpowiedzi: caly\.length \}\);/);
   const g = {}; g.globalThis = g; g.document = { createElement: () => elem() }; vm.createContext(g); vm.runInContext(MJS, g);
   const d = g.BM_CZESLAW.diagnoza({ glosy: [], ostatnio: { znakiOdpowiedzi: 187 }, glosZapas: { powod: 'limit kredytów klucza wyczerpany', ms: 512 } }).join('\n');
   assert.match(d, /Ostatnia odpowiedź mózgu: 187 znaków/);

@@ -273,7 +273,7 @@
       rozgrzewka = { mozg: wyniki[0], glos: wyniki[1] }; diagGlosu();
     } catch (e) {}
   }
-  async function pytajMozg(tekst, historia) {
+  async function pytajMozg(tekst, historia, naPierwsze) {
     /* Każda nieudana droga oddaje scenie powód do ?diag=1 (blizna 620): same stałe słowa i kody z funkcji, bez treści rozmowy. */
     var token = "";
     try {
@@ -286,12 +286,29 @@
       odp = await fetch(window.SB_FN_URL + "/czeslaw", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
-        body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia })
+        body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function" })
       });
     } catch (e) { return { blad: "sieć (funkcja nieosiągalna)" }; }
     var d = null;
     try { mozgFunkcja = { czasy: String(odp.headers.get("x-czeslaw-czasy") || "") }; diagGlosu(); } catch (e) { mozgFunkcja = null; }
-    try { d = await odp.json(); } catch (e) { d = null; }
+    /* Pierwsze zdanie przed końcem mózgu (blizna 625c): gdy funkcja odpowiada liniami, pierwsza niesie pierwsze zdanie, ostatnia zwykłą odpowiedź.
+       Gdy strumień urwie się po pierwszym zdaniu, odpowiedzią jest to zdanie: Czesław już je mówi. */
+    var liniami = false;
+    try { liniami = odp.ok && String(odp.headers.get("content-type") || "").indexOf("ndjson") >= 0 && !!odp.body && !!window.CzeslawStrumien && typeof TextDecoder === "function"; } catch (e) { liniami = false; }
+    if (liniami) {
+      var wczesne = "";
+      try {
+        await CzeslawStrumien.czytajLinie(odp.body, function (x) {
+          if (typeof x.pierwsze === "string" && x.ok === undefined) { if (!wczesne && x.pierwsze.trim()) { wczesne = x.pierwsze; try { naPierwsze(wczesne); } catch (e) {} } }
+          else d = x;
+        }, TextDecoder);
+      } catch (e) { d = null; }
+      if (wczesne && !(d && d.ok === true && typeof d.odpowiedz === "string" && d.odpowiedz.indexOf(wczesne) === 0)) d = { ok: true, odpowiedz: wczesne, glos: true, urwane: true };
+      try { mozgFunkcja = { czasy: String(d && d.czasy || ""), strumien: true, urwane: d && d.urwane === true }; } catch (e) { mozgFunkcja = null; }
+    } else {
+      try { d = await odp.json(); } catch (e) { d = null; }
+    }
+    try { if (mozgFunkcja && d && ["trafienie", "zapis", "brak"].indexOf(d.pamiec) >= 0) mozgFunkcja.pamiec = d.pamiec; diagGlosu(); } catch (e) {}
     if (d && d.limit === true) return { limit: true };
     if (odp.ok && d && d.ok === true && typeof d.odpowiedz === "string") return { ok: true, odpowiedz: d.odpowiedz, glos: d.glos === true };
     var cz = [];
