@@ -143,7 +143,8 @@
     } else w.push("Ostatnio czytał: jeszcze nic");
     var gf = s.glosFunkcja, gz = s.glosZapas, rg = s.rozgrzewka, mf = s.mozgFunkcja;
     if (mf && opisCzasow(mf.czasy)) w.push("Funkcja mózgu w środku: " + opisCzasow(mf.czasy));
-    if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : ""));
+    if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : "") +
+      (gf.sposob ? "; odtwarzanie " + gf.sposob : "") + (gf.urwany ? "; strumień urwany: " + gf.urwany : ""));
     if (gf && opisCzasow(gf.czasy)) w.push("Funkcja głosu w środku: " + opisCzasow(gf.czasy));
     if (rg && rg.mozg && rg.glos) w.push("Rozgrzewka funkcji: mózg " + Number(rg.mozg.ms) + " ms (kod " + Number(rg.mozg.kod) + "), głos " + Number(rg.glos.ms) + " ms (kod " + Number(rg.glos.kod) + ")");
     if (gz) w.push("Ostatnie przejście na głos zapasowy: " + gz.powod + " po " + gz.ms + " ms");

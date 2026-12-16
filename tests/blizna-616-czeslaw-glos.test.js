@@ -161,7 +161,8 @@ test('(9) funkcja: JWT wymagane, sesja i trener sprawdzani, klucze tylko z sekre
   assert.match(kod, /from\("coaches"\)\.select\("id"\)\.eq\("id", id\)\.maybeSingle\(\);\s*if \(error\) throw error;/);
   assert.match(kod, /Deno\.env\.get\("ELEVENLABS_API_KEY"\)/); assert.match(kod, /ustawienie: Deno\.env\.get\("CZESLAW_GLOS"\) \|\| USTAWIENIE_DOMYSLNE/);
   assert.ok(!/sk_[A-Za-z0-9]{10,}|xi-api-key": "[^"]/.test(INDEX), 'żadnego klucza w kodzie');
-  assert.match(kod, /signal: AbortSignal\.timeout\(CZAS_DOSTAWCY_MS\)/);
+  assert.match(kod, /const naOdpowiedz = setTimeout\(\(\) => przerwij\.abort\(\), CZAS_DOSTAWCY_MS\);/);
+  assert.match(kod, /signal: przerwij\.signal,\n        \}\)\.finally\(\(\) => clearTimeout\(naOdpowiedz\)\);\n        setTimeout\(\(\) => przerwij\.abort\(\), CZAS_STRUMIENIA_MS\);/);
   assert.match(kod, /import "\.\.\/\.\.\/\.\.\/js\/czeslaw-kwestie\.js";/, 'lista gotowych wejść z tej samej kopii co strona');
   assert.strictEqual((kod.match(/\bGOTOWE\b/g) || []).length, 2, 'lista gotowych tylko policzona i przekazana do sprawdzenia: żadnej pętli generującej nagrania');
   assert.strictEqual((kod.match(/api\.elevenlabs\.io/g) || []).length, 1); assert.strictEqual((bezKomentarzy(MODUL).match(/d\.syntezuj\(/g) || []).length, 1, 'jedno wołanie dostawcy na żądanie');

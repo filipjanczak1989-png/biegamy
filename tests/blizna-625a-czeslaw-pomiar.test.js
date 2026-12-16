@@ -145,7 +145,7 @@ test('(5) pliki funkcji: zegar podaje index.ts, czasy idą nagłówkiem dostępn
   assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(wynik\.status, wynik\.cialo, wynik\.czasy\);/, 'odmowa funkcji głosu też oddaje czasy');
   assert.match(INDEX_GLOS, /const start = performance\.now\(\);\n        const r = await fetch\(/);
   assert.match(INDEX_GLOS, /const pierwszyMs = performance\.now\(\) - start;/);
-  assert.match(INDEX_GLOS, /return \{ ok: true, dzwiek: new Uint8Array\(await r\.arrayBuffer\(\)\), pierwszyMs \};/);
+  assert.match(INDEX_GLOS, /return \{ ok: true, strumien: r\.body, pierwszyMs \};/);
   assert.match(INDEX_GLOS, /"x-czeslaw-znaki": String\(wynik\.znaki\), \.\.\.\(etapy \? \{ "x-czeslaw-czasy": etapy \} : \{\}\) \} \}\);/);
   assert.strictEqual((INDEX_MOZG.match(/console\./g) || []).length, 7, 'w funkcji mózgu nie przybyło logów');
   assert.strictEqual((INDEX_GLOS.match(/console\./g) || []).length, 5, 'w funkcji głosu nie przybyło logów');
@@ -322,7 +322,7 @@ test('(12) strona: rozgrzewka przy otwarciu i z przycisku, nie częściej niż c
   assert.match(gz, /function znacz\(nazwa\) \{ try \{ if \(typeof znacznik === "function"\) znacznik\(nazwa\); \} catch \(e\) \{\} \}/);
   assert.match(gz, /czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\);\n      znacz\("naglowki"\);/);
   assert.match(gz, /a\.onplaying = function \(\) \{ if \(moj === glosNr\) znacz\("dzwiek"\); \};\n      glosOdtwarzacz = a;\n      await a\.play\(\);/, 'pierwszy dźwięk to zdarzenie odtwarzania ustawione przed startem, nie początek pobierania');
-  assert.strictEqual((gz.match(/znacz\("dzwiek"\)/g) || []).length, 1);
+  assert.strictEqual((gz.match(/znacz\("dzwiek"\)/g) || []).length, 2, 'dwie drogi odtwarzania (strumień od 625b i pobranie całości), każda znaczy dźwięk raz');
   assert.match(HTML, /try \{ mozgFunkcja = \{ czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\); \} catch \(e\) \{ mozgFunkcja = null; \}/);
   assert.match(HTML, /        rozgrzewka: rozgrzewka,\n        mozgFunkcja: mozgFunkcja\n/);
   assert.match(MJS, /o\.glosZdalny\(t, koniec, \{ mozg: !!\(opcje && opcje\.mozg === true\) \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);

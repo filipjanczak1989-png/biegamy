@@ -54,11 +54,36 @@ async function sciezkaNagrania(ust, tekst) {
   return ust.dostawca + "/" + Array.from(skrot, (b) => b.toString(16).padStart(2, "0")).join("") + ".mp3";
 }
 
-function czyDzwiek(a) { return a instanceof Uint8Array && a.length > 100 && a.length <= 1048576; }
+const NAGRANIE_MAX = 1048576;
+function czyDzwiek(a) { return a instanceof Uint8Array && a.length > 100 && a.length <= NAGRANIE_MAX; }
+function czyStrumien(s) { return !!s && typeof s.pipeThrough === "function" && typeof s.getReader === "function"; }
+
+/** Strumień nagrania od dostawcy idzie do strony od pierwszych bajtów (blizna 625b), bez czekania na całość.
+    Gdy podano poKoncu (gotowe wejście do zapisania w kubełku), kawałki są po drodze zbierane i po PEŁNYM strumieniu oddawane do poKoncu(Uint8Array).
+    Strumień urwany (błąd dostawcy, rezygnacja strony) niczego nie oddaje; nagranie za małe albo większe niż NAGRANIE_MAX też nie. */
+function przekazStrumien(strumien, poKoncu) {
+  if (typeof poKoncu !== "function") return strumien;
+  let kawalki = [], ile = 0;
+  return strumien.pipeThrough(new TransformStream({
+    transform(k, wyjscie) {
+      wyjscie.enqueue(k);
+      ile += k.byteLength;
+      if (ile > NAGRANIE_MAX) kawalki = null; else kawalki.push(k);
+    },
+    async flush() {
+      if (!kawalki) return;
+      const calosc = new Uint8Array(ile);
+      let p = 0;
+      for (const k of kawalki) { calosc.set(k, p); p += k.byteLength; }
+      if (!czyDzwiek(calosc)) return;
+      try { await poKoncu(calosc); } catch (_) { /* nagranie i tak doszło do strony; zapis spróbuje się przy następnym razie */ }
+    },
+  }));
+}
 
 /** Jedno żądanie. deps: { ustawienie, maKlucz, gotowe: string[], user(), czyTrener(id), czytajNagranie(sciezka), zapiszNagranie(sciezka, dzwiek),
-      syntezuj({ dostawca, glos, model, tekst }), zdarzenie(nazwa, liczba) }.
-    Zwraca { status, cialo } przy odmowie albo { status: 200, dzwiek: Uint8Array, zrodlo: "plik" | "nowe" }.
+      syntezuj({ dostawca, glos, model, tekst }) → { ok, strumien } (ReadableStream z nagraniem; albo dzwiek: Uint8Array z całością) albo { ok: false, kod, powod }, zdarzenie(nazwa, liczba) }.
+    Zwraca { status, cialo } przy odmowie albo { status: 200, dzwiek, zrodlo: "plik" | "nowe" }: z pliku dzwiek to Uint8Array, nowe nagranie to strumień.
     deps.zegarMs() (blizna 625): gdy jest, wynik dostaje pole czasy z czasem etapów; syntezuj może oddać pierwszyMs (czas do odpowiedzi dostawcy).
     Rozgrzewka (blizna 625): { rozgrzewka: true } sprawdza sesję i konto, po czym kończy. Nie czyta nagrań i nie woła dostawcy. */
 async function obsluz(cialo, deps) {
@@ -106,7 +131,8 @@ async function obsluzTekst(cialo, d, st) {
   try { s = await d.syntezuj({ dostawca: ust.dostawca, glos: ust.glos, model: ust.model, tekst }); } catch (_) { s = null; }
   st.etap("dostawca");
   if (s && typeof s.pierwszyMs === "number") st.ustaw("pierwszy", s.pierwszyMs);
-  if (!s || s.ok !== true || !czyDzwiek(s.dzwiek)) {
+  const strumieniem = !!s && s.ok === true && czyStrumien(s.strumien);
+  if (!s || s.ok !== true || !(strumieniem || czyDzwiek(s.dzwiek))) {
     /* Odmowa dostawcy: limit kredytów klucza to osobna odpowiedź (strona robi przerwę i pokazuje powód), reszta to 502 z kodem dostawcy (blizna 619). */
     const powod = s && typeof s.powod === "string" && /^[a-z_]{1,40}$/.test(s.powod) ? s.powod : "";
     const kod = s && Number.isInteger(s.kod) && s.kod >= 100 && s.kod <= 599 ? s.kod : 0;
@@ -115,8 +141,14 @@ async function obsluzTekst(cialo, d, st) {
   }
   if (typeof d.zdarzenie === "function") { try { d.zdarzenie(gotowe ? "nowe-do-pliku" : "nowe", tekst.length); } catch (_) { /* log nie może zepsuć odpowiedzi */ } }
 
-  if (gotowe) { try { await d.zapiszNagranie(sciezka, s.dzwiek); } catch (_) { /* nagranie i tak wraca do strony; zapis spróbuje się przy następnym razie */ } st.etap("zapis"); }
-  return { status: 200, dzwiek: s.dzwiek, zrodlo: "nowe", znaki: tekst.length };
+  /* Dostawca oddał całość naraz: zapis gotowego wejścia od razu, jak przed 625b. */
+  if (!strumieniem) {
+    if (gotowe) { try { await d.zapiszNagranie(sciezka, s.dzwiek); } catch (_) { /* nagranie i tak wraca do strony; zapis spróbuje się przy następnym razie */ } st.etap("zapis"); }
+    return { status: 200, dzwiek: s.dzwiek, zrodlo: "nowe", znaki: tekst.length };
+  }
+  /* Strumień: gotowe wejście jest zapisywane w kubełku dopiero po całym strumieniu; odpowiedzi mózgu nie są zapisywane wcale. */
+  const poKoncu = gotowe ? (calosc) => d.zapiszNagranie(sciezka, calosc) : null;
+  return { status: 200, dzwiek: przekazStrumien(s.strumien, poKoncu), zrodlo: "nowe", znaki: tekst.length };
 }
 
-export { USTAWIENIE_DOMYSLNE, DOSTAWCY, PRZERWA_PO_LIMICIE_MIN, TEKST_MAX, KUBELEK, czytajUstawienie, czyscTekst, listaGotowych, sciezkaNagrania, obsluz };
+export { USTAWIENIE_DOMYSLNE, DOSTAWCY, PRZERWA_PO_LIMICIE_MIN, TEKST_MAX, KUBELEK, NAGRANIE_MAX, przekazStrumien, czytajUstawienie, czyscTekst, listaGotowych, sciezkaNagrania, obsluz };

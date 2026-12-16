@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/czeslaw-demo.css">
 <script src="js/czeslaw-kwestie.js"></script>
+<script src="js/czeslaw-strumien.mjs"></script>
 <script src="js/czeslaw-demo.mjs"></script>
 </head>
 <body class="cz-czeka">
@@ -151,7 +152,7 @@
      Każda odpowiedź inna niż { ok, odpowiedz } kończy się w scenie gotowym wejściem (plan B). */
   /* Limity głosu (blizna 618): gotowe wejście zwykle idzie z pliku, więc czeka krótko; odpowiedź mózgu jest generowana, więc czeka dłużej.
      Oba limity liczą czas do odpowiedzi funkcji (nagłówków); pobranie samego pliku ma osobny limit, żeby nie ucinać nagrania, za które już zapłacono. */
-  var GLOS_CZEKAJ_MS = 4000, GLOS_CZEKAJ_MOZG_MS = 10000, GLOS_POBIERZ_MS = 6000, glosNr = 0, glosOdtwarzacz = null, glosWylaczony = false;
+  var GLOS_CZEKAJ_MS = 4000, GLOS_CZEKAJ_MOZG_MS = 10000, GLOS_POBIERZ_MS = 6000, GLOS_CISZA_STRUMIENIA_MS = 6000, glosNr = 0, glosOdtwarzacz = null, glosWylaczony = false;
   var glosFunkcja = null, glosZapas = null, glosPrzerwaDo = 0;
   function teraz() { return (window.performance && performance.now) ? performance.now() : 0; }
   function diagGlosu() { try { window.dispatchEvent(new Event("czeslaw-diag")); } catch (e) {} }
@@ -214,6 +215,23 @@
       etap = "czas minął (pobieranie nagrania)";
       czas = setTimeout(function () { przerwij.abort(); }, GLOS_POBIERZ_MS);
       doliczZnaki(Number(odp.headers.get("x-czeslaw-znaki")));
+      /* Strumień (blizna 625b): gdy przeglądarka umie, nagranie gra od pierwszych kawałków; limit liczy ciszę między kawałkami, nie całe pobieranie.
+         Gdy nie umie, zostaje droga sprzed 625b: pobranie całości i dopiero odtwarzanie. */
+      if (window.CzeslawStrumien && CzeslawStrumien.mozna(window, odp.body)) {
+        clearTimeout(czas);
+        glosFunkcja.sposob = "strumieniem"; diagGlosu();
+        var ws = await CzeslawStrumien.graj({
+          cialo: odp.body, MediaSource: window.MediaSource, Audio: window.Audio, URL: window.URL, zegar: window, ciszaMs: GLOS_CISZA_STRUMIENIA_MS,
+          czyAktualne: function () { return moj === glosNr; },
+          naOdtwarzacz: function (x) { if (moj === glosNr) glosOdtwarzacz = x; },
+          naDzwiek: function () { znacz("dzwiek"); },
+          naKoniec: function () { if (moj === glosNr) { glosOdtwarzacz = null; koniec(); } },
+          naUrwanie: function (powod) { glosFunkcja.urwany = String(powod); diagGlosu(); }
+        });
+        if (!ws.ok) return rezygnuj(ws.powod);
+        return true;
+      }
+      glosFunkcja.sposob = "po pobraniu całości";
       var dane = await odp.blob();
       clearTimeout(czas);
       if (moj !== glosNr) return true;

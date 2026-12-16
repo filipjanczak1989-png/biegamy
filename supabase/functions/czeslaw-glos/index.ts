@@ -13,7 +13,8 @@ import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
 import { KUBELEK, USTAWIENIE_DOMYSLNE, listaGotowych, obsluz } from "../_shared/czeslaw-glos.mjs";
 
-const CZAS_DOSTAWCY_MS = 8000;
+const CZAS_DOSTAWCY_MS = 8000;      // do odpowiedzi dostawcy (nagłówków)
+const CZAS_STRUMIENIA_MS = 30000;   // na cały strumień nagrania
 const CIALO_MAX = 6000;
 const GOTOWE = listaGotowych((globalThis as any).BM_CZESLAW_KWESTIE);
 
@@ -69,13 +70,17 @@ Deno.serve(async (req) => {
         if (error) console.error("[czeslaw-glos] zapis nagrania nieudany");
       },
       syntezuj: async ({ glos, model, tekst }: { glos: string; model: string; tekst: string }) => {
+        // Strumień (blizna 625b): dostawca oddaje nagranie w miarę powstawania, a funkcja przekazuje je stronie bez czekania na całość.
+        const przerwij = new AbortController();
+        const naOdpowiedz = setTimeout(() => przerwij.abort(), CZAS_DOSTAWCY_MS);
         const start = performance.now();
-        const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(glos) + "?output_format=mp3_44100_128", {
+        const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(glos) + "/stream?output_format=mp3_44100_128", {
           method: "POST",
           headers: { "Content-Type": "application/json", "xi-api-key": KLUCZ_GLOSU },
           body: JSON.stringify({ text: tekst, model_id: model, language_code: "pl" }),
-          signal: AbortSignal.timeout(CZAS_DOSTAWCY_MS),
-        });
+          signal: przerwij.signal,
+        }).finally(() => clearTimeout(naOdpowiedz));
+        setTimeout(() => przerwij.abort(), CZAS_STRUMIENIA_MS);
         const pierwszyMs = performance.now() - start;
         if (!r.ok) {
           let powod = "";
@@ -83,7 +88,7 @@ Deno.serve(async (req) => {
           console.error("[czeslaw-glos] dostawca odpowiedział kodem", r.status, powod || "bez powodu");
           return { ok: false, dzwiek: null, kod: r.status, powod };
         }
-        return { ok: true, dzwiek: new Uint8Array(await r.arrayBuffer()), pierwszyMs };
+        return { ok: true, strumien: r.body, pierwszyMs };
       },
       zdarzenie: (nazwa: string, znaki: number) => { console.log("[czeslaw-glos]", nazwa, "znaki:", znaki); },
     });
