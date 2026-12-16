@@ -101,7 +101,9 @@ test('(4b) V2: kroki nigdy nie przekraczają luki do celu (cel o ~2 s/km szybszy
 
 test('(4c) formularz (zawodnik.html): V2 tylko przez localStorage bm_generator_metodyka = "v2", odczyt w try/catch, domyślnie "v1"', () => {
   const Z = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'zawodnik.html'), 'utf8');
-  assert.ok(Z.includes("metodyka: (function () { try { return localStorage.getItem('bm_generator_metodyka') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } })(),"));
+  /* 606h: odczyt ma jedno miejsce (_genMetodyka), z którego biorą formularz i „Przelicz tempa” */
+  assert.ok(Z.includes("function _genMetodyka() { try { return localStorage.getItem('bm_generator_metodyka') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } }"));
+  assert.equal(Z.split('metodyka: _genMetodyka(),').length - 1, 2, 'formularz i „Przelicz tempa”');
   assert.equal((Z.match(/bm_generator_metodyka/g) || []).length, 2, 'klucz tylko w tym jednym miejscu (kod + komentarz)');
 });
 

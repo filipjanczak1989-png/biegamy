@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '2e253e65c2b151f80605ad202c53ff7fb4b4bf5dc4524bffb097cfabf1b83dc0';   // 15.12 (blizna-606g): formularz Generała: blok „Twój poziom”, ściany przy polach, teksty bez długich myślników
+const PRZED_E0 = 'cbbe48dd2ed4d89caf9b716d5c9a0a992882cb917dffc67764684559aadf5305';   // 16.12 (blizna-606h): „Przelicz tempa” po biegu kontrolnym, panel #plan-kontrolny nad Dziś, „Liczymy z podanego wyniku”
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

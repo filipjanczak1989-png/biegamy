@@ -985,6 +985,9 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     </div>
   </div>
 </div>
+<!-- 606h: pytanie „Przeliczyć tempa planu?” po biegu kontrolnym i jedno przypomnienie o nim. Stoi tu, nad Dziś, a nie w karcie #today-card,
+     bo tamta karta jest w nowym Dziś ukryta. Wypełnia _odswiezKontrolny(); puste, gdy plan nie ma biegu kontrolnego. -->
+<div id="plan-kontrolny" style="display:none;margin:8px 16px 0;"></div>
 
 <div id="dzis-nowy" hidden><div class="dn-rama" aria-hidden="true"><i class="dn-r-n"><b></b></i><i class="dn-r-tp"></i><i class="dn-r-rz"><b></b><b></b></i><i class="dn-r-t"></i><i class="dn-r-k"></i><i class="dn-r-k"></i></div></div><!-- DZIS-E0 3: korzeń nowego Dziś (ukryty bez przełącznika; rama widoczna tylko przy html.dzis-czeka, moduł zastępuje ją szkieletem) -->
 <!-- blizna-483: sekcja Społeczności stoi tuż za korzeniem nowego Dziś, przed starym Dziś i synchronicznymi skryptami (vendor supabase, sb.js): wejście ?tab=social ma ją w pierwszym rysowaniu -->
@@ -3323,6 +3326,8 @@ function showSection(name) {
 
   // v5.1: globalna flaga aktualnej sekcji — używana przez async callbacki (_renderWeather)
   window._currentSection = name;
+  /* 606h: panel biegu kontrolnego tylko na Dziś; treść zostaje, więc po powrocie wraca bez nowego odczytu */
+  { const _pk = document.getElementById('plan-kontrolny'); if (_pk) _pk.style.display = (name === 'home' && _pk.innerHTML) ? 'block' : 'none'; }
 
   // Weather widget — pokazuj na home (pogoda widoczna też w trybie trenera)
   document.getElementById('weather-widget')?.style.setProperty('display', (name === 'home') ? '' : 'none');
@@ -5544,6 +5549,183 @@ async function _odswiezOcenePlanu() {
 }
 window._odswiezOcenePlanu = _odswiezOcenePlanu;
 
+/* ── BIEG KONTROLNY PO ZAPISIE PLANU (606h) ─────────────────────────────────
+   Plan z biegiem kontrolnym czeka na wynik. Gdy bieg jest w dzienniku, pytamy „Przeliczyć tempa planu?” z nowym wynikiem przy pytaniu;
+   gdy po dwóch tygodniach go nie ma, mówimy to raz. Reguły (próg dystansu, dzień albo typ biegu, okno, przypomnienie) liczy silnik
+   (GeneratorPlanu.ocenBiegKontrolny); tutaj jest tylko odczyt z bazy, rysowanie i pamięć tego, co człowiek już odłożył.
+   ⚠️ „Przelicz” NIE przepisuje kalendarza samo: układa plan od nowa z wynikiem biegu i pokazuje ekran wyniku Generała. Zapis idzie
+   zwykłym „Zapisz do kalendarza” (genZapiszPlan), czyli jedyną przetestowaną drogą zastępowania zaplanowanych treningów.
+   Stan „odłożone” i „przypomniano” żyje w localStorage (na urządzenie): na drugim urządzeniu pytanie pojawi się jeszcze raz. */
+const _GEN_KONTROLNY_KLUCZ = 'bm_gen_kontrolny';
+function _genKontrolnyStan(planId) {
+  let w = {};
+  try { w = JSON.parse(localStorage.getItem(_GEN_KONTROLNY_KLUCZ) || '{}') || {}; } catch (e) { w = {}; }
+  const st = (w && typeof w === 'object' && w[planId]) || {};
+  return { odlozone: Array.isArray(st.odlozone) ? st.odlozone.map(String) : [], przypomniano: st.przypomniano === true };
+}
+function _genKontrolnyZapisz(planId, st) {
+  try { const w = {}; w[planId] = st; localStorage.setItem(_GEN_KONTROLNY_KLUCZ, JSON.stringify(w)); } catch (e) { }
+}
+async function _zbierzDaneKontrolnego(athleteId, dzis) {
+  const K = window.GeneratorPlanu.KONTROLNY;
+  /* Najnowszy własny plan, który jeszcze trwa, TAKŻE taki, który zaczyna się za kilka dni: po „Przelicz” nowy plan rusza od poniedziałku,
+     a pytanie o stary nie może wracać. Nowy plan nie ma biegu kontrolnego, więc panel milczy. */
+  const { data: plan } = await sb.from('training_plans')
+    .select('id,start_date,end_date,target_race_type,target_race_date,target_time,input_current_volume_km')
+    .eq('athlete_id', athleteId).eq('source', 'self').eq('status', 'approved')
+    .gte('end_date', dzis)
+    .order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (!plan) return null;
+  const { data: jedn } = await sb.from('training_plan_workouts')
+    .select('date,week_number,title,target_distance_km,target_pace')
+    .eq('plan_id', plan.id).lte('week_number', 2);
+  const biegowe = (jedn || []).filter(j => (Number(j.target_distance_km) || 0) > 0);
+  const bk = biegowe.find(j => j.week_number === 1 && j.title === K.TYTUL);
+  if (!bk) return null;
+  const { data: logi } = await sb.from('training_logs')
+    .select('id,logged_at,distance_km,duration,training_type')
+    .eq('athlete_id', athleteId).gte('logged_at', plan.start_date).lte('logged_at', dzis + 'T23:59:59');
+  const tyg2 = biegowe.filter(j => j.week_number === 2), tyg1 = biegowe.filter(j => j.week_number === 1);
+  return {
+    plan: plan,
+    dni: (tyg2.length || tyg1.length),
+    wejscie: {
+      today: dzis, planStart: plan.start_date,
+      kontrolnyKm: Number(bk.target_distance_km), kontrolnyData: bk.date,
+      bezTemp: !biegowe.some(j => j.target_pace != null && String(j.target_pace).trim() !== ''),
+      logi: (logi || []).filter(l => window.isRunType(l.training_type)).map(l => ({
+        id: l.id, data: _genKluczDaty(new Date(l.logged_at)), dystans_km: parseFloat(l.distance_km) || 0,
+        czas_s: _silnikToSec(l.duration) || 0, typ: l.training_type }))
+    }
+  };
+}
+/** Panel pokazujemy tylko na Dziś; gdy odczyt wróci na innej zakładce, treść czeka, a showSection pokaże ją po powrocie. */
+function _genKontrolnyNaDzis() { return !window._currentSection || window._currentSection === 'home'; }
+function _genKontrolnySchowaj() {
+  const el = document.getElementById('plan-kontrolny');
+  if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+  window._genKontrolny = null;
+}
+async function _odswiezKontrolny() {
+  const el = document.getElementById('plan-kontrolny');
+  if (!el || !_athleteId || !window.GeneratorPlanu) return;
+  let d = null;
+  try { d = await _zbierzDaneKontrolnego(_athleteId, _genKluczDaty(new Date())); } catch (e) { }
+  if (!d) { _genKontrolnySchowaj(); return; }
+  const o = window.GeneratorPlanu.ocenBiegKontrolny(d.wejscie), st = _genKontrolnyStan(d.plan.id);
+  const esc = window.escapeHtml;
+  const rama = function (naglowek, tresc, przyciski) {
+    return '<div style="background:rgba(var(--accent-rgb),0.06);border:1px solid rgba(var(--accent-rgb),0.2);border-radius:12px;padding:14px;">'
+      + '<div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">' + esc(naglowek) + '</div>'
+      + '<div style="font-size:14px;color:var(--fg);line-height:1.6;">' + esc(tresc) + '</div>'
+      + '<div id="plan-kontrolny-blad" style="display:none;font-size:13px;color:var(--accent);line-height:1.5;margin-top:8px;"></div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px;">' + przyciski + '</div></div>';
+  };
+  const guzik = function (fn, napis, glowny) {
+    return '<button onclick="' + fn + '()" style="flex:1;min-height:44px;background:' + (glowny ? 'var(--accent)' : 'var(--card2)') + ';color:' + (glowny ? '#fff' : 'var(--fg)')
+      + ';border:' + (glowny ? 'none' : '1px solid var(--border)') + ';border-radius:10px;padding:11px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">' + esc(napis) + '</button>';
+  };
+  if (o.akcja === 'przelicz' && st.odlozone.indexOf(String(o.log.id)) < 0) {
+    window._genKontrolny = { dane: d, ocena: o };
+    el.innerHTML = rama('Bieg kontrolny', o.komunikat, guzik('genPrzeliczTempa', 'Przelicz', true) + guzik('genPrzeliczNieTeraz', 'Nie teraz', false));
+    el.style.display = _genKontrolnyNaDzis() ? 'block' : 'none';
+  } else if (o.akcja === 'przypomnij' && !st.przypomniano) {
+    window._genKontrolny = { dane: d, ocena: o };
+    el.innerHTML = rama('Bieg kontrolny', o.komunikat, guzik('genKontrolnyOk', 'OK', false));
+    el.style.display = _genKontrolnyNaDzis() ? 'block' : 'none';
+  } else {
+    _genKontrolnySchowaj();
+  }
+}
+window._odswiezKontrolny = _odswiezKontrolny;
+function genPrzeliczNieTeraz() {
+  const k = window._genKontrolny;
+  if (!k || k.ocena.akcja !== 'przelicz') return;
+  const st = _genKontrolnyStan(k.dane.plan.id);
+  if (st.odlozone.indexOf(String(k.ocena.log.id)) < 0) st.odlozone.push(String(k.ocena.log.id));
+  _genKontrolnyZapisz(k.dane.plan.id, st);
+  _genKontrolnySchowaj();
+}
+window.genPrzeliczNieTeraz = genPrzeliczNieTeraz;
+function genKontrolnyOk() {
+  const k = window._genKontrolny;
+  if (!k || k.ocena.akcja !== 'przypomnij') return;
+  const st = _genKontrolnyStan(k.dane.plan.id);
+  st.przypomniano = true;
+  _genKontrolnyZapisz(k.dane.plan.id, st);
+  _genKontrolnySchowaj();
+}
+window.genKontrolnyOk = genKontrolnyOk;
+async function genPrzeliczTempa() {
+  const k = window._genKontrolny;
+  if (!k || k.ocena.akcja !== 'przelicz' || k.wToku) return;
+  k.wToku = true;
+  const bladEl = document.getElementById('plan-kontrolny-blad');
+  if (bladEl) { bladEl.style.display = 'none'; bladEl.textContent = ''; }
+  try {
+    const plan = k.dane.plan, log = k.ocena.log;
+    const poziom = await _genPoziomPobierz();
+    /* Wynik biegu kontrolnego jest kotwicą: świeży (data biegu), więc silnik nie wstawia drugiego biegu kontrolnego i ocenia cel normalnie. */
+    poziom.wyniki = [{ dystans_km: log.dystans_km, czas_s: log.czas_s, data: log.data }];
+    poziom.wynik = poziom.wyniki[0];
+    poziom.p10sec = null;
+    poziom._kotwicaZrodlo = 'kontrolny';
+    poziom._przelicz = { odlozono: _genKontrolnyStan(plan.id).odlozone.length };
+    /* ⚠️ BAZA Z PLANU, NIE ZE ŚREDNIEJ Z DZIENNIKA. Kto wpisał objętość ręcznie i biega z planem od tygodnia, ma w dzienniku jeden tydzień,
+       a średnia z 28 dni dałaby ćwierć jego bazy: z 30 km robiło się 3 km i „Przelicz tempa” układało Pierwszy plan z marszobiegiem.
+       Przeliczamy tempa tego samego planu, więc baza zostaje ta, na której plan powstał. */
+    if (Number(plan.input_current_volume_km) > 0) poziom.objetoscTygodniowa = Number(plan.input_current_volume_km);
+    else if (typeof poziom.objetoscTygodniowa !== 'number') poziom.objetoscTygodniowa = 0;
+    const _bolAkt = window.BOL ? await window.BOL.aktywna(_athleteId) : null;
+    const wynik = window.GeneratorPlanu.ulozZWariantem({
+      dystans: plan.target_race_type,
+      dataStartu: plan.target_race_date,
+      dniWTygodniu: k.dane.dni,
+      today: _genKluczDaty(new Date()),
+      poziom: poziom,
+      celCzasowy: _silnikToSec(plan.target_time),
+      dzisJestWpis: poziom.dzisJestWpis === true,
+      minutCiaglego: window._genMinuty,
+      metodyka: _genMetodyka(),
+      bol: _bolAkt ? { poziom: Number(_bolAkt.poziom), opis: window.BOL.bolCzego(_bolAkt.miejsce) } : null
+    });
+    openGenModal();
+    window._genOstatniPoziom = poziom;
+    _genZalogujProbe(wynik, poziom, plan.target_race_date, { dystans: plan.target_race_type, dni: k.dane.dni, cel: _silnikToSec(plan.target_time) });
+    _genFormularzZPlanu(plan, k.dane.dni, log, k.dane.wejscie.kontrolnyKm);
+    _genPokazWynik(wynik);
+  } catch (e) {
+    if (bladEl) { bladEl.textContent = 'Nie udało się przeliczyć planu: ' + e.message; bladEl.style.display = 'block'; }
+  }
+  k.wToku = false;
+}
+window.genPrzeliczTempa = genPrzeliczTempa;
+/** 606h: po „Przelicz” formularz niesie dane planu (dystans, data startu, dni, cel) i wynik biegu kontrolnego, żeby „← Zmień” i „Mam lepszy wynik”
+    nie prowadziły do pustych pól. Wynik wpisujemy w pola tylko wtedy, gdy bieg miał dystans biegu kontrolnego (do 2 %): pigułki dystansu znają
+    5 km i 10 km, więc 4,6 km wpisane jako „5 km” byłoby szybszym wynikiem, niż człowiek pobiegł. Krótszy bieg zostaje w bloku jako wynik z dziennika. */
+function _genFormularzZPlanu(plan, dni, log, kontrolnyKm) {
+  const pig = function (sel, wzor) { return Array.from(document.querySelectorAll(sel)).find(function (b) { return String(b.getAttribute('onclick') || '').indexOf(wzor) > -1; }); };
+  const d = pig('#gen-dystans .type-pill', "'" + plan.target_race_type + "'"); if (d) genSelDystans(d, plan.target_race_type);
+  const n = pig('#gen-dni .type-pill', ',' + dni + ')'); if (n) genSelDni(n, dni);
+  const di = document.getElementById('gen-date-input'); if (di) { di.value = plan.target_race_date || ''; genDataRecznie(); }
+  const wpisz = function (prefiks, sek) {
+    const ust = function (x, v) { const e = document.getElementById(prefiks + '-' + x); if (e) e.value = v; };
+    const h = Math.floor(sek / 3600), m = Math.floor((sek % 3600) / 60), s = Math.round(sek % 60);
+    ust('h', h ? String(h) : ''); ust('m', String(m)); ust('s', (s < 10 ? '0' : '') + s);
+  };
+  const cel = _silnikToSec(plan.target_time);
+  if (cel) wpisz('gen-cel', cel);
+  const klucz = ['5k', '10k'].find(function (x) { return window.GeneratorPlanu.DYSTANSE[x].km === kontrolnyKm; });
+  if (klucz && log && Math.abs(log.dystans_km - kontrolnyKm) <= 0.02 * kontrolnyKm) {
+    const fd = pig('#gen-fb-dystans .type-pill', "'" + klucz + "'"); if (fd) genSelFbDystans(fd, klucz);
+    wpisz('gen-fb-czas', log.czas_s);
+    const fw = Array.from(document.querySelectorAll('#gen-fb-wiek .type-pill')).find(function (b) { return b.getAttribute('data-wiek') === 'miesiac'; });
+    if (fw) genSelFbWiek(fw);
+    _genFbTrybPoprawka = true;
+    _genPoziomRysuj();
+  }
+}
+
 let _genDystans = null, _genDni = null, _genRaceDate = null, _genFbDystans = null;
 /* 606c: skąd jest data startu: 'bieg' (z kalendarza startów), 'recznie' (pole daty), 'pigulka' (za N tygodni); idzie do telemetrii generator_proby.szczegoly. */
 let _genZrodloDaty = null;
@@ -5874,7 +6056,7 @@ function genPoprawKotwice() {
   const ty = document.getElementById('gen-fb-tytul');
   if (ty) {
     ty.textContent = kotPlanu
-      ? 'Liczymy z Twojego biegu na ' + kotPlanu.dystans_km + ' km po ' + kotPlanu.tempo + '/km. Jeśli masz lepszy wynik, podaj go.'
+      ? _genSkadTempa(kotPlanu) + '. Jeśli masz lepszy wynik, podaj go.'
       : 'Jeśli masz lepszy wynik niż ten z Twoich biegów, podaj go.';
   }
   _genFbTrybPoprawka = true;          // PO _genFbWyczyscWynik(), przed rysowaniem
@@ -6067,6 +6249,8 @@ function _genKluczDaty(d) {   // lokalny klucz YYYY-MM-DD, nie toISOString (cofa
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+/** blizna-493: metodyka V2 (tempa) tylko na wyraźne życzenie testera; 606h: jedno miejsce dla formularza i dla „Przelicz tempa”. */
+function _genMetodyka() { try { return localStorage.getItem('bm_generator_metodyka') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } }
 async function genUlozPlan() {
   const data = (document.getElementById('gen-date-input').value || '').trim();
   _genBlad('');                       // czyścimy przy każdej próbie
@@ -6185,7 +6369,7 @@ async function genUlozPlan() {
       dzisJestWpis: poziom.dzisJestWpis === true,   /* blizna-478 */
       minutCiaglego: window._genMinuty,             /* A1: tylko Pierwszy plan go czyta */
       /* blizna-493: metodyka V2 (tempa) tylko na wyraźne życzenie testera: localStorage bm_generator_metodyka = 'v2'. Domyślnie V1 jak dotąd. */
-      metodyka: (function () { try { return localStorage.getItem('bm_generator_metodyka') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } })(),
+      metodyka: _genMetodyka(),
       /* ⚠️ `opis` idzie STĄD, nie z silnika. Odmieniona nazwa miejsca („ból
          kolana") żyje w `window.BOL.bolCzego` — słownik dopełniaczy ma już dwie
          kopie (sb.js i EF, ta druga świadomie, bo EF nie widzi kodu klienta).
@@ -6272,7 +6456,7 @@ async function _zbierzDaneAdaptacji(athleteId, dzis) {
   const iso = d => _genKluczDaty(d);
 
   const [{ data: jedn }, { data: logi }, { data: ostatni }, { data: wKalendarzu }] = await Promise.all([
-    sb.from('training_plan_workouts').select('date,target_distance_km')
+    sb.from('training_plan_workouts').select('date,target_distance_km,title')
       .eq('plan_id', plan.id).gte('date', iso(startOkna)).lte('date', iso(koniecOkna)),
     sb.from('training_logs').select('logged_at,distance_km,training_type')
       .eq('athlete_id', athleteId).gte('logged_at', iso(startOkna)).lte('logged_at', iso(koniecOkna) + 'T23:59:59'),
@@ -6328,7 +6512,14 @@ async function _zbierzDaneAdaptacji(athleteId, dzis) {
        o bieganiu; wliczony zawyżałby wykonanie i chował niedobieganie. */
     const lt = (logi || []).filter(l => wOknie(String(l.logged_at).slice(0, 10))
                                      && window.isRunType(l.training_type));
+    /* 606h: bieg kontrolny tygodnia i to, czy jest w dzienniku (ta sama reguła co w ocenBiegKontrolny: próg dystansu oraz dzień albo typ biegu).
+       Silnik odejmuje niewykonany bieg kontrolny od planu tygodnia, więc jego kilometry idą w tej samej skali co planKm. */
+    const KK = window.GeneratorPlanu.KONTROLNY, bkJ = jt.find(j => j.title === KK.TYTUL && (Number(j.target_distance_km) || 0) > 0);
+    const bkKm = bkJ ? Number(bkJ.target_distance_km) : 0;
     tygodnie.push({
+      kontrolnyKm: bkKm * mnoznikCelu,
+      kontrolnyZrobiony: bkKm > 0 && lt.some(l => window.GeneratorPlanu.kontrolnyZaliczony(l.distance_km, bkKm)
+        && (String(l.logged_at).slice(0, 10) === bkJ.date || l.training_type === KK.TYP)),
       planKm: jt.reduce((s, j) => s + (Number(j.target_distance_km) || 0), 0) * mnoznikCelu,
       wykonaneKm: lt.reduce((s, l) => s + (Number(l.distance_km) || 0), 0),
       /* ⚠️ TYLKO JEDNOSTKI BIEGOWE — `jt.length` LICZYŁO TEŻ DNI ODPOCZYNKU.
@@ -6446,12 +6637,15 @@ function _genSzczegolyPoziomu(sz, w, poziom) {
   if (poziom && poziom._kotwicaZrodlo) d.kotwica_zrodlo = poziom._kotwicaZrodlo;
   if (m.kotwica_wiek) d.kotwica_wiek = m.kotwica_wiek;
   if (m.zapas_proc > 0) d.zapas_proc = m.zapas_proc;
+  /* 606h: próba z „Przelicz tempa”; `przelicz_odlozono` = ile razy ten człowiek wcześniej wybrał „Nie teraz” (z tego urządzenia) */
+  if (poziom && poziom._przelicz) { d.przelicz = 'przyjeta'; if (poziom._przelicz.odlozono > 0) d.przelicz_odlozono = poziom._przelicz.odlozono; }
   if (w && !w.ok) d.sciana_moment = (_genScianaWczesnaKod && w.sciana && w.sciana.kod === _genScianaWczesnaKod) ? 'wczesna' : 'klik';
   else if (_genScianaWczesnaKod) d.sciana_wczesna = _genScianaWczesnaKod;
   if (!Object.keys(d).length) return sz;
   return Object.assign({}, (sz && typeof sz === 'object' && !Array.isArray(sz)) ? sz : {}, d);
 }
-function _genZalogujProbe(w, poziom, dataStartu) {
+/* 606h: `zPlanu` podaje dystans, dni i cel próby z „Przelicz tempa”, która nie przechodzi przez pola formularza. */
+function _genZalogujProbe(w, poziom, dataStartu, zPlanu) {
   try {
     if (!_athleteId || !w) return;
     const dni = Math.round(
@@ -6460,11 +6654,11 @@ function _genZalogujProbe(w, poziom, dataStartu) {
       athlete_id: _athleteId,
       wynik: w.ok ? 'plan' : 'odmowa',
       kod_odmowy: w.ok ? null : (w.sciana && w.sciana.kod) || null,
-      dystans: _genDystans || null,
+      dystans: (zPlanu ? zPlanu.dystans : _genDystans) || null,
       tygodnie: (dni >= 0 && dni < 5000) ? Math.floor(dni / 7) : null,
-      dni_w_tygodniu: _genDni || null,
+      dni_w_tygodniu: (zPlanu ? zPlanu.dni : _genDni) || null,
       baza_km: (poziom && poziom.objetoscTygodniowa > 0) ? poziom.objetoscTygodniowa : null,
-      cel_czasowy_s: _czasZPol('gen-cel'),
+      cel_czasowy_s: zPlanu ? (zPlanu.cel || null) : _czasZPol('gen-cel'),
       /* ⚠️ PLAN ODROCZONY JEST W TELEMETRII 'plan', a nie 'odmowa' — bo nim jest.
          Ale bez tego zapisu nie da się policzyć, ilu ludziom generator oddaje
          plan zaczynający się za rok; z zewnątrz wygląda to jak zwykły sukces. */
@@ -6543,6 +6737,11 @@ function genSciezkaBlizszyStart(dystans) {
 }
 window.genSciezkaBlizszyStart = genSciezkaBlizszyStart;
 
+/** 606h: zdanie o źródle temp na ekranie wyniku. Wynik wpisany ręcznie to nie „Twój bieg” z dziennika. */
+function _genSkadTempa(kot) {
+  const zr = window._genOstatniPoziom && window._genOstatniPoziom._kotwicaZrodlo;
+  return (zr === 'podany' ? 'Liczymy z podanego wyniku na ' : 'Liczymy z Twojego biegu na ') + kot.dystans_km + ' km po ' + kot.tempo + '/km';
+}
 function _genPokazWynik(w) {
   const form = document.getElementById('gen-form');
   const box = document.getElementById('gen-wynik');
@@ -6632,8 +6831,7 @@ function _genPokazWynik(w) {
     + (m.kotwica && !m.tempaZCelu
         ? '<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">'
           + '<div style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px;">Skąd te tempa</div>'
-          + '<div style="font-size:13px;color:var(--fg2);line-height:1.6;">Liczymy z Twojego biegu na '
-          + esc(String(m.kotwica.dystans_km)) + ' km po ' + esc(m.kotwica.tempo) + '/km'
+          + '<div style="font-size:13px;color:var(--fg2);line-height:1.6;">' + esc(_genSkadTempa(m.kotwica))
           + '. Jeśli masz lepszy wynik, podaj go.</div>'
           + '<button onclick="genPoprawKotwice()" style="width:100%;background:var(--card2);color:var(--fg);'
           + 'border:1px solid var(--border);border-radius:10px;padding:11px;margin-top:12px;'
@@ -8748,6 +8946,7 @@ async function loadCoachMessage() {
        i ocena nadal go dotyczy. Koszt jest zerowy dla tych bez planu, bo
        `_zbierzDaneAdaptacji` wychodzi po PIERWSZYM zapytaniu, gdy planu nie ma. */
     try { _odswiezOcenePlanu(); } catch(e) {}
+    try { _odswiezKontrolny(); } catch(e) {}   /* 606h */
   }
   
   if (!_athleteId) return;

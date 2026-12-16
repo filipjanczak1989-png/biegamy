@@ -3096,6 +3096,7 @@
      pierwszy tydzień planu i szczyt, oba z tego, co plan NAPRAWDĘ zadaje (`faktyczne`, po sufitach jednostek), nie z krzywej planowanej.
      Tydzień bez biegania (np. pierwszy przy bólu) nie jest początkiem: liczy się pierwszy tydzień z kilometrami, tak jak dotąd w kafelku. */
   var TROCHE_MNIEJ_OD = 0.8;   // pierwszy tydzień od 80 % bazy w górę to „trochę mniej”, niżej po prostu „mniej”
+  var MNIEJ_OD_KM = 2;         // 606h: różnica 1 km między bazą a pierwszym tygodniem to szum zaokrągleń, zdania o „mniej” nie ma
   function liczbyObjetosci(k, faktyczne) {
     var dod = (faktyczne || []).map(Number).filter(function (x) { return x > 0; });
     if (!dod.length) return null;
@@ -3104,11 +3105,11 @@
   function zdanieObjetosci(l, dni, bol) {
     if (!l) return '';
     var s = l.start, p = l.szczyt, b = l.baza;
-    if (s < b && p < b) {
+    if (s < b && b - p >= MNIEJ_OD_KM) {
       return (p > s ? 'Zaczynamy od ' + s + ' km w tygodniu, szczyt ' + p + ' km.' : 'Plan trzyma ' + s + ' km w tygodniu.') +
         ' To mniej niż biegasz teraz' + (bol ? '.' : ', bo na ' + dni + ' dni biegania więcej się nie rozłoży.');
     }
-    if (s < b) {
+    if (b - s >= MNIEJ_OD_KM) {
       return 'Zaczynamy od ' + s + ' km w tygodniu, ' + (s >= TROCHE_MNIEJ_OD * b ? 'trochę mniej' : 'mniej') + ' niż biegasz teraz' +
         (bol ? '' : ', żeby wejść w plan spokojnie') + '. Szczyt ' + p + ' km.';
     }
@@ -3137,7 +3138,7 @@
     var zrodlo = k.bezTemp ? zdanieKontrolne('brak', !!k.bk, k.bkPowod) : (we.celCzasowy != null && !k.kontrolny)
       ? tempoCeluZdanie(we)
       : (kot
-          ? 'Tempa liczone z Twojego biegu na ' + (Math.round(kot.dystans_km * 10) / 10) +
+          ? (we.poziom && we.poziom._kotwicaZrodlo === 'podany' ? 'Tempa liczone z podanego wyniku na ' : 'Tempa liczone z Twojego biegu na ') + (Math.round(kot.dystans_km * 10) / 10) +
             ' km (' + fmtTempo(kot.tempo_s) + '/km).'
           : 'Tempa liczone od Twojej dziesiątki (' + fmtTempo(k.p10) + '/km).');
 
@@ -3467,6 +3468,47 @@
     return { akcja: 'brak', powod: 'plan_wykonywany' };
   }
 
+  /* ── BIEG KONTROLNY PO ZAPISIE PLANU (606h) ─────────────────────────────────
+     Czysta funkcja: klient donosi plan i biegi z dziennika, silnik mówi, czy jest co zaproponować.
+     Bieg kontrolny uznajemy za zrobiony, gdy w dzienniku jest bieg o dystansie co najmniej KONTROLNY_PROG jego dystansu i jest to
+       · bieg z dnia, na który plan wyznaczył bieg kontrolny, albo
+       · bieg zapisany jako ten sam typ co bieg kontrolny (BK_TYP).
+     ⚠️ Sam dystans NIE wystarcza: spokojne biegi 1. tygodnia bywają dłuższe niż bieg kontrolny (6,5 km przy kontrolnych 5 km),
+     więc bez dnia albo typu pytanie „Przeliczyć tempa?” wyskakiwałoby po pierwszym rozbieganiu.
+     Okno: 1. tydzień planu. Po nim liczą się dalsze biegi tylko w planie bez temp (tam innych jednostek typu BK_TYP nie ma);
+     w planie z ostrożnymi tempami późniejsze biegi tego typu to zwykłe akcenty, nie bieg kontrolny.
+     Przypomnienie: jedno zdanie po KONTROLNY_PRZYPOMNIJ_PO_DNIACH dniach, tylko w planie bez temp (tylko tam „dołożymy mocniejsze treningi” jest prawdą). */
+  var KONTROLNY_PROG = 0.9;
+  var KONTROLNY_PRZYPOMNIJ_PO_DNIACH = 14;
+  function kontrolnyZaliczony(logKm, kontrolnyKm) {
+    return kontrolnyKm > 0 && Number(logKm) >= KONTROLNY_PROG * kontrolnyKm;
+  }
+  function ocenBiegKontrolny(we) {
+    var km = Number(we && we.kontrolnyKm), dzis = we && we.today, start = we && we.planStart, dzienBK = we && we.kontrolnyData;
+    if (!(km > 0) || !poprawnaData(dzis) || !poprawnaData(start)) return { akcja: 'brak', powod: 'brak_biegu_kontrolnego' };
+    var i0 = dzienIdx(start), iDzis = dzienIdx(dzis), bezTemp = we.bezTemp === true;
+    var w1 = [], dalej = [];
+    (we.logi || []).forEach(function (l) {
+      if (!l || !poprawnaData(l.data) || !(Number(l.czas_s) > 0) || !kontrolnyZaliczony(l.dystans_km, km)) return;
+      var i = dzienIdx(l.data);
+      if (i < i0 || i > iDzis) return;
+      if (!(l.data === dzienBK || l.typ === BK_TYP)) return;
+      if (i <= i0 + 6) w1.push(l); else if (bezTemp) dalej.push(l);
+    });
+    var kand = w1.length ? w1 : dalej;
+    if (kand.length) {
+      var naj = kand.reduce(function (a, b) { return (b.czas_s / b.dystans_km) < (a.czas_s / a.dystans_km) ? b : a; });
+      return { akcja: 'przelicz', powod: 'bieg_kontrolny_zrobiony',
+        log: { id: naj.id == null ? null : naj.id, data: naj.data, dystans_km: Number(naj.dystans_km), czas_s: Number(naj.czas_s) },
+        komunikat: 'Wyszło ' + fmtKmTekst(Number(naj.dystans_km)) + ' km w ' + fmtCzas(Number(naj.czas_s)) + '. Przeliczyć tempa planu?' };
+    }
+    if (bezTemp && iDzis >= i0 + KONTROLNY_PRZYPOMNIJ_PO_DNIACH) {
+      return { akcja: 'przypomnij', powod: 'bieg_kontrolny_czeka',
+        komunikat: 'Zrób bieg kontrolny, wtedy dołożymy mocniejsze treningi.' };
+    }
+    return { akcja: 'brak', powod: 'bieg_kontrolny_czeka' };
+  }
+
   // ── EKSPORT ────────────────────────────────────────────────────────────────
   var API = {
     uloz: uloz,
@@ -3496,6 +3538,9 @@
     PIERWSZY_PLAN: { PROG_KM: PP_PROG_KM, CEL_MIN: PP_CEL_MIN, TYGODNI: PP_TYGODNI, DNI: PP_DNI.slice(),
                      MIN_DO_STARTU: PP_MIN_DO_STARTU },
     tydzienNalezyDoNas: tydzienNalezyDoNas,
+    ocenBiegKontrolny: ocenBiegKontrolny,
+    kontrolnyZaliczony: kontrolnyZaliczony,
+    KONTROLNY: { PROG: KONTROLNY_PROG, PRZYPOMNIJ_PO_DNIACH: KONTROLNY_PRZYPOMNIJ_PO_DNIACH, TYTUL: BK_TYTUL, TYP: BK_TYP },
     MIN_JEDNOSTKI_KM: MIN_JEDNOSTKI_KM,
     mnoznikSzczytu: mnoznikSzczytu,
     maxPrzyrostDla: maxPrzyrostDla,
