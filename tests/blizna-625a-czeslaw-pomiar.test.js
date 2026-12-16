@@ -325,5 +325,5 @@ test('(12) strona: rozgrzewka przy otwarciu i z przycisku, nie częściej niż c
   assert.strictEqual((gz.match(/znacz\("dzwiek"\)/g) || []).length, 2, 'dwie drogi odtwarzania (strumień od 625b i pobranie całości), każda znaczy dźwięk raz');
   assert.match(HTML, /try \{ mozgFunkcja = \{ czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\); \} catch \(e\) \{ mozgFunkcja = null; \}/);
   assert.match(HTML, /        rozgrzewka: rozgrzewka,\n        mozgFunkcja: mozgFunkcja\n/);
-  assert.match(MJS, /o\.glosZdalny\(t, skoncz, \{ mozg: mozg \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);
+  assert.match(MJS, /o\.glosZdalny\(doGlosu\(t\), skoncz, \{ mozg: mozg \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);
 });

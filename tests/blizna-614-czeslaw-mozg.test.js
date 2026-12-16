@@ -197,8 +197,8 @@ test('(11) dane sesji to dane: imię tylko z liter, pola przycięte, próba wstr
   assert.ok(!M.zbudujSystem({ tryb: 'ogolny', postac: 'P', sesja: s }).includes('Ola'));
 });
 
-test('(12) plik wiedzy: pusty, z formatem; do modelu idą tylko wpisy z osobą, faktem i zgodą albo źródłem', () => {
-  assert.deepStrictEqual(Array.from(WIEDZA), [], 'plik wiedzy jest pusty: treść wpisuje Filip');
+test('(12) plik wiedzy: bez osób, z formatem; do modelu idą tylko wpisy z osobą, faktem i zgodą albo źródłem', () => {
+  assert.deepStrictEqual(Array.from(WIEDZA).map((w) => w.kto), ['Studio BiegaMy', 'Głos Czesława', 'Tętno: strefy', 'Tętno: co je podnosi', 'Tętno: pomiar', 'Tętno spoczynkowe'], 'o osobach plik wiedzy milczy; od blizny 629 ma fakty o studiu, głosie i tętnie');
   assert.match(WIEDZA_PLIK, /REPO JEST PUBLICZNE/); assert.match(WIEDZA_PLIK, /FORMAT jednego wpisu/); assert.match(WIEDZA_PLIK, /export \{ WIEDZA \};\s*$/);
   for (const pole of ['kto:', 'fakt:', 'zgoda:', 'zrodlo:']) assert.ok(WIEDZA_PLIK.includes(pole), pole);
   const w = M.czyscWiedze([{ kto: 'Jan Przykładowy', fakt: 'Przebiegł sto kilometrów.', zgoda: '2026-12-20', waga: 'TAJNE' }, { kto: 'Bieg Testowy', fakt: 'Odbywa się w maju.', zrodlo: 'strona biegu' },
@@ -214,7 +214,7 @@ test('(12) plik wiedzy: pusty, z formatem; do modelu idą tylko wpisy z osobą, 
 test('(13) opis postaci: osobny plik, z dokumentu projektu, bez nazwiska wzoru; zasady twarde są też w kodzie', () => {
   assert.match(POSTAC, /^DŁUGOŚĆ: każda Twoja odpowiedź to 2 do 3 krótkich zdań, razem najwyżej 40 słów\. Wszystko ponad to zostanie ucięte\.\n\nJesteś Czesław, stary trener ultrasów i robot-asystent w studiu BiegaMy/);
   for (const z of ['Nie udajesz człowieka.', 'Nie zmyślasz faktów', 'Nie mówisz o innych klientach studia.', 'Nie zmieniasz planu treningowego.', 'Nie oceniasz bólu ani kontuzji.', 'Tankuj, tankuj!', 'Bez emotek i bez list.']) assert.ok(POSTAC.includes(z), z);
-  assert.match(POSTAC_PLIK, /export \{ POSTAC \};\s*$/);
+  assert.match(POSTAC_PLIK, /export \{ POSTAC, POWIEDZONKA \};\s*$/);
   for (const [n, s] of [['postać', POSTAC_PLIK], ['wiedza', WIEDZA_PLIK], ['mózg', MOZG], ['funkcja', INDEX]]) {
     assert.ok(!/wzorowan/i.test(s), n + ': bez wskazania wzoru');
     assert.ok(!/[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[a-z]{2,}/.test(s), n + ' bez adresów');

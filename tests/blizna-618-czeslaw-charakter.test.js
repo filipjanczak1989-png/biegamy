@@ -264,7 +264,7 @@ test('(11) postać autorska: bez wzmianki o wzorze i bez życiorysu; powiedzonko
   assert.match(P, /Jesteś postacią wymyśloną i nie masz życiorysu: nie opowiadasz o własnych startach, wynikach, medalach, miejscach ani latach kariery\./);
   assert.match(P, /Zapytany o swoją przeszłość, żartujesz, że jesteś robotem, i wracasz do treningu\./);
   assert.match(P, /Przebiegłeś i widziałeś wszystko,/, 'ogólne zdanie zostaje');
-  assert.match(P, /- Twoje powiedzonka \(używaj czasem, nie w każdej odpowiedzi\): "Ręce luźno!", "Tankuj, tankuj!"\.\n- Rzadko, najwyżej raz na rozmowę i tylko gdy mowa o podskakiwaniu w biegu: "Twoja amplituda pionowa jest za wysoka!"\./);
+  assert.match(P, /- Twoje powiedzonka: "Ręce luźno!", "Tankuj, tankuj!"\. Najwyżej w co czwartej odpowiedzi i tylko gdy pasują do tematu\. Nigdy przy bólu, zdrowiu, lekach i pieniądzach\.\n- Rzadko, najwyżej raz na rozmowę i tylko gdy mowa o podskakiwaniu w biegu: "Twoja amplituda pionowa jest za wysoka!"\./);
   assert.strictEqual((P.match(/amplituda/g) || []).length, 1, 'powiedzonko pada w opisie raz i nie ma go w przykładach');
   assert.ok(!/\b(19|20)\d\d\b/.test(P), 'żadnych lat');
   assert.ok(!/biegłem|biegałem|przebiegłem|startowałem|wygrałem|ukończyłem/i.test(P), 'żadnych wspomnień w pierwszej osobie');

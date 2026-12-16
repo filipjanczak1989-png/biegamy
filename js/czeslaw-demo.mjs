@@ -42,6 +42,19 @@
     return najl;
   }
   /** Zdania do czytania pojedynczo (długie wypowiedzi głosem sieciowym Chrome się urywają). */
+  /* Tempo z dwukropkiem dla głosu (blizna 629): „4:30 na kilometr” głos czyta źle, więc tuż przed wysłaniem do głosu idzie „cztery trzydzieści na kilometr”.
+     Na ekranie zostaje zapis z dwukropkiem. Tylko M:SS z minutami do 15; czasy z godzinami (3:30:00) i godziny zegara od 16 w górę zostają bez zmian. */
+  var JEDNOSCI = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć", "jedenaście", "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście", "dziewiętnaście"];
+  var DZIESIATKI = ["", "", "dwadzieścia", "trzydzieści", "czterdzieści", "pięćdziesiąt"];
+  function liczbaSlownie(n) { return n < 20 ? JEDNOSCI[n] : DZIESIATKI[Math.floor(n / 10)] + (n % 10 ? " " + JEDNOSCI[n % 10] : ""); }
+  function doGlosu(tekst) {
+    return String(tekst == null ? "" : tekst).replace(/(^|[^\d:])(\d{1,2}):([0-5]\d)(?![\d:])(\s?\/\s?km\b)?/g, function (calosc, przed, m, s, km) {
+      var min = Number(m), sek = Number(s);
+      if (min < 1 || min > 15) return calosc;
+      return przed + liczbaSlownie(min) + " " + (sek < 10 ? "zero " + JEDNOSCI[sek] : liczbaSlownie(sek)) + (km ? " na kilometr" : "");
+    });
+  }
+
   function podzielNaZdania(tekst) {
     var t = String(tekst == null ? "" : tekst).replace(/\s+/g, " ").trim();
     if (!t) return [];
@@ -241,7 +254,7 @@
           var glos = o.synteza && o.Wypowiedz ? wybierzGlos(o.synteza.getVoices(), !o.online()) : null;
           zapamietaj({ zdalny: false, glos: glos ? { name: glos.name, lang: glos.lang, localService: glos.localService } : null });
           if (!glos) { osBezDzwieku(os); zegar.setTimeout(skoncz, Math.max(1200, t.length * 60)); return; }
-          var zdania = podzielNaZdania(t), i = 0;
+          var zdania = podzielNaZdania(doGlosu(t)), i = 0;
           (function nastepne() {
             if (moje !== s.mowa) return;
             if (i >= zdania.length) return skoncz();
@@ -259,7 +272,7 @@
           return;
         }
         zapamietaj({ bezGlosu: false });
-        Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(t, skoncz, { mozg: mozg }, function (nazwa) { if (nazwa === "naglowki" || nazwa === "dzwiek") osZnacz(os, nazwa, "zdalny"); }) : false).then(function (zagrane) {
+        Promise.resolve(o.glosZdalny && o.online() ? o.glosZdalny(doGlosu(t), skoncz, { mozg: mozg }, function (nazwa) { if (nazwa === "naglowki" || nazwa === "dzwiek") osZnacz(os, nazwa, "zdalny"); }) : false).then(function (zagrane) {
           if (moje !== s.mowa) return;
           ruszaj();
           if (!zagrane) wbudowany(); else zapamietaj({ zdalny: true, glos: null });
@@ -441,6 +454,6 @@
     return { start: start, nacisnij: nacisnij, pusc: pusc, kwestia: kwestia, odpowiedz: odpowiedz, mow: mow, stan: function () { return s.stan; }, historia: function () { return s.historia.slice(); }, ostatnio: function () { return s.ostatnio; }, lista: lista };
   }
 
-  g.BM_CZESLAW = { normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,
+  g.BM_CZESLAW = { doGlosu: doGlosu, normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,
     ksztaltUst: ksztaltUst, diagnoza: diagnoza, losujBezPowtorki: losujBezPowtorki, wersje: wersje, bezPrzedrostkow: bezPrzedrostkow, opisGlosu: opisGlosu, mediana: mediana, czytajCzasy: czytajCzasy, scena: scena, OS_MAX: OS_MAX, CZEKAJ_NA_MOZG_MS: CZEKAJ_NA_MOZG_MS, HISTORIA_MAX: HISTORIA_MAX, PYTANIE_MAX: PYTANIE_MAX, USTA_KSZTALTOW: USTA_KSZTALTOW };
 })(globalThis);
