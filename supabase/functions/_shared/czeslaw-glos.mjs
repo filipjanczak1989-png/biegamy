@@ -14,6 +14,7 @@
 
 const USTAWIENIE_DOMYSLNE = "elevenlabs:nPczCjzI2devNBz1zQrb:eleven_v4_turbo";
 const DOSTAWCY = ["elevenlabs"];
+const PRZERWA_PO_LIMICIE_MIN = 10;
 const TEKST_MAX = 600;
 const KUBELEK = "czeslaw-glos";
 const J = (status, cialo) => ({ status, cialo });
@@ -83,11 +84,17 @@ async function obsluz(cialo, deps) {
   if (d.maKlucz !== true) return J(503, { blad: "brak-klucza", wylacz: true });
   let s = null;
   try { s = await d.syntezuj({ dostawca: ust.dostawca, glos: ust.glos, model: ust.model, tekst }); } catch (_) { s = null; }
-  if (!s || s.ok !== true || !czyDzwiek(s.dzwiek)) return J(502, { blad: "dostawca" });
+  if (!s || s.ok !== true || !czyDzwiek(s.dzwiek)) {
+    /* Odmowa dostawcy: limit kredytów klucza to osobna odpowiedź (strona robi przerwę i pokazuje powód), reszta to 502 z kodem dostawcy (blizna 619). */
+    const powod = s && typeof s.powod === "string" && /^[a-z_]{1,40}$/.test(s.powod) ? s.powod : "";
+    const kod = s && Number.isInteger(s.kod) && s.kod >= 100 && s.kod <= 599 ? s.kod : 0;
+    if (powod === "quota_exceeded") return J(429, { blad: "limit-dostawcy", przerwaMin: PRZERWA_PO_LIMICIE_MIN });
+    return J(502, { blad: "dostawca", kod, powod });
+  }
   if (typeof d.zdarzenie === "function") { try { d.zdarzenie(gotowe ? "nowe-do-pliku" : "nowe", tekst.length); } catch (_) { /* log nie może zepsuć odpowiedzi */ } }
 
   if (gotowe) { try { await d.zapiszNagranie(sciezka, s.dzwiek); } catch (_) { /* nagranie i tak wraca do strony; zapis spróbuje się przy następnym razie */ } }
   return { status: 200, dzwiek: s.dzwiek, zrodlo: "nowe", znaki: tekst.length };
 }
 
-export { USTAWIENIE_DOMYSLNE, DOSTAWCY, TEKST_MAX, KUBELEK, czytajUstawienie, czyscTekst, listaGotowych, sciezkaNagrania, obsluz };
+export { USTAWIENIE_DOMYSLNE, DOSTAWCY, PRZERWA_PO_LIMICIE_MIN, TEKST_MAX, KUBELEK, czytajUstawienie, czyscTekst, listaGotowych, sciezkaNagrania, obsluz };

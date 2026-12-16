@@ -197,13 +197,18 @@ test('(8) przytrzymaj i mów: słucha, pokazuje napis, bez mózgu odpowiada goto
   assert.strictEqual(s.scena.stan(), 'gotowy');
   assert.strictEqual(s.el.stan.textContent, '', 'w spoczynku bez napisu: duży przycisk wystarcza (blizna 618)');
   s.el.przycisk.wyslij('pointerdown', { preventDefault() {} });
+  assert.strictEqual(s.scena.stan(), 'czekam', 'do startu mikrofonu „Chwila…” (blizna 619)');
+  assert.strictEqual(s.el.przycisk.atr['aria-pressed'], 'false');
+  const r = s.rozp[0];
+  r.onaudiostart();
   assert.strictEqual(s.scena.stan(), 'slucham');
   assert.strictEqual(s.el.przycisk.atr['aria-pressed'], 'true');
-  const r = s.rozp[0];
   assert.strictEqual(r.lang, 'pl-PL'); assert.strictEqual(r.interimResults, true); assert.ok(r.ruszyl);
   r.onresult({ results: [[{ transcript: 'jak tam moje' }], [{ transcript: ' ręce <b>x</b>' }]] });
   assert.strictEqual(s.el.pytanie.textContent, 'jak tam moje ręce <b>x</b>');
   s.el.przycisk.wyslij('pointerup');
+  assert.ok(!r.stop_, 'po puszczeniu nasłuch trwa jeszcze chwilę (blizna 619)');
+  s.z.przesun(600);
   assert.ok(r.stop_);
   r.onend();
   await tik();
@@ -360,10 +365,10 @@ test('(15) nowe naciśnięcie przerywa mówienie; stara wypowiedź nie kończy n
   s.scena.mow('Raz. Dwa. Trzy.'); await tik();
   const stara = s.mowione.shift();
   s.scena.nacisnij();
-  assert.strictEqual(s.scena.stan(), 'slucham');
+  assert.strictEqual(s.scena.stan(), 'czekam');
   assert.strictEqual(s.el.postac.atr['data-usta'], '0');
   stara.onend(); await tik();
-  assert.strictEqual(s.scena.stan(), 'slucham', 'koniec starej wypowiedzi nie zmienia stanu');
+  assert.strictEqual(s.scena.stan(), 'czekam', 'koniec starej wypowiedzi nie zmienia stanu');
   assert.strictEqual(s.mowione.length, 0, 'kolejne zdania starej wypowiedzi nie idą');
   s.scena.nacisnij();
   assert.strictEqual(s.rozp.length, 1, 'drugie naciśnięcie w czasie słuchania nic nie robi');
@@ -371,12 +376,12 @@ test('(15) nowe naciśnięcie przerywa mówienie; stara wypowiedź nie kończy n
   niemy.scena.mow('Raz. Dwa.'); await tik();
   niemy.scena.nacisnij();
   niemy.z.przesun(5000);
-  assert.strictEqual(niemy.scena.stan(), 'slucham', 'koniec starych napisów nie przerywa słuchania');
+  assert.strictEqual(niemy.scena.stan(), 'czekam', 'koniec starych napisów nie przerywa słuchania');
   let koniecZdalnego;
   const zd = zbuduj({ glosZdalny: async (t, k) => { koniecZdalnego = k; return true; } });
   zd.scena.mow('Raz.'); await tik();
   zd.scena.nacisnij(); koniecZdalnego();
-  assert.strictEqual(zd.scena.stan(), 'slucham', 'koniec starego nagrania nie przerywa słuchania');
+  assert.strictEqual(zd.scena.stan(), 'czekam', 'koniec starego nagrania nie przerywa słuchania');
 });
 
 test('(16) kształty ust: zamknięte na przerwie, 1-4 na literach, każdy ma rysunek i regułę CSS', () => {

@@ -5,9 +5,9 @@
 // Zależności (rozpoznawanie, synteza, zegar, sieć) są podawane z zewnątrz, żeby scenę dało się sprawdzić bez przeglądarki.
 (function (g) {
   "use strict";
-  var CZEKAJ_NA_MOZG_MS = 6000, HISTORIA_MAX = 6, PYTANIE_MAX = 500, USTA_MS = 110, USTA_KSZTALTOW = 5, DLUGI_OD = 160;
+  var CZEKAJ_NA_MOZG_MS = 6000, HISTORIA_MAX = 6, PYTANIE_MAX = 500, USTA_MS = 110, USTA_KSZTALTOW = 5, DLUGI_OD = 160, DOSLUCH_MS = 600;
   var PRZEDROSTKI = ["prze", "przy", "roz", "pod", "nad", "na", "wy", "po", "za", "do", "od", "ze", "z", "s", "u", "o"];
-  var STANY = { gotowy: "", slucham: "Słucham…", mysle: "Myślę…", szukam: "Czesław szuka słów…", mowie: "Mówię…" };
+  var STANY = { gotowy: "", czekam: "Chwila…", slucham: "Słucham…", mysle: "Myślę…", szukam: "Czesław szuka słów…", mowie: "Mówię…" };
 
   /** Małe litery, bez polskich znaków i interpunkcji, pojedyncze spacje. */
   function normalizuj(s) {
@@ -106,6 +106,10 @@
     if (ost) {
       w.push("Ostatnio czytał: " + (ost.bezGlosu ? "NIC (odpowiedź tylko na ekranie)" : ost.zdalny ? "głos zdalny" : ost.glos ? opisGlosu(ost.glos) : "NIC (brak polskiego głosu, same napisy)"));
       if (ost.pytanie !== undefined) w.push("Ostatnie pytanie: " + (ost.pytanie ? "„" + ost.pytanie + "” → " + (ost.wejscie ? "wejście " + ost.wejscie : ost.mozg ? "mózg" : "BRAK dopasowania") : "puste (mikrofon nic nie oddał)"));
+      if (ost.znakiOdpowiedzi !== undefined) w.push("Ostatnia odpowiedź mózgu: " + ost.znakiOdpowiedzi + " znaków");
+      var sl = ost.sluch;
+      if (sl) w.push("Ostatni nasłuch: usłyszane " + (sl.uslyszane ? "„" + sl.uslyszane + "”" : "NIC") + "; błąd: " + (sl.blad || "brak") + "; mikrofon ruszył po " + (sl.doMikrofonuMs === null ? "— (nie zgłosił startu)" : sl.doMikrofonuMs + " ms") +
+        "; przycisk trzymany " + (sl.trzymanieMs === null ? "—" : sl.trzymanieMs + " ms"));
     } else w.push("Ostatnio czytał: jeszcze nic");
     var gf = s.glosFunkcja, gz = s.glosZapas;
     if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : ""));
@@ -137,7 +141,7 @@
       s.stan = n;
       if (el.stan) el.stan.textContent = STANY[n];
       if (el.postac) el.postac.setAttribute("data-stan", n);
-      if (el.przycisk) el.przycisk.setAttribute("aria-pressed", n === "slucham" ? "true" : "false");
+      if (el.przycisk) { el.przycisk.setAttribute("aria-pressed", n === "slucham" ? "true" : "false"); el.przycisk.setAttribute("data-czeka", n === "czekam" ? "1" : "0"); }
     }
     function usta(n) { if (el.postac) el.postac.setAttribute("data-usta", String(n)); }
     function znaczek(powod) {
@@ -224,13 +228,17 @@
           zapamietaj({ pytanie: p, wejscie: "", mozg: true });
           s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
           if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
+          zapamietaj({ znakiOdpowiedzi: r.odpowiedz.length });
           mow(r.odpowiedz, { bezGlosu: r.glos === false, mozg: true });
         } else zPlanuB(p, r && r.limit ? "limit dzienny rozmów" : zaPozno ? "brak odpowiedzi w 6 sekund" : "błąd połączenia");
       }, function () { if (moje === s.mowa) zPlanuB(p, "błąd połączenia"); });
     }
 
+    function czas() { return typeof o.teraz === "function" ? Number(o.teraz()) || 0 : 0; }
+    /* Nasłuch (blizna 619): „Słucham…” i kolor przycisku dopiero, gdy przeglądarka zgłosi, że mikrofon naprawdę słucha (onaudiostart);
+       wcześniej „Chwila…”. Po puszczeniu przycisku nasłuch trwa jeszcze DOSLUCH_MS, żeby nie uciąć ostatniego słowa. */
     function nacisnij() {
-      if (s.stan === "slucham") return;
+      if (s.stan === "slucham" || s.stan === "czekam") return;
       zatrzymajMowe();
       s.tekst = "";
       if (el.pytanie) el.pytanie.textContent = "";
@@ -238,7 +246,13 @@
       if (!rec) { pokazPisanie(); if (el.odpowiedz) el.odpowiedz.textContent = komunikatRozpoznawania(o.online() ? "" : "network").tekst; ustawStan("gotowy"); return; }
       s.rec = rec;
       rec.lang = "pl-PL"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      var blad = "";
+      var blad = "", t0 = czas(), sluch = { uslyszane: "", blad: "", doMikrofonuMs: null, trzymanieMs: null };
+      s.sluch = sluch; s.wcisniete = t0; s.puszczam = false;
+      rec.onaudiostart = function () {
+        if (s.rec !== rec) return;
+        if (sluch.doMikrofonuMs === null) sluch.doMikrofonuMs = Math.round(czas() - t0);
+        if (s.stan === "czekam") ustawStan("slucham");
+      };
       rec.onresult = function (ev) {
         var t = "";
         for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
@@ -248,17 +262,22 @@
       rec.onerror = function (ev) { blad = String((ev && ev.error) || "inny"); };
       rec.onend = function () {
         if (s.rec !== rec) return;
-        s.rec = null;
+        s.rec = null; s.puszczam = false;
+        sluch.uslyszane = s.tekst; sluch.blad = blad;
+        zapamietaj({ sluch: sluch });
         var k = blad ? komunikatRozpoznawania(blad) : null;
         if (k && k.pisz) { pokazPisanie(); if (el.odpowiedz) el.odpowiedz.textContent = k.tekst; ustawStan("gotowy"); return; }
         odpowiedz(s.tekst);
       };
-      ustawStan("slucham");
+      ustawStan("czekam");
       try { rec.start(); } catch (e) { s.rec = null; pokazPisanie(); ustawStan("gotowy"); }
     }
     function pusc() {
-      if (s.stan !== "slucham" || !s.rec) return;
-      try { s.rec.stop(); } catch (e) {}
+      if ((s.stan !== "slucham" && s.stan !== "czekam") || !s.rec || s.puszczam) return;
+      var rec = s.rec;
+      s.puszczam = true;
+      if (s.sluch) s.sluch.trzymanieMs = Math.round(czas() - s.wcisniete);
+      zegar.setTimeout(function () { if (s.rec === rec) { try { rec.stop(); } catch (e) {} } }, DOSLUCH_MS);
     }
     function kwestia(i) {
       var k = lista[i];
@@ -279,8 +298,13 @@
         });
       }
       if (el.przycisk) {
-        el.przycisk.addEventListener("pointerdown", function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); nacisnij(); });
-        ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { el.przycisk.addEventListener(n, pusc); });
+        el.przycisk.addEventListener("pointerdown", function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          /* Przechwycenie wskaźnika: zjechanie palcem albo myszą z przycisku nie kończy nasłuchu. */
+          try { if (ev && ev.pointerId !== undefined && el.przycisk.setPointerCapture) el.przycisk.setPointerCapture(ev.pointerId); } catch (e) {}
+          nacisnij();
+        });
+        ["pointerup", "pointercancel"].forEach(function (n) { el.przycisk.addEventListener(n, pusc); });
       }
       if (el.pisz) el.pisz.addEventListener("submit", function (ev) {
         if (ev && ev.preventDefault) ev.preventDefault();

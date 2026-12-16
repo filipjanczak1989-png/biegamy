@@ -34,7 +34,8 @@ body.cz-czeka .cz-scena { visibility: hidden; }
 .cz-odpowiedz[data-rozmiar="4"] { font-size: 26px; }
 .cz-mow { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; min-height: 128px; padding: 0 40px; border: 0; border-radius: 40px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
   background: linear-gradient(135deg, var(--st-akcent), var(--st-akcent2)); color: var(--st-na-akcencie, var(--st-tekst)); font: 700 50px/1 var(--st-font-tekst, 'DM Sans', sans-serif); }
-.cz-mow[aria-pressed="true"] { transform: scale(0.98); outline: 8px solid var(--st-ok); outline-offset: 6px; }
+.cz-mow[data-czeka="1"] { opacity: 0.6; }
+.cz-mow[aria-pressed="true"] { transform: scale(0.98); background: var(--st-ok); outline: 8px solid var(--st-ok); outline-offset: 6px; }
 .cz-mow .cz-ik { width: 56px; height: 56px; flex: none; }
 .cz-kwestie { display: flex; flex-wrap: wrap; gap: 10px; }
 .cz-kwestie[hidden] { display: none; }

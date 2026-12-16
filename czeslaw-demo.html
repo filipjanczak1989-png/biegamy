@@ -150,7 +150,7 @@
   /* Limity głosu (blizna 618): gotowe wejście zwykle idzie z pliku, więc czeka krótko; odpowiedź mózgu jest generowana, więc czeka dłużej.
      Oba limity liczą czas do odpowiedzi funkcji (nagłówków); pobranie samego pliku ma osobny limit, żeby nie ucinać nagrania, za które już zapłacono. */
   var GLOS_CZEKAJ_MS = 4000, GLOS_CZEKAJ_MOZG_MS = 10000, GLOS_POBIERZ_MS = 6000, glosNr = 0, glosOdtwarzacz = null, glosWylaczony = false;
-  var glosFunkcja = null, glosZapas = null;
+  var glosFunkcja = null, glosZapas = null, glosPrzerwaDo = 0;
   function teraz() { return (window.performance && performance.now) ? performance.now() : 0; }
   function diagGlosu() { try { window.dispatchEvent(new Event("czeslaw-diag")); } catch (e) {} }
   function zatrzymajGlos() {
@@ -183,6 +183,8 @@
       glosZapas = { powod: powod, ms: Math.round(teraz() - t0) }; diagGlosu();
       return false;
     }
+    /* Po odmowie limitu kredytów strona przez kilka minut nie pyta o nagrania odpowiedzi mózgu (gotowe wejścia idą z pliku i grają dalej). */
+    if (opcje && opcje.mozg === true && Date.now() < glosPrzerwaDo) return rezygnuj("limit kredytów klucza wyczerpany (przerwa do " + new Date(glosPrzerwaDo).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) + ")");
     try {
       var r = await sb.auth.getSession();
       var token = r && r.data && r.data.session ? r.data.session.access_token : "";
@@ -197,7 +199,12 @@
       if (!odp.ok) {
         var d = null; try { d = await odp.json(); } catch (e) {}
         if (d && d.wylacz === true) glosWylaczony = true;
-        return rezygnuj("kod HTTP " + odp.status);
+        if (d && d.blad === "limit-dostawcy") {
+          var min = Number(d.przerwaMin);
+          glosPrzerwaDo = Date.now() + (min > 0 && min <= 60 ? min : 10) * 60000;
+          return rezygnuj("limit kredytów klucza wyczerpany");
+        }
+        return rezygnuj("kod HTTP " + odp.status + (d && d.powod ? " (dostawca: " + String(d.powod).slice(0, 40) + ")" : d && d.kod ? " (dostawca: kod " + Number(d.kod) + ")" : ""));
       }
       etap = "czas minął (pobieranie nagrania)";
       czas = setTimeout(function () { przerwij.abort(); }, GLOS_POBIERZ_MS);
@@ -264,6 +271,7 @@
       synteza: window.speechSynthesis || null,
       Wypowiedz: window.SpeechSynthesisUtterance || null,
       online: function () { return navigator.onLine; },
+      teraz: function () { return Date.now(); },
       mozg: true,
       pytaj: pytajMozg
     });

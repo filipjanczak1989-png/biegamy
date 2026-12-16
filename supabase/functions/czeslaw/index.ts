@@ -78,8 +78,10 @@ Deno.serve(async (req) => {
         if (!r.ok) { console.error("[czeslaw] model odpowiedział kodem", r.status); return { ok: false, tekst: "", usage: null, model: MODEL }; }
         const d = await r.json();
         const tekst = Array.isArray(d?.content) ? d.content.filter((b: any) => b?.type === "text").map((b: any) => b.text).join(" ") : "";
-        return { ok: d?.stop_reason !== "refusal" && !!tekst, tekst, usage: d?.usage || null, model: MODEL };
+        return { ok: d?.stop_reason !== "refusal" && !!tekst, tekst, usage: d?.usage || null, model: MODEL, stop: typeof d?.stop_reason === "string" ? d.stop_reason : "" };
       },
+      // Bez treści: tylko powód zakończenia od modelu i długości w znakach (blizna 619).
+      zdarzenie: (z: { stop: string; surowe: number; wynik: number }) => { console.log("[czeslaw] koniec:", z.stop || "brak", "znaki od modelu:", z.surowe, "znaki odpowiedzi:", z.wynik); },
       zapiszZuzycie: async (wiersz: any) => {
         const { error: eZuz } = await admin.from("ai_usage_log").insert(wiersz);
         if (eZuz) console.error(opisBleduZuzycia("czeslaw", eZuz));

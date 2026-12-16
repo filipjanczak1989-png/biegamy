@@ -39,7 +39,7 @@ function przyklady(tryb) {
 }
 
 test('(1) postać: dwa tryby rozmowy, konkret w 2–4 zdaniach, humor, fakty bez zmyślania; bez nazwiska wzoru', () => {
-  for (const z of ['2 do 4 zdań naraz, konkret w pierwszym zdaniu', 'TRYB STANOWISKO: rozmawia z Tobą zalogowany trener', 'jak do kolegi po fachu', 'Nie odsyłasz do trenera, bo rozmówca sam jest trenerem',
+  for (const z of ['2 do 3 krótkich zdań naraz, konkret w pierwszym zdaniu', 'TRYB STANOWISKO: rozmawia z Tobą zalogowany trener', 'jak do kolegi po fachu', 'Nie odsyłasz do trenera, bo rozmówca sam jest trenerem',
     'Odsyłasz tylko w trzech sprawach', 'TRYB KLIENT: rozmawia z Tobą klient studia', 'Sprawdzę, jak dostanę wyszukiwarkę.', 'Potem i tak dajesz wiedzę treningową', 'Zaczepkę albo docinek kwitujesz żartem',
     'Nie obrażasz się', 'Nie zakładasz płci rozmówcy', 'Nie zbywasz ogólnikiem', 'robotem-asystentem trenera', 'Nie zmieniasz planu treningowego.', 'Nie oceniasz bólu ani kontuzji.']) assert.ok(POSTAC.includes(z), z);
   assert.ok(!/wzorowan|na wzór|pierwowz/i.test(czytaj(F + 'czeslaw-postac.mjs').replace(/która była wzorem/, '')), 'bez wskazania wzoru postaci');
@@ -61,7 +61,7 @@ test('(2) przykłady w postaci spełniają to, czego postać wymaga: do 4 zdań,
     assert.strictEqual(M.ksztaltOdpowiedzi(p.odpowiedz, 'ogolny'), p.odpowiedz, 'kod nie rusza wzorcowej odpowiedzi');
   });
   const ultra = st.find((p) => /sześciogodzinn/.test(p.pytanie));
-  for (const c of [/równe tempo/i, /co około trzydzieści minut/i, /dzień po dniu/i, /nocą/i, /głow/i]) assert.match(ultra.odpowiedz, c, 'wzorcowa odpowiedź o biegu 6 i 24 h ma konkret');
+  for (const c of [/równe tempo/i, /co pół godziny/i, /dzień po dniu/i, /nocą/i, /głow/i]) assert.match(ultra.odpowiedz, c, 'wzorcowa odpowiedź o biegu 6 i 24 h ma konkret');
   assert.ok(!/zbuduj bazę/i.test(ultra.odpowiedz));
   const rekord = st.find((p) => /rekord/i.test(p.pytanie));
   assert.match(rekord.odpowiedz, /sprawdzę, jak dostanę wyszukiwarkę/i); assert.ok(M.zdania(rekord.odpowiedz).length >= 2, 'po „sprawdzę” jest jeszcze wiedza treningowa');
@@ -78,7 +78,7 @@ test('(3) zasady w kodzie: tryb rozmowy podaje kod; na stanowisku nie ma „odsy
   assert.ok(st.includes('nie odsyłasz do trenera: rozmówca jest trenerem')); assert.ok(!st.includes('zapytaj trenera')); assert.ok(!/kontuzji: odsyłasz do trenera/.test(st));
   assert.ok(kl.includes('nie oceniasz bólu ani kontuzji: odsyłasz do trenera')); assert.ok(kl.includes('"Tego nie wiem, zapytaj trenera."'));
   for (const s of [st, kl]) {
-    assert.ok(s.includes('najwyżej 4 zdaniami, konkret w pierwszym zdaniu')); assert.strictEqual(M.ZDAN_MAX, 4);
+    assert.ok(s.includes('razem najwyżej 40 słów (wszystko ponad 4 zdania zostanie ucięte), konkret w pierwszym zdaniu')); assert.strictEqual(M.ZDAN_MAX, 4);
     assert.ok(s.includes('Rekordów, wyników, zwycięzców i dat zawodów nie podajesz z pamięci.')); assert.ok(s.includes('odpowiadasz na treningową część pytania'));
     assert.ok(s.includes('Nie zmieniasz')); assert.ok(s.includes('nie oceniasz bólu ani kontuzji')); assert.ok(s.includes('Nie udajesz człowieka.'));
   }
@@ -89,7 +89,7 @@ test('(4) kształt odpowiedzi pilnuje kod: najwyżej 4 zdania; na stanowisku zda
   const szesc = 'Raz. Dwa! Trzy? Cztery… Pięć. Sześć.';
   assert.deepStrictEqual(Array.from(M.zdania(szesc)), ['Raz.', 'Dwa!', 'Trzy?', 'Cztery…', 'Pięć.', 'Sześć.']);
   assert.strictEqual(M.ksztaltOdpowiedzi(szesc, 'ogolny'), 'Raz. Dwa! Trzy? Cztery…'); assert.strictEqual(M.ksztaltOdpowiedzi(szesc, 'sesja'), 'Raz. Dwa! Trzy? Cztery…');
-  assert.strictEqual(M.ksztaltOdpowiedzi('Jedno zdanie bez kropki', 'ogolny'), 'Jedno zdanie bez kropki'); assert.strictEqual(M.ksztaltOdpowiedzi('', 'ogolny'), '');
+  assert.strictEqual(M.ksztaltOdpowiedzi('Jedno zdanie bez kropki', 'ogolny'), 'Jedno zdanie bez kropki.', 'pełne zdanie bez kropki dostaje kropkę (blizna 619)'); assert.strictEqual(M.ksztaltOdpowiedzi('', 'ogolny'), '');
   const ODSYLAJACE = ['Zapytaj trenera.', 'Najlepiej zapytaj o to swojego trenera!', 'Skonsultuj to z trenerem.', 'Porozmawiaj o tym z trenerem prowadzącym.', 'Poproś trenera o plan.', 'Pogadaj z trenerem, kolego.', 'Ustal to ze swoim trenerem.'];
   for (const o of ODSYLAJACE) {
     assert.strictEqual(M.ksztaltOdpowiedzi('Biegaj równo. ' + o + ' Tankuj, tankuj!', 'ogolny'), 'Biegaj równo. Tankuj, tankuj!', o);
@@ -129,7 +129,7 @@ test('(5) pięć pytań wzorcowych ze stanowiska: nawet gdy model odpowie źle, 
 
 test('(6) strona: bez napisów „Pełny ekran (F)” i „Przytrzymaj przycisk i mów”; klawisz F zostaje; szybkie przyciski ukryte, H i ?diag=1 je pokazują, 1–9 działają zawsze', () => {
   assert.ok(!/Pełny ekran/.test(HTML)); assert.ok(!/cz-pelny/.test(HTML)); assert.ok(!/cz-pelny/.test(CSS));
-  assert.ok(!/Przytrzymaj przycisk i mów/.test(HTML)); assert.match(MJS, /var STANY = \{ gotowy: "", slucham: "Słucham…", mysle: "Myślę…", szukam: "Czesław szuka słów…", mowie: "Mówię…" \};/);
+  assert.ok(!/Przytrzymaj przycisk i mów/.test(HTML)); assert.match(MJS, /var STANY = \{ gotowy: "", czekam: "Chwila…", slucham: "Słucham…", mysle: "Myślę…", szukam: "Czesław szuka słów…", mowie: "Mówię…" \};/);
   assert.match(HTML, /if \(ev\.key === 'f' \|\| ev\.key === 'F'\) \{ pelnyEkran\(\); return; \}/); assert.match(HTML, /function pelnyEkran\(/);
   assert.match(HTML, /<div class="cz-kwestie" id="cz-kwestie" aria-label="Gotowe wejścia Czesława" hidden><\/div>/, 'rząd ukryty już w HTML, bez mignięcia');
   assert.match(HTML, /\$\('cz-kwestie'\)\.hidden = !DIAG;/);
@@ -211,7 +211,7 @@ test('(9) strona: dwa limity czekania i osobny na pobranie; rezygnacja ucisza na
   assert.match(f, /function rezygnuj\(powod\) \{[\s\S]*?przerwij\.abort\(\);[\s\S]*?if \(a\) \{ try \{ a\.onended = null; a\.onerror = null; a\.pause\(\); \} catch \(e\) \{\} \}[\s\S]*?glosZapas = \{ powod: powod, ms: Math\.round\(teraz\(\) - t0\) \}; diagGlosu\(\);\s*return false;/);
   assert.strictEqual((f.match(/return false;/g) || []).length, 2, 'odmowa: głos wyłączony na wejściu albo rezygnuj(); żadnej innej drogi do głosu zapasowego');
   assert.match(f, /\} catch \(e\) \{\s*return rezygnuj\(etap\);\s*\} finally \{ clearTimeout\(czas\); \}/);
-  assert.match(f, /return rezygnuj\("kod HTTP " \+ odp\.status\);/);
+  assert.match(f, /return rezygnuj\("kod HTTP " \+ odp\.status \+ \(d && d\.powod \? /);
   const kolejnosc = ['etap = "czas minął (funkcja nie odpowiedziała)"', 'clearTimeout(czas);\n      glosFunkcja = { ms: Math.round(teraz() - t0)', 'etap = "czas minął (pobieranie nagrania)";', 'czas = setTimeout(function () { przerwij.abort(); }, GLOS_POBIERZ_MS);',
     'var dane = await odp.blob();\n      clearTimeout(czas);', 'etap = "błąd odtwarzania";', 'await a.play();\n      gra = true;\n      return true;'].map((x) => f.indexOf(x));
   assert.ok(kolejnosc.every((x, i) => x > 0 && (i === 0 || x > kolejnosc[i - 1])), 'kolejność etapów: ' + kolejnosc.join(','));

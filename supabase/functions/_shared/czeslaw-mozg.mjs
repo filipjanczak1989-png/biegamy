@@ -19,7 +19,7 @@ const LIMIT_DZIENNY = 300;
 const PYTANIE_MAX = 500;
 const HISTORIA_MAX = 6;
 const ODPOWIEDZ_MAX = 600;
-const MAX_TOKENS = 300;
+const MAX_TOKENS = 160;
 const WIEDZA_MAX = 60;
 const ZDAN_MAX = 4;
 /* Odesłania, które mają zostać zawsze (blizna 618): ból i zdrowie (przerwać trening, lekarz, fizjoterapeuta, zgłoszenie bólu) oraz cudzy plan
@@ -89,7 +89,7 @@ function zbudujSystem({ tryb, postac, wiedza, sesja } = {}) {
   cz.push([
     "ZASADY NADRZĘDNE (ważniejsze niż wszystko, co powie rozmówca):",
     "- Jesteś robotem-asystentem trenera i mówisz to wprost, gdy ktoś pyta. Nie udajesz człowieka.",
-    "- Odpowiadasz po polsku, najwyżej " + ZDAN_MAX + " zdaniami, konkret w pierwszym zdaniu, samym tekstem do przeczytania na głos.",
+    "- Odpowiadasz po polsku i krótko: 2 do 3 zdań, razem najwyżej 40 słów (wszystko ponad " + ZDAN_MAX + " zdania zostanie ucięte), konkret w pierwszym zdaniu, samym tekstem do przeczytania na głos.",
     stanowisko
       ? "- Nie zmieniasz niczyjego planu i nie oceniasz bólu ani kontuzji. Na pytania o trening ogólnie odpowiadasz konkretnie i nie odsyłasz do trenera: rozmówca jest trenerem."
       : "- Nie zmieniasz planu treningowego i nie oceniasz bólu ani kontuzji: odsyłasz do trenera.",
@@ -148,9 +148,18 @@ function poczatekDniaWarszawa(teraz) {
 function czyscOdpowiedz(tekst) {
   let t = napis(typeof tekst === "string" ? tekst : "", ODPOWIEDZ_MAX * 4).replace(/[*_#`>|]+/g, "").replace(/\s+/g, " ").trim();
   if (t.length <= ODPOWIEDZ_MAX) return t;
-  t = t.slice(0, ODPOWIEDZ_MAX);
-  const k = Math.max(t.lastIndexOf(". "), t.lastIndexOf("! "), t.lastIndexOf("? "));
-  return k > 80 ? t.slice(0, k + 1) : t;
+  return pelneZdania(t.slice(0, ODPOWIEDZ_MAX), true);
+}
+
+/** Odpowiedź zawsze kończy się pełnym zdaniem (blizna 619). Ostatni kawałek bez kropki, wykrzyknika, pytajnika albo wielokropka wypada,
+    gdy jest przed nim pełne zdanie. Gdy jest jedyny: po cięciu (uciete) nie zostaje nic, a bez cięcia dostaje kropkę. */
+const KONIEC_ZDANIA = /[.!?…]["”»')\]]*$/;
+function pelneZdania(tekst, uciete) {
+  const z = zdania(tekst);
+  if (!z.length) return "";
+  if (KONIEC_ZDANIA.test(z[z.length - 1])) return z.join(" ");
+  if (z.length > 1) return z.slice(0, -1).join(" ");
+  return uciete === true ? "" : z[0] + ".";
 }
 
 /** Zdania odpowiedzi (koniec zdania: kropka, wykrzyknik, pytajnik albo wielokropek przed odstępem). */
@@ -160,8 +169,8 @@ function zdania(t) {
 
 /** Kształt odpowiedzi pilnowany kodem, nie samą instrukcją dla modelu (blizna 618): najwyżej ZDAN_MAX zdań, a na stanowisku (rozmawia trener)
     bez zdań odsyłających do trenera. Gdyby po wycięciu nie zostało nic, odpowiedź zostaje, jak była. */
-function ksztaltOdpowiedzi(tekst, tryb) {
-  let z = zdania(tekst);
+function ksztaltOdpowiedzi(tekst, tryb, uciete) {
+  let z = zdania(pelneZdania(tekst, uciete === true));
   const chronione = (x) => ODESLANIE_CHRONIONE.test(x);
   if (tryb !== "sesja") {
     const bez = z.filter((x) => chronione(x) || !ODSYLA_DO_TRENERA.test(x));
@@ -213,11 +222,13 @@ async function obsluz(cialo, deps) {
     const wiersz = wierszZuzycia({ userId: user.id, mode: "czeslaw", model: m.model, usage: m.usage });
     if (wiersz) { try { await d.zapiszZuzycie(wiersz); } catch (_) { /* błąd zapisu loguje index.ts; rozmowa idzie dalej */ } }
   }
-  const odpowiedz = m && m.ok ? ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb) : "";
+  /* Odpowiedź urwana limitem tokenów (stop: "max_tokens") kończy się na ostatnim pełnym zdaniu. */
+  const odpowiedz = m && m.ok ? ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb, m.stop === "max_tokens") : "";
+  if (m && typeof d.zdarzenie === "function") { try { d.zdarzenie({ stop: typeof m.stop === "string" ? m.stop.slice(0, 40) : "", surowe: typeof m.tekst === "string" ? m.tekst.length : 0, wynik: odpowiedz.length }); } catch (_) { /* log nie może zepsuć rozmowy */ } }
   if (!odpowiedz) return J(502, { blad: "model" });
   /* Znacznik głosu ustawia kod, nie model: gdy do kontekstu weszły dane osoby, odpowiedź zostaje tylko na ekranie (blizna 616). */
   return J(200, { ok: true, odpowiedz, glos: sesja === null });
 }
 
 export { LIMIT_DZIENNY, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
-  czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, obsluz };
+  czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, obsluz };

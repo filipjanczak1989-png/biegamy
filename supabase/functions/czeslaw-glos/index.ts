@@ -71,7 +71,12 @@ Deno.serve(async (req) => {
           body: JSON.stringify({ text: tekst, model_id: model, language_code: "pl" }),
           signal: AbortSignal.timeout(CZAS_DOSTAWCY_MS),
         });
-        if (!r.ok) { console.error("[czeslaw-glos] dostawca odpowiedział kodem", r.status); return { ok: false, dzwiek: null }; }
+        if (!r.ok) {
+          let powod = "";
+          try { const j = await r.json(); powod = String(j?.detail?.code || j?.detail?.status || "").slice(0, 40); } catch (_) { powod = ""; }
+          console.error("[czeslaw-glos] dostawca odpowiedział kodem", r.status, powod || "bez powodu");
+          return { ok: false, dzwiek: null, kod: r.status, powod };
+        }
         return { ok: true, dzwiek: new Uint8Array(await r.arrayBuffer()) };
       },
       zdarzenie: (nazwa: string, znaki: number) => { console.log("[czeslaw-glos]", nazwa, "znaki:", znaki); },
