@@ -228,18 +228,29 @@
     } finally { clearTimeout(czas); }
   }
   async function pytajMozg(tekst, historia) {
-    var r = await sb.auth.getSession();
-    var token = r && r.data && r.data.session ? r.data.session.access_token : "";
-    if (!token) return {};
-    var odp = await fetch(window.SB_FN_URL + "/czeslaw", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
-      body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia })
-    });
-    var d = await odp.json();
+    /* Każda nieudana droga oddaje scenie powód do ?diag=1 (blizna 620): same stałe słowa i kody z funkcji, bez treści rozmowy. */
+    var token = "";
+    try {
+      var r = await sb.auth.getSession();
+      token = r && r.data && r.data.session ? r.data.session.access_token : "";
+    } catch (e) { token = ""; }
+    if (!token) return { blad: "brak sesji (zaloguj ponownie)" };
+    var odp;
+    try {
+      odp = await fetch(window.SB_FN_URL + "/czeslaw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
+        body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia })
+      });
+    } catch (e) { return { blad: "sieć (funkcja nieosiągalna)" }; }
+    var d = null;
+    try { d = await odp.json(); } catch (e) { d = null; }
     if (d && d.limit === true) return { limit: true };
     if (odp.ok && d && d.ok === true && typeof d.odpowiedz === "string") return { ok: true, odpowiedz: d.odpowiedz, glos: d.glos === true };
-    return {};
+    var cz = [];
+    if (d) [d.blad, d.powod, d.stop].forEach(function (x) { if (typeof x === "string" && /^[a-z_-]{1,40}$/.test(x)) cz.push(x); });
+    if (d && Number.isInteger(d.kod) && d.kod >= 100 && d.kod <= 599) cz.push("kod dostawcy " + d.kod);
+    return { blad: "kod HTTP " + odp.status + (cz.length ? " (" + cz.join(", ") + ")" : "") };
   }
 
   /* Odpowiedź zawsze w całości w swoim polu (blizna 618): największa czcionka, przy której tekst się mieści; przy najmniejszej pole się przewija. */

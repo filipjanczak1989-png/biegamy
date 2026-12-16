@@ -19,7 +19,9 @@ const LIMIT_DZIENNY = 300;
 const PYTANIE_MAX = 500;
 const HISTORIA_MAX = 6;
 const ODPOWIEDZ_MAX = 600;
-const MAX_TOKENS = 160;
+/* Bezpiecznik, nie miara długości (blizna 620): krótkości pilnuje postać i kształt odpowiedzi w kodzie. Model jest wołany bez „myślenia”,
+   więc cały limit idzie na tekst. */
+const MAX_TOKENS = 250;
 const WIEDZA_MAX = 60;
 const ZDAN_MAX = 4;
 /* Odesłania, które mają zostać zawsze (blizna 618): ból i zdrowie (przerwać trening, lekarz, fizjoterapeuta, zgłoszenie bólu) oraz cudzy plan
@@ -183,6 +185,16 @@ function ksztaltOdpowiedzi(tekst, tryb, uciete) {
   return z.filter((x) => (chronione(x) ? wziete++ < ileChronionych : zwykle-- > 0)).join(" ");
 }
 
+/** Powód, dla którego model nie dał odpowiedzi (blizna 620): same stałe słowa i liczby, nigdy treść. Trafia do strony i do ?diag=1. */
+const POWODY_MODELU = ["kod-modelu", "czas-modelu", "siec-modelu", "odmowa-modelu"];
+function powodModelu(m) {
+  if (!m || typeof m !== "object") return { powod: "wyjatek" };
+  const w = { powod: POWODY_MODELU.includes(m.powod) ? m.powod : "pusta-odpowiedz" };
+  if (w.powod === "kod-modelu" && Number.isInteger(m.kod) && m.kod >= 100 && m.kod <= 599) w.kod = m.kod;
+  if (typeof m.stop === "string" && /^[a-z_]{1,40}$/.test(m.stop)) w.stop = m.stop;
+  return w;
+}
+
 /** Cała obsługa jednego pytania. Zwraca { status, cialo }.
     deps: user() → { id } | null; czyTrener(id) → boolean (rzuca przy błędzie bazy); czyKiosk(id) → boolean; widokKiosku() → wiersz studio_kiosk_widok;
           policzDzis(odISO) → { count, error }; model({ system, messages, maxTokens }) → { ok, tekst, usage, model };
@@ -225,10 +237,10 @@ async function obsluz(cialo, deps) {
   /* Odpowiedź urwana limitem tokenów (stop: "max_tokens") kończy się na ostatnim pełnym zdaniu. */
   const odpowiedz = m && m.ok ? ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb, m.stop === "max_tokens") : "";
   if (m && typeof d.zdarzenie === "function") { try { d.zdarzenie({ stop: typeof m.stop === "string" ? m.stop.slice(0, 40) : "", surowe: typeof m.tekst === "string" ? m.tekst.length : 0, wynik: odpowiedz.length }); } catch (_) { /* log nie może zepsuć rozmowy */ } }
-  if (!odpowiedz) return J(502, { blad: "model" });
+  if (!odpowiedz) return J(502, { blad: "model", ...powodModelu(m) });
   /* Znacznik głosu ustawia kod, nie model: gdy do kontekstu weszły dane osoby, odpowiedź zostaje tylko na ekranie (blizna 616). */
   return J(200, { ok: true, odpowiedz, glos: sesja === null });
 }
 
-export { LIMIT_DZIENNY, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
+export { LIMIT_DZIENNY, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, POWODY_MODELU, powodModelu, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
   czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, obsluz };

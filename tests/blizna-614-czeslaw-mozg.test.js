@@ -55,7 +55,7 @@ test('(1) tryb ogólny: trener dostaje odpowiedź; model nie dostaje żadnych da
   assert.match(w.system, /DANE SESJI: brak\. Nie znasz imienia, treningu ani wyników rozmówcy i ich nie zgadujesz\./);
   assert.match(w.system, /\(pusto: o nikim nic nie wiesz\)/);
   assert.deepStrictEqual(w.messages, [{ role: 'user', content: 'Jak szybko biec spokojny bieg?' }]);
-  assert.strictEqual(w.maxTokens, 160);
+  assert.strictEqual(w.maxTokens, 250);
   assert.strictEqual(a.log.kiosk + a.log.widok, 0, 'tryb ogólny nie dotyka kiosku ani widoku sesji');
   assert.ok(!w.system.includes(TRENER), 'identyfikator konta nie idzie do modelu');
   const b = atrapa({ wiedza: [{ kto: 'Bieg Testowy', fakt: 'Odbywa się w maju.', zrodlo: 'strona biegu' }] });
@@ -108,7 +108,7 @@ test('(5) koszt: wiersz trybu czeslaw z kontem wołającego i liczbami; bez tre�
   const b = atrapa({ zapis: 'wyjatek' });
   assert.strictEqual((await M.obsluz(PYT, b.deps)).cialo.ok, true);
   const c = atrapa({ model: { ok: false, tekst: '', usage: { input_tokens: 700, output_tokens: 0 }, model: 'm-test' } });
-  assert.deepStrictEqual(await M.obsluz(PYT, c.deps), { status: 502, cialo: { blad: 'model' } });
+  assert.deepStrictEqual(await M.obsluz(PYT, c.deps), { status: 502, cialo: { blad: 'model', powod: 'pusta-odpowiedz' } });
   assert.strictEqual(c.log.zapis.length, 1, 'zapłacone wywołanie liczy się do limitu także bez odpowiedzi');
   const d = atrapa({ model: { ok: false, tekst: '', usage: null, model: 'm-test' } }); await M.obsluz(PYT, d.deps);
   assert.strictEqual(d.log.zapis.length, 0, 'bez odpowiedzi modelu nie ma czego liczyć');
@@ -116,7 +116,8 @@ test('(5) koszt: wiersz trybu czeslaw z kontem wołającego i liczbami; bez tre�
 
 test('(6) model zawodzi: wyjątek, pusta odpowiedź, sam znacznik → 502 (strona mówi gotowym wejściem)', async () => {
   for (const model of ['wyjatek', null, { ok: true, tekst: '   ', usage: null }, { ok: true, tekst: '***', usage: null }, { ok: true, tekst: 5, usage: null }, { ok: false, tekst: 'Jest tekst', usage: null }]) {
-    assert.deepStrictEqual(await M.obsluz(PYT, atrapa({ model }).deps), { status: 502, cialo: { blad: 'model' } }, JSON.stringify(model));
+    const w = await M.obsluz(PYT, atrapa({ model }).deps);
+    assert.deepStrictEqual([w.status, w.cialo.blad, typeof w.cialo.powod, w.cialo.ok, w.cialo.odpowiedz], [502, 'model', 'string', undefined, undefined], JSON.stringify(model));
   }
 });
 
@@ -130,7 +131,7 @@ test('(7) wejście: pytanie przycięte i oczyszczone, historia najwyżej 6 ostat
   assert.deepStrictEqual(w.historia.map((h) => h.pytanie), ['p7', 'p8'], 'z 6 ostatnich pozycji zostają tylko pełne wymiany');
   assert.strictEqual(M.czyscWejscie({ pytanie: 'x', historia: 'nie tablica' }).historia.length, 0);
   assert.deepStrictEqual(M.zbudujWiadomosci([{ pytanie: 'a', odpowiedz: 'b' }], 'c'), [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }]);
-  assert.deepStrictEqual([M.PYTANIE_MAX, M.HISTORIA_MAX, M.ODPOWIEDZ_MAX, M.MAX_TOKENS], [500, 6, 600, 160]);
+  assert.deepStrictEqual([M.PYTANIE_MAX, M.HISTORIA_MAX, M.ODPOWIEDZ_MAX, M.MAX_TOKENS], [500, 6, 600, 250]);
 });
 
 test('(8) odpowiedź do czytania na głos: jeden akapit, bez znaczników, ucięta na końcu zdania', () => {
@@ -240,7 +241,7 @@ test('(14) funkcja: JWT wymagane, wymagajUsera, klucze tylko z sekretów, model 
   assert.match(INDEX, /return \{ count, error \};/, 'błąd odczytu limitu wraca do decyzji w module');
   assert.match(INDEX, /if \(tekst\.length > CIALO_MAX\) return json\(413/);
   const logi = (bezKomentarzy(INDEX).match(/console\.(log|error|warn)\([^;]*;/g) || []);
-  assert.strictEqual(logi.length, 6);
+  assert.strictEqual(logi.length, 7);
   for (const l of logi) assert.ok(!/\bpytanie\b|\bodpowiedz\b|\btekst\b|\bsystem\b|messages|cialo|wiersz\)|JSON\.stringify|\.message/.test(l), 'log bez treści rozmowy: ' + l);
   const tabele = (bezKomentarzy(INDEX).match(/\.from\("([a-z_]+)"\)/g) || []).sort();
   assert.deepStrictEqual(tabele, ['.from("ai_usage_log")', '.from("ai_usage_log")', '.from("coaches")'], 'funkcja nie czyta żadnej tabeli zawodników');
@@ -256,9 +257,9 @@ test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z toke
   assert.match(f, /fetch\(window\.SB_FN_URL \+ "\/czeslaw", \{/);
   assert.match(f, /"Authorization": "Bearer " \+ token, "apikey": window\.SB_KEY/);
   assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia \}\)/);
-  assert.match(f, /if \(!token\) return \{\};/);
+  assert.match(f, /if \(!token\) return \{ blad: "brak sesji \(zaloguj ponownie\)" \};/);
   assert.match(f, /if \(d && d\.limit === true\) return \{ limit: true \};/);
-  assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};\n\s*return \{\};/);
+  assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};\n/);
   assert.ok(!/"sesja"|tryb: "s/.test(DEMO), 'stanowisko testowe nie zna trybu sesja');
   assert.ok(!/innerHTML|insertAdjacentHTML/.test(DEMO));
   assert.deepStrictEqual((DEMO.match(/fetch\(window\.SB_FN_URL \+ "\/[a-z-]+"/g) || []).map((x) => x.split('"')[1]).sort(), ['/czeslaw', '/czeslaw-glos'], 'strona woła tylko mózg i głos Czesława (głos od blizny 616)');

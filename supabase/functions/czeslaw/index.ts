@@ -69,16 +69,25 @@ Deno.serve(async (req) => {
         return { count, error };
       },
       model: async ({ system, messages, maxTokens }: { system: string; messages: unknown[]; maxTokens: number }) => {
-        const r = await fetch("https://api.anthropic.com/v1/messages", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-api-key": KLUCZ_MODELU, "anthropic-version": "2023-06-01" },
-          body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages }),
-          signal: AbortSignal.timeout(CZAS_MODELU_MS),
-        });
-        if (!r.ok) { console.error("[czeslaw] model odpowiedział kodem", r.status); return { ok: false, tekst: "", usage: null, model: MODEL }; }
+        // Myślenie wyłączone (blizna 620): ten model myśli domyślnie, a myślenie liczy się do max_tokens i potrafiło zjeść cały limit przed tekstem.
+        let r: Response;
+        try {
+          r = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-api-key": KLUCZ_MODELU, "anthropic-version": "2023-06-01" },
+            body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, thinking: { type: "disabled" }, system, messages }),
+            signal: AbortSignal.timeout(CZAS_MODELU_MS),
+          });
+        } catch (e) {
+          const czas = (e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError";
+          console.error("[czeslaw] model bez odpowiedzi:", czas ? "czas" : "sieć");
+          return { ok: false, tekst: "", usage: null, model: MODEL, powod: czas ? "czas-modelu" : "siec-modelu" };
+        }
+        if (!r.ok) { console.error("[czeslaw] model odpowiedział kodem", r.status); return { ok: false, tekst: "", usage: null, model: MODEL, powod: "kod-modelu", kod: r.status }; }
         const d = await r.json();
         const tekst = Array.isArray(d?.content) ? d.content.filter((b: any) => b?.type === "text").map((b: any) => b.text).join(" ") : "";
-        return { ok: d?.stop_reason !== "refusal" && !!tekst, tekst, usage: d?.usage || null, model: MODEL, stop: typeof d?.stop_reason === "string" ? d.stop_reason : "" };
+        const stop = typeof d?.stop_reason === "string" ? d.stop_reason : "";
+        return { ok: stop !== "refusal" && !!tekst, tekst, usage: d?.usage || null, model: MODEL, stop, powod: stop === "refusal" ? "odmowa-modelu" : "" };
       },
       // Bez treści: tylko powód zakończenia od modelu i długości w znakach (blizna 619).
       zdarzenie: (z: { stop: string; surowe: number; wynik: number }) => { console.log("[czeslaw] koniec:", z.stop || "brak", "znaki od modelu:", z.surowe, "znaki odpowiedzi:", z.wynik); },

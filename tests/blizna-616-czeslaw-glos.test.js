@@ -76,7 +76,7 @@ test('(3) lista gotowych wejść: każda wersja każdego wejścia z pliku strony
   const l = G.listaGotowych(K);
   let ile = 0;
   K.KWESTIE.forEach((k) => [k.tekst].concat(k.warianty || []).forEach((t) => { ile++; assert.ok(l.includes(t), t); }));
-  [K.NIE_DOSLYSZALEM, K.BEZ_ODPOWIEDZI].concat(K.NIE_DOSLYSZALEM_WARIANTY, K.BEZ_ODPOWIEDZI_WARIANTY).forEach((t) => { ile++; assert.ok(l.includes(t), t); });
+  [K.NIE_DOSLYSZALEM, K.BEZ_ODPOWIEDZI, K.AWARIA, K.BEZ_INTERNETU, K.LIMIT_ROZMOW].concat(K.NIE_DOSLYSZALEM_WARIANTY, K.BEZ_ODPOWIEDZI_WARIANTY, K.AWARIA_WARIANTY).forEach((t) => { ile++; assert.ok(l.includes(t), t); });
   assert.strictEqual(l.length, ile); assert.strictEqual(new Set(l).size, l.length);
   assert.ok(l.length >= 40, 'lista ma kilkadziesiąt wersji: ' + l.length);
   assert.deepStrictEqual(G.listaGotowych(null), []); assert.deepStrictEqual(G.listaGotowych({ KWESTIE: [null, { tekst: 'A' }, { tekst: 'A', warianty: ['B', 5, ''] }] }), ['A', 'B']);

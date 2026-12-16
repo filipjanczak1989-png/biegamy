@@ -274,7 +274,7 @@ test('(11) plan B: brak sieci, limit, błąd i 6 sekund ciszy kończą się goto
 
   const lim = zbuduj({ pytaj: async () => ({ ok: false, limit: true }) });
   await lim.scena.odpowiedz('jaka jest pogoda'); await tik();
-  assert.strictEqual(lim.el.odpowiedz.textContent, lim.K.BEZ_ODPOWIEDZI);
+  assert.strictEqual(lim.el.odpowiedz.textContent, lim.K.LIMIT_ROZMOW);
   assert.strictEqual(lim.el.znaczek.textContent, 'Gotowe wejścia: limit dzienny rozmów');
 
   const bl = zbuduj({ pytaj: async () => { throw new Error('500'); } });

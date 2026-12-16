@@ -82,11 +82,22 @@
     "Uszy już nie te, kolego. Przytrzymaj przycisk i powtórz powoli.",
     "Nic nie usłyszałem. Przytrzymaj przycisk, powiedz, a puść dopiero na końcu."
   ];
-  var BEZ_ODPOWIEDZI = "Tego nie wiem, zapytam trenera. A póki co: ręce luźno i równy oddech.";
+  /* Tryb bez mózgu (blizna 620): brak gotowego wejścia to nie „nie wiem” i nie odesłanie do trenera, bo na stanowisku rozmawia trener. */
+  var BEZ_ODPOWIEDZI = "Na to nie mam gotowej odpowiedzi. Zapytaj o coś innego.";
   var BEZ_ODPOWIEDZI_WARIANTY = [
-    "Tego nie wiem, zapytaj trenera. A póki co: tankuj, tankuj!",
-    "Na to Ci nie odpowiem, to pytanie do trenera. Ja przypomnę tylko: ręce luźno!"
+    "Tego w gotowych odpowiedziach nie mam. Zapytaj o coś innego, kolego.",
+    "Gotowej odpowiedzi na to nie mam. Spróbuj zapytać inaczej."
   ];
+  /* Mózg był pytany i zawiódł: uczciwie o awarii, w stylu postaci. */
+  var AWARIA = "Coś mi się zawiesiło w głowie, kolego. Zapytaj jeszcze raz.";
+  var AWARIA_WARIANTY = [
+    "Zacięło mi się w obwodach. Chwila i powtórz pytanie.",
+    "Straciłem wątek, moja wina. Zapytaj jeszcze raz.",
+    "Robot też łapie zadyszkę. Chwila przerwy i powtórz pytanie."
+  ];
+  var BEZ_INTERNETU = "Nie mam połączenia ze światem, kolego. Sprawdź internet i zapytaj jeszcze raz.";
+  var LIMIT_ROZMOW = "Na dziś swoje wygadałem. Jutro od rana gadam dalej.";
   g.BM_CZESLAW_KWESTIE = { KWESTIE: KWESTIE, NIE_DOSLYSZALEM: NIE_DOSLYSZALEM, NIE_DOSLYSZALEM_WARIANTY: NIE_DOSLYSZALEM_WARIANTY,
-    BEZ_ODPOWIEDZI: BEZ_ODPOWIEDZI, BEZ_ODPOWIEDZI_WARIANTY: BEZ_ODPOWIEDZI_WARIANTY, POKAZUJ_DO_AKCEPTACJI: true };
+    BEZ_ODPOWIEDZI: BEZ_ODPOWIEDZI, BEZ_ODPOWIEDZI_WARIANTY: BEZ_ODPOWIEDZI_WARIANTY,
+    AWARIA: AWARIA, AWARIA_WARIANTY: AWARIA_WARIANTY, BEZ_INTERNETU: BEZ_INTERNETU, LIMIT_ROZMOW: LIMIT_ROZMOW, POKAZUJ_DO_AKCEPTACJI: true };
 })(globalThis);

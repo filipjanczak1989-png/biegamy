@@ -40,8 +40,8 @@ function listaGotowych(K) {
   const k = K && typeof K === "object" ? K : {}, w = [];
   const dodaj = (t) => { const x = czyscTekst(t); if (x && !w.includes(x)) w.push(x); };
   (Array.isArray(k.KWESTIE) ? k.KWESTIE : []).forEach((e) => { if (!e) return; dodaj(e.tekst); (Array.isArray(e.warianty) ? e.warianty : []).forEach(dodaj); });
-  [k.NIE_DOSLYSZALEM, k.BEZ_ODPOWIEDZI].forEach(dodaj);
-  [k.NIE_DOSLYSZALEM_WARIANTY, k.BEZ_ODPOWIEDZI_WARIANTY].forEach((l) => (Array.isArray(l) ? l : []).forEach(dodaj));
+  [k.NIE_DOSLYSZALEM, k.BEZ_ODPOWIEDZI, k.AWARIA, k.BEZ_INTERNETU, k.LIMIT_ROZMOW].forEach(dodaj);
+  [k.NIE_DOSLYSZALEM_WARIANTY, k.BEZ_ODPOWIEDZI_WARIANTY, k.AWARIA_WARIANTY].forEach((l) => (Array.isArray(l) ? l : []).forEach(dodaj));
   return w;
 }
 

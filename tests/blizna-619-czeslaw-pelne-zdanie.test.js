@@ -61,11 +61,11 @@ test('(1) pełne zdanie: tekst urwany w pół słowa albo w pół zdania traci n
 });
 
 test('(2) mózg: odpowiedź urwana limitem tokenów albo w pół słowa wraca jako pełne zdania; sam urwany kawałek = 502; log dostaje powód zakończenia i długości, bez treści', async () => {
-  assert.strictEqual(M.MAX_TOKENS, 160);
+  assert.strictEqual(M.MAX_TOKENS, 250);
   const zd = [];
   let r = await M.obsluz({ tryb: 'ogolny', pytanie: 'Zmień głos.' }, mozgProbny('Kolego, ja głosu nie zmieniam, ja tylko piszę tekst. Czytanie na gł', 'max_tokens', zd));
   assert.strictEqual(r.status, 200); assert.strictEqual(r.cialo.odpowiedz, 'Kolego, ja głosu nie zmieniam, ja tylko piszę tekst.');
-  assert.strictEqual(zd.maxTokens, 160, 'model dostaje limit 160 tokenów');
+  assert.strictEqual(zd.maxTokens, 250, 'model dostaje limit 250 tokenów (od 620 bezpiecznik, bez myślenia)');
   assert.deepStrictEqual(zd[0], { stop: 'max_tokens', surowe: 67, wynik: 52 });
   assert.ok(!JSON.stringify(zd).includes('Kolego'), 'w zdarzeniu nie ma treści');
   r = await M.obsluz({ tryb: 'ogolny', pytanie: 'Zmień głos.' }, mozgProbny('Kolego, ja głosu nie zmieniam. Czytanie na gł', 'end_turn'));
@@ -82,7 +82,7 @@ test('(2) mózg: odpowiedź urwana limitem tokenów albo w pół słowa wraca ja
     const w = await M.obsluz({ tryb: 'ogolny', pytanie: 'Jak?' }, mozgProbny(t, 'max_tokens'));
     if (w.status === 200) assert.ok(KONIEC.test(w.cialo.odpowiedz), 'cięcie w znaku ' + (20 + i * 3) + ': ' + w.cialo.odpowiedz); else assert.strictEqual(w.status, 502);
   }
-  assert.match(INDEX_MOZG, /stop: typeof d\?\.stop_reason === "string" \? d\.stop_reason : ""/);
+  assert.match(INDEX_MOZG, /const stop = typeof d\?\.stop_reason === "string" \? d\.stop_reason : "";/);
   assert.match(INDEX_MOZG, /zdarzenie: \(z: \{ stop: string; surowe: number; wynik: number \}\) => \{ console\.log\("\[czeslaw\] koniec:", z\.stop \|\| "brak", "znaki od modelu:", z\.surowe, "znaki odpowiedzi:", z\.wynik\); \},/);
 });
 

@@ -106,6 +106,7 @@
     if (ost) {
       w.push("Ostatnio czytał: " + (ost.bezGlosu ? "NIC (odpowiedź tylko na ekranie)" : ost.zdalny ? "głos zdalny" : ost.glos ? opisGlosu(ost.glos) : "NIC (brak polskiego głosu, same napisy)"));
       if (ost.pytanie !== undefined) w.push("Ostatnie pytanie: " + (ost.pytanie ? "„" + ost.pytanie + "” → " + (ost.wejscie ? "wejście " + ost.wejscie : ost.mozg ? "mózg" : "BRAK dopasowania") : "puste (mikrofon nic nie oddał)"));
+      if (ost.bladMozgu) w.push("Ostatni błąd mózgu: " + String(ost.bladMozgu.powod) + " po " + ost.bladMozgu.ms + " ms");
       if (ost.znakiOdpowiedzi !== undefined) w.push("Ostatnia odpowiedź mózgu: " + ost.znakiOdpowiedzi + " znaków");
       var sl = ost.sluch;
       if (sl) w.push("Ostatni nasłuch: usłyszane " + (sl.uslyszane ? "„" + sl.uslyszane + "”" : "NIC") + "; błąd: " + (sl.blad || "brak") + "; mikrofon ruszył po " + (sl.doMikrofonuMs === null ? "— (nie zgłosił startu)" : sl.doMikrofonuMs + " ms") +
@@ -206,32 +207,46 @@
       }, function () { if (moje === s.mowa) { ruszaj(); wbudowany(); } });
     }
 
-    function zPlanuB(tekst, powod) {
+    /* Gdy nie ma gotowego wejścia (blizna 620): przy awarii mózgu Czesław mówi uczciwie o awarii, bez sieci o sieci, po limicie o limicie.
+       „Nie mam gotowej odpowiedzi” zostaje tylko dla trybu bez mózgu. */
+    function zastepczy(rodzaj) {
+      if (rodzaj === "awaria" && K.AWARIA) return wariant("awaria", K.AWARIA, K.AWARIA_WARIANTY);
+      if (rodzaj === "siec" && K.BEZ_INTERNETU) return String(K.BEZ_INTERNETU);
+      if (rodzaj === "limit" && K.LIMIT_ROZMOW) return String(K.LIMIT_ROZMOW);
+      return wariant("bez", K.BEZ_ODPOWIEDZI, K.BEZ_ODPOWIEDZI_WARIANTY);
+    }
+    function zPlanuB(tekst, powod, rodzaj) {
       znaczek(powod);
       var k = dopasujKwestie(tekst, lista, true);
       zapamietaj({ pytanie: String(tekst || ""), wejscie: k ? k.id : "", mozg: false });
-      mow(k ? tekstKwestii(k) : wariant("bez", K.BEZ_ODPOWIEDZI, K.BEZ_ODPOWIEDZI_WARIANTY));
+      mow(k ? tekstKwestii(k) : zastepczy(rodzaj));
     }
     function odpowiedz(pytanie) {
       var p = String(pytanie || "").replace(/\s+/g, " ").trim().slice(0, PYTANIE_MAX);
       if (el.pytanie) el.pytanie.textContent = p;
       if (!p) { zapamietaj({ pytanie: "", wejscie: "", mozg: false }); mow(wariant("nie", K.NIE_DOSLYSZALEM, K.NIE_DOSLYSZALEM_WARIANTY)); return Promise.resolve(); }
       if (!o.mozg || !o.pytaj) { zPlanuB(p, ""); return Promise.resolve(); }
-      if (!o.online()) { zPlanuB(p, "brak internetu"); return Promise.resolve(); }
+      if (!o.online()) { zPlanuB(p, "brak internetu", "siec"); return Promise.resolve(); }
       ustawStan("mysle");
-      var moje = ++s.mowa, zaPozno = false;
+      var moje = ++s.mowa, zaPozno = false, t0 = czas();
+      function awaria(powod, szczegol, rodzaj) {
+        zapamietaj({ bladMozgu: { powod: String(szczegol || powod).slice(0, 120), ms: Math.max(0, czas() - t0) } });
+        zPlanuB(p, powod, rodzaj);
+      }
       var limit = new Promise(function (ok) { zegar.setTimeout(function () { zaPozno = true; ok({ czas: true }); }, CZEKAJ_NA_MOZG_MS); });
       return Promise.race([Promise.resolve().then(function () { return o.pytaj(p, s.historia.slice()); }), limit]).then(function (r) {
         if (moje !== s.mowa) return;
         if (r && r.ok && typeof r.odpowiedz === "string" && r.odpowiedz.trim()) {
           znaczek("");
-          zapamietaj({ pytanie: p, wejscie: "", mozg: true });
+          zapamietaj({ pytanie: p, wejscie: "", mozg: true, bladMozgu: null });
           s.historia.push({ pytanie: p, odpowiedz: r.odpowiedz });
           if (s.historia.length > HISTORIA_MAX) s.historia = s.historia.slice(-HISTORIA_MAX);
           zapamietaj({ znakiOdpowiedzi: r.odpowiedz.length });
           mow(r.odpowiedz, { bezGlosu: r.glos === false, mozg: true });
-        } else zPlanuB(p, r && r.limit ? "limit dzienny rozmów" : zaPozno ? "brak odpowiedzi w 6 sekund" : "błąd połączenia");
-      }, function () { if (moje === s.mowa) zPlanuB(p, "błąd połączenia"); });
+        } else if (r && r.limit) awaria("limit dzienny rozmów", "", "limit");
+        else if (zaPozno) awaria("brak odpowiedzi w 6 sekund", "", "awaria");
+        else awaria("błąd połączenia", r && typeof r.blad === "string" && r.blad ? r.blad : "odpowiedź bez treści", "awaria");
+      }, function () { if (moje === s.mowa) awaria("błąd połączenia", "wyjątek po stronie strony", "awaria"); });
     }
 
     function czas() { return typeof o.teraz === "function" ? Number(o.teraz()) || 0 : 0; }

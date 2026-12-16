@@ -141,7 +141,7 @@ test('(7) warianty trzymają zasady postaci: powiedzonka dosłownie, ból i plan
   po('plan').forEach((t) => { assert.match(t, /trener/i); assert.match(t, /Poproś o zmianę|poproś o zmianę/i); });
   po('robot').forEach((t) => assert.match(t, /robot/i));
   po('powitanie').forEach((t) => assert.match(t, /robot/i));
-  K.BEZ_ODPOWIEDZI_WARIANTY.concat([K.BEZ_ODPOWIEDZI]).forEach((t) => assert.match(t, /trener/));
+  K.BEZ_ODPOWIEDZI_WARIANTY.concat([K.BEZ_ODPOWIEDZI]).forEach((t) => assert.ok(!/trener|nie wiem/i.test(t), 'od 620 bez „nie wiem” i bez odesłania do trenera: ' + t));
   const rodzaj = K.KWESTIE.map((k) => wszystkie(k).join(' ')).concat(K.NIE_DOSLYSZALEM_WARIANTY, K.BEZ_ODPOWIEDZI_WARIANTY).join(' ').replace(/Wszystko widziałem, wszystko przebiegłem/, '');
   const L = '[a-ząęóśłżźćń]';
   assert.ok(!new RegExp(L + '+(łeś|łaś)(?!' + L + ')|byś ' + L + '+ł(?!' + L + ')|(^|[^a-ząęóśłżźćń])(mógł|niósł|biegł|zrobił|poszedł)(?!' + L + ')', 'i').test(rodzaj), 'zdania do rozmówcy bez rodzaju w czasowniku');
