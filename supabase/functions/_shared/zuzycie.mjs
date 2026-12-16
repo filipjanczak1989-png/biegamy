@@ -11,7 +11,7 @@
    ⚠️ DO WIERSZA WCHODZI TYLKO: konto, które wywołało (auth.users), tryb, model, liczba tokenów, rodzaj planu.
    Nigdy treść prompta, odpowiedzi ani dane zawodnika. Lista pól jest zamknięta. */
 
-const TRYBY = ['vision', 'text', 'recipe', 'plan', 'coach_brief', 'report', 'czeslaw'];
+const TRYBY = ['vision', 'text', 'recipe', 'plan', 'coach_brief', 'report', 'czeslaw', 'czeslaw_tester'];
 const RODZAJE = ['weekly', 'micro', 'meso', 'macro'];
 
 function liczba(v) {

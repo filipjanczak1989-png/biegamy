@@ -209,7 +209,7 @@ test('(9) strona: dwa limity czekania i osobny na pobranie; rezygnacja ucisza na
   assert.match(HTML, /var GLOS_CZEKAJ_MS = 4000, GLOS_CZEKAJ_MOZG_MS = 10000, GLOS_POBIERZ_MS = 6000,/);
   const f = HTML.slice(HTML.indexOf('async function glosZdalny'), HTML.indexOf('async function pytajMozg'));
   assert.match(f, /function rezygnuj\(powod\) \{[\s\S]*?przerwij\.abort\(\);[\s\S]*?if \(a\) \{ try \{ a\.onended = null; a\.onerror = null; a\.pause\(\); \} catch \(e\) \{\} \}[\s\S]*?glosZapas = \{ powod: powod, ms: Math\.round\(teraz\(\) - t0\) \}; diagGlosu\(\);\s*return false;/);
-  assert.strictEqual((f.match(/return false;/g) || []).length, 2, 'odmowa: głos wyłączony na wejściu albo rezygnuj(); żadnej innej drogi do głosu zapasowego');
+  assert.strictEqual((f.match(/return false;/g) || []).length, 4, 'odmowa: głos wyłączony na wejściu albo rezygnuj(); od blizny 630 także tester (na wejściu i po odmowie serwera); żadnej innej drogi do głosu zapasowego');
   assert.match(f, /\} catch \(e\) \{\s*return rezygnuj\(etap\);\s*\} finally \{ clearTimeout\(czas\); \}/);
   assert.match(f, /return rezygnuj\("kod HTTP " \+ odp\.status \+ \(d && d\.powod \? /);
   const kolejnosc = ['etap = "czas minął (funkcja nie odpowiedziała)"', 'clearTimeout(czas);\n      glosFunkcja = { ms: Math.round(teraz() - t0)', 'etap = "czas minął (pobieranie nagrania)";', 'czas = setTimeout(function () { przerwij.abort(); }, GLOS_POBIERZ_MS);',

@@ -9,6 +9,7 @@
 // Ten plik tylko podłącza prawdziwe rzeczy: sesję wołającego, bazę (klucz serwera), model i dziennik kosztów.
 //
 // Limit: 300 pytań dziennie na całe studio, liczone w ai_usage_log (tryb czeslaw) od północy w Warszawie.
+// Tester (blizna 630): konto z listy czeslaw_testerzy; tylko tryb ogólny, 40 pytań dziennie na konto (tryb czeslaw_tester), osobno od limitu studia.
 // Błąd odczytu limitu = odpowiedź { limit: true } bez wołania modelu; strona mówi wtedy gotowym wejściem.
 // Treść rozmowy nie jest zapisywana ani logowana. Do dziennika idzie konto wołającego, tryb, model i liczby tokenów.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -71,6 +72,16 @@ Deno.serve(async (req) => {
         const { data, error } = await admin.from("coaches").select("id").eq("id", id).maybeSingle();
         if (error) throw error;
         return !!data;
+      },
+      // Tester (blizna 630): konto z listy czeslaw_testerzy, tylko tryb ogólny, własny limit pytań liczony w dzienniku w trybie czeslaw_tester.
+      czyTester: async (id: string) => {
+        const { data, error } = await admin.from("czeslaw_testerzy").select("user_id").eq("user_id", id).maybeSingle();
+        if (error) throw error;
+        return !!data;
+      },
+      policzDzisTestera: async (od: string, id: string) => {
+        const { count, error } = await admin.from("ai_usage_log").select("id", { count: "exact", head: true }).eq("mode", "czeslaw_tester").eq("athlete_id", id).eq("cache_hit", false).gte("created_at", od);
+        return { count, error };
       },
       // Tryb sesja jest wyłączony: te dwie funkcje nie są dziś wołane. Zostają zamknięte, dopóki paczka ekranu studia nie podłączy konta kiosku i studio_kiosk_widok.
       czyKiosk: async (_id: string) => false,

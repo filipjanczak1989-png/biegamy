@@ -85,6 +85,15 @@
       <p class="cz-pytanie" id="cz-pytanie"></p>
       <p class="cz-odpowiedz" id="cz-odpowiedz" aria-live="polite"></p>
     </div>
+    <div class="cz-zla" id="cz-zla" hidden>
+      <button type="button" class="cz-zla-przycisk" id="cz-zla-przycisk">Zła odpowiedź</button>
+      <span class="cz-zla-info" id="cz-zla-info">Kliknięcie zapisze to pytanie i tę odpowiedź, żebyśmy mogli ją poprawić.</span>
+      <form class="cz-zla-form" id="cz-zla-form" hidden autocomplete="off">
+        <input class="cz-zla-uwaga" id="cz-zla-uwaga" type="text" maxlength="300" placeholder="Co jest nie tak? (nieobowiązkowe)" aria-label="Uwaga do odpowiedzi">
+        <button type="submit" class="cz-zla-wyslij" id="cz-zla-wyslij">Wyślij</button>
+      </form>
+      <span class="cz-zla-stan" id="cz-zla-stan" aria-live="polite"></span>
+    </div>
     <button type="button" class="cz-mow" id="cz-mow" aria-pressed="false">
       <svg class="cz-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
       <span>Mów do Czesława</span>
@@ -138,7 +147,8 @@
         glosFunkcja: glosFunkcja,
         glosZapas: glosZapas,
         rozgrzewka: rozgrzewka,
-        mozgFunkcja: mozgFunkcja
+        mozgFunkcja: mozgFunkcja,
+        tester: TESTER
       }).concat(['Przeglądarka: ' + navigator.userAgent]).join('\n');
     }
     odswiez();
@@ -173,7 +183,11 @@
     try { localStorage.setItem(ZNAKI_KLUCZ, JSON.stringify({ dzien: dzisWarszawa(), znaki: znakiDzis() + n })); } catch (e) {}
     window.dispatchEvent(new Event("czeslaw-diag"));
   }
+  /* Tester (blizna 630) nie dostaje głosu od dostawcy: strona nie woła wtedy funkcji głosu wcale, scena czyta głosem zapasowym urządzenia.
+     Zamkiem jest serwer (odmowa „tester-bez-glosu”); ta flaga tylko oszczędza próby i nie liczy ich jako błędów. */
+  var TESTER = false;
   async function glosZdalny(tekst, koniec, opcje, znacznik) {
+    if (TESTER) return false;
     if (glosWylaczony || typeof Audio !== "function") return false;
     var limit = opcje && opcje.mozg === true ? GLOS_CZEKAJ_MOZG_MS : GLOS_CZEKAJ_MS, t0 = teraz(), etap = "czas minął (funkcja nie odpowiedziała)", a = null;
     var moj = ++glosNr, przerwij = new AbortController(), czas = setTimeout(function () { przerwij.abort(); }, limit), adres = "";
@@ -204,6 +218,7 @@
       znacz("naglowki");
       if (!odp.ok) {
         var d = null; try { d = await odp.json(); } catch (e) {}
+        if (d && d.blad === "tester-bez-glosu") { TESTER = true; try { przerwij.abort(); } catch (e3) {} if (moj === glosNr) glosOdtwarzacz = null; glosFunkcja = null; diagGlosu(); return false; }
         if (d && d.wylacz === true) glosWylaczony = true;
         if (d && d.blad === "limit-dostawcy") {
           var min = Number(d.przerwaMin);
@@ -262,7 +277,7 @@
       var r = await sb.auth.getSession();
       var token = r && r.data && r.data.session ? r.data.session.access_token : "";
       if (!token) return;
-      var wyniki = await Promise.all(["czeslaw", "czeslaw-glos"].map(function (funkcja) {
+      var wyniki = await Promise.all((TESTER ? ["czeslaw"] : ["czeslaw", "czeslaw-glos"]).map(function (funkcja) {
         var t0 = teraz();
         return fetch(window.SB_FN_URL + "/" + funkcja, {
           method: "POST",
@@ -270,7 +285,7 @@
           body: JSON.stringify({ rozgrzewka: true })
         }).then(function (odp) { return { ms: Math.round(teraz() - t0), kod: odp.status }; }, function () { return { ms: Math.round(teraz() - t0), kod: 0 }; });
       }));
-      rozgrzewka = { mozg: wyniki[0], glos: wyniki[1] }; diagGlosu();
+      rozgrzewka = { mozg: wyniki[0], glos: wyniki[1] || null }; diagGlosu();
     } catch (e) {}
   }
   async function pytajMozg(tekst, historia, naPierwsze) {
@@ -309,7 +324,7 @@
       try { d = await odp.json(); } catch (e) { d = null; }
     }
     try { if (mozgFunkcja && d && ["trafienie", "zapis", "brak"].indexOf(d.pamiec) >= 0) mozgFunkcja.pamiec = d.pamiec; diagGlosu(); } catch (e) {}
-    if (d && d.limit === true) return { limit: true };
+    if (d && d.limit === true) return { limit: true, tester: d.tester === true };
     if (odp.ok && d && d.ok === true && typeof d.odpowiedz === "string") return { ok: true, odpowiedz: d.odpowiedz, glos: d.glos === true };
     var cz = [];
     if (d) [d.blad, d.powod, d.stop].forEach(function (x) { if (typeof x === "string" && /^[a-z_-]{1,40}$/.test(x)) cz.push(x); });
@@ -335,7 +350,44 @@
     dopasujOdpowiedz();
   }
 
-  function uruchom() {
+  /* „Zła odpowiedź” (blizna 630): zapis powstaje dopiero po kliknięciu i „Wyślij”. Idzie pytanie, odpowiedź z ekranu, źródło odpowiedzi, uwaga,
+     a przy ?diag=1 także tekst z okna diagnozy. Bez kliknięcia nic nie jest zapisywane. Treść trafia do pól wyłącznie jako tekst. */
+  var ZLA_INFO = "Kliknięcie zapisze to pytanie i tę odpowiedź, żebyśmy mogli ją poprawić.";
+  var ZLA_STANY = { zapisane: "Zapisane, dziękuję.", limit: "Dzienny limit zgłoszeń wyczerpany. Jutro można zgłaszać dalej.", blad: "Nie udało się zapisać. Spróbuj jeszcze raz." };
+  function zlaOdpowiedz() {
+    var pole = $('cz-zla'), przycisk = $('cz-zla-przycisk'), form = $('cz-zla-form'), uwaga = $('cz-zla-uwaga'), stan = $('cz-zla-stan'), wyslij = $('cz-zla-wyslij'), zdjecie = null;
+    $('cz-zla-info').textContent = ZLA_INFO + (DIAG ? " Dołączę też diagnozę z tego ekranu." : "");
+    function zrodlo() { return window.BM_CZESLAW.zrodloOdpowiedzi(window.BM_CZESLAW.ostatnio || null); }
+    function odswiez() {
+      /* Nowa odpowiedź na ekranie = nowe zgłoszenie do ewentualnego wysłania; otwarty formularz starej odpowiedzi znika. */
+      var jest = !!String($('cz-odpowiedz').textContent || "").trim() && !!zrodlo();
+      pole.hidden = !jest; form.hidden = true; przycisk.disabled = false; uwaga.value = ""; stan.textContent = ""; zdjecie = null;
+    }
+    new MutationObserver(odswiez).observe($('cz-odpowiedz'), { childList: true, characterData: true, subtree: true });
+    przycisk.addEventListener('click', function () {
+      var odpowiedz = String($('cz-odpowiedz').textContent || "").trim(), z = zrodlo();
+      if (!odpowiedz || !z) return;
+      zdjecie = { p_tryb: "ogolny", p_zrodlo: z, p_pytanie: String($('cz-pytanie').textContent || "").trim().slice(0, 500), p_odpowiedz: odpowiedz.slice(0, 1500),
+        p_diagnoza: DIAG ? String($('cz-diag').textContent || "").slice(0, 4000) : "" };
+      przycisk.disabled = true; form.hidden = false; stan.textContent = "";
+      try { uwaga.focus(); } catch (e) {}
+    });
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      if (!zdjecie || wyslij.disabled) return;
+      var dane = Object.assign({}, zdjecie, { p_uwaga: String(uwaga.value || "").trim().slice(0, 300) }), wynik = "blad";
+      wyslij.disabled = true;
+      try { var r = await sb.rpc('czeslaw_zglos', dane); if (r && !r.error && (r.data === "zapisane" || r.data === "limit")) wynik = r.data; } catch (e) { wynik = "blad"; }
+      wyslij.disabled = false;
+      stan.textContent = ZLA_STANY[wynik];
+      if (wynik === "blad") return;
+      form.hidden = true; zdjecie = null;
+    });
+    odswiez();
+  }
+
+  function uruchom(rola) {
+    TESTER = rola === 'tester';
     var scena = window.BM_CZESLAW.scena({
       el: { postac: $('cz-postac'), przycisk: $('cz-mow'), stan: $('cz-stan'), pytanie: $('cz-pytanie'), odpowiedz: $('cz-odpowiedz'), znaczek: $('cz-znaczek'), kwestie: $('cz-kwestie'), pisz: $('cz-pisz'), pole: $('cz-pole') },
       kwestie: window.BM_CZESLAW_KWESTIE,
@@ -364,6 +416,7 @@
     document.addEventListener('keyup', function (ev) { if (ev.code === 'Space' && spacja) { spacja = false; scena.pusc(); } });
     $('cz-kwestie').hidden = !DIAG;
     pilnujNapisow();
+    zlaOdpowiedz();
     if (DIAG) pokazDiagnoze();
     document.body.classList.remove('cz-czeka');
   }
@@ -371,6 +424,7 @@
   /* Wejście tylko dla zalogowanego trenera: sesja + wiersz w coaches (blizna 612, poprawione w 612b).
      Wynik sprawdzenia to POWÓD, nie tak/nie, bo każda odmowa musi być rozróżnialna:
        trener      = scena;
+       tester      = scena bez głosu od dostawcy (konto z listy testerów, blizna 630);
        brak-sesji  = logowanie z powrotem na tę stronę (po drugiej próbie odczytu sesji, jak w trener.html);
        kod         = konto z TOTP na sesji bez kodu: logowanie od razu na kroku kodu, z powrotem tutaj;
        nie-trener  = komunikat na stronie (baza mówi, że to konto nie jest trenerem);
@@ -396,13 +450,18 @@
       var c = await sb.from('coaches').select('id').eq('id', id).maybeSingle();
       if (c.error) return potwierdzonyWczesniej(id) ? 'trener' : 'blad';
       try { if (c.data) localStorage.setItem(KLUCZ_TRENERA, id); else localStorage.removeItem(KLUCZ_TRENERA); } catch (e) {}
-      if (!c.data) return 'nie-trener';
+      if (!c.data) {
+        /* Tester (blizna 630): konto z listy w bazie, bez uprawnień trenera. Rolę podaje funkcja bazy; każdy błąd tego pytania to odmowa jak dotąd. */
+        var rola = null;
+        try { rola = await sb.rpc('czeslaw_moja_rola'); } catch (e) { rola = null; }
+        return rola && !rola.error && rola.data === 'tester' ? 'tester' : 'nie-trener';
+      }
       if (window.BM_MFA) { var m = await window.BM_MFA.czyWymagaKodu(sb); if (m && m.wymaga) return 'kod'; }
       return 'trener';
     } catch (e) { return id ? (potwierdzonyWczesniej(id) ? 'trener' : 'blad') : 'brak-sesji'; }
   }
   var KOMUNIKATY = {
-    'nie-trener': { tytul: 'To konto nie jest kontem trenera', tekst: 'Ta strona jest tylko dla trenera. Zaloguj się kontem trenera albo wróć do aplikacji.', inneKonto: true },
+    'nie-trener': { tytul: 'To konto nie ma dostępu do stanowiska', tekst: 'Ta strona jest dla trenera i dla zaproszonych testerów. Zaloguj się właściwym kontem albo wróć do aplikacji.', inneKonto: true },
     'blad': { tytul: 'Nie udało się sprawdzić konta', tekst: 'Jesteś zalogowany, ale nie dało się potwierdzić, że to konto trenera. Sprawdź połączenie z internetem i spróbuj jeszcze raz.', ponow: true }
   };
   function pokazKomunikat(powod) {
@@ -417,7 +476,7 @@
   }
   $('cz-komunikat-ponow').addEventListener('click', function () { window.location.reload(); });
   tylkoTrener().then(function (powod) {
-    if (powod === 'trener') uruchom();
+    if (powod === 'trener' || powod === 'tester') uruchom(powod);
     else if (powod === 'brak-sesji') window.location.replace(window.BM_POWROT.adresLogowania('czeslaw-demo'));
     else if (powod === 'kod') window.location.replace(window.BM_POWROT.adresLogowania('czeslaw-demo', true));
     else pokazKomunikat(powod);

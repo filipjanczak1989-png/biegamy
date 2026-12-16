@@ -80,7 +80,7 @@ test('(5) login.html: powrót w redirectUser po kroku kodu, przed rolą; tylko p
 test('(6) demo: każda odmowa ma swój powód; przekierowania tylko przez adresLogowania', () => {
   assert.match(DEMO, /<script src="sb\.js"><\/script>\n<script src="js\/mfa\.mjs"><\/script>\n<script src="js\/powrot-po-logowaniu\.js"><\/script>/);
   const i = DEMO.indexOf('tylkoTrener().then('), f = DEMO.slice(i, DEMO.indexOf('});', i));
-  assert.match(f, /if \(powod === 'trener'\) uruchom\(\);/);
+  assert.match(f, /if \(powod === 'trener' \|\| powod === 'tester'\) uruchom\(powod\);/);
   assert.match(f, /else if \(powod === 'brak-sesji'\) window\.location\.replace\(window\.BM_POWROT\.adresLogowania\('czeslaw-demo'\)\);/);
   assert.match(f, /else if \(powod === 'kod'\) window\.location\.replace\(window\.BM_POWROT\.adresLogowania\('czeslaw-demo', true\)\);/);
   assert.match(f, /else pokazKomunikat\(powod\);/);
@@ -146,7 +146,7 @@ test('(9) komunikat: tekst przez textContent, właściwe przyciski, link logowan
   const a = bramka({ sesje: [S], coaches: { data: null, error: null } }); await a.wynik;
   a.g.pokaz('nie-trener');
   assert.strictEqual(a.el['cz-komunikat'].hidden, false); assert.strictEqual(a.el['cz-komunikat'].atr['data-powod'], 'nie-trener');
-  assert.strictEqual(a.el['cz-komunikat-tytul'].textContent, 'To konto nie jest kontem trenera');
+  assert.strictEqual(a.el['cz-komunikat-tytul'].textContent, 'To konto nie ma dostępu do stanowiska');
   assert.strictEqual(a.el['cz-komunikat-inne'].hidden, false); assert.strictEqual(a.el['cz-komunikat-ponow'].hidden, true);
   assert.strictEqual(a.el['cz-komunikat-inne'].atr.href, 'login.html?powrot=czeslaw-demo');
   a.g.pokaz('blad');

@@ -83,8 +83,8 @@ test('(1) strona: tylko dla trenera, noindex, bez linku w menu i poza listą sw.
   assert.match(HTML, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(HTML, /sb\.auth\.getSession\(\)/);
   assert.match(HTML, /sb\.from\('coaches'\)\.select\('id'\)\.eq\('id', id\)\.maybeSingle\(\)/);
-  assert.match(HTML, /if \(powod === 'trener'\) uruchom\(\);/, 'scena tylko przy wyniku trener (odmowy rozróżnia blizna-612b)');
-  assert.strictEqual((HTML.match(/\buruchom\(\);/g) || []).length, 1, 'jedno wywołanie uruchom()');
+  assert.match(HTML, /if \(powod === 'trener' \|\| powod === 'tester'\) uruchom\(powod\);/, 'scena tylko przy wyniku trener albo tester (blizna 630; odmowy rozróżnia blizna-612b)');
+  assert.strictEqual((HTML.match(/\buruchom\(powod\);/g) || []).length, 1, 'jedno wywołanie uruchom()'); assert.ok(!/\buruchom\(\);/.test(HTML));
   assert.match(HTML, /<body class="cz-czeka">/, 'scena ukryta do potwierdzenia trenera');
   assert.match(CSS, /body\.cz-czeka \.cz-scena \{ visibility: hidden; \}/);
   assert.ok(HTML.indexOf("classList.remove('cz-czeka')") > HTML.indexOf('function uruchom()'), 'odsłonięcie tylko w uruchom()');

@@ -244,7 +244,7 @@ test('(14) funkcja: JWT wymagane, wymagajUsera, klucze tylko z sekretów, model 
   assert.strictEqual(logi.length, 7);
   for (const l of logi) assert.ok(!/\bpytanie\b|\bodpowiedz\b|\btekst\b|\bsystem\b|messages|cialo|wiersz\)|JSON\.stringify|\.message/.test(l), 'log bez treści rozmowy: ' + l);
   const tabele = (bezKomentarzy(INDEX).match(/\.from\("([a-z_]+)"\)/g) || []).sort();
-  assert.deepStrictEqual(tabele, ['.from("ai_usage_log")', '.from("ai_usage_log")', '.from("coaches")'], 'funkcja nie czyta żadnej tabeli zawodników');
+  assert.deepStrictEqual(tabele, ['.from("ai_usage_log")', '.from("ai_usage_log")', '.from("ai_usage_log")', '.from("coaches")', '.from("czeslaw_testerzy")'], 'funkcja nie czyta żadnej tabeli zawodników (od blizny 630: lista testerów i licznik testera)');
   assert.ok(!/console\.|Deno\.|fetch\(|createClient/.test(bezKomentarzy(MOZG)), 'moduł mózgu czysty: bez sieci, bazy i logów');
   assert.match(MOZG, /^import \{ wierszZuzycia \} from "\.\/zuzycie\.mjs";$/m);
   assert.match(MOZG, /^import \{ stoper \} from "\.\/czeslaw-czasy\.mjs";$/m, 'stoper etapów (blizna 625) to też czysty moduł');
@@ -259,7 +259,7 @@ test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z toke
   assert.match(f, /"Authorization": "Bearer " \+ token, "apikey": window\.SB_KEY/);
   assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function" \}\)/);
   assert.match(f, /if \(!token\) return \{ blad: "brak sesji \(zaloguj ponownie\)" \};/);
-  assert.match(f, /if \(d && d\.limit === true\) return \{ limit: true \};/);
+  assert.match(f, /if \(d && d\.limit === true\) return \{ limit: true, tester: d\.tester === true \};/);
   assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};\n/);
   assert.ok(!/"sesja"|tryb: "s/.test(DEMO), 'stanowisko testowe nie zna trybu sesja');
   assert.ok(!/innerHTML|insertAdjacentHTML/.test(DEMO));

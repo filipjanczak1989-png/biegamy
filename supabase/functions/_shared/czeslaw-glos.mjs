@@ -86,6 +86,15 @@ function przekazStrumien(strumien, poKoncu) {
     Zwraca { status, cialo } przy odmowie albo { status: 200, dzwiek, zrodlo: "plik" | "nowe" }: z pliku dzwiek to Uint8Array, nowe nagranie to strumień.
     deps.zegarMs() (blizna 625): gdy jest, wynik dostaje pole czasy z czasem etapów; syntezuj może oddać pierwszyMs (czas do odpowiedzi dostawcy).
     Rozgrzewka (blizna 625): { rozgrzewka: true } sprawdza sesję i konto, po czym kończy. Nie czyta nagrań i nie woła dostawcy. */
+/* Tester (blizna 630) NIGDY nie dostaje głosu od dostawcy ani nagrań z kubełka: odmowa zapada tutaj, po stronie serwera, przed jakimkolwiek odczytem.
+   Strona czyta mu odpowiedzi głosem zapasowym urządzenia. Stałe słowo odmowy odróżnia testera od obcego konta. */
+const TESTER_BEZ_GLOSU = "tester-bez-glosu";
+async function rolaGlosu(d, id) {
+  if ((await d.czyTrener(id)) === true) return "trener";
+  if (typeof d.czyTester === "function" && (await d.czyTester(id)) === true) return "tester";
+  return "";
+}
+
 async function obsluz(cialo, deps) {
   const d = deps || {};
   const st = stoper(d.zegarMs);
@@ -100,19 +109,19 @@ async function obsluzTekst(cialo, d, st) {
   if (!user || typeof user.id !== "string" || !user.id) return J(401, { blad: "brak-sesji" });
 
   if (cialo && typeof cialo === "object" && !Array.isArray(cialo) && cialo.rozgrzewka === true) {
-    let rozgrzany = false;
-    try { rozgrzany = (await d.czyTrener(user.id)) === true; } catch (_) { return J(503, { blad: "baza" }); }
+    let rozgrzany = "";
+    try { rozgrzany = await rolaGlosu(d, user.id); } catch (_) { return J(503, { blad: "baza" }); }
     st.etap("baza");
-    return rozgrzany ? J(200, { rozgrzewka: true }) : J(403, { blad: "nie-trener" });
+    return rozgrzany === "trener" ? J(200, { rozgrzewka: true }) : J(403, { blad: rozgrzany === "tester" ? TESTER_BEZ_GLOSU : "nie-trener" });
   }
 
   const tekst = czyscTekst(cialo && typeof cialo === "object" ? cialo.tekst : null);
   if (!tekst) return J(400, { blad: "zly-tekst" });
 
-  let trener = false;
-  try { trener = (await d.czyTrener(user.id)) === true; } catch (_) { return J(503, { blad: "baza" }); }
+  let rola = "";
+  try { rola = await rolaGlosu(d, user.id); } catch (_) { return J(503, { blad: "baza" }); }
   st.etap("baza");
-  if (!trener) return J(403, { blad: "nie-trener" });
+  if (rola !== "trener") return J(403, { blad: rola === "tester" ? TESTER_BEZ_GLOSU : "nie-trener" });
 
   const ust = czytajUstawienie(d.ustawienie);
   if (!ust.ok) return J(503, { blad: "ustawienie", wylacz: true });
@@ -151,4 +160,4 @@ async function obsluzTekst(cialo, d, st) {
   return { status: 200, dzwiek: przekazStrumien(s.strumien, poKoncu), zrodlo: "nowe", znaki: tekst.length };
 }
 
-export { USTAWIENIE_DOMYSLNE, DOSTAWCY, PRZERWA_PO_LIMICIE_MIN, TEKST_MAX, KUBELEK, NAGRANIE_MAX, przekazStrumien, czytajUstawienie, czyscTekst, listaGotowych, sciezkaNagrania, obsluz };
+export { TESTER_BEZ_GLOSU, USTAWIENIE_DOMYSLNE, DOSTAWCY, PRZERWA_PO_LIMICIE_MIN, TEKST_MAX, KUBELEK, NAGRANIE_MAX, przekazStrumien, czytajUstawienie, czyscTekst, listaGotowych, sciezkaNagrania, obsluz };

@@ -66,3 +66,18 @@ body.cz-czeka .cz-scena { visibility: hidden; }
 @keyframes cz-mrugniecie { 0%, 94%, 100% { transform: scaleY(0); } 96%, 98% { transform: scaleY(1); } }
 @keyframes cz-oddech { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
 @media (prefers-reduced-motion: reduce) { .cz-postac .cz-powieka, .cz-postac .cz-tulow { animation: none; } .cz-postac .cz-glowa { transition: none; } }
+
+/* „Zła odpowiedź” (blizna 630): jeden wiersz stałej wysokości między napisami a przyciskiem mikrofonu, więc nie zabiera miejsca odpowiedzi.
+   Po kliknięciu pole uwagi zajmuje miejsce informacji; wynik zapisu też. Zapis dopiero po „Wyślij”. */
+.cz-zla { flex: none; display: flex; align-items: center; gap: 14px; height: 56px; overflow: hidden; font-size: 20px; line-height: 26px; color: var(--st-tekst2); }
+.cz-zla[hidden], .cz-zla-form[hidden] { display: none; }
+/* Rząd kwestii (klawisz H, ?diag=1) razem z paskiem zgłoszenia: pole napisów oddaje wysokość paska, żeby całość mieściła się w oknie. */
+.cz-prawa:has(.cz-kwestie:not([hidden])):has(.cz-zla:not([hidden])) .cz-napisy { height: 224px; }
+.cz-zla-przycisk, .cz-zla-wyslij { flex: none; font: 600 22px/1 var(--st-font-tekst, 'DM Sans', sans-serif); min-height: 56px; padding: 0 22px; border-radius: 18px; border: 1px solid var(--st-linia2, var(--st-linia)); background: var(--st-karta); color: var(--st-tekst); cursor: pointer; }
+.cz-zla-przycisk:disabled, .cz-zla-wyslij:disabled { opacity: .5; cursor: default; }
+.cz-zla-form { display: flex; gap: 10px; align-items: center; flex: 1 1 auto; min-width: 0; }
+.cz-zla-uwaga { flex: 1 1 auto; min-width: 0; min-height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 18px; border: 1px solid var(--st-linia2, var(--st-linia)); background: var(--st-karta2, var(--st-karta)); color: var(--st-tekst); font: 400 22px/1 var(--st-font-tekst, 'DM Sans', sans-serif); }
+.cz-zla-info { flex: 1 1 auto; min-width: 0; max-height: 52px; overflow: hidden; }
+.cz-zla-stan { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--st-tekst); }
+.cz-zla-stan:empty { display: none; }
+.cz-zla:has(.cz-zla-form:not([hidden])) .cz-zla-info, .cz-zla:has(.cz-zla-stan:not(:empty)) .cz-zla-info { display: none; }

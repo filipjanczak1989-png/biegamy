@@ -308,7 +308,7 @@ test('(12) strona: rozgrzewka przy otwarciu i z przycisku, nie częściej niż c
   assert.match(HTML, /var ROZGRZEWKA_CO_MS = 30000, rozgrzewkaOd = 0, rozgrzewka = null, mozgFunkcja = null;/);
   assert.match(f, /if \(!navigator\.onLine \|\| \(rozgrzewkaOd && start - rozgrzewkaOd < ROZGRZEWKA_CO_MS\)\) return;\n    rozgrzewkaOd = start;/, 'próg sprawdzany i ustawiany przed pierwszym await');
   assert.match(f, /if \(!token\) return;/);
-  assert.match(f, /\["czeslaw", "czeslaw-glos"\]\.map\(function \(funkcja\) \{/);
+  assert.match(f, /\(TESTER \? \["czeslaw"\] : \["czeslaw", "czeslaw-glos"\]\)\.map\(function \(funkcja\) \{/);
   assert.match(f, /return fetch\(window\.SB_FN_URL \+ "\/" \+ funkcja, \{/);
   assert.match(f, /body: JSON\.stringify\(\{ rozgrzewka: true \}\)/);
   assert.strictEqual((f.match(/JSON\.stringify\(/g) || []).length, 1, 'rozgrzewka nie wysyła niczego poza swoim znacznikiem');
@@ -324,6 +324,6 @@ test('(12) strona: rozgrzewka przy otwarciu i z przycisku, nie częściej niż c
   assert.match(gz, /a\.onplaying = function \(\) \{ if \(moj === glosNr\) znacz\("dzwiek"\); \};\n      glosOdtwarzacz = a;\n      await a\.play\(\);/, 'pierwszy dźwięk to zdarzenie odtwarzania ustawione przed startem, nie początek pobierania');
   assert.strictEqual((gz.match(/znacz\("dzwiek"\)/g) || []).length, 2, 'dwie drogi odtwarzania (strumień od 625b i pobranie całości), każda znaczy dźwięk raz');
   assert.match(HTML, /try \{ mozgFunkcja = \{ czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\); \} catch \(e\) \{ mozgFunkcja = null; \}/);
-  assert.match(HTML, /        rozgrzewka: rozgrzewka,\n        mozgFunkcja: mozgFunkcja\n/);
+  assert.match(HTML, /        rozgrzewka: rozgrzewka,\n        mozgFunkcja: mozgFunkcja,\n        tester: TESTER\n/);
   assert.match(MJS, /o\.glosZdalny\(doGlosu\(t\), skoncz, \{ mozg: mozg \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);
 });

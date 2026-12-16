@@ -17,6 +17,8 @@ import { wierszZuzycia } from "./zuzycie.mjs";
 import { stoper } from "./czeslaw-czasy.mjs";
 
 const LIMIT_DZIENNY = 300;
+/* Tester (blizna 630): konto z listy w bazie, bez uprawnień trenera. Własny limit pytań na konto na dobę, liczony osobno od limitu stanowiska. */
+const LIMIT_TESTERA = 40;
 const PYTANIE_MAX = 500;
 const HISTORIA_MAX = 6;
 const ODPOWIEDZ_MAX = 600;
@@ -232,6 +234,14 @@ function powodModelu(m) {
           zapiszZuzycie(wiersz) → void; teraz() → Date; postac, wiedza; sesjaWlaczona (tylko testy: domyślnie SESJA_WLACZONA);
           zegarMs() → liczba milisekund (blizna 625): gdy jest, wynik dostaje pole czasy z czasem etapów.
     Rozgrzewka (blizna 625): { rozgrzewka: true } sprawdza sesję i konto, po czym kończy. Nie czyta limitu, nie woła modelu, nic nie zapisuje. */
+/** Rola konta na stanowisku (blizna 630): "trener", "tester" albo "". Tester to konto z listy w bazie; trenera sprawdza się pierwszego.
+    Bez funkcji czyTester (starszy wołający) testerów nie ma. Błąd odczytu rzuca wyjątek: wołający odpowiada wtedy 503. */
+async function rolaKonta(d, id) {
+  if ((await d.czyTrener(id)) === true) return "trener";
+  if (typeof d.czyTester === "function" && (await d.czyTester(id)) === true) return "tester";
+  return "";
+}
+
 async function obsluz(cialo, deps) {
   const d = deps || {};
   const st = stoper(d.zegarMs);
@@ -247,16 +257,16 @@ async function obsluzPytanie(cialo, d, st) {
   if (!user || typeof user.id !== "string" || !user.id) return J(401, { blad: "brak-sesji" });
 
   if (cialo && typeof cialo === "object" && !Array.isArray(cialo) && cialo.rozgrzewka === true) {
-    let rozgrzany = false;
-    try { rozgrzany = (await d.czyTrener(user.id)) === true; } catch (_) { return J(503, { blad: "baza" }); }
+    let rozgrzany = "";
+    try { rozgrzany = await rolaKonta(d, user.id); } catch (_) { return J(503, { blad: "baza" }); }
     st.etap("baza");
-    return rozgrzany ? J(200, { rozgrzewka: true }) : J(403, { blad: "nie-trener" });
+    return rozgrzany ? J(200, { rozgrzewka: true, ...(rozgrzany === "tester" ? { tester: true } : {}) }) : J(403, { blad: "nie-trener" });
   }
 
   const we = czyscWejscie(cialo);
   if (!we.ok) return J(400, { blad: we.blad });
 
-  let sesja = null;
+  let sesja = null, tester = false;
   if (we.tryb === "sesja") {
     const wlaczona = d.sesjaWlaczona === undefined ? SESJA_WLACZONA : d.sesjaWlaczona === true;
     if (!wlaczona) return J(403, { blad: "tryb-wylaczony" });
@@ -266,16 +276,19 @@ async function obsluzPytanie(cialo, d, st) {
     try { sesja = czyscSesje(await d.widokKiosku()); } catch (_) { return J(503, { blad: "baza" }); }
     if (!sesja) return J(409, { blad: "nikt-nie-wszedl" });
   } else {
-    let trener = false;
-    try { trener = (await d.czyTrener(user.id)) === true; } catch (_) { return J(503, { blad: "baza" }); }
+    let rola = "";
+    try { rola = await rolaKonta(d, user.id); } catch (_) { return J(503, { blad: "baza" }); }
     st.etap("baza");
-    if (!trener) return J(403, { blad: "nie-trener" });
+    if (!rola) return J(403, { blad: "nie-trener" });
+    tester = rola === "tester";
   }
 
   let odczyt = null;
-  try { odczyt = await d.policzDzis(poczatekDniaWarszawa(d.teraz ? d.teraz() : new Date())); } catch (_) { odczyt = { error: true }; }
+  /* Tester ma własny licznik (jego pytania nie zjadają limitu stanowiska); bez funkcji licznika tester nie dostaje odpowiedzi. */
+  const odDnia = poczatekDniaWarszawa(d.teraz ? d.teraz() : new Date());
+  try { odczyt = tester ? (typeof d.policzDzisTestera === "function" ? await d.policzDzisTestera(odDnia, user.id) : { error: true }) : await d.policzDzis(odDnia); } catch (_) { odczyt = { error: true }; }
   st.etap("limit");
-  if (decyzjaLimitu(odczyt, LIMIT_DZIENNY) !== "ok") return J(200, { limit: true });
+  if (decyzjaLimitu(odczyt, tester ? LIMIT_TESTERA : LIMIT_DZIENNY) !== "ok") return J(200, { limit: true, ...(tester ? { tester: true } : {}) });
 
   /* Pierwsze zdanie przed końcem modelu (blizna 625c): tylko na stanowisku (bez danych osób) i tylko gdy wołający poda, dokąd je oddać. */
   let wczesne = "", probowane = false;
@@ -294,7 +307,7 @@ async function obsluzPytanie(cialo, d, st) {
   if (m && typeof m.pierwszyMs === "number") st.ustaw("token", m.pierwszyMs);
   st.etap("model");
   if (m && m.usage) {
-    const wiersz = wierszZuzycia({ userId: user.id, mode: "czeslaw", model: m.model, usage: m.usage });
+    const wiersz = tester ? wierszZuzycia({ userId: user.id, mode: "czeslaw_tester", model: m.model, usage: m.usage }) : wierszZuzycia({ userId: user.id, mode: "czeslaw", model: m.model, usage: m.usage });
     if (wiersz) { try { await d.zapiszZuzycie(wiersz); } catch (_) { /* błąd zapisu loguje index.ts; rozmowa idzie dalej */ } }
   }
   st.etap("zapis");
@@ -310,8 +323,8 @@ async function obsluzPytanie(cialo, d, st) {
   if (!odpowiedz) return J(502, { blad: "model", ...powodModelu(m) });
   /* Znacznik głosu ustawia kod, nie model: gdy do kontekstu weszły dane osoby, odpowiedź zostaje tylko na ekranie (blizna 616). */
   const pamiec = stanPamieci(m && m.usage);
-  return J(200, { ok: true, odpowiedz, glos: sesja === null, ...(wczesne ? { pierwsze: wczesne } : {}), ...(pamiec ? { pamiec } : {}) });
+  return J(200, { ok: true, odpowiedz, glos: sesja === null, ...(wczesne ? { pierwsze: wczesne } : {}), ...(pamiec ? { pamiec } : {}), ...(tester ? { tester: true } : {}) });
 }
 
-export { LIMIT_DZIENNY, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, POWODY_MODELU, powodModelu, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
+export { LIMIT_DZIENNY, LIMIT_TESTERA, rolaKonta, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, POWODY_MODELU, powodModelu, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
   czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, pierwszeZdanie, PIERWSZE_MIN, PIERWSZE_MAX, blokiSystemu, stanPamieci, obsluz };

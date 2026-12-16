@@ -169,7 +169,7 @@ test('(9) funkcja: JWT wymagane, sesja i trener sprawdzani, klucze tylko z sekre
   assert.ok(!/\.forEach\(|\.map\(|for \(|while \(/.test(kod), 'funkcja nie ma pętli');
   assert.match(kod, /"x-czeslaw-glos": wynik\.zrodlo, "x-czeslaw-znaki": String\(wynik\.znaki\)/); assert.match(kod, /"Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy"/);
   assert.match(kod, /storage\.from\(KUBELEK\)/); assert.strictEqual(G.KUBELEK, 'czeslaw-glos');
-  assert.ok(!/\.from\("(?!coaches")[a-z_]+"\)/.test(kod), 'z tabel czyta tylko coaches');
+  assert.ok(!/\.from\("(?!coaches"|czeslaw_testerzy")[a-z_]+"\)/.test(kod), 'z tabel czyta tylko coaches i listę testerów (blizna 630)');
   assert.match(kod, /if \(surowe\.length > CIALO_MAX\) return json\(413/);
   const logi = kod.match(/console\.(log|error|warn)\([^;]*;/g) || [];
   assert.ok(logi.length >= 4);

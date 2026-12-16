@@ -27,6 +27,8 @@ const RAPORT = czytaj('supabase/functions/generate-athlete-report/index.ts');
 const PLAN = czytaj('supabase/functions/generate-training-plan/index.ts');
 const STARE = ['vision', 'text', 'recipe'];
 const WSZYSTKIE = ['vision', 'text', 'recipe', 'plan', 'coach_brief', 'report', 'czeslaw'];
+/* Od blizny 630 doszedł tryb testera Czesława (migracja 20261279, pilnuje test blizna-630); migracja 20261277 zostaje ze swoją listą. */
+const PO_630 = WSZYSTKIE.concat(['czeslaw_tester']);
 
 let Z, ZP;
 test.before(async () => {
@@ -46,7 +48,7 @@ const bezKomentarzy = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filt
 const trybyZTablicy = (tekst) => (tekst.match(/'([a-z_]+)'(?:::text)?/g) || []).map((x) => x.replace(/'|::text/g, ''));
 
 test('(1) lista trybów: kod, ograniczenie w migracji, sprawdzenie w migracji i test SQL mówią to samo', () => {
-  assert.deepStrictEqual(Array.from(Z.TRYBY), WSZYSTKIE);
+  assert.deepStrictEqual(Array.from(Z.TRYBY), PO_630);
   const check = /add constraint ai_usage_log_mode_check\s+check \(mode = any \(array\[([^\]]+)\]\)\);/.exec(MIG);
   assert.ok(check, 'ograniczenie trybów w migracji');
   assert.deepStrictEqual(trybyZTablicy(check[1]), WSZYSTKIE);
@@ -72,7 +74,7 @@ test('(2) każdy tryb zapisywany w kodzie funkcji należy do listy (nowy tryb be
   }
   assert.deepStrictEqual(zrodla.sort(), ['_shared/czeslaw-mozg.mjs', '_shared/zuzycie-planu.mjs', '_shared/zuzycie.mjs', 'czeslaw/index.ts', 'food-recognize/index.ts', 'generate-athlete-report/index.ts',
     'generate-coach-brief/index.ts', 'generate-recipe/index.ts', 'generate-training-plan/index.ts'], 'nowe miejsce zapisu kosztu trzeba dopisać do tego testu i do listy wdrożeń');
-  for (const t of znalezione) assert.ok(WSZYSTKIE.includes(t), 'tryb „' + t + '” zapisywany w kodzie nie jest w ograniczeniu bazy');
+  for (const t of znalezione) assert.ok(PO_630.includes(t), 'tryb „' + t + '” zapisywany w kodzie nie jest w ograniczeniu bazy');
   for (const t of ['recipe', 'coach_brief', 'report', 'plan', 'czeslaw']) assert.ok(znalezione.has(t), 'tryb ' + t + ' jest zapisywany');
   assert.match(JEDZENIE, /if \(mode !== "vision" && mode !== "text"\) \{/, 'food-recognize przyjmuje tylko vision i text, zanim zapisze tryb ze zmiennej');
   assert.strictEqual(ZP.wierszZuzyciaPlanu({ userId: 'u', model: 'm', rodzaj: 'weekly', usage: { input_tokens: 1, output_tokens: 1 } }).mode, 'plan');

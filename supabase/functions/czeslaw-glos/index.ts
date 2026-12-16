@@ -60,6 +60,11 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return !!data;
       },
+      czyTester: async (id: string) => {
+        const { data, error } = await admin.from("czeslaw_testerzy").select("user_id").eq("user_id", id).maybeSingle();
+        if (error) throw error;
+        return !!data;
+      },
       czytajNagranie: async (sciezka: string) => {
         const { data, error } = await admin.storage.from(KUBELEK).download(sciezka);
         if (error || !data) return null;

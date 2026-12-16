@@ -131,6 +131,14 @@
     return w;
   }
   /** Wiersze do trybu ?diag=1: co ta przeglądarka umie. */
+  /* Zgłoszenie „Zła odpowiedź” (blizna 630): skąd wzięła się ostatnia odpowiedź. "mozg" = model, "gotowe" = gotowe wejście (z dopasowania albo z przycisku),
+     "awaryjny" = tekst zastępczy (awaria, limit, brak sieci, niedosłyszane). "" = nie ma czego zgłaszać albo odpowiedź była tylko na ekran (dane osoby). */
+  function zrodloOdpowiedzi(ost) {
+    if (!ost || typeof ost !== "object" || ost.bezGlosu === true) return "";
+    if (ost.mozg === true) return "mozg";
+    return typeof ost.wejscie === "string" && ost.wejscie ? "gotowe" : "awaryjny";
+  }
+
   function diagnoza(srodowisko) {
     var s = srodowisko || {}, glosy = s.glosy || [], pl = glosy.filter(function (v) { return /^pl([-_]|$)/i.test(String(v.lang || "")); });
     var w = [];
@@ -163,6 +171,8 @@
       (gf.sposob ? "; odtwarzanie " + gf.sposob : "") + (gf.urwany ? "; strumień urwany: " + gf.urwany : ""));
     if (gf && opisCzasow(gf.czasy)) w.push("Funkcja głosu w środku: " + opisCzasow(gf.czasy));
     if (rg && rg.mozg && rg.glos) w.push("Rozgrzewka funkcji: mózg " + Number(rg.mozg.ms) + " ms (kod " + Number(rg.mozg.kod) + "), głos " + Number(rg.glos.ms) + " ms (kod " + Number(rg.glos.kod) + ")");
+    if (s.tester === true && rg && rg.mozg && !rg.glos) w.push("Rozgrzewka funkcji: mózg " + Number(rg.mozg.ms) + " ms (kod " + Number(rg.mozg.kod) + ")");
+    if (s.tester === true) w.push("Głos: głos zapasowy (tester)");
     if (gz) w.push("Ostatnie przejście na głos zapasowy: " + gz.powod + " po " + gz.ms + " ms");
     if (s.znakiDzis !== undefined) w.push("Znaki wysłane dziś do dostawcy głosu (z tego urządzenia): " + s.znakiDzis);
     return w;
@@ -304,9 +314,12 @@
       if (rodzaj === "limit" && K.LIMIT_ROZMOW) return String(K.LIMIT_ROZMOW);
       return wariant("bez", K.BEZ_ODPOWIEDZI, K.BEZ_ODPOWIEDZI_WARIANTY);
     }
-    function zPlanuB(tekst, powod, rodzaj) {
+    /* bezWejsc (blizna 630): po limicie testera Czesław mówi uczciwie o limicie i nie podstawia gotowego wejścia w miejsce odpowiedzi.
+       Wyjątek: ból. Zgłoszenie bólu dostaje gotową kwestię o bólu w każdym stanie, także po limicie. */
+    function zPlanuB(tekst, powod, rodzaj, bezWejsc) {
       znaczek(powod);
       var k = dopasujKwestie(tekst, lista, true);
+      if (bezWejsc && k && k.id !== "bol") k = null;
       zapamietaj({ pytanie: String(tekst || ""), wejscie: k ? k.id : "", mozg: false });
       osDroga(k ? "wejscie" : "zastepczy");
       mow(k ? tekstKwestii(k) : zastepczy(rodzaj));
@@ -319,9 +332,9 @@
       if (!o.online()) { zPlanuB(p, "brak internetu", "siec"); return Promise.resolve(); }
       ustawStan("mysle");
       var moje = ++s.mowa, zaPozno = false, t0 = czas(), os = s.os, wczesne = null;
-      function awaria(powod, szczegol, rodzaj) {
+      function awaria(powod, szczegol, rodzaj, bezWejsc) {
         zapamietaj({ bladMozgu: { powod: String(szczegol || powod).slice(0, 120), ms: Math.max(0, czas() - t0) } });
-        zPlanuB(p, powod, rodzaj);
+        zPlanuB(p, powod, rodzaj, bezWejsc);
       }
       var limit = new Promise(function (ok) { zegar.setTimeout(function () { zaPozno = true; ok({ czas: true }); }, CZEKAJ_NA_MOZG_MS); });
       function przyjmij(caly) {
@@ -359,7 +372,7 @@
           zapamietaj({ pytanie: p, wejscie: "", mozg: true, bladMozgu: null, wczesneZdanie: false, calaPoMs: null });
           przyjmij(r.odpowiedz);
           mow(r.odpowiedz, { bezGlosu: r.glos === false, mozg: true });
-        } else if (r && r.limit) awaria("limit dzienny rozmów", "", "limit");
+        } else if (r && r.limit) awaria(r.tester === true ? "limit dzienny testera" : "limit dzienny rozmów", "", "limit", r.tester === true);
         else if (zaPozno) awaria("brak odpowiedzi w 6 sekund", "", "awaria");
         else awaria("błąd połączenia", r && typeof r.blad === "string" && r.blad ? r.blad : "odpowiedź bez treści", "awaria");
       }, function () { if (moje !== s.mowa) return; if (wczesne) dokonczWczesne(null); else awaria("błąd połączenia", "wyjątek po stronie strony", "awaria"); });
@@ -421,6 +434,7 @@
       if (s.rec) { var r = s.rec; s.rec = null; try { r.abort(); } catch (e) {} }
       if (el.pytanie) el.pytanie.textContent = "";
       s.os = null;
+      zapamietaj({ pytanie: "", wejscie: k.id, mozg: false, bladMozgu: null });
       mow(tekstKwestii(k));
     }
 
@@ -454,6 +468,6 @@
     return { start: start, nacisnij: nacisnij, pusc: pusc, kwestia: kwestia, odpowiedz: odpowiedz, mow: mow, stan: function () { return s.stan; }, historia: function () { return s.historia.slice(); }, ostatnio: function () { return s.ostatnio; }, lista: lista };
   }
 
-  g.BM_CZESLAW = { doGlosu: doGlosu, normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,
+  g.BM_CZESLAW = { zrodloOdpowiedzi: zrodloOdpowiedzi, doGlosu: doGlosu, normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,
     ksztaltUst: ksztaltUst, diagnoza: diagnoza, losujBezPowtorki: losujBezPowtorki, wersje: wersje, bezPrzedrostkow: bezPrzedrostkow, opisGlosu: opisGlosu, mediana: mediana, czytajCzasy: czytajCzasy, scena: scena, OS_MAX: OS_MAX, CZEKAJ_NA_MOZG_MS: CZEKAJ_NA_MOZG_MS, HISTORIA_MAX: HISTORIA_MAX, PYTANIE_MAX: PYTANIE_MAX, USTA_KSZTALTOW: USTA_KSZTALTOW };
 })(globalThis);
