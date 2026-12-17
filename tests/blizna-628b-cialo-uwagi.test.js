@@ -68,7 +68,7 @@ test('(3) podpis Box: równe fazy jednym zdaniem; nierówne z nazwami; nazwy faz
 });
 
 test('(4) przycisk obwodu: „40 s / 20 s”, nie „40/20s”', () => {
-  assert.strictEqual(JS.split("return 'Uruchom obwód · ' + CIRCUIT_CFG.work + ' s / ' + CIRCUIT_CFG.rest + ' s · ' + CIRCUIT_CFG.rounds").length - 1, 1, 'zapis „40 s / 20 s” (od blizny 631 czasy z ustawień obwodu)');
+  assert.strictEqual(JS.split("return 'Uruchom obwód\\u00a0· ' + CIRCUIT_CFG.work + '\\u00a0s\\u00a0/\\u00a0' + CIRCUIT_CFG.rest + '\\u00a0s\\u00a0· ' + CIRCUIT_CFG.rounds").length - 1, 1, 'zapis „40 s / 20 s” (od blizny 631 czasy z ustawień obwodu, od blizny 632 z twardymi spacjami)');
   assert.match(JS, /const CIRCUIT_CFG = \{ work: 40, rest: 20, rounds: 2, prep: 10 \};/);
   assert.ok(!JS.includes('40/20'));
 });
@@ -129,8 +129,10 @@ test('(7) zdjęcie, które się nie wczytało: zaślepka z ikoną w tym samym ro
   c.F(img);
   assert.ok(nowy && nowy.s === img, 'zaślepka wchodzi w miejsce zdjęcia');
   assert.strictEqual(nowy.n.tag, 'div'); assert.strictEqual(nowy.n.className, 'cw-brak-zdjecia');
-  assert.match(nowy.n.style.cssText, /width:64px;height:64px;border-radius:10px;flex-shrink:0;/);
-  assert.strictEqual(nowy.n.innerHTML, '<span class="ik ik-aparat" aria-hidden="true"></span>');
+  /* blizna-632: rozmiar i kolory zaślepki z arkusza sekcji (<style id="cialo-c">), ikona hantli zamiast aparatu */
+  assert.deepStrictEqual(Object.keys(nowy.n.style), []);
+  assert.match(HTML, /#section-cwiczenia \.cw-brak-zdjecia\{[^}]*width:64px;height:64px;/);
+  assert.strictEqual(nowy.n.innerHTML, '<span class="ik ik-hantla" aria-hidden="true"></span>');
   c.F({ parentNode: null }); c.F(null);
-  assert.match(czytaj('css', 'styl-biegamy.css'), /^\.ik-aparat \{/m);
+  assert.match(czytaj('css', 'styl-biegamy.css'), /^\.ik-hantla \{/m);
 });

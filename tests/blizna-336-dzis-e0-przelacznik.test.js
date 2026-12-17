@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = 'abdab7ffa7cdbb3688d063e199e354f3c1bab5e4ab6cbfbfe56c258cc55fab60';   // 17.12 (blizna-631): partie mięśni zamiast dawki (KAŻDA NOGA / KAŻDA STRONA), czas obwodu w „S”, przycisk obwodu z ustawień, przerwa szara, duży napis zmiany strony w połowie pracy
+const PRZED_E0 = 'dd3bb50cab14fee7f84c00a350f14a2d54d80726badf4ab4318a272555457dc3';   // 17.12 (blizna-632): lista Ciała na klockach wzornika (zakładki, karty, przyciski 44 px, pismo od 12 px, „i” obok karty, zaślepka z hantlą, twarde spacje w napisie obwodu)
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

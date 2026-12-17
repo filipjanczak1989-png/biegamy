@@ -75,7 +75,7 @@ test('(1) dane: partie mięśni i strony zamiast dawki; serii, powtórzeń i sek
 
 test('(1) karta ćwiczenia: partie, a przy ćwiczeniu na jedną stronę „KAŻDA NOGA” / „KAŻDA STRONA”', () => {
   const { S } = swiat();
-  const linia = (k) => S.renderExerciseCard(S.EXERCISES[k], true).match(/color:var\(--accent\);">([^<]*)<\/div>/)[1];
+  const linia = (k) => S.renderExerciseCard(S.EXERCISES[k], true).match(/<div class="cw-linia">([^<]*)<\/div>/)[1];
   assert.strictEqual(linia('plank'), 'CORE');
   assert.strictEqual(linia('plankBok'), 'CORE · SKOŚNE · KAŻDA STRONA');
   assert.strictEqual(linia('jaskolka'), 'STABILIZACJA · RÓWNOWAGA · KAŻDA NOGA');
@@ -89,7 +89,9 @@ test('(1) karta ćwiczenia: partie, a przy ćwiczeniu na jedną stronę „KAŻD
 });
 
 test('(5) przycisk obwodu: czasy i rundy z zapisanych ustawień, odmiana rund, złe wartości = domyślne', () => {
-  const przycisk = (ls) => { const w = swiat(ls); w.S.openProgram('core'); return (w.E('wzm-detail').innerHTML.match(/<span id="wzm-obwod-opis">([^<]*)<\/span><\/button>/) || [])[1]; };
+  /* od blizny 632 napis ma twarde spacje (pilnuje ich tests/blizna-632); tu liczy się treść */
+  const zwykle = (s) => (typeof s === 'string' ? s.replace(/\u00a0/g, ' ') : s);
+  const przycisk = (ls) => { const w = swiat(ls); w.S.openProgram('core'); return zwykle((w.E('wzm-detail').innerHTML.match(/<span id="wzm-obwod-opis">([^<]*)<\/span><\/button>/) || [])[1]); };
   assert.strictEqual(przycisk(), 'Uruchom obwód · 40 s / 20 s · 2 rundy');
   assert.strictEqual(przycisk({ bm_circuit_cfg: { work: 30, rest: 15, rounds: 3 } }), 'Uruchom obwód · 30 s / 15 s · 3 rundy');
   assert.strictEqual(przycisk({ bm_circuit_cfg: { work: 60, rest: 40, rounds: 1 } }), 'Uruchom obwód · 60 s / 40 s · 1 runda');
@@ -108,12 +110,12 @@ test('(5) przycisk obwodu: czasy i rundy z zapisanych ustawień, odmiana rund, z
   w.S.openProgram('core'); w.S.CIRCUIT.open('core');
   w.E('cc-work').value = '50'; w.E('cc-rest').value = '25'; w.E('cc-rounds').value = '4';
   w.S.CIRCUIT._cfgInput();
-  assert.strictEqual(w.E('wzm-obwod-opis').textContent, 'Uruchom obwód · 50 s / 25 s · 4 rundy');
+  assert.strictEqual(zwykle(w.E('wzm-obwod-opis').textContent), 'Uruchom obwód · 50 s / 25 s · 4 rundy');
   assert.strictEqual(w.E('cc-summary-lbl').textContent, '50 s · 25 s · 4 rundy');
   assert.deepStrictEqual(JSON.parse(w.schowek.get('bm_circuit_cfg')), { work: 50, rest: 25, rounds: 4 });
   for (const [rundy, slowo] of [['1', 'runda'], ['5', 'rund']]) {
     w.E('cc-rounds').value = rundy; w.S.CIRCUIT._cfgInput();
-    assert.strictEqual(w.E('wzm-obwod-opis').textContent, 'Uruchom obwód · 50 s / 25 s · ' + rundy + ' ' + slowo);
+    assert.strictEqual(zwykle(w.E('wzm-obwod-opis').textContent), 'Uruchom obwód · 50 s / 25 s · ' + rundy + ' ' + slowo);
     assert.strictEqual(w.E('cc-summary-lbl').textContent, '50 s · 25 s · ' + rundy + ' ' + slowo);
   }
   assert.ok(!/40 s \/ 20 s|40\/20/.test(KOD), 'czasów obwodu nie ma na sztywno w napisie');

@@ -38,15 +38,16 @@ test('601b (1) ani jednego emoji w interfejsie: zostają tylko opisane wyjątki 
   assert.ok(wyj.length >= 8 && wyj.length <= 20, 'wyjątki treści: ' + wyj.length);
 });
 
-test('601b (2) każda użyta ikona .ik-x jest w css/styl-biegamy.css albo css/trener.css; trener.css ma 33 ikony bez kolorów na sztywno', () => {
+test('601b (2) każda użyta ikona .ik-x jest w css/styl-biegamy.css albo css/trener.css; trener.css ma 32 ikony bez kolorów na sztywno (blizna-632: .ik-hantla przeszła do wspólnego arkusza)', () => {
   const uzyte = [...new Set((TRENER.match(/class="ik ik-([a-z-]+)"/g) || []).map((x) => x.replace(/class="ik ik-|"/g, '')))];
   assert.ok(uzyte.length >= 40, 'użytych ikon: ' + uzyte.length);
   const def = (s) => new Set([...s.matchAll(/^\.ik-([a-z-]+) \{ --ik/gm)].map((m) => m[1]));
   const ok = new Set([...def(SHARED), ...def(TCSS)]);
   assert.deepEqual(uzyte.filter((u) => !ok.has(u)), []);
-  assert.equal(def(TCSS).size, 33);
+  assert.equal(def(TCSS).size, 32);
   assert.doesNotMatch(TCSS, /#[0-9a-fA-F]{3,6}\b|DM Mono/);
-  assert.ok((TCSS.match(/stroke-width='1\.75'/g) || []).length === 33, 'ten sam styl linii co w zestawie');
+  assert.ok((TCSS.match(/stroke-width='1\.75'/g) || []).length === 32, 'ten sam styl linii co w zestawie');
+  for (const n of def(TCSS)) assert.ok(!def(SHARED).has(n), n + ': jedna ikona w jednym arkuszu');
 });
 
 test('601b (3) arkusz podpięty w trener.html i w precache sw.js', () => {
