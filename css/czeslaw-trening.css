@@ -1,0 +1,59 @@
+/* czeslaw-trening.css (blizna 622): trening z Czesławem na stanowisku (czeslaw-demo.html, scena 1920×1080).
+   W trybie treningu (.cz-scena[data-trening]) prawa kolumna oddaje miejsce panelowi: mikrofon, pole pisania, gotowe wejścia i pasek
+   „Zła odpowiedź” znikają, napisy są niższe (mówi tylko Czesław), a przy wyborze treningu napisów nie ma. Kolory etapów jak w obwodzie
+   aplikacji: praca zielona, przygotowanie żółte, przerwa szara. Interfejs tylko na tokenach --st-* z css/styl-biegamy.css. */
+/* przycisk w prawym górnym rogu, na wysokości znaczka planu B (akapit z marginesem: stoi na 50–101 px sceny), a przy znaczku 13 px pod nim.
+   Krótki napis „Trening” trzyma przycisk na prawo od podtytułu także przy wysokiej kolumnie (pole pisania, pasek), gdy podtytuł wchodzi
+   na wysokość przycisku (Chromium, A2c); pełny „Trening z Czesławem” go zasłaniał. Lewy górny róg zostaje dla karty analizy treningu (blizna 624). */
+.cz-trening-wejscie { position: absolute; top: 50px; right: 80px; min-height: 64px; padding: 0 28px; border-radius: var(--st-r-3); border: 1px solid var(--st-linia2); background: var(--st-karta); color: var(--st-tekst); font: 700 26px/1 var(--st-font-tekst); cursor: pointer; }
+.cz-trening-wejscie[hidden] { display: none; }
+.cz-scena:has(.cz-znaczek:not([hidden])) .cz-trening-wejscie { top: 114px; }
+.cz-scena[data-trening] .cz-trening-wejscie, .cz-scena[data-trening] .cz-mow, .cz-scena[data-trening] .cz-pisz, .cz-scena[data-trening] .cz-kwestie, .cz-scena[data-trening] .cz-zla, .cz-scena[data-trening] .cz-pytanie { display: none; }
+.cz-scena[data-trening] .cz-napisy { height: 150px; }
+.cz-scena[data-trening="wybor"] .cz-napisy { display: none; }
+
+.cz-trening, .cz-tr-wybor, .cz-tr-przed, .cz-tr-trwa, .cz-tr-po { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cz-trening[hidden], .cz-trening [hidden] { display: none; }
+.cz-tr-naglowek, .cz-tr-program { margin: 0; font-family: var(--st-font-naglowek); font-weight: 400; font-size: 64px; line-height: 1; letter-spacing: 0.03em; color: var(--st-tekst); }
+.cz-tr-naglowek { font-size: 48px; }
+
+/* wybór: programy z pliku (numer = klawisz), pod spodem dawka w zakresach suwaków obwodu */
+.cz-tr-programy { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cz-tr-prog { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; row-gap: 6px; align-items: center; min-height: 104px; padding: 14px 20px; border-radius: var(--st-r-3); border: 1px solid var(--st-linia2); background: var(--st-karta); color: var(--st-tekst); text-align: left; font-family: var(--st-font-tekst); cursor: pointer; }
+.cz-tr-prog-nr { grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--st-r-pill); background: var(--st-karta3); color: var(--st-tekst2); font: 700 22px/1 var(--st-font-tekst); }
+.cz-tr-prog-nazwa { font-size: 28px; font-weight: 700; line-height: 1.15; }
+.cz-tr-prog-meta { font-size: 20px; color: var(--st-tekst2); }
+.cz-tr-dawka { display: flex; gap: 16px; }
+.cz-tr-krok { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 56px 1fr 56px; column-gap: 8px; row-gap: 6px; align-items: center; padding: 12px 14px; border-radius: var(--st-r-3); border: 1px solid var(--st-linia); background: var(--st-karta); }
+.cz-tr-krok-nazwa { grid-column: 1 / -1; font-size: 20px; color: var(--st-tekst2); }
+.cz-tr-wartosc { text-align: center; font: 700 32px/1 var(--st-font-tekst); color: var(--st-tekst); }
+.cz-tr-zmien { width: 56px; height: 56px; border-radius: var(--st-r-2); border: 1px solid var(--st-linia2); background: var(--st-karta2); color: var(--st-tekst); font: 700 32px/1 var(--st-font-tekst); cursor: pointer; }
+
+.cz-tr-przyciski { display: flex; flex-wrap: wrap; gap: 12px; }
+.cz-tr-glowny, .cz-tr-drugi { min-height: 64px; padding: 0 28px; border-radius: var(--st-r-3); font: 700 26px/1 var(--st-font-tekst); cursor: pointer; }
+.cz-tr-glowny { border: 0; background: linear-gradient(135deg, var(--st-akcent), var(--st-akcent2)); color: var(--st-na-akcencie, var(--st-tekst)); }
+.cz-tr-drugi { border: 1px solid var(--st-linia2); background: var(--st-karta); color: var(--st-tekst); }
+.cz-tr-glowny:disabled, .cz-tr-drugi:disabled, .cz-tr-zmien:disabled { opacity: .4; cursor: default; }
+
+/* przed: program, po co, lista ćwiczeń w dwóch kolumnach, dawka i czas */
+.cz-tr-poco { margin: 0; font-size: 26px; line-height: 1.3; color: var(--st-tekst2); }
+.cz-tr-lista { margin: 0; padding: 0 0 0 1.6em; columns: 2; column-gap: 32px; font-size: 22px; line-height: 30px; color: var(--st-tekst); }
+.cz-tr-lista li { break-inside: avoid; }
+.cz-tr-plan { margin: 0; font-size: 22px; color: var(--st-tekst2); }
+
+/* w trakcie: licznik o stałej szerokości (nic obok nie skacze), etap, ćwiczenie i linia pod nim; zmiana nogi albo strony dużym napisem */
+.cz-tr-postep { margin: 0; font-size: 26px; color: var(--st-tekst2); }
+.cz-tr-zegar { display: flex; align-items: center; gap: 36px; min-height: 240px; }
+.cz-tr-licznik { flex: none; width: 260px; margin: 0; font-family: var(--st-font-naglowek); font-size: 240px; line-height: 0.9; text-align: center; font-variant-numeric: tabular-nums; color: var(--st-tekst); }
+.cz-tr-teraz { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.cz-tr-etap { margin: 0; font-family: var(--st-font-naglowek); font-size: 48px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--st-ok); }
+.cz-tr-trwa[data-etap="przygotowanie"] .cz-tr-etap, .cz-tr-trwa[data-pauza="1"] .cz-tr-etap { color: var(--st-uwaga); }
+.cz-tr-trwa[data-etap="przerwa"] .cz-tr-etap, .cz-tr-trwa[data-etap="przerwa"] .cz-tr-licznik { color: var(--st-tekst2); }
+.cz-tr-trwa[data-pauza="1"] .cz-tr-licznik { opacity: .5; }
+.cz-tr-cwiczenie { margin: 0; font-size: 56px; font-weight: 700; line-height: 1.1; color: var(--st-tekst); overflow-wrap: anywhere; }
+.cz-tr-pod { margin: 0; min-height: 40px; font-size: 30px; line-height: 40px; color: var(--st-tekst2); }
+.cz-tr-pod[data-zmiana="1"] { font-family: var(--st-font-naglowek); font-size: 48px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--st-uwaga); }
+
+/* po: wynik tylko na ekranie, bez zapisu */
+.cz-tr-wynik { margin: 0; font-size: 32px; line-height: 1.3; color: var(--st-tekst); }
+.cz-tr-klawisze { margin: 0; font-size: 20px; color: var(--st-tekst3); }

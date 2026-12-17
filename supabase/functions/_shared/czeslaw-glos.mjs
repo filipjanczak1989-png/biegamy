@@ -37,13 +37,15 @@ function czyscTekst(v) {
   return t && t.length <= TEKST_MAX ? t : null;
 }
 
-/** Wszystkie teksty gotowych wejść z js/czeslaw-kwestie.js (podstawowe i warianty). */
-function listaGotowych(K) {
+/** Wszystkie teksty gotowych wejść z js/czeslaw-kwestie.js (podstawowe i warianty), a od blizny 622 także zdania treningu
+    na stanowisku (dodatkowe: policzalna lista z js/czeslaw-trening.mjs). */
+function listaGotowych(K, dodatkowe) {
   const k = K && typeof K === "object" ? K : {}, w = [];
   const dodaj = (t) => { const x = czyscTekst(t); if (x && !w.includes(x)) w.push(x); };
   (Array.isArray(k.KWESTIE) ? k.KWESTIE : []).forEach((e) => { if (!e) return; dodaj(e.tekst); (Array.isArray(e.warianty) ? e.warianty : []).forEach(dodaj); });
   [k.NIE_DOSLYSZALEM, k.BEZ_ODPOWIEDZI, k.AWARIA, k.BEZ_INTERNETU, k.LIMIT_ROZMOW].forEach(dodaj);
   [k.NIE_DOSLYSZALEM_WARIANTY, k.BEZ_ODPOWIEDZI_WARIANTY, k.AWARIA_WARIANTY].forEach((l) => (Array.isArray(l) ? l : []).forEach(dodaj));
+  (Array.isArray(dodatkowe) ? dodatkowe : []).forEach(dodaj);
   return w;
 }
 

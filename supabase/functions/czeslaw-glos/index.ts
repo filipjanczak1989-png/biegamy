@@ -6,9 +6,12 @@
 //
 // Pamięć nagrań: tekst z listy gotowych wejść (js/czeslaw-kwestie.js, ta sama kopia co na stronie) jest generowany raz
 // i zapisywany w prywatnym kubełku czeslaw-glos; potem idzie z pliku. Odpowiedzi mózgu nie są zapisywane.
+// Od blizny 622 na liście są też zdania treningu na stanowisku: policzalna lista z js/czeslaw-trening.mjs dla programów z js/cwiczenia-nazwy.mjs.
 // Treść tekstu nie jest logowana: w logach jest tylko rodzaj zdarzenia i liczba znaków wysłanych do dostawcy.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import "../../../js/czeslaw-kwestie.js";
+import "../../../js/cwiczenia-nazwy.mjs";
+import "../../../js/czeslaw-trening.mjs";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
 import { naglowkiCors } from "../_shared/czeslaw-cors.mjs";
@@ -17,7 +20,7 @@ import { KUBELEK, USTAWIENIE_DOMYSLNE, listaGotowych, obsluz } from "../_shared/
 const CZAS_DOSTAWCY_MS = 8000;      // do odpowiedzi dostawcy (nagłówków)
 const CZAS_STRUMIENIA_MS = 30000;   // na cały strumień nagrania
 const CIALO_MAX = 6000;
-const GOTOWE = listaGotowych((globalThis as any).BM_CZESLAW_KWESTIE);
+const GOTOWE = listaGotowych((globalThis as any).BM_CZESLAW_KWESTIE, (globalThis as any).BM_CZESLAW_TRENING.kwestie((globalThis as any).BM_CWICZENIA_NAZWY));
 
 // CORS (blizna 625d): zgoda tylko dla stron BiegaMy, pamiętana przez przeglądarkę 2 godziny (_shared/czeslaw-cors.mjs).
 const UJAWNIJ = "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy";

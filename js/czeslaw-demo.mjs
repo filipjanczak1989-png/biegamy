@@ -492,7 +492,12 @@
       });
       ustawStan("gotowy"); usta(0); znaczek("");
     }
-    return { start: start, nacisnij: nacisnij, pusc: pusc, kwestia: kwestia, odpowiedz: odpowiedz, mow: mow, stan: function () { return s.stan; }, historia: function () { return s.historia.slice(); }, ostatnio: function () { return s.ostatnio; }, lista: lista };
+    /* Cisza (blizna 622): trening na stanowisku ucisza bieżącą wypowiedź przy wejściu i wyjściu; czekanie na mózg też przepada. Nasłuch zostaje. */
+    function cisza() {
+      zatrzymajMowe();
+      if (s.stan === "mowie" || s.stan === "szukam" || s.stan === "mysle") ustawStan("gotowy");
+    }
+    return { start: start, nacisnij: nacisnij, pusc: pusc, kwestia: kwestia, odpowiedz: odpowiedz, mow: mow, cisza: cisza, stan: function () { return s.stan; }, historia: function () { return s.historia.slice(); }, ostatnio: function () { return s.ostatnio; }, lista: lista };
   }
 
   g.BM_CZESLAW = { zrodloOdpowiedzi: zrodloOdpowiedzi, doGlosu: doGlosu, normalizuj: normalizuj, dopasujKwestie: dopasujKwestie, podzielNaZdania: podzielNaZdania, wybierzGlos: wybierzGlos, komunikatRozpoznawania: komunikatRozpoznawania,

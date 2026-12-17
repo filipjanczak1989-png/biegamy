@@ -10105,18 +10105,18 @@ function switchCwiczeniaTab(tab) {
 
 const EX_BASE = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
 // Każde ćwiczenie: {name, cat, img (static webp), desc, partie, strony?}. Serie i czas podaje tylko obwód (blizna-631);
-// strony: 'noga' | 'strona' = obwód daje w połowie pracy sygnał zmiany. OPCJONALNIE anim:'exercise-X.webm'
+// strony: 'noga' | 'strona' = obwód daje w połowie pracy sygnał zmiany; nazwy i strony dokleja blok M3c z js/cwiczenia-nazwy.mjs (blizna-622). OPCJONALNIE anim:'exercise-X.webm'
 // (loop wideo demo) — gdy ustawione, obwód odtwarza wideo zamiast static img (CIRCUIT._showMedia, fallback do img).
 const EXERCISES = {
   przysiad:       { cat:'nogi',        img:'exercise-przysiad.webp',        desc:'Stopy na szerokość bioder, biodra w tył jak na krzesło, kolana za palcami, plecy proste.', partie:'UDA · POŚLADKI' },
-  wykrok:         { cat:'nogi',        img:'exercise-wykrok.webp',          desc:'Duży krok w przód, oba kolana zegnij do kąta prostego, tylne kolano tuż nad ziemią. Tułów pionowo.', partie:'UDA · POŚLADKI', strony:'noga' },
-  wykrokRotacja:  { cat:'nogi',        img:'exercise-wykrok-rotacja.webp',  desc:'W wykroku oprzyj rękę przy stopie, drugą wyciągnij w górę skręcając tułów. Otwiera biodra i klatkę, wzmacnia stabilizację rotacyjną.', partie:'UDA · CORE', strony:'strona' },
+  wykrok:         { cat:'nogi',        img:'exercise-wykrok.webp',          desc:'Duży krok w przód, oba kolana zegnij do kąta prostego, tylne kolano tuż nad ziemią. Tułów pionowo.', partie:'UDA · POŚLADKI' },
+  wykrokRotacja:  { cat:'nogi',        img:'exercise-wykrok-rotacja.webp',  desc:'W wykroku oprzyj rękę przy stopie, drugą wyciągnij w górę skręcając tułów. Otwiera biodra i klatkę, wzmacnia stabilizację rotacyjną.', partie:'UDA · CORE' },
   mostek:         { cat:'posladki',    img:'exercise-mostek.webp',          desc:'Na plecach, kolana ugięte. Unieś biodra do linii kolana-barki, ściśnij pośladki na górze, opuść powoli.', partie:'POŚLADKI' },
-  mostekJednonoz: { cat:'posladki',    img:'exercise-mostek-jednonoz.webp', desc:'Mostek z jedną nogą wyprostowaną w górze. Unieś biodra siłą jednej nogi, miednica pozioma. Mocniejszy wariant.', partie:'POŚLADKI', strony:'noga' },
+  mostekJednonoz: { cat:'posladki',    img:'exercise-mostek-jednonoz.webp', desc:'Mostek z jedną nogą wyprostowaną w górze. Unieś biodra siłą jednej nogi, miednica pozioma. Mocniejszy wariant.', partie:'POŚLADKI' },
   plank:          { cat:'core',        img:'exercise-plank.webp',           desc:'Przedramiona pod barkami, ciało w linii prostej. Napnij brzuch i pośladki, nie zapadaj w biodrach.', partie:'CORE' },
-  plankBok:       { cat:'core',        img:'exercise-plank-bok.webp',       desc:'Na boku, łokieć pod barkiem, biodra wysoko, ciało w linii. Górną rękę wyciągnij w górę. Powtórz na drugą stronę.', partie:'CORE · SKOŚNE', strony:'strona' },
+  plankBok:       { cat:'core',        img:'exercise-plank-bok.webp',       desc:'Na boku, łokieć pod barkiem, biodra wysoko, ciało w linii. Górną rękę wyciągnij w górę. Powtórz na drugą stronę.', partie:'CORE · SKOŚNE' },
   deadBug:        { cat:'core',        img:'exercise-dead-bug.webp',        desc:'Na plecach, ręce w górę, kolana ugięte pod kątem prostym. Opuszczaj naprzemiennie przeciwną rękę i nogę, lędźwie przy podłodze.', partie:'CORE' },
-  jaskolka:       { cat:'stabilizacja',img:'exercise-jaskolka.webp',        desc:'Stań na jednej nodze, pochyl tułów w przód, drugą nogę wyprostuj w tył do linii pleców. Utrzymaj równowagę, wróć. Zmień nogę.', partie:'STABILIZACJA · RÓWNOWAGA', strony:'noga' },
+  jaskolka:       { cat:'stabilizacja',img:'exercise-jaskolka.webp',        desc:'Stań na jednej nodze, pochyl tułów w przód, drugą nogę wyprostuj w tył do linii pleców. Utrzymaj równowagę, wróć. Zmień nogę.', partie:'STABILIZACJA · RÓWNOWAGA' },
   wspiecia:       { cat:'lydki',       img:'exercise-wspiecia.webp',        desc:'Stojąc (ręka o ścianę dla balansu), unieś pięty jak najwyżej, opuść powoli. Dla większego zakresu przód stopy na krawędzi schodka.', partie:'ŁYDKI' },
   pompki:         { cat:'klatka',  frames:['exercise-pompki-1.webp','exercise-pompki-2.webp','exercise-pompki-3.webp'], desc:'Dłonie nieco szerzej niż barki, ciało w linii prostej (deska). Zegnij łokcie opuszczając klatkę nisko, wypchnij się w górę. Napięty brzuch i pośladki.', partie:'KLATKA · TRICEPS' },
   pompkiKolana:   { cat:'klatka',  frames:['exercise-pompki-kolana-1.webp','exercise-pompki-kolana-2.webp','exercise-pompki-kolana-3.webp'], desc:'Łatwiejszy wariant: kolana oparte o podłoże. Ciało proste od głowy do kolan, opuść klatkę zginając łokcie, wypchnij w górę.', partie:'KLATKA · TRICEPS' },
@@ -10144,13 +10144,15 @@ function renderExerciseCard(ex, isLast) {
     + '<div class="cw-linia">' + _cwPartie(ex) + '</div>'
     + '</div></div>';
 }
+/* blizna-622: skład (exerciseIds) i zdanie „po co” (desc) każdego programu dokleja blok M3c z js/cwiczenia-nazwy.mjs (sklad, poCo);
+   tę samą listę czyta trening Czesława na stanowisku, więc program zmienia się w jednym miejscu. Tu zostają ikona i okładka. */
 const PROGRAMS = [
-  { id:'rozgrzewka',   icon:'ex-warmup',  cover:'exercise-przysiad.webp', desc:'Aktywacja przed biegiem: obudź mięśnie i stawy.',  exerciseIds:['przysiad','wykrok','wykrokRotacja','mostek'] },
-  { id:'core',         icon:'ex-core',    cover:'exercise-plank.webp',    desc:'Mocny środek to stabilny bieg i mniej kontuzji.',    exerciseIds:['plank','plankBok','deadBug','mostek','brzuszki','russianTwist'] },
-  { id:'nogi',         icon:'ex-legs',    cover:'exercise-wykrok.webp',         desc:'Moc i wytrzymałość nóg, lepsza ekonomia biegu.',   exerciseIds:['przysiad','wykrok','mostekJednonoz','wspiecia'] },
-  { id:'gora',         icon:'type-wzmacniajacy', cover:'exercise-pompki-1.webp', desc:'Klatka, ramiona, plecy: siła górnej połowy.',      exerciseIds:['pompki','pompkiKolana','pompkiDiament','superman'] },
-  { id:'stabilizacja', icon:'ex-balance', cover:'exercise-jaskolka.webp',       desc:'Równowaga i kontrola, ochrona przed urazami.',     exerciseIds:['jaskolka','plankBok','mostekJednonoz','deadBug'] },
-  { id:'pelny',        icon:'ex-fullset', cover:'exercise-mostek-jednonoz.webp', desc:'Kompletny trening, wszystkie ćwiczenia.',         exerciseIds:['przysiad','wykrok','wykrokRotacja','mostek','mostekJednonoz','plank','plankBok','deadBug','jaskolka','wspiecia','pompki','pompkiKolana','pompkiDiament','superman','brzuszki','russianTwist'] },
+  { id:'rozgrzewka',   icon:'ex-warmup',  cover:'exercise-przysiad.webp' },
+  { id:'core',         icon:'ex-core',    cover:'exercise-plank.webp' },
+  { id:'nogi',         icon:'ex-legs',    cover:'exercise-wykrok.webp' },
+  { id:'gora',         icon:'type-wzmacniajacy', cover:'exercise-pompki-1.webp' },
+  { id:'stabilizacja', icon:'ex-balance', cover:'exercise-jaskolka.webp' },
+  { id:'pelny',        icon:'ex-fullset', cover:'exercise-mostek-jednonoz.webp' },
 ];
 
 function _progCard(p) {
@@ -10192,7 +10194,9 @@ function closeProgram() {
 }
 
 // ── PROWADZONY OBWÓD (work/rest timer, izolowany — reuse EXERCISES/PROGRAMS/Anim) ──
-const CIRCUIT_CFG = { work: 40, rest: 20, rounds: 2, prep: 10 };
+/* blizna-622: czasy, rundy i zakresy suwaków z js/cwiczenia-nazwy.mjs (obwod); te same liczby ma trening Czesława na stanowisku. */
+const _OBWOD = (window.BM_CWICZENIA_NAZWY && window.BM_CWICZENIA_NAZWY.obwod) || { zakres: {} };
+const CIRCUIT_CFG = { work: _OBWOD.praca, rest: _OBWOD.przerwa, rounds: _OBWOD.rundy, prep: _OBWOD.przygotowanie };
 const CIRCUIT = {
   st: null,
   _el: function(id){ return document.getElementById(id); },
@@ -10231,8 +10235,9 @@ const CIRCUIT = {
   },
   _czytajCfg: function(){
     let c = null; try { c = JSON.parse(localStorage.getItem('bm_circuit_cfg')); } catch(e){}
-    const n = function(v, od, doo, d){ v = parseInt(v, 10); return (v >= od && v <= doo) ? v : d; };   // zakresy suwaków cc-work, cc-rest, cc-rounds
-    if (c) { CIRCUIT_CFG.work = n(c.work, 20, 60, CIRCUIT_CFG.work); CIRCUIT_CFG.rest = n(c.rest, 10, 40, CIRCUIT_CFG.rest); CIRCUIT_CFG.rounds = n(c.rounds, 1, 5, CIRCUIT_CFG.rounds); }
+    const n = function(v, z, d){ v = parseInt(v, 10); return (z && v >= z[0] && v <= z[1]) ? v : d; };   // zakresy suwaków cc-work, cc-rest, cc-rounds z pliku (blizna-622)
+    const Z = _OBWOD.zakres || {};
+    if (c) { CIRCUIT_CFG.work = n(c.work, Z.praca, CIRCUIT_CFG.work); CIRCUIT_CFG.rest = n(c.rest, Z.przerwa, CIRCUIT_CFG.rest); CIRCUIT_CFG.rounds = n(c.rounds, Z.rundy, CIRCUIT_CFG.rounds); }
   },
   _loadCfg: function(){
     this._czytajCfg();
@@ -10538,12 +10543,15 @@ const BREATH_TECHNIQUES = {
 
 const WIMHOF = { rounds: 3, breaths: 30, recoveryHoldSec: 15 };
 /* M3c (1.11.2026): NAZWY ćwiczeń, programów i technik oddechu żyją w JEDNYM pliku js/cwiczenia-nazwy.mjs (czyta je
-   też EF okienko — katalog). Tu tylko klucze, obrazki, opisy, dawki; nazwa doklejana z pliku. Brak nazwy = klucz
+   też EF okienko — katalog). Tu tylko klucze, obrazki, opisy ćwiczeń; nazwa doklejana z pliku, od blizna-622 także skład i opis
+   programu oraz strony ćwiczenia (ten sam plik czyta trening Czesława na stanowisku). Brak nazwy = klucz
    nie istnieje w pliku → test blizna-76 łapie rozjazd przed wdrożeniem. */
 (function () {
   const N = window.BM_CWICZENIA_NAZWY || { cwiczenia: {}, programy: {}, oddech: {} };
   Object.keys(EXERCISES).forEach(function (k) { EXERCISES[k].name = N.cwiczenia[k] || k; });
+  Object.keys(N.strony || {}).forEach(function (k) { if (EXERCISES[k]) EXERCISES[k].strony = N.strony[k]; });   /* blizna-622 */
   PROGRAMS.forEach(function (p) { p.name = N.programy[p.id] || p.id; });
+  PROGRAMS.forEach(function (p) { p.desc = (N.poCo || {})[p.id] || ''; p.exerciseIds = ((N.sklad || {})[p.id] || []).slice(); });   /* blizna-622 */
   Object.keys(BREATH_TECHNIQUES).forEach(function (k) { BREATH_TECHNIQUES[k].name = N.oddech[k] || k; });
   WIMHOF.name = N.oddech.wim || 'wim';
 })();

@@ -69,7 +69,10 @@ test('(3) podpis Box: równe fazy jednym zdaniem; nierówne z nazwami; nazwy faz
 
 test('(4) przycisk obwodu: „40 s / 20 s”, nie „40/20s”', () => {
   assert.strictEqual(JS.split("return 'Uruchom obwód\\u00a0· ' + CIRCUIT_CFG.work + '\\u00a0s\\u00a0/\\u00a0' + CIRCUIT_CFG.rest + '\\u00a0s\\u00a0· ' + CIRCUIT_CFG.rounds").length - 1, 1, 'zapis „40 s / 20 s” (od blizny 631 czasy z ustawień obwodu, od blizny 632 z twardymi spacjami)');
-  assert.match(JS, /const CIRCUIT_CFG = \{ work: 40, rest: 20, rounds: 2, prep: 10 \};/);
+  /* od blizny 622 liczby obwodu są w js/cwiczenia-nazwy.mjs (obwod): ten sam plik czyta trening Czesława na stanowisku */
+  assert.match(JS, /const CIRCUIT_CFG = \{ work: _OBWOD\.praca, rest: _OBWOD\.przerwa, rounds: _OBWOD\.rundy, prep: _OBWOD\.przygotowanie \};/);
+  const { N } = swiat();
+  assert.deepStrictEqual([N.obwod.praca, N.obwod.przerwa, N.obwod.rundy, N.obwod.przygotowanie], [40, 20, 2, 10]);
   assert.ok(!JS.includes('40/20'));
 });
 

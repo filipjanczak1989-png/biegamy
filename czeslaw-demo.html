@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/czeslaw-demo.css">
 <script src="js/czeslaw-kwestie.js"></script>
+<link rel="stylesheet" href="css/czeslaw-trening.css">
+<script src="js/cwiczenia-nazwy.mjs"></script>
+<script src="js/czeslaw-trening.mjs"></script>
 <script src="js/czeslaw-strumien.mjs"></script>
 <script src="js/czeslaw-demo.mjs"></script>
 </head>
@@ -30,6 +33,7 @@
 <div class="cz-okno">
 <main class="cz-scena" id="cz-scena">
   <p class="cz-znaczek" id="cz-znaczek" hidden></p>
+  <button type="button" class="cz-trening-wejscie" id="cz-trening-wejscie" hidden>Trening</button>
   <div class="cz-lewa">
     <svg class="cz-postac" id="cz-postac" viewBox="0 0 760 960" data-usta="0" data-stan="gotowy" role="img" aria-label="Czesław, rysunkowy trener w czapce z daszkiem i dresie, z gwizdkiem na szyi">
       <g class="cz-tulow">
@@ -94,6 +98,43 @@
       </form>
       <span class="cz-zla-stan" id="cz-zla-stan" aria-live="polite"></span>
     </div>
+    <section class="cz-trening" id="cz-trening" aria-label="Trening z Czesławem" hidden>
+      <div class="cz-tr-wybor" id="cz-tr-wybor" hidden>
+        <h2 class="cz-tr-naglowek">Wybierz trening</h2>
+        <div class="cz-tr-programy" id="cz-tr-programy"></div>
+        <div class="cz-tr-dawka">
+          <div class="cz-tr-krok"><span class="cz-tr-krok-nazwa">Praca</span><button type="button" class="cz-tr-zmien" id="cz-tr-praca-mniej" aria-label="Krótsza praca">−</button><span class="cz-tr-wartosc" id="cz-tr-praca"></span><button type="button" class="cz-tr-zmien" id="cz-tr-praca-wiecej" aria-label="Dłuższa praca">+</button></div>
+          <div class="cz-tr-krok"><span class="cz-tr-krok-nazwa">Przerwa</span><button type="button" class="cz-tr-zmien" id="cz-tr-przerwa-mniej" aria-label="Krótsza przerwa">−</button><span class="cz-tr-wartosc" id="cz-tr-przerwa"></span><button type="button" class="cz-tr-zmien" id="cz-tr-przerwa-wiecej" aria-label="Dłuższa przerwa">+</button></div>
+          <div class="cz-tr-krok"><span class="cz-tr-krok-nazwa">Rundy</span><button type="button" class="cz-tr-zmien" id="cz-tr-rundy-mniej" aria-label="Mniej rund">−</button><span class="cz-tr-wartosc" id="cz-tr-rundy"></span><button type="button" class="cz-tr-zmien" id="cz-tr-rundy-wiecej" aria-label="Więcej rund">+</button></div>
+        </div>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-drugi" id="cz-tr-wroc">Wróć do rozmowy</button></div>
+      </div>
+      <div class="cz-tr-przed" id="cz-tr-przed" hidden>
+        <h2 class="cz-tr-program" id="cz-tr-program"></h2>
+        <p class="cz-tr-poco" id="cz-tr-poco"></p>
+        <ol class="cz-tr-lista" id="cz-tr-lista"></ol>
+        <p class="cz-tr-plan" id="cz-tr-plan"></p>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-glowny" id="cz-tr-zacznij">Zaczynamy</button><button type="button" class="cz-tr-drugi" id="cz-tr-inny">Inny trening</button></div>
+      </div>
+      <div class="cz-tr-trwa" id="cz-tr-trwa" hidden>
+        <p class="cz-tr-postep" id="cz-tr-postep"></p>
+        <div class="cz-tr-zegar">
+          <p class="cz-tr-licznik" id="cz-tr-licznik"></p>
+          <div class="cz-tr-teraz">
+            <p class="cz-tr-etap" id="cz-tr-etap"></p>
+            <p class="cz-tr-cwiczenie" id="cz-tr-cwiczenie"></p>
+            <p class="cz-tr-pod" id="cz-tr-pod"></p>
+          </div>
+        </div>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-drugi" id="cz-tr-wstecz">Wstecz</button><button type="button" class="cz-tr-glowny" id="cz-tr-pauza">Pauza</button><button type="button" class="cz-tr-drugi" id="cz-tr-dalej">Dalej</button><button type="button" class="cz-tr-drugi" id="cz-tr-zakoncz">Zakończ</button></div>
+      </div>
+      <div class="cz-tr-po" id="cz-tr-po" hidden>
+        <h2 class="cz-tr-program">Koniec treningu</h2>
+        <p class="cz-tr-wynik" id="cz-tr-wynik"></p>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-glowny" id="cz-tr-jeszcze">Jeszcze raz</button><button type="button" class="cz-tr-drugi" id="cz-tr-inny-po">Inny trening</button><button type="button" class="cz-tr-drugi" id="cz-tr-wroc-po">Wróć do rozmowy</button></div>
+      </div>
+      <p class="cz-tr-klawisze" id="cz-tr-klawisze"></p>
+    </section>
     <button type="button" class="cz-mow" id="cz-mow" aria-pressed="false">
       <svg class="cz-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
       <span>Mów do Czesława</span>
@@ -417,9 +458,12 @@
     });
     scena.start();
     rozgrzej();
+    /* blizna-622: trening z Czesławem na stanowisku (js/czeslaw-trening.mjs); bez listy programów przycisk treningu zostaje ukryty. */
+    var trening = window.BM_CZESLAW_TRENING ? window.BM_CZESLAW_TRENING.podlacz({ dokument: document, N: window.BM_CWICZENIA_NAZWY, zegar: window, mow: function (t) { scena.mow(t); }, cisza: scena.cisza, poZmianie: dopasujOdpowiedz }) : null;
     var spacja = false;
     document.addEventListener('keydown', function (ev) {
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      if (trening && trening.klawisz(ev)) return;
       if (ev.code === 'Space') { ev.preventDefault(); if (!spacja) { spacja = true; scena.nacisnij(); } return; }
       if (ev.key === 'f' || ev.key === 'F') { pelnyEkran(); return; }
       if (ev.key === 'h' || ev.key === 'H') { $('cz-kwestie').hidden = !$('cz-kwestie').hidden; dopasujOdpowiedz(); return; }

@@ -1,6 +1,8 @@
 // NAZWY ćwiczeń, programów i technik oddechu (M3c, 1.11.2026) — JEDNO źródło dla zawodnik.html (zakładka Ćwiczenia,
-// obwód, oddech) i EF okienko (katalog: „core" → karta programu). Tylko nazwy i klucze; obrazki, opisy i dawki
-// zostają w zawodnik.html. Plik BEZ import/export, żeby działał i jako zwykły <script src> (synchronicznie, przed
+// obwód, oddech) i EF okienko (katalog: „core" → karta programu). Od blizna-622 także skład programów, ich opis „po co”,
+// ćwiczenia na jedną nogę albo stronę i ustawienia obwodu: czyta je też trening prowadzony przez Czesława na stanowisku
+// (czeslaw-demo.html, js/czeslaw-trening.mjs). Obrazki i opisy ćwiczeń zostają w zawodnik.html.
+// Plik BEZ import/export, żeby działał i jako zwykły <script src> (synchronicznie, przed
 // głównym skryptem strony), i jako moduł (EF/testy: `import "…/js/cwiczenia-nazwy.mjs"` → globalThis).
 // Klucze = deep linki istniejące w zawodnik.html: ?tab=cwiczenia&prog=<programy> / &breath=<oddech>.
 globalThis.BM_CWICZENIA_NAZWY = {
@@ -44,5 +46,29 @@ globalThis.BM_CWICZENIA_NAZWY = {
     "deadBug": ["Dead bug"],
     "russianTwist": ["Russian twist"],
     "wim": ["Wim Hof", "Wim Hofa"]
+  },
+  // blizna-622: jedna lista dla zakładki Wzmacnianie (zawodnik.html) i treningu Czesława na stanowisku. Skład = kolejność ćwiczeń
+  // w programie; poCo = zdanie pod nazwą programu; strony = ćwiczenia, przy których w połowie pracy pada „zmień nogę/stronę”;
+  // obwod = czasy w sekundach i rundy, zakres = [od, do, krok] jak suwaki w oknie obwodu.
+  "sklad": {
+    "rozgrzewka": ["przysiad", "wykrok", "wykrokRotacja", "mostek"],
+    "core": ["plank", "plankBok", "deadBug", "mostek", "brzuszki", "russianTwist"],
+    "nogi": ["przysiad", "wykrok", "mostekJednonoz", "wspiecia"],
+    "gora": ["pompki", "pompkiKolana", "pompkiDiament", "superman"],
+    "stabilizacja": ["jaskolka", "plankBok", "mostekJednonoz", "deadBug"],
+    "pelny": ["przysiad", "wykrok", "wykrokRotacja", "mostek", "mostekJednonoz", "plank", "plankBok", "deadBug", "jaskolka", "wspiecia", "pompki", "pompkiKolana", "pompkiDiament", "superman", "brzuszki", "russianTwist"]
+  },
+  "poCo": {
+    "rozgrzewka": "Aktywacja przed biegiem: obudź mięśnie i stawy.",
+    "core": "Mocny środek to stabilny bieg i mniej kontuzji.",
+    "nogi": "Moc i wytrzymałość nóg, lepsza ekonomia biegu.",
+    "gora": "Klatka, ramiona, plecy: siła górnej połowy.",
+    "stabilizacja": "Równowaga i kontrola, ochrona przed urazami.",
+    "pelny": "Kompletny trening, wszystkie ćwiczenia."
+  },
+  "strony": { "wykrok": "noga", "wykrokRotacja": "strona", "mostekJednonoz": "noga", "plankBok": "strona", "jaskolka": "noga" },
+  "obwod": {
+    "praca": 40, "przerwa": 20, "rundy": 2, "przygotowanie": 10,
+    "zakres": { "praca": [20, 60, 5], "przerwa": [10, 40, 5], "rundy": [1, 5, 1] }
   }
 };
