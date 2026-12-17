@@ -1,7 +1,7 @@
 // NAZWY ćwiczeń, programów i technik oddechu (M3c, 1.11.2026) — JEDNO źródło dla zawodnik.html (zakładka Ćwiczenia,
 // obwód, oddech) i EF okienko (katalog: „core" → karta programu). Od blizna-622 także skład programów, ich opis „po co”,
 // ćwiczenia na jedną nogę albo stronę i ustawienia obwodu: czyta je też trening prowadzony przez Czesława na stanowisku
-// (czeslaw-demo.html, js/czeslaw-trening.mjs). Obrazki i opisy ćwiczeń zostają w zawodnik.html.
+// (czeslaw-demo.html, js/czeslaw-trening.mjs). Od blizna-622b tu są też obrazki ćwiczeń (obrazy); opisy zostają w zawodnik.html.
 // Plik BEZ import/export, żeby działał i jako zwykły <script src> (synchronicznie, przed
 // głównym skryptem strony), i jako moduł (EF/testy: `import "…/js/cwiczenia-nazwy.mjs"` → globalThis).
 // Klucze = deep linki istniejące w zawodnik.html: ?tab=cwiczenia&prog=<programy> / &breath=<oddech>.
@@ -70,5 +70,26 @@ globalThis.BM_CWICZENIA_NAZWY = {
   "obwod": {
     "praca": 40, "przerwa": 20, "rundy": 2, "przygotowanie": 10,
     "zakres": { "praca": [20, 60, 5], "przerwa": [10, 40, 5], "rundy": [1, 5, 1] }
+  },
+  // blizna-622b: obrazki ćwiczeń, pliki w biegamy-assets (adres jak EX_BASE w zawodnik.html). img = jedno zdjęcie, frames = klatki
+  // przełączane co 700 ms, opcjonalnie anim = film w pętli (zdjęcie zostaje w zapasie). Czytają je karta ćwiczenia i obwód w zawodnik.html
+  // (blok M3c) oraz trening Czesława na stanowisku (duży obrazek w trakcie, miniatury na liście przed treningiem).
+  "obrazy": {
+    "przysiad": { "img": "exercise-przysiad.webp" },
+    "wykrok": { "img": "exercise-wykrok.webp" },
+    "wykrokRotacja": { "img": "exercise-wykrok-rotacja.webp" },
+    "mostek": { "img": "exercise-mostek.webp" },
+    "mostekJednonoz": { "img": "exercise-mostek-jednonoz.webp" },
+    "plank": { "img": "exercise-plank.webp" },
+    "plankBok": { "img": "exercise-plank-bok.webp" },
+    "deadBug": { "img": "exercise-dead-bug.webp" },
+    "jaskolka": { "img": "exercise-jaskolka.webp" },
+    "wspiecia": { "img": "exercise-wspiecia.webp" },
+    "pompki": { "frames": ["exercise-pompki-1.webp", "exercise-pompki-2.webp", "exercise-pompki-3.webp"] },
+    "pompkiKolana": { "frames": ["exercise-pompki-kolana-1.webp", "exercise-pompki-kolana-2.webp", "exercise-pompki-kolana-3.webp"] },
+    "superman": { "frames": ["exercise-superman-1.webp", "exercise-superman-2.webp", "exercise-superman-3.webp"] },
+    "pompkiDiament": { "frames": ["exercise-pompki-diament-1.webp", "exercise-pompki-diament-2.webp", "exercise-pompki-diament-3.webp"] },
+    "brzuszki": { "frames": ["exercise-brzuszki-1.webp", "exercise-brzuszki-2.webp", "exercise-brzuszki-3.webp"] },
+    "russianTwist": { "frames": ["exercise-russian-twist-1.webp", "exercise-russian-twist-2.webp", "exercise-russian-twist-3.webp"] }
   }
 };

@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = '390e207ed2ceb432895bd896da896ccd8e4db68fee3a7210e1d0eec6b14546d5';   // 17.12 (blizna-622): skład i opis programów, strony ćwiczeń i ustawienia obwodu czytane z js/cwiczenia-nazwy.mjs (ta sama lista co trening Czesława na stanowisku); wcześniej 17.12 (blizna-633): okna Ciała na klockach wzornika
+const PRZED_E0 = '49c377d76251d31ddc5a2f63019ef51a9b8ad5c4bf6d5dfc145e3fed275d6c13';   // 17.12 (blizna-622b): obrazki ćwiczeń (img, frames) czytane z js/cwiczenia-nazwy.mjs, EXERCISES bez obrazków; wcześniej 17.12 (blizna-622): skład i opis programów, strony ćwiczeń i ustawienia obwodu czytane z js/cwiczenia-nazwy.mjs (ta sama lista co trening Czesława na stanowisku); wcześniej 17.12 (blizna-633): okna Ciała na klockach wzornika
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');

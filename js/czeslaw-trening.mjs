@@ -5,6 +5,8 @@
 // Bez danych zdrowotnych: żadnej osoby, tętna, odczuć ani zapisu; nic nie idzie do modelu, podsumowanie jest tylko na ekranie.
 // Czesław mówi wyłącznie zdania z policzalnej listy kwestie(N): funkcja czeslaw-glos importuje ten plik i zapisuje każde nagranie raz.
 // Plik BEZ import/export (zwykły <script src> na stanowisku i import w funkcji). Zegar wstrzykiwany: bez własnego zegara i losu.
+// Obrazki ćwiczeń (blizna 622b) z tej samej listy (obrazy): duży obrazek w trakcie (przygotowanie i praca: bieżące ćwiczenie, przerwa: następne)
+// i małe miniatury na liście przed treningiem. Adres tylko biegamy-assets, nazwa pliku tylko z listy; zdania Czesława bez zmian.
 (function (g) {
   "use strict";
   var SLOWNIE = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć", "jedenaście", "dwanaście",
@@ -13,6 +15,9 @@
   var BOL = "Jak coś boli, przerywamy i mówimy trenerowi.";
   var ETAPY = { przygotowanie: "Przygotowanie", praca: "Praca", przerwa: "Przerwa" };
   var DAWKA = ["praca", "przerwa", "rundy"];
+  /* Adres obrazków jak EX_BASE w zawodnik.html; nazwa pliku z listy tylko według wzoru, więc z listy nie wejdzie żaden inny adres. */
+  var OBRAZY_ADRES = "https://filipjanczak1989-png.github.io/biegamy-assets/";
+  var PLIK_OBRAZU = /^[a-z0-9][a-z0-9-]*\.(webp|png|jpe?g)$/, PLIK_FILMU = /^[a-z0-9][a-z0-9-]*\.(webm|mp4)$/;
   /* Spacja tylko pauzuje; nic niszczącego nie leży pod przypadkowym klawiszem (Esc w pełnym ekranie zamyka pełny ekran, więc w trakcie nie kończy). */
   var KLAWISZE = {
     wybor: "Klawisze: 1–{n} wybór treningu. Esc: powrót do rozmowy.",
@@ -73,6 +78,18 @@
       praca: d.praca, przerwa: d.przerwa, rundy: d.rundy, przygotowanie: d.przygotowanie };
   }
   function programy(N) { return Object.keys((N && N.sklad) || {}).filter(function (id) { return !!plan(N, id); }); }
+  /** Obrazek ćwiczenia w kolejności obwodu aplikacji (CIRCUIT._showMedia): klatki (frames), inaczej film (anim) ze zdjęciem w zapasie,
+      inaczej samo zdjęcie (img). Oddaje pełne adresy { klatki, film, miniatura }; zdjęcie to jedna klatka. Bez obrazka = null. */
+  function obraz(N, id) {
+    var o = N && N.obrazy && typeof id === "string" && Object.prototype.hasOwnProperty.call(N.obrazy, id) ? N.obrazy[id] : null;
+    if (!o || typeof o !== "object") return null;
+    function adres(p, wzor) { return typeof p === "string" && wzor.test(p) ? OBRAZY_ADRES + p : ""; }
+    var klatki = Array.isArray(o.frames) ? o.frames.map(function (p) { return adres(p, PLIK_OBRAZU); }) : [];
+    if (klatki.length && klatki.indexOf("") < 0) return { klatki: klatki, film: "", miniatura: klatki[0] };
+    var zdjecie = adres(o.img, PLIK_OBRAZU), film = adres(o.anim, PLIK_FILMU);
+    if (!zdjecie && !film) return null;
+    return { klatki: zdjecie ? [zdjecie] : [], film: film, miniatura: zdjecie };
+  }
   /** Czas całego treningu w sekundach: przygotowanie, każda praca i przerwy między nimi (po ostatniej pracy przerwy nie ma). */
   function czasTreningu(p) { var k = p.cwiczenia.length * p.rundy; return p.przygotowanie + k * p.praca + (k - 1) * p.przerwa; }
   function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
@@ -257,6 +274,67 @@
     function podepnij(b, f) { wlasne.push(b); b.addEventListener("click", function (ev) { puscFokus(ev); f(); }); }
     function klik(id, f) { podepnij($(id), f); }
 
+    /* Duży obrazek w trakcie (blizna 622b): przy przygotowaniu i pracy bieżące ćwiczenie, w przerwie następne. Klatki przesuwa arkusz co 700 ms,
+       dopiero gdy wszystkie się wczytały (pauza je zatrzymuje, „mniej ruchu” w systemie zostawia pierwszą); film gra w pętli, a przy błędzie
+       wraca do zdjęcia. Bez obrazka albo gdy plik się nie wczyta, pole znika: zostaje sama nazwa, bez pustej ramki. Pole zmienia się tylko
+       z ćwiczeniem; poza treningiem jest puste, a film zatrzymany. */
+    var poleObrazu = $("cz-tr-obraz"), klatkiEl = $("cz-tr-klatki"), filmEl = $("cz-tr-film"), obrazDla = null, obrazNr = 0, zapas = [], filmGra = false;
+    function wyczysc(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+    function malyRuch() { try { return !!(g.matchMedia && g.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
+    function maFilm() { return filmEl.getAttribute("src") !== null; }
+    function bezFilmu() {
+      filmGra = false;
+      filmEl.hidden = true;
+      if (!maFilm()) return;
+      try { filmEl.pause(); } catch (e) {}
+      filmEl.removeAttribute("src");
+      try { filmEl.load(); } catch (e) {}
+    }
+    function bezObrazu() { obrazNr++; bezFilmu(); wyczysc(klatkiEl); klatkiEl.removeAttribute("data-gotowe"); poleObrazu.hidden = true; }
+    function pokazKlatki(adresy) {
+      var nr = obrazNr, wczytane = 0;
+      if (!adresy.length) return bezObrazu();
+      adresy.forEach(function (a) {
+        var im = d.createElement("img");
+        im.setAttribute("alt", "");
+        im.addEventListener("load", function () { wczytane++; if (nr === obrazNr && wczytane === adresy.length && adresy.length > 1) klatkiEl.setAttribute("data-gotowe", "1"); });
+        im.addEventListener("error", function () { if (nr === obrazNr) bezObrazu(); });
+        im.setAttribute("src", a);
+        klatkiEl.appendChild(im);
+      });
+      if (klatkiEl.style && typeof klatkiEl.style.setProperty === "function") klatkiEl.style.setProperty("--klatek", String(adresy.length));
+      klatkiEl.hidden = false;
+      poleObrazu.hidden = false;
+    }
+    function naZapas() { var z = zapas; bezFilmu(); wyczysc(klatkiEl); pokazKlatki(z); }
+    function graj(tak) {
+      if (tak === filmGra) return;
+      filmGra = tak;
+      try {
+        if (!tak) { filmEl.pause(); return; }
+        var p = filmEl.play();
+        if (p && typeof p.catch === "function") p.catch(function (e) { if (e && e.name !== "AbortError" && maFilm()) naZapas(); });
+      } catch (e) {}
+    }
+    filmEl.addEventListener("error", function () { if (maFilm()) naZapas(); });
+    function ustawObraz(c, pauza) {
+      var id = c ? c.id : null;
+      if (id === obrazDla) { if (maFilm()) graj(!pauza); return; }
+      obrazDla = id;
+      bezObrazu();
+      var o = id ? obraz(N, id) : null;
+      if (!o) return;
+      zapas = o.klatki;
+      if (o.film && !malyRuch()) {
+        filmEl.setAttribute("src", o.film);
+        filmEl.hidden = false;
+        klatkiEl.hidden = true;
+        poleObrazu.hidden = false;
+        return graj(!pauza);
+      }
+      pokazKlatki(o.klatki);
+    }
+
     programy(N).forEach(function (id, i) {
       var b = d.createElement("button"), nr = d.createElement("span"), nazwa = d.createElement("span"), meta = d.createElement("span");
       b.type = "button"; b.className = "cz-tr-prog"; b.setAttribute("data-program", id);
@@ -318,9 +396,19 @@
         tekst("cz-tr-program", st.plan.nazwa);
         tekst("cz-tr-poco", st.plan.poCo);
         while (lista.firstChild) lista.removeChild(lista.firstChild);
+        /* blizna 622b: mała miniatura przed nazwą (pierwsza klatka albo zdjęcie); bez obrazka albo gdy plik się nie wczyta, sama nazwa */
         st.plan.cwiczenia.forEach(function (c) {
-          var li = d.createElement("li");
-          li.textContent = c.nazwa + (c.strony ? " · każda " + c.strony : "");
+          var li = d.createElement("li"), nazwa = d.createElement("span"), o = obraz(N, c.id);
+          if (o && o.miniatura) {
+            var im = d.createElement("img");
+            im.className = "cz-tr-miniatura";
+            im.setAttribute("alt", "");
+            im.addEventListener("error", function () { try { li.removeChild(im); } catch (e) {} });
+            im.setAttribute("src", o.miniatura);
+            li.appendChild(im);
+          }
+          nazwa.textContent = c.nazwa + (c.strony ? " · każda " + c.strony : "");
+          li.appendChild(nazwa);
           lista.appendChild(li);
         });
         tekst("cz-tr-plan", opisPlanu(st.plan));
@@ -341,9 +429,11 @@
         tekst("cz-tr-pauza", st.pauza ? "Wznów" : "Pauza");
         $("cz-tr-wstecz").disabled = st.pauza;
         $("cz-tr-dalej").disabled = st.pauza;
+        ustawObraz(c, st.pauza);
       } else if (f === "po" && st.plan) {
         tekst("cz-tr-wynik", "Zrobione " + st.zrobione + " z " + st.razem + " " + (st.razem === 1 ? "ćwiczenia" : "ćwiczeń") + " · czas pracy " + mmss(st.czasPracy));
       }
+      if (f !== "trwa") ustawObraz(null, false);
       if (f !== poprzednia) { poprzednia = f; try { if (typeof o.poZmianie === "function") o.poZmianie(); } catch (e) {} }
     }
     $("cz-trening-wejscie").hidden = false;
@@ -351,5 +441,5 @@
   }
 
   g.BM_CZESLAW_TRENING = { LINIE: LINIE, KLAWISZE: KLAWISZE, odmiana: odmiana, slownie: slownie, plan: plan, programy: programy, czasTreningu: czasTreningu, mmss: mmss,
-    kwestie: kwestie, silnik: silnik, podlacz: podlacz };
+    kwestie: kwestie, silnik: silnik, podlacz: podlacz, obraz: obraz, OBRAZY_ADRES: OBRAZY_ADRES };
 })(globalThis);

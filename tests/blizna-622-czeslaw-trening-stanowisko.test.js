@@ -69,7 +69,7 @@ function kl(key, dodatki) {
 
 /* ── 1. jedna lista ── */
 test('(1) jedna lista: skład, opis, strony i obwód tylko w js/cwiczenia-nazwy.mjs, zawodnik.html czyta je z pliku', () => {
-  assert.deepStrictEqual(Object.keys(N), ['cwiczenia', 'programy', 'oddech', 'synonimy', 'sklad', 'poCo', 'strony', 'obwod']);
+  assert.deepStrictEqual(Object.keys(N), ['cwiczenia', 'programy', 'oddech', 'synonimy', 'sklad', 'poCo', 'strony', 'obwod', 'obrazy'], 'obrazy od blizna-622b (pilnuje tests/blizna-622b)');
   assert.deepStrictEqual(Object.keys(N.sklad), Object.keys(N.programy), 'każdy program ma skład, w tej samej kolejności co nazwy');
   assert.deepStrictEqual(Object.keys(N.poCo), Object.keys(N.programy));
   for (const [id, sklad] of Object.entries(N.sklad)) {
