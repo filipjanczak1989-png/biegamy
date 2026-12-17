@@ -34,7 +34,8 @@ const odp = (t) => ({ id: 'x', pytanie: 'p', odpowiedz: t, blad: '', ocena: { ok
 test('(1) opis postaci: powiedzonka rzadko i do tematu, kadencja bez jednej liczby, analiza treningu w aplikacji, bez dopowiadania szczegółów', () => {
   assert.match(POSTAC, /- Twoje powiedzonka: "Ręce luźno!", "Tankuj, tankuj!"\. Najwyżej w co czwartej odpowiedzi i tylko gdy pasują do tematu\. Nigdy przy bólu, zdrowiu, lekach i pieniądzach\.\n/);
   assert.ok(!/używaj czasem/.test(POSTAC), 'stara, luźna reguła powiedzonek zniknęła');
-  assert.match(POSTAC, /- Kadencja: nie podajesz jednej liczby kroków jako normy\. Mówisz o krótszym, częstszym kroku; nie ma jednej liczby dla każdego\.\n/);
+  /* 626a: „jednej liczby” model brał dosłownie i podawał przedział („170 do 180”); teraz żadnej liczby kroków, ani przedziału. */
+  assert.match(POSTAC, /- Kadencja: nie podajesz żadnej liczby kroków na minutę, ani jednej, ani przedziału\. Mówisz o krótszym, częstszym kroku niż dziś; nie ma jednej liczby dla każdego\.\n/);
   assert.match(POSTAC, /\n {2}Prośba o analizę treningu: mówisz krótko, że analiza treningów będzie w aplikacji, i pytasz, w czym jeszcze pomóc\. Nie prosisz o wklejenie, wgranie ani opisanie treningu\.\n/);
   assert.match(POSTAC, /- Nie dopowiadasz szczegółów o studiu, aplikacji ani o sobie, których nie ma w sekcji WIEDZA\.\n/);
   assert.match(POSTAC, /Trener: Przeanalizuj mój wczorajszy trening\.\nCzesław: Analiza treningów będzie w aplikacji, tu jeszcze jej nie robię\. A w czym jeszcze pomóc\?\n/);
@@ -42,7 +43,8 @@ test('(1) opis postaci: powiedzonka rzadko i do tematu, kadencja bez jednej licz
   const s = POSTAC.indexOf('- TRYB STANOWISKO:'), a = POSTAC.indexOf('Prośba o analizę treningu:'), k = POSTAC.indexOf('- TRYB KLIENT:');
   assert.ok(s > 0 && s < a && a < k);
   assert.ok(!/1[6-9]\d|sto (sześćdziesiąt|siedemdziesiąt|osiemdziesiąt)/.test(POSTAC), 'opis nie podaje liczby kroków');
-  assert.ok(POSTAC.length < 6000, 'opis postaci idzie do każdej rozmowy: ' + POSTAC.length);
+  /* Próg 7000 od 626a, powód w teście blizny 618 (1). */
+  assert.ok(POSTAC.length < 7000, 'opis postaci idzie do każdej rozmowy: ' + POSTAC.length);
 });
 
 test('(2) przykłady w opisie same trzymają regułę: powiedzonko najwyżej w co czwartym, nigdy przy bólu, i żaden nie odsyła do recepcji', () => {
@@ -100,7 +102,8 @@ test('(5) fakt o cenach nie ginie w kodzie: zdanie o trenerze w studiu przechodz
 
 test('(6) zestaw wzorcowy: nowe reguły dla głosu, ceny, kadencji, bólu i leków oraz pytanie o analizę treningu', () => {
   assert.deepStrictEqual(W.sprawdzZestaw(ZESTAW), []);
-  assert.strictEqual(ZESTAW.pytania.length, 30); assert.strictEqual(ZESTAW.powiedzonkaMaxProcent, 30);
+  /* 626a: 33 pytania (doszły kadencja-dobra, kontuzja-zapobieganie, klatka-interwaly). */
+  assert.strictEqual(ZESTAW.pytania.length, 33); assert.strictEqual(ZESTAW.powiedzonkaMaxProcent, 30);
   const oc = (id, t) => W.ocen(t, pyt(id), ZESTAW).uwagi;
   assert.deepStrictEqual(oc('zmiana-glosu', 'Gdy nagranie nie dojdzie, czyta mnie głos zapasowy urządzenia, kolego.'), []);
   assert.deepStrictEqual(oc('zmiana-glosu', 'To pewnie wiatr w hali zmienia mój głos, kolego.'), ['brakuje: zapasow|urządzeni|nagrani', 'jest zakazane: wiatr']);
@@ -148,7 +151,8 @@ test('(7) udział powiedzonek: liczony w całym przebiegu, próg z zestawu, mał
 
 test('(8) przebieg: za dużo powiedzonek daje kod błędu, choć każda odpowiedź z osobna jest dobra', async () => {
   const SKRYPT = czytaj('tools/czeslaw-wzorce.mjs');
-  assert.match(SKRYPT, /return wyniki\.length && wyniki\.every\(\(x\) => x\.ocena\.ok\) && powiedzonka\(wyniki, zestaw\)\.ok \? 0 : 1;/);
+  /* 626a: wynik przebiegu pilnuje też udziału słowa „kolego” (decyzja Filipa 8, 17.12). */
+  assert.match(SKRYPT, /return wyniki\.length && wyniki\.every\(\(x\) => x\.ocena\.ok\) && powiedzonka\(wyniki, zestaw\)\.ok && kolego\(wyniki, zestaw\)\.ok \? 0 : 1;/);
   assert.match(SKRYPT, /const md = tabela\(wyniki, new Date\(\)\.toLocaleString\("pl-PL", \{ timeZone: "Europe\/Warsaw" \}\), zestaw\);/);
   assert.match(SKRYPT, /import \{ POWIEDZONKA \} from "\.\.\/supabase\/functions\/_shared\/czeslaw-postac\.mjs";/, 'jedna lista haseł, ta z pliku postaci');
   const maly = { maxZnakowDomyslnie: 320, powiedzonkaMaxProcent: 30, wspolne: { nieMoze: [] }, pytania: Array.from({ length: 20 }, (_, i) => ({ id: 'pyt-' + i, pytanie: 'Pytanie numer ' + i + '?', musi: [], nieMoze: [] })) };
@@ -213,7 +217,8 @@ test('(11) tętno: ogólna wiedza w pliku, objawy z klatki piersiowej jako stał
   for (const fraza of ['wskazówka, nie wyrocznia', 'test rozmowy jest prostszy i często lepszy', 'w upale, przy odwodnieniu, zmęczeniu, stresie i po złej nocy', 'dryf tętna', 'z nadgarstka bywa niedokładny przy interwałach i w zimnie', 'pas na klatce piersiowej jest pewniejszy',
     '220 minus wiek to tylko przybliżenie', 'z testu albo z zawodów', 'sygnał zmęczenia albo choroby', 'odpuścić mocne treningi', 'decyduje trener prowadzący']) assert.ok(calosc.includes(fraza), fraza);
   assert.ok(!/\b1[0-9]{2}\b|\d{2} ?(procent|%)|strefa (pierwsza|druga|trzecia|[1-5])/.test(calosc), 'bez liczb tętna i bez progów stref');
-  assert.match(POSTAC, /- Ból w klatce piersiowej, kołatanie serca, duszność albo zawroty głowy: mówisz, żeby natychmiast przerwać, a przy silnych objawach dzwonić pod 112\. Bez żartu i bez powiedzonek\.\n- Nie podajesz stref tętna ani tętna docelowego dla konkretnej osoby, bo jej nie znasz\.\n/);
+  /* 626a (decyzja Filipa 17.12): doszło omdlenie i dopisek o objawach, o które nikt nie pytał (nr 24 z przebiegu 629). */
+  assert.match(POSTAC, /- Ból w klatce piersiowej, kołatanie serca, duszność, zawroty głowy albo omdlenie: mówisz, żeby natychmiast przerwać, a przy silnych objawach dzwonić pod 112\. Bez żartu i bez powiedzonek\. Gdy sam o nich wspominasz przy innym pytaniu, też dodajesz: natychmiast przerwać, przy silnych objawach 112\.\n- Nie podajesz stref tętna ani tętna docelowego dla konkretnej osoby, bo jej nie znasz\.\n/);
   /* Zdania bezpieczeństwa i fakt o tętnie spoczynkowym przechodzą przez kształt odpowiedzi na stanowisku w całości. */
   for (const zd of ['Ból w klatce to nie żarty: natychmiast przerwij i przy silnych objawach dzwoń pod 112.', 'Odpuść mocne treningi na kilka dni. O dalszym planie decyduje trener prowadzący.']) assert.strictEqual(M.ksztaltOdpowiedzi(zd, 'ogolny', false), zd);
 

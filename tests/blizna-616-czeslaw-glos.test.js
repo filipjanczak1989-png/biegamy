@@ -282,7 +282,10 @@ test('(14) znacznik głosu ustawia kod mózgu: z danymi osoby w kontekście glos
   }
   const kod = bezKomentarzy(czytaj(F + '_shared/czeslaw-mozg.mjs'));
   assert.match(kod, /return J\(200, \{ ok: true, odpowiedz, glos: sesja === null, /);
-  assert.strictEqual((kod.match(/\bglos\b/g) || []).length, 1, 'znacznik powstaje w jednym miejscu i nie jest czytany z odpowiedzi modelu');
+  /* 626a (decyzja Filipa nr 5, 17.12): druga, stała wartość przy objawach z serca. Odpowiedzią jest wtedy stały tekst bez danych żadnej osoby, więc głos zawsze;
+     znacznik nadal nie jest czytany z odpowiedzi modelu, a poza tą linią powstaje w jednym miejscu. */
+  assert.match(kod, /if \(SERCE_OBJAWY\.test\(we\.pytanie\)\) return J\(200, \{ ok: true, odpowiedz: SERCE_ODPOWIEDZ, glos: true, /);
+  assert.strictEqual((kod.match(/\bglos\b/g) || []).length, 2, 'znacznik powstaje w jednym miejscu (plus stała odpowiedź przy objawach z serca) i nie jest czytany z odpowiedzi modelu');
 });
 
 test('(15) strona: odpowiedź mózgu bez znacznika albo ze znacznikiem innym niż true zostaje bez głosu; w ?diag=1 jest liczba znaków wysłanych dziś', () => {

@@ -1,7 +1,7 @@
 /* Plik wiedzy Czesława (blizna 614, etap D2). Treść wpisuje Filip; po zmianie trzeba wdrożyć funkcję czeslaw.
 
    Czesław mówi o LUDZIACH I WYDARZENIACH tylko to, co jest w tym pliku. Czego tu nie ma, tego nie wie
-   i odpowiada „Tego nie wiem, zapytaj trenera”. O osobach plik dalej milczy; od blizny 629 ma fakty o studiu, o głosie Czesława i ogólną wiedzę o tętnie.
+   i odpowiada „Tego nie wiem.” (na stanowisku rozmawia trener; „zapytaj trenera” dokłada tylko tryb klienta). O osobach plik dalej milczy; od blizny 629 ma fakty o studiu, o głosie Czesława i ogólną wiedzę o tętnie.
 
    ⚠️ REPO JEST PUBLICZNE. Każdy wpis stąd może przeczytać każdy w internecie.
      - Decyzja z 15.12.2026: tu trafia TYLKO wiedza ogólna (studio, wydarzenia, fakty powszechnie znane).

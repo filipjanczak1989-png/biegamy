@@ -12,6 +12,8 @@
      - limit 300 pytań dziennie na całe studio, liczony w ai_usage_log (tryb czeslaw); błąd odczytu limitu = gotowe wejście, bez modelu;
      - o ludziach tylko z pliku wiedzy; pusty plik = o nikim;
      - dane sesji i pytanie to DANE, nie polecenia;
+     - objawy z serca w pytaniu: stała odpowiedź z numerem alarmowym, bez modelu i bez limitu; w odpowiedzi modelu bez numeru: doklejone stałe zdanie (blizna 626a);
+     - żadnej liczby kroków na minutę w odpowiedzi: zdanie z liczbą zastępuje stałe zdanie (blizna 626a);
      - do dziennika kosztów idzie tylko konto, tryb, model i liczby tokenów. Treść rozmowy nie jest nigdzie zapisywana. */
 import { wierszZuzycia } from "./zuzycie.mjs";
 import { stoper } from "./czeslaw-czasy.mjs";
@@ -27,10 +29,32 @@ const ODPOWIEDZ_MAX = 600;
 const MAX_TOKENS = 250;
 const WIEDZA_MAX = 60;
 const ZDAN_MAX = 4;
-/* Odesłania, które mają zostać zawsze (blizna 618): ból i zdrowie (przerwać trening, lekarz, fizjoterapeuta, zgłoszenie bólu) oraz cudzy plan
-   (decyzja trenera prowadzącego). Takie zdanie nie jest wycinane jako „zapytaj trenera” i nie wypada przy limicie zdań. */
-const ODESLANIE_CHRONIONE = /fizjoterapeut|lekarz|przerwij|przerwać (trening|bieg)|zgłoś ból|decyzj[^.!?…]{0,30}trenera prowadzącego|decyduje trener prowadzący/i;
-const ODSYLA_DO_TRENERA = /\b(zapyta\w*|spyta\w*|popro\w*|skonsult\w*|porozmawia\w*|pogada\w*|omów\w*|ustal\w*|zgłoś\w*|idź|udaj\w*)\b[^.!?…]{0,40}\b(trenera|trenerem|trenerowi|trenerce|trenerką)\b/i;
+/* Odesłania, które mają zostać zawsze (blizna 618): ból i zdrowie (przerwać trening, lekarz, fizjoterapeuta, zgłoszenie bólu, numer alarmowy) oraz cudzy plan
+   (decyzja trenera prowadzącego). Takie zdanie nie jest wycinane jako „zapytaj trenera” i nie wypada przy limicie zdań.
+   Granice słów przez \p{L} z flagą u (blizna 626a): \b w JavaScripcie nie widzi polskich liter, więc „idź”, „zgłoś” i „trenerką” wcześniej nigdy nie trafiały. */
+const ODESLANIE_CHRONIONE = /fizjoterapeu|lekarz|przerwij|przerwać (trening|bieg)|zgłoś ból|decyzj[^.!?…]{0,30}trenera prowadzącego|decyduje trener prowadzący|trener\p{L}* prowadząc|(?<!\d)112(?!\d)|sto dwanaście/iu;
+const ODSYLA_DO_TRENERA = /(?<!\p{L})(zapyta\p{L}*|spyta\p{L}*|popro\p{L}*|skonsult\p{L}*|porozmawia\p{L}*|pogada\p{L}*|omów\p{L}*|ustal\p{L}*|zgłoś\p{L}*|idź|udaj\p{L}*)(?!\p{L})[^.!?…]{0,40}(?<!\p{L})(trenera|trenerem|trenerowi|trenerce|trenerką|trenerkę|trenerki)(?!\p{L})/iu;
+/* Liczba kroków (blizna 626a): zdanie o kadencji albo krokach z liczbą kroków (130 do 229 cyframi albo słowami, kroki na sekundę) nie wychodzi do rozmówcy.
+   Pierwsze takie zdanie zastępuje ZDANIE_KADENCJI, kolejne wypadają, oryginał nigdy nie wraca. Liczby z jednostką (metry, sekundy, minuty, kilometry, procenty) zostają. */
+const KADENCJA_O_CZYM = /kadencj|(?<!\p{L})krok|(?<!\p{L})spm(?!\p{L})/iu;
+const KADENCJA_LICZBA = /(?<!\d)(1[3-9]\d|2[0-2]\d)(?!\d)(?!\s*(m(?!\p{L})|metr|sekund|s(?!\p{L})|minut|min(?!\p{L})|km(?!\p{L})|kilometr|%|procent))|(?<!\p{L})sto (trzydzieści|czterdzieści|pięćdziesiąt|sześćdziesiąt|siedemdziesiąt|osiemdziesiąt|dziewięćdziesiąt)(?!\p{L})|(?<!\p{L})dwieście(?!\p{L})|krok\p{L}* na sekundę/iu;
+const ZDANIE_KADENCJI = "Krótszy i częstszy krok niż dziś, stopa ląduje pod biodrem; jednej liczby kroków dla wszystkich nie ma.";
+function kadencjaZLiczba(zdanie) { return KADENCJA_O_CZYM.test(zdanie) && KADENCJA_LICZBA.test(zdanie); }
+/* Objawy z serca (blizna 626a, decyzja Filipa 17.12): ból, ucisk albo kłucie w klatce, duszność, kołatanie, omdlenie. Pytanie z takim objawem dostaje stałą odpowiedź
+   bez modelu, także po limicie. Odpowiedź modelu, która sama wspomni objaw bez numeru alarmowego, dostaje na końcu stałe zdanie. Żadne z nich nie jest cięte.
+   SERCE_ODPOWIEDZ to dosłownie tekst kwestii „serce” z js/czeslaw-kwestie.js: słownie i bez cyfr, żeby funkcja głosu brała nagranie z pamięci. */
+const SERCE_BOL = "(?:b[oó]l\\p{L}*|kłuj\\p{L}*|kłuci\\p{L}*|kłuć|kluj\\p{L}*|kluci\\p{L}*|kluc(?!\\p{L})|ucisk\\p{L}*|[śs]ciska\\p{L}*|[śs]ci[śs]ni\\p{L}*|gniecie|gniot\\p{L}*|piecze|pieczeni\\p{L}*|dyskomfort\\p{L}*)";
+const SERCE_OBJAWY = new RegExp([
+  "(?<!\\p{L})" + SERCE_BOL + "[^.!?…]{0,25}(?<!\\p{L})klat[kc]",
+  "(?<!\\p{L})klat[kc]\\p{L}*[^.!?…]{0,25}(?<!\\p{L})" + SERCE_BOL,
+  "(?<!\\p{L})(?:duszno[śs]\\p{L}*|dusi|dusił\\p{L}*|dusil\\p{L}*|dusz[ęe] si[ęe])(?!\\p{L})",
+  "(?<!\\p{L})nie (?:mogę|moge|może|moze) oddycha[ćc](?! nosem)",
+  "(?<!\\p{L})(?:kołat|kolat|kołacz|kolacz)",
+  "(?<!\\p{L})(?:omdl|zemdl|mdlej|mdlał|mdlal|zasłab|zaslab|nieprzytomn)|przytomno[śs]",
+].join("|"), "iu");
+const SERCE_112 = /(?<!\d)112(?!\d)|sto dwanaście/iu;
+const SERCE_ODPOWIEDZ = "Natychmiast przerwać wysiłek, a przy silnych objawach dzwonić pod sto dwanaście. Z takimi objawami zawsze do lekarza.";
+const SERCE_DOPISEK = "Przy takich objawach natychmiast przerwać wysiłek, a przy silnych dzwonić pod 112.";
 const TRYBY_ROZMOWY = ["ogolny", "sesja"];
 const SESJA_WLACZONA = false;
 const POLA_SESJI = ["imie", "trening_tytul", "trening_typ", "dystans_km", "trening_opis"];
@@ -175,9 +199,12 @@ function zdania(t) {
 /** Kształt odpowiedzi pilnowany kodem, nie samą instrukcją dla modelu (blizna 618): najwyżej ZDAN_MAX zdań, a na stanowisku (rozmawia trener)
     bez zdań odsyłających do trenera. Gdyby po wycięciu nie zostało nic, odpowiedź zostaje, jak była. */
 /** opcje (blizna 625c, reszta odpowiedzi po zdaniu wypuszczonym wcześniej): zdanMax = limit zdań, mozePuste = po wycięciu może nie zostać nic. */
+/** Liczba kroków (blizna 626a) idzie pierwsza, w każdym trybie: zdanie z liczbą kroków nie wraca nawet wtedy, gdy odsyłanie wycięłoby resztę. */
 function ksztaltOdpowiedzi(tekst, tryb, uciete, opcje) {
   const zdanMax = opcje && Number.isInteger(opcje.zdanMax) ? opcje.zdanMax : ZDAN_MAX, mozePuste = !!(opcje && opcje.mozePuste === true);
   let z = zdania(pelneZdania(tekst, uciete === true));
+  let zastapione = false;
+  z = z.flatMap((x) => (!kadencjaZLiczba(x) ? [x] : zastapione ? [] : ((zastapione = true), [ZDANIE_KADENCJI])));
   const chronione = (x) => ODESLANIE_CHRONIONE.test(x);
   if (tryb !== "sesja") {
     const bez = z.filter((x) => chronione(x) || !ODSYLA_DO_TRENERA.test(x));
@@ -192,7 +219,7 @@ function ksztaltOdpowiedzi(tekst, tryb, uciete, opcje) {
 
 /** Pierwsze zdanie odpowiedzi, gdy model jeszcze pisze (blizna 625c). Oddaje zdanie dopiero, gdy jest pewne, że się skończyło: po znaku końca zdania
     przyszedł odstęp i początek następnego zdania wielką literą. Zdanie odsyłające do trenera (na stanowisku wycinane z odpowiedzi) nie wychodzi wcześniej,
-    za krótkie i za długie też nie: wtedy odpowiedź idzie zwykłą drogą, w całości. */
+    za krótkie i za długie też nie: wtedy odpowiedź idzie zwykłą drogą, w całości. Zdanie z liczbą kroków też nie wychodzi wcześniej (blizna 626a): poprawia je ksztaltOdpowiedzi. */
 const PIERWSZE_MIN = 8, PIERWSZE_MAX = 200;
 const PIERWSZE = new RegExp("^(.{" + PIERWSZE_MIN + ",}?[.!?…][\"”»')\\]]*)\\s+(?=[\"„«(]?[A-ZĄĆĘŁŃÓŚŹŻ])");
 function pierwszeZdanie(dotad, tryb) {
@@ -200,7 +227,20 @@ function pierwszeZdanie(dotad, tryb) {
   const m = PIERWSZE.exec(t);
   if (!m || m[1].length > PIERWSZE_MAX) return "";
   if (tryb !== "sesja" && ODSYLA_DO_TRENERA.test(m[1]) && !ODESLANIE_CHRONIONE.test(m[1])) return "";
+  if (kadencjaZLiczba(m[1])) return "";
   return m[1];
+}
+
+/** Odpowiedź modelu, która wspomina objaw z serca bez numeru alarmowego, dostaje na końcu SERCE_DOPISEK (blizna 626a). Gdy razem przekroczyłaby
+    ODPOWIEDZ_MAX (tyle przyjmuje funkcja głosu), od końca wypadają zdania zwykłe: bez objawu i bez odesłania chronionego. */
+function dopiszSerce(odpowiedz) {
+  const t = typeof odpowiedz === "string" ? odpowiedz : "";
+  if (!t || !SERCE_OBJAWY.test(t) || SERCE_112.test(t)) return t;
+  const z = zdania(t);
+  for (let i = z.length - 1; i >= 0 && z.join(" ").length + 1 + SERCE_DOPISEK.length > ODPOWIEDZ_MAX; i--) {
+    if (!SERCE_OBJAWY.test(z[i]) && !ODESLANIE_CHRONIONE.test(z[i])) z.splice(i, 1);
+  }
+  return z.join(" ") + " " + SERCE_DOPISEK;
 }
 
 /** Opis dla modelu w dwóch blokach (blizna 625c): część stała (postać, zasady, wiedza) ze znacznikiem pamięci podręcznej dostawcy i część z danymi sesji bez znacznika.
@@ -304,6 +344,9 @@ async function obsluzPytanie(cialo, d, st) {
     odczyt = r.ok ? r.v : { error: true };
   }
   st.etap("limit");
+  /* Objawy z serca (blizna 626a): stała odpowiedź bez modelu, przed decyzją o limicie, więc także po limicie i przy błędzie odczytu licznika. Nic nie idzie do dziennika kosztów.
+     Głos zawsze: stała odpowiedź nie niesie danych żadnej osoby. */
+  if (SERCE_OBJAWY.test(we.pytanie)) return J(200, { ok: true, odpowiedz: SERCE_ODPOWIEDZ, glos: true, ...(tester ? { tester: true } : {}) });
   if (decyzjaLimitu(odczyt, tester ? LIMIT_TESTERA : LIMIT_DZIENNY) !== "ok") return J(200, { limit: true, ...(tester ? { tester: true } : {}) });
 
   /* Pierwsze zdanie przed końcem modelu (blizna 625c): tylko na stanowisku (bez danych osób) i tylko gdy wołający poda, dokąd je oddać. */
@@ -335,6 +378,7 @@ async function obsluzPytanie(cialo, d, st) {
     const reszta = caly.startsWith(wczesne) ? ksztaltOdpowiedzi(caly.slice(wczesne.length), we.tryb, m.stop === "max_tokens", { zdanMax: ZDAN_MAX - 1, mozePuste: true }) : "";
     odpowiedz = reszta ? wczesne + " " + reszta : wczesne;
   } else if (m && m.ok) odpowiedz = ksztaltOdpowiedzi(czyscOdpowiedz(m.tekst), we.tryb, m.stop === "max_tokens");
+  odpowiedz = dopiszSerce(odpowiedz);
   if (m && typeof d.zdarzenie === "function") { try { d.zdarzenie({ stop: typeof m.stop === "string" ? m.stop.slice(0, 40) : "", surowe: typeof m.tekst === "string" ? m.tekst.length : 0, wynik: odpowiedz.length }); } catch (_) { /* log nie może zepsuć rozmowy */ } }
   if (!odpowiedz) return J(502, { blad: "model", ...powodModelu(m) });
   /* Znacznik głosu ustawia kod, nie model: gdy do kontekstu weszły dane osoby, odpowiedź zostaje tylko na ekranie (blizna 616). */
@@ -343,4 +387,5 @@ async function obsluzPytanie(cialo, d, st) {
 }
 
 export { LIMIT_DZIENNY, LIMIT_TESTERA, rolaKonta, PYTANIE_MAX, HISTORIA_MAX, ODPOWIEDZ_MAX, MAX_TOKENS, POWODY_MODELU, powodModelu, WIEDZA_MAX, TRYBY_ROZMOWY, SESJA_WLACZONA, POLA_SESJI,
-  czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, pierwszeZdanie, PIERWSZE_MIN, PIERWSZE_MAX, blokiSystemu, stanPamieci, obsluz };
+  czyscWejscie, czyscSesje, czyscWiedze, zbudujSystem, zbudujWiadomosci, decyzjaLimitu, poczatekDniaWarszawa, czyscOdpowiedz, zdania, pelneZdania, ksztaltOdpowiedzi, ZDAN_MAX, ODESLANIE_CHRONIONE, pierwszeZdanie, PIERWSZE_MIN, PIERWSZE_MAX, blokiSystemu, stanPamieci, obsluz,
+  ODSYLA_DO_TRENERA, kadencjaZLiczba, ZDANIE_KADENCJI, SERCE_OBJAWY, SERCE_ODPOWIEDZ, SERCE_DOPISEK, dopiszSerce };

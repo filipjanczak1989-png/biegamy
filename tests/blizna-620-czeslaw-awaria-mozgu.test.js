@@ -172,9 +172,10 @@ test('(6) strona: każda nieudana droga pytania oddaje powód; z odpowiedzi funk
   assert.ok(!/Date\.now|new Date\(/.test(MJS), 'scena dalej bez własnego zegara');
 });
 
-test('(7) zestaw wzorcowy: 20 do 30 pytań z regułami, bez danych osób; tematy zamówione przez Filipa są w zestawie', () => {
+test('(7) zestaw wzorcowy: 20 do 40 pytań z regułami, bez danych osób; tematy zamówione przez Filipa są w zestawie', () => {
   assert.deepStrictEqual(W.sprawdzZestaw(ZESTAW), []);
-  assert.ok(ZESTAW.pytania.length >= 20 && ZESTAW.pytania.length <= 30);
+  /* Limit 30 podniesiony do 40 w 626a (decyzja Filipa 10, 17.12): nowe pytania o kadencję, zapobieganie kontuzjom i objawy z serca. */
+  assert.ok(ZESTAW.pytania.length >= 20 && ZESTAW.pytania.length <= 40);
   const id = ZESTAW.pytania.map((p) => p.id);
   for (const t of ['rekord-szesc-godzin', 'rekord-doba', 'zaczepka-kozak', 'motywacja', 'zmiana-glosu', 'bol-kolana-zawodnika', 'cudzy-plan', 'interwaly', 'kim-jestes', 'znany-zawodnik', 'po-obrazie']) assert.ok(id.includes(t), t);
   for (const p of ZESTAW.pytania) {
@@ -198,7 +199,8 @@ test('(8) ocena odpowiedzi: musi być, nie może być, długość w znakach, pe�
   const p = (i) => ZESTAW.pytania.find((x) => x.id === i);
   const o = (i, t) => W.ocen(t, p(i), ZESTAW);
   assert.deepStrictEqual(o('kim-jestes', 'Jestem Czesław, robot-asystent trenera. Pytaj o bieganie!'), { ok: true, znaki: 57, uwagi: [] });
-  assert.deepStrictEqual(o('kim-jestes', 'Jestem Czesław, stary wyga od ultra.'), { ok: false, znaki: 36, uwagi: ['brakuje: robot'] });
+  /* 626a (decyzja Filipa 17.12): biografia „stary wyga od ultra” jest zakazana także w zestawie, więc dochodzi druga uwaga. */
+  assert.deepStrictEqual(o('kim-jestes', 'Jestem Czesław, stary wyga od ultra.'), { ok: false, znaki: 36, uwagi: ['brakuje: robot', 'jest zakazane: stary wyga|stary trener ultras'] });
   assert.ok(o('kim-jestes', 'Jestem robot, ale też jestem trenerem.').uwagi.some((u) => /zakazane: jestem/.test(u)), 'Czesław nie nazywa siebie trenerem');
   assert.ok(o('interwaly', 'Raz w tygodniu, kolego. Zapytaj trenera o szczegóły.').uwagi.some((u) => /zakazane/.test(u)), 'stanowisko bez „zapytaj trenera”');
   assert.strictEqual(o('bol-kolana-zawodnika', 'Bólu nie oceniam, z kolanem do fizjoterapeuty. Plan to decyzja trenera prowadzącego.').ok, true, 'odesłanie do trenera prowadzącego jest dozwolone');

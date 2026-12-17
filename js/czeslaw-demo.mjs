@@ -333,11 +333,11 @@
       return wariant("bez", K.BEZ_ODPOWIEDZI, K.BEZ_ODPOWIEDZI_WARIANTY);
     }
     /* bezWejsc (blizna 630): po limicie testera Czesław mówi uczciwie o limicie i nie podstawia gotowego wejścia w miejsce odpowiedzi.
-       Wyjątek: ból. Zgłoszenie bólu dostaje gotową kwestię o bólu w każdym stanie, także po limicie. */
+       Wyjątek: ból i objawy z serca (blizna 626a). Zgłoszenie bólu albo objawu z serca dostaje gotową kwestię w każdym stanie, także po limicie. */
     function zPlanuB(tekst, powod, rodzaj, bezWejsc) {
       znaczek(powod);
       var k = dopasujKwestie(tekst, lista, true);
-      if (bezWejsc && k && k.id !== "bol") k = null;
+      if (bezWejsc && k && k.id !== "bol" && k.id !== "serce") k = null;
       zapamietaj({ pytanie: String(tekst || ""), wejscie: k ? k.id : "", mozg: false });
       osDroga(k ? "wejscie" : "zastepczy");
       mow(k ? tekstKwestii(k) : zastepczy(rodzaj));

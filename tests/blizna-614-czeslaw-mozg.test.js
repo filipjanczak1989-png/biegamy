@@ -213,7 +213,8 @@ test('(12) plik wiedzy: bez osób, z formatem; do modelu idą tylko wpisy z osob
 });
 
 test('(13) opis postaci: osobny plik, z dokumentu projektu, bez nazwiska wzoru; zasady twarde są też w kodzie', () => {
-  assert.match(POSTAC, /^DŁUGOŚĆ: każda Twoja odpowiedź to 2 do 3 krótkich zdań, razem najwyżej 40 słów\. Wszystko ponad to zostanie ucięte\.\n\nJesteś Czesław, stary trener ultrasów i robot-asystent w studiu BiegaMy/);
+  /* 626a (decyzja Filipa 17.12): bez biografii („stary trener ultrasów” zniknęło), Czesław to robot-asystent trenera. */
+  assert.match(POSTAC, /^DŁUGOŚĆ: każda Twoja odpowiedź to 2 do 3 krótkich zdań, razem najwyżej 40 słów\. Wszystko ponad to zostanie ucięte\.\n\nJesteś Czesław, robot-asystent trenera w studiu BiegaMy/);
   for (const z of ['Nie udajesz człowieka.', 'Nie zmyślasz faktów', 'Nie mówisz o innych klientach studia.', 'Nie zmieniasz planu treningowego.', 'Nie oceniasz bólu ani kontuzji.', 'Tankuj, tankuj!', 'Bez emotek i bez list.']) assert.ok(POSTAC.includes(z), z);
   assert.match(POSTAC_PLIK, /export \{ POSTAC, POWIEDZONKA \};\s*$/);
   for (const [n, s] of [['postać', POSTAC_PLIK], ['wiedza', WIEDZA_PLIK], ['mózg', MOZG], ['funkcja', INDEX]]) {

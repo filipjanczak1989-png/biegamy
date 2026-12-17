@@ -122,7 +122,8 @@ test('(5) strona: diagnoza odświeża się po zdarzeniu sceny i dostaje ostatni 
 
 test('(6) każde wejście ma 3 do 5 różnych wersji, krótkich; podstawowa zostaje pierwsza', () => {
   const { g } = swiat(), K = g.BM_CZESLAW_KWESTIE;
-  assert.strictEqual(K.KWESTIE.length, 11);
+  /* 626a: dwunasta kwestia „serce” (objawy z serca, decyzja Filipa 17.12). */
+  assert.strictEqual(K.KWESTIE.length, 12);
   K.KWESTIE.forEach((k) => {
     const w = wszystkie(k);
     assert.ok(w.length >= 3 && w.length <= 5, k.id + ': ' + w.length + ' wersji');
@@ -142,7 +143,8 @@ test('(7) warianty trzymają zasady postaci: powiedzonka dosłownie, ból i plan
   po('robot').forEach((t) => assert.match(t, /robot/i));
   po('powitanie').forEach((t) => assert.match(t, /robot/i));
   K.BEZ_ODPOWIEDZI_WARIANTY.concat([K.BEZ_ODPOWIEDZI]).forEach((t) => assert.ok(!/trener|nie wiem/i.test(t), 'od 620 bez „nie wiem” i bez odesłania do trenera: ' + t));
-  const rodzaj = K.KWESTIE.map((k) => wszystkie(k).join(' ')).concat(K.NIE_DOSLYSZALEM_WARIANTY, K.BEZ_ODPOWIEDZI_WARIANTY).join(' ').replace(/Wszystko widziałem, wszystko przebiegłem/, '');
+  /* 626a: wyjątek dla „Wszystko widziałem, wszystko przebiegłem” zniknął razem z biografią w powitaniu (decyzja Filipa 17.12); skan obejmuje teraz wszystko. */
+  const rodzaj = K.KWESTIE.map((k) => wszystkie(k).join(' ')).concat(K.NIE_DOSLYSZALEM_WARIANTY, K.BEZ_ODPOWIEDZI_WARIANTY).join(' ');
   const L = '[a-ząęóśłżźćń]';
   assert.ok(!new RegExp(L + '+(łeś|łaś)(?!' + L + ')|byś ' + L + '+ł(?!' + L + ')|(^|[^a-ząęóśłżźćń])(mógł|niósł|biegł|zrobił|poszedł)(?!' + L + ')', 'i').test(rodzaj), 'zdania do rozmówcy bez rodzaju w czasowniku');
   const calosc = K.KWESTIE.map((k) => wszystkie(k).join(' ')).join(' ');

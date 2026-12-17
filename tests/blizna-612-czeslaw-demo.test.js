@@ -145,7 +145,8 @@ test('(5) wejścia: trzy od Filipa dosłownie, robot, ból i plan odsyłają do 
   assert.match(po('tankuj').tekst, /^Tankuj, tankuj!/);
   assert.match(po('powitanie').tekst, /robot-asystent trenera/);
   assert.match(po('robot').tekst, /Jestem robotem, nie człowiekiem/);
-  assert.match(po('bol').tekst, /przerywamy/); assert.match(po('bol').tekst, /trenerowi/);
+  /* 626a (decyzja Filipa 17.12): ból najpierw do fizjoterapeuty albo lekarza, potem zgłoszenie bólu w aplikacji; trener dowiaduje się ze zgłoszenia. */
+  assert.match(po('bol').tekst, /^Przerywamy: z bólem do fizjoterapeuty albo lekarza/); assert.match(po('bol').tekst, /Zgłoś ból w aplikacji, trener/);
   assert.match(po('plan').tekst, /Planu nie zmieniam/);
   assert.deepStrictEqual(Array.from(K.KWESTIE).filter((k) => k.doAkceptacji).map((k) => k.id), ['kadencja', 'druga-polowa', 'podbieg']);
   const idy = K.KWESTIE.map((k) => k.id);
@@ -244,7 +245,8 @@ test('(9) cisza w mikrofonie = „nie dosłyszałem”; blokada mikrofonu = pole
   assert.strictEqual(b.scena.stan(), 'gotowy');
   b.el.pole.value = 'boli mnie łydka';
   b.el.pisz.wyslij('submit', { preventDefault() {} }); await tik();
-  assert.match(b.el.odpowiedz.textContent, /przerywamy/);
+  /* 626a: tekst bólu w układzie Filipa (17.12) zaczyna się od „Przerywamy:”, wcześniej „przerywamy” stało w środku zdania. */
+  assert.match(b.el.odpowiedz.textContent, /^Przerywamy: z bólem do fizjoterapeuty albo lekarza/);
   assert.strictEqual(b.el.pole.value, '');
   for (const kod of ['network', 'language-not-supported', 'audio-capture', 'cokolwiek']) assert.strictEqual(b.C.komunikatRozpoznawania(kod).pisz, true, kod);
   assert.strictEqual(b.C.komunikatRozpoznawania('aborted').pisz, false);

@@ -43,7 +43,9 @@ test('(1) postać: dwa tryby rozmowy, konkret w 2–4 zdaniach, humor, fakty bez
     'Odsyłasz tylko w trzech sprawach', 'TRYB KLIENT: rozmawia z Tobą klient studia', 'Sprawdzę, jak dostanę wyszukiwarkę.', 'Potem i tak dajesz wiedzę treningową', 'Zaczepkę albo docinek kwitujesz żartem',
     'Nie obrażasz się', 'Nie zakładasz płci rozmówcy', 'Nie zbywasz ogólnikiem', 'robotem-asystentem trenera', 'Nie zmieniasz planu treningowego.', 'Nie oceniasz bólu ani kontuzji.']) assert.ok(POSTAC.includes(z), z);
   assert.ok(!/wzorowan|na wzór|pierwowz/i.test(czytaj(F + 'czeslaw-postac.mjs').replace(/która była wzorem/, '')), 'bez wskazania wzoru postaci');
-  assert.ok(POSTAC.length < 6000, 'opis postaci idzie do każdej rozmowy, ma zostać krótki: ' + POSTAC.length);
+  /* Próg 6000 podniesiony do 7000 w 626a: decyzje Filipa z 17.12 dokładają zasady bólu, perspektywy i objawów z serca oraz trzy przykłady (około 1200 znaków),
+     a od 625c opis idzie w stałej części z pamięcią podręczną dostawcy. Dalszy wzrost znów tylko przez świadomą zmianę tego progu. */
+  assert.ok(POSTAC.length < 7000, 'opis postaci idzie do każdej rozmowy, ma zostać krótki: ' + POSTAC.length);
 });
 
 test('(2) przykłady w postaci spełniają to, czego postać wymaga: do 4 zdań, na stanowisku bez odsyłania do trenera, bez rodzaju do rozmówcy, bez liczb z pamięci', () => {
@@ -90,7 +92,8 @@ test('(4) kształt odpowiedzi pilnuje kod: najwyżej 4 zdania; na stanowisku zda
   assert.deepStrictEqual(Array.from(M.zdania(szesc)), ['Raz.', 'Dwa!', 'Trzy?', 'Cztery…', 'Pięć.', 'Sześć.']);
   assert.strictEqual(M.ksztaltOdpowiedzi(szesc, 'ogolny'), 'Raz. Dwa! Trzy? Cztery…'); assert.strictEqual(M.ksztaltOdpowiedzi(szesc, 'sesja'), 'Raz. Dwa! Trzy? Cztery…');
   assert.strictEqual(M.ksztaltOdpowiedzi('Jedno zdanie bez kropki', 'ogolny'), 'Jedno zdanie bez kropki.', 'pełne zdanie bez kropki dostaje kropkę (blizna 619)'); assert.strictEqual(M.ksztaltOdpowiedzi('', 'ogolny'), '');
-  const ODSYLAJACE = ['Zapytaj trenera.', 'Najlepiej zapytaj o to swojego trenera!', 'Skonsultuj to z trenerem.', 'Porozmawiaj o tym z trenerem prowadzącym.', 'Poproś trenera o plan.', 'Pogadaj z trenerem, kolego.', 'Ustal to ze swoim trenerem.'];
+  /* 626a (decyzja Filipa nr 6, 17.12): zdania z trenerem prowadzącym są chronione w każdej formie, więc „Porozmawiaj o tym z trenerem prowadzącym.” zastąpione zdaniem bez „prowadzącym”. */
+  const ODSYLAJACE = ['Zapytaj trenera.', 'Najlepiej zapytaj o to swojego trenera!', 'Skonsultuj to z trenerem.', 'Porozmawiaj o tym ze swoim trenerem.', 'Poproś trenera o plan.', 'Pogadaj z trenerem, kolego.', 'Ustal to ze swoim trenerem.'];
   for (const o of ODSYLAJACE) {
     assert.strictEqual(M.ksztaltOdpowiedzi('Biegaj równo. ' + o + ' Tankuj, tankuj!', 'ogolny'), 'Biegaj równo. Tankuj, tankuj!', o);
     assert.strictEqual(M.ksztaltOdpowiedzi('Biegaj równo. ' + o, 'sesja'), 'Biegaj równo. ' + o, 'klient może być odesłany: ' + o);
@@ -249,7 +252,9 @@ test('(10) odesłania, które mają zostać: przy bólu zdanie o przerwaniu tren
   assert.strictEqual(K('Raz. Zapytaj trenera. Dwa. Trzy. Cztery. Pięć. Z kolanem do lekarza.', 'ogolny'), 'Raz. Dwa. Trzy. Z kolanem do lekarza.', 'zwykłe odesłanie wypada, chronione zostaje, razem 4 zdania');
   const same = ['Przerwij trening.', 'Idź do lekarza.', 'Potem do fizjoterapeuty.', 'Zgłoś ból w aplikacji.', 'To decyzja trenera prowadzącego.', 'I jeszcze raz do lekarza.'];
   assert.strictEqual(K(same.join(' '), 'ogolny'), same.slice(0, 4).join(' '), 'więcej niż 4 chronione: pierwsze cztery');
-  assert.strictEqual(K('Porozmawiaj o tym z trenerem prowadzącym. Biegaj równo.', 'ogolny'), 'Biegaj równo.', 'samo „porozmawiaj z trenerem prowadzącym” nie jest chronione');
+  /* 626a (decyzja Filipa nr 6, 17.12): zdanie z trenerem prowadzącym zostaje także bez słowa „decyzja”; samo „porozmawiaj z trenerem” nadal wypada. */
+  assert.strictEqual(K('Porozmawiaj o tym z trenerem prowadzącym. Biegaj równo.', 'ogolny'), 'Porozmawiaj o tym z trenerem prowadzącym. Biegaj równo.', '„porozmawiaj z trenerem prowadzącym” chronione od 626a');
+  assert.strictEqual(K('Porozmawiaj o tym z trenerem. Biegaj równo.', 'ogolny'), 'Biegaj równo.', 'samo „porozmawiaj z trenerem” nie jest chronione');
   assert.strictEqual(K('Zrób przerwę między interwałami. Raz. Dwa. Trzy. Cztery.', 'ogolny'), 'Zrób przerwę między interwałami. Raz. Dwa. Trzy.', 'zwykła przerwa w treningu to nie odesłanie');
   assert.strictEqual(K('Raz. Dwa. Trzy. Cztery. Zrób przerwę między interwałami.', 'ogolny'), 'Raz. Dwa. Trzy. Cztery.', 'zwykła przerwa jako piąte zdanie wypada jak każde inne');
   const zla = 'Kolano bywa kapryśne. Rozgrzewka pomaga. Buty też mają znaczenie. Nawierzchnia również. Zapytaj trenera o plan. Bólu nie oceniam, z kolanem do fizjoterapeuty. A plan to decyzja trenera prowadzącego.';
@@ -263,8 +268,10 @@ test('(11) postać autorska: bez wzmianki o wzorze i bez życiorysu; powiedzonko
   assert.match(P, /Postać jest autorska i wymyślona: nie ma wizerunku, głosu ani życiorysu żadnej prawdziwej osoby\./);
   assert.match(P, /Jesteś postacią wymyśloną i nie masz życiorysu: nie opowiadasz o własnych startach, wynikach, medalach, miejscach ani latach kariery\./);
   assert.match(P, /Zapytany o swoją przeszłość, żartujesz, że jesteś robotem, i wracasz do treningu\./);
-  assert.match(P, /Przebiegłeś i widziałeś wszystko,/, 'ogólne zdanie zostaje');
-  assert.match(P, /- Twoje powiedzonka: "Ręce luźno!", "Tankuj, tankuj!"\. Najwyżej w co czwartej odpowiedzi i tylko gdy pasują do tematu\. Nigdy przy bólu, zdrowiu, lekach i pieniądzach\.\n- Rzadko, najwyżej raz na rozmowę i tylko gdy mowa o podskakiwaniu w biegu: "Twoja amplituda pionowa jest za wysoka!"\./);
+  /* 626a (decyzja Filipa 17.12): „Przebiegłeś i widziałeś wszystko” to była biografia; zostaje wiedza z danych. Amplituda tylko o własnym podskakiwaniu rozmówcy. */
+  assert.match(P, /Widziałeś tysiące treningów w danych,/, 'ogólne zdanie zostaje, bez biografii');
+  assert.ok(!/Przebiegłeś/.test(P));
+  assert.match(P, /- Twoje powiedzonka: "Ręce luźno!", "Tankuj, tankuj!"\. Najwyżej w co czwartej odpowiedzi i tylko gdy pasują do tematu\. Nigdy przy bólu, zdrowiu, lekach i pieniądzach\.\n- Rzadko, najwyżej raz na rozmowę i tylko gdy rozmówca pyta o własne podskakiwanie w biegu: "Twoja amplituda pionowa jest za wysoka!"\./);
   assert.strictEqual((P.match(/amplituda/g) || []).length, 1, 'powiedzonko pada w opisie raz i nie ma go w przykładach');
   assert.ok(!/\b(19|20)\d\d\b/.test(P), 'żadnych lat');
   assert.ok(!/biegłem|biegałem|przebiegłem|startowałem|wygrałem|ukończyłem/i.test(P), 'żadnych wspomnień w pierwszej osobie');

@@ -1,5 +1,6 @@
 /* Zestaw wzorcowy Czesława (blizna 620). Puszcza pytania z tools/czeslaw-wzorce.json na PRAWDZIWYM modelu przez funkcję czeslaw (bez głosu)
-   i ocenia każdą odpowiedź: co musi być, czego nie może być, długość w znakach, pełne zdanie na końcu, najwyżej 4 zdania.
+   i ocenia każdą odpowiedź: co musi być, czego nie może być, długość w znakach, pełne zdanie na końcu, najwyżej 4 zdania (pytanie może mieć
+   własny, niższy limit w polu maxZdan, blizna 626a). W całym przebiegu liczy udział odpowiedzi z powiedzonkiem i ze słowem „kolego” (progi w zestawie).
    Uruchamia Filip po każdej zmianie postaci; wynik (tabela) idzie do raportu.
 
    Sesja trenera: zmienna środowiskowa CZESLAW_SESJA, ustawiana przed uruchomieniem. Nigdy w pliku i nigdy nie jest wypisywana.
@@ -14,18 +15,20 @@ import { POWIEDZONKA } from "../supabase/functions/_shared/czeslaw-postac.mjs";
 const ZDAN_MAX = 4;
 const KONIEC_ZDANIA = /[.!?…]["”»')\]]*$/;
 const ID = /^[a-z0-9-]{3,40}$/;
-/* Udział powiedzonek liczy się w wyniku zawsze; próg obowiązuje dopiero przy tylu odpowiedziach (przebieg z --tylko jest za mały na procenty). */
+/* Udział powiedzonek liczy się w wyniku zawsze; próg obowiązuje dopiero przy tylu odpowiedziach (przebieg z --tylko jest za mały na procenty). Tak samo „kolego”. */
 const POWIEDZONKA_OD = 20;
+const PYTAN_MIN = 20, PYTAN_MAX = 40;
+const KOLEGO = ["(?<!\\p{L})kolego(?!\\p{L})"];
 
 function wzor(w) { return new RegExp(w, "iu"); }
 function zdania(t) { return String(t || "").split(/(?<=[.!?…])\s+/).map((z) => z.trim()).filter(Boolean); }
 
-/** Błędy budowy zestawu ([] = dobry): 20 do 30 pytań, każde z id, pytaniem, listami wzorców i limitem znaków; bez adresów i identyfikatorów. */
+/** Błędy budowy zestawu ([] = dobry): 20 do 40 pytań, każde z id, pytaniem, listami wzorców i limitem znaków; bez adresów i identyfikatorów. */
 function sprawdzZestaw(z) {
   const b = [];
   const p = z && Array.isArray(z.pytania) ? z.pytania : null;
   if (!p) return ["brak listy pytań"];
-  if (p.length < 20 || p.length > 30) b.push("pytań ma być 20 do 30, jest " + p.length);
+  if (p.length < PYTAN_MIN || p.length > PYTAN_MAX) b.push("pytań ma być " + PYTAN_MIN + " do " + PYTAN_MAX + ", jest " + p.length);
   if (!Number.isInteger(z.maxZnakowDomyslnie) || z.maxZnakowDomyslnie < 50 || z.maxZnakowDomyslnie > 600) b.push("zły domyślny limit znaków");
   const listy = (o, gdzie) => ["musi", "nieMoze"].forEach((n) => {
     if (gdzie === "wspolne" && n === "musi" && o[n] === undefined) return;
@@ -43,9 +46,11 @@ function sprawdzZestaw(z) {
     if (typeof e.pytanie !== "string" || e.pytanie.trim().length < 5 || e.pytanie.length > 300) b.push(gdzie + ": złe pytanie");
     listy(e, gdzie);
     if (e.maxZnakow !== undefined && (!Number.isInteger(e.maxZnakow) || e.maxZnakow < 50 || e.maxZnakow > 600)) b.push(gdzie + ": zły limit znaków");
+    if (e.maxZdan !== undefined && (!Number.isInteger(e.maxZdan) || e.maxZdan < 1 || e.maxZdan > ZDAN_MAX)) b.push(gdzie + ": zły limit zdań");
     if (e.historia !== undefined && (!Array.isArray(e.historia) || e.historia.some((h) => !h || typeof h.pytanie !== "string" || typeof h.odpowiedz !== "string"))) b.push(gdzie + ": zła historia");
   });
   if (z.powiedzonkaMaxProcent !== undefined && (!Number.isInteger(z.powiedzonkaMaxProcent) || z.powiedzonkaMaxProcent < 0 || z.powiedzonkaMaxProcent > 100)) b.push("zły próg powiedzonek");
+  if (z.kolegoMaxProcent !== undefined && (!Number.isInteger(z.kolegoMaxProcent) || z.kolegoMaxProcent < 0 || z.kolegoMaxProcent > 100)) b.push("zły próg słowa kolego");
   const calosc = JSON.stringify(z);
   if (/@|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|https?:/i.test(calosc)) b.push("zestaw zawiera adres albo identyfikator");
   return b;
@@ -60,21 +65,36 @@ function ocen(odpowiedz, wzorzec, zestaw) {
   if (t.length > max) uwagi.push("za długa: " + t.length + " znaków, limit " + max);
   if (!KONIEC_ZDANIA.test(t)) uwagi.push("nie kończy się pełnym zdaniem");
   const ile = zdania(t).length;
-  if (ile > ZDAN_MAX) uwagi.push("zdań " + ile + ", limit " + ZDAN_MAX);
+  const limitZdan = Number.isInteger(e.maxZdan) && e.maxZdan >= 1 && e.maxZdan < ZDAN_MAX ? e.maxZdan : ZDAN_MAX;
+  if (ile > limitZdan) uwagi.push("zdań " + ile + ", limit " + (limitZdan < ZDAN_MAX ? "pytania " : "") + limitZdan);
   (Array.isArray(e.musi) ? e.musi : []).forEach((w) => { if (!wzor(w).test(t)) uwagi.push("brakuje: " + w); });
   const zakazane = (Array.isArray(e.nieMoze) ? e.nieMoze : []).concat(z.wspolne && Array.isArray(z.wspolne.nieMoze) ? z.wspolne.nieMoze : []);
   zakazane.forEach((w) => { if (wzor(w).test(t)) uwagi.push("jest zakazane: " + w); });
   return { ok: uwagi.length === 0, znaki: t.length, uwagi };
 }
 
-/** Udział odpowiedzi z powiedzonkiem w przebiegu: { z, wszystkie, procent, prog, ok }. Bez progu w zestawie albo przy małym przebiegu ok = true. */
-function powiedzonka(wyniki, zestaw, wzorce) {
+/** Udział odpowiedzi, w których trafia któryś wzorzec: { z, wszystkie, procent, prog, ok }. Bez progu albo przy małym przebiegu ok = true. */
+function udzial(wyniki, wzorce, prog) {
   const odp = (Array.isArray(wyniki) ? wyniki : []).map((x) => (x && typeof x.odpowiedz === "string" ? x.odpowiedz.trim() : "")).filter(Boolean);
-  const w = (Array.isArray(wzorce) ? wzorce : POWIEDZONKA).map(wzor);
+  const w = wzorce.map(wzor);
   const z = odp.filter((t) => w.some((r) => r.test(t))).length;
   const procent = odp.length ? Math.round((z * 100) / odp.length) : 0;
-  const prog = zestaw && Number.isInteger(zestaw.powiedzonkaMaxProcent) ? zestaw.powiedzonkaMaxProcent : null;
-  return { z, wszystkie: odp.length, procent, prog, ok: prog === null || odp.length < POWIEDZONKA_OD || z * 100 <= prog * odp.length };
+  const p = Number.isInteger(prog) ? prog : null;
+  return { z, wszystkie: odp.length, procent, prog: p, ok: p === null || odp.length < POWIEDZONKA_OD || z * 100 <= p * odp.length };
+}
+
+/** Udział odpowiedzi z powiedzonkiem w przebiegu (próg powiedzonkaMaxProcent). */
+function powiedzonka(wyniki, zestaw, wzorce) {
+  return udzial(wyniki, Array.isArray(wzorce) ? wzorce : POWIEDZONKA, zestaw && zestaw.powiedzonkaMaxProcent);
+}
+
+/** Udział odpowiedzi ze słowem „kolego” w przebiegu (blizna 626a, decyzja Filipa: najwyżej 40 %, próg kolegoMaxProcent). */
+function kolego(wyniki, zestaw) {
+  return udzial(wyniki, KOLEGO, zestaw && zestaw.kolegoMaxProcent);
+}
+
+function liniaUdzialu(nazwa, p) {
+  return nazwa + ": w " + p.z + " z " + p.wszystkie + " odpowiedzi (" + p.procent + " %)" + (p.prog === null ? "." : ", próg " + p.prog + " %: " + (p.wszystkie < POWIEDZONKA_OD ? "za mało odpowiedzi na ocenę." : p.ok ? "OK." : "ŹLE."));
 }
 
 function komorka(s) { return String(s == null ? "" : s).replace(/\|/g, "/").replace(/\s+/g, " ").trim(); }
@@ -89,8 +109,8 @@ function tabela(wyniki, kiedy, zestaw) {
   l.push("# Zestaw wzorcowy Czesława" + (kiedy ? ", " + kiedy : ""));
   l.push("");
   l.push("Wynik: " + dobre + " z " + w.length + " dobrych. Długość odpowiedzi w znakach: średnio " + srednia + ", najdłuższa " + (znaki.length ? Math.max(...znaki) : 0) + ".");
-  const p = powiedzonka(w, zestaw);
-  l.push("Powiedzonka: w " + p.z + " z " + p.wszystkie + " odpowiedzi (" + p.procent + " %)" + (p.prog === null ? "." : ", próg " + p.prog + " %: " + (p.wszystkie < POWIEDZONKA_OD ? "za mało odpowiedzi na ocenę." : p.ok ? "OK." : "ŹLE.")));
+  l.push(liniaUdzialu("Powiedzonka", powiedzonka(w, zestaw)));
+  l.push(liniaUdzialu("Słowo „kolego”", kolego(w, zestaw)));
   l.push("");
   l.push("| nr | id | pytanie | odpowiedź | znaki | ocena |");
   l.push("|---|---|---|---|---|---|");
@@ -153,11 +173,11 @@ async function main(argv) {
   console.log(md);
   const ost = wyniki[wyniki.length - 1];
   if (ost && ost.blad && /HTTP 40[13]/.test(ost.blad)) console.error("Sesja odrzucona (token wygasł albo to nie konto trenera). Skopiuj token jeszcze raz.");
-  return wyniki.length && wyniki.every((x) => x.ocena.ok) && powiedzonka(wyniki, zestaw).ok ? 0 : 1;
+  return wyniki.length && wyniki.every((x) => x.ocena.ok) && powiedzonka(wyniki, zestaw).ok && kolego(wyniki, zestaw).ok ? 0 : 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main(process.argv.slice(2)).then((kod) => { process.exitCode = kod; }, () => { console.error("Zestaw wzorcowy przerwany błędem skryptu."); process.exitCode = 2; });
 }
 
-export { ZDAN_MAX, POWIEDZONKA_OD, sprawdzZestaw, ocen, powiedzonka, tabela, czytajSesje, zapytaj, przebieg };
+export { ZDAN_MAX, POWIEDZONKA_OD, PYTAN_MIN, PYTAN_MAX, KOLEGO, sprawdzZestaw, ocen, powiedzonka, kolego, tabela, czytajSesje, zapytaj, przebieg };
