@@ -224,7 +224,8 @@ test('(8) odpowiedź funkcji: z pierwszym zdaniem rusza od razu liniami, bez nie
     linia: (w) => ({ ...w.cialo, czasy: 'sesja=1' }),
     uruchom: async (pierwsze) => { dostal = pierwsze; pierwsze(''); pierwsze(7); pierwsze(null); pierwsze('Raz w tygodniu wystarczy.'); pierwsze('Drugie nie wychodzi.'); pierwsze(''); await praca; return { status: 200, cialo: { ok: true, odpowiedz: 'Raz w tygodniu wystarczy. Potem.', glos: true } }; } });
   assert.strictEqual(typeof dostal, 'function');
-  assert.deepStrictEqual([r.status, r.headers.get('content-type'), r.headers.get('cache-control'), r.headers.get('x-probny')], [200, S.TYP_LINII, 'no-store', '1']);
+  /* Od 625d strumień idzie z zakazem przekształcania i buforowania po drodze. */
+  assert.deepStrictEqual([r.status, r.headers.get('content-type'), r.headers.get('cache-control'), r.headers.get('x-accel-buffering'), r.headers.get('x-probny')], [200, S.TYP_LINII, 'no-store, no-transform', 'no', '1']);
   assert.strictEqual(S.TYP_LINII, 'application/x-ndjson');
   const czytnik = r.body.getReader(), dek = new TextDecoder();
   assert.strictEqual(dek.decode((await czytnik.read()).value), '{"pierwsze":"Raz w tygodniu wystarczy."}\n', 'pierwsza linia jest do odczytania, zanim praca się skończy');
@@ -256,7 +257,7 @@ test('(8) odpowiedź funkcji: z pierwszym zdaniem rusza od razu liniami, bez nie
 test('(9) plik funkcji: model wołany strumieniem z blokami opisu, pierwsze zdanie tylko na prośbę strony, logów nie przybyło', () => {
   assert.match(INDEX, /body: JSON\.stringify\(\{ model: MODEL, max_tokens: maxTokens, thinking: \{ type: "disabled" \}, system: systemBloki, messages, stream: true \}\),/);
   assert.match(INDEX, /const chceStrumienia = !!cialo && typeof cialo === "object" && \(cialo as any\)\.strumien === true;/);
-  assert.match(INDEX, /return await odpowiedzZPierwszymZdaniem\(\{ chce: chceStrumienia, naglowki: CORS,/);
+  assert.match(INDEX, /return await odpowiedzZPierwszymZdaniem\(\{ chce: chceStrumienia, format, naglowki: CORS,/);
   assert.match(INDEX, /linia: \(wynik: any\) => \(\{ \.\.\.wynik\.cialo, czasy: naglowekCzasow\(wynik\.czasy\) \}\),/);
   assert.match(INDEX, /uruchom: \(pierwsze\?: \(zdanie: string\) => void\) => obsluz\(cialo, \{\n      pierwsze,/);
   assert.match(INDEX, /const s = await czytajStrumienModelu\(r\.body, \(dotad: string\) => \{ if \(pierwszyMs === null\) pierwszyMs = performance\.now\(\) - start; if \(naTekst\) naTekst\(dotad\); \}\);/);
@@ -299,8 +300,9 @@ test('(11) strona: pierwsza linia oddaje pierwsze zdanie od razu, ostatnia zwyk�
   let w = await s.pytaj('Jak często?', [], (z) => wczesne.push(z));
   assert.deepStrictEqual(wczesne, [P]);
   assert.deepStrictEqual(w, { ok: true, odpowiedz: P + ' Potem dołóż drugi.', glos: true });
-  assert.deepStrictEqual(s.stan.wyslane, { tryb: 'ogolny', pytanie: 'Jak często?', historia: [], strumien: true });
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(s.stan.mozgFunkcja)), { czasy: 'sesja=20;token=310;zdanie=450;model=1400', strumien: true, urwane: false, pamiec: 'trafienie' });
+  assert.deepStrictEqual(s.stan.wyslane, { tryb: 'ogolny', pytanie: 'Jak często?', historia: [], strumien: true, format: 'zdarzenia' });
+  /* Od 625d diagnostyka zna kształt strumienia i czasy widziane ze strony; ta atrapa nie ma zegara strony, więc czasów nie ma (null). */
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(s.stan.mozgFunkcja)), { czasy: 'sesja=20;token=310;zdanie=450;model=1400', strumien: true, urwane: false, ksztalt: 'linie', naglowkiMs: null, pierwszaMs: null, ostatniaMs: null, pamiec: 'trafienie' });
 
   /* Strumień urwany po pierwszym zdaniu, ostatnia linia z błędem albo odpowiedź, która nie zaczyna się od wypuszczonego zdania: zostaje pierwsze zdanie. */
   for (const reszta of [[], [{ blad: 'blad' }], [{ ok: true, odpowiedz: 'Zupełnie co innego.', glos: true }], [{ ok: true, odpowiedz: 7 }]]) {
@@ -323,7 +325,7 @@ test('(11) strona: pierwsza linia oddaje pierwsze zdanie od razu, ostatnia zwyk�
   s = strona(zwyklaOdp({ ok: true, odpowiedz: 'A.', glos: true, pamiec: 'zapis' }));
   assert.deepStrictEqual(await s.pytaj('x', []), { ok: true, odpowiedz: 'A.', glos: true });
   assert.strictEqual(s.stan.wyslane.strumien, false, 'bez odbiorcy strona nie prosi o strumień');
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(s.stan.mozgFunkcja)), { czasy: 'sesja=5', pamiec: 'zapis' });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(s.stan.mozgFunkcja)), { czasy: 'sesja=5', naglowkiMs: null, ostatniaMs: null, pamiec: 'zapis' });
   s = strona(zwyklaOdp({ ok: true, odpowiedz: 'A.', glos: true, pamiec: '<b>tajne</b>' }));
   await s.pytaj('x', []); assert.ok(!('pamiec' in s.stan.mozgFunkcja));
   assert.match(HTML, /pytaj: pytajMozg\n/);

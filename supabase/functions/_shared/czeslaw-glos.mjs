@@ -98,6 +98,8 @@ async function rolaGlosu(d, id) {
 async function obsluz(cialo, deps) {
   const d = deps || {};
   const st = stoper(d.zegarMs);
+  /* Etap „wejście” (blizna 625d): od wejścia żądania do tej chwili (index.ts podaje startMs). */
+  if (typeof d.zegarMs === "function" && typeof d.startMs === "number") st.ustaw("wejscie", d.zegarMs() - d.startMs);
   const w = await obsluzTekst(cialo, d, st);
   return typeof d.zegarMs === "function" ? { ...w, czasy: st.wynik() } : w;
 }

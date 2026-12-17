@@ -11,6 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import "../../../js/czeslaw-kwestie.js";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
+import { naglowkiCors } from "../_shared/czeslaw-cors.mjs";
 import { KUBELEK, USTAWIENIE_DOMYSLNE, listaGotowych, obsluz } from "../_shared/czeslaw-glos.mjs";
 
 const CZAS_DOSTAWCY_MS = 8000;      // do odpowiedzi dostawcy (nagłówków)
@@ -18,39 +19,39 @@ const CZAS_STRUMIENIA_MS = 30000;   // na cały strumień nagrania
 const CIALO_MAX = 6000;
 const GOTOWE = listaGotowych((globalThis as any).BM_CZESLAW_KWESTIE);
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
-  "Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy",
-};
+// CORS (blizna 625d): zgoda tylko dla stron BiegaMy, pamiętana przez przeglądarkę 2 godziny (_shared/czeslaw-cors.mjs).
+const UJAWNIJ = "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy";
 // Czasy etapów (blizna 625): same nazwy etapów i liczby milisekund, do pomiaru w ?diag=1.
-function json(status: number, cialo: unknown, czasy?: unknown) {
+function json(cors: Record<string, string>, status: number, cialo: unknown, czasy?: unknown) {
   const etapy = naglowekCzasow(czasy);
-  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store", ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
+  return new Response(JSON.stringify(cialo), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store", ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json(405, { blad: "metoda" });
+  // Etap „wejście” (blizna 625d): czas od wejścia żądania do pierwszego sprawdzenia (konfiguracja, odczyt ciała, klient bazy).
+  const odWejscia = performance.now();
+  const CORS = naglowkiCors(req.headers.get("origin"), UJAWNIJ);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== "POST") return json(CORS, 405, { blad: "metoda" });
 
   const SB_URL = Deno.env.get("SUPABASE_URL");
   const KLUCZ_SERWERA = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const KLUCZ_GLOSU = Deno.env.get("ELEVENLABS_API_KEY") || "";
-  if (!SB_URL || !KLUCZ_SERWERA) { console.error("[czeslaw-glos] brak konfiguracji funkcji"); return json(500, { blad: "konfiguracja" }); }
+  if (!SB_URL || !KLUCZ_SERWERA) { console.error("[czeslaw-glos] brak konfiguracji funkcji"); return json(CORS, 500, { blad: "konfiguracja" }); }
 
   let cialo: unknown = null;
   try {
     const surowe = await req.text();
-    if (surowe.length > CIALO_MAX) return json(413, { blad: "za-duze" });
+    if (surowe.length > CIALO_MAX) return json(CORS, 413, { blad: "za-duze" });
     cialo = JSON.parse(surowe);
-  } catch (_) { return json(400, { blad: "zle-wejscie" }); }
+  } catch (_) { return json(CORS, 400, { blad: "zle-wejscie" }); }
 
   const admin = createClient(SB_URL, KLUCZ_SERWERA);
 
   try {
     const wynik: any = await obsluz(cialo, {
       zegarMs: () => performance.now(),
+      startMs: odWejscia,
       ustawienie: Deno.env.get("CZESLAW_GLOS") || USTAWIENIE_DOMYSLNE,
       maKlucz: !!KLUCZ_GLOSU,
       gotowe: GOTOWE,
@@ -97,11 +98,11 @@ Deno.serve(async (req) => {
       },
       zdarzenie: (nazwa: string, znaki: number) => { console.log("[czeslaw-glos]", nazwa, "znaki:", znaki); },
     });
-    if (wynik.status !== 200 || !wynik.dzwiek) return json(wynik.status, wynik.cialo, wynik.czasy);
+    if (wynik.status !== 200 || !wynik.dzwiek) return json(CORS, wynik.status, wynik.cialo, wynik.czasy);
     const etapy = naglowekCzasow(wynik.czasy);
     return new Response(wynik.dzwiek, { status: 200, headers: { ...CORS, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "x-czeslaw-glos": wynik.zrodlo, "x-czeslaw-znaki": String(wynik.znaki), ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
   } catch (e) {
     console.error("[czeslaw-glos] błąd:", (e as Error)?.name || "bez nazwy");
-    return json(500, { blad: "blad" });
+    return json(CORS, 500, { blad: "blad" });
   }
 });

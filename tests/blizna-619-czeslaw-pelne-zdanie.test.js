@@ -124,7 +124,7 @@ test('(4) funkcja głosu: limit kredytów dostawcy to 429 z przerwą 10 minut, i
   assert.strictEqual(r.status, 200);
   assert.match(INDEX_GLOS, /try \{ const j = await r\.json\(\); powod = String\(j\?\.detail\?\.code \|\| j\?\.detail\?\.status \|\| ""\)\.slice\(0, 40\); \} catch \(_\) \{ powod = ""; \}/);
   assert.match(INDEX_GLOS, /return \{ ok: false, dzwiek: null, kod: r\.status, powod \};/);
-  assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(wynik\.status, wynik\.cialo, wynik\.czasy\);/);
+  assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(CORS, wynik\.status, wynik\.cialo, wynik\.czasy\);/);
 });
 
 function elem() { const e = { textContent: '', hidden: false, value: '', atr: {}, sluchacze: {}, przechwycone: [] }; e.setAttribute = (k, v) => { e.atr[k] = String(v); }; e.addEventListener = (n, f) => { (e.sluchacze[n] = e.sluchacze[n] || []).push(f); };
@@ -164,7 +164,8 @@ test('(5) nasłuch: „Chwila…” do startu mikrofonu, potem „Słucham…”
   r.onend(); await tik();
   assert.match(s.el.odpowiedz.textContent, /./, 'pusty nasłuch kończy się gotową kwestią „nie dosłyszałem”');
   const o = s.scena.ostatnio();
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(o.sluch)), { uslyszane: '', blad: '', doMikrofonuMs: 430, trzymanieMs: 1930 });
+  /* Od 625d nasłuch niesie też liczby mikrofonu i dosłuchu (pierwszy nasłuch, Czesław nie mówił, zamknięcie 600 ms po puszczeniu). */
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(o.sluch)), { uslyszane: '', blad: '', doMikrofonuMs: 430, trzymanieMs: 1930, przerwaMs: null, mowil: false, ostatniTekstMs: null, ostatecznyMs: null, zamkniecieMs: 600 });
   const d = s.g.BM_CZESLAW.diagnoza({ glosy: [], ostatnio: o }).join('\n');
   assert.match(d, /Ostatni nasłuch: usłyszane NIC; błąd: brak; mikrofon ruszył po 430 ms; przycisk trzymany 1930 ms/);
 
@@ -176,7 +177,8 @@ test('(5) nasłuch: „Chwila…” do startu mikrofonu, potem „Słucham…”
   k.przesun(300); assert.strictEqual(rk.stop_, 1);
   rk.onerror({ error: 'no-speech' }); rk.onend(); await tik();
   const ok = k.scena.ostatnio();
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(ok.sluch)), { uslyszane: 'ręce', blad: 'no-speech', doMikrofonuMs: 500, trzymanieMs: 200 });
+  /* 625d: tekst przyszedł 300 ms po puszczeniu (nieostateczny), rozpoznawanie zamknięte po 600 ms. */
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ok.sluch)), { uslyszane: 'ręce', blad: 'no-speech', doMikrofonuMs: 500, trzymanieMs: 200, przerwaMs: null, mowil: false, ostatniTekstMs: 300, ostatecznyMs: null, zamkniecieMs: 600 });
   assert.match(k.g.BM_CZESLAW.diagnoza({ glosy: [], ostatnio: ok }).join('\n'), /Ostatni nasłuch: usłyszane „ręce”; błąd: no-speech; mikrofon ruszył po 500 ms; przycisk trzymany 200 ms/);
 
   const b = scenaProbna();

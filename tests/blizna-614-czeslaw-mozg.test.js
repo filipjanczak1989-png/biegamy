@@ -69,7 +69,8 @@ test('(2) kto może pytać: brak sesji 401, nie trener 403, błąd bazy 503; nic
     [{ trener: false }, 403, 'nie-trener'], [{ trener: 'tak' }, 403, 'nie-trener'], [{ trener: 'wyjatek' }, 503, 'baza']]) {
     const a = atrapa(o); const r = await M.obsluz(PYT, a.deps);
     assert.deepStrictEqual(r, { status, cialo: { blad } }, JSON.stringify(o));
-    assert.strictEqual(a.log.model.length + a.log.zapis.length + a.log.licznik.length, 0, 'bez modelu, zapisu i licznika: ' + JSON.stringify(o));
+    assert.strictEqual(a.log.model.length + a.log.zapis.length, 0, 'bez modelu i zapisu: ' + JSON.stringify(o));
+    assert.strictEqual(a.log.licznik.length, status === 401 ? 0 : 1, 'licznik rusza razem z rolą, ale dopiero po sesji (blizna 625d): ' + JSON.stringify(o));
   }
   const rzuca = atrapa(); rzuca.deps.user = async () => { throw new Error('x'); };
   assert.strictEqual((await M.obsluz(PYT, rzuca.deps)).status, 401);
@@ -239,7 +240,7 @@ test('(14) funkcja: JWT wymagane, wymagajUsera, klucze tylko z sekretów, model 
   assert.match(INDEX, /\.from\("coaches"\)\.select\("id"\)\.eq\("id", id\)\.maybeSingle\(\);\n\s*if \(error\) throw error;/, 'błąd bazy nie robi z nikogo trenera ani nie-trenera');
   assert.match(INDEX, /\.from\("ai_usage_log"\)\.select\("id", \{ count: "exact", head: true \}\)\.eq\("mode", "czeslaw"\)\.eq\("cache_hit", false\)\.gte\("created_at", od\);/);
   assert.match(INDEX, /return \{ count, error \};/, 'błąd odczytu limitu wraca do decyzji w module');
-  assert.match(INDEX, /if \(tekst\.length > CIALO_MAX\) return json\(413/);
+  assert.match(INDEX, /if \(tekst\.length > CIALO_MAX\) return json\(CORS, 413/);
   const logi = (bezKomentarzy(INDEX).match(/console\.(log|error|warn)\([^;]*;/g) || []);
   assert.strictEqual(logi.length, 7);
   for (const l of logi) assert.ok(!/\bpytanie\b|\bodpowiedz\b|\btekst\b|\bsystem\b|messages|cialo|wiersz\)|JSON\.stringify|\.message/.test(l), 'log bez treści rozmowy: ' + l);
@@ -257,7 +258,7 @@ test('(15) stanowisko testowe: scena ma mózg, pyta tylko trybem ogólnym z toke
   assert.ok(i > 0);
   assert.match(f, /fetch\(window\.SB_FN_URL \+ "\/czeslaw", \{/);
   assert.match(f, /"Authorization": "Bearer " \+ token, "apikey": window\.SB_KEY/);
-  assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function" \}\)/);
+  assert.match(f, /body: JSON\.stringify\(\{ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function", format: "zdarzenia" \}\)/);
   assert.match(f, /if \(!token\) return \{ blad: "brak sesji \(zaloguj ponownie\)" \};/);
   assert.match(f, /if \(d && d\.limit === true\) return \{ limit: true, tester: d\.tester === true \};/);
   assert.match(f, /if \(odp\.ok && d && d\.ok === true && typeof d\.odpowiedz === "string"\) return \{ ok: true, odpowiedz: d\.odpowiedz, glos: d\.glos === true \};\n/);

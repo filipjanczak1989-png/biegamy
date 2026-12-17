@@ -92,6 +92,8 @@
     var czytnik = cialo.getReader(), dekoder = new Dekoder(), bufor = "", ile = 0;
     function linia(tekst) {
       var t = tekst.trim(), x = null;
+      /* Strumień zdarzeń (blizna 625d): obiekt idzie w linii "data: {...}". Pusta linia, komentarz ":" i inne pola (event:, id:) nie niosą obiektu. */
+      if (t.indexOf("data:") === 0) t = t.slice(5).trim();
       try { x = JSON.parse(t); } catch (e) { return; }
       if (x && typeof x === "object" && !Array.isArray(x)) { ile++; naObiekt(x); }
     }

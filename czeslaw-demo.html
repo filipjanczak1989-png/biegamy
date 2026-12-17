@@ -283,7 +283,12 @@
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
           body: JSON.stringify({ rozgrzewka: true })
-        }).then(function (odp) { return { ms: Math.round(teraz() - t0), kod: odp.status }; }, function () { return { ms: Math.round(teraz() - t0), kod: 0 }; });
+        }).then(function (odp) {
+          /* Czasy rozgrzewki w środku funkcji (blizna 625d): różnica do całego czasu to droga poza funkcją (sieć, bramka, zgoda przeglądarki OPTIONS). */
+          var czasy = "";
+          try { czasy = String(odp.headers.get("x-czeslaw-czasy") || ""); } catch (e) { czasy = ""; }
+          return { ms: Math.round(teraz() - t0), kod: odp.status, czasy: czasy };
+        }, function () { return { ms: Math.round(teraz() - t0), kod: 0 }; });
       }));
       rozgrzewka = { mozg: wyniki[0], glos: wyniki[1] || null }; diagGlosu();
     } catch (e) {}
@@ -296,32 +301,39 @@
       token = r && r.data && r.data.session ? r.data.session.access_token : "";
     } catch (e) { token = ""; }
     if (!token) return { blad: "brak sesji (zaloguj ponownie)" };
+    /* Czasy mózgu widziane ze strony (blizna 625d): od wysłania do nagłówków, do pierwszej linii i do ostatniej linii (przy zwykłej odpowiedzi do całej odpowiedzi). */
+    var t0 = typeof teraz === "function" ? teraz() : 0;
+    function odWyslania() { return typeof teraz === "function" ? Math.max(0, Math.round(teraz() - t0)) : null; }
     var odp;
     try {
       odp = await fetch(window.SB_FN_URL + "/czeslaw", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": window.SB_KEY },
-        body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function" })
+        /* format "zdarzenia" (blizna 625d): strumień w kształcie, który pośrednicy przepuszczają kawałek po kawałku. Funkcja sprzed 625d pola nie zna i odpowiada liniami JSON. */
+        body: JSON.stringify({ tryb: "ogolny", pytanie: tekst, historia: historia, strumien: typeof naPierwsze === "function", format: "zdarzenia" })
       });
     } catch (e) { return { blad: "sieć (funkcja nieosiągalna)" }; }
-    var d = null;
-    try { mozgFunkcja = { czasy: String(odp.headers.get("x-czeslaw-czasy") || "") }; diagGlosu(); } catch (e) { mozgFunkcja = null; }
+    var d = null, naglowkiMs = odWyslania();
+    try { mozgFunkcja = { czasy: String(odp.headers.get("x-czeslaw-czasy") || ""), naglowkiMs: naglowkiMs }; diagGlosu(); } catch (e) { mozgFunkcja = null; }
     /* Pierwsze zdanie przed końcem mózgu (blizna 625c): gdy funkcja odpowiada liniami, pierwsza niesie pierwsze zdanie, ostatnia zwykłą odpowiedź.
-       Gdy strumień urwie się po pierwszym zdaniu, odpowiedzią jest to zdanie: Czesław już je mówi. */
-    var liniami = false;
-    try { liniami = odp.ok && String(odp.headers.get("content-type") || "").indexOf("ndjson") >= 0 && !!odp.body && !!window.CzeslawStrumien && typeof TextDecoder === "function"; } catch (e) { liniami = false; }
+       Gdy strumień urwie się po pierwszym zdaniu, odpowiedzią jest to zdanie: Czesław już je mówi.
+       Strona czyta oba kształty strumienia: zdarzenia (funkcja od 625d) i linie JSON (funkcja sprzed 625d). */
+    var ksztalt = "", liniami = false;
+    try { var typ = String(odp.headers.get("content-type") || ""); ksztalt = typ.indexOf("event-stream") >= 0 ? "zdarzenia" : typ.indexOf("ndjson") >= 0 ? "linie" : ""; } catch (e) { ksztalt = ""; }
+    try { liniami = odp.ok && !!ksztalt && !!odp.body && !!window.CzeslawStrumien && typeof TextDecoder === "function"; } catch (e) { liniami = false; }
     if (liniami) {
-      var wczesne = "";
+      var wczesne = "", pierwszaMs = null, ostatniaMs = null;
       try {
         await CzeslawStrumien.czytajLinie(odp.body, function (x) {
-          if (typeof x.pierwsze === "string" && x.ok === undefined) { if (!wczesne && x.pierwsze.trim()) { wczesne = x.pierwsze; try { naPierwsze(wczesne); } catch (e) {} } }
-          else d = x;
+          if (typeof x.pierwsze === "string" && x.ok === undefined) { if (!wczesne && x.pierwsze.trim()) { wczesne = x.pierwsze; pierwszaMs = odWyslania(); try { naPierwsze(wczesne); } catch (e) {} } }
+          else { d = x; ostatniaMs = odWyslania(); }
         }, TextDecoder);
       } catch (e) { d = null; }
       if (wczesne && !(d && d.ok === true && typeof d.odpowiedz === "string" && d.odpowiedz.indexOf(wczesne) === 0)) d = { ok: true, odpowiedz: wczesne, glos: true, urwane: true };
-      try { mozgFunkcja = { czasy: String(d && d.czasy || ""), strumien: true, urwane: d && d.urwane === true }; } catch (e) { mozgFunkcja = null; }
+      try { mozgFunkcja = { czasy: String(d && d.czasy || ""), strumien: true, urwane: d && d.urwane === true, ksztalt: ksztalt, naglowkiMs: naglowkiMs, pierwszaMs: pierwszaMs, ostatniaMs: ostatniaMs }; } catch (e) { mozgFunkcja = null; }
     } else {
       try { d = await odp.json(); } catch (e) { d = null; }
+      try { if (mozgFunkcja) mozgFunkcja.ostatniaMs = odWyslania(); } catch (e) {}
     }
     try { if (mozgFunkcja && d && ["trafienie", "zapis", "brak"].indexOf(d.pamiec) >= 0) mozgFunkcja.pamiec = d.pamiec; diagGlosu(); } catch (e) {}
     if (d && d.limit === true) return { limit: true, tester: d.tester === true };

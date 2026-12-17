@@ -66,8 +66,10 @@ function mozg(o) {
 test('(2) funkcja mózgu: z zegarem oddaje czasy etapów; bez zegara wynik jak przed zmianą', async () => {
   const a = mozg();
   const w = await M.obsluz({ tryb: 'ogolny', pytanie: 'Powiedz coś na rozruch.' }, a.deps);
-  assert.deepStrictEqual(w, { status: 200, cialo: { ok: true, odpowiedz: 'Ręce luźno, kolego!', glos: true }, czasy: { sesja: 20, baza: 30, limit: 40, model: 700, zapis: 60 } });
-  assert.strictEqual(C.naglowekCzasow(w.czasy), 'sesja=20;baza=30;limit=40;model=700;zapis=60');
+  /* Od 625d licznik limitu rusza razem z rolą. Zegar tej atrapy przesuwa się w chwili wywołania, więc licznik wlicza się tu do bazy, a limit (czekanie po roli) wynosi 0.
+     Prawdziwe nakładanie się czasów sprawdza blizna 625d na zegarze, który zna równoległość. */
+  assert.deepStrictEqual(w, { status: 200, cialo: { ok: true, odpowiedz: 'Ręce luźno, kolego!', glos: true }, czasy: { sesja: 20, baza: 70, limit: 0, model: 700, zapis: 60 } });
+  assert.strictEqual(C.naglowekCzasow(w.czasy), 'sesja=20;baza=70;limit=0;model=700;zapis=60');
   const b = mozg({ zegar: false });
   assert.deepStrictEqual(await M.obsluz({ tryb: 'ogolny', pytanie: 'Powiedz coś na rozruch.' }, b.deps), { status: 200, cialo: { ok: true, odpowiedz: 'Ręce luźno, kolego!', glos: true } });
   const c = mozg({ user: null });
@@ -136,13 +138,13 @@ test('(5) pliki funkcji: zegar podaje index.ts, czasy idą nagłówkiem dostępn
   for (const [nazwa, kod] of [['czeslaw', INDEX_MOZG], ['czeslaw-glos', INDEX_GLOS]]) {
     assert.match(kod, /zegarMs: \(\) => performance\.now\(\),/, nazwa);
     assert.match(kod, /import \{ naglowekCzasow \} from "\.\.\/_shared\/czeslaw-czasy\.mjs";/, nazwa);
-    assert.match(kod, /const etapy = naglowekCzasow\(czasy\);\n  return new Response\(JSON\.stringify\(cialo\), \{ status, headers: \{ \.\.\.CORS, "Content-Type": "application\/json", "Cache-Control": "no-store", \.\.\.\(etapy \? \{ "x-czeslaw-czasy": etapy \} : \{\}\) \} \}\);/, nazwa);
+    assert.match(kod, /function json\(cors: Record<string, string>, status: number, cialo: unknown, czasy\?: unknown\) \{\n  const etapy = naglowekCzasow\(czasy\);\n  return new Response\(JSON\.stringify\(cialo\), \{ status, headers: \{ \.\.\.cors, "Content-Type": "application\/json", "Cache-Control": "no-store", \.\.\.\(etapy \? \{ "x-czeslaw-czasy": etapy \} : \{\}\) \} \}\);/, nazwa);
     assert.strictEqual((kod.match(/"x-czeslaw-czasy": /g) || []).every(() => true) && (kod.match(/x-czeslaw-czasy": (?!etapy)/g) || []).length, 0, nazwa + ': nagłówek tylko z naglowekCzasow');
   }
-  assert.match(INDEX_MOZG, /"Access-Control-Expose-Headers": "x-czeslaw-czasy",/);
-  assert.match(INDEX_MOZG, /zwykla: \(wynik: any\) => json\(wynik\.status, wynik\.cialo, wynik\.czasy\),/);
-  assert.match(INDEX_GLOS, /"Access-Control-Expose-Headers": "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy",/);
-  assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(wynik\.status, wynik\.cialo, wynik\.czasy\);/, 'odmowa funkcji głosu też oddaje czasy');
+  assert.match(INDEX_MOZG, /const UJAWNIJ = "x-czeslaw-czasy";/);
+  assert.match(INDEX_MOZG, /zwykla: \(wynik: any\) => json\(CORS, wynik\.status, wynik\.cialo, wynik\.czasy\),/);
+  assert.match(INDEX_GLOS, /const UJAWNIJ = "x-czeslaw-glos, x-czeslaw-znaki, x-czeslaw-czasy";/);
+  assert.match(INDEX_GLOS, /if \(wynik\.status !== 200 \|\| !wynik\.dzwiek\) return json\(CORS, wynik\.status, wynik\.cialo, wynik\.czasy\);/, 'odmowa funkcji głosu też oddaje czasy');
   assert.match(INDEX_GLOS, /const start = performance\.now\(\);\n        const r = await fetch\(/);
   assert.match(INDEX_GLOS, /const pierwszyMs = performance\.now\(\) - start;/);
   assert.match(INDEX_GLOS, /return \{ ok: true, strumien: r\.body, pierwszyMs \};/);
@@ -323,7 +325,7 @@ test('(12) strona: rozgrzewka przy otwarciu i z przycisku, nie częściej niż c
   assert.match(gz, /czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\);\n      znacz\("naglowki"\);/);
   assert.match(gz, /a\.onplaying = function \(\) \{ if \(moj === glosNr\) znacz\("dzwiek"\); \};\n      glosOdtwarzacz = a;\n      await a\.play\(\);/, 'pierwszy dźwięk to zdarzenie odtwarzania ustawione przed startem, nie początek pobierania');
   assert.strictEqual((gz.match(/znacz\("dzwiek"\)/g) || []).length, 2, 'dwie drogi odtwarzania (strumień od 625b i pobranie całości), każda znaczy dźwięk raz');
-  assert.match(HTML, /try \{ mozgFunkcja = \{ czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\) \}; diagGlosu\(\); \} catch \(e\) \{ mozgFunkcja = null; \}/);
+  assert.match(HTML, /try \{ mozgFunkcja = \{ czasy: String\(odp\.headers\.get\("x-czeslaw-czasy"\) \|\| ""\), naglowkiMs: naglowkiMs \}; diagGlosu\(\); \} catch \(e\) \{ mozgFunkcja = null; \}/);
   assert.match(HTML, /        rozgrzewka: rozgrzewka,\n        mozgFunkcja: mozgFunkcja,\n        tester: TESTER\n/);
   assert.match(MJS, /o\.glosZdalny\(doGlosu\(t\), skoncz, \{ mozg: mozg \}, function \(nazwa\) \{ if \(nazwa === "naglowki" \|\| nazwa === "dzwiek"\) osZnacz\(os, nazwa, "zdalny"\); \}\)/);
 });

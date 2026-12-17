@@ -234,17 +234,27 @@ function powodModelu(m) {
           zapiszZuzycie(wiersz) → void; teraz() → Date; postac, wiedza; sesjaWlaczona (tylko testy: domyślnie SESJA_WLACZONA);
           zegarMs() → liczba milisekund (blizna 625): gdy jest, wynik dostaje pole czasy z czasem etapów.
     Rozgrzewka (blizna 625): { rozgrzewka: true } sprawdza sesję i konto, po czym kończy. Nie czyta limitu, nie woła modelu, nic nie zapisuje. */
+/** Odczyt puszczony równolegle (blizna 625d): obietnica, która nigdy nie odrzuca. { ok: true, v } albo { ok: false, e }.
+    Wynik, który okaże się niepotrzebny (licznik limitu przy odmowie roli), nie może zostawić nieobsłużonego błędu. */
+function osobno(f) {
+  try { return Promise.resolve(f()).then((v) => ({ ok: true, v }), (e) => ({ ok: false, e })); } catch (e) { return Promise.resolve({ ok: false, e }); }
+}
+
 /** Rola konta na stanowisku (blizna 630): "trener", "tester" albo "". Tester to konto z listy w bazie; trenera sprawdza się pierwszego.
-    Bez funkcji czyTester (starszy wołający) testerów nie ma. Błąd odczytu rzuca wyjątek: wołający odpowiada wtedy 503. */
-async function rolaKonta(d, id) {
+    Bez funkcji czyTester (starszy wołający) testerów nie ma. Błąd odczytu rzuca wyjątek: wołający odpowiada wtedy 503.
+    przedTesterem (blizna 625d): wołane tuż przed odczytem listy testerów, żeby licznik testera ruszył razem z nią. Trener tej listy nie czyta, więc nie płaci za licznik testera. */
+async function rolaKonta(d, id, przedTesterem) {
   if ((await d.czyTrener(id)) === true) return "trener";
-  if (typeof d.czyTester === "function" && (await d.czyTester(id)) === true) return "tester";
-  return "";
+  if (typeof d.czyTester !== "function") return "";
+  if (typeof przedTesterem === "function") przedTesterem();
+  return (await d.czyTester(id)) === true ? "tester" : "";
 }
 
 async function obsluz(cialo, deps) {
   const d = deps || {};
   const st = stoper(d.zegarMs);
+  /* Etap „wejście” (blizna 625d): od wejścia żądania do tej chwili (index.ts podaje startMs). */
+  if (typeof d.zegarMs === "function" && typeof d.startMs === "number") st.ustaw("wejscie", d.zegarMs() - d.startMs);
   const w = await obsluzPytanie(cialo, d, st);
   return typeof d.zegarMs === "function" ? { ...w, czasy: st.wynik() } : w;
 }
@@ -266,7 +276,8 @@ async function obsluzPytanie(cialo, d, st) {
   const we = czyscWejscie(cialo);
   if (!we.ok) return J(400, { blad: we.blad });
 
-  let sesja = null, tester = false;
+  let sesja = null, tester = false, odczyt = null;
+  const odDnia = poczatekDniaWarszawa(d.teraz ? d.teraz() : new Date());
   if (we.tryb === "sesja") {
     const wlaczona = d.sesjaWlaczona === undefined ? SESJA_WLACZONA : d.sesjaWlaczona === true;
     if (!wlaczona) return J(403, { blad: "tryb-wylaczony" });
@@ -275,18 +286,23 @@ async function obsluzPytanie(cialo, d, st) {
     if (!kiosk) return J(403, { blad: "nie-kiosk" });
     try { sesja = czyscSesje(await d.widokKiosku()); } catch (_) { return J(503, { blad: "baza" }); }
     if (!sesja) return J(409, { blad: "nikt-nie-wszedl" });
+    try { odczyt = await d.policzDzis(odDnia); } catch (_) { odczyt = { error: true }; }
   } else {
+    /* Limit rusza razem z rolą, po potwierdzonej sesji (blizna 625d). Żadne sprawdzenie nie znika i kolejność decyzji jest ta sama: odmowa albo błąd odczytu roli
+       kończy rozmowę, zanim wynik licznika zostanie użyty. Licznik stanowiska rusza od razu (trener to zwykły przypadek), licznik testera razem z listą testerów:
+       tester ma własny licznik (jego pytania nie zjadają limitu stanowiska), a bez funkcji licznika tester nie dostaje odpowiedzi.
+       Etap „limit” to od 625d czekanie na licznik PO roli (0, gdy licznik był gotowy wcześniej). */
+    const liczStudio = osobno(() => d.policzDzis(odDnia));
+    let liczTestera = Promise.resolve({ ok: true, v: { error: true } });
+    const przedTesterem = () => { if (typeof d.policzDzisTestera === "function") liczTestera = osobno(() => d.policzDzisTestera(odDnia, user.id)); };
     let rola = "";
-    try { rola = await rolaKonta(d, user.id); } catch (_) { return J(503, { blad: "baza" }); }
+    try { rola = await rolaKonta(d, user.id, przedTesterem); } catch (_) { return J(503, { blad: "baza" }); }
     st.etap("baza");
     if (!rola) return J(403, { blad: "nie-trener" });
     tester = rola === "tester";
+    const r = await (tester ? liczTestera : liczStudio);
+    odczyt = r.ok ? r.v : { error: true };
   }
-
-  let odczyt = null;
-  /* Tester ma własny licznik (jego pytania nie zjadają limitu stanowiska); bez funkcji licznika tester nie dostaje odpowiedzi. */
-  const odDnia = poczatekDniaWarszawa(d.teraz ? d.teraz() : new Date());
-  try { odczyt = tester ? (typeof d.policzDzisTestera === "function" ? await d.policzDzisTestera(odDnia, user.id) : { error: true }) : await d.policzDzis(odDnia); } catch (_) { odczyt = { error: true }; }
   st.etap("limit");
   if (decyzjaLimitu(odczyt, tester ? LIMIT_TESTERA : LIMIT_DZIENNY) !== "ok") return J(200, { limit: true, ...(tester ? { tester: true } : {}) });
 

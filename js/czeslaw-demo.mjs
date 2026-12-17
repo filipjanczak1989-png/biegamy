@@ -114,7 +114,16 @@
     if (!/^[a-z]{1,12}=\d{1,6}(;[a-z]{1,12}=\d{1,6}){0,7}$/.test(t)) return [];
     return t.split(";").map(function (cz) { var p = cz.split("="); return [p[0], Number(p[1])]; });
   }
-  var ETAPY = { pierwszy: "dostawca do odpowiedzi", token: "model do pierwszego tokenu", zdanie: "model do pierwszego zdania" };
+  var ETAPY = { wejscie: "wejście (przed sprawdzeniami)", pierwszy: "dostawca do odpowiedzi", token: "model do pierwszego tokenu", zdanie: "model do pierwszego zdania" };
+  /* Kształt odpowiedzi mózgu (blizna 625d): strona prosi o strumień zdarzeń; linie JSON znaczą funkcję sprzed 625d. */
+  var KSZTALTY = { zdarzenia: "strumień zdarzeń", linie: "linie JSON, funkcja sprzed 625d" };
+  function liczbaMs(x) { return typeof x === "number" && isFinite(x) && x >= 0 && x <= 600000 && Math.round(x) === x; }
+  /** Czas względem puszczenia przycisku (blizna 625d); ujemny = przed puszczeniem. */
+  function wzgledemPuszczenia(x) {
+    if (typeof x !== "number" || !isFinite(x) || Math.abs(x) > 600000) return "nie przyszedł";
+    return x < 0 ? Math.round(-x) + " ms przed puszczeniem" : Math.round(x) + " ms po puszczeniu";
+  }
+  function sekundy(x) { return (Math.round(x / 100) / 10).toFixed(1).replace(".", ",") + " s"; }
   var PAMIEC = { trafienie: "trafienie (stała część opisu z pamięci)", zapis: "zapis (pierwsze pytanie po przerwie)", brak: "brak" };
   function opisCzasow(napis) { return czytajCzasy(napis).map(function (e) { return (ETAPY[e[0]] || e[0]) + " " + e[1] + " ms"; }).join(", "); }
   var DROGI = { mozg: "odpowiedź mózgu", wejscie: "gotowe wejście", zastepczy: "tekst zastępczy", pusty: "nic nie usłyszał" }, GLOSY = { zdalny: "głos zdalny", zapasowy: "głos zapasowy" };
@@ -161,10 +170,17 @@
       var sl = ost.sluch;
       if (sl) w.push("Ostatni nasłuch: usłyszane " + (sl.uslyszane ? "„" + sl.uslyszane + "”" : "NIC") + "; błąd: " + (sl.blad || "brak") + "; mikrofon ruszył po " + (sl.doMikrofonuMs === null ? "— (nie zgłosił startu)" : sl.doMikrofonuMs + " ms") +
         "; przycisk trzymany " + (sl.trzymanieMs === null ? "—" : sl.trzymanieMs + " ms"));
+      /* Mikrofon i dosłuch (blizna 625d): same liczby, bez treści rozmowy. */
+      if (sl && typeof sl.mowil === "boolean") w.push("Mikrofon przy wciśnięciu: " + (liczbaMs(sl.przerwaMs) ? "przerwa od poprzedniego nasłuchu " + sekundy(sl.przerwaMs) : "pierwszy nasłuch od wczytania strony") +
+        "; Czesław " + (sl.mowil ? "mówił (wciśnięcie przerwało mowę)" : "nie mówił"));
+      if (sl && typeof sl.zamkniecieMs === "number") w.push("Dosłuch: ostatni tekst " + wzgledemPuszczenia(sl.ostatniTekstMs) + ", tekst ostateczny " + wzgledemPuszczenia(sl.ostatecznyMs) +
+        ", rozpoznawanie zamknięte " + wzgledemPuszczenia(sl.zamkniecieMs) + " (stały dosłuch " + DOSLUCH_MS + " ms)");
       wierszeOsi(ost).forEach(function (x) { w.push(x); });
     } else w.push("Ostatnio czytał: jeszcze nic");
     var gf = s.glosFunkcja, gz = s.glosZapas, rg = s.rozgrzewka, mf = s.mozgFunkcja;
     if (mf && opisCzasow(mf.czasy)) w.push("Funkcja mózgu w środku: " + opisCzasow(mf.czasy));
+    if (mf && liczbaMs(mf.naglowkiMs)) w.push("Mózg widziany ze strony (od wysłania): nagłówki po " + mf.naglowkiMs + " ms" + (liczbaMs(mf.pierwszaMs) ? ", pierwsza linia po " + mf.pierwszaMs + " ms" : "") +
+      (liczbaMs(mf.ostatniaMs) ? (mf.strumien === true ? ", ostatnia linia po " : ", cała odpowiedź po ") + mf.ostatniaMs + " ms" : "") + " (" + (mf.strumien === true ? KSZTALTY[mf.ksztalt] || "strumień" : "zwykła odpowiedź") + ")");
     if (mf && PAMIEC[mf.pamiec]) w.push("Pamięć podręczna modelu: " + PAMIEC[mf.pamiec]);
     if (ost && ost.wczesneZdanie === true) w.push("Pierwsze zdanie poszło do głosu przed końcem mózgu; cała odpowiedź " + (typeof ost.calaPoMs === "number" ? "po " + ost.calaPoMs + " ms od pytania" : "jeszcze nie doszła") + (mf && mf.urwane === true ? " (strumień mózgu urwany, zostało samo pierwsze zdanie)" : ""));
     if (gf) w.push("Funkcja głosu, ostatnia odpowiedź: " + gf.ms + " ms" + (gf.zrodlo ? " (" + (gf.zrodlo === "plik" ? "nagranie z pliku" : "nowe nagranie") + ")" : "") +
@@ -172,6 +188,8 @@
     if (gf && opisCzasow(gf.czasy)) w.push("Funkcja głosu w środku: " + opisCzasow(gf.czasy));
     if (rg && rg.mozg && rg.glos) w.push("Rozgrzewka funkcji: mózg " + Number(rg.mozg.ms) + " ms (kod " + Number(rg.mozg.kod) + "), głos " + Number(rg.glos.ms) + " ms (kod " + Number(rg.glos.kod) + ")");
     if (s.tester === true && rg && rg.mozg && !rg.glos) w.push("Rozgrzewka funkcji: mózg " + Number(rg.mozg.ms) + " ms (kod " + Number(rg.mozg.kod) + ")");
+    var rgSrodek = [["mózg", rg && rg.mozg], ["głos", rg && rg.glos]].filter(function (x) { return x[1] && opisCzasow(x[1].czasy); }).map(function (x) { return x[0] + ": " + opisCzasow(x[1].czasy); });
+    if (rgSrodek.length) w.push("Rozgrzewka funkcji w środku: " + rgSrodek.join("; "));
     if (s.tester === true) w.push("Głos: głos zapasowy (tester)");
     if (gz) w.push("Ostatnie przejście na głos zapasowy: " + gz.powod + " po " + gz.ms + " ms");
     if (s.znakiDzis !== undefined) w.push("Znaki wysłane dziś do dostawcy głosu (z tego urządzenia): " + s.znakiDzis);
@@ -383,6 +401,8 @@
        wcześniej „Chwila…”. Po puszczeniu przycisku nasłuch trwa jeszcze DOSLUCH_MS, żeby nie uciąć ostatniego słowa. */
     function nacisnij() {
       if (s.stan === "slucham" || s.stan === "czekam") return;
+      /* Mikrofon w diagnozie (blizna 625d): czy Czesław mówił w chwili wciśnięcia i ile minęło od końca poprzedniego nasłuchu (null = pierwszy od wczytania strony). */
+      var mowil = s.stan === "mowie", przerwa = typeof s.koniecNasluchu === "number" ? Math.max(0, Math.round(czas() - s.koniecNasluchu)) : null;
       zatrzymajMowe();
       s.os = null;
       /* Rozgrzewka funkcji (blizna 625): zanim padnie pytanie, obie funkcje dostają puste żądanie; strona pilnuje, żeby nie częściej niż co pół minuty. */
@@ -393,7 +413,8 @@
       if (!rec) { pokazPisanie(); if (el.odpowiedz) el.odpowiedz.textContent = komunikatRozpoznawania(o.online() ? "" : "network").tekst; ustawStan("gotowy"); return; }
       s.rec = rec;
       rec.lang = "pl-PL"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      var blad = "", t0 = czas(), sluch = { uslyszane: "", blad: "", doMikrofonuMs: null, trzymanieMs: null };
+      var blad = "", t0 = czas(), ostatniT = null, ostatecznyT = null;
+      var sluch = { uslyszane: "", blad: "", doMikrofonuMs: null, trzymanieMs: null, przerwaMs: przerwa, mowil: mowil, ostatniTekstMs: null, ostatecznyMs: null, zamkniecieMs: null };
       s.sluch = sluch; s.wcisniete = t0; s.puszczam = false;
       rec.onaudiostart = function () {
         if (s.rec !== rec) return;
@@ -401,15 +422,21 @@
         if (s.stan === "czekam") ustawStan("slucham");
       };
       rec.onresult = function (ev) {
-        var t = "";
-        for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
+        var t = "", ostateczny = ev.results.length > 0;
+        for (var i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript + " "; if (ev.results[i].isFinal !== true) ostateczny = false; }
         s.tekst = t.replace(/\s+/g, " ").trim();
         if (el.pytanie) el.pytanie.textContent = s.tekst;
+        ostatniT = czas(); if (ostateczny) ostatecznyT = ostatniT;
       };
       rec.onerror = function (ev) { blad = String((ev && ev.error) || "inny"); };
       rec.onend = function () {
         if (s.rec !== rec) return;
         s.rec = null; s.puszczam = false;
+        /* Dosłuch w diagnozie (blizna 625d): ostatni tekst, tekst ostateczny i zamknięcie liczone od puszczenia przycisku (s.os.t0); bez puszczenia = brak liczb. */
+        var koniec = czas(), puszczone = s.os && typeof s.os.t0 === "number" ? s.os.t0 : null;
+        var odPuszczenia = function (t) { return puszczone === null || t === null ? null : Math.round(t - puszczone); };
+        s.koniecNasluchu = koniec;
+        sluch.ostatniTekstMs = odPuszczenia(ostatniT); sluch.ostatecznyMs = odPuszczenia(ostatecznyT); sluch.zamkniecieMs = odPuszczenia(koniec);
         sluch.uslyszane = s.tekst; sluch.blad = blad;
         zapamietaj({ sluch: sluch });
         var k = blad ? komunikatRozpoznawania(blad) : null;

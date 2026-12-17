@@ -60,7 +60,12 @@ test('(1) mózg: tester dostaje odpowiedź w trybie ogólnym, ze znacznikiem tes
   assert.strictEqual(a.log.model.length, 1); assert.ok(!a.log.model[0].system.includes(TESTER), 'identyfikator konta nie idzie do modelu');
   assert.strictEqual(a.log.zapis.length, 1); assert.strictEqual(a.log.zapis[0].mode, 'czeslaw_tester'); assert.strictEqual(a.log.zapis[0].athlete_id, TESTER);
   assert.deepStrictEqual(a.log.licznikTestera.map((x) => x[1]), [TESTER], 'licznik testera liczony na konto');
-  assert.deepStrictEqual(a.log.licznik, [], 'tester nie dotyka licznika stanowiska');
+  /* Od 625d licznik stanowiska rusza razem z rolą, zanim wiadomo, kto pyta; o limicie testera decyduje dalej tylko jego własny licznik. */
+  assert.strictEqual(a.log.licznik.length, 1, 'licznik stanowiska rusza razem z rolą');
+  for (const licznik of [{ count: M.LIMIT_DZIENNY, error: null }, { count: null, error: { message: 'x' } }]) {
+    const p = mozg({ licznik });
+    assert.strictEqual((await M.obsluz(PYT, p.deps)).cialo.ok, true, 'pełny albo nieczytelny licznik stanowiska nie zatrzymuje testera: ' + JSON.stringify(licznik));
+  }
 
   const t = mozg({ kto: TRENER });
   const rt = await M.obsluz(PYT, t.deps);

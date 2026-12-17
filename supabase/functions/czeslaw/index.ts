@@ -17,6 +17,7 @@ import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 import { opisBleduZuzycia } from "../_shared/zuzycie.mjs";
 import { obsluz } from "../_shared/czeslaw-mozg.mjs";
 import { naglowekCzasow } from "../_shared/czeslaw-czasy.mjs";
+import { naglowkiCors } from "../_shared/czeslaw-cors.mjs";
 import { czytajStrumienModelu, odpowiedzZPierwszymZdaniem } from "../_shared/czeslaw-strumien-modelu.mjs";
 import { POSTAC } from "../_shared/czeslaw-postac.mjs";
 import { WIEDZA } from "../_shared/czeslaw-wiedza.mjs";
@@ -25,45 +26,47 @@ const MODEL = Deno.env.get("CZESLAW_MODEL") || "claude-haiku-5-5";
 const CZAS_MODELU_MS = 5500;   // strona czeka 6 sekund, potem mówi gotowym wejściem
 const CIALO_MAX = 20000;
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
-  "Access-Control-Expose-Headers": "x-czeslaw-czasy",
-};
+// CORS (blizna 625d): zgoda tylko dla stron BiegaMy, pamiętana przez przeglądarkę 2 godziny (_shared/czeslaw-cors.mjs).
+const UJAWNIJ = "x-czeslaw-czasy";
 // Czasy etapów (blizna 625): same nazwy etapów i liczby milisekund, do pomiaru w ?diag=1.
-function json(status: number, cialo: unknown, czasy?: unknown) {
+function json(cors: Record<string, string>, status: number, cialo: unknown, czasy?: unknown) {
   const etapy = naglowekCzasow(czasy);
-  return new Response(JSON.stringify(cialo), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store", ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
+  return new Response(JSON.stringify(cialo), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store", ...(etapy ? { "x-czeslaw-czasy": etapy } : {}) } });
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json(405, { blad: "metoda" });
+  // Etap „wejście” (blizna 625d): czas od wejścia żądania do pierwszego sprawdzenia (konfiguracja, odczyt ciała, klient bazy).
+  const odWejscia = performance.now();
+  const CORS = naglowkiCors(req.headers.get("origin"), UJAWNIJ);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== "POST") return json(CORS, 405, { blad: "metoda" });
 
   const SB_URL = Deno.env.get("SUPABASE_URL");
   const KLUCZ_SERWERA = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const KLUCZ_MODELU = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!SB_URL || !KLUCZ_SERWERA || !KLUCZ_MODELU) { console.error("[czeslaw] brak konfiguracji funkcji"); return json(500, { blad: "konfiguracja" }); }
+  if (!SB_URL || !KLUCZ_SERWERA || !KLUCZ_MODELU) { console.error("[czeslaw] brak konfiguracji funkcji"); return json(CORS, 500, { blad: "konfiguracja" }); }
 
   let cialo: unknown = null;
   try {
     const tekst = await req.text();
-    if (tekst.length > CIALO_MAX) return json(413, { blad: "za-duze" });
+    if (tekst.length > CIALO_MAX) return json(CORS, 413, { blad: "za-duze" });
     cialo = JSON.parse(tekst);
-  } catch (_) { return json(400, { blad: "zle-wejscie" }); }
+  } catch (_) { return json(CORS, 400, { blad: "zle-wejscie" }); }
 
   const admin = createClient(SB_URL, KLUCZ_SERWERA);
 
   // Pierwsze zdanie przed końcem modelu (blizna 625c): gdy strona o to prosi i zdanie jest gotowe wcześniej, odpowiedź rusza od razu liniami JSON.
   const chceStrumienia = !!cialo && typeof cialo === "object" && (cialo as any).strumien === true;
-  return await odpowiedzZPierwszymZdaniem({ chce: chceStrumienia, naglowki: CORS,
-    zwykla: (wynik: any) => json(wynik.status, wynik.cialo, wynik.czasy),
+  // Kształt strumienia (blizna 625d): strona od 625d prosi o strumień zdarzeń; starsza strona bez pola format dostaje linie JSON.
+  const format = !!cialo && typeof cialo === "object" && (cialo as any).format === "zdarzenia" ? "zdarzenia" : "linie";
+  return await odpowiedzZPierwszymZdaniem({ chce: chceStrumienia, format, naglowki: CORS,
+    zwykla: (wynik: any) => json(CORS, wynik.status, wynik.cialo, wynik.czasy),
     linia: (wynik: any) => ({ ...wynik.cialo, czasy: naglowekCzasow(wynik.czasy) }),
-    awaria: (e: unknown) => { console.error("[czeslaw] błąd:", (e as Error)?.name || "bez nazwy"); return json(500, { blad: "blad" }); },
+    awaria: (e: unknown) => { console.error("[czeslaw] błąd:", (e as Error)?.name || "bez nazwy"); return json(CORS, 500, { blad: "blad" }); },
     uruchom: (pierwsze?: (zdanie: string) => void) => obsluz(cialo, {
       pierwsze,
       zegarMs: () => performance.now(),
+      startMs: odWejscia,
       postac: POSTAC,
       wiedza: WIEDZA,
       teraz: () => new Date(),
