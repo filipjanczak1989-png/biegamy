@@ -72,7 +72,8 @@ test('(2) każdy tryb zapisywany w kodzie funkcji należy do listy (nowy tryb be
     zrodla.push(path.relative(FUNKCJE, p).replace(/\\/g, '/'));
     for (const m of s.matchAll(/\bmode:\s*["']([a-z_]+)["']/g)) znalezione.add(m[1]);
   }
-  assert.deepStrictEqual(zrodla.sort(), ['_shared/czeslaw-mozg.mjs', '_shared/zuzycie-planu.mjs', '_shared/zuzycie.mjs', 'czeslaw/index.ts', 'food-recognize/index.ts', 'generate-athlete-report/index.ts',
+  /* 624: analiza treningu Czesława (osobna funkcja czeslaw-analiza, tryby czeslaw i czeslaw_tester jak rozmowa, bez nowego trybu). */
+  assert.deepStrictEqual(zrodla.sort(), ['_shared/czeslaw-analiza.mjs', '_shared/czeslaw-mozg.mjs', '_shared/zuzycie-planu.mjs', '_shared/zuzycie.mjs', 'czeslaw-analiza/index.ts', 'czeslaw/index.ts', 'food-recognize/index.ts', 'generate-athlete-report/index.ts',
     'generate-coach-brief/index.ts', 'generate-recipe/index.ts', 'generate-training-plan/index.ts'], 'nowe miejsce zapisu kosztu trzeba dopisać do tego testu i do listy wdrożeń');
   for (const t of znalezione) assert.ok(PO_630.includes(t), 'tryb „' + t + '” zapisywany w kodzie nie jest w ograniczeniu bazy');
   for (const t of ['recipe', 'coach_brief', 'report', 'plan', 'czeslaw']) assert.ok(znalezione.has(t), 'tryb ' + t + ' jest zapisywany');
@@ -99,7 +100,7 @@ test('(3) każdy zapis do dziennika czyta błąd i wypisuje go przez console.err
     assert.ok(!/usage log skip|console\.warn\("usage log/.test(s), nazwa + ': stare ciche ostrzeżenie');
     assert.ok(!/ai_usage_log"\)\.insert\([^)]*\);?\s*\}\s*catch\s*\(_\)\s*\{\s*\}/.test(s), nazwa + ': zapis w pustym catch');
   }
-  assert.strictEqual(zapisow, 6, 'sześć miejsc zapisu: jedzenie, przepis, brief, raport, plan, Czesław (blizna 614)');
+  assert.strictEqual(zapisow, 7, 'siedem miejsc zapisu: jedzenie, przepis, brief, raport, plan, Czesław (blizna 614), analiza Czesława (blizna 624)');
   for (const [n, s] of [['generate-coach-brief', BRIEF], ['generate-recipe', PRZEPIS], ['food-recognize', JEDZENIE], ['generate-athlete-report', RAPORT]]) {
     assert.match(s, /import \{ wierszZuzycia, opisBleduZuzycia \} from "\.\.\/_shared\/zuzycie\.mjs";/, n + ' importuje wspólny moduł');
     assert.strictEqual((s.match(new RegExp('console\\.error\\(opisBleduZuzycia\\("' + n + '", eZuz\\)\\)', 'g')) || []).length, 1, n + ': błąd z bazy');

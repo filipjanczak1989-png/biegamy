@@ -12,6 +12,7 @@
 <script src="js/powrot-po-logowaniu.js"></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
+<link rel="stylesheet" href="css/zgoda-analizy.css">
 <link rel="stylesheet" href="css/czeslaw-demo.css">
 <script src="js/czeslaw-kwestie.js"></script>
 <link rel="stylesheet" href="css/czeslaw-trening.css">
@@ -19,6 +20,8 @@
 <script src="js/czeslaw-trening.mjs"></script>
 <script src="js/czeslaw-strumien.mjs"></script>
 <script src="js/czeslaw-demo.mjs"></script>
+<script src="js/zgoda-analizy.mjs"></script>
+<script src="js/czeslaw-analiza.mjs"></script>
 </head>
 <body class="cz-czeka">
 <div class="cz-komunikat" id="cz-komunikat" role="alert" hidden>
@@ -146,6 +149,14 @@
     <div class="cz-kwestie" id="cz-kwestie" aria-label="Gotowe wejścia Czesława" hidden></div>
   </div>
   <pre class="cz-diag" id="cz-diag" hidden></pre>
+  <section class="cz-analiza" id="cz-analiza" aria-label="Analiza treningu" hidden>
+    <div class="cz-analiza-wiersz">
+      <select class="cz-analiza-kto" id="cz-analiza-kto" aria-label="Czyje treningi"></select>
+      <button type="button" class="cz-analiza-przycisk" id="cz-analiza-przycisk">Analiza treningu</button>
+    </div>
+    <div class="cz-analiza-zgoda" id="cz-analiza-zgoda"></div>
+    <p class="cz-analiza-wynik" id="cz-analiza-wynik" aria-live="polite"></p>
+  </section>
 </main>
 </div>
 <script>
@@ -473,6 +484,10 @@
     $('cz-kwestie').hidden = !DIAG;
     pilnujNapisow();
     zlaOdpowiedz();
+    /* Analiza treningu (blizna 624): osobne pole, bez głosu i bez „Zła odpowiedź”; zgody zawodnika pilnuje funkcja czeslaw-analiza,
+       a przed pytaniem o własne treningi stoi karta zgody z js/zgoda-analizy.mjs (paczka 627z). */
+    if (window.CzeslawAnaliza) window.CzeslawAnaliza.start({ sb: sb, fetch: window.fetch.bind(window), adres: window.SB_FN_URL, klucz: window.SB_KEY, tester: TESTER, zgoda: window.BM_ZGODA_ANALIZY,
+      el: { panel: $('cz-analiza'), kto: $('cz-analiza-kto'), przycisk: $('cz-analiza-przycisk'), zgoda: $('cz-analiza-zgoda'), wynik: $('cz-analiza-wynik') } });
     if (DIAG) pokazDiagnoze();
     document.body.classList.remove('cz-czeka');
   }

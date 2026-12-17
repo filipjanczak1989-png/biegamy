@@ -187,3 +187,6 @@ verify_jwt = true        # mózg Czesława (blizna-614): pytanie z czeslaw-demo.
 
 [functions.czeslaw-glos]
 verify_jwt = true        # głos Czesława (blizna-616): tekst na nagranie mp3 u dostawcy głosu, tylko zalogowany trener (wymagajUsera + wiersz coaches); klucz serwera do odczytu coaches i do prywatnego kubełka czeslaw-glos (nagrania gotowych wejść); klucz dostawcy tylko w sekretach
+
+[functions.czeslaw-analiza]
+verify_jwt = true        # analiza treningu Czesława (blizna-624): plan na dziś i tydzień oraz ostatni trening na tle planu, z czeslaw-demo.html; trener o swoim zawodniku, trener i tester o sobie (wymagajUsera + coaches albo czeslaw_testerzy); tylko przy zgodach nr 1 i 2 zawodnika (_shared/zgody.mjs); klucz serwera do odczytu athletes, trainings, training_logs, do licznika i zapisu ai_usage_log (tryby czeslaw, czeslaw_tester); odpowiedź tylko na ekran

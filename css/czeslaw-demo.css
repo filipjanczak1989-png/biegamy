@@ -81,3 +81,25 @@ body.cz-czeka .cz-scena { visibility: hidden; }
 .cz-zla-stan { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--st-tekst); }
 .cz-zla-stan:empty { display: none; }
 .cz-zla:has(.cz-zla-form:not([hidden])) .cz-zla-info, .cz-zla:has(.cz-zla-stan:not(:empty)) .cz-zla-info { display: none; }
+
+/* Analiza treningu (blizna 624): karta w lewym górnym rogu sceny, nad postacią, osobno od napisów rozmowy. Odpowiedź tylko tekstem na ekranie.
+   Dół karty (najwyżej 588 px od góry sceny) kończy się nad oknem diagnozy (od 640 px), więc przy ?diag=1 nic na siebie nie wchodzi. */
+.cz-analiza { position: absolute; left: 80px; top: 28px; z-index: 2; width: 760px; max-height: 560px; overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 20px; background: var(--st-karta); border: 1px solid var(--st-linia2, var(--st-linia)); color: var(--st-tekst); }
+.cz-analiza[hidden] { display: none; }
+/* Trening na stanowisku (blizna 622 ustawia data-trening na scenie): wynik analizy jednej osoby nie stoi na dużym ekranie przed grupą. */
+.cz-scena[data-trening] .cz-analiza { display: none; }
+.cz-analiza-wiersz { display: flex; gap: 12px; align-items: center; }
+.cz-analiza-kto { flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--st-linia2, var(--st-linia)); background: var(--st-karta2, var(--st-karta)); color: var(--st-tekst); font: 400 22px/1 var(--st-font-tekst, 'DM Sans', sans-serif); }
+.cz-analiza-kto[hidden] { display: none; }
+.cz-analiza-przycisk { flex: none; min-height: 56px; padding: 0 22px; border-radius: 16px; border: 0; background: linear-gradient(135deg, var(--st-akcent), var(--st-akcent2)); color: var(--st-na-akcencie, var(--st-tekst)); font: 700 22px/1 var(--st-font-tekst, 'DM Sans', sans-serif); cursor: pointer; }
+.cz-analiza-przycisk:disabled { opacity: .6; cursor: default; }
+.cz-analiza-wynik { margin: 0; font-size: 26px; line-height: 1.35; overflow-wrap: anywhere; }
+.cz-analiza-wynik:empty { display: none; }
+/* Karta zgody „Analiza Czesława” (paczka 627z, js/zgoda-analizy.mjs) przed pytaniem o własne treningi: układ z css/zgoda-analizy.css,
+   tu tylko skala stanowiska (pismo jak lista i przycisk analizy, cele dotyku 56 px). Pusty kontener znika razem z odstępem. */
+.cz-analiza-zgoda:empty { display: none; }
+.cz-analiza-zgoda .zg-karta { margin-top: 0; }
+.cz-analiza-zgoda .zg-tekst { font-size: 24px; line-height: 1.4; }
+.cz-analiza-zgoda .zg-wiecej { min-height: 56px; font-size: 20px; }
+.cz-analiza-zgoda .zg-blad { font-size: 20px; }
+.cz-analiza-zgoda .st-przycisk { min-height: 56px; border-radius: 16px; font-size: 22px; }
