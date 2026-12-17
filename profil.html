@@ -19,12 +19,13 @@
 <!-- build: 2026-05-18-coach-picker -->
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/mfa.mjs"></script><!-- blizna-611a --><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/mfa.mjs"></script><!-- blizna-611a --><script src="js/zgoda-analizy.mjs"></script><!-- blizna-634 --><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/profil.css">
 <link rel="stylesheet" href="css/profil-trener.css">
 <link rel="stylesheet" href="css/mfa.css"><!-- blizna-611a: karta Bezpieczeństwo (konto trenera) -->
+<link rel="stylesheet" href="css/zgoda-analizy.css"><!-- blizna-634: karta i przełącznik „Analiza Czesława” -->
 <script>try{var t=localStorage.getItem("bm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -611,6 +612,9 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
         <a id="trasy-privacy-link" href="privacy.html" style="display:inline-block;padding:12px 3px;font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;letter-spacing:0.04em;text-decoration:underline;">Polityka prywatności</a>
       </div>
     </div>
+    <!-- Analiza Czesława (blizna 634, paczka 627z, js/zgoda-analizy.mjs): zgody nr 1 i 2 jednym przełącznikiem; włączenie przez kartę z tekstem zgody,
+         wyłączenie od razu. Tylko własny profil zawodnika; schowane, dopóki baza nie ma tabeli zgody. -->
+    <div id="zg-analiza" class="zg-wiersz" hidden></div>
 
     </div>
 
@@ -2527,6 +2531,7 @@ function openSettings() {
   const _hs = document.getElementById('haslo-section');
   if (_hs) _hs.style.display = _isOwnProfile ? 'block' : 'none';
   if (typeof pokazBezpieczenstwo === 'function') pokazBezpieczenstwo();   // blizna-611a: tylko konto trenera na własnym profilu
+  if (typeof pokazZgodeAnalizy === 'function') pokazZgodeAnalizy();   // blizna-634: przełącznik „Analiza Czesława”, tylko własny profil zawodnika
   sprawdzUkrytaAkcje();
   wczytajBlokady();
   return checkIntervalsStatus();   // intervals.icu — pokaż/odśwież stan połączenia (promise → scroll po finalnej wysokości)
@@ -2538,6 +2543,16 @@ function pokazBezpieczenstwo() {
   var wolno = !!(_isCoach && _isOwnProfile && window.BM_MFA);
   g.style.display = wolno ? 'block' : 'none';
   if (wolno) window.BM_MFA.panelBezpieczenstwa(p, sb, { komunikat: function (t) { showToast(t); } }).odswiez();
+}
+/* blizna-634 (paczka 627z): przełącznik „Analiza Czesława” w grupie Prywatność. Logika, tekst karty i zapis zgód w js/zgoda-analizy.mjs;
+   konto to auth.uid() (zgody zapisuje baza z tokenu), a przełącznik widać tylko na własnym profilu konta z wierszem zawodnika. */
+var _zgodaAnalizy = null;
+function pokazZgodeAnalizy() {
+  var el = document.getElementById('zg-analiza');
+  if (!el) return;
+  if (!_isOwnProfile || !_myId || !_myUserId || !window.BM_ZGODA_ANALIZY) { el.hidden = true; return; }
+  if (!_zgodaAnalizy) _zgodaAnalizy = window.BM_ZGODA_ANALIZY.przelacznik(el, { sb: sb, konto: _myUserId, komunikat: function (t) { showToast(t); } });
+  _zgodaAnalizy.odswiez();
 }
 /* blizna-508: Zablokowane konta w Ustawieniach. Imiona z bazy tylko przez textContent. */
 function _blokadyRysuj(lista) {

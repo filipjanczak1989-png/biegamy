@@ -1,0 +1,16 @@
+/* Zgoda „Analiza Czesława” (blizna 634, paczka 627z): karta i przełącznik z js/zgoda-analizy.mjs.
+   Klocki wzornika (st-karta, st-przycisk, st-przelacznik) są w css/styl-biegamy.css; tu tylko układ. Kolory z tokenów, pismo od 12 px, cele dotyku od 44 px. */
+.zg-wiersz { margin-top: var(--st-odstep-3); }
+.zg-wiersz[hidden], .zg-blad[hidden] { display: none; }
+/* Ukryte pole wzornika ma position: absolute, a .st-przelacznik nie ma position: relative: w przewijanym arkuszu Ustawień pole liczyło się
+   od nieprzewijanej nakładki i stało setki pikseli od suwaka (fokus z klawiatury i ramka czytnika ekranu w złym miejscu; pomiar 17.12). */
+.zg-przelacznik { position: relative; }
+.zg-opis { margin: var(--st-odstep-1) 0 0; font: 400 12px/1.5 var(--st-font-tekst); color: var(--st-tekst2); }
+.zg-wiecej { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font: 500 13px/1.3 var(--st-font-tekst); color: var(--st-akcent3); text-decoration: underline; }
+.zg-karta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--st-odstep-2); margin-top: var(--st-odstep-3); }
+.zg-karta:focus { outline: none; }
+.zg-karta:focus-visible { outline: 2px solid var(--st-akcent3); outline-offset: 2px; }
+.zg-tekst { margin: 0; font: 400 14px/1.5 var(--st-font-tekst); color: var(--st-tekst); }
+.zg-blad { margin: 0; font: 500 13px/1.4 var(--st-font-tekst); color: var(--st-blad); }
+.zg-przyciski { display: flex; flex-wrap: wrap; gap: var(--st-odstep-3); align-self: stretch; }
+.zg-przyciski .st-przycisk { flex: 1 1 120px; }
