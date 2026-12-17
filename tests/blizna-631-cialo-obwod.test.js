@@ -22,9 +22,9 @@ const wytnij = (od, doT) => { const a = HTML.indexOf(od), b = HTML.indexOf(doT, 
 const KOD = wytnij('const EX_BASE = ', 'const BREATH = {');
 const MODAL = wytnij('<div id="circuit-modal"', '<div id="section-forma"');
 
-const ZWYKLY = { kolor: 'rgba(255,255,255,0.6)', font: 'DM Sans,sans-serif', rozmiar: '13px', linia: '', odstep: '' };
-const DUZY = { kolor: '#fbbf24', font: "'Bebas Neue',sans-serif", rozmiar: '28px', linia: '28px', odstep: '0.03em' };
-const styl = (s) => ({ kolor: s.color, font: s.fontFamily || '', rozmiar: s.fontSize || '', linia: s.lineHeight || '', odstep: s.letterSpacing || '' });
+/* od blizny 633 wygląd linii pod licznikiem idzie z klas arkusza okien <style id="cialo-c2"> (pismo, kolor i pole pilnuje tests/blizna-633); tu liczy się, kiedy która klasa */
+const ZWYKLY = 'cw-pod';
+const DUZY = 'cw-pod cw-pod--zmiana';
 
 function swiat(ls) {
   const N = {}; vm.runInNewContext(NAZWY_PLIK, { globalThis: N });
@@ -48,7 +48,7 @@ function swiat(ls) {
   const S = ctx.S;
   const tyk = (n) => { for (let i = 0; i < n; i++) S.CIRCUIT._tick(); };
   const obraz = () => ({ faza: E('circuit-phase').textContent, faza_kolor: E('circuit-phase').style.color, licznik: E('circuit-count').textContent, licznik_kolor: E('circuit-count').style.color,
-    ring: E('circuit-ring').style.stroke, pod: E('circuit-next').textContent, pod_styl: styl(E('circuit-next').style) });
+    ring: E('circuit-ring').style.stroke, pod: E('circuit-next').textContent, pod_styl: E('circuit-next').className });
   return { S, E, tyk, obraz, dzwieki, wibracje, odlozone, schowek };
 }
 
@@ -199,18 +199,16 @@ test('(4) zmiana strony: tylko ćwiczenia na stronę albo nogę; „ZMIEŃ NOGĘ
   assert.deepStrictEqual([o.obraz().licznik, o.obraz().pod], [12, 'ZMIEŃ NOGĘ'], '25 s: druga noga 12 s');
 });
 
-test('(4) napis zmiany ma krój, rozmiar i odstęp liter napisu fazy; zwykła linia wraca do stylu ze znacznika; przyciski nie skaczą', () => {
-  const css = (id) => {
-    const m = MODAL.match(new RegExp('<div id="' + id + '" style="([^"]*)"'));
-    assert.ok(m, id);
-    return Object.fromEntries(m[1].split(';').filter(Boolean).map((d) => { const i = d.indexOf(':'); return [d.slice(0, i).trim(), d.slice(i + 1).trim()]; }));
-  };
-  const faza = css('circuit-phase'), pod = css('circuit-next');
-  assert.deepStrictEqual([DUZY.font, DUZY.rozmiar, DUZY.odstep], [faza['font-family'], faza['font-size'], faza['letter-spacing']], 'napis zmiany = napis fazy');
-  assert.deepStrictEqual([ZWYKLY.kolor, ZWYKLY.font, ZWYKLY.rozmiar], [pod.color, pod['font-family'], pod['font-size']], 'zwykła linia = styl ze znacznika');
-  assert.ok(!('line-height' in pod) && !('letter-spacing' in pod), 'znacznik nie ma własnej wysokości linii ani odstępu liter, więc puste = jak w znaczniku');
-  assert.strictEqual(parseInt(pod['min-height'], 10), parseInt(DUZY.linia, 10), 'zarezerwowana wysokość = wysokość linii dużego napisu: nic pod spodem nie skacze');
-  assert.strictEqual(parseInt(pod['min-height'], 10) + parseInt(pod['margin-bottom'], 10), 18 + 24, 'przyciski w tym samym miejscu co przed blizną 631 (18 px wysokości i 24 px odstępu)');
+test('(4) napis zmiany ma krój, rozmiar i odstęp liter napisu fazy; zwykła linia wraca do klasy ze znacznika; przyciski nie skaczą', () => {
+  const dekl = (s) => Object.fromEntries(s.split(';').filter(Boolean).map((d) => { const i = d.indexOf(':'); return [d.slice(0, i).trim(), d.slice(i + 1).trim()]; }));
+  const css = (id) => { const m = MODAL.match(new RegExp('<div id="' + id + '" style="([^"]*)"')); assert.ok(m, id); return dekl(m[1]); };
+  const ARKUSZ = wytnij('<style id="cialo-c2">', '</style>');
+  const regula = (sel) => { const m = ARKUSZ.match(new RegExp(sel.replace(/\./g, '\\.') + '\\{([^}]*)\\}')); assert.ok(m, sel); return dekl(m[1]); };
+  const faza = css('circuit-phase'), pod = regula('#circuit-modal .cw-pod'), duzy = regula('#circuit-modal .cw-pod.cw-pod--zmiana');
+  assert.deepStrictEqual([duzy['font-family'], duzy['font-size'], duzy['letter-spacing']], ['var(--st-font-naglowek)', faza['font-size'], faza['letter-spacing']], 'napis zmiany = napis fazy (krój z tokenu nagłówka)');
+  assert.ok(MODAL.includes('<div id="circuit-next" class="' + ZWYKLY + '"></div>'), 'zwykła linia = klasa ze znacznika, bez stylu w atrybucie');
+  assert.ok(parseInt(duzy['line-height'], 10) <= parseInt(pod.height, 10), 'duży napis mieści się w polu stałej wysokości: nic pod spodem nie skacze');
+  assert.strictEqual(parseInt(pod.height, 10) + parseInt(pod['margin-bottom'], 10), 18 + 24, 'przyciski w tym samym miejscu co przed blizną 631 (18 px wysokości i 24 px odstępu)');
 });
 
 test('(4) dźwięk zmiany idzie przez Anim._playBreathCue, który milczy przy wyłączonym dźwięku', () => {

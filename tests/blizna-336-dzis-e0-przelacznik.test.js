@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = 'dd3bb50cab14fee7f84c00a350f14a2d54d80726badf4ab4318a272555457dc3';   // 17.12 (blizna-632): lista Ciała na klockach wzornika (zakładki, karty, przyciski 44 px, pismo od 12 px, „i” obok karty, zaślepka z hantlą, twarde spacje w napisie obwodu)
+const PRZED_E0 = 'cc14b619344bf5767b0fede5e458b1a3355104cb111468959d90165f3929ea8f';   // 17.12 (blizna-633): okna Ciała na klockach wzornika (zamknij i dźwięk 44 px, pismo od 12 px, suwaki 44 px, przyciski ostrzeżenia z klocka, linia pod licznikiem 36 + 6 px z klasą zmiany, tytuł obok przycisków w rogach, tytuł obwodu w jednym wierszu od 320 px, #toast bez dotknięć)
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');
