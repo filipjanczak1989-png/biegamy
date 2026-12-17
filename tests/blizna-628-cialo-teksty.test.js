@@ -59,7 +59,7 @@ test('nowe zdania stoją tam, gdzie stały stare', () => {
     pelny: 'Kompletny trening, wszystkie ćwiczenia.' }));
   assert.match(S.EXERCISES.pompkiKolana.desc, /^Łatwiejszy wariant: kolana oparte o podłoże\./);
   assert.match(S.EXERCISES.pompkiDiament.desc, /wypchnij\. Mocno angażuje triceps\.$/);
-  for (const k of Object.keys(S.EXERCISES)) assert.ok(!/[—–]/.test(S.EXERCISES[k].desc + S.EXERCISES[k].dose), k);
+  for (const k of Object.keys(S.EXERCISES)) assert.ok(!/[—–]/.test(S.EXERCISES[k].desc + S.EXERCISES[k].partie), k);
 });
 
 test('nazwy po polsku w jednym pliku; pełna lista kluczy bez zmian', () => {

@@ -45,7 +45,7 @@ test('(1) Brzuszki: „opuść powoli”, bez „(sit-up)”', () => {
 
 test('(2) kąty słowami: żaden opis ani dawka nie ma znaczka tyldy ani stopnia', () => {
   const { S } = swiat();
-  for (const k of Object.keys(S.EXERCISES)) assert.ok(!/[~°º˚]/.test(S.EXERCISES[k].desc + S.EXERCISES[k].dose), k);
+  for (const k of Object.keys(S.EXERCISES)) assert.ok(!/[~°º˚]/.test(S.EXERCISES[k].desc + S.EXERCISES[k].partie), k);
   for (const p of S.PROGRAMS) assert.ok(!/[~°]/.test(p.desc), p.id);
   assert.match(S.EXERCISES.wykrok.desc, /oba kolana zegnij do kąta prostego, tylne kolano/);
   assert.match(S.EXERCISES.deadBug.desc, /kolana ugięte pod kątem prostym\. Opuszczaj/);
@@ -68,7 +68,8 @@ test('(3) podpis Box: równe fazy jednym zdaniem; nierówne z nazwami; nazwy faz
 });
 
 test('(4) przycisk obwodu: „40 s / 20 s”, nie „40/20s”', () => {
-  assert.strictEqual(JS.split('Uruchom obwód · 40 s / 20 s · 2 rundy</button>').length - 1, 1);
+  assert.strictEqual(JS.split("return 'Uruchom obwód · ' + CIRCUIT_CFG.work + ' s / ' + CIRCUIT_CFG.rest + ' s · ' + CIRCUIT_CFG.rounds").length - 1, 1, 'zapis „40 s / 20 s” (od blizny 631 czasy z ustawień obwodu)');
+  assert.match(JS, /const CIRCUIT_CFG = \{ work: 40, rest: 20, rounds: 2, prep: 10 \};/);
   assert.ok(!JS.includes('40/20'));
 });
 

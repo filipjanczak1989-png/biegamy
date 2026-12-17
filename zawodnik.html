@@ -10100,25 +10100,26 @@ function switchCwiczeniaTab(tab) {
 }
 
 const EX_BASE = 'https://filipjanczak1989-png.github.io/biegamy-assets/';
-// Każde ćwiczenie: {name, cat, img (static webp), desc, dose}. OPCJONALNIE anim:'exercise-X.webm'
+// Każde ćwiczenie: {name, cat, img (static webp), desc, partie, strony?}. Serie i czas podaje tylko obwód (blizna-631);
+// strony: 'noga' | 'strona' = obwód daje w połowie pracy sygnał zmiany. OPCJONALNIE anim:'exercise-X.webm'
 // (loop wideo demo) — gdy ustawione, obwód odtwarza wideo zamiast static img (CIRCUIT._showMedia, fallback do img).
 const EXERCISES = {
-  przysiad:       { cat:'nogi',        img:'exercise-przysiad.webp',        desc:'Stopy na szerokość bioder, biodra w tył jak na krzesło, kolana za palcami, plecy proste.', dose:'UDA · POŚLADKI · 3×12' },
-  wykrok:         { cat:'nogi',        img:'exercise-wykrok.webp',          desc:'Duży krok w przód, oba kolana zegnij do kąta prostego, tylne kolano tuż nad ziemią. Tułów pionowo.', dose:'UDA · POŚLADKI · 3×10 / NOGA' },
-  wykrokRotacja:  { cat:'nogi',        img:'exercise-wykrok-rotacja.webp',  desc:'W wykroku oprzyj rękę przy stopie, drugą wyciągnij w górę skręcając tułów. Otwiera biodra i klatkę, wzmacnia stabilizację rotacyjną.', dose:'UDA · CORE · 3×8 / STRONA' },
-  mostek:         { cat:'posladki',    img:'exercise-mostek.webp',          desc:'Na plecach, kolana ugięte. Unieś biodra do linii kolana-barki, ściśnij pośladki na górze, opuść powoli.', dose:'POŚLADKI · 3×15' },
-  mostekJednonoz: { cat:'posladki',    img:'exercise-mostek-jednonoz.webp', desc:'Mostek z jedną nogą wyprostowaną w górze. Unieś biodra siłą jednej nogi, miednica pozioma. Mocniejszy wariant.', dose:'POŚLADKI · 3×10 / NOGA' },
-  plank:          { cat:'core',        img:'exercise-plank.webp',           desc:'Przedramiona pod barkami, ciało w linii prostej. Napnij brzuch i pośladki, nie zapadaj w biodrach.', dose:'CORE · 3×30 SEK' },
-  plankBok:       { cat:'core',        img:'exercise-plank-bok.webp',       desc:'Na boku, łokieć pod barkiem, biodra wysoko, ciało w linii. Górną rękę wyciągnij w górę. Powtórz na drugą stronę.', dose:'CORE · SKOŚNE · 3×20 SEK / STRONA' },
-  deadBug:        { cat:'core',        img:'exercise-dead-bug.webp',        desc:'Na plecach, ręce w górę, kolana ugięte pod kątem prostym. Opuszczaj naprzemiennie przeciwną rękę i nogę, lędźwie przy podłodze.', dose:'CORE · 3×10' },
-  jaskolka:       { cat:'stabilizacja',img:'exercise-jaskolka.webp',        desc:'Stań na jednej nodze, pochyl tułów w przód, drugą nogę wyprostuj w tył do linii pleców. Utrzymaj równowagę, wróć. Zmień nogę.', dose:'STABILIZACJA · RÓWNOWAGA · 3×8 / NOGA' },
-  wspiecia:       { cat:'lydki',       img:'exercise-wspiecia.webp',        desc:'Stojąc (ręka o ścianę dla balansu), unieś pięty jak najwyżej, opuść powoli. Dla większego zakresu przód stopy na krawędzi schodka.', dose:'ŁYDKI · 3×15' },
-  pompki:         { cat:'klatka',  frames:['exercise-pompki-1.webp','exercise-pompki-2.webp','exercise-pompki-3.webp'], desc:'Dłonie nieco szerzej niż barki, ciało w linii prostej (deska). Zegnij łokcie opuszczając klatkę nisko, wypchnij się w górę. Napięty brzuch i pośladki.', dose:'KLATKA · TRICEPS · 3×10' },
-  pompkiKolana:   { cat:'klatka',  frames:['exercise-pompki-kolana-1.webp','exercise-pompki-kolana-2.webp','exercise-pompki-kolana-3.webp'], desc:'Łatwiejszy wariant: kolana oparte o podłoże. Ciało proste od głowy do kolan, opuść klatkę zginając łokcie, wypchnij w górę.', dose:'KLATKA · TRICEPS · 3×12' },
-  superman:       { cat:'plecy',   frames:['exercise-superman-1.webp','exercise-superman-2.webp','exercise-superman-3.webp'], desc:'Leżąc na brzuchu, ręce wyciągnięte w przód. Unieś jednocześnie ręce, klatkę i nogi nad podłoże, ściśnij plecy i pośladki, opuść powoli.', dose:'PLECY · POŚLADKI · 3×12' },
-  pompkiDiament:  { cat:'triceps', frames:['exercise-pompki-diament-1.webp','exercise-pompki-diament-2.webp','exercise-pompki-diament-3.webp'], desc:'Dłonie blisko siebie tworzące romb (diament) pod klatką, łokcie blisko tułowia. Opuść klatkę nisko, wypchnij. Mocno angażuje triceps.', dose:'TRICEPS · KLATKA · 3×10' },
-  brzuszki:       { cat:'core',    frames:['exercise-brzuszki-1.webp','exercise-brzuszki-2.webp','exercise-brzuszki-3.webp'], desc:'Na plecach, kolana ugięte, stopy płasko. Unieś tułów do pełnego siadu w stronę kolan, opuść powoli. Brzuch napięty.', dose:'BRZUCH · 3×15' },
-  russianTwist:   { cat:'core',    frames:['exercise-russian-twist-1.webp','exercise-russian-twist-2.webp','exercise-russian-twist-3.webp'], desc:'Siad z tułowiem odchylonym o około 45 stopni, kolana ugięte, dłonie złączone. Skręcaj tułów naprzemiennie w lewo i prawo, prowadząc ręce w bok.', dose:'BRZUCH · SKOSY · 3×20' },
+  przysiad:       { cat:'nogi',        img:'exercise-przysiad.webp',        desc:'Stopy na szerokość bioder, biodra w tył jak na krzesło, kolana za palcami, plecy proste.', partie:'UDA · POŚLADKI' },
+  wykrok:         { cat:'nogi',        img:'exercise-wykrok.webp',          desc:'Duży krok w przód, oba kolana zegnij do kąta prostego, tylne kolano tuż nad ziemią. Tułów pionowo.', partie:'UDA · POŚLADKI', strony:'noga' },
+  wykrokRotacja:  { cat:'nogi',        img:'exercise-wykrok-rotacja.webp',  desc:'W wykroku oprzyj rękę przy stopie, drugą wyciągnij w górę skręcając tułów. Otwiera biodra i klatkę, wzmacnia stabilizację rotacyjną.', partie:'UDA · CORE', strony:'strona' },
+  mostek:         { cat:'posladki',    img:'exercise-mostek.webp',          desc:'Na plecach, kolana ugięte. Unieś biodra do linii kolana-barki, ściśnij pośladki na górze, opuść powoli.', partie:'POŚLADKI' },
+  mostekJednonoz: { cat:'posladki',    img:'exercise-mostek-jednonoz.webp', desc:'Mostek z jedną nogą wyprostowaną w górze. Unieś biodra siłą jednej nogi, miednica pozioma. Mocniejszy wariant.', partie:'POŚLADKI', strony:'noga' },
+  plank:          { cat:'core',        img:'exercise-plank.webp',           desc:'Przedramiona pod barkami, ciało w linii prostej. Napnij brzuch i pośladki, nie zapadaj w biodrach.', partie:'CORE' },
+  plankBok:       { cat:'core',        img:'exercise-plank-bok.webp',       desc:'Na boku, łokieć pod barkiem, biodra wysoko, ciało w linii. Górną rękę wyciągnij w górę. Powtórz na drugą stronę.', partie:'CORE · SKOŚNE', strony:'strona' },
+  deadBug:        { cat:'core',        img:'exercise-dead-bug.webp',        desc:'Na plecach, ręce w górę, kolana ugięte pod kątem prostym. Opuszczaj naprzemiennie przeciwną rękę i nogę, lędźwie przy podłodze.', partie:'CORE' },
+  jaskolka:       { cat:'stabilizacja',img:'exercise-jaskolka.webp',        desc:'Stań na jednej nodze, pochyl tułów w przód, drugą nogę wyprostuj w tył do linii pleców. Utrzymaj równowagę, wróć. Zmień nogę.', partie:'STABILIZACJA · RÓWNOWAGA', strony:'noga' },
+  wspiecia:       { cat:'lydki',       img:'exercise-wspiecia.webp',        desc:'Stojąc (ręka o ścianę dla balansu), unieś pięty jak najwyżej, opuść powoli. Dla większego zakresu przód stopy na krawędzi schodka.', partie:'ŁYDKI' },
+  pompki:         { cat:'klatka',  frames:['exercise-pompki-1.webp','exercise-pompki-2.webp','exercise-pompki-3.webp'], desc:'Dłonie nieco szerzej niż barki, ciało w linii prostej (deska). Zegnij łokcie opuszczając klatkę nisko, wypchnij się w górę. Napięty brzuch i pośladki.', partie:'KLATKA · TRICEPS' },
+  pompkiKolana:   { cat:'klatka',  frames:['exercise-pompki-kolana-1.webp','exercise-pompki-kolana-2.webp','exercise-pompki-kolana-3.webp'], desc:'Łatwiejszy wariant: kolana oparte o podłoże. Ciało proste od głowy do kolan, opuść klatkę zginając łokcie, wypchnij w górę.', partie:'KLATKA · TRICEPS' },
+  superman:       { cat:'plecy',   frames:['exercise-superman-1.webp','exercise-superman-2.webp','exercise-superman-3.webp'], desc:'Leżąc na brzuchu, ręce wyciągnięte w przód. Unieś jednocześnie ręce, klatkę i nogi nad podłoże, ściśnij plecy i pośladki, opuść powoli.', partie:'PLECY · POŚLADKI' },
+  pompkiDiament:  { cat:'triceps', frames:['exercise-pompki-diament-1.webp','exercise-pompki-diament-2.webp','exercise-pompki-diament-3.webp'], desc:'Dłonie blisko siebie tworzące romb (diament) pod klatką, łokcie blisko tułowia. Opuść klatkę nisko, wypchnij. Mocno angażuje triceps.', partie:'TRICEPS · KLATKA' },
+  brzuszki:       { cat:'core',    frames:['exercise-brzuszki-1.webp','exercise-brzuszki-2.webp','exercise-brzuszki-3.webp'], desc:'Na plecach, kolana ugięte, stopy płasko. Unieś tułów do pełnego siadu w stronę kolan, opuść powoli. Brzuch napięty.', partie:'BRZUCH' },
+  russianTwist:   { cat:'core',    frames:['exercise-russian-twist-1.webp','exercise-russian-twist-2.webp','exercise-russian-twist-3.webp'], desc:'Siad z tułowiem odchylonym o około 45 stopni, kolana ugięte, dłonie złączone. Skręcaj tułów naprzemiennie w lewo i prawo, prowadząc ręce w bok.', partie:'BRZUCH · SKOŚNE' },
 };
 
 function cwBrakZdjecia(img) {
@@ -10128,13 +10129,15 @@ function cwBrakZdjecia(img) {
   d.innerHTML = '<span class="ik ik-aparat" aria-hidden="true"></span>';
   if (img && img.parentNode) img.parentNode.replaceChild(d, img);
 }
+function _cwPartie(ex) { return ex.partie + (ex.strony === 'noga' ? ' · KAŻDA NOGA' : ex.strony === 'strona' ? ' · KAŻDA STRONA' : ''); }
+function _obwodOpis() { return 'Uruchom obwód · ' + CIRCUIT_CFG.work + ' s / ' + CIRCUIT_CFG.rest + ' s · ' + CIRCUIT_CFG.rounds + ' ' + _odmiana(CIRCUIT_CFG.rounds, 'runda', 'rundy', 'rund'); }
 function renderExerciseCard(ex, isLast) {
   return '<div style="display:flex;gap:12px;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px;' + (isLast ? '' : 'margin-bottom:12px;') + '">'
     + '<img src="' + EX_BASE + (ex.frames ? ex.frames[0] : ex.img) + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,0.05);" onerror="cwBrakZdjecia(this)">'
     + '<div style="flex:1;min-width:0;">'
     + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:#fff;letter-spacing:0.03em;margin-bottom:3px;">' + ex.name + '</div>'
     + '<div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:DM Sans,sans-serif;line-height:1.35;margin-bottom:5px;">' + ex.desc + '</div>'
-    + '<div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);">' + ex.dose + '</div>'
+    + '<div style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:0.08em;color:var(--accent);">' + _cwPartie(ex) + '</div>'
     + '</div></div>';
 }
 const PROGRAMS = [
@@ -10169,11 +10172,12 @@ function renderWzmProgramy() {
 function openProgram(id) {
   const p = PROGRAMS.find(function(x){ return x.id === id; });
   if (!p) return;
+  CIRCUIT._czytajCfg();
   const d = document.getElementById('wzm-detail');
   d.innerHTML = '<button onclick="closeProgram()" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:0;margin-bottom:14px;"><span class="ik ik-lewo" aria-hidden="true"></span> Programy</button>'
     + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:24px;color:#fff;letter-spacing:0.03em;margin-bottom:4px;display:flex;align-items:center;gap:8px;"><img src="' + window.assetUrl('icon-' + p.icon + '.webp') + '" style="width:26px;height:26px;flex-shrink:0;">' + p.name + '</div>'
     + '<div style="font-size:12px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-bottom:16px;line-height:1.4;">' + p.desc + '</div>'
-    + '<button onclick="startCircuit(\'' + p.id + '\')" style="display:block;width:100%;background:var(--accent);border:none;color:#fff;font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:0.05em;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:16px;"><span class="ik ik-odtworz" aria-hidden="true"></span> Uruchom obwód · 40 s / 20 s · 2 rundy</button>'
+    + '<button onclick="startCircuit(\'' + p.id + '\')" style="display:block;width:100%;background:var(--accent);border:none;color:#fff;font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:0.05em;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:16px;"><span class="ik ik-odtworz" aria-hidden="true"></span> <span id="wzm-obwod-opis">' + _obwodOpis() + '</span></button>'
     + p.exerciseIds.map(function(eid, i){ return renderExerciseCard(EXERCISES[eid], i === p.exerciseIds.length - 1); }).join('');
   document.getElementById('wzm-programs').style.display = 'none';
   d.style.display = 'block';
@@ -10209,9 +10213,10 @@ const CIRCUIT = {
     this._el('cc-work-label').textContent = w.value + ' s';
     this._el('cc-rest-label').textContent = r.value + ' s';
     this._el('cc-rounds-label').textContent = rd.value;
-    const rn = CIRCUIT_CFG.rounds, rword = rn === 1 ? 'runda' : (rn >= 2 && rn <= 4 ? 'rundy' : 'rund');
-    const sum = this._el('cc-summary-lbl'); if (sum) sum.textContent = w.value + ' s · ' + r.value + ' s · ' + rn + ' ' + rword;
+    const rn = CIRCUIT_CFG.rounds;
+    const sum = this._el('cc-summary-lbl'); if (sum) sum.textContent = w.value + ' s · ' + r.value + ' s · ' + rn + ' ' + _odmiana(rn, 'runda', 'rundy', 'rund');
     try { localStorage.setItem('bm_circuit_cfg', JSON.stringify({ work: CIRCUIT_CFG.work, rest: CIRCUIT_CFG.rest, rounds: CIRCUIT_CFG.rounds })); } catch(e){}
+    const op = this._el('wzm-obwod-opis'); if (op) op.textContent = _obwodOpis();
   },
   _toggleCfg: function(){
     const a = this._el('cc-advanced'), c = this._el('cc-caret');
@@ -10220,9 +10225,13 @@ const CIRCUIT = {
     a.style.display = show ? 'block' : 'none';
     if (c) c.className = 'ik ' + (show ? 'ik-gora' : 'ik-dol');
   },
-  _loadCfg: function(){
+  _czytajCfg: function(){
     let c = null; try { c = JSON.parse(localStorage.getItem('bm_circuit_cfg')); } catch(e){}
-    if (c) { if (c.work) CIRCUIT_CFG.work = c.work; if (c.rest) CIRCUIT_CFG.rest = c.rest; if (c.rounds) CIRCUIT_CFG.rounds = c.rounds; }
+    const n = function(v, od, doo, d){ v = parseInt(v, 10); return (v >= od && v <= doo) ? v : d; };   // zakresy suwaków cc-work, cc-rest, cc-rounds
+    if (c) { CIRCUIT_CFG.work = n(c.work, 20, 60, CIRCUIT_CFG.work); CIRCUIT_CFG.rest = n(c.rest, 10, 40, CIRCUIT_CFG.rest); CIRCUIT_CFG.rounds = n(c.rounds, 1, 5, CIRCUIT_CFG.rounds); }
+  },
+  _loadCfg: function(){
+    this._czytajCfg();
     const w = this._el('cc-work'), r = this._el('cc-rest'), rd = this._el('cc-rounds');
     if (w) w.value = CIRCUIT_CFG.work;
     if (r) r.value = CIRCUIT_CFG.rest;
@@ -10353,12 +10362,24 @@ const CIRCUIT = {
     if (vid) { try { vid.pause(); } catch(e){} vid.removeAttribute('src'); vid.style.display = 'none'; }
   },
 
-  _enterPhase: function(phase, sec){
-    this.st.phase = phase; this.st.secLeft = sec;
+  _podNormalnie: function(){ const nx = this._el('circuit-next'); if (nx) { nx.style.color = 'rgba(255,255,255,0.6)'; nx.style.fontFamily = 'DM Sans,sans-serif'; nx.style.fontSize = '13px'; nx.style.lineHeight = ''; nx.style.letterSpacing = ''; } },
+  _zmianaStrony: function(){
     const ex = EXERCISES[this.st.ids[this.st.idx]];
-    const ph = this._el('circuit-phase'), nx = this._el('circuit-next');
+    if (!ex || !ex.strony || this.st.zmiana || this.st.secLeft > Math.floor(this.st.secTotal / 2)) return;
+    this.st.zmiana = true;
+    const nx = this._el('circuit-next');
+    nx.textContent = ex.strony === 'noga' ? 'ZMIEŃ NOGĘ' : 'ZMIEŃ STRONĘ';
+    nx.style.color = '#fbbf24'; nx.style.fontFamily = "'Bebas Neue',sans-serif"; nx.style.fontSize = '28px'; nx.style.lineHeight = '28px'; nx.style.letterSpacing = '0.03em';   // jak napis fazy; wysokość linii = min-height #circuit-next, więc nic pod spodem nie skacze
+    if (window.Anim && Anim._playBreathCue) { Anim._playBreathCue('zmiana'); setTimeout(function(){ Anim._playBreathCue('zmiana'); }, 380); }
+    if (navigator.vibrate) { try { navigator.vibrate([80, 60, 80]); } catch(e){} }
+  },
+  _enterPhase: function(phase, sec){
+    this.st.phase = phase; this.st.secLeft = sec; this.st.secTotal = sec; this.st.zmiana = false;
+    const ex = EXERCISES[this.st.ids[this.st.idx]];
+    const ph = this._el('circuit-phase'), nx = this._el('circuit-next'), cnt = this._el('circuit-count');
+    this._podNormalnie();
     this._el('circuit-progress').textContent = 'Runda ' + this.st.round + '/' + CIRCUIT_CFG.rounds + ' · ćwiczenie ' + (this.st.idx + 1) + '/' + this.st.ids.length;
-    let col = '#4ade80';
+    let col = '#4ade80', licznik = '#fff';
     if (phase === 'prep') {
       col = '#fbbf24'; ph.textContent = 'Przygotuj się'; ph.style.color = col;
       this._showMedia(ex);
@@ -10366,16 +10387,16 @@ const CIRCUIT = {
     } else if (phase === 'work') {
       col = '#4ade80'; ph.textContent = ex.name; ph.style.color = col;
       this._showMedia(ex);
-      nx.textContent = ex.dose;
+      nx.textContent = _cwPartie(ex) + ' · ' + sec + ' S';
       if (window.Anim && Anim._playBreathCue) Anim._playBreathCue('in');
     } else if (phase === 'rest') {
-      col = '#fb923c'; ph.textContent = 'Przerwa'; ph.style.color = col;
+      col = '#6b7280'; licznik = '#9ca3af'; ph.textContent = 'Przerwa'; ph.style.color = '#fff';
       this._hideMedia();
       const next = this._nextExercise();
       nx.textContent = next ? 'Następne: ' + next.name : 'Ostatnie!';
       if (window.Anim && Anim._playBreathCue) Anim._playBreathCue('out');
     }
-    this._el('circuit-count').textContent = sec;
+    cnt.textContent = sec; cnt.style.color = licznik;
     this._setRing(sec, col);
     if (navigator.vibrate) { try { navigator.vibrate(60); } catch(e){} }
   },
@@ -10383,7 +10404,7 @@ const CIRCUIT = {
   _tick: function(){
     this.st.secLeft--;
     if (this.st.phase === 'work') this.st.elapsed++;   // czysty wysiłek: liczymy TYLKO sekundy w work (prep/rest pomijane)
-    if (this.st.secLeft > 0) { this._el('circuit-count').textContent = this.st.secLeft; return; }
+    if (this.st.secLeft > 0) { this._el('circuit-count').textContent = this.st.secLeft; if (this.st.phase === 'work') this._zmianaStrony(); return; }
     const ph = this.st.phase;
     if (ph === 'prep') { this._enterPhase('work', CIRCUIT_CFG.work); return; }
     if (ph === 'work') {
@@ -10420,6 +10441,7 @@ const CIRCUIT = {
   _finish: function(){
     this.stop();
     this._setNav('hidden');
+    this._podNormalnie();
     this._el('circuit-phase').textContent = 'Gotowe'; this._el('circuit-phase').style.color = '#4ade80';
     this._el('circuit-count').textContent = '';
     this._hideMedia();
@@ -14314,7 +14336,7 @@ if (window.bmRejestrujSW) window.bmRejestrujSW();
     </svg>
     <div id="circuit-count" style="font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;font-size:44px;color:#fff;line-height:1;"></div>
   </div>
-  <div id="circuit-next" style="font-size:13px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-bottom:24px;text-align:center;min-height:18px;"></div>
+  <div id="circuit-next" style="font-size:13px;color:rgba(255,255,255,0.6);font-family:DM Sans,sans-serif;margin-bottom:14px;text-align:center;min-height:28px;"></div>
   <div id="circuit-summary" style="display:none;width:100%;max-width:300px;margin-bottom:20px;">
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
       <div style="text-align:center;"><div id="cs-time" style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--st-ok);line-height:1;">—</div><div style="font-size:9px;color:rgba(255,255,255,0.5);font-family:DM Sans,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.12em;text-transform:uppercase;margin-top:3px;">Czas</div></div>

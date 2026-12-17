@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const KORZEN = path.join(__dirname, '..');
 const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\n/g, '\n');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const PRZED_E0 = 'f5c8185ab06ee19523fd227265f41f0c9f8896ced49af7c025d728c7db5f3f6b';   // 16.12 (blizna-606h): „Przelicz tempa” po biegu kontrolnym, panel #plan-kontrolny nad Dziś, „Liczymy z podanego wyniku”
+const PRZED_E0 = 'abdab7ffa7cdbb3688d063e199e354f3c1bab5e4ab6cbfbfe56c258cc55fab60';   // 17.12 (blizna-631): partie mięśni zamiast dawki (KAŻDA NOGA / KAŻDA STRONA), czas obwodu w „S”, przycisk obwodu z ustawień, przerwa szara, duży napis zmiany strony w połowie pracy
 const HTML = czytaj('zawodnik.html');
 const MODUL = czytaj('js/dzis-nowy.mjs');
 const MIG = czytaj('supabase/migrations/20261225_dzis_przelacznik.sql');
