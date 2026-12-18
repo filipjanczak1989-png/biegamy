@@ -31,3 +31,7 @@ Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --tes
 ## Body i Breath
 
 5/5 testów. Pierwsza seria wykryła 8/9 mutacji. Dodano sprawdzenie próby naliczenia w pauzie i ponowiono jedyną niewykrytą zmianę. Teraz 9/9. Test syntetycznych stawów sprawdza przerwanie ruchu przy drugiej osobie, luce i starym pomiarze.
+
+## Brain
+
+4/4 testy, 6/6 mutacji. Próby negacji, nieznanych poleceń, wstrzyknięcia dodatkowego tekstu, nieautoryzowanych poleceń modelu i spóźnionych odpowiedzi.
