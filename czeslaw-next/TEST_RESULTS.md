@@ -49,3 +49,7 @@ Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --tes
 3/3 testy integralności, serwera i anulowania. Chromium offline przeszło ręczny przysiad 5/5, pauzę i wznowienie, fazę wydechu, Stop, ruch symulatora, 48 h w Race i wykres. Po powrocie do recepcji zero zadań sesji. Pierwsze sprawdzenie pauzy odczytywało tekst SVG zamiast licznika. Po zawężeniu selektora powtórzono pełny scenariusz.
 
 Wizualnie przejrzano 10 ekranów przy 1366 × 768 oraz start 1920 × 1080 i 390 × 844. Przy próbie bez aktywacji użytkownika brak zdarzeń syntezy. Po aktywacji użytkownika Chromium, 5 prób, pierwszy start syntezy 2197 ms, p50 753 ms i p95 2197 ms. Czas zadań renderera 1,780 s w 22,719 s. Sterta JS 1689296 do 1182480 B. Nie jest to pomiar odsłuchu ani CPU całego urządzenia.
+
+## Android
+
+4/4 testy mostka i wywołanie wygenerowanego zasobu w Node, dla 1500 ms uzyskano 1500 ms. Jedna pierwotna mutacja równoważna, bo Run już zeruje tempo po utracie GPS. Usunięto zduplikowaną kontrolę i rozszerzono test. 6/6 końcowych mutacji wykrytych.

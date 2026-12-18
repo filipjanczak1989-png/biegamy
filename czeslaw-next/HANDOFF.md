@@ -5,3 +5,5 @@ Najpierw przeczytaj PROGRESS.md, BLOCKERS.md i TEST_RESULTS.md. Sprawdź gałą�
 Próba Vision z katalogu repozytorium poleceniem `node czeslaw-next/profil/serwer.cjs`. Użyj wypisanego adresu. Bez parametru profil=lekki obraz jest przetwarzany w oryginalnym rozmiarze. Sprawdź checklistę studio/README.md. Po Stop oczekuj zera zasobów. Zamknij serwer przez Ctrl+C. Zwykła próba poprzedniej wersji pozostaje dostępna przez studio/proba.cjs. Nie przenoś żadnego serwera testowego do produkcji.
 
 Uruchom plik czeslaw-next.html offline lub polecenie node czeslaw-next/produkt/serwer.cjs. Wariant z wagami wymaga parametru --kamera, sieci, curl oraz wolnego portu 8080. Sprawdź najpierw tryb bez sprzętu. Odtworzenie buildu z katalogu repo przez npm exec --yes --package=esbuild@0.25.12 -- node czeslaw-next/produkt/zloz.cjs.
+
+Kotlin wymaga kompilacji z JDK 17 i SDK 35. Bez potwierdzenia działania usługi przy wyłączonym ekranie lub przerwaniach. Sprawdź android/README.md przed dopuszczeniem testów na telefonie.
