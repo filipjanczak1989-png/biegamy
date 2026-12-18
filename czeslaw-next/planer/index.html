@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'">
+  <title>Planer kadru | Studio BiegaMy</title>
+  <link rel="stylesheet" href="planer.css">
+  <script defer src="../vision/js/czeslaw-kamera.mjs"></script>
+  <script defer src="../vision/poza.js"></script>
+  <script type="module" src="widok.mjs"></script>
+</head>
+<body>
+<main>
+  <header><small>BiegaMy / Studio</small><h1>Planer kadru</h1>
+    <p>11 ćwiczeń, 12 widoków, jeden znacznik na podłodze. Obiektyw poziomo, w osi telewizora. <a href="README.md">Jak mierzyć</a></p>
+  </header>
+  <form id="dane">
+    <label>Wzrost (cm)<input name="wzrost" type="number" min="50" max="270" required value="180"></label>
+    <label>Kąt poziomy (°)<input name="poziom" type="number" min="1" max="179" step="any" required value="75"></label>
+    <label>Kąt pionowy (°)<input name="pion" type="number" min="1" max="179" step="any" placeholder="Auto 4:3"></label>
+    <label>Zapas (cm)<input name="zapas" type="number" min="0" max="150" required value="15"></label>
+    <label>TV szer. (cm)<input name="szerTV" type="number" min="1" max="600" required value="125"></label>
+    <label>TV wys. (cm)<input name="wysokoscTV" type="number" min="1" max="400" required value="72"></label>
+    <label>Odstęp osi od TV (cm)<input name="odstep" type="number" min="0" max="200" required value="6"></label>
+    <label>Obiektyw<select name="montaz"><option value="nad">Nad TV</option><option value="pod" selected>Pod TV</option></select></label>
+    <label>Wysokość osi (cm)<input name="kamera" type="number" min="1" max="500" step="any" placeholder="Dobierz"></label>
+  </form>
+  <p id="blad" role="alert"></p>
+  <section id="wynik">
+    <div id="liczby" aria-live="polite"></div>
+    <p id="minima"></p>
+    <label>Widok na rysunku <select id="widok"></select></label>
+    <div id="rysunki"></div>
+    <p id="opis"></p>
+    <p>Pomarańczowy prostokąt oznacza zakres ruchu, obrys obejmuje zapas. Niebieskie pole pokazuje kadr. Pionowa kreska z lewej to ekran. Wymiary podano od obiektywu i podłogi.</p>
+  </section>
+  <h2>Przymiarka do ruchu</h2>
+  <p>Wymiary są szacunkami. Zmierz skrajne położenia dłoni, głowy i stóp przez cały ruch w każdym widoku. Wpisz pełną szerokość, głębokość i wysokość bez zapasu. Puste pola używają wartości wynikających ze wzrostu.</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Ćwiczenie</th><th>Widok</th><th>Szer. cm</th><th>Głęb. cm</th><th>Wys. cm</th><th>Min. dystans</th><th>Ogranicza</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <h2>Przed zakupem</h2>
+  <p>Użyj kąta po kadrowaniu w trybie 640 × 480. Nie wpisuj kąta po przekątnej. Pusty kąt pionowy zakłada kwadratowe piksele. Wymiary pola ruchu nie obejmują obudowy, dojścia ani odstępów montażowych. Model pomija zniekształcenia obiektywu. Nie weryfikuje zasłonięcia stawów ani wygody oglądania.</p>
+  <p>Sprawdź położenie ekranu taśmą na ścianie. Wypróbuj wszystkie widoki na docelowej kamerze przed wykonaniem mocowania. Planer nie uruchamia kamery.</p>
+</main>
+</body>
+</html>
