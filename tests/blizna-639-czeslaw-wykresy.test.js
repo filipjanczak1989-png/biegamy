@@ -139,7 +139,11 @@ test('osie mają polskie opisy z jednostkami i numerami tygodni', () => {
     [tetno, 'Średnie tętno', 'uderzenia/min'],
   ]) {
     const podpisy = teksty(svg);
-    for (const tekst of [tytul, jednostka, 'Tydz. 1', 'Tydz. 4']) assert.ok(podpisy.includes(tekst));
+    assert.ok(podpisy.includes(tytul));
+    assert.ok(podpisy.includes(jednostka));
+    assert.deepEqual(podpisy.filter((tekst) => /temu|ten tydzień/.test(tekst)), [
+      '3 tyg. temu', '2 tyg. temu', 'tydz. temu', 'ten tydzień',
+    ]);
   }
 });
 
@@ -195,4 +199,23 @@ test('podpisy są niepuste, a stała seria pozioma', () => {
   const svg = m.porownanie(dokument, { km: 0 }, { km: 0 });
   assert.ok(teksty(svg).every(Boolean));
   assert.deepEqual(paski(svg).map((e) => +e.width), [0, 0]);
+});
+
+test('krótka historia kończy się pod etykietą ten tydzień', () => {
+  const km = m.kilometry(dokument, [10, 12]);
+  const { tempo, tetno } = seria([[bieg(300, 140)]]);
+  const podpis = (svg) => znajdz(svg, 'text').find((e) => e.textContent === 'ten tydzień');
+  const ostatni = paski(km).at(-1);
+  assert.equal(+ostatni.x + ostatni.width / 2, +podpis(km).atrybuty.x);
+  assert.match(km.atrybuty['aria-label'], /tydz\. temu: 10, ten tydzień: 12/);
+  for (const svg of [tempo, tetno]) {
+    assert.equal(punkty(svg)[0].cx, podpis(svg).atrybuty.x);
+    assert.match(svg.atrybuty['aria-label'], /ten tydzień:/);
+  }
+});
+
+test('pusty bieżący tydzień nie przesuwa ostatniego treningu', () => {
+  const { tempo } = seria([[bieg(300, 140)], []]);
+  assert.match(tempo.atrybuty['aria-label'], /tydz\. temu: 5:00/);
+  assert.doesNotMatch(tempo.atrybuty['aria-label'], /ten tydzień:/);
 });

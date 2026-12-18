@@ -3,6 +3,7 @@
 
   // Tygodnie w kolejności od najstarszego do najnowszego.
   const TYGODNIE = 4;
+  const podpisy = ['3 tyg. temu', '2 tyg. temu', 'tydz. temu', 'ten tydzień'];
   const SVG = 'http://www.w3.org/2000/svg';
   // Wspólne pole danych zostawia miejsce na opisy skali i tygodni.
   const LEWO = 88;
@@ -68,16 +69,18 @@
       napis(svg, LEWO - 10, poziom + 7, format(wartosc), 'os', 'end');
     }
     for (let i = 0; i < TYGODNIE; i++) {
-      napis(svg, srodek(i), 274, 'Tydz. ' + (i + 1), 'os', 'middle');
+      napis(svg, srodek(i), 274, podpisy[i], 'os', 'middle');
     }
   }
 
   // Tablica sum kilometrów. null oznacza brak pomiaru, 0 to tydzień bez biegu.
   function kilometry(dokument, dane = []) {
     const tygodnie = (dane ?? []).slice(-TYGODNIE);
+    // Krótszą historię wyrównujemy do bieżącego tygodnia po prawej.
+    const przesuniecie = TYGODNIE - tygodnie.length;
     if (!tygodnie.some(dystans)) return null;
     const opis = tygodnie.map((km, i) =>
-      'Tydzień ' + (i + 1) + ': ' + (dystans(km) ? liczba(km) : 'brak danych'),
+      podpisy[i + przesuniecie] + ': ' + (dystans(km) ? liczba(km) : 'brak danych'),
     );
     const svg = ramka(dokument, 'Dystans tygodniowy', 'km', opis);
     const maksimum = Math.max(...tygodnie.filter(dystans));
@@ -86,7 +89,7 @@
     osie(svg, [0, krok, 2 * krok], y, liczba);
     tygodnie.forEach((km, i) => {
       if (!dystans(km)) return;
-      const x = srodek(i);
+      const x = srodek(i + przesuniecie);
       dodaj(svg, 'rect', {
         x: x - 36, y: y(km), width: 72, height: DOL - y(km), rx: 7,
         class: i === tygodnie.length - 1 ? 'ostatni' : 'slupek',
@@ -103,16 +106,17 @@
     const grupy = (tygodnie ?? []).slice(-TYGODNIE).map((lista) =>
       (lista ?? []).filter((trening) => trening?.rodzaj === rodzaj),
     );
+    const przesuniecie = TYGODNIE - grupy.length;
     const punkty = grupy.flatMap((grupa, i) =>
       grupa.map((trening, j) => ({
-        x: LEWO + (i + (j + 0.5) / grupa.length) * SZEROKOSC,
-        tydzien: i + 1,
+        x: LEWO + (i + przesuniecie + (j + 0.5) / grupa.length) * SZEROKOSC,
+        tydzien: i + przesuniecie,
         wartosc: trening[pole],
       })),
     );
     const poprawne = punkty.filter((p) => dodatnia(p.wartosc));
     if (!poprawne.length) return null;
-    const opis = poprawne.map((p) => 'Tydzień ' + p.tydzien + ': ' + format(p.wartosc));
+    const opis = poprawne.map((p) => podpisy[p.tydzien] + ': ' + format(p.wartosc));
     const svg = ramka(
       dokument, czyTempo ? 'Tempo' : 'Średnie tętno',
       czyTempo ? 'min/km' : 'uderzenia/min', [rodzaj, ...opis],
