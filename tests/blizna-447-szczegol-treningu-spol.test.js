@@ -98,12 +98,20 @@ test('(2) obcy widz: bez kadencji, kroku, oddechu, temperatury i tętna; z hr_pu
   assert.equal(bezZejsc({ splits: [] }), false); assert.equal(bezZejsc(null), false);
 });
 
-test('(3) funkcja Edge: każda odpowiedź z danymi idzie przez okrojenie dla obcego; uzupełnienie zejść nie wywołuje intervals cudzym tokenem', () => {
+test('(3) funkcja Edge: każda odpowiedź z danymi idzie przez okrojenie dla obcego; uzupełnienie zejść nie wywołuje intervals cudzym tokenem', async () => {
   assert.match(EF, /import \{ splityKm, bezZejsc, dlaObcego, sladMapy \} from '\.\.\/_shared\/szczegol-treningu\.mjs';/);
   assert.match(EF, /const swoj = isOwner \|\| isCoach;\n\s*const wyjscie = \(p: any\) => \(swoj \? p : dlaObcego\(p, !!ath\.hr_public\)\);/);
   assert.equal(EF.split('return J(200, wyjscie(').length - 1, 3, 'trzy odpowiedzi z danymi: zapis, ostrzeżenie zapisu, świeże');
-  for (const m of EF.matchAll(/return J\(200,\s*([^)]*)\)/g)) assert.ok(/^wyjscie\(|^\{ok:false/.test(m[1].trim()), 'odpowiedź 200 obok okrojenia: ' + m[0]);
+  /* 627a: 429 z intervals.icu (warunki API: bez ponowień) kończy się odpowiedzią bladPrzerwy z _shared/intervals-zapytanie.mjs. To sam błąd
+     z czasem czekania, bez danych treningu, więc nie idzie przez okrojenie: dopuszczony dokładnie jeden taki return, a kształt odpowiedzi
+     sprawdzany wprost na module (każde dodatkowe pole wywraca test). */
+  for (const m of EF.matchAll(/return J\(200,\s*([^)]*)\)/g)) assert.ok(/^wyjscie\(|^\{ok:false|^bladPrzerwy\(/.test(m[1].trim()), 'odpowiedź 200 obok okrojenia: ' + m[0]);
+  assert.equal((EF.match(/return J\(200,\s*bladPrzerwy\(/g) || []).length, 1, 'jedna odpowiedź na 429');
+  assert.match(EF, /import \{ ICU_API, naglowekIntervals, zapytajIntervals, oznaczMartwyToken, bladPrzerwy \} from '\.\.\/_shared\/intervals-zapytanie\.mjs';/);
+  const { bladPrzerwy } = await mjs('supabase/functions/_shared/intervals-zapytanie.mjs');
+  for (const s of [undefined, null, 0, 1, 900, 86400]) assert.deepEqual(bladPrzerwy(s), { ok: false, error: 'intervals_429', czekaj_s: s || 900 }, 'odpowiedź na 429 bez danych: ' + s);
   assert.doesNotMatch(EF, /stripHr|canSeeHr|computeSplits/);
+  assert.match(EF, /const refreshOk = refresh && \(isOwner \|\| isCoach\);/, 'odświeżenie z intervals (cudzy token) tylko dla właściciela i jego trenera');
   assert.match(EF, /const doUzupelnienia = swoj && bezZejsc\(cached\?\.raw_data\);/);
   assert.match(EF, /const splits=splityKm\(time, dist, has_hr\?hrS:null, altS\);/);
   assert.match(EF, /if\(!ath \|\| \(!isOwner && !isCoach && !ath\.is_public\)\) return J\(403/, 'profil prywatny dalej zamknięty');

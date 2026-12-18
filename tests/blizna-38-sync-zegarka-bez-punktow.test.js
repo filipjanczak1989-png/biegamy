@@ -37,10 +37,13 @@ test('1) ścieżka sync w sb.js (WATCH.sync, _komunikatSync, _badgeSync) nie mó
   const fragment = sb.slice(i, j + 1500);
   assert.doesNotMatch(fragment, PUNKTY, 'ścieżka sync wspomina o punktach/Biegusiu');
   assert.match(fragment, /var n = \(data && data\.synced\) \|\| 0;/, 'komunikat sync ma liczyć z data.synced (EF), nie lokalnie');
+  /* 627a: łączenie kluczem API usunięte z profilu (warunki API intervals.icu od 31.12.2026: tylko OAuth), a z nim jedyne bezpośrednie
+     wołanie '/intervals-sync' w profil.html. Sync z profilu idzie przyciskiem przez window.WATCH.sync (fragment wyżej), więc sprawdzamy
+     otoczenie każdego wywołania syncu w profilu: bezpośredniego, gdyby wróciło, i przez WATCH. */
   const prof = czytaj('profil.html');
-  const k = prof.indexOf("'/intervals-sync'");
-  assert.ok(k > 0);
-  assert.doesNotMatch(prof.slice(k - 800, k + 1500), PUNKTY, 'profil.html przy syncu wspomina o punktach');
+  const miejsca = [...prof.matchAll(/'\/intervals-sync'|window\.WATCH\.sync\(/g)].map((m) => m.index);
+  assert.ok(miejsca.length > 0, 'profil.html bez wywołania syncu: test nic by nie sprawdził');
+  for (const k of miejsca) assert.doesNotMatch(prof.slice(Math.max(0, k - 800), k + 1500), PUNKTY, 'profil.html przy syncu wspomina o punktach');
 });
 
 test('2) intervals-callback.html: zero komunikatu o piórach i zero flagi biegus_bonus_zegarek', () => {

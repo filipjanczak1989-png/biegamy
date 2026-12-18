@@ -65,6 +65,11 @@ Deno.serve(async (req)=>{
     await svc.from('athletes')
       .update({ intervals_athlete_id: icuAthId, intervals_connected_at: new Date().toISOString(), intervals_can_write: canWrite, intervals_can_wellness: canWellness, intervals_token_dead_at: null })   // E3: świeży token = żywy → skasuj flagę martwego (fold w connect-update, 1 zapytanie)
       .eq('id', ath.id);
+    /* 627a: połączenie przez OAuth kończy prośbę dla starego klucza API (zawodnik.html i profil czytają intervals_status.szczegoly.klucz_api) */
+    try {
+      const { data: st } = await svc.from('intervals_status').select('szczegoly').eq('athlete_id', ath.id).maybeSingle();
+      if (st?.szczegoly?.klucz_api) await svc.from('intervals_status').update({ szczegoly: { ...st.szczegoly, klucz_api: false } }).eq('athlete_id', ath.id);
+    } catch (_) { /* best-effort */ }
 
     // Ekran 2: best-effort licznik aktywności — czy intervals JUŻ ma treningi (podłączony Garmin?).
     // null gdy call padnie/zwlecze (timeout 3.5s) → NIE psuje połączenia (ok:true zostaje). OAuth → athlete '0'.

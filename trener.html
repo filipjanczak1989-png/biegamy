@@ -497,9 +497,6 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
     <button class="ptab" onclick="ptab('no',this)" style="color:var(--st-akcent);"><span class="ik ik-notatka" aria-hidden="true"></span> Notatki</button>
     <button class="ptab" onclick="ptab('ai',this)" style="color:#8b5cf6;"><span class="ik ik-mozg" aria-hidden="true"></span> Raporty</button>
     <button class="ptab" onclick="ptab('tp',this)" style="color:var(--st-ok);"><span class="ik ik-hantla" aria-hidden="true"></span> Plany</button>
-    <button class="ptab" onclick="ptab('str',this)" style="color:#FC4C02;">
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="#FC4C02" style="vertical-align:middle;margin-right:3px;"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>Strava
-    </button>
   </div>
   <div class="panel-body">
     <div id="pov">
@@ -696,13 +693,6 @@ body{background:var(--st-tlo);color:var(--st-tekst);font-family:'DM Sans',sans-s
       </div>
     </div>
 
-    <!-- ZAKŁADKA STRAVA -->
-    <div id="pstr" style="display:none;">
-      <div id="pstr-content">
-        <div style="padding:20px 0;text-align:center;color:var(--st-tekst2);font-size:12px;font-family:'DM Sans',sans-serif;">Wybierz zawodnika aby zobaczyć aktywności Strava.</div>
-      </div>
-    </div>
-    
     <!-- ZAKŁADKA DIETA ZAWODNIKA -->
     <div id="pdi" style="display:none;">
       <div id="pdi-content">
@@ -899,7 +889,7 @@ function openAthleteIntake() {
 }
 window.openAthleteIntake = openAthleteIntake;
 function ptab(n,el){
-  ['ov','pl','lg','ms','cl','pb','st','str','ai','tp','no','di','fo'].forEach(t=>{
+  ['ov','pl','lg','ms','cl','pb','st','ai','tp','no','di','fo'].forEach(t=>{
     const el2 = document.getElementById('p'+t);
     if(el2) el2.style.display = t===n ? 'block' : 'none';
   });
@@ -908,7 +898,6 @@ function ptab(n,el){
   if (n === 'ms') loadPanelChat();
   if (n === 'pb') loadPanelPB();
   if (n === 'st') loadPanelStats();
-  if (n === 'str') loadStravaPanel();
   if (n === 'ai') loadPanelAI();
   if (n === 'tp') loadPanelTrainingPlans();
   if (n === 'di') loadPanelDiet();
@@ -2502,88 +2491,6 @@ window.loadPanelTrainingPlans = loadPanelTrainingPlans;
   document.head.appendChild(s);
 })();
 
-// ── STRAVA PANEL ──────────────────────────────────────────────────
-async function loadStravaPanel() {
-  const id = window._selectedAthleteId;
-  const el = document.getElementById('pstr-content');
-  if (!id || !el) return;
-
-  el.innerHTML = '<div style="padding:20px 0;text-align:center;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;">Ładowanie...</div>';
-
-  // Sprawdź czy zawodnik ma Stravę
-  const { data: ath, error: athErr } = await sb.from('athletes')
-    .select('strava_athlete_id, strava_connected_at')
-    .eq('id', id).maybeSingle();
-  if (_trOffline(athErr, el, 'aktywności Strava')) return;   // bez tego: „Zawodnik nie połączył Stravy."
-
-  if (!ath?.strava_athlete_id) {
-    el.innerHTML = `<div style="padding:24px 0;text-align:center;">
-      <div style="font-size:24px;margin-bottom:8px;"><span class="ik ik-wycisz" aria-hidden="true"></span></div>
-      <div style="font-size:13px;color:var(--st-tekst2);">Zawodnik nie połączył Stravy.</div>
-    </div>`;
-    return;
-  }
-
-  // Pobierz aktywności
-  const { data: activities, error: actErr } = await sb
-    .from('strava_activities')
-    .select('*')
-    .eq('athlete_id', id)
-    .order('start_date', { ascending: false })
-    .limit(20);
-
-  if (_trOffline(actErr, el, 'aktywności Strava')) return;
-  if (!activities || activities.length === 0) {
-    el.innerHTML = PUSTKA.dekoruj('treningi', '<div style="padding:20px 0;text-align:center;color:var(--st-tekst2);font-size:12px;font-family:DM Sans,sans-serif;">Brak aktywności Strava.</div>');
-    return;
-  }
-
-  // Statystyki zbiorcze
-  const totalKm = activities.reduce((s,a) => s + (a.distance||0), 0) / 1000;
-  const avgPace = activities.filter(a=>a.average_speed>0).reduce((s,a) => s + 1000/a.average_speed, 0) / activities.filter(a=>a.average_speed>0).length;
-  const avgPaceStr = avgPace > 0
-    ? (() => { const t = Math.round(avgPace); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); })()
-    : '—';
-
-  el.innerHTML = `
-    <!-- Statystyki zbiorcze -->
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
-      <div style="background:var(--st-karta2);border-radius:8px;padding:10px;text-align:center;">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#FC4C02;">${totalKm.toFixed(0)}</div>
-        <div style="font-size:9px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">km łącznie</div>
-      </div>
-      <div style="background:var(--st-karta2);border-radius:8px;padding:10px;text-align:center;">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--st-tekst);">${activities.length}</div>
-        <div style="font-size:9px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">aktywności</div>
-      </div>
-      <div style="background:var(--st-karta2);border-radius:8px;padding:10px;text-align:center;">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--st-tekst);">${avgPaceStr}</div>
-        <div style="font-size:9px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">śr. tempo</div>
-      </div>
-    </div>
-
-    <!-- Lista aktywności -->
-    <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-bottom:8px;">Ostatnie biegi</div>
-    <div style="display:flex;flex-direction:column;gap:6px;">
-      ${activities.map(a => {
-        const km = (a.distance/1000).toFixed(2);
-        const pace = a.average_speed > 0
-          ? (() => { const t = Math.round(1000/a.average_speed); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); })()
-          : '—';
-        const hr = a.average_heartrate ? ' · <span class="ik ik-serce-pelne" aria-hidden="true"></span> ' + Math.round(a.average_heartrate) : '';
-        const date = new Date(a.start_date).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'2-digit'});
-        return `<div style="background:rgba(252,76,2,0.05);border:1px solid rgba(252,76,2,0.15);border-left:3px solid #FC4C02;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px;">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:500;color:var(--st-tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.name)}</div>
-            <div style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;margin-top:2px;">${date} · ${pace}/km${hr}</div>
-          </div>
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:#FC4C02;flex-shrink:0;">${km} <span style="font-size:10px;color:var(--st-tekst2);font-family:'DM Sans',sans-serif;">km</span></div>
-        </div>`;
-      }).join('')}
-    </div>
-  `;
-}
-
 // ── FORMA PANEL — CTL/ATL/TSB dla wybranego zawodnika (core w sb.js) ──
 // v4: Stan toggle'i — localStorage per athlete (per trener context)
 function getPfoToggles() {
@@ -3078,7 +2985,6 @@ async function loadAthletes() {
     .select(`
       id, user_id, coach_id, full_name, goal, target_race, target_date,
       pb_5k, pb_10k, pb_half, pb_marathon, active, created_at, race_goals,
-      strava_athlete_id, strava_connected_at,
       is_public, link_strava, link_garmin, link_instagram, link_facebook,
       onboarding_done, terms_accepted_at, avatar_url,
       coach_message, coach_message_at,

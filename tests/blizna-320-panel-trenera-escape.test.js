@@ -86,7 +86,7 @@ function atrapaSb(dane) {
   };
 }
 
-const ZAW = { id: 'a1', user_id: 'u1', coach_id: 'c1', is_public: true, strava_athlete_id: 1, full_name: ZLY, goal: ZLY, city: ZLY, avatar_url: ZLY, created_at: TERAZ,
+const ZAW = { id: 'a1', user_id: 'u1', coach_id: 'c1', is_public: true, full_name: ZLY, goal: ZLY, city: ZLY, avatar_url: ZLY, created_at: TERAZ,
   race_goals: [{ name: ZLY, date: ZA_MIESIAC }], pb_5k: ZLY, pb_10k: ZLY, pb_half: ZLY, pb_marathon: ZLY };
 const LOG = { id: 'l1', athlete_id: 'a1', training_type: ZLY, pace: ZLY, gap_pace: ZLY, heart_rate: 150, comment: ZLY, coach_comment: ZLY,
   athlete_reaction: ZLY, attachment_url: ZLY, strava_link: 'javascript:globalThis.' + ZNACZNIK + '=1', distance_km: 10, elevation_gain: 100,
@@ -107,7 +107,6 @@ const DANE = {
     birth_year: 1990, submitted_at: TERAZ, status: 'pending' }],
   delivered_moments: [{ id: 'd1', athlete_id: 'a1', type: ZLY, evidence: {}, payload: {}, status: 'pending', athletes: { full_name: ZLY } }],
   races: [{ id: 'z1', name: ZLY, date: ZA_MIESIAC, distance_km: 10 }], race_signups: [{ race_id: 'z1', athlete_id: 'a1' }],
-  strava_activities: [{ id: 's1', name: ZLY, distance: 5000, average_speed: 3, start_date: TERAZ }],
   nutrition_meals: [{ id: 'n1', athlete_id: 'u1', name: ZLY, meal_type: ZLY, eaten_at: TERAZ, kcal: 100, weight_g: 50 }],
   nutrition_profiles: [{ athlete_id: 'u1', tdee: 2500, goal: ZLY, weight_kg: 70 }],
   injuries: [{ athlete_id: 'a1', poziom: ZLY, miejsce: ZLY }],
@@ -151,7 +150,7 @@ const SCENARIUSZE = [
   ['ankieta wstępna (szczegóły)', (c) => c.openIntakeModal('i1')],
   ['momenty do zatwierdzenia', (c) => c.loadPendingMoments()],
   ['żywienie zawodnika', (c) => c.loadPanelDiet()],
-  ['Strava zawodnika', (c) => c.loadStravaPanel()],
+  /* 627a: martwy kod Stravy usunięty (zasady Stravy: bez AI, bez trenera) */
   ['prośby o trenera (K2)', (c) => c.loadProsbyTrenera()],
 ];
 

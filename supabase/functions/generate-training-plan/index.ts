@@ -32,7 +32,7 @@
 // v1 zachowane:
 //   - Pełen prompt builder (styl trenera, polskie nazewnictwo, ludzki touch)
 //   - Few-shot z poprzednich planów + raportów AI
-//   - Kontekst: 60 dni logów, Strava, plan vs wykonanie
+//   - Kontekst: 60 dni logów, plan vs wykonanie
 //   - JSON response parser, validacja, insert do training_plans + workouts
 // ════════════════════════════════════════════════════════════════════
 
@@ -282,15 +282,6 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
       trend_ef_90d_pct: efPct, biegi_tlenowe_z_hr: efP.length, wellness: wellP };
   } catch(_) { /* analityka opcjonalna */ }
 
-  // 3. Strava 60 dni
-  const { data: strava } = await supabase
-    .from("strava_activities")
-    .select("start_date, distance, moving_time, average_heartrate, max_heartrate, type, total_elevation_gain")
-    .eq("athlete_id", athleteId)
-    .gte("start_date", cutoff60)
-    .order("start_date", { ascending: false })
-    .limit(80);
-
   // ✨ v4 (watch): 3b. Szczegóły aktywności z zegarka (cache intervals-activity-detail; best-effort — tylko oglądane)
   const { data: watchDetails } = await supabase
     .from("intervals_activities")
@@ -416,7 +407,6 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
   // ─── Stats ─────
   const allKm = [
     ...(logs || []).map((l: any) => Number(l.distance_km) || 0),
-    ...(strava || []).map((a: any) => (Number(a.distance) || 0) / 1000),
   ];
   const totalKm60 = allKm.reduce((s, x) => s + x, 0);
   const avgWeeklyKm = Math.round((totalKm60 / 60) * 7);
@@ -618,7 +608,6 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
   return {
     athlete,
     logs: logs || [],
-    strava: strava || [],
     watchInsights, // ✨ v4 (watch)
     recentTrainings: recentTrainings || [],
     prevPlans: prevPlans || [],
@@ -639,7 +628,6 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
       watchLogsCount: watchLogs.length, // ✨ v4 (watch)
       logsWithFeel: logsWithFeel.length,
       logsWithAttachment: logsWithAttachment.length,
-      stravaCount: (strava || []).length,
       watchDetailsCount: watchInsights.length, // ✨ v4 (watch)
       prevPlansCount: (prevPlans || []).length,
       coachEditedCount: coachEditedWorkouts.length, // ✨ v2.2
@@ -727,21 +715,6 @@ function buildPrompt(
     const watch = l.source === 'intervals' ? " | ⌚zegarek" : "";
     return `${date} | ${type} | ${km}km | ${pace} | HR ${hr}${feelStr}${commentStr}${screen}${watch}`;
   }).join("\n") || "(brak logów)";
-
-  /* ⚠️ SEKCJA STRAVA ZDJĘTA Z PROMPTU 22.08.2026. `strava_activities` ma ZERO
-     wierszy dla ZERA osób — Strava została porzucona, kod został. Blok NIE BYŁ
-     strażowany (w odróżnieniu od sąsiedniego `watchInsightsText`), więc do
-     KAŻDEGO promptu, dla KAŻDEGO zawodnika, od zawsze szło:
-         ## OSTATNIE AKTYWNOŚCI STRAVA (max 20):
-         (brak Strava)
-     ⚠️ TO JEST RÓŻNICA MIĘDZY „NIE WIEM" A „NIE MA". Nagłówek obiecywał źródło
-     danych, a placeholder mówił, że u tego człowieka jest ono puste — czyli
-     podawał CECHĘ APLIKACJI jako CECHĘ ZAWODNIKA.
-     ⚠️ GDYBY STRAVA WRÓCIŁA: placeholder ma brzmieć „nie zbieramy", nie „brak".
-     Pierwsze opisuje nas, drugie opisuje zawodnika — i tylko pierwsze jest
-     prawdą, dopóki nikt nie ma podpiętego konta.
-     Odczyt z bazy ZOSTAJE (ok. linii 285): karmi `stats.stravaCount` zapisywany
-     w `training_plans.input_strava_activities_count` — ślad historyczny. */
 
   // ─── ✨ v4 (watch): WYKRESY Z ZEGARKA — INSIGHTY (tylko przeliczone wnioski, bez surowych serii) ─────
   const watchInsightsText = (context.watchInsights || []).map((w: any) => {
@@ -1675,13 +1648,12 @@ ${targetVolumeKm ? `- Docelowa objętość peak: ${targetVolumeKm} km/tydz` : ""
 2. **Plan vs wykonanie** — jeśli zawodnik nie wykonuje X% planu, DOSTOSUJ ambicję (mniej km, prostszy schemat)
 3. **🎓 EDYCJE TRENERA (NAJWAŻNIEJSZE!)** — sekcja "EDYCJE TRENERA" pokazuje workouts gdzie trener konkretnie ZMIENIAŁ Twoje propozycje. Tempo, dystans, HR — to są ŚWIĘTE liczby. Nie wracaj do swoich domyślnych. Jeśli trener konsekwentnie szybsze tempo o 10-15s/km — KOPIUJ TĘ POPRAWKĘ.
 4. **Poprzednie plany** — jeśli istnieją zatwierdzone plany, ucz się ze stylu trenera (jakie schematy preferował, jakie objętości itd.)
-5. **Strava elevation** — jeśli zawodnik biega w terenie z duża sumą podbiegów, uwzględnij to w planowaniu
-6. **Raporty AI o zawodniku** — czytaj poprzednie raporty jak dossier:
+5. **Raporty AI o zawodniku** — czytaj poprzednie raporty jak dossier:
    - Jeśli raport mówi "tendencja do przesilania w środku tygodnia" — UNIKAJ ciężkich Wt+Śr
    - Jeśli raport ostrzegał o kontuzji — daj więcej regeneracji
    - Jeśli zawodnik w opinii pisał "zbyt łatwo" — śmielej z intensywnością
    - Jeśli trener edytował raport (🖋️) — Twoja edycja jest WAŻNIEJSZA niż surowy AI tekst, to definiuje Twój styl
-7. **✨ KOMENTARZ TRENERA (jeśli istnieje)** — to jest ŚWIEŻY kontekst od trenera, ważniejszy niż starsze raporty. Wykorzystaj go priorytetowo do dostosowania planu.
+6. **✨ KOMENTARZ TRENERA (jeśli istnieje)** — to jest ŚWIEŻY kontekst od trenera, ważniejszy niż starsze raporty. Wykorzystaj go priorytetowo do dostosowania planu.
 
 ### JEZYK OPISOW (PLANER-2 — opis ma brzmiec jak trener na grupie, nie jak PDF):
 - ZERO zargonu w opisach treningow: nie pisz "TSB", "CTL", "monotonia" — tlumacz na skutek
@@ -1799,7 +1771,7 @@ WAŻNE:
 - workout_type MUSI być z listy powyżej (case-sensitive)
 - **description**: pisz jak do zawodnika, nie jak do systemu. Krótko, po imieniu, konkretnie. Przykład: "Spokojny bieg, ~5:50/km. Skupisz się na rytmie. Jeśli pójdą nogi — możesz przyspieszyć ostatni km." — NIE: "Trening konwersacyjny w strefie aerobowej z możliwością progresji końcowej"
 - **summary**: 1-2 zdania jak do zawodnika. "Dwa tygodnie spokojnego budowania, w drugim tygodniu wracamy do tempa. Cel: czujesz się gotowy na półmaraton." — NIE: "Plan dwutygodniowy obejmujący progresję objętości"
-- **rationale**: 3-5 paragrafów jak Twoja notatka z konsultacji. Odwołuj się do konkretów ("W zeszłym tygodniu wpisałeś że ciężko poszło...", "Po Strava widzę że biegasz dużo w terenie..."). Bez słów "niniejszy", "uwzględniono", "zaplanowano".
+- **rationale**: 3-5 paragrafów jak Twoja notatka z konsultacji. Odwołuj się do konkretów ("W zeszłym tygodniu wpisałeś że ciężko poszło..."). Bez słów "niniejszy", "uwzględniono", "zaplanowano".
 - **warnings**: jak troska, nie ostrzeżenie systemu. "Skok objętości +20%, bądź wyczulony — jak coś zaboli, daj znać. Lepiej odpuścić jeden trening niż wypaść na 2 tyg." Pusty string jeśli nic nie martwi.
 - **steps**: dla treningów STRUKTURALNYCH (Interwały, Tempo, fartlek, progresja, podbiegi) wypełnij maszynową strukturę wg sekcji "STRUCTURED STEPS" powyżej — KAŻDY krok z krótkim polskim "note" (nazwa kroku na zegarku). Dla prostych biegów (Bieg spokojny, Wybieganie, Regeneracja) oraz Wzmacniający/Odpoczynek/Start → "steps": null. Steps MUSI być spójne z target_pace, target_distance_km i description.
 - target_distance_km i target_duration_min mogą być null dla Odpoczynek/Wzmacniający
@@ -2109,8 +2081,7 @@ ${REGULY[Number(b.poziom)] || REGULY[2]}
        poprawiania przy zmianie API — lekcja z RUN_TYPES.
 
        ⚠️ BRAK MIASTA = BRAK SEKCJI, nie „brak pogody". Miasto jest ustawione
-       u 22 z 61 osób; dla reszty NIE WOŁAMY i sekcja się nie pojawia. Ta sama
-       zasada, przez którą zdjęliśmy „(brak Strava)".
+       u 22 z 61 osób; dla reszty NIE WOŁAMY i sekcja się nie pojawia.
 
        ⚠️ MIASTO NIE JEST ZGADYWANE — pochodzi z `athletes.city`, wpisanego przez
        człowieka; nie ma geolokalizacji po IP ani wartości domyślnej. Może być
@@ -2534,7 +2505,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
       input_current_volume_km: context.stats.avgWeeklyKm,
       input_target_volume_km: aiResponse.target_volume_km || target_volume_km,
       input_logs_count: context.stats.logsCount,
-      input_strava_activities_count: context.stats.stravaCount,
+      input_strava_activities_count: 0,   /* 627a: Stravy nie czytamy (zasady Stravy: bez AI); kolumna zostaje do osobnej migracji */
       ai_summary: aiResponse.summary || null,
       ai_rationale: aiResponse.rationale || null,
       ai_warnings: aiResponse.warnings || null,

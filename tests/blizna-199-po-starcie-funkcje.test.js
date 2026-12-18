@@ -91,7 +91,8 @@ test('akcja-wyprawa-slad: mapa wyłączona, każdy odczyt 410, punkty i segmenty
   assert.doesNotMatch(ef, /select\("[^"]*punkty/, 'punktów nikt nie czyta z bazy');
   assert.match(ef, /"Access-Control-Allow-Methods": "POST, OPTIONS"/);
   assert.match(ef, /if \(!SEKRET \|\| \(req\.headers\.get\("x-push-secret"\) \|\| ""\) !== SEKRET\) return J\(401/);
-  assert.match(ef, /raporty\.push\(await odswiez\(sb, a, od, tylko\)\)/);
+  /* 627a: 429 z intervals kończy cały przebieg (warunki API 9.1), a cron pomija wyprawy po „Dotarliśmy” */
+  assert.match(ef, /const r = await odswiez\(sb, a, od, tylko\);\n\s+raporty\.push\(r\);\n\s+if \(r\.czekaj_s\) break;/);
   assert.match(ef, /await sb\.from\("akcja_wyprawa_slad"\)\.insert\(/, 'ślad dalej się zapisuje: z niego akcja_licznik liczy km wyprawy');
   assert.match(czytaj('supabase/config.toml'), /\[functions\.akcja-wyprawa-slad\]\nverify_jwt = false\s+# WYPRAWA: mapa wyłączona 9\.11/);
   /* Tabela śladu: RLS bez polityk, zero grantów dla przeglądarki (migawka), a akcja_licznik oddaje z niej tylko sumę km. */

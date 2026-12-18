@@ -19,6 +19,15 @@ export function zGarmina(a) {
   const s = String((a && a.source) || "").toUpperCase(), d = String((a && a.device_name) || "").toLowerCase();
   return s.startsWith("GARMIN") || /garmin|fenix|forerunner|venu|instinct|enduro/.test(d);
 }
+/** aktywność ze Stravy: intervals oddaje przez API tylko zaślepkę (warunki API, Załącznik 1 pkt 5), a zasady Stravy i tak wykluczają
+    jej dane u nas. Pomijamy ją wszędzie (627a): bez wiersza, bez domykania planu, bez wydmuszki. Pierwszeństwo przed device_name. */
+export function zeStravy(a) {
+  return String((a && a.source) || "").toUpperCase() === "STRAVA";
+}
+/** wydmuszka tylko z Garmina (627a): zaślepka Stravy albo innego źródła to nie „Garmin ograniczył dostęp” */
+export function wydmuszkaGarmina(a) {
+  return czyWydmuszka(a) && zGarmina(a) && !zeStravy(a);
+}
 /** wiersz training_logs dla wydmuszki — typ z planu tego dnia (jeśli jest) albo surowy typ intervals przez typeForActivity (podaje wołający) */
 export function wierszWydmuszki(a, athleteId, trainingType, rawType) {
   return {

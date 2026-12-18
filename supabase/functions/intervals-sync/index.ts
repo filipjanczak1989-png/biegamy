@@ -46,31 +46,12 @@ import { trasyWlaczone, zapiszTrase } from '../_shared/trasa-ksztalt.mjs';
 import { isRunType } from '../_shared/reguly-treningow.mjs';
 const TRASY_NA_SYNC = 20;
 import { oknoSyncu } from '../_shared/okno-syncu.mjs';
-import { czyWydmuszka, wierszWydmuszki } from '../_shared/wydmuszka.mjs';   // plan B Garmin (3.11): aktywność bez dystansu/czasu = log „szczegóły niedostępne”, nie ogryzek   // 3.11: 90 dni / pełna historia — jedno miejsce, blizna-121 (luka 30 dni → komplet)
+import { czyWydmuszka, wierszWydmuszki, wydmuszkaGarmina, zeStravy } from '../_shared/wydmuszka.mjs';
+import { ICU_API, naglowekIntervals, icuWSciezce, zapytajIntervals, oznaczMartwyToken, bladPrzerwy } from '../_shared/intervals-zapytanie.mjs';
+/* plan B Garmin (3.11): aktywność Garmina bez dystansu/czasu = log „szczegóły niedostępne”, nie ogryzek; 627a: tylko Garmin, Strava pominięta.
+   3.11: 90 dni albo pełna historia, jedno miejsce (blizna-121, luka 30 dni → komplet).
+   627a: 401 = martwy token przez oznaczMartwyToken (flaga, powiadomienia i skasowanie poświadczeń), 429 = przerwa bez kolejnych prób. */
 
-// E2 (#15): 401 z intervals = token martwy. Flaga TYLKO przy pierwszym wykryciu (NULL→now) +
-// dwutorowa notyfikacja (zawodnik + trener). Best-effort: blad tu NIE psuje odpowiedzi EF.
-async function markIntervalsDead(svc: any, athleteId: string) {
-  try {
-    const { data: hit } = await svc.from('athletes')
-      .update({ intervals_token_dead_at: new Date().toISOString() })
-      .eq('id', athleteId).is('intervals_token_dead_at', null)
-      .select('full_name, coach_id');
-    if (!hit || !hit.length) return;
-    await svc.from('notifications').insert({
-      athlete_id: athleteId, from_athlete_id: null, type: 'intervals_dead', read: false,
-      message: 'Połączenie z zegarkiem (intervals.icu) wygasło — połącz ponownie w profilu.',
-    });
-    const coachUid = hit[0].coach_id;
-    if (coachUid) {
-      const { data: c } = await svc.from('athletes').select('id').eq('user_id', coachUid).maybeSingle();
-      if (c?.id) await svc.from('notifications').insert({
-        athlete_id: c.id, from_athlete_id: athleteId, type: 'intervals_dead', read: false,
-        message: (hit[0].full_name || 'Zawodnik') + ' — zegarek (intervals.icu) rozłączony, token wygasł.',
-      });
-    }
-  } catch (_) { /* best-effort */ }
-}
 // E3 (#15): po UDANYM pullu token żyje → wyczyść flagę martwego tokena (jeśli wisiała,
 // np. po re-connect / fałszywym alarmie). WHERE NOT NULL = zero-op w normalnym przypadku.
 async function clearIntervalsDead(svc: any, athleteId: string) {
@@ -80,7 +61,7 @@ async function clearIntervalsDead(svc: any, athleteId: string) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    const { athlete_id, api_key, icu_athlete_id, full } = await req.json();
+    const { athlete_id, api_key, full } = await req.json();
     if (!athlete_id) return J(400, { ok: false, error: 'no_athlete_id' });
 
     // --- auth: tylko właściciel tego athlete_id ---
@@ -94,46 +75,29 @@ Deno.serve(async (req) => {
       .select('id, user_id, intervals_athlete_id').eq('id', athlete_id).maybeSingle();
     if (!ath || ath.user_id !== user.id) return J(403, { ok: false, error: 'forbidden' });
 
-    let icuId: string | null = ath.intervals_athlete_id;
+    /* 627a (warunki API intervals.icu, pkt 3.1, od 31.12.2026 tylko OAuth): nowych kluczy API nie przyjmujemy. Kto ma zapisany klucz,
+       synchronizuje się nim do 31.12 (nagłówek Basic tylko w _shared/intervals-zapytanie.mjs) i widzi prośbę o połączenie przez OAuth. */
+    if (api_key) return J(200, { ok: false, error: 'klucz_api_wylaczony' });
 
-    // --- CONNECT: waliduj klucz w intervals.icu PRZED zapisem (klucz nigdy nie wraca do klienta) ---
-    // paste-key = tryb Basic; zerujemy access_token by auth-mode był jednoznaczny (Basic, nie OAuth)
-    if (api_key && icu_athlete_id) {
-      const auth = 'Basic ' + btoa('API_KEY:' + api_key);
-      const r = await fetch(`https://intervals.icu/api/v1/athlete/${icu_athlete_id}`, { headers: { Authorization: auth } });
-      if (!r.ok) return J(200, { ok: false, error: 'Niepoprawny Athlete ID lub klucz API' });
-      await svc.from('intervals_credentials').upsert(
-        { athlete_id, api_key, access_token: null, updated_at: new Date().toISOString() },
-        { onConflict: 'athlete_id' },
-      );
-      await svc.from('athletes').update({
-        intervals_athlete_id: String(icu_athlete_id),
-        intervals_connected_at: new Date().toISOString(),
-      }).eq('id', athlete_id);
-      icuId = String(icu_athlete_id);
-    }
-
-    // --- AUTH-MODE (jeden flag, identyczny wzorzec jak intervals-hr-aggregate / activity-detail) ---
-    // OAuth → Bearer access_token + athlete '0' (athleta tokenu); paste-key → Basic api_key + numeryczny icuId
+    // --- AUTH-MODE: OAuth → Bearer i zawodnik '0' (właściciel tokena); stary klucz → Basic i numer z athletes ---
     const { data: cred } = await svc.from('intervals_credentials')
       .select('api_key,access_token').eq('athlete_id', athlete_id).maybeSingle();
     if (!cred) return J(200, { ok: false, error: 'not_connected' });
-    const useOAuth = !!cred.access_token;
-    if (!useOAuth && !cred.api_key) return J(200, { ok: false, error: 'no_key' });
-    if (!useOAuth && !icuId) return J(200, { ok: false, error: 'not_connected' });
-    const authH  = useOAuth ? ('Bearer ' + cred.access_token) : ('Basic ' + btoa('API_KEY:' + cred.api_key));
-    const icuAth = useOAuth ? '0' : icuId;
+    const authH = naglowekIntervals(cred);
+    if (!authH) return J(200, { ok: false, error: 'no_key' });
+    const icuAth = icuWSciezce(cred, ath.intervals_athlete_id);
+    if (!icuAth) return J(200, { ok: false, error: 'not_connected' });
 
     // --- SYNC: 90 dni (zwykly) lub CALA HISTORIA (full=true, np. przy pierwszym polaczeniu/onboardingu) ---
     const { oldest, newest } = oknoSyncu(full === true);   /* 90 dni zwykle; full = do 8 lat wstecz (praktyczny limit historii biegowej) */
-    const ar = await fetch(
-      `https://intervals.icu/api/v1/athlete/${icuAth}/activities?oldest=${oldest}&newest=${newest}`,
-      { headers: { Authorization: authH } },
-    );
-    if (ar.status === 401) { await markIntervalsDead(svc, athlete_id); return J(200, { ok: false, error: 'intervals_api_401' }); }
+    const ar = await zapytajIntervals(`${ICU_API}/athlete/${icuAth}/activities?oldest=${oldest}&newest=${newest}`,
+      { auth: authH, limitMs: full === true ? 60000 : 20000 });
+    if (ar.status === 429) return J(200, bladPrzerwy(ar.czekajS));
+    if (ar.status === 401) { await oznaczMartwyToken(svc, athlete_id); return J(200, { ok: false, error: 'intervals_api_401' }); }
     if (!ar.ok) return J(200, { ok: false, error: 'intervals_api_' + ar.status });
     await clearIntervalsDead(svc, athlete_id);   // E3: pull się udał → token żyje → skasuj flagę jeśli wisiała
-    const acts = await ar.json();
+    const acts = await ar.odpowiedz.json();
+    const stravaPominiete = (Array.isArray(acts) ? acts : []).filter((a: any) => zeStravy(a)).length;
 
     // --- dedup: pomiń już zaimportowane ---
     const { data: have } = await svc.from('training_logs')
@@ -165,11 +129,11 @@ Deno.serve(async (req) => {
        „wykonany, szczegóły niedostępne” bez km (nie liczy się do akcji/odznak), plan tego dnia domyka się jak zwykle. Do 3.11 wpadała
        w filtr ogryzków i znikała bez śladu. Istniejących logów nie dotyka (dedup wyżej). */
     const wydmuszki = (Array.isArray(acts) ? acts : [])
-      .filter((a: any) => !seen.has(String(a.id)) && czyWydmuszka(a))
+      .filter((a: any) => !seen.has(String(a.id)) && wydmuszkaGarmina(a))
       .map((a: any) => { const dateKey = String(a.start_date_local || a.start_date || '').slice(0, 10); return wierszWydmuszki(a, athlete_id, typeForActivity(a, planByDate.get(dateKey) ?? null), rawActivityType(a)); });
     // ⚠️⚠️ NAZWY PÓL = ZAŁOŻENIA — potwierdzić realnym curlem (klasa signed_at) ⚠️⚠️
     const rows = (Array.isArray(acts) ? acts : [])
-      .filter((a: any) => !seen.has(String(a.id)) && !czyWydmuszka(a))
+      .filter((a: any) => !seen.has(String(a.id)) && !czyWydmuszka(a) && !zeStravy(a))
       .filter((a: any) => {                                    // filtr ogryzków start/stop: odrzuć < 60s LUB < 300m
         const sec = Number(a.moving_time || a.elapsed_time || 0);
         const m   = Number(a.distance || 0);
@@ -280,6 +244,8 @@ Deno.serve(async (req) => {
             for (const w of (wpisy || [])) {
               const t = await zapiszTrase(svc, { logId: w.id, athleteId: athlete_id, activityId: String(w.external_id), auth: authH, czyBieg: isRunType(w.training_type) && w.icu_trainer !== true });
               if (t.zapisano) trasy++; else if (t.powod !== 'bez trasy') console.error('intervals-sync trasa', t.powod);
+              if (t.status === 429) break;   // 627a: intervals prosi o przerwę, reszta tras dojdzie z dociąganiem (T3)
+              if (t.status === 401) { await oznaczMartwyToken(svc, athlete_id); break; }
             }
           }
         } catch (e) { console.error('intervals-sync trasy', (e as Error)?.message); }
@@ -291,7 +257,7 @@ Deno.serve(async (req) => {
       const { error } = await svc.from('training_logs').update(w.dane).eq('id', w.cel);
       if (!error) wzbogacone++;
     }
-    /* ═ E3-K3 WELLNESS: rura HRV/RHR/sen/waga (nazwy potwierdzone dumpem 23.07).
+    /* ═ E3-K3 WELLNESS: rura HRV/RHR/sen/gotowość (nazwy potwierdzone dumpem 23.07).
        Gate: intervals_can_wellness (flaga z probe'a K1b). 403 mimo flagi = cofnieta
        zgoda -> samonaprawa flagi. Bledy wellness NIGDY nie psuja syncu aktywnosci. ═ */
     let wellnessSynced = 0;
@@ -301,12 +267,13 @@ Deno.serve(async (req) => {
       if (athW?.intervals_can_wellness === true) {
         const wOld = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
         const wNew = new Date().toISOString().slice(0, 10);
-        const wr = await fetch(`https://intervals.icu/api/v1/athlete/${icuAth}/wellness?oldest=${wOld}&newest=${wNew}`,
-          { headers: { Authorization: authH } });
+        const wr = await zapytajIntervals(`${ICU_API}/athlete/${icuAth}/wellness?oldest=${wOld}&newest=${wNew}`, { auth: authH });
         if (wr.status === 403) {
           await svc.from('athletes').update({ intervals_can_wellness: false }).eq('id', athlete_id);
         } else if (wr.ok) {
-          const wdays = await wr.json();
+          const wdays = await wr.odpowiedz.json();
+          /* 627a (decyzja Filipa 17.12, minimalizacja danych o zdrowiu): tylko cztery pola, których używamy (tętno spoczynkowe, HRV, sen,
+             gotowość). Waga, ocena snu, VO2max i SpO2 nie są już zapisywane; zapisane wcześniej czyści migracja w 627b. */
           const wrows = (Array.isArray(wdays) ? wdays : [])
             .filter((d: any) => d && d.id)
             .map((d: any) => ({
@@ -315,15 +282,10 @@ Deno.serve(async (req) => {
               resting_hr: d.restingHR != null ? Math.round(d.restingHR) : null,
               hrv: d.hrv != null ? Math.round(d.hrv) : null,
               sleep_secs: d.sleepSecs != null ? Math.round(d.sleepSecs) : null,
-              weight: d.weight != null ? Math.round(d.weight * 100) / 100 : null,
               readiness: d.readiness != null ? Math.round(d.readiness) : null,        /* WELLNESS-2 */
-              sleep_score: d.sleepScore != null ? Math.round(d.sleepScore) : null,
-              vo2max: d.vo2max != null ? Math.round(d.vo2max * 10) / 10 : null,
-              spo2: d.spO2 != null ? Math.round(d.spO2) : null,
               updated_at: new Date().toISOString(),
             }))
-            .filter((r: any) => r.resting_hr != null || r.hrv != null || r.sleep_secs != null || r.weight != null
-              || r.readiness != null || r.sleep_score != null || r.vo2max != null || r.spo2 != null);   /* WELLNESS-2 */
+            .filter((r: any) => r.resting_hr != null || r.hrv != null || r.sleep_secs != null || r.readiness != null);
           if (wrows.length) {
             const { error: wErr } = await svc.from('wellness')
               .upsert(wrows, { onConflict: 'athlete_id,date' });
@@ -337,6 +299,7 @@ Deno.serve(async (req) => {
        „zaimportowano 438 z 440, 2 pominiete". */
     return J(200, {
       ok: true, synced, wzbogacone, wellness: wellnessSynced, wydmuszki: wydmuszki.length,
+      strava: stravaPominiete,             // 627a: aktywności ze Stravy pominięte (intervals oddaje przez API tylko zaślepkę)
       domkniete,                           // 06.10: plany oznaczone done przez ten import
       trasy,                               // T2: zapisane kształty tras (0, gdy TRASY_WLACZONE wyłączone)
       pominietych: pominiete.length,

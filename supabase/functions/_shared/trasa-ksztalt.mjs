@@ -11,6 +11,7 @@
 // Dziura w śladzie (skok > 300 m między kolejnymi próbkami, utrata GPS) dzieli kształt na odcinki: bez kreski przez miejsce, którego nie było.
 // Bieżnia i ślad drgający w miejscu (rozpiętość < 100 m) = brak kształtu. Najwyżej 60 punktów na kształt (Douglas–Peucker), ok. 150–250 B.
 // Kodowanie: odcinki rozdzielone spacją; w odcinku różnice x, y jak w polilinii Google (znaki 63–126), od (0,0) na początku każdego odcinka.
+import { naglowekIntervals as naglowekWspolny } from "./intervals-zapytanie.mjs";
 export const WERSJA = 2, PUNKTY_MAKS = 60, MIN_PUB_M = 2000, R_BAZA_M = 400, R_ROZRZUT_M = 100, DZIURA_M = 300, MIN_ROZPIETOSC_M = 100, SKALA = 1000;
 const ZIEMIA_M = 6371000;
 
@@ -173,12 +174,9 @@ export function liniaNaPunkty(napis) { return dekoduj(napis).map((s) => s.map((p
 /** Flaga TRASY_WLACZONE: tylko dokładnie '1' włącza. */
 export function trasyWlaczone(wartosc) { return wartosc === '1'; }
 
-/** Nagłówek intervals z intervals_credentials (OAuth Bearer albo klucz Basic); null bez poświadczeń. Nigdy do logu. */
+/** Nagłówek intervals z intervals_credentials; null bez poświadczeń. Nigdy do logu. 627a: jedno źródło w intervals-zapytanie.mjs. */
 export function naglowekIntervals(c) {
-  if (!c) return null;
-  if (c.access_token) return 'Bearer ' + c.access_token;
-  if (c.api_key) return 'Basic ' + btoa('API_KEY:' + c.api_key);
-  return null;
+  return naglowekWspolny(c);
 }
 
 /** Pobranie śladu jednej aktywności i zapis kształtów (upsert po log_id). Nie rzuca: wynik { zapisano, powod }. fetchFn do testów. */
@@ -188,7 +186,7 @@ export async function zapiszTrase(svc, { logId, athleteId, activityId, auth, czy
   let strumienie;
   try {
     const r = await f('https://intervals.icu/api/v1/activity/' + encodeURIComponent(String(activityId)) + '/streams?types=latlng', { headers: { Authorization: auth } });
-    if (!r.ok) return { zapisano: false, powod: 'intervals ' + r.status };
+    if (!r.ok) return { zapisano: false, powod: 'intervals ' + r.status, status: r.status };
     strumienie = await r.json();
   } catch (e) { return { zapisano: false, powod: 'intervals sieć' }; }
   const latlng = (Array.isArray(strumienie) ? strumienie : []).find((s) => s && s.type === 'latlng');

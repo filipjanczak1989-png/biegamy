@@ -29,9 +29,10 @@ test('wydmuszka.mjs: rozpoznanie (null/0 dystans+czas+obciążenie), źródło G
 
 test('intervals-sync / webhook: wydmuszki osobno przed filtrem ogryzków, nigdy wzbogacanie; żadnego delete/update istniejących logów poza wzbogaceniem', () => {
   const s = czytaj('supabase/functions/intervals-sync/index.ts');
-  assert.match(s, /import \{ czyWydmuszka, wierszWydmuszki \} from '\.\.\/_shared\/wydmuszka\.mjs';/);
-  assert.match(s, /\.filter\(\(a: any\) => !seen\.has\(String\(a\.id\)\) && czyWydmuszka\(a\)\)/, 'wydmuszki: tylko nowe (dedup po external_id)');
-  assert.match(s, /\.filter\(\(a: any\) => !seen\.has\(String\(a\.id\)\) && !czyWydmuszka\(a\)\)/, 'zwykłe wiersze bez wydmuszek');
+  /* 627a: wydmuszka tylko z Garmina (wydmuszkaGarmina), zaślepki Stravy pomijane w obu filtrach (zeStravy) */
+  assert.match(s, /import \{ czyWydmuszka, wierszWydmuszki, wydmuszkaGarmina, zeStravy \} from '\.\.\/_shared\/wydmuszka\.mjs';/);
+  assert.match(s, /\.filter\(\(a: any\) => !seen\.has\(String\(a\.id\)\) && wydmuszkaGarmina\(a\)\)/, 'wydmuszki: tylko nowe (dedup po external_id), tylko Garmin');
+  assert.match(s, /\.filter\(\(a: any\) => !seen\.has\(String\(a\.id\)\) && !czyWydmuszka\(a\) && !zeStravy\(a\)\)/, 'zwykłe wiersze bez wydmuszek i bez Stravy');
   assert.match(s, /for \(const w of wydmuszki\) doWstawienia\.push\(w\);/, 'wydmuszki zawsze INSERT, nigdy wzbogacenie');
   assert.match(s, /wydmuszki: wydmuszki\.length/);
   assert.doesNotMatch(s, /from\('training_logs'\)\s*\.delete|from\("training_logs"\)\s*\.delete/, 'sync nie kasuje');
@@ -41,7 +42,7 @@ test('intervals-sync / webhook: wydmuszki osobno przed filtrem ogryzków, nigdy 
   assert.match(k, /if \(!\(km > 0\)\) return \{ akcja: 'wstaw', powod: 'brak_dystansu' \};/, 'bez dystansu → nigdy scalenie z wpisem ręcznym');
   assert.match(k, /if \(wiersz\[p\] != null\) out\[p\] = wiersz\[p\];/, 'wzbogacenie tylko polami ≠ null'); assert.doesNotMatch(k.slice(k.indexOf('POLA_WZBOGACENIA = ['), k.indexOf('];', k.indexOf('POLA_WZBOGACENIA = ['))), /distance_km|duration|comment/, 'nigdy km/czas/komentarz');
   const w = czytaj('supabase/functions/intervals-webhook/index.ts');
-  assert.match(w, /const wydmuszka = czyWydmuszka\(a\);/); assert.match(w, /if \(!wydmuszka && _sec < 60 && _m < 300\) \{ skipped\+\+; continue; \}/);
+  assert.match(w, /const wydmuszka = wydmuszkaGarmina\(a\);/); assert.match(w, /if \(!wydmuszka && _sec < 60 && _m < 300\) \{ skipped\+\+; continue; \}/);   // 627a: tylko Garmin
   assert.match(w, /const row = wydmuszka \? wierszWydmuszki\(a, ath\.id, typeForActivity\(a, plan\?\.type \?\? null\), rawActivityType\(a\)\) : mapActivity\(/);
   assert.doesNotMatch(w, /training_logs'\)\s*\.delete/, 'webhook nie kasuje');
   /* 8.12.2026 (blizna-541): jedyny UPDATE w webhooku to wzbogacenie wpisu człowieka telemetrią (ta sama reguła co w sync). */

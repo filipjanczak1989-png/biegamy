@@ -11,6 +11,7 @@
 //     i zapisywana od nowa. `tylkoStare` ogranicza partię do takich tras (przeliczenie po zmianie promienia, bez ruszania reszty historii).
 //     Gdy intervals nie ma już śladu takiej trasy, jej wersja publiczna jest KASOWANA (stary, płytszy kształt nie zostaje widoczny).
 import { zapiszTrase, naglowekIntervals, WERSJA } from './trasa-ksztalt.mjs';
+import { czekajSekund, oznaczMartwyToken } from './intervals-zapytanie.mjs';
 
 export const LIMIT_DOMYSLNY = 40, LIMIT_MAKS = 60, ODSTEP_MS = 1000, STRONA = 400;
 const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,7 +53,7 @@ export async function dociagnijTrasy({ svc, athleteId, limit, przed, tylkoStare 
   wynik.wiecej = wpisy.length >= STRONA;
   let ostatniCzekaj = null;
   /* owijka pobierania: zapamiętuje, ile intervals każe odczekać przy 429 (zapiszTrase oddaje tylko kod odpowiedzi) */
-  const pobierz = async (adres, opcje) => { const r = await fetchFn(adres, opcje); try { if (r && r.status === 429 && r.headers && typeof r.headers.get === 'function') ostatniCzekaj = Number(r.headers.get('Retry-After')) || null; } catch (e) {} return r; };
+  const pobierz = async (adres, opcje) => { const r = await fetchFn(adres, opcje); try { if (r && r.status === 429 && r.headers && typeof r.headers.get === 'function') ostatniCzekaj = czekajSekund(r.headers.get('Retry-After')); } catch (e) {} return r; };
 
   for (let i = 0; i < partia.length; i++) {
     const w = partia[i];
@@ -61,6 +62,7 @@ export async function dociagnijTrasy({ svc, athleteId, limit, przed, tylkoStare 
     if (r.powod === 'intervals 429' || r.powod === 'intervals 401') {   // tego treningu NIE liczymy jako sprawdzonego: następna partia zacznie od niego
       wynik.stop = r.powod === 'intervals 429' ? '429' : '401';
       wynik.czekaj_s = wynik.stop === '429' ? (ostatniCzekaj || 900) : null;
+      if (wynik.stop === '401') await oznaczMartwyToken(svc, athleteId);   // 627a: martwy token znika z bazy
       break;
     }
     wynik.sprawdzone++; wynik.nastepny_przed = w.logged_at;

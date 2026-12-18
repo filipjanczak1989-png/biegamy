@@ -7,6 +7,10 @@
 // Poświadczenia intervals z intervals_credentials (service, jak intervals-activity-detail) — nigdy w odpowiedzi, nigdy w logu.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { paryLatLng, uprosc, TYPY_SLADU } from "./slad.mjs";
+import { ICU_API, naglowekIntervals as naglowekWspolny, icuWSciezce, zapytajIntervals, oznaczMartwyToken } from "../_shared/intervals-zapytanie.mjs";
+import { zeStravy } from "../_shared/wydmuszka.mjs";
+/* 627a (warunki API intervals.icu 9.1 i 9.2): cron bez athlete_id odświeża tylko TRWAJĄCE wyprawy (bez wyprawa_dotarla_at); po „Dotarliśmy”
+   spóźnione treningi dochodzą przez webhook (z athlete_id). 429 kończy cały przebieg, 401 kasuje martwy token, Strava pominięta. */
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SB_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -19,14 +23,18 @@ const MAX_AKTYWNOSCI = 40;
 type Akcja = { id: string; slug: string; testowa: boolean; wystartowala_at: string | null; wyprawa_dotarla_at: string | null; wyprawa_athlete_ids: string[] | null; wyprawa_cel_nazwa: string | null; wyprawa_cel_km: number | null };
 
 function naglowekIntervals(c: { access_token?: string | null; api_key?: string | null } | null) {
-  if (!c) return null;
-  if (c.access_token) return { auth: "Bearer " + c.access_token, icu: "0" };
-  if (c.api_key) return { auth: "Basic " + btoa("API_KEY:" + c.api_key), icu: null };
-  return null;
+  const auth = naglowekWspolny(c);
+  return auth ? { auth, icu: c && c.access_token ? "0" : null } : null;
+}
+
+/** cron (bez athlete_id) bierze tylko trwające wyprawy; wywołanie z webhooka (athlete_id) także zakończone, bo trening mógł dojść później;
+    próba na akcji testowej z `od` jak dotąd */
+function doOdswiezenia(a: Akcja, tylkoAthlete: string | null, od: string | null) {
+  return !!a.wystartowala_at && (!!tylkoAthlete || !a.wyprawa_dotarla_at || (!!od && a.testowa));
 }
 
 async function odswiez(sb: any, a: Akcja, od: string | null, tylkoAthlete: string | null) {
-  const raport = { slug: a.slug, aktywnosci: 0, nowe: 0, bez_trasy: 0, bledy: [] as string[] };
+  const raport = { slug: a.slug, aktywnosci: 0, nowe: 0, bez_trasy: 0, bledy: [] as string[], czekaj_s: null as number | null };
   if (!a.wystartowala_at || !a.wyprawa_athlete_ids?.length) return raport;
   const odIso = od && a.testowa ? od + "T00:00:00Z" : a.wystartowala_at;
   const doIso = a.wyprawa_dotarla_at || new Date(Date.now() + 86400000).toISOString();
@@ -38,26 +46,25 @@ async function odswiez(sb: any, a: Akcja, od: string | null, tylkoAthlete: strin
     const { data: cred } = await sb.from("intervals_credentials").select("api_key,access_token").eq("athlete_id", athleteId).maybeSingle();
     const n = naglowekIntervals(cred);
     if (!n) { raport.bledy.push("brak poświadczeń intervals"); continue; }
-    const icu = n.icu || (ath?.intervals_athlete_id ? String(ath.intervals_athlete_id) : null);
+    const icu = icuWSciezce(cred, ath?.intervals_athlete_id);
     if (!icu) { raport.bledy.push("brak id intervals"); continue; }
     let lista: Array<Record<string, unknown>> = [];
-    try {
-      const r = await fetch(`https://intervals.icu/api/v1/athlete/${icu}/activities?oldest=${odIso.slice(0, 10)}&newest=${doIso.slice(0, 10)}`, { headers: { Authorization: n.auth } });
-      if (!r.ok) { raport.bledy.push("intervals lista " + r.status); continue; }
-      lista = await r.json();
-    } catch { raport.bledy.push("intervals sieć"); continue; }
-    const w = (Array.isArray(lista) ? lista : []).filter((x) => TYPY_SLADU.has(String(x.type)) && x.id != null)
+    const r = await zapytajIntervals(`${ICU_API}/athlete/${icu}/activities?oldest=${odIso.slice(0, 10)}&newest=${doIso.slice(0, 10)}`, { auth: n.auth });
+    if (r.status === 429) { raport.czekaj_s = r.czekajS ?? null; raport.bledy.push("intervals 429"); break; }
+    if (r.status === 401) { await oznaczMartwyToken(sb, athleteId); raport.bledy.push("intervals 401"); continue; }
+    if (!r.ok) { raport.bledy.push(r.status ? "intervals lista " + r.status : "intervals sieć"); continue; }
+    try { lista = await r.odpowiedz.json(); } catch { raport.bledy.push("intervals lista json"); continue; }
+    const w = (Array.isArray(lista) ? lista : []).filter((x) => TYPY_SLADU.has(String(x.type)) && x.id != null && !zeStravy(x))
       .map((x) => ({ id: String(x.id), start: String(x.start_date || x.start_date_local || ""), sek: Number(x.elapsed_time || x.moving_time || 0), m: Number(x.distance || 0) }))
       .filter((x) => x.start && Date.parse(x.start) >= Date.parse(odIso) && Date.parse(x.start) <= Date.parse(doIso)).slice(0, MAX_AKTYWNOSCI);
     raport.aktywnosci += w.length;
     for (const x of w) {
       if (jest.has(x.id)) continue;
       let strumienie: Array<{ type: string; data: unknown[]; data2?: unknown[] }> = [];
-      try {
-        const r = await fetch(`https://intervals.icu/api/v1/activity/${x.id}/streams?types=latlng`, { headers: { Authorization: n.auth } });
-        if (!r.ok) { raport.bledy.push("intervals strumień " + r.status); continue; }
-        strumienie = await r.json();
-      } catch { raport.bledy.push("intervals sieć (strumień)"); continue; }
+      const s = await zapytajIntervals(`${ICU_API}/activity/${x.id}/streams?types=latlng`, { auth: n.auth });
+      if (s.status === 429) { raport.czekaj_s = s.czekajS ?? null; raport.bledy.push("intervals 429"); break; }
+      if (!s.ok) { raport.bledy.push(s.status ? "intervals strumień " + s.status : "intervals sieć (strumień)"); continue; }
+      try { strumienie = await s.odpowiedz.json(); } catch { raport.bledy.push("intervals strumień json"); continue; }
       const latlng = (Array.isArray(strumienie) ? strumienie : []).find((s) => s && s.type === "latlng");
       const punkty = uprosc(paryLatLng(latlng));
       /* Świeża aktywność bez trasy może jeszcze się przeliczać: bez zapisu pustego wiersza, cron spróbuje za 15 min. Pusty wiersz byłby na stałe. */
@@ -68,6 +75,7 @@ async function odswiez(sb: any, a: Akcja, od: string | null, tylkoAthlete: strin
       if (error) { if (error.code !== "23505") raport.bledy.push("zapis " + error.code); continue; }
       jest.add(x.id); raport.nowe++;
     }
+    if (raport.czekaj_s) break;
   }
   if (raport.bledy.length) console.error("akcja-wyprawa-slad:", a.slug, raport.bledy.join("; "));
   return raport;
@@ -91,7 +99,10 @@ Deno.serve(async (req) => {
   const raporty = [];
   for (const a of (akcje || []) as Akcja[]) {
     if (tylko && !(a.wyprawa_athlete_ids || []).includes(tylko)) continue;
-    raporty.push(await odswiez(sb, a, od, tylko));
+    if (!doOdswiezenia(a, tylko, od)) continue;
+    const r = await odswiez(sb, a, od, tylko);
+    raporty.push(r);
+    if (r.czekaj_s) break;
   }
   return J(200, { ok: true, raporty });
 });

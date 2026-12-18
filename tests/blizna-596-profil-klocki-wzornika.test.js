@@ -11,10 +11,29 @@ const P = czytaj('profil.html');
 const bezKomentarzy = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[\s;])\/\/[^\n]*/g, '$1');
 const PK = bezKomentarzy(P);
 
-test('okienka: zero natywnych alert/confirm/prompt, 5 × await potwierdz (niebezpieczne), dialogi.js po sb.js, wszystkie skrypty inline kompilują się', () => {
+test('okienka: zero natywnych alert/confirm/prompt, 4 × await potwierdz (niebezpieczne) i arkusz odłączenia intervals.icu, dialogi.js po sb.js, wszystkie skrypty inline kompilują się', () => {
   assert.equal((PK.match(/(^|[^A-Za-z0-9_.$])(alert|confirm|prompt)\(/g) || []).length, 0);
-  assert.equal((PK.match(/await potwierdz\(/g) || []).length, 5);
-  assert.equal((PK.match(/niebezpieczne: true/g) || []).length, 5);
+  /* 627a: piąte potwierdzenie („Odłączyć intervals.icu? Zaimportowane treningi pozostaną.”) zastąpił arkusz #icuodl-overlay. Odłączenie robi
+     teraz serwer (intervals-odlacz), a okno pyta też, czy usunąć pobrane dane o zdrowiu (decyzja 17.12); potwierdz z dialogi.js nie ma pola
+     wyboru. Arkusz trzyma to, co dawało potwierdzenie: przycisk w profilu tylko otwiera okno, skutek daje dopiero czerwone „Odłącz” w arkuszu,
+     „Anuluj” i tło zamykają bez skutku. */
+  assert.equal((PK.match(/await potwierdz\(/g) || []).length, 4);
+  assert.equal((PK.match(/niebezpieczne: true/g) || []).length, 4);
+  /* na surowym P, nie na PK: bezKomentarzy bierze „/*” z HTML (np. accept="image/*") za początek komentarza i połyka kawałek strony z arkuszem */
+  const a = P.indexOf('function disconnectIntervals() {'), b = P.indexOf('function zamknijOdlaczenieIntervals() {');
+  assert.ok(a > 0 && b > a, 'brak disconnectIntervals albo zamknijOdlaczenieIntervals');
+  const otwarcie = P.slice(a, b);
+  assert.doesNotMatch(otwarcie, /fetch\(|\.delete\(|\.update\(|intervals-odlacz|potwierdzOdlaczenieIntervals/, 'przycisk w profilu tylko otwiera arkusz');
+  assert.match(otwarcie, /document\.getElementById\('icuodl-overlay'\)\.classList\.add\('open'\);/);
+  assert.equal((P.match(/potwierdzOdlaczenieIntervals\(/g) || []).length, 2, 'skutek tylko z przycisku w arkuszu (definicja i onclick)');
+  assert.match(P, /<button id="icuodl-go" onclick="potwierdzOdlaczenieIntervals\(\)"\n\s*style="width:100%;background:var\(--st-blad\);/);
+  assert.match(P, /<button class="sheet-cancel" onclick="zamknijOdlaczenieIntervals\(\)">Anuluj<\/button>/);
+  assert.match(P, /<div class="add-overlay" id="icuodl-overlay" onclick="if \(event\.target === this\) zamknijOdlaczenieIntervals\(\)">/);
+  const c = P.indexOf('async function potwierdzOdlaczenieIntervals() {'), d = P.indexOf('async function pokazProsbeOAuth(');
+  assert.ok(c > 0 && d > c, 'brak potwierdzOdlaczenieIntervals albo pokazProsbeOAuth');
+  assert.match(P.slice(c, d), /fetch\(window\.SB_FN_URL \+ '\/intervals-odlacz'/);
+  assert.equal((P.match(/\/intervals-odlacz/g) || []).length, 1, 'serwer wołany tylko z potwierdzOdlaczenieIntervals');
+  assert.doesNotMatch(P, /invoke\(\s*['"]intervals-odlacz/);
   assert.ok(P.indexOf('<script src="js/dialogi.js">') > P.indexOf('<script src="sb.js">'));
   const bloki = [...P.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((s) => s.trim());
   assert.ok(bloki.length >= 3);

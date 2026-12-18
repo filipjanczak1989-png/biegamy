@@ -14,7 +14,8 @@ const J = (s: number, b: unknown) =>
 
 // ── mapowanie aktywność intervals → wiersz training_logs ──
 // 06.10.2026: B2 wykonane — RUN_ACT/ACT_MAP/typeFromPlan/typeForActivity w ../_shared/typ-aktywnosci.mjs.
-import { czyWydmuszka, wierszWydmuszki } from '../_shared/wydmuszka.mjs';   // plan B Garmin (3.11)
+import { wierszWydmuszki, wydmuszkaGarmina, zeStravy } from '../_shared/wydmuszka.mjs';   // plan B Garmin (3.11); 627a: tylko Garmin, Strava pominięta
+import { oznaczMartwyToken } from '../_shared/intervals-zapytanie.mjs';
 //    „Świadomy duplikat" z B1 rozjechał się 27.07 (sync dostał ACT_MAP, webhook nie): przez 10 tygodni
 //    każdy nie-bieg z webhooka wpadał jako 'Zastępczy'. secToClock/paceStr/kształt wiersza nadal lokalnie.
 import { RUN_ACT, typeForActivity, rawActivityType, strumienieAktywnosci, trenazerAktywnosci } from '../_shared/typ-aktywnosci.mjs';
@@ -89,7 +90,7 @@ Deno.serve(async (req) => {
 
   const svc = createClient(SB_URL, SVCKEY);   // default OK dla legacy i sb_secret; NIE dodawać Authorization:'' — łamie legacy (42501)
   const events = Array.isArray(body.events) ? body.events : [];
-  let imported = 0, dup = 0, skipped = 0, unmatched = 0, domkniete = 0, wzbogacone = 0;
+  let imported = 0, dup = 0, skipped = 0, unmatched = 0, domkniete = 0, wzbogacone = 0, rozlaczone = 0, strava = 0;
   let ostatniAth: string | null = null;   // 3.11: `ath` jest stałą pętli — hak wyprawy niżej czytał ją spoza pętli (ReferenceError przy imported > 0)
 
   for (const ev of events) {
@@ -107,21 +108,26 @@ Deno.serve(async (req) => {
     const { data: ath } = await svc.from('athletes')
       .select('id').in('intervals_athlete_id', cands).limit(1).maybeSingle();
     if (!ath) { unmatched++; continue; }                          // niepodłączony/nieznany → GRACEFUL, nie błąd
+    /* 627a (warunki API intervals.icu 5.4 i 16.2, RODO): import tylko przy żywym połączeniu, czyli z wierszem poświadczeń. Konto odłączone,
+       usunięte (delete_my_account kasuje poświadczenia) albo z martwym tokenem nie dostaje nowych treningów, nawet gdy intervals jeszcze wysyła.
+       Błąd odczytu też pomija zdarzenie: sync z profilu dociągnie trening (dedup po external_id). */
+    const { data: polaczenie, error: ePol } = await svc.from('intervals_credentials').select('athlete_id').eq('athlete_id', ath.id).maybeSingle();
+    if (ePol) console.error('intervals-webhook poswiadczenia', rawId, ePol.code);
+    if (!polaczenie) { rozlaczone++; continue; }
 
     // ── 4) MAPOWANIE — A1: wprost z embedded event.activity (bez calla do API intervals) ──
     let a = ev.activity;
     // A2 (FALLBACK — odkomentuj gdy realny payload pokaże że activity jest za chudy, np. brak moving_time):
     //   const { data: cred } = await svc.from('intervals_credentials')
     //     .select('access_token,api_key').eq('athlete_id', ath.id).maybeSingle();
-    //   const authH = cred?.access_token
-    //     ? ('Bearer ' + cred.access_token)
-    //     : ('Basic ' + btoa('API_KEY:' + cred?.api_key));
+    //   const authH = naglowekIntervals(cred);   // 627a: nagłówek tylko z _shared/intervals-zapytanie.mjs
     //   const icuAct = a?.id;
     //   const r = await fetch(`https://intervals.icu/api/v1/activity/${icuAct}`, { headers: { Authorization: authH } });
     //   if (r.ok) a = await r.json();
     if (!a || a.id == null) { skipped++; continue; }              // brak aktywności/id → nie ma co zapisać
+    if (zeStravy(a)) { strava++; continue; }                      // 627a: Strava przez intervals = zaślepka, a jej danych i tak nie przetwarzamy
 
-    const wydmuszka = czyWydmuszka(a);   // plan B Garmin (3.11): bez dystansu/czasu/obciążenia → log „szczegóły niedostępne”, nie ogryzek
+    const wydmuszka = wydmuszkaGarmina(a);   // plan B Garmin (3.11): bez dystansu/czasu/obciążenia → log „szczegóły niedostępne”; 627a: tylko Garmin
     // filtr ogryzków (spójny z sync): pomiń mikro-aktywności start/stop — < 60s LUB < 300m
     const _sec = Number(a.moving_time || a.elapsed_time || 0);
     const _m   = Number(a.distance || 0);
@@ -189,6 +195,7 @@ Deno.serve(async (req) => {
         if (auth) {
           const t = await zapiszTrase(svc, { logId: wstawiony.id, athleteId: ath.id, activityId: String(a.id), auth, czyBieg: isRunType((row as any).training_type) && (row as any).icu_trainer !== true });
           if (!t.zapisano && t.powod !== 'bez trasy') console.error('intervals-webhook trasa', rawId, t.powod);
+          if (t.status === 401) await oznaczMartwyToken(svc, ath.id);   // 627a: martwy token znika z bazy
         }
       } catch (e) { console.error('intervals-webhook trasa', rawId, (e as Error)?.message); }
     }
@@ -203,5 +210,5 @@ Deno.serve(async (req) => {
     } catch (e) { console.error('intervals-webhook wyprawa', (e as Error)?.message); }
   }
   // ── 6) ZAWSZE 200 przy poprawnym secret (miss/skip/dup też) — inaczej intervals retry-uje w kółko ──
-  return J(200, { ok: true, imported, dup, skipped, unmatched, domkniete, wzbogacone });
+  return J(200, { ok: true, imported, dup, skipped, unmatched, domkniete, wzbogacone, rozlaczone, strava });
 });

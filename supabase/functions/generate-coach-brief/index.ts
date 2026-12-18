@@ -35,7 +35,6 @@ const PLANS_DAYS = 7;
 const CHAT_DAYS = 14;
 const REPORTS_DAYS = 14;
 const RACES_DAYS = 30;        // poszerzone bo zawody dalej w przyszłości też istotne
-const STRAVA_DAYS = 14;       // synced activities
 const FEEDBACK_DAYS = 30;     // długi window — feedbacki rzadko
 
 // CORS dla web frontu
@@ -323,7 +322,6 @@ async function collectCoachContext(admin: any, coachId: string) {
   const chatFrom = daysAgo(CHAT_DAYS);
   const reportsFrom = daysAgo(REPORTS_DAYS);
   const racesTo = daysFromNow(RACES_DAYS);
-  const stravaFrom = daysAgo(STRAVA_DAYS);
   const feedbackFrom = daysAgo(FEEDBACK_DAYS);
 
   // ━━ TRENER — pełna info ━━
@@ -355,7 +353,7 @@ async function collectCoachContext(admin: any, coachId: string) {
       athletes: [],
       logs: [], logs_long: [], plans: [], plan_workouts: [], log_comments: [],
       messages: [], notes: [], intakes: [], intakes_pending: [], reports: [],
-      races: [], race_signups: [], strava_activities: [], feedbacks: [],
+      races: [], race_signups: [], feedbacks: [],
       trainingPlans: [],
       pending_intakes: 0,
     };
@@ -373,7 +371,7 @@ async function collectCoachContext(admin: any, coachId: string) {
   // ━━ LOGI 7 dni — szczegóły ━━
   const { data: logs } = await admin
     .from("training_logs")
-    .select("id, athlete_id, training_id, distance_km, duration, pace, heart_rate, feel, comment, coach_comment, logged_at, training_type, strava_link, elevation_gain")
+    .select("id, athlete_id, training_id, distance_km, duration, pace, heart_rate, feel, comment, coach_comment, logged_at, training_type, elevation_gain")
     .in("athlete_id", athleteIds)
     .gte("logged_at", logsFrom)
     .not("training_type", "like", "__badge__%")
@@ -504,15 +502,6 @@ async function collectCoachContext(admin: any, coachId: string) {
     races = r || [];
   }
 
-  // ━━ STRAVA — ostatnie aktywności (14 dni) + status połączenia ━━
-  const { data: stravaActivities } = await admin
-    .from("strava_activities")
-    .select("athlete_id, name, distance, moving_time, average_speed, average_heartrate, max_heartrate, start_date, type, total_elevation_gain")
-    .in("athlete_id", athleteIds)
-    .gte("start_date", stravaFrom)
-    .order("start_date", { ascending: false })
-    .limit(150);
-
   // ━━ ANKIETY czekające — count ━━
   const { count: pendingCount } = await admin
     .from("athlete_intake_forms")
@@ -585,7 +574,6 @@ async function collectCoachContext(admin: any, coachId: string) {
     feedbacks: feedbacks || [],
     races,
     race_signups: raceSignups || [],
-    strava_activities: stravaActivities || [],
     trainingPlans: trainingPlans || [],
     pending_intakes: pendingCount || 0,
   };
@@ -651,8 +639,6 @@ async function callClaude(coach: any, ctx: any) {
     const aRaces = aRaceSignups
       .map((rs: any) => ctx.races.find((r: any) => r.id === rs.race_id))
       .filter(Boolean);
-    const aStrava = (ctx.strava_activities || []).filter((s: any) => s.athlete_id === a.id);
-    const stravaConnected = aStrava.length > 0;
 
     // Agregaty
     const stats_7d = aggregateLogs(aLogs);
@@ -681,12 +667,6 @@ async function callClaude(coach: any, ctx: any) {
       : null;
     const daysToNextRace = nextRace
       ? Math.ceil((new Date(nextRace.date).getTime() - Date.now()) / 86400000)
-      : null;
-
-    // Strava ostatnia synchronizacja
-    const lastStravaSync = aStrava[0]?.start_date || null;
-    const daysSinceStravaSync = lastStravaSync
-      ? Math.floor((Date.now() - new Date(lastStravaSync).getTime()) / 86400000)
       : null;
 
     // Ile lat/miesięcy zawodnik w aplikacji
@@ -735,7 +715,6 @@ async function callClaude(coach: any, ctx: any) {
         coach_replied: !!l.coach_comment,
         coach_comment: l.coach_comment?.slice(0, 150),
         type: l.training_type,
-        strava: !!l.strava_link,
       })),
       plans_7d: aPlans.map((p: any) => ({
         date: p.date,
@@ -850,24 +829,6 @@ async function callClaude(coach: any, ctx: any) {
         days_to: Math.ceil((new Date(r.date).getTime() - Date.now()) / 86400000),
       })),
       next_race_days: daysToNextRace,
-
-      // ━━ STRAVA ━━
-      strava_connected: stravaConnected,
-      strava_last_sync: lastStravaSync?.slice(0, 10),
-      strava_days_since_sync: daysSinceStravaSync,
-      strava_activities_14d: aStrava.slice(0, 14).map((s: any) => ({
-        name: s.name?.slice(0, 60),
-        date: s.start_date?.slice(0, 10),
-        km: s.distance ? Math.round(s.distance / 100) / 10 : null,
-        pace: s.average_speed > 0 ? (() => {
-          const t = Math.round(1000 / s.average_speed);
-          return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
-        })() : null,
-        avg_hr: s.average_heartrate ? Math.round(s.average_heartrate) : null,
-        max_hr: s.max_heartrate ? Math.round(s.max_heartrate) : null,
-        elevation: s.total_elevation_gain,
-        type: s.type,
-      })),
     };
   });
 
@@ -950,15 +911,13 @@ JAK KORZYSTAĆ Z DANYCH (KLUCZOWE — dane są bogate, używaj wszystkich):
 - "athlete_feedback_recent" — co zawodnik napisał w odpowiedzi na raporty AI. Złoto.
 - "log_comments_recent" — dialog pod logami między trenerem a zawodnikiem.
 - "unanswered_athlete_msgs" — wiadomość od zawodnika BEZ odpowiedzi. >24h = pilne.
-- "strava_connected" + "strava_days_since_sync" — czy Strava działa. Jeśli >7 dni bez sync mimo aktywnych logów → może rozłączyła się, warto powiadomić.
-- "strava_activities_14d" — surowe dane z Stravy: pace, HR, elevation. Porównuj z logami w "logs_7d" — jeśli się różnią, zawodnik może edytować ręcznie.
 - "intake_context.avoid_topics" — NIGDY nie poruszaj tych tematów w suggested_msg.
 - "intake_context.chat_style" — preferowany styl rozmowy zawodnika ("friendly", "formal", etc.). Dostosuj ton suggested_msg.
 - "intake_context.injuries" / "chronic" / "prior_injuries" — pełna historia medyczna. Filtruj sugestie.
 - "intake_context.motivation" — czemu zawodnik trenuje. Używaj w motywacji.
 - "next_race_days" — dni do najbliższego zawodu. 0-7 = taper alert, >30 = długoterminowy plan.
 
-⚠️ KRYTYCZNE: athlete_id w odpowiedzi MUSI być DOKŁADNIE skopiowany z pola "id" z danych wejściowych zawodnika. ZERO zmian, żadne dodawanie znaków, żadne skracanie. Jeśli zawodnik ma id "72e76d23-c19c-4f77-912a-4a238e3a6982" — w odpowiedzi MA być DOKŁADNIE "72e76d23-c19c-4f77-912a-4a238e3a6982". Powtórz po sobie znak po znaku przed zwróceniem JSON.
+⚠️ KRYTYCZNE: athlete_id w odpowiedzi MUSI być DOKŁADNIE skopiowany z pola "id" z danych wejściowych zawodnika. ZERO zmian, żadne dodawanie znaków, żadne skracanie. Jeśli zawodnik ma id "00000000-0000-4000-8000-000000000001" — w odpowiedzi MA być DOKŁADNIE "00000000-0000-4000-8000-000000000001". Powtórz po sobie znak po znaku przed zwróceniem JSON.
 
 KRYTERIA PRIORYTETÓW:
 🚨 PILNE (red):
@@ -977,7 +936,6 @@ KRYTERIA PRIORYTETÓW:
 - Nowy zawodnik (<14 dni w app) bez komentarza trenera pod żadnym logiem
 - Trening wykonany ale komentarz lakoniczny ("ok", "meh") — może warto dopytać
 - Skok wolumenu >30% tydzień do tygodnia (przeciążenie!)
-- Strava odłączona / brak sync >7 dni
 - Średnie HR znacznie wyższe w stats_7d vs stats_30d_excl_7d (zmęczenie kumulujące)
 - Athlete_feedback z "neutral" reaction ale negatywnym tekstem
 
@@ -1037,7 +995,7 @@ CZEKAJĄCE ANKIETY DO AKCEPTACJI: ${ctx.pending_intakes}
 ${ctx.pending_intakes > 0 ? `Lista (do informacji w briefie):\n${pendingIntakesSummary}` : ""}
 
 DANE ZAWODNIKÓW — pole analityka_formy: tsb (+5..+15 optimum startowe, <-25 przeciążenie), monotonia_7d (>=2.0 = brak zróżnicowania = ryzyko), km_30d + zmiana_km_msc (o ile km wiecej/mniej vs poprzednie 30 dni \u2014 wspomnij gdy istotna zmiana, np. duzy wzrost = ryzyko, spadek = mniej pracy); gotowosc.sygnaly (RHR/HRV/sen z zegarka; niepuste = organizm pracuje, delikatnie zasugeruj lżejszy dzień). null = brak danych, nie zgaduj.
-(każdy zawodnik ma: id, name, klaudiusz_brief, pbs, race_goals, stats_7d, stats_30d_excl_7d, logs_7d, plan_workouts_upcoming, training_plans_active, messages_recent, unanswered_athlete_msgs, log_comments_recent, coach_notes, intake_context, recent_ai_reports, athlete_feedback_recent, upcoming_races, strava_*):
+(każdy zawodnik ma: id, name, klaudiusz_brief, pbs, race_goals, stats_7d, stats_30d_excl_7d, logs_7d, plan_workouts_upcoming, training_plans_active, messages_recent, unanswered_athlete_msgs, log_comments_recent, coach_notes, intake_context, recent_ai_reports, athlete_feedback_recent, upcoming_races):
 
 ${JSON.stringify(athleteSummaries, null, 2)}
 

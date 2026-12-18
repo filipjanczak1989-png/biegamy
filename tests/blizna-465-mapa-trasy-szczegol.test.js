@@ -152,7 +152,9 @@ test('(2) funkcja: ślad tylko dla właściciela i jego trenera, przed pamięci�
   assert.match(g, /const slad = sladMapy\(/); assert.match(g, /return JBezZapisu\(200, slad \? \{ok:true, slad\} : \{ok:false,error:'bez_sladu'\}\);\n\s*\}\s*$/);
   assert.equal(EF.split('slad').length - 1, g.split('slad').length, 'poza gałęzią mapy słowo „slad” jest tylko w imporcie: ślad nie trafia do zapisu szczegółów');
   assert.equal(EF.split('sladMapy').length - 1, 2);
-  assert.match(g, /if\(mr\.status===401\) await markIntervalsDead/);
+  /* 627a: martwy token przez wspólny moduł (flaga, powiadomienia, skasowanie tokena); 429 = przerwa bez kolejnych prób */
+  assert.match(g, /if\(mr\.status===401\) await oznaczMartwyToken\(svc, athlete_id\);/);
+  assert.match(g, /if\(mr\.status===429\) return JBezZapisu\(200,bladPrzerwy\(mr\.czekajS\)\);/);
 });
 
 test('(3) przycisk „Pokaż mapę” w karcie trasy: 44 px, tylko gdy trening ma konto i identyfikator z zegarka; nic nie ładuje się samo', async () => {

@@ -2,7 +2,8 @@
    trasy dostaje w wierszu tygodnia linię ZAMIAST ilustracji, w tym samym polu 44 px (bez skoku), tło kafelka var(--st-karta2). Jedno zapytanie
    trasy?select=log_id,ksztalt&log_id=in.(…) na oglądany tydzień, pamięć po log_id (powrót do tygodnia bez zapytania), linia także rower i spacer,
    przy kilku wpisach linia wpisu z wiersza bez pożyczania; offline i błąd = ilustracja po cichu; trener bez zapytania; BM_DZIS.trasaMini
-   i _icuDekodujKsztalt bez kopiowania; przy wczytaniu zapytanie równolegle ze Stravą przed _calDaneGotowe (pierwsza klatka z liniami). Bez migracji. */
+   i _icuDekodujKsztalt bez kopiowania; przy wczytaniu zapytanie równolegle z posiłkami przed _calDaneGotowe (pierwsza klatka z liniami). Bez migracji.
+   17.12.2026 (627a): krok Stravy zdjęty z wczytywania (martwy kod), kolejność bez niego. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -64,12 +65,14 @@ function strona({ dzis, trainings = {}, logi = {}, klasy = ['kal-b'], rola = 'at
 const log = (id, typ, dzien, source = 'intervals', km = 6) => ({ id, training_type: typ, distance_km: km, pace: '5:30', duration: '40:00', logged_at: dzien + 'T07:00:00Z', source });
 const T0 = '2026-12-02';
 
-test('(1) wczytanie: zapytanie rusza zaraz po wpisach, równolegle ze Stravą i posiłkami; czekamy na nie (najwyżej 2,5 s) przed _calDaneGotowe', () => {
+test('(1) wczytanie: zapytanie rusza zaraz po wpisach, równolegle z posiłkami; czekamy na nie (najwyżej 2,5 s) przed _calDaneGotowe', () => {
   const w = fn('loadTrainingsFromDB');
   const a = w.indexOf('window._calLogs[ds].push(l);'), b = w.indexOf('const _trasyObietnica = _kalBTrasyPobierz(Array.from({ length: 7 }, (_, i) => addDays(currentWeekStart, i)));');
-  const c = w.indexOf('// Załaduj aktywności Stravy'), d = w.indexOf('await loadMealsForWeek();'), e = w.indexOf("await Promise.race([_trasyObietnica.then(() => { _trasyNaCzas = true; }), new Promise((r) => setTimeout(r, 2500))]);");
+  /* 627a: odczyt aktywności Stravy usunięty (martwy kod; zasady Stravy), kolejność bez tego kroku */
+  const d = w.indexOf('await loadMealsForWeek();'), e = w.indexOf("await Promise.race([_trasyObietnica.then(() => { _trasyNaCzas = true; }), new Promise((r) => setTimeout(r, 2500))]);");
   const f = w.indexOf('window._calDaneGotowe = true;');
-  assert.ok(a > 0 && b > a && c > b && d > c && e > d && f > e, 'kolejność: wpisy → zapytanie o trasy → Strava → posiłki → czekanie na trasy → koniec szkieletu');
+  assert.ok(a > 0 && b > a && d > b && e > d && f > e, 'kolejność: wpisy → zapytanie o trasy → posiłki → czekanie na trasy → koniec szkieletu');
+  assert.equal(w.indexOf('strava_activities'), -1, '627a: bez odczytu Stravy');
   assert.match(w, /_trasyObietnica\.then\(\(nowe\) => \{ if \(nowe && !_trasyNaCzas && _calView === 'mobile'\) renderMobile\(\); \}\);/, 'trasy po limicie: linia dochodzi w tym samym polu');
 });
 

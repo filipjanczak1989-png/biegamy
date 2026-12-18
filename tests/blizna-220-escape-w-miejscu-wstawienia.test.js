@@ -45,11 +45,13 @@ test('trener.html: imię, inicjały, cel, reakcja, tempo, komentarz i GIF trener
   assert.doesNotMatch(t, /\+ athName \+|\+ a\.goal \+|\+ n\.name \+|\$\{l\.coach_comment\}|\$\{l\.athlete_reaction\}|src="\$\{l\.coach_gif\}"|esc\(x\.a\.full_name\)\.replace/, 'stare surowe wstawienia zniknęły');
 });
 
-test('kalendarz.html: typ, tempo, tętno, czas, nazwa aktywności, imię przy celu, zdjęcia i link Stravy przez helpery; adres zdjęcia przez dataset', () => {
+test('kalendarz.html: typ, tempo, tętno, czas, imię przy celu, zdjęcia i link Stravy przez helpery; adres zdjęcia przez dataset', () => {
   const k = czytaj('kalendarz.html');
+  /* 627a (zgoda Filipa 17.12): blok aktywności Stravy w tygodniu był martwym kodem i zniknął razem z nazwą aktywności (escapeHtml(a.name)),
+     więc tego przypięcia już nie ma. Link wpisany przez zawodnika zostaje i dalej idzie przez safeExternalHref; surowe a.name zakazane niżej. */
   for (const w of [
     "${escapeHtml(t.type.toUpperCase())}", "${displayPace?escapeHtml(displayPace)+'/km':''}", "<span>${escapeHtml(type.toUpperCase())}</span>", "${pace?escapeHtml(pace)+'/km':''}",
-    "data-url=\"${escapeHtml(url)}\" onclick=\"event.stopPropagation();openMoveScreenModal('${logId}',this.dataset.url,'${ds}')\"", "${escapeHtml(a.name)}</div>", "${escapeHtml(g.athlete_name.split(' ')[0])}",
+    "data-url=\"${escapeHtml(url)}\" onclick=\"event.stopPropagation();openMoveScreenModal('${logId}',this.dataset.url,'${ds}')\"", "${escapeHtml(g.athlete_name.split(' ')[0])}",
     "<img src=\"${safeUrlAttr(url)}\" style=\"width:100%;max-height:120px;", "onclick=\"executeMoveScreen('${logId}',this.dataset.url,'${currentDs}')\"", "${escapeHtml(typeLabel||'')}",
     "<span class=\"ik ik-zegar\" aria-hidden=\"true\"></span> ${escapeHtml(pace)}/km", "<span class=\"ik ik-serce-pelne\" aria-hidden=\"true\"></span> ${escapeHtml(hr)} bpm", "<span class=\"ds-stat-val\">${escapeHtml(c.val)}</span>", "${escapeHtml(planItem.type)}</strong>", "${escapeHtml(planItem.pace)}/km",
     "<img src=\"${safeUrlAttr(url)}\" data-url=\"${escapeHtml(url)}\" onclick=\"_openDsPhoto(this.dataset.url)\"", "stravaLink.href = safeExternalHref(sv);",

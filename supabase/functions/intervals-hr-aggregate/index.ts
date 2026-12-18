@@ -5,29 +5,8 @@ const ANON   = 'sb_publishable_PeK_bJBiBt20Dxm0g5myWg_R1hc3qlY';   // publiczny 
 const SVCKEY = Deno.env.get('SB_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;   // rotacja: nowy sb_secret ma priorytet, legacy fallback do czasu dezaktywacji
 const CORS = { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, content-type', 'Content-Type':'application/json' };
 const J = (s:number,b:unknown)=>new Response(JSON.stringify(b),{status:s,headers:CORS});
-// E2 (#15): 401 z intervals = token martwy. Flaga TYLKO przy pierwszym wykryciu (NULL→now) +
-// dwutorowa notyfikacja (zawodnik + trener). Best-effort: blad tu NIE psuje odpowiedzi EF.
-async function markIntervalsDead(svc: any, athleteId: string) {
-  try {
-    const { data: hit } = await svc.from('athletes')
-      .update({ intervals_token_dead_at: new Date().toISOString() })
-      .eq('id', athleteId).is('intervals_token_dead_at', null)
-      .select('full_name, coach_id');
-    if (!hit || !hit.length) return;
-    await svc.from('notifications').insert({
-      athlete_id: athleteId, from_athlete_id: null, type: 'intervals_dead', read: false,
-      message: 'Połączenie z zegarkiem (intervals.icu) wygasło — połącz ponownie w profilu.',
-    });
-    const coachUid = hit[0].coach_id;
-    if (coachUid) {
-      const { data: c } = await svc.from('athletes').select('id').eq('user_id', coachUid).maybeSingle();
-      if (c?.id) await svc.from('notifications').insert({
-        athlete_id: c.id, from_athlete_id: athleteId, type: 'intervals_dead', read: false,
-        message: (hit[0].full_name || 'Zawodnik') + ' — zegarek (intervals.icu) rozłączony, token wygasł.',
-      });
-    }
-  } catch (_) { /* best-effort */ }
-}
+// E2 (#15): 401 z intervals = token martwy; 627a: flaga, powiadomienia i skasowanie tokena w _shared/intervals-zapytanie.mjs, 429 = przerwa.
+import { ICU_API, naglowekIntervals, icuWSciezce, zapytajIntervals, oznaczMartwyToken, bladPrzerwy } from '../_shared/intervals-zapytanie.mjs';
 const L7 = ['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'];
 const isRunLike = (t:string|null)=>{ const s=(t||'').toLowerCase(); return s.includes('run') || s==='treadmill'; };   // Run/TrailRun/VirtualRun/Treadmill — nie ucinaj wariantów
 
@@ -54,18 +33,17 @@ Deno.serve(async (req)=>{
     if(!ath.intervals_athlete_id) return J(200,{ok:false,error:'not_connected'});
 
     const { data: cred }=await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id',athlete_id).maybeSingle();
-    if(!cred) return J(200,{ok:false,error:'not_connected'});
-    const useOAuth = !!cred.access_token;                                                          // jeden flag
-    const authH  = useOAuth ? ('Bearer '+cred.access_token) : ('Basic '+btoa('API_KEY:'+cred.api_key));
-    const icuAth = useOAuth ? '0' : ath.intervals_athlete_id;                                      // spójny tryb (Bearer→'0', Basic→numeryczny)
+    const authH = naglowekIntervals(cred), icuAth = icuWSciezce(cred, ath.intervals_athlete_id);   // spójny tryb (Bearer→'0', Basic→numeryczny)
+    if(!authH || !icuAth) return J(200,{ok:false,error:'not_connected'});
 
     const now=Date.now();
     const oldest=new Date(now-days*86400000).toISOString().slice(0,10);
     const newest=new Date(now+86400000).toISOString().slice(0,10);
-    const r=await fetch(`https://intervals.icu/api/v1/athlete/${icuAth}/activities?oldest=${oldest}&newest=${newest}`,{headers:{Authorization:authH}});
-    if(r.status===401){ await markIntervalsDead(svc, athlete_id); return J(200,{ok:false,error:'intervals_401'}); }
+    const r=await zapytajIntervals(`${ICU_API}/athlete/${icuAth}/activities?oldest=${oldest}&newest=${newest}`,{auth:authH,limitMs:15000});
+    if(r.status===429) return J(200,bladPrzerwy(r.czekajS));
+    if(r.status===401){ await oznaczMartwyToken(svc, athlete_id); return J(200,{ok:false,error:'intervals_401'}); }
     if(!r.ok) return J(200,{ok:false,error:'intervals_'+r.status});
-    const list=await r.json();
+    const list=await r.odpowiedz.json();
     const acts=Array.isArray(list)?list:[];
 
     const runs=acts.filter((a:any)=>isRunLike(a.type));

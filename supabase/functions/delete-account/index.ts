@@ -2,6 +2,7 @@
 // Model B (tombstone). Kolejność: guardy/re-auth -> ZBIERZ ścieżki -> RPC (atomowa) -> STORAGE (best-effort+queue).
 // RPC idzie na user-JWT (auth.uid()-scoping). service_role TYLKO do storage + collection + queue.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { rozlacz } from '../_shared/intervals-zapytanie.mjs';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -77,6 +78,12 @@ Deno.serve(async (req) => {
   const { data: ath } = await admin.from('athletes')
     .select('id, avatar_url').eq('user_id', uid).maybeSingle();
   const athleteId = ath?.id || null;
+  /* 627a (warunki API intervals.icu 5.4, 6.4 i 16.2): token intervals odczytany PRZED rpc (rpc kasuje poświadczenia), odwołany PO udanym rpc (krok 4a) */
+  let credIntervals: { access_token?: string | null; api_key?: string | null } | null = null;
+  if (athleteId) {
+    const { data: ci } = await admin.from('intervals_credentials').select('access_token,api_key').eq('athlete_id', athleteId).maybeSingle();
+    credIntervals = ci || null;
+  }
   if (ath?.avatar_url) refs.push({ raw: ath.avatar_url, hint: 'biegamy-assets', wlasne: true });     // pełny URL; adres ustawia użytkownik → ścieżka musi należeć do konta
 
   if (athleteId) {
@@ -137,6 +144,16 @@ Deno.serve(async (req) => {
     // ROLLBACK po stronie DB -> konto NIETKNIĘTE, storage jeszcze nieruszony. Czysty stan, bezpieczny retry.
     console.error('[delete-account] RPC fail', { uid, msg: rpcErr.message });
     return json(500, { error: 'Nie udało się usunąć konta. Spróbuj ponownie.' });
+  }
+
+  /* 4a) 627a: intervals.icu: odwołanie tokena (DELETE disconnect-app, zatrzymuje też webhooki) i zerowanie pól intervals_* w zanonimizowanym
+     wierszu athletes, żeby webhook nie dopasował konta (do 627a token zostawał ważny, a webhook mógł dopisywać treningi do usuniętego konta).
+     Best-effort jak storage: konto już usunięte, błąd tylko w logu, bez tokena. Pas bezpieczeństwa w bazie (delete_my_account) w 627b. */
+  if (athleteId) {
+    const ri = await rozlacz(admin, athleteId, credIntervals);
+    if (ri.bledy.length || (credIntervals?.access_token && !ri.odwolanie.odwolany)) {
+      console.error('[delete-account] intervals niepełne', { uid, bledy: ri.bledy, odwolany: ri.odwolanie.odwolany, powod: ri.odwolanie.powod || null });
+    }
   }
 
   /* 4b) Wpisy E2 (20261256): zdjęcia z prywatnego kubełka wpisy-zdjecia (<uid>/<uuid>.jpg) idą do kolejki pliki_do_usuniecia, którą co 15 min

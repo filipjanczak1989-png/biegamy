@@ -5,6 +5,7 @@
 //   • jedno zapytanie do intervals na sekundę; 429 albo 401 kończy od razu;
 //   • linię liczy i zapisuje TEN SAM kod co import (zapiszTrase), tokenem właściciela.
 import { zapiszTrase, naglowekIntervals } from './trasa-ksztalt.mjs';
+import { oznaczMartwyToken } from './intervals-zapytanie.mjs';
 
 export const DNI = 30, LIMIT = 40, ODSTEP_MS = 1000;
 
@@ -38,7 +39,11 @@ export async function dociagnijMapy({ svc, athlete, teraz = Date.now(), fetchFn 
     const w = partia[i];
     if (i > 0) await czekaj(ODSTEP_MS);
     const r = await zapiszTrase(svc, { logId: w.id, athleteId: athlete.id, activityId: String(w.external_id), auth, czyBieg: true, fetchFn });
-    if (r.powod === 'intervals 429' || r.powod === 'intervals 401') { wynik.stop = r.powod === 'intervals 429' ? '429' : '401'; break; }
+    if (r.powod === 'intervals 429' || r.powod === 'intervals 401') {
+      wynik.stop = r.powod === 'intervals 429' ? '429' : '401';
+      if (wynik.stop === '401') await oznaczMartwyToken(svc, athlete.id);   // 627a: martwy token znika z bazy
+      break;
+    }
     wynik.sprawdzone++;
   }
   wynik.zostalo = kandydaci.length - wynik.sprawdzone;

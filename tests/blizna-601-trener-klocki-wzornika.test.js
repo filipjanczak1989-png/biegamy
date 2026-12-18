@@ -1,7 +1,8 @@
 /* BLIZNA 601a (11.12.2026): panel trenera (trener.html) na klockach wzornika, część a: pismo (DM Sans zamiast DM Mono i Intera, tabular-nums),
    kolory z tokenów --st-* (stare aliasy, rgba statusów, hexy statusów), teksty bez „AI”. Część b (emoji na ikony) osobno; okienka są z 593.
    WYJĄTKI (opisane, dane): kolory typów treningu (mapy typeColors, typeColors2, tc), paleta awatarów czatu (avColors), fiolet #8b5cf6 (raporty),
-   Strava #fc4c02, serie wykresów (Chart.js datasets), biel #fff, szare i czarne rgba (nakładki), var(--muted2), var(--purple), var(--r-sm). */
+   serie wykresów (Chart.js datasets), biel #fff, szare i czarne rgba (nakładki), var(--muted2), var(--purple), var(--r-sm).
+   627a: zakładka Stravy (#fc4c02) usunięta razem z martwym kodem Stravy. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

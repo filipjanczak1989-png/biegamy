@@ -630,15 +630,12 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
       <!-- WATCH 'status' — SSOT (Połączono ✓/Rozłącz ↔ Autoryzuj), wypełniany w checkIntervalsStatus -->
       <div id="icu-status-slot"></div>
       <button id="icu-sync-btn" onclick="syncIntervals()" style="display:none;width:100%;background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:1px solid rgba(var(--st-akcent-rgb),0.3);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;margin-bottom:10px;">↻ Pobierz zaległe treningi</button>
-      <div id="icu-connect-form">
-        <details class="wc-adv"><summary>Zaawansowane: połącz kluczem API</summary>
-          <div class="wc-adv-body">
-            <input id="icu-athlete-id" placeholder="Athlete ID (np. i123456)" style="width:100%;box-sizing:border-box;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:11px 13px;color:var(--st-tekst);font-family:DM Sans,sans-serif;font-size:12px;margin-bottom:8px;">
-            <input id="icu-api-key" type="password" placeholder="Klucz API" style="width:100%;box-sizing:border-box;background:var(--st-karta);border:1px solid var(--st-linia);border-radius:10px;padding:11px 13px;color:var(--st-tekst);font-family:DM Sans,sans-serif;font-size:12px;margin-bottom:8px;">
-            <div style="font-size:10px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-bottom:10px;line-height:1.5;">intervals.icu → Settings → Developer Settings.</div>
-            <button id="icu-connect-btn" onclick="connectIntervals()" style="width:100%;background:transparent;color:var(--st-tekst2);border:1px solid var(--st-linia);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Połącz kluczem API</button>
-          </div>
-        </details>
+      <!-- 627a: bez formularza klucza API (warunki API intervals.icu od 31.12.2026: tylko OAuth); połączenie przyciskiem z WATCH 'status' -->
+      <div id="icu-connect-form"></div>
+      <!-- 627a: prośba dla połączonych starym kluczem API (intervals_status.szczegoly.klucz_api), klucze przestają działać 31.12.2026 -->
+      <div id="icu-klucz-prosba" style="display:none;background:rgba(var(--st-akcent-rgb),0.08);border:1px solid rgba(var(--st-akcent-rgb),0.3);border-radius:12px;padding:12px 13px;margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--st-tekst);font-family:DM Sans,sans-serif;line-height:1.5;margin-bottom:10px;">Twój zegarek łączy się z BiegaMy starym kluczem API, który przestanie działać 31.12.2026 (nowe zasady intervals.icu). Połącz go ponownie jednym przyciskiem; zaimportowane treningi zostaną.</div>
+        <button onclick="authorizeIntervals()" style="width:100%;background:rgba(var(--st-akcent-rgb),0.12);color:var(--st-akcent);border:1px solid rgba(var(--st-akcent-rgb),0.3);border-radius:12px;padding:12px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Połącz przez intervals.icu</button>
       </div>
     </div>
 
@@ -742,6 +739,26 @@ body:has(#okladka-overlay.open) #nav-mount{display:none;}
       <div class="okl-siatka" data-sc="zima" hidden></div><div class="okl-siatka" data-sc="wiosna" hidden></div><div class="okl-siatka" data-sc="lato" hidden></div><div class="okl-siatka" data-sc="jesien" hidden></div>
     </div>
     <div style="height:calc(env(safe-area-inset-bottom,0px) + 16px);"></div>
+  </div>
+</div>
+
+<!-- 627a: odłączenie intervals.icu przez serwer (EF intervals-odlacz odwołuje token); pytanie o dane, domyślnie usuń (decyzja 17.12) -->
+<div class="add-overlay" id="icuodl-overlay" onclick="if (event.target === this) zamknijOdlaczenieIntervals()">
+  <div class="add-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Odłącz <span>intervals.icu</span></div>
+    <div style="font-size:12px;color:var(--st-tekst2);line-height:1.6;margin-bottom:14px;">
+      Przestaniemy pobierać treningi z zegarka i odwołamy dostęp BiegaMy w intervals.icu. Zaimportowane treningi zostaną.
+    </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--st-tekst);font-family:DM Sans,sans-serif;line-height:1.5;margin-bottom:14px;cursor:pointer;">
+      <input id="icuodl-dane" type="checkbox" checked style="margin:2px 0 0;width:18px;height:18px;flex:none;">
+      <span>Usuń też pobrane dane o zdrowiu (sen, HRV, tętno spoczynkowe, gotowość) i kopię szczegółów treningów z zegarka</span>
+    </label>
+    <div id="icuodl-err" style="display:none;color:var(--st-blad);font-size:11px;font-family:DM Sans,sans-serif;margin-bottom:8px;"></div>
+    <button id="icuodl-go" onclick="potwierdzOdlaczenieIntervals()"
+      style="width:100%;background:var(--st-blad);color:#fff;border:none;border-radius:12px;padding:13px;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Odłącz</button>
+    <button class="sheet-cancel" onclick="zamknijOdlaczenieIntervals()">Anuluj</button>
+    <div style="height:calc(env(safe-area-inset-bottom,0px) + 8px);"></div>
   </div>
 </div>
 
@@ -2658,38 +2675,8 @@ async function logout() {
   window.location.href = 'index.html';
 }
 
-// ── INTERVALS.ICU (most zegarek Garmin/Polar/Coros → trener; klucz API trzymany server-side) ──
-async function connectIntervals() {
-  if (!_myId) return;
-  const icuId = (document.getElementById('icu-athlete-id').value || '').trim();
-  const key   = (document.getElementById('icu-api-key').value || '').trim();
-  if (!icuId || !key) { showToast('Podaj Athlete ID i klucz API'); return; }
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) { showToast('Musisz być zalogowany'); return; }
-  const btn = document.getElementById('icu-connect-btn');
-  if (btn) { btn.textContent = 'Łączę...'; btn.disabled = true; }
-  try {
-    // EF waliduje klucz w intervals.icu i zapisuje go server-side (klient nigdy go nie odczyta)
-    const res = await fetch(window.SB_FN_URL + '/intervals-sync', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ athlete_id: _myId, icu_athlete_id: icuId, api_key: key, full: true })
-    });
-    const data = await res.json();
-    if (data.ok) {
-      document.getElementById('icu-api-key').value = '';
-      /* SSOT komunikatu w sb.js — patrz WATCH._komunikatSync. Fallback na wypadek
-         starego cache SW, w którym helpera jeszcze nie ma. */
-      showToast(window.WATCH && window.WATCH._komunikatSync
-        ? 'Połączono z intervals.icu — ' + window.WATCH._komunikatSync(data, 'zsynchronizowano ')
-        : `Połączono z intervals.icu — zsynchronizowano ${data.synced} treningów ✓`);
-      await checkIntervalsStatus();
-    } else {
-      showToast('Błąd: ' + (data.error || 'nieznany'));
-    }
-  } catch(e) { showToast('Błąd: ' + e.message); }
-  if (btn) { btn.textContent = 'Połącz z intervals.icu'; btn.disabled = false; }
-}
+// ── INTERVALS.ICU (most zegarek Garmin/Polar/Coros → trener; poświadczenia tylko po stronie serwera) ──
+// 627a: bez łączenia kluczem API (warunki API intervals.icu od 31.12.2026: tylko OAuth, przycisk w WATCH 'status').
 
 // W2 OAuth: nonce CSRF do sessionStorage → przekierowanie na zgodę intervals.icu (callback wraca na intervals-callback.html)
 function authorizeIntervals() {
@@ -2697,17 +2684,69 @@ function authorizeIntervals() {
   window.WATCH.odpalOAuth();
 }
 
-async function disconnectIntervals() {
+/* 627a (warunki API intervals.icu 5.4 i 16.2): odłączenie robi serwer (EF intervals-odlacz): odwołuje token u intervals, kasuje
+   poświadczenia, zeruje pola intervals_* i status. Do 627a przeglądarka kasowała tylko wiersz poświadczeń (bez sprawdzenia błędu),
+   a token zostawał ważny u intervals. Okno pyta o dane: domyślnie usuń wellness i kopię szczegółów (decyzja 17.12). */
+function disconnectIntervals() {
   if (!_myId) return;
-  if (!await potwierdz('Odłączyć intervals.icu? Zaimportowane treningi pozostaną.', { tak: 'Odłącz', niebezpieczne: true })) return;
-  await sb.from('intervals_credentials').delete().eq('athlete_id', _myId);
-  const { error } = await sb.from('athletes').update({
-    intervals_athlete_id: null,
-    intervals_connected_at: null,
-  }).eq('id', _myId);
-  if (error) { showToast('Błąd: ' + error.message); return; }
-  await checkIntervalsStatus();   // re-render slotu + toggle form/sync (WATCH SSOT) — wariant A
-  showToast('intervals.icu odłączone');
+  document.getElementById('icuodl-dane').checked = true;
+  document.getElementById('icuodl-err').style.display = 'none';
+  document.getElementById('icuodl-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function zamknijOdlaczenieIntervals() {
+  document.getElementById('icuodl-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+async function potwierdzOdlaczenieIntervals() {
+  const btn = document.getElementById('icuodl-go'), err = document.getElementById('icuodl-err');
+  const usunDane = document.getElementById('icuodl-dane').checked;
+  btn.disabled = true; btn.textContent = 'Odłączam…'; err.style.display = 'none';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Musisz być zalogowany');
+    const res = await fetch(window.SB_FN_URL + '/intervals-odlacz', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usun_dane: usunDane })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) throw new Error('Nie udało się odłączyć. Spróbuj ponownie.');
+    zamknijOdlaczenieIntervals();
+    await checkIntervalsStatus();   // re-render slotu + toggle form/sync (WATCH SSOT) — wariant A
+    if (d.powod === 'klucz_api') showToast('intervals.icu odłączone. Klucz API możesz usunąć w ustawieniach intervals.icu.');
+    else if (d.odwolany || d.powod === 'brak_tokena') showToast('intervals.icu odłączone');
+    else showToast('Odłączone w BiegaMy. Usuń jeszcze BiegaMy z połączonych aplikacji w ustawieniach intervals.icu.');
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'Odłącz';
+}
+
+/* 627a: prośba o OAuth dla połączonych starym kluczem API. Źródło: własny wiersz intervals_status (szczegoly.klucz_api, pisze EF
+   intervals-status). Wiersz sprzed 627a nie ma tego pola: wtedy jedno sprawdzenie przez EF. Błąd = bez prośby, profil działa dalej. */
+async function pokazProsbeOAuth(polaczony) {
+  const box = document.getElementById('icu-klucz-prosba');
+  if (!box) return;
+  box.style.display = 'none';
+  if (!polaczony) return;
+  try {
+    const { data: st } = await sb.from('intervals_status').select('szczegoly').eq('athlete_id', _myId).maybeSingle();
+    let klucz = st && st.szczegoly ? st.szczegoly.klucz_api : undefined;
+    if (klucz === undefined) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const r = await fetch(window.SB_FN_URL + '/intervals-status', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ athlete_id: _myId })
+      });
+      const d = await r.json().catch(() => ({}));
+      klucz = !!(d && d.status && d.status.szczegoly && d.status.szczegoly.klucz_api);
+    }
+    if (klucz === true) box.style.display = 'block';
+  } catch (e) {}
 }
 
 async function syncIntervals() {
@@ -2734,12 +2773,13 @@ async function checkIntervalsStatus() {
   // WATCH 'status' — SSOT render (await, inaczej innerHTML = [object Promise])
   const slot = document.getElementById('icu-status-slot');
   if (slot) slot.innerHTML = await window.WATCH.render('status', { athleteId: _myId });
-  // paste-key form + sync-btn: widoczność wg stanu połączenia (to samo źródło co render)
+  // sync-btn: widoczność wg stanu połączenia (to samo źródło co render); 627a: formularz klucza API usunięty, kontener zostaje
   const { polaczony } = await window.WATCH.czyPolaczony(_myId);
   const form = document.getElementById('icu-connect-form');
   const syncBtn = document.getElementById('icu-sync-btn');
   if (form) form.style.display = polaczony ? 'none' : 'block';
   if (syncBtn) syncBtn.style.display = polaczony ? 'block' : 'none';
+  await pokazProsbeOAuth(polaczony);
 }
 
 // ── USUŃ KONTO ──────────────────────────────────────────────────

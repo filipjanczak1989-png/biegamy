@@ -5,29 +5,9 @@ const ANON   = 'sb_publishable_PeK_bJBiBt20Dxm0g5myWg_R1hc3qlY';   // publiczny 
 const SVCKEY = Deno.env.get('SB_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;   // rotacja: nowy sb_secret ma priorytet, legacy fallback do czasu dezaktywacji
 const CORS = { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, content-type', 'Content-Type':'application/json' };
 const J = (s:number,b:unknown)=>new Response(JSON.stringify(b),{status:s,headers:CORS});
-// E2 (#15): 401 z intervals = token martwy (403 = brak scope zapisu, NIE flaguj). Flaga TYLKO przy
-// pierwszym wykryciu (NULL→now) + dwutorowa notyfikacja. Best-effort: blad tu NIE psuje odpowiedzi EF.
-async function markIntervalsDead(svc: any, athleteId: string) {
-  try {
-    const { data: hit } = await svc.from('athletes')
-      .update({ intervals_token_dead_at: new Date().toISOString() })
-      .eq('id', athleteId).is('intervals_token_dead_at', null)
-      .select('full_name, coach_id');
-    if (!hit || !hit.length) return;
-    await svc.from('notifications').insert({
-      athlete_id: athleteId, from_athlete_id: null, type: 'intervals_dead', read: false,
-      message: 'Połączenie z zegarkiem (intervals.icu) wygasło — połącz ponownie w profilu.',
-    });
-    const coachUid = hit[0].coach_id;
-    if (coachUid) {
-      const { data: c } = await svc.from('athletes').select('id').eq('user_id', coachUid).maybeSingle();
-      if (c?.id) await svc.from('notifications').insert({
-        athlete_id: c.id, from_athlete_id: athleteId, type: 'intervals_dead', read: false,
-        message: (hit[0].full_name || 'Zawodnik') + ' — zegarek (intervals.icu) rozłączony, token wygasł.',
-      });
-    }
-  } catch (_) { /* best-effort */ }
-}
+// E2 (#15): 401 z intervals = token martwy (403 = brak scope zapisu, NIE flaguj). 627a: flaga, powiadomienia i skasowanie tokena
+// w _shared/intervals-zapytanie.mjs (oznaczMartwyToken); 429 = przerwa bez kolejnych prób.
+import { ICU_API, naglowekIntervals, zapytajIntervals, oznaczMartwyToken, bladPrzerwy } from '../_shared/intervals-zapytanie.mjs';
 
 // ─── KONWERTER — verbatim z icu-workout-SEALED.mjs (zapieczętowany po E1, Fenix 6/6; bez 'export') ───
 // UWAGA: w składni intervals 'm' = MINUTY. Dystans = km / mtr (NIGDY '400m').
@@ -151,28 +131,23 @@ async function handle(req, user, svc){
 
   const { data: cred } = await svc.from('intervals_credentials')
     .select('api_key, access_token').eq('athlete_id', tr.athlete_id).maybeSingle();
-  if (!cred) return J(200, { ok:false, error:'not_connected' });
-  const useOAuth = !!cred.access_token;
-  const authH = useOAuth ? ('Bearer ' + cred.access_token)
-                         : ('Basic ' + btoa('API_KEY:' + cred.api_key));
+  const authH = naglowekIntervals(cred);
+  if (!authH) return J(200, { ok:false, error:'not_connected' });
 
   // ── DELETE: skasuj event z kalendarza intervals (2 kroki — intervals nie kasuje po external_id) ──
   if (action === 'delete'){
     // 1) GET events po dacie treningu → znajdź nasz po external_id
-    const g = await fetch('https://intervals.icu/api/v1/athlete/0/events'
-      + '?oldest=' + tr.date + '&newest=' + tr.date, {
-      headers:{ 'Authorization':authH }
-    });
-    if (g.status === 401) { await markIntervalsDead(svc, tr.athlete_id); return J(200, { ok:false, error:'icu_401' }); }
+    const g = await zapytajIntervals(ICU_API + '/athlete/0/events' + '?oldest=' + tr.date + '&newest=' + tr.date, { auth: authH });
+    if (g.status === 429) return J(200, bladPrzerwy(g.czekajS));
+    if (g.status === 401) { await oznaczMartwyToken(svc, tr.athlete_id); return J(200, { ok:false, error:'icu_401' }); }
     if (!g.ok) return J(200, { ok:false, error:'icu_' + g.status });
-    const evs = await g.json().catch(()=> []);
+    const evs = await g.odpowiedz.json().catch(()=> []);
     const hit = Array.isArray(evs) ? evs.find(e => String(e.external_id) === String(tr.id)) : null;
     if (!hit || !hit.id) return J(200, { ok:true, noop:true });   // nigdy nie wysłany / już usunięty
     // 2) DELETE po numerycznym id
-    const del = await fetch('https://intervals.icu/api/v1/athlete/0/events/' + hit.id, {
-      method:'DELETE', headers:{ 'Authorization':authH }
-    });
-    if (del.status === 401) await markIntervalsDead(svc, tr.athlete_id);
+    const del = await zapytajIntervals(ICU_API + '/athlete/0/events/' + hit.id, { method: 'DELETE', auth: authH });
+    if (del.status === 429) return J(200, bladPrzerwy(del.czekajS));
+    if (del.status === 401) await oznaczMartwyToken(svc, tr.athlete_id);
     if (del.status === 401 || del.status === 403) return J(200, { ok:false, error:'icu_denied' });
     if (!del.ok) return J(200, { ok:false, error:'icu_' + del.status });
     return J(200, { ok:true, deleted:true });
@@ -192,14 +167,15 @@ async function handle(req, user, svc){
     name, external_id: tr.id, moving_time: w.moving_time, description: _fullDesc
   };
 
-  const r = await fetch('https://intervals.icu/api/v1/athlete/0/events/bulk?upsert=true', {
-    method:'POST', headers:{ 'Authorization':authH, 'Content-Type':'application/json' },
+  const r = await zapytajIntervals(ICU_API + '/athlete/0/events/bulk?upsert=true', {
+    method:'POST', auth: authH, naglowki: { 'Content-Type':'application/json' },
     body: JSON.stringify([ev])
   });
-  if (r.status === 401) await markIntervalsDead(svc, tr.athlete_id);
+  if (r.status === 429) return J(200, bladPrzerwy(r.czekajS));
+  if (r.status === 401) await oznaczMartwyToken(svc, tr.athlete_id);
   if (r.status === 401 || r.status === 403) return J(200, { ok:false, error:'icu_denied' });
   if (!r.ok){
-    const detail = await r.text().catch(()=> '');
+    const detail = r.odpowiedz ? await r.odpowiedz.text().catch(()=> '') : '';
     return J(200, { ok:false, error:'icu_' + r.status, detail: detail.slice(0,200) });
   }
   return J(200, { ok:true, date: tr.date, name, warnings: w.warnings });

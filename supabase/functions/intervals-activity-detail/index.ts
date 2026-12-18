@@ -8,29 +8,8 @@ const CORS = { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers'
 const J = (s:number,b:unknown)=>new Response(JSON.stringify(b),{status:s,headers:CORS});
 /* blizna-465: odpowiedź ze śladem do mapy: żaden pośrednik ani przeglądarka nie może jej zachować */
 const JBezZapisu = (s:number,b:unknown)=>new Response(JSON.stringify(b),{status:s,headers:{ ...CORS, 'Cache-Control':'no-store' }});
-// E2 (#15): 401 z intervals = token martwy. Flaga TYLKO przy pierwszym wykryciu (NULL→now) +
-// dwutorowa notyfikacja (zawodnik + trener). Best-effort: blad tu NIE psuje odpowiedzi EF.
-async function markIntervalsDead(svc: any, athleteId: string) {
-  try {
-    const { data: hit } = await svc.from('athletes')
-      .update({ intervals_token_dead_at: new Date().toISOString() })
-      .eq('id', athleteId).is('intervals_token_dead_at', null)
-      .select('full_name, coach_id');
-    if (!hit || !hit.length) return;
-    await svc.from('notifications').insert({
-      athlete_id: athleteId, from_athlete_id: null, type: 'intervals_dead', read: false,
-      message: 'Połączenie z zegarkiem (intervals.icu) wygasło — połącz ponownie w profilu.',
-    });
-    const coachUid = hit[0].coach_id;
-    if (coachUid) {
-      const { data: c } = await svc.from('athletes').select('id').eq('user_id', coachUid).maybeSingle();
-      if (c?.id) await svc.from('notifications').insert({
-        athlete_id: c.id, from_athlete_id: athleteId, type: 'intervals_dead', read: false,
-        message: (hit[0].full_name || 'Zawodnik') + ' — zegarek (intervals.icu) rozłączony, token wygasł.',
-      });
-    }
-  } catch (_) { /* best-effort */ }
-}
+// E2 (#15): 401 z intervals = token martwy; 627a: flaga, powiadomienia i skasowanie tokena w _shared/intervals-zapytanie.mjs, 429 = przerwa.
+import { ICU_API, naglowekIntervals, zapytajIntervals, oznaczMartwyToken, bladPrzerwy } from '../_shared/intervals-zapytanie.mjs';
 const TARGET = 200;
 const PAYLOAD_V = 3;
 const Z7 = ['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'];
@@ -91,12 +70,13 @@ Deno.serve(async (req)=>{
     if (body.mapa === true) {
       if (!swoj) return JBezZapisu(403,{ok:false,error:'forbidden'});
       const { data: credM }=await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id',athlete_id).maybeSingle();
-      if(!credM) return JBezZapisu(200,{ok:false,error:'not_connected'});
-      const authM = credM.access_token ? ('Bearer '+credM.access_token) : ('Basic '+btoa('API_KEY:'+credM.api_key));
-      const mr = await fetch(`https://intervals.icu/api/v1/activity/${activity_id}/streams?types=latlng`,{headers:{Authorization:authM}});
-      if(mr.status===401) await markIntervalsDead(svc, athlete_id);
+      const authM = naglowekIntervals(credM);
+      if(!authM) return JBezZapisu(200,{ok:false,error:'not_connected'});
+      const mr = await zapytajIntervals(`${ICU_API}/activity/${activity_id}/streams?types=latlng`,{auth:authM,limitMs:15000});
+      if(mr.status===429) return JBezZapisu(200,bladPrzerwy(mr.czekajS));
+      if(mr.status===401) await oznaczMartwyToken(svc, athlete_id);
       if(!mr.ok) return JBezZapisu(200,{ok:false,error:'intervals_streams_'+mr.status});
-      const ms = await mr.json().catch(()=>null);
+      const ms = await mr.odpowiedz.json().catch(()=>null);
       const slad = sladMapy((Array.isArray(ms)?ms:[]).find((x:any)=>x && x.type==='latlng'));
       return JBezZapisu(200, slad ? {ok:true, slad} : {ok:false,error:'bez_sladu'});
     }
@@ -111,17 +91,18 @@ Deno.serve(async (req)=>{
     }
 
     const { data: cred }=await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id',athlete_id).maybeSingle();
-    if(!cred) return J(200,{ok:false,error:'not_connected'});
-    const authH = cred.access_token ? ('Bearer '+cred.access_token) : ('Basic '+btoa('API_KEY:'+cred.api_key));   // OAuth wygrywa
+    const authH = naglowekIntervals(cred);   // OAuth wygrywa
+    if(!authH) return J(200,{ok:false,error:'not_connected'});
 
     const [sr,ar]=await Promise.all([
-      fetch(`https://intervals.icu/api/v1/activity/${activity_id}/streams?types=time,distance,heartrate,velocity_smooth,altitude,cadence,temp,respiration`,{headers:{Authorization:authH}}),
-      fetch(`https://intervals.icu/api/v1/activity/${activity_id}`,{headers:{Authorization:authH}}),
+      zapytajIntervals(`${ICU_API}/activity/${activity_id}/streams?types=time,distance,heartrate,velocity_smooth,altitude,cadence,temp,respiration`,{auth:authH,limitMs:15000}),
+      zapytajIntervals(`${ICU_API}/activity/${activity_id}`,{auth:authH,limitMs:15000}),
     ]);
-    if(sr.status===401 || ar.status===401) await markIntervalsDead(svc, athlete_id);
+    if(sr.status===429 || ar.status===429) return J(200,bladPrzerwy(sr.czekajS || ar.czekajS));
+    if(sr.status===401 || ar.status===401) await oznaczMartwyToken(svc, athlete_id);
     if(!sr.ok) return J(200,{ok:false,error:'intervals_streams_'+sr.status});
     if(!ar.ok) return J(200,{ok:false,error:'intervals_activity_'+ar.status});
-    const streams=await sr.json(), act=await ar.json();
+    const streams=await sr.odpowiedz.json(), act=await ar.odpowiedz.json();
 
     const byType:Record<string,any[]>={};
     for(const s of (Array.isArray(streams)?streams:[])) byType[s.type]=s.data||[];

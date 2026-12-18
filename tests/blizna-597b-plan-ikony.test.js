@@ -56,8 +56,8 @@ test('(5) miejsca z textContent zamienione na innerHTML ze stałym znacznikiem i
 test('(6) tętno: ikona serca poza escapeHtml, wartość nadal przez escapeHtml', () => {
   assert.match(K, /displayHr\?'· '\+'<span class="ik ik-serce-pelne" aria-hidden="true"><\/span>'\+' '\+escapeHtml\(displayHr\)/);
   assert.match(K, /hr\?'· '\+'<span class="ik ik-serce-pelne" aria-hidden="true"><\/span>'\+' '\+escapeHtml\(hr\)/);
-  assert.match(K, /\/km\$\{hr\}<\/span>/);
-  assert.match(K, /const hr = a\.average_heartrate \? ' · ' \+ '<span class="ik ik-serce-pelne" aria-hidden="true"><\/span>' \+ ' ' \+ Math\.round\(a\.average_heartrate\) : '';/);
+  /* 627a: blok aktywności Stravy w kalendarzu usunięty (martwy kod; zasady Stravy), razem z jego tętnem */
+  assert.doesNotMatch(K, /a\.average_heartrate/);
 });
 
 test('(8) grupy przepisów: jajecznice tylko w Śniadaniach (nie w Obiadach przez kurczaka, indyka, wołowinę), tag „obiad” przywraca Obiady', () => {

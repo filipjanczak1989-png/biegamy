@@ -86,5 +86,6 @@ test('(6) sync i webhook wołają tę samą regułę z czasem; webhook bierze do
   assert.match(b, /\.update\(wzb\)\.eq\('id', d\.cel\)\.eq\('athlete_id', ath\.id\)\.select\('id'\)/);
   assert.match(b, /if \(!eW && zm && zm\.length === 1\) \{ wzbogacone\+\+; continue; \}/);
   assert.match(b, /if \(eW && eW\.code === '23505'\) \{ dup\+\+; continue; \}/);
-  assert.match(w, /return J\(200, \{ ok: true, imported, dup, skipped, unmatched, domkniete, wzbogacone \}\);/);
+  /* 627a: odpowiedź liczy też zdarzenia bez żywego połączenia (rozlaczone) i pominięte zaślepki Stravy */
+  assert.match(w, /return J\(200, \{ ok: true, imported, dup, skipped, unmatched, domkniete, wzbogacone, rozlaczone, strava \}\);/);
 });

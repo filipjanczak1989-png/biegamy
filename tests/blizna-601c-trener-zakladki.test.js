@@ -26,12 +26,13 @@ test('601c (2) .ptab nie ucina tekstu: bez overflow:hidden i text-overflow, nowr
   assert.match(r, /font-size:9\.5px/, 'rozmiar pisma bez zmian');
 });
 
-test('601c (3) zakładki i ich wywołania bez zmian: 13 przycisków w tej samej kolejności', () => {
+test('601c (3) zakładki i ich wywołania bez zmian: 12 przycisków w tej samej kolejności', () => {
   const blok = /<div class="panel-tabs">([\s\S]*?)<\/div>/.exec(T);
   assert.ok(blok);
   const wyw = [...blok[1].matchAll(/<button class="ptab[^"]*" onclick="([^"]*)"/g)].map((m) => m[1].replace(/,this\)|,document[^)]*\)\)?/g, ')'));
-  assert.equal(wyw.length, 13);
-  assert.deepEqual(wyw.map((w) => (/ptab\('(\w+)'/.exec(w) || [0, 'plan'])[1]), ['ov', 'plan', 'lg', 'ms', 'cl', 'pb', 'st', 'fo', 'di', 'no', 'ai', 'tp', 'str']);
+  /* 627a: martwy kod Stravy usunięty (zasady Stravy: bez AI, bez trenera) */
+  assert.equal(wyw.length, 12);
+  assert.deepEqual(wyw.map((w) => (/ptab\('(\w+)'/.exec(w) || [0, 'plan'])[1]), ['ov', 'plan', 'lg', 'ms', 'cl', 'pb', 'st', 'fo', 'di', 'no', 'ai', 'tp']);
 });
 
 test('601c (4) .ptab.on i obrys aktywnej zakładki bez zmian', () => {
