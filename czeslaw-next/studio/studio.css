@@ -1,0 +1,31 @@
+main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem }
+.sceny { position: relative; min-width: 0 }
+#scena { width: min(96%, 65vh) }
+#obraz { width: 100%; aspect-ratio: 4/3; transform: scaleX(-1); border-radius: 1.2rem; background: #191923 }
+#obraz:not([hidden]) + #scena { width: 22%; position: absolute; bottom: -6%; right: -3%; border: 2px solid #ffc092; border-radius: .7rem }
+#obraz:not([hidden]) + #scena #podpis { display: none }
+#akcje { display: flex; flex-wrap: wrap; gap: .65rem }
+button { min-height: 3.2rem; font-weight: 650; padding-inline: 1.1rem }
+button:hover { border-color: #ff955d }
+#akcje button:first-child, [data-akcja="kamera"], [data-akcja="przysiad"], [data-akcja="dodaj"], [data-akcja="wznow"] { background: #ff8248; color: #08080b }
+[data-akcja="stop"], [data-akcja="bol"] { color: #ffb79b; border-color: #ee7958 }
+#rezultat:not([hidden]) { display: flex; gap: 1.2rem; align-items: center; margin-bottom: 1rem }
+#licznik { color: #ff925a; font-size: clamp(5rem,10vw,10rem); line-height: .96; font-variant-numeric: tabular-nums }
+#jednostka { font-size: 1.2rem; max-width: 12rem }
+#rada { font-size: clamp(1.35rem,2.4vw,2.6rem); font-weight: 650 }
+#komunikat { font-size: 1.05rem; color: #ffb288 }
+#napis { min-height: 1.4em; font-size: 1.2rem; color: #fff }
+#zgoda, aside { background: #181823; padding: 1.1rem; border-radius: 1rem; line-height: 1.55; margin: 1rem 0 }
+aside { font-size: .85rem }
+aside h2 { margin: 0; font-size: 1rem }
+dl { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-bottom: 0 }
+dl div { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px solid #383843 }
+dt { color: #bfbfcd }
+dd { margin: 0; font-variant-numeric: tabular-nums }
+@media (max-width: 930px) {
+  main { padding: .8rem }
+  .panel { padding: .8rem 0 }
+  #scena { width: min(100%, 34vh) }
+  #obraz:not([hidden]) + #scena { right: 0 }
+  dl { grid-template-columns: 1fr }
+}
