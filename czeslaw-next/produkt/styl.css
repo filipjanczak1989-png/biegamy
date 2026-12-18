@@ -68,3 +68,9 @@ header{position:sticky;top:0;z-index:5;background:#090a0f}
  .karta svg{max-height:23vh}
 }
 @media(max-width:940px){#trener{position:static}}
+
+@media(max-width:540px){#trener{display:grid;grid-template-columns:6rem 1fr}#scena{grid-row:span 2;width:6rem}#dymek{padding:.75rem .7rem;min-height:0}#cisza{margin:0 auto .6rem .7rem}}
+html.obs,body.obs{background:transparent}
+.obs header,.obs footer,.obs nav,.obs #diag,.obs #cisza{display:none}
+.obs main{align-items:end}
+.obs #miejsce{background:#12131bf2;padding:1.4rem;border-radius:1rem}

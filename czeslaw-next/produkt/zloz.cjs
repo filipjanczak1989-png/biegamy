@@ -15,9 +15,11 @@ async function buduj() {
   await import('../../js/cwiczenia-nazwy.mjs');
   const {cwiczenia,programy,sklad,strony,obwod}=globalThis.BM_CWICZENIA_NAZWY;
   const dane=JSON.stringify({cwiczenia,programy,sklad,strony,obwod});
+  await import('../../js/odznaki-akcji.mjs');
+  const progi=globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(x=>x.km>0).map(({km,name})=>({km,name}));
   const wynik=await esbuild.build({
     entryPoints:[path.join(__dirname,'start.mjs')],platform:'browser',format:'iife',
-    bundle:true,write:false,charset:'utf8',minify:true,legalComments:'none',
+    define:{BM_PROGI_ODZNAK:JSON.stringify(progi)},bundle:true,write:false,charset:'utf8',minify:true,legalComments:'none',
     plugins:[{name:'lokalna-proba',setup(b){
       b.onLoad({filter:/cwiczenia-nazwy\.mjs$/},()=>({contents:'globalThis.BM_CWICZENIA_NAZWY='+dane}));
       // Wstrzyknięcie lokalnego obserwatora Body zamiast adaptera wyłącznie przysiadów.

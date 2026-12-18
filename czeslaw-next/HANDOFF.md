@@ -7,3 +7,5 @@ Próba Vision z katalogu repozytorium poleceniem `node czeslaw-next/profil/serwe
 Uruchom plik czeslaw-next.html offline lub polecenie node czeslaw-next/produkt/serwer.cjs. Wariant z wagami wymaga parametru --kamera, sieci, curl oraz wolnego portu 8080. Sprawdź najpierw tryb bez sprzętu. Odtworzenie buildu z katalogu repo przez npm exec --yes --package=esbuild@0.25.12 -- node czeslaw-next/produkt/zloz.cjs.
 
 Kotlin wymaga kompilacji z JDK 17 i SDK 35. Bez potwierdzenia działania usługi przy wyłączonym ekranie lub przerwaniach. Sprawdź android/README.md przed dopuszczeniem testów na telefonie.
+
+E2E offline wymaga BM_CHROMIUM ze ścieżką do lokalnego Chromium. Po upewnieniu się, że nie trwa łańcuch i jest wolna pamięć, uruchom node czeslaw-next/produkt/przegladarka.cjs. Skrypt tworzy osobny profil i usuwa tylko własny katalog tymczasowy.

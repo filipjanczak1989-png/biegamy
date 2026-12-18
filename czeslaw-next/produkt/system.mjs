@@ -112,7 +112,7 @@ export function podglad(wideo,seria,awaria,pokaz,lekki) {
         probka(osoby,t,ms) {
           if (zamkniety) return;
           const s=seria.krok('obraz',osoby,ms);
-          wyslij({typ:s.widok || !osoby.length?'utrata':'sylwetka'});
+          wyslij({typ:s.stanPomiaru==='brak' || !osoby.length?'utrata':'sylwetka',faza:s.stanPomiaru});
         },
         pauza(){},
         stop(){zamkniety=true;},

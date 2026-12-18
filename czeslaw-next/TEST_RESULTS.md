@@ -53,3 +53,7 @@ Wizualnie przejrzano 10 ekranów przy 1366 × 768 oraz start 1920 × 1080 i 390 
 ## Android
 
 4/4 testy mostka i wywołanie wygenerowanego zasobu w Node, dla 1500 ms uzyskano 1500 ms. Jedna pierwotna mutacja równoważna, bo Run już zeruje tempo po utracie GPS. Usunięto zduplikowaną kontrolę i rozszerzono test. 6/6 końcowych mutacji wykrytych.
+
+## Integracja i ekosystem
+
+489/489 w zestawie Czesława i zgód. W tym 3/3 testy klubu. Test produkt/przegladarka.cjs zakończony kodem 0, obejmuje trzy szerokości, pauzę, pełną serię ręczną, wydech, Coach, 48 h, Run i powtórkę. Po symulowanym ukryciu karty OBS zachował ekran publiczny, a oddech wrócił do recepcji. Osobna próba kamery testowej z rzeczywistym modelem WASM po Stop pokazała zero zadań, bez komunikatu gratulacji i po 15 s recepcję. Wyniki wirtualnego obrazu nie potwierdzają skuteczności na ludziach.

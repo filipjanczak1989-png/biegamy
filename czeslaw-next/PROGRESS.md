@@ -16,3 +16,5 @@ Robot. Symulacja XYZ z rzutowaniem na canvas. Trajektoria powrotu unosi chwytak 
 Produkt. Wejście czeslaw-next.html zbudowane lokalnie i sprawdzone w Chromium. Moduły pod produkt. Zrzuty głównych trybów w produkt/widoki. Tryb z kamerą wymaga serwera z wagami. Bezpośrednie otwarcie z pliku nie używa kamery. Następny etap Android, potem audyt.
 
 Android. Projekt aplikacji w android, bez APK. Wygenerowano i sprawdzono sam skrypt silnika w Node. Brak kompilacji i testów telefonu.
+
+Produkt i ekosystem. Dodano powtórkę ostatnich 300 próbek, podgląd odznak katalogu akcji, ekran oczekiwania OBS i test Chromium do powtórzenia. Stop nie gratuluje przerwanej serii i nie utrzymuje osobnego timera powrotu. Stan rozpoznania pochodzi z pomiaru, nie z treści wskazówki.

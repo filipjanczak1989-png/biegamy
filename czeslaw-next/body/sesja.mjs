@@ -56,12 +56,14 @@ export function sesja(opcje, zegar) {
   const grupa = opcje.grupa === true;
   const raport = [];
   let poprzedniObraz=-Infinity;
+  let stanPomiaru='brak';
   let i=0, wartosc=0, faza='pokaz', pauza=false, pomiar;
   let ostatni=zegar(), uplynelo=0, czasPozy=0, widok='';
   function przejdz(nowa) {
     faza=nowa;
     uplynelo=0;
     widok='';
+    stanPomiaru='brak';
     if (faza==='praca') {
       wartosc=czasPozy=0;
       poprzedniObraz=-Infinity;
@@ -101,6 +103,7 @@ export function sesja(opcje, zegar) {
         poprzedniObraz=teraz;
         const punkty=dobra ? osoba.keypoints.map(p=>p?.score<=1?p:null) : [];
         const w=pomiar.krok(punkty,teraz);
+        stanPomiaru=dobra && w.obecny ? w.stan : 'brak';
         widok=osoby?.length>1 ? 'W kadrze może zostać jedna osoba.' :
           !dobra ? 'Nie widzę cię pewnie. Wstrzymuję liczenie.' : w.wskazowka;
         if (dobra && w.obecny && (!e.strona || w.strona===e.strona)) {
@@ -120,7 +123,7 @@ export function sesja(opcje, zegar) {
     return stan();
   }
   function stan() {
-    return { faza, pauza, widok, etap:etapy[i], kolejny:etapy[i+1], wartosc,
+    return { faza, pauza, widok, stanPomiaru, etap:etapy[i], kolejny:etapy[i+1], wartosc,
       pozostalo:Math.max(0,Math.ceil((faza==='przerwa'?etapy[i-1].przerwa:5)-uplynelo/1000)),
       wykonane:raport.filter(x=>x.wynik>=x.cel).length, razem:etapy.length };
   }

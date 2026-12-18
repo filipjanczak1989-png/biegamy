@@ -1,3 +1,4 @@
+import { publiczne,wyzwanie,powtorka } from './klub.mjs';
 import { dodatkowy } from './ruch.mjs';
 import { asystent,wiedza } from '../brain/kontekst.mjs';
 import { funkcje,polskie,kanal,podglad } from './system.mjs';
@@ -16,6 +17,7 @@ import { strefy } from '../run/zawody.mjs';
 const $=id=>document.getElementById(id);
 const pulpit=$('miejsce');
 const funkcja=funkcje(window);
+const obs=new URL(location.href).searchParams.get('obs')==='1';
 const domyslne=()=>({glos:0,tempo:1,glosnosc:.8,ton:1,mowa:false,lekki:true,sygnal:false,wibracja:false});
 const opcje=domyslne();
 const teraz=()=>performance.now();
@@ -24,21 +26,20 @@ const poza=(id,n=1)=>BM_NEXT_ALIVE.ustaw(scena,id,n);
 const napis=t=>$('dymek').textContent=t;
 let mowa=kanal(window,opcje,napis,poza);
 let mozg,glowny,stan='Start',tryb,pauza,dodaj,koniec;
+let powrotO=null;
 let bledy=0,diagKamery=null,poprzedni=0;
 const zasoby=new Set();
 function cykl(fn,ms=100) {
   const id=setInterval(fn,ms);
   zasoby.add(()=>clearInterval(id));
 }
-function opoznij(fn,ms) {
-  const id=setTimeout(fn,ms);
-  zasoby.add(()=>clearTimeout(id));
-}
+
 function sprzataj() {
   for (const f of zasoby) {
     try { f(); } catch { bledy++; }
   }
   zasoby.clear();
+  powrotO=null;
   pauza=dodaj=koniec=null;
   diagKamery=null;
   mozg?.zakoncz();
@@ -108,19 +109,27 @@ function pokaz(id) {
 }
 function recepcja() {
   sprzataj();
+  document.body.classList.remove('obs');
   Object.assign(opcje,domyslne());
   mowa=kanal(window,opcje,napis,poza);
   scena.classList.add('oszczedny');
   pokaz('Start');
+  if(obs) transmisja();
 }
-function podsumuj(t,wynik) {
+function podsumuj(t,wynik,sukces=true) {
   sprzataj();
   ekran(t,'Podsumowanie');
   opis(wynik);
-  poza('brawo');
-  mowa.powiedz('meta');
+  tryb='podsumowanie';
+  if(sukces) {
+    poza('brawo');
+    mowa.powiedz('meta');
+  } else {
+    poza('gotowy');
+    napis('Sesja zakończona.');
+  }
   guzik(rzad(),'Wróć do recepcji',recepcja,'glowny');
-  opoznij(recepcja,15000);
+  powrotO=teraz()+15000;
 }
 function zatrzymaj() {
   if (koniec) koniec();
@@ -269,7 +278,7 @@ function prowadzenie(o) {
   koniec=()=>{
     const w=s.krok('stop');
     const wynik=s.raport().map(e=>nazwa(e.id)+' '+e.strona+' '+Math.floor(e.wynik)+'/'+e.cel+(e.czas?' s':'')).join(' · ');
-    podsumuj(w.wykonane+' z '+w.razem+' etapów',wynik || 'Seria przerwana.');
+    podsumuj(w.wykonane+' z '+w.razem+' etapów',wynik || 'Seria przerwana.',w.wykonane===w.razem);
   };
   guzik(akcje,'Coś boli',alarm);
   if (o.kamera) {
@@ -345,7 +354,7 @@ function oddechy() {
     };
     koniec=()=>{
       const w=s.stop();
-      podsumuj('Koniec sesji','Ukończone cykle '+w.ukonczone+' / '+w.cykle);
+      podsumuj('Koniec sesji','Ukończone cykle '+w.ukonczone+' / '+w.cykle,w.ukonczone===w.cykle);
     };
     render(s.start());
     cykl(()=>render(s.krok()),80);
@@ -506,9 +515,38 @@ function run() {
     guzik(z,'Okrążenie',()=>napis('Okrążenia · '+b.okrazenie().okrazenia.length));
     koniec=()=>{
       const w=b.stop(t*1000);
-      podsumuj('Bieg próbny',Math.round(w.m)+' m · '+format(w.ms/1000));
+      podsumuj('Bieg próbny',Math.round(w.m)+' m · '+format(w.ms/1000),w.m>0);
+      if (historia.length) guzik(rzad(),'Odtwórz ostatnie próbki',()=>replay(powtorka(historia,330)));
     };
   },'glowny');
+}
+function replay(r) {
+  sprzataj();
+  mozg=nowaSesja();
+  ekran('Powtórka biegu','Symulator · ostatnie '+r.ilosc+' próbek');
+  const [tempo,tetno,delta]=miary([['Tempo',''],['Tętno',''],['Od planu','']]);
+  let i=0;
+  let ostatni=-Infinity;
+  const suwak=pole(rzad(),'Próbka',0,0,r.ilosc-1);
+  suwak.type='range';
+  function rysuj(n) {
+    const k=r.klatka(n);
+    if(!k) return;
+    tempo.textContent=k.tempo?Math.round(k.tempo)+' s/km':'brak';
+    tetno.textContent=k.bpm??'brak';
+    delta.textContent=k.roznica===null?'brak':k.roznica+' s/km';
+    suwak.value=n;
+    if(k.klucz==='gps' && k.tempo===null) napis('W tej próbce nie ma tempa.');
+    else if(k.klucz==='cisza' && !mowa.zajety()) napis('Odtwarzam próbki biegu.');
+    else if(k.klucz!=='cisza' && teraz()-ostatni>=20000) {
+      mowa.powiedz(k.klucz);
+      ostatni=teraz();
+    }
+  }
+  suwak.oninput=()=>{i=+suwak.value;rysuj(i);};
+  rysuj(0);
+  cykl(()=>{if(i+1<r.ilosc)rysuj(++i);},180);
+  guzik(rzad(),'Wróć do recepcji',recepcja);
 }
 function robot() {
   ekran('Dwa ramiona','Robot   /   symulacja 3D');
@@ -605,9 +643,21 @@ function klub() {
   const b=rzad();
   guzik(b,'Odprawa',()=>mowa.powiedz('rano'));
   guzik(b,'Regeneracja',()=>pokaz('Oddech'));
+  const cel=wyzwanie(a.tydzien,BM_PROGI_ODZNAK);
+  opis('Podgląd progów katalogu akcji · '+cel.progi.join(', '));
+  if (cel.cel) guzik(b,'Gratulacje',()=>{mowa.powiedz('cel');poza('taniec');});
   tytul('Widok wydarzenia');
-  const dane=wydarzenie({});
+  const dane=publiczne(null);
   opis(dane?dane.km+' km':'Brak zatwierdzonych wyników publicznych. Licznik akcji pozostaje wyłączony.');
+}
+function transmisja() {
+  const d=publiczne(null);
+  document.body.classList.add('obs');
+  document.documentElement.classList.add('obs');
+  ekran('BiegaMy.tv','Tryb prezentacji · bez danych prywatnych');
+  opis(d?d.km+' km · '+d.procent+'%':'Oczekiwanie na zatwierdzony wynik wydarzenia');
+  poza('macha');
+  napis('Kibicujemy razem!');
 }
 const strony={Start:dom,Studio:studio,Oddech:oddechy,Run:run,Coach:coach,Race:race,
   Robot:robot,Głos:glos,Klub:klub,Ustawienia:ustawienia,Rozmowa:rozmowa};
@@ -643,10 +693,11 @@ window.onpagehide=recepcja;
 const diag=$('diag');
 diag.hidden=new URL(location.href).searchParams.get('diag')!=='1';
 setInterval(()=>{
-  if(!diag.hidden)diag.querySelector('pre').textContent=JSON.stringify({stan,tryb,bledy,zadania:zasoby.size,
+  if(powrotO!==null && teraz()>=powrotO) recepcja();
+  if(!diag.hidden && !obs)diag.querySelector('pre').textContent=JSON.stringify({stan,tryb,bledy,zadania:zasoby.size,
     mowa:mowa.statystyki(),kamera:diagKamery},null,2);
   if(!tryb && teraz()-poprzedni>120000 && stan!=='Start')recepcja();
-  if(stan==='Start' && teraz()-poprzedni>30000 && !mowa.zajety()) {
+  if(!obs && stan==='Start' && teraz()-poprzedni>30000 && !mowa.zajety()) {
     poza('gazeta');
     poprzedni=teraz();
   }
