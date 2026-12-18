@@ -4,3 +4,5 @@
 - Brak java, gradle, kotlinc, adb i sdkmanager w PATH oraz brak Android SDK i Studio w domyślnych lokalizacjach Windows. Brak APK.
 - Wolne i niestabilne wykonanie MultiPose. Brak pomiaru sprzętowego WebGL, długiego testu pamięci GPU i optycznego pomiaru płynności podglądu. Dostępność pobierania zależy od TF Hub oraz jsDelivr.
 - Brak zgody na prawdziwe dane, integrację dostawców, produkcję, zakup sprzętu i płatne operacje. Dla RC pozostają wyłączone.
+
+Robot. Kolizja dotyczy chwytaka i zajętych gniazd w próbkowanych punktach. Brak wymiarów, sił, mas, sterownika, danych cenowych oraz walidacji stref bezpieczeństwa. Bez podstaw do kosztorysu zakupowego.

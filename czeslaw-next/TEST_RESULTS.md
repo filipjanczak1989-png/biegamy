@@ -39,3 +39,7 @@ Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --tes
 ## Analizy
 
 5/5 testów, 6/6 mutacji. Testy izolacji publicznych pól, braku zgody, niezgodnego czasu i ograniczeń podobieństwa.
+
+## Robotyka
+
+3/3 testy. 5/6 mutacji, po wydłużeniu obserwacji po blokadzie ponownie uruchomiono pozostałą, uzyskując wykrycie 6/6.

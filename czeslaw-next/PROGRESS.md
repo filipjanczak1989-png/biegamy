@@ -10,3 +10,5 @@ Body i Breath. Logika zestawów, prowadzenie serii, rozdzielone źródła wynik�
 Brain. Sesyjny adapter Core z lokalną wiedzą, symulacją i wycofaniem zgody. Nie ma połączenia z dostawcą ani rzeczywistą historią.
 
 Coach. Widoki danych na ośmiu tygodniach syntetycznych. Adapter zgód 634 z pamięci. Osobna projekcja publicznego wyniku wydarzenia.
+
+Robot. Symulacja XYZ z rzutowaniem na canvas. Trajektoria powrotu unosi chwytak nad tacką, bo pierwotna powodowała symulowaną kolizję.
