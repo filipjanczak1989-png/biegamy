@@ -69,7 +69,7 @@ function kl(key, dodatki) {
 
 /* ── 1. jedna lista ── */
 test('(1) jedna lista: skład, opis, strony i obwód tylko w js/cwiczenia-nazwy.mjs, zawodnik.html czyta je z pliku', () => {
-  assert.deepStrictEqual(Object.keys(N), ['cwiczenia', 'programy', 'oddech', 'synonimy', 'sklad', 'poCo', 'strony', 'obwod', 'obrazy'], 'obrazy od blizna-622b (pilnuje tests/blizna-622b)');
+  assert.deepStrictEqual(Object.keys(N), ['cwiczenia', 'programy', 'oddech', 'synonimy', 'sklad', 'poCo', 'strony', 'obwod', 'obrazy', 'oddechFazy'], 'obrazy od blizna-622b (pilnuje tests/blizna-622b), fazy oddechu od blizna-637');
   assert.deepStrictEqual(Object.keys(N.sklad), Object.keys(N.programy), 'każdy program ma skład, w tej samej kolejności co nazwy');
   assert.deepStrictEqual(Object.keys(N.poCo), Object.keys(N.programy));
   for (const [id, sklad] of Object.entries(N.sklad)) {
@@ -328,7 +328,9 @@ test('(5) klawisze: T otwiera, spacja tylko pauzuje, cyfry wybierają, Enter zac
   assert.strictEqual(a.t.klawisz(kl('Tab').ev), false, 'Tab przesuwa fokus');
   assert.strictEqual(a.t.klawisz(kl('2').ev), true); assert.strictEqual(a.t.stan().plan.id, 'core');
   k = kl(' ');
-  assert.strictEqual(a.t.klawisz(k.ev), true); assert.strictEqual(k.zablokowany(), 1); assert.strictEqual(a.t.stan().faza, 'przed', 'spacja przed treningiem nie zaczyna (i nie włącza mikrofonu)');
+  assert.strictEqual(a.t.klawisz(k.ev), false); assert.strictEqual(k.zablokowany(), 0); assert.strictEqual(a.t.stan().faza, 'przed', 'spacja przed treningiem nie zaczyna; od blizny 637 należy do mikrofonu (polecenia głosem, „zaczynamy”)');
+  k = kl(' ', { repeat: true });
+  assert.strictEqual(a.t.klawisz(k.ev), true); assert.strictEqual(k.zablokowany(), 1); assert.strictEqual(a.t.stan().faza, 'przed', 'przytrzymana spacja nie włącza mikrofonu i nie zaczyna');
   k = kl('Enter', { target: { tagName: 'BUTTON' } });
   assert.strictEqual(a.t.klawisz(k.ev), true); assert.strictEqual(k.zablokowany(), 0); assert.strictEqual(a.t.stan().faza, 'przed', 'Enter na przycisku z fokusem robi klik przycisku, nie skrót');
   assert.strictEqual(a.t.klawisz(kl('Enter').ev), true); assert.strictEqual(a.t.stan().faza, 'trwa');
@@ -340,7 +342,8 @@ test('(5) klawisze: T otwiera, spacja tylko pauzuje, cyfry wybierają, Enter zac
   assert.strictEqual(a.t.klawisz(kl('ArrowLeft').ev), true); assert.strictEqual(a.t.stan().idx, 0);
   for (const x of ['Escape', 't', 'h', '5', 'Enter']) { assert.strictEqual(a.t.klawisz(kl(x).ev), true, x); assert.strictEqual(a.t.stan().faza, 'trwa', x + ' w trakcie nic nie kończy'); }
   a.t.zakoncz();
-  assert.strictEqual(a.t.klawisz(kl(' ').ev), true); assert.strictEqual(a.t.stan().faza, 'po', 'spacja po treningu nie zaczyna od nowa');
+  assert.strictEqual(a.t.klawisz(kl(' ', { repeat: true }).ev), true); assert.strictEqual(a.t.stan().faza, 'po', 'spacja przytrzymana jeszcze z treningu: po treningu nic (ani mikrofon, ani nowy trening)');
+  assert.strictEqual(a.t.klawisz(kl(' ').ev), false); assert.strictEqual(a.t.stan().faza, 'po', 'spacja po treningu nie zaczyna od nowa; od blizny 637 należy do mikrofonu');
   assert.strictEqual(a.t.klawisz(kl('t').ev), true); assert.strictEqual(a.t.stan().faza, 'wybor');
   assert.strictEqual(a.t.klawisz(kl('Escape').ev), true); assert.strictEqual(a.t.stan().faza, 'rozmowa');
   a.t.otworz(); a.t.wybierz('nogi'); a.t.klawisz(kl('Escape').ev);
@@ -422,7 +425,7 @@ test('(7) stanowisko: przycisk, wybór z dawką, przed, w trakcie, pauza, koniec
     ['BUTTON', 'button', 'nogi', '3Siła nóg4 ćwiczenia · około 8 min'], ['BUTTON', 'button', 'gora', '4Góra ciała4 ćwiczenia · około 8 min'],
     ['BUTTON', 'button', 'stabilizacja', '5Stabilizacja i równowaga4 ćwiczenia · około 8 min'], ['BUTTON', 'button', 'pelny', '6Pełny zestaw16 ćwiczeń · około 32 min']]);
   assert.deepStrictEqual(['cz-tr-praca', 'cz-tr-przerwa', 'cz-tr-rundy'].map((id) => el[id].textContent), ['40 s', '20 s', '2']);
-  assert.strictEqual(el['cz-tr-klawisze'].textContent, 'Klawisze: 1–6 wybór treningu. Esc: powrót do rozmowy.');
+  assert.strictEqual(el['cz-tr-klawisze'].textContent, 'Klawisze: 1–6 wybór treningu. Spacja: mów. Esc: powrót do rozmowy.', 'spacja: mikrofon od blizny 637');
   for (let i = 0; i < 3; i++) el['cz-tr-rundy-wiecej'].click();
   assert.deepStrictEqual([el['cz-tr-rundy'].textContent, el['cz-tr-rundy-wiecej'].disabled, el['cz-tr-rundy-mniej'].disabled], ['5', true, false]);
   for (let i = 0; i < 4; i++) el['cz-tr-praca-mniej'].click();
@@ -515,7 +518,7 @@ test('(8) funkcja głosu: zdania treningu są na liście gotowych (nagranie raz,
   assert.deepStrictEqual(G.listaGotowych(null, ['A', ' A ', 5, '']), ['A']);
   const kod = bezKomentarzy(INDEX);
   assert.match(kod, /import "\.\.\/\.\.\/\.\.\/js\/czeslaw-kwestie\.js";\nimport "\.\.\/\.\.\/\.\.\/js\/cwiczenia-nazwy\.mjs";\nimport "\.\.\/\.\.\/\.\.\/js\/czeslaw-trening\.mjs";/);
-  assert.match(kod, /const GOTOWE = listaGotowych\(\(globalThis as any\)\.BM_CZESLAW_KWESTIE, \(globalThis as any\)\.BM_CZESLAW_TRENING\.kwestie\(\(globalThis as any\)\.BM_CWICZENIA_NAZWY\)\);/);
+  assert.match(kod, /const GOTOWE = listaGotowych\(\(globalThis as any\)\.BM_CZESLAW_KWESTIE, \(globalThis as any\)\.BM_CZESLAW_TRENING\.kwestie\(\(globalThis as any\)\.BM_CWICZENIA_NAZWY\)\n/, 'od blizny 637 dochodzą zdania oddechu i poleceń (pilnuje tests/blizna-637)');
   const g = {}; vm.runInNewContext(czytaj('js', 'czeslaw-kwestie.js') + '\n' + NAZWY_PLIK + '\n' + TRENING_PLIK, { globalThis: g });
   assert.deepStrictEqual(klon(G.listaGotowych(g.BM_CZESLAW_KWESTIE, g.BM_CZESLAW_TRENING.kwestie(g.BM_CWICZENIA_NAZWY))), nowe, 'funkcja liczy tę samą listę co test (kolejność importów)');
 });
@@ -548,10 +551,11 @@ test('(10) arkusz na tokenach; tryb treningu chowa mikrofon, pisanie, wejścia i
   assert.ok(DEMO.includes('<script src="js/czeslaw-kwestie.js"></script>\n<link rel="stylesheet" href="css/czeslaw-trening.css">\n<script src="js/cwiczenia-nazwy.mjs"></script>\n<script src="js/czeslaw-trening.mjs"></script>\n<script src="js/czeslaw-strumien.mjs"></script>'));
   assert.ok(DEMO.includes('<button type="button" class="cz-trening-wejscie" id="cz-trening-wejscie" hidden>Trening</button>'), 'krótki napis: pod znaczkiem planu B przycisk kończy się na prawo od podtytułu także przy wysokiej kolumnie (pełny „Trening z Czesławem” go zasłaniał, Chromium A2c)');
   assert.ok(DEMO.includes('<span class="cz-zla-stan" id="cz-zla-stan" aria-live="polite"></span>\n    </div>\n    <section class="cz-trening" id="cz-trening"'), 'panel za paskiem zgłoszenia: pasek zostaje tuż za napisami (630), w treningu jest schowany');
-  assert.ok(DEMO.includes('      <p class="cz-tr-klawisze" id="cz-tr-klawisze"></p>\n    </section>\n    <button type="button" class="cz-mow" id="cz-mow"'), 'panel nad mikrofonem');
+  assert.ok(DEMO.includes('      <p class="cz-tr-klawisze" id="cz-tr-klawisze"></p>\n    </section>\n    <section class="cz-oddech" id="cz-oddech"'), 'panel nad mikrofonem; od blizny 637 między nimi panel oddechu (pilnuje tests/blizna-637)');
   assert.strictEqual(DEMO.split('<section class="cz-trening"').length, 2);
   const klawisze = DEMO.slice(DEMO.indexOf("document.addEventListener('keydown'"), DEMO.indexOf("document.addEventListener('keyup'"));
-  assert.ok(klawisze.includes("if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;\n      if (trening && trening.klawisz(ev)) return;\n      if (ev.code === 'Space')"), 'trening pyta o klawisz po polu tekstowym, przed mikrofonem');
+  assert.ok(klawisze.includes("if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;\n      if (!otwarty(oddech) && trening && trening.klawisz(ev)) return;\n      if (!otwarty(trening) && oddech && oddech.klawisz(ev)) return;\n      if (ev.code === 'Space')"),
+    'trening pyta o klawisz po polu tekstowym, przed mikrofonem; od blizny 637 obok oddech, klawisze idą do otwartego panelu');
   assert.ok(DEMO.includes('    scena.start();\n    rozgrzej();\n    /* blizna-622:'), 'trening wpięty za rozgrzewką: start sceny i rozgrzewka zostają obok siebie (625a)');
   assert.ok(DEMO.indexOf('var trening = ') < DEMO.indexOf("document.addEventListener('keydown'"));
 

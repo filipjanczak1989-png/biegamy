@@ -126,7 +126,7 @@
   function sekundy(x) { return (Math.round(x / 100) / 10).toFixed(1).replace(".", ",") + " s"; }
   var PAMIEC = { trafienie: "trafienie (stała część opisu z pamięci)", zapis: "zapis (pierwsze pytanie po przerwie)", brak: "brak" };
   function opisCzasow(napis) { return czytajCzasy(napis).map(function (e) { return (ETAPY[e[0]] || e[0]) + " " + e[1] + " ms"; }).join(", "); }
-  var DROGI = { mozg: "odpowiedź mózgu", wejscie: "gotowe wejście", zastepczy: "tekst zastępczy", pusty: "nic nie usłyszał" }, GLOSY = { zdalny: "głos zdalny", zapasowy: "głos zapasowy" };
+  var DROGI = { mozg: "odpowiedź mózgu", wejscie: "gotowe wejście", zastepczy: "tekst zastępczy", pusty: "nic nie usłyszał", zamiar: "polecenie stanowiska" }, GLOSY = { zdalny: "głos zdalny", zapasowy: "głos zapasowy" };
   /** Oś czasu ostatniej rozmowy (blizna 625): wszystkie czasy liczone od puszczenia przycisku. */
   function wierszeOsi(ost) {
     var os = ost && ost.os, w = [];
@@ -141,9 +141,11 @@
   }
   /** Wiersze do trybu ?diag=1: co ta przeglądarka umie. */
   /* Zgłoszenie „Zła odpowiedź” (blizna 630): skąd wzięła się ostatnia odpowiedź. "mozg" = model, "gotowe" = gotowe wejście (z dopasowania albo z przycisku),
-     "awaryjny" = tekst zastępczy (awaria, limit, brak sieci, niedosłyszane). "" = nie ma czego zgłaszać albo odpowiedź była tylko na ekran (dane osoby). */
+     "awaryjny" = tekst zastępczy (awaria, limit, brak sieci, niedosłyszane). "" = nie ma czego zgłaszać albo odpowiedź była tylko na ekran (dane osoby).
+     Polecenie stanowiska (blizna 637, wejście "zamiar:…") też "": to nie odpowiedź, a pytanie o analizę niesie imię osoby. */
   function zrodloOdpowiedzi(ost) {
     if (!ost || typeof ost !== "object" || ost.bezGlosu === true) return "";
+    if (typeof ost.wejscie === "string" && ost.wejscie.indexOf("zamiar:") === 0) return "";
     if (ost.mozg === true) return "mozg";
     return typeof ost.wejscie === "string" && ost.wejscie ? "gotowe" : "awaryjny";
   }
@@ -196,7 +198,7 @@
     return w;
   }
 
-  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst, koniec, opcje, znacznik), zatrzymajGlos(), rozgrzej(), online(), zegar, mozg, los() } */
+  /** o: { el: { postac, przycisk, stan, pytanie, odpowiedz, znaczek, kwestie, pisz, pole }, kwestie, rozpoznawanie(), synteza, Wypowiedz, pytaj(tekst, historia), glosZdalny(tekst, koniec, opcje, znacznik), zatrzymajGlos(), rozgrzej(), online(), zegar, mozg, los(), zamiar(tekst) } */
   function scena(o) {
     var el = o.el, K = o.kwestie || {}, zegar = o.zegar || g;
     var s = { stan: "gotowy", rec: null, tekst: "", historia: [], mowa: 0, usta: null, planB: "", wariant: {}, ostatnio: null, os: null, osCzasy: [] };
@@ -342,10 +344,30 @@
       osDroga(k ? "wejscie" : "zastepczy");
       mow(k ? tekstKwestii(k) : zastepczy(rodzaj));
     }
+    /* Polecenie stanowiska (blizna 637): analiza, trening albo oddech głosem. o.zamiar (js/czeslaw-zamiar.mjs) rozpoznaje je po wzorcach, zanim pytanie
+       pójdzie do mózgu, i wykonuje na panelach; oddaje { id, powiedz } albo null (zwykła rozmowa). Ból i objawy z serca zawsze idą zwykłą drogą. */
+    function zamiar(p) {
+      if (typeof o.zamiar !== "function") return null;
+      var k = dopasujKwestie(p, K.KWESTIE || [], true);
+      if (k && (k.id === "bol" || k.id === "serce")) return null;
+      var z = null;
+      try { z = o.zamiar(p); } catch (e) { z = null; }
+      return z && typeof z.id === "string" && /^[a-z-]{1,30}$/.test(z.id) ? { id: z.id, powiedz: typeof z.powiedz === "string" ? z.powiedz : "" } : null;
+    }
     function odpowiedz(pytanie) {
       var p = String(pytanie || "").replace(/\s+/g, " ").trim().slice(0, PYTANIE_MAX);
       if (el.pytanie) el.pytanie.textContent = p;
       if (!p) { zapamietaj({ pytanie: "", wejscie: "", mozg: false }); osDroga("pusty"); mow(wariant("nie", K.NIE_DOSLYSZALEM, K.NIE_DOSLYSZALEM_WARIANTY)); return Promise.resolve(); }
+      var z = zamiar(p);
+      if (z) {
+        /* Panel mówi sam (wstęp treningu albo oddechu); bez zdania stan wraca do „gotowy”, inaczej „Słucham…” zostałoby po puszczeniu przycisku. */
+        znaczek("");
+        zapamietaj({ pytanie: p, wejscie: "zamiar:" + z.id, mozg: false, bladMozgu: null });
+        osDroga("zamiar");
+        if (z.powiedz) mow(z.powiedz);
+        else if (s.stan === "slucham" || s.stan === "czekam" || s.stan === "mysle") ustawStan("gotowy");
+        return Promise.resolve();
+      }
       if (!o.mozg || !o.pytaj) { zPlanuB(p, ""); return Promise.resolve(); }
       if (!o.online()) { zPlanuB(p, "brak internetu", "siec"); return Promise.resolve(); }
       ustawStan("mysle");

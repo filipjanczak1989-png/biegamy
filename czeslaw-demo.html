@@ -22,6 +22,9 @@
 <script src="js/czeslaw-demo.mjs"></script>
 <script src="js/zgoda-analizy.mjs"></script>
 <script src="js/czeslaw-analiza.mjs"></script>
+<link rel="stylesheet" href="css/czeslaw-oddech.css">
+<script src="js/czeslaw-oddech.mjs"></script>
+<script src="js/czeslaw-zamiar.mjs"></script>
 </head>
 <body class="cz-czeka">
 <div class="cz-komunikat" id="cz-komunikat" role="alert" hidden>
@@ -37,6 +40,7 @@
 <main class="cz-scena" id="cz-scena">
   <p class="cz-znaczek" id="cz-znaczek" hidden></p>
   <button type="button" class="cz-trening-wejscie" id="cz-trening-wejscie" hidden>Trening</button>
+  <button type="button" class="cz-oddech-wejscie" id="cz-oddech-wejscie" hidden>Oddech</button>
   <div class="cz-lewa">
     <svg class="cz-postac" id="cz-postac" viewBox="0 0 760 960" data-usta="0" data-stan="gotowy" role="img" aria-label="Czesław, rysunkowy trener w czapce z daszkiem i dresie, z gwizdkiem na szyi">
       <g class="cz-tulow">
@@ -140,6 +144,38 @@
         <div class="cz-tr-przyciski"><button type="button" class="cz-tr-glowny" id="cz-tr-jeszcze">Jeszcze raz</button><button type="button" class="cz-tr-drugi" id="cz-tr-inny-po">Inny trening</button><button type="button" class="cz-tr-drugi" id="cz-tr-wroc-po">Wróć do rozmowy</button></div>
       </div>
       <p class="cz-tr-klawisze" id="cz-tr-klawisze"></p>
+    </section>
+    <section class="cz-oddech" id="cz-oddech" aria-label="Oddech z Czesławem" hidden>
+      <div class="cz-od-wybor" id="cz-od-wybor" hidden>
+        <h2 class="cz-tr-naglowek">Wybierz oddech</h2>
+        <div class="cz-od-techniki" id="cz-od-techniki"></div>
+        <p class="cz-od-uwaga">Bez oddechu mocy: w grupie na stojąco grozi zawrotami głowy i omdleniem.</p>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-drugi" id="cz-od-wroc">Wróć do rozmowy</button></div>
+      </div>
+      <div class="cz-od-przed" id="cz-od-przed" hidden>
+        <h2 class="cz-tr-program" id="cz-od-nazwa"></h2>
+        <p class="cz-tr-poco" id="cz-od-fazy"></p>
+        <p class="cz-tr-plan" id="cz-od-plan"></p>
+        <p class="cz-od-uwaga">Jak zakręci się w głowie, wracamy do zwykłego oddechu.</p>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-glowny" id="cz-od-zacznij">Zaczynamy</button><button type="button" class="cz-tr-drugi" id="cz-od-inny">Inny oddech</button></div>
+      </div>
+      <div class="cz-od-trwa" id="cz-od-trwa" hidden>
+        <div class="cz-od-zegar">
+          <div class="cz-od-kolo" id="cz-od-kolo" aria-hidden="true"></div>
+          <div class="cz-od-czas">
+            <p class="cz-tr-postep" id="cz-od-postep"></p>
+            <p class="cz-od-faza" id="cz-od-faza"></p>
+            <p class="cz-tr-licznik" id="cz-od-licznik"></p>
+          </div>
+        </div>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-glowny" id="cz-od-stop">Stop</button></div>
+      </div>
+      <div class="cz-od-po" id="cz-od-po" hidden>
+        <h2 class="cz-tr-program">Koniec oddechu</h2>
+        <p class="cz-tr-wynik" id="cz-od-wynik"></p>
+        <div class="cz-tr-przyciski"><button type="button" class="cz-tr-glowny" id="cz-od-jeszcze">Jeszcze raz</button><button type="button" class="cz-tr-drugi" id="cz-od-inny-po">Inny oddech</button><button type="button" class="cz-tr-drugi" id="cz-od-wroc-po">Wróć do rozmowy</button></div>
+      </div>
+      <p class="cz-tr-klawisze" id="cz-od-klawisze"></p>
     </section>
     <button type="button" class="cz-mow" id="cz-mow" aria-pressed="false">
       <svg class="cz-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
@@ -455,6 +491,8 @@
 
   function uruchom(rola) {
     TESTER = rola === 'tester';
+    /* blizna-637: polecenia głosem (js/czeslaw-zamiar.mjs) przed pytaniem do mózgu; stanowisko powstaje niżej, gdy są już panele. */
+    var stanowisko = null;
     var scena = window.BM_CZESLAW.scena({
       el: { postac: $('cz-postac'), przycisk: $('cz-mow'), stan: $('cz-stan'), pytanie: $('cz-pytanie'), odpowiedz: $('cz-odpowiedz'), znaczek: $('cz-znaczek'), kwestie: $('cz-kwestie'), pisz: $('cz-pisz'), pole: $('cz-pole') },
       kwestie: window.BM_CZESLAW_KWESTIE,
@@ -466,6 +504,7 @@
       Wypowiedz: window.SpeechSynthesisUtterance || null,
       online: function () { return navigator.onLine; },
       teraz: function () { return Date.now(); },
+      zamiar: function (t) { return stanowisko ? stanowisko.obsluz(t) : null; },
       rozgrzej: rozgrzej,
       mozg: true,
       pytaj: pytajMozg
@@ -474,10 +513,16 @@
     rozgrzej();
     /* blizna-622: trening z Czesławem na stanowisku (js/czeslaw-trening.mjs); bez listy programów przycisk treningu zostaje ukryty. */
     var trening = window.BM_CZESLAW_TRENING ? window.BM_CZESLAW_TRENING.podlacz({ dokument: document, N: window.BM_CWICZENIA_NAZWY, zegar: window, mow: function (t) { scena.mow(t); }, cisza: scena.cisza, poZmianie: dopasujOdpowiedz }) : null;
+    /* blizna-637: oddech z Czesławem (js/czeslaw-oddech.mjs, bez oddechu mocy). Naraz otwarty najwyżej jeden panel: klawisze idą do otwartego. */
+    var oddech = window.BM_CZESLAW_ODDECH ? window.BM_CZESLAW_ODDECH.podlacz({ dokument: document, N: window.BM_CWICZENIA_NAZWY, zegar: window, mow: function (t) { scena.mow(t); }, cisza: scena.cisza, poZmianie: dopasujOdpowiedz }) : null;
+    var analiza = null;
+    function otwarty(p) { return !!p && p.stan().faza !== 'rozmowa'; }
+    if (window.BM_CZESLAW_ZAMIAR) stanowisko = window.BM_CZESLAW_ZAMIAR.stanowisko({ trening: function () { return trening; }, oddech: function () { return oddech; }, analiza: function () { return analiza; } });
     var spacja = false;
     document.addEventListener('keydown', function (ev) {
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
-      if (trening && trening.klawisz(ev)) return;
+      if (!otwarty(oddech) && trening && trening.klawisz(ev)) return;
+      if (!otwarty(trening) && oddech && oddech.klawisz(ev)) return;
       if (ev.code === 'Space') { ev.preventDefault(); if (!spacja) { spacja = true; scena.nacisnij(); } return; }
       if (ev.key === 'f' || ev.key === 'F') { pelnyEkran(); return; }
       if (ev.key === 'h' || ev.key === 'H') { $('cz-kwestie').hidden = !$('cz-kwestie').hidden; dopasujOdpowiedz(); return; }
@@ -488,9 +533,9 @@
     pilnujNapisow();
     zlaOdpowiedz();
     /* Analiza treningu (blizna 624): osobne pole, bez głosu i bez „Zła odpowiedź”; zgody zawodnika pilnuje funkcja czeslaw-analiza,
-       a przed pytaniem o własne treningi stoi karta zgody z js/zgoda-analizy.mjs (paczka 627z). */
+       a przed pytaniem o własne treningi stoi karta zgody z js/zgoda-analizy.mjs (paczka 627z). Uchwyt dla poleceń głosem: blizna 637. */
     if (window.CzeslawAnaliza) window.CzeslawAnaliza.start({ sb: sb, fetch: window.fetch.bind(window), adres: window.SB_FN_URL, klucz: window.SB_KEY, tester: TESTER, zgoda: window.BM_ZGODA_ANALIZY,
-      el: { panel: $('cz-analiza'), kto: $('cz-analiza-kto'), przycisk: $('cz-analiza-przycisk'), zgoda: $('cz-analiza-zgoda'), wynik: $('cz-analiza-wynik') } });
+      el: { panel: $('cz-analiza'), kto: $('cz-analiza-kto'), przycisk: $('cz-analiza-przycisk'), zgoda: $('cz-analiza-zgoda'), wynik: $('cz-analiza-wynik') } }).then(function (a) { analiza = a || null; }, function () {});
     if (DIAG) pokazDiagnoze();
     document.body.classList.remove('cz-czeka');
   }

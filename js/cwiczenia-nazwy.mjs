@@ -2,6 +2,7 @@
 // obwód, oddech) i EF okienko (katalog: „core" → karta programu). Od blizna-622 także skład programów, ich opis „po co”,
 // ćwiczenia na jedną nogę albo stronę i ustawienia obwodu: czyta je też trening prowadzony przez Czesława na stanowisku
 // (czeslaw-demo.html, js/czeslaw-trening.mjs). Od blizna-622b tu są też obrazki ćwiczeń (obrazy); opisy zostają w zawodnik.html.
+// Od blizna-637 także fazy oddechu (oddechFazy) dla oddechu z Czesławem na stanowisku (js/czeslaw-oddech.mjs).
 // Plik BEZ import/export, żeby działał i jako zwykły <script src> (synchronicznie, przed
 // głównym skryptem strony), i jako moduł (EF/testy: `import "…/js/cwiczenia-nazwy.mjs"` → globalThis).
 // Klucze = deep linki istniejące w zawodnik.html: ?tab=cwiczenia&prog=<programy> / &breath=<oddech>.
@@ -91,5 +92,11 @@ globalThis.BM_CWICZENIA_NAZWY = {
     "pompkiDiament": { "frames": ["exercise-pompki-diament-1.webp", "exercise-pompki-diament-2.webp", "exercise-pompki-diament-3.webp"] },
     "brzuszki": { "frames": ["exercise-brzuszki-1.webp", "exercise-brzuszki-2.webp", "exercise-brzuszki-3.webp"] },
     "russianTwist": { "frames": ["exercise-russian-twist-1.webp", "exercise-russian-twist-2.webp", "exercise-russian-twist-3.webp"] }
+  },
+  // blizna-637: fazy technik oddechu (cykle, [rodzaj, sekundy]) dla oddechu prowadzonego przez Czesława na stanowisku (js/czeslaw-oddech.mjs).
+  // Te same liczby co BREATH_TECHNIQUES w zawodnik.html (test blizna-637 pilnuje równości). Oddechu mocy tu nie ma: na stanowisku go nie prowadzimy.
+  "oddechFazy": {
+    "478": { "cykle": 4, "fazy": [["wdech", 4], ["zatrzymanie", 7], ["wydech", 8]] },
+    "box": { "cykle": 6, "fazy": [["wdech", 4], ["zatrzymanie", 4], ["wydech", 4], ["zatrzymanie", 4]] }
   }
 };

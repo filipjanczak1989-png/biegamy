@@ -1,0 +1,28 @@
+/* czeslaw-oddech.css (blizna 637): oddech z Czesławem na stanowisku (czeslaw-demo.html, scena 1920×1080), panel jak trening (css/czeslaw-trening.css).
+   W trybie oddechu (.cz-scena[data-oddech]) prawa kolumna oddaje miejsce panelowi jak w treningu: mikrofon, pole pisania, gotowe wejścia, pasek
+   „Zła odpowiedź” i oba przyciski wejścia znikają, karta analizy też (wynik jednej osoby nie stoi na dużym ekranie przed grupą). Koło rośnie na wdechu,
+   stoi przy zatrzymaniu i maleje na wydechu, jak w zakładce Oddech aplikacji. Interfejs tylko na tokenach --st-* z css/styl-biegamy.css. */
+/* przycisk pod „Trening” (50–114 px sceny, przy znaczku planu B 114–178): ta sama prawa krawędź, 12 px odstępu. Krótki napis trzyma go na prawo
+   od podtytułu, gdy przy wysokiej kolumnie podtytuł wchodzi na jego wysokość (pomiar w Chromium). */
+.cz-oddech-wejscie { position: absolute; top: 126px; right: 80px; min-height: 64px; padding: 0 28px; border-radius: var(--st-r-3); border: 1px solid var(--st-linia2); background: var(--st-karta); color: var(--st-tekst); font: 700 26px/1 var(--st-font-tekst); cursor: pointer; }
+.cz-oddech-wejscie[hidden] { display: none; }
+.cz-scena:has(.cz-znaczek:not([hidden])) .cz-oddech-wejscie { top: 190px; }
+.cz-scena[data-trening] .cz-oddech-wejscie { display: none; }
+.cz-scena[data-oddech] .cz-oddech-wejscie, .cz-scena[data-oddech] .cz-trening-wejscie, .cz-scena[data-oddech] .cz-mow, .cz-scena[data-oddech] .cz-pisz, .cz-scena[data-oddech] .cz-kwestie, .cz-scena[data-oddech] .cz-zla, .cz-scena[data-oddech] .cz-pytanie, .cz-scena[data-oddech] .cz-analiza { display: none; }
+.cz-scena[data-oddech] .cz-napisy { height: 150px; }
+.cz-scena[data-oddech="wybor"] .cz-napisy { display: none; }
+
+.cz-oddech, .cz-od-wybor, .cz-od-przed, .cz-od-trwa, .cz-od-po { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cz-oddech[hidden], .cz-oddech [hidden] { display: none; }
+.cz-od-techniki { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cz-od-uwaga { margin: 0; font-size: 22px; line-height: 1.3; color: var(--st-tekst2); }
+
+/* w trakcie: koło obok licznika; nad licznikiem cykl i faza. Skala i czas przejścia przychodzą z js/czeslaw-oddech.mjs przy wejściu w fazę
+   (--cz-od-skala, --cz-od-czas), więc koło rośnie albo maleje przez całą fazę. „Mniej ruchu” w systemie: koło skacze bez przejścia. */
+.cz-od-zegar { display: flex; align-items: center; gap: 36px; min-height: 320px; }
+.cz-od-kolo { flex: none; width: 320px; height: 320px; box-sizing: border-box; border-radius: 50%; border: 6px solid var(--st-akcent); background: var(--st-karta2); transform: scale(var(--cz-od-skala, 0.55)); transition: transform var(--cz-od-czas, 0s) linear; }
+@media (prefers-reduced-motion: reduce) { .cz-od-kolo { transition: none; } }
+.cz-od-czas { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.cz-od-faza { margin: 0; font-family: var(--st-font-naglowek); font-size: 72px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--st-ok); }
+.cz-od-trwa[data-faza="zatrzymanie"] .cz-od-faza { color: var(--st-uwaga); }
+.cz-od-trwa[data-faza="wydech"] .cz-od-faza { color: var(--st-tekst); }

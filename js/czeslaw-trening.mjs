@@ -18,12 +18,13 @@
   /* Adres obrazków jak EX_BASE w zawodnik.html; nazwa pliku z listy tylko według wzoru, więc z listy nie wejdzie żaden inny adres. */
   var OBRAZY_ADRES = "https://filipjanczak1989-png.github.io/biegamy-assets/";
   var PLIK_OBRAZU = /^[a-z0-9][a-z0-9-]*\.(webp|png|jpe?g)$/, PLIK_FILMU = /^[a-z0-9][a-z0-9-]*\.(webm|mp4)$/;
-  /* Spacja tylko pauzuje; nic niszczącego nie leży pod przypadkowym klawiszem (Esc w pełnym ekranie zamyka pełny ekran, więc w trakcie nie kończy). */
+  /* Spacja w trakcie tylko pauzuje; nic niszczącego nie leży pod przypadkowym klawiszem (Esc w pełnym ekranie zamyka pełny ekran, więc w trakcie nie kończy).
+     Od blizny 637 przed treningiem i po nim spacja to mikrofon: polecenia głosem („zróbmy core”, „zaczynamy”, js/czeslaw-zamiar.mjs). */
   var KLAWISZE = {
-    wybor: "Klawisze: 1–{n} wybór treningu. Esc: powrót do rozmowy.",
-    przed: "Enter: zaczynamy. Esc: inny trening.",
+    wybor: "Klawisze: 1–{n} wybór treningu. Spacja: mów. Esc: powrót do rozmowy.",
+    przed: "Enter: zaczynamy. Spacja: mów. Esc: inny trening.",
     trwa: "Spacja: pauza. Strzałki: wstecz i dalej.",
-    po: "Enter: jeszcze raz. T: inny trening. Esc: powrót do rozmowy."
+    po: "Enter: jeszcze raz. T: inny trening. Spacja: mów. Esc: powrót do rozmowy."
   };
 
   /** Forma rzeczownika po liczbie: [1, 2–4 (bez 12–14), reszta]. */
@@ -175,6 +176,12 @@
       zglos();
       return true;
     }
+    /* Głosem (blizna 637, js/czeslaw-zamiar.mjs): „zróbmy core” wybiera program jak klawisz, z rozmowy, z wyboru, przed i po treningu; w trakcie nic. */
+    function wybierzGlosem(id) {
+      if (s.faza === "trwa" || !plan(N, id, s.dawka)) return false;
+      if (s.faza !== "wybor") otworz();
+      return wybierz(id);
+    }
     function zmienDawke(nazwa, kierunek) {
       var z = zakres((((N.obwod || {}).zakres) || {})[nazwa]);
       if (s.faza !== "wybor" || DAWKA.indexOf(nazwa) < 0 || !z || (kierunek !== 1 && kierunek !== -1)) return false;
@@ -223,8 +230,9 @@
         idx: s.idx, runda: s.runda, sek: s.sek, sekRazem: s.sekRazem, zmiana: s.zmiana, cwiczenie: trwa ? cw(s.idx) : null, nastepne: trwa ? nastepne() : null,
         koniecRundy: trwa && ostatnieWRundzie(), zrobione: Math.min(s.zrobione, razem), razem: razem, czasPracy: s.czasPracy, calosc: s.calosc };
     }
-    /* Skróty: w rozmowie tylko T (otwiera wybór). W treningu spacja i cyfry nie włączają mikrofonu ani gotowych wejść,
-       a przycisk z fokusem obsługuje Enter i spację sam (klik), bez skrótu strony. F (pełny ekran) i Tab działają jak zawsze. */
+    /* Skróty: w rozmowie tylko T (otwiera wybór). W treningu cyfry nie włączają gotowych wejść, spacja w trakcie pauzuje, a przed i po
+       treningu należy do mikrofonu (blizna 637; samo przytrzymanie spacji go nie włącza, tylko nowe wciśnięcie). Przycisk z fokusem obsługuje Enter
+       i spację sam (klik), bez skrótu strony. F (pełny ekran) i Tab działają jak zawsze. */
     var SWOJE = ["Enter", "Escape", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "h", "H", "t", "T", "p", "P"];
     function klawisz(ev) {
       var k = ev && typeof ev.key === "string" ? ev.key : "", spacja = !!ev && (ev.code === "Space" || k === " ");
@@ -236,6 +244,7 @@
       }
       if (!spacja && !/^[0-9]$/.test(k) && SWOJE.indexOf(k) < 0) return false;
       if (ev.target && ev.target.tagName === "BUTTON" && (k === "Enter" || spacja)) return true;
+      if (spacja && s.faza !== "trwa" && !ev.repeat) return false;
       if (ev.preventDefault) ev.preventDefault();
       if (ev.repeat) return true;
       var f = s.faza;
@@ -256,8 +265,9 @@
       }
       return true;
     }
-    return { otworz: otworz, wyjdz: wyjdz, wybierz: wybierz, zmienDawke: zmienDawke, zacznij: zacznij, pauza: pauza, wznow: wznow, dalej: dalej, wstecz: wstecz,
-      zakoncz: zakoncz, stan: stan, klawisz: klawisz, tik: tik };
+    return { otworz: otworz, wyjdz: wyjdz, wybierz: wybierz, wybierzGlosem: wybierzGlosem, zmienDawke: zmienDawke, zacznij: zacznij, pauza: pauza, wznow: wznow, dalej: dalej, wstecz: wstecz,
+      zakoncz: zakoncz, stan: stan, klawisz: klawisz, tik: tik,
+      programy: function () { return programy(N).map(function (id) { return { id: id, nazwa: plan(N, id).nazwa }; }); } };
   }
 
   /** Stanowisko: przyciski i panel z czeslaw-demo.html (identyfikatory cz-tr-*), tekst tylko przez textContent.

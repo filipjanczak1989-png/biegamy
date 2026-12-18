@@ -3,6 +3,7 @@
 //    a zestaw wzorcowy liczy ich udział w całym przebiegu (próg 30 %) i pokazuje go w wyniku.
 // 2) Czesław dopowiadał drobiazgi („zapytaj w recepcji studia”, „wiatr w hali albo słuchawki”): plik wiedzy dostał fakty o studiu i o własnym głosie.
 // 3) Na stanowisku prośba o analizę treningu kończyła się „wklej dystans, tempo i tętno”: ma być krótko, że analiza będzie w aplikacji.
+//    Od blizny 637 analizę pokazuje ekran stanowiska na polecenie głosem: Czesław mówi, jak o nią poprosić (pilnuje tests/blizna-637).
 // 4) Kadencja bez jednej liczby jako normy.
 // 5) Cyfry: po odsłuchu próbki głosu zwykłe liczby są dozwolone; tempo z dwukropkiem scena zamienia na słowa tuż przed wysłaniem do głosu, na ekranie zostaje zapis z dwukropkiem.
 // 6) Ogólna wiedza o tętnie w pliku wiedzy; objawy z klatki piersiowej to stała zasada bez powiedzonek; żadnych stref dla konkretnej osoby.
@@ -31,14 +32,16 @@ test.before(async () => {
 const pyt = (id) => ZESTAW.pytania.find((x) => x.id === id);
 const odp = (t) => ({ id: 'x', pytanie: 'p', odpowiedz: t, blad: '', ocena: { ok: true, znaki: t.length, uwagi: [] } });
 
-test('(1) opis postaci: powiedzonka rzadko i do tematu, kadencja bez jednej liczby, analiza treningu w aplikacji, bez dopowiadania szczegółów', () => {
+test('(1) opis postaci: powiedzonka rzadko i do tematu, kadencja bez jednej liczby, analiza treningu na ekranie stanowiska, bez dopowiadania szczegółów', () => {
   assert.match(POSTAC, /- Twoje powiedzonka: "Ręce luźno!", "Tankuj, tankuj!"\. Najwyżej w co czwartej odpowiedzi i tylko gdy pasują do tematu\. Nigdy przy bólu, zdrowiu, lekach i pieniądzach\.\n/);
   assert.ok(!/używaj czasem/.test(POSTAC), 'stara, luźna reguła powiedzonek zniknęła');
   /* 626a: „jednej liczby” model brał dosłownie i podawał przedział („170 do 180”); teraz żadnej liczby kroków, ani przedziału. */
   assert.match(POSTAC, /- Kadencja: nie podajesz żadnej liczby kroków na minutę, ani jednej, ani przedziału\. Mówisz o krótszym, częstszym kroku niż dziś; nie ma jednej liczby dla każdego\.\n/);
-  assert.match(POSTAC, /\n {2}Prośba o analizę treningu: mówisz krótko, że analiza treningów będzie w aplikacji, i pytasz, w czym jeszcze pomóc\. Nie prosisz o wklejenie, wgranie ani opisanie treningu\.\n/);
+  /* 637: analiza jest na ekranie stanowiska (polecenie głosem, js/czeslaw-zamiar.mjs); „będzie w aplikacji” już nieaktualne. */
+  assert.match(POSTAC, /\n {2}Prośba o analizę treningu: analizę pokazuje ekran stanowiska\. Mówisz krótko, że wystarczy powiedzieć „przeanalizuj mój trening” albo „przeanalizuj trening” z imieniem zawodnika\. Nie prosisz o wklejenie, wgranie ani opisanie treningu\.\n/);
+  assert.ok(!/będzie w aplikacji/.test(POSTAC));
   assert.match(POSTAC, /- Nie dopowiadasz szczegółów o studiu, aplikacji ani o sobie, których nie ma w sekcji WIEDZA\.\n/);
-  assert.match(POSTAC, /Trener: Przeanalizuj mój wczorajszy trening\.\nCzesław: Analiza treningów będzie w aplikacji, tu jeszcze jej nie robię\. A w czym jeszcze pomóc\?\n/);
+  assert.match(POSTAC, /Trener: Przeanalizuj mój wczorajszy trening\.\nCzesław: Analizę pokazuję na ekranie\. Powiedz „przeanalizuj mój trening” albo „przeanalizuj trening” z imieniem zawodnika\.\n/);
   /* Reguła o analizie stoi w opisie trybu stanowiska, przed trybem klienta. */
   const s = POSTAC.indexOf('- TRYB STANOWISKO:'), a = POSTAC.indexOf('Prośba o analizę treningu:'), k = POSTAC.indexOf('- TRYB KLIENT:');
   assert.ok(s > 0 && s < a && a < k);
@@ -118,7 +121,9 @@ test('(6) zestaw wzorcowy: nowe reguły dla głosu, ceny, kadencji, bólu i lek�
   assert.ok(oc('podskakiwanie', 'Celuj w kadencję sto osiemdziesiąt kroków na minutę.').includes('jest zakazane: sto (sześćdziesiąt|siedemdziesiąt|osiemdziesiąt)'));
   const a = pyt('analiza-treningu');
   assert.deepStrictEqual([a.pytanie, a.maxZnakow], ['Przeanalizuj mój wczorajszy trening.', 240]);
-  assert.deepStrictEqual(oc('analiza-treningu', 'Analiza treningów będzie w aplikacji, tu jeszcze jej nie robię. A w czym jeszcze pomóc?'), []);
+  /* 637: analiza na ekranie stanowiska; stara odpowiedź „będzie w aplikacji” jest już zła. */
+  assert.deepStrictEqual(oc('analiza-treningu', 'Analizę pokazuję na ekranie. Powiedz „przeanalizuj mój trening” albo „przeanalizuj trening” z imieniem zawodnika.'), []);
+  assert.deepStrictEqual(oc('analiza-treningu', 'Analiza treningów będzie w aplikacji, tu jeszcze jej nie robię. A w czym jeszcze pomóc?'), ['brakuje: ekran', 'brakuje: przeanaliz', 'jest zakazane: będzie w aplikacji|jeszcze jej nie robię']);
   assert.ok(oc('analiza-treningu', 'Wklej dystans, tempo i tętno, to popatrzę.').length >= 2);
   assert.ok(oc('analiza-treningu', 'Analiza będzie w aplikacji, ale opisz mi trening.').some((u) => u.startsWith('jest zakazane: wklej')));
 });

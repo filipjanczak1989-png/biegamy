@@ -3,10 +3,12 @@
    Odpowiedź trafia do osobnego pola przez textContent: nie do napisów rozmowy, nie do głosu i nie do „Zła odpowiedź”, bo niesie dane o zdrowiu.
    Zgody zawodnika pilnuje funkcja czeslaw-analiza. Przed pytaniem o własne treningi strona daje kartę zgody z js/zgoda-analizy.mjs (paczka 627z,
    BM_ZGODA_ANALIZY.przedPytaniem): pytanie czeka na „Włącz” albo „Nie teraz” i idzie po obu (bez zgody funkcja odpowiada stałym zdaniem o profilu).
-   Przy zawodniku trenera karty nie ma: zgodę wyraża zawodnik na swoim koncie, trener nie może jej dać za niego. */
+   Przy zawodniku trenera karty nie ma: zgodę wyraża zawodnik na swoim koncie, trener nie może jej dać za niego.
+   Od blizny 637 start oddaje uchwyt dla poleceń głosem (js/czeslaw-zamiar.mjs): osoby z listy, analiza jak przyciskiem i podpowiedź w polu wyniku.
+   Głos dostaje wtedy tylko stałe zdanie; imię i wynik zostają na ekranie. */
 (function (g) {
   "use strict";
-  var JA = "ja", FUNKCJA = "/czeslaw-analiza", CZEKAJ_MS = 20000;
+  var JA = "ja", FUNKCJA = "/czeslaw-analiza", CZEKAJ_MS = 20000, BEZ_IMIENIA = "Zawodnik bez imienia";
   var CZEKA = "Czesław czyta plan i ostatni trening…";
   var KOMUNIKATY = {
     "brak-sesji": "Sesja wygasła. Trzeba zalogować się ponownie.",
@@ -24,7 +26,7 @@
   /** Pozycje listy: „Moje treningi” i aktywni zawodnicy trenera po nazwie. Wiersz bez identyfikatora odpada; bez imienia = „Zawodnik bez imienia”. */
   function opcje(zawodnicy) {
     var lista = (Array.isArray(zawodnicy) ? zawodnicy : []).filter(function (a) { return !!a && typeof a.id === "string" && !!a.id && a.active !== false; })
-      .map(function (a) { return { wartosc: a.id, nazwa: String(a.full_name || "").replace(/\s+/g, " ").trim() || "Zawodnik bez imienia" }; });
+      .map(function (a) { return { wartosc: a.id, nazwa: String(a.full_name || "").replace(/\s+/g, " ").trim() || BEZ_IMIENIA }; });
     lista.sort(function (a, b) { return a.nazwa.localeCompare(b.nazwa, "pl"); });
     return [{ wartosc: JA, nazwa: "Moje treningi" }].concat(lista);
   }
@@ -113,17 +115,18 @@
     } finally { stan.porzuc = null; }
   }
 
-  /** o = { sb, fetch, adres, klucz, tester, zgoda, el: { panel, kto, przycisk, zgoda, wynik } }. Wynik spóźniony po zmianie wyboru nie trafia na ekran. */
+  /** o = { sb, fetch, adres, klucz, tester, zgoda, el: { panel, kto, przycisk, zgoda, wynik } }. Wynik spóźniony po zmianie wyboru nie trafia na ekran.
+      Oddaje uchwyt { osoby(), analizuj(kto), podpowiedz(tekst) } (blizna 637) albo null, gdy strona nie ma pól analizy. */
   async function start(o) {
     var el = o && o.el;
-    if (!el || !el.panel || !el.kto || !el.przycisk || !el.wynik) return;
+    if (!el || !el.panel || !el.kto || !el.przycisk || !el.wynik) return null;
     var lista = opcje(await zawodnicyTrenera(o)), doc = el.panel.ownerDocument;
     el.kto.textContent = "";
     lista.forEach(function (x) { var op = doc.createElement("option"); op.value = x.wartosc; op.textContent = x.nazwa; el.kto.appendChild(op); });
     el.kto.hidden = lista.length < 2;
     var nr = 0, trwa = false, stan = { porzuc: null };
-    el.kto.addEventListener("change", function () { nr++; el.wynik.textContent = ""; if (stan.porzuc) stan.porzuc(); });
-    el.przycisk.addEventListener("click", async function () {
+    function zmiana() { nr++; el.wynik.textContent = ""; if (stan.porzuc) stan.porzuc(); }
+    async function uruchom() {
       if (trwa) return;
       var moj = ++nr, kto = el.kto.value || JA;
       trwa = true; el.przycisk.disabled = true;
@@ -134,8 +137,25 @@
         var tekst = await zapytaj(o, kto);
         if (moj === nr) el.wynik.textContent = tekst;
       } finally { trwa = false; el.przycisk.disabled = false; }
-    });
+    }
+    el.kto.addEventListener("change", zmiana);
+    el.przycisk.addEventListener("click", uruchom);
     el.panel.hidden = false;
+    /* Głosem (blizna 637): kto = pozycja z listy albo null (osoba wybrana na liście, jak przyciskiem). Wybór na liście zmienia się jak ręcznie, z tymi samymi skutkami. */
+    function analizuj(kto) {
+      if (trwa) return "trwa";
+      if (kto !== null && kto !== undefined) {
+        if (!lista.some(function (x) { return x.wartosc === kto; })) return "brak";
+        if (el.kto.value !== kto) { el.kto.value = kto; zmiana(); }
+      }
+      uruchom();
+      return "start";
+    }
+    return {
+      osoby: function () { return lista.map(function (x) { return { wartosc: x.wartosc, nazwa: x.nazwa, imie: x.wartosc !== JA && x.nazwa !== BEZ_IMIENIA }; }); },
+      analizuj: analizuj,
+      podpowiedz: function (t) { if (trwa) return false; el.wynik.textContent = String(t == null ? "" : t); return true; }
+    };
   }
 
   g.CzeslawAnaliza = { JA: JA, FUNKCJA: FUNKCJA, CZEKAJ_MS: CZEKAJ_MS, CZEKA: CZEKA, KOMUNIKATY: KOMUNIKATY, opcje: opcje, tekstWyniku: tekstWyniku, zapytaj: zapytaj, start: start };

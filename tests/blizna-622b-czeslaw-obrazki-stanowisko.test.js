@@ -390,7 +390,9 @@ test('(5) arkusz i strona: pole obrazka obok licznika bez tła i obramowania, kl
     + '        </div>\n        <div class="cz-tr-teraz">\n          <p class="cz-tr-cwiczenie" id="cz-tr-cwiczenie"></p>\n          <p class="cz-tr-pod" id="cz-tr-pod"></p>\n        </div>\n',
     'obrazek obok licznika, nad licznikiem runda i etap, pod spodem ćwiczenie i linia pod nim; film wyciszony, w pętli, bez pobierania z góry');
   assert.ok(!/<img\b/.test(DEMO), 'stanowisko nie ma stałych obrazków: wszystkie z listy przez moduł');
-  assert.strictEqual(DEMO.split('BM_CWICZENIA_NAZWY').length - 1, 1, 'moduł dostaje listę tak jak w 622, bez nowego wpięcia');
+  /* 637: tę samą listę dostaje też panel oddechu (techniki i fazy); obrazki dalej tylko przez moduł treningu */
+  assert.strictEqual(DEMO.split('BM_CWICZENIA_NAZWY').length - 1, 2, 'lista idzie tylko do modułów: treningu (622) i oddechu (637), bez innego wpięcia');
+  assert.strictEqual(DEMO.split('.podlacz({ dokument: document, N: window.BM_CWICZENIA_NAZWY, zegar: window, ').length - 1, 2, 'oba wpięcia tym samym wywołaniem podlacz');
 });
 
 /* ── 6. adresy, dane, funkcja głosu ── */
