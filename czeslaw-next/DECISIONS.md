@@ -11,3 +11,5 @@ Body korzysta z 622 do programów i z jednego obserwatora Vision na etap. Zegar 
 Do symulatora modelu wychodzą tylko wersja katalogu i ogólny temat. Lokalny kontekst syntetyczny żyje w domknięciu do cofnięcia lub zakończenia sesji. Bez danych osobowych.
 
 Porównanie jednostek wymaga tego samego rodzaju i dystansu w granicach 15%. Tolerancje 3 uderzeń i 5 sekund służą wyłącznie do prezentacji. Bez diagnoz. Rekordy tylko z dostarczonych zgodnych startów.
+
+Do wersji przenośnej służy wyłącznie deweloperskie esbuild 0.25.12. Wejściem jest start.mjs. Zloz usuwa nieużywane wpisy katalogu, wstrzykuje obserwator Body do toru kamery w pamięci, osadza oryginalny SVG i ustala sumy CSP. Kod i style poprzedniego stanowiska pozostają bez zmian.

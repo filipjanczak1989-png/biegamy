@@ -12,3 +12,5 @@ Brain. Sesyjny adapter Core z lokalną wiedzą, symulacją i wycofaniem zgody. N
 Coach. Widoki danych na ośmiu tygodniach syntetycznych. Adapter zgód 634 z pamięci. Osobna projekcja publicznego wyniku wydarzenia.
 
 Robot. Symulacja XYZ z rzutowaniem na canvas. Trajektoria powrotu unosi chwytak nad tacką, bo pierwotna powodowała symulowaną kolizję.
+
+Produkt. Wejście czeslaw-next.html zbudowane lokalnie i sprawdzone w Chromium. Moduły pod produkt. Zrzuty głównych trybów w produkt/widoki. Tryb z kamerą wymaga serwera z wagami. Bezpośrednie otwarcie z pliku nie używa kamery. Następny etap Android, potem audyt.

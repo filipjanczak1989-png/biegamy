@@ -1,0 +1,123 @@
+import { kamera } from '../studio/kamera.mjs';
+import { statystyki } from '../profil/profil.mjs';
+import { wiedza } from '../brain/kontekst.mjs';
+
+export function funkcje(w) {
+  const lokalnie=w.location.protocol==='file:';
+  return Object.freeze({
+    lokalnie,
+    kamera:!lokalnie && new URL(w.location.href).searchParams.get('wagi')==='lokalne' && w.isSecureContext && !!(w.navigator.mediaDevices?.getUserMedia &&
+      w.Worker && w.createImageBitmap && w.OffscreenCanvas),
+    mowa:!!w.speechSynthesis,
+    wibracje:!!w.navigator.vibrate,
+    dzwiek:!!w.AudioContext,
+    pelny:!!w.document.fullscreenEnabled,
+    ruch:!w.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  });
+}
+export function polskie(w) {
+  return w.speechSynthesis?.getVoices().filter(v=>v.localService && /^pl(-|$)/i.test(v.lang)) ?? [];
+}
+
+// Jedyny fizyczny kanał w aplikacji. Bez wysyłania tekstu do usług zewnętrznych.
+export function kanal(w,opcje,napisz,poza) {
+  let nr=0, timer, mowi=false;
+  const czasy=[];
+  let anulowane;
+  function przerwij() {
+    nr++;
+    w.clearTimeout(timer);
+    if (mowi) w.speechSynthesis.cancel();
+    mowi=false;
+    const fn=anulowane;
+    anulowane=null;
+    fn?.();
+  }
+  function powiedz(klucz,zakoncz) {
+    if (!Object.hasOwn(wiedza,klucz)||!wiedza[klucz]) return false;
+    przerwij();
+    const id=nr;
+    const tekst=wiedza[klucz];
+    napisz(tekst);
+    const glos=polskie(w)[opcje.glos];
+    if (!opcje.mowa || !glos) {
+      zakoncz?.();
+      return true;
+    }
+    const start=w.performance.now();
+    const u=new w.SpeechSynthesisUtterance(tekst);
+    u.voice=glos;
+    u.lang='pl-PL';
+    u.rate=opcje.tempo;
+    u.volume=opcje.glosnosc;
+    u.pitch=opcje.ton;
+    u.onstart=()=>{
+      if (id!==nr) return;
+      czasy.push(w.performance.now()-start);
+      if (czasy.length>100) czasy.shift();
+      poza('mowi');
+    };
+    anulowane=zakoncz;
+    u.onend=u.onerror=()=>{
+      if (id!==nr) return;
+      mowi=false;
+      poza('gotowy');
+      przerwij();
+    };
+    mowi=true;
+    timer=w.setTimeout(()=>{if (id===nr) przerwij();},10000);
+    try { w.speechSynthesis.speak(u); }
+    catch { u.onerror(); }
+    return true;
+  }
+  return {powiedz,przerwij,zajety:()=>mowi,statystyki(){
+    const a=czasy.slice().sort((x,y)=>x-y);
+    return [.5,.95].map(q=>a[Math.ceil(a.length*q)-1]??null);
+  }};
+}
+
+export function podglad(wideo,seria,awaria,pokaz,lekki) {
+  const liczby=statystyki();
+  let t, zamkniety=false;
+  class Detektor extends Worker {
+    constructor() {
+      super('./czeslaw-next/profil/szybki.js');
+      this.addEventListener('message',({data})=>{
+        if (zamkniety) return;
+        if (data.pomiar) {
+          const teraz=performance.now();
+          liczby.dodaj(data.pomiar.inferencja,teraz-t,teraz);
+        }
+      });
+    }
+    postMessage(d,lista) {
+      if (d.klatka) return super.postMessage({...d,wyslano:performance.timeOrigin+performance.now()},lista);
+      const szer=lekki && d.backend!=='webgl'?160:640;
+      super.postMessage({...d,profil:{szer,watki:lekki?1:0}});
+    }
+  }
+  const system={
+    Worker:Detektor,performance,navigator,location,
+    setTimeout:window.setTimeout.bind(window),clearTimeout:window.clearTimeout.bind(window),
+    createImageBitmap(v) {
+      t=performance.now();
+      return createImageBitmap(v);
+    },
+  };
+  const k=kamera({
+    system,wideo,awaria,blad:()=>{},wyslij:()=>true,
+    odswiez:()=>pokaz(k.diagnostyka(),liczby.odczyt()),
+    adapterVision(wyslij) {
+      return {
+        probka(osoby,t,ms) {
+          if (zamkniety) return;
+          const s=seria.krok('obraz',osoby,ms);
+          wyslij({typ:s.widok || !osoby.length?'utrata':'sylwetka'});
+        },
+        pauza(){},
+        stop(){zamkniety=true;},
+      };
+    },
+  });
+  return k;
+}
