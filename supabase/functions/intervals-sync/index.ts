@@ -48,6 +48,8 @@ const TRASY_NA_SYNC = 20;
 import { oknoSyncu } from '../_shared/okno-syncu.mjs';
 import { czyWydmuszka, wierszWydmuszki, wydmuszkaGarmina, zeStravy } from '../_shared/wydmuszka.mjs';
 import { ICU_API, naglowekIntervals, icuWSciezce, zapytajIntervals, oznaczMartwyToken, bladPrzerwy } from '../_shared/intervals-zapytanie.mjs';
+import "../../../js/zrodlo-zegarka.mjs";   // 627b: źródło i urządzenie przy treningu (warunki intervals 11.2, „Garmin <model>”), globalThis.BM_ZEGAREK
+const ZEGAREK = (globalThis as any).BM_ZEGAREK;
 /* plan B Garmin (3.11): aktywność Garmina bez dystansu/czasu = log „szczegóły niedostępne”, nie ogryzek; 627a: tylko Garmin, Strava pominięta.
    3.11: 90 dni albo pełna historia, jedno miejsce (blizna-121, luka 30 dni → komplet).
    627a: 401 = martwy token przez oznaczMartwyToken (flaga, powiadomienia i skasowanie poświadczeń), 429 = przerwa bez kolejnych prób. */
@@ -162,6 +164,8 @@ Deno.serve(async (req) => {
           source: 'intervals',
           external_source: 'intervals',
           external_id: String(a.id),
+          icu_zrodlo: ZEGAREK.zrodlo(a),           // 627b: pole source z intervals (GARMIN_CONNECT, COROS, …), migracja 20261282
+          icu_urzadzenie: ZEGAREK.urzadzenie(a),   // 627b: device_name; szczegół treningu podpisuje „Garmin <model>”
           // E2 GŁĘBIA (nazwy potwierdzone dumpem 23.07): brak pola = null (bez wydmuszek).
           icu_load: a.icu_training_load != null ? Math.round(a.icu_training_load) : null,
           cadence: a.average_cadence != null ? Math.round(a.average_cadence) : null,

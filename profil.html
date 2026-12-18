@@ -19,7 +19,7 @@
 <!-- build: 2026-05-18-coach-picker -->
 <script src="vendor/supabase-js-2.112.4.min.js"></script><!-- D4 SELF-HOST: SDK z wlasnego originu, wiec wstaje takze offline i gdy CDN pada -->
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script><!-- D4: CDN juz tylko fallback -->
-<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/mfa.mjs"></script><!-- blizna-611a --><script src="js/zgoda-analizy.mjs"></script><!-- blizna-634 --><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
+<script src="js/tekst.mjs"></script><script src="sb.js"></script><script src="js/dialogi.js"></script><script src="js/mfa.mjs"></script><!-- blizna-611a --><script src="js/zgoda-analizy.mjs"></script><!-- blizna-634 --><script src="js/sceny-katalog.js"></script><script src="js/odznaki-katalog.js"></script><script src="js/karta-km.mjs"></script><script src="js/zrodlo-zegarka.mjs"></script><script src="js/dzis-nowy.mjs"></script><!-- blizna-500: ikona rodzaju i linia trasy (BM_DZIS) jak w Kalendarzu B; moduł startuje tylko z klasą dzis-nowy, której profil nie ma --><!-- blizna-494: okładka ze sceny (katalog 491) i pasek odznak (katalog 484); oba pliki już w cache SW --><script src="js/wyniki-api.js"></script><script src="js/moje-wyniki.mjs"></script><script src="js/dzis-offline.js"></script><!-- PAKA 5: DzisOffline.czyBladSieci = jedyne kryterium błędu sieci (sb.js bmBladSieci) -->
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="css/styl-biegamy.css">
 <link rel="stylesheet" href="css/profil.css">
@@ -2468,6 +2468,10 @@ function _openTrainingDetail(logId) {
       +'<span style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-family:DM Sans,sans-serif;color:'+col+';border:1px solid '+col+'55;border-radius:6px;padding:3px 8px;">'+escHtml(type)+'</span>'
       +'<span style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;">'+d+'</span>'
       +'</div>';
+    /* 627b: trening z Garmina podpisany „Garmin <model>” (wymóg Garmina, warunki intervals 11.2) z pól icu_zrodlo i icu_urzadzenie, js/zrodlo-zegarka.mjs.
+       Obcy czyta widok publiczny bez tych pól, więc podpisu nie dostaje. */
+    var _zegarek = (window.BM_ZEGAREK && typeof window.BM_ZEGAREK.podpis === 'function') ? window.BM_ZEGAREK.podpis(l.icu_zrodlo, l.icu_urzadzenie) : '';
+    if (_zegarek) h += '<div id="td-zegarek" style="font-size:11px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin:-2px 0 8px;">'+escHtml(_zegarek)+'</div>';
     if (dist) {
       h += '<div style="display:flex;align-items:baseline;gap:18px;margin:10px 0 14px;">'
         +'<div style="font-family:Bebas Neue,sans-serif;font-size:48px;line-height:1;">'+dist+'<span style="font-size:14px;color:var(--st-tekst2);font-family:DM Sans,sans-serif;margin-left:4px;">KM</span></div>'

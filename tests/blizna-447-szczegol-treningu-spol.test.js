@@ -115,6 +115,16 @@ test('(3) funkcja Edge: każda odpowiedź z danymi idzie przez okrojenie dla obc
   assert.match(EF, /const doUzupelnienia = swoj && bezZejsc\(cached\?\.raw_data\);/);
   assert.match(EF, /const splits=splityKm\(time, dist, has_hr\?hrS:null, altS\);/);
   assert.match(EF, /if\(!ath \|\| \(!isOwner && !isCoach && !ath\.is_public\)\) return J\(403/, 'profil prywatny dalej zamknięty');
+  /* 627b (decyzja Filipa 18.12): obcy widz dostaje wyłącznie zapis z bazy. Bez zapisu w bieżącej wersji: odpowiedź bez danych, zanim funkcja
+     przeczyta poświadczenia właściciela i zapyta intervals.icu. Gałąź mapy zamyka obcemu drogę pierwszą linią (blizna-465). Poza nią każde
+     czytanie poświadczeń, każdy nagłówek i każde zapytanie do intervals stoi za wyjściem obcego. Zachowanie: blizna-627b-obcy-tylko-zapis. */
+  const OBCY = "if(!swoj) return J(200,{ok:false,error:'brak_zapisu'});";
+  assert.equal(EF.split(OBCY).length - 1, 1, 'jedno wyjście obcego bez zapisu');
+  const iObcy = EF.indexOf(OBCY), iZapis = EF.indexOf('return J(200, wyjscie(out));'), iMapa = EF.indexOf('if (body.mapa === true) {'), iCache = EF.indexOf("const { data: cached }=await svc.from('intervals_activities')");
+  assert.ok(iMapa > 0 && iMapa < iCache && iCache < iZapis && iZapis < iObcy, 'kolejność: mapa, odczyt zapisu, zwrot zapisu, wyjście obcego');
+  assert.match(EF.slice(iMapa), /^if \(body\.mapa === true\) \{\n\s*if \(!swoj\) return JBezZapisu\(403,\{ok:false,error:'forbidden'\}\);\n/, 'mapa: obcy odpada pierwszą linią');
+  assert.doesNotMatch(EF.slice(0, iMapa) + EF.slice(iCache, iObcy), /intervals_credentials|naglowekIntervals\(|zapytajIntervals\(|oznaczMartwyToken\(/, 'przed wyjściem obcego (poza mapą) bez poświadczeń i bez intervals');
+  assert.match(EF.slice(iObcy), /^if\(!swoj\) return J\(200,\{ok:false,error:'brak_zapisu'\}\);\n\n\s*const \{ data: cred \}=await svc\.from\('intervals_credentials'\)/, 'zaraz za wyjściem obcego dopiero poświadczenia');
 });
 
 test('(4) warstwy: „wstecz” zamyka wierzchnią warstwę; zamknięcie ręczne idzie przez historię; bez historii też działa', async () => {

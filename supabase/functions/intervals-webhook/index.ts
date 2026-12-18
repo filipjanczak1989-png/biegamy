@@ -25,6 +25,8 @@ import { domknijPlanyPoImporcie, kluczDnia } from '../_shared/domknij-plan.mjs';
 import { rozstrzygnijKolizje, zbudujWzbogacenie } from '../_shared/kolizja-importu.mjs';   // blizna-541: ta sama reguła co intervals-sync
 import { chwilaStartu } from '../_shared/chwila-startu.mjs';
 import { sekretWebhookaOk } from '../_shared/sekret-webhooka.mjs';   // 12.11: jedna czysta funkcja, testowana w Node
+import "../../../js/zrodlo-zegarka.mjs";   // 627b: źródło i urządzenie przy treningu (warunki intervals 11.2, „Garmin <model>”), globalThis.BM_ZEGAREK
+const ZEGAREK = (globalThis as any).BM_ZEGAREK;
 function secToClock(sec: number): string {
   sec = Math.round(sec);
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -64,6 +66,8 @@ function mapActivity(a: any, athlete_id: string, planType: string | null) {
     logged_at: chwilaStartu(a) || a.start_date_local || a.start_date,   // blizna-444: prawdziwa chwila (UTC); do 1.12 szedł tu czas lokalny bez strefy i baza brała go jako UTC (+1 h zimą, +2 h latem)
     source: 'intervals', external_source: 'intervals',             // dziedziczy pominięcie Silnika Momentu + cooldown
     external_id: String(a.id),                                     // klucz idempotencji
+    icu_zrodlo: ZEGAREK.zrodlo(a),                                 // 627b: pole source z intervals, migracja 20261282
+    icu_urzadzenie: ZEGAREK.urzadzenie(a),                         // 627b: device_name; szczegół podpisuje „Garmin <model>”
     // E2 GŁĘBIA (nazwy potwierdzone dumpem 23.07): brak pola = null.
     icu_load: a.icu_training_load != null ? Math.round(a.icu_training_load) : null,
     cadence: a.average_cadence != null ? Math.round(a.average_cadence) : null,

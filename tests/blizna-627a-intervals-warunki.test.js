@@ -51,8 +51,12 @@ function atrapaBazy(o = {}) {
 
 test('(1) nagłówek i ścieżka: OAuth = Bearer i zero, stary klucz = Basic i numer, brak poświadczeń = null', async () => {
   const M = await zaladuj(MOD);
-  assert.equal(M.naglowekIntervals({ access_token: 'tok', api_key: 'k' }), 'Bearer tok', 'OAuth wygrywa');
-  assert.equal(M.naglowekIntervals({ access_token: null, api_key: 'k' }), 'Basic ' + Buffer.from('API_KEY:k').toString('base64'));
+  /* 627b: klucz API tylko do 30.12.2026 23:59:59 czasu warszawskiego; zegar w teście stały (bez bomby dat), granica w blizna-627b-klucze-api */
+  const PRZED = Date.parse('2026-12-30T22:59:59Z'), PO = Date.parse('2026-12-30T23:00:00Z');
+  assert.equal(M.naglowekIntervals({ access_token: 'tok', api_key: 'k' }, PRZED), 'Bearer tok', 'OAuth wygrywa');
+  assert.equal(M.naglowekIntervals({ access_token: null, api_key: 'k' }, PRZED), 'Basic ' + Buffer.from('API_KEY:k').toString('base64'));
+  assert.equal(M.naglowekIntervals({ access_token: null, api_key: 'k' }, PO), null, 'od 31.12 klucz API bez nagłówka');
+  assert.equal(M.naglowekIntervals({ access_token: 'tok', api_key: 'k' }, PO), 'Bearer tok');
   assert.equal(M.naglowekIntervals(null), null); assert.equal(M.naglowekIntervals({}), null);
   assert.equal(M.icuWSciezce({ access_token: 'tok' }, 'i123'), '0'); assert.equal(M.icuWSciezce({ api_key: 'k' }, 'i123'), 'i123'); assert.equal(M.icuWSciezce({ api_key: 'k' }, null), null);
   assert.equal(M.przezKluczApi({ api_key: 'k' }), true); assert.equal(M.przezKluczApi({ api_key: 'k', access_token: 'tok' }), false); assert.equal(M.przezKluczApi(null), false);

@@ -123,7 +123,8 @@ export function rozstrzygnijKolizje(akt, kandydaci) {
 export const POLA_WZBOGACENIA = [
   'heart_rate', 'pace', 'gap_pace', 'cadence',
   'icu_load', 'icu_intensity', 'elevation_gain', 'calories',
-  'icu_stream_types', 'icu_trainer'   // 02.11: telemetria do pomiaru GPS — wzbogacony wpis ręczny też się liczy
+  'icu_stream_types', 'icu_trainer',   // 02.11: telemetria do pomiaru GPS — wzbogacony wpis ręczny też się liczy
+  'icu_zrodlo', 'icu_urzadzenie'       // 627b: telemetria z zegarka niesie źródło i urządzenie (podpis „Garmin <model>”)
 ];
 
 export function zbudujWzbogacenie(wiersz) {

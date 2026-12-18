@@ -14,11 +14,13 @@ const POLA_ROZLACZENIA = Object.freeze({
   intervals_athlete_id: null, intervals_connected_at: null, intervals_can_write: false, intervals_can_wellness: false, intervals_token_dead_at: null,
 });
 
-/* Stary klucz API (Basic) działa tylko do 31.12.2026 (decyzja 5 z 17.12): od 627a nowych kluczy nie przyjmujemy, 627b kasuje zapisane
-   i tę gałąź. To jedyne miejsce w funkcjach, które składa nagłówek Basic (strażnik: blizna-627a). */
-function naglowekIntervals(cred) {
+/* Stary klucz API (Basic) działa do końca 30.12.2026 (decyzja 5 z 17.12): od 627a nowych kluczy nie przyjmujemy, a od 31.12.2026 00:00 czasu
+   warszawskiego (KONIEC_KLUCZY_API, 627b) ta gałąź nie składa już nagłówka, niezależnie od godziny, o której migracja 20261284 skasuje zapisane
+   klucze. Samą gałąź usuwa porządek po 31.12. To jedyne miejsce w funkcjach, które składa nagłówek Basic (strażnik: blizna-627a). */
+const KONIEC_KLUCZY_API = Date.parse("2026-12-31T00:00:00+01:00");
+function naglowekIntervals(cred, teraz = Date.now()) {
   if (cred && cred.access_token) return "Bearer " + cred.access_token;
-  if (cred && cred.api_key) return "Basic " + btoa("API_KEY:" + cred.api_key);
+  if (cred && cred.api_key && teraz < KONIEC_KLUCZY_API) return "Basic " + btoa("API_KEY:" + cred.api_key);
   return null;
 }
 
@@ -137,7 +139,7 @@ function bladPrzerwy(czekajS) {
 }
 
 export {
-  ICU_API, ODWOLANIE_URL, LIMIT_MS, CZEKAJ_DOMYSLNIE_S, POLA_ROZLACZENIA, TYP_KLUCZ_API,
+  ICU_API, ODWOLANIE_URL, LIMIT_MS, CZEKAJ_DOMYSLNIE_S, POLA_ROZLACZENIA, TYP_KLUCZ_API, KONIEC_KLUCZY_API,
   naglowekIntervals, icuWSciezce, przezKluczApi, czekajSekund, zapytajIntervals, odwolajToken, rozlacz, oznaczMartwyToken, bladPrzerwy,
   powiadomOKluczuApi,
 };

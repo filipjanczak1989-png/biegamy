@@ -60,7 +60,7 @@ Deno.serve(async (req)=>{
     const isOwner = !!ath && ath.user_id===user.id;
     const isCoach = !!ath && ath.coach_id===user.id;
     if(!ath || (!isOwner && !isCoach && !ath.is_public)) return J(403,{ok:false,error:'forbidden'});   // owner ∨ trener-TEGO-zawodnika ∨ publiczny profil (is_public)
-    /* odświeżenie z intervals (nowe wywołanie API cudzym tokenem) tylko dla właściciela i jego trenera; publiczny widz dostaje cache */
+    /* odświeżenie z intervals (nowe wywołanie API cudzym tokenem) tylko dla właściciela i jego trenera; publiczny widz dostaje tylko zapis z bazy (627b) */
     const refreshOk = refresh && (isOwner || isCoach);
     const swoj = isOwner || isCoach;
     const wyjscie = (p: any) => (swoj ? p : dlaObcego(p, !!ath.hr_public));   // HR domyślnie PRYWATNY (hr_public=false)
@@ -89,6 +89,9 @@ Deno.serve(async (req)=>{
       const out={ ...cached.raw_data, cached:true };
       return J(200, wyjscie(out));   // cache w bazie NIETKNIĘTY (pełny); okrojenie TYLKO na wyjściu
     }
+    /* 627b (decyzja Filipa 18.12): obcy widz dostaje wyłącznie zapis z bazy. Bez zapisu w bieżącej wersji odpowiedź bez danych, zanim funkcja
+       przeczyta poświadczenia właściciela i zapyta intervals.icu; kopię w bazie odświeża tylko właściciel albo jego trener. */
+    if(!swoj) return J(200,{ok:false,error:'brak_zapisu'});
 
     const { data: cred }=await svc.from('intervals_credentials').select('api_key,access_token').eq('athlete_id',athlete_id).maybeSingle();
     const authH = naglowekIntervals(cred);   // OAuth wygrywa

@@ -5,6 +5,8 @@
 // czasu i tempa, z komentarzem; plan tego dnia domyka się jak przy każdym imporcie (domknij-plan.mjs: dobór po typie; bez powiązania
 // planned_training_id, bo wiarygodneWykonanie wymaga km). Istniejących logów import NIGDY nie nadpisuje ani nie kasuje (dedup po external_id).
 import { chwilaStartu } from "./chwila-startu.mjs";
+import "../../../js/zrodlo-zegarka.mjs";   // 627b: źródło i urządzenie przy treningu (wydmuszka Garmina też jest danymi Garmina)
+const ZEGAREK = /** @type {any} */ (globalThis).BM_ZEGAREK;
 
 export const KOMENTARZ_WYDMUSZKI = "Trening z zegarka — szczegóły niedostępne (Garmin ograniczył dostęp przez intervals.icu)";
 
@@ -40,6 +42,7 @@ export function wierszWydmuszki(a, athleteId, trainingType, rawType) {
     comment: (a.name ? String(a.name).slice(0, 80) + " — " : "") + KOMENTARZ_WYDMUSZKI,
     logged_at: chwilaStartu(a) || a.start_date_local || a.start_date,   // blizna-444: prawdziwa chwila startu, nie czas lokalny jako UTC
     source: "intervals", external_source: "intervals", external_id: String(a.id),
+    icu_zrodlo: ZEGAREK.zrodlo(a), icu_urzadzenie: ZEGAREK.urzadzenie(a),   // 627b, migracja 20261282
     icu_load: null, cadence: null, gap_pace: null, icu_intensity: null,
   };
 }
