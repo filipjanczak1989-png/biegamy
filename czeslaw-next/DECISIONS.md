@@ -5,3 +5,5 @@
 - W pierwszej kolejności rozwijamy moduły deterministyczne możliwe do uruchomienia bez sprzętu. Brak zestawu Android i niewystarczający FPS nie wstrzymują pozostałych prac.
 
 Race odtwarza zwalidowany dziennik zdarzeń pod identycznym planem. Luka w GPS blokuje prognozę. Ograniczenie trybu ultra to jeden komunikat harmonogramu na 300 sekund. Wyłączone domyślnie. Obowiązuje regulamin konkretnego startu.
+
+Body korzysta z 622 do programów i z jednego obserwatora Vision na etap. Zegar grupy nie jest wynikiem zawodnika. Oddech 478 i box obsługuje 641. Dodatkowe rytmy są przykładami do przeglądu trenera. Kamera nie uczestniczy w sesji oddechu.

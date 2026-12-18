@@ -27,3 +27,7 @@ Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --tes
 ## Race
 
 6/6 testów, 10/10 mutacji wykrytych. Symulator przechodzi pełne 24 i 48 godzin w krokach minutowych, także z przerwą, awarią, utratą GPS i odtworzeniem stanu. Czas na linii między próbkami to interpolacja. Nie jest to pomiar sędziowski.
+
+## Body i Breath
+
+5/5 testów. Pierwsza seria wykryła 8/9 mutacji. Dodano sprawdzenie próby naliczenia w pauzie i ponowiono jedyną niewykrytą zmianę. Teraz 9/9. Test syntetycznych stawów sprawdza przerwanie ruchu przy drugiej osobie, luce i starym pomiarze.

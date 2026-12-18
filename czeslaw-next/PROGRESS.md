@@ -4,3 +4,5 @@
 - Runda 6. Zmierzono prawdziwe MultiPose i SinglePose na generowanych klatkach. Profil oszczędny i pomiar inferencji są dostępne przez lokalny serwer profil/serwer.cjs. Limitów Studio nie zmieniono. Następny etap to logika zawodów i pozostałe moduły produktu.
 
 Race. Własne odcinki i formaty, regulamin, ręczne okrążenia, zdarzenia i zapis w pamięci. Przed podłączeniem rzeczywistych danych potrzebna weryfikacja przebiegu przekroczenia linii mety.
+
+Body i Breath. Logika zestawów, prowadzenie serii, rozdzielone źródła wyników. Oryginały 641, 639 i animacje z wcześniejszych gałęzi zachowane jako nowe lokalne zasoby offline. Integracja UI w kolejnym etapie.
