@@ -21,11 +21,11 @@ const TPL = tekst(PL), TEN = tekst(EN);
 const sekcja = (h, od, doT) => { const a = h.indexOf(od), b = h.indexOf(doT, a + 1); assert.ok(a >= 0 && b > a, 'sekcja: ' + od); return tekst(h.slice(a, b)); };
 function pliki(kat, re, out = []) { for (const n of fs.readdirSync(path.join(KORZEN, kat), { withFileTypes: true })) { const p = kat + '/' + n.name; if (n.isDirectory()) pliki(p, re, out); else if (re.test(n.name)) out.push(p); } return out; }
 
-test('(1) obie wersje: historia 1.4 zostaje (od 8.12 obowiązywała 1.5, blizna-525; od 17.12 obowiązuje 1.6, blizna-635), ta sama data, lista zmian; wersja angielska dogoniła polską', () => {
-  assert.match(TPL, /Obowiązuje od: 17 grudnia 2026/); assert.match(TEN, /Effective: 17 December 2026/);
-  assert.match(TPL, /Wersja 1\.6/); assert.match(TEN, /Version 1\.6/);
-  assert.doesNotMatch(TPL, /Wersja 1\.[0-5]\b/); assert.doesNotMatch(TEN, /Version 1\.[0-5]\b/);
-  assert.doesNotMatch(TPL, /Obowiązuje od: (?!17 grudnia 2026)/); assert.doesNotMatch(TEN, /Effective: (?!17 December 2026)/);
+test('(1) obie wersje: historia 1.4 zostaje (od 8.12 obowiązywała 1.5, blizna-525; od 17.12 obowiązywała 1.6, blizna-635; od 18.12 obowiązuje 1.7, blizna-635b), ta sama data, lista zmian; wersja angielska dogoniła polską', () => {
+  assert.match(TPL, /Obowiązuje od: 18 grudnia 2026/); assert.match(TEN, /Effective: 18 December 2026/);
+  assert.match(TPL, /Wersja 1\.7/); assert.match(TEN, /Version 1\.7/);
+  assert.doesNotMatch(TPL, /Wersja 1\.[0-6]\b/); assert.doesNotMatch(TEN, /Version 1\.[0-6]\b/);
+  assert.doesNotMatch(TPL, /Obowiązuje od: (?!18 grudnia 2026)/); assert.doesNotMatch(TEN, /Effective: (?!18 December 2026)/);
   assert.match(PL, /<h4 id="zmiany-1-4">Co się zmieniło w wersji 1\.4 \(2 grudnia 2026\)<\/h4>/); assert.match(EN, /<h4 id="zmiany-1-4">What changed in version 1\.4 \(2 December 2026\)<\/h4>/);
   assert.match(PL, /href="#zmiany"/); assert.match(EN, /href="#zmiany"/);
   const numery = (h) => [...h.matchAll(/<div class="section-num">(\d\d)<\/div>/g)].map((m) => m[1]).join(',');

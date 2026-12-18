@@ -16,14 +16,14 @@ const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\
 const PL = czytaj('privacy.html'), EN = czytaj('privacy-en.html'), SAM = czytaj('tests/blizna-525-polityka-1-5-zdjecia.test.js');
 const tekst = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 
-test('(1) nagłówek: jedna wersja i jedna data w obu językach (od 17.12 obowiązuje 1.6, blizna-635; 1.5 z 8 grudnia zostaje w historii)', () => {
-  assert.match(PL, /Obowiązuje od: 17 grudnia 2026\n/); assert.match(EN, /Effective: 17 December 2026\n/);
-  assert.match(PL, /Wersja 1\.6 · <a href="#zmiany">co się zmieniło<\/a>/); assert.match(EN, /Version 1\.6 · <a href="#zmiany">what changed<\/a>/);
+test('(1) nagłówek: jedna wersja i jedna data w obu językach (od 18.12 obowiązuje 1.7, blizna-635b; 1.5 z 8 grudnia zostaje w historii)', () => {
+  assert.match(PL, /Obowiązuje od: 18 grudnia 2026\n/); assert.match(EN, /Effective: 18 December 2026\n/);
+  assert.match(PL, /Wersja 1\.7 · <a href="#zmiany">co się zmieniło<\/a>/); assert.match(EN, /Version 1\.7 · <a href="#zmiany">what changed<\/a>/);
   assert.equal((PL.match(/Obowiązuje od:/g) || []).length, 1); assert.equal((EN.match(/Effective:/g) || []).length, 1);
   assert.equal((PL.match(/Wersja 1\.\d/g) || []).length, 1); assert.equal((EN.match(/Version 1\.\d/g) || []).length, 1);
 });
 
-test('(2) historia: lista 1.5 (8 grudnia) pod kotwicą zmiany-1-5 (od blizna-635 „co się zmieniło” prowadzi do 1.6), lista 1.4 pod własną kotwicą; kotwice unikalne', () => {
+test('(2) historia: lista 1.5 (8 grudnia) pod kotwicą zmiany-1-5 (od blizna-635b „co się zmieniło” prowadzi do 1.7), lista 1.4 pod własną kotwicą; kotwice unikalne', () => {
   for (const [h, nowa, stara] of [[PL, '<h4 id="zmiany-1-5">Co się zmieniło w wersji 1.5 (8 grudnia 2026)</h4>', '<h4 id="zmiany-1-4">Co się zmieniło w wersji 1.4 (2 grudnia 2026)</h4>'],
     [EN, '<h4 id="zmiany-1-5">What changed in version 1.5 (8 December 2026)</h4>', '<h4 id="zmiany-1-4">What changed in version 1.4 (2 December 2026)</h4>']]) {
     const a = h.indexOf(nowa), b = h.indexOf(stara); assert.ok(a > 0 && b > a, 'nowa nad starą');

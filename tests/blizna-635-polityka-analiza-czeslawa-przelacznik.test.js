@@ -7,6 +7,8 @@
 //   kotwica #zdrowie, do której prowadzi „Więcej” z karty, i wiersz przełącznika w grupie Prywatność w Ustawieniach.
 //   Klocek: ukryte pole przełącznika ma position: absolute; bez position: relative na etykiecie liczyło się od najbliższego przodka
 //   z pozycją (w przewijanym arkuszu Ustawień 400–770 px od suwaka, zmierzone w blizna-634, która łatała tylko swoje użycie).
+//   Od blizny 635b (18.12.2026, polityka 1.7) zdanie o porównaniu w akapicie ma brzmienie z raportu 624b (średnia z 4 tygodni, kilometry
+//   z dwóch tygodni); bieżącą wersję, datę i wpis 1.7 pilnuje blizna-635b, tu zostaje akapit i wpis 1.6 w historii.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -19,15 +21,15 @@ const czytaj = (p) => fs.readFileSync(path.join(KORZEN, p), 'utf8').replace(/\r\
 const PL = czytaj('privacy.html'), EN = czytaj('privacy-en.html'), CSS = czytaj('css/styl-biegamy.css');
 const MOD = czytaj('js/zgoda-analizy.mjs'), PROFIL = czytaj('profil.html'), SAM = czytaj('tests/blizna-635-polityka-analiza-czeslawa-przelacznik.test.js');
 
-const AKAPIT_PL = 'Analiza Czesława działa tylko wtedy, gdy ją włączysz (karta „Nowość: Czesław analizuje Twoje treningi” albo przełącznik „Analiza Czesława” w Ustawieniach, sekcja Prywatność). Czesław porównuje wtedy Twój ostatni trening z planem: dystans, tempo, tętno i Twoje odczucie. Skrót tych danych, bez nazwiska i danych kontaktowych, trafia do modelu AI. Treści rozmowy nie zapisujemy. Twój trener widzi analizę tylko wtedy, gdy masz ją włączoną. Wyłączysz ją jednym kliknięciem w Ustawieniach; od tej chwili Czesław nie korzysta z Twoich danych o zdrowiu. Zapisujemy, kiedy i na jaki tekst karty się zgodziłeś.';
-const AKAPIT_EN = 'Czesław\'s analysis works only if you turn it on (the “Nowość: Czesław analizuje Twoje treningi” card or the “Analiza Czesława” switch in Settings, Privacy section). Czesław then compares your latest workout with the plan: distance, pace, heart rate and how you felt. A summary of this data, without your surname or contact details, is sent to an AI model. We do not store the content of the conversation. Your coach sees the analysis only while you have it turned on. You can turn it off with one click in Settings; from that moment Czesław does not use your health data. We record when you gave your consent and which version of the card text you agreed to.';
+const AKAPIT_PL = 'Analiza Czesława działa tylko wtedy, gdy ją włączysz (karta „Nowość: Czesław analizuje Twoje treningi” albo przełącznik „Analiza Czesława” w Ustawieniach, sekcja Prywatność). Czesław porównuje wtedy Twój ostatni trening z planem i ze średnią z Twoich treningów tego samego rodzaju z ostatnich 4 tygodni (dystans, tempo, tętno i Twoje odczucie) i liczy kilometry z tego i poprzedniego tygodnia. Skrót tych danych, bez nazwiska i danych kontaktowych, trafia do modelu AI. Treści rozmowy nie zapisujemy. Twój trener widzi analizę tylko wtedy, gdy masz ją włączoną. Wyłączysz ją jednym kliknięciem w Ustawieniach; od tej chwili Czesław nie korzysta z Twoich danych o zdrowiu. Zapisujemy, kiedy i na jaki tekst karty się zgodziłeś.';
+const AKAPIT_EN = 'Czesław\'s analysis works only if you turn it on (the “Nowość: Czesław analizuje Twoje treningi” card or the “Analiza Czesława” switch in Settings, Privacy section). Czesław then compares your latest workout with the plan and with the average of your workouts of the same type from the last 4 weeks (distance, pace, heart rate and how you felt), and adds up your kilometres for this week and the previous one. A summary of this data, without your surname or contact details, is sent to an AI model. We do not store the content of the conversation. Your coach sees the analysis only while you have it turned on. You can turn it off with one click in Settings; from that moment Czesław does not use your health data. We record when you gave your consent and which version of the card text you agreed to.';
 
 const kawalek = (h, od, doT) => { const a = h.indexOf(od), b = h.indexOf(doT, a + 1); assert.ok(a >= 0 && b > a, 'brak fragmentu: ' + od); return h.slice(a, b); };
 const sekcja4PL = () => kawalek(PL, '<div class="section" id="zdrowie">', '<!-- 5 -->');
 const sekcja4EN = () => kawalek(EN, '<div class="section-num">04</div>', '<!-- 5 -->');
 const ile = (h, s) => h.split(s).length - 1;
 
-test('(1) polska polityka: akapit Filipa słowo w słowo, raz, w sekcji 04 po liście danych i przed ramką', () => {
+test('(1) polska polityka: akapit Filipa słowo w słowo (od 635b ze zdaniem 1.7), raz, w sekcji 04 po liście danych i przed ramką', () => {
   const p = '<p id="analiza-czeslawa">' + AKAPIT_PL + '</p>';
   assert.equal(ile(PL, p), 1, 'akapit dokładnie raz i dokładnie w tym brzmieniu');
   assert.equal(ile(PL, 'Analiza Czesława działa tylko wtedy'), 1);
@@ -46,13 +48,11 @@ test('(2) wersja angielska: ten sam akapit pod tą samą kotwicą, w sekcji 4 pr
   for (const nazwa of ['Nowość: Czesław analizuje Twoje treningi', 'Analiza Czesława']) { assert.ok(AKAPIT_PL.includes('„' + nazwa + '”'), nazwa); assert.ok(AKAPIT_EN.includes('“' + nazwa + '”'), nazwa); }
 });
 
-test('(3) wersja 1.6 z 17 grudnia 2026 w obu językach; historia: 1.6 nad 1.5 nad 1.4, kotwice unikalne', () => {
-  assert.match(PL, /Obowiązuje od: 17 grudnia 2026\n/); assert.match(EN, /Effective: 17 December 2026\n/);
-  assert.match(PL, /Wersja 1\.6 · <a href="#zmiany">co się zmieniło<\/a>/); assert.match(EN, /Version 1\.6 · <a href="#zmiany">what changed<\/a>/);
+test('(3) historia: wpis 1.6 z 17 grudnia 2026 pod kotwicą zmiany-1-6 (od blizna-635b bieżąca jest 1.7) nad 1.5 nad 1.4, kotwice unikalne', () => {
   for (const [h, n16, wpis, n15, n14] of [
-    [PL, '<h4 id="zmiany">Co się zmieniło w wersji 1.6 (17 grudnia 2026)</h4>', '<li><strong>Analiza Czesława</strong> (sekcja 4): opisaliśmy, kiedy Czesław analizuje Twoje treningi, co trafia do modelu AI, kto widzi analizę i jak ją wyłączyć.</li>',
+    [PL, '<h4 id="zmiany-1-6">Co się zmieniło w wersji 1.6 (17 grudnia 2026)</h4>', '<li><strong>Analiza Czesława</strong> (sekcja 4): opisaliśmy, kiedy Czesław analizuje Twoje treningi, co trafia do modelu AI, kto widzi analizę i jak ją wyłączyć.</li>',
       '<h4 id="zmiany-1-5">Co się zmieniło w wersji 1.5 (8 grudnia 2026)</h4>', '<h4 id="zmiany-1-4">Co się zmieniło w wersji 1.4 (2 grudnia 2026)</h4>'],
-    [EN, '<h4 id="zmiany">What changed in version 1.6 (17 December 2026)</h4>', '<li><strong>Czesław\'s analysis</strong> (section 4): we described when Czesław analyses your workouts, what is sent to the AI model, who sees the analysis and how to turn it off.</li>',
+    [EN, '<h4 id="zmiany-1-6">What changed in version 1.6 (17 December 2026)</h4>', '<li><strong>Czesław\'s analysis</strong> (section 4): we described when Czesław analyses your workouts, what is sent to the AI model, who sees the analysis and how to turn it off.</li>',
       '<h4 id="zmiany-1-5">What changed in version 1.5 (8 December 2026)</h4>', '<h4 id="zmiany-1-4">What changed in version 1.4 (2 December 2026)</h4>']]) {
     for (const s of [n16, wpis, n15, n14]) assert.equal(ile(h, s), 1, s);
     const a = h.indexOf(n16), w = h.indexOf(wpis), b = h.indexOf(n15), c = h.indexOf(n14);
