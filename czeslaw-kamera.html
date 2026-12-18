@@ -1,107 +1,270 @@
 <!doctype html>
 <html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net https://tfhub.dev https://storage.googleapis.com https://www.kaggle.com; style-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:">
-<title>Czesław w kamerze</title>
-<link rel="stylesheet" href="css/styl-biegamy.css">
-<link rel="stylesheet" href="css/czeslaw-kamera.css">
-<script src="js/czeslaw-kamera.mjs"></script>
-</head>
-<body>
-<header><h1>Czesław w kamerze</h1>
-<label>Ćwiczenie <select id="cwiczenie" class="st-pole"><option value="przysiad">Przysiad</option><option value="deska">Deska</option></select></label>
-<button id="stop" class="st-przycisk st-przycisk--drugi">Stop</button>
-<button id="bol" class="st-przycisk st-przycisk--drugi">Coś boli</button></header>
-<section id="zgoda" class="st-karta">
-<p>Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.</p>
-<button id="start" class="st-przycisk">Włącz kamerę</button>
-<button id="odmowa" class="st-przycisk st-przycisk--drugi">Nie teraz</button>
-</section>
-<main id="stanowisko" hidden>
-<div class="podglad"><video id="obraz" autoplay muted playsinline></video><canvas id="szkielet" width="640" height="480"></canvas></div>
-<section class="st-karta"><div id="licznik">0</div><div id="jednostka">Powtórzenia</div><p id="wskazowka" aria-live="polite"></p></section>
-</main>
-<p id="status" role="status"></p><output id="diag" hidden></output>
-<script>
-'use strict';
-const el = id => document.getElementById(id);
-const logika = globalThis.BM_CZESLAW_KAMERA;
-const obraz = el('obraz'), plotno = el('szkielet'), rys = plotno.getContext('2d');
-let strumien, detektor, sesja=0, klatka=0, aktywny=false, ostatnia=0, zajety=false;
-let analiza=logika.utworz();
-const dozwolone=new Set(logika.kwestie());
-const krawedzie=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
-el('diag').hidden=new URLSearchParams(location.search).get('diag')!=='1';
-function mow(tekst) {
-  if(!dozwolone.has(tekst)||!window.speechSynthesis) return;
-  const glos=speechSynthesis.getVoices().find(g=>g.localService && g.lang.toLowerCase()==='pl-pl');
-  if(!glos) return;
-  const zdanie=new SpeechSynthesisUtterance(tekst); zdanie.lang='pl-PL'; zdanie.voice=glos; speechSynthesis.speak(zdanie);
-}
-function zatrzymaj() {
-  sesja++; aktywny=false; cancelAnimationFrame(klatka);
-  strumien?.getTracks().forEach(t=>t.stop()); strumien=null; obraz.srcObject=null;
-  rys.clearRect(0,0,plotno.width,plotno.height);
-  window.speechSynthesis?.cancel();
-  el('zgoda').hidden=false; el('stanowisko').hidden=true; el('start').disabled=false;
-}
-function biblioteka(url) {
-  return new Promise((ok,blad)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=blad;document.head.append(s);});
-}
-let ladowanie;
-function model() {
-  return ladowanie ||= (async()=>{
-    await biblioteka('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
-    await biblioteka('https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js');
-    await tf.setBackend('webgl'); await tf.ready();
-    return poseDetection.createDetector(poseDetection.SupportedModels.MoveNet,{modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,enableSmoothing:false});
-  })().catch(e=>{ladowanie=null;throw e;});
-}
-function rysuj(p) {
-  rys.clearRect(0,0,plotno.width,plotno.height);
-  rys.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--st-ok').trim(); rys.lineWidth=2;
-  for(const [a,b] of krawedzie) if(logika.pewny(p[a])&&logika.pewny(p[b])) {
-    rys.beginPath();rys.moveTo(p[a].x,p[a].y);rys.lineTo(p[b].x,p[b].y);rys.stroke();
-  }
-}
-async function petla(t,id) {
-  if(!aktywny||id!==sesja) return;
-  if(!zajety && t-ostatnia>=1000/15 && obraz.readyState>=2) {
-    const dt=t-ostatnia; ostatnia=t; zajety=true; const poczatek=performance.now();
-    try {
-      const pozy=await detektor.estimatePoses(obraz);
-      if(!aktywny||id!==sesja) return;
-      const p=pozy[0]?.keypoints||[];
-      plotno.width=obraz.videoWidth;plotno.height=obraz.videoHeight;rysuj(p);
-      const w=analiza.krok(p,t);
-      el('licznik').textContent=el('cwiczenie').value==='deska'?Math.floor(w.czas/1000):w.licznik;
-      el('wskazowka').textContent=w.wskazowka;w.mowa.forEach(mow);
-      if(!el('diag').hidden) el('diag').textContent='FPS: '+(1000/dt).toFixed(1)+' | Klatka: '+(performance.now()-poczatek).toFixed(1)+' ms | Pewne punkty: '+p.filter(logika.pewny).length;
-    } catch { if(id===sesja){zatrzymaj();el('status').textContent='Nie udało się analizować obrazu.';} }
-    finally { zajety=false; }
-  }
-  if(aktywny&&id===sesja) klatka=requestAnimationFrame(t=>petla(t,id));
-}
-el('start').onclick=async()=>{
-  const id=++sesja;el('start').disabled=true;el('status').textContent='Uruchamiam kamerę.';
-  try {
-    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{exact:640},height:{exact:480}}});
-    if(id!==sesja){s.getTracks().forEach(t=>t.stop());return;}
-    strumien=s;obraz.srcObject=s;await obraz.play();detektor=await model();
-    if(id!==sesja)return;
-    analiza=logika.utworz(el('cwiczenie').value);ostatnia=performance.now();aktywny=true;
-    el('zgoda').hidden=true;el('stanowisko').hidden=false;el('status').textContent='';
-    klatka=requestAnimationFrame(t=>petla(t,id));
-  }catch{if(id===sesja){zatrzymaj();el('status').textContent='Kamera lub model niedostępne.';}}
-};
-el('cwiczenie').onchange=()=>{analiza=logika.utworz(el('cwiczenie').value);el('licznik').textContent='0';el('jednostka').textContent=el('cwiczenie').value==='deska'?'Sekundy':'Powtórzenia';};
-el('stop').onclick=zatrzymaj;
-el('odmowa').onclick=()=>{zatrzymaj();el('status').textContent='Kamera wyłączona.';};
-el('bol').onclick=()=>{zatrzymaj();el('status').textContent=logika.BOL;mow(logika.BOL);};
-addEventListener('pagehide',zatrzymaj);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)zatrzymaj();});
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net https://tfhub.dev https://storage.googleapis.com https://www.kaggle.com; style-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:"
+    />
+    <title>Czesław w kamerze</title>
+    <link rel="stylesheet" href="css/styl-biegamy.css" />
+    <link rel="stylesheet" href="css/czeslaw-kamera.css" />
+    <script src="js/czeslaw-kamera.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Czesław w kamerze</h1>
+      <label
+        >Ćwiczenie
+        <select id="cwiczenie" class="st-pole">
+          <option value="przysiad">Przysiad</option>
+          <option value="deska">Deska</option>
+        </select></label
+      >
+      <button id="stop" class="st-przycisk st-przycisk--drugi">Stop</button>
+      <button id="bol" class="st-przycisk st-przycisk--drugi">Coś boli</button>
+    </header>
+    <section id="zgoda" class="st-karta">
+      <p>
+        Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać
+        technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie
+        zapisujemy.
+      </p>
+      <button id="start" class="st-przycisk">Włącz kamerę</button>
+      <button id="odmowa" class="st-przycisk st-przycisk--drugi">
+        Nie teraz
+      </button>
+    </section>
+    <main id="stanowisko" hidden>
+      <div class="podglad">
+        <video id="obraz" autoplay muted playsinline></video
+        ><canvas id="szkielet" width="640" height="480"></canvas>
+      </div>
+      <section class="st-karta">
+        <div id="licznik">0</div>
+        <div id="jednostka">Powtórzenia</div>
+        <p id="wskazowka" aria-live="polite"></p>
+      </section>
+    </main>
+    <p id="status" role="status"></p>
+    <output id="diag" hidden></output>
+    <script>
+      'use strict';
+      // Katalog wersji 4 MoveNet SinglePose Lightning. TF Hub sam dopisuje nazwę manifestu.
+      const BAZA_MODELU =
+        'https://tfhub.dev/google/tfjs-model/movenet/singlepose/lightning/4';
+      // Limit obciążenia dla komputerów z 4 GB pamięci.
+      const ODSTEP_KLATEK = 1000 / 15;
+      const el = (id) => document.getElementById(id);
+      const logika = globalThis.BM_CZESLAW_KAMERA;
+      const obraz = el('obraz');
+      const plotno = el('szkielet');
+      const rys = plotno.getContext('2d');
+      let strumien;
+      let detektor;
+      let sesja = 0;
+      let klatka = 0;
+      let aktywny = false;
+      let ostatnia = 0;
+      let zajety = false;
+      let analiza = logika.utworz();
+      const dozwolone = new Set(logika.kwestie());
+      // Połączenia punktów MoveNet na kończynach i tułowiu.
+      const krawedzie = [
+        [5, 6],
+        [5, 7],
+        [7, 9],
+        [6, 8],
+        [8, 10],
+        [5, 11],
+        [6, 12],
+        [11, 12],
+        [11, 13],
+        [13, 15],
+        [12, 14],
+        [14, 16],
+      ];
+      el('diag').hidden =
+        new URLSearchParams(location.search).get('diag') !== '1';
+      function mow(tekst) {
+        if (!dozwolone.has(tekst) || !window.speechSynthesis) return;
+        const glos = speechSynthesis
+          .getVoices()
+          .find((g) => g.localService && g.lang.toLowerCase() === 'pl-pl');
+        if (!glos) return;
+        const zdanie = new SpeechSynthesisUtterance(tekst);
+        zdanie.lang = 'pl-PL';
+        zdanie.voice = glos;
+        speechSynthesis.speak(zdanie);
+      }
+      function zatrzymaj() {
+        sesja++;
+        aktywny = false;
+        cancelAnimationFrame(klatka);
+        strumien?.getTracks().forEach((t) => t.stop());
+        strumien = null;
+        obraz.srcObject = null;
+        rys.clearRect(0, 0, plotno.width, plotno.height);
+        window.speechSynthesis?.cancel();
+        el('zgoda').hidden = false;
+        el('stanowisko').hidden = true;
+        el('start').disabled = false;
+      }
+      function biblioteka(url) {
+        return new Promise((ok, blad) => {
+          const s = document.createElement('script');
+          s.src = url;
+          s.onload = ok;
+          s.onerror = blad;
+          document.head.append(s);
+        });
+      }
+      let ladowanie;
+      function model() {
+        return (ladowanie ||= (async () => {
+          // Osobne moduły działają przy zakazie dynamicznego wykonania kodu w CSP.
+          for (const pakiet of [
+            'tfjs-core',
+            'tfjs-converter',
+            'tfjs-backend-cpu',
+            'tfjs-backend-webgl',
+          ]) {
+            await biblioteka(
+              'https://cdn.jsdelivr.net/npm/@tensorflow/' +
+                pakiet +
+                '@4.22.0/dist/' +
+                pakiet.replace('tfjs-', 'tf-') +
+                '.min.js',
+            );
+          }
+          await biblioteka(
+            'https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js',
+          );
+          await tf.setBackend('webgl');
+          await tf.ready();
+          return poseDetection.createDetector(
+            poseDetection.SupportedModels.MoveNet,
+            {
+              modelUrl: BAZA_MODELU.startsWith('https://tfhub.dev/')
+                ? BAZA_MODELU
+                : BAZA_MODELU + '/model.json',
+              modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,
+              enableSmoothing: false,
+            },
+          );
+        })().catch((e) => {
+          ladowanie = null;
+          throw e;
+        }));
+      }
+      function rysuj(p) {
+        rys.clearRect(0, 0, plotno.width, plotno.height);
+        rys.strokeStyle = getComputedStyle(document.documentElement)
+          .getPropertyValue('--st-ok')
+          .trim();
+        rys.lineWidth = 2;
+        for (const [a, b] of krawedzie)
+          if (logika.pewny(p[a]) && logika.pewny(p[b])) {
+            rys.beginPath();
+            rys.moveTo(p[a].x, p[a].y);
+            rys.lineTo(p[b].x, p[b].y);
+            rys.stroke();
+          }
+      }
+      async function petla(t, id) {
+        if (!aktywny || id !== sesja) return;
+        if (!zajety && t - ostatnia >= ODSTEP_KLATEK && obraz.readyState >= 2) {
+          const dt = t - ostatnia;
+          ostatnia = t;
+          zajety = true;
+          const poczatek = performance.now();
+          try {
+            const pozy = await detektor.estimatePoses(obraz);
+            if (!aktywny || id !== sesja) return;
+            const p = pozy[0]?.keypoints || [];
+            plotno.width = obraz.videoWidth;
+            plotno.height = obraz.videoHeight;
+            rysuj(p);
+            const w = analiza.krok(p, t);
+            el('licznik').textContent =
+              el('cwiczenie').value === 'deska'
+                ? Math.floor(w.czas / 1000)
+                : w.licznik;
+            el('wskazowka').textContent = w.wskazowka;
+            w.mowa.forEach(mow);
+            if (!el('diag').hidden)
+              el('diag').textContent =
+                'FPS: ' +
+                (1000 / dt).toFixed(1) +
+                ' | Klatka: ' +
+                (performance.now() - poczatek).toFixed(1) +
+                ' ms | Pewne punkty: ' +
+                p.filter(logika.pewny).length;
+          } catch {
+            if (id === sesja) {
+              zatrzymaj();
+              el('status').textContent = 'Nie udało się analizować obrazu.';
+            }
+          } finally {
+            zajety = false;
+          }
+        }
+        if (aktywny && id === sesja)
+          klatka = requestAnimationFrame((t) => petla(t, id));
+      }
+      el('start').onclick = async () => {
+        const id = ++sesja;
+        el('start').disabled = true;
+        el('status').textContent = 'Uruchamiam kamerę.';
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { width: { exact: 640 }, height: { exact: 480 } },
+          });
+          if (id !== sesja) {
+            s.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          strumien = s;
+          obraz.srcObject = s;
+          await obraz.play();
+          detektor = await model();
+          if (id !== sesja) return;
+          analiza = logika.utworz(el('cwiczenie').value);
+          ostatnia = performance.now();
+          aktywny = true;
+          el('zgoda').hidden = true;
+          el('stanowisko').hidden = false;
+          el('status').textContent = '';
+          klatka = requestAnimationFrame((t) => petla(t, id));
+        } catch {
+          if (id === sesja) {
+            zatrzymaj();
+            el('status').textContent = 'Kamera lub model niedostępne.';
+          }
+        }
+      };
+      el('cwiczenie').onchange = () => {
+        analiza = logika.utworz(el('cwiczenie').value);
+        el('licznik').textContent = '0';
+        el('jednostka').textContent =
+          el('cwiczenie').value === 'deska' ? 'Sekundy' : 'Powtórzenia';
+      };
+      el('stop').onclick = zatrzymaj;
+      el('odmowa').onclick = () => {
+        zatrzymaj();
+        el('status').textContent = 'Kamera wyłączona.';
+      };
+      el('bol').onclick = () => {
+        zatrzymaj();
+        el('status').textContent = logika.BOL;
+        mow(logika.BOL);
+      };
+      addEventListener('pagehide', zatrzymaj);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) zatrzymaj();
+      });
+    </script>
+  </body>
 </html>
