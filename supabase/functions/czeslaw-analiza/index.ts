@@ -1,4 +1,5 @@
-// czeslaw-analiza (blizna 624): Czesław czyta plan zawodnika na dziś i 6 kolejnych dni oraz ostatni zapisany trening na tle planu i mówi to w 2 do 4 zdaniach.
+// czeslaw-analiza (blizna 624): Czesław czyta plan zawodnika na dziś i 6 kolejnych dni oraz ostatni zapisany trening na tle planu i mówi to w 3 do 4 zdaniach.
+// Od blizny 624b także treningi z 43 dni: ostatni na tle średniej z 4 tygodni, kilometry tego i poprzedniego tygodnia, treningi i najdłuższy bieg z 14 dni.
 //
 // Woła stanowisko czeslaw-demo.html: trener o swoim zawodniku, trener i tester o sobie. Zwykłe konto zawodnika dostaje 403, jak w rozmowie.
 // Zgoda: zgody analizy (nr 1 i nr 2) zawodnika, którego dotyczy analiza, przez maZgodeNaAnalize z _shared/zgody.mjs (paczka 627z): ta sama lista
@@ -82,6 +83,12 @@ Deno.serve(async (req) => {
         const { data, error } = await admin.from("training_logs").select("training_type, distance_km, duration, pace, heart_rate, feel, logged_at, planned_training_id").eq("athlete_id", zawodnikId).not("training_type", "like", "__badge__%").order("logged_at", { ascending: false }).limit(1);
         if (error) throw error;
         return (data && data[0]) || null;
+      },
+      // Historia do porównań (624b): te same kolumny co ostatni trening bez powiązania z planem; odczyt od chwili podanej przez moduł, najwyżej 200 wierszy.
+      historia: async (zawodnikId: string, od: string) => {
+        const { data, error } = await admin.from("training_logs").select("training_type, distance_km, duration, pace, heart_rate, feel, logged_at").eq("athlete_id", zawodnikId).not("training_type", "like", "__badge__%").gte("logged_at", od).order("logged_at", { ascending: false }).limit(200);
+        if (error) throw error;
+        return data || [];
       },
       model: async ({ systemBloki, messages, maxTokens }: { systemBloki: unknown[]; messages: unknown[]; maxTokens: number }) => {
         // Bez strumienia: odpowiedź idzie tylko na ekran, w całości. Myślenie wyłączone jak w rozmowie (blizna 620).
