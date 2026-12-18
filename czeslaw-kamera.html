@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net https://tfhub.dev https://storage.googleapis.com https://www.kaggle.com; style-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:"
+      content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://tfhub.dev https://storage.googleapis.com https://www.kaggle.com; style-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:"
     />
     <title>Czesław w kamerze</title>
     <link rel="stylesheet" href="css/styl-biegamy.css" />
@@ -54,8 +54,7 @@
       // Katalog wersji 4 MoveNet SinglePose Lightning. TF Hub sam dopisuje nazwę manifestu.
       const BAZA_MODELU =
         'https://tfhub.dev/google/tfjs-model/movenet/singlepose/lightning/4';
-      // Limit obciążenia dla komputerów z 4 GB pamięci.
-      const ODSTEP_KLATEK = 1000 / 15;
+      let backend;
       const el = (id) => document.getElementById(id);
       const logika = globalThis.BM_CZESLAW_KAMERA;
       const obraz = el('obraz');
@@ -65,8 +64,8 @@
       let detektor;
       let sesja = 0;
       let klatka = 0;
-      let aktywny = false;
       let ostatnia = 0;
+      let ostatniWynik = 0;
       let zajety = false;
       let analiza = logika.utworz();
       const dozwolone = new Set(logika.kwestie());
@@ -100,8 +99,10 @@
       }
       function zatrzymaj() {
         sesja++;
-        aktywny = false;
-        cancelAnimationFrame(klatka);
+        clearTimeout(klatka);
+        zakonczCPU?.();
+        el('diag').textContent = '';
+        el('status').textContent = '';
         strumien?.getTracks().forEach((t) => t.stop());
         strumien = null;
         obraz.srcObject = null;
@@ -120,35 +121,118 @@
           document.head.append(s);
         });
       }
+      // Jedna wersja rdzenia, backendów i plików binarnych WASM.
+      const WERSJA_TF = '4.22.0';
+      const pakiety = new Map();
+
+      function katalog(pakiet) {
+        return 'https://cdn.jsdelivr.net/npm/@tensorflow/' + pakiet +
+          '@' + WERSJA_TF + '/dist/';
+      }
+
+      function adresPakietu(pakiet) {
+        return katalog(pakiet) + pakiet.replace('tfjs-', 'tf-') + '.min.js';
+      }
+
+      async function zaladuj(pakiet) {
+        if (pakiety.has(pakiet)) return pakiety.get(pakiet);
+        const proba = biblioteka(adresPakietu(pakiet));
+        pakiety.set(pakiet, proba);
+        try {
+          await proba;
+        } catch (blad) {
+          pakiety.delete(pakiet);
+          throw blad;
+        }
+      }
+
+      async function uruchomBackend() {
+        const odrzucone = [];
+        let nazwa = logika.wybierzBackend(odrzucone);
+        while (nazwa) {
+          try {
+            await zaladuj('tfjs-backend-' + nazwa);
+            if (nazwa === 'wasm') {
+              tf.wasm.setWasmPaths(katalog('tfjs-backend-wasm'));
+            }
+            if (await tf.setBackend(nazwa)) {
+              await tf.ready();
+              if (tf.getBackend() === nazwa) return nazwa;
+            }
+          } catch {
+            // Także brak skryptu lub binarnego pliku WASM pozwala na kolejną próbę.
+          }
+          odrzucone.push(nazwa);
+          nazwa = logika.wybierzBackend(odrzucone);
+        }
+        throw new Error('Nie można uruchomić analizy.');
+      }
+
+      // Kod detektora jest wspólny dla strony i osobnego wątku CPU.
+      const DETEKTOR_URL =
+        'https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js';
+      const modelUrl = BAZA_MODELU.startsWith('https://tfhub.dev/')
+        ? BAZA_MODELU
+        : BAZA_MODELU + '/model.json';
+
+      let zakonczCPU;
+      async function przygotujCPU() {
+        const watek = new Worker('js/czeslaw-kamera-cpu.js');
+        let przerwany = false;
+        let odrzuc;
+        zakonczCPU = () => {
+          przerwany = true;
+          watek.terminate();
+          odrzuc?.(new Error('Przerwano analizę.'));
+          zakonczCPU = null;
+        };
+        function zlec(dane, transfer = []) {
+          return new Promise((ok, blad) => {
+            odrzuc = blad;
+            watek.onerror = () => blad(new Error('Błąd wątku CPU.'));
+            watek.onmessage = ({ data }) => {
+              odrzuc = null;
+              if (data.blad) blad(new Error('Błąd analizy CPU.'));
+              else ok(data.wynik);
+            };
+            watek.postMessage(dane, transfer);
+          });
+        }
+        await zlec({
+          modelUrl,
+          skrypty: [
+            adresPakietu('tfjs-core'),
+            adresPakietu('tfjs-converter'),
+            adresPakietu('tfjs-backend-cpu'),
+            DETEKTOR_URL,
+          ],
+        });
+        return {
+          async estimatePoses(wideo) {
+            const klatka = await createImageBitmap(wideo);
+            if (przerwany) {
+              klatka.close();
+              return [];
+            }
+            return zlec({ klatka }, [klatka]);
+          },
+        };
+      }
+
       let ladowanie;
       function model() {
         return (ladowanie ||= (async () => {
-          // Osobne moduły działają przy zakazie dynamicznego wykonania kodu w CSP.
-          for (const pakiet of [
-            'tfjs-core',
-            'tfjs-converter',
-            'tfjs-backend-cpu',
-            'tfjs-backend-webgl',
-          ]) {
-            await biblioteka(
-              'https://cdn.jsdelivr.net/npm/@tensorflow/' +
-                pakiet +
-                '@4.22.0/dist/' +
-                pakiet.replace('tfjs-', 'tf-') +
-                '.min.js',
-            );
-          }
-          await biblioteka(
-            'https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js',
-          );
-          await tf.setBackend('webgl');
-          await tf.ready();
+          await zaladuj('tfjs-core');
+          await zaladuj('tfjs-converter');
+          // WebGL korzysta też z operacji pakietu CPU.
+          await zaladuj('tfjs-backend-cpu');
+          backend = await uruchomBackend();
+          if (backend === 'cpu') return null;
+          await biblioteka(DETEKTOR_URL);
           return poseDetection.createDetector(
             poseDetection.SupportedModels.MoveNet,
             {
-              modelUrl: BAZA_MODELU.startsWith('https://tfhub.dev/')
-                ? BAZA_MODELU
-                : BAZA_MODELU + '/model.json',
+              modelUrl,
               modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,
               enableSmoothing: false,
             },
@@ -172,46 +256,59 @@
             rys.stroke();
           }
       }
-      async function petla(t, id) {
-        if (!aktywny || id !== sesja) return;
-        if (!zajety && t - ostatnia >= ODSTEP_KLATEK && obraz.readyState >= 2) {
-          const dt = t - ostatnia;
-          ostatnia = t;
-          zajety = true;
-          const poczatek = performance.now();
-          try {
-            const pozy = await detektor.estimatePoses(obraz);
-            if (!aktywny || id !== sesja) return;
-            const p = pozy[0]?.keypoints || [];
-            plotno.width = obraz.videoWidth;
-            plotno.height = obraz.videoHeight;
-            rysuj(p);
-            const w = analiza.krok(p, t);
-            el('licznik').textContent =
-              el('cwiczenie').value === 'deska'
-                ? Math.floor(w.czas / 1000)
-                : w.licznik;
-            el('wskazowka').textContent = w.wskazowka;
-            w.mowa.forEach(mow);
-            if (!el('diag').hidden)
-              el('diag').textContent =
-                'FPS: ' +
-                (1000 / dt).toFixed(1) +
-                ' | Klatka: ' +
-                (performance.now() - poczatek).toFixed(1) +
-                ' ms | Pewne punkty: ' +
-                p.filter(logika.pewny).length;
-          } catch {
-            if (id === sesja) {
-              zatrzymaj();
-              el('status').textContent = 'Nie udało się analizować obrazu.';
-            }
-          } finally {
-            zajety = false;
-          }
+      // Następną próbę planujemy dopiero po zakończeniu bieżącej.
+      function zaplanuj(id) {
+        if (id !== sesja) return;
+        const zwloka = logika.odstep(backend, performance.now() - ostatnia);
+        klatka = setTimeout(() => petla(id), zwloka);
+      }
+
+      async function petla(id) {
+        if (id !== sesja) return;
+        const t = performance.now();
+        const dt = t - ostatnia;
+        // Timer może obudzić się za wcześnie. Poprzednia sesja może jeszcze liczyć.
+        if (zajety || obraz.readyState < 2 || dt < logika.odstep(backend, 0)) {
+          zaplanuj(id);
+          return;
         }
-        if (aktywny && id === sesja)
-          klatka = requestAnimationFrame((t) => petla(t, id));
+        ostatnia = t;
+        zajety = true;
+        const biezacaAnaliza = analiza;
+        try {
+          const pozy = await detektor.estimatePoses(obraz);
+          if (id !== sesja || analiza !== biezacaAnaliza) return;
+          const p = pozy[0]?.keypoints || [];
+          rysuj(p);
+          const wynik = analiza.krok(p, t);
+          el('licznik').textContent =
+            el('cwiczenie').value === 'deska'
+              ? Math.floor(wynik.czas / 1000)
+              : wynik.licznik;
+          el('wskazowka').textContent = wynik.wskazowka;
+          wynik.mowa.forEach(mow);
+          if (!el('diag').hidden) {
+            // Mierzymy odstęp między wynikami, łącznie z kosztem pierwszej analizy.
+            const koniec = performance.now();
+            const fps = 1000 / (koniec - ostatniWynik);
+            ostatniWynik = koniec;
+            el('diag').textContent =
+              'Backend: ' + backend +
+              ' | FPS: ' + fps.toFixed(1) +
+              ' | Klatka: ' + (koniec - t).toFixed(1) +
+              ' ms | Pewne punkty: ' + p.filter(logika.pewny).length +
+              ' | Wideo: ' + obraz.videoWidth + '×' + obraz.videoHeight +
+              ' | Czas wideo: ' + obraz.currentTime.toFixed(1) + ' s';
+          }
+        } catch {
+          if (id === sesja) {
+            zatrzymaj();
+            el('status').textContent = 'Nie udało się analizować obrazu.';
+          }
+        } finally {
+          zajety = false;
+          zaplanuj(id);
+        }
       }
       el('start').onclick = async () => {
         const id = ++sesja;
@@ -228,22 +325,41 @@
           }
           strumien = s;
           obraz.srcObject = s;
-          await obraz.play();
-          detektor = await model();
-          if (id !== sesja) return;
-          analiza = logika.utworz(el('cwiczenie').value);
-          ostatnia = performance.now();
-          aktywny = true;
           el('zgoda').hidden = true;
           el('stanowisko').hidden = false;
-          el('status').textContent = '';
-          klatka = requestAnimationFrame((t) => petla(t, id));
+          el('licznik').textContent = '0';
+          el('wskazowka').textContent = '';
+          el('status').textContent = 'Czesław się rozgrzewa…';
+          await obraz.play();
         } catch {
           if (id === sesja) {
             zatrzymaj();
-            el('status').textContent = 'Kamera lub model niedostępne.';
+            el('status').textContent = 'Kamera niedostępna.';
           }
+          return;
         }
+        if (id !== sesja) return;
+        try {
+          const wynik = await model();
+          if (id !== sesja) return;
+          const gotowy = wynik ?? await przygotujCPU();
+          if (id !== sesja) return;
+          detektor = gotowy;
+        } catch {
+          if (id === sesja) {
+            zakonczCPU?.();
+            el('status').textContent = 'Nie udało się wczytać modelu. Działa tylko podgląd.';
+          }
+          return;
+        }
+        if (id !== sesja) return;
+        analiza = logika.utworz(el('cwiczenie').value);
+        el('diag').textContent = 'Backend: ' + backend;
+        el('status').textContent = backend === 'cpu' ? logika.WOLNY : '';
+        if (backend === 'cpu') mow(logika.WOLNY);
+        ostatnia = performance.now();
+        ostatniWynik = ostatnia;
+        zaplanuj(id);
       };
       el('cwiczenie').onchange = () => {
         analiza = logika.utworz(el('cwiczenie').value);

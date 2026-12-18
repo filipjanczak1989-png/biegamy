@@ -116,6 +116,7 @@ test('zamknięta lista kwestii', async () => {
 test('prywatność źródeł', () => {
   for (const plik of [
     'js/czeslaw-kamera.mjs',
+    'js/czeslaw-kamera-cpu.js',
     'czeslaw-kamera.html',
     'css/czeslaw-kamera.css',
   ]) {
@@ -285,3 +286,213 @@ test('przerwa w obrazie i zdegenerowane kolano kasują zejście', async () => {
     assert.equal(wynik.licznik, 0);
   }
 });
+
+test('kolejność prób i wyczerpanie backendów', async () => {
+  await gotowe;
+  const { wybierzBackend } = globalThis.BM_CZESLAW_KAMERA;
+  const odrzucone = Object.freeze(['webgl']);
+  assert.equal(wybierzBackend([]), 'webgl');
+  assert.equal(wybierzBackend(odrzucone), 'wasm');
+  assert.equal(wybierzBackend(['webgl', 'wasm']), 'cpu');
+  assert.equal(wybierzBackend(['cpu', 'wasm', 'webgl']), null);
+});
+
+test('odstęp uwzględnia koszt analizy i daje stronie czas po długiej klatce', async () => {
+  await gotowe;
+  const { odstep } = globalThis.BM_CZESLAW_KAMERA;
+  for (const nazwa of ['webgl', 'wasm']) {
+    assert.equal(odstep(nazwa, 0), 67);
+    assert.equal(odstep(nazwa, 10.1), 57);
+    assert.equal(odstep(nazwa, 90), 16);
+  }
+  assert.equal(odstep('cpu', 0), 200);
+  assert.equal(odstep('cpu', 81.5), 119);
+  assert.equal(odstep('cpu', 230), 16);
+});
+
+test('ostrzeżenie o procesorze należy do kwestii', async () => {
+  await gotowe;
+  const m = globalThis.BM_CZESLAW_KAMERA;
+  assert.equal(m.WOLNY, 'Ten komputer jest za wolny na kamerę Czesława.');
+  assert.ok(m.kwestie().includes(m.WOLNY));
+});
+
+const strona = fs.readFileSync(path.join(__dirname, '..', 'czeslaw-kamera.html'), 'utf8');
+
+test('CSP pozwala kompilować tylko WASM bez nowych źródeł', () => {
+  const polityka = strona.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
+  assert.doesNotMatch(polityka, /'unsafe-eval'/);
+  assert.deepEqual(polityka.split('; '), [
+    "default-src 'self'",
+    "script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline' 'wasm-unsafe-eval'",
+    "connect-src 'self' https://cdn.jsdelivr.net https://tfhub.dev https://storage.googleapis.com https://www.kaggle.com",
+    "style-src 'self'",
+    "media-src 'self' blob:",
+    "img-src 'self' data: blob:",
+  ]);
+  assert.doesNotMatch(strona, /requestAnimationFrame/);
+});
+
+// Symulacja urządzenia i zegara. Żaden skrypt z CDN nie jest wykonywany.
+function stanowisko(docelowy) {
+  const elementy = {};
+  const proby = [];
+  const timery = new Map();
+  const wypowiedzi = [];
+  let teraz = 0;
+  let zatrzymano = false;
+  let zamknietoWatek = false;
+  let klatki = 0;
+  function oczekiwanie() {
+    const stan = {};
+    stan.promise = new Promise((ok, blad) => {
+      stan.resolve = ok;
+      stan.reject = blad;
+    });
+    return stan;
+  }
+  const gotowosc = oczekiwanie();
+  const wynik = oczekiwanie();
+  const element = (id) => (elementy[id] ??= { hidden: true });
+  const strumien = {
+    getTracks: () => [{ stop() { zatrzymano = true; } }],
+  };
+  element('obraz').play = async () => {};
+  element('obraz').readyState = 4;
+  element('obraz').currentTime = 1;
+  element('szkielet').getContext = () => ({ clearRect() {} });
+  element('cwiczenie').value = 'przysiad';
+  const otoczenie = {
+    BM_CZESLAW_KAMERA: globalThis.BM_CZESLAW_KAMERA,
+    document: {
+      getElementById: element,
+      createElement: () => ({}),
+      head: { append: (skrypt) => skrypt.onload() },
+      addEventListener() {},
+    },
+    location: { search: '?diag=1' },
+    URLSearchParams,
+    addEventListener() {},
+    navigator: { mediaDevices: { getUserMedia: async () => strumien } },
+    performance: { now: () => teraz },
+    setTimeout(funkcja, czas) {
+      timery.set(funkcja, czas);
+      return funkcja;
+    },
+    clearTimeout: (id) => timery.delete(id),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    speechSynthesis: {
+      cancel() {},
+      getVoices: () => [{ lang: 'pl-PL', localService: true }],
+      speak: (zdanie) => wypowiedzi.push(zdanie.tekst),
+    },
+    SpeechSynthesisUtterance: class {
+      constructor(tekst) {
+        this.tekst = tekst;
+      }
+    },
+    createImageBitmap: async () => ({ close() {} }),
+    Worker: class {
+      postMessage(dane) {
+        if (dane.klatka) {
+          klatki++;
+          wynik.promise.then((pozy) => this.onmessage({ data: { wynik: pozy } }));
+        } else {
+          this.onmessage({ data: { gotowy: true } });
+        }
+      }
+      terminate() {
+        zamknietoWatek = true;
+      }
+    },
+    tf: {
+      wasm: { setWasmPaths: (url) => assert.match(url, /tfjs-backend-wasm@4\.22\.0\/dist\/$/) },
+      async setBackend(nazwa) {
+        proby.push(nazwa);
+        if (nazwa === 'wasm' && docelowy === 'cpu') throw new Error('Brak WASM');
+        return nazwa === docelowy;
+      },
+      ready: async () => {},
+      getBackend: () => docelowy,
+    },
+    poseDetection: {
+      SupportedModels: {},
+      movenet: { modelType: {} },
+      createDetector: () => gotowosc.promise,
+    },
+  };
+  otoczenie.window = otoczenie;
+  require('node:vm').runInNewContext(strona.split('<script>')[1].split('</script>')[0], otoczenie);
+  return {
+    elementy, proby, timery, wypowiedzi, wynik, gotowosc,
+    zatrzymano: () => zatrzymano,
+    zamknietoWatek: () => zamknietoWatek,
+    przesunCzas(ms) {
+      teraz += ms;
+    },
+    liczbaKlatek: () => klatki,
+    zaladuj() {
+      gotowosc.resolve({
+        estimatePoses() {
+          klatki++;
+          return wynik.promise;
+        },
+      });
+    },
+    krok() {
+      assert.equal(timery.size, 1);
+      const [[funkcja, czas]] = timery;
+      timery.delete(funkcja);
+      teraz += czas;
+      return funkcja();
+    },
+  };
+}
+
+test('podgląd działa przed załadowaniem modelu i po jego błędzie', async () => {
+  await gotowe;
+  const s = stanowisko('webgl');
+  const start = s.elementy.start.onclick();
+  await new Promise((ok) => setImmediate(ok));
+  assert.equal(s.elementy.stanowisko.hidden, false);
+  assert.ok(s.elementy.obraz.srcObject);
+  assert.equal(s.elementy.status.textContent, 'Czesław się rozgrzewa…');
+  s.gotowosc.reject(new Error('Brak wag'));
+  await start;
+  assert.deepEqual(s.proby, ['webgl']);
+  assert.match(s.elementy.status.textContent, /tylko podgląd/);
+  assert.equal(s.timery.size, 0);
+  assert.equal(s.elementy.licznik.textContent, '0');
+  s.elementy.stop.onclick();
+  assert.ok(s.zatrzymano());
+});
+
+for (const backend of ['wasm', 'cpu']) {
+  test('przejście na ' + backend + ', jedna analiza i Stop w trakcie', async () => {
+    await gotowe;
+    const s = stanowisko(backend);
+    s.zaladuj();
+    await s.elementy.start.onclick();
+    const cpu = backend === 'cpu';
+    assert.deepEqual(s.proby, cpu ? ['webgl', 'wasm', 'cpu'] : ['webgl', 'wasm']);
+    assert.equal(s.elementy.diag.textContent, 'Backend: ' + backend);
+    const wolny = globalThis.BM_CZESLAW_KAMERA.WOLNY;
+    assert.equal(s.elementy.status.textContent, cpu ? wolny : '');
+    assert.deepEqual([...s.timery.values()], [cpu ? 200 : 67]);
+    const analiza = s.krok();
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(s.liczbaKlatek(), 1);
+    assert.equal(s.timery.size, 0);
+    s.przesunCzas(cpu ? 1800 : 933);
+    s.wynik.resolve([]);
+    await analiza;
+    assert.ok(s.elementy.diag.textContent.includes(cpu ? 'FPS: 0.5' : 'FPS: 1.0'));
+    const druga = s.krok();
+    s.elementy.stop.onclick();
+    await druga;
+    assert.equal(s.zamknietoWatek(), cpu);
+    assert.equal(s.timery.size, 0);
+    assert.ok(s.zatrzymano());
+    assert.equal(s.wypowiedzi.filter((x) => x === wolny).length, cpu ? 1 : 0);
+  });
+}
