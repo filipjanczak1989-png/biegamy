@@ -23,3 +23,7 @@ Pobranie to createImageBitmap, transfer do początku obsługi wiadomości, tenso
 W osobnej próbie profilu oszczędnego z wirtualną kamerą i prawdziwymi wagami po ok. 30 s odczytano p50/p95 323,5/510,8 ms, 2,8 kl./s i 56 spóźnionych klatek. Po Stop zero zasobów. Brak dowodu skuteczności na ludziach.
 
 Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --test tests/czeslaw-next-profil.test.js tests/czeslaw-next-studio.test.js`.
+
+## Race
+
+6/6 testów, 10/10 mutacji wykrytych. Symulator przechodzi pełne 24 i 48 godzin w krokach minutowych, także z przerwą, awarią, utratą GPS i odtworzeniem stanu. Czas na linii między próbkami to interpolacja. Nie jest to pomiar sędziowski.
