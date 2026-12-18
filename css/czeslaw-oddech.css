@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--st-tlo);
+  color: var(--st-tekst);
+  font-family: var(--st-font-tekst);
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 4vw;
+  gap: 3vw;
+}
+
+h1 {
+  font-size: clamp(36px, 4vw, 88px);
+  line-height: 1.05;
+  margin: 0 0 5vh;
+}
+
+label, button, select {
+  font-size: clamp(24px, 2.3vw, 50px);
+}
+
+#cykl {
+  font-size: clamp(26px, 2.9vw, 62px);
+  color: var(--st-akcent3);
+}
+
+.przyciski {
+  display: flex;
+  gap: var(--st-odstep-3);
+  flex-wrap: wrap;
+}
+
+select, button {
+  background: var(--st-karta3);
+  border: 2px solid var(--st-linia2);
+  border-radius: var(--st-r-2);
+  padding: var(--st-odstep-4) var(--st-odstep-5);
+  color: var(--st-tekst);
+  cursor: pointer;
+}
+
+button:disabled, select:disabled {
+  color: var(--st-tekst2);
+  cursor: default;
+}
+
+#start:enabled, #pauza:enabled {
+  background: var(--st-akcent3);
+  color: var(--st-tlo);
+}
+
+.tarcza {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: min(44vw, 84vh);
+  aspect-ratio: 1;
+  background: var(--st-karta);
+  border-radius: 50%;
+  border: 2px solid var(--st-linia2);
+}
+
+#kolo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(var(--st-karta2), rgba(var(--st-akcent-rgb), 0.32));
+  border: 5px solid var(--st-akcent2);
+}
+
+.ruch {
+  transition: transform 100ms linear;
+}
+
+#faza, #czas {
+  position: relative;
+  text-shadow: var(--st-cien-1);
+}
+
+#faza {
+  font-size: min(5.1vw, 9vh);
+}
+
+#czas {
+  font-size: min(7vw, 13vh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #kolo {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+@media (max-aspect-ratio: 6/5) {
+  main {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .tarcza {
+    width: min(88vw, 50vh);
+  }
+
+  #faza, #czas {
+    font-size: min(9vw, 6vh);
+  }
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oddech z Czesławem | BiegaMy</title>
+    <link rel="stylesheet" href="css/styl-biegamy.css">
+    <link rel="stylesheet" href="css/czeslaw-oddech.css">
+    <script src="js/cwiczenia-nazwy.mjs"></script>
+    <script src="js/czeslaw-oddech.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Oddech z Czesławem</h1>
+        <label>Technika <select id="technika"></select></label>
+        <p id="cykl"></p>
+        <div class="przyciski">
+          <button id="start">Start</button>
+          <button id="pauza" disabled>Pauza</button>
+          <button id="stop" disabled>Stop</button>
+        </div>
+      </section>
+      <div class="tarcza">
+        <div id="kolo" aria-hidden="true"></div>
+        <strong id="faza" aria-live="polite"></strong>
+        <span id="czas"></span>
+      </div>
+    </main>
+    <script>
+      'use strict';
+      const silnik = globalThis.BM_CZESLAW_ODDECH;
+      const el = (id) => document.getElementById(id);
+      const wybor = el('technika');
+      const glosy = window.speechSynthesis;
+      const kwestie = new Set(silnik.kwestie());
+      const etykiety = {
+        gotowy: 'Gotowi?', pauza: 'Pauza', stop: 'Stop', koniec: 'Koniec',
+      };
+      let sesja;
+      let stan;
+      let klatka;
+
+      for (const technika of silnik.techniki()) {
+        wybor.add(new Option(technika.nazwa, technika.id));
+      }
+
+      function powiedz(tekst) {
+        if (!glosy || !kwestie.has(tekst)) return;
+        const glos = glosy.getVoices().find((g) =>
+          g.localService && g.lang.toLowerCase() === 'pl-pl',
+        );
+        if (!glos) return;
+        glosy.cancel();
+        const zdanie = new SpeechSynthesisUtterance(tekst);
+        zdanie.lang = 'pl-PL';
+        zdanie.voice = glos;
+        glosy.speak(zdanie);
+      }
+
+      function pokaz(wynik) {
+        clearTimeout(klatka);
+        stan = wynik.stan;
+        const trwa = stan === 'trwa';
+        const aktywny = trwa || stan === 'pauza';
+        if (!trwa) glosy?.cancel();
+        wybor.disabled = aktywny;
+        el('start').disabled = aktywny;
+        el('stop').disabled = !aktywny;
+        el('pauza').disabled = !aktywny;
+        el('pauza').textContent = stan === 'pauza' ? 'Wznów' : 'Pauza';
+        const faza = trwa ? wynik.faza : etykiety[stan];
+        if (el('faza').textContent !== faza) el('faza').textContent = faza;
+        el('czas').textContent = aktywny ? wynik.pozostalo + ' s' : '';
+        el('cykl').textContent = aktywny
+          ? 'Cykl ' + wynik.cykl + ' z ' + wynik.cykle
+          : 'Ukończone cykle: ' + wynik.ukonczone + ' z ' + wynik.cykle;
+        el('kolo').classList.toggle('ruch', trwa);
+        el('kolo').style.transform = 'scale(' + wynik.skala + ')';
+        wynik.mowa.forEach(powiedz);
+        if (trwa) klatka = setTimeout(() => pokaz(sesja.krok()), 100);
+      }
+
+      function przygotuj() {
+        sesja = silnik.utworz(wybor.value, () => performance.now());
+        pokaz(sesja.krok());
+      }
+
+      wybor.onchange = przygotuj;
+      el('start').onclick = () => pokaz(sesja.start());
+      el('pauza').onclick = () => pokaz(stan === 'pauza' ? sesja.wznow() : sesja.pauza());
+      el('stop').onclick = () => pokaz(sesja.stop());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && stan === 'trwa') pokaz(sesja.pauza());
+      });
+      window.addEventListener('pagehide', () => pokaz(sesja.stop()));
+      przygotuj();
+    </script>
+  </body>
+</html>
