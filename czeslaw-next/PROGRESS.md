@@ -8,3 +8,5 @@ Race. Własne odcinki i formaty, regulamin, ręczne okrążenia, zdarzenia i zap
 Body i Breath. Logika zestawów, prowadzenie serii, rozdzielone źródła wyników. Oryginały 641, 639 i animacje z wcześniejszych gałęzi zachowane jako nowe lokalne zasoby offline. Integracja UI w kolejnym etapie.
 
 Brain. Sesyjny adapter Core z lokalną wiedzą, symulacją i wycofaniem zgody. Nie ma połączenia z dostawcą ani rzeczywistą historią.
+
+Coach. Widoki danych na ośmiu tygodniach syntetycznych. Adapter zgód 634 z pamięci. Osobna projekcja publicznego wyniku wydarzenia.

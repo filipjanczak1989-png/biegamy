@@ -9,3 +9,5 @@ Race odtwarza zwalidowany dziennik zdarzeń pod identycznym planem. Luka w GPS b
 Body korzysta z 622 do programów i z jednego obserwatora Vision na etap. Zegar grupy nie jest wynikiem zawodnika. Oddech 478 i box obsługuje 641. Dodatkowe rytmy są przykładami do przeglądu trenera. Kamera nie uczestniczy w sesji oddechu.
 
 Do symulatora modelu wychodzą tylko wersja katalogu i ogólny temat. Lokalny kontekst syntetyczny żyje w domknięciu do cofnięcia lub zakończenia sesji. Bez danych osobowych.
+
+Porównanie jednostek wymaga tego samego rodzaju i dystansu w granicach 15%. Tolerancje 3 uderzeń i 5 sekund służą wyłącznie do prezentacji. Bez diagnoz. Rekordy tylko z dostarczonych zgodnych startów.

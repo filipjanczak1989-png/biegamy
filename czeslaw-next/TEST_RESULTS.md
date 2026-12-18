@@ -35,3 +35,7 @@ Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --tes
 ## Brain
 
 4/4 testy, 6/6 mutacji. Próby negacji, nieznanych poleceń, wstrzyknięcia dodatkowego tekstu, nieautoryzowanych poleceń modelu i spóźnionych odpowiedzi.
+
+## Analizy
+
+5/5 testów, 6/6 mutacji. Testy izolacji publicznych pól, braku zgody, niezgodnego czasu i ograniczeń podobieństwa.
