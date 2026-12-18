@@ -1,0 +1,9 @@
+# Czesław Next 1.0 | plan RC1
+
+Wszystko na codex/czeslaw-next-1.0, draft PR 7, wyłącznie nowe pliki pod czeslaw-next i tests. Bez połączeń z produkcją. RC1 oznacza kandydata do audytu, decyzja o integracji należy do właściciela.
+
+1. Zmierzyć rzeczywistą ścieżkę Vision i odizolować jej koszt.
+2. Oprzeć jeden produkt webowy i wariant offline na kanonicznym SVG, Core, Voice i Safety. Najpierw logika Race, Coach, Body, Breath, pamięci i adaptacji urządzeń, potem wspólny interfejs. Sprawdzić scenariusze i widoki w Chromium.
+3. Rozszerzyć symulator robota, laboratorium głosu i funkcje ekosystemu na tym samym wejściu. Odróżniać dane publiczne zatwierdzone od symulacji.
+4. Odseparować Android, symulator i dane rzeczywiste. Sprawdzić narzędzia przed próbą kompilacji.
+5. Powtórzyć testy, mutacje, awarie, długie sesje, audyt przepływów i zależności. Skompletować macierz, instrukcje, obrazy, ograniczenia i przekazanie.

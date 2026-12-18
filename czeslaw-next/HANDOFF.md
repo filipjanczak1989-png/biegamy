@@ -1,0 +1,5 @@
+# Przekazanie do niezależnego audytu
+
+Najpierw przeczytaj PROGRESS.md, BLOCKERS.md i TEST_RESULTS.md. Sprawdź gałąź i różnicę względem d09f9d18. Zmiany powinny być dodatkami. Nie przełączaj głównego worktree. Przejrzyj listy dozwolonych źródeł i zdarzeń oraz kontrolę sesji przed testem.
+
+Próba Vision z katalogu repozytorium poleceniem `node czeslaw-next/profil/serwer.cjs`. Użyj wypisanego adresu. Bez parametru profil=lekki obraz jest przetwarzany w oryginalnym rozmiarze. Sprawdź checklistę studio/README.md. Po Stop oczekuj zera zasobów. Zamknij serwer przez Ctrl+C. Zwykła próba poprzedniej wersji pozostaje dostępna przez studio/proba.cjs. Nie przenoś żadnego serwera testowego do produkcji.

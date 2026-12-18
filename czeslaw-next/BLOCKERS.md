@@ -1,0 +1,6 @@
+# Blokady i ograniczenia
+
+- Brak potwierdzenia na fizycznej kamerze, komputerze docelowym, telefonie, BLE i ramieniu. Zakaz uruchamiania rzeczywistych urządzeń bez decyzji właściciela. Wykonano wyłącznie próby programowe.
+- Brak java, gradle, kotlinc, adb i sdkmanager w PATH oraz brak Android SDK i Studio w domyślnych lokalizacjach Windows. Brak APK.
+- Wolne i niestabilne wykonanie MultiPose. Brak pomiaru sprzętowego WebGL, długiego testu pamięci GPU i optycznego pomiaru płynności podglądu. Dostępność pobierania zależy od TF Hub oraz jsDelivr.
+- Brak zgody na prawdziwe dane, integrację dostawców, produkcję, zakup sprzętu i płatne operacje. Dla RC pozostają wyłączone.

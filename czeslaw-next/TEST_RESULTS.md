@@ -1,0 +1,25 @@
+# Wyniki
+
+## Vision | runda 6
+
+Chromium headless bez GPU i WebGL, wejście 640 × 480, identyczny wzorzec z OffscreenCanvas, prawdziwe wagi i detektor pose-detection 2.1.3, TFJS 4.22.0. Przed to 640, po to 160 dla tego samego MultiPose z siatką 160. Kolejność poniżej, także odwrotna para. Zimny wynik osobno, dalej p50/p95 w ms metodą najbliższej rangi. Kolumna spóźnień oznacza przekroczenie 250 ms, niezależnie od jakości. Mała próba, p95 jest maksimum. Zajętość komputera zmienna.
+
+| Silnik | Szer. | Wątki | Limit FPS | Zimny | Pobranie | Transfer | Tensor | Inferencja | Odczyt | Obróbka | DOM | Wynik | FPS | Spóźnione |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| wasm Multi | 640 | 1 | 15 | 3801.7 | 0.11/0.18 | 0.34/30.69 | 27.88/288.08 | 381.03/1624.63 | 0.02/0.04 | 0.12/5.93 | 0.07/0.08 | 424.05/1925.84 | 1.46 | 10/12 |
+| wasm Multi | 160 | 1 | 15 | 659.8 | 0.1/0.2 | 0.19/1.14 | 3.55/10.82 | 251.68/971.33 | 0.02/0.03 | 0.13/0.32 | 0.06/0.07 | 256.14/975.83 | 3.04 | 7/12 |
+| cpu Multi | 640 | 1 | 5 | 8595.53 | 0.12/0.23 | 1.92/3.67 | 149.28/163.65 | 8203.47/9470.86 | 0.03/0.11 | 0.31/0.76 | 0.07/0.08 | 8291.57/9637.82 | 0.12 | 3/3 |
+| wasm Multi | 320 | 1 | 5 | 954.22 | 0.1/0.56 | 0.3/3.95 | 9.33/66.71 | 308.46/785.72 | 0.02/0.04 | 0.13/0.48 | 0.07/0.08 | 321.35/798.14 | 2.58 | 9/12 |
+| wasm Multi | 160 | 2 | 5 | 2241.18 | 0.1/0.66 | 0.42/13.77 | 9.19/32.77 | 285.47/1182.29 | 0.02/0.06 | 0.13/0.27 | 0.06/0.08 | 290.03/1216.78 | 2.05 | 7/12 |
+| wasm Single | 640 | 1 | 15 | 522.13 | 0.12/0.34 | 0.28/4.74 | 43.23/246.22 | 350.74/1128.45 | 0.02/0.6 | 0.13/0.64 | 0.07/0.09 | 395.84/1203.02 | 1.79 | 12/12 |
+| cpu Multi | 160 | 1 | 5 | 5684.43 | 0.3/0.32 | 1.72/1.99 | 119.24/137.46 | 8395.88/9264.9 | 0.12/0.24 | 0.34/1.73 | 0.08/0.09 | 8536.22/9389 | 0.11 | 3/3 |
+| wasm Multi | 160 | 1 | 15 | 760.96 | 0.11/1.03 | 0.32/3.66 | 4.99/13.78 | 308.88/2082.97 | 0.02/0.09 | 0.15/0.35 | 0.07/0.08 | 314.32/2092.91 | 1.9 | 12/12 |
+| wasm Multi | 640 | 1 | 15 | 939.44 | 0.11/0.12 | 0.63/4.56 | 37.74/93.63 | 289.45/1593.23 | 0.02/0.03 | 0.15/1.75 | 0.06/0.08 | 350.79/1689.36 | 1.81 | 11/12 |
+
+Pobranie to createImageBitmap, transfer do początku obsługi wiadomości, tensor obejmuje skalowanie i przygotowanie detektora, inferencja to wykonanie grafu. Odczyt obejmuje data lub dataSync. DOM mierzy aktualizację jednego pola, bez renderowania ekranu. FPS zawiera odstępy. Skrypt profil/proba.mjs uruchamiano przez import w kontekście strony Studio. Próba dwóch wątków wymagała izolacji COOP/COEP, a SinglePose osobno podstawionych lokalnych wag tfhub.dev/google/tfjs-model/movenet/singlepose/lightning/4. Wagi nie są częścią repozytorium. [Kod pomiaru w bibliotece](https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/movenet/detector.js).
+
+**Wniosek.** Na tym komputerze Vision nie zapewnia wiarygodnego treningu w czasie rzeczywistym. Mniejszy tensor skraca przygotowanie w WASM, lecz dominuje inferencja. CPU zwraca wynik po limicie 4 s, co odtwarza mechanizm awarii. Tylko narzędzie pomiarowe pozwala czekać do 30 s. W Studio dostępna pozostaje seria ręczna.
+
+W osobnej próbie profilu oszczędnego z wirtualną kamerą i prawdziwymi wagami po ok. 30 s odczytano p50/p95 323,5/510,8 ms, 2,8 kl./s i 56 spóźnionych klatek. Po Stop zero zasobów. Brak dowodu skuteczności na ludziach.
+
+Testy Studio i profilu 28/28, mutacje profilu 9/9 wykryte. Polecenie `node --test tests/czeslaw-next-profil.test.js tests/czeslaw-next-studio.test.js`.
