@@ -16,6 +16,23 @@
     przerwa: 250, // Po utracie około czterech klatek przerywamy ciągłość.
     glos: 4000, // Wymagany odstęp w ms dla tej samej rady.
   });
+  // Kolejność dla jednej osoby: karta graficzna, WebAssembly, procesor.
+  const BACKENDY = Object.freeze(['webgl', 'wasm', 'cpu']);
+  // Na CPU zostawiamy więcej czasu na obsługę przycisków i odtwarzanie.
+  const LIMIT_FPS = Object.freeze({ webgl: 15, wasm: 15, cpu: 5 });
+  // Nawet po kosztownej klatce oddajemy stronie co najmniej 16 ms.
+  const ODDECH_MS = 16;
+  const WOLNY = 'Ten komputer jest za wolny na kamerę Czesława.';
+
+  function wybierzBackend(odrzucone) {
+    return BACKENDY.find((nazwa) => !odrzucone.includes(nazwa)) ?? null;
+  }
+
+  function odstep(backend, uplynelo) {
+    const okres = 1000 / LIMIT_FPS[backend];
+    return Math.max(ODDECH_MS, Math.ceil(okres - uplynelo));
+  }
+
   // Komunikaty zgody na przerwę i utraty sylwetki według scenariusza prototypu.
   const BRAK = 'Nie widzę cię całego. Odsuń się trochę.';
   const BOL = 'Jak coś boli, przerywamy i mówimy trenerowi.';
@@ -25,6 +42,7 @@
       .split(',')
       .map((x) => x + '.');
   const kwestie = () => [
+    WOLNY,
     BRAK,
     BOL,
     'Głębiej.',
@@ -180,6 +198,9 @@
     return { krok };
   }
   globalThis.BM_CZESLAW_KAMERA = Object.freeze({
+    wybierzBackend,
+    odstep,
+    WOLNY,
     PROGI,
     kat,
     pewny,
