@@ -219,6 +219,7 @@ try{
     await klik('Potwierdź powtórzenie')
     await ekran(i===8?'Mobilność ukończona':i+' / 8')
   }
+  await ekran('Trener zobaczy wynik, jeśli ma dostęp.')
   await foto('koniec','16 / 16')
   await klik('Wróć do tygodnia')
   await ekran('Podsumowanie · Wt · 16/16')
@@ -524,9 +525,12 @@ try{
     await ekran(i===8?'Mobilność ukończona':i+' / 8')
   }
   await ekran('16 / 16')
+  await ekran('Wynik zapisano tylko na tym urządzeniu.')
   await polecenie('Page.reload',{ignoreCache:true})
   await klik('Podsumowanie · Wt · 16/16')
   await ekran('Mobilność ukończona')
+  await ekran('Wynik zapisano tylko na tym urządzeniu.')
+  assert.equal(await js("document.body.innerText.includes('Trener zobaczy')"),false)
   assert.equal(await js("[...document.querySelectorAll('button')].find(x=>x.textContent==='Potwierdź powtórzenie').hidden"),true)
   console.log('Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16')
   assert.deepEqual(odmowy,[])

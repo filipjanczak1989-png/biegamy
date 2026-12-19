@@ -24,7 +24,7 @@ async function pokazModul(nazwa,a,postep,dzien){
     const panel=el(root,'section','','prowadzenie')
     el(panel,'small','Czesław · bez kamery')
     const {prowadz}=await import('/prowadzenie.mjs')
-    if(!sygnal.aborted)prowadz({kontener:panel,el,postep,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
+    if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
     return
   }
   const gra=nazwa==='World'

@@ -3,7 +3,7 @@ import {ruchy} from '/silnik/czeslaw-next/body/biblioteka.mjs'
 
 // Wznowienie przez powtórzenie tylko potwierdzonych zdarzeń ręcznych.
 // Zegar prezentacji startuje na nowo, bez zaliczenia czasu poza aplikacją.
-export function prowadz({kontener,el,postep,typ,dzien,zapisz,zamknij,sygnal}){
+export function prowadz({kontener,el,postep,lokalny=false,dzien,zapisz,zamknij,sygnal}){
   let czas=0
   const silnik=sesja({program:'mobilnosc',kamera:false},()=>czas)
   let wersja=postep.serie[dzien]
@@ -31,7 +31,9 @@ export function prowadz({kontener,el,postep,typ,dzien,zapisz,zamknij,sygnal}){
     pauza.textContent=s.pauza?'Wznów':'Pauza'
     if(koniecSerii){
       tytul.textContent='Mobilność ukończona'
-      opis.textContent='Obie serie potwierdzone ręcznie. Trener zobaczy wynik, jeśli ma dostęp.'
+      opis.textContent=lokalny
+        ?'Obie serie potwierdzone ręcznie. Wynik zapisano tylko na tym urządzeniu.'
+        :'Obie serie potwierdzone ręcznie. Trener zobaczy wynik, jeśli ma dostęp.'
       licznik.textContent=wersja+' / 16'
       rada.textContent='Dobra robota. Teraz chwila dla siebie.'
       dodaj.hidden=pauza.hidden=true
