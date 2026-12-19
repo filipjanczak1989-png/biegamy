@@ -38,7 +38,7 @@ export async function ocena(wpisy,teraz){
   for(const w of wpisy){
     if(!['gps','sprzet','recznie'].includes(w.zrodlo))continue
     if(!w.id||typeof w.id!=='string'||!Number.isSafeInteger(w.utc)||w.utc>teraz||
-      !Number.isSafeInteger(w.metry)||w.metry<0||!isRunType(w.typ))throw RangeError()
+      !Number.isSafeInteger(w.metry)||w.metry<0||(!isRunType(w.typ)&&!(w.typ==='Mobilność'&&w.metry===0&&w.zrodlo==='recznie')))throw RangeError()
     const rekord={logged_at:new Date(w.utc).toISOString(),distance_km:w.metry/1000,
       training_type:w.typ,feel:null,pace:null}
     if(unikalne.has(w.id)&&JSON.stringify(unikalne.get(w.id))!==JSON.stringify(rekord))throw Error('Konflikt próbek.')

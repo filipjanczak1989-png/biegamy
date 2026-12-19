@@ -1,0 +1,75 @@
+// Ukończone serie wyłącznie z planu. Data zapisu pochodzi z zegara usługi.
+import {dzienTreningu} from './postep.mjs'
+const wymagaj=(ok,kod=409)=>{
+  if(!ok)throw Object.assign(Error('Sprawdź wersję serii.'),{kod})
+}
+const uwagi=['Seria ukończona. Jak oceniasz jej trudność?','Dziękuję za zapis. Omówmy zakres ruchu.','Zanotuj proszę odczucia po tej serii.']
+export function historiaSerii(db,wpis){
+  const lista=db.prepare("SELECT nr,data,klucz,wartosc,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' ORDER BY nr DESC")
+  const komentarz=db.prepare("SELECT wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=? AND rodzaj='uwaga'")
+  return async function sesje(p,s,typ,q,teraz=Date.now()){
+    const k=p.kontekst(s)
+    const trener=k.rola==='trener'
+    wymagaj(trener||k.rola==='zawodnik',403)
+    const konto=trener?q.cel:k.konto
+    const zakres=[k.org,konto]
+    const stan=()=>trener?p.wykonaj(s,'raportSerii',{cel:konto}):p.wykonaj(s,'seria')
+    const plan=stan()
+    const relacja=p.rozmowa(s,konto)
+    const autor='opiekun:'+relacja
+    const pola=(...nazwy)=>{
+      if(trener)nazwy.push('cel')
+      wymagaj(JSON.stringify(Object.keys(q).sort())===JSON.stringify(nazwy.sort()),400)
+    }
+    const klucz=i=>'plan/'+plan.tydzien+'/'+i+'/'+plan.zlecenia[i]
+    const aktywne=w=>plan.serie.some((n,i)=>n===16&&klucz(i)===w.klucz)
+    const historia=()=>lista.all(...zakres).filter(w=>!trener||w.rodzaj==='trening/'+k.konto)
+    if(typ==='historiaSerii'){
+      pola()
+      const wyniki=historia().filter(w=>!trener||aktywne(w)).slice(0,30).map(w=>{
+        const uwaga=relacja?komentarz.get(...zakres,autor,'uwaga/'+w.nr):null
+        return {nr:w.nr,data:w.data,dzien:Number(w.klucz.split('/')[2]),aktualna:aktywne(w),
+          komentarz:uwaga?uwagi[uwaga.wartosc]:null}
+      })
+      return {wyniki,uwagi:trener?uwagi:[],tydzien:plan.tydzien,wersja:plan.wersja,
+        cel:plan.serie.filter(n=>n===16).length,
+        zaplanowane:trener?null:p.wykonaj(s,'wlasne').plan.filter(x=>x==='Mobilność').length}
+    }
+    const data=dzienTreningu(teraz).data
+    if(typ==='komentuj'){
+      wymagaj(trener&&relacja===k.konto,403)
+      pola('nr','wybor')
+      wymagaj(Number.isInteger(q.wybor)&&uwagi[q.wybor],400)
+      wymagaj(historia().some(w=>w.nr===q.nr&&aktywne(w)))
+      const id='uwaga/'+q.nr
+      const r=wpis.run(...zakres,'uwaga',data,autor,id,q.wybor)
+      wymagaj(r.changes||komentarz.get(...zakres,autor,id)?.wartosc===q.wybor)
+      return true
+    }
+    wymagaj(!trener,403)
+    wymagaj(plan.wersja===q.wersja&&plan.tydzien===q.tydzien)
+    if(typ==='zapisSerii'){
+      pola('dzien','tydzien','wersja')
+      wymagaj(Number.isInteger(q.dzien)&&plan.serie[q.dzien]===16)
+      const r=wpis.run(...zakres,'trening/'+(relacja??''),data,k.rola,klucz(q.dzien),teraz)
+      return {nowy:!!r.changes}
+    }
+    wymagaj(typ==='ocenSerie',400)
+    pola('tydzien','wersja')
+    const logi=historia().map(w=>({id:w.klucz,typ:'Mobilność',utc:w.wartosc,metry:0,zrodlo:'recznie'}))
+    wymagaj(logi.length)
+    const {ocena}=await import('./odznaki.mjs')
+    const odznaki=await ocena(logi,teraz)
+    const po=stan()
+    wymagaj(po.wersja===plan.wersja&&po.tydzien===plan.tydzien&&logi.length===historia().length)
+    const nowe=[]
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      for(const id of odznaki){
+        if(wpis.run(...zakres,'medalProby',data,k.rola,'medal-'+id,plan.wersja).changes)nowe.push(id)
+      }
+      db.exec('COMMIT')
+    }catch(e){db.exec('ROLLBACK');throw e}
+    return {nowe}
+  }
+}

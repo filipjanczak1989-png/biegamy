@@ -1,3 +1,4 @@
+import {historiaSerii} from './historia-serii.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import '../js/jedzenie-paliwo.mjs'
 import '../js/odznaki-akcji.mjs'
@@ -165,6 +166,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wykonaj,medale,zamknij:()=>db.close()}
+    return {wykonaj,medale,sesje:historiaSerii(db,wpis),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

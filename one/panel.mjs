@@ -66,7 +66,7 @@ async function sciezki(a){
   const stan=await api('seria')
   el(root,'p','Dziś · '+a.plan[stan.dzien]+' · '+stan.data)
   const menu=el(root,'div','','wiersz')
-  for(const typ of ['Mój dzień','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
+  for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
   if(a.zgoda){
@@ -126,7 +126,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['skrzynka','powiadomienia','pulpit','raportSerii','plan'].includes(typ)){
+  if(['skrzynka','powiadomienia','historiaSerii','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -276,6 +276,7 @@ async function trener(){
     b.setAttribute('aria-pressed',String(x.id===a.id))
   }
   karta(a)
+  if(raport)przycisk(root,'Analiza serii',()=>sekcja('Historia',a.id))
   if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
   const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
   if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))

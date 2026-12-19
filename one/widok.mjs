@@ -9,6 +9,43 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
+  if(typ==='Historia'){
+    const zakres=cel?{cel}:{}
+    const h=await api('historiaSerii',zakres)
+    el(root,'p',cel?'Zapisane serie podopiecznego · aktualny tydzień':'Cel mobilności · '+h.cel+' z '+h.zaplanowane+' w tym tygodniu')
+    if(!cel){
+      const stan=await api('seria')
+      for(const [dzien,n] of stan.serie.entries()){
+        if(n!==16||h.wyniki.some(w=>w.aktualna&&w.dzien===dzien))continue
+        przycisk(root,'Zapisz w historii · '+dni[dzien],async()=>{
+          await api('zapisSerii',{dzien,wersja:h.wersja,tydzien:h.tydzien})
+          await dalej()
+          return 'Zapisano ukończoną mobilność bez kilometrów.'
+        })
+      }
+    }
+    if(!h.wyniki.length)el(root,'p','Brak zapisów. Ukończoną serię można zapisać z tej strony.')
+    for(const w of h.wyniki){
+      const blok=el(root,'section','','uwaga')
+      el(blok,'b','Mobilność · '+dni[w.dzien]+' · 16/16 ręcznie')
+      el(blok,'p','Zapis · '+w.data+(w.aktualna?' · bieżący plan':' · archiwum'))
+      if(w.komentarz)el(blok,'p','Trener · '+w.komentarz)
+      else if(cel){
+        const wybor=lista(blok,'Komentarz',h.uwagi.map((tekst,i)=>[i,tekst]))
+        przycisk(blok,'Dodaj komentarz',async()=>{
+          await api('komentuj',{cel,nr:w.nr,wybor:+wybor.value})
+          await dalej()
+          return 'Komentarz zapisany przy serii.'
+        })
+      }
+    }
+    if(!cel&&h.wyniki.length)przycisk(root,'Oceń odznaki mobilności',async()=>{
+      const r=await api('ocenSerie',{wersja:h.wersja,tydzien:h.tydzien})
+      await widok('Odznaki',null,{root,el,przycisk,lista,api,pokaz,wykonaj})
+      return 'Nowe odznaki za mobilność · '+r.nowe.length
+    })
+    return
+  }
   if(typ==='Odznaki'){
     const {historia}=await api('medale')
     const zdobyte=new Map(historia.map(w=>[w.id,w.dzien]))
@@ -102,7 +139,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
     el(root,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
     el(root,'p',d.lista.length?'Dziennik jedzenia · '+d.kcal+' kcal':'Brak posiłków w dzienniku.')
     const r=el(root,'div','','wiersz')
-    for(const temat of ['Jedzenie','Odznaki','Społeczność'])przycisk(r,temat,()=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj}))
+    for(const temat of ['Historia','Jedzenie','Odznaki','Społeczność'])przycisk(r,temat,()=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj}))
     return
   }
   if(typ==='Miasto Dobra'){
