@@ -22,3 +22,5 @@ Kolejna iteracja po 9d42745d. Zamknij ryzyko odtworzenia odebranego członkostwa
 Odwołanie członkostwa i jawne przywrócenie początkowej roli uwzględniono w nowej migawce. Nadal otwarte są historyczne decyzje, pełna aplikacja z izolowanymi usługami, odtwarzanie wielodniowych planów i synchronizacja bez połączenia. Przed kolejnym etapem sprawdź git status, TEST_RESULTS.md i INTEGRATION_MAP.md.
 
 Po 6f1df246 rozpocząć od kontroli czystego klonu według INTEGRATION_MAP.md, nowych testów całego repo, dalszego wiązania tożsamości trenera z konwersacją i rozwiązania wycofania po zmianie przypisania. Potem przywrócenie powiadomień, porcji i celów z istniejących kontraktów oraz pełne scenariusze Studio. Otwarty zakres w MACIERZ.md.
+
+Wiązanie wątku z parą wykonane po bb241746. Pozostaje dostarczenie powiadomień poza otwartym panelem, po zgodzie na integrację, oraz niezależny odbiór przygotowania świeżego klonu.

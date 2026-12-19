@@ -52,6 +52,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
       const d=el(root,'section','','uwaga')
       el(d,'small',m.dzien+' · '+(m.wlasna?'Ty':cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst)
+      if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
+        await api('przeczytano',{...zakres,nr:m.nr})
+        await dalej()
+        return 'Wiadomość przeczytana.'
+      })
     }
     return
   }

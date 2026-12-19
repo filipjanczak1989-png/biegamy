@@ -16,7 +16,7 @@ function proba(t){
   const c=p.otworz('demo','bm','trener')
   const b=p.otworz('demo','bm','zawodnik')
   const obcy=p.otworz('f1','fit','zawodnik')
-  return {p,a,b,c,obcy,api:(s,typ,q={})=>k.wykonaj(p,s,typ,q),restart(){k.zamknij();k=klub(plik)}}
+  return {p,a,b,c,obcy,api:(s,typ,q={},platform=p)=>k.wykonaj(platform,s,typ,q),restart(){k.zamknij();k=klub(plik)}}
 }
 test('posiłki zachowują dzień i konto po restarcie i ponowieniu',t=>{
   const {a,b,c,obcy,api,restart}=proba(t)
@@ -85,4 +85,49 @@ test('tylko autor wycofuje wpis, stara publikacja po restarcie nie przywraca wid
   assert.deepEqual(api(a,'tablica'),[{moja:true,dzien:0,wycofany:true}])
   assert.equal(api(a,'dzien').wykonane,1)
   assert.equal(api(a,'dzien').wyzwanie.opis,globalThis.BM_CEGIELKI.wyzwanieDnia('2026-01-01').opis)
+})
+test('odczyt należy do odbiorcy i nie usuwa nowszego powiadomienia',t=>{
+  const {p,api,a,b,c,obcy,restart}=proba(t)
+  assert.deepEqual(api(obcy,'powiadomienia'),{dostepne:false})
+  assert.throws(()=>api(obcy,'wiadomosc',{klucz:'a'.repeat(32),wybor:1}),{kod:403})
+  const wyslij=litera=>api(c,'wiadomosc',{cel:'b2',klucz:litera.repeat(32),wybor:2})
+  wyslij('a')
+  const {nr}=api(a,'skrzynka').wiadomosci[0]
+  wyslij('b')
+  assert.throws(()=>api(c,'przeczytano',{cel:'b2',nr}),{kod:409})
+  assert.throws(()=>api(b,'przeczytano',{nr}),{kod:409})
+  assert.equal(api(a,'powiadomienia').nowe,2)
+  api(a,'przeczytano',{nr})
+  restart()
+  assert.ok(api(a,'przeczytano',{nr}).powtorzenie)
+  assert.equal(api(a,'powiadomienia').nowe,1)
+  assert.equal(api(b,'powiadomienia').nowe,0)
+  p.wykonaj(a,'zgoda',{tak:false})
+  assert.deepEqual(api(a,'powiadomienia'),{dostepne:false})
+  assert.throws(()=>api(c,'powiadomienia',{cel:'b2'}),{kod:403})
+})
+test('zmiana trenera izoluje także wcześniejsze wiadomości zawodnika',t=>{
+  const {api,a}=proba(t)
+  api(a,'wiadomosc',{klucz:'b'.repeat(32),wybor:0})
+  const d=structuredClone(dane)
+  d.konta.push({id:'drugi',role:[{org:'bm',rola:'trener',miejsca:['a']}]})
+  d.organizacje[0].osoby[1].trener='drugi'
+  const inna=platforma(d)
+  const s=inna.otworz('drugi','bm','trener')
+  assert.deepEqual(api(s,'skrzynka',{cel:'b2'},inna).wiadomosci,[])
+  api(s,'wiadomosc',{cel:'b2',klucz:'c'.repeat(32),wybor:1},inna)
+  assert.equal(api(a,'skrzynka').wiadomosci.length,1)
+})
+test('okno 30 wiadomości nie oznacza starszych jako przeczytanych',t=>{
+  const {api,a,c}=proba(t)
+  for(let i=1;i<=31;i++){
+    api(c,'wiadomosc',{cel:'b2',klucz:i.toString(16).padStart(32,'0'),wybor:1})
+  }
+  assert.equal(api(a,'powiadomienia').nowe,30)
+  const {wiadomosci}=api(a,'skrzynka')
+  assert.equal(wiadomosci.length,30)
+  assert.equal(wiadomosci.at(-1).nr,2)
+  assert.throws(()=>api(a,'przeczytano',{nr:1}),{kod:409})
+  for(const w of wiadomosci)api(a,'przeczytano',{nr:w.nr})
+  assert.equal(api(a,'powiadomienia').nowe,0)
 })

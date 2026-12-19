@@ -28,7 +28,11 @@ export function klub(plik=':memory:'){
     }else wymagaj(id===0x424d4b31&&v===1,503)
     const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
     const poprzedni=db.prepare('SELECT rodzaj,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
-    const ostatnie=db.prepare('SELECT nr,autor,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj=? ORDER BY nr DESC LIMIT 30')
+    const ostatnie=db.prepare(`SELECT nr,autor,data,wartosc,
+      EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto
+        AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
+      FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
+      ORDER BY nr DESC LIMIT 30`)
     const jedzenie=db.prepare("SELECT nr,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='posilek' AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     function wykonaj(p,s,typ,q){
@@ -40,19 +44,44 @@ export function klub(plik=':memory:'){
       const stan=trener?p.wykonaj(s,'raportSerii',{cel:konto}):p.wykonaj(s,'seria')
       const a=trener?null:p.wykonaj(s,'wlasne')
       const org=k.org
-      const autor=k.rola
+      let autor=k.rola
       const pola=lista=>wymagaj(Object.keys(q).sort().join()===lista.concat(trener?['cel']:[]).sort().join())
-      const komunikacja=trener||a.zgoda
+      let rozmowca
+      let druga
+      if(['skrzynka','wiadomosc','powiadomienia','przeczytano'].includes(typ)){
+        rozmowca=p.rozmowa(s,konto)
+        if(!rozmowca&&typ==='powiadomienia'){
+          pola([])
+          return {dostepne:false}
+        }
+        wymagaj(rozmowca!==null,403)
+        // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
+        const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||
+          (org==='klub'&&konto==='s1'&&rozmowca==='solo')
+        const sufiks=pierwotna?'':':'+rozmowca
+        druga=(trener?'zawodnik':'trener')+sufiks
+        autor+=sufiks
+      }
+      const wiadomosci=()=>ostatnie.all(autor,org,konto,autor,druga).map(w=>({
+        nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:zdania[w.wartosc],
+        nowa:w.autor===druga&&!w.odczyt
+      }))
+      if(typ==='powiadomienia'){
+        pola([])
+        return {dostepne:true,nowe:wiadomosci().filter(w=>w.nowa).length}
+      }
+      if(typ==='przeczytano'){
+        pola(['nr'])
+        const wpis=wiadomosci().find(w=>w.nr===q.nr&&!w.wlasna)
+        wymagaj(wpis,409)
+        return dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
+      }
       if(typ==='skrzynka'){
         pola([])
-        wymagaj(komunikacja,403)
-        return {zdania,wiadomosci:ostatnie.all(org,konto,'wiadomosc').map(w=>({
-          nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:zdania[w.wartosc]
-        }))}
+        return {zdania,wiadomosci:wiadomosci()}
       }
       if(typ==='wiadomosc'){
         pola(['klucz','wybor'])
-        wymagaj(komunikacja,403)
         wymagaj(Number.isInteger(q.wybor)&&zdania[q.wybor])
         return dodaj(q.klucz,q.wybor,stan.data)
       }
@@ -100,7 +129,7 @@ export function klub(plik=':memory:'){
         doAkcji:false,wykonane:stan.serie.filter(n=>n===16).length,
         zaplanowane:a.plan.filter(t=>t==='Mobilność').length}
       function dodaj(klucz,wartosc,data){
-        wymagaj(typeof klucz==='string'&&(typ==='publikacja'||typ==='wycofaj'||/^[a-f0-9]{32}$/.test(klucz)))
+        wymagaj(typeof klucz==='string'&&(typ==='publikacja'||typ==='wycofaj'||typ==='przeczytano'||/^[a-f0-9]{32}$/.test(klucz)))
         const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc)
         if(!wynik.changes){
           const w=poprzedni.get(org,konto,autor,klucz)

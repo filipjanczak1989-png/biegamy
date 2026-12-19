@@ -3,8 +3,8 @@
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
 - W trakcie · 37
-- Nie rozpoczęto · 39
-- Demonstrator · 82
+- Nie rozpoczęto · 38
+- Demonstrator · 83
 - Wymaga zgody · 6
 - Wymaga sprzętu · 9
 - Przetestowano integracyjnie · 6
@@ -33,9 +33,9 @@ APP-009 | Posiłki, przepisy, podsumowania i cele | Demonstrator • Suma dzienn
 APP-010 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator • Oryginalny mechanizm paliwa | Kod · [klub.mjs](klub.mjs) | część lokalna | zgoda żywieniowa i dane rzeczywiste
 APP-011 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator • udostępnienie i wycofanie serii | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/grupa.jpg](widoki/grupa.jpg) | restart i odświeżenie | oryginalny feed, zdjęcia, komentarze i reakcje
 APP-012 | Znajomi, zaproszenia i obserwowanie | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-013 | Prywatne wiadomości i blokady | Demonstrator • Rozmowa trenerska z gotowych zdań | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | wiadomości prywatne społeczności i blokady
+APP-013 | Prywatne wiadomości i blokady | Demonstrator • zdania w aktywnej relacji trenerskiej | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/skrzynka.jpg](widoki/skrzynka.jpg) | zmiana trenera i wycofanie zgody | oryginalny komunikator, blokady i archiwum
 APP-014 | Pojedynki i wydarzenia | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-015 | Powiadomienia i radio | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-015 | Powiadomienia i radio | Demonstrator • stan odczytu ostatnich 30 wiadomości | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/skrzynka.jpg](widoki/skrzynka.jpg) | zmiana ról i restart SQLite | radio, push i pozostałe zdarzenia
 APP-016 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-017 | Raporty, uwagi i czat | Demonstrator • Raport Body i rozmowa | Próba częściowa · [proba.mjs](proba.mjs) | część lokalna | pełna historia uwag
 APP-018 | Zachowanie każdej pozostałej ścieżki z INDEKS.md | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One

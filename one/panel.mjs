@@ -68,7 +68,17 @@ async function sciezki(a){
   for(const typ of ['Mój dzień','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(a.zgoda)przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
+  if(a.zgoda){
+    const info=await api('powiadomienia').catch(e=>{
+      if(['401','403'].includes(e.message))throw e
+      return null
+    })
+    if(!info)el(root,'p','Nie udało się odczytać powiadomień. Spróbuj ponownie po powrocie do tygodnia.')
+    else if(info.dostepne){
+      przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
+      if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
+    }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
+  }
   for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność')continue

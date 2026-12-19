@@ -87,3 +87,7 @@ Po aafbb4b8. Testy One 56/56 przed dodaniem wycofania publikacji. Po zmianie 4/4
 2ae769fd • 57/57 One. Po przypięciu źródeł World pierwszy przebieg 7/8 (brak adaptera serwera). Po naprawie 8/8. npm ci offline z pamięci lokalnej, 23/23 składniki zgodne. Kolejny przebieg Chrome z lokalnymi plikami przeszedł 22 widoki i oryginalny formularz. Nie testowano pobierania w świeżym klonie.
 
 6f1df246 • 65/65 One i World. Próba obciazenie.mjs na Windows po 1000 sekwencyjnych cykli otwarcia, odczytu własnego profilu i zamknięcia w pamięci. Przy 100, 1000 i 10 000 dodatkowych kontach p95 odpowiednio 0,106, 0,076 i 0,093 ms. Sterta na końcu 5,57, 10,26 i 24,22 MiB. Bez HTTP, SQLite i współbieżności. Dodatkowe mutacje akcji 10/10 po doprecyzowaniu asercji dla zamknięcia (wcześniej wyjątek bez ERR_ASSERTION). Polecenie node one/mutacje-akcji.mjs.
+
+Pełna regresja bb241746 na Windows bez zmian w trakcie. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs. 4987 testów w 103 zestawach, 4986 przeszło, 0 błędów, 1 pominięty, 530,60 s. Kolejna iteracja skrzynki ma osobne próby. Przed połączeniem zapytań przeszło 6/6 klub.test.mjs i Chrome z 23 ujęciami. Sprawdzono rozmowę w dwóch rolach, odczyt i powrót.
+
+Po połączeniu zapytań o odczyt. One i World 69/69, błędów 0, pominiętych 0. Ponowny Chrome na Windows 23 ujęcia i oryginalny formularz bez wysyłki, kod wyjścia 0. W tym przebiegu nie powtarzano pełnego zestawu bazowego z bb241746.

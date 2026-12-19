@@ -426,5 +426,16 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     }
     return widoczne
   }
-  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone}
+  // Wątek prywatny wymaga dwóch aktywnych ról, także gdy czyta zawodnik.
+  function rozmowa(id,konto){
+    const s=sesje.get(id)
+    const {o,p}=dostep(s)
+    wymagaj(s.rola==='trener'||(s.rola==='zawodnik'&&s.konto===konto))
+    const a=znajdz(poOsobie.get(o.id),konto)
+    if(s.rola==='trener')wymagaj(a.trener===s.konto)
+    const ma=(k,rola)=>poKoncie.get(k)?.role.some(r=>r.org===o.id&&r.rola===rola)
+    if(!a.zgoda||!p.moduly.includes('coach')||!ma(a.id,'zawodnik')||!ma(a.trener,'trener'))return null
+    return a.trener
+  }
+  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

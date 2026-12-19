@@ -29,3 +29,5 @@ Wycofanie publikacji wpisuje trwałą blokadę ponowienia w obrębie zlecenia. P
 World 14e4d0e3 dołączony jako wersjonowany zestaw plików do integracji. Przygotowanie z obiektu Next opisano w INTEGRATION_MAP.md.
 
 Maraton II • PR 9, 6f1df246 i kolejna kontrola. MACIERZ.md opisuje 179 pozycji z rozróżnieniem dowodu i wskazówki. Regeneracja z katalogu repo po zmianie rejestru przez node --input-type=module -e "import {macierz} from './one/macierz.mjs'; import {writeFileSync} from 'node:fs'; writeFileSync('one/MACIERZ.md',macierz())".
+
+Po bb241746. Rozmowa wymaga obu aktywnych ról i bieżącej zgody. Zachowano pierwotne pary testowe, inne mają odrębne wątki. Licznik dotyczy ostatnich 30 wpisów. Brak push i rzeczywistych kont. Zdjęcie ekranu w widoki/skrzynka.jpg.
