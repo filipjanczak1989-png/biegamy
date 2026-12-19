@@ -29,6 +29,31 @@ export function klub(plik=':memory:'){
       PRAGMA user_version=1;
       COMMIT;`)
     }else wymagaj(id===0x424d4b31&&v===1,503)
+    // Osobny dziennik gry. Tylko widok ma limit 30, klucze ponowień są trwałe.
+    db.exec(`CREATE TABLE IF NOT EXISTS wyniki_world(
+      wpis INTEGER PRIMARY KEY, org TEXT NOT NULL, konto TEXT NOT NULL,
+      kanal TEXT NOT NULL, nr INTEGER NOT NULL CHECK(nr>0),
+      zrodlo TEXT NOT NULL CHECK(zrodlo IN ('gra','symulacja')),
+      metry INTEGER NOT NULL CHECK(metry BETWEEN 1 AND 800),
+      punkty INTEGER NOT NULL CHECK(punkty BETWEEN 0 AND 100000),
+      UNIQUE(org,konto,kanal,nr)
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS gry_osoby ON wyniki_world(org,konto,wpis)`)
+    const gry=db.prepare('SELECT zrodlo,metry,punkty FROM wyniki_world WHERE org=? AND konto=? ORDER BY wpis DESC LIMIT 30')
+    const zapiszGre=db.prepare(`INSERT INTO wyniki_world(org,konto,kanal,nr,zrodlo,metry,punkty)
+      SELECT ?,?,?,?,?,?,? WHERE ?=1 OR EXISTS(
+        SELECT 1 FROM wyniki_world WHERE org=? AND konto=? AND kanal=? AND nr=?
+      ) ON CONFLICT(org,konto,kanal,nr) DO NOTHING`)
+    const takiSam=db.prepare(`SELECT 1 FROM wyniki_world WHERE org=? AND konto=? AND kanal=?
+      AND nr=? AND zrodlo=? AND metry=? AND punkty=?`)
+    const wyniki={
+      ostatnie:(org,konto)=>gry.all(org,konto).reverse().map(w=>({...w})),
+      zapisz(org,konto,{kanal,nr,zrodlo,metry,punkty}){
+        const pola=[org,konto,kanal,nr,zrodlo,metry,punkty]
+        const dodano=zapiszGre.run(...pola,nr,org,konto,kanal,nr-1)
+        wymagaj(dodano.changes||takiSam.get(...pola),409)
+      }
+    }
     const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
     const poprzedni=db.prepare('SELECT rodzaj,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
     const ostatnie=db.prepare(`SELECT nr,autor,data,wartosc,
@@ -268,6 +293,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wykonaj,medale,koryguj,korekty,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {wyniki,wykonaj,medale,koryguj,korekty,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

@@ -77,3 +77,5 @@ V. Coach 5/5, macierz 2/2. Chrome przeszedł raport i odrzucenie odtworzonego sz
 V. Korekta, odznaki i macierz 8/8. Chrome potwierdził 4 km, 6:15 /km, wkład 13% przy celu 30 km, wycofanie, przywrócenie i odczyt przez trenera. World chwilowo 60 FPS, bez utraty WebGL. Mutacje 32/32 i 10/10. Próbki importowe są odrębne od bieżącego tygodnia, gry i akcji. Po zmianie rozstrzygnięcia pary rozpoczęta ocena jest uzgadniana przy odczycie, także po restarcie.
 
 V • Chrome załadował 16-elementowy pakiet bez połączenia z API, odzyskał 1/16 po przeładowaniu. Próba obejmuje plan i ręczną mobilność. Testy kart i Androida 7/7 po naprawie zakresu zmiennej wyboru trybu. Build zatrzymany przy SDK 35. Trzecia próba World w Chrome 26 m, 10 punktów, odczyt 60 FPS, bez utraty WebGL.
+
+V • Dwa testy World przed zmianą 0/2, po zmianie 2/2. Razem z platformą 17/17. Dwa procesy serwera, równoległy zapis, konflikt i izolacja po restarcie OK. Chrome otworzył historię i sprawdził wykluczenie z akcji. Chwilowe 43 FPS w czwartej próbie, bez sygnału awarii. Mutacje 32/32 i 10/10. Brak dowodu przyczyny wcześniejszego odłączenia CDP.

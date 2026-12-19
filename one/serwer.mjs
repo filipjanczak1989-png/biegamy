@@ -8,7 +8,7 @@ import {dane as domyslne} from './dane.mjs'
 const pliki=new Map([['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
-  const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty)
+  const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const czuwanie=new Map()
   function obserwuj(id,wersja,res){

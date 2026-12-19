@@ -24,7 +24,7 @@ export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','
 import {pamiec} from './decyzje.mjs'
 // Stałe numery stanowisk próby. Nowe konta nie dziedziczą wpisów po zmianie kolejności.
 const zakresy=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[]){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki){
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
@@ -285,19 +285,24 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[])
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()
       const wpisy=gry.get(a)??[]
-      if(typ==='historiaGry')return wpisy.map(({zrodlo,punkty,metry})=>({zrodlo,punkty,metry}))
+      if(typ==='historiaGry')return wyniki?wyniki.ostatnie(o.id,a.id):wpisy.slice(-30).map(({zrodlo,punkty,metry})=>({zrodlo,punkty,metry}))
       const {kanal,nr,zrodlo,punkty,metry}=q
       wymagaj(Object.keys(q).length===5&&typeof kanal==='string'&&/^[a-f0-9]{32}$/.test(kanal)&&
         Number.isSafeInteger(nr)&&nr>0&&Number.isSafeInteger(metry)&&metry>0&&metry<=800&&
         Number.isSafeInteger(punkty)&&punkty>=0&&punkty<=100000&&['gra','symulacja'].includes(zrodlo),400)
+      const wynik={zrodlo,punkty,metry,doSportu:false,doAkcji:false}
+      if(wyniki){
+        wyniki.zapisz(o.id,a.id,q)
+        return wynik
+      }
       const stary=wpisy.find(x=>x.kanal===kanal&&x.nr===nr)
       if(stary)wymagaj(stary.zrodlo===zrodlo&&stary.punkty===punkty&&stary.metry===metry,409)
       else{
         wymagaj(nr===(wpisy.findLast(x=>x.kanal===kanal)?.nr??0)+1,409)
         wpisy.push({kanal,nr,zrodlo,punkty,metry})
-        gry.set(a,wpisy.slice(-30))
+        gry.set(a,wpisy)
       }
-      return {zrodlo,punkty,metry,doSportu:false,doAkcji:false}
+      return wynik
     }
     if(typ==='gra'){
       wymagaj(Object.keys(q).length===2 && ['gra','symulacja'].includes(q.zrodlo) &&

@@ -322,6 +322,9 @@ try{
   etap='po grze'
   await klik('Wróć do tygodnia')
   await ekran('World · symulator')
+  await js("[...document.querySelectorAll('summary')].find(x=>x.textContent.startsWith('World ·')).click()")
+  await ekran('Ostatnie rozgrywki')
+  assert.equal(await js("document.querySelectorAll('details[open] ol li').length"),1)
   await klik('Miasto Dobra')
   await ekran('Wynik wirtualny nie kwalifikuje się.')
   await klik('Zamknij próbę World')

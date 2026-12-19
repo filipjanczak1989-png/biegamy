@@ -39,6 +39,7 @@ async function api(...args){
   assert.equal(r.status,200,args[0]+' '+r.status)
   return r.json()
 }
+const gra={kanal:'d'.repeat(32),nr:1,zrodlo:'symulacja',punkty:10,metry:26}
 let stara
 await testuj(async login=>{
   const s=stara=await login('b2')
@@ -46,6 +47,7 @@ await testuj(async login=>{
   const q={pora:0,data,kcal:340,klucz:'a'.repeat(32)}
   const r=await Promise.all([api('posilek',s,q),api('posilek',s,q)])
   assert.equal(r.filter(w=>w.powtorzenie).length,1)
+  await Promise.all([api('wynikGry',s,gra),api('wynikGry',s,gra)])
   await api('importuj',s)
   await api('rozstrzygnij',s,{wersja:1,decyzja:'duplikat'})
   assert.equal((await api('medale',s,{wersja:2})).nowe.length,4)
@@ -56,8 +58,13 @@ await testuj(async login=>{
   assert.equal((await api('dzien',s)).kcal,340)
   assert.equal((await api('medale',s)).zmiany.length,4)
   assert.equal((await api('medale',s,{wersja:2})).nowe.length,0)
+  assert.deepEqual(await api('historiaGry',s),[{zrodlo:'symulacja',punkty:10,metry:26}])
+  await api('wynikGry',s,gra)
+  assert.equal((await api('historiaGry',s)).length,1)
+  assert.equal((await post('wynikGry',s,{...gra,punkty:20})).status,409)
   const inna=await login('f1')
+  assert.deepEqual(await api('historiaGry',inna),[])
   assert.equal((await api('dzien',inna)).kcal,0)
   assert.deepEqual((await api('medale',inna)).historia,[])
 })
-console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, izolacja')
+console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, izolacja')

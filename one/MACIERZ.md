@@ -3,9 +3,9 @@
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
 - W trakcie · 38
-- Demonstrator · 83
+- Demonstrator · 82
 - Nie rozpoczęto · 30
-- Przetestowano integracyjnie · 14
+- Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
 - Wymaga sprzętu · 9
 
@@ -66,7 +66,7 @@ ORG-012 | Rezerwacja, miejsca, obecność, karnet | Przetestowano integracyjnie 
 ORG-013 | Rozliczenia wyłącznie symulowane | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | Przetestowano integracyjnie • szkice tygodnia i historia w SQLite | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs) | restart, cofnięcie zgody, decyzja i konflikt | obsługa sezonowych planów wielotygodniowych
 ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | Przetestowano integracyjnie • kopia pomiędzy stronami | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs) | grupy 5, 25, 100, 500 i zmiana źródła | trwałość dotyczy czterech lokalnych profili
-ORG-016 | Oddzielenie źródeł World | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-016 | Oddzielenie źródeł World | Przetestowano integracyjnie • oddzielna historia syntetyczna | Próba częściowa · [wyniki-world.test.mjs](wyniki-world.test.mjs), [odbior-restart.mjs](odbior-restart.mjs) | SQLite, dwa procesy, role, powtórzenie po 31 wpisach | brak pomiaru sprzętowego, bez publicznych kont
 BIZ-001 | Coach Pro, grupy, profile i pulpit | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
 BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
 BIZ-003 | Biblioteka, tygodnie, bloki i periodyzacja | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy

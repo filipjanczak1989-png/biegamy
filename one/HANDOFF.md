@@ -39,3 +39,10 @@ Do testu przeglądarki wskaż plik wykonywalny Chrome w BM_CHROMIUM. W osobnej k
 Jakikolwiek dostęp między organizacjami, reaktywacja udostępnienia przez ponowienie, wyjście poza lokalne usługi, przesłanie obrazu, podwójne naliczenie lub zaliczenie symulacji jako sportu blokują integrację. Dodatkowo pozostają niezweryfikowane wszystkie urządzenia fizyczne, rzeczywiste usługi i zgody. Bez migracji, publikacji ani uruchamiania sprzętu.
 
 Uzupełnienie rundy III. W proba.mjs odwzorowano zmianę zgody na dwóch kartach. Mutacje obejmują osobno wybór organizacji we własnym profilu i w rozmowie. Na Windows niezależnie od ustawień Git test normalizuje CRLF przed wyszukiwaniem miejsc mutacji.
+
+## Runda V • kontrola zmian
+1. W trybie trwałym według INSTALACJA.md wybierz testowego zawodnika, zachowaj szkic i uruchom ponownie. Zweryfikuj historię decyzji, osobno przetestuj odebranie uprawnienia przed akceptacją. Wybór w widoku nie jest prawem do danych. Raport sezonu obejmuje potwierdzenia mobilności i decyzje zarejestrowane przez One.
+2. Przyjmij parę jako duplikat. Oceń próbne medale, zmień 5000 na 4000 m. Oczekiwane tempo 6:15/km, wkład do celu 13%, zmiana statusu próbnej odznaki 5 km. Wycofaj i przywróć. Po zmianie zgody trener ma stracić dostęp do raportu. Dane próbne są z 1 stycznia 2026.
+3. Po sesji World otwórz historię na dole tygodnia i sprawdź po restarcie. Scenariusz odbior-restart.mjs wymaga wolnego portu 8191. Wyniki wirtualne nie mogą trafić do rozliczeń. Osobno sprawdź wyniki-world.test.mjs. Poprzedni błąd sesji sterującej pozostaje otwarty. Do diagnostyki zbierz etap, zdarzenie, czas, utratę WebGL i stan ramki z proba.mjs.
+4. Instrukcja ANDROID_BUILD.md opisuje test bez serwera. Chrome ładuje paczkę z testowym przechwyceniem żądań. Do wykonania osobno kompilacja i odbiór Androida. Nie włączaj prawdziwych danych.
+5. Materiały obejmują widoki/sezon.jpg, korekta.jpg, world-bieg.jpg i android-offline.jpg w tym samym katalogu. Zobacz MACIERZ.md i wyniki na przypiętym SHA w opisie PR 9. To Alpha do audytu.

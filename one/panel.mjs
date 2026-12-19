@@ -95,8 +95,12 @@ async function sciezki(a){
   el(root,'p',stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
   const w=await api('historiaGry')
   if(w.length){
-    const r=w.at(-1)
-    el(root,'p','World · '+(r.zrodlo==='gra'?'gra':'symulator')+' · '+r.metry+' m · '+r.punkty+' pkt')
+    const historia=el(root,'details')
+    const opis=r=>(r.zrodlo==='gra'?'gra':'symulator')+' · '+r.metry+' m · '+r.punkty+' pkt'
+    el(historia,'summary','World · '+opis(w.at(-1)))
+    el(historia,'p','Ostatnie rozgrywki · do 30 wyników. Bez wpływu na sport i zbiórki.')
+    const lista=el(historia,'ol')
+    for(const r of w.reverse())el(lista,'li',opis(r))
   }
 }
 const root=document.querySelector('main')
