@@ -69,3 +69,5 @@ Odbiór Chrome na czystej instalacji 406daad9. Rozszerzony test World zebrał 10
 Node 22.14.0 porównany bez modyfikacji systemowej. Dowody i ograniczenia w AUDIT_RESPONSE.md.
 
 Uzupełnienie po odbiorze. przerwanie-medali.test.mjs kończy proces po każdym z pięciu zapisów przed zatwierdzeniem. Po każdej próbie PRAGMA integrity_check zwraca ok i brak wierszy. Następnie dwa procesy zapisują tę samą ocenę. Jeden raportuje dwie nowe pozycje, drugi zero. Ponowny proces po restarcie nie przyznaje nic. To dowód dla izolowanej bazy SQLite, bez testu zaniku zasilania.
+
+V. Błąd na de9cd14d odtworzony w coach.test.mjs. Po restarcie źródło kopiowanego szkicu było undefined. Po poprawce 29/29 w coach, platforma, postep i kanal. Zapis planu, historii, szkicu i wycofania zgody źródła w jednej migawce. Starszym migawkom nie dopisujemy fikcyjnej historii.

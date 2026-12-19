@@ -64,6 +64,29 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
         wymagaj(Array.isArray(w.plan)&&w.plan.length===7&&w.plan.every(x=>biblioteka.includes(x)),503)
         wymagaj(Array.isArray(w.zlecenia)&&w.zlecenia.length===7&&w.zlecenia.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=w.wersja),503)
+        // Starsze migawki nie przechowywały decyzji. Nie rekonstruujemy ich z planu.
+        const poprawny=lista=>Array.isArray(lista)&&lista.length===7&&lista.every(t=>biblioteka.includes(t))
+        const decyzje=w.historia===undefined?[]:w.historia
+        wymagaj(Array.isArray(decyzje),503)
+        let ostatnia=0
+        for(const h of decyzje){
+          wymagaj(h&&['zatwierdz','odrzuc'].includes(h.typ)&&typeof h.autor==='string'&&
+            Number.isSafeInteger(h.wersja)&&h.wersja>ostatnia&&h.wersja<w.wersja&&
+            Number.isSafeInteger(h.kiedy)&&Number.isFinite(new Date(h.kiedy).getTime())&&
+            poprawny(h.przed)&&poprawny(h.propozycja),503)
+          ostatnia=h.wersja
+        }
+        a.historia=decyzje.map(({typ,wersja,autor,kiedy,przed,propozycja})=>
+          ({typ,wersja,autor,kiedy,przed,propozycja}))
+        const szkic=w.szkic??null
+        if(szkic!==null){
+          wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
+            typeof szkic.z==='string'&&Number.isSafeInteger(szkic.wersjaZ)&&szkic.wersjaZ>0,503)
+          if(szkic.autor===a.trener){
+            const {plan,autor,z,wersjaZ}=szkic
+            a.szkic={plan,autor,z,wersjaZ}
+          }
+        }
         a.zgoda=w.zgoda
         a.plan=w.plan.slice()
         a.zlecenia=w.zlecenia.slice()
@@ -76,8 +99,26 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     if(!bazaSerii)return
     bazaSerii.utrwal({format:2,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>{
       const w={...a,...zmiany.get(a)}
-      return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,zlecenia:w.zlecenia??Array(7).fill(0)}
+      return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,zlecenia:w.zlecenia??Array(7).fill(0),
+        szkic:w.zgoda?w.szkic:null,historia:w.historia}
     })})
+  }
+  // Szkic z cudzego tygodnia traci podstawę przy wycofaniu zgody źródła.
+  function zgody(o,osoby,tak,odmowy){
+    const zmiany=new Map(osoby.map(a=>[a,{zgoda:tak,szkic:null,wersja:a.wersja+1}]))
+    if(!tak){
+      const ids=new Set(osoby.map(a=>a.id))
+      for(const a of o.osoby){
+        if(!zmiany.has(a)&&a.szkic&&ids.has(a.szkic.z)){
+          zmiany.set(a,{szkic:null,wersja:a.wersja+1})
+        }
+      }
+    }
+    utrwal(zmiany,odmowy)
+    for(const [a,zmiana] of zmiany){
+      Object.assign(a,zmiana)
+      odswiezRelacje(o.id,a.trener,a.id)
+    }
   }
   function indeks(lista){
     const mapa=new Map(lista.map(x=>[x.id,x]))
@@ -184,11 +225,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       wymagaj(typeof q.tak==='boolean',400)
       const a=wlasny()
       if(a.zgoda===q.tak) return true
-      utrwal(new Map([[a,{zgoda:q.tak,wersja:a.wersja+1}]]))
-      odswiezRelacje(o.id,a.trener,a.id)
-      a.zgoda=q.tak
-      a.szkic=null
-      a.wersja++
+      zgody(o,[a],q.tak)
       audyt()
       return true
     }
@@ -245,6 +282,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       return {wersja:1,zrodlo:q.zrodlo,punkty:q.punkty,doSportu:false,doAkcji:false}
     }
     if(typ==='wydarzenia') return structuredClone(o.wydarzenia)
+    const widokPlanu=a=>{
+      const szkic=a.szkic
+      const dostepny=szkic&&szkic.autor===s.konto&&przypisani().some(x=>x.id===szkic.z)
+      return {...a,szkic:dostepny?szkic:null,historia:a.historia.filter(h=>h.autor===s.konto)}
+    }
     if(typ==='pulpit'){
       const {tekst='',strona=0,cel=null}=q
       wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
@@ -259,10 +301,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       if(!a)return {osoby,stron,strona:indeks,liczba:0}
       const zakres=zakresy.get(o.id+'/'+a.id)
       const raport=zakres?trening.stan(zakres,a,zegar()):null
-      const profil={...a,historia:a.historia.slice(-4)}
+      const profil=widokPlanu(a)
+      profil.historia=profil.historia.slice(-4)
       return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
     }
-    if(typ==='plan') return structuredClone({osoby:przypisani(),biblioteka,dni})
+    if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
     if(['szkic','zatwierdz','odrzuc'].includes(typ)){
       const oryginal=znajdz(przypisani(),q.cel)
       const cel=structuredClone(oryginal)
@@ -341,17 +384,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       const klucz=JSON.stringify([o.id,k.id])
       const odmowa={org:o.id,konto:k.id}
       const kopia=new Map(odwolane).set(klucz,odmowa)
-      utrwal(new Map(o.osoby.filter(a=>a.id===k.id||a.trener===k.id)
-        .map(a=>[a,{zgoda:false,wersja:a.wersja+1}])),kopia)
+      zgody(o,o.osoby.filter(a=>a.id===k.id||a.trener===k.id),false,kopia)
       odwolane.set(klucz,odmowa)
-      for(const a of o.osoby){
-        if(a.id===k.id||a.trener===k.id){
-          odswiezRelacje(o.id,a.trener,a.id)
-          a.zgoda=false
-          a.szkic=null
-          a.wersja++
-        }
-      }
       k.role=k.role.filter(r=>r.org!==o.id)
       for(const [klucz,x] of sesje) if(x.org===o.id&&x.konto===k.id) zamknij(klucz)
     }else if(typ==='branding'){
