@@ -13,28 +13,29 @@ const proces=spawn(przegladarka,['--headless=new',...(process.env.BM_LAB==='1'?[
   '--use-fake-device-for-media-stream','--disable-extensions','--disable-background-networking','--no-first-run','--disable-sync',
   '--remote-debugging-pipe','--user-data-dir='+katalog,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true});
-const czeka=new Map();
+const lacze=require('./lacze.cjs').lacze((s,fn)=>proces.stdio[3].write(s,fn));
+proces.stdio[3].on('error',lacze.zerwij);
+proces.stdio[4].on('error',lacze.zerwij);
+proces.stdio[4].once('end',lacze.zerwij);
 let siec=0;
-let numer=0, sesja, bufor='', bledy=0;
+let sesja, bufor='', bledy=0;
 const minuty=Number(process.env.BM_MINUTY);
 const dlugi=process.env.BM_LAB==='1' && [1,10,60].includes(minuty);
 const limit=setTimeout(()=>{
+  lacze.zerwij();
   process.exitCode=1;
   proces.kill();
 },240000+(dlugi?minuty*60000:0));
-proces.once('exit',()=>{
+proces.once('close',kod=>{
   clearTimeout(limit);
-  if(czeka.size) process.exitCode=1;
+  if(kod!==0 || lacze.liczba()) process.exitCode=1;
+  lacze.zerwij();
   if(path.dirname(katalog)===__dirname && path.basename(katalog).startsWith('.test-chromium-')) {
     fs.rmSync(katalog,{recursive:true,maxRetries:5,retryDelay:400});
   }
 });
 function wyslij(method,params={}) {
-  return new Promise((ok,blad)=>{
-    const id=++numer;
-    czeka.set(id,{ok,blad});
-    proces.stdio[3].write(JSON.stringify({id,method,params,sessionId:sesja})+'\0');
-  });
+  return lacze.wyslij(method,params,sesja);
 }
 proces.stdio[4].setEncoding('utf8');
 proces.stdio[4].on('data',fragment=>{
@@ -45,11 +46,7 @@ proces.stdio[4].on('data',fragment=>{
     bufor=bufor.slice(koniec+1);
     if(m.method==='Network.requestWillBeSent' && /^https?:/.test(m.params.request.url)) siec++;
     if(m.method==='Runtime.exceptionThrown') bledy++;
-    if(!czeka.has(m.id)) continue;
-    const {ok,blad}=czeka.get(m.id);
-    czeka.delete(m.id);
-    if(m.error) blad(Error(m.error.message));
-    else ok(m.result);
+    lacze.odbierz(m);
   }
 });
 async function odczyt(expression) {
@@ -540,6 +537,7 @@ async function porownaj() {
         const {metrics}=await wyslij('Performance.getMetrics');
         for(const m of metrics) if(['TaskDuration','JSHeapUsedSize'].includes(m.name)) w[m.name]=m.value;
         console.log(JSON.stringify(w));
+        if(dlugi && !require('./lacze.cjs').pelnyPomiar(w,minuty)) throw Error('Niepełny pomiar modelu.');
       } finally {
         sesja=undefined;
         await wyslij('Target.closeTarget',{targetId});
@@ -549,5 +547,5 @@ async function porownaj() {
 }
 (process.env.BM_LAB==='1'?porownaj():process.env.BM_STREFY==='1'?strefy():testuj()).catch(e=>{process.exitCode=1;console.error(e.message);}).finally(async()=>{
   sesja=undefined;
-  await wyslij('Browser.close');
+  await wyslij('Browser.close').catch(()=>{process.exitCode=1;proces.kill();});
 });

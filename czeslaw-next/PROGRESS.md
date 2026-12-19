@@ -58,3 +58,5 @@ Biblioteka. 40 ruchów w Studio i Body, w tym 18 wcześniejszych ilustracji i 22
 ## Odporność sesji i Ultra
 
 Po 39be1446. Zwykła ścieżka w Race obsługuje własny limit lub dystans. W strategii można zmienić symulowany przebieg od połowy dystansu. Wybrany procent zwiększa czas na kilometr w próbie, pozostawia strategię bez zmian. Utrata GPS wyłącza prognozę. Odtwarzanie zapisu sprawdza kształt każdego wpisu. Po luce GPS odrzucone jest drugie okrążenie w tej samej sekundzie co pomiar. Symulacja nie korzysta z telefonu ani rzeczywistych danych.
+
+Po 48cc5abd. Pierwszy test po przerwie stracił proces Chromium i pozostawił działający proces pomiarowy bez odpowiedzi. Zakończono tylko ten test. Łącze odrzuca zaległe żądania przy zerwaniu. Zapisano dwa nowe przebiegi w lab/PROBY.md. Paczki Studio-ChromeOS-Linux-48cc5abd.zip i Studio-Windows-48cc5abd.zip z tym samym HTML przeszły próby rozpakowania i lokalnego serwera na Windows. Aktualizacja laboratorium nie zmienia aplikacji.

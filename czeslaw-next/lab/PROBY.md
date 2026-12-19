@@ -18,3 +18,18 @@ Dłuższa próba dodała okna pliku prezentacyjnego i OBS. Nie symulowano fizycz
 ## Powtarzanie
 
 Po przygotowaniu laboratorium według README ustaw BM_CHROMIUM na ścieżkę przeglądarki, BM_LAB na 1, BM_MINUTY na 1, 10 lub 60 oraz BM_OKNA na 1 albo 3. Uruchom `node czeslaw-next/produkt/przegladarka.cjs`. Dane wynikowe to agregaty. Wariant 60 minut jest przygotowany, bez zaliczenia na podstawie krótszych prób. Weryfikuj ten sam czas dla obu liczb okien. Nie uruchamiaj podczas łańcucha wydania, przy małej ilości pamięci ani równolegle ze skanowaniem plików repozytorium.
+
+## Powtórzenie po 48cc5abd
+
+Dwa przebiegi MediaPipe Lite na CPU z limitem jednej minuty i domknięciem bloku. Pierwszą przerwaną próbę odrzucono. Powtórki po poprawce obsługi rozłączenia. W drugim przebiegu otwarto dodatkowo prezentację oraz OBS. Chromium zgłosił grafikę programową.
+
+| Okna | Sekundy | Szerokość | Klatki | FPS | p50 ms | p95 ms | ≥150 ms | Wykryte pary |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 65.0 | 320 | 180 | 6.93 | 143 | 235 | 78 | 0/45 |
+| 1 | 65.0 | 640 | 120 | 7.20 | 148 | 219 | 57 | 0/30 |
+| 1 | 65.0 | 1280 | 120 | 5.36 | 178 | 295 | 74 | 0/30 |
+| 3 | 67.2 | 320 | 120 | 5.45 | 189 | 279 | 74 | 0/30 |
+| 3 | 67.2 | 640 | 120 | 5.47 | 172 | 277 | 72 | 0/30 |
+| 3 | 67.2 | 1280 | 120 | 5.16 | 177 | 330 | 67 | 0/30 |
+
+Przy szerokości 640 px przepustowość w tej parze spadła o około 24%, p95 wzrosło o 58 ms. Zmienne obciążenie i pojedyncza para nie wystarczą do przypisania różnicy ekranom. W dwóch próbach łącznie 0/195 prawidłowo wykrytych par na rysunkach. Żadna konfiguracja nie spełniła celu. Pozostawić licznik ręczny. W kolejnych próbach odwrócić kolejność, osobno mierzyć rzeczywiste ekrany i zweryfikować jakość na sprzęcie docelowym po uzyskaniu zgody.

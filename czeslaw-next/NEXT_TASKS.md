@@ -19,3 +19,5 @@ Biblioteka zawiera 40 ćwiczeń. Zlecić trenerowi ocenę opisów, kątów rysun
 Po odsłuchu. Sprawdzić naturalność 150 kwestii i reakcje na urządzeniu, powtórzyć próby po odłączeniu sieci. Dalej testy trwałości i odporności sesji, scenariusze Ultra i kwalifikacja Vision. Nie odblokowywać liczenia.
 
 Kontynuacja po próbach Ultra. Rozpocznij od git status i HEAD codex/czeslaw-next-1.0, PR 7. Sprawdź najnowsze TEST_RESULTS.md. Wykonaj długi przebieg 60 minut w laboratorium, powtórz porównania na zakwalifikowanym sprzęcie. Przetestuj przerwanie zapisu mobilnego i połączenia ekranów. Zweryfikuj pełny zestaw regresji na zamrożonym wydaniu. Oddzielny audyt nadal wymagany.
+
+Wznów od HEAD PR 7 po naprawie obsługi zerwania Chromium. Porównanie jednej minuty na jednym i trzech oknach znajduje się w lab/PROBY.md. Powtórz w odwrotnej kolejności, zrób 60 minut i kwalifikację po uzyskaniu dostępu do urządzeń. Bez odblokowania automatycznych powtórzeń.
