@@ -24,3 +24,5 @@ Ostatnie polecenie dotyczy lokalnej próby AAB bez dodawania konfiguracji podpis
 - [Intervals.icu OAuth](https://forum.intervals.icu/t/intervals-icu-oauth-support/2759) porównać z functions/intervals-* i 627b. Nie wracać do kopiowania kluczy użytkownika. Zweryfikować zakres i ważność konkretnej aplikacji oddzielnie.
 - [Garmin](https://developer.garmin.com/gc-developer-program/overview/) wymaga ustalenia uprawnienia dla konkretnego zastosowania. Etykieta urządzenia w danych importowanych nie potwierdza bezpośredniego dostępu.
 - [Health Connect](https://developer.android.com/health-and-fitness/health-connect/get-started) wymaga oddzielnej obsługi dostępności i uprawnień do poszczególnych danych. GPX, FIT, HR, FTMS, moc i kadencja wymagają prób zgodności próbek i duplikatów. Brak podłączenia sprzętu.
+
+Ponowny przegląd przy 197741fb. Brak java, javac, gradle, adb i sdkmanager na PATH, brak domyślnego SDK oraz JBR Android Studio. Brak plików Gradle, APK i AAB w bazowym drzewie One. Nie zbudowano APK. Kroki wyżej dotyczą modułu Next. Wspólny build wymaga jeszcze źródła właściwego pakietu oraz zastąpienia lokalnego serwera testowego zatwierdzonym adapterem.

@@ -1,3 +1,4 @@
+import {postep} from './postep.mjs'
 import {dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
@@ -6,8 +7,8 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
-  trener:['plan','szkic','zatwierdz','odrzuc'],
+  zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
+  trener:['raportSerii','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc'],
   administrator:['studio','branding','paruj','uniewaznij'],
@@ -23,7 +24,8 @@ export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','
 import {pamiec} from './decyzje.mjs'
 // Stałe numery stanowisk próby. Nowe konta nie dziedziczą wpisów po zmianie kolejności.
 const zakresy=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
-export function platforma(dane,zegar=Date.now,archiwum){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
+  const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
   function indeks(lista){
@@ -35,6 +37,7 @@ export function platforma(dane,zegar=Date.now,archiwum){
   const poKoncie=indeks(konta)
   const poOrganizacji=indeks(organizacje)
   const poOsobie=new Map(organizacje.map(o=>[o.id,indeks(o.osoby)]))
+  const gry=new Map()
   const sesje=new Map(), pary=new Map(), dziennik=[]
   const znajdz=(lista,id)=>{
     const x=lista instanceof Map?lista.get(id):lista.find(w=>w.id===id)
@@ -112,6 +115,13 @@ export function platforma(dane,zegar=Date.now,archiwum){
     wymagaj(!Object.hasOwn(q,'org')||q.org===o.id)
     const wlasny=()=>znajdz(poOsobie.get(o.id),s.konto)
     const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
+    if(['seria','krok','raportSerii'].includes(typ)){
+      const a=typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny()
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      wymagaj(zakres)
+      if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
+      return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
+    }
     if(typ==='wlasne'){
       const {id,nazwa,tempo,plan,zgoda,cel,metry,tetno}=wlasny()
       return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry,tetno})
@@ -156,6 +166,23 @@ export function platforma(dane,zegar=Date.now,archiwum){
         }
       }
       return {raport:d.raport('2026-01-01'),para:d.porownaj().at(0),wersja:stan.nr,trwale:!!archiwum}
+    }
+    if(typ==='wynikGry'||typ==='historiaGry'){
+      const a=wlasny()
+      const wpisy=gry.get(a)??[]
+      if(typ==='historiaGry')return wpisy.map(({zrodlo,punkty,metry})=>({zrodlo,punkty,metry}))
+      const {kanal,nr,zrodlo,punkty,metry}=q
+      wymagaj(Object.keys(q).length===5&&typeof kanal==='string'&&/^[a-f0-9]{32}$/.test(kanal)&&
+        Number.isSafeInteger(nr)&&nr>0&&Number.isSafeInteger(metry)&&metry>0&&metry<=800&&
+        Number.isSafeInteger(punkty)&&punkty>=0&&punkty<=100000&&['gra','symulacja'].includes(zrodlo),400)
+      const stary=wpisy.find(x=>x.kanal===kanal&&x.nr===nr)
+      if(stary)wymagaj(stary.zrodlo===zrodlo&&stary.punkty===punkty&&stary.metry===metry,409)
+      else{
+        wymagaj(nr===(wpisy.findLast(x=>x.kanal===kanal)?.nr??0)+1,409)
+        wpisy.push({kanal,nr,zrodlo,punkty,metry})
+        gry.set(a,wpisy.slice(-30))
+      }
+      return {zrodlo,punkty,metry,doSportu:false,doAkcji:false}
     }
     if(typ==='gra'){
       wymagaj(Object.keys(q).length===2 && ['gra','symulacja'].includes(q.zrodlo) &&

@@ -60,3 +60,11 @@ aside:not(:empty){padding:14px 18px;background:#38271c;color:#ffe5cb;position:st
 }
 
 .ukryte main,.ukryte nav,.ukryte aside{visibility:hidden}
+
+main.modul{width:100%;max-width:none;padding:12px 3vw}
+.modul iframe{background:#101014;border:0;width:100%;height:calc(100dvh - 230px);min-height:440px;border-radius:12px}
+.modul p{margin:8px 0}
+.prowadzenie{max-width:760px;margin:6vh auto;font-size:clamp(18px,2.1vw,28px)}
+.licznik{display:block;color:#ff814d;font-size:clamp(42px,8vw,98px);font-variant-numeric:tabular-nums}
+.prowadzenie .wiersz{margin-top:24px}
+@media(max-width:800px){.modul iframe{min-height:660px}}

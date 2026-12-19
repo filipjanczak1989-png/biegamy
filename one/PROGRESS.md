@@ -7,3 +7,5 @@ Etapy f6f8786e, 9603dc27 i 86974e5a obejmują spis, panel, kontrolę sesji i dzi
 Import testowy ma wersjonowanie, cofnięcie i opcjonalny zapis SQLite. Regresje, odtworzenie i granice opisuje TEST_RESULTS.md. Osobny World 14e4d0e3 ma już grywalną pętlę w Chromium. Next 1b1c0a40 pozostaje w draft PR 7, automatyczny licznik zablokowany.
 
 Po 306ec7bd zrealizowano pamięciową część DATA-004. Moduł i ograniczenia opisuje DECISIONS.md. Polecenia wznowienia w NEXT_TASKS.md.
+
+Etap po 197741fb. Instrukcja i stan źródeł w INTEGRATION_MAP.md. Wspólne wejście do kalendarza, prowadzenia Body i gry. Zapis SQLite obejmuje też ręczny postęp serii. Bez aktualizacji main i produkcji.

@@ -1,0 +1,73 @@
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+const czytaj=f=>readFileSync(new URL(f,import.meta.url))
+const wersje=JSON.parse(czytaj('wersje.json'))
+const pamiec=new Map()
+function pobierz(f){
+  if(!Object.hasOwn(wersje,f))throw Error('Nieznany składnik.')
+  if(!pamiec.has(f)){
+    const plik=czytaj('../'+f)
+    const dane=f.endsWith('.png')?plik:plik.toString().replaceAll('\r','')
+    if(createHash('sha256').update(dane).digest('hex')!==wersje[f])throw Error('Niezgodna wersja.')
+    pamiec.set(f,dane)
+  }
+  return pamiec.get(f)
+}
+const next=f=>pobierz('../.czeslaw-next/'+f)
+const world=f=>pobierz('../.world01/world/'+f)
+const trasa=new Map([
+  ['logo.png',()=>pobierz('logo_transparent.png')],
+  ['postac.css',()=>next('css/czeslaw-demo.css')],
+  ['alive.css',()=>next('czeslaw-next/alive/alive.css')],
+  ['alive.js',()=>next('czeslaw-next/alive/alive.js')],
+  ...['three.module.js','three.core.js'].map(n=>[n,()=>world('node_modules/three/build/'+n)]),
+  ...['swiat.mjs','postac.mjs','gra.mjs','styl.css'].map(n=>[n,()=>world(n)]),
+  ['start.mjs',()=>world('start.mjs').replace("  g.akcja('stop')",`
+  if(g.s.m>=1)parent.postMessage({typ:'wynik',punkty:g.s.wynik,metry:Math.floor(g.s.m),
+    zrodlo:$('naped').value==='klawisze'?'gra':'symulacja'},location.origin)
+  g.akcja('stop')`)],
+  ['index.html',()=>{
+    const scena=next('czeslaw-next/alive/index.html').match(/<section id="scena"[\s\S]*?<\/section>/)[0]
+    const trener=scena.replace('id="scena"','id="trener"').replace('<p id="podpis"','<p hidden id="podpis"')
+    return world('index.html').replace('<!--trener-->',()=>trener).replaceAll('="/','="/world/')
+  }]
+])
+// Oryginalny renderer i dopasowanie planu do logów z przypiętego kalendarza.
+// Bez uruchamiania klienta usług, nawigacji zewnętrznej i formularzy zapisu.
+function kalendarz(){
+  const tekst=pobierz('kalendarz.html').split('\n')
+  const fragment=(od,doWiersza)=>tekst.slice(od-1,doWiersza).join('\n')
+  return fragment(1534,1543)+'\n'+fragment(1573,1601)+'\n'+fragment(1663,1898)+'\n'+czytaj('tydzien.js')
+}
+const dodatki=new Map([
+  ['/tydzien.js',kalendarz],
+  ['/tydzien.css',()=>pobierz('css/styl-biegamy.css')+'\n'+pobierz('kalendarz.html').split('\n').slice(41,1011).join('\n')+'\n'+czytaj('tydzien.css')],
+  ['/tydzien.html',()=>`<!doctype html><html lang="pl"><meta charset="utf-8"><title>Kalendarz</title>
+  <link rel="stylesheet" href="/tydzien.css"><body><h2 id="week-label"></h2><span hidden id="week-total-km"></span>
+  ${pobierz('kalendarz.html').split('\n').slice(1159,1163).join('\n')}
+  <script src="/tydzien.js"></script></body></html>`],
+  ['/prowadzenie.mjs',()=>czytaj('prowadzenie.mjs')],
+  ['/next.html',()=>next('czeslaw-next.html')]
+])
+for(const f of Object.keys(wersje)){
+  if((f.startsWith('../.czeslaw-next/')&&f.includes('/body/'))||f.startsWith('../.czeslaw-next/js/')||f.startsWith('../.czeslaw-next/czeslaw-next/vision/')){
+    dodatki.set('/silnik/'+f.slice('../.czeslaw-next/'.length),()=>pobierz(f))
+  }
+}
+for(const [n,p] of trasa)dodatki.set('/world/'+n,p)
+export function skladnik(req,res){
+  const u=req.url
+  if(!['GET','HEAD'].includes(req.method)||!dodatki.has(u))return false
+  const typ={js:'text/javascript',mjs:'text/javascript',css:'text/css',html:'text/html',png:'image/png'}[u.split('.').at(-1)]
+  res.setHeader('Content-Type',typ+';charset=utf-8')
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), bluetooth=()')
+  const host='http://127.0.0.1:'+req.socket.localPort
+  const skrypty=u==='/next.html'?'':"script-src "+host+"; style-src "+host+";"
+  res.setHeader('Content-Security-Policy',u==='/next.html'?
+    "connect-src 'none'; frame-ancestors 'self'; worker-src 'none'":
+    "default-src 'none'; "+skrypty+" img-src "+host+" data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+  if(u.startsWith('/world/')&&req.headers.origin==='null')res.setHeader('Access-Control-Allow-Origin','null')
+  try{res.end(dodatki.get(u)())}
+  catch{res.writeHead(503).end('Brak zgodnej wersji modułu lokalnego.')}
+  return true
+}

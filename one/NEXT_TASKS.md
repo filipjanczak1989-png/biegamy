@@ -10,3 +10,5 @@ Kontynuuj w worktree .one na codex/biegamy-one-integration od aktualnego HEAD. S
 Stan bieżący. Opcjonalny dziennik syntetyczny działa po restarcie, instrukcja w BIEGAMY_ONE_MASTER_PLAN.md. Kolejne kroki to DATA-004, próba przerwanego treningu J i niezależna weryfikacja uprawnień każdej relacji. Uruchom node --test "one/*.test.mjs" i node one/mutacje.mjs. Nie przenoś danych z demo do produkcji. World 14e4d0e3 i Next 1b1c0a40 pozostają osobno.
 
 Po próbie DATA-004 zacznij od testu J. Rozdziel awarię importu od przerwanej sesji treningu. Przywrócenie ma wymagać ponownej autoryzacji i ręcznego wznowienia bez naliczania czasu przerwy. W dalszej kolejności połącz rewizje wyłącznie z syntetycznym adapterem, sprawdź aktualność porównań po zmianie, uzupełnij kryteria rejestru dla każdego modułu. Przed odbiorem ponów pełną regresję bazy i One.
+
+Po integracji. Zbadaj 5, 25, 100 i 500 przypisań trenera. Zachowaj wybór między rolami i ogranicz wielkość odpowiedzi. Dalej trwały identyfikator zlecenia treningowego, odbiór pełnej serii po restarcie, zgodność starszych API i środowisko syntetyczne całej aplikacji.

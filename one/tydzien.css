@@ -1,0 +1,16 @@
+body{background:#101014;color:white;margin:0;padding:16px;display:block;min-height:0;font:16px system-ui}
+h2{font-size:18px;margin:0 0 16px}
+.week-wrap{display:block!important;overflow:auto}
+.week-header,.week-body{display:grid!important;grid-template-columns:repeat(7,minmax(110px,1fr));min-width:770px}
+.day-col,.day-header,.week-body,.week-wrap{min-height:0!important;height:auto!important}
+.day-col *,.day-col{cursor:default!important;pointer-events:none}
+.card-type{overflow-wrap:anywhere;white-space:normal!important}
+@media(max-width:800px){
+.week-wrap{display:grid!important;grid-template-columns:100px 1fr}
+.week-header,.week-body{grid-template-columns:1fr;grid-template-rows:repeat(7,78px);min-width:0}
+.day-col,.day-header{padding:3px}
+}
+.week-wrap .card-type{font:700 15px/1.35 system-ui!important;color:#fff!important;letter-spacing:0!important}
+.week-wrap .day-col>div{padding:10px!important;background:#22232b!important}
+.week-wrap .day-name{color:#f6b393;font-size:15px}
+body::before,body::after{display:none!important}

@@ -22,3 +22,5 @@ W katalogu głównym gałęzi integracyjnej z Node 24 wykonaj `node one/serwer.m
 ## Powrót do próbnego importu
 
 Domyślny serwer działa w pamięci. Aby zachować decyzje po jego wyłączeniu, zamiast niego uruchom w katalogu .one polecenie `node one/wznow.mjs` na Node 24.12.0. SQLite ma w tej wersji status eksperymentalny. Otwórz http://127.0.0.1:8191, wybierz Zawodnik 02 i Wczytaj dwie próbki. Rozstrzygnij konflikt, zakończ serwer przez Ctrl+C i uruchom go tym samym poleceniem. Odśwież stronę, wybierz to samo konto i użyj Cofnij decyzję. Wpis z zegarka wróci do poczekalni. Każdy z dostępem do lokalnego demo może wybrać każde fikcyjne konto. Nie wprowadzaj prawdziwych danych.
+
+Aktualna ścieżka startowa, zależności i zakres wspólnego produktu są opisane w [mapie integracji](INTEGRATION_MAP.md).

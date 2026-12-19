@@ -1,3 +1,81 @@
+let otwarty
+function zamknijModul(){
+  otwarty?.abort()
+  otwarty=null
+  root.classList.remove('modul')
+}
+async function pokazModul(nazwa,a,postep,dzien){
+  zamknijModul()
+  const sterowanie=new AbortController()
+  otwarty=sterowanie
+  const sygnal=sterowanie.signal
+  root.replaceChildren()
+  root.classList.add('modul')
+  const gora=el(root,'div','','wiersz')
+  const wroc=()=>wykonaj(pokaz)
+  przycisk(gora,'Wróć do tygodnia',pokaz)
+  el(gora,'small',a.nazwa+' · '+nazwa+' · próba lokalna')
+  if(nazwa==='Mobilność'){
+    const panel=el(root,'section','','prowadzenie')
+    el(panel,'small','Czesław · bez kamery')
+    const {prowadz}=await import('/prowadzenie.mjs')
+    if(!sygnal.aborted)prowadz({kontener:panel,el,postep,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
+    return
+  }
+  const gra=nazwa==='World'
+  const tydzien=nazwa==='Kalendarz'
+  const opis=el(root,'p',gra?'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
+    tydzien?'Plan zatwierdzony · tylko odczyt. Brak danych o dystansie i posiłkach.':
+    'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
+  opis.setAttribute('role','status')
+  const okno=el(root,'iframe')
+  okno.title=nazwa
+  okno.setAttribute('sandbox','allow-scripts')
+  const strona=gra?'/world/index.html':tydzien?'/tydzien.html':'/next.html'
+  const sprawdz=await fetch(strona,{method:'HEAD',signal:sygnal})
+  if(!sprawdz.ok){
+    okno.remove()
+    opis.textContent='Brak zgodnej wersji modułu. Sprawdź lokalną instalację.'
+    return
+  }
+  let kolejnosc=0
+  const kanal=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+  const aktualna=sesja
+  window.addEventListener('message',async e=>{
+    if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
+    const w=e.data
+    if(tydzien&&w?.typ==='gotowy'){
+      okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie},'*')
+    }
+    if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
+    if(gra&&w?.typ==='wynik'){
+      try{
+        const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
+        if(!sygnal.aborted)opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+      }catch{opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.'}
+    }
+  },{signal:sygnal})
+  okno.src=strona
+}
+async function sciezki(a){
+  const stan=await api('seria')
+  el(root,'p','Dziś · '+a.plan[stan.dzien]+' · '+stan.data)
+  const menu=el(root,'div','','wiersz')
+  for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
+  for(const [i,t] of a.plan.entries()){
+    if(t!=='Mobilność')continue
+    const n=stan.serie[i]
+    const dzien=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]
+    const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
+    przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
+  }
+  el(root,'p',stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
+  const w=await api('historiaGry')
+  if(w.length){
+    const r=w.at(-1)
+    el(root,'p','World · '+(r.zrodlo==='gra'?'gra':'symulator')+' · '+r.metry+' m · '+r.punkty+' pkt')
+  }
+}
 const root=document.querySelector('main')
 const pasek=document.querySelector('nav')
 const stan=document.querySelector('[role=status]')
@@ -29,6 +107,7 @@ async function api(typ,q){
   return r.json()
 }
 function wyczysc(){
+  zamknijModul()
   generacja++
   root.replaceChildren()
   pasek.replaceChildren()
@@ -58,7 +137,7 @@ async function wejscie(){
   const konta=await api('konta')
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
-  el(root,'p','Wszystkie konta są fikcyjne. Opcjonalny zapis obejmuje tylko decyzje o próbnym imporcie.')
+  el(root,'p','Wszystkie konta są fikcyjne. Opcjonalny zapis obejmuje decyzje o imporcie i postęp serii.')
   const grid=el(root,'div','','konta')
   for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
     sesja=await api('demo',{konto})
@@ -119,6 +198,9 @@ async function trener(){
     b.setAttribute('aria-pressed',String(x===a))
   }
   karta(a)
+  const raport=await api('raportSerii',{cel:a.id})
+  const wpisy=raport.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])
+  if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))
   const h=el(root,'div','','wiersz')
   el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
   el(h,'span','Wersja '+a.wersja)
@@ -251,7 +333,7 @@ async function pokaz(){
   rola.onchange=()=>wykonaj(async()=>{
     wyczysc()
     sesja=await api('zmien',k.role[rola.value])
-    wybrany=null
+    if(k.org!==k.role[rola.value].org)wybrany=null
     await pokaz()
   })
   przycisk(pasek,'Zmień konto',wejscie)
@@ -265,6 +347,7 @@ async function pokaz(){
     karta(a)
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
     przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
+    await sciezki(a)
     await importy()
   }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
   else await studio(k)

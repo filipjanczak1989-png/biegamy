@@ -1,0 +1,29 @@
+# Mapa integracji BiegaMy One
+
+## Uruchomienie lokalne
+
+W tych katalogach są przypięte źródła. W PowerShell w katalogu .one wykonaj `node one/wznow.mjs`, potem otwórz http://127.0.0.1:8191. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Wyłącznie lokalne konta testowe dostępne dla każdego użytkownika komputera. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
+
+1. Wybierz Studio • trzy role. W Planowaniu przygotuj i zatwierdź szkic. W polu Kontekst przełącz się na Zawodnika.
+2. Otwórz Kalendarz. Porównaj zmianę i wróć do tygodnia. Wybierz Ćwicz przy mobilności. Po pięciu sekundach pokazuje się licznik. Każde powtórzenie potwierdź ręcznie. Pauza zatrzymuje prowadzenie. Zakończenie zachowuje ostatni potwierdzony krok.
+3. Po restarcie przez to samo polecenie wybierz ponownie konto i rolę. Wznów ćwiczenie z planu. Wróć do Trenera i sprawdź liczbę potwierdzeń przy właściwym podopiecznym.
+4. World ładuje się dopiero po wyborze. Wybierz symulator bieżni, rozpocznij i po kilku metrach naciśnij Stop. Sprawdź zapis wirtualny po powrocie. Nie wpływa na cel kilometrowy. Czesław Next otwiera dodatkowo samodzielny przegląd Alpha z własnymi danymi demonstracyjnymi.
+
+## Punkty odniesienia
+
+Sprawdzono nazwy i identyfikatory 390 lokalnych i 260 zdalnych gałęzi przez Git, z dokładnym przeglądem integracji poniższych czterech. Identyfikator nie stanowi kwalifikacji wydania. Nie scalano gałęzi.
+
+Składnik | Przypięty stan | Kontrakt | Granica
+---|---|---|---
+BiegaMy.run | zdalny main 08ee2340, baza One | oryginalny render, style, kalendarz i dopasowanie logów z kalendarz.html | odczyt jednego tygodnia, bez usług, edycji i danych posiłków
+Next | ../.czeslaw-next 1b1c0a40 | sesja Body, katalog i reguły Next, bez kamery | dwie serie mobilności w tygodniu próbnym, bez pomiaru techniki
+World | ../.world01 14e4d0e3 | trasa, oryginalny Czesław, gra i Three.js z world/node_modules | ostatnie 30 wpisów w pamięci profilu, bez trwałych osiągnięć
+One | baza 197741fb | jedno wejście, uprawnienia, plan, tydzień, ręczny postęp, raport, historia gry | lokalny wybór konta bez prawdziwej autoryzacji tożsamości
+
+Dla czystej instalacji przygotować sąsiednie worktree o podanych nazwach i identyfikatorach. W .world01/world użyć `npm ci --ignore-scripts --no-audit --no-fund` na zatwierdzonym pliku blokady. Node 24.12.0, SQLite eksperymentalne. Źródła przypina wersje.json, tekst z normalizacją CRLF. Brak lub zmiana składnika blokuje tylko jego uruchomienie. Nie aktualizować sum bez kontroli API, fragmentów kalendarza i testów przeglądarki. Nie ładować oryginalnego sb.js. Pierwsze otwarcie komponentu zleca odczyt jego zasobów. Ramki działają z nieprzezroczystym pochodzeniem bez dostępu do sesji i kamer. Kanał gry dopuszcza tylko jej bieżące okno. Serwer odrzuca obce źródła wyniku i niespójne ponowienia.
+
+## Stan danych i awarie
+
+Zatwierdzony plan w pamięci jest jedynym wejściem kalendarza oraz prowadzenia. Strefa tygodnia to Europe/Warsaw. Dziennik SQLite zapisuje wyłącznie numer zakresu testowego, poniedziałek, dzień oraz kolejny numer powtórzenia. Klucz wznawiania oznacza jedną mobilność na dzień i profil. Po restarcie pozostaje wersja bazowa planu, zmienione w pamięci dni wymagają ponownego ustawienia. Brak osobnego identyfikatora przy ponownym przypisaniu tego samego dnia. Utrata połączenia wymaga ponownego sprawdzenia zapisu. Brak buforowania dodatkowych powtórzeń offline. Nie ma automatycznego startu. Postęp jest ręczny i nie dopisuje kilometrów, rekordów, odznak ani cegiełek.
+
+Pełna aplikacja z uwierzytelnieniem pozostaje do uruchomienia na odizolowanych usługach. Pozostałe moduły z FEATURE_INVENTORY.md pozostają w źródłach w niezmienionej postaci. Dzień, jedzenie, generator, historia, wiadomości, profil, społeczność, powiadomienia i trener potrzebują zgodnego adaptera danych i reguł dostępu. Odznaki, wyzwania, Miasto Dobra, Dla Fabianka, wydarzenia i waluty wymagają odtworzenia rzeczywistych reguł na zatwierdzonych próbkach. Nie zastępować ich wynikiem z gry. Nie podłączono rozliczeń, Androida, urządzeń i kont. Szczegóły dalszej pracy w NEXT_TASKS.md.

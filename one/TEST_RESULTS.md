@@ -44,3 +44,9 @@ Polecenie `node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs"` 
 ## Historia po zmianie dystansu
 
 31/31 testów One, 25/25 mutacji. Test własnościowy to 500 deterministycznych operacji na 32 wpisach i kontrola sum po każdej zmianie. Przykład referencyjny po korekcie to 6250 m w 1500 sekund ruchu, 4 min/km i 15 km/h. Sprawdzone również stary numer rewizji, wycofanie przed ponowieniem, rozdział organizacji, brak wejścia gry i błąd daty przed naszą erą. Chromium ponownie przeszło one/proba.mjs. Kontrola widoków importu, operatora i szkicu. Sam edytor korekt nie jest podłączony. Bramka 306ec7bd ostrzegła o tabeli SQL. Dotyczy lokalnej SQLite bez migracji i połączenia z Supabase.
+
+## Wspólne wejście
+
+Punkt wyjścia 197741fb, pełna regresja przed zmianą 4952 testy, 4951 zaliczonych, 0 błędów, 1 pominięty, 456,32 s. Po integracji One 36/36 i 29/29 mutacji. Wstrzyknięte wyjścia osobnego procesu przed dopisaniem kroku, między dopisaniem a zatwierdzeniem oraz po zatwierdzeniu przed odpowiedzią. Zmiana konta, ponowienie i odmowa po cofnięciu zgody.
+
+Chromium one/proba.mjs wykonało 12 ujęć, zmianę planu, ręczny krok mobilności, odczyt przez trenera, powrót z World i kontrolę braku ładowania 3D przed wyborem. Pierwsza próba nie widziała ruchu odrębnej ramki w sesji debugowania. Dodano obserwację żądań po stronie serwera i obsługę osobnego celu Chromium. Druga trafiła na brak elementu main przed załadowaniem strony, uzupełniono oczekiwanie. Porównaj widoki/tydzien-przed.jpg z widoki/tydzien.jpg. Bez rzeczywistego sprzętu i pełnego logowania. Nie obejmuje pełnej regresji po zmianach.

@@ -12,11 +12,14 @@ const http=serwer().listen(0,'127.0.0.1')
 await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
 const profil=mkdtempSync(join(tmpdir(),'one-proba-'))
-const proc=spawn(chrome,['--headless=new','--disable-gpu','--disable-extensions','--disable-sync','--no-first-run',
+const proc=spawn(chrome,['--headless=new','--enable-webgl','--disable-extensions','--disable-sync','--no-first-run',
   '--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+profil,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true})
 const zamkniety=once(proc,'close')
 const pytania=new Map()
+let ramkaId
+const zasoby=[]
+http.on('request',req=>zasoby.push(req.url))
 let bufor='',nr=0,sessionId,blad=false,koniec=false
 const limit=setTimeout(()=>proc.kill(),90000)
 function przerwij(){
@@ -34,7 +37,12 @@ proc.stdio[4].on('data',fragment=>{
     const i=bufor.indexOf('\0')
     const m=JSON.parse(bufor.slice(0,i))
     bufor=bufor.slice(i+1)
-    if(m.method==='Runtime.exceptionThrown') blad=true
+    if(m.method==='Runtime.executionContextCreated'&&m.params.context.auxData?.isDefault)ramkaId=m.params.context.id
+    if(m.method==='Network.requestWillBeSent')zasoby.push(m.params.request.url)
+    if(m.method==='Runtime.exceptionThrown'){
+      console.log(m.params.exceptionDetails.exception?.description?.slice(0,240))
+      blad=true
+    }
     const p=pytania.get(m.id)
     if(!p)continue
     pytania.delete(m.id)
@@ -57,7 +65,7 @@ async function js(expression){
 }
 async function ekran(t){
   for(let i=0;i<80;i++){
-    if(await js("!document.querySelector('main').inert && document.body.innerText.includes("+JSON.stringify(t)+")"))return
+    if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && document.body.innerText.includes("+JSON.stringify(t)+")"))return
     await czekaj(80)
   }
   throw Error('Nie wyświetlono '+t)
@@ -85,6 +93,7 @@ try{
   const {targetId}=await polecenie('Target.createTarget',{url:'about:blank'})
   sessionId=(await polecenie('Target.attachToTarget',{targetId,flatten:true})).sessionId
   await polecenie('Runtime.enable')
+  await polecenie('Network.enable')
   await rozmiar(1366,820)
   await polecenie('Page.navigate',{url:adres})
   await foto('konta','Wybierz perspektywę')
@@ -106,6 +115,52 @@ try{
   await rozmiar(390,844)
   await foto('telefon','Mój tydzień')
   await rozmiar(1366,940)
+  await foto('wspolny','Mój tydzień')
+  assert.ok(!zasoby.some(x=>x.includes('/world/')||x.includes('/silnik/')))
+  await klik('Kalendarz')
+  await ekran('Plan zatwierdzony ·')
+  await czekaj(1200)
+  await foto('tydzien','Wróć do tygodnia')
+  assert.equal(await js("document.querySelector('iframe')?.dataset.gotowy"),'tak')
+  await klik('Wróć do tygodnia')
+  await klik('Ćwicz · Wt · 0/16')
+  await ekran('Potwierdź powtórzenie')
+  await czekaj(5400)
+  await klik('Potwierdź powtórzenie')
+  await ekran('1 / 8')
+  await foto('mobilnosc','1 / 8')
+  await klik('Pauza')
+  await klik('Wróć do tygodnia')
+  await ekran('Wznów · Wt · 1/16')
+  await rola(0)
+  await ekran('Wt 1/16')
+  await rola(1)
+  await klik('Czesław Next')
+  await czekaj(1500)
+  await foto('next','Wróć do tygodnia')
+  await klik('Wróć do tygodnia')
+  await klik('World')
+  await czekaj(3000)
+  await foto('world','Wróć do tygodnia')
+  assert.ok(zasoby.some(x=>x.includes('/world/three.module.js')))
+  const rodzic=sessionId
+  sessionId=undefined
+  const cele=await polecenie('Target.getTargets')
+  const cel=cele.targetInfos.find(t=>t.url===adres+'/world/index.html')
+  sessionId=cel?(await polecenie('Target.attachToTarget',{targetId:cel.targetId,flatten:true})).sessionId:rodzic
+  const ramka=async expression=>{
+    const wynik=await polecenie('Runtime.evaluate',{contextId:cel?undefined:ramkaId,expression,returnByValue:true})
+    if(wynik.exceptionDetails)throw Error(wynik.exceptionDetails.exception?.description??'Błąd ramki')
+    return wynik.result.value
+  }
+  await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
+  await czekaj(4200)
+  await ramka("document.querySelector('#stop').click()")
+  sessionId=rodzic
+  await ekran('Wynik wirtualny zapisany')
+  await klik('Wróć do tygodnia')
+  await ekran('World · symulator')
+  assert.equal(zasoby.filter(x=>/^https?:/.test(x)&&!x.startsWith(adres+'/')).length,0)
   await klik('Wczytaj dwie próbki')
   await ekran('To ten sam trening')
   await js("window.scrollTo(0,document.body.scrollHeight)")

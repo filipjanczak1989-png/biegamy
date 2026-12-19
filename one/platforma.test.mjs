@@ -152,3 +152,28 @@ for(const decyzja of ['duplikat','osobny'])test('izolacja i ponowienie decyzji i
   odmowa(()=>p.wykonaj(a,'rozstrzygnij',{wersja:3,decyzja:'wczytaj'}),400)
   assert.deepEqual(p.wykonaj(a,'wlasne'),przed)
 })
+test('World zapisuje wynik raz, bez efektów sportowych i dostępu trenera',()=>{
+  const p=platforma(dane)
+  const u=p.otworz('demo','bm','zawodnik')
+  const q={kanal:'a'.repeat(32),nr:1,punkty:50,metry:35,zrodlo:'symulacja'}
+  const przed=p.wykonaj(u,'wlasne')
+  for(const z of [{zrodlo:'gps'},{nr:0},{punkty:NaN},{metry:801},{metry:-1},{konto:'b2'}]){
+    odmowa(()=>p.wykonaj(u,'wynikGry',{...q,...z}),400)
+  }
+  odmowa(()=>p.wykonaj(u,'wynikGry',{...q,nr:2}),409)
+  const wynik=p.wykonaj(u,'wynikGry',q)
+  assert.equal(wynik.doSportu,false)
+  assert.equal(wynik.doAkcji,false)
+  assert.deepEqual(p.wykonaj(u,'wynikGry',q),wynik)
+  odmowa(()=>p.wykonaj(u,'wynikGry',{...q,punkty:55}),409)
+  assert.deepEqual(p.wykonaj(u,'wlasne'),przed)
+  assert.equal(p.wykonaj(u,'historiaGry').length,1)
+  for(const [org,konto] of [['bm','b2'],['fit','f1']]){
+    assert.deepEqual(p.wykonaj(p.otworz(konto,org,'zawodnik'),'historiaGry'),[])
+  }
+  const trener=p.przelacz(u,'bm','trener')
+  odmowa(()=>p.wykonaj(trener,'historiaGry'))
+  odmowa(()=>p.wykonaj(u,'wynikGry',q),401)
+  const b=p.przelacz(trener,'bm','zawodnik')
+  assert.equal(p.wykonaj(b,'historiaGry')[0].punkty,50)
+})

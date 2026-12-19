@@ -7,6 +7,10 @@ const katalog=mkdtempSync(join(tmpdir(),'one-mutacje-'))
 const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8')
 const kod=czytaj('platforma.mjs')
 const mutacje=[
+  ["['gra','symulacja'].includes(zrodlo)",'true'],
+  ['metry<=800','true'],
+  ['stary.punkty===punkty','true'],
+  ['gry.get(a)','gry.get(0)'],
   ['q.wersja===stan.nr','true'],
   ["zakresy.get(o.id+'/'+s.konto)",'1'],
   ['s.do>zegar()','true'],
@@ -32,7 +36,7 @@ function proba(s){
   return spawnSync(process.execPath,['--test','--test-reporter=tap','platforma.test.mjs'],{cwd:katalog,encoding:'utf8',timeout:20000})
 }
 try{
-  for(const f of ['dane.mjs','decyzje.mjs','dziennik.mjs','platforma.test.mjs'])writeFileSync(join(katalog,f),czytaj(f))
+  for(const f of ['dane.mjs','decyzje.mjs','postep.mjs','dziennik.mjs','platforma.test.mjs'])writeFileSync(join(katalog,f),czytaj(f))
   assert.equal(proba(kod).status,0)
   for(const [z,na] of mutacje){
     assert.equal(kod.split(z).length,2,z)

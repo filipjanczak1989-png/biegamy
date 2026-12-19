@@ -1,3 +1,4 @@
+import {skladnik} from './skladniki.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -5,8 +6,8 @@ import {platforma} from './platforma.mjs'
 import {dane} from './dane.mjs'
 const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum){
-  const p=platforma(dane,Date.now,archiwum)
+export function serwer(archiwum,bazaSerii){
+  const p=platforma(dane,Date.now,archiwum,bazaSerii)
   const konta=dane.konta.map(k=>k.id)
   return http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
@@ -14,6 +15,7 @@ export function serwer(archiwum){
     res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
+    if(skladnik(req,res))return
     if(req.method==='GET'&&pliki.has(req.url)){
       const f=pliki.get(req.url)
       const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png'}[f.split('.').at(-1)]
