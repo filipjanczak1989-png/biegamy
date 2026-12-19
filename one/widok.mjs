@@ -1,0 +1,119 @@
+import {odznaki} from '/katalog.js'
+const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
+const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
+  const dalej=()=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj})
+  root.replaceChildren()
+  const pasek=el(root,'div','','wiersz')
+  przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
+  el(root,'h1',typ)
+  if(typ==='Odznaki'){
+    el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Widok zasad bez historii przyznań.')
+    const kategorie=[...new Set(odznaki.map(o=>o.cat))]
+    const filtr=lista(root,'Kategoria',[['','Wszystkie'],...kategorie.map(x=>[x,x])])
+    const spis=el(root,'div','','galeria')
+    function rysuj(){
+      spis.replaceChildren()
+      for(const o of odznaki.filter(x=>!filtr.value||x.cat===filtr.value)){
+        const d=el(spis,'article')
+        const grafika=window.bmOdznakaSrc(o.id,96)
+        const obraz=el(d,'img')
+        obraz.loading='lazy'
+        obraz.alt=''
+        obraz.onerror=()=>{obraz.remove();el(d,'small','Grafika niedostępna lokalnie')}
+        obraz.src=grafika.startsWith('assets/')?'/'+grafika:'/assets/odznaki/male/'+o.id+'.webp'
+        const opis=el(d,'div')
+        el(opis,'b',o.name)
+        el(opis,'p',o.desc)
+        const poziom=window.bmOdznakaPoziom(o.id)
+        if(poziom)el(opis,'small',poziom.nazwa+' · '+poziom.poziom+'/'+poziom.z)
+      }
+    }
+    filtr.onchange=rysuj
+    rysuj()
+    return
+  }
+  if(typ==='Wiadomości'){
+    const zakres=cel?{cel}:{}
+    const w=await api('skrzynka',zakres)
+    el(root,'p','Rozmowa testowa · '+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania')
+    const r=el(root,'div','','wiersz')
+    const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
+    const id=klucz()
+    przycisk(r,'Wyślij',async()=>{
+      await api('wiadomosc',{...zakres,wybor:+tekst.value,klucz:id})
+      await dalej()
+      return 'Wiadomość zapisana lokalnie.'
+    },'glowny')
+    if(!w.wiadomosci.length)el(root,'p','Brak wiadomości. Wybierz pierwsze zdanie.')
+    for(const m of w.wiadomosci){
+      const d=el(root,'section','','uwaga')
+      el(d,'small',m.dzien+' · '+(m.wlasna?'Ty':cel?'Zawodnik':'Trener'))
+      el(d,'p',m.tekst)
+    }
+    return
+  }
+  if(typ==='Społeczność'){
+    const stan=await api('seria')
+    const tablica=await api('tablica')
+    el(root,'p','Widoczne wyłącznie w Twojej organizacji testowej. Bez nazwisk i wyników sportowych.')
+    for(const [dzien,n] of stan.serie.entries()){
+      if(n!==16||tablica.some(w=>w.moja&&w.dzien===dzien))continue
+      przycisk(root,'Udostępnij mobilność · '+dni[dzien],async()=>{
+        await api('publikacja',{dzien,tydzien:stan.tydzien,wersja:stan.wersja})
+        await dalej()
+        return 'Wpis jest widoczny dla grupy.'
+      },'glowny')
+    }
+    if(!tablica.length)el(root,'p','W tym tygodniu nikt jeszcze nie udostępnił serii.')
+    for(const w of tablica)el(root,'p',dni[w.dzien]+' · '+(w.moja?'Ty':'Osoba z grupy')+' · Mobilność · 16/16 ręcznie','uwaga')
+    return
+  }
+  const d=await api('dzien')
+  el(root,'small',d.nazwa+' · '+d.data)
+  if(typ==='Mój dzień'){
+    el(root,'h2',d.plan)
+    el(root,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
+    el(root,'p',d.lista.length?'Dziennik jedzenia · '+d.kcal+' kcal':'Brak posiłków w dzienniku.')
+    const r=el(root,'div','','wiersz')
+    for(const temat of ['Jedzenie','Odznaki','Społeczność'])przycisk(r,temat,()=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj}))
+    return
+  }
+  if(typ==='Miasto Dobra'){
+    el(root,'p','Akcja kilometrowa · bieg wirtualny · wyzwania historyczne')
+    el(root,'p','Brak zatwierdzonego odczytu wydarzeń. Przyjmowanie kilometrów, deklaracje i przyznawanie odznak są wyłączone.','uwaga')
+    el(root,'h2','Warunki odznak akcji')
+    const spis=el(root,'div','','galeria')
+    for(const o of d.zasady){
+      const karta=el(spis,'article')
+      const img=el(karta,'img')
+      img.alt=''
+      img.src='/assets/odznaki/'+o.id+'.webp'
+      const opis=el(karta,'div')
+      el(opis,'b',o.name)
+      el(opis,'p',o.desc)
+    }
+    return
+  }
+  el(root,'h2',d.plan+' · '+d.wskazowka.nazwa)
+  for(const w of d.wskazowka.wiersze??[d.wskazowka.tekst])el(root,'p',w)
+  el(root,'h2','Posiłki · dane testowe')
+  const r=el(root,'div','','wiersz')
+  const pora=lista(r,'Pora',d.posilki.map((x,i)=>[i,x]))
+  const energia=el(el(r,'label','Energia (kcal)'),'input')
+  energia.type='number'
+  energia.min='1'
+  energia.max='10000'
+  energia.required=true
+  const id=klucz()
+  przycisk(r,'Dodaj posiłek',async()=>{
+    if(!energia.reportValidity())return 'Podaj liczbę całkowitą od 1 do 10 000.'
+    await api('posilek',{data:d.data,pora:+pora.value,kcal:energia.valueAsNumber,klucz:id})
+    await dalej()
+    return 'Posiłek zapisany w dniu testowym.'
+  },'glowny')
+  for(const w of d.lista)el(root,'p',w.pora+' · '+w.kcal+' kcal')
+  el(root,'strong',d.lista.length?'Razem · '+d.kcal+' kcal':'Brak posiłków.')
+}

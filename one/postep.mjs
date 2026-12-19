@@ -27,7 +27,7 @@ export function postep(baza){
   function stan(zakres,a,ms){
     const kiedy=dzienTreningu(ms)
     const serie=a.plan.map((_,i)=>odczyt(klucz(zakres,a,kiedy.tydzien,i)))
-    return {...kiedy,serie,trwale:!!baza}
+    return {...kiedy,serie,zlecenia:a.zlecenia?.slice()??Array(7).fill(0),trwale:!!baza}
   }
   function potwierdz(zakres,a,ms,q){
     const teraz=dzienTreningu(ms)

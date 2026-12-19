@@ -1,19 +1,32 @@
+import {klub} from './klub.mjs'
 import {skladnik} from './skladniki.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
-const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const pliki=new Map([['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
   const p=platforma(dane,Date.now,archiwum,bazaSerii)
-  return http.createServer(async(req,res)=>{
+  const lokalny=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
+    if(req.method==='GET'&&req.url==='/katalog.js'){
+      res.setHeader('Content-Type','text/javascript;charset=utf-8')
+      res.end(readFileSync(new URL('../js/odznaki-katalog.js',import.meta.url),'utf8')+'\nexport {BADGES as odznaki}\n')
+      return
+    }
+    if(req.method==='GET'&&/^\/assets\/(?:ui\/odznaki|odznaki(?:\/male)?)\/[a-zA-Z0-9_-]+\.webp$/.test(req.url)){
+      try{
+        const obraz=readFileSync(new URL('..'+req.url,import.meta.url))
+        res.writeHead(200,{'Content-Type':'image/webp'}).end(obraz)
+      }catch{res.writeHead(404).end()}
+      return
+    }
     if(skladnik(req,res))return
     if(req.method==='GET'&&pliki.has(req.url)){
       const f=pliki.get(req.url)
@@ -48,9 +61,13 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety){
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)
         wynik=p.polacz(para.kod)
+      }else if(['dzien','posilek','skrzynka','wiadomosc','publikacja','tablica'].includes(typ)){
+        wynik=uslugi.wykonaj(p,sesja,typ,q)
       }else wynik=p.wykonaj(sesja,typ,q)
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
   })
+  lokalny.once('close',uslugi.zamknij)
+  return lokalny
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)) serwer().listen(8191,'127.0.0.1',()=>console.log('http://127.0.0.1:8191'))

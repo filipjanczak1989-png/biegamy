@@ -11,3 +11,5 @@ Aktualizacja po próbie dwóch sesji. Widoczna karta sprawdza ważność konteks
 Migawka testowa przechowuje odmowy w parach organizacji i konta fikcyjnego. Odwołanie unieważnia sesje tego członkostwa. Żądanie przywrócenia nie przyjmuje listy ról. Pakiety, aktywność sprzętu i rezerwacje pozostają demonstracją w pamięci. Przed zmianą katalogu organizacji lub kont wymagany ponowny przegląd zakresów i zgodności zapisu.
 
 Lokalne wznow.mjs wiąże 96-bitowy kod z fikcyjnym kontem na dwie minuty i do pięciu prób. Nadanie kolejnego unieważnia poprzedni. Nie przesyłaj kodu poza ten komputer. To próba uwierzytelniania posiadacza kodu, bez powiązania z prawdziwą tożsamością. Terminal jest zaufany. Nie są to konta Supabase. Serwer w pamięci jest celowo otwartym stanowiskiem testowym.
+
+Próba klubu dopuszcza tylko gotowe komunikaty, porę posiłku, energię i ręczny wynik dwóch serii bez identyfikacji autora na ekranie grupy. Autoryzacja wykonywana przy każdej operacji. Brak automatycznej publikacji. Aplikacja nie nadaje nagród ani nie przenosi fikcyjnych danych do rejestru rzeczywistego.

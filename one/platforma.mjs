@@ -410,5 +410,21 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     bazaSerii?.aktualna()
     return konta.filter(k=>k.role.length).map(k=>({id:k.id,org:k.role[0].org,rola:k.role[0].rola}))
   }
-  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne}
+  // Klucze służą wyłącznie lokalnemu filtrowaniu dobrowolnie udostępnionych serii.
+  function potwierdzone(id){
+    const s=sesje.get(id)
+    const {o}=dostep(s)
+    wymagaj(s.rola==='zawodnik')
+    const widoczne=new Set()
+    for(const a of o.osoby){
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      if(!zakres||!poKoncie.get(a.id)?.role.some(r=>r.org===o.id&&r.rola==='zawodnik'))continue
+      const stan=trening.stan(zakres,a,zegar())
+      stan.serie.forEach((n,i)=>{
+        if(n===16&&a.plan[i]==='Mobilność')widoczne.add('seria-'+stan.tydzien+'-'+i+'-'+stan.zlecenia[i]+'|'+a.id)
+      })
+    }
+    return widoczne
+  }
+  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone}
 }

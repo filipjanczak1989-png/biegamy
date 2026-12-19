@@ -77,3 +77,5 @@ Późniejsze rozszerzenie skryptu przeglądarkowego. Pierwsze uruchomienie zatrz
 Po 55670e05 test odmowy członkostwa przy trzech uruchomieniach i izolacja drugiej organizacji. W pierwszej próbie błąd EPERM przy sprzątaniu katalogu testu przed zamknięciem SQLite. Po poprawce 46/46 testów One, 29/29 mutacji. Chromium przeszło ponownie przez cały skrypt, w tym odmowę logowania demo po cofnięciu członkostwa, przywrócenie i kontrolę braku zgody. Pełna regresja 9d42745d poprzedza rozszerzenie testu przeglądarkowego i trwałych odmów.
 
 Maraton II, po dodaniu jednorazowego wejścia 48/48 testów. Dwa równoczesne żądania z tym samym kodem dały 200 i 401. Kontrola upływu czasu, ponownego użycia, niewłaściwego konta i wylogowania.
+
+Maraton II. 51/51 testów One. Chromium wykonało 20 ujęć oraz oryginalne wejście. Przeszło przejście przez dzień, zapis posiłku, wiadomość, 144 definicje odznak, zasady akcji, ręczną mobilność, publikację w grupie oraz wcześniejsze moduły. Test obecności obrazków w Chromium jest próbką. Kontrola widoków nie jest odbiorem całego produktu.

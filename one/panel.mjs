@@ -1,3 +1,7 @@
+async function sekcja(typ,cel=null){
+  const {widok}=await import('/widok.mjs')
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj})
+}
 let otwarty
 function zamknijModul(){
   otwarty?.abort()
@@ -61,6 +65,10 @@ async function sciezki(a){
   const stan=await api('seria')
   el(root,'p','Dziś · '+a.plan[stan.dzien]+' · '+stan.data)
   const menu=el(root,'div','','wiersz')
+  for(const typ of ['Mój dzień','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
+    przycisk(menu,typ,()=>sekcja(typ))
+  }
+  if(a.zgoda)przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
   for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność')continue
@@ -241,6 +249,7 @@ async function trener(){
     b.setAttribute('aria-pressed',String(x.id===a.id))
   }
   karta(a)
+  if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
   const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
   if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))
   const h=el(root,'div','','wiersz')

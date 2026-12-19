@@ -78,3 +78,9 @@ input[type=search]{color:inherit;background:#17171d;border:1px solid #737381;bor
   .filtr.wiersz span{margin:0;font-size:14px}
   .zakladki{gap:7px;max-height:155px;overflow:auto}
 }
+
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 28px;margin-top:24px}
+.galeria article{display:flex;align-items:center;gap:14px;padding:18px 0;border-top:1px solid var(--linia)}
+.galeria img{width:78px;height:78px;object-fit:contain}
+.galeria p{margin:4px 0;font-size:15px}
+.galeria small{font-size:12px}

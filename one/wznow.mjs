@@ -1,3 +1,4 @@
+import {klub} from './klub.mjs'
 import {bilety} from './bilety.mjs'
 import {createInterface} from 'node:readline'
 import {dane} from './dane.mjs'
@@ -9,7 +10,8 @@ const plik=fileURLToPath(new URL('./proba-lokalna.sqlite',import.meta.url))
 const zapis=archiwum(plik)
 const serie=seriaSQLite(fileURLToPath(new URL('./serie-lokalne.sqlite',import.meta.url)))
 const bramka=bilety()
-const http=serwer(zapis,serie,dane,bramka)
+const uslugi=klub(fileURLToPath(new URL('./klub-lokalny.sqlite',import.meta.url)))
+const http=serwer(zapis,serie,dane,bramka,uslugi)
 const terminal=createInterface({input:process.stdin,output:process.stdout})
 const konta=dane.konta.map(k=>k.id)
 console.log('Podaj nazwę konta próbnego, aby wydać kod na dwie minuty.')
