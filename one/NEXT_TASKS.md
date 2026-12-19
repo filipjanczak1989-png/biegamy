@@ -38,3 +38,5 @@ Przerwanie transakcji odznak sprawdzone. Pozostaje odbiór zaniku zasilania, zmi
 V. Sprawdzić trwałość rozgrywki po utracie odpowiedzi przed powrotem do tygodnia, retencję kluczy i długą sesję GPU. Rozszerzyć korekty poza parę testową oraz raport sezonu poza mobilność. Sprawdzić powrót do wyboru zawodnika po pełnym zamknięciu procesu. Do wykonania trwały grafik, pełna kwalifikacja reguł 144 odznak, testy Androida po uzyskaniu SDK. Kontynuować z git rev-parse HEAD i instrukcją HANDOFF.md.
 
 Android • po odrębnej zgodzie na dodatkowe składniki i sprawdzeniu zasobów wykonać odbiór aplikacji według ANDROID_BUILD.md. Powtórzyć na docelowym urządzeniu dopiero po dopuszczeniu sprzętu.
+
+Nie instalować emulatora ani kolejnych narzędzi SDK. Przeprowadzić odbiór TELEFON.md po udostępnieniu telefonu przez właściciela. Potwierdzić zachowanie po zatrzymaniu procesu i zmianie tygodnia.

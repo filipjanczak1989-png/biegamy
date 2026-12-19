@@ -16,7 +16,7 @@ ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja ·
 ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
-ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug APK planu i mobilności | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | Dwie kompilacje, podpis v2 i 16 zasobów | emulator, sprzęt, pozostałe moduły i ciągłość podpisu
+ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • lokalny debug APK | Dokumentacja · [TELEFON.md](TELEFON.md) | Dwa identyczne buildy, certyfikat, skan 31 wpisów, Chrome i przerwanie zapisu | telefon, pozostałe moduły i ciągłość podpisu
 ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • lokalne kody testowe | Próba częściowa · [bilety.test.mjs](bilety.test.mjs) | odtworzenie i ponowne użycie | tożsamość docelowa i profil
 ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny

@@ -1,3 +1,6 @@
+import java.util.regex.Pattern;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,9 +26,58 @@ class SprawdzApk {
         return wynik;
     }
 
+    // Filtr znanych formatów, bez wypisywania znalezionej wartości.
+    static final Pattern RYZYKO = Pattern.compile(
+        "-----BEGIN [A-Z ]{0,30}PRI(?:VATE) KEY-----|eyJ[\\w-]{12,}\\.[\\w-]{10,}\\.[\\w-]{10,}" +
+        "|(?:sb_secret_|gh[pousr]_|github_pat_|sk_live_|sk-proj-|AIza|AKIA)[\\w-]{15,}" +
+        "|(?i:bearer\\s+[\\w.~-]{16,}|(?:api[_-]?key|password|client_secret|access_token|service_role)" +
+        "[\"']?\\s*[:=]\\s*[\"'][^\"'\\s]{8,}|(?:postgres(?:ql)?|https?)://[^\\s/@:]+:[^\\s/@]+@)" +
+        "|(?i:\\.supabase\\.(co|com)\\b|https?://(?:[\\w-]+\\.)*biegamy\\.run\\b)");
+    static boolean podejrzane(byte[] bajty) {
+        // Usunięcie bajtów zerowych obejmuje również napisy ASCII w UTF-16.
+        String tekst = new String(bajty, StandardCharsets.ISO_8859_1);
+        return RYZYKO.matcher(tekst).find() || RYZYKO.matcher(tekst.replace("\0", "")).find();
+    }
+
+    static void skan(ZipFile zip) throws IOException {
+        var nazwy = new HashSet<String>();
+        for (var wpis : zip.stream().toList()) {
+            String n = wpis.getName();
+            wymagaj(nazwy.add(n) && !n.contains("..") && !n.contains("\\") &&
+                    (n.startsWith("assets/") || n.matches("classes[23]?[.]dex|kotlin/[a-z/]+[.]kotlin_builtins") ||
+                     List.of("AndroidManifest.xml", "resources.arsc", "res/xml/siec.xml",
+                        "META-INF/com/android/build/gradle/app-metadata.properties").contains(n)), "Obcy wpis");
+            try (var dane = zip.getInputStream(wpis)) {
+                wymagaj(!podejrzane(dane.readAllBytes()), "Wykryto potencjalny sekret lub adres produkcyjny");
+            }
+        }
+        System.out.println("Skan wpisow APK: " + nazwy.size());
+    }
+
+    static void testFiltra() throws IOException {
+        for (String wzor : List.of("sb_secret_", "client_secret='", "Bearer ", "sk_live_", "ghp_")) {
+            String probka = wzor + "x".repeat(24) + "'";
+            wymagaj(podejrzane(probka.getBytes(StandardCharsets.UTF_8)), "Pominieto UTF-8");
+            wymagaj(podejrzane(probka.getBytes(StandardCharsets.UTF_16LE)), "Pominieto UTF-16");
+        }
+        wymagaj(!podejrzane("https://appassets.androidplatform.net/".getBytes(StandardCharsets.UTF_8)),
+                "Odrzucono lokalne zasoby");
+        System.out.println("OK: 10 wykrytych wzorcow i lokalny adres");
+    }
+
     public static void main(String[] args) throws Exception {
+        if (Arrays.equals(args, new String[]{"--test"})) {
+            testFiltra();
+            return;
+        }
+        wymagaj(args.length == 0 || Arrays.equals(args, new String[]{"--kopia"}), "Opcje: --test lub --kopia");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
+        if (args.length == 1) {
+            Path kopia = projekt.resolve(".cache/BiegaMy-One-0f2ab10e-debug.apk");
+            wymagaj(Files.mismatch(kopia, apk) == -1, "Kopia i wynik kompilacji roznia sie");
+            apk = kopia;
+        }
         Path sdk = Path.of(System.getenv("ANDROID_HOME"), "build-tools", "35.0.0");
         String ext = System.getProperty("os.name").startsWith("Windows") ? ".exe" : "";
         String java = Path.of(System.getProperty("java.home"), "bin", "java" + ext).toString();
@@ -48,6 +100,7 @@ class SprawdzApk {
 
         Path pakiet = projekt.resolve(".cache/pakiet");
         try (var zip = new ZipFile(apk.toFile()); var drzewo = Files.walk(pakiet)) {
+            skan(zip);
             var pliki = drzewo.filter(Files::isRegularFile).toList();
             wymagaj(pliki.size() == 16 && zip.stream().filter(e -> e.getName().startsWith("assets/")).count() == pliki.size(),
                     "Niezgodna liczba zasobow");

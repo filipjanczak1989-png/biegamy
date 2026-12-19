@@ -80,3 +80,14 @@ Przygotuj zależności zgodnie z INTEGRATION_MAP.md, uruchom `node one/wznow.mjs
 Wersje i procedura oparte na [tabeli zgodności AGP](https://developer.android.com/build/releases/agp-8-9-0-release-notes), [sumach Gradle](https://gradle.org/release-checksums/) i [połączeniu lokalnym dla WebView](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server).
 
 Runda IV. Sprawdzenie obejmuje także javac 17. Po onPause widok jest zasłaniany, a po onStop powrót tworzy nowe okno do logowania. To nie unieważnia biletu sesji na serwerze. W emulatorze sprawdzić prywatność, obrót i ponowne logowanie po utracie procesu. Do niezależnej wersji potrzebne są podpisana paczka widoków z manifestem zasobów, osobny magazyn SQLite w piaskownicy aplikacji i natywny adapter operacji v1 z kontrolą tożsamości na każdym żądaniu. Debug rundy IV wymagał serwera i adb reverse.
+
+## Odbiór zachowanego pliku
+
+Zobacz [instalację i próby na telefonie](TELEFON.md). Właściciel zachowuje APK i raport sumy wyłącznie lokalnie. Przy ustawionym środowisku jak wyżej wykonaj polecenia z katalogu repozytorium.
+
+    java one/android/SprawdzApk.java --test
+    java one/android/SprawdzApk.java --kopia
+
+Druga komenda wymaga zachowanej kopii z 0f2ab10e i zgodnych lokalnych artefaktów pierwotnego builda. Porównuje bajty kopii z wynikiem budowy. Bez argumentów narzędzie sprawdza aktualny wynik budowy. Zestawienie certyfikatu wykonano osobno poleceniem Gradle :app:signingReport w trybie offline i [apksigner verify --print-certs](https://developer.android.com/tools/apksigner). Porównuj odcisk SHA-256 certyfikatu debug, nie samą nazwę wystawcy. Nie przesyłaj plików kluczy.
+
+Skan obejmuje treść rozpakowanych wpisów, w tym DEX, manifest i zasoby. Rozpoznaje wybrane jawne klucze, tokeny, poświadczenia w adresach, domenę produkcyjną i hosty Supabase. Nie wykryje każdego możliwego formatu, zaszyfrowanej wartości ani danych tworzonych dynamicznie. Nie jest testem ruchu sieciowego na urządzeniu. Wersja z 0f2ab10e zachowuje uprawnienie INTERNET, blokuje połączenia strony przez CSP i lokalne przechwytywanie żądań. Nie zawiera danych prawdziwego konta w badanym profilu.

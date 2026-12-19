@@ -113,7 +113,8 @@ async function foto(n,t){
   await czekaj(180)
   assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'),n)
   const {data}=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
-  writeFileSync(new URL('./widoki/'+n+'.jpg',import.meta.url),Buffer.from(data,'base64'))
+  const obraz=process.env.BM_PROBA_LOKALNA==='1'?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
+  writeFileSync(obraz,Buffer.from(data,'base64'))
   console.log(n)
 }
 async function rola(i){
@@ -498,6 +499,36 @@ try{
   await ekran('1 / 8')
   await polecenie('Page.reload',{ignoreCache:true})
   await foto('android-offline','Wznów · Wt · 1/16')
+  await klik('Wznów · Wt · 1/16')
+  await ekran('1 / 8')
+  await klik('Pauza')
+  assert.equal(await js("[...document.querySelectorAll('button')].find(x=>x.textContent==='Potwierdź powtórzenie').disabled"),true)
+  await klik('Wznów')
+  // Zapis przerwany przed zatwierdzeniem nie powinien zwiększyć licznika.
+  await js("(()=>{const t=IDBObjectStore.prototype;const zapis=t.put;t.put=function(...args){t.put=zapis;const r=zapis.apply(this,args);this.transaction.abort();return r}})()")
+  await klik('Potwierdź powtórzenie')
+  await ekran('Nie potwierdzono zapisu')
+  await klik('Sprawdź zapis')
+  await klik('Wznów · Wt · 1/16')
+  for(let i=2;i<=8;i++){
+    await klik('Potwierdź powtórzenie')
+    await ekran(i===8?'Przerwa ·':i+' / 8')
+  }
+  await polecenie('Page.reload',{ignoreCache:true})
+  await klik('Wznów · Wt · 8/16')
+  await ekran('Most')
+  await czekaj(15500)
+  await ekran('0 / 8')
+  for(let i=1;i<=8;i++){
+    await klik('Potwierdź powtórzenie')
+    await ekran(i===8?'Mobilność ukończona':i+' / 8')
+  }
+  await ekran('16 / 16')
+  await polecenie('Page.reload',{ignoreCache:true})
+  await klik('Podsumowanie · Wt · 16/16')
+  await ekran('Mobilność ukończona')
+  assert.equal(await js("[...document.querySelectorAll('button')].find(x=>x.textContent==='Potwierdź powtórzenie').hidden"),true)
+  console.log('Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16')
   assert.deepEqual(odmowy,[])
   assert.equal(blad,false)
   sessionId=undefined

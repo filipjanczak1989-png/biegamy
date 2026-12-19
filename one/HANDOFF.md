@@ -48,3 +48,5 @@ Uzupełnienie rundy III. W proba.mjs odwzorowano zmianę zgody na dwóch kartach
 5. Materiały obejmują widoki/sezon.jpg, korekta.jpg, world-bieg.jpg i android-offline.jpg w tym samym katalogu. Zobacz MACIERZ.md i wyniki na przypiętym SHA w opisie PR 9. To Alpha do audytu.
 
 Aktualizacja Android • debug APK z 0f2ab10e zbudowano lokalnie i sprawdzono według ANDROID_BUILD.md. Odbiór WebView pozostaje otwarty. APK obejmuje próbny plan i mobilność bez serwera.
+
+[Odbiór na telefonie](TELEFON.md) pozostaje ręczny. Właściciel nie zatwierdził dodatkowych składników SDK. Testy Chrome dotyczą warstwy webowej. APK i raport sumy poza repozytorium.
