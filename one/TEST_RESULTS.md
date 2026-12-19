@@ -22,3 +22,9 @@ Node 24.12.0. Polecenia z katalogu repozytorium.
 | 10000 | 718,77 / 74,16 | 1,518 / 0,088 | 108 | 13,81 |
 
 Pełne obciążenie wieloorganizacyjne z historią, synchronizacją, usługami i ruchem sieciowym nie zostało sprawdzone.
+
+## Druga iteracja One
+
+21/21 testów Node, 16/16 wykrytych mutacji modelu. Ponowny test w Chromium potwierdził zmianę roli i usunięcie zawodnika z widoku trenera po cofnięciu zgody w innej sesji HTTP. Odświeżono sześć zrzutów. Test pozytywny dotyczy syntetycznej tożsamości i lokalnej karty.
+
+Dziennik ma 6 prób. Wzorzec 5000 m w 1500 sekund ruchu przy 1670 sekundach całkowitych daje 300 s/km i 12 km/h. Sprawdzone braki, niewłaściwe wartości, różne źródła, dwie lokalne godziny 02:10 przy zmianie czasu, przełom roku i odrębne przestrzenie nazw. Próba wykryła wspólny odczyt kolejki konfliktów dla gry i urządzenia. Po korekcie ten sam identyfikator spornego importu nie blokuje gry. To osobny kontrakt, bez połączenia z produkcją. Testy nie potwierdzają wszystkich możliwych duplikatów.

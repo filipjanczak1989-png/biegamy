@@ -49,7 +49,7 @@ ORG-002 | Konto, wiele ról i przełączanie | P0 | ONE | Prawidłowa rola dopus
 ORG-003 | Lokalizacje i przypisania | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
 ORG-004 | Weryfikacja każdego żądania | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
 ORG-005 | Odwołanie sesji i roli | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
-ORG-006 | Zgoda trenerska i odwołanie | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
+ORG-006 | Zgoda trenerska i odwołanie | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | kontrola serwera i karty | Chromium i Node | proba.mjs | brak trwałego rejestru
 ORG-007 | Izolacja operatora i publicznej tożsamości | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
 ORG-008 | Pakiety i limity z konfiguracji | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
 ORG-009 | Agregaty i rejestr operatora | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
@@ -61,19 +61,19 @@ ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | P0 | ONE | Prawidłowa 
 ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
 ORG-016 | Oddzielenie źródeł World | P0 | ONE | Prawidłowa rola dopuszczona, obca odrzucona bez efektu | model syntetyczny | próby częściowe | platforma.test.mjs | kontrola dostępu w bazie
 BIZ-001 | Coach Pro, grupy, profile i pulpit | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
-BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
+BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | część panelu demo | tylko wycinek | panel.mjs | pełny odbiór
 BIZ-003 | Biblioteka, tygodnie, bloki i periodyzacja | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-004 | Cele sezonu i kalendarz startów | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-005 | Wielu zawodników i porównanie wykonania | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-006 | Tempo, tętno, objętość, intensywność, obciążenie i odczucia | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
-BIZ-007 | Odprawy, trendy, braki, raporty i źródła | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
+BIZ-007 | Odprawy, trendy, braki, raporty i źródła | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | część panelu demo | tylko wycinek | panel.mjs | pełny odbiór
 BIZ-008 | Szkice wiadomości, sugestie i historia decyzji | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-009 | CRM, umowy, wizyty, pakiety treningowe | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-010 | Grafik personelu, zajęcia grupowe i indywidualne | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-011 | QR, check-in, obłożenie, powiadomienia | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
-BIZ-012 | Role pracowników i delegowanie | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
+BIZ-012 | Role pracowników i delegowanie | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | część panelu demo | tylko wycinek | panel.mjs | pełny odbiór
 BIZ-013 | Wszystkie typy urządzeń i wersje | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
-BIZ-014 | White label, oferta, kontakt, regulaminy i wydarzenia | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
+BIZ-014 | White label, oferta, kontakt, regulaminy i wydarzenia | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | część panelu demo | tylko wycinek | panel.mjs | pełny odbiór
 BIZ-015 | Branding opcjonalny Powered by BiegaMy | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-016 | Administracja organizacjami, licencje, zgłoszenia i stan usług | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
 BIZ-017 | Limity asystenta i raportów | P1 | ORG | Pełna operacja w dwóch organizacjach, odmowa i historia | plan | brak odbioru | ARCHITECTURE.md | implementacja i audyt
@@ -122,20 +122,20 @@ WORLD-015 | Stroje, progresja i wirtualne nagrody | P1 | ORG | Grywalna ścieżk
 WORLD-016 | Grupy, wyścigi i symulator wielu osób | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-017 | Integracja wyników tylko wirtualnych | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-018 | Testy opóźnień i profile urządzeń | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-DATA-001 | Brak podwójnego zapisu | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-002 | Uzgodnienie dwóch importów | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-003 | Strefy czasowe, miesiąc i rok | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
+DATA-001 | Brak podwójnego zapisu | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
+DATA-002 | Uzgodnienie dwóch importów | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
+DATA-003 | Strefy czasowe, miesiąc i rok | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
 DATA-004 | Edycje, usunięcia i przeliczenie historii | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
 DATA-005 | Jednostki, cele, rekordy i odznaki | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-006 | Nie mieszać gier, punktów, prawdziwego sportu i dobroczynności | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-007 | Migracja kontrolna, liczności, relacje i identyfikatory | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-008 | Kopie, przywracanie i etapowe wycofanie | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
+DATA-006 | Nie mieszać gier, punktów, prawdziwego sportu i dobroczynności | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
+DATA-007 | Migracja kontrolna, liczności, relacje i identyfikatory | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | próba w pamięci | 2/2 | migracja.test.mjs | bez bazy
+DATA-008 | Kopie, przywracanie i etapowe wycofanie | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | próba w pamięci | 2/2 | migracja.test.mjs | bez bazy
 DATA-009 | Offline, kolejka i konflikt synchronizacji | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
 DATA-010 | Jedna definicja obliczeń | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-011 | Czas aktywny, całkowity, tempo, prędkość, km i okrążenia | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
+DATA-011 | Czas aktywny, całkowity, tempo, prędkość, km i okrążenia | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
 DATA-012 | Tętno, strefy, kadencja, wysokość i moc | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
 DATA-013 | Plan, intensywność, obciążenie i prognozy | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
-DATA-014 | Braki, błędy, nieregularność i niezależne wzorce | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
+DATA-014 | Braki, błędy, nieregularność i niezależne wzorce | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
 DEV-001 | Natywne usługi, WebView i alternatywy | P1 | ONE | Odtwarzalna próba na celu z odmową uprawnień | plan | brak prób docelowych | ANDROID_BUILD.md | SDK i urządzenia
 DEV-002 | Logowanie, bezpieczna sesja i aktualizacje | P1 | ONE | Odtwarzalna próba na celu z odmową uprawnień | plan | brak prób docelowych | ANDROID_BUILD.md | SDK i urządzenia
 DEV-003 | Android GPS, BLE i Health Connect | P1 | ONE | Odtwarzalna próba na celu z odmową uprawnień | plan | brak prób docelowych | ANDROID_BUILD.md | SDK i urządzenia
@@ -159,7 +159,7 @@ QA-009 | Nawigacja według roli, Wstecz i kontekst | P0 | ONE | Powtarzalny prot
 QA-010 | Klawiatura, kontrast, puste stany i błędy | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt
 QA-011 | Przegląd każdego ekranu i zrzutów | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt
 QA-012 | Izolacja awarii 3D, asystenta i Vision | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt
-QA-013 | Obciążenie 100, 1000 i 10 000 użytkowników | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt
+QA-013 | Obciążenie 100, 1000 i 10 000 użytkowników | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | pomiar lokalny | trzy skale | obciazenie.mjs | brak prób współbieżności na dużej skali
 QA-014 | Wiele studiów, trenerów, historia, katalog i synchronizacje | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt
 QA-015 | Stronicowanie, cache i limity | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt
 QA-016 | Testy jednostkowe, integracyjne, kontraktowe i właściwościowe | P0 | ONE | Powtarzalny protokół z wartościami i negatywnym przypadkiem | częściowo | do rozszerzenia | TEST_RESULTS.md | pełne scenariusze i niezależny audyt

@@ -16,3 +16,5 @@ Wynik „część” odnosi się do wskazanego wycinka lokalnego. Brak równowa�
 | J | przerwanie, odzyskanie i zakończenie | uszkodzenie zapisu | powtórzony komunikat | część, próba migracji i konflikt zapisu |
 
 Dodatkowe kontrole One obejmują rejestrację, dzień, plan, posiłek, zapis, synchronizację, odznakę, cel, wyzwanie, akcję, publikację, kontakt z trenerem, Czesława, lustro, GPS, arenę, oba tryby wirtualne, odzyskiwanie, aktualizację i wycofanie. Fizyczne testy, instalacja aktualizacji, integracje i pełne ścieżki są otwarte. Inwentaryzacja utrzymuje odwołania do dawnych testów w INDEKS.md.
+
+Druga iteracja. Ścieżka B ma próbę cofnięcia zgody z aktywnym widokiem. Ścieżki F i G mają dodatkowe testy samego dziennika. Brak pełnego E2E i trwałości po restarcie.

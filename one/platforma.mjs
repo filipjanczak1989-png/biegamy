@@ -39,6 +39,13 @@ export function platforma(dane,zegar=Date.now){
   function zapisz(s,typ){
     dziennik.push({kiedy:zegar(),konto:s.konto,org:s.org,rola:s.rola,typ})
   }
+  // Wersja odczytu trenera jest prywatna dla jego sesji. Cofnięcie
+  // nie powinno ujawniać aktywności zawodnika innym pracownikom.
+  function odswiezTrenera(org,konto){
+    for(const s of sesje.values()){
+      if(s.org===org && s.rola==='trener' && s.konto===konto) s.rewizja++
+    }
+  }
   function dostep(s){
     wymagaj(s && s.do>zegar(),401)
     const konto=znajdz(poKoncie,s.konto)
@@ -59,7 +66,7 @@ export function platforma(dane,zegar=Date.now){
     for(const [kod,w] of pary) if(w.id===id) pary.delete(kod)
   }
   function otworz(konto,org,rola){
-    const s={konto,org,rola,do:zegar()+1800000}
+    const s={konto,org,rola,rewizja:0,do:zegar()+1800000}
     dostep(s)
     for(const [id,x] of sesje) if(x.do<=zegar()) zamknij(id)
     wymagaj(sesje.size<100,429)
@@ -107,6 +114,8 @@ export function platforma(dane,zegar=Date.now){
     if(typ==='zgoda'){
       wymagaj(typeof q.tak==='boolean',400)
       const a=wlasny()
+      if(a.zgoda===q.tak) return true
+      odswiezTrenera(o.id,a.trener)
       a.zgoda=q.tak
       a.szkic=null
       a.wersja++
@@ -166,6 +175,7 @@ export function platforma(dane,zegar=Date.now){
       wymagaj(k.role.some(r=>r.org===o.id))
       for(const a of o.osoby){
         if(a.id===k.id||a.trener===k.id){
+          odswiezTrenera(o.id,a.trener)
           a.zgoda=false
           a.szkic=null
           a.wersja++
@@ -224,7 +234,7 @@ export function platforma(dane,zegar=Date.now){
   function kontekst(id){
     const s=sesje.get(id)
     const {o}=dostep(s)
-    return {rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
+    return {rewizja:s.rewizja,rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
       marka:structuredClone(o?.marka),role:znajdz(poKoncie,s.konto).role.map(({org,rola})=>({
         org,rola,nazwa:org==='platforma'?'Platforma':znajdz(poOrganizacji,org).nazwa
       }))}

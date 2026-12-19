@@ -94,6 +94,12 @@ try{
   await foto('zmiana','Podgląd zmiany')
   await klik('Zatwierdź zmianę')
   await ekran('Plan zatwierdzony')
+  // Druga, niezależna sesja syntetycznego zawodnika wycofuje zgodę.
+  const post=async(typ,q,sesja)=>fetch(adres+'/v1',{method:'POST',headers:{origin:adres,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja})})
+  const zawodnik=await (await post('demo',{konto:'b2'})).json()
+  assert.equal((await post('zgoda',{tak:false},zawodnik)).status,200)
+  await ekran('Lista została odświeżona')
+  assert.equal(await js("document.body.innerText.includes('Zawodnik 02')"),false)
   await rola(1)
   await ekran('Mój tydzień')
   assert.equal(await js("document.querySelector('.tydzien b').textContent"),'Mobilność')

@@ -112,3 +112,15 @@ test('to samo konto w dwóch organizacjach odczytuje osobne profile',()=>{
   d.organizacje[2].osoby.push(d.organizacje[2].osoby[0])
   odmowa(()=>platforma(d),400)
 })
+
+test('rewizja zgody nie ujawnia aktywności w drugim klubie',()=>{
+  const p=platforma(dane)
+  const trener=p.otworz('demo','bm','trener')
+  const drugi=p.otworz('solo','klub','trener')
+  const u=p.otworz('b2','bm','zawodnik')
+  p.wykonaj(u,'zgoda',{tak:false})
+  p.wykonaj(u,'zgoda',{tak:false})
+  assert.equal(p.kontekst(trener).rewizja,1)
+  assert.equal(p.kontekst(drugi).rewizja,0)
+  assert.equal(p.wykonaj(trener,'plan').osoby.length,1)
+})

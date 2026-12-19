@@ -3,7 +3,7 @@ const pasek=document.querySelector('nav')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
 const nazwy={demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
-let sesja,wybrany,blokada=false
+let sesja,wybrany,blokada=false,rewizja=0,generacja=0
 function el(p,t,v='',c=''){
   const n=document.createElement(t)
   n.textContent=v
@@ -24,11 +24,12 @@ function lista(p,nazwa,opcje,v){
   return s
 }
 async function api(typ,q){
-  const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja})})
+  const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja})})
   if(!r.ok)throw Error(String(r.status))
   return r.json()
 }
 function wyczysc(){
+  generacja++
   root.replaceChildren()
   pasek.replaceChildren()
   document.documentElement.style.removeProperty('--marka')
@@ -217,6 +218,7 @@ async function operator(){
 async function pokaz(){
   wyczysc()
   const k=await api('kontekst')
+  rewizja=k.rewizja
   if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
   const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
   rola.onchange=()=>wykonaj(async()=>{
@@ -239,6 +241,44 @@ async function pokaz(){
   }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
   else await studio(k)
 }
+// Jedno zapytanie naraz. Nie przywracamy odpowiedzi starego kontekstu.
+let trwaKontrola=false
+async function kontrola(){
+  if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
+  const nr=generacja
+  trwaKontrola=true
+  try{
+    const k=await api('kontekst')
+    if(nr===generacja && !blokada && k.rewizja!==rewizja){
+      await wykonaj(async()=>{
+        await pokaz()
+        return 'Zmieniono dostęp. Lista została odświeżona.'
+      })
+    }
+  }catch{
+    if(nr===generacja && !blokada){
+      wyczysc()
+      stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
+      przycisk(root,'Sprawdź dostęp',pokaz)
+      przycisk(root,'Wybierz konto',wejscie)
+    }
+  }finally{trwaKontrola=false}
+}
+setInterval(kontrola,2000)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)document.body.classList.add('ukryte')
+  if(!document.hidden){
+    const wznow=()=>{
+      if(blokada){setTimeout(wznow,100);return}
+      if(document.hidden)return
+      wyczysc()
+      stan.textContent=''
+      document.body.classList.remove('ukryte')
+      wykonaj(()=>sesja?pokaz():wejscie())
+    }
+    wznow()
+  }
+})
 window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 wykonaj(wejscie)

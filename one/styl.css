@@ -58,3 +58,5 @@ aside:not(:empty){padding:14px 18px;background:#38271c;color:#ffe5cb;position:st
  .tydzien div{min-height:45px;padding:6px 12px}.tydzien{margin-bottom:16px}
  h1{margin:8px 0 14px}main{padding-block:18px}.sub{font-size:.85rem}
 }
+
+.ukryte main,.ukryte nav,.ukryte aside{visibility:hidden}
