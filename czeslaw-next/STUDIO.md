@@ -87,3 +87,7 @@ Wybierz przedmiot, rozłącz symulację, obejrzyj zatrzymaną pozycję i wybierz
 Wybierz Studio, Przykład A, przysiad i Ćwicz bez kamery. Po odliczaniu potwierdź pięć ruchów. W podsumowaniu wybierz Zapisz wynik testowy. Wynik pozostaje w pamięci tylko do opuszczenia podsumowania. Przykład B zaczyna bez dostępu do poprzedniego wyniku. Nie podawaj danych prawdziwych osób.
 
 Porównanie ekranów znajdziesz w [raporcie](WIDOKI.md).
+
+## Zestawy na czas
+
+W Studio rozwiń Program lub ruch. Zestawy minutowe mają gotowy przebieg. Wybierz Przejrzyj ruchy, aby zobaczyć [podgląd biblioteki](produkt/widoki/biblioteka.jpg), wersję łatwiejszą oraz ograniczenia. Zegar obejmuje pięć sekund pokazu na ruch, czterdzieści sekund ćwiczenia i rozdzielone pomiędzy ruchami przerwy. Pauza wydłuża czas pobytu na stanowisku. To przykłady do oceny przez trenera. Przy bólu przerwij ćwiczenie i powiadom trenera.

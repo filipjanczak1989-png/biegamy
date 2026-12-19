@@ -13,3 +13,5 @@ Bazą jest 29326638, wersja 0.1 Alpha. Aktualny stan w PROGRESS.md i TEST_RESULT
 Aktualizacja po próbie mostka. Walidacja formatu i odcięcie poprzedniej sesji są gotowe w JS. Dalej sprawdzić w izolacji przerwane zapisy, opóźnione odpowiedzi renderera i monotoniczność kolejnych potwierdzeń po ponownym uruchomieniu. Nie utrwalać surowych próbek. Dopiero po uzyskaniu dostępu do JDK, SDK i urządzenia osobno zweryfikować proces usługi, wygaszony ekran i odbiorniki.
 
 0.3. Zachować kontrole z CHROMEOS.md i WIDOKI.md. Powtarzać próby modelu w parach o tej samej długości i konfiguracji okien. Dalej katalog ruchów, zatwierdzone kwestie, odzyskiwanie treningu i próby odporności. Przy wznowieniu sprawdzać git status i ostatni commit w izolowanym worktree.
+
+Biblioteka zawiera 40 ćwiczeń. Zlecić trenerowi ocenę opisów, kątów rysunków, dawek i przejść. Nie rozszerzać na tej podstawie kwalifikacji Vision.

@@ -162,6 +162,26 @@ async function testuj() {
   await czekaj("document.querySelector('h1').textContent==='Przerywamy'");
   await klik('Wróć do recepcji');
   await klik('Studio');
+  await rozmiar(1920,1080);
+  await odczyt("document.querySelector('.karta-ruchu').open=true");
+  await czekaj("!!document.querySelector('.instrukcja svg')");
+  const liczbaRuchow=await odczyt(`(()=>{
+    const x=document.querySelectorAll('#miejsce select')[1];
+    let n=0;
+    for(const o of x.options) {
+      if(o.value==='wlasny') continue;
+      x.value=o.value;
+      x.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!document.querySelector('.instrukcja svg')) throw Error('Brak pokazu '+o.value);
+      if(document.querySelector('.karta-ruchu label').hidden)n++;
+    }
+    return n;
+  })()`);
+  assert.ok(liczbaRuchow>=40);
+  await odczyt("document.querySelectorAll('#miejsce select')[1].value='min10';document.querySelectorAll('#miejsce select')[1].dispatchEvent(new Event('input',{bubbles:true}))");
+  await foto('biblioteka');
+  await klik('Studio');
+
   assert.equal(await odczyt("Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Włącz kamerę' && b.getClientRects().length)"),false);
   await rozmiar(1366,768);
   await odczyt("document.querySelector('#miejsce select').value='A';document.querySelector('#miejsce select').dispatchEvent(new Event('input',{bubbles:true}))");
@@ -225,7 +245,7 @@ async function testuj() {
     const roz=await odczyt('[document.body.scrollWidth,innerWidth,document.body.scrollHeight,innerHeight]');
     console.log(id,roz);
     assert.ok(roz[0]<=roz[1]);
-    if(id==='ultra-analiza') assert.ok(roz[2]<=roz[3]);
+    if(['ultra-analiza','biblioteka','robot-panel'].includes(id)) assert.ok(roz[2]<=roz[3]);
     if(process.env.BM_WIDOKI==='1') {
       const obraz=await wyslij('Page.captureScreenshot',{format:'jpeg',quality:86});
       fs.writeFileSync(path.join(__dirname,'widoki',id+'.jpg'),Buffer.from(obraz.data,'base64'));

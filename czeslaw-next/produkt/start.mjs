@@ -3,6 +3,8 @@ import { ekrany } from '../strefy/widok.mjs';
 import { szkielet,makieta,prezentacja,rozdzialy } from './prezentacja.mjs';
 let pokazSlajdow=null;
 import { publiczne,wyzwanie,powtorka } from './klub.mjs';
+import { ruchy,zestawy } from '../body/biblioteka.mjs';
+import { sylwetka } from '../body/sylwetka.mjs';
 import { dodatkowy } from './ruch.mjs';
 import { asystent,wiedza } from '../brain/kontekst.mjs';
 import { funkcje,polskie,kanal,podglad } from './system.mjs';
@@ -194,13 +196,14 @@ function cwiczenie(div,id) {
   if (Object.hasOwn(BM_CWICZENIA_PLYNNE.opisy,k)) {
     div.replaceChildren(BM_CWICZENIA_PLYNNE.ilustracja(k,{ruch:funkcja.ruch}));
   } else if (['birdDog','wspinaczka'].includes(id)) div.replaceChildren(dodatkowy(id,funkcja.ruch));
-  else div.textContent=widoki[id][1];
+  else if(ruchy[id]?.nazwa) div.replaceChildren(sylwetka(id,funkcja.ruch));
+  else div.textContent=widoki[id]?.[1]??'Brak ilustracji.';
 }
 function studio() {
   ekran(stan==='Body'?'Ćwiczenia wzmacniające':'Twój trening',stan==='Body'?'Body   /   zestawy':'Studio   /   panel trenera');
   const a=pola();
   const profil=wybor(a,'Uczestnik',{brak:'Bez zapisu',A:'Przykład A',B:'Przykład B'});
-  const ids=Object.keys(widoki);
+  const ids=Object.keys(ruchy);
   const lista={...programy,...Object.fromEntries(ids.map(k=>[k,nazwa(k)])),wlasny:'Zestaw trenera'};
   const co=wybor(a,'Program lub ruch',lista);
   co.value=stan==='Body'?'wykrok':'przysiad';
@@ -215,6 +218,9 @@ function studio() {
   const odp=pole(b,'Przerwa (s)',10,0,300);
   const strony=pole(b,'Obie strony',false);
   const pod=opis('');
+  const opisRuchu=el(pulpit,'details','','karta-ruchu');
+  const etykieta=el(opisRuchu,'summary');
+  const opisTresc=el(opisRuchu,'div');
   const akcje=rzad();
   const dane=()=>({profil:profil.disabled?'brak':profil.value,program:co.value,grupa:rodzaj.value==='grupa',
     zestaw:co.value==='wlasny'?ids.filter((k,i)=>wybrane[i].checked):ids.includes(co.value)?[co.value]:undefined,
@@ -229,12 +235,48 @@ function studio() {
   function odswiez() {
     wlasny.hidden=co.value!=='wlasny';
     kamera.hidden=zgoda.hidden=true;
+    const zCzasem=Object.hasOwn(zestawy,co.value);
+    b.hidden=zCzasem;
     powt.disabled=dane().grupa;
+    opisRuchu.hidden=true;
     profil.disabled=dane().grupa;
     if(profil.disabled) profil.value='brak';
     try {
       const etapy=plan(dane());
-      pod.textContent=etapy.length+' etapów · '+[...new Set(etapy.map(e=>nazwa(e.id)))].join(', ');
+      const rozne=[...new Set(etapy.map(e=>e.id))];
+      const pierwszy=etapy[0];
+      powt.disabled=etapy.every(e=>e.czas);
+      sek.disabled=etapy.every(e=>!e.czas);
+      const stronyMozliwe=rozne.some(id=>['wykrok','plankBok','jaskolka','birdDog','deadBug','wspinaczka'].includes(id));
+      strony.disabled=!stronyMozliwe;
+      pod.textContent=zCzasem?'Zegar · '+etapy.length+' min z pokazami i przerwami.':
+        etapy.length+' '+(etapy.length===1?'etap':'etapów')+' · '+rozne.map(nazwa).join(', ');
+      opisTresc.replaceChildren();
+      opisRuchu.hidden=false;
+      etykieta.textContent=rozne.length===1?'Jak ćwiczyć · '+nazwa(pierwszy.id):'Przejrzyj ruchy · '+rozne.length;
+      const wybrany=wybor(opisTresc,'Ruch',Object.fromEntries(rozne.map(id=>[id,nazwa(id)])));
+      wybrany.parentElement.hidden=rozne.length===1;
+      const karta=el(opisTresc,'div','','instrukcja');
+      function pokazRuch() {
+        karta.replaceChildren();
+        const id=wybrany.value;
+        const ruch=ruchy[id];
+        const e=etapy.find(x=>x.id===id);
+        const box=el(karta,'div','','pokaz');
+        cwiczenie(box,id);
+        const tekst=el(karta,'div');
+        el(tekst,'strong',ruch.kategoria+' · '+e.cel+(e.czas?' s':' powt.'));
+        el(tekst,'p',ruch.opis+' '+ruch.rada);
+        el(tekst,'p','Łatwiej · '+ruch.latwiej);
+        el(tekst,'p',ruch.ograniczenie);
+        el(tekst,'small',widoki[id]?'Możliwy podgląd • bez oceny':'Bez analizy obrazu');
+      }
+      wybrany.onchange=pokazRuch;
+      opisRuchu.ontoggle=()=>{
+        if(opisRuchu.open) pokazRuch();
+        else karta.replaceChildren();
+      };
+      if(opisRuchu.open) pokazRuch();
       if(profil.value!=='brak') pod.textContent+=' · Wynik testowy można zachować do powrotu do recepcji.';
       if (!funkcja.kamera || pokazSlajdow) pod.textContent+=' · Kamera dostępna po uruchomieniu serwera z wagami w obsługiwanej przeglądarce.';
       else if(dane().grupa) pod.textContent+=' · Tylko wspólny zegar.';
@@ -318,7 +360,9 @@ function prowadzenie(o) {
     ostatni=zostalo;
     licznik.textContent=w.pauza?'Pauza':praca?(e.czas?zostalo+' s':w.wartosc+' / '+e.cel):
       (w.faza==='przerwa'?'Przerwa ':'Start za ')+w.pozostalo+' s';
-    wsk.textContent=komunikat || (!o.kamera && w.faza==='pokaz'?'Popatrz na ruch. Za chwilę zaczynamy.':widoki[e.id]?.[1] || w.widok || '');
+    const karta=ruchy[e.id];
+    const podpowiedz=w.faza==='pokaz'?karta?.opis:w.faza==='przerwa'?'Odpocznij. Przygotuj się na kolejny ruch.':karta?.rada;
+    wsk.textContent=komunikat || (o.kamera?widoki[e.id]?.[1]:podpowiedz) || w.widok || '';
     const nastepny=w.faza==='przerwa'?e:w.kolejny;
     info.textContent=(e.czas?'Na czas':'Ręcznie')+' · Runda '+e.runda+' · Seria '+e.seria+' · '+(nastepny?'Dalej '+nazwa(nastepny.id):'Ostatni etap');
   }

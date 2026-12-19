@@ -48,3 +48,5 @@ Punkt przekazania 0.2 Alpha. Regresja 5142 zaliczone, 0 błędów i 1 pominięty
 ## 0.3 Alpha
 
 Baza 70aaca41. [Galeria i uwagi](WIDOKI.md), [ścieżka ChromeOS](CHROMEOS.md), [próby obciążenia](lab/PROBY.md). Sprawdzono zamknięty przebieg pojedynczej sesji i jednorazowe potwierdzenie wyniku syntetycznego. Brak trwałego zapisu. Trzy warianty lustra, poprawiony panel robota, diagnostyka kadru i ograniczenie częstotliwości. Profil Vision nadal bez automatycznych powtórzeń.
+
+Biblioteka. 40 ruchów w Studio i Body, w tym 18 wcześniejszych ilustracji i 22 nowe demonstracje rysowane. Podsumowanie, licznik i czas korzystają ze wspólnej sesji. Zestawy minutowe mają ustalone czasy pracy i nie uruchamiają kamery.

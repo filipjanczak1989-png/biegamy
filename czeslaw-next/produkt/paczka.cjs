@@ -8,7 +8,7 @@ if(!['Windows','ChromeOS-Linux'].includes(platforma)) throw Error('Nieznana plat
 const dokumenty=platforma==='Windows'?['Studio.cmd','czeslaw-next/STUDIO.md']:['czeslaw-next/CHROMEOS.md'];
 const pliki=['czeslaw-next.html',...dokumenty,'js/cwiczenia-nazwy.mjs','js/czeslaw-trening.mjs',
   ...['WIDOKI.md','porownanie','produkt/widoki','produkt/serwer.cjs','lab/serwer.cjs','lab/pliki.json','lab/pomiar.js','profil/szybki.js',
-    'strefy/centrala.mjs','strefy/serwer.mjs','body/sesja.mjs','body/oddech641.js',
+    'strefy/centrala.mjs','strefy/serwer.mjs','body/sesja.mjs','body/biblioteka.mjs','body/oddech641.js',
     'vision/poza.js','vision/js/czeslaw-kamera.mjs'].map(x=>'czeslaw-next/'+x)];
 const git=args=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
 const wersja=git(['rev-parse','HEAD']);

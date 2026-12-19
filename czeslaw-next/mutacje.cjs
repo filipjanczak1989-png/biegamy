@@ -5,6 +5,13 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  biblioteka:['biblioteka.mjs',[
+    ['15*n*i','14*n*i'],
+    ['cel:40','cel:39'],
+    ['[5,10,15,20,30]','[5,10,15,20]'],
+    ['if(!ruch ||','if(false ||','sylwetka.mjs'],
+    ['if(kamera || zestaw!=null)','if(zestaw!=null)','sesja.mjs'],
+  ]],
   jakosc:['jakosc.mjs',[
     ['aktywna?.klucz!==klucz || ',''],
     ['|| aktywna.wynik ||','||'],
@@ -147,7 +154,7 @@ try {
   }
   for (const [modul,[domyslny,lista]] of Object.entries(zestawy)) {
     const test = kopia('tests/czeslaw-next-'+modul+'.test.js');
-    const folder = 'czeslaw-next/'+(['prezentacja','proba','jakosc'].includes(modul)?'produkt':modul)+'/';
+    const folder = 'czeslaw-next/'+(['prezentacja','proba','jakosc'].includes(modul)?'produkt':modul==='biblioteka'?'body':modul)+'/';
     for (const f of fs.readdirSync(path.join(korzen,folder))) {
       if (/\.[cm]?js$/.test(f)) kopia(folder+f);
     }

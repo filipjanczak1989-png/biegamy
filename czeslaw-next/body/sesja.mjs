@@ -1,3 +1,4 @@
+import { ruchy,zestawy,gotowy as zestawCzasowy } from './biblioteka.mjs';
 import '../../js/cwiczenia-nazwy.mjs';
 import '../../js/czeslaw-trening.mjs';
 import '../vision/js/czeslaw-kamera.mjs';
@@ -15,8 +16,8 @@ const lista = {
   schlodzenie:['mostek','jaskolka'],
   obwod:Object.keys(widoki),
 };
-export const programy = { ...nazwy.programy, mobilnosc:'Mobilność', schlodzenie:'Schłodzenie', obwod:'11 ćwiczeń Vision' };
-export const nazwa = k => widoki[k]?.[0] ?? nazwy.cwiczenia[k];
+export const programy = { ...nazwy.programy, ...Object.fromEntries(Object.entries(zestawy).map(([k,v])=>[k,v.length+' minut · na czas'])), mobilnosc:'Mobilność', schlodzenie:'Schłodzenie', obwod:'11 ćwiczeń Vision' };
+export const nazwa = k => widoki[k]?.[0] ?? nazwy.cwiczenia[k] ?? ruchy[k]?.nazwa;
 
 function liczba(x,min,max) {
   if (!Number.isInteger(x) || x < min || x > max) throw RangeError('Sprawdź dawkę ćwiczeń.');
@@ -25,6 +26,10 @@ function liczba(x,min,max) {
 export function plan({ program, zestaw, grupa=false, kamera=false, serie=1, rundy=1,
   sekundy=30, powtorzenia=8, przerwa=10, strony=false }) {
   if (grupa && kamera) throw Error('Grupę prowadzi zegar.');
+  if(Object.hasOwn(zestawy,program)) {
+    if(kamera || zestaw!=null) throw Error('Tylko gotowy zestaw bez kamery.');
+    return zestawCzasowy(program);
+  }
   const gotowy = trener.plan(nazwy,program);
   const ids = zestaw ?? gotowy?.cwiczenia.map(c => c.id) ?? lista[program];
   if (!Array.isArray(ids) || !ids.length || ids.length>32) throw RangeError('Sprawdź zestaw.');
@@ -36,8 +41,8 @@ export function plan({ program, zestaw, grupa=false, kamera=false, serie=1, rund
     for (const k of ids) {
       const id = idPozy(k);
       if (typeof k !== 'string' || (!Object.hasOwn(widoki,id) &&
-          (kamera || !Object.hasOwn(nazwy.cwiczenia,id)))) throw RangeError('Brak ćwiczenia w tym trybie.');
-      const czas = grupa || czasowe.has(id);
+          (kamera || (!Object.hasOwn(nazwy.cwiczenia,id) && !Object.hasOwn(ruchy,id))))) throw RangeError('Brak ćwiczenia w tym trybie.');
+      const czas = grupa || czasowe.has(id) || Boolean(ruchy[id]?.nazwa);
       const cel = czas ? liczba(sekundy,1,600) : liczba(powtorzenia,1,99);
       const obie = strony && ['wykrok','plankBok','jaskolka','birdDog','deadBug','wspinaczka'].includes(id);
       for (let seria=1;seria<=serie;seria++) {
