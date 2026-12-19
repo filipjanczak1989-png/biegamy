@@ -105,3 +105,5 @@ Run. 28/28 w zestawie proba, run, urzadzenie, prezentacja i produkt. Chromium of
 Po dodaniu kontraktu 8/8 w parze integracja i proba, 252/252 w całej grupie czeslaw-next, 62/62 mutacji po rozdzieleniu reguły odznak od raportów i dodaniu jawnej asercji dla spóźnionego zamknięcia sesji.
 
 Regresja uruchomiona po Run dała 5124 zaliczone, 1 błąd, 1 pominięty. Test 420 wykrył lokalne wagi bez reguły binarnej. Po kompresji pięciu lokalnych plików potwierdzono zgodność bajtów i manifestu 23/23, a zestaw lab oraz 420 przeszedł 9/9. Bez zmian testu 420 i reguł repozytorium.
+
+Robot, produkt i prezentacja 16/16. Cały katalog mutacji 69/69 wykrytych. Chromium offline przeszło rozłączenie podczas próby, zatrzymanie, ponowną próbę i odbiór. Obejrzano widok dwóch ramion.

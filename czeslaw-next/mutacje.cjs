@@ -5,6 +5,15 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  robotyka:['model.mjs',[
+    ['blokada ||= powod','blokada = powod'],
+    ['if(!blokada) ostatni=chwyt','ostatni=chwyt'],
+    ['rzut/kwadrat','0'],
+    ['if(!blokada) reka=','reka='],
+    ['chwyt:ostatni.slice()','chwyt:ostatni'],
+    ['if (etap>=5 && ladunek===i)','if (etap>=5)'],
+    ['o.promien<=0','o.promien<0'],
+  ]],
   integracja:['kontrakt.mjs',[
     ['sesja?.klucz===klucz && ',''],
     [' && sesja.zakresy.has(zakres)',''],
@@ -109,7 +118,7 @@ try {
     }
   }
   for(const f of ['czeslaw-next.html','js/czeslaw-trening.mjs','js/cwiczenia-nazwy.mjs']) kopia(f);
-  for (const nazwa of ['voice/glos','run/bieg','run/trening','run/symulator','run/ultra','run/zawody']) {
+  for (const nazwa of ['voice/glos','robot/gesty','run/bieg','run/trening','run/symulator','run/ultra','run/zawody']) {
     kopia('czeslaw-next/'+nazwa+'.mjs');
   }
   for (const [modul,[domyslny,lista]] of Object.entries(zestawy)) {

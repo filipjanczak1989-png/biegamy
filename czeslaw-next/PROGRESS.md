@@ -36,3 +36,5 @@ Run i Replay. Dostępnych 11 planów próbnych, start po wyborze przykładu, pau
 Próbny kontrakt BiegaMy.run v1 w integracja/kontrakt.mjs. Dwie odrębne perspektywy sesji. Historia, plan, agregat trenera i progi odznak pochodzą z lokalnego symulatora. Publikacja wyłączona.
 
 Poprawiono format pamięci podręcznej laboratorium. Wagi bin, task i onnx zapisywane lokalnie jako gzip. SHA-256 sprawdzane na oryginalnej treści po rozpakowaniu. Starszy format nadal czytelny.
+
+Robot. Kontrola odcinków toru przed podaniem, zamrożenie obu ramion po awarii, zachowanie pierwszej przyczyny zatrzymania, widoczny ładunek. Odebranie przedmiotu w czasie powrotu nie odtwarza go na tacy.

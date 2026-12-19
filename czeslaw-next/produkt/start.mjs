@@ -677,6 +677,7 @@ function robot() {
   c.width=800;
   c.height=460;
   const tekst=opis('Trzy butelki i trzy ręczniki. Bez sterowania sprzętem.');
+  const przyczyny={rozlaczenie:'Utrata połączenia',awaria:'Awaria ramienia',stop:'Ramiona zatrzymane'};
   let s=makieta(stanowisko3d());
   const wariant=el(pulpit,'details');
   el(wariant,'summary','Wariant budżetowy · tylko symulacja');
@@ -691,7 +692,7 @@ function robot() {
     clearTimeout(budzik);
     if(t<animujDo) budzik=setTimeout(()=>ruch('tik'),funkcja.ruch?60:500);
     rysuj3d(c,w,+kat.value);
-    if(k!=='tik'||w.blokada||w.naTacy) tekst.textContent=w.blokada||(w.naTacy?'Przedmiot na tacy':w.stan);
+    if(k!=='tik'||w.blokada||w.naTacy) tekst.textContent=przyczyny[w.blokada]||w.blokada||(w.naTacy?'Przedmiot na tacy':w.stan);
   }
   ruch('tik');
   const akcje=rzad();

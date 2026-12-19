@@ -14,3 +14,5 @@ Publiczne metadane Kaggle potwierdziły Apache 2.0 dla wag TFJS MultiPose Lightn
 Nie udostępniono wyników niezależnej recenzji do rozliczenia. Brak weryfikacji pionowego montażu i czytelności z 2 do 4 m na konkretnym monitorze, fizycznego pilota, GPU i OBS jako aplikacji. Testowano pięć okien Chromium na jednym komputerze. Nie uruchamiano dostępu z telefonu, rzeczywistej sieci LAN ani certyfikatów. Wyniki na WASM nadal zbyt wolne na kwalifikację.
 
 Odnaleziono trzy dawne warianty postaci i zrzuty, bez potwierdzonych plansz koncepcyjnych studia. Poproszono o udostępnienie oryginałów. Brakuje niezależnej recenzji, rzeczywistego GPU, telefonu, Chromebooka i walidacji na ludziach. Sprawdzić warunki wag lite.task przed ewentualnym rozpowszechnianiem.
+
+Model robota sprawdza tor punktu chwytaka względem umownych kul. Nie sprawdza brył ramion, udźwigu, ludzi ani działania wyłącznika. Bez sterowania fizycznego.

@@ -207,6 +207,17 @@ async function testuj() {
   await rozmiar(1366,768);
   await foto('start');
   await odczyt("document.querySelector('.wiecej summary').click()");
+  await klik('Robot');
+  await klik('Ręcznik 1');
+  await klik('Rozłącz');
+  await klik('Stop ramion');
+  await czekaj("document.body.innerText.includes('Utrata połączenia')");
+  await klik('Nowa próba');
+  await klik('Butelka 2');
+  await czekaj("document.body.innerText.includes('Przedmiot na tacy')");
+  await klik('Odbierz');
+  await klik('Start');
+  await odczyt("document.querySelector('.wiecej summary').click()");
   await klik('Diagnostyka');
   await czekaj("document.querySelector('#miejsce').innerText.includes('WASM')");
   await klik('Start');
