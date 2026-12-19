@@ -24,3 +24,5 @@ Odwołanie członkostwa i jawne przywrócenie początkowej roli uwzględniono w 
 Po 6f1df246 rozpocząć od kontroli czystego klonu według INTEGRATION_MAP.md, nowych testów całego repo, dalszego wiązania tożsamości trenera z konwersacją i rozwiązania wycofania po zmianie przypisania. Potem przywrócenie powiadomień, porcji i celów z istniejących kontraktów oraz pełne scenariusze Studio. Otwarty zakres w MACIERZ.md.
 
 Wiązanie wątku z parą wykonane po bb241746. Pozostaje dostarczenie powiadomień poza otwartym panelem, po zgodzie na integrację, oraz niezależny odbiór przygotowania świeżego klonu.
+
+Po rundzie III • powtórzyć build po udostępnieniu JDK i zatwierdzonego SDK. Sprawdzić ścieżkę w dwóch prawdziwych kartach z opóźnieniem odpowiedzi i odnowieniem sesji. Zbadać wszystkie dostępne źródła przyznań katalogowych poza logami bez pobierania prywatnej historii. Weryfikować funkcje SQL w izolacji. Biegusia nie włączać.

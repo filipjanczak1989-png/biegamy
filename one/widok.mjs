@@ -106,7 +106,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
     return
   }
   if(typ==='Miasto Dobra'){
-    el(root,'p','Akcja kilometrowa · bieg wirtualny · wyzwania historyczne')
+    const info=await api('wyzwania')
+    el(root,'h2','Dla Fabianka · cel '+info.celKm.toLocaleString('pl-PL')+' km')
+    el(root,'p','Kamienie milowe co 1 000 km i na mecie. Wynik historyczny niedostępny.')
+    el(root,'h2','Wyzwania kilometrowe')
+    for(const w of info.wyzwania){
+      const o=odznaki.find(x=>x.id===w.id)
+      el(root,'p',(o?.name??'Wyzwanie')+' · '+w.km+' km · '+w.od+' do '+w.koniec)
+    }
     el(root,'p','Brak zatwierdzonego odczytu wydarzeń. Przyjmowanie kilometrów, deklaracje i przyznawanie odznak są wyłączone.','uwaga')
     el(root,'h2','Cegiełki · wyzwanie dnia')
     el(root,'p',d.wyzwanie.opis+' · Podgląd zadania bez zapisu wyniku.')

@@ -1,3 +1,4 @@
+import {celTygodnia} from '/cele.mjs'
 async function sekcja(typ,cel=null){
   const {widok}=await import('/widok.mjs')
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj})
@@ -191,7 +192,12 @@ function miara(p,opis,w){
 const km=m=>(m/1000).toLocaleString('pl-PL')+' km'
 const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /km'
 function karta(a){
-  const metry=a.metry.reduce((s,n)=>s+n,0)
+  const cel=celTygodnia(a)
+  if(!cel){
+    el(root,'p','Brak pełnych danych do obliczenia celu.')
+    return
+  }
+  const metry=cel.suma
   const miary=el(root,'div','','miary')
   miara(miary,'Ten tydzień',km(metry))
   miara(miary,'Cel tygodnia',km(a.cel))
@@ -201,7 +207,7 @@ function karta(a){
   postep.max=a.cel
   postep.value=metry
   postep.setAttribute('aria-label','Realizacja celu tygodniowego')
-  el(root,'p',a.metry.length+' treningi · '+Math.round(100*metry/a.cel)+'% celu · '+a.metry.map(km).join(' + '),'sub')
+  el(root,'p',a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '),'sub')
 }
 function tydzien(a,dni,zmienDzien){
   const dniWidok=el(root,'div','','tydzien')
@@ -295,7 +301,8 @@ async function trener(){
       n.ondragstart=e=>e.dataTransfer.setData('text/plain',t)
     }
   }
-  const uwaga=a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':'W tym tygodniu do celu brakuje '+km(Math.max(0,a.cel-a.metry.reduce((x,y)=>x+y,0)))+'. To podsumowanie, nie dodatkowe zadanie.'
+  const realizacja=celTygodnia(a)
+  const uwaga=!realizacja?'Nie można obliczyć postępu.':a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':realizacja.pozostalo===0?'Cel tygodnia osiągnięty.':'W tym tygodniu do celu brakuje '+km(realizacja.pozostalo)+'. To podsumowanie, nie dodatkowe zadanie.'
   el(root,'p','Czesław  /  '+uwaga,'uwaga')
   for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
 }

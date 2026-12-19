@@ -1,0 +1,29 @@
+# Przekazanie do niezależnego audytu • One, runda III
+
+Zakres obejmuje wyłącznie one/ na gałęzi codex/biegamy-one-integration od ec86c5b7. Stan Alpha. Weryfikuj historię commitów i [macierz](MACIERZ.md). Repozytorium pozostaje publiczne. Nie umieszczaj kodów dostępu ani danych rzeczywistych w raportach.
+
+## Odtworzenie
+
+Przygotuj własny klon według [mapy](INTEGRATION_MAP.md). Wymagany Node 24, strefa Europe/Warsaw i dostęp do przypiętych obiektów Git. Uruchom w katalogu repozytorium.
+
+    git rev-parse HEAD
+    git status --short
+    node one/przygotuj.mjs
+    node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs
+    node one/mutacje.mjs
+    node one/mutacje-akcji.mjs
+    node one/wznow.mjs
+
+Do testu przeglądarki wskaż plik wykonywalny Chrome w BM_CHROMIUM. W osobnej kopii uruchom node one/proba.mjs. Zaktualizuje lokalne ujęcia. Nie uruchamiaj podczas łańcucha publikacji. Pomiary w [raporcie](TEST_RESULTS.md). Porównaj stan Git przed próbą i po niej. Wersja Android ma [osobny opis](ANDROID_BUILD.md).
+
+## Próby wymagające niezależnej oceny
+
+1. Dwie sesje zawodnika i sesja trenera. Cofnij i ponów zgodę w jednej. Stara rewizja nie może przywrócić dostępu ani potwierdzić wiadomości. Wymuś zamknięcie i restart usługi. Zbadaj odstęp między odpowiedzią i usunięciem treści z aktywnego widoku. Kontrola co 2 sekundy nie usuwa już odczytanych danych z pamięci odbiorcy.
+2. Przełącz trenera na zawodnika i organizację klubową. Stary identyfikator ma być nieważny. Zmień przypisanie syntetyczne. Sprawdź podział wątków oraz zachowanie dotychczasowych par testowych. Zobacz karty.test.mjs i klub.test.mjs.
+3. Właściciel rezerwuje i potwierdza jedno wejście. Administrator siłowni nie dostaje listy klientów ani nazw uczestników. Pracownik nie może parować. Operator ma dostęp tylko do agregatów. Konfiguracja urządzeń jest symulowana.
+4. Odznaki próbne są oddzielone od prawdziwego profilu. Sprawdź integralność źródeł, ponowienie, konflikt prób i brak przyznań World. Przegląd dotyczy określonych logów, bez pełnego odwzorowania wszystkich warunków katalogu. Zobacz odznaki.test.mjs. Awaria reguł nie powinna blokować planu.
+5. Cele i wyzwania. Nie traktuj próbnego przeliczenia progów jako licznika. Miasto Dobra nie ma dostępu do zatwierdzonego archiwum. Nie generuj danych historycznych. Bieguś pozostaje wyłączony. [Projekt](BIEGUS_WORLD.md) nie zmienia bramki 41.
+
+## Kryteria zatrzymania
+
+Jakikolwiek dostęp między organizacjami, reaktywacja udostępnienia przez ponowienie, wyjście poza lokalne usługi, przesłanie obrazu, podwójne naliczenie lub zaliczenie symulacji jako sportu blokują integrację. Dodatkowo pozostają niezweryfikowane wszystkie urządzenia fizyczne, rzeczywiste usługi i zgody. Bez migracji, publikacji ani uruchamiania sprzętu.

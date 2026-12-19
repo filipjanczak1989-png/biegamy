@@ -101,3 +101,5 @@ a92c66af • 70/70 One i World. Odznaki • 72/72 po dodaniu próby, Chrome na W
 3954b0e5 • Chrome 24 ujęcia z filtrem dokładnie czterech lokalnych odznak. Android • android-lab wykrył projekt. node one/android/build.mjs zwróciło 2 przed kompilacją. Brak JDK 17 i SDK 35. Porównano sumę wrappera wewnątrz lokalnego archiwum Gradle z opublikowaną sumą 8.11.1. Test konfiguracji i blokady publikacji 2/2. Bez emulatora i urządzenia.
 
 8d6e4458 • One i World 74/74. Próba administratora przed poprawką ujawniła dostęp do listy klientów. Po ograniczeniu odpowiedzi testy platformy 13/13, z rezerwacją właściciela, odmową obsługi klienta i parowaniem symulatora przez administratora.
+
+e7b7af3c • admin i One z World 75/75. Po dodaniu celów testy celów i odznak 4/4. Chrome na Windows zwrócił kod 0, 25 ujęć panelu oraz oryginalny formularz bez wysyłania. Obejrzano filtr zdobyczy, widok administratora i Miasto Dobra. Otwartą kartę trenera sprawdzono w Chrome z drugą sesją HTTP. Dwie sesje zawodnika sprawdzono osobno na HTTP.

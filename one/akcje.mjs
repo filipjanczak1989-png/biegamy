@@ -63,3 +63,17 @@ export function rozlicz(okno,zmiany,teraz,zdobyte=[]){
   const mozliwe=reguly.doPrzyznania(okno,{km:metry/1000},dni.keys(),new Date(teraz))
   return {stan:'otwarte',metry,nowe:mozliwe.filter(id=>!zdobyte.includes(id))}
 }
+
+// Odpowiednik kontrolny akcja_progi_lista z 20261210. Brak wejścia z panelu.
+// Zapisanych kamieni prawdziwej akcji nie wycofuje korekta sumy.
+export function kamienie(celM,sumaM,historia=[]){
+  sprawdz(Number.isSafeInteger(celM)&&celM>0&&celM<=1000000000)
+  sprawdz(Array.isArray(historia)&&historia.every(m=>Number.isSafeInteger(m)&&m>0&&
+    (m===celM||(m<celM&&m%1000000===0))))
+  if(sumaM===null)return null
+  sprawdz(Number.isSafeInteger(sumaM)&&sumaM>=0)
+  const wynik=new Set(historia)
+  for(let m=1000000;m<celM&&m<=sumaM;m+=1000000)wynik.add(m)
+  if(sumaM>=celM)wynik.add(celM)
+  return [...wynik].sort((a,b)=>a-b)
+}

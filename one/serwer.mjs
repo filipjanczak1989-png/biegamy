@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
-const pliki=new Map([['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const pliki=new Map([['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
   const p=platforma(dane,Date.now,archiwum,bazaSerii)
@@ -65,6 +65,13 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
       else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
       else if(typ==='kontekst') wynik=p.kontekst(sesja)
+      else if(typ==='wyzwania'){
+        p.wykonaj(sesja,'wlasne')
+        if(!q||Object.keys(q).length)return res.writeHead(400).end('{}')
+        const {wyzwania}=await import('./odznaki.mjs')
+        p.wykonaj(sesja,'wlasne')
+        wynik={wyzwania,celKm:12500,wynik:null}
+      }
       else if(typ==='medale')wynik=await uslugi.medale(p,sesja,q)
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)

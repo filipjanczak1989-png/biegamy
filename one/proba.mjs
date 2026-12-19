@@ -156,6 +156,8 @@ try{
   assert.ok(await js("Array.from(document.querySelectorAll('article img')).some(i=>i.naturalWidth>0)"))
   await klik('Wróć do tygodnia')
   await klik('Miasto Dobra')
+  await ekran('Wynik historyczny niedostępny.')
+  await ekran('2026-08-15 do 2026-09-20')
   await foto('miasto','Warunki odznak akcji')
   await klik('Wróć do tygodnia')
   assert.ok(!zasoby.some(x=>x.includes('/world/')||x.includes('/silnik/')))

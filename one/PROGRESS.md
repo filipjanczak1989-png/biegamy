@@ -39,3 +39,5 @@ Odznaki • zachowany katalog 144, oryginalne _checkBadgeRules i okno z zawodnik
 Runda III • wspólny host debug w one/android. Instrukcja na końcu ANDROID_BUILD.md. Płatności, instalacja, podpis produkcyjny i wykonanie na telefonie poza próbą.
 
 Administrator organizacji dostaje tylko konfigurację i stanowiska. Serwer wyklucza listy klientów oraz zajęcia, a widok nie proponuje niedozwolonych operacji.
+
+Runda III • wspólny cel tygodnia, okna z WYZWANIA i zasady akcji w Mieście Dobra. Kamienie z migracji 20261210 sprawdzone jako osobna funkcja kontrolna. Brak odczytu historycznego. Projekt Biegusia tylko w dokumencie. Przekazanie w HANDOFF.md.

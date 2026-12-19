@@ -16,9 +16,14 @@ const definicje=runInNewContext(katalog+'\nBADGES',{window:{}},obrona)
 const indeks=new Map(definicje.map(b=>[b.id,b]))
 if(indeks.size!==144||definicje.length!==144)throw Error('Sprawdź katalog.')
 const fragment=re=>strona.match(re)[0]
-const kod=[
+const zasady=[
   ...['OKNO_OD','OKNO_DO','PROG_INDYW'].map(n=>fragment(new RegExp('const SPOL_'+n+'[^;]+;'))),
   fragment(/const WYZWANIA = \[[\s\S]*?\n\];/),
+].join('\n')
+export const wyzwania=runInNewContext(zasady+'\nWYZWANIA',{},obrona)
+  .map(({id,od,do:koniec,prog_km})=>({id,od,koniec,km:prog_km}))
+const kod=[
+  zasady,
   fragment(/window\._odznakaWOknie = function \(id\) \{[\s\S]*?\n\};/),
   fragment(/async function _checkBadgeRules\(logs, ctx\) \{[\s\S]*?\n\}/),
   'const awardBadge=id=>{if(window._odznakaWOknie(id)) przyznaj(id)}',

@@ -2,12 +2,12 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 37
-- Nie rozpoczęto · 38
-- Demonstrator · 83
+- W trakcie · 38
+- Demonstrator · 86
+- Nie rozpoczęto · 33
+- Przetestowano integracyjnie · 7
 - Wymaga zgody · 6
 - Wymaga sprzętu · 9
-- Przetestowano integracyjnie · 6
 
 ID | Zakres | Stan | Materiał | Sprawdzenie | Pozostaje
 ---|---|---|---|---|---
@@ -16,7 +16,7 @@ ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja ·
 ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
-ONE-006 | Jeden APK z ciągłością podpisu | Nie rozpoczęto • brak wspólnego hosta | Kod · [android-lab.mjs](android-lab.mjs) | kontrola narzędzi | projekt, JDK, SDK i potwierdzenie identyfikatora
+ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • host debug Kotlin i WebView | Próba częściowa · [android.test.mjs](android.test.mjs), [ANDROID_BUILD.md](ANDROID_BUILD.md) | statycznie, build zatrzymany | JDK 17, SDK 35, ciągłość podpisu
 ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • lokalne kody testowe | Próba częściowa · [bilety.test.mjs](bilety.test.mjs) | odtworzenie i ponowne użycie | tożsamość docelowa i profil
 ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
@@ -39,13 +39,13 @@ APP-015 | Powiadomienia i radio | Demonstrator • stan odczytu ostatnich 30 wia
 APP-016 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-017 | Raporty, uwagi i czat | Demonstrator • Raport Body i rozmowa | Próba częściowa · [proba.mjs](proba.mjs) | część lokalna | pełna historia uwag
 APP-018 | Zachowanie każdej pozostałej ścieżki z INDEKS.md | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-HER-001 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator • Katalog oryginalny i grafiki lokalne | Widok · [widoki/odznaki.jpg](widoki/odznaki.jpg) | część lokalna | przyznawanie, historia i pozostałe grafiki
-HER-002 | Brak ponownego nadania | W trakcie • kandydaci odznak akcji | Próba częściowa · [akcje.test.mjs](akcje.test.mjs) | ponowienie | historia i zapis przyznania
-HER-003 | Cele indywidualne i grupowe | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
-HER-004 | Historyczne i przyszłe wyzwania | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
-HER-005 | Bieguś, sklep, waluty, skiny, tła i animacje | Wymaga zgody • wycofane w 62b55a9f | Próba częściowa · [../tests/blizna-41-kasacja-biegusia.test.js](../tests/blizna-41-kasacja-biegusia.test.js) | bramka 41 | decyzja o powrocie gry i jej zasobów
+HER-001 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator • 144 definicje i przypięte reguły logów | Próba częściowa · [odznaki.test.mjs](odznaki.test.mjs), [widoki/odznaki-proby.jpg](widoki/odznaki-proby.jpg) | próg i okno oryginalnego wyzwania | pozostałe źródła, historia i grafiki
+HER-002 | Brak ponownego nadania | Przetestowano integracyjnie • lokalna historia próbna | Próba częściowa · [odznaki.test.mjs](odznaki.test.mjs), [proba.mjs](proba.mjs) | dwa żądania, ponowienie i restart | dane rzeczywiste i kontrola bazy
+HER-003 | Cele indywidualne i grupowe | Demonstrator • wspólny cel tygodniowy | Próba częściowa · [cele.test.mjs](cele.test.mjs) | braki i przekroczenie | cele grupowe i trwałość
+HER-004 | Historyczne i przyszłe wyzwania | Demonstrator • oryginalne okna i progi | Próba częściowa · [odznaki.test.mjs](odznaki.test.mjs), [widoki/miasto.jpg](widoki/miasto.jpg) | próg i zamknięcie | kolejne wydarzenia i pełna historia
+HER-005 | Bieguś, sklep, waluty, skiny, tła i animacje | Wymaga zgody • wycofane w 62b55a9f | Próba częściowa · [../tests/blizna-41-kasacja-biegusia.test.js](../tests/blizna-41-kasacja-biegusia.test.js), [BIEGUS_WORLD.md](BIEGUS_WORLD.md) | bramka 41 bez zmian | osobna decyzja o towarzyszu World
 HER-006 | Miasto Dobra, firmy i drużyny | Demonstrator • Widok zasad akcji bez licznika | Widok · [widoki/miasto.jpg](widoki/miasto.jpg) | część lokalna | historia, firmy, drużyny i regulaminy
-HER-007 | Dla Fabianka i 12 500 km | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
+HER-007 | Dla Fabianka i 12 500 km | Demonstrator • cel i kontrola kamieni | Próba częściowa · [cele.test.mjs](cele.test.mjs), [widoki/miasto.jpg](widoki/miasto.jpg) | granice i korekta sumy | zatwierdzony odczyt, historia i test SQL
 HER-008 | Wirtualny Bieg Mikołajkowy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
 HER-009 | Pozostałe akcje i nowe konfiguracje | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
 HER-010 | Regulaminy, rankingi, linki, cegiełki i uczestnicy | Demonstrator • wyzwanie dnia Cegiełek | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/miasto.jpg](widoki/miasto.jpg) | odczyt zadania | gra, rankingi i historia
@@ -56,8 +56,8 @@ ORG-002 | Konto, wiele ról i przełączanie | Demonstrator • model syntetyczn
 ORG-003 | Lokalizacje i przypisania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-004 | Weryfikacja każdego żądania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-005 | Odwołanie sesji i roli | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
-ORG-006 | Zgoda trenerska i odwołanie | W trakcie • kontrola serwera i karty | Próba częściowa · [proba.mjs](proba.mjs), [postep.test.mjs](postep.test.mjs) | Chromium i Node | brak trwałego rejestru decyzji prawnych
-ORG-007 | Izolacja operatora i publicznej tożsamości | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-006 | Zgoda trenerska i odwołanie | W trakcie • odwołanie dostępu i ponowne nadanie | Próba częściowa · [karty.test.mjs](karty.test.mjs), [proba.mjs](proba.mjs) | HTTP, restart i widok trenera | rejestr podstaw prawnych i odbiór
+ORG-007 | Izolacja operatora i publicznej tożsamości | Demonstrator • oddzielny panel operatora i administratora | Próba częściowa · [platforma.test.mjs](platforma.test.mjs), [widoki/administrator.jpg](widoki/administrator.jpg) | odmowa danych i operacji | produkcyjna kontrola dostępu
 ORG-008 | Pakiety i limity z konfiguracji | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-009 | Agregaty i rejestr operatora | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-010 | Personalizacja kolorów i powitania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
@@ -150,7 +150,7 @@ DEV-004 | Kamera, mikrofon, słuchawki i powiadomienia | Wymaga sprzętu • pla
 DEV-005 | Strava i Intervals.icu | Wymaga zgody • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
 DEV-006 | GPX, FIT, Garmin | Wymaga zgody • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
 DEV-007 | HR, FTMS, Cycling Power i CSC | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
-DEV-008 | Debug APK i ścieżka AAB | Nie rozpoczęto • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-008 | Debug APK i ścieżka AAB | W trakcie • projekt debug | Kod · [android/build.mjs](android/build.mjs), [ANDROID_BUILD.md](ANDROID_BUILD.md) | próba przerwana przed kompilacją | APK, odbiór i osobna decyzja o AAB
 DEV-009 | ChromeOS 8 GB, Linux i Windows | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
 DEV-010 | Telefon, tablet, TV, FHD i pionowe 4K | Wymaga sprzętu • emulowane wymiary | Widok · [widoki/tablet.jpg](widoki/tablet.jpg), [widoki/medale.jpg](widoki/medale.jpg) | Chrome na Windows | sprzęt i odbiór pionowych ekranów
 DEV-011 | Diagnostyka, bateria, pamięć i ładowanie na żądanie | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
@@ -158,8 +158,8 @@ QA-001 | Brak zmian produkcji, main i płatności | W trakcie • częściowo | 
 QA-002 | Bez sprzętu, sekretów i danych rzeczywistych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-003 | Minimalne uprawnienia, zgody, retencja, eksport, usuwanie i incydenty | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-004 | Ochrona przed wstrzyknięciem instrukcji i danych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
-QA-005 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
-QA-006 | Integralność zależności i zasobów | W trakcie • przypięte moduły | Kod · [przygotuj.mjs](przygotuj.mjs) | 23 składniki | świeży klon i pozostałe zasoby
+QA-005 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie • stare żądania po zmianie zgody | Próba częściowa · [karty.test.mjs](karty.test.mjs) | HTTP i restart SQLite | niezależny audyt i obciążenie
+QA-006 | Integralność zależności i zasobów | W trakcie • 23 składniki z GitHuba | Kod · [przygotuj.mjs](przygotuj.mjs), [TEST_RESULTS.md](TEST_RESULTS.md) | płytki klon ec86c5b7 po pobraniu bazy | pozostałe zasoby i build Android
 QA-007 | Prywatność kamery i brak wysyłania surowych danych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-008 | Wspólna typografia, ikony, kolory i komponenty | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-009 | Nawigacja według roli, Wstecz i kontekst | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
