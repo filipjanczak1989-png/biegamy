@@ -121,3 +121,5 @@ Audyt MEDIUM. los-medalu.test.mjs 4/4. Spis 144 pozycji, 16 kategorii, korekta 5
 Społeczność. 7/7 testów klubu. Reakcja innej osoby z tej samej grupy, gotowa wiadomość, ponowienie po restarcie i odrzucenie po wycofaniu wpisu. Zdarzenia pozostają w próbnej bazie, bez wolnego tekstu.
 
 Runda IV. Klub i akcje 14/14. Chrome potwierdził 650 kcal z dwóch wpisów, skład jednej porcji, reakcję i gotową wiadomość z drugiego konta HTTP, wycofanie oraz odrzucenie World i archiwum techniczne. Obejrzano obrazy porcja, wsparcie i archiwum. Bez danych historycznych, naliczeń i wpłat.
+
+Android. 3/3 kontrole statyczne i negatywne hosta. node one/android/build.mjs kod 2. Brakuje Java i javac 17 oraz platforms/android-35 i build-tools/35.0.0. Bez APK, weryfikacji kompilacji i testów emulatora.

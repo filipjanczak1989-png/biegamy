@@ -14,7 +14,9 @@ const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT
 const jdk=spawnSync(java,['-version'],{encoding:'utf8'})
 const dostepny=!!sdk&&existsSync(join(sdk,'platforms/android-35/android.jar'))&&
   existsSync(join(sdk,'build-tools/35.0.0',process.platform==='win32'?'aapt2.exe':'aapt2'))
-const poprawnyJdk=jdk.status===0&&/version "17[."]/.test(jdk.stderr)
+const kompilator=process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javac.exe':'javac'):'javac'
+const javac=spawnSync(kompilator,['-version'],{encoding:'utf8'})
+const poprawnyJdk=javac.status===0&&/^javac 17[.\s]/.test(javac.stdout)&&jdk.status===0&&/version "17[."]/.test(jdk.stderr)
 const skrot=b=>createHash('sha256').update(b).digest('hex')
 console.log('Java 17',poprawnyJdk,'SDK 35 i Build Tools 35.0.0',dostepny)
 if(existsSync(jar)&&skrot(readFileSync(jar))!==sha)throw Error('Niezgodny wrapper.')

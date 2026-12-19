@@ -19,3 +19,11 @@ test('skrypt nie przyjmuje zadań publikacji i przerywa przy braku narzędzi',()
   assert.equal(sprawdz(':app:assembleDebug').status,2)
   assert.match(kod('gradle/wrapper/gradle-wrapper.properties'),/distributionSha256Sum=[0-9a-f]{64}/)
 })
+
+test('host zasłania okno i wymaga nowego widoku po zatrzymaniu',()=>{
+  const kt=kod('app/src/main/java/run/biegamy/one/lab/Panel.kt')
+  assert.match(kt,/onPause\(\)[\s\S]*visibility = View.INVISIBLE/)
+  assert.match(kt,/onStop\(\)[\s\S]*wymagajLogowania = true/)
+  assert.match(kt,/onResume\(\)[\s\S]*if \(wymagajLogowania\) \{\s*recreate\(\)\s*return/)
+  assert.match(kod('build.mjs'),/javac.status===0/)
+})

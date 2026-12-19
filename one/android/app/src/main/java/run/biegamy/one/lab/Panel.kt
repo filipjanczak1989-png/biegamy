@@ -16,6 +16,7 @@ class Panel : Activity() {
     private val adres = "http://127.0.0.1:8191/"
     private lateinit var okno: WebView
     private lateinit var ponow: Button
+    private var wymagajLogowania = false
 
     private fun lokalny(uri: Uri): Boolean =
         uri.scheme == "http" && uri.encodedAuthority == "127.0.0.1:8191"
@@ -84,13 +85,26 @@ class Panel : Activity() {
     }
 
     override fun onPause() {
+        // Nie wyświetlaj zawartości poprzedniej sesji na współdzielonym ekranie.
+        if (okno.visibility == View.VISIBLE) okno.visibility = View.INVISIBLE
         okno.onPause()
         super.onPause()
     }
 
+    override fun onStop() {
+        wymagajLogowania = true
+        okno.stopLoading()
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
+        if (wymagajLogowania) {
+            recreate()
+            return
+        }
         okno.onResume()
+        if (okno.visibility == View.INVISIBLE) okno.visibility = View.VISIBLE
     }
 
     override fun onDestroy() {
