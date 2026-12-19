@@ -1,3 +1,5 @@
+import {przygotuj} from './android/pakiet.mjs'
+import {readFileSync} from 'node:fs'
 import {oryginal} from './oryginal.mjs'
 import {grupa} from './zespol.mjs'
 import {serwer} from './serwer.mjs'
@@ -460,6 +462,43 @@ try{
   await ekran('Odrzucono szkic.')
   assert.equal(blad,false)
   sessionId=undefined
+  etap='pakiet bez serwera'
+  sessionId=undefined
+  const tryb=await polecenie('Target.createTarget',{url:'about:blank'})
+  sessionId=(await polecenie('Target.attachToTarget',{targetId:tryb.targetId,flatten:true})).sessionId
+  await polecenie('Runtime.enable')
+  await polecenie('Page.enable')
+  await rozmiar(390,844)
+  const baza='https://appassets.androidplatform.net/'
+  const dir=join(profil,'pakiet')
+  const pliki=przygotuj(dir)
+  const polityka=readFileSync(new URL('./android/app/src/main/java/run/biegamy/one/lab/Panel.kt',import.meta.url),'utf8').match(/"Content-Security-Policy" to "([^"]+)"/)[1]
+  const odmowy=[]
+  izolacja={async przechwyc({requestId,request}){
+    const nazwa=request.url.slice(baza.length)||'index.html'
+    if(!request.url.startsWith(baza)||!pliki.includes(nazwa)||request.method!=='GET'){
+      odmowy.push(nazwa)
+      return polecenie('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'})
+    }
+    const typ={png:'image/png',css:'text/css',html:'text/html',mjs:'text/javascript',js:'text/javascript'}[nazwa.split('.').at(-1)]
+    await polecenie('Fetch.fulfillRequest',{requestId,responseCode:200,responseHeaders:[
+      {name:'Content-Type',value:typ+'; charset=utf-8'},
+      {name:'Content-Security-Policy',value:polityka}
+    ],body:readFileSync(join(dir,nazwa)).toString('base64')})
+  }}
+  await polecenie('Fetch.enable',{patterns:[{urlPattern:'*'}]})
+  await polecenie('Page.navigate',{url:baza})
+  await klik('Ćwicz · Wt · 0/16')
+  await ekran('Potwierdź powtórzenie')
+  await czekaj(5400)
+  await klik('Potwierdź powtórzenie')
+  await ekran('1 / 8')
+  await polecenie('Page.reload',{ignoreCache:true})
+  await foto('android-offline','Wznów · Wt · 1/16')
+  assert.deepEqual(odmowy,[])
+  assert.equal(blad,false)
+  sessionId=undefined
+  await polecenie('Target.closeTarget',{targetId:tryb.targetId})
   const czysta=await polecenie('Target.createTarget',{url:'about:blank'})
   sessionId=(await polecenie('Target.attachToTarget',{targetId:czysta.targetId,flatten:true})).sessionId
   await polecenie('Runtime.enable')

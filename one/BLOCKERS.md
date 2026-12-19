@@ -11,3 +11,5 @@ Runda III zastępuje wcześniejszą informację o braku źródeł hosta. Kod one
 Odbiór HIGH odtworzony i naprawiony na dwóch kopiach Windows. Bez uruchomienia Linux, ChromeOS, Node 22 i bez kompilacji Android. Brak zatwierdzonego historycznego źródła dla wydarzeń oraz kompletnej kwalifikacji reguł odznak. Sprawdź AUDIT_RESPONSE.md.
 
 Aktualizacja po próbie przenośnej. Porównanie 22.14.0 i 24.12.0 wykonane w zakresie 91 testów. Pełny odbiór obejmuje tylko 24.12.0.
+
+Runda V. JDK 17 działa lokalnie. Brakuje zaakceptowanego SDK 35 i Build Tools 35.0.0. Do sprawdzenia kompilacja, WebView, powrót po zatrzymaniu procesu oraz dostępność IndexedDB na urządzeniu.

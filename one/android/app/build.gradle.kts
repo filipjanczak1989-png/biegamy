@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "run.biegamy.one.lab"
     compileSdk = 35
+    sourceSets.getByName("main").assets.srcDir(rootProject.file(".cache/pakiet"))
     buildToolsVersion = "35.0.0"
 
     compileOptions {
@@ -13,7 +14,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures { buildConfig = true }
     defaultConfig {
+        buildConfigField("boolean", "SERWER", "false")
         applicationId = "run.biegamy.one.lab"
         minSdk = 28
         targetSdk = 35

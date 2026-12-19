@@ -66,10 +66,10 @@ async function sciezki(a){
   const stan=await api('seria')
   el(root,'p','Dziś · '+a.plan[stan.dzien]+' · '+stan.data)
   const menu=el(root,'div','','wiersz')
-  for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
+  if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(a.zgoda){
+  if(!lokalny&&a.zgoda){
     const info=await api('powiadomienia').catch(e=>{
       if(['401','403'].includes(e.message))throw e
       return null
@@ -80,13 +80,17 @@ async function sciezki(a){
       if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
-  for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
+  if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność')continue
     const n=stan.serie[i]
     const dzien=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]
     const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
     przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
+  }
+  if(lokalny){
+    el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
+    return
   }
   el(root,'p',stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
   const w=await api('historiaGry')
@@ -121,6 +125,10 @@ function lista(p,nazwa,opcje,v){
   return s
 }
 async function api(typ,q){
+  if(lokalny){
+    const {lokalnie}=await import('./lokalnie.mjs')
+    return lokalnie(typ,q)
+  }
   const start={sesja,rewizja,generacja}
   const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok)throw Error(String(r.status))
@@ -134,6 +142,7 @@ async function api(typ,q){
   }
   return dane
 }
+const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
 function wyczysc(){
   nasluch?.abort()
   nasluch=null
@@ -153,13 +162,14 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=lokalny?'Sprawdź dostęp do pamięci na urządzeniu i spróbuj ponownie.':({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
-    przycisk(root,'Wybierz konto',wejscie)
+    if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
   }finally{blokada=false;root.inert=pasek.inert=false}
 }
 async function wejscie(){
+  if(lokalny)return pokaz()
   wyczysc()
   if(sesja)await api('wyjdz')
   sesja=null
@@ -500,6 +510,15 @@ async function importy(){
 }
 async function pokaz(){
   wyczysc()
+  if(lokalny){
+    const a=await api('wlasne')
+    el(root,'small','Plan próbny · bez sieci')
+    el(root,'h1','Mój tydzień')
+    tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
+    await sciezki(a)
+    el(root,'p','Historia klubu i wiadomości wymagają połączenia z usługą One.')
+    return
+  }
   const k=await api('kontekst')
   rewizja=k.rewizja
   nasluch=new AbortController()
@@ -582,7 +601,7 @@ async function kontrola(){
     }
   }finally{trwaKontrola=false}
 }
-setInterval(kontrola,2000)
+if(!lokalny)setInterval(kontrola,2000)
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)document.body.classList.add('ukryte')
   if(!document.hidden){

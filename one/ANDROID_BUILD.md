@@ -1,5 +1,15 @@
 # Android • decyzja i odtwarzanie
 
+## Runda V • bieżąca ścieżka debug
+
+Z katalogu repozytorium wykonaj `node one/instaluj.mjs`, potem `node one/android/pakiet.mjs`. Powstaje 16 zasobów pod one/android/.cache/pakiet. Zmiana zawartości Next lub logo względem sum oraz obcy plik zatrzymują pakowanie. Domyślna konfiguracja SERWER=false wczytuje stronę ze spakowanych zasobów. Bez adb reverse, bez kont klubowych. Poniższe opisy serwera dotyczą poprzedniego wariantu.
+
+Wskaż JAVA_HOME na JDK 17 oraz ANDROID_HOME na SDK z platforms/android-35 i build-tools/35.0.0 po [akceptacji licencji przez właściciela](https://developer.android.com/tools/sdkmanager#accept-licenses). Uruchom `node one/android/build.mjs --sprawdz`, a po kodzie 0 uruchom `node one/android/build.mjs`. Pierwsza kompilacja pobiera zależności. Oczekiwany plik to one/android/app/build/outputs/apk/debug/app-debug.apk. Host jest przeznaczony wyłącznie do prób syntetycznych.
+
+Zweryfikowano przenośny Temurin 17.0.21.1+2 w katalogu tymczasowym. Wynik kontroli Java 17 true, SDK false, kod 2. Brak APK i potwierdzenia na WebView. Chrome z przechwyceniem żądań wczytał ten pakiet i politykę CSP hosta. We wtorkowej mobilności po pierwszym potwierdzeniu i przeładowaniu widać 1/16. IndexedDB przechowuje tylko próbne kroki jednego profilu, rozdzielone tygodniem. Czyszczenie danych aplikacji usuwa postęp. Brak synchronizacji i dostępu do danych klubu. Po kompilacji powtórzyć bez sieci, po zabiciu procesu i po zmianie tygodnia.
+
+## Wcześniejsze decyzje i próby
+
 W 08ee2340 są manifesty web i service worker. Nie znaleziono modułu Gradle w tym drzewie. Osobny projekt pomiarowy w 1b1c0a40 ma identyfikator testowy. Nie wolno użyć go jako dowodu zachowania identyfikatora wersji sklepowej. Nie sprawdzano podpisu ani kluczy.
 
 Wybór docelowy to pojedynczy host Kotlin z natywnymi usługami pomiarowymi, lokalną obsługą uprawnień, sesji oraz kolejki i wspólnym kodem web do widoków. Czysty Kotlin wymagałby przepisania wielu widoków i utrzymania dwóch ścieżek obliczeń. [Capacitor](https://capacitorjs.com/docs/android) pozostaje alternatywą, ale usługi pomiaru i odzyskiwania nadal wymagałyby kodu platformy. Wersja wyłącznie PWA nie jest dowodem ciągłości pomiaru z wygaszonym ekranem.
@@ -46,4 +56,4 @@ Przygotuj zależności zgodnie z INTEGRATION_MAP.md, uruchom `node one/wznow.mjs
 
 Wersje i procedura oparte na [tabeli zgodności AGP](https://developer.android.com/build/releases/agp-8-9-0-release-notes), [sumach Gradle](https://gradle.org/release-checksums/) i [połączeniu lokalnym dla WebView](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server).
 
-Runda IV. Sprawdzenie obejmuje także javac 17. Po onPause widok jest zasłaniany, a po onStop powrót tworzy nowe okno do logowania. To nie unieważnia biletu sesji na serwerze. W emulatorze sprawdzić prywatność, obrót i ponowne logowanie po utracie procesu. Do niezależnej wersji potrzebne są podpisana paczka widoków z manifestem zasobów, osobny magazyn SQLite w piaskownicy aplikacji i natywny adapter operacji v1 z kontrolą tożsamości na każdym żądaniu. Obecny debug nadal wymaga serwera i adb reverse.
+Runda IV. Sprawdzenie obejmuje także javac 17. Po onPause widok jest zasłaniany, a po onStop powrót tworzy nowe okno do logowania. To nie unieważnia biletu sesji na serwerze. W emulatorze sprawdzić prywatność, obrót i ponowne logowanie po utracie procesu. Do niezależnej wersji potrzebne są podpisana paczka widoków z manifestem zasobów, osobny magazyn SQLite w piaskownicy aplikacji i natywny adapter operacji v1 z kontrolą tożsamości na każdym żądaniu. Debug rundy IV wymagał serwera i adb reverse.

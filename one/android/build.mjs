@@ -22,6 +22,8 @@ console.log('Java 17',poprawnyJdk,'SDK 35 i Build Tools 35.0.0',dostepny)
 if(existsSync(jar)&&skrot(readFileSync(jar))!==sha)throw Error('Niezgodny wrapper.')
 if(!poprawnyJdk||!dostepny)process.exit(2)
 if(process.argv[2]==='--sprawdz')process.exit(0)
+const {przygotuj,katalog}=await import('./pakiet.mjs')
+przygotuj(katalog)
 if(!existsSync(jar)){
   const r=await fetch('https://raw.githubusercontent.com/gradle/gradle/v8.11.1/gradle/wrapper/gradle-wrapper.jar',{redirect:'error',signal:AbortSignal.timeout(60000)})
   if(!r.ok)throw Error('Nie można pobrać wrappera.')
