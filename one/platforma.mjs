@@ -100,9 +100,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
   }
   // Wersja odczytu trenera jest prywatna dla jego sesji. Cofnięcie
   // nie powinno ujawniać aktywności zawodnika innym pracownikom.
-  function odswiezTrenera(org,konto){
+  function odswiezRelacje(org,konto,zawodnik){
     for(const s of sesje.values()){
-      if(s.org===org && s.rola==='trener' && s.konto===konto) s.rewizja++
+      if(s.org!==org)continue
+      if(s.rola==='trener'&&s.konto===konto)s.rewizja++
+      if(s.rola==='zawodnik'&&s.konto===zawodnik)s.rewizja++
     }
   }
   function dostep(s){
@@ -182,8 +184,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       wymagaj(typeof q.tak==='boolean',400)
       const a=wlasny()
       if(a.zgoda===q.tak) return true
-      odswiezTrenera(o.id,a.trener)
       utrwal(new Map([[a,{zgoda:q.tak,wersja:a.wersja+1}]]))
+      odswiezRelacje(o.id,a.trener,a.id)
       a.zgoda=q.tak
       a.szkic=null
       a.wersja++
@@ -342,7 +344,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       odwolane.set(klucz,odmowa)
       for(const a of o.osoby){
         if(a.id===k.id||a.trener===k.id){
-          odswiezTrenera(o.id,a.trener)
+          odswiezRelacje(o.id,a.trener,a.id)
           a.zgoda=false
           a.szkic=null
           a.wersja++

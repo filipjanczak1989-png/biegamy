@@ -91,3 +91,7 @@ Po aafbb4b8. Testy One 56/56 przed dodaniem wycofania publikacji. Po zmianie 4/4
 Pełna regresja bb241746 na Windows bez zmian w trakcie. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs. 4987 testów w 103 zestawach, 4986 przeszło, 0 błędów, 1 pominięty, 530,60 s. Kolejna iteracja skrzynki ma osobne próby. Przed połączeniem zapytań przeszło 6/6 klub.test.mjs i Chrome z 23 ujęciami. Sprawdzono rozmowę w dwóch rolach, odczyt i powrót.
 
 Po połączeniu zapytań o odczyt. One i World 69/69, błędów 0, pominiętych 0. Ponowny Chrome na Windows 23 ujęcia i oryginalny formularz bez wysyłki, kod wyjścia 0. W tym przebiegu nie powtarzano pełnego zestawu bazowego z bb241746.
+
+Runda III, Windows, Node 24.12.0. SHA ec86c5b7738acdc1a6ecd96aa92d57b8e68725d1 bez zmian przed i po. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs. 4990 testów, 4989 przeszło, 0 błędów, 1 pominięty (migracja poza commitem), 463,84 s. Płytki klon z GitHuba, PR 7 1b1c0a40, npm ci, 23/23 składniki. Pierwsze 67/69, oba testy spisu wymagały obiektu 08ee2340. Po pobraniu tego obiektu 69/69. Bez katalogów autora, bez zmian testów. Nowy test karty.test.mjs ujawnił starą rewizję 0 zamiast 1. Po naprawie karty i serwer 2/2.
+
+Pierwszy łączny przebieg po zmianie protokołu 69/70. Klient próby restartu wysyłał przywrócenie bez wersji i otrzymał 409. Test zachowuje kontrolę sukcesu po restarcie i dodatkowo wymaga odmowy bez rewizji oraz utrzymania stanu cofnięcia.

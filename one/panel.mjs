@@ -120,7 +120,7 @@ function lista(p,nazwa,opcje,v){
   return s
 }
 async function api(typ,q){
-  const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja})})
+  const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok)throw Error(String(r.status))
   return r.json()
 }

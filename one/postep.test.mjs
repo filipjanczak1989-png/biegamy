@@ -67,9 +67,9 @@ test('pełny restart HTTP zachowuje plan, postęp i odmowę dostępu',async t=>{
     const http=serwer(null,db).listen(0,'127.0.0.1')
     await once(http,'listening')
     const origin='http://127.0.0.1:'+http.address().port
-    async function api(typ,q,sesja,kod=200){
+    async function api(typ,q,sesja,kod=200,rewizja){
       const res=await fetch(origin+'/v1',{method:'POST',
-        headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja})})
+        headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
       assert.equal(res.status,kod,typ)
       return res.json()
     }
@@ -101,7 +101,9 @@ test('pełny restart HTTP zachowuje plan, postęp i odmowę dostępu',async t=>{
     const stan=await api('seria',{},a)
     assert.equal(stan.serie[0],1)
     await api('krok',{tydzien:stan.tydzien,dzien:0,wersja:1,plan:stan.wersja},a)
-    await api('zgoda',{tak:true},a)
+    await api('zgoda',{tak:true},a,409)
+    assert.equal((await api('wlasne',{},a)).zgoda,false)
+    await api('zgoda',{tak:true},a,200,(await api('kontekst',{},a)).rewizja)
     assert.equal((await api('raportSerii',{cel:'b2'},c)).serie[0],2)
   })
 })

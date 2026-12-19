@@ -44,7 +44,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
         tekst+=fragment
         if(tekst.length>4096) return res.writeHead(413).end()
       }
-      const {typ,q={},sesja}=JSON.parse(tekst)
+      const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
+      // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
+      if(['wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+        if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+      }
       let wynik
       if(typ==='czyKod')wynik=!!bilety
       else if(typ==='konta') wynik=p.dostepne().map(k=>k.id)

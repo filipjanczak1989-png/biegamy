@@ -22,15 +22,16 @@ One | baza 197741fb | jedno wejście, uprawnienia, plan, tydzień, ręczny post�
 
 ## Przygotowanie świeżej kopii PR 9
 
-W pełnym klonie gałęzi integracyjnej, z katalogu głównego, przy pierwszym uruchomieniu wykonaj kolejno poniższe polecenia. Pierwsze pobiera historię PR 7, bez scalania. Instalację npm wykonuj w świeżej kopii. Jeżeli pakiet jest już w pamięci npm, można dodać opcję --offline.
+W pełnym klonie gałęzi integracyjnej, z katalogu głównego, przy pierwszym uruchomieniu wykonaj kolejno poniższe polecenia. Pierwsze polecenie jest potrzebne tylko w płytkiej kopii bez obiektu bazy spisu. Drugie pobiera PR 7 bez scalania. Instalację npm wykonuj w świeżej kopii. Jeżeli pakiet jest już w pamięci npm, można dodać opcję --offline.
 
+    git fetch --depth=1 origin 08ee2340aea33b1aa0718655a1f67aa6466e0786
     git fetch origin refs/pull/7/head
     git cat-file -t 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c
     npm ci --prefix one/world --ignore-scripts --no-audit --no-fund
     node one/przygotuj.mjs
     node one/wznow.mjs
 
-Druga komenda musi zwrócić commit. Przygotowanie powinno wykazać 23 składniki i zero błędów. W razie braku wskazanego obiektu poproś o przypięty stan Next. Nie podstawiaj nowszej wersji. Pliki Next trafiają wyłącznie do ignorowanego one/next-lokalny. Sześć plików trasy i test pochodzą z 14e4d0e3, pakiet zachowuje blokadę Three.js 0.180.0 (MIT). Pominięto polecenie osobnego startu. Adapter testowy obsługuje trasy One. Nie edytuj kopii silnika niezależnie od World. Dla wcześniejszych lokalnych instalacji przy braku pliku nadal obsługiwane są przypięte katalogi sąsiednie z tabeli.
+Polecenie git cat-file musi zwrócić commit. Przygotowanie powinno wykazać 23 składniki i zero błędów. W razie braku wskazanego obiektu poproś o przypięty stan Next. Nie podstawiaj nowszej wersji. Pliki Next trafiają wyłącznie do ignorowanego one/next-lokalny. Sześć plików trasy i test pochodzą z 14e4d0e3, pakiet zachowuje blokadę Three.js 0.180.0 (MIT). Pominięto polecenie osobnego startu. Adapter testowy obsługuje trasy One. Nie edytuj kopii silnika niezależnie od World. Dla wcześniejszych lokalnych instalacji przy braku pliku nadal obsługiwane są przypięte katalogi sąsiednie z tabeli.
 
 Sprawdzenie integracji wykonaj poleceniem `node --test --test-concurrency=2 "one/*.test.mjs" one/world/test.mjs`.
 
