@@ -26,3 +26,5 @@ Po 6f1df246 rozpocząć od kontroli czystego klonu według INTEGRATION_MAP.md, n
 Wiązanie wątku z parą wykonane po bb241746. Pozostaje dostarczenie powiadomień poza otwartym panelem, po zgodzie na integrację, oraz niezależny odbiór przygotowania świeżego klonu.
 
 Po rundzie III • powtórzyć build po udostępnieniu JDK i zatwierdzonego SDK. Sprawdzić ścieżkę w dwóch prawdziwych kartach z opóźnieniem odpowiedzi i odnowieniem sesji. Zbadać wszystkie dostępne źródła przyznań katalogowych poza logami bez pobierania prywatnej historii. Weryfikować funkcje SQL w izolacji. Biegusia nie włączać.
+
+Próba dwóch kart przy cofnięciu zgody wykonana w Chrome. Pozostaje kontrolowany test opóźnionej odpowiedzi HTTP już po jej wysłaniu przez serwer.

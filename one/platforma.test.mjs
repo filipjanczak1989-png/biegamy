@@ -196,3 +196,12 @@ test('administrator paruje stanowisko, bez listy klientów i danych obecności',
   p.wykonaj(admin,'uniewaznij',{id:'u0'})
   assert.equal(p.wykonaj(admin,'studio').sprzet[0].online,false)
 })
+test('rozmowa jest przypisana do organizacji oraz aktywnej roli adresata',()=>{
+  const p=platforma(dane)
+  const a=p.otworz('s1','klub','zawodnik')
+  const b=p.otworz('f1','fit','zawodnik')
+  assert.doesNotThrow(()=>p.rozmowa(a,'s1'))
+  assert.equal(p.rozmowa(a,'s1'),'solo')
+  assert.equal(p.rozmowa(b,'f1'),null)
+  assert.throws(()=>p.rozmowa(a,'b2'),{kod:403})
+})

@@ -27,3 +27,5 @@ Do testu przeglądarki wskaż plik wykonywalny Chrome w BM_CHROMIUM. W osobnej k
 ## Kryteria zatrzymania
 
 Jakikolwiek dostęp między organizacjami, reaktywacja udostępnienia przez ponowienie, wyjście poza lokalne usługi, przesłanie obrazu, podwójne naliczenie lub zaliczenie symulacji jako sportu blokują integrację. Dodatkowo pozostają niezweryfikowane wszystkie urządzenia fizyczne, rzeczywiste usługi i zgody. Bez migracji, publikacji ani uruchamiania sprzętu.
+
+Uzupełnienie rundy III. W proba.mjs odwzorowano zmianę zgody na dwóch kartach. Mutacje obejmują osobno wybór organizacji we własnym profilu i w rozmowie. Na Windows niezależnie od ustawień Git test normalizuje CRLF przed wyszukiwaniem miejsc mutacji.

@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const katalog=mkdtempSync(join(tmpdir(),'one-mutacje-'))
-const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8')
+const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8').replaceAll('\r','')
 const kod=czytaj('platforma.mjs')
 const mutacje=[
   ["['gra','symulacja'].includes(zrodlo)",'true'],
@@ -29,7 +29,10 @@ const mutacje=[
   ['Object.keys(q).length===2 && [','true && ['],
   ["['gra','symulacja'].includes(q.zrodlo)",'true'],
   ['mapa.size===lista.length','true'],
-  ['poOsobie.get(o.id)','poOsobie.get("bm")']
+  ['poOsobie.get(o.id),s.konto','poOsobie.get("bm"),s.konto'],
+  ['poOsobie.get(o.id),konto','poOsobie.get("bm"),konto'],
+  ["zdolnosci[s.rola].includes('rezerwuj')","true"],
+  ["!ma(a.trener,'trener')","false"]
 ]
 function proba(s){
   writeFileSync(join(katalog,'platforma.mjs'),s)

@@ -41,3 +41,5 @@ Runda III • wspólny host debug w one/android. Instrukcja na końcu ANDROID_BU
 Administrator organizacji dostaje tylko konfigurację i stanowiska. Serwer wyklucza listy klientów oraz zajęcia, a widok nie proponuje niedozwolonych operacji.
 
 Runda III • wspólny cel tygodnia, okna z WYZWANIA i zasady akcji w Mieście Dobra. Kamienie z migracji 20261210 sprawdzone jako osobna funkcja kontrolna. Brak odczytu historycznego. Projekt Biegusia tylko w dokumencie. Przekazanie w HANDOFF.md.
+
+Runda III • dwie karty Chrome sprawdzone. Osobna próba ponowienia starego żądania na dwóch sesjach HTTP. Zwiększenie pokrycia mutacyjnego do 32 + 10.

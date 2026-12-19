@@ -295,6 +295,38 @@ try{
   await klik('Operator platformy')
   await foto('operator','Dziennik operatora')
   assert.equal(await js("document.body.innerText.includes('Zawodnik 01')"),false)
+  // Dwie karty w jednym profilu przeglądarki, dwie odrębne sesje serwera.
+  const kartaTrenera=sessionId
+  sessionId=undefined
+  const druga=await polecenie('Target.createTarget',{url:'about:blank'})
+  const kartaZawodnika=(await polecenie('Target.attachToTarget',{targetId:druga.targetId,flatten:true})).sessionId
+  sessionId=kartaZawodnika
+  await polecenie('Page.enable')
+  await polecenie('Runtime.enable')
+  await polecenie('Page.navigate',{url:adres})
+  await klik('Zawodnik 02')
+  await klik('Przywróć dostęp trenerowi')
+  await ekran('Zaktualizowano zgodę testową.')
+  sessionId=kartaTrenera
+  await polecenie('Page.bringToFront')
+  await klik('Zmień konto')
+  await klik('Studio • trzy role')
+  await klik('Zawodnik 02')
+  await klik('Wiadomości')
+  await ekran('Rozmowa testowa')
+  sessionId=kartaZawodnika
+  await polecenie('Page.bringToFront')
+  await klik('Cofnij dostęp trenerowi')
+  await ekran('Zaktualizowano zgodę testową.')
+  sessionId=kartaTrenera
+  assert.ok(await js("document.hidden && getComputedStyle(document.querySelector('main')).visibility==='hidden'"))
+  await polecenie('Page.bringToFront')
+  await ekran('Plan tygodnia')
+  assert.equal(await js("document.body.innerText.includes('Zawodnik 02')||document.body.innerText.includes('Rozmowa testowa')"),false)
+  console.log('Dwie karty • wycofanie zgody w trakcie rozmowy')
+  sessionId=undefined
+  await polecenie('Target.closeTarget',{targetId:druga.targetId})
+  sessionId=kartaTrenera
   await polecenie('Page.navigate',{url:adresDuzy})
   await ekran('Wybierz perspektywę')
   await klik('Studio • trzy role')
