@@ -405,7 +405,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
   function kontekst(id){
     const s=sesje.get(id)
     const {o}=dostep(s)
-    return {rewizja:s.rewizja,rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
+    return {wygasa:s.do,rewizja:s.rewizja,rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
       marka:structuredClone(o?.marka),role:znajdz(poKoncie,s.konto).role.map(({org,rola})=>({
         org,rola,nazwa:org==='platforma'?'Platforma':znajdz(poOrganizacji,org).nazwa
       }))}

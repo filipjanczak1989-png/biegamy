@@ -9,6 +9,32 @@ const pliki=new Map([['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','i
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
   const p=platforma(dane,Date.now,archiwum,bazaSerii)
+  // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
+  const czuwanie=new Map()
+  function obserwuj(id,wersja,res){
+    const k=p.kontekst(id)
+    if(k.rewizja!==wersja)return res.end('true')
+    czuwanie.get(id)?.(true)
+    function zakoncz(zmiana){
+      if(czuwanie.get(id)!==sprawdz)return
+      czuwanie.delete(id)
+      clearTimeout(timer)
+      if(!res.destroyed)res.end(JSON.stringify(zmiana))
+    }
+    function sprawdz(zastap=false){
+      if(zastap)return zakoncz(false)
+      try{
+        if(p.kontekst(id).rewizja!==wersja)return zakoncz(true)
+      }catch{return zakoncz(true)}
+    }
+    czuwanie.set(id,sprawdz)
+    const timer=setTimeout(()=>{
+      sprawdz()
+      zakoncz(false)
+    },Math.max(1,Math.min(25000,k.wygasa-Date.now())))
+    res.once('close',()=>zakoncz(false))
+    res.flushHeaders()
+  }
   const lokalny=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
@@ -48,6 +74,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
         if(tekst.length>4096) return res.writeHead(413).end()
       }
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
+      if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
       if(['wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
@@ -81,6 +108,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
       }else wynik=p.wykonaj(sesja,typ,q)
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
+    finally{for(const sprawdz of czuwanie.values())sprawdz()}
   })
   lokalny.once('close',uslugi.zamknij)
   return lokalny

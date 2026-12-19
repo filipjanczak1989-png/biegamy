@@ -45,3 +45,5 @@ Runda III • wspólny cel tygodnia, okna z WYZWANIA i zasady akcji w Mieście D
 Runda III • dwie karty Chrome sprawdzone. Osobna próba ponowienia starego żądania na dwóch sesjach HTTP. Zwiększenie pokrycia mutacyjnego do 32 + 10.
 
 Panel sprawdza jeszcze raz sesję, generację widoku i rewizję po pobraniu skrzynki lub danych trenerskich. Dotyczy wyłącznie prezentacji. Serwer nadal niezależnie kontroluje dostęp. Po ostatnim sprawdzeniu pozostaje odstęp do następnego odpytywania.
+
+IV • Kanał oczekującego POST z kontrolą wersji i wygasania. 4/4 kanał i karty, Chrome 25 ujęć oraz dwie karty. Pojedyncza lokalna próba 16,7 ms od żądania cofnięcia do odbioru sygnału przez oba klienty HTTP. Nie mierzy odmalowania widoku. Pozostaje zapasowa kontrola co 2 s. Cofnięcie nie usuwa już poznanej informacji. Build Android zgłosił brak JDK 17 i SDK 35 z Build Tools 35.0.0, kod 2.

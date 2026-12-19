@@ -135,6 +135,8 @@ async function api(typ,q){
   return dane
 }
 function wyczysc(){
+  nasluch?.abort()
+  nasluch=null
   zamknijModul()
   generacja++
   root.replaceChildren()
@@ -423,6 +425,8 @@ async function pokaz(){
   wyczysc()
   const k=await api('kontekst')
   rewizja=k.rewizja
+  nasluch=new AbortController()
+  void obserwuj(nasluch.signal)
   if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
   const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
   rola.onchange=()=>wykonaj(async()=>{
@@ -446,6 +450,37 @@ async function pokaz(){
     await importy()
   }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
   else await studio(k)
+}
+let nasluch
+async function obserwuj(sygnal){
+  while(!sygnal.aborted){
+    try{
+      const odpowiedz=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},
+        signal:AbortSignal.any([sygnal,AbortSignal.timeout(30000)]),
+        body:JSON.stringify({typ:'obserwuj',sesja,rewizja})})
+      if(odpowiedz.ok&&await odpowiedz.json()===false)continue
+    }catch{
+      if(sygnal.aborted)return
+    }
+    if(sygnal.aborted)return
+    // Natychmiast zasłoń również widok, którego pobieranie jeszcze trwa.
+    document.body.classList.add('ukryte')
+    const odswiez=()=>{
+      if(sygnal.aborted){
+        if(!document.hidden)document.body.classList.remove('ukryte')
+        return
+      }
+      if(blokada){setTimeout(odswiez,50);return}
+      wyczysc()
+      if(!document.hidden)document.body.classList.remove('ukryte')
+      wykonaj(async()=>{
+        await pokaz()
+        return 'Zmieniono dostęp. Lista została odświeżona.'
+      })
+    }
+    odswiez()
+    return
+  }
 }
 // Jedno zapytanie naraz. Nie przywracamy odpowiedzi starego kontekstu.
 let trwaKontrola=false
