@@ -79,3 +79,5 @@ Po 55670e05 test odmowy członkostwa przy trzech uruchomieniach i izolacja drugi
 Maraton II, po dodaniu jednorazowego wejścia 48/48 testów. Dwa równoczesne żądania z tym samym kodem dały 200 i 401. Kontrola upływu czasu, ponownego użycia, niewłaściwego konta i wylogowania.
 
 Maraton II. 51/51 testów One. Chromium wykonało 20 ujęć oraz oryginalne wejście. Przeszło przejście przez dzień, zapis posiłku, wiadomość, 144 definicje odznak, zasady akcji, ręczną mobilność, publikację w grupie oraz wcześniejsze moduły. Test obecności obrazków w Chromium jest próbką. Kontrola widoków nie jest odbiorem całego produktu.
+
+Pełny przebieg d6124732 na Windows. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs". Łącznie 4972, przeszło 4971, błędów 0, pominięto 1 (migracja poza commitem), czas 408,25 s. Próby akcji doszły później.

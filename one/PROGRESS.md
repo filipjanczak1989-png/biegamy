@@ -21,3 +21,5 @@ Pełna regresja 9d42745d i oryginalny ekran wejściowy zablokowany sieciowo prze
 Maraton II od f9f5c7ea. Trwały tryb lokalny wymaga teraz jednorazowego kodu z terminala. Wprowadzono go przed rozszerzaniem prywatnych widoków. Instrukcja w INTEGRATION_MAP.md.
 
 Oryginalne jedzenie-paliwo, katalog odznak, definicje odznak akcji i stan braku licznika Miasta są czytane ze źródeł. Dziennik kcal, gotowe zdania i grupowa tablica potwierdzeń działają na izolowanej SQLite. Nie są pełnymi usługami społeczności ani żywienia. Nie dopisano odznak, sponsorów lub historii produkcyjnej.
+
+Maraton II. Kontrola typów w migracjach i odznak w oryginalnym module, testy korekt i zamknięcia w akcje.test.mjs. Ograniczenia w AKCJE.md.
