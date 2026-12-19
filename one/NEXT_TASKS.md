@@ -28,3 +28,5 @@ Wiązanie wątku z parą wykonane po bb241746. Pozostaje dostarczenie powiadomie
 Po rundzie III • powtórzyć build po udostępnieniu JDK i zatwierdzonego SDK. Sprawdzić ścieżkę w dwóch prawdziwych kartach z opóźnieniem odpowiedzi i odnowieniem sesji. Zbadać wszystkie dostępne źródła przyznań katalogowych poza logami bez pobierania prywatnej historii. Weryfikować funkcje SQL w izolacji. Biegusia nie włączać.
 
 Próba dwóch kart przy cofnięciu zgody wykonana w Chrome. Pozostaje kontrolowany test opóźnionej odpowiedzi HTTP już po jej wysłaniu przez serwer.
+
+Próba opóźnionego odczytu w karty.test.mjs wykonana. Kolejna kontrola powinna objąć opóźnioną samą odpowiedź sprawdzającą oraz przerwane połączenie w WebView.

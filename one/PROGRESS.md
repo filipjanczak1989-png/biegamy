@@ -43,3 +43,5 @@ Administrator organizacji dostaje tylko konfigurację i stanowiska. Serwer wyklu
 Runda III • wspólny cel tygodnia, okna z WYZWANIA i zasady akcji w Mieście Dobra. Kamienie z migracji 20261210 sprawdzone jako osobna funkcja kontrolna. Brak odczytu historycznego. Projekt Biegusia tylko w dokumencie. Przekazanie w HANDOFF.md.
 
 Runda III • dwie karty Chrome sprawdzone. Osobna próba ponowienia starego żądania na dwóch sesjach HTTP. Zwiększenie pokrycia mutacyjnego do 32 + 10.
+
+Panel sprawdza jeszcze raz sesję, generację widoku i rewizję po pobraniu skrzynki lub danych trenerskich. Dotyczy wyłącznie prezentacji. Serwer nadal niezależnie kontroluje dostęp. Po ostatnim sprawdzeniu pozostaje odstęp do następnego odpytywania.

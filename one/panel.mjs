@@ -121,9 +121,18 @@ function lista(p,nazwa,opcje,v){
   return s
 }
 async function api(typ,q){
+  const start={sesja,rewizja,generacja}
   const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok)throw Error(String(r.status))
-  return r.json()
+  const dane=await r.json()
+  // Podczas pobierania danych inna karta mogła wycofać zgodę.
+  if(['skrzynka','powiadomienia','pulpit','raportSerii','plan'].includes(typ)){
+    const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
+    if(!aktualny())throw Error('409')
+    const k=await api('kontekst')
+    if(!aktualny()||k.rewizja!==start.rewizja)throw Error('409')
+  }
+  return dane
 }
 function wyczysc(){
   zamknijModul()

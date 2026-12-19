@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
@@ -68,4 +70,36 @@ test('niezależne karty po odwołaniu i odnowieniu zgody nie wykonują wcześnie
   const historia=await nowa('skrzynka',c,cel,1)
   assert.equal(historia.wiadomosci.length,1)
   assert.equal(historia.wiadomosci[0].tekst,lista.wiadomosci[0].tekst)
+})
+
+// Odpowiedź HTTP już istnieje, lecz jej treść jeszcze nie dotarła do renderera.
+test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-opoznienie-'))
+  const serwis=await uruchom(dir)
+  t.after(async()=>{await serwis.stop();rmSync(dir,{recursive:true})})
+  const {api}=serwis
+  const a=await api('demo',null,{konto:'b2'})
+  const trener=await api('demo',null,{konto:'demo'})
+  await api('wiadomosc',a,{klucz:'a'.repeat(32),wybor:1})
+  const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
+  const funkcja=kod.slice(kod.indexOf('async function api('),kod.indexOf('function wyczysc()'))
+  let opoznij=false
+  const panel=runInNewContext(funkcja+'\napi',{
+    AbortSignal,sesja:trener,rewizja:0,generacja:1,
+    async fetch(url,opcje){
+      assert.equal(url,'/v1')
+      const {typ,q,sesja,rewizja}=JSON.parse(opcje.body)
+      const wynik=await api(typ,sesja,q,rewizja)
+      return {ok:true,async json(){
+        if(typ==='skrzynka'&&opoznij){
+          assert.equal(wynik.wiadomosci.length,1)
+          await api('zgoda',a,{tak:false})
+        }
+        return wynik
+      }}
+    }
+  })
+  assert.equal((await panel('skrzynka',{cel:'b2'})).wiadomosci.length,1)
+  opoznij=true
+  await assert.rejects(panel('skrzynka',{cel:'b2'}),{message:'409'})
 })
