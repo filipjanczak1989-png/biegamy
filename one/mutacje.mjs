@@ -40,7 +40,28 @@ try{
     assert.ok(w.status===1&&w.stdout.includes('ERR_ASSERTION'),z)
     console.log('Wykryto',z)
   }
-  console.log('Wykryto wszystkie',mutacje.length)
+  const dziennik=czytaj('dziennik.mjs')
+  writeFileSync(join(katalog,'korekty.test.mjs'),czytaj('korekty.test.mjs'))
+  function korekta(s){
+    writeFileSync(join(katalog,'dziennik.mjs'),s)
+    return spawnSync(process.execPath,['--test','--test-reporter=tap','korekty.test.mjs'],{cwd:katalog,encoding:'utf8',timeout:20000})
+  }
+  assert.equal(korekta(dziennik).status,0)
+  const bledy=[
+    ['stan.wersja===wersja','true'],
+    ['stan.aktywny&&metry','metry'],
+    ['stan?.aktywny===false','false'],
+    ['metry:stan.metry','metry:w.metry'],
+    ['utc>=Date.UTC(1899,11,30)','true'],
+    ['...p,stan:{...wersje(p.dostawca,p.id).at(-1)}','...p,stan:wersje(p.dostawca,p.id).at(-1)']
+  ]
+  for(const [z,na] of bledy){
+    assert.equal(dziennik.split(z).length,2,z)
+    const w=korekta(dziennik.replace(z,na))
+    assert.ok(w.status===1&&w.stdout.includes('ERR_ASSERTION'),z)
+    console.log('Wykryto',z)
+  }
+  console.log('Wykryto wszystkie',mutacje.length+bledy.length)
 }finally{
   rmSync(katalog,{recursive:true})
 }

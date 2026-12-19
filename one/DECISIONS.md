@@ -7,3 +7,7 @@
 - Proces sprzedaży wymaga osobnego przeglądu umów, finansów i prywatności. Nie wdrażamy funkcji objętych tymi decyzjami.
 
 Przyjmujemy czas źródłowy zamiast strefy urządzenia oglądającego raport. Podejrzenie duplikatu trafia do kolejki. Ponowna autoryzacja karty nie przesyła danych innych trenerów. Rewizja jest prywatna dla sesji trenera. Symulacja World pozostaje na osobnej gałęzi od 550a5f73.
+
+## DATA-004
+
+Próba korekty zachowuje oryginalną próbkę, bo importer potrzebuje jej do rozpoznania ponowienia. Źródło i czas są stałe. Raport korzysta z ostatniej rewizji, porównanie udostępnia oryginał i bieżący stan. Także wycofany trening zatrzymuje nakładający się drugi import do sprawdzenia. Przywrócenie aktywuje ostatnią wersję. Jest to mechanizm odwołania wyniku w próbce, nie procedura usuwania danych osobowych. Funkcje dostępne tylko w izolowanym module dla hosta, bez nowej trasy HTTP. Nie korzystać z nich z pominięciem autoryzacji serwera.

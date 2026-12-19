@@ -40,3 +40,7 @@ Polecenie `node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs"` 
 ## Decyzje po restarcie
 
 28/28 w one/*.test.mjs. Utrata procesu przed COMMIT, obca baza, niespójny dziennik, równoległe uchwyty, trzy starty HTTP i izolacja kont. Chromium przez one/proba.mjs przeszło cofnięcie i ponowną decyzję w pamięci. SQLite sprawdzono przez HTTP, bez przeglądarki. Pierwszy przebieg mutacji zatrzymał się na dodatkowym polu. Po dodaniu regresji i rozdzieleniu dwóch podobnych warunków wykryto 19/19 przez node one/mutacje.mjs. Pełny wynik wyżej dotyczy wcześniejszego commitu.
+
+## Historia po zmianie dystansu
+
+31/31 testów One, 25/25 mutacji. Test własnościowy to 500 deterministycznych operacji na 32 wpisach i kontrola sum po każdej zmianie. Przykład referencyjny po korekcie to 6250 m w 1500 sekund ruchu, 4 min/km i 15 km/h. Sprawdzone również stary numer rewizji, wycofanie przed ponowieniem, rozdział organizacji, brak wejścia gry i błąd daty przed naszą erą. Chromium ponownie przeszło one/proba.mjs. Kontrola widoków importu, operatora i szkicu. Sam edytor korekt nie jest podłączony. Bramka 306ec7bd ostrzegła o tabeli SQL. Dotyczy lokalnej SQLite bez migracji i połączenia z Supabase.

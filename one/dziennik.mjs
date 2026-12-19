@@ -1,6 +1,7 @@
 // Osobna próba importu. Adapter i zakres są ustalane przez hosta.
 // Nie przyjmuje deklaracji źródła, odznak ani celu zbiórki w rekordzie.
 const sprawdz=ok=>{if(!ok)throw new RangeError('Nieprawidłowa próbka importu.')}
+const poprawnyDystans=m=>Number.isSafeInteger(m)&&m>=0&&m<=10000000
 const ident=x=>typeof x==='string' && /^[a-z0-9_-]{1,48}$/.test(x)
 const dozwolone=['gps','sprzet','recznie','gra','symulacja']
 function nakladaja(p,w){
@@ -16,8 +17,8 @@ export function dziennik(){
   function otworz(org,konto){
     sprawdz(ident(org)&&ident(konto))
     const klucz=JSON.stringify([org,konto])
-    if(!zakresy.has(klucz)) zakresy.set(klucz,{decyzje:new Map(),sport:new Map(),wirtualne:new Map(),konflikty:new Map()})
-    const {decyzje,sport,wirtualne,konflikty}=zakresy.get(klucz)
+    if(!zakresy.has(klucz)) zakresy.set(klucz,{decyzje:new Map(),sport:new Map(),wirtualne:new Map(),konflikty:new Map(),zmiany:new Map()})
+    const {decyzje,sport,wirtualne,konflikty,zmiany}=zakresy.get(klucz)
     function port(zrodlo,dostawca){
       sprawdz(dozwolone.includes(zrodlo)&&ident(dostawca))
       const gra=['gra','symulacja'].includes(zrodlo)
@@ -28,8 +29,8 @@ export function dziennik(){
         sprawdz(Object.keys(w).length===pola.length&&pola.every(k=>Object.hasOwn(w,k)))
         const {id,utc,strefa,metry,czas,ruch}=w
         sprawdz(ident(id)&&typeof strefa==='string'&&strefa.length>0&&strefa.length<=70)
-        sprawdz(Number.isSafeInteger(utc)&&Math.abs(utc)<=8640000000000000)
-        sprawdz(Number.isSafeInteger(metry)&&metry>=0&&metry<=10000000)
+        sprawdz(Number.isSafeInteger(utc)&&utc>=Date.UTC(1899,11,30)&&utc<Date.UTC(2100,0,2))
+        sprawdz(poprawnyDystans(metry))
         sprawdz(Number.isSafeInteger(czas)&&czas>0&&czas<=366*86400)
         sprawdz(ruch===null||Number.isSafeInteger(ruch)&&ruch>=0&&ruch<=czas)
         const dzien=dataLokalna(utc,strefa)
@@ -51,10 +52,47 @@ export function dziennik(){
         return gra?'wirtualne':'zapisano'
       }
     }
+    // Oryginał nadal służy do wykrywania powtórzeń i nakładania czasu.
+    // Ukrycie jest odwracalne. Nie usuwa źródła ani nie zmienia daty.
+    function wersje(dostawca,id){
+      sprawdz(ident(dostawca)&&ident(id))
+      const k=JSON.stringify([dostawca,id])
+      sprawdz(sport.has(k))
+      return zmiany.get(k)??[{wersja:1,typ:'import',metry:sport.get(k).metry,aktywny:true}]
+    }
+    function historia(dostawca,id){
+      return structuredClone(wersje(dostawca,id))
+    }
+    function zmien(dostawca,id,wersja,typ,metry){
+      const lista=wersje(dostawca,id)
+      const stan=lista.at(-1)
+      sprawdz(stan.wersja===wersja)
+      const nastepna={...stan,typ,wersja:wersja+1}
+      if(typ==='dystans'){
+        sprawdz(stan.aktywny&&metry!==stan.metry&&poprawnyDystans(metry))
+        nastepna.metry=metry
+      }else{
+        sprawdz(metry===undefined&&typ===(stan.aktywny?'wycofaj':'przywroc'))
+        nastepna.aktywny=!stan.aktywny
+      }
+      lista.push(nastepna)
+      zmiany.set(JSON.stringify([dostawca,id]),lista)
+      return {...nastepna}
+    }
+    function widoczne(okres){
+      const wpisy=[]
+      for(const [k,w] of sport){
+        if(!w.dzien.startsWith(okres))continue
+        const stan=zmiany.get(k)?.at(-1)
+        if(stan?.aktywny===false)continue
+        wpisy.push(stan?{...w,metry:stan.metry}:w)
+      }
+      return wpisy
+    }
     function raport(okres){
       sprawdz(typeof okres==='string'&&/^(?:19|20)\d\d(?:-(?:0[1-9]|1[012])(?:-\d\d)?)?$/.test(okres))
       if(okres.length===10)sprawdz(new Date(okres+'T00:00:00Z').toISOString().slice(0,10)===okres)
-      const wpisy=[...sport.values()].filter(w=>w.dzien.startsWith(okres))
+      const wpisy=widoczne(okres)
       const suma=k=>wpisy.reduce((a,b)=>a+b[k],0)
       const metry=suma('metry'),czas=suma('czas')
       const ruch=wpisy.length&&wpisy.every(w=>w.ruch!==null)?suma('ruch'):null
@@ -67,7 +105,9 @@ export function dziennik(){
     function porownaj(){
       return [...konflikty.values()].map(w=>({
         wpis:structuredClone(w),
-        podobne:[...sport.values()].filter(p=>nakladaja(p,w)).map(p=>structuredClone(p))
+        podobne:[...sport.values()].filter(p=>nakladaja(p,w)).map(p=>({
+          ...p,stan:{...wersje(p.dostawca,p.id).at(-1)}
+        }))
       }))
     }
     function rozstrzygnij(dostawca,id,wynik){
@@ -79,7 +119,7 @@ export function dziennik(){
       konflikty.delete(k)
       return wynik
     }
-    return {port,raport,porownaj,rozstrzygnij}
+    return {port,raport,porownaj,rozstrzygnij,historia,zmien}
   }
   return {otworz}
 }

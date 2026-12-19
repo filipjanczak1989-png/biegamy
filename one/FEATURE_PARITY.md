@@ -18,3 +18,5 @@ Wynik „część” odnosi się do wskazanego wycinka lokalnego. Brak równowa�
 Dodatkowe kontrole One obejmują rejestrację, dzień, plan, posiłek, zapis, synchronizację, odznakę, cel, wyzwanie, akcję, publikację, kontakt z trenerem, Czesława, lustro, GPS, arenę, oba tryby wirtualne, odzyskiwanie, aktualizację i wycofanie. Fizyczne testy, instalacja aktualizacji, integracje i pełne ścieżki są otwarte. Inwentaryzacja utrzymuje odwołania do dawnych testów w INDEKS.md.
 
 Druga iteracja. Ścieżka B ma próbę cofnięcia zgody z aktywnym widokiem. Ścieżki F i G mają dodatkowe testy samego dziennika. Brak pełnego E2E i trwałości po restarcie.
+
+Uzupełnienie J. Restart i odwołanie decyzji w próbnym imporcie przeszły przez lokalne HTTP i SQLite. Korekty dystansu są osobno w pamięci. Przerwanie sesji treningowej i pełna synchronizacja wciąż wymagają próby.
