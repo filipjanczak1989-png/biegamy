@@ -4,7 +4,7 @@ const wymagaj=(ok,kod=409)=>{
   if(!ok)throw Object.assign(Error('Sprawdź wersję serii.'),{kod})
 }
 const uwagi=['Seria ukończona. Jak oceniasz jej trudność?','Dziękuję za zapis. Omówmy zakres ruchu.','Zanotuj proszę odczucia po tej serii.']
-export function historiaSerii(db,wpis){
+export function historiaSerii(db,wpis,medal){
   const lista=db.prepare("SELECT nr,data,klucz,wartosc,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' ORDER BY nr DESC")
   const komentarz=db.prepare("SELECT wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=? AND rodzaj='uwaga'")
   return async function sesje(p,s,typ,q,teraz=Date.now()){
@@ -62,14 +62,7 @@ export function historiaSerii(db,wpis){
     const odznaki=await ocena(logi,teraz)
     const po=stan()
     wymagaj(po.wersja===plan.wersja&&po.tydzien===plan.tydzien&&logi.length===historia().length)
-    const nowe=[]
-    db.exec('BEGIN IMMEDIATE')
-    try{
-      for(const id of odznaki){
-        if(wpis.run(...zakres,'medalProby',data,k.rola,'medal-'+id,plan.wersja).changes)nowe.push(id)
-      }
-      db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
-    return {nowe}
+    const wersjaWynikow=historia()[0].nr
+    return {nowe:medal.zapisz(zakres,'mobilność',wersjaWynikow,data,odznaki)}
   }
 }

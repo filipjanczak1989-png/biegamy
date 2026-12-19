@@ -53,3 +53,5 @@ IV • Wspólny przepływ mobilności. Po ukończeniu 16/16 zawodnik zapisuje se
 IV. Studio. 15/15 testów platformy. Wizyta po check-in ma jeden start i koniec, raport obejmuje czas na serwerze. Grafik znika po restarcie, ekran uprzedza o tym ograniczeniu.
 
 Po audycie. b953f7e1 w płytkiej kopii bez cache zwrócił 503 dla Next, trasy i Three. Samo npm ci naprawiło tylko bibliotekę. Po przygotowaniu Next trzy odpowiedzi 200. Własne ścieżki, przypięty Git i Node, instrukcja w INSTALACJA.md. Osobno Next 1/1 i World 8/8. Odbiór Chrome w czystym klonie pozostaje wymagany.
+
+Audyt MEDIUM. los-medalu.test.mjs 4/4. Spis 144 pozycji, 16 kategorii, korekta 5000 na 4999 m i powrót, usunięcie, restart, konflikt, podwójne żądanie, cofnięcie zgody oraz powrót członka. Polityka statusów jest kontraktem. Brak automatycznej obsługi wszystkich zdarzeń oryginalnej aplikacji.

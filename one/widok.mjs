@@ -47,10 +47,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
     return
   }
   if(typ==='Odznaki'){
-    const {historia}=await api('medale')
+    const {historia,zmiany,nieustalone}=await api('medale')
     const zdobyte=new Map(historia.map(w=>[w.id,w.dzien]))
     el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
     el(root,'p','Odznaki próbne · '+historia.length,'uwaga')
+    if(nieustalone)el(root,'p','Import czeka na decyzję. Historia pokazuje poprzednią ocenę.')
     const kategorie=[...new Set(odznaki.map(o=>o.cat))]
     const filtr=lista(root,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
     const spis=el(root,'div','','galeria')
@@ -67,7 +68,15 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
         const opis=el(d,'div')
         el(opis,'b',o.name)
         el(opis,'p',o.desc)
-        if(zdobyte.has(o.id))el(opis,'small','Próba · '+zdobyte.get(o.id))
+        if(zdobyte.has(o.id)){
+          const szczegoly=el(opis,'details')
+          el(szczegoly,'summary','Próba · '+zdobyte.get(o.id)+' · historia')
+          const wpisy=zmiany.filter(z=>z.id===o.id)
+          if(!wpisy.length)el(szczegoly,'small','Starszy zapis bez metadanych.')
+          for(const z of wpisy){
+            el(szczegoly,'p',[z.data,z.zrodlo,z.status,'reguła '+z.regula.slice(0,8),z.powod].filter(Boolean).join(' · '))
+          }
+        }
         else if(o.bez_reguly||o.z_bazy)el(opis,'small',o.bez_reguly?'Brak aktywnej reguły':'Tylko zatwierdzone źródło')
         const poziom=window.bmOdznakaPoziom(o.id)
         if(poziom)el(opis,'small',poziom.nazwa+' · '+poziom.poziom+'/'+poziom.z)

@@ -1,3 +1,4 @@
+import {dziennikMedali} from './los-medalu.mjs'
 import {historiaSerii} from './historia-serii.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import '../js/jedzenie-paliwo.mjs'
@@ -38,13 +39,15 @@ export function klub(plik=':memory:'){
     const publikacje=db.prepare("SELECT konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
     const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
+    const medal=dziennikMedali(db,wpis)
     async function medale(p,s,q){
       const k=p.kontekst(s)
       wymagaj(k.rola==='zawodnik',403)
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype)
       const stan=p.wykonaj(s,'porownaj')
+      const zakres=[k.org,k.konto]
       const odczyt=()=>historia.all(k.org,k.konto).map(w=>({id:w.klucz.slice(6),dzien:w.data}))
-      if(!Object.keys(q).length)return {historia:odczyt(),nowe:[]}
+      if(!Object.keys(q).length)return {historia:odczyt(),nowe:[],zmiany:medal.zmiany(zakres),nieustalone:!!stan.para}
       wymagaj(Object.keys(q).length===1&&Number.isSafeInteger(q.wersja))
       wymagaj(stan.wersja===q.wersja&&!stan.para&&stan.raport.liczba>0,409)
       const {ocena}=await import('./odznaki.mjs')
@@ -52,16 +55,8 @@ export function klub(plik=':memory:'){
       const logi=stan.wpisy.map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
       const kandydaci=await ocena(logi,Date.parse('2026-01-01T12:00Z'))
       wymagaj(p.wykonaj(s,'porownaj').wersja===q.wersja,409)
-      const nowe=[]
-      db.exec('BEGIN IMMEDIATE')
-      try{
-        for(const id of kandydaci){
-          const r=wpis.run(k.org,k.konto,'medalProby','2026-01-01',k.rola,'medal-'+id,q.wersja)
-          if(r.changes)nowe.push(id)
-        }
-        db.exec('COMMIT')
-      }catch(e){db.exec('ROLLBACK');throw e}
-      return {nowe,historia:odczyt()}
+      const nowe=medal.zapisz(zakres,'import',q.wersja,'2026-01-01',kandydaci)
+      return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
     }
     function wykonaj(p,s,typ,q){
       const k=p.kontekst(s)
@@ -166,6 +161,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wykonaj,medale,sesje:historiaSerii(db,wpis),zamknij:()=>db.close()}
+    return {wykonaj,medale,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }
