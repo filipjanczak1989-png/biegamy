@@ -148,3 +148,38 @@ test('zapis wersji 1 bez zgód wymaga decyzji po odtworzeniu',t=>{
     assert.equal(p.wykonaj(a,'seria').serie[1],1)
   }finally{db.zamknij()}
 })
+
+test('odwołanie tylko w jednej organizacji i przywrócenie bez zgody po restarcie',t=>{
+  const otwarte=[]
+  t.after(()=>otwarte.forEach(db=>db.zamknij()))
+  const plik=baza(t)
+  function start(){
+    const db=seriaSQLite(plik)
+    otwarte.push(db)
+    return platforma(dane,zegar,null,db)
+  }
+  let p=start()
+  const b=p.otworz('b2','bm','zawodnik')
+  const inne=p.otworz('demo','bm','trener')
+  p.wykonaj(p.otworz('fit','fit','wlasciciel'),'odwolaj',{konto:'demo'})
+  assert.equal(p.wykonaj(inne,'plan').osoby.length,2)
+  p.wykonaj(p.otworz('demo','bm','wlasciciel'),'odwolaj',{konto:'b2'})
+  assert.throws(()=>p.wykonaj(b,'wlasne'),{kod:401})
+  p=start()
+  assert.equal(p.dostepne().some(k=>k.id==='b2'),false)
+  assert.throws(()=>p.otworz('b2','bm','zawodnik'),{kod:403})
+  assert.throws(()=>p.otworz('demo','fit','klub'),{kod:403})
+  const w=p.otworz('demo','bm','wlasciciel')
+  const trener=p.otworz('demo','bm','trener')
+  const obcy=p.otworz('fit','fit','wlasciciel')
+  assert.deepEqual(p.wykonaj(w,'studio').wstrzymane,['b2'])
+  assert.throws(()=>p.wykonaj(obcy,'przywrocDemo',{konto:'b2'}),{kod:403})
+  assert.throws(()=>p.wykonaj(trener,'przywrocDemo',{konto:'b2'}),{kod:403})
+  assert.throws(()=>p.wykonaj(w,'przywrocDemo',{konto:'b2',rola:'trener'}),{kod:400})
+  p.wykonaj(w,'przywrocDemo',{konto:'b2'})
+  assert.throws(()=>p.wykonaj(w,'przywrocDemo',{konto:'b2'}),{kod:403})
+  p=start()
+  assert.equal(p.wykonaj(p.otworz('b2','bm','zawodnik'),'wlasne').zgoda,false)
+  assert.throws(()=>p.otworz('b2','bm','trener'),{kod:403})
+  assert.throws(()=>p.otworz('demo','fit','klub'),{kod:403})
+})

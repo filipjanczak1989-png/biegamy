@@ -15,3 +15,5 @@ ddbb92c9 połączył ścieżki z profilem. Kolejna iteracja obejmuje stronicowan
 Po 6841d629 lokalny format serii v2 zachowuje testową zgodę oraz zatwierdzony plan. Testy rozdzielają restart HTTP i odtwarzanie w przeglądarce. Nie wykonywano operacji na produkcji.
 
 Pełna regresja 9d42745d i oryginalny ekran wejściowy zablokowany sieciowo przeszły w zakresach zapisanych w TEST_RESULTS.md. Wznowienie przez INTEGRATION_MAP.md, NEXT_TASKS.md i rejestr 179 zobowiązań.
+
+55670e05 utrwala próbę oryginalnego wejścia. Po tym punkcie rozszerzono trwały zapis odmów członkostwa w organizacjach syntetycznych. Kontrola roli przy każdym żądaniu pozostaje po stronie procesu. Bez połączeń z rzeczywistymi kontami.

@@ -9,7 +9,7 @@ const wymagaj=(ok,kod=403)=>{
 const zdolnosci={
   zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
   trener:['pulpit','raportSerii','plan','szkic','zatwierdz','odrzuc'],
-  wlasciciel:['studio','branding','odwolaj','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
+  wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc'],
   administrator:['studio','branding','paruj','uniewaznij'],
   klub:['wydarzenia'],
@@ -35,8 +35,24 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       if(zakres)profile.push({zakres,a})
     }
   }
+  // Odmowy są ograniczone do zakresu organizacji. Przywrócenie korzysta
+  // tylko z ról zdefiniowanych w konfiguracji syntetycznej.
+  const wzorce=structuredClone(konta)
+  const odwolane=new Map()
   if(bazaSerii){
-    const zapis=bazaSerii.migawka
+    const migawka=bazaSerii.migawka
+    const poprzedniFormat=migawka===null||Array.isArray(migawka)
+    if(!poprzedniFormat){
+      wymagaj(migawka.format===2&&Array.isArray(migawka.odmowy)&&Array.isArray(migawka.profile)&&migawka.profile.length===profile.length,503)
+      for(const {org,konto} of migawka.odmowy){
+        const k=konta.find(x=>x.id===konto)
+        wymagaj(k&&organizacje.some(o=>o.id===org)&&k.role.some(r=>r.org===org)&&
+          !k.role.some(r=>r.org===org&&r.rola==='wlasciciel'),503)
+        odwolane.set(JSON.stringify([org,konto]),{org,konto})
+        k.role=k.role.filter(r=>r.org!==org)
+      }
+    }
+    const zapis=poprzedniFormat?migawka:migawka.profile
     if(zapis!==null){
       wymagaj(Array.isArray(zapis)&&(zapis.length===0||zapis.length===profile.length),503)
       for(const {a,zakres} of profile){
@@ -56,12 +72,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     }
   }
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
-  function utrwal(zmiany){
+  function utrwal(zmiany,odmowy=odwolane){
     if(!bazaSerii)return
-    bazaSerii.utrwal(profile.map(({zakres,a})=>{
+    bazaSerii.utrwal({format:2,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>{
       const w={...a,...zmiany.get(a)}
       return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,zlecenia:w.zlecenia??Array(7).fill(0)}
-    }))
+    })})
   }
   function indeks(lista){
     const mapa=new Map(lista.map(x=>[x.id,x]))
@@ -295,13 +311,35 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     if(typ==='studio') return structuredClone({zajecia,klienci:klient,sprzet,
       miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
       personalizacja:p.moduly.includes('marka'),marka:o.marka,wersja:o.wersja,
+      trwale:!!bazaSerii,
+      wstrzymane:s.rola==='wlasciciel'?[...odwolane.values()].filter(x=>x.org===o.id).map(x=>x.konto):[],
       czlonkowie:s.rola==='wlasciciel'?konta.filter(k=>k.id!==s.konto&&k.role.some(r=>r.org===o.id)).map(k=>k.id):[]})
+    if(typ==='przywrocDemo'){
+      wymagaj(Object.keys(q).length===1&&typeof q.konto==='string',400)
+      const klucz=JSON.stringify([o.id,q.konto])
+      wymagaj(odwolane.has(klucz))
+      const k=znajdz(poKoncie,q.konto)
+      const role=znajdz(wzorce,k.id).role.filter(r=>r.org===o.id)
+      wymagaj(role.length&&!k.role.some(r=>r.org===o.id))
+      const kopia=new Map(odwolane)
+      kopia.delete(klucz)
+      utrwal(new Map(),kopia)
+      odwolane.delete(klucz)
+      k.role.push(...structuredClone(role))
+      audyt()
+      return true
+    }
     if(typ==='odwolaj'){
       wymagaj(q.konto!==s.konto)
       const k=znajdz(poKoncie,q.konto)
       wymagaj(k.role.some(r=>r.org===o.id))
+      wymagaj(!k.role.some(r=>r.org===o.id&&r.rola==='wlasciciel'))
+      const klucz=JSON.stringify([o.id,k.id])
+      const odmowa={org:o.id,konto:k.id}
+      const kopia=new Map(odwolane).set(klucz,odmowa)
       utrwal(new Map(o.osoby.filter(a=>a.id===k.id||a.trener===k.id)
-        .map(a=>[a,{zgoda:false,wersja:a.wersja+1}])))
+        .map(a=>[a,{zgoda:false,wersja:a.wersja+1}])),kopia)
+      odwolane.set(klucz,odmowa)
       for(const a of o.osoby){
         if(a.id===k.id||a.trener===k.id){
           odswiezTrenera(o.id,a.trener)
@@ -368,5 +406,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         org,rola,nazwa:org==='platforma'?'Platforma':znajdz(poOrganizacji,org).nazwa
       }))}
   }
-  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst}
+  function dostepne(){
+    bazaSerii?.aktualna()
+    return konta.filter(k=>k.role.length).map(k=>({id:k.id,org:k.role[0].org,rola:k.role[0].rola}))
+  }
+  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne}
 }

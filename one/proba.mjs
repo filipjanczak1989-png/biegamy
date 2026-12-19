@@ -44,6 +44,13 @@ proc.stdio[4].on('data',fragment=>{
     const m=JSON.parse(bufor.slice(0,i))
     bufor=bufor.slice(i+1)
     if(m.method==='Fetch.requestPaused'&&m.sessionId===sessionId)void izolacja.przechwyc(m.params)
+    if(m.method==='Page.javascriptDialogOpening'){
+      const dozwolone=['Odebrać dostęp w tym studiu do restartu próby?',
+        'Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.']
+      const accept=m.params.type==='confirm'&&dozwolone.includes(m.params.message)&&m.params.url===adres+'/'
+      if(!accept)blad=true
+      void polecenie('Page.handleJavaScriptDialog',{accept})
+    }
     if(m.method==='Runtime.executionContextCreated'&&m.params.context.auxData?.isDefault)ramkaId=m.params.context.id
     if(m.method==='Network.requestWillBeSent')zasoby.push(m.params.request.url)
     if(m.method==='Runtime.exceptionThrown'){
@@ -101,6 +108,7 @@ try{
   sessionId=(await polecenie('Target.attachToTarget',{targetId,flatten:true})).sessionId
   await polecenie('Runtime.enable')
   await polecenie('Network.enable')
+  await polecenie('Page.enable')
   await rozmiar(1366,820)
   await polecenie('Page.navigate',{url:adres})
   await foto('konta','Wybierz perspektywę')
@@ -209,6 +217,13 @@ try{
   await klik('Potwierdź wejście')
   await klik('Symuluj parowanie')
   await foto('studio','Połączono w symulacji')
+  await klik('Odbierz dostęp')
+  await ekran('Dostęp odwołany.')
+  assert.equal((await post('demo',{konto:'b2'})).status,403)
+  await klik('Przywróć członkostwo · Zawodnik 02')
+  await ekran('Przywrócono członkostwo testowe.')
+  const przywrocony=await (await post('demo',{konto:'b2'})).json()
+  assert.equal((await (await post('wlasne',{},przywrocony)).json()).zgoda,false)
   await klik('Zmień konto')
   await klik('Operator platformy')
   await foto('operator','Dziennik operatora')

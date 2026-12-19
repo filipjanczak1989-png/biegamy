@@ -8,7 +8,6 @@ const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne){
   const p=platforma(dane,Date.now,archiwum,bazaSerii)
-  const konta=dane.konta.map(k=>k.id)
   return http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
@@ -34,11 +33,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne){
       }
       const {typ,q={},sesja}=JSON.parse(tekst)
       let wynik
-      if(typ==='konta') wynik=konta
+      if(typ==='konta') wynik=p.dostepne().map(k=>k.id)
       else if(typ==='demo'){
-        const k=dane.konta.find(x=>x.id===q.konto)
+        const k=p.dostepne().find(x=>x.id===q.konto)
         if(!k) return res.writeHead(403).end()
-        const {org,rola}=k.role[0]
+        const {org,rola}=k
         if(sesja) p.zamknij(sesja)
         wynik=p.otworz(k.id,org,rola)
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)

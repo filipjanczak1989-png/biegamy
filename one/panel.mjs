@@ -309,9 +309,13 @@ async function studio(k){
       const v=await api('rozlicz')
       return 'Symulacja bez płatności · '+Object.keys(v.limity).map(x=>x+' '+v.wykorzystanie[x]+'/'+v.limity[x]).join(' · ')
     })
+    for(const konto of s.wstrzymane){
+      przycisk(d,'Przywróć członkostwo · '+nazwy[konto],()=>confirm('Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.')?
+        zmien('przywrocDemo',{konto},'Przywrócono członkostwo testowe.'):null)
+    }
     if(s.czlonkowie.length){
       const kto=lista(d,'Członkostwo',s.czlonkowie.map(x=>[x,nazwy[x]]))
-      przycisk(d,'Odbierz dostęp',()=>confirm('Odwołać członkostwo w tym studiu do restartu demo?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
+      przycisk(d,'Odbierz dostęp',()=>confirm(s.trwale?'Odebrać dostęp w tym studiu również po restarcie?':'Odebrać dostęp w tym studiu do restartu próby?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
     }
   }
 }

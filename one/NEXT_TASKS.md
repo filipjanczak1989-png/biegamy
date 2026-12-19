@@ -18,3 +18,5 @@ Po pulpicie. Sprawdzić test HTTP po pełnym restarcie w środku obu serii, trwa
 Uzupełnienie po 6841d629. Test restartu HTTP i nadawanie numerów przydziałów wykonane. Następne ryzyka to nierozstrzygnięte szkice, odwołane członkostwo po restarcie demo, trwałość historii decyzji i wielodniowego planu, izolowane usługi dla pozostałych modułów.
 
 Kolejna iteracja po 9d42745d. Zamknij ryzyko odtworzenia odebranego członkostwa organizacji w trwałym trybie próbnym. Przygotuj oddzielną mapę usług niezbędnych po logowaniu i adapter testowy bez danych produkcyjnych. Rozdziel kroki próby kalendarza od obliczeń osiągnięć zgodnych z rzeczywistymi regułami. Pełną regresję 9d42745d zapisano w TEST_RESULTS.md.
+
+Odwołanie członkostwa i jawne przywrócenie początkowej roli uwzględniono w nowej migawce. Nadal otwarte są historyczne decyzje, pełna aplikacja z izolowanymi usługami, odtwarzanie wielodniowych planów i synchronizacja bez połączenia. Przed kolejnym etapem sprawdź git status, TEST_RESULTS.md i INTEGRATION_MAP.md.
