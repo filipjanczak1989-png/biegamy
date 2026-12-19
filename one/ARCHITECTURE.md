@@ -1,0 +1,28 @@
+# Architektura danych i kontrakt lokalny
+
+## Model docelowy
+
+Jedna tożsamość istniejącego Auth. Profil publiczny zawiera wyłącznie pola opublikowane za zgodą. Członkostwo łączy konto, organizację, rolę, zakres lokalizacji, okres ważności i wersję odwołania. Nie wyprowadzać identyfikatora organizacji z nazwy, koloru, adresu ani deklaracji klienta. Klucze złożone organizacja + identyfikator dotyczą także odwołań między rekordami. Trener potrzebuje jednocześnie aktualnego przypisania, właściwego celu i zgody. Personel obsługuje karnety w przydzielonych lokalizacjach. Operator ma osobny zakres platformy, wyłącznie agregaty. Wspólna społeczność nie dziedziczy praw do danych klubu.
+
+Katalog pakietów jest konfiguracją, a nie cennikiem. Uprawnienie efektywne jest częścią wspólną autoryzacji operacji, funkcji pakietu, ważności zgód i dozwolonego zakresu. Docelowo sprawdzać to w API i bazie również przy eksporcie, zadaniach tła, pamięci podręcznej i subskrypcjach. W demo nie ma połączenia z bazą. Limity w dane.mjs służą wyłącznie próbom zmiany pakietu.
+
+## POST /v1 w lokalnym demo
+
+JSON z polami typ, q i sesja. Identyfikator sesji istnieje tylko w pamięci klienta. Host i Origin muszą wskazywać port procesu na pętli lokalnej. Testowy wybór konta jest otwarty. Nie publikować tej funkcji w przyszłym API.
+
+| Operacje | Wywołujący i cel | Sprawdzenie i efekt | Błąd i powrót |
+|---|---|---|---|
+| konta, demo, kontekst, zmien, wyjdz | lokalny tester wybiera fikcyjną tożsamość | serwer odczytuje role, wymienia kontekst, odcina stary | 401 wygasła sesja, 403 brak roli, wybrać ponownie |
+| wlasne, zgoda | zawodnik czyta swój tydzień, zmienia zgodę | konto z sesji, unieważnienie szkicu i wersji | ponowna zgoda nie odtwarza szkicu |
+| plan, szkic, zatwierdz, odrzuc | przypisany trener przygotowuje plan | cel i wersja, źródło i wersjaZ, trening oraz dzień lub caly. Szkic kopiuje typy bez tempa i odczuć. Decyzja zostaje w historii | 409 konflikt, odczytać ponownie. Cofnięcie przez nową wersję |
+| studio, rezerwuj, obecnosc | uprawniony personel potwierdza zajęcia klienta | lokalizacja, unikalność i miejsca. Pierwsze wejście zmniejsza stan karnetu | ponowienie bez drugiego obciążenia. Korekta wizyty jeszcze niedostępna |
+| branding, rozlicz, odwolaj | administrator wyglądu lub właściciel | walidacja koloru, tekstu, wersji lub relacji. Odwołanie zamyka sesje | zmiana wyglądu przez następny zapis, członkostwo przez restart demo |
+| symuluj, uniewaznij | personel z prawem konfiguracji | jednorazowe parowanie w procesie, generacja i ważność. Brak adaptera wykonawczego | powtórzyć po odłączeniu |
+| platforma, pakiet | operator odczytuje wykorzystanie i zmienia licencję | sprawdzenie limitów i wersji, unieważnienie sesji organizacji | odmowa bez częściowego zapisu. Powrót przez kolejną dozwoloną zmianę |
+| gra, wydarzenia | zawodnik testuje izolację źródeł, członek klubu widzi listę | wyłącznie gra i symulacja, bez nadawania osiągnięć lub kilometrów | nieprawidłowe źródło odrzucone |
+
+## Granice systemu
+
+Przeglądarka korzysta tylko z lokalnego serwera. Brak internetu nie blokuje panelu. Brak serwera przerywa operację. Restart kasuje testowe dane. Brak trwałej kolejki. W przyszłości osobna kolejka offline dla każdego konta i organizacji z kluczem idempotencji, wersją planu i stanem potwierdzenia. Przed synchronizacją ponowna autoryzacja. Konflikt trafia do człowieka. Sport, gra, aktywność ręczna i import mają oddzielne źródła. Powiązać zdublowane identyfikatory dostawców dopiero po sprawdzeniu zgodności. Nigdy automatycznie nie sumować podobnych prób. O wyniku akcji, odznace i prawie zapisu rozstrzyga istniejąca logika serwerowa.
+
+Przeglądarka trenera nie otrzymuje obrazu z kamery. Studio docelowo stosuje lokalny koordynator, oddzielną tożsamość urządzenia i jedną dzierżawę głosu na strefę. Model nie otrzymuje uprawnień, surowych danych ruchu ani dostępu do silników. Zakaz niedozwolonej techniki oddechowej i diagnostyki medycznej pozostaje. Utrata modułu pozostawia ręczny plan i kalendarz dostępne.

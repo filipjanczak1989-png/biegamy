@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--marka:#e8561e;--linia:#303036;--tekst:#b9bbc6;font:16px/1.5 system-ui,sans-serif;background:#07070a;color:#fafafc}
+body{margin:0}
+header,nav,.wiersz,.linia,.zakladki,.biblioteka{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:16px max(5vw,20px);border-bottom:1px solid var(--linia);background:#101014}
+header svg{width:128px;height:auto}
+header strong{letter-spacing:.18em;font-size:15px}
+header span{font-size:.8rem;color:#ffc49c}
+nav{margin-left:auto;align-items:end}
+main,aside{width:min(90%,1230px);margin:auto}
+main{padding:clamp(24px,4vw,60px) 0}
+h1,h2{letter-spacing:-.045em;line-height:1.08;margin:10px 0 24px}
+h1{font-size:clamp(2rem,4vw,3.8rem)}
+h2{font-size:1.6rem;margin-top:30px}
+small{font-size:.8rem;text-transform:uppercase;letter-spacing:.125em;font-weight:700;color:#ffc29e;border-left:4px solid var(--marka);padding-left:12px}
+p,span,label,del{color:var(--tekst)}
+label{display:grid;font-size:.83rem;gap:5px;max-width:100%;min-width:0;width:fit-content}
+button,input,select{font:600 .94rem system-ui;min-height:44px;background:#1a1b21;border:1px solid #393a43;border-radius:10px;padding:10px 16px;color:white;max-width:100%;min-width:0}
+button,select{cursor:pointer}
+input[type=color]{width:75px;padding:4px}
+button:hover:not(:disabled),button[aria-pressed=true]{border-color:#ff925e;background:#3c2119}
+button:disabled{opacity:.5;cursor:default}
+button.glowny{background:#ff8047;color:#1c0d06;border-color:transparent}
+button.glowny:hover:not(:disabled){background:#ffac82}
+:focus-visible{outline:3px solid #ffbc87;outline-offset:3px}
+.miary{display:grid;grid-template-columns:repeat(4,1fr);margin:32px 0 12px;gap:18px}
+.miary strong{display:block;font-size:clamp(1.45rem,2.4vw,2.5rem);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+progress{accent-color:var(--marka);width:100%;height:12px}
+.tydzien{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--linia);border:1px solid var(--linia);border-radius:14px;overflow:hidden}
+.tydzien div{padding:20px 14px;min-height:118px;background:#16171c}
+.tydzien .zmiana{background:#423021}
+.tydzien small{border:0;padding:0;color:#c1c3cd}
+.tydzien b{display:block;margin-top:9px}
+.wiersz{align-items:flex-end;margin-top:20px}
+.wiersz h2,.wiersz span{margin:6px 0 12px}
+.linia{border-top:1px solid var(--linia);padding:16px 0}
+.linia b{min-width:22%}
+.linia span{flex:1}
+.konta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+.konta button{min-height:78px;text-align:left;font-size:1.06rem}
+.konta button:before{content:'↗';float:right;color:#ff9863}
+.biblioteka,.sub{font-size:.9rem;margin:14px 0}
+.biblioteka b{cursor:grab;color:#ffbc95}
+.uwaga{border-left:3px solid var(--marka);padding:5px 16px;margin-top:28px;color:#e3e3ed}
+aside:not(:empty){padding:14px 18px;background:#38271c;color:#ffe5cb;position:sticky;top:0;z-index:2;border-radius:8px}
+@media(max-width:900px){.miary,.konta{grid-template-columns:repeat(2,1fr)}.tydzien{grid-template-columns:1fr}.tydzien div{display:flex;gap:18px;align-items:center;min-height:54px;padding:8px 14px}.tydzien b{margin:0}.tydzien small{width:44px;flex-shrink:0}nav{margin:0;width:100%}.linia b{width:100%}}
+@media(max-width:540px){.konta{grid-template-columns:1fr}.konta button{min-height:55px}header{gap:9px}header svg{width:104px}header span{margin-left:auto}nav{gap:9px}label,select,.wiersz button{width:100%}.miary span{font-size:.87rem}.miary strong{font-size:1.35rem}.zakladki button{padding:9px}.linia span{min-width:130px}}
+
+@media(min-width:901px) and (max-height:900px){
+ header{padding-block:10px}main{padding-block:20px}h1{font-size:2.55rem;margin:6px 0 16px}
+ .miary{margin:18px 0 2px}.tydzien div{min-height:100px;padding:15px 12px}
+ .wiersz{margin-top:12px}.uwaga{margin-top:15px}.sub{margin:7px 0}
+}
+@media(max-width:540px){
+ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+ nav button,nav select{font-size:.82rem;padding-inline:8px}
+ header{padding-block:10px}.miary{margin:16px 0 0;gap:12px}
+ .tydzien div{min-height:45px;padding:6px 12px}.tydzien{margin-bottom:16px}
+ h1{margin:8px 0 14px}main{padding-block:18px}.sub{font-size:.85rem}
+}

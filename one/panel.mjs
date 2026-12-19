@@ -1,0 +1,244 @@
+const root=document.querySelector('main')
+const pasek=document.querySelector('nav')
+const stan=document.querySelector('[role=status]')
+const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
+const nazwy={demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
+let sesja,wybrany,blokada=false
+function el(p,t,v='',c=''){
+  const n=document.createElement(t)
+  n.textContent=v
+  if(c)n.className=c
+  p.append(n)
+  return n
+}
+function przycisk(p,v,akcja,c=''){
+  const b=el(p,'button',v,c)
+  b.onclick=()=>wykonaj(akcja)
+  return b
+}
+function lista(p,nazwa,opcje,v){
+  const opis=el(p,'label',nazwa)
+  const s=el(opis,'select')
+  for(const [id,t] of opcje)el(s,'option',t).value=id
+  if(v!==undefined)s.value=v
+  return s
+}
+async function api(typ,q){
+  const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja})})
+  if(!r.ok)throw Error(String(r.status))
+  return r.json()
+}
+function wyczysc(){
+  root.replaceChildren()
+  pasek.replaceChildren()
+  document.documentElement.style.removeProperty('--marka')
+}
+async function wykonaj(akcja){
+  if(blokada)return
+  blokada=true
+  stan.textContent='Aktualizuję…'
+  root.inert=pasek.inert=true
+  try{
+    const komunikat=await akcja()
+    stan.textContent=typeof komunikat==='string'?komunikat:''
+  }catch(e){
+    wyczysc()
+    stan.textContent=({'401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    if(e.message==='401')sesja=null
+    przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
+    przycisk(root,'Wybierz konto',wejscie)
+  }finally{blokada=false;root.inert=pasek.inert=false}
+}
+async function wejscie(){
+  wyczysc()
+  if(sesja)await api('wyjdz')
+  sesja=null
+  wybrany=null
+  const konta=await api('konta')
+  el(root,'small','Środowisko testowe')
+  el(root,'h1','Wybierz perspektywę')
+  el(root,'p','Wszystkie konta są fikcyjne. Dane znikną po restarcie serwera.')
+  const grid=el(root,'div','','konta')
+  for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
+    sesja=await api('demo',{konto})
+    await pokaz()
+  })
+}
+async function zmien(typ,q,tekst){
+  await api(typ,q)
+  await pokaz()
+  return tekst
+}
+function miara(p,opis,w){
+  const d=el(p,'div')
+  el(d,'span',opis)
+  el(d,'strong',w)
+}
+const km=m=>(m/1000).toLocaleString('pl-PL')+' km'
+const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /km'
+function karta(a){
+  const metry=a.metry.reduce((s,n)=>s+n,0)
+  const miary=el(root,'div','','miary')
+  miara(miary,'Ten tydzień',km(metry))
+  miara(miary,'Cel tygodnia',km(a.cel))
+  miara(miary,'Tempo docelowe',tempo(a.tempo))
+  miara(miary,'Ostatnie tętno',a.tetno===null?'Brak danych':a.tetno+' ud./min')
+  const postep=el(root,'progress')
+  postep.max=a.cel
+  postep.value=metry
+  postep.setAttribute('aria-label','Realizacja celu tygodniowego')
+  el(root,'p',a.metry.length+' treningi · '+Math.round(100*metry/a.cel)+'% celu · '+a.metry.map(km).join(' + '),'sub')
+}
+function tydzien(a,dni,zmienDzien){
+  const dniWidok=el(root,'div','','tydzien')
+  const plan=a.szkic?.plan??a.plan
+  for(const [i,t] of plan.entries()){
+    const d=el(dniWidok,'div','',t===a.plan[i]?'':'zmiana')
+    el(d,'small',dni[i])
+    el(d,'b',t)
+    if(t!==a.plan[i])el(d,'del',a.plan[i])
+    if(zmienDzien){
+      d.ondragover=e=>e.preventDefault()
+      d.ondrop=e=>{
+        e.preventDefault()
+        const nazwa=e.dataTransfer.getData('text/plain')
+        wykonaj(()=>zmienDzien(i,nazwa))
+      }
+    }
+  }
+}
+async function trener(){
+  const {osoby,biblioteka,dni}=await api('plan')
+  if(!osoby.length){el(root,'p','Nie ma aktywnych zgód na analizę.');return}
+  const a=osoby.find(x=>x.id===wybrany)??osoby[0]
+  wybrany=a.id
+  const zawodnicy=el(root,'div','','zakladki')
+  for(const x of osoby){
+    const b=przycisk(zawodnicy,x.nazwa,()=>{wybrany=x.id;return pokaz()})
+    b.setAttribute('aria-pressed',String(x===a))
+  }
+  karta(a)
+  const h=el(root,'div','','wiersz')
+  el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
+  el(h,'span','Wersja '+a.wersja)
+  const baza={cel:a.id,wersja:a.wersja}
+  const szkic=(dzien,trening)=>a.plan[dzien]===trening?'Ten trening jest już w planie.':zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien,trening},'Szkic czeka na decyzję. Plan zawodnika bez zmian.')
+  tydzien(a,dni,a.szkic?null:szkic)
+  const r=el(root,'div','','wiersz')
+  if(a.szkic){
+    przycisk(r,'Zatwierdź zmianę',()=>zmien('zatwierdz',baza,'Plan zatwierdzony.'),'glowny')
+    przycisk(r,'Odrzuć',()=>zmien('odrzuc',baza,'Odrzucono szkic.'))
+  }else{
+    const dzien=lista(r,'Dzień',dni.map((x,i)=>[i,x]))
+    const trening=lista(r,'Trening',biblioteka.map(x=>[x,x]),'Mobilność')
+    przycisk(r,'Przygotuj szkic',()=>szkic(+dzien.value,trening.value),'glowny')
+    const inne=osoby.filter(x=>x!==a)
+    if(inne.length){
+      const z=lista(r,'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
+      przycisk(r,'Kopiuj do szkicu',()=>zmien('szkic',{...baza,z:z.value,wersjaZ:inne.find(x=>x.id===z.value).wersja,caly:true},'Skopiowano układ tygodnia. Tempo i cel bez zmian.'))
+    }
+    const polka=el(root,'div','','biblioteka')
+    el(polka,'span','Przeciągnij na dzień')
+    for(const t of biblioteka){
+      const n=el(polka,'b',t)
+      n.draggable=true
+      n.ondragstart=e=>e.dataTransfer.setData('text/plain',t)
+    }
+  }
+  const uwaga=a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':'W tym tygodniu do celu brakuje '+km(Math.max(0,a.cel-a.metry.reduce((x,y)=>x+y,0)))+'. To podsumowanie, nie dodatkowe zadanie.'
+  el(root,'p','Czesław  /  '+uwaga,'uwaga')
+  for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
+}
+async function studio(k){
+  const s=await api('studio')
+  const wl=k.rola==='wlasciciel'
+  const m=el(root,'div','','miary')
+  miara(m,'Karnety',s.klienci.length)
+  miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
+  miara(m,'Stanowiska w symulacji',s.sprzet.length)
+  miara(m,'Pakiet',s.pakiet)
+  const kto=lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia]))
+  if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
+  kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
+  el(root,'h2','Grafik zajęć')
+  for(const z of s.zajecia){
+    const d=el(root,'div','','linia')
+    el(d,'b',z.godzina+'   '+z.nazwa)
+    el(d,'span',z.lista.length+' / '+z.limit+' miejsc')
+    if(z.obecni.includes(kto.value))el(d,'strong','Obecność zapisana')
+    else if(z.lista.includes(kto.value))przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',{zajecia:z.id,klient:kto.value},'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
+    else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',{zajecia:z.id,klient:kto.value},'Rezerwacja zapisana.'))
+    else el(d,'span','Brak miejsc')
+  }
+  el(root,'h2','Stanowiska')
+  for(const u of s.sprzet){
+    const d=el(root,'div','','linia')
+    el(d,'b',u.typ)
+    el(d,'span',s.miejsca.find(m=>m.id===u.miejsce).nazwa+' · v'+u.wersja+' · '+(u.online?'Połączono w symulacji':'Odłączone'))
+    if(k.rola!=='pracownik')przycisk(d,u.online?'Odłącz':'Symuluj parowanie',()=>zmien(u.online?'uniewaznij':'symuluj',{id:u.id},'Zmieniono status symulatora. Sprzęt pozostaje wyłączony.'))
+  }
+  if(s.personalizacja&&k.rola!=='pracownik'){
+    const d=el(root,'div','','wiersz')
+    const napis=el(el(d,'label','Powitanie'),'input')
+    napis.value=s.marka.powitanie
+    napis.maxLength=60
+    const kolor=el(el(d,'label','Akcent'),'input')
+    kolor.type='color'
+    kolor.value=s.marka.kolor
+    przycisk(d,'Zapisz wygląd',()=>zmien('branding',{kolor:kolor.value,powitanie:napis.value,wersja:s.wersja},'Zapisano wygląd organizacji.'))
+  }
+  if(wl){
+    const d=el(root,'div','','wiersz')
+    przycisk(d,'Wykorzystanie pakietu',async()=>{
+      const v=await api('rozlicz')
+      return 'Symulacja bez płatności · '+Object.keys(v.limity).map(x=>x+' '+v.wykorzystanie[x]+'/'+v.limity[x]).join(' · ')
+    })
+    if(s.czlonkowie.length){
+      const kto=lista(d,'Członkostwo',s.czlonkowie.map(x=>[x,nazwy[x]]))
+      przycisk(d,'Odbierz dostęp',()=>confirm('Odwołać członkostwo w tym studiu do restartu demo?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
+    }
+  }
+}
+async function operator(){
+  const {organizacje,katalog,dziennik}=await api('platforma')
+  el(root,'p','Pakiety testowe. Zmiana kończy sesje organizacji. Nie pobieramy opłat.')
+  for(const o of organizacje){
+    const d=el(root,'div','','linia')
+    el(d,'b',o.nazwa)
+    el(d,'span','Stanowiska · '+o.zuzycie.urzadzenia+'   /   Trenerzy · '+o.zuzycie.trenerzy)
+    const p=lista(d,'Pakiet',katalog.map(x=>[x.id,x.nazwa]),o.pakiet)
+    const b=przycisk(d,'Zastosuj',()=>zmien('pakiet',{org:o.id,pakiet:p.value,wersja:o.wersja},'Zmieniono pakiet testowy.'))
+    b.disabled=true
+    p.onchange=()=>b.disabled=p.value===o.pakiet
+  }
+  el(root,'h2','Dziennik operatora')
+  for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
+}
+async function pokaz(){
+  wyczysc()
+  const k=await api('kontekst')
+  if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
+  const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
+  rola.onchange=()=>wykonaj(async()=>{
+    wyczysc()
+    sesja=await api('zmien',k.role[rola.value])
+    wybrany=null
+    await pokaz()
+  })
+  przycisk(pasek,'Zmień konto',wejscie)
+  el(root,'small',k.nazwa+'   /   '+role[k.rola])
+  const t=k.rola
+  el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
+  if(t==='trener')await trener()
+  else if(t==='operator')await operator()
+  else if(t==='zawodnik'){
+    const a=await api('wlasne')
+    karta(a)
+    tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
+    przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
+  }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
+  else await studio(k)
+}
+window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+wykonaj(wejscie)

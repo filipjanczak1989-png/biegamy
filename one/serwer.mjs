@@ -1,0 +1,53 @@
+import http from 'node:http'
+import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {platforma} from './platforma.mjs'
+import {dane} from './dane.mjs'
+const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+// Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
+export function serwer(){
+  const p=platforma(dane)
+  const konta=dane.konta.map(k=>k.id)
+  return http.createServer(async(req,res)=>{
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    const host='127.0.0.1:'+req.socket.localPort
+    if(req.headers.host!==host) return res.writeHead(403).end()
+    if(req.method==='GET'&&pliki.has(req.url)){
+      const f=pliki.get(req.url)
+      const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png'}[f.split('.').at(-1)]
+      try{return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))}
+      catch{return res.destroy()}
+    }
+    if(req.method!=='POST'||req.url!=='/v1'||req.headers.origin!=='http://'+host||
+       req.headers['content-type']!=='application/json') return res.writeHead(403).end()
+    res.setHeader('Content-Type','application/json')
+    try{
+      let tekst=''
+      req.setEncoding('utf8')
+      for await(const fragment of req){
+        tekst+=fragment
+        if(tekst.length>4096) return res.writeHead(413).end()
+      }
+      const {typ,q={},sesja}=JSON.parse(tekst)
+      let wynik
+      if(typ==='konta') wynik=konta
+      else if(typ==='demo'){
+        const k=dane.konta.find(x=>x.id===q.konto)
+        if(!k) return res.writeHead(403).end()
+        const {org,rola}=k.role[0]
+        if(sesja) p.zamknij(sesja)
+        wynik=p.otworz(k.id,org,rola)
+      }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
+      else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
+      else if(typ==='kontekst') wynik=p.kontekst(sesja)
+      else if(typ==='symuluj'){
+        const para=p.wykonaj(sesja,'paruj',q)
+        wynik=p.polacz(para.kod)
+      }else wynik=p.wykonaj(sesja,typ,q)
+      res.end(JSON.stringify(wynik))
+    }catch(e){res.writeHead(e.kod??400).end('{}')}
+  })
+}
+if(process.argv[1]===fileURLToPath(import.meta.url)) serwer().listen(8191,'127.0.0.1',()=>console.log('http://127.0.0.1:8191'))

@@ -1,0 +1,233 @@
+import {randomBytes} from 'node:crypto'
+
+const identyfikator=()=>randomBytes(24).toString('hex')
+const wymagaj=(ok,kod=403)=>{
+  if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
+}
+const zdolnosci={
+  zawodnik:['wlasne','zgoda','gra'],
+  trener:['plan','szkic','zatwierdz','odrzuc'],
+  wlasciciel:['studio','branding','odwolaj','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
+  pracownik:['studio','rezerwuj','obecnosc'],
+  administrator:['studio','branding','paruj','uniewaznij'],
+  klub:['wydarzenia'],
+  operator:['platforma','pakiet']
+}
+const wymaganyModul={trener:'coach',wlasciciel:'studio',pracownik:'studio',administrator:'studio'}
+export const jednostki=['zawodnicy','trenerzy','lokalizacje','urzadzenia','asystent']
+const zuzycie=o=>({zawodnicy:o.osoby.length,trenerzy:new Set(o.osoby.map(a=>a.trener)).size,
+  lokalizacje:o.miejsca.length,urzadzenia:o.sprzet.length,asystent:o.wykorzystane})
+const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
+export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','Długi bieg','Odpoczynek']
+export function platforma(dane,zegar=Date.now){
+  const {organizacje,katalog,konta}=structuredClone(dane)
+  function indeks(lista){
+    const mapa=new Map(lista.map(x=>[x.id,x]))
+    wymagaj(mapa.size===lista.length,400)
+    return mapa
+  }
+  // Indeks profilu ma zakres organizacji. Identyfikator nie stanowi autoryzacji.
+  const poKoncie=indeks(konta)
+  const poOrganizacji=indeks(organizacje)
+  const poOsobie=new Map(organizacje.map(o=>[o.id,indeks(o.osoby)]))
+  const sesje=new Map(), pary=new Map(), dziennik=[]
+  const znajdz=(lista,id)=>{
+    const x=lista instanceof Map?lista.get(id):lista.find(w=>w.id===id)
+    wymagaj(x)
+    return x
+  }
+  function zapisz(s,typ){
+    dziennik.push({kiedy:zegar(),konto:s.konto,org:s.org,rola:s.rola,typ})
+  }
+  function dostep(s){
+    wymagaj(s && s.do>zegar(),401)
+    const konto=znajdz(poKoncie,s.konto)
+    const przydzial=konto.role.find(r=>r.org===s.org && r.rola===s.rola)
+    wymagaj(przydzial)
+    if(s.rola==='operator'){
+      wymagaj(s.org==='platforma')
+      return {}
+    }
+    const o=znajdz(poOrganizacji,s.org)
+    const p=znajdz(katalog,o.pakiet)
+    const modul=wymaganyModul[s.rola]
+    wymagaj(!modul||p.moduly.includes(modul))
+    return {o,p,przydzial}
+  }
+  function zamknij(id){
+    sesje.delete(id)
+    for(const [kod,w] of pary) if(w.id===id) pary.delete(kod)
+  }
+  function otworz(konto,org,rola){
+    const s={konto,org,rola,do:zegar()+1800000}
+    dostep(s)
+    for(const [id,x] of sesje) if(x.do<=zegar()) zamknij(id)
+    wymagaj(sesje.size<100,429)
+    const id=identyfikator()
+    sesje.set(id,s)
+    zapisz(s,'otwarcie')
+    return id
+  }
+  function przelacz(id,org,rola){
+    const s=sesje.get(id)
+    dostep(s)
+    const nastepna=otworz(s.konto,org,rola)
+    zamknij(id)
+    return nastepna
+  }
+  function wykonaj(id,typ,q={}){
+    const s=sesje.get(id)
+    const {o,p,przydzial}=dostep(s)
+    wymagaj(zdolnosci[s.rola].includes(typ))
+    wymagaj(q && Object.getPrototypeOf(q)===Object.prototype,400)
+    const audyt=()=>zapisz(s,typ)
+    if(typ==='platforma') return structuredClone({
+      organizacje:organizacje.map(x=>({id:x.id,nazwa:x.nazwa,pakiet:x.pakiet,wersja:x.wersja,zuzycie:zuzycie(x)})),
+      katalog,dziennik:dziennik.filter(x=>x.rola==='operator').slice(-12)
+    })
+    if(typ==='pakiet'){
+      const cel=znajdz(poOrganizacji,q.org)
+      const nowy=znajdz(katalog,q.pakiet)
+      wymagaj(cel.wersja===q.wersja,409)
+      const stan=zuzycie(cel)
+      wymagaj(jednostki.every(k=>Number.isSafeInteger(nowy.limity[k])&&stan[k]<=nowy.limity[k]),409)
+      cel.pakiet=nowy.id
+      cel.wersja++
+      for(const [klucz,x] of sesje) if(x.org===cel.id) zamknij(klucz)
+      zapisz(s,'pakiet '+cel.id+' '+nowy.id)
+      return true
+    }
+    wymagaj(!Object.hasOwn(q,'org')||q.org===o.id)
+    const wlasny=()=>znajdz(poOsobie.get(o.id),s.konto)
+    const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
+    if(typ==='wlasne'){
+      const {id,nazwa,tempo,plan,zgoda,cel,metry,tetno}=wlasny()
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry,tetno})
+    }
+    if(typ==='zgoda'){
+      wymagaj(typeof q.tak==='boolean',400)
+      const a=wlasny()
+      a.zgoda=q.tak
+      a.szkic=null
+      a.wersja++
+      audyt()
+      return true
+    }
+    if(typ==='gra'){
+      wymagaj(Object.keys(q).length===2 && ['gra','symulacja'].includes(q.zrodlo) &&
+        Number.isSafeInteger(q.punkty)&&q.punkty>=0,400)
+      return {wersja:1,zrodlo:q.zrodlo,punkty:q.punkty,doSportu:false,doAkcji:false}
+    }
+    if(typ==='wydarzenia') return structuredClone(o.wydarzenia)
+    if(typ==='plan') return structuredClone({osoby:przypisani(),biblioteka,dni})
+    if(['szkic','zatwierdz','odrzuc'].includes(typ)){
+      const cel=znajdz(przypisani(),q.cel)
+      wymagaj(q.wersja===cel.wersja,409)
+      if(typ==='szkic'){
+        const z=znajdz(przypisani(),q.z)
+        wymagaj(!cel.szkic && q.wersjaZ===z.wersja,409)
+        const nowy=cel.plan.slice()
+        if(q.caly===true){
+          wymagaj(z!==cel,400)
+          nowy.splice(0,7,...z.plan)
+        }else{
+          wymagaj(Number.isInteger(q.dzien)&&q.dzien>=0&&q.dzien<7&&biblioteka.includes(q.trening),400)
+          nowy[q.dzien]=q.trening
+        }
+        // Tylko typy jednostek, nigdy indywidualne cele, parametry lub notatki.
+        cel.szkic={plan:nowy,autor:s.konto,z:z.id,wersjaZ:z.wersja}
+      }else{
+        wymagaj(cel.szkic && cel.szkic.autor===s.konto,409)
+        const przed=cel.plan.slice()
+        if(typ==='zatwierdz'){
+          const z=znajdz(przypisani(),cel.szkic.z)
+          wymagaj(z===cel || z.wersja===cel.szkic.wersjaZ,409)
+          cel.plan=cel.szkic.plan.slice()
+        }
+        cel.historia.push({typ,wersja:cel.wersja,autor:s.konto,kiedy:zegar(),
+          przed,propozycja:cel.szkic.plan.slice()})
+        cel.szkic=null
+      }
+      cel.wersja++
+      audyt()
+      return true
+    }
+    const lokalne=x=>przydzial.miejsca.includes(x.miejsce)
+    const sprzet=o.sprzet.filter(lokalne)
+    const zajecia=o.zajecia.filter(lokalne)
+    const klient=o.klienci.filter(lokalne)
+    if(typ==='studio') return structuredClone({zajecia,klienci:klient,sprzet,
+      miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
+      personalizacja:p.moduly.includes('marka'),marka:o.marka,wersja:o.wersja,
+      czlonkowie:s.rola==='wlasciciel'?konta.filter(k=>k.id!==s.konto&&k.role.some(r=>r.org===o.id)).map(k=>k.id):[]})
+    if(typ==='odwolaj'){
+      wymagaj(q.konto!==s.konto)
+      const k=znajdz(poKoncie,q.konto)
+      wymagaj(k.role.some(r=>r.org===o.id))
+      for(const a of o.osoby){
+        if(a.id===k.id||a.trener===k.id){
+          a.zgoda=false
+          a.szkic=null
+          a.wersja++
+        }
+      }
+      k.role=k.role.filter(r=>r.org!==o.id)
+      for(const [klucz,x] of sesje) if(x.org===o.id&&x.konto===k.id) zamknij(klucz)
+    }else if(typ==='branding'){
+      wymagaj(p.moduly.includes('marka'))
+      wymagaj(q.wersja===o.wersja,409)
+      wymagaj(/^#[a-f0-9]{6}$/i.test(q.kolor)&&typeof q.kolor==='string'&&
+        typeof q.powitanie==='string'&&/^[\p{L}0-9 .,!?]{1,60}$/u.test(q.powitanie),400)
+      o.marka.kolor=q.kolor
+      o.marka.powitanie=q.powitanie
+      o.wersja++
+    }else if(typ==='paruj'||typ==='uniewaznij'){
+      const d=znajdz(sprzet,q.id)
+      d.generacja++
+      d.online=false
+      for(const [kod,x] of pary) if(x.do<=zegar()||(x.org===o.id&&x.sprzet===d.id)) pary.delete(kod)
+      if(typ==='paruj'){
+        const kod=identyfikator()
+        pary.set(kod,{id,org:o.id,sprzet:d.id,do:zegar()+60000,generacja:d.generacja})
+        audyt()
+        return {kod}
+      }
+    }else if(typ==='rezerwuj'||typ==='obecnosc'){
+      const k=znajdz(klient,q.klient)
+      const z=znajdz(zajecia,q.zajecia)
+      wymagaj(k.miejsce===z.miejsce)
+      wymagaj(k.wejscia>0,409)
+      if(typ==='rezerwuj'){
+        wymagaj(z.lista.length<z.limit&&!z.lista.includes(k.id),409)
+        z.lista.push(k.id)
+      }else{
+        wymagaj(z.lista.includes(k.id)&&!z.obecni.includes(k.id),409)
+        z.obecni.push(k.id)
+        k.wejscia--
+      }
+    }else if(typ==='rozlicz'){
+      return {symulacja:true,pakiet:p.nazwa,wykorzystanie:zuzycie(o),limity:structuredClone(p.limity)}
+    }else wymagaj(false)
+    audyt()
+    return true
+  }
+  function polacz(kod){
+    const x=pary.get(kod)
+    pary.delete(kod)
+    wymagaj(x&&x.do>zegar())
+    const {o,przydzial}=dostep(sesje.get(x.id))
+    const d=znajdz(o.sprzet,x.sprzet)
+    wymagaj(x.org===o.id&&przydzial.miejsca.includes(d.miejsce)&&x.generacja===d.generacja)
+    d.online=true
+    return {symulacja:true,typ:d.typ,sterowanie:false}
+  }
+  function kontekst(id){
+    const s=sesje.get(id)
+    const {o}=dostep(s)
+    return {rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
+      marka:structuredClone(o?.marka),role:znajdz(poKoncie,s.konto).role.map(({org,rola})=>({
+        org,rola,nazwa:org==='platforma'?'Platforma':znajdz(poOrganizacji,org).nazwa
+      }))}
+  }
+  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst}
+}

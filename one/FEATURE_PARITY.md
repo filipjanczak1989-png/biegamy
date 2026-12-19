@@ -1,0 +1,18 @@
+# Macierz ścieżek
+
+Wynik „część” odnosi się do wskazanego wycinka lokalnego. Brak równoważności całego przepływu. Każda ścieżka wymaga porównania dotychczasowych i nowych danych po sukcesie, odmowie i zdarzeniu granicznym.
+
+| ID | Próba pozytywna | Odmowa lub awaria | Granica | Dowód |
+|---|---|---|---|---|
+| A | konto, profil, cel, plan, trening, odznaka i publikacja | brak zgody publicznej | ponowienie zapisu | pozostaje |
+| B | zaproszenie, akceptacja, plan, raport i korekta | cofnięcie zgody | dwie wersje planu | część, platforma i serwer |
+| C | trener, lista, analiza, plan, komunikat i raport | obcy podopieczny | brak tętna | część, proba.mjs |
+| D | rezerwacja, wejście, powitanie, trening i wyjście | brak miejsc | powtórzenie wejścia | część, platforma i Chromium |
+| E | wybór, pokaz, kalibracja, seria, przerwa, podsumowanie | odmowa kamery | dwie osoby | osobna Alpha Next |
+| F | bieg, pomiar, utrata, odzyskanie i synchronizacja | brak zgody | restart usługi | odbiór urządzenia |
+| G | postać, trasa, źródło, gra, wynik, historia | fałszywe źródło | utrata ruchu | część, granica punktów i testy World |
+| H | regulamin, dołączenie, kwalifikacja, wynik, odznaka i zamknięcie | symulacja | zamknięcie w chwili zapisu | część, testy starej akcji i migawki |
+| I | studio, pracownicy, stanowiska, klient i raport | obca lokalizacja | zmiana pakietu | część, trzy gotowe organizacje |
+| J | przerwanie, odzyskanie i zakończenie | uszkodzenie zapisu | powtórzony komunikat | część, próba migracji i konflikt zapisu |
+
+Dodatkowe kontrole One obejmują rejestrację, dzień, plan, posiłek, zapis, synchronizację, odznakę, cel, wyzwanie, akcję, publikację, kontakt z trenerem, Czesława, lustro, GPS, arenę, oba tryby wirtualne, odzyskiwanie, aktualizację i wycofanie. Fizyczne testy, instalacja aktualizacji, integracje i pełne ścieżki są otwarte. Inwentaryzacja utrzymuje odwołania do dawnych testów w INDEKS.md.
