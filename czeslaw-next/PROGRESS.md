@@ -26,3 +26,5 @@ Audyt lokalny zakończony bez kwalifikacji produkcyjnej. Pełny przebieg 5103 za
 Na czystym 943f8e97 potwierdzono ponownie 5103 zaliczone, 0 porażek i 1 pominięcie. Ustalono licencje dwóch wariantów wag i koszt części do makiety w [robotyka/MAKIETA.md](robotyka/MAKIETA.md). Stan przed RC1, brak zgody na wydanie.
 
 Dodano automatyczną prezentację 17 rozdziałów, Smart Mirror 1080 × 1920 i 2160 × 3840, ręczną obsługę i opcjonalną nakładkę Vision. Wspólne wejście zachowuje działanie offline. Studio wieloekranowe ma pięć ról, jeden kanał mowy, lokalny serwer i testy utraty połączenia. Obejrzano 27 zrzutów. Gotowa instrukcja instalacji na dwóch monitorach i pakowanie wersji przenośnej.
+
+Po 29326638 porównano trzy rzeczywiste modele w sześciu konfiguracjach. Dołączono manifest 23 plików. Produkt korzysta tylko z 13, sprawdzanych przed startem i udostępnianych lokalnie. Worker produktu nie ma dostępu do CDN. Próbę Motion na rysunku opisuje [laboratorium](lab/README.md).

@@ -1,0 +1,11 @@
+# Następne prace
+
+Bazą jest 29326638, wersja 0.1 Alpha. Aktualny stan w PROGRESS.md i TEST_RESULTS.md. Wznowienie w izolowanym worktree przez polecenie dla Codexa:
+
+> Kontynuuj Czesław Next na codex/czeslaw-next-1.0 z bieżącego HEAD. Przeczytaj NEXT_TASKS.md, PROGRESS.md, BLOCKERS.md i TEST_RESULTS.md. Zachowaj izolację, ręczne liczenie, blokady sprzętu, prywatność oraz draft PR 7. Nie wdrażaj i nie scalaj.
+
+1. Wprowadzić diagnostykę możliwości przeglądarki, zweryfikować kod serwera na Linux i Chromebooku po udostępnieniu tych urządzeń.
+2. Przejrzeć czytelność i nawigację. Zestawić z zatwierdzonymi materiałami po ich udostępnieniu. Nie zmieniać oryginalnego SVG.
+3. Dodać kontrakt planu treningowego na syntetycznej sesji i scenariusze Ultra. Warstwa kont pozostaje odłączona.
+4. Przed próbami Androida sprawdzić dostępność JDK i SDK, następnie zbudować pakiet i przejść odbiór usług terenowych.
+5. Przy kwalifikacji Vision użyć docelowego sprzętu i ręcznych oznaczeń. Sprawdzić ciągłość, błędy powtórzeń i opóźnienie, a także obecność drugiej osoby. Żadnej automatycznej zmiany progów, trybu liczenia ani dostępu do urządzeń.

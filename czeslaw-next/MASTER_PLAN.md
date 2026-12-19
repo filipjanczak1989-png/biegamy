@@ -15,3 +15,7 @@ Wykonano przegląd przekrojowy. Macierz, testy odbioru i procedura wycofania w [
 ## Produkt prezentacyjny i studio wieloekranowe
 
 Najpierw wspólne wejście, blokada automatycznego liczenia, następnie role i źródło stanu na Windows. Po próbach w Chromium pozostaje niezależna weryfikacja, zgoda na sieć i kwalifikacja sprzętu. Instrukcja w [STUDIO.md](STUDIO.md).
+
+## Wersja bazowa 0.1 Alpha
+
+Właściciel przypisał numer 0.1 Alpha do 29326638. Poprzedni dokument RC1 zachowuje wartość historycznej listy kontrolnej. Priorytety kolejnej wersji to porównanie Vision, praca bez sieci, diagnostyka urządzeń i kolejne scenariusze użytkowe. Nie ma decyzji o wydaniu 1.0.

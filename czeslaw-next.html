@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2pIQLA251hAtt6/dnXlo9AGLxpIVVY8JJFpNz2gW99E=' 'sha256-oDDuGvSx4hbD43/6F+2PAphAk1j1IKse43gkvlddWUA='; img-src data:; style-src 'sha256-BdpjRRTyjzIb+EN6S+yBoQMldsxyNhOdtNf5+1BIkbw='; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2pIQLA251hAtt6/dnXlo9AGLxpIVVY8JJFpNz2gW99E=' 'sha256-95ralGSkgyMDfF5TbQgk2KVX1NRrYTT2EJTUsx3XXkk='; img-src data:; style-src 'sha256-BdpjRRTyjzIb+EN6S+yBoQMldsxyNhOdtNf5+1BIkbw='; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>Czesław Next | BiegaMy</title>
 <style>/* czeslaw-demo.css (paczka 612, etap D1): scena demo Czesława, 1920×1080 skalowana do okna (laptop + monitor 15,6").
    Interfejs tylko na tokenach --st-* z css/styl-biegamy.css. Jedyny wyjątek: paleta rysunku postaci (--cz-*), zdefiniowana raz, tutaj. */
@@ -582,7 +582,7 @@ summary{cursor:pointer}
       sprzataj: p,
       robot: c,
       transmisja: y,
-      cwiczenie: b,
+      cwiczenie: g,
       el: k,
       widoki: N,
       podglad: S,
@@ -595,7 +595,7 @@ summary{cursor:pointer}
     x("logo").disabled = true;
     x("status").textContent = "Studio · demonstracja";
     x("cisza").onclick = () => d.przerwij();
-    let A, E, j = -1, h = 0, M = -1, O, g = true, L = false, v = false;
+    let A, E, j = -1, b = 0, M = -1, O, h = true, L = false, v = false;
     let z = "", _, C, B = "", Z = "", V, ee, $, I, F = 0;
     let ie = 0;
     function te() {
@@ -630,9 +630,9 @@ summary{cursor:pointer}
         X.value = "";
         try {
           const P = await K("/paruj", { rola: A, pin: D });
-          if (!g) return;
+          if (!h) return;
           E = P.klucz;
-          h = 0;
+          b = 0;
           M = -1;
           ke();
         } catch (P) {
@@ -742,7 +742,7 @@ summary{cursor:pointer}
           if (X) document.body.classList.add("lustro");
           n(R.nazwa || "Oddech", "Studio   /   demonstracja");
           const Y = k(t, "div", "", "pokaz");
-          if (X && R.id) b(k(Y, "div", "", "pokaz"), R.id);
+          if (X && R.id) g(k(Y, "div", "", "pokaz"), R.id);
           if (!R.id) k(Y, "div", "", "kolo");
           V = k(t, "div", "", "wynik");
           _ = a("");
@@ -809,15 +809,15 @@ summary{cursor:pointer}
     }
     async function ke() {
       var q, X;
-      if (!g || v || !E || document.hidden && !B) return;
+      if (!h || v || !E || document.hidden && !B) return;
       clearTimeout(O);
       v = true;
       const R = B || "stan";
       B = "";
       const le = ie;
       try {
-        const Y = await K("/stan", { nr: ++h, rev: M, sesjaId: j, akcja: R });
-        if (!g || le !== ie) return;
+        const Y = await K("/stan", { nr: ++b, rev: M, sesjaId: j, akcja: R });
+        if (!h || le !== ie) return;
         if (B && j !== -1 && Y.sesjaId !== j) B = "";
         L = true;
         M = (q = Y.rev) != null ? q : -1;
@@ -825,7 +825,7 @@ summary{cursor:pointer}
         if (!document.hidden && B !== "stop") de(Y);
         if (Y.odrzucono) u("Stan zmienił się. Sprawdź ekran.");
       } catch (Y) {
-        if (!g || le !== ie) return;
+        if (!h || le !== ie) return;
         L = false;
         B = "";
         te();
@@ -836,7 +836,7 @@ summary{cursor:pointer}
         }
       } finally {
         v = false;
-        if (g && E) O = setTimeout(ke, B ? 0 : L ? ["Mirror", "Control"].includes(A) ? 450 : 1400 : 950);
+        if (h && E) O = setTimeout(ke, B ? 0 : L ? ["Mirror", "Control"].includes(A) ? 450 : 1400 : 950);
       }
     }
     document.onvisibilitychange = () => {
@@ -848,13 +848,13 @@ summary{cursor:pointer}
       }
     };
     window.onpagehide = () => {
-      g = false;
+      h = false;
       clearTimeout(O);
       te();
     };
     window.onpageshow = (R) => {
       if (R.persisted) {
-        g = true;
+        h = true;
         ke();
       }
     };
@@ -1258,7 +1258,7 @@ summary{cursor:pointer}
     function y(S, w, f) {
       return !!S && S.wlaczona === false && w !== l(f);
     }
-    function b(S, w) {
+    function g(S, w) {
       w = w || {};
       var f = S.createElement("div");
       f.className = "st-karta zg-karta";
@@ -1280,22 +1280,22 @@ summary{cursor:pointer}
       E.hidden = true;
       var j = S.createElement("div");
       j.className = "zg-przyciski";
-      var h = S.createElement("button");
-      h.type = "button";
-      h.className = "st-przycisk zg-wlacz";
-      h.textContent = t.wlacz;
+      var b = S.createElement("button");
+      b.type = "button";
+      b.className = "st-przycisk zg-wlacz";
+      b.textContent = t.wlacz;
       var M = S.createElement("button");
       M.type = "button";
       M.className = "st-przycisk st-przycisk--drugi zg-nie-teraz";
       M.textContent = t.nieTeraz;
-      j.appendChild(h);
+      j.appendChild(b);
       j.appendChild(M);
       f.appendChild(x);
       f.appendChild(A);
       f.appendChild(E);
       f.appendChild(j);
-      h.addEventListener("click", function() {
-        h.disabled = true;
+      b.addEventListener("click", function() {
+        b.disabled = true;
         M.disabled = true;
         E.hidden = true;
         return d(w.sb).then(function(O) {
@@ -1305,7 +1305,7 @@ summary{cursor:pointer}
           }
           E.textContent = O.blad;
           E.hidden = false;
-          h.disabled = false;
+          b.disabled = false;
           M.disabled = false;
         });
       });
@@ -1323,7 +1323,7 @@ summary{cursor:pointer}
         var x = typeof w.teraz === "function" ? w.teraz() : /* @__PURE__ */ new Date();
         if (!y(f, p(w.schowek, w.konto), x)) return "odlozona";
         S.textContent = "";
-        var A = b(S.ownerDocument, {
+        var A = g(S.ownerDocument, {
           sb: w.sb,
           konto: w.konto,
           schowek: w.schowek,
@@ -1357,9 +1357,9 @@ summary{cursor:pointer}
       x.appendChild(A);
       x.appendChild(E);
       x.appendChild(j);
-      var h = f.createElement("p");
-      h.className = "zg-opis";
-      h.textContent = n.opis;
+      var b = f.createElement("p");
+      b.className = "zg-opis";
+      b.textContent = n.opis;
       var M = f.createElement("a");
       M.className = "zg-wiecej";
       M.href = t.adres;
@@ -1368,13 +1368,13 @@ summary{cursor:pointer}
       O.className = "zg-miejsce-karty";
       S.textContent = "";
       S.appendChild(x);
-      S.appendChild(h);
+      S.appendChild(b);
       S.appendChild(M);
       S.appendChild(O);
       S.hidden = true;
-      var g = null;
+      var h = null;
       function L(C) {
-        g = C;
+        h = C;
         A.checked = C === true;
         S.hidden = C === null;
       }
@@ -1389,10 +1389,10 @@ summary{cursor:pointer}
         if (typeof w.komunikat === "function") w.komunikat(C);
       }
       A.addEventListener("click", function(C) {
-        if (g === true) return;
+        if (h === true) return;
         C.preventDefault();
-        if (g === null || O.firstChild) return;
-        var B = b(f, {
+        if (h === null || O.firstChild) return;
+        var B = g(f, {
           sb: w.sb,
           konto: w.konto,
           odkladaj: false,
@@ -1407,7 +1407,7 @@ summary{cursor:pointer}
         if (typeof B.focus === "function") B.focus();
       });
       A.addEventListener("change", function() {
-        if (g !== true) return;
+        if (h !== true) return;
         A.disabled = true;
         return m(w.sb).then(function(C) {
           A.disabled = false;
@@ -1443,7 +1443,7 @@ summary{cursor:pointer}
       odlozonaDnia: p,
       odloz: c,
       czyPokazacKarte: y,
-      karta: b,
+      karta: g,
       przedPytaniem: k,
       przelacznik: N
     };
@@ -1496,8 +1496,8 @@ summary{cursor:pointer}
       const y = Number.isFinite(p.czasS) && p.czasS > 0 && c.km && c.sekundyKm && Math.abs(p.czasS / c.km - c.sekundyKm) <= 1;
       if (p.czasS != null && !y) o.push("Sprawdź czas i dystans");
       if (y && c.typ === "start") l.set(c.km, Math.min(p.czasS, (d = l.get(c.km)) != null ? d : Infinity));
-      const b = Number.isInteger(p.strefa) && p.strefa >= 1 && p.strefa <= 5 ? p.strefa : 0;
-      s[b]++;
+      const g = Number.isInteger(p.strefa) && p.strefa >= 1 && p.strefa <= 5 ? p.strefa : 0;
+      s[g]++;
       i.set(c.typ, ((m = i.get(c.typ)) != null ? m : 0) + 1);
       a.push(c);
     }
@@ -1641,11 +1641,11 @@ summary{cursor:pointer}
       throw new RangeError("Sprawdź rozmiar bufora.");
     }
     const o = /* @__PURE__ */ new Map();
-    for (const [c, { tekst: y, rodzaj: b }] of Object.entries(e)) {
-      if (!c || !_n.has(b) || typeof y !== "string" || !y.trim()) {
+    for (const [c, { tekst: y, rodzaj: g }] of Object.entries(e)) {
+      if (!c || !_n.has(g) || typeof y !== "string" || !y.trim()) {
         throw new RangeError("Sprawdź katalog wypowiedzi.");
       }
-      o.set(c, { klucz: c, tekst: y, waga: _n.get(b) });
+      o.set(c, { klucz: c, tekst: y, waga: _n.get(g) });
     }
     const s = /* @__PURE__ */ new Map();
     let l = 0;
@@ -1656,9 +1656,9 @@ summary{cursor:pointer}
     function m(c, y) {
       if (y.byteLength > t) return;
       while (s.size >= n || l + y.byteLength > t) {
-        const b = s.keys().next().value;
-        l -= s.get(b).byteLength;
-        s.delete(b);
+        const g = s.keys().next().value;
+        l -= s.get(g).byteLength;
+        s.delete(g);
       }
       s.set(c, new Uint8Array(y));
       l += y.byteLength;
@@ -1666,7 +1666,7 @@ summary{cursor:pointer}
     function p(c) {
       const y = [];
       if (d) return y;
-      function b(S) {
+      function g(S) {
         if (!r) return;
         if (S) y.push({ typ: "anuluj", id: r.id });
         if (r.faza === "mowa") y.push({ typ: "napis", tekst: "" });
@@ -1691,7 +1691,7 @@ summary{cursor:pointer}
       }
       if (c.typ === "przerwij" || c.typ === "zamknij") {
         i = [];
-        b(true);
+        g(true);
         if (c.typ === "zamknij") {
           d = true;
           s.clear();
@@ -1705,7 +1705,7 @@ summary{cursor:pointer}
         if (!S) throw new RangeError("Nieznana kwestia.");
         if ((r == null ? void 0 : r.klucz) === S.klucz || i.includes(S)) return y;
         if (S.waga === 0) i = i.filter((w) => w.waga === 0);
-        if (r && S.waga < r.waga) b(true);
+        if (r && S.waga < r.waga) g(true);
         i.push(S);
         i.sort((w, f) => w.waga - f.waga);
         if (i.length > a) i.pop();
@@ -1715,12 +1715,12 @@ summary{cursor:pointer}
           if (c.audio instanceof Uint8Array && c.audio.byteLength > 0) {
             m(r.klucz, c.audio);
             k(c.audio);
-          } else b(false);
+          } else g(false);
         } else if (c.typ === "start" && r.faza === "odtwarzanie") {
           r.faza = "mowa";
           y.push({ typ: "napis", tekst: r.tekst });
         } else if (c.typ === "blad" || c.typ === "koniec" && r.faza !== "przygotowanie") {
-          b(false);
+          g(false);
         }
       }
       N();
@@ -1799,10 +1799,10 @@ summary{cursor:pointer}
     let p = -Infinity;
     let c = false;
     let y = false;
-    const b = [];
+    const g = [];
     function k(E) {
-      if (s - p < Ia || b.length) return;
-      b.push(E);
+      if (s - p < Ia || g.length) return;
+      g.push(E);
       p = s;
     }
     function N() {
@@ -1811,7 +1811,7 @@ summary{cursor:pointer}
       m = [];
     }
     function S(E) {
-      var j, h;
+      var j, b;
       if (!Ba(E)) {
         k("Niedokładny pomiar GPS.");
         return;
@@ -1826,12 +1826,12 @@ summary{cursor:pointer}
           return;
         }
         d = O > 0 ? M / O : null;
-        const g = (a.kilometry.length + 1) * 1e3;
-        if (a.m + O >= g) {
-          const L = a.ms - M + M * (g - a.m) / O;
-          const v = L - ((h = (j = a.kilometry.at(-1)) == null ? void 0 : j.ms) != null ? h : 0);
-          a.kilometry.push({ metr: g, ms: L, odcinek: v });
-          b.push("Kilometr " + a.kilometry.length + ".");
+        const h = (a.kilometry.length + 1) * 1e3;
+        if (a.m + O >= h) {
+          const L = a.ms - M + M * (h - a.m) / O;
+          const v = L - ((b = (j = a.kilometry.at(-1)) == null ? void 0 : j.ms) != null ? b : 0);
+          a.kilometry.push({ metr: h, ms: L, odcinek: v });
+          g.push("Kilometr " + a.kilometry.length + ".");
         }
         a.m += O;
       }
@@ -1855,7 +1855,7 @@ summary{cursor:pointer}
         brakGPS: c,
         brakBpm: y,
         srednieBpm: a.probkiBpm ? Math.round(a.sumaBpm / a.probkiBpm) : null,
-        mowa: b.splice(0)
+        mowa: g.splice(0)
       });
     }
     function x() {
@@ -1865,7 +1865,7 @@ summary{cursor:pointer}
         if (j > 0) {
           if (!a.nadchodzi && j <= (E.sekundy ? 5 : 20)) {
             a.nadchodzi = true;
-            b.push("Za chwilę koniec odcinka.");
+            g.push("Za chwilę koniec odcinka.");
           }
           break;
         }
@@ -1873,11 +1873,11 @@ summary{cursor:pointer}
         a.odMs = E.sekundy ? a.odMs + E.sekundy * 1e3 : a.ms;
         a.odM = E.metry ? a.odM + E.metry : a.m;
         a.etap++;
-        if (e[a.etap]) b.push("Odcinek " + (a.etap + 1) + ".");
+        if (e[a.etap]) g.push("Odcinek " + (a.etap + 1) + ".");
       }
       if (e.length && a.etap === e.length) {
         a.zakonczony = true;
-        b.splice(0, b.length, "Koniec. Dobra robota!");
+        g.splice(0, g.length, "Koniec. Dobra robota!");
       }
     }
     function A(E, j = {}) {
@@ -1901,21 +1901,21 @@ summary{cursor:pointer}
       if (s - i >= Gt && !c) {
         c = true;
         N();
-        b.push("Brak sygnału GPS.");
+        g.push("Brak sygnału GPS.");
       }
       if (s - r >= Gt && !y) {
         y = true;
         u = null;
-        b.push("Brak odczytu pulsometru.");
+        g.push("Brak odczytu pulsometru.");
       }
       x();
-      const h = e[a.etap];
+      const b = e[a.etap];
       const M = w();
-      if ((h == null ? void 0 : h.tetno) && u && u > h.tetno[1]) k("Tętno powyżej ustalonej strefy.");
-      else if ((h == null ? void 0 : h.tetno) && u && u < h.tetno[0]) k("Tętno poniżej ustalonej strefy.");
-      else if ((h == null ? void 0 : h.tempo) && M && i - m[0].t >= 1e4) {
-        if (M < h.tempo[0]) k("Tempo szybsze od planu.");
-        if (M > h.tempo[1]) k("Tempo wolniejsze od planu.");
+      if ((b == null ? void 0 : b.tetno) && u && u > b.tetno[1]) k("Tętno powyżej ustalonej strefy.");
+      else if ((b == null ? void 0 : b.tetno) && u && u < b.tetno[0]) k("Tętno poniżej ustalonej strefy.");
+      else if ((b == null ? void 0 : b.tempo) && M && i - m[0].t >= 1e4) {
+        if (M < b.tempo[0]) k("Tempo szybsze od planu.");
+        if (M > b.tempo[1]) k("Tempo wolniejsze od planu.");
       }
       return f();
     }
@@ -1984,9 +1984,9 @@ summary{cursor:pointer}
     function i(r, u = 1) {
       const { tempo: d, puls: m, brakGPS: p, brakBpm: c, skok: y } = r;
       if (!Number.isInteger(u) || u < 1 || u > 60) throw new Error("Niepoprawny krok.");
-      let b = a.wynik();
+      let g = a.wynik();
       const k = [];
-      for (let N = 0; N < u && !b.zakonczony && !b.pauza; N++) {
+      for (let N = 0; N < u && !g.zakonczony && !g.pauza; N++) {
         if (!l) {
           s += 1 / d;
           o++;
@@ -1996,10 +1996,10 @@ summary{cursor:pointer}
         if (p) delete S.gps;
         else if (y && N === 0) S.gps.lon += 0.1;
         if (c) delete S.bpm;
-        b = a.krok(o * 1e3, S);
-        k.push(...b.mowa);
+        g = a.krok(o * 1e3, S);
+        k.push(...g.mowa);
       }
-      return J(W({}, b), { mowa: k });
+      return J(W({}, g), { mowa: k });
     }
     return {
       krok: i,
@@ -2181,7 +2181,7 @@ summary{cursor:pointer}
       r.napis = "";
       r.id = null;
     }
-    function b(w) {
+    function g(w) {
       y();
       r.sesja++;
       r.tryb = w;
@@ -2228,7 +2228,7 @@ summary{cursor:pointer}
         y();
         if (r.tryb === "rozmowa") r.sesja++;
       } else if (f.typ === "trening") {
-        b("trening");
+        g("trening");
         i = Bn("odcinki");
         k(i.krok({ tempo: 300, puls: 140 }));
         c(r.etap);
@@ -2237,24 +2237,24 @@ summary{cursor:pointer}
         k(i.krok({ tempo: 300, puls: 140 }, 5));
         if (r.ukonczony) {
           i = null;
-          b("wynik");
+          g("wynik");
           c("meta");
         } else if (r.etap !== x) {
           y();
           c(r.etap);
         }
       } else if (f.typ === "pauza" || f.typ === "wznow") {
-        b("trening");
+        g("trening");
         k(f.typ === "pauza" ? i.pauza() : i.wznow());
         c(f.typ);
       } else if (f.typ === "pytanie" || f.typ === "odpowiedz") {
         c("razem");
       } else if (f.typ === "oddech") {
-        b("oddech");
+        g("oddech");
         r.technika = f.technika;
         c(f.technika);
       } else if (f.typ === "rozmowa" || f.typ === "analiza") {
-        b(f.typ);
+        g(f.typ);
         c(f.typ === "rozmowa" ? "witaj" : "analiza");
       }
       if (f.typ !== "tik" || r.ukonczony) m(w === "zegar" ? "Run" : "Core", f.typ);
@@ -2404,7 +2404,7 @@ summary{cursor:pointer}
       p(S);
       return S;
     }
-    async function b(N) {
+    async function g(N) {
       if (!o || n.stan().tryb !== "rozmowa") return "cisza";
       const S = n.stan().sesja;
       const w = ++l;
@@ -2426,7 +2426,7 @@ summary{cursor:pointer}
     }
     return {
       odpowiedz: y,
-      model: b,
+      model: g,
       polecenie: c,
       zakoncz: k,
       stan: n.stan,
@@ -2516,17 +2516,17 @@ summary{cursor:pointer}
     const n = Object.freeze({ webgl: 15, wasm: 15, cpu: 5 });
     const a = 16;
     const o = "Ten komputer jest za wolny na kamerę Czesława.";
-    function s(b) {
+    function s(g) {
       var k;
-      return (k = t.find((N) => !b.includes(N))) != null ? k : null;
+      return (k = t.find((N) => !g.includes(N))) != null ? k : null;
     }
-    function l(b, k) {
-      const N = 1e3 / n[b];
+    function l(g, k) {
+      const N = 1e3 / n[g];
       return Math.max(a, Math.ceil(N - k));
     }
     const i = "Nie widzę cię całego. Odsuń się trochę.";
     const r = "Jak coś boli, przerywamy i mówimy trenerowi.";
-    const u = "Jeden,Dwa,Trzy,Cztery,Pięć,Sześć,Siedem,Osiem,Dziewięć,Dziesięć,Jedenaście,Dwanaście,Trzynaście,Czternaście,Piętnaście,Szesnaście,Siedemnaście,Osiemnaście,Dziewiętnaście,Dwadzieścia".split(",").map((b) => b + ".");
+    const u = "Jeden,Dwa,Trzy,Cztery,Pięć,Sześć,Siedem,Osiem,Dziewięć,Dziesięć,Jedenaście,Dwanaście,Trzynaście,Czternaście,Piętnaście,Szesnaście,Siedemnaście,Osiemnaście,Dziewiętnaście,Dwadzieścia".split(",").map((g) => g + ".");
     const d = () => [
       o,
       i,
@@ -2540,21 +2540,21 @@ summary{cursor:pointer}
       "Kolejne powtórzenie.",
       ...u
     ];
-    const m = (b, k) => Math.hypot(b.x - k.x, b.y - k.y);
-    function p(b, k, N) {
-      const S = m(b, k) * m(N, k);
+    const m = (g, k) => Math.hypot(g.x - k.x, g.y - k.y);
+    function p(g, k, N) {
+      const S = m(g, k) * m(N, k);
       return S ? Math.acos(
         Math.max(
           -1,
           Math.min(
             1,
-            ((b.x - k.x) * (N.x - k.x) + (b.y - k.y) * (N.y - k.y)) / S
+            ((g.x - k.x) * (N.x - k.x) + (g.y - k.y) * (N.y - k.y)) / S
           )
         )
       ) * 180 / Math.PI : NaN;
     }
-    const c = (b) => !!b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.score >= e.pewnosc;
-    function y(b = "przysiad") {
+    const c = (g) => !!g && Number.isFinite(g.x) && Number.isFinite(g.y) && g.score >= e.pewnosc;
+    function y(g = "przysiad") {
       let k = "czekaj";
       let N = 0;
       let S = 0;
@@ -2562,11 +2562,11 @@ summary{cursor:pointer}
       let f = null;
       let x = false;
       const A = /* @__PURE__ */ new Map();
-      function E(j, h) {
+      function E(j, b) {
         let M = "";
         let O = [];
-        let g = false;
-        const L = () => ({ licznik: N, czas: S, wskazowka: M, mowa: O, powtorzenie: g, faza: b === "deska" ? x ? "utrzymanie" : "ustawienie" : k });
+        let h = false;
+        const L = () => ({ licznik: N, czas: S, wskazowka: M, mowa: O, powtorzenie: h, faza: g === "deska" ? x ? "utrzymanie" : "ustawienie" : k });
         const v = [
           [5, 11, 13, 15],
           [6, 12, 14, 16]
@@ -2574,8 +2574,8 @@ summary{cursor:pointer}
         const z = v.filter((F) => F.every((ie) => c(j[ie])));
         function _() {
           var F;
-          if (M && h - ((F = A.get(M)) != null ? F : -Infinity) >= e.glos) {
-            A.set(M, h);
+          if (M && b - ((F = A.get(M)) != null ? F : -Infinity) >= e.glos) {
+            A.set(M, b);
             O.push(M);
           }
         }
@@ -2588,13 +2588,13 @@ summary{cursor:pointer}
           _();
           return L();
         }
-        if (w !== null && h - w > e.przerwa) {
+        if (w !== null && b - w > e.przerwa) {
           k = "czekaj";
           f = null;
           w = null;
         }
-        const C = w === null ? 0 : Math.max(0, h - w);
-        w = h;
+        const C = w === null ? 0 : Math.max(0, b - w);
+        w = b;
         const B = j.map(
           (F, ie) => c(F) && c(f == null ? void 0 : f[ie]) ? J(W({}, F), {
             x: F.x * e.alfa + f[ie].x * (1 - e.alfa),
@@ -2604,7 +2604,7 @@ summary{cursor:pointer}
         f = B;
         const [Z, V, ee, $] = z[0].map((F) => B[F]);
         const I = p(V, ee, $);
-        if (b === "deska") {
+        if (g === "deska") {
           const F = x;
           x = false;
           const ie = $.x - Z.x;
@@ -2631,7 +2631,7 @@ summary{cursor:pointer}
           else if (k === "dol" && I >= e.gora) {
             k = "gora";
             N++;
-            g = true;
+            h = true;
             O.push(u[N - 1] || "Kolejne powtórzenie.");
           } else if (k === "zejscie" && I >= e.gora) {
             k = "gora";
@@ -2691,7 +2691,7 @@ summary{cursor:pointer}
       let p = 0;
       let c = "kalibracja";
       let y = 0;
-      let b;
+      let g;
       let k;
       let N = 0;
       let S = -Infinity;
@@ -2701,9 +2701,9 @@ summary{cursor:pointer}
       let A;
       let E = false;
       let j = 0;
-      function h() {
+      function b() {
         c = "kalibracja";
-        b = null;
+        g = null;
         k = null;
         f = "";
         A = null;
@@ -2714,15 +2714,15 @@ summary{cursor:pointer}
         N = 0;
         x = "";
       }
-      function M(O, g) {
+      function M(O, h) {
         const L = O.filter(s).length;
         const v = Math.round(L * 100 / 17);
         const z = [5, 6, 11, 12].some((D) => s(O[D]));
-        const _ = w !== null && (g - w > 750 || g < w);
-        const C = w === null || _ ? 0 : g - w;
+        const _ = w !== null && (h - w > 750 || h < w);
+        const C = w === null || _ ? 0 : h - w;
         if (_) {
-          h();
-          u == null ? void 0 : u.krok([], g);
+          b();
+          u == null ? void 0 : u.krok([], h);
         }
         const B = ["birdDog", "deadBug", "pompki"].includes(r);
         const Z = ["wykrok", "wspiecia", "jaskolka", "birdDog", "deadBug", "wspinaczka", "plankBok"].includes(r);
@@ -2733,9 +2733,9 @@ summary{cursor:pointer}
         function $(D) {
           const P = [];
           if (ee) P.push(e.kwestie().slice(-20)[m - 1] || "Kolejne powtórzenie.");
-          else if (D === t && g - S >= 4e3) {
+          else if (D === t && h - S >= 4e3) {
             P.push(t);
-            S = g;
+            S = h;
           }
           return {
             stan: D === t ? "brak" : c,
@@ -2752,37 +2752,37 @@ summary{cursor:pointer}
           };
         }
         if (V.length < (Z ? 2 : 1) || u && !s(O[0])) {
-          h();
-          u == null ? void 0 : u.krok([], g);
+          b();
+          u == null ? void 0 : u.krok([], h);
           return $(t);
         }
         if (k && k !== V[0]) {
-          h();
-          u == null ? void 0 : u.krok([], g);
+          b();
+          u == null ? void 0 : u.krok([], h);
         }
         k = V[0];
-        w = g;
+        w = h;
         const I = O.map((D, P) => s(D) && s(A == null ? void 0 : A[P]) ? J(W({}, D), { x: (D.x + A[P].x) / 2, y: (D.y + A[P].y) / 2 }) : D);
         A = I;
         const [F, ie, te, se, K, G] = V[0].map((D) => I[D]);
         const ne = o(F, se);
         if (ne < 32 || o(K, G) < 12) {
-          h();
-          u == null ? void 0 : u.krok([], g);
+          b();
+          u == null ? void 0 : u.krok([], h);
           return $(t);
         }
         if (y < 4) {
-          if (b && o(b, se) > ne * 0.1) {
+          if (g && o(g, se) > ne * 0.1) {
             y = 0;
             N = 0;
           }
-          if (!y) b = se;
+          if (!y) g = se;
           y++;
           if (r === "wspiecia") N += (I[15].y + I[16].y) / 8;
           return $(_ ? "Przerwa w pomiarze. Ustaw się ponownie." : "Kalibracja. Pozostań w miejscu.");
         }
         if (u) {
-          const D = u.krok(O.map((P) => s(P) ? P : null), g);
+          const D = u.krok(O.map((P) => s(P) ? P : null), h);
           m = D.licznik;
           p = D.czas;
           return J(W(W({}, $("")), D), { stan: D.wskazowka === t ? "brak" : D.faza });
@@ -2939,7 +2939,7 @@ summary{cursor:pointer}
     let p = "wyłączona";
     let c = null;
     let y = null;
-    let b = null;
+    let g = null;
     let k = false;
     let N = false;
     let S = 0;
@@ -2949,10 +2949,10 @@ summary{cursor:pointer}
     let A = null;
     let E = null;
     let j = null;
-    let h;
+    let b;
     let M;
     let O = false;
-    let g = 0;
+    let h = 0;
     let L = "wyłączony";
     let v = "wyłączony";
     let z = "brak pomiaru";
@@ -3040,9 +3040,9 @@ summary{cursor:pointer}
       v = "oczekuje";
       _ = null;
       C = false;
-      b = null;
+      g = null;
       O = false;
-      const K = ++g;
+      const K = ++h;
       let G;
       try {
         G = new t.Worker("./detektor.js");
@@ -3053,18 +3053,18 @@ summary{cursor:pointer}
       let ne = false;
       let oe;
       let de;
-      const ke = () => !k && K === g;
+      const ke = () => !k && K === h;
       w = u.dodaj(() => {
         M == null ? void 0 : M();
-        h == null ? void 0 : h();
+        b == null ? void 0 : b();
         G.onmessage = null;
         G.onerror = null;
         G.terminate();
       });
       function R(Y = 0) {
-        h == null ? void 0 : h();
+        b == null ? void 0 : b();
         if (ke() && !N && !O && ne) {
-          h = u.pozniej(le, i.odstep(c, Y));
+          b = u.pozniej(le, i.odstep(c, Y));
         }
       }
       ie = R;
@@ -3128,24 +3128,24 @@ summary{cursor:pointer}
         M();
         O = false;
         const D = d();
-        b = D - oe;
+        g = D - oe;
         if (!N && de === S && !f.muted) {
           y = j !== null && D > j ? 1e3 / (D - j) : null;
           j = D;
           const U = Y.wynik;
           const ze = (P = U[0]) == null ? void 0 : P.score;
-          if (b > 250) z = "przeciążenie";
+          if (g > 250) z = "przeciążenie";
           else if (!U.length) z = "pusto";
           else if (U.length > 1) z = "kilka osób";
           else if (!Number.isFinite(ze) || ze < 0.35 || ze > 1) z = "niepewna";
           else z = "osoba";
-          r.probka(z === "osoba" ? U : [], oe, b);
+          r.probka(z === "osoba" ? U : [], oe, g);
           if (z === "pewna") {
             _ = null;
             C = false;
           } else if (_ === null && !C) B();
         }
-        R(b);
+        R(g);
         s();
       };
       M = u.pozniej(q, st.backend);
@@ -3161,7 +3161,7 @@ summary{cursor:pointer}
       if (k || N === K) return;
       N = K;
       S++;
-      h == null ? void 0 : h();
+      b == null ? void 0 : b();
       r.pauza(K);
       y = j = null;
       z = K ? "pauza" : "brak pomiaru";
@@ -3223,7 +3223,7 @@ summary{cursor:pointer}
         jakosc: z,
         przekroczono: C,
         fps: y,
-        ms: b,
+        ms: g,
         zasoby: u.ile()
       })
     };
@@ -3304,14 +3304,14 @@ summary{cursor:pointer}
       const c = o;
       const y = Ue[m];
       n(y);
-      const b = Xt(e)[t.glos];
-      if (!t.mowa || !b) {
+      const g = Xt(e)[t.glos];
+      if (!t.mowa || !g) {
         p == null ? void 0 : p();
         return true;
       }
       const k = e.performance.now();
       const N = new e.SpeechSynthesisUtterance(y);
-      N.voice = b;
+      N.voice = g;
       N.lang = "pl-PL";
       N.rate = t.tempo;
       N.volume = t.glosnosc;
@@ -3365,7 +3365,15 @@ summary{cursor:pointer}
       postMessage(p, c) {
         if (p.klatka) return super.postMessage(J(W({}, p), { wyslano: performance.timeOrigin + performance.now() }), c);
         const y = o && p.backend !== "webgl" ? 160 : 640;
-        super.postMessage(J(W({}, p), { profil: { szer: y, watki: o ? 1 : 0 } }));
+        const g = new URL("/wagi/", location.origin);
+        const k = p.skrypty.map((N) => new URL(new URL(N).pathname.split("/").pop(), g).href);
+        super.postMessage({
+          backend: p.backend,
+          skrypty: k,
+          wasm: g.href,
+          modelUrl: new URL("model.json", g).href,
+          profil: { szer: y, watki: o ? 1 : 0 }
+        });
       }
     }
     const u = {
@@ -3392,8 +3400,8 @@ summary{cursor:pointer}
         return {
           probka(p, c, y) {
             if (i) return;
-            const b = t(p, y);
-            m({ typ: b ? "sylwetka" : "utrata", faza: "podglad" });
+            const g = t(p, y);
+            m({ typ: g ? "sylwetka" : "utrata", faza: "podglad" });
           },
           pauza() {
           },
@@ -3447,45 +3455,45 @@ summary{cursor:pointer}
       trwa: "Spacja: pauza. Strzałki: wstecz i dalej.",
       po: "Enter: jeszcze raz. T: inny trening. Esc: powrót do rozmowy."
     };
-    function m(g, L) {
-      if (g === 1) return L[0];
-      var v = g % 10, z = g % 100;
+    function m(h, L) {
+      if (h === 1) return L[0];
+      var v = h % 10, z = h % 100;
       return v >= 2 && v <= 4 && !(z >= 12 && z <= 14) ? L[1] : L[2];
     }
-    function p(g, L) {
-      if (g === 1 && L === "z") return "jedna";
-      if (g === 1 && L === "n") return "jedno";
-      if (g === 2 && L === "z") return "dwie";
-      return Number.isInteger(g) && g >= 0 && g <= 20 ? t[g] : String(g);
+    function p(h, L) {
+      if (h === 1 && L === "z") return "jedna";
+      if (h === 1 && L === "n") return "jedno";
+      if (h === 2 && L === "z") return "dwie";
+      return Number.isInteger(h) && h >= 0 && h <= 20 ? t[h] : String(h);
     }
-    function c(g) {
-      return g ? g.charAt(0).toUpperCase() + g.slice(1) : "";
+    function c(h) {
+      return h ? h.charAt(0).toUpperCase() + h.slice(1) : "";
     }
-    function y(g) {
-      return g ? g.charAt(0).toLowerCase() + g.slice(1) : "";
+    function y(h) {
+      return h ? h.charAt(0).toLowerCase() + h.slice(1) : "";
     }
-    function b(g) {
-      return g.strony === "noga" ? "nogę" : "stronę";
+    function g(h) {
+      return h.strony === "noga" ? "nogę" : "stronę";
     }
     var k = {
-      wstep: function(g) {
-        var L = g.cwiczenia.length;
-        return g.nazwa + ". " + (g.poCo ? g.poCo + " " : "") + c(p(L, "n")) + " " + m(L, n) + ", " + p(g.rundy, "z") + " " + m(g.rundy, a) + ". " + o;
+      wstep: function(h) {
+        var L = h.cwiczenia.length;
+        return h.nazwa + ". " + (h.poCo ? h.poCo + " " : "") + c(p(L, "n")) + " " + m(L, n) + ", " + p(h.rundy, "z") + " " + m(h.rundy, a) + ". " + o;
       },
-      przygotowanie: function(g) {
-        return "Przygotowanie. Pierwsze ćwiczenie: " + y(g.nazwa) + ".";
+      przygotowanie: function(h) {
+        return "Przygotowanie. Pierwsze ćwiczenie: " + y(h.nazwa) + ".";
       },
-      start: function(g) {
-        return g.nazwa + "." + (g.strony ? " Połowa czasu na każdą " + b(g) + "." : "") + " Start!";
+      start: function(h) {
+        return h.nazwa + "." + (h.strony ? " Połowa czasu na każdą " + g(h) + "." : "") + " Start!";
       },
-      zmiana: function(g) {
-        return g.strony === "noga" ? "Zmiana nogi!" : "Zmiana strony!";
+      zmiana: function(h) {
+        return h.strony === "noga" ? "Zmiana nogi!" : "Zmiana strony!";
       },
-      przerwa: function(g, L) {
-        return (L ? "Koniec rundy. " : "") + "Przerwa. Następne ćwiczenie: " + y(g.nazwa) + ".";
+      przerwa: function(h, L) {
+        return (L ? "Koniec rundy. " : "") + "Przerwa. Następne ćwiczenie: " + y(h.nazwa) + ".";
       },
-      koniec: function(g) {
-        return "Koniec treningu." + (g ? " Dobra robota!" : "") + " Chwila spokojnego oddechu, a dalej prowadzi trener.";
+      koniec: function(h) {
+        return "Koniec treningu." + (h ? " Dobra robota!" : "") + " Chwila spokojnego oddechu, a dalej prowadzi trener.";
       },
       pauza: function() {
         return "Pauza.";
@@ -3494,14 +3502,14 @@ summary{cursor:pointer}
         return "Wracamy.";
       }
     };
-    function N(g) {
-      return Array.isArray(g) && g.length === 3 && g.every(Number.isInteger) && g[2] > 0 && g[0] <= g[1] ? g : null;
+    function N(h) {
+      return Array.isArray(h) && h.length === 3 && h.every(Number.isInteger) && h[2] > 0 && h[0] <= h[1] ? h : null;
     }
-    function S(g, L, v) {
-      return L && Number.isInteger(g) && g >= L[0] && g <= L[1] && (g - L[0]) % L[2] === 0 ? g : v;
+    function S(h, L, v) {
+      return L && Number.isInteger(h) && h >= L[0] && h <= L[1] && (h - L[0]) % L[2] === 0 ? h : v;
     }
-    function w(g, L) {
-      var v = g && g.obwod || {}, z = v.zakres || {}, _ = L || {}, C = { przygotowanie: v.przygotowanie };
+    function w(h, L) {
+      var v = h && h.obwod || {}, z = v.zakres || {}, _ = L || {}, C = { przygotowanie: v.przygotowanie };
       l.forEach(function(Z) {
         C[Z] = S(_[Z], N(z[Z]), v[Z]);
       });
@@ -3510,8 +3518,8 @@ summary{cursor:pointer}
       });
       return B ? C : null;
     }
-    function f(g, L, v) {
-      var z = g || {}, _ = z.sklad && Object.prototype.hasOwnProperty.call(z.sklad, L) ? z.sklad[L] : null, C = w(z, v);
+    function f(h, L, v) {
+      var z = h || {}, _ = z.sklad && Object.prototype.hasOwnProperty.call(z.sklad, L) ? z.sklad[L] : null, C = w(z, v);
       if (!Array.isArray(_) || !C) return null;
       var B = z.cwiczenia || {}, Z = z.strony || {}, V = [];
       _.forEach(function(ee) {
@@ -3529,13 +3537,13 @@ summary{cursor:pointer}
         przygotowanie: C.przygotowanie
       };
     }
-    function x(g) {
-      return Object.keys(g && g.sklad || {}).filter(function(L) {
-        return !!f(g, L);
+    function x(h) {
+      return Object.keys(h && h.sklad || {}).filter(function(L) {
+        return !!f(h, L);
       });
     }
-    function A(g, L) {
-      var v = g && g.obrazy && typeof L === "string" && Object.prototype.hasOwnProperty.call(g.obrazy, L) ? g.obrazy[L] : null;
+    function A(h, L) {
+      var v = h && h.obrazy && typeof L === "string" && Object.prototype.hasOwnProperty.call(h.obrazy, L) ? h.obrazy[L] : null;
       if (!v || typeof v !== "object") return null;
       function z(Z, V) {
         return typeof Z === "string" && V.test(Z) ? i + Z : "";
@@ -3548,23 +3556,23 @@ summary{cursor:pointer}
       if (!C && !B) return null;
       return { klatki: C ? [C] : [], film: B, miniatura: C };
     }
-    function E(g) {
-      var L = g.cwiczenia.length * g.rundy;
-      return g.przygotowanie + L * g.praca + (L - 1) * g.przerwa;
+    function E(h) {
+      var L = h.cwiczenia.length * h.rundy;
+      return h.przygotowanie + L * h.praca + (L - 1) * h.przerwa;
     }
-    function j(g) {
-      var L = Math.floor(g / 60), v = g % 60;
+    function j(h) {
+      var L = Math.floor(h / 60), v = h % 60;
       return L + ":" + (v < 10 ? "0" : "") + v;
     }
-    function h(g) {
-      var L = [], v = g && g.obwod || {}, z = N((v.zakres || {}).rundy), _ = {};
+    function b(h) {
+      var L = [], v = h && h.obwod || {}, z = N((v.zakres || {}).rundy), _ = {};
       function C(B) {
         if (B && L.indexOf(B) < 0) L.push(B);
       }
       if (!z) return L;
-      x(g).forEach(function(B) {
-        for (var Z = z[0]; Z <= z[1]; Z += z[2]) C(k.wstep(f(g, B, { rundy: Z })));
-        f(g, B).cwiczenia.forEach(function(V) {
+      x(h).forEach(function(B) {
+        for (var Z = z[0]; Z <= z[1]; Z += z[2]) C(k.wstep(f(h, B, { rundy: Z })));
+        f(h, B).cwiczenia.forEach(function(V) {
           _[V.id] = V;
         });
       });
@@ -3583,8 +3591,8 @@ summary{cursor:pointer}
       C(k.wracamy());
       return L;
     }
-    function M(g) {
-      var L = g.N || {}, v = g.zegar;
+    function M(h) {
+      var L = h.N || {}, v = h.zegar;
       var z = {
         faza: "rozmowa",
         plan: null,
@@ -3604,19 +3612,19 @@ summary{cursor:pointer}
       };
       function _(P) {
         try {
-          if (typeof g.mow === "function") g.mow(P);
+          if (typeof h.mow === "function") h.mow(P);
         } catch (U) {
         }
       }
       function C() {
         try {
-          if (typeof g.cisza === "function") g.cisza();
+          if (typeof h.cisza === "function") h.cisza();
         } catch (P) {
         }
       }
       function B() {
         try {
-          if (typeof g.naZmiane === "function") g.naZmiane(X());
+          if (typeof h.naZmiane === "function") h.naZmiane(X());
         } catch (P) {
         }
       }
@@ -3875,8 +3883,8 @@ summary{cursor:pointer}
         tik: te
       };
     }
-    function O(g) {
-      var L = g.dokument, v = g.N;
+    function O(h) {
+      var L = h.dokument, v = h.N;
       if (!x(v).length) return null;
       function z(T) {
         return L.getElementById(T);
@@ -3885,7 +3893,7 @@ summary{cursor:pointer}
         z(T).textContent = re;
       }
       var C = z("cz-scena"), B = z("cz-kwestie"), Z = true, V = "rozmowa", ee = [], $ = [];
-      var I = M({ N: v, zegar: g.zegar, mow: g.mow, cisza: g.cisza, naZmiane: Ze });
+      var I = M({ N: v, zegar: h.zegar, mow: h.mow, cisza: h.cisza, naZmiane: Ze });
       function F(T) {
         var re = T && T.detail > 0 ? T.currentTarget : null;
         if (re && typeof re.blur === "function") re.blur();
@@ -4105,7 +4113,7 @@ summary{cursor:pointer}
           var ve = T.etap === "przerwa" ? T.nastepne : T.cwiczenie, Ct = T.plan.cwiczenia.length, Xe = "";
           if (T.etap === "przygotowanie") Xe = "Pierwsze ćwiczenie";
           else if (T.etap === "przerwa") Xe = "Następne ćwiczenie" + (T.koniecRundy ? " · runda " + (T.runda + 1) + " z " + T.plan.rundy : "");
-          else if (ve.strony) Xe = T.zmiana ? "Zmień " + b(ve) : "Połowa czasu na każdą " + b(ve);
+          else if (ve.strony) Xe = T.zmiana ? "Zmień " + g(ve) : "Połowa czasu na każdą " + g(ve);
           else Xe = T.nastepne ? "Następne: " + T.nastepne.nazwa : "Ostatnie ćwiczenie";
           z("cz-tr-trwa").setAttribute("data-etap", T.etap);
           z("cz-tr-trwa").setAttribute("data-pauza", T.pauza ? "1" : "0");
@@ -4126,7 +4134,7 @@ summary{cursor:pointer}
         if (re !== V) {
           V = re;
           try {
-            if (typeof g.poZmianie === "function") g.poZmianie();
+            if (typeof h.poZmianie === "function") h.poZmianie();
           } catch (he) {
           }
         }
@@ -4143,7 +4151,7 @@ summary{cursor:pointer}
       programy: x,
       czasTreningu: E,
       mmss: j,
-      kwestie: h,
+      kwestie: b,
       silnik: M,
       podlacz: O,
       obraz: A,
@@ -4174,13 +4182,13 @@ summary{cursor:pointer}
       const p = m * u;
       let c = "gotowy";
       let y = 0;
-      let b = 0;
+      let g = 0;
       let k = -1;
       function N() {
         if (c !== "trwa") return;
-        const E = Math.max(r(), b);
-        y = Math.min(p, y + E - b);
-        b = E;
+        const E = Math.max(r(), g);
+        y = Math.min(p, y + E - g);
+        g = E;
         if (y >= p) c = "koniec";
       }
       function S() {
@@ -4201,27 +4209,27 @@ summary{cursor:pointer}
           k = -2;
         }
         if (c !== "trwa" && c !== "pauza") return j;
-        let h = y % m;
+        let b = y % m;
         let M = 0;
-        while (M < d.length - 1 && h >= d[M] * 1e3) {
-          h -= d[M] * 1e3;
+        while (M < d.length - 1 && b >= d[M] * 1e3) {
+          b -= d[M] * 1e3;
           M++;
         }
         const O = d[M] * 1e3;
         j.faza = t[M];
-        j.pozostalo = Math.ceil((O - h) / 1e3);
-        j.skala = n[M] + (n[M + 1] - n[M]) * h / O;
-        const g = E * d.length + M;
-        if (c === "trwa" && k !== g) {
+        j.pozostalo = Math.ceil((O - b) / 1e3);
+        j.skala = n[M] + (n[M + 1] - n[M]) * b / O;
+        const h = E * d.length + M;
+        if (c === "trwa" && k !== h) {
           j.mowa.push(t[M] + ".");
-          k = g;
+          k = h;
         }
         return j;
       }
       function w() {
         if (c === "trwa" || c === "pauza") return S();
         y = 0;
-        b = r();
+        g = r();
         k = -1;
         c = "trwa";
         return S();
@@ -4233,7 +4241,7 @@ summary{cursor:pointer}
       }
       function x() {
         if (c === "pauza") {
-          b = r();
+          g = r();
           c = "trwa";
         }
         return S();
@@ -4291,9 +4299,9 @@ summary{cursor:pointer}
     et(s, 1, 8);
     et(r, 0, 300);
     for (let y = 1; y <= s; y++) {
-      for (const b of m) {
-        const k = ao(b);
-        if (typeof b !== "string" || !Object.hasOwn(We, k) && (a || !Object.hasOwn(St.cwiczenia, k))) throw RangeError("Brak ćwiczenia w tym trybie.");
+      for (const g of m) {
+        const k = ao(g);
+        if (typeof g !== "string" || !Object.hasOwn(We, k) && (a || !Object.hasOwn(St.cwiczenia, k))) throw RangeError("Brak ćwiczenia w tym trybie.");
         const N = n || no.has(k);
         const S = N ? et(l, 1, 600) : et(i, 1, 99);
         const w = u && ["wykrok", "plankBok", "jaskolka", "birdDog", "deadBug", "wspinaczka"].includes(k);
@@ -4314,14 +4322,14 @@ summary{cursor:pointer}
     let l = -Infinity;
     let i = "brak";
     let r = 0, u = 0, d = "pokaz", m = false, p;
-    let c = t(), y = 0, b = 0, k = "";
+    let c = t(), y = 0, g = 0, k = "";
     function N(x) {
       d = x;
       y = 0;
       k = "";
       i = "brak";
       if (d === "praca") {
-        u = b = 0;
+        u = g = 0;
         l = -Infinity;
         if (a) p = Vn.utworz(n[r].id);
       } else p = null;
@@ -4346,7 +4354,7 @@ summary{cursor:pointer}
         return f();
       }
       if (m) return f();
-      const h = n[r];
+      const b = n[r];
       if (d === "przerwa" && y >= n[r - 1].przerwa * 1e3) N("pokaz");
       else if (d === "pokaz" && y >= 5e3) N("praca");
       else if (d === "praca") {
@@ -4356,22 +4364,22 @@ summary{cursor:pointer}
           if (j <= l) return f();
           if (j - l > 250) p.krok([], j);
           l = j;
-          const g = O ? M.keypoints.map((v) => (v == null ? void 0 : v.score) <= 1 ? v : null) : [];
-          const L = p.krok(g, j);
+          const h = O ? M.keypoints.map((v) => (v == null ? void 0 : v.score) <= 1 ? v : null) : [];
+          const L = p.krok(h, j);
           i = O && L.obecny ? L.stan : "brak";
           k = (A == null ? void 0 : A.length) > 1 ? "W kadrze może zostać jedna osoba." : !O ? "Nie widzę cię pewnie. Wstrzymuję liczenie." : L.wskazowka;
-          if (O && L.obecny && (!h.strona || L.strona === h.strona)) {
-            if (h.czas) u += Math.max(0, L.czas - b) / 1e3;
+          if (O && L.obecny && (!b.strona || L.strona === b.strona)) {
+            if (b.czas) u += Math.max(0, L.czas - g) / 1e3;
             else if (L.powtorzenie) u++;
           }
-          b = L.czas;
-        } else if (!a && h.czas) u = Math.min(h.cel, y / 1e3);
+          g = L.czas;
+        } else if (!a && b.czas) u = Math.min(b.cel, y / 1e3);
         else if (!a && x === "dodaj") u++;
-        if (u >= h.cel) {
-          u = h.cel;
+        if (u >= b.cel) {
+          u = b.cel;
           S();
           r++;
-          N(r === n.length ? "koniec" : h.przerwa ? "przerwa" : "pokaz");
+          N(r === n.length ? "koniec" : b.przerwa ? "przerwa" : "pokaz");
         }
       }
       return f();
@@ -4409,15 +4417,15 @@ summary{cursor:pointer}
       const c = Math.min(d, Math.floor(r / (o + s)));
       if (c === d && l !== "stop") l = "koniec";
       const y = r % (o + s);
-      const b = y < o ? "Wdech" : "Wydech";
-      const k = l === "trwa" && b !== u ? [b + "."] : [];
-      u = b;
+      const g = y < o ? "Wdech" : "Wydech";
+      const k = l === "trwa" && g !== u ? [g + "."] : [];
+      u = g;
       return {
         stan: l,
         ukonczone: c,
         cykle: d,
         cykl: Math.min(d, c + 1),
-        faza: b,
+        faza: g,
         mowa: k,
         pozostalo: Math.ceil((y < o ? o : o + s) - y),
         skala: 0.55 + 0.45 * (y < o ? y / o : 1 - (y - o) / s)
@@ -4453,12 +4461,12 @@ summary{cursor:pointer}
   (() => {
     "use strict";
     const e = "http://www.w3.org/2000/svg";
-    const t = (j, h, M, O, g = M, L = O, v = null) => ({ h: j, b: h, noga: M, reka: O, tyl: g, druga: L, nos: v });
-    const n = (j, h, M, O, g) => ({
+    const t = (j, b, M, O, h = M, L = O, v = null) => ({ h: j, b, noga: M, reka: O, tyl: h, druga: L, nos: v });
+    const n = (j, b, M, O, h) => ({
       opis: j,
-      czas: h,
-      pozy: g ? [M, O, g, g, O, M] : [M, O, O, M],
-      cel: g ? 2 : 1
+      czas: b,
+      pozy: h ? [M, O, h, h, O, M] : [M, O, O, M],
+      cel: h ? 2 : 1
     });
     const a = t(
       [150, 114],
@@ -4493,13 +4501,13 @@ summary{cursor:pointer}
     const p = [184, 158, 232, 165, 240, 150];
     const c = [64, 158, 39, 130];
     const y = t([150, 191], [91, 191], m, d, [139, 138, 187, 138, 191, 123], [83, 148, 83, 114]);
-    const b = [96, 199, 61, 200];
-    const k = t([156, 161], [96, 149], [207, 172, 256, 181, 244, 202], b);
+    const g = [96, 199, 61, 200];
+    const k = t([156, 161], [96, 149], [207, 172, 256, 181, 244, 202], g);
     const N = t(
       [156, 161],
       [96, 149],
       [207, 172, 256, 192, 237, 202],
-      b,
+      g,
       [209, 168, 258, 186, 239, 196],
       [96, 107, 96, 65]
     );
@@ -4512,19 +4520,19 @@ summary{cursor:pointer}
       [120, 145, 161, 157],
       [0, 0]
     );
-    function w(j, h, M) {
-      const O = h ? 114 : 96;
-      const g = j ? [203, 198, 244, 174, 255, 158] : [209, M ? 181 : 158, 256, 182, 244, 202];
+    function w(j, b, M) {
+      const O = b ? 114 : 96;
+      const h = j ? [203, 198, 244, 174, 255, 158] : [209, M ? 181 : 158, 256, 182, 244, 202];
       const L = j ? [154, M ? 183 : 158] : [156, M ? 175 : 138];
       const v = [M ? 88 : 96, M ? 170 : 111];
-      const z = [M ? h ? 133 : 132 : O + 5, M ? h ? 160 : 178 : 154, O, 201];
+      const z = [M ? b ? 133 : 132 : O + 5, M ? b ? 160 : 178 : 154, O, 201];
       return t(
         L,
         v,
-        g,
+        h,
         z,
-        g,
-        [z[0] - 8, z[1] - 5, O - (h ? 5 : 20), 197]
+        h,
+        [z[0] - 8, z[1] - 5, O - (b ? 5 : 20), 197]
       );
     }
     const f = {
@@ -4672,7 +4680,7 @@ summary{cursor:pointer}
         ]
       }
     };
-    function x({ h: j, b: h, noga: M, reka: O, tyl: g, druga: L, nos: v }, z) {
+    function x({ h: j, b, noga: M, reka: O, tyl: h, druga: L, nos: v }, z) {
       const _ = [];
       function C(G, ne, ...oe) {
         _.push([G, ne, "M" + oe.map((de) => de.map(Math.round).join(" ")).join(" L")]);
@@ -4682,10 +4690,10 @@ summary{cursor:pointer}
       const V = "#faf4e9";
       const ee = "#7181ac";
       const $ = (G, ne, oe) => G.map((de, ke) => de + (ne[ke] - de) * oe);
-      const I = Math.hypot(h[0] - j[0], h[1] - j[1]);
-      const F = $(h, j, -26 / I);
+      const I = Math.hypot(b[0] - j[0], b[1] - j[1]);
+      const F = $(b, j, -26 / I);
       F[1] = Math.min(194, F[1]);
-      const ie = v || [9 * Math.sign(h[0] - j[0] || 1), 2];
+      const ie = v || [9 * Math.sign(b[0] - j[0] || 1), 2];
       const te = F.map((G, ne) => G + ie[ne]);
       function se(G, ne) {
         const oe = G.slice(0, 2);
@@ -4697,16 +4705,16 @@ summary{cursor:pointer}
       function K(G, ne) {
         const oe = G.slice(0, 2);
         const de = G.slice(2);
-        C(ne ? "#bd805e" : B, 11, h, oe, de);
-        C(ne ? "#ad3712" : "#ff793e", 16, h, $(h, oe, 0.43));
+        C(ne ? "#bd805e" : B, 11, b, oe, de);
+        C(ne ? "#ad3712" : "#ff793e", 16, b, $(b, oe, 0.43));
         C(ne ? "#8a331c" : Z, 12, $(oe, de, 0.79), $(oe, de, 0.87));
       }
-      se(g, true);
+      se(h, true);
       K(L, true);
-      C(B, 13, h, F);
-      C(Z, 28, j, h);
-      C("#ff8146", 31, $(h, j, 0.27), h);
-      C("#344060", 28, j, $(j, h, 0.08));
+      C(B, 13, b, F);
+      C(Z, 28, j, b);
+      C("#ff8146", 31, $(b, j, 0.27), b);
+      C("#344060", 28, j, $(j, b, 0.08));
       se(M, false);
       if (z) K(O, false);
       C(B, 25, F, F);
@@ -4715,16 +4723,16 @@ summary{cursor:pointer}
       if (!z) K(O, false);
       return _;
     }
-    function A(j, h, M) {
-      const O = j.createElementNS(e, h);
-      for (const [g, L] of Object.entries(M)) O.setAttribute(g, L);
+    function A(j, b, M) {
+      const O = j.createElementNS(e, b);
+      for (const [h, L] of Object.entries(M)) O.setAttribute(h, L);
       return O;
     }
-    function E(j, { dokument: h = document, ruch: M = !matchMedia("(prefers-reduced-motion: reduce)").matches } = {}) {
+    function E(j, { dokument: b = document, ruch: M = !matchMedia("(prefers-reduced-motion: reduce)").matches } = {}) {
       if (!Object.hasOwn(f, j)) throw new RangeError("Nieznane ćwiczenie.");
-      const { opis: O, pozy: g, czas: L, cel: v } = f[j];
+      const { opis: O, pozy: h, czas: L, cel: v } = f[j];
       const z = globalThis.BM_CWICZENIA_NAZWY.cwiczenia[j];
-      const _ = A(h, "svg", {
+      const _ = A(b, "svg", {
         xmlns: e,
         viewBox: "0 0 320 230",
         role: "img",
@@ -4733,26 +4741,26 @@ summary{cursor:pointer}
         "stroke-linejoin": "round",
         fill: "none"
       });
-      const C = A(h, "title", {});
+      const C = A(b, "title", {});
       C.textContent = z;
       _.append(C);
-      _.append(A(h, "path", { d: "M26 209 L294 209", stroke: "#424259", "stroke-width": 2 }));
-      _.append(A(h, "ellipse", { cx: 160, cy: 210, rx: 78, ry: 5, fill: "#07070a" }));
+      _.append(A(b, "path", { d: "M26 209 L294 209", stroke: "#424259", "stroke-width": 2 }));
+      _.append(A(b, "ellipse", { cx: 160, cy: 210, rx: 78, ry: 5, fill: "#07070a" }));
       if (j === "pompkiDiament") {
-        _.append(A(h, "path", {
+        _.append(A(b, "path", {
           d: "M237 66 L248 48 L261 65 L248 76 L237 66",
           stroke: "#ff8248",
           "stroke-width": 5
         }));
       }
-      const B = [...g, g[0]].map((ee) => x(ee, j === "superman"));
-      const Z = B.map((ee, $) => $ / g.length).join(";");
-      const V = g.map(() => "0.38 0 0.62 1").join(";");
+      const B = [...h, h[0]].map((ee) => x(ee, j === "superman"));
+      const Z = B.map((ee, $) => $ / h.length).join(";");
+      const V = h.map(() => "0.38 0 0.62 1").join(";");
       for (const [ee, [$, I, F]] of B[v].entries()) {
-        const ie = A(h, "path", { stroke: $, "stroke-width": I, d: F });
+        const ie = A(b, "path", { stroke: $, "stroke-width": I, d: F });
         const te = B.map((se) => se[ee][2]);
         if (M && te.some((se) => se !== F)) {
-          ie.append(A(h, "animate", {
+          ie.append(A(b, "animate", {
             attributeName: "d",
             values: te.join(";"),
             keyTimes: Z,
@@ -4768,7 +4776,7 @@ summary{cursor:pointer}
     }
     globalThis.BM_CWICZENIA_ANIMACJE = {
       ilustracja: E,
-      opisy: Object.fromEntries(Object.entries(f).map(([j, h]) => [j, h.opis]))
+      opisy: Object.fromEntries(Object.entries(f).map(([j, b]) => [j, b.opis]))
     };
   })();
 
@@ -4782,9 +4790,9 @@ summary{cursor:pointer}
       return d * m > 0 ? 2 * d * m / (d + m) : 0;
     }
     function a(d, m, p, c, y) {
-      const b = n(m - d, p - m);
+      const g = n(m - d, p - m);
       const k = n(p - m, c - p);
-      const N = m + y * y * (3 - 2 * y) * (p - m) + y * (1 - y) * ((1 - y) * b - y * k);
+      const N = m + y * y * (3 - 2 * y) * (p - m) + y * (1 - y) * ((1 - y) * g - y * k);
       return Math.round(N * 100) / 100;
     }
     function o(d, m) {
@@ -4796,8 +4804,8 @@ summary{cursor:pointer}
       const p = d.getAttribute("values").split(";");
       const c = o(m, p.length - 1);
       const y = p[0];
-      const b = /-?\d+(?:\.\d+)?/g;
-      const k = c.map((w) => p[w].match(b).map(Number));
+      const g = /-?\d+(?:\.\d+)?/g;
+      const k = c.map((w) => p[w].match(g).map(Number));
       const N = k.length;
       const S = [];
       for (let w = 0; w < N; w++) {
@@ -4806,9 +4814,9 @@ summary{cursor:pointer}
         const A = k[(w + 1) % N];
         const E = k[(w + 2) % N];
         for (let j = 0; j < t; j++) {
-          let h = 0;
-          S.push(y.replace(b, () => {
-            const M = h++;
+          let b = 0;
+          S.push(y.replace(g, () => {
+            const M = b++;
             return String(a(f[M], x[M], A[M], E[M], j / t));
           }));
         }
@@ -4849,31 +4857,31 @@ summary{cursor:pointer}
       const E = Math.round(A);
       return Math.floor(E / 60) + ":" + String(E % 60).padStart(2, "0");
     }
-    function p(A, E, j, h) {
+    function p(A, E, j, b) {
       return (M) => {
-        if (A === E) return (j + h) / 2;
+        if (A === E) return (j + b) / 2;
         const O = Math.min(1, Math.max(0, (M - A) / (E - A)));
-        return j + O * (h - j);
+        return j + O * (b - j);
       };
     }
-    function c(A, E, j, h) {
+    function c(A, E, j, b) {
       const M = A.ownerDocument.createElementNS(n, E);
-      for (const [O, g] of Object.entries(j)) {
-        M.setAttribute(O, String(g));
+      for (const [O, h] of Object.entries(j)) {
+        M.setAttribute(O, String(h));
       }
-      if (h !== void 0) M.textContent = String(h);
+      if (b !== void 0) M.textContent = String(b);
       A.appendChild(M);
       return M;
     }
-    function y(A, E, j, h, M, O = "start") {
-      c(A, "text", { x: E, y: j, class: M, "text-anchor": O }, h);
+    function y(A, E, j, b, M, O = "start") {
+      c(A, "text", { x: E, y: j, class: M, "text-anchor": O }, b);
     }
-    function b(A, E, j, h) {
+    function g(A, E, j, b) {
       const M = A.createElementNS(n, "svg");
       M.setAttribute("viewBox", "0 0 620 292");
       M.setAttribute("class", "czeslaw-wykres");
       M.setAttribute("role", "img");
-      M.setAttribute("aria-label", [E, j, ...h].join(", "));
+      M.setAttribute("aria-label", [E, j, ...b].join(", "));
       y(M, 22, 42, E, "tytul");
       if (j) y(M, o, 42, j, "jednostka", "end");
       return M;
@@ -4881,7 +4889,7 @@ summary{cursor:pointer}
     function k(A) {
       return a + (A + 0.5) * i;
     }
-    function N(A, E, j, h) {
+    function N(A, E, j, b) {
       for (const M of E) {
         const O = j(M);
         c(A, "line", {
@@ -4891,7 +4899,7 @@ summary{cursor:pointer}
           y2: O,
           class: "siatka"
         });
-        y(A, a - 10, O + 7, h(M), "os", "end");
+        y(A, a - 10, O + 7, b(M), "os", "end");
       }
       for (let M = 0; M < e; M++) {
         y(A, k(M), 274, t[M], "os", "middle");
@@ -4899,19 +4907,19 @@ summary{cursor:pointer}
     }
     function S(A, E = []) {
       const j = (E != null ? E : []).slice(-e);
-      const h = e - j.length;
+      const b = e - j.length;
       if (!j.some(r)) return null;
       const M = j.map(
-        (z, _) => t[_ + h] + ": " + (r(z) ? d(z) : "brak danych")
+        (z, _) => t[_ + b] + ": " + (r(z) ? d(z) : "brak danych")
       );
-      const O = b(A, "Dystans tygodniowy", "km", M);
-      const g = Math.max(...j.filter(r));
-      const L = Math.max(1, Math.ceil(g / 2));
+      const O = g(A, "Dystans tygodniowy", "km", M);
+      const h = Math.max(...j.filter(r));
+      const L = Math.max(1, Math.ceil(h / 2));
       const v = p(0, 2 * L, l, s);
       N(O, [0, L, 2 * L], v, d);
       j.forEach((z, _) => {
         if (!r(z)) return;
-        const C = k(_ + h);
+        const C = k(_ + b);
         c(O, "rect", {
           x: C - 36,
           y: v(z),
@@ -4924,24 +4932,24 @@ summary{cursor:pointer}
       });
       return O;
     }
-    function w(A, E, j, h) {
-      const M = h === "tempo";
+    function w(A, E, j, b) {
+      const M = b === "tempo";
       const O = M ? m : d;
-      const g = (E != null ? E : []).slice(-e).map(
+      const h = (E != null ? E : []).slice(-e).map(
         (K) => (K != null ? K : []).filter((G) => (G == null ? void 0 : G.rodzaj) === j)
       );
-      const L = e - g.length;
-      const v = g.flatMap(
+      const L = e - h.length;
+      const v = h.flatMap(
         (K, G) => K.map((ne, oe) => ({
           x: a + (G + L + (oe + 0.5) / K.length) * i,
           tydzien: G + L,
-          wartosc: ne[h]
+          wartosc: ne[b]
         }))
       );
       const z = v.filter((K) => u(K.wartosc));
       if (!z.length) return null;
       const _ = z.map((K) => t[K.tydzien] + ": " + O(K.wartosc));
-      const C = b(
+      const C = g(
         A,
         M ? "Tempo" : "Średnie tętno",
         M ? "min/km" : "uderzenia/min",
@@ -5000,18 +5008,18 @@ summary{cursor:pointer}
       };
     }
     function x(A, E, j) {
-      const h = [
+      const b = [
         { pole: "km", nazwa: "Dystans", jednostka: "km", sprawdz: r, format: d },
         { pole: "tempo", nazwa: "Tempo", jednostka: "min/km", sprawdz: u, format: m }
-      ].filter(({ pole: g, sprawdz: L }) => L(E == null ? void 0 : E[g]) && L(j == null ? void 0 : j[g]));
-      if (!h.length) return null;
-      const M = h.map(
-        ({ pole: g, nazwa: L, jednostka: v, format: z }) => L + ", plan " + z(E[g]) + ", zrobione " + z(j[g]) + " " + v
+      ].filter(({ pole: h, sprawdz: L }) => L(E == null ? void 0 : E[h]) && L(j == null ? void 0 : j[h]));
+      if (!b.length) return null;
+      const M = b.map(
+        ({ pole: h, nazwa: L, jednostka: v, format: z }) => L + ", plan " + z(E[h]) + ", zrobione " + z(j[h]) + " " + v
       );
-      const O = b(A, "Ostatni trening", "", M);
-      for (const [g, L] of h.entries()) {
+      const O = g(A, "Ostatni trening", "", M);
+      for (const [h, L] of b.entries()) {
         const { pole: v, nazwa: z, jednostka: _, format: C } = L;
-        const B = 22 + g * 300;
+        const B = 22 + h * 300;
         const Z = p(0, Math.max(E[v], j[v], 1), 0, 272);
         y(O, B, 88, z + " (" + _ + ")", "jednostka");
         for (const [V, ee] of [E, j].entries()) {
@@ -5143,19 +5151,19 @@ summary{cursor:pointer}
     Se(Array.isArray(s) && ((c = s.at(-1)) == null ? void 0 : c.do) === a);
     let l = 0;
     let i = 0;
-    const r = s.map((b) => {
-      Se(tt(b.tempo) && tt(b.do) && b.do > l);
-      const k = { od: l, do: b.do, tempo: b.tempo, czas: i };
-      i += (b.do - l) * b.tempo / 1e3;
-      l = b.do;
+    const r = s.map((g) => {
+      Se(tt(g.tempo) && tt(g.do) && g.do > l);
+      const k = { od: l, do: g.do, tempo: g.tempo, czas: i };
+      i += (g.do - l) * g.tempo / 1e3;
+      l = g.do;
       return k;
     });
     Se(Number.isFinite(i) && (t === null || Math.abs(i - t) < 1e-3));
-    const u = ((y = e.harmonogram) != null ? y : []).map(({ typ: b, s: k }) => {
-      Se(lo.includes(b) && tt(k) && (t === null || k < t));
-      return { typ: b, s: k };
-    }).sort((b, k) => b.s - k.s);
-    const d = (b) => e.elektronika === true && e[b] === true;
+    const u = ((y = e.harmonogram) != null ? y : []).map(({ typ: g, s: k }) => {
+      Se(lo.includes(g) && tt(k) && (t === null || k < t));
+      return { typ: g, s: k };
+    }).sort((g, k) => g.s - k.s);
+    const d = (g) => e.elektronika === true && e[g] === true;
     return {
       meta: n,
       limit: t,
@@ -5183,7 +5191,7 @@ summary{cursor:pointer}
     const l = [];
     let i = 0, r = 0, u = 0, d = 0;
     let m = false, p = false, c = false, y = false;
-    let b = 0;
+    let g = 0;
     let k = false;
     let N = -Infinity;
     function S() {
@@ -5205,7 +5213,7 @@ summary{cursor:pointer}
       };
     }
     function w(f) {
-      var h, M;
+      var b, M;
       Se(!y && Number.isSafeInteger(f.s) && f.s >= i && (n.limit === null || f.s <= n.limit));
       const x = f.typ;
       Se(["czas", "gps", "brak", "pauza", "wznow", "kolo", "potwierdz", "stop", "bol"].includes(x));
@@ -5213,9 +5221,9 @@ summary{cursor:pointer}
       if (x === "brak") Se(n.gps);
       if (x === "pauza") Se(!m);
       if (x === "wznow") Se(m);
-      if (x === "kolo") Se(!m && s.length < 5e4 && f.s > ((M = (h = s.at(-1)) == null ? void 0 : h.s) != null ? M : 0));
+      if (x === "kolo") Se(!m && s.length < 5e4 && f.s > ((M = (b = s.at(-1)) == null ? void 0 : b.s) != null ? M : 0));
       if (x === "potwierdz") Se(Number.isInteger(f.nr) && f.nr >= 0 && f.nr < l.length && !l[f.nr].potwierdzone);
-      const A = b;
+      const A = g;
       if (!m) r += f.s - i;
       i = f.s;
       if (x === "pauza") {
@@ -5227,16 +5235,16 @@ summary{cursor:pointer}
       if (x === "potwierdz") l[f.nr].potwierdzone = true;
       if (x === "gps" || x === "kolo") {
         const O = x === "gps" ? f.m : (s.length + 1) * n.petla;
-        const g = Math.floor(O / n.petla) - s.length;
-        if (g > 5e4 || !Number.isFinite(O)) throw new RangeError("Nadmiar okrążeń.");
-        for (let L = 0; L < g; L++) {
+        const h = Math.floor(O / n.petla) - s.length;
+        if (h > 5e4 || !Number.isFinite(O)) throw new RangeError("Nadmiar okrążeń.");
+        for (let L = 0; L < h; L++) {
           const v = (s.length + 1) * n.petla;
           if (n.meta !== null && v > n.meta) break;
           const z = x === "kolo" ? i : c || k ? null : A + (i - A) * (v - u) / (O - u);
           s.push({ metr: v, s: z, plan: Qt(n, v), reczne: x === "kolo" });
         }
         u = n.meta === null ? O : Math.min(n.meta, O);
-        b = i;
+        g = i;
         k = false;
         if (x === "gps") c = false;
       }
@@ -5392,7 +5400,7 @@ summary{cursor:pointer}
       o = null;
     }
     function u(d, m) {
-      var b, k;
+      var g, k;
       if (["stop", "awaria", "rozlaczenie"].includes(d)) r(d);
       if (!Number.isFinite(m) || m < i) throw RangeError("Czas.");
       i = m;
@@ -5423,10 +5431,10 @@ summary{cursor:pointer}
           const x = [Et, f, w, f, [0.55, 1.3, 2.7], uo, [0.55, 1.3, 2.7], Et];
           const A = Math.min(7, (m - N) / 550);
           const E = Math.floor(A);
-          p = po(x[E], (b = x[E + 1]) != null ? b : Et, A - E);
+          p = po(x[E], (g = x[E + 1]) != null ? g : Et, A - E);
           c = "Podawanie";
           if (x.some((j) => ia(ra, j) > e)) r("Poza zasięgiem");
-          else if (ft.some((j, h) => h !== S && t[h] && ia(j, p) < 0.27)) r("Kolizja");
+          else if (ft.some((j, b) => b !== S && t[b] && ia(j, p) < 0.27)) r("Kolizja");
           else {
             if (A >= 2) t[S] = false;
             if (A >= 5) s = true;
@@ -5451,18 +5459,18 @@ summary{cursor:pointer}
   function sa(e, t, n) {
     const a = e.getContext("2d");
     const o = ([p, c, y]) => {
-      const b = n * Math.PI / 180;
-      const k = y * Math.cos(b) - p * Math.sin(b);
+      const g = n * Math.PI / 180;
+      const k = y * Math.cos(g) - p * Math.sin(g);
       const N = 820 / (10 - k);
-      return [400 + (p * Math.cos(b) + y * Math.sin(b)) * N, 340 + (k * 0.39 - c) * N];
+      return [400 + (p * Math.cos(g) + y * Math.sin(g)) * N, 340 + (k * 0.39 - c) * N];
     };
     a.clearRect(0, 0, e.width, e.height);
-    function s(p, c, y, b = 2) {
+    function s(p, c, y, g = 2) {
       a.beginPath();
       a.moveTo(...o(p));
       a.lineTo(...o(c));
       a.strokeStyle = y;
-      a.lineWidth = b;
+      a.lineWidth = g;
       a.lineCap = "round";
       a.stroke();
     }
@@ -5476,18 +5484,18 @@ summary{cursor:pointer}
     }
     s([0, 0, 0], [0, 2.5, 0], "#555866", 56);
     s([-1, 2.6, 0], [1, 2.6, 0], "#dbdce8", 64);
-    function l(p, c, y, b) {
+    function l(p, c, y, g) {
       const k = p.map((N, S) => (N + c[S]) / 2);
       k[0] += y * 0.52;
       k[1] += 0.29;
       for (const [N, S] of [[p, k], [k, c]]) {
         s(N, S, "#090a0d", 24);
-        s(N, S, b, 16);
+        s(N, S, g, 16);
       }
       for (const N of [p, k, c]) {
         s(N, N, "#797c8b", 30);
         s(N, N, "#191a23", 22);
-        s(N, N, b, 9);
+        s(N, N, g, 9);
       }
     }
     s([-1, 2.6, 0], [1, 2.6, 0], "#10121b", 54);
@@ -5556,35 +5564,35 @@ summary{cursor:pointer}
     kamera: r,
     klucz: u
   }) {
-    if (![e, s, t].every(mt) || t >= 180 || n !== void 0 && (!mt(n) || n >= 180) || ![l, o].every((h) => Number.isFinite(h) && h >= 0) || !["nad", "pod"].includes(i)) throw new RangeError("Sprawdź wymiary i kąty.");
+    if (![e, s, t].every(mt) || t >= 180 || n !== void 0 && (!mt(n) || n >= 180) || ![l, o].every((b) => Number.isFinite(b) && b >= 0) || !["nad", "pod"].includes(i)) throw new RangeError("Sprawdź wymiary i kąty.");
     const d = ca(t);
     const m = n === void 0 ? d * 480 / 640 : ca(n);
     const p = fo(e, a);
-    const c = u === void 0 ? p : p.filter((h) => h.klucz === u);
+    const c = u === void 0 ? p : p.filter((b) => b.klucz === u);
     if (!c.length) throw new RangeError("Nieznany widok.");
-    const y = c.map((h) => J(W({}, h), {
-      polowaX: h.szerokosc / 2 + o,
-      polowaZ: h.glebokosc / 2 + o,
-      gora: h.wysokosc + o
+    const y = c.map((b) => J(W({}, b), {
+      polowaX: b.szerokosc / 2 + o,
+      polowaZ: b.glebokosc / 2 + o,
+      gora: b.wysokosc + o
     }));
-    const b = Math.max(...y.map((h) => h.polowaZ));
-    const k = Math.max(...y.map((h) => h.gora + m * h.polowaZ));
-    const N = (k - m * b - o) / 2;
+    const g = Math.max(...y.map((b) => b.polowaZ));
+    const k = Math.max(...y.map((b) => b.gora + m * b.polowaZ));
+    const N = (k - m * g - o) / 2;
     const S = i === "nad" ? s + l : 0;
     const w = r != null ? r : Lt(Math.max(N, S));
     if (!mt(w) || w < S) throw new RangeError("Kamera za nisko dla wybranego montażu TV.");
     const f = i === "nad" ? w - S : w + l;
-    const x = y.map((h) => {
-      const M = h.polowaX / d;
+    const x = y.map((b) => {
+      const M = b.polowaX / d;
       const O = (w + o) / m;
-      const g = (h.gora - w) / m;
-      const L = Lt(h.polowaZ + Math.max(M, O, g));
-      return J(W({}, h), { odleglosc: L, ogranicza: M >= Math.max(O, g) ? "szerokość" : O >= g ? "podłoga" : "góra" });
+      const h = (b.gora - w) / m;
+      const L = Lt(b.polowaZ + Math.max(M, O, h));
+      return J(W({}, b), { odleglosc: L, ogranicza: M >= Math.max(O, h) ? "szerokość" : O >= h ? "podłoga" : "góra" });
     });
-    const A = Math.max(...x.map((h) => h.odleglosc));
+    const A = Math.max(...x.map((b) => b.odleglosc));
     if (!Number.isFinite(A)) throw new RangeError("Nie można wyznaczyć kadru.");
-    const E = Lt(A + b);
-    const j = Lt(2 * Math.max(...y.map((h) => h.polowaX)));
+    const E = Lt(A + g);
+    const j = Lt(2 * Math.max(...y.map((b) => b.polowaX)));
     return {
       os: w,
       dolTV: f,
@@ -5811,7 +5819,7 @@ summary{cursor:pointer}
     const p = ue(i, "Przerwa (s)", 10, 0, 300);
     const c = ue(i, "Obie strony", false);
     const y = ce("");
-    const b = me();
+    const g = me();
     const k = () => ({
       program: a.value,
       grupa: o.value === "grupa",
@@ -5823,7 +5831,7 @@ summary{cursor:pointer}
       przerwa: +p.value,
       strony: c.checked
     });
-    Q(b, "Ćwicz bez kamery", () => sn(k()), "glowny");
+    Q(g, "Ćwicz bez kamery", () => sn(k()), "glowny");
     const N = ce("Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.");
     const S = me();
     H(S, "p", "Tylko podgląd. Powtórzenia potwierdzasz ręcznie.");
@@ -5873,10 +5881,10 @@ summary{cursor:pointer}
     const p = H(pe, "div", "", "wynik");
     const c = ce("");
     const y = ce("");
-    const b = me();
+    const g = me();
     let k = "", N, S = "", w = -1, f = !e.kamera;
     if (e.kamera) {
-      const j = Q(b, "Szkielet", () => {
+      const j = Q(g, "Szkielet", () => {
         u.hidden = !u.hidden;
         j.setAttribute("aria-pressed", String(!u.hidden));
         rt(u, r, [], 0);
@@ -5892,30 +5900,30 @@ summary{cursor:pointer}
       if (!f) return;
       const j = Math.floor(((a != null ? a : Me()) - n) / 1e3);
       l.textContent = Ge(j).slice(j >= 3600 ? 0 : 3);
-      const h = t.krok();
-      if (h.faza === "koniec") return Ye();
-      const M = h.etap;
-      const O = [h.faza, M.runda, M.seria, M.id, M.strona].join();
+      const b = t.krok();
+      if (b.faza === "koniec") return Ye();
+      const M = b.etap;
+      const O = [b.faza, M.runda, M.seria, M.id, M.strona].join();
       if (O !== S) {
         S = O;
         o.textContent = Fe(M.id) + " " + M.strona;
         zn(m, M.id);
-        ye.powiedz({ pokaz: "pokaz", praca: "praca", przerwa: "odpoczynek" }[h.faza]);
-        be(h.faza === "przerwa" ? "zegarek" : "skupienie");
+        ye.powiedz({ pokaz: "pokaz", praca: "praca", przerwa: "odpoczynek" }[b.faza]);
+        be(b.faza === "przerwa" ? "zegarek" : "skupienie");
       }
-      const g = h.faza === "praca";
-      A.hidden = !g || M.czas || h.pauza;
-      const L = g ? Math.ceil(M.cel - h.wartosc) : h.pozostalo;
-      if (M.czas && g && L <= 3 && L > 0 && L !== w && !h.pauza) {
+      const h = b.faza === "praca";
+      A.hidden = !h || M.czas || b.pauza;
+      const L = h ? Math.ceil(M.cel - b.wartosc) : b.pozostalo;
+      if (M.czas && h && L <= 3 && L > 0 && L !== w && !b.pauza) {
         ye.powiedz(["", "jeden", "dwa", "trzy"][L]);
       }
       w = L;
-      p.textContent = h.pauza ? "Pauza" : g ? M.czas ? L + " s" : h.wartosc + " / " + M.cel : (h.faza === "przerwa" ? "Przerwa " : "Pokaz ") + h.pozostalo;
-      c.textContent = k || ((z = We[M.id]) == null ? void 0 : z[1]) || h.widok || "";
-      const v = h.faza === "przerwa" ? M : h.kolejny;
+      p.textContent = b.pauza ? "Pauza" : h ? M.czas ? L + " s" : b.wartosc + " / " + M.cel : (b.faza === "przerwa" ? "Przerwa " : "Pokaz ") + b.pozostalo;
+      c.textContent = k || ((z = We[M.id]) == null ? void 0 : z[1]) || b.widok || "";
+      const v = b.faza === "przerwa" ? M : b.kolejny;
       y.textContent = (M.czas ? "Na czas" : "Ręcznie") + " · Runda " + M.runda + " · Seria " + M.seria + " · " + (v ? "Dalej " + Fe(v.id) : "Ostatni etap");
     }
-    const A = Q(b, "+ Powtórzenie", () => yt(), "glowny");
+    const A = Q(g, "+ Powtórzenie", () => yt(), "glowny");
     A.hidden = true;
     yt = () => {
       if (!A.hidden && f) {
@@ -5923,39 +5931,39 @@ summary{cursor:pointer}
         x();
       }
     };
-    const E = Q(b, "Pauza", () => Ce());
+    const E = Q(g, "Pauza", () => Ce());
     Ce = () => {
       if (!f) return;
       const j = t.stan().pauza ? "wznow" : "pauza";
-      const h = t.krok(j);
-      if (h.pauza) {
+      const b = t.krok(j);
+      if (b.pauza) {
         a = Me();
         rt(u, r, [], 0);
       } else if (a !== null) {
         n += Me() - a;
         a = null;
       }
-      N == null ? void 0 : N.wstrzymaj(h.pauza);
+      N == null ? void 0 : N.wstrzymaj(b.pauza);
       _e.polecenie(j);
-      E.textContent = h.pauza ? "Wznów" : "Pauza";
+      E.textContent = b.pauza ? "Wznów" : "Pauza";
       x();
     };
     Ye = () => {
       const j = t.krok("stop");
-      const h = t.raport().map((M) => Fe(M.id) + " " + M.strona + " " + Math.floor(M.wynik) + "/" + M.cel + (M.czas ? " s" : "")).join(" · ");
-      pn(j.wykonane + " z " + j.razem + " etapów", h || "Seria przerwana.", j.wykonane === j.razem);
+      const b = t.raport().map((M) => Fe(M.id) + " " + M.strona + " " + Math.floor(M.wynik) + "/" + M.cel + (M.czas ? " s" : "")).join(" · ");
+      pn(j.wykonane + " z " + j.razem + " etapów", b || "Seria przerwana.", j.wykonane === j.razem);
     };
-    Q(b, "Coś boli", fa);
+    Q(g, "Coś boli", fa);
     if (e.kamera) {
       c.textContent = "Czekam na kamerę.";
-      N = $t(r, (j, h) => {
-        d = Me() - h;
-        return rt(u, r, j, h);
+      N = $t(r, (j, b) => {
+        d = Me() - b;
+        return rt(u, r, j, b);
       }, () => {
         De(e.lustro ? "Lustro" : "Studio");
         Pe("Pomiar niedostępny. Możemy ćwiczyć bez kamery.");
-      }, (j, h) => {
-        un = W(W({}, j), h);
+      }, (j, b) => {
+        un = W(W({}, j), b);
         k = j.stan === "blokada" ? "Brak nowych klatek." : j.jakosc === "kilka osób" ? "W kadrze może zostać jedna osoba." : j.jakosc === "przeciążenie" ? "Za wolny pomiar. Nie liczę." : ["pusto", "częściowa", "niepewna"].includes(j.jakosc) ? "Sprawdź, czy widać całe ciało." : "";
         if (!f && j.model === "gotowy") {
           n = Me();
@@ -6012,11 +6020,11 @@ summary{cursor:pointer}
           ye.powiedz(y.faza === "Wstrzymaj" ? "wstrzymaj" : y.faza.toLowerCase());
           if (ge.wibracja && Le.wibracje) navigator.vibrate(45);
           if (r) {
-            const b = r.createOscillator(), k = r.createGain();
+            const g = r.createOscillator(), k = r.createGain();
             k.gain.value = 0.035;
-            b.connect(k).connect(r.destination);
-            b.start();
-            b.stop(r.currentTime + 0.09);
+            g.connect(k).connect(r.destination);
+            g.start();
+            g.stop(r.currentTime + 0.09);
           }
         }
       }
@@ -6097,9 +6105,9 @@ summary{cursor:pointer}
       ];
       H(o, "p", y[+n.value]);
       Ve([["Tydzień", m.km + " km"], ["Miesiąc", i.miesiac.razem.km + " km"], ["Rok", i.rok.km + " km"]], o);
-      const b = H(o, "div", "", "karta");
+      const g = H(o, "div", "", "karta");
       const k = BM_CZESLAW_WYKRESY.kilometry(document, d.map((S) => S.razem.km));
-      if (k) b.append(k);
+      if (k) g.append(k);
       H(o, "p", "Dni biegania w tygodniu " + m.dni + " · dobre odczucia " + m.odczucia.good + " · średnie tętno " + m.tetno + " ud./min");
       if (Ne) return;
       for (const [S, w] of i.rok.rekordy) H(o, "p", "Najlepszy start w historii okresu · " + S + " km w " + Ge(w));
@@ -6185,13 +6193,13 @@ summary{cursor:pointer}
       if (m) return;
       d++;
       const y = jt(d, 330 + 30 * Math.sin(d / 36), Math.round(139 + 12 * Math.sin(d / 30)));
-      const b = u.krok(d * 1e3, { gps: o.checked ? y.gps : void 0, bpm: s.checked ? y.bpm : void 0 });
-      const k = ea(b, { tempo: [390, 350, 330, 300], tetno: [120, 135, 150, 165] });
-      e.textContent = Ge(b.ms / 1e3);
-      t.textContent = Math.round(b.m) + " m";
-      n.textContent = b.brakBpm ? "brak" : (S = b.bpm) != null ? S : "brak";
-      l.textContent = (b.brakGPS ? "Brak GPS. " : "Tempo " + (b.wygladzone ? Math.round(b.wygladzone) + " s/km" : "brak")) + " · Strefa tętna " + ((w = k.tetno) != null ? w : "brak") + " · Średnio " + (b.srednie ? Math.round(b.srednie) + " s/km" : "brak");
-      r.push([b.brakGPS ? null : b.wygladzone, b.brakBpm ? null : b.bpm]);
+      const g = u.krok(d * 1e3, { gps: o.checked ? y.gps : void 0, bpm: s.checked ? y.bpm : void 0 });
+      const k = ea(g, { tempo: [390, 350, 330, 300], tetno: [120, 135, 150, 165] });
+      e.textContent = Ge(g.ms / 1e3);
+      t.textContent = Math.round(g.m) + " m";
+      n.textContent = g.brakBpm ? "brak" : (S = g.bpm) != null ? S : "brak";
+      l.textContent = (g.brakGPS ? "Brak GPS. " : "Tempo " + (g.wygladzone ? Math.round(g.wygladzone) + " s/km" : "brak")) + " · Strefa tętna " + ((w = k.tetno) != null ? w : "brak") + " · Średnio " + (g.srednie ? Math.round(g.srednie) + " s/km" : "brak");
+      r.push([g.brakGPS ? null : g.wygladzone, g.brakBpm ? null : g.bpm]);
       if (r.length > 300) r.shift();
       const N = i.getContext("2d");
       N.clearRect(0, 0, 900, 180);
@@ -6215,9 +6223,9 @@ summary{cursor:pointer}
         if (m) u.pauza(d * 1e3);
         else u.wznow(d * 1e3);
         _e.polecenie(m ? "pauza" : "wznow");
-        b.textContent = m ? "Wznów" : "Pauza";
+        g.textContent = m ? "Wznów" : "Pauza";
       };
-      const b = Q(c, "Pauza", () => Ce());
+      const g = Q(c, "Pauza", () => Ce());
       Q(c, "Okrążenie", () => Pe("Okrążenia · " + u.okrazenie().okrazenia.length));
       Ye = () => {
         const k = u.stop(d * 1e3);
@@ -6246,17 +6254,17 @@ summary{cursor:pointer}
         i.strokeStyle = y;
         i.lineWidth = 4;
         i.beginPath();
-        let b = true;
+        let g = true;
         for (let k = 0; k < e.ilosc; k++) {
           const N = e.klatka(k)[c];
           if (N === null) {
-            b = true;
+            g = true;
             continue;
           }
           const S = c === "tempo" ? 50 + (N - 330) : 145 - (N - 130) * 2;
-          if (b) i.moveTo(r(k), S);
+          if (g) i.moveTo(r(k), S);
           else i.lineTo(r(k), S);
-          b = false;
+          g = false;
         }
         i.stroke();
       }

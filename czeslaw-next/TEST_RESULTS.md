@@ -93,3 +93,7 @@ Odtwarzanie przez `node czeslaw-next/produkt/przegladarka.cjs` z ustawionym BM_C
 Next 238/238. W Chromium pełny automatyczny przebieg bez pomijania rozdziałów, 17/17 na ekranie 1366 × 768, oba rozmiary pionowe, brak próby HTTP w pracy z pliku. Zasymulowany obraz i punkty w osobnej próbie na serwerze lokalnym. Potwierdzono brak samoczynnego przyrostu wyniku oraz zakończenie strumienia i workera po Stop. Pierwsze podejście do wstrzyknięcia atrapy nie aktywowało domeny Page w narzędziu Chromium. Po korekcie ponowiono scenariusz.
 
 Po złożeniu wieloekranowego buildu pełna regresja Node z równoległością 2 zakończona kodem 0. Z 5116 testów zaliczono 5115, 0 porażek, 0 anulowanych i jedno pominięcie (blizna 172, brak migracji w tej gałęzi). Czas 408110,5365 ms. Podczas tej próby aktualizowano instrukcje i narzędzie pakowania poza kodem produktu.
+
+## Vision po 0.1 Alpha
+
+[Warunki, błędy i komplet pomiarów](lab/README.md). Trzy przebiegi CPU na silnik. Na tym wzorcu żadna konfiguracja nie spełnia obu celów stabilnie. Wybrany zestaw produktu, laboratorium i stref 12/12. Po przejściu na lokalne pliki pięć okien Chromium ponownie przeszło scenariusz synchronizacji i utraty połączenia. Dwa okna 4,05 FPS, p50/p95 inferencji 197,1/351,8 ms i 20 spóźnień na 81 wyników. Pięć okien 5,25 FPS, 149,5/240,1 ms i 5 spóźnień na 105 wyników. Nie wyciągać z tego wniosku, że dodatkowe okna przyspieszają analizę.

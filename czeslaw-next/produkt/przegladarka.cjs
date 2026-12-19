@@ -9,7 +9,7 @@ const przegladarka=process.env.BM_CHROMIUM;
 if(!przegladarka || !fs.existsSync(przegladarka)) throw Error('Ustaw BM_CHROMIUM.');
 const url=pathToFileURL(path.resolve(__dirname,'../../czeslaw-next.html')).href;
 const katalog=fs.mkdtempSync(path.join(__dirname,'.test-chromium-'));
-const proces=spawn(przegladarka,['--headless=new','--disable-webgl','--disable-gpu',
+const proces=spawn(przegladarka,['--headless=new',...(process.env.BM_LAB==='1'?[]:['--disable-webgl','--disable-gpu']),
   '--use-fake-device-for-media-stream','--disable-extensions','--disable-background-networking','--no-first-run','--disable-sync',
   '--remote-debugging-pipe','--user-data-dir='+katalog,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true});
@@ -361,7 +361,40 @@ async function strefy() {
     http.close();
   }
 }
-(process.env.BM_STREFY==='1'?strefy():testuj()).catch(e=>{process.exitCode=1;console.error(e.message);}).finally(async()=>{
+async function porownaj() {
+  const http=require('../lab/serwer.cjs').serwer();
+  await new Promise(ok=>http.listen(0,'127.0.0.1',ok));
+  try {
+    const dane=await wyslij('SystemInfo.getInfo');
+    const material=dane.gpu.devices.map(x=>[x.vendorString,x.deviceString].join(' ')).join(' ');
+    console.log('Grafika programowa zgłoszona przez Chromium',/swiftshader|llvmpipe|basic render/i.test(material));
+    const cpu=['movenet/wasm','media/CPU','onnx/wasm'];
+    const lista=process.env.BM_POWTORZ==='1'?[...cpu.slice().reverse(),...cpu]:
+      [...cpu,'movenet/webgl','media/GPU','onnx/webgpu'];
+    for(const tryb of lista) {
+      sesja=undefined;
+      const {targetId}=await wyslij('Target.createTarget',{url:'about:blank'});
+      sesja=(await wyslij('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+      try {
+        await wyslij('Page.enable');
+        await wyslij('Performance.enable');
+        await wyslij('Page.navigate',{url:'http://127.0.0.1:'+http.address().port+'/?silnik='+tryb});
+        for(let i=0;i<80;i++) {
+          await new Promise(ok=>setTimeout(ok,500));
+          if(await odczyt('!!globalThis.wynik')) break;
+        }
+        const w=await odczyt('globalThis.wynik')||{tryb,blad:'limit'};
+        const {metrics}=await wyslij('Performance.getMetrics');
+        for(const m of metrics) if(['TaskDuration','JSHeapUsedSize'].includes(m.name)) w[m.name]=m.value;
+        console.log(JSON.stringify(w));
+      } finally {
+        sesja=undefined;
+        await wyslij('Target.closeTarget',{targetId});
+      }
+    }
+  } finally {http.close();}
+}
+(process.env.BM_LAB==='1'?porownaj():process.env.BM_STREFY==='1'?strefy():testuj()).catch(e=>{process.exitCode=1;console.error(e.message);}).finally(async()=>{
   sesja=undefined;
   await wyslij('Browser.close');
 });

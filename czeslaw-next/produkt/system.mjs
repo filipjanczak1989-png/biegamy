@@ -93,7 +93,10 @@ export function podglad(wideo,nakladka,awaria,pokaz,lekki) {
     postMessage(d,lista) {
       if (d.klatka) return super.postMessage({...d,wyslano:performance.timeOrigin+performance.now()},lista);
       const szer=lekki && d.backend!=='webgl'?160:640;
-      super.postMessage({...d,profil:{szer,watki:lekki?1:0}});
+      const baza=new URL('/wagi/',location.origin);
+      const skrypty=d.skrypty.map(url=>new URL(new URL(url).pathname.split('/').pop(),baza).href);
+      super.postMessage({backend:d.backend,skrypty,wasm:baza.href,
+        modelUrl:new URL('model.json',baza).href,profil:{szer,watki:lekki?1:0}});
     }
   }
   const system={

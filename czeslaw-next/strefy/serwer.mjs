@@ -7,7 +7,6 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {isIP} from 'node:net';
 import {centrala,role} from './centrala.mjs';
 import lokalny from '../produkt/serwer.cjs';
-import proba from '../studio/proba.cjs';
 
 export const prywatny=ip=>isIP(ip)===4 && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
 function zasoby() {
@@ -35,7 +34,7 @@ export function serwer(s,{ip='127.0.0.1',tls,vision=false}={}) {
   if(lan && (!prywatny(ip)||!tls||vision)) throw Error('Wymagany prywatny adres i TLS.');
   const html=fs.readFileSync(fileURLToPath(new URL('../../czeslaw-next.html',import.meta.url)),'utf8')
     .replace("default-src 'none';","default-src 'none'; connect-src 'self';");
-  const pliki=vision?lokalny.serwer(proba.przygotuj()):null;
+  const pliki=vision?lokalny.serwer(lokalny.przygotuj()):null;
   async function obsluz(req,res) {
     const host=ip+':'+req.socket.localPort;
     const adres=(lan?'https':'http')+'://'+host;

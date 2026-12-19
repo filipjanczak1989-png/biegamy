@@ -17,3 +17,5 @@ Uruchom również `node czeslaw-next/mutacje.cjs` w Node 24. Skrypt testuje kopi
 Ostatni pełny test kodu na 943f8e97 jest zapisany w TEST_RESULTS.md. Wycena w robotyka/MAKIETA.md dotyczy przykładów z kart produktów. Nie jest listą zakupów ani wyceną systemu zabezpieczeń.
 
 Uruchom według [STUDIO.md](STUDIO.md). Wersję przenośną z czystego commitu składa polecenie `node czeslaw-next/produkt/paczka.cjs`. Sprawdź role, opóźnione żądanie z zakończonej sesji, utratę sieci oraz reset widoku przy cofnięciu dostępu. Przed przyjęciem przejrzyj granicę pomiędzy stroną offline, CSP serwera lokalnego i kontrolerem HTTPS. Nie otwieraj LAN ani kamery bez zgody.
+
+Przed opcjonalnym testem Vision przygotuj 13 plików komendą z [instrukcji Studio](STUDIO.md). Wcześniejsze wzmianki o pobieraniu wag przy starcie dotyczą 0.1. Laboratorium ma oddzielną instrukcję w lab/README.md.
