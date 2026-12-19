@@ -33,3 +33,5 @@ Włącz tryb samolotowy, wyłącz Wi-Fi i pozostaw komputer odłączony. Wykonaj
 | 7. Odzyskanie po przerwaniu | W kolejnym tygodniu po potwierdzeniu jednego kroku zamknij aplikację podczas następnego zapisu. Wróć do planu. | Widać ostatni zatwierdzony stan 1/16 albo 2/16, zależnie od momentu zatwierdzenia transakcji. Nigdy 0/16 lub 3/16. Najpierw sprawdź licznik, nie ponawiaj w ciemno. |
 
 **Granice odzyskiwania.** Stan jest przechowywany lokalnie w IndexedDB dla danego tygodnia. Po zmianie tygodnia nowy licznik zaczyna się od zera. Ten APK nie ma importu kopii, odtwarzania z chmury ani ekranu dawnych tygodni. Nie czyść pamięci aplikacji i nie odinstalowuj jej w ramach testu. W razie błędu wybierz „Sprawdź zapis” lub „Odśwież”. Jeżeli stan jest niezgodny, przerwij i zapisz numer kroku. Po próbie przywróć poprzednie ustawienia sieci.
+
+Uwaga o wersjach. W źródłach po d4f01327 zmieniono komunikat podsumowania lokalnego na „Wynik zapisano tylko na tym urządzeniu”. Zachowany APK z 0f2ab10e pozostał bez zmian i nadal ma wcześniejszą treść.
