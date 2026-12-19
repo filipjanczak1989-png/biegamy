@@ -612,19 +612,27 @@ function race() {
   ekran('Strategia startu','Race & Ultra   /   symulacja');
   const p=pola();
   const typ=wybor(p,'Format',{'5km':'5 km','10km':'10 km',polmaraton:'Półmaraton',maraton:'Maraton',
-    '50km':'50 km','100km':'100 km','100mil':'100 mil','6h':'6 godzin','12h':'12 godzin','24h':'24 godziny','48h':'48 godzin',dni:'Wiele dni'});
+    '50km':'50 km','100km':'100 km','100mil':'100 mil','6h':'6 godzin','12h':'12 godzin','24h':'24 godziny','48h':'48 godzin',dni:'Wiele dni',czas:'Własny czas',dystans:'Własny dystans'});
   if(stan==='Ultra') typ.value='24h';
   const tempo=pole(p,'Tempo w s/km',360,150,900);
   const petla=pole(p,'Pętla (m)',400,100,10000);
   const dni=pole(p,'Dni',3,2,30);
-  dni.parentElement.hidden=true;
-  typ.onchange=()=>{dni.parentElement.hidden=typ.value!=='dni';};
+  const minuty=pole(p,'Limit (min)',90,1,43200);
+  const metry=pole(p,'Dystans (m)',15000,100,500000);
+  const wymiary=new Map([['dni',dni],['czas',minuty],['dystans',metry]]);
+  typ.onchange=()=>{
+    for(const [format,pole] of wymiary) pole.parentElement.hidden=typ.value!==format;
+  };
+  typ.onchange();
   const awaria=pole(p,'Symuluj awarie',true);
   const akcept=pole(p,'Zatwierdzam symulację',false);
   const opcje=el(pulpit,'details');
   el(opcje,'summary','Strategia i przypomnienia');
   const grupa=el(opcje,'div','','pola');
   const podzial=wybor(grupa,'Tempo na połówkach',{rowne:'Równe',szybciej:'Druga szybciej o 10 s/km'});
+  const proba=wybor(grupa,'Symulacja od połowy dystansu',{
+    0:'Według planu',10:'Tempo wolniejsze o 10%',20:'Tempo wolniejsze o 20%'
+  });
   const zdarzenia=[
     ['picie','Picie'],['jedzenie','Jedzenie'],['przerwa','Przerwa'],
   ].map(([typ,nazwa])=>[typ,pole(grupa,nazwa+' · minuta',0,0,43200)]);
@@ -636,26 +644,34 @@ function race() {
   p.oninput=zmiana;
   grupa.oninput=zmiana;
   opis('Przed startem sprawdź regulamin elektroniki, komunikacji i pomocy. Tu GPS jest symulowany. Głos i pomoc zewnętrzna są wyłączone.');
-  const wynik=el(pulpit,'section');
+  const wynik=el(pulpit,'section','','raport-startu');
   guzik(rzad(),'Rozegraj zawody',()=>{
     if(!akcept.checked) return napis('Najpierw potwierdź strategię symulacji.');
     const o={format:typ.value,tempo:+tempo.value,petla:+petla.value,dni:+dni.value,
+      sekundy:+minuty.value*60,metry:+metry.value,
       zatwierdzona:true,elektronika:true,gps:true,ultra:true};
-    if(![tempo,petla,...(typ.value==='dni'?[dni]:[]),...zdarzenia.map(x=>x[1])].every(x=>x.value!=='' && x.checkValidity())) {
+    if(![tempo,petla,...(wymiary.has(typ.value)?[wymiary.get(typ.value)]:[]),...zdarzenia.map(x=>x[1])].every(x=>x.value!=='' && x.checkValidity())) {
       return napis('Sprawdź zakres i jednostki wpisanych liczb.');
     }
-    const cel=strategiaPlus(o);
+    let cel;
+    try {
+      cel=strategiaPlus(o);
+    } catch (blad) {
+      if(!(blad instanceof RangeError)) throw blad;
+      return napis('Limit symulacji to 50 000 okrążeń. Wydłuż pętlę lub skróć czas.');
+    }
     if(podzial.value==='szybciej') {
       o.odcinki=[{do:cel.cel/2,tempo:o.tempo+5},{do:cel.cel,tempo:o.tempo-5}];
     }
     o.harmonogram=zdarzenia.filter(([,x])=>+x.value>0).map(([typ,x])=>({typ,s:+x.value*60}));
     if(o.harmonogram.some(e=>e.s>=cel.czas)) return napis('Wybierz minutę przed planowaną metą.');
-    const w=symuluj(o,awaria.checked);
+    const w=symuluj(o,awaria.checked,+proba.value);
     opcje.open=false;
     wynik.replaceChildren();
     miary([['Dystans',(w.m/1000).toFixed(2)+' km'],['Czas',format(w.s)],['Okrążenia',w.okrazenia]],wynik);
     const roznica=w.odchylenieS===null?'Luka GPS · bez porównania':(w.odchylenieS>0?'+':'')+Math.round(w.odchylenieS)+' s względem planu';
     el(wynik,'p','Plan '+format(cel.czas)+' · aktywnie '+format(w.aktywny)+' · '+roznica);
+    if(+proba.value) el(wynik,'p','Symulacja od połowy planowanego dystansu · '+proba.value+'% więcej czasu na kilometr. Plan bez zmian.');
     if(w.zdarzenia.length) {
       const nazwy={picie:'Picie',jedzenie:'Jedzenie',przerwa:'Przerwa'};
       el(wynik,'p','Przypomnienia bez potwierdzenia · '+w.zdarzenia.map(x=>nazwy[x.typ]+' '+format(x.s)).join(' / '));

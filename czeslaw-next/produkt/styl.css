@@ -241,7 +241,7 @@ nav{position:relative;gap:.22rem}
 
 #miejsce section:has(details) p{margin-block:.35rem}
 #miejsce section details{margin-block:.5rem}
-main:has(#miejsce section details[open]){min-height:0;padding-block:1rem}
+main:has(#miejsce section details[open]),main:has(.raport-startu:not(:empty)){min-height:0;padding-block:1rem}
 
 /* Wyraźny fokus na pilocie i kontrast napisów z drugiego końca sali. */
 :where(button,select,input,summary):focus-visible{outline:3px solid #ffc095;outline-offset:3px}
@@ -330,3 +330,6 @@ main:has(.karta-ruchu[open]){min-height:0;padding-block:1rem}
 }
 
 #scena[data-mimika] .cz-glowa .cz-oko{animation:none!important}
+
+#miejsce .raport-startu p{margin-block:.22rem}
+#miejsce .raport-startu .miary{margin-block:.45rem}

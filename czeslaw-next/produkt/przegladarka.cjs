@@ -225,6 +225,35 @@ async function testuj() {
   await odczyt("document.querySelector('#miejsce section details').open=true");
   await czekaj("document.body.innerText.includes('Okrążenie 1')");
   await foto('ultra-analiza');
+  await odczyt(`(()=>{
+    const [format,podzial,proba]=document.querySelectorAll('#miejsce select');
+    format.value='dystans';
+    format.dispatchEvent(new Event('change'));
+    podzial.value='rowne';
+    proba.value='20';
+    proba.dispatchEvent(new Event('input',{bubbles:true}));
+    const [awarie,akcept]=document.querySelectorAll('#miejsce input[type=checkbox]');
+    awarie.click();
+    akcept.click();
+    return true;
+  })()`);
+  await klik('Rozegraj zawody');
+  await czekaj("document.body.innerText.includes('01:39:00') && document.body.innerText.includes('+540 s')");
+  await foto('ultra-tempo');
+  await odczyt(`(()=>{
+    const format=document.querySelector('#miejsce select');
+    format.value='czas';
+    format.dispatchEvent(new Event('change'));
+    const [tempo,petla,dni,minuty]=document.querySelectorAll('#miejsce input[type=number]');
+    tempo.value=150;
+    petla.value=100;
+    minuty.value=43200;
+    minuty.dispatchEvent(new Event('input',{bubbles:true}));
+    document.querySelectorAll('#miejsce input[type=checkbox]')[1].click();
+    return true;
+  })()`);
+  await klik('Rozegraj zawody');
+  await czekaj("document.body.innerText.includes('50 000 okrążeń')");
   await klik('Run');
   await odczyt("const planBiegu=document.querySelector('#miejsce select');planBiegu.value='interwaly';planBiegu.dispatchEvent(new Event('change'));true");
   await klik('Rozpocznij');
@@ -245,7 +274,7 @@ async function testuj() {
     const roz=await odczyt('[document.body.scrollWidth,innerWidth,document.body.scrollHeight,innerHeight]');
     console.log(id,roz);
     assert.ok(roz[0]<=roz[1]);
-    if(['ultra-analiza','biblioteka','robot-panel'].includes(id)) assert.ok(roz[2]<=roz[3]);
+    if(['ultra-analiza','ultra-tempo','biblioteka','robot-panel'].includes(id)) assert.ok(roz[2]<=roz[3]);
     if(process.env.BM_WIDOKI==='1') {
       const obraz=await wyslij('Page.captureScreenshot',{format:'jpeg',quality:86});
       fs.writeFileSync(path.join(__dirname,'widoki',id+'.jpg'),Buffer.from(obraz.data,'base64'));

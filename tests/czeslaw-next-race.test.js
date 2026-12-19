@@ -115,3 +115,41 @@ test('własny limit kończący się w chwili awarii ma ostatni pomiar',()=>{
   assert.ok(w.koniec);
   assert.ok(Math.abs(w.m-600000/360)<.001);
 });
+
+test('własna meta, spowolnienie i zmiana tempa bez modyfikacji planu',()=>{
+  const plan={...p,format:'dystans',metry:1000,odcinki:[{do:400,tempo:360},{do:1000,tempo:400}]};
+  const kopia=structuredClone(plan);
+  assert.equal(symuluj(plan,false,10).s,404);
+  assert.equal(symuluj(plan,false,20).s,424);
+  assert.equal(symuluj(plan).s,384);
+  assert.deepEqual(plan,kopia);
+  assert.throws(()=>symuluj(plan,false,30));
+  const sto=symuluj({...p,format:'100km',tempo:420},false,20);
+  assert.equal(sto.s,46200);
+  assert.equal(sto.odchylenieS,4200);
+  assert.equal(sto.koniec,true);
+});
+test('połowa celu czasowego i odzyskanie po awarii przez dwie doby',()=>{
+  const plan={...p,format:'czas',sekundy:172800};
+  const w=symuluj(plan,false,20);
+  assert.ok(Math.abs(w.m-440000)<.001);
+  const awaria=symuluj(plan,true,20);
+  assert.equal(awaria.koniec,true);
+  assert.equal(awaria.prognoza,null);
+  assert.ok(awaria.m<w.m);
+  assert.equal(awaria.aktywny,172680);
+});
+test('ponowne koło po luce w tej samej sekundzie nie powiększa dystansu',()=>{
+  const z=zawody(p);
+  z.krok({typ:'brak',s:10});
+  z.krok({typ:'gps',s:130,m:410});
+  assert.equal(z.miedzyczasy()[0].s,null);
+  assert.throws(()=>z.krok({typ:'kolo',s:130}));
+  assert.equal(z.raport().m,410);
+});
+test('uszkodzony dziennik nie otwiera nowej sesji',()=>{
+  const kopia=zawody(p).zapis();
+  for(const z of [null,false,0,'',{...kopia,dziennik:[{typ:'czas',s:3,m:8}]}]) {
+    assert.throws(()=>zawody(p,z));
+  }
+});

@@ -121,3 +121,11 @@ Pełna regresja uruchomiona z 7c81406c przed kolejną iteracją biblioteki dała
 ## Głos po bibliotece
 
 13/13 testów repertuaru i powiązanych modułów. 98/98 mutacji wykrytych. Chromium offline, emulacja odmowy, 40 pokazów i próba 10 powitań w laboratorium zakończone poprawnie po naprawie współdzielenia kolejki. Pierwszy ponowny start przeglądarki zatrzymany przy niskiej wolnej pamięci, kolejny przeszedł bez zmiany progu. Pomiar System.Speech opisany w GLOS.md.
+
+## Próby odporności
+
+Pełny przebieg rozpoczęty po 39be1446 wykonał 5158 testów w 480,10 s. 5157 przeszło, 0 błędów, 1 pominięta migracja. W trakcie tej próby trwała praca nad Ultra, więc wynik nie stanowi regresji zamrożonego końcowego commitu. Osobno 16/16 testów Race i wykryte 104/104 mutacje.
+
+Polecenie `node --expose-gc czeslaw-next/lab/trwalosc.mjs 10000` zakończyło 10 000/10 000 sesji w 7047 ms czasu rzeczywistego, CPU procesu 7594 ms. p95 cyklu sesji wyniosło 1,46 ms. Po 5000 zdarzeń utraty widoku i 5000 sesji ręcznych pozostał taki sam zestaw aktywnych zasobów Node (1). Sterta po wymuszonym GC po pierwszym tysiącu 5814 KiB, po ostatnim 5592 KiB. Dziesięć odtworzeń 48 godzin zawodów z przerwą, luką GPS i restartem zgadzało się ze wzorcem tego samego silnika. To przyspieszone testy logiki. Brak sprzętu, pracownika modelu, dźwięku oraz fizycznej pracy przez dwie doby.
+
+Chromium offline po poprawce. Widok ultra-tempo początkowo wymagał 1103 px wysokości. Zmiana samego marginesu nie wystarczyła. Po dostosowaniu minimalnej wysokości głównego obszaru oba scenariusze Ultra mieszczą się w 1920 × 1080. Test potwierdza wynik 1:39:00 dla 15 km i odchylenie +540 s oraz obsługę przekroczenia limitu liczby okrążeń.

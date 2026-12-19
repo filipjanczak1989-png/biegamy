@@ -54,3 +54,7 @@ Biblioteka. 40 ruchów w Studio i Body, w tym 18 wcześniejszych ilustracji i 22
 ## Alive i głos po bibliotece
 
 150 tekstów w 15 sytuacjach, nieregularne spojrzenia i osobny odsłuch w laboratorium. Pierwszy test ujawnił 8 zamiast 10 różnych powitań. Po rozdzieleniu kolejki odsłuchu i recepcji pełny przebieg Chromium zakończył się poprawnie. Pomiar lokalnej syntezy opisuje GLOS.md.
+
+## Odporność sesji i Ultra
+
+Po 39be1446. Zwykła ścieżka w Race obsługuje własny limit lub dystans. W strategii można zmienić symulowany przebieg od połowy dystansu. Wybrany procent zwiększa czas na kilometr w próbie, pozostawia strategię bez zmian. Utrata GPS wyłącza prognozę. Odtwarzanie zapisu sprawdza kształt każdego wpisu. Po luce GPS odrzucone jest drugie okrążenie w tej samej sekundzie co pomiar. Symulacja nie korzysta z telefonu ani rzeczywistych danych.

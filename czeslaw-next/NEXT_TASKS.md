@@ -17,3 +17,5 @@ Aktualizacja po próbie mostka. Walidacja formatu i odcięcie poprzedniej sesji 
 Biblioteka zawiera 40 ćwiczeń. Zlecić trenerowi ocenę opisów, kątów rysunków, dawek i przejść. Nie rozszerzać na tej podstawie kwalifikacji Vision.
 
 Po odsłuchu. Sprawdzić naturalność 150 kwestii i reakcje na urządzeniu, powtórzyć próby po odłączeniu sieci. Dalej testy trwałości i odporności sesji, scenariusze Ultra i kwalifikacja Vision. Nie odblokowywać liczenia.
+
+Kontynuacja po próbach Ultra. Rozpocznij od git status i HEAD codex/czeslaw-next-1.0, PR 7. Sprawdź najnowsze TEST_RESULTS.md. Wykonaj długi przebieg 60 minut w laboratorium, powtórz porównania na zakwalifikowanym sprzęcie. Przetestuj przerwanie zapisu mobilnego i połączenia ekranów. Zweryfikuj pełny zestaw regresji na zamrożonym wydaniu. Oddzielny audyt nadal wymagany.

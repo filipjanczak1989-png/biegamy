@@ -99,6 +99,12 @@ const zestawy = {
     ["obraz?.close();","void 0;","szybki.js"]
   ]],
   race: ['etapy.mjs', [
+    ['e.s > czasPomiaru &&',''],
+    ['if (zapis !== undefined)','if (zapis)'],
+    ['Object.keys(e).length === pola.length &&',''],
+    ['tempo*mnoznik','tempo'],
+    ['czasProby(plan.cel))+3600','plan.czas)+3600'],
+    ['[0,10,20].includes(spowolnienie)','true'],
     ['Number.isSafeInteger(limit)','true'],
     ['o.harmonogram.length<=256','true'],
     ['miedzyczasy:silnik.miedzyczasy()','miedzyczasy:[]'],

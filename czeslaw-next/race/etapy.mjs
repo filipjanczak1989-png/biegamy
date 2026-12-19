@@ -27,7 +27,7 @@ export function strategiaPlus(o) {
   const petla = o.petla ?? 1000;
   sprawdz(dodatnia(petla) && Math.ceil(cel/petla) <= 50000);
   const odcinki = o.odcinki ?? [{ do:cel, tempo:o.tempo }];
-  sprawdz(Array.isArray(odcinki) && odcinki.at(-1)?.do === cel);
+  sprawdz(Array.isArray(odcinki) && odcinki.length<=256 && odcinki.at(-1)?.do === cel);
   let od = 0;
   let czas = 0;
   const etapy = odcinki.map(e => {
@@ -82,7 +82,7 @@ export function zawody(o, zapis) {
     if (typ === 'brak') sprawdz(p.gps);
     if (typ === 'pauza') sprawdz(!pauza);
     if (typ === 'wznow') sprawdz(pauza);
-    if (typ === 'kolo') sprawdz(!pauza && okrazenia.length < 50000 && e.s > (okrazenia.at(-1)?.s ?? 0));
+    if (typ === 'kolo') sprawdz(!pauza && e.s > czasPomiaru && okrazenia.length < 50000 && e.s > (okrazenia.at(-1)?.s ?? 0));
     if (typ === 'potwierdz') sprawdz(Number.isInteger(e.nr) && e.nr >= 0 &&
       e.nr < zdarzenia.length && !zdarzenia[e.nr].potwierdzone);
     const poprzedni = czasPomiaru;
@@ -128,24 +128,41 @@ export function zawody(o, zapis) {
     dziennik.push({ typ, s, ...(typ==='gps'?{ m:e.m }:{}), ...(typ==='potwierdz'?{ nr:e.nr }:{}) });
     return { ...raport(), komunikaty };
   }
-  if (zapis) {
+  if (zapis !== undefined) {
+    sprawdz(zapis !== null && typeof zapis === 'object');
     sprawdz(zapis.klucz === klucz && Array.isArray(zapis.dziennik));
-    for (const e of zapis.dziennik) krok(e);
+    for (const e of zapis.dziennik) {
+      sprawdz(e && typeof e === 'object' && !Array.isArray(e));
+      const pola = e.typ === 'gps' ? ['typ','s','m'] :
+        e.typ === 'potwierdz' ? ['typ','s','nr'] : ['typ','s'];
+      sprawdz(Object.keys(e).length === pola.length && pola.every(k => Object.hasOwn(e,k)));
+      krok(e);
+    }
   }
   return { krok, raport, miedzyczasy:() => okrazenia.map(x => ({ ...x })),
     zapis:() => ({ klucz, dziennik:dziennik.map(x => ({ ...x })) }) };
 }
 
-export function symuluj(o, awarie = false) {
+// Wariant próby spowalnia wyłącznie symulowany ruch od połowy dystansu.
+// Dla zawodów czasowych punktem odniesienia jest dystans z planu.
+export function symuluj(o, awarie = false, spowolnienie = 0) {
+  sprawdz(typeof awarie === 'boolean' && [0,10,20].includes(spowolnienie));
   const plan = strategiaPlus(o);
   sprawdz(plan.gps);
   let silnik = zawody(o);
-  const koniec = plan.limit ?? Math.ceil(plan.czas)+3600;
+  const polowa = plan.cel/2;
+  const mnoznik = 1+spowolnienie/100;
+  const doPolowy = czasPlanu(plan,polowa);
+  const czasProby = m => {
+    const bazowy = czasPlanu(plan,m);
+    return bazowy + Math.max(0,bazowy-doPolowy)*(mnoznik-1);
+  };
+  const koniec = plan.limit ?? Math.ceil(czasProby(plan.cel))+3600;
   sprawdz(koniec <= 366*86400);
   let m = 0;
   for (let t=0;t<koniec;) {
     // Ostatnia próbka dystansowa kończy się na mecie z dokładnością do sekundy.
-    const doMety = plan.meta === null ? Infinity : Math.ceil(plan.czas-czasPlanu(plan,m)-1e-8);
+    const doMety = plan.meta === null ? Infinity : Math.ceil(czasProby(plan.cel)-czasProby(m)-1e-8);
     const dt = Math.min(60,koniec-t,Math.max(1,doMety));
     t += dt;
     if (awarie && t === 720) silnik.krok({ typ:'wznow',s:t });
@@ -154,9 +171,19 @@ export function symuluj(o, awarie = false) {
       let czas = dt;
       for (const e of plan.etapy) {
         if (m >= e.do || czas <= 0) continue;
-        const ile = Math.min(czas,(e.do-m)*e.tempo/1000);
-        m = Math.min(e.do,m+ile*1000/e.tempo);
-        czas -= ile;
+        // Próbka może przecinać zarazem połowę trasy i granicę etapu.
+        while (czas>0 && m<e.do) {
+          const granica = m<polowa ? Math.min(polowa,e.do) : e.do;
+          const tempo = m<polowa ? e.tempo : e.tempo*mnoznik;
+          const doGranicy = (granica-m)*tempo/1000;
+          if (doGranicy<=czas) {
+            m = granica;
+            czas -= doGranicy;
+          } else {
+            m += czas*1000/tempo;
+            czas = 0;
+          }
+        }
       }
       // Na końcu idealnego przebiegu unikamy błędu sumowania minut.
       if (!awarie && t === plan.limit && Math.abs(plan.cel-m)<1e-6) m = plan.cel;
