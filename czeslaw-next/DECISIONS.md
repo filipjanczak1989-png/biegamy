@@ -29,3 +29,5 @@ Kadr wymaga 900 ms obserwacji z lukami do 250 ms. To robocza informacja o widocz
 Symulator całkuje odległość po jednej sekundzie. Poprzedni wzór stosował bieżące tempo do całej historii. Jawne null w silniku biegu przerywa pomiar natychmiast. Brak pola zachowuje limit oczekiwania odbiornika. Osobna funkcja powtórki odcina zależności od analiz klubowych.
 
 Na granicy WebView źródło nadaje wejście natywne. Obiekt już oznaczony źródłem jest odrzucany. Przerwa po awarii oznacza nowy ślad. Walidator sprawdza spójność agregatów. Nie potwierdza autentyczności pochodzenia.
+
+Z trzech wariantów lustra wybrano pełną szerokość ćwiczenia i licznik poniżej. Dostęp do wyniku przykładu wygasa przy opuszczeniu podsumowania. Koordynator lokalny dopuszcza też dokładny localhost z bieżącym portem i zgodnym pochodzeniem. Nadal nasłuchuje na pętli zwrotnej. Budowanie nie podmienia już tekstu źródła kamery. Dane do nakładki przechodzą lokalnie przez jawny port.

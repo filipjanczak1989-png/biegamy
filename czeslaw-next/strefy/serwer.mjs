@@ -36,7 +36,8 @@ export function serwer(s,{ip='127.0.0.1',tls,vision=false}={}) {
     .replace("default-src 'none';","default-src 'none'; connect-src 'self';");
   const pliki=vision?lokalny.serwer(lokalny.przygotuj()):null;
   async function obsluz(req,res) {
-    const host=ip+':'+req.socket.localPort;
+    const port=req.socket.localPort;
+    const host=!lan && req.headers.host==='localhost:'+port ? 'localhost:'+port : ip+':'+port;
     const adres=(lan?'https':'http')+'://'+host;
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Referrer-Policy','no-referrer');

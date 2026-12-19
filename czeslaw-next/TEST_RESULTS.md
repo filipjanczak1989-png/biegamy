@@ -113,3 +113,5 @@ Po zmianie Race 20/20 w zestawie Race, produkt i prezentacja. Zestaw Next 261/26
 Po zmianie mostka 265/265 testów Next i 82/82 mutacji. W tym 8 testów Androida. Zasób silnik.html z esbuild 0.25.12 sprawdzony w Node VM. Utworzenie biegu, odtworzenie w pauzie oraz odmowa po błędnej inicjalizacji przeszły. Brak narzędzi java, javac, gradle, adb i kotlinc w PATH.
 
 Powtórka całej regresji bez Chromium, node --test --test-concurrency=2 "tests/*.test.js". Wynik 5143 testy, 5142 zaliczone, 0 błędów, 1 pominięty z powodu migracji poza commitem. Czas 596,4 s. Przebieg rozpoczął się przed zakończeniem zmian mostka Androida. Końcowy zestaw 265 testów Next sprawdzono również niezależnie po zmianach.
+
+0.3 Alpha. 270/270 testów Next, 89/89 mutacji. Chromium przeszło plik offline, trzy układy lustra w dwóch rozdzielczościach, zmianę uczestnika, awaryjne przerwanie, utratę widoczności kostki, odmowę kamery, emulację interfejsów ChromeOS z deviceMemory 2, pięć okien i ponowne połączenie. 37 zrzutów po zmianach oraz 28 bazowych. Wyniki realnego modelu na syntetycznym wejściu w lab/PROBY.md.

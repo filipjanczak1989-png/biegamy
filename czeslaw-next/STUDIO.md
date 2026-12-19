@@ -81,3 +81,9 @@ Wybierz format, tempo w sekundach na kilometr i długość pętli. W sekcji **St
 Wybierz przedmiot, rozłącz symulację, obejrzyj zatrzymaną pozycję i wybierz **Nowa próba**. Następnie poczekaj na podanie przedmiotu i wybierz **Odbierz**. Położenie ruchomych części i strefy mają jednostki ilustracyjne. Symulator pomija geometrię całych przegubów i otoczenie człowieka.
 
 [Raport symulacji 48 h z rozwiniętymi międzyczasami](produkt/widoki/ultra-analiza.jpg)
+
+## Próba uczestnika
+
+Wybierz Studio, Przykład A, przysiad i Ćwicz bez kamery. Po odliczaniu potwierdź pięć ruchów. W podsumowaniu wybierz Zapisz wynik testowy. Wynik pozostaje w pamięci tylko do opuszczenia podsumowania. Przykład B zaczyna bez dostępu do poprzedniego wyniku. Nie podawaj danych prawdziwych osób.
+
+Porównanie ekranów znajdziesz w [raporcie](WIDOKI.md).

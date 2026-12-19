@@ -20,7 +20,7 @@ function serwer(wagi=new Map()) {
   return http.createServer((req,res)=>{
     const adres=req.url.split('?')[0];
     const dane=strony.get(adres);
-    if (!dane || req.method!=='GET'||req.headers.host!=='127.0.0.1:'+req.socket.localPort) {
+    if (!dane || req.method!=='GET'||!['127.0.0.1','localhost'].some(h=>req.headers.host===h+':'+req.socket.localPort)) {
       res.writeHead(404);
       res.end();
       return;

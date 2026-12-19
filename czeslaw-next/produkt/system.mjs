@@ -1,3 +1,4 @@
+import { regulator } from './jakosc.mjs';
 import { kamera } from '../studio/kamera.mjs';
 import { statystyki } from '../profil/profil.mjs';
 import { wiedza } from '../brain/kontekst.mjs';
@@ -89,11 +90,13 @@ export function kanal(w,opcje,napisz,poza,granica,aktywnosc) {
 }
 
 export function podglad(wideo,nakladka,awaria,pokaz,lekki) {
-  const liczby=statystyki();
+  let liczby=statystyki();
+  let pominiete=0;
   let t, zamkniety=false;
   class Detektor extends Worker {
     constructor() {
       super('./czeslaw-next/profil/szybki.js');
+      liczby=statystyki();
       this.addEventListener('message',({data})=>{
         if (zamkniety) return;
         if (data.pomiar) {
@@ -112,7 +115,7 @@ export function podglad(wideo,nakladka,awaria,pokaz,lekki) {
     }
   }
   const system={
-    Worker:Detektor,performance,navigator,location,
+    Worker:Detektor,odstep:regulator(),performance,navigator,location,
     setTimeout:window.setTimeout.bind(window),clearTimeout:window.clearTimeout.bind(window),
     createImageBitmap(v) {
       t=performance.now();
@@ -121,12 +124,13 @@ export function podglad(wideo,nakladka,awaria,pokaz,lekki) {
   };
   const k=kamera({
     system,wideo,awaria,blad:()=>{},wyslij:()=>true,
-    odswiez:()=>pokaz(k.diagnostyka(),liczby.odczyt()),
+    odswiez:()=>pokaz(k.diagnostyka(),{...liczby.odczyt(),pominiete}),
     adapterVision(wyslij) {
       return {
         probka(osoby,t,ms) {
           if (zamkniety) return;
           const widoczny=nakladka(osoby,ms);
+          if(!widoczny) pominiete++;
           wyslij({typ:widoczny?'sylwetka':'utrata',faza:'podglad'});
         },
         pauza(){},

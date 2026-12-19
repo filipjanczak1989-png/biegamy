@@ -109,3 +109,25 @@ test('serwer pętli zwrotnej blokuje obce źródła i pliki',async t=>{
   assert.equal((await dodaj(url)).status,200);
   assert.equal((await dodaj(url)).status,403);
 });
+
+test('Linux w ChromeOS przyjmuje wyłącznie dokładny port lokalny',async t=>{
+  const http=require('node:http');
+  const {serwer}=await import('../czeslaw-next/strefy/serwer.mjs');
+  const {centrala}=await import('../czeslaw-next/strefy/centrala.mjs');
+  const centr=centrala();
+  const s=serwer(centr);
+  await new Promise(ok=>s.listen(0,'127.0.0.1',ok));
+  t.after(()=>s.close());
+  const port=s.address().port;
+  const zapytaj=host=>new Promise((ok,blad)=>{
+    const req=http.request({hostname:'127.0.0.1',port,path:'/ekrany',headers:{host}},r=>{
+      r.resume();
+      ok(r.statusCode);
+    });
+    req.on('error',blad);
+    req.end();
+  });
+  assert.equal(await zapytaj('localhost:'+port),200);
+  assert.notEqual(await zapytaj('localhost:'+(port+1)),200);
+  assert.notEqual(await zapytaj('localhost.example:'+port),200);
+});

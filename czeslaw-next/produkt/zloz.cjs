@@ -22,15 +22,6 @@ async function buduj() {
     define:{BM_PROGI_ODZNAK:JSON.stringify(progi)},bundle:true,write:false,charset:'utf8',minifyIdentifiers:true,target:'es2017',legalComments:'none',
     plugins:[{name:'lokalna-proba',setup(b){
       b.onLoad({filter:/cwiczenia-nazwy\.mjs$/},()=>({contents:'globalThis.BM_CWICZENIA_NAZWY='+dane}));
-      // Wstrzyknięcie lokalnego obserwatora Body zamiast adaptera wyłącznie przysiadów.
-      // Wszelkie blokady i limity pozostają w kamerze rundy 5.
-      b.onLoad({filter:/studio[\\/]kamera\.mjs$/},()=>{
-        const kod=plik('czeslaw-next/studio/kamera.mjs');
-        const ramka="pomiar.probka(jakosc === 'osoba' ? osoby[0].keypoints : [], poczatek);";
-        if (!kod.includes(ramka)||!kod.includes('function kamera({ system')) throw Error('Wersja Vision.');
-        return {contents:kod.replace('function kamera({ system','function kamera({ adapterVision, system')
-          .replace(ramka,"pomiar.probka(jakosc === 'osoba' ? osoby : [], poczatek, ms);")};
-      });
     }}],
   });
   const js=wynik.outputFiles[0].text.replace(/^ *\/\/ supabase\/.*$/gm,"").replace(/<\/script/gi,'<\\/script');

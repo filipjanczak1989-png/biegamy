@@ -44,3 +44,7 @@ Race i Ultra. Szybsza druga połowa, odczyt wybranego okrążenia, minuty przypo
 Android. Walidator odtworzenia odrzuca niespójny stan, ślad GPS w agregatach i zmienione międzyczasy. Po błędzie otwarcia silnik odłącza poprzedni kanał. Próba w Node potwierdziła wznowienie w pauzie. Brak APK i kwalifikacji terenowej.
 
 Punkt przekazania 0.2 Alpha. Regresja 5142 zaliczone, 0 błędów i 1 pominięty. Dla tej wersji nadal nie ma decyzji wydawniczej, kwalifikacji Vision ani odbioru Androida. Wznowienie według NEXT_TASKS.md.
+
+## 0.3 Alpha
+
+Baza 70aaca41. [Galeria i uwagi](WIDOKI.md), [ścieżka ChromeOS](CHROMEOS.md), [próby obciążenia](lab/PROBY.md). Sprawdzono zamknięty przebieg pojedynczej sesji i jednorazowe potwierdzenie wyniku syntetycznego. Brak trwałego zapisu. Trzy warianty lustra, poprawiony panel robota, diagnostyka kadru i ograniczenie częstotliwości. Profil Vision nadal bez automatycznych powtórzeń.

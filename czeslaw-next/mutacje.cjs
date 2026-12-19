@@ -5,6 +5,15 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  jakosc:['jakosc.mjs',[
+    ['aktywna?.klucz!==klucz || ',''],
+    ['|| aktywna.wynik ||','||'],
+    ['e.wynik<e.cel','false'],
+    ["e.zrodlo!=='własne'",'false'],
+    ['structuredClone(aktywna.wynik)','aktywna.wynik'],
+    ['Math.max(minimum,','Math.min(minimum,'],
+    ['backend!==ostatni','false'],
+  ]],
   android:['most.mjs',[
     ["if(e.typ==='kolo') silnik.krok(t);",''],
     ['plan=structuredClone(plan);',''],
@@ -138,7 +147,7 @@ try {
   }
   for (const [modul,[domyslny,lista]] of Object.entries(zestawy)) {
     const test = kopia('tests/czeslaw-next-'+modul+'.test.js');
-    const folder = 'czeslaw-next/'+(['prezentacja','proba'].includes(modul)?'produkt':modul)+'/';
+    const folder = 'czeslaw-next/'+(['prezentacja','proba','jakosc'].includes(modul)?'produkt':modul)+'/';
     for (const f of fs.readdirSync(path.join(korzen,folder))) {
       if (/\.[cm]?js$/.test(f)) kopia(folder+f);
     }

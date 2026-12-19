@@ -18,6 +18,8 @@ import { planuj } from '../planer/planer.mjs';
 import { proba,nazwyBiegow,rozpiska } from './proba.mjs';
 import { strefy } from '../run/zawody.mjs';
 
+import { rejestrProb,pasek } from './jakosc.mjs';
+const proby=rejestrProb();
 const $=id=>document.getElementById(id);
 const pulpit=$('miejsce');
 const funkcja=funkcje(window);
@@ -40,6 +42,10 @@ function cykl(fn,ms=100) {
 }
 
 function sprzataj() {
+  proby.wyczysc();
+  delete document.body.dataset.uklad;
+  $('metryki').hidden=true;
+  $('metryki').textContent='';
   document.body.classList.remove('lustro','obs');
   document.documentElement.classList.remove('obs');
   for (const f of zasoby) {
@@ -71,7 +77,8 @@ function el(p,tag,tekst='',klasa='') {
 function guzik(p,t,f,klasa='') {
   const b=el(p,'button',t,klasa);
   b.onclick=()=> {
-    try { f(b); } catch { bledy++; napis('Sprawdź ustawienia i spróbuj ponownie.'); }
+    if(!b.isConnected) return;
+    try { f(b); } catch { bledy++; poza('zdziwienie'); napis('Sprawdź ustawienia i spróbuj ponownie.'); }
   };
   return b;
 }
@@ -99,7 +106,9 @@ function miary(pary,p=pulpit) {
 function ekran(t,k) {
   pulpit.replaceChildren();
   el(pulpit,'small',k);
-  el(pulpit,'h1',t);
+  const h=el(pulpit,'h1',t);
+  h.tabIndex=-1;
+  if(!pokazSlajdow && !obs && location.pathname!=='/ekrany') h.focus({preventScroll:true});
 }
 function pokaz(id) {
   sprzataj();
@@ -176,7 +185,7 @@ function dom() {
   guzik(akcje,'▶ Zobacz prezentację',zacznijPokaz,'glowny');
   guzik(akcje,'Smart Mirror',()=>pokaz('Lustro'));
   guzik(akcje,'Jak zacząć?',()=>{
-    napis('Wybierz ćwiczenie. W ustawieniach włączysz głos. Stop jest zawsze u góry.');
+    napis('Wybierz ćwiczenie. W menu Więcej wybierz Głos. Stop jest zawsze u góry.');
     poza('macha');
   });
 }
@@ -190,6 +199,7 @@ function cwiczenie(div,id) {
 function studio() {
   ekran(stan==='Body'?'Ćwiczenia wzmacniające':'Twój trening',stan==='Body'?'Body   /   zestawy':'Studio   /   panel trenera');
   const a=pola();
+  const profil=wybor(a,'Uczestnik',{brak:'Bez zapisu',A:'Przykład A',B:'Przykład B'});
   const ids=Object.keys(widoki);
   const lista={...programy,...Object.fromEntries(ids.map(k=>[k,nazwa(k)])),wlasny:'Zestaw trenera'};
   const co=wybor(a,'Program lub ruch',lista);
@@ -206,7 +216,7 @@ function studio() {
   const strony=pole(b,'Obie strony',false);
   const pod=opis('');
   const akcje=rzad();
-  const dane=()=>({program:co.value,grupa:rodzaj.value==='grupa',
+  const dane=()=>({profil:profil.disabled?'brak':profil.value,program:co.value,grupa:rodzaj.value==='grupa',
     zestaw:co.value==='wlasny'?ids.filter((k,i)=>wybrane[i].checked):ids.includes(co.value)?[co.value]:undefined,
     rundy:+rundy.value,serie:+serie.value,sekundy:+sek.value,powtorzenia:+powt.value,
     przerwa:+odp.value,strony:strony.checked});
@@ -220,9 +230,12 @@ function studio() {
     wlasny.hidden=co.value!=='wlasny';
     kamera.hidden=zgoda.hidden=true;
     powt.disabled=dane().grupa;
+    profil.disabled=dane().grupa;
+    if(profil.disabled) profil.value='brak';
     try {
       const etapy=plan(dane());
       pod.textContent=etapy.length+' etapów · '+[...new Set(etapy.map(e=>nazwa(e.id)))].join(', ');
+      if(profil.value!=='brak') pod.textContent+=' · Wynik testowy można zachować do powrotu do recepcji.';
       if (!funkcja.kamera || pokazSlajdow) pod.textContent+=' · Kamera dostępna po uruchomieniu serwera z wagami w obsługiwanej przeglądarce.';
       else if(dane().grupa) pod.textContent+=' · Tylko wspólny zegar.';
       else if(etapy.every(e=>widoki[e.id])) kamera.hidden=zgoda.hidden=false;
@@ -235,7 +248,10 @@ function studio() {
 function prowadzenie(o) {
   // Kamera w produkcie służy wyłącznie jako lustro.
   const s=sesja({...o,kamera:false},teraz);
-  if(o.lustro) document.body.classList.add('lustro');
+  if(o.lustro) {
+    document.body.classList.add('lustro');
+    document.body.dataset.uklad=o.uklad||'scena';
+  }
   let start=teraz(),przerwano=null;
 
   tryb='body';
@@ -292,6 +308,8 @@ function prowadzenie(o) {
       poza(w.faza==='przerwa'?'zegarek':'skupienie');
     }
     const praca=w.faza==='praca';
+    if(w.pauza) ilustracja.querySelector('svg')?.pauseAnimations?.();
+    else if(ilustracja.querySelector('svg')?.animationsPaused?.()) ilustracja.querySelector('svg')?.unpauseAnimations?.();
     plus.hidden=!praca || e.czas || w.pauza;
     const zostalo=praca?Math.ceil(e.cel-w.wartosc):w.pozostalo;
     if (e.czas && praca && zostalo<=3 && zostalo>0 && zostalo!==ostatni && !w.pauza) {
@@ -299,8 +317,8 @@ function prowadzenie(o) {
     }
     ostatni=zostalo;
     licznik.textContent=w.pauza?'Pauza':praca?(e.czas?zostalo+' s':w.wartosc+' / '+e.cel):
-      (w.faza==='przerwa'?'Przerwa ':'Pokaz ')+w.pozostalo;
-    wsk.textContent=komunikat || widoki[e.id]?.[1] || w.widok || '';
+      (w.faza==='przerwa'?'Przerwa ':'Start za ')+w.pozostalo+' s';
+    wsk.textContent=komunikat || (!o.kamera && w.faza==='pokaz'?'Popatrz na ruch. Za chwilę zaczynamy.':widoki[e.id]?.[1] || w.widok || '');
     const nastepny=w.faza==='przerwa'?e:w.kolejny;
     info.textContent=(e.czas?'Na czas':'Ręcznie')+' · Runda '+e.runda+' · Seria '+e.seria+' · '+(nastepny?'Dalej '+nazwa(nastepny.id):'Ostatni etap');
   }
@@ -308,6 +326,7 @@ function prowadzenie(o) {
   plus.hidden=true;
   dodaj=()=>{if(!plus.hidden && gotowy) {s.krok('dodaj');rysuj();}};
   const przycisk=guzik(akcje,'Pauza',()=>pauza());
+  przycisk.disabled=!gotowy;
   pauza=()=>{
     if (!gotowy) return;
     const akcja=s.stan().pauza?'wznow':'pauza';
@@ -322,15 +341,34 @@ function prowadzenie(o) {
       start+=teraz()-przerwano;
       przerwano=null;
     }
+    if(w.pauza) {
+      mowa.przerwij();
+      poza('zegarek');
+      napis('Pauza. Złap oddech, poczekam.');
+    } else poza('skupienie');
     cam?.wstrzymaj(w.pauza);
     mozg.polecenie(akcja);
     przycisk.textContent=w.pauza?'Wznów':'Pauza';
     rysuj();
   };
   koniec=()=>{
+    if(!gotowy) return recepcja();
     const w=s.krok('stop');
     const wynik=s.raport().map(e=>nazwa(e.id)+' '+e.strona+' '+Math.floor(e.wynik)+'/'+e.cel+(e.czas?' s':'')).join(' · ');
-    podsumuj(w.wykonane+' z '+w.razem+' etapów',wynik || 'Seria przerwana.',w.wykonane===w.razem);
+    const komplet=w.wykonane===w.razem;
+    podsumuj(w.wykonane+' z '+w.razem+' etapów',wynik || 'Seria przerwana.',komplet);
+    if(komplet && !o.grupa && ['A','B'].includes(o.profil) && !pokazSlajdow) {
+      const zapis=proby.otworz(o.profil);
+      const status=opis('Przykład '+o.profil+' · tylko w pamięci do opuszczenia podsumowania.');
+      status.setAttribute('role','status');
+      guzik(rzad(),'Zapisz wynik testowy',b=>{
+        if(!zapis.zapisz(s.raport())) return napis('Nie udało się potwierdzić wyniku.');
+        b.disabled=true;
+        const d=zapis.odczyt();
+        status.textContent='Zapisano · Przykład '+d.profil+' · '+d.etapy.map(x=>x.wykonano+' '+x.jednostka).join(' / ');
+        powrotO=teraz()+15000;
+      });
+    }
   };
   guzik(akcje,'Coś boli',alarm);
   if (o.kamera) {
@@ -343,14 +381,20 @@ function prowadzenie(o) {
       return szkielet(linie,v,osoby,wiek);
     },()=>{
       pokaz(o.lustro?'Lustro':'Studio');
+      poza('zdziwienie');
       napis('Pomiar niedostępny. Możemy ćwiczyć bez kamery.');
     },(d,metryki)=>{
       diagKamery={...d,...metryki};
+      if(!diag.hidden) {
+        $('metryki').hidden=false;
+        $('metryki').textContent=pasek(diagKamery);
+      }
       komunikat=d.stan==='blokada'?'Brak nowych klatek.':d.jakosc==='kilka osób'?'W kadrze może zostać jedna osoba.':
         d.jakosc==='przeciążenie'?'Za wolny pomiar. Nie liczę.':['pusto','częściowa','niepewna'].includes(d.jakosc)?'Sprawdź, czy widać całe ciało.':'';
       if (!gotowy && d.model==='gotowy') {
         start=teraz();
         gotowy=true;
+        przycisk.disabled=false;
         s.krok('wznow');
       }
       if (!gotowy) wsk.textContent=d.model==='ładowanie'?'Czesław się rozgrzewa…':d.stan;
@@ -390,7 +434,7 @@ function oddechy() {
     function render(w) {
       if (w.stan==='koniec') return koniec();
       h.textContent=w.stan==='pauza'?'Pauza':w.faza+' · '+w.pozostalo;
-      if (funkcja.ruch) k.style.transform='scale('+w.skala+')';
+      if (funkcja.ruch && !opcje.lekki) k.style.transform='scale('+w.skala+')';
       info.textContent='Cykl '+w.cykl+' / '+w.cykle;
       if (w.mowa.length && w.stan==='trwa') {
         mowa.powiedz(w.faza==='Wstrzymaj'?'wstrzymaj':w.faza.toLowerCase());
@@ -741,7 +785,7 @@ function robot() {
   for(const [k,v] of Object.entries({machanie:'Pomachaj',wskazanie:'Wskaż',gratulacje:'Brawo',odbierz:'Odbierz',przeszkoda:'Przeszkoda',awaria:'Awaria',rozlaczenie:'Rozłącz',stop:'Stop ramion'})) {
     guzik(b,v,()=>ruch(k));
   }
-  guzik(b,'Nowa próba',()=>{s=makieta(stanowisko3d(+zasieg.value));ruch('tik');});
+  guzik(p,'Nowa próba',()=>{s=makieta(stanowisko3d(+zasieg.value));ruch('tik');});
   zasieg.onchange=()=>napis('Nowy zasięg obowiązuje od nowej próby.');
   kat.oninput=()=>ruch('tik');
   zasoby.add(()=>clearTimeout(budzik));
@@ -757,8 +801,9 @@ function ustawienia() {
   if(funkcja.wibracje) pole(p,'Wibracja oddechu',opcje.wibracja).onchange=e=>opcje.wibracja=e.target.checked;
   if(funkcja.dzwiek) pole(p,'Sygnał oddechu',opcje.sygnal).onchange=e=>opcje.sygnal=e.target.checked;
   const sprzet=el(pulpit,'div','','sprzet');
-  const etykiety={lokalnie:'Plik offline',kamera:'Podgląd Vision',mowa:'Synteza mowy',wibracje:'Wibracja',dzwiek:'Sygnały',pelny:'Pełny ekran',ruch:'Animacja'};
+  const etykiety={lokalnie:'Plik offline',kamera:'Podgląd Vision',mowa:'Interfejs mowy',wibracje:'Wibracja',dzwiek:'Sygnały',pelny:'Pełny ekran',ruch:'Animacja'};
   for(const [k,v] of Object.entries(funkcja)) el(sprzet,'span',etykiety[k]+' · '+(v?'tak':'nie'));
+  opis(polskie(window).length?'Polski głos lokalny dostępny.':'Brak lokalnego głosu polskiego. Użyj napisów.');
   opis('GPS i BLE działają tu w symulatorze. Sterowanie głosem wymaga lokalnego rozpoznawania. Nie wysyłamy dźwięku do usług zewnętrznych.');
   const a=pola();
   const wzrost=pole(a,'Wzrost w cm',175,80,240);
@@ -773,7 +818,7 @@ function glos() {
   ekran('Głos i gesty','Laboratorium   /   lokalnie');
   const p=pola();
   const gest=wybor(p,'Postać',BM_NEXT_ALIVE.stany);
-  const pokazGest=()=>poza(BM_NEXT_ALIVE.stany[gest.value],7);
+  const pokazGest=()=>{mowa.przerwij();poza(BM_NEXT_ALIVE.stany[gest.value],7);};
   gest.onchange=pokazGest;
   guzik(p,'Pokaż',pokazGest);
   const glosy=polskie(window);
@@ -800,6 +845,7 @@ function glos() {
   const przyklad=wybor(b,'Kwestia',{witaj:'Powitanie',cel:'Gratulacje',zart2:'Żart',kamera:'Kamera'});
   guzik(rzad(),'Odsłuchaj',()=>{
     opcje.mowa=aktywny.checked=true;
+    if(!polskie(window)[opcje.glos]) return napis('Głos niedostępny. Sprawdź listę głosów.');
     mowa.powiedz(przyklad.value);
   },'glowny');
   const czasy=opis('');
@@ -835,8 +881,12 @@ function pokazLustro() {
   const p=pola();
   const ruch=wybor(p,'Pierwszy ruch',Object.fromEntries(Object.keys(widoki).map(k=>[k,nazwa(k)])));
   opis('Ustaw ekran pionowo. Sprawdź, czy widać głowę i stopy. Powtórzenia potwierdzasz samodzielnie.');
-  const start=kamera=>prowadzenie({lustro:true,kamera,zestaw:[ruch.value,ruch.value==='wykrok'?'przysiad':'wykrok'],powtorzenia:5,sekundy:20,przerwa:8});
-  guzik(rzad(),'Uruchom bez kamery',()=>start(false),'glowny');
+  const uklad=wybor(p,'Układ pionowy',{scena:'Ruch w centrum',liczba:'Licznik na górze',bok:'Licznik obok'});
+  const start=kamera=>prowadzenie({lustro:true,uklad:uklad.value,kamera,zestaw:[ruch.value,ruch.value==='wykrok'?'przysiad':'wykrok'],powtorzenia:5,sekundy:20,przerwa:8});
+  const przyciski=rzad();
+  guzik(przyciski,'Uruchom bez kamery',()=>start(false),'glowny');
+  guzik(przyciski,'Ustaw serię',()=>pokaz('Studio'));
+  guzik(przyciski,'Spokojny oddech',()=>pokaz('Oddech'));
   if(funkcja.kamera && !pokazSlajdow) {
     opis('Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.');
     opis('Teraz działa tylko podgląd. Liczenie automatyczne jest zablokowane.');
@@ -872,6 +922,7 @@ function naZywo() {
 function diagnostyka() {
   ekran('Stan urządzenia','Diagnostyka lokalna');
   const dane=mozliwosci(window);
+  opis(pasek(diagKamery));
   const mozliwe=el(pulpit,'div','','sprzet');
   el(mozliwe,'strong',dane.system+' · '+dane.zrodlo);
   for(const [k,v] of Object.entries({gl:'WebGL',gpu:'Interfejs WebGPU',wasm:'WASM',watek:'Wątek obrazu',dotyk:'Dotyk'})) {
@@ -968,7 +1019,18 @@ $('logo').onclick=recepcja;
 $('stop').onclick=zatrzymaj;
 $('cisza').onclick=()=>{mozg.polecenie('przerwij');mowa.przerwij();poza('gotowy');};
 $('pelny').hidden=!funkcja.pelny;
-$('pelny').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('pelny').onclick=async()=>{
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    bledy++;
+    napis('Pełny ekran niedostępny. Możesz zostać w oknie.');
+  }
+};
+document.onfullscreenchange=()=>{
+  $('pelny').textContent=document.fullscreenElement?'Wyjdź z pełnego ekranu':'Pełny ekran';
+};
 document.onkeydown=e=>{
   if(e.repeat && ['ArrowRight','ArrowLeft','MediaTrackNext'].includes(e.key)) return;
   poprzedni=teraz();
@@ -1005,9 +1067,10 @@ setInterval(()=>{
     mowa:mowa.statystyki(),kamera:diagKamery},null,2);
   if(!pokazSlajdow && !tryb && teraz()-poprzedni>120000 && stan!=='Start')recepcja();
   if(!obs && stan==='Start' && teraz()-poprzedni>2300 && ['witaj','macha','czapka','zegarek'].includes(scena.dataset.stan) && !mowa.zajety()) poza('gotowy');
-  if(!obs && stan==='Start' && teraz()-poprzedni>30000 && !mowa.zajety()) {
+  if(!obs && !pokazSlajdow && !opcje.lekki && stan==='Start' && teraz()-poprzedni>30000 && !mowa.zajety()) {
     const odpoczynek=['gazeta','czapka','zegarek','gotowy'];
-    poza(odpoczynek[Math.floor(Math.random()*odpoczynek.length)]);
+    const mozliwe=odpoczynek.filter(id=>id!==scena.dataset.stan);
+    poza(mozliwe[Math.floor(Math.random()*mozliwe.length)]);
     poprzedni=teraz();
   }
 },1000);

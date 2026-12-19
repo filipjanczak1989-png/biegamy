@@ -24,9 +24,9 @@ function ustawienia(backend, adres) {
 
 // Pętla należy wyłącznie do Vision. Do Core wychodzą tylko projekcje z adaptera.
 // Czas ładowania, brak klatek i koszty obliczeń mają osobne granice.
-export function kamera({ system, wideo, wyslij, awaria, odswiez, blad }) {
+export function kamera({ system, wideo, wyslij, awaria, odswiez, blad, adapterVision:podglad }) {
   const logika = globalThis.BM_CZESLAW_KAMERA;
-  const pomiar = adapterVision((e) => {
+  const pomiar = (podglad ?? adapterVision)((e) => {
     if (e.typ === 'utrata') {
       if (jakosc === 'osoba') jakosc = 'częściowa';
     } else {
@@ -171,7 +171,9 @@ export function kamera({ system, wideo, wyslij, awaria, odswiez, blad }) {
     function zaplanuj(ile = 0) {
       nastepna?.();
       if (aktualny() && !pauza && !zajety && gotowy) {
-        nastepna = zas.pozniej(petla, logika.odstep(backend, ile));
+        const minimum = logika.odstep(backend, ile);
+        const czas = system.odstep?.(minimum, ile, backend) ?? minimum;
+        nastepna = zas.pozniej(petla, Math.max(minimum, czas));
       }
     }
     wznowPetle = zaplanuj;
@@ -251,7 +253,10 @@ export function kamera({ system, wideo, wyslij, awaria, odswiez, blad }) {
         // Roboczy próg całej sylwetki. Dalej obowiązują progi stawów z 636.
         else if (!Number.isFinite(ocena) || ocena < 0.35 || ocena > 1) jakosc = 'niepewna';
         else jakosc = 'osoba';
-        pomiar.probka(jakosc === 'osoba' ? osoby[0].keypoints : [], poczatek);
+        // Wyłącznie lokalny obserwator podglądu potrzebuje obrysu całej detekcji.
+        const dane = jakosc === 'osoba' ? osoby : [];
+        if (podglad) pomiar.probka(dane, poczatek, ms);
+        else pomiar.probka(dane[0]?.keypoints ?? [], poczatek);
         if (jakosc === 'pewna') {
           terminKalibracji = null;
           przekroczono = false;

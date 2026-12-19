@@ -8,6 +8,9 @@ function klatka(i) {
   p.fillStyle='#07070a';
   p.fillRect(0,0,640,480);
   if(i%5===0) return;
+  sylwetka(i);
+}
+function sylwetka(i) {
   const h=35*Math.sin(i/5);
   p.strokeStyle='#e8561e';
   p.lineCap='round';
@@ -88,12 +91,77 @@ async function onnx(ep) {
     koniec:()=>model.release()
   };
 }
+// Wzorzec obciążenia. Same rysunki nie kwalifikują detektora ludzi.
+async function seria(model,minuty) {
+  const szerokosci=[320,640,1280];
+  const sceny=['jedna','dwie','zaslonieta','pusto'];
+  const od=czas();
+  const koniec=od+minuty*60000;
+  let nr=0;
+  let rundy=0;
+  const wyniki=[];
+  const pomiary=new Map();
+  do {
+    const szer=szerokosci[rundy%3];
+    obraz.width=szer;
+    obraz.height=szer*3/4;
+    const t=czas();
+    const proby=[];
+    const trafienia=[0,0,0,0];
+    const rozklad=sceny.map(()=>[0,0,0]);
+    for(let i=0;i<60;i++) {
+      const scena=Math.floor(i/15);
+      p.setTransform(szer/640,0,0,szer/640,0,0);
+      p.fillStyle='#07070a';
+      p.fillRect(0,0,640,480);
+      if(scena!==3) {
+        for(const x of (scena===1?[-144,144]:[0])) {
+          p.save();
+          p.translate(x,0);
+          sylwetka(nr);
+          p.restore();
+        }
+      }
+      if(scena===2) p.fillRect(0,260,640,220);
+      const poczatek=czas();
+      const n=await model.mierz(++nr);
+      const ms=czas()-poczatek;
+      if(ms>3000) throw Error('przeciążenie');
+      proby.push(ms);
+      rozklad[scena][Math.min(2,n)]++;
+      if(n===[1,2,1,0][scena]) trafienia[scena]++;
+      if(i%5===4) await new Promise(ok=>setTimeout(ok,0));
+    }
+    const okres=czas()-t;
+    if(!pomiary.has(szer)) pomiary.set(szer,{szer,n:0,ms:0,koszyki:new Uint32Array(3001),spoznione:0,detekcje:sceny.map(()=>[0,0,0])});
+    const m=pomiary.get(szer);
+    for(const ms of proby) {
+      m.koszyki[Math.ceil(ms)]++;
+      if(ms>=150) m.spoznione++;
+    }
+    m.n+=proby.length;
+    m.ms+=okres;
+    rozklad.forEach((r,i)=>r.forEach((x,j)=>m.detekcje[i][j]+=x));
+    if(rundy<3) wyniki.push({szer,trafienia});
+    rundy++;
+  } while(rundy<3 || czas()<koniec);
+  const rozdzielczosci=[...pomiary.values()].map(({koszyki,...m})=>{
+    const kwantyl=q=>{
+      let n=0;
+      return koszyki.findIndex(v=>(n+=v)>=m.n*q);
+    };
+    return {...m,fps:1000*m.n/m.ms,p50:kwantyl(.5),p95:kwantyl(.95)};
+  });
+  return {tryb,minuty,rundy,sekundy:(czas()-od)/1000,sceny,rozdzielczosci,wyniki};
+}
 async function pomiar() {
   const poczatek=czas();
   const [typ,ep]=tryb.split('/');
   const model=await ({media,onnx,movenet})[typ](ep);
   const start=czas()-poczatek;
   try {
+    const minuty=Number(new URL(location.href).searchParams.get('minuty'));
+    if(typ==='media' && [1,10,60].includes(minuty)) return await seria(model,minuty);
     let od,zimny,detekcje=0,puste=0;
     const probki=[];
     for(let i=0;i<=30;i++) {

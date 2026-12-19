@@ -23,3 +23,5 @@ Przed opcjonalnym testem Vision przygotuj 13 plików komendą z [instrukcji Stud
 Przejrzeć [kontrakt](integracja/README.md) i granice zgody. Fabryka testowa wydaje oba uchwyty w procesie testowym. Wymaga całkowicie oddzielnej autoryzacji serwerowej przed próbą z prawdziwymi kontami.
 
 Weryfikacja 0.2 Alpha. Osobno uruchomić testy repozytorium i Chromium. Profil przeglądarkowy w katalogu roboczym jest przejściowy. Przejrzeć w szczególności awarie sesji Androida, brak automatycznego potwierdzania zdarzeń Ultra, odcięcie starego uczestnika i ograniczenia widoczności sylwetki. Blokada liczenia pozostaje.
+
+0.3. Zweryfikować nową ścieżkę localhost, zamknięcie poprzedniej próby, port detektora i niedostępność autoliczenia. Budowa archiwów z commitu przez node czeslaw-next/produkt/paczka.cjs Windows oraz node czeslaw-next/produkt/paczka.cjs ChromeOS-Linux. Dane sprzętowe i wyniki prób przeglądarkowych pozostają rozdzielone.

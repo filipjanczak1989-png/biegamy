@@ -16,3 +16,5 @@ Nie udostępniono wyników niezależnej recenzji do rozliczenia. Brak weryfikacj
 Odnaleziono trzy dawne warianty postaci i zrzuty, bez potwierdzonych plansz koncepcyjnych studia. Poproszono o udostępnienie oryginałów. Brakuje niezależnej recenzji, rzeczywistego GPU, telefonu, Chromebooka i walidacji na ludziach. Sprawdzić warunki wag lite.task przed ewentualnym rozpowszechnianiem.
 
 Model robota sprawdza tor punktu chwytaka względem umownych kul. Nie sprawdza brył ramion, udźwigu, ludzi ani działania wyłącznika. Bez sterowania fizycznego.
+
+Nadal bez testu na fizycznym HP 8 GB, na systemie ChromeOS lub Linuksie. Nie przyznawano dostępu do realnej kamery. Chromium w testach bez potwierdzenia trybu pełnoekranowego sprzętu i czytelności z 4 metrów. Emulacja małej pamięci zmienia sygnał przeglądarki, nie powoduje fizycznego deficytu RAM.

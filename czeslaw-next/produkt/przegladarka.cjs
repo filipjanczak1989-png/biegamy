@@ -16,10 +16,12 @@ const proces=spawn(przegladarka,['--headless=new',...(process.env.BM_LAB==='1'?[
 const czeka=new Map();
 let siec=0;
 let numer=0, sesja, bufor='', bledy=0;
+const minuty=Number(process.env.BM_MINUTY);
+const dlugi=process.env.BM_LAB==='1' && [1,10,60].includes(minuty);
 const limit=setTimeout(()=>{
   process.exitCode=1;
   proces.kill();
-},240000);
+},240000+(dlugi?minuty*60000:0));
 proces.once('exit',()=>{
   clearTimeout(limit);
   if(czeka.size) process.exitCode=1;
@@ -71,6 +73,7 @@ function atrapy(model=false) {
   const punkty=[[325,65],[318,59],[332,59],[302,66],[343,66],[267,123],[383,123],[249,193],[401,193],[244,268],[406,268],[288,249],[362,249],[274,340],[376,340],[268,435],[382,435]];
   Object.defineProperty(navigator,'mediaDevices',{value:{
     async getUserMedia() {
+      if(proba.odmowa) throw new DOMException('Odmowa','NotAllowedError');
       const c=document.createElement('canvas');
       c.width=640;
       c.height=480;
@@ -144,6 +147,7 @@ async function testuj() {
   for(const [width,height] of [[1366,768],[1920,1080],[390,844]]) {
     await wyslij('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1});
     assert.ok(await odczyt('document.body.scrollWidth<=innerWidth'));
+    if(width===390) await foto('telefon');
   }
   // Kolejna osoba nie powinna widzieć poprzedniego, nawet niewysłanego pytania.
   const rozmowa="Array.from(document.querySelectorAll('.kafelki button')).find(b=>b.textContent.includes('Rozmowa')).click()";
@@ -159,6 +163,9 @@ async function testuj() {
   await klik('Wróć do recepcji');
   await klik('Studio');
   assert.equal(await odczyt("Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Włącz kamerę' && b.getClientRects().length)"),false);
+  await rozmiar(1366,768);
+  await odczyt("document.querySelector('#miejsce select').value='A';document.querySelector('#miejsce select').dispatchEvent(new Event('input',{bubbles:true}))");
+  await foto('studio-wybor');
   await klik('Ćwicz bez kamery');
   await czekaj("document.querySelector('#miejsce .wynik').textContent==='0 / 5'");
   await klik('+ Powtórzenie');
@@ -167,6 +174,16 @@ async function testuj() {
   await klik('Wznów');
   for(let i=0;i<4;i++) await klik('+ Powtórzenie');
   await czekaj("document.querySelector('h1').textContent==='1 z 1 etapów'");
+  await klik('Zapisz wynik testowy');
+  await czekaj("document.body.innerText.includes('Zapisano · Przykład A')");
+  await foto('studio-wynik');
+  await klik('Wróć do recepcji');
+  await klik('Studio');
+  assert.equal(await odczyt("document.querySelector('#miejsce select').value"),'brak');
+  await odczyt("document.querySelector('#miejsce select').value='B'");
+  await klik('Ćwicz bez kamery');
+  await klik('Coś boli');
+  assert.equal(await odczyt("document.body.innerText.includes('Zapisz wynik testowy')"),false);
   await klik('Wróć do recepcji');
   await klik('Oddech');
   await klik('Rozpocznij');
@@ -216,8 +233,22 @@ async function testuj() {
   }
   await rozmiar(1366,768);
   await foto('start');
+  await rozmiar(820,1180);
+  await foto('tablet');
+  await rozmiar(1366,768);
+  if(await odczyt("document.fullscreenEnabled")) {
+    await klik('Pełny ekran');
+    await czekaj("!!document.fullscreenElement || document.querySelector('#dymek').textContent.includes('niedostępny')");
+    if(await odczyt("!!document.fullscreenElement")) {
+      await klik('Wyjdź z pełnego ekranu');
+      await czekaj('!document.fullscreenElement');
+      console.log('Pełny ekran OK');
+    }
+  }
   await odczyt("document.querySelector('.wiecej summary').click()");
   await klik('Robot');
+  await foto('robot-panel');
+  assert.ok(await odczyt("Array.from(document.querySelectorAll('#miejsce button')).every(b=>b.getBoundingClientRect().bottom<=innerHeight)"));
   await klik('Ręcznik 1');
   await klik('Rozłącz');
   await klik('Stop ramion');
@@ -253,6 +284,12 @@ async function testuj() {
   for(const [w,h] of [[1080,1920],[2160,3840]]) {
     await rozmiar(w,h);
     await foto('mirror-'+w);
+    for(const wariant of ['liczba','bok']) {
+      await odczyt("document.body.dataset.uklad='"+wariant+"'");
+      await foto('mirror-'+wariant+'-'+w);
+      assert.ok(await odczyt("document.querySelector('#miejsce .rzad').getBoundingClientRect().bottom<=innerHeight"));
+    }
+    await odczyt("document.body.dataset.uklad='scena'");
     assert.ok(await odczyt("(()=>{const a=document.querySelector('#miejsce .wynik').getBoundingClientRect();return a.height>0 && a.top>0 && a.bottom<document.querySelector('#miejsce .rzad').getBoundingClientRect().top})()"));
     assert.ok(await odczyt("document.querySelector('#miejsce .rzad').getBoundingClientRect().bottom<=innerHeight"));
     assert.equal(await odczyt("document.querySelector('#miejsce .wynik').textContent"),'1 / 5');
@@ -291,7 +328,26 @@ async function testuj() {
     await klik('■ Stop');
     await czekaj("window.proba.tor.readyState==='ended' && window.proba.watki===0");
     assert.equal(bledy,0);
-    console.log('Nakładka syntetyczna OK');
+    await klik('Wróć do recepcji');
+    await odczyt("window.proba.odmowa=true");
+    await klik('Lustro');
+    await klik('Włącz kamerę');
+    await czekaj("document.querySelector('#dymek').textContent.includes('niedostępny')");
+    assert.equal(await odczyt('window.proba.watki'),0);
+    await klik('Uruchom bez kamery');
+    await klik('■ Stop');
+    await klik('Wróć do recepcji');
+    await wyslij('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(navigator,'deviceMemory',{value:2});Object.defineProperty(navigator,'userAgent',{value:'CrOS'});Object.defineProperty(window,'speechSynthesis',{value:undefined});"});
+    await wyslij('Page.navigate',{url:url+'?diag=1'});
+    await czekaj("!!document.querySelector('.kafelki')");
+    await klik('Ustawienia');
+    assert.equal(await odczyt("document.querySelector('#miejsce input').checked"),true);
+    assert.ok(await odczyt("document.body.innerText.includes('Brak lokalnego głosu')"));
+    await odczyt("document.querySelector('.wiecej summary').click()");
+    await klik('Diagnostyka');
+    await czekaj("document.body.innerText.includes('ChromeOS')");
+    assert.equal(bledy,0);
+    console.log('Nakładka, odmowa i emulacja interfejsów OK');
   } finally {
     serwer.close();
   }
@@ -403,7 +459,12 @@ async function porownaj() {
     const material=dane.gpu.devices.map(x=>[x.vendorString,x.deviceString].join(' ')).join(' ');
     console.log('Grafika programowa zgłoszona przez Chromium',/swiftshader|llvmpipe|basic render/i.test(material));
     const cpu=['movenet/wasm','media/CPU','onnx/wasm'];
-    const lista=process.env.BM_POWTORZ==='1'?[...cpu.slice().reverse(),...cpu]:
+    if(dlugi && process.env.BM_OKNA==='3') {
+      for(const koncowka of ['','?obs=1']) {
+        await wyslij('Target.createTarget',{url:url+koncowka,newWindow:true});
+      }
+    }
+    const lista=dlugi?['media/CPU&minuty='+minuty]:process.env.BM_POWTORZ==='1'?[...cpu.slice().reverse(),...cpu]:
       [...cpu,'movenet/webgl','media/GPU','onnx/webgpu'];
     for(const tryb of lista) {
       sesja=undefined;
@@ -413,7 +474,7 @@ async function porownaj() {
         await wyslij('Page.enable');
         await wyslij('Performance.enable');
         await wyslij('Page.navigate',{url:'http://127.0.0.1:'+http.address().port+'/?silnik='+tryb});
-        for(let i=0;i<80;i++) {
+        for(let i=0;i<80+(dlugi?minuty*120:0);i++) {
           await new Promise(ok=>setTimeout(ok,500));
           if(await odczyt('!!globalThis.wynik')) break;
         }
