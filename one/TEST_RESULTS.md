@@ -32,3 +32,7 @@ Dziennik ma 6 prób. Wzorzec 5000 m w 1500 sekund ruchu przy 1670 sekundach cał
 ## Trzecia iteracja One
 
 Pierwsze uruchomienie 11/23 z powodu przesłonięcia nazwy funkcji dziennika przez rejestr działań. Po rozdzieleniu nazw 23/23, mutacje 16/16. Chromium z dwiema sesjami, zmianami kontekstu i decyzją o duplikacie przeszedł cały przebieg. [Porównanie](widoki/import.jpg) pokazuje 5 km oraz 4,99 km, różnica startu 20 s. Przed decyzją 5 km. Po decyzji o duplikacie 5 km. Odrębne potwierdzenie dwóch wysiłków w Node daje 9,99 km. Ponowienie decyzji zwraca konflikt.
+
+## Regresja 52b0e501
+
+Polecenie `node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs"` wykonało 4944 testy. Zaliczone 4943, błędy 0, anulowane 0, pominięty 1 test migracji dotyczący bonusu z zegarka. Czas 410,88 s. Łączna liczba zawiera 23 testy One. Gałęzie Next i World są sprawdzane oddzielnie. Ten wynik nie obejmuje prób sprzętowych ani wdrożenia.
