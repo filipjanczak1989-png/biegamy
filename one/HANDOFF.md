@@ -2,7 +2,7 @@
 
 1. Zacznij od [czystej instalacji](INSTALACJA.md). Do porównania z pełną regresją użyj wersji kodu 406daad9947536e98e70d9e9ec4bf2934225df11. Dokumentacja i dodatkowe narzędzia odbioru są na gałęzi integracyjnej. Nie scalaj jej.
 2. Przeczytaj [ustalenia i odtworzenie](AUDIT_RESPONSE.md), [wyniki](TEST_RESULTS.md) i [179 wymagań](MACIERZ.md). Na Windows i na drugim systemie sprawdź wersję Node, strefę, sumy zasobów, osobne testy i połączenie z lokalnym serwerem.
-3. Na świeżej, przygotowanej kopii bez baz i z wolnym portem 8191 uruchom `node one/odbior-restart.mjs` przed ręczną próbą. Polecenie celowo tworzy dane syntetyczne. Sprawdza jednorazowe kody, dwa procesy, powtórzenie i odcięcie poprzedniej sesji. Zachowuje bazy testowe. Do powtórzenia użyj kolejnej kopii.
+3. Na świeżej, przygotowanej kopii bez baz i z wolnym portem 8191 uruchom `node one/odbior-restart.mjs` przed ręczną próbą. Polecenie celowo tworzy dane syntetyczne. Sprawdza jednorazowe kody, dwa procesy, powtórzenie i odcięcie poprzedniej sesji. Każda próba zostawia bazy w odrębnym katalogu tymczasowym one-restart-*. Można ją powtórzyć w tej samej kopii. Pełną regresję uruchom przed ręcznym startem serwera, test 420 obejmuje również ignorowane przez Git bazy lokalne.
 4. W osobnej kopii ustaw BM_CHROMIUM na ścieżkę Chrome i uruchom `node one/proba.mjs` bez łańcucha publikacji. Program aktualizuje ujęcia w one/widoki. Szerokości Chrome nie zastępują urządzeń. Spróbuj podwójnego check-in, reakcji po wycofaniu publikacji, logowania starego trenera i zmiany konta przy niedokończonym odczycie.
 5. Oddzielny odbiór [Androida](ANDROID_BUILD.md) pozostaje zablokowany przed kompilacją. Nie używaj kluczy produkcyjnych.
 

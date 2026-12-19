@@ -1,12 +1,16 @@
 import {spawn} from 'node:child_process'
-import {existsSync} from 'node:fs'
+import {mkdtempSync,statSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {createInterface} from 'node:readline'
 const origin='http://127.0.0.1:8191'
-for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny'])assert.ok(!existsSync('one/'+n+'.sqlite'))
+const katalog=mkdtempSync(join(tmpdir(),'one-restart-'))
+const start=fileURLToPath(new URL('./start.mjs',import.meta.url))
 async function testuj(fn){
-  const p=spawn(process.execPath,['one/start.mjs'],{windowsHide:true,stdio:['pipe','pipe','inherit']})
+  const p=spawn(process.execPath,[start,'--odbior-restart'],{cwd:katalog,windowsHide:true,stdio:['pipe','pipe','inherit']})
   const wyjscie=once(p,'exit')
   const linie=createInterface({input:p.stdout})[Symbol.asyncIterator]()
   async function szukaj(w){
@@ -67,4 +71,7 @@ await testuj(async login=>{
   assert.equal((await api('dzien',inna)).kcal,0)
   assert.deepEqual((await api('medale',inna)).historia,[])
 })
+for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny']){
+  assert.ok(statSync(join(katalog,n+'.sqlite')).size>0)
+}
 console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, izolacja')

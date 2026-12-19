@@ -6,11 +6,19 @@ import {seriaSQLite} from './seria-sqlite.mjs'
 import {fileURLToPath} from 'node:url'
 import {serwer} from './serwer.mjs'
 import {archiwum} from './archiwum.mjs'
-const plik=fileURLToPath(new URL('./proba-lokalna.sqlite',import.meta.url))
+import {join,dirname,basename} from 'node:path'
+import {tmpdir} from 'node:os'
+// Tylko proces odbioru używa nowego katalogu. Zwykły start zachowuje dotychczasowe bazy.
+const odbior=process.argv[2]==='--odbior-restart'
+const katalog=odbior?process.cwd():fileURLToPath(new URL('./',import.meta.url))
+if(odbior&&(dirname(katalog)!==tmpdir()||!/^one-restart-[a-zA-Z0-9]{6}$/.test(basename(katalog)))){
+  throw Error('Odbiór wymaga osobnego katalogu próbnego.')
+}
+const plik=join(katalog,'proba-lokalna.sqlite')
 const zapis=archiwum(plik)
-const serie=seriaSQLite(fileURLToPath(new URL('./serie-lokalne.sqlite',import.meta.url)))
+const serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
 const bramka=bilety()
-const uslugi=klub(fileURLToPath(new URL('./klub-lokalny.sqlite',import.meta.url)))
+const uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
 const http=serwer(zapis,serie,dane,bramka,uslugi)
 const terminal=createInterface({input:process.stdin,output:process.stdout})
 const konta=dane.konta.map(k=>k.id)
