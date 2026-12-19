@@ -5,6 +5,17 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  integracja:['kontrakt.mjs',[
+    ['sesja?.klucz===klucz && ',''],
+    [' && sesja.zakresy.has(zakres)',''],
+    ["(zakres==='trener')===trener",'true'],
+    ["stan('historia');",""],
+    ['Object.keys(x).length===2','true'],
+    ['x?.wersja===1','true'],
+    ['structuredClone(s.historia)','s.historia'],
+    ['if(sesja?.klucz===klucz) sesja=null;','sesja=null;'],
+    ['publikacja:false','publikacja:true'],
+  ]],
   proba: ['proba.mjs', [
     ['km += 1/', 'km = t/'],
     ['historia.length>300','historia.length>301'],

@@ -101,3 +101,5 @@ Po złożeniu wieloekranowego buildu pełna regresja Node z równoległością 2
 Interfejs i kadr 11/11 w zestawie urządzenia, prezentacji i produktu. Chromium offline przeszło menu diagnostyki, 17 widoków, oba ekrany pionowe i reakcję na sztuczne zasłonięcie kostki. Ponowny test pięciu okien zakończony kodem 0. Przejrzano zrzuty, w drugiej iteracji włączono przerwanie tylko podczas mowy i skorygowano podgląd w wersji wieloekranowej.
 
 Run. 28/28 w zestawie proba, run, urzadzenie, prezentacja i produkt. Chromium offline przeszło interwały z pauzą, odłączenie GPS i tętna, powrót oraz Replay. Przejrzano zrzuty po zmianie skali. Pierwsze uruchomienia mutacji przerwane z powodu zależności Replay od analiz. Po rozdzieleniu 53/53 wykryte, w tym 7 nowych. Bez urządzeń terenowych.
+
+Po dodaniu kontraktu 8/8 w parze integracja i proba, 252/252 w całej grupie czeslaw-next, 62/62 mutacji po rozdzieleniu reguły odznak od raportów i dodaniu jawnej asercji dla spóźnionego zamknięcia sesji.

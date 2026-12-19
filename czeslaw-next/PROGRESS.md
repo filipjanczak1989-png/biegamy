@@ -32,3 +32,5 @@ Po 29326638 porównano trzy rzeczywiste modele w sześciu konfiguracjach. Dołą
 0.2 Alpha. Dodano lokalne sprawdzenie interfejsów, porządek w nawigacji, aktywny przycisk przerwania głosu, nieregularne mruganie i reakcję na granice słów. Smart Mirror pokazuje stabilność kadru i utratę punktów bez zmiany licznika. Kolejne prace w NEXT_TASKS.md.
 
 Run i Replay. Dostępnych 11 planów próbnych, start po wyborze przykładu, pauza, okrążenia, utrata obu sygnałów, zakończenie i powtórka ostatnich 300 kroków. W drugim przebiegu poprawiono skalę wykresu po obejrzeniu zrzutu.
+
+Próbny kontrakt BiegaMy.run v1 w integracja/kontrakt.mjs. Dwie odrębne perspektywy sesji. Historia, plan, agregat trenera i progi odznak pochodzą z lokalnego symulatora. Publikacja wyłączona.

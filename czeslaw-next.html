@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2pIQLA251hAtt6/dnXlo9AGLxpIVVY8JJFpNz2gW99E=' 'sha256-sB+qsVXgdGPcrSpf2GU3qj+zFzce8ksnZEr4ebfy7V8='; img-src data:; style-src 'sha256-wLszUkGpXZvyhPxE/nVU1W5KTHm8xLqM84/2H651vEI='; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2pIQLA251hAtt6/dnXlo9AGLxpIVVY8JJFpNz2gW99E=' 'sha256-hXBEzr/CQJCYz0eKaBpA7BL5mA9URmoxQCLt6LUSMFE='; img-src data:; style-src 'sha256-wLszUkGpXZvyhPxE/nVU1W5KTHm8xLqM84/2H651vEI='; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>Czesław Next | BiegaMy</title>
 <style>/* czeslaw-demo.css (paczka 612, etap D1): scena demo Czesława, 1920×1080 skalowana do okna (laptop + monitor 15,6").
    Interfejs tylko na tokenach --st-* z css/styl-biegamy.css. Jedyny wyjątek: paleta rysunku postaci (--cz-*), zdefiniowana raz, tutaj. */
@@ -597,18 +597,18 @@ nav{position:relative;gap:.22rem}
   var va = Object.defineProperty;
   var Ta = Object.defineProperties;
   var _a = Object.getOwnPropertyDescriptors;
-  var jn = Object.getOwnPropertySymbols;
+  var Mn = Object.getOwnPropertySymbols;
   var Ra = Object.prototype.hasOwnProperty;
   var Ia = Object.prototype.propertyIsEnumerable;
-  var Mn = (e, t, n) => t in e ? va(e, t, { enumerable: true, configurable: true, writable: true, value: n }) : e[t] = n;
+  var Sn = (e, t, n) => t in e ? va(e, t, { enumerable: true, configurable: true, writable: true, value: n }) : e[t] = n;
   var Z = (e, t) => {
     for (var n in t || (t = {}))
       if (Ra.call(t, n))
-        Mn(e, n, t[n]);
-    if (jn)
-      for (var n of jn(t)) {
+        Sn(e, n, t[n]);
+    if (Mn)
+      for (var n of Mn(t)) {
         if (Ia.call(t, n))
-          Mn(e, n, t[n]);
+          Sn(e, n, t[n]);
       }
     return e;
   };
@@ -618,7 +618,7 @@ nav{position:relative;gap:.22rem}
   var q = [{ km: 1, name: "Pierwszy kilometr" }, { km: 100, name: "100 km akcji" }, { km: 200, name: "200 km akcji" }, { km: 500, name: "500 km akcji" }];
 
   // czeslaw-next/produkt/urzadzenie.mjs
-  function Sn(e) {
+  function xn(e) {
     var o, r;
     const t = e.navigator;
     const n = e.location.protocol === "file:" ? "Plik lokalny" : "Serwer";
@@ -678,7 +678,7 @@ nav{position:relative;gap:.22rem}
   }
 
   // czeslaw-next/strefy/widok.mjs
-  function xn(e) {
+  function Nn(e) {
     const {
       pulpit: t,
       ekran: n,
@@ -1032,7 +1032,7 @@ nav{position:relative;gap:.22rem}
     "Live",
     "Diagnostyka"
   ]);
-  function Nn(e, t, n = globalThis) {
+  function An(e, t, n = globalThis) {
     let a = 0, o = true, r;
     function c() {
       o = false;
@@ -1076,7 +1076,7 @@ nav{position:relative;gap:.22rem}
   function St(e) {
     return Ba.has(String(e || "").toLowerCase().trim());
   }
-  function An(e) {
+  function En(e) {
     const t = String(e || "").trim();
     if (!t) return 0;
     const n = t.split(":").map(Number);
@@ -1089,10 +1089,10 @@ nav{position:relative;gap:.22rem}
   var yr = new RegExp("(?<!\\p{L})(zapyta\\p{L}*|spyta\\p{L}*|popro\\p{L}*|skonsult\\p{L}*|porozmawia\\p{L}*|pogada\\p{L}*|omów\\p{L}*|ustal\\p{L}*|zgłoś\\p{L}*|idź|udaj\\p{L}*)(?!\\p{L})[^.!?…]{0,40}(?<!\\p{L})(trenera|trenerem|trenerowi|trenerce|trenerką|trenerkę|trenerki)(?!\\p{L})", "iu");
   var kr = new RegExp("kadencj|(?<!\\p{L})krok|(?<!\\p{L})spm(?!\\p{L})", "iu");
   var wr = new RegExp("(?<!\\d)(1[3-9]\\d|2[0-2]\\d)(?!\\d)(?!\\s*(m(?!\\p{L})|metr|sekund|s(?!\\p{L})|minut|min(?!\\p{L})|km(?!\\p{L})|kilometr|%|procent))|(?<!\\p{L})sto (trzydzieści|czterdzieści|pięćdziesiąt|sześćdziesiąt|siedemdziesiąt|osiemdziesiąt|dziewięćdziesiąt)(?!\\p{L})|(?<!\\p{L})dwieście(?!\\p{L})|krok\\p{L}* na sekundę", "iu");
-  var En = "(?:b[oó]l\\p{L}*|kłuj\\p{L}*|kłuci\\p{L}*|kłuć|kluj\\p{L}*|kluci\\p{L}*|kluc(?!\\p{L})|ucisk\\p{L}*|[śs]ciska\\p{L}*|[śs]ci[śs]ni\\p{L}*|gniecie|gniot\\p{L}*|piecze|pieczeni\\p{L}*|dyskomfort\\p{L}*)";
+  var Ln = "(?:b[oó]l\\p{L}*|kłuj\\p{L}*|kłuci\\p{L}*|kłuć|kluj\\p{L}*|kluci\\p{L}*|kluc(?!\\p{L})|ucisk\\p{L}*|[śs]ciska\\p{L}*|[śs]ci[śs]ni\\p{L}*|gniecie|gniot\\p{L}*|piecze|pieczeni\\p{L}*|dyskomfort\\p{L}*)";
   var Za = new RegExp([
-    "(?<!\\p{L})" + En + "[^.!?…]{0,25}(?<!\\p{L})klat[kc]",
-    "(?<!\\p{L})klat[kc]\\p{L}*[^.!?…]{0,25}(?<!\\p{L})" + En,
+    "(?<!\\p{L})" + Ln + "[^.!?…]{0,25}(?<!\\p{L})klat[kc]",
+    "(?<!\\p{L})klat[kc]\\p{L}*[^.!?…]{0,25}(?<!\\p{L})" + Ln,
     "(?<!\\p{L})(?:duszno[śs]\\p{L}*|dusi|dusił\\p{L}*|dusil\\p{L}*|dusz[ęe] si[ęe])(?!\\p{L})",
     "(?<!\\p{L})nie (?:mogę|moge|może|moze) oddycha[ćc](?! nosem)",
     "(?<!\\p{L})(?:kołat|kolat|kołacz|kolacz)",
@@ -1103,10 +1103,10 @@ nav{position:relative;gap:.22rem}
   var hr = new RegExp("^(.{" + Ka + `,}?[.!?…]["”»')\\]]*)\\s+(?=["„«(]?[A-ZĄĆĘŁŃÓŚŹŻ])`);
 
 
-  var Ln = 14;
-  var Zr = Ln + 3;
+  var Pn = 14;
+  var Zr = Pn + 3;
   var Ua = 28;
-  var Kr = Ln + Ua + 1;
+  var Kr = Pn + Ua + 1;
   var Ur = Object.freeze({ wtorek: "wtorku", "środa": "środy", czwartek: "czwartku", "piątek": "piątku", sobota: "soboty" });
   var Fr = Object.freeze({ bad: "słabo", mid: "średnio", good: "dobrze", great: "świetnie" });
   var Ut = Object.freeze({ bad: 1, mid: 2, good: 3, great: 4 });
@@ -1172,21 +1172,21 @@ nav{position:relative;gap:.22rem}
     for (const [n, a] of Fa) if (n.test(t)) return a;
     return "inny trening";
   }
-  function Pn(e) {
+  function On(e) {
     const t = Ga(e);
     if (!t || t === "inny trening" || t === "odpoczynek") return "";
     return t === "bieg spokojny" ? "spokojny" : t;
   }
-  function On(e, t, n) {
+  function Cn(e, t, n) {
     const a = typeof e === "number" ? e : typeof e === "string" && e.trim() !== "" ? Number(e) : NaN;
     return Number.isFinite(a) && a >= t && a <= n ? a : null;
   }
   function xt(e) {
-    const t = On(e, 0.1, 300);
+    const t = Cn(e, 0.1, 300);
     return t === null ? null : Math.round(t * 10) / 10;
   }
-  function Cn(e) {
-    const t = On(e, 30, 230);
+  function vn(e) {
+    const t = Cn(e, 30, 230);
     return t === null ? null : Math.round(t);
   }
   var Ya = /^(\d{1,2}):([0-5]\d)(?:\s*[-–]\s*(\d{1,2}):([0-5]\d))?\s*(?:min\s*)?(?:\/\s*km)?$/;
@@ -1200,34 +1200,34 @@ nav{position:relative;gap:.22rem}
   function Ft(e) {
     const t = Ja(e.pace);
     if (t) return t;
-    const n = xt(e.distance_km), a = typeof e.duration === "string" || typeof e.duration === "number" ? An(e.duration) : 0;
+    const n = xt(e.distance_km), a = typeof e.duration === "string" || typeof e.duration === "number" ? En(e.duration) : 0;
     if (n === null || !(a > 0)) return null;
     const o = Math.round(a * 60 / n);
     return o >= 150 && o <= 900 ? { od: o, do: o } : null;
   }
   var Va = /^(\d{4})-(\d{2})-(\d{2})$/;
-  function vn(e) {
+  function Tn(e) {
     const t = Va.exec(typeof e === "string" ? e : "");
     return t ? Date.UTC(Number(t[1]), Number(t[2]) - 1, Number(t[3])) : NaN;
   }
   function We(e, t) {
-    const n = vn(e);
+    const n = Tn(e);
     return Number.isNaN(n) ? "" : new Date(n + t * 864e5).toISOString().slice(0, 10);
   }
   function Nt(e) {
-    const t = vn(e);
+    const t = Tn(e);
     return Number.isNaN(t) ? "" : We(e, -((new Date(t).getUTCDay() + 6) % 7));
   }
 
   // czeslaw-next/coach/raport.mjs
-  function _n(e) {
+  function Rn(e) {
     return typeof e === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e) && We(e, 0) === e;
   }
   var Qe = (e) => Number.isFinite(e) && e > 0;
   var Gt = (e) => Math.round(e * 100) / 100;
   var At = (e, t) => e == null || t == null ? null : Gt(e - t);
   function Xa(e, t) {
-    if (!_n(e)) throw new RangeError("Nieprawidłowy dzień.");
+    if (!Rn(e)) throw new RangeError("Nieprawidłowy dzień.");
     if (t === "tydzien") {
       const o = Nt(e);
       return { od: o, do: We(o, 6) };
@@ -1238,8 +1238,8 @@ nav{position:relative;gap:.22rem}
     return { od: n, do: We(a, -1) };
   }
   function et(e) {
-    if (!_n(e == null ? void 0 : e.dzien) || typeof e.typ !== "string" || !St(e.typ)) return null;
-    const t = Pn(e.typ.trim().toLowerCase());
+    if (!Rn(e == null ? void 0 : e.dzien) || typeof e.typ !== "string" || !St(e.typ)) return null;
+    const t = On(e.typ.trim().toLowerCase());
     if (!t) return null;
     const n = Qe(e.km) && xt(e.km) !== null ? e.km : null;
     const a = typeof e.tempo === "string" ? Ft({ pace: e.tempo }) : null;
@@ -1253,12 +1253,12 @@ nav{position:relative;gap:.22rem}
       km: n,
       sekundyKm: o,
       odczucie: i,
-      tetno: Qe(e.tetno) ? Cn(e.tetno) : null,
+      tetno: Qe(e.tetno) ? vn(e.tetno) : null,
       roznicaKm: At(n, r),
       tempoWPlanie: !c || o === null ? null : o >= c.od && o <= c.do
     };
   }
-  function Rn(e, t) {
+  function In(e, t) {
     const n = et(e);
     const a = et(t);
     if (!n || !a || n.typ !== a.typ || n.dzien < a.dzien) return null;
@@ -1268,7 +1268,7 @@ nav{position:relative;gap:.22rem}
       tetno: At(n.tetno, a.tetno)
     };
   }
-  function Tn(e) {
+  function _n(e) {
     const t = e.filter((c) => c.sekundyKm !== null && Qe(c.km));
     const n = e.filter((c) => c.tetno !== null);
     const a = (c, i) => c.reduce((s, p) => s + i(p), 0);
@@ -1290,9 +1290,9 @@ nav{position:relative;gap:.22rem}
   function Yt(e, t, n, a = null) {
     const o = Xa(t, n);
     const r = e.map(et).filter((u) => u && u.dzien >= o.od && u.dzien <= t);
-    const c = Tn(r);
+    const c = _n(r);
     const i = [...new Set(r.map((u) => u.typ))].sort();
-    const s = Object.fromEntries(i.map((u) => [u, Tn(r.filter((f) => f.typ === u))]));
+    const s = Object.fromEntries(i.map((u) => [u, _n(r.filter((f) => f.typ === u))]));
     const p = c.km === null || !Qe(a) || !Number.isFinite(100 * c.km / a) ? null : Gt(100 * c.km / a);
     return { od: o.od, do: t, zamkniety: t === o.do, razem: c, wgTypu: s, procentCelu: p };
   }
@@ -1568,7 +1568,7 @@ nav{position:relative;gap:.22rem}
   })(globalThis);
 
   // czeslaw-next/analizy/fakty.mjs
-  var Dn = ["Przed treningiem", "Po treningu", "Poranek", "Tydzień zawodnika", "Raport trenera", "Porównanie okresów"];
+  var Bn = ["Przed treningiem", "Po treningu", "Poranek", "Tydzień zawodnika", "Raport trenera", "Porównanie okresów"];
   function Vt() {
     const e = [];
     for (let t = 0; t < 56; t++) {
@@ -1593,7 +1593,7 @@ nav{position:relative;gap:.22rem}
     return e;
   }
   var Jt = (e) => typeof e === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e) && We(e, 0) === e;
-  function In(e, t, n) {
+  function Dn(e, t, n) {
     var u, f;
     if (!Jt(t) || !Jt(n) || n < t) throw RangeError("Sprawdź zakres.");
     const a = [];
@@ -1634,8 +1634,8 @@ nav{position:relative;gap:.22rem}
       rodzaje: Object.fromEntries(i)
     };
   }
-  function Bn(e, t) {
-    const n = Rn(e, t);
+  function Wn(e, t) {
+    const n = In(e, t);
     if (!n || n.tetno === null || n.sekundyKm === null || n.km === null || Math.abs(n.km) > t.km * 0.15) return null;
     return {
       zmianaTempa: Math.abs(n.tetno) <= 3 ? n.sekundyKm : null,
@@ -1649,14 +1649,14 @@ nav{position:relative;gap:.22rem}
       return Yt(e, c, "tydzien", n);
     });
     return {
-      dzien: In(e, t, t),
+      dzien: Dn(e, t, t),
       tydzien: a.at(-1),
       tygodnie: a,
       miesiac: Yt(e, t, "miesiac"),
-      rok: In(e, t.slice(0, 4) + "-01-01", t)
+      rok: Dn(e, t.slice(0, 4) + "-01-01", t)
     };
   }
-  function Wn(e, t) {
+  function Zn(e, t) {
     const n = /* @__PURE__ */ new Map([["dane", "Uzupełnij brakujące pomiary."], ["plan", "Omów realizację planu z trenerem."]]);
     if (!n.has(e)) throw RangeError("Nieznana propozycja.");
     return { tekst: n.get(e), zatwierdz: async () => typeof t === "function" && await t(e) === true };
@@ -1664,6 +1664,17 @@ nav{position:relative;gap:.22rem}
   function Ht({ zatwierdzone: e, metry: t, cel: n }) {
     if (e !== true || !Number.isSafeInteger(t) || t < 0 || !Number.isSafeInteger(n) || n <= 0) return null;
     return { km: t / 1e3, procent: Math.round(100 * t / n), osiagniety: t >= n };
+  }
+
+  // czeslaw-next/produkt/wyzwanie.mjs
+  function $t(e, t) {
+    var a;
+    const n = (a = e == null ? void 0 : e.razem) == null ? void 0 : a.km;
+    if (!Number.isFinite(n) || n < 0) return null;
+    return {
+      cel: e.procentCelu !== null && e.procentCelu >= 100,
+      progi: t.filter((o) => o.km > 0 && n >= o.km).map((o) => o.name)
+    };
   }
 
   // czeslaw-next/produkt/powtorka.mjs
@@ -1683,18 +1694,9 @@ nav{position:relative;gap:.22rem}
   }
 
   // czeslaw-next/produkt/klub.mjs
-  function $t(e, t) {
+  function qt(e, t) {
     if (typeof t !== "function" || t(e) !== true) return null;
     return Ht(e != null ? e : {});
-  }
-  function Zn(e, t) {
-    var a;
-    const n = (a = e == null ? void 0 : e.razem) == null ? void 0 : a.km;
-    if (!Number.isFinite(n) || n < 0) return null;
-    return {
-      cel: e.procentCelu !== null && e.procentCelu >= 100,
-      progi: t.filter((o) => o.km > 0 && n >= o.km).map((o) => o.name)
-    };
   }
 
   // czeslaw-next/produkt/ruch.mjs
@@ -1865,7 +1867,7 @@ nav{position:relative;gap:.22rem}
   // czeslaw-next/run/bieg.mjs
   var Gn = 6371e3;
   var mt = Math.PI / 180;
-  var qt = 15e3;
+  var Qt = 15e3;
   var Ha = 3e4;
   var $a = 2e4;
   var tt = (e) => Number.isFinite(e) && e > 0;
@@ -1936,7 +1938,7 @@ nav{position:relative;gap:.22rem}
         k("Niedokładny pomiar GPS.");
         return;
       }
-      if (r - i >= qt) N();
+      if (r - i >= Qt) N();
       if (c) {
         const b = r - i;
         if (b <= 0) return;
@@ -2018,12 +2020,12 @@ nav{position:relative;gap:.22rem}
           k("Niepewny pomiar tętna.");
         }
       }
-      if ((M.gps === null || r - i >= qt) && !l) {
+      if ((M.gps === null || r - i >= Qt) && !l) {
         l = true;
         N();
         h.push("Brak sygnału GPS.");
       }
-      if ((M.bpm === null || r - s >= qt) && !m) {
+      if ((M.bpm === null || r - s >= Qt) && !m) {
         m = true;
         p = null;
         h.push("Brak odczytu pulsometru.");
@@ -2217,7 +2219,7 @@ nav{position:relative;gap:.22rem}
     oddech: "gotowy",
     alarm: "zdziwienie"
   };
-  function Qt(e = () => {
+  function en(e = () => {
   }) {
     const t = Fn(nt);
     const n = /* @__PURE__ */ new Set();
@@ -2481,7 +2483,7 @@ nav{position:relative;gap:.22rem}
   }
   function qn(e = () => {
   }, t = () => performance.now()) {
-    const n = Qt(e);
+    const n = en(e);
     let a = 1;
     let o = true, r = false, c = 0, i = 0, s = -Infinity;
     let p = null;
@@ -2563,7 +2565,7 @@ nav{position:relative;gap:.22rem}
   }
 
   // czeslaw-next/studio/zasoby.mjs
-  function en(e, t) {
+  function tn(e, t) {
     const n = /* @__PURE__ */ new Set();
     function a(c) {
       function i() {
@@ -3043,7 +3045,7 @@ nav{position:relative;gap:.22rem}
     if (e !== "cpu") o.push("backend-" + e);
     return { backend: e, modelUrl: a, wasm: Qn("backend-wasm"), skrypty: [...o.map(uo), zo] };
   }
-  function tn({ adapterVision: e, system: t, wideo: n, wyslij: a, awaria: o, odswiez: r, blad: c }) {
+  function nn({ adapterVision: e, system: t, wideo: n, wyslij: a, awaria: o, odswiez: r, blad: c }) {
     const i = globalThis.BM_CZESLAW_KAMERA;
     const s = e((U) => {
       if (U.typ === "utrata") {
@@ -3053,7 +3055,7 @@ nav{position:relative;gap:.22rem}
       }
       return a(U);
     });
-    const p = en(t, c);
+    const p = tn(t, c);
     const u = () => t.performance.now();
     const f = [];
     let z = "wyłączona";
@@ -3401,11 +3403,11 @@ nav{position:relative;gap:.22rem}
       ruch: !e.matchMedia("(prefers-reduced-motion: reduce)").matches
     });
   }
-  function nn(e) {
+  function an(e) {
     var t, n;
     return (n = (t = e.speechSynthesis) == null ? void 0 : t.getVoices().filter((a) => a.localService && /^pl(-|$)/i.test(a.lang))) != null ? n : [];
   }
-  function an(e, t, n, a, o, r) {
+  function on(e, t, n, a, o, r) {
     let c = 0, i, s = false;
     const p = [];
     let u, f;
@@ -3430,7 +3432,7 @@ nav{position:relative;gap:.22rem}
       const k = c;
       const N = Ye[m];
       n(N);
-      const j = nn(e)[t.glos];
+      const j = an(e)[t.glos];
       if (!t.mowa || !j) {
         h == null ? void 0 : h();
         return true;
@@ -3480,7 +3482,7 @@ nav{position:relative;gap:.22rem}
       });
     } };
   }
-  function on(e, t, n, a, o) {
+  function rn(e, t, n, a, o) {
     const r = ea();
     let c, i = false;
     class s extends Worker {
@@ -3520,7 +3522,7 @@ nav{position:relative;gap:.22rem}
         return createImageBitmap(f);
       }
     };
-    const u = tn({
+    const u = nn({
       system: p,
       wideo: e,
       awaria: n,
@@ -4222,7 +4224,7 @@ nav{position:relative;gap:.22rem}
           _("cz-tr-poco", T.plan.poCo);
           while (Ee.firstChild) Ee.removeChild(Ee.firstChild);
           T.plan.cwiczenia.forEach(function(je) {
-            var Oe = P.createElement("li"), bn = P.createElement("span"), Wt = A(v, je.id);
+            var Oe = P.createElement("li"), jn = P.createElement("span"), Wt = A(v, je.id);
             if (Wt && Wt.miniatura) {
               var ct = P.createElement("img");
               ct.className = "cz-tr-miniatura";
@@ -4236,8 +4238,8 @@ nav{position:relative;gap:.22rem}
               ct.setAttribute("src", Wt.miniatura);
               Oe.appendChild(ct);
             }
-            bn.textContent = je.nazwa + (je.strony ? " · każda " + je.strony : "");
-            Oe.appendChild(bn);
+            jn.textContent = je.nazwa + (je.strony ? " · każda " + je.strony : "");
+            Oe.appendChild(jn);
             Ee.appendChild(Oe);
           });
           _("cz-tr-plan", Pe(T.plan));
@@ -4409,7 +4411,7 @@ nav{position:relative;gap:.22rem}
     if (!Number.isInteger(e) || e < t || e > n) throw RangeError("Sprawdź dawkę ćwiczeń.");
     return e;
   }
-  function rn({
+  function sn({
     program: e,
     zestaw: t,
     grupa: n = false,
@@ -4447,7 +4449,7 @@ nav{position:relative;gap:.22rem}
     return Object.freeze(z);
   }
   function oa(e, t) {
-    const n = rn(e);
+    const n = sn(e);
     const a = e.kamera === true;
     const o = e.grupa === true;
     const r = [];
@@ -5310,12 +5312,12 @@ nav{position:relative;gap:.22rem}
       ultra: e.ultra === true
     };
   }
-  function sn(e, t) {
+  function cn(e, t) {
     var a;
     const n = (a = e.etapy.find((o) => t <= o.do)) != null ? a : e.etapy.at(-1);
     return n.czas + (t - n.od) * n.tempo / 1e3;
   }
-  function cn(e, t) {
+  function ln(e, t) {
     const n = Pt(e);
     const a = JSON.stringify(n);
     const o = [];
@@ -5338,7 +5340,7 @@ nav{position:relative;gap:.22rem}
         koniec: m,
         okrazenia: r.length,
         pozostalo: n.meta !== null ? Math.max(0, n.meta - p) : n.limit - i,
-        odchylenieS: z ? null : i - sn(n, p),
+        odchylenieS: z ? null : i - cn(n, p),
         prognoza: y,
         pewnosc: y === null ? "brak" : "szacunek przy stałej średniej",
         zdarzenia: c.map((x) => Z({}, x))
@@ -5373,7 +5375,7 @@ nav{position:relative;gap:.22rem}
           const v = (r.length + 1) * n.petla;
           if (n.meta !== null && v > n.meta) break;
           const d = x === "kolo" ? i : l || k ? null : A + (i - A) * (v - p) / (L - p);
-          r.push({ metr: v, s: d, plan: sn(n, v), reczne: x === "kolo" });
+          r.push({ metr: v, s: d, plan: cn(n, v), reczne: x === "kolo" });
         }
         p = n.meta === null ? L : Math.min(n.meta, L);
         h = i;
@@ -5409,16 +5411,16 @@ nav{position:relative;gap:.22rem}
       zapis: () => ({ klucz: a, dziennik: o.map((y) => Z({}, y)) })
     };
   }
-  function ln(e, t = false) {
+  function un(e, t = false) {
     var c;
     const n = Pt(e);
     Se(n.gps);
-    let a = cn(e);
+    let a = ln(e);
     const o = (c = n.limit) != null ? c : Math.ceil(n.czas) + 3600;
     Se(o <= 366 * 86400);
     let r = 0;
     for (let i = 0; i < o; ) {
-      const s = n.meta === null ? Infinity : Math.ceil(n.czas - sn(n, r) - 1e-8);
+      const s = n.meta === null ? Infinity : Math.ceil(n.czas - cn(n, r) - 1e-8);
       const p = Math.min(60, o - i, Math.max(1, s));
       i += p;
       if (t && i === 600) a.krok({ typ: "pauza", s: i });
@@ -5437,14 +5439,14 @@ nav{position:relative;gap:.22rem}
         a.krok({ typ: "gps", s: i, m: r });
       } else a.krok({ typ: "czas", s: i });
       if (a.raport().koniec) break;
-      if (t && i === 1800) a = cn(e, JSON.parse(JSON.stringify(a.zapis())));
+      if (t && i === 1800) a = ln(e, JSON.parse(JSON.stringify(a.zapis())));
     }
     return a.raport();
   }
 
   // czeslaw-next/robot/gesty.mjs
   var Ot = [0, 0, 0, 0, 0];
-  var un = /* @__PURE__ */ new Map([
+  var pn = /* @__PURE__ */ new Map([
     ["machanie", [
       Ot,
       [600, 0.8, 0.4, 0, 0],
@@ -5477,11 +5479,11 @@ nav{position:relative;gap:.22rem}
     }
     if (!Number.isSafeInteger(a) || a < e.czas) return e;
     if (e.blokada) return e;
-    const i = e.akcja && a - e.akcja.od >= un.get(e.akcja.gest).at(-1)[0];
+    const i = e.akcja && a - e.akcja.od >= pn.get(e.akcja.gest).at(-1)[0];
     const s = J(Z({}, e), { czas: a, akcja: i ? null : e.akcja });
     if (n !== "gest" || !Number.isSafeInteger(o) || o <= e.numer) return s;
     s.numer = o;
-    if (s.akcja || !un.has(r)) return s;
+    if (s.akcja || !pn.has(r)) return s;
     const p = r === "machanie" || r === "wskazanie";
     if (p && c !== "lewa" && c !== "prawa") return s;
     if (!p && c !== void 0) return s;
@@ -5493,7 +5495,7 @@ nav{position:relative;gap:.22rem}
     const t = e.akcja;
     const n = (l = 0, m = 0) => ({ uniesienie: l, zgiecie: m });
     if (!t) return { tryb: "spoczynek", lewa: n(), prawa: n() };
-    const a = un.get(t.gest);
+    const a = pn.get(t.gest);
     const o = e.czas - t.od;
     const r = a.findIndex(([l]) => l > o);
     const c = a[r - 1];
@@ -5520,7 +5522,7 @@ nav{position:relative;gap:.22rem}
   var vt = [1.4, 1.2, 0.6];
   var fa = (e, t) => Math.hypot(...e.map((n, a) => n - t[a]));
   var No = (e, t, n) => e.map((a, o) => a + (t[o] - a) * n * n * (3 - 2 * n));
-  function pn(e = 3.6) {
+  function zn(e = 3.6) {
     if (!Number.isFinite(e) || e < 1 || e > 5) throw RangeError("Zasięg.");
     const t = gt.map(() => true);
     let n = pa();
@@ -5798,19 +5800,19 @@ nav{position:relative;gap:.22rem}
     trener: "Plan trenera"
   });
   var Ae = (e, t) => ({ sekundy: e, tempo: [t - 10, t + 10] });
-  var zn = (e, t) => ({ metry: e, tempo: [t - 10, t + 10] });
+  var dn = (e, t) => ({ metry: e, tempo: [t - 10, t + 10] });
   var ga = {
     czas: [Ae(600, 330)],
     regeneracja: [Ae(300, 390)],
     bc2: [Ae(300, 310)],
     prog: [Ae(180, 290)],
-    interwaly: [zn(200, 280), Ae(60, 380)],
+    interwaly: [dn(200, 280), Ae(60, 380)],
     fartlek: [Ae(30, 300), Ae(45, 355), Ae(20, 290), Ae(60, 375)],
     podbiegi: [J(Z({}, Ae(25, 325)), { nachylenie: 4 }), Ae(45, 380)],
     przebiezki: [Ae(15, 270), Ae(45, 390)],
-    dystans: [zn(15e3, 365)],
+    dystans: [dn(15e3, 365)],
     progresywny: [Ae(90, 360), Ae(90, 330), Ae(90, 300)],
-    trener: [Ae(120, 360), zn(400, 305), Ae(60, 360)]
+    trener: [Ae(120, 360), dn(400, 305), Ae(60, 360)]
   };
   function ha(e) {
     if (!Object.hasOwn(ga, e)) throw RangeError("Nieznany przykład.");
@@ -5818,7 +5820,7 @@ nav{position:relative;gap:.22rem}
     const n = ["interwaly", "fartlek", "podbiegi", "przebiezki"].includes(e) ? 3 : 1;
     return { rodzaj: t, powtorzenia: n, etapy: ga[e] };
   }
-  function dn(e) {
+  function fn(e) {
     const { powtorzenia: t, etapy: n } = ha(e);
     const a = n.map((o) => (o.metry ? o.metry + " m" : o.sekundy + " s") + (o.nachylenie ? " ↑ " + o.nachylenie + "%" : "") + " · " + o.tempo.join(" do ") + " s/km");
     return (t > 1 ? t + " × " : "") + a.join(" / ");
@@ -5889,7 +5891,7 @@ nav{position:relative;gap:.22rem}
   var xa = (e) => {
     be("cisza").hidden = !e;
   };
-  var me = an(window, he, Ce, we, (e, t) => Zt(zt, e, t), xa);
+  var me = on(window, he, Ce, we, (e, t) => Zt(zt, e, t), xa);
   var Ie;
   var Ke = "Start";
   var it;
@@ -5898,7 +5900,7 @@ nav{position:relative;gap:.22rem}
   var Fe;
   var It = null;
   var Dt = 0;
-  var kn = null;
+  var wn = null;
   var rt = 0;
   var He = /* @__PURE__ */ new Set();
   function st(e, t = 100) {
@@ -5918,7 +5920,7 @@ nav{position:relative;gap:.22rem}
     He.clear();
     It = null;
     Te = bt = Fe = null;
-    kn = null;
+    wn = null;
     Ie == null ? void 0 : Ie.zakoncz();
     me.przerwij();
   }
@@ -5996,12 +5998,12 @@ nav{position:relative;gap:.22rem}
     dt();
     document.body.classList.remove("obs");
     Object.assign(he, Sa());
-    me = an(window, he, Ce, we, (e, t) => Zt(zt, e, t), xa);
+    me = on(window, he, Ce, we, (e, t) => Zt(zt, e, t), xa);
     zt.classList.toggle("oszczedny", he.lekki);
     Be("Start");
-    if (Rt) hn();
+    if (Rt) bn();
   }
-  function wn(e, t, n = true) {
+  function gn(e, t, n = true) {
     dt();
     ge(e, "Podsumowanie");
     ce(t);
@@ -6016,7 +6018,7 @@ nav{position:relative;gap:.22rem}
     ee(ye(), "Wróć do recepcji", ve, "glowny");
     It = Me() + 15e3;
   }
-  function fn() {
+  function mn() {
     if (xe) return ve();
     if (Fe) Fe();
     else ve();
@@ -6061,7 +6063,7 @@ nav{position:relative;gap:.22rem}
       we("macha");
     });
   }
-  function gn(e, t) {
+  function hn(e, t) {
     const n = t === "deska" ? "plank" : t;
     if (Object.hasOwn(BM_CWICZENIA_PLYNNE.opisy, n)) {
       e.replaceChildren(BM_CWICZENIA_PLYNNE.ilustracja(n, { ruch: Le.ruch }));
@@ -6098,11 +6100,11 @@ nav{position:relative;gap:.22rem}
       przerwa: +z.value,
       strony: l.checked
     });
-    ee(h, "Ćwicz bez kamery", () => mn(k()), "glowny");
+    ee(h, "Ćwicz bez kamery", () => yn(k()), "glowny");
     const N = ce("Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.");
     const j = ye();
     V(j, "p", "Tylko podgląd. Powtórzenia potwierdzasz ręcznie.");
-    ee(j, "Włącz kamerę", () => mn(J(Z({}, k()), { kamera: true })));
+    ee(j, "Włącz kamerę", () => yn(J(Z({}, k()), { kamera: true })));
     ee(j, "Nie teraz", () => {
       j.hidden = N.hidden = true;
     });
@@ -6111,7 +6113,7 @@ nav{position:relative;gap:.22rem}
       j.hidden = N.hidden = true;
       u.disabled = k().grupa;
       try {
-        const y = rn(k());
+        const y = sn(k());
         m.textContent = y.length + " etapów · " + [...new Set(y.map((x) => Je(x.id)))].join(", ");
         if (!Le.kamera || xe) m.textContent += " · Kamera dostępna po uruchomieniu serwera z wagami w obsługiwanej przeglądarce.";
         else if (k().grupa) m.textContent += " · Tylko wspólny zegar.";
@@ -6124,7 +6126,7 @@ nav{position:relative;gap:.22rem}
     for (const y of [e, i, r]) y.oninput = g;
     g();
   }
-  function mn(e) {
+  function yn(e) {
     const t = oa(J(Z({}, e), { kamera: false }), Me);
     if (e.lustro) document.body.classList.add("lustro");
     let n = Me(), a = null;
@@ -6178,7 +6180,7 @@ nav{position:relative;gap:.22rem}
       if (P !== y) {
         y = P;
         o.textContent = Je(w.id) + " " + w.strona;
-        gn(l, w.id);
+        hn(l, w.id);
         me.powiedz({ pokaz: "pokaz", praca: "praca", przerwa: "odpoczynek" }[L.faza]);
         we(L.faza === "przerwa" ? "zegarek" : "skupienie");
       }
@@ -6225,12 +6227,12 @@ nav{position:relative;gap:.22rem}
     Fe = () => {
       const b = t.krok("stop");
       const L = t.raport().map((w) => Je(w.id) + " " + w.strona + " " + Math.floor(w.wynik) + "/" + w.cel + (w.czas ? " s" : "")).join(" · ");
-      wn(b.wykonane + " z " + b.razem + " etapów", L || "Seria przerwana.", b.wykonane === b.razem);
+      gn(b.wykonane + " z " + b.razem + " etapów", L || "Seria przerwana.", b.wykonane === b.razem);
     };
     ee(N, "Coś boli", Aa);
     if (e.kamera) {
       h.textContent = "Czekam na kamerę.";
-      g = on(u, (b, L) => {
+      g = rn(u, (b, L) => {
         const w = Me();
         z = Number.isFinite(L) ? w - L : -Infinity;
         const P = s.probka(b, u.videoWidth, u.videoHeight, z, L);
@@ -6240,7 +6242,7 @@ nav{position:relative;gap:.22rem}
         Be(e.lustro ? "Lustro" : "Studio");
         Ce("Pomiar niedostępny. Możemy ćwiczyć bez kamery.");
       }, (b, L) => {
-        kn = Z(Z({}, b), L);
+        wn = Z(Z({}, b), L);
         j = b.stan === "blokada" ? "Brak nowych klatek." : b.jakosc === "kilka osób" ? "W kadrze może zostać jedna osoba." : b.jakosc === "przeciążenie" ? "Za wolny pomiar. Nie liczę." : ["pusto", "częściowa", "niepewna"].includes(b.jakosc) ? "Sprawdź, czy widać całe ciało." : "";
         if (!A && b.model === "gotowy") {
           n = Me();
@@ -6314,7 +6316,7 @@ nav{position:relative;gap:.22rem}
       };
       Fe = () => {
         const m = i.stop();
-        wn("Koniec sesji", "Ukończone cykle " + m.ukonczone + " / " + m.cykle, m.ukonczone === m.cykle);
+        gn("Koniec sesji", "Ukończone cykle " + m.ukonczone + " / " + m.cykle, m.ukonczone === m.cykle);
       };
       z(i.start());
       st(() => z(i.krok()), 80);
@@ -6359,7 +6361,7 @@ nav{position:relative;gap:.22rem}
     ge("Historia biegania", "Coach   /   dane syntetyczne");
     const e = Vt();
     const t = De();
-    const n = _e(t, "Raport", Dn);
+    const n = _e(t, "Raport", Bn);
     n.value = "3";
     const a = _e(t, "Koniec okresu", Object.fromEntries(e.filter((c, i) => i % 5 === 4).reverse().map((c) => [c.dzien, c.dzien])));
     const o = V(ue, "section");
@@ -6372,7 +6374,7 @@ nav{position:relative;gap:.22rem}
       const p = et(s);
       const u = i.tygodnie.slice(-4);
       const f = i.tydzien.razem;
-      const z = Bn(s, e[e.indexOf(s) - 5]);
+      const z = Wn(s, e[e.indexOf(s) - 5]);
       const l = i.tygodnie.at(-2).razem.km;
       const m = [
         "Plan dnia · " + s.planKm + " km · " + s.planTempo + " min/km",
@@ -6392,7 +6394,7 @@ nav{position:relative;gap:.22rem}
       for (const [j, g] of i.rok.rekordy) V(o, "p", "Najlepszy start w historii okresu · " + j + " km w " + Ve(g));
       ee(o, "Podgląd dla trenera", (j) => {
         j.disabled = true;
-        V(o, "p", Wn("plan").tekst + " Zapis jest wyłączony. Potrzebne jest potwierdzenie uprawnionego trenera.");
+        V(o, "p", Zn("plan").tekst + " Zapis jest wyłączony. Potrzebne jest potwierdzenie uprawnionego trenera.");
       });
     }
     n.onchange = a.onchange = r;
@@ -6446,7 +6448,7 @@ nav{position:relative;gap:.22rem}
         ultra: true
       };
       const p = Pt(s);
-      const u = ln(s, r.checked);
+      const u = un(s, r.checked);
       i.replaceChildren();
       $e([["Dystans", (u.m / 1e3).toFixed(2) + " km"], ["Czas", Ve(u.s)], ["Okrążenia", u.okrazenia]], i);
       V(i, "p", "Plan " + Ve(p.czas) + " · aktywnie " + Ve(u.aktywny) + " · " + (u.luka ? "Luka GPS, brak prognozy." : "Bez luki GPS."));
@@ -6460,9 +6462,9 @@ nav{position:relative;gap:.22rem}
     const o = _e(a, "Plan próbny", _t);
     const r = pe(a, "GPS", true);
     const c = pe(a, "Pulsometr", true);
-    const i = ce(dn(o.value));
+    const i = ce(fn(o.value));
     o.onchange = () => {
-      i.textContent = dn(o.value);
+      i.textContent = fn(o.value);
     };
     const s = ce("Rozpocznij, aby zatwierdzić przykład. Zegar symulacji ×10.");
     const p = V(ue, "canvas");
@@ -6534,7 +6536,7 @@ nav{position:relative;gap:.22rem}
       ee(l, "Okrążenie", () => Ce("Okrążenia · " + u.okrazenie().okrazenia.length));
       Fe = () => {
         const k = u.stop();
-        wn(_t[o.value], Math.round(k.m) + " m · " + Ve(k.ms / 1e3) + " · Ukończone odcinki " + k.etap + " z " + u.liczba, k.etap === u.liczba);
+        gn(_t[o.value], Math.round(k.m) + " m · " + Ve(k.ms / 1e3) + " · Ukończone odcinki " + k.etap + " z " + u.liczba, k.etap === u.liczba);
         if (u.historia.length) ee(ye(), "Odtwórz ostatnie próbki", () => Ea(u.replay()));
       };
     }, "glowny");
@@ -6616,7 +6618,7 @@ nav{position:relative;gap:.22rem}
     a.width = 800;
     a.height = 460;
     const o = ce("Trzy butelki i trzy ręczniki. Bez sterowania sprzętem.");
-    let r = Kt(pn());
+    let r = Kt(zn());
     const c = V(ue, "details");
     V(c, "summary", "Wariant budżetowy · tylko symulacja");
     V(c, "p", "Komputer i monitor recepcji · ramię wydawcze klasy RoArm-M2-S · prostsze ramię gestów · kamera USB · mikrofon i głośnik · niezależne zatrzymanie awaryjne. Model nie odwzorowuje udźwigu ani rzeczywistego zasięgu.");
@@ -6640,7 +6642,7 @@ nav{position:relative;gap:.22rem}
       ee(f, l, () => p(z));
     }
     ee(f, "Nowa próba", () => {
-      r = Kt(pn(+n.value));
+      r = Kt(zn(+n.value));
       p("tik");
     });
     n.onchange = () => Ce("Nowy zasięg obowiązuje od nowej próby.");
@@ -6677,7 +6679,7 @@ nav{position:relative;gap:.22rem}
     const n = () => we(BM_NEXT_ALIVE.stany[t.value], 7);
     t.onchange = n;
     ee(e, "Pokaż", n);
-    const a = nn(window);
+    const a = an(window);
     if (!a.length) {
       ce("Brak lokalnego polskiego głosu. Dostępne są napisy.");
       ee(e, "Sprawdź głosy ponownie", () => Be("Głos"));
@@ -6715,18 +6717,18 @@ nav{position:relative;gap:.22rem}
     const t = ye();
     ee(t, "Odprawa", () => me.powiedz("rano"));
     ee(t, "Regeneracja", () => Be("Oddech"));
-    const n = Zn(e.tydzien, q);
+    const n = $t(e.tydzien, q);
     ce("Podgląd progów katalogu akcji · " + n.progi.join(", "));
     if (n.cel) ee(t, "Gratulacje", () => {
       me.powiedz("cel");
       we("taniec");
     });
     Lo("Widok wydarzenia");
-    const a = $t(null);
+    const a = qt(null);
     ce(a ? a.km + " km" : "Brak zatwierdzonych wyników publicznych. Licznik akcji pozostaje wyłączony.");
   }
-  function hn() {
-    const e = $t(null);
+  function bn() {
+    const e = qt(null);
     document.body.classList.add("obs");
     document.documentElement.classList.add("obs");
     ge("BiegaMy.tv", "Tryb prezentacji · bez danych prywatnych");
@@ -6739,7 +6741,7 @@ nav{position:relative;gap:.22rem}
     const e = De();
     const t = _e(e, "Pierwszy ruch", Object.fromEntries(Object.keys(Ze).map((a) => [a, Je(a)])));
     ce("Ustaw ekran pionowo. Sprawdź, czy widać głowę i stopy. Powtórzenia potwierdzasz samodzielnie.");
-    const n = (a) => mn({ lustro: true, kamera: a, zestaw: [t.value, t.value === "wykrok" ? "przysiad" : "wykrok"], powtorzenia: 5, sekundy: 20, przerwa: 8 });
+    const n = (a) => yn({ lustro: true, kamera: a, zestaw: [t.value, t.value === "wykrok" ? "przysiad" : "wykrok"], powtorzenia: 5, sekundy: 20, przerwa: 8 });
     ee(ye(), "Uruchom bez kamery", () => n(false), "glowny");
     if (Le.kamera && !xe) {
       ce("Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.");
@@ -6768,14 +6770,14 @@ nav{position:relative;gap:.22rem}
     if (xe) return;
     ee(ye(), "Pokaż nakładkę", () => {
       if (xe) return;
-      hn();
+      bn();
       const t = ee(ue, "Wróć do recepcji", ve);
       t.focus();
     });
   }
   function Ko() {
     ge("Stan urządzenia", "Diagnostyka lokalna");
-    const e = Sn(window);
+    const e = xn(window);
     const t = V(ue, "div", "", "sprzet");
     V(t, "strong", e.system + " · " + e.zrodlo);
     for (const [i, s] of Object.entries({ gl: "WebGL", gpu: "Interfejs WebGPU", wasm: "WASM", watek: "Wątek obrazu", dotyk: "Dotyk" })) {
@@ -6796,7 +6798,7 @@ nav{position:relative;gap:.22rem}
   function Uo() {
     ge("Ustaw kadr", "Vision   /   przykład ustawienia");
     const e = V(ue, "div", "", "pokaz rama");
-    gn(e, "przysiad");
+    hn(e, "przysiad");
     ce("Zostaw zapas nad głową i pod stopami. W kadrze tylko jedna osoba. Ilustracja nie jest pomiarem.");
     ee(ye(), "Smart Mirror", () => Be("Lustro"), "glowny");
   }
@@ -6826,7 +6828,7 @@ nav{position:relative;gap:.22rem}
     if (e === "Poranek") n("Odprawa");
     if (e === "Race" || e === "Ultra") {
       const a = e === "Race" ? "5km" : "24h";
-      const o = ln({ format: a, tempo: 360, elektronika: true, gps: true, zatwierdzona: true });
+      const o = un({ format: a, tempo: 360, elektronika: true, gps: true, zatwierdzona: true });
       ge(e === "Race" ? "Pięć kilometrów" : "Doba na trasie", "Wyłącznie symulacja   /   " + a);
       $e([["Czas", Ve(o.s)], ["Dystans", (o.m / 1e3).toFixed(1) + " km"], ["Okrążenia", o.okrazenia]]);
       ce("Przykład równego tempa 6:00 min/km. Pętla ma kilometr.");
@@ -6843,7 +6845,7 @@ nav{position:relative;gap:.22rem}
   function Go() {
     Pa();
     be("trasa").hidden = false;
-    xe = Nn(Fo, ve);
+    xe = An(Fo, ve);
     xe.dalej();
   }
   var Oa = {
@@ -6891,7 +6893,7 @@ nav{position:relative;gap:.22rem}
   be("status").textContent = Le.lokalnie ? "● Offline" : "● Wersja lokalna";
   be("dalej").onclick = () => xe == null ? void 0 : xe.dalej();
   be("logo").onclick = ve;
-  be("stop").onclick = fn;
+  be("stop").onclick = mn;
   be("cisza").onclick = () => {
     Ie.polecenie("przerwij");
     me.przerwij();
@@ -6909,7 +6911,7 @@ nav{position:relative;gap:.22rem}
       Xe.querySelector("summary").focus();
       return;
     }
-    if (e.key === "Escape") return fn();
+    if (e.key === "Escape") return mn();
     if (e.repeat || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
     if (e.key === " " && Te && e.target.tagName !== "BUTTON") {
       e.preventDefault();
@@ -6918,17 +6920,17 @@ nav{position:relative;gap:.22rem}
     if (e.key === "ArrowRight" && bt) bt();
     if (e.key === "ArrowLeft" && Te) Te();
     if (e.key === "MediaPlayPause" && Te) Te();
-    if (e.key === "MediaStop") fn();
+    if (e.key === "MediaStop") mn();
   };
   document.onpointerdown = () => rt = Me();
   document.onvisibilitychange = () => {
     if (document.hidden) ve();
   };
   window.onpagehide = ve;
-  var yn = be("diag");
-  yn.hidden = new URL(location.href).searchParams.get("diag") !== "1";
+  var kn = be("diag");
+  kn.hidden = new URL(location.href).searchParams.get("diag") !== "1";
   if (location.pathname === "/ekrany" && ["http:", "https:"].includes(location.protocol)) {
-    xn({
+    Nn({
       pulpit: ue,
       ekran: ge,
       opis: ce,
@@ -6942,11 +6944,11 @@ nav{position:relative;gap:.22rem}
       opcje: he,
       sprzataj: dt,
       robot: La,
-      transmisja: hn,
-      cwiczenie: gn,
+      transmisja: bn,
+      cwiczenie: hn,
       el: V,
       widoki: Ze,
-      podglad: on,
+      podglad: rn,
       szkielet: lt,
       funkcja: Le,
       cykl: st
@@ -6954,13 +6956,13 @@ nav{position:relative;gap:.22rem}
   } else {
     setInterval(() => {
       if (It !== null && Me() >= It) ve();
-      if (!yn.hidden && !Rt) yn.querySelector("pre").textContent = JSON.stringify({
+      if (!kn.hidden && !Rt) kn.querySelector("pre").textContent = JSON.stringify({
         stan: Ke,
         tryb: it,
         bledy: Dt,
         zadania: He.size,
         mowa: me.statystyki(),
-        kamera: kn
+        kamera: wn
       }, null, 2);
       if (!xe && !it && Me() - rt > 12e4 && Ke !== "Start") ve();
       if (!Rt && Ke === "Start" && Me() - rt > 2300 && ["witaj", "macha", "czapka", "zegarek"].includes(zt.dataset.stan) && !me.zajety()) we("gotowy");
