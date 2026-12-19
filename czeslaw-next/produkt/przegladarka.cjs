@@ -180,8 +180,13 @@ async function testuj() {
   await klik('Rozegraj zawody');
   await czekaj("document.body.innerText.includes('48:00:00')");
   await klik('Run');
+  await odczyt("const planBiegu=document.querySelector('#miejsce select');planBiegu.value='interwaly';planBiegu.dispatchEvent(new Event('change'));true");
   await klik('Rozpocznij');
   await czekaj("document.querySelectorAll('.miara strong')[1].textContent!=='0 m'");
+  await klik('Pauza');
+  await odczyt("document.querySelectorAll('#miejsce input[type=checkbox]').forEach(x=>x.click());true");
+  await klik('Wznów');
+  await czekaj("document.body.innerText.includes('Brak GPS') && document.querySelectorAll('.miara strong')[2].textContent==='brak'");
   await klik('■ Stop');
   await klik('Odtwórz ostatnie próbki');
   await klik('Start');

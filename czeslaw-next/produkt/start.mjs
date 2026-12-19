@@ -15,7 +15,7 @@ import { trening } from '../coach/raport.mjs';
 import { zawody,symuluj,strategiaPlus } from '../race/etapy.mjs';
 import { stanowisko3d,rysuj3d } from '../robotyka/model.mjs';
 import { planuj } from '../planer/planer.mjs';
-import { bieg,symulator } from '../run/bieg.mjs';
+import { proba,nazwyBiegow,rozpiska } from './proba.mjs';
 import { strefy } from '../run/zawody.mjs';
 
 const $=id=>document.getElementById(id);
@@ -526,60 +526,86 @@ function race() {
   },'glowny');
 }
 function run() {
-  ekran('Bieg spokojny','Run   /   symulator GPS i tętna');
+  ekran('Bieg według planu','Run   /   symulator GPS i tętna');
   const [czas,km,puls]=miary([['Aktywnie','00:00:00'],['Dystans','0 m'],['Tętno','brak']]);
   const r=rzad();
+  const wyborPlanu=wybor(r,'Plan próbny',nazwyBiegow);
   const gps=pole(r,'GPS',true);
   const ble=pole(r,'Pulsometr',true);
-  const p=opis('Bieg z przyspieszonym zegarem. Urządzenia nie są podłączone.');
+  const plan=opis(rozpiska(wyborPlanu.value));
+  wyborPlanu.onchange=()=>{plan.textContent=rozpiska(wyborPlanu.value);};
+  const p=opis('Rozpocznij, aby zatwierdzić przykład. Zegar symulacji ×10.');
   const trasa=el(pulpit,'canvas');
   trasa.width=900;
   trasa.height=180;
-  const historia=[];
+  let b;
   trasa.hidden=true;
-  const b=bieg();
-  let t=0,stop=false;
+  let stop=false;
   function krok() {
     if (stop) return;
-    t++;
-    const test=symulator(t,330+30*Math.sin(t/36),Math.round(139+12*Math.sin(t/30)));
-    const w=b.krok(t*1000,{gps:gps.checked?test.gps:undefined,bpm:ble.checked?test.bpm:undefined});
+    const w=b.krok(gps.checked,ble.checked);
+    if(w.zakonczony) return koniec();
+    plan.textContent=nazwyBiegow[wyborPlanu.value]+' · Odcinek '+(w.etap+1)+' z '+b.liczba;
+    if(w.mowa.length) napis(w.mowa[0]);
     const st=strefy(w,{tempo:[390,350,330,300],tetno:[120,135,150,165]});
     czas.textContent=format(w.ms/1000);
     km.textContent=Math.round(w.m)+' m';
     puls.textContent=w.brakBpm?'brak':w.bpm??'brak';
     p.textContent=(w.brakGPS?'Brak GPS. ':'Tempo '+(w.wygladzone?Math.round(w.wygladzone)+' s/km':'brak'))+
       ' · Strefa tętna '+(st.tetno??'brak')+' · Średnio '+(w.srednie?Math.round(w.srednie)+' s/km':'brak');
-    historia.push([w.brakGPS?null:w.wygladzone,w.brakBpm?null:w.bpm]);
-    if(historia.length>300) historia.shift();
+    const historia=b.historia;
     const c=trasa.getContext('2d');
     c.clearRect(0,0,900,180);
+    const skala=870/Math.max(1,historia.length-1);
+    c.setLineDash([6,8]);
+    c.strokeStyle='#85858f';
+    c.lineWidth=2;
+    c.beginPath();
+    historia.forEach((v,j)=>c.lineTo(15+j*skala,55+(v[2]-330)*0.63));
+    c.stroke();
+    c.setLineDash([]);
     for(const i of [0,1]) {
-      c.fillStyle=i?'#80d9ca':'#ff793d';
-      historia.forEach((v,j)=>{if(v[i]!=null)c.fillRect(3*j, i?170-(v[i]-120)*1.8:90-(v[i]-300),3,4);});
+      c.strokeStyle=i?'#80d9ca':'#ff793d';
+      c.lineWidth=5;
+      c.beginPath();
+      let luka=true;
+      historia.forEach((v,j)=>{
+        if(v[i]==null) {
+          luka=true;
+          return;
+        }
+        const x=15+j*skala;
+        const y=i?144-(v[i]-139)*2:55+(v[i]-330)*0.63;
+        if(luka) c.moveTo(x,y);
+        else c.lineTo(x,y);
+        luka=false;
+      });
+      c.stroke();
     }
   }
-  opis('Po starcie zobaczysz tempo na pomarańczowo i tętno na zielono.');
+  opis('Tempo · pomarańczowe   /   Plan · przerywany   /   Tętno · miętowe');
   const z=rzad();
   guzik(z,'Rozpocznij',x=>{
-    x.disabled=true;
+    b=proba(wyborPlanu.value,true);
+    wyborPlanu.disabled=true;
+    x.hidden=true;
     trasa.hidden=false;
     tryb='run';
     mozg.polecenie('trening');
     cykl(krok);
     pauza=()=>{
       stop=!stop;
-      if (stop) b.pauza(t*1000);
-      else b.wznow(t*1000);
+      if (stop) b.pauza();
+      else b.wznow();
       mozg.polecenie(stop?'pauza':'wznow');
       przycisk.textContent=stop?'Wznów':'Pauza';
     };
     const przycisk=guzik(z,'Pauza',()=>pauza());
     guzik(z,'Okrążenie',()=>napis('Okrążenia · '+b.okrazenie().okrazenia.length));
     koniec=()=>{
-      const w=b.stop(t*1000);
-      podsumuj('Bieg próbny',Math.round(w.m)+' m · '+format(w.ms/1000),w.m>0);
-      if (historia.length) guzik(rzad(),'Odtwórz ostatnie próbki',()=>replay(powtorka(historia,330)));
+      const w=b.stop();
+      podsumuj(nazwyBiegow[wyborPlanu.value],Math.round(w.m)+' m · '+format(w.ms/1000)+' · Ukończone odcinki '+w.etap+' z '+b.liczba,w.etap===b.liczba);
+      if (b.historia.length) guzik(rzad(),'Odtwórz ostatnie próbki',()=>replay(b.replay()));
     };
   },'glowny');
 }
@@ -607,7 +633,7 @@ function replay(r) {
       for(let j=0;j<r.ilosc;j++) {
         const d=r.klatka(j)[pole];
         if(d===null) {luka=true;continue;}
-        const y=pole==='tempo'?50+(d-330):145-(d-130)*2;
+        const y=pole==='tempo'?55+(d-330)*0.63:144-(d-139)*2;
         if(luka) g.moveTo(x(j),y);
         else g.lineTo(x(j),y);
         luka=false;

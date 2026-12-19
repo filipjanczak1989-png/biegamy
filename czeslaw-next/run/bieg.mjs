@@ -149,7 +149,7 @@ export function bieg({ plan = [], wznow, teraz = 0 } = {}) {
     t = czas;
     if (pauza) return wynik();
     if (probka.gps) lokalizacja(probka.gps);
-    if (probka.bpm !== undefined) {
+    if (probka.bpm !== undefined && probka.bpm !== null) {
       if (Number.isInteger(probka.bpm) && dodatnia(probka.bpm) && probka.bpm <= 255) {
         bpm = probka.bpm;
         ostatniPuls = t;
@@ -161,12 +161,12 @@ export function bieg({ plan = [], wznow, teraz = 0 } = {}) {
         ostrzez('Niepewny pomiar tętna.');
       }
     }
-    if (t - ostatnieGPS >= BRAK_SYGNALU && !brakGPS) {
+    if ((probka.gps === null || t - ostatnieGPS >= BRAK_SYGNALU) && !brakGPS) {
       brakGPS = true;
       przerwijSlad();
       mowa.push('Brak sygnału GPS.');
     }
-    if (t - ostatniPuls >= BRAK_SYGNALU && !brakBpm) {
+    if ((probka.bpm === null || t - ostatniPuls >= BRAK_SYGNALU) && !brakBpm) {
       brakBpm = true;
       bpm = null;
       mowa.push('Brak odczytu pulsometru.');

@@ -25,3 +25,5 @@ Oryginalny znak pochodzi z logo_transparent.png, z barwami ustawionymi filtrem S
 MediaPipe i ONNX pozostały w laboratorium. Szybkość na sztucznym kadrze z małą liczbą wykryć nie stanowi dowodu jakości. Produkt pozostał przy MultiPose z ręcznym sterowaniem. Przygotowanie bibliotek oddzielono od startu serwera. Dostęp do CDN z workera produktu jest zablokowany.
 
 Kadr wymaga 900 ms obserwacji z lukami do 250 ms. To robocza informacja o widoczności. Zdarzenie granicy słowa synchronizuje akcent animacji, bez deklaracji dokładności fonemów. Dedykowane stanowisko Vision w tej wersji oznacza przeniesienie koordynatora i podglądu razem na osobny komputer bez transmisji obrazu.
+
+Symulator całkuje odległość po jednej sekundzie. Poprzedni wzór stosował bieżące tempo do całej historii. Jawne null w silniku biegu przerywa pomiar natychmiast. Brak pola zachowuje limit oczekiwania odbiornika. Osobna funkcja powtórki odcina zależności od analiz klubowych.

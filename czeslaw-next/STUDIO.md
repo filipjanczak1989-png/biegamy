@@ -63,3 +63,9 @@ Control pokazuje obciążenie CPU i RAM komputera, pamięć procesu serwera oraz
 - [Run](produkt/widoki/run.jpg), [Replay](produkt/widoki/replay.jpg), [Race](produkt/widoki/race.jpg), [Ultra](produkt/widoki/ultra.jpg), [Coach](produkt/widoki/coach.jpg).
 - [Poranek](produkt/widoki/morning.jpg), [rozmowa](produkt/widoki/brain.jpg), [głos](produkt/widoki/glos.jpg), [robot](produkt/widoki/robot.jpg), [wyzwanie klubowe](produkt/widoki/klub.jpg), [Live](produkt/widoki/live.jpg).
 - Widoki serwera pokazują [Reception](produkt/widoki/studio-Reception.jpg), [Mirror](produkt/widoki/studio-Mirror.jpg), [Control](produkt/widoki/studio-Control.jpg), [Robot](produkt/widoki/studio-Robot.jpg) oraz [OBS](produkt/widoki/studio-OBS.jpg).
+
+## Bieg próbny
+
+Wybierz Run i jeden z 11 planów. Sprawdź odcinki, a następnie wybierz Rozpocznij. Jedna sekunda symulacji przypada na jeden krok zegara, zwykle co 100 ms. Spowolnienie przeglądarki spowolni pokaz. Pozycja, tętno i nachylenie są przykładowe. Telefon i pulsometr pozostają odłączone.
+
+Odznacz GPS lub Pulsometr, aby sprawdzić przerwę w odczycie. Odcinek dystansowy czeka na sygnał, czasowy biegnie dalej. Pauza zatrzymuje zegar obu rodzajów odcinków. Po zakończeniu biegu wybierz Odtwórz ostatnie próbki. W pamięci pozostaje do 300 ostatnich sekund do czasu opuszczenia podsumowania i powtórki. Odchylenie porównuje wygładzone tempo ze środkiem przedziału w danym kroku. Przez pierwsze sekundy po zmianie odcinka wynik obejmuje też poprzedni odcinek.
