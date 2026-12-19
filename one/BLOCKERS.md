@@ -9,3 +9,5 @@ Maraton II. APK wymaga wspólnego hosta, JDK i SDK. Bieguś sprzeczny z bramką 
 Runda III zastępuje wcześniejszą informację o braku źródeł hosta. Kod one/android istnieje. Nie ma JDK 17, SDK 35 ani Build Tools 35.0.0. Brak odbioru tunelu, WebView i działania w Androidzie. Serwer One na komputerze jest wymagany.
 
 Odbiór HIGH odtworzony i naprawiony na dwóch kopiach Windows. Bez uruchomienia Linux, ChromeOS, Node 22 i bez kompilacji Android. Brak zatwierdzonego historycznego źródła dla wydarzeń oraz kompletnej kwalifikacji reguł odznak. Sprawdź AUDIT_RESPONSE.md.
+
+Aktualizacja po próbie przenośnej. Porównanie 22.14.0 i 24.12.0 wykonane w zakresie 91 testów. Pełny odbiór obejmuje tylko 24.12.0.
