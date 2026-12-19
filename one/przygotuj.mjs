@@ -2,9 +2,11 @@
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {readFileSync,mkdirSync,existsSync,writeFileSync} from 'node:fs'
+import {zgodnoscThree,wymagajNode} from './srodowisko.mjs'
+wymagajNode()
 const root=new URL('./',import.meta.url)
 const rewizja='1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c'
-const prefiks='../.czeslaw-next/'
+const prefiks='next-lokalny/'
 const wersje=JSON.parse(readFileSync(new URL('wersje.json',root)))
 let bledy=0
 for(const [id,hash] of Object.entries(wersje)){
@@ -20,7 +22,7 @@ for(const [id,hash] of Object.entries(wersje)){
         mkdirSync(new URL('.',plik),{recursive:true})
         writeFileSync(plik,tekst,{flag:'wx'})
       }
-    }else plik=new URL(id.startsWith('../.world01/')?id.slice('../.world01/'.length):'../'+id,root)
+    }else plik=new URL(id.startsWith('world/')?id:'../'+id,root)
     const raw=readFileSync(plik)
     const dane=id.endsWith('.png')?raw:raw.toString().replaceAll('\r','')
     if(createHash('sha256').update(dane).digest('hex')!==hash)throw Error()
@@ -29,5 +31,10 @@ for(const [id,hash] of Object.entries(wersje)){
     bledy++
   }
 }
+try{zgodnoscThree()}catch{
+  console.error('Brak zgodnego Three.js 0.180.0 lub licencji MIT.')
+  bledy++
+}
+if(bledy)console.error('W świeżej kopii uruchom node one/instaluj.mjs.')
 console.log('Sprawdzono składniki',Object.keys(wersje).length,'Błędy',bledy)
 if(bledy)process.exitCode=1

@@ -2,7 +2,7 @@
 
 ## Uruchomienie lokalne
 
-W tych katalogach są przypięte źródła. W PowerShell w katalogu .one wykonaj `node one/wznow.mjs`, potem otwórz http://127.0.0.1:8191. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Tryb trwały wymaga jednorazowego kodu z lokalnego terminala. Tryb pamięciowy pozostawia swobodny wybór kont. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
+Najpierw wykonaj [instalację](INSTALACJA.md). W PowerShell w katalogu .one wykonaj `node one/start.mjs`, potem otwórz http://127.0.0.1:8191. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Tryb trwały wymaga jednorazowego kodu z lokalnego terminala. Tryb pamięciowy pozostawia swobodny wybór kont. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
 
 1. W tym samym terminalu wpisz demo i naciśnij Enter. Skopiuj wyświetlony jednorazowy kod do pola w przeglądarce. Wybierz Studio • trzy role (demo). W Planowaniu przygotuj i zatwierdź szkic. W polu Kontekst przełącz się na Zawodnika.
 2. Otwórz Kalendarz. Porównaj zmianę i wróć do tygodnia. Wybierz Ćwicz przy mobilności. Po pięciu sekundach pokazuje się licznik. Każde powtórzenie potwierdź ręcznie. Pauza zatrzymuje prowadzenie. Zakończenie zachowuje ostatni potwierdzony krok.
@@ -16,22 +16,13 @@ Sprawdzono nazwy i identyfikatory 390 lokalnych i 260 zdalnych gałęzi przez Gi
 Składnik | Przypięty stan | Kontrakt | Granica
 ---|---|---|---
 BiegaMy.run | zdalny main 08ee2340, baza One | oryginalny render, style, kalendarz i dopasowanie logów z kalendarz.html | odczyt jednego tygodnia, bez usług, edycji i danych posiłków
-Next | ../.czeslaw-next 1b1c0a40 | sesja Body, katalog i reguły Next, bez kamery | dwie serie mobilności w tygodniu próbnym, bez pomiaru techniki
-World | ../.world01 14e4d0e3 | trasa, oryginalny Czesław, gra i Three.js z world/node_modules | ostatnie 30 wpisów w pamięci profilu, bez trwałych osiągnięć
+Next | one/next-lokalny 1b1c0a40 | sesja Body, katalog i reguły Next, bez kamery | dwie serie mobilności w tygodniu próbnym, bez pomiaru techniki
+World | one/world 14e4d0e3 | trasa, oryginalny Czesław, gra i Three.js z world/node_modules | ostatnie 30 wpisów w pamięci profilu, bez trwałych osiągnięć
 One | baza 197741fb | jedno wejście, uprawnienia, plan, tydzień, ręczny postęp, raport, historia gry | lokalny wybór konta bez prawdziwej autoryzacji tożsamości
 
 ## Przygotowanie świeżej kopii PR 9
 
-W pełnym klonie gałęzi integracyjnej, z katalogu głównego, przy pierwszym uruchomieniu wykonaj kolejno poniższe polecenia. Pierwsze polecenie jest potrzebne tylko w płytkiej kopii bez obiektu bazy spisu. Drugie pobiera PR 7 bez scalania. Instalację npm wykonuj w świeżej kopii. Jeżeli pakiet jest już w pamięci npm, można dodać opcję --offline.
-
-    git fetch --depth=1 origin 08ee2340aea33b1aa0718655a1f67aa6466e0786
-    git fetch origin refs/pull/7/head
-    git cat-file -t 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c
-    npm ci --prefix one/world --ignore-scripts --no-audit --no-fund
-    node one/przygotuj.mjs
-    node one/wznow.mjs
-
-Polecenie git cat-file musi zwrócić commit. Przygotowanie powinno wykazać 23 składniki i zero błędów. W razie braku wskazanego obiektu poproś o przypięty stan Next. Nie podstawiaj nowszej wersji. Pliki Next trafiają wyłącznie do ignorowanego one/next-lokalny. Sześć plików trasy i test pochodzą z 14e4d0e3, pakiet zachowuje blokadę Three.js 0.180.0 (MIT). Pominięto polecenie osobnego startu. Adapter testowy obsługuje trasy One. Nie edytuj kopii silnika niezależnie od World. Dla wcześniejszych lokalnych instalacji przy braku pliku nadal obsługiwane są przypięte katalogi sąsiednie z tabeli.
+Wykonaj [instalację](INSTALACJA.md).
 
 Sprawdzenie integracji wykonaj poleceniem `node --test --test-concurrency=2 "one/*.test.mjs" one/world/test.mjs`.
 

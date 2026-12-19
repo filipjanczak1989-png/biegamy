@@ -1,4 +1,4 @@
-import {readFileSync,existsSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const czytaj=f=>readFileSync(new URL(f,import.meta.url))
 const wersje=JSON.parse(czytaj('wersje.json'))
@@ -6,18 +6,15 @@ const pamiec=new Map()
 function pobierz(f){
   if(!Object.hasOwn(wersje,f))throw Error('Nieznany składnik.')
   if(!pamiec.has(f)){
-    let lokalny
-    if(f.startsWith('../.world01/'))lokalny=f.slice('../.world01/'.length)
-    if(f.startsWith('../.czeslaw-next/'))lokalny='next-lokalny/'+f.slice('../.czeslaw-next/'.length)
-    const plik=czytaj(lokalny&&existsSync(new URL(lokalny,import.meta.url))?lokalny:'../'+f)
+    const plik=czytaj(f.startsWith('world/')||f.startsWith('next-lokalny/')?f:'../'+f)
     const dane=f.endsWith('.png')?plik:plik.toString().replaceAll('\r','')
     if(createHash('sha256').update(dane).digest('hex')!==wersje[f])throw Error('Niezgodna wersja.')
     pamiec.set(f,dane)
   }
   return pamiec.get(f)
 }
-const next=f=>pobierz('../.czeslaw-next/'+f)
-const world=f=>pobierz('../.world01/world/'+f)
+const next=f=>pobierz('next-lokalny/'+f)
+const world=f=>pobierz('world/'+f)
 const trasa=new Map([
   ['logo.png',()=>pobierz('logo_transparent.png')],
   ['postac.css',()=>next('css/czeslaw-demo.css')],
@@ -53,8 +50,8 @@ const dodatki=new Map([
   ['/next.html',()=>next('czeslaw-next.html')]
 ])
 for(const f of Object.keys(wersje)){
-  if((f.startsWith('../.czeslaw-next/')&&f.includes('/body/'))||f.startsWith('../.czeslaw-next/js/')||f.startsWith('../.czeslaw-next/czeslaw-next/vision/')){
-    dodatki.set('/silnik/'+f.slice('../.czeslaw-next/'.length),()=>pobierz(f))
+  if((f.startsWith('next-lokalny/')&&f.includes('/body/'))||f.startsWith('next-lokalny/js/')||f.startsWith('next-lokalny/czeslaw-next/vision/')){
+    dodatki.set('/silnik/'+f.slice('next-lokalny/'.length),()=>pobierz(f))
   }
 }
 for(const [n,p] of trasa)dodatki.set('/world/'+n,p)
@@ -71,6 +68,6 @@ export function skladnik(req,res){
     "default-src 'none'; "+skrypty+" img-src "+host+" data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
   if(u.startsWith('/world/')&&req.headers.origin==='null')res.setHeader('Access-Control-Allow-Origin','null')
   try{res.end(dodatki.get(u)())}
-  catch{res.writeHead(503).end('Brak zgodnej wersji modułu lokalnego.')}
+  catch{res.writeHead(503).end('Brak zgodnej wersji modułu. Uruchom node one/instaluj.mjs w świeżej kopii.')}
   return true
 }

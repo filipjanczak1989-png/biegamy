@@ -51,3 +51,5 @@ IV • Kanał oczekującego POST z kontrolą wersji i wygasania. 4/4 kanał i ka
 IV • Wspólny przepływ mobilności. Po ukończeniu 16/16 zawodnik zapisuje serię w Historii i sprawdza próbne odznaki. Trener widzi wykonanie z bieżącego przypisania i dodaje jedną z gotowych uwag. Test dwóch równoczesnych zapisów, odznaki, obcego trenera i cofnięcia zgody przeszedł. Chrome na Windows 27 ujęć, w tym komentarz i jego odczyt przy szerokości 390 px. Powiązanie wpisu z trenerem przy zapisie dodatkowo ograniczone po próbie Chrome.
 
 IV. Studio. 15/15 testów platformy. Wizyta po check-in ma jeden start i koniec, raport obejmuje czas na serwerze. Grafik znika po restarcie, ekran uprzedza o tym ograniczeniu.
+
+Po audycie. b953f7e1 w płytkiej kopii bez cache zwrócił 503 dla Next, trasy i Three. Samo npm ci naprawiło tylko bibliotekę. Po przygotowaniu Next trzy odpowiedzi 200. Własne ścieżki, przypięty Git i Node, instrukcja w INSTALACJA.md. Osobno Next 1/1 i World 8/8. Odbiór Chrome w czystym klonie pozostaje wymagany.
