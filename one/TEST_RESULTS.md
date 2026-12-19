@@ -36,3 +36,7 @@ Pierwsze uruchomienie 11/23 z powodu przesłonięcia nazwy funkcji dziennika prz
 ## Regresja 52b0e501
 
 Polecenie `node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs"` wykonało 4944 testy. Zaliczone 4943, błędy 0, anulowane 0, pominięty 1 test migracji dotyczący bonusu z zegarka. Czas 410,88 s. Łączna liczba zawiera 23 testy One. Gałęzie Next i World są sprawdzane oddzielnie. Ten wynik nie obejmuje prób sprzętowych ani wdrożenia.
+
+## Decyzje po restarcie
+
+28/28 w one/*.test.mjs. Utrata procesu przed COMMIT, obca baza, niespójny dziennik, równoległe uchwyty, trzy starty HTTP i izolacja kont. Chromium przez one/proba.mjs przeszło cofnięcie i ponowną decyzję w pamięci. SQLite sprawdzono przez HTTP, bez przeglądarki. Pierwszy przebieg mutacji zatrzymał się na dodatkowym polu. Po dodaniu regresji i rozdzieleniu dwóch podobnych warunków wykryto 19/19 przez node one/mutacje.mjs. Pełny wynik wyżej dotyczy wcześniejszego commitu.

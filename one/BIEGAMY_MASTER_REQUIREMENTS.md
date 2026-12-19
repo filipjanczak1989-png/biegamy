@@ -104,14 +104,14 @@ NEXT-023 | Recovery, Challenge, Live i Charity | P1 | ORG | Scenariusz w izolacj
 NEXT-024 | Robot, dwa ramiona, sześć gniazd, tacka, kolizje i niezależny Stop | P1 | ORG | Scenariusz w izolacji oraz odbiór urządzenia bez osłabienia bramek | osobna Alpha | częściowe w Next | 1b1c0a40 | bez kwalifikacji w One
 NEXT-025 | Symulacja awarii i kontrakty sprzętu | P1 | ORG | Scenariusz w izolacji oraz odbiór urządzenia bez osłabienia bramek | osobna Alpha | częściowe w Next | 1b1c0a40 | bez kwalifikacji w One
 NEXT-026 | Pakiety, onboarding i pokaz offline | P1 | ORG | Scenariusz w izolacji oraz odbiór urządzenia bez osłabienia bramek | osobna Alpha | częściowe w Next | 1b1c0a40 | bez kwalifikacji w One
-WORLD-001 | Three.js, jezioro, las i wzgórza | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-WORLD-002 | Biegacz i rower, animacja i płynna kamera | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-WORLD-003 | Światło, woda, mgła, cienie i pory dnia | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-WORLD-004 | Generacja trasy, Low do Ultra i pomiar FPS | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-WORLD-005 | Klawiatura i adapter ruchu | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
+WORLD-001 | Three.js, jezioro, las i wzgórza | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
+WORLD-002 | Biegacz i rower, animacja i płynna kamera | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
+WORLD-003 | Światło, woda, mgła, cienie i pory dnia | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
+WORLD-004 | Generacja trasy, Low do Ultra i pomiar FPS | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
+WORLD-005 | Klawiatura i adapter ruchu | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
 WORLD-006 | Kalibracja, kadry, jakość, gesty i Stop | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-WORLD-007 | Przeszkody, tory, monety, misje i przerwy | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-WORLD-008 | Tryb dziecięcy, bez podskoków i bezpieczeństwo przestrzeni | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
+WORLD-007 | Przeszkody, tory, monety, misje i przerwy | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
+WORLD-008 | Tryb dziecięcy, bez podskoków i bezpieczeństwo przestrzeni | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | osobna Alpha | częściowo Node i Chromium | 14e4d0e3 world/PROGRESS.md | brak odbioru sprzętu i integracji
 WORLD-009 | Kinect 360, v2, Azure, alternatywy i most lokalny | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-010 | Virtual Run, tempo, kadencja, plany, ghost i pacer | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-011 | Virtual Ride, moc, podjazdy i interwały | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
@@ -122,8 +122,8 @@ WORLD-015 | Stroje, progresja i wirtualne nagrody | P1 | ORG | Grywalna ścieżk
 WORLD-016 | Grupy, wyścigi i symulator wielu osób | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-017 | Integracja wyników tylko wirtualnych | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-018 | Testy opóźnień i profile urządzeń | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
-DATA-001 | Brak podwójnego zapisu | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
-DATA-002 | Uzgodnienie dwóch importów | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | para syntetyczna | Chromium i Node | widoki/import.jpg | trwałość i cofanie
+DATA-001 | Brak podwójnego zapisu | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | para syntetyczna i opcjonalne SQLite | Node przez HTTP i Chromium w pamięci | archiwum.test.mjs i widoki/import.jpg | rzeczywiste importy i audyt
+DATA-002 | Uzgodnienie dwóch importów | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | para syntetyczna i opcjonalne SQLite | Node przez HTTP i Chromium w pamięci | archiwum.test.mjs i widoki/import.jpg | rzeczywiste importy i audyt
 DATA-003 | Strefy czasowe, miesiąc i rok | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
 DATA-004 | Edycje, usunięcia i przeliczenie historii | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
 DATA-005 | Jednostki, cele, rekordy i odznaki | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
@@ -176,4 +176,4 @@ FLOW-006 | F • Bieg z utratą sygnału do synchronizacji | P0 | APP + ORG | Ws
 FLOW-007 | G • World od postaci do historii | P0 | APP + ORG | Wszystkie kroki z macierzy, odmowa i granica bez wycieku | plan | brak pełnej próby | FEATURE_PARITY.md | pozytywny, odmowa i granica
 FLOW-008 | H • Miasto od regulaminu do zamknięcia | P0 | APP + ORG | Wszystkie kroki z macierzy, odmowa i granica bez wycieku | plan | brak pełnej próby | FEATURE_PARITY.md | pozytywny, odmowa i granica
 FLOW-009 | I • Nowa organizacja do raportu | P0 | APP + ORG | Wszystkie kroki z macierzy, odmowa i granica bez wycieku | plan | brak pełnej próby | FEATURE_PARITY.md | pozytywny, odmowa i granica
-FLOW-010 | J • Awaria, odzyskanie i bezpieczny koniec | P0 | APP + ORG | Wszystkie kroki z macierzy, odmowa i granica bez wycieku | plan | brak pełnej próby | FEATURE_PARITY.md | pozytywny, odmowa i granica
+FLOW-010 | J • Awaria, odzyskanie i bezpieczny koniec | P0 | APP + ORG | Wszystkie kroki z macierzy, odmowa i granica bez wycieku | restart próby importu | przerwanie transakcji i trzy uruchomienia HTTP | archiwum.test.mjs | brak odzyskania pełnej sesji treningowej

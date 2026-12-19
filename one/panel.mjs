@@ -44,7 +44,7 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=({'401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=({'503':'Archiwum próby jest niedostępne. Sprawdź jego wersję i spójność.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     przycisk(root,'Wybierz konto',wejscie)
@@ -58,7 +58,7 @@ async function wejscie(){
   const konta=await api('konta')
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
-  el(root,'p','Wszystkie konta są fikcyjne. Dane znikną po restarcie serwera.')
+  el(root,'p','Wszystkie konta są fikcyjne. Opcjonalny zapis obejmuje tylko decyzje o próbnym imporcie.')
   const grid=el(root,'div','','konta')
   for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
     sesja=await api('demo',{konto})
@@ -216,16 +216,21 @@ async function operator(){
   for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
 }
 async function importy(){
-  const {raport,para}=await api('porownaj')
+  const {raport,para,wersja,trwale}=await api('porownaj')
   const d=el(root,'section','','importy')
   el(d,'h2','Porównanie importów')
   el(d,'p','Osobna próba z 1 stycznia 2026. Wynik nie wpływa na plan, odznaki ani akcje.')
+  el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
   if(!raport.liczba){
     przycisk(d,'Wczytaj dwie próbki',()=>zmien('importuj',{},'Sprawdź, czy to ten sam wysiłek.'))
     return
   }
   el(d,'strong','Suma próby · '+km(raport.metry)+' · wpisy: '+raport.liczba)
-  if(!para){el(d,'p','Wszystkie wpisy rozpatrzone.');return}
+  if(!para){
+    el(d,'p','Wszystkie wpisy rozpatrzone.')
+    przycisk(d,'Cofnij decyzję',()=>zmien('rozstrzygnij',{wersja,decyzja:'cofnij'},'Porównaj wpisy ponownie.'))
+    return
+  }
   el(d,'p','Czas aktywności się pokrywa. Wpis z zegarka czeka poza sumą.')
   for(const w of [...para.podobne,para.wpis]){
     const r=el(d,'div','','linia')
@@ -234,8 +239,8 @@ async function importy(){
     el(r,'span',godzina+' · '+km(w.metry)+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
   }
   const r=el(d,'div','','wiersz')
-  przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
-  przycisk(r,'To dwa treningi',()=>confirm('Doliczyć drugi wpis mimo nakładania się czasu?')?zmien('rozstrzygnij',{decyzja:'osobny'},'Doliczono drugi wpis w próbie.'):null)
+  przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
+  przycisk(r,'To dwa treningi',()=>confirm('Doliczyć drugi wpis mimo nakładania się czasu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},'Doliczono drugi wpis w próbie.'):null)
 }
 async function pokaz(){
   wyczysc()

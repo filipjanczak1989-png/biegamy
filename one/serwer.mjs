@@ -5,8 +5,8 @@ import {platforma} from './platforma.mjs'
 import {dane} from './dane.mjs'
 const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(){
-  const p=platforma(dane)
+export function serwer(archiwum){
+  const p=platforma(dane,Date.now,archiwum)
   const konta=dane.konta.map(k=>k.id)
   return http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
