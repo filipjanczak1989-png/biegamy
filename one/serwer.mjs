@@ -6,7 +6,7 @@ import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii,dane=domyslne){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety){
   const p=platforma(dane,Date.now,archiwum,bazaSerii)
   return http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
@@ -33,8 +33,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne){
       }
       const {typ,q={},sesja}=JSON.parse(tekst)
       let wynik
-      if(typ==='konta') wynik=p.dostepne().map(k=>k.id)
+      if(typ==='czyKod')wynik=!!bilety
+      else if(typ==='konta') wynik=p.dostepne().map(k=>k.id)
       else if(typ==='demo'){
+        if(bilety&&!bilety.sprawdz(q.konto,q.kod))return res.writeHead(401).end('{}')
         const k=p.dostepne().find(x=>x.id===q.konto)
         if(!k) return res.writeHead(403).end()
         const {org,rola}=k

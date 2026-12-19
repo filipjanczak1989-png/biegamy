@@ -2,9 +2,9 @@
 
 ## Uruchomienie lokalne
 
-W tych katalogach są przypięte źródła. W PowerShell w katalogu .one wykonaj `node one/wznow.mjs`, potem otwórz http://127.0.0.1:8191. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Wyłącznie lokalne konta testowe dostępne dla każdego użytkownika komputera. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
+W tych katalogach są przypięte źródła. W PowerShell w katalogu .one wykonaj `node one/wznow.mjs`, potem otwórz http://127.0.0.1:8191. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Tryb trwały wymaga jednorazowego kodu z lokalnego terminala. Tryb pamięciowy pozostawia swobodny wybór kont. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
 
-1. Wybierz Studio • trzy role. W Planowaniu przygotuj i zatwierdź szkic. W polu Kontekst przełącz się na Zawodnika.
+1. W tym samym terminalu wpisz demo i naciśnij Enter. Skopiuj wyświetlony jednorazowy kod do pola w przeglądarce. Wybierz Studio • trzy role (demo). W Planowaniu przygotuj i zatwierdź szkic. W polu Kontekst przełącz się na Zawodnika.
 2. Otwórz Kalendarz. Porównaj zmianę i wróć do tygodnia. Wybierz Ćwicz przy mobilności. Po pięciu sekundach pokazuje się licznik. Każde powtórzenie potwierdź ręcznie. Pauza zatrzymuje prowadzenie. Zakończenie zachowuje ostatni potwierdzony krok.
 3. Po restarcie przez to samo polecenie wybierz ponownie konto i rolę. Wznów ćwiczenie z planu. Wróć do Trenera i sprawdź liczbę potwierdzeń przy właściwym podopiecznym.
 4. World ładuje się dopiero po wyborze. Wybierz symulator bieżni, rozpocznij i po kilku metrach naciśnij Stop. Sprawdź zapis wirtualny po powrocie. Nie wpływa na cel kilometrowy. Czesław Next otwiera dodatkowo samodzielny przegląd Alpha z własnymi danymi demonstracyjnymi.

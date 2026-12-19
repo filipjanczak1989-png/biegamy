@@ -139,9 +139,24 @@ async function wejscie(){
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
   el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
+  const chronione=await api('czyKod')
+  let kod
+  if(chronione){
+    el(root,'p','W terminalu wpisz nazwę w nawiasie i naciśnij Enter. Wklej kod poniżej i wybierz konto.')
+    kod=el(el(root,'label','Kod jednorazowy'),'input')
+    kod.type='password'
+    kod.autocomplete='off'
+    kod.maxLength=24
+  }
   const grid=el(root,'div','','konta')
-  for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
-    sesja=await api('demo',{konto})
+  for(const konto of konta)przycisk(grid,chronione?nazwy[konto]+' ('+konto+')':nazwy[konto],async()=>{
+    const wartosc=kod?.value
+    if(kod)kod.value=''
+    try{sesja=await api('demo',{konto,kod:wartosc})}
+    catch(e){
+      if(chronione&&e.message==='401')return 'Kod nieważny lub wykorzystany. Wydaj nowy kod dla tego konta.'
+      throw e
+    }
     await pokaz()
   })
 }
