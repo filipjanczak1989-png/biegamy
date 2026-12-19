@@ -35,3 +35,5 @@ Po bb241746. Rozmowa wymaga obu aktywnych ról i bieżącej zgody. Zachowano pie
 Runda III. Każda sesja zawodnika oraz przypisanego trenera dostaje nową rewizję po zmianie zgody. HTTP sprawdza aktualność próśb o przywrócenie i wejść do skrzynki. Odmowa nadal działa ze starego widoku. Próby kart na HTTP, restart SQLite, zmiana organizacji i historia. Widoczny widok odświeża się po kontroli co 2 s, a nie natychmiast.
 
 Odznaki • zachowany katalog 144, oryginalne _checkBadgeRules i okno z zawodnik.html. Brak danych spoza logów nie tworzy nagród. Powtórzenie przyznania ogranicza klucz SQLite. Próbne wpisy nigdy nie zasilają rzeczywistych osiągnięć ani wydarzeń.
+
+Runda III • wspólny host debug w one/android. Instrukcja na końcu ANDROID_BUILD.md. Płatności, instalacja, podpis produkcyjny i wykonanie na telefonie poza próbą.

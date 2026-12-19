@@ -5,3 +5,5 @@ Brak zatwierdzonych oryginałów nowych grafik koncepcyjnych, identyfikatora akt
 Supabase CLI, Docker CLI, psql i narzędzia PostgreSQL są dostępne. Nie wykryto domyślnego gniazda Docker Engine. Obecność CLI nie potwierdza bezpiecznego środowiska usług ani równoważności schematów. Nie uruchamiano stosu, rzeczywistych migracji, kont ani usług. Nadal brak wspólnego projektu Android i narzędzi kompilacji.
 
 Maraton II. APK wymaga wspólnego hosta, JDK i SDK. Bieguś sprzeczny z bramką 41. Historia i status rzeczywistych wydarzeń nie są dostępne w izolacji. Brak odbioru na urządzeniach, produkcyjnej tożsamości i kwalifikacji Vision.
+
+Runda III zastępuje wcześniejszą informację o braku źródeł hosta. Kod one/android istnieje. Nie ma JDK 17, SDK 35 ani Build Tools 35.0.0. Brak odbioru tunelu, WebView i działania w Androidzie. Serwer One na komputerze jest wymagany.

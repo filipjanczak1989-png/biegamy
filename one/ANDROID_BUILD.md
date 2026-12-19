@@ -28,3 +28,20 @@ Ostatnie polecenie dotyczy lokalnej próby AAB bez dodawania konfiguracji podpis
 Ponowny przegląd przy 197741fb. Brak java, javac, gradle, adb i sdkmanager na PATH, brak domyślnego SDK oraz JBR Android Studio. Brak plików Gradle, APK i AAB w bazowym drzewie One. Nie zbudowano APK. Kroki wyżej dotyczą modułu Next. Wspólny build wymaga jeszcze źródła właściwego pakietu oraz zastąpienia lokalnego serwera testowego zatwierdzonym adapterem.
 
 Maraton II. W katalogu głównym uruchom node one/android-lab.mjs. Sprawdza obecność JDK, SDK z android.jar i aapt2 oraz konwencjonalnego projektu app. Nie czyta podpisu. Na Windows wszystkie trzy kontrole zwróciły brak. W pamięci Gradle znaleziono dystrybucję 8.11.1. Próba --version zakończona błędem braku JAVA_HOME i java w PATH. Do dalszej próby przygotować źródła wspólnego hosta z właściwym identyfikatorem i wrapperem, JDK zgodne z projektem oraz SDK wybrane w projekcie. Po kontroli konfiguracji debug bez kluczy produkcji uruchomić w jego katalogu gradlew.bat :app:assembleDebug, następnie zweryfikować zawartość app/build/outputs/apk/debug. Nie wygenerowano APK ani AAB.
+
+## One • Android, runda III
+
+Projekt w one/android jest hostem testowym Kotlin/WebView. Otwiera dokładnie ten sam panel One co Chrome, z lokalnym serwerem i syntetycznym logowaniem. Bez serwera nie uruchomi treningu. Nie zawiera kopii kont, usług GPS, BLE ani aktywnej kamery. Odrębny identyfikator run.biegamy.one.lab służy wyłącznie próbom. Wariant release jest wyłączony.
+
+### Budowa na komputerze
+
+1. Przygotuj Node 24, JDK 17 i zatwierdzone środowisko Android SDK z platformą 35 oraz Build Tools 35.0.0. JAVA_HOME wskazuje katalog JDK, ANDROID_HOME katalog SDK. Nie używaj produkcyjnego magazynu kluczy.
+2. Z katalogu głównego uruchom `node one/android/build.mjs --sprawdz`, następnie `node one/android/build.mjs`. Windows może też użyć `one\android\gradlew.bat :app:assembleDebug`. Na Linux można użyć `sh one/android/gradlew :app:assembleDebug`.
+3. Pierwsze budowanie potrzebuje dostępu do GitHub, services.gradle.org i repozytoriów Gradle, Google oraz Maven Central. Skrypt sprawdza sumę JAR, wrapper sprawdza archiwum. Lokalne pliki Gradle i Android trafiają do ignorowanego .cache. Nie zatwierdzamy licencji SDK automatycznie.
+4. Spodziewany wynik po udanej kompilacji to one/android/app/build/outputs/apk/debug/app-debug.apk i jego suma kontrolna. Nie potwierdzono powtarzalności bajtowej ani kompilacji w bieżącym środowisku.
+
+### Późniejszy odbiór w emulatorze
+
+Przygotuj zależności zgodnie z INTEGRATION_MAP.md, uruchom `node one/wznow.mjs`. Wyłącznie dla własnego emulatora testowego, z uruchomionym jednym emulatorem, ustaw `adb -e reverse tcp:8191 tcp:8191`. Zainstaluj debug w emulatorze i porównaj te same kroki z przeglądarką. Po próbie użyj `adb -e reverse --remove tcp:8191`. Nie wystawiaj portu w sieci. Nie podawaj prawdziwych danych. Kanał loopback wymaga zaufanego środowiska testowego. Sprawdź odmowę obcych adresów, zatrzymanie serwera, ponowienie, cofnięcie zgody, obrót, przejście w tło, powrót i logowanie po restarcie.
+
+Wersje i procedura oparte na [tabeli zgodności AGP](https://developer.android.com/build/releases/agp-8-9-0-release-notes), [sumach Gradle](https://gradle.org/release-checksums/) i [połączeniu lokalnym dla WebView](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server).

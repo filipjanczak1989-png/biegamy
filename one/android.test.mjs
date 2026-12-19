@@ -1,0 +1,21 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
+const kod=f=>readFileSync(new URL('./android/'+f,import.meta.url),'utf8')
+test('host debug, wyłącznie internet, brak mostka i adresu z intencji',()=>{
+  const xml=kod('app/src/main/AndroidManifest.xml')
+  assert.deepEqual([...xml.matchAll(/uses-permission android:name="([^"]+)"/g)].map(m=>m[1]),['android.permission.INTERNET'])
+  const kt=kod('app/src/main/java/run/biegamy/one/lab/Panel.kt')
+  assert.match(kt,/encodedAuthority == "127\.0\.0\.1:8191"/)
+  assert.match(kt,/request\.deny\(\)/)
+  assert.doesNotMatch(kt,/addJavascriptInterface|intent\.|allowFileAccess = true|evaluateJavascript/)
+  assert.match(kod('app/src/main/res/xml/siec.xml'),/cleartextTrafficPermitted="false"/)
+  assert.match(kod('app/build.gradle.kts'),/withBuildType\("release"\).*enable = false/)
+})
+test('skrypt nie przyjmuje zadań publikacji i przerywa przy braku narzędzi',()=>{
+  const sprawdz=param=>spawnSync(process.execPath,['build.mjs',param],{cwd:new URL('./android/',import.meta.url),env:{...process.env,JAVA_HOME:'./brak',ANDROID_HOME:'./brak'},encoding:'utf8'})
+  assert.equal(sprawdz(':app:assembleRelease').status,1)
+  assert.equal(sprawdz(':app:assembleDebug').status,2)
+  assert.match(kod('gradle/wrapper/gradle-wrapper.properties'),/distributionSha256Sum=[0-9a-f]{64}/)
+})

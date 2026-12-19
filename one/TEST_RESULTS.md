@@ -97,3 +97,5 @@ Runda III, Windows, Node 24.12.0. SHA ec86c5b7738acdc1a6ecd96aa92d57b8e68725d1 b
 Pierwszy łączny przebieg po zmianie protokołu 69/70. Klient próby restartu wysyłał przywrócenie bez wersji i otrzymał 409. Test zachowuje kontrolę sukcesu po restarcie i dodatkowo wymaga odmowy bez rewizji oraz utrzymania stanu cofnięcia.
 
 a92c66af • 70/70 One i World. Odznaki • 72/72 po dodaniu próby, Chrome na Windows 24 ujęcia. Pierwsze przyznanie po rozpatrzeniu pary dało cztery, po cofnięciu i ponownym rozpatrzeniu zero nowych. Wymiary telefonu emulowane.
+
+3954b0e5 • Chrome 24 ujęcia z filtrem dokładnie czterech lokalnych odznak. Android • android-lab wykrył projekt. node one/android/build.mjs zwróciło 2 przed kompilacją. Brak JDK 17 i SDK 35. Porównano sumę wrappera wewnątrz lokalnego archiwum Gradle z opublikowaną sumą 8.11.1. Test konfiguracji i blokady publikacji 2/2. Bez emulatora i urządzenia.
