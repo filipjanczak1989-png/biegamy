@@ -8,3 +8,5 @@ Kontynuuj w worktree .one na codex/biegamy-one-integration od aktualnego HEAD. S
 4. Przed pilotażem audyt niezależny, prawny, testy migracji, odtworzenia i wycofania w zatwierdzonym środowisku. Nie włączać publikacji.
 
 Po drugiej iteracji kontrola dwóch sesji i lokalnego duplikatu jest objęta próbami. Kolejne kroki to powrót po awarii serwera, niezależna weryfikacja uprawnień każdej relacji i integracja importu z ekranem rozpatrywania konfliktów. Wyniki wirtualne nigdy nie mogą zasilać historii rzeczywistej. World pozostaje na 550a5f73. Nie mieszać kompilacji One i Next.
+
+Próba konfliktu z ustaloną parą działa w panelu. Kolejny krok to trwały dziennik wyłącznie syntetyczny, wersjonowanie rozstrzygnięć, korekty i powrót po restarcie. Rzeczywiste importy zablokowane do niezależnego audytu i decyzji. Nie podłączaj produkcji.

@@ -28,3 +28,7 @@ Pełne obciążenie wieloorganizacyjne z historią, synchronizacją, usługami i
 21/21 testów Node, 16/16 wykrytych mutacji modelu. Ponowny test w Chromium potwierdził zmianę roli i usunięcie zawodnika z widoku trenera po cofnięciu zgody w innej sesji HTTP. Odświeżono sześć zrzutów. Test pozytywny dotyczy syntetycznej tożsamości i lokalnej karty.
 
 Dziennik ma 6 prób. Wzorzec 5000 m w 1500 sekund ruchu przy 1670 sekundach całkowitych daje 300 s/km i 12 km/h. Sprawdzone braki, niewłaściwe wartości, różne źródła, dwie lokalne godziny 02:10 przy zmianie czasu, przełom roku i odrębne przestrzenie nazw. Próba wykryła wspólny odczyt kolejki konfliktów dla gry i urządzenia. Po korekcie ten sam identyfikator spornego importu nie blokuje gry. To osobny kontrakt, bez połączenia z produkcją. Testy nie potwierdzają wszystkich możliwych duplikatów.
+
+## Trzecia iteracja One
+
+Pierwsze uruchomienie 11/23 z powodu przesłonięcia nazwy funkcji dziennika przez rejestr działań. Po rozdzieleniu nazw 23/23, mutacje 16/16. Chromium z dwiema sesjami, zmianami kontekstu i decyzją o duplikacie przeszedł cały przebieg. [Porównanie](widoki/import.jpg) pokazuje 5 km oraz 4,99 km, różnica startu 20 s. Przed decyzją 5 km. Po decyzji o duplikacie 5 km. Odrębne potwierdzenie dwóch wysiłków w Node daje 9,99 km. Ponowienie decyzji zwraca konflikt.

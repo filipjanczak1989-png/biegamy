@@ -1,3 +1,4 @@
+import {dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
 const identyfikator=()=>randomBytes(24).toString('hex')
@@ -5,7 +6,7 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['wlasne','zgoda','gra'],
+  zawodnik:['wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
   trener:['plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc'],
@@ -20,6 +21,7 @@ const zuzycie=o=>({zawodnicy:o.osoby.length,trenerzy:new Set(o.osoby.map(a=>a.tr
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','Długi bieg','Odpoczynek']
 export function platforma(dane,zegar=Date.now){
+  const importy=dziennikImportow()
   const {organizacje,katalog,konta}=structuredClone(dane)
   function indeks(lista){
     const mapa=new Map(lista.map(x=>[x.id,x]))
@@ -121,6 +123,25 @@ export function platforma(dane,zegar=Date.now){
       a.wersja++
       audyt()
       return true
+    }
+    if(['importuj','porownaj','rozstrzygnij'].includes(typ)){
+      wlasny()
+      const d=importy.otworz(o.id,s.konto)
+      const okres='2026-01-01'
+      if(typ==='importuj'){
+        wymagaj(Object.keys(q).length===0,400)
+        const pierwsza={id:'proba',utc:Date.parse('2026-01-01T07:00:00Z'),
+          strefa:'Europe/Warsaw',metry:5000,czas:1670,ruch:1500}
+        d.port('gps','telefon')(pierwsza)
+        d.port('sprzet','zegarek')({...pierwsza,metry:4990,utc:pierwsza.utc+20000})
+        audyt()
+      }else if(typ==='rozstrzygnij'){
+        wymagaj(['osobny','duplikat'].includes(q.decyzja),400)
+        wymagaj(d.porownaj().length===1,409)
+        d.rozstrzygnij('zegarek','proba',q.decyzja)
+        audyt()
+      }
+      return {raport:d.raport(okres),para:d.porownaj().at(0)}
     }
     if(typ==='gra'){
       wymagaj(Object.keys(q).length===2 && ['gra','symulacja'].includes(q.zrodlo) &&

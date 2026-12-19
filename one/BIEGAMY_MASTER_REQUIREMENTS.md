@@ -123,7 +123,7 @@ WORLD-016 | Grupy, wyścigi i symulator wielu osób | P1 | ORG | Grywalna ście�
 WORLD-017 | Integracja wyników tylko wirtualnych | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 WORLD-018 | Testy opóźnień i profile urządzeń | P1 | ORG | Grywalna ścieżka, Stop i brak wpływu na realny sport | odrębna praca | testy logiki | world/PROGRESS.md | brak kompletnej gry
 DATA-001 | Brak podwójnego zapisu | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
-DATA-002 | Uzgodnienie dwóch importów | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
+DATA-002 | Uzgodnienie dwóch importów | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | para syntetyczna | Chromium i Node | widoki/import.jpg | trwałość i cofanie
 DATA-003 | Strefy czasowe, miesiąc i rok | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | model w pamięci | wycinek 6/6 | dziennik.test.mjs | brak obsługi konfliktów w panelu i trwałości
 DATA-004 | Edycje, usunięcia i przeliczenie historii | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt
 DATA-005 | Jednostki, cele, rekordy i odznaki | P0 | ORG | Zgodność ze wzorcem po powtórzeniu i awarii | plan | do wykonania | DATA_MIGRATION_PLAN.md | próba syntetyczna i audyt

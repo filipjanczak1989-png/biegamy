@@ -215,6 +215,28 @@ async function operator(){
   el(root,'h2','Dziennik operatora')
   for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
 }
+async function importy(){
+  const {raport,para}=await api('porownaj')
+  const d=el(root,'section','','importy')
+  el(d,'h2','Porównanie importów')
+  el(d,'p','Osobna próba z 1 stycznia 2026. Wynik nie wpływa na plan, odznaki ani akcje.')
+  if(!raport.liczba){
+    przycisk(d,'Wczytaj dwie próbki',()=>zmien('importuj',{},'Sprawdź, czy to ten sam wysiłek.'))
+    return
+  }
+  el(d,'strong','Suma próby · '+km(raport.metry)+' · wpisy: '+raport.liczba)
+  if(!para){el(d,'p','Wszystkie wpisy rozpatrzone.');return}
+  el(d,'p','Czas aktywności się pokrywa. Wpis z zegarka czeka poza sumą.')
+  for(const w of [...para.podobne,para.wpis]){
+    const r=el(d,'div','','linia')
+    const godzina=new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:w.strefa})
+    el(r,'b',w.dostawca==='telefon'?'Telefon':'Zegarek')
+    el(r,'span',godzina+' · '+km(w.metry)+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
+  }
+  const r=el(d,'div','','wiersz')
+  przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
+  przycisk(r,'To dwa treningi',()=>confirm('Doliczyć drugi wpis mimo nakładania się czasu?')?zmien('rozstrzygnij',{decyzja:'osobny'},'Doliczono drugi wpis w próbie.'):null)
+}
 async function pokaz(){
   wyczysc()
   const k=await api('kontekst')
@@ -238,6 +260,7 @@ async function pokaz(){
     karta(a)
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
     przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
+    await importy()
   }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
   else await studio(k)
 }

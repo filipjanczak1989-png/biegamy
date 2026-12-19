@@ -3,6 +3,10 @@
 const sprawdz=ok=>{if(!ok)throw new RangeError('Nieprawidłowa próbka importu.')}
 const ident=x=>typeof x==='string' && /^[a-z0-9_-]{1,48}$/.test(x)
 const dozwolone=['gps','sprzet','recznie','gra','symulacja']
+function nakladaja(p,w){
+  return Math.abs(w.utc-p.utc)<=120000 ||
+    (w.utc<p.utc+p.czas*1000 && p.utc<w.utc+w.czas*1000)
+}
 function dataLokalna(ms,strefa){
   const pola=new Intl.DateTimeFormat('sv-SE',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms)
   return ['year','month','day'].map(k=>pola.find(w=>w.type===k).value).join('-')
@@ -12,8 +16,8 @@ export function dziennik(){
   function otworz(org,konto){
     sprawdz(ident(org)&&ident(konto))
     const klucz=JSON.stringify([org,konto])
-    if(!zakresy.has(klucz)) zakresy.set(klucz,{sport:new Map(),wirtualne:new Map(),konflikty:new Map()})
-    const {sport,wirtualne,konflikty}=zakresy.get(klucz)
+    if(!zakresy.has(klucz)) zakresy.set(klucz,{decyzje:new Map(),sport:new Map(),wirtualne:new Map(),konflikty:new Map()})
+    const {decyzje,sport,wirtualne,konflikty}=zakresy.get(klucz)
     function port(zrodlo,dostawca){
       sprawdz(dozwolone.includes(zrodlo)&&ident(dostawca))
       const gra=['gra','symulacja'].includes(zrodlo)
@@ -32,15 +36,14 @@ export function dziennik(){
         sprawdz(/^(19|20)\d\d-/.test(dzien))
         const dane={id,utc,strefa,dzien,metry,czas,ruch,zrodlo,dostawca}
         const k=JSON.stringify([dostawca,id])
-        const poprzedni=rejestr.get(k)??(gra?undefined:konflikty.get(k))
+        const poprzedni=rejestr.get(k)??(gra?undefined:konflikty.get(k)??decyzje.get(k))
         if(poprzedni){
           if(JSON.stringify(poprzedni)!==JSON.stringify(dane))return 'konflikt'
           return 'powtorzenie'
         }
         // Kolizje przedziałów oraz rozbieżności zegarów do dwóch minut
         // czekają na rozstrzygnięcie. Nie łączymy rekordów heurystyką.
-        if(!gra&&[...sport.values()].some(p=>
-          Math.abs(utc-p.utc)<=120000 || (utc<p.utc+p.czas*1000 && p.utc<utc+czas*1000))){
+        if(!gra&&[...sport.values()].some(p=>nakladaja(p,dane))){
           konflikty.set(k,dane)
           return 'do sprawdzenia'
         }
@@ -61,7 +64,22 @@ export function dziennik(){
         doSprawdzenia:[...konflikty.values()].filter(w=>w.dzien.startsWith(okres)).length,
         wirtualne:[...wirtualne.values()].filter(w=>w.dzien.startsWith(okres)).length}
     }
-    return {port,raport}
+    function porownaj(){
+      return [...konflikty.values()].map(w=>({
+        wpis:structuredClone(w),
+        podobne:[...sport.values()].filter(p=>nakladaja(p,w)).map(p=>structuredClone(p))
+      }))
+    }
+    function rozstrzygnij(dostawca,id,wynik){
+      const k=JSON.stringify([dostawca,id])
+      sprawdz(konflikty.has(k)&&['duplikat','osobny'].includes(wynik))
+      const w=konflikty.get(k)
+      if(wynik==='osobny')sport.set(k,w)
+      else decyzje.set(k,w)
+      konflikty.delete(k)
+      return wynik
+    }
+    return {port,raport,porownaj,rozstrzygnij}
   }
   return {otworz}
 }
