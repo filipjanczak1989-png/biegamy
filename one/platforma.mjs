@@ -9,8 +9,8 @@ const wymagaj=(ok,kod=403)=>{
 const zdolnosci={
   zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
   trener:['pulpit','raportSerii','plan','szkic','zatwierdz','odrzuc'],
-  wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
-  pracownik:['studio','rezerwuj','obecnosc'],
+  wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozpocznij','zakoncz','rozlicz'],
+  pracownik:['studio','rezerwuj','obecnosc','rozpocznij','zakoncz'],
   administrator:['studio','branding','paruj','uniewaznij'],
   klub:['wydarzenia'],
   operator:['platforma','pakiet']
@@ -372,6 +372,22 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         pary.set(kod,{id,org:o.id,sprzet:d.id,do:zegar()+60000,generacja:d.generacja})
         audyt()
         return {kod}
+      }
+    }else if(typ==='rozpocznij'||typ==='zakoncz'){
+      wymagaj(Object.keys(q).length===2,400)
+      const k=znajdz(klient,q.klient)
+      const z=znajdz(zajecia,q.zajecia)
+      wymagaj(k.miejsce===z.miejsce)
+      wymagaj(z.obecni.includes(k.id),409)
+      const teraz=zegar()
+      const sesja=z.sesje?.find(w=>w.klient===k.id)
+      if(typ==='rozpocznij'){
+        wymagaj(!sesja&&!o.zajecia.some(x=>x.sesje?.some(w=>w.klient===k.id&&w.koniec===null)),409)
+        z.sesje??=[]
+        z.sesje.push({klient:k.id,start:teraz,koniec:null})
+      }else{
+        wymagaj(sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
+        sesja.koniec=teraz
       }
     }else if(typ==='rezerwuj'||typ==='obecnosc'){
       const k=znajdz(klient,q.klient)

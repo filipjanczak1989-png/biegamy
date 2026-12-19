@@ -331,11 +331,19 @@ async function studio(k){
     if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
     kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
     el(root,'h2','Grafik zajęć')
+    el(root,'p','Rezerwacje i raporty próbne są dostępne do restartu serwera.')
     for(const z of s.zajecia){
       const d=el(root,'div','','linia')
       el(d,'b',z.godzina+'   '+z.nazwa)
       el(d,'span',z.lista.length+' / '+z.limit+' miejsc')
-      if(z.obecni.includes(kto.value))el(d,'strong','Obecność zapisana')
+      if(z.obecni.includes(kto.value)){
+        el(d,'strong','Obecność zapisana')
+        const sesja=z.sesje?.find(w=>w.klient===kto.value)
+        const dane={klient:kto.value,zajecia:z.id}
+        if(!sesja)przycisk(d,'Rozpocznij sesję',()=>zmien('rozpocznij',dane,'Sesja trwa.'))
+        else if(sesja.koniec===null)przycisk(d,'Zakończ sesję',()=>zmien('zakoncz',dane,'Sesja zakończona.'))
+        else el(d,'strong','Raport wizyty · '+Math.floor((sesja.koniec-sesja.start)/1000)+' s · 1 wejście')
+      }
       else if(z.lista.includes(kto.value))przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',{zajecia:z.id,klient:kto.value},'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
       else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',{zajecia:z.id,klient:kto.value},'Rezerwacja zapisana.'))
       else el(d,'span','Brak miejsc')

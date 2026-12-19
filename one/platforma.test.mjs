@@ -205,3 +205,24 @@ test('rozmowa jest przypisana do organizacji oraz aktywnej roli adresata',()=>{
   assert.equal(p.rozmowa(b,'f1'),null)
   assert.throws(()=>p.rozmowa(a,'b2'),{kod:403})
 })
+test('recepcja i właściciel prowadzą jedną wizytę bez ponownego pobrania wejścia',()=>{
+  let t=1000
+  const p=platforma(dane,()=>t)
+  const w=p.otworz('demo','bm','wlasciciel')
+  const r=p.otworz('recepcja','bm','pracownik')
+  const o=p.otworz('fit','fit','wlasciciel')
+  const q={klient:'b2',zajecia:'rano'}
+  const dzialaj=(id,typ)=>p.wykonaj(id,typ,q)
+  assert.throws(()=>dzialaj(w,'rozpocznij'),{kod:409})
+  dzialaj(w,'rezerwuj')
+  dzialaj(r,'obecnosc')
+  dzialaj(r,'rozpocznij')
+  assert.throws(()=>dzialaj(o,'zakoncz'),{kod:403})
+  assert.throws(()=>dzialaj(w,'rozpocznij'),{kod:409})
+  t+=93000
+  dzialaj(w,'zakoncz')
+  assert.throws(()=>dzialaj(r,'zakoncz'),{kod:409})
+  const raport=p.wykonaj(r,'studio')
+  assert.deepEqual(raport.zajecia[0].sesje,[{klient:'b2',start:1000,koniec:94000}])
+  assert.equal(raport.klienci.find(x=>x.id==='b2').wejscia,3)
+})

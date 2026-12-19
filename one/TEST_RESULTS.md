@@ -111,3 +111,5 @@ ec008bf4 • 77/77 One i World przed dodatkowym testem uprawnień. Kolejna prób
 IV • Kanał oczekującego POST z kontrolą wersji i wygasania. 4/4 kanał i karty, Chrome 25 ujęć oraz dwie karty. Pojedyncza lokalna próba 16,7 ms od żądania cofnięcia do odbioru sygnału przez oba klienty HTTP. Nie mierzy odmalowania widoku. Pozostaje zapasowa kontrola co 2 s. Cofnięcie nie usuwa już poznanej informacji. Build Android zgłosił brak JDK 17 i SDK 35 z Build Tools 35.0.0, kod 2.
 
 IV • Wspólny przepływ mobilności. Po ukończeniu 16/16 zawodnik zapisuje serię w Historii i sprawdza próbne odznaki. Trener widzi wykonanie z bieżącego przypisania i dodaje jedną z gotowych uwag. Test dwóch równoczesnych zapisów, odznaki, obcego trenera i cofnięcia zgody przeszedł. Chrome na Windows 27 ujęć, w tym komentarz i jego odczyt przy szerokości 390 px. Powiązanie wpisu z trenerem przy zapisie dodatkowo ograniczone po próbie Chrome.
+
+IV. Studio. 15/15 testów platformy. Wizyta po check-in ma jeden start i koniec, raport obejmuje czas na serwerze. Grafik znika po restarcie, ekran uprzedza o tym ograniczeniu.
