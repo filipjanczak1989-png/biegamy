@@ -113,7 +113,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   }
   if(typ==='Społeczność'){
     const stan=await api('seria')
-    const tablica=await api('tablica')
+    const tablica=await api('wpisyGrupy')
     el(root,'p','Widoczne wyłącznie w Twojej organizacji testowej. Bez nazwisk i wyników sportowych.')
     for(const [dzien,n] of stan.serie.entries()){
       if(n!==16||tablica.some(w=>w.moja&&w.dzien===dzien))continue
@@ -130,6 +130,15 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
         continue
       }
       el(root,'p',dni[w.dzien]+' · '+(w.moja?'Ty':'Osoba z grupy')+' · Mobilność · 16/16 ręcznie','uwaga')
+      el(root,'small','Brawa · '+w.reakcje)
+      if(w.wsparcie)el(root,'p',w.moja?'Wiadomość z grupy · Brawo za regularność! ('+w.wsparcie+')':'Wysłano wsparcie.')
+      if(!w.moja&&!w.wsparcie){
+        przycisk(root,w.mojaReakcja?'Wyślij „Brawo za regularność!”':'Biję brawo',async()=>{
+          await api(w.mojaReakcja?'wsparcie':'reakcja',{nr:w.nr})
+          await dalej()
+          return w.mojaReakcja?'Wiadomość przekazana.':'Dodano brawa.'
+        })
+      }
       if(w.moja){
         el(root,'small','Po wycofaniu tej serii nie można udostępnić ponownie.')
         przycisk(root,'Wycofaj wpis · '+dni[w.dzien],async()=>{

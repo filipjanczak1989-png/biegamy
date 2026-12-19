@@ -77,8 +77,22 @@ test('tylko autor wycofuje wpis, stara publikacja po restarcie nie przywraca wid
   assert.throws(()=>api(b,'wycofaj',{...q,konto:'b2'}))
   assert.throws(()=>api(c,'wycofaj',{...q,cel:'b2'}))
   assert.equal(api(b,'tablica').length,1)
+  const {nr}=api(b,'wpisyGrupy')[0]
+  assert.throws(()=>api(a,'reakcja',{nr}),{kod:403})
+  assert.throws(()=>api(b,'wsparcie',{nr}),{kod:409})
+  const obcy=p.otworz('f1','fit','zawodnik')
+  assert.throws(()=>api(obcy,'reakcja',{nr}),{kod:403})
+  for(const typ of ['reakcja','wsparcie']){
+    assert.ok(!api(b,typ,{nr}).powtorzenie)
+    restart()
+    assert.ok(api(b,typ,{nr}).powtorzenie)
+  }
+  assert.equal(api(a,'wpisyGrupy')[0].wsparcie,1)
+  assert.equal(api(a,'wpisyGrupy')[0].reakcje,1)
   api(a,'wycofaj',q)
   restart()
+  assert.deepEqual(api(b,'wpisyGrupy'),[])
+  assert.throws(()=>api(b,'wsparcie',{nr}),{kod:403})
   assert.ok(api(a,'wycofaj',q).powtorzenie)
   assert.throws(()=>api(a,'publikacja',q),{kod:409})
   assert.deepEqual(api(b,'tablica'),[])

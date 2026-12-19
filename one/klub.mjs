@@ -36,7 +36,7 @@ export function klub(plik=':memory:'){
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       ORDER BY nr DESC LIMIT 30`)
     const jedzenie=db.prepare("SELECT nr,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='posilek' AND data=? ORDER BY nr")
-    const publikacje=db.prepare("SELECT konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
+    const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
     const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
     const medal=dziennikMedali(db,wpis)
@@ -121,15 +121,34 @@ export function klub(plik=':memory:'){
         wymagaj(!poprzedni.get(org,konto,autor,'cofnij-'+id),409)
         return dodaj(id,q.dzien,stan.tydzien)
       }
-      if(typ==='tablica'){
-        pola([])
+      if(['tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
+        const akcja=typ==='reakcja'||typ==='wsparcie'
+        pola(akcja?['nr']:[])
         const widoczne=p.potwierdzone(s)
         const lista=publikacje.all(org,stan.tydzien).filter(w=>widoczne.has(w.klucz+'|'+w.konto))
+        const czy=(nr,co)=>!!poprzedni.get(org,konto,autor,co+'-'+nr)
+        if(akcja){
+          wymagaj(lista.some(w=>w.nr===q.nr&&w.konto!==konto),403)
+          wymagaj(typ==='reakcja'||czy(q.nr,'reakcja'),409)
+          const r=wpis.run(org,konto,typ,stan.tydzien,autor,typ+'-'+q.nr,q.nr)
+          return {powtorzenie:!r.changes}
+        }
         const moje=lista.filter(w=>w.konto===konto).map(w=>({moja:true,dzien:w.wartosc}))
         stan.serie.forEach((n,dzien)=>{
           const id='cofnij-seria-'+stan.tydzien+'-'+dzien+'-'+stan.zlecenia[dzien]
           if(n===16&&poprzedni.get(org,konto,autor,id))moje.push({moja:true,dzien,wycofany:true})
         })
+        if(typ==='wpisyGrupy'){
+          const licz=db.prepare("SELECT COUNT(*) AS n FROM zdarzenia WHERE org=? AND rodzaj=? AND wartosc=? AND data=?")
+          const opis=({nr,konto:k,dzien,wartosc})=>{
+            const moja=k===konto
+            const ile=co=>licz.get(org,co,nr,stan.tydzien).n
+            return {nr,moja,dzien:wartosc,reakcje:ile('reakcja'),mojaReakcja:czy(nr,'reakcja'),
+              wsparcie:moja?ile('wsparcie'):Number(czy(nr,'wsparcie'))}
+          }
+          return [...moje.filter(w=>w.wycofany),...lista.filter(w=>w.konto===konto).map(opis),
+            ...lista.filter(w=>w.konto!==konto).slice(0,30-moje.length).map(opis)]
+        }
         return moje.concat(lista.filter(w=>w.konto!==konto).slice(0,30-moje.length)
           .map(w=>({moja:false,dzien:w.wartosc})))
       }
