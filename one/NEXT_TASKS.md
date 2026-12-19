@@ -12,3 +12,5 @@ Stan bieżący. Opcjonalny dziennik syntetyczny działa po restarcie, instrukcja
 Po próbie DATA-004 zacznij od testu J. Rozdziel awarię importu od przerwanej sesji treningu. Przywrócenie ma wymagać ponownej autoryzacji i ręcznego wznowienia bez naliczania czasu przerwy. W dalszej kolejności połącz rewizje wyłącznie z syntetycznym adapterem, sprawdź aktualność porównań po zmianie, uzupełnij kryteria rejestru dla każdego modułu. Przed odbiorem ponów pełną regresję bazy i One.
 
 Po integracji. Zbadaj 5, 25, 100 i 500 przypisań trenera. Zachowaj wybór między rolami i ogranicz wielkość odpowiedzi. Dalej trwały identyfikator zlecenia treningowego, odbiór pełnej serii po restarcie, zgodność starszych API i środowisko syntetyczne całej aplikacji.
+
+Po pulpicie. Sprawdzić test HTTP po pełnym restarcie w środku obu serii, trwałość planu i zmianę przydziału. Dodatkowe grupy, komentarze i kopiowanie między stronami wymagają osobnych kontraktów. Pełna aplikacja nadal wymaga izolowanej warstwy usług. Przejrzeć wiersze JOIN i kontynuować bez publikacji.

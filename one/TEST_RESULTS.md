@@ -50,3 +50,18 @@ Polecenie `node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs"` 
 Punkt wyjścia 197741fb, pełna regresja przed zmianą 4952 testy, 4951 zaliczonych, 0 błędów, 1 pominięty, 456,32 s. Po integracji One 36/36 i 29/29 mutacji. Wstrzyknięte wyjścia osobnego procesu przed dopisaniem kroku, między dopisaniem a zatwierdzeniem oraz po zatwierdzeniu przed odpowiedzią. Zmiana konta, ponowienie i odmowa po cofnięciu zgody.
 
 Chromium one/proba.mjs wykonało 12 ujęć, zmianę planu, ręczny krok mobilności, odczyt przez trenera, powrót z World i kontrolę braku ładowania 3D przed wyborem. Pierwsza próba nie widziała ruchu odrębnej ramki w sesji debugowania. Dodano obserwację żądań po stronie serwera i obsługę osobnego celu Chromium. Druga trafiła na brak elementu main przed załadowaniem strony, uzupełniono oczekiwanie. Porównaj widoki/tydzien-przed.jpg z widoki/tydzien.jpg. Bez rzeczywistego sprzętu i pełnego logowania. Nie obejmuje pełnej regresji po zmianach.
+
+## Pulpit i pełna seria
+
+Próba Node na 100 wywołaniach w każdej konfiguracji. Rozmiar odpowiedzi JSON sprzed utworzenia szkicu. Czasy p95 w ms dla wywołań po zmianie. Kod pomiaru w pulpit.test.mjs. Bez sieci, bazy i kosztu renderowania. Dodatkowe profile są wyłącznie w zbiorze pomiarowym. Nie zmieniano limitów komercyjnych.
+
+Osoby | Całość B | Strona B | Całość ms | Strona ms
+---|---|---|---|---
+5 | 1507 | 802 | 0,185 | 0,167
+25 | 6963 | 1142 | 0,597 | 0,097
+100 | 27440 | 1143 | 1,918 | 0,176
+500 | 137440 | 1144 | 9,479 | 0,183
+
+Chromium na Windows, 15 ujęć. Test strony drugiej, przełączenia roli i powrotu do zawodnika 18, wyszukania 500, odrzucenia zamiany dni. Osobno dwie serie Body, wznowienie po krokach 1 i 8, podsumowanie i raport 16/16. Testuje kliknięcia i stany techniczne, bez oceny ruchu. Widoki zespol-telefon-przed i zespol-telefon w katalogu widoki. Na urządzeniach fizycznych nie sprawdzano.
+
+Po dodaniu pulpitu i kontroli statusów 41/41 w one/*.test.mjs, 29/29 w one/mutacje.mjs. Powtórzenie regresji wszystkich ścieżek aplikacji po integracji pozostaje osobną próbą.

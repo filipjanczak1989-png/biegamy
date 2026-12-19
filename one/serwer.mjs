@@ -3,10 +3,10 @@ import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
-import {dane} from './dane.mjs'
+import {dane as domyslne} from './dane.mjs'
 const pliki=new Map([['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii){
+export function serwer(archiwum,bazaSerii,dane=domyslne){
   const p=platforma(dane,Date.now,archiwum,bazaSerii)
   const konta=dane.konta.map(k=>k.id)
   return http.createServer(async(req,res)=>{

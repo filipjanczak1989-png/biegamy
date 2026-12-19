@@ -8,7 +8,7 @@ const wymagaj=(ok,kod=403)=>{
 }
 const zdolnosci={
   zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
-  trener:['raportSerii','plan','szkic','zatwierdz','odrzuc'],
+  trener:['pulpit','raportSerii','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','paruj','uniewaznij','rezerwuj','obecnosc','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc'],
   administrator:['studio','branding','paruj','uniewaznij'],
@@ -190,6 +190,23 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       return {wersja:1,zrodlo:q.zrodlo,punkty:q.punkty,doSportu:false,doAkcji:false}
     }
     if(typ==='wydarzenia') return structuredClone(o.wydarzenia)
+    if(typ==='pulpit'){
+      const {tekst='',strona=0,cel=null}=q
+      wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
+        (cel===null||typeof cel==='string')&&Object.keys(q).every(k=>['tekst','strona','cel'].includes(k)),400)
+      const szukaj=tekst.trim().toLocaleLowerCase('pl')
+      const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj))
+      const stron=Math.ceil(lista.length/12)
+      const indeks=Math.min(strona,Math.max(0,stron-1))
+      const wiersze=lista.slice(indeks*12,indeks*12+12)
+      const osoby=wiersze.map(({id,nazwa,wersja})=>({id,nazwa,wersja}))
+      const a=wiersze.find(x=>x.id===cel)??wiersze[0]
+      if(!a)return {osoby,stron,strona:indeks,liczba:0}
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      const raport=zakres?trening.stan(zakres,a,zegar()):null
+      const profil={...a,historia:a.historia.slice(-4)}
+      return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
+    }
     if(typ==='plan') return structuredClone({osoby:przypisani(),biblioteka,dni})
     if(['szkic','zatwierdz','odrzuc'].includes(typ)){
       const cel=znajdz(przypisani(),q.cel)
@@ -198,7 +215,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         const z=znajdz(przypisani(),q.z)
         wymagaj(!cel.szkic && q.wersjaZ===z.wersja,409)
         const nowy=cel.plan.slice()
-        if(q.caly===true){
+        if(q.przenies!==undefined){
+          const {dzien,przenies}=q
+          wymagaj(z===cel&&[dzien,przenies].every(n=>Number.isInteger(n)&&n>=0&&n<7)&&
+            dzien!==przenies&&q.caly===undefined&&q.trening===undefined,400)
+          wymagaj(nowy[dzien]!==nowy[przenies],409)
+          nowy[dzien]=cel.plan[przenies]
+          nowy[przenies]=cel.plan[dzien]
+        }else if(q.caly===true){
           wymagaj(z!==cel,400)
           nowy.splice(0,7,...z.plan)
         }else{

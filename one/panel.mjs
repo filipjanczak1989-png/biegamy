@@ -134,6 +134,7 @@ async function wejscie(){
   if(sesja)await api('wyjdz')
   sesja=null
   wybrany=null
+  wyzerujTrenera()
   const konta=await api('konta')
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
@@ -187,19 +188,45 @@ function tydzien(a,dni,zmienDzien){
     }
   }
 }
+let filtr='',strona=0,wskazany=null
+function wyzerujTrenera(){
+  filtr=''
+  strona=0
+  wskazany=null
+}
 async function trener(){
-  const {osoby,biblioteka,dni}=await api('plan')
-  if(!osoby.length){el(root,'p','Nie ma aktywnych zgód na analizę.');return}
-  const a=osoby.find(x=>x.id===wybrany)??osoby[0]
-  wybrany=a.id
+  const wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})
+  const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
+  strona=wynik.strona
+  if(stron>1||filtr){
+    const pasek=el(root,'div','','wiersz filtr')
+    const pole=el(pasek,'input')
+    pole.type='search'
+    pole.maxLength=60
+    pole.placeholder='Nazwa zawodnika'
+    pole.setAttribute('aria-label','Szukaj zawodnika')
+    pole.value=filtr
+    const szukaj=()=>{filtr=pole.value.trim();strona=0;wskazany=null;return pokaz()}
+    pole.onkeydown=e=>{if(e.key==='Enter')wykonaj(szukaj)}
+    przycisk(pasek,'Szukaj',szukaj)
+    if(filtr)przycisk(pasek,'Pokaż wszystkich',()=>{wyzerujTrenera();return pokaz()})
+    el(pasek,'span','Wyniki · '+liczba)
+    if(strona>0)przycisk(pasek,'Poprzednia',()=>{strona--;wskazany=null;return pokaz()})
+    if(stron>1)el(pasek,'span',(strona+1)+' / '+stron)
+    if(strona+1<stron)przycisk(pasek,'Następna',()=>{strona++;wskazany=null;return pokaz()})
+  }
+  if(!a){
+    el(root,'p',filtr?'Nie znaleziono zawodnika.':'Nie ma aktywnych zgód na analizę.')
+    return
+  }
+  wskazany=a.id
   const zawodnicy=el(root,'div','','zakladki')
   for(const x of osoby){
-    const b=przycisk(zawodnicy,x.nazwa,()=>{wybrany=x.id;return pokaz()})
-    b.setAttribute('aria-pressed',String(x===a))
+    const b=przycisk(zawodnicy,x.nazwa,()=>{wskazany=x.id;return pokaz()})
+    b.setAttribute('aria-pressed',String(x.id===a.id))
   }
   karta(a)
-  const raport=await api('raportSerii',{cel:a.id})
-  const wpisy=raport.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])
+  const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
   if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))
   const h=el(root,'div','','wiersz')
   el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
@@ -215,9 +242,15 @@ async function trener(){
     const dzien=lista(r,'Dzień',dni.map((x,i)=>[i,x]))
     const trening=lista(r,'Trening',biblioteka.map(x=>[x,x]),'Mobilność')
     przycisk(r,'Przygotuj szkic',()=>szkic(+dzien.value,trening.value),'glowny')
-    const inne=osoby.filter(x=>x!==a)
+    const przenies=lista(r,'Zamień z',dni.map((x,i)=>[i,x]),'1')
+    przycisk(r,'Zamień dni',()=>{
+      const i=+dzien.value,j=+przenies.value
+      if(a.plan[i]===a.plan[j])return 'Wybierz dwa dni z różnymi treningami.'
+      return zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien:i,przenies:j},'Sprawdź zamianę w szkicu.')
+    })
+    const inne=osoby.filter(x=>x.id!==a.id)
     if(inne.length){
-      const z=lista(r,'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
+      const z=lista(r,stron>1?'Kopiuj z tej strony':'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
       przycisk(r,'Kopiuj do szkicu',()=>zmien('szkic',{...baza,z:z.value,wersjaZ:inne.find(x=>x.id===z.value).wersja,caly:true},'Skopiowano układ tygodnia. Tempo i cel bez zmian.'))
     }
     const polka=el(root,'div','','biblioteka')
@@ -333,7 +366,7 @@ async function pokaz(){
   rola.onchange=()=>wykonaj(async()=>{
     wyczysc()
     sesja=await api('zmien',k.role[rola.value])
-    if(k.org!==k.role[rola.value].org)wybrany=null
+    if(k.org!==k.role[rola.value].org){wybrany=null;wyzerujTrenera()}
     await pokaz()
   })
   przycisk(pasek,'Zmień konto',wejscie)

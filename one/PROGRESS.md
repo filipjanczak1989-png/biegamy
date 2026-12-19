@@ -9,3 +9,5 @@ Import testowy ma wersjonowanie, cofnięcie i opcjonalny zapis SQLite. Regresje,
 Po 306ec7bd zrealizowano pamięciową część DATA-004. Moduł i ograniczenia opisuje DECISIONS.md. Polecenia wznowienia w NEXT_TASKS.md.
 
 Etap po 197741fb. Instrukcja i stan źródeł w INTEGRATION_MAP.md. Wspólne wejście do kalendarza, prowadzenia Body i gry. Zapis SQLite obejmuje też ręczny postęp serii. Bez aktualizacji main i produkcji.
+
+ddbb92c9 połączył ścieżki z profilem. Kolejna iteracja obejmuje stronicowanie i zmianę dni. Rejestr ma 179 pozycji, w tym 6 wąskich prób integracji. Przed kolejnymi zmianami sprawdź stan testów w TEST_RESULTS.md.

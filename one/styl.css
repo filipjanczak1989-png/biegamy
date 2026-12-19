@@ -68,3 +68,13 @@ main.modul{width:100%;max-width:none;padding:12px 3vw}
 .licznik{display:block;color:#ff814d;font-size:clamp(42px,8vw,98px);font-variant-numeric:tabular-nums}
 .prowadzenie .wiersz{margin-top:24px}
 @media(max-width:800px){.modul iframe{min-height:660px}}
+
+input[type=search]{color:inherit;background:#17171d;border:1px solid #737381;border-radius:10px;font:inherit;padding:12px;max-width:100%}
+.zakladki{margin-top:12px}
+@media(max-width:540px){
+  .filtr.wiersz{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+  .filtr.wiersz input{width:100%;padding:10px}
+  .filtr.wiersz button{padding:9px}
+  .filtr.wiersz span{margin:0;font-size:14px}
+  .zakladki{gap:7px;max-height:155px;overflow:auto}
+}

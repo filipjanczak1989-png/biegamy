@@ -1,3 +1,4 @@
+import {grupa} from './zespol.mjs'
 import {serwer} from './serwer.mjs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -8,6 +9,9 @@ import {setTimeout as czekaj} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 const chrome=process.env.BM_CHROMIUM
 assert.ok(chrome)
+const duzy=serwer(null,null,grupa(500)).listen(0,'127.0.0.1')
+await once(duzy,'listening')
+const adresDuzy='http://127.0.0.1:'+duzy.address().port
 const http=serwer().listen(0,'127.0.0.1')
 await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
@@ -21,7 +25,7 @@ let ramkaId
 const zasoby=[]
 http.on('request',req=>zasoby.push(req.url))
 let bufor='',nr=0,sessionId,blad=false,koniec=false
-const limit=setTimeout(()=>proc.kill(),90000)
+const limit=setTimeout(()=>proc.kill(),150000)
 function przerwij(){
   koniec=true
   for(const p of pytania.values())p.blad(Error('Brak Chromium'))
@@ -135,6 +139,30 @@ try{
   await rola(0)
   await ekran('Wt 1/16')
   await rola(1)
+  await klik('Wznów · Wt · 1/16')
+  await ekran('1 / 8')
+  for(let i=2;i<=8;i++){
+    await klik('Potwierdź powtórzenie')
+    await ekran(i===8?'Przerwa ·':i+' / 8')
+  }
+  await klik('Zakończ')
+  await klik('Wznów · Wt · 8/16')
+  await ekran('Most')
+  await klik('Zakończ')
+  await klik('Wznów · Wt · 8/16')
+  await ekran('Most')
+  await czekaj(15500)
+  await ekran('0 / 8')
+  for(let i=1;i<=8;i++){
+    await klik('Potwierdź powtórzenie')
+    await ekran(i===8?'Mobilność ukończona':i+' / 8')
+  }
+  await foto('koniec','16 / 16')
+  await klik('Wróć do tygodnia')
+  await ekran('Podsumowanie · Wt · 16/16')
+  await rola(0)
+  await ekran('Wt 16/16')
+  await rola(1)
   await klik('Czesław Next')
   await czekaj(1500)
   await foto('next','Wróć do tygodnia')
@@ -182,12 +210,36 @@ try{
   await klik('Operator platformy')
   await foto('operator','Dziennik operatora')
   assert.equal(await js("document.body.innerText.includes('Zawodnik 01')"),false)
+  await polecenie('Page.navigate',{url:adresDuzy})
+  await ekran('Wybierz perspektywę')
+  await klik('Studio • trzy role')
+  await ekran('Wyniki · 500')
+  await klik('Następna')
+  await ekran('Zawodnik 13')
+  await klik('Zawodnik 18')
+  await ekran('Plan tygodnia')
+  await rola(1)
+  await ekran('Mój tydzień')
+  await rola(0)
+  await ekran('Zawodnik 18')
+  assert.equal(await js("document.querySelector('[aria-pressed=true]').textContent"),'Zawodnik 18')
+  await js("document.querySelector('input[type=search]').value='500'")
+  await klik('Szukaj')
+  await foto('zespol','Zawodnik 500')
+  await klik('Zamień dni')
+  await ekran('Podgląd zmiany')
+  await klik('Odrzuć')
+  await ekran('Odrzucono szkic.')
+  await rozmiar(390,844)
+  await foto('zespol-telefon','Zawodnik 500')
   assert.equal(blad,false)
 }finally{
   sessionId=undefined
   await polecenie('Browser.close').catch(()=>proc.kill())
   await zamkniety.catch(()=>{})
   clearTimeout(limit)
+  duzy.close()
+  duzy.closeAllConnections()
   http.close()
   http.closeAllConnections()
   rmSync(profil,{recursive:true,maxRetries:5,retryDelay:300})
