@@ -1,3 +1,4 @@
+import { kadr as sprawdzKadr,mozliwosci,akcent } from './urzadzenie.mjs';
 import { ekrany } from '../strefy/widok.mjs';
 import { szkielet,makieta,prezentacja,rozdzialy } from './prezentacja.mjs';
 let pokazSlajdow=null;
@@ -21,13 +22,14 @@ const $=id=>document.getElementById(id);
 const pulpit=$('miejsce');
 const funkcja=funkcje(window);
 const obs=new URL(location.href).searchParams.get('obs')==='1';
-const domyslne=()=>({glos:0,tempo:1,glosnosc:.8,ton:1,mowa:false,lekki:true,sygnal:false,wibracja:false});
+const domyslne=()=>({glos:0,tempo:1,glosnosc:.8,ton:1,mowa:false,lekki:!funkcja.ruch||navigator.deviceMemory<=4,sygnal:false,wibracja:false});
 const opcje=domyslne();
 const teraz=()=>performance.now();
 const scena=$('scena');
 const poza=(id,n=1)=>BM_NEXT_ALIVE.ustaw(scena,id,n);
 const napis=t=>$('dymek').textContent=t;
-let mowa=kanal(window,opcje,napis,poza);
+const aktywnoscGlosu=czy=>{$('cisza').hidden=!czy;};
+let mowa=kanal(window,opcje,napis,poza,(e,t)=>akcent(scena,e,t),aktywnoscGlosu);
 let mozg,glowny,stan='Start',tryb,pauza,dodaj,koniec;
 let powrotO=null;
 let bledy=0,diagKamery=null,poprzedni=0;
@@ -106,7 +108,8 @@ function pokaz(id) {
   tryb='';
   poprzedni=teraz();
   $('menu').hidden=false;
-  for (const b of $('menu').children) b.setAttribute('aria-pressed',String(b.textContent===id));
+  wiecej.open=false;
+  for (const b of $('menu').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.textContent===id));
   poza('gotowy');
   napis(podpowiedzi[id]??'Zaczynamy?');
   strony[id]();
@@ -117,8 +120,8 @@ function recepcja() {
   sprzataj();
   document.body.classList.remove('obs');
   Object.assign(opcje,domyslne());
-  mowa=kanal(window,opcje,napis,poza);
-  scena.classList.add('oszczedny');
+  mowa=kanal(window,opcje,napis,poza,(e,t)=>akcent(scena,e,t),aktywnoscGlosu);
+  scena.classList.toggle('oszczedny',opcje.lekki);
   pokaz('Start');
   if(obs) transmisja();
 }
@@ -151,7 +154,7 @@ const ikony=[
   'M2 13h5l4-9 4 16 3-7h4',
 ];
 function dom() {
-  ekran('Co dziś robimy?','Recepcja   /   01');
+  ekran('Co dziś robimy?','Studio BiegaMy   /   Recepcja');
   poza('witaj');
   const box=el(pulpit,'div','','kafelki');
   const karty=[['Studio','Trening','Samodzielnie lub w grupie'],['Oddech','Oddech','Rytm i wyciszenie'],
@@ -243,6 +246,8 @@ function prowadzenie(o) {
   const obszar=el(pulpit,'div','','pokaz');
   const zegar=el(pulpit,'strong','00:00','stoper');
   const kadr=el(obszar,'div','','kadr');
+  const ocena=sprawdzKadr();
+  const statusKadru=el(kadr,'strong','Ustaw się w kadrze','status-kadru');
   kadr.hidden=!o.kamera;
   const v=el(kadr,'video');
   const linie=el(kadr,'canvas');
@@ -269,6 +274,8 @@ function prowadzenie(o) {
     if (o.kamera && teraz()-ostatniaPoza>250 && ostatniaPoza!==-Infinity) {
       szkielet(linie,v,[],0);
       ostatniaPoza=-Infinity;
+      statusKadru.textContent='Czekam na aktualny obraz';
+      ocena.reset();
     }
     if (!gotowy) return;
     const sekundy=Math.floor(((przerwano??teraz())-start)/1000);
@@ -307,6 +314,9 @@ function prowadzenie(o) {
     const w=s.krok(akcja);
     if(w.pauza) {
       przerwano=teraz();
+      ocena.reset();
+      statusKadru.textContent='Pauza';
+      ostatniaPoza=-Infinity;
       szkielet(linie,v,[],0);
     } else if(przerwano!==null) {
       start+=teraz()-przerwano;
@@ -326,7 +336,10 @@ function prowadzenie(o) {
   if (o.kamera) {
     wsk.textContent='Czekam na kamerę.';
     cam=podglad(v,(osoby,wiek)=>{
-      ostatniaPoza=teraz()-wiek;
+      const t=teraz();
+      ostatniaPoza=Number.isFinite(wiek)?t-wiek:-Infinity;
+      const wynik=ocena.probka(osoby,v.videoWidth,v.videoHeight,ostatniaPoza,wiek);
+      statusKadru.textContent=wynik==='widoczna'?'Sylwetka w kadrze':wynik==='ustawianie'?'Zostań chwilę w miejscu':'Pokaż całą sylwetkę';
       return szkielet(linie,v,osoby,wiek);
     },()=>{
       pokaz(o.lustro?'Lustro':'Studio');
@@ -414,6 +427,7 @@ function rozmowa() {
   x.maxLength=200;
   x.autocomplete='off';
   const tekst=opis('');
+  x.onfocus=()=>poza('slucha');
   function zapytaj(t) {
     const k=mozg.odpowiedz(t);
     x.value='';
@@ -422,6 +436,7 @@ function rozmowa() {
     if (k==='przerwij') return mowa.przerwij();
     const wynik=['pauza','wznow'].includes(k)?'dopytaj':k;
     tekst.textContent=wiedza[wynik];
+    poza(wynik.startsWith('zart')?'smiech':wynik==='nieWiem'?'mysli':'gotowy');
     mowa.powiedz(wynik);
   }
   guzik(a,'Zapytaj',()=>zapytaj(x.value),'glowny');
@@ -789,13 +804,19 @@ function naZywo() {
 }
 function diagnostyka() {
   ekran('Stan urządzenia','Diagnostyka lokalna');
+  const dane=mozliwosci(window);
+  const mozliwe=el(pulpit,'div','','sprzet');
+  el(mozliwe,'strong',dane.system+' · '+dane.zrodlo);
+  for(const [k,v] of Object.entries({gl:'WebGL',gpu:'Interfejs WebGPU',wasm:'WASM',watek:'Wątek obrazu',dotyk:'Dotyk'})) {
+    el(mozliwe,'span',v+' · '+(dane[k]?'tak':'nie'));
+  }
   const [a,b,c]=miary([['Sesja',''],['Błędy',''],['Mowa','']]);
   const p=opis('');
   function odswiez() {
     a.textContent=stan;
     b.textContent=bledy;
     c.textContent=mowa.zajety()?'Trwa':'Cisza';
-    p.textContent='Vision · '+(funkcja.kamera?'Podgląd dostępny':'Podgląd niedostępny')+' · automatyczne liczenie wyłączone';
+    p.textContent='Dostępność funkcji nie potwierdza wydajności. Vision · '+(funkcja.kamera?'Podgląd dostępny':'Podgląd niedostępny')+' · automatyczne liczenie wyłączone';
   }
   odswiez();
   cykl(odswiez,1000);
@@ -863,9 +884,17 @@ const podpowiedzi={Start:'Cześć! Wybierz, co chcesz dziś zrobić.',Studio:'Na
   Coach:'Tu pracujemy na przykładowych treningach.',Robot:'To tylko symulacja. Żadne ramię się nie poruszy.',
   Run:'Sprawdź, co się stanie po utracie sygnału.',Race:'Ty ustalasz strategię. Ja pilnuję liczb.',
   Głos:'Jak brzmię? Wybór należy do ciebie.'};
-for (const k of Object.keys(strony)) {
-  guzik($('menu'),k,()=>pokaz(k));
+const glowne=['Start','Studio','Lustro','Oddech','Run','Race','Coach','Ustawienia'];
+for(const k of glowne) guzik($('menu'),k,()=>pokaz(k));
+const wiecej=el($('menu'),'details','','wiecej');
+el(wiecej,'summary','Więcej');
+const podmenu=el(wiecej,'div');
+for(const k of Object.keys(strony)) {
+  if(!glowne.includes(k)) guzik(podmenu,k,()=>pokaz(k));
 }
+document.addEventListener('pointerdown',e=>{
+  if(!wiecej.contains(e.target)) wiecej.open=false;
+});
 $('status').textContent=funkcja.lokalnie?'● Offline':'● Wersja lokalna';
 $('dalej').onclick=()=>pokazSlajdow?.dalej();
 $('logo').onclick=recepcja;
@@ -878,7 +907,12 @@ document.onkeydown=e=>{
   poprzedni=teraz();
   if(pokazSlajdow && (e.key==='ArrowRight'||e.key==='MediaTrackNext')) return pokazSlajdow.dalej();
   if(pokazSlajdow && e.key!=='Escape' && e.key!=='MediaStop') return;
-  if (e.key==='Escape') return zatrzymaj();
+  if(e.key==='Escape' && wiecej.open) {
+    wiecej.open=false;
+    wiecej.querySelector('summary').focus();
+    return;
+  }
+  if(e.key==='Escape') return zatrzymaj();
   if (e.repeat || ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
   if (e.key===' ' && pauza && e.target.tagName!=='BUTTON') {
     e.preventDefault();
@@ -903,8 +937,10 @@ setInterval(()=>{
   if(!diag.hidden && !obs)diag.querySelector('pre').textContent=JSON.stringify({stan,tryb,bledy,zadania:zasoby.size,
     mowa:mowa.statystyki(),kamera:diagKamery},null,2);
   if(!pokazSlajdow && !tryb && teraz()-poprzedni>120000 && stan!=='Start')recepcja();
+  if(!obs && stan==='Start' && teraz()-poprzedni>2300 && ['witaj','macha','czapka','zegarek'].includes(scena.dataset.stan) && !mowa.zajety()) poza('gotowy');
   if(!obs && stan==='Start' && teraz()-poprzedni>30000 && !mowa.zajety()) {
-    poza('gazeta');
+    const odpoczynek=['gazeta','czapka','zegarek','gotowy'];
+    poza(odpoczynek[Math.floor(Math.random()*odpoczynek.length)]);
     poprzedni=teraz();
   }
 },1000);

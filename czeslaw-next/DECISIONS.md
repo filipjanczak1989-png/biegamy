@@ -23,3 +23,5 @@ Synchronizacja odbywa się przez krótkie zapytania do tego samego hosta. Brak d
 Oryginalny znak pochodzi z logo_transparent.png, z barwami ustawionymi filtrem SVG. Postać jest z dotychczasowego Studio. Licznik nie dziedziczy już przesunięcia tabliczki postaci. W symulacji idealnego 24 h skorygowano błąd numeryczny ostatniego okrążenia wyłącznie przy różnicy poniżej jednej milionowej metra. Robot rysuje kolejną klatkę tylko podczas ruchu lub zmiany widoku. W trybie wieloekranowym rzadsze odpytywanie dla trzech ról pomocniczych.
 
 MediaPipe i ONNX pozostały w laboratorium. Szybkość na sztucznym kadrze z małą liczbą wykryć nie stanowi dowodu jakości. Produkt pozostał przy MultiPose z ręcznym sterowaniem. Przygotowanie bibliotek oddzielono od startu serwera. Dostęp do CDN z workera produktu jest zablokowany.
+
+Kadr wymaga 900 ms obserwacji z lukami do 250 ms. To robocza informacja o widoczności. Zdarzenie granicy słowa synchronizuje akcent animacji, bez deklaracji dokładności fonemów. Dedykowane stanowisko Vision w tej wersji oznacza przeniesienie koordynatora i podglądu razem na osobny komputer bez transmisji obrazu.

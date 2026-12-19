@@ -20,14 +20,20 @@ export function polskie(w) {
 }
 
 // Jedyny fizyczny kanał w aplikacji. Bez wysyłania tekstu do usług zewnętrznych.
-export function kanal(w,opcje,napisz,poza) {
+export function kanal(w,opcje,napisz,poza,granica,aktywnosc) {
   let nr=0, timer, mowi=false;
   const czasy=[];
-  let anulowane;
+  let anulowane,akcent;
   function przerwij() {
     nr++;
+    akcent?.cancel();
+    akcent=null;
     w.clearTimeout(timer);
-    if (mowi) w.speechSynthesis.cancel();
+    if (mowi) {
+      w.speechSynthesis.cancel();
+      poza('gotowy');
+    }
+    aktywnosc?.(false);
     mowi=false;
     const fn=anulowane;
     anulowane=null;
@@ -57,6 +63,11 @@ export function kanal(w,opcje,napisz,poza) {
       if (czasy.length>100) czasy.shift();
       poza('mowi');
     };
+    u.onboundary=e=>{
+      if(id!==nr||!mowi||e.name!=='word') return;
+      akcent?.cancel();
+      akcent=granica?.(e,u.rate);
+    };
     anulowane=zakoncz;
     u.onend=u.onerror=()=>{
       if (id!==nr) return;
@@ -65,6 +76,7 @@ export function kanal(w,opcje,napisz,poza) {
       przerwij();
     };
     mowi=true;
+    aktywnosc?.(true);
     timer=w.setTimeout(()=>{if (id===nr) przerwij();},10000);
     try { w.speechSynthesis.speak(u); }
     catch { u.onerror(); }

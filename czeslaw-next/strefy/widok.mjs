@@ -1,4 +1,5 @@
 // Klient pobiera wyłącznie małe projekcje stanu. Brak trwałego logowania.
+import {kadr} from '../produkt/urzadzenie.mjs';
 export function ekrany(ui) {
   const {pulpit,ekran,opis,rzad,pole,wybor,guzik,poza,napis,mowa,opcje,
     sprzataj,robot,transmisja,cwiczenie,el,widoki,podglad,szkielet,funkcja}=ui;
@@ -88,20 +89,25 @@ export function ekrany(ui) {
     if([' ','MediaPlayPause'].includes(e.key)) wyslij(stan.pauza?'wznow':'pauza');
   };
   function kamera(box) {
+    const ocena=kadr();
     const panel=el(box,'div','','kadr');
     const v=el(panel,'video');
     v.muted=v.playsInline=true;
     const plotno=el(panel,'canvas');
+    const statusKadru=el(panel,'strong','Ustaw się w kadrze','status-kadru');
     const komunikat=opis('Czekam na podgląd.');
     kam=podglad(v,(osoby,wiek)=>{
-      ostatni=performance.now()-wiek;
+      ostatni=Number.isFinite(wiek)?performance.now()-wiek:0;
+      const jakosc=ocena.probka(osoby,v.videoWidth,v.videoHeight,ostatni,wiek);
+      statusKadru.textContent=jakosc==='widoczna'?'Sylwetka w kadrze':jakosc==='ustawianie'?'Zostań chwilę w miejscu':'Pokaż całą sylwetkę';
       return szkielet(plotno,v,osoby,wiek);
     },()=>{
       panel.remove();
       komunikat.textContent='Podgląd niedostępny. Zostaje tryb ręczny.';
     },(d,m)=>{
       $('diag').querySelector('pre').textContent=JSON.stringify({backend:d.backend,model:d.model,...m});
-      komunikat.textContent='Podgląd lokalny · '+d.stan+' · '+d.model+' · '+d.jakosc;},true);
+      komunikat.textContent=d.jakosc==='kilka osób'?'W kadrze może zostać jedna osoba.':
+        d.model==='gotowy'?'Podgląd lokalny · ręczne liczenie':'Czesław się rozgrzewa…';},true);
     kam.start();
     guzik(rzad(),'Ukryj szkielet',b=>{
       plotno.hidden=!plotno.hidden;
@@ -110,6 +116,8 @@ export function ekrany(ui) {
     });
     ui.cykl(()=>{
       if(ostatni && performance.now()-ostatni>250) {
+        statusKadru.textContent='Czekam na aktualny obraz';
+        ocena.reset();
         szkielet(plotno,v,[],0);
         ostatni=0;
       }

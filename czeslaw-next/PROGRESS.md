@@ -28,3 +28,5 @@ Na czystym 943f8e97 potwierdzono ponownie 5103 zaliczone, 0 porażek i 1 pomini�
 Dodano automatyczną prezentację 17 rozdziałów, Smart Mirror 1080 × 1920 i 2160 × 3840, ręczną obsługę i opcjonalną nakładkę Vision. Wspólne wejście zachowuje działanie offline. Studio wieloekranowe ma pięć ról, jeden kanał mowy, lokalny serwer i testy utraty połączenia. Obejrzano 27 zrzutów. Gotowa instrukcja instalacji na dwóch monitorach i pakowanie wersji przenośnej.
 
 Po 29326638 porównano trzy rzeczywiste modele w sześciu konfiguracjach. Dołączono manifest 23 plików. Produkt korzysta tylko z 13, sprawdzanych przed startem i udostępnianych lokalnie. Worker produktu nie ma dostępu do CDN. Próbę Motion na rysunku opisuje [laboratorium](lab/README.md).
+
+0.2 Alpha. Dodano lokalne sprawdzenie interfejsów, porządek w nawigacji, aktywny przycisk przerwania głosu, nieregularne mruganie i reakcję na granice słów. Smart Mirror pokazuje stabilność kadru i utratę punktów bez zmiany licznika. Kolejne prace w NEXT_TASKS.md.

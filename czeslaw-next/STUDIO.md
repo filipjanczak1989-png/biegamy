@@ -23,6 +23,14 @@ node .\czeslaw-next\strefy\serwer.mjs
 6. Opcjonalnie otwórz **Robot** w osobnym oknie. W **OBS** użyj źródła przeglądarkowego i funkcji interakcji do parowania. Nie transmituj ekranu parowania ani terminala. Przezroczysta nakładka nie otrzymuje wyników zawodnika. Bez zatwierdzonego wydarzenia pozostaje w trybie oczekiwania.
 7. Do nowej sesji najpierw naciśnij **Stop**. Aby zmienić urządzenie, w terminalu wpisz nazwę jego roli z zachowaniem wielkości liter. Nowy kod unieważnia stary dostęp. Przed zamknięciem serwera zatrzymaj sesję, sprawdź, czy podgląd wygasł, zamknij okna i naciśnij Ctrl+C.
 
+## Chromebook i Linux
+
+Na Chromebooku otwórz plik czeslaw-next.html z lokalnego dysku. W menu Więcej wybierz Diagnostyka. Informacja o WebGPU dotyczy obecności interfejsu. WebGL zgłasza wynik utworzenia próbnego kontekstu. Żaden z tych sygnałów nie włącza liczenia. Bez serwera dostępny jest tryb ręczny i animacje. Otwórz trzy różne ćwiczenia, sprawdź pełny ekran, pauzę i Stop, a następnie powtórz z odłączoną siecią. Nie przyjmuj, że 8 GB RAM gwarantuje wydajność.
+
+Serwer bez dodatkowych pakietów można uruchomić z Node 24 również pod Linuksem przez `node czeslaw-next/strefy/serwer.mjs`. Domyślnie działa wyłącznie na pętli zwrotnej. Licznik GPU z Windows nie działa w tym wariancie. Przy osobnym komputerze do Vision podłącz do niego kamerę USB i ekran lustra. Koordynator oraz Mirror działają wtedy na tej samej maszynie. Chromebook może służyć jako Control przez skonfigurowane HTTPS. Zdalny podgląd wideo i zdalne przesyłanie punktów pozostają wyłączone. Mechanizm sieciowy nie udostępnia innych ról przez LAN.
+
+To instrukcja prób. Dotąd sprawdzono Chromium pod Windows oraz kod z symulowanym środowiskiem ChromeOS. Nie sprawdzono rzeczywistego Chromebooka, Linuksa ani prywatnej sieci studia.
+
 ## Połączenia
 
 ```text

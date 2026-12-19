@@ -127,7 +127,7 @@ function atrapy(model=false) {
       } else {
         d.klatka.close();
         proba.wyniki++;
-        this.onmessage({data:{wynik:[{score:.95,keypoints:punkty.map(([x,y])=>({x,y,score:.95}))}]}});
+        this.onmessage({data:{wynik:[{score:.95,keypoints:punkty.map(([x,y],i)=>({x,y,score:proba.zaslon&&i===15?0:.95}))}]}});
       }
     }
   };
@@ -201,6 +201,10 @@ async function testuj() {
   }
   await rozmiar(1366,768);
   await foto('start');
+  await odczyt("document.querySelector('.wiecej summary').click()");
+  await klik('Diagnostyka');
+  await czekaj("document.querySelector('#miejsce').innerText.includes('WASM')");
+  await klik('Start');
   await klik('▶ Zobacz prezentację');
   const lista=['morning','studio','body','vision','lustro','oddech','run','replay','race','ultra','coach','brain','glos','robot','klub','live','diagnostyka'];
   for(const id of lista) {
@@ -252,7 +256,11 @@ async function testuj() {
     await klik('Szkielet');
     await czekaj("document.querySelector('#miejsce .wynik')?.textContent==='0 / 5'");
     await czekaj('window.proba.wyniki>3 && document.querySelector(".kadr canvas").width===640');
+    await czekaj("document.querySelector('.status-kadru').textContent==='Sylwetka w kadrze'");
     await foto('mirror-symulacja');
+    await odczyt('window.proba.zaslon=true');
+    await czekaj("document.querySelector('.status-kadru').textContent==='Pokaż całą sylwetkę'");
+    await odczyt('window.proba.zaslon=false');
     assert.equal(await odczyt("document.querySelector('#miejsce .wynik').textContent"),'0 / 5');
     await klik('■ Stop');
     await czekaj("window.proba.tor.readyState==='ended' && window.proba.watki===0");

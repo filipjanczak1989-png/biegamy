@@ -186,3 +186,55 @@ summary{cursor:pointer}
 .sprzet{display:flex;flex-wrap:wrap;gap:.45em}
 .sprzet span{font-size:.9em;padding:.55em .85em;border:1px solid #433a35;background:#211e20;border-radius:1em}
 #trasa:not([hidden])~#diag{display:none}
+
+/* Podstawowe tryby i rozwijane narzędzia. */
+nav{position:relative;gap:.22rem}
+.wiecej{margin-left:auto}
+.wiecej summary{padding:.49rem .75rem;color:#ffe4d5;font-weight:650;font-size:.92rem;border-radius:.65rem}
+.wiecej[open] summary{background:#452514}
+.wiecej>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:absolute;z-index:4;right:0;top:100%;padding:.6rem;gap:.2rem;width:min(22rem,100%);background:#201f26;border:1px solid #494349;border-radius:1rem;box-shadow:0 12px 40px #000b}
+.wiecej button{text-align:left;padding:.6rem}
+#trener{background:radial-gradient(ellipse at 50% 35%,#5a3020,#1b171b 55%,#111116);border-color:#42342f}
+#dymek{background:#1c1b21;border-top:1px solid #373137}
+#trener:has(#cisza[hidden]){padding-bottom:0}
+#scena.oszczedny .cz-glowa .cz-oko{animation:none}
+@keyframes zyweOczy{0%,14%,16%,38%,40%,41%,43%,77%,79%,100%{transform:scaleY(1)}15%,39%,42%,78%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:no-preference){
+ #scena:not(.oszczedny) .cz-glowa .cz-oko{animation:zyweOczy 13.2s ease-in-out infinite}
+ #scena:not(.oszczedny):is([data-stan=gotowy],[data-stan=gazeta]) .cz-oko{animation:zyweOczy 13.2s ease-in-out infinite,spojrzenie 9.1s ease-in-out infinite}
+}
+.kafelki button{padding:1.15rem;border-color:#393740}
+.kafelki button strong{font-size:clamp(1rem,1.58vw,1.7rem);font-weight:730;letter-spacing:-.03em}
+.kafelki button svg{margin-bottom:1.1rem}
+.kafelki button:not(.glowny):hover{background:#2c2525;border-color:#e8561e}
+.kafelki button:after{content:'↗';position:absolute;right:1rem;top:.7rem;font-size:1.1em;opacity:.65}
+.kafelki+.rzad{gap:.65rem;margin-top:1.4rem}
+.kafelki+.rzad button:last-child{border:0;background:transparent;color:#ffad84}
+.kafelki+.rzad button:last-child:hover{text-decoration:underline}
+.status-kadru{position:absolute;left:2%;bottom:3%;z-index:1;background:#08080ce6;color:#ffcbab;border-radius:.65em;padding:.35em .72em;font-size:.78em}
+@media(min-width:941px){
+ main{gap:3vw;padding-block:2.4vh}
+ #scena{width:min(100%,48vh)}
+ #miejsce:has(.kafelki)>small{margin-top:3.2vh}
+ #miejsce:has(.kafelki)>h1{font-size:clamp(2.4rem,4vw,4.8rem);margin-bottom:2.6vh}
+ .kafelki button{min-height:clamp(7.5rem,17.4vh,12.5rem)}
+ .kafelki{gap:1vw}
+}
+@media(min-width:941px) and (max-width:1450px){
+ nav{gap:0}
+ nav button,.wiecej summary{font-size:.85rem;padding-inline:.52rem}
+ .kafelki button{padding:.82rem}
+ .kafelki button svg{margin-bottom:.55rem}
+}
+@media(max-width:540px){
+ nav button,.wiecej summary{font-size:.84rem;padding:.38em .48em}
+ .kafelki button{padding:.78rem}
+ .kafelki button svg{margin-bottom:.75rem}
+ .kafelki+.rzad{gap:.4rem}
+ .kafelki+.rzad button{font-size:.87rem}
+}
+
+@media(orientation:portrait){
+ .lustro #cisza:not([hidden]){display:inline-block;font-size:2.55vw;line-height:1.15;margin:1vw 1.5vw}
+ .lustro #miejsce>.rzad~details,.lustro #miejsce>.rzad~p{grid-column:span 2;font-size:2.65vw}
+}
