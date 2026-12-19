@@ -10,13 +10,16 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
   if(typ==='Odznaki'){
-    el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Widok zasad bez historii przyznań.')
+    const {historia}=await api('medale')
+    const zdobyte=new Map(historia.map(w=>[w.id,w.dzien]))
+    el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
+    el(root,'p','Odznaki próbne · '+historia.length,'uwaga')
     const kategorie=[...new Set(odznaki.map(o=>o.cat))]
-    const filtr=lista(root,'Kategoria',[['','Wszystkie'],...kategorie.map(x=>[x,x])])
+    const filtr=lista(root,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
     const spis=el(root,'div','','galeria')
     function rysuj(){
       spis.replaceChildren()
-      for(const o of odznaki.filter(x=>!filtr.value||x.cat===filtr.value)){
+      for(const o of odznaki.filter(x=>filtr.value==='proba'?zdobyte.has(x.id):!filtr.value||x.cat===filtr.value)){
         const d=el(spis,'article')
         const grafika=window.bmOdznakaSrc(o.id,96)
         const obraz=el(d,'img')
@@ -27,6 +30,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
         const opis=el(d,'div')
         el(opis,'b',o.name)
         el(opis,'p',o.desc)
+        if(zdobyte.has(o.id))el(opis,'small','Próba · '+zdobyte.get(o.id))
+        else if(o.bez_reguly||o.z_bazy)el(opis,'small',o.bez_reguly?'Brak aktywnej reguły':'Tylko zatwierdzone źródło')
         const poziom=window.bmOdznakaPoziom(o.id)
         if(poziom)el(opis,'small',poziom.nazwa+' · '+poziom.poziom+'/'+poziom.z)
       }

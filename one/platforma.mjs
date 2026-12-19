@@ -220,7 +220,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
           d.rozstrzygnij('zegarek','proba',stan.decyzja)
         }
       }
-      return {raport:d.raport('2026-01-01'),para:d.porownaj().at(0),wersja:stan.nr,trwale:!!archiwum}
+      return {wpisy:d.wpisy(),raport:d.raport('2026-01-01'),para:d.porownaj().at(0),wersja:stan.nr,trwale:!!archiwum}
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()

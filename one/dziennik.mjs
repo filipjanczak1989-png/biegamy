@@ -119,7 +119,7 @@ export function dziennik(){
       konflikty.delete(k)
       return wynik
     }
-    return {port,raport,porownaj,rozstrzygnij,historia,zmien}
+    return {port,raport,porownaj,rozstrzygnij,historia,zmien,wpisy:()=>structuredClone(widoczne(''))}
   }
   return {otworz}
 }

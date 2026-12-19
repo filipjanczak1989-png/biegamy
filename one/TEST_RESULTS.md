@@ -95,3 +95,5 @@ Po połączeniu zapytań o odczyt. One i World 69/69, błędów 0, pominiętych 
 Runda III, Windows, Node 24.12.0. SHA ec86c5b7738acdc1a6ecd96aa92d57b8e68725d1 bez zmian przed i po. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs. 4990 testów, 4989 przeszło, 0 błędów, 1 pominięty (migracja poza commitem), 463,84 s. Płytki klon z GitHuba, PR 7 1b1c0a40, npm ci, 23/23 składniki. Pierwsze 67/69, oba testy spisu wymagały obiektu 08ee2340. Po pobraniu tego obiektu 69/69. Bez katalogów autora, bez zmian testów. Nowy test karty.test.mjs ujawnił starą rewizję 0 zamiast 1. Po naprawie karty i serwer 2/2.
 
 Pierwszy łączny przebieg po zmianie protokołu 69/70. Klient próby restartu wysyłał przywrócenie bez wersji i otrzymał 409. Test zachowuje kontrolę sukcesu po restarcie i dodatkowo wymaga odmowy bez rewizji oraz utrzymania stanu cofnięcia.
+
+a92c66af • 70/70 One i World. Odznaki • 72/72 po dodaniu próby, Chrome na Windows 24 ujęcia. Pierwsze przyznanie po rozpatrzeniu pary dało cztery, po cofnięciu i ponownym rozpatrzeniu zero nowych. Wymiary telefonu emulowane.

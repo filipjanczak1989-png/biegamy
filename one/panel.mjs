@@ -372,7 +372,7 @@ async function importy(){
   const {raport,para,wersja,trwale}=await api('porownaj')
   const d=el(root,'section','','importy')
   el(d,'h2','Porównanie importów')
-  el(d,'p','Osobna próba z 1 stycznia 2026. Wynik nie wpływa na plan, odznaki ani akcje.')
+  el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
   el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
   if(!raport.liczba){
     przycisk(d,'Wczytaj dwie próbki',()=>zmien('importuj',{},'Sprawdź, czy to ten sam wysiłek.'))
@@ -381,6 +381,11 @@ async function importy(){
   el(d,'strong','Suma próby · '+km(raport.metry)+' · wpisy: '+raport.liczba)
   if(!para){
     el(d,'p','Wszystkie wpisy rozpatrzone.')
+    przycisk(d,'Sprawdź odznaki próbne',async()=>{
+      const wynik=await api('medale',{wersja})
+      await sekcja('Odznaki')
+      return 'Nowe odznaki próbne · '+wynik.nowe.length
+    })
     przycisk(d,'Cofnij decyzję',()=>zmien('rozstrzygnij',{wersja,decyzja:'cofnij'},'Porównaj wpisy ponownie.'))
     return
   }

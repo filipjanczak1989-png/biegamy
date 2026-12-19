@@ -17,7 +17,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
     if(req.headers.host!==host) return res.writeHead(403).end()
     if(req.method==='GET'&&req.url==='/katalog.js'){
       res.setHeader('Content-Type','text/javascript;charset=utf-8')
-      res.end(readFileSync(new URL('../js/odznaki-katalog.js',import.meta.url),'utf8')+'\nexport {BADGES as odznaki}\n')
+      try{
+        const {katalog}=await import('./odznaki.mjs')
+        res.end(katalog+'\nexport {BADGES as odznaki}\n')
+      }catch{res.writeHead(503).end()}
       return
     }
     if(req.method==='GET'&&/^\/assets\/(?:ui\/odznaki|odznaki(?:\/male)?)\/[a-zA-Z0-9_-]+\.webp$/.test(req.url)){
@@ -62,6 +65,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
       else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
       else if(typ==='kontekst') wynik=p.kontekst(sesja)
+      else if(typ==='medale')wynik=await uslugi.medale(p,sesja,q)
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)
         wynik=p.polacz(para.kod)

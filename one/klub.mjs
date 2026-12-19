@@ -35,6 +35,33 @@ export function klub(plik=':memory:'){
       ORDER BY nr DESC LIMIT 30`)
     const jedzenie=db.prepare("SELECT nr,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='posilek' AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
+    // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
+    const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
+    async function medale(p,s,q){
+      const k=p.kontekst(s)
+      wymagaj(k.rola==='zawodnik',403)
+      wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype)
+      const stan=p.wykonaj(s,'porownaj')
+      const odczyt=()=>historia.all(k.org,k.konto).map(w=>({id:w.klucz.slice(6),dzien:w.data}))
+      if(!Object.keys(q).length)return {historia:odczyt(),nowe:[]}
+      wymagaj(Object.keys(q).length===1&&Number.isSafeInteger(q.wersja))
+      wymagaj(stan.wersja===q.wersja&&!stan.para&&stan.raport.liczba>0,409)
+      const {ocena}=await import('./odznaki.mjs')
+      // Obie stałe próbki w tej próbie to biegi. Bez ekstrapolacji na inne importy.
+      const logi=stan.wpisy.map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
+      const kandydaci=await ocena(logi,Date.parse('2026-01-01T12:00Z'))
+      wymagaj(p.wykonaj(s,'porownaj').wersja===q.wersja,409)
+      const nowe=[]
+      db.exec('BEGIN IMMEDIATE')
+      try{
+        for(const id of kandydaci){
+          const r=wpis.run(k.org,k.konto,'medalProby','2026-01-01',k.rola,'medal-'+id,q.wersja)
+          if(r.changes)nowe.push(id)
+        }
+        db.exec('COMMIT')
+      }catch(e){db.exec('ROLLBACK');throw e}
+      return {nowe,historia:odczyt()}
+    }
     function wykonaj(p,s,typ,q){
       const k=p.kontekst(s)
       const trener=k.rola==='trener'
@@ -138,6 +165,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wykonaj,zamknij:()=>db.close()}
+    return {wykonaj,medale,zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

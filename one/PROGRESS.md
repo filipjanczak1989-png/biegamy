@@ -33,3 +33,5 @@ Maraton II • PR 9, 6f1df246 i kolejna kontrola. MACIERZ.md opisuje 179 pozycji
 Po bb241746. Rozmowa wymaga obu aktywnych ról i bieżącej zgody. Zachowano pierwotne pary testowe, inne mają odrębne wątki. Licznik dotyczy ostatnich 30 wpisów. Brak push i rzeczywistych kont. Zdjęcie ekranu w widoki/skrzynka.jpg.
 
 Runda III. Każda sesja zawodnika oraz przypisanego trenera dostaje nową rewizję po zmianie zgody. HTTP sprawdza aktualność próśb o przywrócenie i wejść do skrzynki. Odmowa nadal działa ze starego widoku. Próby kart na HTTP, restart SQLite, zmiana organizacji i historia. Widoczny widok odświeża się po kontroli co 2 s, a nie natychmiast.
+
+Odznaki • zachowany katalog 144, oryginalne _checkBadgeRules i okno z zawodnik.html. Brak danych spoza logów nie tworzy nagród. Powtórzenie przyznania ogranicza klucz SQLite. Próbne wpisy nigdy nie zasilają rzeczywistych osiągnięć ani wydarzeń.
