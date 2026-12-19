@@ -12,7 +12,28 @@ export function seriaSQLite(plik,punkt=()=>{}){
       PRAGMA application_id=0x424d5331;
       PRAGMA user_version=1;
       COMMIT;`)
-    }else if(id!==0x424d5331||wersja!==1)throw Error('Nieznana baza sesji.')
+    }else if(id!==0x424d5331||![1,2].includes(wersja))throw Error('Nieznana baza sesji.')
+    // Wersja druga dodaje wyłącznie migawkę czterech syntetycznych planów.
+    // Przy otwarciu poprzedniej próby nie znamy jej zgód. Wymagamy ich ponowienia.
+    if(wersja!==2){
+      db.exec(`BEGIN IMMEDIATE;
+      CREATE TABLE migawka(id INTEGER PRIMARY KEY CHECK(id=1),nr INTEGER NOT NULL,dane TEXT NOT NULL) STRICT;
+      INSERT INTO migawka VALUES(1,0,'${wersja===1?'[]':'null'}');
+      PRAGMA user_version=2;
+      COMMIT;`)
+    }
+    const czytaj=db.prepare('SELECT nr,dane FROM migawka WHERE id=1')
+    const zapisz=db.prepare('UPDATE migawka SET nr=nr+1,dane=? WHERE id=1 AND nr=?')
+    const start=czytaj.get()
+    let rewizja=start.nr
+    const blad=()=>Object.assign(Error('Wymagany restart próby.'),{kod:503})
+    function aktualna(){
+      if(czytaj.get()?.nr!==rewizja)throw blad()
+    }
+    function utrwal(dane){
+      if(zapisz.run(JSON.stringify(dane),rewizja).changes!==1)throw blad()
+      rewizja++
+    }
     const stan=db.prepare('SELECT count(*) n,coalesce(max(nr),0) ostatni FROM kroki WHERE k=?')
     const zapis=db.prepare('INSERT INTO kroki VALUES (?,?)')
     function odczytaj(k){
@@ -35,7 +56,7 @@ export function seriaSQLite(plik,punkt=()=>{}){
       }
       punkt('zatwierdzono')
     }
-    return {odczytaj,dopisz,zamknij:()=>db.close()}
+    return {odczytaj,dopisz,get migawka(){aktualna();return JSON.parse(czytaj.get().dane)},aktualna,utrwal,zamknij:()=>db.close()}
   }catch(e){
     db.close()
     throw e

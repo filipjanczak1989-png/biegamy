@@ -20,9 +20,13 @@ export function postep(baza){
     sprawdz(Number.isInteger(dzien)&&dzien>=0&&dzien<7,400)
     sprawdz(a.plan[dzien]==='Mobilność')
   }
+  function klucz(zakres,a,tydzien,i){
+    const numer=a.zlecenia?.[i]
+    return zakres+'/'+tydzien+'/'+i+(numer?'/'+numer:'')
+  }
   function stan(zakres,a,ms){
     const kiedy=dzienTreningu(ms)
-    const serie=a.plan.map((_,i)=>odczyt(zakres+'/'+kiedy.tydzien+'/'+i))
+    const serie=a.plan.map((_,i)=>odczyt(klucz(zakres,a,kiedy.tydzien,i)))
     return {...kiedy,serie,trwale:!!baza}
   }
   function potwierdz(zakres,a,ms,q){
@@ -31,7 +35,7 @@ export function postep(baza){
     sprawdz(Object.keys(q).length===4&&Number.isInteger(wersja)&&wersja>=0&&wersja<16,400)
     sprawdz(tydzien===teraz.tydzien&&plan===a.wersja)
     sprawdzPlan(a,dzien)
-    const k=zakres+'/'+tydzien+'/'+dzien
+    const k=klucz(zakres,a,tydzien,dzien)
     // Numer jest też kluczem ponowienia. Żądanie opisuje konkretną pozycję serii.
     const nr=odczyt(k)
     if(nr===wersja+1)return nr

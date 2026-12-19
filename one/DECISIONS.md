@@ -11,3 +11,5 @@ Przyjmujemy czas źródłowy zamiast strefy urządzenia oglądającego raport. P
 ## DATA-004
 
 Próba korekty zachowuje oryginalną próbkę, bo importer potrzebuje jej do rozpoznania ponowienia. Źródło i czas są stałe. Raport korzysta z ostatniej rewizji, porównanie udostępnia oryginał i bieżący stan. Także wycofany trening zatrzymuje nakładający się drugi import do sprawdzenia. Przywrócenie aktywuje ostatnią wersję. Jest to mechanizm odwołania wyniku w próbce, nie procedura usuwania danych osobowych. Funkcje dostępne tylko w izolowanym module dla hosta, bez nowej trasy HTTP. Nie korzystać z nich z pominięciem autoryzacji serwera.
+
+Odtworzenie samego licznika powodowało powrót domyślnej zgody przy starcie z trwałym zapisem. Rozszerzenie schematu wyłącznie próbnego pliku serii chroni stan odmowy. Plan i zgoda przechodzą kontrolę wersji zapisu przed zastosowaniem w pamięci. Serwer po wykryciu innej rewizji blokuje dostęp do czasu ponownego uruchomienia. Obsługiwany jest jeden lokalny serwer. Nie używać do danych osobowych ani jako substytutu rejestru prawnego.

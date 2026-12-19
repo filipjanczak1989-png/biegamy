@@ -11,3 +11,5 @@ Po 306ec7bd zrealizowano pamięciową część DATA-004. Moduł i ograniczenia o
 Etap po 197741fb. Instrukcja i stan źródeł w INTEGRATION_MAP.md. Wspólne wejście do kalendarza, prowadzenia Body i gry. Zapis SQLite obejmuje też ręczny postęp serii. Bez aktualizacji main i produkcji.
 
 ddbb92c9 połączył ścieżki z profilem. Kolejna iteracja obejmuje stronicowanie i zmianę dni. Rejestr ma 179 pozycji, w tym 6 wąskich prób integracji. Przed kolejnymi zmianami sprawdź stan testów w TEST_RESULTS.md.
+
+Po 6841d629 lokalny format serii v2 zachowuje testową zgodę oraz zatwierdzony plan. Testy rozdzielają restart HTTP i odtwarzanie w przeglądarce. Nie wykonywano operacji na produkcji.

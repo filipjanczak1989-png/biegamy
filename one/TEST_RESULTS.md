@@ -65,3 +65,5 @@ Osoby | Całość B | Strona B | Całość ms | Strona ms
 Chromium na Windows, 15 ujęć. Test strony drugiej, przełączenia roli i powrotu do zawodnika 18, wyszukania 500, odrzucenia zamiany dni. Osobno dwie serie Body, wznowienie po krokach 1 i 8, podsumowanie i raport 16/16. Testuje kliknięcia i stany techniczne, bez oceny ruchu. Widoki zespol-telefon-przed i zespol-telefon w katalogu widoki. Na urządzeniach fizycznych nie sprawdzano.
 
 Po dodaniu pulpitu i kontroli statusów 41/41 w one/*.test.mjs, 29/29 w one/mutacje.mjs. Powtórzenie regresji wszystkich ścieżek aplikacji po integracji pozostaje osobną próbą.
+
+Po 6841d629 dodano restart serwera przez HTTP, ponowienie autoryzacji próbnej, odmowę po restarcie, sprawdzenie poprzedniego formatu, utratę zapisu i ponowne zlecenie treningu. 45/45 One, 29/29 mutacji. Test wersji 1 bazuje na tymczasowym minimalnym schemacie syntetycznym.

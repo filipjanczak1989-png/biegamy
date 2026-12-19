@@ -14,3 +14,5 @@ Po próbie DATA-004 zacznij od testu J. Rozdziel awarię importu od przerwanej s
 Po integracji. Zbadaj 5, 25, 100 i 500 przypisań trenera. Zachowaj wybór między rolami i ogranicz wielkość odpowiedzi. Dalej trwały identyfikator zlecenia treningowego, odbiór pełnej serii po restarcie, zgodność starszych API i środowisko syntetyczne całej aplikacji.
 
 Po pulpicie. Sprawdzić test HTTP po pełnym restarcie w środku obu serii, trwałość planu i zmianę przydziału. Dodatkowe grupy, komentarze i kopiowanie między stronami wymagają osobnych kontraktów. Pełna aplikacja nadal wymaga izolowanej warstwy usług. Przejrzeć wiersze JOIN i kontynuować bez publikacji.
+
+Uzupełnienie po 6841d629. Test restartu HTTP i nadawanie numerów przydziałów wykonane. Następne ryzyka to nierozstrzygnięte szkice, odwołane członkostwo po restarcie demo, trwałość historii decyzji i wielodniowego planu, izolowane usługi dla pozostałych modułów.

@@ -28,6 +28,41 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
+  const profile=[]
+  for(const o of organizacje){
+    for(const a of o.osoby){
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      if(zakres)profile.push({zakres,a})
+    }
+  }
+  if(bazaSerii){
+    const zapis=bazaSerii.migawka
+    if(zapis!==null){
+      wymagaj(Array.isArray(zapis)&&(zapis.length===0||zapis.length===profile.length),503)
+      for(const {a,zakres} of profile){
+        if(!zapis.length){
+          a.zgoda=false
+          continue
+        }
+        const w=zapis.find(x=>x.zakres===zakres)
+        wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
+        wymagaj(Array.isArray(w.plan)&&w.plan.length===7&&w.plan.every(x=>biblioteka.includes(x)),503)
+        wymagaj(Array.isArray(w.zlecenia)&&w.zlecenia.length===7&&w.zlecenia.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=w.wersja),503)
+        a.zgoda=w.zgoda
+        a.plan=w.plan.slice()
+        a.zlecenia=w.zlecenia.slice()
+        a.wersja=w.wersja
+      }
+    }
+  }
+  // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
+  function utrwal(zmiany){
+    if(!bazaSerii)return
+    bazaSerii.utrwal(profile.map(({zakres,a})=>{
+      const w={...a,...zmiany.get(a)}
+      return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,zlecenia:w.zlecenia??Array(7).fill(0)}
+    }))
+  }
   function indeks(lista){
     const mapa=new Map(lista.map(x=>[x.id,x]))
     wymagaj(mapa.size===lista.length,400)
@@ -55,6 +90,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     }
   }
   function dostep(s){
+    bazaSerii?.aktualna()
     wymagaj(s && s.do>zegar(),401)
     const konto=znajdz(poKoncie,s.konto)
     const przydzial=konto.role.find(r=>r.org===s.org && r.rola===s.rola)
@@ -131,6 +167,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       const a=wlasny()
       if(a.zgoda===q.tak) return true
       odswiezTrenera(o.id,a.trener)
+      utrwal(new Map([[a,{zgoda:q.tak,wersja:a.wersja+1}]]))
       a.zgoda=q.tak
       a.szkic=null
       a.wersja++
@@ -209,7 +246,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     }
     if(typ==='plan') return structuredClone({osoby:przypisani(),biblioteka,dni})
     if(['szkic','zatwierdz','odrzuc'].includes(typ)){
-      const cel=znajdz(przypisani(),q.cel)
+      const oryginal=znajdz(przypisani(),q.cel)
+      const cel=structuredClone(oryginal)
       wymagaj(q.wersja===cel.wersja,409)
       if(typ==='szkic'){
         const z=znajdz(przypisani(),q.z)
@@ -217,13 +255,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         const nowy=cel.plan.slice()
         if(q.przenies!==undefined){
           const {dzien,przenies}=q
-          wymagaj(z===cel&&[dzien,przenies].every(n=>Number.isInteger(n)&&n>=0&&n<7)&&
+          wymagaj(z===oryginal&&[dzien,przenies].every(n=>Number.isInteger(n)&&n>=0&&n<7)&&
             dzien!==przenies&&q.caly===undefined&&q.trening===undefined,400)
           wymagaj(nowy[dzien]!==nowy[przenies],409)
           nowy[dzien]=cel.plan[przenies]
           nowy[przenies]=cel.plan[dzien]
         }else if(q.caly===true){
-          wymagaj(z!==cel,400)
+          wymagaj(z!==oryginal,400)
           nowy.splice(0,7,...z.plan)
         }else{
           wymagaj(Number.isInteger(q.dzien)&&q.dzien>=0&&q.dzien<7&&biblioteka.includes(q.trening),400)
@@ -236,7 +274,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         const przed=cel.plan.slice()
         if(typ==='zatwierdz'){
           const z=znajdz(przypisani(),cel.szkic.z)
-          wymagaj(z===cel || z.wersja===cel.szkic.wersjaZ,409)
+          wymagaj(z===oryginal || z.wersja===cel.szkic.wersjaZ,409)
+          cel.zlecenia=przed.map((typ,i)=>typ===cel.szkic.plan[i]?(cel.zlecenia?.[i]??0):cel.wersja+1)
           cel.plan=cel.szkic.plan.slice()
         }
         cel.historia.push({typ,wersja:cel.wersja,autor:s.konto,kiedy:zegar(),
@@ -244,6 +283,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         cel.szkic=null
       }
       cel.wersja++
+      utrwal(new Map([[oryginal,cel]]))
+      Object.assign(oryginal,cel)
       audyt()
       return true
     }
@@ -259,6 +300,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       wymagaj(q.konto!==s.konto)
       const k=znajdz(poKoncie,q.konto)
       wymagaj(k.role.some(r=>r.org===o.id))
+      utrwal(new Map(o.osoby.filter(a=>a.id===k.id||a.trener===k.id)
+        .map(a=>[a,{zgoda:false,wersja:a.wersja+1}])))
       for(const a of o.osoby){
         if(a.id===k.id||a.trener===k.id){
           odswiezTrenera(o.id,a.trener)

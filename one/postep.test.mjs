@@ -55,3 +55,96 @@ test('obcy tydzień, zmiana planu, pominięcie i błędne pole pozostają bez sk
   }
   assert.equal(p.wykonaj(a,'seria').serie[1],0)
 })
+
+import {serwer} from './serwer.mjs'
+import {once} from 'node:events'
+import {DatabaseSync} from 'node:sqlite'
+
+test('pełny restart HTTP zachowuje plan, postęp i odmowę dostępu',async t=>{
+  const plik=baza(t)
+  async function uruchom(akcja){
+    const db=seriaSQLite(plik)
+    const http=serwer(null,db).listen(0,'127.0.0.1')
+    await once(http,'listening')
+    const origin='http://127.0.0.1:'+http.address().port
+    async function api(typ,q,sesja,kod=200){
+      const res=await fetch(origin+'/v1',{method:'POST',
+        headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja})})
+      assert.equal(res.status,kod,typ)
+      return res.json()
+    }
+    try{
+      const a=await api('demo',{konto:'b2'})
+      const c=await api('demo',{konto:'demo'})
+      await akcja(api,a,c)
+    }finally{
+      await new Promise(resolve=>http.close(resolve))
+      db.zamknij()
+    }
+  }
+  let stara
+  await uruchom(async(api,a,c)=>{
+    stara=a
+    await api('szkic',{cel:'b2',z:'b2',wersja:1,wersjaZ:1,dzien:0,trening:'Mobilność'},c)
+    await api('zatwierdz',{cel:'b2',wersja:2},c)
+    const {tydzien,wersja}=await api('seria',{},a)
+    await api('krok',{tydzien,plan:wersja,dzien:0,wersja:0},a)
+    await api('zgoda',{tak:false},a)
+  })
+  await uruchom(async(api,a,c)=>{
+    await api('seria',{},stara,401)
+    await api('raportSerii',{cel:'b2'},c,403)
+    assert.equal((await api('pulpit',{tekst:'02'},c)).liczba,0)
+    const w=await api('wlasne',{},a)
+    assert.equal(w.zgoda,false)
+    assert.equal(w.plan[0],'Mobilność')
+    const stan=await api('seria',{},a)
+    assert.equal(stan.serie[0],1)
+    await api('krok',{tydzien:stan.tydzien,dzien:0,wersja:1,plan:stan.wersja},a)
+    await api('zgoda',{tak:true},a)
+    assert.equal((await api('raportSerii',{cel:'b2'},c)).serie[0],2)
+  })
+})
+test('zmiana przydziału nie przenosi poprzednich powtórzeń',()=>{
+  const p=platforma(dane,zegar)
+  const a=p.otworz('b2','bm','zawodnik')
+  const c=p.otworz('demo','bm','trener')
+  p.wykonaj(a,'krok',q)
+  for(const trening of ['Rytmy','Mobilność']){
+    const wersja=p.wykonaj(a,'seria').wersja
+    p.wykonaj(c,'szkic',{cel:'b2',z:'b2',wersja,wersjaZ:wersja,dzien:1,trening})
+    p.wykonaj(c,'zatwierdz',{cel:'b2',wersja:wersja+1})
+  }
+  assert.equal(p.wykonaj(a,'seria').serie[1],0)
+  assert.throws(()=>p.wykonaj(a,'krok',q),{kod:409})
+})
+test('nieaktualne połączenie nie czyta po cofnięciu, awaria zapisu nie udaje sukcesu',t=>{
+  const plik=baza(t)
+  const db=seriaSQLite(plik)
+  const drugie=seriaSQLite(plik)
+  try{
+    const p=platforma(dane,zegar,null,db)
+    const b=platforma(dane,zegar,null,drugie)
+    const c=b.otworz('demo','bm','trener')
+    const a=p.otworz('b2','bm','zawodnik')
+    p.wykonaj(a,'zgoda',{tak:false})
+    assert.throws(()=>b.wykonaj(c,'plan'),{kod:503})
+    db.utrwal=()=>{throw Error('Brak miejsca')}
+    assert.throws(()=>p.wykonaj(a,'zgoda',{tak:true}))
+    assert.equal(p.wykonaj(a,'wlasne').zgoda,false)
+  }finally{db.zamknij();drugie.zamknij()}
+})
+test('zapis wersji 1 bez zgód wymaga decyzji po odtworzeniu',t=>{
+  const plik=baza(t)
+  const baza1=new DatabaseSync(plik)
+  baza1.exec("CREATE TABLE kroki(k TEXT,nr INTEGER); INSERT INTO kroki VALUES('2/2025-12-29/1',1); PRAGMA application_id=0x424d5331; PRAGMA user_version=1")
+  baza1.close()
+  const db=seriaSQLite(plik)
+  try{
+    const p=platforma(dane,zegar,null,db)
+    const c=p.otworz('demo','bm','trener')
+    const a=p.otworz('b2','bm','zawodnik')
+    assert.throws(()=>p.wykonaj(c,'raportSerii',{cel:'b2'}),{kod:403})
+    assert.equal(p.wykonaj(a,'seria').serie[1],1)
+  }finally{db.zamknij()}
+})

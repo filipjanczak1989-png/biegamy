@@ -123,7 +123,7 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=({'503':'Archiwum próby jest niedostępne. Sprawdź jego wersję i spójność.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     przycisk(root,'Wybierz konto',wejscie)
@@ -138,7 +138,7 @@ async function wejscie(){
   const konta=await api('konta')
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
-  el(root,'p','Wszystkie konta są fikcyjne. Opcjonalny zapis obejmuje decyzje o imporcie i postęp serii.')
+  el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
   const grid=el(root,'div','','konta')
   for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
     sesja=await api('demo',{konto})
