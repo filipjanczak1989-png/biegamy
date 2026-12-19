@@ -1,0 +1,49 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #07070a;
+  color: #faf6f0;
+  font: 500 1.15rem/1.35 system-ui, sans-serif;
+}
+main { width: min(94%, 1760px); margin: 2rem auto 5rem }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.2rem; margin-bottom: 2rem }
+h1, h2, p { margin: 0 }
+h1, h2 { font-size: clamp(2.2rem, 4vw, 4.5rem); line-height: 1.1; letter-spacing: -.045em }
+p { color: #c2c2d0; margin-top: .6rem }
+.marka { color: #ff8248; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .9rem; margin: 0 0 .7rem }
+.marka span { color: #77778b; margin: 0 .5em }
+button {
+  background: #15151e;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  border: 1px solid #343443;
+  border-radius: 1rem;
+  padding: .8rem 1.25rem;
+  cursor: pointer;
+}
+button:focus-visible { outline: 4px solid #ffb088; outline-offset: 3px }
+button:hover { border-color: #e8561e }
+button:disabled { cursor: default; color: #c2c2d0 }
+#galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr)); gap: 1rem }
+#galeria button { padding: .6rem .8rem 1.25rem; background: radial-gradient(ellipse at 50% 35%, #20202e, #101016 75%) }
+#galeria span, svg { display: block; width: 100% }
+strong { font-size: clamp(1.25rem, 1.65vw, 2rem) }
+dialog {
+  width: min(96vw, 1450px);
+  padding: 2.5vmin;
+  background: #111119;
+  color: inherit;
+  border: 1px solid #44445c;
+  border-radius: 1.5rem;
+  text-align: center;
+}
+dialog::backdrop { background: #07070af5 }
+form { float: right }
+dialog h2 { text-align: left }
+#kadr { clear: both }
+#kadr svg { height: min(61vh, 68vw) }
+dialog p { color: #ffad82; font-size: clamp(1.5rem, 2.5vw, 3.2rem); font-weight: 700 }
+@media (max-width: 720px) {
+  form { float: none; text-align: right; margin-bottom: 1rem }
+}
