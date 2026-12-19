@@ -310,7 +310,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
     const sprzet=o.sprzet.filter(lokalne)
     const zajecia=o.zajecia.filter(lokalne)
     const klient=o.klienci.filter(lokalne)
-    if(typ==='studio') return structuredClone({zajecia,klienci:klient,sprzet,
+    const obsluga=zdolnosci[s.rola].includes('rezerwuj')
+    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia:[],klienci:obsluga?klient:[],sprzet,
+      obsluga,
       miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
       personalizacja:p.moduly.includes('marka'),marka:o.marka,wersja:o.wersja,
       trwale:!!bazaSerii,

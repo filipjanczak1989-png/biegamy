@@ -303,23 +303,26 @@ async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
   const m=el(root,'div','','miary')
-  miara(m,'Karnety',s.klienci.length)
-  miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
+  if(s.obsluga)miara(m,'Karnety',s.klienci.length)
+  if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
   miara(m,'Stanowiska w symulacji',s.sprzet.length)
   miara(m,'Pakiet',s.pakiet)
-  const kto=lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia]))
-  if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
-  kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
-  el(root,'h2','Grafik zajęć')
-  for(const z of s.zajecia){
-    const d=el(root,'div','','linia')
-    el(d,'b',z.godzina+'   '+z.nazwa)
-    el(d,'span',z.lista.length+' / '+z.limit+' miejsc')
-    if(z.obecni.includes(kto.value))el(d,'strong','Obecność zapisana')
-    else if(z.lista.includes(kto.value))przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',{zajecia:z.id,klient:kto.value},'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
-    else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',{zajecia:z.id,klient:kto.value},'Rezerwacja zapisana.'))
-    else el(d,'span','Brak miejsc')
-  }
+  if(s.obsluga&&s.klienci.length){
+    const kto=lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia]))
+    if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
+    kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
+    el(root,'h2','Grafik zajęć')
+    for(const z of s.zajecia){
+      const d=el(root,'div','','linia')
+      el(d,'b',z.godzina+'   '+z.nazwa)
+      el(d,'span',z.lista.length+' / '+z.limit+' miejsc')
+      if(z.obecni.includes(kto.value))el(d,'strong','Obecność zapisana')
+      else if(z.lista.includes(kto.value))przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',{zajecia:z.id,klient:kto.value},'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
+      else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',{zajecia:z.id,klient:kto.value},'Rezerwacja zapisana.'))
+      else el(d,'span','Brak miejsc')
+    }
+  }else if(s.obsluga)el(root,'p','Brak klientów w tej lokalizacji.')
+  else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
   el(root,'h2','Stanowiska')
   for(const u of s.sprzet){
     const d=el(root,'div','','linia')

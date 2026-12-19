@@ -37,3 +37,5 @@ Runda III. Każda sesja zawodnika oraz przypisanego trenera dostaje nową rewizj
 Odznaki • zachowany katalog 144, oryginalne _checkBadgeRules i okno z zawodnik.html. Brak danych spoza logów nie tworzy nagród. Powtórzenie przyznania ogranicza klucz SQLite. Próbne wpisy nigdy nie zasilają rzeczywistych osiągnięć ani wydarzeń.
 
 Runda III • wspólny host debug w one/android. Instrukcja na końcu ANDROID_BUILD.md. Płatności, instalacja, podpis produkcyjny i wykonanie na telefonie poza próbą.
+
+Administrator organizacji dostaje tylko konfigurację i stanowiska. Serwer wyklucza listy klientów oraz zajęcia, a widok nie proponuje niedozwolonych operacji.
