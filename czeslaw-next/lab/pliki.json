@@ -1,0 +1,117 @@
+[
+  {
+    "plik": "vision_bundle.mjs",
+    "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+    "sha256": "e77f281f9619150d937023c355bae170e9120e3b9e43f1e23a2a7bee07197669"
+  },
+  {
+    "plik": "vision_wasm_internal.js",
+    "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_internal.js",
+    "sha256": "9440cf0cc0cea21800e31581ec32aeedcc5fbf9df4509796bbc7d3f99e52ab9c"
+  },
+  {
+    "plik": "vision_wasm_internal.wasm",
+    "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_internal.wasm",
+    "sha256": "f82a8e6c05e08a44cc9f9e7ec5f845935bcbb1b1500ebe8c2f4812fb4e2917dc"
+  },
+  {
+    "plik": "vision_wasm_nosimd_internal.js",
+    "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_nosimd_internal.js",
+    "sha256": "abe9b6fbeaf86fcb53a5edce3926c82ccb0619e18fed4d9d9ce561ee7f55e054"
+  },
+  {
+    "plik": "vision_wasm_nosimd_internal.wasm",
+    "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_nosimd_internal.wasm",
+    "sha256": "38b61feab2fd7934e05cbe9f68baa308978a5e3b7f85c1913bb8ae89b8ef8b97"
+  },
+  {
+    "plik": "ort.all.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.all.min.js",
+    "sha256": "4542378938c8925e82018831fcc075c719f3263bb462f51f90cd1d68df82cbfd"
+  },
+  {
+    "plik": "ort-wasm-simd-threaded.jsep.mjs",
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+    "sha256": "2fb14505d39926e4c544de8c57fe59a2f2bc74caba6f71890be9afecc5046758"
+  },
+  {
+    "plik": "ort-wasm-simd-threaded.jsep.wasm",
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.jsep.wasm",
+    "sha256": "185b0861a6cd6cbdfb057289338090436483cc59e10a7bc83bd167b15531a51b"
+  },
+  {
+    "plik": "tf-core.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js",
+    "sha256": "0924438788ff7da57b14d0f7c45a05d81611a5a4b52653da6d065e86d348757c"
+  },
+  {
+    "plik": "tf-converter.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.22.0/dist/tf-converter.min.js",
+    "sha256": "0cf35a2982b637997e8cae097c991c0123b7d5393b3d45730aa732b907c6cd1b"
+  },
+  {
+    "plik": "tf-backend-cpu.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-cpu@4.22.0/dist/tf-backend-cpu.min.js",
+    "sha256": "4f232e90455e04cc5f69a691295d07a881a4ad93d7f229598459b9b533259d83"
+  },
+  {
+    "plik": "tf-backend-wasm.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/tf-backend-wasm.min.js",
+    "sha256": "691bbec0ef8b5a7f17f212e9c5d85832030f90d030b46e99acb4dea1fb16f009"
+  },
+  {
+    "plik": "tf-backend-webgl.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0/dist/tf-backend-webgl.min.js",
+    "sha256": "b41fcbb4aee7721af0cc77ecfede60b44ad4ed6d5782a8392b84f774f4359a45"
+  },
+  {
+    "plik": "tfjs-backend-wasm.wasm",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/tfjs-backend-wasm.wasm",
+    "sha256": "70a5d516060464e5269f01c74bac1772d6b8ab6cb612acf16b5cdaf61f78d892"
+  },
+  {
+    "plik": "tfjs-backend-wasm-simd.wasm",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/tfjs-backend-wasm-simd.wasm",
+    "sha256": "77ebb28a6d34f371dbbf2086b7f2de8994acd8ea5a3cf1fa24d2c26c840cac7b"
+  },
+  {
+    "plik": "tfjs-backend-wasm-threaded-simd.wasm",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/tfjs-backend-wasm-threaded-simd.wasm",
+    "sha256": "c052228d4bef185c27bbe59a9e029570c78bbb9f08b3cb46b597851650373de2"
+  },
+  {
+    "plik": "pose-detection.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js",
+    "sha256": "eedb38254421de21571e88db202382104b98f36de221a94f956d7bd01f43abcd"
+  },
+  {
+    "plik": "model.json",
+    "url": "https://tfhub.dev/google/tfjs-model/movenet/multipose/lightning/1/model.json?tfjs-format=file",
+    "sha256": "7d1875fc5508a0e094de7f4c6a9ab8037680fde8f1c8780da9b09d966983ae7a"
+  },
+  {
+    "plik": "group1-shard1of3.bin",
+    "url": "https://tfhub.dev/google/tfjs-model/movenet/multipose/lightning/1/group1-shard1of3.bin?tfjs-format=file",
+    "sha256": "67b47c89fdec3307e0523e7e9854ea762e7e8f332c71e7a255d94eff96b37f7c"
+  },
+  {
+    "plik": "group1-shard2of3.bin",
+    "url": "https://tfhub.dev/google/tfjs-model/movenet/multipose/lightning/1/group1-shard2of3.bin?tfjs-format=file",
+    "sha256": "44e8bcd60443be39f69c53242324bdf1ef7e19a934816097e00f05792c71baa5"
+  },
+  {
+    "plik": "group1-shard3of3.bin",
+    "url": "https://tfhub.dev/google/tfjs-model/movenet/multipose/lightning/1/group1-shard3of3.bin?tfjs-format=file",
+    "sha256": "bebbeadc125f787f07948865c88d1a998d9f3fc1f67e1ecaa7e76f8e5fdf8bf0"
+  },
+  {
+    "plik": "lite.task",
+    "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+    "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+  },
+  {
+    "plik": "poza.onnx",
+    "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/pose_estimation_mediapipe/pose_estimation_mediapipe_2023mar.onnx",
+    "sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f"
+  }
+]

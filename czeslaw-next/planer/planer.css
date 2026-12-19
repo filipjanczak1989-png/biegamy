@@ -1,0 +1,28 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #07070a; color: #faf4ed; font: 17px/1.45 system-ui,sans-serif }
+main { width: min(94%, 1450px); margin: 2rem auto 5rem }
+small { color: #ff915c; letter-spacing: .16em; text-transform: uppercase; font-weight: bold }
+h1 { margin: 0; font-size: clamp(2.4rem,4vw,4rem); letter-spacing: -.05em }
+p { color: #c9c9d5; margin: .55rem 0 1.15rem }
+form, #liczby, #rysunki { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(145px,100%),1fr)) }
+form, svg, #liczby div { padding: .8rem; background: #171721; border-radius: .9rem }
+label { font-size: .86rem; font-weight: 600 }
+input, select { margin-top: .3rem; padding: .45rem; color: inherit; background: #0c0c14; border: 1px solid #494952; border-radius: .4rem; font: inherit; width: 100% }
+input:focus, select:focus { outline: 2px solid #ff8248 }
+#blad, strong { color: #ff996a }
+strong { display: block; font-size: 1.65rem }
+#rysunki { margin-top: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(415px,100%),1fr)) }
+svg { width: 100%; padding: 0 }
+#widok { width: min(100%,400px) }
+.tabela { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap }
+th, td { padding: .5rem; border-bottom: 1px solid #343443 }
+td input { width: 5.2rem; margin: 0 }
+input::placeholder { color: #b6b6c3 }
+tr.wybrany { background: #382519 }
+a { color: #ffad82 }
+@media (min-width: 1330px) and (max-width: 1530px) {
+  form { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .45rem }
+  label { font-size: .79rem }
+  main { margin-top: 1rem }
+}

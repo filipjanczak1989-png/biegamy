@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Symulator biegu | Czesław Run</title>
+  <link rel="stylesheet" href="../../css/styl-biegamy.css">
+  <link rel="stylesheet" href="run.css">
+  <script type="module" src="widok.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <small>BiegaMy / Czesław Run</small>
+        <h1>Symulator biegu</h1>
+      </div>
+      <span id="offline">Dane symulowane</span>
+    </header>
+    <p>Bez lokalizacji i pulsometru telefonu. Każdy krok symuluje sekundę biegu.</p>
+    <section class="sterowanie">
+      <label>Scenariusz
+        <select id="plan">
+          <option value="spokojny">10 minut spokojnie</option>
+          <option value="kilometr">1 km</option>
+          <option value="odcinki">2 × 200 m z przerwą</option>
+        </select>
+      </label>
+      <label>Prędkość symulacji
+        <select id="szybkosc">
+          <option value="1">×1</option>
+          <option value="10" selected>×10</option>
+          <option value="60">×60</option>
+        </select>
+      </label>
+      <button id="start">Start</button>
+      <button id="pauza" disabled>Pauza</button>
+      <button id="runda" disabled>Okrążenie</button>
+      <button id="stop" disabled>Stop</button>
+    </section>
+    <section class="tablica">
+      <h2 id="etap">Wybierz scenariusz</h2>
+      <dl>
+        <div><dt>Dystans (km)</dt><dd id="km">0,00</dd></div>
+        <div><dt>Czas (min:s)</dt><dd id="czas">0:00</dd></div>
+        <div><dt>Tętno (ud./min)</dt><dd id="bpm">brak</dd></div>
+        <div><dt>Tempo (min/km)</dt><dd id="tempo">brak</dd></div>
+        <div><dt>Ostatnie 30 s</dt><dd id="okno">brak</dd></div>
+        <div><dt>Średnio (min/km)</dt><dd id="srednia">brak</dd></div>
+      </dl>
+      <p id="komunikat" role="status">Gotowy do symulacji.</p>
+    </section>
+    <section class="ustawienia">
+      <label>Tempo <output id="tempoOpis"></output>
+        <input id="tempoWe" type="range" min="180" max="600" step="5" value="330">
+      </label>
+      <label>Tętno <output id="pulsOpis"></output>
+        <input id="puls" type="range" min="60" max="210" value="140">
+      </label>
+      <label><input id="brakGPS" type="checkbox"> Wyłącz GPS</label>
+      <label><input id="brakBpm" type="checkbox"> Wyłącz puls</label>
+      <button id="skok" disabled>Skok GPS</button>
+    </section>
+    <p id="sygnal"></p>
+    <p id="zapis"></p>
+    <button id="odzyskaj" hidden>Odtwórz przerwany bieg</button>
+    <details open>
+      <summary>Międzyczasy i komunikaty</summary>
+      <ol id="lista"></ol>
+    </details>
+  </main>
+</body>
+</html>
