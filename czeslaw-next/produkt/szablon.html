@@ -9,11 +9,15 @@
 <script>POSTAC</script>
 </head>
 <body>
-<header><button id="logo" aria-label="Recepcja"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 28 16 4h9L11 28zm14 0L30 4h8L24 28z" fill="#ff7439"/></svg>BiegaMy</button>
+<header><button id="logo" aria-label="Recepcja"><svg viewBox="72 101 179 60" width="137" height="46" aria-hidden="true">
+<defs><filter id="barwy" color-interpolation-filters="sRGB"><feColorMatrix values="-.11 0 .11 0 1  -.84 0 .84 0 1  -1.11 0 1.11 0 1  0 0 0 1 0"/></filter><clipPath id="znak"><path d="M72 101H251V129H243L238 161H72Z"/></clipPath></defs>
+<image href="data:image/png;base64,LOGOTYP" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/>
+</svg></button>
 <span class="kreska">Czesław Next</span>
 <div id="status"></div>
 <button id="pelny">Pełny ekran</button><button id="stop">■ Stop</button>
 </header>
+<section id="trasa" hidden><strong id="numer"></strong><span>Dane demonstracyjne</span><button id="dalej">Dalej ›</button></section>
 <main>
 <aside id="trener">SCENA
 <div id="dymek" role="status"></div>
@@ -24,7 +28,7 @@
 <div id="miejsce"></div>
 </section>
 </main>
-<footer><span>Próba lokalna · bez konta</span><span>Esc · Stop &nbsp; / &nbsp; Spacja · pauza</span></footer>
+<footer><span>Czesław Next 1.0 · wersja pokazowa</span><span>Esc · Stop &nbsp; / &nbsp; Spacja · pauza</span></footer>
 <details id="diag" hidden><summary>Diagnostyka</summary><pre></pre></details>
 <script>APLIKACJA</script>
 </body></html>

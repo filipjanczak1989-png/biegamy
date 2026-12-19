@@ -5,6 +5,27 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  strefy: ['centrala.mjs', [
+    ['k.do<=zegar()','k.do<zegar()'],
+    ['++k.proby>5','++k.proby>6'],
+    ["kody.delete(o.rola);",""],
+    ['o.nr<=d.nr','o.nr<d.nr'],
+    ['o.sesjaId!==sesjaId','false'],
+    ["o.rev!==rev && o.akcja!=='stop'","false"],
+    ['zegar()-d.t<4000','zegar()-d.t<=4000'],
+    ["lan && o.rola!=='Control'","false"],
+    ["glos:rola==='Mirror'","glos:true"],
+    ["req.headers.origin!==adres","false","serwer.mjs"],
+    ["!prywatny(ip)||!tls","!prywatny(ip)","serwer.mjs"]
+  ]],
+  prezentacja:['prezentacja.mjs',[
+    ['if(!aktywny) return;',''],
+    ['wiek>250','wiek>=250'],
+    ['osoby?.length!==1','!osoby?.length'],
+    ['ocena<.35','ocena<.1'],
+    ['kod<6','kod<=6'],
+    ['kamera:false','kamera:o.kamera','start.mjs']
+  ]],
   profil: ['profil.mjs', [
     ["wiek > 250","wiek >= 250"],
     ["n = okno.length;","n = okno.length-1;"],
@@ -62,17 +83,18 @@ function proba(test,mutacja) {
 }
 let liczba = 0;
 try {
-  for (const folder of ['studio','vision','core']) {
+  for (const folder of ['studio','vision','core','body','produkt']) {
     for (const f of fs.readdirSync(path.join(__dirname,folder),{recursive:true})) {
       if (/\.[cm]?js$/.test(f)) kopia(path.join('czeslaw-next',folder,f));
     }
   }
+  for(const f of ['czeslaw-next.html','js/czeslaw-trening.mjs','js/cwiczenia-nazwy.mjs']) kopia(f);
   for (const nazwa of ['voice/glos','run/bieg','run/symulator','run/ultra','run/zawody']) {
     kopia('czeslaw-next/'+nazwa+'.mjs');
   }
   for (const [modul,[domyslny,lista]] of Object.entries(zestawy)) {
     const test = kopia('tests/czeslaw-next-'+modul+'.test.js');
-    const folder = 'czeslaw-next/'+modul+'/';
+    const folder = 'czeslaw-next/'+(modul==='prezentacja'?'produkt':modul)+'/';
     for (const f of fs.readdirSync(path.join(korzen,folder))) {
       if (/\.[cm]?js$/.test(f)) kopia(folder+f);
     }

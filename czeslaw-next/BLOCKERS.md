@@ -10,3 +10,5 @@ Robot. Kolizja dotyczy chwytaka i zajętych gniazd w próbkowanych punktach. Bra
 Przed wydaniem sprawdzić wymagane noty do dystrybucji wag, lokalne kopie skryptów workera i komplet zależności Androida. Brak testów Firefox, Safari i pełnej próby TV. Niezależny audyt pozostaje otwarty.
 
 Publiczne metadane Kaggle potwierdziły Apache 2.0 dla wag TFJS MultiPose Lightning 1 i SinglePose Lightning 4. Otwarte pozostają kompletność not dystrybucyjnych i zależności Androida.
+
+Nie udostępniono wyników niezależnej recenzji do rozliczenia. Brak weryfikacji pionowego montażu i czytelności z 2 do 4 m na konkretnym monitorze, fizycznego pilota, GPU i OBS jako aplikacji. Testowano pięć okien Chromium na jednym komputerze. Nie uruchamiano dostępu z telefonu, rzeczywistej sieci LAN ani certyfikatów. Wyniki na WASM nadal zbyt wolne na kwalifikację.

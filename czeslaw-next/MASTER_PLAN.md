@@ -11,3 +11,7 @@ Wszystko na codex/czeslaw-next-1.0, draft PR 7, wyłącznie nowe pliki pod czesl
 ## Bramka przed RC1
 
 Wykonano przegląd przekrojowy. Macierz, testy odbioru i procedura wycofania w [RC1.md](RC1.md). Otwarta kwalifikacja urządzeń, kompletności i prywatności.
+
+## Produkt prezentacyjny i studio wieloekranowe
+
+Najpierw wspólne wejście, blokada automatycznego liczenia, następnie role i źródło stanu na Windows. Po próbach w Chromium pozostaje niezależna weryfikacja, zgoda na sieć i kwalifikacja sprzętu. Instrukcja w [STUDIO.md](STUDIO.md).

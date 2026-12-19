@@ -15,3 +15,5 @@ Przed decyzją o integracji przejdź [macierz i checklistę](RC1.md). Zweryfikuj
 Uruchom również `node czeslaw-next/mutacje.cjs` w Node 24. Skrypt testuje kopie lokalne i zwraca niezerowy kod przy przeżyciu mutacji albo nieudanym teście bazowym. Powtórz pełną regresję z nieruchomego SHA po odbiorze zmian Race.
 
 Ostatni pełny test kodu na 943f8e97 jest zapisany w TEST_RESULTS.md. Wycena w robotyka/MAKIETA.md dotyczy przykładów z kart produktów. Nie jest listą zakupów ani wyceną systemu zabezpieczeń.
+
+Uruchom według [STUDIO.md](STUDIO.md). Wersję przenośną z czystego commitu składa polecenie `node czeslaw-next/produkt/paczka.cjs`. Sprawdź role, opóźnione żądanie z zakończonej sesji, utratę sieci oraz reset widoku przy cofnięciu dostępu. Przed przyjęciem przejrzyj granicę pomiędzy stroną offline, CSP serwera lokalnego i kontrolerem HTTPS. Nie otwieraj LAN ani kamery bez zgody.

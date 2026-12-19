@@ -83,3 +83,9 @@ test('meta dystansowa nie czeka na pełną minutę',()=>{
   assert.equal(symuluj({...p,format:'polmaraton'}).s,7596);
   assert.equal(symuluj({...p,odcinki:[{do:2500,tempo:360},{do:5000,tempo:340}]}).s,1750);
 });
+
+test('pełna doba na kilometrowej pętli bez utraty ostatniego okrążenia',()=>{
+  const plan={...p,format:'24h',petla:1000};
+  assert.equal(symuluj(plan).okrazenia,240);
+  assert.ok(symuluj(plan,true).m<240000);
+});

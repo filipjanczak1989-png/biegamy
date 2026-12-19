@@ -10,7 +10,7 @@ if(!przegladarka || !fs.existsSync(przegladarka)) throw Error('Ustaw BM_CHROMIUM
 const url=pathToFileURL(path.resolve(__dirname,'../../czeslaw-next.html')).href;
 const katalog=fs.mkdtempSync(path.join(__dirname,'.test-chromium-'));
 const proces=spawn(przegladarka,['--headless=new','--disable-webgl','--disable-gpu',
-  '--disable-extensions','--disable-background-networking','--no-first-run','--disable-sync',
+  '--use-fake-device-for-media-stream','--disable-extensions','--disable-background-networking','--no-first-run','--disable-sync',
   '--remote-debugging-pipe','--user-data-dir='+katalog,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true});
 const czeka=new Map();
@@ -19,7 +19,7 @@ let numer=0, sesja, bufor='', bledy=0;
 const limit=setTimeout(()=>{
   process.exitCode=1;
   proces.kill();
-},90000);
+},240000);
 proces.once('exit',()=>{
   clearTimeout(limit);
   if(czeka.size) process.exitCode=1;
@@ -66,9 +66,76 @@ async function klik(t) {
   await odczyt("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==="+
     JSON.stringify(t)+" && b.getClientRects().length).click()");
 }
+function atrapy(model=false) {
+  const proba=window.proba={wyniki:0,watki:0};
+  const punkty=[[325,65],[318,59],[332,59],[302,66],[343,66],[267,123],[383,123],[249,193],[401,193],[244,268],[406,268],[288,249],[362,249],[274,340],[376,340],[268,435],[382,435]];
+  Object.defineProperty(navigator,'mediaDevices',{value:{
+    async getUserMedia() {
+      const c=document.createElement('canvas');
+      c.width=640;
+      c.height=480;
+      const r=c.getContext('2d');
+      const strumien=c.captureStream(12);
+      proba.tor=strumien.getVideoTracks()[0];
+      function obraz() {
+        if(proba.tor.readyState==='ended') return;
+        r.fillStyle='#141722';
+        r.fillRect(0,0,640,480);
+        r.save();
+        r.scale(-1,1);
+        r.fillStyle='#fff';
+        r.font='bold 17px sans-serif';
+        r.fillText('SYMULACJA',-610,45);
+        r.restore();
+        r.fillStyle=r.strokeStyle='#465065';
+        r.beginPath();
+        r.arc(325,65,35,0,Math.PI*2);
+        r.fill();
+        r.lineCap='round';
+        for(const [x,y,a,b,w] of [[325,145,325,220,116],[267,123,244,268,34],[383,123,406,268,34],[288,249,268,435,48],[362,249,382,435,48]]) {
+          r.lineWidth=w;
+          r.beginPath();
+          r.moveTo(x,y);
+          r.lineTo(a,b);
+          r.stroke();
+        }
+        requestAnimationFrame(obraz);
+      }
+      obraz();
+      return strumien;
+    }
+  }});
+  if(model) {
+    proba.czasy=[];
+    window.Worker=class extends window.Worker {
+      constructor(url) {
+        super(url);
+        this.addEventListener('message',e=>{
+          if(Number.isFinite(e.data.pomiar?.inferencja)) proba.czasy.push(e.data.pomiar.inferencja);
+        });
+      }
+    };
+    return;
+  }
+  window.Worker=class extends EventTarget {
+    constructor(){super();proba.watki++;}
+    terminate(){proba.watki--;}
+    postMessage(d) {
+      if(d.backend) {
+        this.onmessage({data:{backend:d.backend}});
+        this.onmessage({data:{gotowy:true}});
+      } else {
+        d.klatka.close();
+        proba.wyniki++;
+        this.onmessage({data:{wynik:[{score:.95,keypoints:punkty.map(([x,y])=>({x,y,score:.95}))}]}});
+      }
+    }
+  };
+}
 async function testuj() {
   const karta=(await wyslij('Target.getTargets')).targetInfos.find(t=>t.type==='page');
   sesja=(await wyslij('Target.attachToTarget',{targetId:karta.targetId,flatten:true})).sessionId;
+  await wyslij('Page.enable');
   await wyslij('Runtime.enable');
   await wyslij('Network.enable');
   await wyslij('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
@@ -119,11 +186,182 @@ async function testuj() {
   await klik('Odtwórz ostatnie próbki');
   await klik('Start');
   await czekaj("document.querySelector('#diag pre').textContent && JSON.parse(document.querySelector('#diag pre').textContent).zadania===0");
+  async function rozmiar(width,height) {
+    await wyslij('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1});
+  }
+  async function foto(id) {
+    await new Promise(ok=>setTimeout(ok,480));
+    const roz=await odczyt('[document.body.scrollWidth,innerWidth,document.body.scrollHeight,innerHeight]');
+    console.log(id,roz);
+    assert.ok(roz[0]<=roz[1]);
+    if(process.env.BM_WIDOKI==='1') {
+      const obraz=await wyslij('Page.captureScreenshot',{format:'jpeg',quality:86});
+      fs.writeFileSync(path.join(__dirname,'widoki',id+'.jpg'),Buffer.from(obraz.data,'base64'));
+    }
+  }
+  await rozmiar(1366,768);
+  await foto('start');
+  await klik('▶ Zobacz prezentację');
+  const lista=['morning','studio','body','vision','lustro','oddech','run','replay','race','ultra','coach','brain','glos','robot','klub','live','diagnostyka'];
+  for(const id of lista) {
+    await czekaj("!document.querySelector('#trasa').hidden");
+    assert.ok(await odczyt("document.querySelector('#numer').textContent.startsWith('DEMO   "+(lista.indexOf(id)+1)+" /')"));
+    if(id==='robot'||id==='run') await new Promise(ok=>setTimeout(ok,1600));
+    await foto(id);
+    if(process.env.BM_AUTOMAT==='1') {
+      const nr=lista.indexOf(id)+1;
+      await czekaj("document.querySelector('#trasa').hidden || !document.querySelector('#numer').textContent.startsWith('DEMO   "+nr+" /')");
+    } else await klik('Dalej ›');
+  }
+  await czekaj("!!document.querySelector('.kafelki')");
+  await klik('Ustawienia');
+  await foto('panel');
+  await klik('Lustro');
+  await klik('Uruchom bez kamery');
+  await czekaj("document.querySelector('#miejsce .wynik').textContent==='0 / 5'");
+  await klik('+ Powtórzenie');
+  for(const [w,h] of [[1080,1920],[2160,3840]]) {
+    await rozmiar(w,h);
+    await foto('mirror-'+w);
+    assert.ok(await odczyt("(()=>{const a=document.querySelector('#miejsce .wynik').getBoundingClientRect();return a.height>0 && a.top>0 && a.bottom<document.querySelector('#miejsce .rzad').getBoundingClientRect().top})()"));
+    assert.ok(await odczyt("document.querySelector('#miejsce .rzad').getBoundingClientRect().bottom<=innerHeight"));
+    assert.equal(await odczyt("document.querySelector('#miejsce .wynik').textContent"),'1 / 5');
+  }
+  await klik('Pauza');
+  await klik('Wznów');
+  await klik('■ Stop');
+  await klik('Wróć do recepcji');
+  await rozmiar(1366,768);
+  await klik('▶ Zobacz prezentację');
+  await klik('■ Stop');
+  await czekaj("document.querySelector('#trasa').hidden && !!document.querySelector('.kafelki')");
   assert.equal(bledy,0);
   assert.equal(siec,0);
   console.log('Chromium offline OK');
+  // Sztuczny obraz i punkty. Ani przeglądarka, ani test nie otwierają urządzenia.
+  const serwer=require('./serwer.cjs').serwer();
+  await new Promise(ok=>serwer.listen(0,'127.0.0.1',ok));
+  try {
+    await wyslij('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await wyslij('Page.addScriptToEvaluateOnNewDocument',{source:'('+atrapy.toString()+')()'});
+    await rozmiar(1080,1920);
+    await wyslij('Page.navigate',{url:'http://127.0.0.1:'+serwer.address().port+'/czeslaw-next.html?wagi=lokalne'});
+    await czekaj("window.proba && !!document.querySelector('.kafelki')");
+    await klik('Lustro');
+    await klik('Włącz kamerę');
+    await klik('Szkielet');
+    await czekaj("document.querySelector('#miejsce .wynik')?.textContent==='0 / 5'");
+    await czekaj('window.proba.wyniki>3 && document.querySelector(".kadr canvas").width===640');
+    await foto('mirror-symulacja');
+    assert.equal(await odczyt("document.querySelector('#miejsce .wynik').textContent"),'0 / 5');
+    await klik('■ Stop');
+    await czekaj("window.proba.tor.readyState==='ended' && window.proba.watki===0");
+    assert.equal(bledy,0);
+    console.log('Nakładka syntetyczna OK');
+  } finally {
+    serwer.close();
+  }
+
 }
-testuj().catch(e=>{process.exitCode=1;console.error(e.message);}).finally(async()=>{
+async function strefy() {
+  const {centrala}=await import('../strefy/centrala.mjs');
+  const {serwer}=await import('../strefy/serwer.mjs');
+  const s=centrala();
+  const model=process.env.BM_MODEL==='1';
+  const http=serwer(s,{vision:model});
+  await new Promise(ok=>http.listen(0,'127.0.0.1',ok));
+  const ekran={};
+  const zegar=setInterval(s.kontrola,500);
+  const czekajMs=t=>new Promise(ok=>setTimeout(ok,t));
+  async function dodaj(rola) {
+    sesja=undefined;
+    const {targetId}=await wyslij('Target.createTarget',{url:'about:blank',newWindow:true,width:1000,height:760});
+    sesja=ekran[rola]=(await wyslij('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+    await wyslij('Page.enable');
+    await wyslij('Runtime.enable');
+    if(rola==='Mirror') {
+      await wyslij('Page.addScriptToEvaluateOnNewDocument',{source:'('+atrapy.toString()+')(true)'});
+      await wyslij('Emulation.setDeviceMetricsOverride',{width:1080,height:1920,mobile:false,deviceScaleFactor:1});
+    }
+    await wyslij('Page.navigate',{url:'http://127.0.0.1:'+http.address().port+'/ekrany'+(model?'?wagi=lokalne':'')});
+    await czekaj("!!document.querySelector('#miejsce input')");
+    await odczyt("document.querySelector('#miejsce select').value='"+rola+"';document.querySelector('#miejsce input').value='"+s.kod(rola)+"';true");
+    await klik('Połącz');
+    await czekaj("!document.querySelector('#miejsce input[type=password]')");
+    console.log(rola,await odczyt('[document.hidden,document.querySelector("h1").textContent]'));
+  }
+  async function zdjecie(r) {
+    if(process.env.BM_WIDOKI!=='1') return;
+    sesja=ekran[r];
+    await czekajMs(480);
+    const obraz=await wyslij('Page.captureScreenshot',{format:'jpeg',quality:86});
+    fs.writeFileSync(path.join(__dirname,'widoki','studio-'+r+'.jpg'),Buffer.from(obraz.data,'base64'));
+  }
+  async function pomiar() {
+    sesja=ekran.Mirror;
+    for(let i=0;i<55 && !await odczyt('window.proba.czasy.length>=3');i++) await czekajMs(1000);
+    const przed=await odczyt("JSON.parse(document.querySelector('#diag pre').textContent||'{}')");
+    console.log('Przed pomiarem',przed);
+    assert.ok(przed.n>0);
+    await odczyt('window.proba.czasy=[]');
+    const t=performance.now();
+    await czekajMs(20000);
+    const a=await odczyt('window.proba.czasy.slice()');
+    const ms=performance.now()-t;
+    a.sort((x,y)=>x-y);
+    const po=await odczyt("JSON.parse(document.querySelector('#diag pre').textContent||'{}')");
+    console.log('próba',Object.keys(ekran).length,{n:a.length,ms,fps:a.length*1000/ms,
+      p50:a[Math.ceil(.50*a.length)-1],p95:a[Math.ceil(.95*a.length)-1],
+      odrzucone:po.odrzucone-przed.odrzucone,backend:po.backend});
+    assert.ok(a.length);
+  }
+  try {
+    await dodaj('Mirror');
+    await dodaj('Control');
+    await zdjecie('Control');
+    await klik('Rozpocznij');
+    sesja=ekran.Mirror;
+    await czekaj("document.querySelector('#miejsce .wynik')?.textContent==='0 / 5'");
+    if(model) {
+      assert.ok(await odczyt('!!window.proba'));
+      await odczyt("document.querySelector('#miejsce details').open=true");
+      await klik('Włącz kamerę');
+      await pomiar();
+    }
+    await zdjecie('Mirror');
+    await dodaj('Reception');
+    await zdjecie('Reception');
+    await dodaj('Robot');
+    await zdjecie('Robot');
+    await dodaj('OBS');
+    await zdjecie('OBS');
+    if(model) await pomiar();
+    sesja=ekran.Control;
+    await klik('+ Powtórzenie');
+    sesja=ekran.Mirror;
+    await czekaj("document.querySelector('#miejsce .wynik')?.textContent==='1 / 5'");
+    await klik('Pauza');
+    sesja=ekran.Control;
+    await czekaj("document.querySelector('#miejsce .wynik')?.textContent==='Pauza'");
+    await klik('Wznów');
+    await klik('■ Stop');
+    await czekaj("document.querySelector('h1').textContent==='Prowadź sesję'");
+    await klik('Spokojny oddech');
+    sesja=ekran.Mirror;
+    await czekaj("document.querySelector('h1').textContent==='Oddech'");
+    await wyslij('Network.enable');
+    await wyslij('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+    await czekajMs(5500);
+    await wyslij('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await czekaj("document.querySelector('h1').textContent==='Gotowe do treningu'");
+    assert.equal(bledy,0);
+    console.log('Pięć ekranów i powrót po utracie sieci OK');
+  } finally {
+    clearInterval(zegar);
+    http.close();
+  }
+}
+(process.env.BM_STREFY==='1'?strefy():testuj()).catch(e=>{process.exitCode=1;console.error(e.message);}).finally(async()=>{
   sesja=undefined;
   await wyslij('Browser.close');
 });

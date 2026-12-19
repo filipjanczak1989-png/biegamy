@@ -94,11 +94,36 @@ export function rysuj3d(c,s,kat) {
   }
   linia([0,0,0],[0,2.5,0],'#555866',56);
   linia([-1,2.6,0],[1,2.6,0],'#dbdce8',64);
-  linia([-1,1.9,0],s.reka,'#ff8154',15);
+  // Przeguby są ilustracją. Nie wyznaczamy kątów serw.
+  function ramie(baza,koniec,strona,kolor) {
+    const lokiec=baza.map((x,i)=>(x+koniec[i])/2);
+    lokiec[0]+=strona*.52;
+    lokiec[1]+=.29;
+    for(const [a,b] of [[baza,lokiec],[lokiec,koniec]]) {
+      linia(a,b,'#090a0d',24);
+      linia(a,b,kolor,16);
+    }
+    for(const punkt of [baza,lokiec,koniec]) {
+      linia(punkt,punkt,'#797c8b',30);
+      linia(punkt,punkt,'#191a23',22);
+      linia(punkt,punkt,kolor,9);
+    }
+  }
+  linia([-1,2.6,0],[1,2.6,0],'#10121b',54);
+  linia([0,2.94,0],[0,2.98,0],'#7ae4cc',10);
+  const [x,y]=p([0,2.6,0]);
+  r.font='italic bold 27px system-ui';
+  r.textAlign='center';
+  r.fillStyle='#ff884b';
+  r.fillText('BiegaMy',x,y+8);
+  linia([-1,1.9,0],[1.05,1.9,0],'#555866',20);
+  ramie([-1,1.9,0],s.reka,-1,'#ff8154');
   gniazda.forEach((v,i)=>{
     if (i) linia(gniazda[i-1],v,'#666870',12);
     if (s.pelne[i]) linia(v,[v[0],i<3?1.1:.76,v[2]],i<3?'#70c6fe':'#fff4d8',i<3?19:31);
   });
   linia([.15,.5,2.7],[.95,.5,2.7],s.naTacy?'#9ae5c7':'#828c99',24);
-  linia(s.bark,s.chwyt,s.blokada?'#ff3656':'#ffe6d8',16);
+  ramie(s.bark,s.chwyt,1,s.blokada?'#ff3656':'#ffe6d8');
+  const [a,b,z]=s.chwyt;
+  for(const d of [-1,1]) linia(s.chwyt,[a+.12*d,b-.18,z],'#abb3bd',7);
 }

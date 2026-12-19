@@ -2,6 +2,12 @@
 
 **Decyzja techniczna: wstrzymać wydanie.** Dostępny jest build do niezależnego audytu. Najważniejszą przeszkodą w Studio jest opóźnienie pomiaru sylwetki. Na badanym torze WASM wiele wyników przekroczyło 250 ms. Do prezentacji wybierz sterowanie ręczne. Brak APK i kwalifikacji sprzętowej.
 
+## Stan wersji prezentacyjnej
+
+[Instrukcja uruchomienia Studio i galeria 27 ekranów](STUDIO.md) opisuje nowszą wersję. Wariant jednoekranowy działa jako plik i z lokalnego serwera. Opcjonalny koordynator pięciu widoków stosuje parowanie i synchronizację w pamięci. Przeglądarka przetwarza obraz lokalnie i rysuje szkielet. Połączenie kamery z automatycznym liczeniem pozostaje zablokowane. W aktualnej wersji powtórzenie wymaga ręcznego potwierdzenia.
+
+Nie odnaleziono odrębnego raportu niezależnej recenzji w dyskusji PR ani udostępnionych materiałach projektu. Weryfikacja wykonana w tej gałęzi nie zamyka tej bramki.
+
 ## Pierwsze uruchomienie
 
 1. Z izolowanej kopii gałęzi otwórz [czeslaw-next.html](../czeslaw-next.html) w przeglądarce lub uruchom w katalogu repozytorium `node czeslaw-next/produkt/serwer.cjs`. Wejdź na http://127.0.0.1:8080/czeslaw-next.html. Zakończ serwer przez Ctrl+C.
@@ -28,7 +34,7 @@
 
 ## Architektura i bezpieczeństwo
 
-- Źródła produktu są w `produkt`. Składanie pobiera SVG z istniejącego Studio, style, katalog ćwiczeń i progi odznak. Adapter łączy obserwatora Body z kamerą podczas budowania. Każda zmiana kontraktu kamery wymaga ponownego złożenia i testu z prawdziwym workerem.
+- Źródła produktu są w `produkt`. Składanie pobiera SVG z istniejącego Studio, style, katalog ćwiczeń i progi odznak. Adapter kamery zwraca jedynie lokalną nakładkę i jakość podglądu. Body uruchamia się z wyłączonym pomiarem z obrazu. Każda zmiana kontraktu kamery wymaga ponownego złożenia i testu z prawdziwym workerem.
 - Core obsługuje zdarzenia i priorytety rozmowy. Brain akceptuje od dostawcy wyłącznie klucz znanej odpowiedzi i odrzuca spóźnione odpowiedzi. Katalog lokalnych komunikatów i wspólny kanał mowy ograniczają wypowiedzi. Część sesji ma własny stan w interfejsie. Niezależny audyt powinien sprawdzić każdą ścieżkę omijającą kolejkę Core.
 - Vision analizuje obraz w lokalnym wątku. Core nie potrzebuje klatek ani punktów. Dopóki ładowany jest kod z CDN, istnieje ryzyko zmiany zależności. Przed dystrybucją wymagane lokalne kopie o sprawdzonej integralności. Serwer nasłuchuje na pętli zwrotnej, ogranicza pliki i Host, blokuje mikrofon i geolokalizację. CSP strony zawiera skróty skryptów i stylów. Worker dopuszcza jsDelivr i kompilację WASM.
 - Bez produkcyjnych kont, bazy i płatnych wywołań. Pamięć kontekstu jest ulotna. Cofnięcie powinno unieważnić także odpowiedź w locie. Historia Androida nie jest gotowa na urządzenie współdzielone. Nie wpisuj danych osób do prób ani raportów.

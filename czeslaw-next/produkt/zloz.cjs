@@ -35,8 +35,9 @@ async function buduj() {
   });
   const js=wynik.outputFiles[0].text.replace(/^ *\/\/ supabase\/.*$/gm,"").replace(/<\/script/gi,'<\\/script');
   const csp=["default-src 'none'",'script-src '+hash(postac)+' '+hash(js),
-    'style-src '+hash(css),"worker-src 'self'","media-src 'self' blob:","base-uri 'none'","form-action 'none'"].join('; ');
+    "img-src data:",'style-src '+hash(css),"worker-src 'self'","media-src 'self' blob:","base-uri 'none'","form-action 'none'"].join('; ');
   const html=plik('czeslaw-next/produkt/szablon.html').replace('POLITYKA',()=>csp)
+    .replace('LOGOTYP',()=>fs.readFileSync(path.join(root,'logo_transparent.png')).toString('base64'))
     .replace('ARKUSZ',()=>css).replace('POSTAC',()=>postac).replace('SCENA',()=>svg).replace('APLIKACJA',()=>js);
   fs.writeFileSync(path.join(root,'czeslaw-next.html'),html);
 }

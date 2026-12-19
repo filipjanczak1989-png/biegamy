@@ -72,3 +72,24 @@ Pierwszy przebieg całego repozytorium dał 5093 zaliczone, 1 porażkę i 1 pomi
 ## Powtórzenie z nieruchomego commitu
 
 Na 943f8e97 przed próbą i po niej identyczny HEAD oraz czysty katalog roboczy. Node 24.12.0, `node --test --test-concurrency=2 "tests/*.test.js"`, kod 0. Z 5104 testów zaliczono 5103, porażek 0, anulowanych 0, pominiętych 1 (blizna 172, migracja poza commitem). Czas 393121,7293 ms. Po uzupełnieniu dokumentacji sprawdzono lokalne odnośniki i sumy części makiety, ponowiono 6/6 testów produktu i modelu robota.
+
+## Studio wieloekranowe i Smart Mirror
+
+Porównanie wykonano w pięciu osobnych oknach jednego Chromium headless, bez GPU i WebGL. Pierwsze okno to Mirror, drugie Control. Następnie dołączyły Reception, Robot i OBS. Ten sam proces, rzeczywiste wagi MultiPose Lightning 1 na WASM i wejście syntetyczne 640 × 480. Test przeglądarkowy podmienia źródło kamery. Dane pomiarowe pochodzą z rzeczywistego workera. Okna pomiarów po rozgrzaniu trwają około 20 s. Spóźnienie obejmuje cały wynik powyżej 250 ms, percentyle dotyczą samej inferencji.
+
+| Przebieg | Okna | Wyniki | FPS | p50 ms | p95 ms | Spóźnione |
+|---|---:|---:|---:|---:|---:|---:|
+| Pierwszy | 2 | 55 | 2,75 | 285,5 | 628,2 | 40 |
+| Pierwszy | 5 | 46 | 2,25 | 345,2 | 715,3 | 41 |
+| Po ograniczeniu pracy w bezczynności | 2 | 73 | 3,65 | 199,3 | 571,4 | 24 |
+| Po ograniczeniu pracy w bezczynności | 5 | 65 | 3,20 | 241,9 | 381,8 | 32 |
+
+Przy pięciu widokach przepustowość spadła w obu próbach. Zmienna dostępność pamięci i stała kolejność prób ograniczają porównanie. Nie wykazano przyczyny całej różnicy. Bez pomiaru sprzętowego, bez kwalifikacji liczenia. Nakładka nie ma interfejsu do dodawania powtórzeń.
+
+Chromium potwierdziło równoległe parowanie pięciu ról na pętli zwrotnej, ręczny licznik w obu widokach, pauzę i wznowienie między oknami, Stop, oddech oraz ponowne połączenie po odcięciu sieci Mirror na 5,5 s. Zestaw stref 6/6, prezentacja 5/5, Race 9/9. Odtwarzalny skrypt mutacji 46/46, w tym 11 stref i 6 prezentacji. Wizualna kontrola wykryła konflikt klasy tabliczki postaci z licznikiem oraz zaokrąglenie mety 24 h. Dodano sprawdzenie położenia wyniku i test 240 pętli.
+
+Odtwarzanie przez `node czeslaw-next/produkt/przegladarka.cjs` z ustawionym BM_CHROMIUM. BM_AUTOMAT=1 sprawdza tempo pokazu bez klikania Dalej. BM_STREFY=1 wybiera test pięciu ról. BM_MODEL=1 razem z BM_STREFY pobiera wagi i porównuje wydajność. Bez tej opcji zestaw ról działa bez internetu. BM_WIDOKI=1 odświeża zrzuty, więc stosować wyłącznie w kopii roboczej. Test rzeczywistego modelu nie wymaga fizycznej kamery.
+
+Next 238/238. W Chromium pełny automatyczny przebieg bez pomijania rozdziałów, 17/17 na ekranie 1366 × 768, oba rozmiary pionowe, brak próby HTTP w pracy z pliku. Zasymulowany obraz i punkty w osobnej próbie na serwerze lokalnym. Potwierdzono brak samoczynnego przyrostu wyniku oraz zakończenie strumienia i workera po Stop. Pierwsze podejście do wstrzyknięcia atrapy nie aktywowało domeny Page w narzędziu Chromium. Po korekcie ponowiono scenariusz.
+
+Po złożeniu wieloekranowego buildu pełna regresja Node z równoległością 2 zakończona kodem 0. Z 5116 testów zaliczono 5115, 0 porażek, 0 anulowanych i jedno pominięcie (blizna 172, brak migracji w tej gałęzi). Czas 408110,5365 ms. Podczas tej próby aktualizowano instrukcje i narzędzie pakowania poza kodem produktu.

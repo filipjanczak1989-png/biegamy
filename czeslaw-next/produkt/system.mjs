@@ -76,7 +76,7 @@ export function kanal(w,opcje,napisz,poza) {
   }};
 }
 
-export function podglad(wideo,seria,awaria,pokaz,lekki) {
+export function podglad(wideo,nakladka,awaria,pokaz,lekki) {
   const liczby=statystyki();
   let t, zamkniety=false;
   class Detektor extends Worker {
@@ -111,8 +111,8 @@ export function podglad(wideo,seria,awaria,pokaz,lekki) {
       return {
         probka(osoby,t,ms) {
           if (zamkniety) return;
-          const s=seria.krok('obraz',osoby,ms);
-          wyslij({typ:s.stanPomiaru==='brak' || !osoby.length?'utrata':'sylwetka',faza:s.stanPomiaru});
+          const widoczny=nakladka(osoby,ms);
+          wyslij({typ:widoczny?'sylwetka':'utrata',faza:'podglad'});
         },
         pauza(){},
         stop(){zamkniety=true;},

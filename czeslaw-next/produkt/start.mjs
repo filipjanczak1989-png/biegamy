@@ -1,3 +1,6 @@
+import { ekrany } from '../strefy/widok.mjs';
+import { szkielet,makieta,prezentacja,rozdzialy } from './prezentacja.mjs';
+let pokazSlajdow=null;
 import { publiczne,wyzwanie,powtorka } from './klub.mjs';
 import { dodatkowy } from './ruch.mjs';
 import { asystent,wiedza } from '../brain/kontekst.mjs';
@@ -35,6 +38,8 @@ function cykl(fn,ms=100) {
 }
 
 function sprzataj() {
+  document.body.classList.remove('lustro','obs');
+  document.documentElement.classList.remove('obs');
   for (const f of zasoby) {
     try { f(); } catch { bledy++; }
   }
@@ -108,6 +113,7 @@ function pokaz(id) {
   window.scrollTo(0,0);
 }
 function recepcja() {
+  koniecPokazu();
   sprzataj();
   document.body.classList.remove('obs');
   Object.assign(opcje,domyslne());
@@ -132,6 +138,7 @@ function podsumuj(t,wynik,sukces=true) {
   powrotO=teraz()+15000;
 }
 function zatrzymaj() {
+  if(pokazSlajdow) return recepcja();
   if (koniec) koniec();
   else recepcja();
 }
@@ -162,7 +169,10 @@ function dom() {
     el(b,'strong',t);
     el(b,'span',o);
   });
-  guzik(rzad(),'Jak zacząć?',()=>{
+  const akcje=rzad();
+  guzik(akcje,'▶ Zobacz prezentację',zacznijPokaz,'glowny');
+  guzik(akcje,'Smart Mirror',()=>pokaz('Lustro'));
+  guzik(akcje,'Jak zacząć?',()=>{
     napis('Wybierz ćwiczenie. W ustawieniach włączysz głos. Stop jest zawsze u góry.');
     poza('macha');
   });
@@ -175,12 +185,12 @@ function cwiczenie(div,id) {
   else div.textContent=widoki[id][1];
 }
 function studio() {
-  ekran('Twój trening','Studio   /   panel trenera');
+  ekran(stan==='Body'?'Ćwiczenia wzmacniające':'Twój trening',stan==='Body'?'Body   /   zestawy':'Studio   /   panel trenera');
   const a=pola();
   const ids=Object.keys(widoki);
   const lista={...programy,...Object.fromEntries(ids.map(k=>[k,nazwa(k)])),wlasny:'Zestaw trenera'};
   const co=wybor(a,'Program lub ruch',lista);
-  co.value='przysiad';
+  co.value=stan==='Body'?'wykrok':'przysiad';
   const rodzaj=wybor(a,'Prowadzenie',{sam:'Indywidualne',grupa:'Grupowe na czas'});
   const wlasny=el(pulpit,'div','','pola');
   const wybrane=ids.map(k=>pole(wlasny,nazwa(k),false));
@@ -200,6 +210,7 @@ function studio() {
   guzik(akcje,'Ćwicz bez kamery',()=>prowadzenie(dane()),'glowny');
   const zgoda=opis('Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.');
   const kamera=rzad();
+  el(kamera,'p','Tylko podgląd. Powtórzenia potwierdzasz ręcznie.');
   guzik(kamera,'Włącz kamerę',()=>prowadzenie({...dane(),kamera:true}));
   guzik(kamera,'Nie teraz',()=>{kamera.hidden=zgoda.hidden=true;});
   function odswiez() {
@@ -209,7 +220,7 @@ function studio() {
     try {
       const etapy=plan(dane());
       pod.textContent=etapy.length+' etapów · '+[...new Set(etapy.map(e=>nazwa(e.id)))].join(', ');
-      if (!funkcja.kamera) pod.textContent+=' · Kamera dostępna po uruchomieniu serwera z wagami w obsługiwanej przeglądarce.';
+      if (!funkcja.kamera || pokazSlajdow) pod.textContent+=' · Kamera dostępna po uruchomieniu serwera z wagami w obsługiwanej przeglądarce.';
       else if(dane().grupa) pod.textContent+=' · Tylko wspólny zegar.';
       else if(etapy.every(e=>widoki[e.id])) kamera.hidden=zgoda.hidden=false;
       else pod.textContent+=' · Dostępne bez kamery.';
@@ -219,14 +230,24 @@ function studio() {
   odswiez();
 }
 function prowadzenie(o) {
-  const s=sesja(o,teraz);
+  // Kamera w produkcie służy wyłącznie jako lustro.
+  const s=sesja({...o,kamera:false},teraz);
+  if(o.lustro) document.body.classList.add('lustro');
+  let start=teraz(),przerwano=null;
+
   tryb='body';
   mozg.polecenie('trening');
   ekran('Przygotuj się',o.grupa?'Trening grupowy':'Studio');
   $('menu').hidden=true;
   const nag=pulpit.querySelector('h1');
   const obszar=el(pulpit,'div','','pokaz');
-  const v=el(obszar,'video');
+  const zegar=el(pulpit,'strong','00:00','stoper');
+  const kadr=el(obszar,'div','','kadr');
+  kadr.hidden=!o.kamera;
+  const v=el(kadr,'video');
+  const linie=el(kadr,'canvas');
+  linie.hidden=true;
+  let ostatniaPoza=-Infinity;
   v.hidden=!o.kamera;
   v.muted=v.playsInline=true;
   const ilustracja=el(obszar,'div');
@@ -236,8 +257,22 @@ function prowadzenie(o) {
   const info=opis('');
   const akcje=rzad();
   let komunikat='',cam,poprzedni='',ostatni=-1,gotowy=!o.kamera;
+  if(o.kamera) {
+    const guzikLinii=guzik(akcje,'Szkielet',()=>{
+      linie.hidden=!linie.hidden;
+      guzikLinii.setAttribute('aria-pressed',String(!linie.hidden));
+      szkielet(linie,v,[],0);
+    });
+    guzikLinii.setAttribute('aria-pressed','false');
+  }
   function rysuj() {
+    if (o.kamera && teraz()-ostatniaPoza>250 && ostatniaPoza!==-Infinity) {
+      szkielet(linie,v,[],0);
+      ostatniaPoza=-Infinity;
+    }
     if (!gotowy) return;
+    const sekundy=Math.floor(((przerwano??teraz())-start)/1000);
+    zegar.textContent=format(sekundy).slice(sekundy>=3600?0:3);
     const w=s.krok();
     if (w.faza==='koniec') return koniec();
     const e=w.etap;
@@ -250,7 +285,7 @@ function prowadzenie(o) {
       poza(w.faza==='przerwa'?'zegarek':'skupienie');
     }
     const praca=w.faza==='praca';
-    plus.hidden=!praca || e.czas || o.kamera || w.pauza;
+    plus.hidden=!praca || e.czas || w.pauza;
     const zostalo=praca?Math.ceil(e.cel-w.wartosc):w.pozostalo;
     if (e.czas && praca && zostalo<=3 && zostalo>0 && zostalo!==ostatni && !w.pauza) {
       mowa.powiedz(['','jeden','dwa','trzy'][zostalo]);
@@ -258,18 +293,25 @@ function prowadzenie(o) {
     ostatni=zostalo;
     licznik.textContent=w.pauza?'Pauza':praca?(e.czas?zostalo+' s':w.wartosc+' / '+e.cel):
       (w.faza==='przerwa'?'Przerwa ':'Pokaz ')+w.pozostalo;
-    wsk.textContent=komunikat || w.widok || widoki[e.id]?.[1] || '';
+    wsk.textContent=komunikat || widoki[e.id]?.[1] || w.widok || '';
     const nastepny=w.faza==='przerwa'?e:w.kolejny;
-    info.textContent='Runda '+e.runda+' · Seria '+e.seria+' · '+(nastepny?'Dalej '+nazwa(nastepny.id):'Ostatni etap');
+    info.textContent=(e.czas?'Na czas':'Ręcznie')+' · Runda '+e.runda+' · Seria '+e.seria+' · '+(nastepny?'Dalej '+nazwa(nastepny.id):'Ostatni etap');
   }
   const plus=guzik(akcje,'+ Powtórzenie',()=>dodaj(),'glowny');
   plus.hidden=true;
-  dodaj=()=>{s.krok('dodaj');rysuj();};
+  dodaj=()=>{if(!plus.hidden && gotowy) {s.krok('dodaj');rysuj();}};
   const przycisk=guzik(akcje,'Pauza',()=>pauza());
   pauza=()=>{
     if (!gotowy) return;
     const akcja=s.stan().pauza?'wznow':'pauza';
     const w=s.krok(akcja);
+    if(w.pauza) {
+      przerwano=teraz();
+      szkielet(linie,v,[],0);
+    } else if(przerwano!==null) {
+      start+=teraz()-przerwano;
+      przerwano=null;
+    }
     cam?.wstrzymaj(w.pauza);
     mozg.polecenie(akcja);
     przycisk.textContent=w.pauza?'Wznów':'Pauza';
@@ -283,14 +325,18 @@ function prowadzenie(o) {
   guzik(akcje,'Coś boli',alarm);
   if (o.kamera) {
     wsk.textContent='Czekam na kamerę.';
-    cam=podglad(v,s,()=>{
-      pokaz('Studio');
+    cam=podglad(v,(osoby,wiek)=>{
+      ostatniaPoza=teraz()-wiek;
+      return szkielet(linie,v,osoby,wiek);
+    },()=>{
+      pokaz(o.lustro?'Lustro':'Studio');
       napis('Pomiar niedostępny. Możemy ćwiczyć bez kamery.');
     },(d,metryki)=>{
       diagKamery={...d,...metryki};
       komunikat=d.stan==='blokada'?'Brak nowych klatek.':d.jakosc==='kilka osób'?'W kadrze może zostać jedna osoba.':
-        d.jakosc==='przeciążenie'?'Za wolny pomiar. Nie liczę.':'';
+        d.jakosc==='przeciążenie'?'Za wolny pomiar. Nie liczę.':['pusto','częściowa','niepewna'].includes(d.jakosc)?'Sprawdź, czy widać całe ciało.':'';
       if (!gotowy && d.model==='gotowy') {
+        start=teraz();
         gotowy=true;
         s.krok('wznow');
       }
@@ -423,6 +469,7 @@ function coach() {
     const wykres=BM_CZESLAW_WYKRESY.kilometry(document,ostatnie.map(x=>x.razem.km));
     if(wykres) box.append(wykres);
     el(panel,'p','Dni biegania w tygodniu '+p.dni+' · dobre odczucia '+p.odczucia.good+' · średnie tętno '+p.tetno+' ud./min');
+    if(pokazSlajdow) return;
     for(const [km,czas] of r.rok.rekordy) el(panel,'p','Najlepszy start w historii okresu · '+km+' km w '+format(czas));
     guzik(panel,'Podgląd dla trenera',b=>{
       b.disabled=true;
@@ -440,6 +487,7 @@ function race() {
   const p=pola();
   const typ=wybor(p,'Format',{'5km':'5 km','10km':'10 km',polmaraton:'Półmaraton',maraton:'Maraton',
     '50km':'50 km','100km':'100 km','100mil':'100 mil','6h':'6 godzin','12h':'12 godzin','24h':'24 godziny','48h':'48 godzin',dni:'Wiele dni'});
+  if(stan==='Ultra') typ.value='24h';
   const tempo=pole(p,'Tempo w s/km',360,150,900);
   const petla=pole(p,'Pętla (m)',400,100,10000);
   const dni=pole(p,'Dni',3,2,30);
@@ -527,6 +575,33 @@ function replay(r) {
   const [tempo,tetno,delta]=miary([['Tempo',''],['Tętno',''],['Od planu','']]);
   let i=0;
   let ostatni=-Infinity;
+  const wykres=el(pulpit,'canvas');
+  wykres.width=900;
+  wykres.height=175;
+  wykres.setAttribute('aria-label','Tempo i tętno w kolejnych próbkach');
+  opis('Pomarańczowa linia · tempo w s/km     /     Miętowa · tętno w ud./min');
+  const g=wykres.getContext('2d');
+  const x=j=>15+870*j/Math.max(1,r.ilosc-1);
+  function historia(n) {
+    g.clearRect(0,0,900,175);
+    for(const [pole,kolor] of [['tempo','#ff793d'],['bpm','#80d9ca']]) {
+      g.strokeStyle=kolor;
+      g.lineWidth=4;
+      g.beginPath();
+      let luka=true;
+      for(let j=0;j<r.ilosc;j++) {
+        const d=r.klatka(j)[pole];
+        if(d===null) {luka=true;continue;}
+        const y=pole==='tempo'?50+(d-330):145-(d-130)*2;
+        if(luka) g.moveTo(x(j),y);
+        else g.lineTo(x(j),y);
+        luka=false;
+      }
+      g.stroke();
+    }
+    g.fillStyle='#fff';
+    g.fillRect(x(n),0,2,175);
+  }
   const suwak=pole(rzad(),'Próbka',0,0,r.ilosc-1);
   suwak.type='range';
   function rysuj(n) {
@@ -536,6 +611,7 @@ function replay(r) {
     tetno.textContent=k.bpm??'brak';
     delta.textContent=k.roznica===null?'brak':k.roznica+' s/km';
     suwak.value=n;
+    historia(n);
     if(k.klucz==='gps' && k.tempo===null) napis('W tej próbce nie ma tempa.');
     else if(k.klucz==='cisza' && !mowa.zajety()) napis('Odtwarzam próbki biegu.');
     else if(k.klucz!=='cisza' && teraz()-ostatni>=20000) {
@@ -560,9 +636,19 @@ function robot() {
   c.width=800;
   c.height=460;
   const tekst=opis('Trzy butelki i trzy ręczniki. Bez sterowania sprzętem.');
-  let s=stanowisko3d();
+  let s=makieta(stanowisko3d());
+  const wariant=el(pulpit,'details');
+  el(wariant,'summary','Wariant budżetowy · tylko symulacja');
+  el(wariant,'p','Komputer i monitor recepcji · ramię wydawcze klasy RoArm-M2-S · prostsze ramię gestów · kamera USB · mikrofon i głośnik · niezależne zatrzymanie awaryjne. Model nie odwzorowuje udźwigu ani rzeczywistego zasięgu.');
+  let animujDo=0;
+  let budzik;
   function ruch(k) {
-    const w=s(k,teraz());
+    const t=teraz();
+    if(k!=='tik') animujDo=t+4500;
+    const w=s(k,t);
+    if(w.blokada) animujDo=0;
+    clearTimeout(budzik);
+    if(t<animujDo) budzik=setTimeout(()=>ruch('tik'),funkcja.ruch?60:500);
     rysuj3d(c,w,+kat.value);
     if(k!=='tik'||w.blokada||w.naTacy) tekst.textContent=w.blokada||(w.naTacy?'Przedmiot na tacy':w.stan);
   }
@@ -573,9 +659,10 @@ function robot() {
   for(const [k,v] of Object.entries({machanie:'Pomachaj',wskazanie:'Wskaż',gratulacje:'Brawo',odbierz:'Odbierz',przeszkoda:'Przeszkoda',awaria:'Awaria',rozlaczenie:'Rozłącz',stop:'Stop ramion'})) {
     guzik(b,v,()=>ruch(k));
   }
-  guzik(b,'Nowa próba',()=>{s=stanowisko3d(+zasieg.value);ruch('tik');});
+  guzik(b,'Nowa próba',()=>{s=makieta(stanowisko3d(+zasieg.value));ruch('tik');});
   zasieg.onchange=()=>napis('Nowy zasięg obowiązuje od nowej próby.');
-  cykl(()=>ruch('tik'),funkcja.ruch?60:500);
+  kat.oninput=()=>ruch('tik');
+  zasoby.add(()=>clearTimeout(budzik));
 }
 function ustawienia() {
   ekran('Twoje urządzenie','Konfiguracja');
@@ -587,7 +674,9 @@ function ustawienia() {
   };
   if(funkcja.wibracje) pole(p,'Wibracja oddechu',opcje.wibracja).onchange=e=>opcje.wibracja=e.target.checked;
   if(funkcja.dzwiek) pole(p,'Sygnał oddechu',opcje.sygnal).onchange=e=>opcje.sygnal=e.target.checked;
-  for(const [k,v] of Object.entries(funkcja)) opis(k+' · '+(v?'tak':'nie'));
+  const sprzet=el(pulpit,'div','','sprzet');
+  const etykiety={lokalnie:'Plik offline',kamera:'Podgląd Vision',mowa:'Synteza mowy',wibracje:'Wibracja',dzwiek:'Sygnały',pelny:'Pełny ekran',ruch:'Animacja'};
+  for(const [k,v] of Object.entries(funkcja)) el(sprzet,'span',etykiety[k]+' · '+(v?'tak':'nie'));
   opis('GPS i BLE działają tu w symulatorze. Sterowanie głosem wymaga lokalnego rozpoznawania. Nie wysyłamy dźwięku do usług zewnętrznych.');
   const a=pola();
   const wzrost=pole(a,'Wzrost w cm',175,80,240);
@@ -659,24 +748,136 @@ function transmisja() {
   poza('macha');
   napis('Kibicujemy razem!');
 }
-const strony={Start:dom,Studio:studio,Oddech:oddechy,Run:run,Coach:coach,Race:race,
-  Robot:robot,Głos:glos,Klub:klub,Ustawienia:ustawienia,Rozmowa:rozmowa};
+function pokazLustro() {
+  ekran('Smart Mirror','Studio   /   pionowy ekran');
+  const p=pola();
+  const ruch=wybor(p,'Pierwszy ruch',Object.fromEntries(Object.keys(widoki).map(k=>[k,nazwa(k)])));
+  opis('Ustaw ekran pionowo. Sprawdź, czy widać głowę i stopy. Powtórzenia potwierdzasz samodzielnie.');
+  const start=kamera=>prowadzenie({lustro:true,kamera,zestaw:[ruch.value,ruch.value==='wykrok'?'przysiad':'wykrok'],powtorzenia:5,sekundy:20,przerwa:8});
+  guzik(rzad(),'Uruchom bez kamery',()=>start(false),'glowny');
+  if(funkcja.kamera && !pokazSlajdow) {
+    opis('Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie zapisujemy.');
+    opis('Teraz działa tylko podgląd. Liczenie automatyczne jest zablokowane.');
+    const a=rzad();
+    guzik(a,'Włącz kamerę',()=>start(true));
+    guzik(a,'Nie teraz',()=>start(false));
+  } else opis('Podgląd Vision wymaga serwera z wagami. Bez kamery zobaczysz animację ruchu.');
+}
+function poranek() {
+  ekran('Dzień dobry!','Morning   /   przykładowy plan dnia');
+  miary([['Start','17:30'],['Plan','30 min'],['Cel','Spokojnie']]);
+  opis('Dziś bieg spokojny. Przed wyjściem sprawdź, czy masz czas na rozgrzewkę.');
+  const a=rzad();
+  guzik(a,'Odprawa',()=>mowa.powiedz('rano'),'glowny');
+  guzik(a,'Przejdź do biegu',()=>pokaz('Run'));
+  poza('macha');
+}
+function naZywo() {
+  ekran('BiegaMy.tv','Live   /   podgląd nakładki');
+  const box=el(pulpit,'section','','antena');
+  el(box,'small','BIEGAMY   /   STUDIO');
+  el(box,'h2','Kibicujemy razem!');
+  el(box,'p','Oczekiwanie na zatwierdzony wynik wydarzenia');
+  poza('macha');
+  if(pokazSlajdow) return;
+  guzik(rzad(),'Pokaż nakładkę',()=>{
+    if(pokazSlajdow) return;
+    transmisja();
+    const powrot=guzik(pulpit,'Wróć do recepcji',recepcja);
+    powrot.focus();
+  });
+}
+function diagnostyka() {
+  ekran('Stan urządzenia','Diagnostyka lokalna');
+  const [a,b,c]=miary([['Sesja',''],['Błędy',''],['Mowa','']]);
+  const p=opis('');
+  function odswiez() {
+    a.textContent=stan;
+    b.textContent=bledy;
+    c.textContent=mowa.zajety()?'Trwa':'Cisza';
+    p.textContent='Vision · '+(funkcja.kamera?'Podgląd dostępny':'Podgląd niedostępny')+' · automatyczne liczenie wyłączone';
+  }
+  odswiez();
+  cykl(odswiez,1000);
+  guzik(rzad(),'Ustawienia urządzeń',()=>pokaz('Ustawienia'));
+}
+function wizja() {
+  ekran('Ustaw kadr','Vision   /   przykład ustawienia');
+  const box=el(pulpit,'div','','pokaz rama');
+  cwiczenie(box,'przysiad');
+  opis('Zostaw zapas nad głową i pod stopami. W kadrze tylko jedna osoba. Ilustracja nie jest pomiarem.');
+  guzik(rzad(),'Smart Mirror',()=>pokaz('Lustro'),'glowny');
+}
+function slajd(id,i) {
+  $('numer').textContent='DEMO   '+i+' / '+rozdzialy.length+'   ·   '+id;
+  pokaz(id);
+  const klik=t=>Array.from(pulpit.querySelectorAll('button')).find(b=>b.textContent===t)?.click();
+  if(id==='Run'||id==='Oddech') klik('Rozpocznij');
+  if(id==='Lustro') klik('Uruchom bez kamery');
+  if(id==='Body') klik('Ćwicz bez kamery');
+  if(id==='Rozmowa') {
+    klik('Co to tempo?');
+    ekran('Rozmowa','Brain   /   pytanie demonstracyjne');
+    el(pulpit,'h2','Co to tempo?');
+    opis($('dymek').textContent);
+  }
+  if(id==='Głos') {
+    poza('brawo');
+    mowa.powiedz('witaj');
+  }
+  if(id==='Robot') klik('Butelka 1');
+  if(id==='Klub') poza('brawo');
+  if(id==='Vision') poza('skupienie');
+  if(id==='Poranek') klik('Odprawa');
+  if(id==='Race'||id==='Ultra') {
+    // Odrębny przykład. Nie przestawia zgody ani strategii użytkownika.
+    const formatBiegu=id==='Race'?'5km':'24h';
+    const w=symuluj({format:formatBiegu,tempo:360,elektronika:true,gps:true,zatwierdzona:true});
+    ekran(id==='Race'?'Pięć kilometrów':'Doba na trasie','Wyłącznie symulacja   /   '+formatBiegu);
+    miary([['Czas',format(w.s)],['Dystans',(w.m/1000).toFixed(1)+' km'],['Okrążenia',w.okrazenia]]);
+    opis('Przykład równego tempa 6:00 min/km. Pętla ma kilometr.');
+    poza('brawo');
+  }
+  $('pulpit').inert=true;
+}
+function koniecPokazu() {
+  pokazSlajdow?.stop();
+  pokazSlajdow=null;
+  $('trasa').hidden=true;
+  $('pulpit').inert=false;
+}
+function zacznijPokaz() {
+  koniecPokazu();
+  $('trasa').hidden=false;
+  pokazSlajdow=prezentacja(slajd,recepcja);
+  pokazSlajdow.dalej();
+}
+
+const strony={Start:dom,Studio:studio,Lustro:pokazLustro,Vision:wizja,Body:studio,Oddech:oddechy,
+  Run:run,Race:race,Ultra:race,Replay:()=>replay(powtorka(Array.from({length:90},(_,i)=>
+    [Math.round(330+20*Math.sin(i/10)),132+Math.floor(i/6)]),330)),
+  Coach:coach,Poranek:poranek,Rozmowa:rozmowa,Głos:glos,Robot:robot,Klub:klub,Live:naZywo,
+  Ustawienia:ustawienia,Diagnostyka:diagnostyka};
 const podpowiedzi={Start:'Cześć! Wybierz, co chcesz dziś zrobić.',Studio:'Najpierw pokażę ruch. Potem ćwiczymy razem.',
   Oddech:'Wybierz wygodny rytm. Możesz przerwać w dowolnej chwili.',
   Coach:'Tu pracujemy na przykładowych treningach.',Robot:'To tylko symulacja. Żadne ramię się nie poruszy.',
   Run:'Sprawdź, co się stanie po utracie sygnału.',Race:'Ty ustalasz strategię. Ja pilnuję liczb.',
   Głos:'Jak brzmię? Wybór należy do ciebie.'};
 for (const k of Object.keys(strony)) {
-  if (k!=='Rozmowa') guzik($('menu'),k,()=>pokaz(k));
+  guzik($('menu'),k,()=>pokaz(k));
 }
 $('status').textContent=funkcja.lokalnie?'● Offline':'● Wersja lokalna';
+$('dalej').onclick=()=>pokazSlajdow?.dalej();
 $('logo').onclick=recepcja;
 $('stop').onclick=zatrzymaj;
 $('cisza').onclick=()=>{mozg.polecenie('przerwij');mowa.przerwij();poza('gotowy');};
 $('pelny').hidden=!funkcja.pelny;
 $('pelny').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.onkeydown=e=>{
+  if(e.repeat && ['ArrowRight','ArrowLeft','MediaTrackNext'].includes(e.key)) return;
   poprzedni=teraz();
+  if(pokazSlajdow && (e.key==='ArrowRight'||e.key==='MediaTrackNext')) return pokazSlajdow.dalej();
+  if(pokazSlajdow && e.key!=='Escape' && e.key!=='MediaStop') return;
   if (e.key==='Escape') return zatrzymaj();
   if (e.repeat || ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
   if (e.key===' ' && pauza && e.target.tagName!=='BUTTON') {
@@ -684,6 +885,7 @@ document.onkeydown=e=>{
     pauza();
   }
   if (e.key==='ArrowRight' && dodaj) dodaj();
+  if(e.key==='ArrowLeft' && pauza) pauza();
   if(e.key==='MediaPlayPause' && pauza) pauza();
   if(e.key==='MediaStop') zatrzymaj();
 };
@@ -692,14 +894,19 @@ document.onvisibilitychange=()=>{if(document.hidden) recepcja();};
 window.onpagehide=recepcja;
 const diag=$('diag');
 diag.hidden=new URL(location.href).searchParams.get('diag')!=='1';
+if(location.pathname==='/ekrany' && ['http:','https:'].includes(location.protocol)) {
+  ekrany({pulpit,ekran,opis,rzad,pole,wybor,guzik,poza,napis,mowa,opcje,sprzataj,
+    robot,transmisja,cwiczenie,el,widoki,podglad,szkielet,funkcja,cykl});
+} else {
 setInterval(()=>{
   if(powrotO!==null && teraz()>=powrotO) recepcja();
   if(!diag.hidden && !obs)diag.querySelector('pre').textContent=JSON.stringify({stan,tryb,bledy,zadania:zasoby.size,
     mowa:mowa.statystyki(),kamera:diagKamery},null,2);
-  if(!tryb && teraz()-poprzedni>120000 && stan!=='Start')recepcja();
+  if(!pokazSlajdow && !tryb && teraz()-poprzedni>120000 && stan!=='Start')recepcja();
   if(!obs && stan==='Start' && teraz()-poprzedni>30000 && !mowa.zajety()) {
     poza('gazeta');
     poprzedni=teraz();
   }
 },1000);
 recepcja();
+}

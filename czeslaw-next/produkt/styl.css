@@ -38,7 +38,7 @@ small{display:block;color:#ff8a50;font-size:.72rem;letter-spacing:.13em;margin-t
 .pola label{color:#d5d6e0;display:grid;gap:.35rem;margin:0;font-size:.85rem}
 input[type=number]{width:6.5rem}input[type=checkbox]{min-height:1.4rem;width:1.4rem}
 .rzad{margin:.8rem 0}
-.wynik{font-size:clamp(3rem,6.8vw,7.3rem);font-weight:800;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#miejsce>.wynik{font-size:clamp(3rem,6.8vw,7.3rem);font-weight:800;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .kolo{background:radial-gradient(circle,#ffb07a,#f35718 60%,#67280e);border:4px solid #ffbd87;width:min(38vh,65%);aspect-ratio:1;border-radius:50%;margin:auto}
 .pokaz{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem}
 .pokaz svg,video{width:min(43%,35vh);border-radius:1rem}
@@ -74,3 +74,115 @@ html.obs,body.obs{background:transparent}
 .obs header,.obs footer,.obs nav,.obs #diag,.obs #cisza{display:none}
 .obs main{align-items:end}
 .obs #miejsce{background:#12131bf2;padding:1.4rem;border-radius:1rem}
+
+body,header{background:#07070a}
+:root{--pom:#e8561e}
+[hidden]{display:none!important}
+#logo svg{display:block;width:8.6rem;height:auto}
+#trener{background:radial-gradient(ellipse at 50% 35%,#482b21,#1a171b 55%,#111116);border-color:#42342f}
+#dymek{background:#1b191e}
+.kafelki button{background:linear-gradient(130deg,#202027,#131317)}
+.kafelki .glowny,.glowny{background:#e8561e;color:#100602;border-color:#fa7b4b}
+.kafelki .glowny svg,.kafelki .glowny span{color:#1b0c05}
+.kafelki button:hover{transform:translateY(-2px)}
+button{transition:background .2s,transform .2s}
+button[aria-pressed=true]{border-color:#ec7849}
+nav{gap:.15rem .32rem;border-bottom:1px solid #2a2931;padding-bottom:.6rem}
+nav button{font-size:.92rem;padding:.38rem .55rem}
+#trasa:not([hidden]){display:flex;align-items:center;gap:1em;background:#371c12;color:#ffbe97;padding:.35rem 3%}
+#trasa button{margin-left:auto}
+#trasa strong{color:white}
+@keyframes wejscie{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+#miejsce>h1,.kafelki,.miary,.antena{animation:wejscie .32s ease-out}
+.antena{padding:1em 2em;border-left:.4em solid var(--pom);background:linear-gradient(110deg,#3b211b,#111118);border-radius:1em}
+.antena h2{font-size:2em}
+.stoper{font-variant-numeric:tabular-nums;color:#ff976e;float:right;font-size:1.75em}
+.kadr{position:relative;width:55%}
+.kadr video,#miejsce .kadr canvas{transform:scaleX(-1);display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+.kadr canvas{position:absolute;inset:0}
+.rama{border:2px dashed #724434;border-radius:1.4em;background:#111116}
+.rama svg{max-height:34vh}
+@media(min-aspect-ratio:1/1) {
+.lustro #miejsce>.pokaz{min-height:32vh}
+}
+@media(orientation:portrait){
+.lustro{font-size:3.35vw}
+.lustro header{min-height:9vh}
+.lustro #logo svg{width:20vw}
+.lustro #status,.lustro footer,.lustro .kreska,.lustro #cisza,.lustro #miejsce>small{display:none}
+.lustro #stop{margin-left:auto;background:#a6271b;color:white;font-size:4vw}
+.lustro button{padding:1.3vw 2.2vw;font-size:3.2vw;border-radius:1.6vw;min-height:6vw}
+.lustro main{display:flex;flex-direction:column;gap:1.1vh;min-height:0;padding:1vh 0}
+.lustro #trener{width:100%;display:flex;align-items:center;position:static;padding:0;border-radius:2vw;max-height:13vh}
+.lustro #scena{width:19vw;flex:none}
+.lustro #dymek{background:none;font-size:3.55vw;min-height:0;padding:1vw 3vw;text-align:left}
+.lustro #pulpit{width:100%}
+.lustro #miejsce{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1vh 1vw}
+.lustro #miejsce>h1{grid-area:1/1;font-size:5.25vw;margin:0}
+.lustro .stoper{grid-area:1/2;font-size:5.25vw}
+.lustro #miejsce>.pokaz{grid-area:2/1/3/3;height:36vh;position:relative;background:radial-gradient(#242126,#100f12);overflow:hidden;border:1px solid #50413b;border-radius:2.5vw}
+.lustro #miejsce>.pokaz>div.pokaz{height:100%;width:100%}
+.lustro #miejsce>.pokaz>div svg{height:100%;width:100%}
+.lustro .kadr{width:100%;height:100%}
+.lustro .kadr:not([hidden])+.pokaz{position:absolute;right:1vw;bottom:1vw;max-height:34%;max-width:23%;background:#101015eb;border-radius:2vw}
+.lustro #miejsce>.wynik,.lustro #miejsce>p,.lustro .rzad{grid-column:span 2;text-align:center;margin:0}
+.lustro #miejsce>.wynik{font-size:10vw;color:white}
+.lustro #miejsce>p{font-size:3vw}
+.lustro #miejsce>p+p{color:#ff986c;font-size:2.6vw}
+.lustro .rzad{justify-content:center;gap:1vw}
+.lustro .rzad button{font-size:2.8vw}
+}
+@media(max-width:600px){#trasa span{display:none}#trasa{font-size:.8rem}#logo svg{width:6.8rem}}
+@media(prefers-reduced-motion:reduce){.kafelki button:hover{transform:none}}
+
+#miejsce>.wynik{transform:none;transition:none}
+html,body{overflow:visible;height:auto}
+body{overflow-x:clip}
+body:has(#trasa:not([hidden])) :is(nav,footer,#cisza){display:none}
+body:has(#trasa:not([hidden])) main{min-height:0}
+body:has(#trasa:not([hidden])) #miejsce>small{margin-top:0}
+body:has(#trasa:not([hidden])) #miejsce>.pokaz{min-height:0}
+body:has(#trasa:not([hidden])) #miejsce>.pokaz>div svg{height:30vh}
+body:has(#trasa:not([hidden])) #miejsce .rzad{display:none}
+body:has(#trasa:not([hidden])) #miejsce .miary{margin-block:1.6rem}
+body:has(#trasa:not([hidden])) .miara{background:linear-gradient(140deg,#28252a,#17171e)}
+body:has(#trasa:not([hidden])) .miara:first-child{border-color:#a04b26}
+body:has(#trasa:not([hidden])) .miara:first-child strong{color:#ff9157}
+#trasa:not([hidden])~main #miejsce canvas{max-height:42vh}
+#miejsce .pokaz.rama svg{height:36vh}
+#miejsce details{font-size:.92em;color:#cec9cf}
+summary{cursor:pointer}
+@media(min-width:941px) and (max-height:820px) {
+ main{min-height:0}
+ body:has(#trasa:not([hidden])) #miejsce .miary{margin:.65rem 0}
+ #miejsce .pokaz.rama svg{height:30vh}
+}
+
+@media(orientation:portrait){
+ .lustro main,.lustro header{width:94%;max-width:none}
+ .lustro #miejsce>.pokaz{height:39vh}
+ .lustro #miejsce>p{font-size:3.3vw}
+ .lustro .rzad button{font-size:3vw;padding:1.55vw 1.7vw}
+ .lustro #miejsce>p+p{font-size:2.9vw}
+ .lustro #diag:not([open]){display:none}
+}
+@media(min-width:941px){
+ #trasa:not([hidden])~main #miejsce:has(.karta)>.pola,
+ #trasa:not([hidden])~main #miejsce:has(canvas)>.pola,
+ #trasa:not([hidden])~main #miejsce details{display:none}
+ #trasa:not([hidden])~main #miejsce .karta{padding:.35rem}
+ #trasa:not([hidden])~main #miejsce canvas{max-height:39vh}
+ #trasa:not([hidden])~main #miejsce .karta svg{max-height:25vh}
+ #trasa:not([hidden])~main #miejsce .karta+p{margin-bottom:0}
+ #trasa:not([hidden])~main #miejsce:has(.wynik)>.pokaz{background:#121216;border-radius:1rem}
+ #trasa:not([hidden])~main #miejsce:has(.wynik)>.pokaz>div svg{height:34vh}
+}
+@media(min-width:941px) and (max-height:820px){
+ footer{padding-block:.45rem}
+ #miejsce:has(.stoper)>.pokaz>div svg{max-height:31vh}
+ #miejsce:has(.stoper) p{margin-block:.45em}
+}
+
+.sprzet{display:flex;flex-wrap:wrap;gap:.45em}
+.sprzet span{font-size:.9em;padding:.55em .85em;border:1px solid #433a35;background:#211e20;border-radius:1em}
+#trasa:not([hidden])~#diag{display:none}

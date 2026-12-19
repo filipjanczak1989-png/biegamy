@@ -157,6 +157,8 @@ export function symuluj(o, awarie = false) {
         m = Math.min(e.do,m+ile*1000/e.tempo);
         czas -= ile;
       }
+      // Na końcu idealnego przebiegu unikamy błędu sumowania minut.
+      if (!awarie && t === plan.limit && Math.abs(plan.cel-m)<1e-6) m = plan.cel;
       if (plan.meta !== null && plan.meta-m < 1e-6) m = plan.meta;
       silnik.krok({ typ:'gps',s:t,m });
     } else silnik.krok({ typ:'czas',s:t });

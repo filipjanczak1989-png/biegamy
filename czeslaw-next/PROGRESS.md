@@ -24,3 +24,5 @@ Audyt wykrył konflikt bundlera ze skanerem oraz dwa problemy międzyczasów. Po
 Audyt lokalny zakończony bez kwalifikacji produkcyjnej. Pełny przebieg 5103 zaliczone i jedno pominięcie, osobny przebieg Next 226/226. Test Chromium offline rozszerzony o pustą sesję po Escape i blokadę sieci. Dalsze prace według macierzy RC1.
 
 Na czystym 943f8e97 potwierdzono ponownie 5103 zaliczone, 0 porażek i 1 pominięcie. Ustalono licencje dwóch wariantów wag i koszt części do makiety w [robotyka/MAKIETA.md](robotyka/MAKIETA.md). Stan przed RC1, brak zgody na wydanie.
+
+Dodano automatyczną prezentację 17 rozdziałów, Smart Mirror 1080 × 1920 i 2160 × 3840, ręczną obsługę i opcjonalną nakładkę Vision. Wspólne wejście zachowuje działanie offline. Studio wieloekranowe ma pięć ról, jeden kanał mowy, lokalny serwer i testy utraty połączenia. Obejrzano 27 zrzutów. Gotowa instrukcja instalacji na dwóch monitorach i pakowanie wersji przenośnej.
