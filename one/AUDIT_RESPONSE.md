@@ -61,3 +61,5 @@ W świeżym klonie 406daad9 dwukrotnie uruchomiono node one/start.mjs z osobnych
 ## Dodatkowy odbiór gry
 
 Na drugim klonie z 406daad9 użyto rozszerzonego scenariusza Chrome. Asercja po pierwszej obręczy potwierdziła 26 m i 10 punktów, [klatka gry](widoki/world-bieg.jpg) pokazuje 27 m po czasie przechwytywania. Podczas pauzy przez 550 ms licznik pozostał bez zmian, po wznowieniu wzrósł. Stop zapisał wynik wirtualny. Próba kwalifikacji w Mieście Dobra odrzuciła go. Nie testowano całych 800 m w przeglądarce ani sensorów. Zmiana dotyczy testu proba.mjs. Silnik gry w tej iteracji zachował przypiętą wersję.
+
+Uzupełnienie po odbiorze. przerwanie-medali.test.mjs kończy proces po każdym z pięciu zapisów przed zatwierdzeniem. Po każdej próbie PRAGMA integrity_check zwraca ok i brak wierszy. Następnie dwa procesy zapisują tę samą ocenę. Jeden raportuje dwie nowe pozycje, drugi zero. Ponowny proces po restarcie nie przyznaje nic. To dowód dla izolowanej bazy SQLite, bez testu zaniku zasilania.

@@ -32,3 +32,5 @@ Próba dwóch kart przy cofnięciu zgody wykonana w Chrome. Pozostaje kontrolowa
 Próba opóźnionego odczytu w karty.test.mjs wykonana. Kolejna kontrola powinna objąć opóźnioną samą odpowiedź sprawdzającą oraz przerwane połączenie w WebView.
 
 Po 406daad9. Powtórzyć na Linux i ChromeOS, sprawdzić utratę procesu w trakcie zapisu medalu, dopiąć ponowną ocenę do każdej korekty i identyfikować źródło ze wszystkich właściwych aktywności. Dodać trwały grafik i raport wizyty, potwierdzanie wersji przed archiwizacją próby oraz profilowanie dłuższej gry. Android wymaga osobnego środowiska.
+
+Przerwanie transakcji odznak sprawdzone. Pozostaje odbiór zaniku zasilania, zmiany daty i podłączenie korekt wszystkich źródeł.
