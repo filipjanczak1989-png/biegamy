@@ -5,6 +5,12 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  repertuar:['repertuar.mjs',[
+    ['pula.splice(i,1)','pula.slice(i,i+1)'],
+    ['pula[indeks]===poprzednie.get(grupa)','false'],
+    ['Object.freeze(teksty)','teksty'],
+    ['if(!wszystkie) throw','if(!wszystkie) return null; if(false) throw'],
+  ]],
   biblioteka:['biblioteka.mjs',[
     ['15*n*i','14*n*i'],
     ['cel:40','cel:39'],
@@ -143,7 +149,7 @@ function proba(test,mutacja) {
 }
 let liczba = 0;
 try {
-  for (const folder of ['studio','vision','core','body','produkt']) {
+  for (const folder of ['studio','vision','core','body','produkt','brain','profil']) {
     for (const f of fs.readdirSync(path.join(__dirname,folder),{recursive:true})) {
       if (/\.[cm]?js$/.test(f)) kopia(path.join('czeslaw-next',folder,f));
     }
@@ -154,7 +160,7 @@ try {
   }
   for (const [modul,[domyslny,lista]] of Object.entries(zestawy)) {
     const test = kopia('tests/czeslaw-next-'+modul+'.test.js');
-    const folder = 'czeslaw-next/'+(['prezentacja','proba','jakosc'].includes(modul)?'produkt':modul==='biblioteka'?'body':modul)+'/';
+    const folder = 'czeslaw-next/'+(['prezentacja','proba','jakosc','repertuar'].includes(modul)?'produkt':modul==='biblioteka'?'body':modul)+'/';
     for (const f of fs.readdirSync(path.join(korzen,folder))) {
       if (/\.[cm]?js$/.test(f)) kopia(folder+f);
     }

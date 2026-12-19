@@ -328,3 +328,5 @@ main:has(.karta-ruchu[open]){min-height:0;padding-block:1rem}
  .lustro #miejsce>.wynik{font-size:clamp(2rem,10vw,23vh)}
  .lustro #miejsce>.wynik:not(:empty){overflow-wrap:anywhere}
 }
+
+#scena[data-mimika] .cz-glowa .cz-oko{animation:none!important}

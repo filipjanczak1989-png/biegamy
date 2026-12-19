@@ -22,6 +22,8 @@ import { strefy } from '../run/zawody.mjs';
 
 import { rejestrProb,pasek } from './jakosc.mjs';
 const proby=rejestrProb();
+import { repertuar,kwestieStudia } from './repertuar.mjs';
+const zdanie=repertuar();
 const $=id=>document.getElementById(id);
 const pulpit=$('miejsce');
 const funkcja=funkcje(window);
@@ -36,6 +38,22 @@ const aktywnoscGlosu=czy=>{$('cisza').hidden=!czy;};
 let mowa=kanal(window,opcje,napis,poza,(e,t)=>akcent(scena,e,t),aktywnoscGlosu);
 let mozg,glowny,stan='Start',tryb,pauza,dodaj,koniec;
 let powrotO=null;
+let spojrzenieO=0;
+function mimika() {
+  scena.dataset.mimika='lokalna';
+  if(document.hidden || opcje.lekki || !funkcja.ruch || teraz()<spojrzenieO) return;
+  spojrzenieO=teraz()+2200+Math.random()*4900;
+  if(['ziewa','taniec','gazeta'].includes(scena.dataset.stan)) return;
+  // Obie powieki ruszają się razem. Nie odczytujemy pozycji rozmówcy.
+  const gest=Math.random();
+  const kierunek=gest<.5?-1:1;
+  for(const oko of scena.querySelectorAll('.cz-oko')) {
+    if(gest<.8) oko.animate?.([{transform:'scaleY(1)'},{transform:'scaleY(.04)',offset:.42},{transform:'scaleY(1)'}],
+      {duration:185,easing:'ease-in-out',iterations:gest<.09?2:1});
+    else oko.animate?.([{translate:'0px'},{translate:kierunek*1.6+'px 0px',offset:.27},{translate:kierunek*1.6+'px 0px',offset:.77},{translate:'0px'}],
+      {duration:1050,easing:'ease-in-out'});
+  }
+}
 let bledy=0,diagKamery=null,poprzedni=0;
 const zasoby=new Set();
 function cykl(fn,ms=100) {
@@ -143,7 +161,7 @@ function podsumuj(t,wynik,sukces=true) {
   tryb='podsumowanie';
   if(sukces) {
     poza('brawo');
-    mowa.powiedz('meta');
+    mowa.powiedz(tryb==='podsumowanie' && ['Body','Studio','Lustro'].includes(stan)?zdanie('meta'):'meta');
   } else {
     poza('gotowy');
     napis('Sesja zakończona.');
@@ -167,6 +185,7 @@ const ikony=[
 function dom() {
   ekran('Co dziś robimy?','Studio BiegaMy   /   Recepcja');
   poza('witaj');
+  napis(kwestieStudia[zdanie('powitanie')]);
   const box=el(pulpit,'div','','kafelki');
   const karty=[['Studio','Trening','Samodzielnie lub w grupie'],['Oddech','Oddech','Rytm i wyciszenie'],
     ['Coach','Analiza','Historia przykładowa'],['Rozmowa','Rozmowa','Polecenia i pytania'],
@@ -201,6 +220,7 @@ function cwiczenie(div,id) {
 }
 function studio() {
   ekran(stan==='Body'?'Ćwiczenia wzmacniające':'Twój trening',stan==='Body'?'Body   /   zestawy':'Studio   /   panel trenera');
+  napis(kwestieStudia[zdanie('wybor')]);
   const a=pola();
   const profil=wybor(a,'Uczestnik',{brak:'Bez zapisu',A:'Przykład A',B:'Przykład B'});
   const ids=Object.keys(ruchy);
@@ -346,7 +366,7 @@ function prowadzenie(o) {
       poprzedni=kod;
       nag.textContent=nazwa(e.id)+' '+e.strona;
       cwiczenie(ilustracja,e.id);
-      mowa.powiedz(({pokaz:'pokaz',praca:'praca',przerwa:'odpoczynek'})[w.faza]);
+      mowa.powiedz(zdanie(w.faza));
       poza(w.faza==='przerwa'?'zegarek':'skupienie');
     }
     const praca=w.faza==='praca';
@@ -388,8 +408,11 @@ function prowadzenie(o) {
     if(w.pauza) {
       mowa.przerwij();
       poza('zegarek');
-      napis('Pauza. Złap oddech, poczekam.');
-    } else poza('skupienie');
+      mowa.powiedz(zdanie('pauza'));
+    } else {
+      poza('skupienie');
+      mowa.powiedz(zdanie('wznowienie'));
+    }
     cam?.wstrzymaj(w.pauza);
     mozg.polecenie(akcja);
     przycisk.textContent=w.pauza?'Wznów':'Pauza';
@@ -865,6 +888,17 @@ function glos() {
   const pokazGest=()=>{mowa.przerwij();poza(BM_NEXT_ALIVE.stany[gest.value],7);};
   gest.onchange=pokazGest;
   guzik(p,'Pokaż',pokazGest);
+  const odsluch=repertuar();
+  const proby=el(pulpit,'div','','pola');
+  const kontekst=wybor(proby,'Sytuacja',{powitanie:'Powitanie',wybor:'Plan',pokaz:'Pokaz ruchu',praca:'Start serii',przerwa:'Odpoczynek',pauza:'Pauza',wznowienie:'Wznowienie',meta:'Gratulacje',blad:'Błąd ustawień',kadr:'Ustawienie',recznie:'Ręczne liczenie',analiza:'Analiza',zart:'Żart',grupa:'Grupa',koniec:'Zakończenie'});
+  guzik(proby,'Kolejna kwestia',()=>{
+    const k=kontekst.value;
+    const id=odsluch(k);
+    const gesty={zart:'smiech',blad:'zdziwienie',powitanie:'macha',meta:'brawo',analiza:'mysli',koniec:'zegnaj',pauza:'zegarek'};
+    mowa.przerwij();
+    poza(gesty[k]??'skupienie');
+    mowa.powiedz(id);
+  });
   const glosy=polskie(window);
   if (!glosy.length) {
     opis('Brak lokalnego polskiego głosu. Dostępne są napisy.');
@@ -1106,6 +1140,7 @@ if(location.pathname==='/ekrany' && ['http:','https:'].includes(location.protoco
     robot,transmisja,cwiczenie,el,widoki,podglad,szkielet,funkcja,cykl});
 } else {
 setInterval(()=>{
+  mimika();
   if(powrotO!==null && teraz()>=powrotO) recepcja();
   if(!diag.hidden && !obs)diag.querySelector('pre').textContent=JSON.stringify({stan,tryb,bledy,zadania:zasoby.size,
     mowa:mowa.statystyki(),kamera:diagKamery},null,2);

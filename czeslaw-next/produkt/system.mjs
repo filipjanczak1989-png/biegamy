@@ -1,7 +1,9 @@
 import { regulator } from './jakosc.mjs';
 import { kamera } from '../studio/kamera.mjs';
 import { statystyki } from '../profil/profil.mjs';
-import { wiedza } from '../brain/kontekst.mjs';
+import { wiedza as publiczne } from '../brain/kontekst.mjs';
+import { kwestieStudia } from './repertuar.mjs';
+const wiedza=Object.freeze({...publiczne,...kwestieStudia});
 
 export function funkcje(w) {
   const lokalnie=w.location.protocol==='file:';

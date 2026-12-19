@@ -15,3 +15,5 @@ Aktualizacja po próbie mostka. Walidacja formatu i odcięcie poprzedniej sesji 
 0.3. Zachować kontrole z CHROMEOS.md i WIDOKI.md. Powtarzać próby modelu w parach o tej samej długości i konfiguracji okien. Dalej katalog ruchów, zatwierdzone kwestie, odzyskiwanie treningu i próby odporności. Przy wznowieniu sprawdzać git status i ostatni commit w izolowanym worktree.
 
 Biblioteka zawiera 40 ćwiczeń. Zlecić trenerowi ocenę opisów, kątów rysunków, dawek i przejść. Nie rozszerzać na tej podstawie kwalifikacji Vision.
+
+Po odsłuchu. Sprawdzić naturalność 150 kwestii i reakcje na urządzeniu, powtórzyć próby po odłączeniu sieci. Dalej testy trwałości i odporności sesji, scenariusze Ultra i kwalifikacja Vision. Nie odblokowywać liczenia.

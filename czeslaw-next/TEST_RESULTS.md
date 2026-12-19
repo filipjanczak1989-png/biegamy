@@ -117,3 +117,7 @@ Powtórka całej regresji bez Chromium, node --test --test-concurrency=2 "tests/
 0.3 Alpha. 270/270 testów Next, 89/89 mutacji. Chromium przeszło plik offline, trzy układy lustra w dwóch rozdzielczościach, zmianę uczestnika, awaryjne przerwanie, utratę widoczności kostki, odmowę kamery, emulację interfejsów ChromeOS z deviceMemory 2, pięć okien i ponowne połączenie. 37 zrzutów po zmianach oraz 28 bazowych. Wyniki realnego modelu na syntetycznym wejściu w lab/PROBY.md.
 
 Pełna regresja uruchomiona z 7c81406c przed kolejną iteracją biblioteki dała 5147 zaliczonych, 0 błędów i 1 pominięty test migracji na 5148. Czas 425,1 s. Próbę przeprowadzono bez przeglądarki. Biblioteka, Body i strefy po zmianach 15/15. Sprawdzono czasy pięciu zestawów i wygenerowanie wszystkich ilustracji w Chromium.
+
+## Głos po bibliotece
+
+13/13 testów repertuaru i powiązanych modułów. 98/98 mutacji wykrytych. Chromium offline, emulacja odmowy, 40 pokazów i próba 10 powitań w laboratorium zakończone poprawnie po naprawie współdzielenia kolejki. Pierwszy ponowny start przeglądarki zatrzymany przy niskiej wolnej pamięci, kolejny przeszedł bez zmiany progu. Pomiar System.Speech opisany w GLOS.md.

@@ -266,6 +266,15 @@ async function testuj() {
     }
   }
   await odczyt("document.querySelector('.wiecej summary').click()");
+  await klik('Głos');
+  const kwestie=new Set();
+  for(let i=0;i<10;i++) {
+    await klik('Kolejna kwestia');
+    kwestie.add(await odczyt("document.querySelector('#dymek').textContent"));
+  }
+  assert.equal(kwestie.size,10);
+  await foto('glos-proba');
+  await odczyt("document.querySelector('.wiecej summary').click()");
   await klik('Robot');
   await foto('robot-panel');
   assert.ok(await odczyt("Array.from(document.querySelectorAll('#miejsce button')).every(b=>b.getBoundingClientRect().bottom<=innerHeight)"));
