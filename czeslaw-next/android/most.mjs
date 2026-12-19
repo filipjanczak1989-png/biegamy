@@ -1,3 +1,4 @@
+import { sprawdzWznowienie } from './wznowienie.mjs';
 import { bieg } from '../run/bieg.mjs';
 import { strefy } from '../run/zawody.mjs';
 import { rdzen } from '../core/rdzen.mjs';
@@ -9,7 +10,9 @@ export function urzadzenie({zrodlo, rodzaj, plan=[], zatwierdzony=false, progi, 
   if (!['telefon','symulator'].includes(zrodlo)||!typy.includes(rodzaj)) throw Error('Tryb.');
   if (plan.length && zatwierdzony!==true || rodzaj==='Plan trenera' && !plan.length) throw Error('Brak zatwierdzonego planu.');
   const klucz=JSON.stringify([zrodlo,rodzaj,plan,progi]);
-  if (zapis && (zapis.klucz!==klucz || zapis.stan?.zakonczony)) throw Error('Niezgodny zapis.');
+  if(zapis!=null) sprawdzWznowienie(zapis,klucz,plan);
+  plan=structuredClone(plan);
+  progi=structuredClone(progi);
   const silnik=bieg({plan,wznow:zapis?.stan,teraz});
   const core=rdzen();
   core.panel({typ:'trening'});
@@ -20,9 +23,11 @@ export function urzadzenie({zrodlo, rodzaj, plan=[], zatwierdzony=false, progi, 
   let pauza=!!zapis;
   let ostatnieOstrzezenie=-Infinity;
   let sygnal=false;
+  let poprzedniEtap=-1;
+  let poprzednio=null;
   if (progi) strefy({},progi);
   function odbierz(e) {
-    if(koniec || e.zrodlo!==zrodlo || !Number.isSafeInteger(e.nr) || e.nr<=nr ||
+    if(koniec || !e || e.zrodlo!==zrodlo || !Number.isSafeInteger(e.nr) || e.nr<=nr ||
       !Number.isSafeInteger(e.t) || e.t<t || !['pomiar','pauza','wznow','stop','kolo'].includes(e.typ)) return null;
     t=e.t;
     nr=e.nr;
@@ -30,6 +35,8 @@ export function urzadzenie({zrodlo, rodzaj, plan=[], zatwierdzony=false, progi, 
       core.panel({typ:e.typ});
       pauza=e.typ==='pauza';
     }
+    // Okrążenie należy do chwili naciśnięcia, nawet bez nowego pomiaru GPS.
+    if(e.typ==='kolo') silnik.krok(t);
     const w=e.typ==='pomiar'?silnik.krok(t,pauza?{}:{gps:e.gps,bpm:e.bpm}):
       e.typ==='kolo'?silnik.okrazenie():silnik[e.typ](t);
     if(w.zakonczony) {
@@ -39,11 +46,14 @@ export function urzadzenie({zrodlo, rodzaj, plan=[], zatwierdzony=false, progi, 
     const etap=plan[w.etap];
     const mEtapu=w.m-w.odM;
     const pozostalo=etap?.metry==null?null:etap.metry-mEtapu;
+    const przed=w.etap===poprzedniEtap ? poprzednio : etap?.metry;
+    poprzedniEtap=w.etap;
+    poprzednio=pozostalo;
     const ostrzezenia=[];
     if(!pauza && !koniec && t-ostatnieOstrzezenie>=20000) {
       if(w.brakGPS) ostrzezenia.push('Nie mam sygnału GPS.');
       else if(sygnal && w.brakBpm) ostrzezenia.push('Straciłem sygnał pulsometru. Nie będę zgadywał tętna.');
-      else if(pozostalo!==null && Math.round(pozostalo)===200) ostrzezenia.push('Zostało 200 metrów odcinka.');
+      else if(pozostalo!==null && przed>200 && pozostalo<=200 && pozostalo>=190) ostrzezenia.push('Zostało około 200 metrów odcinka.');
       else if(w.wygladzone && etap?.tempo && w.wygladzone<etap.tempo[0]) ostrzezenia.push('Trochę za szybko względem planu.');
       if(ostrzezenia.length) ostatnieOstrzezenie=t;
     }

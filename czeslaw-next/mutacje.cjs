@@ -5,6 +5,16 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const korzen = path.resolve(__dirname, '..');
 const zestawy = {
+  android:['most.mjs',[
+    ["if(e.typ==='kolo') silnik.krok(t);",''],
+    ['plan=structuredClone(plan);',''],
+    ['przed>200 && pozostalo<=200','pozostalo===200'],
+    ['  krok = null;','', 'telefon.mjs'],
+    [" || Object.hasOwn(e,'zrodlo')",'', 'telefon.mjs'],
+    ['k.odcinek===k.ms-t','true','wznowienie.mjs'],
+    ['Number.isSafeInteger(k.ms) && k.ms>t &&','Number.isSafeInteger(k.ms) &&','wznowienie.mjs'],
+    ['s.sumaBpm>=s.probkiBpm','true','wznowienie.mjs'],
+  ]],
   robotyka:['model.mjs',[
     ['blokada ||= powod','blokada = powod'],
     ['if(!blokada) ostatni=chwyt','ostatni=chwyt'],

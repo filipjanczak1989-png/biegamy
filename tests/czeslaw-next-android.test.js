@@ -51,3 +51,56 @@ test('eksport odmawia brakującej trasy lub pomieszanej kolejności',()=>{
   assert.throws(()=>eksport([p,p],'symulator'));
   assert.match(eksport([p],'symulator').gpx,/<name>symulator<\/name>/);
 });
+test('awaria i wznowienie nie sklejają trasy ani nie odtwarzają pulsu',()=>{
+  const b=urzadzenie(o);
+  for(let i=1;i<=340;i++) b(e(i));
+  const k=b(e(341,'kolo'));
+  assert.equal(k.ms,341000);
+  const c=urzadzenie({...o,zapis:JSON.parse(JSON.stringify(k.zapis)),teraz:500000});
+  const w=c(e(501));
+  assert.equal(w.ms,k.ms);
+  assert.equal(w.bpm,null);
+  assert.equal(w.pauza,true);
+  c(e(503,'wznow'));
+  assert.equal(c(e(504)).m,k.m);
+  assert.ok(c(e(505)).m>k.m);
+});
+test('odrzucone sprzeczne agregaty, ukryty ślad i uszkodzone międzyczasy',()=>{
+  const b=urzadzenie(o);
+  for(let i=1;i<=340;i++) b(e(i));
+  const zapis=b(e(341,'kolo')).zapis;
+  for(const z of [{klucz:zapis.klucz},false,{},0]) {
+    assert.throws(()=>urzadzenie({...o,zapis:z}));
+  }
+  for(const zmien of [
+    s=>{s.gps={};},s=>{s.ms=-1;},s=>{s.odM=1;},s=>{s.zakonczony=true;},
+    s=>{s.probkiBpm=0;},s=>{s.sumaBpm=1;},s=>{s.kilometry=[];},
+    s=>{s.kilometry[0].metr=1001;},s=>{s.kilometry[0].odcinek=0;},
+    s=>{s.okrazenia[0].m+=1;},s=>{s.okrazenia[0].ms+=1;},
+    s=>{s.okrazenia.push(s.okrazenia[0]);},s=>{s.okrazenia[0].lat=0;},
+  ]) {
+    const z=structuredClone(zapis);
+    zmien(z.stan);
+    assert.throws(()=>urzadzenie({...o,zapis:z}));
+  }
+});
+test('komunikat także przy przeskoczeniu progu 200 m i kopia planu',()=>{
+  const plan=[{metry:501}];
+  const b=urzadzenie({...o,plan,zatwierdzony:true});
+  plan[0].metry=100;
+  const komunikaty=[];
+  for(let i=1;i<=140;i++) {
+    const w=b(e(i));
+    if(w.komunikat) komunikaty.push(w.komunikat);
+  }
+  assert.deepEqual(komunikaty,['Zostało około 200 metrów odcinka.']);
+});
+test('po błędzie otwarcia WebView nie kieruje zdarzeń do poprzedniego biegu',async()=>{
+  await import('../czeslaw-next/android/telefon.mjs');
+  globalThis.otworz(null,0);
+  assert.equal(globalThis.przyjmij(e(1)),null);
+  const tik={nr:1,t:1000,typ:'pomiar'};
+  assert.equal(globalThis.przyjmij(tik).ms,1000);
+  assert.throws(()=>globalThis.otworz({},0));
+  assert.equal(globalThis.przyjmij({...tik,nr:2}),null);
+});

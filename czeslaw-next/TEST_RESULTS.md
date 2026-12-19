@@ -109,3 +109,7 @@ Regresja uruchomiona po Run dała 5124 zaliczone, 1 błąd, 1 pominięty. Test 4
 Robot, produkt i prezentacja 16/16. Cały katalog mutacji 69/69 wykrytych. Chromium offline przeszło rozłączenie podczas próby, zatrzymanie, ponowną próbę i odbiór. Obejrzano widok dwóch ramion.
 
 Po zmianie Race 20/20 w zestawie Race, produkt i prezentacja. Zestaw Next 261/261, mutacje 74/74. Chromium offline przeszło 48 h, zmianę strategii i odnowienie akceptacji, przypomnienie i międzyczasy. Test wysokości wykrył 1103 px zamiast 1080. Po korekcie i ponownym obejrzeniu 1920 × 1080 bez przewijania. Oba pionowe widoki mieszczą się na ekranie. Drugi przebieg całego repozytorium dał 5137 zaliczonych, 1 błąd w 420, 1 pominięty. W tym czasie działały też inne procesy testowe. Po ich zakończeniu 420 przeszedł 5/5. Nie uruchamiać jednocześnie testów tworzących pliki tymczasowe i skanu całego drzewa.
+
+Po zmianie mostka 265/265 testów Next i 82/82 mutacji. W tym 8 testów Androida. Zasób silnik.html z esbuild 0.25.12 sprawdzony w Node VM. Utworzenie biegu, odtworzenie w pauzie oraz odmowa po błędnej inicjalizacji przeszły. Brak narzędzi java, javac, gradle, adb i kotlinc w PATH.
+
+Powtórka całej regresji bez Chromium, node --test --test-concurrency=2 "tests/*.test.js". Wynik 5143 testy, 5142 zaliczone, 0 błędów, 1 pominięty z powodu migracji poza commitem. Czas 596,4 s. Przebieg rozpoczął się przed zakończeniem zmian mostka Androida. Końcowy zestaw 265 testów Next sprawdzono również niezależnie po zmianach.

@@ -40,3 +40,7 @@ Poprawiono format pamięci podręcznej laboratorium. Wagi bin, task i onnx zapis
 Robot. Kontrola odcinków toru przed podaniem, zamrożenie obu ramion po awarii, zachowanie pierwszej przyczyny zatrzymania, widoczny ładunek. Odebranie przedmiotu w czasie powrotu nie odtwarza go na tacy.
 
 Race i Ultra. Szybsza druga połowa, odczyt wybranego okrążenia, minuty przypomnień i unieważnianie akceptacji po zmianie. Naprawiono zagubioną minutę przed symulowanym postojem.
+
+Android. Walidator odtworzenia odrzuca niespójny stan, ślad GPS w agregatach i zmienione międzyczasy. Po błędzie otwarcia silnik odłącza poprzedni kanał. Próba w Node potwierdziła wznowienie w pauzie. Brak APK i kwalifikacji terenowej.
+
+Punkt przekazania 0.2 Alpha. Regresja 5142 zaliczone, 0 błędów i 1 pominięty. Dla tej wersji nadal nie ma decyzji wydawniczej, kwalifikacji Vision ani odbioru Androida. Wznowienie według NEXT_TASKS.md.

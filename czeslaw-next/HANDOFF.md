@@ -21,3 +21,5 @@ Uruchom według [STUDIO.md](STUDIO.md). Wersję przenośną z czystego commitu s
 Przed opcjonalnym testem Vision przygotuj 13 plików komendą z [instrukcji Studio](STUDIO.md). Wcześniejsze wzmianki o pobieraniu wag przy starcie dotyczą 0.1. Laboratorium ma oddzielną instrukcję w lab/README.md.
 
 Przejrzeć [kontrakt](integracja/README.md) i granice zgody. Fabryka testowa wydaje oba uchwyty w procesie testowym. Wymaga całkowicie oddzielnej autoryzacji serwerowej przed próbą z prawdziwymi kontami.
+
+Weryfikacja 0.2 Alpha. Osobno uruchomić testy repozytorium i Chromium. Profil przeglądarkowy w katalogu roboczym jest przejściowy. Przejrzeć w szczególności awarie sesji Androida, brak automatycznego potwierdzania zdarzeń Ultra, odcięcie starego uczestnika i ograniczenia widoczności sylwetki. Blokada liczenia pozostaje.

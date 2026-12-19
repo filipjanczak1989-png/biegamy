@@ -9,3 +9,5 @@ Bazą jest 29326638, wersja 0.1 Alpha. Aktualny stan w PROGRESS.md i TEST_RESULT
 3. Kontrakt próbny znajduje się w integracja/README.md. Po testach Ultra i awarii robota kolejne prace obejmują odzyskiwanie próbek po przerwaniu procesu Android, testy odcięcia WebView i testy kontraktu na styku warstw. Warstwa kont pozostaje odłączona.
 4. Przed próbami Androida sprawdzić dostępność JDK i SDK, następnie zbudować pakiet i przejść odbiór usług terenowych.
 5. Przy kwalifikacji Vision użyć docelowego sprzętu i ręcznych oznaczeń. Sprawdzić ciągłość, błędy powtórzeń i opóźnienie, a także obecność drugiej osoby. Żadnej automatycznej zmiany progów, trybu liczenia ani dostępu do urządzeń.
+
+Aktualizacja po próbie mostka. Walidacja formatu i odcięcie poprzedniej sesji są gotowe w JS. Dalej sprawdzić w izolacji przerwane zapisy, opóźnione odpowiedzi renderera i monotoniczność kolejnych potwierdzeń po ponownym uruchomieniu. Nie utrwalać surowych próbek. Dopiero po uzyskaniu dostępu do JDK, SDK i urządzenia osobno zweryfikować proces usługi, wygaszony ekran i odbiorniki.

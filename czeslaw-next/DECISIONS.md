@@ -27,3 +27,5 @@ MediaPipe i ONNX pozostały w laboratorium. Szybkość na sztucznym kadrze z ma�
 Kadr wymaga 900 ms obserwacji z lukami do 250 ms. To robocza informacja o widoczności. Zdarzenie granicy słowa synchronizuje akcent animacji, bez deklaracji dokładności fonemów. Dedykowane stanowisko Vision w tej wersji oznacza przeniesienie koordynatora i podglądu razem na osobny komputer bez transmisji obrazu.
 
 Symulator całkuje odległość po jednej sekundzie. Poprzedni wzór stosował bieżące tempo do całej historii. Jawne null w silniku biegu przerywa pomiar natychmiast. Brak pola zachowuje limit oczekiwania odbiornika. Osobna funkcja powtórki odcina zależności od analiz klubowych.
+
+Na granicy WebView źródło nadaje wejście natywne. Obiekt już oznaczony źródłem jest odrzucany. Przerwa po awarii oznacza nowy ślad. Walidator sprawdza spójność agregatów. Nie potwierdza autentyczności pochodzenia.
