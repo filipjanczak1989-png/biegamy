@@ -170,6 +170,18 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
       el(root,'p',(o?.name??'Wyzwanie')+' · '+w.km+' km · '+w.od+' do '+w.koniec)
     }
     el(root,'p','Brak zatwierdzonego odczytu wydarzeń. Przyjmowanie kilometrów, deklaracje i przyznawanie odznak są wyłączone.','uwaga')
+    const wynik=await api('probaAkcji')
+    el(root,'h2','Próba kwalifikacji · World')
+    if(wynik.stan==='brak')el(root,'p','Najpierw zakończ przejście w World. Gra i symulator nie zasilają zbiórki.')
+    else{
+      el(root,'p','Źródło: '+wynik.zrodlo+'. Wynik wirtualny nie kwalifikuje się. Bez zmian w akcji.')
+      if(wynik.stan==='archiwum')el(root,'strong','Archiwum próby · bez naliczenia')
+      else przycisk(root,'Zamknij próbę World',async()=>{
+        await api('zamknijProbe')
+        await dalej()
+        return 'Próba zakończona.'
+      })
+    }
     el(root,'h2','Cegiełki · wyzwanie dnia')
     el(root,'p',d.wyzwanie.opis+' · Podgląd zadania bez zapisu wyniku.')
     el(root,'h2','Warunki odznak akcji')
@@ -202,6 +214,36 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
     await dalej()
     return 'Posiłek zapisany w dniu testowym.'
   },'glowny')
-  for(const w of d.lista)el(root,'p',w.pora+' · '+w.kcal+' kcal')
+  const formularz=el(root,'details')
+  el(formularz,'summary','Porcja z etykiety')
+  el(formularz,'p','Wybierz porę powyżej. Wpisz masę porcji i wartości z etykiety na 100 g.')
+  const pola={}
+  for(const [n,opis] of Object.entries({gramy:'Porcja (g)',kcal:'Energia (kcal)',bialko:'Białko (g)',tluszcz:'Tłuszcz (g)',wegle:'Węglowodany (g)'})){
+    const pole=el(el(formularz,'label',opis),'input')
+    pole.type='number'
+    pole.min=n==='gramy'?'1':'0'
+    pole.max=n==='gramy'?'5000':n==='kcal'?'1000':'100'
+    pole.step=n==='gramy'?'1':'any'
+    pole.required=true
+    pola[n]=pole
+  }
+  const numer=klucz()
+  przycisk(formularz,'Zapisz porcję',async()=>{
+    const dane={}
+    for(const [n,pole] of Object.entries(pola)){
+      if(!pole.reportValidity())return 'Sprawdź dane porcji.'
+      dane[n]=pole.valueAsNumber
+    }
+    if(dane.bialko+dane.tluszcz+dane.wegle>100.00001)return 'Składniki przekraczają 100 g.'
+    await api('porcja',{...dane,data:d.data,pora:+pora.value,klucz:numer})
+    await dalej()
+    return 'Porcja zapisana.'
+  })
+  const sklad=m=>['Białko','Tłuszcz','Węglowodany'].map((n,i)=>n+' '+m[i].toLocaleString('pl-PL')+' g').join(' · ')
+  for(const w of d.lista){
+    el(root,'p',w.pora+' · '+w.kcal+' kcal')
+    if(w.makro)el(root,'small',w.gramy+' g · '+sklad(w.makro))
+  }
+  if(d.makro)el(root,'p','Skład z etykiet ('+d.porcje+' z '+d.lista.length+') · '+sklad(d.makro))
   el(root,'strong',d.lista.length?'Razem · '+d.kcal+' kcal':'Brak posiłków.')
 }

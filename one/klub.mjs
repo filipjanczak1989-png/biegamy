@@ -1,4 +1,5 @@
 import {dziennikMedali} from './los-medalu.mjs'
+import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import '../js/jedzenie-paliwo.mjs'
@@ -35,7 +36,7 @@ export function klub(plik=':memory:'){
         AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       ORDER BY nr DESC LIMIT 30`)
-    const jedzenie=db.prepare("SELECT nr,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='posilek' AND data=? ORDER BY nr")
+    const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
     const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
@@ -152,6 +153,47 @@ export function klub(plik=':memory:'){
         return moje.concat(lista.filter(w=>w.konto!==konto).slice(0,30-moje.length)
           .map(w=>({moja:false,dzien:w.wartosc})))
       }
+      if(typ==='probaAkcji'||typ==='zamknijProbe'){
+        pola([])
+        const id='proba-world-1'
+        const zamknieta=poprzedni.get(org,konto,autor,id)
+        if(zamknieta)return {stan:'archiwum',zrodlo:zamknieta.wartosc?'gra':'symulacja',zaliczono:false}
+        const gra=p.wykonaj(s,'historiaGry').at(-1)
+        if(!gra){
+          wymagaj(typ==='probaAkcji',409)
+          return {stan:'brak'}
+        }
+        // Stałe okno techniczne. Zmienna jest tylko próbka World z bieżącego konta.
+        const utc=Date.parse('2026-01-01T10:00Z')
+        const okno={start:'2026-01-01',koniec:'2026-01-01',limitM:100000,wystartowala:true}
+        const wynik=rozlicz(okno,[{...gra,id:'world',wersja:1,typ:'Spokojny',ext:null,aktywna:true,utc}],utc)
+        wymagaj(wynik.metry===0&&!wynik.nowe.length,409)
+        const koniec=typ==='zamknijProbe'
+        if(koniec)wpis.run(org,konto,typ,stan.data,autor,id,Number(gra.zrodlo==='gra'))
+        return {stan:koniec?'archiwum':'ocena',zrodlo:gra.zrodlo,zaliczono:false}
+      }
+      if(typ==='porcja'){
+        pola(['pora','klucz','data','gramy','kcal','bialko','tluszcz','wegle'])
+        wymagaj(q.data===stan.data,409)
+        wymagaj(Number.isInteger(q.pora)&&posilki[q.pora])
+        wymagaj(Number.isInteger(q.gramy)&&q.gramy>0&&q.gramy<=5000)
+        wymagaj(Number.isFinite(q.kcal)&&q.kcal>=0&&q.kcal<=1000)
+        const makro=[q.bialko,q.tluszcz,q.wegle]
+        wymagaj(makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001)
+        const energia=Math.round(q.kcal*q.gramy/100)
+        wymagaj(energia<=10000)
+        db.exec('BEGIN IMMEDIATE')
+        try{
+          const r=dodaj(q.klucz,q.pora*10001+energia,stan.data)
+          const autorEtykiety='etykieta/'+q.klucz
+          const etykieta=JSON.stringify([q.gramy,q.kcal,...makro])
+          if(r.powtorzenie){
+            wymagaj(poprzedni.get(org,konto,autorEtykiety,etykieta),409)
+          }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1)
+          db.exec('COMMIT')
+          return r
+        }catch(e){db.exec('ROLLBACK');throw e}
+      }
       if(typ==='posilek'){
         pola(['pora','kcal','klucz','data'])
         wymagaj(q.data===stan.data,409)
@@ -160,11 +202,29 @@ export function klub(plik=':memory:'){
       }
       wymagaj(typ==='dzien')
       pola([])
-      const lista=jedzenie.all(org,konto,stan.data).map(w=>({nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}))
+      const etykiety=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
+      const dane=new Map(etykiety.all(org,konto,stan.data).map(w=>[w.autor,JSON.parse(w.klucz)]))
+      const suma=[0,0,0]
+      let porcje=0
+      const lista=jedzenie.all(org,konto,stan.data).map(w=>{
+        const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
+        if(w.rodzaj==='porcja'){
+          const [gramy,,...makro]=dane.get('etykieta/'+w.klucz)
+          wynik.gramy=gramy
+          wynik.makro=makro.map((x,i)=>{
+            const dziesiate=Math.round(x*gramy/10)
+            suma[i]+=dziesiate
+            return dziesiate/10
+          })
+          porcje++
+        }
+        return wynik
+      })
+      const makro=porcje?suma.map(x=>x/10):null
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       const kat=paliwo.kategoria(stan.data,[{date:stan.data,type:a.plan[stan.dzien],status:'planned'}],[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
-      return {wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],lista,posilki,
+      return {wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],lista,posilki,makro,porcje,
         kcal:lista.reduce((s,w)=>s+w.kcal,0),wskazowka:paliwo.TEKSTY[kat],
         zasady:globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(o=>o.id.startsWith('akcja-')).map(({id,name,desc})=>({id,name,desc})),
         akcja:globalThis.BM_MIASTO.ulicaZLicznika(null).status,

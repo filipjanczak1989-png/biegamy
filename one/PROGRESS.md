@@ -57,3 +57,5 @@ Po audycie. b953f7e1 w płytkiej kopii bez cache zwrócił 503 dla Next, trasy i
 Audyt MEDIUM. los-medalu.test.mjs 4/4. Spis 144 pozycji, 16 kategorii, korekta 5000 na 4999 m i powrót, usunięcie, restart, konflikt, podwójne żądanie, cofnięcie zgody oraz powrót członka. Polityka statusów jest kontraktem. Brak automatycznej obsługi wszystkich zdarzeń oryginalnej aplikacji.
 
 Społeczność. 7/7 testów klubu. Reakcja innej osoby z tej samej grupy, gotowa wiadomość, ponowienie po restarcie i odrzucenie po wycofaniu wpisu. Zdarzenia pozostają w próbnej bazie, bez wolnego tekstu.
+
+Runda IV. Klub i akcje 14/14. Chrome potwierdził 650 kcal z dwóch wpisów, skład jednej porcji, reakcję i gotową wiadomość z drugiego konta HTTP, wycofanie oraz odrzucenie World i archiwum techniczne. Obejrzano obrazy porcja, wsparcie i archiwum. Bez danych historycznych, naliczeń i wpłat.

@@ -145,3 +145,38 @@ test('okno 30 wiadomości nie oznacza starszych jako przeczytanych',t=>{
   for(const w of wiadomosci)api(a,'przeczytano',{nr:w.nr})
   assert.equal(api(a,'powiadomienia').nowe,0)
 })
+
+test('porcje liczą skład na 100 g, starszy wpis daje tylko energię',t=>{
+  const {a,b,api,restart}=proba(t)
+  const data='2026-01-01'
+  const q={pora:0,gramy:150,bialko:6,tluszcz:8,wegle:26,kcal:200,klucz:'a'.repeat(32),data}
+  api(a,'posilek',{data,kcal:350,pora:1,klucz:'b'.repeat(32)})
+  assert.equal(api(a,'dzien').makro,null)
+  api(a,'porcja',q)
+  restart()
+  assert.equal(api(a,'porcja',q).powtorzenie,true)
+  for(const z of [{tluszcz:7},{wegle:90},{gramy:-5},{gramy:0},{bialko:null}]){
+    assert.throws(()=>api(a,'porcja',{...q,...z}))
+  }
+  const d=api(a,'dzien')
+  assert.deepEqual(d.makro,[9,12,39])
+  assert.equal(d.porcje,1)
+  assert.equal(d.kcal,650)
+  assert.equal(api(b,'dzien').makro,null)
+})
+
+test('World nie zasila akcji, archiwum próby nie odżywa po restarcie',t=>{
+  const {p,a,b,api,restart}=proba(t)
+  assert.equal(api(a,'probaAkcji').stan,'brak')
+  assert.throws(()=>api(a,'zamknijProbe'),{kod:409})
+  const q={kanal:'a'.repeat(32),nr:1,zrodlo:'symulacja',metry:120,punkty:20}
+  p.wykonaj(a,'wynikGry',q)
+  assert.equal(api(a,'probaAkcji').zaliczono,false)
+  assert.throws(()=>api(a,'zamknijProbe',{zrodlo:'gps'}))
+  const wynik=api(a,'zamknijProbe')
+  assert.equal(wynik.stan,'archiwum')
+  restart()
+  p.wykonaj(a,'wynikGry',{...q,nr:2,zrodlo:'gra'})
+  assert.deepEqual(api(a,'zamknijProbe'),wynik)
+  assert.equal(api(b,'probaAkcji').stan,'brak')
+})
