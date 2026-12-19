@@ -1,12 +1,35 @@
 # Android • decyzja i odtwarzanie
 
-## Runda V • bieżąca ścieżka debug
+## Wynik budowy debug po instalacji SDK
+
+Android • źródła 0f2ab10e73508713db63a63e4104d9501fb17dc1, Windows, JDK 17, Command-line Tools 24.0, Platform 35 r2, Build Tools 35.0.0. Debug 35 zadań w 8 min 54 s. Początkowa powtórka offline zatrzymała się na odmowie zapisu R.jar. Ponowienie poza piaskownicą z --offline --rerun-tasks zakończyło 35 zadań w 1 min 20 s. Oba pliki 4 056 149 B, identyczna lokalna suma SHA-256 przy tym samym lokalnym certyfikacie debug. SprawdzApk.java potwierdził podpis v2, wyrównanie ZIP, uprawnienia, aktywność startową, DEX i 16/16 zasobów. Odrzucił rozbieżność jednego bajtu w kopii index.html. Nie uruchomiono Androida.
+
+W PowerShell z katalogu repozytorium po przygotowaniu składników One i wskazaniu JAVA_HOME na JDK 17 użyj poniższych poleceń. Ta konfiguracja zakłada już zainstalowany oficjalny SDK w katalogu projektu. Ustawienia dotyczą bieżącego procesu.
+
+```powershell
+$root = Join-Path $PWD 'one/android/.cache'
+$env:ANDROID_HOME = Join-Path $root 'sdk'
+$env:ANDROID_USER_HOME = Join-Path $root 'android'
+$env:GRADLE_USER_HOME = Join-Path $root 'gradle'
+$env:JAVA_TOOL_OPTIONS = "-Duser.home=$root -Djava.io.tmpdir=$root -XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+node one/android/build.mjs
+if ($LASTEXITCODE) { throw 'Budowa nie powiodła się' }
+& "$env:JAVA_HOME/bin/java.exe" '-Dfile.encoding=UTF-8' one/android/SprawdzApk.java
+if ($LASTEXITCODE) { throw 'Kontrola APK nie powiodła się' }
+```
+
+Dla powtórki po pierwszej udanej budowie, bez zmian źródeł i bez pobierania zależności, uruchom z one/android polecenie `java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --offline --no-daemon --rerun-tasks :app:assembleDebug` z JDK 17 na PATH. Następnie wróć do katalogu repozytorium i ponów kontrolę. Inny certyfikat debug zmieni sumę. Nie przenoś klucza. SDK, cache i APK nie trafiają do Git. Pełną regresję z testem 420 wykonuj w odrębnym, czystym klonie bez binarnych plików roboczych.
+
+Gradle ostrzegł o odczycie metadanych SDK XML v4 przez komponent obsługujący do v3 i braku Platform-Tools. Oba przebiegi zakończyły się poprawnie. Nie sprawdzono działania WebView. Po dopuszczeniu osobnego emulatora z API 35 sprawdzić instalację na wybranym urządzeniu wirtualnym, start bez sieci, potwierdzenie pierwszego kroku mobilności, ponowne otwarcie po zatrzymaniu procesu, odzyskanie 1/16, obrót i dokończenie sesji. Bez serwera, kont rzeczywistych i dostępu do urządzeń fizycznych.
+
+## Przygotowanie zasobów
+
 
 Z katalogu repozytorium wykonaj `node one/instaluj.mjs`, potem `node one/android/pakiet.mjs`. Powstaje 16 zasobów pod one/android/.cache/pakiet. Zmiana zawartości Next lub logo względem sum oraz obcy plik zatrzymują pakowanie. Domyślna konfiguracja SERWER=false wczytuje stronę ze spakowanych zasobów. Bez adb reverse, bez kont klubowych. Poniższe opisy serwera dotyczą poprzedniego wariantu.
 
 Wskaż JAVA_HOME na JDK 17 oraz ANDROID_HOME na SDK z platforms/android-35 i build-tools/35.0.0 po [akceptacji licencji przez właściciela](https://developer.android.com/tools/sdkmanager#accept-licenses). Uruchom `node one/android/build.mjs --sprawdz`, a po kodzie 0 uruchom `node one/android/build.mjs`. Pierwsza kompilacja pobiera zależności. Oczekiwany plik to one/android/app/build/outputs/apk/debug/app-debug.apk. Host jest przeznaczony wyłącznie do prób syntetycznych.
 
-Zweryfikowano przenośny Temurin 17.0.21.1+2 w katalogu tymczasowym. Wynik kontroli Java 17 true, SDK false, kod 2. Brak APK i potwierdzenia na WebView. Chrome z przechwyceniem żądań wczytał ten pakiet i politykę CSP hosta. We wtorkowej mobilności po pierwszym potwierdzeniu i przeładowaniu widać 1/16. IndexedDB przechowuje tylko próbne kroki jednego profilu, rozdzielone tygodniem. Czyszczenie danych aplikacji usuwa postęp. Brak synchronizacji i dostępu do danych klubu. Po kompilacji powtórzyć bez sieci, po zabiciu procesu i po zmianie tygodnia.
+Zweryfikowano przenośny Temurin 17.0.21.1+2 w katalogu tymczasowym. Przed instalacją SDK kontrola zwracała kod 2. Aktualny wynik jest powyżej. Chrome z przechwyceniem żądań wczytał ten pakiet i politykę CSP hosta. We wtorkowej mobilności po pierwszym potwierdzeniu i przeładowaniu widać 1/16. IndexedDB przechowuje tylko próbne kroki jednego profilu, rozdzielone tygodniem. Czyszczenie danych aplikacji usuwa postęp. Brak synchronizacji i dostępu do danych klubu. Po kompilacji powtórzyć bez sieci, po zabiciu procesu i po zmianie tygodnia.
 
 ## Wcześniejsze decyzje i próby
 

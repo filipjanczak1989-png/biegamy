@@ -36,3 +36,5 @@ Po 406daad9. Powtórzyć na Linux i ChromeOS, sprawdzić utratę procesu w trakc
 Przerwanie transakcji odznak sprawdzone. Pozostaje odbiór zaniku zasilania, zmiany daty i podłączenie korekt wszystkich źródeł.
 
 V. Sprawdzić trwałość rozgrywki po utracie odpowiedzi przed powrotem do tygodnia, retencję kluczy i długą sesję GPU. Rozszerzyć korekty poza parę testową oraz raport sezonu poza mobilność. Sprawdzić powrót do wyboru zawodnika po pełnym zamknięciu procesu. Do wykonania trwały grafik, pełna kwalifikacja reguł 144 odznak, testy Androida po uzyskaniu SDK. Kontynuować z git rev-parse HEAD i instrukcją HANDOFF.md.
+
+Android • po odrębnej zgodzie na dodatkowe składniki i sprawdzeniu zasobów wykonać odbiór aplikacji według ANDROID_BUILD.md. Powtórzyć na docelowym urządzeniu dopiero po dopuszczeniu sprzętu.

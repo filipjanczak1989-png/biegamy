@@ -16,7 +16,7 @@ ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja ·
 ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
-ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • host i pakiet planu offline | Próba częściowa · [android-pakiet.test.mjs](android-pakiet.test.mjs), [widoki/android-offline.jpg](widoki/android-offline.jpg) | Chrome, testy pakietu, build kod 2 | SDK 35, APK, urządzenie i ciągłość podpisu
+ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug APK planu i mobilności | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | Dwie kompilacje, podpis v2 i 16 zasobów | emulator, sprzęt, pozostałe moduły i ciągłość podpisu
 ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • lokalne kody testowe | Próba częściowa · [bilety.test.mjs](bilety.test.mjs) | odtworzenie i ponowne użycie | tożsamość docelowa i profil
 ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny

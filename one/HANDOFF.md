@@ -46,3 +46,5 @@ Uzupełnienie rundy III. W proba.mjs odwzorowano zmianę zgody na dwóch kartach
 3. Po sesji World otwórz historię na dole tygodnia i sprawdź po restarcie. Scenariusz odbior-restart.mjs wymaga wolnego portu 8191. Wyniki wirtualne nie mogą trafić do rozliczeń. Osobno sprawdź wyniki-world.test.mjs. Poprzedni błąd sesji sterującej pozostaje otwarty. Do diagnostyki zbierz etap, zdarzenie, czas, utratę WebGL i stan ramki z proba.mjs.
 4. Instrukcja ANDROID_BUILD.md opisuje test bez serwera. Chrome ładuje paczkę z testowym przechwyceniem żądań. Do wykonania osobno kompilacja i odbiór Androida. Nie włączaj prawdziwych danych.
 5. Materiały obejmują widoki/sezon.jpg, korekta.jpg, world-bieg.jpg i android-offline.jpg w tym samym katalogu. Zobacz MACIERZ.md i wyniki na przypiętym SHA w opisie PR 9. To Alpha do audytu.
+
+Aktualizacja Android • debug APK z 0f2ab10e zbudowano lokalnie i sprawdzono według ANDROID_BUILD.md. Odbiór WebView pozostaje otwarty. APK obejmuje próbny plan i mobilność bez serwera.
