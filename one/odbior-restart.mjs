@@ -1,0 +1,63 @@
+import {spawn} from 'node:child_process'
+import {existsSync} from 'node:fs'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+import {createInterface} from 'node:readline'
+const origin='http://127.0.0.1:8191'
+for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny'])assert.ok(!existsSync('one/'+n+'.sqlite'))
+async function testuj(fn){
+  const p=spawn(process.execPath,['one/start.mjs'],{windowsHide:true,stdio:['pipe','pipe','inherit']})
+  const wyjscie=once(p,'exit')
+  const linie=createInterface({input:p.stdout})[Symbol.asyncIterator]()
+  async function szukaj(w){
+    while(true){
+      const x=await linie.next()
+      if(x.done)throw Error('Zatrzymany proces')
+      if(w.test(x.value))return x.value
+    }
+  }
+  async function login(konto){
+    p.stdin.write(konto+'\n')
+    const kod=(await szukaj(/[a-f0-9]{24}$/)).slice(-24)
+    const s=await api('demo',null,{konto,kod})
+    assert.equal((await post('demo',null,{konto,kod})).status,401)
+    return s
+  }
+  try{
+    await szukaj(/127\.0\.0\.1:8191/)
+    await fn(login)
+  }finally{
+    p.stdin.end()
+    assert.equal((await wyjscie)[0],0)
+  }
+}
+function post(typ,sesja,q={}){
+  return fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,sesja,q}),signal:AbortSignal.timeout(10000)})
+}
+async function api(...args){
+  const r=await post(...args)
+  assert.equal(r.status,200,args[0]+' '+r.status)
+  return r.json()
+}
+let stara
+await testuj(async login=>{
+  const s=stara=await login('b2')
+  const {data}=await api('dzien',s)
+  const q={pora:0,data,kcal:340,klucz:'a'.repeat(32)}
+  const r=await Promise.all([api('posilek',s,q),api('posilek',s,q)])
+  assert.equal(r.filter(w=>w.powtorzenie).length,1)
+  await api('importuj',s)
+  await api('rozstrzygnij',s,{wersja:1,decyzja:'duplikat'})
+  assert.equal((await api('medale',s,{wersja:2})).nowe.length,4)
+})
+await testuj(async login=>{
+  assert.notEqual((await post('dzien',stara)).status,200)
+  const s=await login('b2')
+  assert.equal((await api('dzien',s)).kcal,340)
+  assert.equal((await api('medale',s)).zmiany.length,4)
+  assert.equal((await api('medale',s,{wersja:2})).nowe.length,0)
+  const inna=await login('f1')
+  assert.equal((await api('dzien',inna)).kcal,0)
+  assert.deepEqual((await api('medale',inna)).historia,[])
+})
+console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, izolacja')

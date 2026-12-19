@@ -61,3 +61,7 @@ Społeczność. 7/7 testów klubu. Reakcja innej osoby z tej samej grupy, gotowa
 Runda IV. Klub i akcje 14/14. Chrome potwierdził 650 kcal z dwóch wpisów, skład jednej porcji, reakcję i gotową wiadomość z drugiego konta HTTP, wycofanie oraz odrzucenie World i archiwum techniczne. Obejrzano obrazy porcja, wsparcie i archiwum. Bez danych historycznych, naliczeń i wpłat.
 
 Android. 3/3 kontrole statyczne i negatywne hosta. node one/android/build.mjs kod 2. Brakuje Java i javac 17 oraz platforms/android-35 i build-tools/35.0.0. Bez APK, weryfikacji kompilacji i testów emulatora.
+
+Runda IV i odpowiedź na audyt PR 9. Kod 406daad9. Próby zakończone na dwóch świeżych kopiach z pustym cache npm. Odbiór i ograniczenia w AUDIT_RESPONSE.md, uruchomienie w INSTALACJA.md.
+
+Odbiór Chrome na czystej instalacji 406daad9. Rozszerzony test World zebrał 10 punktów, sprawdził pauzę, wznowienie, zapis i wykluczenie z akcji. Załączony obraz world-bieg. Kontrola rejestru i macierzy 2/2.

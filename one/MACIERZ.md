@@ -2,11 +2,11 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 38
-- Demonstrator · 86
-- Nie rozpoczęto · 33
-- Przetestowano integracyjnie · 7
-- Wymaga zgody · 6
+- W trakcie · 36
+- Demonstrator · 87
+- Nie rozpoczęto · 32
+- Przetestowano integracyjnie · 10
+- Wymaga zgody · 5
 - Wymaga sprzętu · 9
 
 ID | Zakres | Stan | Materiał | Sprawdzenie | Pozostaje
@@ -28,19 +28,19 @@ APP-004 | Generator, plan dnia i plan trenera | Nie rozpoczęto • zachowany ko
 APP-005 | Realizacja i analiza treningów | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-006 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-007 | Profil publiczny, zgody i prywatność | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-008 | Dziennik jedzenia, produkty i porcje | Demonstrator • Dziennik próbny i energia | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | produkty, porcje i makroskładniki
-APP-009 | Posiłki, przepisy, podsumowania i cele | Demonstrator • Suma dzienna | Widok · [widoki/jedzenie.jpg](widoki/jedzenie.jpg) | część lokalna | przepisy i cele żywieniowe
+APP-008 | Dziennik jedzenia, produkty i porcje | Demonstrator • porcja z etykiety | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/porcja.jpg](widoki/porcja.jpg) | powtórzenie i restart | brak katalogu produktów w One
+APP-009 | Posiłki, przepisy, podsumowania i cele | Demonstrator • energia i częściowe makro | Próba częściowa · [proba.mjs](proba.mjs), [widoki/porcja.jpg](widoki/porcja.jpg) | 150 g i starszy wpis | przepisy i cele żywieniowe
 APP-010 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator • Oryginalny mechanizm paliwa | Kod · [klub.mjs](klub.mjs) | część lokalna | zgoda żywieniowa i dane rzeczywiste
-APP-011 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator • udostępnienie i wycofanie serii | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/grupa.jpg](widoki/grupa.jpg) | restart i odświeżenie | oryginalny feed, zdjęcia, komentarze i reakcje
+APP-011 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator • publikacja mobilności, brawa, gotowa wiadomość, wycofanie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/wsparcie.jpg](widoki/wsparcie.jpg) | Chrome oraz drugie konto HTTP | bez zdjęć i swobodnych komentarzy
 APP-012 | Znajomi, zaproszenia i obserwowanie | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-013 | Prywatne wiadomości i blokady | Demonstrator • zdania w aktywnej relacji trenerskiej | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/skrzynka.jpg](widoki/skrzynka.jpg) | zmiana trenera i wycofanie zgody | oryginalny komunikator, blokady i archiwum
 APP-014 | Pojedynki i wydarzenia | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-015 | Powiadomienia i radio | Demonstrator • stan odczytu ostatnich 30 wiadomości | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/skrzynka.jpg](widoki/skrzynka.jpg) | zmiana ról i restart SQLite | radio, push i pozostałe zdarzenia
 APP-016 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-017 | Raporty, uwagi i czat | Demonstrator • Raport Body i rozmowa | Próba częściowa · [proba.mjs](proba.mjs) | część lokalna | pełna historia uwag
+APP-017 | Raporty, uwagi i czat | Demonstrator • komentarz przypisany do serii | Próba częściowa · [historia-serii.test.mjs](historia-serii.test.mjs), [widoki/analiza-serii.jpg](widoki/analiza-serii.jpg) | trener i zawodnik | pozostałe dyscypliny i raporty
 APP-018 | Zachowanie każdej pozostałej ścieżki z INDEKS.md | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-HER-001 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator • 144 definicje i przypięte reguły logów | Próba częściowa · [odznaki.test.mjs](odznaki.test.mjs), [widoki/odznaki-proby.jpg](widoki/odznaki-proby.jpg) | próg i okno oryginalnego wyzwania | pozostałe źródła, historia i grafiki
-HER-002 | Brak ponownego nadania | Przetestowano integracyjnie • lokalna historia próbna | Próba częściowa · [odznaki.test.mjs](odznaki.test.mjs), [proba.mjs](proba.mjs) | dwa żądania, ponowienie i restart | dane rzeczywiste i kontrola bazy
+HER-001 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator • 144 definicje, kontrola 16 kategorii | Próba częściowa · [los-medalu.test.mjs](los-medalu.test.mjs), [odznaki.test.mjs](odznaki.test.mjs) | próg 5 km i bramki wykluczeń | brak pełnej walidacji reguł i grafik
+HER-002 | Brak ponownego nadania | Przetestowano integracyjnie • jedna pozycja próbna i dziennik zmian | Próba częściowa · [los-medalu.test.mjs](los-medalu.test.mjs), [odznaki.test.mjs](odznaki.test.mjs) | równoległe żądania, konflikt wersji i restart | pełna historia wymaga źródła
 HER-003 | Cele indywidualne i grupowe | Demonstrator • wspólny cel tygodniowy | Próba częściowa · [cele.test.mjs](cele.test.mjs) | braki i przekroczenie | cele grupowe i trwałość
 HER-004 | Historyczne i przyszłe wyzwania | Demonstrator • oryginalne okna i progi | Próba częściowa · [odznaki.test.mjs](odznaki.test.mjs), [widoki/miasto.jpg](widoki/miasto.jpg) | próg i zamknięcie | kolejne wydarzenia i pełna historia
 HER-005 | Bieguś, sklep, waluty, skiny, tła i animacje | Wymaga zgody • wycofane w 62b55a9f | Próba częściowa · [../tests/blizna-41-kasacja-biegusia.test.js](../tests/blizna-41-kasacja-biegusia.test.js), [BIEGUS_WORLD.md](BIEGUS_WORLD.md) | bramka 41 bez zmian | osobna decyzja o towarzyszu World
@@ -56,13 +56,13 @@ ORG-002 | Konto, wiele ról i przełączanie | Demonstrator • model syntetyczn
 ORG-003 | Lokalizacje i przypisania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-004 | Weryfikacja każdego żądania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-005 | Odwołanie sesji i roli | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
-ORG-006 | Zgoda trenerska i odwołanie | W trakcie • odwołanie dostępu i ponowne nadanie | Próba częściowa · [karty.test.mjs](karty.test.mjs), [proba.mjs](proba.mjs) | HTTP, restart i widok trenera | rejestr podstaw prawnych i odbiór
+ORG-006 | Zgoda trenerska i odwołanie | Przetestowano integracyjnie • lokalna rewizja i sygnał do kart | Próba częściowa · [kanal.test.mjs](kanal.test.mjs), [karty.test.mjs](karty.test.mjs) | HTTP i dwie karty Chrome | sieć i kopie odbiorcy
 ORG-007 | Izolacja operatora i publicznej tożsamości | Demonstrator • oddzielny panel operatora i administratora | Próba częściowa · [platforma.test.mjs](platforma.test.mjs), [widoki/administrator.jpg](widoki/administrator.jpg) | odmowa danych i operacji | produkcyjna kontrola dostępu
 ORG-008 | Pakiety i limity z konfiguracji | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-009 | Agregaty i rejestr operatora | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-010 | Personalizacja kolorów i powitania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-011 | Jednorazowe parowanie, odwołanie i diagnostyka | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
-ORG-012 | Rezerwacja, miejsca, obecność, karnet | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-012 | Rezerwacja, miejsca, obecność, karnet | Przetestowano integracyjnie • próbna rezerwacja, wejście i wizyta | Próba częściowa · [platforma.test.mjs](platforma.test.mjs), [widoki/wizyta.jpg](widoki/wizyta.jpg) | obca organizacja i podwójny start | grafik w pamięci
 ORG-013 | Rozliczenia wyłącznie symulowane | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
@@ -158,8 +158,8 @@ QA-001 | Brak zmian produkcji, main i płatności | W trakcie • częściowo | 
 QA-002 | Bez sprzętu, sekretów i danych rzeczywistych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-003 | Minimalne uprawnienia, zgody, retencja, eksport, usuwanie i incydenty | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-004 | Ochrona przed wstrzyknięciem instrukcji i danych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
-QA-005 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie • stare żądania po zmianie zgody | Próba częściowa · [karty.test.mjs](karty.test.mjs) | HTTP i restart SQLite | niezależny audyt i obciążenie
-QA-006 | Integralność zależności i zasobów | W trakcie • 23 składniki z GitHuba | Kod · [przygotuj.mjs](przygotuj.mjs), [TEST_RESULTS.md](TEST_RESULTS.md) | płytki klon ec86c5b7 po pobraniu bazy | pozostałe zasoby i build Android
+QA-005 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie • przerwanie i ponowne logowanie | Próba częściowa · [AUDIT_RESPONSE.md](AUDIT_RESPONSE.md), [karty.test.mjs](karty.test.mjs) | dwa procesy i stare żądania | trwałość pozostałych usług
+QA-006 | Integralność zależności i zasobów | Przetestowano integracyjnie • 23 składniki, MIT i npm ci | Próba częściowa · [srodowisko.test.mjs](srodowisko.test.mjs), [instaluj.mjs](instaluj.mjs), [AUDIT_RESPONSE.md](AUDIT_RESPONSE.md) | dwa płytkie klony z pustym cache npm | Android i inne systemy operacyjne
 QA-007 | Prywatność kamery i brak wysyłania surowych danych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-008 | Wspólna typografia, ikony, kolory i komponenty | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 QA-009 | Nawigacja według roli, Wstecz i kontekst | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
@@ -176,16 +176,16 @@ QA-019 | Przegląd dziewięciu perspektyw po iteracji | W trakcie • częściow
 QA-020 | Rejestry, powtarzalny build, przekazanie, zgoda i niezależny audyt | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 FLOW-001 | A • Rejestracja do społeczności | W trakcie • oryginalny ekran powitalny i formularze | Próba częściowa · [oryginal.mjs](oryginal.mjs), [proba.mjs](proba.mjs) | Chromium bez wysłania formularza | konto, uwierzytelnienie i prywatne usługi
 FLOW-002 | B • Zaproszenie do zmiany planu | Demonstrator • Plan, zgoda, wykonanie, wiadomość i raport | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | zaproszenie i współpraca w docelowych usługach
-FLOW-003 | C • Sesja trenera do raportu | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
-FLOW-004 | D • Rezerwacja do wyjścia | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-003 | C • Sesja trenera do raportu | Demonstrator • zatwierdzenie planu do komentarza | Próba częściowa · [proba.mjs](proba.mjs), [widoki/analiza-serii.jpg](widoki/analiza-serii.jpg) | przejście przez dwie role | mobilność i gotowe uwagi
+FLOW-004 | D • Rezerwacja do wyjścia | Demonstrator • klient do raportu wizyty | Próba częściowa · [platforma.test.mjs](platforma.test.mjs), [widoki/wizyta.jpg](widoki/wizyta.jpg) | Chrome i zegar testowy | powitanie i wybór urządzenia
 FLOW-005 | E • Lustro od wyboru do podsumowania | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
 FLOW-006 | F • Bieg z utratą sygnału do synchronizacji | Wymaga sprzętu • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
-FLOW-007 | G • World od postaci do historii | Demonstrator • część panelu demo | Powiązanie · JOIN-003 | wynik po grze | wybór postaci i trwałość
-FLOW-008 | H • Miasto od regulaminu do zamknięcia | Wymaga zgody • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-007 | G • World od postaci do historii | Demonstrator • gra do wyniku wirtualnego | Próba częściowa · [AUDIT_RESPONSE.md](AUDIT_RESPONSE.md), [proba.mjs](proba.mjs) | Chrome w świeżym klonie | wybór postaci i trwałość
+FLOW-008 | H • Miasto od regulaminu do zamknięcia | Demonstrator • negatywna kwalifikacja i archiwum techniczne | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/archiwum.jpg](widoki/archiwum.jpg) | World bez naliczenia | bez rzeczywistego udziału i wyniku
 FLOW-009 | I • Nowa organizacja do raportu | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
 FLOW-010 | J • Awaria, odzyskanie i bezpieczny koniec | W trakcie • restart próby importu i ręcznego kroku | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs) | Node i Chromium osobno | awaria urządzenia i offline
 JOIN-001 | Odczyt tygodnia przez oryginalny renderer | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [proba.mjs](proba.mjs), [widoki/tydzien.jpg](widoki/tydzien.jpg) | syntetyczne | powiązać posiłki i historię
-JOIN-002 | Mobilność z planu przez silnik Body | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [proba.mjs](proba.mjs), [widoki/koniec.jpg](widoki/koniec.jpg) | syntetyczne | brak pomiaru sprzętowego
+JOIN-002 | Mobilność z planu przez silnik Body | Przetestowano integracyjnie • dwie ręczne serie mobilności | Próba częściowa · [historia-serii.test.mjs](historia-serii.test.mjs), [next/test.mjs](next/test.mjs), [widoki/historia-serii.jpg](widoki/historia-serii.jpg) | plan do historii, cel i ocena odznak | inne ćwiczenia i sprzęt
 JOIN-003 | Wynik gry na profilu | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [proba.mjs](proba.mjs), [platforma.test.mjs](platforma.test.mjs) | syntetyczne | tylko 30 w pamięci
 JOIN-004 | Odtworzenie ręcznego kroku | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [postep.test.mjs](postep.test.mjs) | syntetyczne | osobno sprawdzić pełny restart w przeglądarce
 JOIN-005 | Wybór podopiecznego i powrót z roli zawodnika | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [pulpit.test.mjs](pulpit.test.mjs), [proba.mjs](proba.mjs) | syntetyczne | pomiary na fizycznym telefonie

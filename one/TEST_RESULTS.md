@@ -123,3 +123,15 @@ Społeczność. 7/7 testów klubu. Reakcja innej osoby z tej samej grupy, gotowa
 Runda IV. Klub i akcje 14/14. Chrome potwierdził 650 kcal z dwóch wpisów, skład jednej porcji, reakcję i gotową wiadomość z drugiego konta HTTP, wycofanie oraz odrzucenie World i archiwum techniczne. Obejrzano obrazy porcja, wsparcie i archiwum. Bez danych historycznych, naliczeń i wpłat.
 
 Android. 3/3 kontrole statyczne i negatywne hosta. node one/android/build.mjs kod 2. Brakuje Java i javac 17 oraz platforms/android-35 i build-tools/35.0.0. Bez APK, weryfikacji kompilacji i testów emulatora.
+
+## Odbiór po audycie • kod 406daad9947536e98e70d9e9ec4bf2934225df11
+
+Pełna regresja z czystego drzewa na Windows, Node 24.12.0. SHA i czysty stan sprawdzone przed i po. Polecenie z katalogu repozytorium
+
+    node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
+
+5014 testów, 103 zestawy, 5013 zaliczonych, 0 błędów, 0 anulowanych, 1 pominięty, 0 todo. Czas 451182,7454 ms. Pominięta kontrola bonusu z zegarka ma oznaczenie „migracja poza commitem”. Bez zmian w bramce i bez uruchamiania migracji. Ostrzeżenie Git dotyczyło braku dostępu do globalnego pliku ignore. SQLite eksperymentalne.
+
+W niezależnej płytkiej kopii tego SHA One 84/84, World 8/8, integracja Next 1/1. Druga próba restartu objęła rzeczywiste procesy i jednorazowe kody, zobacz [odpowiedź](AUDIT_RESPONSE.md). Wcześniejsze wyniki łączne One z World nie są samodzielnymi wynikami gry. Skrypty mutacje.mjs oraz mutacje-akcji.mjs na e98172d7 wykryły 32/32 i 10/10 zmian. W 406daad9 zmieniono host Android i dokumentację, bez zmian mutowanych funkcji. Mutacje nie obejmują całego repozytorium.
+
+Odbiór Chrome na czystej instalacji 406daad9. Rozszerzony test World zebrał 10 punktów, sprawdził pauzę, wznowienie, zapis i wykluczenie z akcji. Załączony obraz world-bieg. Kontrola rejestru i macierzy 2/2.

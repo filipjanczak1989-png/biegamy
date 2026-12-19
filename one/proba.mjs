@@ -261,7 +261,24 @@ try{
     return wynik.result.value
   }
   await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
-  await czekaj(4200)
+  const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
+  for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
+  const dystans=await odczyt()
+  const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
+  console.log({dystans,punkty})
+  assert.ok(dystans>=26&&punkty>=10)
+  const graId=sessionId
+  sessionId=rodzic
+  await foto('world-bieg','Wróć do tygodnia')
+  sessionId=graId
+  const pauza=()=>ramka("document.querySelector('#pauza').click()")
+  await pauza()
+  const przed=await odczyt()
+  await czekaj(550)
+  assert.equal(await odczyt(),przed)
+  await pauza()
+  await czekaj(1500)
+  assert.ok(await odczyt()>przed)
   await ramka("document.querySelector('#stop').click()")
   sessionId=rodzic
   await ekran('Wynik wirtualny zapisany')

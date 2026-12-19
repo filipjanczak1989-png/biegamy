@@ -7,3 +7,5 @@ Supabase CLI, Docker CLI, psql i narzędzia PostgreSQL są dostępne. Nie wykryt
 Maraton II. APK wymaga wspólnego hosta, JDK i SDK. Bieguś sprzeczny z bramką 41. Historia i status rzeczywistych wydarzeń nie są dostępne w izolacji. Brak odbioru na urządzeniach, produkcyjnej tożsamości i kwalifikacji Vision.
 
 Runda III zastępuje wcześniejszą informację o braku źródeł hosta. Kod one/android istnieje. Nie ma JDK 17, SDK 35 ani Build Tools 35.0.0. Brak odbioru tunelu, WebView i działania w Androidzie. Serwer One na komputerze jest wymagany.
+
+Odbiór HIGH odtworzony i naprawiony na dwóch kopiach Windows. Bez uruchomienia Linux, ChromeOS, Node 22 i bez kompilacji Android. Brak zatwierdzonego historycznego źródła dla wydarzeń oraz kompletnej kwalifikacji reguł odznak. Sprawdź AUDIT_RESPONSE.md.
