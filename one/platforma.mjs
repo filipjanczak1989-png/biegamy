@@ -7,8 +7,8 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
-  trener:['pulpit','raportSerii','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
+  zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
+  trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozpocznij','zakoncz','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc','rozpocznij','zakoncz'],
   administrator:['studio','branding','paruj','uniewaznij'],
@@ -24,7 +24,7 @@ export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','
 import {pamiec} from './decyzje.mjs'
 // Stałe numery stanowisk próby. Nowe konta nie dziedziczą wpisów po zmianie kolejności.
 const zakresy=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[]){
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
@@ -229,25 +229,37 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       audyt()
       return true
     }
-    if(['importuj','porownaj','rozstrzygnij'].includes(typ)){
-      wlasny()
-      const zakres=zakresy.get(o.id+'/'+s.konto)
+    if(['importuj','porownaj','rozstrzygnij','podgladKorekty','raportBiegu'].includes(typ)){
+      const trener=typ==='raportBiegu'
+      const a=trener?znajdz(przypisani(),q.cel):wlasny()
+      const zakres=trener?zakresy.get(o.id+'/'+a.id):zakresy.get(o.id+'/'+s.konto)
       wymagaj(zakres)
+      const poprawki=korekty(o.id,a.id)
       let stan=importy.stan(zakres)
+      const wersja=stan.nr+poprawki.length
+      wymagaj(!poprawki.length||stan.nr>0,503)
       if(typ==='rozstrzygnij'){
         wymagaj(Object.keys(q).length===2&&Number.isSafeInteger(q.wersja)&&
           ['osobny','duplikat','cofnij'].includes(q.decyzja),400)
-        wymagaj(q.wersja===stan.nr,409)
+        wymagaj(q.wersja===stan.nr+poprawki.length,409)
         stan=importy.operacja(zakres,stan.nr,q.decyzja)
         audyt()
       }else{
-        wymagaj(Object.keys(q).length===0,400)
+        if(typ==='podgladKorekty'){
+          wymagaj(q.wersja===wersja&&['duplikat','osobny'].includes(stan.decyzja),409)
+          wymagaj(['dystans','wycofaj','przywroc'].includes(q.operacja)&&
+            ['telefon','zegarek'].includes(q.dostawca)&&
+            (q.dostawca==='telefon'||stan.decyzja==='osobny')&&
+            Object.keys(q).length===(q.operacja==='dystans'?4:3)&&
+            (q.operacja!=='dystans'||Number.isSafeInteger(q.metry)&&q.metry>0),400)
+          poprawki.push(q)
+        }else wymagaj(Object.keys(q).length===(trener?1:0),400)
         if(typ==='importuj'&&stan.nr===0){
           stan=importy.operacja(zakres,0,'wczytaj')
           audyt()
         }
       }
-      const d=dziennikImportow().otworz(o.id,s.konto)
+      const d=dziennikImportow().otworz(o.id,a.id)
       if(stan.nr){
         const pierwsza={id:'proba',utc:Date.parse('2026-01-01T07:00:00Z'),
           strefa:'Europe/Warsaw',metry:5000,czas:1670,ruch:1500}
@@ -257,7 +269,18 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
           d.rozstrzygnij('zegarek','proba',stan.decyzja)
         }
       }
-      return {wpisy:d.wpisy(),raport:d.raport('2026-01-01'),para:d.porownaj().at(0),wersja:stan.nr,trwale:!!archiwum}
+      // Pierwotne próbki nie zmieniają się. Decyzja o duplikacie ma pierwszeństwo.
+      const historia=[]
+      for(const w of d.wpisy()){
+        let numer=1
+        for(const z of poprawki.filter(x=>x.dostawca===w.dostawca)){
+          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry)}
+          catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
+        }
+        historia.push({dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
+      }
+      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para:d.porownaj().at(0),
+        wersja:stan.nr+poprawki.length,trwale:!!archiwum}
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()

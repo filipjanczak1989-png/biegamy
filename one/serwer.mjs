@@ -8,7 +8,7 @@ import {dane as domyslne} from './dane.mjs'
 const pliki=new Map([['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
-  const p=platforma(dane,Date.now,archiwum,bazaSerii)
+  const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty)
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const czuwanie=new Map()
   function obserwuj(id,wersja,res){
@@ -76,7 +76,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['sezon','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -100,6 +100,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
         wynik={wyzwania,celKm:12500,wynik:null}
       }
       else if(['sezon','historiaSerii','komentuj','zapisSerii','ocenSerie'].includes(typ))wynik=await uslugi.sesje(p,sesja,typ,q)
+      else if(typ==='koryguj')wynik=await uslugi.koryguj(p,sesja,q)
+      else if(typ==='podgladKorekty')return res.writeHead(403).end('{}')
       else if(typ==='medale')wynik=await uslugi.medale(p,sesja,q)
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)

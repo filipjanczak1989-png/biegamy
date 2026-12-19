@@ -88,9 +88,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   }
   if(typ==='Odznaki'){
     const {historia,zmiany,nieustalone}=await api('medale')
-    const zdobyte=new Map(historia.map(w=>[w.id,w.dzien]))
+    const zdobyte=new Map()
+    for(const w of historia){
+      const podstawy=new Map()
+      for(const z of zmiany.filter(z=>z.id===w.id))podstawy.set(z.zrodlo+'/'+z.data,z.status)
+      if(!podstawy.size||[...podstawy.values()].includes('przyznana'))zdobyte.set(w.id,w.dzien)
+    }
     el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
-    el(root,'p','Odznaki próbne · '+historia.length,'uwaga')
+    el(root,'p','Odznaki próbne · '+zdobyte.size,'uwaga')
     if(nieustalone)el(root,'p','Import czeka na decyzję. Historia pokazuje poprzednią ocenę.')
     const kategorie=[...new Set(odznaki.map(o=>o.cat))]
     const filtr=lista(root,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
@@ -108,9 +113,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
         const opis=el(d,'div')
         el(opis,'b',o.name)
         el(opis,'p',o.desc)
-        if(zdobyte.has(o.id)){
+        const nadanie=historia.find(w=>w.id===o.id)
+        if(nadanie){
           const szczegoly=el(opis,'details')
-          el(szczegoly,'summary','Próba · '+zdobyte.get(o.id)+' · historia')
+          el(szczegoly,'summary',(zdobyte.has(o.id)?'Próba':'Unieważniona')+' · '+nadanie.dzien+' · historia')
           const wpisy=zmiany.filter(z=>z.id===o.id)
           if(!wpisy.length)el(szczegoly,'small','Starszy zapis bez metadanych.')
           for(const z of wpisy){

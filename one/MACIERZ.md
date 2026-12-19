@@ -2,10 +2,10 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 37
+- W trakcie · 38
 - Demonstrator · 83
-- Nie rozpoczęto · 32
-- Przetestowano integracyjnie · 13
+- Nie rozpoczęto · 30
+- Przetestowano integracyjnie · 14
 - Wymaga zgody · 5
 - Wymaga sprzętu · 9
 
@@ -132,13 +132,13 @@ WORLD-018 | Testy opóźnień i profile urządzeń | Wymaga sprzętu • odrębn
 DATA-001 | Brak podwójnego zapisu | W trakcie • para syntetyczna i opcjonalne SQLite | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs), [widoki/import.jpg](widoki/import.jpg) | Node przez HTTP i Chromium w pamięci | rzeczywiste importy i audyt
 DATA-002 | Uzgodnienie dwóch importów | W trakcie • para syntetyczna i opcjonalne SQLite | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs), [widoki/import.jpg](widoki/import.jpg) | Node przez HTTP i Chromium w pamięci | rzeczywiste importy i audyt
 DATA-003 | Strefy czasowe, miesiąc i rok | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | weryfikacja rzeczywistych stref źródłowych
-DATA-004 | Edycje, usunięcia i przeliczenie historii | W trakcie • moduł pamięciowy | Próba częściowa · [korekty.test.mjs](korekty.test.mjs) | Node i mutacje | trwałość, panel, polityka historii i usunięcia
-DATA-005 | Jednostki, cele, rekordy i odznaki | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-004 | Edycje, usunięcia i przeliczenie historii | Przetestowano integracyjnie • korekty i wycofanie z raportu importu | Próba częściowa · [korekta-importu.test.mjs](korekta-importu.test.mjs), [widoki/korekta.jpg](widoki/korekta.jpg) | dwa procesy startowe, dwie role, konflikt i ponowne rozstrzygnięcie | inne źródła i daty
+DATA-005 | Jednostki, cele, rekordy i odznaki | W trakcie • raport i wkład do celu na próbce | Próba częściowa · [korekta-importu.test.mjs](korekta-importu.test.mjs), [los-medalu.test.mjs](los-medalu.test.mjs) | zmiana progu i historia nadania | rekordy i pozostałe reguły
 DATA-006 | Nie mieszać gier, punktów, prawdziwego sportu i dobroczynności | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | brak obsługi konfliktów w panelu i trwałości
 DATA-007 | Migracja kontrolna, liczności, relacje i identyfikatory | Demonstrator • próba w pamięci | Próba częściowa · [migracja.test.mjs](migracja.test.mjs) | 2/2 | bez bazy
 DATA-008 | Kopie, przywracanie i etapowe wycofanie | Demonstrator • próba w pamięci | Próba częściowa · [migracja.test.mjs](migracja.test.mjs) | 2/2 | bez bazy
 DATA-009 | Offline, kolejka i konflikt synchronizacji | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
-DATA-010 | Jedna definicja obliczeń | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-010 | Jedna definicja obliczeń | W trakcie • ta sama projekcja dziennika dla dwóch ról | Próba częściowa · [korekta-importu.test.mjs](korekta-importu.test.mjs), [proba.mjs](proba.mjs) | dystans i tempo po korekcie i przywróceniu | połączenie z pełną historią i rzeczywistym planem
 DATA-011 | Czas aktywny, całkowity, tempo, prędkość, km i okrążenia | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | brak obsługi konfliktów w panelu i trwałości
 DATA-012 | Tętno, strefy, kadencja, wysokość i moc | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
 DATA-013 | Plan, intensywność, obciążenie i prognozy | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt

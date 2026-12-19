@@ -84,3 +84,10 @@ input[type=search]{color:inherit;background:#17171d;border:1px solid #737381;bor
 .galeria img{width:78px;height:78px;object-fit:contain}
 .galeria p{margin:4px 0;font-size:15px}
 .galeria small{font-size:12px}
+
+details{margin-block:12px;max-width:100%}
+summary{cursor:pointer;padding:12px 0;color:#ffbd96;font-weight:650}
+summary:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffc29e;outline-offset:3px}
+details[open]{border-left:2px solid var(--linia);padding-left:16px}
+.importy details input{width:12rem}
+.uwaga p{margin-block:6px}

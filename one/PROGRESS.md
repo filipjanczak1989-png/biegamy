@@ -73,3 +73,5 @@ Uzupełnienie po odbiorze. przerwanie-medali.test.mjs kończy proces po każdym 
 V. Błąd na de9cd14d odtworzony w coach.test.mjs. Po restarcie źródło kopiowanego szkicu było undefined. Po poprawce 29/29 w coach, platforma, postep i kanal. Zapis planu, historii, szkicu i wycofania zgody źródła w jednej migawce. Starszym migawkom nie dopisujemy fikcyjnej historii.
 
 V. Coach 5/5, macierz 2/2. Chrome przeszedł raport i odrzucenie odtworzonego szkicu, skopiowanie z 01 do 500 oraz World. Odczyt chwilowy 57 FPS, widoczna ramka, bez sygnału utraty WebGL lub odłączenia podczas tej próby. Przegląd galerii 36 plików obejmuje także historyczne obrazy. Dziennik decyzji obejmuje dane zapisane od rozszerzenia migawki.
+
+V. Korekta, odznaki i macierz 8/8. Chrome potwierdził 4 km, 6:15 /km, wkład 13% przy celu 30 km, wycofanie, przywrócenie i odczyt przez trenera. World chwilowo 60 FPS, bez utraty WebGL. Mutacje 32/32 i 10/10. Próbki importowe są odrębne od bieżącego tygodnia, gry i akcji. Po zmianie rozstrzygnięcia pary rozpoczęta ocena jest uzgadniana przy odczycie, także po restarcie.

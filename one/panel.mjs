@@ -126,7 +126,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['skrzynka','powiadomienia','historiaSerii','sezon','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -276,6 +276,10 @@ async function trener(){
     b.setAttribute('aria-pressed',String(x.id===a.id))
   }
   karta(a)
+  if(raport){
+    const biegi=await api('raportBiegu',{cel:a.id})
+    if(biegi.wersja)podsumowanieBiegu(root,biegi)
+  }
   if(raport)przycisk(root,'Raport sezonu',()=>sekcja('Raport sezonu',a.id))
   if(raport)przycisk(root,'Analiza serii',()=>sekcja('Historia',a.id))
   if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
@@ -420,19 +424,61 @@ async function operator(){
   el(root,'h2','Dziennik operatora')
   for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
 }
+function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
+  const wynik=celTygodnia({cel,metry:wpisy.map(w=>w.metry)})
+  const opis=el(kontener,'section','','uwaga')
+  el(opis,'b','Import próbny · 1 stycznia 2026')
+  if(para){
+    el(opis,'p','Porównanie źródeł wymaga decyzji zawodnika.')
+    return
+  }
+  el(opis,'p','Dystans · '+km(raport.metry)+'   /   Tempo w ruchu · '+(raport.tempo===null?'brak danych':tempo(Math.round(raport.tempo))))
+  if(wynik)el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
+}
+function edytujImport(d,{historia,wersja}){
+  for(const w of historia){
+    const stan=w.wersje.at(-1)
+    const blok=el(d,'details')
+    const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
+    el(blok,'summary',nazwa+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
+    for(const z of w.wersje){
+      const opis={import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta'}
+      el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry))
+    }
+    const wiersz=el(blok,'div','','wiersz')
+    const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,dostawca:w.dostawca,operacja,...dane},'Zaktualizowano raport i ocenę odznak próbnych.')
+    if(stan.aktywny){
+      const metry=el(el(wiersz,'label','Dystans (m)'),'input')
+      metry.type='number'
+      metry.required=true
+      metry.min='1'
+      metry.max='10000000'
+      metry.value=stan.metry
+      przycisk(wiersz,'Zapisz korektę',()=>{
+        if(!metry.reportValidity())return 'Podaj dystans w pełnych metrach.'
+        if(metry.valueAsNumber===stan.metry)return 'Dystans bez zmian.'
+        return popraw('dystans',{metry:metry.valueAsNumber})
+      })
+    }
+    przycisk(wiersz,stan.aktywny?'Wycofaj z raportu':'Przywróć do raportu',()=>popraw(stan.aktywny?'wycofaj':'przywroc'))
+  }
+}
 async function importy(){
-  const {raport,para,wersja,trwale}=await api('porownaj')
+  const wynik=await api('porownaj')
+  const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
   el(d,'h2','Porównanie importów')
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
   el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
-  if(!raport.liczba){
+  if(!wersja){
     przycisk(d,'Wczytaj dwie próbki',()=>zmien('importuj',{},'Sprawdź, czy to ten sam wysiłek.'))
     return
   }
   el(d,'strong','Suma próby · '+km(raport.metry)+' · wpisy: '+raport.liczba)
   if(!para){
     el(d,'p','Wszystkie wpisy rozpatrzone.')
+    podsumowanieBiegu(d,wynik)
+    edytujImport(d,wynik)
     przycisk(d,'Sprawdź odznaki próbne',async()=>{
       const wynik=await api('medale',{wersja})
       await sekcja('Odznaki')

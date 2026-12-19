@@ -12,7 +12,7 @@ export function dziennikMedali(db,wpis){
         powod:status==='unieważniona'?'Korekta danych próby zmieniła wynik reguły.':null}
     })
   }
-  function zapisz(zakres,zrodlo,wersja,data,wyniki){
+  function zapisz(zakres,zrodlo,wersja,data,wyniki,dodatkowyZapis){
     if(!['import','mobilność'].includes(zrodlo)||!Number.isSafeInteger(wersja)||wersja<0)konflikt()
     const ids=[...new Set(wyniki)].sort()
     // Okna mobilności są niezależne. Nie oceniaj wczorajszego okna dzisiejszym zegarem.
@@ -21,6 +21,7 @@ export function dziennikMedali(db,wpis){
     const nowe=[]
     db.exec('BEGIN IMMEDIATE')
     try{
+      dodatkowyZapis?.()
       const ostatni=poprzednie.get(...zakres,autor)
       if(ostatni&&(ostatni.wartosc>wersja||ostatni.wartosc===wersja&&ostatni.klucz!==podpis))konflikt()
       if(!ostatni||ostatni.wartosc!==wersja){

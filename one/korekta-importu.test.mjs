@@ -1,0 +1,74 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {klub} from './klub.mjs'
+import {platforma} from './platforma.mjs'
+import {archiwum} from './archiwum.mjs'
+import {dane} from './dane.mjs'
+import {celTygodnia} from './cele.mjs'
+process.env.TZ='Europe/Warsaw'
+
+test('korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywrócenie po restarcie',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-korekta-'))
+  let k,d,p,s,c
+  function uruchom(){
+    k=klub(join(dir,'klub.db'))
+    d=archiwum(join(dir,'decyzje.db'))
+    p=platforma(dane,Date.now,d,null,k.korekty)
+    s=p.otworz('b2','bm','zawodnik')
+    c=p.otworz('demo','bm','trener')
+  }
+  function stop(){
+    k.zamknij()
+    d.zamknij()
+  }
+  uruchom()
+  t.after(stop)
+  const odczyt=()=>p.wykonaj(s,'porownaj')
+  const raport=()=>p.wykonaj(c,'raportBiegu',{cel:'b2'})
+  const korekta=(operacja,metry,wersja,dostawca='telefon')=>k.koryguj(p,s,{operacja,dostawca,wersja,...(metry===null?{}:{metry})})
+  const status=async()=> (await k.medale(p,s,{})).zmiany.filter(z=>z.id==='pierwsza_5tka').at(-1)?.status
+  p.wykonaj(s,'importuj')
+  await assert.rejects(korekta('dystans',4000,1),{kod:409})
+  p.wykonaj(s,'rozstrzygnij',{decyzja:'duplikat',wersja:1})
+  await k.medale(p,s,{wersja:2})
+  assert.equal(await status(),'przyznana')
+  await assert.rejects(korekta('dystans',1,2,'zegarek'),{kod:400})
+  await assert.rejects(korekta('dystans',-1,2),{kod:400})
+  await assert.rejects(k.koryguj(p,c,{}),{kod:403})
+  const rownolegle=await Promise.allSettled([korekta('dystans',4000,2),korekta('dystans',4000,2)])
+  assert.equal(rownolegle.filter(x=>x.status==='fulfilled').length,1)
+  assert.equal(rownolegle.find(x=>x.status==='rejected').reason.kod,409)
+  assert.equal(await status(),'unieważniona')
+  assert.deepEqual(raport(),odczyt())
+  assert.equal(raport().raport.tempo,375)
+  assert.equal(celTygodnia({cel:raport().cel,metry:raport().wpisy.map(w=>w.metry)}).pozostalo,26000)
+  await korekta('wycofaj',null,3)
+  stop()
+  uruchom()
+  assert.equal(odczyt().raport.liczba,0)
+  assert.equal(raport().raport.tempo,null)
+  await korekta('przywroc',null,4)
+  assert.equal(odczyt().raport.metry,4000)
+  assert.deepEqual((await korekta('dystans',5000,5)).nowe,[])
+  assert.equal(await status(),'przyznana')
+  assert.equal(odczyt().historia[0].wersje.length,5)
+  const decyzja=decyzja=>p.wykonaj(s,'rozstrzygnij',{decyzja,wersja:odczyt().wersja})
+  decyzja('cofnij')
+  decyzja('osobny')
+  await korekta('dystans',4000,8)
+  await korekta('dystans',5500,9,'zegarek')
+  assert.equal(await status(),'przyznana')
+  decyzja('cofnij')
+  assert.equal((await k.medale(p,s,{})).nieustalone,true)
+  decyzja('duplikat')
+  stop()
+  uruchom()
+  assert.equal(await status(),'unieważniona')
+  assert.equal(raport().raport.metry,4000)
+  assert.equal(p.wykonaj(p.otworz('f1','fit','zawodnik'),'porownaj').raport.liczba,0)
+  p.wykonaj(s,'zgoda',{tak:false})
+  assert.throws(raport,{kod:403})
+})

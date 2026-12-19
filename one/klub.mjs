@@ -41,6 +41,28 @@ export function klub(plik=':memory:'){
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
     const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
     const medal=dziennikMedali(db,wpis)
+    const poprawki=db.prepare("SELECT klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='korektaImportu' ORDER BY nr")
+    const korekty=(org,konto)=>poprawki.all(org,konto).map(w=>JSON.parse(w.klucz))
+    async function ocenaImportu(stan){
+      const {ocena}=await import('./odznaki.mjs')
+      const logi=stan.wpisy.map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
+      return ocena(logi,Date.parse('2026-01-01T12:00Z'))
+    }
+    async function koryguj(p,s,q){
+      const k=p.kontekst(s)
+      wymagaj(k.rola==='zawodnik',403)
+      const zakres=[k.org,k.konto]
+      const stan=p.wykonaj(s,'podgladKorekty',q)
+      const ids=await ocenaImportu(stan)
+      const data='2026-01-01'
+      // Ponowna autoryzacja po oczekiwaniu. Oba zapisy mają jeden COMMIT.
+      const nowe=medal.zapisz(zakres,'import',stan.wersja,data,ids,()=>{
+        wymagaj(p.wykonaj(s,'porownaj').wersja===q.wersja,409)
+        const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(q),q.wersja)
+        wymagaj(wynik.changes===1,409)
+      })
+      return {wersja:stan.wersja,nowe}
+    }
     async function medale(p,s,q){
       const k=p.kontekst(s)
       wymagaj(k.rola==='zawodnik',403)
@@ -48,13 +70,19 @@ export function klub(plik=':memory:'){
       const stan=p.wykonaj(s,'porownaj')
       const zakres=[k.org,k.konto]
       const odczyt=()=>historia.all(k.org,k.konto).map(w=>({id:w.klucz.slice(6),dzien:w.data}))
-      if(!Object.keys(q).length)return {historia:odczyt(),nowe:[],zmiany:medal.zmiany(zakres),nieustalone:!!stan.para}
+      if(!Object.keys(q).length){
+        // Rozstrzygnięcie pary i odznaki żyją w osobnych plikach. Po restarcie
+        // doprowadź rozpoczętą ocenę do aktualnej rewizji przed pokazaniem wyniku.
+        if(!stan.para&&stan.historia.length&&medal.zmiany(zakres).some(w=>w.zrodlo==='import')){
+          const ids=await ocenaImportu(stan)
+          wymagaj(p.wykonaj(s,'porownaj').wersja===stan.wersja,409)
+          medal.zapisz(zakres,'import',stan.wersja,'2026-01-01',ids)
+        }
+        return {historia:odczyt(),nowe:[],zmiany:medal.zmiany(zakres),nieustalone:!!stan.para}
+      }
       wymagaj(Object.keys(q).length===1&&Number.isSafeInteger(q.wersja))
-      wymagaj(stan.wersja===q.wersja&&!stan.para&&stan.raport.liczba>0,409)
-      const {ocena}=await import('./odznaki.mjs')
-      // Obie stałe próbki w tej próbie to biegi. Bez ekstrapolacji na inne importy.
-      const logi=stan.wpisy.map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
-      const kandydaci=await ocena(logi,Date.parse('2026-01-01T12:00Z'))
+      wymagaj(stan.wersja===q.wersja&&!stan.para&&stan.historia.length>0,409)
+      const kandydaci=await ocenaImportu(stan)
       wymagaj(p.wykonaj(s,'porownaj').wersja===q.wersja,409)
       const nowe=medal.zapisz(zakres,'import',q.wersja,'2026-01-01',kandydaci)
       return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
@@ -240,6 +268,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wykonaj,medale,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {wykonaj,medale,koryguj,korekty,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }
