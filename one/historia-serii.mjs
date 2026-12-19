@@ -24,6 +24,38 @@ export function historiaSerii(db,wpis,medal){
     const klucz=i=>'plan/'+plan.tydzien+'/'+i+'/'+plan.zlecenia[i]
     const aktywne=w=>plan.serie.some((n,i)=>n===16&&klucz(i)===w.klucz)
     const historia=()=>lista.all(...zakres).filter(w=>!trener||w.rodzaj==='trening/'+k.konto)
+    if(typ==='sezon'){
+      wymagaj(trener&&relacja===k.konto,403)
+      pola('rok')
+      const wybrany=p.wykonaj(s,'decyzjePlanu',{cel:konto})
+      const rok=q.rok??Number(plan.data.slice(0,4))
+      wymagaj(Number.isInteger(rok)&&rok>=2000&&rok<=2100&&(q.rok===null||q.rok===rok),400)
+      const miesiace=new Map()
+      const lata=new Set([Number(plan.data.slice(0,4))])
+      const okres=data=>{
+        const y=Number(data.slice(0,4))
+        lata.add(y)
+        if(y!==rok)return
+        const m=data.slice(0,7)
+        if(!miesiace.has(m))miesiace.set(m,{miesiac:m,zapisy:0,uwagi:0,decyzje:[]})
+        return miesiace.get(m)
+      }
+      for(const w of historia()){
+        const m=okres(w.data)
+        if(!m)continue
+        m.zapisy++
+        if(komentarz.get(...zakres,autor,'uwaga/'+w.nr))m.uwagi++
+      }
+      for(const h of wybrany.decyzje){
+        const dzien=dzienTreningu(h.kiedy).data
+        okres(dzien)?.decyzje.unshift({...h,dzien})
+      }
+      wymagaj(lata.has(rok),400)
+      const {decyzje,...profil}=wybrany
+      return {...profil,rok,lata:[...lata].sort((a,b)=>b-a),miesiace:[...miesiace.values()]
+        .sort((a,b)=>b.miesiac.localeCompare(a.miesiac)),
+        tydzien:plan.tydzien,serie:plan.serie}
+    }
     if(typ==='historiaSerii'){
       pola()
       const wyniki=historia().filter(w=>!trener||aktywne(w)).slice(0,30).map(w=>{

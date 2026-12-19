@@ -27,7 +27,12 @@ let ramkaId
 const zasoby=[]
 http.on('request',req=>zasoby.push(req.url))
 let bufor='',nr=0,sessionId,blad=false,koniec=false
-const limit=setTimeout(()=>proc.kill(),150000)
+const poczatek=performance.now()
+let etap='wejście'
+let odlaczona=false
+let awaria=false
+const diagnostyka=zdarzenie=>console.log({etap,zdarzenie,ms:Math.round(performance.now()-poczatek),odlaczona,awaria})
+const limit=setTimeout(()=>{diagnostyka('limit czasu');proc.kill()},150000)
 function przerwij(){
   koniec=true
   for(const p of pytania.values())p.blad(Error('Brak Chromium'))
@@ -57,10 +62,20 @@ proc.stdio[4].on('data',fragment=>{
       console.log(izolacja?'Błąd skryptu wejścia lokalnego':m.params.exceptionDetails.exception?.description?.slice(0,240))
       blad=true
     }
+    if(etap==='World'){
+      if(m.method==='Inspector.targetCrashed'||m.method==='Target.targetCrashed'){
+        awaria=true
+        diagnostyka('awaria procesu')
+      }
+      if(m.method==='Target.detachedFromTarget'&&m.params.sessionId===sessionId){
+        odlaczona=true
+        diagnostyka('odłączenie ramki')
+      }
+    }
     const p=pytania.get(m.id)
     if(!p)continue
     pytania.delete(m.id)
-    if(m.error)p.blad(Error(m.error.message))
+    if(m.error){diagnostyka(p.method);p.blad(Error(m.error.message))}
     else p.ok(m.result)
   }
 })
@@ -68,7 +83,7 @@ function polecenie(method,params={}){
   return new Promise((ok,blad)=>{
     if(koniec)return blad(Error('Przerwane'))
     const id=++nr
-    pytania.set(id,{ok,blad})
+    pytania.set(id,{ok,blad,method})
     proc.stdio[3].write(JSON.stringify({method,params,id,sessionId})+'\0')
   })
 }
@@ -229,6 +244,14 @@ try{
   await klik('Dodaj komentarz')
   await foto('analiza-serii','Komentarz zapisany przy serii.')
   await klik('Wróć do planowania')
+  await klik('Raport sezonu')
+  await ekran('Zapisane sesje mobilności · 1')
+  await js("document.querySelector('main details').open=true")
+  await foto('sezon','Z komentarzem · 1')
+  await klik('Odtwórz wcześniejszy tydzień w szkicu')
+  await ekran('Podgląd zmiany')
+  await klik('Odrzuć')
+  await ekran('Odrzucono szkic.')
   await ekran('Wt 16/16')
   await klik('Wiadomości')
   await klik('Oznacz jako przeczytaną')
@@ -246,6 +269,8 @@ try{
   await czekaj(1500)
   await foto('next','Wróć do tygodnia')
   await klik('Wróć do tygodnia')
+  etap='World'
+  diagnostyka('otwarcie')
   await klik('World')
   await czekaj(3000)
   await foto('world','Wróć do tygodnia')
@@ -260,6 +285,11 @@ try{
     if(wynik.exceptionDetails)throw Error(wynik.exceptionDetails.exception?.description??'Błąd ramki')
     return wynik.result.value
   }
+  await polecenie('Inspector.enable')
+  await ramka("window.utrataGPU=false;document.querySelector('canvas').addEventListener('webglcontextlost',()=>window.utrataGPU=true);true")
+  assert.equal(await ramka("document.visibilityState"),'visible')
+  assert.equal(await ramka("document.querySelector('#start').disabled"),false)
+  diagnostyka('gotowy renderer')
   await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
   const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
   for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
@@ -279,9 +309,15 @@ try{
   await pauza()
   await czekaj(1500)
   assert.ok(await odczyt()>przed)
+  const obraz=await ramka("({fps:document.querySelector('#fps').textContent,utrata:window.utrataGPU,widoczna:!document.hidden})")
+  assert.equal(obraz.utrata,false)
+  assert.equal(obraz.widoczna,true)
+  console.log(obraz)
   await ramka("document.querySelector('#stop').click()")
   sessionId=rodzic
   await ekran('Wynik wirtualny zapisany')
+  diagnostyka('zapis')
+  etap='po grze'
   await klik('Wróć do tygodnia')
   await ekran('World · symulator')
   await klik('Miasto Dobra')
@@ -401,6 +437,13 @@ try{
   await ekran('Odrzucono szkic.')
   await rozmiar(390,844)
   await foto('zespol-telefon','Zawodnik 500')
+  await js("document.querySelector('main details').open=true;document.querySelector('details input').value='Zawodnik 01'")
+  await klik('Znajdź tydzień')
+  await klik('Kopiuj do szkicu')
+  await ekran('Podgląd zmiany')
+  assert.equal(await js("document.querySelector('[aria-pressed=true]').textContent"),'Zawodnik 500')
+  await klik('Odrzuć')
+  await ekran('Odrzucono szkic.')
   assert.equal(blad,false)
   sessionId=undefined
   const czysta=await polecenie('Target.createTarget',{url:'about:blank'})

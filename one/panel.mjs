@@ -126,7 +126,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['skrzynka','powiadomienia','historiaSerii','pulpit','raportSerii','plan'].includes(typ)){
+  if(['skrzynka','powiadomienia','historiaSerii','sezon','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -276,6 +276,7 @@ async function trener(){
     b.setAttribute('aria-pressed',String(x.id===a.id))
   }
   karta(a)
+  if(raport)przycisk(root,'Raport sezonu',()=>sekcja('Raport sezonu',a.id))
   if(raport)przycisk(root,'Analiza serii',()=>sekcja('Historia',a.id))
   if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
   const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
@@ -300,11 +301,32 @@ async function trener(){
       if(a.plan[i]===a.plan[j])return 'Wybierz dwa dni z różnymi treningami.'
       return zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien:i,przenies:j},'Sprawdź zamianę w szkicu.')
     })
-    const inne=osoby.filter(x=>x.id!==a.id)
-    if(inne.length){
-      const z=lista(r,stron>1?'Kopiuj z tej strony':'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
-      przycisk(r,'Kopiuj do szkicu',()=>zmien('szkic',{...baza,z:z.value,wersjaZ:inne.find(x=>x.id===z.value).wersja,caly:true},'Skopiowano układ tygodnia. Tempo i cel bez zmian.'))
+    const wyborZrodla=(kontener,inne)=>{
+      if(!inne.length)return
+      const z=lista(kontener,'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
+      przycisk(kontener,'Kopiuj do szkicu',()=>zmien('szkic',{...baza,z:z.value,wersjaZ:inne.find(x=>x.id===z.value).wersja,caly:true},'Skopiowano układ tygodnia. Tempo i cel bez zmian.'))
     }
+    if(stron>1||filtr){
+      const blok=el(root,'details')
+      el(blok,'summary','Kopiuj tydzień od innego zawodnika')
+      const szukaj=el(blok,'div','','wiersz')
+      const tekst=el(el(szukaj,'label','Szukaj źródła planu'),'input')
+      tekst.type='search'
+      tekst.maxLength=60
+      const opcje=el(blok,'div','','wiersz')
+      const wyniki=async nr=>{
+        const w=await api('pulpit',{tekst:tekst.value.trim(),strona:nr})
+        opcje.replaceChildren()
+        const inne=w.osoby.filter(x=>x.id!==a.id)
+        wyborZrodla(opcje,inne)
+        if(!inne.length)el(opcje,'p','Na tej stronie nie ma innego zawodnika.')
+        if(w.strona>0)przycisk(opcje,'Poprzednie źródła',()=>wyniki(w.strona-1))
+        if(w.strona+1<w.stron)przycisk(opcje,'Kolejne źródła',()=>wyniki(w.strona+1))
+      }
+      tekst.oninput=()=>opcje.replaceChildren()
+      tekst.onkeydown=e=>{if(e.key==='Enter')wykonaj(()=>wyniki(0))}
+      przycisk(szukaj,'Znajdź tydzień',()=>wyniki(0))
+    }else wyborZrodla(r,osoby.filter(x=>x.id!==a.id))
     const polka=el(root,'div','','biblioteka')
     el(polka,'span','Przeciągnij na dzień')
     for(const t of biblioteka){

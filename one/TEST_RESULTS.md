@@ -141,3 +141,5 @@ Osobna próba po pierwszym odbiorze na a9641219. Pobrano przenośny Node 22.14.0
 Uzupełnienie po odbiorze. przerwanie-medali.test.mjs kończy proces po każdym z pięciu zapisów przed zatwierdzeniem. Po każdej próbie PRAGMA integrity_check zwraca ok i brak wierszy. Następnie dwa procesy zapisują tę samą ocenę. Jeden raportuje dwie nowe pozycje, drugi zero. Ponowny proces po restarcie nie przyznaje nic. To dowód dla izolowanej bazy SQLite, bez testu zaniku zasilania.
 
 V. Błąd na de9cd14d odtworzony w coach.test.mjs. Po restarcie źródło kopiowanego szkicu było undefined. Po poprawce 29/29 w coach, platforma, postep i kanal. Zapis planu, historii, szkicu i wycofania zgody źródła w jednej migawce. Starszym migawkom nie dopisujemy fikcyjnej historii.
+
+V. Coach 5/5, macierz 2/2. Chrome przeszedł raport i odrzucenie odtworzonego szkicu, skopiowanie z 01 do 500 oraz World. Odczyt chwilowy 57 FPS, widoczna ramka, bez sygnału utraty WebGL lub odłączenia podczas tej próby. Przegląd galerii 36 plików obejmuje także historyczne obrazy. Dziennik decyzji obejmuje dane zapisane od rozszerzenia migawki.

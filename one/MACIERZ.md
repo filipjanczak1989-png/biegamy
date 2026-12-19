@@ -2,10 +2,10 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 36
-- Demonstrator · 87
+- W trakcie · 37
+- Demonstrator · 83
 - Nie rozpoczęto · 32
-- Przetestowano integracyjnie · 10
+- Przetestowano integracyjnie · 13
 - Wymaga zgody · 5
 - Wymaga sprzętu · 9
 
@@ -64,8 +64,8 @@ ORG-010 | Personalizacja kolorów i powitania | Demonstrator • model syntetycz
 ORG-011 | Jednorazowe parowanie, odwołanie i diagnostyka | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 ORG-012 | Rezerwacja, miejsca, obecność, karnet | Przetestowano integracyjnie • próbna rezerwacja, wejście i wizyta | Próba częściowa · [platforma.test.mjs](platforma.test.mjs), [widoki/wizyta.jpg](widoki/wizyta.jpg) | obca organizacja i podwójny start | grafik w pamięci
 ORG-013 | Rozliczenia wyłącznie symulowane | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
-ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
-ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | Przetestowano integracyjnie • szkice tygodnia i historia w SQLite | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs) | restart, cofnięcie zgody, decyzja i konflikt | obsługa sezonowych planów wielotygodniowych
+ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | Przetestowano integracyjnie • kopia pomiędzy stronami | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs) | grupy 5, 25, 100, 500 i zmiana źródła | trwałość dotyczy czterech lokalnych profili
 ORG-016 | Oddzielenie źródeł World | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
 BIZ-001 | Coach Pro, grupy, profile i pulpit | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
 BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
@@ -73,7 +73,7 @@ BIZ-003 | Biblioteka, tygodnie, bloki i periodyzacja | Demonstrator • część
 BIZ-004 | Cele sezonu i kalendarz startów | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-005 | Wielu zawodników i porównanie wykonania | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
 BIZ-006 | Tempo, tętno, objętość, intensywność, obciążenie i odczucia | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
-BIZ-007 | Odprawy, trendy, braki, raporty i źródła | Demonstrator • część panelu demo | Kod · [panel.mjs](panel.mjs) | tylko wycinek | pełny odbiór
+BIZ-007 | Odprawy, trendy, braki, raporty i źródła | W trakcie • raport sezonu według roku zapisu | Próba częściowa · [coach.test.mjs](coach.test.mjs), [widoki/sezon.jpg](widoki/sezon.jpg) | odmowa, tydzień odtworzony jako szkic | trendy i pokrycie wszystkich dyscyplin
 BIZ-008 | Szkice wiadomości, sugestie i historia decyzji | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-009 | CRM, umowy, wizyty, pakiety treningowe | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-010 | Grafik personelu, zajęcia grupowe i indywidualne | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
@@ -176,7 +176,7 @@ QA-019 | Przegląd dziewięciu perspektyw po iteracji | W trakcie • częściow
 QA-020 | Rejestry, powtarzalny build, przekazanie, zgoda i niezależny audyt | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
 FLOW-001 | A • Rejestracja do społeczności | W trakcie • oryginalny ekran powitalny i formularze | Próba częściowa · [oryginal.mjs](oryginal.mjs), [proba.mjs](proba.mjs) | Chromium bez wysłania formularza | konto, uwierzytelnienie i prywatne usługi
 FLOW-002 | B • Zaproszenie do zmiany planu | Demonstrator • Plan, zgoda, wykonanie, wiadomość i raport | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | zaproszenie i współpraca w docelowych usługach
-FLOW-003 | C • Sesja trenera do raportu | Demonstrator • zatwierdzenie planu do komentarza | Próba częściowa · [proba.mjs](proba.mjs), [widoki/analiza-serii.jpg](widoki/analiza-serii.jpg) | przejście przez dwie role | mobilność i gotowe uwagi
+FLOW-003 | C • Sesja trenera do raportu | Przetestowano integracyjnie • mobilność do komentarza i raportu sezonu | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs), [widoki/sezon.jpg](widoki/sezon.jpg) | zmiana ról, odtworzenie i odrzucenie szkicu | pozostałe dyscypliny i grupy
 FLOW-004 | D • Rezerwacja do wyjścia | Demonstrator • klient do raportu wizyty | Próba częściowa · [platforma.test.mjs](platforma.test.mjs), [widoki/wizyta.jpg](widoki/wizyta.jpg) | Chrome i zegar testowy | powitanie i wybór urządzenia
 FLOW-005 | E • Lustro od wyboru do podsumowania | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
 FLOW-006 | F • Bieg z utratą sygnału do synchronizacji | Wymaga sprzętu • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica

@@ -8,7 +8,7 @@ const wymagaj=(ok,kod=403)=>{
 }
 const zdolnosci={
   zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij'],
-  trener:['pulpit','raportSerii','plan','szkic','zatwierdz','odrzuc'],
+  trener:['pulpit','raportSerii','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozpocznij','zakoncz','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc','rozpocznij','zakoncz'],
   administrator:['studio','branding','paruj','uniewaznij'],
@@ -287,6 +287,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
       const dostepny=szkic&&szkic.autor===s.konto&&przypisani().some(x=>x.id===szkic.z)
       return {...a,szkic:dostepny?szkic:null,historia:a.historia.filter(h=>h.autor===s.konto)}
     }
+    if(typ==='decyzjePlanu'){
+      wymagaj(Object.keys(q).length===1,400)
+      const a=znajdz(przypisani(),q.cel)
+      return {nazwa:a.nazwa,plan:a.plan.slice(),wersja:a.wersja,szkic:!!a.szkic,
+        decyzje:structuredClone(widokPlanu(a).historia)}
+    }
     if(typ==='pulpit'){
       const {tekst='',strona=0,cel=null}=q
       wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
@@ -314,7 +320,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii){
         const z=znajdz(przypisani(),q.z)
         wymagaj(!cel.szkic && q.wersjaZ===z.wersja,409)
         const nowy=cel.plan.slice()
-        if(q.przenies!==undefined){
+        if(q.przywroc!==undefined){
+          wymagaj(z===oryginal&&Object.keys(q).length===5,400)
+          const h=cel.historia.find(x=>x.wersja===q.przywroc&&x.typ==='zatwierdz'&&x.autor===s.konto)
+          wymagaj(h&&h.przed.some((t,i)=>t!==cel.plan[i]),409)
+          nowy.splice(0,7,...h.przed)
+        }else if(q.przenies!==undefined){
           const {dzien,przenies}=q
           wymagaj(z===oryginal&&[dzien,przenies].every(n=>Number.isInteger(n)&&n>=0&&n<7)&&
             dzien!==przenies&&q.caly===undefined&&q.trening===undefined,400)

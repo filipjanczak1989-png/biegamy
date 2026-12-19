@@ -9,6 +9,46 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
+  if(typ==='Raport sezonu'){
+    const podsumowanie=el(root,'section')
+    const rysuj=async rok=>{
+      const s=await api('sezon',{cel,rok})
+      podsumowanie.replaceChildren()
+      const naglowek=el(podsumowanie,'div','','wiersz')
+      el(naglowek,'h2',s.nazwa+' · '+s.rok)
+      if(s.lata.length>1){
+        const wybor=lista(naglowek,'Rok zapisu',s.lata.map(x=>[x,x]),s.rok)
+        wybor.onchange=()=>wykonaj(()=>rysuj(+wybor.value))
+      }
+      const ile=s.miesiace.reduce((n,m)=>n+m.zapisy,0)
+      const komentarze=s.miesiace.reduce((n,m)=>n+m.uwagi,0)
+      el(podsumowanie,'p','Zapisane sesje mobilności · '+ile+'  /  Z komentarzem · '+komentarze,'uwaga')
+      el(podsumowanie,'p','Według daty zapisu w Polsce. Raport obejmuje tylko sesje przypisane do Ciebie.')
+      if(!s.miesiace.length)el(podsumowanie,'p','Brak zapisów i decyzji w tym roku.')
+      for(const m of s.miesiace){
+        const blok=el(podsumowanie,'section')
+        const miesiac=new Date(m.miesiac+'-01T12:00Z').toLocaleDateString('pl-PL',{month:'long',year:'numeric',timeZone:'Europe/Warsaw'})
+        el(blok,'h2',miesiac)
+        el(blok,'p','Sesje · '+m.zapisy+'  /  Uwagi · '+m.uwagi+'  /  Decyzje · '+m.decyzje.length)
+        for(const h of m.decyzje){
+          const zmiany=el(blok,'details')
+          el(zmiany,'summary',h.dzien+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · szkic '+h.wersja)
+          h.przed.forEach((v,i)=>{
+            if(v!==h.propozycja[i])el(zmiany,'p',dni[i]+' · '+v+' → '+h.propozycja[i])
+          })
+          if(h.typ==='zatwierdz'&&!s.szkic&&h.przed.some((x,i)=>x!==s.plan[i])){
+            przycisk(zmiany,'Odtwórz wcześniejszy tydzień w szkicu',async()=>{
+              await api('szkic',{cel,z:cel,wersja:s.wersja,wersjaZ:s.wersja,przywroc:h.wersja})
+              await pokaz()
+              return 'Odtworzono szkic. Porównaj dni przed zatwierdzeniem.'
+            })
+          }
+        }
+      }
+    }
+    await rysuj(null)
+    return
+  }
   if(typ==='Historia'){
     const zakres=cel?{cel}:{}
     const h=await api('historiaSerii',zakres)

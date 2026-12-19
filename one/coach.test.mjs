@@ -70,3 +70,57 @@ test('wycofanie zgody źródła anuluje oczekującą kopię także po restarcie'
   assert.equal(y.profil().szkic,null)
   assert.throws(()=>y.trener('zatwierdz',{cel:q.cel,wersja:2}),{kod:409})
 })
+
+import {klub} from './klub.mjs'
+test('raport po zmianie roli i restarcie, komentarz i odtworzenie wymagające decyzji',async t=>{
+  const otworz=proba(t)
+  const plik=join(mkdtempSync(join(tmpdir(),'one-sezon-')),'klub.db')
+  let k=klub(plik)
+  t.after(()=>k.zamknij())
+  const x=otworz()
+  const stary=x.profil().plan
+  x.trener('szkic',q)
+  x.trener('zatwierdz',{cel:'b2',wersja:2})
+  const {tydzien,wersja}=x.p.wykonaj(x.a,'seria')
+  for(let i=0;i<16;i++)x.p.wykonaj(x.a,'krok',{tydzien,dzien:1,plan:wersja,wersja:i})
+  await k.sesje(x.p,x.a,'zapisSerii',{tydzien,dzien:1,wersja},Date.parse('2025-12-31T23:10Z'))
+  const cel='b2'
+  const h=await k.sesje(x.p,x.c,'historiaSerii',{cel})
+  await k.sesje(x.p,x.c,'komentuj',{cel,nr:h.wyniki[0].nr,wybor:1})
+  k.zamknij()
+  k=klub(plik)
+  const {p,c,a}=otworz()
+  const sezon=(s,rok=null)=>k.sesje(p,s,'sezon',{cel,rok})
+  const w=p.przelacz(c,'bm','wlasciciel')
+  await assert.rejects(sezon(w),{kod:403})
+  await assert.rejects(sezon(c),{kod:401})
+  await assert.rejects(sezon(a),{kod:403})
+  const r=p.przelacz(w,'bm','trener')
+  const raport=await sezon(r)
+  assert.deepEqual(raport.miesiace.map(m=>[m.miesiac,m.zapisy,m.uwagi]),[['2026-03',0,0],['2026-01',1,1]])
+  await assert.rejects(sezon(r,2025),{kod:400})
+  const przywroc={cel,z:cel,wersja:3,wersjaZ:3,przywroc:2}
+  p.wykonaj(r,'szkic',przywroc)
+  assert.notDeepEqual(p.wykonaj(a,'wlasne').plan,stary)
+  p.wykonaj(r,'zatwierdz',{cel,wersja:4})
+  assert.deepEqual(p.wykonaj(a,'wlasne').plan,stary)
+  assert.throws(()=>p.wykonaj(r,'szkic',przywroc),{kod:409})
+  p.wykonaj(a,'zgoda',{tak:false})
+  await assert.rejects(sezon(r),{kod:403})
+})
+
+import {grupa} from './zespol.mjs'
+test('kopiowanie spoza strony wyników zachowuje parametry i sprawdza ponownie wersję źródła',()=>{
+  for(const n of [5,25,100,500]){
+    const p=platforma(grupa(n))
+    const c=p.otworz('demo','bm','trener')
+    const pulpit=tekst=>p.wykonaj(c,'pulpit',{tekst})
+    const cel=pulpit('Zawodnik '+String(n).padStart(2,'0')).profil
+    const z=pulpit('Zawodnik 01').profil
+    p.wykonaj(c,'szkic',{...q,cel:cel.id,z:z.id})
+    p.wykonaj(c,'szkic',{cel:z.id,z:z.id,wersja:1,wersjaZ:1,dzien:1,trening:'Odpoczynek'})
+    assert.throws(()=>p.wykonaj(c,'zatwierdz',{cel:cel.id,wersja:2}),{kod:409})
+    assert.equal(pulpit(cel.nazwa).profil.tempo,cel.tempo)
+    assert.deepEqual(pulpit(cel.nazwa).profil.plan,cel.plan)
+  }
+})
