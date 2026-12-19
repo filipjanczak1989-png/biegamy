@@ -1,3 +1,5 @@
 # Otwarte blokady
 
 Brak zatwierdzonych oryginałów nowych grafik koncepcyjnych, identyfikatora aktualnej aplikacji sklepowej, JDK i Android SDK, kwalifikacji kamery, telefonu i Chromebooka, potwierdzonej gotowości World, aktywnych praw dostawców i niezależnego audytu. Brak podstaw do publikacji. Dane i zgody rzeczywiste, uprawnienia produkcji, płatności, sprzęt, klucze, migracja i wydanie wymagają oddzielnych decyzji. Niedostępnych materiałów prywatnych nie rekonstruowano.
+
+Supabase CLI, Docker CLI, psql i narzędzia PostgreSQL są dostępne. Nie wykryto domyślnego gniazda Docker Engine. Obecność CLI nie potwierdza bezpiecznego środowiska usług ani równoważności schematów. Nie uruchamiano stosu, rzeczywistych migracji, kont ani usług. Nadal brak wspólnego projektu Android i narzędzi kompilacji.

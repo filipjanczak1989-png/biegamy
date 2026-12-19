@@ -1,6 +1,6 @@
 # Migracja i wycofanie
 
-W tej gałęzi nie wykonuje się żadnego SQL. Skrypt one/migracja.mjs przyjmuje wyłącznie obiekt testowy z pamięci. Dziewięć relacji i dziesięć rekordów sprawdza mechanizm kontroli, nie odzwierciedla całej bazy.
+Ścieżka migracji aplikacji nie wykonuje SQL. Opcjonalny zapis ćwiczeń i decyzji używa odrębnych lokalnych plików SQLite wyłącznie dla syntetycznej próby. Skrypt one/migracja.mjs przyjmuje wyłącznie obiekt testowy z pamięci. Dziewięć relacji i dziesięć rekordów sprawdza mechanizm kontroli, nie odzwierciedla całej bazy.
 
 1. Porównać w osobnym środowisku kontrakty starego API, definicje, polityki kolumn, funkcje, wyzwalacze i widoki ze spisem. Nie odtwarzać zbiorczo migracji. Ustalić właścicieli obiektów i zgodność identyfikatorów. Niejednoznacznych członkostw nie przydzielać automatycznie.
 2. Wymagać decyzji właściciela oraz potwierdzonego odtworzenia szyfrowanej kopii danych, metadanych i plików. Dostęp do kopii oddzielić od zwykłych ról. Nie przenosić danych produkcyjnych do demo.

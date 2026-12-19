@@ -67,3 +67,9 @@ Chromium na Windows, 15 ujęć. Test strony drugiej, przełączenia roli i powro
 Po dodaniu pulpitu i kontroli statusów 41/41 w one/*.test.mjs, 29/29 w one/mutacje.mjs. Powtórzenie regresji wszystkich ścieżek aplikacji po integracji pozostaje osobną próbą.
 
 Po 6841d629 dodano restart serwera przez HTTP, ponowienie autoryzacji próbnej, odmowę po restarcie, sprawdzenie poprzedniego formatu, utratę zapisu i ponowne zlecenie treningu. 45/45 One, 29/29 mutacji. Test wersji 1 bazuje na tymczasowym minimalnym schemacie syntetycznym.
+
+## Regresja 9d42745d i oryginalne wejście
+
+Pełne polecenie Node jak dla 52b0e501. 4966 testów w 103 zestawach, zaliczonych 4965, błędów 0, anulowanych 0, pominięty 1. Czas 2175,54 s. Filtr konsoli zachował liczby, bez szczegółu pominięcia. Nie przypisujemy go na podstawie wcześniejszej próby. Ostrzeżenia bramki SQL dotyczą wyłącznie kodu i testu SQLite.
+
+Późniejsze rozszerzenie skryptu przeglądarkowego. Pierwsze uruchomienie zatrzymało się na niewidocznej zakładce rejestracji, ponieważ nowa przeglądarka widzi najpierw powitanie. Po dodaniu kliknięcia Zaczynamy i asercji widoczności przeszło 15 ujęć One oraz próba oryginalnego wejścia. Bez zapisu ekranu z oryginalnymi danymi przykładowymi. Wykonano przejście do rejestracji i powrót do logowania. Nie tworzono konta. Nie potwierdzono operacji serwerowych ani pracy po zalogowaniu.

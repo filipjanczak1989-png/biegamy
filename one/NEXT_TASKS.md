@@ -16,3 +16,5 @@ Po integracji. Zbadaj 5, 25, 100 i 500 przypisań trenera. Zachowaj wybór międ
 Po pulpicie. Sprawdzić test HTTP po pełnym restarcie w środku obu serii, trwałość planu i zmianę przydziału. Dodatkowe grupy, komentarze i kopiowanie między stronami wymagają osobnych kontraktów. Pełna aplikacja nadal wymaga izolowanej warstwy usług. Przejrzeć wiersze JOIN i kontynuować bez publikacji.
 
 Uzupełnienie po 6841d629. Test restartu HTTP i nadawanie numerów przydziałów wykonane. Następne ryzyka to nierozstrzygnięte szkice, odwołane członkostwo po restarcie demo, trwałość historii decyzji i wielodniowego planu, izolowane usługi dla pozostałych modułów.
+
+Kolejna iteracja po 9d42745d. Zamknij ryzyko odtworzenia odebranego członkostwa organizacji w trwałym trybie próbnym. Przygotuj oddzielną mapę usług niezbędnych po logowaniu i adapter testowy bez danych produkcyjnych. Rozdziel kroki próby kalendarza od obliczeń osiągnięć zgodnych z rzeczywistymi regułami. Pełną regresję 9d42745d zapisano w TEST_RESULTS.md.

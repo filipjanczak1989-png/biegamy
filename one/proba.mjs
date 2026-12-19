@@ -1,3 +1,4 @@
+import {oryginal} from './oryginal.mjs'
 import {grupa} from './zespol.mjs'
 import {serwer} from './serwer.mjs'
 import {spawn} from 'node:child_process'
@@ -17,10 +18,11 @@ await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
 const profil=mkdtempSync(join(tmpdir(),'one-proba-'))
 const proc=spawn(chrome,['--headless=new','--enable-webgl','--disable-extensions','--disable-sync','--no-first-run',
-  '--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+profil,'about:blank'],
+  '--dns-prefetch-disable','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+profil,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true})
 const zamkniety=once(proc,'close')
 const pytania=new Map()
+let izolacja
 let ramkaId
 const zasoby=[]
 http.on('request',req=>zasoby.push(req.url))
@@ -41,10 +43,11 @@ proc.stdio[4].on('data',fragment=>{
     const i=bufor.indexOf('\0')
     const m=JSON.parse(bufor.slice(0,i))
     bufor=bufor.slice(i+1)
+    if(m.method==='Fetch.requestPaused'&&m.sessionId===sessionId)void izolacja.przechwyc(m.params)
     if(m.method==='Runtime.executionContextCreated'&&m.params.context.auxData?.isDefault)ramkaId=m.params.context.id
     if(m.method==='Network.requestWillBeSent')zasoby.push(m.params.request.url)
     if(m.method==='Runtime.exceptionThrown'){
-      console.log(m.params.exceptionDetails.exception?.description?.slice(0,240))
+      console.log(izolacja?'Błąd skryptu wejścia lokalnego':m.params.exceptionDetails.exception?.description?.slice(0,240))
       blad=true
     }
     const p=pytania.get(m.id)
@@ -232,6 +235,13 @@ try{
   await ekran('Odrzucono szkic.')
   await rozmiar(390,844)
   await foto('zespol-telefon','Zawodnik 500')
+  assert.equal(blad,false)
+  sessionId=undefined
+  const czysta=await polecenie('Target.createTarget',{url:'about:blank'})
+  sessionId=(await polecenie('Target.attachToTarget',{targetId:czysta.targetId,flatten:true})).sessionId
+  await polecenie('Runtime.enable')
+  izolacja=oryginal(adres,polecenie,js)
+  await izolacja.sprawdz()
   assert.equal(blad,false)
 }finally{
   sessionId=undefined
