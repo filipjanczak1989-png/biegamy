@@ -20,7 +20,21 @@ Next | ../.czeslaw-next 1b1c0a40 | sesja Body, katalog i reguły Next, bez kamer
 World | ../.world01 14e4d0e3 | trasa, oryginalny Czesław, gra i Three.js z world/node_modules | ostatnie 30 wpisów w pamięci profilu, bez trwałych osiągnięć
 One | baza 197741fb | jedno wejście, uprawnienia, plan, tydzień, ręczny postęp, raport, historia gry | lokalny wybór konta bez prawdziwej autoryzacji tożsamości
 
-Dla czystej instalacji przygotować sąsiednie worktree o podanych nazwach i identyfikatorach. W .world01/world użyć `npm ci --ignore-scripts --no-audit --no-fund` na zatwierdzonym pliku blokady. Node 24.12.0, SQLite eksperymentalne. Źródła przypina wersje.json, tekst z normalizacją CRLF. Brak lub zmiana składnika blokuje tylko jego uruchomienie. Nie aktualizować sum bez kontroli API, fragmentów kalendarza i testów przeglądarki. Nie ładować oryginalnego sb.js. Pierwsze otwarcie komponentu zleca odczyt jego zasobów. Ramki działają z nieprzezroczystym pochodzeniem bez dostępu do sesji i kamer. Kanał gry dopuszcza tylko jej bieżące okno. Serwer odrzuca obce źródła wyniku i niespójne ponowienia.
+## Przygotowanie świeżej kopii PR 9
+
+W pełnym klonie gałęzi integracyjnej, z katalogu głównego, przy pierwszym uruchomieniu wykonaj kolejno poniższe polecenia. Pierwsze pobiera historię PR 7, bez scalania. Instalację npm wykonuj w świeżej kopii. Jeżeli pakiet jest już w pamięci npm, można dodać opcję --offline.
+
+    git fetch origin refs/pull/7/head
+    git cat-file -t 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c
+    npm ci --prefix one/world --ignore-scripts --no-audit --no-fund
+    node one/przygotuj.mjs
+    node one/wznow.mjs
+
+Druga komenda musi zwrócić commit. Przygotowanie powinno wykazać 23 składniki i zero błędów. W razie braku wskazanego obiektu poproś o przypięty stan Next. Nie podstawiaj nowszej wersji. Pliki Next trafiają wyłącznie do ignorowanego one/next-lokalny. Sześć plików trasy i test pochodzą z 14e4d0e3, pakiet zachowuje blokadę Three.js 0.180.0 (MIT). Pominięto polecenie osobnego startu. Adapter testowy obsługuje trasy One. Nie edytuj kopii silnika niezależnie od World. Dla wcześniejszych lokalnych instalacji przy braku pliku nadal obsługiwane są przypięte katalogi sąsiednie z tabeli.
+
+Sprawdzenie integracji wykonaj poleceniem `node --test --test-concurrency=2 "one/*.test.mjs" one/world/test.mjs`.
+
+ Node 24.12.0, SQLite eksperymentalne. Źródła przypina wersje.json, tekst z normalizacją CRLF. Brak lub zmiana składnika blokuje tylko jego uruchomienie. Nie aktualizować sum bez kontroli API, fragmentów kalendarza i testów przeglądarki. Nie ładować oryginalnego sb.js. Pierwsze otwarcie komponentu zleca odczyt jego zasobów. Ramki działają z nieprzezroczystym pochodzeniem bez dostępu do sesji i kamer. Kanał gry dopuszcza tylko jej bieżące okno. Serwer odrzuca obce źródła wyniku i niespójne ponowienia.
 
 ## Stan danych i awarie
 

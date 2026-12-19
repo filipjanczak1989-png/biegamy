@@ -83,3 +83,5 @@ Maraton II. 51/51 testów One. Chromium wykonało 20 ujęć oraz oryginalne wej�
 Pełny przebieg d6124732 na Windows. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs". Łącznie 4972, przeszło 4971, błędów 0, pominięto 1 (migracja poza commitem), czas 408,25 s. Próby akcji doszły później.
 
 Po aafbb4b8. Testy One 56/56 przed dodaniem wycofania publikacji. Po zmianie 4/4 klub.test.mjs, 29/29 wykrytych mutacji istniejącego zestawu. Chrome na Windows przeszedł 22 ujęcia i oryginalny formularz bez wysyłki. Sprawdzono publikację, wycofanie i ponowny odczyt. Widoki medale (390 × 844), tablet (820 × 1100), grupa i miasto obejrzane. To emulacja wymiarów.
+
+2ae769fd • 57/57 One. Po przypięciu źródeł World pierwszy przebieg 7/8 (brak adaptera serwera). Po naprawie 8/8. npm ci offline z pamięci lokalnej, 23/23 składniki zgodne. Kolejny przebieg Chrome z lokalnymi plikami przeszedł 22 widoki i oryginalny formularz. Nie testowano pobierania w świeżym klonie.

@@ -25,3 +25,5 @@ Oryginalne jedzenie-paliwo, katalog odznak, definicje odznak akcji i stan braku 
 Maraton II. Kontrola typów w migracjach i odznak w oryginalnym module, testy korekt i zamknięcia w akcje.test.mjs. Ograniczenia w AKCJE.md.
 
 Wycofanie publikacji wpisuje trwałą blokadę ponowienia w obrębie zlecenia. Po odświeżeniu inni nie widzą wycofanych wpisów. Podgląd dziennego zadania Cegiełek korzysta z istniejącego modułu.
+
+World 14e4d0e3 dołączony jako wersjonowany zestaw plików do integracji. Przygotowanie z obiektu Next opisano w INTEGRATION_MAP.md.

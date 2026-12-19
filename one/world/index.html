@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BiegaMy World • Jezioro Świetlik</title>
+<link rel="stylesheet" href="/postac.css"><link rel="stylesheet" href="/alive.css"><link rel="stylesheet" href="/styl.css">
+<body>
+<canvas aria-label="Trasa wokół jeziora"></canvas>
+<header><div class="marka"><svg viewBox="72 101 179 60" width="125" height="42" aria-label="BiegaMy" role="img">
+<defs><filter id="barwy" color-interpolation-filters="sRGB"><feColorMatrix values="-.11 0 .11 0 1  -.84 0 .84 0 1  -1.11 0 1.11 0 1  0 0 0 1 0"/></filter><clipPath id="znak"><path d="M72 101H251V129H243L238 161H72Z"/></clipPath></defs>
+<image href="/logo.png" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/></svg>WORLD</div>
+<div class="pomiar"><div>Czas<b id="czas">00:00</b></div><div>Trasa<b id="metry">0 m</b></div><div>Punkty<b id="punkty">0</b></div></div>
+<div><button id="pauza" hidden>Pauza</button> <button id="stop" hidden>■ Stop</button></div></header>
+<progress max="800" value="0" aria-label="Trasa 800 m"></progress>
+<div id="menu">
+<small>01 &nbsp; / &nbsp; Pętla leśna &nbsp; • &nbsp; 800 m</small>
+<h1>Jezioro<br>Świetlik</h1>
+<p id="info">Przygotowuję trasę…</p>
+<fieldset>
+<label>Tryb<select id="tryb"><option value="przygoda">Przygoda</option><option value="trening">Swobodny bieg</option><option value="dzieci">Spokojna gra</option><option value="rower">Rower</option></select></label>
+<label>Napęd<select id="naped"><option value="klawisze">Klawiatura</option><option value="symulator">Bieżnia • symulator</option><option value="ruch">Ruch • symulator</option></select></label>
+<label>Grafika<select id="grafika"><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
+<label>Światło<select id="pora"><option value="wschod">Świt</option><option value="dzien">Dzień</option><option value="wieczor">Zmierzch</option></select></label>
+</fieldset>
+<label id="skoki"><input type="checkbox" id="bez"> Bez podskoków</label>
+<button id="start" disabled>Rozpocznij &nbsp; →</button>
+</div>
+<div id="hud" hidden>
+<div id="liczby"></div>
+<strong id="dalej"></strong>
+<div id="przyciski">
+<button data-akcja="lewo" aria-label="W lewo">←</button>
+<button data-akcja="prawo" aria-label="W prawo">→</button>
+<button data-akcja="skok">Skok</button>
+<button data-akcja="przysiad">Przysiad</button>
+<button data-akcja="bieg">Bieg</button>
+<label id="suwak">Kadencja <input id="kadencja" type="range" min="0" max="190" step="1" value="150"></label>
+</div></div>
+<div class="trener"><!--trener--><div><small>Czesław</small><p role="status" id="tekst">Zaczynamy spokojnie. Każdą przeszkodę możesz ominąć.</p></div></div>
+<footer>Wirtualna trasa &nbsp; • &nbsp; Tylko gra <span id="fps"></span></footer>
+<script src="/alive.js"></script><script type="module" src="/start.mjs"></script>
+</body></html>

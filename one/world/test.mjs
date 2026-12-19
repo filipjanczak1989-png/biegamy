@@ -1,0 +1,106 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {gra,naped,ruch,tryby,petla} from './gra.mjs'
+test('symulatory nie przyjmują ujemnych lub brakujących danych',()=>{
+  assert.equal(naped('bieg',144).ms,3)
+  assert.equal(naped('rower',100).wat,210)
+  for(const x of [NaN,-1,Infinity,221,null]) assert.throws(()=>naped('bieg',x))
+})
+test('Stop kończy sesję, pauza zatrzymuje zegar i zdarzenia',()=>{
+  const g=gra()
+  g.akcja('start')
+  g.krok(.3,4)
+  g.akcja('pauza')
+  g.krok(.3,4)
+  assert.equal(g.s.t,.3)
+  g.akcja('start')
+  g.krok(.51,4)
+  assert.equal(g.s.stan,'pauza')
+  g.akcja('stop')
+  g.akcja('start')
+  assert.equal(g.s.stan,'koniec')
+})
+test('kolizja, podskok i obejście liczą się tylko raz',()=>{
+  for(const a of ['skok','prawo','brak']){
+    const g=gra()
+    g.akcja('start')
+    for(let i=0;i<37;i++) g.krok(.5,4)
+    g.akcja(a)
+    g.krok(.5,4)
+    assert.equal(g.s.wynik,a==='brak'?20:45)
+    assert.equal(g.s.ominiete,a==='brak'?1:0)
+  }
+})
+test('przejście wszystkich odcinków i spokojne warianty',()=>{
+  for(const t of tryby){
+    const g=gra(t,true)
+    g.akcja('start')
+    for(let i=0;i<30000;i++) g.krok(1/60,6)
+    assert.equal(g.s.m,petla)
+    assert.equal(g.s.bramy,4)
+    assert.equal(g.s.stan,'koniec')
+    assert.notEqual(g.naTrasie(2).typ,'skok')
+    if(t==='dzieci') assert.ok(g.s.t>330)
+  }
+})
+test('kalibracja, stabilność, utrata i ponowna kalibracja',()=>{
+  for(const blad of [{osoby:2},{jakosc:.849},{x:NaN},{gest:'obcy'},{t:100}]){
+    const r=ruch()
+    const pakiet=(t,p={})=>r.odczyt({t,osoby:1,gest:'stoj',kadencja:0,x:0,jakosc:.95,...p},t)
+    for(let i=0;i<15;i++) assert.equal(pakiet(i*50).stan,'kalibracja')
+    assert.equal(pakiet(800,{x:.3}).gest,null)
+    assert.equal(pakiet(900,{x:.3}).gest,'prawo')
+    assert.equal(pakiet(950,{x:.3}).gest,null)
+    assert.equal(pakiet(1000,{gest:'bieg',kadencja:144}).ms,3)
+    assert.equal(pakiet(1050,blad).stan,'utrata')
+    assert.equal(pakiet(1100).stan,'kalibracja')
+    assert.equal(r.sprawdz(1400).stan,'utrata')
+  }
+})
+
+test('serwer wystawia model lokalnie, bez dostępu do plików nadrzędnych',async t=>{
+  const {serwer}=await import('./serwer.mjs')
+  const s=serwer()
+  await new Promise(ok=>s.listen(0,'127.0.0.1',ok))
+  t.after(()=>{s.close();s.closeAllConnections()})
+  const baza='http://127.0.0.1:'+s.address().port
+  const w=await fetch(baza)
+  assert.equal(w.status,200)
+  assert.match(w.headers.get('permissions-policy'),/camera=\(\)/)
+  assert.match(w.headers.get('content-security-policy'),/default-src 'none'/)
+  const html=await w.text()
+  assert.match(html,/id="cz-postac"/)
+  assert.doesNotMatch(html,/https?:|<iframe/)
+  for(const f of ['three.module.js','three.core.js','start.mjs','swiat.mjs','postac.mjs','logo.png','postac.css']){
+    const plik=await fetch(baza+'/'+f)
+    assert.equal(plik.status,200)
+    await plik.arrayBuffer()
+  }
+  for(const f of ['sb.js','node_modules/three/package.json','serwer.mjs','../zawodnik.html','?konto=1']){
+    assert.equal((await fetch(baza+'/'+f)).status,404)
+  }
+})
+test('zmiana toru jest ciągła, długa seria powrotów nie nalicza po Stop',()=>{
+  for(let i=0;i<1000;i++){
+    const g=gra()
+    g.akcja('start')
+    for(let n=0;n<6;n++)g.akcja('lewo')
+    g.krok(.05,3)
+    assert.ok(g.s.x<0&&g.s.x>-1)
+    g.akcja('stop')
+    const koniec={...g.s}
+    for(const a of ['lewo','skok','start','pauza','prawo']){
+      g.akcja(a)
+      g.krok(.1,10)
+    }
+    assert.deepEqual(g.s,koniec)
+  }
+})
+test('adapter nie dopisuje ruchu przy braku kalibracji lub przerwie',()=>{
+  const a=ruch()
+  const b={osoby:1,gest:'bieg',kadencja:144,x:0,jakosc:1}
+  for(let i=0;i<20;i++) assert.equal(a.odczyt({...b,t:i*40},i*40).ms,0)
+  for(let i=0;i<15;i++) a.odczyt({...b,t:900+i*40,gest:'stoj',kadencja:0},900+i*40)
+  assert.equal(a.odczyt({...b,t:1500},1500).ms,3)
+  assert.equal(a.odczyt({...b,t:1900},1900).ms,0)
+})

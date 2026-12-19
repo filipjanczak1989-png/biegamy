@@ -1,0 +1,81 @@
+html,body{height:100%;margin:0;color:white;background:#08121b;font:16px/1.36 system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+canvas{display:block;width:100%;height:100%;position:fixed;inset:0}
+body:before{content:'';position:fixed;inset:0;background:linear-gradient(90deg,#08101bf2,transparent 58%),linear-gradient(0deg,#10132650,transparent 28%);z-index:1;pointer-events:none}
+body.gra:before{background:linear-gradient(0deg,#0712224d,transparent 30%)}
+header,progress,#menu,#hud,.trener,footer{position:fixed;z-index:2}
+header{display:flex;align-items:center;justify-content:space-between;top:0;width:100%;height:78px;background:#0a101ce8;padding:0 3vw}
+.marka,.pomiar,#przyciski,.trener{display:flex;align-items:center;gap:15px}
+.marka{letter-spacing:.18em;font-weight:900;font-size:.88rem}
+.pomiar{position:absolute;left:50%;transform:translateX(-50%);gap:4vw;color:#b9c9d2;font-size:.82rem}
+.pomiar b{display:block;color:white;font-size:1.55rem;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+progress{top:77px;left:0;width:100%;height:5px;accent-color:#e8561e;border:none}
+#menu{left:5vw;top:calc(50% + 24px);transform:translateY(-50%);width:min(360px,92vw);max-height:calc(100% - 135px);overflow:auto;padding:6px}
+small{font-size:.76rem;letter-spacing:.16em;font-weight:800;text-transform:uppercase;color:#ffad77}
+h1{font-size:clamp(3rem,9vh,6rem);letter-spacing:-.065em;line-height:.96;margin:.22em 0}
+p{margin:.5em 0 1em;color:#fff}
+fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;border:0;margin:0}
+label{display:block;color:#ffeedb;font-size:.9rem;font-weight:600}
+button,select{background:#121c2aee;border:1px solid #ffffff55;font:700 .95rem system-ui;min-height:44px;padding:7px 12px;color:#fff;border-radius:11px;cursor:pointer}
+select{display:block;width:100%;margin-top:4px;padding-inline:7px;font-size:.86rem}
+input{accent-color:#ff733a;vertical-align:middle}
+#skoki{margin:14px 0}
+#start{background:#ff743a;color:#190f09;width:100%;border:0;font-size:1.12rem;min-height:52px;margin-top:8px}
+button:hover,select:hover{border-color:white;filter:brightness(1.18)}
+:focus-visible{outline:3px solid #ffbd82}
+#stop{background:#832e23}
+.trener{bottom:6%;right:3vw;padding:8px 18px 0 0;border-radius:18px;background:#101726ed;max-width:min(360px,35vw);box-shadow:0 6px 26px #16233033}
+#trener{position:relative;align-self:flex-end;height:124px;flex:0 0 100px;overflow:hidden}
+#trener svg{position:absolute;width:100%;height:100%;inset:0}
+.trener p{font-weight:550;margin:.26em 0 .7em}
+#hud{inset:0;pointer-events:none}
+#liczby,#dalej,#przyciski{position:absolute;background:#0c1625e8;padding:12px 18px;border-radius:14px}
+#liczby{left:3vw;top:104px}
+#dalej{left:50%;transform:translateX(-50%);top:104px;color:#ffd9ab}
+#przyciski{pointer-events:auto;left:3vw;bottom:6%;gap:8px;max-width:56vw;flex-wrap:wrap}
+#przyciski button{touch-action:none;user-select:none}
+#przyciski input{display:block}
+footer{bottom:0;padding:5px 3vw;background:#09121ed9;width:100%;color:#e0e8ee;font-size:.78rem}
+#fps{float:right}
+@media(max-width:850px){
+ .marka{font-size:0}.marka svg{width:85px}.pomiar{gap:12px}.pomiar b{font-size:1rem}
+ header{height:65px}progress{top:64px}
+ .trener{max-width:46vw;font-size:.86rem;gap:5px}
+ #trener{height:94px;flex-basis:72px}
+ #przyciski{max-width:46vw}
+ #liczby,#dalej{top:82px;font-size:.86rem}
+ #dalej{right:3vw;left:auto;transform:none}
+}
+@media(max-width:640px){
+ body:not(.gra):before{background:#07101dbd}
+ .gra .marka,body:not(.gra) .trener{display:none}
+ .gra .pomiar{left:3vw;transform:none}
+ #menu{left:4vw}
+ .trener{right:3vw;bottom:120px;max-width:94vw;min-width:60vw}
+ #przyciski{left:3vw;bottom:30px;max-width:94vw;padding:6px;gap:5px}
+ #przyciski button{padding:5px 9px;font-size:.78rem}
+ #liczby{top:123px}#liczby,#dalej{padding:7px}
+ #suwak input{width:86px}
+}
+
+@media(max-width:640px){
+ .gra header{justify-content:flex-end}
+ .gra header button{font-size:.84rem;padding-inline:8px}
+ .gra .pomiar{gap:9px}
+ .gra .pomiar b{font-size:.94rem}
+ .trener{bottom:111px}
+ #trener{height:81px}
+ .trener p{font-size:.81rem}
+}
+@media(max-width:355px){
+ .gra header button{padding-inline:6px;min-height:44px}
+ .gra .pomiar{gap:7px;font-size:.7rem}
+ .gra .pomiar b{font-size:.81rem}
+ .trener{bottom:143px}
+}
+@media(max-height:550px){
+ .trener{bottom:30px;font-size:.85rem}
+ #trener{height:71px;flex-basis:54px}
+ #przyciski{bottom:30px;padding:4px;gap:4px}
+ #przyciski button{padding:4px}
+}

@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const czytaj=f=>readFileSync(new URL(f,import.meta.url))
 const wersje=JSON.parse(czytaj('wersje.json'))
@@ -6,7 +6,10 @@ const pamiec=new Map()
 function pobierz(f){
   if(!Object.hasOwn(wersje,f))throw Error('Nieznany składnik.')
   if(!pamiec.has(f)){
-    const plik=czytaj('../'+f)
+    let lokalny
+    if(f.startsWith('../.world01/'))lokalny=f.slice('../.world01/'.length)
+    if(f.startsWith('../.czeslaw-next/'))lokalny='next-lokalny/'+f.slice('../.czeslaw-next/'.length)
+    const plik=czytaj(lokalny&&existsSync(new URL(lokalny,import.meta.url))?lokalny:'../'+f)
     const dane=f.endsWith('.png')?plik:plik.toString().replaceAll('\r','')
     if(createHash('sha256').update(dane).digest('hex')!==wersje[f])throw Error('Niezgodna wersja.')
     pamiec.set(f,dane)
@@ -60,8 +63,8 @@ export function skladnik(req,res){
   if(!['GET','HEAD'].includes(req.method)||!dodatki.has(u))return false
   const typ={js:'text/javascript',mjs:'text/javascript',css:'text/css',html:'text/html',png:'image/png'}[u.split('.').at(-1)]
   res.setHeader('Content-Type',typ+';charset=utf-8')
-  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), bluetooth=()')
   const host='http://127.0.0.1:'+req.socket.localPort
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), bluetooth=()')
   const skrypty=u==='/next.html'?'':"script-src "+host+"; style-src "+host+";"
   res.setHeader('Content-Security-Policy',u==='/next.html'?
     "connect-src 'none'; frame-ancestors 'self'; worker-src 'none'":

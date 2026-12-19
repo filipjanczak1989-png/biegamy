@@ -1,0 +1,112 @@
+export const petla=800
+export const tryby=['przygoda','trening','dzieci','rower']
+export const profile={Low:[.68,0,350],Medium:[1,512,600],High:[1.25,1024,900],Ultra:[1.75,2048,1300]}
+const ogranicz=(x,a,b)=>Math.max(a,Math.min(x,b))
+export function naped(typ,kadencja){
+  if(!Number.isFinite(kadencja)||kadencja<0||kadencja>220) throw RangeError('Sprawdź kadencję.')
+  if(typ==='rower') return {ms:kadencja*.077,wat:Math.round(kadencja**2*.021)}
+  if(typ==='bieg') return {ms:kadencja/60*1.25,wat:null}
+  throw RangeError('Nieznane źródło.')
+}
+// Odcinki liczone w metrach wirtualnych. Każda przeszkoda ma boczne obejście.
+export function obiekt(i,tryb,bezSkokow){
+  const rodzaje=['moneta','moneta','skok','moneta','unik','moneta','przysiad','brama']
+  const j=i%8
+  let typ=rodzaje[j]
+  if(typ==='skok' && (bezSkokow||tryb==='dzieci')) typ='unik'
+  if((tryb==='trening'||tryb==='rower') && typ!=='brama') typ='moneta'
+  return {typ,tor:[0,0,0,1,1,-1,-1,0][j],m:25*(i+1),i}
+}
+export function gra(tryb='przygoda',bezSkokow=false){
+  if(!tryby.includes(tryb)) throw RangeError()
+  const s={tryb,m:0,t:0,tor:0,x:0,wynik:0,monety:0,bramy:0,ominiete:0,
+    skok:0,nisko:0,v:0,stan:'gotowy',ruch:0}
+  const naTrasie=i=>obiekt(i,tryb,bezSkokow)
+  function akcja(a){
+    if(s.stan==='koniec') return
+    if(a==='stop'||a==='pauza'){
+      s.stan=a==='stop'?'koniec':'pauza'
+      s.v=s.skok=s.nisko=0
+      return
+    }
+    if(a==='start'){s.stan='gra';return}
+    if(s.stan!=='gra') return
+    if(a==='lewo'||a==='prawo') s.tor=ogranicz(s.tor+(a==='lewo'?-1:1),-1,1)
+    if(tryb==='rower') return
+    if(a==='skok'&&!s.skok&&!s.nisko&&!bezSkokow&&tryb!=='dzieci') s.skok=.92
+    if(a==='przysiad'&&!s.skok) s.nisko=1.25
+  }
+  function krok(dt,v){
+    if(s.stan!=='gra') return
+    if(!Number.isFinite(dt)||dt<0||dt>.5||!Number.isFinite(v)||v<0||v>18){
+      akcja('pauza')
+      return 'przerwa'
+    }
+    s.v=Math.min(v,tryb==='dzieci'?2.4:18)
+    const i=Math.floor(s.m/25)
+    const cel=naTrasie(i)
+    const zdarzenie=s.v>0 && s.m+s.v*dt>=cel.m
+    const doCelu=zdarzenie?(cel.m-s.m)/s.v:dt
+    const pozycja=t=>s.tor+(s.x-s.tor)*Math.exp(-10*t)
+    let wynik
+    if(zdarzenie){
+      const blisko=Math.abs(pozycja(doCelu)-cel.tor)<.6
+      const skok=s.skok-doCelu
+      if(cel.typ==='brama'){
+        s.bramy++
+        s.wynik+=50
+        wynik='brama'
+      }else if(cel.typ==='moneta'){
+        if(blisko){s.monety++;s.wynik+=10;wynik='moneta'}
+      }else if(!blisko||(cel.typ==='skok'&&skok>.12&&skok<.8)||(cel.typ==='przysiad'&&s.nisko>doCelu)){
+        s.wynik+=25
+        wynik='sukces'
+      }else{
+        s.ominiete++
+        wynik='omin'
+      }
+    }
+    s.t+=dt
+    s.x=pozycja(dt)
+    s.skok=Math.max(0,s.skok-dt)
+    s.nisko=Math.max(0,s.nisko-dt)
+    s.m+=dt*s.v
+    s.ruch+=dt*(tryb==='rower'?s.v/.077/60:Math.min(1.7,s.v/2.5))*Math.PI*2
+    if(s.m>=petla){s.m=petla;akcja('stop')}
+    return wynik
+  }
+  return {s,krok,akcja,naTrasie}
+}
+// Adapter przyjmuje wyłącznie chwilowe cechy ruchu z lokalnego źródła.
+// Kalibracja neutralnej pozycji, potem zbocza gestów i limit wieku.
+export function ruch(){
+  let ostatni=-Infinity, baza=0, n=0, poprzedni='stoj', kandydat='',od=0
+  function reset(){
+    baza=n=0
+    poprzedni='stoj'
+    kandydat=''
+    return {stan:'utrata',ms:0}
+  }
+  function odczyt(p,teraz){
+    if(!p||![teraz,p.t,p.jakosc,p.x,p.kadencja].every(Number.isFinite)||
+       p.t<=ostatni||p.t>teraz||teraz-p.t>250||p.osoby!==1||
+       p.jakosc<.85||p.jakosc>1||Math.abs(p.x)>1||p.kadencja<0||p.kadencja>220||
+       !['stoj','bieg','skipA','skipC','przysiad','skok','wykrok','rownowaga'].includes(p.gest)) return reset()
+    if(p.t-ostatni>250) reset()
+    ostatni=p.t
+    if(n<15){
+      if(p.gest!=='stoj'||p.kadencja!==0||(n&&Math.abs(p.x-baza/n)>.06)) return reset()
+      baza+=p.x
+      n++
+      return {stan:'kalibracja',ms:0}
+    }
+    const dx=p.x-baza/n
+    const a=dx<-.18?'lewo':dx>.18?'prawo':p.gest
+    if(kandydat!==a){kandydat=a;od=p.t}
+    let gest=null
+    if(p.t-od>=90 && poprzedni!==a){poprzedni=a;gest=a}
+    const ms=['bieg','skipA','skipC'].includes(p.gest)?naped('bieg',p.kadencja).ms:0
+    return {stan:'gra',ms,gest}
+  }
+  return {odczyt,reset,sprawdz:t=>!Number.isFinite(t)||t-ostatni>250?reset():null}
+}
