@@ -2,6 +2,7 @@ import {DatabaseSync} from 'node:sqlite'
 import '../js/jedzenie-paliwo.mjs'
 import '../js/odznaki-akcji.mjs'
 import '../js/miasto.mjs'
+import '../js/cegielki-logika.mjs'
 const wymagaj=(ok,kod=400)=>{
   if(!ok)throw Object.assign(Error('Sprawdź dane dnia.'),{kod})
 }
@@ -29,7 +30,7 @@ export function klub(plik=':memory:'){
     const poprzedni=db.prepare('SELECT rodzaj,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
     const ostatnie=db.prepare('SELECT nr,autor,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj=? ORDER BY nr DESC LIMIT 30')
     const jedzenie=db.prepare("SELECT nr,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='posilek' AND data=? ORDER BY nr")
-    const publikacje=db.prepare("SELECT konto,data,wartosc,klucz FROM zdarzenia WHERE org=? AND rodzaj='publikacja' AND data=? ORDER BY nr DESC")
+    const publikacje=db.prepare("SELECT konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     function wykonaj(p,s,typ,q){
       const k=p.kontekst(s)
       const trener=k.rola==='trener'
@@ -56,17 +57,29 @@ export function klub(plik=':memory:'){
         return dodaj(q.klucz,q.wybor,stan.data)
       }
       wymagaj(!trener,403)
-      if(typ==='publikacja'){
+      if(typ==='publikacja'||typ==='wycofaj'){
         pola(['dzien','tydzien','wersja'])
         wymagaj(q.tydzien===stan.tydzien&&q.wersja===stan.wersja,409)
         wymagaj(Number.isInteger(q.dzien)&&stan.serie[q.dzien]===16&&a.plan[q.dzien]==='Mobilność',409)
-        return dodaj('seria-'+stan.tydzien+'-'+q.dzien+'-'+stan.zlecenia[q.dzien],q.dzien,stan.tydzien)
+        const id='seria-'+stan.tydzien+'-'+q.dzien+'-'+stan.zlecenia[q.dzien]
+        if(typ==='wycofaj'){
+          wymagaj(poprzedni.get(org,konto,autor,id)?.rodzaj==='publikacja',409)
+          return dodaj('cofnij-'+id,q.dzien,stan.tydzien)
+        }
+        wymagaj(!poprzedni.get(org,konto,autor,'cofnij-'+id),409)
+        return dodaj(id,q.dzien,stan.tydzien)
       }
       if(typ==='tablica'){
         pola([])
         const widoczne=p.potwierdzone(s)
-        return publikacje.all(org,stan.tydzien).filter(w=>widoczne.has(w.klucz+'|'+w.konto)).slice(0,30)
-          .map(w=>({moja:w.konto===konto,dzien:w.wartosc}))
+        const lista=publikacje.all(org,stan.tydzien).filter(w=>widoczne.has(w.klucz+'|'+w.konto))
+        const moje=lista.filter(w=>w.konto===konto).map(w=>({moja:true,dzien:w.wartosc}))
+        stan.serie.forEach((n,dzien)=>{
+          const id='cofnij-seria-'+stan.tydzien+'-'+dzien+'-'+stan.zlecenia[dzien]
+          if(n===16&&poprzedni.get(org,konto,autor,id))moje.push({moja:true,dzien,wycofany:true})
+        })
+        return moje.concat(lista.filter(w=>w.konto!==konto).slice(0,30-moje.length)
+          .map(w=>({moja:false,dzien:w.wartosc})))
       }
       if(typ==='posilek'){
         pola(['pora','kcal','klucz','data'])
@@ -79,14 +92,15 @@ export function klub(plik=':memory:'){
       const lista=jedzenie.all(org,konto,stan.data).map(w=>({nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}))
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       const kat=paliwo.kategoria(stan.data,[{date:stan.data,type:a.plan[stan.dzien],status:'planned'}],[])
-      return {data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],lista,posilki,
+      const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
+      return {wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],lista,posilki,
         kcal:lista.reduce((s,w)=>s+w.kcal,0),wskazowka:paliwo.TEKSTY[kat],
         zasady:globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(o=>o.id.startsWith('akcja-')).map(({id,name,desc})=>({id,name,desc})),
         akcja:globalThis.BM_MIASTO.ulicaZLicznika(null).status,
         doAkcji:false,wykonane:stan.serie.filter(n=>n===16).length,
         zaplanowane:a.plan.filter(t=>t==='Mobilność').length}
       function dodaj(klucz,wartosc,data){
-        wymagaj(typeof klucz==='string'&&(typ==='publikacja'||/^[a-f0-9]{32}$/.test(klucz)))
+        wymagaj(typeof klucz==='string'&&(typ==='publikacja'||typ==='wycofaj'||/^[a-f0-9]{32}$/.test(klucz)))
         const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc)
         if(!wynik.changes){
           const w=poprzedni.get(org,konto,autor,klucz)

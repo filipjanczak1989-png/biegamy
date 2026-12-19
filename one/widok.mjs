@@ -68,7 +68,21 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
       },'glowny')
     }
     if(!tablica.length)el(root,'p','W tym tygodniu nikt jeszcze nie udostępnił serii.')
-    for(const w of tablica)el(root,'p',dni[w.dzien]+' · '+(w.moja?'Ty':'Osoba z grupy')+' · Mobilność · 16/16 ręcznie','uwaga')
+    for(const w of tablica){
+      if(w.wycofany){
+        el(root,'p',dni[w.dzien]+' · Wpis wycofany. Tylko Ty widzisz tę informację.')
+        continue
+      }
+      el(root,'p',dni[w.dzien]+' · '+(w.moja?'Ty':'Osoba z grupy')+' · Mobilność · 16/16 ręcznie','uwaga')
+      if(w.moja){
+        el(root,'small','Po wycofaniu tej serii nie można udostępnić ponownie.')
+        przycisk(root,'Wycofaj wpis · '+dni[w.dzien],async()=>{
+          await api('wycofaj',{dzien:w.dzien,tydzien:stan.tydzien,wersja:stan.wersja})
+          await dalej()
+          return 'Grupa nie widzi już tego wpisu.'
+        })
+      }
+    }
     return
   }
   const d=await api('dzien')
@@ -84,6 +98,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   if(typ==='Miasto Dobra'){
     el(root,'p','Akcja kilometrowa · bieg wirtualny · wyzwania historyczne')
     el(root,'p','Brak zatwierdzonego odczytu wydarzeń. Przyjmowanie kilometrów, deklaracje i przyznawanie odznak są wyłączone.','uwaga')
+    el(root,'h2','Cegiełki · wyzwanie dnia')
+    el(root,'p',d.wyzwanie.opis+' · Podgląd zadania bez zapisu wyniku.')
     el(root,'h2','Warunki odznak akcji')
     const spis=el(root,'div','','galeria')
     for(const o of d.zasady){

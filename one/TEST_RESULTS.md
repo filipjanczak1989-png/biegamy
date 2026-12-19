@@ -81,3 +81,5 @@ Maraton II, po dodaniu jednorazowego wejścia 48/48 testów. Dwa równoczesne ż
 Maraton II. 51/51 testów One. Chromium wykonało 20 ujęć oraz oryginalne wejście. Przeszło przejście przez dzień, zapis posiłku, wiadomość, 144 definicje odznak, zasady akcji, ręczną mobilność, publikację w grupie oraz wcześniejsze moduły. Test obecności obrazków w Chromium jest próbką. Kontrola widoków nie jest odbiorem całego produktu.
 
 Pełny przebieg d6124732 na Windows. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs". Łącznie 4972, przeszło 4971, błędów 0, pominięto 1 (migracja poza commitem), czas 408,25 s. Próby akcji doszły później.
+
+Po aafbb4b8. Testy One 56/56 przed dodaniem wycofania publikacji. Po zmianie 4/4 klub.test.mjs, 29/29 wykrytych mutacji istniejącego zestawu. Chrome na Windows przeszedł 22 ujęcia i oryginalny formularz bez wysyłki. Sprawdzono publikację, wycofanie i ponowny odczyt. Widoki medale (390 × 844), tablet (820 × 1100), grupa i miasto obejrzane. To emulacja wymiarów.

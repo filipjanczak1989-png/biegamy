@@ -23,3 +23,5 @@ Maraton II od f9f5c7ea. Trwały tryb lokalny wymaga teraz jednorazowego kodu z t
 Oryginalne jedzenie-paliwo, katalog odznak, definicje odznak akcji i stan braku licznika Miasta są czytane ze źródeł. Dziennik kcal, gotowe zdania i grupowa tablica potwierdzeń działają na izolowanej SQLite. Nie są pełnymi usługami społeczności ani żywienia. Nie dopisano odznak, sponsorów lub historii produkcyjnej.
 
 Maraton II. Kontrola typów w migracjach i odznak w oryginalnym module, testy korekt i zamknięcia w akcje.test.mjs. Ograniczenia w AKCJE.md.
+
+Wycofanie publikacji wpisuje trwałą blokadę ponowienia w obrębie zlecenia. Po odświeżeniu inni nie widzą wycofanych wpisów. Podgląd dziennego zadania Cegiełek korzysta z istniejącego modułu.
