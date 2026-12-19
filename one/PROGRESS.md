@@ -27,3 +27,5 @@ Maraton II. Kontrola typów w migracjach i odznak w oryginalnym module, testy ko
 Wycofanie publikacji wpisuje trwałą blokadę ponowienia w obrębie zlecenia. Po odświeżeniu inni nie widzą wycofanych wpisów. Podgląd dziennego zadania Cegiełek korzysta z istniejącego modułu.
 
 World 14e4d0e3 dołączony jako wersjonowany zestaw plików do integracji. Przygotowanie z obiektu Next opisano w INTEGRATION_MAP.md.
+
+Maraton II • PR 9, 6f1df246 i kolejna kontrola. MACIERZ.md opisuje 179 pozycji z rozróżnieniem dowodu i wskazówki. Regeneracja z katalogu repo po zmianie rejestru przez node --input-type=module -e "import {macierz} from './one/macierz.mjs'; import {writeFileSync} from 'node:fs'; writeFileSync('one/MACIERZ.md',macierz())".

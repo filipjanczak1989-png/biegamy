@@ -1,0 +1,192 @@
+# Stan integracji według wymagań
+
+Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
+
+- W trakcie · 37
+- Nie rozpoczęto · 39
+- Demonstrator · 82
+- Wymaga zgody · 6
+- Wymaga sprzętu · 9
+- Przetestowano integracyjnie · 6
+
+ID | Zakres | Stan | Materiał | Sprawdzenie | Pozostaje
+---|---|---|---|---|---
+ONE-001 | Inwentaryzacja wszystkich ścieżek | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-006 | Jeden APK z ciągłością podpisu | Nie rozpoczęto • brak wspólnego hosta | Kod · [android-lab.mjs](android-lab.mjs) | kontrola narzędzi | projekt, JDK, SDK i potwierdzenie identyfikatora
+ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • lokalne kody testowe | Próba częściowa · [bilety.test.mjs](bilety.test.mjs) | odtworzenie i ponowne użycie | tożsamość docelowa i profil
+ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+ONE-010 | Opcjonalne moduły pobierane z kontrolą integralności | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
+APP-001 | Dzień, kalendarz i przypomnienia | Demonstrator • Dzień z planem i posiłkami | Widok · [widoki/dzien.jpg](widoki/dzien.jpg) | część lokalna | przypomnienia i zgodność całego dnia
+APP-002 | Samopoczucie, notatki i odczucia | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-003 | Historia, trening ręczny, import | Demonstrator • historia próbnych importów | Próba częściowa · [korekty.test.mjs](korekty.test.mjs) | korekty i ponowienia | dostawcy i pełny dziennik
+APP-004 | Generator, plan dnia i plan trenera | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-005 | Realizacja i analiza treningów | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-006 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-007 | Profil publiczny, zgody i prywatność | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-008 | Dziennik jedzenia, produkty i porcje | Demonstrator • Dziennik próbny i energia | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | produkty, porcje i makroskładniki
+APP-009 | Posiłki, przepisy, podsumowania i cele | Demonstrator • Suma dzienna | Widok · [widoki/jedzenie.jpg](widoki/jedzenie.jpg) | część lokalna | przepisy i cele żywieniowe
+APP-010 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator • Oryginalny mechanizm paliwa | Kod · [klub.mjs](klub.mjs) | część lokalna | zgoda żywieniowa i dane rzeczywiste
+APP-011 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator • udostępnienie i wycofanie serii | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/grupa.jpg](widoki/grupa.jpg) | restart i odświeżenie | oryginalny feed, zdjęcia, komentarze i reakcje
+APP-012 | Znajomi, zaproszenia i obserwowanie | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-013 | Prywatne wiadomości i blokady | Demonstrator • Rozmowa trenerska z gotowych zdań | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | wiadomości prywatne społeczności i blokady
+APP-014 | Pojedynki i wydarzenia | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-015 | Powiadomienia i radio | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-016 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-017 | Raporty, uwagi i czat | Demonstrator • Raport Body i rozmowa | Próba częściowa · [proba.mjs](proba.mjs) | część lokalna | pełna historia uwag
+APP-018 | Zachowanie każdej pozostałej ścieżki z INDEKS.md | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+HER-001 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator • Katalog oryginalny i grafiki lokalne | Widok · [widoki/odznaki.jpg](widoki/odznaki.jpg) | część lokalna | przyznawanie, historia i pozostałe grafiki
+HER-002 | Brak ponownego nadania | W trakcie • kandydaci odznak akcji | Próba częściowa · [akcje.test.mjs](akcje.test.mjs) | ponowienie | historia i zapis przyznania
+HER-003 | Cele indywidualne i grupowe | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
+HER-004 | Historyczne i przyszłe wyzwania | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
+HER-005 | Bieguś, sklep, waluty, skiny, tła i animacje | Wymaga zgody • wycofane w 62b55a9f | Próba częściowa · [../tests/blizna-41-kasacja-biegusia.test.js](../tests/blizna-41-kasacja-biegusia.test.js) | bramka 41 | decyzja o powrocie gry i jej zasobów
+HER-006 | Miasto Dobra, firmy i drużyny | Demonstrator • Widok zasad akcji bez licznika | Widok · [widoki/miasto.jpg](widoki/miasto.jpg) | część lokalna | historia, firmy, drużyny i regulaminy
+HER-007 | Dla Fabianka i 12 500 km | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
+HER-008 | Wirtualny Bieg Mikołajkowy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
+HER-009 | Pozostałe akcje i nowe konfiguracje | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | audyt historii
+HER-010 | Regulaminy, rankingi, linki, cegiełki i uczestnicy | Demonstrator • wyzwanie dnia Cegiełek | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/miasto.jpg](widoki/miasto.jpg) | odczyt zadania | gra, rankingi i historia
+HER-011 | Brak zmiany rozliczeń i ponownego otwarcia | W trakcie • archiwum bez przeliczania | Próba częściowa · [akcje.test.mjs](akcje.test.mjs) | granice i jawne zamknięcie | wyjątki synchronizacji i SQL
+HER-012 | Zakaz fikcyjnych wpłat, osób i odległości | W trakcie • wykluczenia według źródeł | Próba częściowa · [akcje.test.mjs](akcje.test.mjs) | tylko liczby kontrolne | pełna weryfikacja pochodzenia importu
+ORG-001 | Trzy różne organizacje | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-002 | Konto, wiele ról i przełączanie | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-003 | Lokalizacje i przypisania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-004 | Weryfikacja każdego żądania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-005 | Odwołanie sesji i roli | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-006 | Zgoda trenerska i odwołanie | W trakcie • kontrola serwera i karty | Próba częściowa · [proba.mjs](proba.mjs), [postep.test.mjs](postep.test.mjs) | Chromium i Node | brak trwałego rejestru decyzji prawnych
+ORG-007 | Izolacja operatora i publicznej tożsamości | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-008 | Pakiety i limity z konfiguracji | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-009 | Agregaty i rejestr operatora | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-010 | Personalizacja kolorów i powitania | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-011 | Jednorazowe parowanie, odwołanie i diagnostyka | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-012 | Rezerwacja, miejsca, obecność, karnet | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-013 | Rozliczenia wyłącznie symulowane | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+ORG-016 | Oddzielenie źródeł World | Demonstrator • model syntetyczny | Próba częściowa · [platforma.test.mjs](platforma.test.mjs) | próby częściowe | kontrola dostępu w bazie
+BIZ-001 | Coach Pro, grupy, profile i pulpit | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
+BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
+BIZ-003 | Biblioteka, tygodnie, bloki i periodyzacja | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
+BIZ-004 | Cele sezonu i kalendarz startów | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-005 | Wielu zawodników i porównanie wykonania | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
+BIZ-006 | Tempo, tętno, objętość, intensywność, obciążenie i odczucia | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-007 | Odprawy, trendy, braki, raporty i źródła | Demonstrator • część panelu demo | Kod · [panel.mjs](panel.mjs) | tylko wycinek | pełny odbiór
+BIZ-008 | Szkice wiadomości, sugestie i historia decyzji | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-009 | CRM, umowy, wizyty, pakiety treningowe | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-010 | Grafik personelu, zajęcia grupowe i indywidualne | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-011 | QR, check-in, obłożenie, powiadomienia | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-012 | Role pracowników i delegowanie | Demonstrator • część panelu demo | Kod · [panel.mjs](panel.mjs) | tylko wycinek | pełny odbiór
+BIZ-013 | Wszystkie typy urządzeń i wersje | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-014 | White label, oferta, kontakt, regulaminy i wydarzenia | Demonstrator • część panelu demo | Kod · [panel.mjs](panel.mjs) | tylko wycinek | pełny odbiór
+BIZ-015 | Branding opcjonalny Powered by BiegaMy | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-016 | Administracja organizacjami, licencje, zgłoszenia i stan usług | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-017 | Limity asystenta i raportów | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+BIZ-018 | Komercjalizacja po zgodzie | Wymaga zgody • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
+NEXT-001 | Core, stan, kolejka i priorytety | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-002 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji modelu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-003 | Brain, polskie intencje, wiedza i kontekst | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-004 | Wycofanie zgód i usuwanie pamięci | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-005 | Alive, oryginalny SVG, 18 stanów, 150 kwestii | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-006 | Voice, polski głos lokalny, Piper, napisy i przerwanie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-007 | Vision, kolejka, WebGL, WASM, CPU i WebGPU | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-008 | MediaPipe, MoveNet, ONNX i próby 1, 10, 60 min | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-009 | 15 do 30 FPS i p95 poniżej 150 ms | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-010 | 11 ćwiczeń, strony, fazy, pauzy i jakość | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-011 | Blokada liczenia do walidacji osób i sprzętu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-012 | Body, katalog 40, warianty i zestawy 5 do 30 min | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-013 | Oddech, zegar, rytm, ograniczenie ruchu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-014 | Studio, recepcja, grupa i sterowanie pilotem | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-015 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-016 | Planer TV, kamery i kalibracja | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-017 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-018 | Jeden głos na strefę, diagnostyka i izolacja | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-019 | Run, treningi i praca przy wygaszonym ekranie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-020 | Race, Ultra, strategie, limity, postoje, żywienie i próby 48 h | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-021 | Coach, raporty od dnia do roku, wykresy i zatwierdzenia | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-022 | Replay i Morning | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-023 | Recovery, Challenge, Live i Charity | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-024 | Robot, dwa ramiona, sześć gniazd, tacka, kolizje i niezależny Stop | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-025 | Symulacja awarii i kontrakty sprzętu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-026 | Pakiety, onboarding i pokaz offline | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+WORLD-001 | Three.js, jezioro, las i wzgórza | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-002 | Biegacz i rower, animacja i płynna kamera | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-003 | Światło, woda, mgła, cienie i pory dnia | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-004 | Generacja trasy, Low do Ultra i pomiar FPS | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-005 | Klawiatura i adapter ruchu | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
+WORLD-006 | Kalibracja, kadry, jakość, gesty i Stop | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
+WORLD-007 | Przeszkody, tory, monety, misje i przerwy | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
+WORLD-008 | Tryb dziecięcy, bez podskoków i bezpieczeństwo przestrzeni | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
+WORLD-009 | Kinect 360, v2, Azure, alternatywy i most lokalny | Wymaga sprzętu • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
+WORLD-010 | Virtual Run, tempo, kadencja, plany, ghost i pacer | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-011 | Virtual Ride, moc, podjazdy i interwały | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-012 | Symulatory, FTMS wyłącznie odczyt | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
+WORLD-013 | Czesław, instrukcje i dźwięk | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
+WORLD-014 | Kolejne mapy po odbiorze pierwszej | Nie rozpoczęto • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
+WORLD-015 | Stroje, progresja i wirtualne nagrody | Nie rozpoczęto • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
+WORLD-016 | Grupy, wyścigi i symulator wielu osób | Nie rozpoczęto • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
+WORLD-017 | Integracja wyników tylko wirtualnych | Demonstrator • część panelu demo | Powiązanie · JOIN-003 | wynik po grze | wybór postaci i trwałość
+WORLD-018 | Testy opóźnień i profile urządzeń | Wymaga sprzętu • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
+DATA-001 | Brak podwójnego zapisu | W trakcie • para syntetyczna i opcjonalne SQLite | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs), [widoki/import.jpg](widoki/import.jpg) | Node przez HTTP i Chromium w pamięci | rzeczywiste importy i audyt
+DATA-002 | Uzgodnienie dwóch importów | W trakcie • para syntetyczna i opcjonalne SQLite | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs), [widoki/import.jpg](widoki/import.jpg) | Node przez HTTP i Chromium w pamięci | rzeczywiste importy i audyt
+DATA-003 | Strefy czasowe, miesiąc i rok | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | weryfikacja rzeczywistych stref źródłowych
+DATA-004 | Edycje, usunięcia i przeliczenie historii | W trakcie • moduł pamięciowy | Próba częściowa · [korekty.test.mjs](korekty.test.mjs) | Node i mutacje | trwałość, panel, polityka historii i usunięcia
+DATA-005 | Jednostki, cele, rekordy i odznaki | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-006 | Nie mieszać gier, punktów, prawdziwego sportu i dobroczynności | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | brak obsługi konfliktów w panelu i trwałości
+DATA-007 | Migracja kontrolna, liczności, relacje i identyfikatory | Demonstrator • próba w pamięci | Próba częściowa · [migracja.test.mjs](migracja.test.mjs) | 2/2 | bez bazy
+DATA-008 | Kopie, przywracanie i etapowe wycofanie | Demonstrator • próba w pamięci | Próba częściowa · [migracja.test.mjs](migracja.test.mjs) | 2/2 | bez bazy
+DATA-009 | Offline, kolejka i konflikt synchronizacji | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-010 | Jedna definicja obliczeń | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-011 | Czas aktywny, całkowity, tempo, prędkość, km i okrążenia | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | brak obsługi konfliktów w panelu i trwałości
+DATA-012 | Tętno, strefy, kadencja, wysokość i moc | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-013 | Plan, intensywność, obciążenie i prognozy | Nie rozpoczęto • plan | Dokumentacja · [DATA_MIGRATION_PLAN.md](DATA_MIGRATION_PLAN.md) | do wykonania | próba syntetyczna i audyt
+DATA-014 | Braki, błędy, nieregularność i niezależne wzorce | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | brak obsługi konfliktów w panelu i trwałości
+DEV-001 | Natywne usługi, WebView i alternatywy | Nie rozpoczęto • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-002 | Logowanie, bezpieczna sesja i aktualizacje | Wymaga zgody • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-003 | Android GPS, BLE i Health Connect | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-004 | Kamera, mikrofon, słuchawki i powiadomienia | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-005 | Strava i Intervals.icu | Wymaga zgody • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-006 | GPX, FIT, Garmin | Wymaga zgody • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-007 | HR, FTMS, Cycling Power i CSC | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-008 | Debug APK i ścieżka AAB | Nie rozpoczęto • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-009 | ChromeOS 8 GB, Linux i Windows | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+DEV-010 | Telefon, tablet, TV, FHD i pionowe 4K | Wymaga sprzętu • emulowane wymiary | Widok · [widoki/tablet.jpg](widoki/tablet.jpg), [widoki/medale.jpg](widoki/medale.jpg) | Chrome na Windows | sprzęt i odbiór pionowych ekranów
+DEV-011 | Diagnostyka, bateria, pamięć i ładowanie na żądanie | Wymaga sprzętu • plan | Dokumentacja · [ANDROID_BUILD.md](ANDROID_BUILD.md) | brak prób docelowych | SDK i urządzenia
+QA-001 | Brak zmian produkcji, main i płatności | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-002 | Bez sprzętu, sekretów i danych rzeczywistych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-003 | Minimalne uprawnienia, zgody, retencja, eksport, usuwanie i incydenty | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-004 | Ochrona przed wstrzyknięciem instrukcji i danych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-005 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-006 | Integralność zależności i zasobów | W trakcie • przypięte moduły | Kod · [przygotuj.mjs](przygotuj.mjs) | 23 składniki | świeży klon i pozostałe zasoby
+QA-007 | Prywatność kamery i brak wysyłania surowych danych | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-008 | Wspólna typografia, ikony, kolory i komponenty | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-009 | Nawigacja według roli, Wstecz i kontekst | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-010 | Klawiatura, kontrast, puste stany i błędy | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-011 | Przegląd każdego ekranu i zrzutów | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-012 | Izolacja awarii 3D, asystenta i Vision | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-013 | Obciążenie 100, 1000 i 10 000 użytkowników | W trakcie • pomiar lokalny | Kod · [obciazenie.mjs](obciazenie.mjs) | trzy skale | brak prób współbieżności na dużej skali
+QA-014 | Wiele studiów, trenerów, historia, katalog i synchronizacje | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-015 | Stronicowanie, cache i limity | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-016 | Testy jednostkowe, integracyjne, kontraktowe i właściwościowe | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-017 | E2E, wizualne, mutacyjne, bezpieczeństwo i regresja | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-018 | Długie sesje, chaos i urządzenia | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-019 | Przegląd dziewięciu perspektyw po iteracji | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+QA-020 | Rejestry, powtarzalny build, przekazanie, zgoda i niezależny audyt | W trakcie • częściowo | Dokumentacja · [TEST_RESULTS.md](TEST_RESULTS.md) | do rozszerzenia | pełne scenariusze i niezależny audyt
+FLOW-001 | A • Rejestracja do społeczności | W trakcie • oryginalny ekran powitalny i formularze | Próba częściowa · [oryginal.mjs](oryginal.mjs), [proba.mjs](proba.mjs) | Chromium bez wysłania formularza | konto, uwierzytelnienie i prywatne usługi
+FLOW-002 | B • Zaproszenie do zmiany planu | Demonstrator • Plan, zgoda, wykonanie, wiadomość i raport | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | zaproszenie i współpraca w docelowych usługach
+FLOW-003 | C • Sesja trenera do raportu | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
+FLOW-004 | D • Rezerwacja do wyjścia | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-005 | E • Lustro od wyboru do podsumowania | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-006 | F • Bieg z utratą sygnału do synchronizacji | Wymaga sprzętu • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-007 | G • World od postaci do historii | Demonstrator • część panelu demo | Powiązanie · JOIN-003 | wynik po grze | wybór postaci i trwałość
+FLOW-008 | H • Miasto od regulaminu do zamknięcia | Wymaga zgody • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-009 | I • Nowa organizacja do raportu | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
+FLOW-010 | J • Awaria, odzyskanie i bezpieczny koniec | W trakcie • restart próby importu i ręcznego kroku | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs) | Node i Chromium osobno | awaria urządzenia i offline
+JOIN-001 | Odczyt tygodnia przez oryginalny renderer | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [proba.mjs](proba.mjs), [widoki/tydzien.jpg](widoki/tydzien.jpg) | syntetyczne | powiązać posiłki i historię
+JOIN-002 | Mobilność z planu przez silnik Body | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [proba.mjs](proba.mjs), [widoki/koniec.jpg](widoki/koniec.jpg) | syntetyczne | brak pomiaru sprzętowego
+JOIN-003 | Wynik gry na profilu | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [proba.mjs](proba.mjs), [platforma.test.mjs](platforma.test.mjs) | syntetyczne | tylko 30 w pamięci
+JOIN-004 | Odtworzenie ręcznego kroku | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [postep.test.mjs](postep.test.mjs) | syntetyczne | osobno sprawdzić pełny restart w przeglądarce
+JOIN-005 | Wybór podopiecznego i powrót z roli zawodnika | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [pulpit.test.mjs](pulpit.test.mjs), [proba.mjs](proba.mjs) | syntetyczne | pomiary na fizycznym telefonie
+JOIN-006 | Szkic zamiany dwóch dni | Przetestowano integracyjnie • lokalna ścieżka | Próba częściowa · [pulpit.test.mjs](pulpit.test.mjs), [proba.mjs](proba.mjs) | syntetyczne | trwałość szkiców i historii

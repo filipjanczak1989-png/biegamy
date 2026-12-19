@@ -12,6 +12,7 @@ test('obie granice doby warszawskiej, zmiana czasu i brak ponownego otwarcia',()
   assert.equal(suma({utc:teraz+1000}),0)
   assert.equal(rozlicz(okno,[wpis],teraz+1000).metry,null)
   assert.equal(rozlicz(okno,[wpis],wpis.utc-1).stan,'przed')
+  assert.doesNotThrow(()=>rozlicz({...okno,zamknieta:true},[wpis],teraz))
   assert.deepEqual(rozlicz({...okno,zamknieta:true},[wpis],teraz),{stan:'archiwum',metry:null,nowe:[]})
 })
 test('limit dobowy, identyczny import, korekta, wycofanie i przywrócenie',()=>{
