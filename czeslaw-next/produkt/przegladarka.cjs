@@ -175,10 +175,19 @@ async function testuj() {
   await klik('Start');
   await klik('Coach');
   await czekaj("!!document.querySelector('.karta svg')");
+  await rozmiar(1920,1080);
   await klik('Race');
   await odczyt("document.querySelector('#miejsce select').value='48h';document.querySelectorAll('#miejsce input[type=checkbox]')[1].click()");
   await klik('Rozegraj zawody');
   await czekaj("document.body.innerText.includes('48:00:00')");
+  await odczyt("document.querySelector('#miejsce details').open=true;document.querySelector('#miejsce details select').value='szybciej';document.querySelector('#miejsce details input').value=30;document.querySelector('#miejsce details input').dispatchEvent(new Event('input',{bubbles:true}));true");
+  assert.equal(await odczyt("document.querySelectorAll('#miejsce input[type=checkbox]')[1].checked"),false);
+  await odczyt("document.querySelectorAll('#miejsce input[type=checkbox]')[1].click()");
+  await klik('Rozegraj zawody');
+  await czekaj("document.body.innerText.includes('Picie 00:30:00')");
+  await odczyt("document.querySelector('#miejsce section details').open=true");
+  await czekaj("document.body.innerText.includes('Okrążenie 1')");
+  await foto('ultra-analiza');
   await klik('Run');
   await odczyt("const planBiegu=document.querySelector('#miejsce select');planBiegu.value='interwaly';planBiegu.dispatchEvent(new Event('change'));true");
   await klik('Rozpocznij');
@@ -199,6 +208,7 @@ async function testuj() {
     const roz=await odczyt('[document.body.scrollWidth,innerWidth,document.body.scrollHeight,innerHeight]');
     console.log(id,roz);
     assert.ok(roz[0]<=roz[1]);
+    if(id==='ultra-analiza') assert.ok(roz[2]<=roz[3]);
     if(process.env.BM_WIDOKI==='1') {
       const obraz=await wyslij('Page.captureScreenshot',{format:'jpeg',quality:86});
       fs.writeFileSync(path.join(__dirname,'widoki',id+'.jpg'),Buffer.from(obraz.data,'base64'));

@@ -20,7 +20,9 @@ export function strategiaPlus(o) {
   } else if (o.format === 'dystans') meta = o.metry;
   else if (o.format === '100mil') meta = 160934.4;
   else meta = strategiaStartu({ dystans:o.format, tempo:o.tempo, zatwierdzona:true }).metry;
-  sprawdz(meta === null ? dodatnia(limit) : dodatnia(meta));
+  sprawdz(meta === null ? dodatnia(limit) && Number.isSafeInteger(limit) : dodatnia(meta));
+  // Ograniczenia obliczeń demonstratora, niezależne od dawki treningowej.
+  sprawdz(o.harmonogram === undefined || (Array.isArray(o.harmonogram) && o.harmonogram.length<=256));
   const cel = meta ?? limit*1000/o.tempo;
   const petla = o.petla ?? 1000;
   sprawdz(dodatnia(petla) && Math.ceil(cel/petla) <= 50000);
@@ -146,8 +148,7 @@ export function symuluj(o, awarie = false) {
     const doMety = plan.meta === null ? Infinity : Math.ceil(plan.czas-czasPlanu(plan,m)-1e-8);
     const dt = Math.min(60,koniec-t,Math.max(1,doMety));
     t += dt;
-    if (awarie && t === 600) silnik.krok({ typ:'pauza',s:t });
-    else if (awarie && t === 720) silnik.krok({ typ:'wznow',s:t });
+    if (awarie && t === 720) silnik.krok({ typ:'wznow',s:t });
     else if (awarie && t === 1200) silnik.krok({ typ:'brak',s:t });
     else if (!silnik.raport().pauza) {
       let czas = dt;
@@ -163,7 +164,8 @@ export function symuluj(o, awarie = false) {
       silnik.krok({ typ:'gps',s:t,m });
     } else silnik.krok({ typ:'czas',s:t });
     if (silnik.raport().koniec) break;
+    if (awarie && t === 600) silnik.krok({ typ:'pauza',s:t });
     if (awarie && t === 1800) silnik = zawody(o,JSON.parse(JSON.stringify(silnik.zapis())));
   }
-  return silnik.raport();
+  return {...silnik.raport(),miedzyczasy:silnik.miedzyczasy()};
 }

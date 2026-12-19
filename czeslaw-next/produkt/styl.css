@@ -238,3 +238,7 @@ nav{position:relative;gap:.22rem}
  .lustro #cisza:not([hidden]){display:inline-block;font-size:2.55vw;line-height:1.15;margin:1vw 1.5vw}
  .lustro #miejsce>.rzad~details,.lustro #miejsce>.rzad~p{grid-column:span 2;font-size:2.65vw}
 }
+
+#miejsce section:has(details) p{margin-block:.35rem}
+#miejsce section details{margin-block:.5rem}
+main:has(#miejsce section details[open]){min-height:0;padding-block:1rem}

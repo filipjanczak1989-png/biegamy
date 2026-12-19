@@ -6,6 +6,6 @@ Bazą jest 29326638, wersja 0.1 Alpha. Aktualny stan w PROGRESS.md i TEST_RESULT
 
 1. Diagnostyka przeglądarki jest dostępna. Zweryfikować kod serwera na Linux i Chromebooku po udostępnieniu tych urządzeń.
 2. Porównać obecną nawigację z urządzeniem docelowym. Zestawić z zatwierdzonymi materiałami po ich udostępnieniu. Nie zmieniać oryginalnego SVG.
-3. Kontrakt próbny znajduje się w integracja/README.md. Dalej rozwinąć scenariusze Ultra, testy awarii robota i diagnostykę Androida. Warstwa kont pozostaje odłączona.
+3. Kontrakt próbny znajduje się w integracja/README.md. Po testach Ultra i awarii robota kolejne prace obejmują odzyskiwanie próbek po przerwaniu procesu Android, testy odcięcia WebView i testy kontraktu na styku warstw. Warstwa kont pozostaje odłączona.
 4. Przed próbami Androida sprawdzić dostępność JDK i SDK, następnie zbudować pakiet i przejść odbiór usług terenowych.
 5. Przy kwalifikacji Vision użyć docelowego sprzętu i ręcznych oznaczeń. Sprawdzić ciągłość, błędy powtórzeń i opóźnienie, a także obecność drugiej osoby. Żadnej automatycznej zmiany progów, trybu liczenia ani dostępu do urządzeń.

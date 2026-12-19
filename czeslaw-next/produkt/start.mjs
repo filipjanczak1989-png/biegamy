@@ -510,18 +510,58 @@ function race() {
   typ.onchange=()=>{dni.parentElement.hidden=typ.value!=='dni';};
   const awaria=pole(p,'Symuluj awarie',true);
   const akcept=pole(p,'Zatwierdzam symulację',false);
-  p.oninput=e=>{if(e.target!==akcept)akcept.checked=false;};
+  const opcje=el(pulpit,'details');
+  el(opcje,'summary','Strategia i przypomnienia');
+  const grupa=el(opcje,'div','','pola');
+  const podzial=wybor(grupa,'Tempo na połówkach',{rowne:'Równe',szybciej:'Druga szybciej o 10 s/km'});
+  const zdarzenia=[
+    ['picie','Picie'],['jedzenie','Jedzenie'],['przerwa','Przerwa'],
+  ].map(([typ,nazwa])=>[typ,pole(grupa,nazwa+' · minuta',0,0,43200)]);
+  el(opcje,'p','Minuty od startu. Zero wyłącza przypomnienie. Planowana przerwa nie zatrzymuje zegara.');
+  function zmiana(e) {
+    if(e.target!==akcept) akcept.checked=false;
+    wynik.replaceChildren();
+  }
+  p.oninput=zmiana;
+  grupa.oninput=zmiana;
   opis('Przed startem sprawdź regulamin elektroniki, komunikacji i pomocy. Tu GPS jest symulowany. Głos i pomoc zewnętrzna są wyłączone.');
   const wynik=el(pulpit,'section');
   guzik(rzad(),'Rozegraj zawody',()=>{
     if(!akcept.checked) return napis('Najpierw potwierdź strategię symulacji.');
     const o={format:typ.value,tempo:+tempo.value,petla:+petla.value,dni:+dni.value,
       zatwierdzona:true,elektronika:true,gps:true,ultra:true};
+    if(![tempo,petla,...(typ.value==='dni'?[dni]:[]),...zdarzenia.map(x=>x[1])].every(x=>x.value!=='' && x.checkValidity())) {
+      return napis('Sprawdź zakres i jednostki wpisanych liczb.');
+    }
     const cel=strategiaPlus(o);
+    if(podzial.value==='szybciej') {
+      o.odcinki=[{do:cel.cel/2,tempo:o.tempo+5},{do:cel.cel,tempo:o.tempo-5}];
+    }
+    o.harmonogram=zdarzenia.filter(([,x])=>+x.value>0).map(([typ,x])=>({typ,s:+x.value*60}));
+    if(o.harmonogram.some(e=>e.s>=cel.czas)) return napis('Wybierz minutę przed planowaną metą.');
     const w=symuluj(o,awaria.checked);
+    opcje.open=false;
     wynik.replaceChildren();
     miary([['Dystans',(w.m/1000).toFixed(2)+' km'],['Czas',format(w.s)],['Okrążenia',w.okrazenia]],wynik);
-    el(wynik,'p','Plan '+format(cel.czas)+' · aktywnie '+format(w.aktywny)+' · '+(w.luka?'Luka GPS, brak prognozy.':'Bez luki GPS.'));
+    const roznica=w.odchylenieS===null?'Luka GPS · bez porównania':(w.odchylenieS>0?'+':'')+Math.round(w.odchylenieS)+' s względem planu';
+    el(wynik,'p','Plan '+format(cel.czas)+' · aktywnie '+format(w.aktywny)+' · '+roznica);
+    if(w.zdarzenia.length) {
+      const nazwy={picie:'Picie',jedzenie:'Jedzenie',przerwa:'Przerwa'};
+      el(wynik,'p','Przypomnienia bez potwierdzenia · '+w.zdarzenia.map(x=>nazwy[x.typ]+' '+format(x.s)).join(' / '));
+    }
+    if(w.okrazenia) {
+      const odcinki=el(wynik,'details');
+      el(odcinki,'summary','Międzyczasy · '+w.okrazenia+' okr.');
+      const suwak=pole(odcinki,'Numer okrążenia',1,1,w.okrazenia);
+      suwak.type='range';
+      const dane=el(odcinki,'p');
+      suwak.oninput=()=>{
+        const k=w.miedzyczasy[+suwak.value-1];
+        dane.textContent='Okrążenie '+suwak.value+' · '+k.metr+' m · plan '+format(Math.round(k.plan))+
+          ' · '+(k.s===null?'brak międzyczasu':'symulacja '+format(Math.round(k.s)));
+      };
+      suwak.oninput();
+    }
     poza('brawo');
   },'glowny');
 }

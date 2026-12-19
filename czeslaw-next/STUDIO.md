@@ -69,3 +69,15 @@ Control pokazuje obciążenie CPU i RAM komputera, pamięć procesu serwera oraz
 Wybierz Run i jeden z 11 planów. Sprawdź odcinki, a następnie wybierz Rozpocznij. Jedna sekunda symulacji przypada na jeden krok zegara, zwykle co 100 ms. Spowolnienie przeglądarki spowolni pokaz. Pozycja, tętno i nachylenie są przykładowe. Telefon i pulsometr pozostają odłączone.
 
 Odznacz GPS lub Pulsometr, aby sprawdzić przerwę w odczycie. Odcinek dystansowy czeka na sygnał, czasowy biegnie dalej. Pauza zatrzymuje zegar obu rodzajów odcinków. Po zakończeniu biegu wybierz Odtwórz ostatnie próbki. W pamięci pozostaje do 300 ostatnich sekund do czasu opuszczenia podsumowania i powtórki. Odchylenie porównuje wygładzone tempo ze środkiem przedziału w danym kroku. Przez pierwsze sekundy po zmianie odcinka wynik obejmuje też poprzedni odcinek.
+
+## Race i Ultra
+
+Wybierz format, tempo w sekundach na kilometr i długość pętli. W sekcji **Strategia i przypomnienia** możesz ustawić szybszą drugą połowę. Wtedy pierwsza połowa jest o 5 s/km wolniejsza od podanego tempa, a druga o 5 s/km szybsza. Każde przypomnienie ma osobną minutę od startu. Zero je wyłącza. Sprawdź zasady zawodów i zaznacz zgodę na symulację po ostatniej zmianie parametrów.
+
+**Rozegraj zawody** przyspiesza całą próbę. Rozwiń Międzyczasy i przesuń suwak do numeru okrążenia. Symulator interpoluje czas przekroczenia linii między próbkami. Po przerwie pomiaru może pokazać brak międzyczasu. Harmonogram nie stanowi porady żywieniowej. Przypomnienia pozostają niepotwierdzone. Informacja o przerwie nie włącza automatycznie pauzy.
+
+## Robot
+
+Wybierz przedmiot, rozłącz symulację, obejrzyj zatrzymaną pozycję i wybierz **Nowa próba**. Następnie poczekaj na podanie przedmiotu i wybierz **Odbierz**. Położenie ruchomych części i strefy mają jednostki ilustracyjne. Symulator pomija geometrię całych przegubów i otoczenie człowieka.
+
+[Raport symulacji 48 h z rozwiniętymi międzyczasami](produkt/widoki/ultra-analiza.jpg)

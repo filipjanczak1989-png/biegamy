@@ -89,3 +89,29 @@ test('pełna doba na kilometrowej pętli bez utraty ostatniego okrążenia',()=>
   assert.equal(symuluj(plan).okrazenia,240);
   assert.ok(symuluj(plan,true).m<240000);
 });
+
+test('pauza nie usuwa ostatniej minuty przed postojem, luki nie mają czasu',()=>{
+  const plan={...p,format:'6h',petla:100};
+  const a=symuluj(plan,true);
+  assert.ok(Math.abs(a.m-(a.aktywny-60)*1000/360)<.001);
+  assert.equal(a.miedzyczasy.length,a.okrazenia);
+  assert.equal(a.miedzyczasy[15].s,576);
+  assert.equal(a.miedzyczasy[16].s,null);
+  assert.equal(a.luka,true);
+  assert.equal(a.odchylenieS,null);
+});
+test('czasowe formaty zachowują plan i nie potwierdzają jedzenia za biegacza',()=>{
+  for(const h of [6,12,24,48]) {
+    const z=symuluj({...p,format:h+'h',petla:1000,harmonogram:[{typ:'jedzenie',s:900}]});
+    assert.equal(z.miedzyczasy.at(-1).plan,h*3600);
+    assert.equal(z.zdarzenia.length,1);
+    assert.equal(z.zdarzenia[0].potwierdzone,false);
+  }
+  assert.throws(()=>strategiaPlus({...p,format:'czas',sekundy:1.2}));
+  assert.throws(()=>strategiaPlus({...p,harmonogram:Array(257).fill({typ:'picie',s:60})}));
+});
+test('własny limit kończący się w chwili awarii ma ostatni pomiar',()=>{
+  const w=symuluj({...p,format:'czas',sekundy:600},true);
+  assert.ok(w.koniec);
+  assert.ok(Math.abs(w.m-600000/360)<.001);
+});

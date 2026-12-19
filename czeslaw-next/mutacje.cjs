@@ -67,6 +67,11 @@ const zestawy = {
     ["obraz?.close();","void 0;","szybki.js"]
   ]],
   race: ['etapy.mjs', [
+    ['Number.isSafeInteger(limit)','true'],
+    ['o.harmonogram.length<=256','true'],
+    ['miedzyczasy:silnik.miedzyczasy()','miedzyczasy:[]'],
+    ['awarie && t === 600','awarie && t === 540'],
+    ['potwierdzone:false','potwierdzone:true'],
     ['const poprzedni = czasPomiaru','const poprzedni = s'],
     ['brak || przezPauze','brak'],
     ['Math.max(1,doMety)','60'],

@@ -107,3 +107,5 @@ Po dodaniu kontraktu 8/8 w parze integracja i proba, 252/252 w całej grupie cze
 Regresja uruchomiona po Run dała 5124 zaliczone, 1 błąd, 1 pominięty. Test 420 wykrył lokalne wagi bez reguły binarnej. Po kompresji pięciu lokalnych plików potwierdzono zgodność bajtów i manifestu 23/23, a zestaw lab oraz 420 przeszedł 9/9. Bez zmian testu 420 i reguł repozytorium.
 
 Robot, produkt i prezentacja 16/16. Cały katalog mutacji 69/69 wykrytych. Chromium offline przeszło rozłączenie podczas próby, zatrzymanie, ponowną próbę i odbiór. Obejrzano widok dwóch ramion.
+
+Po zmianie Race 20/20 w zestawie Race, produkt i prezentacja. Zestaw Next 261/261, mutacje 74/74. Chromium offline przeszło 48 h, zmianę strategii i odnowienie akceptacji, przypomnienie i międzyczasy. Test wysokości wykrył 1103 px zamiast 1080. Po korekcie i ponownym obejrzeniu 1920 × 1080 bez przewijania. Oba pionowe widoki mieszczą się na ekranie. Drugi przebieg całego repozytorium dał 5137 zaliczonych, 1 błąd w 420, 1 pominięty. W tym czasie działały też inne procesy testowe. Po ich zakończeniu 420 przeszedł 5/5. Nie uruchamiać jednocześnie testów tworzących pliki tymczasowe i skanu całego drzewa.
