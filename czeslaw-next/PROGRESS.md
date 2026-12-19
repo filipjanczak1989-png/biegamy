@@ -34,3 +34,5 @@ Po 29326638 porównano trzy rzeczywiste modele w sześciu konfiguracjach. Dołą
 Run i Replay. Dostępnych 11 planów próbnych, start po wyborze przykładu, pauza, okrążenia, utrata obu sygnałów, zakończenie i powtórka ostatnich 300 kroków. W drugim przebiegu poprawiono skalę wykresu po obejrzeniu zrzutu.
 
 Próbny kontrakt BiegaMy.run v1 w integracja/kontrakt.mjs. Dwie odrębne perspektywy sesji. Historia, plan, agregat trenera i progi odznak pochodzą z lokalnego symulatora. Publikacja wyłączona.
+
+Poprawiono format pamięci podręcznej laboratorium. Wagi bin, task i onnx zapisywane lokalnie jako gzip. SHA-256 sprawdzane na oryginalnej treści po rozpakowaniu. Starszy format nadal czytelny.

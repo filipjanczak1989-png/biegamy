@@ -6,21 +6,38 @@ const crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
 const lista=require('./pliki.json');
 
+const zlib=require('node:zlib');
+const wagi=plik=>/\.(bin|task|onnx)$/.test(plik);
+const limit=30000000;
+
+function odczytaj(plik,dane) {
+  return wagi(plik)?zlib.gunzipSync(dane,{maxOutputLength:limit}):dane;
+}
+function spakuj(plik,dane) {
+  if(!wagi(plik)) return dane;
+  const wynik=zlib.gzipSync(dane,{level:1});
+  if(!odczytaj(plik,wynik).equals(dane)) throw Error('Błąd kompresji.');
+  return wynik;
+}
+
 function zasob(w,pobierz=false) {
   const adres=new URL(w.url);
   const hosty=['cdn.jsdelivr.net','storage.googleapis.com','tfhub.dev','media.githubusercontent.com'];
   if(adres.protocol!=='https:'||!hosty.includes(adres.hostname)||!/^[a-zA-Z0-9._-]+$/.test(w.plik)||
       w.plik.startsWith('.')) throw Error('Nieznany zasób.');
   const katalog=path.join(__dirname,'cache');
-  const cel=path.join(katalog,w.plik);
+  const oryginal=path.join(katalog,w.plik);
+  const cel=wagi(w.plik)?oryginal+'.gz':oryginal;
+  const stary=cel!==oryginal && !fs.existsSync(cel) && fs.existsSync(oryginal);
   const lokalnie=fs.existsSync(cel);
-  if(!lokalnie&&!pobierz) throw Error('Brak '+w.plik);
-  const dane=lokalnie?fs.readFileSync(cel):execFileSync(process.platform==='win32'?'curl.exe':'curl',
+  if(!lokalnie&&!stary&&!pobierz) throw Error('Brak '+w.plik);
+  const dane=lokalnie?odczytaj(w.plik,fs.readFileSync(cel)):
+    stary?fs.readFileSync(oryginal):execFileSync(process.platform==='win32'?'curl.exe':'curl',
     ['-q','--proto','=https','--max-time','90','--retry','1','-fsSL',w.url],{maxBuffer:30000000});
   if(crypto.createHash('sha256').update(dane).digest('hex')!==w.sha256) throw Error('Niezgodność '+w.plik);
-  if(!lokalnie) {
+  if(!lokalnie&&!stary) {
     fs.mkdirSync(katalog,{recursive:true});
-    fs.writeFileSync(cel,dane,{flag:'wx'});
+    fs.writeFileSync(cel,spakuj(w.plik,dane),{flag:'wx'});
   }
   return dane;
 }
@@ -55,7 +72,7 @@ function serwer() {
     res.end();
   });
 }
-module.exports={zasob,serwer};
+module.exports={zasob,serwer,spakuj,odczytaj};
 if(require.main===module) {
   for(const w of lista) zasob(w,process.argv.includes('--pobierz'));
   console.log('Zweryfikowano',lista.length);

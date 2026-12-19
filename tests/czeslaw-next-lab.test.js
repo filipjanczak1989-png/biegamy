@@ -40,3 +40,15 @@ test('worker produktu korzysta tylko z lokalnych plików',async t=>{
   const kod=fs.readFileSync(path.join(__dirname,'../czeslaw-next/produkt/system.mjs'),'utf8');
   assert.match(kod,/new URL\('\/wagi\/',location.origin\)/);
 });
+
+test('wagi po kompresji zachowują bajty, uszkodzone archiwum odpada',()=>{
+  const dane=Buffer.from([0,2,4,0,9,10,255]);
+  for(const plik of ['a.bin','b.task','c.onnx']) {
+    const wynik=lab.spakuj(plik,dane);
+    assert.deepEqual([...wynik.subarray(0,2)],[31,139]);
+    assert.deepEqual(lab.odczytaj(plik,wynik),dane);
+    wynik[wynik.length-1]^=1;
+    assert.throws(()=>lab.odczytaj(plik,wynik));
+  }
+  assert.equal(lab.spakuj('d.js',dane),dane);
+});

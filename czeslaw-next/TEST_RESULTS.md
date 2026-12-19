@@ -103,3 +103,5 @@ Interfejs i kadr 11/11 w zestawie urządzenia, prezentacji i produktu. Chromium 
 Run. 28/28 w zestawie proba, run, urzadzenie, prezentacja i produkt. Chromium offline przeszło interwały z pauzą, odłączenie GPS i tętna, powrót oraz Replay. Przejrzano zrzuty po zmianie skali. Pierwsze uruchomienia mutacji przerwane z powodu zależności Replay od analiz. Po rozdzieleniu 53/53 wykryte, w tym 7 nowych. Bez urządzeń terenowych.
 
 Po dodaniu kontraktu 8/8 w parze integracja i proba, 252/252 w całej grupie czeslaw-next, 62/62 mutacji po rozdzieleniu reguły odznak od raportów i dodaniu jawnej asercji dla spóźnionego zamknięcia sesji.
+
+Regresja uruchomiona po Run dała 5124 zaliczone, 1 błąd, 1 pominięty. Test 420 wykrył lokalne wagi bez reguły binarnej. Po kompresji pięciu lokalnych plików potwierdzono zgodność bajtów i manifestu 23/23, a zestaw lab oraz 420 przeszedł 9/9. Bez zmian testu 420 i reguł repozytorium.
