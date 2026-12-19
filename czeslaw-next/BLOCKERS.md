@@ -6,3 +6,5 @@
 - Brak zgody na prawdziwe dane, integrację dostawców, produkcję, zakup sprzętu i płatne operacje. Dla RC pozostają wyłączone.
 
 Robot. Kolizja dotyczy chwytaka i zajętych gniazd w próbkowanych punktach. Brak wymiarów, sił, mas, sterownika, danych cenowych oraz walidacji stref bezpieczeństwa. Bez podstaw do kosztorysu zakupowego.
+
+Przed wydaniem sprawdzić licencję dystrybucji wag, lokalne kopie skryptów workera i komplet zależności Androida. Brak testów Firefox, Safari i pełnej próby TV. Niezależny audyt pozostaje otwarty.

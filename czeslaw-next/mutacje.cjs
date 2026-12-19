@@ -1,0 +1,96 @@
+// Node 24. Mutujemy tylko kopie robocze utworzone przez ten proces.
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const assert = require('node:assert/strict');
+const korzen = path.resolve(__dirname, '..');
+const zestawy = {
+  profil: ['profil.mjs', [
+    ["wiek > 250","wiek >= 250"],
+    ["n = okno.length;","n = okno.length-1;"],
+    ["okno.length > 120","okno.length > 125"],
+    ["t <= (okno","t < (okno"],
+    ["q(.95)","q(.9)"],
+    ["(n-1)*1000","n*1000"],
+    ["opcje.test && opcje.single","opcje.single","szybki.js"],
+    ["tensor?.dispose();","void 0;","szybki.js"],
+    ["obraz?.close();","void 0;","szybki.js"]
+  ]],
+  race: ['etapy.mjs', [
+    ['const poprzedni = czasPomiaru','const poprzedni = s'],
+    ['brak || przezPauze','brak'],
+    ['Math.max(1,doMety)','60'],
+    ['przezPauze = false;\n      if','przezPauze = true;\n      if'],
+    ['o.zatwierdzona === true','true'],
+    ['e.m/p.petla) <= 50000','e.m/p.petla) <= 1e30'],
+    ['o.elektronika === true','true'],
+    ['!p.pomoc','false'],
+    ['p.ultra ? 300 : 30','30'],
+    ['luka || brak || !m','brak || !m'],
+    ['zapis.klucz === klucz','true'],
+    ['!zdarzenia[e.nr].potwierdzone','true'],
+    ['if (!pauza) aktywny','if (true) aktywny'],
+    ["typ === 'bol' || ",""]
+  ]],
+  brain: ['kontekst.mjs', [
+    ["wynik!=='razem'",'false'],
+    ['token===numer','true'],
+    ['historia.length>8','historia.length>9'],
+    ['ostatnio < 30000','ostatnio <= 30000'],
+    ["s.tryb==='trening'","false"],
+    ['aktywny=false','aktywny=true']
+  ]]
+};
+const katalog = fs.mkdtempSync(path.join(__dirname,'.mutacje-'));
+const pliki = new Set();
+function kopia(f) {
+  const cel = path.join(katalog,f);
+  if (!pliki.has(cel)) {
+    fs.mkdirSync(path.dirname(cel),{recursive:true});
+    fs.copyFileSync(path.join(korzen,f),cel);
+    pliki.add(cel);
+  }
+  return cel;
+}
+function proba(test,mutacja) {
+  const r = spawnSync(process.execPath,['--test','--test-reporter=tap',test],{
+    cwd:katalog,encoding:'utf8',timeout:45000
+  });
+  assert.ifError(r.error);
+  assert.equal(r.status,mutacja ? 1 : 0,r.stdout.slice(0,1000));
+  if (mutacja) assert.match(r.stdout,/code: 'ERR_ASSERTION'/);
+}
+let liczba = 0;
+try {
+  for (const folder of ['studio','vision','core']) {
+    for (const f of fs.readdirSync(path.join(__dirname,folder),{recursive:true})) {
+      if (/\.[cm]?js$/.test(f)) kopia(path.join('czeslaw-next',folder,f));
+    }
+  }
+  for (const nazwa of ['voice/glos','run/bieg','run/symulator','run/ultra','run/zawody']) {
+    kopia('czeslaw-next/'+nazwa+'.mjs');
+  }
+  for (const [modul,[domyslny,lista]] of Object.entries(zestawy)) {
+    const test = kopia('tests/czeslaw-next-'+modul+'.test.js');
+    const folder = 'czeslaw-next/'+modul+'/';
+    for (const f of fs.readdirSync(path.join(korzen,folder))) {
+      if (/\.[cm]?js$/.test(f)) kopia(folder+f);
+    }
+    proba(test,false);
+    for (const [co,na,plik=domyslny] of lista) {
+      const cel = kopia(folder+plik);
+      const kod = fs.readFileSync(cel,'utf8').replaceAll('\r','');
+      assert.ok(kod.includes(co),co);
+      fs.writeFileSync(cel,kod.replace(co,na));
+      proba(test,true);
+      fs.writeFileSync(cel,kod);
+      console.log(++liczba,modul,JSON.stringify(co));
+    }
+  }
+} finally {
+  for (const f of pliki) fs.unlinkSync(f);
+  for (const d of fs.readdirSync(katalog,{recursive:true}).sort((a,b)=>b.length-a.length)) {
+    fs.rmdirSync(path.join(katalog,d));
+  }
+  fs.rmdirSync(katalog);
+}

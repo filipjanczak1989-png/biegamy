@@ -64,3 +64,22 @@ for (const h of [24,48]) test('pełny zegar '+h+' h, pauza, utrata i wznowienie'
   assert.equal(b.prognoza,null);
   assert.equal(b.odchylenieS,null);
 });
+
+test('czas potwierdzenia nie przesuwa międzyczasu',()=>{
+  const z=zawody(p);
+  z.krok({typ:'gps',s:60,m:200});
+  z.krok({typ:'czas',s:150});
+  z.krok({typ:'gps',s:180,m:600});
+  assert.equal(z.miedzyczasy()[0].s,120);
+  z.krok({typ:'pauza',s:190});
+  z.krok({typ:'wznow',s:220});
+  const kopia=zawody(p,z.zapis());
+  kopia.krok({typ:'gps',s:350,m:1000});
+  assert.equal(kopia.miedzyczasy()[1].s,null);
+  kopia.krok({typ:'gps',s:450,m:1400});
+  assert.equal(kopia.miedzyczasy()[2].s,400);
+});
+test('meta dystansowa nie czeka na pełną minutę',()=>{
+  assert.equal(symuluj({...p,format:'polmaraton'}).s,7596);
+  assert.equal(symuluj({...p,odcinki:[{do:2500,tempo:360},{do:5000,tempo:340}]}).s,1750);
+});

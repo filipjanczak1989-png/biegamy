@@ -9,3 +9,7 @@ Uruchom plik czeslaw-next.html offline lub polecenie node czeslaw-next/produkt/s
 Kotlin wymaga kompilacji z JDK 17 i SDK 35. Bez potwierdzenia działania usługi przy wyłączonym ekranie lub przerwaniach. Sprawdź android/README.md przed dopuszczeniem testów na telefonie.
 
 E2E offline wymaga BM_CHROMIUM ze ścieżką do lokalnego Chromium. Po upewnieniu się, że nie trwa łańcuch i jest wolna pamięć, uruchom node czeslaw-next/produkt/przegladarka.cjs. Skrypt tworzy osobny profil i usuwa tylko własny katalog tymczasowy.
+
+Przed decyzją o integracji przejdź [macierz i checklistę](RC1.md). Zweryfikuj, że połączenia Voice spoza kolejki rozmowy nie naruszają priorytetów. Porównaj skompilowany plik ze źródłami na czystej kopii gałęzi. Appka Android nie ma kwalifikacji do używania na urządzeniu współdzielonym.
+
+Uruchom również `node czeslaw-next/mutacje.cjs` w Node 24. Skrypt testuje kopie lokalne i zwraca niezerowy kod przy przeżyciu mutacji albo nieudanym teście bazowym. Powtórz pełną regresję z nieruchomego SHA po odbiorze zmian Race.

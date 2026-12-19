@@ -59,6 +59,9 @@ export function zawody(o, zapis) {
   const zdarzenia = [];
   let s = 0, aktywny = 0, m = 0, indeks = 0;
   let pauza = false, luka = false, brak = false, koniec = false;
+  // Zegar i potwierdzenia nie są próbkami położenia.
+  let czasPomiaru = 0;
+  let przezPauze = false;
   let ostatniaMowa = -Infinity;
   function raport() {
     const prognoza = luka || brak || !m || !s ? null :
@@ -80,10 +83,13 @@ export function zawody(o, zapis) {
     if (typ === 'kolo') sprawdz(!pauza && okrazenia.length < 50000 && e.s > (okrazenia.at(-1)?.s ?? 0));
     if (typ === 'potwierdz') sprawdz(Number.isInteger(e.nr) && e.nr >= 0 &&
       e.nr < zdarzenia.length && !zdarzenia[e.nr].potwierdzone);
-    const poprzedni = s;
+    const poprzedni = czasPomiaru;
     if (!pauza) aktywny += e.s-s;
     s = e.s;
-    if (typ === 'pauza') pauza = true;
+    if (typ === 'pauza') {
+      pauza = true;
+      przezPauze = true;
+    }
     if (typ === 'wznow') pauza = false;
     if (typ === 'brak') luka = brak = true;
     if (typ === 'potwierdz') zdarzenia[e.nr].potwierdzone = true;
@@ -94,10 +100,12 @@ export function zawody(o, zapis) {
       for (let i=0;i<krokow;i++) {
         const metr = (okrazenia.length+1)*p.petla;
         if (p.meta !== null && metr > p.meta) break;
-        const t = typ === 'kolo' ? s : brak ? null : poprzedni+(s-poprzedni)*(metr-m)/(nowy-m);
+        const t = typ === 'kolo' ? s : brak || przezPauze ? null : poprzedni+(s-poprzedni)*(metr-m)/(nowy-m);
         okrazenia.push({ metr, s:t, plan:czasPlanu(p,metr), reczne:typ === 'kolo' });
       }
       m = p.meta === null ? nowy : Math.min(p.meta,nowy);
+      czasPomiaru = s;
+      przezPauze = false;
       if (typ === 'gps') brak = false;
     }
     koniec = typ === 'bol' || typ === 'stop' || s === p.limit || m === p.meta;
@@ -134,7 +142,9 @@ export function symuluj(o, awarie = false) {
   sprawdz(koniec <= 366*86400);
   let m = 0;
   for (let t=0;t<koniec;) {
-    const dt = Math.min(60,koniec-t);
+    // Ostatnia próbka dystansowa kończy się na mecie z dokładnością do sekundy.
+    const doMety = plan.meta === null ? Infinity : Math.ceil(plan.czas-czasPlanu(plan,m)-1e-8);
+    const dt = Math.min(60,koniec-t,Math.max(1,doMety));
     t += dt;
     if (awarie && t === 600) silnik.krok({ typ:'pauza',s:t });
     else if (awarie && t === 720) silnik.krok({ typ:'wznow',s:t });

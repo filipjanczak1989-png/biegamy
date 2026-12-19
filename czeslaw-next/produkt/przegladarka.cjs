@@ -14,6 +14,7 @@ const proces=spawn(przegladarka,['--headless=new','--disable-webgl','--disable-g
   '--remote-debugging-pipe','--user-data-dir='+katalog,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true});
 const czeka=new Map();
+let siec=0;
 let numer=0, sesja, bufor='', bledy=0;
 const limit=setTimeout(()=>{
   process.exitCode=1;
@@ -40,6 +41,7 @@ proces.stdio[4].on('data',fragment=>{
     const koniec=bufor.indexOf('\0');
     const m=JSON.parse(bufor.slice(0,koniec));
     bufor=bufor.slice(koniec+1);
+    if(m.method==='Network.requestWillBeSent' && /^https?:/.test(m.params.request.url)) siec++;
     if(m.method==='Runtime.exceptionThrown') bledy++;
     if(!czeka.has(m.id)) continue;
     const {ok,blad}=czeka.get(m.id);
@@ -68,13 +70,28 @@ async function testuj() {
   const karta=(await wyslij('Target.getTargets')).targetInfos.find(t=>t.type==='page');
   sesja=(await wyslij('Target.attachToTarget',{targetId:karta.targetId,flatten:true})).sessionId;
   await wyslij('Runtime.enable');
+  await wyslij('Network.enable');
+  await wyslij('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await wyslij('Page.navigate',{url:url+'?diag=1'});
   await czekaj("!!document.querySelector('#miejsce h1')");
   for(const [width,height] of [[1366,768],[1920,1080],[390,844]]) {
     await wyslij('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1});
     assert.ok(await odczyt('document.body.scrollWidth<=innerWidth'));
   }
+  // Kolejna osoba nie powinna widzieć poprzedniego, nawet niewysłanego pytania.
+  const rozmowa="Array.from(document.querySelectorAll('.kafelki button')).find(b=>b.textContent.includes('Rozmowa')).click()";
+  await odczyt(rozmowa);
+  await odczyt("document.querySelector('#miejsce input').value='próba lokalna'");
+  await odczyt("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+  await czekaj("!!document.querySelector('.kafelki')");
+  await odczyt(rozmowa);
+  assert.equal(await odczyt("document.querySelector('#miejsce input').value"),'');
+  await odczyt("document.querySelector('#miejsce input').value='boli'");
+  await klik('Zapytaj');
+  await czekaj("document.querySelector('h1').textContent==='Przerywamy'");
+  await klik('Wróć do recepcji');
   await klik('Studio');
+  assert.equal(await odczyt("Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Włącz kamerę' && b.getClientRects().length)"),false);
   await klik('Ćwicz bez kamery');
   await czekaj("document.querySelector('#miejsce .wynik').textContent==='0 / 5'");
   await klik('+ Powtórzenie');
@@ -103,6 +120,7 @@ async function testuj() {
   await klik('Start');
   await czekaj("document.querySelector('#diag pre').textContent && JSON.parse(document.querySelector('#diag pre').textContent).zadania===0");
   assert.equal(bledy,0);
+  assert.equal(siec,0);
   console.log('Chromium offline OK');
 }
 testuj().catch(e=>{process.exitCode=1;console.error(e.message);}).finally(async()=>{

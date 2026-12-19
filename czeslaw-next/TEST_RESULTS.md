@@ -57,3 +57,14 @@ Wizualnie przejrzano 10 ekranów przy 1366 × 768 oraz start 1920 × 1080 i 390 
 ## Integracja i ekosystem
 
 489/489 w zestawie Czesława i zgód. W tym 3/3 testy klubu. Test produkt/przegladarka.cjs zakończony kodem 0, obejmuje trzy szerokości, pauzę, pełną serię ręczną, wydech, Coach, 48 h, Run i powtórkę. Po symulowanym ukryciu karty OBS zachował ekran publiczny, a oddech wrócił do recepcji. Osobna próba kamery testowej z rzeczywistym modelem WASM po Stop pokazała zero zadań, bez komunikatu gratulacji i po 15 s recepcję. Wyniki wirtualnego obrazu nie potwierdzają skuteczności na ludziach.
+
+## Audyt przed RC1
+
+Pierwszy przebieg całego repozytorium dał 5093 zaliczone, 1 porażkę i 1 pominięty. Skaner wywołań zgłosił dziewięć nazw po minifikacji. Po zmianie budowania 7/7 w niezmienionym skanerze, produkt 3/3, generator planów 555/555. Race 8/8, cztery nowe mutacje 4/4. Długa próba Node z wymuszonym GC 26/26, 1500 powtórzeń, 12 odczytów sterty w zakresie 7093624 do 7298976 B, test 100 sesji. To symulacja bez kamery fizycznej.
+
+## Powtórzenie po zmianie bundlera
+
+- Node 24.12.0, `node --test --test-concurrency=2 "tests/*.test.js"`. 5104 testy, 5103 zaliczone, 0 porażek, 0 anulowanych, 1 pominięty, 803586,7805 ms. Test blizny 172 sam zgłosił brak migracji w tym commicie. Nie wykonywano migracji. Podczas pełnego przebiegu dopracowano międzyczasy. Po ostatnim buildzie osobno uruchomiono zestaw Next 226/226, skaner kodu 7/7 i produkt 3/3.
+- `node czeslaw-next/mutacje.cjs` w Node 24. Po dołączeniu zależności Studio do kopii roboczej bazowe zestawy przeszły. Wykryte 29/29 mutacji, w tym 9 profilu, 14 Race i 6 Brain. Wyniki częściowo powtarzają wcześniejsze próby, nie sumować. Skrypt wymaga błędu asercji.
+- Chromium z wymuszonym brakiem sieci, wyłączonym GPU i WebGL. Rozszerzony scenariusz E2E zakończony kodem 0. Zmiana uczestnika przez Escape wyczyściła pole pytania. Komunikat o bólu zakończył rozmowę. W pliku offline brak widocznego startu kamery. Zero prób HTTP i HTTPS w obserwowanej karcie. Dwa lokalne złożenia dały tę samą zawartość, 221114 bajtów.
+- Kontrola wzorców 119 plików tekstowych Next i testów. Brak trafień adresów e-mail, UUID oraz sprawdzanych prefiksów kluczy i tokenów. Nazwy metod przechwytywania tylko w trzech testach. Skan nie obejmuje historii Git, binariów ani wszystkich możliwych formatów sekretów.

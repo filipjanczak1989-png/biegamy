@@ -15,3 +15,5 @@ Porównanie jednostek wymaga tego samego rodzaju i dystansu w granicach 15%. Tol
 Do wersji przenośnej służy wyłącznie deweloperskie esbuild 0.25.12. Wejściem jest start.mjs. Zloz usuwa nieużywane wpisy katalogu, wstrzykuje obserwator Body do toru kamery w pamięci, osadza oryginalny SVG i ustala sumy CSP. Kod i style poprzedniego stanowiska pozostają bez zmian.
 
 Android używa Kotlin do odbierania próbek i wspólnego silnika JS w lokalnym WebView bez dostępu do sieci. Analiza alternatyw i ograniczenia w android/README.md.
+
+Przed zamknięciem audytu wróciliśmy do Race. Czas zdarzenia panelu nie jest czasem próbki dystansu. Po pauzie brakujące międzyczasy pozostają nieznane. Symulacja docina końcową próbkę do sekundy mety. Build zachowuje podział na deklaracje, wykorzystuje cel ES2017 dla składni i nie zmienia skanera aplikacji. Nie wynika z tego zgodność starych przeglądarek z wymaganymi API.

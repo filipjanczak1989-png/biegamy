@@ -18,3 +18,7 @@ Produkt. Wejście czeslaw-next.html zbudowane lokalnie i sprawdzone w Chromium. 
 Android. Projekt aplikacji w android, bez APK. Wygenerowano i sprawdzono sam skrypt silnika w Node. Brak kompilacji i testów telefonu.
 
 Produkt i ekosystem. Dodano powtórkę ostatnich 300 próbek, podgląd odznak katalogu akcji, ekran oczekiwania OBS i test Chromium do powtórzenia. Stop nie gratuluje przerwanej serii i nie utrzymuje osobnego timera powrotu. Stan rozpoznania pochodzi z pomiaru, nie z treści wskazówki.
+
+Audyt wykrył konflikt bundlera ze skanerem oraz dwa problemy międzyczasów. Poprawiono build i Race w izolacji. Przygotowano instrukcję przed RC1.
+
+Audyt lokalny zakończony bez kwalifikacji produkcyjnej. Pełny przebieg 5103 zaliczone i jedno pominięcie, osobny przebieg Next 226/226. Test Chromium offline rozszerzony o pustą sesję po Escape i blokadę sieci. Dalsze prace według macierzy RC1.

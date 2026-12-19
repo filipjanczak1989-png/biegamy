@@ -7,3 +7,7 @@ Wszystko na codex/czeslaw-next-1.0, draft PR 7, wyłącznie nowe pliki pod czesl
 3. Rozszerzyć symulator robota, laboratorium głosu i funkcje ekosystemu na tym samym wejściu. Odróżniać dane publiczne zatwierdzone od symulacji.
 4. Odseparować Android, symulator i dane rzeczywiste. Sprawdzić narzędzia przed próbą kompilacji.
 5. Powtórzyć testy, mutacje, awarie, długie sesje, audyt przepływów i zależności. Skompletować macierz, instrukcje, obrazy, ograniczenia i przekazanie.
+
+## Bramka przed RC1
+
+Wykonano przegląd przekrojowy. Macierz, testy odbioru i procedura wycofania w [RC1.md](RC1.md). Otwarta kwalifikacja urządzeń, kompletności i prywatności.

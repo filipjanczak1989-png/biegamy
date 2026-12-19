@@ -19,7 +19,7 @@ async function buduj() {
   const progi=globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(x=>x.km>0).map(({km,name})=>({km,name}));
   const wynik=await esbuild.build({
     entryPoints:[path.join(__dirname,'start.mjs')],platform:'browser',format:'iife',
-    define:{BM_PROGI_ODZNAK:JSON.stringify(progi)},bundle:true,write:false,charset:'utf8',minify:true,legalComments:'none',
+    define:{BM_PROGI_ODZNAK:JSON.stringify(progi)},bundle:true,write:false,charset:'utf8',minifyIdentifiers:true,target:'es2017',legalComments:'none',
     plugins:[{name:'lokalna-proba',setup(b){
       b.onLoad({filter:/cwiczenia-nazwy\.mjs$/},()=>({contents:'globalThis.BM_CWICZENIA_NAZWY='+dane}));
       // Wstrzyknięcie lokalnego obserwatora Body zamiast adaptera wyłącznie przysiadów.
@@ -33,7 +33,7 @@ async function buduj() {
       });
     }}],
   });
-  const js=wynik.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+  const js=wynik.outputFiles[0].text.replace(/^ *\/\/ supabase\/.*$/gm,"").replace(/<\/script/gi,'<\\/script');
   const csp=["default-src 'none'",'script-src '+hash(postac)+' '+hash(js),
     'style-src '+hash(css),"worker-src 'self'","media-src 'self' blob:","base-uri 'none'","form-action 'none'"].join('; ');
   const html=plik('czeslaw-next/produkt/szablon.html').replace('POLITYKA',()=>csp)
