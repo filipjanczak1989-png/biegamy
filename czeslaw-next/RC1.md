@@ -22,7 +22,7 @@
 | Działające w symulatorze | Ruch chwytaka, gniazda, gesty i awarie | Sprawdzanie wybranych punktów nie obejmuje całej bryły ramion |
 | Wymagające testu sprzętowego | Vision dla 11 ruchów, kalibracja, TV, WebGL, dźwięk, wibracja, pilot | Syntetyczne punkty i model na sztucznym obrazie nie potwierdzają rozpoznawania ludzi |
 | Wymagające zgody właściciela | Dane uczestników, okres przechowywania, model, dostawca głosu, integracje, publikacja | Dozwolone wyłącznie próby odizolowane |
-| Niedokończone | Rozmowa przez mikrofon, fonemy, synteza strumieniowa, pełna integracja planu trenera i wyników, FIT, kadencja, projekt mechaniczny i kosztorys | Zobacz [blokady](BLOCKERS.md) |
+| Niedokończone | Rozmowa przez mikrofon, fonemy, synteza strumieniowa, pełna integracja planu trenera i wyników, FIT, kadencja, projekt mechaniczny i kosztorys całości ([wycena części makiety](robotyka/MAKIETA.md)) | Zobacz [blokady](BLOCKERS.md) |
 | Zablokowane | Android i próby GPS/BLE przy wygaszonym ekranie | Brak kompilatora i urządzenia. [Projekt i instrukcja](android/README.md) |
 | Zablokowane | Trening automatyczny na docelowym stanowisku | Brak walidacji sprzętowej i niestabilna przepustowość |
 
@@ -32,7 +32,7 @@
 - Core obsługuje zdarzenia i priorytety rozmowy. Brain akceptuje od dostawcy wyłącznie klucz znanej odpowiedzi i odrzuca spóźnione odpowiedzi. Katalog lokalnych komunikatów i wspólny kanał mowy ograniczają wypowiedzi. Część sesji ma własny stan w interfejsie. Niezależny audyt powinien sprawdzić każdą ścieżkę omijającą kolejkę Core.
 - Vision analizuje obraz w lokalnym wątku. Core nie potrzebuje klatek ani punktów. Dopóki ładowany jest kod z CDN, istnieje ryzyko zmiany zależności. Przed dystrybucją wymagane lokalne kopie o sprawdzonej integralności. Serwer nasłuchuje na pętli zwrotnej, ogranicza pliki i Host, blokuje mikrofon i geolokalizację. CSP strony zawiera skróty skryptów i stylów. Worker dopuszcza jsDelivr i kompilację WASM.
 - Bez produkcyjnych kont, bazy i płatnych wywołań. Pamięć kontekstu jest ulotna. Cofnięcie powinno unieważnić także odpowiedź w locie. Historia Androida nie jest gotowa na urządzenie współdzielone. Nie wpisuj danych osób do prób ani raportów.
-- Narzędzie budowania [esbuild](https://raw.githubusercontent.com/evanw/esbuild/main/LICENSE.md) ma licencję MIT. [TensorFlow.js](https://raw.githubusercontent.com/tensorflow/tfjs/master/LICENSE) i [biblioteka detekcji](https://raw.githubusercontent.com/tensorflow/tfjs-models/master/LICENSE) korzystają z Apache 2.0. Przed redystrybucją osobno potwierdzić licencję dokładnych wag [MoveNet](https://www.kaggle.com/models/google/movenet), wymagane noty i pełne zależności Androida. Nie dołączono wag ani kluczy.
+- Narzędzie budowania [esbuild](https://raw.githubusercontent.com/evanw/esbuild/main/LICENSE.md) ma licencję MIT. [TensorFlow.js](https://raw.githubusercontent.com/tensorflow/tfjs/master/LICENSE) i [biblioteka detekcji](https://raw.githubusercontent.com/tensorflow/tfjs-models/master/LICENSE) korzystają z Apache 2.0. [Metadane wydawcy](https://www.kaggle.com/api/v1/models/list?search=movenet) zwróciły dla google/movenet w formacie TfJs licencję Apache 2.0 zarówno dla [MultiPose Lightning 1](https://www.kaggle.com/models/google/movenet/TfJs/multipose-lightning/1), jak i [SinglePose Lightning 4](https://www.kaggle.com/models/google/movenet/TfJs/singlepose-lightning/4). Pierwszy wariant obsługuje Studio. Drugi służy wyłącznie do porównania na sztucznym obrazie. Wersję i sumy kontrolne trzech części MultiPose oraz manifestu ustala [lokalny loader](studio/proba.cjs). Przed redystrybucją zweryfikować obowiązkowe noty i pełne zależności Androida. Nie dołączono wag ani kluczy.
 
 ## Niezależny audyt i wydanie
 
@@ -43,6 +43,7 @@ npm.cmd exec --yes --package=esbuild@0.25.12 -- node czeslaw-next/produkt/zloz.c
 git diff --exit-code -- czeslaw-next.html
 node --test --test-concurrency=2 "tests/*.test.js"
 node js/generator-planu.js
+node czeslaw-next/mutacje.cjs
 $env:BM_PROBA_STUDIO='1'
 node --expose-gc tests/czeslaw-next-studio.test.js
 node czeslaw-next/produkt/przegladarka.cjs

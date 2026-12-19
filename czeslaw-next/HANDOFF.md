@@ -13,3 +13,5 @@ E2E offline wymaga BM_CHROMIUM ze ścieżką do lokalnego Chromium. Po upewnieni
 Przed decyzją o integracji przejdź [macierz i checklistę](RC1.md). Zweryfikuj, że połączenia Voice spoza kolejki rozmowy nie naruszają priorytetów. Porównaj skompilowany plik ze źródłami na czystej kopii gałęzi. Appka Android nie ma kwalifikacji do używania na urządzeniu współdzielonym.
 
 Uruchom również `node czeslaw-next/mutacje.cjs` w Node 24. Skrypt testuje kopie lokalne i zwraca niezerowy kod przy przeżyciu mutacji albo nieudanym teście bazowym. Powtórz pełną regresję z nieruchomego SHA po odbiorze zmian Race.
+
+Ostatni pełny test kodu na 943f8e97 jest zapisany w TEST_RESULTS.md. Wycena w robotyka/MAKIETA.md dotyczy przykładów z kart produktów. Nie jest listą zakupów ani wyceną systemu zabezpieczeń.

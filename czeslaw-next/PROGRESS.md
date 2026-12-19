@@ -22,3 +22,5 @@ Produkt i ekosystem. Dodano powtórkę ostatnich 300 próbek, podgląd odznak ka
 Audyt wykrył konflikt bundlera ze skanerem oraz dwa problemy międzyczasów. Poprawiono build i Race w izolacji. Przygotowano instrukcję przed RC1.
 
 Audyt lokalny zakończony bez kwalifikacji produkcyjnej. Pełny przebieg 5103 zaliczone i jedno pominięcie, osobny przebieg Next 226/226. Test Chromium offline rozszerzony o pustą sesję po Escape i blokadę sieci. Dalsze prace według macierzy RC1.
+
+Na czystym 943f8e97 potwierdzono ponownie 5103 zaliczone, 0 porażek i 1 pominięcie. Ustalono licencje dwóch wariantów wag i koszt części do makiety w [robotyka/MAKIETA.md](robotyka/MAKIETA.md). Stan przed RC1, brak zgody na wydanie.

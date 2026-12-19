@@ -68,3 +68,7 @@ Pierwszy przebieg całego repozytorium dał 5093 zaliczone, 1 porażkę i 1 pomi
 - `node czeslaw-next/mutacje.cjs` w Node 24. Po dołączeniu zależności Studio do kopii roboczej bazowe zestawy przeszły. Wykryte 29/29 mutacji, w tym 9 profilu, 14 Race i 6 Brain. Wyniki częściowo powtarzają wcześniejsze próby, nie sumować. Skrypt wymaga błędu asercji.
 - Chromium z wymuszonym brakiem sieci, wyłączonym GPU i WebGL. Rozszerzony scenariusz E2E zakończony kodem 0. Zmiana uczestnika przez Escape wyczyściła pole pytania. Komunikat o bólu zakończył rozmowę. W pliku offline brak widocznego startu kamery. Zero prób HTTP i HTTPS w obserwowanej karcie. Dwa lokalne złożenia dały tę samą zawartość, 221114 bajtów.
 - Kontrola wzorców 119 plików tekstowych Next i testów. Brak trafień adresów e-mail, UUID oraz sprawdzanych prefiksów kluczy i tokenów. Nazwy metod przechwytywania tylko w trzech testach. Skan nie obejmuje historii Git, binariów ani wszystkich możliwych formatów sekretów.
+
+## Powtórzenie z nieruchomego commitu
+
+Na 943f8e97 przed próbą i po niej identyczny HEAD oraz czysty katalog roboczy. Node 24.12.0, `node --test --test-concurrency=2 "tests/*.test.js"`, kod 0. Z 5104 testów zaliczono 5103, porażek 0, anulowanych 0, pominiętych 1 (blizna 172, migracja poza commitem). Czas 393121,7293 ms. Po uzupełnieniu dokumentacji sprawdzono lokalne odnośniki i sumy części makiety, ponowiono 6/6 testów produktu i modelu robota.
