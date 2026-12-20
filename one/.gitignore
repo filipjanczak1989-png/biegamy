@@ -3,3 +3,5 @@ serie-lokalne.sqlite*
 klub-lokalny.sqlite*
 next-lokalny/
 world/node_modules/
+
+.odbior/

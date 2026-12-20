@@ -117,7 +117,7 @@ async function foto(n,t){
   await czekaj(180)
   assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'),n)
   const {data}=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
-  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&!n.startsWith('mobile-')?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
+  const obraz=process.env.BM_PROBA_LOKALNA==='1'?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
   writeFileSync(obraz,Buffer.from(data,'base64'))
   console.log(n)
 }
@@ -306,6 +306,7 @@ try{
   const dystans=await odczyt()
   const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
   console.log({dystans,punkty})
+  if(dystans<26)console.log(await ramka("JSON.stringify([document.visibilityState,document.querySelector('#tekst')?.textContent, document.querySelector('#dalej')?.hidden])"))
   assert.ok(dystans>=26&&punkty>=10)
   const graId=sessionId
   sessionId=rodzic
@@ -477,6 +478,14 @@ try{
   await rozmiar(390,844)
   await polecenie('Page.navigate',{url:'http://127.0.0.1:'+chroniony.address().port})
   await foto('mobile-logowanie','Zaloguj się')
+  await js("document.querySelector('.centrum-link').click()")
+  await ekran('Postęp integracji')
+  await ekran('Wspólna aplikacja')
+  assert.ok(await js("document.querySelectorAll('#obrazy img').length>=42"))
+  assert.ok(await js("document.documentElement.scrollWidth<=innerWidth"))
+  await foto('mobile-odbior','Centrum odbioru')
+  await js("document.querySelector('header a').click()")
+  await ekran('Zaloguj się')
   const wpiszKod=async text=>{
     await js("document.querySelector('.logowanie input').focus()")
     await polecenie('Input.insertText',{text})

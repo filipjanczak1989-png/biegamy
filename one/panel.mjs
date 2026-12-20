@@ -183,6 +183,7 @@ async function wejscie(){
   const konta=await api('konta')
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
+  el(root,'a','Centrum odbioru','centrum-link').href='/odbior'
   el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
   const chronione=await api('czyKod')
   if(chronione){

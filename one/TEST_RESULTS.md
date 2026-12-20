@@ -159,3 +159,5 @@ Odbiór APK z 0f2ab10e bez nowej kompilacji. Porównanie kopii z obu kompilacji 
 Próba Chrome • plan klubowy zachowuje informację o warunkowym dostępie trenera. Pakiet lokalny ze zmienionych źródeł pokazuje wyłącznie zapis na urządzeniu, także po przeładowaniu. Ponownie zaliczono anulowaną transakcję i obie serie. Zachowanego APK z 0f2ab10e nie przebudowano.
 
 Alpha VII/VIII. Chrome w trybie --telefon sprawdził logowanie, zmianę tygodnia, historię, cofnięcie transakcji i posiłki. APK 0.2-local zbudowany offline, podpis debug zgodny z 0.1-local. Ograniczenia i próby opisano w TELEFON.md. Pełna regresja 479ce502 miała 5023 zaliczone, 1 pominięty i 1 błąd czasu testu 537. Osobno 537 zaliczył 6/6. W próbie całego interfejsu World zatrzymał się na 1 m, wymaga ponownego badania.
+
+Odbiór Alpha. Na 14184f1e testy One, Next i World razem 108/108 przed dołożeniem centrum. Chrome przeszedł do galerii i z powrotem. Rejestr i galeria 3/3 z testem macierzy. Instrukcja w ODBIOR.md.

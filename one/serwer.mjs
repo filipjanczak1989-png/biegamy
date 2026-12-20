@@ -1,3 +1,4 @@
+import {odbior} from './odbior.mjs'
 import {nazwaKonta} from './bilety.mjs'
 import {klub} from './klub.mjs'
 import {skladnik} from './skladniki.mjs'
@@ -57,6 +58,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
       }catch{res.writeHead(404).end()}
       return
     }
+    try{if(odbior(req,res))return}
+    catch{return res.writeHead(503).end()}
     if(skladnik(req,res))return
     if(req.method==='GET'&&pliki.has(req.url)){
       const f=pliki.get(req.url)

@@ -97,3 +97,15 @@ details[open]{border-left:2px solid var(--linia);padding-left:16px}
 .logowanie p{margin:0;color:#fafafc}
 .logowanie button{min-height:52px;font-size:1.05rem}
 .logowanie [role=alert]:empty{display:none}
+
+.odbior{max-width:880px;margin:auto;padding:20px;display:block}
+.odbior h2{margin-top:2em}
+.odbior nav{display:flex;gap:1em;flex-wrap:wrap}
+.odbior a,header a,.centrum-link{color:#ff996d;text-underline-offset:4px}
+.odbior details{border-bottom:1px solid #444;padding:14px 0}
+.odbior summary{cursor:pointer;font-weight:650}
+.odbior strong{float:right;color:#ff996d}
+.odbior textarea{background:#18181c;color:inherit;width:100%;font:inherit;border:1px solid #888;padding:10px}
+#obrazy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px}
+#obrazy img{display:block;width:100%;height:160px;object-fit:contain;background:#07070a}
+#obrazy span{display:block;margin:6px 0}

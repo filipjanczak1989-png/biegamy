@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centrum odbioru | BiegaMy One</title>
+<link rel="stylesheet" href="/styl.css">
+<header><a href="/">Wróć do logowania</a><strong>BiegaMy One</strong></header>
+<main class="odbior">
+<small id="wersja">Odczytuję wersję…</small>
+<h1>Centrum odbioru</h1>
+<nav aria-label="Centrum odbioru"><a href="#stan">Postęp</a><a href="#galeria">Ekrany</a><a href="#uwagi">Uwagi</a></nav>
+<h2>Co się zmieniło</h2>
+<p>Logowanie przyciskiem lub Enterem, jeden kod na dwie minuty. Wersja mobilna dodaje dziennik posiłków i historię tygodni. Sprawdź zapis po zamknięciu aplikacji.</p>
+<details><summary>Pakiety Android i powrót do poprzedniej wersji</summary>
+<p>0.1-local zawiera plan i mobilność. 0.2-local dodaje widok dnia, posiłki i historię. Na komputerze właściciela użyj PAKIETY-APK.cmd. Kopie APK pozostają poza repozytorium. Przed instalacją porównaj sumę z plikiem .sha256 i przeczytaj TELEFON.md.</p>
+<p>Aby wrócić do wcześniejszego odbioru Windows, zamknij serwer i uruchom START-BIEGAMY.cmd w poprzednim katalogu. Każda kopia ma własne dane. Na telefonie nie wymuszaj obniżenia wersji i nie odinstalowuj aplikacji z postępem.</p></details>
+<h2 id="stan">Postęp integracji</h2>
+<p>Procent to liczba wymagań oznaczonych „Przetestowano integracyjnie” podzielona przez wszystkie wymagania obszaru, zaokrąglona do całości. Dotyczy opisanego zakresu, nie gotowości do wydania.</p>
+<div id="moduly"></div>
+<h2 id="galeria">Ekrany z przeglądarki</h2>
+<p>Galeria zawiera też wcześniejsze wersje. Wybierz obraz, aby go powiększyć.</p>
+<div id="obrazy"></div>
+<h2 id="uwagi">Zgłoś uwagę</h2>
+<p>Opis zostanie zapisany jako plik na Twoim urządzeniu. Udostępnij go osobno po sprawdzeniu treści. Nie wpisuj danych osób, haseł ani kodów.</p>
+<form class="logowanie">
+<label>Ekran<select required id="ekran"></select></label>
+<label>Co zrobiłeś i czego oczekiwałeś?<textarea required maxlength="900" rows="4" id="kroki"></textarea></label>
+<label>Co się wydarzyło?<textarea required maxlength="900" rows="4" id="wynik"></textarea></label>
+<button class="glowny" disabled>Pobierz zgłoszenie</button>
+<p role="status"></p>
+</form>
+</main>
+<script type="module" src="/odbior.js"></script>
+</html>
