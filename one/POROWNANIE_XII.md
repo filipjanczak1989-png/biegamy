@@ -205,3 +205,5 @@ INN-12 | Studio Passport | Wspólne prowadzenie treningu wizyty. Bez nowych upra
 INN-13 | Performance Lab | Bez nowego odbioru
 INN-14 | Studio Control Center | Wolne porty dla kopii, test izolacji. Brak sterowania urządzeniami.
 INN-15 | Hardware Wizard | Bez nowego odbioru
+
+Uzupełnienie 7b8968db. APP-004 zyskał edytor odcinków. Statusy 179 i 15 pozostają takie jak w zestawieniu powyżej.

@@ -90,3 +90,7 @@ Punkt do wznowienia • kod fea3f4ad. Wykonaj git status -sb i git log -3 --onel
 W katalogu .one wykonaj git status -sb i git log -5 --oneline. Odczytaj FABLE_HANDOFF.md, VOICE_LAB.md, POROWNANIE_XII.md i TEST_RESULTS.md. W osobnej kopii uruchom node one/instaluj.mjs, node one/odbior-restart.mjs i node --test one/glos.test.mjs one/okres.test.mjs one/zywienie.test.mjs one/port.test.mjs. Dla Chrome ustaw zmienne według przekazania. Użyj node one/proba.mjs --wizyta --glos oraz node one/proba.mjs --podcast. Nie instaluj wag, emulatora ani SDK.
 
 Następne niezablokowane kroki to wersjonowany edytor interwałów na istniejącym planie, pełne porównanie treningów i sprawdzenie uprawnień po zmianie grupy. Ponowić próby wycofania w trakcie przygotowywania audio. Potem uzupełnić zegar odcinka i formaty realizatora, planowanie żywienia oraz badanie historycznego przestoju World. Sprzęt, publikację i licencje traktować oddzielnie. Zachowaj wszystkie kopie i APK 0.1 do 0.8.
+
+## Wznowienie po 7b8968db
+
+Sprawdź git status -sb i git log -3 --oneline. Uruchom node --test one/terminy.test.mjs one/okres.test.mjs. Edytor dystansowy już istnieje. Następne kroki to etapy czasowe bez zgadywania dystansu i powiązanie międzyczasów z odpowiednimi etapami. Sprawdź widok planu w obu rolach na małym ekranie. Potem ponów pełną regresję na aktualnym SHA. Zachowaj wcześniejsze kopie.

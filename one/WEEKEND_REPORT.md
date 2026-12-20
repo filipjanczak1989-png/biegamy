@@ -129,3 +129,7 @@ World • dodano pojedynczy znacznik ukończenia rysowania w WebGL 2 i pominięc
 Kolejny pakiet [Jedzenie](widoki/xi-jedzenie.jpg) zlicza siedem dni wpisów lokalnie w SQLite lub IndexedDB. Brak zapisu nie jest zerem. Nowy APK 0.6-local zachowany obok 0.1 do 0.5. SHA-256 769c9288d4a47445d21d8f76a36aec10360351b2e1c5d678c24ddb78df7f472b. Patrz [telefon](TELEFON.md) i [kontrola pakietu](ANDROID_BUILD.md). Bez zmiany klasyfikacji APP-009.
 
 Alpha XI • po 2637a940 kolejne etapy to 43e8c7cf (kalendarz i historia), e5cfbab4 (jedzenie i zasoby APK 0.6) i a2d298f8 (pełna trasa World). W zamrożonej kopii a2d298f8 sprawdzono 24 składniki. Poprzednie katalogi i APK pozostawiono na miejscu. Porównanie ze stanem 93d7cd01 obejmuje jedno przejście z nierozpoczętych do pracy w toku, APP-004. Pozostałe 178 statusów bez zmiany. Zobacz [trasę](widoki/xi-meta.jpg), [jedzenie](widoki/xi-jedzenie.jpg) i [kalendarz](widoki/xi-kalendarz.jpg).
+
+## Edytor Coach Pro po 28dc04c5
+
+Kod 7b8968db. [Sprawdzenie odcinków przed zapisem](widoki/xiv-odcinki.jpg). Trener może ułożyć rozgrzewkę, odcinki, trucht i schłodzenie. Poprawiono odstęp między sumą a przyciskiem oraz powrót do ręcznego dystansu. Zmiana dotyczy wersji lokalnej z serwerem. APK pozostaje w wersji 0.8.

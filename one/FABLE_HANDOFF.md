@@ -87,3 +87,7 @@ Na 28dc04c5 skorzystaj z [instrukcji głosu](VOICE_LAB.md) i [porównania wszyst
 Uruchom kopię plikiem one/START-BIEGAMY.cmd. W razie braku Chrome otwórz dokładny adres z terminala. Na kolejny test użyj nowej kopii z osobnym plikiem SQLite. Skontroluj adres po restarcie i logowanie na nowym porcie. Nie współdziel katalogu bazy między procesami.
 
 W Analizie serii wybierz okres, zweryfikuj brak wyniku oraz pobrany raport. W Jedzeniu sprawdź cel makro, zmianę masy składnika i odtworzenie historycznej porcji. Zobacz [telefon](TELEFON.md) i [budowanie](ANDROID_BUILD.md). APK 0.8 pochodzi z a01b83ca. Zachowaj starsze kopie. Czynności sprzętowe pozostają poza automatycznym odbiorem.
+
+## Odcinki • 7b8968db
+
+Po przygotowaniu zależności wykonaj node --test one/terminy.test.mjs oraz node one/mutacje-ix.mjs. W środowisku Chrome opisanym wyżej wykonaj node one/proba.mjs --biegi. Ręcznie otwórz Analizę serii jako trener, wybierz podopiecznego i Zaplanuj bieg. Dodaj interwał 5 razy 400 m, trucht 200 m, tempo 245 s/km. Sprawdź 2800 m, 4:05 min/km i treść po ponownym otwarciu planu. Zweryfikuj, że odwołanie oraz przywrócenie zachowują wszystkie części. [Zrzut](widoki/xiv-odcinki.jpg).

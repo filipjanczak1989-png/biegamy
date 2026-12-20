@@ -47,3 +47,5 @@ Po a2d298f8 • odwołania dotyczą wyłącznie lokalnego terminarza trenera w O
 Alpha XII • brak potwierdzenia aktualizacji na Samsungu, kwalifikacji ruchu, sprawdzenia monitora i odbioru OBS. Trwałość prywatnego scenariusza dotyczy lokalnej bazy i syntetycznych profili. Nie podawać danych gości. Nie uruchomiono sprzętu ani publikacji.
 
 Po Alpha XII • brak potwierdzenia aktualizacji na Samsungu, pomiaru głośnika, docelowego CPU i RAM, OBS i kwalifikacji Vision. Brak lokalnych modeli Piper. Potrzeba zgody na duże pobranie oraz weryfikacji dokładnej rewizji, praw i integralności. Bass jest wyłączony. Zegar głosu mierzy pojedynczą kwestię. Zegar całego odcinka, transkrypcja nagrania i rejestr zgód rzeczywistych pozostają otwarte.
+
+APP-004 • odcinki dystansowe są dostępne w lokalnym Coach Pro. Brakuje kontraktu wykonania odcinków czasowych i pomiarów międzyczasów w tym przepływie. Bez kwalifikacji sprzętowej.
