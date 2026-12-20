@@ -85,7 +85,7 @@ BIZ-015 | Branding opcjonalny Powered by BiegaMy | Nie rozpoczęto • plan | Do
 BIZ-016 | Administracja organizacjami, licencje, zgłoszenia i stan usług | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-017 | Limity asystenta i raportów | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-018 | Komercjalizacja po zgodzie | Wymaga zgody • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
-NEXT-001 | Core, stan, kolejka i priorytety | Demonstrator • osobna Alpha | Poza One · 1b1c0a40, odcinek.test.mjs, proba.mjs --podcast | częściowe w Next i Chrome w One | okno przechwytywania bez próby w aplikacji OBS
+NEXT-001 | Core, stan, kolejka i priorytety | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-002 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji modelu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-003 | Brain, polskie intencje, wiedza i kontekst | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-004 | Wycofanie zgód i usuwanie pamięci | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
@@ -99,9 +99,9 @@ NEXT-011 | Blokada liczenia do walidacji osób i sprzętu | Demonstrator • oso
 NEXT-012 | Body, katalog 40, warianty i zestawy 5 do 30 min | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-013 | Oddech, zegar, rytm, ograniczenie ruchu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-014 | Studio, recepcja, grupa i sterowanie pilotem | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
-NEXT-015 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator • osobna Alpha | Poza One · widoki/xii-pion.jpg, proba.mjs --wizyta | próba ręczna w Chrome w dwóch rozmiarach | brak kwalifikacji kamery i monitora
+NEXT-015 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator • osobna Alpha | Próba częściowa · [widoki/xii-pion.jpg](widoki/xii-pion.jpg), [proba.mjs](proba.mjs) | próba ręczna w Chrome w dwóch rozmiarach | brak kwalifikacji kamery i monitora
 NEXT-016 | Planer TV, kamery i kalibracja | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
-NEXT-017 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-017 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator • osobna Alpha | Próba częściowa · [odcinek.test.mjs](odcinek.test.mjs), [proba.mjs](proba.mjs), [widoki/xii-obs.jpg](widoki/xii-obs.jpg) | częściowe w Next i Chrome w One | okno przechwytywania bez próby w aplikacji OBS
 NEXT-018 | Jeden głos na strefę, diagnostyka i izolacja | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-019 | Run, treningi i praca przy wygaszonym ekranie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-020 | Race, Ultra, strategie, limity, postoje, żywienie i próby 48 h | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One

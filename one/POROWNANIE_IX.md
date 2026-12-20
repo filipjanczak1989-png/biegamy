@@ -135,7 +135,7 @@ BIZ-018 | P1 | Komercjalizacja po zgodzie | Wymaga zgody | Wymaga zgody | implem
 NEXT-014 | P1 | Studio, recepcja, grupa i sterowanie pilotem | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-015 | P1 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator | Demonstrator | brak kwalifikacji kamery i monitora
 NEXT-016 | P1 | Planer TV, kamery i kalibracja | Demonstrator | Demonstrator | bez kwalifikacji w One
-NEXT-017 | P1 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator | Demonstrator | bez kwalifikacji w One
+NEXT-017 | P1 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator | Demonstrator | okno przechwytywania bez próby w aplikacji OBS
 NEXT-018 | P1 | Jeden głos na strefę, diagnostyka i izolacja | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-024 | P1 | Robot, dwa ramiona, sześć gniazd, tacka, kolizje i niezależny Stop | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-025 | P1 | Symulacja awarii i kontrakty sprzętu | Demonstrator | Demonstrator | bez kwalifikacji w One
@@ -146,7 +146,7 @@ Przerwać na każdym etapie. Zbadać ciszę, utratę widoku, brak zgody i zwolni
 
 ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru
 ---|---|---|---|---|---
-NEXT-001 | P1 | Core, stan, kolejka i priorytety | Demonstrator | Demonstrator | okno przechwytywania bez próby w aplikacji OBS
+NEXT-001 | P1 | Core, stan, kolejka i priorytety | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-002 | P1 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji modelu | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-003 | P1 | Brain, polskie intencje, wiedza i kontekst | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-005 | P1 | Alive, oryginalny SVG, 18 stanów, 150 kwestii | Demonstrator | Demonstrator | bez kwalifikacji w One

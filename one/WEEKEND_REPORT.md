@@ -1,3 +1,18 @@
+# BiegaMy One • Alpha XII
+
+Początek 4a0ec8e2. Kod odbiorowy a59996dfadbf372f70c6f7fa082f29a70bf8817a. [Odtworzenie](FABLE_HANDOFF.md) i [wyniki z ograniczeniami](TEST_RESULTS.md). Środowisko testowe, konta syntetyczne. Bez zmian produkcji.
+
+| Zakres | Próba | Czego nadal brakuje |
+| --- | --- | --- |
+| db17a0f4 | [Kopia bloku](widoki/xii-kopia.jpg), konflikt dwóch okien, zatwierdzenie i cofnięcie | Do 31 dni i 12 odbiorców. Cofnięcie ostatniej nietkniętej kopii. Pełny generator i grupy stałe pozostają otwarte |
+| f49c0415 | [Przepis](widoki/xii-przepis.jpg), cel energii od daty, porcja i tydzień. Wersja 0.7-local | Cele makroskładników i korekty receptur. Brak próby Samsunga |
+| 5d1aed18 | [Bieg i plan](widoki/xii-raport.jpg) po obu stronach relacji | Odczyt według reguły dopasowania, bez zatwierdzenia wyniku sportowego |
+| b558bf18 | [Wizyta](widoki/xii-wizyta.jpg), [seria](widoki/xii-trening.jpg), odtworzenie i saldo | Ręczne potwierdzenia, dwa ćwiczenia. Bez automatycznej oceny |
+| 832ed363 | [Realizator](widoki/xii-podcast.jpg), [plansza](widoki/xii-obs.jpg), historia i eksport | Tylko fikcyjny scenariusz, bez nagrywania i próby OBS |
+| a59996df | [Pion](widoki/xii-pion.jpg), powrót fokusu i kontrola sesji. Percentyle klatek w próbie World | Brak kwalifikacji ekranu i wyjaśnienia historycznego przestoju |
+
+Względem Alpha XI wyłącznie APP-009 i FLOW-004 przeszły z demonstratora do prac w toku. Wśród 179 wymagań pozostaje 77 demonstratorów, 46 w toku, 27 nierozpoczętych, 15 sprawdzonych integracyjnie w ograniczonym zakresie, 9 sprzętowych i 5 wymagających zgody. [15 innowacji](INNOWACJE.md) liczymy osobno. [Porównanie z Alpha IX](POROWNANIE_IX.md) pozostaje na pierwotnej bazie.
+
 # BiegaMy One • Alpha XI
 
 Stan początkowy 93d7cd01. Pełny test eeb2b3f7 obejmuje odwołania. 5073 zaliczone, bez porażek, jedno pominięcie. Oddzielny pomiar 5, 25, 100 i 500 kont opisano w [wynikach wydajności](PERFORMANCE_REPORT.md). Bieżące instrukcje w [przekazaniu](FABLE_HANDOFF.md), dowody i nieudane próby w [wynikach](TEST_RESULTS.md). Kolejne sekcje zachowują wcześniejsze odbiory.

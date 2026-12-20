@@ -621,5 +621,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const trener=poOsobie.get(s.org)?.get(s.konto)?.trener
     if(trener)odswiezRelacje(s.org,trener,undefined)
   }
-  return {odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  // Nazwę zwracamy tylko aktualnemu trenerowi po sprawdzeniu relacji.
+  function nazwaPodopiecznego(id,konto){
+    const s=sesje.get(id)
+    wymagaj(s?.rola==='trener'&&rozmowa(id,konto)===s.konto,403)
+    return znajdz(poOsobie.get(s.org),konto).nazwa
+  }
+  return {nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

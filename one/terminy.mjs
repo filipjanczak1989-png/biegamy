@@ -266,7 +266,8 @@ export function terminy(db){
       const {cele}=uczestnicy(p,s,q)
       if(cele.some(a=>lista.get(...a.klucz)?.wersja!==a.wersja+q.id.length))return null
       const wpisy=q.id.map((_,i)=>poNumerze.get(...cele[0].klucz,cele[0].wersja+i+1))
-      return {nr:k.nr,osoby:cele.length,biegi:q.id.length,wpisy}
+      const odbiorcy=cele.map(a=>p.nazwaPodopiecznego(s,a.cel))
+      return {nr:k.nr,osoby:cele.length,odbiorcy,biegi:q.id.length,wpisy}
     }catch(e){
       if(e.kod===403)return null
       throw e

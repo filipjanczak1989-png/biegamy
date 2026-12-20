@@ -252,6 +252,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           edytor.replaceChildren()
           el(edytor,'h3','Odwołać skopiowane biegi?')
           el(edytor,'p','Liczba osób · '+k.osoby+' · Biegów na osobę · '+k.biegi)
+          el(edytor,'p','Plany do zmiany · '+k.odbiorcy.join(', '))
           for(const w of k.wpisy)el(edytor,'p',opis(w))
           el(edytor,'p','Oryginalny plan pozostanie bez zmian.')
           przycisk(edytor,'Potwierdź cofnięcie',async()=>{

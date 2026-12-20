@@ -1,6 +1,6 @@
 # Odbiór niezależny • BiegaMy One
 
-Alpha XI • kod odbiorowy eeb2b3f7578cc38e397c871ab470af018f25a154 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Alpha XII • kod odbiorowy a59996dfadbf372f70c6f7fa082f29a70bf8817a w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Poniższe polecenia sprawdzają zamrożony kod. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
@@ -11,7 +11,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach eeb2b3f7578cc38e397c871ab470af018f25a154
+git switch --detach a59996dfadbf372f70c6f7fa082f29a70bf8817a
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
@@ -28,6 +28,9 @@ node one/mutacje-ix.mjs
 $env:BM_CHROMIUM = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:BM_PROBA_LOKALNA = '1'
 node one/proba.mjs
+node one/proba.mjs --biegi
+node one/proba.mjs --wizyta
+node one/proba.mjs --podcast
 node one/proba.mjs --meta
 ```
 
@@ -66,3 +69,11 @@ Dalsze prace • przy sprawdzaniu pakietu 0.6 porównuj zasoby 0.5 jako BM_POPRZ
 Rozszerzenie po a2d298f8 • w powyższej kopii eeb2b3f7 uruchom node one/odbior-restart.mjs (teraz trzy kolejne procesy) i node one/proba.mjs --biegi. Po potwierdzeniu odwołania zawodnik ma widzieć bieg w osobnej sekcji, bez możliwości edycji. Zmień rolę na trenera, wybierz Analizę serii, rozwiń Odwołane biegi i przywróć wpis. W historii sprawdź zachowanie identyfikatora i obu wersji. Nie podłączaj magazynu tej kopii do starszego programu.
 
 Na eeb2b3f7 odtwórz pełną regresję oraz trzy procesy. Do dodatkowego pomiaru kont użyj bieżącego HEAD z plikiem one/proba-terminow.mjs. Polecenie node one/proba-terminow.mjs wykorzystuje tylko dane syntetyczne. Porównaj PERFORMANCE_REPORT.md. Przy instalacji APK korzystaj z ADB.md i TELEFON.md. Pliki APK i ich podpisy pozostają lokalne.
+
+## Próba Alpha XII
+
+1. W osobnej kopii uruchom one/START-BIEGAMY.cmd. Wybierz konto syntetyczne, wpisz jego nazwę w konsoli i użyj kodu jednorazowego. Do pracy z trenerem pozostaw dwa okna obok siebie. W Analizie serii otwórz kopiowanie kilku biegów. Zmień plan w drugim oknie. Stary podgląd powinien zostać odrzucony bez częściowej kopii. Po ponownym podglądzie zatwierdź i cofnij kopię.
+2. W obu rolach porównaj ten sam bieg z planem. W próbie --biegi zmiana 8 km na 10 km ma odłączyć wykonanie 4 km od planu.
+3. W Moich wizytach zarezerwuj termin. W kontekście właściciela potwierdź wejście i rozpocznij trening. Wróć do roli zawodnika. Potwierdź ruch, przerwij i wznów, dokończ dwie serie. Właściciel zamyka wizytę. Zweryfikuj saldo i historię. Odtworzenie SQLite bada osobna próba trzech procesów.
+4. Właściciel studia otwiera Podcast Studio i osobne okno. Przetestuj zmianę treści po zatwierdzeniu, emisję zatwierdzonego pytania i cofnięcie zgody próbnej. Nie używaj rzeczywistych danych. Przechwytywanie w programie OBS pozostaje poza próbą.
+5. Odbiór APK 0.7 opisują TELEFON.md i ANDROID_BUILD.md. Do porównania bajtów z pakietem użyj osobnego checkoutu f49c0415 i zasobów 0.6 oraz 0.7. Późniejsze zmiany panelu webowego i arkusza stylów nie są w archiwalnym APK. Do testu bieżących źródeł nie ustawiaj BM_ZASOBY_APK ani BM_POPRZEDNIE_APK.

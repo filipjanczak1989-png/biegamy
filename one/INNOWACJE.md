@@ -4,7 +4,7 @@ Wersja 1. Zakres dodatkowy poza 179 wymaganiami. Żadna z poniższych funkcji ni
 
 ID | Zakres | Zależności | Kryterium pierwszej pełnej próby | Ograniczenia
 ---|---|---|---|---
-INN-01 | Czesław Live Podcast | NEXT-005, NEXT-006, NEXT-017, QA-003 | Profil próbny, scenariusz, akceptacja każdego pytania, kolejka, gesty, napisy, wyciszenie, widok OBS i eksport zaznaczenia | Bez nagrywania, potrzebna obsługa zakresu i cofnięcia zgody. Nie przypisywać osobom fikcyjnych odpowiedzi
+INN-01 | Czesław Live Podcast | NEXT-005, NEXT-006, NEXT-017, QA-003 | Profil próbny, scenariusz, akceptacja każdego pytania, kolejka, gesty, napisy, wyciszenie, widok OBS i eksport zaznaczenia | [Plansza](widoki/xii-obs.jpg), kolejka i próbna zgoda z cofnięciem w odcinek.test.mjs. Bez nagrywania i prawdziwych danych.
 INN-02 | Showtime | NEXT-014, NEXT-018 | Dwa scenariusze oprowadzania z żartem, przedstawieniem dostępnych urządzeń, zaproszeniem i przerwaniem | Gesty fizyczne wyłącznie w symulatorze
 INN-03 | Smart Kit | DEV-007, ORG-011 | Profil tabletu, uchwytu i czujnika dla bieżni, roweru i orbitreka. Ręczne sterowanie interfejsem, symulacja, utrata BLE i FTMS | Bez poleceń zmiany obciążenia
 INN-04 | Reaction Lab | WORLD-006, DATA-006 | Cele dotykowe, kolory, krok, pamięć i koordynacja, osobny ranking indywidualny i grupowy | Pomiar opóźnień i kwalifikacja świateł
@@ -38,8 +38,8 @@ Alpha XII • prywatny katalog i cel energetyczny nie są udostępniane na ścia
 
 Alpha XII • INN-07 i 09 bez zmiany. Wyniki wirtualne nie stanowią wykonania w raporcie APP-005.
 
-INN-12 • Moje wizyty pokazują ręcznie potwierdzone ruchy w ramach wizyty. Brak przypisywania punktów i rekordów. Zostają cele i kolekcje.
+Postęp INN-12 • Moje wizyty pokazują ręcznie potwierdzone ruchy w ramach wizyty. Brak przypisywania punktów i rekordów. Zostają cele i kolekcje.
 
-INN-01 • Alpha XII, w toku. Właściciel studia otwiera Podcast Studio, wybiera fikcyjny profil, edytuje i zatwierdza pytania, zmienia kolejność i gest, po zgodzie próbnej pokazuje napis. Zapis scenariusza i historii w SQLite. Eksport tekstu i VTT na podstawie kolejności plansz po 6 s, bez rzeczywistych czasów nagrania. Brak wejścia audio, zgód rzeczywistych i testu przechwycenia w OBS.
+Postęp INN-01 • Alpha XII, w toku. Właściciel studia otwiera Podcast Studio, wybiera fikcyjny profil, edytuje i zatwierdza pytania, zmienia kolejność i gest, po zgodzie próbnej pokazuje napis. Zapis scenariusza i historii w SQLite. Eksport tekstu i VTT na podstawie kolejności plansz po 6 s, bez rzeczywistych czasów nagrania. Brak wejścia audio, zgód rzeczywistych i testu przechwycenia w OBS.
 
 Alpha XII • INN-12, ręcznie potwierdzane serie podczas aktywnej wizyty mają też układ pionowy. Widok indywidualny, brak przypisywania ruchów grupie. Bez zmiany klasyfikacji INN-11.

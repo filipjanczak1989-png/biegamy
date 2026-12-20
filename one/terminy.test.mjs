@@ -277,6 +277,8 @@ test('Blok dwóch osób po restarcie i cofnięcie bez kasowania historii',async 
     nr=wynik.nr
     assert.equal(wynik.ponowienie,false)
     assert.equal(plan(c,'b2').kopia.nr,nr)
+    assert.deepEqual(plan(c,'b2').kopia.odbiorcy,['Zawodnik 02','Zawodnik 01'])
+    assert.throws(()=>p.nazwaPodopiecznego(s,'demo'),{kod:403})
     assert.equal(plan(s).kopia,undefined)
     assert.equal(plan().plan.length,4)
   })

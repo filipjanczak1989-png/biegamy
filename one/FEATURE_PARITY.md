@@ -54,3 +54,5 @@ APP-005 • historia i analiza korzystają z jednego raportu planu biegów. Kluc
 D • wizyta poranna. Klient rezerwuje, recepcja potwierdza wejście i start. Zawodnik w Moich wizytach wybiera Ćwicz z Czesławem. Wskazówki z biblioteki Next, po 8 potwierdzeń na ćwiczenie. Przerwa i powrót nie pobierają wejścia. Po zamknięciu recepcja widzi czas, zawodnik również swoje potwierdzenia. Dziennik ruchów oddzielony od odznak i realizacji planu. Brak automatycznej detekcji. Po zamknięciu przez recepcję stary ekran wykrywa zmianę przy kolejnej operacji.
 
 Alpha XII • INN-01. Właściciel → Podcast Studio → Otwórz okno OBS → zatwierdź kwestię i zgodę próbną → emisja → cofnięcie. Osobne okno wyświetla wybraną planszę bez formularza realizatora. Tylko fikcyjny scenariusz.
+
+Coach • Wycofanie ostatniej kopii pokazuje wszystkie zmieniane plany, daty i zakres. Identyfikacja odbiorców wymaga aktualnej roli i relacji. Próba --biegi i terminy.test.mjs.
