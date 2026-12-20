@@ -185,3 +185,11 @@ Studio. Początkowo 0/2 w wizyty.test.mjs. Po naprawie 123/123 łącznie z World
 Chrome uruchomiono na lokalnym kodzie przed zatwierdzeniem, poza klonem regresji. Przy drugim przebiegu z wizytami odczyt World 30 FPS, wymuszone opóźnienie 666 ms, wynik 26 m i 10 pkt. Nie jest to pomiar ciągły. Bez sprzętu i produkcji. Instrukcja w [przekazaniu](FABLE_HANDOFF.md).
 
 Rezygnacja. Nowy test przed zmianą 4/5, po niej 5/5. Wraz z platformą 20/20. Restart serwera i równoległa rezygnacja z wejściem dały jeden sukces i jeden konflikt. One, World i Next łącznie 124/124, mutacje IX 16/16. Chrome przeszedł najpierw obsługę rezygnacji, kolejna próba po korekcie tekstów zatrzymała się na 17 m. Po optymalizacji interfejsu World przebieg do końca z kodem 0, w tym rezygnacja i ponowna rezerwacja.
+
+## Odbiór kodu 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf
+
+Świeży klon GitHub, pusty cache npm, instalacja i 23/23, dwa procesy z powtórkami i wyścigiem odwołania z wejściem. Node 24.12.0, Windows. Drzewo czyste po pełnej regresji. 5045 prób w 103 zestawach, 5044 zaliczone, 0 błędów, 0 anulowanych, 1 pominięta (migracja poza commitem), 418,38 s. Osobno One 113/113, World 10/10, Next 1/1.
+
+Pierwszy skrypt mutacji potem przerwał pracę. Warunek nieobecności występuje teraz przy potwierdzaniu wejścia oraz przy odwołaniu. Kontrola unikalności znalazła dwa miejsca. Poprawka 62976a2916479016ca74c022be3737f3ff12c751 wskazuje otoczenie warunku w skrypcie. Kod produktu i asercje bez zmian. Lokalna powtórka zakończona wykryciem 32/32, 10/10 oraz 16/16. Dwie operacje mają osobne mutacje. Instrukcja w FABLE_HANDOFF.md.
+
+Porównanie rejestru przez git show dla 6153e820 i 2cb6d01e. Po 179 identyfikatorów, brak przesunięć kategorii, pierwotne statusy zgodne z zamrożonym plikiem JSON. Ponowne sprawdzenie lokalnych sum SHA-256 wersji 0.1 do 0.4 dało cztery zgodne wyniki.

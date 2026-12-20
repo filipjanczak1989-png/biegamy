@@ -1,6 +1,8 @@
 # Odbiór niezależny • BiegaMy One
 
-Badany kod 355c8e34d9f0ce69e332842ee631f0fe9e681190 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Badany kod 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+
+Pełną regresję uruchom na pierwszym wskazanym SHA. Do mutacji przełącz się w tym samym czystym klonie na 62976a29. Jedyną różnicą jest wybór miejsca mutacji w one/mutacje.mjs. W starszym wariancie wzorzec pasuje do dwóch warunków i skrypt przerywa pracę.
 
 ## Odtworzenie na Windows
 
@@ -9,16 +11,17 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach 355c8e34d9f0ce69e332842ee631f0fe9e681190
+git switch --detach 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
 node one/odbior-restart.mjs
 git status --porcelain
 node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
 git status --porcelain
-node --test --test-concurrency=2 "one/*.test.mjs"
+node --test --test-concurrency=1 "one/*.test.mjs"
 node --test one/world/test.mjs
 node --test one/next/test.mjs
+git switch --detach 62976a2916479016ca74c022be3737f3ff12c751
 node one/mutacje.mjs
 node one/mutacje-akcji.mjs
 node one/mutacje-ix.mjs
@@ -37,7 +40,7 @@ Na osobnej czystej gałęzi integracyjnej wykonaj [instrukcję Windows](ODBIOR.m
 
 ## Próby różnicowe Alpha IX
 
-1. Wejdź jako demo, wybierz właściciela, pierwszego klienta i Mobilność. Zarezerwuj miejsce. Otwórz drugą kartę z kontem recepcja. Sprawdź, czy obie karty pokazują tego samego klienta. Potwierdź wejście w pierwszej i ponów w drugiej bez odświeżenia. Drugie żądanie powinno dostać konflikt. Odśwież. Oczekiwane saldo wynosi 3.
+1. Wejdź jako demo, wybierz właściciela, pierwszego klienta i Mobilność. Zarezerwuj miejsce. Otwórz drugą kartę z kontem recepcja. W pierwszej odwołaj rezerwację, potwierdź zwolnienie miejsca i ponownie je zarezerwuj. Druga karta ze starą rezerwacją ma dostać konflikt przy próbie potwierdzenia. Odśwież obie karty. Sprawdź, czy obie karty pokazują tego samego klienta. Potwierdź wejście w pierwszej i ponów w drugiej bez odświeżenia. Drugie żądanie powinno dostać konflikt. Odśwież. Oczekiwane saldo wynosi 3.
 2. Rozpocznij wizytę, przerwij lokalny serwer i uruchom go w tej samej kopii. Zaloguj się ponownie. Zakończ wizytę, wróć do roli zawodnika i otwórz Moje wizyty. Porównaj z kontem b2. Oczekiwane są odpowiednio jeden raport oraz pusta lista z czterema wejściami. Nie używaj baz innych wersji.
 3. Zaloguj się na konto zawodnika. Zapisz porcję 150 g przy 200 kcal na 100 g, wybierz dziś w archiwum. Bez innych wpisów oczekuj 300 kcal. Zmień dzień, sprawdź czyszczenie wyników oraz drugie konto. Sprawdź datę przyszłą.
 4. Przejdź do World. Przerwij, zmniejsz jakość, wróć do gry i zakończ. Sprawdź pojedynczy wpis w historii gry i brak nowego wkładu w akcję. Próba automatyczna rozszerza to o utratę WebGL.

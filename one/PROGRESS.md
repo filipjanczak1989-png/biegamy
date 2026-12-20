@@ -109,3 +109,5 @@ Po 85d251fd. Dwa testy przed poprawką ujawniły brak trwałości Studio. Po zmi
 355c8e34. Pełna regresja 5043 zaliczone, 0 błędów, 1 pominięta. 56 wykrytych mutacji. Osobna kopia odbioru przygotowana po weryfikacji 23 składników. Kod APK pozostaje 8c59f7f0.
 
 Po odbiorze 355c8e34. Dodano zwalnianie rezerwacji i kontrolę cyklu przy ponowieniu. Bez przywracania wejść po obecności. Rozszerzono pomiar pauzy World oraz ograniczono przepisywanie HUD.
+
+2cb6d01e. Pełna regresja 5044 zaliczone, jedna pominięta, zero błędów. 62976a29 naprawia wyłącznie wybór miejsca mutacji. Wykryto 58/58. Osobna kopia startowa 2cb6d01e. Wznowienie od bieżącego HEAD gałęzi integracyjnej, szczegóły w NEXT_TASKS.md.

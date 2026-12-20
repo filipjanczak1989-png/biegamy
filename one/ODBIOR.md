@@ -13,3 +13,5 @@ Nie umieszczaj zawartości .odbior ani plików zgłoszeń w repozytorium. Nowy k
 ## Próba 355c8e34
 
 W osobnej kopii wybierz w terminalu demo. Po zalogowaniu przełącz kontekst na właściciela, pierwszemu klientowi zarezerwuj Mobilność, potwierdź wejście, rozpocznij i zakończ wizytę. Po przełączeniu na zawodnika wybierz Moje wizyty. Po ponownym uruchomieniu tej samej kopii spodziewaj się salda 3 i raportu wizyty. W tej wersji nie ma jeszcze funkcji cofania wejścia. Do ponownego odbioru od zera użyj nowej kopii z osobną bazą. Nie otwieraj jej bazy starszą wersją. Wersja Android 0.4 działa lokalnie i nie odczytuje tego raportu.
+
+W 2cb6d01e przed potwierdzeniem wejścia można rozwinąć Odwołaj rezerwację. Sprawdź klienta, godzinę i rodzaj zajęć, następnie wybierz Zwolnij miejsce. Saldo pozostaje bez zmian. Wykorzystanego wejścia nie cofa się w ten sposób.

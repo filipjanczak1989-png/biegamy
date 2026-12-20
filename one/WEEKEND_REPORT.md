@@ -1,6 +1,6 @@
 # BiegaMy One • Alpha IX
 
-Porównanie 6153e820ff54d1a45ae49b8b01bdc8dd3bca42d8 z 355c8e34d9f0ce69e332842ee631f0fe9e681190. Zakres lokalny. [Odtworzenie](FABLE_HANDOFF.md), [wyniki](TEST_RESULTS.md), [każda pozycja przed i po](POROWNANIE_IX.md), [15 osobnych innowacji](INNOWACJE.md).
+Porównanie 6153e820ff54d1a45ae49b8b01bdc8dd3bca42d8 z 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf. Zakres lokalny. [Odtworzenie](FABLE_HANDOFF.md), [wyniki](TEST_RESULTS.md), [każda pozycja przed i po](POROWNANIE_IX.md), [15 osobnych innowacji](INNOWACJE.md).
 
 ## Co można sprawdzić
 
@@ -10,6 +10,8 @@ Porównanie 6153e820ff54d1a45ae49b8b01bdc8dd3bca42d8 z 355c8e34d9f0ce69e332842ee
 | Pakiet 0.3 bez tego archiwum | 8c59f7f0. W 0.4 działa lokalny odczyt wcześniejszych dni i wspólny widok tygodnia. | [Plan](widoki/ix-plan.jpg) w Chrome. Próba WebView na telefonie pozostaje otwarta. |
 | Nadmiar czasu na ostatniej klatce gry, niejasna przerwa | 85d251fd. Czas kończy się na linii mety. Gra pokazuje przyczynę pauzy i umożliwia obniżenie jakości. Po odzyskaniu WebGL czeka na decyzję gracza. | [Pauza](widoki/ix-pauza.jpg), world/test.mjs. Wymuszenie przerwy po 1 m nie ustala przyczyny wcześniejszego przestoju. |
 | Po restarcie znikały rezerwacje i przywracało się saldo | 355c8e34. Studio odtwarza z SQLite historię wizyt. Zawodnik widzi swoje rezerwacje, wejścia i czas wizyty. | [Raport](widoki/ix-wizyta.jpg), wizyty.test.mjs, odbior-restart.mjs. Tylko dwa terminy próbne. Zapis dotyczy wersji serwerowej One. |
+
+2cb6d01e. [Rezygnacja przed wejściem](widoki/ix-rezygnacja.jpg) zwalnia miejsce. Wcześniejsza karta nie może potwierdzić ani odwołać kolejnego zapisu na ten sam termin. Po wejściu nie można tą drogą przywrócić wykorzystanego wejścia. World ogranicza zapis liczników do zmienionych wartości. Próba Chrome przerwana na 17 m pozostaje w historii wyników.
 
 ## Zależności i decyzje odbiorowe
 
@@ -21,7 +23,7 @@ Porównanie 6153e820ff54d1a45ae49b8b01bdc8dd3bca42d8 z 355c8e34d9f0ce69e332842ee
 | Trwałość i czas | 9 | 5 | 2 | Ponowienie korekty po restarcie bez nowego przyznania odznaki |
 | Kalendarz | 10 | 3 | 8 | Przesunięcie treningu za granicę tygodnia i konflikt dwóch trenerów |
 | Społeczność i archiwa | 7 | 2 | 4 | Wycofanie udostępnienia w otwartym widoku i odmowa nieuprawnionej osobie |
-| Studio | 13 | 0 | 7 | Odwołanie miejsca, dwie recepcje, kolejny termin i izolacja sald |
+| Studio | 13 | 0 | 7 | Kolejny termin cykliczny, wybór stanowiska i izolacja sald |
 | Sesja i Czesław | 14 | 1 | 0 | Stop w trakcie komunikatu, utrata modelu i dalszy trening ręczny |
 | World | 13 | 0 | 3 | Długa próba, utrata kontekstu i przerwanie zapisu historii |
 | Dystrybucja | 0 | 9 | 2 | Instalacja oraz aktualizacja podpisanego pakietu na Samsungu |

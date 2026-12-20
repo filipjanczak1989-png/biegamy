@@ -14,3 +14,5 @@ Zakres obejmuje syntetyczne konta, lokalny HTTP, Chrome i statyczny odczyt debug
 Przed szerszym dostępem potrzebne są niezależne sprawdzenie izolacji, zakresów zgód i utrwalania danych, potwierdzenie praw do zasobów oraz decyzja właściciela. Wersje testowe uruchamiać lokalnie. Pomiędzy kopiami stosować oddzielne profile przeglądarki. Nie udostępniać plików SQLite, APK ani kluczy w repozytorium.
 
 Studio. Odczyt mojeWizyty ustala klienta z konta bieżącej sesji i sprawdza pakiet oraz lokalizację. Nie przyjmuje identyfikatora klienta. Plan trenerski i zgoda na jego dostęp nie nadają uprawnień do wizyt. Zwracamy jedynie własne rezerwacje i saldo. Powtórzenie wejścia dostaje konflikt. Nie jest to dowód izolacji w produkcji ani obsługi równoczesnych zapisów na wielu serwerach.
+
+W 2cb6d01e opóźniona wiadomość recepcji po rezygnacji i ponownym zapisie nie może zmienić nowszej wizyty. Cykl jest kontrolą aktualności. Nie nadaje dostępu do obcego klienta. Serwer osobno sprawdza rolę, pakiet, organizację, lokalizację i stan wejścia. Po potwierdzeniu obecności zwolnij zwraca konflikt.
