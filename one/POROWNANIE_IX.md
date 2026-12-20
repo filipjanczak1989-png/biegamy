@@ -39,8 +39,8 @@ ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru
 ---|---|---|---|---|---
 APP-002 | P0 | Samopoczucie, notatki i odczucia | Nie rozpoczęto | W trakcie | pozostałe aktywności, dziennik i telefon
 APP-003 | P0 | Historia, trening ręczny, import | Demonstrator | Demonstrator | dostawcy i pełny dziennik
-APP-008 | P0 | Dziennik jedzenia, produkty i porcje | W trakcie | W trakcie | katalog produktów i kompletna zgodność
-APP-009 | P0 | Posiłki, przepisy, podsumowania i cele | Demonstrator | Demonstrator | przepisy i cele żywieniowe
+APP-008 | P0 | Dziennik jedzenia, produkty i porcje | W trakcie | W trakcie | edycja produktów i kompletna zgodność
+APP-009 | P0 | Posiłki, przepisy, podsumowania i cele | Demonstrator | W trakcie | wersjonowanie składników, cele makro i pełna zgodność
 APP-010 | P0 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator | Demonstrator | zgoda żywieniowa i dane rzeczywiste
 HER-001 | P0 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator | Demonstrator | brak pełnej walidacji reguł i grafik
 HER-002 | P0 | Brak ponownego nadania | Przetestowano integracyjnie | Przetestowano integracyjnie | pełna historia wymaga źródła

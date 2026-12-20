@@ -33,3 +33,5 @@ Alpha XI • żaden z 15 statusów nie zmienił się. Plan klubowy i odczyt wers
 Alpha XI po przejściu trasy • INN 09 pozostaje osobne. Zapis dwóch wyników w grze nie zapewnia jeszcze odtwarzania trajektorii. INN 10 ma na mecie reakcję na ukończenie. To nadal za mało na odbiór komentatora. Statusy 15 pozycji bez zmian.
 
 Alpha XII • kopie dotyczą datowanych planów. INN-11 nadal wymaga prowadzenia grupy w czasie rzeczywistym. Bez zmian statusu 15 innowacji.
+
+Alpha XII • prywatny katalog i cel energetyczny nie są udostępniane na ścianie mistrzów ani innym stanowiskom. Wszystkie 15 innowacji pozostaje osobno.

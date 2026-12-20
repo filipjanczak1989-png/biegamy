@@ -60,3 +60,37 @@ test('Tydzień tylko własnych wpisów po restarcie, zero kcal różne od braku 
     assert.throws(()=>bilans(sesja(),{data:'2026-01-06'}))
   }finally{k.zamknij()}
 })
+
+test('Własne produkty, przepis wagowy, cele od daty i prywatność po otwarciu bazy',async()=>{
+  const {celEnergii}=await import('./posilki.mjs')
+  const plik=join(mkdtempSync(join(tmpdir(),'kuchnia-')),'klub.db')
+  let k=klub(plik)
+  try{
+    const data='2026-01-05'
+    const p=platforma(dane,()=>Date.parse(data+'T09:00Z'))
+    const s=p.otworz('b2','bm','zawodnik')
+    const zapisz=(q={},id=s)=>k.wykonaj(p,id,'kuchnia',q)
+    const a={title:'Płatki',wersja:0,data,kcal:300,bialko:10,tluszcz:5,wegle:55}
+    zapisz(a)
+    assert.equal(zapisz(a).wersja,1)
+    assert.throws(()=>zapisz({...a,title:'Inna nazwa'}),{kod:409})
+    assert.throws(()=>zapisz({...a,wersja:1,title:'Źle',bialko:80}),{kod:400})
+    zapisz({...a,title:'Jogurt',wersja:1,kcal:100,bialko:5,tluszcz:4,wegle:10})
+    const przepis={title:'Owsianka',instrukcja:'Wymieszaj.',wersja:2,data,ingredients:[{id:1,gramy:50},{id:2,gramy:150}]}
+    assert.throws(()=>zapisz({...przepis,ingredients:[{id:3,gramy:1}]}),{kod:400})
+    const x=zapisz(przepis).przepisy[0]
+    assert.deepEqual([x.kcal,x.gramy,x.bialko,x.tluszcz,x.wegle],[150,200,6.25,4.25,21.25])
+    const cel={wersja:3,celKcal:2000,data}
+    zapisz(cel)
+    k.zamknij()
+    k=klub(plik)
+    const stan=zapisz()
+    assert.deepEqual(stan.przepisy[0],x)
+    assert.equal(celEnergii(stan,'2026-01-04'),null)
+    assert.equal(celEnergii(stan,data),2000)
+    assert.equal(celEnergii(zapisz({...cel,wersja:4,celKcal:null}),data),null)
+    assert.equal(zapisz({},p.otworz('demo','bm','zawodnik')).wersja,0)
+    assert.throws(()=>zapisz({cel:'b2'},p.otworz('demo','bm','trener')),{kod:403})
+    assert.throws(()=>zapisz({...cel,wersja:5,celKcal:-1}),{kod:400})
+  }finally{k.zamknij()}
+})

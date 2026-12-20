@@ -3,7 +3,7 @@ import {zmiana,sprawdzWpis} from './odczucia.mjs'
 import {dane} from './dane.mjs'
 import {dzienTreningu} from './postep.mjs'
 import {tydzienProfilu,wpisyTygodnia} from './tygodnie.mjs'
-import {dniPosilkow,bilansPosilkow,dataPosilkow,przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
+import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
 import '../js/jedzenie-paliwo.mjs'
 
 const profil=dane.organizacje[0].osoby[0]
@@ -18,11 +18,11 @@ function otworz(){
 
 export async function lokalnie(typ,q){
   if(typ==='wlasne')return structuredClone(profil)
-  if(!['seria','krok','archiwum','ocenaSerii','posilek','porcja','dzien','tydzienPosilkow','posilkiDnia'].includes(typ))throw Error('403')
+  if(!['seria','krok','archiwum','ocenaSerii','posilek','porcja','kuchnia','dzien','tydzienPosilkow','posilkiDnia'].includes(typ))throw Error('403')
   const db=await otworz()
   try{
     return await new Promise((ok,blad)=>{
-      const pisz=['krok','ocenaSerii','posilek','porcja'].includes(typ)
+      const pisz=['krok','ocenaSerii','posilek','porcja','kuchnia'].includes(typ)
       const tx=db.transaction('proby',pisz?'readwrite':'readonly')
       const tabela=tx.objectStore('proby')
       let wynik,problem
@@ -78,6 +78,19 @@ export async function lokalnie(typ,q){
       }
       const teraz=Date.now()
       const {tydzien,data,dzien}=dzienTreningu(teraz)
+      if(typ==='kuchnia'){
+        const r=tabela.get('kuchnia')
+        r.onsuccess=()=>{
+          try{
+            wynik=kuchnia(r.result,q,dzienTreningu(Date.now()).data)
+            if(Object.keys(q).length&&wynik!==r.result)tabela.put(wynik,'kuchnia')
+          }catch(e){
+            problem=e
+            tx.abort()
+          }
+        }
+        return
+      }
       if(typ==='tydzienPosilkow'){
         const daty=dniPosilkow(q,data)
         const dni=[]

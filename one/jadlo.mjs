@@ -1,3 +1,5 @@
+import '../js/przepisy-szukaj.mjs'
+import {celEnergii,skladPorcji} from './posilki.mjs'
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   const zaplanowane=d.tydzien?.biegowy?.[d.tydzien.indeks]
@@ -44,6 +46,131 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     await dalej()
     return 'Porcja zapisana.'
   })
+  const kuchnia=el(root,'section','','zapis')
+  const zawartosc=el(kuchnia,'div','','kuchnia')
+  przycisk(kuchnia,'Produkty, przepisy i cel',async()=>{
+    await pokaz(await api('kuchnia',{}))
+    kuchnia.scrollIntoView({block:'start'})
+  })
+  kuchnia.append(zawartosc)
+  async function pokaz(k){
+    zawartosc.replaceChildren()
+    const dodaj=async q=>{
+      const stan=await api('kuchnia',{...q,data:d.data,wersja:k.wersja})
+      await pokaz(stan)
+      raport.replaceChildren()
+    }
+    const pole=(r,nazwa,typ='text',max=60)=>{
+      const x=el(el(r,'label',nazwa),'input')
+      x.type=typ
+      x.required=true
+      if(typ==='number'){
+        x.min=0
+        x.max=max
+        x.step='any'
+      }else x.maxLength=max
+      return x
+    }
+    el(zawartosc,'h3','Twój cel od dzisiaj')
+    const cel=celEnergii(k,d.data)
+    el(zawartosc,'p',cel?'Cel dzienny · '+cel+' kcal. Zapisano '+d.kcal+' kcal.':'Nie masz ustalonego celu.')
+    const w=el(zawartosc,'div','','wiersz')
+    const energia=pole(w,'Twój cel (kcal)','number',10000)
+    energia.min=energia.step=1
+    przycisk(w,'Zapisz cel',async()=>{
+      if(!energia.reportValidity())return 'Sprawdź cel.'
+      await dodaj({celKcal:energia.valueAsNumber})
+      return 'Zapisano cel.'
+    })
+    if(cel)przycisk(w,'Wyłącz cel',()=>dodaj({celKcal:null}))
+    const produkt=el(zawartosc,'details')
+    el(produkt,'summary','Dodaj produkt z etykiety')
+    el(produkt,'p','Wartości na 100 g')
+    const r=el(produkt,'div','','wiersz')
+    const nazwa=pole(r,'Nazwa produktu')
+    const skladniki=['Energia (kcal)','Białko (g)','Tłuszcz (g)','Węglowodany (g)'].map((n,i)=>pole(r,n,'number',i?100:1000))
+    przycisk(r,'Zapisz produkt',async()=>{
+      if(!nazwa.value.trim()||skladniki.some(x=>!x.reportValidity()))return 'Podaj nazwę i skład.'
+      const [kcal,bialko,tluszcz,wegle]=skladniki.map(x=>x.valueAsNumber)
+      if(bialko+tluszcz+wegle>100.00001)return 'Składniki przekraczają 100 g.'
+      if(k.produkty.some(x=>x.title.toLowerCase()===nazwa.value.trim().toLowerCase()))return 'Masz już taki produkt.'
+      await dodaj({title:nazwa.value.trim(),kcal,bialko,tluszcz,wegle})
+      return 'Zapisano produkt.'
+    })
+    if(!k.produkty.length){
+      el(zawartosc,'p','Zacznij od produktu, aby ułożyć własny przepis.')
+      return
+    }
+    const przepis=el(zawartosc,'details')
+    el(przepis,'summary','Ułóż przepis')
+    const tytul=pole(przepis,'Nazwa przepisu')
+    const instrukcja=pole(przepis,'Przygotowanie (opcjonalnie)','text',500)
+    instrukcja.required=false
+    const listaPol=el(przepis,'div')
+    const czesci=new Map()
+    function skladnik(){
+      if(czesci.size>=20)return 'Maksymalnie 20 składników.'
+      const r=el(listaPol,'div','','wiersz')
+      const wybor=lista(r,'Produkt',k.produkty.map(x=>[x.id,x.title]))
+      const masa=pole(r,'Masa (g)','number',5000)
+      masa.min=masa.step=1
+      czesci.set(r,{wybor,masa})
+      przycisk(r,'Pomiń',()=>{
+        czesci.delete(r)
+        r.remove()
+      })
+    }
+    skladnik()
+    przycisk(przepis,'Kolejny składnik',skladnik)
+    przycisk(przepis,'Zapisz przepis',async()=>{
+      const title=tytul.value.trim()
+      if(!title||!czesci.size)return 'Podaj nazwę i składniki.'
+      if(k.przepisy.some(x=>x.title.toLowerCase()===title.toLowerCase()))return 'Masz już taki przepis.'
+      const ingredients=[]
+      for(const {wybor,masa} of czesci.values()){
+        if(!masa.reportValidity())return 'Sprawdź masę składników.'
+        ingredients.push({id:Number(wybor.value),gramy:masa.valueAsNumber})
+      }
+      if(ingredients.reduce((s,x)=>s+x.gramy,0)>5000)return 'Łączna masa przekracza 5 kg.'
+      await dodaj({title,ingredients,instrukcja:instrukcja.value.trim()})
+      return 'Zapisano przepis.'
+    })
+    el(zawartosc,'h3','Moje produkty i przepisy')
+    const filtr=pole(zawartosc,'Szukaj po nazwie lub składnikach','search')
+    filtr.required=false
+    const wyniki=el(zawartosc,'div','','katalog')
+    function szukaj(){
+      wyniki.replaceChildren()
+      const wszystkie=[...k.przepisy,...k.produkty]
+      const pasuja=filtr.value.trim()?globalThis.BM_SZUKAJ.szukajPrzepisow(wszystkie,filtr.value).map(w=>w.p):wszystkie
+      if(!pasuja.length)el(wyniki,'p','Brak pasujących pozycji.')
+      if(pasuja.length>20)el(wyniki,'p','Pierwsze 20 wyników. Doprecyzuj wyszukiwanie.')
+      for(const x of pasuja.slice(0,20)){
+        const d=el(wyniki,'details')
+        el(d,'summary',x.title+' · '+Number(x.kcal.toFixed(2))+' kcal / 100 g')
+        if(x.ingredients){
+          for(const y of x.ingredients)el(d,'p',y.item+' · '+y.gramy+' g')
+          el(d,'p',x.instrukcja)
+          el(d,'small','Masa składników przed przygotowaniem · '+x.gramy+' g')
+        }
+        const {kcal,bialko,tluszcz,wegle}=x
+        el(d,'p','Na 100 g · '+sklad([bialko,tluszcz,wegle]))
+        if(x.gramy){
+          const porcja=skladPorcji(x.gramy,kcal,[bialko,tluszcz,wegle])
+          const razem=porcja.dziesiate.map(n=>n/10)
+          el(d,'p','Cały przepis · '+porcja.energia+' kcal · '+sklad(razem))
+        }
+        przycisk(d,'Wstaw do porcji',()=>{
+          for(const [n,v] of Object.entries({kcal,bialko,tluszcz,wegle,gramy:x.gramy??100}))pola[n].value=v
+          formularz.open=true
+          formularz.scrollIntoView({block:'center'})
+          return 'Wybierz porę, sprawdź masę i zapisz porcję.'
+        })
+      }
+    }
+    filtr.oninput=szukaj
+    szukaj()
+  }
   podsumowanie(d,root,el)
   const archiwum=el(root,'section','','zapis')
   el(archiwum,'h2','Archiwum posiłków')
@@ -78,9 +205,12 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     el(raport,'h3','Dni z wpisami · '+ile+' z 7')
     el(raport,'strong',b.wpisy?'Zapisana energia · '+b.kcal+' kcal':'Brak wpisów w tym okresie.')
     if(b.makro)el(raport,'p','Skład z etykiet ('+b.porcje+' z '+b.wpisy+') · '+sklad(b.makro))
+    const k=await api('kuchnia',{})
     for(const w of b.dni){
       const r=el(raport,'div','','linia')
       el(r,'span',w.data)
+      const cel=celEnergii(k,w.data)
+      if(cel)el(r,'span','Cel · '+cel+' kcal')
       el(r,'strong',w.kcal===null?'Brak wpisów':w.kcal+' kcal')
     }
     raport.scrollIntoView({block:'start'})

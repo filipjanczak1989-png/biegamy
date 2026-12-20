@@ -2,8 +2,8 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 44
-- Demonstrator · 79
+- W trakcie · 45
+- Demonstrator · 78
 - Nie rozpoczęto · 27
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
@@ -28,8 +28,8 @@ APP-004 | Generator, plan dnia i plan trenera | W trakcie • datowane biegi | P
 APP-005 | Realizacja i analiza treningów | W trakcie • aktualny plan i wykonanie mobilności dla obu ról | Próba częściowa · [historia-serii.test.mjs](historia-serii.test.mjs), [proba.mjs](proba.mjs), [plan-importu.test.mjs](plan-importu.test.mjs), [widoki/x-historia.jpg](widoki/x-historia.jpg), [widoki/x-import.jpg](widoki/x-import.jpg) | ponowne zlecenie, granica tygodnia, restart, 31 zapisów i odmowa | datowany kalendarz biegów i zapis potwierdzonych powiązań
 APP-006 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-007 | Profil publiczny, zgody i prywatność | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-008 | Dziennik jedzenia, produkty i porcje | W trakcie • porcja i makro w klubie i lokalnie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [mobilny.test.mjs](mobilny.test.mjs), [widoki/ix-archiwum.jpg](widoki/ix-archiwum.jpg) | archiwum SQLite i IndexedDB, Chrome z zasobów APK | katalog produktów i kompletna zgodność
-APP-009 | Posiłki, przepisy, podsumowania i cele | Demonstrator • energia i częściowe makro do 7 dni | Próba częściowa · [zywienie.test.mjs](zywienie.test.mjs), [proba.mjs](proba.mjs), [widoki/porcja.jpg](widoki/porcja.jpg), [widoki/xi-jedzenie.jpg](widoki/xi-jedzenie.jpg) | 150 g, zmiana roku, restart i izolacja | przepisy i cele żywieniowe
+APP-008 | Dziennik jedzenia, produkty i porcje | W trakcie • porcja i makro w klubie i lokalnie | Próba częściowa · [zywienie.test.mjs](zywienie.test.mjs), [klub.test.mjs](klub.test.mjs), [mobilny.test.mjs](mobilny.test.mjs), [widoki/ix-archiwum.jpg](widoki/ix-archiwum.jpg) | prywatny katalog i archiwum SQLite i IndexedDB | edycja produktów i kompletna zgodność
+APP-009 | Posiłki, przepisy, podsumowania i cele | W trakcie • przepisy wagowe, cele kcal i siedem dni | Próba częściowa · [zywienie.test.mjs](zywienie.test.mjs), [proba.mjs](proba.mjs), [widoki/porcja.jpg](widoki/porcja.jpg), [widoki/xi-jedzenie.jpg](widoki/xi-jedzenie.jpg), [widoki/xii-przepis.jpg](widoki/xii-przepis.jpg) | 150 g, zmiana roku, restart, cel od daty i izolacja | wersjonowanie składników, cele makro i pełna zgodność
 APP-010 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator • Oryginalny mechanizm paliwa | Kod · [klub.mjs](klub.mjs) | część lokalna | zgoda żywieniowa i dane rzeczywiste
 APP-011 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator • publikacja mobilności, brawa, gotowa wiadomość, wycofanie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/wsparcie.jpg](widoki/wsparcie.jpg) | Chrome oraz drugie konto HTTP | bez zdjęć i swobodnych komentarzy
 APP-012 | Znajomi, zaproszenia i obserwowanie | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One

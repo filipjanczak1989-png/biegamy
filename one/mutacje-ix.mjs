@@ -51,7 +51,7 @@ const grupy=[
     ['if(nowy&&poprzedni?.dlaTrenera)','if(false)']
   ]],
   ['mobilny.test.mjs','posilki.mjs',[
-    ['Math.round(kcal*gramy/100)===wynik.kcal','true'],
+    ['porcja.energia===wynik.kcal','true'],
     ['gramy>0&&gramy<=5000','true'],
     ['<=100.00001,503','<=200,503'],
     ['makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001,503','true,503'],

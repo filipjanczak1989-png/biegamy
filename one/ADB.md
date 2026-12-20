@@ -45,3 +45,5 @@ adb logcat -d -t 500 | Select-String 'run\.biegamy\.one\.lab' | ForEach-Object {
 UPDATE_INCOMPATIBLE wymaga sprawdzenia podpisu poprzedniej instalacji. VERSION_DOWNGRADE oznacza próbę cofnięcia. INSUFFICIENT_STORAGE wskazuje na pamięć. Dla błędu parsowania ponów kontrolę kopii. W przypadku blokady zapisz sam kod i etap, nie próbuj jej obchodzić. Potwierdzenie zgodności lokalnych podpisów nie rozstrzyga, co zainstalowano wcześniej na telefonie.
 
 Źródła do weryfikacji procedury [ADB](https://developer.android.com/tools/adb), [stany instalacji](https://developer.android.com/reference/android/content/pm/PackageInstaller), [dostawca WebView](https://developer.android.com/reference/android/webkit/WebView#getCurrentWebViewPackage()).
+
+Do próby Alpha XII użyj 0.7-local, versionCode 7, 2 837 825 B, SHA-256 d54766ea67f6b0aee7713eb376314c637c54ab5961b1458b67756cd58c8e71fe. Poprzednie numery i rozmiary dotyczą wcześniejszych prób.

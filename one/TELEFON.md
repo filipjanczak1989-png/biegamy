@@ -69,3 +69,5 @@ Uwaga o wersjach. W źródłach po d4f01327 zmieniono komunikat podsumowania lok
 Po ukończeniu 16 kroków otwórz Historię i wybierz „Jak poszło?”. Zapisz ocenę i próbną notatkę. Zamknij aplikację, wróć bez internetu, zmień ocenę i sprawdź ją po kolejnym uruchomieniu. W trybie lokalnym trener jej nie otrzyma.
 
 Alpha XI • 0.6-local. SHA-256 pliku odbiorowego 769c9288d4a47445d21d8f76a36aec10360351b2e1c5d678c24ddb78df7f472b. W Jedzeniu dodaj jeden posiłek próbny i jedną porcję z etykiety. Kliknij Podsumuj tydzień. Suma obejmuje oba wpisy. Makroskładniki dotyczą tylko etykiety. Puste dni mają napis Brak wpisów. Powtórz odczyt bez internetu po zamknięciu i otwarciu aplikacji. Jeśli aktualizujesz wariant 0.5, sprawdź zachowanie posiłków i historii bez czyszczenia danych.
+
+Alpha XII • sprawdź wersję 0.7-local. Zachowaj starsze archiwum. W Jedzeniu dodaj produkt, ułóż przepis, ustaw własny cel i wstaw porcję. Sprawdź energię tygodnia, zamknij aplikację i otwórz bez sieci. Porównaj przepis, cel oraz zapis. Brak automatycznej synchronizacji.

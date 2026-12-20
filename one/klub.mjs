@@ -1,5 +1,5 @@
 import {terminy} from './terminy.mjs'
-import {dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
+import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
@@ -114,6 +114,7 @@ export function klub(plik=':memory:'){
       const nowe=medal.zapisz(zakres,'import',q.wersja,'2026-01-01',kandydaci)
       return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
     }
+    db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const kalendarz=terminy(db)
     function wykonaj(p,s,typ,q){
       const k=p.kontekst(s)
@@ -171,6 +172,22 @@ export function klub(plik=':memory:'){
         return dodaj(q.klucz,q.wybor,stan.data)
       }
       wymagaj(!trener,403)
+      if(typ==='kuchnia'){
+        db.exec('BEGIN IMMEDIATE')
+        try{
+          const w=db.prepare('SELECT dane FROM prywatna_kuchnia WHERE org=? AND konto=?').get(org,konto)
+          const stanKuchni=w?JSON.parse(w.dane):undefined
+          const wynik=kuchnia(stanKuchni,q,stan.data)
+          if(Object.keys(q).length&&wynik!==stanKuchni){
+            db.prepare('INSERT INTO prywatna_kuchnia VALUES(?,?,?) ON CONFLICT(org,konto) DO UPDATE SET dane=excluded.dane').run(org,konto,JSON.stringify(wynik))
+          }
+          db.exec('COMMIT')
+          return wynik
+        }catch(e){
+          db.exec('ROLLBACK')
+          throw e
+        }
+      }
       if(typ==='publikacja'||typ==='wycofaj'){
         pola(['dzien','tydzien','wersja'])
         wymagaj(q.tydzien===stan.tydzien&&q.wersja===stan.wersja,409)

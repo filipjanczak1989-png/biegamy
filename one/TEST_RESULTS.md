@@ -255,3 +255,5 @@ Regresja kodu eeb2b3f7578cc38e397c871ab470af018f25a154 • świeży klon gałęz
 Alpha XII • node --test one/terminy.test.mjs 18/18 w tym restart, odmowa i konflikt przy drugim odbiorcy. Pierwszy test Chrome po przełączeniu aktywnej karty stracił formularz zgodnie z polityką prywatności. Ponowienie node one/proba.mjs --biegi w dwóch jednocześnie widocznych oknach przeszło konflikt wersji 36 i 37, ponowny podgląd, zapis do wersji 39 i cofnięcie do 41. Zrzut widoki/xii-kopia.jpg.
 
 Alpha XII • node one/mutacje-ix.mjs wykrył 51/51 mutacji w tym brak kontroli wersji odbiorcy, cofnięcia i duplikatu.
+
+Alpha XII • 12/12 w zestawach zywienie, android i mobilny. Po ujednoliceniu obliczeń 8/8 w żywieniu i ścieżce mobilnej. Chrome --telefon przeszedł na źródłach i na rzeczywistych zasobach APK 0.6 i 0.7 z tą samą bazą IndexedDB. Nowy produkt, przepis 50 g, wpis 150 kcal, 800 kcal w tygodniu po wcześniejszych 650 kcal, cel 2100 kcal i przepis po odświeżeniu. Zrzut widoki/xii-przepis.jpg. Brak próby fizycznej.

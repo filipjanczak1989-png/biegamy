@@ -2,6 +2,15 @@ export const posilki=['Śniadanie','Obiad','Kolacja','Przekąska']
 function sprawdz(ok,kod=400){
   if(!ok)throw Object.assign(Error(String(kod)),{kod})
 }
+export function skladPorcji(gramy,kcal,makro){
+  return {energia:Math.round(kcal*gramy/100),dziesiate:makro.map(x=>Math.round(x*gramy/10))}
+}
+function sprawdzEtykiete(q){
+  sprawdz(Number.isFinite(q.kcal)&&q.kcal>=0&&q.kcal<=1000)
+  const makro=[q.bialko,q.tluszcz,q.wegle]
+  sprawdz(makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001)
+  return makro
+}
 export function sprawdzPosilek(typ,q,data){
   sprawdz(q.data===data,409)
   sprawdz(Number.isInteger(q.pora)&&posilki[q.pora]&&typeof q.klucz==='string'&&/^[a-f0-9]{32}$/.test(q.klucz))
@@ -10,10 +19,8 @@ export function sprawdzPosilek(typ,q,data){
     return {pora:posilki[q.pora],kcal:q.kcal}
   }
   sprawdz(typ==='porcja'&&Object.keys(q).length===8&&Number.isInteger(q.gramy)&&q.gramy>0&&q.gramy<=5000)
-  sprawdz(Number.isFinite(q.kcal)&&q.kcal>=0&&q.kcal<=1000)
-  const makro=[q.bialko,q.tluszcz,q.wegle]
-  sprawdz(makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001)
-  const kcal=Math.round(q.kcal*q.gramy/100)
+  const makro=sprawdzEtykiete(q)
+  const kcal=skladPorcji(q.gramy,q.kcal,makro).energia
   sprawdz(kcal<=10000)
   return {pora:posilki[q.pora],kcal,etykieta:[q.gramy,q.kcal,...makro]}
 }
@@ -27,10 +34,10 @@ export function przelicz(wiersze){
       const [gramy,kcal,...makro]=etykieta
       sprawdz(Number.isInteger(gramy)&&gramy>0&&gramy<=5000&&Number.isFinite(kcal)&&kcal>=0&&kcal<=1000,503)
       sprawdz(makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001,503)
-      sprawdz(Math.round(kcal*gramy/100)===wynik.kcal,503)
+      const porcja=skladPorcji(gramy,kcal,makro)
+      sprawdz(porcja.energia===wynik.kcal,503)
       wynik.gramy=gramy
-      wynik.makro=makro.map((x,i)=>{
-        const dziesiate=Math.round(x*gramy/10)
+      wynik.makro=porcja.dziesiate.map((dziesiate,i)=>{
         suma[i]+=dziesiate
         return dziesiate/10
       })
@@ -75,4 +82,56 @@ export function bilansPosilkow(daty,wyniki){
     return {data,wpisy:d.lista.length,kcal:d.lista.length?d.kcal:null}
   })
   return {dni,wpisy,porcje,kcal:wpisy?kcal:null,makro:porcje?suma.map(x=>x/10):null}
+}
+
+// Własny katalog zawodnika. Przepis zachowuje wartości z momentu utworzenia.
+export function kuchnia(stan,q,dzis){
+  const k=stan??{wersja:0,produkty:[],przepisy:[],cele:[]}
+  sprawdz(Number.isSafeInteger(k.wersja)&&['produkty','przepisy','cele'].every(n=>Array.isArray(k[n])),503)
+  if(q&&Object.keys(q).length===0)return k
+  sprawdz(q&&q.data===dzis,409)
+  const pola=s=>sprawdz(Object.keys(q).sort().join()===('data,wersja,'+s).split(',').sort().join())
+  const klucz=JSON.stringify(Object.entries(q).sort(([a],[b])=>a.localeCompare(b)))
+  if(q.wersja===k.wersja-1&&klucz===k.ostatni)return k
+  sprawdz(q.wersja===k.wersja,409)
+  const nowy={...k,wersja:k.wersja+1,ostatni:klucz}
+  if(q.celKcal!==undefined){
+    pola('celKcal')
+    sprawdz(q.celKcal===null||Number.isInteger(q.celKcal)&&q.celKcal>=1&&q.celKcal<=10000)
+    nowy.cele=[...k.cele,{data:dzis,kcal:q.celKcal}]
+    return nowy
+  }
+  sprawdz(typeof q.title==='string'&&q.title.trim()===q.title&&q.title.length>=1&&q.title.length<=60&&!/[\x00-\x1f]/.test(q.title))
+  const pole=q.ingredients===undefined?'produkty':'przepisy'
+  sprawdz(k[pole].length<500&&!k[pole].some(x=>x.title.toLowerCase()===q.title.toLowerCase()),409)
+  const wpis={title:q.title,id:nowy.wersja}
+  if(pole==='produkty'){
+    pola('title,kcal,bialko,tluszcz,wegle')
+    const {kcal,bialko,tluszcz,wegle}=q
+    sprawdzEtykiete(q)
+    Object.assign(wpis,{kcal,bialko,tluszcz,wegle})
+  }else{
+    pola('title,ingredients,instrukcja')
+    sprawdz(typeof q.instrukcja==='string'&&q.instrukcja.length<=500)
+    sprawdz(Array.isArray(q.ingredients)&&q.ingredients.length>=1&&q.ingredients.length<=20)
+    const suma={kcal:0,bialko:0,tluszcz:0,wegle:0}
+    let masa=0
+    wpis.ingredients=q.ingredients.map(x=>{
+      sprawdz(x&&Object.keys(x).sort().join()==='gramy,id'&&Number.isInteger(x.gramy)&&x.gramy>0)
+      const produkt=k.produkty.find(p=>p.id===x.id)
+      sprawdz(produkt)
+      masa+=x.gramy
+      sprawdz(masa<=5000)
+      for(const n of Object.keys(suma))suma[n]+=produkt[n]*x.gramy
+      return {item:produkt.title,gramy:x.gramy}
+    })
+    for(const n of Object.keys(suma))wpis[n]=suma[n]/masa
+    wpis.instrukcja=q.instrukcja
+    wpis.gramy=masa
+  }
+  nowy[pole]=[...k[pole],wpis]
+  return nowy
+}
+export function celEnergii(k,data){
+  return k.cele.filter(w=>w.data<=data).sort((a,b)=>a.data.localeCompare(b.data)).at(-1)?.kcal??null
 }
