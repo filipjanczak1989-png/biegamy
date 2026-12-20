@@ -27,7 +27,7 @@ const http=serwer().listen(0,'127.0.0.1')
 await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
 const profil=mkdtempSync(join(tmpdir(),'one-proba-'))
-const proc=spawn(chrome,['--headless=new','--enable-webgl','--disable-extensions','--disable-sync','--no-first-run',
+const proc=spawn(chrome,['--mute-audio','--headless=new','--enable-webgl','--disable-extensions','--disable-sync','--no-first-run',
   '--dns-prefetch-disable','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+profil,'about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true})
 const zamkniety=once(proc,'close')
@@ -391,6 +391,9 @@ try{
     await klik('Studio • trzy role')
     await ekran('Plan tygodnia')
     await rola(2)
+    console.log('Lokalne polskie głosy Chrome',await js("speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.startsWith('pl')).length"))
+    await js(`Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+      getVoices:()=>[],addEventListener(){},speak(){throw Error('brak')},cancel(){}}});true`)
     await klik('Podcast Studio')
     await ekran('Zatwierdź próbę napisów')
     await klik('Zatwierdź pytanie')
@@ -415,6 +418,28 @@ try{
     const obrazOBS=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
     if(process.env.BM_ZRZUT?.split(',').includes('xii-obs'))writeFileSync(new URL('./widoki/xii-obs.jpg',import.meta.url),Buffer.from(obrazOBS.data,'base64'))
     sessionId=panelId
+    await klik('Odsłuch')
+    await ekran('Głos niedostępny · napisy')
+    await klik('Zatwierdź pytanie')
+    assert.equal(await js("Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Mów')"),false)
+    await klik('Zatwierdź lokalny odsłuch')
+    await js(`speechSynthesis.getVoices=()=>[{lang:'pl-PL',localService:true,name:'Symulator'}]
+      window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}
+      speechSynthesis.speak=u=>{window.probaGlosu=u;u.onstart();u.onboundary({name:'word'})}
+      speechSynthesis.pause=()=>{}
+      speechSynthesis.resume=()=>{}
+      true`)
+    await klik('Mów')
+    await ekran('Symulator ·')
+    await klik('Pauza')
+    await ekran('Wznów')
+    await foto('xiii-glos','Wznów')
+    await klik('Wznów')
+    await ekran('Symulator ·')
+    await klik('Stop')
+    await ekran('Zatrzymano')
+    await czekaj(80)
+    assert.equal(await js("document.querySelector('iframe').contentDocument.querySelector('#napis').textContent"),'')
     await klik('Cofnij zgodę próbną')
     await ekran('Zatwierdź próbę napisów')
     assert.equal(await js("document.body.innerText.includes('Eksportuj tekst')"),false)
@@ -444,13 +469,45 @@ try{
     await ekran('Potwierdzenia ręczne · 1 z 16')
     await klik('Wznów trening wizyty')
     await foto('xii-trening','1 / 8')
+    await ekran('Włącz prowadzenie')
+    if(process.argv.includes('--glos')){
+      for(let i=0;i<30&&!await js("speechSynthesis.getVoices().some(v=>v.localService&&v.lang.startsWith('pl'))");i++)await czekaj(100)
+      const glosy=await js("speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.startsWith('pl')).length")
+      console.log('Polskie głosy lokalne po oczekiwaniu',glosy)
+      if(glosy){
+        await js(`window.czasyMowy=[]
+          const syn=speechSynthesis
+          const oryginal=syn.speak.bind(syn)
+          syn.speak=u=>{
+            const w={start:performance.now(),slowa:0}
+            window.czasyMowy.push(w)
+            u.addEventListener('start',()=>w.od=performance.now()-w.start)
+            u.addEventListener('boundary',e=>{if(e.name==='word')w.slowa++})
+            u.addEventListener('end',()=>w.do=performance.now()-w.start)
+            u.addEventListener('error',e=>w.blad=e.error)
+            oryginal(u)
+          }
+          true`)
+        const ile=await js("document.querySelectorAll('.przewodnik option[value^=\"system:\"]').length")
+        for(let n=0;n<Math.min(ile,2);n++){
+          await js("document.querySelectorAll('.przewodnik option[value^=\"system:\"]')["+n+"].selected=true")
+          await klik('Odsłuch')
+          for(let i=0;i<120&&!await js('!!(czasyMowy['+n+']?.do||czasyMowy['+n+']?.blad)');i++)await czekaj(100)
+        }
+        console.log('Zdarzenia lokalnej syntezy przy wyciszonym wyjściu',await js('czasyMowy'))
+        await klik('Stop')
+      }
+    }
     for(let i=0;i<20&&!await js("document.activeElement?.textContent==='Potwierdź ruch'");i++)await czekaj(50)
     assert.equal(await js("document.activeElement?.textContent"),'Potwierdź ruch')
     for(const szer of [1080,2160]){
       await rozmiar(szer,szer*16/9)
       await ekran('NASTĘPNIE MOST BIODROWY')
       assert.equal(await js("document.querySelector('.prowadzenie .wiersz').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth"),true)
-      if(szer===1080)await foto('xii-pion','1 / 8')
+      if(szer===1080){
+        await foto('xii-pion','1 / 8')
+        await foto('xiii-pion','1 / 8')
+      }
     }
     await rozmiar(390,844)
     for(let i=2;i<=16;i++)await klik('Potwierdź ruch')

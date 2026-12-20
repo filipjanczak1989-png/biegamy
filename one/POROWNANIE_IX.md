@@ -150,7 +150,7 @@ NEXT-001 | P1 | Core, stan, kolejka i priorytety | Demonstrator | Demonstrator |
 NEXT-002 | P1 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji modelu | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-003 | P1 | Brain, polskie intencje, wiedza i kontekst | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-005 | P1 | Alive, oryginalny SVG, 18 stanów, 150 kwestii | Demonstrator | Demonstrator | bez kwalifikacji w One
-NEXT-006 | P1 | Voice, polski głos lokalny, Piper, napisy i przerwanie | Demonstrator | Demonstrator | bez kwalifikacji w One
+NEXT-006 | P1 | Voice, polski głos lokalny, Piper, napisy i przerwanie | Demonstrator | W trakcie | bez odsłuchu wag, testu fizycznego i OBS
 NEXT-007 | P1 | Vision, kolejka, WebGL, WASM, CPU i WebGPU | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-008 | P1 | MediaPipe, MoveNet, ONNX i próby 1, 10, 60 min | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-009 | P1 | 15 do 30 FPS i p95 poniżej 150 ms | Demonstrator | Demonstrator | bez kwalifikacji w One

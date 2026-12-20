@@ -1,0 +1,244 @@
+// Wspólna kolejka. Każde zatrzymanie unieważnia spóźnione zdarzenia.
+export function kolejka(zacznij,zmiana,teraz=()=>performance.now()){
+  const lista=[]
+  let numer=0,aktywny,od,czas=0,pauza=false,gra=false
+  const ms=()=>czas+(gra&&!pauza?teraz()-od:0)
+  function stop(){
+    numer++
+    lista.length=0
+    const poprzedni=aktywny
+    aktywny=null
+    czas=0
+    gra=pauza=false
+    poprzedni?.stop()
+    zmiana('stop')
+  }
+  function dalej(){
+    if(aktywny||!lista.length)return
+    const w=lista.shift()
+    const id=++numer
+    czas=0
+    zmiana('czeka',w)
+    aktywny=zacznij(w,(stan,dane)=>{
+      if(id!==numer)return
+      if(stan==='start'){
+        if(gra)return
+        od=teraz()
+        gra=true
+      }
+      if(stan==='usta'&&(!gra||pauza))return
+      if(stan==='koniec'||stan==='blad'){
+        czas=ms()
+        numer++
+        aktywny=null
+        gra=pauza=false
+        zmiana(stan,w,dane)
+        dalej()
+        return
+      }
+      zmiana(stan,w,dane)
+    })
+  }
+  return {ms,stop,dodaj(w){
+    if(lista.length>=20)return false
+    lista.push(w)
+    dalej()
+    return true
+  },pauza(){
+    if(!gra||!aktywny)return
+    if(!pauza)czas=ms()
+    else od=teraz()
+    pauza=!pauza
+    aktywny.pauza(pauza)
+    zmiana(pauza?'pauza':'wznow')
+  }}
+}
+export function polskie(synteza){
+  return synteza?.getVoices().filter(v=>v.localService===true&&/^pl(-PL)?$/i.test(v.lang))??[]
+}
+export function otwarcie(probki){
+  let suma=0
+  for(const x of probki)suma+=x*x
+  return Math.min(4,Math.round(20*Math.sqrt(suma/probki.length)))||0
+}
+
+export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
+  const syn=globalThis.speechSynthesis
+  const pamiec=new Map()
+  const wybierz=lista(rodzic,'Głos',[['auto','Automatyczny · lokalny']])
+  const tempo=lista(rodzic,'Tempo',[['0.85','Spokojne'],['1','Normalne'],['1.15','Żwawe']],'1')
+  const opis=el(rodzic,'output','Sprawdzam głosy…')
+  let modele=[],audio,wyciszony=false,klatka,obecny,kanal=''
+  function odswiez(){
+    const poprzedni=wybierz.value
+    wybierz.length=1
+    for(const m of modele)el(wybierz,'option','Piper · '+m).value=m
+    for(const v of polskie(syn))el(wybierz,'option',v.name).value='system:'+v.voiceURI
+    wybierz.value=poprzedni
+    if(wybierz.selectedIndex<0)wybierz.selectedIndex=0
+    if(!obecny)opis.textContent=wybierz.length>1?'Dostępne głosy lokalne':'Brak lokalnego głosu polskiego. Zostają napisy.'
+  }
+  syn?.addEventListener('voiceschanged',odswiez,{signal:sygnal})
+  odswiez()
+  api('glos',{}).then(m=>{if(!sygnal.aborted){modele=m;odswiez()}}).catch(()=>{})
+  function zacznij(w,zdarzenie){
+    let koniec=false,zrodlo,raf,glos,limit,usta
+    const wybor=wybierz.value
+    const model=wybor==='auto'?modele[0]:modele.find(m=>m===wybor)
+    const predkosc=Number(tempo.value)
+    function sprzataj(){
+      koniec=true
+      clearTimeout(limit)
+      cancelAnimationFrame(raf)
+      clearTimeout(usta)
+      if(zrodlo){
+        zrodlo.onended=null
+        zrodlo.stop()
+        zrodlo.disconnect()
+        if(audio.state==='suspended')audio.resume().catch(()=>{})
+      }
+      if(glos){
+        glos.onend=glos.onerror=glos.onstart=glos.onboundary=null
+        syn.cancel()
+        if(syn.paused)syn.resume()
+      }
+    }
+    function zakoncz(stan){
+      if(koniec)return
+      sprzataj()
+      zdarzenie(stan)
+    }
+    function system(){
+      if(koniec)return
+      const glosy=polskie(syn)
+      const v=wybor==='auto'?glosy[0]:glosy.find(x=>'system:'+x.voiceURI===wybor)
+      if(!v)return zakoncz('blad')
+      glos=new SpeechSynthesisUtterance(w.tekst)
+      glos.voice=v
+      glos.lang='pl-PL'
+      glos.rate=predkosc
+      glos.onstart=()=>{clearTimeout(limit);zdarzenie('start',v.name)}
+      glos.onboundary=e=>{
+        if(e.name!=='word')return
+        zdarzenie('usta',2)
+        clearTimeout(usta)
+        usta=setTimeout(()=>zdarzenie('usta',0),115)
+      }
+      glos.onerror=()=>zakoncz('blad')
+      glos.onend=()=>zakoncz('koniec')
+      clearTimeout(limit)
+      limit=setTimeout(()=>zakoncz('blad'),5000)
+      syn.speak(glos)
+    }
+    async function graj(){
+      if(koniec)return
+      if(wyciszony)return zakoncz('blad')
+      limit=setTimeout(()=>zakoncz('blad'),10000)
+      if(!model)return system()
+      try{
+        audio??=new AudioContext()
+        await audio.resume()
+        if(koniec)return
+        const klucz=model+'|'+w.tekst
+        let bufor=w.publiczny&&pamiec.get(klucz)
+        if(!bufor){
+          const wav=await api('glos',{model,tekst:w.tekst,wersja:w.wersja})
+          if(koniec)return
+          if(!wav)throw Error()
+          bufor=await audio.decodeAudioData(Uint8Array.from(atob(wav),c=>c.charCodeAt(0)).buffer)
+          if(koniec)return
+          if(w.publiczny){
+            if(pamiec.size>=6)pamiec.delete(pamiec.keys().next().value)
+            pamiec.set(klucz,bufor)
+          }
+        }
+        zrodlo=audio.createBufferSource()
+        zrodlo.buffer=bufor
+        zrodlo.playbackRate.value=predkosc
+        const miernik=audio.createAnalyser()
+        miernik.fftSize=1024
+        const probki=new Float32Array(1024)
+        zrodlo.connect(miernik).connect(audio.destination)
+        zrodlo.onended=()=>zakoncz('koniec')
+        clearTimeout(limit)
+        zrodlo.start()
+        zdarzenie('start',model)
+        let ostatni=-1
+        function mierz(){
+          miernik.getFloatTimeDomainData(probki)
+          const u=otwarcie(probki)
+          if(u!==ostatni)zdarzenie('usta',u)
+          ostatni=u
+          raf=requestAnimationFrame(mierz)
+        }
+        mierz()
+      }catch(e){
+        if(koniec)return
+        if(['401','403','409'].includes(e.message)){
+          sprzataj()
+          silnik.stop()
+          opis.textContent='Dostęp wygasł. Otwórz widok ponownie.'
+          return
+        }
+        system()
+      }
+    }
+    queueMicrotask(()=>graj().catch(()=>zakoncz('blad')))
+    return {stop:sprzataj,pauza:tak=>{
+      if(glos)tak?syn.pause():syn.resume()
+      if(zrodlo)(tak?audio.suspend():audio.resume()).catch(()=>zakoncz('blad'))
+    }}
+  }
+  function zegar(){
+    opis.textContent=kanal+' · '+(silnik.ms()/1000).toFixed(1).replace('.',',')+' s'
+    klatka=setTimeout(zegar,200)
+  }
+  const silnik=kolejka(zacznij,(stan,w,dane)=>{
+    if(stan==='usta')return pokaz({usta:dane})
+    clearTimeout(klatka)
+    pauza.textContent=stan==='pauza'?'Wznów':'Pauza'
+    if(stan==='czeka'){
+      obecny=w
+      opis.textContent='Przygotowuję głos…'
+    }else if(stan==='start'||stan==='wznow'){
+      if(stan==='start')kanal=dane
+      pokaz({...obecny,mowa:true})
+      zegar()
+    }else if(stan==='pauza'){
+      opis.textContent='Pauza'
+      pokaz({...obecny,mowa:true,pauza:true})
+    }else{
+      obecny=null
+      pokaz(stan==='blad'?w:null)
+      opis.textContent=stan==='blad'?(wyciszony?'Wyciszono · napisy':'Głos niedostępny · napisy'):stan==='stop'?'Zatrzymano':'Koniec · '+(silnik.ms()/1000).toFixed(1)+' s'
+    }
+  })
+  function guzik(tekst,akcja){
+    const b=el(rodzic,'button',tekst)
+    b.onclick=akcja
+    return b
+  }
+  const pauza=guzik('Pauza',()=>silnik.pauza())
+  const wycisz=guzik('Wycisz',()=>{
+    wyciszony=!wyciszony
+    silnik.stop()
+    wycisz.textContent=wyciszony?'Włącz dźwięk':'Wycisz'
+    opis.textContent=wyciszony?'Wyciszono':'Dźwięk włączony'
+  })
+  guzik('Stop',()=>{
+    silnik.stop()
+    zatrzymano()
+  })
+  function mow(w){
+    if(sygnal.aborted)return
+    silnik.stop()
+    silnik.dodaj(w)
+  }
+  guzik('Odsłuch',()=>mow({tekst:'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',gest:'witaj',publiczny:true}))
+  sygnal.addEventListener('abort',()=>{
+    silnik.stop()
+    pamiec.clear()
+    audio?.close().catch(()=>{})
+  },{once:true})
+  return {...silnik,mow}
+}

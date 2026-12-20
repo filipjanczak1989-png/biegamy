@@ -10,7 +10,9 @@ async function sekcja(typ,cel=null){
        (nazwa==='Mobilność'&&(a.plan[i]!=='Mobilność'||stan.serie[i]!==d.tydzien.serie[i])))throw Error('409')
     await pokazModul(nazwa,a,stan,i)
   }
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
+  zamknijModul()
+  otwarty=new AbortController()
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal})
 }
 let otwarty
 function zamknijModul(){
@@ -156,7 +158,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')

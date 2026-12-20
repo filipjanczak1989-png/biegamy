@@ -1,5 +1,6 @@
 import {gesty,napisy} from './odcinek.mjs'
 
+import {lektor} from './glos.mjs'
 export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
   let stan=await api('odcinek',{})
   if(sygnal.aborted)return
@@ -17,9 +18,10 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
   const narzedzia=el(root,'div','','wiersz')
   const edycja=el(root,'div')
   let okno
+  let pozwolenie=false
   function wyslij(w){
     for(const cel of [scena.contentWindow,okno]){
-      if(cel&&!cel.closed)cel.postMessage({typ:'napis',tekst:w?.tekst??'',gest:w?.gest},location.origin)
+      if(cel&&!cel.closed)cel.postMessage({typ:'napis',tekst:w?.tekst??'',gest:w?.gest,usta:w?.usta,mowa:w?.mowa,pauza:w?.pauza},location.origin)
     }
   }
   sygnal.addEventListener('abort',()=>{
@@ -31,13 +33,32 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
     else okno=window.open('/podcast.html','_blank','popup,width=960,height=540')
     return okno?'W OBS wybierz przechwytywanie okna Czesław Studio.':'Przeglądarka zablokowała otwarcie okna.'
   })
-  przycisk(narzedzia,'Zdejmij napis',()=>wyslij())
-  async function zmien(akcja,q){
+  const mowa=lektor({api,el,lista,rodzic:narzedzia,sygnal,pokaz:wyslij})
+  przycisk(narzedzia,'Zdejmij napis',mowa.stop)
+  przycisk(narzedzia,'Przerwij',mowa.stop)
+  const gest=lista(narzedzia,'Reakcja',Object.entries(gesty))
+  przycisk(narzedzia,'Pokaż reakcję',()=>{
+    mowa.stop()
+    wyslij({tekst:'Czesław spotyka Czesława',gest:gest.value})
+  })
+  przycisk(narzedzia,'Następne pytanie',()=>{
+    if(!pozwolenie)return 'Zatwierdź lokalny odsłuch.'
+    if(!stan.zgoda||!stan.pytania[0]?.gotowe)return 'Najpierw zatwierdź próbę i pierwsze pytanie.'
+    return zmien('napis',{i:0},true)
+  })
+  async function zmien(akcja,q,czytaj=false){
+    if(czytaj&&!pozwolenie)return 'Zatwierdź lokalny odsłuch.'
+    if(czytaj)akcja='mowa'
+    mowa.stop()
     const wynik=await api('odcinek',{wersja:stan.wersja,akcja,...q})
     if(sygnal.aborted)return
     stan=wynik
-    if(akcja==='napis')wyslij(stan.dziennik.at(-1))
-    if(!stan.zgoda)wyslij()
+    if(akcja==='napis'||czytaj){
+      const w=stan.dziennik.at(-1)
+      if(czytaj)mowa.mow({...w,wersja:stan.wersja})
+      else wyslij(w)
+    }
+    if(!stan.zgoda){pozwolenie=false;wyslij()}
     rysuj()
   }
   function pobierz(nazwa,tekst){
@@ -54,7 +75,12 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
     const profil=lista(gora,'Postać gościa',['Fikcyjny trener z klubu','Fikcyjny debiutant','Fikcyjny ultramaratończyk'].map(x=>[x,x]),stan.profil)
     przycisk(gora,'Zmień gościa i wycofaj zgodę',()=>zmien('profil',{profil:profil.value}))
     przycisk(gora,stan.zgoda?'Cofnij zgodę próbną':'Zatwierdź próbę napisów',()=>zmien('zgoda',{tak:!stan.zgoda}))
-    el(edycja,'p','Zgoda dotyczy tylko próby napisów. Jedna plansza trwa 6 sekund. Zmiana tekstu wymaga ponownego zatwierdzenia.')
+    el(edycja,'p','Odsłuch pytań zatwierdzasz osobno na czas tej próby. Sam napis trwa 6 sekund. Mów pobiera pytanie z kolejki. Zmiana tekstu wymaga ponownego zatwierdzenia.')
+    if(stan.zgoda)przycisk(gora,pozwolenie?'Wyłącz odsłuch pytań':'Zatwierdź lokalny odsłuch',()=>{
+      mowa.stop()
+      pozwolenie=!pozwolenie
+      rysuj()
+    })
     el(edycja,'h2','Scenariusz')
     const edytor=el(edycja,'div')
     function formularz(i){
@@ -76,16 +102,19 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
       przycisk(r,'Edytuj',()=>formularz(i))
       if(i)przycisk(r,'W górę',()=>zmien('wyzej',{i}))
       if(!w.gotowe)przycisk(r,'Zatwierdź pytanie',()=>zmien('zatwierdz',{i}))
-      else if(stan.zgoda)przycisk(r,'Pokaż napis',()=>zmien('napis',{i}),'glowny')
+      else if(stan.zgoda){
+        if(pozwolenie)przycisk(r,'Mów',()=>zmien('napis',{i},true),'glowny')
+        przycisk(r,'Pokaż napis',()=>zmien('napis',{i}))
+      }
       else el(r,'span','Czeka na zgodę próbną')
     }
     if(stan.pytania.length<40)przycisk(edycja,'Dodaj pytanie',()=>formularz(stan.pytania.length))
     el(edycja,'h2','Dziennik plansz · '+stan.dziennik.length)
     for(const w of stan.dziennik)el(edycja,'p',w.tekst)
     if(stan.dziennik.length&&stan.zgoda){
-      el(edycja,'p','Eksport scenariusza plansz po 6 sekund. Nie zawiera wypowiedzi gościa ani czasów transmisji.')
+      el(edycja,'p','Scenariusz, bez transkrypcji. VTT ma umowne odstępy po 6 sekund. Brak nagrania i wypowiedzi gościa.')
       przycisk(edycja,'Eksportuj tekst',()=>pobierz('scenariusz.txt',stan.dziennik.map(w=>w.tekst).join('\n')))
-      przycisk(edycja,'Eksportuj VTT',()=>pobierz('plansze.vtt',napisy(stan.dziennik)))
+      przycisk(edycja,'Eksportuj VTT',()=>pobierz('scenariusz-proby.vtt',napisy(stan.dziennik)))
     }
   }
   rysuj()

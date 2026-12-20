@@ -2,8 +2,8 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 46
-- Demonstrator · 77
+- W trakcie · 47
+- Demonstrator · 76
 - Nie rozpoczęto · 27
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
@@ -90,7 +90,7 @@ NEXT-002 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji mode
 NEXT-003 | Brain, polskie intencje, wiedza i kontekst | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-004 | Wycofanie zgód i usuwanie pamięci | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-005 | Alive, oryginalny SVG, 18 stanów, 150 kwestii | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
-NEXT-006 | Voice, polski głos lokalny, Piper, napisy i przerwanie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-006 | Voice, polski głos lokalny, Piper, napisy i przerwanie | W trakcie • system i adapter Piper | Próba częściowa · [glos.test.mjs](glos.test.mjs), [proba.mjs](proba.mjs), [VOICE_LAB.md](VOICE_LAB.md) | Chrome, testy sterowania | bez odsłuchu wag, testu fizycznego i OBS
 NEXT-007 | Vision, kolejka, WebGL, WASM, CPU i WebGPU | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-008 | MediaPipe, MoveNet, ONNX i próby 1, 10, 60 min | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-009 | 15 do 30 FPS i p95 poniżej 150 ms | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One

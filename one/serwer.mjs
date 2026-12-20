@@ -9,11 +9,13 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
-const pliki=new Map([['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+import {adapter} from './piper.mjs'
+const pliki=new Map([['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null){
   const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
+  const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()
   function obserwuj(id,wersja,res){
     const k=p.kontekst(id)
@@ -86,7 +88,20 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
-      if(typ==='czyKod')wynik=!!bilety
+      if(typ==='glos'){
+        const odczyt=()=>{
+          if(p.kontekst(sesja).rewizja!==rewizja)throw Object.assign(Error(),{kod:409})
+          return uslugi.wykonaj(p,sesja,'odcinek',{})
+        }
+        const sprawdz=()=>{
+          const k=p.kontekst(sesja)
+          if(k.rewizja!==rewizja||!['wlasciciel','zawodnik'].includes(k.rola))throw Object.assign(Error(),{kod:403})
+        }
+        sprawdz()
+        wynik=await piper(q,odczyt)
+        sprawdz()
+      }
+      else if(typ==='czyKod')wynik=!!bilety
       else if(typ==='konta') wynik=p.dostepne().map(k=>k.id)
       else if(typ==='demo'){
         const konto=nazwaKonta(q?.konto)

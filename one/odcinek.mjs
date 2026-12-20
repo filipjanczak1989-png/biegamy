@@ -7,8 +7,9 @@ const start=()=>({
   pytania:[
     'Czesław spotyka Czesława. Kto dziś pilnuje gwizdka?',
     'Od czego zaczynasz spokojną rozgrzewkę?',
-    'Co najchętniej zapamiętałbyś z pierwszego wspólnego biegu?'
-  ].map((tekst,i)=>({tekst,gest:['witaj','mowi','slucha'][i],gotowe:false})),
+    'Co najchętniej zapamiętałbyś z pierwszego wspólnego biegu?',
+    'Dzięki za spotkanie. Dwie czapki, jeden gwizdek i ani jednego falstartu. Do zobaczenia!'
+  ].map((tekst,i)=>({tekst,gest:['witaj','mowi','slucha','brawo'][i],gotowe:false})),
   dziennik:[]
 })
 export const gesty={witaj:'Powitanie',mowi:'Pytanie',slucha:'Słuchanie',smiech:'Śmiech',brawo:'Brawa',mysli:'Namysł'}
@@ -55,11 +56,11 @@ export function odcinek(db){
           else if(akcja==='wyzej'){
             wymagaj(i>0)
             pytania.splice(i-1,0,pytania.splice(i,1)[0])
-          }else if(akcja==='napis'){
+          }else if(akcja==='napis'||akcja==='mowa'){
             wymagaj(stan.zgoda&&pytania[i].gotowe,403)
             wymagaj(stan.dziennik.length<200,409)
             const {tekst,gest}=pytania.splice(i,1)[0]
-            stan.dziennik.push({tekst,gest,czas:Date.now()})
+            stan.dziennik.push({tekst,gest,czas:Date.now(),mowa:akcja==='mowa'})
           }else wymagaj(false)
         }
         stan.wersja++

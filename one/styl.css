@@ -148,3 +148,11 @@ details[open]{border-left:2px solid var(--linia);padding-left:16px}
  .prowadzenie .wiersz{display:grid;gap:1vh}
  .prowadzenie button{width:100%;font-size:3.6vw;min-height:6vh}
 }
+
+.przewodnik{max-width:760px;margin:auto}
+.przewodnik iframe{display:block;width:100%;height:auto;aspect-ratio:3.5;border:0}
+.przewodnik output{font-size:1rem}
+@media (orientation:portrait) and (min-width:900px){
+ .przewodnik{max-width:none;margin-top:2vh}
+ .przewodnik button,.przewodnik select,.przewodnik output{font-size:2vw;min-height:3vh}
+}

@@ -6,8 +6,8 @@ import {odznaki} from '/katalog.js'
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom},przed=null){
-  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom},nr)
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal},przed=null){
+  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal},nr)
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
@@ -66,16 +66,61 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Czesławem',async()=>{
             const {ruchy}=await import('/silnik/czeslaw-next/body/biblioteka.mjs')
             const {nazwa}=await import('/silnik/czeslaw-next/body/sesja.mjs')
+            const {lektor}=await import('./glos.mjs')
+            const poczatek=await api('treningWizyty',q)
+            if(sygnal?.aborted)return
+            const kontrola=new AbortController()
+            sygnal?.addEventListener('abort',()=>kontrola.abort(),{once:true})
+            root.replaceChildren()
+            const ruch=el(root,'div')
+            const przewodnik=el(root,'section','','przewodnik')
+            const obraz=el(przewodnik,'iframe')
+            obraz.title='Czesław prowadzi trening'
+            obraz.src='/podcast.html#lustro'
+            let aktywny
+            function pokaz(w){
+              if(w?.usta===undefined)aktywny=w
+              obraz.contentWindow?.postMessage({typ:'napis',...w},location.origin)
+            }
+            obraz.onload=()=>pokaz(aktywny)
+            const opcje=el(przewodnik,'div','','wiersz')
+            const lektorWizyty=lektor({api,el,lista,rodzic:opcje,sygnal:kontrola.signal,pokaz,
+              zatrzymano(){
+                prowadzi=false
+                wlacz.textContent='Włącz prowadzenie'
+              }
+            })
+            let prowadzi=false
+            function powiedz(tekst,gest='mowi'){
+              if(prowadzi)lektorWizyty.mow({tekst,gest,publiczny:true})
+            }
+            const wlacz=el(opcje,'button','Włącz prowadzenie')
+            wlacz.onclick=()=>{
+              prowadzi=!prowadzi
+              wlacz.textContent=prowadzi?'Wyłącz prowadzenie':'Włącz prowadzenie'
+              if(prowadzi)powiedz('Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.','witaj')
+              else lektorWizyty.stop()
+            }
+            function wroc(){
+              kontrola.abort()
+              return dalej()
+            }
             function pokazRuch(stan){
-              root.replaceChildren()
-              const panel=el(root,'section','','prowadzenie')
+              if(kontrola.signal.aborted)return
+              ruch.replaceChildren()
+              const panel=el(ruch,'section','','prowadzenie')
               el(panel,'small','Czesław · '+w.nazwa+' · bez kamery')
               if(stan.koniec!==null||stan.ile===razem){
                 el(panel,'h1',stan.ile===razem?'Obie serie za nami!':'Recepcja zamknęła wizytę.')
                 el(panel,'p','Zapisano '+stan.ile+' z '+razem+' potwierdzeń w historii wizyty.')
-                przycisk(panel,'Wróć do wizyt',dalej)
+                if(stan.ile===razem)powiedz('Obie serie za nami! Dobra robota.','brawo')
+                else lektorWizyty.stop()
+                przycisk(panel,'Wróć do wizyt',wroc)
                 return
               }
+              if(stan.ile===1)powiedz('Ruszamy. Własne tempo, bez pośpiechu.')
+              if(stan.ile===stan.cel)powiedz('Pierwsza seria za nami. Odpocznij przed kolejną.','slucha')
+              if(stan.ile===stan.cel+1)powiedz('Druga seria. Liczymy tylko potwierdzone ruchy.')
               const id=stan.etapy[Math.floor(stan.ile/stan.cel)]
               const m=ruchy[id]
               el(panel,'h1',nazwa(id))
@@ -90,13 +135,13 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 const wynik=await api('treningWizyty',{...q,krok:stan.ile+1})
                 pokazRuch(wynik)
               },'glowny')
-              przycisk(menu,'Przerwij i zachowaj postęp',dalej)
+              przycisk(menu,'Przerwij i zachowaj postęp',wroc)
               // Panel jest nieaktywny do końca obsługi bieżącego zapisu.
               requestAnimationFrame(()=>{
                 if(potwierdz.isConnected)potwierdz.focus({preventScroll:true})
               })
             }
-            pokazRuch(await api('treningWizyty',q))
+            pokazRuch(poczatek)
           },'glowny')
         }
         if(w.koniec===null)el(sekcja,'strong','Sesja trwa.')

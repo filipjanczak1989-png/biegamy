@@ -43,3 +43,5 @@ Postęp INN-12 • Moje wizyty pokazują ręcznie potwierdzone ruchy w ramach wi
 Postęp INN-01 • Alpha XII, w toku. Właściciel studia otwiera Podcast Studio, wybiera fikcyjny profil, edytuje i zatwierdza pytania, zmienia kolejność i gest, po zgodzie próbnej pokazuje napis. Zapis scenariusza i historii w SQLite. Eksport tekstu i VTT na podstawie kolejności plansz po 6 s, bez rzeczywistych czasów nagrania. Brak wejścia audio, zgód rzeczywistych i testu przechwycenia w OBS.
 
 Alpha XII • INN-12, ręcznie potwierdzane serie podczas aktywnej wizyty mają też układ pionowy. Widok indywidualny, brak przypisywania ruchów grupie. Bez zmiany klasyfikacji INN-11.
+
+Alpha XIII • INN-01. [Próba głosu i napisów](VOICE_LAB.md), [panel](widoki/xiii-glos.jpg), [trening](widoki/xiii-pion.jpg). Zgoda na odsłuch w obrębie otwartego panelu. Nie ma nagrywania ani publikacji.
