@@ -489,6 +489,47 @@ try{
     await ekran('Wersja 36 · Bieg nr 1 · przywrócono')
     await ekran('Wersja 35 · Bieg nr 1 · odwołano')
     assert.equal(blad,false)
+    async function podglad(){
+      await klik('Kopiuj kilka biegów')
+      await ekran('Sprawdź kopię')
+      await js("document.querySelectorAll('.wybor-biegu')[0].click();document.querySelectorAll('.wybor-biegu')[1].click();document.querySelectorAll('.wybor-osoby').forEach(x=>x.click());document.querySelector('main input[type=number]').value=28")
+      await klik('Sprawdź kopię')
+      await ekran('Liczba wpisów do zatwierdzenia · 4')
+    }
+    const pierwsza=sessionId
+    await podglad()
+    await foto('xii-kopia','Zatwierdź kopię')
+    sessionId=undefined
+    const innaKarta=await polecenie('Target.createTarget',{url:'about:blank',newWindow:true})
+    sessionId=(await polecenie('Target.attachToTarget',{targetId:innaKarta.targetId,flatten:true})).sessionId
+    await polecenie('Page.navigate',{url:adres})
+    await klik('Studio • trzy role')
+    await ekran('Plan tygodnia')
+    await klik('Analiza serii')
+    await ekran('Historia planu · 36')
+    await klik('Zmień bieg')
+    await ekran('Zmiana biegu')
+    await js("document.querySelector('main input[type=number]').value=11")
+    await klik('Sprawdź plan')
+    await klik('Zatwierdź bieg')
+    await ekran('Historia planu · 37')
+    sessionId=undefined
+    await polecenie('Target.closeTarget',{targetId:innaKarta.targetId})
+    sessionId=pierwsza
+    await klik('Zatwierdź kopię')
+    await ekran('Nie zapisano kopii.')
+    await klik('Wczytaj aktualny plan')
+    await ekran('Historia planu · 37')
+    await podglad()
+    await klik('Zatwierdź kopię')
+    await ekran('Historia planu · 39')
+    await ekran('2026-01-29 · Spokojny bieg · 11 km')
+    await klik('Cofnij ostatnią kopię')
+    await klik('Potwierdź cofnięcie')
+    await ekran('Historia planu · 41')
+    assert.equal(await js("document.body.innerText.includes('Cofnij ostatnią kopię')"),false)
+    assert.equal(blad,false)
+    console.log('Dwie karty, odrzucony stary plan, dwie osoby i cofnięcie')
     console.log('Kalendarz biegów, import, stronicowanie i odwołanie z przywróceniem')
   }else{
   if(!process.argv.includes('--telefon'))await scenariuszKlubu()

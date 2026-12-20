@@ -21,7 +21,7 @@ function otworz(t,plik=':memory:'){
   const zapis=(d={},id=c)=>k.terminy.zapisz(p,id,{...q,...d})
   const plan=(id=s,cel)=>k.terminy.czytaj(p,id,cel)
   const decyzja=(d={},id=c)=>k.terminy.decyzjaBiegu(p,id,{cel:q.cel,id:1,wersja:1,decyzja:'odwołano',...d})
-  return {p,c,s,a,zapis,plan,decyzja}
+  return {p,z:k.terminy,c,s,a,zapis,plan,decyzja}
 }
 test('Dwie karty, ponowienie i przeniesienie przy zachowaniu historii',async t=>{
   const {plan,zapis,c}=otworz(t)
@@ -259,4 +259,62 @@ test('Wpis sprzed wprowadzenia decyzji zachowuje datę, wersję, dystans i czas'
   assert.deepEqual({...wpis},{id:1,wersja:1,data:q.data,typ:q.typ,metry:q.metry,czas:987,decyzja:'zapis'})
   decyzja()
   assert.deepEqual(plan().historia[1],wpis)
+})
+
+const pakiet={cel:'b2',wersja:2,id:[1,2],dni:7,doKogo:[{cel:'b2',wersja:2},{cel:'demo',wersja:0}]}
+function dwaDni(t,plik){
+  const h=otworz(t,plik)
+  h.zapis({data:'2026-12-29'})
+  h.zapis({wersja:1,data:'2026-12-31',metry:7000})
+  return h
+}
+test('Blok dwóch osób po restarcie i cofnięcie bez kasowania historii',async t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'blok-')),'klub.db')
+  let nr
+  await t.test('zapis',t=>{
+    const {z,p,c,s,plan}=dwaDni(t,plik)
+    const wynik=z.kopiuj(p,c,pakiet)
+    nr=wynik.nr
+    assert.equal(wynik.ponowienie,false)
+    assert.equal(plan(c,'b2').kopia.nr,nr)
+    assert.equal(plan(s).kopia,undefined)
+    assert.equal(plan().plan.length,4)
+  })
+  const {p,z,c,s,a,plan}=otworz(t,plik)
+  assert.equal(z.kopiuj(p,c,pakiet).ponowienie,true)
+  assert.deepEqual(plan(a).plan.map(w=>w.data),['2027-01-05','2027-01-07'])
+  assert.deepEqual(plan(a).plan.map(w=>w.metry),[10000,7000])
+  const cofnij={cel:'b2',nr}
+  assert.throws(()=>z.cofnij(p,s,cofnij),{kod:403})
+  assert.equal(z.cofnij(p,c,cofnij).ponowienie,false)
+  assert.equal(z.cofnij(p,c,cofnij).ponowienie,true)
+  assert.equal(plan(a).plan.length,0)
+  assert.equal(plan(a).historia.length,4)
+  assert.deepEqual(plan().plan.map(w=>w.id),[1,2])
+  assert.throws(()=>z.kopiuj(p,c,pakiet),{kod:409})
+})
+test('Kolizja u ostatniego odbiorcy nie zapisuje nawet pierwszej kopii',t=>{
+  const {p,z,c,a,s,plan,zapis}=dwaDni(t)
+  for(const id of [[1,1],[],[1,3]])assert.throws(()=>z.kopiuj(p,c,{...pakiet,id}),{kod:400})
+  assert.throws(()=>z.kopiuj(p,s,pakiet),{kod:403})
+  assert.throws(()=>z.kopiuj(p,c,{...pakiet,dni:0}),{kod:409})
+  assert.throws(()=>z.kopiuj(p,c,{...pakiet,doKogo:[...pakiet.doKogo,{cel:'f1',wersja:0}]}),{kod:403})
+  zapis({cel:'demo',data:'2027-01-07',metry:7000})
+  assert.throws(()=>z.kopiuj(p,c,pakiet),{kod:409})
+  assert.throws(()=>z.kopiuj(p,c,{...pakiet,doKogo:[pakiet.doKogo[0],{cel:'demo',wersja:1}]}),{kod:409})
+  assert.equal(plan(a).wersja,1)
+  assert.equal(plan().wersja,2)
+  assert.equal(plan(c,'b2').kopia,undefined)
+})
+test('Nowszy zapis lub cofnięta zgoda zatrzymują grupowe cofnięcie',t=>{
+  const {p,z,c,a,plan,zapis}=dwaDni(t)
+  const {nr}=z.kopiuj(p,c,pakiet)
+  zapis({cel:'demo',id:1,wersja:2,metry:5500})
+  assert.throws(()=>z.cofnij(p,c,{cel:'b2',nr}),{kod:409})
+  assert.equal(plan().wersja,4)
+  assert.equal(plan(c,'b2').kopia,undefined)
+  p.wykonaj(a,'zgoda',{tak:false})
+  assert.throws(()=>z.cofnij(p,c,{cel:'b2',nr}),{kod:403})
+  assert.throws(()=>z.kopiuj(p,c,pakiet),{kod:403})
+  assert.equal(plan().plan.length,4)
 })

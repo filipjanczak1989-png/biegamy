@@ -251,3 +251,7 @@ Pełna regresja a2d298f83dbc93a299e0d120d779d4fe39b4e74b przed odwoływaniem bie
 Kod odwołań • po pełnym przebiegu a2d298f8 ponownie uruchomiono zestawy One 141/141, World 11/11, Next 1/1 i mutacje 48/48, 32/32, 10/10. Chrome 390 × 844 i 1366 × 940 przeszedł --biegi łącznie z 36 wersjami planu. Zrzut widoki/xi-odwolanie.jpg.
 
 Regresja kodu eeb2b3f7578cc38e397c871ab470af018f25a154 • świeży klon gałęzi z GitHuba, pusty cache npm, 24 składniki, trzy procesy odbioru po restarcie i czyste drzewo. 5074 testy, 103 zestawy, 5073 zaliczone, 0 porażek, 1 pominięty (migracja poza commitem), 0 anulowanych, 418903,6914 ms. Wyjście 0. Po regresji oddzielne narzędzie proba-terminow.mjs przeszło wszystkie cztery liczebności. Git ostrzegł o CREATE TABLE w syntetycznym teście poprzedniej wersji SQLite. Nie jest to migracja publicznego schematu.
+
+Alpha XII • node --test one/terminy.test.mjs 18/18 w tym restart, odmowa i konflikt przy drugim odbiorcy. Pierwszy test Chrome po przełączeniu aktywnej karty stracił formularz zgodnie z polityką prywatności. Ponowienie node one/proba.mjs --biegi w dwóch jednocześnie widocznych oknach przeszło konflikt wersji 36 i 37, ponowny podgląd, zapis do wersji 39 i cofnięcie do 41. Zrzut widoki/xii-kopia.jpg.
+
+Alpha XII • node one/mutacje-ix.mjs wykrył 51/51 mutacji w tym brak kontroli wersji odbiorcy, cofnięcia i duplikatu.

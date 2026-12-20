@@ -31,3 +31,5 @@ Zasada wspólna dla INN 07 i 09 • ani prognoza, ani zapis gry nie są wejście
 Alpha XI • żaden z 15 statusów nie zmienił się. Plan klubowy i odczyt wersji pozostają poza wynikami Race Lab, grą i paszportem.
 
 Alpha XI po przejściu trasy • INN 09 pozostaje osobne. Zapis dwóch wyników w grze nie zapewnia jeszcze odtwarzania trajektorii. INN 10 ma na mecie reakcję na ukończenie. To nadal za mało na odbiór komentatora. Statusy 15 pozycji bez zmian.
+
+Alpha XII • kopie dotyczą datowanych planów. INN-11 nadal wymaga prowadzenia grupy w czasie rzeczywistym. Bez zmian statusu 15 innowacji.

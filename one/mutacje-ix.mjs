@@ -22,6 +22,9 @@ const grupy=[
     ["AND decyzja<>'odwołano'","AND 1"],
     ["ostatni.decyzja===decyzja","true"],
     ["(stary.decyzja==='odwołano')===(decyzja==='przywrócono')","true"],
+    ['!zajete.has(sygnatura(w))','true'],
+    ['(lista.get(...a.klucz)?.wersja??0)===a.wersja','true'],
+    ['lista.get(...a.klucz)?.wersja===wersja','true'],
     ['wersja-nr','wersja']
   ]],
   ['plan-importu.test.mjs','plan-importu.mjs',[

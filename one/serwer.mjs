@@ -82,7 +82,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -109,6 +109,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='historiaBiegow')wynik=uslugi.terminy.historiaBiegow(p,sesja,q)
       else if(typ==='odczytBiegow')wynik=uslugi.terminy.odczytano(p,sesja,q)
       else if(typ==='decyzjaBiegu')wynik=uslugi.terminy.decyzjaBiegu(p,sesja,q)
+      else if(typ==='grupaBiegow')wynik=uslugi.terminy.grupa(p,sesja,q)
+      else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
+      else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
       else if(typ==='zlecBieg')wynik=uslugi.terminy.zapisz(p,sesja,q)
       else if(typ==='historiaSerii'){
         wynik=await uslugi.sesje(p,sesja,typ,q)

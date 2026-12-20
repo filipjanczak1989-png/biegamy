@@ -122,6 +122,104 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
       if(!plan.length)el(blok,'p','Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
+      function zaznaczenie(rodzic,nazwa,klasa){
+        const etykieta=el(rodzic,'label','','wiersz')
+        etykieta.style.marginTop='0'
+        etykieta.style.alignItems='center'
+        const pole=el(etykieta,'input','',klasa)
+        pole.type='checkbox'
+        pole.style.width='20px'
+        pole.style.minHeight='20px'
+        pole.style.accentColor='var(--marka)'
+        el(etykieta,'span',nazwa)
+        return pole
+      }
+      async function przygotujKopie(){
+        edytor.replaceChildren()
+        el(edytor,'h3','Kopiuj wybrane biegi')
+        el(edytor,'p','Wybierz do 31 biegów i do 12 osób. Dystans i rodzaj biegu zostaną zachowane.')
+        const wybor=el(edytor,'div','','wiersz')
+        const wpisy=plan.map(w=>[w,zaznaczenie(wybor,opis(w),'wybor-biegu')])
+        const dni=el(el(edytor,'label','Przesunięcie w dniach'),'input')
+        dni.type='number'
+        dni.required=true
+        dni.min=-366
+        dni.max=366
+        dni.value=7
+        el(edytor,'h3','Odbiorcy')
+        const osoby=el(edytor,'div','','wiersz')
+        const zaznaczeni=new Map()
+        const liczba=el(edytor,'p','Wybrano osób · 0')
+        liczba.setAttribute('aria-live','polite')
+        const akcje=el(edytor,'div','','wiersz')
+        const decyzja=el(edytor,'div')
+        decyzja.setAttribute('aria-live','polite')
+        edytor.oninput=()=>decyzja.replaceChildren()
+        async function strona(n){
+          const g=await api('grupaBiegow',{strona:n})
+          osoby.replaceChildren()
+          for(const a of g.osoby){
+            const pole=zaznaczenie(osoby,a.nazwa,'wybor-osoby')
+            pole.checked=zaznaczeni.has(a.id)
+            pole.onchange=()=>{
+              if(pole.checked)zaznaczeni.set(a.id,a)
+              else zaznaczeni.delete(a.id)
+              liczba.textContent='Wybrano osób · '+zaznaczeni.size
+            }
+          }
+          if(n)przycisk(osoby,'Poprzednie osoby',()=>strona(n-1))
+          if(n+1<g.stron)przycisk(osoby,'Kolejne osoby',()=>strona(n+1))
+        }
+        await strona(0)
+        przycisk(akcje,'Sprawdź kopię',()=>{
+          decyzja.replaceChildren()
+          const wybrane=wpisy.filter(([,pole])=>pole.checked).map(([w])=>w)
+          if(!wybrane.length||wybrane.length>31)return 'Wybierz od 1 do 31 biegów.'
+          if(!zaznaczeni.size||zaznaczeni.size>12)return 'Wybierz od 1 do 12 osób.'
+          if(!dni.reportValidity())return 'Podaj liczbę całkowitą od -366 do 366.'
+          if(!dni.valueAsNumber&&zaznaczeni.has(cel))return 'Wybierz inny termin dla właściciela planu.'
+          const odbiorcy=[...zaznaczeni.values()]
+          const q={cel,wersja,id:wybrane.map(w=>w.id),dni:dni.valueAsNumber,
+            doKogo:odbiorcy.map(a=>({cel:a.id,wersja:a.wersja}))}
+          const daty=wybrane.map(w=>new Date(Date.parse(w.data)+q.dni*86400000).toISOString().slice(0,10))
+          if(daty.some(d=>!d.startsWith('20')))return 'Wybierz daty z lat 2000 do 2099.'
+          el(decyzja,'h3','Liczba wpisów do zatwierdzenia · '+wybrane.length*odbiorcy.length)
+          el(decyzja,'p',odbiorcy.map(a=>a.nazwa).join(', '))
+          wybrane.forEach((w,i)=>el(decyzja,'p',opis({...w,data:daty[i]})))
+          przycisk(decyzja,'Zatwierdź kopię',async()=>{
+            try{
+              await api('kopiujBiegi',q)
+            }catch(e){
+              if(e.message!=='409')throw e
+              decyzja.replaceChildren()
+              el(decyzja,'p','Plan się zmienił lub zawiera już taki bieg. Nie zapisano kopii. Sprawdź aktualne daty.')
+              przycisk(decyzja,'Wczytaj aktualny plan',dalej)
+              return
+            }
+            await dalej()
+            return 'Zapisano kopię dla wybranych osób.'
+          },'glowny')
+        })
+        przycisk(akcje,'Anuluj kopiowanie',()=>edytor.replaceChildren())
+        edytor.scrollIntoView({block:'start'})
+      }
+      if(cel&&plan.length)przycisk(belka,'Kopiuj kilka biegów',przygotujKopie)
+      if(cel&&h.biegi.kopia){
+        const k=h.biegi.kopia
+        przycisk(belka,'Cofnij ostatnią kopię',()=>{
+          edytor.replaceChildren()
+          el(edytor,'h3','Odwołać skopiowane biegi?')
+          el(edytor,'p','Liczba osób · '+k.osoby+' · Biegów na osobę · '+k.biegi)
+          for(const w of k.wpisy)el(edytor,'p',opis(w))
+          el(edytor,'p','Oryginalny plan pozostanie bez zmian.')
+          przycisk(edytor,'Potwierdź cofnięcie',async()=>{
+            await api('cofnijKopie',{cel,nr:k.nr})
+            await dalej()
+            return 'Cofnięto kopię w planach wszystkich odbiorców.'
+          })
+          przycisk(edytor,'Zostaw kopię',()=>edytor.replaceChildren())
+        })
+      }
       function edytuj(w,kopia=false){
         edytor.replaceChildren()
         el(edytor,'h3',kopia?'Kopia biegu':w?'Zmiana biegu':'Nowy bieg')

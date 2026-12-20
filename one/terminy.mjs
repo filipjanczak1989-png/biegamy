@@ -93,7 +93,8 @@ export function terminy(db){
     const obecne=aktywne.all(...klucz)
     const plan=obecne.filter(w=>w.decyzja!=='odwołano')
     const odwolane=obecne.filter(w=>w.decyzja==='odwołano')
-    return {wersja,plan,odwolane,...strona(klucz,wersja,wersja),biegi:[...biegi]}
+    const kopia=cel&&kopiaDoCofniecia(p,s,klucz)
+    return {wersja,plan,odwolane,...(kopia?{kopia}:{}),...strona(klucz,wersja,wersja),biegi:[...biegi]}
   }
   function ostatniaWersja(p,s,cel){
     const klucz=zakres(p,s,cel)
@@ -153,6 +154,124 @@ export function terminy(db){
       throw e
     }
   }
+  // Kopie oraz ich cofnięcie są dodatkowymi wersjami w tym samym planie.
+  db.exec(`CREATE TABLE IF NOT EXISTS kopie_planow(
+    nr INTEGER PRIMARY KEY, org TEXT NOT NULL, trener TEXT NOT NULL, zrodlo TEXT NOT NULL,
+    parametry TEXT NOT NULL, cofnieto INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(org,trener,zrodlo,parametry)
+  ) STRICT`)
+  const ostatniaKopia=db.prepare('SELECT nr,parametry,cofnieto FROM kopie_planow WHERE org=? AND trener=? AND zrodlo=? ORDER BY nr DESC LIMIT 1')
+  function uczestnicy(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='cel,dni,doKogo,id,wersja')
+    const {cel,wersja,id,dni,doKogo}=q
+    wymagaj(typeof cel==='string'&&Number.isSafeInteger(wersja)&&wersja>0)
+    wymagaj(Number.isInteger(dni)&&Math.abs(dni)<=366)
+    wymagaj(Array.isArray(id)&&id.length>0&&id.length<=31&&new Set(id).size===id.length)
+    wymagaj(id.every(n=>Number.isSafeInteger(n)&&n>0&&n<=wersja))
+    wymagaj(Array.isArray(doKogo)&&doKogo.length>0&&doKogo.length<=12)
+    wymagaj(doKogo.every(a=>a&&Object.keys(a).sort().join()==='cel,wersja'&&typeof a.cel==='string'&&Number.isSafeInteger(a.wersja)&&a.wersja>=0))
+    wymagaj(new Set(doKogo.map(a=>a.cel)).size===doKogo.length)
+    const klucz=zakres(p,s,cel)
+    const cele=doKogo.map(a=>({...a,klucz:zakres(p,s,a.cel)}))
+    return {klucz,cele}
+  }
+  function transakcja(fn){
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const wynik=fn()
+      db.exec('COMMIT')
+      return wynik
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  function przesun(data,dni){
+    const po=new Date(Date.parse(data)+dni*86400000).toISOString().slice(0,10)
+    wymagaj(po.startsWith('20'))
+    return po
+  }
+  function kopiuj(p,s,q){
+    const {klucz,cele}=uczestnicy(p,s,q)
+    const [org,cel,trener]=klucz
+    const parametry=JSON.stringify({cel,wersja:q.wersja,id:q.id,dni:q.dni,
+      doKogo:cele.map(({cel,wersja})=>({cel,wersja}))})
+    return transakcja(()=>{
+      const poprzednia=ostatniaKopia.get(org,trener,cel)
+      if(poprzednia?.parametry===parametry){
+        wymagaj(!poprzednia.cofnieto,409)
+        return {nr:poprzednia.nr,ponowienie:true}
+      }
+      wymagaj(lista.get(...klucz)?.wersja===q.wersja,409)
+      const wpisy=q.id.map(id=>{
+        const w=poNumerze.get(...klucz,id)
+        wymagaj(w&&w.decyzja!=='odwołano',409)
+        return {...w,data:przesun(w.data,q.dni)}
+      })
+      // Nie dubluj jednostek przy nakładaniu się bloków.
+      const sygnatura=w=>[w.data,w.typ,w.metry].join('/')
+      const czas=Date.now()
+      for(const a of cele){
+        wymagaj((lista.get(...a.klucz)?.wersja??0)===a.wersja,409)
+        const zajete=new Set(aktywne.all(...a.klucz).filter(w=>w.decyzja!=='odwołano').map(sygnatura))
+        let nr=a.wersja
+        for(const w of wpisy){
+          wymagaj(!zajete.has(sygnatura(w)),409)
+          zajete.add(sygnatura(w))
+          nr++
+          dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry,czas,'zapis')
+        }
+      }
+      const wynik=db.prepare('INSERT INTO kopie_planow(org,trener,zrodlo,parametry) VALUES(?,?,?,?)').run(org,trener,cel,parametry)
+      return {nr:wynik.lastInsertRowid,ponowienie:false}
+    })
+  }
+  function cofnij(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='cel,nr'&&Number.isSafeInteger(q.nr)&&q.nr>0)
+    const [org,cel,trener]=zakres(p,s,q.cel)
+    return transakcja(()=>{
+      const kopia=ostatniaKopia.get(org,trener,cel)
+      wymagaj(kopia?.nr===q.nr,409)
+      const parametry=JSON.parse(kopia.parametry)
+      const {cele}=uczestnicy(p,s,parametry)
+      if(kopia.cofnieto)return {ponowienie:true}
+      const czas=Date.now()
+      for(const a of cele){
+        let wersja=a.wersja+parametry.id.length
+        wymagaj(lista.get(...a.klucz)?.wersja===wersja,409)
+        for(let i=1;i<=parametry.id.length;i++){
+          const w=poNumerze.get(...a.klucz,a.wersja+i)
+          wymagaj(w?.decyzja==='zapis',409)
+          wersja++
+          dopisz.run(...a.klucz,wersja,w.id,w.data,w.typ,w.metry,czas,'odwołano')
+        }
+      }
+      db.prepare('UPDATE kopie_planow SET cofnieto=1 WHERE nr=?').run(q.nr)
+      return {ponowienie:false}
+    })
+  }
+  function grupa(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    const {osoby,stron,strona}=p.wykonaj(s,'pulpit',q)
+    return {stron,strona,osoby:osoby.map(({id,nazwa})=>({id,nazwa,wersja:ostatniaWersja(p,s,id)}))}
+  }
+  function kopiaDoCofniecia(p,s,klucz){
+    const [org,cel,trener]=klucz
+    const k=ostatniaKopia.get(org,trener,cel)
+    if(!k||k.cofnieto)return null
+    const q=JSON.parse(k.parametry)
+    try{
+      const {cele}=uczestnicy(p,s,q)
+      if(cele.some(a=>lista.get(...a.klucz)?.wersja!==a.wersja+q.id.length))return null
+      const wpisy=q.id.map((_,i)=>poNumerze.get(...cele[0].klucz,cele[0].wersja+i+1))
+      return {nr:k.nr,osoby:cele.length,biegi:q.id.length,wpisy}
+    }catch(e){
+      if(e.kod===403)return null
+      throw e
+    }
+  }
   function tydzien(p,s,poniedzialek){
     const klucz=zakres(p,s)
     const dni=Array.from({length:7},()=>[])
@@ -162,7 +281,7 @@ export function terminy(db){
     }
     return dni
   }
-  return {czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.
