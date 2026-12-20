@@ -56,3 +56,20 @@ test('Stanowisko jest dobrowolne, zajmowane tylko na aktywną sesję, odporne na
   assert.equal(p.wykonaj(s,'mojeWizyty').wpisy[0].koniec,2000)
   assert.equal(p.wykonaj(drugi,'mojeWizyty').wpisy[0].koniec,null)
 })
+
+test('Dwa połączenia do bazy nie nadpisują sobie wejść i nie zwracają obcej wersji migawki',t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'one-konflikt-')),'wizyty.sqlite')
+  const otworz=()=>{
+    const db=seriaSQLite(plik)
+    t.after(()=>db.zamknij())
+    return db
+  }
+  const a=otworz(),b=otworz()
+  assert.equal(b.migawka,null)
+  const wpis={wizyty:[{org:'bm',typ:'obecnosc',klient:'b2',czas:1000,zajecia:'rano'}]}
+  a.utrwal(wpis)
+  assert.deepEqual(a.migawka,wpis)
+  for(const stare of [()=>b.aktualna(),()=>b.migawka,()=>b.utrwal({wizyty:[]})])
+    assert.throws(stare,{kod:503})
+  assert.deepEqual(otworz().migawka,wpis)
+})

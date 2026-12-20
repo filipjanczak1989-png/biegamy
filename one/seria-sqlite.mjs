@@ -24,11 +24,12 @@ export function seriaSQLite(plik,punkt=()=>{}){
     }
     const czytaj=db.prepare('SELECT nr,dane FROM migawka WHERE id=1')
     const zapisz=db.prepare('UPDATE migawka SET nr=nr+1,dane=? WHERE id=1 AND nr=?')
-    const start=czytaj.get()
+    const numer=db.prepare('SELECT nr FROM migawka WHERE id=1')
+    const start=numer.get()
     let rewizja=start.nr
     const blad=()=>Object.assign(Error('Wymagany restart próby.'),{kod:503})
     function aktualna(){
-      if(czytaj.get()?.nr!==rewizja)throw blad()
+      if(numer.get()?.nr!==rewizja)throw blad()
     }
     function utrwal(dane){
       if(zapisz.run(JSON.stringify(dane),rewizja).changes!==1)throw blad()
@@ -56,7 +57,13 @@ export function seriaSQLite(plik,punkt=()=>{}){
       }
       punkt('zatwierdzono')
     }
-    return {odczytaj,dopisz,get migawka(){aktualna();return JSON.parse(czytaj.get().dane)},aktualna,utrwal,zamknij:()=>db.close()}
+    // Wersja i treść muszą pochodzić z tego samego odczytu SQLite.
+    function migawka(){
+      const w=czytaj.get()
+      if(w?.nr!==rewizja)throw blad()
+      return JSON.parse(w.dane)
+    }
+    return {odczytaj,dopisz,get migawka(){return migawka()},aktualna,utrwal,zamknij:()=>db.close()}
   }catch(e){
     db.close()
     throw e

@@ -99,3 +99,8 @@ B • kod 7cc7d6388dcd85bd59824b1190b910aed1cc8e9d. Zestaw mutacje-ix wykrył 84
 ## C • ST-05, ORG-012, INN-03 i INN-12
 
 P2 IMPLEMENTED dla przypisania wolnego miejsca w trybie ręcznym. Konfiguracja w dane.mjs, autoryzacja w platforma.mjs i dotychczasowy dziennik wizyt. panel.mjs i widok.mjs czytają ten sam stan. Stary wpis pozostaje bez przypisania. Wybór zatwierdza rozpoczęcie sesji. Zakończenie zwalnia miejsce. Wymagana odmowa przy obcym identyfikatorze, złej roli i konflikcie. Błąd nie może obciążyć karnetu ponownie. Przed zmianą 3 błędy testu stanowisk. Potem 24/24 studio, trzy procesy i Chrome --wizyta z 16 potwierdzeniami. [Recepcja](widoki/iron-sala.jpg), [historia](widoki/iron-paszport.jpg). Status zajęcia to migawka w chwili odczytu. Ostateczne sprawdzenie następuje w usłudze przy starcie. Kolejny krok to daty zajęć i wyjątki ST-01. Brak podłączenia sprzętu, wersji urządzeń, telemetrii i automatycznego sterowania.
+
+C • ST-05 na 63d8c6cdab616af516731a6008242450a623d61f.
+
+## ST-07 • kontrola rewizji
+P0 IMPLEMENTED dla kontroli wersji bez kopiowania całej migawki do JS. W seria-sqlite.mjs pełny odczyt weryfikuje teraz wersję i dane w jednym SELECT. Brak zmian schematu i UI. Dwa połączenia i ponowne otwarcie sprawdza stanowiska.test.mjs. Zestaw stanowiska, wizyty, karty przed 11/11, po 12/12. [Pomiar](PERFORMANCE_REPORT.md). Pozostaje koszt zapisu i test awarii dysku. Następny krok to sprawdzenie eksportu sezonu i kopii dwóch treningów na czas.
