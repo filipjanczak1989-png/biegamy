@@ -153,6 +153,7 @@ try{
   await ekran('Powiązane biegi · 4 km z 8 km · 50%')
   await js("const okres=document.querySelector('.raport-okresu').previousElementSibling.querySelector('select');okres.value='rok';okres.onchange()")
   await ekran('2026-01-01 do 2026-12-31')
+  assert.equal(await js("okres.closest('.wiersz').querySelectorAll('input')[1].getClientRects().length"),0)
   await foto('xiv-rok','Plan okresu · 8 km')
   const folder=mkdtempSync(join(profil,'raport-'))
   await polecenie('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:folder})
@@ -165,6 +166,21 @@ try{
     zrodlo:'Import próbny',wersjaPlanu:1,od:'2026-01-01',doDnia:'2026-12-31',liczba:1,powiazane:1,
     bezWyniku:0,planMetry:8000,powiazanyPlanMetry:8000,wykonanoMetry:4000,procent:50
   })
+  await js("okres.value='sezon';okres.onchange()")
+  await ekran('Wybierz ostatni dzień sezonu.')
+  await js("const zakresDat=okres.closest('.wiersz').querySelectorAll('input');zakresDat[0].value='2025-12-15';zakresDat[1].value='2025-12-14';zakresDat[1].onchange()")
+  await ekran('Koniec sezonu nie może poprzedzać początku.')
+  assert.equal(await js("okres.closest('.wiersz').querySelector('button').disabled"),true)
+  await js("zakresDat[1].value='2026-03-29';zakresDat[1].onchange();okres.scrollIntoView({block:'center'})")
+  await ekran('2025-12-15 do 2026-03-29')
+  await foto('iron-sezon','Powiązane biegi · 4 km z 8 km · 50%')
+  await polecenie('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:folder})
+  try{
+    await klik('Pobierz raport JSON')
+    const sezon=join(folder,'plan-2025-12-15-2026-03-29.json')
+    for(let i=0;i<60&&!existsSync(sezon);i++)await czekaj(50)
+    assert.deepEqual(JSON.parse(readFileSync(sezon,'utf8')),{...JSON.parse(readFileSync(plik,'utf8')),od:'2025-12-15',doDnia:'2026-03-29'})
+  }finally{await polecenie('Browser.setDownloadBehavior',{behavior:'default'})}
   await klik('Zmień bieg')
   await ekran('Zmiana biegu')
   await js("document.querySelector('main input[type=number]').value=10")
@@ -777,7 +793,7 @@ try{
     await klik('Usuń odcinek')
     assert.equal(await js("document.querySelector('main input[type=number]').value"),'6')
     await klik('Dodaj odcinek')
-    await js("(()=>{const r=document.querySelector('.odcinek');r.querySelector('select').value='Interwał';r.querySelectorAll('input').forEach((x,i)=>x.value=[400,5,200,245,''][i]);r.querySelector('input').dispatchEvent(new Event('input',{bubbles:true}));r.scrollIntoView({block:'center'})})()")
+    await js("(()=>{const r=document.querySelector('.odcinek');r.querySelector('select').value='Interwał';r.querySelectorAll('input').forEach((x,i)=>x.value=[400,5,200,245,'',''][i]);r.querySelector('input').dispatchEvent(new Event('input',{bubbles:true}));r.scrollIntoView({block:'center'})})()")
     await ekran('Razem · 2800 m')
     await klik('Sprawdź plan')
     await foto('xiv-odcinki','Zatwierdź bieg')
@@ -792,7 +808,12 @@ try{
       document.querySelectorAll('.odcinek').forEach((r,i)=>{
         r.querySelector('select').value=etapy[i][0]
         if(i===1)r.querySelectorAll('select')[2].value='truchtSek'
-        r.querySelectorAll('input').forEach((p,j)=>p.value=etapy[i][j+1])
+        r.querySelectorAll('input').forEach((p,j)=>p.value=etapy[i][j+1]??'')
+        if(i===1){
+          r.querySelector('.cele-etapu summary').click()
+          r.querySelector('.cele-etapu select').value='4'
+          r.querySelector('.cele-etapu input').value=178
+        }
         r.querySelector('input').dispatchEvent(new Event('input',{bubbles:true}))
       })
       return true
@@ -801,15 +822,16 @@ try{
     await klik('Sprawdź plan')
     await js("document.querySelectorAll('.odcinek')[1].scrollIntoView({block:'center'})")
     await ekran('2026-03-03 · Interwały · 11 km + 10:00 min')
-    await foto('iron-plan','3:25 do 3:30 min/km')
+    await ekran('strefa tętna 4 · 178 kroków/min')
+    await foto('iron-cele','3:25 do 3:30 min/km')
     await rozmiar(390,844)
     await js("document.querySelectorAll('.odcinek')[1].scrollIntoView({block:'center'})")
-    await foto('iron-telefon','3:25 do 3:30 min/km')
+    await foto('iron-cele-mobilnie','3:25 do 3:30 min/km')
     await rozmiar(1366,940)
     await klik('Zatwierdź bieg')
     await ekran('Historia planu · 43')
     await ekran('Sam dystans nie potwierdza wykonania.')
-    await ekran('6 × 1000 m · 3:25 do 3:30 min/km · między nimi 120 s truchtu')
+    await ekran('6 × 1000 m · 3:25 do 3:30 min/km · między nimi 120 s truchtu · strefa tętna 4 · 178 kroków/min')
 
     await ekran('Interwał · 5 × 400 m · 4:05 min/km · między nimi 200 m truchtu')
     assert.equal(await js("document.body.innerText.includes('Cofnij ostatnią kopię')"),false)

@@ -25,3 +25,16 @@ test('Iloraz sum odróżnia niepowiązany bieg od zera i wyklucza rekord spoza o
   assert.throws(()=>raport([{...a,plan:0}],data,'rok'))
   assert.throws(()=>raport([{...a,wykonanie:{metry:NaN}}],data,'rok'))
 })
+
+test('Sezon obejmuje oba krańce na przełomie roku i nie łączy minut z kilometrami',()=>{
+  const od='2025-12-31',doDnia='2026-03-29'
+  assert.deepEqual(granice(od,'sezon',doDnia),[od,doDnia])
+  assert.doesNotThrow(()=>granice(od,'sezon',od))
+  assert.deepEqual(granice(od,'sezon',od),[od,od])
+  for(const koniec of ['2025-12-30','2026-02-29','',null])assert.throws(()=>granice(od,'sezon',koniec))
+  const a={id:1,data:od,plan:8000,wykonanie:{metry:7000}}
+  const b={id:2,data:doDnia,plan:null,sekundy:1800,wykonanie:null}
+  const r=raport([a,b,{...a,id:3,data:'2026-03-30'}],od,'sezon',doDnia)
+  assert.deepEqual(r,{od,doDnia,liczba:2,powiazane:1,bezWyniku:1,planMetry:8000,
+    planSekundy:1800,powiazanyPlanMetry:8000,wykonanoMetry:7000,procent:87.5})
+})

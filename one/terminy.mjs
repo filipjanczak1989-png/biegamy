@@ -237,7 +237,7 @@ export function terminy(db){
         return {...w,data:przesun(w.data,q.dni)}
       })
       // Nie dubluj jednostek przy nakładaniu się bloków.
-      const sygnatura=w=>[w.data,w.typ,w.metry].join('/')
+      const sygnatura=w=>[w.data,w.typ,w.metry,czasPlanu(w)].join('/')
       const czas=Date.now()
       for(const a of cele){
         wymagaj((lista.get(...a.klucz)?.wersja??0)===a.wersja,409)

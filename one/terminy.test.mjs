@@ -389,3 +389,39 @@ test('Mieszany plan ma dwa niezależne wymiary, zachowuje zakres tempa i wyklucz
   assert.equal(r.planSekundy,330)
   assert.equal(r.procent,null)
 })
+
+test('Kopia dwóch różnych czasów tego samego dnia, bez duplikatu ani częściowego zapisu',t=>{
+  const {p,z,c,a,zapis,plan}=otworz(t)
+  const etap={rodzaj:'Bieg',powtorzenia:1,przerwa:0,tempo:null}
+  const dodaj=(sekundy,wersja)=>zapis({metry:null,wersja,odcinki:[{...etap,sekundy}]})
+  dodaj(600,0)
+  dodaj(1200,1)
+  const kopia={cel:'b2',wersja:2,id:[1,2],dni:7,doKogo:[{cel:'demo',wersja:0}]}
+  assert.doesNotThrow(()=>z.kopiuj(p,c,kopia))
+  assert.equal(z.kopiuj(p,c,kopia).ponowienie,true)
+  assert.deepEqual(plan(a).plan.map(w=>w.odcinki[0].sekundy).sort((a,b)=>a-b),[600,1200])
+  dodaj(300,2)
+  assert.throws(()=>z.kopiuj(p,c,{...kopia,wersja:3,id:[3,2],doKogo:[{cel:'demo',wersja:2}]}),{kod:409})
+  assert.equal(plan(a).historia.length,2)
+})
+
+test('Cele odcinka pozostają instrukcją trenera po ponownym otwarciu, zmiana samej kadencji tworzy wersję',async t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'cele-etapu-')),'klub.db')
+  const etap={rodzaj:'Bieg',powtorzenia:1,przerwa:0,tempo:null,metry:10000,strefa:3,kadencja:174}
+  const {rozpisz}=await import('./odcinki.mjs')
+  await t.test('tylko trener, bez wartości pustych i spoza zakresu',t=>{
+    const {zapis,s}=otworz(t,plik)
+    const b={odcinki:[etap]}
+    assert.throws(()=>zapis(b,s),{kod:403})
+    for(const blad of [{strefa:0},{strefa:6},{strefa:'2'},{kadencja:null},{kadencja:0},{kadencja:180.5},{kadencja:301}])
+      assert.throws(()=>zapis({odcinki:[{...etap,...blad}]}),{kod:400})
+    zapis(b)
+    assert.equal(zapis({odcinki:[{kadencja:174,...etap}]}).ponowienie,true)
+    assert.throws(()=>zapis({odcinki:[{...etap,kadencja:176}]}),{kod:409})
+    zapis({wersja:1,id:1,odcinki:[{...etap,kadencja:176}]})
+  })
+  const {plan,c}=otworz(t,plik)
+  assert.deepEqual(plan(),plan(c,'b2'))
+  assert.deepEqual(plan().historia.map(w=>w.odcinki[0].kadencja),[176,174])
+  assert.match(rozpisz(plan().plan[0].odcinki).opis,/strefa tętna 3 · 176 kroków\/min/)
+})

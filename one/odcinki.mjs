@@ -4,7 +4,7 @@ function sprawdz(ok){
   if(!ok)throw Object.assign(Error('Sprawdź odcinki i długość przerw.'),{kod:400})
 }
 const format=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
-const dopuszczalne=['rodzaj','metry','sekundy','powtorzenia','przerwa','truchtSek','postojSek','tempo','tempoDo']
+const dopuszczalne=['rodzaj','metry','sekundy','powtorzenia','przerwa','truchtSek','postojSek','tempo','tempoDo','strefa','kadencja']
 export function rozpisz(lista){
   sprawdz(Array.isArray(lista)&&lista.length>0&&lista.length<=12)
   let suma=0,sekundy=0
@@ -25,13 +25,17 @@ export function rozpisz(lista){
     if(trucht||postoj)sprawdz(trucht!==postoj&&przerwa===0&&powtorzenia>1&&Number.isSafeInteger(pauza)&&pauza>0&&pauza<=172800)
     sprawdz(tempo===null||Number.isSafeInteger(tempo)&&tempo>=1&&tempo<=3600)
     if(Object.hasOwn(w,'tempoDo'))sprawdz(tempo!==null&&Number.isSafeInteger(w.tempoDo)&&w.tempoDo>tempo&&w.tempoDo<=3600)
+    if(Object.hasOwn(w,'strefa'))sprawdz(Number.isInteger(w.strefa)&&w.strefa>=1&&w.strefa<=5)
+    if(Object.hasOwn(w,'kadencja'))sprawdz(Number.isInteger(w.kadencja)&&w.kadencja>=1&&w.kadencja<=300)
     suma+=(czas?0:metry*powtorzenia)+przerwa*(powtorzenia-1)
     sekundy+=(czas?w.sekundy*powtorzenia:0)+pauza*(powtorzenia-1)
     sprawdz(suma<=10000000&&sekundy<=172800)
     const opis=rodzaj+' · '+(powtorzenia>1?powtorzenia+' × ':'')+(czas?w.sekundy+' s':metry+' m')
     const cel=tempo?' · '+format(tempo)+(w.tempoDo?' do '+format(w.tempoDo):'')+' min/km':''
     const odpoczynek=pauza?pauza+' s '+(postoj?'postoju':'truchtu'):przerwa+' m truchtu'
-    wiersze.push(opis+cel+(przerwa||pauza?' · między nimi '+odpoczynek:''))
+    const tetno=w.strefa?' · strefa tętna '+w.strefa:''
+    const rytm=w.kadencja?' · '+w.kadencja+' kroków/min':''
+    wiersze.push(opis+cel+(przerwa||pauza?' · między nimi '+odpoczynek:'')+tetno+rytm)
   }
   return {metry:suma||null,sekundy:sekundy||null,opis:wiersze.join(' / ')}
 }
@@ -62,6 +66,9 @@ export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
       if(x.przerwa.valueAsNumber!==0)etap[x.odpoczynek.value]=x.przerwa.valueAsNumber
       const doTempa=opcjonalna(x.tempoDo)
       if(doTempa!==null)etap.tempoDo=doTempa
+      if(x.strefa.value)etap.strefa=Number(x.strefa.value)
+      const kadencja=opcjonalna(x.kadencja)
+      if(kadencja!==null)etap.kadencja=kadencja
       return etap
     })
   }
@@ -81,7 +88,7 @@ export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
       opis.textContent='Razem · '+(wynik.sekundy?celBiegu(wynik.metry,wynik.sekundy):wynik.metry+' m')
     }catch{
       km.value=''
-      opis.textContent='Sprawdź długość i tempo. Drugie tempo musi być wolniejsze. Przy jednym powtórzeniu przerwa wynosi zero.'
+      opis.textContent='Sprawdź długość, tempo i kadencję (1–300 kroków/min). Drugie tempo musi być wolniejsze. Przy jednym powtórzeniu przerwa wynosi zero.'
     }
   }
   function dodaj(x){
@@ -119,12 +126,21 @@ export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
       wpis.przerwa.value=0
       przelicz()
     }
+    const cele=el(r,'details','','cele-etapu')
+    el(cele,'summary','Tętno i kadencja')
+    cele.open=!!(x?.strefa||x?.kadencja)
+    const linia=el(cele,'div','','wiersz')
+    wpis.strefa=lista(linia,'Strefa tętna',[['','Bez celu'],...[1,2,3,4,5].map(n=>[String(n),'Z'+n])],String(x?.strefa??''))
+    wpis.kadencja=liczba('Kadencja (kroki/min)',x?.kadencja,1,300)
+    linia.append(wpis.kadencja.parentElement)
+    el(cele,'p','Cele dotyczą odcinka. Strefę odczytaj według zakresów zawodnika. Oba pola są opcjonalne.')
     pola.push(wpis)
     przycisk(r,'Usuń odcinek',()=>{
       pola.splice(pola.indexOf(wpis),1)
       r.remove()
       przelicz()
     })
+    r.append(cele)
     przelicz()
   }
   przycisk(pole,'Dodaj odcinek',()=>dodaj())

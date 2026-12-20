@@ -7,8 +7,12 @@ function dzien(data){
   return ms
 }
 const iso=ms=>new Date(ms).toISOString().slice(0,10)
-export function granice(data,okres){
+export function granice(data,okres,koniec){
   const ms=dzien(data)
+  if(okres==='sezon'){
+    if(dzien(koniec)<ms)throw RangeError('Koniec sezonu')
+    return [data,koniec]
+  }
   const d=new Date(ms)
   if(okres==='dzien')return [data,data]
   if(okres==='tydzien'){
@@ -22,8 +26,8 @@ export function granice(data,okres){
   if(okres==='rok')return [data.slice(0,4)+'-01-01',data.slice(0,4)+'-12-31']
   throw RangeError('Okres')
 }
-export function raport(wiersze,data,okres){
-  const [od,doDnia]=granice(data,okres)
+export function raport(wiersze,data,okres,koniec){
+  const [od,doDnia]=granice(data,okres,koniec)
   const znane=new Set()
   let czas=0
   let liczba=0,powiazane=0,plan=0,razem=0,wykonano=0
@@ -54,21 +58,28 @@ export function raport(wiersze,data,okres){
 
 export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
   const pole=el(root,'div','','wiersz')
-  const wybor=lista(pole,'Raport okresowy',[['dzien','Dzień'],['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok']],'tydzien')
+  const wybor=lista(pole,'Raport okresowy',[['dzien','Dzień'],['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok'],['sezon','Sezon']],'tydzien')
   const data=el(el(pole,'label','Data w okresie'),'input')
   data.type='date'
   data.required=true
   data.min='1900-01-01'
   data.max='9999-12-31'
   data.value=h.realizacja.find(w=>w.wykonanie)?.data??h.realizacja[0].data
+  const etykieta=el(pole,'label','Koniec sezonu')
+  const koniec=el(etykieta,'input')
+  koniec.type='date'
+  koniec.max=data.max
   const podsumowanie=el(root,'div','','raport-okresu')
   podsumowanie.setAttribute('aria-live','polite')
   const eksport=przycisk(pole,'Pobierz raport JSON',async()=>{
-    if(!data.reportValidity())return
+    if(!data.reportValidity()||!koniec.reportValidity())return
+    const od=data.value,doDnia=koniec.value,okres=wybor.value
     const teraz=await api('historiaSerii',zakres)
     if(!root.isConnected||teraz.biegi?.wersja!==h.biegi.wersja||JSON.stringify(teraz.realizacja)!==JSON.stringify(h.realizacja))
       return 'Plan lub wyniki się zmieniły. Odśwież widok przed pobraniem.'
-    const r=raport(teraz.realizacja,data.value,wybor.value)
+    if(od!==data.value||doDnia!==koniec.value||okres!==wybor.value)
+      return 'Zmieniono zakres dat. Pobierz raport ponownie.'
+    const r=raport(teraz.realizacja,od,okres,doDnia)
     const plik={zrodlo:'Import próbny',wersjaPlanu:h.biegi.wersja,...r}
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(plik,null,2)],{type:'application/json'}))
@@ -80,8 +91,15 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
   function rysuj(){
     podsumowanie.replaceChildren()
     eksport.disabled=true
+    const sezon=wybor.value==='sezon'
+    data.parentElement.firstChild.textContent=sezon?'Początek sezonu':'Data w okresie'
+    etykieta.hidden=koniec.disabled=!sezon
+    koniec.required=sezon
+    koniec.min=data.value
     if(!data.validity.valid)return el(podsumowanie,'p','Wybierz prawidłową datę.')
-    const r=raport(h.realizacja,data.value,wybor.value)
+    if(sezon&&!koniec.validity.valid)return el(podsumowanie,'p',koniec.validity.rangeUnderflow?
+      'Koniec sezonu nie może poprzedzać początku.':'Wybierz ostatni dzień sezonu.')
+    const r=raport(h.realizacja,data.value,wybor.value,koniec.value)
     el(podsumowanie,'p',r.od+' do '+r.doDnia+' · import próbny')
     if(!r.liczba)return el(podsumowanie,'p','Brak biegów w planie na ten okres.')
     el(podsumowanie,'strong','Plan okresu · '+(r.planSekundy?celBiegu(r.planMetry,r.planSekundy):km(r.planMetry))+' · Bez wyniku · '+r.bezWyniku)
@@ -89,6 +107,6 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
     else el(podsumowanie,'p','Brak wyników do porównania.')
     eksport.disabled=false
   }
-  wybor.onchange=data.onchange=rysuj
+  wybor.onchange=data.onchange=koniec.onchange=rysuj
   rysuj()
 }

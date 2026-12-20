@@ -104,3 +104,8 @@ C • ST-05 na 63d8c6cdab616af516731a6008242450a623d61f.
 
 ## ST-07 • kontrola rewizji
 P0 IMPLEMENTED dla kontroli wersji bez kopiowania całej migawki do JS. W seria-sqlite.mjs pełny odczyt weryfikuje teraz wersję i dane w jednym SELECT. Brak zmian schematu i UI. Dwa połączenia i ponowne otwarcie sprawdza stanowiska.test.mjs. Zestaw stanowiska, wizyty, karty przed 11/11, po 12/12. [Pomiar](PERFORMANCE_REPORT.md). Pozostaje koszt zapisu i test awarii dysku. Następny krok to sprawdzenie eksportu sezonu i kopii dwóch treningów na czas.
+
+ST-07 • 913a334d1aa0cad1477f3a1fe93a358a0cdeb996.
+
+## CP-01, CP-02 i CP-05 • APP-004 i APP-005
+P1 IMPLEMENTED dla celów odcinków, kopiowania po czasie oraz sezonu. terminy.mjs rozpoznaje konflikt po dacie, rodzaju i obu sumach. Dwa różne czasy tego samego dnia nie blokują kopii. Nadal blokujemy równe sumy, nawet jeśli inna jest struktura etapów. Cele Z1–Z5 i 1–300 kroków/min są opcjonalnymi instrukcjami w odcinki.mjs, bez pomiaru lub wyznaczania progów. Raport okres.mjs obejmuje oba końce wybranego sezonu. Wybór dat to filtr bieżącego ekranu, eksport JSON porównuje uprawnienia i aktualny stan, nie zapisuje drugiej historii. Chrome --biegi sprawdza pobrany plik, błędną datę, wersje, dwa okna i zapis instrukcji. [Cele](widoki/iron-cele.jpg), [390 px](widoki/iron-cele-mobilnie.jpg), [sezon](widoki/iron-sezon.jpg). Pozostają cele całego biegu, wariant zastępczy i CP-04.

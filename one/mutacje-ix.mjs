@@ -4,7 +4,13 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['okres.test.mjs','okres.mjs',[
+    ['if(dzien(koniec)<ms)','if(dzien(koniec)<=ms)'],
+    ['w.data>doDnia','w.data>=doDnia']
+  ]],
   ['terminy.test.mjs','odcinki.mjs',[
+    ['w.strefa<=5','true'],
+    ['w.kadencja<=300','true'],
     ['pauza*(powtorzenia-1)','pauza*powtorzenia'],
     ['w.tempoDo>tempo','true'],
     ['przerwa*(powtorzenia-1)','przerwa*powtorzenia'],
@@ -53,6 +59,7 @@ const grupy=[
     ['porcje?suma.map(x=>x/10):null}','suma.map(x=>x/10)}']
   ]],
   ['terminy.test.mjs','terminy.mjs',[
+    ['w.metry,czasPlanu(w)','w.metry'],
     ['!mieszane.has(w.data)','true'],
     ['porownaj(w)===porownaj(q)','true'],
     ['if(w.odcinki)zapiszBlok.run(...a.klucz,nr','if(false)zapiszBlok.run(...a.klucz,nr'],
