@@ -1,6 +1,9 @@
-// Tylko jeden profil próbny. Brak kont sieciowych, synchronizacji i dostępu do urządzeń.
+// Jeden profil próbny. Konto, przebieg treningu i posiłki nie opuszczają urządzenia.
 import {dane} from './dane.mjs'
-import {postep,dzienTreningu} from './postep.mjs'
+import {dzienTreningu} from './postep.mjs'
+import {tydzienProfilu,wpisyTygodnia} from './tygodnie.mjs'
+import {przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
+import '../js/jedzenie-paliwo.mjs'
 
 const profil=dane.organizacje[0].osoby[0]
 function otworz(){
@@ -11,34 +14,69 @@ function otworz(){
     r.onsuccess=()=>ok(r.result)
   })
 }
+
 export async function lokalnie(typ,q){
   if(typ==='wlasne')return structuredClone(profil)
-  if(!['seria','krok'].includes(typ))throw Error('403')
+  if(!['seria','krok','archiwum','posilek','porcja','dzien'].includes(typ))throw Error('403')
   const db=await otworz()
   try{
     return await new Promise((ok,blad)=>{
-      const tx=db.transaction('proby',typ==='krok'?'readwrite':'readonly')
+      const pisz=['krok','posilek','porcja'].includes(typ)
+      const tx=db.transaction('proby',pisz?'readwrite':'readonly')
       const tabela=tx.objectStore('proby')
-      const teraz=Date.now()
-      const {tydzien}=dzienTreningu(teraz)
-      const odczyt=tabela.get(tydzien)
-      let wynik
+      let wynik,problem
       tx.oncomplete=()=>ok(wynik)
-      tx.onabort=()=>blad(Error('503'))
+      tx.onabort=()=>blad(problem??Error('503'))
+      if(typ==='archiwum'){
+        wynik=[]
+        const cursor=tabela.openCursor(IDBKeyRange.bound('0001-01-01','9999-12-31'),'prev')
+        cursor.onsuccess=()=>{
+          const c=cursor.result
+          if(!c)return
+          try{
+            wynik.push(...wpisyTygodnia(profil,c.key,c.value))
+            c.continue()
+          }catch{tx.abort()}
+        }
+        return
+      }
+      const teraz=Date.now()
+      const {tydzien,data,dzien}=dzienTreningu(teraz)
+      const seria=typ==='seria'||typ==='krok'
+      const klucz=seria?tydzien:'posilki/'+data
+      const odczyt=tabela.get(klucz)
       odczyt.onsuccess=()=>{
         try{
-          const kroki=odczyt.result===undefined?new Map():odczyt.result
-          if(!(kroki instanceof Map))throw Error('503')
-          const silnik=postep({
-            odczytaj:k=>kroki.has(k)?kroki.get(k):0,
-            dopisz(k,nr){
-              kroki.set(k,nr+1)
-              tabela.put(kroki,tydzien)
+          const rekord=odczyt.result===undefined?new Map():odczyt.result
+          if(!(rekord instanceof Map))throw Error('503')
+          const aktualny=dzienTreningu(Date.now())
+          if(seria){
+            if(tydzien!==aktualny.tydzien)throw Error('409')
+            const silnik=tydzienProfilu(profil,tydzien,rekord,m=>tabela.put(m,tydzien))
+            wynik=typ==='krok'?silnik.potwierdz(1,profil,teraz,q):
+              {...silnik.stan(1,profil,teraz),wersja:profil.wersja}
+            return
+          }
+          if(aktualny.data!==data)throw Error('409')
+          if(pisz){
+            const w=sprawdzPosilek(typ,q,data)
+            const stary=rekord.get(q.klucz)
+            if(stary&&JSON.stringify(stary)!==JSON.stringify(w))throw Error('409')
+            if(!stary){
+              rekord.set(q.klucz,w)
+              tabela.put(rekord,klucz)
             }
-          })
-          wynik=typ==='krok'?silnik.potwierdz(1,profil,teraz,q):
-            {...silnik.stan(1,profil,teraz),wersja:profil.wersja}
-        }catch{tx.abort()}
+            wynik={zapisano:true,powtorzenie:!!stary}
+            return
+          }
+          const plan=profil.plan[dzien]
+          const paliwo=globalThis.BM_JEDZENIE_PALIWO
+          const kat=paliwo.kategoria(data,[{date:data,type:plan,status:'planned'}],[])
+          wynik={data,plan,posilki,wskazowka:paliwo.TEKSTY[kat],...przelicz([...rekord.values()])}
+        }catch(e){
+          problem=e
+          tx.abort()
+        }
       }
     })
   }finally{db.close()}

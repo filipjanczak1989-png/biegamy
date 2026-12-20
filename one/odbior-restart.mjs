@@ -21,7 +21,7 @@ async function testuj(fn){
     }
   }
   async function login(konto){
-    p.stdin.write(konto+'\n')
+    p.stdin.write(konto.toUpperCase()+'\n')
     const kod=(await szukaj(/[a-f0-9]{24}$/)).slice(-24)
     const s=await api('demo',null,{konto,kod})
     assert.equal((await post('demo',null,{konto,kod})).status,401)

@@ -73,9 +73,10 @@ class SprawdzApk {
         wymagaj(args.length == 0 || Arrays.equals(args, new String[]{"--kopia"}), "Opcje: --test lub --kopia");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        if (args.length == 1) {
+        boolean archiwalny = args.length == 1;
+        if (archiwalny) {
             Path kopia = projekt.resolve(".cache/BiegaMy-One-0f2ab10e-debug.apk");
-            wymagaj(Files.mismatch(kopia, apk) == -1, "Kopia i wynik kompilacji roznia sie");
+            wymagaj(Files.mismatch(kopia, projekt.resolve(".cache/wersje/0.1-local/app-debug.apk")) == -1, "Kopia i wynik kompilacji roznia sie");
             apk = kopia;
         }
         Path sdk = Path.of(System.getenv("ANDROID_HOME"), "build-tools", "35.0.0");
@@ -98,11 +99,14 @@ class SprawdzApk {
         wymagaj(opis.stream().filter(l -> l.startsWith("uses-permission")).toList()
                 .equals(List.of("uses-permission: name='android.permission.INTERNET'")), "Inne uprawnienia");
 
-        Path pakiet = projekt.resolve(".cache/pakiet");
+        wymagaj(opis.stream().anyMatch(l -> l.contains(archiwalny ?
+                "versionCode='1' versionName='0.1-local'" : "versionCode='2' versionName='0.2-local'")), "Wersja APK");
+        Path pakiet = projekt.resolve(archiwalny ? ".cache/pakiet" : ".cache/pakiet-v2");
+        int liczba = archiwalny ? 16 : 23;
         try (var zip = new ZipFile(apk.toFile()); var drzewo = Files.walk(pakiet)) {
             skan(zip);
             var pliki = drzewo.filter(Files::isRegularFile).toList();
-            wymagaj(pliki.size() == 16 && zip.stream().filter(e -> e.getName().startsWith("assets/")).count() == pliki.size(),
+            wymagaj(pliki.size() == liczba && zip.stream().filter(e -> e.getName().startsWith("assets/")).count() == pliki.size(),
                     "Niezgodna liczba zasobow");
             wymagaj(zip.getEntry("classes.dex") != null, "Brak kodu DEX");
             for (var plik : pliki) {
@@ -114,7 +118,7 @@ class SprawdzApk {
                 }
             }
         }
-        System.out.println("OK: debug v2, zipalign, manifest, uprawnienia, DEX, 16 zasobow");
+        System.out.println("OK: debug v2, zipalign, manifest, uprawnienia, DEX, " + liczba + " zasobow");
         System.out.println("SHA-256 " + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(apk))));
     }
 }

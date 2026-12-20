@@ -1,5 +1,5 @@
 import {klub} from './klub.mjs'
-import {bilety} from './bilety.mjs'
+import {bilety,nazwaKonta} from './bilety.mjs'
 import {createInterface} from 'node:readline'
 import {dane} from './dane.mjs'
 import {seriaSQLite} from './seria-sqlite.mjs'
@@ -25,7 +25,7 @@ const konta=dane.konta.map(k=>k.id)
 console.log('Podaj nazwę konta próbnego, aby wydać kod na dwie minuty.')
 console.log(konta.join(' · '))
 terminal.on('line',tekst=>{
-  const konto=tekst.trim()
+  const konto=nazwaKonta(tekst)
   if(konta.includes(konto))console.log('Kod jednorazowy',bramka.wydaj(konto))
   else console.log('Wybierz konto z listy.')
 })

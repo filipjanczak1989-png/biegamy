@@ -1,3 +1,4 @@
+import {nazwaKonta} from './bilety.mjs'
 import {klub} from './klub.mjs'
 import {skladnik} from './skladniki.mjs'
 import http from 'node:http'
@@ -5,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
-const pliki=new Map([['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const pliki=new Map([['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
   const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
@@ -83,8 +84,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub()){
       if(typ==='czyKod')wynik=!!bilety
       else if(typ==='konta') wynik=p.dostepne().map(k=>k.id)
       else if(typ==='demo'){
-        if(bilety&&!bilety.sprawdz(q.konto,q.kod))return res.writeHead(401).end('{}')
-        const k=p.dostepne().find(x=>x.id===q.konto)
+        const konto=nazwaKonta(q?.konto)
+        if(bilety&&!bilety.sprawdz(konto,q?.kod))return res.writeHead(401).end('{}')
+        const k=p.dostepne().find(x=>x.id===konto)
         if(!k) return res.writeHead(403).end()
         const {org,rola}=k
         if(sesja) p.zamknij(sesja)

@@ -40,3 +40,5 @@ V. Sprawdzić trwałość rozgrywki po utracie odpowiedzi przed powrotem do tygo
 Android • po odrębnej zgodzie na dodatkowe składniki i sprawdzeniu zasobów wykonać odbiór aplikacji według ANDROID_BUILD.md. Powtórzyć na docelowym urządzeniu dopiero po dopuszczeniu sprzętu.
 
 Nie instalować emulatora ani kolejnych narzędzi SDK. Przeprowadzić odbiór TELEFON.md po udostępnieniu telefonu przez właściciela. Potwierdzić zachowanie po zatrzymaniu procesu i zmianie tygodnia.
+
+Sprawdzić aktualizację 0.1 na 0.2 w tym samym profilu na telefonie, działanie głosu i powrót po zatrzymaniu procesu. W World zapisać powód ewentualnej pauzy bez automatycznego wznawiania.

@@ -3,7 +3,7 @@ import {ruchy} from '/silnik/czeslaw-next/body/biblioteka.mjs'
 
 // Wznowienie przez powtórzenie tylko potwierdzonych zdarzeń ręcznych.
 // Zegar prezentacji startuje na nowo, bez zaliczenia czasu poza aplikacją.
-export function prowadz({kontener,el,postep,lokalny=false,dzien,zapisz,zamknij,sygnal}){
+export function prowadz({kontener,el,postep,lokalny=false,pomoc,dzien,zapisz,zamknij,sygnal}){
   let czas=0
   const silnik=sesja({program:'mobilnosc',kamera:false},()=>czas)
   let wersja=postep.serie[dzien]
@@ -15,6 +15,7 @@ export function prowadz({kontener,el,postep,lokalny=false,dzien,zapisz,zamknij,s
   let ostatni=performance.now()
   let trwa=false
   const tytul=el(kontener,'h1')
+  const asysta=pomoc?.(kontener,el,sygnal)
   const opis=el(kontener,'p')
   const licznik=el(kontener,'strong','','licznik')
   const rada=el(kontener,'p')
@@ -29,6 +30,8 @@ export function prowadz({kontener,el,postep,lokalny=false,dzien,zapisz,zamknij,s
     dodaj.disabled=trwa||s.pauza||s.faza!=='praca'
     pauza.disabled=koniecSerii||trwa
     pauza.textContent=s.pauza?'Wznów':'Pauza'
+    if(!trwa)asysta?.(s,s.etap?ruchy[s.etap.id].opis:'',wersja)
+    if(lokalny&&!koniecSerii)koniec.textContent=wersja?'Zakończ i zachowaj postęp':'Wróć bez powtórzeń'
     if(koniecSerii){
       tytul.textContent='Mobilność ukończona'
       opis.textContent=lokalny

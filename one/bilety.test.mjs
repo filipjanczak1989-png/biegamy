@@ -37,3 +37,24 @@ test('chroniony serwer nie dopuszcza wyboru konta bez potwierdzenia',async t=>{
   assert.equal((await post('wyjdz',{},s)).status,200)
   assert.equal((await post('pulpit',{},s)).status,401)
 })
+
+test('różna wielkość liter nie tworzy osobnego limitu ani drugiej sesji',async t=>{
+  let teraz=0
+  const b=bilety(()=>teraz)
+  const kod=b.wydaj(' DEMO ')
+  for(const nazwa of ['dEmo','DEMO','demo','Demo',' demo '])assert.equal(b.sprawdz(nazwa,''),false)
+  assert.equal(b.sprawdz('DEMO',kod),false)
+  const nowy=b.wydaj('Demo')
+  teraz=120000
+  assert.equal(b.sprawdz('demo',nowy),false)
+  const http=serwer(null,null,undefined,b).listen(0,'127.0.0.1')
+  await once(http,'listening')
+  t.after(()=>http.close())
+  const origin='http://127.0.0.1:'+http.address().port
+  const aktualny=b.wydaj('demo')
+  const login=konto=>fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({typ:'demo',q:{konto,kod:aktualny}})})
+  for(const konto of [null,['demo'],'b2','dеmo'])assert.equal((await login(konto)).status,401)
+  const r=await Promise.all([' DEMO ','deMo'].map(login))
+  assert.deepEqual(r.map(w=>w.status).sort(),[200,401])
+})

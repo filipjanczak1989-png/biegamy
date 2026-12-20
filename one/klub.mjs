@@ -1,3 +1,4 @@
+import {posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
@@ -9,7 +10,7 @@ import '../js/cegielki-logika.mjs'
 const wymagaj=(ok,kod=400)=>{
   if(!ok)throw Object.assign(Error('Sprawdź dane dnia.'),{kod})
 }
-const posilki=['Śniadanie','Obiad','Kolacja','Przekąska']
+
 const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
 export function klub(plik=':memory:'){
   const db=new DatabaseSync(plik)
@@ -227,19 +228,12 @@ export function klub(plik=':memory:'){
       }
       if(typ==='porcja'){
         pola(['pora','klucz','data','gramy','kcal','bialko','tluszcz','wegle'])
-        wymagaj(q.data===stan.data,409)
-        wymagaj(Number.isInteger(q.pora)&&posilki[q.pora])
-        wymagaj(Number.isInteger(q.gramy)&&q.gramy>0&&q.gramy<=5000)
-        wymagaj(Number.isFinite(q.kcal)&&q.kcal>=0&&q.kcal<=1000)
-        const makro=[q.bialko,q.tluszcz,q.wegle]
-        wymagaj(makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001)
-        const energia=Math.round(q.kcal*q.gramy/100)
-        wymagaj(energia<=10000)
+        const {kcal:energia,etykieta:sklad}=sprawdzPosilek(typ,q,stan.data)
         db.exec('BEGIN IMMEDIATE')
         try{
           const r=dodaj(q.klucz,q.pora*10001+energia,stan.data)
           const autorEtykiety='etykieta/'+q.klucz
-          const etykieta=JSON.stringify([q.gramy,q.kcal,...makro])
+          const etykieta=JSON.stringify(sklad)
           if(r.powtorzenie){
             wymagaj(poprzedni.get(org,konto,autorEtykiety,etykieta),409)
           }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1)
@@ -249,36 +243,26 @@ export function klub(plik=':memory:'){
       }
       if(typ==='posilek'){
         pola(['pora','kcal','klucz','data'])
-        wymagaj(q.data===stan.data,409)
-        wymagaj(Number.isInteger(q.pora)&&posilki[q.pora]&&Number.isInteger(q.kcal)&&q.kcal>0&&q.kcal<=10000)
+        sprawdzPosilek(typ,q,stan.data)
         return dodaj(q.klucz,q.pora*10001+q.kcal,stan.data)
       }
       wymagaj(typ==='dzien')
       pola([])
       const etykiety=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
       const dane=new Map(etykiety.all(org,konto,stan.data).map(w=>[w.autor,JSON.parse(w.klucz)]))
-      const suma=[0,0,0]
-      let porcje=0
-      const lista=jedzenie.all(org,konto,stan.data).map(w=>{
+      const podsumowanie=przelicz(jedzenie.all(org,konto,stan.data).map(w=>{
         const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
         if(w.rodzaj==='porcja'){
-          const [gramy,,...makro]=dane.get('etykieta/'+w.klucz)
-          wynik.gramy=gramy
-          wynik.makro=makro.map((x,i)=>{
-            const dziesiate=Math.round(x*gramy/10)
-            suma[i]+=dziesiate
-            return dziesiate/10
-          })
-          porcje++
+          wynik.etykieta=dane.get('etykieta/'+w.klucz)
+          wymagaj(wynik.etykieta,503)
         }
         return wynik
-      })
-      const makro=porcje?suma.map(x=>x/10):null
+      }))
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       const kat=paliwo.kategoria(stan.data,[{date:stan.data,type:a.plan[stan.dzien],status:'planned'}],[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
-      return {wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],lista,posilki,makro,porcje,
-        kcal:lista.reduce((s,w)=>s+w.kcal,0),wskazowka:paliwo.TEKSTY[kat],
+      return {wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],posilki,...podsumowanie,
+        wskazowka:paliwo.TEKSTY[kat],
         zasady:globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(o=>o.id.startsWith('akcja-')).map(({id,name,desc})=>({id,name,desc})),
         akcja:globalThis.BM_MIASTO.ulicaZLicznika(null).status,
         doAkcji:false,wykonane:stan.serie.filter(n=>n===16).length,

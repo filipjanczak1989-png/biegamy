@@ -1,5 +1,19 @@
 # BiegaMy One • próba na telefonie bez serwera
 
+## Wersja 0.2-local
+
+Na komputerze właściciela odszukaj folder one/android/.cache/wersje. W 0.1-local i 0.2-local znajdziesz po jednym app-debug.apk i app-debug.apk.sha256. Do sprawdzenia sumy według procedury poniżej podstaw nazwę app-debug.apk w odpowiednim katalogu. Kopiuj wyłącznie wybrany plik APK. Android nie był uruchamiany w ramach tej próby.
+
+Wersja 0.2 ma ten sam identyfikator testowy i certyfikat oraz wyższy versionCode. Jeżeli masz już 0.1, zanotuj stan i tydzień. Kontynuuj wyłącznie przy aktualizacji tej samej aplikacji próbnej ze zweryfikowanego pliku. Odmów usunięcia danych lub wymiany podpisu. Po aktualizacji sprawdź zachowanie licznika. Nie ma gwarancji odtworzenia danych po odinstalowaniu. Poprzedni plik zachowano do testu na osobnym profilu. Nie obniżaj wersji w miejscu.
+
+1. W trybie samolotowym sprawdź ekran Mój dzień, zadanie i cel mobilności. Nie ma pomiarów biegu. Plan tygodnia znajdziesz w zakładce Plan.
+2. W Jedzeniu dodaj testowe 350 kcal i porcję 150 g z etykietą 200 kcal, 6 g białka, 8 g tłuszczu i 26 g węglowodanów na 100 g. Oczekuj 650 kcal i 9 g białka z jednej opisanej porcji. Po zamknięciu i wznowieniu sprawdź dziennik tego dnia.
+3. Wykonaj próby 2 do 6 z tabeli. Do wyjścia użyj Zakończ i zachowaj postęp. Nowa treść po ukończeniu potwierdza zapis tylko lokalny. Jeżeli lokalny głos polski nie jest dostępny, pozostają napisy. Sprawdź zatrzymanie głosu po wyjściu.
+4. Historia wyświetla datę z planu, także dla wpisów z poprzednich tygodni. Po zmianie tygodnia rozpocznij nową serię. Sprawdź osobno stare 16/16 i nowe 1/16. Poprzedni tydzień jest tylko do odczytu. Nie przestawiaj zegara telefonu używanego na co dzień.
+5. Odbiór dotyczy jednego profilu próbnego. Nie ma synchronizacji z trenerem ani autoryzacji klubu w APK. Formularz z jednorazowym kodem jest w wydaniu komputerowym.
+
+## Wersja 0.1-local • procedura pierwotna
+
 **Tylko do testu właściciela.** Pakiet z 0f2ab10e ma nazwę BiegaMy One • Próba, identyfikator `run.biegamy.one.lab` i wersję 0.1-local. Wymaga Androida 9 lub nowszego i aktualnego Android System WebView. Zawiera jeden profil próbny, tygodniowy plan i ręczną mobilność. Korzystaj z jednego telefonu i jednego profilu systemowego. Nie wpisuj danych osobowych.
 
 ## Przygotowanie i instalacja

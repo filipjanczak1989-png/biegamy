@@ -24,7 +24,8 @@ async function pokazModul(nazwa,a,postep,dzien){
     const panel=el(root,'section','','prowadzenie')
     el(panel,'small','Czesław · bez kamery')
     const {prowadz}=await import('/prowadzenie.mjs')
-    if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
+    const pomoc=lokalny?(await import('./asysta.mjs')).asysta:null
+    if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
     return
   }
   const gra=nazwa==='World'
@@ -166,7 +167,7 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=lokalny?'Sprawdź dostęp do pamięci na urządzeniu i spróbuj ponownie.':({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
@@ -184,23 +185,52 @@ async function wejscie(){
   el(root,'h1','Wybierz perspektywę')
   el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
   const chronione=await api('czyKod')
-  let kod
   if(chronione){
-    el(root,'p','W terminalu wpisz nazwę w nawiasie i naciśnij Enter. Wklej kod poniżej i wybierz konto.')
-    kod=el(el(root,'label','Kod jednorazowy'),'input')
+    const formularz=el(root,'form','','logowanie')
+    const wybor=lista(formularz,'Konto testowe',konta.map(k=>[k,nazwy[k]+' ('+k+')']))
+    wybor.name='konto'
+    const instrukcja=el(formularz,'p')
+    const kod=el(el(formularz,'label','Kod jednorazowy'),'input')
     kod.type='password'
     kod.autocomplete='off'
-    kod.maxLength=24
+    kod.spellcheck=false
+    kod.required=true
+    kod.setAttribute('aria-describedby','waznosc')
+    const czas=el(formularz,'span','Kod działa przez 2 minuty od wydania i tylko przy jednym logowaniu.')
+    czas.id='waznosc'
+    const przycisk=el(formularz,'button','Zaloguj się','glowny')
+    przycisk.type='submit'
+    const komunikat=el(formularz,'div','','uwaga')
+    komunikat.setAttribute('role','alert')
+    wybor.onchange=()=>{
+      kod.value=''
+      komunikat.textContent=''
+      instrukcja.textContent='Wpisz w oknie startowym „'+wybor.value+'” i naciśnij Enter. Wklej otrzymany kod tutaj.'
+    }
+    wybor.onchange()
+    formularz.onsubmit=e=>{
+      e.preventDefault()
+      if(blokada)return
+      const wartosc=kod.value.trim()
+      kod.value=''
+      komunikat.textContent=''
+      const konto=wybor.value
+      wykonaj(async()=>{
+        try{sesja=await api('demo',{konto,kod:wartosc})}
+        catch(e){
+          if(e.message!=='401')throw e
+          komunikat.textContent='Kod jest nieprawidłowy, wykorzystany lub wygasł. Poproś o nowy kod dla wybranego konta.'
+          setTimeout(()=>{if(kod.isConnected)kod.focus()})
+          return
+        }
+        await pokaz()
+      })
+    }
+    return
   }
   const grid=el(root,'div','','konta')
-  for(const konto of konta)przycisk(grid,chronione?nazwy[konto]+' ('+konto+')':nazwy[konto],async()=>{
-    const wartosc=kod?.value
-    if(kod)kod.value=''
-    try{sesja=await api('demo',{konto,kod:wartosc})}
-    catch(e){
-      if(chronione&&e.message==='401')return 'Kod nieważny lub wykorzystany. Wydaj nowy kod dla tego konta.'
-      throw e
-    }
+  for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
+    sesja=await api('demo',{konto})
     await pokaz()
   })
 }
@@ -515,13 +545,8 @@ async function importy(){
 async function pokaz(){
   wyczysc()
   if(lokalny){
-    const a=await api('wlasne')
-    el(root,'small','Plan próbny · bez sieci')
-    el(root,'h1','Mój tydzień')
-    tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
-    await sciezki(a)
-    el(root,'p','Historia klubu i wiadomości wymagają połączenia z usługą One.')
-    return
+    const {telefon}=await import('./telefon.mjs')
+    return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})
   }
   const k=await api('kontekst')
   rewizja=k.rewizja

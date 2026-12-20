@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root=new URL('../',import.meta.url)
-export const katalog=fileURLToPath(new URL('./.cache/pakiet/',import.meta.url))
+export const katalog=fileURLToPath(new URL('./.cache/pakiet-v2/',import.meta.url))
 const czytaj=f=>readFileSync(new URL(f,root))
 export function przygotuj(cel){
   const pliki=new Map()
@@ -17,7 +17,23 @@ export function przygotuj(cel){
       createHash('sha256').update(dane).digest('hex')!==hash)throw Error('Sprawdź '+f)
     pliki.set(n,dane)
   }
-  for(const n of ['panel.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs'])dodaj(n,n)
+  for(const n of ['panel.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','tygodnie.mjs','jadlo.mjs'])dodaj(n,n)
+  dodaj('js/jedzenie-paliwo.mjs','../js/jedzenie-paliwo.mjs')
+  dodaj('alive.js','next-lokalny/czeslaw-next/alive/alive.js')
+  function fragment(f,a,b){
+    dodaj('fragment',f)
+    const s=pliki.get('fragment')
+    pliki.delete('fragment')
+    const i=s.indexOf(a), j=b?s.indexOf(b,i+1):s.length
+    if(i<0||j<=i)throw Error('Niezgodna postać')
+    return s.slice(i,j)
+  }
+  const baza='next-lokalny/css/czeslaw-demo.css'
+  const scena=fragment('next-lokalny/czeslaw-next/alive/index.html','<section id="scena"','<section class="panel"')
+  pliki.set('styl.css',[pliki.get('styl.css'),fragment(baza,':root {','html, body'),
+    fragment(baza,'/* postać */','/* „Zła odpowiedź”'),
+    fragment('next-lokalny/czeslaw-next/alive/alive.css','/* Ruch głowy'),
+    czytaj('telefon.css').toString()].join('\n'))
   dodaj('znak.png','../logo_transparent.png')
   for(const n of ['czeslaw-next/body/sesja.mjs','czeslaw-next/body/biblioteka.mjs',
     'czeslaw-next/body/oddech641.js','js/cwiczenia-nazwy.mjs','js/czeslaw-trening.mjs',
@@ -26,7 +42,7 @@ export function przygotuj(cel){
   }
   const html=czytaj('index.html').toString().replace('<html lang="pl">','<html lang="pl" data-lokalnie>')
   if(!html.includes('data-lokalnie'))throw Error('Sprawdź wejście One.')
-  pliki.set('index.html',html)
+  pliki.set('index.html',html.replace('<main>',()=>'<template id="oryginal">'+scena+'</template><main>'))
   function sprawdz(dir,prefix=''){
     if(lstatSync(dir).isSymbolicLink())throw Error('Dowiązanie w pakiecie')
     for(const f of readdirSync(dir,{withFileTypes:true})){

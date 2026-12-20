@@ -15,3 +15,5 @@ Aktualizacja po próbie przenośnej. Porównanie 22.14.0 i 24.12.0 wykonane w za
 Runda V. JDK 17 działa lokalnie. Brakuje zaakceptowanego SDK 35 i Build Tools 35.0.0. Do sprawdzenia kompilacja, WebView, powrót po zatrzymaniu procesu oraz dostępność IndexedDB na urządzeniu.
 
 Zamknięto brak SDK 35 dla kompilacji. Do odbioru na emulatorze potrzebne są odrębnie zatwierdzone Platform-Tools, Android Emulator i obraz systemu oraz wystarczająca pamięć i miejsce. Nie zmieniano ustawień hosta.
+
+479ce502 • pełny przebieg 5023 zaliczone, błąd testu 537 część 5, jedno pominięcie, 1352,97 s. Ten sam plik osobno 6/6 w 216,47 s. Przyczyna niepotwierdzona. Próba Chrome z roboczą Alphą VII zatrzymała się także w World przy 1 m i 0 pkt. Nie obniżono wymagań.

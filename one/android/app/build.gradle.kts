@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "run.biegamy.one.lab"
     compileSdk = 35
-    sourceSets.getByName("main").assets.srcDir(rootProject.file(".cache/pakiet"))
+    sourceSets.getByName("main").assets.srcDir(rootProject.file(".cache/pakiet-v2"))
     buildToolsVersion = "35.0.0"
 
     compileOptions {
@@ -20,8 +20,8 @@ android {
         applicationId = "run.biegamy.one.lab"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1-local"
+        versionCode = 2
+        versionName = "0.2-local"
     }
 }
 
