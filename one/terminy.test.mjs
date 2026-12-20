@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {DatabaseSync} from 'node:sqlite'
 import assert from 'node:assert/strict'
 import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -19,7 +20,8 @@ function otworz(t,plik=':memory:'){
   const a=p.otworz('demo','bm','zawodnik')
   const zapis=(d={},id=c)=>k.terminy.zapisz(p,id,{...q,...d})
   const plan=(id=s,cel)=>k.terminy.czytaj(p,id,cel)
-  return {p,c,s,a,zapis,plan}
+  const decyzja=(d={},id=c)=>k.terminy.decyzjaBiegu(p,id,{cel:q.cel,id:1,wersja:1,decyzja:'odwołano',...d})
+  return {p,c,s,a,zapis,plan,decyzja}
 }
 test('Dwie karty, ponowienie i przeniesienie przy zachowaniu historii',async t=>{
   const {plan,zapis,c}=otworz(t)
@@ -110,7 +112,13 @@ test('HTTP odrzuca utraconą aktualizację i dawną rewizję dostępu',async t=>
   assert.deepEqual(r.map(w=>w.status).sort(),[200,409])
   const h=await (await post('historiaSerii',{},a)).json()
   assert.equal(h.biegi.historia.length,1)
+  const zmiana={cel:q.cel,id:1,wersja:1,decyzja:'odwołano'}
+  assert.equal((await post('decyzjaBiegu',zmiana,a)).status,403)
+  const para=await Promise.all([1,2].map(()=>post('decyzjaBiegu',zmiana,c).then(x=>x.json())))
+  assert.deepEqual(para.map(x=>x.ponowienie).sort(),[false,true])
+  assert.equal((await post('zlecBieg',{...q,wersja:1,id:1,metry:100},c)).status,409)
   assert.equal((await post('zgoda',{tak:false},a)).status,200)
+  assert.equal((await post('decyzjaBiegu',{...zmiana,wersja:2,decyzja:'przywrócono'},c)).status,409)
   assert.equal((await post('zlecBieg',{...q,wersja:1},c)).status,409)
 })
 
@@ -185,4 +193,70 @@ test('Historia 61 wersji w obu rolach zachowuje najstarszy aktywny bieg i granic
   assert.throws(()=>z.historiaBiegow(p,s,parametry),{kod:409})
   p.wykonaj(s,'zgoda',{tak:false})
   assert.throws(()=>z.historiaBiegow(p,c,{...parametry,cel:q.cel}),{kod:403})
+})
+
+test('Odwołanie zachowuje numer, historię i zakres. Powrót tylko na decyzję trenera',async t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'odwolanie-')),'klub.db')
+  await t.test('decyzja',t=>{
+    const {zapis,decyzja,plan,s}=otworz(t,plik)
+    zapis()
+    assert.throws(()=>decyzja({},s),{kod:403})
+    assert.throws(()=>decyzja({metry:5000}),{kod:400})
+    assert.throws(()=>decyzja({decyzja:'przywrócono'}),{kod:409})
+    assert.equal(decyzja().wersja,2)
+    assert.throws(()=>zapis({id:1,wersja:1}),{kod:409})
+    assert.deepEqual(plan().plan,[])
+  })
+  const {plan,zapis,decyzja}=otworz(t,plik)
+  assert.equal(decyzja().ponowienie,true)
+  assert.equal(plan().odwolane[0].metry,10000)
+  assert.throws(()=>decyzja({wersja:2}),{kod:409})
+  assert.throws(()=>zapis({id:1,wersja:2,metry:2000}),{kod:409})
+  const powrot={wersja:2,decyzja:'przywrócono'}
+  assert.equal(decyzja(powrot).wersja,3)
+  assert.equal(decyzja(powrot).ponowienie,true)
+  assert.equal(plan().plan[0].id,1)
+  assert.deepEqual(plan().historia.map(x=>x.decyzja),['przywrócono','odwołano','zapis'])
+  assert.deepEqual(plan().odwolane,[])
+  assert.throws(()=>decyzja(),{kod:409})
+})
+
+test('Odwołanie zdejmuje bieg z tygodnia i paliwa, ponowienie zapisu nie wskrzesza planu',t=>{
+  const k=klub()
+  t.after(()=>k.zamknij())
+  const p=platforma(dane,()=>Date.parse('2025-12-31T23:10Z'))
+  const c=p.otworz('demo','bm','trener')
+  const s=p.otworz('b2','bm','zawodnik')
+  const dzien=()=>k.wykonaj(p,s,'dzien',{})
+  const przed=dzien()
+  const zlecenie={...q,typ:'Długi bieg'}
+  k.terminy.zapisz(p,c,zlecenie)
+  const paliwo=dzien().wskazowka
+  k.terminy.decyzjaBiegu(p,c,{cel:q.cel,wersja:1,id:1,decyzja:'odwołano'})
+  assert.deepEqual(dzien().tydzien.biegowy.flat(),[])
+  assert.deepEqual(dzien().wskazowka,przed.wskazowka)
+  assert.equal(kalendarzBiegow(k.terminy.czytaj(p,s))({daty:[q.data]}),null)
+  assert.throws(()=>k.terminy.zapisz(p,c,{...zlecenie,id:1,wersja:1}),{kod:409})
+  k.terminy.decyzjaBiegu(p,c,{cel:q.cel,wersja:2,id:1,decyzja:'przywrócono'})
+  assert.equal(dzien().tydzien.biegowy.flat().length,1)
+  assert.deepEqual(dzien().wskazowka,paliwo)
+})
+
+test('Wpis sprzed wprowadzenia decyzji zachowuje datę, wersję, dystans i czas',t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'plan-xi-')),'klub.db')
+  const db=new DatabaseSync(plik)
+  try{
+    db.exec(`PRAGMA application_id=0x424d4b31;
+      PRAGMA user_version=1;
+      CREATE TABLE zdarzenia(nr INTEGER PRIMARY KEY, org TEXT, konto TEXT, rodzaj TEXT, data TEXT,
+        autor TEXT, klucz TEXT, wartosc INTEGER, UNIQUE(org,konto,autor,klucz)) STRICT;
+      CREATE TABLE plan_biegow(org TEXT,konto TEXT,trener TEXT,wersja INTEGER,id INTEGER,
+      data TEXT,typ TEXT,metry INTEGER,czas INTEGER,PRIMARY KEY(org,konto,trener,wersja)) STRICT`)
+    db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?)').run('bm','b2','demo',1,1,q.data,q.typ,q.metry,987)
+  }finally{db.close()}
+  const {plan,decyzja}=otworz(t,plik)
+  const wpis=plan().plan[0]
+  assert.deepEqual({...wpis},{id:1,wersja:1,data:q.data,typ:q.typ,metry:q.metry,czas:987,decyzja:'zapis'})
+  decyzja()
+  assert.deepEqual(plan().historia[1],wpis)
 })

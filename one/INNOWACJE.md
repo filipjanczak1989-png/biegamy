@@ -29,3 +29,5 @@ INN 08 i 12 • strony archiwum dotyczą tylko historii mobilności. Nie przypis
 Zasada wspólna dla INN 07 i 09 • ani prognoza, ani zapis gry nie są wejściem podglądu wykonania planu po imporcie. Nadal bez awansu statusu.
 
 Alpha XI • żaden z 15 statusów nie zmienił się. Plan klubowy i odczyt wersji pozostają poza wynikami Race Lab, grą i paszportem.
+
+Alpha XI po przejściu trasy • INN 09 pozostaje osobne. Zapis dwóch wyników w grze nie zapewnia jeszcze odtwarzania trajektorii. INN 10 ma na mecie reakcję na ukończenie. To nadal za mało na odbiór komentatora. Statusy 15 pozycji bez zmian.

@@ -159,12 +159,36 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         przycisk(r,'Anuluj',()=>edytor.replaceChildren())
         edytor.scrollIntoView({block:'nearest'})
       }
+      function potwierdz(w,cofnij){
+        edytor.replaceChildren()
+        el(edytor,'h3',cofnij?'Przywrócić bieg?':'Odwołać bieg?')
+        el(edytor,'p',h.podopieczny+' · '+opis(w))
+        el(edytor,'p','Historia zmian i zapisane aktywności pozostaną bez zmian.')
+        const decyzja=cofnij?'przywrócono':'odwołano'
+        przycisk(edytor,cofnij?'Potwierdź przywrócenie':'Potwierdź odwołanie',async()=>{
+          await api('decyzjaBiegu',{cel,id:w.id,wersja,decyzja})
+          await dalej()
+          return cofnij?'Bieg wrócił do planu.':'Odwołano bieg.'
+        },'glowny')
+        przycisk(edytor,'Anuluj',()=>edytor.replaceChildren())
+        edytor.querySelector('button').focus()
+      }
       for(const w of plan){
         const wpis=el(blok,'div','','linia')
         el(wpis,'b',opis(w))
         if(cel){
           przycisk(wpis,'Zmień bieg',()=>edytuj(w))
+          przycisk(wpis,'Odwołaj bieg',()=>potwierdz(w,false))
           przycisk(wpis,'Kopiuj za tydzień',()=>edytuj(w,true))
+        }
+      }
+      if(h.biegi.odwolane?.length){
+        const lista=el(blok,'details')
+        el(lista,'summary','Odwołane biegi · '+h.biegi.odwolane.length)
+        for(const w of h.biegi.odwolane){
+          const wpis=el(lista,'div','','linia')
+          el(wpis,'b',opis(w))
+          if(cel)przycisk(wpis,'Przywróć bieg',()=>potwierdz(w,true))
         }
       }
       if(h.odczytBiegow?.nieprzeczytane){
@@ -180,12 +204,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const strona=el(d,'div')
         strona.tabIndex=-1
         async function pokazZmiany(od){
-          const wynik=od?await api('historiaBiegow',{...zakres,wersja,od}):h.biegi
+          const wynik=od?await api('historiaBiegow',{...(cel?{cel}:{}),wersja,od}):h.biegi
           strona.replaceChildren()
           const nawigacja=el(strona,'div','','wiersz')
           if(wynik.nowsze)przycisk(nawigacja,'Nowsze zmiany',()=>pokazZmiany(wynik.nowsze))
           if(wynik.starsze)przycisk(nawigacja,'Starsze zmiany',()=>pokazZmiany(wynik.starsze))
-          for(const w of wynik.historia)el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+opis(w))
+          for(const w of wynik.historia)el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+(w.decyzja==='zapis'?'':w.decyzja+' · ')+opis(w))
           if(od)requestAnimationFrame(()=>strona.focus())
         }
         await pokazZmiany()

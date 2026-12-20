@@ -1,4 +1,15 @@
-# BiegaMy One • Alpha IX
+# BiegaMy One • Alpha XI
+
+Stan początkowy 93d7cd01. Pełny test a2d298f8 poprzedza rozszerzenie o odwoływanie biegów. Bieżące instrukcje w [przekazaniu](FABLE_HANDOFF.md), dowody i nieudane próby w [wynikach](TEST_RESULTS.md). Kolejne sekcje zachowują wcześniejsze odbiory.
+
+| Ścieżka | Zmiana od Alpha X | Granica weryfikacji |
+| --- | --- | --- |
+| Trener i zawodnik | Datowane biegi, korekta, kopia, powiadomienia i przywracanie po odwołaniu | Wspólna baza próbna. Bez integracji z kontami rzeczywistymi |
+| Dzień | Oryginalny kalendarz pokazuje metry, paliwo korzysta z bieżącego planu | Import porównuje wynik. Nie zatwierdza aktywności |
+| Jedzenie | Siedem dni z wpisami i brakami na komputerze i offline w pakiecie 0.6 | Chrome na wypakowanych zasobach. Bez potwierdzenia Samsunga |
+| World | Pełne 800 m i ponowna gra w historii | Symulator, Low. Brak dowodu stałej wydajności Medium |
+
+## Archiwum Alpha IX
 
 Porównanie 6153e820ff54d1a45ae49b8b01bdc8dd3bca42d8 z 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf. Zakres lokalny. [Odtworzenie](FABLE_HANDOFF.md), [wyniki](TEST_RESULTS.md), [każda pozycja przed i po](POROWNANIE_IX.md), [15 osobnych innowacji](INNOWACJE.md).
 
@@ -88,3 +99,5 @@ World • dodano pojedynczy znacznik ukończenia rysowania w WebGL 2 i pominięc
 43e8c7cf łączy datowane biegi z oryginalnym rendererem, stronicuje historię i sprawdza aktualność wersji po imporcie bez pobierania całego dziennika. [Odczyt dnia w kalendarzu](widoki/xi-kalendarz.jpg).
 
 Kolejny pakiet [Jedzenie](widoki/xi-jedzenie.jpg) zlicza siedem dni wpisów lokalnie w SQLite lub IndexedDB. Brak zapisu nie jest zerem. Nowy APK 0.6-local zachowany obok 0.1 do 0.5. SHA-256 769c9288d4a47445d21d8f76a36aec10360351b2e1c5d678c24ddb78df7f472b. Patrz [telefon](TELEFON.md) i [kontrola pakietu](ANDROID_BUILD.md). Bez zmiany klasyfikacji APP-009.
+
+Alpha XI • po 2637a940 kolejne etapy to 43e8c7cf (kalendarz i historia), e5cfbab4 (jedzenie i zasoby APK 0.6) i a2d298f8 (pełna trasa World). W zamrożonej kopii a2d298f8 sprawdzono 24 składniki. Poprzednie katalogi i APK pozostawiono na miejscu. Porównanie ze stanem 93d7cd01 obejmuje jedno przejście z nierozpoczętych do pracy w toku, APP-004. Pozostałe 178 statusów bez zmiany. Zobacz [trasę](widoki/xi-meta.jpg), [jedzenie](widoki/xi-jedzenie.jpg) i [kalendarz](widoki/xi-kalendarz.jpg).

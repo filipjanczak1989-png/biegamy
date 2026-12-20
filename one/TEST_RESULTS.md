@@ -243,3 +243,9 @@ APK 0.6 • pierwsza kompilacja zakończona odmową zapisu R.jar. Ponowienie off
 Alpha XI • 137/137 One, 11/11 World, 1/1 Next. Pierwszy przebieg mutacji zatrzymał się na dwóch miejscach pasujących do wzorca dziennego makro. Rozdzielono dzień i tydzień, sprawdzono brak danych bez porcji. Ponowienie wykryło 45/45, 32/32 i 10/10. Chrome na zasobach APK 0.5 i 0.6 przeszedł pełną próbę, w tym odtworzenie i zmianę tygodnia. World 26 m, 10 pkt, 30 FPS, największa luka 699 ms. Instalacja na telefonie nadal niepotwierdzona.
 
 World • node one/proba.mjs --meta zakończone kodem 0. Wynik i ograniczenia w PERFORMANCE_REPORT.md. Zrzut widoki/xi-meta.jpg. Próg pauzy bez zmian. Limit testu 310 s dotyczy tylko tej dłuższej ścieżki.
+
+Po a2d298f8 • test starszego formatu początkowo zwrócił 503, bo próbna baza nie miała application_id ani user_version. Odtworzono nagłówek i tabelę zdarzeń wcześniejszego formatu bez osłabiania kontroli. node --test one/terminy.test.mjs 14/14, node one/odbior-restart.mjs kod 0 w trzech procesach na tych samych próbnych bazach. Sprawdzono anulowanie po korekcie, ponowienie po restarcie, odmowę zawodnikowi, przywrócenie 10 001 m i cztery wersje.
+
+Pełna regresja a2d298f83dbc93a299e0d120d779d4fe39b4e74b przed odwoływaniem biegów. Świeży klon jednej gałęzi, pusty cache npm, 24 składniki, osobna próba dwóch procesów. 103 zestawy, 5070 testów, 5069 zaliczonych, 0 porażek, 1 pominięty (migracja poza commitem), 464888,0836 ms, wyjście 0, czyste drzewo. Późniejsze odwołania w osobnym przebiegu Chrome --biegi, kod 0.
+
+Kod odwołań • po pełnym przebiegu a2d298f8 ponownie uruchomiono zestawy One 141/141, World 11/11, Next 1/1 i mutacje 48/48, 32/32, 10/10. Chrome 390 × 844 i 1366 × 940 przeszedł --biegi łącznie z 36 wersjami planu. Zrzut widoki/xi-odwolanie.jpg.

@@ -131,8 +131,26 @@ await testuj(async login=>{
   assert.deepEqual(await api('historiaGry',inna),[])
   assert.equal((await api('dzien',inna)).kcal,0)
   assert.deepEqual((await api('medale',inna)).historia,[])
+  const wynik=await api('decyzjaBiegu',trener,{cel:'b2',wersja:2,id:1,decyzja:'odwołano'},0)
+  assert.equal(wynik.wersja,3)
+})
+await testuj(async login=>{
+  const s=await login('b2')
+  const trener=await login('demo')
+  const decyzja={cel:'b2',wersja:2,id:1,decyzja:'odwołano'}
+  assert.equal((await api('decyzjaBiegu',trener,decyzja,0)).ponowienie,true)
+  const h=await api('historiaSerii',s,{},0)
+  assert.deepEqual(h.biegi.plan,[])
+  assert.equal(h.biegi.odwolane[0].metry,10001)
+  assert.equal(h.odczytBiegow.nieprzeczytane,2)
+  assert.equal((await post('decyzjaBiegu',s,decyzja,0)).status,403)
+  await api('decyzjaBiegu',trener,{...decyzja,wersja:3,decyzja:'przywrócono'},0)
+  const po=await api('historiaSerii',s,{},0)
+  assert.equal(po.biegi.plan[0].metry,10001)
+  assert.deepEqual(po.biegi.historia.map(w=>w.wersja),[4,3,2,1])
+  assert.equal(po.importy.wyniki[0].planned_training_id,null)
 })
 for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny']){
   assert.ok(statSync(join(katalog,n+'.sqlite')).size>0)
 }
-console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po restarcie, izolacja')
+console.log('OK: trzy procesy, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po restarcie, izolacja')

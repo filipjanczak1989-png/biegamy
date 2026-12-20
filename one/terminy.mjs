@@ -23,22 +23,33 @@ export function terminy(db){
     typ TEXT NOT NULL,metry INTEGER NOT NULL,czas INTEGER NOT NULL,
     PRIMARY KEY(org,konto,trener,wersja)
   ) STRICT`)
-  const lista=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow
+  // Lokalna baza One. Poprzednie wersje to zwykłe zlecenia.
+  db.exec('BEGIN IMMEDIATE')
+  try{
+    if(!db.prepare('PRAGMA table_info(plan_biegow)').all().some(x=>x.name==='decyzja')){
+      db.exec("ALTER TABLE plan_biegow ADD COLUMN decyzja TEXT NOT NULL DEFAULT 'zapis' CHECK(decyzja IN ('zapis','odwołano','przywrócono'))")
+    }
+    db.exec('COMMIT')
+  }catch(e){
+    db.exec('ROLLBACK')
+    throw e
+  }
+  const lista=db.prepare(`SELECT wersja,id,data,typ,metry,czas,decyzja FROM plan_biegow
     WHERE org=? AND konto=? AND trener=? ORDER BY wersja DESC LIMIT 1`)
-  const archiwum=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow
+  const archiwum=db.prepare(`SELECT wersja,id,data,typ,metry,czas,decyzja FROM plan_biegow
     WHERE org=? AND konto=? AND trener=? AND wersja<=? ORDER BY wersja DESC LIMIT ?`)
   // Wersja aktualna każdego biegu jest niezależna od oglądanej strony.
   const aktualny=`NOT EXISTS(SELECT 1 FROM plan_biegow AS n WHERE n.org=b.org AND n.konto=b.konto
       AND n.trener=b.trener AND n.id=b.id AND n.wersja>b.wersja)`
-  const aktywne=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow AS b
+  const aktywne=db.prepare(`SELECT wersja,id,data,typ,metry,czas,decyzja FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND ${aktualny} ORDER BY data,id`)
   db.exec('CREATE INDEX IF NOT EXISTS historia_biegu ON plan_biegow(org,konto,trener,id,wersja)')
   const wTygodniu=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND data BETWEEN ? AND date(?, '+6 days')
-    AND ${aktualny} ORDER BY id`)
-  const poNumerze=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow
+    AND ${aktualny} AND decyzja<>'odwołano' ORDER BY id`)
+  const poNumerze=db.prepare(`SELECT id,data,typ,metry,decyzja FROM plan_biegow
     WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
-  const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?)')
+  const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?,?)')
   function zakres(p,s,cel){
     const k=p.kontekst(s)
     const trener=k.rola==='trener'
@@ -79,8 +90,10 @@ export function terminy(db){
     const klucz=zakres(p,s,cel)
     if(!klucz)return null
     const wersja=lista.get(...klucz)?.wersja??0
-    const plan=aktywne.all(...klucz)
-    return {wersja,plan,...strona(klucz,wersja,wersja),biegi:[...biegi]}
+    const obecne=aktywne.all(...klucz)
+    const plan=obecne.filter(w=>w.decyzja!=='odwołano')
+    const odwolane=obecne.filter(w=>w.decyzja==='odwołano')
+    return {wersja,plan,odwolane,...strona(klucz,wersja,wersja),biegi:[...biegi]}
   }
   function ostatniaWersja(p,s,cel){
     const klucz=zakres(p,s,cel)
@@ -103,6 +116,16 @@ export function terminy(db){
   function zapisz(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
     sprawdz(q)
+    return zmiana(p,s,q,'zapis')
+  }
+  function decyzjaBiegu(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='cel,decyzja,id,wersja')
+    wymagaj(Number.isSafeInteger(q.id)&&q.id>0&&Number.isSafeInteger(q.wersja)&&q.wersja>=q.id)
+    wymagaj(['odwołano','przywrócono'].includes(q.decyzja))
+    return zmiana(p,s,q,q.decyzja)
+  }
+  function zmiana(p,s,q,decyzja){
     const klucz=zakres(p,s,q.cel)
     db.exec('BEGIN IMMEDIATE')
     try{
@@ -110,14 +133,18 @@ export function terminy(db){
       const wersja=ostatni?.wersja??0
       const id=q.id??q.wersja+1
       const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data
-      const ponowienie=wersja===q.wersja+1&&tenSam(ostatni)
+      const ponowienie=wersja===q.wersja+1&&ostatni.id===id&&ostatni.decyzja===decyzja&&
+        (decyzja!=='zapis'||tenSam(ostatni))
       if(!ponowienie){
         wymagaj(wersja===q.wersja,409)
+        const stary=q.id===null?null:poNumerze.get(...klucz,id)
         if(q.id!==null){
-          const stary=poNumerze.get(...klucz,id)
-          wymagaj(stary&&!tenSam(stary),409)
+          wymagaj(stary,409)
+          wymagaj((stary.decyzja==='odwołano')===(decyzja==='przywrócono'),409)
+          if(decyzja==='zapis')wymagaj(!tenSam(stary),409)
         }
-        dopisz.run(...klucz,wersja+1,id,q.data,q.typ,q.metry,Date.now())
+        const wpis=decyzja==='zapis'?q:stary
+        dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry,Date.now(),decyzja)
       }
       db.exec('COMMIT')
       return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
@@ -135,7 +162,7 @@ export function terminy(db){
     }
     return dni
   }
-  return {czytaj,zapisz,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

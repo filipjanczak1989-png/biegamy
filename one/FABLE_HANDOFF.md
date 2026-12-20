@@ -1,6 +1,6 @@
 # Odbiór niezależny • BiegaMy One
 
-Alpha XI • kod odbiorowy 2637a940e5c22705621211224fe9adae2a4e796f w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Alpha XI • kod odbiorowy a2d298f83dbc93a299e0d120d779d4fe39b4e74b w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Poniższe polecenia sprawdzają zamrożony kod. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
@@ -11,7 +11,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach 2637a940e5c22705621211224fe9adae2a4e796f
+git switch --detach a2d298f83dbc93a299e0d120d779d4fe39b4e74b
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
@@ -28,6 +28,7 @@ node one/mutacje-ix.mjs
 $env:BM_CHROMIUM = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:BM_PROBA_LOKALNA = '1'
 node one/proba.mjs
+node one/proba.mjs --meta
 ```
 
 Próba Chrome z BM_PROBA_LOKALNA=1 zapisuje zrzuty w profilu tymczasowym. Aby zachować konkretny widok, ustaw BM_ZRZUT na nazwę bez rozszerzenia, np. x-wizyta. Użyj kopii roboczej do przeglądarki. Nie commituj powtórzonych zdjęć. W teście przeglądarkowym Studio używa pamięci. Osobna próba odbior-restart.mjs uruchamia dwa procesy serwera z tymi samymi lokalnymi bazami. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
@@ -61,3 +62,5 @@ Polecenia powyżej wykonaj dla właściwego SHA. W Chrome sprawdź osobno node o
 Po 2637a940 • do późniejszego kodu użyj osobnego klonu i node one/proba.mjs --biegi. Oprócz poprzednich kontroli dochodzą odczyt 7,125 km w ramce kalendarza i przejście przez granicę 30 rewizji w obie strony. Zasoby APK 0.5 porównuj tylko na zamrożonym 2637a940, bo późniejsze źródła panelu różnią się od starego APK.
 
 Dalsze prace • przy sprawdzaniu pakietu 0.6 porównuj zasoby 0.5 jako BM_POPRZEDNIE_APK i 0.6 jako BM_ZASOBY_APK na kodzie 0.6. Bez obu katalogów próbę offline odtworzysz z samych źródeł. Zobacz [budowanie](ANDROID_BUILD.md), [telefon](TELEFON.md) oraz [dziennik](widoki/xi-jedzenie.jpg). Do oceny rozróżnienia braków od wartości zerowych użyj node --test one/zywienie.test.mjs.
+
+Rozszerzenie po a2d298f8 • w osobnej kopii z kodem odwołań uruchom node one/odbior-restart.mjs (teraz trzy kolejne procesy) i node one/proba.mjs --biegi. Po potwierdzeniu odwołania zawodnik ma widzieć bieg w osobnej sekcji, bez możliwości edycji. Zmień rolę na trenera, wybierz Analizę serii, rozwiń Odwołane biegi i przywróć wpis. W historii sprawdź zachowanie identyfikatora i obu wersji. Nie podłączaj magazynu tej kopii do starszego programu.

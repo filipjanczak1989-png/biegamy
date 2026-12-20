@@ -35,3 +35,5 @@ Alpha XI • [trener](widoki/xi-plan.jpg) i [zawodnik](widoki/xi-dzien.jpg). Po 
 [Kalendarz 390 × 844](widoki/xi-kalendarz.jpg) odtwarza dystans 7,125 km z Mojego dnia. Wysokości wierszy dostosowują się do liczby treningów. Kalendarz pozostaje tylko do odczytu.
 
 [Podsumowanie siedmiu dni](widoki/xi-jedzenie.jpg) • 390 × 844 w Chrome. Porównano rozkład siedmiu dni i widoczność nawigacji z dziennikiem jednego dnia. Widać, które dni nie mają danych i ilu wpisów dotyczy skład.
+
+Widok zawodnika 390 × 844 po odwołaniu w widoki/xi-odwolanie.jpg. Odwołany bieg wyświetla się poza listą aktywnych. Widać 5,033 km bez utraty metrów i oddzielny przycisk potwierdzenia odczytu. Pełna historia wymaga przewijania. Test z emulacją szerokości w Chrome.

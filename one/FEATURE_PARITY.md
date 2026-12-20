@@ -42,3 +42,5 @@ B • po 2637a940 oryginalny kalendarz przyjmuje datowane dystanse. Sprawdzono s
 Jedzenie • ten sam bilans posiłków w lokalnym klubie i samodzielnym APK 0.6. Siedem polskich dat kończy się datą otwartego dziennika. Energia obejmuje tylko zapisane wpisy, makro wyłącznie etykiety, bez szacowania braków. Wynik obliczany z dziennika przy każdym wywołaniu. Brak bazy przepisów i celów żywieniowych.
 
 G • [Meta World](widoki/xi-meta.jpg). Chrome przez przyciski i suwak przeszedł całą pętlę w czasie rzeczywistym, ominął przeszkody, zebrał 16 obręczy i 4 bramki. Zapis 660 pkt, ponowna gra do 26 m, zapis 10 pkt i dwa wpisy wirtualne w historii. Bez testu fizycznej bieżni i bez restartu w trakcie tej trasy.
+
+B i C • po a2d298f8. Trener anuluje otwarte potwierdzenie, następnie odwołuje konkretny bieg. Zawodnik widzi pozycję osobno bez przycisku przywrócenia. Trener przywraca bieg i widzi obie decyzje w historii. Dostęp przez Analizę serii. Próba Chrome --biegi oraz testy HTTP i restartu. Nadal brak pełnego obiegu z generatora.

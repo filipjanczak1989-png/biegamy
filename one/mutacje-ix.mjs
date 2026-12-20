@@ -19,6 +19,9 @@ const grupy=[
     ['wymagaj(autor===k.konto,403)','wymagaj(true,403)'],
     ['q.metry>0','q.metry>=0'],
     ['AND n.wersja>b.wersja','AND 0'],
+    ["AND decyzja<>'odwołano'","AND 1"],
+    ["ostatni.decyzja===decyzja","true"],
+    ["(stary.decyzja==='odwołano')===(decyzja==='przywrócono')","true"],
     ['wersja-nr','wersja']
   ]],
   ['plan-importu.test.mjs','plan-importu.mjs',[
