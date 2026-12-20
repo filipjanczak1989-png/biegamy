@@ -329,6 +329,22 @@ try{
     await rozmiar(390,844)
     await foto('xi-dzien','Spokojny bieg · 7,125\u00a0km')
     assert.match(await js("document.querySelector('.dni-planu [aria-current=date]').textContent"),/Spokojny bieg · 7,125\u00a0km/)
+    await klik('Kalendarz')
+    await ekran('Plan zatwierdzony ·')
+    for(let i=0;i<80&&!await js("document.querySelector('iframe')?.dataset.gotowy");i++)await czekaj(80)
+    assert.equal(await js("document.querySelector('iframe')?.dataset.gotowy"),'tak')
+    const punkt=sessionId
+    sessionId=undefined
+    const ramki=(await polecenie('Target.getTargets')).targetInfos
+    const kalendarz=ramki.find(t=>t.url===adres+'/tydzien.html')
+    sessionId=kalendarz?(await polecenie('Target.attachToTarget',{targetId:kalendarz.targetId,flatten:true})).sessionId:punkt
+    const daneKalendarza=await polecenie('Runtime.evaluate',{contextId:kalendarz?undefined:ramkaId,
+      expression:"Array.from(document.querySelectorAll('.card-main'),x=>x.textContent)",returnByValue:true})
+    assert.deepEqual(daneKalendarza.result.value,['7,125\u00a0km'])
+    sessionId=punkt
+    await foto('xi-kalendarz','Wróć do tygodnia')
+    await klik('Wróć do tygodnia')
+    await klik('Mój dzień')
     await klik('Zmiany w planie · 4')
     await klik('Oznacz zmiany jako przeczytane')
     await ekran('Przeczytano zmiany do wersji 4.')
@@ -337,7 +353,30 @@ try{
     await ekran('Wiadomości')
     assert.equal(await js("document.body.innerText.includes('Zmiany w planie')"),false)
     assert.equal(blad,false)
-    console.log('Tylko kalendarz biegów i import')
+    // Zasiej historię przez ten sam lokalny kontrakt, bez ingerencji w SQLite.
+    const historia=async(typ,q,sesja)=>{
+      const r=await fetch(adres+'/v1',{method:'POST',headers:{origin:adres,'content-type':'application/json'},
+        body:JSON.stringify({typ,q,sesja,rewizja:0}),signal:AbortSignal.timeout(6000)})
+      assert.equal(r.status,200)
+      return r.json()
+    }
+    const trener=await historia('demo',{konto:'demo'})
+    for(let i=4;i<34;i++){
+      await historia('zlecBieg',{cel:'demo',id:i===4?null:5,wersja:i,metry:5000+i,typ:'Rytmy',data:'2026-01-15'},trener)
+    }
+    await klik('Odśwież widok')
+    await klik('Zmiany w planie · 30')
+    await ekran('Historia planu · 34')
+    await js("[...document.querySelectorAll('summary')].find(x=>x.textContent.startsWith('Historia planu')).click()")
+    await ekran('Wersja 34 ·')
+    await klik('Starsze zmiany')
+    await ekran('Wersja 1 ·')
+    assert.equal(await js("document.body.innerText.includes('Wersja 5 ·')"),false)
+    await klik('Nowsze zmiany')
+    await ekran('Wersja 5 ·')
+    assert.equal(await js("document.body.innerText.includes('Wersja 4 ·')"),false)
+    assert.equal(blad,false)
+    console.log('Tylko kalendarz biegów, import i stronicowanie')
   }else{
   if(!process.argv.includes('--telefon'))await scenariuszKlubu()
   async function scenariuszKlubu(){

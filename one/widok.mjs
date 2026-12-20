@@ -177,7 +177,18 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(historia.length){
         const d=el(blok,'details')
         el(d,'summary','Historia planu · '+wersja)
-        for(const w of historia)el(d,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+opis(w))
+        const strona=el(d,'div')
+        strona.tabIndex=-1
+        async function pokazZmiany(od){
+          const wynik=od?await api('historiaBiegow',{...zakres,wersja,od}):h.biegi
+          strona.replaceChildren()
+          const nawigacja=el(strona,'div','','wiersz')
+          if(wynik.nowsze)przycisk(nawigacja,'Nowsze zmiany',()=>pokazZmiany(wynik.nowsze))
+          if(wynik.starsze)przycisk(nawigacja,'Starsze zmiany',()=>pokazZmiany(wynik.starsze))
+          for(const w of wynik.historia)el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+opis(w))
+          if(od)requestAnimationFrame(()=>strona.focus())
+        }
+        await pokazZmiany()
       }
     }
     if(h.importy&&h.importy.stan!=='brak wpisów'){

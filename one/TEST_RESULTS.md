@@ -233,3 +233,7 @@ Przebiegi robocze przed zamrożeniem kalendarza • test importu najpierw 409 be
 Po zmianie kolejki World i powiadomień • kod 0 w Chrome dla pełnej próby, --world i --biegi. Pełna próba obejmuje awarię WebGL przez rozszerzenie testowe, dwie karty, odwołanie zgody, Studio, 500 profili, odczyt 31 wpisów, przerwany zapis offline i przejście zasobów APK 0.4 do 0.5 przy tym samym IndexedDB. Osobny scenariusz --biegi sprawdza oznaczenie wersji oraz ponowne otwarcie dnia. Potwierdzono również odczyt w dwóch procesach przez odbior-restart.mjs.
 
 Osobno One 133/133, World 11/11, Next 1/1. Wykryte mutacje 39/39, 32/32 i 10/10. Zakres obejmuje odrzucanie kolizji wersji, korekty tygodnia, odczyt zmiany i nieblokujące sprawdzanie znacznika GPU.
+
+Pełna regresja kodu odbiorowego 2637a940e5c22705621211224fe9adae2a4e796f w świeżym klonie. Pusty cache npm, 24/24 składniki i ponowienie restartu. W 438340,9695 ms wykonano 103 zestawy, 5066 testów, 5065 zaliczonych, 0 błędów, 0 anulowanych i jedno pominięcie dotyczące migracji poza commitem. Końcowy SHA zgodny i git status czysty. Nie obejmuje późniejszych prac.
+
+Osobny kalendarz i stronicowanie po 2637a940 • One 135/135, World 11/11, Next 1/1. Mutacje 41/41, 32/32 i 10/10. Przeszedł test dwóch procesów i wyodrębniony przebieg Chrome --biegi.

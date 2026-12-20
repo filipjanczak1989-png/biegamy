@@ -1,4 +1,5 @@
 import {biblioteka} from './platforma.mjs'
+const limit=30
 const biegi=biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x))
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
@@ -23,13 +24,18 @@ export function terminy(db){
     PRIMARY KEY(org,konto,trener,wersja)
   ) STRICT`)
   const lista=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow
-    WHERE org=? AND konto=? AND trener=? ORDER BY wersja DESC`)
+    WHERE org=? AND konto=? AND trener=? ORDER BY wersja DESC LIMIT 1`)
+  const archiwum=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow
+    WHERE org=? AND konto=? AND trener=? AND wersja<=? ORDER BY wersja DESC LIMIT ?`)
+  // Wersja aktualna każdego biegu jest niezależna od oglądanej strony.
+  const aktualny=`NOT EXISTS(SELECT 1 FROM plan_biegow AS n WHERE n.org=b.org AND n.konto=b.konto
+      AND n.trener=b.trener AND n.id=b.id AND n.wersja>b.wersja)`
+  const aktywne=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND ${aktualny} ORDER BY data,id`)
   db.exec('CREATE INDEX IF NOT EXISTS historia_biegu ON plan_biegow(org,konto,trener,id,wersja)')
   const wTygodniu=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND data BETWEEN ? AND date(?, '+6 days')
-    AND NOT EXISTS(SELECT 1 FROM plan_biegow AS n WHERE n.org=b.org AND n.konto=b.konto
-      AND n.trener=b.trener AND n.id=b.id AND n.wersja>b.wersja)
-    ORDER BY id`)
+    AND ${aktualny} ORDER BY id`)
   const poNumerze=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow
     WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
   const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?)')
@@ -72,11 +78,27 @@ export function terminy(db){
   function czytaj(p,s,cel){
     const klucz=zakres(p,s,cel)
     if(!klucz)return null
-    const historia=lista.all(...klucz)
-    const ostatnie=new Map()
-    for(const w of historia)if(!ostatnie.has(w.id))ostatnie.set(w.id,w)
-    const plan=[...ostatnie.values()].sort((a,b)=>a.data.localeCompare(b.data)||a.id-b.id)
-    return {wersja:historia[0]?.wersja??0,plan,historia,biegi:[...biegi]}
+    const wersja=lista.get(...klucz)?.wersja??0
+    const plan=aktywne.all(...klucz)
+    return {wersja,plan,...strona(klucz,wersja,wersja),biegi:[...biegi]}
+  }
+  function ostatniaWersja(p,s,cel){
+    const klucz=zakres(p,s,cel)
+    if(klucz)return lista.get(...klucz)?.wersja??0
+  }
+  function strona(klucz,wersja,od){
+    const historia=archiwum.all(...klucz,od,limit)
+    return {historia,starsze:od>limit?od-limit:null,nowsze:od<wersja?od+limit:null}
+  }
+  function historiaBiegow(p,s,q){
+    const trener=p.kontekst(s).rola==='trener'
+    wymagaj(q&&Object.keys(q).sort().join()===(trener?'cel,od,wersja':'od,wersja'))
+    const klucz=zakres(p,s,q.cel)
+    wymagaj(klucz,403)
+    const {od,wersja}=q
+    wymagaj(Number.isSafeInteger(od)&&od>0&&Number.isSafeInteger(wersja)&&od<=wersja&&(wersja-od)%limit===0)
+    wymagaj(wersja===lista.get(...klucz)?.wersja,409)
+    return strona(klucz,wersja,od)
   }
   function zapisz(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
@@ -113,7 +135,7 @@ export function terminy(db){
     }
     return dni
   }
-  return {czytaj,zapisz,tydzien,powiadomienie,odczytano}
+  return {czytaj,zapisz,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

@@ -37,3 +37,5 @@ Import próbny • brak zatwierdzonego datowanego kalendarza i mapowania profilu
 Alpha XI • wcześniejsze ograniczenie braku kalendarza częściowo rozwiązane w lokalnej relacji. Brak synchronizacji z usługą zewnętrzną. Osobny widok kalendarza i generator nadal wymagają pracy. Historia wszystkich rewizji biegu nie ma jeszcze stronicowania. Ta ścieżka nie jest obecna w APK 0.5.
 
 World • sporadyczna pauza pozostaje otwarta. Próba Chrome kończy rozgrywkę przez Stop po zdobyciu punktów. Meta na 800 m jest sprawdzona w logice. Brakuje przejścia całej pętli w przeglądarce z ponowieniem gry.
+
+Po 2637a940 • historia zmian ma strony po 30 pozycji, aktywne biegi nadal w jednym widoku. Osobny kalendarz odbiera datowane biegi. Generator i synchronizacja pozostają otwarte.

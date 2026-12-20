@@ -66,7 +66,7 @@ Porównać obie role przed decyzją, po akceptacji i po korekcie. Brak danych ni
 ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru
 ---|---|---|---|---|---
 APP-001 | P0 | Dzień, kalendarz i przypomnienia | W trakcie | W trakcie | przypomnienia i zgodność całego dnia
-APP-004 | P0 | Generator, plan dnia i plan trenera | Nie rozpoczęto | W trakcie | generator, pełny kalendarz i synchronizacja
+APP-004 | P0 | Generator, plan dnia i plan trenera | Nie rozpoczęto | W trakcie | generator, edycja z kalendarza i synchronizacja
 APP-005 | P0 | Realizacja i analiza treningów | Nie rozpoczęto | W trakcie | datowany kalendarz biegów i zapis potwierdzonych powiązań
 APP-006 | P0 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One
 APP-017 | P0 | Raporty, uwagi i czat | Demonstrator | Demonstrator | pozostałe dyscypliny i raporty

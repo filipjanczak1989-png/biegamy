@@ -7,7 +7,9 @@ const grupy=[
   ['terminy.test.mjs','terminy.mjs',[
     ['if(!ponowienie)','if(true)'],
     ['wymagaj(wersja===q.wersja,409)','wymagaj(true,409)'],
-    ['if(!ostatnie.has(w.id))','if(true)'],
+    ['ORDER BY data,id','ORDER BY id'],
+    ['wersja<=? ORDER BY wersja DESC LIMIT ?','wersja<? ORDER BY wersja DESC LIMIT ?'],
+    ['wersja===lista.get(...klucz)?.wersja','true'],
     ['wymagaj(autor===k.konto,403)','wymagaj(true,403)'],
     ['q.metry>0','q.metry>=0'],
     ['AND n.wersja>b.wersja','AND 0'],

@@ -31,3 +31,5 @@ Historia zawodnika przy 390 × 844 • [przed](widoki/x-historia-przed.jpg) i [p
 W widoku historii [podgląd importu](widoki/x-import.jpg) oddziela datę biegu od tygodnia mobilności. Komunikat o braku zmiany planu pozostaje widoczny pod wynikiem. Zweryfikowany w mobilnym układzie Chrome na syntetycznym planie.
 
 Alpha XI • [trener](widoki/xi-plan.jpg) i [zawodnik](widoki/xi-dzien.jpg). Po przeglądzie dodano nazwę zawodnika przy zmianie, połączono km z liczbą na małym ekranie i poprawiono sprzeczność dzisiejszego biegu z szablonem w tygodniu. Chrome sprawdza aktualny wiersz oraz brak edycji w roli zawodnika.
+
+[Kalendarz 390 × 844](widoki/xi-kalendarz.jpg) odtwarza dystans 7,125 km z Mojego dnia. Wysokości wierszy dostosowują się do liczby treningów. Kalendarz pozostaje tylko do odczytu.

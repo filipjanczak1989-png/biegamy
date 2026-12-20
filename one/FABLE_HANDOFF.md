@@ -1,6 +1,6 @@
 # Odbiór niezależny • BiegaMy One
 
-Alpha X • kod odbiorowy f550a5dd6077fa7701c3e4a0996a4a996851d1a8 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Alpha XI • kod odbiorowy 2637a940e5c22705621211224fe9adae2a4e796f w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Poniższe polecenia sprawdzają zamrożony kod. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
@@ -11,7 +11,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach f550a5dd6077fa7701c3e4a0996a4a996851d1a8
+git switch --detach 2637a940e5c22705621211224fe9adae2a4e796f
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
@@ -57,3 +57,5 @@ Import • node --test one/plan-importu.test.mjs. Zestaw obejmuje kontrakt kalen
 ## Alpha XI • dodatkowe kontrole
 
 Polecenia powyżej wykonaj dla właściwego SHA. W Chrome sprawdź osobno node one/proba.mjs --biegi i node one/proba.mjs --world. Nie uruchamiaj prób jednocześnie. Wybierz Studio • trzy role, Analiza serii, Zaplanuj bieg, Sprawdź plan i Zatwierdź bieg. Przełącz na zawodnika i otwórz Mój dzień. Zmiany w planie prowadzą do Historii. Zmień datę jako trener i potwierdź odczyt na starszej karcie zawodnika. Nowa zmiana powinna pozostać. W zwykłej kopii brak kalendarza dotyczy już tylko profilu bez datowanego biegu. Użyj danych syntetycznych.
+
+Po 2637a940 • do późniejszego kodu użyj osobnego klonu i node one/proba.mjs --biegi. Oprócz poprzednich kontroli dochodzą odczyt 7,125 km w ramce kalendarza i przejście przez granicę 30 rewizji w obie strony. Zasoby APK 0.5 porównuj tylko na zamrożonym 2637a940, bo późniejsze źródła panelu różnią się od starego APK.

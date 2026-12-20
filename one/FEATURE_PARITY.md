@@ -36,3 +36,5 @@ Podgląd biegów • użycie oryginalnej reguły domknij-plan bez aktualizacji s
 Trener z aktywnym przypisaniem zatwierdza bieg w Analizie serii. Zawodnik widzi go w Historii i w bieżącym tygodniu Mojego dnia. Dystans planu jest w metrach, interfejs pokazuje kilometry. Datowane biegi zastępują ogólną propozycję biegu w tym widoku, mobilność pozostaje. Wskazówka korzysta z istniejącego BM_JEDZENIE_PALIWO. Import pozostaje podglądem przez domknij-plan. Nie zamyka planu ani nie nalicza wyniku. Nie podłączono jeszcze generatora, pełnego kalendarza i samodzielnego APK.
 
 B • w Moim dniu liczba nieprzeczytanych zmian prowadzi do Historii. Potwierdzenie konkretnej wersji nie usuwa nowszego powiadomienia. Testy obejmują zmianę trenera i restart. Brak wiadomości push i zapisu w zewnętrznych usługach.
+
+B • po 2637a940 oryginalny kalendarz przyjmuje datowane dystanse. Sprawdzono stronę 34 wersji w Chrome oraz odczyt 61 rewizji w teście. Nowa korekta unieważnia stary kursor. Przy wielu jednostkach mobilność pozostaje w planie i zachowuje stan ukończenia.

@@ -39,8 +39,15 @@ async function pokazModul(nazwa,a,postep,dzien){
   }
   const gra=nazwa==='World'
   const tydzien=nazwa==='Kalendarz'
+  let biegi
+  if(tydzien){
+    const d=await api('dzien')
+    if(sygnal.aborted)return
+    if(d.data!==postep.data||d.tydzien.wersja!==postep.wersja||d.tydzien.plan.some((t,i)=>t!==a.plan[i]))throw Error('409')
+    biegi=d.tydzien.biegowy.map(lista=>lista.map(({typ,metry})=>({typ,metry})))
+  }
   const opis=el(root,'p',gra?'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
-    tydzien?'Plan zatwierdzony · tylko odczyt. Brak danych o dystansie i posiłkach.':
+    tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
     'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
   opis.setAttribute('role','status')
   const okno=el(root,'iframe')
@@ -60,7 +67,7 @@ async function pokazModul(nazwa,a,postep,dzien){
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
     if(tydzien&&w?.typ==='gotowy'){
-      okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie},'*')
+      okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
     }
     if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
     if(gra&&w?.typ==='wynik'){
