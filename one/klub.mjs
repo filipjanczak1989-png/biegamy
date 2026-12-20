@@ -121,6 +121,41 @@ export function klub(plik=':memory:'){
       const trener=k.rola==='trener'
       wymagaj(trener||k.rola==='zawodnik',403)
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype)
+      if(typ==='treningWizyty'){
+        wymagaj(!trener,403)
+        const zapis=Object.hasOwn(q,'krok')
+        wymagaj(Object.keys(q).sort().join()===(zapis?'krok,start,zajecia':'start,zajecia'))
+        const w=p.wykonaj(s,'mojeWizyty',{grafik:true}).wpisy.find(x=>x.zajecia===q.zajecia)
+        wymagaj(w?.obecny&&Number.isSafeInteger(q.start)&&w.start===q.start,409)
+        const zajecia=w.zajecia
+        wymagaj(zajecia==='rano'||zajecia==='wieczor')
+        const autor='studio/'+zajecia+'/'+w.start
+        const sql=db.prepare("SELECT COUNT(*) AS n FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND rodzaj='ruchWizyty'")
+        const odczyt=()=>sql.get(k.org,k.konto,autor).n
+        // Każdy znacznik jest ręcznym potwierdzeniem. Nie zasila karnetu ani wyników sportowych.
+        const etapy=zajecia==='rano'?['wykrokRotacja','mostek']:['birdDog','deadBug']
+        const cel=8
+        const stan=()=>({etapy,cel,ile:odczyt(),koniec:w.koniec})
+        if(!zapis)return stan()
+        wymagaj(w.koniec===null,409)
+        wymagaj(Number.isInteger(q.krok)&&q.krok>0&&q.krok<=etapy.length*cel)
+        db.exec('BEGIN IMMEDIATE')
+        try{
+          const n=odczyt()
+          wymagaj(q.krok<=n+1,409)
+          if(q.krok===n+1){
+            const data=new Date(w.start).toISOString().slice(0,10)
+            db.prepare("INSERT INTO zdarzenia(org,konto,autor,rodzaj,data,klucz,wartosc) VALUES(?,?,?,'ruchWizyty',?,?,?)")
+              .run(k.org,k.konto,autor,data,'krok/'+q.krok,q.krok)
+          }
+          const wynik=stan()
+          db.exec('COMMIT')
+          return wynik
+        }catch(e){
+          db.exec('ROLLBACK')
+          throw e
+        }
+      }
       const konto=trener?q.cel:k.konto
       const stan=trener?p.wykonaj(s,'raportSerii',{cel:konto}):p.wykonaj(s,'seria')
       const a=trener?null:p.wykonaj(s,'wlasne')

@@ -236,7 +236,7 @@ QA-020 | P0 | Rejestry, powtarzalny build, przekazanie, zgoda i niezależny audy
 FLOW-001 | P0 | A • Rejestracja do społeczności | W trakcie | W trakcie | konto, uwierzytelnienie i prywatne usługi
 FLOW-002 | P0 | B • Zaproszenie do zmiany planu | Demonstrator | Demonstrator | zaproszenie i współpraca w docelowych usługach
 FLOW-003 | P0 | C • Sesja trenera do raportu | Przetestowano integracyjnie | Przetestowano integracyjnie | pozostałe dyscypliny i grupy
-FLOW-004 | P0 | D • Rezerwacja do wyjścia | Demonstrator | Demonstrator | powitanie i wybór urządzenia
+FLOW-004 | P0 | D • Rezerwacja do wyjścia | Demonstrator | W trakcie | wybór urządzenia i pełna obsługa lokalizacji
 FLOW-005 | P0 | E • Lustro od wyboru do podsumowania | Nie rozpoczęto | Nie rozpoczęto | pozytywny, odmowa i granica
 FLOW-006 | P0 | F • Bieg z utratą sygnału do synchronizacji | Wymaga sprzętu | Wymaga sprzętu | pozytywny, odmowa i granica
 FLOW-007 | P0 | G • World od postaci do historii | Demonstrator | Demonstrator | wybór postaci i trwałość

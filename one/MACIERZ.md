@@ -2,8 +2,8 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 45
-- Demonstrator · 78
+- W trakcie · 46
+- Demonstrator · 77
 - Nie rozpoczęto · 27
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
@@ -177,7 +177,7 @@ QA-020 | Rejestry, powtarzalny build, przekazanie, zgoda i niezależny audyt | W
 FLOW-001 | A • Rejestracja do społeczności | W trakcie • oryginalny ekran powitalny i formularze | Próba częściowa · [oryginal.mjs](oryginal.mjs), [proba.mjs](proba.mjs) | Chromium bez wysłania formularza | konto, uwierzytelnienie i prywatne usługi
 FLOW-002 | B • Zaproszenie do zmiany planu | Demonstrator • Plan, zgoda, wykonanie, wiadomość i raport | Próba częściowa · [klub.test.mjs](klub.test.mjs) | część lokalna | zaproszenie i współpraca w docelowych usługach
 FLOW-003 | C • Sesja trenera do raportu | Przetestowano integracyjnie • mobilność do komentarza i raportu sezonu | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs), [widoki/sezon.jpg](widoki/sezon.jpg) | zmiana ról, odtworzenie i odrzucenie szkicu | pozostałe dyscypliny i grupy
-FLOW-004 | D • Rezerwacja do wyjścia | Demonstrator • klient do raportu wizyty | Widok · [odbior-restart.mjs](odbior-restart.mjs), [widoki/ix-wizyta.jpg](widoki/ix-wizyta.jpg) | Chrome i dwa procesy | powitanie i wybór urządzenia
+FLOW-004 | D • Rezerwacja do wyjścia | W trakcie • samoobsługa i ręczny trening | Próba częściowa · [odbior-restart.mjs](odbior-restart.mjs), [proba.mjs](proba.mjs), [widoki/xii-wizyta.jpg](widoki/xii-wizyta.jpg), [widoki/xii-trening.jpg](widoki/xii-trening.jpg) | Chrome, odmowa i trzy procesy | wybór urządzenia i pełna obsługa lokalizacji
 FLOW-005 | E • Lustro od wyboru do podsumowania | Nie rozpoczęto • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
 FLOW-006 | F • Bieg z utratą sygnału do synchronizacji | Wymaga sprzętu • plan | Dokumentacja · [FEATURE_PARITY.md](FEATURE_PARITY.md) | brak pełnej próby | pozytywny, odmowa i granica
 FLOW-007 | G • World od postaci do historii | Demonstrator • gra do wyniku wirtualnego | Próba częściowa · [AUDIT_RESPONSE.md](AUDIT_RESPONSE.md), [proba.mjs](proba.mjs) | Chrome w świeżym klonie | wybór postaci i trwałość

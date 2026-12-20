@@ -57,6 +57,42 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       else{
         const data=new Date(w.start).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})
         el(sekcja,'p','Start · '+data.replace(' o ', ' · '))
+        const q={zajecia:w.zajecia,start:w.start}
+        const trening=await api('treningWizyty',q)
+        const razem=trening.cel*trening.etapy.length
+        el(sekcja,'p','Potwierdzenia ręczne · '+trening.ile+' z '+razem)
+        if(w.koniec===null&&trening.ile<razem){
+          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':'Cześć! Tu Czesław. Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
+          przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Czesławem',async()=>{
+            const {ruchy}=await import('/silnik/czeslaw-next/body/biblioteka.mjs')
+            const {nazwa}=await import('/silnik/czeslaw-next/body/sesja.mjs')
+            function pokazRuch(stan){
+              root.replaceChildren()
+              const panel=el(root,'section','','prowadzenie')
+              el(panel,'small','Czesław · '+w.nazwa+' · bez kamery')
+              if(stan.koniec!==null||stan.ile===razem){
+                el(panel,'h1',stan.ile===razem?'Obie serie za nami!':'Recepcja zamknęła wizytę.')
+                el(panel,'p','Zapisano '+stan.ile+' z '+razem+' potwierdzeń w historii wizyty.')
+                przycisk(panel,'Wróć do wizyt',dalej)
+                return
+              }
+              const id=stan.etapy[Math.floor(stan.ile/stan.cel)]
+              const m=ruchy[id]
+              el(panel,'h1',nazwa(id))
+              el(panel,'p',m.opis)
+              el(panel,'strong',(stan.ile%stan.cel)+' / '+stan.cel,'licznik')
+              el(panel,'p',m.rada+' '+m.ograniczenie)
+              if(stan.ile===stan.cel)el(panel,'p','Pierwsza seria za nami. Odpocznij przed kolejną.','uwaga')
+              const menu=el(panel,'div','','wiersz')
+              przycisk(menu,'Potwierdź ruch',async()=>{
+                const wynik=await api('treningWizyty',{...q,krok:stan.ile+1})
+                pokazRuch(wynik)
+              },'glowny')
+              przycisk(menu,'Przerwij i zachowaj postęp',dalej)
+            }
+            pokazRuch(await api('treningWizyty',q))
+          },'glowny')
+        }
         if(w.koniec===null)el(sekcja,'strong','Sesja trwa.')
         else{
           const sekundy=Math.floor((w.koniec-w.start)/1000)

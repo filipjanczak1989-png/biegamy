@@ -51,15 +51,21 @@ const zlecenie={cel:'b2',data:'2026-01-01',typ:'Długi bieg',metry:10000,id:null
 let stara
 await testuj(async login=>{
   const rcp=await login('recepcja')
+  const s=stara=await login('b2')
   const w={klient:'b2',zajecia:'rano'}
   await api('rezerwuj',rcp,w)
   const statusy=await Promise.all([post('obecnosc',rcp,w),post('obecnosc',rcp,w)])
   assert.deepEqual(statusy.map(x=>x.status).sort(),[200,409])
   await api('rozpocznij',rcp,w)
+  const start=(await api('mojeWizyty',s)).wpisy.find(x=>x.nazwa==='Mobilność').start
+  const krok={zajecia:'rano',start,krok:1}
+  assert.equal((await post('treningWizyty',rcp,krok,0)).status,403)
+  assert.equal((await post('treningWizyty',s,{...krok,krok:2},0)).status,409)
+  const dwa=await Promise.all([1,2].map(()=>api('treningWizyty',s,krok,0)))
+  assert.deepEqual(dwa.map(x=>x.ile),[1,1])
   await api('rezerwuj',rcp,wieczor)
   await api('zwolnij',rcp,wieczor)
   await api('rezerwuj',rcp,{...wieczor,cykl:1})
-  const s=stara=await login('b2')
   const termin={zajecia:'wieczor',cykl:0}
   const rola=await login('demo')
   assert.equal((await api('zlecBieg',rola,zlecenie,0)).ponowienie,false)
@@ -88,7 +94,12 @@ await testuj(async login=>{
   const rcp=await login('recepcja')
   const w={klient:'b2',zajecia:'rano'}
   assert.equal((await post('obecnosc',rcp,w)).status,409)
+  const start=(await api('mojeWizyty',s)).wpisy.find(x=>x.nazwa==='Mobilność').start
+  const plan={zajecia:'rano',start}
+  assert.equal((await api('treningWizyty',s,plan,0)).ile,1)
+  for(let krok=2;krok<=16;krok++)assert.equal((await api('treningWizyty',s,{...plan,krok},0)).ile,krok)
   await api('zakoncz',rcp,w)
+  assert.equal((await post('treningWizyty',s,{...plan,krok:16},0)).status,409)
   assert.equal((await post('obecnosc',rcp,wieczor)).status,409)
   assert.equal((await post('zwolnij',rcp,wieczor)).status,409)
   const nowa={...wieczor,cykl:1}
@@ -140,6 +151,10 @@ await testuj(async login=>{
 await testuj(async login=>{
   const s=await login('b2')
   const trener=await login('demo')
+  const w=(await api('mojeWizyty',s)).wpisy.find(x=>x.nazwa==='Mobilność')
+  const stan=await api('treningWizyty',s,{zajecia:'rano',start:w.start},0)
+  assert.equal(stan.ile,16)
+  assert.equal(stan.koniec,w.koniec)
   const decyzja={cel:'b2',wersja:2,id:1,decyzja:'odwołano'}
   assert.equal((await api('decyzjaBiegu',trener,decyzja,0)).ponowienie,true)
   const h=await api('historiaSerii',s,{},0)
