@@ -34,4 +34,11 @@ test('Adapter kalendarza łączy mobilność z dwoma biegami i nie przyjmuje inn
   data.biegi[1]=[]
   odbierz({origin,source:parent,data})
   assert.equal(trainings[1].length,1)
+  data.biegi[0]=[{typ:'Fartlek',metry:null,sekundy:330}]
+  odbierz({origin,source:parent,data})
+  assert.equal(trainings[0][0].dist,undefined)
+  assert.equal(trainings[0][0].type,'Fartlek · 330 s')
+  data.biegi[0][0].sekundy=0
+  odbierz({origin,source:parent,data})
+  assert.equal(renderowano,3)
 })

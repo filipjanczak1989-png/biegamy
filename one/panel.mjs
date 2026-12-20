@@ -46,7 +46,9 @@ async function pokazModul(nazwa,a,postep,dzien){
     const d=await api('dzien')
     if(sygnal.aborted)return
     if(d.data!==postep.data||d.tydzien.wersja!==postep.wersja||d.tydzien.plan.some((t,i)=>t!==a.plan[i]))throw Error('409')
-    biegi=d.tydzien.biegowy.map(lista=>lista.map(({typ,metry})=>({typ,metry})))
+    const {czasPlanu}=await import('./odcinki.mjs')
+    if(sygnal.aborted)return
+    biegi=d.tydzien.biegowy.map(lista=>lista.map(w=>({typ:w.typ,metry:w.metry,sekundy:czasPlanu(w)})))
   }
   const opis=el(root,'p',gra?'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
     tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':

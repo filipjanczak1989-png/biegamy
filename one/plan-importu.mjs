@@ -1,5 +1,6 @@
 // Serwerowy podgląd na podstawie aktywnych wpisów dziennika i zatwierdzonego
 // kalendarza. Nie aktualizuje trainings, logów, odznak ani planu trenera.
+import {czasPlanu} from './odcinki.mjs'
 import {kluczDnia,wybierzPlanDoDomkniecia,wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mjs'
 
 function wymagaj(ok,kod=503){
@@ -88,6 +89,8 @@ export function realizacjaBiegow(stan,importy){
   return stan.plan.map(w=>{
     const log=logi.get('bieg-'+w.id)
     const plan={id:w.id,wersja:w.wersja,data:w.data,typ:w.typ,plan:w.metry}
+    const sekundy=czasPlanu(w)
+    if(sekundy)return {...plan,sekundy,wykonanie:null}
     if(!log)return {...plan,wykonanie:null}
     wymagaj(log.data===w.data&&Number.isSafeInteger(w.metry)&&w.metry>0)
     return {...plan,wykonanie:{metry:log.metry,roznica:log.metry-w.metry,

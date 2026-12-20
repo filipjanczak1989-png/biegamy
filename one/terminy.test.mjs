@@ -352,3 +352,40 @@ test('Odcinki i trucht pozostają w planie, historii i kopii po restarcie',async
   assert.deepEqual(plan().historia.at(-1).odcinki,odcinki)
   assert.deepEqual(plan(a).plan[0].odcinki,odcinki)
 })
+
+test('Mieszany plan ma dwa niezależne wymiary, zachowuje zakres tempa i wyklucza zgadywanie importu',async t=>{
+  const {rozpisz}=await import('./odcinki.mjs')
+  const {realizacjaBiegow}=await import('./plan-importu.mjs')
+  const {raport}=await import('./okres.mjs')
+  const rozgrzewka={rodzaj:'Rozgrzewka',metry:3000,powtorzenia:1,przerwa:0,tempo:null}
+  const szybki={rodzaj:'Interwał',metry:1000,powtorzenia:6,przerwa:0,tempo:205,tempoDo:210,truchtSek:120}
+  const odcinki=[rozgrzewka,szybki,{...rozgrzewka,metry:2000,rodzaj:'Schłodzenie'}]
+  const wynik=rozpisz(odcinki)
+  assert.equal(wynik.metry,11000)
+  assert.equal(wynik.sekundy,600)
+  assert.match(wynik.opis,/3:25 do 3:30 min\/km/)
+  for(const z of [{tempoDo:200},{truchtSek:-5},{postojSek:1},{przerwa:100},{sekundy:50},{tempo:null}]){
+    assert.throws(()=>rozpisz([{...szybki,...z}]),{kod:400})
+  }
+  const plik=join(mkdtempSync(join(tmpdir(),'mieszany-')),'klub.db')
+  await t.test('decyzja i kopia',t=>{
+    const {z,p,c,s,zapis}=otworz(t,plik)
+    const b={odcinki,metry:11000}
+    assert.throws(()=>zapis(b,s),{kod:403})
+    zapis(b)
+    assert.equal(zapis(b).ponowienie,true)
+    z.kopiuj(p,c,{cel:'b2',wersja:1,id:[1],dni:7,doKogo:[{cel:'demo',wersja:0}]})
+  })
+  const {plan,a,zapis}=otworz(t,plik)
+  assert.deepEqual(plan(a).plan[0].odcinki,odcinki)
+  assert.deepEqual(kalendarzBiegow(plan())({daty:[q.data]}).plany,[])
+  const tylkoCzas=[{rodzaj:'Fartlek',sekundy:60,powtorzenia:4,przerwa:0,tempo:null,postojSek:30}]
+  assert.throws(()=>zapis({id:1,wersja:1,metry:0,odcinki:tylkoCzas}),{kod:400})
+  zapis({id:1,wersja:1,metry:null,odcinki:tylkoCzas})
+  assert.equal(plan().plan[0].metry,null)
+  assert.deepEqual(plan().historia.at(-1).odcinki,odcinki)
+  const r=raport(realizacjaBiegow(plan(),{stan:'brak wpisów',wyniki:[]}),q.data,'rok')
+  assert.equal(r.planMetry,null)
+  assert.equal(r.planSekundy,330)
+  assert.equal(r.procent,null)
+})

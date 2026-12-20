@@ -1,45 +1,74 @@
-// Wariant dystansowy planu. Ostatnie powtórzenie nie ma automatycznej przerwy.
-export const rodzaje=['Rozgrzewka','Bieg','Interwał','Podbieg','Progresja','Schłodzenie']
+// Sumujemy wyłącznie zadane jednostki. Po ostatnim odcinku nie ma przerwy.
+export const rodzaje=['Rozgrzewka','Bieg','Interwał','Podbieg','Progresja','Fartlek','Schłodzenie']
 function sprawdz(ok){
   if(!ok)throw Object.assign(Error('Sprawdź odcinki i długość przerw.'),{kod:400})
 }
+const format=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+const dopuszczalne=['rodzaj','metry','sekundy','powtorzenia','przerwa','truchtSek','postojSek','tempo','tempoDo']
 export function rozpisz(lista){
   sprawdz(Array.isArray(lista)&&lista.length>0&&lista.length<=12)
-  let suma=0
+  let suma=0,sekundy=0
   const wiersze=[]
   for(const w of lista){
-    sprawdz(w&&Object.keys(w).sort().join()==='metry,powtorzenia,przerwa,rodzaj,tempo')
+    sprawdz(w&&Object.getPrototypeOf(w)===Object.prototype&&Object.keys(w).every(k=>dopuszczalne.includes(k)))
     const {rodzaj,metry,powtorzenia,przerwa,tempo}=w
     sprawdz(rodzaje.includes(rodzaj))
-    sprawdz(Number.isSafeInteger(metry)&&metry>0&&metry<=10000000)
+    const czas=Object.hasOwn(w,'sekundy')
+    sprawdz(czas!==Object.hasOwn(w,'metry'))
+    if(czas)sprawdz(Number.isSafeInteger(w.sekundy)&&w.sekundy>0&&w.sekundy<=172800)
+    else sprawdz(Number.isSafeInteger(metry)&&metry>0&&metry<=10000000)
     sprawdz(Number.isSafeInteger(powtorzenia)&&powtorzenia>=1&&powtorzenia<=100)
     sprawdz(Number.isSafeInteger(przerwa)&&przerwa>=0&&przerwa<=100000&&(powtorzenia>1||przerwa===0))
+    const trucht=Object.hasOwn(w,'truchtSek')
+    const postoj=Object.hasOwn(w,'postojSek')
+    const pauza=trucht?w.truchtSek:postoj?w.postojSek:0
+    if(trucht||postoj)sprawdz(trucht!==postoj&&przerwa===0&&powtorzenia>1&&Number.isSafeInteger(pauza)&&pauza>0&&pauza<=172800)
     sprawdz(tempo===null||Number.isSafeInteger(tempo)&&tempo>=1&&tempo<=3600)
-    suma+=metry*powtorzenia+przerwa*(powtorzenia-1)
-    sprawdz(suma<=10000000)
-    const opis=rodzaj+' · '+(powtorzenia>1?powtorzenia+' × ':'')+metry+' m'
-    const cel=tempo?' · '+Math.floor(tempo/60)+':'+String(tempo%60).padStart(2,'0')+' min/km':''
-    wiersze.push(opis+cel+(przerwa?' · między nimi '+przerwa+' m truchtu':''))
+    if(Object.hasOwn(w,'tempoDo'))sprawdz(tempo!==null&&Number.isSafeInteger(w.tempoDo)&&w.tempoDo>tempo&&w.tempoDo<=3600)
+    suma+=(czas?0:metry*powtorzenia)+przerwa*(powtorzenia-1)
+    sekundy+=(czas?w.sekundy*powtorzenia:0)+pauza*(powtorzenia-1)
+    sprawdz(suma<=10000000&&sekundy<=172800)
+    const opis=rodzaj+' · '+(powtorzenia>1?powtorzenia+' × ':'')+(czas?w.sekundy+' s':metry+' m')
+    const cel=tempo?' · '+format(tempo)+(w.tempoDo?' do '+format(w.tempoDo):'')+' min/km':''
+    const odpoczynek=pauza?pauza+' s '+(postoj?'postoju':'truchtu'):przerwa+' m truchtu'
+    wiersze.push(opis+cel+(przerwa||pauza?' · między nimi '+odpoczynek:''))
   }
-  return {metry:suma,opis:wiersze.join(' / ')}
+  return {metry:suma||null,sekundy:sekundy||null,opis:wiersze.join(' / ')}
+}
+export function czasPlanu(w){
+  return w.odcinki?rozpisz(w.odcinki).sekundy:null
+}
+export function celBiegu(metry,sekundy){
+  const cele=[]
+  if(metry!=null)cele.push((metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km')
+  if(sekundy)cele.push(format(sekundy)+' min')
+  return cele.join(' + ')
 }
 export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
   const pole=el(root,'details')
   el(pole,'summary','Odcinki i przerwy')
-  el(pole,'p','Dodaj odcinki w kolejności biegu. Trucht liczymy tylko między powtórzeniami. Tempo jest opcjonalne.')
+  el(pole,'p','Przerwy liczymy tylko między powtórzeniami. Nie przeliczamy czasu na kilometry. Tempo podaj w sekundach na kilometr, np. 205 dla 3:25.')
   const panel=el(pole,'div')
   const pola=[]
   const opis=el(el(pole,'p'),'output')
   let recznie=km.value
+  const opcjonalna=p=>p.value===''&&!p.validity.badInput?null:p.valueAsNumber
   function odczyt(){
-    return pola.map(({rodzaj,metry,powtorzenia,przerwa,tempo})=>({
-      rodzaj:rodzaj.value,metry:metry.valueAsNumber,powtorzenia:powtorzenia.valueAsNumber,
-      przerwa:przerwa.valueAsNumber,tempo:tempo.value===''&&!tempo.validity.badInput?null:tempo.valueAsNumber
-    }))
+    return pola.map(x=>{
+      const etap={
+        rodzaj:x.rodzaj.value,[x.miara.value]:x.dlugosc.valueAsNumber,
+        powtorzenia:x.powtorzenia.valueAsNumber,przerwa:0,tempo:opcjonalna(x.tempo)
+      }
+      if(x.przerwa.valueAsNumber!==0)etap[x.odpoczynek.value]=x.przerwa.valueAsNumber
+      const doTempa=opcjonalna(x.tempoDo)
+      if(doTempa!==null)etap.tempoDo=doTempa
+      return etap
+    })
   }
   function przelicz(){
     zmiana()
     km.readOnly=!!pola.length
+    km.placeholder=''
     if(!pola.length){
       km.value=recznie
       opis.textContent='Wpisz dystans ręcznie.'
@@ -47,11 +76,12 @@ export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
     }
     try{
       const wynik=rozpisz(odczyt())
-      km.value=wynik.metry/1000
-      opis.textContent='Razem · '+wynik.metry+' m'
+      km.value=wynik.metry===null?'':wynik.metry/1000
+      if(wynik.metry===null)km.placeholder='Na czas'
+      opis.textContent='Razem · '+(wynik.sekundy?celBiegu(wynik.metry,wynik.sekundy):wynik.metry+' m')
     }catch{
       km.value=''
-      opis.textContent='Sprawdź odcinki. Przy jednym powtórzeniu przerwa musi wynosić zero.'
+      opis.textContent='Sprawdź długość i tempo. Drugie tempo musi być wolniejsze. Przy jednym powtórzeniu przerwa wynosi zero.'
     }
   }
   function dodaj(x){
@@ -70,10 +100,24 @@ export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
     }
     const wpis={
       rodzaj:lista(r,'Etap',rodzaje.map(t=>[t,t]),x?.rodzaj??'Bieg'),
-      metry:liczba('Długość (m)',x?.metry,1,10000000),
+      miara:lista(r,'Jednostka',[['metry','Metry'],['sekundy','Sekundy']],x?.sekundy?'sekundy':'metry'),
+      dlugosc:liczba(x?.sekundy?'Czas (s)':'Długość (m)',x?.metry??x?.sekundy,1,x?.sekundy?172800:10000000),
       powtorzenia:liczba('Powtórzenia',x?.powtorzenia??1,1,100),
-      przerwa:liczba('Trucht (m)',x?.przerwa??0,0,100000),
-      tempo:liczba('Tempo (s/km)',x?.tempo,1,3600)
+      odpoczynek:lista(r,'Przerwa',[['przerwa','Trucht (m)'],['truchtSek','Trucht (s)'],['postojSek','Postój (s)']],x?.truchtSek?'truchtSek':x?.postojSek?'postojSek':'przerwa'),
+      przerwa:liczba('Długość przerwy',x?.truchtSek??x?.postojSek??x?.przerwa??0,0,172800),
+      tempo:liczba('Tempo (s/km)',x?.tempo,1,3600),
+      tempoDo:liczba('Tempo do (s/km)',x?.tempoDo,1,3600)
+    }
+    wpis.miara.onchange=()=>{
+      const czas=wpis.miara.value==='sekundy'
+      wpis.dlugosc.parentElement.firstChild.textContent=czas?'Czas (s)':'Długość (m)'
+      wpis.dlugosc.max=czas?172800:10000000
+      wpis.dlugosc.value=''
+      przelicz()
+    }
+    wpis.odpoczynek.onchange=()=>{
+      wpis.przerwa.value=0
+      przelicz()
     }
     pola.push(wpis)
     przycisk(r,'Usuń odcinek',()=>{
@@ -86,5 +130,10 @@ export function edytorOdcinkow({root,km,w,el,lista,przycisk,zmiana}){
   przycisk(pole,'Dodaj odcinek',()=>dodaj())
   pole.oninput=przelicz
   for(const x of w?.odcinki??[])dodaj(x)
-  return ()=>pola.length?{odcinki:odczyt()}:{}
+  return ()=>{
+    if(!pola.length)return {}
+    const odcinki=odczyt()
+    try{return {odcinki,metry:rozpisz(odcinki).metry}}
+    catch{return null}
+  }
 }

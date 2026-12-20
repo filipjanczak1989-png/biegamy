@@ -85,3 +85,11 @@ P0. Cofnięcie zgody na próbną emisję. Zależności to platforma.mjs, serwer.
 P0. VO-02 i VO-04. glos.mjs, piper.mjs, podcast.mjs i widok.mjs. Kanał pamięciowy na czas otwarcia widoku, bez odtwarzania po restarcie. Cofnięcie zgody i Stop mają pierwszeństwo przed kolejką. Priorytet pochodzi z kodu aplikacji. Treść z wersją odcinka nie korzysta z wyjątku publicznego. Dopuszczone tylko stałe kwestie w ograniczonym buforze. VO-05 BLOCKED HARDWARE dla rzeczywistego odsłuchu i OBS. Brak zatwierdzonych wag. Kolejny krok to sprawdzenie sygnału w dwóch oknach Chrome.
 
 IMPLEMENTED • próby dotyczą pojedynczego serwera, bez synchronizacji między instalacjami. Przed zmianą kanal.test.mjs wykazał starą rewizję 0 zamiast 1, glos.test.mjs wykazał brak priorytetu oraz pomijanie zgody po dopasowaniu tekstu. Po zmianie 16/16 w zestawie kanału, kart, głosu, odcinka i rejestru. Chrome --podcast sprawdził też późny Enter i drugie okno. [Dowód](widoki/iron-zgoda.jpg). Powtórzyć po zmianie schematu zgód.
+
+## Punkty kontrolne A
+
+Baza 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af • VERIFIED dla automatycznej bramki wyjściowej opisanej w TEST_RESULTS. Zmiany po niej mają osobne dowody. Implementacja zgód i priorytetów a6f127626df8678e7d97d47300d109f47c9b68ca.
+
+## B • CP-01 i CP-05, APP-004 i DATA-014
+
+P1 IMPLEMENTED dla etapu mieszanego. Zależności odcinki.mjs, terminy.mjs, tydzien.js, widok.mjs, okres.mjs i plan-importu.mjs. Test początkowy odrzucał jednostkę mieszaną. Po zmianie 33/33 z rejestrami. Wymagane 11 km i 10 minut truchtu, niezależna zmiana tempa, odmowa zawodnikowi, odtworzenie i kopia. Plan wyłącznie czasowy ma dystans null. Ryzyko błędnego przypisania aktywności, więc dzień z jednostką czasową wyłączony z automatycznego wiązania importu. [Komputer](widoki/iron-plan.jpg) i [telefon w Chrome](widoki/iron-telefon.jpg). Kolejny krok to jawny wybór jednostki przy niejednoznacznym dniu, strefy i rzeczywiste międzyczasy CP-04. Bez zmian klasyfikacji całego APP-004.

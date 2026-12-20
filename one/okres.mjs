@@ -1,3 +1,4 @@
+import {celBiegu} from './odcinki.mjs'
 // Polskie daty planu bez przeliczania na lokalny czas urządzenia.
 function dzien(data){
   if(typeof data!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data))throw RangeError('Data')
@@ -24,14 +25,20 @@ export function granice(data,okres){
 export function raport(wiersze,data,okres){
   const [od,doDnia]=granice(data,okres)
   const znane=new Set()
+  let czas=0
   let liczba=0,powiazane=0,plan=0,razem=0,wykonano=0
   for(const w of wiersze){
     dzien(w.data)
     if(w.data<od||w.data>doDnia)continue
-    if(znane.has(w.id)||!Number.isSafeInteger(w.id)||!Number.isSafeInteger(w.plan)||w.plan<=0)throw RangeError('Plan')
+    const tylkoCzas=w.plan===null&&Object.hasOwn(w,'sekundy')
+    if(znane.has(w.id)||!Number.isSafeInteger(w.id)||(!tylkoCzas&&(!Number.isSafeInteger(w.plan)||w.plan<=0)))throw RangeError('Plan')
     znane.add(w.id)
     liczba++
-    plan+=w.plan
+    if(Object.hasOwn(w,'sekundy')){
+      if(!Number.isSafeInteger(w.sekundy)||w.sekundy<=0||w.wykonanie!==null)throw RangeError('Czas planu')
+      czas+=w.sekundy
+    }
+    if(w.plan!==null)plan+=w.plan
     if(w.wykonanie===null)continue
     const metry=w.wykonanie.metry
     if(!Number.isSafeInteger(metry)||metry<0)throw RangeError('Wynik')
@@ -39,8 +46,8 @@ export function raport(wiersze,data,okres){
     wykonano+=metry
     powiazane++
   }
-  if(!Number.isSafeInteger(plan)||!Number.isSafeInteger(wykonano))throw RangeError('Suma')
-  return {od,doDnia,liczba,powiazane,bezWyniku:liczba-powiazane,planMetry:plan,
+  if(!Number.isSafeInteger(czas)||!Number.isSafeInteger(plan)||!Number.isSafeInteger(wykonano))throw RangeError('Suma')
+  return {od,doDnia,liczba,powiazane,bezWyniku:liczba-powiazane,planMetry:czas&&!plan?null:plan,...(czas?{planSekundy:czas}:{}),
     powiazanyPlanMetry:razem,wykonanoMetry:powiazane?wykonano:null,
     procent:razem?Math.round(wykonano/razem*1000)/10:null}
 }
@@ -77,7 +84,7 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
     const r=raport(h.realizacja,data.value,wybor.value)
     el(podsumowanie,'p',r.od+' do '+r.doDnia+' · import próbny')
     if(!r.liczba)return el(podsumowanie,'p','Brak biegów w planie na ten okres.')
-    el(podsumowanie,'strong','Plan okresu · '+km(r.planMetry)+' · Bez wyniku · '+r.bezWyniku)
+    el(podsumowanie,'strong','Plan okresu · '+(r.planSekundy?celBiegu(r.planMetry,r.planSekundy):km(r.planMetry))+' · Bez wyniku · '+r.bezWyniku)
     if(r.powiazane)el(podsumowanie,'p','Powiązane biegi · '+km(r.wykonanoMetry)+' z '+km(r.powiazanyPlanMetry)+' · '+r.procent.toLocaleString('pl-PL')+'%')
     else el(podsumowanie,'p','Brak wyników do porównania.')
     eksport.disabled=false

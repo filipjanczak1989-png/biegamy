@@ -1,7 +1,7 @@
-import {rozpisz} from './odcinki.mjs'
+import {rozpisz,czasPlanu} from './odcinki.mjs'
 import {biblioteka} from './platforma.mjs'
 const limit=30
-const biegi=biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x))
+const biegi=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x)),'Interwały','Progresja','Podbiegi','Fartlek','Trening mieszany'])]
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
 }
@@ -14,7 +14,7 @@ function sprawdz(q){
   const czas=Date.parse(q.data+'T12:00Z')
   wymagaj(Number.isFinite(czas)&&new Date(czas).toISOString().slice(0,10)===q.data)
   if(Object.hasOwn(q,'odcinki'))wymagaj(rozpisz(q.odcinki).metry===q.metry)
-  wymagaj(biegi.includes(q.typ)&&Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)
+  wymagaj(biegi.includes(q.typ)&&((q.metry===null&&!!q.odcinki)||(Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)))
 }
 
 // Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
@@ -47,9 +47,13 @@ export function terminy(db){
     function odczytaj(w){
       if(!w)return w
       const {daneOdcinkow,...reszta}=w
+      wymagaj(daneOdcinkow!==null||w.metry>0,503)
       if(daneOdcinkow!==null){
         reszta.odcinki=JSON.parse(daneOdcinkow)
-        wymagaj(rozpisz(reszta.odcinki).metry===w.metry,503)
+        // Kolumna NOT NULL zawiera sumę tylko części metrycznych.
+        const wynik=rozpisz(reszta.odcinki)
+        wymagaj((wynik.metry??0)===w.metry,503)
+        reszta.metry=wynik.metry
       }
       return reszta
     }
@@ -167,7 +171,7 @@ export function terminy(db){
           if(decyzja==='zapis')wymagaj(!tenSam(stary),409)
         }
         const wpis=decyzja==='zapis'?q:stary
-        dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry,Date.now(),decyzja)
+        dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry??0,Date.now(),decyzja)
         if(wpis.odcinki)zapiszBlok.run(...klucz,wersja+1,JSON.stringify(wpis.odcinki))
       }
       db.exec('COMMIT')
@@ -243,7 +247,7 @@ export function terminy(db){
           wymagaj(!zajete.has(sygnatura(w)),409)
           zajete.add(sygnatura(w))
           nr++
-          dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry,czas,'zapis')
+          dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry??0,czas,'zapis')
           if(w.odcinki)zapiszBlok.run(...a.klucz,nr,JSON.stringify(w.odcinki))
         }
       }
@@ -269,7 +273,7 @@ export function terminy(db){
           const w=poNumerze.get(...a.klucz,a.wersja+i)
           wymagaj(w?.decyzja==='zapis',409)
           wersja++
-          dopisz.run(...a.klucz,wersja,w.id,w.data,w.typ,w.metry,czas,'odwołano')
+          dopisz.run(...a.klucz,wersja,w.id,w.data,w.typ,w.metry??0,czas,'odwołano')
           if(w.odcinki)zapiszBlok.run(...a.klucz,wersja,JSON.stringify(w.odcinki))
         }
       }
@@ -315,7 +319,9 @@ export function kalendarzBiegow(stan){
   return ({org,konto,daty})=>{
     if(!stan?.plan.length)return null
     const zawodnik='profil-lokalny'
-    const plany=stan.plan.filter(w=>daty.includes(w.data)).map(w=>({
+    // Nie dopasowuj importu do innej jednostki w niejednoznacznym dniu.
+    const mieszane=new Set(stan.plan.filter(czasPlanu).map(w=>w.data))
+    const plany=stan.plan.filter(w=>daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
       id:'bieg-'+w.id,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
     }))
     return {org,konto,zawodnik,plany}

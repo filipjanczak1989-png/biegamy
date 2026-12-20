@@ -301,3 +301,7 @@ Na kodzie edytora przed rozszerzeniem asercji One 159 zaliczonych, 0 błędów. 
 ## Dodatkowy kod 21fce5c8f04db4831d95f2052a8290dd728d0f6c
 
 Test natychmiastowej odmowy najpierw zatrzymał się na pierwszym pytaniu. Po poprawce głos i odcinek 7/7. Chrome --podcast z symulacją emisji i przytrzymaniem odpowiedzi. Pierwszy Enter bez znaku powrotu karetki w CDP nie zamknął okna. Po podaniu pełnego zdarzenia potwierdzono fokus, Stop, brak spóźnionego napisu i wywołania syntezy, trzeci wpis w dzienniku i cofnięcie zgody próbnej. One najpierw 159/160, dopisek błędnie tworzył szesnastą pozycję rejestru. Po korekcie formatu dokumentu całe node --test --test-concurrency=1 one/*.test.mjs 160/160. Kontrola kopii odbiorowej 24 składniki, 0 błędów. Bez ponownej pełnej regresji po tej zmianie.
+
+## Iron Engine • baza 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af
+
+Windows, Node 24.12.0, nowy klon jednej gałęzi i pusty cache npm. Polecenia w FABLE_HANDOFF z powyższym SHA. Instalacja 24 składniki, 0 błędów. Trzy procesy odbior-restart OK. Pełny przebieg 103 zestawy, 5093 testy, 5092 zaliczone, 0 błędów, 1 pominięcie (migracja poza commitem), 612073,4547 ms. Osobno One 160/160, World 11/11, Next 1/1. Mutacje 75/75, 32/32 i 10/10. Chrome --podcast, --biegi i --wizyta --glos ukończone. Po zdarzeniu dostępności dwa lokalne głosy, 8 granic słów każdy, start po 1370,6 i 485,5 ms. Pojedyncze próby z wyciszonym wyjściem. Nie jest to pomiar słyszalnego dźwięku. Brak sprzętowego testu i uruchomienia aplikacji OBS. Po próbach stan śledzonych plików czysty.

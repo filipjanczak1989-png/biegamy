@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 
 const grupy=[
   ['terminy.test.mjs','odcinki.mjs',[
+    ['pauza*(powtorzenia-1)','pauza*powtorzenia'],
+    ['w.tempoDo>tempo','true'],
     ['przerwa*(powtorzenia-1)','przerwa*powtorzenia'],
     ['tempo>=1','tempo>=0'],
     ['powtorzenia>1||przerwa===0','true']
@@ -51,6 +53,7 @@ const grupy=[
     ['porcje?suma.map(x=>x/10):null}','suma.map(x=>x/10)}']
   ]],
   ['terminy.test.mjs','terminy.mjs',[
+    ['!mieszane.has(w.data)','true'],
     ['porownaj(w)===porownaj(q)','true'],
     ['if(w.odcinki)zapiszBlok.run(...a.klucz,nr','if(false)zapiszBlok.run(...a.klucz,nr'],
     ['if(!ponowienie)','if(true)'],

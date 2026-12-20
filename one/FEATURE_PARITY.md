@@ -66,3 +66,7 @@ APP-005 • Analiza serii pokazuje [raport okresowy](widoki/xiv-rok.jpg) dla bie
 Trener wpisuje do 12 etapów biegu, w każdym od 1 do 100 powtórzeń. Suma w metrach to długość razy liczba powtórzeń plus długość truchtu razy liczba przerw. Przerw jest o jedną mniej niż powtórzeń. Tempo docelowe w sekundach na kilometr jest opcjonalne. Podgląd pokazuje minuty i sekundy na kilometr. Zmiana samego tempa tworzy nową wersję. Stare plany nie dostają domyślnych odcinków. Etapy czasowe, automatyczny pomiar wykonania każdej części i wdrożenie poza lokalną bazą pozostają otwarte.
 
 Podcast Studio • realizator może przerwać emisję podczas oczekiwania na odpowiedź. Akcja zostaje w dzienniku scenariusza. Dziennik nie jest potwierdzeniem odtworzenia.
+
+## Plan mieszany
+
+Etap określa metry albo sekundy. Opcjonalne przerwy to trucht w metrach, trucht na czas lub postój na czas. Liczba przerw jest o jeden mniejsza od liczby powtórzeń. Tempo w sekundach na km określa cel, nie służy wyliczaniu brakującej odległości. Przykład 3000 m + 6 × 1000 m z pięcioma przerwami po 120 s + 2000 m daje 11 km i dodatkowe 600 s. Raport dodaje obie wielkości oddzielnie. W starszej kolumnie NOT NULL zapisuje się sumę części metrycznych, przy ich braku 0. Kontrakt odczytu zwraca wtedy null na podstawie zapisanych etapów. Stary klient nie rozumie nowych etapów. Do cofnięcia użyć poprzedniej kopii testowej z osobną bazą, nie podłączać starego kodu do nowej bazy.

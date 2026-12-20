@@ -165,3 +165,9 @@ details[open]{border-left:2px solid var(--linia);padding-left:16px}
 dialog.emisja{background:#16161b;border:1px solid #44444f;border-radius:16px;padding:24px;color:white;max-width:min(26rem,85vw)}
 dialog.emisja::backdrop{background:#07070ac9}
 dialog.emisja p{margin:0 0 16px}
+
+.odcinek{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 1.1fr 1fr 1fr 1fr auto;gap:12px;padding:14px 0;border-top:1px solid #343438}
+.odcinek label{min-width:0}
+.odcinek :is(input,select){width:100%;padding-inline:8px}
+@media(max-width:1300px){.odcinek{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.odcinek{grid-template-columns:repeat(2,minmax(0,1fr))}.odcinek button{grid-column:span 2}}
