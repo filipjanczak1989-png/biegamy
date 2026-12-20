@@ -105,10 +105,12 @@ Próba debug z versionCode 3, katalog .cache/pakiet-v3, bez zmian danych i upraw
 
 Instrukcja testu i ograniczenia w TELEFON.md. Podpis jest sprawdzany [oficjalnym narzędziem Android](https://developer.android.com/tools/apksigner).
 
-0.4-local • versionCode 4. Dla bieżącej wersji użyj SprawdzApk.java, dla wcześniejszych kolejno --kopia, --v2, --v3. 24 zasoby z .cache/pakiet-v4. W Chrome zmienna BM_ZASOBY_APK wskazuje na pełną ścieżkę do folderu assets po wypakowaniu zweryfikowanego APK do pustego katalogu. Przy jej użyciu proba.mjs porównuje z bieżącymi źródłami wszystko poza optymalizowanym logo, które sprawdzają Znak.java i SprawdzApk.java. Polecenia diagnostyczne dla właściciela w [ADB.md](ADB.md).
+0.4-local • versionCode 4. Dla tej wersji w Alpha X użyj SprawdzApk.java --v4, dla wcześniejszych kolejno --kopia, --v2, --v3. 24 zasoby z .cache/pakiet-v4. W Chrome zmienna BM_ZASOBY_APK wskazuje na pełną ścieżkę do folderu assets po wypakowaniu zweryfikowanego APK do pustego katalogu. Przy jej użyciu proba.mjs porównuje z bieżącymi źródłami wszystko poza optymalizowanym logo, które sprawdzają Znak.java i SprawdzApk.java. Polecenia diagnostyczne dla właściciela w [ADB.md](ADB.md).
 
 Zachowana wersja 0.4 pochodzi z 8c59f7f001f638dc5296fb81624d139525d8766f. Do porównania zasobów ustaw tę rewizję w oddzielnej kopii. Nie uruchamiaj ponownego przygotowania w katalogu zachowanych artefaktów. Wersja serwerowa z wizytami ma dodatkowy kod w panel.mjs i nie jest źródłem tego APK.
 
 ## Alpha X • 0.5-local
 
 Kod wersji 5. Katalog pakiet-v5 zastępuje pakiet-v4 przy budowaniu bieżących źródeł. Kontrola archiwalnego APK 0.4 wymaga opcji --v4. Nowy pakiet ma 25 zasobów, w tym odczucia.mjs. Po odmowie zapisu R.jar kompilacja offline w izolowanym katalogu zakończyła się w 48 s. Suma w lokalnym pliku app-debug.apk.sha256. Zachowano poprzednie wersje oraz wspólny podpis debug.
+
+Źródła APK 0.5 w 28fc2249. Zweryfikowany plik ma 2 831 946 bajtów. W kolejnych iteracjach zmiany dotyczą interfejsu serwera. Mobilny tryb offline nie zawiera rezerwacji i widoku trenera. Próba Chrome z BM_ZASOBY_APK weryfikuje zasoby pakietu względem bieżących plików, z oddzielną kontrolą logo w Javie.

@@ -1,3 +1,4 @@
+import {archiwumDoProby} from './proba-historii.mjs'
 import {bilety} from './bilety.mjs'
 import {przygotuj} from './android/pakiet.mjs'
 import {readFileSync} from 'node:fs'
@@ -14,7 +15,7 @@ import assert from 'node:assert/strict'
 const chrome=process.env.BM_CHROMIUM
 assert.ok(chrome)
 const kody=bilety()
-const chroniony=serwer(null,null,undefined,kody).listen(0,'127.0.0.1')
+const chroniony=serwer(null,null,undefined,kody,await archiwumDoProby()).listen(0,'127.0.0.1')
 await once(chroniony,'listening')
 const duzy=serwer(null,null,grupa(500)).listen(0,'127.0.0.1')
 await once(duzy,'listening')
@@ -251,6 +252,7 @@ try{
   await klik('Historia')
   await klik('Zapisz w historii · Wt')
   await ekran('Zapisano ukończoną mobilność')
+  await ekran('Wt · 16/16 · W historii')
   await js("document.querySelector('.odczucia').open=true")
   await ekran('Zapisz ocenę')
   await js("document.querySelector('.odczucia select').value='good';document.querySelector('.odczucia textarea').value='Spokojne tempo';document.querySelector('.odczucia input').click()")
@@ -275,6 +277,7 @@ try{
   await rola(0)
   await ekran('Wt 16/16')
   await klik('Analiza serii')
+  await ekran('Wt · 16/16 · W historii')
   await foto('x-trener','Spokojne tempo')
   {
     const trener=sessionId
@@ -672,6 +675,19 @@ try{
   await klik('Zaloguj się')
   await ekran('Mój tydzień')
   console.log('Logowanie • odmowa, Enter, przycisk, zmiana konta')
+  await klik('Historia')
+  await ekran('Starsze serie')
+  assert.equal(await js("document.querySelectorAll('.odczucia').length"),30)
+  await js("[...document.querySelectorAll('button')].find(x=>x.textContent==='Starsze serie').focus()")
+  for(const type of ['keyDown','keyUp'])await polecenie('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:type==='keyDown'?'\r':''})
+  await foto('x-historia','Zapis · 2024-01-02 · archiwum')
+  assert.equal(await js("document.activeElement.tagName"),'H1')
+  assert.ok(await js("(()=>{const w=document.querySelector('.poczatek-tygodnia');return w.clientHeight<=2*parseFloat(getComputedStyle(w).fontSize)})()"))
+  assert.equal(await js("document.querySelectorAll('.odczucia').length"),1)
+  await klik('Najnowsze serie')
+  await ekran('Starsze serie')
+  assert.equal(await js("document.querySelectorAll('.odczucia').length"),30)
+  console.log('Historia • przejście między 31 wpisami w chronionej sesji')
   etap='pakiet bez serwera'
   sessionId=undefined
   const tryb=await polecenie('Target.createTarget',{url:'about:blank'})

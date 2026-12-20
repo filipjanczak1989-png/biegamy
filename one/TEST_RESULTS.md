@@ -205,3 +205,13 @@ One wraz z World i Next 127/127. Dodatkowa próba dwóch kart zakończyła się 
 Następna iteracja. Pierwsza asercja HTTP oczekiwała 403 po unieważnieniu sesji, otrzymała 401. Po zmianie wystąpił błąd składni asercji. Po korekcie osobno potwierdzono 401, 403 i 409. Test ponownej zgody początkowo otrzymał wcześniejszą notatkę. Po naprawie 11/11 dla historii, ocen i wizyt oraz odbiór HTTP po restarcie bez błędów.
 
 Alpha X po korekcie dostępu i dodaniu rezerwacji klienta. One 118/118, World 10/10, Next 1/1 osobno. Mutacje 24/24 w mutacje-ix, 32/32 w mutacje i 10/10 w mutacje-akcji. Chrome z oboma katalogami zasobów APK przeszedł cały scenariusz, w tym rezerwację 17:00 i anulowanie przy niezmienionym saldzie 4, dwie karty z wycofaniem dostępu, odczyt po zmianie tygodnia i oryginalny ekran rejestracji. World 26 m, 10 punktów, odczyt 42 FPS bez utraty WebGL. Sprzętu i instalacji nie sprawdzano.
+
+Historia • test granicy tygodnia początkowo zakładał dostęp trenera do wpisu archiwalnego, choć szczegóły pozostają tylko u zawodnika. Test wymaga teraz pustej listy trenera oraz zachowanego archiwum zawodnika. Odtworzono też brak statusu zapisu po ponad 30 wpisach. Sprawdzenie zlecenia niezależnie od strony przywróciło zgodny wynik po ponownym otwarciu obu baz.
+
+## Alpha X • e8e65f2ab59986a0eb5e51c8d520c359003c006d
+
+Świeży klon z osobnym pustym cache npm. Sprawdzone składniki 23/23, dwa procesy serwera z tymi samymi bazami przeszły. Pełny przebieg z FABLE_HANDOFF.md na 103 zestawach trwał 425059,3006 ms. Łącznie 5050, zaliczone 5049, 0 błędów, 1 pominięty test migracji spoza commitu. Niezmieniony SHA, czysty katalog. Obejmuje samoobsługę klienta i okres zgody, poprzedza stronicowanie historii.
+
+Chrome • weryfikacja bilansu obu ról, odczyt 31 syntetycznych wpisów przez chronione konto, Enter na starszych wpisach, fokus na nagłówku i powrót do 30 najnowszych. Powtórzenie z --telefon po poprawce łamania daty zakończone bez błędów. Obie próby z zasobami APK 0.4 i 0.5 oraz zachowanym IndexedDB. Brak rzeczywistego telefonu.
+
+Po dodaniu stron historii i bilansu wykonania. One 120/120, World 10/10, Next 1/1. Mutacje 27/27 w mutacje-ix, 32/32 w mutacje oraz 10/10 w mutacje-akcji. To wyniki selektywne. Pełny przebieg na e8e65f2a nie obejmował tej zmiany.

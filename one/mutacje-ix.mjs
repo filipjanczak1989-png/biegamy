@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['historia-serii.test.mjs','historia-serii.mjs',[
+    ['biezace.has(dzien)','wyniki.some(w=>w.aktualna&&w.dzien===dzien)'],
+    ['nr<? ORDER BY nr DESC LIMIT 31','nr<=? ORDER BY nr DESC LIMIT 31'],
+    ['poNumerze.get(...zakres,q.przed)','true']
+  ]],
   ['odczucia.test.mjs','platforma.mjs',[
     ['JSON.stringify([trener,a.okresZgody??0])','JSON.stringify([trener,0])']
   ]],

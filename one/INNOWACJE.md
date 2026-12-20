@@ -23,3 +23,5 @@ INN-15 | Hardware Wizard | ORG-011, DEV-011 | Inwentaryzacja, warianty Essential
 INN 08 • Alpha X wykorzystuje wspólny zapis odczuć po mobilności. Nie zaliczono całego stanowiska Recovery.
 
 INN 12 • paszport i rezerwacje korzystają z jednego dziennika. Rezerwacja nie jest ukończoną wizytą. Brak automatycznej kwalifikacji odznak.
+
+INN 08 i 12 • strony archiwum dotyczą tylko historii mobilności. Nie przypisujemy serii do wizyty w studiu na podstawie samej daty.

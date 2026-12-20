@@ -25,3 +25,5 @@ Zrzuty Chrome. Porównaj [poprzedni widok posiłków](widoki/porcja.jpg) z [odcz
 [Odwołanie rezerwacji](widoki/ix-rezygnacja.jpg) w Chrome 390 × 844. Enter otwiera dodatkowe potwierdzenie. Komunikat o rezerwacji początkowo zakrywał selektor klienta. Po poprawce potwierdzenie pokazuje osobę, zajęcia i godzinę bez tej nakładki. Zdjęcie pochodzi z testu w pamięci. Lokalny serwer z SQLite ma osobną informację o trwałości.
 
 W Chrome przy 390 × 844 po rezerwacji widać saldo, pełny termin, komunikat o rezerwacji i rozwinięte potwierdzenie zwolnienia miejsca. Brak przewijania w poziomie. Widok w widoki/x-wizyta.jpg. Test nie obejmuje fizycznego telefonu.
+
+Historia zawodnika przy 390 × 844 • [przed](widoki/x-historia-przed.jpg) i [po](widoki/x-historia.jpg). Data pod nagłówkiem w jednym wierszu. Przejście Enter na starsze wpisy przenosi fokus na nagłówek. Przycisk powrotu do najnowszych jest widoczny nad archiwum.

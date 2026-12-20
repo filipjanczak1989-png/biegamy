@@ -44,6 +44,7 @@ test('Po restarcie i zmianie konta tylko własny wpis, udostępnienie i wycofani
         await k.sesje(p,a,'zapisSerii',{tydzien,dzien:1,wersja})
         nr=(await historia(a)).wyniki[0].nr
         await assert.rejects(dodaj(b),{kod:403})
+        await assert.rejects(dodaj(a,{nr:[nr]}),{kod:400})
         await assert.rejects(dodaj(c,{cel:'demo'}),{kod:403})
         const r=await Promise.all([dodaj(a),dodaj(a)])
         assert.deepEqual(r.map(w=>w.nowy),[true,false])

@@ -6,8 +6,9 @@ import {odznaki} from '/katalog.js'
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom}){
-  const dalej=()=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom},przed=null){
+  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom},nr)
+  const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
@@ -110,20 +111,37 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }
   if(typ==='Historia'){
     const zakres=cel?{cel}:{}
+    if(przed!==null)zakres.przed=przed
     const h=await api('historiaSerii',zakres)
-    el(root,'p',cel?'Zapisane serie podopiecznego · aktualny tydzień':'Cel mobilności · '+h.cel+' z '+h.zaplanowane+' w tym tygodniu')
-    if(!cel){
-      const stan=await api('seria')
-      for(const [dzien,n] of stan.serie.entries()){
-        if(n!==16||h.wyniki.some(w=>w.aktualna&&w.dzien===dzien))continue
-        przycisk(root,'Zapisz w historii · '+dni[dzien],async()=>{
+    const bilans=el(root,'section','','zapis')
+    el(bilans,'h2','Mobilność')
+    const data=new Date(h.tydzien+'T12:00Z').toLocaleDateString('pl-PL',{dateStyle:'long',timeZone:'Europe/Warsaw'})
+    el(bilans,'p','Tydzień od '+data,'poczatek-tygodnia')
+    if(!h.zaplanowane)el(bilans,'p','W tym tygodniu nie ma mobilności w planie.')
+    else el(bilans,'p',(cel?'Ukończone serie':'Cel mobilności')+' · '+h.cel+' z '+h.zaplanowane+' w tym tygodniu')
+    for(const {dzien,kroki,zapis} of h.wykonanie){
+      const opis=kroki===16?(zapis?'W historii':cel?'Brak widocznego zapisu':'Do zapisania'):kroki?'W trakcie':'W planie'
+      el(bilans,'p',dni[dzien]+' · '+kroki+'/16 · '+opis)
+      if(!cel&&kroki===16&&!zapis){
+        przycisk(bilans,'Zapisz w historii · '+dni[dzien],async()=>{
           await api('zapisSerii',{dzien,wersja:h.wersja,tydzien:h.tydzien})
           await dalej()
           return 'Zapisano ukończoną mobilność bez kilometrów.'
         })
       }
     }
-    if(!h.wyniki.length)el(root,'p','Brak zapisów. Ukończoną serię można zapisać z tej strony.')
+    el(root,'h2',cel?'Zapisane serie podopiecznego · aktualny tydzień':'Zapisane serie')
+    async function strona(nr){
+      await otworz(nr)
+      const tytul=root.querySelector('h1')
+      tytul.tabIndex=-1
+      requestAnimationFrame(()=>{
+        if(tytul.isConnected)tytul.focus()
+      })
+      return nr===null?'Wyświetlono najnowsze serie.':'Wyświetlono starsze serie.'
+    }
+    if(przed!==null)przycisk(root,'Najnowsze serie',()=>strona(null))
+    if(!h.wyniki.length)el(root,'p',cel?'Brak udostępnionych zapisów w bieżącym planie.':'Brak zapisów. Ukończoną serię można zapisać z tej strony.')
     for(const w of h.wyniki){
       const blok=el(root,'section','','uwaga')
       el(blok,'b','Mobilność · '+dni[w.dzien]+' · 16/16 ręcznie')
@@ -143,6 +161,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         })
       }
     }
+    if(h.nastepna)przycisk(root,'Starsze serie',()=>strona(h.nastepna))
     if(!cel&&h.wyniki.length)przycisk(root,'Oceń odznaki mobilności',async()=>{
       const r=await api('ocenSerie',{wersja:h.wersja,tydzien:h.tydzien})
       await widok('Odznaki',null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})

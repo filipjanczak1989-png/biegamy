@@ -10,10 +10,14 @@ export function historiaSerii(db,wpis,medal){
     org TEXT NOT NULL,konto TEXT NOT NULL,seria INTEGER NOT NULL,wersja INTEGER NOT NULL,
     feel TEXT NOT NULL,comment TEXT NOT NULL,dla TEXT,czas INTEGER NOT NULL,
     PRIMARY KEY(org,konto,seria,wersja)
-  ) STRICT`)
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS historia_osoby ON zdarzenia(org,konto,nr DESC)`)
   const odczyt=db.prepare('SELECT wersja,feel,comment,dla FROM oceny_serii WHERE org=? AND konto=? AND seria=? ORDER BY wersja DESC LIMIT 1')
   const zapisz=db.prepare('INSERT INTO oceny_serii VALUES(?,?,?,?,?,?,?,?)')
   const lista=db.prepare("SELECT nr,data,klucz,wartosc,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' ORDER BY nr DESC")
+  const strona=db.prepare("SELECT nr,data,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' AND nr<? ORDER BY nr DESC LIMIT 31")
+  const poNumerze=db.prepare("SELECT nr,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' AND nr=?")
+  const poKluczu=db.prepare("SELECT nr,data,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND autor='zawodnik' AND klucz=? AND rodzaj LIKE 'trening/%'")
   const komentarz=db.prepare("SELECT wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=? AND rodzaj='uwaga'")
   return async function sesje(p,s,typ,q,teraz=Date.now()){
     const k=p.kontekst(s)
@@ -74,7 +78,8 @@ export function historiaSerii(db,wpis,medal){
     if(typ==='ocenaSerii'){
       wymagaj(!trener,403)
       pola('nr','wersja','feel','comment','dlaTrenera')
-      const w=historia().find(w=>w.nr===q.nr)
+      wymagaj(Number.isSafeInteger(q.nr)&&q.nr>0,400)
+      const w=poNumerze.get(...zakres,q.nr)
       wymagaj(w,403)
       let nowy,poprzedni
       db.exec('BEGIN IMMEDIATE')
@@ -91,22 +96,48 @@ export function historiaSerii(db,wpis,medal){
       return {nowy:!!nowy}
     }
     if(typ==='historiaSerii'){
-      pola()
-      const wyniki=historia().filter(w=>!trener||aktywne(w)).slice(0,30).map(w=>{
+      const starsze=Object.hasOwn(q,'przed')
+      if(starsze){
+        wymagaj(!trener,403)
+        pola('przed')
+        wymagaj(Number.isSafeInteger(q.przed)&&q.przed>0,400)
+        wymagaj(poNumerze.get(...zakres,q.przed),403)
+      }else pola()
+      // Bieżące zlecenia sprawdzamy niezależnie od strony archiwum.
+      const biezace=new Map()
+      for(const [i,n] of plan.serie.entries()){
+        if(n!==16)continue
+        const w=poKluczu.get(...zakres,klucz(i))
+        if(w&&(!trener||w.rodzaj==='trening/'+k.konto))biezace.set(i,w)
+      }
+      const wpisy=trener?[...biezace.values()].sort((a,b)=>b.nr-a.nr):strona.all(...zakres,q.przed??Number.MAX_SAFE_INTEGER)
+      const wyniki=wpisy.slice(0,30).map(w=>{
         const uwaga=relacja?komentarz.get(...zakres,autor,'uwaga/'+w.nr):null
         return {nr:w.nr,data:w.data,ocena:ocenaWpisu(w),mozna:mozna(w),dzien:Number(w.klucz.split('/')[2]),aktualna:aktywne(w),
           komentarz:uwaga?uwagi[uwaga.wartosc]:null}
       })
-      return {wyniki,uwagi:trener?uwagi:[],tydzien:plan.tydzien,wersja:plan.wersja,
-        cel:plan.serie.filter(n=>n===16).length,
-        zaplanowane:trener?null:p.wykonaj(s,'wlasne').plan.filter(x=>x==='Mobilność').length}
+      // Ten sam tydzień, zlecenie i stan wykonania dla obu ról.
+      const jednostki=trener?p.wykonaj(s,'decyzjePlanu',{cel:konto}).plan:p.wykonaj(s,'wlasne').plan
+      const wykonanie=[]
+      for(const [dzien,typ] of jednostki.entries()){
+        if(typ!=='Mobilność')continue
+        const kroki=plan.serie[dzien]
+        const zapis=biezace.has(dzien)
+        wykonanie.push({dzien,kroki,zapis})
+      }
+      const nastepna=wpisy.length>30?wyniki.at(-1).nr:null
+      return {wyniki,nastepna,uwagi:trener?uwagi:[],tydzien:plan.tydzien,wersja:plan.wersja,wykonanie,
+        cel:wykonanie.filter(w=>w.kroki===16).length,
+        zaplanowane:wykonanie.length}
     }
     const data=dzienTreningu(teraz).data
     if(typ==='komentuj'){
       wymagaj(trener&&relacja===k.konto,403)
       pola('nr','wybor')
       wymagaj(Number.isInteger(q.wybor)&&uwagi[q.wybor],400)
-      wymagaj(historia().some(w=>w.nr===q.nr&&aktywne(w)))
+      wymagaj(Number.isSafeInteger(q.nr)&&q.nr>0,400)
+      const seria=poNumerze.get(...zakres,q.nr)
+      wymagaj(seria&&mozna(seria))
       const id='uwaga/'+q.nr
       const r=wpis.run(...zakres,'uwaga',data,autor,id,q.wybor)
       wymagaj(r.changes||komentarz.get(...zakres,autor,id)?.wartosc===q.wybor)

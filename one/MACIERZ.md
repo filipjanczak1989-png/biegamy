@@ -2,9 +2,9 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 42
+- W trakcie · 43
 - Demonstrator · 79
-- Nie rozpoczęto · 29
+- Nie rozpoczęto · 28
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
 - Wymaga sprzętu · 9
@@ -23,9 +23,9 @@ ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja 
 ONE-010 | Opcjonalne moduły pobierane z kontrolą integralności | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 APP-001 | Dzień, kalendarz i przypomnienia | W trakcie • dzień, tydzień i cel | Próba częściowa · [mobilny.test.mjs](mobilny.test.mjs), [klub.test.mjs](klub.test.mjs), [widoki/dzien-nowy.jpg](widoki/dzien-nowy.jpg) | Chrome 390, 820 i 1366 px, offline dwa tygodnie | przypomnienia i zgodność całego dnia
 APP-002 | Samopoczucie, notatki i odczucia | W trakcie • ocena i komentarz po mobilności | Próba częściowa · [odczucia.test.mjs](odczucia.test.mjs), [widoki/x-ocena.jpg](widoki/x-ocena.jpg), [widoki/x-trener.jpg](widoki/x-trener.jpg) | odczyt po zmianie tygodnia, korekta, wycofanie i ponowna zgoda | pozostałe aktywności, dziennik i telefon
-APP-003 | Historia, trening ręczny, import | Demonstrator • historia próbnych importów | Próba częściowa · [korekty.test.mjs](korekty.test.mjs) | korekty i ponowienia | dostawcy i pełny dziennik
+APP-003 | Historia, trening ręczny, import | Demonstrator • historia próbnych importów i strony archiwum mobilności | Próba częściowa · [korekty.test.mjs](korekty.test.mjs), [historia-serii.test.mjs](historia-serii.test.mjs) | korekty, ponowienia, kursor właściciela | dostawcy i pełny dziennik
 APP-004 | Generator, plan dnia i plan trenera | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-005 | Realizacja i analiza treningów | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-005 | Realizacja i analiza treningów | W trakcie • aktualny plan i wykonanie mobilności dla obu ról | Próba częściowa · [historia-serii.test.mjs](historia-serii.test.mjs), [proba.mjs](proba.mjs), [widoki/x-historia.jpg](widoki/x-historia.jpg) | ponowne zlecenie, granica tygodnia, restart, 31 zapisów i odmowa | jednostki biegowe, zgodność z pełnym dziennikiem
 APP-006 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-007 | Profil publiczny, zgody i prywatność | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-008 | Dziennik jedzenia, produkty i porcje | W trakcie • porcja i makro w klubie i lokalnie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [mobilny.test.mjs](mobilny.test.mjs), [widoki/ix-archiwum.jpg](widoki/ix-archiwum.jpg) | archiwum SQLite i IndexedDB, Chrome z zasobów APK | katalog produktów i kompletna zgodność

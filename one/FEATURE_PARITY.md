@@ -26,3 +26,5 @@ Weekend • porównanie 479ce502 z e14b0f48. APP-001, APP-008 i BIZ-002 przeszł
 Alpha X • B i C częściowo. Zawodnik po serii może ocenić trening i opcjonalnie pokazać notatkę trenerowi tej serii. Cofnięcie udostępnienia unieważnia widok trenera. Oceny dotyczą serii mobilności. Inne rodzaje treningów nadal wymagają przeniesienia.
 
 D • samoobsługa w Moich wizytach. Klient zajmuje lub zwalnia miejsce do momentu meldunku. Recepcja potwierdza wejście, rozpoczyna i kończy sesję. Grafik obejmuje dwa terminy testowe. Pozostają wybór urządzenia, powitanie i cykliczność.
+
+B i C • bilans serii mobilności w widoku Historia i Analiza serii. Zawodnik przegląda kolejne strony po 30 wpisów. Trener widzi szczegóły bieżących zleceń oraz osobny raport sezonowy. Odróżniamy liczbę kroków od zapisu i nie zaliczamy mobilności jako kilometrów. Brak pełnego dziennika biegów i obciążeń.

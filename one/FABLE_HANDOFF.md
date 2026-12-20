@@ -1,6 +1,6 @@
 # Odbiór niezależny • BiegaMy One
 
-Alpha X • próba pełna 28fc2249bb3063209a42ebf96f28a419edf1bb18, poprawki po niej opisane w TEST_RESULTS.md w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Alpha X • próba pełna e8e65f2ab59986a0eb5e51c8d520c359003c006d, poprawki po niej opisane w TEST_RESULTS.md w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Do porównania pełnej regresji użyj wskazanego SHA w drugim katalogu. Poniższe polecenia sprawdzają aktualny kod. Zapisz SHA przed rozpoczęciem.
 
@@ -48,3 +48,5 @@ Na osobnej czystej gałęzi integracyjnej wykonaj [instrukcję Windows](ODBIOR.m
 Alpha X • uruchom node --test one/odczucia.test.mjs i node one/mutacje-ix.mjs. W historii ukończonej serii sprawdź prywatność domyślną, udostępnienie trenerowi tej serii, cofnięcie i ponowny odczyt po restarcie. Wersja lokalna APK nie udostępnia ocen. Zobacz TELEFON.md i ADB.md.
 
 W Moich wizytach wybierz wolne zajęcia. W drugiej sesji jako recepcja potwierdź wejście. Sprawdź odmowę odwołania przez starą kartę, saldo i wynik po restarcie według ODBIOR.md. Opcjonalny test aktualizacji zasobów w Chrome wymaga rozpakowanych katalogów assets podanych jako BM_POPRZEDNIE_APK (0.4) i BM_ZASOBY_APK (0.5). Bez nich Chrome korzysta z pakietu zbudowanego ze źródeł i nie testuje zmiany wersji.
+
+Historia • porównaj stan serii w historii zawodnika i analizie trenera. Test historia-serii.test.mjs wymusza więcej niż 30 zapisów, zmianę zlecenia, przełom tygodnia, odmowę i restart. Test przeglądarkowy tworzy na potrzeby logowania 31 testowych serii w pamięci, bez importowania wyników do rzeczywistej historii.

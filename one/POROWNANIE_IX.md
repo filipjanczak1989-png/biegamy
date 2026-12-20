@@ -67,7 +67,7 @@ ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru
 ---|---|---|---|---|---
 APP-001 | P0 | Dzień, kalendarz i przypomnienia | W trakcie | W trakcie | przypomnienia i zgodność całego dnia
 APP-004 | P0 | Generator, plan dnia i plan trenera | Nie rozpoczęto | Nie rozpoczęto | odbiór w One
-APP-005 | P0 | Realizacja i analiza treningów | Nie rozpoczęto | Nie rozpoczęto | odbiór w One
+APP-005 | P0 | Realizacja i analiza treningów | Nie rozpoczęto | W trakcie | jednostki biegowe, zgodność z pełnym dziennikiem
 APP-006 | P0 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One
 APP-017 | P0 | Raporty, uwagi i czat | Demonstrator | Demonstrator | pozostałe dyscypliny i raporty
 BIZ-001 | P1 | Coach Pro, grupy, profile i pulpit | Demonstrator | Demonstrator | komunikacja, historia i grupy

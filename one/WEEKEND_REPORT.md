@@ -64,3 +64,7 @@ Nie wykonano testów docelowej kamery, robota, GPS ani BLE. Nie uzyskano zgody n
 Alpha X od f357aeca. Zapis i korekta samopoczucia po mobilności. [Telefon w Chrome](widoki/x-ocena.jpg) i [historia trenera](widoki/x-trener.jpg). APP-002 rozpoczęte. 42 w toku, 29 nierozpoczętych. Pozostałe klasy bez zmian.
 
 Samoobsługa studia w widoku [Moje wizyty](widoki/x-wizyta.jpg). Rezerwację i rezygnację wykonuje również klient. Zapis po stronie serwera trafia do dziennika recepcji. Po wznowieniu współpracy trener nie odzyskuje automatycznie prywatnej notatki. Bez podniesienia statusu całego przebiegu D.
+
+Pełny odbiór automatyczny na e8e65f2a • 5049 zaliczonych, 0 błędów, jedna migracja poza zakresem. Zachowana osobna kopia startowa tej wersji. Nowsze zmiany historii rozliczane oddzielnie.
+
+Porównanie z Alpha IX • APP-002 oraz APP-005 przeszły z nierozpoczętych do pracy w toku. Pozostaje 179 identyfikatorów, w tym 15 częściowo przetestowanych integracyjnie, 43 w toku, 79 demonstratorów, 28 nierozpoczętych, 9 sprzętowych i 5 wymagających decyzji. Żadna z 15 osobnych innowacji nie została uznana za gotową.

@@ -66,3 +66,5 @@ Rezygnacja przed wejściem jest obsłużona. Pozostają wystąpienia cykliczne i
 Alpha X • wycofanie oceny potwierdzone w dwóch kartach. Następnie rozszerzyć obsługę historii poza mobilność. Samsung według TELEFON.md.
 
 Samoobsługa studia • kolejne kroki to powtarzalne terminy z datą i strefą oraz kolejka przy pełnej sali. Najpierw test starego dziennika i dwóch konkurujących klientów, bez zmiany salda przed meldunkiem.
+
+Po odbiorze historii mobilności • powiązać rzeczywisty kontrakt importu z pozycjami planu w izolacji. Najpierw porównać istniejące zasady dopasowania, duplikaty oraz korekty. Nie zaliczać gry ani symulacji jako treningu.

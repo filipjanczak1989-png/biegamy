@@ -115,3 +115,7 @@ Po odbiorze 355c8e34. Dodano zwalnianie rezerwacji i kontrolę cyklu przy ponowi
 Alpha X • wspólny formularz ocen i wersjonowane korekty w SQLite lub lokalnym IndexedDB. APK 0.5 zarchiwizowany lokalnie. Odbiór fizyczny otwarty.
 
 Pełny przebieg na 28fc2249 obejmował 5047 zaliczonych, 0 błędów i 1 pominięty. Kolejny zakres to samoobsługa wizyt i okres zgody na dostęp do notatki. Odtworzenie przez node one/odbior-restart.mjs i node --test one/wizyty.test.mjs one/odczucia.test.mjs.
+
+e8e65f2a • pełna regresja czystego klonu 5049/0/1. Lokalna kopia do prób właściciela w one/.odbior pod prefiksem e8e65f2ab599. Android 0.5-local zachowany w lokalnym katalogu wersji.
+
+Bilans mobilności i archiwum • 120 testów One, 10 World i 1 Next, 69 wykrytych mutacji, Chrome z przejściem Enter po 31 wpisach. Kontynuacja od git rev-parse HEAD w gałęzi integracyjnej. Przed zmianami odczytaj NEXT_TASKS.md oraz FABLE_HANDOFF.md. Następna praca dotyczy kontraktu wykonania biegów.
