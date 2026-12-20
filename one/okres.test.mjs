@@ -18,7 +18,9 @@ test('Iloraz sum odróżnia niepowiązany bieg od zera i wyklucza rekord spoza o
   assert.equal(r.planMetry,13000)
   assert.equal(r.bezWyniku,1)
   assert.equal(raport([c],data,'dzien').wykonanoMetry,null)
-  assert.equal(raport([{...a,wykonanie:{metry:0}}],data,'dzien').procent,0)
+  const zero=[{...a,wykonanie:{metry:0}}]
+  assert.doesNotThrow(()=>raport(zero,data,'dzien'))
+  assert.equal(raport(zero,data,'dzien').procent,0)
   assert.throws(()=>raport([a,a],data,'rok'))
   assert.throws(()=>raport([{...a,plan:0}],data,'rok'))
   assert.throws(()=>raport([{...a,wykonanie:{metry:NaN}}],data,'rok'))

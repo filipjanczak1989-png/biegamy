@@ -1,3 +1,16 @@
+# BiegaMy One • punkt odbioru po Alpha XII
+
+Początek d5b723de. Kod 28dc04c51d3d851b9f26ff03f6744608a07d2e65. [Odbiór](FABLE_HANDOFF.md), [wyniki](TEST_RESULTS.md), [porównanie 179 wymagań i 15 innowacji](POROWNANIE_XII.md). W toku 47, demonstratory 76, ograniczona integracja 15, nierozpoczęte 27, sprzęt 9, zgoda 5. Zmienił się etap NEXT-006. Żadna innowacja nie otrzymuje automatycznego odbioru.
+
+| Zmiana | Dowód | Ograniczenia |
+| --- | --- | --- |
+| 45c70df8 • lokalne głosy, sterowanie, [panel](widoki/xiii-glos.jpg), [trening pionowy](widoki/xiii-pion.jpg) | Dwa głosy systemowe zgłosiły start i koniec, próba napisów i symulacja sterowania | Bez odsłuchu fizycznego, wag i odbioru OBS. [Licencje i instrukcja](VOICE_LAB.md) |
+| a01b83ca • cele w gramach, edycja przepisu i 0.8-local | [Tydzień](widoki/xvi-makro.jpg), 150 kcal sprzed edycji zostało po restarcie i zmianie wersji zasobów | Bez instalacji na Samsungu, bez modułów serwerowych w APK |
+| 5694080c • przydział portu | Dwa adresy, odrzucone żądania z drugiego adresu i cudza sesja | Tylko lokalne kopie w osobnych katalogach |
+| 28dc04c5 • [raport okresowy](widoki/xiv-rok.jpg) | Eksport JSON oraz ponowne dopasowanie po korekcie | Dane próbne. Złożony edytor treningów i obciążenia pozostają w kolejce |
+
+Świeży klon • 5089 zaliczonych, 0 błędów, 1 pominięcie. Dodatkowe testy poza zamrożonym SHA opisano w wynikach. Zachowano wcześniejsze odbiory poniżej.
+
 # BiegaMy One • Alpha XII
 
 Początek 4a0ec8e2. Kod odbiorowy fea3f4ad8788fd3f065ce0896c3d2ca8c3e16203. [Odtworzenie](FABLE_HANDOFF.md) i [wyniki z ograniczeniami](TEST_RESULTS.md). Środowisko testowe, konta syntetyczne. Bez zmian produkcji.

@@ -39,3 +39,5 @@ Alpha XI • [trener](widoki/xi-plan.jpg) i [zawodnik](widoki/xi-dzien.jpg). Po 
 Widok zawodnika 390 × 844 po odwołaniu w widoki/xi-odwolanie.jpg. Odwołany bieg wyświetla się poza listą aktywnych. Widać 5,033 km bez utraty metrów i oddzielny przycisk potwierdzenia odczytu. Pełna historia wymaga przewijania. Test z emulacją szerokości w Chrome.
 
 Alpha XII • [telefon](widoki/xii-trening.jpg) i [pion](widoki/xii-pion.jpg). Seria, następny ruch i przerwanie dostępne w jednym widoku. W Chrome kontrola dolnej krawędzi przycisków i braku przewijania poziomego dla pierwszej serii. Rozmiary CSS nie potwierdzają czytelności z kilku metrów. [Panel realizatora](widoki/xii-podcast.jpg) i [plansza](widoki/xii-obs.jpg) po poprawieniu przycinania oraz odseparowaniu rekwizytów.
+
+Po Alpha XII • [trening pionowy](widoki/xiii-pion.jpg), [pauza realizatora przy symulacji mowy](widoki/xiii-glos.jpg), [raport roczny](widoki/xiv-rok.jpg) i [makro na telefonie](widoki/xvi-makro.jpg). W telefonie energia i data trafiają do jednego wiersza, cel pod nimi. Wyjście fizycznego monitora i czytelność z dystansu nadal wymagają próby.

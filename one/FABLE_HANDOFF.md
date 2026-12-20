@@ -1,6 +1,6 @@
 # Odbiór niezależny • BiegaMy One
 
-Alpha XII • kod odbiorowy fea3f4ad8788fd3f065ce0896c3d2ca8c3e16203 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Alpha po XII • kod odbiorowy 28dc04c51d3d851b9f26ff03f6744608a07d2e65 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Poniższe polecenia sprawdzają zamrożony kod. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
@@ -11,7 +11,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach fea3f4ad8788fd3f065ce0896c3d2ca8c3e16203
+git switch --detach 28dc04c51d3d851b9f26ff03f6744608a07d2e65
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
@@ -29,7 +29,7 @@ $env:BM_CHROMIUM = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:BM_PROBA_LOKALNA = '1'
 node one/proba.mjs
 node one/proba.mjs --biegi
-node one/proba.mjs --wizyta
+node one/proba.mjs --wizyta --glos
 node one/proba.mjs --podcast
 node one/proba.mjs --meta
 ```
@@ -70,7 +70,7 @@ Rozszerzenie po a2d298f8 • w historycznej kopii eeb2b3f7 uruchom node one/odbi
 
 Na eeb2b3f7 odtwórz pełną regresję oraz trzy procesy. Do dodatkowego pomiaru kont użyj bieżącego HEAD z plikiem one/proba-terminow.mjs. Polecenie node one/proba-terminow.mjs wykorzystuje tylko dane syntetyczne. Porównaj PERFORMANCE_REPORT.md. Przy instalacji APK korzystaj z ADB.md i TELEFON.md. Pliki APK i ich podpisy pozostają lokalne.
 
-## Próba Alpha XII
+## Próba Alpha XII na poprzednim kodzie fea3f4ad
 
 1. W osobnej kopii uruchom one/START-BIEGAMY.cmd. Wybierz konto syntetyczne, wpisz jego nazwę w konsoli i użyj kodu jednorazowego. Do pracy z trenerem pozostaw dwa okna obok siebie. W Analizie serii otwórz kopiowanie kilku biegów. Zmień plan w drugim oknie. Stary podgląd powinien zostać odrzucony bez częściowej kopii. Po ponownym podglądzie zatwierdź i cofnij kopię.
 2. W obu rolach porównaj ten sam bieg z planem. W próbie --biegi zmiana 8 km na 10 km ma odłączyć wykonanie 4 km od planu.
@@ -79,3 +79,11 @@ Na eeb2b3f7 odtwórz pełną regresję oraz trzy procesy. Do dodatkowego pomiaru
 5. Odbiór APK 0.7 opisują TELEFON.md i ANDROID_BUILD.md. Do porównania bajtów z pakietem użyj osobnego checkoutu f49c0415 i zasobów 0.6 oraz 0.7. Późniejsze zmiany panelu webowego i arkusza stylów nie są w archiwalnym APK. Do testu bieżących źródeł nie ustawiaj BM_ZASOBY_APK ani BM_POPRZEDNIE_APK.
 
 Zweryfikowana regresja fea3f4ad • 5081 zaliczonych, 0 błędów, 1 pominięcie. Zachowano wynik nieudanej pierwszej próby w TEST_RESULTS.md. W macierzy sprawdź APP-009 oraz FLOW-004. Oba są w toku. W INNOWACJE.md sprawdź oddzielnie INN-01 i INN-12.
+
+## Próba po Alpha XII
+
+Na 28dc04c5 skorzystaj z [instrukcji głosu](VOICE_LAB.md) i [porównania wszystkich wymagań](POROWNANIE_XII.md). Właściciel studia ma osobny odsłuch, a do czytania pytań potrzebuje zatwierdzenia. Porównaj zachowanie pustej listy głosów, Stop, wycofania zgody i powrotu do studia. Przeglądarka testowa ma wyciszone wyjście. Symulator słów w próbie podcastu jest oddzielony od próby systemowych głosów w treningu. Nie pobieraj modeli ani nie uruchamiaj transmisji.
+
+Uruchom kopię plikiem one/START-BIEGAMY.cmd. W razie braku Chrome otwórz dokładny adres z terminala. Na kolejny test użyj nowej kopii z osobnym plikiem SQLite. Skontroluj adres po restarcie i logowanie na nowym porcie. Nie współdziel katalogu bazy między procesami.
+
+W Analizie serii wybierz okres, zweryfikuj brak wyniku oraz pobrany raport. W Jedzeniu sprawdź cel makro, zmianę masy składnika i odtworzenie historycznej porcji. Zobacz [telefon](TELEFON.md) i [budowanie](ANDROID_BUILD.md). APK 0.8 pochodzi z a01b83ca. Zachowaj starsze kopie. Czynności sprzętowe pozostają poza automatycznym odbiorem.

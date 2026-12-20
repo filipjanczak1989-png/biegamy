@@ -4,6 +4,33 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['glos.test.mjs','glos.mjs',[
+    ['if(id!==numer)return','if(false)return'],
+    ['v.localService===true','true'],
+    ['if(!pauza)czas=ms()','if(!pauza)czas=0'],
+    ['Math.min(4,Math.round','Math.min(2,Math.round']
+  ]],
+  ['glos.test.mjs','piper.mjs',[
+    ['!stan.zgoda||',''],
+    ['!stan.dziennik.at(-1)?.mowa||',''],
+    ['stan.wersja!==wersja||',''],
+    ['if(!lista.includes(model)||','if(']
+  ]],
+  ['okres.test.mjs','okres.mjs',[
+    ['((d.getUTCDay()+6)%7)','d.getUTCDay()'],
+    ['w.data<od||w.data>doDnia','w.data>doDnia'],
+    ['znane.has(w.id)||',''],
+    ['wykonano/razem','wykonano/plan'],
+    ['powiazane?wykonano:null','wykonano'],
+    ['metry<0','metry<=0']
+  ]],
+  ['zywienie.test.mjs','posilki.mjs',[
+    ['w.data<=data)?.gramy','w.data<data)?.gramy'],
+    ['x>0&&x<=5000','x>=0&&x<=5000'],
+    ['if(!cel)continue','if(!cel)return wynik'],
+    ['wynik.braki++','wynik.puste++'],
+    ['wpis.id=q.przepisId','wpis.id=nowy.wersja']
+  ]],
   ['zywienie.test.mjs','posilki.mjs',[
     ['(6-i)*86400000','(5-i)*86400000'],
     ['d.lista.length?d.kcal:null','d.kcal||null'],

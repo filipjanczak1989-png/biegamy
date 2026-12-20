@@ -67,6 +67,7 @@ test('Brak emisji z planszy lub po cofnięciu zgody w czasie syntezy',async()=>{
   await assert.rejects(p(q,()=>stan),{kod:403})
   stan.dziennik[0].mowa=true
   await assert.rejects(p({...q,wersja:1},()=>stan),{kod:403})
+  assert.equal(wywolania,0)
   await assert.rejects(p(q,()=>stan),{kod:403})
   assert.equal(wywolania,1)
 })

@@ -281,3 +281,11 @@ Alpha XVI • 13/13 Android, mobilny i żywienie. Chrome --telefon kod 0 na źr�
 Porty • port.test.mjs sprawdza dwie równoczesne instancje na pętli lokalnej oraz odrzucenie żądań i sesji drugiej instancji. odbior-restart.mjs sprawdził trzy procesy z tą samą testową bazą. Próba ręcznego uruchomienia pliku CMD na komputerze odbiorcy pozostaje otwarta.
 
 Coach • okres.test.mjs i plan-importu.test.mjs 7/7. Pierwsze przechwytywanie eksportu w teście przez fetch adresu blob nie powiodło się. Bez zmian CSP Chrome pobrał rzeczywisty JSON do katalogu próby. --biegi zakończony kodem 0, porównano wszystkie pola i nazwę, 4000/8000 m, korekta planu na 10 km usunęła dopasowanie. Ponowiono konflikt i cofnięcie grupowe.
+
+## Kod 28dc04c51d3d851b9f26ff03f6744608a07d2e65
+
+Świeży klon gałęzi z GitHuba, pusty cache npm, Node 24.12.0. Zweryfikowano 24 składniki. Trzy procesy odbioru z ponownym otwarciem SQLite, kod 0. Pełny przebieg z TEST_RESULTS dla Alpha XII powtórzony na tym SHA. Zestawy 103, testy 5090, zaliczone 5089, błędy 0, anulowane 0, pominięte 1 (migracja poza commitem). Czas 481578,7754 ms. Klon po zakończeniu bez zmian.
+
+Oddzielne uruchomienia w katalogu roboczym z dodatkowymi asercjami dla głosu • One 157, World 11, Next 1. Bez porażek. Rozszerzenie testów po zamrożeniu kodu aplikacji • pierwszy przebieg mutacji zatrzymał się na czternastej zmianie. Odrzucenie zera spowodowało RangeError zamiast wymaganego ERR_ASSERTION. Dodano doesNotThrow przy zachowaniu sprawdzenia wyniku 0%. Ponowiony komplet mutacje-ix 70/70, mutacje 32/32, mutacje-akcji 10/10. Aby powtórzyć wszystkie 112 mutacji, użyj bieżącego zestawu testów z gałęzi, nie wcześniejszego zestawu w zamrożonym klonie.
+
+Pełne node one/proba.mjs w izolowanym profilu Chrome po mutacjach, kod 0. Zawiera m.in. odmowę, zmianę zgody w dwóch kartach, rzeczywisty plik raportu JSON, krótki odcinek World z kontrolowaną przerwą oraz scenariusz żywienia po dwóch tygodniach i zmianie strefy. Bez nowej pełnej próby 800 m na tym SHA.
