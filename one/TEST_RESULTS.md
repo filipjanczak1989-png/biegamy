@@ -279,3 +279,5 @@ Alpha XIII • glos.test.mjs oraz odcinek.test.mjs 6/6. Chrome --podcast z symul
 Alpha XVI • 13/13 Android, mobilny i żywienie. Chrome --telefon kod 0 na źródłach i osobno na 26 wypakowanych zasobach APK po przejściu 0.7 do 0.8 z tą samą IndexedDB. Po zmianie 50 na 100 g przepis ma 300 kcal, a historyczna porcja 150 kcal. Tydzień nadal 800 kcal, do porównania makro wszedł jeden dzień. [Widok](widoki/xvi-makro.jpg). Bez próby urządzenia.
 
 Porty • port.test.mjs sprawdza dwie równoczesne instancje na pętli lokalnej oraz odrzucenie żądań i sesji drugiej instancji. odbior-restart.mjs sprawdził trzy procesy z tą samą testową bazą. Próba ręcznego uruchomienia pliku CMD na komputerze odbiorcy pozostaje otwarta.
+
+Coach • okres.test.mjs i plan-importu.test.mjs 7/7. Pierwsze przechwytywanie eksportu w teście przez fetch adresu blob nie powiodło się. Bez zmian CSP Chrome pobrał rzeczywisty JSON do katalogu próby. --biegi zakończony kodem 0, porównano wszystkie pola i nazwę, 4000/8000 m, korekta planu na 10 km usunęła dopasowanie. Ponowiono konflikt i cofnięcie grupowe.

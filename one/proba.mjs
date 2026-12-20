@@ -1,7 +1,7 @@
 import {archiwumDoProby} from './proba-historii.mjs'
 import {bilety} from './bilety.mjs'
 import {przygotuj} from './android/pakiet.mjs'
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {oryginal} from './oryginal.mjs'
 import {grupa} from './zespol.mjs'
 import {serwer} from './serwer.mjs'
@@ -149,6 +149,21 @@ try{
   await ekran('Wykonano 4 km · 50%')
   await js("[...document.querySelectorAll('h2')].find(x=>x.textContent==='Realizacja biegów').scrollIntoView({block:'center'})")
   await foto('xii-raport','4 km poniżej planu')
+  await ekran('Powiązane biegi · 4 km z 8 km · 50%')
+  await js("const okres=document.querySelector('.raport-okresu').previousElementSibling.querySelector('select');okres.value='rok';okres.onchange()")
+  await ekran('2026-01-01 do 2026-12-31')
+  await foto('xiv-rok','Plan okresu · 8 km')
+  const folder=mkdtempSync(join(profil,'raport-'))
+  await polecenie('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:folder})
+  await klik('Pobierz raport JSON')
+  await ekran('Przygotowano raport z danych próbnych.')
+  const plik=join(folder,'plan-2026-01-01-2026-12-31.json')
+  for(let i=0;i<60&&!existsSync(plik);i++)await czekaj(50)
+  await polecenie('Browser.setDownloadBehavior',{behavior:'default'})
+  assert.deepEqual(JSON.parse(readFileSync(plik,'utf8')),{
+    zrodlo:'Import próbny',wersjaPlanu:1,od:'2026-01-01',doDnia:'2026-12-31',liczba:1,powiazane:1,
+    bezWyniku:0,planMetry:8000,powiazanyPlanMetry:8000,wykonanoMetry:4000,procent:50
+  })
   await klik('Zmień bieg')
   await ekran('Zmiana biegu')
   await js("document.querySelector('main input[type=number]').value=10")
@@ -156,6 +171,7 @@ try{
   await klik('Zatwierdź bieg')
   await ekran('Znaleziono trening, ale dystans nie potwierdza powiązania.')
   await ekran('Brak powiązanego wyniku')
+  await ekran('Brak wyników do porównania.')
   await klik('Kopiuj za tydzień')
   await ekran('Kopia biegu')
   await klik('Sprawdź plan')

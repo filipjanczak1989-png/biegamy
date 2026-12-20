@@ -58,3 +58,5 @@ Alpha XII • INN-01. Właściciel → Podcast Studio → Otwórz okno OBS → z
 Coach • Wycofanie ostatniej kopii pokazuje wszystkie zmieniane plany, daty i zakres. Identyfikacja odbiorców wymaga aktualnej roli i relacji. Próba --biegi i terminy.test.mjs.
 
 APP-009 • cele białka, tłuszczu i węglowodanów od polskiej daty zapisu. Suma w gramach obejmuje wyłącznie dni z celem i etykietą dla każdego wpisu. Każda porcja zaokrąglana do 0,1 g. Wpisy bez składu zachowują energię. Korekta przepisu zmienia katalog przy zachowaniu identyfikatora oraz danych spożytej porcji. Testy SQLite i IndexedDB w Chrome.
+
+APP-005 • Analiza serii pokazuje [raport okresowy](widoki/xiv-rok.jpg) dla bieżącego planu obu ról. Polski dzień, tydzień od poniedziałku, miesiąc lub rok. Plan jest sumą wszystkich zaplanowanych metrów. Procent to 100 razy suma dopasowanych metrów wykonanych przez sumę odpowiadających im metrów planu, zaokrąglony do 0,1 punktu procentowego. Brak przypisania wyłącza parę z ilorazu. Ten wskaźnik nie mierzy frekwencji. Eksport próbny JSON ponownie pobiera uprawniony widok i sprawdza jego zgodność. Nie zawiera danych identyfikacyjnych.

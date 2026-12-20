@@ -1,0 +1,87 @@
+// Polskie daty planu bez przeliczania na lokalny czas urządzenia.
+function dzien(data){
+  if(typeof data!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data))throw RangeError('Data')
+  const ms=Date.parse(data+'T00:00Z')
+  if(!Number.isFinite(ms)||iso(ms)!==data)throw RangeError('Data')
+  return ms
+}
+const iso=ms=>new Date(ms).toISOString().slice(0,10)
+export function granice(data,okres){
+  const ms=dzien(data)
+  const d=new Date(ms)
+  if(okres==='dzien')return [data,data]
+  if(okres==='tydzien'){
+    const pon=ms-((d.getUTCDay()+6)%7)*86400000
+    return [iso(pon),iso(pon+6*86400000)]
+  }
+  if(okres==='miesiac'){
+    d.setUTCMonth(d.getUTCMonth()+1,0)
+    return [data.slice(0,8)+'01',iso(d)]
+  }
+  if(okres==='rok')return [data.slice(0,4)+'-01-01',data.slice(0,4)+'-12-31']
+  throw RangeError('Okres')
+}
+export function raport(wiersze,data,okres){
+  const [od,doDnia]=granice(data,okres)
+  const znane=new Set()
+  let liczba=0,powiazane=0,plan=0,razem=0,wykonano=0
+  for(const w of wiersze){
+    dzien(w.data)
+    if(w.data<od||w.data>doDnia)continue
+    if(znane.has(w.id)||!Number.isSafeInteger(w.id)||!Number.isSafeInteger(w.plan)||w.plan<=0)throw RangeError('Plan')
+    znane.add(w.id)
+    liczba++
+    plan+=w.plan
+    if(w.wykonanie===null)continue
+    const metry=w.wykonanie.metry
+    if(!Number.isSafeInteger(metry)||metry<0)throw RangeError('Wynik')
+    razem+=w.plan
+    wykonano+=metry
+    powiazane++
+  }
+  if(!Number.isSafeInteger(plan)||!Number.isSafeInteger(wykonano))throw RangeError('Suma')
+  return {od,doDnia,liczba,powiazane,bezWyniku:liczba-powiazane,planMetry:plan,
+    powiazanyPlanMetry:razem,wykonanoMetry:powiazane?wykonano:null,
+    procent:razem?Math.round(wykonano/razem*1000)/10:null}
+}
+
+export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
+  const pole=el(root,'div','','wiersz')
+  const wybor=lista(pole,'Raport okresowy',[['dzien','Dzień'],['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok']],'tydzien')
+  const data=el(el(pole,'label','Data w okresie'),'input')
+  data.type='date'
+  data.required=true
+  data.min='1900-01-01'
+  data.max='9999-12-31'
+  data.value=h.realizacja.find(w=>w.wykonanie)?.data??h.realizacja[0].data
+  const podsumowanie=el(root,'div','','raport-okresu')
+  podsumowanie.setAttribute('aria-live','polite')
+  const eksport=przycisk(pole,'Pobierz raport JSON',async()=>{
+    if(!data.reportValidity())return
+    const teraz=await api('historiaSerii',zakres)
+    if(!root.isConnected||teraz.biegi?.wersja!==h.biegi.wersja||JSON.stringify(teraz.realizacja)!==JSON.stringify(h.realizacja))
+      return 'Plan lub wyniki się zmieniły. Odśwież widok przed pobraniem.'
+    const r=raport(teraz.realizacja,data.value,wybor.value)
+    const plik={zrodlo:'Import próbny',wersjaPlanu:h.biegi.wersja,...r}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(plik,null,2)],{type:'application/json'}))
+    link.download='plan-'+r.od+'-'+r.doDnia+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+    return 'Przygotowano raport z danych próbnych.'
+  })
+  function rysuj(){
+    podsumowanie.replaceChildren()
+    eksport.disabled=true
+    if(!data.validity.valid)return el(podsumowanie,'p','Wybierz prawidłową datę.')
+    const r=raport(h.realizacja,data.value,wybor.value)
+    el(podsumowanie,'p',r.od+' do '+r.doDnia+' · import próbny')
+    if(!r.liczba)return el(podsumowanie,'p','Brak biegów w planie na ten okres.')
+    el(podsumowanie,'strong','Plan okresu · '+km(r.planMetry)+' · Bez wyniku · '+r.bezWyniku)
+    if(r.powiazane)el(podsumowanie,'p','Powiązane biegi · '+km(r.wykonanoMetry)+' z '+km(r.powiazanyPlanMetry)+' · '+r.procent.toLocaleString('pl-PL')+'%')
+    else el(podsumowanie,'p','Brak wyników do porównania.')
+    eksport.disabled=false
+  }
+  wybor.onchange=data.onchange=rysuj
+  rysuj()
+}

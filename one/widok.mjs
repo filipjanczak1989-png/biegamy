@@ -1,3 +1,4 @@
+import {panelOkresu} from './okres.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
@@ -406,6 +407,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       el(sekcja,'h2','Realizacja biegów')
       el(sekcja,'p','Porównanie z aktualną wersją planu. Brak powiązania nie oznacza opuszczenia treningu.')
       const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'
+      panelOkresu(sekcja,h,{api,zakres,el,lista,przycisk,km})
+      el(sekcja,'h3','Wszystkie biegi w planie')
       for(const b of h.realizacja){
         const w=b.wykonanie
         const r=el(sekcja,'div','','linia')
