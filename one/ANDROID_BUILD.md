@@ -106,3 +106,5 @@ Próba debug z versionCode 3, katalog .cache/pakiet-v3, bez zmian danych i upraw
 Instrukcja testu i ograniczenia w TELEFON.md. Podpis jest sprawdzany [oficjalnym narzędziem Android](https://developer.android.com/tools/apksigner).
 
 0.4-local • versionCode 4. Dla bieżącej wersji użyj SprawdzApk.java, dla wcześniejszych kolejno --kopia, --v2, --v3. 24 zasoby z .cache/pakiet-v4. W Chrome zmienna BM_ZASOBY_APK wskazuje na pełną ścieżkę do folderu assets po wypakowaniu zweryfikowanego APK do pustego katalogu. Przy jej użyciu proba.mjs porównuje z bieżącymi źródłami wszystko poza optymalizowanym logo, które sprawdzają Znak.java i SprawdzApk.java. Polecenia diagnostyczne dla właściciela w [ADB.md](ADB.md).
+
+Zachowana wersja 0.4 pochodzi z 8c59f7f001f638dc5296fb81624d139525d8766f. Do porównania zasobów ustaw tę rewizję w oddzielnej kopii. Nie uruchamiaj ponownego przygotowania w katalogu zachowanych artefaktów. Wersja serwerowa z wizytami ma dodatkowy kod w panel.mjs i nie jest źródłem tego APK.

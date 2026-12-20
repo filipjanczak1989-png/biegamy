@@ -1,6 +1,6 @@
 # Odbiór niezależny • BiegaMy One
 
-Badany kod e14b0f48062f761112b4ec9e340426cadae3c402 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Badany kod 355c8e34d9f0ce69e332842ee631f0fe9e681190 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 ## Odtworzenie na Windows
 
@@ -9,7 +9,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach e14b0f48062f761112b4ec9e340426cadae3c402
+git switch --detach 355c8e34d9f0ce69e332842ee631f0fe9e681190
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
 node one/odbior-restart.mjs
@@ -21,15 +21,24 @@ node --test one/world/test.mjs
 node --test one/next/test.mjs
 node one/mutacje.mjs
 node one/mutacje-akcji.mjs
+node one/mutacje-ix.mjs
 $env:BM_CHROMIUM = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:BM_PROBA_LOKALNA = '1'
 node one/proba.mjs
 ```
 
-Próba Chrome zapisuje zrzut planu. Nie commituj go. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
+Próba Chrome zapisuje w widoki pliki ix-*.jpg. Pozostałe zrzuty trafiają do profilu tymczasowego. Użyj kopii roboczej do przeglądarki. Nie commituj powtórzonych zdjęć. W teście przeglądarkowym Studio używa pamięci. Osobna próba odbior-restart.mjs uruchamia dwa procesy serwera z tymi samymi lokalnymi bazami. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
 
 ## Kontrola ręczna
 
 Na osobnej czystej gałęzi integracyjnej wykonaj [instrukcję Windows](ODBIOR.md). Na Linuxie uruchom [serwer z terminala](INSTALACJA.md). Porównaj dwa konta po cofnięciu zgody, przejściu między rolami i restarcie. W drugim oknie pozostaw otwartą skrzynkę. Sprawdź odmowę staremu identyfikatorowi sesji. Zmień tydzień do szkicu, porównaj stan u zawodnika przed i po decyzji. Obserwuj zgodność celu na obu ekranach. Sprawdź, czy gra nie zasila wyników wydarzeń. Nie używaj rzeczywistych danych.
 
-[ANDROID_BUILD.md](ANDROID_BUILD.md) wymaga już przygotowanego SDK i JDK 17. Źródła APK 0.3 to fe880029. Weryfikacja historycznych binariów wymaga zachowanych lokalnych kopii. Świeży klon nie zawiera lokalnego certyfikatu debug ani sum binariów. Nie instaluj innego podpisu w miejsce istniejącej próby. Próbę urządzenia opisuje [TELEFON.md](TELEFON.md). Bez emulatora i dodatkowych składników SDK.
+[ANDROID_BUILD.md](ANDROID_BUILD.md) wymaga już przygotowanego SDK i JDK 17. Źródła zachowanego APK 0.4 to 8c59f7f001f638dc5296fb81624d139525d8766f. Użyj tego commitu w osobnej kopii także do porównania rozpakowanych assets przez BM_ZASOBY_APK. Nowszy panel zawiera zmiany dla Studio. Źródła APK 0.3 to fe880029. Weryfikacja historycznych binariów wymaga zachowanych lokalnych kopii. Świeży klon nie zawiera lokalnego certyfikatu debug ani sum binariów. Nie instaluj innego podpisu w miejsce istniejącej próby. Próbę urządzenia opisuje [TELEFON.md](TELEFON.md). Bez emulatora i dodatkowych składników SDK.
+
+## Próby różnicowe Alpha IX
+
+1. Wejdź jako demo, wybierz właściciela, pierwszego klienta i Mobilność. Zarezerwuj miejsce. Otwórz drugą kartę z kontem recepcja. Sprawdź, czy obie karty pokazują tego samego klienta. Potwierdź wejście w pierwszej i ponów w drugiej bez odświeżenia. Drugie żądanie powinno dostać konflikt. Odśwież. Oczekiwane saldo wynosi 3.
+2. Rozpocznij wizytę, przerwij lokalny serwer i uruchom go w tej samej kopii. Zaloguj się ponownie. Zakończ wizytę, wróć do roli zawodnika i otwórz Moje wizyty. Porównaj z kontem b2. Oczekiwane są odpowiednio jeden raport oraz pusta lista z czterema wejściami. Nie używaj baz innych wersji.
+3. Zaloguj się na konto zawodnika. Zapisz porcję 150 g przy 200 kcal na 100 g, wybierz dziś w archiwum. Bez innych wpisów oczekuj 300 kcal. Zmień dzień, sprawdź czyszczenie wyników oraz drugie konto. Sprawdź datę przyszłą.
+4. Przejdź do World. Przerwij, zmniejsz jakość, wróć do gry i zakończ. Sprawdź pojedynczy wpis w historii gry i brak nowego wkładu w akcję. Próba automatyczna rozszerza to o utratę WebGL.
+5. Porównaj [macierz](POROWNANIE_IX.md) z [zakresem dodatkowym](INNOWACJE.md). Osobno sprawdź odrzucenia oraz brak surowych danych odwiedzin innych osób w odpowiedzi mojeWizyty.

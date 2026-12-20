@@ -9,3 +9,7 @@ Na tym komputerze otwórz folder wybranej wersji w one/.odbior i kliknij dwukrot
 5. Pakiety debug są wyłącznie na komputerze budowania. PAKIETY-APK.cmd otwiera lokalny katalog. Przed instalacją przeczytaj TELEFON.md. To odrębna próba bez połączenia z serwerem.
 
 Nie umieszczaj zawartości .odbior ani plików zgłoszeń w repozytorium. Nowy katalog jest oznaczony skrótem commitu dopiero po weryfikacji. Nie uruchamiaj nieukończonych katalogów przygotowanie-*.
+
+## Próba 355c8e34
+
+W osobnej kopii wybierz w terminalu demo. Po zalogowaniu przełącz kontekst na właściciela, pierwszemu klientowi zarezerwuj Mobilność, potwierdź wejście, rozpocznij i zakończ wizytę. Po przełączeniu na zawodnika wybierz Moje wizyty. Po ponownym uruchomieniu tej samej kopii spodziewaj się salda 3 i raportu wizyty. W tej wersji nie ma jeszcze funkcji cofania wejścia. Do ponownego odbioru od zera użyj nowej kopii z osobną bazą. Nie otwieraj jej bazy starszą wersją. Wersja Android 0.4 działa lokalnie i nie odczytuje tego raportu.

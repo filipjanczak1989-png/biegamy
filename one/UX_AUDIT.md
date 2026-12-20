@@ -19,3 +19,5 @@ Po zapisaniu dwóch wpisów pojawia się 650 kcal zarówno w dzienniku, jak i w 
 [Logowanie](widoki/mobile-logowanie.jpg), [centrum odbioru](widoki/mobile-odbior.jpg), [lokalny dzień](widoki/mobile-dzien.jpg), [asysta](widoki/mobile-ruch.jpg) i [historia](widoki/mobile-historia.jpg) to zrzuty przeglądarki. Nie są zrzutami systemu Samsung. Galeria zawiera również poprzednie wersje. Nie wykonano pełnego audytu czytnika ekranu, fizycznego pilota, ani czytelności z kilku metrów.
 
 Studio. W Chrome 390 × 844 po wejściu przez recepcję [Moje wizyty](widoki/ix-wizyta.jpg) pokazały 3 wejścia oraz 1 s. Po pierwszej próbie usunięto 0 min i zawijanie kontekstu strefy. Na drugiej karcie osobne konto ma 4 wejścia i pustą listę. Bez testu fizycznego telefonu.
+
+Zrzuty Chrome. Porównaj [poprzedni widok posiłków](widoki/porcja.jpg) z [odczytem archiwum](widoki/ix-archiwum.jpg), [trasę](widoki/world-bieg.jpg) z [komunikatem o pauzie](widoki/ix-pauza.jpg) i [raport recepcji](widoki/wizyta.jpg) z [raportem klienta](widoki/ix-wizyta.jpg). To różne stany procesu, nie pomiar porównawczy na tym samym urządzeniu.

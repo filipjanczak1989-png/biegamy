@@ -58,3 +58,5 @@ Zbadać pauzę gry po opóźnieniu klatki i odzyskanie renderera. Rozszerzyć ko
 World. Pomiar na fizycznym Chromebooku oraz test długiego oczekiwania przy utraconym kontekście. Pierwotnego zatrzymania przy 1 m nie przypisano żadnej przyczynie bez śladu z konkretnej sesji.
 
 Studio. Rozszerzyć stały grafik o wersjonowane wystąpienia zajęć oraz anulowanie rezerwacji przed obecnością. Dołączyć kwalifikowane stanowisko do wizyty i przetestować powitanie bez udostępniania cudzych wpisów.
+
+Przed skalowaniem Studio zmierzyć wpływ synchronicznego przepisywania całej migawki na czas odpowiedzi drugiej sesji. Porównanie w POMIAR_STUDIO.md.

@@ -1,4 +1,37 @@
-# BiegaMy One • raport weekendowy Alpha
+# BiegaMy One • Alpha IX
+
+Porównanie 6153e820ff54d1a45ae49b8b01bdc8dd3bca42d8 z 355c8e34d9f0ce69e332842ee631f0fe9e681190. Zakres lokalny. [Odtworzenie](FABLE_HANDOFF.md), [wyniki](TEST_RESULTS.md), [każda pozycja przed i po](POROWNANIE_IX.md), [15 osobnych innowacji](INNOWACJE.md).
+
+## Co można sprawdzić
+
+| Przed | Zmiana | Dowód i granica |
+|---|---|---|
+| Dziennik pokazywał bieżący dzień | 8c59f7f0. Wybierz starszy dzień w Jedzeniu. Historia używa tego samego przeliczenia porcji co dzisiejszy bilans. Niespójna energia blokuje odczyt. | [Archiwum](widoki/ix-archiwum.jpg), klub.test.mjs, mobilny.test.mjs. Brakuje pełnego katalogu produktów. |
+| Pakiet 0.3 bez tego archiwum | 8c59f7f0. W 0.4 działa lokalny odczyt wcześniejszych dni i wspólny widok tygodnia. | [Plan](widoki/ix-plan.jpg) w Chrome. Próba WebView na telefonie pozostaje otwarta. |
+| Nadmiar czasu na ostatniej klatce gry, niejasna przerwa | 85d251fd. Czas kończy się na linii mety. Gra pokazuje przyczynę pauzy i umożliwia obniżenie jakości. Po odzyskaniu WebGL czeka na decyzję gracza. | [Pauza](widoki/ix-pauza.jpg), world/test.mjs. Wymuszenie przerwy po 1 m nie ustala przyczyny wcześniejszego przestoju. |
+| Po restarcie znikały rezerwacje i przywracało się saldo | 355c8e34. Studio odtwarza z SQLite historię wizyt. Zawodnik widzi swoje rezerwacje, wejścia i czas wizyty. | [Raport](widoki/ix-wizyta.jpg), wizyty.test.mjs, odbior-restart.mjs. Tylko dwa terminy próbne. Zapis dotyczy wersji serwerowej One. |
+
+## Zależności i decyzje odbiorowe
+
+179 wymagań, bez zmian kategorii. 15 ma dowód integracyjny w ograniczonym zakresie, 9 wymaga sprzętu, 5 zgody. Pozostałe 150 pozycji zestawiono poniżej według głównej zależności. Klasyfikacja pochodzi z rejestru. Nie przeprowadzono od nowa ręcznej próby każdej funkcji.
+
+| Grupa | Demonstrator | W toku | Bez prac | Następna próba |
+|---|---:|---:|---:|---|
+| Tożsamość i zgody | 9 | 6 | 2 | Cofnięcie roli w dwóch oknach w czasie zapisu |
+| Trwałość i czas | 9 | 5 | 2 | Ponowienie korekty po restarcie bez nowego przyznania odznaki |
+| Kalendarz | 10 | 3 | 8 | Przesunięcie treningu za granicę tygodnia i konflikt dwóch trenerów |
+| Społeczność i archiwa | 7 | 2 | 4 | Wycofanie udostępnienia w otwartym widoku i odmowa nieuprawnionej osobie |
+| Studio | 13 | 0 | 7 | Odwołanie miejsca, dwie recepcje, kolejny termin i izolacja sald |
+| Sesja i Czesław | 14 | 1 | 0 | Stop w trakcie komunikatu, utrata modelu i dalszy trening ręczny |
+| World | 13 | 0 | 3 | Długa próba, utrata kontekstu i przerwanie zapisu historii |
+| Dystrybucja | 0 | 9 | 2 | Instalacja oraz aktualizacja podpisanego pakietu na Samsungu |
+| Odbiór przekrojowy | 4 | 15 | 2 | Ścieżki A do J z odmową, drugą kartą, restartem i interfejsem |
+| Razem | 79 | 41 | 30 | |
+
+INN-12 rozpoczęta w istniejącym koncie. Pozostałe 14 ma opis prób i zależności. Nie przyznano im statusu gotowości. Brak automatycznej oceny Vision i sterowania sprzętem. Wydanie pozostaje Alpha.
+
+## Wcześniejszy raport
+
 
 Początek porównania 479ce502d71915b5fdf4fff5b2878b5a22402460. Końcowy kod e14b0f48062f761112b4ec9e340426cadae3c402. Zmiany dokumentacji po tej rewizji mają osobny commit w draft PR 9. [Procedura odbioru](FABLE_HANDOFF.md).
 

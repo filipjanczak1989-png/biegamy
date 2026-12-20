@@ -105,3 +105,5 @@ Alpha IX. Archiwum posiłków, wspólny widok tygodnia, pakiet 0.4 i diagnostyka
 World w One. Zamrożenie czasu i wyniku przy utracie kontekstu. Powrót po ręcznej decyzji. Obniżanie jakości w pauzie. Ostatnia klatka kończy się na mecie.
 
 Po 85d251fd. Dwa testy przed poprawką ujawniły brak trwałości Studio. Po zmianie działają rezerwacja, wejście, rozpoczęcie i zakończenie z odtworzeniem. Widok Moje wizyty pobiera saldo i status wyłącznie z własnego profilu. INN-12 rozpoczęta poza podstawową macierzą.
+
+355c8e34. Pełna regresja 5043 zaliczone, 0 błędów, 1 pominięta. 56 wykrytych mutacji. Osobna kopia odbioru przygotowana po weryfikacji 23 składników. Kod APK pozostaje 8c59f7f0.

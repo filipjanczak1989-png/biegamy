@@ -177,3 +177,9 @@ World. Przed poprawką czasu mety 9/10, po poprawce 10/10. Przerwa 501 ms po 1,2
 85d251fda2c8be70825d29b19f97a1d9dd74d29c. Nowy klon GitHub, pusty cache, 23/23, dwa procesy, czysty Git przed i po. Node 24.12.0, dwa równoległe pliki, 5039 prób w 103 zestawach, 5038 zaliczonych, 0 błędów, 1 pominięta (migracja poza commitem), 447,17 s. Ten przebieg poprzedza zapis wizyt.
 
 Studio. Początkowo 0/2 w wizyty.test.mjs. Po naprawie 123/123 łącznie z World i Next. Powtórzenie odbior-restart.mjs na dwóch procesach OK, równoległe wejście 200 i 409. Nowe mutacje 14/14 po dodaniu próby zerowej i nadmiernej masy z poprawną energią. Wcześniej przeżyło usunięcie walidacji masy. W Chrome dwa przebiegi z wizytą. Drugi sprawdza też puste konto drugiej osoby. Test restartu i przeglądarka są osobnymi próbami.
+
+## Kod 355c8e34d9f0ce69e332842ee631f0fe9e681190
+
+Świeży klon jednej gałęzi z GitHuba, nowy katalog cache npm, Node 24.12.0, Windows. 23/23 składników, dwa procesy odbioru z ponownym logowaniem i zakończeniem wizyty po restarcie. Pełny przebieg z równoległością 2 na nieruchomym SHA, 5044 próby w 103 zestawach. Zaliczone 5043, błędy 0, anulowane 0, pominięta 1 (migracja poza commitem), 537,81 s. Osobne przebiegi One 112/112, World 10/10 i Next 1/1. Wykryte mutacje 32/32, 10/10 i 14/14. Drzewo czyste po kontroli. Osobnych przebiegów nie dodajemy do liczby regresji.
+
+Chrome uruchomiono na lokalnym kodzie przed zatwierdzeniem, poza klonem regresji. Przy drugim przebiegu z wizytami odczyt World 30 FPS, wymuszone opóźnienie 666 ms, wynik 26 m i 10 pkt. Nie jest to pomiar ciągły. Bez sprzętu i produkcji. Instrukcja w [przekazaniu](FABLE_HANDOFF.md).
