@@ -423,6 +423,8 @@ try{
   await klik('Zapisz porcję')
   await ekran('Razem · 650 kcal')
   await foto('porcja','Skład z etykiet (1 z 2) · Białko 9 g')
+  await klik('Podsumuj tydzień')
+  await ekran('Zapisana energia · 650 kcal')
   await klik('Pokaż posiłki')
   await ekran('Brak posiłków.')
   await js("document.querySelector('input[type=date]').value=document.querySelector('input[type=date]').max")
@@ -940,7 +942,7 @@ try{
   await ekran('Jedzenie · 650 kcal')
   if(aktywne!==dir){
     aktywne=dir
-    console.log('Zmiana zasobów 0.4 na 0.5 przy zachowaniu tego samego IndexedDB')
+    console.log('Zmiana wersji zasobów przy zachowaniu tego samego IndexedDB')
   }
   await polecenie('Page.removeScriptToEvaluateOnNewDocument',{identifier:pierwszaData})
   await zamroz('2026-01-04T23:01:00Z')
@@ -956,6 +958,9 @@ try{
   await ekran('Białko 9 g')
   await js("document.querySelector('.zapis [aria-live]').scrollIntoView({block:'center'})")
   await foto('ix-archiwum','Tłuszcz 12 g')
+  await klik('Podsumuj tydzień')
+  await ekran('Dni z wpisami · 1 z 7')
+  await foto('xi-jedzenie','Zapisana energia · 650 kcal')
   await klik('Dzień')
   await ekran('Dziś nie ma jeszcze wpisów.')
   await klik('Historia')

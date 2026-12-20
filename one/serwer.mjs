@@ -129,7 +129,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)
         wynik=p.polacz(para.kod)
-      }else if(['dzien','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
+      }else if(['dzien','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
         wynik=uslugi.wykonaj(p,sesja,typ,q)
       }else wynik=p.wykonaj(sesja,typ,q)
       res.end(JSON.stringify(wynik))

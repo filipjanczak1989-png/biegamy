@@ -38,3 +38,5 @@ Trener z aktywnym przypisaniem zatwierdza bieg w Analizie serii. Zawodnik widzi 
 B • w Moim dniu liczba nieprzeczytanych zmian prowadzi do Historii. Potwierdzenie konkretnej wersji nie usuwa nowszego powiadomienia. Testy obejmują zmianę trenera i restart. Brak wiadomości push i zapisu w zewnętrznych usługach.
 
 B • po 2637a940 oryginalny kalendarz przyjmuje datowane dystanse. Sprawdzono stronę 34 wersji w Chrome oraz odczyt 61 rewizji w teście. Nowa korekta unieważnia stary kursor. Przy wielu jednostkach mobilność pozostaje w planie i zachowuje stan ukończenia.
+
+Jedzenie • ten sam bilans posiłków w lokalnym klubie i samodzielnym APK 0.6. Siedem polskich dat kończy się datą otwartego dziennika. Energia obejmuje tylko zapisane wpisy, makro wyłącznie etykiety, bez szacowania braków. Wynik obliczany z dziennika przy każdym wywołaniu. Brak bazy przepisów i celów żywieniowych.

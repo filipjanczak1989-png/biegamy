@@ -39,3 +39,5 @@ Alpha XI • wcześniejsze ograniczenie braku kalendarza częściowo rozwiązane
 World • sporadyczna pauza pozostaje otwarta. Próba Chrome kończy rozgrywkę przez Stop po zdobyciu punktów. Meta na 800 m jest sprawdzona w logice. Brakuje przejścia całej pętli w przeglądarce z ponowieniem gry.
 
 Po 2637a940 • historia zmian ma strony po 30 pozycji, aktywne biegi nadal w jednym widoku. Osobny kalendarz odbiera datowane biegi. Generator i synchronizacja pozostają otwarte.
+
+0.6-local • źródła panelu różnią się od poprzedniego pakietu 0.5, który zachowano. Odbiór fizyczny nadal otwarty. Dostęp do klubowych danych trenera wymaga serwera, raport żywieniowy jest dostępny na pojedynczym profilu offline. Zrzut z Chrome nie sprawdza działania WebView ani instalatora.

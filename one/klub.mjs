@@ -1,5 +1,5 @@
 import {terminy} from './terminy.mjs'
-import {dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
+import {dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
@@ -252,6 +252,11 @@ export function klub(plik=':memory:'){
         pola(['pora','kcal','klucz','data'])
         sprawdzPosilek(typ,q,stan.data)
         return dodaj(q.klucz,q.pora*10001+q.kcal,stan.data)
+      }
+      if(typ==='tydzienPosilkow'){
+        const daty=dniPosilkow(q,stan.data)
+        const dni=daty.map(data=>wykonaj(p,s,'posilkiDnia',{data}))
+        return bilansPosilkow(daty,dni)
       }
       const archiwum=typ==='posilkiDnia'
       wymagaj(archiwum||typ==='dzien')

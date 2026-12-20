@@ -3,7 +3,7 @@ import {zmiana,sprawdzWpis} from './odczucia.mjs'
 import {dane} from './dane.mjs'
 import {dzienTreningu} from './postep.mjs'
 import {tydzienProfilu,wpisyTygodnia} from './tygodnie.mjs'
-import {dataPosilkow,przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
+import {dniPosilkow,bilansPosilkow,dataPosilkow,przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
 import '../js/jedzenie-paliwo.mjs'
 
 const profil=dane.organizacje[0].osoby[0]
@@ -18,7 +18,7 @@ function otworz(){
 
 export async function lokalnie(typ,q){
   if(typ==='wlasne')return structuredClone(profil)
-  if(!['seria','krok','archiwum','ocenaSerii','posilek','porcja','dzien','posilkiDnia'].includes(typ))throw Error('403')
+  if(!['seria','krok','archiwum','ocenaSerii','posilek','porcja','dzien','tydzienPosilkow','posilkiDnia'].includes(typ))throw Error('403')
   const db=await otworz()
   try{
     return await new Promise((ok,blad)=>{
@@ -78,6 +78,25 @@ export async function lokalnie(typ,q){
       }
       const teraz=Date.now()
       const {tydzien,data,dzien}=dzienTreningu(teraz)
+      if(typ==='tydzienPosilkow'){
+        const daty=dniPosilkow(q,data)
+        const dni=[]
+        for(const dzien of daty){
+          const r=tabela.get('posilki/'+dzien)
+          r.onsuccess=()=>{
+            try{
+              const wpisy=r.result===undefined?new Map():r.result
+              if(!(wpisy instanceof Map))throw Error('503')
+              dni.push({data:dzien,...przelicz([...wpisy.values()])})
+              if(dni.length===daty.length)wynik=bilansPosilkow(daty,dni)
+            }catch(e){
+              problem=e
+              tx.abort()
+            }
+          }
+        }
+        return
+      }
       const seria=typ==='seria'||typ==='krok'
       const dataPosilku=typ==='posilkiDnia'?dataPosilkow(q,data):data
       const klucz=seria?tydzien:'posilki/'+dataPosilku

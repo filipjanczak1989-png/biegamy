@@ -1,6 +1,8 @@
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
-  el(root,'h2',d.plan+' · '+d.wskazowka.nazwa)
+  const zaplanowane=d.tydzien?.biegowy?.[d.tydzien.indeks]
+  const plan=zaplanowane?.length?zaplanowane.map(w=>w.typ).join(' + '):d.plan
+  el(root,'h2',plan+' · '+d.wskazowka.nazwa)
   for(const w of d.wskazowka.wiersze??[d.wskazowka.tekst])el(root,'p',w)
   el(root,'h2','Posiłki · '+d.data)
   const r=el(root,'div','','wiersz')
@@ -64,10 +66,30 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     wynik.scrollIntoView({block:'nearest'})
   })
   archiwum.append(wynik)
+  const tydzien=el(root,'section','','zapis')
+  el(tydzien,'h2','Ostatnie 7 dni')
+  const raport=el(tydzien,'div')
+  raport.setAttribute('aria-live','polite')
+  przycisk(tydzien,'Podsumuj tydzień',async()=>{
+    raport.replaceChildren()
+    const b=await api('tydzienPosilkow',{data:d.data})
+    if(b.dni.at(-1)?.data!==d.data)throw Error('409')
+    const ile=b.dni.filter(x=>x.wpisy).length
+    el(raport,'h3','Dni z wpisami · '+ile+' z 7')
+    el(raport,'strong',b.wpisy?'Zapisana energia · '+b.kcal+' kcal':'Brak wpisów w tym okresie.')
+    if(b.makro)el(raport,'p','Skład z etykiet ('+b.porcje+' z '+b.wpisy+') · '+sklad(b.makro))
+    for(const w of b.dni){
+      const r=el(raport,'div','','linia')
+      el(r,'span',w.data)
+      el(r,'strong',w.kcal===null?'Brak wpisów':w.kcal+' kcal')
+    }
+    raport.scrollIntoView({block:'start'})
+  })
+  tydzien.append(raport)
 }
 
+const sklad=m=>['Białko','Tłuszcz','Węglowodany'].map((n,i)=>n+' '+m[i].toLocaleString('pl-PL')+' g').join(' · ')
 function podsumowanie(d,root,el){
-  const sklad=m=>['Białko','Tłuszcz','Węglowodany'].map((n,i)=>n+' '+m[i].toLocaleString('pl-PL')+' g').join(' · ')
   for(const w of d.lista){
     el(root,'p',w.pora+' · '+w.kcal+' kcal')
     if(w.makro)el(root,'small',w.gramy+' g'+(d.porcje>1?' · '+sklad(w.makro):' · z etykiety'))

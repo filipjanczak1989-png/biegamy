@@ -1,14 +1,14 @@
 # BiegaMy One • próba na telefonie bez serwera
 
-## Samsung z Androidem 13 • 0.5-local
+## Samsung z Androidem 13 • 0.6-local
 
 Pierwsza próba właściciela zatrzymała się po rozpoznaniu nazwy. Nie ustalono wersji pliku na telefonie ani kodu błędu. Sama nazwa nie potwierdza pełnego transferu, podpisu lub instalacji. Kod WebView startuje dopiero po uruchomieniu aplikacji.
 
 1. Jeżeli instalacja nadal trwa, nie uruchamiaj drugiej. Zapisz dokładny komunikat i etap. W razie potrzeby użyj dostępnego przycisku Anuluj. Nie kasuj danych instalatora ani wcześniejszej aplikacji.
-2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.5-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
-3. Skopiuj plik do osobnego folderu 0.5-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 831 946 bajtów. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
+2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.6-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
+3. Skopiuj plik do osobnego folderu 0.6-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 832 930 bajtów. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
 4. W Ustawieniach w sekcji Aplikacje sprawdź, czy próba jest już zainstalowana. Uruchom APK raz z aplikacji Moje pliki. Aktualizacja z tego samego zestawu powinna zachować dane. Jeśli pojawi się ostrzeżenie o blokadzie, konflikcie lub żądanie odinstalowania, zatrzymaj próbę. Nie wyłączaj Play Protect, ochrony producenta ani zasad profilu służbowego.
-5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.5-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
+5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.6-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
 
 Możliwe przyczyny obejmują konflikt pakietu o tym samym identyfikatorze z innym podpisem, próbę obniżenia wersji, brak miejsca, niekompletną kopię lub zatrzymanie przez zabezpieczenia. Żadna nie jest potwierdzona. [Stany instalatora Androida](https://developer.android.com/reference/android/content/pm/PackageInstaller).
 
@@ -67,3 +67,5 @@ Włącz tryb samolotowy, wyłącz Wi-Fi i pozostaw komputer odłączony. Wykonaj
 Uwaga o wersjach. W źródłach po d4f01327 zmieniono komunikat podsumowania lokalnego na „Wynik zapisano tylko na tym urządzeniu”. Zachowany APK z 0f2ab10e pozostał bez zmian i nadal ma wcześniejszą treść.
 
 Po ukończeniu 16 kroków otwórz Historię i wybierz „Jak poszło?”. Zapisz ocenę i próbną notatkę. Zamknij aplikację, wróć bez internetu, zmień ocenę i sprawdź ją po kolejnym uruchomieniu. W trybie lokalnym trener jej nie otrzyma.
+
+Alpha XI • 0.6-local. SHA-256 pliku odbiorowego 769c9288d4a47445d21d8f76a36aec10360351b2e1c5d678c24ddb78df7f472b. W Jedzeniu dodaj jeden posiłek próbny i jedną porcję z etykiety. Kliknij Podsumuj tydzień. Suma obejmuje oba wpisy. Makroskładniki dotyczą tylko etykiety. Puste dni mają napis Brak wpisów. Powtórz odczyt bez internetu po zamknięciu i otwarciu aplikacji. Jeśli aktualizujesz wariant 0.5, sprawdź zachowanie posiłków i historii bez czyszczenia danych.

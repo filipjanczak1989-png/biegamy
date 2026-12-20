@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root=new URL('../',import.meta.url)
-export const katalog=fileURLToPath(new URL('./.cache/pakiet-v5/',import.meta.url))
+export const katalog=fileURLToPath(new URL('./.cache/pakiet-v6/',import.meta.url))
 const czytaj=f=>readFileSync(new URL(f,root))
 export function przygotuj(cel){
   const pliki=new Map()

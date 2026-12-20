@@ -48,3 +48,31 @@ export function dataPosilkow(q,dzis){
   sprawdz(Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===q.data&&q.data<=dzis)
   return q.data
 }
+
+// Siedem polskich dat kalendarzowych. UTC służy wyłącznie do przesunięć pełnych dat.
+export function dniPosilkow(q,dzis){
+  const koniec=dataPosilkow(q,dzis)
+  const ms=Date.parse(koniec+'T00:00Z')
+  const dni=Array.from({length:7},(_,i)=>new Date(ms-(6-i)*86400000).toISOString().slice(0,10))
+  sprawdz(dni[0]>='1000-01-01')
+  return dni
+}
+export function bilansPosilkow(daty,wyniki){
+  sprawdz(daty.length===7&&wyniki.length===7,503)
+  const suma=[0,0,0]
+  let wpisy=0,porcje=0,kcal=0
+  const dni=daty.map((data,i)=>{
+    const d=wyniki[i]
+    sprawdz(d?.data===data&&Array.isArray(d.lista)&&Number.isSafeInteger(d.kcal)&&d.kcal>=0,503)
+    sprawdz(Number.isInteger(d.porcje)&&d.porcje>=0&&d.porcje<=d.lista.length,503)
+    wpisy+=d.lista.length
+    porcje+=d.porcje
+    kcal+=d.kcal
+    if(d.porcje){
+      sprawdz(Array.isArray(d.makro)&&d.makro.length===3&&d.makro.every(x=>Number.isFinite(x)&&x>=0),503)
+      d.makro.forEach((g,j)=>suma[j]+=Math.round(g*10))
+    }
+    return {data,wpisy:d.lista.length,kcal:d.lista.length?d.kcal:null}
+  })
+  return {dni,wpisy,porcje,kcal:wpisy?kcal:null,makro:porcje?suma.map(x=>x/10):null}
+}

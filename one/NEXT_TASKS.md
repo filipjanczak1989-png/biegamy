@@ -74,3 +74,5 @@ Podgląd reguł importu gotowy do dalszych prób kontraktowych. Następny krok t
 Wznowienie • sprawdź git status -sb i git log -3 --oneline, następnie node one/przygotuj.mjs i node --test one/plan-importu.test.mjs. Kontynuuj od wersjonowanego kalendarza trenera. Zachowaj wcześniejsze wpisy przy zmianie daty i wznowieniu współpracy. Nie nadpisuj kopii odbiorowej f550a5dd.
 
 Alpha XI • po sprawdzeniu HEAD i git status -sb wykonaj node one/przygotuj.mjs, node --test one/terminy.test.mjs oraz node one/odbior-restart.mjs. Kontynuuj od przeniesienia datowanych korekt do osobnego kalendarza, odwoływania pojedynczego biegu z historią i stronicowania. Następnie zaplanuj wielokrotne próby node one/proba.mjs --world do mety, osobno od ciężkiej regresji. Zachowaj próg pauzy i poprzednie kopie odbiorowe.
+
+Po 43e8c7cf i APK 0.6 • odczyt kalendarza i strony wersji już wdrożone lokalnie. Sprawdź git status -sb i git log -3 --oneline, następnie node one/przygotuj.mjs i node --test one/terminy.test.mjs one/zywienie.test.mjs. Dalej obsłuż odwołanie datowanego biegu bez kasowania historii, konflikt z otwartą kartą i decyzję o przywróceniu. W jedzeniu nadal brakuje przepisów i celów.

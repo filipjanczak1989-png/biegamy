@@ -82,3 +82,9 @@ W 1edf50c1 trener zatwierdza bieg, przenosi go na dzień i kopiuje za tydzień. 
 APP-004 przesunięto z nierozpoczętych do prac w toku. Pozostałe klasyfikacje bez zmian względem 93d7cd01. W całej macierzy 179 pozycji, w tym 44 w toku i 27 nierozpoczętych. Nadal 15 częściowo sprawdzonych integracyjnie, 79 demonstratorów, 9 sprzętowych i 5 wymagających zgody. Innowacje liczone osobno. Stabilny pakiet do prób Alpha X zachowany. Wersje Androida od 0.1 do 0.5 pozostały lokalne. SHA-256 wersji 0.5 ponownie sprawdzone, 08bfe754d58c4e8a9d0e6f1d4146e22f60fe999addd29c2f62ec0caabb7a9abc. Zmiany trenera dotyczą lokalnego serwera. Brak nowej wersji APK oraz potwierdzenia instalacji na Samsungu.
 
 World • dodano pojedynczy znacznik ukończenia rysowania w WebGL 2 i pominięcie kosztownej powtórki tej samej konfiguracji grafiki. Zachowano pauzę i brak nadrabiania wyniku po zbyt długiej klatce. Chrome przeszedł do historii gry. Nie potwierdzono trwałego rozwiązania nieregularnej pauzy.
+
+## Dalsze prace po 2637a940
+
+43e8c7cf łączy datowane biegi z oryginalnym rendererem, stronicuje historię i sprawdza aktualność wersji po imporcie bez pobierania całego dziennika. [Odczyt dnia w kalendarzu](widoki/xi-kalendarz.jpg).
+
+Kolejny pakiet [Jedzenie](widoki/xi-jedzenie.jpg) zlicza siedem dni wpisów lokalnie w SQLite lub IndexedDB. Brak zapisu nie jest zerem. Nowy APK 0.6-local zachowany obok 0.1 do 0.5. SHA-256 769c9288d4a47445d21d8f76a36aec10360351b2e1c5d678c24ddb78df7f472b. Patrz [telefon](TELEFON.md) i [kontrola pakietu](ANDROID_BUILD.md). Bez zmiany klasyfikacji APP-009.

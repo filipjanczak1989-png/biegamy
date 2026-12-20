@@ -114,3 +114,9 @@ Zachowana wersja 0.4 pochodzi z 8c59f7f001f638dc5296fb81624d139525d8766f. Do por
 Kod wersji 5. Katalog pakiet-v5 zastępuje pakiet-v4 przy budowaniu bieżących źródeł. Kontrola archiwalnego APK 0.4 wymaga opcji --v4. Nowy pakiet ma 25 zasobów, w tym odczucia.mjs. Po odmowie zapisu R.jar kompilacja offline w izolowanym katalogu zakończyła się w 48 s. Suma w lokalnym pliku app-debug.apk.sha256. Zachowano poprzednie wersje oraz wspólny podpis debug.
 
 Źródła APK 0.5 w 28fc2249. Zweryfikowany plik ma 2 831 946 bajtów. W kolejnych iteracjach zmiany dotyczą interfejsu serwera. Mobilny tryb offline nie zawiera rezerwacji i widoku trenera. Próba Chrome z BM_ZASOBY_APK weryfikuje zasoby pakietu względem bieżących plików, z oddzielną kontrolą logo w Javie.
+
+## Alpha XI • 0.6-local
+
+Katalog pakiet-v6, versionCode 6. Wspólny raport 7 dni działa lokalnie przez IndexedDB. Brak kont sieciowych oraz panelu trenera w APK. Po kompilacji sprawdź z katalogu repozytorium poleceniem java one/android/SprawdzApk.java, wersję archiwalną 0.5 przez --v5. Potrzebne lokalne archiwa, katalogi pakietów i właściwy JDK w PATH. Do odtworzenia kompilacji offline ustaw ONE_OFFLINE=1 przy wcześniej pobranych zależnościach Gradle. Nowy komputer z innym podpisem debug nie zapewni zgodnej aktualizacji. Nie kopiuj kluczy do repozytorium.
+
+Pierwsza próba przerwana odmową dostępu do R.jar. Ponowienie offline po zatwierdzeniu wykonania poza piaskownicą trwało 58 s, 35 zadań, w tym 7 wykonanych. Ostrzeżenia o wersji XML SDK i nieobecnych Platform-Tools. Bez dodatkowych instalacji. APK ma 2 832 930 B, SHA-256 769c9288d4a47445d21d8f76a36aec10360351b2e1c5d678c24ddb78df7f472b. Weryfikacja statyczna podpisu debug v2, API 33, manifestu, wyrównania, trzech DEX i 25 zasobów przeszła. Ten sam certyfikat w 0.1 do 0.6. Skan 41 wpisów nie gwarantuje braku każdego rodzaju wrażliwych danych.

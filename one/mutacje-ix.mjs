@@ -4,6 +4,12 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['zywienie.test.mjs','posilki.mjs',[
+    ['(6-i)*86400000','(5-i)*86400000'],
+    ['d.lista.length?d.kcal:null','d.kcal||null'],
+    ['Math.round(g*10)','Math.round(g)'],
+    ['porcje?suma.map(x=>x/10):null}','suma.map(x=>x/10)}']
+  ]],
   ['terminy.test.mjs','terminy.mjs',[
     ['if(!ponowienie)','if(true)'],
     ['wymagaj(wersja===q.wersja,409)','wymagaj(true,409)'],
@@ -43,7 +49,7 @@ const grupy=[
     ['gramy>0&&gramy<=5000','true'],
     ['<=100.00001,503','<=200,503'],
     ['makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001,503','true,503'],
-    ['porcje?suma.map(x=>x/10):null','suma.map(x=>x/10)']
+    ['porcje?suma.map(x=>x/10):null,porcje','suma.map(x=>x/10),porcje']
   ]],
   ['klub.test.mjs','posilki.mjs',[
     ['q.data<=dzis','true'],
