@@ -75,7 +75,7 @@ Projekt w one/android jest hostem testowym Kotlin/WebView. Otwiera dokładnie te
 
 ### Późniejszy odbiór w emulatorze
 
-Przygotuj zależności zgodnie z INTEGRATION_MAP.md, uruchom `node one/wznow.mjs`. Wyłącznie dla własnego emulatora testowego, z uruchomionym jednym emulatorem, ustaw `adb -e reverse tcp:8191 tcp:8191`. Zainstaluj debug w emulatorze i porównaj te same kroki z przeglądarką. Po próbie użyj `adb -e reverse --remove tcp:8191`. Nie wystawiaj portu w sieci. Nie podawaj prawdziwych danych. Kanał loopback wymaga zaufanego środowiska testowego. Sprawdź odmowę obcych adresów, zatrzymanie serwera, ponowienie, cofnięcie zgody, obrót, przejście w tło, powrót i logowanie po restarcie.
+Przygotuj zależności zgodnie z INTEGRATION_MAP.md, uruchom `node one/wznow.mjs --port-8191`. Wyłącznie dla własnego emulatora testowego, z uruchomionym jednym emulatorem, ustaw `adb -e reverse tcp:8191 tcp:8191`. Zainstaluj debug w emulatorze i porównaj te same kroki z przeglądarką. Po próbie użyj `adb -e reverse --remove tcp:8191`. Nie wystawiaj portu w sieci. Nie podawaj prawdziwych danych. Kanał loopback wymaga zaufanego środowiska testowego. Sprawdź odmowę obcych adresów, zatrzymanie serwera, ponowienie, cofnięcie zgody, obrót, przejście w tło, powrót i logowanie po restarcie.
 
 Wersje i procedura oparte na [tabeli zgodności AGP](https://developer.android.com/build/releases/agp-8-9-0-release-notes), [sumach Gradle](https://gradle.org/release-checksums/) i [połączeniu lokalnym dla WebView](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server).
 

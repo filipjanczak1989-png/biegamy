@@ -45,3 +45,5 @@ Postęp INN-01 • Alpha XII, w toku. Właściciel studia otwiera Podcast Studio
 Alpha XII • INN-12, ręcznie potwierdzane serie podczas aktywnej wizyty mają też układ pionowy. Widok indywidualny, brak przypisywania ruchów grupie. Bez zmiany klasyfikacji INN-11.
 
 Alpha XIII • INN-01. [Próba głosu i napisów](VOICE_LAB.md), [panel](widoki/xiii-glos.jpg), [trening](widoki/xiii-pion.jpg). Zgoda na odsłuch w obrębie otwartego panelu. Nie ma nagrywania ani publikacji.
+
+Postęp INN-14 w toku. Tryb lokalny wybiera wolny port. Potwierdzono izolację dwóch serwerów w port.test.mjs. Brak zarządzania rzeczywistymi stanowiskami.

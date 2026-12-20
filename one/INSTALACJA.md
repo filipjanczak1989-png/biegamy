@@ -9,7 +9,7 @@ Windows PowerShell, Linux lub terminal Linux na ChromeOS. Wymagane Git, Node.js 
 
 Pierwsze przygotowanie wymaga dostępu do GitHuba i registry.npmjs.org. Git pobiera brakujące obiekty po SHA. Next trafia do one/next-lokalny. Three.js 0.180.0 ma licencję MIT w one/world/node_modules/three/LICENSE. Zachowaj ją przy dystrybucji. npm ci sprawdza integralność pakietu z lockfile, skrypty instalacyjne są wyłączone. Start ponawia lokalnie kontrolę licencji i 23 sum SHA-256. Przy niezgodności przygotuj świeży katalog, zachowaj dotychczasowe bazy. Nie zastępuj wersji innymi plikami. Kontrola startowa czyta zasoby na serwerze. Przeglądarka pobiera silnik gry po wyborze World.
 
-1. Otwórz http://127.0.0.1:8191 na tym samym komputerze. W terminalu wpisz demo i potwierdź Enterem. W przeglądarce użyj wyświetlonego kodu i konta Studio z trzema rolami. Wszystkie dane są próbne.
+1. Otwórz adres z terminala na tym samym komputerze. W terminalu wpisz demo i potwierdź Enterem. W przeglądarce użyj wyświetlonego kodu i konta Studio z trzema rolami. Wszystkie dane są próbne.
 2. Przełącz kontekst na zawodnika i otwórz kalendarz. Wróć do tygodnia, wybierz trenera i podopiecznego powiązanego z kontem demo. Zatwierdź mobilność na dzień próbny.
 3. Jako zawodnik wybierz Ćwicz, potwierdź ręcznie dwie serie po osiem z przerwą. Zapisz ukończoną serię. Otwórz historię i oceń odznaki mobilności.
 4. Wróć do tygodnia, uruchom Czesława Next i wróć. W World wybierz symulator, uruchom trasę i po kilku metrach naciśnij Stop. Sprawdź wynik wirtualny na profilu oraz katalog odznak próbnych. Gra nie daje medali sportowych.

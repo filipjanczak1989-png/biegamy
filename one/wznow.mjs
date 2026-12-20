@@ -1,3 +1,4 @@
+import {startLokalny,adres} from './port.mjs'
 import {klub} from './klub.mjs'
 import {bilety,nazwaKonta} from './bilety.mjs'
 import {createInterface} from 'node:readline'
@@ -32,13 +33,12 @@ terminal.on('line',tekst=>{
 terminal.once('close',()=>http.close())
 http.once('close',serie.zamknij)
 http.once('close',zapis.zamknij)
-http.once('error',blad=>{
-  console.error(blad.code==='EADDRINUSE'?'Port 8191 jest zajęty. Zamknij poprzednią próbę i uruchom ponownie.':'Nie udało się uruchomić serwera.')
+http.once('error',()=>{
+  console.error('Nie udało się uruchomić serwera.')
   terminal.close()
   process.exitCode=1
 })
-// Serwer próby restartu nie współdzieli portu z działającą wersją właściciela.
-http.listen(odbior?0:8191,'127.0.0.1',()=>{
-  console.log('http://127.0.0.1:'+http.address().port+' • lokalny zapis decyzji i postępu serii')
+startLokalny(http,process.argv[2]==='--port-8191').once('listening',()=>{
+  console.log(adres(http)+' • lokalny zapis decyzji i postępu serii')
 })
 process.once('SIGINT',()=>http.close())

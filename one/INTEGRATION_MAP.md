@@ -2,7 +2,7 @@
 
 ## Uruchomienie lokalne
 
-Najpierw wykonaj [instalację](INSTALACJA.md). W PowerShell w katalogu .one wykonaj `node one/start.mjs`, potem otwórz http://127.0.0.1:8191. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Tryb trwały wymaga jednorazowego kodu z lokalnego terminala. Tryb pamięciowy pozostawia swobodny wybór kont. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
+Najpierw wykonaj [instalację](INSTALACJA.md). W PowerShell w katalogu .one wykonaj `node one/start.mjs`, potem otwórz adres podany w terminalu. Domyślna alternatywa `node one/serwer.mjs` trzyma wszystkie próby w pamięci. Tryb trwały wymaga jednorazowego kodu z lokalnego terminala. Tryb pamięciowy pozostawia swobodny wybór kont. Bez połączenia z produkcją. Nigdy nie wystawiaj portu w sieci.
 
 1. W tym samym terminalu wpisz demo i naciśnij Enter. Skopiuj wyświetlony jednorazowy kod do pola w przeglądarce. Wybierz Studio • trzy role (demo). W Planowaniu przygotuj i zatwierdź szkic. W polu Kontekst przełącz się na Zawodnika.
 2. Otwórz Kalendarz. Porównaj zmianę i wróć do tygodnia. Wybierz Ćwicz przy mobilności. Po pięciu sekundach pokazuje się licznik. Każde powtórzenie potwierdź ręcznie. Pauza zatrzymuje prowadzenie. Zakończenie zachowuje ostatni potwierdzony krok.
