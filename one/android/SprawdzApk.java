@@ -39,16 +39,41 @@ class SprawdzApk {
         return RYZYKO.matcher(tekst).find() || RYZYKO.matcher(tekst.replace("\0", "")).find();
     }
 
+    // Nagłówek standardowego DEX zgodnie z formatem Android Open Source Project.
+    static void sprawdzDex(byte[] kod) throws IOException {
+        var pola = java.nio.ByteBuffer.wrap(kod).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        wymagaj(kod.length >= 112 && pola.getInt(32) == kod.length && pola.getInt(36) == 112 &&
+                pola.getInt(40) == 0x12345678, "Naglowek DEX");
+        String format = new String(kod, 0, 8, StandardCharsets.ISO_8859_1);
+        wymagaj(format.matches("dex\n0(35|37|38|39|40)\\x00"), "Format DEX dla API 33");
+        var suma = new java.util.zip.Adler32();
+        suma.update(kod, 12, kod.length - 12);
+        wymagaj(suma.getValue() == Integer.toUnsignedLong(pola.getInt(8)), "Suma DEX");
+        try {
+            var podpis = MessageDigest.getInstance("SHA-1");
+            podpis.update(kod, 32, kod.length - 32);
+            wymagaj(Arrays.equals(podpis.digest(), Arrays.copyOfRange(kod, 12, 32)), "Skrot DEX");
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
+        System.out.println("DEX " + format.substring(4, 7) + " OK " + kod.length);
+    }
+
     static void skan(ZipFile zip) throws IOException {
         var nazwy = new HashSet<String>();
         for (var wpis : zip.stream().toList()) {
             String n = wpis.getName();
             wymagaj(nazwy.add(n) && !n.contains("..") && !n.contains("\\") &&
                     (n.startsWith("assets/") || n.matches("classes[23]?[.]dex|kotlin/[a-z/]+[.]kotlin_builtins") ||
-                     List.of("AndroidManifest.xml", "resources.arsc", "res/xml/siec.xml",
+                     List.of("AndroidManifest.xml", "res/mipmap-xxxhdpi-v4/biegamy.png", "resources.arsc", "res/xml/siec.xml",
                         "META-INF/com/android/build/gradle/app-metadata.properties").contains(n)), "Obcy wpis");
             try (var dane = zip.getInputStream(wpis)) {
-                wymagaj(!podejrzane(dane.readAllBytes()), "Wykryto potencjalny sekret lub adres produkcyjny");
+                byte[] b = dane.readAllBytes();
+                var crc = new java.util.zip.CRC32();
+                crc.update(b);
+                wymagaj(crc.getValue() == wpis.getCrc() && b.length == wpis.getSize(), "CRC lub rozmiar ZIP");
+                if (n.endsWith(".dex")) sprawdzDex(b);
+                wymagaj(!podejrzane(b), "Wykryto potencjalny sekret lub adres produkcyjny");
             }
         }
         System.out.println("Skan wpisow APK: " + nazwy.size());
@@ -70,10 +95,12 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        wymagaj(args.length == 0 || Arrays.equals(args, new String[]{"--kopia"}), "Opcje: --test lub --kopia");
+        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2").contains(args[0]), "Opcje: --test, --v2 lub --kopia");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        boolean archiwalny = args.length == 1;
+        int wersja = args.length == 0 ? 3 : args[0].equals("--v2") ? 2 : 1;
+        boolean archiwalny = wersja == 1;
+        if (wersja == 2) apk = projekt.resolve(".cache/wersje/0.2-local/app-debug.apk");
         if (archiwalny) {
             Path kopia = projekt.resolve(".cache/BiegaMy-One-0f2ab10e-debug.apk");
             wymagaj(Files.mismatch(kopia, projekt.resolve(".cache/wersje/0.1-local/app-debug.apk")) == -1, "Kopia i wynik kompilacji roznia sie");
@@ -91,6 +118,9 @@ class SprawdzApk {
                 podpis.stream().anyMatch(l -> l.startsWith("Signer #1 certificate DN: ") && l.contains("CN=Android Debug")),
                 "Oczekiwano jednego podpisu debug v2");
 
+        wykonaj(java, "-jar", sdk.resolve("lib/apksigner.jar").toString(),
+                "verify", "--min-sdk-version", "33", "--max-sdk-version", "33", apk.toString());
+        wykonaj(sdk.resolve("aapt2" + ext).toString(), "dump", "resources", apk.toString());
         var opis = wykonaj(sdk.resolve("aapt" + ext).toString(), "dump", "badging", apk.toString());
         wymagaj(opis.stream().anyMatch(l -> l.startsWith("package: name='run.biegamy.one.lab' ")) &&
                 opis.stream().anyMatch(l -> l.startsWith("launchable-activity: name='run.biegamy.one.lab.Panel'")) &&
@@ -99,12 +129,23 @@ class SprawdzApk {
         wymagaj(opis.stream().filter(l -> l.startsWith("uses-permission")).toList()
                 .equals(List.of("uses-permission: name='android.permission.INTERNET'")), "Inne uprawnienia");
 
-        wymagaj(opis.stream().anyMatch(l -> l.contains(archiwalny ?
-                "versionCode='1' versionName='0.1-local'" : "versionCode='2' versionName='0.2-local'")), "Wersja APK");
-        Path pakiet = projekt.resolve(archiwalny ? ".cache/pakiet" : ".cache/pakiet-v2");
+        wymagaj(opis.stream().anyMatch(l -> l.contains(
+                "versionCode='" + wersja + "' versionName='0." + wersja + "-local'")), "Wersja APK");
+        if (wersja == 3) wymagaj(opis.stream().anyMatch(l -> l.startsWith("application-icon-") &&
+                l.contains("biegamy.png")), "Brak ikony w manifeście");
+        Path pakiet = projekt.resolve(archiwalny ? ".cache/pakiet" : ".cache/pakiet-v" + wersja);
         int liczba = archiwalny ? 16 : 23;
         try (var zip = new ZipFile(apk.toFile()); var drzewo = Files.walk(pakiet)) {
             skan(zip);
+            wymagaj(zip.getEntry("resources.arsc").getMethod() == 0, "Skompresowane zasoby");
+            if (wersja == 3) {
+                try (var obraz = zip.getInputStream(zip.getEntry("res/mipmap-xxxhdpi-v4/biegamy.png"))) {
+                    var a = javax.imageio.ImageIO.read(obraz);
+                    var b = javax.imageio.ImageIO.read(Path.of("icon-maskable-192.png").toFile());
+                    wymagaj(a.getWidth() == 192 && a.getHeight() == 192 &&
+                            Arrays.equals(a.getRGB(0,0,192,192,null,0,192), b.getRGB(0,0,192,192,null,0,192)), "Piksele ikony");
+                }
+            }
             var pliki = drzewo.filter(Files::isRegularFile).toList();
             wymagaj(pliki.size() == liczba && zip.stream().filter(e -> e.getName().startsWith("assets/")).count() == pliki.size(),
                     "Niezgodna liczba zasobow");

@@ -1,5 +1,17 @@
 # BiegaMy One • próba na telefonie bez serwera
 
+## Samsung z Androidem 13 • 0.3-local
+
+Pierwsza próba właściciela zatrzymała się po rozpoznaniu nazwy. Nie ustalono wersji pliku na telefonie ani kodu błędu. Sama nazwa nie potwierdza pełnego transferu, podpisu lub instalacji. Kod WebView startuje dopiero po uruchomieniu aplikacji.
+
+1. Jeżeli instalacja nadal trwa, nie uruchamiaj drugiej. Zapisz dokładny komunikat i etap. W razie potrzeby użyj dostępnego przycisku Anuluj. Nie kasuj danych instalatora ani wcześniejszej aplikacji.
+2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.3-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
+3. Skopiuj plik do osobnego folderu 0.3-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 826 542 bajty. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
+4. W Ustawieniach w sekcji Aplikacje sprawdź, czy próba jest już zainstalowana. Uruchom APK raz z aplikacji Moje pliki. Aktualizacja z tego samego zestawu powinna zachować dane. Jeśli pojawi się ostrzeżenie o blokadzie, konflikcie lub żądanie odinstalowania, zatrzymaj próbę. Nie wyłączaj Play Protect, ochrony producenta ani zasad profilu służbowego.
+5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.3-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
+
+Możliwe przyczyny obejmują konflikt pakietu o tym samym identyfikatorze z innym podpisem, próbę obniżenia wersji, brak miejsca, niekompletną kopię lub zatrzymanie przez zabezpieczenia. Żadna nie jest potwierdzona. [Stany instalatora Androida](https://developer.android.com/reference/android/content/pm/PackageInstaller).
+
 ## Wersja 0.2-local
 
 Na komputerze właściciela odszukaj folder one/android/.cache/wersje. W 0.1-local i 0.2-local znajdziesz po jednym app-debug.apk i app-debug.apk.sha256. Do sprawdzenia sumy według procedury poniżej podstaw nazwę app-debug.apk w odpowiednim katalogu. Kopiuj wyłącznie wybrany plik APK. Android nie był uruchamiany w ramach tej próby.

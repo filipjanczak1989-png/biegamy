@@ -44,3 +44,5 @@ Nie instalować emulatora ani kolejnych narzędzi SDK. Przeprowadzić odbiór TE
 Sprawdzić aktualizację 0.1 na 0.2 w tym samym profilu na telefonie, działanie głosu i powrót po zatrzymaniu procesu. W World zapisać powód ewentualnej pauzy bez automatycznego wznawiania.
 
 Próba odbioru dwóch kopii Windows z osobnymi profilami. Pełny World w Chrome i badanie przestojów. Dzień nadal wymaga danych o starcie i przypomnieniach.
+
+Sprawdzić na telefonie 0.3 według TELEFON.md. Zachować dane. Ponowić serię, zmianę tygodnia i odczyt posiłku po aktualizacji.

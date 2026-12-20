@@ -16,7 +16,7 @@ ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja ·
 ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
-ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • APK 0.1 i 0.2 | Dokumentacja · [TELEFON.md](TELEFON.md) | zgodny podpis debug, 23 zasoby 0.2, Chrome z dwiema seriami | Android, migracja profilu, pozostałe moduły
+ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug 0.1 do 0.3 | Dokumentacja · [TELEFON.md](TELEFON.md) | apksigner API 33, DEX 9/9, oryginalna ikona | Samsung, aktualizacja danych i pozostałe moduły
 ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • logowanie w usłudze lokalnej | Próba częściowa · [bilety.test.mjs](bilety.test.mjs), [widoki/mobile-logowanie.jpg](widoki/mobile-logowanie.jpg) | równoległe loginy, kod jednorazowy i Enter | konto docelowe i profil
 ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny

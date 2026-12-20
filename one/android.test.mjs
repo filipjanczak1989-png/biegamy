@@ -27,3 +27,13 @@ test('host zasłania okno i wymaga nowego widoku po zatrzymaniu',()=>{
   assert.match(kt,/onResume\(\)[\s\S]*if \(wymagajLogowania\) \{\s*recreate\(\)\s*return/)
   assert.match(kod('build.mjs'),/javac.status===0/)
 })
+
+test('Android 13 mieści się w zakresie, aktualizacja zachowuje pakiet i oryginalną ikonę',()=>{
+  const cfg=kod('app/build.gradle.kts')
+  assert.match(cfg,/applicationId = "run[.]biegamy[.]one[.]lab"/)
+  assert.ok(Number(cfg.match(/minSdk = (\d+)/)[1])<=33)
+  assert.ok(Number(cfg.match(/targetSdk = (\d+)/)[1])>=33)
+  assert.ok(Number(cfg.match(/versionCode = (\d+)/)[1])>=3)
+  assert.match(kod('app/src/main/AndroidManifest.xml'),/android:icon="@mipmap\/biegamy"/)
+  assert.deepEqual(readFileSync(new URL('./android/app/src/main/res/mipmap-xxxhdpi/biegamy.png',import.meta.url)),readFileSync(new URL('../icon-maskable-192.png',import.meta.url)))
+})
