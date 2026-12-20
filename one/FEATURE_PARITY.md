@@ -40,3 +40,5 @@ B • w Moim dniu liczba nieprzeczytanych zmian prowadzi do Historii. Potwierdze
 B • po 2637a940 oryginalny kalendarz przyjmuje datowane dystanse. Sprawdzono stronę 34 wersji w Chrome oraz odczyt 61 rewizji w teście. Nowa korekta unieważnia stary kursor. Przy wielu jednostkach mobilność pozostaje w planie i zachowuje stan ukończenia.
 
 Jedzenie • ten sam bilans posiłków w lokalnym klubie i samodzielnym APK 0.6. Siedem polskich dat kończy się datą otwartego dziennika. Energia obejmuje tylko zapisane wpisy, makro wyłącznie etykiety, bez szacowania braków. Wynik obliczany z dziennika przy każdym wywołaniu. Brak bazy przepisów i celów żywieniowych.
+
+G • [Meta World](widoki/xi-meta.jpg). Chrome przez przyciski i suwak przeszedł całą pętlę w czasie rzeczywistym, ominął przeszkody, zebrał 16 obręczy i 4 bramki. Zapis 660 pkt, ponowna gra do 26 m, zapis 10 pkt i dwa wpisy wirtualne w historii. Bez testu fizycznej bieżni i bez restartu w trakcie tej trasy.

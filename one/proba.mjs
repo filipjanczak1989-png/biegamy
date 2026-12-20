@@ -42,7 +42,8 @@ let etap='wejście'
 let odlaczona=false
 let awaria=false
 const diagnostyka=zdarzenie=>console.log({etap,zdarzenie,ms:Math.round(performance.now()-poczatek),odlaczona,awaria})
-const limit=setTimeout(()=>{diagnostyka('limit czasu');proc.kill()},150000)
+const calaTrasa=process.argv.includes('--meta')
+const limit=setTimeout(()=>{diagnostyka('limit czasu');proc.kill()},calaTrasa?310000:150000)
 function przerwij(){
   koniec=true
   for(const p of pytania.values())p.blad(Error('Brak Chromium'))
@@ -165,7 +166,83 @@ try{
   assert.equal(await js("document.body.innerText.includes('Zmień bieg')"),false)
   await rozmiar(1366,940)
   }
-  async function probaWorld(){
+  // Gra przez przyciski i suwak. Czas rzeczywisty, bez zmieniania zegara ani stanu silnika.
+  async function przejdzTrase(ramka,rodzic){
+    const graId=sessionId
+    await ramka(`(()=>{
+      const wybierz=(id,v)=>{
+        const e=document.getElementById(id)
+        e.value=v
+        e.dispatchEvent(new Event('change'))
+      }
+      wybierz('grafika','Low')
+      wybierz('tryb','przygoda')
+      wybierz('naped','symulator')
+      wybierz('kadencja','190')
+      document.querySelector('#start').click()
+      const m=window.obserwacja={klatki:0,luki:0,max:0,pamiec:performance.memory?.usedJSHeapSize}
+      let poprzednia
+      requestAnimationFrame(function f(t){
+        if(poprzednia){
+          const dt=t-poprzednia
+          m.max=Math.max(m.max,dt)
+          if(dt>150)m.luki++
+        }
+        m.klatki++
+        poprzednia=t
+        if(document.querySelector('#menu').hidden)requestAnimationFrame(f)
+      })
+    })()`)
+    const obserwuj=()=>ramka(`({m:parseInt(document.querySelector('#metry').textContent),
+      pkt:Number(document.querySelector('#punkty').textContent),pauza:document.querySelector('canvas').dataset.pauza,
+      stan:document.querySelector('#info').textContent,utrata:window.utrataGPU,
+      czas:document.querySelector('#czas').textContent,pamiecPo:performance.memory?.usedJSHeapSize,...window.obserwacja})`)
+    const poczatek=performance.now()
+    const czekajNa=async metry=>{
+      while(performance.now()-poczatek<275000){
+        const w=await obserwuj()
+        if(w.pauza||w.utrata)throw Error('Przerwa podczas trasy '+JSON.stringify(w))
+        if(w.m>=metry)return w
+        await czekaj(250)
+      }
+      throw Error('Nie osiągnięto '+metry+' m')
+    }
+    const skrec=kierunek=>ramka("document.querySelector('[data-akcja="+kierunek+"]').click()")
+    for(let i=0;i<4;i++){
+      const m=i*200
+      await czekajNa(m+55)
+      await skrec('lewo')
+      await czekajNa(m+82)
+      await skrec('prawo')
+      await skrec('prawo')
+      await czekajNa(m+106)
+      await skrec('lewo')
+      await skrec('lewo')
+      await czekajNa(m+155)
+      await skrec('prawo')
+      const w=await czekajNa(m+200)
+      console.log(w)
+      assert.equal(w.pkt,165*(i+1))
+    }
+    const wynik=await obserwuj()
+    assert.equal(wynik.m,800)
+    assert.match(wynik.stan,/obręcze 16 · bramki 4/)
+    sessionId=rodzic
+    await foto('xi-meta','Wynik wirtualny zapisany · 660 pkt · 800 m')
+    sessionId=graId
+    await ramka("document.querySelector('#start').click()")
+    await czekajNa(26)
+    await ramka("document.querySelector('#stop').click()")
+    sessionId=rodzic
+    await ekran('Wynik wirtualny zapisany · 10 pkt')
+    await klik('Wróć do tygodnia')
+    await ekran('World · symulator')
+    await js("[...document.querySelectorAll('summary')].find(x=>x.textContent.startsWith('World ·')).click()")
+    await ekran('800 m · 660 pkt')
+    assert.equal(await js("document.querySelectorAll('details[open] ol li').length"),2)
+    console.log('Pełna trasa z powtórką, czas w ms',Math.round(performance.now()-poczatek))
+  }
+  async function probaWorld(meta=false){
   etap='World'
   diagnostyka('otwarcie')
   await klik('World')
@@ -187,6 +264,10 @@ try{
   assert.equal(await ramka("document.visibilityState"),'visible')
   assert.equal(await ramka("document.querySelector('#start').disabled"),false)
   diagnostyka('gotowy renderer')
+  if(meta){
+    await przejdzTrase(ramka,rodzic)
+    return
+  }
   await ramka(`(()=>{
     const pomiar=window.pomiarGry={start:performance.now(),klatki:0,max:0,ponad150:0,przerwy:[],pamiec:performance.memory?.usedJSHeapSize}
     let poprzednia
@@ -288,14 +369,14 @@ try{
   await ekran('Ostatnie rozgrywki')
   assert.equal(await js("document.querySelectorAll('details[open] ol li').length"),1)
   }
-  if(process.argv.includes('--world')){
+  if(process.argv.includes('--world')||calaTrasa){
     await rozmiar(1366,940)
     await polecenie('Page.navigate',{url:adres})
     await klik('Studio • trzy role')
     await ekran('Plan tygodnia')
     await rola(1)
     await ekran('Mój tydzień')
-    await probaWorld()
+    await probaWorld(calaTrasa)
     assert.equal(blad,false)
     console.log('Tylko World i zapis rozgrywki')
   }else if(process.argv.includes('--biegi')){
