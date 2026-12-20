@@ -49,6 +49,17 @@ class Panel : Activity() {
         val ekran = FrameLayout(this)
         ekran.fitsSystemWindows = true
         ekran.setBackgroundColor(Color.rgb(7, 7, 10))
+        if (WebView.getCurrentWebViewPackage() == null) {
+            val info = android.widget.TextView(this).apply {
+                text = "Brak systemowego WebView. Sprawdź jego dostępność w ustawieniach Androida i otwórz aplikację ponownie."
+                setTextColor(Color.WHITE)
+                setPadding(48, 96, 48, 48)
+                textSize = 18f
+            }
+            ekran.addView(info)
+            setContentView(ekran)
+            return
+        }
         okno = WebView(this)
         okno.setBackgroundColor(Color.rgb(7, 7, 10))
         okno.isSaveEnabled = false
@@ -110,12 +121,14 @@ class Panel : Activity() {
 
     override fun onPause() {
         // Nie wyświetlaj zawartości poprzedniej sesji na współdzielonym ekranie.
+        if (!::okno.isInitialized) return super.onPause()
         if (okno.visibility == View.VISIBLE) okno.visibility = View.INVISIBLE
         okno.onPause()
         super.onPause()
     }
 
     override fun onStop() {
+        if (!::okno.isInitialized) return super.onStop()
         wymagajLogowania = true
         okno.stopLoading()
         super.onStop()
@@ -123,6 +136,7 @@ class Panel : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::okno.isInitialized) return
         if (wymagajLogowania) {
             recreate()
             return
@@ -132,6 +146,7 @@ class Panel : Activity() {
     }
 
     override fun onDestroy() {
+        if (!::okno.isInitialized) return super.onDestroy()
         okno.stopLoading()
         (okno.parent as? FrameLayout)?.removeView(okno)
         okno.destroy()

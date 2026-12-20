@@ -22,9 +22,12 @@ export function przelicz(wiersze){
   let porcje=0
   const lista=wiersze.map(({etykieta,...wynik})=>{
     sprawdz(posilki.includes(wynik.pora)&&Number.isInteger(wynik.kcal)&&wynik.kcal>=0&&wynik.kcal<=10000,503)
-    if(etykieta){
-      const [gramy,,...makro]=etykieta
-      sprawdz(makro.length===3&&makro.every(Number.isFinite)&&Number.isInteger(gramy),503)
+    if(etykieta!==undefined){
+      sprawdz(Array.isArray(etykieta)&&etykieta.length===5,503)
+      const [gramy,kcal,...makro]=etykieta
+      sprawdz(Number.isInteger(gramy)&&gramy>0&&gramy<=5000&&Number.isFinite(kcal)&&kcal>=0&&kcal<=1000,503)
+      sprawdz(makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001,503)
+      sprawdz(Math.round(kcal*gramy/100)===wynik.kcal,503)
       wynik.gramy=gramy
       wynik.makro=makro.map((x,i)=>{
         const dziesiate=Math.round(x*gramy/10)
@@ -36,4 +39,12 @@ export function przelicz(wiersze){
     return wynik
   })
   return {lista,makro:porcje?suma.map(x=>x/10):null,porcje,kcal:lista.reduce((s,w)=>s+w.kcal,0)}
+}
+
+// Archiwum przyjmuje wyłącznie dzień kalendarza polskiego, bez czasu i bez identyfikatora osoby.
+export function dataPosilkow(q,dzis){
+  sprawdz(q&&Object.keys(q).length===1&&typeof q.data==='string'&&/^[1-9]\d{3}-\d{2}-\d{2}$/.test(q.data))
+  const ms=Date.parse(q.data+'T00:00:00Z')
+  sprawdz(Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===q.data&&q.data<=dzis)
+  return q.data
 }

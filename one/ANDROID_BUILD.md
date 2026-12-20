@@ -104,3 +104,5 @@ Próba debug z versionCode 3, katalog .cache/pakiet-v3, bez zmian danych i upraw
 * Wersje ważą 4 056 149, 2 808 743 i 2 826 542 B. 0.3 zachowuje optymalizację 0.2, ma 23/23 zgodne pliki assets oraz oryginalny znak 192 × 192 sprawdzony piksel po pikselu. Bez dodatkowych zestawów ikon, modeli i gry. Sam brak ikony w poprzednim wydaniu nie dowodzi przyczyny zawieszenia.
 
 Instrukcja testu i ograniczenia w TELEFON.md. Podpis jest sprawdzany [oficjalnym narzędziem Android](https://developer.android.com/tools/apksigner).
+
+0.4-local • versionCode 4. Dla bieżącej wersji użyj SprawdzApk.java, dla wcześniejszych kolejno --kopia, --v2, --v3. 24 zasoby z .cache/pakiet-v4. W Chrome zmienna BM_ZASOBY_APK wskazuje na pełną ścieżkę do folderu assets po wypakowaniu zweryfikowanego APK do pustego katalogu. Przy jej użyciu proba.mjs porównuje z bieżącymi źródłami wszystko poza optymalizowanym logo, które sprawdzają Znak.java i SprawdzApk.java. Polecenia diagnostyczne dla właściciela w [ADB.md](ADB.md).

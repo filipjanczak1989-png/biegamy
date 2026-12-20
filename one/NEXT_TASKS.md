@@ -52,3 +52,5 @@ Próba mobilności z widoku dnia dla zmiany wersji planu, dodanie kalendarza sta
 BIZ-002. Próba fizycznego dotyku i zmiany w obu organizacjach. Rozszerzenie kalendarza poza tydzień wymaga trwale datowanych zleceń i zachowania historii.
 
 Najpierw odtworzyć wynik instalatora na API 33 bez obniżania ochrony. Sprawdzić E2E przy zmianie daty i planu między odczytem a uruchomieniem ćwiczenia. Zmierzyć rozkład czasu klatki World i zapisać powód zatrzymania. Zweryfikować pełny obieg rezerwacji i cofnięcia uprawnień w wielu lokalizacjach. Pozostałe obszary pozostają w BIEGAMY_MASTER_REQUIREMENTS.md.
+
+Zbadać pauzę gry po opóźnieniu klatki i odzyskanie renderera. Rozszerzyć kontrolę aktualizacji na telefonie po otrzymaniu wyniku instalatora.

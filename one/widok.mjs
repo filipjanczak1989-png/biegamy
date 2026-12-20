@@ -1,3 +1,4 @@
+import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {jadlo} from './jadlo.mjs'
 import {odznaki} from '/katalog.js'
@@ -210,14 +211,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
     el(lewa,'h2',d.plan||'Dzień bez planu')
     const akcje=el(lewa,'div','','wiersz akcje-dnia')
-    const tydzien=el(lewa,'ol','','dni-planu')
-    for(const [i,t] of plan.entries()){
-      const li=el(tydzien,'li')
-      if(i===indeks)li.setAttribute('aria-current','date')
-      el(li,'b',dni[i])
-      el(li,'span',t||'Bez planu')
-      if(t==='Mobilność')el(li,'strong',serie[i]+'/16')
-    }
+    listaTygodnia(lewa,el,dni,plan,indeks,serie)
     if(d.plan==='Mobilność'){
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')

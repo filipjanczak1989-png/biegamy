@@ -2,7 +2,7 @@
 import {dane} from './dane.mjs'
 import {dzienTreningu} from './postep.mjs'
 import {tydzienProfilu,wpisyTygodnia} from './tygodnie.mjs'
-import {przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
+import {dataPosilkow,przelicz,sprawdzPosilek,posilki} from './posilki.mjs'
 import '../js/jedzenie-paliwo.mjs'
 
 const profil=dane.organizacje[0].osoby[0]
@@ -17,7 +17,7 @@ function otworz(){
 
 export async function lokalnie(typ,q){
   if(typ==='wlasne')return structuredClone(profil)
-  if(!['seria','krok','archiwum','posilek','porcja','dzien'].includes(typ))throw Error('403')
+  if(!['seria','krok','archiwum','posilek','porcja','dzien','posilkiDnia'].includes(typ))throw Error('403')
   const db=await otworz()
   try{
     return await new Promise((ok,blad)=>{
@@ -43,7 +43,8 @@ export async function lokalnie(typ,q){
       const teraz=Date.now()
       const {tydzien,data,dzien}=dzienTreningu(teraz)
       const seria=typ==='seria'||typ==='krok'
-      const klucz=seria?tydzien:'posilki/'+data
+      const dataPosilku=typ==='posilkiDnia'?dataPosilkow(q,data):data
+      const klucz=seria?tydzien:'posilki/'+dataPosilku
       const odczyt=tabela.get(klucz)
       odczyt.onsuccess=()=>{
         try{
@@ -58,6 +59,10 @@ export async function lokalnie(typ,q){
             return
           }
           if(aktualny.data!==data)throw Error('409')
+          if(typ==='posilkiDnia'){
+            wynik={data:dataPosilku,...przelicz([...rekord.values()])}
+            return
+          }
           if(pisz){
             const w=sprawdzPosilek(typ,q,data)
             const stary=rekord.get(q.klucz)

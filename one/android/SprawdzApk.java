@@ -95,11 +95,12 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2").contains(args[0]), "Opcje: --test, --v2 lub --kopia");
+        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3").contains(args[0]), "Opcje: --test, --kopia, --v2 lub --v3");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        int wersja = args.length == 0 ? 3 : args[0].equals("--v2") ? 2 : 1;
+        int wersja = args.length == 0 ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
         boolean archiwalny = wersja == 1;
+        if (wersja == 3) apk = projekt.resolve(".cache/wersje/0.3-local/app-debug.apk");
         if (wersja == 2) apk = projekt.resolve(".cache/wersje/0.2-local/app-debug.apk");
         if (archiwalny) {
             Path kopia = projekt.resolve(".cache/BiegaMy-One-0f2ab10e-debug.apk");
@@ -131,14 +132,14 @@ class SprawdzApk {
 
         wymagaj(opis.stream().anyMatch(l -> l.contains(
                 "versionCode='" + wersja + "' versionName='0." + wersja + "-local'")), "Wersja APK");
-        if (wersja == 3) wymagaj(opis.stream().anyMatch(l -> l.startsWith("application-icon-") &&
+        if (wersja >= 3) wymagaj(opis.stream().anyMatch(l -> l.startsWith("application-icon-") &&
                 l.contains("biegamy.png")), "Brak ikony w manifeście");
         Path pakiet = projekt.resolve(archiwalny ? ".cache/pakiet" : ".cache/pakiet-v" + wersja);
-        int liczba = archiwalny ? 16 : 23;
+        int liczba = archiwalny ? 16 : wersja == 4 ? 24 : 23;
         try (var zip = new ZipFile(apk.toFile()); var drzewo = Files.walk(pakiet)) {
             skan(zip);
             wymagaj(zip.getEntry("resources.arsc").getMethod() == 0, "Skompresowane zasoby");
-            if (wersja == 3) {
+            if (wersja >= 3) {
                 try (var obraz = zip.getInputStream(zip.getEntry("res/mipmap-xxxhdpi-v4/biegamy.png"))) {
                     var a = javax.imageio.ImageIO.read(obraz);
                     var b = javax.imageio.ImageIO.read(Path.of("icon-maskable-192.png").toFile());

@@ -117,7 +117,7 @@ async function foto(n,t){
   await czekaj(180)
   assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'),n)
   const {data}=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
-  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&n!=='plan-mobilny'?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
+  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&!n.startsWith('ix-')?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
   writeFileSync(obraz,Buffer.from(data,'base64'))
   console.log(n)
 }
@@ -176,6 +176,12 @@ try{
   await klik('Zapisz porcję')
   await ekran('Razem · 650 kcal')
   await foto('porcja','Skład z etykiet (1 z 2) · Białko 9 g')
+  await klik('Pokaż posiłki')
+  await ekran('Brak posiłków.')
+  await js("document.querySelector('input[type=date]').value=document.querySelector('input[type=date]').max")
+  await klik('Pokaż posiłki')
+  await ekran('tylko odczyt')
+  assert.equal(await js("document.querySelector('.zapis [aria-live]').innerText.includes('650 kcal')"),true)
   await klik('Wróć do tygodnia')
   await klik('Mój dzień')
   await ekran('Jedzenie · 650 kcal')
@@ -554,8 +560,15 @@ try{
   await polecenie('Page.enable')
   await rozmiar(390,844)
   const baza='https://appassets.androidplatform.net/'
-  const dir=join(profil,'pakiet')
-  const pliki=przygotuj(dir)
+  const zApk=process.env.BM_ZASOBY_APK
+  const dir=zApk||join(profil,'pakiet')
+  const pliki=przygotuj(join(profil,'pakiet'))
+  if(zApk){
+    for(const n of pliki){
+      if(n!=='znak.png')assert.deepEqual(readFileSync(join(dir,n)),readFileSync(join(profil,'pakiet',n)),n)
+    }
+    console.log('Odczyt bezpośrednio z rozpakowanych zasobów APK',pliki.length)
+  }
   const polityka=readFileSync(new URL('./android/app/src/main/java/run/biegamy/one/lab/Panel.kt',import.meta.url),'utf8').match(/"Content-Security-Policy" to "([^"]+)"/)[1]
   const odmowy=[]
   izolacja={async przechwyc({requestId,request}){
@@ -641,12 +654,23 @@ try{
   await ekran('2026-01-05')
   await ekran('Ćwicz · Wt · 0/16')
   await ekran('Dziś nie ma jeszcze wpisów.')
+  await klik('Jedzenie')
+  await klik('Pokaż posiłki')
+  await ekran('2026-01-04 · tylko odczyt')
+  await ekran('Razem · 650 kcal')
+  await ekran('Białko 9 g')
+  await js("document.querySelector('.zapis [aria-live]').scrollIntoView({block:'center'})")
+  await foto('ix-archiwum','Tłuszcz 12 g')
+  await klik('Dzień')
+  await ekran('Dziś nie ma jeszcze wpisów.')
   await klik('Historia')
   await foto('mobile-historia','2025-12-30 · Ukończono')
   await ekran('Mobilność · 16/16')
   assert.equal(await js("document.querySelectorAll('article.zapis').length"),1)
   await klik('Plan')
   await ekran('Mój tydzień')
+  await foto('ix-plan','Biegi są do wglądu.')
+  assert.equal(await js("document.querySelector('.dni-planu [aria-current=date] b').textContent"),'Pon')
   await klik('Ćwicz · Wt · 0/16')
   await ekran('Potwierdź powtórzenie')
   await czekaj(5300)

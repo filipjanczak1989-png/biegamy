@@ -1,4 +1,4 @@
-import {posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
+import {dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
@@ -246,11 +246,13 @@ export function klub(plik=':memory:'){
         sprawdzPosilek(typ,q,stan.data)
         return dodaj(q.klucz,q.pora*10001+q.kcal,stan.data)
       }
-      wymagaj(typ==='dzien')
-      pola([])
+      const archiwum=typ==='posilkiDnia'
+      wymagaj(archiwum||typ==='dzien')
+      pola(archiwum?['data']:[])
+      const dataPosilku=archiwum?dataPosilkow(q,stan.data):stan.data
       const etykiety=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
-      const dane=new Map(etykiety.all(org,konto,stan.data).map(w=>[w.autor,JSON.parse(w.klucz)]))
-      const podsumowanie=przelicz(jedzenie.all(org,konto,stan.data).map(w=>{
+      const dane=new Map(etykiety.all(org,konto,dataPosilku).map(w=>[w.autor,JSON.parse(w.klucz)]))
+      const podsumowanie=przelicz(jedzenie.all(org,konto,dataPosilku).map(w=>{
         const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
         if(w.rodzaj==='porcja'){
           wynik.etykieta=dane.get('etykieta/'+w.klucz)
@@ -258,6 +260,7 @@ export function klub(plik=':memory:'){
         }
         return wynik
       }))
+      if(archiwum)return {data:dataPosilku,...podsumowanie}
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       const kat=paliwo.kategoria(stan.data,[{date:stan.data,type:a.plan[stan.dzien],status:'planned'}],[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)

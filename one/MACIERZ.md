@@ -16,7 +16,7 @@ ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja ·
 ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
-ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug 0.1 do 0.3 | Dokumentacja · [TELEFON.md](TELEFON.md) | apksigner API 33, DEX 9/9, oryginalna ikona | Samsung, aktualizacja danych i pozostałe moduły
+ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug 0.1 do 0.4 | Dokumentacja · [TELEFON.md](TELEFON.md) | apksigner API 33, DEX 12/12, 24 zasoby, ikona | Samsung, aktualizacja danych i pozostałe moduły
 ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • logowanie w usłudze lokalnej | Próba częściowa · [bilety.test.mjs](bilety.test.mjs), [widoki/mobile-logowanie.jpg](widoki/mobile-logowanie.jpg) | równoległe loginy, kod jednorazowy i Enter | konto docelowe i profil
 ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
@@ -28,7 +28,7 @@ APP-004 | Generator, plan dnia i plan trenera | Nie rozpoczęto • zachowany ko
 APP-005 | Realizacja i analiza treningów | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-006 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-007 | Profil publiczny, zgody i prywatność | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
-APP-008 | Dziennik jedzenia, produkty i porcje | W trakcie • porcja i makro w klubie i lokalnie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [mobilny.test.mjs](mobilny.test.mjs) | wspólny formularz i obliczenia, Chrome | katalog produktów i kompletna zgodność
+APP-008 | Dziennik jedzenia, produkty i porcje | W trakcie • porcja i makro w klubie i lokalnie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [mobilny.test.mjs](mobilny.test.mjs), [widoki/ix-archiwum.jpg](widoki/ix-archiwum.jpg) | archiwum SQLite i IndexedDB, Chrome z zasobów APK | katalog produktów i kompletna zgodność
 APP-009 | Posiłki, przepisy, podsumowania i cele | Demonstrator • energia i częściowe makro | Próba częściowa · [proba.mjs](proba.mjs), [widoki/porcja.jpg](widoki/porcja.jpg) | 150 g i starszy wpis | przepisy i cele żywieniowe
 APP-010 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator • Oryginalny mechanizm paliwa | Kod · [klub.mjs](klub.mjs) | część lokalna | zgoda żywieniowa i dane rzeczywiste
 APP-011 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator • publikacja mobilności, brawa, gotowa wiadomość, wycofanie | Próba częściowa · [klub.test.mjs](klub.test.mjs), [widoki/wsparcie.jpg](widoki/wsparcie.jpg) | Chrome oraz drugie konto HTTP | bez zdjęć i swobodnych komentarzy

@@ -61,3 +61,5 @@ Włącz tryb samolotowy, wyłącz Wi-Fi i pozostaw komputer odłączony. Wykonaj
 **Granice odzyskiwania.** Stan jest przechowywany lokalnie w IndexedDB dla danego tygodnia. Po zmianie tygodnia nowy licznik zaczyna się od zera. Ten APK nie ma importu kopii, odtwarzania z chmury ani ekranu dawnych tygodni. Nie czyść pamięci aplikacji i nie odinstalowuj jej w ramach testu. W razie błędu wybierz „Sprawdź zapis” lub „Odśwież”. Jeżeli stan jest niezgodny, przerwij i zapisz numer kroku. Po próbie przywróć poprzednie ustawienia sieci.
 
 Uwaga o wersjach. W źródłach po d4f01327 zmieniono komunikat podsumowania lokalnego na „Wynik zapisano tylko na tym urządzeniu”. Zachowany APK z 0f2ab10e pozostał bez zmian i nadal ma wcześniejszą treść.
+
+Alpha IX. Wersja 0.4-local ma 2 829 597 B. Instrukcja kontroli kopii w [ADB.md](ADB.md). W Jedzeniu dodaj próbny wpis. Wybierz dzisiejszą datę w archiwum, porównaj sumę, zamknij aplikację i ponów odczyt. Nazajutrz sprawdź wczorajszą datę i oddzielny dzisiejszy bilans. Plan wyróżnia dzień według czasu polskiego. Brak kont sieciowych i synchronizacji.

@@ -2,7 +2,7 @@ const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toStr
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   el(root,'h2',d.plan+' · '+d.wskazowka.nazwa)
   for(const w of d.wskazowka.wiersze??[d.wskazowka.tekst])el(root,'p',w)
-  el(root,'h2','Posiłki · dane testowe')
+  el(root,'h2','Posiłki · '+d.data)
   const r=el(root,'div','','wiersz')
   const pora=lista(r,'Pora',d.posilki.map((x,i)=>[i,x]))
   const energia=el(el(r,'label','Energia (kcal)'),'input')
@@ -42,11 +42,36 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     await dalej()
     return 'Porcja zapisana.'
   })
+  podsumowanie(d,root,el)
+  const archiwum=el(root,'section','','zapis')
+  el(archiwum,'h2','Archiwum posiłków')
+  const dzien=el(el(archiwum,'label','Data według czasu polskiego'),'input')
+  dzien.type='date'
+  dzien.max=d.data
+  dzien.min='1000-01-01'
+  dzien.required=true
+  dzien.value=new Date(Date.parse(d.data+'T00:00:00Z')-86400000).toISOString().slice(0,10)
+  const wynik=el(archiwum,'div')
+  wynik.setAttribute('aria-live','polite')
+  dzien.oninput=()=>wynik.replaceChildren()
+  przycisk(archiwum,'Pokaż posiłki',async()=>{
+    wynik.replaceChildren()
+    if(!dzien.reportValidity())return 'Wybierz prawidłowy dzień do dzisiaj.'
+    const zapis=await api('posilkiDnia',{data:dzien.value})
+    if(zapis.data!==dzien.value)throw Error('409')
+    el(wynik,'h3',zapis.data+' · tylko odczyt')
+    podsumowanie(zapis,wynik,el)
+    wynik.scrollIntoView({block:'nearest'})
+  })
+  archiwum.append(wynik)
+}
+
+function podsumowanie(d,root,el){
   const sklad=m=>['Białko','Tłuszcz','Węglowodany'].map((n,i)=>n+' '+m[i].toLocaleString('pl-PL')+' g').join(' · ')
   for(const w of d.lista){
     el(root,'p',w.pora+' · '+w.kcal+' kcal')
-    if(w.makro)el(root,'small',w.gramy+' g · '+sklad(w.makro))
+    if(w.makro)el(root,'small',w.gramy+' g'+(d.porcje>1?' · '+sklad(w.makro):' · z etykiety'))
   }
   if(d.makro)el(root,'p','Skład z etykiet ('+d.porcje+' z '+d.lista.length+') · '+sklad(d.makro))
-  el(root,'strong',d.lista.length?'Razem · '+d.kcal+' kcal':'Brak posiłków.')
+  el(root,'strong',d.lista.length?'Razem · '+d.kcal+' kcal':'Brak posiłków. Dzień '+d.data+'.')
 }

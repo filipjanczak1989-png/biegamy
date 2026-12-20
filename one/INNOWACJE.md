@@ -1,0 +1,21 @@
+# Osobny rejestr innowacji studia
+
+Wersja 1. Zakres dodatkowy poza 179 wymaganiami. Żadna z poniższych funkcji nie ma jeszcze potwierdzenia pełnej integracji. Numery w kolumnie zależności wskazują istniejące mechanizmy, nie dowód ukończenia. Próby na syntetycznych profilach. Sprzęt i publikacja wymagają oddzielnego odbioru.
+
+ID | Zakres | Zależności | Kryterium pierwszej pełnej próby | Ograniczenia
+---|---|---|---|---
+INN-01 | Czesław Live Podcast | NEXT-005, NEXT-006, NEXT-017, QA-003 | Profil próbny, scenariusz, akceptacja każdego pytania, kolejka, gesty, napisy, wyciszenie, widok OBS i eksport zaznaczenia | Bez nagrywania, potrzebna obsługa zakresu i cofnięcia zgody. Nie przypisywać osobom fikcyjnych odpowiedzi
+INN-02 | Showtime | NEXT-014, NEXT-018 | Dwa scenariusze oprowadzania z żartem, przedstawieniem dostępnych urządzeń, zaproszeniem i przerwaniem | Gesty fizyczne wyłącznie w symulatorze
+INN-03 | Smart Kit | DEV-007, ORG-011 | Profil tabletu, uchwytu i czujnika dla bieżni, roweru i orbitreka. Ręczne sterowanie interfejsem, symulacja, utrata BLE i FTMS | Bez poleceń zmiany obciążenia
+INN-04 | Reaction Lab | WORLD-006, DATA-006 | Cele dotykowe, kolory, krok, pamięć i koordynacja, osobny ranking indywidualny i grupowy | Pomiar opóźnień i kwalifikacja świateł
+INN-05 | Party | WORLD-016, DATA-006 | Rodziny, drużyny, sztafeta, turniej studia i powrót po przerwie | Punkty gry poza sportem i akcjami
+INN-06 | Champions Wall | HER-001, HER-006, QA-003 | Pełny ekran rekordów, wydarzeń, odznak, historii, Miasta i rankingów z odwołaniem publikacji | Brak publicznego źródła i zgód
+INN-07 | Race Lab | NEXT-020, DATA-011 | Zatwierdzona strategia, negative split, profil trasy, wyposażenie, odżywianie i postoje. Porównanie symulacji do 48 h | Wersjonowane założenia i niepewność
+INN-08 | Recovery | APP-002, NEXT-012, NEXT-013 | Zapis odczuć, spokojny oddech, relaksacja i mobilność na czas z przerwaniem | Bez diagnoz, urządzenia wyłącznie ręcznie
+INN-09 | Ghost Run | WORLD-010, JOIN-003 | Odtworzenie własnych punktów czasu i dystansu na tej samej wersji trasy | Same sumy końcowe nie wystarczą
+INN-10 | Commentator | NEXT-001, NEXT-006, DATA-006 | Komentarze do postępu, rekordu, pozycji i finiszu z danych zdarzeń. Powtórzenie nie generuje drugiego komunikatu | Cisza przy braku danych
+INN-11 | Group Training | NEXT-014, NEXT-017, ORG-012 | Panel trenera, ekran zajęć, zegar, serie, przerwy, jeden głos, urządzenia uczestników i natychmiastowy Stop | Bez przypisywania nierozróżnionych sylwetek
+INN-12 | Studio Passport | ONE-007, ORG-012, DATA-006 | Historia odwiedzin, wyzwania, odznaki, cele, podróże i rekordy w istniejącym profilu | Izolacja organizacji i źródeł
+INN-13 | Performance Lab | QA-003, QA-007, NEXT-011 | Zgoda, dwie próbki, zwolnienie, oznaczenia, raport i przypisanie ćwiczeń | Nagrania zablokowane. Bez automatycznej oceny i niekwalifikowanej kadencji
+INN-14 | Studio Control Center | ORG-011, NEXT-017, BIZ-013 | Stan sesji, łączność, przypisanie ekranów, wersje, aktualizacja, uruchomienie interfejsu i bezpieczny koniec | Bez zdalnego uruchamiania mechanizmów
+INN-15 | Hardware Wizard | ORG-011, DEV-011 | Inwentaryzacja, warianty Essential, Pro, Signature, instrukcje montażu, parowania i prób | Sam wybór urządzenia nie potwierdza zgodności

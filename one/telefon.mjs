@@ -1,3 +1,4 @@
+import {listaTygodnia} from './lista-tygodnia.mjs'
 import {jadlo} from './jadlo.mjs'
 import './alive.js'
 
@@ -32,7 +33,7 @@ export async function telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzi
   const start=p=>przycisk(p,akcja+' · '+dni[id]+' · '+n+'/16',()=>pokazModul('Mobilność',a,s,id),'glowny')
   if(karta==='Plan'){
     el(root,'h1','Mój tydzień')
-    tydzien(a,dni)
+    listaTygodnia(root,el,dni,a.plan,s.dzien,s.serie)
     start(root)
     el(root,'p','Mobilność możesz wykonać w dowolnym dniu tygodnia. Biegi są do wglądu.')
     return

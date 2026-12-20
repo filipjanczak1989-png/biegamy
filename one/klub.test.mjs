@@ -197,3 +197,19 @@ test('Dzień korzysta z tego samego planu i celu, bez odczytu przez trenera',t=>
   assert.equal(api(a,'dzien').tydzien.zgoda,false)
   assert.equal(api(a,'powiadomienia').dostepne,false)
 })
+
+test('Archiwum posiłków po restarcie wymaga własnego konta i poprawnej daty',t=>{
+  const {a,b,c,api,restart,obcy}=proba(t)
+  const data='2026-01-01'
+  const q={pora:1,gramy:150,bialko:6,tluszcz:8,wegle:26,kcal:200,klucz:'a'.repeat(32),data}
+  api(a,'porcja',q)
+  restart()
+  assert.equal(api(a,'porcja',q).powtorzenie,true)
+  const odczyt=(s,q)=>api(s,'posilkiDnia',q)
+  assert.deepEqual(odczyt(a,{data}).makro,[9,12,39])
+  assert.equal(odczyt(a,{data}).kcal,300)
+  for(const s of [b,obcy])assert.deepEqual(odczyt(s,{data}).lista,[])
+  assert.throws(()=>odczyt(c,{cel:'b2',data}),{kod:403})
+  for(const z of [{cel:'b2',data},{data:'2025-02-29'},{data:'2026-01-02'},{data:'2026-1-1'},{}])assert.throws(()=>odczyt(a,z))
+  assert.deepEqual(odczyt(a,{data:'2024-02-29'}).lista,[])
+})

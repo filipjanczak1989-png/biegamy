@@ -48,3 +48,9 @@ test('te same porcje dla klubu i urządzenia, bez domyślnych zer w makro',()=>{
   assert.throws(()=>sprawdzPosilek('posilek',q,'2026-01-01'),{kod:409})
   assert.throws(()=>sprawdzPosilek('porcja',{...q,gramy:1,bialko:55,tluszcz:50,wegle:0},data))
 })
+
+test('Uszkodzona etykieta nie staje się wynikiem',()=>{
+  for(const etykieta of [[-1,200,6,8,26],[150,202,6,8,26],[150,200,66,8,36],[150,200,-6,8,26],null]){
+    assert.throws(()=>przelicz([{pora:'Obiad',kcal:300,etykieta}]),{kod:503})
+  }
+})
