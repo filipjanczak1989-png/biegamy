@@ -118,7 +118,8 @@ async function rozmiar(width,height){
   await polecenie('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1})
 }
 async function foto(n,t){
-  await ekran(t)
+  if(n==='xix-stop')assert.equal(await js("document.activeElement===document.querySelector('dialog[open] button')"),true)
+  else await ekran(t)
   await czekaj(180)
   assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'),n)
   const {data}=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
@@ -455,6 +456,33 @@ try{
     await klik('Stop')
     await ekran('Zatrzymano')
     await czekaj(80)
+    assert.equal(await js("document.querySelector('iframe').contentDocument.querySelector('#napis').textContent"),'')
+    await klik('Zatwierdź pytanie')
+    await ekran('Mów')
+    await js(`(()=>{
+      window.probaGlosu=null
+      const oryginal=window.fetch
+      window.fetch=async (url,op)=>{
+        const odpowiedz=await oryginal(url,op)
+        if(op?.body&&JSON.parse(op.body).q?.akcja==='mowa'){
+          window.fetch=oryginal
+          await new Promise(resolve=>{window.odblokuj=resolve})
+        }
+        return odpowiedz
+      }
+      return true
+    })()`)
+    await klik('Mów')
+    for(let i=0;i<60&&!await js("Boolean(window.odblokuj&&document.querySelector('dialog[open]'))");i++)await czekaj(50)
+    assert.equal(await js("Boolean(window.odblokuj&&document.querySelector('dialog[open]'))"),true)
+    await foto('xix-stop',null)
+    await polecenie('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'})
+    await polecenie('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13})
+    assert.equal(await js("document.querySelector('dialog[open]')===null"),true)
+    await js('window.odblokuj();true')
+    await ekran('Dziennik plansz · 3')
+    await ekran('Emisja zatrzymana')
+    assert.equal(await js("window.probaGlosu===null"),true)
     assert.equal(await js("document.querySelector('iframe').contentDocument.querySelector('#napis').textContent"),'')
     await klik('Cofnij zgodę próbną')
     await ekran('Zatwierdź próbę napisów')

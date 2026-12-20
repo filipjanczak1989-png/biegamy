@@ -64,3 +64,5 @@ APP-005 • Analiza serii pokazuje [raport okresowy](widoki/xiv-rok.jpg) dla bie
 ## APP-004 • plan dystansowy
 
 Trener wpisuje do 12 etapów biegu, w każdym od 1 do 100 powtórzeń. Suma w metrach to długość razy liczba powtórzeń plus długość truchtu razy liczba przerw. Przerw jest o jedną mniej niż powtórzeń. Tempo docelowe w sekundach na kilometr jest opcjonalne. Podgląd pokazuje minuty i sekundy na kilometr. Zmiana samego tempa tworzy nową wersję. Stare plany nie dostają domyślnych odcinków. Etapy czasowe, automatyczny pomiar wykonania każdej części i wdrożenie poza lokalną bazą pozostają otwarte.
+
+Podcast Studio • realizator może przerwać emisję podczas oczekiwania na odpowiedź. Akcja zostaje w dzienniku scenariusza. Dziennik nie jest potwierdzeniem odtworzenia.

@@ -49,3 +49,5 @@ Alpha XIII • INN-01. [Próba głosu i napisów](VOICE_LAB.md), [panel](widoki/
 Postęp INN-14 w toku. Tryb lokalny wybiera wolny port. Potwierdzono izolację dwóch serwerów w port.test.mjs. Brak zarządzania rzeczywistymi stanowiskami.
 
 Plan dystansowy APP-004 należy do podstawowej macierzy. Nie podnosi statusu Race Lab. Brak nowej kwalifikacji sprzętu.
+
+Postęp INN-01 • [Stop przy oczekiwaniu](widoki/xix-stop.jpg). Kontrola w Chrome z opóźnieniem odpowiedzi oraz atrapą głosu. Bez zmiany klasyfikacji.

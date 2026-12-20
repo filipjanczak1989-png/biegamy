@@ -71,3 +71,16 @@ test('Brak emisji z planszy lub po cofnięciu zgody w czasie syntezy',async()=>{
   await assert.rejects(p(q,()=>stan),{kod:403})
   assert.equal(wywolania,1)
 })
+
+test('Natychmiastowa odmowa i wyjątek przy starcie nie blokują następnego pytania',()=>{
+  const stany=[]
+  const k=kolejka((w,f)=>{
+    if(w===1)f('blad')
+    if(w===2)throw Error('Brak urządzenia')
+    if(w===3)f('start')
+    return {stop(){}}
+  },(stan,w)=>stany.push([stan,w]))
+  for(const w of [1,2,3])k.dodaj(w)
+  assert.deepEqual(stany,[['czeka',1],['blad',1],['czeka',2],['blad',2],['czeka',3],['start',3]])
+  k.stop()
+})

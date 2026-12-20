@@ -46,20 +46,56 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
     if(!stan.zgoda||!stan.pytania[0]?.gotowe)return 'Najpierw zatwierdź próbę i pierwsze pytanie.'
     return zmien('napis',{i:0},true)
   })
+  // Zapis może zakończyć się po Stop. Odwołujemy emisję, zachowujemy historię decyzji.
+  async function przygotuj(operacja){
+    let zatrzymano=false
+    const dialog=el(document.body,'dialog','','emisja')
+    const opis=el(dialog,'p','Przygotowuję emisję. Możesz zatrzymać głos i napisy.')
+    opis.id='opis-emisji'
+    dialog.setAttribute('aria-labelledby',opis.id)
+    const stop=el(dialog,'button','Stop','glowny')
+    function anuluj(){
+      zatrzymano=true
+      mowa.stop()
+      if(dialog.open)dialog.close()
+      clearTimeout(timer)
+    }
+    function klawisz(e){
+      if(e.key==='Escape')anuluj()
+    }
+    stop.onclick=anuluj
+    dialog.oncancel=anuluj
+    const timer=setTimeout(()=>dialog.showModal(),250)
+    window.addEventListener('keydown',klawisz)
+    sygnal.addEventListener('abort',anuluj,{once:true})
+    try{
+      const wynik=await operacja()
+      return {wynik,zatrzymano}
+    }finally{
+      clearTimeout(timer)
+      window.removeEventListener('keydown',klawisz)
+      sygnal.removeEventListener('abort',anuluj)
+      if(dialog.open)dialog.close()
+      dialog.remove()
+    }
+  }
   async function zmien(akcja,q,czytaj=false){
     if(czytaj&&!pozwolenie)return 'Zatwierdź lokalny odsłuch.'
     if(czytaj)akcja='mowa'
     mowa.stop()
-    const wynik=await api('odcinek',{wersja:stan.wersja,akcja,...q})
+    const operacja=()=>api('odcinek',{wersja:stan.wersja,akcja,...q})
+    const emisja=akcja==='napis'||czytaj
+    const {wynik,zatrzymano}=emisja?await przygotuj(operacja):{wynik:await operacja()}
     if(sygnal.aborted)return
     stan=wynik
-    if(akcja==='napis'||czytaj){
+    if(emisja&&!zatrzymano){
       const w=stan.dziennik.at(-1)
       if(czytaj)mowa.mow({...w,wersja:stan.wersja})
       else wyslij(w)
     }
     if(!stan.zgoda){pozwolenie=false;wyslij()}
     rysuj()
+    if(zatrzymano)return 'Emisja zatrzymana. Pytanie pozostało w dzienniku scenariusza.'
   }
   function pobierz(nazwa,tekst){
     const a=el(edycja,'a')

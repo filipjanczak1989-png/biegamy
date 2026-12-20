@@ -18,8 +18,15 @@ export function kolejka(zacznij,zmiana,teraz=()=>performance.now()){
     const w=lista.shift()
     const id=++numer
     czas=0
+    // Zajmij kanał przed wywołaniem adaptera. Może od razu zgłosić koniec.
+    let uchwyt,przerwano=false
+    aktywny={
+      stop(){przerwano=true;uchwyt?.stop()},
+      pauza(tak){uchwyt?.pauza(tak)}
+    }
     zmiana('czeka',w)
-    aktywny=zacznij(w,(stan,dane)=>{
+    if(przerwano)return
+    function odbierz(stan,dane){
       if(id!==numer)return
       if(stan==='start'){
         if(gra)return
@@ -37,7 +44,13 @@ export function kolejka(zacznij,zmiana,teraz=()=>performance.now()){
         return
       }
       zmiana(stan,w,dane)
-    })
+    }
+    try{
+      uchwyt=zacznij(w,odbierz)
+    }catch{
+      odbierz('blad')
+    }
+    if(przerwano)uchwyt?.stop()
   }
   return {ms,stop,dodaj(w){
     if(lista.length>=20)return false
