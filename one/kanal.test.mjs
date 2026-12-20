@@ -40,3 +40,35 @@ test('ostatnia milisekunda ważności nie przedłuża sesji',()=>{
   assert.throws(()=>p.wykonaj(id,'pulpit'),{kod:401})
   assert.throws(()=>p.przelacz(id,'bm','zawodnik'),{kod:401})
 })
+
+test('Cofnięcie zgody na odcinek przerywa drugą kartę realizatora bez zmiany roli zawodnika',async t=>{
+  const http=serwer().listen(0,'127.0.0.1')
+  await once(http,'listening')
+  t.after(()=>{http.close();http.closeAllConnections()})
+  const origin='http://127.0.0.1:'+http.address().port
+  const post=(typ,sesja,q={},rewizja=0)=>fetch(origin+'/v1',{method:'POST',
+    signal:AbortSignal.timeout(6000),headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({typ,sesja,q,rewizja})})
+  async function karta(rola){
+    const id=await (await post('demo',null,{konto:'demo'})).json()
+    return (await post('zmien',id,{org:'bm',rola})).json()
+  }
+  const a=await karta('wlasciciel')
+  const b=await karta('wlasciciel')
+  const c=await karta('zawodnik')
+  const ustaw=(tak,wersja)=>post('odcinek',a,{akcja:'zgoda',tak,wersja})
+  assert.equal((await ustaw(true,0)).status,200)
+  const wersja=async s=>(await (await post('kontekst',s)).json()).rewizja
+  const nr=await wersja(b)
+  assert.equal((await (await post('odcinek',b,{},nr)).json()).zgoda,true)
+  const kanal=await post('obserwuj',b,{},nr)
+  assert.equal((await ustaw(false,0)).status,409)
+  assert.equal(await wersja(b),nr)
+  assert.equal((await ustaw(false,1)).status,200)
+  assert.equal(await wersja(b),nr+1)
+  assert.equal(await kanal.text(),'true')
+  assert.equal((await post('odcinek',b,{},nr)).status,409)
+  assert.equal((await (await post('odcinek',b,{},nr+1)).json()).zgoda,false)
+  assert.equal(await wersja(c),0)
+  assert.equal(await wersja(a),0)
+})

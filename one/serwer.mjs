@@ -151,6 +151,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         wynik=p.polacz(para.kod)
       }else if(['odcinek','treningWizyty','dzien','kuchnia','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
         wynik=uslugi.wykonaj(p,sesja,typ,q)
+        if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}

@@ -1,3 +1,12 @@
+export const publiczne=Object.freeze([
+  'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',
+  'Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.',
+  'Pierwsza seria za nami. Odpocznij przed kolejną.',
+  'Obie serie za nami! Dobra robota.',
+  'Ruszamy. Własne tempo, bez pośpiechu.',
+  'Druga seria. Liczymy tylko potwierdzone ruchy.'
+])
+const klasy=['bezpieczenstwo','awaria','trener','sesja','komentarz','promocja']
 // Wspólna kolejka. Każde zatrzymanie unieważnia spóźnione zdarzenia.
 export function kolejka(zacznij,zmiana,teraz=()=>performance.now()){
   const lista=[]
@@ -15,12 +24,13 @@ export function kolejka(zacznij,zmiana,teraz=()=>performance.now()){
   }
   function dalej(){
     if(aktywny||!lista.length)return
-    const w=lista.shift()
+    const {w,priorytet}=lista.shift()
     const id=++numer
     czas=0
     // Zajmij kanał przed wywołaniem adaptera. Może od razu zgłosić koniec.
     let uchwyt,przerwano=false
     aktywny={
+      priorytet,
       stop(){przerwano=true;uchwyt?.stop()},
       pauza(tak){uchwyt?.pauza(tak)}
     }
@@ -52,9 +62,17 @@ export function kolejka(zacznij,zmiana,teraz=()=>performance.now()){
     }
     if(przerwano)uchwyt?.stop()
   }
-  return {ms,stop,dodaj(w){
-    if(lista.length>=20)return false
-    lista.push(w)
+  return {ms,stop,dodaj(w,zastap=false){
+    const priorytet=klasy.indexOf(w?.klasa??'sesja')
+    if(priorytet<0)return false
+    // Polecenie realizatora zastępuje równorzędną wypowiedź. Starsze wskazówki tracą aktualność.
+    if(aktywny&&(priorytet<aktywny.priorytet||(zastap&&priorytet===aktywny.priorytet)))stop()
+    if(lista.length>=20){
+      if(lista.at(-1).priorytet<=priorytet)return false
+      lista.pop()
+    }
+    const i=lista.findIndex(x=>x.priorytet>priorytet)
+    lista.splice(i<0?lista.length:i,0,{w,priorytet})
     dalej()
     return true
   },pauza(){
@@ -153,14 +171,15 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
         await audio.resume()
         if(koniec)return
         const klucz=model+'|'+w.tekst
-        let bufor=w.publiczny&&pamiec.get(klucz)
+        const doPamieci=w.publiczny===true&&w.wersja===undefined&&publiczne.includes(w.tekst)
+        let bufor=doPamieci&&pamiec.get(klucz)
         if(!bufor){
           const wav=await api('glos',{model,tekst:w.tekst,wersja:w.wersja})
           if(koniec)return
           if(!wav)throw Error()
           bufor=await audio.decodeAudioData(Uint8Array.from(atob(wav),c=>c.charCodeAt(0)).buffer)
           if(koniec)return
-          if(w.publiczny){
+          if(doPamieci&&bufor.length*bufor.numberOfChannels*4<=2_000_000){
             if(pamiec.size>=6)pamiec.delete(pamiec.keys().next().value)
             pamiec.set(klucz,bufor)
           }
@@ -192,6 +211,17 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
           silnik.stop()
           opis.textContent='Dostęp wygasł. Otwórz widok ponownie.'
           return
+        }
+        // Nie przechodź na syntezę prywatnej treści po utracie kontaktu z usługą zgód.
+        if(!w.publiczny){
+          let stan
+          try{stan=await api('odcinek',{})}catch{}
+          if(koniec)return
+          if(!stan?.zgoda||stan.wersja!==w.wersja||!stan.dziennik.at(-1)?.mowa||stan.dziennik.at(-1)?.tekst!==w.tekst){
+            silnik.stop()
+            opis.textContent='Nie potwierdzono zgody. Emisja zatrzymana.'
+            return
+          }
         }
         system()
       }
@@ -244,8 +274,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
   })
   function mow(w){
     if(sygnal.aborted)return
-    silnik.stop()
-    silnik.dodaj(w)
+    return silnik.dodaj(w,true)
   }
   guzik('Odsłuch',()=>mow({tekst:'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',gest:'witaj',publiczny:true}))
   sygnal.addEventListener('abort',()=>{

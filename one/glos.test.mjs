@@ -84,3 +84,58 @@ test('Natychmiastowa odmowa i wyjątek przy starcie nie blokują następnego pyt
   assert.deepEqual(stany,[['czeka',1],['blad',1],['czeka',2],['blad',2],['czeka',3],['start',3]])
   k.stop()
 })
+
+test('Pilna wypowiedź przerywa komentarz, a Stop usuwa także kolejkę i ignoruje spóźniony start',()=>{
+  const wypowiedzi=[],zdarzenia=[],przerwane=[]
+  const k=kolejka((w,f)=>{
+    wypowiedzi.push(w.tekst)
+    zdarzenia.push(f)
+    f('start')
+    return {stop(){przerwane.push(w.tekst);f('koniec')},pauza(){}}
+  },()=>{})
+  const dodaj=(klasa,tekst)=>k.dodaj({klasa,tekst})
+  dodaj('komentarz','żart')
+  dodaj('promocja','zaproszenie')
+  dodaj('trener','instrukcja')
+  assert.deepEqual(przerwane,['żart'])
+  dodaj('awaria','przerwa')
+  dodaj('bezpieczenstwo','ostrzeżenie')
+  assert.deepEqual(przerwane,['żart','instrukcja','przerwa'])
+  dodaj('sesja','druga seria')
+  assert.equal(dodaj('nieznana','obce'),false)
+  zdarzenia[0]('start')
+  zdarzenia[1]('koniec')
+  k.stop()
+  zdarzenia.at(-1)('koniec')
+  assert.deepEqual(wypowiedzi,['żart','instrukcja','przerwa','ostrzeżenie'])
+  assert.equal(k.ms(),0)
+  dodaj('promocja','nowy kanał')
+  assert.equal(wypowiedzi.at(-1),'nowy kanał')
+})
+test('Pełna kolejka nie zagłuszy bezpieczeństwa. Równe priorytety zachowują kolejność',()=>{
+  const odtworzone=[]
+  let koniec
+  const k=kolejka((w,f)=>{
+    odtworzone.push(w.tekst)
+    koniec=()=>f('koniec')
+    return {stop(){}}
+  },()=>{})
+  for(let i=0;i<21;i++)assert.equal(k.dodaj({klasa:'promocja',tekst:i}),true)
+  assert.equal(k.dodaj({klasa:'promocja',tekst:21}),false)
+  assert.equal(k.dodaj({klasa:'bezpieczenstwo',tekst:'uwaga'}),true)
+  k.dodaj({klasa:'komentarz',tekst:'żart'})
+  k.dodaj({klasa:'trener',tekst:'raz'})
+  k.dodaj({klasa:'trener',tekst:'dwa'})
+  for(let i=0;i<5;i++)koniec()
+  assert.deepEqual(odtworzone,[0,'uwaga','raz','dwa','żart'])
+})
+
+test('Treść znanej kwestii z wersją odcinka nadal wymaga zgody',async()=>{
+  const model=modele[0]
+  let proby=0
+  const p=adapter(model,async()=>{proby++;return new Response('')})
+  const tekst=publiczne[0]
+  const stan={wersja:5,zgoda:false,dziennik:[{mowa:true,tekst}]}
+  await assert.rejects(p({model,tekst,wersja:5},()=>stan),{kod:403})
+  assert.equal(proby,0)
+})

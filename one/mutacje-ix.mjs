@@ -9,13 +9,21 @@ const grupy=[
     ['tempo>=1','tempo>=0'],
     ['powtorzenia>1||przerwa===0','true']
   ]],
+  ['kanal.test.mjs','platforma.mjs',[
+    ['if(!wycofano)return','return'],
+    ['s!==autor&&s.podcast','s.podcast']
+  ]],
   ['glos.test.mjs','glos.mjs',[
+    ['priorytet<aktywny.priorytet','false'],
+    ['x.priorytet>priorytet','x.priorytet>=priorytet'],
+    ['lista.length=0','lista.length=lista.length'],
     ['if(id!==numer)return','if(false)return'],
     ['v.localService===true','true'],
     ['if(!pauza)czas=ms()','if(!pauza)czas=0'],
     ['Math.min(4,Math.round','Math.min(2,Math.round']
   ]],
   ['glos.test.mjs','piper.mjs',[
+    ["!Object.hasOwn(q,'wersja')&&publiczne.includes(tekst)","publiczne.includes(tekst)"],
     ['!stan.zgoda||',''],
     ['!stan.dziennik.at(-1)?.mowa||',''],
     ['stan.wersja!==wersja||',''],

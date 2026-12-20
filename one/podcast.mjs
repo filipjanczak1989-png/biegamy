@@ -90,7 +90,7 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
     stan=wynik
     if(emisja&&!zatrzymano){
       const w=stan.dziennik.at(-1)
-      if(czytaj)mowa.mow({...w,wersja:stan.wersja})
+      if(czytaj)mowa.mow({...w,klasa:'sesja',wersja:stan.wersja})
       else wyslij(w)
     }
     if(!stan.zgoda){pozwolenie=false;wyslij()}

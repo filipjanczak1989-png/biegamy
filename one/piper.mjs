@@ -1,13 +1,7 @@
 // Usługa lokalna włączana wyłącznie po przygotowaniu zatwierdzonych wag.
 export const modele=['pl_PL-darkman-medium','pl_PL-mc_speech-medium']
-export const publiczne=[
-  'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',
-  'Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.',
-  'Pierwsza seria za nami. Odpocznij przed kolejną.',
-  'Obie serie za nami! Dobra robota.',
-  'Ruszamy. Własne tempo, bez pośpiechu.',
-  'Druga seria. Liczymy tylko potwierdzone ruchy.'
-]
+import {publiczne} from './glos.mjs'
+export {publiczne}
 export function adapter(oznaczenia='',pobierz=fetch){
   const lista=modele.filter(v=>oznaczenia.split(',').includes(v))
   let zajety=false
@@ -16,8 +10,9 @@ export function adapter(oznaczenia='',pobierz=fetch){
     if(Object.keys(q).length===0)return lista
     const {model,tekst,wersja}=q
     if(!lista.includes(model)||typeof tekst!=='string'||tekst.length>220||!tekst.trim())throw Error()
+    const typPubliczny=!Object.hasOwn(q,'wersja')&&publiczne.includes(tekst)
     function zgoda(){
-      if(publiczne.includes(tekst))return
+      if(typPubliczny)return
       const stan=odczyt()
       if(!stan.zgoda||!stan.dziennik.at(-1)?.mowa||stan.wersja!==wersja||stan.dziennik.at(-1)?.tekst!==tekst)
         throw Object.assign(Error(),{kod:403})

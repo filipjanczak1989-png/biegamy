@@ -627,5 +627,18 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     wymagaj(s?.rola==='trener'&&rozmowa(id,konto)===s.konto,403)
     return znajdz(poOsobie.get(s.org),konto).nazwa
   }
-  return {nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  // Wyłącznie po udanym odczycie lub zapisie odcinka. Brak wejścia z API ról.
+  function odcinekWKarcie(id,wycofano){
+    const autor=sesje.get(id)
+    if(autor?.rola!=='wlasciciel')return
+    autor.podcast=true
+    if(!wycofano)return
+    for(const s of sesje.values()){
+      if(s!==autor&&s.podcast&&s.org===autor.org&&s.konto===autor.konto&&s.rola==='wlasciciel'){
+        s.rewizja++
+        s.podcast=false
+      }
+    }
+  }
+  return {odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

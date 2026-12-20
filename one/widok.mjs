@@ -94,7 +94,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
             })
             let prowadzi=false
             function powiedz(tekst,gest='mowi'){
-              if(prowadzi)lektorWizyty.mow({tekst,gest,publiczny:true})
+              if(prowadzi)lektorWizyty.mow({tekst,gest,klasa:'trener',publiczny:true})
             }
             const wlacz=el(opcje,'button','Włącz prowadzenie')
             wlacz.onclick=()=>{

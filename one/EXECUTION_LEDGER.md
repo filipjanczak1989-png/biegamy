@@ -1,0 +1,87 @@
+# Rejestr wykonania BiegaMy One
+
+Źródła zakresu to [macierz](MACIERZ.md) i [innowacje](INNOWACJE.md). Status poniżej opisuje konkretną zmianę. IMPLEMENTED oznacza kod oczekujący na odbiór, VERIFIED wymaga dowodu na podanej wersji. DEMO wskazuje uproszczenie, BLOCKED przeszkodę, RELEASE CANDIDATE wymaga osobnego przeglądu i odbioru.
+
+## Kolejność zależności
+
+1. A • uprawnienia, transakcje, zatrzymanie głosu i powtarzalność odbioru.
+2. B • APP-004 i DATA-014 przed CP-04 i raportami. Brak czasu lub metrów pozostaje brakiem. Import nie może zgadywać etapu z sumy.
+3. C • ORG-012 przed wizytą i paszportem. D • NEXT-006 przed kolejką emisji.
+4. E • WORLD-018 przed nową trasą. F • DATA-009 przed następnym APK. G • ORG-004 przed sprzedażą. H • QA-020 po dowodach z wersji odbiorowej.
+
+## Powiązania PROJECT LEGACY
+
+Rozdział | Zakres | Identyfikatory
+---|---|---
+1 | Misja | ONE-007, HER-006, NEXT-001, WORLD-017
+2 | Odpowiedzialność | QA-001, QA-002, BIZ-018
+3 | Ciągłość | ONE-003, QA-020
+4 | Dowody | QA-016, QA-017, QA-020
+5 | Warstwy | ONE-002, NEXT-001
+6 | Tożsamość | ORG-002, ORG-004, QA-003
+7 | Aktywność | DATA-001, DATA-004, DATA-006
+8 | Zdarzenia | NEXT-001, QA-005
+9 | Niezmienniki | DATA-006, QA-016, ORG-006
+10 | Transakcje | ORG-012, ORG-015, DATA-004, QA-005
+11 | Czas | DATA-003, DATA-011
+12 | Użyteczność | QA-009, QA-011
+13 | Komponenty | QA-008, QA-010
+14 | Adaptacja | DEV-010, NEXT-015
+15 | Wprowadzenie | FLOW-001, NEXT-026
+16 | Zawodnik | FLOW-002, APP-005, APP-002
+17 | Trener | FLOW-003, APP-017, BIZ-001
+18 | Studio | FLOW-004, ORG-012, INN-12
+19 | Postać | NEXT-001, NEXT-005, NEXT-018
+20 | Charakter | NEXT-002, NEXT-003, INN-10
+21 | Głos | NEXT-006, QA-007
+22 | Showtime | INN-02, NEXT-014
+23 | Podcast | INN-01, NEXT-004, NEXT-006
+24 | Lustro | NEXT-015, FLOW-005, INN-11
+25 | Wizja | NEXT-007, NEXT-010, NEXT-011
+26 | Arena | WORLD-006, WORLD-008, INN-04, INN-05
+27 | World | WORLD-001, WORLD-018, FLOW-007
+28 | Duch | INN-09, WORLD-010
+29 | Strategia | INN-07, NEXT-020
+30 | Ultra | NEXT-020, DATA-011
+31 | Pomiary | INN-13, DATA-014
+32 | Regeneracja | NEXT-013, NEXT-023, INN-08
+33 | Maszyny | INN-03, WORLD-012
+34 | Sterowanie | INN-14, BIZ-013
+35 | Ściana | INN-06, QA-003
+36 | Paszport | INN-12, JOIN-003
+37 | Dobroczynność | HER-006, HER-007, HER-008, HER-012, FLOW-008
+38 | Społeczność | APP-011, APP-012, APP-013
+39 | Offline | DATA-009, FLOW-010
+40 | Android | ONE-006, DEV-003, DEV-008
+41 | Zagrożenia | ORG-004, QA-004, QA-005
+42 | Prywatność | NEXT-004, QA-003, QA-007
+43 | Licencje | ONE-005, QA-006
+44 | Pomiary-wydajności | DEV-011, QA-013, QA-015
+45 | Kontrakty | QA-016, DATA-014
+46 | Mutacje | QA-017
+47 | Awarie | QA-018, FLOW-010
+48 | Ekrany | QA-010, QA-011, QA-017
+49 | Zasoby | QA-015, DEV-009
+50 | Wersjonowanie | QA-020, DEV-008
+51 | Pakiety | ORG-008, BIZ-018, INN-15
+52 | Odbiór-studia | FLOW-009, FLOW-004, INN-14
+53 | Kolejka | QA-019, QA-020
+54 | Weryfikacja | QA-016, QA-017
+55 | Beta | BIZ-018, QA-020
+56 | Audyt | QA-019, QA-020
+57 | Wznowienie | QA-020
+58 | Ochrona | QA-001, QA-002
+59 | Raport | QA-020
+60 | Realizacja | ONE-002, QA-016, QA-020
+
+## A • audyt bazowy QA-016 i QA-017
+
+P0. Punkt wyjścia 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af na gałęzi integracyjnej. Poprzednie 5091 zaliczeń pochodziło z df8b03ae. Przygotowanie od zera wymaga Node 24.12.0, Git i przypiętych zasobów. Odbiór wymaga zgodności SHA obu końców przebiegu, kontroli instalacji, restartów, regresji, mutacji i osobnych prób Chrome. Ryzyko pomieszania kodu roboczego z wynikami klonu ogranicza osobny katalog.
+
+## A • NEXT-004, NEXT-006, INN-01, E2E-13 i E2E-15 do 17
+
+P0. Cofnięcie zgody na próbną emisję. Zależności to platforma.mjs, serwer.mjs, panel.mjs i istniejący kanał obserwuj. Po pomyślnym zapisie zgody lub zmianie profilu wycofującej zgodę serwer podnosi rewizję innych sesji tego samego realizatora, które czytały odcinek. Do okna trafia sygnał unieważnienia bez treści pytania. Nieudany zapis nie może wyłączyć innej karty. Wycofanie ma przerwać głos, odłączyć podgląd, zamknąć okno wyjściowe i odrzucić starą rewizję. Ryzyko obejmuje utratę sieci i opóźnienie obsługi zdarzenia. Zakres jednego procesu lokalnego. Brak obietnicy usuwania pobranych kopii.
+
+P0. VO-02 i VO-04. glos.mjs, piper.mjs, podcast.mjs i widok.mjs. Kanał pamięciowy na czas otwarcia widoku, bez odtwarzania po restarcie. Cofnięcie zgody i Stop mają pierwszeństwo przed kolejką. Priorytet pochodzi z kodu aplikacji. Treść z wersją odcinka nie korzysta z wyjątku publicznego. Dopuszczone tylko stałe kwestie w ograniczonym buforze. VO-05 BLOCKED HARDWARE dla rzeczywistego odsłuchu i OBS. Brak zatwierdzonych wag. Kolejny krok to sprawdzenie sygnału w dwóch oknach Chrome.
+
+IMPLEMENTED • próby dotyczą pojedynczego serwera, bez synchronizacji między instalacjami. Przed zmianą kanal.test.mjs wykazał starą rewizję 0 zamiast 1, glos.test.mjs wykazał brak priorytetu oraz pomijanie zgody po dopasowaniu tekstu. Po zmianie 16/16 w zestawie kanału, kart, głosu, odcinka i rejestru. Chrome --podcast sprawdził też późny Enter i drugie okno. [Dowód](widoki/iron-zgoda.jpg). Powtórzyć po zmianie schematu zgód.

@@ -658,6 +658,8 @@ async function obserwuj(sygnal){
       if(sygnal.aborted)return
     }
     if(sygnal.aborted)return
+    // Nie czekaj na zakończenie zapisu, gdy inna karta odwołała dostęp.
+    zamknijModul()
     // Natychmiast zasłoń również widok, którego pobieranie jeszcze trwa.
     document.body.classList.add('ukryte')
     const odswiez=()=>{

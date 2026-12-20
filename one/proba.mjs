@@ -487,6 +487,37 @@ try{
     await klik('Cofnij zgodę próbną')
     await ekran('Zatwierdź próbę napisów')
     assert.equal(await js("document.body.innerText.includes('Eksportuj tekst')"),false)
+    // W niezależnym oknie realizator wycofuje zgodę podczas aktywnego głosu.
+    await klik('Zatwierdź próbę napisów')
+    await klik('Zatwierdź pytanie')
+    await klik('Zatwierdź lokalny odsłuch')
+    await js("window.przerwano=0;speechSynthesis.cancel=()=>window.przerwano++;true")
+    await klik('Mów')
+    await ekran('Symulator ·')
+    sessionId=undefined
+    const drugie=await polecenie('Target.createTarget',{url:'about:blank',newWindow:true})
+    sessionId=(await polecenie('Target.attachToTarget',{targetId:drugie.targetId,flatten:true})).sessionId
+    await polecenie('Runtime.enable')
+    await polecenie('Page.enable')
+    await polecenie('Page.navigate',{url:adres})
+    await klik('Studio • trzy role')
+    await ekran('Plan tygodnia')
+    await rola(2)
+    await klik('Podcast Studio')
+    await ekran('Dziennik plansz · 4')
+    await klik('Cofnij zgodę próbną')
+    await ekran('Zatwierdź próbę napisów')
+    sessionId=panelId
+    await ekran('Zmieniono dostęp')
+    assert.equal(await js("window.przerwano"),1)
+    assert.equal(await js("document.querySelector('iframe')===null"),true)
+    await foto('iron-zgoda','Zmieniono dostęp')
+    sessionId=undefined
+    assert.equal((await polecenie('Target.getTargets')).targetInfos.some(x=>x.targetId===oknoOBS.targetId),false)
+    sessionId=panelId
+    await klik('Podcast Studio')
+    await ekran('Zatwierdź próbę napisów')
+    assert.equal(await js("document.body.innerText.includes('Eksportuj tekst')"),false)
     await klik('Wróć do studia')
     await ekran('Podcast Studio')
     assert.equal(blad,false)

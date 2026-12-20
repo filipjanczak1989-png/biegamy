@@ -51,3 +51,5 @@ Postęp INN-14 w toku. Tryb lokalny wybiera wolny port. Potwierdzono izolację d
 Plan dystansowy APP-004 należy do podstawowej macierzy. Nie podnosi statusu Race Lab. Brak nowej kwalifikacji sprzętu.
 
 Postęp INN-01 • [Stop przy oczekiwaniu](widoki/xix-stop.jpg). Kontrola w Chrome z opóźnieniem odpowiedzi oraz atrapą głosu. Bez zmiany klasyfikacji.
+
+Postęp INN-01 • wycofanie w drugim oknie działa podczas próbnej mowy. [Widok po zatrzymaniu](widoki/iron-zgoda.jpg). Sprawdzono zamknięcie okna wyjściowego, brak eksportu i anulowanie symulatora syntezy. Bez potwierdzenia przechwytywania w OBS.
