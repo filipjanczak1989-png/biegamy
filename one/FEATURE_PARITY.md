@@ -52,3 +52,5 @@ B, C • Alpha XII. W Analizie serii wybierz Kopiuj kilka biegów. Zaznacz do 31
 APP-005 • historia i analiza korzystają z jednego raportu planu biegów. Klucz bieg-id pochodzi z bieżącej relacji trenera. Powiązanie wyliczane po każdym odczycie z trwałych wersji planu i importu przez oryginalną regułę domknij-plan. Procent to stosunek metrów wykonanych do zaplanowanych, jedno miejsce po przecinku. Bez nadpisywania logów i bez utrwalania statusu done. Nie dotyczy gry.
 
 D • wizyta poranna. Klient rezerwuje, recepcja potwierdza wejście i start. Zawodnik w Moich wizytach wybiera Ćwicz z Czesławem. Wskazówki z biblioteki Next, po 8 potwierdzeń na ćwiczenie. Przerwa i powrót nie pobierają wejścia. Po zamknięciu recepcja widzi czas, zawodnik również swoje potwierdzenia. Dziennik ruchów oddzielony od odznak i realizacji planu. Brak automatycznej detekcji. Po zamknięciu przez recepcję stary ekran wykrywa zmianę przy kolejnej operacji.
+
+Alpha XII • INN-01. Właściciel → Podcast Studio → Otwórz okno OBS → zatwierdź kwestię i zgodę próbną → emisja → cofnięcie. Osobne okno wyświetla wybraną planszę bez formularza realizatora. Tylko fikcyjny scenariusz.

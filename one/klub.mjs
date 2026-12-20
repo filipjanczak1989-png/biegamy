@@ -1,3 +1,4 @@
+import {odcinek} from './odcinek.mjs'
 import {terminy} from './terminy.mjs'
 import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
@@ -115,8 +116,10 @@ export function klub(plik=':memory:'){
       return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
     }
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
+    const podcast=odcinek(db)
     const kalendarz=terminy(db)
     function wykonaj(p,s,typ,q){
+      if(typ==='odcinek')return podcast(p,s,q)
       const k=p.kontekst(s)
       const trener=k.rola==='trener'
       wymagaj(trener||k.rola==='zawodnik',403)

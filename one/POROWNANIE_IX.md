@@ -146,7 +146,7 @@ Przerwać na każdym etapie. Zbadać ciszę, utratę widoku, brak zgody i zwolni
 
 ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru
 ---|---|---|---|---|---
-NEXT-001 | P1 | Core, stan, kolejka i priorytety | Demonstrator | Demonstrator | bez kwalifikacji w One
+NEXT-001 | P1 | Core, stan, kolejka i priorytety | Demonstrator | Demonstrator | okno przechwytywania bez próby w aplikacji OBS
 NEXT-002 | P1 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji modelu | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-003 | P1 | Brain, polskie intencje, wiedza i kontekst | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-005 | P1 | Alive, oryginalny SVG, 18 stanów, 150 kwestii | Demonstrator | Demonstrator | bez kwalifikacji w One

@@ -39,3 +39,5 @@ Alpha XII • prywatny katalog i cel energetyczny nie są udostępniane na ścia
 Alpha XII • INN-07 i 09 bez zmiany. Wyniki wirtualne nie stanowią wykonania w raporcie APP-005.
 
 INN-12 • Moje wizyty pokazują ręcznie potwierdzone ruchy w ramach wizyty. Brak przypisywania punktów i rekordów. Zostają cele i kolekcje.
+
+INN-01 • Alpha XII, w toku. Właściciel studia otwiera Podcast Studio, wybiera fikcyjny profil, edytuje i zatwierdza pytania, zmienia kolejność i gest, po zgodzie próbnej pokazuje napis. Zapis scenariusza i historii w SQLite. Eksport tekstu i VTT na podstawie kolejności plansz po 6 s, bez rzeczywistych czasów nagrania. Brak wejścia audio, zgód rzeczywistych i testu przechwycenia w OBS.

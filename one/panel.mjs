@@ -444,6 +444,12 @@ async function trener(){
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
+  if(wl)przycisk(root,'Podcast Studio',async()=>{
+    zamknijModul()
+    const {podcast}=await import('/podcast.mjs')
+    otwarty=new AbortController()
+    await podcast({root,el,przycisk,lista,api,pokaz,sygnal:otwarty.signal})
+  })
   const m=el(root,'div','','miary')
   if(s.obsluga)miara(m,'Karnety',s.klienci.length)
   if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))

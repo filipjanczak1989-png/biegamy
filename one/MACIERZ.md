@@ -85,7 +85,7 @@ BIZ-015 | Branding opcjonalny Powered by BiegaMy | Nie rozpoczęto • plan | Do
 BIZ-016 | Administracja organizacjami, licencje, zgłoszenia i stan usług | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-017 | Limity asystenta i raportów | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-018 | Komercjalizacja po zgodzie | Wymaga zgody • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
-NEXT-001 | Core, stan, kolejka i priorytety | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-001 | Core, stan, kolejka i priorytety | Demonstrator • osobna Alpha | Poza One · 1b1c0a40, odcinek.test.mjs, proba.mjs --podcast | częściowe w Next i Chrome w One | okno przechwytywania bez próby w aplikacji OBS
 NEXT-002 | Safety, brak diagnoz, zakaz niedozwolonych technik, brak decyzji modelu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-003 | Brain, polskie intencje, wiedza i kontekst | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-004 | Wycofanie zgód i usuwanie pamięci | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One

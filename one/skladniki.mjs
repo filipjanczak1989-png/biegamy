@@ -40,6 +40,17 @@ function kalendarz(){
   return fragment(1534,1543)+'\n'+fragment(1573,1601)+'\n'+fragment(1663,1898)+'\n'+czytaj('tydzien.js')
 }
 const dodatki=new Map([
+  ['/podcast.html',()=>{
+    const scena=next('czeslaw-next/alive/index.html').match(/<section id="scena"[\s\S]*?<\/section>/)[0]
+    return `<!doctype html><html lang="pl"><meta charset="utf-8"><title>Czesław Studio</title>
+    <link rel="stylesheet" href="/world/postac.css"><link rel="stylesheet" href="/gesty.css">
+    <link rel="stylesheet" href="/podcast.css"><body>${scena.replace('id="scena"','id="postac"')}
+    <div><b>BiegaMy · PRÓBA FIKCYJNA</b><p id="napis" aria-live="polite"></p></div>
+    <script src="/world/alive.js"></script><script src="/napis.js"></script></body></html>`
+  }],
+  ['/gesty.css',()=>next('czeslaw-next/alive/alive.css').replaceAll('#scena','#postac')],
+  ['/podcast.css',()=>czytaj('podcast.css')],
+  ['/napis.js',()=>czytaj('napis.js')],
   ['/tydzien.js',kalendarz],
   ['/tydzien.css',()=>pobierz('css/styl-biegamy.css')+'\n'+pobierz('kalendarz.html').split('\n').slice(41,1011).join('\n')+'\n'+czytaj('tydzien.css')],
   ['/tydzien.html',()=>`<!doctype html><html lang="pl"><meta charset="utf-8"><title>Kalendarz</title>

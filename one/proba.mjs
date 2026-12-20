@@ -373,7 +373,44 @@ try{
   await ekran('Ostatnie rozgrywki')
   assert.equal(await js("document.querySelectorAll('details[open] ol li').length"),1)
   }
-  if(process.argv.includes('--wizyta')){
+  if(process.argv.includes('--podcast')){
+    await rozmiar(1366,940)
+    await polecenie('Page.navigate',{url:adres})
+    await klik('Studio • trzy role')
+    await ekran('Plan tygodnia')
+    await rola(2)
+    await klik('Podcast Studio')
+    await ekran('Zatwierdź próbę napisów')
+    await klik('Zatwierdź pytanie')
+    await ekran('Czeka na zgodę próbną')
+    await klik('Zatwierdź próbę napisów')
+    await ekran('Pokaż napis')
+    await klik('Otwórz okno OBS')
+    await ekran('W OBS wybierz')
+    await klik('Pokaż napis')
+    await ekran('Dziennik plansz · 1')
+    await czekaj(350)
+    await foto('xii-podcast','Eksportuj tekst')
+    assert.match(await js("document.querySelector('iframe').contentDocument.querySelector('#napis').textContent"),/gwizdka/)
+    const sprawdzNapis=doc=>js("(()=>{const d="+doc+";const p=d.querySelector('#napis');const r=p.getBoundingClientRect();return d.querySelector('.gazeta').getBoundingClientRect().width===0&&p.textContent.includes('gwizdka')&&r.top>=0&&r.bottom<=d.documentElement.clientHeight&&r.right<=d.documentElement.clientWidth})()")
+    assert.equal(await sprawdzNapis("document.querySelector('iframe').contentDocument"),true)
+    const panelId=sessionId
+    sessionId=undefined
+    const oknoOBS=(await polecenie('Target.getTargets')).targetInfos.find(t=>t.type==='page'&&t.url===adres+'/podcast.html')
+    assert.ok(oknoOBS)
+    sessionId=(await polecenie('Target.attachToTarget',{targetId:oknoOBS.targetId,flatten:true})).sessionId
+    assert.equal(await sprawdzNapis('document'),true)
+    const obrazOBS=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
+    if(process.env.BM_ZRZUT?.split(',').includes('xii-obs'))writeFileSync(new URL('./widoki/xii-obs.jpg',import.meta.url),Buffer.from(obrazOBS.data,'base64'))
+    sessionId=panelId
+    await klik('Cofnij zgodę próbną')
+    await ekran('Zatwierdź próbę napisów')
+    assert.equal(await js("document.body.innerText.includes('Eksportuj tekst')"),false)
+    await klik('Wróć do studia')
+    await ekran('Podcast Studio')
+    assert.equal(blad,false)
+    console.log('Próba napisów, zgoda i jej cofnięcie')
+  }else if(process.argv.includes('--wizyta')){
     await rozmiar(390,844)
     await polecenie('Page.navigate',{url:adres})
     await klik('Studio • trzy role')
