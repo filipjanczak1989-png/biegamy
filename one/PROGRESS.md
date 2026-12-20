@@ -93,3 +93,5 @@ Alpha VII/VIII. Chrome w trybie --telefon sprawdził logowanie, zmianę tygodnia
 Odbiór Alpha. Na 14184f1e testy One, Next i World razem 108/108 przed dołożeniem centrum. Chrome przeszedł do galerii i z powrotem. Rejestr i galeria 3/3 z testem macierzy. Instrukcja w ODBIOR.md.
 
 Samsung API 33. 10/10 testów hosta, mobilnych, macierzy i odbioru. Build offline 0.3, dziewięć DEX z trzech wersji, jeden certyfikat, kontrola zasobów. Brak wyniku instalacji 0.3 na telefonie. Szczegóły w ANDROID_BUILD.md.
+
+Po fe880029. Dzień pokazuje zatwierdzony tydzień, cel, mobilność, dziennik, wyzwanie i dostęp do rozmowy przy aktywnej współpracy. Test restartu nie wymaga zamykania odbioru na 8191.

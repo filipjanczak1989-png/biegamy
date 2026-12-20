@@ -163,3 +163,5 @@ Alpha VII/VIII. Chrome w trybie --telefon sprawdził logowanie, zmianę tygodnia
 Odbiór Alpha. Na 14184f1e testy One, Next i World razem 108/108 przed dołożeniem centrum. Chrome przeszedł do galerii i z powrotem. Rejestr i galeria 3/3 z testem macierzy. Instrukcja w ODBIOR.md.
 
 Samsung API 33. 10/10 testów hosta, mobilnych, macierzy i odbioru. Build offline 0.3, dziewięć DEX z trzech wersji, jeden certyfikat, kontrola zasobów. Brak wyniku instalacji 0.3 na telefonie. Szczegóły w ANDROID_BUILD.md.
+
+fe880029975386dbece0ded8375d58fac9ada473. Świeży klon, nowy cache, instalacja dwukrotna. 23/23 składników, HTTP 200 dla World, Three i Next. One 102/102, World 8/8, Next 1/1. Zajęty port 8191 zatrzymał próbę restartu. Pełną regresję uruchomiono osobno w tym samym czystym klonie. 5031 zaliczonych, 0 błędów, 1 pominięty, 836,20 s. Po zmianie portu w teście zadziałały dwa uruchomienia. Dwa lokalne przebiegi Chrome dla nowego dnia, World 26 m, 10 pkt, odczyty 60 i 46 FPS. Drugi przebieg potwierdził 650 kcal i przejście do wiadomości.

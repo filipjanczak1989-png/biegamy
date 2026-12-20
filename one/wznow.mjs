@@ -37,5 +37,8 @@ http.once('error',blad=>{
   terminal.close()
   process.exitCode=1
 })
-http.listen(8191,'127.0.0.1',()=>console.log('http://127.0.0.1:8191 • lokalny zapis decyzji i postępu serii'))
+// Serwer próby restartu nie współdzieli portu z działającą wersją właściciela.
+http.listen(odbior?0:8191,'127.0.0.1',()=>{
+  console.log('http://127.0.0.1:'+http.address().port+' • lokalny zapis decyzji i postępu serii')
+})
 process.once('SIGINT',()=>http.close())

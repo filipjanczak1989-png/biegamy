@@ -1,10 +1,11 @@
+import {celTygodnia} from '/cele.mjs'
 import {jadlo} from './jadlo.mjs'
 import {odznaki} from '/katalog.js'
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
-  const dalej=()=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj})
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom}){
+  const dalej=()=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
@@ -82,7 +83,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
     }
     if(!cel&&h.wyniki.length)przycisk(root,'Oceń odznaki mobilności',async()=>{
       const r=await api('ocenSerie',{wersja:h.wersja,tydzien:h.tydzien})
-      await widok('Odznaki',null,{root,el,przycisk,lista,api,pokaz,wykonaj})
+      await widok('Odznaki',null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
       return 'Nowe odznaki za mobilność · '+r.nowe.length
     })
     return
@@ -200,11 +201,60 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj}){
   const d=await api('dzien')
   el(root,'small',d.nazwa+' · '+d.data)
   if(typ==='Mój dzień'){
-    el(root,'h2',d.plan)
-    el(root,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
-    el(root,'p',d.lista.length?'Dziennik jedzenia · '+d.kcal+' kcal':'Brak posiłków w dzienniku.')
-    const r=el(root,'div','','wiersz')
-    for(const temat of ['Historia','Jedzenie','Odznaki','Społeczność'])przycisk(r,temat,()=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj}))
+    const {plan,indeks,serie,cel,metry}=d.tydzien
+    const otworz=temat=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
+    const widokDnia=el(root,'section','','przeglad')
+    const lewa=el(widokDnia,'div')
+    const prawa=el(widokDnia,'div')
+    const wolne=d.plan==='Odpoczynek'
+    el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
+    el(lewa,'h2',d.plan||'Dzień bez planu')
+    const akcje=el(lewa,'div','','wiersz akcje-dnia')
+    const tydzien=el(lewa,'ol','','dni-planu')
+    for(const [i,t] of plan.entries()){
+      const li=el(tydzien,'li')
+      if(i===indeks)li.setAttribute('aria-current','date')
+      el(li,'b',dni[i])
+      el(li,'span',t||'Bez planu')
+      if(t==='Mobilność')el(li,'strong',serie[i]+'/16')
+    }
+    if(d.plan==='Mobilność'){
+      const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
+      przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
+    }
+    przycisk(akcje,'Kalendarz',()=>uruchom('Kalendarz',d))
+    przycisk(akcje,'Czesław Next',()=>uruchom('Czesław Next',d))
+    el(lewa,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
+    const wynik=celTygodnia({cel,metry})
+    el(prawa,'h2','Cel tygodnia')
+    if(wynik){
+      const km=m=>(m/1000).toLocaleString('pl-PL')
+      el(prawa,'b',km(wynik.suma)+' z '+km(cel)+' km · '+wynik.procent+'%')
+      const postep=el(prawa,'progress')
+      postep.setAttribute('aria-label','Realizacja celu tygodniowego')
+      postep.max=cel
+      postep.value=wynik.suma
+    }else el(prawa,'p','Brak pełnych danych o dystansie.')
+    el(prawa,'h2',d.lista.length?'Jedzenie · '+d.kcal+' kcal':'Jedzenie')
+    el(prawa,'p',d.lista.length?'Posiłki w dzienniku · '+d.lista.length:'Brak posiłków w dzienniku.')
+    przycisk(akcje,'Jedzenie',()=>otworz('Jedzenie'))
+    el(prawa,'h2','Wyzwanie dnia')
+    el(prawa,'p',d.wyzwanie.opis+' · Podgląd bez naliczania.')
+    przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
+    const r=el(lewa,'div','','wiersz')
+    for(const temat of ['Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
+    if(d.tydzien.zgoda){
+      let info
+      try{info=await api('powiadomienia')}
+      catch(e){
+        if(['401','403'].includes(e.message))throw e
+        el(lewa,'p','Brak połączenia ze skrzynką. Odśwież widok.')
+      }
+      if(info?.dostepne){
+        przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
+        if(info.nowe)el(lewa,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
+      }
+    }
     return
   }
   if(typ==='Miasto Dobra'){

@@ -46,3 +46,5 @@ Sprawdzić aktualizację 0.1 na 0.2 w tym samym profilu na telefonie, działanie
 Próba odbioru dwóch kopii Windows z osobnymi profilami. Pełny World w Chrome i badanie przestojów. Dzień nadal wymaga danych o starcie i przypomnieniach.
 
 Sprawdzić na telefonie 0.3 według TELEFON.md. Zachować dane. Ponowić serię, zmianę tygodnia i odczyt posiłku po aktualizacji.
+
+Próba mobilności z widoku dnia dla zmiany wersji planu, dodanie kalendarza startów z zatwierdzonego źródła, pomiary stabilności World oraz weryfikacja instalatora Samsung.

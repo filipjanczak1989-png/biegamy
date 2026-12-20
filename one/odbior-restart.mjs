@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {createInterface} from 'node:readline'
-const origin='http://127.0.0.1:8191'
+let origin
 const katalog=mkdtempSync(join(tmpdir(),'one-restart-'))
 const start=fileURLToPath(new URL('./start.mjs',import.meta.url))
 async function testuj(fn){
@@ -28,7 +28,9 @@ async function testuj(fn){
     return s
   }
   try{
-    await szukaj(/127\.0\.0\.1:8191/)
+    const adres=await szukaj(/^http:\/\/127\.0\.0\.1:\d+ /)
+    origin=adres.split(' ')[0]
+    assert.equal(new URL(origin).origin,origin)
     await fn(login)
   }finally{
     p.stdin.end()

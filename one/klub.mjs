@@ -261,7 +261,8 @@ export function klub(plik=':memory:'){
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       const kat=paliwo.kategoria(stan.data,[{date:stan.data,type:a.plan[stan.dzien],status:'planned'}],[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
-      return {wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],posilki,...podsumowanie,
+      return {tydzien:{plan:a.plan,indeks:stan.dzien,serie:stan.serie,cel:a.cel,metry:a.metry,zgoda:a.zgoda,wersja:stan.wersja},
+          wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],posilki,...podsumowanie,
         wskazowka:paliwo.TEKSTY[kat],
         zasady:globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(o=>o.id.startsWith('akcja-')).map(({id,name,desc})=>({id,name,desc})),
         akcja:globalThis.BM_MIASTO.ulicaZLicznika(null).status,

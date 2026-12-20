@@ -1,7 +1,16 @@
 import {celTygodnia} from '/cele.mjs'
 async function sekcja(typ,cel=null){
   const {widok}=await import('/widok.mjs')
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj})
+  async function uruchom(nazwa,d){
+    const a=await api('wlasne')
+    const stan=await api('seria')
+    const i=stan.dzien
+    if(stan.data!==d.data||stan.wersja!==d.tydzien.wersja||
+       a.plan.some((t,j)=>t!==d.tydzien.plan[j])||
+       (nazwa==='Mobilność'&&(a.plan[i]!=='Mobilność'||stan.serie[i]!==d.tydzien.serie[i])))throw Error('409')
+    await pokazModul(nazwa,a,stan,i)
+  }
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
 }
 let otwarty
 function zamknijModul(){
