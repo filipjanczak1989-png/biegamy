@@ -185,7 +185,7 @@ WORLD-014 | P1 | Kolejne mapy po odbiorze pierwszej | Nie rozpoczęto | Nie rozp
 WORLD-015 | P1 | Stroje, progresja i wirtualne nagrody | Nie rozpoczęto | Nie rozpoczęto | brak kompletnej gry
 WORLD-016 | P1 | Grupy, wyścigi i symulator wielu osób | Nie rozpoczęto | Nie rozpoczęto | brak kompletnej gry
 WORLD-017 | P1 | Integracja wyników tylko wirtualnych | Demonstrator | Demonstrator | wybór postaci i trwałość
-WORLD-018 | P1 | Testy opóźnień i profile urządzeń | Wymaga sprzętu | Wymaga sprzętu | brak kompletnej gry
+WORLD-018 | P1 | Testy opóźnień i profile urządzeń | Wymaga sprzętu | Wymaga sprzętu | sprzęt i test długotrwały
 
 ## Dystrybucja, kontrakty i integracje
 

@@ -171,3 +171,5 @@ d1a86da9. 112/112 łącznie, mutacje 32/32 i 10/10. Następna iteracja Coach Pro
 Świeży klon e14b0f48062f761112b4ec9e340426cadae3c402. Instalacja z nowym cache npm, 23/23 składników, próba restartu dwóch procesów. Pełna regresja 5032 zaliczone, 0 błędów, 1 pominięty (migracja poza commitem), 103 zestawy, 460,60 s. Osobno One 103/103, World 8/8, Next 1/1. Wykryte mutacje 32/32 i 10/10. Po testach czyste drzewo Git.
 
 Alpha IX. Testy klubu, mobilne i hosta 19/19. Chrome przeszedł archiwum w widoku dziennika i na rzeczywistych plikach assets APK, zmianę tygodnia, strefy, 650 kcal i 9 g białka z jednej etykiety, wznowienie i ukończenie. Fizyczna instalacja niezweryfikowana. Kompilacja offline 246 s, statyczna weryfikacja czterech wersji, wspólny podpis, 12 DEX, 40 wpisów w ZIP wersji 0.4.
+
+World. Przed poprawką czasu mety 9/10, po poprawce 10/10. Przerwa 501 ms po 1,25 m zatrzymuje grę. Chrome przeszedł pełny scenariusz Medium, 26 m, 10 pkt, chwilowy odczyt 52 FPS, wymuszone opóźnienie 683 ms, widoczny przycisk Low, WEBGL_lose_context i odtworzenie, ręczne wznowienie, jeden wynik. Pierwszej próby po utracie narzędzia nie zaliczono.

@@ -46,6 +46,9 @@ export function gra(tryb='przygoda',bezSkokow=false){
     const i=Math.floor(s.m/25)
     const cel=naTrasie(i)
     const zdarzenie=s.v>0 && s.m+s.v*dt>=cel.m
+    // Wirtualny odcinek kończy się na linii mety także przy nieregularnym odświeżaniu.
+    const meta=zdarzenie&&cel.m===petla
+    if(meta)dt=(petla-s.m)/s.v
     const doCelu=zdarzenie?(cel.m-s.m)/s.v:dt
     const pozycja=t=>s.tor+(s.x-s.tor)*Math.exp(-10*t)
     let wynik
@@ -72,7 +75,7 @@ export function gra(tryb='przygoda',bezSkokow=false){
     s.nisko=Math.max(0,s.nisko-dt)
     s.m+=dt*s.v
     s.ruch+=dt*(tryb==='rower'?s.v/.077/60:Math.min(1.7,s.v/2.5))*Math.PI*2
-    if(s.m>=petla){s.m=petla;akcja('stop')}
+    if(meta||s.m>=petla){s.m=petla;akcja('stop')}
     return wynik
   }
   return {s,krok,akcja,naTrasie}

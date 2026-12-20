@@ -54,3 +54,5 @@ BIZ-002. Próba fizycznego dotyku i zmiany w obu organizacjach. Rozszerzenie kal
 Najpierw odtworzyć wynik instalatora na API 33 bez obniżania ochrony. Sprawdzić E2E przy zmianie daty i planu między odczytem a uruchomieniem ćwiczenia. Zmierzyć rozkład czasu klatki World i zapisać powód zatrzymania. Zweryfikować pełny obieg rezerwacji i cofnięcia uprawnień w wielu lokalizacjach. Pozostałe obszary pozostają w BIEGAMY_MASTER_REQUIREMENTS.md.
 
 Zbadać pauzę gry po opóźnieniu klatki i odzyskanie renderera. Rozszerzyć kontrolę aktualizacji na telefonie po otrzymaniu wyniku instalatora.
+
+World. Pomiar na fizycznym Chromebooku oraz test długiego oczekiwania przy utraconym kontekście. Pierwotnego zatrzymania przy 1 m nie przypisano żadnej przyczynie bez śladu z konkretnej sesji.

@@ -319,6 +319,7 @@ try{
   assert.equal(await ramka("document.visibilityState"),'visible')
   assert.equal(await ramka("document.querySelector('#start').disabled"),false)
   diagnostyka('gotowy renderer')
+  await ramka("(()=>{const e=document.querySelector('#grafika');e.value='Medium';e.dispatchEvent(new Event('change'))})()")
   await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
   const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
   for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
@@ -339,10 +340,50 @@ try{
   await pauza()
   await czekaj(1500)
   assert.ok(await odczyt()>przed)
+  for(let i=0;i<20&&!await ramka("document.querySelector('#fps').textContent");i++)await czekaj(100)
   const obraz=await ramka("({fps:document.querySelector('#fps').textContent,utrata:window.utrataGPU,widoczna:!document.hidden})")
+  assert.match(obraz.fps,/^[1-9]\d* FPS$/)
   assert.equal(obraz.utrata,false)
   assert.equal(obraz.widoczna,true)
   console.log(obraz)
+  // Jednorazowe opóźnienie następnego żądania, bez blokowania głównego wątku.
+  const oczekuj=async warunek=>{
+    for(let i=0;i<80;i++){
+      if(await ramka(warunek))return
+      await czekaj(100)
+    }
+    throw Error('World nie osiągnął stanu: '+warunek)
+  }
+  await ramka("(()=>{const raf=window.requestAnimationFrame;window.requestAnimationFrame=fn=>{window.requestAnimationFrame=raf;return setTimeout(()=>raf(fn),650)}})()")
+  const powod="document.querySelector('canvas').dataset.pauza"
+  await oczekuj(powod+"==='klatka'")
+  const przedAwaria=await odczyt()
+  const opoznienie=await ramka("Number(document.querySelector('canvas').dataset.opoznienie)")
+  assert.ok(opoznienie>500)
+  sessionId=rodzic
+  await foto('ix-pauza','Wróć do tygodnia')
+  sessionId=graId
+  assert.equal(await ramka("document.querySelector('#grafika').value"),'Medium')
+  assert.equal(await ramka("document.querySelector('#oszczedny').getClientRects().length"),1)
+  await ramka("document.querySelector('#oszczedny').click()")
+  assert.equal(await ramka("document.querySelector('#grafika').value"),'Low')
+  assert.equal(await odczyt(),przedAwaria)
+  await pauza()
+  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria)
+  const rozszerzenie=await ramka("!!(window.symulacjaUtraty=document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'))")
+  if(rozszerzenie){
+    await ramka("window.symulacjaUtraty.loseContext()")
+    await oczekuj(powod+"==='webgl'")
+    const zapamietane=await odczyt()
+    assert.equal(await ramka("document.querySelector('#pauza').disabled"),true)
+    await czekaj(400)
+    await ramka("window.symulacjaUtraty.restoreContext()")
+    await oczekuj(powod+"==='odzyskano'")
+    assert.equal(await odczyt(),zapamietane)
+    await pauza()
+    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane)
+  }
+  console.log({opoznienie,rozszerzenie})
   await ramka("document.querySelector('#stop').click()")
   sessionId=rodzic
   await ekran('Wynik wirtualny zapisany')

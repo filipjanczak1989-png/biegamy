@@ -79,3 +79,5 @@ footer{bottom:0;padding:5px 3vw;background:#09121ed9;width:100%;color:#e0e8ee;fo
  #przyciski{bottom:30px;padding:4px;gap:4px}
  #przyciski button{padding:4px}
 }
+
+#oszczedny{pointer-events:auto;position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:#121c29;color:#fff;border:2px solid #ff915a;max-width:90%;min-height:48px}

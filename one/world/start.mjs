@@ -3,7 +3,13 @@ const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
+let brakObrazu=false
 const adapter=ruch()
+function opisPauzy(typ,ms=0){
+  canvas.dataset.pauza=typ
+  canvas.dataset.opoznienie=String(Math.round(ms))
+  $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||$('grafika').value==='Low'
+}
 const przycisk=a=>document.querySelector('[data-akcja="'+a+'"]')
 function mow(t,stan='skupienie'){
   $('tekst').textContent=t
@@ -26,7 +32,7 @@ function ustaw(){
   wyswietl()
   rysuj(0)
 }
-function rysuj(dt){swiat.rysuj(g,dt)}
+function rysuj(dt){if(!brakObrazu)swiat.rysuj(g,dt)}
 function wyswietl(){
   const s=g.s
   $('metry').textContent=Math.floor(s.m)+' m'
@@ -37,6 +43,7 @@ function wyswietl(){
 function start(){
   g=gra($('tryb').value,$('bez').checked)
   g.akcja('start')
+  opisPauzy('')
   klatki=od=0
   $('fps').textContent=''
   adapter.reset()
@@ -62,6 +69,7 @@ function start(){
 function koniec(){
   if(!document.body.classList.contains('gra'))return
   g.akcja('stop')
+  $('oszczedny').hidden=true
   biegnie=false
   adapter.reset()
   document.body.classList.remove('gra')
@@ -73,11 +81,15 @@ function koniec(){
   mow(g.s.m>=800?'Cała pętla za nami. Brawo!':'Kończymy tutaj. Dzięki za wspólną trasę!','brawo')
   rysuj(0)
 }
-function pauza(powod){
+function pauza(powod,typ='reczna',ms=0){
+  if(brakObrazu&&!powod)return
   if(g.s.stan!=='gra'&&g.s.stan!=='pauza')return
   klatki=od=0
   const stop=g.s.stan==='gra'||powod
   g.akcja(stop?'pauza':'start')
+  opisPauzy(stop?typ:'',ms)
+  $('fps').textContent=''
+  if(stop)$('liczby').textContent=ms?'Opóźnienie · '+Math.round(ms)+' ms':'Pauza'
   $('pauza').textContent=stop?'Wznów':'Pauza'
   $('dalej').textContent=stop?'Przerwa':'Wracamy'
   mow(powod||(stop?'Chwila przerwy. Trasa poczeka.':'Wracamy do gry.'),stop?'zegarek':'skupienie')
@@ -120,7 +132,12 @@ function klatka(t){
     const dane=naped(jazda?'rower':'bieg',k)
     const v=nap==='ruch'?sygnal(t):dane.ms
     const e=g.krok(dt,v)
-    if(e==='przerwa')pauza('Za długa przerwa między klatkami. Wybierz niższą jakość.')
+    if(e==='przerwa'){
+      const przyczyna=dt>.5?'klatka':'sygnal'
+      pauza(dt>.5?'Obraz zwolnił. Wznów, gdy będziesz gotowy.':'Sprawdź sygnał i wznów grę.',przyczyna,dt>.5?dt*1000:0)
+      requestAnimationFrame(klatka)
+      return
+    }
     else{
       if(e==='moneta')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','brawo')
@@ -165,7 +182,39 @@ async function uruchom(){
   $('stop').onclick=koniec
   $('pauza').onclick=()=>{pauza();$('pauza').blur()}
   window.addEventListener('resize',()=>{swiat.rozmiar();rysuj(0)})
-  canvas.addEventListener('webglcontextlost',()=>{koniec();$('start').disabled=true;$('info').textContent='Utracono obraz. Odśwież stronę.'})
+  $('oszczedny').onclick=()=>{
+    if(brakObrazu||g.s.stan!=='pauza')return
+    $('grafika').value='Low'
+    swiat.jakosc('Low')
+    rysuj(0)
+    $('oszczedny').hidden=true
+    $('pauza').focus()
+    mow('Lżejsza grafika gotowa. Wznów, kiedy chcesz.')
+  }
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault()
+    brakObrazu=true
+    pauza('Utracono obraz. Możesz poczekać albo zakończyć grę.','webgl')
+    $('pauza').disabled=$('start').disabled=true
+    $('info').textContent='Czekam na przywrócenie obrazu.'
+  })
+  canvas.addEventListener('webglcontextrestored',()=>{
+    try{
+      brakObrazu=false
+      swiat.jakosc($('grafika').value)
+      swiat.rozmiar()
+      rysuj(0)
+      $('pauza').disabled=$('start').disabled=false
+      if(g.s.stan==='pauza'){
+        opisPauzy('odzyskano')
+        mow('Obraz wrócił. Wybierz Wznów albo Stop.')
+      }else if(g.s.stan==='gotowy')ustaw()
+    }catch{
+      brakObrazu=true
+      $('info').textContent='Nie można odzyskać obrazu. Otwórz trasę ponownie.'
+      mow('Nie udało się odzyskać obrazu. Zakończ grę.')
+    }
+  })
   const klawisze={ArrowLeft:'lewo',ArrowRight:'prawo',ArrowDown:'przysiad',Space:'skok',ArrowUp:'bieg',KeyW:'bieg'}
   addEventListener('keydown',e=>{
     if(e.code==='Escape')koniec()
@@ -180,7 +229,7 @@ async function uruchom(){
     b.onlostpointercapture=()=>{if(b.dataset.akcja==='bieg')biegnie=false}
     b.onclick=e=>{if(e.detail===0&&b.dataset.akcja!=='bieg')steruj(b.dataset.akcja)}
   }
-  function ukryj(){if(g.s.stan==='gra')pauza('Pauza po opuszczeniu gry.')}
+  function ukryj(){if(g.s.stan==='gra')pauza('Pauza po opuszczeniu gry.','widok')}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ukryj()})
   addEventListener('blur',ukryj)
   requestAnimationFrame(klatka)

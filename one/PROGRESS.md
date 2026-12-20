@@ -101,3 +101,5 @@ Coach Pro. Zamiana przez wskazanie dwóch dni lub przeciągnięcie, odrzucenie i
 Kandydat do odbioru Alpha e14b0f48062f761112b4ec9e340426cadae3c402. Instrukcja i procedury w FABLE_HANDOFF.md. Kopie 0.3 i wcześniejsze są lokalne. Nie zatwierdzono publikacji.
 
 Alpha IX. Archiwum posiłków, wspólny widok tygodnia, pakiet 0.4 i diagnostyka ADB. Osobny rejestr INNOWACJE.md i porównanie 179 pozycji POROWNANIE_IX.md bez awansu statusów.
+
+World w One. Zamrożenie czasu i wyniku przy utracie kontekstu. Powrót po ręcznej decyzji. Obniżanie jakości w pauzie. Ostatnia klatka kończy się na mecie.
