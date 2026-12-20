@@ -70,3 +70,5 @@ Samoobsługa studia • kolejne kroki to powtarzalne terminy z datą i strefą o
 Po odbiorze historii mobilności • powiązać rzeczywisty kontrakt importu z pozycjami planu w izolacji. Najpierw porównać istniejące zasady dopasowania, duplikaty oraz korekty. Nie zaliczać gry ani symulacji jako treningu.
 
 Podgląd reguł importu gotowy do dalszych prób kontraktowych. Następny krok to trwały kalendarz z datami i wersją w lokalnym profilu trenera. Nie łączyć automatycznie próbki z 1 stycznia z ruchomym tygodniem. Testy startowe przez node --test one/plan-importu.test.mjs one/korekta-importu.test.mjs.
+
+Wznowienie • sprawdź git status -sb i git log -3 --oneline, następnie node one/przygotuj.mjs i node --test one/plan-importu.test.mjs. Kontynuuj od wersjonowanego kalendarza trenera. Zachowaj wcześniejsze wpisy przy zmianie daty i wznowieniu współpracy. Nie nadpisuj kopii odbiorowej f550a5dd.

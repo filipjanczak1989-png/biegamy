@@ -219,3 +219,7 @@ Po dodaniu stron historii i bilansu wykonania. One 120/120, World 10/10, Next 1/
 Import • 4/4 testy reguły i HTTP, w tym odwołanie zgody, limit czasu, korekta i odmowa odczytu. Pierwszy test Chrome nie rozpoznał komunikatu wskutek text-transform: uppercase. Zrzut potwierdził wersaliki, zmieniono asercję na dokładny tekst wyświetlany użytkownikowi. Ponowienie przeszło etap braku kalendarza oraz odczytu testowego planu. Kontrola przygotowania 24/24.
 
 Po integracji podglądu importu • One 124/124, World 10/10, Next 1/1. Wykryte mutacje 31/31, 32/32 i 10/10. Odbiór po restarcie i ponowiona pełna ścieżka Chrome zakończone kodem 0. W World odczyt 42 FPS, 26 m, 10 punktów, bez utraty WebGL w tej próbie. Pełna regresja repozytorium pozostaje przypisana do e8e65f2a.
+
+## Alpha X • pełna regresja f550a5dd6077fa7701c3e4a0996a4a996851d1a8
+
+Świeży klon gałęzi integracyjnej z osobnym cache npm, instalacja 24/24. Próba dwóch procesów z kodami jednorazowymi i odrzuceniem starej sesji przeszła. Pełny przebieg z FABLE_HANDOFF.md obejmował 103 zestawy, 5056 testów, 5055 zaliczonych, 0 błędów, 0 anulowanych i 1 pominięcie (migracja poza commitem, bonus z zegarka). 378057,566 ms. Kod wyjścia 0, końcowy SHA zgodny i czysty katalog. Odrębne próby grup i Chrome powyżej wykonano lokalnie. Brak odbioru fizycznego.

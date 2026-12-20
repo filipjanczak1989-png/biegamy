@@ -70,3 +70,7 @@ Pełny odbiór automatyczny na e8e65f2a • 5049 zaliczonych, 0 błędów, jedna
 Porównanie z Alpha IX • APP-002 oraz APP-005 przeszły z nierozpoczętych do pracy w toku. Pozostaje 179 identyfikatorów, w tym 15 częściowo przetestowanych integracyjnie, 43 w toku, 79 demonstratorów, 28 nierozpoczętych, 9 sprzętowych i 5 wymagających decyzji. Żadna z 15 osobnych innowacji nie została uznana za gotową.
 
 Dalsze prace po 46441610 • wspólny podgląd rozstrzygniętego importu dla trenera i zawodnika, bez modyfikacji planu. Oryginalny moduł reguł został dodany do kontroli integralności. [Próba z datowanym planem](widoki/x-import.jpg) używa kalendarza wstrzykniętego w teście. Bez zmiany klasyfikacji wymagań.
+
+## Alpha X • odbiór f550a5dd
+
+Od f357aeca przez 28fc2249, e8e65f2a i 46441610 do f550a5dd. Pełna regresja na świeżym klonie 5055 zaliczonych, 0 błędów, 1 pominięcie. Osobno 124 One, 10 World, 1 Next i 73 wykryte mutacje. APK 0.5-local zachowany obok 0.1 do 0.4. Zobacz [przekazanie](FABLE_HANDOFF.md), [instrukcję dla telefonu](TELEFON.md) i [wyniki](TEST_RESULTS.md). Nie potwierdzono aktualizacji systemowej na telefonie. Zakres odbioru lokalnego, bez publikacji.
