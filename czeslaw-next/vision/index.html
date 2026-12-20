@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; worker-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://tfhub.dev https://storage.googleapis.com https://www.kaggle.com; style-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:"
+    />
+    <title>Czesław Vision</title>
+    <link rel="stylesheet" href="../../css/styl-biegamy.css" />
+    <link rel="stylesheet" href="css/czeslaw-kamera.css" />
+    <script src="js/czeslaw-kamera.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Czesław Vision</h1>
+      <label>Ćwiczenie
+        <select id="cwiczenie" class="st-pole"></select>
+      </label>
+      <label>Kamera
+        <select id="kamera" class="st-pole"><option value="">Domyślna</option></select>
+      </label>
+      <button id="kalibruj" disabled class="st-przycisk">Kalibruj od zera</button>
+      <button id="stop" class="st-przycisk st-przycisk--drugi">Stop</button>
+      <button id="bol" class="st-przycisk st-przycisk--drugi">Coś boli</button>
+    </header>
+    <p id="widok"></p>
+    <p id="jakosc"></p>
+    <section id="zgoda" class="st-karta">
+      <p>
+        Czesław patrzy przez kamerę, żeby liczyć powtórzenia i poprawiać
+        technikę. Obraz zostaje na tym komputerze. Nigdzie go nie wysyłamy i nie
+        zapisujemy.
+      </p>
+      <button id="start" class="st-przycisk">Włącz kamerę</button>
+      <button id="odmowa" class="st-przycisk st-przycisk--drugi">
+        Nie teraz
+      </button>
+    </section>
+    <main id="stanowisko" hidden>
+      <div>
+        <div class="podglad" id="podglad">
+          <video id="obraz" autoplay muted playsinline></video>
+          <canvas id="szkielet" width="640" height="480"></canvas>
+        </div>
+        <div class="opcje">
+          <label><input id="lustro" type="checkbox"> Odbicie lustrzane</label>
+          <label><input id="nakladka" type="checkbox" checked> Szkielet</label>
+        </div>
+      </div>
+      <section class="st-karta">
+        <div id="licznik">0</div>
+        <div id="jednostka">Powtórzenia</div>
+        <p id="faza"></p>
+        <p id="wskazowka" aria-live="polite"></p>
+      </section>
+    </main>
+    <p id="status" role="status"></p>
+    <output id="diag" hidden></output>
+    <script src="poza.js"></script>
+    <script src="kamera.js"></script>
+  </body>
+</html>

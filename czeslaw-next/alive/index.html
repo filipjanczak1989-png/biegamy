@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'">
+  <title>Czesław Alive | Galeria gestów</title>
+  <link rel="stylesheet" href="../../css/czeslaw-demo.css">
+  <link rel="stylesheet" href="alive.css">
+  <script defer src="alive.js"></script>
+</head>
+<body>
+<main>
+  <section id="scena" data-stan="gotowy" aria-label="Podgląd postaci">
+    <svg class="cz-postac" id="cz-postac" viewBox="0 0 760 960" data-usta="0" data-stan="gotowy" role="img" aria-label="Czesław, rysunkowy trener w czapce z daszkiem i dresie, z gwizdkiem na szyi">
+      <g class="cz-tulow">
+        <path class="cz-dres" d="M120 960 C120 760 200 660 300 640 L460 640 C560 660 640 760 640 960 Z"/>
+        <path class="cz-dres-cien" d="M120 960 C120 800 170 710 240 670 L250 960 Z"/>
+        <path class="cz-dres-cien" d="M640 960 C640 800 590 710 520 670 L510 960 Z"/>
+        <path class="cz-pasek" d="M176 760 L196 750 L214 960 L190 960 Z"/>
+        <path class="cz-pasek" d="M584 760 L564 750 L546 960 L570 960 Z"/>
+        <path class="cz-dres-cien" d="M300 640 L380 720 L460 640 L440 620 L380 676 L320 620 Z"/>
+        <path class="cz-zamek" d="M380 722 L380 960"/>
+      </g>
+      <path class="cz-skora-cien" d="M326 560 L434 560 L440 650 L380 700 L320 650 Z"/>
+      <path class="cz-sznurek" d="M318 640 C330 740 360 790 392 806"/>
+      <path class="cz-sznurek" d="M442 640 C436 730 420 780 398 806"/>
+      <g class="cz-gwizdek-g">
+        <rect class="cz-gwizdek" x="362" y="800" width="72" height="34" rx="10"/>
+        <circle class="cz-gwizdek" cx="372" cy="826" r="24"/>
+        <circle class="cz-oko" cx="372" cy="826" r="8"/>
+      </g>
+      <g class="cz-glowa">
+        <ellipse class="cz-skora-cien" cx="222" cy="400" rx="26" ry="42"/>
+        <ellipse class="cz-skora-cien" cx="538" cy="400" rx="26" ry="42"/>
+        <path class="cz-wlosy" d="M228 330 C214 360 216 410 232 440 L250 420 L250 320 Z"/>
+        <path class="cz-wlosy" d="M532 330 C546 360 544 410 528 440 L510 420 L510 320 Z"/>
+        <ellipse class="cz-skora" cx="380" cy="400" rx="150" ry="176"/>
+        <path class="cz-czapka" d="M226 330 C220 210 300 160 380 160 C460 160 540 210 534 330 C480 306 280 306 226 330 Z"/>
+        <path class="cz-daszek" d="M214 326 C280 290 480 290 546 326 C580 340 590 366 560 366 C470 340 290 340 200 366 C170 366 180 340 214 326 Z"/>
+        <circle class="cz-pasek" cx="380" cy="168" r="14"/>
+        <path class="cz-brew" d="M286 388 C304 376 326 376 342 386"/>
+        <path class="cz-brew" d="M418 386 C434 376 456 376 474 388"/>
+        <ellipse class="cz-oko" cx="316" cy="420" rx="14" ry="17"/>
+        <ellipse class="cz-oko" cx="444" cy="420" rx="14" ry="17"/>
+        <rect class="cz-powieka" x="296" y="400" width="40" height="40" rx="14"/>
+        <rect class="cz-powieka" x="424" y="400" width="40" height="40" rx="14"/>
+        <path class="cz-kreska" d="M380 430 C372 460 366 474 378 480 L392 480"/>
+        <path class="cz-kreska" d="M282 446 C276 452 272 458 270 466"/>
+        <path class="cz-kreska" d="M478 446 C484 452 488 458 490 466"/>
+        <g class="cz-usta">
+          <path class="u u0 cz-kreska" d="M330 520 C354 538 406 538 430 520"/>
+          <g class="u u1"><ellipse class="cz-usta-tlo" cx="380" cy="524" rx="44" ry="14"/></g>
+          <g class="u u2"><ellipse class="cz-usta-tlo" cx="380" cy="528" rx="48" ry="26"/><rect class="cz-zeby" x="346" y="506" width="68" height="12" rx="5"/></g>
+          <g class="u u3"><ellipse class="cz-usta-tlo" cx="380" cy="530" rx="30" ry="32"/></g>
+          <g class="u u4"><ellipse class="cz-usta-tlo" cx="380" cy="532" rx="54" ry="38"/><rect class="cz-zeby" x="342" y="500" width="76" height="14" rx="6"/></g>
+        </g>
+      </g>
+    </svg>
+    <svg class="gesty" viewBox="0 0 760 960" aria-hidden="true">
+      <defs>
+        <g id="reka">
+          <path d="M0 245 L0 22" fill="none" stroke="var(--cz-dres-cien)" stroke-width="92" stroke-linecap="round"/>
+          <path d="M-21 227 L-21 48" stroke="var(--cz-pasek)" stroke-width="10"/>
+          <path class="dlon" d="M-34 13 Q-48 -17 -42 -67 Q-40 -84 -28 -75 L-22 -43 L-26 -97 Q-23 -113 -10 -99 L-6 -54 L-4 -113 Q4 -127 12 -111 L14 -53 L21 -100 Q34 -112 36 -92 L31 -35 Q57 -62 62 -45 Q66 -33 36 -2 L28 13 Z"/>
+          <rect x="-45" y="9" width="90" height="32" rx="14" fill="var(--cz-dres)"/>
+        </g>
+      </defs>
+      <path class="ramie lewe" d="M197 800 L115 1375"/>
+      <path class="ramie prawe" d="M563 800 L645 1375"/>
+      <g class="lewa"><use href="#reka"/>
+        <g class="zegarek"><rect x="-48" y="22" width="96" height="30" rx="8" fill="#222531"/>
+          <circle cy="37" r="30" fill="#fff" stroke="#181820" stroke-width="8"/>
+          <path d="M0 17 V37 L13 48" stroke="#181820" stroke-width="5" fill="none"/>
+        </g>
+      </g>
+      <g class="prawa"><use href="#reka" transform="scale(-1 1)"/></g>
+      <g class="gazeta">
+        <path d="M90 627 L380 673 L670 627 V933 L380 955 L90 933 Z" fill="#ece6d8" stroke="#aba18e" stroke-width="5"/>
+        <path d="M380 673 V950" stroke="#aba18e" stroke-width="4"/>
+        <text x="125" y="716" font-size="46" font-weight="800" fill="#25252b">BiegaMy</text>
+        <path d="M126 757 H335 M126 791 H335 M126 825 H335 M423 706 H634 M423 740 H634 M423 774 H634 M423 808 H634" stroke="#898480" stroke-width="12"/>
+      </g>
+      <g class="wynik">
+        <rect x="510" y="570" width="170" height="150" rx="26" fill="#121828" stroke="white" stroke-width="6"/>
+        <text x="595" y="681" text-anchor="middle" fill="#fff" font-weight="800" font-size="106">1</text>
+      </g>
+    </svg>
+    <p id="podpis" aria-live="polite">Gotowość</p>
+  </section>
+  <section class="panel">
+    <small>BiegaMy / Studio</small>
+    <h1>Czesław Alive</h1>
+    <div id="wybor" role="group" aria-label="Stan postaci"></div>
+    <label><input id="oszczedny" type="checkbox"> Tryb oszczędny</label>
+    <label>Powtórzenia <input id="liczba" type="number" min="1" max="99" value="1"></label>
+    <p>Podgląd bez dźwięku. W trybie ograniczonego ruchu każda poza jest statyczna.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const czytaj=f=>fs.readFileSync(path.resolve(__dirname,'../czeslaw-next/produkt',f),'utf8');
+let api;
+test.before(async()=>{api=await import('../czeslaw-next/produkt/prezentacja.mjs');});
+test('Stop unieważnia nawet wywołanie, które już czekało',()=>{
+  let funkcja;
+  const lista=[];
+  const zegar={setTimeout:f=>{funkcja=f;return 1;},clearTimeout:()=>{}};
+  const p=api.prezentacja(x=>lista.push(x),()=>lista.push('koniec'),zegar);
+  p.dalej();
+  p.stop();
+  funkcja();
+  p.dalej();
+  assert.deepEqual(lista,['Poranek']);
+});
+test('wszystkie rozdziały i dokładnie jeden powrót',()=>{
+  const lista=[];
+  const zegar={setTimeout:f=>{zegar.f=f;},clearTimeout:()=>{}};
+  const p=api.prezentacja(x=>lista.push(x),()=>lista.push('koniec'),zegar);
+  p.dalej();
+  for(let i=0;i<19;i++) zegar.f();
+  assert.equal(new Set(api.rozdzialy).size,17);
+  assert.deepEqual(lista,[...api.rozdzialy,'koniec']);
+});
+test('nakładka usuwa nieaktualne punkty i ignoruje niepewny obraz',()=>{
+  let linii=0,czyszczen=0;
+  const r={clearRect(){czyszczen++;},beginPath(){},arc(){},fill(){},stroke(){linii++;},lineTo(){},moveTo(){}};
+  const c={getContext:()=>r};
+  const v={videoWidth:640,videoHeight:480};
+  const a={score:.9,keypoints:Array.from({length:17},()=>({x:10,y:15,score:.8}))};
+  const pokaz=(osoby,wiek=250)=>api.szkielet(c,v,osoby,wiek);
+  assert.ok(pokaz([a]));
+  assert.equal(linii,12);
+  for(const ms of [251,NaN,-1]) assert.equal(pokaz([a],ms),false);
+  assert.equal(pokaz([a,a]),false);
+  assert.equal(pokaz([]),false);
+  c.hidden=true;
+  assert.equal(pokaz([a]),true);
+  assert.equal(pokaz([{...a,score:.2}]),false);
+  assert.equal(linii,12);
+  c.hidden=false;
+  a.keypoints[15].score=.1;
+  assert.equal(pokaz([a]),false);
+  assert.equal(linii,12);
+  assert.equal(czyszczen,9);
+});
+test('tor podglądu nie ma dostępu do licznika',()=>{
+  assert.match(czytaj('start.mjs'),/sesja\(\{\.\.\.o,kamera:false\},teraz\)/);
+  assert.doesNotMatch(czytaj('system.mjs'),/\.krok\(|localStorage|fetch\(|WebSocket|MediaRecorder/);
+  assert.doesNotMatch(czytaj('prezentacja.mjs'),/getUserMedia|fetch\(|MediaRecorder|localStorage|\.krok\(/);
+});
+test('makieta odrzuca napędy, obce obiekty i gniazda',()=>{
+  const fn=api.makieta(k=>k);
+  assert.equal(fn('stop',0),'stop');
+  assert.equal(fn(5,1),5);
+  for(const k of [-1,6,'serwo',{},'5',NaN]) assert.throws(()=>fn(k,0));
+  assert.throws(()=>fn('tik',Infinity));
+});
