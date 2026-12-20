@@ -165,7 +165,140 @@ try{
   assert.equal(await js("document.body.innerText.includes('Zmień bieg')"),false)
   await rozmiar(1366,940)
   }
-  if(process.argv.includes('--biegi')){
+  async function probaWorld(){
+  etap='World'
+  diagnostyka('otwarcie')
+  await klik('World')
+  await czekaj(3000)
+  await foto('world','Wróć do tygodnia')
+  assert.ok(zasoby.some(x=>x.includes('/world/three.module.js')))
+  const rodzic=sessionId
+  sessionId=undefined
+  const cele=await polecenie('Target.getTargets')
+  const cel=cele.targetInfos.find(t=>t.url===adres+'/world/index.html')
+  sessionId=cel?(await polecenie('Target.attachToTarget',{targetId:cel.targetId,flatten:true})).sessionId:rodzic
+  const ramka=async expression=>{
+    const wynik=await polecenie('Runtime.evaluate',{contextId:cel?undefined:ramkaId,expression,returnByValue:true})
+    if(wynik.exceptionDetails)throw Error(wynik.exceptionDetails.exception?.description??'Błąd ramki')
+    return wynik.result.value
+  }
+  await polecenie('Inspector.enable')
+  await ramka("window.utrataGPU=false;document.querySelector('canvas').addEventListener('webglcontextlost',()=>window.utrataGPU=true);true")
+  assert.equal(await ramka("document.visibilityState"),'visible')
+  assert.equal(await ramka("document.querySelector('#start').disabled"),false)
+  diagnostyka('gotowy renderer')
+  await ramka(`(()=>{
+    const pomiar=window.pomiarGry={start:performance.now(),klatki:0,max:0,ponad150:0,przerwy:[],pamiec:performance.memory?.usedJSHeapSize}
+    let poprzednia
+    function mierz(t){
+      if(pomiar.koniec)return
+      if(poprzednia!==undefined){
+        const dt=t-poprzednia
+        pomiar.klatki++
+        pomiar.max=Math.max(pomiar.max,dt)
+        if(dt>150)pomiar.ponad150++
+        if(dt>500&&pomiar.przerwy.length<10)pomiar.przerwy.push([Math.round(t-pomiar.start),Math.round(dt)])
+      }
+      poprzednia=t
+      requestAnimationFrame(mierz)
+    }
+    requestAnimationFrame(mierz)
+  })()`)
+  await ramka("(()=>{const e=document.querySelector('#grafika');e.value='Medium';e.dispatchEvent(new Event('change'))})()")
+  await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
+  await ramka("window.zmianyPunktow=0;window.licznikZmian=new MutationObserver(lista=>window.zmianyPunktow+=lista.length);window.licznikZmian.observe(document.querySelector('#punkty'),{childList:true});true")
+  const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
+  for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
+  const dystans=await odczyt()
+  const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
+  console.log({dystans,punkty})
+  if(dystans<26)console.log(await ramka("JSON.stringify({widok:document.visibilityState,komunikat:document.querySelector('#tekst')?.textContent,utrata:window.utrataGPU,...document.querySelector('canvas').dataset})"))
+  console.log(await ramka("JSON.stringify(Object.assign(window.pomiarGry,{koniec:performance.now(),pamiecPo:performance.memory?.usedJSHeapSize,utrata:window.utrataGPU}))"))
+  assert.ok(dystans>=26&&punkty>=10)
+  const zmiany=await ramka("window.licznikZmian.disconnect();window.zmianyPunktow")
+  console.log({zmiany})
+  assert.equal(zmiany,1)
+  const graId=sessionId
+  sessionId=rodzic
+  await foto('world-bieg','Wróć do tygodnia')
+  sessionId=graId
+  const pauza=()=>ramka("document.querySelector('#pauza').click()")
+  await pauza()
+  const przed=await odczyt()
+  await czekaj(550)
+  assert.equal(await odczyt(),przed)
+  await pauza()
+  await czekaj(1500)
+  assert.ok(await odczyt()>przed)
+  for(let i=0;i<20&&!await ramka("document.querySelector('#fps').textContent");i++)await czekaj(100)
+  const obraz=await ramka("({fps:document.querySelector('#fps').textContent,utrata:window.utrataGPU,widoczna:!document.hidden})")
+  assert.match(obraz.fps,/^[1-9]\d* FPS$/)
+  assert.equal(obraz.utrata,false)
+  assert.equal(obraz.widoczna,true)
+  console.log(obraz)
+  // Jednorazowe opóźnienie następnego żądania, bez blokowania głównego wątku.
+  const oczekuj=async warunek=>{
+    for(let i=0;i<80;i++){
+      if(await ramka(warunek))return
+      await czekaj(100)
+    }
+    throw Error('World nie osiągnął stanu: '+warunek)
+  }
+  await ramka("(()=>{const raf=window.requestAnimationFrame;window.requestAnimationFrame=fn=>{window.requestAnimationFrame=raf;return setTimeout(()=>raf(fn),650)}})()")
+  const powod="document.querySelector('canvas').dataset.pauza"
+  await oczekuj(powod+"==='klatka'")
+  const przedAwaria=await odczyt()
+  const opoznienie=await ramka("Number(document.querySelector('canvas').dataset.opoznienie)")
+  assert.ok(opoznienie>500)
+  const czasy=await ramka("['logikaMs','renderMs'].map(k=>Number(document.querySelector('canvas').dataset[k]))")
+  console.log({czasy})
+  assert.ok(czasy.every(x=>Number.isFinite(x)&&x>=0))
+  sessionId=rodzic
+  await foto('ix-pauza','Wróć do tygodnia')
+  sessionId=graId
+  assert.equal(await ramka("document.querySelector('#grafika').value"),'Medium')
+  assert.equal(await ramka("document.querySelector('#oszczedny').getClientRects().length"),1)
+  await ramka("document.querySelector('#oszczedny').click()")
+  assert.equal(await ramka("document.querySelector('#grafika').value"),'Low')
+  assert.equal(await odczyt(),przedAwaria)
+  await pauza()
+  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria)
+  const rozszerzenie=await ramka("!!(window.symulacjaUtraty=document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'))")
+  if(rozszerzenie){
+    await ramka("window.symulacjaUtraty.loseContext()")
+    await oczekuj(powod+"==='webgl'")
+    const zapamietane=await odczyt()
+    assert.equal(await ramka("document.querySelector('#pauza').disabled"),true)
+    await czekaj(400)
+    await ramka("window.symulacjaUtraty.restoreContext()")
+    await oczekuj(powod+"==='odzyskano'")
+    assert.equal(await odczyt(),zapamietane)
+    await pauza()
+    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane)
+  }
+  console.log({opoznienie,rozszerzenie})
+  await ramka("document.querySelector('#stop').click()")
+  sessionId=rodzic
+  await ekran('Wynik wirtualny zapisany')
+  diagnostyka('zapis')
+  etap='po grze'
+  await klik('Wróć do tygodnia')
+  await ekran('World · symulator')
+  await js("[...document.querySelectorAll('summary')].find(x=>x.textContent.startsWith('World ·')).click()")
+  await ekran('Ostatnie rozgrywki')
+  assert.equal(await js("document.querySelectorAll('details[open] ol li').length"),1)
+  }
+  if(process.argv.includes('--world')){
+    await rozmiar(1366,940)
+    await polecenie('Page.navigate',{url:adres})
+    await klik('Studio • trzy role')
+    await ekran('Plan tygodnia')
+    await rola(1)
+    await ekran('Mój tydzień')
+    await probaWorld()
+    assert.equal(blad,false)
+    console.log('Tylko World i zapis rozgrywki')
+  }else if(process.argv.includes('--biegi')){
     await rozmiar(1366,940)
     await polecenie('Page.navigate',{url:adres})
     await klik('Studio • trzy role')
@@ -196,6 +329,13 @@ try{
     await rozmiar(390,844)
     await foto('xi-dzien','Spokojny bieg · 7,125\u00a0km')
     assert.match(await js("document.querySelector('.dni-planu [aria-current=date]').textContent"),/Spokojny bieg · 7,125\u00a0km/)
+    await klik('Zmiany w planie · 4')
+    await klik('Oznacz zmiany jako przeczytane')
+    await ekran('Przeczytano zmiany do wersji 4.')
+    await klik('Wróć do tygodnia')
+    await klik('Mój dzień')
+    await ekran('Wiadomości')
+    assert.equal(await js("document.body.innerText.includes('Zmiany w planie')"),false)
     assert.equal(blad,false)
     console.log('Tylko kalendarz biegów i import')
   }else{
@@ -403,127 +543,7 @@ try{
   await czekaj(1500)
   await foto('next','Wróć do tygodnia')
   await klik('Wróć do tygodnia')
-  etap='World'
-  diagnostyka('otwarcie')
-  await klik('World')
-  await czekaj(3000)
-  await foto('world','Wróć do tygodnia')
-  assert.ok(zasoby.some(x=>x.includes('/world/three.module.js')))
-  const rodzic=sessionId
-  sessionId=undefined
-  const cele=await polecenie('Target.getTargets')
-  const cel=cele.targetInfos.find(t=>t.url===adres+'/world/index.html')
-  sessionId=cel?(await polecenie('Target.attachToTarget',{targetId:cel.targetId,flatten:true})).sessionId:rodzic
-  const ramka=async expression=>{
-    const wynik=await polecenie('Runtime.evaluate',{contextId:cel?undefined:ramkaId,expression,returnByValue:true})
-    if(wynik.exceptionDetails)throw Error(wynik.exceptionDetails.exception?.description??'Błąd ramki')
-    return wynik.result.value
-  }
-  await polecenie('Inspector.enable')
-  await ramka("window.utrataGPU=false;document.querySelector('canvas').addEventListener('webglcontextlost',()=>window.utrataGPU=true);true")
-  assert.equal(await ramka("document.visibilityState"),'visible')
-  assert.equal(await ramka("document.querySelector('#start').disabled"),false)
-  diagnostyka('gotowy renderer')
-  await ramka(`(()=>{
-    const pomiar=window.pomiarGry={start:performance.now(),klatki:0,max:0,ponad150:0,przerwy:[],pamiec:performance.memory?.usedJSHeapSize}
-    let poprzednia
-    function mierz(t){
-      if(pomiar.koniec)return
-      if(poprzednia!==undefined){
-        const dt=t-poprzednia
-        pomiar.klatki++
-        pomiar.max=Math.max(pomiar.max,dt)
-        if(dt>150)pomiar.ponad150++
-        if(dt>500&&pomiar.przerwy.length<10)pomiar.przerwy.push([Math.round(t-pomiar.start),Math.round(dt)])
-      }
-      poprzednia=t
-      requestAnimationFrame(mierz)
-    }
-    requestAnimationFrame(mierz)
-  })()`)
-  await ramka("(()=>{const e=document.querySelector('#grafika');e.value='Medium';e.dispatchEvent(new Event('change'))})()")
-  await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
-  await ramka("window.zmianyPunktow=0;window.licznikZmian=new MutationObserver(lista=>window.zmianyPunktow+=lista.length);window.licznikZmian.observe(document.querySelector('#punkty'),{childList:true});true")
-  const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
-  for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
-  const dystans=await odczyt()
-  const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
-  console.log({dystans,punkty})
-  if(dystans<26)console.log(await ramka("JSON.stringify({widok:document.visibilityState,komunikat:document.querySelector('#tekst')?.textContent,utrata:window.utrataGPU,...document.querySelector('canvas').dataset})"))
-  console.log(await ramka("JSON.stringify(Object.assign(window.pomiarGry,{koniec:performance.now(),pamiecPo:performance.memory?.usedJSHeapSize,utrata:window.utrataGPU}))"))
-  assert.ok(dystans>=26&&punkty>=10)
-  const zmiany=await ramka("window.licznikZmian.disconnect();window.zmianyPunktow")
-  console.log({zmiany})
-  assert.equal(zmiany,1)
-  const graId=sessionId
-  sessionId=rodzic
-  await foto('world-bieg','Wróć do tygodnia')
-  sessionId=graId
-  const pauza=()=>ramka("document.querySelector('#pauza').click()")
-  await pauza()
-  const przed=await odczyt()
-  await czekaj(550)
-  assert.equal(await odczyt(),przed)
-  await pauza()
-  await czekaj(1500)
-  assert.ok(await odczyt()>przed)
-  for(let i=0;i<20&&!await ramka("document.querySelector('#fps').textContent");i++)await czekaj(100)
-  const obraz=await ramka("({fps:document.querySelector('#fps').textContent,utrata:window.utrataGPU,widoczna:!document.hidden})")
-  assert.match(obraz.fps,/^[1-9]\d* FPS$/)
-  assert.equal(obraz.utrata,false)
-  assert.equal(obraz.widoczna,true)
-  console.log(obraz)
-  // Jednorazowe opóźnienie następnego żądania, bez blokowania głównego wątku.
-  const oczekuj=async warunek=>{
-    for(let i=0;i<80;i++){
-      if(await ramka(warunek))return
-      await czekaj(100)
-    }
-    throw Error('World nie osiągnął stanu: '+warunek)
-  }
-  await ramka("(()=>{const raf=window.requestAnimationFrame;window.requestAnimationFrame=fn=>{window.requestAnimationFrame=raf;return setTimeout(()=>raf(fn),650)}})()")
-  const powod="document.querySelector('canvas').dataset.pauza"
-  await oczekuj(powod+"==='klatka'")
-  const przedAwaria=await odczyt()
-  const opoznienie=await ramka("Number(document.querySelector('canvas').dataset.opoznienie)")
-  assert.ok(opoznienie>500)
-  const czasy=await ramka("['logikaMs','renderMs'].map(k=>Number(document.querySelector('canvas').dataset[k]))")
-  console.log({czasy})
-  assert.ok(czasy.every(x=>Number.isFinite(x)&&x>=0))
-  sessionId=rodzic
-  await foto('ix-pauza','Wróć do tygodnia')
-  sessionId=graId
-  assert.equal(await ramka("document.querySelector('#grafika').value"),'Medium')
-  assert.equal(await ramka("document.querySelector('#oszczedny').getClientRects().length"),1)
-  await ramka("document.querySelector('#oszczedny').click()")
-  assert.equal(await ramka("document.querySelector('#grafika').value"),'Low')
-  assert.equal(await odczyt(),przedAwaria)
-  await pauza()
-  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria)
-  const rozszerzenie=await ramka("!!(window.symulacjaUtraty=document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'))")
-  if(rozszerzenie){
-    await ramka("window.symulacjaUtraty.loseContext()")
-    await oczekuj(powod+"==='webgl'")
-    const zapamietane=await odczyt()
-    assert.equal(await ramka("document.querySelector('#pauza').disabled"),true)
-    await czekaj(400)
-    await ramka("window.symulacjaUtraty.restoreContext()")
-    await oczekuj(powod+"==='odzyskano'")
-    assert.equal(await odczyt(),zapamietane)
-    await pauza()
-    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane)
-  }
-  console.log({opoznienie,rozszerzenie})
-  await ramka("document.querySelector('#stop').click()")
-  sessionId=rodzic
-  await ekran('Wynik wirtualny zapisany')
-  diagnostyka('zapis')
-  etap='po grze'
-  await klik('Wróć do tygodnia')
-  await ekran('World · symulator')
-  await js("[...document.querySelectorAll('summary')].find(x=>x.textContent.startsWith('World ·')).click()")
-  await ekran('Ostatnie rozgrywki')
-  assert.equal(await js("document.querySelectorAll('details[open] ol li').length"),1)
+  await probaWorld()
   await klik('Miasto Dobra')
   await ekran('Wynik wirtualny nie kwalifikuje się.')
   await klik('Zamknij próbę World')

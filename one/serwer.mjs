@@ -82,7 +82,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['odczytBiegow','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -106,6 +106,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         p.wykonaj(sesja,'wlasne')
         wynik={wyzwania,celKm:12500,wynik:null}
       }
+      else if(typ==='odczytBiegow')wynik=uslugi.terminy.odczytano(p,sesja,q)
       else if(typ==='zlecBieg')wynik=uslugi.terminy.zapisz(p,sesja,q)
       else if(typ==='historiaSerii'){
         wynik=await uslugi.sesje(p,sesja,typ,q)
@@ -113,6 +114,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(!Object.hasOwn(q,'przed')){
           const stan=uslugi.terminy.czytaj(p,sesja,q.cel)
           wynik.biegi=stan
+          if(stan&&!q.cel)wynik.odczytBiegow=uslugi.terminy.powiadomienie(p,sesja)
           if(q.cel)wynik.podopieczny=p.wykonaj(sesja,'decyzjePlanu',{cel:q.cel}).nazwa
           wynik.importy=await podgladImportu(p,sesja,kalendarz??kalendarzBiegow(stan),q.cel)
           if(uslugi.terminy.czytaj(p,sesja,q.cel)?.wersja!==stan?.wersja)return res.writeHead(409).end('{}')

@@ -27,3 +27,5 @@ INN 12 • paszport i rezerwacje korzystają z jednego dziennika. Rezerwacja nie
 INN 08 i 12 • strony archiwum dotyczą tylko historii mobilności. Nie przypisujemy serii do wizyty w studiu na podstawie samej daty.
 
 Zasada wspólna dla INN 07 i 09 • ani prognoza, ani zapis gry nie są wejściem podglądu wykonania planu po imporcie. Nadal bez awansu statusu.
+
+Alpha XI • żaden z 15 statusów nie zmienił się. Plan klubowy i odczyt wersji pozostają poza wynikami Race Lab, grą i paszportem.

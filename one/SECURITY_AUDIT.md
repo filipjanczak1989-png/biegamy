@@ -24,3 +24,5 @@ Test regresji odtworzył ponowne ujawnienie notatki po przywróceniu dostępu w 
 Operacje zapiszMnie i wypiszMnie wymagają sesji zawodnika, modułu studia, członkostwa i miejsca. Identyfikator klienta pochodzi z sesji. Zapis korzysta z dziennika recepcji. Próba żądania ze starej sesji kończy się kodem 401, z niewłaściwej roli 403, a z niewłaściwą rewizją 409.
 
 Podgląd planu po imporcie • konto pobrane z sesji lub aktywnej relacji trenera. Próba wstrzyknięcia planów przez żądanie HTTP odrzucona. Zmiana zgody albo decyzji o duplikacie podczas oczekiwania blokuje zwrot wyniku. Adapter produkcyjny niepodłączony.
+
+Alpha XI • plan_biegow używa organizacji i relacji wyznaczonej po stronie usługi. Zapis wymaga roli trenera, wersji planu i rewizji dostępu. Konflikt odrzucany z 409. Ponowienie ostatniej operacji nie zwiększa wersji. Odczyt zmiany należy wyłącznie do zawodnika. Nowy trener nie widzi poprzedniej historii. Stary wpis pozostaje w bazie i może wrócić po przywróceniu tej samej relacji. To wymaga decyzji o retencji przed realnym wdrożeniem.

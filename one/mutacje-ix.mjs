@@ -10,7 +10,8 @@ const grupy=[
     ['if(!ostatnie.has(w.id))','if(true)'],
     ['wymagaj(autor===k.konto,403)','wymagaj(true,403)'],
     ['q.metry>0','q.metry>=0'],
-    ['AND n.wersja>b.wersja','AND 0']
+    ['AND n.wersja>b.wersja','AND 0'],
+    ['wersja-nr','wersja']
   ]],
   ['plan-importu.test.mjs','plan-importu.mjs',[
     ['!zajete.has(p.id)','true'],
@@ -57,6 +58,7 @@ const grupy=[
     ['wymagaj(dostepDoWizyt(k))\n      const wpisy=[]','wymagaj(true)\n      const wpisy=[]']
   ]],
   ['world/test.mjs','world/gra.mjs',[
+    ['gl.clientWaitSync(znacznik,0,0)','gl.clientWaitSync(znacznik,0,1)'],
     ['dt>.5','dt>=.5'],
     ['dt>.5','dt>1'],
     ['if(meta)dt=(petla-s.m)/s.v','']

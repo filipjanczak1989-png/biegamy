@@ -34,3 +34,5 @@ Podgląd biegów • użycie oryginalnej reguły domknij-plan bez aktualizacji s
 ## Alpha XI • B i C
 
 Trener z aktywnym przypisaniem zatwierdza bieg w Analizie serii. Zawodnik widzi go w Historii i w bieżącym tygodniu Mojego dnia. Dystans planu jest w metrach, interfejs pokazuje kilometry. Datowane biegi zastępują ogólną propozycję biegu w tym widoku, mobilność pozostaje. Wskazówka korzysta z istniejącego BM_JEDZENIE_PALIWO. Import pozostaje podglądem przez domknij-plan. Nie zamyka planu ani nie nalicza wyniku. Nie podłączono jeszcze generatora, pełnego kalendarza i samodzielnego APK.
+
+B • w Moim dniu liczba nieprzeczytanych zmian prowadzi do Historii. Potwierdzenie konkretnej wersji nie usuwa nowszego powiadomienia. Testy obejmują zmianę trenera i restart. Brak wiadomości push i zapisu w zewnętrznych usługach.

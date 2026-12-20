@@ -1,5 +1,5 @@
 import * as T from './three.module.js'
-import {petla,profile} from './gra.mjs'
+import {petla,profile,kolejkaObrazu} from './gra.mjs'
 import {zawodnik} from './postac.mjs'
 
 const pi=Math.PI
@@ -17,6 +17,8 @@ function azymut(m){
 }
 export function krajobraz(canvas){
   const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})
+  const kolejka=kolejkaObrazu(r.getContext())
+  canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
   const scena=new T.Scene()
   const oko=new T.PerspectiveCamera(54,1,.08,590)
   const slonce=new T.DirectionalLight(0xffe6be,2.4)
@@ -259,7 +261,10 @@ export function krajobraz(canvas){
   }
   const obiekty=Array.from({length:3},()=>Object.fromEntries(['moneta','brama','skok','przysiad','unik'].map(k=>[k,model(k)])))
   const pelne=[pnie,igly,liscie,kamienie,trawy,fale].map(m=>[m,m.count])
-  function jakosc(nazwa){
+  let aktywna
+  function jakosc(nazwa,odtworz=false){
+    if(aktywna===nazwa&&!odtworz)return false
+    aktywna=nazwa
     const [skala,mapa,ile]=profile[nazwa]
     r.setPixelRatio(Math.min(skala,devicePixelRatio))
     r.shadowMap.enabled=mapa>0
@@ -272,6 +277,7 @@ export function krajobraz(canvas){
     }
     scena.traverse(m=>{if(m.material)m.material.needsUpdate=true})
     rozmiar()
+    return true
   }
   function rozmiar(){
     const w=canvas.clientWidth,h=canvas.clientHeight
@@ -320,6 +326,8 @@ export function krajobraz(canvas){
     slonce.position.copy(v).add(new T.Vector3(-22,38,-24))
     fale.rotation.y=.001*sin(s.t*.7)
     r.render(scena,oko)
+    if(s.stan==='gra')kolejka.wyslano()
+    else kolejka.zwolnij()
   }
-  return {jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls})}
+  return {gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls})}
 }

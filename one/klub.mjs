@@ -148,7 +148,12 @@ export function klub(plik=':memory:'){
       }))
       if(typ==='powiadomienia'){
         pola([])
-        return {dostepne:true,nowe:wiadomosci().filter(w=>w.nowa).length}
+        const info={dostepne:true,nowe:wiadomosci().filter(w=>w.nowa).length}
+        if(!trener){
+          const zmiany=kalendarz.powiadomienie(p,s)
+          if(zmiany?.nieprzeczytane)info.biegi=zmiany
+        }
+        return info
       }
       if(typ==='przeczytano'){
         pola(['nr'])

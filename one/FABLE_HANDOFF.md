@@ -53,3 +53,7 @@ W Moich wizytach wybierz wolne zajęcia. W drugiej sesji jako recepcja potwierd�
 Historia • porównaj stan serii w historii zawodnika i analizie trenera. Test historia-serii.test.mjs wymusza więcej niż 30 zapisów, zmianę zlecenia, przełom tygodnia, odmowę i restart. Test przeglądarkowy tworzy na potrzeby logowania 31 testowych serii w pamięci, bez importowania wyników do rzeczywistej historii.
 
 Import • node --test one/plan-importu.test.mjs. Zestaw obejmuje kontrakt kalendarza i HTTP. W zwykłej kopii po rozstrzygnięciu duplikatu otwórz Historię. Powinna wskazać brak datowanego kalendarza. W Chrome przez proba.mjs osobne konto b2 z kodem ma testowy plan na 1 stycznia. Plan 10 km przy logu 5 km spełnia dolny próg. Po korekcie na 4999 m test wymaga braku powiązania. Żadna próba nie zapisuje danych w produkcji.
+
+## Alpha XI • dodatkowe kontrole
+
+Polecenia powyżej wykonaj dla właściwego SHA. W Chrome sprawdź osobno node one/proba.mjs --biegi i node one/proba.mjs --world. Nie uruchamiaj prób jednocześnie. Wybierz Studio • trzy role, Analiza serii, Zaplanuj bieg, Sprawdź plan i Zatwierdź bieg. Przełącz na zawodnika i otwórz Mój dzień. Zmiany w planie prowadzą do Historii. Zmień datę jako trener i potwierdź odczyt na starszej karcie zawodnika. Nowa zmiana powinna pozostać. W zwykłej kopii brak kalendarza dotyczy już tylko profilu bez datowanego biegu. Użyj danych syntetycznych.

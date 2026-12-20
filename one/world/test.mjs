@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {gra,naped,ruch,tryby,petla} from './gra.mjs'
+import {gra,naped,ruch,tryby,petla,kolejkaObrazu} from './gra.mjs'
 test('symulatory nie przyjmują ujemnych lub brakujących danych',()=>{
   assert.equal(naped('bieg',144).ms,3)
   assert.equal(naped('rower',100).wat,210)
@@ -126,4 +126,40 @@ test('Po 1 m opóźnienie zatrzymuje grę, bez nadrabiania dystansu i podwójnyc
   for(let i=0;i<16;i++)g.krok(.5,3.125)
   assert.equal(g.s.wynik,10)
   assert.equal(g.s.m,26.25)
+})
+
+test('GPU nie blokuje wątku, nie gromadzi znaczników i odrzuca utracony kontekst',()=>{
+  let stan=0,utrata=false,n=0
+  const zwolnione=[]
+  const gl={TIMEOUT_EXPIRED:0,ALREADY_SIGNALED:1,CONDITION_SATISFIED:2,SYNC_GPU_COMMANDS_COMPLETE:3,
+    isContextLost:()=>utrata,
+    fenceSync:(rodzaj,flagi)=>{
+      assert.equal(rodzaj,3)
+      assert.equal(flagi,0)
+      return ++n
+    },
+    clientWaitSync:(id,flagi,czas)=>{
+      assert.deepEqual([id,flagi,czas],[n,0,0])
+      return stan
+    },
+    deleteSync:id=>zwolnione.push(id)}
+  const k=kolejkaObrazu(gl)
+  assert.ok(k.gotowa())
+  k.wyslano()
+  for(let i=0;i<100;i++)assert.equal(k.gotowa(),false)
+  assert.deepEqual(zwolnione,[])
+  stan=1
+  assert.ok(k.gotowa())
+  k.wyslano()
+  k.wyslano()
+  stan=2
+  assert.ok(k.gotowa())
+  k.wyslano()
+  utrata=true
+  assert.equal(k.gotowa(),false)
+  utrata=false
+  k.wyslano()
+  k.zwolnij()
+  k.zwolnij()
+  assert.deepEqual(zwolnione,[1,2,3,5])
 })

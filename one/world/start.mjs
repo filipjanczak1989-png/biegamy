@@ -135,8 +135,18 @@ function sygnal(t){
 }
 function klatka(t){
   const dt=ostatni?(t-ostatni)/1000:0
-  ostatni=t
   if(g.s.stan==='gra'){
+    // Zachowaj rzeczywisty odstęp i limit pauzy również przy przeciążeniu GPU.
+    if(!ostatni){
+      ostatni=t
+      requestAnimationFrame(klatka)
+      return
+    }
+    if(dt<=.5&&!swiat.gotowa()){
+      requestAnimationFrame(klatka)
+      return
+    }
+    ostatni=t
     const startKlatki=performance.now()
     const nap=$('naped').value
     const jazda=g.s.tryb==='rower'
@@ -192,7 +202,7 @@ async function uruchom(){
   $('start').disabled=false
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
-  $('grafika').onchange=()=>{swiat.jakosc($('grafika').value);rysuj(0)}
+  $('grafika').onchange=()=>{if(swiat.jakosc($('grafika').value))rysuj(0)}
   $('pora').onchange=()=>{swiat.pora($('pora').value);rysuj(0)}
   $('stop').onclick=koniec
   $('pauza').onclick=()=>{pauza();$('pauza').blur()}
@@ -216,8 +226,7 @@ async function uruchom(){
   canvas.addEventListener('webglcontextrestored',()=>{
     try{
       brakObrazu=false
-      swiat.jakosc($('grafika').value)
-      swiat.rozmiar()
+      swiat.jakosc($('grafika').value,true)
       rysuj(0)
       $('pauza').disabled=$('start').disabled=false
       if(g.s.stan==='pauza'){

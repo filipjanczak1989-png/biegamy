@@ -43,6 +43,32 @@ export function terminy(db){
     if(trener)wymagaj(autor===k.konto,403)
     return autor?[k.org,konto,autor]:null
   }
+  // Odczyt jest prywatny. Trener nie dostaje potwierdzeń przeczytania.
+  const ostatniOdczyt=db.prepare(`SELECT MAX(wartosc) AS nr FROM zdarzenia
+    WHERE org=? AND konto=? AND autor=? AND rodzaj='odczytBiegow'`)
+  const odnotuj=db.prepare(`INSERT INTO zdarzenia(org,konto,autor,rodzaj,data,klucz,wartosc)
+    SELECT org,konto,?,'odczytBiegow',?,? ,wersja FROM plan_biegow
+    WHERE org=? AND konto=? AND trener=? AND wersja=?
+    ON CONFLICT(org,konto,autor,klucz) DO NOTHING`)
+  function stanOdczytu(klucz,wersja){
+    const [org,konto,trener]=klucz
+    const nr=ostatniOdczyt.get(org,konto,'plan/'+trener).nr??0
+    return {wersja,nieprzeczytane:wersja-nr}
+  }
+  function powiadomienie(p,s){
+    const klucz=zakres(p,s)
+    if(!klucz)return null
+    return stanOdczytu(klucz,lista.get(...klucz)?.wersja??0)
+  }
+  function odczytano(p,s,q){
+    const klucz=zakres(p,s)
+    wymagaj(klucz,403)
+    wymagaj(q&&Object.keys(q).join()==='wersja'&&Number.isSafeInteger(q.wersja)&&q.wersja>0)
+    const autor='plan/'+klucz[2]
+    const zmiana=odnotuj.run(autor,p.wykonaj(s,'seria').data,'wersja/'+q.wersja,...klucz,q.wersja)
+    if(!zmiana.changes)wymagaj(q.wersja<=(lista.get(...klucz)?.wersja??0),409)
+    return {powtorzenie:!zmiana.changes}
+  }
   function czytaj(p,s,cel){
     const klucz=zakres(p,s,cel)
     if(!klucz)return null
@@ -87,7 +113,7 @@ export function terminy(db){
     }
     return dni
   }
-  return {czytaj,zapisz,tydzien}
+  return {czytaj,zapisz,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

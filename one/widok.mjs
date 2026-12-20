@@ -167,6 +167,13 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           przycisk(wpis,'Kopiuj za tydzień',()=>edytuj(w,true))
         }
       }
+      if(h.odczytBiegow?.nieprzeczytane){
+        przycisk(blok,'Oznacz zmiany jako przeczytane',async()=>{
+          await api('odczytBiegow',{wersja})
+          await dalej()
+          return 'Przeczytano zmiany do wersji '+wersja+'.'
+        })
+      }
       if(historia.length){
         const d=el(blok,'details')
         el(d,'summary','Historia planu · '+wersja)
@@ -413,6 +420,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(info?.dostepne){
         przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
+        if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
         if(info.nowe)el(lewa,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
       }
     }

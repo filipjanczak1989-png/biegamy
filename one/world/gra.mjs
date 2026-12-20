@@ -113,3 +113,29 @@ export function ruch(){
   }
   return {odczyt,reset,sprawdz:t=>!Number.isFinite(t)||t-ostatni>250?reset():null}
 }
+
+// Jeden znacznik po rysowaniu. Bez synchronicznego oczekiwania na GPU.
+// Przy zajętym GPU pomijamy żądanie animacji, nie przesuwamy zegara gry.
+export function kolejkaObrazu(gl){
+  let znacznik=null
+  function zwolnij(){
+    if(znacznik!==null&&!gl.isContextLost())gl.deleteSync(znacznik)
+    znacznik=null
+  }
+  function wyslano(){
+    zwolnij()
+    if(!gl.isContextLost())znacznik=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  }
+  function gotowa(){
+    if(gl.isContextLost()){
+      znacznik=null
+      return false
+    }
+    if(znacznik===null)return true
+    const stan=gl.clientWaitSync(znacznik,0,0)
+    if(stan===gl.TIMEOUT_EXPIRED)return false
+    zwolnij()
+    return stan===gl.ALREADY_SIGNALED||stan===gl.CONDITION_SATISFIED
+  }
+  return {wyslano,gotowa,zwolnij}
+}

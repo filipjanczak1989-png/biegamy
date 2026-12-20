@@ -33,3 +33,7 @@ Przed samodzielną oceną przez trenera wymagane są reguły retencji oraz uzgod
 Bilans mobilności obejmuje wyłącznie ręcznie potwierdzone kroki. Nie wyznacza jakości ruchu, intensywności ani wykonania odcinków biegowych.
 
 Import próbny • brak zatwierdzonego datowanego kalendarza i mapowania profilu w domyślnym trybie. Aktywny tydzień nie zastępuje planu ze stycznia. Dwa źródła w One nie dostarczają training_type, więc niejednoznaczne jednostki nie są automatycznie rozstrzygane.
+
+Alpha XI • wcześniejsze ograniczenie braku kalendarza częściowo rozwiązane w lokalnej relacji. Brak synchronizacji z usługą zewnętrzną. Osobny widok kalendarza i generator nadal wymagają pracy. Historia wszystkich rewizji biegu nie ma jeszcze stronicowania. Ta ścieżka nie jest obecna w APK 0.5.
+
+World • sporadyczna pauza pozostaje otwarta. Próba Chrome kończy rozgrywkę przez Stop po zdobyciu punktów. Meta na 800 m jest sprawdzona w logice. Brakuje przejścia całej pętli w przeglądarce z ponowieniem gry.

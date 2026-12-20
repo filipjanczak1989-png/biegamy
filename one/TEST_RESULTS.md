@@ -223,3 +223,13 @@ Po integracji podglądu importu • One 124/124, World 10/10, Next 1/1. Wykryte 
 ## Alpha X • pełna regresja f550a5dd6077fa7701c3e4a0996a4a996851d1a8
 
 Świeży klon gałęzi integracyjnej z osobnym cache npm, instalacja 24/24. Próba dwóch procesów z kodami jednorazowymi i odrzuceniem starej sesji przeszła. Pełny przebieg z FABLE_HANDOFF.md obejmował 103 zestawy, 5056 testów, 5055 zaliczonych, 0 błędów, 0 anulowanych i 1 pominięcie (migracja poza commitem, bonus z zegarka). 378057,566 ms. Kod wyjścia 0, końcowy SHA zgodny i czysty katalog. Odrębne próby grup i Chrome powyżej wykonano lokalnie. Brak odbioru fizycznego.
+
+## Alpha XI • kalendarz 1edf50c14d93bea601ac1f84423b7d728415705a
+
+Świeży klon gałęzi z pustym cache npm, instalacja 24/24. Próba dwóch procesów z kodami i nową wersją planu przeszła. Pełny przebieg z FABLE_HANDOFF.md w 427930,4155 ms. 103 zestawy, 5063 testy, 5062 zaliczone, bez błędów i anulowań. Jedno pominięcie dotyczące migracji spoza commitu, bonus z zegarka. Kod wyjścia 0, końcowy SHA zgodny i czysty katalog.
+
+Przebiegi robocze przed zamrożeniem kalendarza • test importu najpierw 409 bez importowania próbki, po dołączeniu importu i właściwej wersji przeszedł. Pierwsze pełne próby Chrome niezaliczone na 19 i 0 m w World. W wyodrębnionej próbie biegów wyścig przy zmianie roli, skorygowano oczekiwanie na właściwy ekran. Ponowienie Chrome z --biegi przeszło, w tym korekta biegu 8 na 10 km przy próbce 4 km, kopia za tydzień, zmiana roli, wpis na dziś i kontrola wiersza dnia. Test przeglądarkowy odbył się w profilu tymczasowym na syntetycznej bazie, osobno od restartu.
+
+Po zmianie kolejki World i powiadomień • kod 0 w Chrome dla pełnej próby, --world i --biegi. Pełna próba obejmuje awarię WebGL przez rozszerzenie testowe, dwie karty, odwołanie zgody, Studio, 500 profili, odczyt 31 wpisów, przerwany zapis offline i przejście zasobów APK 0.4 do 0.5 przy tym samym IndexedDB. Osobny scenariusz --biegi sprawdza oznaczenie wersji oraz ponowne otwarcie dnia. Potwierdzono również odczyt w dwóch procesach przez odbior-restart.mjs.
+
+Osobno One 133/133, World 11/11, Next 1/1. Wykryte mutacje 39/39, 32/32 i 10/10. Zakres obejmuje odrzucanie kolizji wersji, korekty tygodnia, odczyt zmiany i nieblokujące sprawdzanie znacznika GPU.

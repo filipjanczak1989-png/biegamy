@@ -74,3 +74,11 @@ Dalsze prace po 46441610 • wspólny podgląd rozstrzygniętego importu dla tre
 ## Alpha X • odbiór f550a5dd
 
 Od f357aeca przez 28fc2249, e8e65f2a i 46441610 do f550a5dd. Pełna regresja na świeżym klonie 5055 zaliczonych, 0 błędów, 1 pominięcie. Osobno 124 One, 10 World, 1 Next i 73 wykryte mutacje. APK 0.5-local zachowany obok 0.1 do 0.4. Zobacz [przekazanie](FABLE_HANDOFF.md), [instrukcję dla telefonu](TELEFON.md) i [wyniki](TEST_RESULTS.md). Nie potwierdzono aktualizacji systemowej na telefonie. Zakres odbioru lokalnego, bez publikacji.
+
+## Alpha XI • od 93d7cd01
+
+W 1edf50c1 trener zatwierdza bieg, przenosi go na dzień i kopiuje za tydzień. Historia, dzień, rozpiska tygodnia i reguły jedzenia odczytują ten sam plan w lokalnym klubie. Podgląd dopasowania importu reaguje na korektę. Zachowana wersja wcześniejsza pozostaje w historii. W kolejnym kroku zawodnik dostaje informację o zmianach w Moim dniu i może je oznaczyć jako przeczytane. [Zrzut trenera](widoki/xi-plan.jpg) i [dzień na ekranie 390 × 844](widoki/xi-dzien.jpg) pokazują lokalne dane syntetyczne. Pierwszą wersję dnia sprzed powiadomień zawiera 1edf50c1.
+
+APP-004 przesunięto z nierozpoczętych do prac w toku. Pozostałe klasyfikacje bez zmian względem 93d7cd01. W całej macierzy 179 pozycji, w tym 44 w toku i 27 nierozpoczętych. Nadal 15 częściowo sprawdzonych integracyjnie, 79 demonstratorów, 9 sprzętowych i 5 wymagających zgody. Innowacje liczone osobno. Stabilny pakiet do prób Alpha X zachowany. Wersje Androida od 0.1 do 0.5 pozostały lokalne. SHA-256 wersji 0.5 ponownie sprawdzone, 08bfe754d58c4e8a9d0e6f1d4146e22f60fe999addd29c2f62ec0caabb7a9abc. Zmiany trenera dotyczą lokalnego serwera. Brak nowej wersji APK oraz potwierdzenia instalacji na Samsungu.
+
+World • dodano pojedynczy znacznik ukończenia rysowania w WebGL 2 i pominięcie kosztownej powtórki tej samej konfiguracji grafiki. Zachowano pauzę i brak nadrabiania wyniku po zbyt długiej klatce. Chrome przeszedł do historii gry. Nie potwierdzono trwałego rozwiązania nieregularnej pauzy.
