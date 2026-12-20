@@ -60,3 +60,5 @@ Uruchom one/START-BIEGAMY.cmd w wybranej kopii według [ODBIOR.md](ODBIOR.md). W
 Nie wykonano testów docelowej kamery, robota, GPS ani BLE. Nie uzyskano zgody na integrację danych rzeczywistych, płatności czy publikację. Brak decyzji o wydaniu Beta.
 
 Świeży klon e14b0f48062f761112b4ec9e340426cadae3c402. Instalacja z nowym cache npm, 23/23 składników, próba restartu dwóch procesów. Pełna regresja 5032 zaliczone, 0 błędów, 1 pominięty (migracja poza commitem), 103 zestawy, 460,60 s. Osobno One 103/103, World 8/8, Next 1/1. Wykryte mutacje 32/32 i 10/10. Po testach czyste drzewo Git.
+
+Alpha X od f357aeca. Zapis i korekta samopoczucia po mobilności. [Telefon w Chrome](widoki/x-ocena.jpg) i [historia trenera](widoki/x-trener.jpg). APP-002 rozpoczęte. 42 w toku, 29 nierozpoczętych. Pozostałe klasy bez zmian.

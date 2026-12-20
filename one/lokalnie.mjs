@@ -1,4 +1,5 @@
 // Jeden profil próbny. Konto, przebieg treningu i posiłki nie opuszczają urządzenia.
+import {zmiana,sprawdzWpis} from './odczucia.mjs'
 import {dane} from './dane.mjs'
 import {dzienTreningu} from './postep.mjs'
 import {tydzienProfilu,wpisyTygodnia} from './tygodnie.mjs'
@@ -17,16 +18,40 @@ function otworz(){
 
 export async function lokalnie(typ,q){
   if(typ==='wlasne')return structuredClone(profil)
-  if(!['seria','krok','archiwum','posilek','porcja','dzien','posilkiDnia'].includes(typ))throw Error('403')
+  if(!['seria','krok','archiwum','ocenaSerii','posilek','porcja','dzien','posilkiDnia'].includes(typ))throw Error('403')
   const db=await otworz()
   try{
     return await new Promise((ok,blad)=>{
-      const pisz=['krok','posilek','porcja'].includes(typ)
+      const pisz=['krok','ocenaSerii','posilek','porcja'].includes(typ)
       const tx=db.transaction('proby',pisz?'readwrite':'readonly')
       const tabela=tx.objectStore('proby')
       let wynik,problem
       tx.oncomplete=()=>ok(wynik)
       tx.onabort=()=>blad(problem??Error('503'))
+      // Oceny są oddzielone od kluczy tygodni używanych od wersji 0.1.
+      if(typ==='ocenaSerii'){
+        if(!q||typeof q.tydzien!=='string'||typeof q.dataPlanu!=='string'||Object.keys(q).length!==6){
+          problem=Error('400')
+          tx.abort()
+          return
+        }
+        const kroki=tabela.get(q.tydzien)
+        const id='ocena/'+q.dataPlanu
+        const stare=tabela.get(id)
+        stare.onsuccess=()=>{
+          try{
+            const wpis=wpisyTygodnia(profil,q.tydzien,kroki.result).find(w=>w.dataPlanu===q.dataPlanu)
+            if(!wpis?.ukonczona)throw Error('409')
+            const nowy=zmiana(stare.result,q,false)
+            if(nowy)tabela.put(nowy,id)
+            wynik={nowy:!!nowy}
+          }catch(e){
+            problem=e
+            tx.abort()
+          }
+        }
+        return
+      }
       if(typ==='archiwum'){
         wynik=[]
         const cursor=tabela.openCursor(IDBKeyRange.bound('0001-01-01','9999-12-31'),'prev')
@@ -34,7 +59,18 @@ export async function lokalnie(typ,q){
           const c=cursor.result
           if(!c)return
           try{
-            wynik.push(...wpisyTygodnia(profil,c.key,c.value))
+            for(const w of wpisyTygodnia(profil,c.key,c.value)){
+              wynik.push(w)
+              if(!w.ukonczona)continue
+              const r=tabela.get('ocena/'+w.dataPlanu)
+              r.onsuccess=()=>{
+                if(r.result===undefined)return
+                try{
+                  w.ocena=sprawdzWpis(r.result)
+                  if(w.ocena.dlaTrenera)throw Error('503')
+                }catch{tx.abort()}
+              }
+            }
             c.continue()
           }catch{tx.abort()}
         }

@@ -1,10 +1,10 @@
-# Instalacja 0.4-local • Samsung z Androidem 13
+# Instalacja 0.5-local • Samsung z Androidem 13
 
 Próba właściciela wcześniejszego APK zatrzymała się na rozpoznaniu nazwy. Brakuje statusu instalatora i potwierdzenia wersji pliku na telefonie. WebView jest potrzebny po instalacji. Nie wyjaśnia samego oczekiwania w instalatorze. APK 0.4 sprawdza dostępność dostawcy przed tworzeniem WebView i zachowuje komunikat HTML przy braku uruchomienia modułów. Nie potwierdzono zachowania na fizycznym telefonie.
 
 ## Bez ADB
 
-W folderze 0.4-local w PowerShell sprawdź plik przed transferem.
+W folderze 0.5-local w PowerShell sprawdź plik przed transferem.
 
 ```powershell
 $plik = Get-Item -LiteralPath .\app-debug.apk
@@ -13,7 +13,7 @@ $oczekiwana = (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]
 (Get-FileHash $plik -Algorithm SHA256).Hash -eq $oczekiwana
 ```
 
-Wymagany wynik True. Przenieś kopię pod jednoznaczną nazwą BiegaMy-04.apk. Odczytaj ją z telefonu z powrotem do nowego folderu i porównaj sumę z oryginałem. Osobno potwierdź wolne miejsce w telefonie. Wykonaj jedną próbę według [instrukcji](TELEFON.md), podstawiając nową wersję i rozmiar. Nie kasuj danych. Nie obniżaj wersji. Nie wyłączaj zabezpieczeń. Przerwij przy komunikacie o konflikcie czy blokadzie.
+Wymagany wynik True. Przenieś kopię pod jednoznaczną nazwą BiegaMy-05.apk. Odczytaj ją z telefonu z powrotem do nowego folderu i porównaj sumę z oryginałem. Osobno potwierdź wolne miejsce w telefonie. Wykonaj jedną próbę według [instrukcji](TELEFON.md), podstawiając nową wersję i rozmiar. Nie kasuj danych. Nie obniżaj wersji. Nie wyłączaj zabezpieczeń. Przerwij przy komunikacie o konflikcie czy blokadzie.
 
 ## Opcjonalny odczyt przez właściciela
 
@@ -28,10 +28,10 @@ adb shell dumpsys package run.biegamy.one.lab | Select-String 'versionCode=|vers
 adb shell dumpsys webviewupdate | Select-String 'Current WebView package|WebView package dirty'
 ```
 
-Przy braku stanu device przerwij. Dla Androida 13 oczekiwane API 33. Brak ścieżki pakietu wymaga potwierdzenia w ustawieniach bieżącego profilu. Po instalacji oczekiwane versionCode 4, minSdk 28 i targetSdk 35. Jeśli plik leży dokładnie w Download, opcjonalnie porównaj jego sumę.
+Przy braku stanu device przerwij. Dla Androida 13 oczekiwane API 33. Brak ścieżki pakietu wymaga potwierdzenia w ustawieniach bieżącego profilu. Po instalacji oczekiwane versionCode 5, minSdk 28 i targetSdk 35. Jeśli plik leży dokładnie w Download, opcjonalnie porównaj jego sumę.
 
 ```powershell
-adb shell sha256sum /sdcard/Download/BiegaMy-04.apk
+adb shell sha256sum /sdcard/Download/BiegaMy-05.apk
 ```
 
 Jeżeli po próbie przez Moje pliki instalator nadal czeka, odczytaj tylko nazwy kodów wyniku z bieżącego bufora. Nie publikuj surowego dziennika. Brak wpisu nie jest potwierdzeniem sukcesu.

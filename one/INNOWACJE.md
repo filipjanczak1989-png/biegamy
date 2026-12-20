@@ -19,3 +19,5 @@ INN-12 | Studio Passport | ONE-007, ORG-012, DATA-006 | Historia odwiedzin, wyzw
 INN-13 | Performance Lab | QA-003, QA-007, NEXT-011 | Zgoda, dwie próbki, zwolnienie, oznaczenia, raport i przypisanie ćwiczeń | Nagrania zablokowane. Bez automatycznej oceny i niekwalifikowanej kadencji
 INN-14 | Studio Control Center | ORG-011, NEXT-017, BIZ-013 | Stan sesji, łączność, przypisanie ekranów, wersje, aktualizacja, uruchomienie interfejsu i bezpieczny koniec | Bez zdalnego uruchamiania mechanizmów
 INN-15 | Hardware Wizard | ORG-011, DEV-011 | Inwentaryzacja, warianty Essential, Pro, Signature, instrukcje montażu, parowania i prób | Sam wybór urządzenia nie potwierdza zgodności
+
+INN 08 • Alpha X wykorzystuje wspólny zapis odczuć po mobilności. Nie zaliczono całego stanowiska Recovery.

@@ -585,5 +585,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(!a.zgoda||!p.moduly.includes('coach')||!ma(a.id,'zawodnik')||!ma(a.trener,'trener'))return null
     return a.trener
   }
-  return {otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  function zmienionoOcene(id){
+    const s=sesje.get(id)
+    if(s?.rola!=='zawodnik')return
+    const trener=poOsobie.get(s.org)?.get(s.konto)?.trener
+    if(trener)odswiezRelacje(s.org,trener,undefined)
+  }
+  return {zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

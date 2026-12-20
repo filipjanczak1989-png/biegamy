@@ -117,7 +117,7 @@ async function foto(n,t){
   await czekaj(180)
   assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'),n)
   const {data}=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
-  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&!n.startsWith('ix-')?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
+  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&!n.startsWith('x-')?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
   writeFileSync(obraz,Buffer.from(data,'base64'))
   console.log(n)
 }
@@ -251,6 +251,11 @@ try{
   await klik('Historia')
   await klik('Zapisz w historii · Wt')
   await ekran('Zapisano ukończoną mobilność')
+  await js("document.querySelector('.odczucia').open=true")
+  await ekran('Zapisz ocenę')
+  await js("document.querySelector('.odczucia select').value='good';document.querySelector('.odczucia textarea').value='Spokojne tempo';document.querySelector('.odczucia input').click()")
+  await klik('Zapisz ocenę')
+  await ekran('Samopoczucie · Dobrze')
   await klik('Wróć do tygodnia')
   await klik('Społeczność')
   await klik('Udostępnij mobilność · Wt')
@@ -270,6 +275,36 @@ try{
   await rola(0)
   await ekran('Wt 16/16')
   await klik('Analiza serii')
+  await foto('x-trener','Spokojne tempo')
+  {
+    const trener=sessionId
+    sessionId=undefined
+    const {targetId}=await polecenie('Target.createTarget',{url:'about:blank'})
+    sessionId=(await polecenie('Target.attachToTarget',{targetId,flatten:true})).sessionId
+    await polecenie('Page.enable')
+    await polecenie('Runtime.enable')
+    await polecenie('Page.navigate',{url:adres})
+    await klik('Studio • trzy role')
+    await ekran('Plan tygodnia')
+    await rola(1)
+    await ekran('Mój tydzień')
+    await klik('Historia')
+    await ekran('Samopoczucie · Dobrze')
+    await js("document.querySelector('.odczucia').open=true")
+    assert.equal(await js("document.querySelector('.odczucia input').checked"),true)
+    await js("document.querySelector('.odczucia input').click()")
+    await klik('Zapisz zmianę')
+    await ekran('Samopoczucie zapisane.')
+    sessionId=undefined
+    await polecenie('Target.closeTarget',{targetId})
+    sessionId=trener
+    await polecenie('Page.bringToFront')
+    await ekran('Plan tygodnia')
+    await klik('Analiza serii')
+    await ekran('Dodaj komentarz')
+    assert.equal(await js("document.body.innerText.includes('Spokojne tempo')"),false)
+    console.log('Dwie karty • wycofanie udostępnienia oceny bez cofania relacji')
+  }
   await klik('Dodaj komentarz')
   await foto('analiza-serii','Komentarz zapisany przy serii.')
   await klik('Wróć do planowania')
@@ -638,6 +673,8 @@ try{
   const baza='https://appassets.androidplatform.net/'
   const zApk=process.env.BM_ZASOBY_APK
   const dir=zApk||join(profil,'pakiet')
+  let aktywne=process.env.BM_POPRZEDNIE_APK||dir
+  if(aktywne!==dir)assert.ok(zApk,'Wskaż też zweryfikowane assets nowego pakietu')
   const pliki=przygotuj(join(profil,'pakiet'))
   if(zApk){
     for(const n of pliki){
@@ -657,7 +694,7 @@ try{
     await polecenie('Fetch.fulfillRequest',{requestId,responseCode:200,responseHeaders:[
       {name:'Content-Type',value:typ+'; charset=utf-8'},
       {name:'Content-Security-Policy',value:polityka}
-    ],body:readFileSync(join(dir,nazwa)).toString('base64')})
+    ],body:readFileSync(join(aktywne,nazwa)).toString('base64')})
   }}
   await polecenie('Fetch.enable',{patterns:[{urlPattern:'*'}]})
   await polecenie('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'})
@@ -723,6 +760,10 @@ try{
   console.log('Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16')
   await klik('Wróć do tygodnia')
   await ekran('Jedzenie · 650 kcal')
+  if(aktywne!==dir){
+    aktywne=dir
+    console.log('Zmiana zasobów 0.4 na 0.5 przy zachowaniu tego samego IndexedDB')
+  }
   await polecenie('Page.removeScriptToEvaluateOnNewDocument',{identifier:pierwszaData})
   await zamroz('2026-01-04T23:01:00Z')
   await polecenie('Emulation.setTimezoneOverride',{timezoneId:'Asia/Tokyo'})
@@ -741,6 +782,22 @@ try{
   await ekran('Dziś nie ma jeszcze wpisów.')
   await klik('Historia')
   await foto('mobile-historia','2025-12-30 · Ukończono')
+  await js("document.querySelector('.odczucia').open=true")
+  await ekran('Zapisz ocenę')
+  assert.equal(await js("document.querySelector('.odczucia input')===null"),true)
+  await js("document.querySelector('.odczucia select').value='mid';document.querySelector('.odczucia textarea').value='Własna notatka'")
+  await klik('Zapisz ocenę')
+  await ekran('Samopoczucie · Przeciętnie')
+  await polecenie('Page.reload',{ignoreCache:true})
+  await ekran('Mój dzień')
+  await klik('Historia')
+  await ekran('Samopoczucie · Przeciętnie')
+  await js("document.querySelector('.odczucia').open=true")
+  assert.equal(await js("document.querySelector('.odczucia textarea').value"),'Własna notatka')
+  await js("document.querySelector('.odczucia select').value='great'")
+  await foto('x-ocena','Zapisz zmianę')
+  await klik('Zapisz zmianę')
+  await ekran('Samopoczucie · Świetnie')
   await ekran('Mobilność · 16/16')
   assert.equal(await js("document.querySelectorAll('article.zapis').length"),1)
   await klik('Plan')
@@ -755,6 +812,8 @@ try{
   await klik('Zakończ i zachowaj postęp')
   await klik('Historia')
   await ekran('2026-01-06 · W toku')
+  await ekran('Samopoczucie · Świetnie')
+  assert.equal(await js("document.querySelectorAll('.odczucia').length"),1)
   await ekran('2025-12-30 · Ukończono')
   assert.equal(await js("document.querySelectorAll('article.zapis').length"),2)
   console.log('Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia')

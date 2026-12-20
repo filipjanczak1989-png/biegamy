@@ -22,3 +22,5 @@ Druga iteracja. Ścieżka B ma próbę cofnięcia zgody z aktywnym widokiem. Śc
 Uzupełnienie J. Restart i odwołanie decyzji w próbnym imporcie przeszły przez lokalne HTTP i SQLite. Korekty dystansu są osobno w pamięci. Przerwanie sesji treningowej i pełna synchronizacja wciąż wymagają próby.
 
 Weekend • porównanie 479ce502 z e14b0f48. APP-001, APP-008 i BIZ-002 przeszły z demonstratora do pracy w toku. Zestawienie [przed i po](WEEKEND_REPORT.md) zachowuje otwarte pozostałe funkcje, w tym pełną zgodność reguł odznak i wydarzeń. Sam odczyt katalogu nie oznacza poprawnego wykonania każdego warunku.
+
+Alpha X • B i C częściowo. Zawodnik po serii może ocenić trening i opcjonalnie pokazać notatkę trenerowi tej serii. Cofnięcie udostępnienia unieważnia widok trenera. Oceny dotyczą serii mobilności. Inne rodzaje treningów nadal wymagają przeniesienia.

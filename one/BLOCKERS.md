@@ -25,3 +25,5 @@ Odbiór e14b0f48. Historyczny problem World 1 m nadal bez rozpoznanej przyczyny.
 Alpha IX. Instalacja APK 0.4 na Samsungu pozostaje niepotwierdzona. Brak kodu wcześniejszego błędu i potwierdzenia transferu. Nie podłączano telefonu. Ścieżki A do J mają częściowe dowody. Brakuje m.in. pełnego katalogu produktów, historii wystąpień grafiku oraz pomiarów długiej gry na docelowych urządzeniach.
 
 World. W próbie po 355c8e34 przy widocznej karcie zaobserwowano nieplanowaną pauzę po opóźnieniu na 17 m. Nie zaliczono przebiegu. W kolejnym po optymalizacji napisów osiągnięto 26 m, lecz nie ustalono przyczyny wcześniejszego opóźnienia.
+
+Alpha X • instalacja na Samsungu pozostaje otwarta. Przejście między zasobami APK w Chrome nie obejmuje aktualizacji pakietu przez Android. Cofnięcie dostępu nie usuwa poznanych informacji ani danych zapisanych wcześniej przez odbiorcę.

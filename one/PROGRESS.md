@@ -111,3 +111,5 @@ Po 85d251fd. Dwa testy przed poprawką ujawniły brak trwałości Studio. Po zmi
 Po odbiorze 355c8e34. Dodano zwalnianie rezerwacji i kontrolę cyklu przy ponowieniu. Bez przywracania wejść po obecności. Rozszerzono pomiar pauzy World oraz ograniczono przepisywanie HUD.
 
 2cb6d01e. Pełna regresja 5044 zaliczone, jedna pominięta, zero błędów. 62976a29 naprawia wyłącznie wybór miejsca mutacji. Wykryto 58/58. Osobna kopia startowa 2cb6d01e. Wznowienie od bieżącego HEAD gałęzi integracyjnej, szczegóły w NEXT_TASKS.md.
+
+Alpha X • wspólny formularz ocen i wersjonowane korekty w SQLite lub lokalnym IndexedDB. APK 0.5 zarchiwizowany lokalnie. Odbiór fizyczny otwarty.

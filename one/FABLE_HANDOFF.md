@@ -45,3 +45,5 @@ Na osobnej czystej gałęzi integracyjnej wykonaj [instrukcję Windows](ODBIOR.m
 3. Zaloguj się na konto zawodnika. Zapisz porcję 150 g przy 200 kcal na 100 g, wybierz dziś w archiwum. Bez innych wpisów oczekuj 300 kcal. Zmień dzień, sprawdź czyszczenie wyników oraz drugie konto. Sprawdź datę przyszłą.
 4. Przejdź do World. Przerwij, zmniejsz jakość, wróć do gry i zakończ. Sprawdź pojedynczy wpis w historii gry i brak nowego wkładu w akcję. Próba automatyczna rozszerza to o utratę WebGL.
 5. Porównaj [macierz](POROWNANIE_IX.md) z [zakresem dodatkowym](INNOWACJE.md). Osobno sprawdź odrzucenia oraz brak surowych danych odwiedzin innych osób w odpowiedzi mojeWizyty.
+
+Alpha X • uruchom node --test one/odczucia.test.mjs i node one/mutacje-ix.mjs. W historii ukończonej serii sprawdź prywatność domyślną, udostępnienie trenerowi tej serii, cofnięcie i ponowny odczyt po restarcie. Wersja lokalna APK nie udostępnia ocen. Zobacz TELEFON.md i ADB.md.

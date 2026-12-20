@@ -62,3 +62,5 @@ Studio. Rozszerzyć stały grafik o wersjonowane wystąpienia zajęć oraz anulo
 Przed skalowaniem Studio zmierzyć wpływ synchronicznego przepisywania całej migawki na czas odpowiedzi drugiej sesji. Porównanie w POMIAR_STUDIO.md.
 
 Rezygnacja przed wejściem jest obsłużona. Pozostają wystąpienia cykliczne i przypisanie stanowiska. Dla World rejestrować długie serie opóźnień na kwalifikowanym urządzeniu, bez automatycznego wznowienia.
+
+Alpha X • wycofanie oceny potwierdzone w dwóch kartach. Następnie rozszerzyć obsługę historii poza mobilność. Samsung według TELEFON.md.

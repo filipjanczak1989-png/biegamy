@@ -4,6 +4,15 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['odczucia.test.mjs','odczucia.mjs',[
+    ['!wpis.dlaTrenera||mozna','true'],
+    ['wersja===wpis.wersja','true'],
+    ['w.comment.length<=500','true']
+  ]],
+  ['odczucia.test.mjs','historia-serii.mjs',[
+    ['r.dla!==k.konto','false'],
+    ['if(nowy&&poprzedni?.dlaTrenera)','if(false)']
+  ]],
   ['mobilny.test.mjs','posilki.mjs',[
     ['Math.round(kcal*gramy/100)===wynik.kcal','true'],
     ['gramy>0&&gramy<=5000','true'],

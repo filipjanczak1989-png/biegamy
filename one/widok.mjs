@@ -1,3 +1,4 @@
+import {formularzOceny,odczucia} from './odczucia.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {jadlo} from './jadlo.mjs'
@@ -100,6 +101,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const blok=el(root,'section','','uwaga')
       el(blok,'b','Mobilność · '+dni[w.dzien]+' · 16/16 ręcznie')
       el(blok,'p','Zapis · '+w.data+(w.aktualna?' · bieżący plan':' · archiwum'))
+      if(!cel)formularzOceny(blok,w,{el,lista,przycisk,api},dalej)
+      else if(w.ocena){
+        el(blok,'p','Samopoczucie · '+odczucia[w.ocena.feel])
+        if(w.ocena.comment)el(blok,'p',w.ocena.comment).style.overflowWrap='anywhere'
+      }
       if(w.komentarz)el(blok,'p','Trener · '+w.komentarz)
       else if(cel){
         const wybor=lista(blok,'Komentarz',h.uwagi.map((tekst,i)=>[i,tekst]))

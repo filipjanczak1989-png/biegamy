@@ -1,10 +1,18 @@
 // Ukończone serie wyłącznie z planu. Data zapisu pochodzi z zegara usługi.
+import {zmiana} from './odczucia.mjs'
 import {dzienTreningu} from './postep.mjs'
 const wymagaj=(ok,kod=409)=>{
   if(!ok)throw Object.assign(Error('Sprawdź wersję serii.'),{kod})
 }
 const uwagi=['Seria ukończona. Jak oceniasz jej trudność?','Dziękuję za zapis. Omówmy zakres ruchu.','Zanotuj proszę odczucia po tej serii.']
 export function historiaSerii(db,wpis,medal){
+  db.exec(`CREATE TABLE IF NOT EXISTS oceny_serii(
+    org TEXT NOT NULL,konto TEXT NOT NULL,seria INTEGER NOT NULL,wersja INTEGER NOT NULL,
+    feel TEXT NOT NULL,comment TEXT NOT NULL,dla TEXT,czas INTEGER NOT NULL,
+    PRIMARY KEY(org,konto,seria,wersja)
+  ) STRICT`)
+  const odczyt=db.prepare('SELECT wersja,feel,comment,dla FROM oceny_serii WHERE org=? AND konto=? AND seria=? ORDER BY wersja DESC LIMIT 1')
+  const zapisz=db.prepare('INSERT INTO oceny_serii VALUES(?,?,?,?,?,?,?,?)')
   const lista=db.prepare("SELECT nr,data,klucz,wartosc,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' ORDER BY nr DESC")
   const komentarz=db.prepare("SELECT wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=? AND rodzaj='uwaga'")
   return async function sesje(p,s,typ,q,teraz=Date.now()){
@@ -56,11 +64,36 @@ export function historiaSerii(db,wpis,medal){
         .sort((a,b)=>b.miesiac.localeCompare(a.miesiac)),
         tydzien:plan.tydzien,serie:plan.serie}
     }
+    const mozna=w=>Boolean(relacja&&w.rodzaj==='trening/'+relacja&&aktywne(w))
+    const ocenaWpisu=w=>{
+      const r=odczyt.get(...zakres,w.nr)
+      if(!r||(trener&&(!mozna(w)||r.dla!==k.konto)))return null
+      return {wersja:r.wersja,feel:r.feel,comment:r.comment,dlaTrenera:mozna(w)&&r.dla===relacja}
+    }
+    if(typ==='ocenaSerii'){
+      wymagaj(!trener,403)
+      pola('nr','wersja','feel','comment','dlaTrenera')
+      const w=historia().find(w=>w.nr===q.nr)
+      wymagaj(w,403)
+      let nowy,poprzedni
+      db.exec('BEGIN IMMEDIATE')
+      try{
+        poprzedni=ocenaWpisu(w)
+        nowy=zmiana(poprzedni,q,mozna(w))
+        if(nowy)zapisz.run(...zakres,q.nr,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?relacja:null,teraz)
+        db.exec('COMMIT')
+      }catch(e){
+        db.exec('ROLLBACK')
+        throw e
+      }
+      if(nowy&&poprzedni?.dlaTrenera)p.zmienionoOcene(s)
+      return {nowy:!!nowy}
+    }
     if(typ==='historiaSerii'){
       pola()
       const wyniki=historia().filter(w=>!trener||aktywne(w)).slice(0,30).map(w=>{
         const uwaga=relacja?komentarz.get(...zakres,autor,'uwaga/'+w.nr):null
-        return {nr:w.nr,data:w.data,dzien:Number(w.klucz.split('/')[2]),aktualna:aktywne(w),
+        return {nr:w.nr,data:w.data,ocena:ocenaWpisu(w),mozna:mozna(w),dzien:Number(w.klucz.split('/')[2]),aktualna:aktywne(w),
           komentarz:uwaga?uwagi[uwaga.wartosc]:null}
       })
       return {wyniki,uwagi:trener?uwagi:[],tydzien:plan.tydzien,wersja:plan.wersja,

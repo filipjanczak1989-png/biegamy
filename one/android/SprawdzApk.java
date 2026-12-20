@@ -95,11 +95,12 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3").contains(args[0]), "Opcje: --test, --kopia, --v2 lub --v3");
+        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3", "--v4").contains(args[0]), "Opcje: --test, --kopia, --v2, --v3 lub --v4");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        int wersja = args.length == 0 ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
+        int wersja = args.length == 0 ? 5 : args[0].equals("--v4") ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
         boolean archiwalny = wersja == 1;
+        if (wersja == 4) apk = projekt.resolve(".cache/wersje/0.4-local/app-debug.apk");
         if (wersja == 3) apk = projekt.resolve(".cache/wersje/0.3-local/app-debug.apk");
         if (wersja == 2) apk = projekt.resolve(".cache/wersje/0.2-local/app-debug.apk");
         if (archiwalny) {
@@ -135,7 +136,7 @@ class SprawdzApk {
         if (wersja >= 3) wymagaj(opis.stream().anyMatch(l -> l.startsWith("application-icon-") &&
                 l.contains("biegamy.png")), "Brak ikony w manifeście");
         Path pakiet = projekt.resolve(archiwalny ? ".cache/pakiet" : ".cache/pakiet-v" + wersja);
-        int liczba = archiwalny ? 16 : wersja == 4 ? 24 : 23;
+        int liczba = archiwalny ? 16 : wersja == 5 ? 25 : wersja == 4 ? 24 : 23;
         try (var zip = new ZipFile(apk.toFile()); var drzewo = Files.walk(pakiet)) {
             skan(zip);
             wymagaj(zip.getEntry("resources.arsc").getMethod() == 0, "Skompresowane zasoby");

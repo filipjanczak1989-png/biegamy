@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root=new URL('../',import.meta.url)
-export const katalog=fileURLToPath(new URL('./.cache/pakiet-v4/',import.meta.url))
+export const katalog=fileURLToPath(new URL('./.cache/pakiet-v5/',import.meta.url))
 const czytaj=f=>readFileSync(new URL(f,root))
 export function przygotuj(cel){
   const pliki=new Map()
@@ -17,7 +17,7 @@ export function przygotuj(cel){
       createHash('sha256').update(dane).digest('hex')!==hash)throw Error('Sprawdź '+f)
     pliki.set(n,dane)
   }
-  for(const n of ['panel.mjs','lista-tygodnia.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','tygodnie.mjs','jadlo.mjs'])dodaj(n,n)
+  for(const n of ['panel.mjs','lista-tygodnia.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','tygodnie.mjs','jadlo.mjs','odczucia.mjs'])dodaj(n,n)
   dodaj('js/jedzenie-paliwo.mjs','../js/jedzenie-paliwo.mjs')
   dodaj('alive.js','next-lokalny/czeslaw-next/alive/alive.js')
   function fragment(f,a,b){

@@ -37,7 +37,7 @@ Odtworzyć zapis po awarii, ponowić i przeliczyć po korekcie bez podwojenia.
 
 ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru
 ---|---|---|---|---|---
-APP-002 | P0 | Samopoczucie, notatki i odczucia | Nie rozpoczęto | Nie rozpoczęto | odbiór w One
+APP-002 | P0 | Samopoczucie, notatki i odczucia | Nie rozpoczęto | W trakcie | pozostałe aktywności, dziennik i telefon
 APP-003 | P0 | Historia, trening ręczny, import | Demonstrator | Demonstrator | dostawcy i pełny dziennik
 APP-008 | P0 | Dziennik jedzenia, produkty i porcje | W trakcie | W trakcie | katalog produktów i kompletna zgodność
 APP-009 | P0 | Posiłki, przepisy, podsumowania i cele | Demonstrator | Demonstrator | przepisy i cele żywieniowe

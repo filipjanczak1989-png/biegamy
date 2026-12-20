@@ -1,3 +1,4 @@
+import {formularzOceny} from './odczucia.mjs'
 import {listaTygodnia} from './lista-tygodnia.mjs'
 import {jadlo} from './jadlo.mjs'
 import './alive.js'
@@ -47,6 +48,7 @@ export async function telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzi
       const r=el(root,'article','','zapis')
       el(r,'small',w.dataPlanu+' · '+(w.ukonczona?'Ukończono':s.tydzien===w.tydzien?'W toku':'Nieukończone'))
       el(r,'h2',w.nazwa+' · '+w.liczba+'/16')
+      if(w.ukonczona)formularzOceny(r,w,{el,lista,przycisk,api},pokaz)
       if(w.tydzien===s.tydzien)start(r)
     }
     return

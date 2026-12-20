@@ -193,3 +193,7 @@ Rezygnacja. Nowy test przed zmianą 4/5, po niej 5/5. Wraz z platformą 20/20. R
 Pierwszy skrypt mutacji potem przerwał pracę. Warunek nieobecności występuje teraz przy potwierdzaniu wejścia oraz przy odwołaniu. Kontrola unikalności znalazła dwa miejsca. Poprawka 62976a2916479016ca74c022be3737f3ff12c751 wskazuje otoczenie warunku w skrypcie. Kod produktu i asercje bez zmian. Lokalna powtórka zakończona wykryciem 32/32, 10/10 oraz 16/16. Dwie operacje mają osobne mutacje. Instrukcja w FABLE_HANDOFF.md.
 
 Porównanie rejestru przez git show dla 6153e820 i 2cb6d01e. Po 179 identyfikatorów, brak przesunięć kategorii, pierwotne statusy zgodne z zamrożonym plikiem JSON. Ponowne sprawdzenie lokalnych sum SHA-256 wersji 0.1 do 0.4 dało cztery zgodne wyniki.
+
+Alpha X • odczucia.test.mjs 3/3, mobilny, android i historia-serii 10/10. Chrome na zasobach APK 0.4 i 0.5 odczytał historię po zmianie tygodnia i zachował korektę oceny. World 26 m, próbka 41 FPS, bez utraty WebGL. Po tej próbie dodano unieważnienie widoku trenera sprawdzone w teście usługi. Pierwsze uruchomienie mutacji przerwał błędny selektor porównania wersji. Po jego poprawieniu mutacje-ix.mjs wykrył 21/21.
+
+One wraz z World i Next 127/127. Dodatkowa próba dwóch kart zakończyła się błędem Brak Chromium po przerwaniu połączenia z narzędziem. Ponowienie na nowym profilu potwierdziło cofnięcie udostępnienia bez utraty możliwości komentowania serii, osobno cofnięcie zgody podczas rozmowy. World 26 m, 10 punktów, pojedynczy odczyt 48 FPS. Brak dowodu rozwiązania wcześniejszego przestoju.

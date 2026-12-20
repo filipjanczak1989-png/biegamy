@@ -2,9 +2,9 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 41
+- W trakcie · 42
 - Demonstrator · 79
-- Nie rozpoczęto · 30
+- Nie rozpoczęto · 29
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
 - Wymaga sprzętu · 9
@@ -16,13 +16,13 @@ ONE-002 | Mapa modułów i zależności | W trakcie • indeks | Dokumentacja ·
 ONE-003 | Historia decyzji i gałęzi | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-004 | Reguły dostępu i dane | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-005 | Zasoby, licencje i identyfikatory | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
-ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug 0.1 do 0.4 | Dokumentacja · [TELEFON.md](TELEFON.md) | apksigner API 33, DEX 12/12, 24 zasoby, ikona | Samsung, aktualizacja danych i pozostałe moduły
+ONE-006 | Jeden APK z ciągłością podpisu | W trakcie • debug 0.1 do 0.5 | Dokumentacja · [TELEFON.md](TELEFON.md) | apksigner API 33, 3 DEX, 25 zasobów, ikona | Samsung, aktualizacja danych i pozostałe moduły
 ONE-007 | Wspólne konto, profil i ustawienia | Demonstrator • logowanie w usłudze lokalnej | Próba częściowa · [bilety.test.mjs](bilety.test.mjs), [widoki/mobile-logowanie.jpg](widoki/mobile-logowanie.jpg) | równoległe loginy, kod jednorazowy i Enter | konto docelowe i profil
 ONE-008 | Wersja webowa i PWA | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-009 | Zachować niezależny plik Next | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 ONE-010 | Opcjonalne moduły pobierane z kontrolą integralności | W trakcie • indeks | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | kontrola statyczna | pełny przegląd dynamiczny
 APP-001 | Dzień, kalendarz i przypomnienia | W trakcie • dzień, tydzień i cel | Próba częściowa · [mobilny.test.mjs](mobilny.test.mjs), [klub.test.mjs](klub.test.mjs), [widoki/dzien-nowy.jpg](widoki/dzien-nowy.jpg) | Chrome 390, 820 i 1366 px, offline dwa tygodnie | przypomnienia i zgodność całego dnia
-APP-002 | Samopoczucie, notatki i odczucia | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-002 | Samopoczucie, notatki i odczucia | W trakcie • ocena i komentarz po mobilności | Próba częściowa · [odczucia.test.mjs](odczucia.test.mjs), [widoki/x-ocena.jpg](widoki/x-ocena.jpg), [widoki/x-trener.jpg](widoki/x-trener.jpg) | odczyt po zmianie tygodnia, korekta, dostęp trenera i wycofanie | pozostałe aktywności, dziennik i telefon
 APP-003 | Historia, trening ręczny, import | Demonstrator • historia próbnych importów | Próba częściowa · [korekty.test.mjs](korekty.test.mjs) | korekty i ponowienia | dostawcy i pełny dziennik
 APP-004 | Generator, plan dnia i plan trenera | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-005 | Realizacja i analiza treningów | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
