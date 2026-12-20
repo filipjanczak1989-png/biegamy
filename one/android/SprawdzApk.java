@@ -95,11 +95,12 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3", "--v4", "--v5", "--v6").contains(args[0]), "Opcje: --test, --kopia, --v2, --v3, --v4, --v5 lub --v6");
+        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3", "--v4", "--v5", "--v6", "--v7").contains(args[0]), "Opcje: --test, --kopia, --v2, --v3, --v4, --v5 --v6 lub --v7");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        int wersja = args.length == 0 ? 7 : args[0].equals("--v6") ? 6 : args[0].equals("--v5") ? 5 : args[0].equals("--v4") ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
+        int wersja = args.length == 0 ? 8 : args[0].equals("--v7") ? 7 : args[0].equals("--v6") ? 6 : args[0].equals("--v5") ? 5 : args[0].equals("--v4") ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
         boolean archiwalny = wersja == 1;
+        if (wersja == 7) apk = projekt.resolve(".cache/wersje/0.7-local/app-debug.apk");
         if (wersja == 6) apk = projekt.resolve(".cache/wersje/0.6-local/app-debug.apk");
         if (wersja == 5) apk = projekt.resolve(".cache/wersje/0.5-local/app-debug.apk");
         if (wersja == 4) apk = projekt.resolve(".cache/wersje/0.4-local/app-debug.apk");
@@ -138,7 +139,7 @@ class SprawdzApk {
         if (wersja >= 3) wymagaj(opis.stream().anyMatch(l -> l.startsWith("application-icon-") &&
                 l.contains("biegamy.png")), "Brak ikony w manifeście");
         Path pakiet = projekt.resolve(archiwalny ? ".cache/pakiet" : ".cache/pakiet-v" + wersja);
-        int liczba = archiwalny ? 16 : wersja == 7 ? 26 : wersja >= 5 ? 25 : wersja == 4 ? 24 : 23;
+        int liczba = archiwalny ? 16 : wersja >= 7 ? 26 : wersja >= 5 ? 25 : wersja == 4 ? 24 : 23;
         try (var zip = new ZipFile(apk.toFile()); var drzewo = Files.walk(pakiet)) {
             skan(zip);
             wymagaj(zip.getEntry("resources.arsc").getMethod() == 0, "Skompresowane zasoby");

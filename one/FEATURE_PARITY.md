@@ -56,3 +56,5 @@ D • wizyta poranna. Klient rezerwuje, recepcja potwierdza wejście i start. Za
 Alpha XII • INN-01. Właściciel → Podcast Studio → Otwórz okno OBS → zatwierdź kwestię i zgodę próbną → emisja → cofnięcie. Osobne okno wyświetla wybraną planszę bez formularza realizatora. Tylko fikcyjny scenariusz.
 
 Coach • Wycofanie ostatniej kopii pokazuje wszystkie zmieniane plany, daty i zakres. Identyfikacja odbiorców wymaga aktualnej roli i relacji. Próba --biegi i terminy.test.mjs.
+
+APP-009 • cele białka, tłuszczu i węglowodanów od polskiej daty zapisu. Suma w gramach obejmuje wyłącznie dni z celem i etykietą dla każdego wpisu. Każda porcja zaokrąglana do 0,1 g. Wpisy bez składu zachowują energię. Korekta przepisu zmienia katalog przy zachowaniu identyfikatora oraz danych spożytej porcji. Testy SQLite i IndexedDB w Chrome.

@@ -62,7 +62,7 @@ test('Tydzień tylko własnych wpisów po restarcie, zero kcal różne od braku 
 })
 
 test('Własne produkty, przepis wagowy, cele od daty i prywatność po otwarciu bazy',async()=>{
-  const {celEnergii}=await import('./posilki.mjs')
+  const {celEnergii,celMakro}=await import('./posilki.mjs')
   const plik=join(mkdtempSync(join(tmpdir(),'kuchnia-')),'klub.db')
   let k=klub(plik)
   try{
@@ -92,5 +92,30 @@ test('Własne produkty, przepis wagowy, cele od daty i prywatność po otwarciu 
     assert.equal(zapisz({},p.otworz('demo','bm','zawodnik')).wersja,0)
     assert.throws(()=>zapisz({cel:'b2'},p.otworz('demo','bm','trener')),{kod:403})
     assert.throws(()=>zapisz({...cel,wersja:5,celKcal:-1}),{kod:400})
+    const makro={wersja:5,data,celMakro:[80,60,220]}
+    for(const zle of [[1],[],[-2,2,2],[0,20,20],[1,2,3,4],['1',2,3]])assert.throws(()=>zapisz({...makro,celMakro:zle}),{kod:400})
+    assert.throws(()=>zapisz(makro,p.otworz('demo','bm','trener')),{kod:403})
+    zapisz(makro)
+    assert.equal(zapisz(makro).wersja,6)
+    const edycja={...przepis,wersja:6,przepisId:x.id,ingredients:[{id:2,gramy:100}]}
+    assert.throws(()=>zapisz({...edycja,przepisId:100}),{kod:409})
+    zapisz(edycja)
+    assert.throws(()=>zapisz({...edycja,title:'Inna'}),{kod:409})
+    k.zamknij()
+    k=klub(plik)
+    const wynik=zapisz()
+    assert.equal(wynik.przepisy.length,1)
+    assert.equal(wynik.przepisy[0].id,x.id)
+    assert.equal(wynik.przepisy[0].kcal,100)
+    assert.equal(celMakro(wynik,'2026-01-04'),null)
+    assert.deepEqual(celMakro(wynik,data),makro.celMakro)
+    assert.equal(celMakro(zapisz({wersja:7,data,celMakro:null}),data),null)
   }finally{k.zamknij()}
+})
+
+test('Porównanie uwzględnia zmianę celu, brak etykiety, pusty dzień i wyłączenie',async()=>{
+  const {porownajMakro}=await import('./posilki.mjs')
+  const k={celeMakro:[{data:'2025-12-30',gramy:[60,40,120]},{data:'2026-01-01',gramy:[80,60,240]},{data:'2026-01-03',gramy:null}]}
+  const dni=['2025-12-29','2025-12-30','2025-12-31','2026-01-01','2026-01-02','2026-01-03'].map((data,i)=>({data,wpisy:i===4?0:1,porcje:i===2?0:1,makro:[0.1,4,50]}))
+  assert.deepEqual(porownajMakro(k,dni),{ile:2,puste:1,braki:1,cel:[140,100,360],zapis:[0.2,8,100]})
 })

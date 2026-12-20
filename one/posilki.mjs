@@ -79,7 +79,7 @@ export function bilansPosilkow(daty,wyniki){
       sprawdz(Array.isArray(d.makro)&&d.makro.length===3&&d.makro.every(x=>Number.isFinite(x)&&x>=0),503)
       d.makro.forEach((g,j)=>suma[j]+=Math.round(g*10))
     }
-    return {data,wpisy:d.lista.length,kcal:d.lista.length?d.kcal:null}
+    return {data,wpisy:d.lista.length,porcje:d.porcje,makro:d.makro??null,kcal:d.lista.length?d.kcal:null}
   })
   return {dni,wpisy,porcje,kcal:wpisy?kcal:null,makro:porcje?suma.map(x=>x/10):null}
 }
@@ -95,6 +95,13 @@ export function kuchnia(stan,q,dzis){
   if(q.wersja===k.wersja-1&&klucz===k.ostatni)return k
   sprawdz(q.wersja===k.wersja,409)
   const nowy={...k,wersja:k.wersja+1,ostatni:klucz}
+  if(q.celMakro!==undefined){
+    pola('celMakro')
+    const m=q.celMakro
+    sprawdz(m===null||Array.isArray(m)&&m.length===3&&[...m].every(x=>Number.isSafeInteger(x)&&x>0&&x<=5000))
+    nowy.celeMakro=[...(k.celeMakro??[]),{data:dzis,gramy:m?.slice()??null}]
+    return nowy
+  }
   if(q.celKcal!==undefined){
     pola('celKcal')
     sprawdz(q.celKcal===null||Number.isInteger(q.celKcal)&&q.celKcal>=1&&q.celKcal<=10000)
@@ -103,7 +110,9 @@ export function kuchnia(stan,q,dzis){
   }
   sprawdz(typeof q.title==='string'&&q.title.trim()===q.title&&q.title.length>=1&&q.title.length<=60&&!/[\x00-\x1f]/.test(q.title))
   const pole=q.ingredients===undefined?'produkty':'przepisy'
-  sprawdz(k[pole].length<500&&!k[pole].some(x=>x.title.toLowerCase()===q.title.toLowerCase()),409)
+  const zmiana=q.przepisId!==undefined
+  if(zmiana)sprawdz(pole==='przepisy'&&k.przepisy.some(x=>x.id===q.przepisId),409)
+  sprawdz((zmiana||k[pole].length<500)&&!k[pole].some(x=>x.id!==q.przepisId&&x.title.toLowerCase()===q.title.toLowerCase()),409)
   const wpis={title:q.title,id:nowy.wersja}
   if(pole==='produkty'){
     pola('title,kcal,bialko,tluszcz,wegle')
@@ -111,7 +120,7 @@ export function kuchnia(stan,q,dzis){
     sprawdzEtykiete(q)
     Object.assign(wpis,{kcal,bialko,tluszcz,wegle})
   }else{
-    pola('title,ingredients,instrukcja')
+    pola('title,ingredients,instrukcja'+(zmiana?',przepisId':''))
     sprawdz(typeof q.instrukcja==='string'&&q.instrukcja.length<=500)
     sprawdz(Array.isArray(q.ingredients)&&q.ingredients.length>=1&&q.ingredients.length<=20)
     const suma={kcal:0,bialko:0,tluszcz:0,wegle:0}
@@ -123,15 +132,42 @@ export function kuchnia(stan,q,dzis){
       masa+=x.gramy
       sprawdz(masa<=5000)
       for(const n of Object.keys(suma))suma[n]+=produkt[n]*x.gramy
-      return {item:produkt.title,gramy:x.gramy}
+      return {item:produkt.title,gramy:x.gramy,id:x.id}
     })
     for(const n of Object.keys(suma))wpis[n]=suma[n]/masa
     wpis.instrukcja=q.instrukcja
     wpis.gramy=masa
   }
-  nowy[pole]=[...k[pole],wpis]
+  // Dziennik przechowuje migawkę etykiety porcji, nigdy odwołanie do zmiennej receptury.
+  if(zmiana){
+    wpis.id=q.przepisId
+    nowy.przepisy=k.przepisy.map(x=>x.id===wpis.id?wpis:x)
+  }else nowy[pole]=[...k[pole],wpis]
   return nowy
 }
 export function celEnergii(k,data){
   return k.cele.filter(w=>w.data<=data).sort((a,b)=>a.data.localeCompare(b.data)).at(-1)?.kcal??null
+}
+
+export function celMakro(k,data){
+  return (k.celeMakro??[]).findLast(w=>w.data<=data)?.gramy??null
+}
+// Sumy porównywalne tylko dla dni z celem i składem każdej zapisanej porcji.
+export function porownajMakro(k,dni){
+  const wynik={ile:0,braki:0,puste:0,cel:[0,0,0],zapis:[0,0,0]}
+  for(const d of dni){
+    const cel=celMakro(k,d.data)
+    if(!cel)continue
+    if(!d.wpisy)wynik.puste++
+    else if(d.porcje!==d.wpisy||!d.makro)wynik.braki++
+    else{
+      wynik.ile++
+      cel.forEach((g,i)=>{
+        wynik.cel[i]+=g
+        wynik.zapis[i]+=Math.round(10*d.makro[i])
+      })
+    }
+  }
+  wynik.zapis=wynik.zapis.map(x=>x/10)
+  return wynik
 }

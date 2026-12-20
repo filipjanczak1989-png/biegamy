@@ -1,5 +1,5 @@
 import '../js/przepisy-szukaj.mjs'
-import {celEnergii,skladPorcji} from './posilki.mjs'
+import {celEnergii,skladPorcji,celMakro,porownajMakro} from './posilki.mjs'
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   const zaplanowane=d.tydzien?.biegowy?.[d.tydzien.indeks]
@@ -83,6 +83,25 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
       return 'Zapisano cel.'
     })
     if(cel)przycisk(w,'Wyłącz cel',()=>dodaj({celKcal:null}))
+    const celDnia=celMakro(k,d.data)
+    const cele=el(zawartosc,'div','','wiersz')
+    const gramy=['Białko','Tłuszcz','Węglowodany'].map((n,i)=>{
+      const x=pole(cele,n+' (g)','number',5000)
+      x.step=x.min=1
+      if(celDnia)x.value=celDnia[i]
+      return x
+    })
+    przycisk(cele,'Zapisz makro',async()=>{
+      if(!gramy.every(x=>x.reportValidity()))return 'Podaj cele w pełnych gramach.'
+      await dodaj({celMakro:gramy.map(x=>x.valueAsNumber)})
+      return 'Zapisano cele w gramach.'
+    })
+    if(celDnia){
+      przycisk(cele,'Wyłącz cele w gramach',()=>dodaj({celMakro:null}))
+      el(zawartosc,'p','Cel dzienny w gramach · '+sklad(celDnia))
+      if(d.lista.length&&d.porcje===d.lista.length)el(zawartosc,'p','Zapisano dziś · '+sklad(d.makro))
+      else el(zawartosc,'p',d.lista.length?'Nie wszystkie wpisy zawierają skład.':'Brak wpisów do porównania.')
+    }
     const produkt=el(zawartosc,'details')
     el(produkt,'summary','Dodaj produkt z etykiety')
     el(produkt,'p','Wartości na 100 g')
@@ -108,12 +127,17 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     instrukcja.required=false
     const listaPol=el(przepis,'div')
     const czesci=new Map()
-    function skladnik(){
+    let przepisId
+    function skladnik(sklad){
       if(czesci.size>=20)return 'Maksymalnie 20 składników.'
       const r=el(listaPol,'div','','wiersz')
       const wybor=lista(r,'Produkt',k.produkty.map(x=>[x.id,x.title]))
       const masa=pole(r,'Masa (g)','number',5000)
       masa.min=masa.step=1
+      if(sklad?.item){
+        wybor.value=String(sklad.id??k.produkty.find(p=>p.title===sklad.item)?.id)
+        masa.value=sklad.gramy
+      }
       czesci.set(r,{wybor,masa})
       przycisk(r,'Pomiń',()=>{
         czesci.delete(r)
@@ -121,18 +145,19 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
       })
     }
     skladnik()
+    przycisk(przepis,'Anuluj zmiany',()=>pokaz(k))
     przycisk(przepis,'Kolejny składnik',skladnik)
     przycisk(przepis,'Zapisz przepis',async()=>{
       const title=tytul.value.trim()
       if(!title||!czesci.size)return 'Podaj nazwę i składniki.'
-      if(k.przepisy.some(x=>x.title.toLowerCase()===title.toLowerCase()))return 'Masz już taki przepis.'
+      if(k.przepisy.some(x=>x.id!==przepisId&&x.title.toLowerCase()===title.toLowerCase()))return 'Masz już taki przepis.'
       const ingredients=[]
       for(const {wybor,masa} of czesci.values()){
         if(!masa.reportValidity())return 'Sprawdź masę składników.'
         ingredients.push({id:Number(wybor.value),gramy:masa.valueAsNumber})
       }
       if(ingredients.reduce((s,x)=>s+x.gramy,0)>5000)return 'Łączna masa przekracza 5 kg.'
-      await dodaj({title,ingredients,instrukcja:instrukcja.value.trim()})
+      await dodaj({title,ingredients,instrukcja:instrukcja.value.trim(),...(przepisId?{przepisId}:{})})
       return 'Zapisano przepis.'
     })
     el(zawartosc,'h3','Moje produkty i przepisy')
@@ -151,6 +176,18 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
         if(x.ingredients){
           for(const y of x.ingredients)el(d,'p',y.item+' · '+y.gramy+' g')
           el(d,'p',x.instrukcja)
+          przycisk(d,'Zmień przepis',()=>{
+            przepisId=x.id
+            tytul.value=x.title
+            instrukcja.value=x.instrukcja
+            czesci.clear()
+            listaPol.replaceChildren()
+            x.ingredients.forEach(skladnik)
+            przepis.querySelector('summary').textContent='Edytujesz przepis · '+x.title
+            przepis.open=true
+            tytul.focus()
+            return 'Zapisane porcje zachowają dotychczasowe wartości.'
+          })
           el(d,'small','Masa składników przed przygotowaniem · '+x.gramy+' g')
         }
         const {kcal,bialko,tluszcz,wegle}=x
@@ -206,8 +243,16 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     el(raport,'strong',b.wpisy?'Zapisana energia · '+b.kcal+' kcal':'Brak wpisów w tym okresie.')
     if(b.makro)el(raport,'p','Skład z etykiet ('+b.porcje+' z '+b.wpisy+') · '+sklad(b.makro))
     const k=await api('kuchnia',{})
+    const zgodne=porownajMakro(k,b.dni)
+    if(zgodne.ile+zgodne.braki+zgodne.puste){
+      el(raport,'p','Dni z celem i pełnym składem · '+zgodne.ile+' · Niepełny skład · '+zgodne.braki+' · Brak wpisów · '+zgodne.puste)
+      if(zgodne.ile){
+        el(raport,'p','Suma celów za dni z pełnym składem · '+sklad(zgodne.cel))
+        el(raport,'p','Zapisano w tych dniach · '+sklad(zgodne.zapis))
+      }
+    }
     for(const w of b.dni){
-      const r=el(raport,'div','','linia')
+      const r=el(raport,'div','','linia dzien-jedzenia')
       el(r,'span',w.data)
       const cel=celEnergii(k,w.data)
       if(cel)el(r,'span','Cel · '+cel+' kcal')

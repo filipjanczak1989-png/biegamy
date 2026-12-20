@@ -156,3 +156,8 @@ details[open]{border-left:2px solid var(--linia);padding-left:16px}
  .przewodnik{max-width:none;margin-top:2vh}
  .przewodnik button,.przewodnik select,.przewodnik output{font-size:2vw;min-height:3vh}
 }
+
+.linia.dzien-jedzenia{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+.linia.dzien-jedzenia span{min-width:0}
+.dzien-jedzenia strong{grid-row:1;grid-column:2;text-align:right}
+.dzien-jedzenia span:nth-child(2){grid-column:1/-1;color:#ff9968}
