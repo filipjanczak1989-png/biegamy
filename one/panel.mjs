@@ -79,6 +79,7 @@ async function sciezki(a){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
+  if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.zgoda){
     const info=await api('powiadomienia').catch(e=>{
       if(['401','403'].includes(e.message))throw e
@@ -148,7 +149,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -446,7 +447,7 @@ async function studio(k){
     if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
     kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
     el(root,'h2','Grafik zajęć')
-    el(root,'p','Rezerwacje i raporty próbne są dostępne do restartu serwera.')
+    el(root,'p',s.trwale?'Rezerwacje, wejścia i raporty wizyt zostają na tym serwerze.':'Rezerwacje i raporty próbne są dostępne do restartu serwera.')
     for(const z of s.zajecia){
       const d=el(root,'div','','linia')
       el(d,'b',z.godzina+'   '+z.nazwa)

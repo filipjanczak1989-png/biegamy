@@ -1,0 +1,58 @@
+// Zmieniamy wyłącznie moduł w pamięci osobnego procesu Node. Bez edycji klonu.
+import {spawnSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+
+const grupy=[
+  ['mobilny.test.mjs','posilki.mjs',[
+    ['Math.round(kcal*gramy/100)===wynik.kcal','true'],
+    ['gramy>0&&gramy<=5000','true'],
+    ['<=100.00001,503','<=200,503'],
+    ['makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001,503','true,503'],
+    ['porcje?suma.map(x=>x/10):null','suma.map(x=>x/10)']
+  ]],
+  ['klub.test.mjs','posilki.mjs',[
+    ['q.data<=dzis','true'],
+    ['new Date(ms).toISOString().slice(0,10)===q.data','true']
+  ]],
+  ['wizyty.test.mjs','platforma.mjs',[
+    ['k.wejscia--','k.wejscia-=2'],
+    ['odtworzWizyty(migawka.wizyty)','odtworzWizyty([])'],
+    ['if(z.miejsce!==k.miejsce||!z.lista.includes(id))','if(z.miejsce!==k.miejsce)'],
+    ['wymagaj(dostepDoWizyt(k))','wymagaj(true)']
+  ]],
+  ['world/test.mjs','world/gra.mjs',[
+    ['dt>.5','dt>=.5'],
+    ['dt>.5','dt>1'],
+    ['if(meta)dt=(petla-s.m)/s.v','']
+  ]]
+]
+
+function uruchom(test,plik,z,na){
+  const opcje=['--test','--test-reporter=tap',test]
+  if(z){
+    const adres=new URL(plik,import.meta.url)
+    assert.equal(readFileSync(adres,'utf8').split(z).length,2,z)
+    const kod=`import {registerHooks} from 'node:module'
+      registerHooks({load(url,ctx,next){
+        const m=next(url,ctx)
+        if(url!==${JSON.stringify(adres.href)})return m
+        return {...m,source:Buffer.from(m.source).toString().replace(${JSON.stringify(z)},${JSON.stringify(na)})}
+      }})`
+    opcje.unshift('--import','data:text/javascript,'+encodeURIComponent(kod))
+  }
+  const w=spawnSync(process.execPath,opcje,{cwd:new URL('.',import.meta.url),encoding:'utf8',timeout:30000})
+  assert.ifError(w.error)
+  assert.equal(w.status,z?1:0,z||w.stdout)
+  if(z)assert.match(w.stdout,/ERR_ASSERTION/,w.stdout)
+}
+
+let liczba=0
+for(const [test,plik,zmiany] of grupy){
+  uruchom(test)
+  for(const [z,na] of zmiany){
+    uruchom(test,plik,z,na)
+    console.log(++liczba,'Wykryto',plik,z,'→',na)
+  }
+}
+console.log('Wykryto wszystkie',liczba)

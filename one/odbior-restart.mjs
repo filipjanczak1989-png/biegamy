@@ -48,6 +48,12 @@ async function api(...args){
 const gra={kanal:'d'.repeat(32),nr:1,zrodlo:'symulacja',punkty:10,metry:26}
 let stara
 await testuj(async login=>{
+  const rcp=await login('recepcja')
+  const w={klient:'b2',zajecia:'rano'}
+  await api('rezerwuj',rcp,w)
+  const statusy=await Promise.all([post('obecnosc',rcp,w),post('obecnosc',rcp,w)])
+  assert.deepEqual(statusy.map(x=>x.status).sort(),[200,409])
+  await api('rozpocznij',rcp,w)
   const s=stara=await login('b2')
   const {data}=await api('dzien',s)
   const q={pora:0,data,kcal:340,klucz:'a'.repeat(32)}
@@ -61,6 +67,16 @@ await testuj(async login=>{
 await testuj(async login=>{
   assert.notEqual((await post('dzien',stara)).status,200)
   const s=await login('b2')
+  const rcp=await login('recepcja')
+  const w={klient:'b2',zajecia:'rano'}
+  assert.equal((await post('obecnosc',rcp,w)).status,409)
+  await api('zakoncz',rcp,w)
+  const moje=await api('mojeWizyty',s)
+  assert.equal(moje.wejscia,3)
+  assert.equal(moje.wpisy.length,1)
+  assert.ok(moje.wpisy[0].start>0&&moje.wpisy[0].koniec>=moje.wpisy[0].start)
+  assert.equal((await post('mojeWizyty',rcp)).status,403)
+  assert.equal((await post('mojeWizyty',s,{klient:'demo'})).status,400)
   assert.equal((await api('dzien',s)).kcal,340)
   assert.equal((await api('medale',s)).zmiany.length,4)
   assert.equal((await api('medale',s,{wersja:2})).nowe.length,0)
@@ -69,6 +85,7 @@ await testuj(async login=>{
   assert.equal((await api('historiaGry',s)).length,1)
   assert.equal((await post('wynikGry',s,{...gra,punkty:20})).status,409)
   const inna=await login('f1')
+  assert.deepEqual(await api('mojeWizyty',inna),{wejscia:4,wpisy:[]})
   assert.deepEqual(await api('historiaGry',inna),[])
   assert.equal((await api('dzien',inna)).kcal,0)
   assert.deepEqual((await api('medale',inna)).historia,[])
@@ -76,4 +93,4 @@ await testuj(async login=>{
 for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny']){
   assert.ok(statSync(join(katalog,n+'.sqlite')).size>0)
 }
-console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, izolacja')
+console.log('OK: dwa procesy, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po restarcie, izolacja')

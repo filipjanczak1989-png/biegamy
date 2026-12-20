@@ -56,3 +56,5 @@ Najpierw odtworzyć wynik instalatora na API 33 bez obniżania ochrony. Sprawdzi
 Zbadać pauzę gry po opóźnieniu klatki i odzyskanie renderera. Rozszerzyć kontrolę aktualizacji na telefonie po otrzymaniu wyniku instalatora.
 
 World. Pomiar na fizycznym Chromebooku oraz test długiego oczekiwania przy utraconym kontekście. Pierwotnego zatrzymania przy 1 m nie przypisano żadnej przyczynie bez śladu z konkretnej sesji.
+
+Studio. Rozszerzyć stały grafik o wersjonowane wystąpienia zajęć oraz anulowanie rezerwacji przed obecnością. Dołączyć kwalifikowane stanowisko do wizyty i przetestować powitanie bez udostępniania cudzych wpisów.

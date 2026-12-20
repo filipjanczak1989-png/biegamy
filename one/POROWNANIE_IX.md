@@ -121,7 +121,7 @@ ORG-008 | P0 | Pakiety i limity z konfiguracji | Demonstrator | Demonstrator | k
 ORG-009 | P0 | Agregaty i rejestr operatora | Demonstrator | Demonstrator | kontrola dostępu w bazie
 ORG-010 | P0 | Personalizacja kolorów i powitania | Demonstrator | Demonstrator | kontrola dostępu w bazie
 ORG-011 | P0 | Jednorazowe parowanie, odwołanie i diagnostyka | Demonstrator | Demonstrator | kontrola dostępu w bazie
-ORG-012 | P0 | Rezerwacja, miejsca, obecność, karnet | Przetestowano integracyjnie | Przetestowano integracyjnie | grafik w pamięci
+ORG-012 | P0 | Rezerwacja, miejsca, obecność, karnet | Przetestowano integracyjnie | Przetestowano integracyjnie | dwa stałe terminy, brak obsługi cyklicznej
 ORG-013 | P0 | Rozliczenia wyłącznie symulowane | Demonstrator | Demonstrator | kontrola dostępu w bazie
 BIZ-009 | P1 | CRM, umowy, wizyty, pakiety treningowe | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt
 BIZ-010 | P1 | Grafik personelu, zajęcia grupowe i indywidualne | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt

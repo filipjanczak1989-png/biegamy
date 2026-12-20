@@ -7,7 +7,7 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
+  zawodnik:['mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
   trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozpocznij','zakoncz','rozlicz'],
   pracownik:['studio','rezerwuj','obecnosc','rozpocznij','zakoncz'],
@@ -39,11 +39,58 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   // tylko z ról zdefiniowanych w konfiguracji syntetycznej.
   const wzorce=structuredClone(konta)
   const odwolane=new Map()
+  // Kolejność wpisów zastępuje niezależny licznik wizyt i salda karnetu.
+  // Każda para klient i termin ma najwyżej cztery wpisy w grafiku próby.
+  const wizyty=[]
+  function przygotujWizyte(o,k,z,typ,teraz){
+    wymagaj(k.miejsce===z.miejsce)
+    wymagaj(Number.isSafeInteger(teraz)&&teraz>=0,503)
+    if(typ==='rezerwuj'){
+      wymagaj(k.wejscia>0&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)
+      return ()=>z.lista.push(k.id)
+    }
+    wymagaj(z.lista.includes(k.id),409)
+    if(typ==='obecnosc'){
+      wymagaj(k.wejscia>0&&!z.obecni.includes(k.id),409)
+      return ()=>{
+        z.obecni.push(k.id)
+        k.wejscia--
+      }
+    }
+    wymagaj(z.obecni.includes(k.id),409)
+    const sesja=z.sesje?.find(w=>w.klient===k.id)
+    if(typ==='rozpocznij'){
+      wymagaj(!sesja&&!o.zajecia.some(x=>x.sesje?.some(w=>w.klient===k.id&&w.koniec===null)),409)
+      return ()=>{
+        z.sesje??=[]
+        z.sesje.push({klient:k.id,start:teraz,koniec:null})
+      }
+    }
+    wymagaj(typ==='zakoncz'&&sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
+    return ()=>{sesja.koniec=teraz}
+  }
+  function odtworzWizyty(wpisy){
+    wymagaj(Array.isArray(wpisy),503)
+    for(const wpis of wpisy){
+      try{
+        const {org,klient,zajecia,typ,czas}=wpis
+        const o=organizacje.find(x=>x.id===org)
+        const k=o.klienci.find(x=>x.id===klient)
+        const z=o.zajecia.find(x=>x.id===zajecia)
+        wymagaj(k&&z&&Object.keys(wpis).length===5,503)
+        przygotujWizyte(o,k,z,typ,czas)()
+        wizyty.push(wpis)
+      }catch{
+        wymagaj(false,503)
+      }
+    }
+  }
   if(bazaSerii){
     const migawka=bazaSerii.migawka
     const poprzedniFormat=migawka===null||Array.isArray(migawka)
     if(!poprzedniFormat){
-      wymagaj(migawka.format===2&&Array.isArray(migawka.odmowy)&&Array.isArray(migawka.profile)&&migawka.profile.length===profile.length,503)
+      wymagaj([2,3].includes(migawka.format)&&Array.isArray(migawka.odmowy)&&Array.isArray(migawka.profile)&&migawka.profile.length===profile.length,503)
+      if(migawka.format===3)odtworzWizyty(migawka.wizyty)
       for(const {org,konto} of migawka.odmowy){
         const k=konta.find(x=>x.id===konto)
         wymagaj(k&&organizacje.some(o=>o.id===org)&&k.role.some(r=>r.org===org)&&
@@ -95,9 +142,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
   }
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
-  function utrwal(zmiany,odmowy=odwolane){
+  function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
     if(!bazaSerii)return
-    bazaSerii.utrwal({format:2,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>{
+    bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>{
       const w={...a,...zmiany.get(a)}
       return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,zlecenia:w.zlecenia??Array(7).fill(0),
         szkic:w.zgoda?w.szkic:null,historia:w.historia}
@@ -217,9 +264,25 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
       return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
     }
+    const dostepDoWizyt=k=>Boolean(k&&przydzial.miejsca.includes(k.miejsce)&&p.moduly.includes('studio'))
+    if(typ==='mojeWizyty'){
+      wymagaj(Object.keys(q).length===0,400)
+      const {id}=wlasny()
+      const k=znajdz(o.klienci,id)
+      wymagaj(dostepDoWizyt(k))
+      const wpisy=[]
+      for(const z of o.zajecia){
+        if(z.miejsce!==k.miejsce||!z.lista.includes(id))continue
+        const sesja=z.sesje?.find(x=>x.klient===id)
+        wpisy.push({nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
+          start:sesja?.start??null,koniec:sesja?.koniec??null})
+      }
+      return {wejscia:k.wejscia,wpisy}
+    }
     if(typ==='wlasne'){
       const {id,nazwa,tempo,plan,zgoda,cel,metry,tetno}=wlasny()
-      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry,tetno})
+      const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry,tetno,studio})
     }
     if(typ==='zgoda'){
       wymagaj(typeof q.tak==='boolean',400)
@@ -446,35 +509,16 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         audyt()
         return {kod}
       }
-    }else if(typ==='rozpocznij'||typ==='zakoncz'){
+    }else if(['rezerwuj','obecnosc','rozpocznij','zakoncz'].includes(typ)){
       wymagaj(Object.keys(q).length===2,400)
       const k=znajdz(klient,q.klient)
       const z=znajdz(zajecia,q.zajecia)
-      wymagaj(k.miejsce===z.miejsce)
-      wymagaj(z.obecni.includes(k.id),409)
-      const teraz=zegar()
-      const sesja=z.sesje?.find(w=>w.klient===k.id)
-      if(typ==='rozpocznij'){
-        wymagaj(!sesja&&!o.zajecia.some(x=>x.sesje?.some(w=>w.klient===k.id&&w.koniec===null)),409)
-        z.sesje??=[]
-        z.sesje.push({klient:k.id,start:teraz,koniec:null})
-      }else{
-        wymagaj(sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
-        sesja.koniec=teraz
-      }
-    }else if(typ==='rezerwuj'||typ==='obecnosc'){
-      const k=znajdz(klient,q.klient)
-      const z=znajdz(zajecia,q.zajecia)
-      wymagaj(k.miejsce===z.miejsce)
-      wymagaj(k.wejscia>0,409)
-      if(typ==='rezerwuj'){
-        wymagaj(z.lista.length<z.limit&&!z.lista.includes(k.id),409)
-        z.lista.push(k.id)
-      }else{
-        wymagaj(z.lista.includes(k.id)&&!z.obecni.includes(k.id),409)
-        z.obecni.push(k.id)
-        k.wejscia--
-      }
+      const czas=zegar()
+      const zastosuj=przygotujWizyte(o,k,z,typ,czas)
+      const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas}
+      utrwal(new Map(),odwolane,[...wizyty,wpis])
+      wizyty.push(wpis)
+      zastosuj()
     }else if(typ==='rozlicz'){
       return {symulacja:true,pakiet:p.nazwa,wykorzystanie:zuzycie(o),limity:structuredClone(p.limity)}
     }else wymagaj(false)

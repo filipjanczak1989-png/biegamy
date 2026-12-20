@@ -7,7 +7,7 @@ Wynik „część” odnosi się do wskazanego wycinka lokalnego. Brak równowa�
 | A | konto, profil, cel, plan, trening, odznaka i publikacja | brak zgody publicznej | ponowienie zapisu | pozostaje |
 | B | zaproszenie, akceptacja, plan, raport i korekta | cofnięcie zgody | dwie wersje planu | część, platforma i serwer |
 | C | trener, lista, analiza, plan, komunikat i raport | obcy podopieczny | brak tętna | część, proba.mjs |
-| D | rezerwacja, wejście, powitanie, trening i wyjście | brak miejsc | powtórzenie wejścia | część, platforma i Chromium |
+| D | rezerwacja, wejście, powitanie, trening i wyjście | brak miejsc | powtórzenie wejścia | część, wizyty.test.mjs, odbior-restart.mjs, proba.mjs i [raport](widoki/ix-wizyta.jpg). Brak wyboru stanowiska i powitania |
 | E | wybór, pokaz, kalibracja, seria, przerwa, podsumowanie | odmowa kamery | dwie osoby | osobna Alpha Next |
 | F | bieg, pomiar, utrata, odzyskanie i synchronizacja | brak zgody | restart usługi | odbiór urządzenia |
 | G | postać, trasa, źródło, gra, wynik, historia | fałszywe źródło | utrata ruchu | część, granica punktów i testy World |

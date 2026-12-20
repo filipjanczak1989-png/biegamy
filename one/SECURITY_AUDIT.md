@@ -12,3 +12,5 @@ Zakres obejmuje syntetyczne konta, lokalny HTTP, Chrome i statyczny odczyt debug
 | Wyniki | Powtórzenia ręczne. Wirtualna historia nie zasila akcji charytatywnych. Próba ponowienia po restarcie | Brak zatwierdzonego odczytu historii wydarzeń i kwalifikacji Vision |
 
 Przed szerszym dostępem potrzebne są niezależne sprawdzenie izolacji, zakresów zgód i utrwalania danych, potwierdzenie praw do zasobów oraz decyzja właściciela. Wersje testowe uruchamiać lokalnie. Pomiędzy kopiami stosować oddzielne profile przeglądarki. Nie udostępniać plików SQLite, APK ani kluczy w repozytorium.
+
+Studio. Odczyt mojeWizyty ustala klienta z konta bieżącej sesji i sprawdza pakiet oraz lokalizację. Nie przyjmuje identyfikatora klienta. Plan trenerski i zgoda na jego dostęp nie nadają uprawnień do wizyt. Zwracamy jedynie własne rezerwacje i saldo. Powtórzenie wejścia dostaje konflikt. Nie jest to dowód izolacji w produkcji ani obsługi równoczesnych zapisów na wielu serwerach.

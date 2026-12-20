@@ -54,3 +54,9 @@ test('Uszkodzona etykieta nie staje się wynikiem',()=>{
     assert.throws(()=>przelicz([{pora:'Obiad',kcal:300,etykieta}]),{kod:503})
   }
 })
+
+test('Niedozwolona masa porcji mimo zgodnej energii',()=>{
+  for(const gramy of [0,5001]){
+    assert.throws(()=>przelicz([{pora:'Obiad',kcal:gramy,etykieta:[gramy,100,1,1,1]}]),{kod:503})
+  }
+})

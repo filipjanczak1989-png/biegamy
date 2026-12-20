@@ -15,7 +15,7 @@ INN-08 | Recovery | APP-002, NEXT-012, NEXT-013 | Zapis odczuć, spokojny oddech
 INN-09 | Ghost Run | WORLD-010, JOIN-003 | Odtworzenie własnych punktów czasu i dystansu na tej samej wersji trasy | Same sumy końcowe nie wystarczą
 INN-10 | Commentator | NEXT-001, NEXT-006, DATA-006 | Komentarze do postępu, rekordu, pozycji i finiszu z danych zdarzeń. Powtórzenie nie generuje drugiego komunikatu | Cisza przy braku danych
 INN-11 | Group Training | NEXT-014, NEXT-017, ORG-012 | Panel trenera, ekran zajęć, zegar, serie, przerwy, jeden głos, urządzenia uczestników i natychmiastowy Stop | Bez przypisywania nierozróżnionych sylwetek
-INN-12 | Studio Passport | ONE-007, ORG-012, DATA-006 | Historia odwiedzin, wyzwania, odznaki, cele, podróże i rekordy w istniejącym profilu | Izolacja organizacji i źródeł
+INN-12 | Studio Passport | ONE-007, ORG-012, DATA-006 | Historia odwiedzin, wyzwania, odznaki, cele, podróże i rekordy w istniejącym profilu | W toku. Działają [własne wizyty](widoki/ix-wizyta.jpg) i saldo z tego samego karnetu co w recepcji. Brak przypisania urządzeń, podróży i kolekcji. Próba izolacji w wizyty.test.mjs
 INN-13 | Performance Lab | QA-003, QA-007, NEXT-011 | Zgoda, dwie próbki, zwolnienie, oznaczenia, raport i przypisanie ćwiczeń | Nagrania zablokowane. Bez automatycznej oceny i niekwalifikowanej kadencji
 INN-14 | Studio Control Center | ORG-011, NEXT-017, BIZ-013 | Stan sesji, łączność, przypisanie ekranów, wersje, aktualizacja, uruchomienie interfejsu i bezpieczny koniec | Bez zdalnego uruchamiania mechanizmów
 INN-15 | Hardware Wizard | ORG-011, DEV-011 | Inwentaryzacja, warianty Essential, Pro, Signature, instrukcje montażu, parowania i prób | Sam wybór urządzenia nie potwierdza zgodności

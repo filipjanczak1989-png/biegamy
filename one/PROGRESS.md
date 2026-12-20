@@ -103,3 +103,5 @@ Kandydat do odbioru Alpha e14b0f48062f761112b4ec9e340426cadae3c402. Instrukcja i
 Alpha IX. Archiwum posiłków, wspólny widok tygodnia, pakiet 0.4 i diagnostyka ADB. Osobny rejestr INNOWACJE.md i porównanie 179 pozycji POROWNANIE_IX.md bez awansu statusów.
 
 World w One. Zamrożenie czasu i wyniku przy utracie kontekstu. Powrót po ręcznej decyzji. Obniżanie jakości w pauzie. Ostatnia klatka kończy się na mecie.
+
+Po 85d251fd. Dwa testy przed poprawką ujawniły brak trwałości Studio. Po zmianie działają rezerwacja, wejście, rozpoczęcie i zakończenie z odtworzeniem. Widok Moje wizyty pobiera saldo i status wyłącznie z własnego profilu. INN-12 rozpoczęta poza podstawową macierzą.

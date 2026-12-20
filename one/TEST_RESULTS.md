@@ -173,3 +173,7 @@ d1a86da9. 112/112 łącznie, mutacje 32/32 i 10/10. Następna iteracja Coach Pro
 Alpha IX. Testy klubu, mobilne i hosta 19/19. Chrome przeszedł archiwum w widoku dziennika i na rzeczywistych plikach assets APK, zmianę tygodnia, strefy, 650 kcal i 9 g białka z jednej etykiety, wznowienie i ukończenie. Fizyczna instalacja niezweryfikowana. Kompilacja offline 246 s, statyczna weryfikacja czterech wersji, wspólny podpis, 12 DEX, 40 wpisów w ZIP wersji 0.4.
 
 World. Przed poprawką czasu mety 9/10, po poprawce 10/10. Przerwa 501 ms po 1,25 m zatrzymuje grę. Chrome przeszedł pełny scenariusz Medium, 26 m, 10 pkt, chwilowy odczyt 52 FPS, wymuszone opóźnienie 683 ms, widoczny przycisk Low, WEBGL_lose_context i odtworzenie, ręczne wznowienie, jeden wynik. Pierwszej próby po utracie narzędzia nie zaliczono.
+
+85d251fda2c8be70825d29b19f97a1d9dd74d29c. Nowy klon GitHub, pusty cache, 23/23, dwa procesy, czysty Git przed i po. Node 24.12.0, dwa równoległe pliki, 5039 prób w 103 zestawach, 5038 zaliczonych, 0 błędów, 1 pominięta (migracja poza commitem), 447,17 s. Ten przebieg poprzedza zapis wizyt.
+
+Studio. Początkowo 0/2 w wizyty.test.mjs. Po naprawie 123/123 łącznie z World i Next. Powtórzenie odbior-restart.mjs na dwóch procesach OK, równoległe wejście 200 i 409. Nowe mutacje 14/14 po dodaniu próby zerowej i nadmiernej masy z poprawną energią. Wcześniej przeżyło usunięcie walidacji masy. W Chrome dwa przebiegi z wizytą. Drugi sprawdza też puste konto drugiej osoby. Test restartu i przeglądarka są osobnymi próbami.

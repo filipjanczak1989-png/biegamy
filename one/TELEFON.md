@@ -1,16 +1,20 @@
 # BiegaMy One • próba na telefonie bez serwera
 
-## Samsung z Androidem 13 • 0.3-local
+## Samsung z Androidem 13 • 0.4-local
 
 Pierwsza próba właściciela zatrzymała się po rozpoznaniu nazwy. Nie ustalono wersji pliku na telefonie ani kodu błędu. Sama nazwa nie potwierdza pełnego transferu, podpisu lub instalacji. Kod WebView startuje dopiero po uruchomieniu aplikacji.
 
 1. Jeżeli instalacja nadal trwa, nie uruchamiaj drugiej. Zapisz dokładny komunikat i etap. W razie potrzeby użyj dostępnego przycisku Anuluj. Nie kasuj danych instalatora ani wcześniejszej aplikacji.
-2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.3-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
-3. Skopiuj plik do osobnego folderu 0.3-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 826 542 bajty. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
+2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.4-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
+3. Skopiuj plik do osobnego folderu 0.4-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 829 597 bajty. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
 4. W Ustawieniach w sekcji Aplikacje sprawdź, czy próba jest już zainstalowana. Uruchom APK raz z aplikacji Moje pliki. Aktualizacja z tego samego zestawu powinna zachować dane. Jeśli pojawi się ostrzeżenie o blokadzie, konflikcie lub żądanie odinstalowania, zatrzymaj próbę. Nie wyłączaj Play Protect, ochrony producenta ani zasad profilu służbowego.
-5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.3-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
+5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.4-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
 
 Możliwe przyczyny obejmują konflikt pakietu o tym samym identyfikatorze z innym podpisem, próbę obniżenia wersji, brak miejsca, niekompletną kopię lub zatrzymanie przez zabezpieczenia. Żadna nie jest potwierdzona. [Stany instalatora Androida](https://developer.android.com/reference/android/content/pm/PackageInstaller).
+
+Alpha IX. Wersja 0.4-local ma 2 829 597 B. Instrukcja kontroli kopii w [ADB.md](ADB.md). W Jedzeniu dodaj próbny wpis. Wybierz dzisiejszą datę w archiwum, porównaj sumę, zamknij aplikację i ponów odczyt. Nazajutrz sprawdź wczorajszą datę i oddzielny dzisiejszy bilans. Plan wyróżnia dzień według czasu polskiego. Brak kont sieciowych i synchronizacji.
+
+## Archiwalne próby
 
 ## Wersja 0.2-local
 
@@ -61,5 +65,3 @@ Włącz tryb samolotowy, wyłącz Wi-Fi i pozostaw komputer odłączony. Wykonaj
 **Granice odzyskiwania.** Stan jest przechowywany lokalnie w IndexedDB dla danego tygodnia. Po zmianie tygodnia nowy licznik zaczyna się od zera. Ten APK nie ma importu kopii, odtwarzania z chmury ani ekranu dawnych tygodni. Nie czyść pamięci aplikacji i nie odinstalowuj jej w ramach testu. W razie błędu wybierz „Sprawdź zapis” lub „Odśwież”. Jeżeli stan jest niezgodny, przerwij i zapisz numer kroku. Po próbie przywróć poprzednie ustawienia sieci.
 
 Uwaga o wersjach. W źródłach po d4f01327 zmieniono komunikat podsumowania lokalnego na „Wynik zapisano tylko na tym urządzeniu”. Zachowany APK z 0f2ab10e pozostał bez zmian i nadal ma wcześniejszą treść.
-
-Alpha IX. Wersja 0.4-local ma 2 829 597 B. Instrukcja kontroli kopii w [ADB.md](ADB.md). W Jedzeniu dodaj próbny wpis. Wybierz dzisiejszą datę w archiwum, porównaj sumę, zamknij aplikację i ponów odczyt. Nazajutrz sprawdź wczorajszą datę i oddzielny dzisiejszy bilans. Plan wyróżnia dzień według czasu polskiego. Brak kont sieciowych i synchronizacji.

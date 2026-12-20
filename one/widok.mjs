@@ -12,6 +12,34 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
+  if(typ==='Moje wizyty'){
+    const {wpisy,wejscia}=await api('mojeWizyty')
+    el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
+    if(!wpisy.length)el(root,'p','Brak rezerwacji. Po zapisie w recepcji odśwież widok.')
+    for(const w of wpisy){
+      const sekcja=el(root,'section','','zapis')
+      el(sekcja,'h2',w.godzina+' · '+w.nazwa)
+      if(!w.obecny){
+        el(sekcja,'p','Zarezerwowano miejsce. Wejście potwierdzisz w recepcji.')
+        continue
+      }
+      el(sekcja,'p','Obecność potwierdzona · wykorzystano 1 wejście')
+      if(w.start===null)el(sekcja,'strong','Sesja jeszcze się nie rozpoczęła.')
+      else{
+        const data=new Date(w.start).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})
+        el(sekcja,'p','Start · '+data.replace(' o ', ' · '))
+        if(w.koniec===null)el(sekcja,'strong','Sesja trwa.')
+        else{
+          const sekundy=Math.floor((w.koniec-w.start)/1000)
+          const minuty=Math.floor(sekundy/60)
+          const czas=sekundy===0?'poniżej sekundy':(minuty?minuty+' min ':'')+sekundy%60+' s'
+          el(sekcja,'strong','Sesja zakończona · '+czas)
+        }
+      }
+    }
+    if(wpisy.some(w=>w.start!==null))el(root,'small','Godziny według czasu polskiego.')
+    return
+  }
   if(typ==='Raport sezonu'){
     const podsumowanie=el(root,'section')
     const rysuj=async rok=>{
