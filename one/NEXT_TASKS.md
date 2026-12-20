@@ -48,3 +48,5 @@ Próba odbioru dwóch kopii Windows z osobnymi profilami. Pełny World w Chrome 
 Sprawdzić na telefonie 0.3 według TELEFON.md. Zachować dane. Ponowić serię, zmianę tygodnia i odczyt posiłku po aktualizacji.
 
 Próba mobilności z widoku dnia dla zmiany wersji planu, dodanie kalendarza startów z zatwierdzonego źródła, pomiary stabilności World oraz weryfikacja instalatora Samsung.
+
+BIZ-002. Próba fizycznego dotyku i zmiany w obu organizacjach. Rozszerzenie kalendarza poza tydzień wymaga trwale datowanych zleceń i zachowania historii.

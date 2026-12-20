@@ -2,8 +2,8 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 40
-- Demonstrator · 80
+- W trakcie · 41
+- Demonstrator · 79
 - Nie rozpoczęto · 30
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
@@ -68,7 +68,7 @@ ORG-014 | Szkic, wersja, odrzucenie i akceptacja planu | Przetestowano integracy
 ORG-015 | Kopiowanie tygodnia z zachowaniem parametrów | Przetestowano integracyjnie • kopia pomiędzy stronami | Próba częściowa · [coach.test.mjs](coach.test.mjs), [proba.mjs](proba.mjs) | grupy 5, 25, 100, 500 i zmiana źródła | trwałość dotyczy czterech lokalnych profili
 ORG-016 | Oddzielenie źródeł World | Przetestowano integracyjnie • oddzielna historia syntetyczna | Próba częściowa · [wyniki-world.test.mjs](wyniki-world.test.mjs), [odbior-restart.mjs](odbior-restart.mjs) | SQLite, dwa procesy, role, powtórzenie po 31 wpisach | brak pomiaru sprzętowego, bez publicznych kont
 BIZ-001 | Coach Pro, grupy, profile i pulpit | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
-BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
+BIZ-002 | Kalendarz przeciągania i obsługa klawiaturą | W trakcie • zamiana w tygodniu | Próba częściowa · [proba.mjs](proba.mjs), [widoki/plan-mobilny.jpg](widoki/plan-mobilny.jpg) | Chrome, Enter i zdarzenia przeciągania | dwa studia i dłuższe bloki
 BIZ-003 | Biblioteka, tygodnie, bloki i periodyzacja | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy
 BIZ-004 | Cele sezonu i kalendarz startów | Nie rozpoczęto • plan | Dokumentacja · [ARCHITECTURE.md](ARCHITECTURE.md) | brak odbioru | implementacja i audyt
 BIZ-005 | Wielu zawodników i porównanie wykonania | Demonstrator • część panelu demo | Powiązanie · JOIN-005 i JOIN-006 | ścieżki częściowe | komunikacja, historia i grupy

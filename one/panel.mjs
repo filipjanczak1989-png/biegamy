@@ -274,19 +274,53 @@ function karta(a){
   postep.setAttribute('aria-label','Realizacja celu tygodniowego')
   el(root,'p',a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '),'sub')
 }
-function tydzien(a,dni,zmienDzien){
+function tydzien(a,dni,zmienDzien,zamien){
+  let wybrany=null,przeciagany=null
+  const wybierz=i=>{
+    const z=wybrany
+    wybrany=z===null?i:null
+    dniWidok.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===wybrany)))
+    if(z===null)return dni[i]+' · wybierz drugi dzień do zamiany albo ponownie ten sam, aby anulować.'
+    if(z===i)return 'Anulowano wybór.'
+    wykonaj(()=>zamien(z,i))
+  }
   const dniWidok=el(root,'div','','tydzien')
   const plan=a.szkic?.plan??a.plan
   for(const [i,t] of plan.entries()){
     const d=el(dniWidok,'div','',t===a.plan[i]?'':'zmiana')
-    el(d,'small',dni[i])
-    el(d,'b',t)
+    const pole=zamien?el(d,'button'):d
+    el(pole,'small',dni[i])
+    el(pole,'b',t)
+    if(zamien){
+      pole.type='button'
+      pole.setAttribute('aria-label',dni[i]+' · '+t+' · wybierz do zamiany')
+      pole.setAttribute('aria-pressed','false')
+      pole.onclick=()=>{
+        if(blokada)return
+        const tekst=wybierz(i)
+        if(tekst)stan.textContent=tekst
+      }
+      pole.draggable=true
+      pole.ondragstart=e=>{
+        przeciagany=i
+        e.dataTransfer.effectAllowed='move'
+        e.dataTransfer.setData('application/x-biegamy-dzien',String(i))
+      }
+      pole.ondragend=()=>{przeciagany=null}
+    }
     if(t!==a.plan[i])el(d,'del',a.plan[i])
     if(zmienDzien){
       d.ondragover=e=>e.preventDefault()
       d.ondrop=e=>{
         e.preventDefault()
-        const nazwa=e.dataTransfer.getData('text/plain')
+        if(przeciagany!==null){
+          const z=przeciagany
+          przeciagany=null
+          if(e.dataTransfer.getData('application/x-biegamy-dzien')===String(z)&&i!==z)wykonaj(()=>zamien(z,i))
+          return
+        }
+        const nazwa=e.dataTransfer.getData('application/x-biegamy-biblioteka')
+        if(!nazwa)return
         wykonaj(()=>zmienDzien(i,nazwa))
       }
     }
@@ -344,7 +378,12 @@ async function trener(){
   el(h,'span','Wersja '+a.wersja)
   const baza={cel:a.id,wersja:a.wersja}
   const szkic=(dzien,trening)=>a.plan[dzien]===trening?'Ten trening jest już w planie.':zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien,trening},'Szkic czeka na decyzję. Plan zawodnika bez zmian.')
-  tydzien(a,dni,a.szkic?null:szkic)
+  const zamien=(i,j)=>{
+    if(a.plan[i]===a.plan[j])return 'Wybierz dwa dni z różnymi treningami.'
+    return zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien:i,przenies:j},'Sprawdź zamianę w szkicu.')
+  }
+  if(!a.szkic)el(root,'p','Wybierz dwa dni lub przeciągnij trening na inny dzień. Zamianę zobaczysz w szkicu.','sub')
+  tydzien(a,dni,a.szkic?null:szkic,a.szkic?null:zamien)
   const r=el(root,'div','','wiersz')
   if(a.szkic){
     przycisk(r,'Zatwierdź zmianę',()=>zmien('zatwierdz',baza,'Plan zatwierdzony.'),'glowny')
@@ -354,11 +393,7 @@ async function trener(){
     const trening=lista(r,'Trening',biblioteka.map(x=>[x,x]),'Mobilność')
     przycisk(r,'Przygotuj szkic',()=>szkic(+dzien.value,trening.value),'glowny')
     const przenies=lista(r,'Zamień z',dni.map((x,i)=>[i,x]),'1')
-    przycisk(r,'Zamień dni',()=>{
-      const i=+dzien.value,j=+przenies.value
-      if(a.plan[i]===a.plan[j])return 'Wybierz dwa dni z różnymi treningami.'
-      return zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien:i,przenies:j},'Sprawdź zamianę w szkicu.')
-    })
+    przycisk(r,'Zamień dni',()=>zamien(+dzien.value,+przenies.value))
     const wyborZrodla=(kontener,inne)=>{
       if(!inne.length)return
       const z=lista(kontener,'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
@@ -390,7 +425,7 @@ async function trener(){
     for(const t of biblioteka){
       const n=el(polka,'b',t)
       n.draggable=true
-      n.ondragstart=e=>e.dataTransfer.setData('text/plain',t)
+      n.ondragstart=e=>e.dataTransfer.setData('application/x-biegamy-biblioteka',t)
     }
   }
   const realizacja=celTygodnia(a)

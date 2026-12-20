@@ -95,3 +95,5 @@ Odbiór Alpha. Na 14184f1e testy One, Next i World razem 108/108 przed dołożen
 Samsung API 33. 10/10 testów hosta, mobilnych, macierzy i odbioru. Build offline 0.3, dziewięć DEX z trzech wersji, jeden certyfikat, kontrola zasobów. Brak wyniku instalacji 0.3 na telefonie. Szczegóły w ANDROID_BUILD.md.
 
 Po fe880029. Dzień pokazuje zatwierdzony tydzień, cel, mobilność, dziennik, wyzwanie i dostęp do rozmowy przy aktywnej współpracy. Test restartu nie wymaga zamykania odbioru na 8191.
+
+Coach Pro. Zamiana przez wskazanie dwóch dni lub przeciągnięcie, odrzucenie i powrót do planu. Pozostawiono zatwierdzanie oraz poprzedni formularz.
