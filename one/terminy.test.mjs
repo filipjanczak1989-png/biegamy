@@ -320,3 +320,35 @@ test('Nowszy zapis lub cofnięta zgoda zatrzymują grupowe cofnięcie',t=>{
   assert.throws(()=>z.kopiuj(p,c,pakiet),{kod:403})
   assert.equal(plan().plan.length,4)
 })
+
+test('Odcinki i trucht pozostają w planie, historii i kopii po restarcie',async t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'odcinki-')),'klub.db')
+  const szybki={rodzaj:'Interwał',metry:400,powtorzenia:5,przerwa:200,tempo:245}
+  const faza={rodzaj:'Rozgrzewka',metry:1200,powtorzenia:1,przerwa:0,tempo:null}
+  const odcinki=[faza,szybki]
+  const {rozpisz}=await import('./odcinki.mjs')
+  assert.equal(rozpisz(odcinki).metry,4000)
+  await t.test('spójna suma i odmowa zawodnikowi',t=>{
+    const {z,p,c,s,zapis,plan}=otworz(t,plik)
+    const b={odcinki,metry:4000}
+    assert.throws(()=>zapis({...b,odcinki:[{...faza,przerwa:100},szybki]}),{kod:400})
+    assert.throws(()=>zapis(b,s),{kod:403})
+    assert.throws(()=>zapis({...b,metry:4200}),{kod:400})
+    for(const blad of [{tempo:0},{rodzaj:'Inny'},{powtorzenia:1},{metry:-1},{przerwa:0.1},{wlasne:true}])
+      assert.throws(()=>zapis({...b,odcinki:[faza,{...szybki,...blad}]}),{kod:400})
+    zapis(b)
+    assert.equal(zapis(b).ponowienie,true)
+    assert.deepEqual(plan().plan[0].odcinki,odcinki)
+    z.kopiuj(p,c,{cel:'b2',wersja:1,id:[1],dni:7,doKogo:[{cel:'demo',wersja:0}]})
+  })
+  const {p,z,s,a,zapis,plan,decyzja}=otworz(t,plik)
+  assert.deepEqual(plan(a).plan[0].odcinki,odcinki)
+  assert.deepEqual(z.tydzien(p,s,'2025-12-29')[3][0].odcinki,odcinki)
+  const nowe=[faza,{...szybki,tempo:250}]
+  assert.doesNotThrow(()=>zapis({id:1,wersja:1,metry:4000,odcinki:nowe}))
+  decyzja({wersja:2})
+  decyzja({wersja:3,decyzja:'przywrócono'})
+  assert.deepEqual(plan().plan[0].odcinki,nowe)
+  assert.deepEqual(plan().historia.at(-1).odcinki,odcinki)
+  assert.deepEqual(plan(a).plan[0].odcinki,odcinki)
+})

@@ -47,3 +47,5 @@ Alpha XII • INN-12, ręcznie potwierdzane serie podczas aktywnej wizyty mają 
 Alpha XIII • INN-01. [Próba głosu i napisów](VOICE_LAB.md), [panel](widoki/xiii-glos.jpg), [trening](widoki/xiii-pion.jpg). Zgoda na odsłuch w obrębie otwartego panelu. Nie ma nagrywania ani publikacji.
 
 Postęp INN-14 w toku. Tryb lokalny wybiera wolny port. Potwierdzono izolację dwóch serwerów w port.test.mjs. Brak zarządzania rzeczywistymi stanowiskami.
+
+Plan dystansowy APP-004 należy do podstawowej macierzy. Nie podnosi statusu Race Lab. Brak nowej kwalifikacji sprzętu.

@@ -1,3 +1,4 @@
+import {rozpisz,edytorOdcinkow} from './odcinki.mjs'
 import {panelOkresu} from './okres.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
@@ -206,7 +207,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const blok=el(root,'section','','zapis')
       const belka=el(blok,'div','','wiersz')
       el(belka,'h2',cel?'Kalendarz biegów · '+h.podopieczny:'Kalendarz biegów')
-      const opis=w=>w.data+' · '+w.typ+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'
+      const opis=w=>w.data+' · '+w.typ+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'+(w.odcinki?' · '+rozpisz(w.odcinki).opis:'')
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
       if(!plan.length)el(blok,'p','Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
@@ -329,12 +330,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         km.step='0.001'
         if(w)km.value=w.metry/1000
         const decyzja=el(edytor,'div')
+        const etapy=edytorOdcinkow({root:edytor,km,w,el,lista,przycisk,zmiana:()=>decyzja.replaceChildren()})
+        edytor.append(decyzja)
         decyzja.setAttribute('aria-live','polite')
         r.oninput=()=>decyzja.replaceChildren()
         przycisk(r,'Sprawdź plan',()=>{
           decyzja.replaceChildren()
-          if(!data.reportValidity()||!km.reportValidity())return 'Sprawdź dzień i dystans.'
-          const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value}
+          if(!data.reportValidity()||!km.reportValidity()||!km.value)return 'Sprawdź dzień i dystans.'
+          const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value,...etapy()}
           if(w&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
           el(decyzja,'p',h.podopieczny+' · '+opis(q))
           przycisk(decyzja,'Zatwierdź bieg',async()=>{
@@ -616,7 +619,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const opisBiegu=w=>w.typ+' · '+(w.metry/1000).toLocaleString('pl-PL')+'\u00a0km'
     if(biegowy[indeks].length){
       el(lewa,'p','Dziś w kalendarzu trenera')
-      for(const w of biegowy[indeks])el(lewa,'h2',opisBiegu(w))
+      for(const w of biegowy[indeks]){
+        el(lewa,'h2',opisBiegu(w))
+        if(w.odcinki)el(lewa,'p',rozpisz(w.odcinki).opis)
+      }
       if(d.plan==='Mobilność')el(lewa,'p','Dodatkowo · Mobilność')
     }else{
       const wolne=d.plan==='Odpoczynek'

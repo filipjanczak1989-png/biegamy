@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['terminy.test.mjs','odcinki.mjs',[
+    ['przerwa*(powtorzenia-1)','przerwa*powtorzenia'],
+    ['tempo>=1','tempo>=0'],
+    ['powtorzenia>1||przerwa===0','true']
+  ]],
   ['glos.test.mjs','glos.mjs',[
     ['if(id!==numer)return','if(false)return'],
     ['v.localService===true','true'],
@@ -38,6 +43,8 @@ const grupy=[
     ['porcje?suma.map(x=>x/10):null}','suma.map(x=>x/10)}']
   ]],
   ['terminy.test.mjs','terminy.mjs',[
+    ['porownaj(w)===porownaj(q)','true'],
+    ['if(w.odcinki)zapiszBlok.run(...a.klucz,nr','if(false)zapiszBlok.run(...a.klucz,nr'],
     ['if(!ponowienie)','if(true)'],
     ['wymagaj(wersja===q.wersja,409)','wymagaj(true,409)'],
     ['ORDER BY data,id','ORDER BY id'],

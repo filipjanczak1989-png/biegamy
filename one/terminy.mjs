@@ -1,3 +1,4 @@
+import {rozpisz} from './odcinki.mjs'
 import {biblioteka} from './platforma.mjs'
 const limit=30
 const biegi=biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x))
@@ -5,13 +6,14 @@ function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
 }
 function sprawdz(q){
-  wymagaj(q&&Object.keys(q).sort().join(',')==='cel,data,id,metry,typ,wersja')
+  wymagaj(q&&['cel,data,id,metry,typ,wersja','cel,data,id,metry,odcinki,typ,wersja'].includes(Object.keys(q).sort().join(',')))
   wymagaj(typeof q.cel==='string'&&q.cel.length>0)
   wymagaj(Number.isSafeInteger(q.wersja)&&q.wersja>=0)
   wymagaj(q.id===null||Number.isSafeInteger(q.id)&&q.id>0&&q.id<=q.wersja)
   wymagaj(typeof q.data==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(q.data))
   const czas=Date.parse(q.data+'T12:00Z')
   wymagaj(Number.isFinite(czas)&&new Date(czas).toISOString().slice(0,10)===q.data)
+  if(Object.hasOwn(q,'odcinki'))wymagaj(rozpisz(q.odcinki).metry===q.metry)
   wymagaj(biegi.includes(q.typ)&&Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)
 }
 
@@ -34,20 +36,39 @@ export function terminy(db){
     db.exec('ROLLBACK')
     throw e
   }
-  const lista=db.prepare(`SELECT wersja,id,data,typ,metry,czas,decyzja FROM plan_biegow
+  db.exec(`CREATE TABLE IF NOT EXISTS odcinki_biegu(
+    org TEXT,konto TEXT,trener TEXT,wersja INTEGER,plan TEXT NOT NULL,
+    PRIMARY KEY(org,konto,trener,wersja)
+  ) STRICT`)
+  const zapiszBlok=db.prepare('INSERT INTO odcinki_biegu VALUES(?,?,?,?,?)')
+  const dodatkowe='(SELECT o.plan FROM odcinki_biegu o WHERE o.org=b.org AND o.konto=b.konto AND o.trener=b.trener AND o.wersja=b.wersja) AS daneOdcinkow'
+  function zapytanie(sql){
+    const stmt=db.prepare(sql)
+    function odczytaj(w){
+      if(!w)return w
+      const {daneOdcinkow,...reszta}=w
+      if(daneOdcinkow!==null){
+        reszta.odcinki=JSON.parse(daneOdcinkow)
+        wymagaj(rozpisz(reszta.odcinki).metry===w.metry,503)
+      }
+      return reszta
+    }
+    return {get:(...q)=>odczytaj(stmt.get(...q)),all:(...q)=>stmt.all(...q).map(odczytaj)}
+  }
+  const lista=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? ORDER BY wersja DESC LIMIT 1`)
-  const archiwum=db.prepare(`SELECT wersja,id,data,typ,metry,czas,decyzja FROM plan_biegow
+  const archiwum=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja<=? ORDER BY wersja DESC LIMIT ?`)
   // Wersja aktualna każdego biegu jest niezależna od oglądanej strony.
   const aktualny=`NOT EXISTS(SELECT 1 FROM plan_biegow AS n WHERE n.org=b.org AND n.konto=b.konto
       AND n.trener=b.trener AND n.id=b.id AND n.wersja>b.wersja)`
-  const aktywne=db.prepare(`SELECT wersja,id,data,typ,metry,czas,decyzja FROM plan_biegow AS b
+  const aktywne=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND ${aktualny} ORDER BY data,id`)
   db.exec('CREATE INDEX IF NOT EXISTS historia_biegu ON plan_biegow(org,konto,trener,id,wersja)')
-  const wTygodniu=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow AS b
+  const wTygodniu=zapytanie(`SELECT id,data,typ,metry, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND data BETWEEN ? AND date(?, '+6 days')
     AND ${aktualny} AND decyzja<>'odwołano' ORDER BY id`)
-  const poNumerze=db.prepare(`SELECT id,data,typ,metry,decyzja FROM plan_biegow
+  const poNumerze=zapytanie(`SELECT id,data,typ,metry,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
   const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?,?)')
   function zakres(p,s,cel){
@@ -133,7 +154,8 @@ export function terminy(db){
       const ostatni=lista.get(...klucz)
       const wersja=ostatni?.wersja??0
       const id=q.id??q.wersja+1
-      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data
+      const porownaj=w=>w.odcinki?rozpisz(w.odcinki).opis:null
+      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data&&porownaj(w)===porownaj(q)
       const ponowienie=wersja===q.wersja+1&&ostatni.id===id&&ostatni.decyzja===decyzja&&
         (decyzja!=='zapis'||tenSam(ostatni))
       if(!ponowienie){
@@ -146,6 +168,7 @@ export function terminy(db){
         }
         const wpis=decyzja==='zapis'?q:stary
         dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry,Date.now(),decyzja)
+        if(wpis.odcinki)zapiszBlok.run(...klucz,wersja+1,JSON.stringify(wpis.odcinki))
       }
       db.exec('COMMIT')
       return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
@@ -221,6 +244,7 @@ export function terminy(db){
           zajete.add(sygnatura(w))
           nr++
           dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry,czas,'zapis')
+          if(w.odcinki)zapiszBlok.run(...a.klucz,nr,JSON.stringify(w.odcinki))
         }
       }
       const wynik=db.prepare('INSERT INTO kopie_planow(org,trener,zrodlo,parametry) VALUES(?,?,?,?)').run(org,trener,cel,parametry)
@@ -246,6 +270,7 @@ export function terminy(db){
           wymagaj(w?.decyzja==='zapis',409)
           wersja++
           dopisz.run(...a.klucz,wersja,w.id,w.data,w.typ,w.metry,czas,'odwołano')
+          if(w.odcinki)zapiszBlok.run(...a.klucz,wersja,JSON.stringify(w.odcinki))
         }
       }
       db.prepare('UPDATE kopie_planow SET cofnieto=1 WHERE nr=?').run(q.nr)
@@ -276,9 +301,9 @@ export function terminy(db){
   function tydzien(p,s,poniedzialek){
     const klucz=zakres(p,s)
     const dni=Array.from({length:7},()=>[])
-    if(klucz)for(const {data,id,typ,metry} of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
+    if(klucz)for(const {data,id,typ,metry,odcinki} of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
       const indeks=(Date.parse(data)-Date.parse(poniedzialek))/86400000
-      dni[indeks].push({id,typ,metry})
+      dni[indeks].push({id,typ,metry,...(odcinki?{odcinki}:{})})
     }
     return dni
   }
