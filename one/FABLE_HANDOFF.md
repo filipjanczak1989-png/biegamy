@@ -91,3 +91,7 @@ W Analizie serii wybierz okres, zweryfikuj brak wyniku oraz pobrany raport. W Je
 ## Odcinki • 7b8968db
 
 Po przygotowaniu zależności wykonaj node --test one/terminy.test.mjs oraz node one/mutacje-ix.mjs. W środowisku Chrome opisanym wyżej wykonaj node one/proba.mjs --biegi. Ręcznie otwórz Analizę serii jako trener, wybierz podopiecznego i Zaplanuj bieg. Dodaj interwał 5 razy 400 m, trucht 200 m, tempo 245 s/km. Sprawdź 2800 m, 4:05 min/km i treść po ponownym otwarciu planu. Zweryfikuj, że odwołanie oraz przywrócenie zachowują wszystkie części. [Zrzut](widoki/xiv-odcinki.jpg).
+
+## Przerwanie emisji
+
+Po uruchomieniu node one/proba.mjs --podcast sprawdź stan dziennika po opóźnieniu odpowiedzi. Przy oczekiwaniu dłuższym niż 250 ms pojawia się Stop. Klawisz Escape działa również wcześniej. Enter uruchamia przycisk z fokusem. Pytanie pozostaje w historii, po zwolnieniu odpowiedzi nic nie może się wyświetlić ani uruchomić. W teście kontroler głosu jest symulowany. Przechwycenie przez aplikację OBS i odsłuch wymagają osobnej próby.

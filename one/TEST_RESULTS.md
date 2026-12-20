@@ -293,3 +293,11 @@ Pełne node one/proba.mjs w izolowanym profilu Chrome po mutacjach, kod 0. Zawie
 ## Coach Pro • 7b8968db
 
 Na kodzie edytora przed rozszerzeniem asercji One 159 zaliczonych, 0 błędów. Po wzmocnieniu asercji terminy 20/20, rejestry 3/3. Chrome --biegi przeszedł dwukrotnie, druga próba sprawdza też przywrócenie ręcznie wpisanych 6 km. Pierwsza seria mutacji zatrzymała się na niewykrytej przerwie po jednym powtórzeniu. Po dodaniu przypadku ze zgodnym dystansem mutacje-ix wykryły 75/75. Restart SQLite w teście kalendarza, odmowa zawodnikowi, kopia grupowa i zmiana tempa bez zmiany dystansu. Kopia odbiorowa 24 składniki, 0 błędów. Ostrzeżenie bramki SQL dotyczy CREATE TABLE w lokalnej SQLite. Bez Supabase. Wynik pełnej regresji 28dc04c5 dotyczy wcześniejszego kodu.
+
+## Regresja df8b03aec399b5094971b9df1e596b14c8f52dfd
+
+Świeży klon jednej gałęzi, pusty cache npm, instaluj.mjs 24 składniki bez błędu, odbior-restart.mjs trzy procesy OK. node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs one/next/test.mjs. 103 zestawy, 5092 testy, 5091 zaliczonych, 0 błędów, 1 pominięty (migracja poza commitem), 600113,7274 ms. SHA bez zmiany.
+
+## Dodatkowy kod 21fce5c8f04db4831d95f2052a8290dd728d0f6c
+
+Test natychmiastowej odmowy najpierw zatrzymał się na pierwszym pytaniu. Po poprawce głos i odcinek 7/7. Chrome --podcast z symulacją emisji i przytrzymaniem odpowiedzi. Pierwszy Enter bez znaku powrotu karetki w CDP nie zamknął okna. Po podaniu pełnego zdarzenia potwierdzono fokus, Stop, brak spóźnionego napisu i wywołania syntezy, trzeci wpis w dzienniku i cofnięcie zgody próbnej. One najpierw 159/160, dopisek błędnie tworzył szesnastą pozycję rejestru. Po korekcie formatu dokumentu całe node --test --test-concurrency=1 one/*.test.mjs 160/160. Kontrola kopii odbiorowej 24 składniki, 0 błędów. Bez ponownej pełnej regresji po tej zmianie.

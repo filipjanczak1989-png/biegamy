@@ -94,3 +94,7 @@ Następne niezablokowane kroki to wersjonowany edytor interwałów na istniejąc
 ## Wznowienie po 7b8968db
 
 Sprawdź git status -sb i git log -3 --oneline. Uruchom node --test one/terminy.test.mjs one/okres.test.mjs. Edytor dystansowy już istnieje. Następne kroki to etapy czasowe bez zgadywania dystansu i powiązanie międzyczasów z odpowiednimi etapami. Sprawdź widok planu w obu rolach na małym ekranie. Potem ponów pełną regresję na aktualnym SHA. Zachowaj wcześniejsze kopie.
+
+## Punkt wznowienia po poprawce realizatora
+
+W katalogu integracji wykonaj git status -sb i git log -4 --oneline. Odczytaj TEST_RESULTS.md oraz FABLE_HANDOFF.md. Uruchom node --test one/glos.test.mjs one/odcinek.test.mjs i node one/proba.mjs --podcast w środowisku odbiorowym. Następnie sprawdź zmianę wersji zgody między kartami po uruchomieniu głosu systemowego, utratę sieci i Escape podczas oczekiwania. Sprawdź wspólny zegar odcinka z pauzami. Kontynuuj APP-004. Ostatnia pełna regresja jest na df8b03ae.

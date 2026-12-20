@@ -49,3 +49,5 @@ Alpha XII • brak potwierdzenia aktualizacji na Samsungu, kwalifikacji ruchu, s
 Po Alpha XII • brak potwierdzenia aktualizacji na Samsungu, pomiaru głośnika, docelowego CPU i RAM, OBS i kwalifikacji Vision. Brak lokalnych modeli Piper. Potrzeba zgody na duże pobranie oraz weryfikacji dokładnej rewizji, praw i integralności. Bass jest wyłączony. Zegar głosu mierzy pojedynczą kwestię. Zegar całego odcinka, transkrypcja nagrania i rejestr zgód rzeczywistych pozostają otwarte.
 
 APP-004 • odcinki dystansowe są dostępne w lokalnym Coach Pro. Brakuje kontraktu wykonania odcinków czasowych i pomiarów międzyczasów w tym przepływie. Bez kwalifikacji sprzętowej.
+
+Podcast • próba opóźnienia i Enter nie potwierdza fizycznego dźwięku, mikrofonu, pracy OBS ani licencji konkretnych wag. Smart Mirror i telefon nadal wymagają osobnego odbioru.

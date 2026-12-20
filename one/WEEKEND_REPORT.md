@@ -133,3 +133,7 @@ Alpha XI • po 2637a940 kolejne etapy to 43e8c7cf (kalendarz i historia), e5cfb
 ## Edytor Coach Pro po 28dc04c5
 
 Kod 7b8968db. [Sprawdzenie odcinków przed zapisem](widoki/xiv-odcinki.jpg). Trener może ułożyć rozgrzewkę, odcinki, trucht i schłodzenie. Poprawiono odstęp między sumą a przyciskiem oraz powrót do ręcznego dystansu. Zmiana dotyczy wersji lokalnej z serwerem. APK pozostaje w wersji 0.8.
+
+## Odbiór po edytorze i dodatkowa poprawka Podcast Studio
+
+Świeży klon df8b03ae obejmuje edytor i raporty. Wykonano pełną regresję 5091 zaliczonych, 0 błędów, 1 pominięcie. Późniejszy [Stop](widoki/xix-stop.jpg) ma osobne próby. Bez zmian w APK i statusach wymagań.
