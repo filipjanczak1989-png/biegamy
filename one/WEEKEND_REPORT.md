@@ -1,10 +1,10 @@
 # BiegaMy One • Alpha XII
 
-Początek 4a0ec8e2. Kod odbiorowy a59996dfadbf372f70c6f7fa082f29a70bf8817a. [Odtworzenie](FABLE_HANDOFF.md) i [wyniki z ograniczeniami](TEST_RESULTS.md). Środowisko testowe, konta syntetyczne. Bez zmian produkcji.
+Początek 4a0ec8e2. Kod odbiorowy fea3f4ad8788fd3f065ce0896c3d2ca8c3e16203. [Odtworzenie](FABLE_HANDOFF.md) i [wyniki z ograniczeniami](TEST_RESULTS.md). Środowisko testowe, konta syntetyczne. Bez zmian produkcji.
 
 | Zakres | Próba | Czego nadal brakuje |
 | --- | --- | --- |
-| db17a0f4 | [Kopia bloku](widoki/xii-kopia.jpg), konflikt dwóch okien, zatwierdzenie i cofnięcie | Do 31 dni i 12 odbiorców. Cofnięcie ostatniej nietkniętej kopii. Pełny generator i grupy stałe pozostają otwarte |
+| db17a0f4 | [Kopia bloku](widoki/xii-kopia.jpg), konflikt dwóch okien, zatwierdzenie i [cofnięcie z listą odbiorców](widoki/xii-cofanie.jpg) na fea3f4ad | Do 31 dni i 12 odbiorców. Cofnięcie ostatniej nietkniętej kopii. Pełny generator i grupy stałe pozostają otwarte |
 | f49c0415 | [Przepis](widoki/xii-przepis.jpg), cel energii od daty, porcja i tydzień. Wersja 0.7-local | Cele makroskładników i korekty receptur. Brak próby Samsunga |
 | 5d1aed18 | [Bieg i plan](widoki/xii-raport.jpg) po obu stronach relacji | Odczyt według reguły dopasowania, bez zatwierdzenia wyniku sportowego |
 | b558bf18 | [Wizyta](widoki/xii-wizyta.jpg), [seria](widoki/xii-trening.jpg), odtworzenie i saldo | Ręczne potwierdzenia, dwa ćwiczenia. Bez automatycznej oceny |
