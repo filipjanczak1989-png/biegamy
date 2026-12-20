@@ -121,7 +121,7 @@ async function foto(n,t){
   await czekaj(180)
   assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'),n)
   const {data}=await polecenie('Page.captureScreenshot',{format:'jpeg',quality:86})
-  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&process.env.BM_ZRZUT!==n?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
+  const obraz=process.env.BM_PROBA_LOKALNA==='1'&&!process.env.BM_ZRZUT?.split(',').includes(n)?join(profil,n+'.jpg'):new URL('./widoki/'+n+'.jpg',import.meta.url)
   writeFileSync(obraz,Buffer.from(data,'base64'))
   console.log(n)
 }
@@ -135,6 +135,70 @@ try{
   await polecenie('Runtime.enable')
   await polecenie('Network.enable')
   await polecenie('Page.enable')
+  async function probaBiegow(){
+  await rola(0)
+  await ekran('Tempo w ruchu · 6:15 /km')
+  await klik('Analiza serii')
+  await klik('Zaplanuj bieg')
+  await ekran('Nowy bieg')
+  await js("document.querySelector('main input[type=date]').value='2026-01-01';document.querySelector('main input[type=number]').value=8")
+  await klik('Sprawdź plan')
+  await klik('Zatwierdź bieg')
+  await ekran('Dystans pozwala powiązać bieg z planem.')
+  await klik('Zmień bieg')
+  await ekran('Zmiana biegu')
+  await js("document.querySelector('main input[type=number]').value=10")
+  await klik('Sprawdź plan')
+  await klik('Zatwierdź bieg')
+  await ekran('Znaleziono trening, ale dystans nie potwierdza powiązania.')
+  await klik('Kopiuj za tydzień')
+  await ekran('Kopia biegu')
+  await klik('Sprawdź plan')
+  await klik('Zatwierdź bieg')
+  await foto('xi-plan','2026-01-08 · Spokojny bieg · 10 km')
+  await rola(1)
+  await ekran('Wszystkie wpisy rozpatrzone')
+  await rozmiar(390,844)
+  await klik('Historia')
+  await ekran('Historia planu · 3')
+  await ekran('Znaleziono trening, ale dystans nie potwierdza powiązania.')
+  assert.equal(await js("document.body.innerText.includes('Zmień bieg')"),false)
+  await rozmiar(1366,940)
+  }
+  if(process.argv.includes('--biegi')){
+    await rozmiar(1366,940)
+    await polecenie('Page.navigate',{url:adres})
+    await klik('Studio • trzy role')
+    await ekran('Plan tygodnia')
+    await rola(1)
+    await klik('Wczytaj dwie próbki')
+    await klik('To ten sam trening')
+    await ekran('Wszystkie wpisy rozpatrzone')
+    await js("document.querySelector('.importy details').open=true;document.querySelector('.importy input').value=4000")
+    await klik('Zapisz korektę')
+    await ekran('Tempo w ruchu · 6:15 /km')
+    await probaBiegow()
+    await klik('Wróć do tygodnia')
+    await ekran('Wszystkie wpisy rozpatrzone')
+    await rola(0)
+    await ekran('Plan tygodnia')
+    await ekran('Tempo w ruchu · 6:15 /km')
+    await klik('Analiza serii')
+    await klik('Zaplanuj bieg')
+    await ekran('Nowy bieg')
+    await js("document.querySelector('main input[type=date]').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date());document.querySelector('main input[type=number]').value=7.125")
+    await klik('Sprawdź plan')
+    await klik('Zatwierdź bieg')
+    await ekran('Historia planu · 4')
+    await rola(1)
+    await klik('Mój dzień')
+    await ekran('Dziś w kalendarzu trenera')
+    await rozmiar(390,844)
+    await foto('xi-dzien','Spokojny bieg · 7,125\u00a0km')
+    assert.match(await js("document.querySelector('.dni-planu [aria-current=date]').textContent"),/Spokojny bieg · 7,125\u00a0km/)
+    assert.equal(blad,false)
+    console.log('Tylko kalendarz biegów i import')
+  }else{
   if(!process.argv.includes('--telefon'))await scenariuszKlubu()
   async function scenariuszKlubu(){
   await rozmiar(1366,820)
@@ -360,6 +424,23 @@ try{
   assert.equal(await ramka("document.visibilityState"),'visible')
   assert.equal(await ramka("document.querySelector('#start').disabled"),false)
   diagnostyka('gotowy renderer')
+  await ramka(`(()=>{
+    const pomiar=window.pomiarGry={start:performance.now(),klatki:0,max:0,ponad150:0,przerwy:[],pamiec:performance.memory?.usedJSHeapSize}
+    let poprzednia
+    function mierz(t){
+      if(pomiar.koniec)return
+      if(poprzednia!==undefined){
+        const dt=t-poprzednia
+        pomiar.klatki++
+        pomiar.max=Math.max(pomiar.max,dt)
+        if(dt>150)pomiar.ponad150++
+        if(dt>500&&pomiar.przerwy.length<10)pomiar.przerwy.push([Math.round(t-pomiar.start),Math.round(dt)])
+      }
+      poprzednia=t
+      requestAnimationFrame(mierz)
+    }
+    requestAnimationFrame(mierz)
+  })()`)
   await ramka("(()=>{const e=document.querySelector('#grafika');e.value='Medium';e.dispatchEvent(new Event('change'))})()")
   await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
   await ramka("window.zmianyPunktow=0;window.licznikZmian=new MutationObserver(lista=>window.zmianyPunktow+=lista.length);window.licznikZmian.observe(document.querySelector('#punkty'),{childList:true});true")
@@ -369,6 +450,7 @@ try{
   const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
   console.log({dystans,punkty})
   if(dystans<26)console.log(await ramka("JSON.stringify({widok:document.visibilityState,komunikat:document.querySelector('#tekst')?.textContent,utrata:window.utrataGPU,...document.querySelector('canvas').dataset})"))
+  console.log(await ramka("JSON.stringify(Object.assign(window.pomiarGry,{koniec:performance.now(),pamiecPo:performance.memory?.usedJSHeapSize,utrata:window.utrataGPU}))"))
   assert.ok(dystans>=26&&punkty>=10)
   const zmiany=await ramka("window.licznikZmian.disconnect();window.zmianyPunktow")
   console.log({zmiany})
@@ -491,6 +573,7 @@ try{
   await klik('Oceń odznaki mobilności')
   await ekran('Nowe odznaki za mobilność')
   await rozmiar(1366,940)
+  await probaBiegow()
   await rola(2)
   await klik('Zarezerwuj')
   await ekran('Odwołaj rezerwację')
@@ -863,6 +946,7 @@ try{
   izolacja=oryginal(adres,polecenie,js)
   await izolacja.sprawdz()
   assert.equal(blad,false)
+  }
 }finally{
   sessionId=undefined
   await polecenie('Browser.close').catch(()=>proc.kill())

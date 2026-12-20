@@ -1,3 +1,4 @@
+import {terminy} from './terminy.mjs'
 import {dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
@@ -113,6 +114,7 @@ export function klub(plik=':memory:'){
       const nowe=medal.zapisz(zakres,'import',q.wersja,'2026-01-01',kandydaci)
       return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
     }
+    const kalendarz=terminy(db)
     function wykonaj(p,s,typ,q){
       const k=p.kontekst(s)
       const trener=k.rola==='trener'
@@ -262,9 +264,13 @@ export function klub(plik=':memory:'){
       }))
       if(archiwum)return {data:dataPosilku,...podsumowanie}
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
-      const kat=paliwo.kategoria(stan.data,[{date:stan.data,type:a.plan[stan.dzien],status:'planned'}],[])
+      // Wpis z konkretną datą zastępuje ogólną sugestię biegu, ale nie odwołuje mobilności.
+      const biegowy=kalendarz.tydzien(p,s,stan.tydzien)
+      const biegi=biegowy[stan.dzien]
+      const typy=biegi.length?biegi.map(w=>w.typ):[a.plan[stan.dzien]]
+      const kat=paliwo.kategoria(stan.data,typy.map(type=>({date:stan.data,type,status:'planned'})),[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
-      return {tydzien:{plan:a.plan,indeks:stan.dzien,serie:stan.serie,cel:a.cel,metry:a.metry,zgoda:a.zgoda,wersja:stan.wersja},
+      return {tydzien:{biegowy,plan:a.plan,indeks:stan.dzien,serie:stan.serie,cel:a.cel,metry:a.metry,zgoda:a.zgoda,wersja:stan.wersja},
           wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],posilki,...podsumowanie,
         wskazowka:paliwo.TEKSTY[kat],
         zasady:globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(o=>o.id.startsWith('akcja-')).map(({id,name,desc})=>({id,name,desc})),
@@ -281,6 +287,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wyniki,wykonaj,medale,koryguj,korekty,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

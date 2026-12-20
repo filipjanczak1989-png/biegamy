@@ -1,0 +1,103 @@
+import {biblioteka} from './platforma.mjs'
+const biegi=biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x))
+function wymagaj(ok,kod=400){
+  if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
+}
+function sprawdz(q){
+  wymagaj(q&&Object.keys(q).sort().join(',')==='cel,data,id,metry,typ,wersja')
+  wymagaj(typeof q.cel==='string'&&q.cel.length>0)
+  wymagaj(Number.isSafeInteger(q.wersja)&&q.wersja>=0)
+  wymagaj(q.id===null||Number.isSafeInteger(q.id)&&q.id>0&&q.id<=q.wersja)
+  wymagaj(typeof q.data==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(q.data))
+  const czas=Date.parse(q.data+'T12:00Z')
+  wymagaj(Number.isFinite(czas)&&new Date(czas).toISOString().slice(0,10)===q.data)
+  wymagaj(biegi.includes(q.typ)&&Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)
+}
+
+// Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
+export function terminy(db){
+  db.exec(`CREATE TABLE IF NOT EXISTS plan_biegow(
+    org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,
+    wersja INTEGER NOT NULL,id INTEGER NOT NULL,data TEXT NOT NULL,
+    typ TEXT NOT NULL,metry INTEGER NOT NULL,czas INTEGER NOT NULL,
+    PRIMARY KEY(org,konto,trener,wersja)
+  ) STRICT`)
+  const lista=db.prepare(`SELECT wersja,id,data,typ,metry,czas FROM plan_biegow
+    WHERE org=? AND konto=? AND trener=? ORDER BY wersja DESC`)
+  db.exec('CREATE INDEX IF NOT EXISTS historia_biegu ON plan_biegow(org,konto,trener,id,wersja)')
+  const wTygodniu=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND data BETWEEN ? AND date(?, '+6 days')
+    AND NOT EXISTS(SELECT 1 FROM plan_biegow AS n WHERE n.org=b.org AND n.konto=b.konto
+      AND n.trener=b.trener AND n.id=b.id AND n.wersja>b.wersja)
+    ORDER BY id`)
+  const poNumerze=db.prepare(`SELECT id,data,typ,metry FROM plan_biegow
+    WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
+  const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?)')
+  function zakres(p,s,cel){
+    const k=p.kontekst(s)
+    const trener=k.rola==='trener'
+    wymagaj(trener||k.rola==='zawodnik',403)
+    wymagaj(trener?typeof cel==='string':cel===undefined,403)
+    const konto=trener?cel:k.konto
+    const autor=p.rozmowa(s,konto)
+    if(trener)wymagaj(autor===k.konto,403)
+    return autor?[k.org,konto,autor]:null
+  }
+  function czytaj(p,s,cel){
+    const klucz=zakres(p,s,cel)
+    if(!klucz)return null
+    const historia=lista.all(...klucz)
+    const ostatnie=new Map()
+    for(const w of historia)if(!ostatnie.has(w.id))ostatnie.set(w.id,w)
+    const plan=[...ostatnie.values()].sort((a,b)=>a.data.localeCompare(b.data)||a.id-b.id)
+    return {wersja:historia[0]?.wersja??0,plan,historia,biegi:[...biegi]}
+  }
+  function zapisz(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    sprawdz(q)
+    const klucz=zakres(p,s,q.cel)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const ostatni=lista.get(...klucz)
+      const wersja=ostatni?.wersja??0
+      const id=q.id??q.wersja+1
+      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data
+      const ponowienie=wersja===q.wersja+1&&tenSam(ostatni)
+      if(!ponowienie){
+        wymagaj(wersja===q.wersja,409)
+        if(q.id!==null){
+          const stary=poNumerze.get(...klucz,id)
+          wymagaj(stary&&!tenSam(stary),409)
+        }
+        dopisz.run(...klucz,wersja+1,id,q.data,q.typ,q.metry,Date.now())
+      }
+      db.exec('COMMIT')
+      return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  function tydzien(p,s,poniedzialek){
+    const klucz=zakres(p,s)
+    const dni=Array.from({length:7},()=>[])
+    if(klucz)for(const {data,id,typ,metry} of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
+      const indeks=(Date.parse(data)-Date.parse(poniedzialek))/86400000
+      dni[indeks].push({id,typ,metry})
+    }
+    return dni
+  }
+  return {czytaj,zapisz,tydzien}
+}
+
+// Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.
+export function kalendarzBiegow(stan){
+  return ({org,konto,daty})=>{
+    if(!stan?.plan.length)return null
+    const zawodnik='profil-lokalny'
+    const plany=stan.plan.filter(w=>daty.includes(w.data)).map(w=>({
+      id:'bieg-'+w.id,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
+    }))
+    return {org,konto,zawodnik,plany}
+  }
+}

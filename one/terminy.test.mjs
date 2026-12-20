@@ -1,0 +1,115 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {dane} from './dane.mjs'
+import {platforma} from './platforma.mjs'
+import {klub} from './klub.mjs'
+import {kalendarzBiegow} from './terminy.mjs'
+import {podgladImportu} from './plan-importu.mjs'
+
+const q={cel:'b2',data:'2026-01-01',typ:'Spokojny bieg',metry:10000,id:null,wersja:0}
+function otworz(t,plik=':memory:'){
+  const k=klub(plik)
+  t.after(()=>k.zamknij())
+  const p=platforma(dane,Date.now,undefined,null,k.korekty)
+  const c=p.otworz('demo','bm','trener')
+  const s=p.otworz('b2','bm','zawodnik')
+  const a=p.otworz('demo','bm','zawodnik')
+  const zapis=(d={},id=c)=>k.terminy.zapisz(p,id,{...q,...d})
+  const plan=(id=s,cel)=>k.terminy.czytaj(p,id,cel)
+  return {p,c,s,a,zapis,plan}
+}
+test('Dwie karty, ponowienie i przeniesienie przy zachowaniu historii',async t=>{
+  const {plan,zapis,c}=otworz(t)
+  const wyniki=await Promise.allSettled([10000,10000,5000].map(async metry=>zapis({metry})))
+  assert.deepEqual(wyniki.map(x=>x.value?.ponowienie??x.reason.kod),[false,true,409])
+  assert.throws(()=>zapis({id:1,wersja:1}),{kod:409})
+  zapis({id:1,wersja:1,data:'2028-02-29'})
+  assert.throws(()=>zapis({id:2,wersja:2}),{kod:409})
+  zapis({wersja:2,metry:5000})
+  assert.deepEqual(plan(),plan(c,q.cel))
+  assert.deepEqual(plan().plan.map(x=>x.id),[3,1])
+  assert.deepEqual(plan().historia.map(x=>x.wersja),[3,2,1])
+})
+test('Po zamknięciu i ponownym otwarciu ta sama wersja i brak drugiego zapisu',async t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'termin-')),'klub.db')
+  await t.test('zapis',t=>assert.equal(otworz(t,plik).zapis().wersja,1))
+  const {plan,zapis}=otworz(t,plik)
+  assert.equal(zapis().ponowienie,true)
+  assert.equal(plan().historia.length,1)
+  assert.equal(plan().plan[0].data,q.data)
+})
+test('Dane, zakres ról, rozdział profili i cofnięta zgoda',t=>{
+  const {plan,zapis,p,c,s,a}=otworz(t)
+  for(const d of [{data:'2026-02-29'},{metry:0},{metry:1.2},{metry:'3'},{typ:'Mobilność'},{org:'bm'},{id:1},{wersja:-1}]){
+    assert.throws(()=>zapis(d),{kod:400})
+  }
+  assert.throws(()=>zapis({},s),{kod:403})
+  assert.throws(()=>plan(a,q.cel),{kod:403})
+  assert.throws(()=>plan(p.otworz('demo','bm','wlasciciel')),{kod:403})
+  zapis()
+  assert.equal(plan(a).plan.length,0)
+  p.wykonaj(s,'zgoda',{tak:false})
+  assert.equal(plan(),null)
+  assert.throws(()=>plan(c,q.cel),{kod:403})
+  assert.throws(()=>zapis({wersja:1}),{kod:403})
+})
+test('Reguła oryginalnego importu pracuje na ostatniej wersji bez podwójnego przypisania',async t=>{
+  const {plan,zapis,p,s}=otworz(t)
+  p.wykonaj(s,'importuj')
+  p.wykonaj(s,'rozstrzygnij',{decyzja:'duplikat',wersja:1})
+  const sprawdz=async()=> (await podgladImportu(p,s,kalendarzBiegow(plan()))).wyniki[0]?.planned_training_id
+  zapis()
+  assert.equal(await sprawdz(),'bieg-1')
+  zapis({id:1,wersja:1,metry:10001})
+  assert.equal(await sprawdz(),null)
+  zapis({id:1,wersja:2,metry:6000})
+  assert.equal(await sprawdz(),'bieg-1')
+  zapis({wersja:3,metry:6000})
+  assert.equal(await sprawdz(),null)
+})
+
+test('Dzień i paliwo po zmianie daty nie zawierają poprzedniej wersji',t=>{
+  const k=klub()
+  t.after(()=>k.zamknij())
+  const p=platforma(dane,()=>Date.parse('2025-12-31T23:10Z'))
+  const c=p.otworz('demo','bm','trener')
+  const s=p.otworz('b2','bm','zawodnik')
+  const dzien=()=>k.wykonaj(p,s,'dzien',{})
+  const przed=dzien()
+  assert.equal(przed.data,q.data)
+  k.terminy.zapisz(p,c,{...q,typ:'Długi bieg'})
+  assert.deepEqual(dzien().tydzien.biegowy[3],[{id:1,typ:'Długi bieg',metry:10000}])
+  const paliwo=globalThis.BM_JEDZENIE_PALIWO
+  assert.deepEqual(dzien().wskazowka,paliwo.TEKSTY[paliwo.kategoria(q.data,[{date:q.data,type:'Długi bieg'}],[])])
+  k.terminy.zapisz(p,c,{...q,id:1,wersja:1,data:'2026-01-02'})
+  const po=dzien()
+  assert.deepEqual(po.tydzien.biegowy[3],[])
+  assert.deepEqual(po.tydzien.biegowy[4],[{id:1,typ:q.typ,metry:q.metry}])
+  assert.deepEqual(po.wskazowka,przed.wskazowka)
+  k.terminy.zapisz(p,c,{...q,wersja:2})
+  p.wykonaj(s,'zgoda',{tak:false})
+  assert.deepEqual(dzien().tydzien.biegowy.flat(),[])
+})
+
+import {serwer} from './serwer.mjs'
+import {once} from 'node:events'
+test('HTTP odrzuca utraconą aktualizację i dawną rewizję dostępu',async t=>{
+  const http=serwer().listen(0,'127.0.0.1')
+  t.after(()=>{http.close();http.closeAllConnections()})
+  await once(http,'listening')
+  const origin='http://127.0.0.1:'+http.address().port
+  const post=(typ,q,sesja)=>fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({typ,q,sesja,rewizja:0}),signal:AbortSignal.timeout(6000)})
+  const a=await (await post('demo',{konto:q.cel})).json()
+  const c=await (await post('demo',{konto:'demo'})).json()
+  assert.equal((await post('zlecBieg',q,a)).status,403)
+  const r=await Promise.all([q,{...q,metry:7000}].map(d=>post('zlecBieg',d,c)))
+  assert.deepEqual(r.map(w=>w.status).sort(),[200,409])
+  const h=await (await post('historiaSerii',{},a)).json()
+  assert.equal(h.biegi.historia.length,1)
+  assert.equal((await post('zgoda',{tak:false},a)).status,200)
+  assert.equal((await post('zlecBieg',{...q,wersja:1},c)).status,409)
+})

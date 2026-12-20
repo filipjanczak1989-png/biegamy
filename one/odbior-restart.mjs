@@ -47,6 +47,7 @@ async function api(...args){
 }
 const gra={kanal:'d'.repeat(32),nr:1,zrodlo:'symulacja',punkty:10,metry:26}
 const wieczor={klient:'demo',zajecia:'wieczor'}
+const zlecenie={cel:'b2',data:'2026-01-01',typ:'Długi bieg',metry:10000,id:null,wersja:0}
 let stara
 await testuj(async login=>{
   const rcp=await login('recepcja')
@@ -61,6 +62,7 @@ await testuj(async login=>{
   const s=stara=await login('b2')
   const termin={zajecia:'wieczor',cykl:0}
   const rola=await login('demo')
+  assert.equal((await api('zlecBieg',rola,zlecenie,0)).ponowienie,false)
   const sesja=await api('zmien',rola,{org:'bm',rola:'zawodnik'})
   await api('zmien',sesja,{org:'bm',rola:'trener'})
   assert.equal((await post('zapiszMnie',sesja,termin,0)).status,401)
@@ -106,6 +108,13 @@ await testuj(async login=>{
   assert.equal((await post('mojeWizyty',rcp)).status,403)
   assert.equal((await post('mojeWizyty',s,{klient:'demo'})).status,400)
   assert.equal((await api('dzien',s)).kcal,340)
+  const trener=await login('demo')
+  assert.equal((await api('zlecBieg',trener,zlecenie,0)).ponowienie,true)
+  const h=await api('historiaSerii',s,{},0)
+  assert.equal(h.biegi.historia.length,1)
+  assert.equal(h.importy.wyniki[0].planned_training_id,'bieg-1')
+  await api('zlecBieg',trener,{...zlecenie,id:1,wersja:1,metry:10001},0)
+  assert.equal((await api('historiaSerii',s,{},0)).importy.wyniki[0].planned_training_id,null)
   assert.equal((await api('medale',s)).zmiany.length,4)
   assert.equal((await api('medale',s,{wersja:2})).nowe.length,0)
   assert.deepEqual(await api('historiaGry',s),[{zrodlo:'symulacja',punkty:10,metry:26}])

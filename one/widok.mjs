@@ -113,6 +113,66 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const zakres=cel?{cel}:{}
     if(przed!==null)zakres.przed=przed
     const h=await api('historiaSerii',zakres)
+    if(h.biegi){
+      const {plan,historia,biegi,wersja}=h.biegi
+      const blok=el(root,'section','','zapis')
+      const belka=el(blok,'div','','wiersz')
+      el(belka,'h2',cel?'Kalendarz biegów · '+h.podopieczny:'Kalendarz biegów')
+      const opis=w=>w.data+' · '+w.typ+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'
+      if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
+      if(!plan.length)el(blok,'p','Nie ma jeszcze zaplanowanych biegów.')
+      const edytor=el(blok,'div')
+      function edytuj(w,kopia=false){
+        edytor.replaceChildren()
+        el(edytor,'h3',kopia?'Kopia biegu':w?'Zmiana biegu':'Nowy bieg')
+        const r=el(edytor,'div','','wiersz')
+        const data=el(el(r,'label','Dzień biegu'),'input')
+        data.type='date'
+        data.min='2000-01-01'
+        data.max='2099-12-31'
+        data.required=true
+        data.value=w?.data??''
+        if(kopia)data.stepUp(7)
+        const rodzaj=lista(r,'Rodzaj biegu',biegi.map(x=>[x,x]),w?.typ)
+        const km=el(el(r,'label','Dystans w km'),'input')
+        km.type='number'
+        km.required=true
+        km.min='0.001'
+        km.max='10000'
+        km.step='0.001'
+        if(w)km.value=w.metry/1000
+        const decyzja=el(edytor,'div')
+        decyzja.setAttribute('aria-live','polite')
+        r.oninput=()=>decyzja.replaceChildren()
+        przycisk(r,'Sprawdź plan',()=>{
+          decyzja.replaceChildren()
+          if(!data.reportValidity()||!km.reportValidity())return 'Sprawdź dzień i dystans.'
+          const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value}
+          if(w&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
+          el(decyzja,'p',h.podopieczny+' · '+opis(q))
+          przycisk(decyzja,'Zatwierdź bieg',async()=>{
+            await api('zlecBieg',q)
+            await dalej()
+            return 'Zapisano bieg w kalendarzu zawodnika.'
+          },'glowny')
+        })
+        przycisk(r,'Anuluj',()=>edytor.replaceChildren())
+        edytor.scrollIntoView({block:'nearest'})
+      }
+      for(const w of plan){
+        const wpis=el(blok,'div','','linia')
+        el(wpis,'b',opis(w))
+        if(cel){
+          przycisk(wpis,'Zmień bieg',()=>edytuj(w))
+          przycisk(wpis,'Kopiuj za tydzień',()=>edytuj(w,true))
+        }
+      }
+      if(historia.length){
+        const d=el(blok,'details')
+        el(d,'summary','Historia planu · '+wersja)
+        for(const w of historia)el(d,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+opis(w))
+      }
+    }
     if(h.importy&&h.importy.stan!=='brak wpisów'){
       const biegi=el(root,'section','','zapis')
       el(biegi,'h2','Import próbny a plan')
@@ -302,11 +362,23 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const widokDnia=el(root,'section','','przeglad')
     const lewa=el(widokDnia,'div')
     const prawa=el(widokDnia,'div')
-    const wolne=d.plan==='Odpoczynek'
-    el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
-    el(lewa,'h2',d.plan||'Dzień bez planu')
+    const {biegowy}=d.tydzien
+    const opisBiegu=w=>w.typ+' · '+(w.metry/1000).toLocaleString('pl-PL')+'\u00a0km'
+    if(biegowy[indeks].length){
+      el(lewa,'p','Dziś w kalendarzu trenera')
+      for(const w of biegowy[indeks])el(lewa,'h2',opisBiegu(w))
+      if(d.plan==='Mobilność')el(lewa,'p','Dodatkowo · Mobilność')
+    }else{
+      const wolne=d.plan==='Odpoczynek'
+      el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
+      el(lewa,'h2',d.plan||'Dzień bez planu')
+    }
     const akcje=el(lewa,'div','','wiersz akcje-dnia')
-    listaTygodnia(lewa,el,dni,plan,indeks,serie)
+    const rozpiska=plan.map((typ,i)=>!biegowy[i].length||typ==='Mobilność'?typ:biegowy[i].map(opisBiegu).join(' + '))
+    listaTygodnia(lewa,el,dni,rozpiska,indeks,serie)
+    for(const [i,t] of plan.entries())if(t==='Mobilność'&&biegowy[i].length){
+      lewa.querySelectorAll('.dni-planu li span')[i].textContent+=' + '+biegowy[i].map(opisBiegu).join(' + ')
+    }
     if(d.plan==='Mobilność'){
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')

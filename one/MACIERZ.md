@@ -2,9 +2,9 @@
 
 Źródło stanowi [rejestr](BIEGAMY_MASTER_REQUIREMENTS.md). Zestawienie obejmuje 179 pozycji. Stan dotyczy wyłącznie opisanego zakresu. Plik testu wskazuje sposób próby. Wyniki konkretnych przebiegów zapisano w [raporcie](TEST_RESULTS.md). Dokumentacja, obraz i identyfikator z innej gałęzi nie potwierdzają działania.
 
-- W trakcie · 43
+- W trakcie · 44
 - Demonstrator · 79
-- Nie rozpoczęto · 28
+- Nie rozpoczęto · 27
 - Przetestowano integracyjnie · 15
 - Wymaga zgody · 5
 - Wymaga sprzętu · 9
@@ -24,7 +24,7 @@ ONE-010 | Opcjonalne moduły pobierane z kontrolą integralności | W trakcie �
 APP-001 | Dzień, kalendarz i przypomnienia | W trakcie • dzień, tydzień i cel | Próba częściowa · [mobilny.test.mjs](mobilny.test.mjs), [klub.test.mjs](klub.test.mjs), [widoki/dzien-nowy.jpg](widoki/dzien-nowy.jpg) | Chrome 390, 820 i 1366 px, offline dwa tygodnie | przypomnienia i zgodność całego dnia
 APP-002 | Samopoczucie, notatki i odczucia | W trakcie • ocena i komentarz po mobilności | Próba częściowa · [odczucia.test.mjs](odczucia.test.mjs), [widoki/x-ocena.jpg](widoki/x-ocena.jpg), [widoki/x-trener.jpg](widoki/x-trener.jpg) | odczyt po zmianie tygodnia, korekta, wycofanie i ponowna zgoda | pozostałe aktywności, dziennik i telefon
 APP-003 | Historia, trening ręczny, import | Demonstrator • historia próbnych importów i strony archiwum mobilności | Próba częściowa · [korekty.test.mjs](korekty.test.mjs), [historia-serii.test.mjs](historia-serii.test.mjs) | korekty, ponowienia, kursor właściciela | dostawcy i pełny dziennik
-APP-004 | Generator, plan dnia i plan trenera | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
+APP-004 | Generator, plan dnia i plan trenera | W trakcie • datowane biegi | Próba częściowa · [terminy.test.mjs](terminy.test.mjs), [odbior-restart.mjs](odbior-restart.mjs), [proba.mjs](proba.mjs), [widoki/xi-plan.jpg](widoki/xi-plan.jpg), [widoki/xi-dzien.jpg](widoki/xi-dzien.jpg) | obie role, dzień, korekta, import, restart i odmowa | generator, pełny kalendarz i synchronizacja
 APP-005 | Realizacja i analiza treningów | W trakcie • aktualny plan i wykonanie mobilności dla obu ról | Próba częściowa · [historia-serii.test.mjs](historia-serii.test.mjs), [proba.mjs](proba.mjs), [plan-importu.test.mjs](plan-importu.test.mjs), [widoki/x-historia.jpg](widoki/x-historia.jpg), [widoki/x-import.jpg](widoki/x-import.jpg) | ponowne zlecenie, granica tygodnia, restart, 31 zapisów i odmowa | datowany kalendarz biegów i zapis potwierdzonych powiązań
 APP-006 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One
 APP-007 | Profil publiczny, zgody i prywatność | Nie rozpoczęto • zachowany kod bazowy | Dokumentacja · [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) | część testów bazowych | odbiór w One

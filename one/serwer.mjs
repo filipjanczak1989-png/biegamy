@@ -1,3 +1,4 @@
+import {kalendarzBiegow} from './terminy.mjs'
 import {podgladImportu} from './plan-importu.mjs'
 import {odbior} from './odbior.mjs'
 import {nazwaKonta} from './bilety.mjs'
@@ -10,7 +11,7 @@ import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 const pliki=new Map([['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=()=>null){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null){
   const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const czuwanie=new Map()
@@ -81,7 +82,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -105,11 +106,16 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         p.wykonaj(sesja,'wlasne')
         wynik={wyzwania,celKm:12500,wynik:null}
       }
+      else if(typ==='zlecBieg')wynik=uslugi.terminy.zapisz(p,sesja,q)
       else if(typ==='historiaSerii'){
         wynik=await uslugi.sesje(p,sesja,typ,q)
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
         if(!Object.hasOwn(q,'przed')){
-          wynik.importy=await podgladImportu(p,sesja,kalendarz,q.cel)
+          const stan=uslugi.terminy.czytaj(p,sesja,q.cel)
+          wynik.biegi=stan
+          if(q.cel)wynik.podopieczny=p.wykonaj(sesja,'decyzjePlanu',{cel:q.cel}).nazwa
+          wynik.importy=await podgladImportu(p,sesja,kalendarz??kalendarzBiegow(stan),q.cel)
+          if(uslugi.terminy.czytaj(p,sesja,q.cel)?.wersja!==stan?.wersja)return res.writeHead(409).end('{}')
         }
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }

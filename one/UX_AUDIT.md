@@ -29,3 +29,5 @@ W Chrome przy 390 × 844 po rezerwacji widać saldo, pełny termin, komunikat o 
 Historia zawodnika przy 390 × 844 • [przed](widoki/x-historia-przed.jpg) i [po](widoki/x-historia.jpg). Data pod nagłówkiem w jednym wierszu. Przejście Enter na starsze wpisy przenosi fokus na nagłówek. Przycisk powrotu do najnowszych jest widoczny nad archiwum.
 
 W widoku historii [podgląd importu](widoki/x-import.jpg) oddziela datę biegu od tygodnia mobilności. Komunikat o braku zmiany planu pozostaje widoczny pod wynikiem. Zweryfikowany w mobilnym układzie Chrome na syntetycznym planie.
+
+Alpha XI • [trener](widoki/xi-plan.jpg) i [zawodnik](widoki/xi-dzien.jpg). Po przeglądzie dodano nazwę zawodnika przy zmianie, połączono km z liczbą na małym ekranie i poprawiono sprzeczność dzisiejszego biegu z szablonem w tygodniu. Chrome sprawdza aktualny wiersz oraz brak edycji w roli zawodnika.

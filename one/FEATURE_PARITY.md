@@ -30,3 +30,7 @@ D • samoobsługa w Moich wizytach. Klient zajmuje lub zwalnia miejsce do momen
 B i C • bilans serii mobilności w widoku Historia i Analiza serii. Zawodnik przegląda kolejne strony po 30 wpisów. Trener widzi szczegóły bieżących zleceń oraz osobny raport sezonowy. Odróżniamy liczbę kroków od zapisu i nie zaliczamy mobilności jako kilometrów. Brak pełnego dziennika biegów i obciążeń.
 
 Podgląd biegów • użycie oryginalnej reguły domknij-plan bez aktualizacji statusu i bez zapisu powiązania. Serwer przyjmuje zaufany odczyt kalendarza, a Chrome w próbie otrzymuje syntetyczny kalendarz tylko w osobnej instancji z kodem. Obsługa niepełna.
+
+## Alpha XI • B i C
+
+Trener z aktywnym przypisaniem zatwierdza bieg w Analizie serii. Zawodnik widzi go w Historii i w bieżącym tygodniu Mojego dnia. Dystans planu jest w metrach, interfejs pokazuje kilometry. Datowane biegi zastępują ogólną propozycję biegu w tym widoku, mobilność pozostaje. Wskazówka korzysta z istniejącego BM_JEDZENIE_PALIWO. Import pozostaje podglądem przez domknij-plan. Nie zamyka planu ani nie nalicza wyniku. Nie podłączono jeszcze generatora, pełnego kalendarza i samodzielnego APK.
