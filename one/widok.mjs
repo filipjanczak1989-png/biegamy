@@ -55,6 +55,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         continue
       }
       el(sekcja,'p','Obecność potwierdzona · wykorzystano 1 wejście')
+      if(w.stanowisko){
+        el(sekcja,'b','Stanowisko · '+w.stanowisko)
+        if(w.koniec===null)el(sekcja,'p','Ćwicz z Czesławem poza maszyną, w wolnej przestrzeni.')
+      }
       if(w.start===null)el(sekcja,'strong','Sesja jeszcze się nie rozpoczęła.')
       else{
         const data=new Date(w.start).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})

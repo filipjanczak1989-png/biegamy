@@ -93,3 +93,9 @@ Baza 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af • VERIFIED dla automatycznej bra
 ## B • CP-01 i CP-05, APP-004 i DATA-014
 
 P1 IMPLEMENTED dla etapu mieszanego. Zależności odcinki.mjs, terminy.mjs, tydzien.js, widok.mjs, okres.mjs i plan-importu.mjs. Test początkowy odrzucał jednostkę mieszaną. Po zmianie 33/33 z rejestrami. Wymagane 11 km i 10 minut truchtu, niezależna zmiana tempa, odmowa zawodnikowi, odtworzenie i kopia. Plan wyłącznie czasowy ma dystans null. Ryzyko błędnego przypisania aktywności, więc dzień z jednostką czasową wyłączony z automatycznego wiązania importu. [Komputer](widoki/iron-plan.jpg) i [telefon w Chrome](widoki/iron-telefon.jpg). Kolejny krok to jawny wybór jednostki przy niejednoznacznym dniu, strefy i rzeczywiste międzyczasy CP-04. Bez zmian klasyfikacji całego APP-004.
+
+B • kod 7cc7d6388dcd85bd59824b1190b910aed1cc8e9d. Zestaw mutacje-ix wykrył 84/84, w tym 9 nowych mutacji zgód, kolejki i planu.
+
+## C • ST-05, ORG-012, INN-03 i INN-12
+
+P2 IMPLEMENTED dla przypisania wolnego miejsca w trybie ręcznym. Konfiguracja w dane.mjs, autoryzacja w platforma.mjs i dotychczasowy dziennik wizyt. panel.mjs i widok.mjs czytają ten sam stan. Stary wpis pozostaje bez przypisania. Wybór zatwierdza rozpoczęcie sesji. Zakończenie zwalnia miejsce. Wymagana odmowa przy obcym identyfikatorze, złej roli i konflikcie. Błąd nie może obciążyć karnetu ponownie. Przed zmianą 3 błędy testu stanowisk. Potem 24/24 studio, trzy procesy i Chrome --wizyta z 16 potwierdzeniami. [Recepcja](widoki/iron-sala.jpg), [historia](widoki/iron-paszport.jpg). Status zajęcia to migawka w chwili odczytu. Ostateczne sprawdzenie następuje w usłudze przy starcie. Kolejny krok to daty zajęć i wyjątki ST-01. Brak podłączenia sprzętu, wersji urządzeń, telemetrii i automatycznego sterowania.

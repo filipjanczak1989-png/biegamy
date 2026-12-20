@@ -42,7 +42,15 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   // Kolejność wpisów zastępuje niezależny licznik wizyt i salda karnetu.
   // Każda rezygnacja zamyka cykl. Brak numeru oznacza wyłącznie pierwszą rezerwację.
   const wizyty=[]
-  function przygotujWizyte(o,k,z,typ,teraz){
+  function wolne(o,id){
+    return !o.zajecia.some(z=>z.sesje?.some(w=>w.stanowisko===id&&w.koniec===null))
+  }
+  function przygotujWizyte(o,k,z,typ,teraz,stanowisko){
+    if(stanowisko!==undefined){
+      wymagaj(typ==='rozpocznij'&&typeof stanowisko==='string',400)
+      wymagaj(o.stanowiska?.some(w=>w.id===stanowisko&&w.miejsce===z.miejsce))
+      wymagaj(wolne(o,stanowisko),409)
+    }
     wymagaj(k.miejsce===z.miejsce)
     wymagaj(Number.isSafeInteger(teraz)&&teraz>=0,503)
     if(typ==='rezerwuj'){
@@ -71,7 +79,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(!sesja&&!o.zajecia.some(x=>x.sesje?.some(w=>w.klient===k.id&&w.koniec===null)),409)
       return ()=>{
         z.sesje??=[]
-        z.sesje.push({klient:k.id,start:teraz,koniec:null})
+        z.sesje.push({klient:k.id,start:teraz,koniec:null,...(stanowisko?{stanowisko}:{})})
       }
     }
     wymagaj(typ==='zakoncz'&&sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
@@ -82,8 +90,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
     wymagaj(cykl===(z.cykle?.get(k.id)??0),409)
     const czas=zegar()
-    const zastosuj=przygotujWizyte(o,k,z,typ,czas)
-    const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas}
+    const zastosuj=przygotujWizyte(o,k,z,typ,czas,q.stanowisko)
+    const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas,...(q.stanowisko?{stanowisko:q.stanowisko}:{})}
     utrwal(new Map(),odwolane,[...wizyty,wpis])
     wizyty.push(wpis)
     zastosuj()
@@ -96,8 +104,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         const o=organizacje.find(x=>x.id===org)
         const k=o.klienci.find(x=>x.id===klient)
         const z=o.zajecia.find(x=>x.id===zajecia)
-        wymagaj(k&&z&&Object.keys(wpis).length===5,503)
-        przygotujWizyte(o,k,z,typ,czas)()
+        const pola=Object.keys(wpis).sort().join()
+        wymagaj(k&&z&&['czas,klient,org,typ,zajecia','czas,klient,org,stanowisko,typ,zajecia'].includes(pola),503)
+        przygotujWizyte(o,k,z,typ,czas,wpis.stanowisko)()
         wizyty.push(wpis)
       }catch{
         wymagaj(false,503)
@@ -307,6 +316,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         if(z.miejsce!==k.miejsce||!z.lista.includes(id))continue
         const sesja=z.sesje?.find(x=>x.klient===id)
         wpisy.push({...(grafik?{zajecia:z.id}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
+          ...(sesja?.stanowisko?{stanowisko:o.stanowiska.find(x=>x.id===sesja.stanowisko).nazwa}:{}),
           start:sesja?.start??null,koniec:sesja?.koniec??null})
       }
       if(grafik){
@@ -497,6 +507,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const obsluga=zdolnosci[s.rola].includes('rezerwuj')
     if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,...z})=>({...z,cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
       obsluga,
+      stanowiska:obsluga?(o.stanowiska??[]).filter(lokalne).map(w=>({...w,wolne:wolne(o,w.id)})):[],
       miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
       personalizacja:p.moduly.includes('marka'),marka:o.marka,wersja:o.wersja,
       trwale:!!bazaSerii,
@@ -549,7 +560,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         return {kod}
       }
     }else if(['rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'].includes(typ)){
-      wymagaj(Object.keys(q).every(pole=>['klient','zajecia','cykl'].includes(pole)),400)
+      wymagaj(Object.keys(q).every(pole=>['klient','zajecia','cykl'].includes(pole)||(typ==='rozpocznij'&&pole==='stanowisko')),400)
       const k=znajdz(klient,q.klient)
       const z=znajdz(zajecia,q.zajecia)
       zapiszWizyte(o,k,z,typ,q)

@@ -56,7 +56,8 @@ await testuj(async login=>{
   await api('rezerwuj',rcp,w)
   const statusy=await Promise.all([post('obecnosc',rcp,w),post('obecnosc',rcp,w)])
   assert.deepEqual(statusy.map(x=>x.status).sort(),[200,409])
-  await api('rozpocznij',rcp,w)
+  await api('rozpocznij',rcp,{...w,stanowisko:'rower-01'})
+  assert.equal((await api('studio',rcp)).stanowiska.filter(x=>x.wolne).length,4)
   const start=(await api('mojeWizyty',s)).wpisy.find(x=>x.nazwa==='Mobilność').start
   const krok={zajecia:'rano',start,krok:1}
   assert.equal((await post('treningWizyty',rcp,krok,0)).status,403)
@@ -95,6 +96,7 @@ await testuj(async login=>{
   const w={klient:'b2',zajecia:'rano'}
   assert.equal((await post('obecnosc',rcp,w)).status,409)
   const start=(await api('mojeWizyty',s)).wpisy.find(x=>x.nazwa==='Mobilność').start
+  assert.equal((await api('studio',rcp)).stanowiska.find(x=>x.id==='rower-01').wolne,false)
   const plan={zajecia:'rano',start}
   assert.equal((await api('treningWizyty',s,plan,0)).ile,1)
   for(let krok=2;krok<=16;krok++)assert.equal((await api('treningWizyty',s,{...plan,krok},0)).ile,krok)
@@ -106,6 +108,7 @@ await testuj(async login=>{
   const [wejscie,rezygnacja]=await Promise.all([post('obecnosc',rcp,nowa),post('zwolnij',rcp,nowa)])
   assert.deepEqual([wejscie.status,rezygnacja.status].sort(),[200,409])
   const raport=await api('studio',rcp)
+  assert.equal(raport.stanowiska.filter(x=>x.wolne).length,5)
   const przyjeto=wejscie.status===200
   assert.equal(raport.klienci.find(k=>k.id==='demo').wejscia,przyjeto?3:4)
   const termin=raport.zajecia.find(z=>z.id==='wieczor')
@@ -152,6 +155,7 @@ await testuj(async login=>{
   const s=await login('b2')
   const trener=await login('demo')
   const w=(await api('mojeWizyty',s)).wpisy.find(x=>x.nazwa==='Mobilność')
+  assert.equal(w.stanowisko,'Rower spinningowy 01')
   const stan=await api('treningWizyty',s,{zajecia:'rano',start:w.start},0)
   assert.equal(stan.ile,16)
   assert.equal(stan.koniec,w.koniec)

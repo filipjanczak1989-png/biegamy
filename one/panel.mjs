@@ -457,7 +457,8 @@ async function studio(k){
   const m=el(root,'div','','miary')
   if(s.obsluga)miara(m,'Karnety',s.klienci.length)
   if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
-  miara(m,'Stanowiska w symulacji',s.sprzet.length)
+  miara(m,'Urządzenia w symulacji',s.sprzet.length)
+  if(s.stanowiska.length)miara(m,'Wolne maszyny',s.stanowiska.filter(x=>x.wolne).length+' z '+s.stanowiska.length)
   miara(m,'Pakiet',s.pakiet)
   if(s.obsluga&&s.klienci.length){
     const kto=lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia]))
@@ -473,7 +474,21 @@ async function studio(k){
       if(z.obecni.includes(kto.value)){
         el(d,'strong','Obecność zapisana')
         const sesja=z.sesje?.find(w=>w.klient===kto.value)
-        if(!sesja)przycisk(d,'Rozpocznij sesję',()=>zmien('rozpocznij',dane,'Sesja trwa.'))
+        const wybor=s.stanowiska.filter(x=>x.miejsce===z.miejsce)
+        if(sesja?.stanowisko)el(d,'span','Stanowisko · '+wybor.find(x=>x.id===sesja.stanowisko).nazwa)
+        if(!sesja){
+          let pole
+          if(wybor.length){
+            const menu=el(d,'div')
+            pole=lista(menu,'Miejsce na czas wizyty',[['','Bez stanowiska'],...wybor.map(x=>[x.id,x.nazwa+(x.wolne?'':' · zajęte')])])
+            wybor.forEach((x,i)=>pole.options[i+1].disabled=!x.wolne)
+            el(menu,'p','Tylko rezerwacja miejsca. Urządzenie pozostaje wyłączone.','sub')
+          }
+          przycisk(d,'Rozpocznij sesję',()=>{
+            const stanowisko=pole?.value
+            return zmien('rozpocznij',stanowisko?{...dane,stanowisko}:dane,'Sesja trwa.')
+          })
+        }
         else if(sesja.koniec===null)przycisk(d,'Zakończ sesję',()=>zmien('zakoncz',dane,'Sesja zakończona.'))
         else el(d,'strong','Raport wizyty · '+Math.floor((sesja.koniec-sesja.start)/1000)+' s · 1 wejście')
       }

@@ -53,3 +53,5 @@ Plan dystansowy APP-004 należy do podstawowej macierzy. Nie podnosi statusu Rac
 Postęp INN-01 • [Stop przy oczekiwaniu](widoki/xix-stop.jpg). Kontrola w Chrome z opóźnieniem odpowiedzi oraz atrapą głosu. Bez zmiany klasyfikacji.
 
 Postęp INN-01 • wycofanie w drugim oknie działa podczas próbnej mowy. [Widok po zatrzymaniu](widoki/iron-zgoda.jpg). Sprawdzono zamknięcie okna wyjściowego, brak eksportu i anulowanie symulatora syntezy. Bez potwierdzenia przechwytywania w OBS.
+
+Postęp INN-03 i INN-12 • wybór miejsca na czas wizyty z pięciu profili w sali głównej. Zapis tylko po rozpoczęciu. Uprawniony pracownik widzi zajętość, klient tylko własne przypisanie w paszporcie. Bez odczytu BLE i bez komend sprzętowych. Patrz stanowiska.test.mjs oraz odbior-restart.mjs.

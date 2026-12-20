@@ -33,6 +33,12 @@ function organizacja(id,nazwa,pakiet,kolor,osoby,urzadzenia){
   if(id==='bm') miejsca.push({id:'b',nazwa:'Sala boczna'})
   return {id,nazwa,pakiet,miejsca,osoby,wersja:1,wykorzystane:0,
     marka:{kolor,powitanie:'Miło Cię widzieć!',znak:id.toUpperCase(),podpis:true},
+    // Przydział miejsca w sali. Brak połączenia i komend urządzeń.
+    stanowiska:id==='bm'?[
+      ['bieznia-01','Bieżnia 01'],['bieznia-02','Bieżnia 02'],
+      ['rower-01','Rower spinningowy 01'],['rower-02','Rower spinningowy 02'],
+      ['orbitrek-01','Orbitrek 01']
+    ].map(([id,nazwa])=>({id,nazwa,miejsce:'a',tryb:'ręczny'})):[],
     sprzet:urzadzenia.map((typ,i)=>({typ,miejsce:miejsca[i%miejsca.length].id,id:'u'+i,wersja:'0.1',online:false,generacja:0})),
     wydarzenia:['Otwarty trening klubowy'],
     klienci:osoby.map(a=>({id:a.id,nazwa:a.nazwa,miejsce:'a',wejscia:4})),
