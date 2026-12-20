@@ -113,6 +113,21 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const zakres=cel?{cel}:{}
     if(przed!==null)zakres.przed=przed
     const h=await api('historiaSerii',zakres)
+    if(h.importy&&h.importy.stan!=='brak wpisów'){
+      const biegi=el(root,'section','','zapis')
+      el(biegi,'h2','Import próbny a plan')
+      if(h.importy.stan==='awaria')el(biegi,'p','Nie udało się odczytać kalendarza. Odśwież widok, żeby spróbować ponownie.')
+      if(h.importy.stan==='konflikt')el(biegi,'p','Najpierw trzeba rozstrzygnąć, czy oba urządzenia zapisały ten sam bieg.')
+      if(h.importy.stan==='brak źródła')el(biegi,'p','Brak kalendarza z dnia importu. Bieg nie zmienia realizacji planu.')
+      for(const w of h.importy.wyniki){
+        const km=(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})
+        el(biegi,'strong',w.data+' · '+km+' km · '+w.dostawca)
+        const opis=w.planned_training_id?'Dystans pozwala powiązać bieg z planem.':
+          w.domkniecie?'Znaleziono trening, ale dystans nie potwierdza powiązania.':'Brak jednoznacznego dopasowania.'
+        el(biegi,'p',opis)
+      }
+      if(h.importy.wyniki.length)el(biegi,'small','Podgląd bez zmiany planu.')
+    }
     const bilans=el(root,'section','','zapis')
     el(bilans,'h2','Mobilność')
     const data=new Date(h.tydzien+'T12:00Z').toLocaleDateString('pl-PL',{dateStyle:'long',timeZone:'Europe/Warsaw'})

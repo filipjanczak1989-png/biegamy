@@ -68,3 +68,5 @@ Samoobsługa studia w widoku [Moje wizyty](widoki/x-wizyta.jpg). Rezerwację i r
 Pełny odbiór automatyczny na e8e65f2a • 5049 zaliczonych, 0 błędów, jedna migracja poza zakresem. Zachowana osobna kopia startowa tej wersji. Nowsze zmiany historii rozliczane oddzielnie.
 
 Porównanie z Alpha IX • APP-002 oraz APP-005 przeszły z nierozpoczętych do pracy w toku. Pozostaje 179 identyfikatorów, w tym 15 częściowo przetestowanych integracyjnie, 43 w toku, 79 demonstratorów, 28 nierozpoczętych, 9 sprzętowych i 5 wymagających decyzji. Żadna z 15 osobnych innowacji nie została uznana za gotową.
+
+Dalsze prace po 46441610 • wspólny podgląd rozstrzygniętego importu dla trenera i zawodnika, bez modyfikacji planu. Oryginalny moduł reguł został dodany do kontroli integralności. [Próba z datowanym planem](widoki/x-import.jpg) używa kalendarza wstrzykniętego w teście. Bez zmiany klasyfikacji wymagań.

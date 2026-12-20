@@ -21,5 +21,6 @@
   "next-lokalny/czeslaw-next/body/sesja.mjs": "5bc491b6135bcc47e09ed515b3470551cda41adb991696cb14ffa87178f76f73",
   "next-lokalny/czeslaw-next/body/oddech641.js": "43012bb231e8ff23478477997c86c4662060834155d833c769d4795ed5c76dcc",
   "next-lokalny/czeslaw-next/vision/poza.js": "d0d5debce0640e4bab26f863f05d944841783fbadceb0b479584d7b317b37c5d",
-  "next-lokalny/czeslaw-next/vision/js/czeslaw-kamera.mjs": "c47e9df5c34763d98d32eac10b13b76f640ff9bd6d7c0ba73f4dd23e043b786b"
+  "next-lokalny/czeslaw-next/vision/js/czeslaw-kamera.mjs": "c47e9df5c34763d98d32eac10b13b76f640ff9bd6d7c0ba73f4dd23e043b786b",
+  "supabase/functions/_shared/domknij-plan.mjs": "ca9cb21cc59ed5cabfdc957cccf9ae0e9eaab07a73a3e6523b80110f0cfdb55b"
 }

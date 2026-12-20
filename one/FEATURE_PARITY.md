@@ -28,3 +28,5 @@ Alpha X • B i C częściowo. Zawodnik po serii może ocenić trening i opcjona
 D • samoobsługa w Moich wizytach. Klient zajmuje lub zwalnia miejsce do momentu meldunku. Recepcja potwierdza wejście, rozpoczyna i kończy sesję. Grafik obejmuje dwa terminy testowe. Pozostają wybór urządzenia, powitanie i cykliczność.
 
 B i C • bilans serii mobilności w widoku Historia i Analiza serii. Zawodnik przegląda kolejne strony po 30 wpisów. Trener widzi szczegóły bieżących zleceń oraz osobny raport sezonowy. Odróżniamy liczbę kroków od zapisu i nie zaliczamy mobilności jako kilometrów. Brak pełnego dziennika biegów i obciążeń.
+
+Podgląd biegów • użycie oryginalnej reguły domknij-plan bez aktualizacji statusu i bez zapisu powiązania. Serwer przyjmuje zaufany odczyt kalendarza, a Chrome w próbie otrzymuje syntetyczny kalendarz tylko w osobnej instancji z kodem. Obsługa niepełna.

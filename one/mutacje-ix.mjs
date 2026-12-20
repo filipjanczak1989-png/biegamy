@@ -4,6 +4,12 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['plan-importu.test.mjs','plan-importu.mjs',[
+    ['!zajete.has(p.id)','true'],
+    ['stan().wersja===raport.wersja','true'],
+    ['w?.athlete_id===dane.zawodnik','true'],
+    ['wiarygodny?plan.id:null','plan.id']
+  ]],
   ['historia-serii.test.mjs','historia-serii.mjs',[
     ['biezace.has(dzien)','wyniki.some(w=>w.aktualna&&w.dzien===dzien)'],
     ['nr<? ORDER BY nr DESC LIMIT 31','nr<=? ORDER BY nr DESC LIMIT 31'],

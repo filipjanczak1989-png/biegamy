@@ -22,3 +22,5 @@ W 2cb6d01e opóźniona wiadomość recepcji po rezygnacji i ponownym zapisie nie
 Test regresji odtworzył ponowne ujawnienie notatki po przywróceniu dostępu w wersji 28fc2249. Aktualne udostępnienie wymaga zgodności trenera, organizacji, ukończonej serii i okresu zgody przechowywanego w tej samej migawce co decyzja. Wpisy bez identyfikatora okresu pozostają prywatne. Zawodnik może je jawnie udostępnić ponownie. Starsze wersje wpisów pozostają lokalnie, brak uzgodnionej retencji produkcyjnej.
 
 Operacje zapiszMnie i wypiszMnie wymagają sesji zawodnika, modułu studia, członkostwa i miejsca. Identyfikator klienta pochodzi z sesji. Zapis korzysta z dziennika recepcji. Próba żądania ze starej sesji kończy się kodem 401, z niewłaściwej roli 403, a z niewłaściwą rewizją 409.
+
+Podgląd planu po imporcie • konto pobrane z sesji lub aktywnej relacji trenera. Próba wstrzyknięcia planów przez żądanie HTTP odrzucona. Zmiana zgody albo decyzji o duplikacie podczas oczekiwania blokuje zwrot wyniku. Adapter produkcyjny niepodłączony.

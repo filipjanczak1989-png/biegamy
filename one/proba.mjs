@@ -15,7 +15,10 @@ import assert from 'node:assert/strict'
 const chrome=process.env.BM_CHROMIUM
 assert.ok(chrome)
 const kody=bilety()
-const chroniony=serwer(null,null,undefined,kody,await archiwumDoProby()).listen(0,'127.0.0.1')
+const kalendarzProby=({org,konto})=>org==='bm'&&konto==='b2'?{
+  org,konto,zawodnik:'profil',plany:[{id:'czwartek',athlete_id:'profil',date:'2026-01-01',type:'Bieg',distance_km:10,status:'planned'}]
+}:null
+const chroniony=serwer(null,null,undefined,kody,await archiwumDoProby(),kalendarzProby).listen(0,'127.0.0.1')
 await once(chroniony,'listening')
 const duzy=serwer(null,null,grupa(500)).listen(0,'127.0.0.1')
 await once(duzy,'listening')
@@ -483,6 +486,7 @@ try{
   await js("window.scrollTo(0,0)")
   await rozmiar(390,844)
   await klik('Historia')
+  await ekran('Brak kalendarza z dnia importu.')
   await foto('historia-serii','Trener · Seria ukończona.')
   await klik('Oceń odznaki mobilności')
   await ekran('Nowe odznaki za mobilność')
@@ -688,6 +692,13 @@ try{
   await ekran('Starsze serie')
   assert.equal(await js("document.querySelectorAll('.odczucia').length"),30)
   console.log('Historia • przejście między 31 wpisami w chronionej sesji')
+  await klik('Wróć do tygodnia')
+  await klik('Wczytaj dwie próbki')
+  await klik('To ten sam trening')
+  await ekran('Wszystkie wpisy rozpatrzone')
+  await klik('Historia')
+  await foto('x-import','Dystans pozwala powiązać bieg z planem.')
+  await ekran('PODGLĄD BEZ ZMIANY PLANU.')
   etap='pakiet bez serwera'
   sessionId=undefined
   const tryb=await polecenie('Target.createTarget',{url:'about:blank'})

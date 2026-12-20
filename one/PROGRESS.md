@@ -119,3 +119,5 @@ Pełny przebieg na 28fc2249 obejmował 5047 zaliczonych, 0 błędów i 1 pomini�
 e8e65f2a • pełna regresja czystego klonu 5049/0/1. Lokalna kopia do prób właściciela w one/.odbior pod prefiksem e8e65f2ab599. Android 0.5-local zachowany w lokalnym katalogu wersji.
 
 Bilans mobilności i archiwum • 120 testów One, 10 World i 1 Next, 69 wykrytych mutacji, Chrome z przejściem Enter po 31 wpisach. Kontynuacja od git rev-parse HEAD w gałęzi integracyjnej. Przed zmianami odczytaj NEXT_TASKS.md oraz FABLE_HANDOFF.md. Następna praca dotyczy kontraktu wykonania biegów.
+
+Po 46441610 • reguły oryginalnego modułu domknij-plan stosowane w podglądzie po rozstrzygnięciu duplikatów. Sprawdź bieżący git status i SHA. Wznowienie przez node one/przygotuj.mjs, node --test one/plan-importu.test.mjs i node one/odbior-restart.mjs. Brak adaptera datowanych planów w zwykłej kopii oznacza jawny brak porównania.

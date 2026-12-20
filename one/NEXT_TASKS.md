@@ -68,3 +68,5 @@ Alpha X • wycofanie oceny potwierdzone w dwóch kartach. Następnie rozszerzy�
 Samoobsługa studia • kolejne kroki to powtarzalne terminy z datą i strefą oraz kolejka przy pełnej sali. Najpierw test starego dziennika i dwóch konkurujących klientów, bez zmiany salda przed meldunkiem.
 
 Po odbiorze historii mobilności • powiązać rzeczywisty kontrakt importu z pozycjami planu w izolacji. Najpierw porównać istniejące zasady dopasowania, duplikaty oraz korekty. Nie zaliczać gry ani symulacji jako treningu.
+
+Podgląd reguł importu gotowy do dalszych prób kontraktowych. Następny krok to trwały kalendarz z datami i wersją w lokalnym profilu trenera. Nie łączyć automatycznie próbki z 1 stycznia z ruchomym tygodniem. Testy startowe przez node --test one/plan-importu.test.mjs one/korekta-importu.test.mjs.

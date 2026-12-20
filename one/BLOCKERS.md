@@ -31,3 +31,5 @@ Alpha X • instalacja na Samsungu pozostaje otwarta. Przejście między zasobam
 Przed samodzielną oceną przez trenera wymagane są reguły retencji oraz uzgodnienie obsługi danych prywatnych. Dwa testowe terminy studia nie mają kalendarza cyklicznego ani listy oczekujących.
 
 Bilans mobilności obejmuje wyłącznie ręcznie potwierdzone kroki. Nie wyznacza jakości ruchu, intensywności ani wykonania odcinków biegowych.
+
+Import próbny • brak zatwierdzonego datowanego kalendarza i mapowania profilu w domyślnym trybie. Aktywny tydzień nie zastępuje planu ze stycznia. Dwa źródła w One nie dostarczają training_type, więc niejednoznaczne jednostki nie są automatycznie rozstrzygane.

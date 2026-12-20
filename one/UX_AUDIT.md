@@ -27,3 +27,5 @@ Zrzuty Chrome. Porównaj [poprzedni widok posiłków](widoki/porcja.jpg) z [odcz
 W Chrome przy 390 × 844 po rezerwacji widać saldo, pełny termin, komunikat o rezerwacji i rozwinięte potwierdzenie zwolnienia miejsca. Brak przewijania w poziomie. Widok w widoki/x-wizyta.jpg. Test nie obejmuje fizycznego telefonu.
 
 Historia zawodnika przy 390 × 844 • [przed](widoki/x-historia-przed.jpg) i [po](widoki/x-historia.jpg). Data pod nagłówkiem w jednym wierszu. Przejście Enter na starsze wpisy przenosi fokus na nagłówek. Przycisk powrotu do najnowszych jest widoczny nad archiwum.
+
+W widoku historii [podgląd importu](widoki/x-import.jpg) oddziela datę biegu od tygodnia mobilności. Komunikat o braku zmiany planu pozostaje widoczny pod wynikiem. Zweryfikowany w mobilnym układzie Chrome na syntetycznym planie.

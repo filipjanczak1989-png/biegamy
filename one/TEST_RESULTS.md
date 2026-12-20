@@ -215,3 +215,7 @@ Historia • test granicy tygodnia początkowo zakładał dostęp trenera do wpi
 Chrome • weryfikacja bilansu obu ról, odczyt 31 syntetycznych wpisów przez chronione konto, Enter na starszych wpisach, fokus na nagłówku i powrót do 30 najnowszych. Powtórzenie z --telefon po poprawce łamania daty zakończone bez błędów. Obie próby z zasobami APK 0.4 i 0.5 oraz zachowanym IndexedDB. Brak rzeczywistego telefonu.
 
 Po dodaniu stron historii i bilansu wykonania. One 120/120, World 10/10, Next 1/1. Mutacje 27/27 w mutacje-ix, 32/32 w mutacje oraz 10/10 w mutacje-akcji. To wyniki selektywne. Pełny przebieg na e8e65f2a nie obejmował tej zmiany.
+
+Import • 4/4 testy reguły i HTTP, w tym odwołanie zgody, limit czasu, korekta i odmowa odczytu. Pierwszy test Chrome nie rozpoznał komunikatu wskutek text-transform: uppercase. Zrzut potwierdził wersaliki, zmieniono asercję na dokładny tekst wyświetlany użytkownikowi. Ponowienie przeszło etap braku kalendarza oraz odczytu testowego planu. Kontrola przygotowania 24/24.
+
+Po integracji podglądu importu • One 124/124, World 10/10, Next 1/1. Wykryte mutacje 31/31, 32/32 i 10/10. Odbiór po restarcie i ponowiona pełna ścieżka Chrome zakończone kodem 0. W World odczyt 42 FPS, 26 m, 10 punktów, bez utraty WebGL w tej próbie. Pełna regresja repozytorium pozostaje przypisana do e8e65f2a.
