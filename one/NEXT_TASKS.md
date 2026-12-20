@@ -50,3 +50,5 @@ Sprawdzić na telefonie 0.3 według TELEFON.md. Zachować dane. Ponowić serię,
 Próba mobilności z widoku dnia dla zmiany wersji planu, dodanie kalendarza startów z zatwierdzonego źródła, pomiary stabilności World oraz weryfikacja instalatora Samsung.
 
 BIZ-002. Próba fizycznego dotyku i zmiany w obu organizacjach. Rozszerzenie kalendarza poza tydzień wymaga trwale datowanych zleceń i zachowania historii.
+
+Najpierw odtworzyć wynik instalatora na API 33 bez obniżania ochrony. Sprawdzić E2E przy zmianie daty i planu między odczytem a uruchomieniem ćwiczenia. Zmierzyć rozkład czasu klatki World i zapisać powód zatrzymania. Zweryfikować pełny obieg rezerwacji i cofnięcia uprawnień w wielu lokalizacjach. Pozostałe obszary pozostają w BIEGAMY_MASTER_REQUIREMENTS.md.

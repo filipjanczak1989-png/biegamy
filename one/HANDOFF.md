@@ -50,3 +50,5 @@ Uzupełnienie rundy III. W proba.mjs odwzorowano zmianę zgody na dwóch kartach
 Aktualizacja Android • debug APK z 0f2ab10e zbudowano lokalnie i sprawdzono według ANDROID_BUILD.md. Odbiór WebView pozostaje otwarty. APK obejmuje próbny plan i mobilność bez serwera.
 
 [Odbiór na telefonie](TELEFON.md) pozostaje ręczny. Właściciel nie zatwierdził dodatkowych składników SDK. Testy Chrome dotyczą warstwy webowej. APK i raport sumy poza repozytorium.
+
+Odbiór weekendowy opisano w [FABLE_HANDOFF.md](FABLE_HANDOFF.md). Zestawienie i punkty kontrolne zawiera [raport](WEEKEND_REPORT.md).

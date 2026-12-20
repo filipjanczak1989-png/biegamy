@@ -1,0 +1,14 @@
+# Kontrola własna przed odbiorem
+
+Zakres obejmuje syntetyczne konta, lokalny HTTP, Chrome i statyczny odczyt debug APK. Nie wykonywano operacji na produkcji.
+
+| Granica | Dowód | Co pozostaje |
+|---|---|---|
+| Kod próbny | bilety.test.mjs, odbior-restart.mjs i proba.mjs. Dwie minuty, jednorazowe użycie, odmowa drugiej próby, normalizacja nazwy | Terminal umożliwia wydanie kodu. Każdy z dostępem do niego może użyć konta próbnego. Nie jest to system uwierzytelniania komercyjnego |
+| Role i prywatność | klub.test.mjs odrzuca odczyt dnia zawodnika przez trenera, rozdziela rozmowy. Chrome sprawdza odebranie zgody w dwóch kartach | Cofnięcie nie wymazuje zapamiętanych lub utrwalonych wcześniej treści |
+| Organizacje | Zmiana roli, ograniczenia listy, restart i separacja wyników w odbior-restart.mjs | Brak potwierdzenia reguł działającej bazy produkcyjnej |
+| Pakiet | SprawdzApk.java, manifest, apksigner API 33, filtrowanie wzorców i sprawdzenie zasobów | Skan znanych formatów nie wyklucza wszystkich sekretów. Debug nie służy do publikacji |
+| Galeria | odbior.test.mjs sprawdza listę JPEG i odmowę pobrania bazy, APK oraz innych plików | Dostęp lokalny bez logowania. Dodawać tylko sprawdzone zrzuty z danymi syntetycznymi |
+| Wyniki | Powtórzenia ręczne. Wirtualna historia nie zasila akcji charytatywnych. Próba ponowienia po restarcie | Brak zatwierdzonego odczytu historii wydarzeń i kwalifikacji Vision |
+
+Przed szerszym dostępem potrzebne są niezależne sprawdzenie izolacji, zakresów zgód i utrwalania danych, potwierdzenie praw do zasobów oraz decyzja właściciela. Wersje testowe uruchamiać lokalnie. Pomiędzy kopiami stosować oddzielne profile przeglądarki. Nie udostępniać plików SQLite, APK ani kluczy w repozytorium.

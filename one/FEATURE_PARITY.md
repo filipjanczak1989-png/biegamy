@@ -20,3 +20,5 @@ Dodatkowe kontrole One obejmują rejestrację, dzień, plan, posiłek, zapis, sy
 Druga iteracja. Ścieżka B ma próbę cofnięcia zgody z aktywnym widokiem. Ścieżki F i G mają dodatkowe testy samego dziennika. Brak pełnego E2E i trwałości po restarcie.
 
 Uzupełnienie J. Restart i odwołanie decyzji w próbnym imporcie przeszły przez lokalne HTTP i SQLite. Korekty dystansu są osobno w pamięci. Przerwanie sesji treningowej i pełna synchronizacja wciąż wymagają próby.
+
+Weekend • porównanie 479ce502 z e14b0f48. APP-001, APP-008 i BIZ-002 przeszły z demonstratora do pracy w toku. Zestawienie [przed i po](WEEKEND_REPORT.md) zachowuje otwarte pozostałe funkcje, w tym pełną zgodność reguł odznak i wydarzeń. Sam odczyt katalogu nie oznacza poprawnego wykonania każdego warunku.

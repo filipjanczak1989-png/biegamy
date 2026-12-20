@@ -97,3 +97,5 @@ Samsung API 33. 10/10 testów hosta, mobilnych, macierzy i odbioru. Build offlin
 Po fe880029. Dzień pokazuje zatwierdzony tydzień, cel, mobilność, dziennik, wyzwanie i dostęp do rozmowy przy aktywnej współpracy. Test restartu nie wymaga zamykania odbioru na 8191.
 
 Coach Pro. Zamiana przez wskazanie dwóch dni lub przeciągnięcie, odrzucenie i powrót do planu. Pozostawiono zatwierdzanie oraz poprzedni formularz.
+
+Kandydat do odbioru Alpha e14b0f48062f761112b4ec9e340426cadae3c402. Instrukcja i procedury w FABLE_HANDOFF.md. Kopie 0.3 i wcześniejsze są lokalne. Nie zatwierdzono publikacji.

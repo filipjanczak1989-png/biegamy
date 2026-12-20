@@ -1,0 +1,19 @@
+# Przegląd ścieżek w Chrome
+
+## Zawodnik
+
+[Wcześniejszy dzień](widoki/dzien.jpg) zajmował niewielką część ekranu. Nie pokazywał tygodnia, celu i drogi do skrzynki. [Nowy dzień](widoki/dzien-nowy.jpg) wykorzystuje wspólny plan i cel, wyróżnia bieżącą datę i oddziela zadanie dnia od naliczania kilometrów. Zrzuty przedstawiają różne daty testowe. Porównujemy układ, nie zmianę wyniku. Na [telefonie](widoki/dzien-nowy-telefon.jpg) ważne przyciski były początkowo poniżej siedmiu wierszy planu. Teraz są przed listą. Chrome sprawdza ich pozycję w widoku 390 × 844 i brak poziomego przepełnienia. Sprawdzono także [tablet](widoki/dzien-nowy-tablet.jpg) oraz komputer 1366 × 940.
+
+Po zapisaniu dwóch wpisów pojawia się 650 kcal zarówno w dzienniku, jak i w dniu. Brakuje jeszcze odczuć, przypomnień i pełnego kalendarza startów. Dzisiejsza mobilność wymaga ręcznego potwierdzania. Weryfikacji wymaga powrót ze zmienionym w innej karcie planem.
+
+## Trener
+
+[Wyszukiwanie w grupie](widoki/zespol-telefon.jpg) i [edycja tygodnia](widoki/plan-mobilny.jpg). Wybór dwóch dni bezpośrednio w planie zastępuje dwa pola i przycisk w częstej operacji zamiany. Formularz też jest dostępny. Pierwsze wskazanie pozostawia fokus i można je anulować. Zmiana trafia do szkicu. Przeciąganie sprawdzono syntetycznymi zdarzeniami DOM, Enter przez protokół Chrome. Gestu palcem na telefonie nie sprawdzono. Pełna periodyzacja nie jest dostępna.
+
+## Właściciel studia i administrator
+
+[Studio](widoki/studio.jpg), [administrator](widoki/administrator.jpg), [operator](widoki/operator.jpg) przedstawiają scenariusze testowe. Oddzielne role ograniczają kontekst, ale przed wdrożeniem potrzebne są m.in. kompletne grafiki, karnety, izolacja wielu lokalizacji oraz testy uprawnień każdej operacji. Brak płatności.
+
+## Odbiór i urządzenie
+
+[Logowanie](widoki/mobile-logowanie.jpg), [centrum odbioru](widoki/mobile-odbior.jpg), [lokalny dzień](widoki/mobile-dzien.jpg), [asysta](widoki/mobile-ruch.jpg) i [historia](widoki/mobile-historia.jpg) to zrzuty przeglądarki. Nie są zrzutami systemu Samsung. Galeria zawiera również poprzednie wersje. Nie wykonano pełnego audytu czytnika ekranu, fizycznego pilota, ani czytelności z kilku metrów.

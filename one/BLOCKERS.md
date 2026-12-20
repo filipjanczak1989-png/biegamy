@@ -19,3 +19,5 @@ Zamknięto brak SDK 35 dla kompilacji. Do odbioru na emulatorze potrzebne są od
 479ce502 • pełny przebieg 5023 zaliczone, błąd testu 537 część 5, jedno pominięcie, 1352,97 s. Ten sam plik osobno 6/6 w 216,47 s. Przyczyna niepotwierdzona. Próba Chrome z roboczą Alphą VII zatrzymała się także w World przy 1 m i 0 pkt. Nie obniżono wymagań.
 
 Samsung API 33. Zawieszenie wcześniejszego instalatora po odczycie nazwy. Nieznany plik wejściowy i status instalatora. Statyczna kontrola trzech wersji bez wskazania przyczyny. Nie potwierdzono instalacji 0.3.
+
+Odbiór e14b0f48. Historyczny problem World 1 m nadal bez rozpoznanej przyczyny. Jedna próba Chrome przekroczyła czas podczas pakietu offline. Kolejna zakończyła się poprawnie. Nie testowano długiego działania na Chromebooku, instalacji APK 0.3 ani poleceń fizycznego sprzętu.
