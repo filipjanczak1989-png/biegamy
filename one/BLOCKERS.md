@@ -27,3 +27,5 @@ Alpha IX. Instalacja APK 0.4 na Samsungu pozostaje niepotwierdzona. Brak kodu wc
 World. W próbie po 355c8e34 przy widocznej karcie zaobserwowano nieplanowaną pauzę po opóźnieniu na 17 m. Nie zaliczono przebiegu. W kolejnym po optymalizacji napisów osiągnięto 26 m, lecz nie ustalono przyczyny wcześniejszego opóźnienia.
 
 Alpha X • instalacja na Samsungu pozostaje otwarta. Przejście między zasobami APK w Chrome nie obejmuje aktualizacji pakietu przez Android. Cofnięcie dostępu nie usuwa poznanych informacji ani danych zapisanych wcześniej przez odbiorcę.
+
+Przed samodzielną oceną przez trenera wymagane są reguły retencji oraz uzgodnienie obsługi danych prywatnych. Dwa testowe terminy studia nie mają kalendarza cyklicznego ani listy oczekujących.

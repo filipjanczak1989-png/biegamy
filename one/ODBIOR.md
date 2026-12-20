@@ -15,3 +15,5 @@ Nie umieszczaj zawartości .odbior ani plików zgłoszeń w repozytorium. Nowy k
 W osobnej kopii wybierz w terminalu demo. Po zalogowaniu przełącz kontekst na właściciela, pierwszemu klientowi zarezerwuj Mobilność, potwierdź wejście, rozpocznij i zakończ wizytę. Po przełączeniu na zawodnika wybierz Moje wizyty. Po ponownym uruchomieniu tej samej kopii spodziewaj się salda 3 i raportu wizyty. W tej wersji nie ma jeszcze funkcji cofania wejścia. Do ponownego odbioru od zera użyj nowej kopii z osobną bazą. Nie otwieraj jej bazy starszą wersją. Wersja Android 0.4 działa lokalnie i nie odczytuje tego raportu.
 
 W 2cb6d01e przed potwierdzeniem wejścia można rozwinąć Odwołaj rezerwację. Sprawdź klienta, godzinę i rodzaj zajęć, następnie wybierz Zwolnij miejsce. Saldo pozostaje bez zmian. Wykorzystanego wejścia nie cofa się w ten sposób.
+
+W koncie b2 otwórz Moje wizyty i zarezerwuj dostępny termin. Jako recepcja potwierdź wejście tej osoby, rozpocznij i zakończ sesję. Po powrocie do b2 sprawdź saldo i raport. Dla drugiego wolnego terminu sprawdź zwolnienie miejsca przed wejściem. Próby wymagają syntetycznego konta z wolnym miejscem i saldem.

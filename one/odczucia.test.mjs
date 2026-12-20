@@ -74,3 +74,40 @@ test('Po restarcie i zmianie konta tylko własny wpis, udostępnienie i wycofani
     }
   }
 })
+
+test('Powrót do współpracy po restarcie wymaga ponownego udostępnienia notatki',async()=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-ponowna-zgoda-'))
+  let nr
+  for(const etap of [0,1,2]){
+    const baza=seriaSQLite(join(dir,'seria.sqlite'))
+    const k=klub(join(dir,'klub.sqlite'))
+    try{
+      const p=platforma(dane,Date.now,undefined,baza)
+      const a=p.otworz('demo','bm','zawodnik')
+      const c=p.otworz('demo','bm','trener')
+      const trener=async()=>(await k.sesje(p,c,'historiaSerii',{cel:'demo'})).wyniki[0].ocena
+      const pokaz=wersja=>k.sesje(p,a,'ocenaSerii',{...wpis,nr,wersja,dlaTrenera:true})
+      if(!etap){
+        const {tydzien,wersja}=p.wykonaj(a,'seria')
+        for(let i=0;i<16;i++)p.wykonaj(a,'krok',{tydzien,dzien:1,plan:wersja,wersja:i})
+        await k.sesje(p,a,'zapisSerii',{tydzien,dzien:1,wersja})
+        nr=(await k.sesje(p,a,'historiaSerii',{})).wyniki[0].nr
+        await pokaz(0)
+        assert.equal((await trener()).comment,wpis.comment)
+        p.wykonaj(a,'zgoda',{tak:false})
+      }else if(etap===1){
+        await assert.rejects(trener(),{kod:403})
+        p.wykonaj(a,'zgoda',{tak:true})
+        assert.equal(await trener(),null)
+        const prywatna=(await k.sesje(p,a,'historiaSerii',{})).wyniki[0].ocena
+        assert.equal(prywatna.comment,wpis.comment)
+        assert.equal(prywatna.dlaTrenera,false)
+        await assert.rejects(pokaz(0),{kod:409})
+        await pokaz(1)
+      }else assert.equal((await trener()).wersja,2)
+    }finally{
+      k.zamknij()
+      baza.zamknij()
+    }
+  }
+})

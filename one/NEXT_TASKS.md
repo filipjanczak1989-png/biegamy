@@ -64,3 +64,5 @@ Przed skalowaniem Studio zmierzyć wpływ synchronicznego przepisywania całej m
 Rezygnacja przed wejściem jest obsłużona. Pozostają wystąpienia cykliczne i przypisanie stanowiska. Dla World rejestrować długie serie opóźnień na kwalifikowanym urządzeniu, bez automatycznego wznowienia.
 
 Alpha X • wycofanie oceny potwierdzone w dwóch kartach. Następnie rozszerzyć obsługę historii poza mobilność. Samsung według TELEFON.md.
+
+Samoobsługa studia • kolejne kroki to powtarzalne terminy z datą i strefą oraz kolejka przy pełnej sali. Najpierw test starego dziennika i dwóch konkurujących klientów, bez zmiany salda przed meldunkiem.

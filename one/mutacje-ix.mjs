@@ -4,13 +4,16 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['odczucia.test.mjs','platforma.mjs',[
+    ['JSON.stringify([trener,a.okresZgody??0])','JSON.stringify([trener,0])']
+  ]],
   ['odczucia.test.mjs','odczucia.mjs',[
     ['!wpis.dlaTrenera||mozna','true'],
     ['wersja===wpis.wersja','true'],
     ['w.comment.length<=500','true']
   ]],
   ['odczucia.test.mjs','historia-serii.mjs',[
-    ['r.dla!==k.konto','false'],
+    ['r.dla!==odbiorca','false'],
     ['if(nowy&&poprzedni?.dlaTrenera)','if(false)']
   ]],
   ['mobilny.test.mjs','posilki.mjs',[
@@ -25,12 +28,14 @@ const grupy=[
     ['new Date(ms).toISOString().slice(0,10)===q.data','true']
   ]],
   ['wizyty.test.mjs','platforma.mjs',[
+    ["Object.keys(q).sort().join(',')==='cykl,zajecia'","true"],
+    ['z.miejsce===k.miejsce&&!z.obecni.includes(id)','true'],
     ['wymagaj(cykl===(z.cykle?.get(k.id)??0),409)','wymagaj(true,409)'],
     ['wymagaj(!z.obecni.includes(k.id),409)','wymagaj(true,409)'],
     ['k.wejscia--','k.wejscia-=2'],
     ['odtworzWizyty(migawka.wizyty)','odtworzWizyty([])'],
     ['if(z.miejsce!==k.miejsce||!z.lista.includes(id))','if(z.miejsce!==k.miejsce)'],
-    ['wymagaj(dostepDoWizyt(k))','wymagaj(true)']
+    ['wymagaj(dostepDoWizyt(k))\n      const wpisy=[]','wymagaj(true)\n      const wpisy=[]']
   ]],
   ['world/test.mjs','world/gra.mjs',[
     ['dt>.5','dt>=.5'],

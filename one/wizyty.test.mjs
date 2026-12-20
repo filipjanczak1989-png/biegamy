@@ -133,3 +133,44 @@ test('Rezygnacja zwalnia miejsce. Stara karta nie może potwierdzić ani odwoła
     assert.equal(b.db.migawka.wizyty.filter(x=>x.typ==='zwolnij').length,2)
   }finally{b.db.zamknij()}
 })
+
+test('Klient i recepcja dzielą ostatnie miejsce. Identyfikator klienta pochodzi tylko z sesji',async()=>{
+  const plik=sciezka()
+  let a=otworz(plik)
+  const daneTerminu={zajecia:'rano',cykl:0}
+  const moje=(id,typ='mojeWizyty',q={grafik:true})=>a.p.wykonaj(id,typ,q)
+  try{
+    const b=a.p.otworz('b2','bm','zawodnik')
+    const drugi=a.p.otworz('demo','bm','zawodnik')
+    const klub=a.p.otworz('s1','klub','zawodnik')
+    const fit=a.p.otworz('f1','fit','zawodnik')
+    assert.throws(()=>moje(klub,'zapiszMnie',daneTerminu),{kod:403})
+    assert.throws(()=>moje(b,'zapiszMnie',{...daneTerminu,klient:'demo'}),{kod:400})
+    assert.throws(()=>moje(b,'zapiszMnie',{...daneTerminu,org:'fit'}),{kod:403})
+    assert.throws(()=>moje(b,'zapiszMnie',{zajecia:'rano'}),{kod:400})
+    const r=await Promise.allSettled([b,drugi].map(async id=>moje(id,'zapiszMnie',daneTerminu)))
+    assert.equal(r[0].value,true)
+    assert.equal(r[1].reason.kod,409)
+    assert.equal(moje(drugi).terminy[0].wolne,0)
+    assert.deepEqual(moje(drugi).wpisy,[])
+    assert.equal(moje(fit).terminy[0].wolne,1)
+    assert.deepEqual(a.stan().zajecia[0].lista,['b2'])
+    assert.throws(()=>moje(drugi,'wypiszMnie',daneTerminu),{kod:409})
+    assert.equal(moje(b,'wypiszMnie',daneTerminu),true)
+    assert.equal(moje(b).wejscia,4)
+    assert.equal(moje(b).terminy[0].cykl,1)
+    assert.throws(()=>moje(b,'zapiszMnie',daneTerminu),{kod:409})
+    moje(b,'zapiszMnie',{...daneTerminu,cykl:1})
+  }finally{a.db.zamknij()}
+  a=otworz(plik,2000)
+  try{
+    const b=a.p.otworz('b2','bm','zawodnik')
+    assert.equal(moje(b).wpisy[0].zajecia,'rano')
+    assert.throws(()=>moje(b,'wypiszMnie',daneTerminu),{kod:409})
+    for(const typ of ['obecnosc','rozpocznij','zakoncz'])a.wywolaj(typ,{...q,cykl:1})
+    assert.throws(()=>moje(b,'wypiszMnie',{zajecia:'rano',cykl:1}),{kod:409})
+    assert.equal(moje(b).wejscia,3)
+    assert.equal(moje(b).wpisy[0].koniec,2000)
+    assert.equal(moje(b).terminy.some(t=>t.zajecia==='rano'),false)
+  }finally{a.db.zamknij()}
+})

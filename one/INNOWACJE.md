@@ -21,3 +21,5 @@ INN-14 | Studio Control Center | ORG-011, NEXT-017, BIZ-013 | Stan sesji, łącz
 INN-15 | Hardware Wizard | ORG-011, DEV-011 | Inwentaryzacja, warianty Essential, Pro, Signature, instrukcje montażu, parowania i prób | Sam wybór urządzenia nie potwierdza zgodności
 
 INN 08 • Alpha X wykorzystuje wspólny zapis odczuć po mobilności. Nie zaliczono całego stanowiska Recovery.
+
+INN 12 • paszport i rezerwacje korzystają z jednego dziennika. Rezerwacja nie jest ukończoną wizytą. Brak automatycznej kwalifikacji odznak.

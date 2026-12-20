@@ -7,7 +7,7 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
+  zawodnik:['zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
   trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
   pracownik:['studio','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
@@ -77,6 +77,17 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     wymagaj(typ==='zakoncz'&&sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
     return ()=>{sesja.koniec=teraz}
   }
+  function zapiszWizyte(o,k,z,typ,q){
+    const cykl=Object.hasOwn(q,'cykl')?q.cykl:0
+    wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
+    wymagaj(cykl===(z.cykle?.get(k.id)??0),409)
+    const czas=zegar()
+    const zastosuj=przygotujWizyte(o,k,z,typ,czas)
+    const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas}
+    utrwal(new Map(),odwolane,[...wizyty,wpis])
+    wizyty.push(wpis)
+    zastosuj()
+  }
   function odtworzWizyty(wpisy){
     wymagaj(Array.isArray(wpisy),503)
     for(const wpis of wpisy){
@@ -142,6 +153,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
             a.szkic={plan,autor,z,wersjaZ}
           }
         }
+        const okres=w.okresZgody===undefined?0:w.okresZgody
+        wymagaj(Number.isSafeInteger(okres)&&okres>=0&&okres<=w.wersja,503)
+        a.okresZgody=okres
         a.zgoda=w.zgoda
         a.plan=w.plan.slice()
         a.zlecenia=w.zlecenia.slice()
@@ -154,13 +168,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(!bazaSerii)return
     bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>{
       const w={...a,...zmiany.get(a)}
-      return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,zlecenia:w.zlecenia??Array(7).fill(0),
+      return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,zlecenia:w.zlecenia??Array(7).fill(0),
         szkic:w.zgoda?w.szkic:null,historia:w.historia}
     })})
   }
   // Szkic z cudzego tygodnia traci podstawę przy wycofaniu zgody źródła.
   function zgody(o,osoby,tak,odmowy){
-    const zmiany=new Map(osoby.map(a=>[a,{zgoda:tak,szkic:null,wersja:a.wersja+1}]))
+    const zmiany=new Map(osoby.map(a=>[a,{zgoda:tak,okresZgody:a.wersja+1,szkic:null,wersja:a.wersja+1}]))
     if(!tak){
       const ids=new Set(osoby.map(a=>a.id))
       for(const a of o.osoby){
@@ -273,8 +287,18 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
     }
     const dostepDoWizyt=k=>Boolean(k&&przydzial.miejsca.includes(k.miejsce)&&p.moduly.includes('studio'))
+    if(typ==='zapiszMnie'||typ==='wypiszMnie'){
+      wymagaj(Object.keys(q).sort().join(',')==='cykl,zajecia',400)
+      const k=znajdz(o.klienci,wlasny().id)
+      wymagaj(dostepDoWizyt(k))
+      const z=znajdz(o.zajecia,q.zajecia)
+      zapiszWizyte(o,k,z,typ==='zapiszMnie'?'rezerwuj':'zwolnij',q)
+      audyt()
+      return true
+    }
     if(typ==='mojeWizyty'){
-      wymagaj(Object.keys(q).length===0,400)
+      const grafik=Object.hasOwn(q,'grafik')&&q.grafik===true
+      wymagaj(Object.keys(q).length===(grafik?1:0),400)
       const {id}=wlasny()
       const k=znajdz(o.klienci,id)
       wymagaj(dostepDoWizyt(k))
@@ -282,8 +306,15 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const z of o.zajecia){
         if(z.miejsce!==k.miejsce||!z.lista.includes(id))continue
         const sesja=z.sesje?.find(x=>x.klient===id)
-        wpisy.push({nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
+        wpisy.push({...(grafik?{zajecia:z.id}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
           start:sesja?.start??null,koniec:sesja?.koniec??null})
+      }
+      if(grafik){
+        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.obecni.includes(id)).map(z=>({
+          zajecia:z.id,nazwa:z.nazwa,godzina:z.godzina,cykl:z.cykle?.get(id)??0,
+          zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length
+        }))
+        return {wejscia:k.wejscia,wpisy,terminy}
       }
       return {wejscia:k.wejscia,wpisy}
     }
@@ -521,15 +552,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(Object.keys(q).every(pole=>['klient','zajecia','cykl'].includes(pole)),400)
       const k=znajdz(klient,q.klient)
       const z=znajdz(zajecia,q.zajecia)
-      const cykl=Object.hasOwn(q,'cykl')?q.cykl:0
-      wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
-      wymagaj(cykl===(z.cykle?.get(k.id)??0),409)
-      const czas=zegar()
-      const zastosuj=przygotujWizyte(o,k,z,typ,czas)
-      const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas}
-      utrwal(new Map(),odwolane,[...wizyty,wpis])
-      wizyty.push(wpis)
-      zastosuj()
+      zapiszWizyte(o,k,z,typ,q)
     }else if(typ==='rozlicz'){
       return {symulacja:true,pakiet:p.nazwa,wykorzystanie:zuzycie(o),limity:structuredClone(p.limity)}
     }else wymagaj(false)
@@ -585,11 +608,18 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(!a.zgoda||!p.moduly.includes('coach')||!ma(a.id,'zawodnik')||!ma(a.trener,'trener'))return null
     return a.trener
   }
+  // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
+  function odbiorcaOceny(id,konto){
+    const trener=rozmowa(id,konto)
+    if(!trener)return null
+    const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
+    return JSON.stringify([trener,a.okresZgody??0])
+  }
   function zmienionoOcene(id){
     const s=sesje.get(id)
     if(s?.rola!=='zawodnik')return
     const trener=poOsobie.get(s.org)?.get(s.konto)?.trener
     if(trener)odswiezRelacje(s.org,trener,undefined)
   }
-  return {zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  return {odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

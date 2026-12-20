@@ -1,8 +1,8 @@
 # Odbiór niezależny • BiegaMy One
 
-Badany kod 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Alpha X • próba pełna 28fc2249bb3063209a42ebf96f28a419edf1bb18, poprawki po niej opisane w TEST_RESULTS.md w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
-Pełną regresję uruchom na pierwszym wskazanym SHA. Do mutacji przełącz się w tym samym czystym klonie na 62976a29. Jedyną różnicą jest wybór miejsca mutacji w one/mutacje.mjs. W starszym wariancie wzorzec pasuje do dwóch warunków i skrypt przerywa pracę.
+Do porównania pełnej regresji użyj wskazanego SHA w drugim katalogu. Poniższe polecenia sprawdzają aktualny kod. Zapisz SHA przed rozpoczęciem.
 
 ## Odtworzenie na Windows
 
@@ -11,7 +11,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach 2cb6d01e6cbd8ade6153b0effeed0c63cc0f05bf
+git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
 node one/odbior-restart.mjs
@@ -21,7 +21,6 @@ git status --porcelain
 node --test --test-concurrency=1 "one/*.test.mjs"
 node --test one/world/test.mjs
 node --test one/next/test.mjs
-git switch --detach 62976a2916479016ca74c022be3737f3ff12c751
 node one/mutacje.mjs
 node one/mutacje-akcji.mjs
 node one/mutacje-ix.mjs
@@ -30,7 +29,7 @@ $env:BM_PROBA_LOKALNA = '1'
 node one/proba.mjs
 ```
 
-Próba Chrome zapisuje w widoki pliki ix-*.jpg. Pozostałe zrzuty trafiają do profilu tymczasowego. Użyj kopii roboczej do przeglądarki. Nie commituj powtórzonych zdjęć. W teście przeglądarkowym Studio używa pamięci. Osobna próba odbior-restart.mjs uruchamia dwa procesy serwera z tymi samymi lokalnymi bazami. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
+Próba Chrome z BM_PROBA_LOKALNA=1 zapisuje zrzuty w profilu tymczasowym. Aby zachować konkretny widok, ustaw BM_ZRZUT na nazwę bez rozszerzenia, np. x-wizyta. Użyj kopii roboczej do przeglądarki. Nie commituj powtórzonych zdjęć. W teście przeglądarkowym Studio używa pamięci. Osobna próba odbior-restart.mjs uruchamia dwa procesy serwera z tymi samymi lokalnymi bazami. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
 
 ## Kontrola ręczna
 
@@ -47,3 +46,5 @@ Na osobnej czystej gałęzi integracyjnej wykonaj [instrukcję Windows](ODBIOR.m
 5. Porównaj [macierz](POROWNANIE_IX.md) z [zakresem dodatkowym](INNOWACJE.md). Osobno sprawdź odrzucenia oraz brak surowych danych odwiedzin innych osób w odpowiedzi mojeWizyty.
 
 Alpha X • uruchom node --test one/odczucia.test.mjs i node one/mutacje-ix.mjs. W historii ukończonej serii sprawdź prywatność domyślną, udostępnienie trenerowi tej serii, cofnięcie i ponowny odczyt po restarcie. Wersja lokalna APK nie udostępnia ocen. Zobacz TELEFON.md i ADB.md.
+
+W Moich wizytach wybierz wolne zajęcia. W drugiej sesji jako recepcja potwierdź wejście. Sprawdź odmowę odwołania przez starą kartę, saldo i wynik po restarcie według ODBIOR.md. Opcjonalny test aktualizacji zasobów w Chrome wymaga rozpakowanych katalogów assets podanych jako BM_POPRZEDNIE_APK (0.4) i BM_ZASOBY_APK (0.5). Bez nich Chrome korzysta z pakietu zbudowanego ze źródeł i nie testuje zmiany wersji.

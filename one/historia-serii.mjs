@@ -65,10 +65,11 @@ export function historiaSerii(db,wpis,medal){
         tydzien:plan.tydzien,serie:plan.serie}
     }
     const mozna=w=>Boolean(relacja&&w.rodzaj==='trening/'+relacja&&aktywne(w))
+    const odbiorca=p.odbiorcaOceny(s,konto)
     const ocenaWpisu=w=>{
       const r=odczyt.get(...zakres,w.nr)
-      if(!r||(trener&&(!mozna(w)||r.dla!==k.konto)))return null
-      return {wersja:r.wersja,feel:r.feel,comment:r.comment,dlaTrenera:mozna(w)&&r.dla===relacja}
+      if(!r||(trener&&(!mozna(w)||r.dla!==odbiorca)))return null
+      return {wersja:r.wersja,feel:r.feel,comment:r.comment,dlaTrenera:mozna(w)&&r.dla===odbiorca}
     }
     if(typ==='ocenaSerii'){
       wymagaj(!trener,403)
@@ -80,7 +81,7 @@ export function historiaSerii(db,wpis,medal){
       try{
         poprzedni=ocenaWpisu(w)
         nowy=zmiana(poprzedni,q,mozna(w))
-        if(nowy)zapisz.run(...zakres,q.nr,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?relacja:null,teraz)
+        if(nowy)zapisz.run(...zakres,q.nr,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?odbiorca:null,teraz)
         db.exec('COMMIT')
       }catch(e){
         db.exec('ROLLBACK')

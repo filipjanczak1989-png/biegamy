@@ -24,3 +24,5 @@ Uzupełnienie J. Restart i odwołanie decyzji w próbnym imporcie przeszły prze
 Weekend • porównanie 479ce502 z e14b0f48. APP-001, APP-008 i BIZ-002 przeszły z demonstratora do pracy w toku. Zestawienie [przed i po](WEEKEND_REPORT.md) zachowuje otwarte pozostałe funkcje, w tym pełną zgodność reguł odznak i wydarzeń. Sam odczyt katalogu nie oznacza poprawnego wykonania każdego warunku.
 
 Alpha X • B i C częściowo. Zawodnik po serii może ocenić trening i opcjonalnie pokazać notatkę trenerowi tej serii. Cofnięcie udostępnienia unieważnia widok trenera. Oceny dotyczą serii mobilności. Inne rodzaje treningów nadal wymagają przeniesienia.
+
+D • samoobsługa w Moich wizytach. Klient zajmuje lub zwalnia miejsce do momentu meldunku. Recepcja potwierdza wejście, rozpoczyna i kończy sesję. Grafik obejmuje dwa terminy testowe. Pozostają wybór urządzenia, powitanie i cykliczność.

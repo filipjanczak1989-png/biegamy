@@ -37,8 +37,8 @@ async function testuj(fn){
     assert.equal((await wyjscie)[0],0)
   }
 }
-function post(typ,sesja,q={}){
-  return fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,sesja,q}),signal:AbortSignal.timeout(10000)})
+function post(typ,sesja,q={},rewizja){
+  return fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,sesja,q,rewizja}),signal:AbortSignal.timeout(10000)})
 }
 async function api(...args){
   const r=await post(...args)
@@ -59,6 +59,16 @@ await testuj(async login=>{
   await api('zwolnij',rcp,wieczor)
   await api('rezerwuj',rcp,{...wieczor,cykl:1})
   const s=stara=await login('b2')
+  const termin={zajecia:'wieczor',cykl:0}
+  const rola=await login('demo')
+  const sesja=await api('zmien',rola,{org:'bm',rola:'zawodnik'})
+  await api('zmien',sesja,{org:'bm',rola:'trener'})
+  assert.equal((await post('zapiszMnie',sesja,termin,0)).status,401)
+  assert.equal((await post('zapiszMnie',rcp,termin,0)).status,403)
+  assert.equal((await post('zapiszMnie',s,termin,1)).status,409)
+  const para=await Promise.all([post('zapiszMnie',s,termin,0),post('rezerwuj',rcp,{...termin,klient:'b2'})])
+  assert.deepEqual(para.map(x=>x.status).sort(),[200,409])
+  await api('wypiszMnie',s,termin,0)
   const {data}=await api('dzien',s)
   const q={pora:0,data,kcal:340,klucz:'a'.repeat(32)}
   const r=await Promise.all([api('posilek',s,q),api('posilek',s,q)])
@@ -86,6 +96,9 @@ await testuj(async login=>{
   const termin=raport.zajecia.find(z=>z.id==='wieczor')
   assert.equal(termin.obecni.includes('demo'),przyjeto)
   assert.equal(termin.lista.includes('demo'),przyjeto)
+  const grafik=await api('mojeWizyty',s,{grafik:true})
+  assert.equal(grafik.terminy.find(t=>t.zajecia==='wieczor').cykl,1)
+  assert.equal((await post('zapiszMnie',s,{zajecia:'wieczor',cykl:0},0)).status,409)
   const moje=await api('mojeWizyty',s)
   assert.equal(moje.wejscia,3)
   assert.equal(moje.wpisy.length,1)

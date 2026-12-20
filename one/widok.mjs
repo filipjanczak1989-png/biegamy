@@ -14,14 +14,41 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
   if(typ==='Moje wizyty'){
-    const {wpisy,wejscia}=await api('mojeWizyty')
+    const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
-    if(!wpisy.length)el(root,'p','Brak rezerwacji. Po zapisie w recepcji odśwież widok.')
+    if(!wpisy.length)el(root,'p','Brak rezerwacji.')
+    async function zmien(t){
+      try{
+        await api(t.zapisany?'wypiszMnie':'zapiszMnie',{zajecia:t.zajecia,cykl:t.cykl})
+      }catch(e){
+        if(e.message!=='409')throw e
+        await dalej()
+        return 'Stan miejsc lub karnetu się zmienił. Sprawdź aktualny grafik.'
+      }
+      await dalej()
+      return t.zapisany?'Zwolniono miejsce.':'Zarezerwowano miejsce.'
+    }
+    for(const t of terminy.filter(t=>!t.zapisany)){
+      const blok=el(root,'section','','zapis')
+      el(blok,'h2',t.godzina+' · '+t.nazwa)
+      if(!t.wolne)el(blok,'p','Brak wolnych miejsc.')
+      else if(!wejscia)el(blok,'p','Brak wejść na karnecie.')
+      else{
+        el(blok,'p','Wolne miejsca · '+t.wolne)
+        przycisk(blok,'Zarezerwuj · '+t.godzina,()=>zmien(t),'glowny')
+      }
+    }
     for(const w of wpisy){
       const sekcja=el(root,'section','','zapis')
       el(sekcja,'h2',w.godzina+' · '+w.nazwa)
       if(!w.obecny){
         el(sekcja,'p','Zarezerwowano miejsce. Wejście potwierdzisz w recepcji.')
+        const t=terminy.find(t=>t.zajecia===w.zajecia)
+        if(t){
+          const d=el(sekcja,'details')
+          el(d,'summary','Odwołaj rezerwację')
+          przycisk(d,'Zwolnij miejsce · '+t.godzina,()=>zmien(t))
+        }
         continue
       }
       el(sekcja,'p','Obecność potwierdzona · wykorzystano 1 wejście')

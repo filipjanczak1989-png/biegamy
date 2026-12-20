@@ -16,3 +16,9 @@ Przed szerszym dostępem potrzebne są niezależne sprawdzenie izolacji, zakres�
 Studio. Odczyt mojeWizyty ustala klienta z konta bieżącej sesji i sprawdza pakiet oraz lokalizację. Nie przyjmuje identyfikatora klienta. Plan trenerski i zgoda na jego dostęp nie nadają uprawnień do wizyt. Zwracamy jedynie własne rezerwacje i saldo. Powtórzenie wejścia dostaje konflikt. Nie jest to dowód izolacji w produkcji ani obsługi równoczesnych zapisów na wielu serwerach.
 
 W 2cb6d01e opóźniona wiadomość recepcji po rezygnacji i ponownym zapisie nie może zmienić nowszej wizyty. Cykl jest kontrolą aktualności. Nie nadaje dostępu do obcego klienta. Serwer osobno sprawdza rolę, pakiet, organizację, lokalizację i stan wejścia. Po potwierdzeniu obecności zwolnij zwraca konflikt.
+
+## Alpha X • okres zgody i rezerwacja własna
+
+Test regresji odtworzył ponowne ujawnienie notatki po przywróceniu dostępu w wersji 28fc2249. Aktualne udostępnienie wymaga zgodności trenera, organizacji, ukończonej serii i okresu zgody przechowywanego w tej samej migawce co decyzja. Wpisy bez identyfikatora okresu pozostają prywatne. Zawodnik może je jawnie udostępnić ponownie. Starsze wersje wpisów pozostają lokalnie, brak uzgodnionej retencji produkcyjnej.
+
+Operacje zapiszMnie i wypiszMnie wymagają sesji zawodnika, modułu studia, członkostwa i miejsca. Identyfikator klienta pochodzi z sesji. Zapis korzysta z dziennika recepcji. Próba żądania ze starej sesji kończy się kodem 401, z niewłaściwej roli 403, a z niewłaściwą rewizją 409.

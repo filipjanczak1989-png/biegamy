@@ -197,3 +197,11 @@ Porównanie rejestru przez git show dla 6153e820 i 2cb6d01e. Po 179 identyfikato
 Alpha X • odczucia.test.mjs 3/3, mobilny, android i historia-serii 10/10. Chrome na zasobach APK 0.4 i 0.5 odczytał historię po zmianie tygodnia i zachował korektę oceny. World 26 m, próbka 41 FPS, bez utraty WebGL. Po tej próbie dodano unieważnienie widoku trenera sprawdzone w teście usługi. Pierwsze uruchomienie mutacji przerwał błędny selektor porównania wersji. Po jego poprawieniu mutacje-ix.mjs wykrył 21/21.
 
 One wraz z World i Next 127/127. Dodatkowa próba dwóch kart zakończyła się błędem Brak Chromium po przerwaniu połączenia z narzędziem. Ponowienie na nowym profilu potwierdziło cofnięcie udostępnienia bez utraty możliwości komentowania serii, osobno cofnięcie zgody podczas rozmowy. World 26 m, 10 punktów, pojedynczy odczyt 48 FPS. Brak dowodu rozwiązania wcześniejszego przestoju.
+
+## Alpha X • 28fc2249bb3063209a42ebf96f28a419edf1bb18
+
+Świeży płytki klon, nowy katalog cache, Node 24.12.0. Instalacja 23 składniki, 0 błędów. Test dwóch procesów przeszedł. Pełny przebieg z TEST_RESULTS i FABLE_HANDOFF obejmował tests/*.test.js, one/*.test.mjs, one/world/test.mjs oraz one/next/test.mjs. 5048 testów, 103 zestawy, 5047 zaliczonych, 0 błędów, 1 pominięty (migracja poza commitem), 415524,7924 ms. SHA bez zmian, git status czysty. Wynik poprzedza poprawkę okresów zgody i rezerwacje własne.
+
+Następna iteracja. Pierwsza asercja HTTP oczekiwała 403 po unieważnieniu sesji, otrzymała 401. Po zmianie wystąpił błąd składni asercji. Po korekcie osobno potwierdzono 401, 403 i 409. Test ponownej zgody początkowo otrzymał wcześniejszą notatkę. Po naprawie 11/11 dla historii, ocen i wizyt oraz odbiór HTTP po restarcie bez błędów.
+
+Alpha X po korekcie dostępu i dodaniu rezerwacji klienta. One 118/118, World 10/10, Next 1/1 osobno. Mutacje 24/24 w mutacje-ix, 32/32 w mutacje i 10/10 w mutacje-akcji. Chrome z oboma katalogami zasobów APK przeszedł cały scenariusz, w tym rezerwację 17:00 i anulowanie przy niezmienionym saldzie 4, dwie karty z wycofaniem dostępu, odczyt po zmianie tygodnia i oryginalny ekran rejestracji. World 26 m, 10 punktów, odczyt 42 FPS bez utraty WebGL. Sprzętu i instalacji nie sprawdzano.

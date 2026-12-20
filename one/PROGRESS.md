@@ -113,3 +113,5 @@ Po odbiorze 355c8e34. Dodano zwalnianie rezerwacji i kontrolę cyklu przy ponowi
 2cb6d01e. Pełna regresja 5044 zaliczone, jedna pominięta, zero błędów. 62976a29 naprawia wyłącznie wybór miejsca mutacji. Wykryto 58/58. Osobna kopia startowa 2cb6d01e. Wznowienie od bieżącego HEAD gałęzi integracyjnej, szczegóły w NEXT_TASKS.md.
 
 Alpha X • wspólny formularz ocen i wersjonowane korekty w SQLite lub lokalnym IndexedDB. APK 0.5 zarchiwizowany lokalnie. Odbiór fizyczny otwarty.
+
+Pełny przebieg na 28fc2249 obejmował 5047 zaliczonych, 0 błędów i 1 pominięty. Kolejny zakres to samoobsługa wizyt i okres zgody na dostęp do notatki. Odtworzenie przez node one/odbior-restart.mjs i node --test one/wizyty.test.mjs one/odczucia.test.mjs.
