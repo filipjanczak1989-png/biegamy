@@ -19,7 +19,8 @@ const mutacje=[
   ['q.org===o.id','true'],
   ['a.trener===s.konto&&a.zgoda','true'],
   ['q.wersja===cel.wersja','true'],
-  ['!z.obecni.includes(k.id)','true'],
+  // Wejście. Niezależną blokadę rezygnacji po wejściu sprawdza mutacje-ix.
+  ['k.wejscia>0&&!z.obecni.includes(k.id)','k.wejscia>0&&true'],
   ['z.lista.length<z.limit','true'],
   ['pary.delete(kod)\n    wymagaj','wymagaj'],
   ['x.do>zegar()','true'],
