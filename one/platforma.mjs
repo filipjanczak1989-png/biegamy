@@ -9,8 +9,8 @@ const wymagaj=(ok,kod=403)=>{
 const zdolnosci={
   zawodnik:['mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
   trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
-  wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','obecnosc','rozpocznij','zakoncz','rozlicz'],
-  pracownik:['studio','rezerwuj','obecnosc','rozpocznij','zakoncz'],
+  wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
+  pracownik:['studio','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
   administrator:['studio','branding','paruj','uniewaznij'],
   klub:['wydarzenia'],
   operator:['platforma','pakiet']
@@ -40,7 +40,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   const wzorce=structuredClone(konta)
   const odwolane=new Map()
   // Kolejność wpisów zastępuje niezależny licznik wizyt i salda karnetu.
-  // Każda para klient i termin ma najwyżej cztery wpisy w grafiku próby.
+  // Każda rezygnacja zamyka cykl. Brak numeru oznacza wyłącznie pierwszą rezerwację.
   const wizyty=[]
   function przygotujWizyte(o,k,z,typ,teraz){
     wymagaj(k.miejsce===z.miejsce)
@@ -50,6 +50,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return ()=>z.lista.push(k.id)
     }
     wymagaj(z.lista.includes(k.id),409)
+    if(typ==='zwolnij'){
+      wymagaj(!z.obecni.includes(k.id),409)
+      return ()=>{
+        z.lista=z.lista.filter(id=>id!==k.id)
+        z.cykle??=new Map()
+        z.cykle.set(k.id,(z.cykle.get(k.id)??0)+1)
+      }
+    }
     if(typ==='obecnosc'){
       wymagaj(k.wejscia>0&&!z.obecni.includes(k.id),409)
       return ()=>{
@@ -456,7 +464,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const zajecia=o.zajecia.filter(lokalne)
     const klient=o.klienci.filter(lokalne)
     const obsluga=zdolnosci[s.rola].includes('rezerwuj')
-    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia:[],klienci:obsluga?klient:[],sprzet,
+    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,...z})=>({...z,cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
       obsluga,
       miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
       personalizacja:p.moduly.includes('marka'),marka:o.marka,wersja:o.wersja,
@@ -509,10 +517,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         audyt()
         return {kod}
       }
-    }else if(['rezerwuj','obecnosc','rozpocznij','zakoncz'].includes(typ)){
-      wymagaj(Object.keys(q).length===2,400)
+    }else if(['rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'].includes(typ)){
+      wymagaj(Object.keys(q).every(pole=>['klient','zajecia','cykl'].includes(pole)),400)
       const k=znajdz(klient,q.klient)
       const z=znajdz(zajecia,q.zajecia)
+      const cykl=Object.hasOwn(q,'cykl')?q.cykl:0
+      wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
+      wymagaj(cykl===(z.cykle?.get(k.id)??0),409)
       const czas=zegar()
       const zastosuj=przygotujWizyte(o,k,z,typ,czas)
       const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas}

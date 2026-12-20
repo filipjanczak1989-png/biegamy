@@ -16,6 +16,8 @@ const grupy=[
     ['new Date(ms).toISOString().slice(0,10)===q.data','true']
   ]],
   ['wizyty.test.mjs','platforma.mjs',[
+    ['wymagaj(cykl===(z.cykle?.get(k.id)??0),409)','wymagaj(true,409)'],
+    ['wymagaj(!z.obecni.includes(k.id),409)','wymagaj(true,409)'],
     ['k.wejscia--','k.wejscia-=2'],
     ['odtworzWizyty(migawka.wizyty)','odtworzWizyty([])'],
     ['if(z.miejsce!==k.miejsce||!z.lista.includes(id))','if(z.miejsce!==k.miejsce)'],

@@ -21,3 +21,5 @@ Po zapisaniu dwóch wpisów pojawia się 650 kcal zarówno w dzienniku, jak i w 
 Studio. W Chrome 390 × 844 po wejściu przez recepcję [Moje wizyty](widoki/ix-wizyta.jpg) pokazały 3 wejścia oraz 1 s. Po pierwszej próbie usunięto 0 min i zawijanie kontekstu strefy. Na drugiej karcie osobne konto ma 4 wejścia i pustą listę. Bez testu fizycznego telefonu.
 
 Zrzuty Chrome. Porównaj [poprzedni widok posiłków](widoki/porcja.jpg) z [odczytem archiwum](widoki/ix-archiwum.jpg), [trasę](widoki/world-bieg.jpg) z [komunikatem o pauzie](widoki/ix-pauza.jpg) i [raport recepcji](widoki/wizyta.jpg) z [raportem klienta](widoki/ix-wizyta.jpg). To różne stany procesu, nie pomiar porównawczy na tym samym urządzeniu.
+
+[Odwołanie rezerwacji](widoki/ix-rezygnacja.jpg) w Chrome 390 × 844. Enter otwiera dodatkowe potwierdzenie. Komunikat o rezerwacji początkowo zakrywał selektor klienta. Po poprawce potwierdzenie pokazuje osobę, zajęcia i godzinę bez tej nakładki. Zdjęcie pochodzi z testu w pamięci. Lokalny serwer z SQLite ma osobną informację o trwałości.

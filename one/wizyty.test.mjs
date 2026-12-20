@@ -97,3 +97,39 @@ test('Paszport czyta tylko własne wizyty i ukrywa listę innych uczestników',(
     for(const id of [s,t])assert.throws(()=>a.p.wykonaj(id,'mojeWizyty'),{kod:403})
   }finally{a.db.zamknij()}
 })
+
+test('Rezygnacja zwalnia miejsce. Stara karta nie może potwierdzić ani odwołać nowej rezerwacji',()=>{
+  const plik=sciezka()
+  const a=otworz(plik)
+  try{
+    a.wywolaj('rezerwuj')
+    const inne={klient:'demo',zajecia:'rano'}
+    assert.throws(()=>a.wywolaj('rezerwuj',inne),{kod:409})
+    const s=a.p.otworz('b2','bm','zawodnik')
+    assert.throws(()=>a.p.wykonaj(s,'zwolnij',q),{kod:403})
+    const obcy=a.p.otworz('fit','fit','wlasciciel')
+    assert.throws(()=>a.p.wykonaj(obcy,'zwolnij',q),{kod:403})
+    a.wywolaj('zwolnij',q)
+    assert.equal(a.stan().klienci[1].wejscia,4)
+    assert.deepEqual(a.p.wykonaj(s,'mojeWizyty').wpisy,[])
+    assert.throws(()=>a.wywolaj('rezerwuj'),{kod:409})
+    a.wywolaj('rezerwuj',inne)
+    a.wywolaj('zwolnij',inne)
+    a.wywolaj('rezerwuj',{...q,cykl:1})
+  }finally{a.db.zamknij()}
+  const b=otworz(plik)
+  try{
+    for(const typ of ['obecnosc','zwolnij']){
+      assert.throws(()=>b.wywolaj(typ),{kod:409})
+      assert.throws(()=>b.wywolaj(typ,{...q,cykl:0}),{kod:409})
+      assert.throws(()=>b.wywolaj(typ,{...q,cykl:'1'}),{kod:400})
+    }
+    const nowa={...q,cykl:1}
+    b.wywolaj('obecnosc',nowa)
+    assert.throws(()=>b.wywolaj('zwolnij',nowa),{kod:409})
+    b.wywolaj('rozpocznij',nowa)
+    b.wywolaj('zakoncz',nowa)
+    assert.equal(b.stan().klienci[1].wejscia,3)
+    assert.equal(b.db.migawka.wizyty.filter(x=>x.typ==='zwolnij').length,2)
+  }finally{b.db.zamknij()}
+})

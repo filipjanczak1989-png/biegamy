@@ -14,3 +14,5 @@ Chrome miał również przerwany przebieg na etapie pakietu offline. Dziennik ws
 Alpha IX. Na 800 m i 7 m/s test niezależny wymaga czasu 800/7 s przy kroku 450 ms. Wcześniej doliczano resztę klatki po mecie. Nowy test sprawdza również liczbę bramek. Próba Chrome z symulowanym opóźnieniem i utratą kontekstu dotyczy odzyskiwania stanu w otwartej karcie. Nie potwierdza trwałego wznowienia po zamknięciu procesu.
 
 [Pomiar zapisów Studio](POMIAR_STUDIO.md) na 355c8e34. W jednej próbie przy 500 syntetycznych klientach p95 operacji zapisu wyniósł 21,72 ms. Ponowne otwarcie i odtworzenie zajęło 52 ms. Bez pomiaru sieci ani równoległych klientów.
+
+World po 355c8e34. Na 26 metrach obserwator DOM widział jedną aktualizację licznika punktów. Odczyt 48 FPS. Ostatnia klatka przed sztucznym opóźnieniem 683 ms zajęła 0,4 ms logiki oraz 2,1 ms wywołania renderera. To czas po stronie JS bez pomiaru ukończenia pracy GPU. Brak podstaw do porównania średniego FPS. Próg przerwy pozostaje powyżej 500 ms.

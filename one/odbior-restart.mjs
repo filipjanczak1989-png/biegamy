@@ -46,6 +46,7 @@ async function api(...args){
   return r.json()
 }
 const gra={kanal:'d'.repeat(32),nr:1,zrodlo:'symulacja',punkty:10,metry:26}
+const wieczor={klient:'demo',zajecia:'wieczor'}
 let stara
 await testuj(async login=>{
   const rcp=await login('recepcja')
@@ -54,6 +55,9 @@ await testuj(async login=>{
   const statusy=await Promise.all([post('obecnosc',rcp,w),post('obecnosc',rcp,w)])
   assert.deepEqual(statusy.map(x=>x.status).sort(),[200,409])
   await api('rozpocznij',rcp,w)
+  await api('rezerwuj',rcp,wieczor)
+  await api('zwolnij',rcp,wieczor)
+  await api('rezerwuj',rcp,{...wieczor,cykl:1})
   const s=stara=await login('b2')
   const {data}=await api('dzien',s)
   const q={pora:0,data,kcal:340,klucz:'a'.repeat(32)}
@@ -71,6 +75,17 @@ await testuj(async login=>{
   const w={klient:'b2',zajecia:'rano'}
   assert.equal((await post('obecnosc',rcp,w)).status,409)
   await api('zakoncz',rcp,w)
+  assert.equal((await post('obecnosc',rcp,wieczor)).status,409)
+  assert.equal((await post('zwolnij',rcp,wieczor)).status,409)
+  const nowa={...wieczor,cykl:1}
+  const [wejscie,rezygnacja]=await Promise.all([post('obecnosc',rcp,nowa),post('zwolnij',rcp,nowa)])
+  assert.deepEqual([wejscie.status,rezygnacja.status].sort(),[200,409])
+  const raport=await api('studio',rcp)
+  const przyjeto=wejscie.status===200
+  assert.equal(raport.klienci.find(k=>k.id==='demo').wejscia,przyjeto?3:4)
+  const termin=raport.zajecia.find(z=>z.id==='wieczor')
+  assert.equal(termin.obecni.includes('demo'),przyjeto)
+  assert.equal(termin.lista.includes('demo'),przyjeto)
   const moje=await api('mojeWizyty',s)
   assert.equal(moje.wejscia,3)
   assert.equal(moje.wpisy.length,1)

@@ -23,3 +23,5 @@ Samsung API 33. Zawieszenie wcześniejszego instalatora po odczycie nazwy. Niezn
 Odbiór e14b0f48. Historyczny problem World 1 m nadal bez rozpoznanej przyczyny. Jedna próba Chrome przekroczyła czas podczas pakietu offline. Kolejna zakończyła się poprawnie. Nie testowano długiego działania na Chromebooku, instalacji APK 0.3 ani poleceń fizycznego sprzętu.
 
 Alpha IX. Instalacja APK 0.4 na Samsungu pozostaje niepotwierdzona. Brak kodu wcześniejszego błędu i potwierdzenia transferu. Nie podłączano telefonu. Ścieżki A do J mają częściowe dowody. Brakuje m.in. pełnego katalogu produktów, historii wystąpień grafiku oraz pomiarów długiej gry na docelowych urządzeniach.
+
+World. W próbie po 355c8e34 przy widocznej karcie zaobserwowano nieplanowaną pauzę po opóźnieniu na 17 m. Nie zaliczono przebiegu. W kolejnym po optymalizacji napisów osiągnięto 26 m, lecz nie ustalono przyczyny wcześniejszego opóźnienia.

@@ -451,17 +451,26 @@ async function studio(k){
     for(const z of s.zajecia){
       const d=el(root,'div','','linia')
       el(d,'b',z.godzina+'   '+z.nazwa)
-      el(d,'span',z.lista.length+' / '+z.limit+' miejsc')
+      el(d,'span','Zajęte miejsca · '+z.lista.length+'/'+z.limit)
+      const dane={klient:kto.value,zajecia:z.id,cykl:Object.hasOwn(z.cykle,kto.value)?z.cykle[kto.value]:0}
       if(z.obecni.includes(kto.value)){
         el(d,'strong','Obecność zapisana')
         const sesja=z.sesje?.find(w=>w.klient===kto.value)
-        const dane={klient:kto.value,zajecia:z.id}
         if(!sesja)przycisk(d,'Rozpocznij sesję',()=>zmien('rozpocznij',dane,'Sesja trwa.'))
         else if(sesja.koniec===null)przycisk(d,'Zakończ sesję',()=>zmien('zakoncz',dane,'Sesja zakończona.'))
         else el(d,'strong','Raport wizyty · '+Math.floor((sesja.koniec-sesja.start)/1000)+' s · 1 wejście')
       }
-      else if(z.lista.includes(kto.value))przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',{zajecia:z.id,klient:kto.value},'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
-      else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',{zajecia:z.id,klient:kto.value},'Rezerwacja zapisana.'))
+      else if(z.lista.includes(kto.value)){
+        przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',dane,'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
+        const rezygnacja=el(d,'details')
+        el(rezygnacja,'summary','Odwołaj rezerwację')
+        rezygnacja.ontoggle=()=>{
+          if(rezygnacja.open&&stan.textContent==='Rezerwacja zapisana.')stan.textContent=''
+        }
+        el(rezygnacja,'p',kto.selectedOptions[0].textContent+' · '+z.nazwa+' · '+z.godzina)
+        przycisk(rezygnacja,'Zwolnij miejsce',()=>zmien('zwolnij',dane,'Miejsce zwolnione. Stan karnetu bez zmian.'))
+      }
+      else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',dane,'Rezerwacja zapisana.'))
       else el(d,'span','Brak miejsc')
     }
   }else if(s.obsluga)el(root,'p','Brak klientów w tej lokalizacji.')

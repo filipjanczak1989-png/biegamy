@@ -60,3 +60,5 @@ World. Pomiar na fizycznym Chromebooku oraz test długiego oczekiwania przy utra
 Studio. Rozszerzyć stały grafik o wersjonowane wystąpienia zajęć oraz anulowanie rezerwacji przed obecnością. Dołączyć kwalifikowane stanowisko do wizyty i przetestować powitanie bez udostępniania cudzych wpisów.
 
 Przed skalowaniem Studio zmierzyć wpływ synchronicznego przepisywania całej migawki na czas odpowiedzi drugiej sesji. Porównanie w POMIAR_STUDIO.md.
+
+Rezygnacja przed wejściem jest obsłużona. Pozostają wystąpienia cykliczne i przypisanie stanowiska. Dla World rejestrować długie serie opóźnień na kwalifikowanym urządzeniu, bez automatycznego wznowienia.

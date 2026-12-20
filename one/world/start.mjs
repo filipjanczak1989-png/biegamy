@@ -5,7 +5,15 @@ let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
+// Tylko ostatnia ukończona klatka. Czas wywołania renderera nie mierzy czasu pracy GPU.
+let logikaMs=0,renderMs=0
+function napis(id,tekst){
+  const pole=$(id)
+  if(pole.textContent!==tekst)pole.textContent=tekst
+}
 function opisPauzy(typ,ms=0){
+  canvas.dataset.logikaMs=logikaMs.toFixed(2)
+  canvas.dataset.renderMs=renderMs.toFixed(2)
   canvas.dataset.pauza=typ
   canvas.dataset.opoznienie=String(Math.round(ms))
   $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||$('grafika').value==='Low'
@@ -35,14 +43,17 @@ function ustaw(){
 function rysuj(dt){if(!brakObrazu)swiat.rysuj(g,dt)}
 function wyswietl(){
   const s=g.s
-  $('metry').textContent=Math.floor(s.m)+' m'
-  $('czas').textContent=[Math.floor(s.t/60),Math.floor(s.t%60)].map(n=>String(n).padStart(2,'0')).join(':')
-  $('punkty').textContent=s.wynik
-  document.querySelector('progress').value=s.m
+  const metry=Math.floor(s.m)
+  napis('metry',metry+' m')
+  napis('czas',[Math.floor(s.t/60),Math.floor(s.t%60)].map(n=>String(n).padStart(2,'0')).join(':'))
+  napis('punkty',String(s.wynik))
+  const postep=document.querySelector('progress')
+  if(postep.value!==metry)postep.value=metry
 }
 function start(){
   g=gra($('tryb').value,$('bez').checked)
   g.akcja('start')
+  logikaMs=renderMs=0
   opisPauzy('')
   klatki=od=0
   $('fps').textContent=''
@@ -126,6 +137,7 @@ function klatka(t){
   const dt=ostatni?(t-ostatni)/1000:0
   ostatni=t
   if(g.s.stan==='gra'){
+    const startKlatki=performance.now()
     const nap=$('naped').value
     const jazda=g.s.tryb==='rower'
     const k=nap==='klawisze'?(biegnie?(jazda?82:158):0):+$('kadencja').value
@@ -151,13 +163,16 @@ function klatka(t){
         if(z.typ==='przysiad')mow('Wybierz przysiad lub wolny tor obok.')
       }
       const tekst={moneta:'Obręcz',skok:'Skok lub bok',unik:'Zmień tor',przysiad:'Przysiad lub bok',brama:'Brama'}[z.typ]
-      $('dalej').textContent=tekst+' · '+Math.ceil(z.m-g.s.m)+' m'
-      $('liczby').textContent=nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
-        (nap==='klawisze'?'Gra':'Symulacja')+' · '+(g.s.v*3.6).toFixed(1)+' km/h'+(jazda?' · '+dane.wat+' W':'')
+      napis('dalej',tekst+' · '+Math.ceil(z.m-g.s.m)+' m')
+      napis('liczby',nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
+        (nap==='klawisze'?'Gra':'Symulacja')+' · '+(g.s.v*3.6).toFixed(1)+' km/h'+(jazda?' · '+dane.wat+' W':''))
       wyswietl()
       if(g.s.stan==='koniec'){koniec();requestAnimationFrame(klatka);return}
     }
+    const render=performance.now()
+    logikaMs=render-startKlatki
     rysuj(dt)
+    renderMs=performance.now()-render
     if(!od)od=t
     else klatki++
     if(t-od>1500){
