@@ -35,3 +35,5 @@ Konta | p50 ms | p95 ms | maks. ms
 500 | 26,13 | 33,10 | 92,78
 
 Poza pomiarem sprawdzono porównanie obu ról, odmowę dla trenera innej organizacji, odmowę zapisu zawodnikowi, odczyt po zamknięciu i otwarciu bazy, powiadomienia i konflikt starej wersji. Sesje zawodników wykonywano kolejno. Pomiar lokalnych metod bez sieci, HTTP, renderowania oraz 500 równoległych połączeń. Nie należy z różnicy percentyli wnioskować o przyspieszeniu wraz z liczbą kont.
+
+Alpha XII • Chrome --meta, symulator World. 800 m, 660 pkt, 16 obręczy i 4 bramki, kolejny start i zapis, 209 320 ms z powtórką. Na pierwszej trasie między wywołaniami requestAnimationFrame 12 101 odstępów, mediana 16,6 ms, p95 16,9 ms, maksimum 366,3 ms, dwa powyżej 150 ms. Percentyle liczone po mecie metodą najbliższej rangi. Sterta JS według przeglądarki 21 266 978 B przed i 12 468 134 B po. Dwie próbki nie wykluczają wycieku. Brak utraty WebGL i przestoju na metrze w tej próbie. Nie jest to pomiar opóźnienia sprzętowego ani dowód naprawy przestoju.

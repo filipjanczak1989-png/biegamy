@@ -79,16 +79,22 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               const id=stan.etapy[Math.floor(stan.ile/stan.cel)]
               const m=ruchy[id]
               el(panel,'h1',nazwa(id))
+              el(panel,'small','Seria '+(1+Math.floor(stan.ile/stan.cel))+' z '+stan.etapy.length+
+                (stan.ile<stan.cel?' · Następnie '+nazwa(stan.etapy[1]):' · Ostatnia seria'))
               el(panel,'p',m.opis)
-              el(panel,'strong',(stan.ile%stan.cel)+' / '+stan.cel,'licznik')
+              el(panel,'strong',(stan.ile%stan.cel)+' / '+stan.cel,'licznik').setAttribute('aria-live','polite')
               el(panel,'p',m.rada+' '+m.ograniczenie)
               if(stan.ile===stan.cel)el(panel,'p','Pierwsza seria za nami. Odpocznij przed kolejną.','uwaga')
               const menu=el(panel,'div','','wiersz')
-              przycisk(menu,'Potwierdź ruch',async()=>{
+              const potwierdz=przycisk(menu,'Potwierdź ruch',async()=>{
                 const wynik=await api('treningWizyty',{...q,krok:stan.ile+1})
                 pokazRuch(wynik)
               },'glowny')
               przycisk(menu,'Przerwij i zachowaj postęp',dalej)
+              // Panel jest nieaktywny do końca obsługi bieżącego zapisu.
+              requestAnimationFrame(()=>{
+                if(potwierdz.isConnected)potwierdz.focus({preventScroll:true})
+              })
             }
             pokazRuch(await api('treningWizyty',q))
           },'glowny')

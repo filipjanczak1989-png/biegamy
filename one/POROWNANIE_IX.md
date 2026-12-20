@@ -133,7 +133,7 @@ BIZ-016 | P1 | Administracja organizacjami, licencje, zgłoszenia i stan usług 
 BIZ-017 | P1 | Limity asystenta i raportów | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt
 BIZ-018 | P1 | Komercjalizacja po zgodzie | Wymaga zgody | Wymaga zgody | implementacja i audyt
 NEXT-014 | P1 | Studio, recepcja, grupa i sterowanie pilotem | Demonstrator | Demonstrator | bez kwalifikacji w One
-NEXT-015 | P1 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator | Demonstrator | bez kwalifikacji w One
+NEXT-015 | P1 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator | Demonstrator | brak kwalifikacji kamery i monitora
 NEXT-016 | P1 | Planer TV, kamery i kalibracja | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-017 | P1 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-018 | P1 | Jeden głos na strefę, diagnostyka i izolacja | Demonstrator | Demonstrator | bez kwalifikacji w One

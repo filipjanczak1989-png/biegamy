@@ -137,3 +137,14 @@ details[open]{border-left:2px solid var(--linia);padding-left:16px}
 .odczucia summary{padding:10px 0}
 .odczucia select{width:100%}
 .odczucia p:empty{display:none}
+
+@media (orientation:portrait) and (min-width:900px){
+ main:has(.prowadzenie){width:90vw;max-width:none;padding:0}
+ .prowadzenie{max-width:none;margin:4vh auto 0;font-size:3.45vw;line-height:1.32}
+ .prowadzenie h1{font-size:7vw;margin:2vh 0}
+ .prowadzenie small{font-size:3vw;color:#e8e8ed}
+ .prowadzenie p{margin:2vh 0}
+ .prowadzenie .licznik{font-size:21vw;line-height:1.1;font-weight:800;letter-spacing:-.04em}
+ .prowadzenie .wiersz{display:grid;gap:1vh}
+ .prowadzenie button{width:100%;font-size:3.6vw;min-height:6vh}
+}

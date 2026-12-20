@@ -2,6 +2,7 @@ import {gesty,napisy} from './odcinek.mjs'
 
 export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
   let stan=await api('odcinek',{})
+  if(sygnal.aborted)return
   root.replaceChildren()
   const gora=el(root,'div','','wiersz')
   przycisk(gora,'Wróć do studia',pokaz)

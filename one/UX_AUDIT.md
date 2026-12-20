@@ -37,3 +37,5 @@ Alpha XI • [trener](widoki/xi-plan.jpg) i [zawodnik](widoki/xi-dzien.jpg). Po 
 [Podsumowanie siedmiu dni](widoki/xi-jedzenie.jpg) • 390 × 844 w Chrome. Porównano rozkład siedmiu dni i widoczność nawigacji z dziennikiem jednego dnia. Widać, które dni nie mają danych i ilu wpisów dotyczy skład.
 
 Widok zawodnika 390 × 844 po odwołaniu w widoki/xi-odwolanie.jpg. Odwołany bieg wyświetla się poza listą aktywnych. Widać 5,033 km bez utraty metrów i oddzielny przycisk potwierdzenia odczytu. Pełna historia wymaga przewijania. Test z emulacją szerokości w Chrome.
+
+Alpha XII • [telefon](widoki/xii-trening.jpg) i [pion](widoki/xii-pion.jpg). Seria, następny ruch i przerwanie dostępne w jednym widoku. W Chrome kontrola dolnej krawędzi przycisków i braku przewijania poziomego dla pierwszej serii. Rozmiary CSS nie potwierdzają czytelności z kilku metrów. [Panel realizatora](widoki/xii-podcast.jpg) i [plansza](widoki/xii-obs.jpg) po poprawieniu przycinania oraz odseparowaniu rekwizytów.

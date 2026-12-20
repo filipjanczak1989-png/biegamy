@@ -184,18 +184,28 @@ try{
       wybierz('naped','symulator')
       wybierz('kadencja','190')
       document.querySelector('#start').click()
+      const czasy=[]
       const m=window.obserwacja={klatki:0,luki:0,max:0,pamiec:performance.memory?.usedJSHeapSize}
       let poprzednia
       requestAnimationFrame(function f(t){
         if(poprzednia){
           const dt=t-poprzednia
+          if(czasy.length<30000)czasy.push(dt)
           m.max=Math.max(m.max,dt)
           if(dt>150)m.luki++
         }
         m.klatki++
         poprzednia=t
         if(document.querySelector('#menu').hidden)requestAnimationFrame(f)
-      })
+        })
+      window.statystykiKlatek=()=>{
+          if(!czasy.length)return
+          const uporzadkowane=czasy.slice()
+          uporzadkowane.sort((a,b)=>a-b)
+          m.p50=uporzadkowane[Math.ceil(.5*czasy.length)-1]
+          m.p95=uporzadkowane[Math.ceil(.95*czasy.length)-1]
+          m.probki=czasy.length
+      }
     })()`)
     const obserwuj=()=>ramka(`({m:parseInt(document.querySelector('#metry').textContent),
       pkt:Number(document.querySelector('#punkty').textContent),pauza:document.querySelector('canvas').dataset.pauza,
@@ -228,7 +238,9 @@ try{
       console.log(w)
       assert.equal(w.pkt,165*(i+1))
     }
+    await ramka('window.statystykiKlatek()')
     const wynik=await obserwuj()
+    console.log(wynik)
     assert.equal(wynik.m,800)
     assert.match(wynik.stan,/obręcze 16 · bramki 4/)
     sessionId=rodzic
@@ -432,6 +444,15 @@ try{
     await ekran('Potwierdzenia ręczne · 1 z 16')
     await klik('Wznów trening wizyty')
     await foto('xii-trening','1 / 8')
+    for(let i=0;i<20&&!await js("document.activeElement?.textContent==='Potwierdź ruch'");i++)await czekaj(50)
+    assert.equal(await js("document.activeElement?.textContent"),'Potwierdź ruch')
+    for(const szer of [1080,2160]){
+      await rozmiar(szer,szer*16/9)
+      await ekran('NASTĘPNIE MOST BIODROWY')
+      assert.equal(await js("document.querySelector('.prowadzenie .wiersz').getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth"),true)
+      if(szer===1080)await foto('xii-pion','1 / 8')
+    }
+    await rozmiar(390,844)
     for(let i=2;i<=16;i++)await klik('Potwierdź ruch')
     await ekran('Obie serie za nami!')
     await klik('Wróć do wizyt')

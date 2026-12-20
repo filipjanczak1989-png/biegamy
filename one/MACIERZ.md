@@ -99,7 +99,7 @@ NEXT-011 | Blokada liczenia do walidacji osób i sprzętu | Demonstrator • oso
 NEXT-012 | Body, katalog 40, warianty i zestawy 5 do 30 min | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-013 | Oddech, zegar, rytm, ograniczenie ruchu | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-014 | Studio, recepcja, grupa i sterowanie pilotem | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
-NEXT-015 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
+NEXT-015 | Smart Mirror, trzy układy, Full HD i 4K | Demonstrator • osobna Alpha | Poza One · widoki/xii-pion.jpg, proba.mjs --wizyta | próba ręczna w Chrome w dwóch rozmiarach | brak kwalifikacji kamery i monitora
 NEXT-016 | Planer TV, kamery i kalibracja | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-017 | Koordynator lokalny, OBS, ponowne połączenie | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One
 NEXT-018 | Jeden głos na strefę, diagnostyka i izolacja | Demonstrator • osobna Alpha | Poza One · 1b1c0a40 | częściowe w Next | bez kwalifikacji w One

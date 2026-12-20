@@ -43,3 +43,5 @@ Po 2637a940 • historia zmian ma strony po 30 pozycji, aktywne biegi nadal w je
 0.6-local • źródła panelu różnią się od poprzedniego pakietu 0.5, który zachowano. Odbiór fizyczny nadal otwarty. Dostęp do klubowych danych trenera wymaga serwera, raport żywieniowy jest dostępny na pojedynczym profilu offline. Zrzut z Chrome nie sprawdza działania WebView ani instalatora.
 
 Po a2d298f8 • odwołania dotyczą wyłącznie lokalnego terminarza trenera w One. Starszy program nie interpretuje nowej kolumny decyzja. Nie podłączaj do niego nowszej bazy. Przy powrocie użyj starszej zamrożonej kopii z jej własnym magazynem. Brak synchronizacji z APK i z produkcją.
+
+Alpha XII • brak potwierdzenia aktualizacji na Samsungu, kwalifikacji ruchu, sprawdzenia monitora i odbioru OBS. Trwałość prywatnego scenariusza dotyczy lokalnej bazy i syntetycznych profili. Nie podawać danych gości. Nie uruchomiono sprzętu ani publikacji.
