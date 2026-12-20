@@ -1,6 +1,6 @@
 # BiegaMy One • Alpha XI
 
-Stan początkowy 93d7cd01. Pełny test a2d298f8 poprzedza rozszerzenie o odwoływanie biegów. Bieżące instrukcje w [przekazaniu](FABLE_HANDOFF.md), dowody i nieudane próby w [wynikach](TEST_RESULTS.md). Kolejne sekcje zachowują wcześniejsze odbiory.
+Stan początkowy 93d7cd01. Pełny test eeb2b3f7 obejmuje odwołania. 5073 zaliczone, bez porażek, jedno pominięcie. Oddzielny pomiar 5, 25, 100 i 500 kont opisano w [wynikach wydajności](PERFORMANCE_REPORT.md). Bieżące instrukcje w [przekazaniu](FABLE_HANDOFF.md), dowody i nieudane próby w [wynikach](TEST_RESULTS.md). Kolejne sekcje zachowują wcześniejsze odbiory.
 
 | Ścieżka | Zmiana od Alpha X | Granica weryfikacji |
 | --- | --- | --- |

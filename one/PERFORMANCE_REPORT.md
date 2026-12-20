@@ -22,3 +22,16 @@ Alpha XI • dwie nieudane próby World w pełnym scenariuszu przy ustawieniu Me
 World po zmianie • Chrome bez interfejsu, Medium. Samodzielna próba --world osiągnęła 26 m, 10 pkt, odczyt HUD 36 FPS i 758 ms maksymalnego odstępu obserwatora. W pełnym przebiegu 26 m, 10 pkt, odczyt 35 FPS, maksimum 654,5 ms na starcie obserwacji. Pomiar obserwatora obejmuje rozruch przed pierwszą klatką gry. Nie jest to średnia FPS. Wymuszone przerwy odpowiednio 682 i 686 ms zatrzymały grę. Obie próby przeszły wznowienie po przejściu na Low oraz odtworzenie kontekstu i zapis. Różne obciążenia maszyny, brak dowodu na jedną przyczynę wcześniejszych pauz.
 
 Alpha XI • node one/proba.mjs --meta. Chrome, Low, symulator bieżni 190, tryb Przygoda. Od startu do 800 m w 03:22 obserwator requestAnimationFrame zanotował 6067 wywołań, maksymalny odstęp 100 ms, zero odstępów powyżej 150 ms. To częstotliwość wywołań, nie pomiar pracy GPU. Bez utraty WebGL i pauzy. Sterta JS według performance.memory od początku i co 200 m w bajtach 22168870, 18162777, 17544887, 12441990, 12900233. Punkty odpowiednio 165, 330, 495 i 660 na kolejnych ćwiartkach. Razem z powtórką i sprawdzeniem historii 209544 ms. Jeden przebieg na Low nie wyklucza przestojów na innych ustawieniach.
+
+## Kalendarz trenera po eeb2b3f7
+
+Uruchom node one/proba-terminow.mjs na gałęzi z narzędziem odbiorowym po pełnej regresji. Każdy rozmiar korzysta z odrębnej próbnej bazy SQLite. Czas od pierwszego zapisu przez ponowienie i przeniesienie przez granicę roku albo odwołanie do odczytu przez zawodnika, łącznie z asercjami w tej części. Percentyl to element o numerze zaokrąglonym w górę w posortowanej próbce. Pojedynczy przebieg bez rozgrzewki.
+
+Konta | p50 ms | p95 ms | maks. ms
+---|---|---|---
+5 | 30,07 | 103,46 | 103,46
+25 | 34,83 | 141,92 | 147,54
+100 | 29,65 | 49,67 | 232,82
+500 | 26,13 | 33,10 | 92,78
+
+Poza pomiarem sprawdzono porównanie obu ról, odmowę dla trenera innej organizacji, odmowę zapisu zawodnikowi, odczyt po zamknięciu i otwarciu bazy, powiadomienia i konflikt starej wersji. Sesje zawodników wykonywano kolejno. Pomiar lokalnych metod bez sieci, HTTP, renderowania oraz 500 równoległych połączeń. Nie należy z różnicy percentyli wnioskować o przyspieszeniu wraz z liczbą kont.
