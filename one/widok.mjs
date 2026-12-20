@@ -313,6 +313,25 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         await pokazZmiany()
       }
     }
+    if(h.realizacja?.length){
+      const sekcja=el(root,'section','','zapis')
+      el(sekcja,'h2','Realizacja biegów')
+      el(sekcja,'p','Porównanie z aktualną wersją planu. Brak powiązania nie oznacza opuszczenia treningu.')
+      const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'
+      for(const b of h.realizacja){
+        const w=b.wykonanie
+        const r=el(sekcja,'div','','linia')
+        el(r,'b',b.data+' · '+b.typ+' · Plan '+km(b.plan))
+        el(r,'span','Bieg nr '+b.id+' · wersja '+b.wersja)
+        if(!w){
+          el(r,'span','Brak powiązanego wyniku')
+          continue
+        }
+        el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%')
+        el(r,'span',w.roznica===0?'Zgodnie z dystansem':km(Math.abs(w.roznica))+(w.roznica>0?' ponad plan':' poniżej planu'))
+        el(r,'span','Import próbny · '+w.dostawca)
+      }
+    }
     if(h.importy&&h.importy.stan!=='brak wpisów'){
       const biegi=el(root,'section','','zapis')
       el(biegi,'h2','Import próbny a plan')

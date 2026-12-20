@@ -257,3 +257,5 @@ Alpha XII • node --test one/terminy.test.mjs 18/18 w tym restart, odmowa i kon
 Alpha XII • node one/mutacje-ix.mjs wykrył 51/51 mutacji w tym brak kontroli wersji odbiorcy, cofnięcia i duplikatu.
 
 Alpha XII • 12/12 w zestawach zywienie, android i mobilny. Po ujednoliceniu obliczeń 8/8 w żywieniu i ścieżce mobilnej. Chrome --telefon przeszedł na źródłach i na rzeczywistych zasobach APK 0.6 i 0.7 z tą samą bazą IndexedDB. Nowy produkt, przepis 50 g, wpis 150 kcal, 800 kcal w tygodniu po wcześniejszych 650 kcal, cel 2100 kcal i przepis po odświeżeniu. Zrzut widoki/xii-przepis.jpg. Brak próby fizycznej.
+
+APP-005 • node --test one/plan-importu.test.mjs 5/5, node one/odbior-restart.mjs i Chrome --biegi kod 0. Odmowa po wycofaniu zgody, 5000 m na 10 km, 4999 m bez powiązania, 11 km i wycofanie. W interfejsie 4 z 8 km i utrata dopasowania po zmianie planu na 10 km. Zrzut widoki/xii-raport.jpg.

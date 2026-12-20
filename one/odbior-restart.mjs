@@ -117,6 +117,9 @@ await testuj(async login=>{
   assert.equal(h.odczytBiegow.nieprzeczytane,0)
   assert.equal((await api('odczytBiegow',s,{wersja:1},0)).powtorzenie,true)
   assert.equal(h.importy.wyniki[0].planned_training_id,'bieg-1')
+  assert.equal(h.realizacja[0].wykonanie.procent,50)
+  assert.equal(h.realizacja[0].wykonanie.roznica,-5000)
+  assert.deepEqual((await api('historiaSerii',trener,{cel:'b2'},0)).realizacja,h.realizacja)
   await api('zlecBieg',trener,{...zlecenie,id:1,wersja:1,metry:10001},0)
   assert.equal((await api('historiaSerii',s,{},0)).importy.wyniki[0].planned_training_id,null)
   assert.equal((await api('powiadomienia',s,{},0)).biegi.nieprzeczytane,1)
@@ -148,6 +151,7 @@ await testuj(async login=>{
   const po=await api('historiaSerii',s,{},0)
   assert.equal(po.biegi.plan[0].metry,10001)
   assert.deepEqual(po.biegi.historia.map(w=>w.wersja),[4,3,2,1])
+  assert.equal(po.realizacja[0].wykonanie,null)
   assert.equal(po.importy.wyniki[0].planned_training_id,null)
 })
 for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny']){

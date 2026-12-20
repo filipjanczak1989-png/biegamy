@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {podgladImportu} from './plan-importu.mjs'
+import {podgladImportu,realizacjaBiegow} from './plan-importu.mjs'
 import {platforma} from './platforma.mjs'
 import {dane} from './dane.mjs'
 import {klub} from './klub.mjs'
@@ -113,4 +113,25 @@ test('Historia przez HTTP. Zaufany kalendarz, odmowa, awaria i ponowienie',async
   }
   tryb='ok'
   assert.deepEqual(await h(),r)
+})
+
+test('Raport obu ról wymaga wiarygodnego dopasowania i przelicza korektę oraz wycofanie',async t=>{
+  const {p,s,c,decyzja,k}=otworz(t)
+  const plan={plan:[{id:1,data:w.date,typ:'Spokojny bieg',metry:10000,wersja:1}]}
+  const odczyt=()=>paczka({...w,id:'bieg-1'})
+  const raport=async()=>realizacjaBiegow(plan,await podgladImportu(p,s,odczyt))
+  p.wykonaj(s,'importuj')
+  assert.equal(await raport(),null)
+  decyzja('duplikat',1)
+  assert.deepEqual(await raport(),realizacjaBiegow(plan,await podgladImportu(p,c,odczyt,cel)))
+  assert.equal((await raport())[0].wykonanie.procent,50)
+  const korekta=metry=>k.koryguj(p,s,{operacja:'dystans',dostawca:'telefon',wersja:metry===4999?2:3,metry})
+  await korekta(4999)
+  assert.equal((await raport())[0].wykonanie,null)
+  await korekta(11000)
+  assert.equal((await raport())[0].wykonanie.roznica,1000)
+  await k.koryguj(p,s,{operacja:'wycofaj',dostawca:'telefon',wersja:4})
+  assert.equal((await raport())[0].wykonanie,null)
+  p.wykonaj(s,'zgoda',{tak:false})
+  await assert.rejects(podgladImportu(p,c,odczyt,cel),{kod:403})
 })

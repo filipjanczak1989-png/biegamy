@@ -35,3 +35,5 @@ Alpha XI po przejściu trasy • INN 09 pozostaje osobne. Zapis dwóch wyników 
 Alpha XII • kopie dotyczą datowanych planów. INN-11 nadal wymaga prowadzenia grupy w czasie rzeczywistym. Bez zmian statusu 15 innowacji.
 
 Alpha XII • prywatny katalog i cel energetyczny nie są udostępniane na ścianie mistrzów ani innym stanowiskom. Wszystkie 15 innowacji pozostaje osobno.
+
+Alpha XII • INN-07 i 09 bez zmiany. Wyniki wirtualne nie stanowią wykonania w raporcie APP-005.

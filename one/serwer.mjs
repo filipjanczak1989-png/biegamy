@@ -1,5 +1,5 @@
 import {kalendarzBiegow} from './terminy.mjs'
-import {podgladImportu} from './plan-importu.mjs'
+import {podgladImportu,realizacjaBiegow} from './plan-importu.mjs'
 import {odbior} from './odbior.mjs'
 import {nazwaKonta} from './bilety.mjs'
 import {klub} from './klub.mjs'
@@ -122,6 +122,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
           if(stan&&!q.cel)wynik.odczytBiegow=uslugi.terminy.powiadomienie(p,sesja)
           if(q.cel)wynik.podopieczny=p.wykonaj(sesja,'decyzjePlanu',{cel:q.cel}).nazwa
           wynik.importy=await podgladImportu(p,sesja,kalendarz??kalendarzBiegow(stan),q.cel)
+          if(!kalendarz)wynik.realizacja=realizacjaBiegow(stan,wynik.importy)
           if(uslugi.terminy.ostatniaWersja(p,sesja,q.cel)!==stan?.wersja)return res.writeHead(409).end('{}')
         }
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')

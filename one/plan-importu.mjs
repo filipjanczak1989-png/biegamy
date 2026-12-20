@@ -74,3 +74,23 @@ export async function podgladImportu(p,sesja,odczyt,cel){
   wymagaj(dane.plany.every(w=>w?.athlete_id===dane.zawodnik&&daty.includes(w.date)))
   return {stan:'podgląd',wyniki:zestaw(dane.plany,raport.wpisy)}
 }
+
+// Projekcja tylko z dwóch zatwierdzonych dzienników. Brak trwałego drugiego licznika.
+export function realizacjaBiegow(stan,importy){
+  if(!stan||!['podgląd','brak wpisów'].includes(importy?.stan))return null
+  const logi=new Map()
+  for(const w of importy.wyniki){
+    if(w.planned_training_id===null)continue
+    wymagaj(w.planned_training_id===w.domkniecie&&!logi.has(w.planned_training_id))
+    wymagaj(Number.isSafeInteger(w.metry)&&w.metry>=0)
+    logi.set(w.planned_training_id,w)
+  }
+  return stan.plan.map(w=>{
+    const log=logi.get('bieg-'+w.id)
+    const plan={id:w.id,wersja:w.wersja,data:w.data,typ:w.typ,plan:w.metry}
+    if(!log)return {...plan,wykonanie:null}
+    wymagaj(log.data===w.data&&Number.isSafeInteger(w.metry)&&w.metry>0)
+    return {...plan,wykonanie:{metry:log.metry,roznica:log.metry-w.metry,
+      procent:Math.round(1000*log.metry/w.metry)/10,dostawca:log.dostawca,id:log.id}}
+  })
+}
