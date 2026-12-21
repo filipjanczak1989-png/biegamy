@@ -18,14 +18,28 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
     el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
     const razem=b.odcinki.reduce((s,x)=>s+x.powtorzenia,0)
     el(panel,'strong','Opisane powtórzenia · '+r.wpisy.filter(x=>x.etap).length+' z '+razem)
+    const minuty=tempo=>{
+      const s=Math.round(tempo)
+      return s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min/km':'poniżej 1 s/km'
+    }
+    for(const seria of r.serie){
+      const celEtapu=b.odcinki[seria.etap-1]
+      const opisSerii=[seria.etap+'. '+celEtapu.rodzaj+' · zapisano '+seria.zapisano+' z '+celEtapu.powtorzenia]
+      if(seria.tempo===null)opisSerii.push('Do obliczenia tempa podaj czas i dystans razem')
+      else{
+        opisSerii.push('Tempo łączne '+minuty(seria.tempo))
+        opisSerii.push('Z czasem i dystansem '+seria.zTempem)
+        if(seria.wCelu!==null)opisSerii.push('W zakresie tempa '+seria.wCelu+' z '+seria.zTempem)
+      }
+      el(panel,'p',opisSerii.join(' · '))
+    }
     const klucz=x=>x.etap+'/'+x.raz
     const wpisy=new Map(r.wpisy.map(x=>[klucz(x),x]))
     for(const w of r.wpisy){
       const linia=el(panel,'div','','linia')
       el(linia,'b',opis(w.etap,w.raz))
       el(linia,'span',wynik(w))
-      const sek=Math.round(w.tempo)
-      if(sek)el(linia,'span',Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0')+' min/km')
+      if(w.tempo!=null)el(linia,'span',minuty(w.tempo))
       el(linia,'span',w.ocena)
       if(w.roznica!==null)el(linia,'span','Odchylenie '+(w.roznica>0?'+':'')+w.roznica+(w.miara==='metry'?' m':' s'))
     }

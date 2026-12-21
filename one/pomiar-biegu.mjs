@@ -9,9 +9,28 @@ function ocen(w,bloki){
   const miara=cel.metry?'metry':'sekundy'
   const roznica=w[miara]===null?null:w[miara]-cel[miara]
   const tempo=w.metry&&w.sekundy?1000*w.sekundy/w.metry:null
+  const wCelu=tempo&&cel.tempo?tempo>=cel.tempo&&tempo<=(cel.tempoDo??cel.tempo):null
   const ocena=!tempo?'Brak tempa':!cel.tempo?'Bez celu tempa':
-    tempo<cel.tempo?'Szybciej':tempo>(cel.tempoDo??cel.tempo)?'Wolniej':'W zakresie'
-  return {...w,ocena,roznica,miara,tempo}
+    wCelu?'W zakresie':tempo<cel.tempo?'Szybciej':'Wolniej'
+  return {...w,ocena,roznica,miara,tempo,wCelu}
+}
+
+// Tempo łączne jest ważone dystansem. Przerwy, nadmiarowe etapy i stare wersje
+// pomiarów nie należą do serii. Jednostronny pomiar liczy się tylko do pokrycia.
+function podsumuj(wpisy,bloki){
+  const serie=[]
+  for(const [i,blok] of bloki.entries()){
+    if(blok.powtorzenia===1)continue
+    const etap=i+1
+    const proby=wpisy.filter(w=>w.etap===etap)
+    if(!proby.length)continue
+    const pelne=proby.filter(w=>w.tempo!==null)
+    const suma=k=>pelne.reduce((n,w)=>n+w[k],0)
+    const wCelu=blok.tempo===null?null:pelne.filter(w=>w.wCelu).length
+    serie.push({etap,zapisano:proby.length,zTempem:pelne.length,wCelu,
+      tempo:pelne.length?1000*suma('sekundy')/suma('metry'):null})
+  }
+  return serie
 }
 
 export function dziennikOdcinkow(db,zakres,wersjaPlanu){
@@ -40,7 +59,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     const {bloki,historia}=dane(p,s,q,false)
     const stan=new Map()
     for(const w of historia)stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
-    return {nr:historia.length,historia,wpisy:[...stan.values()]}
+    const wpisy=[...stan.values()]
+    return {nr:historia.length,historia,wpisy,serie:podsumuj(wpisy,bloki)}
   }
   function pomiar(p,s,q){
     db.exec('BEGIN IMMEDIATE')

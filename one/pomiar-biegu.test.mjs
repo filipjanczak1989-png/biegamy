@@ -71,3 +71,27 @@ test('Korekta planu nie przenosi starych pomiarów, dwa połączenia i ponowne o
   assert.equal(r.czytaj(r.s,{plan:2}).nr,0)
   assert.throws(()=>r.czytaj(r.p.otworz('demo','bm','zawodnik')),{kod:404})
 })
+
+test('Podsumowanie serii liczy wyłącznie aktualne pomiary tego etapu z obiema miarami',t=>{
+  const {go,czytaj,plan,c}=start(t)
+  plan()
+  assert.deepEqual(czytaj().serie,[])
+  go({sekundy:211})
+  go({nr:1,raz:2,sekundy:null})
+  go({nr:2,etap:0,sekundy:100})
+  go({nr:3,etap:1,sekundy:300})
+  const jeden={etap:2,zapisano:2,zTempem:1,wCelu:0,tempo:211}
+  assert.deepEqual(czytaj(c,{cel}).serie,[jeden])
+  go({nr:4,sekundy:205})
+  go({nr:5,raz:2,metry:500,sekundy:110})
+  assert.deepEqual(czytaj().serie,[{...jeden,zTempem:2,wCelu:1,tempo:210}])
+  go({nr:6,metry:null})
+  go({nr:7,raz:2,metry:null})
+  assert.deepEqual(czytaj().serie,[{...jeden,zTempem:0,tempo:null}])
+})
+test('Powtórzenia na czas bez celu tempa nie są oceniane jako nieudane',t=>{
+  const {go,czytaj,plan}=start(t)
+  plan({metry:null,odcinki:[{...bieg.odcinki[0],powtorzenia:2}]})
+  go({etap:1})
+  assert.deepEqual(czytaj().serie,[{etap:1,zapisano:1,zTempem:1,wCelu:null,tempo:205}])
+})
