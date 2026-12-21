@@ -1,0 +1,51 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+
+// Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
+const lista=[
+  ['genesis.mjs',"regula(autor!==SYSTEM&&s.relacja.get(org,autor,odbiorca)?.stan==='aktywna',403,'Brak aktywnej relacji')","regula(autor!==SYSTEM,403)"],
+  ['genesis.mjs',"if(s.zgoda.get(org,cel,konto,z)?.stan!=='udzielona')return nie('brak zgody')",""],
+  ['genesis.mjs',"if(s.relacja.get(org,cel,konto)?.stan!=='aktywna')return nie('brak relacji')",""],
+  ['genesis.mjs',"if(!czynne(konto))return nie('konto niedostępne')",""],
+  ['genesis.mjs',"regula(rola!=='wlasciciel'||s.wlasciciele.get(org).n>1,409,'Ostatni właściciel')",""],
+  ['genesis.mjs',"regula(aktywne(org,autor,'administrator')&&!UPRZYWILEJOWANE.includes(rola),403,'Brak uprawnień do roli')","regula(aktywne(org,autor,'administrator'),403)"],
+  ['genesis.mjs',"cofnijZgody(emituj,org,zawodnik,trener,powod)\n    emituj('relacja.zakonczona'","emituj('relacja.zakonczona'"],
+  ['genesis.mjs',"if(rola==='trener')for(const r of s.relacjeTrenera.all(org,konto))zakonczRelacje(emituj,org,r.zawodnik,konto,'utrata roli trenera')",""],
+  ['genesis.mjs',"wymagaj(stare===zadanie,409,'Klucz użyty dla innej operacji')",""],
+  ['genesis.mjs',"rewizja(podmiot,dane.odbiorca)","rewizja(podmiot)"],
+  ['genesis.mjs',"wymagaj(przed===po,500,'Projekcja niezgodna z dziennikiem')",""],
+  ['genesis.mjs',"wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&wersja===1,503,'Nieznana baza Genesis')",""],
+  ['genesis.mjs',"if(akcja.startsWith('wlasne.')||akcja==='zgoda.zarzadzaj'){\n        return cel===undefined||cel===konto?","if(akcja.startsWith('wlasne.')||akcja==='zgoda.zarzadzaj'){\n        return true?"],
+  ['genesis.mjs',"wymagaj(autor===SYSTEM||czynne(autor)&&autor===zawodnik,403)","wymagaj(autor===SYSTEM||czynne(autor),403)"],
+  ['zdarzenia.mjs',"wymagaj(!p||z.czas>=p.czas,409,'Zegar cofnął się względem dziennika')",""],
+  ['zdarzenia.mjs',"if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(z.dane)||\n        w.skrot!==","if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(z.dane)||\n        false&&w.skrot!=="],
+  ['zdarzenia.mjs',"wymagaj(tylko(z.dane,t.pola)&&t.ok(z.dane))","wymagaj(t.ok(z.dane))"],
+  ['zdarzenia.mjs',"wymagaj(typeof x==='string'&&!niewidoczne.test(x))","wymagaj(typeof x==='string')"],
+  ['migracja.mjs',"wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')","wymagaj(paczka&&paczka.syntetyczne,422)"],
+  ['migracja.mjs',"  syntetyczne(paczka)\n",""],
+  ['migracja.mjs',"stary===null?'nowy':stary===odcisk?'przeniesiony':'konflikt'","stary===null?'nowy':'przeniesiony'"],
+  ['migracja.mjs',"if(!role.has(o.id+'/'+a.id+'/zawodnik')||!role.has(o.id+'/'+a.trener+'/trener')){","if(false){"],
+  ['most-one.mjs',"if(!k||k.rewizja!==u.rewizja||k.stan!=='aktywne'){","if(!k||k.stan!=='aktywne'){"],
+  ['most-one.mjs',"      wymagaj(d.ok,403,d.powod)\n",""],
+  ['most-one.mjs',"    const wynik=p.wykonaj(id,typ,q)\n    sprawdz(id)","    const wynik=p.wykonaj(id,typ,q)"],
+  ['most-one.mjs',"wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+o.id+'/'+a.id)",""],
+  ['most-one.mjs',"wymagaj(k.stan==='aktywne'&&k.role.some(r=>r.org===org&&r.rola===rola),403,'Rola niedostępna w Genesis')",""],
+  ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
+  ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"]
+]
+const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+let przezyly=0
+for(const [plik,z,na] of lista){
+  const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
+  if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
+  writeFileSync(adres,oryginal.replace(z,na))
+  let wynik
+  try{wynik=spawnSync(process.execPath,['--no-warnings','--test','--test-timeout=30000',...testy],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})}
+  finally{writeFileSync(adres,oryginal)}
+  const wykryta=wynik.status!==0
+  if(!wykryta)przezyly++
+  console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' '))
+}
+console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+lista.length)
+process.exitCode=przezyly?1:0

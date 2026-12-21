@@ -1,0 +1,196 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync,writeFileSync,readFileSync,copyFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {DatabaseSync} from 'node:sqlite'
+import {genesis,SYSTEM} from './genesis/genesis.mjs'
+import {zOne,wykonaj} from './genesis/migracja.mjs'
+import {dane} from './dane.mjs'
+
+const t0=Date.parse('2026-12-21T12:00:00Z')
+const kod=k=>e=>e.kod===k
+function katalog(t){
+  const d=mkdtempSync(join(tmpdir(),'genesis-'))
+  t.after(()=>rmSync(d,{recursive:true,force:true}))
+  return join(d,'genesis.sqlite')
+}
+const paczka=()=>({...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
+function zasiej(plik,opcje){
+  let czas=t0
+  const g=genesis(plik,{zegar:()=>czas++,...opcje})
+  return g
+}
+
+test('restart: stan, rewizje, historia i łańcuch są identyczne po zamknięciu i ponownym otwarciu',t=>{
+  const plik=katalog(t)
+  let g=zasiej(plik)
+  wykonaj(g,paczka())
+  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']},'cofniecie-1')
+  const przed={migawka:g.migawka(),stan:g.stan(),zgody:g.zgody('b2',{org:'bm',zawodnik:'b2'}),kontekst:g.kontekst('demo')}
+  g.zamknij()
+  for(let i=0;i<3;i++){
+    g=genesis(plik,{zegar:()=>t0+100000+i})
+    assert.deepEqual({migawka:g.migawka(),stan:g.stan(),zgody:g.zgody('b2',{org:'bm',zawodnik:'b2'}),kontekst:g.kontekst('demo')},przed)
+    assert.deepEqual(g.sprawdz(),{ok:true,nr:przed.stan.nr,skrot:przed.stan.skrot})
+    assert.deepEqual(g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']},'cofniecie-1'),{powtorzenie:true,zdarzenia:0},
+      'klucz ponowienia działa także po restarcie')
+    assert.equal(wykonaj(g,paczka()).zdarzenia,0)
+    g.zamknij()
+  }
+})
+
+test('przerwanie w dowolnym punkcie operacji nie zostawia częściowego zapisu',t=>{
+  const plik=katalog(t)
+  let awaria=null
+  const g=zasiej(plik,{punkt:nazwa=>{if(nazwa===awaria)throw Error('przerwanie '+nazwa)}})
+  wykonaj(g,paczka())
+  const przed=[g.migawka(),g.stan()]
+  const proby=[
+    ['zgoda.cofnieta',()=>g.rozlaczZTrenerem('demo',{org:'bm',zawodnik:'b2',trener:'demo',powod:'test'})],
+    ['relacja.zakonczona',()=>g.rozlaczZTrenerem('demo',{org:'bm',zawodnik:'b2',trener:'demo',powod:'test'})],
+    ['czlonkostwo.odebrane',()=>g.odbierzRole('demo',{org:'bm',konto:'b2',rola:'zawodnik',powod:'test'})],
+    ['przed-commit',()=>g.odbierzRole('demo',{org:'bm',konto:'b2',rola:'zawodnik',powod:'test'})],
+    ['czlonkostwo.nadane',()=>g.utworzOrganizacje(SYSTEM,{id:'nowa',nazwa:'Nowa',wlasciciel:'b2'})],
+    ['przed-commit',()=>g.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan'],tekst:'zgoda-v2'},'k-awaria')]
+  ]
+  for(const [punkt,fn] of proby){
+    awaria=punkt
+    assert.throws(fn,/przerwanie/)
+    awaria=null
+    assert.deepEqual([g.migawka(),g.stan()],przed,punkt)
+    assert.ok(g.sprawdz().ok)
+  }
+  assert.throws(()=>g.organizacja('nowa'),kod(404))
+  assert.deepEqual(g.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan'],tekst:'zgoda-v2'},'k-awaria'),{powtorzenie:false,zdarzenia:1},
+    'klucz z wycofanej operacji nie jest zajęty')
+  g.zamknij()
+  const h=genesis(plik)
+  assert.ok(h.sprawdz().ok)
+  h.odtworz()
+  h.zamknij()
+})
+
+test('zabicie procesu w trakcie serii zapisów: po otwarciu łańcuch jest spójny i odtwarzalny',async t=>{
+  const plik=katalog(t)
+  const skrypt=join(plik,'..','pisarz.mjs')
+  writeFileSync(skrypt,`import {genesis,SYSTEM} from ${JSON.stringify(new URL('./genesis/genesis.mjs',import.meta.url).href)}
+const g=genesis(process.argv[2])
+const proba=fn=>{try{fn()}catch(e){if(![404,409].includes(e.kod))throw e}}
+const q={org:'o',odbiorca:'t',zakresy:['plan','treningi','tetno']}
+proba(()=>g.razem(SYSTEM,()=>{
+  for(const id of ['w','z','t'])g.utworzKonto(SYSTEM,{id,nazwa:id.toUpperCase()})
+  g.utworzOrganizacje(SYSTEM,{id:'o',nazwa:'O',wlasciciel:'w'})
+  g.nadajRole('w',{org:'o',konto:'z',rola:'zawodnik'})
+  g.nadajRole('w',{org:'o',konto:'t',rola:'trener'})
+  g.polaczZTrenerem('w',{org:'o',zawodnik:'z',trener:'t'})
+}))
+process.stdout.write('start\\n')
+for(;;){
+  proba(()=>g.udzielZgody('z',{...q,tekst:'zgoda-v1'}))
+  proba(()=>g.cofnijZgody('z',q))
+}`)
+  let poprzedni=0
+  for(let runda=0;runda<3;runda++){
+    const p=spawn(process.execPath,['--no-warnings',skrypt,plik],{stdio:['ignore','pipe','inherit']})
+    const koniec=once(p,'exit')
+    await Promise.race([once(p.stdout,'data'),koniec.then(()=>assert.fail('pisarz zakończył się przed startem'))])
+    await new Promise(r=>setTimeout(r,120+runda*60))
+    p.kill('SIGKILL')
+    await koniec
+    const g=genesis(plik)
+    const w=g.sprawdz()
+    assert.ok(w.ok,JSON.stringify(w))
+    assert.ok(w.nr>poprzedni+6,'każda runda dopisała zdarzenia')
+    poprzedni=w.nr
+    const zgody=g.zgody(SYSTEM,{org:'o',zawodnik:'z'})
+    assert.equal(zgody.length%3,0,'trzy zakresy zapisują się razem albo wcale')
+    const szczyt=Math.max(...zgody.map(z=>z.wersja))
+    const ostatnie=zgody.filter(z=>z.wersja===szczyt)
+    assert.equal(ostatnie.length,3)
+    assert.equal(new Set(ostatnie.map(z=>z.stan)).size,1)
+    g.odtworz()
+    g.zamknij()
+  }
+})
+
+test('manipulacja bazą poza Genesis jest wykrywana przez łańcuch i odtworzenie projekcji',t=>{
+  const plik=katalog(t)
+  const g=zasiej(plik)
+  wykonaj(g,paczka())
+  g.zamknij()
+  const zmiany=[
+    ["UPDATE g_zdarzenia SET dane=replace(dane,'zawodnik','wlasciciel') WHERE nr=(SELECT min(nr) FROM g_zdarzenia WHERE typ='czlonkostwo.nadane' AND dane LIKE '%zawodnik%')",'lancuch'],
+    ["DELETE FROM g_zdarzenia WHERE nr=5",'lancuch'],
+    ["UPDATE g_zdarzenia SET autor='b2' WHERE nr=7",'lancuch'],
+    ["UPDATE g_zgody SET stan='cofnieta' WHERE zakres='tetno'",'projekcja'],
+    ["DELETE FROM g_zgody WHERE zakres='plan'",'projekcja'],
+    ["UPDATE g_relacje SET stan='zakonczona' WHERE zawodnik='b2'",'projekcja'],
+    ["INSERT INTO g_czlonkostwa VALUES('bm','b2','wlasciciel','aktywne',1,0)",'projekcja'],
+    ["UPDATE g_konta SET rewizja=0 WHERE id='demo'",'projekcja']
+  ]
+  for(const [nr,[sql,gdzie]] of zmiany.entries()){
+    const kopia=plik+'.'+nr
+    copyFileSync(plik,kopia)
+    const db=new DatabaseSync(kopia)
+    assert.ok(db.prepare(sql).run().changes>0,sql)
+    db.close()
+    const h=genesis(kopia)
+    if(gdzie==='lancuch')assert.equal(h.sprawdz().ok,false,sql)
+    else{
+      if(sql.includes('g_relacje'))assert.equal(h.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false,
+        'zgoda bez aktywnej relacji nie daje dostępu')
+      assert.equal(h.sprawdz().ok,true)
+      assert.throws(()=>h.odtworz(),kod(500),sql)
+      assert.throws(()=>h.odtworz(),kod(500),'nieudane odtworzenie niczego nie naprawia po cichu')
+    }
+    h.zamknij()
+  }
+  const czysta=genesis(plik)
+  assert.ok(czysta.sprawdz().ok)
+  czysta.odtworz()
+  czysta.zamknij()
+})
+
+test('obca lub nowsza baza nie jest otwierana ani modyfikowana',t=>{
+  const plik=katalog(t)
+  const obca=new DatabaseSync(plik)
+  obca.exec('CREATE TABLE cos(x INTEGER); INSERT INTO cos VALUES(1)')
+  obca.close()
+  assert.throws(()=>genesis(plik),kod(503))
+  const po=new DatabaseSync(plik)
+  assert.deepEqual(po.prepare('SELECT name FROM sqlite_master').all().map(x=>x.name),['cos'])
+  po.exec('DROP TABLE cos')
+  po.close()
+  rmSync(plik)
+  genesis(plik).zamknij()
+  const nowsza=new DatabaseSync(plik)
+  nowsza.exec('PRAGMA user_version=2')
+  nowsza.close()
+  assert.throws(()=>genesis(plik),kod(503))
+})
+
+test('dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika',t=>{
+  const plik=katalog(t)
+  const a=zasiej(plik)
+  wykonaj(a,paczka())
+  const b=genesis(plik,{zegar:()=>t0+900000})
+  b.zmienKonto('b2',{id:'b2',nazwa:'Z drugiego uchwytu'})
+  assert.equal(a.kontekst('b2').nazwa,'Z drugiego uchwytu')
+  let czas=t0+600000
+  const c=genesis(plik,{zegar:()=>czas++})
+  assert.throws(()=>c.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']}),kod(409))
+  czas=t0+900000
+  c.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']})
+  b.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan'],tekst:'zgoda-v2'})
+  assert.throws(()=>a.zmienKonto('b2',{id:'b2',nazwa:'Stary zegar'}),kod(409),'cofnięty zegar nie dopisuje do dziennika')
+  for(const g of [a,b,c]){
+    assert.ok(g.sprawdz().ok)
+    assert.equal(g.stan().nr,c.stan().nr)
+  }
+  assert.deepEqual(c.zgody('b2',{org:'bm',zawodnik:'b2'}).filter(z=>z.zakres==='plan').map(z=>z.stan),['udzielona','cofnieta','udzielona'])
+  c.odtworz()
+  for(const g of [a,b,c])g.zamknij()
+})
