@@ -162,3 +162,5 @@ P1 CP-03 ae3a8cdb5ce7f133bf85c2371994e4558497d369 • odpowiedź na aktualne odc
 P1 NUT-02 • IMPLEMENTED w zakresie wyboru celu, 0ed58e5f2b3a353b7caa7712359c5f91d81adf23. Wspólny posilki.mjs w dzienniku i bilansie. Najpóźniejsza data obowiązywania, w jej obrębie ostatnia zmiana, również wyłączenie. Dowody i odtworzenie w TEST_RESULTS i FABLE_HANDOFF. Ryzyko starego APK i błędnego zegara przy tworzeniu wpisu. Następne CP-03 w NEXT_TASKS.
 
 Trust Chain • APP-015 / CP-03, P1. Skrzynka WWW, zdarzenie i odpowiedź w jednej transakcji, odczyt w okresie zgody. Chrome --biegi na 390 px, karty.test.mjs, pomiar-biegu.test.mjs, odbior-restart.mjs. Historia zdań po 30, odpowiedzi po 20. Nie ma wysyłki push, e-mail ani synchronizacji APK. Pełny odbiór i SHA w TEST_RESULTS.md po kontroli.
+
+APP-015 • 494f09a139207057347c09e56860fd03e88a073e • IMPLEMENTED w zakresie powiadomienia i historii zdań w WWW. 5146/0/1 i mutacje 32, 10, 116. Dowody w FABLE_HANDOFF.md i TEST_RESULTS.md. W rejestrze 179 zachowano stan częściowy. Kolejny krok CP-04 oraz test ręczny przejścia offline w dwóch oknach.

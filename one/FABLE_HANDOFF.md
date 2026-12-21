@@ -1,8 +1,14 @@
 # Odbiór niezależny • BiegaMy One
 
-Iron Engine • kod odbiorowy bc345e36a7e899db2a300070af8c9ba99eaf8120 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Iron Engine • kod odbiorowy 494f09a139207057347c09e56860fd03e88a073e w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
-Poniższe polecenia sprawdzają zamrożony kod. Pełna regresja dotyczy tej wersji po odświeżeniu odsyłacza APP-008. Na starszym 2b31f415b4083822b80dcc42cd131b59c2000c68 test zgodności macierzy wykrywał brak odsyłacza. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
+Poniższe polecenia sprawdzają zamrożony kod. Pełna regresja dotyczy Trust Chain. Porównanie z bc345e36 jest w TEST_RESULTS.md. Na starszym 2b31f415b4083822b80dcc42cd131b59c2000c68 test zgodności macierzy wykrywał brak odsyłacza. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
+
+## Trust Chain • APP-015
+
+W --biegi po zapisaniu odpowiedzi przełącz się na zawodnika i otwórz Wiadomości. Porównaj [listę](widoki/trust-lista.jpg), [odczyt](widoki/trust-odczyt.jpg) i [pomiar](widoki/trust-bieg.jpg). Sprawdź wersję 43, pomiar 2, 1000 m w 207 s i zmianę licznika 1 → 0. Przejdź do starszej strony rozmowy. Zdarzenie zawiera klucz odpowiedzi, wersję planu, datę, numer i czas odczytu. Tekst pobiera się po sprawdzeniu uprawnień. Historia zawodnika pozostaje odrębna od aktualnych powiadomień.
+
+W dwóch sesjach tego samego zawodnika otwórz skrzynkę. Sprawdź ponowienie odczytu, utratę sieci i cofnięcie zgody podczas otwierania. Obserwuj widoczną skrzynkę przez co najmniej 5 s. Zaloguj się ponownie po restarcie i potwierdź zachowanie odczytu. Po odnowieniu zgody stary identyfikator powiadomienia nie powinien działać. Zobacz karty.test.mjs, pomiar-biegu.test.mjs i odbior-restart.mjs. Brak wiadomości push, poczty i prób na prawdziwych kontach.
 
 Nocny przebieg od a0ae2efb. W --telefon porównaj trzy liczby po zmianie produktu. Etykieta ma 320 kcal, przepis przed zatwierdzeniem nadal 300, a wcześniej spożyta porcja 150. W --biegi sprawdź odpowiedź trenera po ponownym wejściu do historii. Porównaj pomiar 211 s z korektą 207 s zawodnika i historią widoczną dla trenera. W --wizyta --kolejka sprawdź pozycję i przejście na wolne miejsce bez obciążenia karnetu przed wejściem. W --podcast sprawdź Stop podczas oczekiwania na zgodę. W --pokaz spróbuj pominąć segment w pauzie i wrócić z pełnego ekranu. Do fizycznego odbioru pozostają głos, OBS i Samsung.
 
@@ -23,7 +29,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach bc345e36a7e899db2a300070af8c9ba99eaf8120
+git switch --detach 494f09a139207057347c09e56860fd03e88a073e
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
@@ -109,3 +115,29 @@ Po przygotowaniu zależności wykonaj node --test one/terminy.test.mjs oraz node
 ## Przerwanie emisji
 
 Po uruchomieniu node one/proba.mjs --podcast sprawdź stan dziennika po opóźnieniu odpowiedzi. Przy oczekiwaniu dłuższym niż 250 ms pojawia się Stop. Klawisz Escape działa również wcześniej. Enter uruchamia przycisk z fokusem. Pytanie pozostaje w historii, po zwolnieniu odpowiedzi nic nie może się wyświetlić ani uruchomić. W teście kontroler głosu jest symulowany. Przechwycenie przez aplikację OBS i odsłuch wymagają osobnej próby.
+
+## Dodatkowa próba przerwanego odczytu w PowerShell
+
+Uruchom w katalogu klonu na Node 24.12.0. W pamięci procesu testowego dodajemy próbę przed właściwym odczytem w --biegi. Jedno żądanie otworzUwage nie dociera do serwera. Po komunikacie o braku potwierdzenia odświeżenie ma nadal pokazać 1, a ponowienie przechodzi pełną ścieżkę odczytu. Nie symuluje zerwania po zatwierdzeniu przez serwer.
+
+```powershell
+$env:BM_CHROMIUM='C:/Program Files/Google/Chrome/Application/chrome.exe'
+$env:BM_PROBA_LOKALNA='1'
+[Console]::OutputEncoding=$OutputEncoding=[Text.UTF8Encoding]::new($false)
+@'
+import {registerHooks} from 'node:module'
+import assert from 'node:assert/strict'
+const cel=new URL('./one/proba.mjs',import.meta.url)
+const przed="    await klik('Otwórz odpowiedź · wersja 43')"
+const dodatek=("    await js(`(()=>{\n      const prawdziwy=window.fetch\n      window.fetch=function(url,opcje){\n        if(url==='/v1'&&JSON.parse(opcje.body).typ==='otworzUwage'){\n          window.fetch=prawdziwy\n          return Promise.reject(new TypeError('offline'))\n        }\n        return prawdziwy.apply(this,arguments)\n      }\n    })()`)\n    await klik('Otwórz odpowiedź · wersja 43')\n    await ekran('Nie potwierdzono odczytu.')\n    await klik('Odśwież widok')\n    await ekran('Nieprzeczytane · 1')\n    console.log('Odmowa transportu • bez potwierdzenia, nadal jedna nieprzeczytana')\n")
+registerHooks({load(url,ctx,next){
+  const wynik=next(url,ctx)
+  if(url!==cel.href)return wynik
+  const s=Buffer.from(wynik.source).toString()
+  assert.equal(s.split(przed).length,2)
+  return {...wynik,source:s.replace(przed,dodatek+przed)}
+}})
+await import(cel)
+'@ |node --input-type=module - --biegi
+Write-Output $LASTEXITCODE
+```

@@ -1,6 +1,10 @@
 # Wznowienie
 
-## Iron Engine • aktualny punkt wznowienia
+## Trust Chain • aktualny punkt wznowienia
+
+Kod i pełna regresja 494f09a139207057347c09e56860fd03e88a073e. Odtwarzanie w FABLE_HANDOFF.md. W katalogu .one wykonaj git status -sb, git rev-parse HEAD i node --test --test-concurrency=1 one/plan-importu.test.mjs one/karty.test.mjs one/pomiar-biegu.test.mjs. Kolejna praca CP-04 wymaga zachowania granic i identyfikatorów międzyczasów u źródła. Obecny plan-importu.mjs przekazuje metry, dostawcę, dzień i identyfikator. Nie zgaduj etapów z sum. Zweryfikuj brak sieci przy odczycie w dwóch aktywnych kartach. Następnie wyjątki cyklu Studio OS, opóźnienia World i spójność Androida.
+
+## Iron Engine • poprzedni punkt wznowienia
 
 W PowerShell w katalogu repozytorium wykonaj kolejno
 

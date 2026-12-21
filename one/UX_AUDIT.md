@@ -51,3 +51,5 @@ Nocny przegląd Chrome. [Pomiar](widoki/noc-pomiar.jpg), [historia](widoki/noc-a
 Odpowiedź przy odcinkach na szerokości 390 px. [Przed](widoki/noc-odpowiedz.jpg) trzeba było przewinąć formularz. [Po](widoki/noc-komentarz.jpg) komentarz widać przed liczbą powtórzeń. Dwie próby Chrome --biegi zakończone kodem 0.
 
 [Etykieta przed](widoki/noc-etykieta.jpg) i [po](widoki/noc-etykieta-po.jpg). Masę przepisu przeniesiono pod przycisk. W widoku występują równocześnie dawna wartość porcji, dawna receptura i poprawiona etykieta.
+
+Trust Chain • zrzuty 390 × 844 w FABLE_HANDOFF.md. Przy 390 px skrócono nagłówek licznika, w podglądzie biegu usunięto powtórzenie tekstu i formularz edycji. Oryginalny formularz oceny pozostaje w historii biegu.

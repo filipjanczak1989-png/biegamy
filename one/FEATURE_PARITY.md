@@ -106,3 +106,5 @@ Nie sumować tabeli jako 25 ukończonych ścieżek.
 E2E-02 i E2E-07 • --biegi sprawdza ręczny odcinek, poprawkę, decyzję o udostępnieniu, odpowiedź trenera i powrót do widoku zawodnika. --telefon sprawdza również świadome przeliczenie przepisu po zmianie etykiety, ponowne otwarcie i niezmienność porcji. Brak automatycznej identyfikacji wykonania z GPS i odbioru WebView na telefonie.
 
 E2E-06/22 • 0ed58e5f2b3a353b7caa7712359c5f91d81adf23 sprawdza także cel w poprzednim tygodniu po powrocie zegara. Próba Chrome ze źródeł nie oznacza odbioru fizycznego.
+
+APP-015 • 494f09a139207057347c09e56860fd03e88a073e • WWW, odczyt konkretnej odpowiedzi i stronicowanie historii działają w lokalnych usługach. Licznik odczytów trenera obejmuje wszystkie aktywne odpowiedzi. Starszy licznik rozmowy pozostaje ograniczony do ostatnich 30 zdań. Brakuje pełnej zgodności komunikatora, radia i powiadomień systemowych.
