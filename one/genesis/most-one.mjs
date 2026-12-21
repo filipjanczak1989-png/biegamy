@@ -30,7 +30,9 @@ const ktorykolwiek=(g,org,trener,cel)=>ZAKRESY_TRENERSKIE.some(zakres=>
 // tylko profile próbne o stałych numerach.
 export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
-  wymagaj(wzorzec.katalog.some(p=>p.id===pakiet),400)
+  // Pakiet należy do One: stała nazwa albo funkcja org -> pakiet dostarczona przez One.
+  wymagaj(typeof pakiet==='function'||wzorzec.katalog.some(p=>p.id===pakiet),400)
+  const pakietOrg=typeof pakiet==='function'?pakiet:()=>pakiet
   const {konta,organizacje}=g.spis(SYSTEM)
   const miejsca=new Map(wzorzec.konta.flatMap(k=>k.role.map(r=>[k.id+'/'+r.org+'/'+r.rola,r.miejsca])))
   const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[],tozsamosc:true,zakresy:[]}
@@ -44,8 +46,9 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
     ...organizacje.filter(id=>!wzorzec.organizacje.some(o=>o.id===id))]
   for(const id of kolejnosc){
     const w=wzorzec.organizacje.find(o=>o.id===id)
-    const o=w?structuredClone(w):{...structuredClone(wzorOrg),id,pakiet,osoby:[],klienci:[],sprzet:[],wydarzenia:[],wykorzystane:0,
+    const o=w?structuredClone(w):{...structuredClone(wzorOrg),id,pakiet:pakietOrg(id),osoby:[],klienci:[],sprzet:[],wydarzenia:[],wykorzystane:0,
       miejsca:[structuredClone(wzorOrg.miejsca[0])],marka:{...structuredClone(wzorOrg.marka),znak:id.slice(0,3).toUpperCase()}}
+    wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pakiet organizacji '+id)
     o.nazwa=g.organizacja(id).nazwa
     const zawodnicy=konta.filter(k=>konteksty.get(k).role.some(r=>r.org===id&&r.rola==='zawodnik'))
     const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))

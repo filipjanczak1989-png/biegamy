@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url'
 
 // Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
 const lista=[
+  ['most-one.mjs',"    wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pakiet organizacji '+id)\n",""],
+  ['most-one.mjs',"id,pakiet:pakietOrg(id),osoby","id,pakiet:'plus',osoby"],
   ['uwierzytelnienie.mjs',"wymagaj(laboratorium||!d.laboratoryjny,503,'Dostawca laboratoryjny poza laboratorium')",""],
   ['uwierzytelnienie.mjs',"if(Object.hasOwn(w,'konto')&&!d.laboratoryjny)throw odmowa()",""],
   ['uwierzytelnienie.mjs',"if(!konto||!czynne(konto))throw odmowa()","if(!konto)throw odmowa()"],
