@@ -124,3 +124,5 @@ P1 IMPLEMENTED dla zatrzymywania pętli. W world/gra.mjs nowa generacja callback
 ## QA-020 • P0, CP-02, NUT-04 i INN-01
 
 Kod 4cefeef5157db8bf39b88fbd49e411a4579cd3bc, weryfikacja rozszerzona 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. VERIFIED wyłącznie dla asercji usługi i ponownego odczytu w [wynikach](TEST_RESULTS.md). Zależności to wersje planów, zgoda, ważność sesji i migawki porcji. Zobacz [25 scenariuszy](FEATURE_PARITY.md), [plan](widoki/iron-cele.jpg), [bilans](widoki/iron-bilans.jpg) i [odmowę](widoki/iron-zgoda.jpg). Ryzyko obejmuje błędne dopasowanie po zmianie wersji planu. Następny CP-04. Nie podniesiono statusu całych modułów.
+
+P0 • CP-05, APP-004. Po kopii f9948c21 wdrożono ochronę projekcji raportu 65f8ad714a6be906ff3e0310ae31b4fc31340acc. Zakres i odtworzenie w TEST_RESULTS.md. Bez zmian UI i macierzy. Kolejny krok CP-04.

@@ -131,3 +131,5 @@ Początek 7b4ea946, kod i pełna regresja 4cefeef5157db8bf39b88fbd49e411a4579cd3
 Trener zapisuje odcinki czasowe i dystansowe z celami i pobiera raport sezonu. Klient widzi w paszporcie przypisanie stanowiska. W Jedzeniu można przejrzeć starszy tydzień i porównać wpisy z celami dla właściwych dni. Wycofanie zgody próbnej przerywa emisję w drugiej karcie. World przestaje planować klatki po pauzie. [Galeria](widoki) i [pomiary](PERFORMANCE_REPORT.md).
 
 Macierz przed i po • 15 ograniczonych integracji, 47 w toku, 76 demonstratorów, 27 nierozpoczętych, 9 sprzęt i 5 zgoda. Awansów 0. Osobno 15 innowacji. Brak odbioru fizycznego telefonu, głosu i OBS. Android 0.9 zawiera nowy bilans, bez serwerowych paneli Coach i Studio. Historyczne punkty poniżej.
+
+Kopia f9948c21052e-HO7gUK przeszła próbę Chrome. Najnowsza dodatkowa zmiana 65f8ad714a6be906ff3e0310ae31b4fc31340acc chroni raport, testy różnicowe w TEST_RESULTS.md. Kontynuuj CP-04 zgodnie z NEXT_TASKS.md.

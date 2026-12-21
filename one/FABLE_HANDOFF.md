@@ -4,6 +4,8 @@ Iron Engine • kod odbiorowy 4cefeef5157db8bf39b88fbd49e411a4579cd3bc w gałęz
 
 Poniższe polecenia sprawdzają zamrożony kod. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
+Po zamrożeniu kopii f9948c21 doszła ochrona raportu 65f8ad714a6be906ff3e0310ae31b4fc31340acc. Wykonaj również próbę CP-05 z końca [wyników](TEST_RESULTS.md).
+
 ## Iron Engine • zakres weryfikacji
 
 [Rejestr wykonania](EXECUTION_LEDGER.md) wiąże kolejkę z macierzą. Bazą porównania jest 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af. Zmiany sprawdzaj na danych syntetycznych. Nie przenoś wcześniejszych baz. Historia wyników, w tym pełna regresja 63d8c6cdab616af516731a6008242450a623d61f, jest w TEST_RESULTS.md. W pierwszej kolejności sprawdź ponowienie zapisu celów odcinków, konflikt na drugiej pozycji kopii i odwrócone daty eksportu. W drugiej karcie spróbuj wycofać zgodę podczas emisji oraz zająć już używane stanowisko. Po ponownym otwarciu bazy porównaj historię i saldo. Osobno wykonaj node one/pomiar-migawki.mjs i node one/proba.mjs --telefon. Zasoby WebView to osobna ścieżka lokalna. Instrukcja fizycznego odbioru jest w TELEFON.md.

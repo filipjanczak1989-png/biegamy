@@ -55,3 +55,5 @@ Podcast • próba opóźnienia i Enter nie potwierdza fizycznego dźwięku, mik
 Iron Engine • Nieznany wynik instalacji na Samsungu Android 13 dla 0.9. Wymaga ręcznej próby właściciela z zachowaniem wcześniejszych danych. Odsłuch fizyczny, przechwycenie w OBS, rzeczywiste czujniki i zgodność sprzętu pozostają otwarte. Brak zgody na pobieranie wag, emulator i nowe składniki SDK. CP-04 wymaga identyfikacji etapów importu oraz jawnego rozstrzygnięcia niejednoznacznego dnia. Wspólne widoki Coach Pro i Studio działają w lokalnej usłudze, nie są częścią offline APK.
 
 Aktualizacja World • starszą informację o braku przejścia 800 m zastępują próby w PERFORMANCE_REPORT.md. Zapis i ponowny start potwierdzone w Chrome. Pauza na 565 m pozostaje otwartą obserwacją. Nie należy obniżać progu ochronnego.
+
+CP-04 • one/dziennik.mjs przyjmuje wyłącznie id, utc, strefa, metry, czas i ruch. Oryginalny szczegol-treningu.mjs opisuje podział kilometrowy. Bez granic etapów nie potwierdzamy powtórzeń. Rozszerzyć adapter o wersjonowane, opcjonalne dane odcinków, z zachowaniem odbioru starego formatu.

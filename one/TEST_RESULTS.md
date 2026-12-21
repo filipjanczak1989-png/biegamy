@@ -324,3 +324,16 @@ World • node --test one/world/test.mjs 12/12, Chrome --world kod 0 przy wymusz
 - 4cefeef5157db8bf39b88fbd49e411a4579cd3bc • świeży płytki klon z osobnym pustym cache npm, instaluj.mjs i próba trzech procesów. Pełne polecenie z FABLE_HANDOFF.md, 5110 testów w 103 zestawach, 5109 zaliczonych, 0 błędów, 1 pominięty z powodu migracji spoza commitu. Czas 482856,1111 ms. Kod wyjścia 0. Lokalny log w katalogu TEMP, one-4cefeef5-regresja.log.
 - 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5 • zmiana tylko prób odbiorowych. Trzy procesy z nową autoryzacją i ponownym odczytem bazy, poprawny kod wyjścia. Kolejno One 179/179, World 12/12, Next 1/1. mutacje-ix.mjs wykrył 89/89 zmian na czystej wersji. Nie jest to ponowna pełna regresja.
 - Weryfikacja historycznych danych testowych obejmuje wcześniejsze cele odcinka po zmianie planu i porcję 150 kcal po zmianie przepisu. Osobno siedem dni przez przełom roku, 1300 kcal zapisanych porcji i suma ustawionych celów 14400 kcal. Są to dane syntetyczne. Sprawdzono też odrzucenie publikacji po upływie 1800000 ms, ponowienie z nową sesją i zachowanie decyzji realizatora w SQLite.
+
+Kopia odbiorowa f9948c21052e8afd4f98e55477b762fea1844eae • zamroz.mjs 24 składniki bez błędu. W tej kopii node one/proba.mjs kod 0 w Chrome, m.in. dwie karty, odtworzenie IndexedDB i zapis World po wymuszonym przestoju.
+
+## CP-05 i APP-004 • ochrona raportu po zamrożeniu kopii
+
+Kod 65f8ad714a6be906ff3e0310ae31b4fc31340acc. Niespójna projekcja mogła wykazać tę samą aktywność w dwóch jednostkach. Odtworzono w teście kontraktu, bez dowodu takiej ścieżki przez zwykły import. Przed poprawką nowa asercja nie wykryła oczekiwanego wyjątku. Teraz raport odrzuca podwójny identyfikator planu, powtórzenie pary dostawcy i ID wykonania oraz niepełny klucz. Dopuszcza te same numery u różnych dostawców po rozstrzygnięciu duplikatu. Zakres VERIFIED dla tej walidacji. 41/41, odbior-restart.mjs i Chrome --biegi zakończone kodem 0. Nie powtarzano pełnego przebiegu na tej poprawce. Odtworzenie w czystej kopii z zależnościami
+
+```powershell
+git switch --detach 65f8ad714a6be906ff3e0310ae31b4fc31340acc
+node --test --test-concurrency=1 one/plan-importu.test.mjs one/korekta-importu.test.mjs one/terminy.test.mjs one/okres.test.mjs one/dziennik.test.mjs
+node one/odbior-restart.mjs
+node one/proba.mjs --biegi
+```
