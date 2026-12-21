@@ -6,6 +6,8 @@ export function historia(db,{org,konto}){
   wymagaj([org,konto].every(x=>typeof x==='string'&&x.trim()))
   db.exec(`CREATE TABLE IF NOT EXISTS heritage_decyzje(
     nr INTEGER PRIMARY KEY,org TEXT,konto TEXT,id TEXT,stan TEXT,czas INTEGER,autor TEXT,powod TEXT);
+    CREATE TABLE IF NOT EXISTS heritage_podstawy(
+    nr INTEGER PRIMARY KEY,podstawa TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS decyzje_konta ON heritage_decyzje(org,konto,id,nr);
     CREATE TABLE IF NOT EXISTS heritage_oceny(
     org TEXT,konto TEXT,nr INTEGER,czas INTEGER,reguly TEXT,wynik TEXT,
@@ -17,7 +19,7 @@ export function historia(db,{org,konto}){
   const medal=db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?) ON CONFLICT(org,konto,id) DO NOTHING')
   function odczyt(){
     const lista=db.prepare('SELECT id,nr,czas FROM heritage_medale WHERE org=? AND konto=? ORDER BY nr,id').all(org,konto)
-    const decyzje=db.prepare('SELECT id,stan,czas,nr FROM heritage_decyzje WHERE org=? AND konto=? ORDER BY nr').all(org,konto)
+    const decyzje=db.prepare('SELECT id,stan,czas,nr,podstawa FROM heritage_decyzje LEFT JOIN heritage_podstawy USING(nr) WHERE org=? AND konto=? ORDER BY nr').all(org,konto)
     for(const b of lista){
       b.decyzje=decyzje.filter(d=>d.id===b.id)
       b.stan=b.decyzje.at(-1)?.stan??'ważna'
@@ -52,17 +54,20 @@ export function historia(db,{org,konto}){
       bezPowtorzen:true})
   }
   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
-  function decyzja(autoryzuj,{id,stan,powod,czas,poprzednia}){
+  function decyzja(autoryzuj,{id,stan,powod,czas,poprzednia,podstawa='ocena'}){
+    wymagaj(['ocena','korekta','nadużycie','odwołanie'].includes(podstawa)&&
+      (podstawa!=='nadużycie'||stan==='unieważniona'))
     wymagaj(['ważna','zakwestionowana','unieważniona'].includes(stan)&&
       typeof powod==='string'&&powod.trim()&&Number.isSafeInteger(czas))
     db.exec('BEGIN IMMEDIATE')
     try{
-      const autor=autoryzuj({org,konto,id})
+      const autor=autoryzuj({org,konto,id,podstawa,stan})
       wymagaj(typeof autor==='string'&&autor.trim())
       const b=odczyt().lista.find(b=>b.id===id),d=b?.decyzje.at(-1)
       wymagaj(b&&poprzednia===(d?.nr??0)&&czas>=(d?.czas??b.czas))
-      db.prepare('INSERT INTO heritage_decyzje(org,konto,id,stan,czas,autor,powod) VALUES(?,?,?,?,?,?,?)')
+      const r=db.prepare('INSERT INTO heritage_decyzje(org,konto,id,stan,czas,autor,powod) VALUES(?,?,?,?,?,?,?)')
         .run(org,konto,id,stan,czas,autor,powod)
+      db.prepare('INSERT INTO heritage_podstawy VALUES(?,?)').run(r.lastInsertRowid,podstawa)
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
   }

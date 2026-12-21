@@ -16,7 +16,7 @@ const pusty=()=>({osoby:[],relacje:[],wpisy:[],pojedynki:[]})
 
 // Mała, lokalna organizacja próbna. Odczyt i zapis jednego agregatu pod blokadą SQLite.
 // Zakres i funkcja dostarczająca aktywności pochodzą z serwera, nigdy z żądania.
-export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
+export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS heritage_grupy(org TEXT PRIMARY KEY, stan TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS heritage_zadania(org TEXT, kto TEXT, klucz TEXT, podpis TEXT,
     PRIMARY KEY(org,kto,klucz))`)
@@ -47,6 +47,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
       const wpisy=s.wpisy.filter(widac).map(p=>({...projekcja(p),komentarze:p.komentarze.filter(k=>widoczny(k)&&profil(k.autor)).map(projekcja)}))
       const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.do)
       const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&!blok(d.od,d.do))
+        .map(({zgodaAutora,zgodaAdresata,...d})=>d)
       return {kto,mozePisac,osoby,wpisy,pojedynki,blokady:moje('blok'),
         cele:s.cele&&Object.hasOwn(s.cele,kto)?s.cele[kto]:undefined,relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
     }
@@ -109,14 +110,23 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         }
         return
       }
-      if(['przyjmij','odrzuc','anuluj','przelicz'].includes(typ)){
+      if(['wycofajZgode','przyjmij','odrzuc','anuluj','przelicz'].includes(typ)){
         const d=s.pojedynki.find(d=>d.id===id)
         sprawdz(d&&[d.od,d.do].includes(kto)&&!blok(d.od,d.do),404)
+        if(typ==='wycofajZgode'){
+          sprawdz(d.stan==='trwa',409)
+          d.stan='anulowany'
+          delete d.a
+          delete d.b
+          d.zgodaAutora=d.zgodaAdresata=false
+          return
+        }
         if(typ==='przelicz'){
           sprawdz(d.stan==='trwa',409)
           const wynikDla=k=>wynik(d.tryb,logi(org,k,'pojedynek',podmiot),d.start,d.koniec,teraz)
-          d.a=wynikDla(d.od)
-          d.b=wynikDla(d.do)
+          const [a,b]=porownanie?porownanie(podmiot,d,teraz):[wynikDla(d.od),wynikDla(d.do)]
+          d.a=a
+          d.b=b
           if(teraz>=d.koniec){
             d.stan='koniec'
             d.wygrana=zwyciezca(d.tryb,d.a,d.b)
@@ -124,7 +134,8 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
           return
         }
         sprawdz(d.stan==='oczekuje'&&(typ==='anuluj'?d.od:d.do)===kto,403)
-        if(typ==='przyjmij')Object.assign(d,{stan:'trwa',start:teraz,koniec:teraz+d.dni*86400000})
+        if(typ==='przyjmij'&&porownanie)sprawdz(q.zgoda===true&&d.zgodaAutora===true,403)
+        if(typ==='przyjmij')Object.assign(d,{zgodaAdresata:q.zgoda===true,stan:'trwa',start:teraz,koniec:teraz+d.dni*86400000})
         else d.stan=typ==='anuluj'?'anulowany':'odrzucony'
         return
       }
@@ -135,7 +146,12 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
       if(typ==='odblokuj')return usun('blok')
       if(typ==='blok'){
         s.relacje=s.relacje.filter(r=>!para(r,kto,id)||r.typ==='blok'&&r.od===id)
-        for(const d of s.pojedynki)if(para(d,kto,id)&&['trwa','oczekuje'].includes(d.stan))d.stan='anulowany'
+        for(const d of s.pojedynki)if(para(d,kto,id)&&['trwa','oczekuje'].includes(d.stan)){
+          d.stan='anulowany'
+          delete d.a
+          delete d.b
+          d.zgodaAutora=d.zgodaAdresata=false
+        }
         return dodaj('blok')
       }
       sprawdz(!blok(kto,id),404)
@@ -160,8 +176,9 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         return
       }
       if(typ==='pojedynek'){
+        if(porownanie)sprawdz(q.zgoda===true,403)
         sprawdz(['km','count','pace_5k'].includes(q.tryb)&&Number.isInteger(q.dni)&&q.dni>=3&&q.dni<=60)
-        s.pojedynki.push({id:randomUUID(),od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
+        s.pojedynki.push({id:randomUUID(),zgodaAutora:q.zgoda===true,od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
         return
       }
       sprawdz(false)
@@ -190,5 +207,26 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
     }catch(e){db.exec('ROLLBACK');throw e}
     return czytaj(p)
   }
-  return {czytaj,zmien}
+  // Wyłącznie dla zaufanego serwera moderacji. Bez odtwarzania usuniętej treści.
+  function moderuj(autoryzuj,{org,id,komentarz=null,ukryty,powod,nr}){
+    sprawdz(typeof ukryty==='boolean'&&Number.isSafeInteger(nr)&&nr>=0)
+    const opis=tekst(powod)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const kto=autoryzuj(org)
+      sprawdz(typeof kto==='string'&&kto.trim(),403)
+      const s=dane(org),p=s.wpisy.find(w=>w.id===id)
+      const cel=komentarz===null?p:p?.komentarze.find(c=>c.id===komentarz)
+      sprawdz(cel&&cel.zgloszenia?.length,404)
+      s.moderacja??=[]
+      const ostatnia=s.moderacja.findLast(z=>z.id===id&&z.komentarz===komentarz)
+      sprawdz((ostatnia?.nr??0)===nr,409)
+      s.moderacja.push({id,komentarz,ukryty,kto,powod:opis,nr:nr+1,czas:zegar()})
+      cel.ukryty=ukryty
+      sprawdz(autoryzuj(org)===kto,403)
+      zapisz.run(org,JSON.stringify(s))
+      db.exec('COMMIT')
+    }catch(e){db.exec('ROLLBACK');throw e}
+  }
+  return {czytaj,zmien,moderuj}
 }

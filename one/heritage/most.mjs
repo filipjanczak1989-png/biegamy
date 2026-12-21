@@ -1,3 +1,9 @@
+import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {polityka} from './polityka.mjs'
+import {strona} from './strony.mjs'
+import {centrum} from './starty.mjs'
+import {zatwierdzImport} from './przekazanie.mjs'
+import {paraWynikow} from './pojedynek.mjs'
 import {createHash} from 'node:crypto'
 import {dziennikOne} from './one.mjs'
 import {historia} from './historia.mjs'
@@ -6,7 +12,7 @@ import {spolecznosc} from './spolecznosc.mjs'
 import {polecenie} from './polecenia.mjs'
 import {okresy,postep} from './postep.mjs'
 import {celTygodnia} from '../cele.mjs'
-import {dziedzictwo} from './wydarzenia.mjs'
+import {dziedzictwo,ulica} from './wydarzenia.mjs'
 
 // Projekcja do istniejącej skrzynki. Przechowujemy wyłącznie potwierdzenia odczytu.
 export function zdarzenia(org,stan,medale,cele,wyzwania){
@@ -45,21 +51,42 @@ export function uzgodnij(lista,zmiany){
     return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}
   })
 }
-export function most(db,p,zegar=Date.now,oceny=async()=>[]){
+export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
   const one=dziennikOne(db,p,zegar)
-  const grupa=spolecznosc(db,{zegar,logi:(org,kto,zakres,podmiot)=>{
+  const grupa=spolecznosc(db,{zegar,porownanie:(podmiot,d,t)=>
+    paraWynikow(porty.pojedynek,podmiot.sesja,podmiot,d,t),logi:(org,kto,zakres,podmiot)=>{
     const m=podmiot.migawka
     wymagaj(m.org===org&&m.konto===kto&&zakres==='pisanie')
     return m.zmiany
   }})
   db.exec('CREATE TABLE IF NOT EXISTS heritage_odczyt(org TEXT,konto TEXT,nr TEXT,PRIMARY KEY(org,konto,nr))')
   async function wykonaj(s,q){
-    const m=one.odczyt(s),t=zegar(),h=historia(db,m)
-    const podmiot={org:m.org,kto:m.konto,migawka:m,sprawdz:m.sprawdzAktualnosc}
-    if(q.typ==='akcje'){polecenie(q);return dziedzictwo()}
+    const k=one.dostep(s)
+    const sprawdz=()=>wymagaj(JSON.stringify(k)===JSON.stringify(one.dostep(s)))
+    if(q.typ==='zatwierdzImport'){
+      const {typ,...ref}=polecenie(q)
+      return zatwierdzImport(porty.import,s,ref)
+    }
+    if(['akcje','starty'].includes(q.typ)){
+      polecenie(q)
+      const dane=await porty[q.typ]?.(Object.freeze({...k}))
+      sprawdz()
+      return q.typ==='akcje'?{...dziedzictwo(),...ulica(k,dane)}:centrum(k,dane)
+    }
+    // Brak rozstrzygnięcia importu nie może uniemożliwić cofnięcia widoczności.
+    const ochrona=['cofnij','usun','usunKomentarz','blok','przestan','rozlacz','wycofajZgode','profil','anuluj','odrzuc'].includes(q.typ)
+    let m
+    try{m=ochrona?null:one.odczyt(s)}
+    catch(e){
+      if(e.kod!==409||!['stan','strona'].includes(q.typ))throw e
+    }
+    m??={...k,zmiany:[],sprawdzAktualnosc:sprawdz}
+    const t=zegar(),h=historia(db,m)
+    const podmiot={sesja:s,org:m.org,kto:m.konto,migawka:m,sprawdz:m.sprawdzAktualnosc}
     if(!['sport','skrzynka','przeczytano'].includes(q.typ)){
       polecenie(q)
-      if(['wejdz','wyjdz','logo','przelicz'].includes(q.typ))throw Object.assign(Error(),{kod:403})
+      if(['wejdz','wyjdz','logo'].includes(q.typ))throw Object.assign(Error(),{kod:403})
+      if(q.typ==='strona')return strona(grupa.czytaj(podmiot),q)
       return q.typ==='stan'?grupa.czytaj(podmiot):grupa.zmien(podmiot,q)
     }
     const decyzje=await oceny(s.id)
@@ -69,12 +96,17 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[]){
     const post=postep(m.zmiany,t,stan.cele)
     if(q.typ==='sport'){
       polecenie(q)
-      const wynik=await h.ocenMigawke(m,t,{znajomi:stan.osoby.filter(o=>o.znajomy).length,
+      const wynik=await h.ocenMigawke(m,t,{
+        wyslane:stan.pojedynki.filter(d=>d.od===m.konto).length,
+        wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(m.konto===d.od?'autor':'adresat')).length,
+        znajomi:stan.osoby.filter(o=>o.znajomy).length,
         obserwowani:stan.osoby.filter(o=>o.obserwuje).length})
       m.sprawdzAktualnosc()
       const biegi=aktywnosci(m.zmiany,t)
       return {maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:m.cel,metry:biegi.map(b=>b.metry)}),
-        historia:uzgodnij(wynik.lista,decyzje),spelnione:wynik.spelnione,wersja:m.wersja,
+        historia:uzgodnij(wynik.lista,decyzje).map(b=>({...b,ocena:polityka(b,{
+          spelniona:wynik.spelnione.includes(b.id),
+          zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
         katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||wynik.lista.some(x=>x.id===b.id))),
         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
     }

@@ -54,11 +54,12 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
       if(h){
         el(a,'strong',h.stan+' · '+data(h.czas))
         el(a,'p',spelnione.includes(b.id)?'Warunek spełniony teraz':'Bez aktualnego potwierdzenia')
+        if(h.ocena&&h.ocena.opis!=='Warunek spełniony teraz')el(a,'small',h.ocena.opis)
         const d=el(a,'details')
         el(d,'summary','Historia i źródło')
         el(d,'p','Ocena Heritage #'+h.nr+' · '+data(h.czas))
         if(h.one)el(d,'p','One · import · '+h.one.data+' · '+h.one.status+' · v'+h.one.wersja)
-        for(const z of h.decyzje)el(d,'p',data(z.czas)+' · '+z.stan)
+        for(const z of h.decyzje)el(d,'p',data(z.czas)+' · '+z.stan+(z.podstawa?' · '+z.podstawa:''))
       }else el(a,'small',b.regula==='okno'?'Archiwum':b.regula==='baza'?'Decyzja bazy':'Niezdobyta')
     }
     info.textContent='Widoczne odznaki · '+grid.childElementCount

@@ -3,6 +3,10 @@ import {registerHooks} from 'node:module'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 const mutacje=[
+  ['pojedynek','ekosystem','w.org!==p.org','false'],
+  ['starty','ekosystem',"['F6','organizator'].includes(r.zrodlo)",'true'],
+  ['zdjecia','ekosystem','JSON.stringify(zgoda())===JSON.stringify(przed)','true'],
+  ['przekazanie','ekosystem','w.length===1','true'],
   ['reguly','medale',"['gps','sprzet','recznie'].includes(z.zrodlo)","true"],
   ['reguly','medale',"licznik('wygrane')>=10","licznik('wygrane')>=9"],
   ['postep','postep','z.utc>=aktywne.mS','z.utc>=aktywne.wS'],
@@ -16,7 +20,7 @@ const mutacje=[
   ['serwer','http','cofnij(q.kto)','void 0'],
   ['aktywnosci','most',"z.jednostka==='m'",'true'],
   ['one','most','pomiar===stary.pomiar','true'],
-  ['spolecznosc','most','q.zgoda===true','true'],
+  ['spolecznosc','most','q.zgoda===true&&q.wersja','true&&q.wersja'],
   ['akcje','akcje','!osoby.has(m.konto)','true']
 ]
 if(process.env.HERITAGE_MUTACJA!==undefined){
