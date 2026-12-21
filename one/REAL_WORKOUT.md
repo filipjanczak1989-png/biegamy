@@ -41,3 +41,15 @@ node one/start.mjs
 W pakiecie odbiorowym po commicie 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba uruchom node one/odbior-zrodel.mjs. Wspólny moduł supabase/functions/_shared/szczegol-treningu.mjs jest używany przez intervals-activity-detail. Funkcja splityKm wyznacza granice kilometrów przez interpolację czasu z dystansu. Na syntetycznych granicach okrążeń daje 12 kilometrów z truchtem i 13 okrążeń FIT. Kilometr 5 obejmuje 120 s przerwy i 80% drugiego powtórzenia, stąd po zaokrągleniu 285 s. Czas samego drugiego powtórzenia to 206 s. Brak tętna w strumieniu pozostaje brakiem. Wyniki kilometrowe nie są przyjmowane jako okrążenia. Nie łączono się z Intervals.icu.
 
 Druga część odbior-zrodel.mjs wykorzystuje syntetyczny dziennik, aktywny kalendarz i pomiary. Zapis lapów sam nie potwierdza wykonania 10 km. Rozstrzygnięcie duplikatu importu telefonu, korekta do 4999 m i wycofanie zmieniają podgląd domknięcia w obu rolach bez naruszenia ręcznie wybranej partii FIT. To dwa osobne źródła, próbka ma inną datę. Nie ma jeszcze automatycznego powiązania identyfikatora pliku z logiem dostawcy.
+
+## Kiedy brakuje okrążenia
+
+W rozszerzeniu 44b9f9d492a0229bb2bde6ed23127698ae13404c porównaj [plik skrócony](widoki/cp04-warianty.jpg) z [pełną serią](widoki/cp04-seria.jpg). W PowerShell przygotuj drugi plik w nowym katalogu odbiorowym bez nadpisywania danych.
+
+```powershell
+node --input-type=module -e "import {probaFit} from './one/syntetyczny-fit.mjs';import {writeFileSync} from 'node:fs';writeFileSync('krotszy.fit',probaFit({czasy:[205,206,207,208,210]}),{flag:'wx'})"
+```
+
+To również próbka syntetyczna. Nie zatwierdzaj niepewnych numerów bez sprawdzenia. Krótszy plik ma 11 okrążeń, w tym 9 z kilkoma możliwościami. Liczba możliwości dotyczy jednego okrążenia w różnych optymalnych ścieżkach, także pominięcia. Nie można dowolnie łączyć ich między sobą. Jedyna propozycja oznacza jedno rozwiązanie przy przyjętej tolerancji, bez gwarancji zgodności z intencją biegacza. Po zmianie ręcznej opis porównuje wybór z pierwotną analizą.
+
+Wybierz pełny plik zamiast krótszego. Ostrzeżenie znika. Po potwierdzeniu rozstęp tempa to maksymalne minus minimalne sekundy na kilometr z pełnych pomiarów w tej samej serii, tu 212 − 205 = 7 s/km. Poniżej dwóch pomiarów brak rozstępu. Porównujemy tętno tylko dla dwóch kolejnych numerów powtórzeń z pomiarami. Łączny czas przerw dotyczy wyłącznie przypisanych przerw. Usuń przypisanie jednej przerwy, sprawdź 480 s i 4 z 5. W [raporcie](widoki/cp04-raport.jpg) wróć bezpośrednio do tej wersji, sprawdź zachowanie niewysłanego szkicu przy niezmienionym stanie oraz ponowną kontrolę dostępu po wycofaniu udostępnienia.

@@ -1,6 +1,10 @@
 # Wznowienie
 
-## Christmas Legacy • aktualne wznowienie
+## CP-04 • aktualne wznowienie
+
+Ostatnia zmiana funkcjonalna 44b9f9d492a0229bb2bde6ed23127698ae13404c. Sprawdź git status -sb i git log -5 --oneline. Polecenia w TEST_RESULTS.md. Wykonaj następny etap APP-005. Raport wskazuje już odpowiednią wersję planu. W plan-importu.mjs sprawdź zachowanie identyfikatora dostawcy i daty po korekcie. Nie przypisuj FIT do logu na podstawie podobnej sumy ani nie zmieniaj reguły wiarygodneWykonanie. Utrzymaj osobno wersję planu historycznego oraz aktualny podgląd rozliczenia. Weryfikuj zgody również po ponownym połączeniu.
+
+## Christmas Legacy • wcześniejsze zamrożenie
 
 W katalogu .one sprawdź git status -sb i git log -5 --oneline. Kod 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Przed zmianami odczytaj EXECUTION_LEDGER.md i TEST_RESULTS.md. W PowerShell:
 

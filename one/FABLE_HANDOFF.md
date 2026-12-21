@@ -150,3 +150,7 @@ await import(cel)
 '@ |node --input-type=module - --biegi
 Write-Output $LASTEXITCODE
 ```
+
+## Dodatkowa próba CP-04 po zamrożeniu
+
+Kod 44b9f9d492a0229bb2bde6ed23127698ae13404c. Osobny katalog i nowa baza. Porównaj z 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Wykonaj ostatnią sekcję [instrukcji](REAL_WORKOUT.md). Zweryfikuj przypadek CP04-HR-02 w lapy.test.mjs. Dla braku tętna w drugim powtórzeniu trzecie nie może dostać różnicy +154. Sprawdź też dwa przejścia z raportu do tego samego pomiaru bez utraty rozpoczętej odpowiedzi. Wyniki celowane i komendy w TEST_RESULTS.md. Nie sumuj ich z wcześniejszą pełną regresją.

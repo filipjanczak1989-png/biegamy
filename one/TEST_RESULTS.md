@@ -387,3 +387,25 @@ Studio • pierwsze dwie próby cyklu przed implementacją zakończone błędem.
 Po zamrożeniu aplikacji dodano niezależny skrypt odbior-zrodel.mjs. Uruchom go w kopii dokumentacyjnej. Przeszedł na modułach 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Bez połączenia z dostawcami. Ten skrypt nie jest wliczony do pełnego przebiegu.
 
 Niezależne ponowienie node one/mutacje-ix.mjs w bm-gate-7AgUYd na 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba wykryło wszystkie 124 mutacje. Wśród nich prywatność FIT, stara wersja zapisu, kolejność i granica tolerancji, tempo ważone oraz ostatni dzień miesiąca. To jeden zestaw mutacyjny. Nie doliczono historycznych wyników pozostałych skryptów.
+
+## CP-04 • po zamrożeniu • 44b9f9d492a0229bb2bde6ed23127698ae13404c
+
+Windows, Node 24.12.0. Na tym SHA 58/58 testów celowanych, odbior-zrodel i odbior-restart OK (trzy procesy, dwie karty FIT, zmiana tygodnia i izolacja). Chrome na kodzie bezpośrednio przed commitem ze zrzutem serii przeszedł --biegi --fit. Zrzut po wymuszonym przewinięciu przez test zasłaniał pierwszą linię raportu. Po usunięciu przewinięcia test sprawdza widoczność naturalnie ustawionego podsumowania. Przed poprawką CP04-HR-02 na 047bbfaf test raportu zwracał +154 ud./min zamiast braku porównania. Po poprawce testy obejmują brak tętna, lukę w numeracji i +2 ud./min dla kolejnych odczytów. Syntetyczny FIT i profil Chrome, bez kwalifikacji zegarka. Pełny przebieg nadal dotyczy 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba.
+
+```powershell
+git rev-parse HEAD
+git status --short
+node --test --test-concurrency=1 one/plan-importu.test.mjs one/lapy.test.mjs one/wzorce.test.mjs one/pomiar-biegu.test.mjs one/karty.test.mjs one/cykl.test.mjs one/stanowiska.test.mjs one/wizyty.test.mjs
+if($LASTEXITCODE){exit 1}
+node one/odbior-zrodel.mjs
+if($LASTEXITCODE){exit 1}
+node one/odbior-restart.mjs
+$env:BM_CHROMIUM='C:/Program Files/Google/Chrome/Application/chrome.exe'
+$env:BM_PROBA_LOKALNA='1'
+$env:BM_ZRZUT='bez-zapisu'
+node -e "const s=require('node:net').createServer();if(require('node:os').freemem()<360000000)process.exit(2);s.listen(0,'127.0.0.1',()=>s.close())"
+if($LASTEXITCODE){exit 2}
+node one/proba.mjs --biegi --fit
+```
+
+Rozszerzony node one/mutacje-ix.mjs na kodzie 44b9f9d492a0229bb2bde6ed23127698ae13404c z pięcioma nowymi mutacjami w skrypcie z tego samego commitu co ta notatka wykrył 129/129. Nowe próby obejmują przerwy, rozstęp tempa, dwa błędy tętna i utratę równorzędnych możliwości.

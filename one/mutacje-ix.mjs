@@ -4,7 +4,14 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['lapy.test.mjs','widok-fit.mjs',[
+    ['p?.tetno!=null','p!=null'],
+    ['p.raz+1===w.raz','true'],
+    ['Math.max(...tempa)-Math.min(...tempa)','Math.max(...tempa)'],
+    ['r.wpisy.filter(x=>x.etap<0).length','ilePrzerw']
+  ]],
   ['lapy.test.mjs','lapy.mjs',[
+    ['(remis(dp[i][j+1])?4:0)','0'],
     ['Math.abs(d)<=0.15','Math.abs(d)<0.15'],
     ['nr>ostatni','nr>=ostatni'],
     ['sekundy*1000/metry','sekundy*1000/(metry+1)']
