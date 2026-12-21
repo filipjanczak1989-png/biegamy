@@ -91,6 +91,10 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
         if(typ==='reakcja')sprawdz(typeof q.brawo==='boolean'&&w.autor!==kto)
         else{
           sprawdz(w.autor===kto&&w.rodzaj==='tekst'&&(w.rewizja??0)===q.rewizja,409)
+          if(q.widok!==undefined){
+            sprawdz(widoki.includes(q.widok))
+            w.widok=q.widok
+          }
           w.tresc=tekst(q.tresc)
           w.rewizja=q.rewizja+1
           w.edytowano=teraz
@@ -132,7 +136,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
           p.komentarze.push({autor:kto,tresc:tekst(q.tresc),id:randomUUID(),kiedy:teraz})
         }else{
           sprawdz(p.autor===kto,404)
-          if(typ==='cofnij')p.widok='prywatny'
+          if(typ==='cofnij'){p.widok='prywatny';p.rewizja=(p.rewizja??0)+1}
           else s.wpisy=s.wpisy.filter(w=>w!==p)
         }
         return
@@ -269,7 +273,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       sprawdz(typeof kto==='string'&&kto.trim(),403)
       const {s,zapisz}=zakres({org,kto}).doZmiany({typ:'moderuj',id,komentarz}),p=s.wpisy[0]
       const cel=komentarz===null?p:p?.komentarze.find(c=>c.id===komentarz)
-      sprawdz(cel&&cel.zgloszenia?.length,404)
+      sprawdz(cel&&cel.autor!==kto&&cel.zgloszenia?.length,404)
       const ostatnia=db.prepare("SELECT dane FROM hv_moderacja WHERE org=? AND rodzic=? AND json_extract(dane,'$.decyzja.komentarz') IS ? ORDER BY nr DESC LIMIT 1").get(org,id,komentarz)
       sprawdz((ostatnia?JSON.parse(ostatnia.dane).decyzja.nr:0)===nr,409)
       const decyzja={id,komentarz,ukryty,kto,powod:opis,nr:nr+1,czas:zegar()}
@@ -280,5 +284,5 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
   }
-  return {czytaj,zmien,moderuj}
+  return {czytaj,zmien,moderuj,wpis:(p,id)=>zakres(p).wpis(id)}
 }

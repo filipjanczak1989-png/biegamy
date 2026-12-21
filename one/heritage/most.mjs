@@ -1,3 +1,4 @@
+import {publikacje} from './publikacje.mjs'
 import {mojWklad} from './akcje.mjs'
 import {portOne} from '../port-heritage.mjs'
 import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
@@ -61,10 +62,12 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     wymagaj(m.org===org&&m.konto===kto&&zakres==='pisanie')
     return m.zmiany
   }})
+  const foto=publikacje(db,p,one,grupa)
   const wlasciciel=porty.one??portOne(db)
   // Ostatnie potwierdzone zdarzenia sportowe. Bez pomiarów, treści i stanu odczytu.
   db.exec('CREATE TABLE IF NOT EXISTS heritage_sygnaly(org TEXT,konto TEXT,lista TEXT,PRIMARY KEY(org,konto))')
   async function wykonaj(s,q){
+    if(foto.dostepne.has(q.typ))return foto.wykonaj(s,q)
     const k=one.dostep(s)
     const prawo=['stan','strona','sport','skrzynka','akcje','starty'].includes(q.typ)?'wlasne.czytaj':'wlasne.pisz'
     if(p.zgoda)p.kontekst(s.id,prawo)
@@ -103,7 +106,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       const stan=['stan','strona'].includes(q.typ)?grupa.czytaj(podmiot,q.typ==='strona'?q:null):grupa.zmien(podmiot,q)
       stan.cele=wlasciciel.cele(k)
       sprawdz()
-      return q.typ==='strona'?stan:skrot(stan)
+      return foto.oznacz(k,q.typ==='strona'?stan:skrot(stan))
     }
     if(q.typ==='sport'){
       const h=historia(db,m),decyzje=await oceny(s.id)

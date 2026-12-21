@@ -9,6 +9,11 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
     return a
   }
   el(root,'h2','Historia przyznań · '+historia.length)
+  const ostatnie=el(root,'details')
+  el(ostatnie,'summary','Ostatnio przyznane')
+  const widok=[...historia].sort((a,b)=>b.czas-a.czas).slice(0,5)
+  if(!widok.length)el(ostatnie,'p','Tu pojawią się Twoje pierwsze osiągnięcia.')
+  for(const z of widok)el(ostatnie,'p',data(z.czas)+' · '+(katalog.find(b=>b.id===z.id)?.name??'Osiągnięcie historyczne')+' · '+z.stan)
   const panel=el(root,'div')
   panel.className='wiersz'
   const szukaj=el(el(panel,'label','Szukaj odznaki '),'input')
@@ -55,6 +60,13 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
       el(a,'small',b.cat+(b.poziom?' · poziom '+b.poziom:''))
       el(a,'h3',b.name)
       el(a,'p',b.desc)
+      if(!h&&progi[b.id]){
+        const prog=el(a,'progress')
+        prog.max=progi[b.id]*1000
+        prog.value=maksimum
+        prog.setAttribute('aria-label','Najdłuższy bieg · '+b.name)
+        el(a,'small',maksimum/1000+' / '+progi[b.id]+' km')
+      }
       if(h){
         el(a,'strong',h.stan+' · '+data(h.czas))
         el(a,'p',spelnione.includes(b.id)?'Warunek spełniony teraz':'Bez aktualnego potwierdzenia')
