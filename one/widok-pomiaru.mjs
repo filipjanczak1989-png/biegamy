@@ -9,15 +9,35 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
   const otworz=przycisk(panel,nazwa,()=>pokaz())
   const opis=(etap,raz)=>etap<0?'Przerwa po '+(-etap)+'. etapie · '+raz:etap?etap+'. '+b.odcinki[etap-1].rodzaj+' · '+raz+'/'+b.odcinki[etap-1].powtorzenia:'Dodatkowy nr '+raz
   const wynik=w=>[w.metry===null?'':w.metry+' m',w.sekundy===null?'':w.sekundy+' s'].filter(Boolean).join(' · ')
-  async function pokaz(wybor){
+  // Skrót z raportu wskazuje ten sam panel. Nie kasuj rozpoczętej korekty.
+  let wczytano
+  const wczytaj=()=>api('pomiary',{plan:b.wersja,...(cel?{cel}:{})})
+  const stan=r=>JSON.stringify([r.nr,r.znacznik,r.ocena?.wersja,r.uwagi.length])
+  return async()=>{
+    const naglowek=panel.querySelector('h3')
+    if(!naglowek)return pokaz()
+    const aktualne=await wczytaj()
+    if(!panel.isConnected)return
+    if(stan(aktualne)!==wczytano){
+      await pokaz(undefined,aktualne)
+      return 'Zmieniono pomiary lub dostęp. Sprawdź aktualne dane.'
+    }
+    requestAnimationFrame(()=>naglowek.focus())
+    naglowek.scrollIntoView({block:'start'})
+  }
+  async function pokaz(wybor,odczyt){
     const plan=b.wersja
-    const r=await api('pomiary',{plan,...(cel?{cel}:{})})
+    const r=odczyt??await wczytaj()
+    wczytano=stan(r)
     if(!panel.isConnected)return
     panel.replaceChildren()
     panel.style.flexBasis='100%'
     const t=el(panel,'h3',(r.plik?'Okrążenia FIT · wersja ':'Zapis ręczny · wersja ')+plan)
     t.tabIndex=-1
-    if(r.plik)raportFit(panel,r,b,el)
+    if(r.plik){
+      el(panel,'p','Okrążenia opisują wykonanie tej wersji planu. Nie dodają kilometrów do dziennika ani nie potwierdzają realizacji planu.')
+      raportFit(panel,r,b,el)
+    }
     else el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
     const odpowiedz=r.uwagi.find(x=>x.aktualna)
     if(odpowiedz&&!wSkrzynce){

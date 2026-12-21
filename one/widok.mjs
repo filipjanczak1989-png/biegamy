@@ -225,6 +225,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const zakres=cel?{cel}:{}
     if(przed!==null)zakres.przed=przed
     const h=await api('historiaSerii',zakres)
+    const pomiaryWersji=new Map()
     if(h.biegi){
       const {plan,historia,biegi,wersja}=h.biegi
       const blok=el(root,'section','','zapis')
@@ -473,7 +474,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const wpis=el(blok,'div','','linia')
         wiersze.push([w,wpis])
         el(wpis,'b',opis(w))
-        rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api})
+        const otworzPomiar=rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api})
+        if(otworzPomiar)pomiaryWersji.set(w.wersja,async()=>{
+          if(wpis.hidden)filtruj()
+          return otworzPomiar()
+        })
         if(cel){
           przycisk(wpis,'Zmień bieg',()=>edytuj(w))
           przycisk(wpis,'Odwołaj bieg',()=>potwierdz(w,false))
@@ -528,6 +533,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const r=el(sekcja,'div','','linia')
         el(r,'b',b.data+' · '+b.typ+' · Plan '+celBiegu(b.plan,b.sekundy))
         el(r,'span','Bieg nr '+b.id+' · wersja '+b.wersja)
+        const pomiar=pomiaryWersji.get(b.wersja)
+        if(pomiar)przycisk(r,'Sprawdź odcinki nr '+b.id,pomiar)
         if(!w){
           el(r,'span',b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
           continue
