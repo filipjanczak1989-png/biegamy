@@ -78,3 +78,15 @@ test('granice tempa, dystansu, znajomych, wiadomości i zwycięstw',async()=>{
   assert.ok(['sub_25','krag_50','spam_friend','mistrz_pojedynkow'].every(id=>!blisko.includes(id)))
   assert.ok((await ocena([{...a,metry:5000,sekundy:1495}],t)).includes('sub_25'))
 })
+test('manifest 144 pozycji, 82 odzyskane miniatury, tylko lokalne oryginały dla aktywnych reguł',async()=>{
+  const {manifest}=await import('./heritage/manifest.mjs')
+  const spis=JSON.parse(readFileSync(new URL('heritage/odznaki.json',import.meta.url)))
+  assert.deepEqual(spis,manifest())
+  assert.equal(spis.filter(b=>b.stan==='miniatura BiegaMy').length,82)
+  assert.equal(spis.filter(b=>b.stan==='wyłącznie spis archiwalny').length,13)
+  assert.deepEqual(spis.filter(b=>b.stan==='brak w obu spisach').map(b=>b.id),['gadula','pionier_biegamy'])
+  for(const b of spis.filter(b=>b.wywolanie)){
+    assert.ok(b.plik,b.id)
+    assert.equal(readFileSync(new URL('../'+b.plik,import.meta.url)).toString('ascii',8,12),'WEBP')
+  }
+})

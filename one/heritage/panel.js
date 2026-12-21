@@ -197,9 +197,9 @@ function odznaki({katalog,historia,spelnione}){
   ekran.append(grid)
   for(const b of katalog.sort((a,b)=>(zdobyte.get(b.id)??0)-(zdobyte.get(a.id)??0))){
     const a=karta(grid,b.name)
-    if(b.lokalna){
-      const img=obraz('/'+b.src)
-      img.width=88
+    if(b.plik){
+      const img=obraz('/'+b.plik)
+      img.width=b.lokalna?88:56
       a.append(img)
     }
     a.append(el('small',b.cat+(b.poziom?' · poziom '+b.poziom:'')),el('p',b.desc))

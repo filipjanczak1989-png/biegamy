@@ -17,9 +17,11 @@ const funkcja=html.match(/async function _checkBadgeRules\(logs, ctx\) \{[\s\S]*
 export const definicje=Object.freeze(lista.map(b=>{
   const src=grafiki.bmOdznakaSrc(b.id,144)
   const lokalna=src.startsWith('assets/')&&existsSync(new URL(src,root))
+  const miniatura='assets/odznaki/male/'+b.id+'.webp'
+  const plik=lokalna?src:existsSync(new URL(miniatura,root))?miniatura:null
   const okno=wyzwania.find(w=>w.id===b.id)
   const linia=linie.findIndex(l=>l.includes(okno?'awardBadge(w.id)':"awardBadge('"+b.id+"')"))
-  return Object.freeze({...b,src,lokalna,poziom:grafiki.bmOdznakaPoziom(b.id)?.poziom??null,
+  return Object.freeze({...b,src,plik,lokalna,poziom:grafiki.bmOdznakaPoziom(b.id)?.poziom??null,
     regula:b.bez_reguly?'brak':b.z_bazy?'baza':okno?'okno':linia>=0?'strona':'do weryfikacji',
     linia:linia<0?null:linia+1})
 }))

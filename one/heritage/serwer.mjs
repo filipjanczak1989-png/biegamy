@@ -20,7 +20,7 @@ const pliki=new Map([['/','index.html'],['/panel.js','panel.js'],['/styl.css','s
 for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmierzch-780.webp',
   'assets/ui/spolecznosc/pusty-obserwowani.webp','assets/miasto/brama-start-meta.webp',
   'assets/miasto/szkola.webp','assets/miasto/domek-urodzinowy.webp','assets/miasto/ulica-zbudowana.webp',
-  'assets/fonty/BebasNeue-Regular.ttf',...definicje.filter(b=>b.lokalna).map(b=>b.src)]){
+  'assets/fonty/BebasNeue-Regular.ttf',...definicje.filter(b=>b.plik).map(b=>b.plik)]){
   pliki.set('/'+plik,'../../'+plik)
 }
 const mime={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',ttf:'font/ttf'}
