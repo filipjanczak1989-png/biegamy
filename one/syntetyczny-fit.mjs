@@ -22,3 +22,7 @@ export function probaFit({czasy=[205,206,207,208,210,212],tetno=true,dni=0}={}){
   for(const x of plik)for(const y of [x,x>>4])crc=(crc>>4)^tab[(crc^y)&15]
   return Uint8Array.from([...plik,...u16(crc)])
 }
+
+export function probaGpx(){
+  return new TextEncoder().encode('<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="BiegaMy-test"><trk><trkseg><trkpt lat="0" lon="0"><time>2026-03-03T08:00:00Z</time></trkpt><trkpt lat="0" lon="0.009"><time>2026-03-03T08:03:30Z</time></trkpt></trkseg></trk></gpx>')
+}

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 
 const grupy=[
   ['rejestr-fit.test.mjs','pomiar-biegu.mjs',[
-    ['q.id===idWpisu(args)&&!tenSam','!tenSam'],
+    ['q.id===idWpisu(args,format)&&!tenSam','!tenSam'],
     ['wiersze.slice(0,20)','wiersze.slice(0,21)'],
     ['JSON.parse(plik.dane)[2].some(Boolean)','true']
   ]],
@@ -26,7 +26,7 @@ const grupy=[
   ]],
   ['lapy.test.mjs','pomiar-biegu.mjs',[
     ['trener&&importy.length&&!ocena(args,odbiorca,true)','false'],
-    ['trener?{}:{hash,lapy,mapa,id:idWpisu(args)}','{hash,lapy,mapa,id:idWpisu(args)}'],
+    ['trener?{}:{hash,lapy,mapa,id:idWpisu(args,format)}','{hash,lapy,mapa,id:idWpisu(args,format)}'],
     ['if(oc?.dla)','if(false)'],
     ['q.nr===nr&&(!nr||ostatni)','(!nr||ostatni)']
   ]],

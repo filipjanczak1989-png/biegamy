@@ -165,3 +165,25 @@ test('Koniec procesu w trakcie korekty FIT przywraca poprzedni odczyt, ocenę i 
   assert.equal(stan().plik,undefined)
   assert.equal(lista().wpisy[0].wersja,2)
 })
+
+test('GPX • segment czasowy bez stopera i współrzędnych nie staje się pomiarem tempa',t=>{
+  const {wpis,plan,importuj,lista,restart,api,a,p}=proba(t)
+  plan(1)
+  const q=wpis(1)
+  q.format='gpx'
+  assert.throws(()=>importuj(q),{kod:400})
+  q.lapy[0].fill(null,4)
+  q.lapy[0][2]=null
+  importuj(q)
+  restart()
+  const w=lista().wpisy[0]
+  assert.equal(w.dostawca,'gpx')
+  assert.equal(w.stoper,null)
+  assert.equal(w.ruch,null)
+  const m=api().pomiary(p,a,{plan:1})
+  assert.equal(m.plik.format,'gpx')
+  assert.equal(m.wpisy[0].tempo,null)
+  assert.equal(m.serie.length,0)
+  assert.equal(m.bilans.sekundy,null)
+  assert.throws(()=>importuj({...wpis(1),hash:'d'.repeat(64),id:w.id,nr:1}),{kod:409})
+})

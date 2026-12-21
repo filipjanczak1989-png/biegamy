@@ -207,6 +207,14 @@ try{
   // Gra przez przyciski i suwak. Czas rzeczywisty, bez zmieniania zegara ani stanu silnika.
   async function przejdzTrase(ramka,rodzic){
     const graId=sessionId
+    await polecenie('Performance.enable')
+    const czasWatku=async()=>{
+      const {metrics}=await polecenie('Performance.getMetrics')
+      return metrics.find(m=>m.name==='TaskDuration')?.value
+    }
+    const baza=await czasWatku()
+    const raport=async w=>console.log(JSON.stringify({...w,czasWatkuS:(await czasWatku())-baza,
+      czasProbyS:(performance.now()-poczatek)/1000}))
     await ramka(`(()=>{
       const wybierz=(id,v)=>{
         const e=document.getElementById(id)
@@ -220,6 +228,9 @@ try{
       document.querySelector('#start').click()
       const czasy=[]
       const m=window.obserwacja={klatki:0,luki:0,max:0,pamiec:performance.memory?.usedJSHeapSize}
+      m.widocznosc=[[performance.now(),document.visibilityState]]
+      const zmiana=()=>m.widocznosc.push([performance.now(),document.visibilityState])
+      document.addEventListener('visibilitychange',zmiana)
       let obserwator
       if(globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){
         m.dlugieZadania=[]
@@ -244,6 +255,7 @@ try{
         if(document.querySelector('#menu').hidden)requestAnimationFrame(f)
         })
       window.statystykiKlatek=()=>{
+          document.removeEventListener('visibilitychange',zmiana)
           obserwator?.disconnect()
           if(!czasy.length)return
           const uporzadkowane=czasy.slice()
@@ -267,7 +279,7 @@ try{
           // Pozwól obserwatorowi dostarczyć wpisy. Pierwotna pauza nadal kończy test błędem.
           await czekaj(200)
           await ramka('window.statystykiKlatek()')
-          console.log('Po pauzie',JSON.stringify(await obserwuj()))
+          await raport(await obserwuj())
           throw Error('Przerwa podczas trasy '+JSON.stringify(w))
         }
         if(w.m>=metry)return w
@@ -289,13 +301,13 @@ try{
       await czekajNa(m+155)
       await skrec('prawo')
       const w=await czekajNa(m+200)
-      console.log(w)
+      await raport(w)
       assert.equal(w.pkt,165*(i+1))
       assert.ok(w.silnik.klatki>0&&w.silnik.maxKrok>0)
     }
     await ramka('window.statystykiKlatek()')
     const wynik=await obserwuj()
-    console.log(wynik)
+    await raport(wynik)
     assert.equal(wynik.m,800)
     assert.ok(wynik.silnik.klatki>0&&wynik.silnik.maxKrok>0&&wynik.silnik.maxKrok<=500)
     assert.ok(wynik.silnik.pominiete>=wynik.silnik.maxSeria)
@@ -1025,15 +1037,42 @@ try{
     await klik('Odcinki z biegu nr 43')
     if(process.argv.includes('--fit')){
       await ekran('Importuj okrążenia FIT')
-      const {probaFit}=await import('./syntetyczny-fit.mjs')
+      const {probaFit,probaGpx}=await import('./syntetyczny-fit.mjs')
       await js("document.querySelector('.fit-lapy').open=true")
-      const zaladujFit=bajty=>js(`(()=>{
+      const zaladujFit=(bajty,nazwa='syntetyczny.fit')=>js(`(()=>{
         const pole=document.querySelector('.fit-lapy input')
         const d=new DataTransfer()
-        d.items.add(new File([new Uint8Array(${JSON.stringify([...bajty])})],'syntetyczny.fit'))
+        d.items.add(new File([new Uint8Array(${JSON.stringify([...bajty])})],${JSON.stringify(nazwa)}))
         pole.files=d.files
         pole.dispatchEvent(new Event('change'))
       })()`)
+      if(process.argv.includes('--gpx')){
+        const plik=new TextDecoder().decode(probaGpx())
+        for(const [xml,bladPliku] of [
+          ['<!DOCTYPE gpx>'+plik,'Niedozwolona deklaracja'],
+          [plik.replace('08:00:00Z','08:00:00'),'wymaga czasu ze strefą'],
+          [plik.replace('08:03:30','07:59:59'),'kolejność punktów']
+        ]){
+          await zaladujFit(new TextEncoder().encode(xml),'blad.gpx')
+          await ekran(bladPliku)
+          assert.equal(await js("document.querySelectorAll('.fit-lapy select').length"),0)
+        }
+        await zaladujFit(probaGpx(),'syntetyczny.gpx')
+        await ekran('GPX · 2026-03-03 · segmenty śladu · 1')
+        assert.equal(await js("document.querySelector('.fit-lapy select').value"),'0')
+        await klik('Zatwierdź przypisania')
+        await ekran('Przypisz przynajmniej jeden odcinek.')
+        await js("document.querySelector('.fit-lapy select').value='2'")
+        await klik('Zatwierdź przypisania')
+        await ekran('Etapy z pomiarem · 1 z 8')
+        await ekran('210 s między punktami')
+        await klik('Moje wpisy FIT i GPX')
+        await ekran('GPX · szacunek')
+        await klik('Otwórz wpis GPX nr 43')
+        await ekran('Segmenty GPX · wersja 43')
+        await foto('tea-gpx','210 s między punktami')
+        assert.equal(blad,false)
+      }else{
       await zaladujFit(probaFit({czasy:[205,206,207,208,210]}))
       await ekran('Niejednoznaczne')
       await js("document.querySelector('.fit-lapy').scrollIntoView()")
@@ -1057,7 +1096,7 @@ try{
       assert.ok(await js("(()=>{const y=[...document.querySelectorAll('strong')].find(x=>x.textContent.includes('Etapy z pomiarem')).getBoundingClientRect().top;return y>=60&&y<innerHeight})()"))
       await foto('cp04-seria','Rozstęp tempa 7 s/km')
       await foto('cp04-wynik','Tempo łączne 3:28 min/km')
-      await klik('Moje wpisy FIT')
+      await klik('Moje wpisy FIT i GPX')
       await ekran('Wersja wpisu 1 · Przypisano ręcznie')
       await ekran('3398 s na stoperze')
       await foto('tea-historia','Otwórz wpis FIT nr 43')
@@ -1065,13 +1104,13 @@ try{
       await js("[...document.querySelectorAll('summary')].find(x=>x.textContent==='Wycofaj przypisanie FIT').click()")
       await klik('Potwierdź wycofanie przypisania')
       await ekran('Przypisanie wycofane.')
-      await klik('Moje wpisy FIT')
+      await klik('Moje wpisy FIT i GPX')
       await ekran('Wersja wpisu 2 · Wycofano przypisanie')
       await klik('Otwórz wpis FIT nr 43')
       await js("document.querySelector('.fit-lapy').open=true")
       await klik('Zatwierdź przypisania')
       await ekran('Etapy z pomiarem · 8 z 8')
-      await klik('Moje wpisy FIT')
+      await klik('Moje wpisy FIT i GPX')
       await ekran('Wersja wpisu 3 · Przypisano ręcznie')
       assert.equal(await js("document.body.innerText.split('Otwórz wpis FIT nr 43').length"),2)
       await rola(0)
@@ -1182,7 +1221,7 @@ try{
       await ekran('W zakresie tempa 4 z 5')
       await ekran('2. Interwał · 2/6')
       assert.equal(await js("document.body.innerText.includes('2. Interwał · 1/6')"),false)
-      await klik('Moje wpisy FIT')
+      await klik('Moje wpisy FIT i GPX')
       await ekran('Data biegu różni się od terminu planu.')
       await ekran('Wersja wpisu 2 · Przypisano ręcznie')
       await ekran('Wersja wpisu 3 · Przypisano ręcznie')
@@ -1192,6 +1231,7 @@ try{
       await ekran('W zakresie tempa 5 z 6')
       await ekran('Samopoczucie · Dobrze')
       assert.equal(blad,false)
+      }
     }else{
     await ekran('Opisane powtórzenia · 0 z 8')
     await klik('Zapisz odcinek')

@@ -76,7 +76,7 @@ export function czytajFit(b){
   sprawdzLapy(lapy)
   return lapy
 }
-export function sprawdzLapy(lapy){
+export function sprawdzLapy(lapy,dokladne=false){
   sprawdz(Array.isArray(lapy)&&lapy.length>0&&lapy.length<=40)
   let koniec=0
   for(const w of lapy){
@@ -86,7 +86,7 @@ export function sprawdzLapy(lapy){
     sprawdz(w.every((x,j)=>x===null&&j>=2||Number.isSafeInteger(x)&&x>=0&&x<=limity[j]))
     sprawdz(start>0&&czas>0&&ruch<=czas&&w[4]!==0)
     sprawdz(start>=koniec,'Okrążenia nachodzą na siebie lub są w złej kolejności.')
-    koniec=start+Math.max(1,Math.floor(czas/1000))
+    koniec=start+(dokladne?czas/1000:Math.max(1,Math.floor(czas/1000)))
     sprawdz(koniec-lapy[0][0]<=172800)
   }
 }
@@ -195,4 +195,50 @@ export function bilans(wpisy,bloki){
   const zgodne=etapy.filter(w=>Math.abs(w.roznicaCelu)<=0.15).length
   return {metry,sekundy,tempo:metry&&sekundy?sekundy*1000/metry:null,
     przerwy:suma(przerwy,'czasLapu'),ile:etapy.length,razem,zgodne}
+}
+
+// GPX 1.1 • tylko jawne segmenty pojedynczego śladu. Dystans 2D na kuli
+// o R=6371000 m. Przerwy między segmentami i wysokość nie wchodzą do sumy.
+export function czytajGpx(b){
+  sprawdz(b instanceof Uint8Array&&b.length&&b.length<=limitPliku)
+  const xml=new TextDecoder('utf-8',{fatal:true}).decode(b)
+  sprawdz(!/<!DOCTYPE|<!ENTITY|<\?(?!xml\s)|\0/i.test(xml),'Niedozwolona deklaracja w GPX.')
+  const ns='http://www.topografix.com/GPX/1/1'
+  const root=new DOMParser().parseFromString(xml,'application/xml').documentElement
+  const dzieci=(el,n)=>Array.from(el.children).filter(x=>x.namespaceURI===ns&&x.localName===n)
+  const trasy=dzieci(root,'trk')
+  sprawdz(root.namespaceURI===ns&&root.localName==='gpx'&&root.getAttribute('version')==='1.1'&&trasy.length===1,'Wybierz GPX 1.1 z jednym śladem.')
+  const segmenty=dzieci(trasy[0],'trkseg')
+  sprawdz(segmenty.length>0&&segmenty.length<=40,'Wybierz od 1 do 40 segmentów GPX.')
+  let liczba=0
+  function kat(pole,limit){
+    sprawdz(typeof pole==='string'&&/^[+-]?\d+(?:\.\d+)?$/.test(pole)&&Math.abs(Number(pole))<=limit,'Błędne współrzędne GPX.')
+    return Number(pole)*Math.PI/180
+  }
+  const lapy=segmenty.map(s=>{
+    const punkty=dzieci(s,'trkpt')
+    liczba+=punkty.length
+    sprawdz(punkty.length>=2&&liczba<=40000,'Potrzeba co najmniej dwóch punktów na segment i najwyżej 40 000 na plik.')
+    let a,b,start,t,d=0
+    for(const punkt of punkty){
+      const lat=kat(punkt.getAttribute('lat'),90),lon=kat(punkt.getAttribute('lon'),180)
+      const czasy=dzieci(punkt,'time')
+      const iso=czasy[0]?.textContent.trim()
+      sprawdz(czasy.length===1&&/^20\d\d-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(iso),'Każdy punkt GPX wymaga czasu ze strefą.')
+      const czas=Date.parse(iso),data=iso.slice(0,10)
+      sprawdz(Number.isFinite(czas)&&new Date(data).toISOString().startsWith(data)&&(t===undefined||czas>t),'Błędna data lub kolejność punktów GPX.')
+      if(t===undefined){
+        sprawdz(czas%1000===0,'Początek segmentu wymaga pełnej sekundy.')
+        start=czas
+      }else{
+        const h=Math.sin((lat-a)/2)**2+Math.cos(lat)*Math.cos(a)*Math.sin((lon-b)/2)**2
+        d+=12742000*Math.asin(Math.sqrt(Math.min(1,h)))
+      }
+      a=lat;b=lon;t=czas
+    }
+    sprawdz(Math.round(d*100)>0,'Brak mierzalnego dystansu segmentu.')
+    return [(start-Date.UTC(1989,11,31))/1000,t-start,null,Math.round(d*100),null,null,null,null,null]
+  })
+  sprawdzLapy(lapy,true)
+  return lapy
 }

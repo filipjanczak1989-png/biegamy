@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {przypisz,bilans,czyProbka} from './lapy.mjs'
+import {sprawdzLapy,przypisz,bilans,czyProbka} from './lapy.mjs'
 import {zmiana} from './odczucia.mjs'
 // Osobna adnotacja do konkretnej wersji zlecenia. Nie tworzy aktywności.
 function wymagaj(ok,kod=400){
@@ -222,7 +222,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
   const dodajPlik=db.prepare('INSERT INTO partie_fit VALUES(?,?,?,?,?,?,?)')
   // Jeden import na niezmienną wersję planu. Identyfikator nie zależy od
   // czasu, dystansu, treści pliku ani kolejnych korekt. Nie jest uprawnieniem.
-  const idWpisu=args=>createHash('sha256').update(JSON.stringify(['fit',...args])).digest('hex')
+  const idWpisu=(args,format='fit')=>createHash('sha256').update(JSON.stringify([format,...args])).digest('hex')
   const rejestr=db.prepare(`SELECT f.trener,f.plan,f.dane,b.data AS termin,b.typ,b.id AS bieg,
     (SELECT COUNT(*) FROM partie_fit p WHERE (p.org,p.konto,p.trener,p.plan)=(f.org,f.konto,f.trener,f.plan)) AS wersja,
     NOT EXISTS (SELECT 1 FROM plan_biegow n WHERE (n.org,n.konto,n.trener,n.id)=(b.org,b.konto,b.trener,b.id) AND n.wersja>b.wersja) AS aktualna
@@ -239,11 +239,11 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     const wiersze=rejestr.all(org,konto,...(q.przed??['\uffff',Number.MAX_SAFE_INTEGER]))
     const teraz=zakres(p,s)
     const wpisy=wiersze.slice(0,20).map(w=>{
-      const [hash,lapy,mapa]=JSON.parse(w.dane)
+      const [hash,lapy,mapa,format='fit']=JSON.parse(w.dane)
       const start=Date.UTC(1989,11,31)+lapy[0][0]*1000
       const koniec=Date.UTC(1989,11,31)+lapy.at(-1)[0]*1000+lapy.at(-1)[1]
       const suma=(j,d)=>lapy.every(x=>x[j]!=null)?lapy.reduce((a,x)=>a+x[j],0)/d:null
-      return {id:idWpisu([org,konto,w.trener,w.plan]),dostawca:'fit',zewnetrzny:null,
+      return {id:idWpisu([org,konto,w.trener,w.plan],format),dostawca:format,zewnetrzny:null,
         start,koniec,data:new Date(start).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),
         metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:czyProbka(hash),
         plan:w.plan,bieg:w.bieg,typ:w.typ,termin:w.termin,wersja:w.wersja,
@@ -253,7 +253,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
   }
   function importFit(p,s,q){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
-    wymagaj(q&&['hash,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan,wycofaj'].includes(Object.keys(q).sort().join()))
+    const gpx=q&&Object.hasOwn(q,'format')
+    if(gpx)wymagaj(q.format==='gpx')
+    const format=gpx?'gpx':'fit'
+    wymagaj(q&&['hash,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan,wycofaj'].includes(Object.keys(q).filter(k=>k!=='format').sort().join()))
     wymagaj(typeof q.hash==='string'&&/^[a-f0-9]{64}$/.test(q.hash)&&Number.isSafeInteger(q.nr)&&q.nr>=0)
     let ukryto=false,powtorzenie
     db.exec('BEGIN IMMEDIATE')
@@ -261,22 +264,26 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       const {args,historia,bloki}=dane(p,s,{plan:q.plan},false)
       const [org,konto,trener,plan]=args
       wymagaj(wersjaPlanu.get(...args).aktualna,409)
+      if(gpx)sprawdzLapy(q.lapy,true)
       const wiersze=przypisz(q.lapy,bloki,q.mapa)
+      if(gpx)wymagaj(q.lapy.every(w=>w[2]===null&&w[3]>0&&w.slice(4).every(x=>x===null))&&
+        wiersze.every(w=>w.etap===0||bloki[Math.abs(w.etap)-1][w.etap<0?'przerwa':'metry']>0))
       const wycofaj=Object.hasOwn(q,'wycofaj')
       if(wycofaj)wymagaj(q.wycofaj===true&&q.mapa.every(n=>n===0))
       else wymagaj(wiersze.some(w=>w.etap>0))
       const start=q.lapy[0][0]
-      const zapis=JSON.stringify([q.hash,q.lapy,q.mapa])
+      const zapis=JSON.stringify([q.hash,q.lapy,q.mapa,...(gpx?[format]:[])])
       const poprzednie=partie.all(...args)
       const ostatni=poprzednie.at(-1)
       const nr=historia.length
+      if(ostatni)wymagaj((JSON.parse(ostatni.dane)[3]??'fit')===format,409)
       if(wycofaj)wymagaj(ostatni&&JSON.parse(ostatni.dane)[0]===q.hash,409)
       wymagaj(!inny.get(org,konto,start,trener,plan),409)
       const tenSam=tozsamosc.get(org,konto,q.hash)
       if(tenSam)wymagaj(JSON.stringify(JSON.parse(tenSam.dane)[1])===JSON.stringify(q.lapy),409)
-      if(Object.hasOwn(q,'id'))wymagaj(ostatni&&q.id===idWpisu(args),409)
+      if(Object.hasOwn(q,'id'))wymagaj(ostatni&&q.id===idWpisu(args,format),409)
       if(ostatni&&JSON.parse(ostatni.dane)[1][0][0]!==start){
-        wymagaj(q.id===idWpisu(args)&&!tenSam,409)
+        wymagaj(q.id===idWpisu(args,format)&&!tenSam,409)
       }
       powtorzenie=ostatni?.dane===zapis
       if(powtorzenie)wymagaj(q.nr===nr||q.nr===ostatni.pierwszy-1,409)
@@ -310,9 +317,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       return {nr:0,historia:[],wpisy:[],serie:[],ocena:null,znacznik:null,uwagi:[]}
     let plik
     for(const partia of trener?importy.slice(-1):importy){
-      const [hash,lapy,mapa]=JSON.parse(partia.dane)
-      plik={proba:czyProbka(hash),...(trener?{}:{hash,lapy,mapa,id:idWpisu(args)})}
+      const [hash,lapy,mapa,format='fit']=JSON.parse(partia.dane)
+      plik={format,proba:czyProbka(hash),...(trener?{}:{hash,lapy,mapa,id:idWpisu(args,format)})}
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
+        if(format==='gpx')w.typ='segment GPX'
         if(trener)delete w.start
         Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
       }

@@ -35,7 +35,7 @@ export function formularzOceny(root,w,{el,lista,przycisk,api},odswiez){
     zgoda=el(l,'input')
     zgoda.type='checkbox'
     zgoda.checked=poprzedni?.dlaTrenera??false
-    l.append(w.fit?' Udostępnij trenerowi ocenę, komentarz i bieżące okrążenia FIT z pomiarami, w tym tętnem':' Pokaż ocenę i komentarz trenerowi tej serii')
+    l.append(w.gpx?' Udostępnij trenerowi ocenę, komentarz, szacowane dystanse i czas segmentów GPX bez współrzędnych':w.fit?' Udostępnij trenerowi ocenę, komentarz i bieżące okrążenia FIT z pomiarami, w tym tętnem':' Pokaż ocenę i komentarz trenerowi tej serii')
   }
   el(d,'p',w.dataPlanu?'Tylko na tym urządzeniu. Użyj danych próbnych.':'Bez udostępnienia wpis widzisz tylko Ty. Użyj danych próbnych.')
   const stan=el(d,'p')

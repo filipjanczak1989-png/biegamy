@@ -32,11 +32,11 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFi
     if(!panel.isConnected)return
     panel.replaceChildren()
     panel.style.flexBasis='100%'
-    const t=el(panel,'h3',(r.plik?'Okrążenia FIT · wersja ':'Zapis ręczny · wersja ')+plan)
+    const t=el(panel,'h3',(r.plik?.format==='gpx'?'Segmenty GPX · wersja ':r.plik?'Okrążenia FIT · wersja ':'Zapis ręczny · wersja ')+plan)
     t.tabIndex=-1
     let opisy
     if(r.plik){
-      el(panel,'p','Okrążenia opisują wykonanie tej wersji planu. Nie dodają kilometrów do dziennika ani nie potwierdzają realizacji planu.')
+      el(panel,'p','Pomiary opisują wykonanie tej wersji planu. Nie dodają kilometrów do dziennika ani nie potwierdzają realizacji planu.')
       opisy=raportFit(panel,r,b,el)
     }
     else el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
@@ -54,7 +54,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFi
     for(const seria of r.serie){
       const celEtapu=b.odcinki[seria.etap-1]
       const opisSerii=[seria.etap+'. '+celEtapu.rodzaj+' · zapisano '+seria.zapisano+' z '+celEtapu.powtorzenia]
-      if(seria.tempo===null)opisSerii.push('Do obliczenia tempa podaj czas i dystans razem')
+      if(seria.tempo===null)opisSerii.push(r.plik?'Brak pełnego pomiaru czasu stopera i dystansu':'Do obliczenia tempa podaj czas i dystans razem')
       else{
         opisSerii.push('Tempo łączne '+minuty(seria.tempo))
         opisSerii.push('Z czasem i dystansem '+seria.zTempem)
@@ -160,7 +160,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFi
     }
     if(r.nr&&!cel&&!wSkrzynce){
       const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})
-      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:!r.plik||r.plik.mapa.some(Boolean),fit:!!r.plik},
+      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:!r.plik||r.plik.mapa.some(Boolean),fit:!!r.plik,gpx:r.plik?.format==='gpx'},
         {el,lista,przycisk,api:zapiszOcene},()=>pokaz(wybor))
     }
     przycisk(panel,'Zamknij odcinki',()=>{panel.style.flexBasis='';panel.replaceChildren(otworz);requestAnimationFrame(()=>otworz.focus())})
