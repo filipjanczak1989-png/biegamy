@@ -1,4 +1,4 @@
-import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {kluczDaty} from './dzien.mjs'
 import {rozlicz,kamienie} from '../akcje.mjs'
 import {licznik} from './postep.mjs'
 import {wymagaj} from './reguly.mjs'

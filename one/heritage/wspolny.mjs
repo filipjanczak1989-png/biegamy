@@ -1,7 +1,14 @@
+import {mobilnosc,dobro,zgodne,rejestr} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
-export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed}){
+export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki}){
+  async function starsze(f){
+    try{return await f()}catch(e){
+      if(e.message!=='410')throw e
+      el(root,'p','Odczyt archiwum One wygaszony. Historia pozostaje w One.','uwaga')
+    }
+  }
   const czytaj=typ=>api('heritage',{typ})
   function akcja(p,nazwa,typ,id,dane=()=>({})){
     const klucz=crypto.randomUUID()
@@ -178,7 +185,6 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const archiwum=el(root,'details')
     el(archiwum,'summary','Historia wydarzeń')
     el(archiwum,'p',m.mikolajki.nazwa+' · '+m.mikolajki.dystanse+' · zapisy zamknięte')
-    for(const w of m.wyzwania)el(archiwum,'p',w.od+' – '+w.koniec+' · '+w.km+' km')
     const u=m.ulica
     if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
@@ -227,9 +233,18 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
     el(root,'h2','Archiwum · '+m.mikolajki.nazwa)
     el(root,'p',m.mikolajki.dystanse+' · zapisy zamknięte. Kilometry i deklaracje nie potwierdzają wpłat.')
-    return
+    return starsze(async()=>dobro({root,el,przycisk,api,dalej,odznaki},await api('dzien'),m.wyzwania))
   }
-  if(typ==='Odznaki')return galeria(root,await czytaj('sport'))
+  if(typ==='Odznaki'){
+    const sport=await czytaj('sport')
+    try{
+      sport.archiwumOne=rejestr(await api('medale'),sport.historia)
+    }catch(e){
+      if(e.message!=='410')throw e
+      el(root,'p','Odczyt prób One wygaszony. Widoczna historia Heritage.','uwaga')
+    }
+    return galeria(root,sport)
+  }
   if(typ==='Cele'||typ==='Wyzwania'){
     const {cele,post,celImportu,celOne}=await czytaj('sport')
     if(typ==='Cele'){
@@ -265,9 +280,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         }
       }
       el(root,'h2','Wydarzenia specjalne')
+      const info=await starsze(()=>api('wyzwania'))
+      if(info&&!zgodne(post.archiwum,info.wyzwania))return el(root,'p','Rozbieżne definicje wydarzeń. Porównanie wstrzymane.','uwaga')
+      if(info)el(root,'p','Dla Fabianka · cel '+info.celKm+' km · '+(info.wynik===null?'brak wyniku organizatora':'wynik '+info.wynik+' km'))
       for(const w of post.archiwum){
         el(root,'h3',w.od+' – '+w.koniec)
-        el(root,'p',w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
+        el(root,'p','Moje treningi · '+w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
       }
     }
     return
@@ -431,4 +449,5 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
   }
   strony()
+  if(!po&&!szukaj)return starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
 }
