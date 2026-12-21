@@ -1,5 +1,9 @@
 # Wznowienie
 
+## Po poprawce porównania • b219bbf83e28ec875d963a1289c6971f0ff9d657
+
+Rozpocznij od git status -sb, git log -4 --oneline, node --test one/korekta-importu.test.mjs one/korekty.test.mjs. Nie powtarzaj poprawki oczekującej pary. Wiele identyfikatorów aktywności jednego zewnętrznego dostawcy nadal wymaga pracy poniżej. WORLD-706 pozostaje otwarte, przy ograniczonym RAM nie uruchamiaj testów równolegle.
+
 ## Tea Spill
 
 git status -sb, git log -6 --oneline, node --test --test-concurrency=1 one/rejestr-fit.test.mjs one/korekta-importu.test.mjs one/plan-importu.test.mjs. Kod d9e2d3dafc85f336e82ba7c937fa277f592e64f5. Sprawdź EXECUTION_LEDGER.md i TEA_SPILL.md. Próba 10 wpisów FIT i korekta drugiego po północy są w rejestr-fit.test.mjs. Następny krok P1 to wersjonowana rekonstrukcja wielu zewnętrznych identyfikatorów w platforma.mjs. Zacznij od testu dwóch różnych id telefonu z korektą czasu i nazwy drugiego. Następnie pozwól zatwierdzić powiązanie wpisu dziennika z istniejącą partią pomiarów. Nie wyprowadzaj tożsamości z kilometrażu. Odmów w razie niezgodności właściciela, organizacji lub nieaktualnej decyzji o duplikacie.

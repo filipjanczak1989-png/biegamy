@@ -1,5 +1,9 @@
 # Odbiór niezależny • BiegaMy One
 
+## Najnowszy kod i pełna regresja • b219bbf83e28ec875d963a1289c6971f0ff9d657
+
+Do sprawdzenia poprawki dziennika w [procedurze](TEA_SPILL.md) podstaw powyższy SHA i --test-concurrency=1. Porównaj z d9e2d3da. Uruchom node --test one/korekta-importu.test.mjs oraz node one/proba.mjs --biegi --fit. Zrzut tea-porownanie.jpg przedstawia 5 km z importu i 4 km po korekcie. W przypadku ponownego oznaczenia zegarka jako osobny sprawdź zachowanie wcześniejszego wycofania. Wyniki poszczególnych SHA są w TEST_RESULTS.md. Wcześniejsza kopia 7abe161f pozostaje bez zmian.
+
 ## Tea Spill • kod d9e2d3dafc85f336e82ba7c937fa277f592e64f5
 
 Procedura Windows, próbki i ograniczenia są w [TEA_SPILL.md](TEA_SPILL.md). Użyj osobnego klonu. Porównaj git diff 301655cd d9e2d3dafc85f336e82ba7c937fa277f592e64f5 -- one. Sprawdź równolegle dwa okna z tym samym formularzem, odmowę po zmianie zgody oraz różnice drugiego pliku po ponownym wyborze. Próbę awarii odtwarza rejestr-fit.test.mjs wyłącznie w nowej bazie tymczasowej. Zgłoszenie powinno zawierać SHA, ryzyko, kolejne kroki, oczekiwaną i rzeczywistą odpowiedź, test, proponowaną zmianę i wynik ponowienia.
