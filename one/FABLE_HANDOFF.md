@@ -1,5 +1,10 @@
 # Odbiór niezależny • BiegaMy One
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+Wybierz ten SHA dla dziennika. Test połączenia z 518171ea wykonano tylko w TEMP. Instrukcja i ograniczenia w kontrakcie.
+
+
 ## Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938
 
 [Odbiór korekt i Fable Fix](FABLE_FIX.md) • wybierz ten SHA dla dziennika. Stosuj osobny klon poza katalogiem roboczym. Testy skanują również pliki spoza Git. PR #10 pozostaje osobną bramką.

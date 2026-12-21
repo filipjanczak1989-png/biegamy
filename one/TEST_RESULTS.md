@@ -1,5 +1,10 @@
 # Wyniki w izolacji
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+Windows, Node 24.12.0. Pełny przebieg 5186 zaliczonych, 0 błędów, 1 pominięcie (migracja gry). Mutacje 32/32 i 138/138. Chrome FIT, SQLite i Heritage z wymaganym zatwierdzeniem przeszły. Wcześniejsze błędy w kontrakcie.
+
+
 Na 08ee2340 uruchomiono istniejące testy z nazwami zawierającymi odznak, jedzenie, miasto, 627, akcja, 608 lub czeslaw. 639/639, 0 pominiętych, 51,65 s. W logu wystąpił błąd pobrania pogody. Dostawca nie został zweryfikowany. Testy indeksu i niezmienności 2/2. Po błędzie składni generatora poprawiono odczyt tabeli uprawnień i ponowiono próbę. Nie wykonywano operacji na bazie.
 
 ## Lokalne One • pierwsza iteracja

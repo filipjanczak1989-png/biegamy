@@ -1,5 +1,10 @@
 # Rejestr wykonania BiegaMy One
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+P0 • VERIFIED w zakresie syntetycznym One. Dwa ID telefonu i korekta drugiego, jawne przyjęcie partii, izolacja zgód, wycofanie i restart. Ryzyko zmiany podpisu czasu w adapterze Heritage. Kolejny krok należy do integratora Convergence.
+
+
 Źródła zakresu to [macierz](MACIERZ.md) i [innowacje](INNOWACJE.md). Status poniżej opisuje konkretną zmianę. IMPLEMENTED oznacza kod oczekujący na odbiór, VERIFIED wymaga dowodu na podanej wersji. DEMO wskazuje uproszczenie, BLOCKED przeszkodę, RELEASE CANDIDATE wymaga osobnego przeglądu i odbioru.
 
 ## Kolejność zależności

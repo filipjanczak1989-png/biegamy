@@ -1,5 +1,10 @@
 # Wznowienie
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+Wielo-ID telefonu i port One przeszły odbiór lokalny. Klaudiusz może podłączyć port w Convergence i ponowić odbiór, zwłaszcza korekty czasu, daty i zakresu zgody. Zachować kontrolę rewizji.
+
+
 ## Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938
 
 Polecenia w FABLE_FIX.md. Nazwę i czasy drugiego ID sprawdzono w dzienniku, trwałość dla pary źródeł. Następny krok to odtworzenie wielu ID telefonu w platforma.mjs ze zweryfikowanego adaptera i przypisanie decyzji do konkretnej pary. Nie dodawaj sztucznego trzeciego wpisu do próby. Nie stosuj globalnej decyzji wobec kilku par.
