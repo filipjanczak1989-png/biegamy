@@ -1,3 +1,4 @@
+import {zmiana} from './odczucia.mjs'
 // Osobna adnotacja do konkretnej wersji zlecenia. Nie tworzy aktywności.
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź odcinek i wersję biegu.'),{kod})
@@ -42,6 +43,44 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
   const lista=db.prepare(`SELECT nr,etap,raz,metry,sekundy,czas FROM pomiary_biegu
     WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY nr`)
   const zapisz=db.prepare('INSERT INTO pomiary_biegu VALUES(?,?,?,?,?,?,?,?,?,?)')
+  // Klucz obejmuje też wersję planu. Udostępnienie wygasa wraz z okresem zgody.
+  db.exec(`CREATE TABLE IF NOT EXISTS oceny_biegu(
+    org TEXT,konto TEXT,trener TEXT,plan INTEGER,wersja INTEGER,
+    feel TEXT NOT NULL,comment TEXT NOT NULL,dla TEXT,czas INTEGER NOT NULL,
+    PRIMARY KEY(org,konto,trener,plan,wersja)
+  ) STRICT`)
+  const ostatnia=db.prepare(`SELECT wersja,feel,comment,dla FROM oceny_biegu
+    WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY wersja DESC LIMIT 1`)
+  const dodajOcene=db.prepare('INSERT INTO oceny_biegu VALUES(?,?,?,?,?,?,?,?,?)')
+  function ocena(args,odbiorca,trener){
+    const w=ostatnia.get(...args)
+    if(!w)return null
+    const dlaTrenera=!!odbiorca&&w.dla===odbiorca
+    const {feel,comment,wersja}=w
+    if(trener)return dlaTrenera?{feel,comment}:null
+    return {feel,comment,wersja,dlaTrenera}
+  }
+  function ocenaBiegu(p,s,q){
+    wymagaj(p.kontekst(s).rola==='zawodnik',403)
+    wymagaj(q&&JSON.stringify(Object.keys(q).sort())==='["comment","dlaTrenera","feel","nr","plan","wersja"]')
+    let stary,nowy
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      // W archiwum wolno wycofać notatkę, ale nie przepisać wyników na inny plan.
+      const {args,historia}=dane(p,s,{plan:q.plan},false)
+      wymagaj(historia.length>0&&q.nr===historia.length,409)
+      const odbiorca=p.odbiorcaOceny(s,args[1])
+      stary=ocena(args,odbiorca,false)
+      nowy=zmiana(stary,q,!!odbiorca)
+      if(nowy)dodajOcene.run(...args,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?odbiorca:null,Date.now())
+      db.exec('COMMIT')
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+    if(nowy&&stary?.dlaTrenera)p.zmienionoOcene(s)
+    return {nowy:!!nowy}
+  }
   function dane(p,s,q,zapis){
     const trener=p.kontekst(s).rola==='trener'
     wymagaj(!zapis||!trener,403)
@@ -56,11 +95,13 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     return {args,bloki:b.odcinki,historia:lista.all(...args)}
   }
   function pomiary(p,s,q){
-    const {bloki,historia}=dane(p,s,q,false)
+    const {args,bloki,historia}=dane(p,s,q,false)
     const stan=new Map()
     for(const w of historia)stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
     const wpisy=[...stan.values()]
-    return {nr:historia.length,historia,wpisy,serie:podsumuj(wpisy,bloki)}
+    const odbiorca=p.odbiorcaOceny(s,args[1])
+    return {nr:historia.length,historia,wpisy,serie:podsumuj(wpisy,bloki),
+      ocena:ocena(args,odbiorca,p.kontekst(s).rola==='trener')}
   }
   function pomiar(p,s,q){
     db.exec('BEGIN IMMEDIATE')
@@ -84,5 +125,5 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       throw e
     }
   }
-  return {pomiary,pomiar}
+  return {pomiary,pomiar,ocenaBiegu}
 }

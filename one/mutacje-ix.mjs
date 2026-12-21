@@ -7,13 +7,18 @@ const grupy=[
   ['glos.test.mjs','glos.mjs',[
     ['if(doPamieci)return true','if(w.publiczny)return true'],
     ['stan?.zgoda===true','true'],
-    ['stan.wersja===w.wersja','true']
+    ['stan.wersja===w.wersja','true'],
+    ['tak&&!doPamieci?potwierdz:null','null']
   ]],
   ['pomiar-biegu.test.mjs','pomiar-biegu.mjs',[
-    ['tempo<cel.tempo','tempo<=cel.tempo'],
-    ['tempo>(cel.tempoDo','tempo>=(cel.tempoDo'],
+    ['tempo>=cel.tempo','tempo>cel.tempo'],
+    ['tempo<=(cel.tempoDo','tempo<(cel.tempoDo'],
+    ['w.dla===odbiorca','true'],
+    ['q.nr===historia.length','true'],
+    ['historia.length>0&&q.nr','q.nr'],
+    ['if(nowy&&stary?.dlaTrenera)','if(false)'],
     ['!zapis||b.aktualna','true'],
-    ['nr===historia.length','true'],
+    ['powtorzenie||nr===historia.length','powtorzenie||true'],
     ['if(!powtorzenie)zapisz.run','zapisz.run']
   ]],
   ['okres.test.mjs','okres.mjs',[

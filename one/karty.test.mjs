@@ -138,3 +138,31 @@ for(const typ of ['pomiary','historiaBiegow']){
     await api(typ,trener,q,1,403)
   })
 }
+
+test('Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomiar pozostaje',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-ocena-karty-'))
+  const serwis=await uruchom(dir)
+  t.after(()=>serwis.stop())
+  const {api}=serwis
+  const cel='b2'
+  const a=await api('demo',null,{konto:cel})
+  const trener=await api('demo',null,{konto:'demo'})
+  const karta=await api('demo',null,{konto:'demo'})
+  await api('zlecBieg',trener,{cel,id:null,wersja:0,typ:'Interwały',data:'2026-03-03',metry:1000,
+    odcinki:[{rodzaj:'Interwał',metry:1000,powtorzenia:1,przerwa:0,tempo:205}]})
+  await api('pomiar',a,{plan:1,nr:0,etap:1,raz:1,metry:1000,sekundy:207})
+  const q={plan:1,nr:1,wersja:0,feel:'great',comment:'Po biegu',dlaTrenera:true}
+  await api('ocenaBiegu',a,q,1,409)
+  await api('ocenaBiegu',a,q)
+  assert.equal((await api('pomiary',karta,{cel,plan:1})).ocena.comment,q.comment)
+  await api('ocenaBiegu',a,{...q,wersja:1,dlaTrenera:false})
+  for(const s of [trener,karta]){
+    await api('pomiary',s,{cel,plan:1},0,409)
+    const r=await api('pomiary',s,{cel,plan:1},1)
+    assert.equal(r.ocena,null)
+    assert.equal(r.wpisy[0].sekundy,207)
+    assert.ok(!JSON.stringify(r).includes(q.comment))
+  }
+  await api('ocenaBiegu',a,q,0,409)
+  assert.equal((await api('pomiary',a,{plan:1})).ocena.comment,q.comment)
+})

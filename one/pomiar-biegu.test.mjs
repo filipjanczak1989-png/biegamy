@@ -1,3 +1,4 @@
+import {seriaSQLite} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync} from 'node:fs'
@@ -94,4 +95,61 @@ test('Powtórzenia na czas bez celu tempa nie są oceniane jako nieudane',t=>{
   plan({metry:null,odcinki:[{...bieg.odcinki[0],powtorzenia:2}]})
   go({etap:1})
   assert.deepEqual(czytaj().serie,[{etap:1,zapisano:1,zTempem:1,wCelu:null,tempo:205}])
+})
+
+const wpis={plan:1,nr:1,feel:'good',comment:'Po trzeciej serii',wersja:0,dlaTrenera:false}
+test('Ocena odcinków wymaga wpisu i zgody. Widok trenera ukrywa prywatną treść oraz numer korekty',t=>{
+  const {p,c,s,go,czytaj,plan,k}=start(t)
+  const ocen=(x={},id=s)=>k.terminy.ocenaBiegu(p,id,{...wpis,...x})
+  const trener=()=>czytaj(c,{cel}).ocena
+  plan()
+  assert.throws(()=>ocen({nr:0}),{kod:409})
+  go()
+  assert.throws(()=>ocen({},c),{kod:403})
+  for(const z of [{cel},{feel:'ok'},{dlaTrenera:1},{comment:'x'.repeat(501)}])assert.throws(()=>ocen(z),{kod:400})
+  assert.equal(ocen().nowy,true)
+  assert.equal(ocen().nowy,false)
+  assert.equal(trener(),null)
+  assert.equal(czytaj().ocena.comment,wpis.comment)
+  go({nr:1,sekundy:300})
+  assert.throws(()=>ocen({wersja:1,dlaTrenera:true}),{kod:409})
+  const udostepnij={nr:2,wersja:1,dlaTrenera:true}
+  ocen(udostepnij)
+  assert.deepEqual(trener(),{comment:wpis.comment,feel:'good'})
+  assert.throws(()=>ocen({...udostepnij,feel:'bad'}),{kod:409})
+  plan({id:1,wersja:1,data:'2026-03-05'})
+  assert.equal(czytaj(s,{plan:2}).ocena,null)
+  const rewizja=p.kontekst(c).rewizja
+  ocen({nr:2,wersja:2})
+  assert.equal(trener(),null)
+  assert.ok(p.kontekst(c).rewizja>rewizja)
+})
+test('Po zmianie okresu zgody i restarcie nie wraca poprzednia widoczność oceny biegu',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'bm-ocena-biegu-'))
+  for(let i=0;i<3;i++){
+    const baza=seriaSQLite(join(dir,'seria.db'))
+    const k=klub(join(dir,'biegi.db'))
+    try{
+      const p=platforma(dane,Date.now,undefined,baza)
+      const s=p.otworz(cel,'bm','zawodnik'),c=p.otworz('demo','bm','trener')
+      const trener=()=>k.terminy.pomiary(p,c,{plan:1,cel}).ocena
+      const ocen=wersja=>k.terminy.ocenaBiegu(p,s,{...wpis,dlaTrenera:true,wersja})
+      if(!i){
+        k.terminy.zapisz(p,c,bieg)
+        k.terminy.pomiar(p,s,q)
+        ocen(0)
+        assert.equal(trener().feel,'good')
+        p.wykonaj(s,'zgoda',{tak:false})
+      }else if(i===1){
+        assert.throws(trener,{kod:403})
+        p.wykonaj(s,'zgoda',{tak:true})
+        assert.equal(trener(),null)
+        const moj=k.terminy.pomiary(p,s,{plan:1}).ocena
+        assert.equal(moj.comment,wpis.comment)
+        assert.equal(moj.dlaTrenera,false)
+        assert.throws(()=>ocen(0),{kod:409})
+        ocen(1)
+      }else assert.equal(trener().comment,wpis.comment)
+    }finally{k.zamknij();baza.zamknij()}
+  }
 })

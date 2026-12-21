@@ -78,6 +78,10 @@ await testuj(async login=>{
   assert.equal((await post('pomiar',rola,odcinek,0)).status,403)
   const dwaPomiary=await Promise.all([1,2].map(()=>api('pomiar',s,odcinek,0)))
   assert.deepEqual(dwaPomiary.map(x=>x.powtorzenie).sort(),[false,true])
+  const opinia={plan:1,nr:1,wersja:0,feel:'mid',comment:'Po biegu',dlaTrenera:true}
+  assert.equal((await post('ocenaBiegu',rola,opinia,0)).status,403)
+  const oceny=await Promise.all([1,2].map(()=>api('ocenaBiegu',s,opinia,0)))
+  assert.deepEqual(oceny.map(x=>x.nowy).sort(),[false,true])
   assert.equal((await api('powiadomienia',s,{},0)).biegi.nieprzeczytane,1)
   await api('odczytBiegow',s,{wersja:1},0)
   const sesja=await api('zmien',rola,{org:'bm',rola:'zawodnik'})
@@ -210,7 +214,9 @@ await testuj(async login=>{
   const archiwalne=await api('pomiary',s,{plan:1},0)
   assert.deepEqual(archiwalne.historia.map(x=>x.sekundy),[1500,1601])
   assert.equal(archiwalne.wpisy[0].ocena,'Wolniej')
-  assert.deepEqual(await api('pomiary',trener,{plan:1,cel:'b2'},0),archiwalne)
+  assert.deepEqual(archiwalne.ocena,{feel:'mid',comment:'Po biegu',wersja:1,dlaTrenera:true})
+  assert.deepEqual(await api('pomiary',trener,{plan:1,cel:'b2'},0),
+    {...archiwalne,ocena:{feel:'mid',comment:'Po biegu'}})
   assert.equal((await post('pomiar',s,{...odcinek,nr:2},0)).status,409)
   assert.deepEqual((await api('historiaSerii',trener,{cel:'b2'},0)).biegi.historia,po.biegi.historia)
   assert.deepEqual(po.biegi.historia.map(w=>w.wersja),[4,3,2,1])

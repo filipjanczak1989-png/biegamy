@@ -1,3 +1,4 @@
+import {formularzOceny,odczucia} from './odczucia.mjs'
 // Widok na żądanie. Historia odwołanej lub zmienionej jednostki jest tylko do odczytu.
 export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
   if(!b.odcinki||b.decyzja==='odwołano')return
@@ -92,6 +93,15 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
         if(!d.open||d.children.length>1)return
         for(const x of r.historia)el(d,'p',x.nr+' · '+opis(x.etap,x.raz)+' · '+wynik(x))
       }
+    }
+    if(r.nr&&cel&&r.ocena){
+      el(panel,'h4','Samopoczucie zawodnika · '+odczucia[r.ocena.feel])
+      if(r.ocena.comment)el(panel,'p',r.ocena.comment)
+    }
+    if(r.nr&&!cel){
+      const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})
+      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:true},
+        {el,lista,przycisk,api:zapiszOcene},()=>pokaz(wybor))
     }
     przycisk(panel,'Zamknij odcinki',()=>{panel.style.flexBasis='';panel.replaceChildren(otworz);requestAnimationFrame(()=>otworz.focus())})
     requestAnimationFrame(()=>{
