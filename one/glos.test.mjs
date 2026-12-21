@@ -210,3 +210,53 @@ test('Spóźniona lista modeli nie nadpisuje komunikatu o braku emisji',async t=
   await new Promise(r=>setImmediate(r))
   assert.equal(opis.textContent,'Głos niedostępny · napisy')
 })
+
+test('Wznowienie pytania sprawdza zgodę ponownie. Stop wygrywa z opóźnioną zgodą',async t=>{
+  const {lektor}=await import('./glos.mjs')
+  const sygnal=new AbortController()
+  let wznowienia=0,anulowania=0,odczyty=0
+  const syn={getVoices:()=>[{lang:'pl',localService:true,name:'Lokalny'}],
+    addEventListener(){},speak(g){g.onstart()},pause(){},resume(){wznowienia++},cancel(){anulowania++}}
+  for(const [n,v] of Object.entries({speechSynthesis:syn,cancelAnimationFrame:()=>{},
+    SpeechSynthesisUtterance:class{}})){
+    const stary=Object.getOwnPropertyDescriptor(globalThis,n)
+    Object.defineProperty(globalThis,n,{configurable:true,value:v})
+    t.after(()=>{if(stary)Object.defineProperty(globalThis,n,stary);else delete globalThis[n]})
+  }
+  const tekst='Jak zaczynasz trening?',pytanie={tekst,wersja:5}
+  const tak={wersja:5,zgoda:true,dziennik:[{mowa:true,tekst}]}
+  let stan=tak
+  const glos=lektor({el:()=>({}),lista:()=>({value:'auto',selectedIndex:0}),pokaz(){},
+    sygnal:sygnal.signal,api:async typ=>typ==='odcinek'?(odczyty++,stan):[]})
+  const krok=()=>new Promise(r=>setImmediate(r))
+  try{
+    glos.mow(pytanie)
+    await krok()
+    glos.pauza()
+    stan={...tak,zgoda:false}
+    glos.pauza()
+    await krok()
+    assert.equal(wznowienia,0)
+    assert.equal(anulowania,1)
+    stan=tak
+    glos.mow(pytanie)
+    await krok()
+    glos.pauza()
+    const czeka=Promise.withResolvers()
+    stan=czeka.promise
+    glos.pauza()
+    glos.pauza()
+    assert.equal(odczyty,4)
+    glos.stop()
+    stan=tak
+    glos.mow(pytanie)
+    await krok()
+    glos.pauza()
+    czeka.resolve(tak)
+    await krok()
+    assert.equal(wznowienia,0)
+    glos.pauza()
+    await krok()
+    assert.equal(wznowienia,1)
+  }finally{sygnal.abort()}
+})

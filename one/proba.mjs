@@ -545,7 +545,8 @@ try{
       window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}
       speechSynthesis.speak=u=>{window.probaGlosu=u;u.onstart();u.onboundary({name:'word'})}
       speechSynthesis.pause=()=>{}
-      speechSynthesis.resume=()=>{}
+      window.wznowienia=0
+      speechSynthesis.resume=()=>{window.wznowienia++}
       true`)
     await klik('Mów')
     await ekran('Symulator ·')
@@ -554,7 +555,28 @@ try{
     await foto('xiii-glos','Wznów')
     await klik('Wznów')
     await ekran('Symulator ·')
+    assert.equal(await js('window.wznowienia'),1)
+    await klik('Pauza')
+    await ekran('Wznów')
+    await js(`(()=>{
+      const pobierz=window.fetch
+      window.fetch=async (url,op)=>{
+        if(!op?.body||JSON.parse(op.body).typ!=='odcinek')return pobierz(url,op)
+        window.fetch=pobierz
+        const r=await pobierz(url,op)
+        await new Promise(resolve=>{window.wznowOdczyt=resolve})
+        return r
+      }
+      return true
+    })()`)
+    await klik('Wznów')
+    await ekran('Sprawdzam zgodę na wznowienie')
+    for(let i=0;i<60&&!await js('!!window.wznowOdczyt');i++)await czekaj(50)
+    assert.equal(await js('!!window.wznowOdczyt'),true)
     await klik('Stop')
+    await js('window.wznowOdczyt();true')
+    await czekaj(100)
+    assert.equal(await js('window.wznowienia'),1)
     await ekran('Zatrzymano')
     await czekaj(80)
     assert.equal(await js("document.querySelector('iframe').contentDocument.querySelector('#napis').textContent"),'')

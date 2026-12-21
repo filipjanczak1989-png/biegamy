@@ -126,6 +126,11 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
   syn?.addEventListener('voiceschanged',odswiez,{signal:sygnal})
   odswiez()
   api('glos',{}).then(m=>{if(!sygnal.aborted){modele=m;odswiez()}}).catch(()=>{})
+  let sprawdzWznowienie
+  function pauzaLubWznow(){
+    if(sprawdzWznowienie)return sprawdzWznowienie()
+    silnik.pauza()
+  }
   function zacznij(w,zdarzenie){
     let koniec=false,zrodlo,raf,glos,limit,usta
     const wybor=wybierz.value
@@ -133,6 +138,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
     const predkosc=Number(tempo.value)
     function sprzataj(){
       koniec=true
+      sprawdzWznowienie=null
       clearTimeout(limit)
       cancelAnimationFrame(raf)
       clearTimeout(usta)
@@ -246,7 +252,25 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
       }
     }
     queueMicrotask(()=>graj().catch(()=>zakoncz('blad')))
+    // Zegar i animacja pozostają zatrzymane aż do odpowiedzi usługi.
+    // Nie używamy zakończonego odczytu do wznowienia kolejnej wypowiedzi.
+    let sprawdzam=false
+    async function potwierdz(){
+      if(sprawdzam||koniec)return
+      sprawdzam=true
+      opis.textContent='Sprawdzam zgodę na wznowienie…'
+      limit=setTimeout(()=>{
+        if(koniec)return
+        silnik.stop()
+        opis.textContent='Nie potwierdzono zgody. Emisja zatrzymana.'
+      },5000)
+      if(!await dopuszczona()||koniec)return
+      clearTimeout(limit)
+      sprawdzam=false
+      silnik.pauza()
+    }
     return {stop:sprzataj,pauza:tak=>{
+      sprawdzWznowienie=tak&&!doPamieci?potwierdz:null
       if(glos)tak?syn.pause():syn.resume()
       if(zrodlo)(tak?audio.suspend():audio.resume()).catch(()=>zakoncz('blad'))
     }}
@@ -283,7 +307,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
     b.onclick=akcja
     return b
   }
-  const pauza=guzik('Pauza',()=>silnik.pauza())
+  const pauza=guzik('Pauza',pauzaLubWznow)
   const wycisz=guzik('Wycisz',()=>{
     wyciszony=!wyciszony
     silnik.stop()
@@ -304,5 +328,5 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
     pamiec.clear()
     audio?.close().catch(()=>{})
   },{once:true})
-  return {...silnik,mow}
+  return {...silnik,mow,pauza:pauzaLubWznow}
 }
