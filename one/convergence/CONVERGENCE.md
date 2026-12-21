@@ -95,7 +95,7 @@ Asercja końcowa wymaga dokładnie tej listy ocen. Zmiana w którąkolwiek stron
 - Przycinanie tętna na listach trenera nie ma testu wykrywającego: żadna osoba w danych syntetycznych nie ma tętna.
 - Interfejs One nie zna częściowych zakresów (profil z `plan:null`). Widok trenera w One wymaga dostosowania po stronie One.
 - One zna jednego trenera na zawodnika.
-- Port Heritage `genesis-port.mjs` woła `moze` bez aktywnej roli, więc jego audyt G2 nie przechodzi (zadanie C1).
+- Heritage VI i VII (Preview `f6fa02ba`, Cloud `74ea2362`) oraz One `00a782ae` pojawiły się w trakcie tej pracy i NIE są włączone. Heritage VI naprawia port (`rola`) i dodaje G5 i G6, więc zadania C1 i C2 są po jej stronie zamknięte. Włączenie to następny krok Convergence.
 
 ## Zadania dla wykonawców
 
@@ -115,8 +115,7 @@ Lokalna Astra (One):
 
 Astra Cloud (Heritage):
 
-- C1. `genesis-port.mjs`: przekazywać `rola` do `moze` (aktywna rola sesji, dla zgody `trener`). Bez tego G2 nie przechodzi, a G4 przechodzi pusto.
-- C2. Dopisać przypadki G5 i G6 do `audyt-genesis.mjs`. W opublikowanym pliku są tylko G1 do G4.
+- C1, C2. Zamknięte w Heritage VI (port z aktywną rolą, G5 i G6 w audycie).
 - C3. Rozjemca odznak na uprawnieniach Genesis i jako polecenie roli zarządczej.
 - C4. Potwierdzić odpowiedniki dla tablicy, medali, wyzwań i akcji One, żeby można było przejść do etapu `tylko-odczyt`.
 - C5. Załatwione po stronie Convergence: `proba.py` biegnie przez pośrednika bez zmiany pliku.
@@ -139,9 +138,9 @@ node one/convergence/start.mjs --demo     # potem http://127.0.0.1:PORT/genesis
 
 Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzytelnienia. Zachowania na danych rzeczywistych. Gotowości do Bety: Genesis i Convergence czekają na niezależny audyt.
 
-## Wyniki dla kodu 3ba66d1cbbf5432b1a68289bb1edb1daa9b043ce
+## Wyniki dla kodu 95128d9 (pełny przebieg na 3ba66d1, powtórka po poprawce pulpitu)
 
-Środowisko: Linux, 2 vCPU, 8 GB RAM, Node 24.12.0, TZ Europe/Warsaw, Chrome headless. Jedno uruchomienie każdej próby na czystym drzewie tego SHA. Wyników innych gałęzi nie sumowano.
+Środowisko: Linux, 2 vCPU, 8 GB RAM, Node 24.12.0, TZ Europe/Warsaw, Chrome headless. Wszystkie próby wykonano na czystym drzewie `3ba66d1`. Potem doszła jedna poprawka (`6c409f9`, `95128d9`: `tozsamosc.mjs`, test i lista mutacji, 13 linii). Na `95128d9` powtórzono: pełną regresję (5327 testów, 5325 zaliczonych, 0 błędów, 2 pominięte, 181 s), testy Convergence 33/33, mutacje Convergence 54/54 i 10 prób Chromium pod izolacją. Mutacji Genesis, Heritage i One oraz prób restartu nie powtarzano: nie obejmują zmienionego pliku. Wyników innych gałęzi nie sumowano.
 
 | Próba | Wynik |
 |---|---|
@@ -159,7 +158,9 @@ Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzy
 | Restart trzech procesów One | OK |
 | `one/heritage/odbior.mjs` | OK |
 | `one/heritage/odbior.mjs --wymagaj-zatwierdzenia` | kod 1: brak portu zatwierdzania FIT |
-| Audyt Genesis Astry Cloud (`audyt-genesis.mjs`) | G1, G3, G4 przechodzą, G2 nie: port woła `moze` bez aktywnej roli (zadanie C1) |
+| Audyt Genesis Astry Cloud w wersji z tej gałęzi (Heritage V) | G1, G3, G4 przechodzą, G2 nie: stary port woła `moze` bez aktywnej roli |
+| Audyt Genesis z Heritage VI (`f6fa02ba`, uruchomiony na tym drzewie, bez scalania) | G1 do G6: 6/6 |
+| Audyt Convergence z Heritage VI (`audyt-convergence.mjs`, na `95128d9`) | 7/7. Na `3ba66d1` było 6/7: wymaganie odmowy pulpitu z jawnym celem po cofnięciu planu |
 | Chromium przez pośrednika izolacji: 8 prób One, Heritage, Control Center Pro | 10/10, zero nieoczekiwanych hostów, lista w `SIEC.json` |
 
 Pozostały ruch w `SIEC.json`: `appassets.androidplatform.net` (wirtualny host WebView, obsługiwany lokalnie przez próbę), `redirector.gvt1.com` i `accounts.google.com` (sama przeglądarka). Wszystkie zablokowane przez pośrednika.

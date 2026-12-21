@@ -2,7 +2,7 @@
  {
   "proba": "domyslna",
   "kod": 0,
-  "sekundy": 108,
+  "sekundy": 109,
   "hosty": [
    {
     "host": "appassets.androidplatform.net",
@@ -19,7 +19,7 @@
  {
   "proba": "--biegi --fit",
   "kod": 0,
-  "sekundy": 16,
+  "sekundy": 17,
   "hosty": [
    {
     "host": "redirector.gvt1.com",
@@ -48,13 +48,13 @@
  {
   "proba": "--wizyta --kolejka",
   "kod": 0,
-  "sekundy": 7,
+  "sekundy": 6,
   "hosty": []
  },
  {
   "proba": "--cykl",
   "kod": 0,
-  "sekundy": 3,
+  "sekundy": 2,
   "hosty": []
  },
  {
@@ -72,13 +72,13 @@
  {
   "proba": "--world",
   "kod": 0,
-  "sekundy": 21,
+  "sekundy": 20,
   "hosty": []
  },
  {
   "proba": "heritage",
   "kod": 0,
-  "sekundy": 5,
+  "sekundy": 4,
   "hosty": [
    {
     "host": "accounts.google.com",
@@ -90,16 +90,11 @@
  {
   "proba": "control-center",
   "kod": 0,
-  "sekundy": 7,
+  "sekundy": 6,
   "hosty": [
    {
     "host": "accounts.google.com",
     "ile": 3,
-    "rodzaj": "przegladarka"
-   },
-   {
-    "host": "redirector.gvt1.com",
-    "ile": 1,
     "rodzaj": "przegladarka"
    }
   ]
