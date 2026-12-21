@@ -56,4 +56,4 @@ Postęp INN-01 • wycofanie w drugim oknie działa podczas próbnej mowy. [Wido
 
 Postęp INN-03 i INN-12 • wybór miejsca na czas wizyty z pięciu profili w sali głównej. Zapis tylko po rozpoczęciu. Uprawniony pracownik widzi zajętość, klient tylko własne przypisanie w paszporcie. Bez odczytu BLE i bez komend sprzętowych. Patrz stanowiska.test.mjs oraz odbior-restart.mjs.
 
-INN-01 • 7e505e6b. W odcinek.test.mjs zmiana kolejności, zapis dwóch pozycji w dzienniku i cofnięcie zgody przed ponownym otwarciem. Następna emisja zwraca 403 i nie zmienia kolejki. Nie weryfikuje audio, gościa ani OBS. Statusy 15 pozycji bez zmian.
+Postęp INN-01 • 7e505e6b. W odcinek.test.mjs zmiana kolejności, zapis dwóch pozycji w dzienniku i cofnięcie zgody przed ponownym otwarciem. Następna emisja zwraca 403 i nie zmienia kolejki. Nie weryfikuje audio, gościa ani OBS. Statusy 15 pozycji bez zmian.

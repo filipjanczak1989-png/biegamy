@@ -103,3 +103,38 @@ test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgod
   opoznij=true
   await assert.rejects(panel('skrzynka',{cel:'b2'}),{message:'409'})
 })
+
+for(const typ of ['pomiary','historiaBiegow']){
+  test('Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • '+typ,async t=>{
+    const dir=mkdtempSync(join(tmpdir(),'one-zgoda-'))
+    const serwis=await uruchom(dir)
+    t.after(async()=>{await serwis.stop();rmSync(dir,{recursive:true})})
+    const {api}=serwis
+    const a=await api('demo',null,{konto:'b2'})
+    const trener=await api('demo',null,{konto:'demo'})
+    const cel='b2'
+    await api('zlecBieg',trener,{cel,id:null,wersja:0,typ:'Interwały',data:'2026-03-03',metry:1000,
+      odcinki:[{rodzaj:'Interwał',metry:1000,powtorzenia:1,przerwa:0,tempo:205}]})
+    await api('pomiar',a,{plan:1,nr:0,etap:1,raz:1,metry:1000,sekundy:207})
+    const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
+    const funkcja=kod.slice(kod.indexOf('async function api('),kod.indexOf('function wyczysc()'))
+    const panel=runInNewContext(funkcja+'\napi',{
+      AbortSignal,sesja:trener,rewizja:0,generacja:1,
+      async fetch(url,opcje){
+        const req=JSON.parse(opcje.body)
+        const wynik=await api(req.typ,req.sesja,req.q,req.rewizja)
+        return {ok:true,async json(){
+          if(req.typ===typ){
+            assert.equal(wynik.historia.length,1)
+            await api('zgoda',a,{tak:false})
+          }
+          return wynik
+        }}
+      }
+    })
+    const q=typ==='pomiary'?{cel,plan:1}:{cel,wersja:1,od:1}
+    await assert.rejects(panel(typ,q),{message:'409'})
+    await api(typ,trener,q,0,409)
+    await api(typ,trener,q,1,403)
+  })
+}
