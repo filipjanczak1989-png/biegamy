@@ -6,7 +6,6 @@ import {fileURLToPath} from 'node:url'
 // Poza listą: kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu. Są to
 // zabezpieczenia powielające odmowę samej platformy One, więc ich usunięcie nie zmienia wyniku.
 const lista=[
-  ['tozsamosc.mjs',"      if(q?.cel!=null){\n        const d=decyzjaTrenera(g,u,typ,q.cel)\n        wymagaj(d.ok,403,d.powod)\n      }\n      const w=p.wykonaj(id,typ,q)","      const w=p.wykonaj(id,typ,q)"],
   ['siec.mjs',"BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}","BM_CHROMIUM:opakowanie}"],
   ['tozsamosc.mjs',"    surowa.przyjmij(dane())\n",""],
   ['tozsamosc.mjs',"    function sprawdz(id){\n      odswiez()\n","    function sprawdz(id){\n"],
@@ -68,6 +67,7 @@ const lista=[
 // - podwójna ochrona pakietu: przydział tylko dla nowej organizacji oraz ON CONFLICT DO NOTHING,
 // - zamykanie sesji odchodzącego zawodnika w przyjmij (sesję zamyka wcześniej kontrola rewizji),
 // - czyszczenie ról konta, którego nie ma w Genesis (Genesis nie usuwa kont),
+// - odmowa pulpitu z jawnym celem bez obu zakresów: stoi w osłonie i w bramce routera, pojedyncze usunięcie nie zmienia wyniku,
 // - przycinanie tętna: dane syntetyczne nie mają tętna u żadnej osoby, więc nie ma czego wykryć.
 const testy=['convergence-router.test.mjs','convergence-odbior.test.mjs','convergence-migracja.test.mjs','convergence-siec.test.mjs','convergence-live.test.mjs','convergence-wejscie.test.mjs','convergence-final.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 let przezyly=0
