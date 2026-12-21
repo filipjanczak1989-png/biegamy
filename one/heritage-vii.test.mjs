@@ -90,3 +90,66 @@ test('VII • dni warszawskie zgodne z oryginałem przy obu zmianach czasu',()=>
     }
   }
 })
+
+import {wybor,pasuje,czasStartu} from './heritage/ciaglosc.mjs'
+import {probaMigracji} from './heritage/proba-migracji.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {most} from './heritage/most.mjs'
+
+test('VII • 2500 treningów, maksymalnie 10 na ekran, bez pól technicznych i starych kursorów',()=>{
+  const lista=Array.from({length:2500},(_,i)=>({id:String(i),ext:'prywatne',utc:i}))
+  let strona=wybor(lista,1)
+  const ids=[]
+  for(;;){
+    assert.equal(strona.biegi.length,10)
+    for(const b of strona.biegi){
+      assert.ok(!('ext' in b))
+      ids.push(b.id)
+    }
+    if(!strona.nastepna)break
+    strona=wybor(lista,1,strona.nastepna)
+  }
+  assert.deepEqual(ids,lista.map(x=>x.id).reverse())
+  assert.throws(()=>wybor(lista,2,{wersja:1,od:10}),{kod:409})
+  assert.throws(()=>wybor(lista,2,{wersja:2,od:-10}),{kod:400})
+})
+
+test('VII • wybór nie uruchamia oceny medali, odmawia podmiany użytkownika i starej sesji',async t=>{
+  const {p,a}=sesje(t)
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const h=most(db,p,czas,()=>assert.fail('Nadmiarowa ocena'))
+  const s={id:a,rewizja:p.kontekst(a).rewizja},q={typ:'strona',lista:'treningi',po:null}
+  const strona=await h(s,q)
+  assert.deepEqual(strona.biegi,[])
+  await assert.rejects(h(s,{...q,konto:'demo'}),{kod:400})
+  await assert.rejects(h({...s,rewizja:-1},q),{kod:403})
+})
+
+test('VII • wyniki zawodów, brak domniemania ukończenia i odrębne filtry',()=>{
+  const w={nazwa:'Łódź',data:'2026-09-10',zgloszenie:true,stan:'DNS',wynikMs:null}
+  assert.ok(pasuje(w,'DNS','łódź'))
+  assert.ok(pasuje(w,'zgloszenie','09-10'))
+  for(const f of ['ukończenie','wynik','rekord','DNF'])assert.ok(!pasuje(w,f,''))
+  assert.equal(czasStartu(3601002),'1:00:01,002')
+  assert.throws(()=>czasStartu(null))
+})
+
+test('VII • cztery archiwa, zdarzenia poza kolejnością, ponowienie i rollback',()=>{
+  const a={org:'a',uid:'ten-sam',athlete:'z',proba:true},b={...a,org:'b'}
+  const wpis=(rodzaj,nr,dane)=>({...a,id:rodzaj+nr,rodzaj,dane:{klucz:'x',czas:nr,nr,...dane}})
+  const post=(nr,stan)=>wpis('tablica',nr,{stan,zasieg:'grupa'})
+  const medal=(nr,status)=>wpis('próba',nr,{status,zrodlo:'mobilność',id:'pierwszy_krok'})
+  const world=wpis('world',1,{stan:'archiwum',zrodlo:'gra',zaliczono:false})
+  const h=[post(1,'publikacja'),post(2,'reakcja'),post(3,'wsparcie'),post(4,'wycofanie'),
+    medal(1,'przyznana'),medal(2,'unieważniona'),world,wpis('wyzwanie',1,{...wyzwania[0],klucz:wyzwania[0].id})]
+  const razem=[...h,...h.map(z=>({...z,...b}))]
+  const r=probaMigracji([a,b],[...razem,...razem].reverse())
+  assert.equal(r.po,probaMigracji([a,b],razem).przed)
+  assert.equal(r.powtorzenia,16)
+  assert.equal(r.bilans.length,8)
+  assert.equal(r.pozostalo,0)
+  for(const z of [post(5,'reakcja'),medal(4,'przyznana'),{...world,dane:{...world.dane,zaliczono:true}},
+    {...world,dane:{...world.dane,kwota:NaN}},{...h[0],id:'inne'}])
+    assert.throws(()=>probaMigracji([a],[...h,z]))
+})
