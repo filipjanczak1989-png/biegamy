@@ -1,4 +1,5 @@
 import {formularzOceny,odczucia} from './odczucia.mjs'
+import {metryka,raportFit,edytujFit} from './widok-fit.mjs'
 // Widok na żądanie. Historia odwołanej lub zmienionej jednostki jest tylko do odczytu.
 export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzynce=false}){
   if(!b.odcinki||b.decyzja==='odwołano')return
@@ -6,7 +7,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
   const edycja=!cel&&!archiwum
   const nazwa=archiwum?'Pomiary z wersji '+b.wersja:'Odcinki z biegu nr '+b.id
   const otworz=przycisk(panel,nazwa,()=>pokaz())
-  const opis=(etap,raz)=>etap?etap+'. '+b.odcinki[etap-1].rodzaj+' · '+raz+'/'+b.odcinki[etap-1].powtorzenia:'Dodatkowy nr '+raz
+  const opis=(etap,raz)=>etap<0?'Przerwa po '+(-etap)+'. etapie · '+raz:etap?etap+'. '+b.odcinki[etap-1].rodzaj+' · '+raz+'/'+b.odcinki[etap-1].powtorzenia:'Dodatkowy nr '+raz
   const wynik=w=>[w.metry===null?'':w.metry+' m',w.sekundy===null?'':w.sekundy+' s'].filter(Boolean).join(' · ')
   async function pokaz(wybor){
     const plan=b.wersja
@@ -14,16 +15,17 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
     if(!panel.isConnected)return
     panel.replaceChildren()
     panel.style.flexBasis='100%'
-    const t=el(panel,'h3','Zapis ręczny · wersja '+plan)
+    const t=el(panel,'h3',(r.plik?'Okrążenia FIT · wersja ':'Zapis ręczny · wersja ')+plan)
     t.tabIndex=-1
-    el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
+    if(r.plik)raportFit(panel,r,b,el)
+    else el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
     const odpowiedz=r.uwagi.find(x=>x.aktualna)
     if(odpowiedz&&!wSkrzynce){
       el(panel,'h4','Odpowiedź trenera')
       el(panel,'p',odpowiedz.tekst)
     }
     const razem=b.odcinki.reduce((s,x)=>s+x.powtorzenia,0)
-    el(panel,'strong','Opisane powtórzenia · '+r.wpisy.filter(x=>x.etap).length+' z '+razem)
+    if(!r.plik)el(panel,'strong','Opisane powtórzenia · '+r.wpisy.filter(x=>x.etap>0).length+' z '+razem)
     const minuty=tempo=>{
       const s=Math.round(tempo)
       return s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min/km':'poniżej 1 s/km'
@@ -46,11 +48,13 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
       el(linia,'b',opis(w.etap,w.raz))
       el(linia,'span',wynik(w))
       if(w.tempo!=null)el(linia,'span',minuty(w.tempo))
-      el(linia,'span',w.ocena)
+      el(linia,'span',w.etap<0?'Przerwa':w.ocena)
+      if(w.lap)el(linia,'span',metryka(w))
+      if(w.odchylenie)el(linia,'span',w.odchylenie)
       if(w.roznica!==null)el(linia,'span','Odchylenie '+(w.roznica>0?'+':'')+w.roznica+(w.miara==='metry'?' m':' s'))
     }
     if(edycja&&r.nr>=3000)el(panel,'p','Osiągnięto limit wpisów dla tego biegu. Historia pozostaje dostępna.')
-    if(edycja&&r.nr<3000){
+    if(edycja&&!r.plik&&r.nr<3000){
       const pola=el(panel,'div','','wiersz')
       const opcje=b.odcinki.map((x,i)=>[i+1,(i+1)+'. '+x.rodzaj+' · '+(x.metry?x.metry+' m':x.sekundy+' s')])
       const etap=lista(pola,'Etap',[...opcje,[0,'Poza planem']],wybor?.etap??1)
@@ -91,12 +95,13 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
       zmianaEtapu()
       if(wybor){raz.value=wybor.raz;stan()}
     }
+    if(edycja&&(!r.nr||r.plik))edytujFit(panel,b,r,{el,lista,przycisk,api},()=>pokaz())
     if(r.historia.length){
       const d=el(panel,'details')
       el(d,'summary','Historia pomiarów · '+r.nr)
       d.ontoggle=()=>{
         if(!d.open||d.children.length>1)return
-        for(const x of r.historia)el(d,'p',x.nr+' · '+opis(x.etap,x.raz)+' · '+wynik(x))
+        for(const x of r.historia)el(d,'p',x.nr+' · '+opis(x.etap,x.raz)+' · '+wynik(x)+(x.lap?' · '+metryka(x):''))
       }
     }
     if(r.nr&&cel&&r.ocena){

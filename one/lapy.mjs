@@ -1,0 +1,168 @@
+// Ograniczony dekoder FIT Activity. Współrzędne i rekordy GPS zostają w pliku.
+// Lap: start w sekundach FIT, czas całkowity i aktywny w ms, cm, bpm, W,
+// cykle/min (bez podwajania), intensity, lap_trigger.
+// Etykieta konkretnej próbki kontrolnej. Skrót z klienta nie poświadcza urządzenia.
+export const probnyHash='dc0218c5845970be70e9114dfd738c2f3a4fa81f68a655932398ca279f046afa'
+export const limitPliku=4*1024*1024
+function sprawdz(ok,tekst='Sprawdź dane okrążeń.'){
+  if(!ok)throw Object.assign(Error(tekst),{kod:400})
+}
+export function crc(b){
+  let x=0
+  for(const n of b){
+    x^=n
+    for(let i=0;i<8;i++)x=x&1?(x>>>1)^0xa001:x>>>1
+  }
+  return x
+}
+export function czytajFit(b){
+  sprawdz(b instanceof Uint8Array&&b.length>=14&&b.length<=limitPliku,'Plik FIT musi mieć od 14 bajtów do 4 MiB.')
+  const v=new DataView(b.buffer,b.byteOffset,b.byteLength)
+  let i=b[0]
+  const end=b.length-2
+  sprawdz([12,14].includes(i)&&String.fromCharCode(...b.slice(8,12))==='.FIT'&&v.getUint32(4,true)===end-i,'Nieprawidłowy nagłówek FIT.')
+  sprawdz((i===12||!v.getUint16(12,true)||!crc(b.subarray(0,14)))&&!crc(b),'Niezgodna suma kontrolna FIT.')
+  const typy=[],lapy=[]
+  let aktywnosc=false,sesje=0
+  while(i<end){
+    const h=b[i++],id=h&15
+    sprawdz(!(h&128),'Skompresowane znaczniki czasu FIT nie są jeszcze obsługiwane.')
+    if(h&64){
+      sprawdz(i+5<=end&&b[i+1]<=1)
+      const le=b[i+1]===0,numer=v.getUint16(i+2,le),pola=[]
+      const liczba=b[i+4]
+      i+=5
+      const dodaj=(n,extra)=>{
+        sprawdz(i+3*n<=end)
+        for(let j=0;j<n;j++,i+=3){
+          sprawdz(b[i+1]>0)
+          pola.push([extra?-1:b[i],b[i+1],b[i+2]])
+        }
+      }
+      dodaj(liczba,false)
+      if(h&32)dodaj(b[i++],true)
+      typy[id]={numer,le,pola}
+      continue
+    }
+    sprawdz(typy[id])
+    const {numer,le,pola}=typy[id]
+    const w={}
+    for(const [nr,n,t] of pola){
+      sprawdz(i+n<=end)
+      const typ=numer===0&&nr===0||numer===18&&nr===5?0:numer===19?
+        ({2:134,7:134,8:134,9:134,15:2,17:2,19:132,23:0,24:0,25:0})[nr]:undefined
+      if(typ!==undefined){
+        sprawdz(t===typ&&n===(t===134?4:t===132?2:1)&&!Object.hasOwn(w,nr))
+        const x=n===4?v.getUint32(i,le):n===2?v.getUint16(i,le):b[i]
+        w[nr]=x===2**(8*n)-1?null:x
+      }
+      i+=n
+    }
+    if(numer===0){sprawdz(!aktywnosc&&w[0]===4);aktywnosc=true}
+    if(numer===18)sprawdz(++sesje===1&&w[5]===1,'Wybierz pojedynczą sesję biegową.')
+    if(numer===19){
+      sprawdz(w[25]==null||w[25]===1)
+      lapy.push([2,7,8,9,15,19,17,23,24].map(n=>w[n]??null))
+      sprawdz(lapy.length<=40,'Obsługujemy do 40 okrążeń.')
+    }
+  }
+  sprawdz(aktywnosc&&sesje===1&&lapy.length,'Brak sesji z okrążeniami FIT.')
+  sprawdzLapy(lapy)
+  return lapy
+}
+export function sprawdzLapy(lapy){
+  sprawdz(Array.isArray(lapy)&&lapy.length>0&&lapy.length<=40)
+  let koniec=0
+  for(const w of lapy){
+    sprawdz(Array.isArray(w)&&w.length===9)
+    const [start,czas,ruch,cm]=w
+    const limity=[4294967294,172800000,172800000,1000000000,254,65534,254,254,254]
+    sprawdz(w.every((x,j)=>x===null&&j>=2||Number.isSafeInteger(x)&&x>=0&&x<=limity[j]))
+    sprawdz(start>0&&czas>0&&ruch<=czas&&w[4]!==0)
+    sprawdz(start>=koniec,'Okrążenia nachodzą na siebie lub są w złej kolejności.')
+    koniec=start+Math.max(1,Math.floor(czas/1000))
+    sprawdz(koniec-lapy[0][0]<=172800)
+  }
+}
+export function kroki(bloki){
+  const wynik=[]
+  bloki.forEach((b,i)=>{
+    for(let raz=1;raz<=b.powtorzenia;raz++){
+      const dane={etap:i+1,raz}
+      wynik.push({...dane,nazwa:b.rodzaj+' '+raz,metry:b.metry,sekundy:b.sekundy})
+      if(raz<b.powtorzenia&&(b.przerwa||b.truchtSek||b.postojSek))
+        wynik.push({...dane,pauza:true,nazwa:'Przerwa '+raz,metry:b.przerwa||undefined,sekundy:b.truchtSek||b.postojSek})
+    }
+  })
+  return wynik
+}
+export function miary(w){
+  const [,czas,ruch,cm,tetno,moc,kadencja,intensywnosc,trigger]=w
+  const metry=cm===null?null:cm/100
+  const sekundy=ruch===null?null:ruch/1000
+  const tempo=metry&&sekundy?1000*sekundy/metry:null
+  const typ=trigger===0?'ręczne':[1,2,3,4,5,6].includes(trigger)?'automatyczne':trigger===7?'koniec sesji':'urządzenie'
+  return {metry,sekundy,tempo,tetno,moc,kadencja,typ,intensywnosc,czasLapu:czas/1000}
+}
+export function zgodnosc(w,k){
+  const m=miary(w)
+  const czas=k.pauza?m.czasLapu:m.sekundy
+  const cel=k.metry??k.sekundy
+  const wartosc=k.metry?m.metry:czas
+  if(!wartosc)return null
+  return (wartosc-cel)/cel
+}
+// Uporządkowane dopasowanie z lukami po obu stronach. Identyczne
+// powtórzenia bez dodatkowych oznaczeń zawsze wymagają decyzji zawodnika.
+export function proponuj(lapy,kroki){
+  sprawdzLapy(lapy)
+  const n=lapy.length,m=kroki.length
+  const dp=Array.from({length:n+1},()=>new Float64Array(m+1))
+  const wybor=Array.from({length:n},()=>new Uint8Array(m))
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){
+    const k=kroki[j],w=lapy[i],typ=w[7]
+    const d=zgodnosc(w,k)
+    const znany=[0,1,2,3,4,5].includes(typ)
+    const pasuje=!znany||[1,4].includes(typ)===!!k.pauza
+    const pkt=d!==null&&Math.abs(d)<=0.15&&pasuje?dp[i+1][j+1]+1-Math.abs(d):-1
+    const max=Math.max(pkt,dp[i+1][j],dp[i][j+1])
+    dp[i][j]=max
+    wybor[i][j]=max===pkt?1:max===dp[i+1][j]?2:3
+  }
+  const mapa=Array(n).fill(0)
+  for(let i=0,j=0;i<n&&j<m;){
+    const ruch=wybor[i][j]
+    if(ruch===1)mapa[i++]=++j
+    else if(ruch===2)i++
+    else j++
+  }
+  return mapa
+}
+
+export function przypisz(lapy,bloki,mapa){
+  const lista=kroki(bloki)
+  sprawdzLapy(lapy)
+  sprawdz(Array.isArray(mapa)&&mapa.length===lapy.length)
+  let ostatni=0
+  return lapy.map((w,i)=>{
+    const nr=mapa[i],k=lista[nr-1],m=miary(w)
+    sprawdz(Number.isSafeInteger(nr)&&(!nr||k&&nr>ostatni),'Wybierz etapy w kolejności, bez powtórzeń.')
+    if(nr){
+      sprawdz(zgodnosc(w,k)!==null,'Brakuje wymaganej miary dla etapu.')
+      ostatni=nr
+    }
+    const etap=k?(k.pauza?-k.etap:k.etap):0
+    return {...m,etap,raz:k?.raz??i+1,lap:i+1,start:w[0],
+      roznicaCelu:k?zgodnosc(w,k):null}
+  })
+}
+export function bilans(wpisy,bloki){
+  const etapy=wpisy.filter(x=>x.etap>0)
+  const przerwy=wpisy.filter(x=>x.etap<0)
+  const suma=(lista,k)=>lista.length&&lista.every(x=>x[k]!=null)?lista.reduce((s,x)=>s+x[k],0):null
+  const metry=suma(etapy,'metry'),sekundy=suma(etapy,'sekundy')
+  const razem=bloki.reduce((n,x)=>n+x.powtorzenia,0)
+  const zgodne=etapy.filter(w=>Math.abs(w.roznicaCelu)<=0.15).length
+  return {metry,sekundy,tempo:metry&&sekundy?sekundy*1000/metry:null,
+    przerwy:suma(przerwy,'czasLapu'),ile:etapy.length,razem,zgodne}
+}

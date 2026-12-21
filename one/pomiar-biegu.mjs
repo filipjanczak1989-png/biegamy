@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto'
+import {przypisz,bilans,probnyHash} from './lapy.mjs'
 import {zmiana} from './odczucia.mjs'
 // Osobna adnotacja do konkretnej wersji zlecenia. Nie tworzy aktywności.
 function wymagaj(ok,kod=400){
@@ -201,19 +202,86 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     const args=[...klucz,q.plan]
     return {args,bloki:b.odcinki,historia:lista.all(...args)}
   }
+  // Jeden dziennik. Metadane partii przechowują precyzję źródła i decyzję
+  // zawodnika, klucz wskazuje pierwszy numer w pomiarach tej wersji.
+  db.exec(`CREATE TABLE IF NOT EXISTS partie_fit(
+    org TEXT,konto TEXT,trener TEXT,plan INTEGER,pierwszy INTEGER,
+    start INTEGER NOT NULL,dane TEXT NOT NULL,
+    PRIMARY KEY(org,konto,trener,plan,pierwszy)
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS aktywnosc_fit ON partie_fit(org,konto,start)`)
+  const partie=db.prepare('SELECT pierwszy,dane FROM partie_fit WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY pierwszy')
+  const inny=db.prepare('SELECT 1 FROM partie_fit WHERE org=? AND konto=? AND start=? AND (trener<>? OR plan<>?) LIMIT 1')
+  const tozsamosc=db.prepare(`SELECT dane FROM partie_fit WHERE org=? AND konto=?
+    AND json_extract(dane,'$[0]')=? LIMIT 1`)
+  const dodajPlik=db.prepare('INSERT INTO partie_fit VALUES(?,?,?,?,?,?,?)')
+  function importFit(p,s,q){
+    wymagaj(p.kontekst(s).rola==='zawodnik',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='hash,lapy,mapa,nr,plan')
+    wymagaj(typeof q.hash==='string'&&/^[a-f0-9]{64}$/.test(q.hash)&&Number.isSafeInteger(q.nr)&&q.nr>=0)
+    let ukryto=false,powtorzenie
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const {args,historia,bloki}=dane(p,s,{plan:q.plan},false)
+      const [org,konto,trener,plan]=args
+      wymagaj(wersjaPlanu.get(...args).aktualna,409)
+      const wiersze=przypisz(q.lapy,bloki,q.mapa)
+      wymagaj(wiersze.some(w=>w.etap>0))
+      const start=q.lapy[0][0]
+      const zapis=JSON.stringify([q.hash,q.lapy,q.mapa])
+      const poprzednie=partie.all(...args)
+      const ostatni=poprzednie.at(-1)
+      const nr=historia.length
+      wymagaj(!inny.get(org,konto,start,trener,plan),409)
+      const tenSam=tozsamosc.get(org,konto,q.hash)
+      if(tenSam)wymagaj(JSON.stringify(JSON.parse(tenSam.dane)[1])===JSON.stringify(q.lapy),409)
+      if(ostatni)wymagaj(JSON.parse(ostatni.dane)[1][0][0]===start,409)
+      powtorzenie=ostatni?.dane===zapis
+      if(powtorzenie)wymagaj(q.nr===nr||q.nr===ostatni.pierwszy-1,409)
+      else{
+        wymagaj(q.nr===nr&&(!nr||ostatni)&&nr+wiersze.length<=3000,409)
+        dodajPlik.run(...args,nr+1,start,zapis)
+        const czas=Date.now()
+        const oc=ostatnia.get(...args)
+        if(oc?.dla){
+          dodajOcene.run(...args,oc.wersja+1,oc.feel,oc.comment,null,czas)
+          ukryto=true
+        }
+        for(const [i,w] of wiersze.entries()){
+          const liczba=x=>Number.isSafeInteger(x)?x:null
+          zapisz.run(...args,nr+i+1,w.etap,w.raz,liczba(w.metry),liczba(w.sekundy),czas)
+        }
+      }
+      db.exec('COMMIT')
+    }catch(e){db.exec('ROLLBACK');throw e}
+    if(ukryto)p.zmienionoOcene(s)
+    return {powtorzenie}
+  }
   function pomiary(p,s,q){
     const {args,bloki,historia}=dane(p,s,q,false)
     const stan=new Map()
-    for(const w of historia)stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
+    const importy=partie.all(...args)
+    const trener=p.kontekst(s).rola==='trener'
+    let plik
+    for(const partia of importy){
+      const [hash,lapy,mapa]=JSON.parse(partia.dane)
+      plik={proba:hash===probnyHash,...(trener?{}:{hash,lapy,mapa})}
+      for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
+        if(trener)delete w.start
+        Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
+      }
+    }
+    for(const w of historia.slice((importy.at(-1)?.pierwszy??1)-1))stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
     const wpisy=[...stan.values()]
     const odbiorca=p.odbiorcaOceny(s,args[1])
-    return {nr:historia.length,historia,wpisy,serie:podsumuj(wpisy,bloki),
+    return {nr:historia.length,historia,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
       ...rozmowa(args,historia.length,odbiorca,p.kontekst(s).rola==='trener')}
   }
   function pomiar(p,s,q){
     db.exec('BEGIN IMMEDIATE')
     try{
       const {args,bloki,historia}=dane(p,s,q,true)
+      wymagaj(!partie.get(...args),409)
       const {nr,etap,raz,metry,sekundy}=q
       wymagaj(Number.isSafeInteger(nr)&&nr>=0)
       wymagaj(etap===0||dodatnia(etap)&&etap<=bloki.length)
@@ -232,5 +300,5 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       throw e
     }
   }
-  return {pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
+  return {importFit,pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
 }

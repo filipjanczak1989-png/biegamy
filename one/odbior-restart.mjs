@@ -6,6 +6,9 @@ import {fileURLToPath} from 'node:url'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {createInterface} from 'node:readline'
+import {probaFit} from './syntetyczny-fit.mjs'
+import {czytajFit,kroki,proponuj,probnyHash} from './lapy.mjs'
+import {createHash} from 'node:crypto'
 let origin
 const katalog=mkdtempSync(join(tmpdir(),'one-restart-'))
 const start=fileURLToPath(new URL('./start.mjs',import.meta.url))
@@ -51,8 +54,20 @@ const zlecenie={cel:'b2',data:'2026-01-01',typ:'Długi bieg',metry:10000,id:null
 const celeEtapu=[{rodzaj:'Bieg',powtorzenia:1,przerwa:0,tempo:300,tempoDo:320,metry:10000,strefa:2,kadencja:170}]
 const odcinek={plan:1,nr:0,etap:1,raz:1,metry:5000,sekundy:1500}
 const pierwszyPlan={...zlecenie,odcinki:celeEtapu}
+const blok=(metry,powtorzenia=1)=>({rodzaj:'Bieg',metry,powtorzenia,tempo:null,przerwa:0})
+const odcinki=[blok(3000),{...blok(1000,6),rodzaj:'Interwał',tempo:205,tempoDo:210,truchtSek:120},blok(2000)]
+const trening={...zlecenie,cel:'s1',typ:'Interwały',data:'2026-03-03',metry:11000,odcinki}
+const lapy=czytajFit(probaFit())
+const hash=createHash('sha256').update(probaFit()).digest('hex')
+assert.equal(hash,probnyHash)
+const partia={plan:1,nr:0,lapy,hash,mapa:proponuj(lapy,kroki(odcinki))}
 let stara,porcja,przepis
 await testuj(async login=>{
+  const solo=await login('solo'), zawodnik=await login('s1'), karta=await login('s1')
+  await api('zlecBieg',solo,trening,0)
+  const kopie=await Promise.all([zawodnik,karta].map(s=>api('importFit',s,partia,0)))
+  assert.deepEqual(kopie.map(x=>x.powtorzenie).sort(),[false,true])
+  assert.equal((await api('pomiary',zawodnik,{plan:1},0)).nr,13)
   const rcp=await login('recepcja')
   const s=stara=await login('b2')
   const w={klient:'b2',zajecia:'rano'}
@@ -146,6 +161,11 @@ await testuj(async login=>{
   assert.equal((await post('uwagaBiegu',s,odpowiedz,0)).status,403)
   const uwagiBiegu=await Promise.all([1,2].map(()=>api('uwagaBiegu',trener,odpowiedz,0)))
   assert.deepEqual(uwagiBiegu.map(x=>x.nowy).sort(),[false,true])
+  const solo=await login('solo'), zawodnik=await login('s1')
+  assert.equal((await post('pomiary',trener,{cel:'s1',plan:1},0)).status,403)
+  assert.ok((await api('importFit',zawodnik,partia,0)).powtorzenie)
+  assert.equal((await api('pomiary',solo,{cel:'s1',plan:1},0)).serie[0].tempo,208)
+  await api('zlecBieg',solo,{...trening,id:1,wersja:1,data:'2026-03-10'},0)
   const drugaKarta=await login('b2')
   const sygnal=await api('sygnaly',s,{},0)
   assert.equal(sygnal.ile,1)
@@ -215,6 +235,10 @@ await testuj(async login=>{
   assert.equal(archiwum.kcal,490)
   assert.equal((await api('tydzienPosilkow',s,okres,0)).kcal,490)
   assert.equal((await post('tydzienPosilkow',trener,okres,0)).status,403)
+  const zawodnik=await login('s1')
+  assert.equal((await api('pomiary',zawodnik,{plan:1},0)).bilans.przerwy,600)
+  assert.equal((await api('pomiary',zawodnik,{plan:2},0)).nr,0)
+  assert.equal((await post('importFit',zawodnik,{...partia,plan:2},0)).status,409)
   const obca=await login('f1')
   assert.equal((await api('tydzienPosilkow',obca,okres,0)).kcal,null)
   const decyzja={cel:'b2',wersja:2,id:1,decyzja:'odwołano'}
@@ -252,4 +276,4 @@ await testuj(async login=>{
 for(const n of ['proba-lokalna','serie-lokalne','klub-lokalny']){
   assert.ok(statSync(join(katalog,n+'.sqlite')).size>0)
 }
-console.log('OK: trzy procesy, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po restarcie, izolacja')
+console.log('OK: trzy procesy, FIT z dwóch kart i zmiana tygodnia, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po restarcie, izolacja')

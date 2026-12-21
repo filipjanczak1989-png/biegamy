@@ -1,0 +1,113 @@
+import {probnyHash,czytajFit,limitPliku,miary,kroki,proponuj,przypisz,zgodnosc} from './lapy.mjs'
+
+const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
+const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
+const znak=n=>(n>0?'+':'')+fmt(n)
+export function metryka(w){
+  return ['FIT '+w.lap+' · '+w.typ,wartosc(w.tetno,'ud./min'),wartosc(w.moc,'W'),
+    wartosc(w.kadencja,'cykli/min'),w.etap<0?'przerwa '+fmt(w.czasLapu)+' s':''].filter(Boolean).join(' · ')
+}
+export function raportFit(panel,r,b,el){
+  const s=r.bilans
+  el(panel,'p',r.plik.proba?'Próba syntetyczna FIT':'Plik FIT · dane niezweryfikowane')
+  el(panel,'strong','Etapy z pomiarem · '+s.ile+' z '+s.razem)
+  el(panel,'p','W granicach 15% czasu lub dystansu · '+s.zgodne+' z '+s.razem+
+    '. To pokrycie planu, nie potwierdzenie ukończenia.')
+  const sumy=[wartosc(s.metry,'m'),wartosc(s.sekundy,'s')].filter(Boolean)
+  el(panel,'p','Odcinki bez przerw · '+(sumy.join(' · ')||'niepełne pomiary')+
+    (s.przerwy!==null?' · Przerwy '+fmt(s.przerwy)+' s':' · Brak pomiaru przerw'))
+  const poprzedni=new Map()
+  for(const w of r.wpisy){
+    if(w.etap<=0)continue
+    const cel=b.odcinki[w.etap-1]
+    if(w.tetno&&poprzedni.has(w.etap))w.zmiana=w.tetno-poprzedni.get(w.etap)
+    poprzedni.set(w.etap,w.tetno)
+    if(cel.tempo&&w.tempo){
+      const roznica=w.tempo-Math.min(cel.tempoDo??cel.tempo,Math.max(cel.tempo,w.tempo))
+      w.odchylenie=znak(roznica)+' s/km względem zakresu'
+    }
+    if(w.zmiana!=null)w.odchylenie=[w.odchylenie,'Δ tętna '+znak(w.zmiana)+' ud./min'].filter(Boolean).join(' · ')
+  }
+}
+export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
+  const d=el(panel,'details')
+  d.className='fit-lapy'
+  el(d,'summary',r.plik?'Popraw przypisania FIT':'Importuj okrążenia FIT')
+  el(d,'p','Do 4 MiB i 40 okrążeń. Analiza pliku odbywa się w przeglądarce. Zapisujesz międzyczasy bez trasy GPS. Korzystaj wyłącznie z danych testowych.')
+  const pole=el(el(d,'label','Plik treningu '),'input')
+  pole.type='file'
+  pole.accept='.fit'
+  pole.style.maxWidth='100%'
+  const komunikat=el(d,'p')
+  komunikat.setAttribute('role','status')
+  const podglad=el(d,'div')
+  let wersja=0
+  function przygotuj({lapy,hash,mapa}){
+    const etapy=kroki(b.odcinki)
+    const propozycje=proponuj(lapy,etapy)
+    const start=new Date(Date.UTC(1989,11,31)+lapy[0][0]*1000)
+    const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    el(podglad,'h4','FIT · '+data+' · '+lapy.length+' okrążeń')
+    if(hash===probnyHash)el(podglad,'strong','Próba syntetyczna FIT')
+    if(r.ocena?.dlaTrenera)el(podglad,'p','Po zmianie pomiarów ocena będzie prywatna. Sprawdź ją i udostępnij ponownie.')
+    if(data!==b.data)el(podglad,'p','Uwaga, termin planu to '+b.data+'. Sprawdź datę przed zatwierdzeniem.','uwaga')
+    el(podglad,'p','Propozycje wynikają z kolejności, rodzaju i różnicy do 15% czasu lub dystansu. Sprawdź zwłaszcza identyczne powtórzenia. Zmień wybór, jeśli zegarek podzielił bieg inaczej.')
+    const opcje=[[0,'Bez dopasowania'],...etapy.map((x,i)=>[i+1,x.etap+'. '+x.nazwa+' · '+(x.metry?x.metry+' m':x.sekundy+' s')])]
+    const pola=lapy.map((w,i)=>{
+      const m=miary(w)
+      const linia=el(podglad,'div','','wiersz')
+      const opis=[(i+1)+'. '+m.typ,wartosc(m.metry,'m'),wartosc(m.sekundy,'s na stoperze'),wartosc(m.czasLapu,'s łącznie')].filter(Boolean).join(' · ')
+      const wybor=lista(linia,opis,opcje,mapa?.[i]??propozycje[i])
+      const opisWyboru=el(linia,'span')
+      const opisz=()=>{
+        const indeks=+wybor.value
+        const delta=indeks?zgodnosc(w,etapy[indeks-1]):null
+        opisWyboru.textContent=!indeks?'Poza planem':delta===null?'Brakuje pomiaru':
+          (mapa?.[i]===indeks?'Zapisano':indeks===propozycje[i]?'Propozycja':'Wybór ręczny')+' · różnica '+znak(delta*100)+'%'
+      }
+      wybor.onchange=opisz
+      opisz()
+      return wybor
+    })
+    const blad=el(podglad,'p')
+    blad.setAttribute('role','alert')
+    przycisk(podglad,'Zatwierdź przypisania',async()=>{
+      const mapa=pola.map(x=>+x.value)
+      try{
+        if(!przypisz(lapy,b.odcinki,mapa).some(x=>x.etap>0))throw Error('Przypisz przynajmniej jeden odcinek.')
+      }catch(e){blad.textContent=e.message;return}
+      let wynik
+      try{
+        wynik=await api('importFit',{plan:b.wersja,nr:r.nr,hash,lapy,mapa})
+      }catch(e){
+        if(e.message==='409'){
+          blad.textContent='Konflikt wersji lub importu. Otwórz bieg ponownie. Jeden plik można przypisać tylko do jednej wersji.'
+          return
+        }
+        throw e
+      }
+      await odswiez()
+      return wynik.powtorzenie?'Ten import jest już zapisany.':'Zapisano okrążenia FIT.'
+    },'glowny')
+  }
+  if(r.plik)przygotuj(r.plik)
+  pole.onchange=async()=>{
+    const nr=++wersja
+    podglad.replaceChildren()
+    const f=pole.files[0]
+    komunikat.textContent=''
+    if(!f)return
+    if(!/\.fit$/i.test(f.name)){komunikat.textContent='Wybierz FIT. Nie wyznaczamy interwałów z samego śladu GPX.';return}
+    if(f.size>limitPliku){komunikat.textContent='Limit pliku to 4 MiB.';return}
+    try{
+      const bajty=new Uint8Array(await f.arrayBuffer())
+      const lapy=czytajFit(bajty)
+      const suma=await crypto.subtle.digest('SHA-256',bajty)
+      if(nr!==wersja||!d.isConnected)return
+      const hash=Array.from(new Uint8Array(suma),x=>x.toString(16).padStart(2,'0')).join('')
+      przygotuj({lapy,hash})
+    }catch(e){
+      if(nr===wersja)komunikat.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku FIT.'
+    }
+  }
+}
