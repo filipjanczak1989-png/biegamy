@@ -28,3 +28,22 @@ test('HTTP, jednorazowe kody, 16 równoległych powtórek, brak podszycia i odeb
   await api({typ:'wyjdz'},token)
   assert.equal((await api({typ:'stan'},token)).status,401)
 })
+test('logo liczy czas serwera, dokładnie 5 s wypada z okna, pojedyncza historia',async t=>{
+  let teraz=Date.parse('2026-10-12T10:00Z')
+  const {http,wydaj}=laboratorium(':memory:',()=>teraz)
+  http.listen(0,'127.0.0.1')
+  await once(http,'listening')
+  t.after(()=>http.close())
+  const origin=adres(http)
+  let authorization=''
+  const api=async q=>(await fetch(origin+'/api',{method:'POST',
+    headers:{origin,authorization,'content-type':'application/json'},body:JSON.stringify(q)})).json()
+  authorization=(await api({typ:'wejdz',kto:'b2',kod:wydaj('b2')})).token
+  const klik=()=>api({typ:'logo',logo:true,kliki:7})
+  await klik()
+  teraz+=5000
+  for(let i=0;i<6;i++)assert.deepEqual(await klik(),{})
+  assert.equal((await klik()).odkryto,true)
+  const s=await api({typ:'sport'})
+  assert.deepEqual(s.historia.map(x=>x.id),['easter_egg'])
+})

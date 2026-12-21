@@ -223,3 +223,11 @@ $('#login').onsubmit=e=>{
   })
 }
 $('#wyjdz').onclick=()=>zadanie(async()=>{try{await api({typ:'wyjdz'})}finally{wyczysc()}})
+$('#logo').onclick=async()=>{
+  if(!token)return
+  const teraz=token
+  try{
+    const r=await api({typ:'logo'})
+    if(r.odkryto&&teraz===token)status.textContent='Easter Egg odblokowany!'
+  }catch{if(teraz===token)status.textContent='Nie udało się sprawdzić odznaki.'}
+}

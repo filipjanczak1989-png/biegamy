@@ -33,10 +33,12 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
   const grupa=spolecznosc(db,{logi,zegar})
   const org='proba'
   for(const kto of konta)grupa.zmien({org,kto},{klucz:'start',typ:'profil',nazwa:'Zawodnik '+kto,widok:'publiczny'})
-  async function sport(p){
+  async function sport(p,logo=false){
     const t=zegar(),stan=grupa.czytaj(p)
     const znajomi=stan.relacje.filter(r=>r.typ==='znajomi')
-    const fakty={znajomi:znajomi.length,zaakceptowane:znajomi.filter(r=>r.do===p.kto).length,
+    const fakty={logo,wyslane:stan.pojedynki.filter(d=>d.od===p.kto).length,
+      wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(d.od===p.kto?'autor':'adresat')).length,
+      znajomi:znajomi.length,zaakceptowane:znajomi.filter(r=>r.do===p.kto).length,
       dawne:znajomi.filter(r=>r.kiedy<t-365*86400000).length,
       obserwowani:stan.relacje.filter(r=>r.typ==='obserwuj'&&r.od===p.kto).length}
     const h=historia(db,{org,konto:p.kto}),zmiany=logi(org,p.kto)
@@ -69,12 +71,23 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
       if(q.typ==='wejdz'){
         if(!konta.includes(q.kto)||!kody.sprawdz(q.kto,q.kod))odmowa(401)
         const token=randomBytes(32).toString('hex')
-        sesje.set(token,{kto:q.kto,org,do:zegar()+3600000})
+        sesje.set(token,{kto:q.kto,org,kliki:[],do:zegar()+3600000})
         return res.end(JSON.stringify({token}))
       }
       const token=req.headers.authorization,p=sesje.get(token)
       if(!p||p.do<=zegar())odmowa(401)
       if(q.typ==='wyjdz'){sesje.delete(token);return res.end('{}')}
+      if(q.typ==='logo'){
+        const t=zegar()
+        p.kliki=p.kliki.filter(x=>t-x<5000)
+        p.kliki.push(t)
+        if(p.kliki.length<7)return res.end('{}')
+        p.kliki=[]
+        const zapis=kolejka.then(()=>sport(p,true))
+        kolejka=zapis.catch(()=>{})
+        await zapis
+        return res.end('{"odkryto":true}')
+      }
       if(q.typ==='sport'){
         const odczyt=kolejka.then(()=>sport(p))
         kolejka=odczyt.catch(()=>{})

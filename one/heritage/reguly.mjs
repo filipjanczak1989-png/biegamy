@@ -74,8 +74,10 @@ export async function ocena(zmiany,teraz,fakty={}){
   const counts={log_comments:licznik('komentarzeTreningu'),follows:licznik('obserwowani'),
     friendships:licznik('zaakceptowane'),messages:licznik('wiadomosci')}
   const dawne=licznik('dawne')
+  const doJednejOsoby=licznik('doJednejOsoby')
+  const peer=Array.from({length:Math.min(100,doJednejOsoby??0)},()=>({to_id:'proba'}))
   const sb={from(t){
-    return {count:counts[t]??null,data:null,error:false,select(){return this},eq(){return this},
+    return {count:counts[t]??null,data:t==='peer_messages'?peer:null,error:false,select(){return this},eq(){return this},
       lt(){this.count=dawne;return this},or(){return this},
       maybeSingle(){return {data:{date_of_birth:fakty.urodziny??null}}}}
   }}
@@ -88,5 +90,10 @@ export async function ocena(zmiany,teraz,fakty={}){
     const b=wskaznik.get(id)
     if(b&&!b.bez_reguly&&!b.z_bazy&&window._odznakaWOknie(id))ids.add(id)
   }},opcje)
+  // Cztery zdarzenia poza _checkBadgeRules, zawodnik.html 13668–13858.
+  if(licznik('wyslane')>=1)ids.add('pierwszy_pojedynek')
+  if(licznik('wygrane')>=1)ids.add('zwyciezca_pojedynku')
+  if(licznik('wygrane')>=10)ids.add('mistrz_pojedynkow')
+  if(fakty.logo===true)ids.add('easter_egg')
   return [...ids].sort()
 }

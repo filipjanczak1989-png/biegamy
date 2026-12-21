@@ -55,3 +55,26 @@ test('SQLite wycofuje przerwane przyznanie, zachowuje historię po korekcie i re
   assert.equal(historia(db,{...zakres,org:'inne'}).odczyt().lista.length,0)
   db.close()
 })
+test('kwalifikacja funkcjonalna każdego ID z regułą, bez odznak bazy i wyłączonych',async()=>{
+  const teraz=Date.parse('2026-09-20T21:30Z')
+  const treningi=Array.from({length:400},(_,i)=>({...a,id:String(i),utc:teraz-i*86400000,
+    typ:['Spokojny','Tempo','Interwały'][i%3],feel:i?'great':'bad',metry:25000,
+    sekundy:i<7?5000:8000}))
+  for(const metry of [1000,3140,5000,10000,21097,42195,50000]){
+    treningi.push({...a,id:'d'+metry,metry,sekundy:Math.round(metry/5)})
+  }
+  treningi.push({...a,id:'poranek',utc:Date.parse('2026-03-01T04:30Z')})
+  treningi.push({...a,id:'dawny',utc:teraz-460*86400000})
+  const fakty={znajomi:50,komentarzeTreningu:1,obserwowani:1,zaakceptowane:1,dawne:1,
+    wyslane:10,wygrane:10,logo:true,signups:1,urodziny:'2000-03-08',wiadomosci:50,doJednejOsoby:100}
+  const uzyskane=new Set([...await ocena(treningi,teraz,fakty),...await ocena([a],t)])
+  const kwalifikowane=definicje.filter(b=>!b.z_bazy&&!b.bez_reguly)
+  assert.deepEqual(kwalifikowane.filter(b=>!uzyskane.has(b.id)).map(b=>b.id),[])
+  assert.equal(uzyskane.size,111)
+})
+test('granice tempa, dystansu, znajomych, wiadomości i zwycięstw',async()=>{
+  const blisko=await ocena([{...a,metry:5000,sekundy:1500}],t,{znajomi:49,wygrane:9,doJednejOsoby:99})
+  assert.ok(blisko.includes('pierwsza_5tka')&&blisko.includes('krag_25')&&blisko.includes('zwyciezca_pojedynku'))
+  assert.ok(['sub_25','krag_50','spam_friend','mistrz_pojedynkow'].every(id=>!blisko.includes(id)))
+  assert.ok((await ocena([{...a,metry:5000,sekundy:1495}],t)).includes('sub_25'))
+})
