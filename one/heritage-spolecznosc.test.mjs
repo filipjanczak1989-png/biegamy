@@ -1,0 +1,63 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {DatabaseSync} from 'node:sqlite'
+import {spolecznosc} from './heritage/spolecznosc.mjs'
+function proba(opcje){
+  const baza=new DatabaseSync(':memory:')
+  const s=spolecznosc(baza,opcje)
+  let n=0
+  const p=(kto,org='studio')=>({kto,org})
+  const stan=(k,o)=>s.czytaj(p(k,o))
+  const z=(k,typ,id,dane={})=>s.zmien(p(k),{typ,id,klucz:String(++n),...dane})
+  for(const k of ['a','b','c'])z(k,'profil',null,{nazwa:k,widok:'publiczny'})
+  return {z,stan}
+}
+test('uprawnienia na żywo, ograniczony profil, usunięcie, blokada w obie strony i izolacja',()=>{
+  const {z,stan}=proba()
+  const wpis=z('a','post',null,{tresc:'tylko my',widok:'znajomi'}).wpisy[0].id
+  assert.equal(z('b','obserwuj','a').wpisy.length,0)
+  z('b','zapros','a')
+  assert.throws(()=>z('b','akceptuj','a'))
+  z('a','akceptuj','b')
+  const k=z('b','komentarz',wpis,{tresc:'dobrze'}).wpisy[0].komentarze[0].id
+  assert.throws(()=>z('c','komentarz',wpis,{tresc:'x'}))
+  assert.throws(()=>z('c','usunKomentarz',wpis,{komentarz:k}))
+  assert.throws(()=>z('b','usun',wpis))
+  assert.deepEqual(stan('a','obcy').wpisy,[])
+  z('a','profil',null,{nazwa:'sekret',widok:'prywatny'})
+  assert.ok(!JSON.stringify(stan('b')).includes('sekret'))
+  assert.equal(stan('b').wpisy.length,0)
+  z('b','usunKomentarz',wpis,{komentarz:k})
+  z('a','profil',null,{nazwa:'a',widok:'znajomi'})
+  assert.equal(stan('b').wpisy[0].komentarze.length,0)
+  z('a','cofnij',wpis)
+  assert.equal(stan('b').wpisy.length,0)
+  z('a','blok','b')
+  assert.deepEqual(stan('b').relacje,[])
+  assert.throws(()=>z('b','zapros','a'))
+  assert.throws(()=>z('a','obserwuj','b'))
+  z('b','blok','a')
+  z('a','odblokuj','b')
+  assert.ok(!stan('a').osoby.some(o=>o.id==='b'))
+})
+test('ponowienie nie wskrzesza treści, limity liczą znaki Unicode',()=>{
+  const {z}=proba()
+  const q={tresc:'🏃'.repeat(280),klucz:'ten-sam',widok:'publiczny'}
+  const p=z('a','post',null,q).wpisy[0]
+  assert.throws(()=>z('a','post',null,{...q,tresc:'inne'}),{kod:409})
+  assert.throws(()=>z('a','komentarz',p.id,{tresc:q.tresc+'x'}))
+  z('a','usun',p.id)
+  assert.equal(z('a','post',null,q).wpisy.length,0)
+})
+test('zaproszenie, wyłącznie adresat, brak wglądu osoby trzeciej, zamrożenie wyniku',()=>{
+  let t=1000
+  const {z,stan}=proba({zegar:()=>t,logi:(_,k)=>[{id:'x',typ:'Spokojny',metry:5000,wersja:1,
+    zrodlo:k==='a'?'gps':'world',utc:1000,aktywna:true}]})
+  const d=z('a','pojedynek','b',{tryb:'km',dni:3}).pojedynki[0].id
+  assert.throws(()=>z('a','przyjmij',d))
+  z('b','przyjmij',d)
+  assert.equal(stan('c').pojedynki.length,0)
+  t+=3*86400000
+  assert.equal(z('a','przelicz',d).pojedynki[0].wygrana,'autor')
+  assert.throws(()=>z('b','przelicz',d))
+})

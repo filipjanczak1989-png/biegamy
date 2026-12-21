@@ -1,0 +1,156 @@
+import {createHash,randomUUID} from 'node:crypto'
+import {wynik,zwyciezca} from './postep.mjs'
+
+function sprawdz(ok,kod=400){
+  if(!ok)throw Object.assign(Error('Operacja niedostępna'),{kod})
+}
+const widoki=['publiczny','znajomi','prywatny']
+function tekst(s,max=280){
+  sprawdz(typeof s==='string'&&s.trim()&&[...s.trim()].length<=max)
+  return s.trim()
+}
+const para=(r,a,b)=>r.od===a&&r.do===b||r.od===b&&r.do===a
+const pusty=()=>({osoby:[],relacje:[],wpisy:[],pojedynki:[]})
+
+// Mała, lokalna organizacja próbna. Odczyt i zapis jednego agregatu pod blokadą SQLite.
+// Zakres i funkcja dostarczająca aktywności pochodzą z serwera, nigdy z żądania.
+export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_grupy(org TEXT PRIMARY KEY, stan TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS heritage_zadania(org TEXT, kto TEXT, klucz TEXT, podpis TEXT,
+    PRIMARY KEY(org,kto,klucz))`)
+  const pobierz=db.prepare('SELECT stan FROM heritage_grupy WHERE org=?')
+  const zapisz=db.prepare('INSERT OR REPLACE INTO heritage_grupy VALUES(?,?)')
+  const bylo=db.prepare('SELECT podpis FROM heritage_zadania WHERE org=? AND kto=? AND klucz=?')
+  const zapamietaj=db.prepare('INSERT INTO heritage_zadania VALUES(?,?,?,?)')
+  function dane(org){return JSON.parse(pobierz.get(org)?.stan??'null')??pusty()}
+  function kontekst({org,kto},s){
+    sprawdz([org,kto].every(x=>typeof x==='string'&&/^[a-z0-9_-]{1,48}$/.test(x)),403)
+    const osoba=id=>s.osoby.find(o=>o.id===id)
+    const rel=(typ,od,doKogo)=>s.relacje.some(r=>r.typ===typ&&r.od===od&&r.do===doKogo)
+    const blok=(a,b)=>rel('blok',a,b)||rel('blok',b,a)
+    const znajomy=id=>rel('znajomi',kto,id)||rel('znajomi',id,kto)
+    const dostep=(id,w)=>id===kto||(!blok(kto,id)&&(w==='publiczny'||w==='znajomi'&&znajomy(id)))
+    const profil=id=>osoba(id)&&dostep(id,osoba(id).widok)
+    const widac=p=>profil(p.autor)&&dostep(p.autor,p.widok)
+    const ja=osoba(kto)
+    function stan(){
+      const osoby=s.osoby.filter(o=>profil(o.id)).map(o=>({...o,znajomy:znajomy(o.id),
+        obserwuje:rel('obserwuj',kto,o.id),obserwujeMnie:rel('obserwuj',o.id,kto),
+        otrzymane:rel('zapros',o.id,kto),wyslane:rel('zapros',kto,o.id)}))
+      const wpisy=s.wpisy.filter(widac).map(p=>({...p,komentarze:p.komentarze.filter(k=>profil(k.autor))}))
+      const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.do)
+      const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&!blok(d.od,d.do))
+      return {kto,osoby,wpisy,pojedynki,blokady:moje('blok'),
+        relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
+    }
+    function wykonaj(q){
+      const {typ,id}=q,teraz=zegar()
+      if(typ==='profil'){
+        sprawdz(widoki.includes(q.widok))
+        const o={id:kto,nazwa:tekst(q.nazwa,48),widok:q.widok}
+        if(ja)Object.assign(ja,o)
+        else s.osoby.push(o)
+        return
+      }
+      sprawdz(ja,403)
+      if(typ==='post'){
+        sprawdz(widoki.includes(q.widok))
+        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,tresc:tekst(q.tresc),widok:q.widok,komentarze:[]})
+        return
+      }
+      if(['usun','komentarz','cofnij','usunKomentarz'].includes(typ)){
+        const p=s.wpisy.find(w=>w.id===id)
+        sprawdz(p,404)
+        if(typ==='usunKomentarz'){
+          const k=p.komentarze.find(c=>c.id===q.komentarz)
+          sprawdz(k&&k.autor===kto,404)
+          p.komentarze=p.komentarze.filter(c=>c!==k)
+        }else if(typ==='komentarz'){
+          sprawdz(widac(p)&&!blok(kto,p.autor),404)
+          p.komentarze.push({autor:kto,tresc:tekst(q.tresc),id:randomUUID(),kiedy:teraz})
+        }else{
+          sprawdz(p.autor===kto,404)
+          if(typ==='cofnij')p.widok='prywatny'
+          else s.wpisy=s.wpisy.filter(w=>w!==p)
+        }
+        return
+      }
+      if(['przyjmij','odrzuc','anuluj','przelicz'].includes(typ)){
+        const d=s.pojedynki.find(d=>d.id===id)
+        sprawdz(d&&[d.od,d.do].includes(kto)&&!blok(d.od,d.do),404)
+        if(typ==='przelicz'){
+          sprawdz(d.stan==='trwa',409)
+          const wynikDla=k=>wynik(d.tryb,logi(org,k),d.start,d.koniec,teraz)
+          d.a=wynikDla(d.od)
+          d.b=wynikDla(d.do)
+          if(teraz>=d.koniec){
+            d.stan='koniec'
+            d.wygrana=zwyciezca(d.tryb,d.a,d.b)
+          }
+          return
+        }
+        sprawdz(d.stan==='oczekuje'&&(typ==='anuluj'?d.od:d.do)===kto,403)
+        if(typ==='przyjmij')Object.assign(d,{stan:'trwa',start:teraz,koniec:teraz+d.dni*86400000})
+        else d.stan=typ==='anuluj'?'anulowany':'odrzucony'
+        return
+      }
+      sprawdz(id!==kto&&osoba(id),404)
+      const dodaj=typ=>s.relacje.push({od:kto,do:id,typ,kiedy:teraz})
+      const usun=typ=>{s.relacje=s.relacje.filter(r=>!(r.od===kto&&r.do===id&&r.typ===typ))}
+      if(typ==='odblokuj')return usun('blok')
+      if(typ==='blok'){
+        s.relacje=s.relacje.filter(r=>!para(r,kto,id)||r.typ==='blok'&&r.od===id)
+        for(const d of s.pojedynki)if(para(d,kto,id)&&['trwa','oczekuje'].includes(d.stan))d.stan='anulowany'
+        return dodaj('blok')
+      }
+      sprawdz(!blok(kto,id),404)
+      if(typ==='przestan')return usun('obserwuj')
+      if(typ==='rozlacz'){
+        s.relacje=s.relacje.filter(r=>!para(r,kto,id)||!['zapros','znajomi'].includes(r.typ))
+        return
+      }
+      if(typ==='akceptuj'){
+        const r=s.relacje.find(r=>r.typ==='zapros'&&r.od===id&&r.do===kto)
+        sprawdz(r,403)
+        r.typ='znajomi'
+        return
+      }
+      sprawdz(profil(id),404)
+      if(typ==='zapros'){
+        sprawdz(!znajomy(id)&&!rel(typ,kto,id)&&!rel(typ,id,kto),409)
+        return dodaj(typ)
+      }
+      if(typ==='obserwuj'){
+        if(!rel(typ,kto,id))dodaj(typ)
+        return
+      }
+      if(typ==='pojedynek'){
+        sprawdz(['km','count','pace_5k'].includes(q.tryb)&&Number.isInteger(q.dni)&&q.dni>=3&&q.dni<=60)
+        s.pojedynki.push({id:randomUUID(),od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
+        return
+      }
+      sprawdz(false)
+    }
+    return {stan,wykonaj}
+  }
+  function czytaj(p){return kontekst(p,dane(p.org)).stan()}
+  function zmien(p,q){
+    sprawdz(q&&typeof q.klucz==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(q.klucz))
+    const podpis=createHash('sha256').update(JSON.stringify(q)).digest('hex')
+    const args=[p.org,p.kto,q.klucz]
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const s=dane(p.org),k=kontekst(p,s)
+      const stary=bylo.get(...args)
+      if(stary)sprawdz(stary.podpis===podpis,409)
+      else{
+        k.wykonaj(q)
+        zapisz.run(p.org,JSON.stringify(s))
+        zapamietaj.run(...args,podpis)
+      }
+      db.exec('COMMIT')
+    }catch(e){db.exec('ROLLBACK');throw e}
+    return czytaj(p)
+  }
+  return {czytaj,zmien}
+}
