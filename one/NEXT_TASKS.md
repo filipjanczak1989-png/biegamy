@@ -1,6 +1,10 @@
 # Wznowienie
 
-## Aktualne wznowienie po korekcie dziennika
+## Tea Spill
+
+git status -sb, git log -6 --oneline, node --test --test-concurrency=1 one/rejestr-fit.test.mjs one/korekta-importu.test.mjs one/plan-importu.test.mjs. Kod d9e2d3dafc85f336e82ba7c937fa277f592e64f5. Sprawdź EXECUTION_LEDGER.md i TEA_SPILL.md. Próba 10 wpisów FIT i korekta drugiego po północy są w rejestr-fit.test.mjs. Następny krok P1 to wersjonowana rekonstrukcja wielu zewnętrznych identyfikatorów w platforma.mjs. Zacznij od testu dwóch różnych id telefonu z korektą czasu i nazwy drugiego. Następnie pozwól zatwierdzić powiązanie wpisu dziennika z istniejącą partią pomiarów. Nie wyprowadzaj tożsamości z kilometrażu. Odmów w razie niezgodności właściciela, organizacji lub nieaktualnej decyzji o duplikacie.
+
+## Wcześniejsze wznowienie po korekcie dziennika
 
 Kod i pełna regresja 20fec08893715b7343738e743dc9f98570690154. Na codex/biegamy-one-integration uruchom git status -sb, git log -5 --oneline, node --test one/korekta-importu.test.mjs one/plan-importu.test.mjs one/lapy.test.mjs i node one/odbior-zrodel.mjs. Zajrzyj do EXECUTION_LEDGER.md. Nowe korekty zawierają już dostawcę i id logu. Następny krok P1 to test dwóch wpisów jednego dostawcy po różnych stronach północy. Zastąp ograniczenie do próby w rekonstrukcji platforma.mjs przez wersjonowany odczyt dziennika. Następnie zaproponuj powiązanie z konkretną partią FIT wyłącznie dla zgodnej daty i właściciela, z potwierdzeniem zawodnika. Nie łącz dwóch obecnych próbek z różnych dat. Zmiana decyzji o duplikacie wymaga ponownego sprawdzenia powiązania. Nie modyfikuj zamrożonej kopii ani historycznych odznak.
 

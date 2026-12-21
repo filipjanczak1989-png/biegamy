@@ -1,8 +1,12 @@
 # Odbiór niezależny • BiegaMy One
 
-## Odbiór CP-04 i dziennika po korekcie
+## Tea Spill • kod d9e2d3dafc85f336e82ba7c937fa277f592e64f5
 
-Aktualny zamrożony kod i pełna bramka 20fec08893715b7343738e743dc9f98570690154. Użyj osobnego klonu, bez pracy w katalogu deweloperskim ani w zachowanej kopii właściciela. W procedurze Windows poniżej wybierz ten SHA zamiast wcześniejszego zamrożenia. Sprawdź git rev-parse HEAD i git status -sb przed i po. Na oddzielonym HEAD po przygotowaniu zależności wykonaj
+Procedura Windows, próbki i ograniczenia są w [TEA_SPILL.md](TEA_SPILL.md). Użyj osobnego klonu. Porównaj git diff 301655cd d9e2d3dafc85f336e82ba7c937fa277f592e64f5 -- one. Sprawdź równolegle dwa okna z tym samym formularzem, odmowę po zmianie zgody oraz różnice drugiego pliku po ponownym wyborze. Próbę awarii odtwarza rejestr-fit.test.mjs wyłącznie w nowej bazie tymczasowej. Zgłoszenie powinno zawierać SHA, ryzyko, kolejne kroki, oczekiwaną i rzeczywistą odpowiedź, test, proponowaną zmianę i wynik ponowienia.
+
+## Poprzedni odbiór CP-04 i dziennika po korekcie
+
+Wcześniejszy zamrożony kod i pełna bramka 20fec08893715b7343738e743dc9f98570690154. Użyj osobnego klonu, bez pracy w katalogu deweloperskim ani w zachowanej kopii właściciela. W procedurze Windows poniżej wybierz ten SHA zamiast wcześniejszego zamrożenia. Sprawdź git rev-parse HEAD i git status -sb przed i po. Na oddzielonym HEAD po przygotowaniu zależności wykonaj
 
 ```powershell
 node one/przygotuj.mjs

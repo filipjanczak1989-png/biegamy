@@ -4,10 +4,10 @@ Kod importów przed korektą zegara World c2aea49901beb9ff90e83eb123d23e3cca0cdd
 
 ## Odtworzenie na Windows
 
-Do końcowego odbioru również z poprawką World podstaw w miejsce poniższego SHA wersję z nagłówka FABLE_HANDOFF.md. Użyj osobnego klonu i wersji Node 24.12.0. Po wyborze SHA przygotuj przypięte zależności zgodnie z ODBIOR.md. Z katalogu głównego uruchamiaj po jednym poleceniu. Pełny zestaw w osobnej kopii na gałęzi integracyjnej uruchamia też node one/regresja.mjs. W klonie audytowym na odłączonym HEAD użyj bezpośrednio tych kroków.
+Użyj osobnego klonu i wersji Node 24.12.0. Po wyborze SHA przygotuj przypięte zależności zgodnie z ODBIOR.md. Z katalogu głównego uruchamiaj po jednym poleceniu. Pełny zestaw w osobnej kopii na gałęzi integracyjnej uruchamia też node one/regresja.mjs. W klonie audytowym na odłączonym HEAD użyj bezpośrednio tych kroków.
 
 ```powershell
-git switch --detach c2aea49901beb9ff90e83eb123d23e3cca0cddb9
+git switch --detach d9e2d3dafc85f336e82ba7c937fa277f592e64f5
 git status -sb
 node one/przygotuj.mjs
 node one/odbior-restart.mjs
@@ -48,3 +48,5 @@ node --input-type=module -e "import {probaFit,probaGpx} from './one/syntetyczny-
 ## Pierwszy odbiór przed poprawką zegara
 
 Na c2aea49901beb9ff90e83eb123d23e3cca0cddb9 Windows, Node 24.12.0, nowy lokalny klon z kontrolowanym przeniesieniem zależności. 24 składniki zgodne. Trzy procesy SQLite OK. 5173/0/1 w 503,12 s, pominięta migracja gry poza commitem. Osobno 74/74. Chrome FIT, GPX i cykl przeszły. Chrome --world zakończył się błędem asercji dystansu i punktów na 0 m. Odtworzenie i korekta w PERFORMANCE_REPORT.md. Wcześniejsza próba FIT ujawniła utratę ręcznego przypisania przy ponownym wyborze tego samego pliku (2 zamiast 4). Po poprawce 91757fcd test sprawdza poprzedni wybór. Wczesny test kontraktu GPX kończył się 400 przed obsługą formatu.
+
+Wyniki końcowego SHA d9e2d3dafc85f336e82ba7c937fa277f592e64f5 są w TEST_RESULTS.md, odczyty z nieudanych prób w PERFORMANCE_REPORT.md. Dodatkowe polecenia to node one/odbior-zrodel.mjs, node one/odbior-studia.mjs, node one/proba.mjs --cykl i node one/proba.mjs --wizyta --kolejka. Macierz 179 i osobne 15 innowacji bez zmiany statusów. APK 0.10-local pozostaje bez tych zmian.

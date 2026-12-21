@@ -61,3 +61,5 @@ Postęp INN-01 • 7e505e6b. W odcinek.test.mjs zmiana kolejności, zapis dwóch
 Aktualizacja nocna • INN-01 po pauzie sprawdza aktualny stan odcinka. INN-02 weryfikowano z pełnym ekranem, trybem tekstowym, pauzą, zmianą segmentu oraz Stop. INN-12 rozróżnia rezerwację, potwierdzoną obecność i czas sesji. Pozycja oczekującego nie jest wizytą. Dowody i ograniczenia w TEST_RESULTS.md.
 
 Odbiór bc345e36a7e899db2a300070af8c9ba99eaf8120 • bez zmiany statusów 15 innowacji. Próby Showtime i podcastu opisano w TEST_RESULTS. Głos i OBS wymagają osobnego odbioru.
+
+Tea Spill • 15 pozycji bez zmiany statusów. Test zegara World nie dowodzi odtwarzania trajektorii Ghost Run.

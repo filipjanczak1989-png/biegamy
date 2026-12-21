@@ -77,3 +77,120 @@ Ponowna próba --meta na d6ce3e3ccfae936cde653f7fb2e37cecce51a389 przeszła. 800
 Windows, Chrome --world, c2aea49901beb9ff90e83eb123d23e3cca0cddb9. Przy starcie widoczna karta, bez utraty WebGL. Zatrzymanie na 0 m, 0 pkt. Druga klatka, odstęp znaczników RAF 765,6 ms, wejścia do obsługi oddalone o 25,8 ms, opóźnienie drugiego wywołania 1 ms. Pierwszy znacznik poprzedzał wejście o ok. 740,8 ms. Logika i render poprzedniej klatki po 0 ms. Stary zegar włączał ten czas do pierwszego kroku. Teraz bazą jest co najmniej moment wejścia do pierwszego callbacku po starcie lub wznowieniu. Późniejsze kroki nadal obejmują pominięte klatki. Bez zmiany limitu 500 ms.
 
 Test ze śladem początkowym i rzeczywistą przerwą 600 ms. Najpierw brak funkcji, później serwer odmówił wydania zmienionych zasobów (503), po aktualizacji dwóch sum 14/14. Lokalna próba po poprawce przekroczyła 26 m, 10 pkt pomimo odstępu RAF 766,4 ms przy starcie. Celowa blokada na 32 m dała pauzę 683 ms. To inny przypadek niż historyczny WORLD-706. Dla --meta log JSON zawiera czas próby, czas zadań wątku renderera z CDP w sekundach, zmiany widoczności i pięć ostatnich anomalii. Czas zadań nie mierzy całego CPU ani pracy GPU.
+
+## WORLD-706 • diagnostyka na d9e2d3dafc85f336e82ba7c937fa277f592e64f5
+
+W klonie pierwsza próba --world skończyła się z nieaktywnym przyciskiem Start po stałym oczekiwaniu 3 s. Kolejna weszła do gry, 19 m i 0 pkt. 30 kolejnych pominięć, krok 515,8 ms przy RAF 16,6 ms. W obu przypadkach błąd testu. Sprawdzić stan gotowości i komunikat startowy przed próbą kliknięcia, zachować asercję oraz ograniczenie czasowe.
+
+Dwie próby --meta Low, symulator, każda w nowym profilu. Obie niedokończone. Na 613 m interwał RAF był regularny, 30 kolejnych wywołań trafiło na niegotowy renderer, krok 516,1 ms. Na 197 m między wejściami upłynęło 675,8 ms (zwłoka 642,7 ms), następnie na 198 m krok 648,7 ms. To dwa różne ślady. Karty widoczne, bez zgłoszenia utraty kontekstu. Brak potwierdzenia zapisu mety. Starszy sukces na d6ce3e3c miał maksymalny krok 383 ms i mniej pominięć na całej trasie niż obecnie na 613 m. Nie ma kontrolowanego porównania obciążenia systemu. Pamięć obejmuje stertę JS. Nie ustalono przyczyny wcześniejszego zdarzenia na 706 m. Nie zmieniano progu pauzy. Próby powstrzymane przez kontrolę wolnej pamięci nie są przejściami gry.
+
+Końcowe odczyty z konsoli Chrome (kolejno 613 i 198 m)
+
+```json
+[
+  {
+    "m": 613,
+    "pkt": 495,
+    "pauza": "klatka",
+    "silnik": {
+      "klatki": 9329,
+      "pominiete": 7962,
+      "ponad150": 0,
+      "maxRaf": 50.39999999999418,
+      "maxKrok": 516.1000000000058,
+      "seria": 0,
+      "maxSeria": 30,
+      "slad": [
+        {
+          "m": 613,
+          "raf": 16.60000000000582,
+          "krok": 516.1000000000058,
+          "realnie": 16.59999990463257,
+          "zwloka": 1.2999998092709575,
+          "pominiete": 30,
+          "logika": 0.6000001430511475,
+          "render": 3.8999998569488525
+        }
+      ]
+    },
+    "stan": "Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.",
+    "utrata": false,
+    "czas": "02:34",
+    "pamiecPo": 12879470,
+    "klatki": 9342,
+    "luki": 1,
+    "max": 216.40000000002328,
+    "pamiec": 21756858,
+    "widocznosc": [
+      [
+        3686.0999999046326,
+        "visible"
+      ]
+    ],
+    "dlugieZadania": [],
+    "doMs": 159344,
+    "p50": 16.60000000000582,
+    "p95": 17.099999999998545,
+    "probki": 9340,
+    "czasWatkuS": 18.140639,
+    "czasProbyS": 155.82093160000002
+  },
+  {
+    "m": 198,
+    "pkt": 115,
+    "pauza": "klatka",
+    "silnik": {
+      "klatki": 3014,
+      "pominiete": 2575,
+      "ponad150": 1,
+      "maxRaf": 648.7000000000044,
+      "maxKrok": 648.7000000000044,
+      "seria": 0,
+      "maxSeria": 14,
+      "slad": [
+        {
+          "m": 197,
+          "raf": 33.69999999999709,
+          "krok": 250.1999999999971,
+          "realnie": 675.8000001907349,
+          "zwloka": 642.7000001907363,
+          "pominiete": 13,
+          "logika": 0.20000004768371582,
+          "render": 1.7999999523162842
+        },
+        {
+          "m": 198,
+          "raf": 648.7000000000044,
+          "krok": 648.7000000000044,
+          "realnie": 6.799999952316284,
+          "zwloka": 0.8000001430482371,
+          "pominiete": 0,
+          "logika": 0.20000004768371582,
+          "render": 1.5
+        }
+      ]
+    },
+    "stan": "Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.",
+    "utrata": false,
+    "czas": "00:50",
+    "pamiecPo": 13024254,
+    "klatki": 3037,
+    "luki": 1,
+    "max": 648.7000000000044,
+    "pamiec": 23713522,
+    "widocznosc": [
+      [
+        4025.2000000476837,
+        "visible"
+      ]
+    ],
+    "dlugieZadania": [],
+    "doMs": 54847,
+    "p50": 16.60000000000582,
+    "p95": 16.89999999999418,
+    "probki": 3031,
+    "czasWatkuS": 5.809877999999999,
+    "czasProbyS": 51.2189908
+  }
+]
+```
