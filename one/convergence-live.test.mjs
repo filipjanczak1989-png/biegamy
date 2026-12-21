@@ -284,3 +284,69 @@ test('aktywną rolę wskazaną w poleceniu sprawdza Genesis, nie deklaracja',asy
   assert.equal((await s.wejscie({typ:'polecenie',zeton:z.wera,org:'las',rola:'trener',q:{typ:'podopieczni'}})).s,403,'właścicielka studia nie jest trenerką')
   assert.equal((await s.cmd(z.igor,'las','zawodnik',{typ:'ja'})).rola,'zawodnik')
 })
+
+test('szkic planu należy do okresu zgody na plan: cofnięcie samego planu zamyka go, także poza działającym One',async t=>{
+  const s=srodowisko(t)
+  await s.start()
+  const z=await ludzie(s,['wera','igor','kuba','piotr'])
+  await s.toz(z.wera,{typ:'zaloz',id:'las',nazwa:'Las',rodzaj:'studio',klucz:'o'})
+  for(const [konto,rola] of [['igor','zawodnik'],['kuba','zawodnik'],['piotr','trener']])await dolacz(s,z,'wera','las',konto,rola,konto)
+  let nr=0
+  const zgoda=async(konto,typ,zakresy)=>s.ok('genesis',{typ,odbiorca:'piotr',zakresy,klucz:'z'+nr++},await wejdz(s,z[konto],'las','zawodnik'))
+  for(const zawodnik of ['igor','kuba']){
+    await s.cmd(z.wera,'las','wlasciciel',{typ:'polacz',zawodnik,trener:'piotr',klucz:'r'+zawodnik})
+    await zgoda(zawodnik,'udziel',['plan','treningi'])
+  }
+  const trener=()=>wejdz(s,z.piotr,'las','trener')
+  const stan=async()=>{
+    const osoby=(await s.ok('plan',{},await trener())).osoby
+    return Object.fromEntries(osoby.map(a=>[a.id,{wersja:a.wersja,szkic:a.szkic?.z??null}]))
+  }
+  const szkic=async(cel,zrodlo,zmiana)=>{
+    const o=await stan()
+    await s.ok('szkic',{cel,z:zrodlo,wersja:o[cel].wersja,wersjaZ:o[zrodlo].wersja,...zmiana},await trener())
+  }
+  const zPlanuKuby=()=>szkic('igor','kuba',{caly:true}).catch(()=>szkic('igor','kuba',{dzien:0,trening:'Odpoczynek'}))
+  await szkic('kuba','kuba',{dzien:0,trening:'Długi bieg'})
+  await s.ok('zatwierdz',{cel:'kuba',wersja:(await stan()).kuba.wersja},await trener())
+  await zPlanuKuby()
+  assert.equal((await stan()).igor.szkic,'kuba')
+  // Cofnięcie samych treningów nie rusza planu ani szkicu.
+  await zgoda('kuba','cofnij',['treningi'])
+  assert.equal((await stan()).igor.szkic,'kuba')
+  // Cofnięcie samego planu źródła zamyka szkic innej osoby. Treningi nadal działają niezależnie.
+  await zgoda('kuba','udziel',['treningi'])
+  const przed=(await stan()).igor.wersja
+  await zgoda('kuba','cofnij',['plan'])
+  assert.equal((await s.post('raportSerii',{cel:'kuba'},await trener())).s,200)
+  assert.deepEqual((await stan()).igor,{wersja:przed+1,szkic:null})
+  assert.equal(await st(s,'zatwierdz',{cel:'igor',wersja:przed+1},await trener()),409,'nie ma czego zatwierdzić')
+  await zgoda('kuba','udziel',['plan'])
+  assert.equal((await stan()).igor.szkic,null,'ponowna zgoda nie przywraca szkicu')
+  // Własny szkic osoby, która cofnęła i ponowiła zgodę na plan.
+  await szkic('igor','igor',{dzien:1,trening:'Odpoczynek'})
+  await zgoda('igor','cofnij',['plan'])
+  await zgoda('igor','udziel',['plan'])
+  assert.equal((await stan()).igor.szkic,null)
+  // Restart bez zmian zachowuje szkic. Zmiana zgody wykonana przy wyłączonym One zamyka go przy starcie.
+  await zPlanuKuby()
+  const restart=async(zmien=()=>{})=>{
+    await s.stop()
+    await s.start(zmien)
+    for(const id of Object.keys(z))z[id]=await s.zetonDla('sub-'+id)
+  }
+  await restart()
+  assert.equal((await stan()).igor.szkic,'kuba','zwykły restart nie gubi szkicu')
+  const q={org:'las',odbiorca:'piotr',zakresy:['plan']}
+  await restart(g=>{
+    g.cofnijZgody('kuba',q)
+    g.udzielZgody('kuba',{...q,tekst:'proba-zgody'})
+  })
+  assert.equal((await stan()).igor.szkic,null)
+  await szkic('igor','igor',{dzien:2,trening:'Odpoczynek'})
+  await restart(g=>{
+    g.cofnijZgody('igor',q)
+    g.udzielZgody('igor',{...q,tekst:'proba-zgody'})
+  })
+  assert.equal((await stan()).igor.szkic,null)
+})

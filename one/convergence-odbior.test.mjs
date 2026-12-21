@@ -2,31 +2,43 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
+import {okrazenia,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
 
-// Wspólny scenariusz odbiorowy: jeden proces HTTP, jedna sesja, rzeczywiste moduły
-// Genesis, One i Heritage. Dane wyłącznie syntetyczne. Krok niezaliczony pozostaje
-// niezaliczony w tabeli wyników i w asercji końcowej.
-test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta',async t=>{
+// Wspólny scenariusz odbiorowy: jeden proces HTTP, jedna sesja, rzeczywiste moduły Genesis, One
+// i Heritage, nowe konta, dane wyłącznie syntetyczne. Bieg pochodzi z pliku FIT zatwierdzonego przez
+// rzeczywisty port One. Bramka FIT jest otwarta tylko dla organizacji syntetycznych, dlatego główna
+// organizacja scenariusza jest jedną z nich: zakłada ją i dopuszcza operator. Krok 18 sprawdza w tym
+// samym procesie, że w zwykłej nowej organizacji ta sama operacja jest odrzucana.
+// Krok niezaliczony pozostaje niezaliczony w tabeli wyników i w asercji końcowej.
+const ORG='bm'
+test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i nowe konta',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T17:00:00Z')})
+  const START=Date.parse('2026-12-23T07:00:00Z')
   const s=srodowisko(t)
   const wyniki=[]
   async function krok(nr,nazwa,fn){
     try{
       const uwaga=await fn()
       wyniki.push([nr,nazwa,'zaliczony',uwaga??''])
-    }catch(e){wyniki.push([nr,nazwa,'NIEZALICZONY',String(e.message).slice(0,170)])}
+    }catch(e){wyniki.push([nr,nazwa,'NIEZALICZONY',String(e.message).replace(/\s+/g,' ').slice(0,260)])}
   }
   let g=await s.start()
-  let trener,ania,ela,wpis,zdarzenie
+  let trener,ania,ela,wpis,zdarzenie,fit
   const {zaloguj}=s
-  const jutro=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now()+86400000)
+  const jutro='2026-12-24'
 
   await krok(1,'Utworzenie organizacji',()=>{
     for(const id of ['tomasz','marta','op'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
     g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
-    assert.deepEqual(g.zalozOrganizacje('tomasz',{id:'gorka',nazwa:'Biegi Górka',trener:true}),{powtorzenie:false,zdarzenia:3},
+    g.utworzOrganizacje('op',{id:ORG,nazwa:'Biegi Górka',wlasciciel:'tomasz'})
+    g.nadajRole('tomasz',{org:ORG,konto:'tomasz',rola:'trener'})
+    assert.throws(()=>g.dopusc('tomasz',{org:ORG,...DOPUSZCZENIE}),e=>e.kod===403,'właściciel sam nie otworzy bramki FIT')
+    g.dopusc('op',{org:ORG,...DOPUSZCZENIE})
+    assert.deepEqual(g.zalozOrganizacje('marta',{id:'rzeka',nazwa:'Klub Rzeka',trener:true}),{powtorzenie:false,zdarzenia:3},
       'solo trener sam zakłada organizację i zostaje właścicielem')
-    g.zalozOrganizacje('marta',{id:'rzeka',nazwa:'Klub Rzeka'})
-    assert.deepEqual(g.spis(SYSTEM).organizacje,['gorka','rzeka'])
+    assert.deepEqual(g.spis(SYSTEM).organizacje,[ORG,'rzeka'])
+    assert.deepEqual([ORG,'rzeka'].map(o=>g.dopuszczenia(SYSTEM,o).length),[1,0],'nowa organizacja nie dostaje dopuszczenia')
+    return 'organizacja syntetyczna z listy bramki FIT, dopuszczona przez operatora. Druga założona samodzielnie, bez dopuszczenia'
   })
   await krok(2,'Utworzenie kont',()=>{
     g.utworzKonto('op',{id:'ania',nazwa:'Ania Nowa'})
@@ -34,73 +46,81 @@ test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta
     assert.deepEqual(g.kontekst('ania').role,[])
   })
   await krok(3,'Nadanie ról',()=>{
-    for(const konto of ['ania','ela'])g.nadajRole('tomasz',{org:'gorka',konto,rola:'zawodnik'})
+    for(const konto of ['ania','ela'])g.nadajRole('tomasz',{org:ORG,konto,rola:'zawodnik'})
     g.nadajRole('marta',{org:'rzeka',konto:'ania',rola:'zawodnik'})
-    assert.deepEqual(g.kontekst('ania').role,[{org:'gorka',rola:'zawodnik'},{org:'rzeka',rola:'zawodnik'}])
+    assert.deepEqual(g.kontekst('ania').role,[{org:ORG,rola:'zawodnik'},{org:'rzeka',rola:'zawodnik'}])
   })
   await krok(4,'Nawiązanie relacji trenerskiej',()=>{
-    g.polaczZTrenerem('tomasz',{org:'gorka',zawodnik:'ania',trener:'tomasz'})
-    assert.deepEqual(g.trenerzy('ania',{org:'gorka',zawodnik:'ania'}),['tomasz'])
-    assert.equal(g.moze({konto:'tomasz',org:'gorka',rola:'wlasciciel',akcja:'podopieczny.czytaj',cel:'ania',zakres:'treningi'}).ok,false)
+    g.polaczZTrenerem('tomasz',{org:ORG,zawodnik:'ania',trener:'tomasz'})
+    assert.deepEqual(g.trenerzy('ania',{org:ORG,zawodnik:'ania'}),['tomasz'])
+    assert.equal(g.moze({konto:'tomasz',org:ORG,rola:'wlasciciel',akcja:'podopieczny.czytaj',cel:'ania',zakres:'treningi'}).ok,false)
   })
-  // Platforma One powstaje z Genesis: restart na tych samych plikach.
-  await s.stop()
-  g=await s.start()
   await krok(5,'Udzielenie ograniczonej zgody',async()=>{
-    ania=await zaloguj('ania','gorka','zawodnik')
-    trener=await zaloguj('tomasz','gorka','trener')
+    ania=await zaloguj('ania',ORG,'zawodnik')
+    trener=await zaloguj('tomasz',ORG,'trener')
     assert.equal((await s.ok('wlasne',{},ania)).nazwa,'Ania Nowa')
     assert.equal((await s.post('raportSerii',{cel:'ania'},trener)).s,403,'bez zgody trener nie widzi nic')
     assert.ok(!JSON.stringify(await s.ok('pulpit',{},trener)).includes('Ania'))
     await s.ok('genesis',{typ:'udziel',odbiorca:'tomasz',zakresy:['plan','treningi'],klucz:'zgoda-1'},ania)
     assert.equal((await s.post('raportSerii',{cel:'ania'},trener)).s,401,'sesja trenera sprzed zgody jest zamykana')
-    trener=await zaloguj('tomasz','gorka','trener')
+    trener=await zaloguj('tomasz',ORG,'trener')
     await s.ok('raportSerii',{cel:'ania'},trener)
     const z=(await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy
     assert.deepEqual(z,{plan:true,treningi:true,tetno:false,odczucia:false,zywienie:false,wizyty:false})
   })
   await krok(6,'Przygotowanie planu treningowego',async()=>{
-    await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Spokojny bieg',metry:8000,id:null,wersja:0},trener)
-    assert.ok(JSON.stringify((await s.ok('historiaSerii',{},ania)).biegi).includes('8000'),'zawodnik widzi zlecony bieg')
+    await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),trener)
+    await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Spokojny bieg',metry:8000,id:null,wersja:1},trener)
+    const plan=(await s.ok('historiaSerii',{},ania)).biegi.plan
+    assert.deepEqual(plan.map(b=>[b.data,b.typ,b.metry]),[['2026-12-23','Interwały',METRY],[jutro,'Spokojny bieg',8000]],'zawodniczka widzi oba zlecone biegi')
   })
   await krok(7,'Rejestracja aktywności',async()=>{
-    await s.ok('importuj',{},ania)
-    assert.ok((await s.ok('porownaj',{},ania)).para,'dwa źródła czekają na decyzję')
-    assert.equal((await s.post('heritage',{typ:'sport'},ania)).s,409,'nierozstrzygnięta aktywność nie zasila odznak')
-    await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ania)
+    const q=plik(okrazenia(START))
+    assert.deepEqual([(await s.ok('importFit',q,ania)).powtorzenie,(await s.ok('importFit',q,ania)).powtorzenie],[false,true])
+    const wpisy=(await s.ok('rejestrFit',{},ania)).wpisy
+    assert.equal(wpisy.length,1)
+    fit=wpisy[0]
+    assert.deepEqual([fit.metry,fit.plan,fit.wersja,fit.aktywna],[METRY,1,1,true])
+    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy,[],'sam import nie jest jeszcze aktywnością w dzienniku')
+    assert.deepEqual((await s.her(ania,{typ:'sport'})).biegi,[],'i nie zasila odznak')
   })
   await krok(8,'Zatwierdzenie aktywności',async()=>{
-    const fit=await s.post('heritage',{typ:'zatwierdzImport',id:'fit/01',plan:1,wersja:1,klucz:'f1'},ania)
-    assert.equal(fit.s,200,'zatwierdzanie FIT zwraca '+fit.s+': One nie ma portu zatwierdzenia importu')
+    const q=zatwierdzenie(fit,'f1')
+    assert.equal((await s.post('heritage',q,trener)).s,403,'trener nie zatwierdza za zawodniczkę')
+    assert.equal((await s.post('heritage',{...q,metry:20000},ania)).s,400,'pomiaru nie da się podać w żądaniu')
+    const decyzja=await s.her(ania,q)
+    assert.deepEqual(decyzja,{stan:'zatwierdzona',dziennik:1})
+    assert.deepEqual(await s.her(ania,q),decyzja,'ponowienie zwraca tę samą decyzję')
+    return 'rzeczywisty port One (bramka-fit.mjs), HTTP 200'
   })
   await krok(9,'Aktualizacja dziennika',async()=>{
     const m=await s.ok('porownaj',{},ania)
-    assert.equal(m.para,undefined)
-    assert.deepEqual(m.wpisy.map(w=>w.metry),[5000])
-    await s.ok('raportBiegu',{cel:'ania'},trener)
-    return 'wpis pochodzi z próbnego importu One po decyzji o duplikacie, nie z zatwierdzonego FIT'
+    assert.deepEqual(m.wpisy.map(w=>[w.dostawca,w.id,w.metry,w.czas,w.dzien]),[['fit',fit.id,METRY,CZAS,'2026-12-23']])
+    assert.deepEqual((await s.ok('raportBiegu',{cel:'ania'},trener)).wpisy.map(w=>w.metry),[METRY])
+    const [zlecony]=(await s.ok('historiaSerii',{},ania)).realizacja
+    assert.deepEqual([zlecony.wykonanie.dostawca,zlecony.wykonanie.procent],['fit',100],'plan rozliczony zatwierdzonym biegiem')
   })
   await krok(10,'Ocena odznak',async()=>{
     const sport=await s.her(ania,{typ:'sport'})
-    assert.ok(sport.spelnione.includes('pierwsza_5tka'))
-    assert.ok(sport.historia.some(h=>h.id==='pierwsza_5tka'&&h.stan==='ważna'))
+    for(const id of ['pierwsza_5tka','pierwsze_10km','dwucyfrowy']){
+      assert.ok(sport.spelnione.includes(id)&&sport.historia.some(h=>h.id===id&&h.stan==='ważna'),id)
+    }
   })
   await krok(11,'Aktualizacja celu',async()=>{
     assert.equal((await s.post('heritage',{typ:'cele',metry:99000,sekundy:3600,dni:3,klucz:'c0'},ania)).s,400,'dystansu celu nie ustala Heritage')
     await s.her(ania,{typ:'profil',nazwa:'Ania',widok:'publiczny',klucz:'p'})
     await s.her(ania,{typ:'cele',sekundy:1500,dni:1,klucz:'c1'})
-    const sport=await s.her(ania,{typ:'sport'})
-    assert.equal(sport.celOne,30000)
-    assert.equal(sport.celImportu.suma,5000)
     assert.deepEqual((await s.her(ania,{typ:'stan'})).cele,{sekundy:1500,dni:1},'cel czasu i regularności zapisany w tabeli One')
-    await s.her(ania,{typ:'cele',sekundy:1800,dni:2,klucz:'c2'})
-    assert.deepEqual((await s.her(ania,{typ:'stan'})).cele,{sekundy:1800,dni:2},'cel zaktualizowany')
+    await s.her(ania,{typ:'cele',sekundy:3000,dni:2,klucz:'c2'})
+    assert.deepEqual((await s.her(ania,{typ:'stan'})).cele,{sekundy:3000,dni:2},'cel zaktualizowany')
     assert.equal((await s.post('heritage',{typ:'cele',sekundy:900,dni:2,klucz:'c2'},ania)).s,409,'ten sam klucz z inną treścią')
-    assert.deepEqual([sport.cele[2].metry,sport.cele[2].sekundy],[5000,1670],'postęp roczny liczony z dziennika One')
+    const {post,celOne,celImportu}=await s.her(ania,{typ:'sport'})
+    assert.deepEqual([celOne,post.dystans.suma,post.dystans.procent,celImportu.suma],[30000,METRY,40,METRY],'zatwierdzony bieg zasila cel tygodnia')
+    assert.deepEqual([post.czas,post.regularnosc],[{wynik:CZAS,cel:3000,osiagnieto:true},{wynik:1,cel:2,osiagnieto:false}])
     return 'zaktualizowano cel czasu i regularności. Dystans celu (30 km) nie ma polecenia zmiany w One'
   })
   await krok(12,'Świadome udostępnienie treningu',async()=>{
-    ela=await zaloguj('ela','gorka','zawodnik')
+    ela=await zaloguj('ela',ORG,'zawodnik')
     await s.her(ela,{typ:'profil',nazwa:'Ela',widok:'publiczny',klucz:'p'})
     await s.her(ania,{typ:'zapros',id:'ela',klucz:'z'})
     await s.her(ela,{typ:'akceptuj',id:'ania',klucz:'a'})
@@ -109,10 +129,12 @@ test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta
     assert.notEqual((await s.post('heritage',{...q,zgoda:false},ania)).s,200,'bez zgody nie ma publikacji')
     await s.her(ania,{...q,zgoda:true})
     wpis=(await s.her(ela,{typ:'stan'})).wpisy[0]
-    assert.equal(wpis.tresc,'Trening · 5000 m')
+    assert.equal(wpis.tresc,'Trening · '+METRY+' m')
   })
   await krok(13,'Komentarz znajomego',async()=>{
+    // Druga zawodniczka przechodzi starszą drogę: próbny import One i decyzja o duplikacie.
     await s.ok('importuj',{},ela)
+    assert.equal((await s.post('heritage',{typ:'sport'},ela)).s,409,'nierozstrzygnięta aktywność nie zasila odznak')
     await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ela)
     await s.her(ela,{typ:'komentarz',id:wpis.id,tresc:'Dobra robota <b>!</b>',klucz:'k1'})
     assert.equal((await s.her(ania,{typ:'stan'})).wpisy[0].komentarze[0].tresc,'Dobra robota <b>!</b>')
@@ -140,23 +162,28 @@ test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta
     assert.ok((await s.ok('powiadomienia',{},ania)).spolecznosc>=1)
   })
   await krok(15,'Korekta aktywności',async()=>{
-    await s.ok('koryguj',{wersja:2,dostawca:'telefon',operacja:'dystans',metry:4000},ania)
-    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy.map(w=>w.metry),[4000])
+    // Poprawiony plik: krótsza rozgrzewka, razem 9500 m. Do nowej decyzji obowiązuje poprzedni wpis.
+    const krocej=l=>{l[0][3]=50000;return l}
+    await s.ok('importFit',plik(okrazenia(START,krocej),{nr:13,id:fit.id}),ania)
+    assert.equal((await s.her(ania,{typ:'sport'})).biegi[0].metry,METRY)
+    assert.equal((await s.post('heritage',zatwierdzenie(fit,'f1',{wersja:2}),ania)).s,409,'korekta wymaga nowego klucza')
+    assert.deepEqual(await s.her(ania,zatwierdzenie(fit,'f2',{wersja:2})),{stan:'zatwierdzona',dziennik:2})
+    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy.map(w=>w.metry),[9500])
     const sport=await s.her(ania,{typ:'sport'})
-    assert.equal(sport.biegi[0].metry,4000)
-    assert.ok(!sport.spelnione.includes('pierwsza_5tka'),'warunek bieżący przeliczony')
-    assert.ok(sport.historia.some(h=>h.id==='pierwsza_5tka'),'historia przyznania zostaje')
-    assert.equal((await s.her(ela,{typ:'stan'})).wpisy[0].tresc,'Trening · 5000 m','korekta nie publikuje nowych danych')
+    assert.equal(sport.biegi[0].metry,9500)
+    assert.ok(!sport.spelnione.includes('dwucyfrowy'),'warunek bieżący przeliczony')
+    assert.ok(sport.historia.some(h=>h.id==='dwucyfrowy'),'historia przyznania zostaje')
+    assert.equal((await s.her(ela,{typ:'stan'})).wpisy[0].tresc,'Trening · '+METRY+' m','korekta nie publikuje nowych danych')
   })
   await krok(16,'Cofnięcie zgody trenerowi',async()=>{
-    trener=await zaloguj('tomasz','gorka','trener')
+    trener=await zaloguj('tomasz',ORG,'trener')
     await s.ok('raportSerii',{cel:'ania'},trener)
     await s.ok('genesis',{typ:'cofnij',odbiorca:'tomasz',zakresy:['treningi'],klucz:'cofnij-1'},ania)
     assert.equal((await s.post('raportSerii',{cel:'ania'},trener)).s,401)
-    trener=await zaloguj('tomasz','gorka','trener')
+    trener=await zaloguj('tomasz',ORG,'trener')
     for(const typ of ['raportSerii','raportBiegu','historiaSerii'])assert.equal((await s.post(typ,{cel:'ania'},trener)).s,403,typ)
     await s.ok('decyzjePlanu',{cel:'ania'},trener)
-    await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Rytmy',metry:6000,id:null,wersja:1},trener)
+    await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Rytmy',metry:6000,id:null,wersja:2},trener)
     const plan=JSON.stringify((await s.ok('historiaSerii',{},ania)).biegi)
     assert.ok(plan.includes('8000')&&plan.includes('6000'),'zgoda na plan obowiązuje: zawodnik widzi stary i nowy bieg')
     assert.deepEqual((await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy,{plan:true,treningi:false,tetno:false,odczucia:false,zywienie:false,wizyty:false})
@@ -178,10 +205,20 @@ test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta
     assert.equal((await s.ok('porownaj',{},wRzece)).wpisy.length,0,'dziennik drugiej organizacji jest osobny')
     assert.deepEqual((await s.her(wRzece,{typ:'stan'})).wpisy,[],'społeczność drugiej organizacji jest osobna')
     assert.deepEqual((await s.ok('genesis',{typ:'zgody'},wRzece)).trenerzy,[])
-    assert.equal((await s.post('zmien',{org:'gorka',rola:'trener'},wRzece)).s,403)
+    assert.equal((await s.post('zmien',{org:ORG,rola:'trener'},wRzece)).s,403)
     assert.equal((await s.ok('genesis',{typ:'ja'},wRzece)).role.length,2)
+    // Ta sama droga w zwykłej nowej organizacji: plan i import działają, zatwierdzenie jest odrzucane.
+    g.polaczZTrenerem('marta',{org:'rzeka',zawodnik:'ania',trener:'marta'})
+    wRzece=await zaloguj('ania','rzeka','zawodnik')
+    await s.ok('genesis',{typ:'udziel',odbiorca:'marta',zakresy:['plan','treningi'],klucz:'zgoda-r'},wRzece)
+    await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),await zaloguj('marta','rzeka','trener'))
+    await s.ok('importFit',plik(okrazenia(START)),wRzece)
+    const [obcy]=(await s.ok('rejestrFit',{},wRzece)).wpisy
+    assert.equal((await s.post('heritage',zatwierdzenie(obcy,'f1'),wRzece)).s,403,'bramka FIT zamknięta poza organizacjami syntetycznymi')
+    assert.deepEqual((await s.ok('porownaj',{},wRzece)).wpisy,[])
+    return 'w zwykłej nowej organizacji zatwierdzenie FIT jest odrzucane (403) i niczego nie zapisuje'
   })
-  const przed={genesis:g.stan(),zgody:g.zgody(SYSTEM,{org:'gorka',zawodnik:'ania'}),historia:g.historiaCzlonkostwa(SYSTEM,{org:'gorka',konto:'ania'})}
+  const przed={genesis:g.stan(),zgody:g.zgody(SYSTEM,{org:ORG,zawodnik:'ania'}),historia:g.historiaCzlonkostwa(SYSTEM,{org:ORG,konto:'ania'})}
   await krok(19,'Restart serwera',async()=>{
     await s.stop()
     g=await s.start()
@@ -191,18 +228,20 @@ test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta
     for(const id of [wRzece,trener,ela])assert.equal((await s.post('kontekst',{},id)).s,401,'sesje sprzed restartu nie działają')
   })
   await krok(20,'Ponowna kontrola historii i uprawnień',async()=>{
-    assert.deepEqual(g.zgody(SYSTEM,{org:'gorka',zawodnik:'ania'}),przed.zgody)
-    assert.deepEqual(g.historiaCzlonkostwa(SYSTEM,{org:'gorka',konto:'ania'}),przed.historia)
-    ania=await zaloguj('ania','gorka','zawodnik')
-    trener=await zaloguj('tomasz','gorka','trener')
-    ela=await zaloguj('ela','gorka','zawodnik')
+    assert.deepEqual(g.zgody(SYSTEM,{org:ORG,zawodnik:'ania'}),przed.zgody)
+    assert.deepEqual(g.historiaCzlonkostwa(SYSTEM,{org:ORG,konto:'ania'}),przed.historia)
+    ania=await zaloguj('ania',ORG,'zawodnik')
+    trener=await zaloguj('tomasz',ORG,'trener')
+    ela=await zaloguj('ela',ORG,'zawodnik')
     assert.equal((await s.post('raportSerii',{cel:'ania'},trener)).s,403)
     await s.ok('decyzjePlanu',{cel:'ania'},trener)
-    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy.map(w=>w.metry),[4000],'korekta przetrwała restart')
+    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy.map(w=>w.metry),[9500],'korekta przetrwała restart')
+    assert.deepEqual(await s.her(ania,zatwierdzenie(fit,'f2',{wersja:2})),{stan:'zatwierdzona',dziennik:2},'decyzja przetrwała restart, bez drugiego naliczenia')
     const plan=JSON.stringify((await s.ok('historiaSerii',{},ania)).biegi)
     assert.ok(plan.includes('8000')&&plan.includes('6000'),'plan przetrwał restart')
     const sport=await s.her(ania,{typ:'sport'})
-    assert.ok(sport.historia.some(h=>h.id==='pierwsza_5tka'),'historia odznak przetrwała restart')
+    assert.ok(sport.historia.some(h=>h.id==='dwucyfrowy'),'historia odznak przetrwała restart')
+    assert.deepEqual(sport.biegi.map(b=>[b.metry,b.sekundy]),[[9500,CZAS]])
     assert.equal((await s.her(ania,{typ:'stan'})).wpisy.find(w=>w.id===wpis.id)?.widok,'prywatny','cofnięta publikacja pozostaje cofnięta')
     const skrzynka=await s.ok('skrzynka',{},ania)
     assert.ok(!skrzynka.zdarzenia.some(z=>z.nr===zdarzenie.nr))
@@ -211,7 +250,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, nowa organizacja i nowe konta
   })
   console.log('\nWSPÓLNY SCENARIUSZ ODBIOROWY')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
-  // Krok 8 pozostaje niezaliczony do czasu powstania portu zatwierdzania FIT w One.
-  // Asercja pilnuje, żeby nie doszedł żaden inny i żeby 501 nie zostało zamaskowane.
-  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>w[0]),[8],'kroki niezaliczone')
+  // Każdy krok musi przejść. Zamknięta bramka w zwykłej organizacji jest częścią kroku 18, nie wyjątkiem.
+  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>w[0]),[],'kroki niezaliczone')
+  assert.equal(wyniki.length,20)
 })

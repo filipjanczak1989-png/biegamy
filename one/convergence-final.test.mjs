@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
+import {okrazenia,zlecenie,plik,zatwierdzenie} from './convergence/fit-probny.mjs'
 
-// Rozszerzony scenariusz końcowy Convergence III. Tryb docelowy: bez kodu operatora, wejście tylko
+// Rozszerzony scenariusz końcowy w dowolnej nowej organizacji. Tryb docelowy: bez kodu operatora, wejście tylko
 // przez dostawcę uwierzytelnienia. Jeden proces HTTP, rzeczywiste moduły Genesis, One i Heritage,
 // dane syntetyczne, jeden restart na samym końcu. Każdy krok dostaje ocenę: zaliczony, częściowy
 // albo niezaliczony. Asercja końcowa pilnuje dokładnej listy ocen, więc blokady nie da się ukryć.
@@ -90,8 +91,14 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     await s.ok('raportBiegu',{cel:'ania'},one['piotr/trener'])
   })
   await krok(7,'Zatwierdzenie importu',async()=>{
-    const fit=await s.post('heritage',{typ:'zatwierdzImport',id:'fit/01',plan:1,wersja:1,klucz:'f1'},one['ania/zawodnik'])
-    assert.equal(fit.s,200,'zatwierdzanie FIT zwraca '+fit.s+': One (708dd1c6) nie ma portu zatwierdzenia importu')
+    // Prawdziwy plik, prawdziwy plan i prawdziwy port. Organizacja jest zwykła, więc bramka jest zamknięta.
+    const ania=one['ania/zawodnik'],przed=await s.ok('porownaj',{},ania)
+    await s.ok('zlecBieg',zlecenie('ania','2026-03-03',{wersja:1}),one['piotr/trener'])
+    await s.ok('importFit',plik(okrazenia(Date.parse('2026-03-03T08:00:00Z')),{plan:2}),ania)
+    const [wpis]=(await s.ok('rejestrFit',{},ania)).wpisy
+    const fit=await s.post('heritage',zatwierdzenie(wpis,'f1'),ania)
+    assert.deepEqual(await s.ok('porownaj',{},ania),przed,'odmowa niczego nie zapisuje')
+    assert.equal(fit.s,200,'bramka FIT jest otwarta tylko dla organizacji syntetycznych bm, klub, fit. W nowej organizacji port odmawia: '+fit.s)
   })
   await krok(8,'Cele',async()=>{
     const ania=one['ania/zawodnik']
@@ -203,7 +210,8 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
   })
   console.log('\nSCENARIUSZ KOŃCOWY CONVERGENCE III')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
-  // Krok 7 czeka na port zatwierdzania FIT w One. Krok 8 czeka na polecenie zmiany dystansu celu.
+  // Krok 7 jest zamknięty celowo: bramka FIT działa tylko w organizacjach syntetycznych. W takiej organizacji
+  // ta sama droga przechodzi w convergence-odbior.test.mjs. Krok 8 czeka na polecenie zmiany dystansu celu.
   // Krok 12 czeka na decyzję One, co dzieje się z biegami zleconymi przez poprzedniego trenera.
   // Każda inna ocena niż poniższa, w obie strony, wymaga świadomej zmiany tej asercji.
   assert.deepEqual(Object.fromEntries(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]])),{7:'niezaliczony',8:'częściowy',12:'częściowy'})
