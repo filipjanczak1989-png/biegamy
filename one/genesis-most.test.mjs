@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {zOne,wykonaj} from './genesis/migracja.mjs'
-import {daneOne,straz,OPERACJE} from './genesis/most-one.mjs'
+import {daneOne,straz,OPERACJE,decyzjaTrenera} from './genesis/most-one.mjs'
 import {dane} from './dane.mjs'
 import {platforma} from './platforma.mjs'
 
@@ -26,8 +26,9 @@ test('dane One odtworzone z Genesis są równoważne oryginałowi i uruchamiają
   oczekiwane.konta.find(k=>k[0]==='solo')[1].sort()
   oczekiwane.osoby.find(o=>o[0]==='fit')[2][0][2]=false
   assert.deepEqual(uproszczone(d),oczekiwane)
+  assert.equal(d.tozsamosc,true)
   assert.deepEqual(d.organizacje.flatMap(o=>o.osoby.map(a=>a.id+'<'+a.trener)),['demo<demo','b2<demo','s1<solo','f1<'])
-  const {osoby,konta,...reszta}=d.organizacje[0],{osoby:o2,...oryginal}=dane.organizacje[0]
+  const {osoby,klienci,...reszta}=d.organizacje[0],{osoby:o2,klienci:k2,...oryginal}=dane.organizacje[0]
   assert.deepEqual(reszta,oryginal,'grafik, sprzęt, pakiet i marka pochodzą bez zmian z One')
   const p=platforma(d,()=>t0)
   const s=p.otworz('demo','bm','trener')
@@ -40,6 +41,8 @@ test('zmiana w Genesis jest widoczna w kolejnym zestawie danych One',()=>{
   const g=swiat()
   g.zmienKonto('b2',{id:'b2',nazwa:'Basia'})
   g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['treningi']})
+  assert.equal(daneOne(g,dane).organizacje[0].osoby.find(a=>a.id==='b2').zgoda,true,'zakres plan nadal obowiązuje, flaga One zostaje')
+  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']})
   g.odbierzRole('demo',{org:'bm',konto:'recepcja',rola:'pracownik',powod:'koniec umowy'})
   const d=daneOne(g,dane)
   const b2=d.organizacje[0].osoby.find(a=>a.id==='b2')
@@ -78,6 +81,10 @@ test('straż sesji: zakresy zgody Genesis obowiązują w operacjach trenera One'
   assert.throws(()=>s.wykonaj(nowa,'raportSerii',{}),kod(403))
   assert.throws(()=>s.wykonaj(nowa,'raportSerii',null),kod(403))
   assert.deepEqual(Object.keys(OPERACJE).filter(t=>!['plan','treningi'].includes(OPERACJE[t])),[])
+  assert.equal(decyzjaTrenera(g,{konto:'demo',org:'bm',rola:'trener'},'nieznanaOperacja','b2').ok,false,'operacja spoza mapy wymaga obu zakresów')
+  g.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan'],tekst:'zgoda-v2'})
+  assert.equal(decyzjaTrenera(g,{konto:'demo',org:'bm',rola:'trener'},'nieznanaOperacja','b2').ok,true)
+  assert.equal(decyzjaTrenera(g,{konto:'demo',org:'bm',rola:'zawodnik'},'raportSerii','b2').ok,false)
 })
 
 test('straż sesji: utrata roli, zawieszenie i koniec relacji zamykają sesję przy następnym żądaniu',()=>{
@@ -119,4 +126,41 @@ test('zmiana dostępu w trakcie operacji One nie zwraca wyniku',()=>{
   }}
   const s=straz(g,opozniona),trener=s.otworz('demo','bm','trener')
   assert.throws(()=>s.wykonaj(trener,'raportSerii',{cel:'b2'}),kod(401))
+})
+
+test('dynamiczna tożsamość: nowa organizacja i nowe konta z Genesis dostają strukturę i numery profili',()=>{
+  const g=genesis(':memory:',{zegar:()=>t0})
+  for(const id of ['tomasz','ania','ela'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  g.zalozOrganizacje('tomasz',{id:'gorka',nazwa:'Biegi Górka',trener:true})
+  for(const id of ['ania','ela'])g.nadajRole('tomasz',{org:'gorka',konto:id,rola:'zawodnik'})
+  g.polaczZTrenerem('tomasz',{org:'gorka',zawodnik:'ania',trener:'tomasz'})
+  const numery=new Map()
+  const numer=(org,konto)=>{const k=org+'/'+konto;if(!numery.has(k))numery.set(k,5+numery.size);return numery.get(k)}
+  const d=daneOne(g,dane,{numer})
+  assert.deepEqual(d.organizacje.map(o=>[o.id,o.nazwa,o.pakiet,o.osoby.map(a=>a.id+'<'+a.trener+':'+a.zgoda)]),
+    [['gorka','Biegi Górka','plus',['ania<tomasz:false','ela<:false']]])
+  assert.deepEqual(d.zakresy,[['gorka/ania',5],['gorka/ela',6]])
+  assert.deepEqual(d.organizacje[0].klienci.map(k=>k.id),['ania','ela'])
+  assert.deepEqual(daneOne(g,dane,{numer}).zakresy,d.zakresy,'numery są stałe przy ponownym budowaniu')
+  assert.throws(()=>daneOne(g,dane,{pakiet:'zmyslony'}),kod(400))
+  assert.deepEqual(daneOne(g,dane).zakresy,[],'bez przydziału numerów zostają tylko profile próbne')
+})
+
+test('powiadomienia tożsamości: właściwy odbiorca, stały identyfikator, bez własnych działań',()=>{
+  const g=swiat()
+  assert.deepEqual(g.powiadomienia('b2','bm').map(z=>z.typ),['Przypisano trenera','Nadano rolę w organizacji'])
+  const przed=g.powiadomienia('b2','bm')
+  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']})
+  assert.deepEqual(g.powiadomienia('b2','bm'),przed,'własna decyzja nie jest powiadomieniem dla wykonującego')
+  assert.equal(g.powiadomienia('demo','bm')[0].typ,'Zawodnik cofnął zgodę')
+  assert.equal(g.powiadomienia('demo','bm')[0].nr.length,64)
+  assert.deepEqual(g.powiadomienia('recepcja','bm').map(z=>z.typ),['Nadano rolę w organizacji'])
+  const ile=g.powiadomienia('demo','bm').length
+  g.nadajRole('demo',{org:'bm',konto:'demo',rola:'pracownik'})
+  assert.equal(g.powiadomienia('demo','bm').length,ile,'rola nadana samemu sobie nie jest powiadomieniem')
+  assert.deepEqual(g.powiadomienia('b2','fit'),[],'bez członkostwa w organizacji nie ma zdarzeń')
+  assert.deepEqual(g.powiadomienia('solo','bm'),[])
+  g.opuscOrganizacje('b2',{org:'bm'})
+  assert.deepEqual(g.powiadomienia('b2','bm'),[],'po odejściu zdarzenia organizacji znikają')
+  assert.equal(g.powiadomienia('demo','bm')[0].typ,'Podopieczny zakończył współpracę')
 })

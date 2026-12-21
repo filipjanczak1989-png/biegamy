@@ -3,43 +3,62 @@ import {wymagaj,blad,PLATFORMA} from './zdarzenia.mjs'
 
 // Most do platformy One bez zmian w jej plikach. Genesis jest źródłem tożsamości,
 // ról, relacji i zgód. One zachowuje plan, serie, wizyty i sesje.
-export const ZAKRES_ONE='treningi'
+// Flaga zgody w One oznacza wyłącznie "trener ma jakikolwiek zakres trenerski".
+// O tym, co wolno w konkretnej operacji, rozstrzyga zakres w Genesis.
+export const ZAKRESY_TRENERSKIE=Object.freeze(['plan','treningi'])
 // Operacje trenera w One i zakres zgody, którego wymagają w Genesis.
-export const OPERACJE=Object.freeze({raportSerii:'treningi',raportBiegu:'treningi',historiaSerii:'treningi',
-  decyzjePlanu:'plan',szkic:'plan',zatwierdz:'plan',odrzuc:'plan'})
-
-// Dane dla platforma(): struktura organizacji ze wzorca One, tożsamość z Genesis.
-// One zna jednego trenera i jedną flagę zgody na zawodnika.
-export function daneOne(g,wzorzec){
-  wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
-  const {konta}=g.spis(SYSTEM)
-  const miejsca=new Map(wzorzec.konta.flatMap(k=>k.role.map(r=>[k.id+'/'+r.org+'/'+r.rola,r.miejsca])))
-  const znane=new Set(wzorzec.organizacje.map(o=>o.id).filter(id=>g.spis(SYSTEM).organizacje.includes(id)))
-  const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[]}
-  for(const id of konta){
-    const role=g.kontekst(id).role.filter(r=>r.org===PLATFORMA||znane.has(r.org))
-      .map(r=>({org:r.org,rola:r.rola,miejsca:miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))
-    wynik.konta.push({id,role})
+export const OPERACJE=Object.freeze({
+  decyzjePlanu:'plan',szkic:'plan',zatwierdz:'plan',odrzuc:'plan',plan:'plan',zlecBieg:'plan',kopiujBiegi:'plan',cofnijKopie:'plan',
+  historiaBiegow:'plan',decyzjaBiegu:'plan',
+  raportSerii:'treningi',raportBiegu:'treningi',historiaSerii:'treningi',pomiary:'treningi',pomiar:'treningi',ocenaBiegu:'treningi',
+  uwagaBiegu:'treningi',ocenaSerii:'treningi',sezon:'treningi',komentuj:'treningi',rejestrFit:'treningi'})
+// Decyzja dla operacji trenera wskazującej zawodnika. Operacja spoza mapy wymaga obu zakresów.
+export function decyzjaTrenera(g,{konto,org,rola},typ,cel){
+  const zakresy=Object.hasOwn(OPERACJE,typ)?[OPERACJE[typ]]:ZAKRESY_TRENERSKIE
+  for(const zakres of zakresy){
+    const d=g.moze({konto,org,rola,akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres})
+    if(!d.ok)return d
   }
-  const {organizacje}=g.spis(SYSTEM)
-  for(const w of wzorzec.organizacje){
-    // Organizacja i profil istnieją w One tylko wtedy, gdy istnieją w Genesis.
-    if(!organizacje.includes(w.id))continue
-    const o=structuredClone(w)
-    o.nazwa=g.organizacja(o.id).nazwa
-    o.osoby=o.osoby.filter(a=>konta.includes(a.id)&&g.kontekst(a.id).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))
-    o.klienci=o.klienci.filter(k=>o.osoby.some(a=>a.id===k.id))
+  return {ok:true,powod:'relacja i zgoda'}
+}
+const ktorykolwiek=(g,org,trener,cel)=>ZAKRESY_TRENERSKIE.some(zakres=>
+  g.moze({konto:trener,org,rola:'trener',akcja:'podopieczny.czytaj',cel,zakres}).ok)
+
+// Dane dla platforma(): tożsamość z Genesis, struktura studia ze wzorca One.
+// Organizacja spoza wzorca powstaje z pustego szablonu, nowy zawodnik z profilu wzorcowego.
+// numer(org,konto) przydziela trwały numer profilu po stronie One. Bez niego obsługiwane są
+// tylko profile próbne o stałych numerach.
+export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
+  wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
+  wymagaj(wzorzec.katalog.some(p=>p.id===pakiet),400)
+  const {konta,organizacje}=g.spis(SYSTEM)
+  const miejsca=new Map(wzorzec.konta.flatMap(k=>k.role.map(r=>[k.id+'/'+r.org+'/'+r.rola,r.miejsca])))
+  const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[],tozsamosc:true,zakresy:[]}
+  const konteksty=new Map(konta.map(id=>[id,g.kontekst(id)]))
+  const wzorOrg=wzorzec.organizacje[0],wzorOsoby=wzorOrg.osoby[0]
+  for(const id of konta){
+    wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))})
+  }
+  // Kolejność wzorca zostaje, nowe organizacje i profile dochodzą na końcu.
+  const kolejnosc=[...wzorzec.organizacje.map(o=>o.id).filter(id=>organizacje.includes(id)),
+    ...organizacje.filter(id=>!wzorzec.organizacje.some(o=>o.id===id))]
+  for(const id of kolejnosc){
+    const w=wzorzec.organizacje.find(o=>o.id===id)
+    const o=w?structuredClone(w):{...structuredClone(wzorOrg),id,pakiet,osoby:[],klienci:[],sprzet:[],wydarzenia:[],wykorzystane:0,
+      miejsca:[structuredClone(wzorOrg.miejsca[0])],marka:{...structuredClone(wzorOrg.marka),znak:id.slice(0,3).toUpperCase()}}
+    o.nazwa=g.organizacja(id).nazwa
+    const zawodnicy=konta.filter(k=>konteksty.get(k).role.some(r=>r.org===id&&r.rola==='zawodnik'))
+    const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))
+    o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,metry:[],tetno:null})
+    o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:4})
     for(const a of o.osoby){
-      const k=g.kontekst(a.id)
-      const trenerzy=g.trenerzy(SYSTEM,{org:o.id,zawodnik:a.id})
-      wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+o.id+'/'+a.id)
-      a.nazwa=k.nazwa
+      const trenerzy=g.trenerzy(SYSTEM,{org:id,zawodnik:a.id})
+      wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+id+'/'+a.id)
+      a.nazwa=konteksty.get(a.id).nazwa
       a.trener=trenerzy[0]??''
-      a.zgoda=trenerzy.length===1&&g.moze({konto:a.trener,org:o.id,rola:'trener',akcja:'podopieczny.czytaj',cel:a.id,zakres:ZAKRES_ONE}).ok
-    }
-    for(const k of o.klienci){
-      const osoba=o.osoby.find(a=>a.id===k.id)
-      if(osoba)k.nazwa=osoba.nazwa
+      a.zgoda=trenerzy.length===1&&ktorykolwiek(g,id,a.trener,a.id)
+      o.klienci.find(k=>k.id===a.id).nazwa=a.nazwa
+      if(numer)wynik.zakresy.push([id+'/'+a.id,numer(id,a.id)])
     }
     wynik.organizacje.push(o)
   }
@@ -74,9 +93,8 @@ export function straz(g,p){
   }
   function wykonaj(id,typ,q={}){
     const u=sprawdz(id)
-    const zakres=OPERACJE[Object.hasOwn(OPERACJE,typ)?typ:'']
-    if(zakres){
-      const d=g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel:q?.cel,zakres})
+    if(u.rola==='trener'&&(Object.hasOwn(OPERACJE,typ)||q?.cel!==undefined)){
+      const d=decyzjaTrenera(g,u,typ,q?.cel)
       wymagaj(d.ok,403,d.powod)
     }
     const wynik=p.wykonaj(id,typ,q)
