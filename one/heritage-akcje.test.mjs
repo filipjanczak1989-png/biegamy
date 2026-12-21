@@ -52,3 +52,12 @@ test('brak zgody, duplikat konta, obca organizacja i zmiana regulaminu przerywaj
   assert.throws(proba(db,()=>({...e,wersja:++wersja}),[]))
   db.close()
 })
+import {mojWklad} from './heritage/akcje.mjs'
+test('V · moje pozycje wyjaśniają wspólny limit, bez World i aktywności innej osoby',()=>{
+  const k={org:'bm',konto:'a'}
+  const zmiany=['gps','recznie','world'].map((zrodlo,i)=>({id:'i'+i,zrodlo,metry:4000,typ:'Spokojny',ext:null,wersja:1,aktywna:true,utc:t-100+i}))
+  const m={...k,zakres:'akcja',zmiany,sprawdzAktualnosc(){}}
+  assert.deepEqual(mojWklad(m,okno,t,k).pozycje.map(x=>x.metry),[4000,1000])
+  assert.throws(()=>mojWklad(m,okno,t,{...k,konto:'b'}))
+  assert.deepEqual(mojWklad(m,{...okno,zamknieta:true},t,k).pozycje,[])
+})

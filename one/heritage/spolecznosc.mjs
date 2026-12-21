@@ -1,3 +1,5 @@
+import {magazyn} from './magazyn.mjs'
+import {strona} from './strony.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {aktywnosci} from './reguly.mjs'
 import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
@@ -23,19 +25,12 @@ function bezpieczna(s){
   try{return nazwa(s)}catch{return 'Biegacz'}
 }
 const para=(r,a,b)=>r.od===a&&r.do===b||r.od===b&&r.do===a
-const pusty=()=>({osoby:[],relacje:[],wpisy:[],pojedynki:[]})
-
-// Mała, lokalna organizacja próbna. Odczyt i zapis jednego agregatu pod blokadą SQLite.
-// Zakres i funkcja dostarczająca aktywności pochodzą z serwera, nigdy z żądania.
-export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
-  db.exec(`CREATE TABLE IF NOT EXISTS heritage_grupy(org TEXT PRIMARY KEY, stan TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS heritage_zadania(org TEXT, kto TEXT, klucz TEXT, podpis TEXT,
-    PRIMARY KEY(org,kto,klucz))`)
-  const pobierz=db.prepare('SELECT stan FROM heritage_grupy WHERE org=?')
-  const zapisz=db.prepare('INSERT OR REPLACE INTO heritage_grupy VALUES(?,?)')
+export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={},przerwij}={}){
+  const {oczekujace=5,dziennie=10,naPare=5,waznosc=7*86400000}=polityka
+  sprawdz([oczekujace,dziennie,naPare,waznosc].every(n=>Number.isSafeInteger(n)&&n>0))
+  const zakres=magazyn(db,{zegar,przerwij})
   const bylo=db.prepare('SELECT podpis FROM heritage_zadania WHERE org=? AND kto=? AND klucz=?')
   const zapamietaj=db.prepare('INSERT INTO heritage_zadania VALUES(?,?,?,?)')
-  function dane(org){return JSON.parse(pobierz.get(org)?.stan??'null')??pusty()}
   function kontekst(podmiot,s){
     const {org,kto}=podmiot
     sprawdz([org,kto].every(x=>typeof x==='string'&&/^[a-z0-9_-]{1,48}$/.test(x)),403)
@@ -58,7 +53,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
       const wpisy=s.wpisy.filter(widac).map(p=>({...projekcja(p),komentarze:p.komentarze.filter(k=>widoczny(k)&&profil(k.autor)).map(projekcja)}))
       const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.id)
       const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&profil(d.od)&&profil(d.do))
-        .map(({zgodaAutora,zgodaAdresata,wyslano,...d})=>d)
+        .map(({zgodaAutora,zgodaAdresata,wyslano,wygasa,...d})=>d)
       let pisanie=false
       if(ocen)try{pisanie=mozePisac()}catch{podmiot.sprawdz?.()}
       return {kto,mozePisac:pisanie,osoby,wpisy,pojedynki,blokady:moje('blok'),
@@ -89,10 +84,21 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
         Object.defineProperty(s.cele,kto,{value:{metry,sekundy,dni},enumerable:true,configurable:true})
         return
       }
-      if(['post','udostepnij','komentarz','zglos'].includes(typ))sprawdz(mozePisac(),403)
-      const dzis=x=>x.autor===kto&&kluczDaty(new Date(x.kiedy))===kluczDaty(new Date(teraz))
+      if(['post','udostepnij','komentarz','zglos','reakcja','edytuj'].includes(typ))sprawdz(mozePisac(),403)
+      if(['edytuj','reakcja'].includes(typ)){
+        const w=s.wpisy.find(x=>x.id===id)
+        sprawdz(w&&widac(w)&&!w.ukryty,404)
+        if(typ==='reakcja')sprawdz(typeof q.brawo==='boolean'&&w.autor!==kto)
+        else{
+          sprawdz(w.autor===kto&&w.rodzaj==='tekst'&&(w.rewizja??0)===q.rewizja,409)
+          w.tresc=tekst(q.tresc)
+          w.rewizja=q.rewizja+1
+          w.edytowano=teraz
+        }
+        return
+      }
       if(typ==='post'||typ==='udostepnij'){
-        sprawdz(s.wpisy.filter(dzis).length<10,429)
+        sprawdz(zakres(podmiot).licz('wpisy')<10,429)
         sprawdz(widoki.includes(q.widok))
         let tresc
         if(typ==='udostepnij'){
@@ -102,7 +108,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
             (q.pola==='dystans'||b.sekundy))
           tresc='Trening · '+b.metry+' m'+(q.pola==='dystans'?'':' · '+b.sekundy+' s')
         }else tresc=tekst(q.tresc)
-        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,tresc,widok:q.widok,komentarze:[]})
+        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,rodzaj:typ==='post'?'tekst':'trening',tresc,widok:q.widok,komentarze:[]})
         return
       }
       if(['zglos','usun','komentarz','cofnij','usunKomentarz'].includes(typ)){
@@ -121,7 +127,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
           sprawdz(k&&(k.autor===kto||p.autor===kto),404)
           p.komentarze=p.komentarze.filter(c=>c!==k)
         }else if(typ==='komentarz'){
-          sprawdz(s.wpisy.flatMap(w=>w.komentarze).filter(dzis).length<30,429)
+          sprawdz(zakres(podmiot).licz('komentarze')<30,429)
           sprawdz(!p.ukryty&&widac(p)&&!blok(kto,p.autor),404)
           p.komentarze.push({autor:kto,tresc:tekst(q.tresc),id:randomUUID(),kiedy:teraz})
         }else{
@@ -206,17 +212,30 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
         if(porownanie)sprawdz(q.zgoda===true,403)
         sprawdz(['km','count','pace_5k'].includes(q.tryb)&&Number.isInteger(q.dni)&&q.dni>=3&&q.dni<=60)
         const moje=s.pojedynki.filter(d=>d.od===kto)
-        sprawdz(moje.filter(d=>d.stan==='oczekuje').length<5,429)
+        sprawdz(moje.filter(d=>d.stan==='oczekuje').length<oczekujace,429)
         const dzien=kluczDaty(new Date(teraz))
-        sprawdz(moje.filter(d=>d.wyslano!=null&&kluczDaty(new Date(d.wyslano))===dzien).length<10,429)
-        s.pojedynki.push({wyslano:teraz,id:randomUUID(),zgodaAutora:q.zgoda===true,od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
+        sprawdz(moje.filter(d=>d.wyslano!=null&&kluczDaty(new Date(d.wyslano))===dzien).length<dziennie,429)
+        sprawdz(moje.filter(d=>d.do===id&&d.stan==='oczekuje').length<naPare,429)
+        s.pojedynki.push({wygasa:teraz+waznosc,wyslano:teraz,id:randomUUID(),zgodaAutora:q.zgoda===true,od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
         return
       }
       sprawdz(false)
     }
     return {stan,wykonaj}
   }
-  function czytaj(p){return kontekst(p,dane(p.org)).stan()}
+  function czytaj(p,q=null,ocen=true){
+    db.exec('SAVEPOINT odczyt_hv')
+    try{
+      const z=zakres(p)
+      z.wygas()
+      const s=typeof q==='string'?z.osobiste(q==='skrzynka'):z.strona(q??{},!q)
+      const stan=kontekst(p,s).stan(ocen)
+      p.sprawdz?.()
+      const wynik=q&&typeof q==='object'?strona(stan,{...q,po:null,szukaj:''}):stan
+      db.exec('RELEASE odczyt_hv')
+      return wynik
+    }catch(e){db.exec('ROLLBACK TO odczyt_hv; RELEASE odczyt_hv');throw e}
+  }
   function zmien(p,q){
     sprawdz(q&&typeof q.klucz==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(q.klucz))
     // Starsze wpisy używają kolejności pól pierwszego żądania.
@@ -225,18 +244,20 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
     const args=[p.org,p.kto,q.klucz]
     db.exec('BEGIN IMMEDIATE')
     try{
-      const s=dane(p.org),k=kontekst(p,s)
+      const z=zakres(p)
+      z.wygas()
       const stary=bylo.get(...args)
       if(stary)sprawdz(stary.podpis===podpis||stary.podpis===hash(JSON.stringify(q)),409)
       else{
-        k.wykonaj(q)
-        zapisz.run(p.org,JSON.stringify(s))
+        const {s,zapisz}=z.doZmiany(q)
+        kontekst(p,s).wykonaj(q)
+        zapisz()
         zapamietaj.run(...args,podpis)
       }
       p.sprawdz?.()
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
-    return kontekst(p,dane(p.org)).stan(false)
+    return czytaj({...p,sprawdz:undefined},null,false)
   }
   // Wyłącznie dla zaufanego serwera moderacji. Bez odtwarzania usuniętej treści.
   function moderuj(autoryzuj,{org,id,komentarz=null,ukryty,powod,nr}){
@@ -246,16 +267,16 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
     try{
       const kto=autoryzuj(org)
       sprawdz(typeof kto==='string'&&kto.trim(),403)
-      const s=dane(org),p=s.wpisy.find(w=>w.id===id)
+      const {s,zapisz}=zakres({org,kto}).doZmiany({typ:'moderuj',id,komentarz}),p=s.wpisy[0]
       const cel=komentarz===null?p:p?.komentarze.find(c=>c.id===komentarz)
       sprawdz(cel&&cel.zgloszenia?.length,404)
-      s.moderacja??=[]
-      const ostatnia=s.moderacja.findLast(z=>z.id===id&&z.komentarz===komentarz)
-      sprawdz((ostatnia?.nr??0)===nr,409)
-      s.moderacja.push({id,komentarz,ukryty,kto,powod:opis,nr:nr+1,czas:zegar()})
+      const ostatnia=db.prepare("SELECT dane FROM hv_moderacja WHERE org=? AND rodzic=? AND json_extract(dane,'$.decyzja.komentarz') IS ? ORDER BY nr DESC LIMIT 1").get(org,id,komentarz)
+      sprawdz((ostatnia?JSON.parse(ostatnia.dane).decyzja.nr:0)===nr,409)
+      const decyzja={id,komentarz,ukryty,kto,powod:opis,nr:nr+1,czas:zegar()}
+      db.prepare('INSERT INTO hv_moderacja(org,id,rodzic,dane) VALUES(?,?,?,?)').run(org,randomUUID(),id,JSON.stringify({decyzja}))
       cel.ukryty=ukryty
       sprawdz(autoryzuj(org)===kto,403)
-      zapisz.run(org,JSON.stringify(s))
+      zapisz()
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
   }

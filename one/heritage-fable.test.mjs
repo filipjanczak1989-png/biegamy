@@ -145,3 +145,21 @@ test('F5 · identyczna odpowiedź podczas próby blokady nieznanego i ukrytego p
   await z(b,profil('Prywatny','prywatny'))
   assert.deepEqual(await z(a,{typ:'blok',id:b}),await z(a,{typ:'blok',id:'brak'}))
 })
+test('F3 · globalny limit przy różnych przeciwnikach',async t=>{
+  const {z}=await para(t)
+  for(let i=0;i<6;i++)await z('o'+i,profil('Osoba'))
+  for(let i=0;i<5;i++)await z(a,{...duel,id:'o'+i})
+  await assert.rejects(z(a,{...duel,id:'o5'}),{kod:429})
+})
+test('F5 · projekcja zdarzeń usuwa relację po ukryciu profilu',async t=>{
+  const {z,db}=await para(t)
+  await z(a,{typ:'obserwuj',id:b})
+  await z(b,profil('Profil','prywatny'))
+  assert.deepEqual(spolecznosc(db).czytaj({org:'bm',kto:a},'skrzynka').relacje,[])
+})
+test('F6 · most nie przesyła dystansu do zapisu nawet przy innym porcie One',t=>{
+  const {db}=lab(t)
+  const p={kontekst:()=>({konto:a,org:'bm',rewizja:1,rola:'zawodnik',wygasa:Date.now()+10000})}
+  const api=most(db,p,Date.now,undefined,{one:{zapisz:()=>({})}})
+  return assert.rejects(api(sesja(a),{typ:'cele',metry:1200,sekundy:500,dni:1,klucz:'q'}))
+})

@@ -15,7 +15,7 @@ import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
 const pliki=new Map([['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 for(const f of ['galeria.mjs','wspolny.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
-for(const f of ['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']){
+for(const f of ['tlo-mapy','brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']){
   pliki.set('/assets/miasto/'+f+'.webp','../assets/miasto/'+f+'.webp')
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
@@ -183,6 +183,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         }
         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
+      if(heritage&&['importuj','rozstrzygnij','koryguj'].includes(typ))heritage.uniewaznij(p.kontekst(sesja))
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
     finally{for(const sprawdz of czuwanie.values())sprawdz()}
