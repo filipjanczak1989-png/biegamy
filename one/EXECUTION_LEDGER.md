@@ -158,3 +158,5 @@ P1 CP-03 • APP-002. Trener może zapisać jedną odpowiedź na wersję udostę
 P1 APP-008 • wspólny katalog WWW i IndexedDB w pakiecie testowym. Edycja produktu zachowuje identyfikator i powiązania także dla starego przepisu bez id składnika. Przeliczenie takiego przepisu wymaga zgody, nie zmienia historii. Bez historii każdej rewizji etykiety, planowania i ulubionych. Wersja kodu Android 0.10-local, kwalifikacja Samsunga pozostaje otwarta.
 
 P1 CP-03 ae3a8cdb5ce7f133bf85c2371994e4558497d369 • odpowiedź na aktualne odczucia. APP-008 2b31f415b4083822b80dcc42cd131b59c2000c68 • etykieta i historia. Dowody i ograniczenia w TEST_RESULTS.md oraz UX_AUDIT.md. Poprawiono nieaktualny link w macierzy bez zmiany statusu. Następna kontrola ponowienia przy wycofaniu zgody.
+
+P1 NUT-02 • IMPLEMENTED w zakresie wyboru celu, 0ed58e5f2b3a353b7caa7712359c5f91d81adf23. Wspólny posilki.mjs w dzienniku i bilansie. Najpóźniejsza data obowiązywania, w jej obrębie ostatnia zmiana, również wyłączenie. Dowody i odtworzenie w TEST_RESULTS i FABLE_HANDOFF. Ryzyko starego APK i błędnego zegara przy tworzeniu wpisu. Następne CP-03 w NEXT_TASKS.
