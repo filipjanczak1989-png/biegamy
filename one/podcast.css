@@ -11,3 +11,8 @@ b{color:#ff8855;font-size:2.3vw;letter-spacing:.08em}
 
 #postac.zatrzymany *,#postac.mowa .cz-usta{animation:none!important;transition:none!important}
 .lustro #napis:empty::after{content:"Czesław · bez kamery"}
+
+.pokaz #napis{display:none}
+.pokaz #postac{grid-column:1/-1}
+.pokaz #postac>svg{width:min(96vw,74.4167vh);height:94vh}
+.pokaz body>div,.pokaz>div{display:none}

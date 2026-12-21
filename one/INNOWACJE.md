@@ -5,7 +5,7 @@ Wersja 1. Zakres dodatkowy poza 179 wymaganiami. Żadna z poniższych funkcji ni
 ID | Zakres | Zależności | Kryterium pierwszej pełnej próby | Ograniczenia
 ---|---|---|---|---
 INN-01 | Czesław Live Podcast | NEXT-005, NEXT-006, NEXT-017, QA-003 | Profil próbny, scenariusz, akceptacja każdego pytania, kolejka, gesty, napisy, wyciszenie, widok OBS i eksport zaznaczenia | [Plansza](widoki/xii-obs.jpg), kolejka i próbna zgoda z cofnięciem w odcinek.test.mjs. Bez nagrywania i prawdziwych danych.
-INN-02 | Showtime | NEXT-014, NEXT-018 | Dwa scenariusze oprowadzania z żartem, przedstawieniem dostępnych urządzeń, zaproszeniem i przerwaniem | Gesty fizyczne wyłącznie w symulatorze
+INN-02 | Showtime | NEXT-014, NEXT-018 | Dwa scenariusze oprowadzania z żartem, przedstawieniem dostępnych urządzeń, zaproszeniem i przerwaniem | [Trasa](widoki/noc-studio.jpg), [pełny ekran](widoki/noc-pelny.jpg), [telefon](widoki/noc-zaproszenie.jpg), proba.mjs --pokaz. Bez gestów fizycznych i odbioru nagłośnienia
 INN-03 | Smart Kit | DEV-007, ORG-011 | Profil tabletu, uchwytu i czujnika dla bieżni, roweru i orbitreka. Ręczne sterowanie interfejsem, symulacja, utrata BLE i FTMS | Bez poleceń zmiany obciążenia
 INN-04 | Reaction Lab | WORLD-006, DATA-006 | Cele dotykowe, kolory, krok, pamięć i koordynacja, osobny ranking indywidualny i grupowy | Pomiar opóźnień i kwalifikacja świateł
 INN-05 | Party | WORLD-016, DATA-006 | Rodziny, drużyny, sztafeta, turniej studia i powrót po przerwie | Punkty gry poza sportem i akcjami

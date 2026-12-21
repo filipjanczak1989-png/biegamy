@@ -448,6 +448,13 @@ async function trener(){
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
+  if(s.obsluga)przycisk(root,'Oprowadź gościa',async()=>{
+    zamknijModul()
+    const kontrola=otwarty=new AbortController()
+    const {prezentacja}=await import('/pokaz.mjs')
+    if(!kontrola.signal.aborted)prezentacja({root,el,lista,api,powrot:()=>wykonaj(pokaz),
+      sygnal:kontrola.signal,stanowiska:s.stanowiska.map(w=>w.id)})
+  })
   if(wl)przycisk(root,'Podcast Studio',async()=>{
     zamknijModul()
     const {podcast}=await import('/podcast.mjs')

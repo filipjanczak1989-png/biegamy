@@ -4,6 +4,10 @@ const podpis=document.getElementById('napis')
 const postac=scena.querySelector('.cz-postac')
 const zrodlo=parent===window?opener:parent
 const lustro=location.hash==='#lustro'
+if(location.hash==='#pokaz'){
+  document.body.classList.add('pokaz')
+  document.querySelector('b').textContent='BiegaMy · Witaj w studiu'
+}
 if(lustro){
   document.body.classList.add('lustro')
   document.querySelector('b').textContent='BiegaMy · TRENING RĘCZNY'

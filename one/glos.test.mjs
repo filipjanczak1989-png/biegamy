@@ -188,3 +188,25 @@ test('Systemowy lektor sprawdza pytanie przed syntezą. Stop i brak dostępu wyk
     assert.equal(odegrane.length,2)
   }finally{sygnal.abort()}
 })
+
+test('Spóźniona lista modeli nie nadpisuje komunikatu o braku emisji',async t=>{
+  const {lektor}=await import('./glos.mjs')
+  const sygnal=new AbortController()
+  const modele=Promise.withResolvers()
+  const opis={}
+  const poprzedni=globalThis.cancelAnimationFrame
+  globalThis.cancelAnimationFrame=()=>{}
+  t.after(()=>{
+    sygnal.abort()
+    if(poprzedni)globalThis.cancelAnimationFrame=poprzedni
+    else delete globalThis.cancelAnimationFrame
+  })
+  const glos=lektor({el:(_,typ)=>typ==='output'?opis:{},lista:()=>({value:'auto',selectedIndex:0}),
+    pokaz(){},sygnal:sygnal.signal,sterowanie:false,api:()=>modele.promise})
+  glos.mow({tekst:publiczne[0],publiczny:true})
+  await new Promise(r=>setImmediate(r))
+  assert.equal(opis.textContent,'Głos niedostępny · napisy')
+  modele.resolve([])
+  await new Promise(r=>setImmediate(r))
+  assert.equal(opis.textContent,'Głos niedostępny · napisy')
+})

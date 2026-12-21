@@ -1,10 +1,24 @@
+// Wyłącznie teksty publiczne. Nie przyjmujemy danych klienta ani tekstu z profilu.
+export const kwestie=Object.freeze({
+  trener:'Cześć, tu Czesław! Trener starej szkoły. Gwizdek mam, ale sąsiedzi prosili, żeby został w kieszeni.',
+  my:'W BiegaMy łączymy trening, spotkania i pomaganie. Możesz zacząć od jednej spokojnej wizyty.',
+  studio:'Wybierasz termin w Moich wizytach. Gdy zabraknie miejsc, możesz zapisać się na listę oczekujących.',
+  sala:'W tej konfiguracji mamy dwie bieżnie, dwa rowery i orbitrek. Recepcja przypisuje miejsce. Maszynę obsługujesz ręcznie.',
+  lustro:'W Smart Mirror pokazuję ruch i prowadzę serię. Powtórzenia potwierdzasz samodzielnie. Kamera nie ocenia Twojej techniki.',
+  gra:'W BiegaMy World czeka trasa nad jeziorem. Punkty zostają w grze, a kilometry z gry nie zasilają zbiórek.',
+  plan:'W Coach Pro trener rozpisuje tempo, odcinki i przerwy. W historii biegu możesz opisać każde powtórzenie.',
+  klub:'Biegać można w pojedynkę. Pogadać po biegu lepiej razem. W tej wersji rozmowy ćwiczymy na kontach testowych.',
+  dobro:'Miasto Dobra łączy bieganie z pomocą. Każda akcja ma własne zasady. Podczas pokazu niczego nie doliczamy.',
+  koniec:'Od czego zaczniemy? Zapytaj w recepcji o krótką serię z Czesławem. Ja już mam czapkę na głowie!'
+})
 export const publiczne=Object.freeze([
   'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',
   'Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.',
   'Pierwsza seria za nami. Odpocznij przed kolejną.',
   'Obie serie za nami! Dobra robota.',
   'Ruszamy. Własne tempo, bez pośpiechu.',
-  'Druga seria. Liczymy tylko potwierdzone ruchy.'
+  'Druga seria. Liczymy tylko potwierdzone ruchy.',
+  ...Object.values(kwestie)
 ])
 const klasy=['bezpieczenstwo','awaria','trener','sesja','komentarz','promocja']
 // Wspólna kolejka. Każde zatrzymanie unieważnia spóźnione zdarzenia.
@@ -93,13 +107,13 @@ export function otwarcie(probki){
   return Math.min(4,Math.round(20*Math.sqrt(suma/probki.length)))||0
 }
 
-export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
+export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},sterowanie=true,poEmisji=()=>{}}){
   const syn=globalThis.speechSynthesis
   const pamiec=new Map()
   const wybierz=lista(rodzic,'Głos',[['auto','Automatyczny · lokalny']])
   const tempo=lista(rodzic,'Tempo',[['0.85','Spokojne'],['1','Normalne'],['1.15','Żwawe']],'1')
   const opis=el(rodzic,'output','Sprawdzam głosy…')
-  let modele=[],audio,wyciszony=false,klatka,obecny,kanal=''
+  let modele=[],audio,wyciszony=false,klatka,obecny,kanal='',rozpoczeto=false
   function odswiez(){
     const poprzedni=wybierz.value
     wybierz.length=1
@@ -107,7 +121,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
     for(const v of polskie(syn))el(wybierz,'option',v.name).value='system:'+v.voiceURI
     wybierz.value=poprzedni
     if(wybierz.selectedIndex<0)wybierz.selectedIndex=0
-    if(!obecny)opis.textContent=wybierz.length>1?'Dostępne głosy lokalne':'Brak lokalnego głosu polskiego. Zostają napisy.'
+    if(!rozpoczeto)opis.textContent=wybierz.length>1?'Dostępne głosy lokalne':'Brak lokalnego głosu polskiego. Zostają napisy.'
   }
   syn?.addEventListener('voiceschanged',odswiez,{signal:sygnal})
   odswiez()
@@ -244,8 +258,9 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
   const silnik=kolejka(zacznij,(stan,w,dane)=>{
     if(stan==='usta')return pokaz({usta:dane})
     clearTimeout(klatka)
-    pauza.textContent=stan==='pauza'?'Wznów':'Pauza'
+    if(pauza)pauza.textContent=stan==='pauza'?'Wznów':'Pauza'
     if(stan==='czeka'){
+      rozpoczeto=true
       obecny=w
       opis.textContent='Przygotowuję głos…'
     }else if(stan==='start'||stan==='wznow'){
@@ -258,10 +273,12 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
     }else{
       obecny=null
       pokaz(stan==='blad'?w:null)
+      if(stan==='blad'||stan==='koniec')poEmisji(stan==='koniec')
       opis.textContent=stan==='blad'?(wyciszony?'Wyciszono · napisy':'Głos niedostępny · napisy'):stan==='stop'?'Zatrzymano':'Koniec · '+(silnik.ms()/1000).toFixed(1)+' s'
     }
   })
   function guzik(tekst,akcja){
+    if(!sterowanie)return null
     const b=el(rodzic,'button',tekst)
     b.onclick=akcja
     return b

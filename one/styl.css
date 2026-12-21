@@ -174,3 +174,25 @@ dialog.emisja p{margin:0 0 16px}
 
 .odcinek .cele-etapu{grid-column:1/-1;margin:0}
 label[hidden]{display:none}
+
+.pokazStudia{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:1rem;margin-top:2rem}
+.pokazStudia iframe{width:100%;height:min(55vh,480px);grid-row:1/4;border:0}
+.pokazStudia h2{color:#ff8855;margin:0;align-self:end}
+.pokazStudia p{font-size:clamp(1.3rem,2.4vw,2.3rem);line-height:1.32;margin:0}
+.pokazStudia .wiersz{align-self:start;margin:0}
+.pokazStudia [hidden]{display:none}
+@media(max-width:720px){
+  .pokazStudia{display:flex;flex-direction:column;align-items:stretch}
+  .pokazStudia iframe{height:25vh}
+  .pokazStudia h2{align-self:start}
+}
+
+.pokazStudia + [hidden]{display:none}
+.pokazStudia:fullscreen{background:#07070a;margin:0;padding:4vw;overflow:auto}
+.pokazStudia:fullscreen p{font-size:clamp(1.3rem,3vw,4rem)}
+@media(max-width:720px){
+  .pokazStudia{scroll-margin-top:1rem}
+  .pokazStudia .wiersz{gap:8px;align-self:stretch}
+  .pokazStudia .wiersz button{flex:1 1 auto;width:auto;padding-inline:10px}
+  .pokazStudia .wiersz button.glowny{flex-basis:100%}
+}
