@@ -84,7 +84,9 @@ await testuj(async login=>{
   const ref={typ:'zatwierdzImport',klucz:'odbior-fit',id:fit.id,wersja:fit.wersja,plan:fit.plan}
   await odmowa(karta,{...ref,konto:'b2'})
   const odp=await post('heritage',karta,ref,0)
-  if(process.argv.includes('--wymagaj-zatwierdzenia')){
+  // Bez flagi brak portu jest dopuszczalny i jawnie wypisany. Gdy port istnieje, oba warianty
+  // przechodzą pełną ścieżkę. Flaga zamienia brak portu w błąd odbioru.
+  if(process.argv.includes('--wymagaj-zatwierdzenia')||odp.status!==501){
     assert.equal(odp.status,200,'Brakuje zaakceptowanego przejścia z FIT do dziennika One')
     const decyzja=await odp.json()
     assert.equal(decyzja.stan,'zatwierdzona')
