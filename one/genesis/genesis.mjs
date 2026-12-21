@@ -6,7 +6,8 @@ import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKR
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
 export const SYSTEM=Symbol('system')
 const ID_BAZY=0x424d4731
-const WERSJA=2
+const WERSJA=3
+export const WAZNOSC_ZAPROSZENIA=14*86400000
 const LIMIT_ORGANIZACJI=5
 const ZARZADCY=['wlasciciel','administrator']
 const UPRZYWILEJOWANE=['wlasciciel','administrator','operator']
@@ -30,13 +31,15 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const id=db.prepare('PRAGMA application_id').get().application_id
     const wersja=db.prepare('PRAGMA user_version').get().user_version
     const pusta=!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()
-    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
+    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
     if(wersja!==WERSJA){
       db.exec('BEGIN IMMEDIATE')
       try{
         if(pusta)schemat(db)
-        // Wersja 2 dodaje wyłącznie rejestr decyzji migracyjnych.
-        db.exec(`CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT;
+        // Wersja 2 dodaje rejestr decyzji migracyjnych, wersja 3 zaproszenia i powiązania z dostawcą logowania.
+        if(wersja<2)db.exec('CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT')
+        db.exec(`CREATE TABLE g_zaproszenia(org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,stan TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto,rola)) STRICT;
+          CREATE TABLE g_powiazania(dostawca TEXT NOT NULL,odcisk TEXT NOT NULL,konto TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(dostawca,odcisk)) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
@@ -72,6 +75,14 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       rewizja(podmiot)
     }
     else if(typ==='organizacja.utworzona')q('INSERT INTO g_organizacje VALUES(?,?,?)').run(org,dane.nazwa,'aktywna')
+    else if(typ==='organizacja.zmieniona')q('UPDATE g_organizacje SET nazwa=? WHERE id=?').run(dane.nazwa,org)
+    else if(typ==='konto.powiazane')q('INSERT INTO g_powiazania VALUES(?,?,?,?)').run(dane.dostawca,dane.odcisk,podmiot,czas)
+    else if(typ.startsWith('zaproszenie.')){
+      const stan={wyslane:'oczekuje',przyjete:'przyjete',odrzucone:'odrzucone',cofniete:'cofniete'}[typ.split('.')[1]]
+      q(`INSERT INTO g_zaproszenia VALUES(?,?,?,?,?,?) ON CONFLICT(org,konto,rola)
+        DO UPDATE SET stan=excluded.stan,autor=CASE WHEN excluded.stan='oczekuje' THEN excluded.autor ELSE autor END,czas=excluded.czas`)
+        .run(org,podmiot,dane.rola,stan,z.autor,czas)
+    }
     else if(typ.startsWith('czlonkostwo.')){
       const stan=typ==='czlonkostwo.nadane'?'aktywne':'odebrane'
       q(`INSERT INTO g_czlonkostwa VALUES(?,?,?,?,1,?) ON CONFLICT(org,konto,rola)
@@ -142,6 +153,15 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     if(aktywne(org,autor,'wlasciciel'))return
     regula(aktywne(org,autor,'administrator')&&!UPRZYWILEJOWANE.includes(rola),403,'Brak uprawnień do roli')
   }
+  function zaproszenie(org,konto,rola){
+    const z=db.prepare('SELECT stan,czas FROM g_zaproszenia WHERE org=? AND konto=? AND rola=?').get(org,konto,rola)
+    return z&&{stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygaslo':z.stan}
+  }
+  function odciskPodmiotu(dostawca,podmiot){
+    wymagaj(nazwa(dostawca)&&typeof podmiot==='string'&&podmiot.length>0&&podmiot.length<=200)
+    return skrot('podmiot\n'+dostawca+'\n'+podmiot)
+  }
+  const powiazanie=(dostawca,podmiot)=>db.prepare('SELECT konto FROM g_powiazania WHERE dostawca=? AND odcisk=?').get(dostawca,odciskPodmiotu(dostawca,podmiot))
   function cofnijZgody(emituj,org,zawodnik,odbiorca,powod){
     for(const z of s.zgodyPary.all(org,zawodnik,odbiorca))if(z.stan==='udzielona'){
       emituj('zgoda.cofnieta',org,zawodnik,{odbiorca,zakres:z.zakres,wersja:z.wersja+1,powod})
@@ -204,7 +224,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       const {id,nazwa:n,trener=false}=q??{}
       return operacja(autor,klucz,['zalozOrganizacje',q],emituj=>{
         wymagaj(autor!==SYSTEM,403)
-        wymagaj(idOrg(id)&&id!==PLATFORMA&&typeof trener==='boolean')
+        wymagaj(idOrg(id)&&id!==PLATFORMA&&typeof trener==='boolean'&&Object.keys(q).every(k=>['id','nazwa','trener'].includes(k)))
         regula(!s.org.get(id),409,'Organizacja istnieje')
         regula(db.prepare("SELECT count(*) n FROM g_czlonkostwa WHERE konto=? AND rola='wlasciciel' AND stan='aktywne'").get(autor).n<LIMIT_ORGANIZACJI,429,'Limit organizacji na konto')
         emituj('organizacja.utworzona',id,id,{nazwa:etykieta(n)})
@@ -238,6 +258,85 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         zakonczRelacje(emituj,org,zawodnik,z,'zmiana trenera')
         emituj('relacja.utworzona',org,zawodnik,{trener:na})
       })
+    },
+    zmienOrganizacje(autor,q,klucz){
+      const {org,nazwa:n}=q??{}
+      return operacja(autor,klucz,['zmienOrganizacje',q],emituj=>{
+        wymagaj(idOrg(org)&&org!==PLATFORMA)
+        regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'),403)
+        regula(s.org.get(org),404)
+        emituj('organizacja.zmieniona',org,org,{nazwa:etykieta(n)})
+      })
+    },
+    // Zaproszenie: rola powstaje dopiero po zgodzie zapraszanego. Nadanie bez zgody zostaje
+    // dla operatora, migracji i zarządców tam, gdzie konto już jest członkiem.
+    zapros(autor,q,klucz){
+      const {org,konto,rola}=q??{}
+      return operacja(autor,klucz,['zapros',q],emituj=>{
+        wymagaj(idOrg(org)&&org!==PLATFORMA&&idKonta(konto)&&ROLE.includes(rola)&&rola!=='operator'&&autor!==SYSTEM)
+        zarzadca(autor,org,rola)
+        regula(s.org.get(org)&&czynne(konto),404,'Nie znaleziono konta')
+        regula(!aktywne(org,konto,rola),409,'Rola już nadana')
+        regula(zaproszenie(org,konto,rola)?.stan!=='oczekuje',409,'Zaproszenie już czeka')
+        emituj('zaproszenie.wyslane',org,konto,{rola})
+      })
+    },
+    odpowiedzNaZaproszenie(autor,q,klucz){
+      const {org,rola,tak}=q??{}
+      return operacja(autor,klucz,['odpowiedzNaZaproszenie',q],emituj=>{
+        wymagaj(idOrg(org)&&ROLE.includes(rola)&&typeof tak==='boolean'&&autor!==SYSTEM)
+        regula(zaproszenie(org,autor,rola)?.stan==='oczekuje',404,'Brak ważnego zaproszenia')
+        if(!tak)return emituj('zaproszenie.odrzucone',org,autor,{rola})
+        regula(!aktywne(org,autor,rola),409)
+        emituj('zaproszenie.przyjete',org,autor,{rola})
+        emituj('czlonkostwo.nadane',org,autor,{rola})
+      })
+    },
+    cofnijZaproszenie(autor,q,klucz){
+      const {org,konto,rola}=q??{}
+      return operacja(autor,klucz,['cofnijZaproszenie',q],emituj=>{
+        wymagaj(idOrg(org)&&idKonta(konto)&&ROLE.includes(rola))
+        zarzadca(autor,org,rola)
+        regula(zaproszenie(org,konto,rola)?.stan==='oczekuje',404)
+        emituj('zaproszenie.cofniete',org,konto,{rola})
+      })
+    },
+    zaproszeniaKonta(konto){
+      wymagaj(idKonta(konto)&&czynne(konto),403)
+      return db.prepare("SELECT org,rola,autor,czas FROM g_zaproszenia WHERE konto=? AND stan='oczekuje' ORDER BY czas,org,rola").all(konto)
+        .filter(z=>z.czas+WAZNOSC_ZAPROSZENIA>zegar()).map(z=>({...z,organizacja:s.org.get(z.org).nazwa,wygasa:z.czas+WAZNOSC_ZAPROSZENIA}))
+    },
+    zaproszeniaOrganizacji(autor,org){
+      wymagaj(autor===SYSTEM||czynne(autor)&&(operator(autor)||maRole(org,autor,ZARZADCY)),403)
+      return db.prepare('SELECT konto,rola,stan,autor,czas FROM g_zaproszenia WHERE org=? ORDER BY czas DESC,konto,rola LIMIT 200').all(org)
+        .map(z=>({...z,stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygaslo':z.stan}))
+    },
+    // Powiązanie konta z podmiotem dostawcy uwierzytelnienia. Przechowujemy wyłącznie skrót
+    // identyfikatora podmiotu. Jedno powiązanie na podmiot, bez przepinania.
+    powiazKonto(autor,q,klucz){
+      const {konto,dostawca,podmiot}=q??{}
+      return operacja(autor,klucz,['powiazKonto',{konto,dostawca,odcisk:odciskPodmiotu(dostawca,podmiot)}],emituj=>{
+        regula(autor===SYSTEM||operator(autor),403)
+        regula(s.konto.get(konto),404)
+        regula(!powiazanie(dostawca,podmiot),409,'Podmiot już powiązany')
+        emituj('konto.powiazane',null,konto,{dostawca,odcisk:odciskPodmiotu(dostawca,podmiot)})
+      })
+    },
+    // Pierwsze wejście uwierzytelnionego podmiotu: konto i powiązanie w jednej transakcji.
+    zarejestruj(autor,q,klucz){
+      const {id,nazwa:n,dostawca,podmiot}=q??{}
+      return operacja(autor,klucz,['zarejestruj',{id,nazwa:n,dostawca,odcisk:odciskPodmiotu(dostawca,podmiot)}],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        wymagaj(idKonta(id))
+        regula(!s.konto.get(id),409,'Identyfikator zajęty')
+        regula(!powiazanie(dostawca,podmiot),409,'Podmiot już powiązany')
+        emituj('konto.utworzone',null,id,{nazwa:etykieta(n,48)})
+        emituj('konto.powiazane',null,id,{dostawca,odcisk:odciskPodmiotu(dostawca,podmiot)})
+      })
+    },
+    kontoPodmiotu(dostawca,podmiot){
+      const p=powiazanie(dostawca,podmiot)
+      return p&&czynne(p.konto)?p.konto:null
     },
     nadajRole(autor,q,klucz){
       const {org,konto,rola}=q??{}
@@ -346,8 +445,10 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       wymagaj(idKonta(konto)&&idOrg(org))
       if(!czynne(konto)||!s.roleWOrg.all(org,konto).length)return []
       const opis={'czlonkostwo.nadane':'Nadano rolę w organizacji','czlonkostwo.odebrane':'Odebrano rolę w organizacji',
-        'relacja.utworzona':'Przypisano trenera','relacja.zakonczona':'Zakończono współpracę z trenerem',
+        'relacja.utworzona':'Przypisano trenera','zaproszenie.cofniete':'Cofnięto zaproszenie','relacja.zakonczona':'Zakończono współpracę z trenerem',
         'zgoda.cofnieta':'Zgoda cofnięta przez korektę'}
+      const dlaZarzadcy={'zaproszenie.przyjete':'Zaproszenie przyjęte','zaproszenie.odrzucone':'Zaproszenie odrzucone'}
+      const zarzadza=maRole(org,konto,ZARZADCY)
       const dlaTrenera={'relacja.utworzona':'Nowy podopieczny','relacja.zakonczona':'Podopieczny zakończył współpracę',
         'zgoda.udzielona':'Zawodnik udzielił zgody','zgoda.cofnieta':'Zawodnik cofnął zgodę'}
       const lista=[]
@@ -356,6 +457,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         const dane=JSON.parse(z.dane)
         if(z.podmiot===konto&&opis[z.typ]&&(z.typ!=='zgoda.cofnieta'||z.autor==='system'))lista.push({nr:z.id,typ:opis[z.typ],czas:z.czas})
         else if((dane.trener===konto||dane.odbiorca===konto)&&dlaTrenera[z.typ])lista.push({nr:z.id,typ:dlaTrenera[z.typ],czas:z.czas})
+        else if(zarzadza&&dlaZarzadcy[z.typ])lista.push({nr:z.id,typ:dlaZarzadcy[z.typ],czas:z.czas})
         if(lista.length===50)break
       }
       return lista
@@ -499,7 +601,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   return api
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
-  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz'}
+  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk'}
 const TABELE=Object.keys(PORZADEK)
 function schemat(db){
   db.exec(`

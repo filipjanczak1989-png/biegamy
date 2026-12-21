@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {genesis,SYSTEM,AKCJE} from './genesis/genesis.mjs'
+import {genesis,SYSTEM,AKCJE,WAZNOSC_ZAPROSZENIA} from './genesis/genesis.mjs'
 import {TYPY,ROLE,ZAKRESY,kanon,sprawdzKoperte,etykieta,idKonta} from './genesis/zdarzenia.mjs'
 import {MAPA,MODULY,zrodlo,mozePisac,mozeCzytac,doDecyzji,doWygaszenia} from './genesis/zrodla.mjs'
 
@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,14)
+  assert.equal(TYPY.length,20)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:1,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
@@ -251,4 +251,95 @@ test('zmiana trenera i odejście z organizacji: stare zgody wygasają, nowy tren
     [['czlonkostwo.nadane',null],['czlonkostwo.odebrane','odejście z organizacji']])
   g.opuscOrganizacje('iza',{org:'studio',powod:'koniec umowy'})
   assert.deepEqual(g.kontekst('iza').role,[])
+})
+
+test('zaproszenia: rola powstaje dopiero po zgodzie zapraszanego, z terminem i historią',()=>{
+  let czas=t0
+  const g=genesis(':memory:',{zegar:()=>czas++})
+  for(const id of ['ewa','ola','tomek','iza','adam'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  g.utworzOrganizacje(SYSTEM,{id:'studio',nazwa:'Studio',wlasciciel:'ewa'})
+  const q={org:'studio',konto:'ola',rola:'zawodnik'}
+  assert.throws(()=>g.zapros('ola',q),kod(403))
+  assert.throws(()=>g.zapros(SYSTEM,q),kod(400))
+  assert.throws(()=>g.zapros('ewa',{...q,konto:'nikt'}),kod(404))
+  assert.throws(()=>g.zapros('ewa',{...q,rola:'operator'}),kod(400))
+  g.zapros('ewa',q,'z1')
+  assert.deepEqual(g.zapros('ewa',q,'z1'),{powtorzenie:true,zdarzenia:0})
+  assert.throws(()=>g.zapros('ewa',q),kod(409))
+  assert.deepEqual(g.kontekst('ola').role,[],'zaproszenie nie jest rolą')
+  assert.deepEqual(g.zaproszeniaKonta('ola').map(z=>[z.org,z.organizacja,z.rola,z.autor]),[['studio','Studio','zawodnik','ewa']])
+  assert.throws(()=>g.odpowiedzNaZaproszenie('tomek',{org:'studio',rola:'zawodnik',tak:true}),kod(404),'cudze zaproszenie')
+  assert.throws(()=>g.odpowiedzNaZaproszenie('ola',{org:'studio',rola:'trener',tak:true}),kod(404),'inna rola niż w zaproszeniu')
+  const rew=g.kontekst('ola').rewizja
+  assert.deepEqual(g.odpowiedzNaZaproszenie('ola',{org:'studio',rola:'zawodnik',tak:true}),{powtorzenie:false,zdarzenia:2})
+  assert.deepEqual(g.kontekst('ola').role,[{org:'studio',rola:'zawodnik'}])
+  assert.ok(g.kontekst('ola').rewizja>rew)
+  assert.throws(()=>g.odpowiedzNaZaproszenie('ola',{org:'studio',rola:'zawodnik',tak:true}),kod(404),'zaproszenie jest jednorazowe')
+  assert.deepEqual(g.zaproszeniaKonta('ola'),[])
+  g.zapros('ewa',{org:'studio',konto:'tomek',rola:'trener'})
+  g.odpowiedzNaZaproszenie('tomek',{org:'studio',rola:'trener',tak:false})
+  assert.deepEqual(g.kontekst('tomek').role,[])
+  g.zapros('ewa',{org:'studio',konto:'tomek',rola:'trener'})
+  g.cofnijZaproszenie('ewa',{org:'studio',konto:'tomek',rola:'trener'})
+  assert.throws(()=>g.odpowiedzNaZaproszenie('tomek',{org:'studio',rola:'trener',tak:true}),kod(404),'cofnięte zaproszenie')
+  g.zapros('ewa',{org:'studio',konto:'iza',rola:'administrator'})
+  czas+=WAZNOSC_ZAPROSZENIA
+  assert.deepEqual(g.zaproszeniaKonta('iza'),[],'zaproszenie wygasa po 14 dniach')
+  assert.throws(()=>g.odpowiedzNaZaproszenie('iza',{org:'studio',rola:'administrator',tak:true}),kod(404))
+  g.zapros('ewa',{org:'studio',konto:'iza',rola:'administrator'})
+  g.odpowiedzNaZaproszenie('iza',{org:'studio',rola:'administrator',tak:true})
+  assert.throws(()=>g.zapros('iza',{org:'studio',konto:'adam',rola:'wlasciciel'}),kod(403),'administrator nie zaprasza do ról uprzywilejowanych')
+  g.zapros('iza',{org:'studio',konto:'adam',rola:'pracownik'})
+  assert.deepEqual(g.zaproszeniaOrganizacji('ewa','studio').map(z=>z.konto+':'+z.rola+':'+z.stan).sort(),
+    ['adam:pracownik:oczekuje','iza:administrator:przyjete','ola:zawodnik:przyjete','tomek:trener:cofniete'])
+  assert.throws(()=>g.zaproszeniaOrganizacji('ola','studio'),kod(403))
+  assert.deepEqual(g.powiadomienia('ewa','studio').map(z=>z.typ).filter(t=>t.startsWith('Zaproszenie')),
+    ['Zaproszenie przyjęte','Zaproszenie odrzucone','Zaproszenie przyjęte'])
+  g.zawiesKonto(SYSTEM,{id:'adam',powod:'weryfikacja'})
+  assert.throws(()=>g.zaproszeniaKonta('adam'),kod(403))
+  assert.ok(g.sprawdz().ok)
+  g.odtworz()
+})
+
+test('powiązanie z dostawcą logowania: jeden podmiot, jedno konto, bez jawnego identyfikatora w bazie',()=>{
+  const g=swiat()
+  const p={dostawca:'test',podmiot:'podmiot-ola-0001'}
+  assert.equal(g.kontoPodmiotu(p.dostawca,p.podmiot),null)
+  assert.throws(()=>g.powiazKonto('ewa',{konto:'ola',...p}),kod(403))
+  g.powiazKonto('op',{konto:'ola',...p},'p1')
+  assert.deepEqual(g.powiazKonto('op',{konto:'ola',...p},'p1'),{powtorzenie:true,zdarzenia:0})
+  assert.equal(g.kontoPodmiotu(p.dostawca,p.podmiot),'ola')
+  assert.equal(g.kontoPodmiotu('inny',p.podmiot),null,'ten sam podmiot u innego dostawcy to ktoś inny')
+  g.powiazKonto('op',{konto:'tomek',dostawca:'inny',podmiot:p.podmiot})
+  const odciski=g.zdarzenia({limit:5000}).filter(z=>z.typ==='konto.powiazane').map(z=>z.dane.odcisk)
+  assert.equal(new Set(odciski).size,2,'skrót podmiotu nie pozwala łączyć kont między dostawcami')
+  assert.throws(()=>g.powiazKonto('op',{konto:'tomek',...p}),kod(409),'podmiotu nie da się przepiąć')
+  assert.throws(()=>g.powiazKonto('op',{konto:'nikt',dostawca:'test',podmiot:'x'}),kod(404))
+  for(const zle of [{dostawca:'Test',podmiot:'x'},{dostawca:'test',podmiot:''},{dostawca:'test',podmiot:5},{dostawca:'test',podmiot:'x'.repeat(201)}]){
+    assert.throws(()=>g.powiazKonto('op',{konto:'ola',...zle}),kod(400))
+  }
+  assert.deepEqual(g.zarejestruj(SYSTEM,{id:'nowa',nazwa:'Nowa Osoba',dostawca:'test',podmiot:'podmiot-nowa'}),{powtorzenie:false,zdarzenia:2})
+  assert.equal(g.kontoPodmiotu('test','podmiot-nowa'),'nowa')
+  assert.throws(()=>g.zarejestruj(SYSTEM,{id:'inna',nazwa:'Inna',dostawca:'test',podmiot:'podmiot-nowa'}),kod(409))
+  assert.throws(()=>g.zarejestruj(SYSTEM,{id:'ola',nazwa:'Ola',dostawca:'test',podmiot:'podmiot-x'}),kod(409))
+  assert.throws(()=>g.kontekst('inna'),kod(404),'nieudana rejestracja nie zostawia konta')
+  assert.throws(()=>g.zarejestruj('op',{id:'z',nazwa:'Z',dostawca:'test',podmiot:'podmiot-z'}),kod(403))
+  g.zawiesKonto('op',{id:'ola',powod:'weryfikacja'})
+  assert.equal(g.kontoPodmiotu(p.dostawca,p.podmiot),null,'zawieszone konto nie loguje się')
+  assert.ok(!JSON.stringify(g.zdarzenia({limit:5000})).includes('podmiot-ola-0001'),'dziennik trzyma tylko skrót podmiotu')
+  assert.ok(!g.migawka().includes('podmiot-ola-0001'))
+  g.odtworz()
+})
+
+test('zmiana nazwy organizacji: tylko właściciel lub operator, z historią w dzienniku',()=>{
+  const g=swiat()
+  assert.throws(()=>g.zmienOrganizacje('tomek',{org:'studio',nazwa:'Przejęte'}),kod(403))
+  assert.throws(()=>g.zmienOrganizacje('adam',{org:'studio',nazwa:'Przejęte'}),kod(403))
+  assert.throws(()=>g.zmienOrganizacje('ewa',{org:'studio',nazwa:'A\u202eB'}),kod(400))
+  assert.throws(()=>g.zmienOrganizacje('ewa',{org:'platforma',nazwa:'P'}),kod(400))
+  g.zmienOrganizacje('ewa',{org:'studio',nazwa:'Studio Biegowe Ewy'})
+  assert.equal(g.organizacja('studio').nazwa,'Studio Biegowe Ewy')
+  g.zmienOrganizacje('op',{org:'klub',nazwa:'Klub po zmianie'})
+  assert.deepEqual(g.zdarzenia({org:'studio',podmiot:'studio'}).map(z=>z.typ),['organizacja.utworzona','organizacja.zmieniona'])
+  g.odtworz()
 })
