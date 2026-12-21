@@ -77,3 +77,29 @@ Astra Cloud (Heritage):
 ## Czego ta gałąź nie dowodzi
 
 Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzytelnienia. Zachowania na danych rzeczywistych. Gotowości do Bety: kod Genesis i Convergence wymaga niezależnego audytu.
+
+## Wyniki dla kodu 9203501c2b96bf32db4f29f9b8f37ae848d2ef69
+
+Środowisko: Linux, 2 vCPU, 8 GB RAM, Node 24.12.0, TZ Europe/Warsaw, Chrome headless. Jedno uruchomienie każdej próby na czystym drzewie tego SHA. Wyników innych gałęzi nie sumowano.
+
+| Próba | Wynik |
+|---|---|
+| Pełna regresja `tests/*.test.js`, `one/*.test.mjs`, World, Next | 5276 testów, 5274 zaliczone, 0 błędów, 2 pominięte (migracja gry, brak Deno), 180 s |
+| Wszystkie `one/*.test.mjs` | 340/340 |
+| Genesis | 29/29 |
+| Heritage | 61/61 |
+| Convergence (router, scenariusz, Migration Lab) | 11/11 |
+| Mutacje Genesis | 35/35 |
+| Mutacje Convergence | 14/14 |
+| Mutacje Heritage | 25/25 |
+| Mutacje One (trzy zestawy) | 32/32, 10/10, 132/132 |
+| Restart trzech procesów One | OK |
+| `one/heritage/odbior.mjs` | OK |
+| `one/heritage/odbior.mjs --wymagaj-zatwierdzenia` | kod 1, zgodnie z oczekiwaniem: brak portu zatwierdzania FIT |
+| Chromium Heritage `proba.py` | OK |
+| Chromium One `proba.mjs`: domyślna, `--biegi --fit`, `--telefon`, `--wizyta --kolejka`, `--cykl`, `--podcast`, `--pokaz`, `--world` | 8/8 kod 0 |
+| Wspólny start `start.mjs`: odmowa bez `--demo`, logowanie kodem, Genesis i Heritage w jednej sesji | OK |
+
+Próby Chromium One i Heritage działają na serwerach bez wspólnej tożsamości (ich własne wejścia). Interfejs nie ma jeszcze ekranów dla trasy `genesis`. Wspólną tożsamość w przeglądarce sprawdzono tylko na poziomie HTTP.
+
+Obserwacja do sprawdzenia przez lokalną Astrę (A8): podczas prób Chromium przeglądarka próbowała połączyć się z hostem Supabase projektu oraz z cdn.jsdelivr.net. W tym środowisku sieć je odrzuciła, więc żadne żądanie nie wyszło. Na komputerze z otwartą siecią ta sama próba mogłaby dotknąć produkcyjnej usługi. Trzeba wskazać, która próba ładuje te adresy, i odciąć je w teście.
