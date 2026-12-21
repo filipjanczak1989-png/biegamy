@@ -432,7 +432,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         const {id,dostawca,zrodlo,dzien,aktywny,...reszta}=lista.at(-1)
         if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorcaOceny(idSesjiImportu,a.id)))continue
         widoczne+=lista.length
-        historia.push({id,dostawca,zrodlo,dzien,wersje:lista})
+        // Każda rewizja One niesie czas, ruch i nazwę. Bramka FIT i adapter telefonu zapisują pierwszą
+        // rewizję bez nazwy, więc projekcja uzupełnia ją pustą. Zapis w dzienniku pozostaje bez zmian.
+        historia.push({id,dostawca,zrodlo,dzien,wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))})
         if(aktywny)aktywne.push({id,dostawca,zrodlo,dzien,...reszta})
       }
       const raport=d.raport('2026-01-01')
