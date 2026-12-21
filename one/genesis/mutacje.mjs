@@ -4,6 +4,18 @@ import {fileURLToPath} from 'node:url'
 
 // Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
 const lista=[
+  ['uwierzytelnienie.mjs',"wymagaj(laboratorium||!d.laboratoryjny,503,'Dostawca laboratoryjny poza laboratorium')",""],
+  ['uwierzytelnienie.mjs',"if(Object.hasOwn(w,'konto')&&!d.laboratoryjny)throw odmowa()",""],
+  ['uwierzytelnienie.mjs',"if(!konto||!czynne(konto))throw odmowa()","if(!konto)throw odmowa()"],
+  ['uwierzytelnienie.mjs',"if(!s||s.wygasa<=zegar()||!czynne(s.konto)){","if(!s||s.wygasa<=zegar()){"],
+  ['uwierzytelnienie.mjs',"if(!s||s.wygasa<=zegar()||!czynne(s.konto)){","if(!s||!czynne(s.konto)){"],
+  ['uwierzytelnienie.mjs',"wygasa:Math.min(wygasa,teraz+zycie)}","wygasa:teraz+zycie}"],
+  ['uwierzytelnienie.mjs',"if(!w||!poprawnyWynik(w,zegar()))throw odmowa()","if(!w)throw odmowa()"],
+  ['uwierzytelnienie.mjs',"    try{w=d.sprawdz(q.dowod)}catch{w=undefined}","    w=d.sprawdz(q.dowod)"],
+  ['uwierzytelnienie.mjs',"wymagaj(!Object.hasOwn(w,'konto'),403,'Dostawca laboratoryjny nie rejestruje kont')",""],
+  ['uwierzytelnienie.mjs',"if(a.length!==b.length||!timingSafeEqual(a,b))return null",""],
+  ['uwierzytelnienie.mjs',"if(!d||d.aud!==odbiorca||","if(!d||"],
+  ['uwierzytelnienie.mjs',"||!Number.isSafeInteger(d.exp)||d.exp<=zegar())return null","||!Number.isSafeInteger(d.exp))return null"],
   ['genesis.mjs',"regula(autor!==SYSTEM&&s.relacja.get(org,autor,odbiorca)?.stan==='aktywna',403,'Brak aktywnej relacji')","regula(autor!==SYSTEM,403)"],
   ['genesis.mjs',"if(s.zgoda.get(org,cel,konto,z)?.stan!=='udzielona')return nie('brak zgody')",""],
   ['genesis.mjs',"if(!zdolnosci[rola].includes(akcja))return nie('rola bez tej zdolności')","if(!s.roleWOrg.all(org,konto).some(r=>zdolnosci[r.rola].includes(akcja)))return nie('rola bez tej zdolności')"],
@@ -59,7 +71,7 @@ const lista=[
   ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
   ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"]
 ]
-const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 let przezyly=0
 for(const [plik,z,na] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
