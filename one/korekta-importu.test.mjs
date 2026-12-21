@@ -72,3 +72,38 @@ test('korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywróce
   p.wykonaj(s,'zgoda',{tak:false})
   assert.throws(raport,{kod:403})
 })
+
+test('Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pierwotnej próby',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-id-'))
+  const otworz=(staryFormat=false)=>{
+    const k=klub(join(dir,'klub.db')),d=archiwum(join(dir,'decyzje.db'))
+    const p=platforma(dane,Date.now,d,null,staryFormat?(...args)=>k.korekty(...args).map(({id,...stare})=>stare):k.korekty)
+    const s=p.otworz('b2','bm','zawodnik')
+    return {p,s,k,stop:()=>{k.zamknij();d.zamknij()}}
+  }
+  const {p,s,k,stop}=otworz()
+  const q={operacja:'dystans',dostawca:'telefon',wersja:2,metry:4800}
+  try{
+    p.wykonaj(s,'importuj')
+    p.wykonaj(s,'rozstrzygnij',{decyzja:'osobny',wersja:1})
+    for(const id of ['inny','',null,42]){
+      await assert.rejects(k.koryguj(p,s,{...q,id}),{kod:400})
+      assert.equal(p.wykonaj(s,'porownaj').wersja,2)
+      assert.deepEqual(k.korekty('bm','b2'),[])
+    }
+    await k.koryguj(p,s,{...q,id:'proba'})
+    await k.koryguj(p,s,{...q,wersja:3,metry:4700})
+    assert.deepEqual(k.korekty('bm','b2').map(x=>x.id),['proba','proba'])
+  }finally{stop()}
+  const stary=otworz(true)
+  try{
+    const r=stary.p.wykonaj(stary.s,'porownaj')
+    assert.deepEqual(r.wpisy.map(x=>x.metry),[4700,4990])
+    assert.equal(r.wersja,4)
+  }finally{stary.stop()}
+  const nowy=otworz()
+  t.after(nowy.stop)
+  const r=nowy.p.wykonaj(nowy.s,'porownaj')
+  assert.deepEqual(r.historia.map(x=>[x.dostawca,x.id,x.wersje.at(-1).metry]),[['telefon','proba',4700],['zegarek','proba',4990]])
+  assert.equal(r.wersja,4)
+})

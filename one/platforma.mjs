@@ -460,7 +460,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           wymagaj(['dystans','wycofaj','przywroc'].includes(q.operacja)&&
             ['telefon','zegarek'].includes(q.dostawca)&&
             (q.dostawca==='telefon'||stan.decyzja==='osobny')&&
-            Object.keys(q).length===(q.operacja==='dystans'?4:3)&&
+            (!Object.hasOwn(q,'id')||typeof q.id==='string'&&q.id.length>0)&&
+            Object.keys(q).length===(q.operacja==='dystans'?4:3)+Number(Object.hasOwn(q,'id'))&&
             (q.operacja!=='dystans'||Number.isSafeInteger(q.metry)&&q.metry>0),400)
           poprawki.push(q)
         }else wymagaj(Object.keys(q).length===(trener?1:0),400)
@@ -481,13 +482,17 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       // Pierwotne próbki nie zmieniają się. Decyzja o duplikacie ma pierwszeństwo.
       const historia=[]
-      for(const w of d.wpisy()){
+      // Komendy sprzed wprowadzenia id mogły dotyczyć tylko wpisu „proba”.
+      const pasuje=(x,w)=>x.dostawca===w.dostawca&&(Object.hasOwn(x,'id')?x.id:'proba')===w.id
+      const wpisy=d.wpisy()
+      if(typ==='podgladKorekty')wymagaj(wpisy.some(w=>pasuje(q,w)),400)
+      for(const w of wpisy){
         let numer=1
-        for(const z of poprawki.filter(x=>x.dostawca===w.dostawca)){
+        for(const z of poprawki.filter(x=>pasuje(x,w))){
           try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry)}
           catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
         }
-        historia.push({dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
+        historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
       }
       return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para:d.porownaj().at(0),
         wersja:stan.nr+poprawki.length,trwale:!!archiwum}

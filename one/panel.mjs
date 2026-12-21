@@ -644,12 +644,13 @@ function edytujImport(d,{historia,wersja}){
     const blok=el(d,'details')
     const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
     el(blok,'summary',nazwa+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
+    el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
     for(const z of w.wersje){
       const opis={import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta'}
       el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry))
     }
     const wiersz=el(blok,'div','','wiersz')
-    const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,dostawca:w.dostawca,operacja,...dane},'Zaktualizowano raport i ocenę odznak próbnych.')
+    const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},'Zaktualizowano raport i ocenę odznak próbnych.')
     if(stan.aktywny){
       const metry=el(el(wiersz,'label','Dystans (m)'),'input')
       metry.type='number'
