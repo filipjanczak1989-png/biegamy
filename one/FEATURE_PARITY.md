@@ -72,3 +72,33 @@ Podcast Studio • realizator może przerwać emisję podczas oczekiwania na odp
 Etap określa metry albo sekundy. Opcjonalne przerwy to trucht w metrach, trucht na czas lub postój na czas. Liczba przerw jest o jeden mniejsza od liczby powtórzeń. Tempo w sekundach na km określa cel, nie służy wyliczaniu brakującej odległości. Przykład 3000 m + 6 × 1000 m z pięcioma przerwami po 120 s + 2000 m daje 11 km i dodatkowe 600 s. Raport dodaje obie wielkości oddzielnie. W starszej kolumnie NOT NULL zapisuje się sumę części metrycznych, przy ich braku 0. Kontrakt odczytu zwraca wtedy null na podstawie zapisanych etapów. Stary klient nie rozumie nowych etapów. Do cofnięcia użyć poprzedniej kopii testowej z osobną bazą, nie podłączać starego kodu do nowej bazy.
 
 Iron Engine • B i C obejmują wersje mieszanych etapów, cele Z1–Z5 i kadencję oraz pobranie raportu za wybrany sezon. Brak przypisania wykonanych odcinków po samym dystansie. D obejmuje wybór jednego z pięciu stanowisk ręcznych w ramach wizyty. J obejmuje zmianę zasobów aplikacji przy zachowaniu IndexedDB i konflikt dwóch połączeń SQLite. Zmiana tygodnia w Jedzeniu odróżnia sumę wpisów od porównania tylko dni z celem. Żaden z tych wycinków nie zamyka ścieżki A–J w całości.
+
+## Iron Engine • dowody dla scenariuszy odbiorowych
+
+Kod 4cefeef5, dodatkowe asercje 7e505e6b. Nazwy plików dotyczą katalogu one. Opcje Chrome podaje się do node one/proba.mjs. Test usługi nie zastępuje testu przeglądarki. Poniżej zakres dowodów i pozostałe luki.
+
+| E2E | Obserwacja lub brak dowodu |
+|---|---|
+|01|odbior-restart.mjs sprawdza istniejące konta i wersje planu. Brakuje ścieżki nowej rejestracji.|
+|02|Brak kompletnego zapisu wykonanych odcinków wraz z odczuciami.|
+|03|--biegi sprawdza konflikt wersji. Do odbioru aktualizacja otwartej karty zawodnika.|
+|04|korekta-importu.test.mjs i restart obejmują powtórzenie importu syntetycznego.|
+|05|plan-importu.test.mjs sprawdza dopasowanie po korekcie. Nie potwierdza dopasowania poszczególnych odcinków.|
+|06|zywienie.test.mjs odczytuje siedem dni przez usługę. Do przejścia pełny tydzień ręcznie.|
+|07|odbior-restart.mjs porównuje pierwotną porcję po zmianie przepisu i ponownym otwarciu bazy.|
+|08–09|wizyty.test.mjs obejmuje ostatnie miejsce. Osobno stanowiska.test.mjs sprawdza zajęcie maszyny.|
+|10–12|--wizyta i odbior-restart.mjs sprawdzają wejście, saldo i przypisanie po restarcie. To odrębne próby.|
+|13|karty.test.mjs i kanal.test.mjs sprawdzają unieważnienie. --podcast dotyczy drugiego okna realizatora.|
+|14|platforma.test.mjs i restart sprawdzają granice organizacji syntetycznych.|
+|15–16|glos.test.mjs i --podcast obejmują Stop i opóźnienie. Brak oceny słuchowej.|
+|17|odcinek.test.mjs sprawdza zmianę kolejności, zapis emisji, odmowę po restarcie. Nie potwierdza nagrania.|
+|18|--wizyta obejmuje ręczny trening. Pełny odbiór Mirror na ekranie pozostaje otwarty.|
+|19|--meta sprawdza 800 m i historię po następnym starcie. Jedna z prób zatrzymała się na 565 m.|
+|20|Odróżniać pauzę, ręczny Stop i awarię procesu. Brak pełnego odbioru odtworzenia gry.|
+|21|platforma.test.mjs rozdziela punkty i osiągnięcia. Brak pełnej próby z oryginalnym rozliczeniem wydarzenia.|
+|22|--telefon sprawdza zmiany tygodnia w Chrome, zywienie.test.mjs przełom roku w SQLite.|
+|23|platforma.test.mjs sprawdza odrzucenie publikacji na granicy ważności i stan obu ról po odmowie.|
+|24|platforma.test.mjs sprawdza zmianę roli i odmowę dla starej sesji.|
+|25|odbior-restart.mjs wymaga nowej autoryzacji i sprawdza zapis. Brak kwalifikacji procesu Android.|
+
+Nie sumować tabeli jako 25 ukończonych ścieżek.

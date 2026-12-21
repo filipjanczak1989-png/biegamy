@@ -1,12 +1,16 @@
 # Odbiór niezależny • BiegaMy One
 
-Iron Engine • kod odbiorowy 59a42ab1dc677853ea913cdeba3920d7c3bdd430 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Iron Engine • kod odbiorowy 4cefeef5157db8bf39b88fbd49e411a4579cd3bc w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Poniższe polecenia sprawdzają zamrożony kod. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
 ## Iron Engine • zakres weryfikacji
 
 [Rejestr wykonania](EXECUTION_LEDGER.md) wiąże kolejkę z macierzą. Bazą porównania jest 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af. Zmiany sprawdzaj na danych syntetycznych. Nie przenoś wcześniejszych baz. Historia wyników, w tym pełna regresja 63d8c6cdab616af516731a6008242450a623d61f, jest w TEST_RESULTS.md. W pierwszej kolejności sprawdź ponowienie zapisu celów odcinków, konflikt na drugiej pozycji kopii i odwrócone daty eksportu. W drugiej karcie spróbuj wycofać zgodę podczas emisji oraz zająć już używane stanowisko. Po ponownym otwarciu bazy porównaj historię i saldo. Osobno wykonaj node one/pomiar-migawki.mjs i node one/proba.mjs --telefon. Zasoby WebView to osobna ścieżka lokalna. Instrukcja fizycznego odbioru jest w TELEFON.md.
+
+## Próba rozszerzona
+
+Pełny przebieg na 4cefeef5157db8bf39b88fbd49e411a4579cd3bc odbył się przed dodaniem samych testów w 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. Po odtworzeniu pełnego przebiegu, przy czystym statusie w izolowanym klonie z historią gałęzi wykonaj git switch --detach 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. Powtórz odbior-restart.mjs, zestawy One, World i Next oraz mutacje-ix.mjs. [Zakres 25 prób](FEATURE_PARITY.md). APK 0.9 pochodzi z 59a42ab1dc677853ea913cdeba3920d7c3bdd430. Porównaj interfejs WWW i APK osobno.
 
 ## Odtworzenie na Windows
 
@@ -15,7 +19,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach 59a42ab1dc677853ea913cdeba3920d7c3bdd430
+git switch --detach 4cefeef5157db8bf39b88fbd49e411a4579cd3bc
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs

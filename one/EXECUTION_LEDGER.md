@@ -120,3 +120,7 @@ NUT-02 • źródła 59a42ab1dc677853ea913cdeba3920d7c3bdd430, 0.9-local, podpis
 ## WORLD-018 i WORLD-007 • pauza i diagnostyka
 
 P1 IMPLEMENTED dla zatrzymywania pętli. W world/gra.mjs nowa generacja callbacku odrzuca spóźnioną klatkę. world/start.mjs uruchamia pętlę tylko podczas gry. Na pauzie i po Stop mierzy w canvas.dataset.pomiar liczbę wywołań, odstępy powyżej 150 ms, najdłuższy odstęp RAF, liczbę pominięć przy niegotowym rendererze i największą serię pominięć. maxKrok to maksymalny odstęp przekazany logice, także odrzucony. To nie jest czas GPU. Wznowienie zeruje zegar kroku, kolejny start również pomiary. Stare progi bezpieczeństwa bez zmian. Zaktualizowano dwie sumy w wersje.json. Przed 11/11, nowy test nie przechodził bez sterownika, po zmianie 12/12. Chrome --world, [próba przerwy](widoki/iron-pauza.jpg). Pozostaje kwalifikacja urządzeń i rozpoznanie dawnego przestoju na 1 m.
+
+## QA-020 • P0, CP-02, NUT-04 i INN-01
+
+Kod 4cefeef5157db8bf39b88fbd49e411a4579cd3bc, weryfikacja rozszerzona 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. VERIFIED wyłącznie dla asercji usługi i ponownego odczytu w [wynikach](TEST_RESULTS.md). Zależności to wersje planów, zgoda, ważność sesji i migawki porcji. Zobacz [25 scenariuszy](FEATURE_PARITY.md), [plan](widoki/iron-cele.jpg), [bilans](widoki/iron-bilans.jpg) i [odmowę](widoki/iron-zgoda.jpg). Ryzyko obejmuje błędne dopasowanie po zmianie wersji planu. Następny CP-04. Nie podniesiono statusu całych modułów.

@@ -1,3 +1,11 @@
+# BiegaMy One • Iron Engine
+
+Początek 7b4ea946, kod i pełna regresja 4cefeef5157db8bf39b88fbd49e411a4579cd3bc, próby dodatkowe 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. [Odbiór](FABLE_HANDOFF.md), [wyniki z nieudanymi próbami](TEST_RESULTS.md), [kolejka](NEXT_TASKS.md).
+
+Trener zapisuje odcinki czasowe i dystansowe z celami i pobiera raport sezonu. Klient widzi w paszporcie przypisanie stanowiska. W Jedzeniu można przejrzeć starszy tydzień i porównać wpisy z celami dla właściwych dni. Wycofanie zgody próbnej przerywa emisję w drugiej karcie. World przestaje planować klatki po pauzie. [Galeria](widoki) i [pomiary](PERFORMANCE_REPORT.md).
+
+Macierz przed i po • 15 ograniczonych integracji, 47 w toku, 76 demonstratorów, 27 nierozpoczętych, 9 sprzęt i 5 zgoda. Awansów 0. Osobno 15 innowacji. Brak odbioru fizycznego telefonu, głosu i OBS. Android 0.9 zawiera nowy bilans, bez serwerowych paneli Coach i Studio. Historyczne punkty poniżej.
+
 # BiegaMy One • punkt odbioru po Alpha XII
 
 Początek d5b723de. Kod 28dc04c51d3d851b9f26ff03f6744608a07d2e65. [Odbiór](FABLE_HANDOFF.md), [wyniki](TEST_RESULTS.md), [porównanie 179 wymagań i 15 innowacji](POROWNANIE_XII.md). W toku 47, demonstratory 76, ograniczona integracja 15, nierozpoczęte 27, sprzęt 9, zgoda 5. Zmienił się etap NEXT-006. Żadna innowacja nie otrzymuje automatycznego odbioru.

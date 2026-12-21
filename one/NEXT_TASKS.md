@@ -1,5 +1,19 @@
 # Wznowienie
 
+## Iron Engine • aktualny punkt wznowienia
+
+W PowerShell w katalogu repozytorium wykonaj kolejno
+
+```powershell
+Set-Location .one
+git status -sb
+git log -4 --oneline
+Get-Content one/EXECUTION_LEDGER.md,one/TEST_RESULTS.md -Tail 10 -Encoding utf8
+node --test --test-concurrency=1 one/plan-importu.test.mjs one/korekta-importu.test.mjs
+```
+
+Sprawdź gałąź codex/biegamy-one-integration. Kod 4cefeef5157db8bf39b88fbd49e411a4579cd3bc, rozszerzenie testów 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. Następne CP-04 i APP-004. Sprawdź kontrakt próbek oraz identyfikatory etapów wykonania. Najpierw test niepełnej serii, nadmiarowego odcinka i zmiany powiązania po korekcie. Nie przypisuj według samej sumy kilometrów. Następnie osobna seria --meta bez równoległego obciążenia i porównanie maksymalnych odstępów RAF. Zachowaj próg pauzy i poprzednie kopie. Poniżej kolejka historyczna.
+
 Kontynuuj w worktree .one na codex/biegamy-one-integration od aktualnego HEAD. Sprawdź git status, BIEGAMY_MASTER_REQUIREMENTS.md i TEST_RESULTS.md. Uruchom node --test "one/*.test.mjs", następnie node one/mutacje.mjs. Nie przenoś danych produkcyjnych. Otwórz panel według BIEGAMY_ONE_MASTER_PLAN.md.
 
 1. Doprecyzuj wymagania zbiorcze do pojedynczych kontroli. Sprawdź rzeczywiste zależności dynamiczne i aktualność migawek. Dodaj porównanie schematów ograniczone do metadanych.
