@@ -19,8 +19,10 @@ for(const f of ['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana'
   pliki.set('/assets/miasto/'+f+'.webp','../assets/miasto/'+f+'.webp')
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null){
-  const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
+// Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null){
+  const surowa=platforma(tozsamosc?tozsamosc.dane():dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
+  const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
   const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik)})
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
@@ -102,7 +104,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }
       let wynik
       const uchwyt={id:sesja,rewizja}
-      if(typ==='heritage'&&heritage){
+      if(typ==='genesis'&&tozsamosc)wynik=tozsamosc.polecenie(p,sesja,q)
+      else if(typ==='heritage'&&heritage){
         wynik=await heritage(uchwyt,q)
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }

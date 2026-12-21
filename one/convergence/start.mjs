@@ -1,0 +1,46 @@
+// Wspólny start: jedna sesja dla One, Heritage i Genesis. Bez --demo pusty Genesis
+// nie jest zasilany danymi próbnymi i serwer nie rusza.
+import '../przygotuj.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {createInterface} from 'node:readline'
+import {fileURLToPath} from 'node:url'
+import {join} from 'node:path'
+import {genesis,SYSTEM} from '../genesis/genesis.mjs'
+import {zOne,wykonaj} from '../genesis/migracja.mjs'
+import {tozsamosc} from './tozsamosc.mjs'
+import {dane} from '../dane.mjs'
+
+if(!process.exitCode){
+  const {serwer}=await import('../serwer.mjs')
+  const {klub}=await import('../klub.mjs')
+  const {bilety,nazwaKonta}=await import('../bilety.mjs')
+  const {seriaSQLite}=await import('../seria-sqlite.mjs')
+  const {archiwum}=await import('../archiwum.mjs')
+  const {startLokalny,adres}=await import('../port.mjs')
+  const demo=process.argv.includes('--demo')
+  const katalog=fileURLToPath(new URL('./',import.meta.url))
+  const g=genesis(join(katalog,'genesis-lokalne.sqlite'))
+  if(!g.spis(SYSTEM).konta.length){
+    if(!demo){
+      g.zamknij()
+      throw Error('Genesis jest pusty. Tryb demonstracyjny wymaga jawnego --demo.')
+    }
+    wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
+  }
+  const bramka=bilety(),uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
+  const zapis=archiwum(join(katalog,'proba-lokalna.sqlite')),serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
+  const heritage=new DatabaseSync(join(katalog,'heritage-lokalne.sqlite'))
+  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo}))
+  const konta=g.spis(SYSTEM).konta
+  const terminal=createInterface({input:process.stdin,output:process.stdout})
+  console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')
+  console.log(konta.join(' · '))
+  terminal.on('line',t=>{
+    const konto=nazwaKonta(t)
+    console.log(konta.includes(konto)?'Kod jednorazowy '+bramka.wydaj(konto):'Wybierz konto z listy.')
+  })
+  terminal.once('close',()=>http.close())
+  http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
+  startLokalny(http,process.argv.includes('--port-8191')).once('listening',()=>console.log(adres(http)+' • wspólna sesja One, Heritage i Genesis'))
+  process.once('SIGINT',()=>http.close())
+}
