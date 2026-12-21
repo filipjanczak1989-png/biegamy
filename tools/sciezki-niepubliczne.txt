@@ -21,3 +21,6 @@ tools/sciezki-niepubliczne.txt
 supabase/config.toml
 supabase/migrations/20261219_akcja_bieg_zamrozenie_po_koncu.sql
 assets/gra/dzwieki/zrodla.md
+
+one/start.mjs
+one/world/start.mjs

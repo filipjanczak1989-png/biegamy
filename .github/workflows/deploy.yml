@@ -91,12 +91,14 @@ jobs:
           rsync -a \
             --exclude '/.*' \
             --exclude '*.md' \
+            --exclude '/one' \
             --exclude '/tests' \
             --exclude '/tools' \
             --exclude '/docs' \
             --exclude '/supabase' \
             --exclude '/journal.txt' \
             ./ /tmp/site/
+          test ! -e /tmp/site/one && test ! -L /tmp/site/one || { echo "BLAD: one trafil do artefaktu"; exit 1; }
           echo "Wdrazane: $(du -sh /tmp/site | cut -f1)"
           for k in tests tools docs .ai supabase journal.txt .claude CLAUDE.md README.md .gitignore .git .github; do
             test ! -e "/tmp/site/$k" || { echo "BLAD: $k trafil do artefaktu"; exit 1; }
