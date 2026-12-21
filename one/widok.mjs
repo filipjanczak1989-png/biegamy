@@ -17,6 +17,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
+  const rozszerzony=document.documentElement.hasAttribute('data-heritage')
+  if(rozszerzony&&!cel&&['Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+    const {wspolny}=await import('./heritage/wspolny.mjs')
+    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed})
+    if(!['Miasto Dobra','Społeczność','Odznaki'].includes(typ))return
+  }
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -645,6 +651,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return
   }
   if(typ==='Odznaki'){
+    const archiwum=rozszerzony?el(root,'details'):null
+    if(archiwum)el(archiwum,'summary','Oddzielny rejestr ocen One · audyt próby')
+    const celArchiwum=archiwum?el(archiwum,'div'):root
     const {historia,zmiany,nieustalone}=await api('medale')
     const zdobyte=new Map()
     for(const w of historia){
@@ -652,15 +661,16 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       for(const z of zmiany.filter(z=>z.id===w.id))podstawy.set(z.zrodlo+'/'+z.data,z.status)
       if(!podstawy.size||[...podstawy.values()].includes('przyznana'))zdobyte.set(w.id,w.dzien)
     }
-    el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
-    el(root,'p','Odznaki próbne · '+zdobyte.size,'uwaga')
-    if(nieustalone)el(root,'p','Import czeka na decyzję. Historia pokazuje poprzednią ocenę.')
-    const kategorie=[...new Set(odznaki.map(o=>o.cat))]
-    const filtr=lista(root,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
-    const spis=el(root,'div','','galeria')
+    el(celArchiwum,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
+    el(celArchiwum,'p','Odznaki próbne · '+zdobyte.size,'uwaga')
+    if(nieustalone)el(celArchiwum,'p','Import czeka na decyzję. Historia pokazuje poprzednią ocenę.')
+    const kategorie=[...new Set(odznaki.filter(o=>!rozszerzony||!o.hidden).map(o=>o.cat))]
+    const filtr=lista(celArchiwum,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
+    const spis=el(celArchiwum,'div','','galeria')
     function rysuj(){
       spis.replaceChildren()
-      for(const o of odznaki.filter(x=>filtr.value==='proba'?zdobyte.has(x.id):!filtr.value||x.cat===filtr.value)){
+      for(const o of odznaki.filter(x=>!rozszerzony||!x.hidden).filter(x=>filtr.value==='proba'?zdobyte.has(x.id):!filtr.value||x.cat===filtr.value)){
+        if(archiwum&&!archiwum.open)return
         const d=el(spis,'article')
         const grafika=window.bmOdznakaSrc(o.id,96)
         const obraz=el(d,'img')
@@ -686,6 +696,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(poziom)el(opis,'small',poziom.nazwa+' · '+poziom.poziom+'/'+poziom.z)
       }
     }
+    if(archiwum)archiwum.ontoggle=rysuj
     filtr.onchange=rysuj
     rysuj()
     return
@@ -694,6 +705,18 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const zakres=cel?{cel}:{}
     const stronaRozmowy=przed?{...zakres,przed}:zakres
     const w=await api('skrzynka',stronaRozmowy)
+    if(w.wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.')
+    if(w.zdarzenia?.length){
+      el(root,'h2','Sport i społeczność')
+      for(const z of w.zdarzenia){
+        const r=el(root,'div','','wiersz')
+        el(r,'p',z.typ+(z.nowa?' · nowe':' · przeczytane'))
+        if(z.nowa)przycisk(r,'Przeczytano · '+z.typ,async()=>{
+          await api('heritage',{typ:'przeczytano',nr:z.nr})
+          await dalej()
+        })
+      }
+    }
     if(!cel){
       const box=el(root,'section','','uwaga')
       const licznik=el(box,'h2','Odpowiedzi trenera')

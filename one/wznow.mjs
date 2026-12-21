@@ -1,3 +1,4 @@
+import {DatabaseSync} from 'node:sqlite'
 import {startLokalny,adres} from './port.mjs'
 import {klub} from './klub.mjs'
 import {bilety,nazwaKonta} from './bilety.mjs'
@@ -20,7 +21,9 @@ const zapis=archiwum(plik)
 const serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
 const bramka=bilety()
 const uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
-export const http=serwer(zapis,serie,dane,bramka,uslugi)
+const bazaHeritage=new DatabaseSync(join(katalog,'heritage-lokalne.sqlite'))
+export const http=serwer(zapis,serie,dane,bramka,uslugi,null,bazaHeritage)
+http.once('close',()=>bazaHeritage.close())
 const terminal=createInterface({input:process.stdin,output:process.stdout})
 const konta=dane.konta.map(k=>k.id)
 console.log('Podaj nazwę konta próbnego, aby wydać kod na dwie minuty.')

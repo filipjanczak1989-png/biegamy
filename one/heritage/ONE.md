@@ -1,0 +1,12 @@
+# Heritage III · porty dla One
+
+W gałęzi Cloud Lab pliki współdzielone pozostają bez zmian. Próba połączenia ma osobny commit lokalny. Przed zastosowaniem porównaj SHA integracji z 7abe161f64e35d434985423ca3a4d8981e53a714.
+
+1. Przekaż serwerową platformę i osobną bazę SQLite do most(db,p,zegar,oceny). Funkcja oceny(sesja) pobiera wyłącznie zmiany medali właściciela z usługi One. Wymagana strefa Europe/Warsaw. Laboratorium CLI wymaga --demo.
+2. Przekaż uchwyt {id,rewizja} i polecenie osobno. Organizacja, konto, ważność sesji i rola pochodzą z kontekstu One. Port wymaga uprawnienia zawodnika do porownaj. Nie deleguje uprawnień rywala. Bez zatwierdzonego odczytu obu stron przeliczanie pojedynku pozostaje zablokowane.
+3. Dziennik wystawia zatwierdzony obraz importu i historię dystansu. Para dostawca i pełny identyfikator ma stały klucz w SQLite. Zachowaj bazę mapowań przy odtwarzaniu. Brak wpisu po decyzji o duplikacie wyłącza wkład. Powrót wymaga zgodności prefiksu. One udostępnia obecnie jeden tydzień importu i typ Spokojny. Rozszerzenie wymaga pełnych metadanych dyscypliny i zakresu dat. Rejestru FIT i pozycji planu nie sumujemy z importem.
+4. Sport zwraca projekcję biegów właściciela, cele, wyzwania i galerię. Stan zwraca widoczne profile i wpisy. Udostepnij wymaga wersji, klucza ponowienia, id, zgody oraz zakresu dystans lub dystans-czas. Wpis jest zatwierdzonym przez autora tekstem z chwili publikacji. Korekta nie publikuje nowych danych. Cofnij ogranicza dalsze odczyty. Klient może zachować wcześniej otrzymaną treść.
+5. Skrzynka otrzymuje projekcję bieżących zdarzeń i znacznik odczytu po ponownej autoryzacji. Nie ma wysyłki. Zniknięcie podstawy dostępu wyłącza zdarzenie. Przed skalowaniem potrzebne są stronicowanie i normalizacja stanu organizacji.
+6. Historia medali przechowuje przyznanie, ocenę i osobno decyzje rozjemcy. One rozstrzyga własne importy. Decyzja audytora wymaga autoryzacji, powodu, czasu i numeru poprzedniej decyzji. Nie ma publicznej komendy rozjemcy. Nie migruj rejestrów automatycznie.
+
+Odbiór lokalny obejmuje node --test one/heritage*.test.mjs, node one/heritage/mutacje.mjs i python3 one/heritage/proba.py. Pełny przebieg wymaga Node 24.12.0, zależności wskazanych przez one/przygotuj.mjs i Chromium. Przy wycofaniu odłącz trasy oraz moduły widoku, przywróć poprzedni serwer i zachowaj zamknięte bazy wraz z historią. Nie cofaj osobno decyzji importowych One.

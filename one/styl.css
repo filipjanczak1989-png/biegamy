@@ -204,3 +204,16 @@ label[hidden]{display:none}
 
 .cykl-grafiku .termin-cyklu{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:1rem;cursor:pointer}
 .termin-cyklu input{width:20px;min-height:20px;accent-color:#e8561e}
+.kolekcja{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px}
+.kolekcja article{padding:18px;border:1px solid #84848b66;border-radius:20px;overflow-wrap:anywhere;min-width:0}
+.kolekcja img{display:block;max-width:100%;margin:0 auto 12px}
+.kolekcja summary{padding:10px 0;cursor:pointer}
+.kolekcja h3{margin:8px 0}
+progress{max-width:100%;accent-color:var(--marka)}
+main :is(button,input,select,summary){min-height:44px;max-width:100%;font-family:inherit}
+main summary{cursor:pointer;line-height:1.55;padding-block:10px}
+main :is(article,label,div){min-width:0;overflow-wrap:anywhere}
+main input[type=checkbox]{width:24px;min-height:24px;vertical-align:middle}
+main :is(button,select,summary,input):focus-visible{outline:3px solid #ffac78;outline-offset:3px}
+main[aria-busy=true]{cursor:progress}
+@media(max-width:440px){main .wiersz{flex-wrap:wrap} main .wiersz label{max-width:100%}}

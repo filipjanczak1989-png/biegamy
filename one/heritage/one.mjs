@@ -1,0 +1,74 @@
+import {createHash} from 'node:crypto'
+import {aktywnosci,wymagaj} from './reguly.mjs'
+
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
+const klucz=w=>JSON.stringify([w.dostawca,w.id])
+// One może wycofać całe źródło przy ponownej decyzji o duplikacie.
+// Sprawdzamy prefiksy osobno dla każdego importu, nie kolejność między nimi.
+export function dziennikOne(db,p,zegar=Date.now){
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_import(
+    nr INTEGER PRIMARY KEY, org TEXT,konto TEXT,para TEXT,n INTEGER,podpis TEXT,pomiar TEXT,
+    UNIQUE(org,konto,para));
+    CREATE TABLE IF NOT EXISTS heritage_stan(org TEXT,konto TEXT,v INTEGER,h TEXT,PRIMARY KEY(org,konto))`)
+  const stan=db.prepare('SELECT v,h FROM heritage_stan WHERE org=? AND konto=?')
+  const wpis=db.prepare('SELECT * FROM heritage_import WHERE org=? AND konto=? AND para=?')
+  const zapisz=db.prepare(`INSERT INTO heritage_import(org,konto,para,n,podpis,pomiar) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(org,konto,para) DO UPDATE SET n=excluded.n,podpis=excluded.podpis,pomiar=excluded.pomiar RETURNING nr`)
+  function dostep(s){
+    const k=p.kontekst(s.id)
+    if(k.rola!=='zawodnik'||k.rewizja!==s.rewizja||!(k.wygasa>zegar())||k.zablokowane)
+      throw Object.assign(Error('Sesja niedostępna'),{kod:403})
+    return {org:k.org,konto:k.konto,rewizja:k.rewizja}
+  }
+  function odczyt(s){
+    const k=dostep(s),args=[k.org,k.konto]
+    function pobierz(){
+      wymagaj(hash(dostep(s))===hash(k))
+      const m=p.wykonaj(s.id,'porownaj',{})
+      wymagaj(hash(dostep(s))===hash(k))
+      if(m.para)throw Object.assign(Error('Najpierw rozstrzygnij import'),{kod:409})
+      wymagaj(Number.isSafeInteger(m.wersja)&&m.wersja>=0)
+      return m
+    }
+    const m=pobierz(),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
+    function sprawdzAktualnosc(){
+      const teraz=pobierz(),v=stan.get(...args)
+      wymagaj(teraz.cel===cel&&v?.v===wersja&&v.h===h&&teraz.wersja===wersja&&hash([teraz.wpisy,teraz.historia])===h)
+    }
+    const zmiany=[]
+    db.exec('SAVEPOINT import_one')
+    try{
+      const prev=stan.get(...args)
+      wymagaj(!prev||wersja>prev.v||wersja===prev.v&&h===prev.h)
+      const mapa=new Map(m.wpisy.map(w=>[klucz(w),w])),znane=new Set()
+      wymagaj(mapa.size===m.wpisy.length)
+      for(const a of m.historia){
+        const para=klucz(a),w=mapa.get(para),v=a.wersje
+        wymagaj(!znane.has(para)&&[a.id,a.dostawca].every(x=>typeof x==='string'&&x.length)&&
+          ['gps','sprzet','recznie'].includes(a.zrodlo)&&v.length>0&&
+          v.every((z,i)=>z.wersja===i+1&&typeof z.aktywny==='boolean'&&Number.isSafeInteger(z.metry)&&z.metry>=0))
+        znane.add(para)
+        wymagaj(v.at(-1).aktywny===!!w)
+        const stary=wpis.get(...args,para)
+        const podpis=lista=>hash([a.zrodlo,a.dzien,lista])
+        wymagaj(!stary||v.length>=stary.n&&podpis(v.slice(0,stary.n))===stary.podpis)
+        const pomiar=w?hash([w.utc,w.czas,w.strefa]):stary?.pomiar??null
+        wymagaj(!stary?.pomiar||pomiar===stary.pomiar)
+        const nr=zapisz.get(...args,para,v.length,podpis(v),pomiar).nr
+        if(!w)continue
+        wymagaj(w.zrodlo===a.zrodlo&&w.metry===v.at(-1).metry&&w.dzien===a.dzien&&
+          Number.isSafeInteger(w.czas)&&w.czas>0)
+        mapa.delete(para)
+        for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
+          metry:z.metry,sekundy:w.czas,typ:'Spokojny',utc:w.utc,zrodlo:w.zrodlo}))
+      }
+      wymagaj(!mapa.size)
+      aktywnosci(zmiany,zegar())
+      db.prepare('INSERT OR REPLACE INTO heritage_stan VALUES(?,?,?,?)').run(...args,wersja,h)
+      sprawdzAktualnosc()
+      db.exec('RELEASE import_one')
+    }catch(e){db.exec('ROLLBACK TO import_one; RELEASE import_one');throw e}
+    return Object.freeze({...k,zakres:'sport',cel,wersja,zmiany:Object.freeze(zmiany),sprawdzAktualnosc})
+  }
+  return {odczyt,dostep}
+}

@@ -1,3 +1,5 @@
+import {punkty} from './heritage/pojedynek.mjs'
+import {most} from './heritage/most.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
 import {podgladImportu,realizacjaBiegow} from './plan-importu.mjs'
 import {odbior} from './odbior.mjs'
@@ -11,9 +13,14 @@ import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
 const pliki=new Map([['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+for(const f of ['galeria.mjs','wspolny.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
+for(const f of ['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']){
+  pliki.set('/assets/miasto/'+f+'.webp','../assets/miasto/'+f+'.webp')
+}
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null){
   const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty)})
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()
@@ -67,8 +74,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     if(skladnik(req,res))return
     if(req.method==='GET'&&pliki.has(req.url)){
       const f=pliki.get(req.url)
-      const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png'}[f.split('.').at(-1)]
-      try{return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))}
+      const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp'}[f.split('.').at(-1)]
+      try{
+        const plik=readFileSync(new URL(f,import.meta.url))
+        const wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
+        return res.writeHead(200,{'Content-Type':typ}).end(wynik)
+      }
       catch{return res.destroy()}
     }
     if(req.method!=='POST'||req.url!=='/v1'||req.headers.origin!=='http://'+host||
@@ -88,7 +99,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
-      if(typ==='glos'){
+      const uchwyt={id:sesja,rewizja}
+      if(typ==='heritage'&&heritage){
+        wynik=await heritage(uchwyt,q)
+        if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+      }
+      else if(typ==='glos'){
         const odczyt=()=>{
           if(p.kontekst(sesja).rewizja!==rewizja)throw Object.assign(Error(),{kod:409})
           return uslugi.wykonaj(p,sesja,'odcinek',{})
@@ -152,6 +168,17 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         wynik=p.polacz(para.kod)
       }else if(['odcinek','treningWizyty','dzien','kuchnia','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
         wynik=uslugi.wykonaj(p,sesja,typ,q)
+        if(heritage&&['skrzynka','powiadomienia'].includes(typ)&&p.kontekst(sesja).rola==='zawodnik'){
+          try{
+            const lista=await heritage(uchwyt,{typ:'skrzynka'})
+            if(typ==='skrzynka')wynik.zdarzenia=lista
+            else wynik.spolecznosc=lista.filter(w=>w.nowa).length
+          }catch(e){
+            if(e.kod!==409)throw e
+            wynik.wstrzymane=true
+          }
+          if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+        }
         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
       res.end(JSON.stringify(wynik))

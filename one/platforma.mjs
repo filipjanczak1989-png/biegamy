@@ -359,6 +359,56 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     zamknij(id)
     return nastepna
   }
+  function obrazImportu(o,a,stan,poprawki,typ,q){
+      const d=dziennikImportow().otworz(o.id,a.id)
+      if(stan.nr){
+        const pierwsza={id:'proba',utc:Date.parse('2026-01-01T07:00:00Z'),
+          strefa:'Europe/Warsaw',metry:5000,czas:1670,ruch:1500}
+        d.port('gps','telefon')(pierwsza)
+        d.port('sprzet','zegarek')({...pierwsza,metry:4990,utc:pierwsza.utc+20000})
+        if(['duplikat','osobny'].includes(stan.decyzja)){
+          d.rozstrzygnij('zegarek','proba',stan.decyzja)
+        }
+      }
+      // Pierwotne próbki nie zmieniają się. Decyzja o duplikacie ma pierwszeństwo.
+      const historia=[]
+      // Komendy sprzed wprowadzenia id mogły dotyczyć tylko wpisu „proba”.
+      const pasuje=(x,w)=>x.dostawca===w.dostawca&&(Object.hasOwn(x,'id')?x.id:'proba')===w.id
+      const wpisy=d.wpisy()
+      if(typ==='podgladKorekty')wymagaj(wpisy.some(w=>pasuje(q,w)),400)
+      for(const w of wpisy){
+        let numer=1
+        for(const z of poprawki.filter(x=>pasuje(x,w))){
+          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry)}
+          catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
+        }
+        historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
+      }
+      const para=d.porownaj().at(0)
+      if(para){
+        try{para.wpis.stan=poPoprawkach(para.wpis,poprawki.filter(x=>pasuje(x,para.wpis)))}
+        catch{wymagaj(false,503)}
+      }
+      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para,
+        wersja:stan.nr+poprawki.length,trwale:!!archiwum}
+  }
+  // Tylko dla serwera po sprawdzeniu obu zgód i blokad pod blokadą grupy.
+  function wynikiPojedynku(s,d,teraz,punkty){
+    const k=kontekst(s.id)
+    wymagaj(k.rola==='zawodnik'&&k.rewizja===s.rewizja&&k.org===d.org&&[d.od,d.do].includes(k.konto))
+    const o=znajdz(poOrganizacji,k.org),zawodnicy=poOsobie.get(k.org)
+    return [d.od,d.do].map(konto=>{
+      wymagaj(znajdz(poKoncie,konto).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))
+      const a=znajdz(zawodnicy,konto)
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      wymagaj(zakres)
+      const stan=importy.stan(zakres),poprawki=korekty(o.id,a.id)
+      wymagaj(!poprawki.length||stan.nr>0,503)
+      const m=obrazImportu(o,a,stan,poprawki,'porownaj',{})
+      wymagaj(!m.para,409)
+      return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
+    })
+  }
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
     const {o,p,przydzial}=dostep(s)
@@ -470,37 +520,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           audyt()
         }
       }
-      const d=dziennikImportow().otworz(o.id,a.id)
-      if(stan.nr){
-        const pierwsza={id:'proba',utc:Date.parse('2026-01-01T07:00:00Z'),
-          strefa:'Europe/Warsaw',metry:5000,czas:1670,ruch:1500}
-        d.port('gps','telefon')(pierwsza)
-        d.port('sprzet','zegarek')({...pierwsza,metry:4990,utc:pierwsza.utc+20000})
-        if(['duplikat','osobny'].includes(stan.decyzja)){
-          d.rozstrzygnij('zegarek','proba',stan.decyzja)
-        }
-      }
-      // Pierwotne próbki nie zmieniają się. Decyzja o duplikacie ma pierwszeństwo.
-      const historia=[]
-      // Komendy sprzed wprowadzenia id mogły dotyczyć tylko wpisu „proba”.
-      const pasuje=(x,w)=>x.dostawca===w.dostawca&&(Object.hasOwn(x,'id')?x.id:'proba')===w.id
-      const wpisy=d.wpisy()
-      if(typ==='podgladKorekty')wymagaj(wpisy.some(w=>pasuje(q,w)),400)
-      for(const w of wpisy){
-        let numer=1
-        for(const z of poprawki.filter(x=>pasuje(x,w))){
-          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry)}
-          catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
-        }
-        historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
-      }
-      const para=d.porownaj().at(0)
-      if(para){
-        try{para.wpis.stan=poPoprawkach(para.wpis,poprawki.filter(x=>pasuje(x,para.wpis)))}
-        catch{wymagaj(false,503)}
-      }
-      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para,
-        wersja:stan.nr+poprawki.length,trwale:!!archiwum}
+      return obrazImportu(o,a,stan,poprawki,typ,q)
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()
@@ -770,5 +790,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
     }
   }
-  return {odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  return {wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

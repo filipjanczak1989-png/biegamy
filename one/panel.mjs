@@ -90,6 +90,7 @@ async function sciezki(a){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.zgoda){
     const info=await api('powiadomienia').catch(e=>{
@@ -99,6 +100,7 @@ async function sciezki(a){
     if(!info)el(root,'p','Nie udało się odczytać powiadomień. Spróbuj ponownie po powrocie do tygodnia.')
     else if(info.dostepne){
       przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
+      if(info.spolecznosc)el(root,'p','Nowe zdarzenia · '+info.spolecznosc,'uwaga')
       if(info.odpowiedzi)el(root,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi,'uwaga')
       if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
@@ -161,7 +163,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -182,6 +184,7 @@ function wyczysc(){
 async function wykonaj(akcja){
   if(blokada)return
   blokada=true
+  root.setAttribute('aria-busy','true')
   stan.textContent='Aktualizuję…'
   root.inert=pasek.inert=true
   try{
@@ -189,11 +192,11 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
-  }finally{blokada=false;root.inert=pasek.inert=false}
+  }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false}
 }
 async function wejscie(){
   if(lokalny)return pokaz()
