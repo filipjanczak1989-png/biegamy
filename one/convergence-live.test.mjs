@@ -210,15 +210,21 @@ test('operacje listowe trenera są przycinane do zakresów zgody każdej osoby',
   assert.deepEqual(plan.osoby.map(a=>a.id),['igor'],'lista planów pomija osobę bez zgody na plan')
   assert.deepEqual([plan.osoby[0].tempo,plan.osoby[0].metry,plan.osoby[0].tetno],[null,null,null],'zgoda na plan nie odsłania danych treningowych ani tętna')
   assert.equal(plan.osoby[0].plan.length,7)
-  // Jawne wskazanie osoby w pulpicie wymaga obu zakresów. Wybór domyślny i wyszukiwanie dają profil przycięty.
-  for(const cel of ['igor','kuba'])assert.equal(await st(s,'pulpit',{cel},piotr),403,'pulpit z jawnym celem: '+cel)
+  // Wybór domyślny, wyszukiwanie i jawne wskazanie dają ten sam, przycięty profil (odbiór C1).
   const pIgor=await s.ok('pulpit',{},piotr),pKuba=await s.ok('pulpit',{tekst:'Konto kuba',strona:0},piotr)
+  for(const [cel,wzor] of [['igor',pIgor],['kuba',pKuba]]){
+    const jawny=await s.ok('pulpit',{cel},piotr)
+    assert.deepEqual([jawny.profil,jawny.raport],[wzor.profil,wzor.raport],'pulpit z jawnym celem: '+cel)
+    assert.ok(!Object.hasOwn(jawny.profil,'okresy'),'historia decyzji zawodnika nie trafia do trenera')
+  }
   assert.deepEqual(pIgor.osoby.map(a=>a.id),['igor','kuba'])
   assert.deepEqual([pIgor.profil.id,pIgor.profil.plan.length,pIgor.profil.tempo,pIgor.raport],['igor',7,null,null])
   assert.deepEqual([pKuba.profil.id,pKuba.profil.plan,pKuba.profil.cel,pKuba.profil.zlecenia,pKuba.profil.tetno],['kuba',null,null,null,null])
   assert.ok(pKuba.raport&&pKuba.profil.tempo>0,'zgoda na treningi odsłania raport i tempo')
   assert.deepEqual(pKuba.profil.zakresy,{plan:false,treningi:true,tetno:false,odczucia:false,zywienie:false,wizyty:false})
   assert.equal((await s.ok('pulpit',{cel:null},piotr)).profil.id,'igor','panel One wysyła cel równy null')
+  // Osoba bez żadnego zakresu albo spoza listy: odmowa, nie profil kogoś innego.
+  for(const cel of ['wera','piotr','nikt',5,{}])assert.equal(await st(s,'pulpit',{cel},piotr),403,'pulpit z celem bez zgody: '+JSON.stringify(cel))
   // Operacje wskazujące osobę: tylko te z jej zakresu.
   const wolno=async cel=>{
     const lista=[]
@@ -232,6 +238,11 @@ test('operacje listowe trenera są przycinane do zakresów zgody każdej osoby',
   assert.ok((await wolno('kuba')).includes('raportSerii'))
   // Szkic kopiujący plan od osoby bez zgody na plan jest odrzucany, zanim One go zobaczy.
   assert.equal(await st(s,'szkic',{cel:'igor',z:'kuba',wersja:pIgor.profil.wersja,wersjaZ:pKuba.profil.wersja,dzien:0},piotr),403)
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['treningi'],klucz:'c1'},await wejdz(s,z.kuba,'las','zawodnik'))
+  const bezKuby=await wejdz(s,z.piotr,'las','trener')
+  assert.equal(await st(s,'pulpit',{cel:'kuba'},bezKuby),403,'po cofnięciu ostatniego zakresu odmowa')
+  assert.deepEqual((await s.ok('pulpit',{},bezKuby)).osoby.map(a=>a.id),['igor'])
+  await udziel('kuba',['treningi'],'u2b')
   // Tętno ma własny zakres.
   await udziel('kuba',['tetno','plan'],'u3')
   assert.equal((await s.ok('pulpit',{cel:'kuba'},await wejdz(s,z.piotr,'las','trener'))).profil.plan.length,7,'przy obu zakresach jawny cel działa')

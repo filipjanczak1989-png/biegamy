@@ -249,7 +249,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(szkic!==null){
       wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
         typeof szkic.z==='string'&&Number.isSafeInteger(szkic.wersjaZ)&&szkic.wersjaZ>0,503)
-      if(szkic.autor===a.trener){
+      if(szkic.autor===a.trener&&(!zewnetrzna||w.okresPlanu===a.okresy?.plan)){
         const {plan,autor,z,wersjaZ}=szkic
         a.szkic={plan,autor,z,wersjaZ}
       }
@@ -291,6 +291,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         if(!w&&zewnetrzna)continue
         odtworzProfil(a,w)
       }
+      // Zgoda na plan mogła zmienić się, gdy One nie działał. Szkic oparty na planie takiej osoby traci podstawę.
+      if(zewnetrzna)for(const o of organizacje){
+        const zmienione=new Set(profile.filter(({a,zakres})=>o.osoby.includes(a)&&
+          zapis.some(w=>w.zakres===zakres&&w.okresPlanu!==a.okresy?.plan)).map(({a})=>a.id))
+        for(const a of o.osoby)if(a.szkic&&zmienione.has(a.szkic.z))a.szkic=null
+      }
       // Zapis profilu, którego właściciel odszedł, czeka nietknięty na jego powrót.
       if(zewnetrzna)for(const w of zapis){
         wymagaj(w&&Number.isSafeInteger(w.zakres)&&w.zakres>0,503)
@@ -299,7 +305,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
   }
   const zapisProfilu=(zakres,w)=>({zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,
-    zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia})
+    zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia,
+    // Szkic należy do okresu zgody na plan, w którym powstał. Numer okresu pochodzi z Genesis.
+    ...(zewnetrzna?{okresPlanu:w.okresy?.plan??0}:{})})
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
   function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
     if(!bazaSerii)return
@@ -817,7 +825,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const trener=rozmowa(id,konto)
     if(!trener)return null
     const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
-    return JSON.stringify([trener,a.okresZgody??0])
+    // Przy zewnętrznej tożsamości okres wyznacza też numer zgody na treningi. Sama flaga One nie widzi
+    // cofnięcia i ponownego udzielenia jednego zakresu, gdy drugi pozostaje w mocy.
+    return JSON.stringify([trener,a.okresZgody??0,...(zewnetrzna?['treningi/'+(a.okresy?.treningi??0)]:[])])
   }
   function zmienionoOcene(id){
     const s=sesje.get(id)
@@ -863,7 +873,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       else{konta.push(k);poKoncie.set(k.id,k)}
     }
     for(const k of konta)if(!n.konta.some(x=>x.id===k.id))k.role=[]
-    const flagi=[]
+    const flagi=[],planowe=[]
     for(const no of n.organizacje){
       const przychodzace=no.osoby,klienci=no.klienci
       let o=poOrganizacji.get(no.id)
@@ -894,6 +904,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
             if(a.szkic&&a.szkic.autor!==a.trener)a.szkic=null
           }
           if(a.zgoda!==na.zgoda)flagi.push([o,a,na.zgoda])
+          if(a.okresy?.plan!==na.okresy?.plan)planowe.push([o,a])
+          a.okresy=na.okresy
         }
         lista.push(a)
       }
@@ -916,6 +928,16 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     utrwal(new Map())
     for(const [o,a,tak] of flagi)zgody(o,[a],tak,odwolane)
+    // Zmiana zgody na sam plan nie zmienia flagi, ale zamyka szkic tej osoby i szkice z jej planu.
+    for(const [o,a] of planowe){
+      const zmiany=new Map(o.osoby.filter(b=>b.szkic&&(b===a||b.szkic.z===a.id)).map(b=>[b,{szkic:null,wersja:b.wersja+1}]))
+      if(!zmiany.size)continue
+      utrwal(zmiany)
+      for(const [b,zmiana] of zmiany){
+        Object.assign(b,zmiana)
+        odswiezRelacje(o.id,b.trener,b.id)
+      }
+    }
   }
   return {przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

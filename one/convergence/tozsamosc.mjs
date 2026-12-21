@@ -1,13 +1,14 @@
 import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
 import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
+import {portImportu} from '../genesis/most-fit.mjs'
 import {RODZAJE} from './pakiety.mjs'
 
 // Wspólna tożsamość routera One. Genesis rozstrzyga role, relacje i zgody.
 // Platforma One zachowuje sesje, plany, dziennik i studio. Heritage korzysta
 // z tej samej sesji przez tę samą osłonę, bez osobnego logowania.
 export const TEKST_ZGODY='one-zgoda-trener-v2'
-const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:'',powiadomienia:'',zaproszenia:'',pakiet:'',
+const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:'',powiadomienia:'',zaproszenia:'',pakiet:'',dopuszczenia:'',
   udziel:'odbiorca zakresy klucz',cofnij:'odbiorca zakresy klucz',opusc:'klucz',zaloz:'id nazwa rodzaj klucz',
   nazwa:'nazwa klucz',nazwaOrganizacji:'nazwa klucz',nadaj:'konto rola klucz',odbierz:'konto rola powod klucz',historiaKonta:'konto',
   zapros:'konto rola klucz',cofnijZaproszenie:'konto rola klucz',
@@ -113,19 +114,18 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
     function przytnij(u,a){
-      const w={...a,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
+      // Numery okresów zgody zdradzałyby trenerowi, ile razy zawodnik zmieniał decyzję.
+      const {okresy,...reszta}=a
+      const w={...reszta,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
       if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,historia:[],zlecenia:null,cel:null})
       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})
       if(!w.zakresy.tetno)w.tetno=null
       return w
     }
     function lista(id,u,typ,q){
-      // Jawne wskazanie osoby wymaga obu zakresów, jak każda operacja spoza mapy. Wybór domyślny
-      // i wyszukiwanie zwracają profil przycięty do zakresów, które osoba faktycznie udzieliła.
-      if(q?.cel!=null){
-        const d=decyzjaTrenera(g,u,typ,q.cel)
-        wymagaj(d.ok,403,d.powod)
-      }
+      // Wskazanie osoby wymaga choć jednego jej zakresu trenerskiego. Bez niego odmowa, a nie profil
+      // kogoś innego. Wynik zawsze jest przycinany do zakresów, które osoba faktycznie udzieliła.
+      if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.some(z=>ma(u,q.cel,z)),403,'brak zgody')
       const w=p.wykonaj(id,typ,q)
       sprawdz(id)
       if(typ==='plan')w.osoby=w.osoby.filter(a=>ma(u,a.id,'plan')).map(a=>przytnij(u,a))
@@ -182,6 +182,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'ja':return {...g.kontekst(konto),org,rola:u.rola,demo,zdolnosci:g.zdolnosciRoli(u.rola),organizacja:g.organizacja(org).nazwa}
       case 'organizacja':return g.organizacja(org)
       case 'pakiet':return pakiety?.odczyt(org)??null
+      case 'dopuszczenia':wymagaj(zarzadca,403);return g.dopuszczenia(konto,org).map(({bramka,stan,tryb,czas})=>({bramka,stan,tryb,czas}))
       case 'powiadomienia':return g.powiadomienia(konto,org)
       case 'historia':return g.historiaCzlonkostwa(konto,{org,konto})
       case 'historiaKonta':wymagaj(zarzadca,403);return g.historiaCzlonkostwa(konto,{org,konto:q.konto})
@@ -226,7 +227,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   // Założenie organizacji: tożsamość i członkostwo w Genesis, rodzaj i pakiet startowy w One.
   // Genesis jest pierwszy. Jeśli odmówi, po stronie One nie zostaje wpis bez organizacji.
+  // Identyfikatory organizacji wzorcowych One są zastrzeżone dla operatora laboratorium. Mają gotową
+  // strukturę i pakiet, a bramka FIT rozpoznaje po nich organizacje syntetyczne. Gdyby mógł je zająć
+  // użytkownik, dostałby cudzy pakiet i otwartą bramkę.
+  const zastrzezone=new Set(wzorzec.organizacje.map(o=>o.id))
   function zaloz(konto,q){
+    wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony')
     wymagaj(pakiety&&typeof q.rodzaj==='string'&&Object.hasOwn(RODZAJE,q.rodzaj),400)
     const nowa=!g.spis(SYSTEM).organizacje.includes(q.id)
     if(nowa)pakiety.przydziel(q.id,q.rodzaj)
@@ -276,13 +282,15 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Bramka routera dla operacji obsługiwanych przez usługi One poza platforma.wykonaj
   // (kalendarz biegów, pomiary, historia). Ta sama decyzja co w osłonie.
   function brama(p,id,typ,q){
-    if(typ==='genesis'||LISTY.has(typ)&&q?.cel==null||!LISTY.has(typ)&&!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
+    if(typ==='genesis'||LISTY.has(typ)||!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
     let u
     try{u=p.genesis.sprawdz(id)}catch{return}
     if(u.rola!=='trener')return
     const d=decyzjaTrenera(g,u,typ,q?.cel)
     wymagaj(d.ok,403,d.powod)
   }
-  return {dane,oslona,polecenie,wejscie,brama,demo,wygaszanie,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+  // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
+  const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
+  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

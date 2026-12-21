@@ -26,9 +26,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const surowa=platforma(tozsamosc?tozsamosc.dane():dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt)
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
+  // Rzeczywisty port zatwierdzania FIT z One. Ze wspólną tożsamością pyta też o dopuszczenie w Genesis.
+  const portOneFit=uslugi.importy?.port(p),portFit=portOneFit&&tozsamosc?tozsamosc.importFit(p,portOneFit):portOneFit
   // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
   const portSkrzynki=bazaHeritage&&tozsamosc?portOne(bazaHeritage):null
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(uslugi.importy?{import:uslugi.importy.port(p)}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
     const k=p.kontekst(sesja)
     let lista=[],wstrzymane=false
@@ -191,10 +193,14 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
       else if(typ==='podgladFit')wynik=uslugi.importy.podglad(p,sesja,q)
-      else if(typ==='rozstrzygnijFit')wynik=uslugi.importy.rozstrzygnij(p,sesja,q)
+      else if(typ==='rozstrzygnijFit'){
+        // Rozstrzygnięcie kolizji też zapisuje dziennik. Synchroniczne, więc prawo nie zmieni się w trakcie.
+        portFit.prawo?.(sesja)
+        wynik=uslugi.importy.rozstrzygnij(p,sesja,q)
+      }
       else if(typ==='heritage'&&q.typ==='zatwierdzImport'){
         const {typ:akcja,...ref}=q
-        const {stan,dziennik}=uslugi.importy.port(p).zatwierdz(sesja,ref,()=>{
+        const {stan,dziennik}=portFit.zatwierdz(sesja,ref,()=>{
           if(p.kontekst(sesja).rewizja!==rewizja)throw Object.assign(Error(),{kod:409})
         })
         wynik={stan,dziennik}
