@@ -130,7 +130,8 @@ test('pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społ
 test('wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i korekty',async t=>{
   const x=await swiat(t),{s,st}=x
   let ania=await x.wejdz('ania')
-  const starty=['2026-12-16T07:00:00Z','2026-12-21T07:00:00Z','2026-12-23T07:00:00Z'].map(utc)
+  // Niedziela, poniedziałek i środa: tydzień zaczyna się w poniedziałek.
+  const starty=['2026-12-20T10:00:00Z','2026-12-21T07:00:00Z','2026-12-23T07:00:00Z'].map(utc)
   const w=[]
   for(const [i,start] of starty.entries())w.push(await x.bieg('ania',ania,start,{wersja:i,plan:i+1}))
   assert.equal(new Set(w.map(e=>e.id)).size,3)
@@ -140,7 +141,7 @@ test('wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i k
   assert.equal(await st('heritage',zatwierdzenie(w[1],'a'),ania),409,'klucz innego importu')
   assert.deepEqual(await s.her(ania,zatwierdzenie(w[1],'c')),{stan:'zatwierdzona',dziennik:3})
   const po=await x.sport(ania)
-  assert.deepEqual(skrot(po.biegi).map(b=>b[2]),['2026-12-16T07:00','2026-12-21T07:00','2026-12-23T07:00'])
+  assert.deepEqual(skrot(po.biegi).map(b=>b[2]),['2026-12-20T10:00','2026-12-21T07:00','2026-12-23T07:00'])
   assert.equal(new Set(po.biegi.map(b=>b.id)).size,3)
   assert.deepEqual([po.post.dystans.suma,po.celImportu.suma],[2*METRY,2*METRY],'cel tygodniowy liczy jeden tydzień, nie wszystkie importy')
   assert.equal(po.post.regularnosc,null)

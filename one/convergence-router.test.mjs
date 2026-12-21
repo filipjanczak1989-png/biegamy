@@ -389,3 +389,19 @@ test('zgoda zmieniona w Genesis przy wyłączonym serwerze obowiązuje po starci
   assert.equal((await s.ok('wlasne',{},znowu)).zgoda,true)
   assert.ok(JSON.stringify((await s.ok('historiaSerii',{},znowu)).biegi).includes('9000'))
 })
+
+test('tętno na listach trenera: osobny zakres, także gdy dane je zawierają',async t=>{
+  const {s,g}=await swiat(t)
+  const osoba=async()=>{
+    const tr=await s.zaloguj('demo','bm','trener')
+    const [a]=(await s.ok('plan',{},tr)).osoby.filter(x=>x.id==='demo')
+    const {profil}=await s.ok('pulpit',{cel:'demo'},tr)
+    return [a.tetno,profil.tetno,a.zakresy.tetno]
+  }
+  assert.deepEqual(await osoba(),[null,null,false],'plan i treningi nie odsłaniają tętna')
+  const q={org:'bm',odbiorca:'demo',zakresy:['tetno']}
+  g.udzielZgody('demo',{...q,tekst:'proba-v2'})
+  assert.deepEqual(await osoba(),[143,143,true])
+  g.cofnijZgody('demo',q)
+  assert.deepEqual(await osoba(),[null,null,false])
+})

@@ -57,8 +57,8 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
 
 test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
   const proby=readFileSync(new URL('./convergence/proby.mjs',import.meta.url),'utf8')
-  for(const wzor of ["['--world']","['heritage']","['control-center']","one/heritage/proba.py","one/convergence/proba.py"])assert.ok(proby.includes(wzor),wzor)
-  assert.match(readFileSync(new URL('./convergence/proba.py',import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
+  for(const wzor of ["['--world']","['heritage']","['control-center']","['fit']","['beta-relacje']","['beta-foto']","one/heritage/proba.py","one/convergence/proba.py","one/convergence/proba-fit.py","one/heritage/izolacja-beta.py"])assert.ok(proby.includes(wzor),wzor)
+  for(const n of ['proba.py','proba-fit.py'])assert.match(readFileSync(new URL('./convergence/'+n,import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
   assert.match(readFileSync(new URL('./heritage/proba.py',import.meta.url),'utf8'),/shutil\.which\('chromium'\)/,'próba Heritage nadal szuka przeglądarki po nazwie')
 })
 

@@ -161,6 +161,11 @@ const sekcje={
     el(s,'h2',o.nazwa)
     el(s,'p','Twoja aktywna rola: '+nazwyRol[kontekst.rola],'cichy')
     el(s,'p',p?'Rodzaj: '+srodowisko.rodzaje.find(r=>r.id===p.rodzaj).nazwa+' · pakiet '+p.nazwa+'. Pakietem zarządza One.':'Pakietem zarządza One.','cichy')
+    if(zarzadza()){
+      const fit=(await gen({typ:'dopuszczenia'})).find(d=>d.bramka==='import-fit'&&d.stan==='aktywne')
+      el(s,'p',fit?'Zatwierdzanie biegów FIT: organizacja dopuszczona, tylko dane syntetyczne.':
+        'Zatwierdzanie biegów FIT: organizacja niedopuszczona. O dopuszczeniu decyduje operator platformy.','cichy')
+    }
     if(kontekst.rola==='wlasciciel'){
       const nazwa=pole(s,'Nazwa organizacji',o.nazwa)
       przycisk(s,'Zmień nazwę organizacji',async()=>{await gen({typ:'nazwaOrganizacji',nazwa:nazwa.value.trim(),klucz:klucz()});return 'Zmieniono nazwę.'})

@@ -21,6 +21,8 @@ const dir=mkdtempSync(join(tmpdir(),'centrum-'))
 const g=genesis(join(dir,'genesis.sqlite'))
 wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
 g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
+// Dopuszczona jest tylko organizacja bm. Panel musi pokazać oba stany.
+g.dopusc(SYSTEM,{org:'bm',bramka:'import-fit',tryb:'syntetyczny',powod:'próba panelu'})
 const testowy=dostawcaTestowy()
 const znane=['demo','b2','solo','f1']
 for(const konto of znane)g.powiazKonto(SYSTEM,{konto,dostawca:'test',podmiot:'sub-'+konto})

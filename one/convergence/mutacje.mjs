@@ -2,10 +2,45 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 
-// Mutacje spoiwa Convergence. Testy routera i scenariusz odbiorowy muszą wykryć każdą.
-// Poza listą: kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu. Są to
-// zabezpieczenia powielające odmowę samej platformy One, więc ich usunięcie nie zmienia wyniku.
+// Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
+// Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
+const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs'
 const lista=[
+  // Bramka FIT i jej drugi zamek.
+  ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
+  ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt)","uslugi.wyniki)",F],
+  ['../serwer.mjs',"        portFit.prawo?.(sesja)\n","",F],
+  ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'","'koryguj'].includes(typ)||typ==='heritage'",F],
+  ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})","const importFit=(p,port)=>port",F],
+  ['tozsamosc.mjs',"    wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony')\n","",F],
+  ['../bramka-fit.mjs',"      wymagaj(['bm','klub','fit'].includes(k.org),403)\n","",F],
+  ['../platforma.mjs',"wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))","wersje:lista",F],
+  ['../platforma.mjs',"aktywny,typ:rewizja,...reszta}=lista.at(-1)","aktywny,...reszta}=lista.at(-1)",F],
+  // Okres zgody per zakres i szkice.
+  ['../platforma.mjs',"...(zewnetrzna?['treningi/'+(a.okresy?.treningi??0)]:[])","",F],
+  ['../platforma.mjs',"          a.okresy=na.okresy\n","",F],
+  ['../platforma.mjs',"          if(a.okresy?.plan!==na.okresy?.plan)planowe.push([o,a])\n","",L],
+  ['../platforma.mjs',"b.szkic&&(b===a||b.szkic.z===a.id)","b.szkic&&b===a",L],
+  ['../platforma.mjs',"(!zewnetrzna||w.okresPlanu===a.okresy?.plan)","true",L],
+  ['../platforma.mjs',"if(a.szkic&&zmienione.has(a.szkic.z))a.szkic=null","",L],
+  // Listy trenera według odbioru C1 i C2.
+  ['tozsamosc.mjs',"if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.some(z=>ma(u,q.cel,z)),403,'brak zgody')","",L],
+  ['tozsamosc.mjs',"      const {okresy,...reszta}=a\n","      const reszta=a\n",L],
+  ['tozsamosc.mjs',"      if(!w.zakresy.tetno)w.tetno=null\n","",R],
+  // Próba kontraktu w adapterze Heritage: korekta czasu i daty.
+  ['../heritage/one.mjs',"wymagaj(dostawca==='fit'&&wlasny&&","wymagaj(wlasny&&",K],
+  ['../heritage/one.mjs',"wlasny&&z.aktywny&&z.ruch===a.ruch&&z.nazwa===a.nazwa)","wlasny&&z.ruch===a.ruch&&z.nazwa===a.nazwa)",K],
+  ['../heritage/one.mjs',"z.ruch===a.ruch&&z.nazwa===a.nazwa)","z.ruch===a.ruch)",K],
+  ['../heritage/one.mjs',"wymagaj(zmiana&&!przesuniety&&","wymagaj(zmiana&&",K],
+  ['../heritage/one.mjs',"else wymagaj(!zmiana&&!przesuniety)","else wymagaj(!zmiana)",K],
+  ['../heritage/one.mjs',"else wymagaj(!zmiana&&!przesuniety)","else wymagaj(!przesuniety)",K],
+  ['../heritage/one.mjs',"&&(!wlasny||START.every(k=>w[k]===z[k]))","",K],
+  ['../heritage/one.mjs',"v[0].dzien??a.dzien","a.dzien",K],
+  ['../heritage/one.mjs',"v[0].utc??w.utc","w.utc",K],
+  ['../heritage/one.mjs',"utc:z.utc??w.utc","utc:w.utc",K],
+  ['../heritage/most.mjs',"metry:tydzienImportu(biegi).map","metry:biegi.map",F],
+  ['../heritage/most.mjs',"d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)","d.setUTCDate(d.getUTCDate()-d.getUTCDay())",F],
+  // Spoiwo z poprzednich checkpointów.
   ['siec.mjs',"BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}","BM_CHROMIUM:opakowanie}"],
   ['tozsamosc.mjs',"    surowa.przyjmij(dane())\n",""],
   ['tozsamosc.mjs',"    function sprawdz(id){\n      odswiez()\n","    function sprawdz(id){\n"],
@@ -32,7 +67,7 @@ const lista=[
   ['wejscie.mjs',"return konto&&bilety.sprawdz(konto,dowod.slice(i+1))?","return konto?"],
   ['tozsamosc.mjs',"if(!rola(u.konto,u.org,u.rola)||g.kontekst(u.konto).rewizja!==u.rewizja){","if(!rola(u.konto,u.org,u.rola)){"],
   ['tozsamosc.mjs',"        const d=decyzjaTrenera(g,u,typ,q?.cel)\n        wymagaj(d.ok,403,d.powod)\n      }\n      const wynik=p.wykonaj(id,typ,q)","      }\n      const wynik=p.wykonaj(id,typ,q)"],
-  ['tozsamosc.mjs',"    const d=decyzjaTrenera(g,u,typ,q?.cel)\n    wymagaj(d.ok,403,d.powod)\n  }\n  return {dane","  }\n  return {dane"],
+  ['tozsamosc.mjs',"    const d=decyzjaTrenera(g,u,typ,q?.cel)\n    wymagaj(d.ok,403,d.powod)\n  }\n  // Port importu FIT","  }\n  // Port importu FIT"],
   ['tozsamosc.mjs',"      wymagaj(typ!=='przywrocDemo',403,'Role przywraca wyłącznie Genesis')\n",""],
   ['tozsamosc.mjs',"if(dane.length)g.cofnijZgody(u.konto","if(false)g.cofnijZgody(u.konto"],
   ['tozsamosc.mjs',"if(brak.length)g.udzielZgody(u.konto","if(false)g.udzielZgody(u.konto"],
@@ -67,18 +102,20 @@ const lista=[
 // - podwójna ochrona pakietu: przydział tylko dla nowej organizacji oraz ON CONFLICT DO NOTHING,
 // - zamykanie sesji odchodzącego zawodnika w przyjmij (sesję zamyka wcześniej kontrola rewizji),
 // - czyszczenie ról konta, którego nie ma w Genesis (Genesis nie usuwa kont),
-// - odmowa pulpitu z jawnym celem bez obu zakresów: stoi w osłonie i w bramce routera, pojedyncze usunięcie nie zmienia wyniku,
-// - przycinanie tętna: dane syntetyczne nie mają tętna u żadnej osoby, więc nie ma czego wykryć.
-const testy=['convergence-router.test.mjs','convergence-odbior.test.mjs','convergence-migracja.test.mjs','convergence-siec.test.mjs','convergence-live.test.mjs','convergence-wejscie.test.mjs','convergence-final.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+// - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji).
+const testy=[R,F,K,L,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs','convergence-siec.test.mjs']
 let przezyly=0
-for(const [plik,z,na] of lista){
+for(const [plik,z,na,najpierw=R] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
   writeFileSync(adres,oryginal.replace(z,na))
-  let wynik
-  try{wynik=spawnSync(process.execPath,['--no-warnings','--test','--test-timeout=60000',...testy],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})}
-  finally{writeFileSync(adres,oryginal)}
-  const wykryta=wynik.status!==0
+  let wykryta=false
+  try{
+    for(const n of [najpierw,...testy.filter(x=>x!==najpierw)]){
+      const wynik=spawnSync(process.execPath,['--no-warnings','--test','--test-timeout=60000',fileURLToPath(new URL('../'+n,import.meta.url))],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})
+      if(wynik.status!==0){wykryta=true;break}
+    }
+  }finally{writeFileSync(adres,oryginal)}
   if(!wykryta)przezyly++
   console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' '))
 }

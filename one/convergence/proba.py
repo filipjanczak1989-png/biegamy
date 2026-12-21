@@ -76,6 +76,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
             expect(n.locator('#komunikat')).to_have_text('Organizacja założona. Pakiet startowy: pro.')
             expect(n.locator('#kto')).to_have_text('Nowa <b>Trenerka</b> · Właściciel · Nowa Biega')
             expect(n.locator('#widok')).to_contain_text('Rodzaj: Niezależny trener · pakiet Coach Pro. Pakietem zarządza One.')
+            expect(n.locator('#widok')).to_contain_text('Zatwierdzanie biegów FIT: organizacja niedopuszczona')
             n.get_by_label('Nazwa organizacji').fill('Nowa Biega Dalej')
             klik(n, 'Zmień nazwę organizacji')
             expect(n.locator('#kto')).to_contain_text('Nowa Biega Dalej')
@@ -151,6 +152,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
             zakladka(t, 'Konto')
             wiersz(t, 'BiegaMy Studio · Właściciel').get_by_role('button', name='Przełącz').click()
             expect(t.locator('#kto')).to_contain_text('Właściciel')
+            zakladka(t, 'Organizacja')
+            expect(t.locator('#widok')).to_contain_text('Zatwierdzanie biegów FIT: organizacja dopuszczona, tylko dane syntetyczne.')
             zakladka(t, 'Członkowie')
             for grupa in ['Właściciele i administratorzy', 'Pracownicy', 'Trenerzy', 'Zawodnicy']:
                 expect(t.locator('#widok h3', has_text=grupa)).to_be_visible()

@@ -343,10 +343,14 @@ test('szkic planu należy do okresu zgody na plan: cofnięcie samego planu zamyk
     g.udzielZgody('kuba',{...q,tekst:'proba-zgody'})
   })
   assert.equal((await stan()).igor.szkic,null)
-  await szkic('igor','igor',{dzien:2,trening:'Odpoczynek'})
-  await restart(g=>{
-    g.cofnijZgody('igor',q)
-    g.udzielZgody('igor',{...q,tekst:'proba-zgody'})
-  })
-  assert.equal((await stan()).igor.szkic,null)
+  // To samo, gdy zgodę zmienia właściciel szkicu, a szkic powstał z własnego albo z cudzego planu.
+  for(const zrodlo of ['igor','kuba']){
+    await (zrodlo==='igor'?szkic('igor','igor',{dzien:2,trening:'Odpoczynek'}):zPlanuKuby())
+    assert.equal((await stan()).igor.szkic,zrodlo)
+    await restart(g=>{
+      g.cofnijZgody('igor',q)
+      g.udzielZgody('igor',{...q,tekst:'proba-zgody'})
+    })
+    assert.equal((await stan()).igor.szkic,null,'szkic z planu: '+zrodlo)
+  }
 })
