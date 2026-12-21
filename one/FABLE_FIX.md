@@ -1,5 +1,20 @@
 # Ponowny odbiór Fable
 
+## Nowszy punkt odbioru • 27025352e2deaca9ddb41bed6adccdb2f54ca938
+
+[Historia korekt](widoki/fable-czas.jpg) • zrzut z próby roboczej. W Porównaniu importów rozstrzygnij duplikat, rozwiń Telefon. Zapisz nazwę i czas. Przy czasie 1700 s odrzuć 1800 s ruchu, zaakceptuj 1500 s i sprawdź czas w raporcie trenera. Puste pole ruchu wyłącza obliczenie tempa. Nazwa jest częścią historii udostępnianego raportu. Wycofanie udostępnienia blokuje przyszły dostęp. Zmiana rewizji podczas oceny odznak przerywa zapis kodem 409. Pierwotne próbki nadal wyznaczają tożsamość i porównanie przedziałów czasowych.
+
+Dwa różne ID telefonu sprawdzono w dzienniku w pamięci. SQLite i interfejs korzystają nadal z pary próbnej. Test trwałości otwiera ponownie dwie bazy i odczytuje raport uprawnionego trenera. Test Chrome używa danych tymczasowych. Nie kwalifikuje zewnętrznego adaptera.
+
+Windows, Node 24.12.0, Chrome 159.0.8154.112. 69 testów celowanych, 27 składników, trzy procesy SQLite. Przed poprawką oba nowe testy korekt nie przeszły, a odrębna próba wykazała brak odrzucenia zapisu po zmianie zgody podczas oczekiwania. Pierwszą próbę kwalifikacji wstrzymał próg RAM. Katalog roboczy dał 5173/6/1. Kontrole 123, 213, 214, 395, 420, 484 skanują też starsze kopie pod one/.odbior lub lokalne binaria, w tym one/serie-lokalne.sqlite. Bez kasowania danych i bez zmiany asercji świeży lokalny klon tego samego SHA dał 5179/0/1 w 742 s (103 zestawy, pominięta migracja gry). Mutacje 32/32 oraz 132/132, Chrome --biegi --fit i pełna próba klubowa OK. Wymuszona pauza gry po 699,5 ms. Dwie pełne trasy poniżej odnoszą się do 2d3b5e69.
+
+W poleceniach poniżej podstaw ten nowszy SHA, dodaj node one/mutacje.mjs, a jako testy celowane wykonaj
+
+```powershell
+node --test --test-concurrency=1 one/archiwum.test.mjs one/korekta-importu.test.mjs one/korekty.test.mjs one/dziennik.test.mjs one/klub.test.mjs one/postep.test.mjs one/lapy.test.mjs one/przypiecia.test.mjs one/world/test.mjs
+```
+
+
 ## P0 • Pages
 
 Osobny [PR #10](https://github.com/filipjanczak1989-png/biegamy/pull/10) z bazy a6d4c09e. Przed scaleniem wymagaj pełnego testu tests/blizna-319*.js w Linux z rsync również na kandydacie łączącym obie zmiany. Sprawdź artefakt i próbę negatywną, bez deployu. Nie scalaj #9 przed wdrożeniem ochrony. Ochrony gałęzi nie zmieniano.
