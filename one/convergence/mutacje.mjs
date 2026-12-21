@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 // Poza listą: kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu. Są to
 // zabezpieczenia powielające odmowę samej platformy One, więc ich usunięcie nie zmienia wyniku.
 const lista=[
+  ['tozsamosc.mjs',"      if(q?.cel!=null){\n        const d=decyzjaTrenera(g,u,typ,q.cel)\n        wymagaj(d.ok,403,d.powod)\n      }\n      const w=p.wykonaj(id,typ,q)","      const w=p.wykonaj(id,typ,q)"],
   ['siec.mjs',"BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}","BM_CHROMIUM:opakowanie}"],
   ['tozsamosc.mjs',"    surowa.przyjmij(dane())\n",""],
   ['tozsamosc.mjs',"    function sprawdz(id){\n      odswiez()\n","    function sprawdz(id){\n"],

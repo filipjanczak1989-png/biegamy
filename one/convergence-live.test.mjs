@@ -210,14 +210,15 @@ test('operacje listowe trenera są przycinane do zakresów zgody każdej osoby',
   assert.deepEqual(plan.osoby.map(a=>a.id),['igor'],'lista planów pomija osobę bez zgody na plan')
   assert.deepEqual([plan.osoby[0].tempo,plan.osoby[0].metry,plan.osoby[0].tetno],[null,null,null],'zgoda na plan nie odsłania danych treningowych ani tętna')
   assert.equal(plan.osoby[0].plan.length,7)
-  const pIgor=await s.ok('pulpit',{cel:'igor'},piotr),pKuba=await s.ok('pulpit',{cel:'kuba'},piotr)
+  // Jawne wskazanie osoby w pulpicie wymaga obu zakresów. Wybór domyślny i wyszukiwanie dają profil przycięty.
+  for(const cel of ['igor','kuba'])assert.equal(await st(s,'pulpit',{cel},piotr),403,'pulpit z jawnym celem: '+cel)
+  const pIgor=await s.ok('pulpit',{},piotr),pKuba=await s.ok('pulpit',{tekst:'Konto kuba',strona:0},piotr)
   assert.deepEqual(pIgor.osoby.map(a=>a.id),['igor','kuba'])
   assert.deepEqual([pIgor.profil.id,pIgor.profil.plan.length,pIgor.profil.tempo,pIgor.raport],['igor',7,null,null])
   assert.deepEqual([pKuba.profil.id,pKuba.profil.plan,pKuba.profil.cel,pKuba.profil.zlecenia,pKuba.profil.tetno],['kuba',null,null,null,null])
   assert.ok(pKuba.raport&&pKuba.profil.tempo>0,'zgoda na treningi odsłania raport i tempo')
   assert.deepEqual(pKuba.profil.zakresy,{plan:false,treningi:true,tetno:false,odczucia:false,zywienie:false,wizyty:false})
-  assert.equal((await s.ok('pulpit',{},piotr)).profil.id,'igor','domyślny profil też jest przycinany')
-  assert.equal((await s.ok('pulpit',{},piotr)).raport,null)
+  assert.equal((await s.ok('pulpit',{cel:null},piotr)).profil.id,'igor','panel One wysyła cel równy null')
   // Operacje wskazujące osobę: tylko te z jej zakresu.
   const wolno=async cel=>{
     const lista=[]
@@ -233,6 +234,7 @@ test('operacje listowe trenera są przycinane do zakresów zgody każdej osoby',
   assert.equal(await st(s,'szkic',{cel:'igor',z:'kuba',wersja:pIgor.profil.wersja,wersjaZ:pKuba.profil.wersja,dzien:0},piotr),403)
   // Tętno ma własny zakres.
   await udziel('kuba',['tetno','plan'],'u3')
+  assert.equal((await s.ok('pulpit',{cel:'kuba'},await wejdz(s,z.piotr,'las','trener'))).profil.plan.length,7,'przy obu zakresach jawny cel działa')
   const po=await s.ok('plan',{},await wejdz(s,z.piotr,'las','trener'))
   assert.deepEqual(po.osoby.map(a=>[a.id,a.zakresy.tetno,a.metry===null]),[['igor',false,true],['kuba',true,false]])
 })

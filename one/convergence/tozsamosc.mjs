@@ -120,6 +120,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       return w
     }
     function lista(id,u,typ,q){
+      // Jawne wskazanie osoby wymaga obu zakresów, jak każda operacja spoza mapy. Wybór domyślny
+      // i wyszukiwanie zwracają profil przycięty do zakresów, które osoba faktycznie udzieliła.
+      if(q?.cel!=null){
+        const d=decyzjaTrenera(g,u,typ,q.cel)
+        wymagaj(d.ok,403,d.powod)
+      }
       const w=p.wykonaj(id,typ,q)
       sprawdz(id)
       if(typ==='plan')w.osoby=w.osoby.filter(a=>ma(u,a.id,'plan')).map(a=>przytnij(u,a))
@@ -270,7 +276,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Bramka routera dla operacji obsługiwanych przez usługi One poza platforma.wykonaj
   // (kalendarz biegów, pomiary, historia). Ta sama decyzja co w osłonie.
   function brama(p,id,typ,q){
-    if(typ==='genesis'||LISTY.has(typ)||!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
+    if(typ==='genesis'||LISTY.has(typ)&&q?.cel==null||!LISTY.has(typ)&&!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
     let u
     try{u=p.genesis.sprawdz(id)}catch{return}
     if(u.rola!=='trener')return
