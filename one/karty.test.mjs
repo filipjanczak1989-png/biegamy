@@ -104,7 +104,7 @@ test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgod
   await assert.rejects(panel('skrzynka',{cel:'b2'}),{message:'409'})
 })
 
-for(const typ of ['pomiary','historiaBiegow']){
+for(const typ of ['pomiary','historiaBiegow','sygnaly','otworzUwage']){
   test('Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • '+typ,async t=>{
     const dir=mkdtempSync(join(tmpdir(),'one-zgoda-'))
     const serwis=await uruchom(dir)
@@ -116,26 +116,37 @@ for(const typ of ['pomiary','historiaBiegow']){
     await api('zlecBieg',trener,{cel,id:null,wersja:0,typ:'Interwały',data:'2026-03-03',metry:1000,
       odcinki:[{rodzaj:'Interwał',metry:1000,powtorzenia:1,przerwa:0,tempo:205}]})
     await api('pomiar',a,{plan:1,nr:0,etap:1,raz:1,metry:1000,sekundy:207})
+    const zawodnik=['sygnaly','otworzUwage'].includes(typ)
+    const sesja=zawodnik?await api('demo',null,{konto:cel}):trener
+    let otwarcie
+    if(zawodnik){
+      await api('ocenaBiegu',a,{plan:1,nr:1,wersja:0,feel:'great',comment:'Po biegu',dlaTrenera:true})
+      const {znacznik}=await api('pomiary',trener,{cel,plan:1})
+      await api('uwagaBiegu',trener,{cel,plan:1,znacznik,tekst:'Do omówienia'})
+      otwarcie={plan:1,odpowiedz:znacznik}
+    }
     const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
     const funkcja=kod.slice(kod.indexOf('async function api('),kod.indexOf('function wyczysc()'))
     const panel=runInNewContext(funkcja+'\napi',{
-      AbortSignal,sesja:trener,rewizja:0,generacja:1,
+      AbortSignal,sesja,rewizja:0,generacja:1,
       async fetch(url,opcje){
         const req=JSON.parse(opcje.body)
         const wynik=await api(req.typ,req.sesja,req.q,req.rewizja)
         return {ok:true,async json(){
           if(req.typ===typ){
-            assert.equal(wynik.historia.length,1)
+            if(typ==='otworzUwage')assert.equal(wynik.tekst,'Do omówienia')
+            else if(typ==='sygnaly')assert.equal(wynik.ile,1)
+            else assert.equal(wynik.historia.length,1)
             await api('zgoda',a,{tak:false})
           }
           return wynik
         }}
       }
     })
-    const q=typ==='pomiary'?{cel,plan:1}:{cel,wersja:1,od:1}
+    const q=zawodnik?(typ==='sygnaly'?{}:otwarcie):typ==='pomiary'?{cel,plan:1}:{cel,wersja:1,od:1}
     await assert.rejects(panel(typ,q),{message:'409'})
-    await api(typ,trener,q,0,409)
-    await api(typ,trener,q,1,403)
+    await api(typ,sesja,q,0,409)
+    await api(typ,sesja,q,1,403)
   })
 }
 

@@ -63,7 +63,7 @@ export function klub(plik=':memory:'){
       EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto
         AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
-      ORDER BY nr DESC LIMIT 30`)
+      AND nr<? ORDER BY nr DESC LIMIT 31`)
     const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
@@ -181,28 +181,36 @@ export function klub(plik=':memory:'){
         druga=(trener?'zawodnik':'trener')+sufiks
         autor+=sufiks
       }
-      const wiadomosci=()=>ostatnie.all(autor,org,konto,autor,druga).map(w=>({
+      const okno=()=>{
+        if(!Object.hasOwn(q,'przed'))return Number.MAX_SAFE_INTEGER
+        wymagaj(Number.isSafeInteger(q.przed)&&q.przed>0)
+        return q.przed
+      }
+      const wiadomosci=()=>ostatnie.all(autor,org,konto,autor,druga,okno()).map(w=>({
         nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:zdania[w.wartosc],
         nowa:w.autor===druga&&!w.odczyt
       }))
       if(typ==='powiadomienia'){
         pola([])
-        const info={dostepne:true,nowe:wiadomosci().filter(w=>w.nowa).length}
+        const info={dostepne:true,nowe:wiadomosci().slice(0,30).filter(w=>w.nowa).length}
         if(!trener){
+          const liczba=kalendarz.sygnaly(p,s)
+          if(liczba)info.odpowiedzi=liczba
           const zmiany=kalendarz.powiadomienie(p,s)
           if(zmiany?.nieprzeczytane)info.biegi=zmiany
         }
         return info
       }
       if(typ==='przeczytano'){
-        pola(['nr'])
-        const wpis=wiadomosci().find(w=>w.nr===q.nr&&!w.wlasna)
+        pola(Object.hasOwn(q,'przed')?['nr','przed']:['nr'])
+        const wpis=wiadomosci().slice(0,30).find(w=>w.nr===q.nr&&!w.wlasna)
         wymagaj(wpis,409)
         return dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
       }
       if(typ==='skrzynka'){
-        pola([])
-        return {zdania,wiadomosci:wiadomosci()}
+        pola(Object.hasOwn(q,'przed')?['przed']:[])
+        const strona=wiadomosci()
+        return {zdania,wiadomosci:strona.slice(0,30),...(strona.length>30?{przed:strona[29].nr}:{})}
       }
       if(typ==='wiadomosc'){
         pola(['klucz','wybor'])

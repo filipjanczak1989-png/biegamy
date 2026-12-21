@@ -1,6 +1,6 @@
 import {formularzOceny,odczucia} from './odczucia.mjs'
 // Widok na żądanie. Historia odwołanej lub zmienionej jednostki jest tylko do odczytu.
-export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
+export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzynce=false}){
   if(!b.odcinki||b.decyzja==='odwołano')return
   const panel=el(root,'div')
   const edycja=!cel&&!archiwum
@@ -18,7 +18,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
     t.tabIndex=-1
     el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
     const odpowiedz=r.uwagi.find(x=>x.aktualna)
-    if(odpowiedz){
+    if(odpowiedz&&!wSkrzynce){
       el(panel,'h4','Odpowiedź trenera')
       el(panel,'p',odpowiedz.tekst)
     }
@@ -114,7 +114,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
       pole.maxLength=500
       pole.rows=2
       pole.required=true
-      const status=el(panel,'p','Jedna odpowiedź do tej wersji oceny i pomiarów. Zawodnik zobaczy ją po ponownym otwarciu odcinków.')
+      const status=el(panel,'p','Jedna odpowiedź do tej wersji oceny i pomiarów. Zawodnik znajdzie ją w wiadomościach i przy odcinkach.')
       status.setAttribute('role','status')
       przycisk(panel,'Wyślij odpowiedź',async()=>{
         const tekst=pole.value.trim()
@@ -131,7 +131,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
         return 'Zapisano odpowiedź przy odcinkach.'
       },'glowny')
     }
-    if(r.nr&&!cel){
+    if(r.nr&&!cel&&!wSkrzynce){
       const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})
       formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:true},
         {el,lista,przycisk,api:zapiszOcene},()=>pokaz(wybor))

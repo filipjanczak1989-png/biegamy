@@ -213,3 +213,23 @@ test('Archiwum posiłków po restarcie wymaga własnego konta i poprawnej daty',
   for(const z of [{cel:'b2',data},{data:'2025-02-29'},{data:'2026-01-02'},{data:'2026-1-1'},{}])assert.throws(()=>odczyt(a,z))
   assert.deepEqual(odczyt(a,{data:'2024-02-29'}).lista,[])
 })
+
+test('Historia rozmowy • kursor zachowuje starsze wpisy po nadejściu nowego i restarcie',t=>{
+  const {a,b,c,api,restart}=proba(t)
+  const wyslij=i=>api(c,'wiadomosc',{cel:'b2',klucz:i.toString(16).padStart(32,'0'),wybor:1})
+  for(let i=1;i<=61;i++)wyslij(i)
+  const {przed}=api(a,'skrzynka')
+  assert.equal(przed,32)
+  wyslij(62)
+  const druga=api(a,'skrzynka',{przed})
+  assert.deepEqual(druga.wiadomosci.map(x=>x.nr),Array.from({length:30},(_,i)=>31-i))
+  const koniec={przed:druga.przed}
+  assert.deepEqual(api(b,'skrzynka',koniec).wiadomosci,[])
+  assert.throws(()=>api(b,'przeczytano',{...koniec,nr:1}),{kod:409})
+  assert.throws(()=>api(a,'skrzynka',{przed:0}),{kod:400})
+  assert.equal(api(a,'przeczytano',{...koniec,nr:1}).powtorzenie,false)
+  restart()
+  assert.equal(api(a,'przeczytano',{...koniec,nr:1}).powtorzenie,true)
+  assert.equal(api(a,'skrzynka',koniec).wiadomosci[0].nowa,false)
+  assert.equal(api(a,'powiadomienia').nowe,30)
+})

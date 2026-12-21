@@ -191,3 +191,119 @@ test('Odpowiedź trenera dotyczy udostępnionej wersji i konkretnego pomiaru, po
   assert.equal(odpowiedz({znacznik:trener().znacznik,tekst:'Po korekcie'}).nowy,true)
   assert.deepEqual(czytaj().uwagi.map(w=>w.tekst),[tekst,'Po korekcie'])
 })
+
+test('Skrzynka • inny odbiorca, korekta, stara karta, nowy okres zgody i wylogowanie',t=>{
+  const {p,k,c,s,go,plan,czytaj}=start(t)
+  const m=k.terminy
+  const lista=(id=s,x={})=>m.sygnaly(p,id,x)
+  const otworz=(q,id=s)=>m.otworzUwage(p,id,q)
+  const wyslij=wersja=>{
+    m.ocenaBiegu(p,s,{...wpis,dlaTrenera:true,wersja})
+    const {znacznik}=czytaj(c,{cel})
+    const q={cel,plan:1,znacznik,tekst:'Wróćmy do tego w piątek.'}
+    assert.deepEqual(m.uwagaBiegu(p,c,q),{nowy:true})
+    assert.deepEqual(m.uwagaBiegu(p,c,q),{nowy:false})
+    return {odpowiedz:znacznik,plan:1}
+  }
+  plan()
+  go()
+  const a=wyslij(0)
+  assert.equal(lista().ile,1)
+  for(const id of [p.otworz('demo','bm','zawodnik'),p.otworz('s1','klub','zawodnik')]){
+    assert.deepEqual(lista(id),{lista:[],ile:0,przed:null})
+    assert.throws(()=>otworz(a,id),{kod:409})
+  }
+  assert.throws(()=>lista(c),{kod:403})
+  assert.throws(()=>otworz(a,c),{kod:403})
+  assert.throws(()=>otworz({...a,plan:2}),{kod:409})
+  for(const z of [{cel},{przed:0},{przed:'1'}])assert.throws(()=>lista(s,z),{kod:400})
+  assert.equal(otworz(a).nowy,true)
+  assert.equal(otworz(a).nowy,false)
+  const b=wyslij(1)
+  assert.throws(()=>otworz(a),{kod:409})
+  assert.equal(lista().ile,1)
+  assert.equal(lista().lista.length,1)
+  p.wykonaj(s,'zgoda',{tak:false})
+  assert.throws(()=>otworz(b),{kod:403})
+  p.wykonaj(s,'zgoda',{tak:true})
+  assert.deepEqual(lista().lista,[])
+  assert.throws(()=>otworz(b),{kod:409})
+  p.zamknij(s)
+  assert.throws(()=>otworz(b),{kod:401})
+})
+
+test('Powiadomienia • strony i licznik przy 10, 100 i 1000 odpowiedzi',t=>{
+  const {p,k,c,s}=start(t)
+  const m=k.terminy
+  const zapisz=n=>{
+    m.zapisz(p,c,{...bieg,data:n%2?bieg.data:"2026-03-04",wersja:n-1,id:n===1?null:1})
+    m.pomiar(p,s,{...q,plan:n})
+    m.ocenaBiegu(p,s,{...wpis,plan:n,dlaTrenera:true})
+    const {znacznik}=m.pomiary(p,c,{cel,plan:n})
+    m.uwagaBiegu(p,c,{cel,plan:n,tekst:'Do omówienia',znacznik})
+  }
+  for(let n=1;n<=1000;n++){
+    zapisz(n)
+    if(![10,100,1000].includes(n))continue
+    const poczatek=performance.now()
+    const pierwsza=m.sygnaly(p,s,{})
+    const ms=performance.now()-poczatek
+    assert.equal(pierwsza.ile,n)
+    assert.equal(pierwsza.lista.length,Math.min(n,20))
+    assert.ok(JSON.stringify(pierwsza).length<5000)
+    const numery=[]
+    let r=pierwsza
+    for(;;){
+      numery.push(...r.lista.map(x=>x.plan))
+      if(!r.przed)break
+      assert.equal(r.lista.length,20)
+      assert.ok(numery.length<n)
+      r=m.sygnaly(p,s,{przed:r.przed})
+    }
+    assert.deepEqual(numery,Array.from({length:n},(_,i)=>n-i))
+    t.diagnostic(n+' • licznik i pierwsza strona '+ms.toFixed(2)+' ms, '+JSON.stringify(pierwsza).length+' B')
+  }
+  const stara=m.sygnaly(p,s,{}).lista[0]
+  zapisz(1001)
+  m.otworzUwage(p,s,{plan:stara.plan,odpowiedz:stara.odpowiedz})
+  const stan=m.sygnaly(p,s,{})
+  assert.equal(stan.ile,1000)
+  assert.equal(stan.lista[0].odczyt,null)
+  assert.ok(stan.lista[1].odczyt)
+})
+
+test('Błąd zapisu powiadomienia cofa także odpowiedź',async t=>{
+  const {DatabaseSync}=await import('node:sqlite')
+  const plik=join(mkdtempSync(join(tmpdir(),'one-atom-')),'klub.db')
+  const {p,k,c,s,go,plan,czytaj}=start(t,plik)
+  plan()
+  go()
+  k.terminy.ocenaBiegu(p,s,{...wpis,dlaTrenera:true})
+  const q={cel,plan:1,znacznik:czytaj(c,{cel}).znacznik,tekst:'Do omówienia'}
+  const db=new DatabaseSync(plik)
+  try{
+    db.exec("CREATE TRIGGER przerwa BEFORE INSERT ON sygnaly_biegu BEGIN SELECT RAISE(ABORT,'przerwano'); END")
+    assert.throws(()=>k.terminy.uwagaBiegu(p,c,q),/przerwano/)
+    assert.equal(db.prepare('SELECT count(*) n FROM uwagi_biegu').get().n,0)
+    assert.equal(k.terminy.sygnaly(p,s,{}).ile,0)
+    // Baza próbna pozostaje w stanie awarii. Osobna próba poniżej
+    // sprawdza niedostępną treść bez usuwania danych z tabel.
+  }finally{db.close()}
+})
+
+test('Osierocone powiadomienie nie daje dostępu ani nie zwiększa licznika',async t=>{
+  const {DatabaseSync}=await import('node:sqlite')
+  const plik=join(mkdtempSync(join(tmpdir(),'one-brak-')),'klub.db')
+  const {p,k,c,s,go,plan,czytaj}=start(t,plik)
+  plan()
+  go()
+  k.terminy.ocenaBiegu(p,s,{...wpis,dlaTrenera:true})
+  const q={znacznik:czytaj(c,{cel}).znacznik}
+  const db=new DatabaseSync(plik)
+  try{
+    db.prepare('INSERT INTO sygnaly_biegu(org,konto,trener,plan,odpowiedz,okres,ocena,czas) VALUES(?,?,?,?,?,?,?,?)')
+      .run('bm',cel,'demo',1,q.znacznik,p.odbiorcaOceny(s,cel),1,Date.now())
+    assert.equal(k.terminy.sygnaly(p,s,{}).ile,0)
+    assert.throws(()=>k.terminy.otworzUwage(p,s,{plan:1,odpowiedz:q.znacznik}),{kod:409})
+  }finally{db.close()}
+})

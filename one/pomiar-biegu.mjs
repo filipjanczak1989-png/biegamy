@@ -83,6 +83,64 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     }
     return {ocena:ocena(args,odbiorca,trener,wpis),znacznik,uwagi}
   }
+  // Klucz odpowiedzi identyfikuje zdarzenie. Brak treści i brak wstecznej
+  // wysyłki dla odpowiedzi sprzed uruchomienia powiadomień.
+  db.exec(`CREATE TABLE IF NOT EXISTS sygnaly_biegu(
+    nr INTEGER PRIMARY KEY AUTOINCREMENT,org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,
+    plan INTEGER NOT NULL,odpowiedz TEXT NOT NULL UNIQUE,okres TEXT NOT NULL,
+    ocena INTEGER NOT NULL,czas INTEGER NOT NULL,odczyt INTEGER
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS adresat_biegu ON sygnaly_biegu(org,konto,trener,okres,nr)`)
+  const powiadom=db.prepare(`INSERT INTO sygnaly_biegu(org,konto,trener,plan,odpowiedz,okres,ocena,czas)
+    VALUES(?,?,?,?,?,?,?,?)`)
+  const dostep=` FROM sygnaly_biegu n JOIN uwagi_biegu u
+    ON (u.org,u.konto,u.trener,u.plan,u.znacznik)=(n.org,n.konto,n.trener,n.plan,n.odpowiedz)
+    JOIN plan_biegow b ON (b.org,b.konto,b.trener,b.wersja)=(n.org,n.konto,n.trener,n.plan)
+    WHERE n.org=? AND n.konto=? AND n.trener=? AND n.okres=?
+    AND n.ocena=(SELECT MAX(o.wersja) FROM oceny_biegu o
+      WHERE (o.org,o.konto,o.trener,o.plan)=(n.org,n.konto,n.trener,n.plan))
+    AND u.nr=(SELECT MAX(m.nr) FROM pomiary_biegu m
+      WHERE (m.org,m.konto,m.trener,m.plan)=(n.org,n.konto,n.trener,n.plan))`
+  const licz=db.prepare('SELECT count(*) AS ile'+dostep+' AND n.odczyt IS NULL')
+  const strona=db.prepare('SELECT n.nr,n.odpowiedz,n.plan,n.czas,n.odczyt'+dostep+
+    ' AND n.nr<? ORDER BY n.nr DESC LIMIT 21')
+  const szczegoly=db.prepare('SELECT n.nr,b.data,b.typ,u.tekst,u.nr AS pomiar'+dostep+
+    ' AND n.odpowiedz=? AND n.plan=?')
+  const oznacz=db.prepare('UPDATE sygnaly_biegu SET odczyt=? WHERE nr=? AND odczyt IS NULL')
+  function adres(p,s){
+    wymagaj(p.kontekst(s).rola==='zawodnik',403)
+    const klucz=zakres(p,s)
+    wymagaj(klucz,403)
+    const okres=p.odbiorcaOceny(s,klucz[1])
+    wymagaj(okres,403)
+    return [...klucz,okres]
+  }
+  function sygnaly(p,s,q){
+    const a=adres(p,s)
+    const ile=licz.get(...a).ile
+    if(q===undefined)return ile
+    wymagaj(q&&['','przed'].includes(Object.keys(q).join())&&(!Object.hasOwn(q,'przed')||dodatnia(q.przed)))
+    const lista=strona.all(...a,q.przed??Number.MAX_SAFE_INTEGER)
+    return {ile,lista:lista.slice(0,20),przed:lista.length>20?lista[19].nr:null}
+  }
+  function otworzUwage(p,s,q){
+    wymagaj(q&&Object.keys(q).sort().join()==='odpowiedz,plan'&&dodatnia(q.plan)&&
+      typeof q.odpowiedz==='string'&&/^[a-f0-9]{64}$/.test(q.odpowiedz))
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const a=adres(p,s)
+      const w=szczegoly.get(...a,q.odpowiedz,q.plan)
+      wymagaj(w,409)
+      const bieg=wersjaPlanu.get(...a.slice(0,3),q.plan)
+      wymagaj(bieg?.odcinki,409)
+      const nowy=oznacz.run(Date.now(),w.nr).changes===1
+      db.exec('COMMIT')
+      return {...w,nowy,bieg:{...bieg,wersja:q.plan}}
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
   function uwagaBiegu(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
     wymagaj(q&&JSON.stringify(Object.keys(q).sort())==='["cel","plan","tekst","znacznik"]')
@@ -96,7 +154,12 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       wymagaj(znacznik,403)
       wymagaj(znacznik===q.znacznik,409)
       if(uwagi.length)wymagaj(uwagi[0].tekst===tekst,409)
-      else odpowiedz.run(...args,znacznik,historia.length,tekst,Date.now())
+      else{
+        const czas=Date.now()
+        odpowiedz.run(...args,znacznik,historia.length,tekst,czas)
+        const wpis=ostatnia.get(...args)
+        powiadom.run(...args,znacznik,wpis.dla,wpis.wersja,czas)
+      }
       db.exec('COMMIT')
       return {nowy:!uwagi.length}
     }catch(e){
@@ -169,5 +232,5 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       throw e
     }
   }
-  return {pomiary,pomiar,ocenaBiegu,uwagaBiegu}
+  return {pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
 }

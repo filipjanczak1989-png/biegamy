@@ -568,27 +568,109 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }
   if(typ==='Wiadomości'){
     const zakres=cel?{cel}:{}
-    const w=await api('skrzynka',zakres)
+    const stronaRozmowy=przed?{...zakres,przed}:zakres
+    const w=await api('skrzynka',stronaRozmowy)
+    if(!cel){
+      const box=el(root,'section','','uwaga')
+      const licznik=el(box,'h2','Odpowiedzi trenera')
+      licznik.setAttribute('aria-live','polite')
+      const szczegol=el(box,'div')
+      szczegol.setAttribute('role','status')
+      const listaUwag=el(box,'div')
+      let przed=null,ostatni='',kolejnosc=0,wybrany=null
+      const aktywny=()=>box.isConnected&&!sygnal?.aborted
+      async function odswiez(){
+        const nr=++kolejnosc
+        let wynik
+        try{wynik=await api('sygnaly',przed?{przed}:{})}
+        catch(e){
+          if(!aktywny()||nr!==kolejnosc)return
+          wybrany=null
+          szczegol.replaceChildren()
+          listaUwag.replaceChildren()
+          ostatni=''
+          licznik.textContent=['401','403','409'].includes(e.message)?
+            'Dostęp do odpowiedzi się zmienił. Odśwież widok.':'Brak połączenia. Nie udało się potwierdzić stanu odpowiedzi.'
+          return
+        }
+        if(!aktywny()||nr!==kolejnosc)return
+        const {lista:sygnaly,ile}=wynik
+        licznik.textContent='Nieprzeczytane · '+ile
+        if(wybrany&&!sygnaly.some(x=>x.odpowiedz===wybrany)){
+          szczegol.textContent='Odpowiedź nie jest już dostępna w tym widoku.'
+          wybrany=null
+        }
+        const stan=JSON.stringify(wynik)
+        if(ostatni===stan)return
+        ostatni=stan
+        listaUwag.replaceChildren()
+        if(!sygnaly.length)el(listaUwag,'p','Brak odpowiedzi do wyświetlenia.')
+        for(const {odpowiedz,plan,czas,odczyt} of sygnaly){
+          const r=el(listaUwag,'div','','wiersz')
+          el(r,'small',new Date(czas).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})+' · '+(odczyt?'Przeczytana':'Nowa'))
+          przycisk(r,'Otwórz odpowiedź · wersja '+plan,async()=>{
+            ++kolejnosc
+            szczegol.replaceChildren()
+            try{
+              const w=await api('otworzUwage',{odpowiedz,plan})
+              if(!aktywny())return
+              wybrany=odpowiedz
+              await odswiez()
+              if(!aktywny()||wybrany!==odpowiedz)return
+              el(szczegol,'h3',w.typ+' · '+w.data)
+              el(szczegol,'small','Wersja planu '+plan+' · pomiar '+w.pomiar)
+              el(szczegol,'p',w.tekst).style.overflowWrap='anywhere'
+              rozwinPomiar(szczegol,w.bieg,null,true,{el,lista,przycisk,api,wSkrzynce:true})
+              szczegol.tabIndex=-1
+              szczegol.focus()
+            }catch(e){
+              if(['401','403'].includes(e.message))throw e
+              wybrany=null
+              szczegol.textContent=['409','404'].includes(e.message)?
+                'Odpowiedź jest już niedostępna. Odśwież widok.':'Brak połączenia. Nie potwierdzono odczytu. Spróbuj ponownie.'
+            }
+          })
+        }
+        const strona=k=>async()=>{
+          przed=k
+          wybrany=null
+          szczegol.replaceChildren()
+          await odswiez()
+        }
+        if(wynik.przed)przycisk(listaUwag,'Starsze odpowiedzi',strona(wynik.przed))
+        if(przed)przycisk(listaUwag,'Najnowsze odpowiedzi',strona(null))
+      }
+      await odswiez()
+      // Wyłącznie widoczna skrzynka. Druga karta pobiera stan we własnej sesji.
+      const sprawdz=async()=>{
+        if(!aktywny())return
+        if(!document.hidden)await odswiez()
+        if(aktywny())setTimeout(sprawdz,5000)
+      }
+      if(aktywny())setTimeout(sprawdz,5000)
+    }
     el(root,'p','Rozmowa testowa · '+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania')
     const r=el(root,'div','','wiersz')
     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
     const id=klucz()
     przycisk(r,'Wyślij',async()=>{
       await api('wiadomosc',{...zakres,wybor:+tekst.value,klucz:id})
-      await dalej()
+      await otworz(null)
       return 'Wiadomość zapisana lokalnie.'
     },'glowny')
-    if(!w.wiadomosci.length)el(root,'p','Brak wiadomości. Wybierz pierwsze zdanie.')
+    if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
+    if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
       el(d,'small',m.dzien+' · '+(m.wlasna?'Ty':cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst)
       if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
-        await api('przeczytano',{...zakres,nr:m.nr})
+        await api('przeczytano',{...stronaRozmowy,nr:m.nr})
         await dalej()
         return 'Wiadomość przeczytana.'
       })
     }
+    if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz(w.przed))
     return
   }
   if(typ==='Społeczność'){
@@ -634,7 +716,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   el(root,'small',d.nazwa+' · '+d.data)
   if(typ==='Mój dzień'){
     const {plan,indeks,serie,cel,metry}=d.tydzien
-    const otworz=temat=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom})
+    const otworz=temat=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})
     const widokDnia=el(root,'section','','przeglad')
     const lewa=el(widokDnia,'div')
     const prawa=el(widokDnia,'div')
@@ -692,6 +774,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(info?.dostepne){
         przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
+        if(info.odpowiedzi)el(lewa,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
         if(info.nowe)el(lewa,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
       }
