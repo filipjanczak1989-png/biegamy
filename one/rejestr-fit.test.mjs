@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
+import {spawnSync} from 'node:child_process'
 import {DatabaseSync} from 'node:sqlite'
 import {klub} from './klub.mjs'
 import {platforma} from './platforma.mjs'
@@ -124,4 +125,43 @@ test('Granica strony • nowe wpisy nie duplikują rekordów z poprzedniej stron
   assert.equal(new Set([...wpisy,...dalej.wpisy].map(x=>x.id)).size,21)
   assert.throws(()=>lista(a,{cel:'b2'}),{kod:400})
   assert.throws(()=>lista(a,{przed:['x',-1]}),{kod:400})
+})
+
+test('Koniec procesu w trakcie korekty FIT przywraca poprzedni odczyt, ocenę i powiadomienie',t=>{
+  const {p,a,c,plik,wpis,plan,importuj,api,lista,restart}=proba(t)
+  plan(1)
+  const q=wpis(1)
+  importuj(q)
+  api().ocenaBiegu(p,a,{nr:1,wersja:0,plan:1,feel:'good',comment:'Po biegu',dlaTrenera:true})
+  const stan=()=>api().pomiary(p,c,{plan:1,cel:'b2'})
+  api().uwagaBiegu(p,c,{cel:'b2',plan:1,tekst:'Sprawdzam',znacznik:stan().znacznik})
+  const przed=stan(),wpisy=lista()
+  const poprawka={...q,nr:1,id:wpisy.wpisy[0].id,hash:'d'.repeat(64),mapa:[1,0],lapy:[q.lapy[0],wpis(2).lapy[0]]}
+  // Funkcja i wyzwalacz istnieją tylko w tym procesie i nowej bazie testu.
+  const kod=`
+    import {DatabaseSync} from 'node:sqlite'
+    import {terminy} from './terminy.mjs'
+    import {platforma} from './platforma.mjs'
+    import {dane} from './dane.mjs'
+    const p=platforma(dane)
+    const s=p.otworz('b2','bm','zawodnik')
+    const db=new DatabaseSync(process.argv[1])
+    const m=terminy(db)
+    db.function('przerwij',()=>process.exit(88))
+    db.exec('CREATE TEMP TRIGGER przerwij_zapis BEFORE INSERT ON pomiary_biegu WHEN NEW.nr=3 BEGIN SELECT przerwij(); END')
+    m.importFit(p,s,JSON.parse(process.argv[2]))
+  `
+  const dziecko=spawnSync(process.execPath,['--input-type=module','-e',kod,plik,JSON.stringify(poprawka)],
+    {cwd:new URL('.',import.meta.url),timeout:20000,encoding:'utf8'})
+  assert.ifError(dziecko.error)
+  assert.equal(dziecko.status,88,dziecko.stderr)
+  restart()
+  assert.deepEqual(lista(),wpisy)
+  assert.deepEqual(stan(),przed)
+  assert.equal(api().sygnaly(p,a),1)
+  assert.equal(importuj(poprawka).powtorzenie,false)
+  assert.equal(importuj(poprawka).powtorzenie,true)
+  assert.equal(api().sygnaly(p,a),0)
+  assert.equal(stan().plik,undefined)
+  assert.equal(lista().wpisy[0].wersja,2)
 })

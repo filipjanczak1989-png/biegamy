@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['rejestr-fit.test.mjs','pomiar-biegu.mjs',[
+    ['q.id===idWpisu(args)&&!tenSam','!tenSam'],
+    ['wiersze.slice(0,20)','wiersze.slice(0,21)'],
+    ['JSON.parse(plik.dane)[2].some(Boolean)','true']
+  ]],
   ['lapy.test.mjs','widok-fit.mjs',[
     ['p?.tetno!=null','p!=null'],
     ['p.raz+1===w.raz','true'],
