@@ -263,7 +263,13 @@ try{
       while(performance.now()-poczatek<275000){
         const w=await obserwuj()
         ostatniPomiar=w
-        if(w.pauza||w.utrata)throw Error('Przerwa podczas trasy '+JSON.stringify(w))
+        if(w.pauza||w.utrata){
+          // Pozwól obserwatorowi dostarczyć wpisy. Pierwotna pauza nadal kończy test błędem.
+          await czekaj(200)
+          await ramka('window.statystykiKlatek()')
+          console.log('Po pauzie',JSON.stringify(await obserwuj()))
+          throw Error('Przerwa podczas trasy '+JSON.stringify(w))
+        }
         if(w.m>=metry)return w
         await czekaj(250)
       }
@@ -404,6 +410,9 @@ try{
   const diagnostykaKlatki=await ramka("JSON.parse(document.querySelector('canvas').dataset.pomiar)")
   console.log(diagnostykaKlatki)
   assert.ok(diagnostykaKlatki.maxRaf>500&&diagnostykaKlatki.maxKrok>500&&diagnostykaKlatki.ponad150>=1)
+  const slad=diagnostykaKlatki.slad.at(-1)
+  assert.ok(slad.raf>500&&slad.krok>500&&slad.m===przedAwaria)
+  assert.ok(Number.isFinite(slad.zwloka)&&slad.realnie>0)
   const czasy=await ramka("['logikaMs','renderMs'].map(k=>Number(document.querySelector('canvas').dataset[k]))")
   console.log({czasy})
   assert.ok(czasy.every(x=>Number.isFinite(x)&&x>=0))

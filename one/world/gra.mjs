@@ -161,3 +161,22 @@ export function petlaKlatek(rysuj,zamow=f=>requestAnimationFrame(f),anuluj=id=>c
   }
   return {start,stop}
 }
+
+// Zegar RAF i wejście do callbacku mają wspólne źródło czasu, ale mogą się różnić.
+// Logika i render dotyczą poprzedniej narysowanej klatki. Nie mierzą czasu GPU.
+export function sladKlatek(){
+  const slad=[]
+  let raf=null,wejscie=null
+  function wznow(){raf=wejscie=null}
+  function krok(t,teraz,ostatni,pominiete,logika,render,m){
+    const dt=ostatni?t-ostatni:0
+    if(raf!==null&&(t-raf>150||teraz-wejscie>150||dt>500)){
+      if(slad.length===5)slad.shift()
+      slad.push({m:Math.floor(m),raf:t-raf,krok:dt,realnie:teraz-wejscie,
+        zwloka:teraz-t,pominiete,logika,render})
+    }
+    raf=t
+    wejscie=teraz
+  }
+  return {krok,wznow,odczyt:()=>slad.slice()}
+}

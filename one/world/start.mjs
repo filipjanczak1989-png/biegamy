@@ -1,4 +1,4 @@
-import {gra,naped,ruch,petlaKlatek} from './gra.mjs'
+import {gra,naped,ruch,petlaKlatek,sladKlatek} from './gra.mjs'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
@@ -6,14 +6,15 @@ let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
 const petla=petlaKlatek(klatka)
-let pomiar
+let pomiar,slad
 function resetPomiaru(){
+  slad=sladKlatek()
   pomiar={klatki:0,pominiete:0,ponad150:0,maxRaf:0,maxKrok:0,seria:0,maxSeria:0,ostatnia:null}
 }
 resetPomiaru()
 function zapiszPomiar(){
   const {ostatnia,...wynik}=pomiar
-  canvas.dataset.pomiar=JSON.stringify(wynik)
+  canvas.dataset.pomiar=JSON.stringify({...wynik,slad:slad.odczyt()})
 }
 // Tylko ostatnia ukończona klatka. Czas wywołania renderera nie mierzy czasu pracy GPU.
 let logikaMs=0,renderMs=0
@@ -115,6 +116,7 @@ function pauza(powod,typ='reczna',ms=0){
   g.akcja(stop?'pauza':'start')
   if(stop)petla.stop()
   else{
+    slad.wznow()
     pomiar.ostatnia=null
     pomiar.seria=0
     petla.start()
@@ -157,6 +159,7 @@ function sygnal(t){
 function klatka(t){
   const dt=ostatni?(t-ostatni)/1000:0
   if(g.s.stan==='gra'){
+    slad.krok(t,performance.now(),ostatni,pomiar.seria,logikaMs,renderMs,g.s.m)
     pomiar.klatki++
     if(pomiar.ostatnia!==null){
       const odstep=t-pomiar.ostatnia

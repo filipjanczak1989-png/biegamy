@@ -195,3 +195,22 @@ test('Bezczynność, Stop i spóźniona klatka nie wznawiają pętli World',asyn
   for(let i=0;i<1000;i++){p.start();p.stop()}
   assert.equal(kolejka.size,0)
 })
+
+test('Ślad World odróżnia przerwę RAF, zwłokę callbacku i serię odrzuconych klatek',async()=>{
+  const {sladKlatek}=await import('./gra.mjs')
+  const s=sladKlatek()
+  s.krok(20,25,0,0,0,0,0)
+  s.krok(40,47,20,0,1,3,2)
+  assert.deepEqual(s.odczyt(),[])
+  s.krok(640,651,40,0,2,4,706)
+  assert.deepEqual(s.odczyt(),[{m:706,raf:600,krok:600,realnie:604,zwloka:11,pominiete:0,logika:2,render:4}])
+  s.wznow()
+  s.krok(1500,1505,0,0,0,0,706)
+  assert.equal(s.odczyt().length,1)
+  s.krok(1520,1525,1000,25,1,1,707)
+  assert.equal(s.odczyt()[1].pominiete,25)
+  assert.equal(s.odczyt()[1].raf,20)
+  for(let i=1;i<=100;i++)s.krok(1520+600*i,1521+600*i,920+600*i,0,3,4,i)
+  assert.equal(s.odczyt().length,5)
+  assert.equal(s.odczyt().at(-1).m,100)
+})
