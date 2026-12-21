@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root=new URL('../',import.meta.url)
-export const katalog=fileURLToPath(new URL('./.cache/pakiet-v10/',import.meta.url))
+export const katalog=fileURLToPath(new URL('./.cache/pakiet-v11/',import.meta.url))
 const czytaj=f=>readFileSync(new URL(f,root))
 export function przygotuj(cel){
   const pliki=new Map()
@@ -41,7 +41,7 @@ export function przygotuj(cel){
     'czeslaw-next/vision/js/czeslaw-kamera.mjs','czeslaw-next/vision/poza.js']){
     dodaj('silnik/'+n,'next-lokalny/'+n)
   }
-  const html=czytaj('index.html').toString().replace('<html lang="pl">','<html lang="pl" data-lokalnie>')
+  const html=czytaj('index.html').toString().replace('<html lang="pl">','<html lang="pl" data-lokalnie data-wersja="0.11-local">')
   if(!html.includes('data-lokalnie'))throw Error('Sprawdź wejście One.')
   pliki.set('index.html',html.replace('<main>',()=>'<template id="oryginal">'+scena+'</template><main><p role="status">Otwieram dziennik offline. Jeśli ten ekran pozostaje widoczny, sprawdź dostępność systemowego WebView i uruchom aplikację ponownie.</p>'))
   function sprawdz(dir,prefix=''){

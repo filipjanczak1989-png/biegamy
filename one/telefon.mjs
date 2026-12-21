@@ -41,6 +41,26 @@ export async function telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzi
   }
   if(karta==='Historia'){
     el(root,'h1','Historia')
+    const test=el(root,'details','','zapis')
+    el(test,'summary','Sprawdź zapis na telefonie')
+    el(test,'p','One '+document.documentElement.dataset.wersja+' · Tryb lokalny. Kod kontrolny nie zawiera danych treningu.')
+    const wynik=el(test,'p','')
+    wynik.setAttribute('role','status')
+    async function odczytaj(){
+      try{
+        const kod=await api('probaZapisu')
+        wynik.textContent=kod?'Kod zapisu · '+kod:'Brak kodu zapisu.'
+      }catch{wynik.textContent='Nie udało się odczytać kodu. Zachowaj dane aplikacji.'}
+    }
+    test.ontoggle=()=>{if(test.open)odczytaj()}
+    el(test,'p','Zapisz kod, zanotuj go i otwórz tę sekcję po restarcie. Porównaj kod przed kolejnym zapisem.')
+    przycisk(test,'Zapisz nowy kod',async()=>{
+      try{
+        const kod=await api('probaZapisu',true)
+        if(!kod||kod!==await api('probaZapisu'))throw Error()
+        wynik.textContent='Kod zapisu · '+kod
+      }catch{wynik.textContent='Nie potwierdzono zapisu kodu. Sprawdź wolne miejsce i spróbuj ponownie.'}
+    })
     const historia=await api('archiwum')
     el(root,'p','Daty z planu według czasu polskiego. Wyniki zostają na tym urządzeniu.')
     if(!historia.length)el(root,'h2','Nie ma jeszcze potwierdzonych powtórzeń.')

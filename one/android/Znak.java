@@ -9,7 +9,7 @@ class Znak {
         var oryginal = ImageIO.read(Path.of("../../logo_transparent.png").toFile());
         int w = oryginal.getWidth(), h = oryginal.getHeight();
         if (w != 1536 || h != 1024) throw new IllegalStateException("Zmieniona geometria logo");
-        var plik = Path.of(".cache/pakiet-v10/znak.png").toFile();
+        var plik = Path.of(".cache/pakiet-v11/znak.png").toFile();
         var kopia = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         for (int y=384; y<680; y++)
             for (int x=260; x<1040; x++)

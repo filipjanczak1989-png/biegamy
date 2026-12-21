@@ -95,7 +95,7 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        int aktualna = 10;
+        int aktualna = 11;
         wymagaj(args.length == 0 || args.length == 1 &&
                 (args[0].equals("--kopia") || args[0].matches("--v[1-9][0-9]?")),
                 "Opcje: --test, --kopia lub --v z numerem archiwalnym od 2");
@@ -104,7 +104,7 @@ class SprawdzApk {
         if (args.length > 0 && !args[0].equals("--kopia"))
             wymagaj(wersja >= 2 && wersja < aktualna, "Nieznana wersja archiwalna");
         boolean archiwalny = wersja == 1;
-        Path apk = projekt.resolve(wersja == aktualna ? "app/build/outputs/apk/debug/app-debug.apk" :
+        Path apk = projekt.resolve(wersja == aktualna ? "app/build/rc11/outputs/apk/debug/app-debug.apk" :
                 ".cache/wersje/0." + wersja + "-local/app-debug.apk");
         if (archiwalny) {
             Path kopia = projekt.resolve(".cache/BiegaMy-One-0f2ab10e-debug.apk");
@@ -123,6 +123,17 @@ class SprawdzApk {
                 podpis.stream().anyMatch(l -> l.startsWith("Signer #1 certificate DN: ") && l.contains("CN=Android Debug")),
                 "Oczekiwano jednego podpisu debug v2");
 
+        String prefix = "Signer #1 certificate SHA-256 digest: ";
+        String cert = podpis.stream().filter(l -> l.startsWith(prefix)).findFirst().orElseThrow();
+        if (wersja == aktualna) {
+            var stary = projekt.resolve(".cache/wersje/0.10-local/app-debug.apk");
+            String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(stary)));
+            wymagaj(sha.equals("bd5d0ff04e8768eaec6e46a4dbf5a9a435d16e92b39e95d0d147054f03d74c50"), "Zmieniony punkt odniesienia 0.10");
+            var poprzedni = wykonaj(java, "-jar", sdk.resolve("lib/apksigner.jar").toString(),
+                    "verify", "--print-certs", stary.toString());
+            wymagaj(poprzedni.contains(cert), "Inny podpis niz w 0.10");
+            System.out.println(cert);
+        }
         wykonaj(java, "-jar", sdk.resolve("lib/apksigner.jar").toString(),
                 "verify", "--min-sdk-version", "33", "--max-sdk-version", "33", apk.toString());
         wykonaj(sdk.resolve("aapt2" + ext).toString(), "dump", "resources", apk.toString());
