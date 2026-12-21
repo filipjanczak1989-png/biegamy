@@ -393,7 +393,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         wersja:stan.nr+poprawki.length,trwale:!!archiwum}
   }
   // Tylko dla serwera po sprawdzeniu obu zgód i blokad pod blokadą grupy.
-  function wynikiPojedynku(s,d,teraz,punkty){
+  function wynikiPojedynku(s,d,teraz,punkty,sprawdzWynik){
     const k=kontekst(s.id)
     wymagaj(k.rola==='zawodnik'&&k.rewizja===s.rewizja&&k.org===d.org&&[d.od,d.do].includes(k.konto))
     const o=znajdz(poOrganizacji,k.org),zawodnicy=poOsobie.get(k.org)
@@ -406,6 +406,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(!poprawki.length||stan.nr>0,503)
       const m=obrazImportu(o,a,stan,poprawki,'porownaj',{})
       wymagaj(!m.para,409)
+      sprawdzWynik?.(k.org,konto,m)
       return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
     })
   }

@@ -1,6 +1,6 @@
 # Heritage IV · specyfikacja dla Astry i audytu
 
-Baza One 9a166b782901b8cc4aed8d580efbc2ec7979efd8. Dokument ONE.md dotyczy poprzedniej próby. Zmiany wspólnego routera, platformy i nawigacji są dostępne wyłącznie w paczce lokalnego połączenia. Bez zmian w głównej bazie, usługach produkcyjnych i uprawnieniach klientów.
+Baza One 9a166b782901b8cc4aed8d580efbc2ec7979efd8. Dokument ONE.md dotyczy poprzedniej próby. Zmiany wspólnego routera, platformy i nawigacji są dostępne w codex/heritage-integration-preview. Bez zmian w głównej bazie, usługach produkcyjnych i uprawnieniach klientów.
 
 ## Przekazanie planu i pomiaru
 
@@ -25,4 +25,4 @@ Para stron, tryb, liczba dni i czas pochodzą z zapisanego wyzwania. Strona zapr
 
 Porty starty i akcje pobierają zakres wyłącznie z kontekstu One. Wyjściem jest lista dozwolonych pól. Bez portów widoczne są stany niedostępności, oryginalne przykłady i archiwum. Podstawą startu są zatwierdzone races, cele race_goals (również luźne impreza_klucz) i race_signups. Nie dopasowuj po nazwie. DNF i DNS są różnymi rozstrzygnięciami. Życiówka wymaga jawnego potwierdzenia. Rozdziel ręczne zgłoszenie od wyniku F6. Licznik ulicy wykorzystuje oryginalne poziomy BM_MIASTO, wartości brutto po źródłach, nadwyżkę ponad limity oraz zatwierdzone metry. Liczba deklaracji, wpłat, sponsorów, drużyn i osób to niezależne opcjonalne agregaty. Brak danych nie jest zerem. Nie ma płatności.
 
-Strona tablicy, profili i pojedynków ma maksymalnie 12 pozycji poza własnym profilem. Kotwica jest sprawdzana po filtracji uprawnień. Zmiana widoczności może wymagać powrotu do pierwszej strony. To stronicowanie odpowiedzi, agregat SQLite nadal wczytuje całą organizację. Komentarze, wewnętrzny stan i starsze wywołania zgodności nie mają jeszcze osobnej paginacji. Zgłoszenia są prywatne, trzy niezależne zgłoszenia ukrywają treść. Serwerowy moderator musi mieć uprawnienia organizacji, podać powód oraz numer poprzedniej decyzji. Odkrycie treści nie przywraca wycofanej publikacji.
+Strona tablicy, profili i pojedynków ma maksymalnie 12 pozycji poza własnym profilem. Kotwica jest sprawdzana po filtracji uprawnień. Zmiana widoczności może wymagać powrotu do pierwszej strony. To stronicowanie odpowiedzi, agregat SQLite nadal wczytuje całą organizację. Komentarze i blokady mają osobne kursory. Starsze operacje zwracają ograniczony skrót. Obowiązuje FABLE.md. Zgłoszenia są prywatne, trzy niezależne zgłoszenia ukrywają treść. Serwerowy moderator musi mieć uprawnienia organizacji, podać powód oraz numer poprzedniej decyzji. Odkrycie treści nie przywraca wycofanej publikacji.

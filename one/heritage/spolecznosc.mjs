@@ -11,6 +11,17 @@ function tekst(s,max=280){
   sprawdz(typeof s==='string'&&s.trim()&&[...s.trim()].length<=max)
   return s.trim()
 }
+function nazwa(s){
+  sprawdz(typeof s==='string'&&!/[\p{Cc}\p{Zl}\p{Zp}]/u.test(s))
+  const n=tekst(s.normalize('NFC'),48)
+  // Złączenia wewnątrz słów perskich i po wiramie w dewanagari.
+  const test=n.replace(/(?<=\p{Script=Arabic})\u200c(?=\p{Script=Arabic})|(?<=\u094d)[\u200c\u200d](?=\p{Script=Devanagari})/gu,'')
+  sprawdz(!/[\p{Default_Ignorable_Code_Point}\p{Cf}\u2800\p{Cs}]/u.test(test)&&/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(n))
+  return n
+}
+function bezpieczna(s){
+  try{return nazwa(s)}catch{return 'Biegacz'}
+}
 const para=(r,a,b)=>r.od===a&&r.do===b||r.od===b&&r.do===a
 const pusty=()=>({osoby:[],relacje:[],wpisy:[],pojedynki:[]})
 
@@ -37,25 +48,35 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
     const widoczny=x=>!x.ukryty||x.autor===kto
     const widac=p=>widoczny(p)&&profil(p.autor)&&dostep(p.autor,p.widok)
     const ja=osoba(kto)
-    const mozePisac=aktywnosci(logi(org,kto,'pisanie',podmiot),zegar()).some(z=>z.metry>=1000&&
+    const mozePisac=()=>aktywnosci(logi(org,kto,'pisanie',podmiot),zegar()).some(z=>z.metry>=1000&&
       z.typ.trim()!=='odpoczynek'&&!z.typ.startsWith('__badge__'))
     function projekcja({zgloszenia,...dane}){return dane}
-    function stan(){
-      const osoby=s.osoby.filter(o=>profil(o.id)).map(o=>({...o,znajomy:znajomy(o.id),
+    function stan(ocen=true){
+      const osoby=s.osoby.filter(o=>profil(o.id)).map(o=>({...o,nazwa:bezpieczna(o.nazwa),znajomy:znajomy(o.id),
         obserwuje:rel('obserwuj',kto,o.id),obserwujeMnie:rel('obserwuj',o.id,kto),
         otrzymane:rel('zapros',o.id,kto),wyslane:rel('zapros',kto,o.id)}))
       const wpisy=s.wpisy.filter(widac).map(p=>({...projekcja(p),komentarze:p.komentarze.filter(k=>widoczny(k)&&profil(k.autor)).map(projekcja)}))
-      const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.do)
-      const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&!blok(d.od,d.do))
-        .map(({zgodaAutora,zgodaAdresata,...d})=>d)
-      return {kto,mozePisac,osoby,wpisy,pojedynki,blokady:moje('blok'),
-        cele:s.cele&&Object.hasOwn(s.cele,kto)?s.cele[kto]:undefined,relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
+      const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.id)
+      const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&profil(d.od)&&profil(d.do))
+        .map(({zgodaAutora,zgodaAdresata,wyslano,...d})=>d)
+      let pisanie=false
+      if(ocen)try{pisanie=mozePisac()}catch{podmiot.sprawdz?.()}
+      return {kto,mozePisac:pisanie,osoby,wpisy,pojedynki,blokady:moje('blok'),
+        cele:s.cele&&Object.hasOwn(s.cele,kto)?s.cele[kto]:undefined,relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto)&&profil(r.od)&&profil(r.do))}
     }
     function wykonaj(q){
       const {typ,id}=q,teraz=zegar()
       if(typ==='profil'){
         sprawdz(widoki.includes(q.widok))
-        const o={id:kto,nazwa:tekst(q.nazwa,48),widok:q.widok}
+        const o={id:kto,nazwa:nazwa(q.nazwa),widok:q.widok}
+        if(ja&&q.widok==='prywatny'){
+          for(const d of s.pojedynki)if([d.od,d.do].includes(kto)&&['trwa','oczekuje'].includes(d.stan)){
+            d.stan='anulowany'
+            delete d.a
+            delete d.b
+            d.zgodaAutora=d.zgodaAdresata=false
+          }
+        }
         if(ja)Object.assign(ja,o)
         else s.osoby.push(o)
         return
@@ -63,12 +84,12 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
       sprawdz(ja,403)
       if(typ==='cele'){
         const {metry,sekundy,dni}=q
-        sprawdz([metry,sekundy,dni].every(x=>Number.isSafeInteger(x)&&x>0)&&dni<=7)
+        sprawdz((podmiot.sesja&&podmiot.migawka?[sekundy,dni]:[metry,sekundy,dni]).every(x=>Number.isSafeInteger(x)&&x>0)&&dni<=7)
         s.cele??={}
         Object.defineProperty(s.cele,kto,{value:{metry,sekundy,dni},enumerable:true,configurable:true})
         return
       }
-      if(['post','udostepnij','komentarz','zglos'].includes(typ))sprawdz(mozePisac,403)
+      if(['post','udostepnij','komentarz','zglos'].includes(typ))sprawdz(mozePisac(),403)
       const dzis=x=>x.autor===kto&&kluczDaty(new Date(x.kiedy))===kluczDaty(new Date(teraz))
       if(typ==='post'||typ==='udostepnij'){
         sprawdz(s.wpisy.filter(dzis).length<10,429)
@@ -113,6 +134,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
       if(['wycofajZgode','przyjmij','odrzuc','anuluj','przelicz'].includes(typ)){
         const d=s.pojedynki.find(d=>d.id===id)
         sprawdz(d&&[d.od,d.do].includes(kto)&&!blok(d.od,d.do),404)
+        if(['przyjmij','przelicz'].includes(typ))sprawdz(profil(d.od)&&profil(d.do),404)
         if(typ==='wycofajZgode'){
           sprawdz(d.stan==='trwa',409)
           d.stan='anulowany'
@@ -140,10 +162,14 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
         return
       }
       sprawdz(['odblokuj','blok','przestan','rozlacz','akceptuj','zapros','obserwuj','pojedynek'].includes(typ))
-      sprawdz(id!==kto&&osoba(id),404)
+      if(typ==='odblokuj'){
+        s.relacje=s.relacje.filter(r=>!(r.od===kto&&r.typ==='blok'&&(r.id===id||r.do===id)))
+        return
+      }
+      if(typ==='blok'&&(!osoba(id)||id===kto||!profil(id)&&!s.relacje.some(r=>para(r,kto,id))&&!s.pojedynki.some(r=>para(r,kto,id))))return
+      sprawdz(id!==kto,404)
       const dodaj=typ=>s.relacje.push({id:randomUUID(),od:kto,do:id,typ,kiedy:teraz})
       const usun=typ=>{s.relacje=s.relacje.filter(r=>!(r.od===kto&&r.do===id&&r.typ===typ))}
-      if(typ==='odblokuj')return usun('blok')
       if(typ==='blok'){
         s.relacje=s.relacje.filter(r=>!para(r,kto,id)||r.typ==='blok'&&r.od===id)
         for(const d of s.pojedynki)if(para(d,kto,id)&&['trwa','oczekuje'].includes(d.stan)){
@@ -160,13 +186,13 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
         s.relacje=s.relacje.filter(r=>!para(r,kto,id)||!['zapros','znajomi'].includes(r.typ))
         return
       }
+      sprawdz(profil(id),404)
       if(typ==='akceptuj'){
         const r=s.relacje.find(r=>r.typ==='zapros'&&r.od===id&&r.do===kto)
         sprawdz(r,403)
         r.typ='znajomi'
         return
       }
-      sprawdz(profil(id),404)
       if(typ==='zapros'){
         sprawdz(!znajomy(id)&&!rel(typ,kto,id)&&!rel(typ,id,kto),409)
         return dodaj(typ)
@@ -176,9 +202,14 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
         return
       }
       if(typ==='pojedynek'){
+        sprawdz(ja.widok==='publiczny'||ja.widok==='znajomi'&&znajomy(id),403)
         if(porownanie)sprawdz(q.zgoda===true,403)
         sprawdz(['km','count','pace_5k'].includes(q.tryb)&&Number.isInteger(q.dni)&&q.dni>=3&&q.dni<=60)
-        s.pojedynki.push({id:randomUUID(),zgodaAutora:q.zgoda===true,od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
+        const moje=s.pojedynki.filter(d=>d.od===kto)
+        sprawdz(moje.filter(d=>d.stan==='oczekuje').length<5,429)
+        const dzien=kluczDaty(new Date(teraz))
+        sprawdz(moje.filter(d=>d.wyslano!=null&&kluczDaty(new Date(d.wyslano))===dzien).length<10,429)
+        s.pojedynki.push({wyslano:teraz,id:randomUUID(),zgodaAutora:q.zgoda===true,od:kto,do:id,dni:q.dni,tryb:q.tryb,stan:'oczekuje'})
         return
       }
       sprawdz(false)
@@ -205,7 +236,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie}={}){
       p.sprawdz?.()
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
-    return czytaj(p)
+    return kontekst(p,dane(p.org)).stan(false)
   }
   // Wyłącznie dla zaufanego serwera moderacji. Bez odtwarzania usuniętej treści.
   function moderuj(autoryzuj,{org,id,komentarz=null,ukryty,powod,nr}){

@@ -1,3 +1,4 @@
+import {dziennikOne} from './heritage/one.mjs'
 import {punkty} from './heritage/pojedynek.mjs'
 import {most} from './heritage/most.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
@@ -20,7 +21,8 @@ for(const f of ['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana'
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null){
   const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty)})
+  const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik)})
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()

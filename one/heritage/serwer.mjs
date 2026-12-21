@@ -1,3 +1,4 @@
+import {skrot} from './strony.mjs'
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
 import {readFileSync} from 'node:fs'
@@ -137,7 +138,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
         sprawdzSesje(p)
         return res.end(JSON.stringify(dane))
       }
-      res.end(JSON.stringify(tablica(p,q)))
+      res.end(JSON.stringify(skrot(tablica(p,q))))
     }catch(e){
       res.statusCode=e.kod??(e instanceof SyntaxError?400:500)
       res.end('{}')

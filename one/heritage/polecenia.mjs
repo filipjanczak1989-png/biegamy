@@ -1,6 +1,6 @@
 // Jedyna lista pól dopuszczonych od klienta. id to cel operacji, nigdy właściciel sesji.
 const pola={
-  wejdz:'kto kod',wyjdz:'',stan:'',strona:'lista szukaj po',starty:'',zatwierdzImport:'id klucz plan wersja',sport:'',logo:'',akcje:'',
+  wejdz:'kto kod',wyjdz:'',stan:'',strona:'lista szukaj po id',starty:'',zatwierdzImport:'id klucz plan wersja',sport:'',logo:'',akcje:'',
   profil:'nazwa widok',cele:'metry sekundy dni',post:'widok tresc',
   udostepnij:'wersja zgoda pola widok',komentarz:'tresc',usunKomentarz:'komentarz',zglos:'komentarz powod',
   pojedynek:'dni tryb zgoda',przyjmij:'zgoda'

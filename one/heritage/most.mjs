@@ -1,6 +1,6 @@
 import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {polityka} from './polityka.mjs'
-import {strona} from './strony.mjs'
+import {strona,skrot} from './strony.mjs'
 import {centrum} from './starty.mjs'
 import {zatwierdzImport} from './przekazanie.mjs'
 import {paraWynikow} from './pojedynek.mjs'
@@ -60,6 +60,8 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     return m.zmiany
   }})
   db.exec('CREATE TABLE IF NOT EXISTS heritage_odczyt(org TEXT,konto TEXT,nr TEXT,PRIMARY KEY(org,konto,nr))')
+  // Ostatnie potwierdzone zdarzenia sportowe. Bez pomiarów, treści i stanu odczytu.
+  db.exec('CREATE TABLE IF NOT EXISTS heritage_sygnaly(org TEXT,konto TEXT,lista TEXT,PRIMARY KEY(org,konto))')
   async function wykonaj(s,q){
     const k=one.dostep(s)
     const sprawdz=()=>wymagaj(JSON.stringify(k)===JSON.stringify(one.dostep(s)))
@@ -73,28 +75,32 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       sprawdz()
       return q.typ==='akcje'?{...dziedzictwo(),...ulica(k,dane)}:centrum(k,dane)
     }
-    // Brak rozstrzygnięcia importu nie może uniemożliwić cofnięcia widoczności.
-    const ochrona=['cofnij','usun','usunKomentarz','blok','przestan','rozlacz','wycofajZgode','profil','anuluj','odrzuc'].includes(q.typ)
+    // Tylko sport i zapisy wymagające dowodu aktywności zależą od dziennika.
+    const wymagane=['sport','post','komentarz','udostepnij','zglos','przelicz'].includes(q.typ)
     let m
-    try{m=ochrona?null:one.odczyt(s)}
-    catch(e){
-      if(e.kod!==409||!['stan','strona'].includes(q.typ))throw e
+    if(wymagane)m=one.odczyt(s)
+    else if(['stan','strona'].includes(q.typ)){
+      try{m=one.odczyt(s)}catch{sprawdz()} // bez dowodu nie pokazuj edytora
     }
     m??={...k,zmiany:[],sprawdzAktualnosc:sprawdz}
-    const t=zegar(),h=historia(db,m)
+    const t=zegar()
     const podmiot={sesja:s,org:m.org,kto:m.konto,migawka:m,sprawdz:m.sprawdzAktualnosc}
     if(!['sport','skrzynka','przeczytano'].includes(q.typ)){
       polecenie(q)
       if(['wejdz','wyjdz','logo'].includes(q.typ))throw Object.assign(Error(),{kod:403})
-      if(q.typ==='strona')return strona(grupa.czytaj(podmiot),q)
-      return q.typ==='stan'?grupa.czytaj(podmiot):grupa.zmien(podmiot,q)
+      if(q.typ==='cele')wymagaj(!Object.hasOwn(q,'metry'))
+      const stan=['stan','strona'].includes(q.typ)?grupa.czytaj(podmiot):grupa.zmien(podmiot,q)
+      if(stan.cele)delete stan.cele.metry
+      sprawdz()
+      return q.typ==='strona'?strona(stan,q):skrot(stan)
     }
-    const decyzje=await oceny(s.id)
-    m.sprawdzAktualnosc()
-    const stan=grupa.czytaj(podmiot)
-    const cele=okresy(m.zmiany,t,{tydzien:stan.cele})
-    const post=postep(m.zmiany,t,stan.cele)
     if(q.typ==='sport'){
+      const h=historia(db,m),decyzje=await oceny(s.id)
+      m.sprawdzAktualnosc()
+      const stan=grupa.czytaj(podmiot)
+      stan.cele={...stan.cele,metry:m.cel}
+      const cele=okresy(m.zmiany,t,{tydzien:stan.cele})
+      const post=postep(m.zmiany,t,stan.cele)
       polecenie(q)
       const wynik=await h.ocenMigawke(m,t,{
         wyslane:stan.pojedynki.filter(d=>d.od===m.konto).length,
@@ -103,17 +109,21 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         obserwowani:stan.osoby.filter(o=>o.obserwuje).length})
       m.sprawdzAktualnosc()
       const biegi=aktywnosci(m.zmiany,t)
-      return {maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:m.cel,metry:biegi.map(b=>b.metry)}),
-        historia:uzgodnij(wynik.lista,decyzje).map(b=>({...b,ocena:polityka(b,{
+      const medale=uzgodnij(wynik.lista,decyzje)
+      const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
+      const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)
+      db.prepare('INSERT OR REPLACE INTO heritage_sygnaly VALUES(?,?,?)').run(m.org,m.konto,JSON.stringify(sport))
+      return {celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:m.cel,metry:biegi.map(b=>b.metry)}),
+        historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
         katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||wynik.lista.some(x=>x.id===b.id))),
         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
     }
     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))
-    const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
-    const lista=zdarzenia(m.org,stan,uzgodnij(h.odczyt().lista,decyzje),cele,wyzwania)
     const args=[m.org,m.konto]
+    const sport=db.prepare('SELECT lista FROM heritage_sygnaly WHERE org=? AND konto=?').get(...args)
+    const lista=zdarzenia(m.org,grupa.czytaj(podmiot),[],[],[]).concat(JSON.parse(sport?.lista??'[]'))
     m.sprawdzAktualnosc()
     if(q.typ==='przeczytano'){
       wymagaj(lista.some(w=>w.nr===q.nr))
