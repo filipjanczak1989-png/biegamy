@@ -518,6 +518,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         return {zdarzenia:log.stan().nr,skrot:skrot(po)}
       })
     },
+    // Numer ostatniego zdarzenia. Tani znacznik zmiany dla modułów, które trzymają widok tożsamości w pamięci.
+    glowa(){return log.stan().nr},
     zamknij(){db.close()},
     // Wyłącznie dla próbnej migracji uruchamianej przez serwer.
     razem(autor,fn){
