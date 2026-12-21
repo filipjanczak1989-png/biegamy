@@ -1,0 +1,38 @@
+import {ocena,wersja,wymagaj} from './reguly.mjs'
+
+// Jeden właściciel wybrany przez serwer. Historia przyznań jest monotoniczna.
+// Kolejna ocena pokazuje aktualny stan reguł niezależnie od historii.
+export function historia(db,{org,konto}){
+  wymagaj([org,konto].every(x=>typeof x==='string'&&x.trim()))
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_oceny(
+    org TEXT,konto TEXT,nr INTEGER,czas INTEGER,reguly TEXT,wynik TEXT,
+    PRIMARY KEY(org,konto,nr));
+    CREATE TABLE IF NOT EXISTS heritage_medale(
+    org TEXT,konto TEXT,id TEXT,nr INTEGER,czas INTEGER,PRIMARY KEY(org,konto,id))`)
+  const ostatnia=db.prepare('SELECT * FROM heritage_oceny WHERE org=? AND konto=? ORDER BY nr DESC LIMIT 1')
+  const dodaj=db.prepare('INSERT INTO heritage_oceny VALUES(?,?,?,?,?,?)')
+  const medal=db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?) ON CONFLICT(org,konto,id) DO NOTHING')
+  function odczyt(){
+    const lista=db.prepare('SELECT id,nr,czas FROM heritage_medale WHERE org=? AND konto=? ORDER BY nr,id').all(org,konto)
+    const p=ostatnia.get(org,konto)
+    return {lista,nr:p?.nr??0,spelnione:p?JSON.parse(p.wynik):[]}
+  }
+  async function ocen({nr,teraz,zmiany,fakty}){
+    wymagaj(Number.isSafeInteger(nr)&&nr>0)
+    const ids=await ocena(zmiany,teraz,fakty)
+    const wynik=JSON.stringify(ids)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const p=ostatnia.get(org,konto)
+      if(nr===p?.nr)wymagaj(wynik===p.wynik&&teraz===p.czas&&wersja===p.reguly)
+      else{
+        wymagaj(nr===(p?.nr??0)+1&&(!p||teraz>=p.czas))
+        dodaj.run(org,konto,nr,teraz,wersja,wynik)
+        for(const id of ids)medal.run(org,konto,id,nr,teraz)
+      }
+      db.exec('COMMIT')
+    }catch(e){db.exec('ROLLBACK');throw e}
+    return odczyt()
+  }
+  return {ocen,odczyt}
+}
