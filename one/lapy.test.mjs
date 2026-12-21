@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {czytajFit,proponuj,przypisz,kroki,bilans,miary,limitPliku} from './lapy.mjs'
+import {czytajFit,proponuj,analizujLapy,przypisz,kroki,bilans,miary,limitPliku} from './lapy.mjs'
 import {probaFit} from './syntetyczny-fit.mjs'
 import {klub} from './klub.mjs'
 import {platforma} from './platforma.mjs'
@@ -146,4 +146,16 @@ test('Nieudostępniony FIT, ponowienie współpracy i prywatna historia korekt',
     assert.equal(widok().historia[1].tetno,null)
     assert.equal(m.pomiary(p,a,{plan:1}).historia[1].tetno,150)
   }finally{k.zamknij()}
+})
+
+test('Niepewność dotyczy całej kolejności, a nie samej zgodności dystansu',()=>{
+  const tysiac=i=>[1+i*300,210000,210000,100000,null,null,null,5,0]
+  const etapy=kroki([blok(1000,3)])
+  const x=[0,1,2].map(tysiac)
+  assert.deepEqual(analizujLapy(x,etapy).warianty,[[1],[2],[3]])
+  assert.deepEqual(analizujLapy(x.slice(1),etapy).warianty,[[1,2],[2,3]])
+  const wiecej=analizujLapy([...x,tysiac(3)],etapy)
+  assert.deepEqual(wiecej.warianty,[[0,1],[0,1,2],[0,2,3],[0,3]])
+  assert.deepEqual(analizujLapy(x,kroki([blok(3000)])).warianty,[[0],[0],[0]])
+  assert.deepEqual(analizujLapy(lapy,kroki(plan)).warianty,mapa.map(x=>[x]))
 })

@@ -1,4 +1,4 @@
-import {probnyHash,czytajFit,limitPliku,miary,kroki,proponuj,przypisz,zgodnosc} from './lapy.mjs'
+import {probnyHash,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -45,7 +45,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   let wersja=0
   function przygotuj({lapy,hash,mapa}){
     const etapy=kroki(b.odcinki)
-    const propozycje=proponuj(lapy,etapy)
+    const {mapa:propozycje,warianty}=analizujLapy(lapy,etapy)
     const start=new Date(Date.UTC(1989,11,31)+lapy[0][0]*1000)
     const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     el(podglad,'h4','FIT · '+data+' · '+lapy.length+' okrążeń')
@@ -54,6 +54,8 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     if(data!==b.data)el(podglad,'p','Uwaga, termin planu to '+b.data+'. Sprawdź datę przed zatwierdzeniem.','uwaga')
     el(podglad,'p','Propozycje wynikają z kolejności, rodzaju i różnicy do 15% czasu lub dystansu. Sprawdź zwłaszcza identyczne powtórzenia. Zmień wybór, jeśli zegarek podzielił bieg inaczej.')
     const opcje=[[0,'Bez dopasowania'],...etapy.map((x,i)=>[i+1,x.etap+'. '+x.nazwa+' · '+(x.metry?x.metry+' m':x.sekundy+' s')])]
+    const niepewne=warianty.filter(x=>x.length>1).length
+    if(niepewne)el(podglad,'p','Sprawdź numer powtórzenia. Liczba okrążeń z kilkoma możliwościami · '+niepewne+'.','uwaga')
     const pola=lapy.map((w,i)=>{
       const m=miary(w)
       const linia=el(podglad,'div','','wiersz')
@@ -63,8 +65,13 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
       const opisz=()=>{
         const indeks=+wybor.value
         const delta=indeks?zgodnosc(w,etapy[indeks-1]):null
-        opisWyboru.textContent=!indeks?'Poza planem':delta===null?'Brakuje pomiaru':
-          (mapa?.[i]===indeks?'Zapisano':indeks===propozycje[i]?'Propozycja':'Wybór ręczny')+' · różnica '+znak(delta*100)+'%'
+        const mozliwe=warianty[i]
+        const wyjasnienie=!mozliwe.includes(indeks)?'Wybór ręczny':
+          mozliwe.length>1?'Niejednoznaczne · możliwości '+mozliwe.length:
+          indeks?'Jedno dopasowanie w kolejności':'Brak dopasowania'
+        const miara=indeks&&etapy[indeks-1].metry?'dystansu':'czasu'
+        opisWyboru.textContent=(mapa?.[i]===indeks?'Zapisano · ':'')+wyjasnienie+
+          (!indeks?' · poza planem':delta===null?' · brak pomiaru':' · różnica '+miara+' '+znak(delta*100)+'%')
       }
       wybor.onchange=opisz
       opisz()

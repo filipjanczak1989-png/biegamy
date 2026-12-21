@@ -115,6 +115,9 @@ export function zgodnosc(w,k){
 // Uporządkowane dopasowanie z lukami po obu stronach. Identyczne
 // powtórzenia bez dodatkowych oznaczeń zawsze wymagają decyzji zawodnika.
 export function proponuj(lapy,kroki){
+  return analizujLapy(lapy,kroki).mapa
+}
+export function analizujLapy(lapy,kroki){
   sprawdzLapy(lapy)
   const n=lapy.length,m=kroki.length
   const dp=Array.from({length:n+1},()=>new Float64Array(m+1))
@@ -127,16 +130,37 @@ export function proponuj(lapy,kroki){
     const pkt=d!==null&&Math.abs(d)<=0.15&&pasuje?dp[i+1][j+1]+1-Math.abs(d):-1
     const max=Math.max(pkt,dp[i+1][j],dp[i][j+1])
     dp[i][j]=max
-    wybor[i][j]=max===pkt?1:max===dp[i+1][j]?2:3
+    // Zachowaj wszystkie równorzędne przejścia, także pominięcia.
+    const remis=x=>Math.abs(max-x)<1e-10
+    wybor[i][j]=(remis(pkt)?1:0)|(remis(dp[i+1][j])?2:0)|(remis(dp[i][j+1])?4:0)
   }
   const mapa=Array(n).fill(0)
   for(let i=0,j=0;i<n&&j<m;){
     const ruch=wybor[i][j]
-    if(ruch===1)mapa[i++]=++j
-    else if(ruch===2)i++
+    if(ruch&1)mapa[i++]=++j
+    else if(ruch&2)i++
     else j++
   }
-  return mapa
+  // Zaczynamy od pierwszej pary. Nie liczymy ścieżek, jedynie
+  // osiągalne przypisania każdego okrążenia w optymalnych ścieżkach.
+  let od=new Uint8Array(m+1)
+  od[0]=1
+  const warianty=[]
+  for(let i=0;i<n;i++){
+    const dalej=new Uint8Array(m+1)
+    const numery=[]
+    let pomin=false
+    for(let j=0;j<=m;j++){
+      if(!od[j])continue
+      const ruch=j===m?2:wybor[i][j]
+      if(ruch&1){numery.push(j+1);dalej[j+1]=1}
+      if(ruch&2){pomin=true;dalej[j]=1}
+      if(ruch&4)od[j+1]=1
+    }
+    warianty.push(pomin?[0,...numery]:numery)
+    od=dalej
+  }
+  return {mapa,warianty}
 }
 
 export function przypisz(lapy,bloki,mapa){

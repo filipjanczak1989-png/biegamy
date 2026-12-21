@@ -1015,14 +1015,20 @@ try{
       await ekran('Importuj okrążenia FIT')
       const {probaFit}=await import('./syntetyczny-fit.mjs')
       await js("document.querySelector('.fit-lapy').open=true")
-      await js(`(()=>{
+      const zaladujFit=bajty=>js(`(()=>{
         const pole=document.querySelector('.fit-lapy input')
         const d=new DataTransfer()
-        d.items.add(new File([new Uint8Array(${JSON.stringify([...probaFit()])})],'syntetyczny.fit'))
+        d.items.add(new File([new Uint8Array(${JSON.stringify([...bajty])})],'syntetyczny.fit'))
         pole.files=d.files
         pole.dispatchEvent(new Event('change'))
       })()`)
+      await zaladujFit(probaFit({czasy:[205,206,207,208,210]}))
+      await ekran('Niejednoznaczne')
+      await js("document.querySelector('.fit-lapy').scrollIntoView()")
+      await foto('cp04-warianty','Niejednoznaczne')
+      await zaladujFit(probaFit())
       await ekran('13 okrążeń')
+      assert.equal(await js("document.body.innerText.includes('Niejednoznaczne')"),false)
       await ekran('Próba syntetyczna FIT')
       await js("document.querySelector('.fit-lapy').scrollIntoView()")
       await foto('cp04-import','Zatwierdź przypisania')
