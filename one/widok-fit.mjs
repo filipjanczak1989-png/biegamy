@@ -14,8 +14,20 @@ export function raportFit(panel,r,b,el){
   el(panel,'p','W granicach 15% czasu lub dystansu · '+s.zgodne+' z '+s.razem+
     '. To pokrycie planu, nie potwierdzenie ukończenia.')
   const sumy=[wartosc(s.metry,'m'),wartosc(s.sekundy,'s')].filter(Boolean)
-  el(panel,'p','Odcinki bez przerw · '+(sumy.join(' · ')||'niepełne pomiary')+
-    (s.przerwy!==null?' · Przerwy '+fmt(s.przerwy)+' s':' · Brak pomiaru przerw'))
+  el(panel,'p','Odcinki bez przerw · '+(sumy.join(' · ')||'niepełne pomiary'))
+  const ilePrzerw=kroki(b.odcinki).filter(x=>x.pauza).length
+  if(ilePrzerw){
+    const liczba=r.wpisy.filter(x=>x.etap<0).length
+    const pomiar=s.przerwy!==null?'Przerwy '+fmt(s.przerwy)+' s':'Brak pomiaru przerw'
+    el(panel,'p',pomiar+' · zmierzono '+liczba+' z '+ilePrzerw)
+  }
+  for(const [i,blok] of b.odcinki.entries()){
+    if(blok.powtorzenia<2)continue
+    const tempa=r.wpisy.filter(x=>x.etap===i+1&&Number.isFinite(x.tempo)).map(x=>x.tempo)
+    if(tempa.length<2)continue
+    const rozstep=Math.max(...tempa)-Math.min(...tempa)
+    el(panel,'p',(i+1)+'. '+blok.rodzaj+' · Rozstęp tempa '+fmt(rozstep)+' s/km · '+tempa.length+' z '+blok.powtorzenia+' powtórzeń z tempem')
+  }
   const poprzedni=new Map(),opisy=new Map()
   for(const w of r.wpisy){
     if(w.etap<=0)continue

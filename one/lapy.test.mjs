@@ -173,3 +173,22 @@ test('Raport FIT nie liczy zmiany tętna przez lukę pomiarową ani pominięte p
   assert.match(tekst(seria[5]),/\+2 s\/km/)
   assert.equal(seria.some(x=>'odchylenie' in x||'zmiana' in x),false)
 })
+
+test('Raport rozróżnia czas zmierzonych przerw, brakujące przerwy i rozrzut tempa serii',async()=>{
+  const {raportFit}=await import('./widok-fit.mjs')
+  function raport(wpisy,odcinki=plan){
+    const linie=[]
+    raportFit(null,{wpisy,plik:{},bilans:bilans(wpisy,odcinki)},{odcinki},(_,tag,tekst)=>linie.push(tekst))
+    return linie.join(' ')
+  }
+  const w=przypisz(lapy,plan,mapa)
+  const caly=raport(w)
+  assert.match(caly,/Przerwy 600 s · zmierzono 5 z 5/)
+  assert.match(caly,/Rozstęp tempa 7 s\/km · 6 z 6/)
+  const brak=raport(w.filter((_,i)=>i!==2&&i!==11))
+  assert.match(brak,/Przerwy 480 s · zmierzono 4 z 5/)
+  assert.match(brak,/Rozstęp tempa 5 s\/km · 5 z 6/)
+  assert.match(raport(w.slice(0,2)),/Brak pomiaru przerw · zmierzono 0 z 5/)
+  assert.doesNotMatch(raport(w.slice(0,2)),/Rozstęp/)
+  assert.doesNotMatch(raport(w.slice(0,1),[plan[0]]),/przerw · zmierzono|Brak pomiaru przerw/)
+})
