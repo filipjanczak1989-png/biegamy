@@ -57,3 +57,14 @@ Logowania (zostaje w One), trasy HTTP, podłączenia do Heritage, prawdziwych da
 - One zna jednego trenera i jedną flagę zgody na zawodnika. Dwóch trenerów w Genesis zatrzymuje `daneOne` z kodem 409.
 - Flaga `zgoda` w danych One odpowiada zakresowi `treningi`. Zakres `plan` egzekwuje dopiero straż sesji.
 - Dane One są migawką. Po zmianie w Genesis straż zamyka sesję, a nową platformę trzeba zbudować z aktualnych danych.
+
+## Pakiet III: zaproszenia, uwierzytelnienie, znacznik zmiany
+
+- `zapros`, `odpowiedzNaZaproszenie`, `cofnijZaproszenie`, `zaproszeniaKonta`, `zaproszeniaOrganizacji`. Rola powstaje dopiero po zgodzie zaproszonej osoby. Ważność 14 dni. Zarządca nie zaprasza do roli, której sam nie może nadać.
+- `zmienOrganizacje` (nazwa, właściciel albo operator).
+- `powiazKonto`, `zarejestruj`, `kontoPodmiotu`: powiązanie konta z podmiotem dostawcy logowania. W bazie i dzienniku jest wyłącznie skrót SHA-256 pary dostawca i podmiot. Jeden podmiot, jedno konto, bez przepinania.
+- `one/genesis/uwierzytelnienie.mjs`: kontrakt dostawcy, usługa sesji tożsamości, lokalny dostawca testowy, `sprawdzKontrakt`. Dostawca laboratoryjny działa tylko przy `laboratorium:true`.
+- `glowa()`: numer ostatniego zdarzenia, tani znacznik zmiany dla modułów trzymających widok tożsamości w pamięci.
+- `daneOne(..., {pakiet})`: pakiet nowej organizacji dostarcza One (stała albo funkcja).
+- Schemat bazy w wersji 3 (tabele `g_zaproszenia`, `g_powiazania`), z podniesieniem z wersji 1 i 2 bez utraty dziennika. Katalog zdarzeń ma 20 typów.
+- Testy 43, mutacje 68, wszystkie wykryte.
