@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {zmiana} from './odczucia.mjs'
 // Osobna adnotacja do konkretnej wersji zlecenia. Nie tworzy aktywności.
 function wymagaj(ok,kod=400){
@@ -49,16 +50,59 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     feel TEXT NOT NULL,comment TEXT NOT NULL,dla TEXT,czas INTEGER NOT NULL,
     PRIMARY KEY(org,konto,trener,plan,wersja)
   ) STRICT`)
-  const ostatnia=db.prepare(`SELECT wersja,feel,comment,dla FROM oceny_biegu
+  const ostatnia=db.prepare(`SELECT wersja,feel,comment,dla,czas FROM oceny_biegu
     WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY wersja DESC LIMIT 1`)
   const dodajOcene=db.prepare('INSERT INTO oceny_biegu VALUES(?,?,?,?,?,?,?,?,?)')
-  function ocena(args,odbiorca,trener){
-    const w=ostatnia.get(...args)
+  function ocena(args,odbiorca,trener,w=ostatnia.get(...args)){
     if(!w)return null
     const dlaTrenera=!!odbiorca&&w.dla===odbiorca
     const {feel,comment,wersja}=w
     if(trener)return dlaTrenera?{feel,comment}:null
     return {feel,comment,wersja,dlaTrenera}
+  }
+  db.exec(`CREATE TABLE IF NOT EXISTS uwagi_biegu(
+    org TEXT,konto TEXT,trener TEXT,plan INTEGER,znacznik TEXT,
+    nr INTEGER NOT NULL,tekst TEXT NOT NULL,czas INTEGER NOT NULL,
+    PRIMARY KEY(org,konto,trener,plan,znacznik)
+  ) STRICT`)
+  const odpowiedzi=db.prepare(`SELECT nr,tekst,czas,znacznik FROM uwagi_biegu
+    WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY rowid`)
+  const odpowiedz=db.prepare('INSERT INTO uwagi_biegu VALUES(?,?,?,?,?,?,?,?)')
+  // Znacznik chroni przed zapisem z nieaktualnego widoku. Nie zastępuje kontroli roli i zgody.
+  function rozmowa(args,nr,odbiorca,trener){
+    const wpis=ostatnia.get(...args)
+    const widoczny=!!odbiorca&&wpis?.dla===odbiorca
+    const znacznik=widoczny?createHash('sha256')
+      .update(JSON.stringify([args,nr,odbiorca,wpis.wersja,wpis.czas])).digest('hex'):null
+    const uwagi=[]
+    if(!trener||widoczny){
+      for(const w of odpowiedzi.all(...args)){
+        const aktualna=w.znacznik===znacznik
+        if(aktualna||!trener)uwagi.push({nr:w.nr,tekst:w.tekst,czas:w.czas,aktualna})
+      }
+    }
+    return {ocena:ocena(args,odbiorca,trener,wpis),znacznik,uwagi}
+  }
+  function uwagaBiegu(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&JSON.stringify(Object.keys(q).sort())==='["cel","plan","tekst","znacznik"]')
+    wymagaj(typeof q.znacznik==='string'&&/^[a-f0-9]{64}$/.test(q.znacznik))
+    wymagaj(typeof q.tekst==='string'&&q.tekst.trim()&&q.tekst.length<=500&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(q.tekst))
+    const tekst=q.tekst.trim()
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const {args,historia}=dane(p,s,{cel:q.cel,plan:q.plan},false)
+      const {znacznik,uwagi}=rozmowa(args,historia.length,p.odbiorcaOceny(s,args[1]),true)
+      wymagaj(znacznik,403)
+      wymagaj(znacznik===q.znacznik,409)
+      if(uwagi.length)wymagaj(uwagi[0].tekst===tekst,409)
+      else odpowiedz.run(...args,znacznik,historia.length,tekst,Date.now())
+      db.exec('COMMIT')
+      return {nowy:!uwagi.length}
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
   }
   function ocenaBiegu(p,s,q){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
@@ -101,7 +145,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     const wpisy=[...stan.values()]
     const odbiorca=p.odbiorcaOceny(s,args[1])
     return {nr:historia.length,historia,wpisy,serie:podsumuj(wpisy,bloki),
-      ocena:ocena(args,odbiorca,p.kontekst(s).rola==='trener')}
+      ...rozmowa(args,historia.length,odbiorca,p.kontekst(s).rola==='trener')}
   }
   function pomiar(p,s,q){
     db.exec('BEGIN IMMEDIATE')
@@ -125,5 +169,5 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       throw e
     }
   }
-  return {pomiary,pomiar,ocenaBiegu}
+  return {pomiary,pomiar,ocenaBiegu,uwagaBiegu}
 }

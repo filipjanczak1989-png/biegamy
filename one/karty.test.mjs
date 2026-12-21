@@ -154,10 +154,14 @@ test('Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomia
   const q={plan:1,nr:1,wersja:0,feel:'great',comment:'Po biegu',dlaTrenera:true}
   await api('ocenaBiegu',a,q,1,409)
   await api('ocenaBiegu',a,q)
-  assert.equal((await api('pomiary',karta,{cel,plan:1})).ocena.comment,q.comment)
+  const obraz=await api('pomiary',karta,{cel,plan:1})
+  assert.equal(obraz.ocena.comment,q.comment)
+  const odpowiedz={cel,plan:1,znacznik:obraz.znacznik,tekst:'Spóźniona odpowiedź'}
   await api('ocenaBiegu',a,{...q,wersja:1,dlaTrenera:false})
   for(const s of [trener,karta]){
     await api('pomiary',s,{cel,plan:1},0,409)
+    await api('uwagaBiegu',s,odpowiedz,0,409)
+    await api('uwagaBiegu',s,odpowiedz,1,403)
     const r=await api('pomiary',s,{cel,plan:1},1)
     assert.equal(r.ocena,null)
     assert.equal(r.wpisy[0].sekundy,207)
@@ -165,4 +169,5 @@ test('Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomia
   }
   await api('ocenaBiegu',a,q,0,409)
   assert.equal((await api('pomiary',a,{plan:1})).ocena.comment,q.comment)
+  assert.deepEqual((await api('pomiary',a,{plan:1})).uwagi,[])
 })

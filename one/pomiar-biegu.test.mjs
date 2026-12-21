@@ -153,3 +153,41 @@ test('Po zmianie okresu zgody i restarcie nie wraca poprzednia widoczność ocen
     }finally{k.zamknij();baza.zamknij()}
   }
 })
+
+test('Odpowiedź trenera dotyczy udostępnionej wersji i konkretnego pomiaru, ponowienie po restarcie',t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'odpowiedz-')),'klub.db')
+  const {p,k,c,s,go,plan,czytaj}=start(t,plik)
+  plan()
+  go()
+  const tekst='Na drugim odcinku sprawdź rytm.'
+  const odpowiedz=(q={},id=c)=>k.terminy.uwagaBiegu(p,id,{cel,plan:1,tekst,...q})
+  const trener=()=>czytaj(c,{cel})
+  k.terminy.ocenaBiegu(p,s,wpis)
+  assert.equal(trener().znacznik,null)
+  assert.throws(()=>odpowiedz({znacznik:'a'.repeat(64)}),{kod:403})
+  k.terminy.ocenaBiegu(p,s,{...wpis,wersja:1,dlaTrenera:true})
+  const {znacznik}=trener()
+  assert.match(znacznik,/^[a-f0-9]{64}$/)
+  assert.throws(()=>odpowiedz({znacznik},s),{kod:403})
+  for(const z of [{tekst:''},{tekst:'   '},{tekst:'x'.repeat(501)},{tekst:null},{nr:4},{znacznik:'1'}]){
+    assert.throws(()=>odpowiedz({znacznik,...z}),{kod:400})
+  }
+  go({nr:1,sekundy:206})
+  assert.throws(()=>odpowiedz({znacznik}),{kod:409})
+  const q={znacznik:trener().znacznik}
+  assert.deepEqual(czytaj().uwagi,[])
+  assert.equal(odpowiedz(q).nowy,true)
+  const b=start(t,plik)
+  assert.equal(b.k.terminy.uwagaBiegu(b.p,b.c,{cel,plan:1,tekst,...q}).nowy,false)
+  assert.throws(()=>odpowiedz({...q,tekst:'Inna odpowiedź'}),{kod:409})
+  assert.deepEqual(b.czytaj().uwagi.map(w=>[w.tekst,w.nr,w.aktualna]),[[tekst,2,true]])
+  k.terminy.ocenaBiegu(p,s,{...wpis,nr:2,wersja:2})
+  assert.throws(()=>odpowiedz(q),{kod:403})
+  assert.deepEqual(trener().uwagi,[])
+  assert.equal(czytaj().uwagi[0].aktualna,false)
+  k.terminy.ocenaBiegu(p,s,{...wpis,nr:2,wersja:3,dlaTrenera:true})
+  assert.throws(()=>odpowiedz(q),{kod:409})
+  assert.deepEqual(trener().uwagi,[])
+  assert.equal(odpowiedz({znacznik:trener().znacznik,tekst:'Po korekcie'}).nowy,true)
+  assert.deepEqual(czytaj().uwagi.map(w=>w.tekst),[tekst,'Po korekcie'])
+})

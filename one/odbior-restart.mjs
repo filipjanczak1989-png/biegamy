@@ -141,6 +141,11 @@ await testuj(async login=>{
   assert.equal((await api('pomiar',s,odcinek,0)).powtorzenie,true)
   assert.equal((await api('pomiary',trener,{cel:'b2',plan:1},0)).wpisy[0].roznica,-5000)
   await api('pomiar',s,{...odcinek,nr:1,sekundy:1601},0)
+  const {znacznik}=await api('pomiary',trener,{cel:'b2',plan:1},0)
+  const odpowiedz={cel:'b2',plan:1,tekst:'Omówmy tempo.',znacznik}
+  assert.equal((await post('uwagaBiegu',s,odpowiedz,0)).status,403)
+  const uwagiBiegu=await Promise.all([1,2].map(()=>api('uwagaBiegu',trener,odpowiedz,0)))
+  assert.deepEqual(uwagiBiegu.map(x=>x.nowy).sort(),[false,true])
   const {data}=await api('dzien',s)
   const dodaj=q=>api('kuchnia',s,{...q,data},0)
   await dodaj({wersja:0,title:'Płatki',kcal:300,bialko:10,tluszcz:5,wegle:55})
@@ -214,6 +219,8 @@ await testuj(async login=>{
   const archiwalne=await api('pomiary',s,{plan:1},0)
   assert.deepEqual(archiwalne.historia.map(x=>x.sekundy),[1500,1601])
   assert.equal(archiwalne.wpisy[0].ocena,'Wolniej')
+  assert.deepEqual(archiwalne.uwagi.map(x=>x.tekst),['Omówmy tempo.'])
+  assert.equal((await api('uwagaBiegu',trener,{cel:'b2',plan:1,tekst:'Omówmy tempo.',znacznik:archiwalne.znacznik},0)).nowy,false)
   assert.deepEqual(archiwalne.ocena,{feel:'mid',comment:'Po biegu',wersja:1,dlaTrenera:true})
   assert.deepEqual(await api('pomiary',trener,{plan:1,cel:'b2'},0),
     {...archiwalne,ocena:{feel:'mid',comment:'Po biegu'}})

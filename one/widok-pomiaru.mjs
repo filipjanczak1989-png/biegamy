@@ -17,6 +17,11 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
     const t=el(panel,'h3','Zapis ręczny · wersja '+plan)
     t.tabIndex=-1
     el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
+    const odpowiedz=r.uwagi.find(x=>x.aktualna)
+    if(odpowiedz){
+      el(panel,'h4','Odpowiedź trenera')
+      el(panel,'p',odpowiedz.tekst)
+    }
     const razem=b.odcinki.reduce((s,x)=>s+x.powtorzenia,0)
     el(panel,'strong','Opisane powtórzenia · '+r.wpisy.filter(x=>x.etap).length+' z '+razem)
     const minuty=tempo=>{
@@ -97,6 +102,34 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api}){
     if(r.nr&&cel&&r.ocena){
       el(panel,'h4','Samopoczucie zawodnika · '+odczucia[r.ocena.feel])
       if(r.ocena.comment)el(panel,'p',r.ocena.comment)
+    }
+    const poprzednie=r.uwagi.filter(x=>!x.aktualna)
+    if(poprzednie.length){
+      const arch=el(panel,'details')
+      el(arch,'summary','Wcześniejsze odpowiedzi · '+poprzednie.length)
+      for(const w of poprzednie)el(arch,'p','Po wpisie nr '+w.nr+' · '+w.tekst)
+    }
+    if(cel&&r.znacznik&&!odpowiedz){
+      const pole=el(el(panel,'label','Odpowiedz zawodnikowi'),'textarea')
+      pole.maxLength=500
+      pole.rows=2
+      pole.required=true
+      const status=el(panel,'p','Jedna odpowiedź do tej wersji oceny i pomiarów. Zawodnik zobaczy ją po ponownym otwarciu odcinków.')
+      status.setAttribute('role','status')
+      przycisk(panel,'Wyślij odpowiedź',async()=>{
+        const tekst=pole.value.trim()
+        if(!tekst)return 'Wpisz odpowiedź dla zawodnika.'
+        try{
+          await api('uwagaBiegu',{plan,cel,znacznik:r.znacznik,tekst})
+        }catch(e){
+          if(e.message!=='409')throw e
+          // Nie zostawiaj poprzedniej oceny, gdy dostęp zdążył się zmienić.
+          await pokaz()
+          return 'Dane zmieniły się. Sprawdź aktualny pomiar i odpowiedź.'
+        }
+        await pokaz()
+        return 'Zapisano odpowiedź przy odcinkach.'
+      },'glowny')
     }
     if(r.nr&&!cel){
       const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})

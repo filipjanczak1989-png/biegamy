@@ -47,3 +47,5 @@ Iron Engine • Chrome, konta testowe. Porównaj [pierwszą wersję etapów](wid
 Nocny przegląd Chrome. [Pomiar](widoki/noc-pomiar.jpg), [historia](widoki/noc-analiza.jpg), [wolne miejsce](widoki/noc-kolejka.jpg), [wejście](widoki/noc-studio.jpg), [wybór](widoki/noc-zaproszenie.jpg), [pokaz](widoki/noc-pelny.jpg). Poprawiono sprzeczny komunikat o rezerwacji i nadpisywanie stanu głosu. Próba w rozmiarze telefonu nie kwalifikuje WebView ani ekranu recepcji.
 
 [Odcinki i udostępnione samopoczucie](widoki/noc-odczucia.jpg). Chrome --biegi przechodzi od zapisu prywatnego na szerokości 390 px do świadomego udostępnienia i widoku trenera na 1366 px. Bez odczytu przez czytnik ekranu i bez fizycznego telefonu.
+
+Odpowiedź przy odcinkach na szerokości 390 px. [Przed](widoki/noc-odpowiedz.jpg) trzeba było przewinąć formularz. [Po](widoki/noc-komentarz.jpg) komentarz widać przed liczbą powtórzeń. Dwie próby Chrome --biegi zakończone kodem 0.
