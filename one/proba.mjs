@@ -348,6 +348,8 @@ try{
   await polecenie('Inspector.enable')
   await ramka("window.utrataGPU=false;document.querySelector('canvas').addEventListener('webglcontextlost',()=>window.utrataGPU=true);true")
   assert.equal(await ramka("document.visibilityState"),'visible')
+  // Poczekaj na inicjalizację przed startem, bez zmian zegara gry.
+  for(let i=0;i<40&&await ramka("document.querySelector('#start').disabled");i++)await czekaj(200)
   assert.equal(await ramka("document.querySelector('#start').disabled"),false)
   diagnostyka('gotowy renderer')
   if(meta){
