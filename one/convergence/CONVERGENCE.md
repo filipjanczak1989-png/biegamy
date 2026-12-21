@@ -88,3 +88,29 @@ node one/convergence/start.mjs --demo     # potem http://127.0.0.1:PORT/genesis
 ## Czego ta gałąź nie dowodzi
 
 Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzytelnienia. Zachowania na danych rzeczywistych. Gotowości do Bety: Genesis i Convergence czekają na niezależny audyt.
+
+## Wyniki dla kodu 927bc9ac75c5c1d51e903ba08ff3ba01644848dd
+
+Środowisko: Linux, 2 vCPU, 8 GB RAM, Node 24.12.0, TZ Europe/Warsaw, Chrome headless. Jedno uruchomienie każdej próby na czystym drzewie tego SHA. Wyników innych gałęzi nie sumowano.
+
+| Próba | Wynik |
+|---|---|
+| Pełna regresja `tests/*.test.js`, `one/*.test.mjs`, World, Next | 5305 testów, 5303 zaliczone, 0 błędów, 2 pominięte (migracja gry, brak Deno), 176 s |
+| Wszystkie `one/*.test.mjs` | 369/369 |
+| Genesis | 35/35 |
+| Heritage V | 73/73 |
+| Convergence (router, scenariusz, Migration Lab, izolacja) | 22/22 |
+| Scenariusz odbiorowy | 19 z 20, krok 8 niezaliczony (FIT 501) |
+| Mutacje Genesis | 46/46 |
+| Mutacje Convergence | 33/33 |
+| Mutacje Heritage | 25/25 |
+| Mutacje One (trzy zestawy) | 32/32, 10/10, 132/132 |
+| Restart trzech procesów One | OK |
+| `one/heritage/odbior.mjs` | OK |
+| `one/heritage/odbior.mjs --wymagaj-zatwierdzenia` | kod 1: brak portu zatwierdzania FIT |
+| Audyt Genesis Astry Cloud (`audyt-genesis.mjs`) | G1, G3, G4 przechodzą, G2 nie: port woła `moze` bez aktywnej roli (zadanie C1) |
+| Chromium One, 8 prób przez pośrednika izolacji | 8/8, zero nieoczekiwanych hostów, lista w `SIEC.json` |
+| Chromium Heritage `proba.py` | OK (bez pośrednika) |
+| Chromium Genesis Control Center `proba.py` | OK, z blokadą ruchu poza 127.0.0.1 |
+
+Pozostały ruch w `SIEC.json`: `appassets.androidplatform.net` (wirtualny host WebView, obsługiwany lokalnie przez próbę) i `redirector.gvt1.com` (sama przeglądarka). Oba zablokowane.

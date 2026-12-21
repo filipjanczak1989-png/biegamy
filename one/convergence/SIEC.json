@@ -1,0 +1,78 @@
+[
+ {
+  "proba": "domyslna",
+  "kod": 0,
+  "sekundy": 110,
+  "hosty": [
+   {
+    "host": "appassets.androidplatform.net",
+    "ile": 32,
+    "rodzaj": "wirtualny"
+   },
+   {
+    "host": "redirector.gvt1.com",
+    "ile": 1,
+    "rodzaj": "przegladarka"
+   }
+  ]
+ },
+ {
+  "proba": "--biegi --fit",
+  "kod": 0,
+  "sekundy": 16,
+  "hosty": [
+   {
+    "host": "redirector.gvt1.com",
+    "ile": 1,
+    "rodzaj": "przegladarka"
+   }
+  ]
+ },
+ {
+  "proba": "--telefon",
+  "kod": 0,
+  "sekundy": 41,
+  "hosty": [
+   {
+    "host": "appassets.androidplatform.net",
+    "ile": 33,
+    "rodzaj": "wirtualny"
+   },
+   {
+    "host": "redirector.gvt1.com",
+    "ile": 1,
+    "rodzaj": "przegladarka"
+   }
+  ]
+ },
+ {
+  "proba": "--wizyta --kolejka",
+  "kod": 0,
+  "sekundy": 7,
+  "hosty": []
+ },
+ {
+  "proba": "--cykl",
+  "kod": 0,
+  "sekundy": 2,
+  "hosty": []
+ },
+ {
+  "proba": "--podcast",
+  "kod": 0,
+  "sekundy": 5,
+  "hosty": []
+ },
+ {
+  "proba": "--pokaz",
+  "kod": 0,
+  "sekundy": 2,
+  "hosty": []
+ },
+ {
+  "proba": "--world",
+  "kod": 0,
+  "sekundy": 21,
+  "hosty": []
+ }
+]
