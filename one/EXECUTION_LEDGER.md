@@ -144,3 +144,5 @@ P2 • INN-02, NEXT-006. IMPLEMENTED w obsłudze studia. Oprowadź gościa uruch
 P0 • NEXT-006, INN-01. Pauza prywatnego pytania wymaga nowej kontroli zgody i wersji przed wznowieniem. Odpowiedź po Stop nie może wznowić kolejnej wypowiedzi. Próba przed zmianą wykazała jedno nieuprawnione wznowienie. Po poprawce glos.test.mjs i karty.test.mjs 15/15, Chrome --podcast kod 0 na symulatorze. Bez sprzętu i zewnętrznego OBS.
 
 P1 • CP-04. Dla każdej serii z wpisami tempo łączne w s/km = 1000 × suma sekund / suma metrów z tych samych kompletnych par. Oceniane są aktualne powtórzenia danej wersji etapu. Bez dopisywania odpoczynku, dodatkowych odcinków i bez szacowania braków. Dwie nowe asercje nie przechodziły przed implementacją. Po zmianie 30/30 z terminami, Chrome --biegi kod 0. [Analiza](widoki/noc-seria.jpg). Następne powiązanie z odczuciami.
+
+P0 • QA. Wspólny mechanizm kopii zasobów do nowego katalogu dla zamroz.mjs i regresja.mjs. Lokalny klon współdzieli obiekty Git, bez użycia katalogów odbiorowych i bez instalacji. Wymaga przygotowanych zależności. Nie zastępuje niezależnego odbioru z GitHuba i pustego cache.

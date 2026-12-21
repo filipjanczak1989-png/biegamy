@@ -1,10 +1,11 @@
 // Kopia dla odbiorcy powstaje wyłącznie z plików commitu i sprawdzonych zależności.
-import {mkdirSync,readFileSync,copyFileSync,constants,writeFileSync,renameSync,mkdtempSync} from 'node:fs'
-import {join,dirname} from 'node:path'
+import {mkdirSync,writeFileSync,renameSync,mkdtempSync} from 'node:fs'
+import {join} from 'node:path'
 import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {fileURLToPath} from 'node:url'
 import {pipeline} from 'node:stream/promises'
+import {kopiujZaleznosci} from './kopiuj-zaleznosci.mjs'
 import {wymagajNode} from './srodowisko.mjs'
 wymagajNode()
 const cwd=fileURLToPath(new URL('../',import.meta.url))
@@ -18,12 +19,7 @@ const arch=spawn('git',['archive','--format=tar',sha],{cwd,stdio:['ignore','pipe
 const tar=spawn('tar',['-xf','-'],{cwd:cel,stdio:['pipe','ignore','inherit']})
 const [a,b]=await Promise.all([once(arch,'close'),once(tar,'close'),pipeline(arch.stdout,tar.stdin)])
 if(a[0]!==0||b[0]!==0)throw Error('Nie udało się rozpakować commitu.')
-const wersje=JSON.parse(readFileSync(join(cel,'one','wersje.json')))
-for(const plik of [...Object.keys(wersje).filter(p=>/^(next-lokalny|world\/node_modules)\//.test(p)),'world/node_modules/three/package.json','world/node_modules/three/LICENSE']){
-  const doPliku=join(cel,'one',plik)
-  mkdirSync(dirname(doPliku),{recursive:true})
-  copyFileSync(join(cwd,'one',plik),doPliku,constants.COPYFILE_EXCL)
-}
+kopiujZaleznosci(cwd,cel)
 execFileSync(process.execPath,['one/przygotuj.mjs'],{cwd:cel,stdio:'inherit'})
 writeFileSync(join(cel,'WERSJA.txt'),sha,{flag:'wx'})
 const gotowa=join(baza,sha.slice(0,12)+'-'+cel.slice(-6))
