@@ -15,6 +15,123 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     a.value=v
     return a
   }
+  function obraz(a,tekst){
+    const img=el(a,'img','','foto-hv')
+    img.alt=tekst
+    return img
+  }
+  const src=jpeg=>'data:image/jpeg;base64,'+jpeg
+  async function zdjecie(a,w,moje){
+    const id=w.id
+    if(w.zdjecie){
+      const img=obraz(a,'Zdjęcie do wpisu · '+w.nazwa)
+      if(w.zdjecie==='oczekuje')el(a,'small','Tylko dla Ciebie · trwa moderacja zdjęcia')
+      const pokaz=async mini=>{
+        try{
+          const r=await api('heritage',{typ:'pokazFoto',id,mini})
+          img.src=src(r.jpeg)
+          img.classList.toggle('pelne',!mini)
+        }catch(e){
+          img.removeAttribute('src')
+          img.alt='Zdjęcie niedostępne'
+          if(['401','403'].includes(e.message))throw e
+        }
+      }
+      await pokaz(true)
+      const b=przycisk(a,'Powiększ zdjęcie',async()=>{
+        await pokaz(img.classList.contains('pelne'))
+        b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':'Powiększ zdjęcie'
+      })
+      if(moje)przycisk(a,'Usuń zdjęcie',async()=>{
+        await api('heritage',{typ:'usunFoto',id,foto:w.fotoId})
+        await dalej()
+      })
+    }else if(moje&&w.rodzaj==='tekst'&&!w.ukryty&&stan.mozePisac){
+      const d=el(a,'details')
+      el(d,'summary','Dodaj zdjęcie')
+      el(d,'p','JPEG do 1 MiB i 12 mln pikseli. Moderator zobaczy miniaturę. Po akceptacji zdjęcie zobaczą odbiorcy wpisu.')
+      const plik=pole(d,'Wybierz zdjęcie')
+      plik.type='file'
+      plik.accept='image/jpeg'
+      const img=obraz(d,'Podgląd przed wysłaniem')
+      img.hidden=true
+      const info=el(d,'p')
+      info.setAttribute('role','status')
+      let klucz
+      const wyslij=przycisk(d,'Wyślij do moderacji',async()=>{
+        try{
+          await api('heritage',{typ:'dodajFoto',id,klucz,jpeg:img.src.split(',')[1]})
+        }catch(e){
+          if(['401','403'].includes(e.message))throw e
+          info.textContent=e.message==='409'?'Wpis zmienił się. Odśwież widok.':
+            e.message==='415'?'Plik nie jest poprawnym zdjęciem JPEG.':'Nie udało się wysłać zdjęcia. Spróbuj ponownie.'
+          return
+        }
+        await dalej()
+      })
+      wyslij.disabled=true
+      plik.onchange=()=>{
+        const f=plik.files[0]
+        wyslij.disabled=true
+        img.hidden=true
+        img.removeAttribute('src')
+        info.textContent=''
+        if(!f)return
+        if(f.type!=='image/jpeg'||!f.size||f.size>1048576){
+          info.textContent='Wybierz plik JPEG do 1 MiB.'
+          return
+        }
+        const reader=new FileReader()
+        klucz=crypto.randomUUID()
+        reader.onload=()=>{
+          if(f!==plik.files[0])return
+          img.onload=()=>{
+            if(f!==plik.files[0])return
+            if(img.naturalWidth*img.naturalHeight>12000000){info.textContent='Zdjęcie przekracza 12 mln pikseli.';return}
+            img.hidden=false
+            wyslij.disabled=false
+          }
+          img.onerror=()=>{info.textContent='Nie można wyświetlić zdjęcia.'}
+          img.src=reader.result
+        }
+        reader.onerror=()=>{info.textContent='Błąd odczytu pliku.'}
+        reader.readAsDataURL(f)
+      }
+    }
+  }
+  if(typ==='Moderacja'){
+    const po=Number.isSafeInteger(przed)?przed:0
+    const {zdjecia,zgloszenia}=await api('heritage',{typ:'kolejka',po})
+    el(root,'h2','Zdjęcia oczekujące')
+    if(!zdjecia.length)el(root,'p','Brak zdjęć do oceny.')
+    for(const z of zdjecia){
+      const a=el(root,'article')
+      obraz(a,'Miniatura do oceny').src=src(z.jpeg)
+      for(const tak of [true,false])przycisk(a,tak?'Zatwierdź zdjęcie':'Odrzuć zdjęcie',async()=>{
+        await api('heritage',{typ:'ocenFoto',id:z.id,tak})
+        await dalej()
+      })
+    }
+    el(root,'h2','Zgłoszenia')
+    if(!zgloszenia.length)el(root,'p','Brak zgłoszeń na tej stronie.')
+    for(const {id,komentarz,nr,wersja,tresc,powody,ukryty} of zgloszenia){
+      const a=el(root,'article')
+      el(a,'small',(komentarz?'Komentarz':'Wpis')+' · '+(ukryty?'ukryty':'widoczny')+' · decyzje '+nr)
+      el(a,'h3',tresc)
+      el(a,'p',powody)
+      const opis=pole(a,'Uzasadnienie decyzji')
+      opis.maxLength=280
+      const b=przycisk(a,ukryty?'Przywróć treść':'Ukryj treść',async()=>{
+        await api('heritage',{typ:'decyzja',id,komentarz,nr,wersja,ukryty:!ukryty,powod:opis.value})
+        await otworz(0)
+      })
+      b.disabled=true
+      opis.oninput=()=>{b.disabled=!opis.value.trim()}
+    }
+    if(po)przycisk(root,'Poprzednie zgłoszenia',()=>otworz(po-20))
+    if(zgloszenia.length===20)przycisk(root,'Dalsze zgłoszenia',()=>otworz(po+20))
+    return
+  }
   if(typ==='Starty'){
     const r=await czytaj('starty')
     el(root,'h2','Kalendarz zawodów')
@@ -22,21 +139,46 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')
     for(const g of r.cele)el(root,'p',g.data+' · cel · '+g.nazwa)
+    const filtr=lista(root,'Pokaż starty',[['all','Wszystkie'],['plan','Zaplanowane'],['zgloszenie','Zgłoszone'],['ukończenie','Ukończone'],['rekord','Rekordy życiowe'],['DNF','DNF'],['DNS','DNS']])
+    const liczba=el(root,'p')
+    liczba.setAttribute('role','status')
+    const karty=[]
     for(const w of r.starty){
       const a=el(root,'article')
+      karty.push([a,w])
       el(a,'h3',w.nazwa)
       el(a,'p',[w.data,w.plan?'cel':null,w.zgloszenie?'zgłoszenie':null,w.stan].filter(Boolean).join(' · '))
       if(!w.stan)el(a,'small','Brak potwierdzenia udziału lub wyniku')
       if(w.wynikMs)el(a,'p','Wynik · '+w.wynikMs/1000+' s'+(w.rekord?' · rekord życiowy':''))
     }
+    filtr.onchange=()=>{
+      let n=0
+      for(const [a,w] of karty){
+        a.hidden=!(filtr.value==='all'||w[filtr.value]===true||w.stan===filtr.value)
+        if(!a.hidden)n++
+      }
+      liczba.textContent=n?'Widoczne starty · '+n:'Brak startów w tej kategorii.'
+    }
+    filtr.onchange()
     return
   }
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
     el(root,'h2','Ulice Miasta Dobra')
-    const mapa=el(root,'img','','mapa-miasta')
+    const panorama=el(root,'figure','','panorama-hv')
+    const mapa=el(panorama,'img','','mapa-miasta')
     mapa.src='/assets/miasto/tlo-mapy.webp'
     mapa.alt='Miasto Dobra · mapa ulic'
+    const obiekty=['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']
+    for(const nazwa of obiekty){
+      const img=el(panorama,'img','','budynek-hv')
+      img.src='/assets/miasto/'+nazwa+'.webp'
+      img.alt=''
+    }
+    const archiwum=el(root,'details')
+    el(archiwum,'summary','Historia wydarzeń')
+    el(archiwum,'p',m.mikolajki.nazwa+' · '+m.mikolajki.dystanse+' · zapisy zamknięte')
+    for(const w of m.wyzwania)el(archiwum,'p',w.od+' – '+w.koniec+' · '+w.km+' km')
     const u=m.ulica
     if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
@@ -44,6 +186,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       el(a,'h3',u.nazwa)
       el(a,'p',u.stan+(u.poziom?' · poziom '+u.poziom:''))
       el(a,'p',u.metry===null?'Brak potwierdzonego wyniku':u.metry/1000+' / '+u.celM/1000+' km · '+u.procent+'%')
+      if(u.metry!==null){
+        const postep=el(a,'progress')
+        postep.max=u.celM
+        postep.value=u.metry
+        postep.setAttribute('aria-label','Postęp ulicy '+u.nazwa)
+      }
       for(const [k,n] of Object.entries(u.liczby))el(a,'p',k+' · '+(n??'brak danych'))
       if(u.zrodla)el(a,'p','Przed limitami · GPS '+u.zrodla.gps+' m · sprzęt '+u.zrodla.sprzet+' m · ręcznie '+u.zrodla.recznie+' m · ponad limit '+u.zrodla.ponadLimity+' m')
     }
@@ -240,6 +388,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const a=el(root,'article')
     el(a,'h3',w.nazwa)
     el(a,'p',w.tresc)
+    await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
     if(w.autor!==stan.kto&&ja&&stan.mozePisac&&!w.ukryty){
       const b=akcja(a,w.brawo?'Cofnij brawo':'Brawo','reakcja',w.id,()=>({brawo:!w.brawo}))
@@ -252,7 +401,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         el(d,'summary','Edytuj wpis')
         const zmiana=pole(d,'Treść po zmianie',w.tresc)
         zmiana.maxLength=280
-        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,rewizja:w.rewizja??0}))
+        const zakres=lista(d,'Odbiorcy po zmianie',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']],w.widok)
+        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,widok:zakres.value,rewizja:w.rewizja??0}))
       }
       akcja(a,'Usuń wpis','usun',w.id)
       if(w.widok==='prywatny')el(a,'p','Widoczne tylko dla Ciebie')

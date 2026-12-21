@@ -53,7 +53,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const lokalny=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
-    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
     if(req.method==='GET'&&req.url==='/katalog.js'){
@@ -84,7 +84,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }
       catch{return res.destroy()}
     }
-    if(req.method!=='POST'||req.url!=='/v1'||req.headers.origin!=='http://'+host||
+    if(req.method!=='POST'||!['/v1','/v1/foto'].includes(req.url)||req.headers.origin!=='http://'+host||
        req.headers['content-type']!=='application/json') return res.writeHead(403).end()
     res.setHeader('Content-Type','application/json')
     try{
@@ -92,9 +92,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       req.setEncoding('utf8')
       for await(const fragment of req){
         tekst+=fragment
-        if(tekst.length>4096) return res.writeHead(413).end()
+        if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()
       }
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
+      if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto'))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
       if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){

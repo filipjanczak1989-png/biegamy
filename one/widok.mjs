@@ -18,7 +18,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage')
-  if(rozszerzony&&!cel&&['Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+  if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
     await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed})
     if(!['Miasto Dobra','Społeczność','Odznaki'].includes(typ))return

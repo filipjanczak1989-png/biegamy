@@ -159,7 +159,8 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const foto=typ==='heritage'&&q?.typ==='dodajFoto'
+  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
@@ -349,7 +350,13 @@ function wyzerujTrenera(){
   wskazany=null
 }
 async function trener(){
-  const wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})
+  let wynik
+  try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})}
+  catch(e){
+    if(e.message!=='403')throw e
+    el(root,'p','Pulpit trenera jest niedostępny w tym zakresie. Możesz zmienić kontekst konta.','uwaga')
+    return
+  }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
   strona=wynik.strona
   if(stron>1||filtr){
@@ -452,6 +459,8 @@ async function trener(){
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage')&&
+    (await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(root,'Moderacja',()=>sekcja('Moderacja'))
   if(s.obsluga)przycisk(root,'Oprowadź gościa',async()=>{
     zamknijModul()
     const kontrola=otwarty=new AbortController()
