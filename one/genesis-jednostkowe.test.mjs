@@ -18,7 +18,7 @@ function swiat(){
   return g
 }
 const kod=k=>e=>e.kod===k
-const czyta=(g,zakres='treningi',konto='tomek',cel='ola',org='studio')=>g.moze({konto,org,akcja:'podopieczny.czytaj',cel,zakres}).ok
+const czyta=(g,zakres='treningi',konto='tomek',cel='ola',org='studio')=>g.moze({konto,org,rola:'trener',akcja:'podopieczny.czytaj',cel,zakres}).ok
 
 test('jedno konto łączy wiele ról i organizacji, kontekst je wylicza',()=>{
   const g=swiat()
@@ -54,7 +54,7 @@ test('zarządzanie rolami: bez samowolnego awansu, administrator bez ról uprzyw
 test('trener widzi dane tylko przy aktywnej relacji i zgodzie na dany zakres',()=>{
   const g=swiat()
   assert.equal(czyta(g),false)
-  assert.equal(g.moze({konto:'tomek',org:'studio',akcja:'podopieczny.czytaj',cel:'ola',zakres:'treningi'}).powod,'brak zgody')
+  assert.equal(g.moze({konto:'tomek',rola:'trener',org:'studio',akcja:'podopieczny.czytaj',cel:'ola',zakres:'treningi'}).powod,'brak zgody')
   assert.throws(()=>g.udzielZgody('tomek',{org:'studio',odbiorca:'tomek',zakresy:['treningi'],tekst:'zgoda-v1'}),kod(403))
   assert.throws(()=>g.udzielZgody('ewa',{org:'studio',odbiorca:'tomek',zakresy:['treningi'],tekst:'zgoda-v1'}),kod(403))
   assert.throws(()=>g.udzielZgody(SYSTEM,{org:'studio',odbiorca:'tomek',zakresy:['treningi'],tekst:'zgoda-v1'}),kod(403))
@@ -64,16 +64,16 @@ test('trener widzi dane tylko przy aktywnej relacji i zgodzie na dany zakres',()
   assert.equal(czyta(g),true)
   assert.equal(czyta(g,'tetno'),false)
   assert.equal(czyta(g,'zywienie'),false)
-  assert.equal(g.moze({konto:'tomek',org:'studio',akcja:'podopieczny.plan',cel:'ola'}).ok,true)
+  assert.equal(g.moze({konto:'tomek',rola:'trener',org:'studio',akcja:'podopieczny.plan',cel:'ola'}).ok,true)
   assert.deepEqual(g.podopieczni('tomek','studio','treningi'),['ola'])
   assert.deepEqual(g.podopieczni('tomek','studio','tetno'),[])
   assert.equal(czyta(g,'treningi','tomek','ola','klub'),false)
   for(const konto of ['ewa','adam','iza','op'])assert.equal(czyta(g,'treningi',konto),false)
-  assert.equal(g.moze({konto:'ewa',org:'studio',akcja:'studio.klienci'}).ok,true)
-  assert.equal(g.moze({konto:'ola',org:'studio',akcja:'wlasne.czytaj',cel:'tomek'}).ok,false)
-  assert.equal(g.moze({konto:'ola',org:'studio',akcja:'wlasne.czytaj'}).ok,true)
+  assert.equal(g.moze({konto:'ewa',rola:'wlasciciel',org:'studio',akcja:'studio.klienci'}).ok,true)
+  assert.equal(g.moze({konto:'ola',rola:'zawodnik',org:'studio',akcja:'wlasne.czytaj',cel:'tomek'}).ok,false)
+  assert.equal(g.moze({konto:'ola',rola:'zawodnik',org:'studio',akcja:'wlasne.czytaj'}).ok,true)
   for(const zle of [{akcja:'wszystko'},{org:'../x'},{konto:{}}]){
-    assert.equal(g.moze({konto:'tomek',org:'studio',akcja:'podopieczny.czytaj',cel:'ola',zakres:'treningi',...zle}).ok,false)
+    assert.equal(g.moze({konto:'tomek',rola:'trener',org:'studio',akcja:'podopieczny.czytaj',cel:'ola',zakres:'treningi',...zle}).ok,false)
   }
 })
 
@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,13)
+  assert.equal(TYPY.length,14)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:1,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
@@ -218,7 +218,7 @@ test('solo trener świadomie zakłada organizację, zostaje właścicielem i nie
   g.polaczZTrenerem('iza',{org:'solo',zawodnik:'ola',trener:'iza'})
   assert.equal(czyta(g,'treningi','iza','ola','solo'),false,'właściciel i trener w jednej osobie nadal potrzebuje zgody')
   g.udzielZgody('ola',{org:'solo',odbiorca:'iza',zakresy:['plan'],tekst:'zgoda-v1'})
-  assert.equal(g.moze({konto:'iza',org:'solo',akcja:'podopieczny.plan',cel:'ola'}).ok,true)
+  assert.equal(g.moze({konto:'iza',rola:'trener',org:'solo',akcja:'podopieczny.plan',cel:'ola'}).ok,true)
   assert.equal(czyta(g,'treningi','iza','ola','solo'),false)
   for(let i=0;i<4;i++)g.zalozOrganizacje('iza',{id:'solo'+i,nazwa:'Kolejna '+i})
   assert.throws(()=>g.zalozOrganizacje('iza',{id:'solo9',nazwa:'Za dużo'}),kod(429))

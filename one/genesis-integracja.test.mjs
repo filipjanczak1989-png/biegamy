@@ -24,7 +24,7 @@ test('migracja danych próbnych One: plan, wykonanie, powtórzenie bez zmian i z
   assert.deepEqual(g.zgody(SYSTEM,{org:'bm',zawodnik:'b2'}).map(z=>[z.zakres,z.wersja,z.stan,z.tekst]),
     ZAKRESY_ONE.map(z=>[z,1,'udzielona',TEKST_ONE]),'przenosimy tylko zakresy udokumentowane w One')
   for(const zakres of ['tetno','odczucia','zywienie','wizyty']){
-    assert.equal(g.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres}).ok,false,zakres)
+    assert.equal(g.moze({konto:'demo',rola:'trener',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres}).ok,false,zakres)
   }
   assert.deepEqual(g.doPotwierdzenia('b2',{org:'bm'}),['odczucia','tetno','wizyty','zywienie'].map(zakres=>({odbiorca:'demo',zakres})))
   assert.throws(()=>g.doPotwierdzenia(SYSTEM,{org:'bm'}),kod(403))
@@ -64,7 +64,7 @@ test('zachowanie po migracji odpowiada platformie One przy cofnięciu i ponowien
   const p=platforma(dane,()=>t0)
   const trener=p.otworz('demo','bm','trener'),b2=p.otworz('b2','bm','zawodnik')
   const one=()=>{try{p.wykonaj(trener,'raportSerii',{cel:'b2'});return true}catch(e){assert.equal(e.kod,403);return false}}
-  const gen=()=>g.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok
+  const gen=()=>g.moze({konto:'demo',rola:'trener',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok
   assert.deepEqual([one(),gen()],[true,true])
   const rewizja=g.kontekst('demo').rewizja
   p.wykonaj(b2,'zgoda',{tak:false})
@@ -74,12 +74,12 @@ test('zachowanie po migracji odpowiada platformie One przy cofnięciu i ponowien
   p.wykonaj(b2,'zgoda',{tak:true})
   g.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['treningi'],tekst:'zgoda-v2'})
   assert.deepEqual([one(),gen()],[true,true])
-  assert.equal(g.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'zywienie'}).ok,false,
+  assert.equal(g.moze({konto:'demo',rola:'trener',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'zywienie'}).ok,false,
     'Genesis rozróżnia zakresy, których pojedyncza flaga One nie rozróżnia')
-  assert.equal(g.moze({konto:'solo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false)
-  assert.equal(g.moze({konto:'recepcja',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false)
-  assert.equal(g.moze({konto:'recepcja',org:'bm',akcja:'studio.klienci'}).ok,true)
-  assert.equal(g.moze({konto:'admin',org:'fit',akcja:'studio.klienci'}).ok,false)
+  assert.equal(g.moze({konto:'solo',rola:'trener',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false)
+  assert.equal(g.moze({konto:'recepcja',rola:'trener',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false)
+  assert.equal(g.moze({konto:'recepcja',rola:'pracownik',org:'bm',akcja:'studio.klienci'}).ok,true)
+  assert.equal(g.moze({konto:'admin',rola:'administrator',org:'fit',akcja:'studio.klienci'}).ok,false)
 })
 
 test('drugie źródło: te same konta w One i Heritage dają jedno konto z rolami w obu organizacjach',()=>{
@@ -91,7 +91,7 @@ test('drugie źródło: te same konta w One i Heritage dają jedno konto z rolam
   assert.deepEqual(g.kontekst('b2').role,[{org:'bm',rola:'zawodnik'},{org:'proba',rola:'zawodnik'}])
   assert.equal(g.kontekst('b2').nazwa,'Zawodnik 02','istniejące konto zachowuje nazwę z pierwszego źródła')
   assert.deepEqual(g.kontekst('b3').role,[{org:'proba',rola:'zawodnik'}])
-  assert.equal(g.moze({konto:'demo',org:'proba',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false,
+  assert.equal(g.moze({konto:'demo',rola:'trener',org:'proba',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false,
     'relacja trenerska z jednej organizacji nie przenosi się do drugiej')
   assert.deepEqual(wykonaj(g,her).zdarzenia,0)
   assert.ok(g.sprawdz().ok)
@@ -102,6 +102,8 @@ test('migracja odmawia: brak oznaczenia, dane wyglądające na rzeczywiste, zmie
   const g=genesis(':memory:',{zegar:zegar()})
   assert.throws(()=>wykonaj(g,zOne(dane,decyzje)),kod(422))
   assert.throws(()=>wykonaj(g,{...paczka(),syntetyczne:'tak'}),kod(422))
+  assert.throws(()=>plan(g,{...paczka(),syntetyczne:'tak'}),kod(422))
+  assert.throws(()=>plan(g,zOne(dane,decyzje)),kod(422))
   const kopia=structuredClone(dane)
   for(const nazwa of ['jan.kowalski@example.com','5f0c2a9e-1b7d-4c1a-9e2f-0a1b2c3d4e5f','tel 600700800','https://example.com/u/1']){
     kopia.organizacje[0].osoby[0].nazwa=nazwa
@@ -139,7 +141,7 @@ test('po migracji zmiany wprowadzane przez użytkowników nie kolidują z ponowi
   assert.equal(g.stan().nr,nr)
   assert.equal(g.kontekst('b2').nazwa,'Basia')
   assert.deepEqual(g.kontekst('recepcja').role,[])
-  assert.equal(g.moze({konto:'demo',org:'bm',akcja:'podopieczny.plan',cel:'b2'}).ok,false)
+  assert.equal(g.moze({konto:'demo',rola:'trener',org:'bm',akcja:'podopieczny.plan',cel:'b2'}).ok,false)
   const zmieniona={...paczka()}
   zmieniona.decyzje=zmieniona.decyzje.map(d=>d.klucz==='org/klub/wlasciciel'?{...d,powod:'inny powód'}:d)
   assert.throws(()=>wykonaj(g,zmieniona),kod(409),'zapisana decyzja migracyjna nie daje się podmienić')

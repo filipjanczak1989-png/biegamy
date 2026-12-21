@@ -6,12 +6,13 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 
 | Plik | Zakres |
 |---|---|
-| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 13 typów, dziennik dopisywany z łańcuchem skrótów |
+| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 14 typów, dziennik dopisywany z łańcuchem skrótów |
 | `genesis.mjs` | Konta, organizacje, role, relacje zawodnik–trener, wersjonowane zgody, decyzja `moze`, historia członkostwa, rewizja dostępu |
 | `zrodla.mjs` | Mapa autorytatywnych źródeł danych dla Genesis, One i Heritage |
 | `migracja.mjs` | Próbna migracja rekordów syntetycznych z One i laboratorium Heritage |
 | `most-one.mjs` | Most do platformy One: dane One odtwarzane z Genesis oraz straż sesji wiążąca sesję z rewizją konta i zakresami zgód |
-| `mutacje.mjs` | 34 mutacje reguł, wszystkie muszą być wykryte przez testy |
+| `most-heritage.mjs` | Adapter autoryzacji dla portów Heritage |
+| `mutacje.mjs` | 43 mutacje reguł, wszystkie muszą być wykryte przez testy |
 
 ## Zasady modelu
 
@@ -30,6 +31,12 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 3. Zgoda z One jest przenoszona tylko na zakresy `plan` i `treningi`. Pozostałe cztery zakresy dostają wpis `wymaga-potwierdzenia` i trafiają do `doPotwierdzenia` zawodnika. Każda decyzja migracyjna (pominięcie, decyzja operatora, potwierdzenie) jest zdarzeniem w dzienniku.
 
 Poza listą dyrekcji zostały trzy domeny oznaczone jako `proponowane`: sesje, żywienie, pomiary FIT (wszystkie po stronie One).
+
+## Poprawki po audycie Astry Cloud (22.12.2026)
+
+- **G5.** `moze` rozstrzyga wyłącznie w ramach wskazanej aktywnej roli (`rola` jest obowiązkowa). Konto z rolą trenera i zawodnika nie łączy uprawnień obu ról w jednej sesji. Adapter Heritage wymaga sesji z aktywną rolą zawodnika.
+- **G6.** `korektaNadmiaru` cofa nową wersją każdą obowiązującą zgodę z tekstem migracyjnym poza zakresami `plan` i `treningi`, zapisuje decyzję `korekta` i dopasowuje odcisk rekordu. Uruchamia się przy każdej migracji, jest powtarzalna, niczego nie udziela i nie rusza zgód potwierdzonych przez zawodnika innym tekstem. Historia wersji zostaje w całości.
+- Regresja obu ustaleń: `one/genesis-audyt.test.mjs`. Opisów G5 i G6 nie znalazłem w opublikowanych plikach Heritage (audyt-genesis.mjs zawiera G1 do G4), więc odtworzyłem je z opisu zlecenia.
 
 ## Uruchomienie
 

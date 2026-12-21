@@ -92,6 +92,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       rewizja(podmiot,dane.odbiorca)
     }
     else if(typ==='migracja.rekord')q('INSERT INTO g_migracje VALUES(?,?,?,?)').run(dane.zrodlo,dane.klucz,dane.skrot,czas)
+    else if(typ==='migracja.korekta')q('UPDATE g_migracje SET skrot=?,czas=? WHERE zrodlo=? AND klucz=?').run(dane.skrot,czas,dane.zrodlo,dane.klucz)
     else if(typ==='migracja.decyzja')q('INSERT INTO g_decyzje VALUES(?,?,?,?,?)').run(dane.zrodlo,dane.klucz,dane.decyzja,dane.powod,czas)
   }
 
@@ -354,14 +355,17 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       return s.relacjeTrenera.all(org,trener).map(r=>r.zawodnik)
         .filter(z=>czynne(z)&&aktywne(org,z,'zawodnik')&&s.zgoda.get(org,z,trener,zakres)?.stan==='udzielona')
     },
-    // Jedyna decyzja o dostępie. Rola zarządcza nie daje wglądu w dane zawodnika.
-    moze({konto,org,akcja,cel,zakres}){
+    // Jedyna decyzja o dostępie. Rozstrzyga wyłącznie w ramach wskazanej aktywnej roli:
+    // konto z rolą trenera i zawodnika nie łączy uprawnień obu ról w jednej sesji.
+    // Rola zarządcza nie daje wglądu w dane zawodnika.
+    moze({konto,org,rola,akcja,cel,zakres}){
       const nie=powod=>({ok:false,powod})
       if(!idKonta(konto)||!idOrg(org)||!AKCJE.includes(akcja))return nie('poza kontraktem')
+      if(!ROLE.includes(rola))return nie('brak aktywnej roli')
       if(!czynne(konto))return nie('konto niedostępne')
       if(s.org.get(org)?.stan!=='aktywna'&&org!==PLATFORMA)return nie('brak organizacji')
-      const role=s.roleWOrg.all(org,konto).map(r=>r.rola)
-      if(!role.some(r=>zdolnosci[r].includes(akcja)))return nie('brak roli')
+      if(!aktywne(org,konto,rola))return nie('brak roli')
+      if(!zdolnosci[rola].includes(akcja))return nie('rola bez tej zdolności')
       if(akcja.startsWith('wlasne.')||akcja==='zgoda.zarzadzaj'){
         return cel===undefined||cel===konto?{ok:true,powod:'wlasne'}:nie('cudze dane')
       }
@@ -375,6 +379,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       }
       return {ok:true,powod:'rola'}
     },
+    zdolnosciRoli:rola=>[...(zdolnosci[Object.hasOwn(zdolnosci,rola)?rola:'']??[])],
 
     zdarzenia:log.czytaj,
     sprawdz:log.sprawdzLancuch,
@@ -416,6 +421,27 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
           wymagaj(!s.zgoda.get(org,zawodnik,odbiorca,zakres),409,'Zgoda ma już historię')
           emituj('zgoda.udzielona',org,zawodnik,{odbiorca,zakres,wersja:1,tekst})
         }
+      })
+    },
+    // Korekta migracji: wyłącznie cofa zgodę, której bieżąca wersja pochodzi z migracji
+    // (wskazany tekst). Nigdy niczego nie udziela. Historia wersji zostaje.
+    skorygujZgode(autor,q,klucz){
+      const {org,zawodnik,odbiorca,zakres,tekst,powod}=q??{}
+      return operacja(autor,klucz,['skorygujZgode',q],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        wymagaj(idOrg(org)&&idKonta(zawodnik)&&idKonta(odbiorca)&&ZAKRESY.includes(zakres)&&nazwa(tekst))
+        const z=s.zgoda.get(org,zawodnik,odbiorca,zakres)
+        wymagaj(z?.stan==='udzielona'&&z.tekst===tekst,409,'Zgoda nie pochodzi z korygowanej migracji')
+        emituj('zgoda.cofnieta',org,zawodnik,{odbiorca,zakres,wersja:z.wersja+1,powod:etykieta(powod,200)})
+      })
+    },
+    poprawMigracje(autor,q,klucz){
+      const {zrodlo,klucz:rekord,skrot:odcisk,powod}=q??{}
+      return operacja(autor,klucz,['poprawMigracje',q],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        const stary=api.migracja(zrodlo,rekord)
+        wymagaj(stary&&stary!==odcisk,409,'Brak rekordu do korekty')
+        emituj('migracja.korekta',null,'system',{zrodlo,klucz:rekord,skrot:odcisk,powod})
       })
     },
     odnotujDecyzje(autor,q,klucz){
