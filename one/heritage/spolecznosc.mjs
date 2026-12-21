@@ -67,12 +67,20 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         Object.defineProperty(s.cele,kto,{value:{metry,sekundy,dni},enumerable:true,configurable:true})
         return
       }
-      if(['post','komentarz','zglos'].includes(typ))sprawdz(mozePisac,403)
+      if(['post','udostepnij','komentarz','zglos'].includes(typ))sprawdz(mozePisac,403)
       const dzis=x=>x.autor===kto&&kluczDaty(new Date(x.kiedy))===kluczDaty(new Date(teraz))
-      if(typ==='post'){
+      if(typ==='post'||typ==='udostepnij'){
         sprawdz(s.wpisy.filter(dzis).length<10,429)
         sprawdz(widoki.includes(q.widok))
-        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,tresc:tekst(q.tresc),widok:q.widok,komentarze:[]})
+        let tresc
+        if(typ==='udostepnij'){
+          sprawdz(q.widok==='znajomi'&&q.zgoda===true&&q.wersja===podmiot.migawka?.wersja,409)
+          const b=aktywnosci(podmiot.migawka.zmiany,teraz).find(z=>z.id===id)
+          sprawdz(b&&b.metry>0&&['dystans','dystans-czas'].includes(q.pola)&&
+            (q.pola==='dystans'||b.sekundy))
+          tresc='Trening · '+b.metry+' m'+(q.pola==='dystans'?'':' · '+b.sekundy+' s')
+        }else tresc=tekst(q.tresc)
+        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,tresc,widok:q.widok,komentarze:[]})
         return
       }
       if(['zglos','usun','komentarz','cofnij','usunKomentarz'].includes(typ)){
@@ -122,7 +130,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
       }
       sprawdz(['odblokuj','blok','przestan','rozlacz','akceptuj','zapros','obserwuj','pojedynek'].includes(typ))
       sprawdz(id!==kto&&osoba(id),404)
-      const dodaj=typ=>s.relacje.push({od:kto,do:id,typ,kiedy:teraz})
+      const dodaj=typ=>s.relacje.push({id:randomUUID(),od:kto,do:id,typ,kiedy:teraz})
       const usun=typ=>{s.relacje=s.relacje.filter(r=>!(r.od===kto&&r.do===id&&r.typ===typ))}
       if(typ==='odblokuj')return usun('blok')
       if(typ==='blok'){

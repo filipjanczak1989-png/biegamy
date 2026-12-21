@@ -4,7 +4,10 @@ import {ocena,wersja,wymagaj} from './reguly.mjs'
 // Kolejna ocena pokazuje aktualny stan reguł niezależnie od historii.
 export function historia(db,{org,konto}){
   wymagaj([org,konto].every(x=>typeof x==='string'&&x.trim()))
-  db.exec(`CREATE TABLE IF NOT EXISTS heritage_oceny(
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_decyzje(
+    nr INTEGER PRIMARY KEY,org TEXT,konto TEXT,id TEXT,stan TEXT,czas INTEGER,autor TEXT,powod TEXT);
+    CREATE INDEX IF NOT EXISTS decyzje_konta ON heritage_decyzje(org,konto,id,nr);
+    CREATE TABLE IF NOT EXISTS heritage_oceny(
     org TEXT,konto TEXT,nr INTEGER,czas INTEGER,reguly TEXT,wynik TEXT,
     PRIMARY KEY(org,konto,nr));
     CREATE TABLE IF NOT EXISTS heritage_medale(
@@ -14,6 +17,11 @@ export function historia(db,{org,konto}){
   const medal=db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?) ON CONFLICT(org,konto,id) DO NOTHING')
   function odczyt(){
     const lista=db.prepare('SELECT id,nr,czas FROM heritage_medale WHERE org=? AND konto=? ORDER BY nr,id').all(org,konto)
+    const decyzje=db.prepare('SELECT id,stan,czas,nr FROM heritage_decyzje WHERE org=? AND konto=? ORDER BY nr').all(org,konto)
+    for(const b of lista){
+      b.decyzje=decyzje.filter(d=>d.id===b.id)
+      b.stan=b.decyzje.at(-1)?.stan??'ważna'
+    }
     const p=ostatnia.get(org,konto)
     return {lista,nr:p?.nr??0,spelnione:p?JSON.parse(p.wynik):[]}
   }
@@ -43,5 +51,20 @@ export function historia(db,{org,konto}){
     return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany,fakty,sprawdz:m.sprawdzAktualnosc,
       bezPowtorzen:true})
   }
-  return {ocen,ocenMigawke,odczyt}
+  // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
+  function decyzja(autoryzuj,{id,stan,powod,czas,poprzednia}){
+    wymagaj(['ważna','zakwestionowana','unieważniona'].includes(stan)&&
+      typeof powod==='string'&&powod.trim()&&Number.isSafeInteger(czas))
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const autor=autoryzuj({org,konto,id})
+      wymagaj(typeof autor==='string'&&autor.trim())
+      const b=odczyt().lista.find(b=>b.id===id),d=b?.decyzje.at(-1)
+      wymagaj(b&&poprzednia===(d?.nr??0)&&czas>=(d?.czas??b.czas))
+      db.prepare('INSERT INTO heritage_decyzje(org,konto,id,stan,czas,autor,powod) VALUES(?,?,?,?,?,?,?)')
+        .run(org,konto,id,stan,czas,autor,powod)
+      db.exec('COMMIT')
+    }catch(e){db.exec('ROLLBACK');throw e}
+  }
+  return {ocen,ocenMigawke,odczyt,decyzja}
 }

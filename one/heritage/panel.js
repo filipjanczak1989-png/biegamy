@@ -1,3 +1,4 @@
+import {galeria} from './galeria.mjs'
 const $=s=>document.querySelector(s)
 const ekran=$('#widok'),status=$('[role=status]'),nav=$('nav')
 let token='',stan,zakladka='Tablica',filtr='Wszystkie',autor='',zajety=false
@@ -190,26 +191,7 @@ function cele({cele:c}){
     }
   }
 }
-function odznaki({katalog,historia,spelnione}){
-  const zdobyte=new Map(historia.map(b=>[b.id,b.czas]))
-  ekran.append(el('h2','Historia przyznań • '+historia.length))
-  const grid=el('div','','siatka')
-  ekran.append(grid)
-  for(const b of katalog.sort((a,b)=>(zdobyte.get(b.id)??0)-(zdobyte.get(a.id)??0))){
-    const a=karta(grid,b.name)
-    if(b.plik){
-      const img=obraz('/'+b.plik)
-      img.width=b.lokalna?88:56
-      a.append(img)
-    }
-    a.append(el('small',b.cat+(b.poziom?' · poziom '+b.poziom:'')),el('p',b.desc))
-    if(zdobyte.has(b.id)){
-      a.append(el('strong','Przyznano '+data(zdobyte.get(b.id))))
-      a.append(el('p',spelnione.includes(b.id)?'Warunek spełniony teraz':'W historii · bez aktualnego potwierdzenia'))
-    }
-    else if(b.regula==='okno')a.append(el('strong','Archiwum'))
-  }
-}
+function odznaki(dane){galeria(ekran,dane)}
 function miasto({mikolajki,wyzwania,przyklady}){
   ekran.append(el('h2','Miasto Dobra'),el('p','Archiwum · bez zapisów, zbiórek i danych uczestników.'))
   karta(ekran,'Dla Fabianka').append(el('p','Cel akcji · 12 500 km'))

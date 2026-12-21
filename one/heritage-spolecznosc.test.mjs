@@ -117,3 +117,25 @@ test('brama One izoluje te same identyfikatory kont, odcina stare sesje i cofa z
   assert.equal(wykonaj('bja',{...q,tresc:'grupa b'}).wpisy.length,1)
   db.close()
 })
+test('odrzucenie, korekta i remis na końcu trzech dób przez zmianę czasu, blokada',()=>{
+  let t=Date.parse('2026-03-28T11:00Z')
+  const b={id:'b',wersja:1,typ:'Spokojny',metry:1000,utc:t,zrodlo:'gps',aktywna:true}
+  const dane=[b,b]
+  const {z,stan}=proba({zegar:()=>t,logi:(_,k)=>k==='b'?dane:[]})
+  const zapros=()=>z('a','pojedynek','b',{tryb:'km',dni:3}).pojedynki.at(-1).id
+  const pierwszy=zapros()
+  z('b','odrzuc',pierwszy)
+  assert.throws(()=>z('b','przyjmij',pierwszy))
+  const id=zapros()
+  z('b','przyjmij',id)
+  assert.equal(z('a','przelicz',id).pojedynki.at(-1).b,1)
+  dane.push({...b,wersja:2,aktywna:false})
+  t+=3*86400000
+  assert.equal(z('a','przelicz',id).pojedynki.at(-1).wygrana,null)
+  dane.push({...b,wersja:3})
+  assert.equal(stan('b').pojedynki.at(-1).b,0)
+  const ostatni=zapros()
+  z('b','blok','a')
+  assert.throws(()=>z('b','przyjmij',ostatni))
+  assert.equal(stan('a').pojedynki.length,0)
+})

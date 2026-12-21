@@ -10,20 +10,21 @@ import {polecenie,bramaSpolecznosci} from './polecenia.mjs'
 import {portAktywnosci} from './aktywnosci.mjs'
 import {probki} from './probki.mjs'
 import {spolecznosc} from './spolecznosc.mjs'
-import {definicje} from './reguly.mjs'
+import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {definicje,aktywnosci} from './reguly.mjs'
 import {dziedzictwo} from './wydarzenia.mjs'
 import {postep} from './postep.mjs'
 import {historia} from './historia.mjs'
 import {wymagajNode} from '../srodowisko.mjs'
 
-const pliki=new Map([['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
+const pliki=new Map([['/galeria.mjs','galeria.mjs'],['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
 for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmierzch-780.webp',
   'assets/ui/spolecznosc/pusty-obserwowani.webp','assets/miasto/brama-start-meta.webp',
   'assets/miasto/szkola.webp','assets/miasto/domek-urodzinowy.webp','assets/miasto/ulica-zbudowana.webp',
   'assets/fonty/BebasNeue-Regular.ttf',...definicje.filter(b=>b.plik).map(b=>b.plik)]){
   pliki.set('/'+plik,'../../'+plik)
 }
-const mime={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',ttf:'font/ttf'}
+const mime={mjs:'text/javascript',html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',ttf:'font/ttf'}
 const odmowa=kod=>{throw Object.assign(Error(),{kod})}
 const konta=['demo','b2','solo','b3','b4']
 export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
@@ -78,7 +79,8 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
     const h=historia(db,{org,konto:p.kto}),zmiany=m.zmiany
     const wynik=await h.ocenMigawke(m,t,fakty)
     const ids=new Set(wynik.lista.map(x=>x.id))
-    return {historia:wynik.lista,spelnione:wynik.spelnione,wersja:m.wersja,katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||ids.has(b.id))),
+    const maksimum=aktywnosci(zmiany,t).reduce((m,z)=>isRunType(z.typ)?Math.max(m,z.metry):m,0)
+    return {maksimum,historia:wynik.lista,spelnione:wynik.spelnione,wersja:m.wersja,katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||ids.has(b.id))),
       cele:postep(zmiany,t,stan.cele)}
   }
   let kolejka=Promise.resolve()
@@ -146,6 +148,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   wymagajNode()
+  if(!process.argv.includes('--demo'))throw Error('Sesje laboratoryjne wymagają --demo')
   const {http,wydaj}=laboratorium(process.argv.slice(2).find(x=>x!=='--demo'),Date.now,{demo:process.argv.includes('--demo')})
   http.listen(8193,'127.0.0.1',()=>console.log(adres(http),'• wpisz demo, b2, b3, b4 lub solo'))
   const rl=createInterface({input:process.stdin})

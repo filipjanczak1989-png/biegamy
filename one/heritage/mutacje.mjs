@@ -14,6 +14,9 @@ const mutacje=[
   ['aktywnosci','kontrakt','z.konto===k.konto','true'],
   ['aktywnosci','kontrakt','m.kompletna===true','true'],
   ['serwer','http','cofnij(q.kto)','void 0'],
+  ['aktywnosci','most',"z.jednostka==='m'",'true'],
+  ['one','most','pomiar===stary.pomiar','true'],
+  ['spolecznosc','most','q.zgoda===true','true'],
   ['akcje','akcje','!osoby.has(m.konto)','true']
 ]
 if(process.env.HERITAGE_MUTACJA!==undefined){

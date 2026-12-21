@@ -2,7 +2,7 @@
 const pola={
   wejdz:'kto kod',wyjdz:'',stan:'',sport:'',logo:'',akcje:'',
   profil:'nazwa widok',cele:'metry sekundy dni',post:'widok tresc',
-  komentarz:'tresc',usunKomentarz:'komentarz',zglos:'komentarz powod',
+  udostepnij:'wersja zgoda pola widok',komentarz:'tresc',usunKomentarz:'komentarz',zglos:'komentarz powod',
   pojedynek:'dni tryb'
 }
 const odczyty=new Set(['wejdz','wyjdz','stan','sport','logo','akcje'])

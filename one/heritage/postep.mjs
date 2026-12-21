@@ -75,3 +75,24 @@ export function miasto(ulice){
   const m=globalThis.BM_MIASTO
   return {...m.sumaMiasta(ulice),poziomy:ulice.map(m.poziomUlicy)}
 }
+
+// Progi pochodzą od zawodnika. Brak czasu choćby jednego biegu unieważnia sumę czasową.
+export function okresy(zmiany,teraz,cele={}){
+  const wpisy=aktywnosci(zmiany,teraz).filter(z=>isRunType(z.typ))
+  const dzien=t=>kluczDaty(new Date(t))
+  const data=dzien(teraz)
+  const pon=new Date(data+'T12:00Z')
+  pon.setUTCDate(pon.getUTCDate()-(pon.getUTCDay()+6)%7)
+  const od={tydzien:dzien(pon),miesiac:data.slice(0,7)+'-01',rok:data.slice(0,4)+'-01-01'}
+  return Object.entries(od).map(([okres,start])=>{
+    const lista=wpisy.filter(z=>dzien(z.utc)>=start)
+    const suma=k=>lista.reduce((s,z)=>s===null||z[k]===null||!Number.isSafeInteger(s+z[k])?null:s+z[k],0)
+    const wartosci={metry:suma('metry'),sekundy:suma('sekundy'),dni:new Set(lista.map(z=>dzien(z.utc))).size,
+      starty:lista.filter(z=>['start','wyścig'].includes(z.typ.trim().toLowerCase())).length}
+    const osiagniete=Object.keys(wartosci).filter(k=>{
+      const cel=cele[okres]?.[k]
+      return Number.isSafeInteger(cel)&&cel>0&&wartosci[k]!==null&&wartosci[k]>=cel
+    })
+    return {okres,start,...wartosci,osiagniete}
+  })
+}

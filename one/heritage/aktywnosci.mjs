@@ -15,8 +15,15 @@ export function portAktywnosci(db,{autoryzuj,pobierz,zegar=Date.now}){
     org TEXT,konto TEXT,zakres TEXT,wersja INTEGER,liczba INTEGER,skrot TEXT,
     PRIMARY KEY(org,konto,zakres))`)
   const ostatni=db.prepare('SELECT * FROM heritage_rewizje WHERE org=? AND konto=? AND zakres=?')
-  const zapisz=db.prepare('INSERT OR REPLACE INTO heritage_rewizje VALUES(?,?,?,?,?,?)')
-  return function odczyt(sesja,zakres){
+  const zapisz=db.prepare('INSERT INTO heritage_rewizje VALUES(?,?,?,?,?,?) ON CONFLICT(org,konto,zakres) DO UPDATE SET wersja=excluded.wersja,liczba=excluded.liczba,skrot=excluded.skrot WHERE wersja=? AND skrot=?')
+  let zajety=false
+  function osobno(fn){
+    sprawdz(!zajety)
+    zajety=true
+    try{return fn()}finally{zajety=false}
+  }
+  return (sesja,zakres)=>osobno(()=>odczyt(sesja,zakres))
+  function odczyt(sesja,zakres,oczekiwana){
     sprawdz(zakresy.includes(zakres),403)
     function kontekst(){
       const k=autoryzuj(sesja)
@@ -30,9 +37,11 @@ export function portAktywnosci(db,{autoryzuj,pobierz,zegar=Date.now}){
     potwierdz()
     sprawdz(m?.org===k.org&&m.konto===k.konto&&m.zakres===zakres&&m.kompletna===true&&
       Number.isSafeInteger(m.wersja)&&m.wersja>=0&&Array.isArray(m.zmiany))
+    if(oczekiwana!==undefined)sprawdz(m.wersja===oczekiwana)
     const unikalne=new Map()
     for(const z of m.zmiany){
       sprawdz(z?.org===k.org&&z.konto===k.konto&&z.zatwierdzona===true&&nazwa(z.id))
+      sprawdz(!Object.hasOwn(z,'jednostka')||z.jednostka==='m')
       const {id,wersja,utc,metry,typ,aktywna,zrodlo,ext=null}=z
       const w={id,wersja,utc,metry,typ,aktywna,zrodlo}
       if(zakres==='sport'||zakres==='pojedynek')w.sekundy=z.sekundy??null
@@ -47,22 +56,29 @@ export function portAktywnosci(db,{autoryzuj,pobierz,zegar=Date.now}){
     try{aktywnosci(zmiany,zegar())}catch{sprawdz(false)}
     // Lista jest uporządkowana i dopisywana. Zmiana historii wymaga nowej rewizji.
     const klucz=[k.org,k.konto,zakres]
+    potwierdz()
     const prev=ostatni.get(...klucz)
     const hash=skrot(zmiany)
     if(prev){
       sprawdz(m.wersja>=prev.wersja&&zmiany.length>=prev.liczba&&
-        skrot(zmiany.slice(0,prev.liczba))===prev.skrot)
+        (zmiany.length===prev.liczba?hash:skrot(zmiany.slice(0,prev.liczba)))===prev.skrot)
       if(m.wersja===prev.wersja)sprawdz(hash===prev.skrot)
     }
-    if(!prev||prev.wersja!==m.wersja)zapisz.run(...klucz,m.wersja,zmiany.length,hash)
     const wersja=m.wersja
+    if(oczekiwana!==undefined){
+      sprawdz(prev?.wersja===wersja&&prev.skrot===hash)
+      return hash
+    }
+    if(!prev||prev.wersja!==wersja){
+      const r=zapisz.run(...klucz,wersja,zmiany.length,hash,prev?.wersja??null,prev?.skrot??null)
+      sprawdz(r.changes===1)
+    }
     function sprawdzAktualnosc(){
-      potwierdz()
-      // Po oczekiwaniu sprawdź źródło także wtedy, gdy nikt inny nie czytał projekcji.
-      const ponownie=odczyt(sesja,zakres)
-      sprawdz(ponownie.wersja===wersja)
-      const obecna=ostatni.get(...klucz)
-      sprawdz(obecna?.wersja===wersja&&obecna.skrot===hash)
+      osobno(()=>{
+        potwierdz()
+        sprawdz(odczyt(sesja,zakres,wersja)===hash)
+        potwierdz()
+      })
     }
     return Object.freeze({...k,wersja,zmiany,sprawdzAktualnosc})
   }

@@ -55,3 +55,12 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
     return {...wynik,brutto}
   }
 }
+
+// Zestawienie audytowe pozostaje w zakresie organizatora.
+export function wyjasnij(raport){
+  const {stan,brutto,metry}=raport
+  if(stan!=='otwarte')return {stan,metry,zrodlo:stan==='archiwum'?'archiwum organizatora':'brak',wplata:null}
+  const suma=brutto.gps+brutto.sprzet+brutto.recznie
+  wymagaj(Number.isSafeInteger(suma)&&Number.isSafeInteger(metry)&&metry>=0&&metry<=suma)
+  return {stan,brutto,ponadLimity:suma-metry,metry,wplata:null}
+}
