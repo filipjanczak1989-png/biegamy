@@ -164,3 +164,5 @@ P1 NUT-02 • IMPLEMENTED w zakresie wyboru celu, 0ed58e5f2b3a353b7caa7712359c5f
 Trust Chain • APP-015 / CP-03, P1. Skrzynka WWW, zdarzenie i odpowiedź w jednej transakcji, odczyt w okresie zgody. Chrome --biegi na 390 px, karty.test.mjs, pomiar-biegu.test.mjs, odbior-restart.mjs. Historia zdań po 30, odpowiedzi po 20. Nie ma wysyłki push, e-mail ani synchronizacji APK. Pełny odbiór i SHA w TEST_RESULTS.md po kontroli.
 
 APP-015 • 494f09a139207057347c09e56860fd03e88a073e • IMPLEMENTED w zakresie powiadomienia i historii zdań w WWW. 5146/0/1 i mutacje 32, 10, 116. Dowody w FABLE_HANDOFF.md i TEST_RESULTS.md. W rejestrze 179 zachowano stan częściowy. Kolejny krok CP-04 oraz test ręczny przejścia offline w dwóch oknach.
+
+CP-04 • P1 • b1f2feb547d2473924b5104b2cec89100f516ef3 • IMPLEMENTED w zakresie ograniczonego FIT na planie WWW. Plan, pomiary, zgoda, skrzynka. 34/34 celowane, dwie karty HTTP, restart trzech procesów i Chrome --biegi --fit. Zobacz REAL_WORKOUT.md. Ryzyko niejednoznacznych granic wymaga zatwierdzenia. Otwarte pliki urządzeń, GPX, zapis do dziennika i deduplikacja między dostawcami. Następne APP-004, biblioteka i dzień miesiąca.

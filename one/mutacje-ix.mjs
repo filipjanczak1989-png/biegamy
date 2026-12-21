@@ -4,6 +4,16 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['lapy.test.mjs','lapy.mjs',[
+    ['Math.abs(d)<=0.15','Math.abs(d)<0.15'],
+    ['nr>ostatni','nr>=ostatni'],
+    ['sekundy*1000/metry','sekundy*1000/(metry+1)']
+  ]],
+  ['lapy.test.mjs','pomiar-biegu.mjs',[
+    ['trener?{}:{hash,lapy,mapa}','{hash,lapy,mapa}'],
+    ['if(oc?.dla)','if(false)'],
+    ['q.nr===nr&&(!nr||ostatni)','(!nr||ostatni)']
+  ]],
   ['glos.test.mjs','glos.mjs',[
     ['if(doPamieci)return true','if(w.publiczny)return true'],
     ['stan?.zgoda===true','true'],

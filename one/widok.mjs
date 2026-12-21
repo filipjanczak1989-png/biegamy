@@ -1,6 +1,6 @@
 import {rozwinPomiar} from './widok-pomiaru.mjs'
-import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
-import {panelOkresu} from './okres.mjs'
+import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
+import {panelOkresu,miesiacPlanu} from './okres.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
@@ -225,6 +225,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const belka=el(blok,'div','','wiersz')
       el(belka,'h2',cel?'Kalendarz biegów · '+h.podopieczny:'Kalendarz biegów')
       const opis=w=>w.data+' · '+w.typ+' · '+celBiegu(w.metry,czasPlanu(w))+(w.odcinki?' · '+rozpisz(w.odcinki).opis:'')
+      let wybranyDzien=''
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
       if(!plan.length)el(blok,'p','Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
@@ -327,16 +328,46 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           przycisk(edytor,'Zostaw kopię',()=>edytor.replaceChildren())
         })
       }
+      if(cel&&plan.length)przycisk(belka,'Biblioteka biegów',()=>{
+        edytor.replaceChildren()
+        el(edytor,'h3','Jednostki z planu · '+h.podopieczny)
+        el(edytor,'p','Wybierz układ biegu. Nowy termin i cele sprawdzisz przed zatwierdzeniem. Wyniki pozostają przy poprzednim biegu.')
+        const pasek=el(edytor,'div','','wiersz')
+        const filtr=el(el(pasek,'label','Szukaj w jednostkach'),'input','', 'szukaj-jednostki')
+        filtr.type='search'
+        filtr.placeholder='np. 1000 m lub 3:25'
+        przycisk(pasek,'Zamknij bibliotekę',()=>edytor.replaceChildren())
+        const wzorce=wzorceBiegow(plan)
+        const status=el(edytor,'p')
+        status.setAttribute('role','status')
+        const listaWzorcow=el(edytor,'div')
+        function pokazWzorce(od=0){
+          listaWzorcow.replaceChildren()
+          const fraza=filtr.value.trim().toLocaleLowerCase('pl')
+          const trafione=wzorce.filter(x=>x.opis.toLocaleLowerCase('pl').includes(fraza))
+          status.textContent=trafione.length?'Jednostki '+(od+1)+'–'+Math.min(od+8,trafione.length)+' z '+trafione.length:'Nie znaleziono jednostek. Zmień wyszukiwanie.'
+          for(const x of trafione.slice(od,od+8)){
+            const wiersz=el(listaWzorcow,'div','','wiersz')
+            el(wiersz,'p',x.data+' · '+x.opis)
+            przycisk(wiersz,'Użyj jednostki',()=>edytuj(x.jednostka)).setAttribute('aria-label','Użyj jednostki '+x.opis)
+          }
+          if(od)przycisk(listaWzorcow,'Poprzednie jednostki',()=>pokazWzorce(od-8))
+          if(od+8<trafione.length)przycisk(listaWzorcow,'Kolejne jednostki',()=>pokazWzorce(od+8))
+        }
+        filtr.oninput=()=>pokazWzorce()
+        pokazWzorce()
+        requestAnimationFrame(()=>filtr.focus())
+      })
       function edytuj(w,kopia=false){
         edytor.replaceChildren()
-        el(edytor,'h3',kopia?'Kopia biegu':w?'Zmiana biegu':'Nowy bieg')
+        el(edytor,'h3',kopia?'Kopia biegu':w?.id?'Zmiana biegu':'Nowy bieg')
         const r=el(edytor,'div','','wiersz')
         const data=el(el(r,'label','Dzień biegu'),'input')
         data.type='date'
         data.min='2000-01-01'
         data.max='2099-12-31'
         data.required=true
-        data.value=w?.data??''
+        data.value=w?.data??wybranyDzien
         if(kopia)data.stepUp(7)
         const rodzaj=lista(r,'Rodzaj biegu',biegi.map(x=>[x,x]),w?.typ)
         const km=el(el(r,'label','Dystans w km'),'input')
@@ -357,7 +388,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(!sklad)return 'Sprawdź odcinki i przerwy.'
           if(!data.reportValidity()||(!sklad.odcinki&&(!km.reportValidity()||!km.value)))return 'Sprawdź dzień i dystans.'
           const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value,...sklad}
-          if(w&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
+          if(w?.id&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
           el(decyzja,'p',h.podopieczny+' · '+opis(q))
           przycisk(decyzja,'Zatwierdź bieg',async()=>{
             await api('zlecBieg',q)
@@ -366,6 +397,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           },'glowny')
         })
         przycisk(r,'Anuluj',()=>edytor.replaceChildren())
+        if((w&&!w.id)||(!w&&wybranyDzien))requestAnimationFrame(()=>data.focus())
         edytor.scrollIntoView({block:'nearest'})
       }
       function potwierdz(w,cofnij){
@@ -382,8 +414,58 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         przycisk(edytor,'Anuluj',()=>edytor.replaceChildren())
         edytor.querySelector('button').focus()
       }
+      const miesiac=el(blok,'details')
+      el(miesiac,'summary','Wybierz dzień w miesiącu')
+      const wybor=el(miesiac,'div','','wiersz')
+      const zakresDat=el(el(wybor,'label','Miesiąc planu'),'input')
+      zakresDat.type='month'
+      zakresDat.min='2000-01'
+      zakresDat.max='2099-12'
+      zakresDat.value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}).slice(0,7)
+      const siatka=el(miesiac,'div','','dni-biegow')
+      const stanDnia=el(blok,'p')
+      stanDnia.setAttribute('role','status')
+      const wiersze=[]
+      function filtruj(data=''){
+        wybranyDzien=data
+        let ile=0
+        for(const [w,e] of wiersze){
+          e.hidden=!!data&&w.data!==data
+          if(!e.hidden)ile++
+        }
+        for(const e of siatka.querySelectorAll('button'))e.setAttribute('aria-pressed',String(e.dataset.dzien===data))
+        stanDnia.textContent=data?data+' · '+(ile?'Zaplanowane biegi · '+ile:'Brak zaplanowanych biegów.'):''
+      }
+      function rysujMiesiac(){
+        siatka.replaceChildren()
+        filtruj()
+        if(!/^20[0-9]{2}-(0[1-9]|1[012])$/.test(zakresDat.value)){
+          stanDnia.textContent='Wybierz miesiąc z lat 2000–2099.'
+          return
+        }
+        const m=miesiacPlanu(zakresDat.value,plan)
+        for(const dzien of dni)el(siatka,'span',dzien)
+        for(const [i,x] of m.dni.entries()){
+          const pole=el(siatka,'button',String(i+1)+(x.ile?' •':''))
+          pole.type='button'
+          pole.dataset.dzien=x.data
+          pole.setAttribute('aria-label',x.data+' · liczba biegów '+x.ile)
+          pole.setAttribute('aria-pressed','false')
+          if(!i)pole.style.gridColumnStart=String(m.odstep+1)
+          pole.onclick=()=>filtruj(x.data)
+        }
+      }
+      zakresDat.oninput=rysujMiesiac
+      miesiac.ontoggle=()=>{if(miesiac.open)rysujMiesiac();else filtruj()}
+      przycisk(wybor,'Wszystkie dni',()=>filtruj())
+      if(cel)przycisk(wybor,'Zaplanuj na wybrany dzień',()=>{
+        if(!wybranyDzien)return 'Wybierz dzień w kalendarzu.'
+        edytuj()
+      })
+      el(miesiac,'p','Kropka oznacza dzień z biegiem. Wybierz datę, aby zawęzić listę poniżej.')
       for(const w of plan){
         const wpis=el(blok,'div','','linia')
+        wiersze.push([w,wpis])
         el(wpis,'b',opis(w))
         rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api})
         if(cel){

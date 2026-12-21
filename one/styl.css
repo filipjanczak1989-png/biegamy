@@ -196,3 +196,8 @@ label[hidden]{display:none}
   .pokazStudia .wiersz button{flex:1 1 auto;width:auto;padding-inline:10px}
   .pokazStudia .wiersz button.glowny{flex-basis:100%}
 }
+
+.dni-biegow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:36rem;text-align:center;margin-top:1rem}
+.dni-biegow span{font-size:.8rem;color:#ddd}
+.dni-biegow button{padding:0;font-size:.88rem}
+.linia[hidden]{display:none}

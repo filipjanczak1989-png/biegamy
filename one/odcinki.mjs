@@ -39,6 +39,19 @@ export function rozpisz(lista){
   }
   return {metry:suma||null,sekundy:sekundy||null,opis:wiersze.join(' / ')}
 }
+// Tylko treść jednostki. Źródłem jest aktywny kalendarz jednego podopiecznego.
+export function wzorceBiegow(plan){
+  const indeks=new Map()
+  for(const w of plan){
+    if(w.decyzja==='odwołano')continue
+    const {typ,metry,odcinki}=w
+    const opis=typ+' · '+celBiegu(metry,czasPlanu(w))+(odcinki?' · '+rozpisz(odcinki).opis:'')
+    const poprzedni=indeks.get(opis)
+    if(!poprzedni||poprzedni.data<w.data)
+      indeks.set(opis,{opis,data:w.data,jednostka:{typ,metry,...(odcinki?{odcinki:structuredClone(odcinki)}:{})}})
+  }
+  return [...indeks.values()].sort((a,b)=>b.data.localeCompare(a.data))
+}
 export function czasPlanu(w){
   return w.odcinki?rozpisz(w.odcinki).sekundy:null
 }

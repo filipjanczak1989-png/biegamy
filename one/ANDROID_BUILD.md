@@ -133,3 +133,17 @@ Test przejścia w Chrome wymaga rozpakowania assets obu pakietów do osobnych ka
 0.10-local • 2b31f415b4083822b80dcc42cd131b59c2000c68 • run.biegamy.one.lab, kod 10, API 28–35 (min i target), 2 842 089 B, SHA-256 bd5d0ff04e8768eaec6e46a4dbf5a9a435d16e92b39e95d0d147054f03d74c50. JDK 17.0.21, ONE_OFFLINE=1, Gradle debug 2 min 39 s. Ostrzeżenia XML SDK 4/3 i brak Platform-Tools. Kopia w one/android/.cache/wersje/0.10-local z COMMIT.txt i sumą obok APK. Podpis debug zgodny z 0.9. Odbiór fizyczny otwarty.
 
 Trust Chain • WWW wymaga sesji i usługi SQLite. Adapter lokalnie.mjs nie oferuje sygnaly ani otworzUwage. Sprawdzono COMMIT.txt i SHA-256 istniejącego APK 0.10 z 2b31f415. Nie zawiera korekty dat z 0ed58e5f ani skrzynki. Przed następnym pakietem wymagane wiązanie z sesją i obsługa jej utraty. Instalacja na Samsungu otwarta.
+
+## Christmas Legacy • porównanie WWW z zachowanym 0.10-local
+
+Sprawdzono ZIP w android/.cache/wersje/0.10-local/app-debug.apk. SHA-256 bd5d0ff04e8768eaec6e46a4dbf5a9a435d16e92b39e95d0d147054f03d74c50. To porównanie zasobów z logiką telefon.mjs i pakiet.mjs. Odbiór fizyczny pozostaje otwarty.
+
+|Zakres|Granica|
+|---|---|
+|Offline w pakiecie|Próbne Dzień, Plan, Jedzenie, Historia, sesja mobilności i lokalna ocena. Dane na tym urządzeniu.|
+|Po połączeniu|Samo włączenie sieci nie dodaje synchronizacji z WWW.|
+|Wymaga lokalnej usługi WWW|Zgoda trenerska, datowane plany i ich wersje, skrzynka odpowiedzi, analiza CP-04.|
+|Niezaimplementowane w 0.10|W ZIP brak lapy.mjs, widok-fit.mjs i widok-pomiaru.mjs. Brak przenoszenia lokalnych ocen do skrzynki.|
+|Wymaga urządzenia|Samsung Android 13, instalacja, aktualizacja w miejscu, powrót z tła i trwałość po zatrzymaniu. Procedura w TELEFON.md.|
+
+Kolejny pakiet wymaga zatwierdzonego sposobu przekazania wybranego pliku do WebView, powiązania z autoryzowanym planem oraz prób aktualizacji. Nie wystarczy skopiować modułów do assets.

@@ -1,0 +1,35 @@
+# CP-04 • odbiór międzyczasów w WWW
+
+Kod b1f2feb547d2473924b5104b2cec89100f516ef3. Konta testowe i instalacja według FABLE_HANDOFF.md. W PowerShell w katalogu kopii odbiorowej po przygotowaniu zależności wykonaj
+
+```powershell
+node --test one/lapy.test.mjs
+node one/odbior-restart.mjs
+$env:BM_CHROMIUM='C:/Program Files/Google/Chrome/Application/chrome.exe'
+$env:BM_PROBA_LOKALNA='1'
+node one/proba.mjs --biegi --fit
+```
+
+Próba Chrome tworzy plan w edytorze i przekazuje plik przez kontrolkę przeglądarki. Automatyzacja korzysta z przełączania ról. Niezależne konta solo i s1 oraz dwa żądania HTTP równolegle sprawdza odbior-restart.mjs.
+
+## Odbiór ręczny na pustej bazie testowej
+
+W nowej kopii po instalacji przygotuj fikcyjne dane. Flaga wx chroni przed nadpisaniem.
+
+```powershell
+node --input-type=module -e "import {probaFit} from './one/syntetyczny-fit.mjs';import {writeFileSync} from 'node:fs';writeFileSync('cp04-syntetyczny.fit',probaFit(),{flag:'wx'})"
+node one/start.mjs
+```
+
+1. W roli trenera solo wybierz s1 i zaplanuj 3 marca 2026 interwały z rozgrzewką 3000 m, sześcioma odcinkami po 1000 m w 3:25–3:30/km, 120 s truchtu między nimi i schłodzeniem 2000 m. Wersja zależy od historii konta.
+2. Jako s1 otwórz odcinki tego biegu, rozwiń Importuj okrążenia FIT i wybierz plik. W [podglądzie](widoki/cp04-import.jpg) przypisz dwa okrążenia do rozgrzewki. Oczekuj odmowy. Przywróć drugiemu okrążeniu pierwszy interwał i zatwierdź.
+3. [Wynik](widoki/cp04-wynik.jpg) obejmuje 8 etapów oraz 5 przerw. Czasy w sekundach wynoszą 205, 206, 207, 208, 210, 212. Suma 1248 s na 6 km daje 3:28/km. Ostatni odcinek jest o 2 s/km za wolny. Bez przerw 11 km i 2798 s. Pięć przerw to osobne 600 s i łącznie 1000 m truchtu.
+4. Dodaj ocenę i świadomie udostępnij ją trenerowi. Na koncie trenera otwórz [analizę](widoki/cp04-trener.jpg) i odpowiedz. W skrzynce zawodnika otwórz [odpowiedź](widoki/cp04-odpowiedz.jpg). Sprawdź spadek licznika i właściwą wersję.
+5. Ponów zapis. Historia nie powinna urosnąć. Popraw przypisanie pierwszego interwału na brak dopasowania. Sprawdź 7 z 8, prywatną ocenę i archiwalną odpowiedź. Przesuń plan na kolejny tydzień. Po ponownym uruchomieniu z tego samego katalogu i ponownym logowaniu sprawdź wcześniejszą wersję i pusty nowy plan.
+
+## Granice kontraktu
+
+- Źródłem jest ograniczony podzbiór [FIT Activity](https://developer.garmin.com/fit/articles/file-types/activity.html) według [profilu](https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js). Jedna sesja biegowa, rekordy Lap, nagłówek 12 lub 14, kontrola CRC, 4 MiB, do 40 okrążeń. Brak obsługi skompresowanych znaczników czasu, multisportu i wyprowadzania granic z Record. [GPX](https://www.topografix.com/GPX/1/1/) może zawierać ślad bez semantyki interwałów. Ten import go odrzuca. Próbka jest syntetyczna, bez GPS. Odbiór pliku zegarka pozostaje otwarty.
+- Serwer otrzymuje skrót klienta, propozycję zatwierdzoną przez zawodnika i pola Lap bez lokalizacji. Początek w sekundach FIT, czasy elapsed i timer w ms, dystans w cm, tętno w ud./min, moc w W, kadencja w cyklach/min, intensity i lap_trigger. Ręczne i automatyczne granice pochodzą z trigger. Nie wyliczamy kroków z cykli. Skrót służy wykrywaniu zmian i rozpoznaniu próbki. Nie weryfikuje prawdziwości pomiarów.
+- Porządek i zgodność rodzaju pracy z przerwą ograniczają dopasowanie. Punktacja 1 minus bezwzględny błąd względny do 15%, luka 0. Remisy preferują bieżącą parę. Brak pewności co do numeru identycznych powtórzeń. Zawodnik może zostawić lukę albo ręcznie wskazać etap poza tolerancją. Braku wymaganej miary nie uzupełniamy. Czas pracy to timer, przerwy to elapsed. Tempo serii w s/km wynosi 1000 × suma sekund / suma metrów dla pełnych par.
+- Klucz pomiaru to organizacja, zawodnik, trener, wersja planu i numer wpisu. Partia wiąże kolejne numery z decyzją o przypisaniu. Poprawka z tym samym początkiem dodaje partię, aktualny raport czyta ostatnią. Nie łączymy ręcznej serii z FIT. Zmieniony początek wymaga wyjaśnienia. Brak globalnej deduplikacji między dostawcami. Pomiary są adnotacją do planu. Nie domykają dziennika automatycznie, nie przyznają odznak ani kilometrów. Historyczny import dostawców przez plan-importu.mjs pozostaje osobny.
