@@ -1,6 +1,7 @@
 // Zaufany adapter wywołuje rozliczenie tylko po ocenie pełnego zestawu
 // tej samej próby w tym samym oknie. Brak danych nie jest decyzją odmowną.
-const regula='2951c05c019151f2163b08716dfaeb9f5701909f0547fc0a87f6c8bee3719811'
+import {wersje} from './przypiecia.mjs'
+const regula=wersje['zawodnik.html']
 const konflikt=()=>{throw Object.assign(Error('Wersja próby jest niespójna.'),{kod:409})}
 export function dziennikMedali(db,wpis){
   const lista=db.prepare("SELECT nr,klucz,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='losMedalu' ORDER BY nr")

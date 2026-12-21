@@ -3,14 +3,16 @@ import {createHash} from 'node:crypto'
 import {runInNewContext} from 'node:vm'
 import {isRunType,rodzajBiegu,kluczDaty} from '../supabase/functions/_shared/reguly-treningow.mjs'
 
-function plik(nazwa,hash){
+import {wersje} from './przypiecia.mjs'
+function plik(nazwa){
+  const hash=wersje[nazwa]
   const kod=readFileSync(new URL('../'+nazwa,import.meta.url),'utf8').replaceAll('\r','')
-  if(createHash('sha256').update(kod).digest('hex')!==hash)throw Error('Zmiana reguł wymaga sprawdzenia.')
+  if(createHash('sha256').update(kod).digest('hex')!==hash)throw Error('Zmiana reguł wymaga sprawdzenia pliku '+nazwa)
   return kod
 }
 // Wykonujemy tylko przypięte fragmenty aplikacji. Brak kodu użytkownika i połączeń.
-const strona=plik('zawodnik.html','2951c05c019151f2163b08716dfaeb9f5701909f0547fc0a87f6c8bee3719811')
-export const katalog=plik('js/odznaki-katalog.js','9cdb12d571b1263824239dc572432821a35152e224055ca02ffe5207bc7d0f69')
+const strona=plik('zawodnik.html')
+export const katalog=plik('js/odznaki-katalog.js')
 const obrona={contextCodeGeneration:{strings:false,wasm:false},timeout:2000}
 const definicje=runInNewContext(katalog+'\nBADGES',{window:{}},obrona)
 const indeks=new Map(definicje.map(b=>[b.id,b]))

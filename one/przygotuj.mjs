@@ -7,9 +7,12 @@ wymagajNode()
 const root=new URL('./',import.meta.url)
 const rewizja='1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c'
 const prefiks='next-lokalny/'
-const wersje=JSON.parse(readFileSync(new URL('wersje.json',root)))
-let bledy=0
+import {kontrola,produkcja,wersje} from './przypiecia.mjs'
+const rozbieznosci=kontrola()
+for(const w of rozbieznosci)console.error('Sprawdź wpływ na reguły',JSON.stringify(w))
+let bledy=rozbieznosci.length
 for(const [id,hash] of Object.entries(wersje)){
+  if(produkcja.includes(id))continue
   let plik
   try{
     if(id.startsWith(prefiks)){
@@ -35,6 +38,7 @@ try{zgodnoscThree()}catch{
   console.error('Brak zgodnego Three.js 0.180.0 lub licencji MIT.')
   bledy++
 }
-if(bledy)console.error('W świeżej kopii uruchom node one/instaluj.mjs.')
+if(rozbieznosci.length)console.error('Sprawdź pliki przez node one/przypiecia.mjs.')
+else if(bledy)console.error('W świeżej kopii uruchom node one/instaluj.mjs.')
 console.log('Sprawdzono składniki',Object.keys(wersje).length,'Błędy',bledy)
 if(bledy)process.exitCode=1
