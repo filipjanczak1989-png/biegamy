@@ -1,5 +1,5 @@
 import {postep} from './postep.mjs'
-import {opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
+import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
 const identyfikator=()=>randomBytes(24).toString('hex')
@@ -24,7 +24,7 @@ export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','
 import {pamiec} from './decyzje.mjs'
 // Stałe numery stanowisk próby. Nowe konta nie dziedziczą wpisów po zmianie kolejności.
 const zakresy=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[]){
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
@@ -446,12 +446,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(zakres)
       const poprawki=korekty(o.id,a.id)
       let stan=importy.stan(zakres)
-      const wersja=stan.nr+poprawki.length
+      const zdarzenia=przyjete(o.id,a.id)
+      const wersja=stan.nr+poprawki.length+zdarzenia.length
       wymagaj(!poprawki.length||stan.nr>0,503)
       if(typ==='rozstrzygnij'){
         wymagaj(Object.keys(q).length===2&&Number.isSafeInteger(q.wersja)&&
           ['osobny','duplikat','cofnij'].includes(q.decyzja),400)
-        wymagaj(q.wersja===stan.nr+poprawki.length,409)
+        wymagaj(q.wersja===wersja,409)
         stan=importy.operacja(zakres,stan.nr,q.decyzja)
         audyt()
       }else{
@@ -467,6 +468,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           poprawki.push(q)
         }else wymagaj(Object.keys(q).length===(trener?1:0),400)
         if(typ==='importuj'&&stan.nr===0){
+          wymagaj(!zdarzenia.length,409)
           stan=importy.operacja(zakres,0,'wczytaj')
           audyt()
         }
@@ -500,8 +502,24 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         try{para.wpis.stan=poPoprawkach(para.wpis,poprawki.filter(x=>pasuje(x,para.wpis)))}
         catch{wymagaj(false,503)}
       }
-      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para,
-        wersja:stan.nr+poprawki.length,trwale:!!archiwum}
+      const aktywne=d.wpisy()
+      const grupy=new Map()
+      for(const z of zdarzenia){
+        const klucz=JSON.stringify([z.dostawca,z.id])
+        if(!grupy.has(klucz))grupy.set(klucz,[])
+        const lista=grupy.get(klucz)
+        wymagaj(z.wersja===lista.length+1,503)
+        lista.push(z)
+      }
+      for(const lista of grupy.values()){
+        const {id,dostawca,zrodlo,dzien,aktywny,...reszta}=lista.at(-1)
+        historia.push({id,dostawca,zrodlo,dzien,wersje:lista})
+        if(aktywny)aktywne.push({id,dostawca,zrodlo,dzien,...reszta})
+      }
+      const raport=d.raport('2026-01-01')
+      if(grupy.size)Object.assign(raport,podsumujImporty(aktywne))
+      return {wpisy:aktywne,historia,cel:a.cel,raport,para,
+        wersja:stan.nr+poprawki.length+zdarzenia.length,trwale:!!archiwum}
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()

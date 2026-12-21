@@ -22,7 +22,7 @@ export function opisImportu(z){
     Number.isSafeInteger(z.czas)&&z.czas>0&&z.czas<=366*86400&&
     (z.ruch===null||Number.isSafeInteger(z.ruch)&&z.ruch>=0&&z.ruch<=z.czas)
 }
-function poKorekcie(stan,typ,metry,opis){
+export function poKorekcie(stan,typ,metry,opis){
   sprawdz(typ==='opis'||opis===undefined)
   const nastepna={...stan,typ,wersja:stan.wersja+1}
   if(typ==='opis'){
@@ -118,12 +118,7 @@ export function dziennik(){
       sprawdz(typeof okres==='string'&&/^(?:19|20)\d\d(?:-(?:0[1-9]|1[012])(?:-\d\d)?)?$/.test(okres))
       if(okres.length===10)sprawdz(new Date(okres+'T00:00:00Z').toISOString().slice(0,10)===okres)
       const wpisy=widoczne(okres)
-      const suma=k=>wpisy.reduce((a,b)=>a+b[k],0)
-      const metry=suma('metry'),czas=suma('czas')
-      const ruch=wpisy.length&&wpisy.every(w=>w.ruch!==null)?suma('ruch'):null
-      return {metry,czas,ruch,liczba:wpisy.length,
-        tempo:metry&&ruch?1000*ruch/metry:null,
-        kmh:metry&&ruch?3.6*metry/ruch:null,
+      return {...podsumujImporty(wpisy),
         doSprawdzenia:[...konflikty.values()].filter(w=>w.dzien.startsWith(okres)).length,
         wirtualne:[...wirtualne.values()].filter(w=>w.dzien.startsWith(okres)).length}
     }
@@ -147,4 +142,13 @@ export function dziennik(){
     return {port,raport,porownaj,rozstrzygnij,historia,zmien,wpisy:()=>structuredClone(widoczne(''))}
   }
   return {otworz}
+}
+
+export function podsumujImporty(wpisy){
+  const suma=k=>wpisy.reduce((a,b)=>a+b[k],0)
+  const metry=suma('metry'),czas=suma('czas')
+  const ruch=wpisy.length&&wpisy.every(w=>w.ruch!==null)?suma('ruch'):null
+  return {metry,czas,ruch,liczba:wpisy.length,
+    tempo:metry&&ruch?1000*ruch/metry:null,
+    kmh:metry&&ruch?3.6*metry/ruch:null}
 }
