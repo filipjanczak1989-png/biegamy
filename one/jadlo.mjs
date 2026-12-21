@@ -1,5 +1,5 @@
 import '../js/przepisy-szukaj.mjs'
-import {celEnergii,skladPorcji,celMakro,porownajMakro} from './posilki.mjs'
+import {porownajEnergie,celEnergii,skladPorcji,celMakro,porownajMakro} from './posilki.mjs'
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   const zaplanowane=d.tydzien?.biegowy?.[d.tydzien.indeks]
@@ -231,18 +231,32 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   })
   archiwum.append(wynik)
   const tydzien=el(root,'section','','zapis')
-  el(tydzien,'h2','Ostatnie 7 dni')
+  el(tydzien,'h2','Bilans 7 dni')
+  const sterowanie=el(tydzien,'div','','wiersz')
+  const doDnia=el(el(sterowanie,'label','Ostatni dzień okresu'),'input')
+  doDnia.type='date'
+  doDnia.min='1000-01-07'
+  doDnia.max=doDnia.value=d.data
+  doDnia.required=true
   const raport=el(tydzien,'div')
   raport.setAttribute('aria-live','polite')
-  przycisk(tydzien,'Podsumuj tydzień',async()=>{
+  doDnia.oninput=()=>raport.replaceChildren()
+  async function podsumuj(){
     raport.replaceChildren()
-    const b=await api('tydzienPosilkow',{data:d.data})
-    if(b.dni.at(-1)?.data!==d.data)throw Error('409')
+    if(!doDnia.reportValidity())return 'Wybierz dzień do dzisiaj.'
+    const data=doDnia.value
+    const b=await api('tydzienPosilkow',{data})
+    if(b.dni.length!==7||b.dni.at(-1)?.data!==data)throw Error('409')
+    const k=await api('kuchnia',{})
+    if(!root.isConnected||data!==doDnia.value)return
+    const energia=porownajEnergie(k,b.dni)
+    el(raport,'p',b.dni[0].data+' do '+data)
     const ile=b.dni.filter(x=>x.wpisy).length
     el(raport,'h3','Dni z wpisami · '+ile+' z 7')
     el(raport,'strong',b.wpisy?'Zapisana energia · '+b.kcal+' kcal':'Brak wpisów w tym okresie.')
     if(b.makro)el(raport,'p','Skład z etykiet ('+b.porcje+' z '+b.wpisy+') · '+sklad(b.makro))
-    const k=await api('kuchnia',{})
+    if(energia.ile)el(raport,'p','Dni z wpisem i celem · '+energia.ile+' · Zapisano '+energia.zapis+' kcal · Suma celów '+energia.cel+' kcal')
+    if(energia.puste)el(raport,'p','Pominięte dni z celem bez wpisu · '+energia.puste)
     const zgodne=porownajMakro(k,b.dni)
     if(zgodne.ile+zgodne.braki+zgodne.puste){
       el(raport,'p','Dni z celem i pełnym składem · '+zgodne.ile+' · Niepełny skład · '+zgodne.braki+' · Brak wpisów · '+zgodne.puste)
@@ -259,6 +273,17 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
       el(r,'strong',w.kcal===null?'Brak wpisów':w.kcal+' kcal')
     }
     raport.scrollIntoView({block:'start'})
+  }
+  przycisk(sterowanie,'Podsumuj tydzień',podsumuj)
+  przycisk(sterowanie,'7 dni wcześniej',()=>{
+    if(!doDnia.reportValidity())return 'Wybierz prawidłowy dzień.'
+    if(doDnia.value<'1000-01-14')return 'Brak wcześniejszego pełnego tygodnia.'
+    doDnia.stepDown(7)
+    return podsumuj()
+  })
+  przycisk(sterowanie,'Do dzisiaj',()=>{
+    doDnia.value=d.data
+    return podsumuj()
   })
   tydzien.append(raport)
 }

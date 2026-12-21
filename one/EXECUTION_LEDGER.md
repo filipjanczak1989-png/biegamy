@@ -109,3 +109,8 @@ ST-07 • 913a334d1aa0cad1477f3a1fe93a358a0cdeb996.
 
 ## CP-01, CP-02 i CP-05 • APP-004 i APP-005
 P1 IMPLEMENTED dla celów odcinków, kopiowania po czasie oraz sezonu. terminy.mjs rozpoznaje konflikt po dacie, rodzaju i obu sumach. Dwa różne czasy tego samego dnia nie blokują kopii. Nadal blokujemy równe sumy, nawet jeśli inna jest struktura etapów. Cele Z1–Z5 i 1–300 kroków/min są opcjonalnymi instrukcjami w odcinki.mjs, bez pomiaru lub wyznaczania progów. Raport okres.mjs obejmuje oba końce wybranego sezonu. Wybór dat to filtr bieżącego ekranu, eksport JSON porównuje uprawnienia i aktualny stan, nie zapisuje drugiej historii. Chrome --biegi sprawdza pobrany plik, błędną datę, wersje, dwa okna i zapis instrukcji. [Cele](widoki/iron-cele.jpg), [390 px](widoki/iron-cele-mobilnie.jpg), [sezon](widoki/iron-sezon.jpg). Pozostają cele całego biegu, wariant zastępczy i CP-04.
+
+CP-01 i CP-05 • kod 0d7133ea602247cb7b74f92d1062e31d182a3afe. Testy i ograniczenia w TEST_RESULTS.
+
+## NUT-02, NUT-04 i APP-009 • bilans w archiwum
+P1 IMPLEMENTED dla 7 dni do daty użytkownika. jadlo.mjs i posilki.mjs wspólne dla serwera i pakietu offline. Obecna autoryzacja kuchni, własny IndexedDB lub lokalny SQLite. Bez zmiany zapisów. Cel i energia wyłącznie za wspólne dni, jawna liczba dni bez wpisu. Testy zywienie, mobilny i klub 21/21, Chrome --telefon z polską północą i restartem strony. [Bilans](widoki/iron-bilans.jpg). Nadal brak planowania i ulubionych. Wersja 0.9 ma osobny katalog zasobów. Kolejny krok to sprawdzenie APK oraz zachowania danych po zmianie pakietu.

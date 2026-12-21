@@ -95,11 +95,12 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3", "--v4", "--v5", "--v6", "--v7").contains(args[0]), "Opcje: --test, --kopia, --v2, --v3, --v4, --v5 --v6 lub --v7");
+        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3", "--v4", "--v5", "--v6", "--v7", "--v8").contains(args[0]), "Opcje: --test, --kopia, --v2, --v3, --v4, --v5 --v6, --v7 lub --v8");
         Path projekt = Path.of("one", "android");
         Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        int wersja = args.length == 0 ? 8 : args[0].equals("--v7") ? 7 : args[0].equals("--v6") ? 6 : args[0].equals("--v5") ? 5 : args[0].equals("--v4") ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
+        int wersja = args.length == 0 ? 9 : args[0].equals("--v8") ? 8 : args[0].equals("--v7") ? 7 : args[0].equals("--v6") ? 6 : args[0].equals("--v5") ? 5 : args[0].equals("--v4") ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
         boolean archiwalny = wersja == 1;
+        if (wersja == 8) apk = projekt.resolve(".cache/wersje/0.8-local/app-debug.apk");
         if (wersja == 7) apk = projekt.resolve(".cache/wersje/0.7-local/app-debug.apk");
         if (wersja == 6) apk = projekt.resolve(".cache/wersje/0.6-local/app-debug.apk");
         if (wersja == 5) apk = projekt.resolve(".cache/wersje/0.5-local/app-debug.apk");

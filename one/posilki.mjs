@@ -171,3 +171,24 @@ export function porownajMakro(k,dni){
   wynik.zapis=wynik.zapis.map(x=>x/10)
   return wynik
 }
+
+export function porownajEnergie(k,dni){
+  let ile=0,puste=0,zapis=0,cel=0
+  const daty=new Set()
+  for(const d of dni){
+    sprawdz(!daty.has(d.data)&&Number.isSafeInteger(d.wpisy)&&d.wpisy>=0,503)
+    daty.add(d.data)
+    const kcal=celEnergii(k,d.data)
+    if(kcal===null)continue
+    if(!d.wpisy){
+      sprawdz(d.kcal===null,503)
+      puste++
+      continue
+    }
+    sprawdz(Number.isSafeInteger(d.kcal)&&d.kcal>=0,503)
+    ile++
+    cel+=kcal
+    zapis+=d.kcal
+  }
+  return {ile,puste,zapis:ile?zapis:null,cel:ile?cel:null}
+}

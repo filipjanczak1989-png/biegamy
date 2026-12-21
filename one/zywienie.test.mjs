@@ -119,3 +119,15 @@ test('Porównanie uwzględnia zmianę celu, brak etykiety, pusty dzień i wyłą
   const dni=['2025-12-29','2025-12-30','2025-12-31','2026-01-01','2026-01-02','2026-01-03'].map((data,i)=>({data,wpisy:i===4?0:1,porcje:i===2?0:1,makro:[0.1,4,50]}))
   assert.deepEqual(porownajMakro(k,dni),{ile:2,puste:1,braki:1,cel:[140,100,360],zapis:[0.2,8,100]})
 })
+
+test('Energia porównuje tylko dni z celem i wpisem, również przy zmianie roku',async()=>{
+  const {porownajEnergie}=await import('./posilki.mjs')
+  const k={cele:[{data:'2025-12-31',kcal:2100},{data:'2026-01-02',kcal:2300},{data:'2026-01-03',kcal:null}]}
+  const dni=['2025-12-30','2025-12-31','2026-01-01','2026-01-02','2026-01-03'].map((data,i)=>({
+    data,wpisy:i===2?0:1,kcal:[555,0,null,1800,600][i]
+  }))
+  assert.deepEqual(porownajEnergie(k,dni),{ile:2,puste:1,zapis:1800,cel:4400})
+  assert.deepEqual(porownajEnergie(k,[dni[2]]),{ile:0,puste:1,zapis:null,cel:null})
+  assert.throws(()=>porownajEnergie(k,[dni[1],dni[1]]),{kod:503})
+  assert.throws(()=>porownajEnergie(k,[{...dni[1],kcal:null}]),{kod:503})
+})
