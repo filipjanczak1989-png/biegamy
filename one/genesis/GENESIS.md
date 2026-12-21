@@ -94,14 +94,21 @@ Każda decyzja to zdarzenie w dzienniku (`dopuszczenie.nadane`, `dopuszczenie.co
 1. Lokalna Astra zastępuje stałą listę funkcją od gospodarza, z dzisiejszą listą jako domyślną:
 
 ```js
+// one/bramka-fit.mjs
 export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k.org)}={}){
   // w zatwierdz, w tym samym miejscu transakcji co dziś:
   wymagaj(dopuszczona(k)===true,403)
+
+// one/klub.mjs, bo to klub tworzy bramkę
+export function klub(plik=':memory:',{dopuszczona}={}){
+  const importy=bramka(db,kalendarz,{dopuszczona})
 ```
 
    `dopuszczona` jest synchroniczna, dostaje kontekst sesji ustalony przez serwer (nigdy pola żądania) i zamyka się przy błędzie: wyjątek albo cokolwiek innego niż `true` to odmowa.
-2. Gospodarz podaje `dopuszczona:k=>decyzjaImportu(g,k).ok`. Dopiero wtedy o nowych organizacjach decyduje Genesis.
+2. Gospodarz podaje `klub(plik,{dopuszczona:k=>decyzjaImportu(g,k).ok})`. Dopiero wtedy o nowych organizacjach decyduje Genesis.
 3. Ostatni punkt kontraktu („sama zgoda Genesis nie rozszerza listy One”) zostaje świadomie odwrócony w tym samym commicie, z decyzją dyrekcji.
+
+Kontrakt jest sprawdzony na kopii tymczasowej: `node one/convergence/proba-kontraktu-fit.mjs` na gałęzi Convergence nakłada te cztery zmiany, uruchamia testy bramki One bez zmian i cały przepływ HTTP w dowolnej nowej organizacji. Przechodzi wyłącznie organizacja dopuszczona przez operatora, dawna stała lista przestaje wystarczać, zła odpowiedź albo wyjątek zamyka bramkę, a cofnięcie nie kasuje historii. Na żadnej gałęzi łata nie jest nałożona.
 
 ### Czego wymaga tryb danych rzeczywistych
 
