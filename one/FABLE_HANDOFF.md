@@ -1,5 +1,9 @@
 # Odbiór niezależny • BiegaMy One
 
+## Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876
+
+[Ponowny odbiór Fable](FABLE_FIX.md) • kod, dane dwóch prób World i komplet poleceń. Przed scaleniem #9 konieczna osobna ochrona Pages z #10 i powtórzenie kontroli rzeczywistego artefaktu na połączonym kandydacie. Macierz 179 i rejestr 15 bez zmian statusu.
+
 ## Najnowszy kod i pełna regresja • b219bbf83e28ec875d963a1289c6971f0ff9d657
 
 Do sprawdzenia poprawki dziennika w [procedurze](TEA_SPILL.md) podstaw powyższy SHA i --test-concurrency=1. Porównaj z d9e2d3da. Uruchom node --test one/korekta-importu.test.mjs oraz node one/proba.mjs --biegi --fit. Zrzut tea-porownanie.jpg przedstawia 5 km z importu i 4 km po korekcie. W przypadku ponownego oznaczenia zegarka jako osobny sprawdź zachowanie wcześniejszego wycofania. Wyniki poszczególnych SHA są w TEST_RESULTS.md. Wcześniejsza kopia 7abe161f pozostaje bez zmian.

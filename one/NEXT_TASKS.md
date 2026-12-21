@@ -1,5 +1,9 @@
 # Wznowienie
 
+## Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876
+
+Odczytaj FABLE_FIX.md i EXECUTION_LEDGER.md, sprawdź git status -sb i git log -6 --oneline. P0 odbiór #10 przed #9, bez scalania. P1 kontynuuj test dwóch zewnętrznych identyfikatorów telefonu w platforma.mjs według Tea Spill. WORLD-706 otwarte, przy następnej nieplanowanej pauzie zachowaj wzorzec oraz ślad z canvas.dataset.pomiar. Nie zwiększaj limitu 500 ms.
+
 ## Po poprawce porównania • b219bbf83e28ec875d963a1289c6971f0ff9d657
 
 Rozpocznij od git status -sb, git log -4 --oneline, node --test one/korekta-importu.test.mjs one/korekty.test.mjs. Nie powtarzaj poprawki oczekującej pary. Wiele identyfikatorów aktywności jednego zewnętrznego dostawcy nadal wymaga pracy poniżej. WORLD-706 pozostaje otwarte, przy ograniczonym RAM nie uruchamiaj testów równolegle.

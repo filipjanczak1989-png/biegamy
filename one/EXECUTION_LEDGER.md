@@ -186,3 +186,5 @@ WORLD-706 • P1 • d6ce3e3ccfae936cde653f7fb2e37cecce51a389 • IMPLEMENTED w 
 - ST-01/02/03 • P2 ponowna próba cyklu, listy i wizyty. Brak zmiany reguł. Bez deklaracji pełnego odbioru 12 tygodni i wyjątków.
 
 JOURNAL-PAIR • APP-005 • P1 IMPLEMENTED • b219bbf83e28ec875d963a1289c6971f0ff9d657. Po cofnięciu decyzji pokaż pierwotny dystans, bieżącą korektę i status wycofania. Zależności dziennik, platforma, panel, zdarzenia korekty. Testy obu ról, restart, konflikt, 2 mutacje, Chrome i pełny zestaw opisane w TEST_RESULTS.md. Zrzut widoki/tea-porownanie.jpg. Dotyczy wyłącznie obecnych źródeł kontrolnych. Nadal brak odtwarzania dowolnego archiwum zewnętrznego. Następne kroki w NEXT_TASKS.md.
+
+Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876 • P0 Pages osobno 19646d4c, test Linux CI zaliczony, oczekuje wspólnego kandydata. P1 zgodność przypięć, P2 APP-005 kadencja biegowa FIT oraz P3 odczyt raportu i zamknięcie spisu kont sprawdzone w zakresie [dowodów](FABLE_FIX.md). P4 WORLD-706 diagnostyka wdrożona, przyczyna otwarta. Dalej identyfikatory wielu aktywności dostawcy i test izolacji korekt. Bez awansu wymagań.
