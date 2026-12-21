@@ -145,6 +145,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')
+    if(r.cele.length)el(root,'h3','Cele bez powiązanego startu')
     for(const g of r.cele)el(root,'p',g.data+' · cel · '+g.nazwa)
     const szukaj=pole(root,'Nazwa zawodów lub data')
     szukaj.type='search'
@@ -158,6 +159,9 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       el(a,'h3',w.nazwa)
       el(a,'p',[w.data,w.plan?'cel':null,w.zgloszenie?'zgłoszenie':null,w.stan].filter(Boolean).join(' · '))
       if(!w.stan)el(a,'small','Brak potwierdzenia udziału lub wyniku')
+      if(w.stan==='ukończenie'&&!w.wynikMs)el(a,'small','Ukończenie potwierdzone. Brak zatwierdzonego czasu.')
+      if(w.stan==='DNF')el(a,'small','Start bez ukończenia')
+      if(w.stan==='DNS')el(a,'small','Zawodnik nie wystartował')
       if(w.wynikMs)el(a,'p','Wynik · '+czasStartu(w.wynikMs)+(w.rekord?' · rekord życiowy':''))
     }
     filtr.onchange=()=>{
@@ -185,9 +189,26 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       img.src='/assets/miasto/'+nazwa+'.webp'
       img.alt=''
     }
+    const motywy=el(root,'details')
+    el(motywy,'summary','Poznaj światy Miasta Dobra')
+    const wybor=lista(motywy,'Motyw ulicy',m.swiaty.map(w=>[w.id,w.nazwa]))
+    const motyw=el(motywy,'img','','motyw-hv')
+    motyw.alt=''
+    const opis=el(motywy,'p')
+    opis.setAttribute('role','status')
+    wybor.onchange=()=>{
+      const w=m.swiaty.find(w=>w.id===wybor.value)
+      motyw.src='/'+w.obraz
+      opis.textContent=w.nazwa+' · '+w.opis+' · podgląd bez zmiany ulicy'
+    }
+    wybor.onchange()
     const archiwum=el(root,'details')
     el(archiwum,'summary','Historia wydarzeń')
     el(archiwum,'p',m.mikolajki.nazwa+' · '+m.mikolajki.dystanse+' · zapisy zamknięte')
+    const uczestnik=el(root,'details')
+    el(uczestnik,'summary','Moje uczestnictwo')
+    el(uczestnik,'p',m.wklad?'Rozliczenie kilometrów znajdziesz w sekcji Mój wkład.':'Brak potwierdzenia udziału i indywidualnego rozliczenia.')
+    el(uczestnik,'p','Zapisy i płatności są niedostępne. Wydarzenia archiwalne pozostają zamknięte.')
     const u=m.ulica
     if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
@@ -201,7 +222,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         postep.value=u.metry
         postep.setAttribute('aria-label','Postęp ulicy '+u.nazwa)
       }
-      for(const [k,n] of Object.entries(u.liczby))el(a,'p',k+' · '+(n??'brak danych'))
+      const etykiety={uczestnicy:'Uczestnicy',druzyny:'Drużyny',sponsorzy:'Sponsorzy',deklaracje:'Deklaracje',potwierdzoneWplaty:'Potwierdzone wpłaty'}
+      for(const [k,n] of Object.entries(u.liczby))el(a,'p',etykiety[k]+' · '+(n??'brak danych'))
       if(u.zrodla)el(a,'p','Przed limitami · GPS '+u.zrodla.gps+' m · sprzęt '+u.zrodla.sprzet+' m · ręcznie '+u.zrodla.recznie+' m · ponad limit '+u.zrodla.ponadLimity+' m')
     }
     if(m.wklad){
@@ -348,13 +370,34 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const nazwa=pole(root,'Moja nazwa',ja?.nazwa??'')
     const w=lista(root,'Widoczność',['prywatny','znajomi','publiczny'].map(k=>[k,k]),ja?.widok)
     el(root,'p','Profil publiczny jest widoczny w Twojej organizacji.')
-    akcja(root,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value}))
+    const pokaz=pole(root,'Pokazuj w organizacji trzy ostatnie jawne odznaki z ostatniej oceny')
+    pokaz.type='checkbox'
+    pokaz.checked=ja?.kolekcja===true
+    w.onchange=()=>{
+      pokaz.disabled=w.value!=='publiczny'
+      if(pokaz.disabled)pokaz.checked=false
+    }
+    w.onchange()
+    function odznakiProfilu(a,o){
+      if(!o?.odznaki?.length)return
+      el(a,'small','Odznaki publiczne')
+      const lista=el(a,'ul')
+      for(const id of o.odznaki){
+        const b=odznaki.find(x=>x.id===id&&!x.hidden)
+        if(b)el(lista,'li',b.name)
+      }
+    }
+    odznakiProfilu(root,ja)
+    akcja(root,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled}))
     el(root,'h2','Osoby w organizacji')
     wyszukaj()
     if(ja&&stan.osoby.length===1)el(root,'p','Brak widocznych osób dla tego wyszukiwania.')
     for(const o of stan.osoby)if(ja&&o!==ja){
       const a=el(root,'article')
       el(a,'h3',o.nazwa)
+      odznakiProfilu(a,o)
+      if(o.obserwujeMnie)el(a,'small','Obserwuje Cię')
+      if(o.znajomy)el(a,'small','Znajomi')
       if(o.otrzymane)akcja(a,'Przyjmij','akceptuj',o.id)
       else if(o.znajomy||o.wyslane)akcja(a,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
       else akcja(a,'Zaproś','zapros',o.id)
