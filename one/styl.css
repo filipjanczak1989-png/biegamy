@@ -239,3 +239,9 @@ input[type=file]::file-selector-button{border:0;border-radius:10px;padding:.65re
   .treningi-hv button,.treningi-hv select{width:100%;max-width:100%;min-height:44px;white-space:normal}
   .treningi-hv label{min-width:0;overflow-wrap:anywhere}
 }
+.motyw-hv{display:block;width:min(100%,360px);height:190px;object-fit:contain;margin:12px auto}
+main summary:focus-visible,main button:focus-visible,main select:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media(max-width:440px){
+  main details>summary{min-height:44px;padding-block:12px;box-sizing:border-box;overflow-wrap:anywhere}
+  main input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+}

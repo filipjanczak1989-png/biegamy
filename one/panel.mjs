@@ -195,6 +195,7 @@ async function wykonaj(akcja){
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
+    if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
   }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false}
@@ -396,6 +397,10 @@ async function trener(){
   if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
   const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
   if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))
+  if(a.zakresy?.plan===false){
+    el(root,'p','Brak zgody na odczyt planu.','uwaga')
+    return
+  }
   const h=el(root,'div','','wiersz')
   el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
   el(h,'span','Wersja '+a.wersja)

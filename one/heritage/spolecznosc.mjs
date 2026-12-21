@@ -64,6 +64,9 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       if(typ==='profil'){
         sprawdz(widoki.includes(q.widok))
         const o={id:kto,nazwa:nazwa(q.nazwa),widok:q.widok}
+        if(Object.hasOwn(q,'kolekcja'))sprawdz(typeof q.kolekcja==='boolean')
+        if(q.kolekcja===true)sprawdz(q.widok==='publiczny')
+        if(q.kolekcja||ja?.kolekcja)o.kolekcja=q.kolekcja===true
         if(ja&&q.widok==='prywatny'){
           for(const d of s.pojedynki)if([d.od,d.do].includes(kto)&&['trwa','oczekuje'].includes(d.stan)){
             d.stan='anulowany'

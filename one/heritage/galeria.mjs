@@ -8,6 +8,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
     p.append(a)
     return a
   }
+  el(root,'p','Prywatna kolekcja. W profilu możesz udostępnić ostatnie odznaki bez dat i wyników.')
   el(root,'h2','Historia przyznań · '+historia.length)
   const proby=new Map(archiwumOne?.proby.map(w=>[w.id,w]))
   function pokazProbe(p,w){
@@ -40,7 +41,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
     return s
   }
   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
-  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia','Próby One','Bez aktywnej reguły'])
+  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia','Próby One','Bez aktywnej reguły','Odkryte ukryte odznaki'])
   const progi={pierwsza_5tka:5,dwucyfrowy:10,half_marathon:21,ultra:50}
   const prog=Object.entries(progi).find(([id,km])=>km*1000>maksimum&&widoczne.some(b=>b.id===id))
   if(prog){
@@ -66,6 +67,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         stan.selectedIndex===7&&!h?.ocena?.opis.includes('zamknięte wydarzenie')||
         stan.selectedIndex===8&&!proby.has(b.id)||
         stan.selectedIndex===9&&!b.bez_reguly||
+        stan.selectedIndex===10&&!b.hidden||
         !(b.name+' '+b.desc).toLowerCase().includes(fraza))continue
       const a=el(grid,'article')
       if(b.plik){
@@ -74,6 +76,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         img.src='/'+b.plik
         img.width=b.lokalna?88:56
         img.alt=''
+        img.loading='lazy'
       }else el(a,'small','Grafika niedostępna')
       el(a,'small',b.cat+(b.poziom?' · poziom '+b.poziom:''))
       el(a,'h3',b.name)
@@ -101,7 +104,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         pokazProbe(d,proby.get(b.id))
       }else el(a,'small',b.bez_reguly?'Brak aktywnej reguły':b.regula==='okno'?'Archiwum':b.regula==='baza'?'Decyzja bazy':'Niezdobyta')
     }
-    info.textContent='Widoczne odznaki · '+grid.childElementCount
+    info.textContent=grid.childElementCount?'Widoczne odznaki · '+grid.childElementCount:'Brak odznak dla tych filtrów.'
   }
   panel.oninput=pokaz
   pokaz()

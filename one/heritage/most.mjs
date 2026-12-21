@@ -67,6 +67,17 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
   const wlasciciel=porty.one??portOne(db)
   // Ostatnie potwierdzone zdarzenia sportowe. Bez pomiarów, treści i stanu odczytu.
   db.exec('CREATE TABLE IF NOT EXISTS heritage_sygnaly(org TEXT,konto TEXT,lista TEXT,PRIMARY KEY(org,konto))')
+  // Tylko osoby z bieżącej strony po ACL. Żadnych dat, decyzji ani pomiarów.
+  const sygnaly=db.prepare('SELECT lista FROM heritage_sygnaly WHERE org=? AND konto=?')
+  function wybrane(org,konto){
+    const komunikaty=sygnaly.get(org,konto)
+    if(!komunikaty)return []
+    const zapisane=new Set(JSON.parse(komunikaty.lista).filter(x=>x.typ==='Zdobyta odznaka').map(x=>x.nr))
+    const lista=historia(db,{org,konto}).odczyt().lista.filter(b=>b.stan==='ważna')
+    const widoczne=zdarzenia(org,{kto:konto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},lista,[],[])
+    return lista.filter((b,i)=>zapisane.has(widoczne[i].nr)&&definicje.some(o=>o.id===b.id&&!o.hidden))
+      .reverse().slice(0,3).map(b=>b.id)
+  }
   async function wykonaj(s,q){
     if(foto.dostepne.has(q.typ))return foto.wykonaj(s,q)
     const k=one.dostep(s)
@@ -115,6 +126,10 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       const stan=['stan','strona'].includes(q.typ)?grupa.czytaj(podmiot,q.typ==='strona'?q:null):grupa.zmien(podmiot,q)
       stan.cele=wlasciciel.cele(k)
       sprawdz()
+      if(q.typ==='strona'&&q.lista==='osoby'){
+        for(const osoba of stan.osoby)if(osoba.kolekcja&&osoba.widok==='publiczny')
+          osoba.odznaki=wybrane(k.org,osoba.id)
+      }
       return foto.oznacz(k,q.typ==='strona'?stan:skrot(stan))
     }
     if(q.typ==='sport'){
