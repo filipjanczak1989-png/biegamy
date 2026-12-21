@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
-import {zOne,zHeritage,plan,wykonaj,porownajZOne,TEKST_ONE} from './genesis/migracja.mjs'
+import {zOne,zHeritage,plan,wykonaj,porownajZOne,TEKST_ONE,ZAKRESY_ONE} from './genesis/migracja.mjs'
 import {dane} from './dane.mjs'
 import {platforma} from './platforma.mjs'
 
@@ -21,9 +21,24 @@ test('migracja danych próbnych One: plan, wykonanie, powtórzenie bez zmian i z
   assert.deepEqual(porownajZOne(g,dane),[])
   assert.deepEqual(g.kontekst('demo').role.map(r=>r.org+'/'+r.rola),['bm/trener','bm/wlasciciel','bm/zawodnik','fit/klub'])
   assert.deepEqual(g.kontekst('operator').role,[{org:'platforma',rola:'operator'}])
-  assert.equal(g.zgody(SYSTEM,{org:'bm',zawodnik:'b2'}).every(z=>z.tekst===TEKST_ONE&&z.wersja===1),true)
+  assert.deepEqual(g.zgody(SYSTEM,{org:'bm',zawodnik:'b2'}).map(z=>[z.zakres,z.wersja,z.stan,z.tekst]),
+    ZAKRESY_ONE.map(z=>[z,1,'udzielona',TEKST_ONE]),'przenosimy tylko zakresy udokumentowane w One')
+  for(const zakres of ['tetno','odczucia','zywienie','wizyty']){
+    assert.equal(g.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres}).ok,false,zakres)
+  }
+  assert.deepEqual(g.doPotwierdzenia('b2',{org:'bm'}),['odczucia','tetno','wizyty','zywienie'].map(zakres=>({odbiorca:'demo',zakres})))
+  assert.throws(()=>g.doPotwierdzenia(SYSTEM,{org:'bm'}),kod(403))
+  g.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['tetno'],tekst:'zgoda-v2'})
+  assert.deepEqual(g.doPotwierdzenia('b2',{org:'bm'}).map(x=>x.zakres),['odczucia','wizyty','zywienie'])
+  const decyzje=g.decyzjeMigracji(SYSTEM)
+  assert.deepEqual(Object.entries(Object.groupBy(decyzje,d=>d.decyzja)).map(([k,v])=>[k,v.length]).sort(),
+    [['decyzja-operatora',1],['pominieto',1],['wymaga-potwierdzenia',12]])
+  assert.ok(decyzje.some(d=>d.klucz==='org/klub/wlasciciel'&&d.powod.includes('solo')))
+  assert.throws(()=>g.decyzjeMigracji('demo'),kod(403))
+  assert.deepEqual(g.decyzjeMigracji('operator'),decyzje)
   const nr=g.stan().nr
-  assert.deepEqual(wykonaj(g,paczka()),{nowe:0,przeniesione:28,konflikty:0,pominiete:1,zdarzenia:0,skrot:w.skrot})
+  const w2=g.sprawdz().skrot
+  assert.deepEqual(wykonaj(g,paczka()),{nowe:0,przeniesione:28,konflikty:0,pominiete:1,zdarzenia:0,skrot:w2})
   assert.equal(g.stan().nr,nr)
   assert.ok(g.sprawdz().ok)
   g.odtworz()
@@ -53,7 +68,7 @@ test('zachowanie po migracji odpowiada platformie One przy cofnięciu i ponowien
   assert.deepEqual([one(),gen()],[true,true])
   const rewizja=g.kontekst('demo').rewizja
   p.wykonaj(b2,'zgoda',{tak:false})
-  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan','treningi','tetno','odczucia','zywienie','wizyty']})
+  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan','treningi']})
   assert.deepEqual([one(),gen()],[false,false])
   assert.ok(g.kontekst('demo').rewizja>rewizja,'sesja trenera związana ze starą rewizją traci ważność')
   p.wykonaj(b2,'zgoda',{tak:true})
@@ -116,7 +131,7 @@ test('migracja odmawia: brak oznaczenia, dane wyglądające na rzeczywiste, zmie
 test('po migracji zmiany wprowadzane przez użytkowników nie kolidują z ponowieniem paczki',()=>{
   const g=genesis(':memory:',{zegar:zegar()})
   wykonaj(g,paczka())
-  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['tetno']})
+  g.cofnijZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan']})
   g.zmienKonto('b2',{id:'b2',nazwa:'Basia'})
   g.odbierzRole('demo',{org:'bm',konto:'recepcja',rola:'pracownik',powod:'koniec umowy'})
   const nr=g.stan().nr
@@ -124,5 +139,9 @@ test('po migracji zmiany wprowadzane przez użytkowników nie kolidują z ponowi
   assert.equal(g.stan().nr,nr)
   assert.equal(g.kontekst('b2').nazwa,'Basia')
   assert.deepEqual(g.kontekst('recepcja').role,[])
-  assert.equal(g.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'tetno'}).ok,false)
+  assert.equal(g.moze({konto:'demo',org:'bm',akcja:'podopieczny.plan',cel:'b2'}).ok,false)
+  const zmieniona={...paczka()}
+  zmieniona.decyzje=zmieniona.decyzje.map(d=>d.klucz==='org/klub/wlasciciel'?{...d,powod:'inny powód'}:d)
+  assert.throws(()=>wykonaj(g,zmieniona),kod(409),'zapisana decyzja migracyjna nie daje się podmienić')
+  assert.equal(g.stan().nr,nr)
 })

@@ -125,7 +125,7 @@ test('manipulacja bazą poza Genesis jest wykrywana przez łańcuch i odtworzeni
     ["UPDATE g_zdarzenia SET dane=replace(dane,'zawodnik','wlasciciel') WHERE nr=(SELECT min(nr) FROM g_zdarzenia WHERE typ='czlonkostwo.nadane' AND dane LIKE '%zawodnik%')",'lancuch'],
     ["DELETE FROM g_zdarzenia WHERE nr=5",'lancuch'],
     ["UPDATE g_zdarzenia SET autor='b2' WHERE nr=7",'lancuch'],
-    ["UPDATE g_zgody SET stan='cofnieta' WHERE zakres='tetno'",'projekcja'],
+    ["UPDATE g_zgody SET stan='cofnieta' WHERE zakres='treningi'",'projekcja'],
     ["DELETE FROM g_zgody WHERE zakres='plan'",'projekcja'],
     ["UPDATE g_relacje SET stan='zakonczona' WHERE zawodnik='b2'",'projekcja'],
     ["INSERT INTO g_czlonkostwa VALUES('bm','b2','wlasciciel','aktywne',1,0)",'projekcja'],
@@ -167,9 +167,31 @@ test('obca lub nowsza baza nie jest otwierana ani modyfikowana',t=>{
   rmSync(plik)
   genesis(plik).zamknij()
   const nowsza=new DatabaseSync(plik)
-  nowsza.exec('PRAGMA user_version=2')
+  nowsza.exec('PRAGMA user_version=3')
   nowsza.close()
   assert.throws(()=>genesis(plik),kod(503))
+})
+
+test('baza w wersji 1 jest podnoszona do wersji 2 bez utraty dziennika',t=>{
+  const plik=katalog(t)
+  const g=zasiej(plik)
+  g.utworzKonto(SYSTEM,{id:'ola',nazwa:'Ola'})
+  g.zalozOrganizacje('ola',{id:'solo',nazwa:'Solo',trener:true})
+  const stan=g.stan()
+  g.zamknij()
+  const db=new DatabaseSync(plik)
+  db.exec('DROP TABLE g_decyzje; PRAGMA user_version=1')
+  db.close()
+  const h=genesis(plik,{zegar:()=>t0+1000})
+  assert.deepEqual(h.stan(),stan)
+  assert.deepEqual(h.decyzjeMigracji(SYSTEM),[])
+  h.odnotujDecyzje(SYSTEM,{zrodlo:'proba',klucz:'k',decyzja:'pominieto',powod:'test'})
+  assert.ok(h.sprawdz().ok)
+  h.odtworz()
+  h.zamknij()
+  const v=new DatabaseSync(plik)
+  assert.equal(v.prepare('PRAGMA user_version').get().user_version,2)
+  v.close()
 })
 
 test('dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika',t=>{

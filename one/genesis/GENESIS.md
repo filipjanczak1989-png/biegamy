@@ -6,12 +6,12 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 
 | Plik | Zakres |
 |---|---|
-| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 12 typów, dziennik dopisywany z łańcuchem skrótów |
+| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 13 typów, dziennik dopisywany z łańcuchem skrótów |
 | `genesis.mjs` | Konta, organizacje, role, relacje zawodnik–trener, wersjonowane zgody, decyzja `moze`, historia członkostwa, rewizja dostępu |
 | `zrodla.mjs` | Mapa autorytatywnych źródeł danych dla Genesis, One i Heritage |
 | `migracja.mjs` | Próbna migracja rekordów syntetycznych z One i laboratorium Heritage |
 | `most-one.mjs` | Most do platformy One: dane One odtwarzane z Genesis oraz straż sesji wiążąca sesję z rewizją konta i zakresami zgód |
-| `mutacje.mjs` | 29 mutacji reguł, wszystkie muszą być wykryte przez testy |
+| `mutacje.mjs` | 34 mutacje reguł, wszystkie muszą być wykryte przez testy |
 
 ## Zasady modelu
 
@@ -23,11 +23,13 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 - Każda zmiana dostępu podnosi `rewizja` konta po obu stronach. Sesja One ma wiązać się z tą wartością przy logowaniu.
 - Klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym samym kluczem zwraca 409.
 
-## Decyzje do podjęcia przez właściciela produktu
+## Decyzje dyrekcji z 21.12.2026, wdrożone
 
-1. Mapa źródeł oznacza sześć domen jako `proponowane`: skrzynka, cele, społeczność, odznaki, wyzwania, dobroczynność. Dziś One i Heritage trzymają je równolegle.
-2. Dane One mają organizację `klub` bez właściciela oraz zawodnika `f1` przypisanego do konta bez roli trenera. Migracja tego nie zgaduje: pomija rekord z powodem albo przyjmuje jawną decyzję operatora.
-3. Pojedyncza flaga `zgoda` z One jest przenoszona jako zgoda na wszystkie sześć zakresów z tekstem `one-zgoda-trener-v1`.
+1. Własność domen jest ustalona w `zrodla.mjs`: Genesis (tożsamość, role, organizacje, członkostwo, relacje, zgody, autoryzacja, audyt uprawnień), One (dziennik, importy, plany, Coach Pro, skrzynka, cele, Studio OS, rezerwacje, karnety), Heritage (społeczność, profile, znajomi, obserwujący, odznaki, wyzwania, pojedynki, dobroczynność, Miasto Dobra), World (wyniki wirtualne, historia gry, osiągnięcia gry). `doWygaszenia()` wylicza zdublowane mechanizmy do usunięcia u dotychczasowego wykonawcy.
+2. Solo trener sam zakłada organizację (`zalozOrganizacje`) i zostaje właścicielem. Migracja organizacji bez właściciela wymaga jawnej decyzji operatora. Właściciel nie dostaje wglądu w dane sportowe.
+3. Zgoda z One jest przenoszona tylko na zakresy `plan` i `treningi`. Pozostałe cztery zakresy dostają wpis `wymaga-potwierdzenia` i trafiają do `doPotwierdzenia` zawodnika. Każda decyzja migracyjna (pominięcie, decyzja operatora, potwierdzenie) jest zdarzeniem w dzienniku.
+
+Poza listą dyrekcji zostały trzy domeny oznaczone jako `proponowane`: sesje, żywienie, pomiary FIT (wszystkie po stronie One).
 
 ## Uruchomienie
 

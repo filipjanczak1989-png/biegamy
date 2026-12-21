@@ -6,6 +6,7 @@ export const SCHEMAT=1
 export const ROLE=['zawodnik','trener','wlasciciel','pracownik','administrator','klub','operator']
 export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','wizyty']
 export const PLATFORMA='platforma'
+export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia']
 const ZASTRZEZONE=['system',PLATFORMA]
 
 export const blad=(kod,tekst)=>Object.assign(Error(tekst),{kod})
@@ -40,7 +41,9 @@ const katalog={
   'zgoda.cofnieta':{org:true,pola:['odbiorca','zakres','wersja','powod'],
     ok:d=>idKonta(d.odbiorca)&&ZAKRESY.includes(d.zakres)&&Number.isSafeInteger(d.wersja)&&d.wersja>0&&etykieta(d.powod,200)===d.powod},
   'migracja.rekord':{org:false,pola:['zrodlo','klucz','skrot'],
-    ok:d=>nazwa(d.zrodlo)&&typeof d.klucz==='string'&&d.klucz.length>0&&d.klucz.length<=200&&/^[a-f0-9]{64}$/.test(d.skrot)}
+    ok:d=>nazwa(d.zrodlo)&&typeof d.klucz==='string'&&d.klucz.length>0&&d.klucz.length<=200&&/^[a-f0-9]{64}$/.test(d.skrot)},
+  'migracja.decyzja':{org:false,pola:['zrodlo','klucz','decyzja','powod'],
+    ok:d=>nazwa(d.zrodlo)&&typeof d.klucz==='string'&&d.klucz.length>0&&d.klucz.length<=200&&DECYZJE.includes(d.decyzja)&&etykieta(d.powod,200)===d.powod}
 }
 export const TYPY=Object.freeze(Object.keys(katalog))
 

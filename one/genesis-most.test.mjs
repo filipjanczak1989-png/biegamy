@@ -14,7 +14,7 @@ function swiat(){
   wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
   return g
 }
-const wszystkie=['plan','treningi','tetno','odczucia','zywienie','wizyty']
+const wszystkie=['plan','treningi']
 
 test('dane One odtworzone z Genesis są równoważne oryginałowi i uruchamiają platformę',()=>{
   const g=swiat()
