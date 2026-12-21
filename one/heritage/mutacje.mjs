@@ -9,7 +9,12 @@ const mutacje=[
   ['postep','postep','metry+=wynik.metry','metry=wynik.metry'],
   ['spolecznosc','spolecznosc','cel.zgloszenia.length>=3','cel.zgloszenia.length>=2'],
   ['spolecznosc','spolecznosc',"w==='znajomi'&&znajomy(id)","w==='znajomi'"],
-  ['serwer','http','t-x<5000','t-x<=5000']
+  ['serwer','http','t-x<5000','t-x<=5000'],
+  ['aktywnosci','kontrakt','z.zatwierdzona===true','true'],
+  ['aktywnosci','kontrakt','z.konto===k.konto','true'],
+  ['aktywnosci','kontrakt','m.kompletna===true','true'],
+  ['serwer','http','cofnij(q.kto)','void 0'],
+  ['akcje','akcje','!osoby.has(m.konto)','true']
 ]
 if(process.env.HERITAGE_MUTACJA!==undefined){
   const [plik,,przed,po]=mutacje[Number(process.env.HERITAGE_MUTACJA)]
