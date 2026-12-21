@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {przypisz,bilans,probnyHash} from './lapy.mjs'
+import {przypisz,bilans,czyProbka} from './lapy.mjs'
 import {zmiana} from './odczucia.mjs'
 // Osobna adnotacja do konkretnej wersji zlecenia. Nie tworzy aktywności.
 function wymagaj(ok,kod=400){
@@ -245,7 +245,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       const suma=(j,d)=>lapy.every(x=>x[j]!=null)?lapy.reduce((a,x)=>a+x[j],0)/d:null
       return {id:idWpisu([org,konto,w.trener,w.plan]),dostawca:'fit',zewnetrzny:null,
         start,koniec,data:new Date(start).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),
-        metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:hash===probnyHash,
+        metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:czyProbka(hash),
         plan:w.plan,bieg:w.bieg,typ:w.typ,termin:w.termin,wersja:w.wersja,
         aktualna:!!w.aktualna,dostep:teraz?.[2]===w.trener,aktywna:mapa.some(Boolean)}
     })
@@ -311,7 +311,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     let plik
     for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa]=JSON.parse(partia.dane)
-      plik={proba:hash===probnyHash,...(trener?{}:{hash,lapy,mapa,id:idWpisu(args)})}
+      plik={proba:czyProbka(hash),...(trener?{}:{hash,lapy,mapa,id:idWpisu(args)})}
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
         if(trener)delete w.start
         Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})

@@ -1,4 +1,4 @@
-import {probnyHash,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
+import {czyProbka,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -61,12 +61,13 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   function przygotuj({lapy,hash,mapa}){
     const etapy=kroki(b.odcinki)
     const {mapa:propozycje,warianty}=analizujLapy(lapy,etapy)
+    if(hash===r.plik?.hash)mapa=r.plik.mapa
     const wycofane=mapa&&!mapa.some(Boolean)
     if(wycofane)mapa=undefined
     const start=new Date(Date.UTC(1989,11,31)+lapy[0][0]*1000)
     const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     el(podglad,'h4','FIT · '+data+' · '+lapy.length+' okrążeń')
-    if(hash===probnyHash)el(podglad,'strong','Próba syntetyczna FIT')
+    if(czyProbka(hash))el(podglad,'strong','Próba syntetyczna FIT')
     if(r.ocena?.dlaTrenera)el(podglad,'p','Zmiana pomiarów wycofa udostępnienie oceny i okrążeń. Sprawdź je przed ponownym udostępnieniem.')
     if(data!==b.data)el(podglad,'p','Uwaga, termin planu to '+b.data+'. Sprawdź datę przed zatwierdzeniem.','uwaga')
     el(podglad,'p','Propozycje wynikają z kolejności, rodzaju i różnicy do 15% czasu lub dystansu. Sprawdź zwłaszcza identyczne powtórzenia. Zmień wybór, jeśli zegarek podzielił bieg inaczej.')
@@ -78,6 +79,15 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
       const label=el(podglad,'label','To korekta tego samego biegu. Zachowaj wcześniejsze pomiary w historii.')
       potwierdz=el(label,'input')
       potwierdz.type='checkbox'
+      if(r.plik.mapa.length===lapy.length&&r.plik.mapa.some(Boolean)){
+        el(podglad,'p','Nowy plik ma tyle samo okrążeń. Sprawdź ich kolejność przed zastosowaniem zapisanych numerów.')
+        przycisk(podglad,'Użyj poprzednich przypisań',()=>{
+          try{przypisz(lapy,b.odcinki,r.plik.mapa)}
+          catch{return 'Nie można przenieść przypisań. Sprawdź pomiary w nowym pliku.'}
+          pola.forEach((pole,i)=>{pole.value=r.plik.mapa[i];pole.onchange()})
+          return 'Przeniesiono przypisania do podglądu. Sprawdź je i zatwierdź.'
+        })
+      }
     }
     const pola=lapy.map((w,i)=>{
       const m=miary(w)

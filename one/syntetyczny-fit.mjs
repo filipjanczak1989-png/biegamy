@@ -1,10 +1,10 @@
 // Syntetyczny, minimalny podzbiór FIT do testów dekodera, bez śladu GPS.
-export function probaFit({czasy=[205,206,207,208,210,212],tetno=true}={}){
+export function probaFit({czasy=[205,206,207,208,210,212],tetno=true,dni=0}={}){
   const u16=n=>[n&255,n>>>8&255]
   const u32=n=>[...u16(n),...u16(n>>>16)]
   const pola=[[2,4,134],[7,4,134],[8,4,134],[9,4,134],[15,1,2],[19,2,132],[17,1,2],[23,1,0],[24,1,0],[25,1,0]]
   const rekordy=[64,0,0,0,0,1,0,1,0,0,4,65,0,0,19,0,pola.length,...pola.flat()]
-  let t=(Date.parse('2026-03-03T08:00:00Z')-Date.parse('1989-12-31T00:00:00Z'))/1000
+  let t=dni*86400+(Date.parse('2026-03-03T08:00:00Z')-Date.parse('1989-12-31T00:00:00Z'))/1000
   function lap(m,s,typ,hr,trigger=0){
     rekordy.push(1,...u32(t),...u32(s*1000),...u32(s*1000),...u32(m===null?0xffffffff:m*100),tetno?hr:255,...u16(typ===5?310:65535),typ===5?89:255,typ,trigger,1)
     t+=Math.ceil(s)

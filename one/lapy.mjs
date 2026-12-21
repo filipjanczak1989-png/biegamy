@@ -3,6 +3,12 @@
 // cykle/min (bez podwajania), intensity, lap_trigger.
 // Etykieta konkretnej próbki kontrolnej. Skrót z klienta nie poświadcza urządzenia.
 export const probnyHash='dc0218c5845970be70e9114dfd738c2f3a4fa81f68a655932398ca279f046afa'
+const probki=new Set([probnyHash,
+  'e6d502588238ab9c8ab377dc952073c249b15e097dd246c7cdf0c0c6d9959386',
+  'e745200666fd959425947d9dc5c5a74375edf35cecadb06a3696f803e27f92c6',
+  '69eddfdbbb99396d7142e65e32e39f44941cd3dc5ae1e318a9717edd0534db1c'
+])
+export const czyProbka=hash=>probki.has(hash)
 export const limitPliku=4*1024*1024
 function sprawdz(ok,tekst='Sprawdź dane okrążeń.'){
   if(!ok)throw Object.assign(Error(tekst),{kod:400})
