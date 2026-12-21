@@ -1,4 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto'
+import {aktywnosci} from './reguly.mjs'
+import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {wynik,zwyciezca} from './postep.mjs'
 
 function sprawdz(ok,kod=400){
@@ -31,16 +33,20 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
     const znajomy=id=>rel('znajomi',kto,id)||rel('znajomi',id,kto)
     const dostep=(id,w)=>id===kto||(!blok(kto,id)&&(w==='publiczny'||w==='znajomi'&&znajomy(id)))
     const profil=id=>osoba(id)&&dostep(id,osoba(id).widok)
-    const widac=p=>profil(p.autor)&&dostep(p.autor,p.widok)
+    const widoczny=x=>!x.ukryty||x.autor===kto
+    const widac=p=>widoczny(p)&&profil(p.autor)&&dostep(p.autor,p.widok)
     const ja=osoba(kto)
+    const mozePisac=aktywnosci(logi(org,kto),zegar()).some(z=>z.metry>=1000&&
+      z.typ.trim()!=='odpoczynek'&&!z.typ.startsWith('__badge__'))
+    function projekcja({zgloszenia,...dane}){return dane}
     function stan(){
       const osoby=s.osoby.filter(o=>profil(o.id)).map(o=>({...o,znajomy:znajomy(o.id),
         obserwuje:rel('obserwuj',kto,o.id),obserwujeMnie:rel('obserwuj',o.id,kto),
         otrzymane:rel('zapros',o.id,kto),wyslane:rel('zapros',kto,o.id)}))
-      const wpisy=s.wpisy.filter(widac).map(p=>({...p,komentarze:p.komentarze.filter(k=>profil(k.autor))}))
+      const wpisy=s.wpisy.filter(widac).map(p=>({...projekcja(p),komentarze:p.komentarze.filter(k=>widoczny(k)&&profil(k.autor)).map(projekcja)}))
       const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.do)
       const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&!blok(d.od,d.do))
-      return {kto,osoby,wpisy,pojedynki,blokady:moje('blok'),
+      return {kto,mozePisac,osoby,wpisy,pojedynki,blokady:moje('blok'),
         cele:s.cele?.[kto],relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
     }
     function wykonaj(q){
@@ -60,20 +66,32 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         s.cele[kto]={metry,sekundy,dni}
         return
       }
+      if(['post','komentarz','zglos'].includes(typ))sprawdz(mozePisac,403)
+      const dzis=x=>x.autor===kto&&kluczDaty(new Date(x.kiedy))===kluczDaty(new Date(teraz))
       if(typ==='post'){
+        sprawdz(s.wpisy.filter(dzis).length<10,429)
         sprawdz(widoki.includes(q.widok))
         s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,tresc:tekst(q.tresc),widok:q.widok,komentarze:[]})
         return
       }
-      if(['usun','komentarz','cofnij','usunKomentarz'].includes(typ)){
+      if(['zglos','usun','komentarz','cofnij','usunKomentarz'].includes(typ)){
         const p=s.wpisy.find(w=>w.id===id)
         sprawdz(p,404)
-        if(typ==='usunKomentarz'){
+        if(typ==='zglos'){
+          const cel=q.komentarz?p.komentarze.find(c=>c.id===q.komentarz):p
+          sprawdz(cel&&widac(p)&&profil(cel.autor)&&cel.autor!==kto&&!cel.ukryty,404)
+          sprawdz(['spam','obraza','nieodpowiednie','prywatnosc','inne'].includes(q.powod))
+          cel.zgloszenia??=[]
+          sprawdz(!cel.zgloszenia.some(x=>x.kto===kto),409)
+          cel.zgloszenia.push({kto,powod:q.powod})
+          if(cel.zgloszenia.length>=3)cel.ukryty=true
+        }else if(typ==='usunKomentarz'){
           const k=p.komentarze.find(c=>c.id===q.komentarz)
-          sprawdz(k&&k.autor===kto,404)
+          sprawdz(k&&(k.autor===kto||p.autor===kto),404)
           p.komentarze=p.komentarze.filter(c=>c!==k)
         }else if(typ==='komentarz'){
-          sprawdz(widac(p)&&!blok(kto,p.autor),404)
+          sprawdz(s.wpisy.flatMap(w=>w.komentarze).filter(dzis).length<30,429)
+          sprawdz(!p.ukryty&&widac(p)&&!blok(kto,p.autor),404)
           p.komentarze.push({autor:kto,tresc:tekst(q.tresc),id:randomUUID(),kiedy:teraz})
         }else{
           sprawdz(p.autor===kto,404)

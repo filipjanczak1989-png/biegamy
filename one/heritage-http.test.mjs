@@ -38,7 +38,7 @@ test('logo liczy czas serwera, dokładnie 5 s wypada z okna, pojedyncza historia
   let authorization=''
   const api=async q=>(await fetch(origin+'/api',{method:'POST',
     headers:{origin,authorization,'content-type':'application/json'},body:JSON.stringify(q)})).json()
-  authorization=(await api({typ:'wejdz',kto:'b2',kod:wydaj('b2')})).token
+  authorization=(await api({typ:'wejdz',kto:'solo',kod:wydaj('solo')})).token
   const klik=()=>api({typ:'logo',logo:true,kliki:7})
   await klik()
   teraz+=5000

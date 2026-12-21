@@ -20,7 +20,7 @@ for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmier
 }
 const mime={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',ttf:'font/ttf'}
 const odmowa=kod=>{throw Object.assign(Error(),{kod})}
-const konta=['demo','b2','solo']
+const konta=['demo','b2','solo','b3','b4']
 export function laboratorium(plik=':memory:',zegar=Date.now){
   const db=new DatabaseSync(plik)
   const kody=bilety(zegar),sesje=new Map()
@@ -28,7 +28,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
   db.exec('CREATE TABLE IF NOT EXISTS heritage_start(id INTEGER PRIMARY KEY, czas INTEGER)')
   db.prepare('INSERT OR IGNORE INTO heritage_start VALUES(1,?)').run(zegar())
   const start=db.prepare('SELECT czas FROM heritage_start').get().czas
-  const logi=(_,k)=>k==='demo'?[{id:'przyklad',wersja:1,typ:'Spokojny',zrodlo:'gps',metry:5000,
+  const logi=(_,k)=>k!=='solo'?[{id:'przyklad',wersja:1,typ:'Spokojny',zrodlo:'gps',metry:5000,
     sekundy:1600,utc:start,aktywna:true}]:[]
   const grupa=spolecznosc(db,{logi,zegar})
   const org='proba'
@@ -105,7 +105,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   wymagajNode()
   const {http,wydaj}=laboratorium(process.argv[2]??':memory:')
-  http.listen(8193,'127.0.0.1',()=>console.log(adres(http),'• wpisz demo, b2 lub solo'))
+  http.listen(8193,'127.0.0.1',()=>console.log(adres(http),'• wpisz demo, b2, b3, b4 lub solo'))
   const rl=createInterface({input:process.stdin})
   rl.on('line',k=>{if(konta.includes(k))console.log('Kod na dwie minuty',wydaj(k))})
   rl.once('close',()=>http.close())

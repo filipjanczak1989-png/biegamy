@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {spolecznosc} from './heritage/spolecznosc.mjs'
 function proba(opcje){
   const baza=new DatabaseSync(':memory:')
-  const s=spolecznosc(baza,opcje)
+  const s=spolecznosc(baza,{logi:()=>[{id:'t',wersja:1,typ:'Spokojny',metry:1000,utc:1,zrodlo:'gps',aktywna:true}],...opcje})
   let n=0
   const p=(kto,org='studio')=>({kto,org})
   const stan=(k,o)=>s.czytaj(p(k,o))
@@ -60,4 +60,27 @@ test('zaproszenie, wyłącznie adresat, brak wglądu osoby trzeciej, zamrożenie
   t+=3*86400000
   assert.equal(z('a','przelicz',d).pojedynki[0].wygrana,'autor')
   assert.throws(()=>z('b','przelicz',d))
+})
+test('bramka kilometra, moderacja trzech kont i dzienna granica Warszawy',()=>{
+  const brak=proba({logi:()=>[]})
+  const q={tresc:'wpis',widok:'publiczny'}
+  assert.throws(()=>brak.z('a','post',null,q),{kod:403})
+  let czas=Date.parse('2026-03-29T21:59:59Z')
+  const {z,stan}=proba({zegar:()=>czas})
+  z('d','profil',null,{nazwa:'d',widok:'publiczny'})
+  const p=z('a','post',null,q).wpisy[0]
+  const k=z('b','komentarz',p.id,q).wpisy[0].komentarze[0]
+  z('a','usunKomentarz',p.id,{komentarz:k.id})
+  assert.deepEqual(stan('c').wpisy[0].komentarze,[])
+  z('b','zglos',p.id,{powod:'spam'})
+  assert.throws(()=>z('b','zglos',p.id,{powod:'inne'}),{kod:409})
+  z('c','zglos',p.id,{powod:'inne'})
+  assert.ok(!JSON.stringify(stan('a')).includes('spam'))
+  z('d','zglos',p.id,{powod:'obraza'})
+  assert.equal(stan('b').wpisy.length,0)
+  assert.ok(stan('a').wpisy[0].ukryty)
+  for(let i=1;i<10;i++)z('a','post',null,q)
+  assert.throws(()=>z('a','post',null,q),{kod:429})
+  czas+=1000
+  assert.equal(z('a','post',null,q).wpisy.length,11)
 })

@@ -45,6 +45,7 @@ const imie=id=>stan.osoby.find(o=>o.id===id)?.nazwa??'Profil niedostępny'
 async function api(q){
   const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:token},body:JSON.stringify(q)})
   if(r.status===401){wyczysc();throw Error('Kod lub sesja wygasły. Poproś o nowy kod.')}
+  if(r.status===429)throw Error('Osiągnięto dzienny limit. Wróć jutro.')
   if(!r.ok)throw Error(r.status===409?'Dane się zmieniły. Odśwież widok.':'Brak dostępu lub nieprawidłowe dane. Sprawdź pola i uprawnienia.')
   return r.json()
 }
@@ -86,14 +87,25 @@ function przejdz(nazwa,kto=''){
     await rysuj()
   })
 }
+function zgloszenie(root,id,komentarz){
+  if(!stan.mozePisac)return
+  const w=el('details')
+  w.append(el('summary','Zgłoś'))
+  const powod=pole(w,'Powód','spam',{spam:'Spam',obraza:'Obraza',nieodpowiednie:'Nieodpowiednie',prywatnosc:'Prywatność',inne:'Inne'})
+  w.append(akcja('Wyślij zgłoszenie','zglos',id,()=>({komentarz,powod:powod.value})))
+  root.append(w)
+}
 function tablica(){
   if(autor){
     ekran.append(el('h2','Historia • '+imie(autor)),guzik('Wróć do tablicy',()=>przejdz('Tablica')))
   }else{
     const a=karta(ekran,'Co u Ciebie, '+imie(stan.kto)+'?')
+    if(!stan.mozePisac)a.append(el('p','Pierwszy trening od 1 km odblokuje pisanie.'))
+    else{
     const tresc=pole(a,'Nowy wpis','',null,'textarea')
     const widok=pole(a,'Widoczność','znajomi',widoki)
     a.append(akcja('Opublikuj','post',null,()=>({tresc:tresc.value,widok:widok.value}),'glowny'))
+    }
     ekran.append(rzad(...['Wszystkie','Obserwowani','Moje'].map(x=>guzik(x,()=>{
       filtr=x;przejdz('Tablica')
     },filtr===x?'glowny':''))))
@@ -104,12 +116,17 @@ function tablica(){
     const a=karta(ekran,imie(p.autor))
     a.append(el('small',data(p.kiedy)+' · '+widoki[p.widok]),el('p',p.tresc))
     if(p.autor===stan.kto)a.append(rzad(akcja('Cofnij udostępnienie','cofnij',p.id),akcja('Usuń wpis','usun',p.id)))
+    else zgloszenie(a,p.id)
+    if(p.ukryty)a.append(el('p','Wpis ukryty po zgłoszeniach.'))
     for(const k of p.komentarze){
       const w=el('div','','komentarz')
       w.append(el('strong',imie(k.autor)),el('p',k.tresc))
-      if(k.autor===stan.kto)w.append(akcja('Usuń komentarz','usunKomentarz',p.id,()=>({komentarz:k.id})))
+      if(k.ukryty)w.append(el('p','Komentarz ukryty po zgłoszeniach.'))
+      if(k.autor!==stan.kto)zgloszenie(w,p.id,k.id)
+      if(k.autor===stan.kto||p.autor===stan.kto)w.append(akcja('Usuń komentarz','usunKomentarz',p.id,()=>({komentarz:k.id})))
       a.append(w)
     }
+    if(!stan.mozePisac||p.ukryty)continue
     const komentarz=pole(a,'Komentarz','')
     a.append(akcja('Dodaj komentarz','komentarz',p.id,()=>({tresc:komentarz.value})))
   }
