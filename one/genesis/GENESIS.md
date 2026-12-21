@@ -68,3 +68,47 @@ Logowania (zostaje w One), trasy HTTP, podłączenia do Heritage, prawdziwych da
 - `daneOne(..., {pakiet})`: pakiet nowej organizacji dostarcza One (stała albo funkcja).
 - Schemat bazy w wersji 3 (tabele `g_zaproszenia`, `g_powiazania`), z podniesieniem z wersji 1 i 2 bez utraty dziennika. Katalog zdarzeń ma 20 typów.
 - Testy 43, mutacje 68, wszystkie wykryte.
+
+## Pakiet IV: dopuszczenie organizacji do bramki FIT, okres zgody per zakres
+
+**Stan dzisiejszy: nic nie zostało otwarte.** Bramka FIT One (`one/bramka-fit.mjs`) przyjmuje wyłącznie organizacje `bm`, `klub`, `fit`. Ten pakiet niczego do tej listy nie dodaje. Dokłada drugi zamek po stronie tożsamości i opisuje, co musi się stać, żeby lista mogła kiedyś zniknąć.
+
+### Decyzja
+
+- `dopusc(autor,{org,bramka:'import-fit',tryb:'syntetyczny',powod})`: tylko operator platformy albo serwer. Operator nie dopuszcza organizacji, w której sam ma rolę.
+- `cofnijDopuszczenie(autor,{org,bramka,powod})`: operator, serwer albo właściciel organizacji. Zawęzić może więcej osób niż otworzyć.
+- `dopuszczenia(autor,org)`: stan, tryb, powód, wersja. Dla operatora i zarządców.
+- `moze({konto,org,rola:'zawodnik',akcja:'import.zatwierdz',cel:konto})`: czynne konto, aktywna rola zawodnika, własne dane i aktywne dopuszczenie organizacji.
+- Dopuszczenie nie wynika z założenia organizacji, z pakietu, z roli właściciela ani z migracji. Podniesienie schematu nikogo nie dopuszcza.
+
+Każda decyzja to zdarzenie w dzienniku (`dopuszczenie.nadane`, `dopuszczenie.cofniete`) z autorem, powodem i numerem wersji. Schemat bazy w wersji 4, z podniesieniem z wersji 1, 2 i 3.
+
+### Most `one/genesis/most-fit.mjs`
+
+`portImportu(g,{sesja,port})` opakowuje port importu One. Pyta Genesis przed zapisem i drugi raz w `potwierdz`, czyli wewnątrz transakcji One tuż przed COMMIT. Zgoda Genesis nigdy nie zastępuje odmowy One: warunki łączy **i**, nie **lub**.
+
+`sprawdzKontraktFit(probka)` to testy kontraktowe: brak dopuszczenia, cudza rola, cofnięcie w trakcie zapisu, wyjątek w potwierdzeniu, ponowienie po cofnięciu, zachowanie historii i to, że sama zgoda Genesis nie otwiera organizacji spoza listy One. Przechodzi je dzisiejsza prawdziwa bramka (test w Convergence).
+
+### Droga do dowolnych nowych organizacji
+
+1. Lokalna Astra zastępuje stałą listę funkcją od gospodarza, z dzisiejszą listą jako domyślną:
+
+```js
+export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k.org)}={}){
+  // w zatwierdz, w tym samym miejscu transakcji co dziś:
+  wymagaj(dopuszczona(k)===true,403)
+```
+
+   `dopuszczona` jest synchroniczna, dostaje kontekst sesji ustalony przez serwer (nigdy pola żądania) i zamyka się przy błędzie: wyjątek albo cokolwiek innego niż `true` to odmowa.
+2. Gospodarz podaje `dopuszczona:k=>decyzjaImportu(g,k).ok`. Dopiero wtedy o nowych organizacjach decyduje Genesis.
+3. Ostatni punkt kontraktu („sama zgoda Genesis nie rozszerza listy One”) zostaje świadomie odwrócony w tym samym commicie, z decyzją dyrekcji.
+
+### Czego wymaga tryb danych rzeczywistych
+
+Wartości `rzeczywisty` nie ma w kontrakcie i Genesis ją odrzuca. Jej dodanie wymaga wcześniej: decyzji dyrekcji, prawdziwego uwierzytelnienia (sesja z `laboratoryjna:false`), niezależnego audytu bramki i mostu, ustalenia, czym jest dowód pochodzenia pliku (dziś serwer nie potwierdza urządzenia ani GPS), zasad przechowywania i usuwania oraz podstawy prawnej przetwarzania danych.
+
+### Okres zgody per zakres
+
+`daneOne` podaje dla każdego zawodnika `okresy:{plan,treningi}`: numer ostatniej decyzji wobec bieżącego trenera. One wiąże z nim to, co trener widzi. Bez tego ponowna zgoda na treningi odsłaniała importy zatwierdzone przed jej cofnięciem.
+
+Testy 48, mutacje 81, wszystkie wykryte.

@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,20)
+  assert.equal(TYPY.length,22)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:1,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
@@ -177,7 +177,7 @@ test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać'
   assert.ok(lista.every(e=>TYPY.includes(e.typ)&&e.schemat===1))
   assert.deepEqual(g.zdarzenia({org:'studio',podmiot:'ola'}).map(e=>e.typ),['czlonkostwo.nadane','relacja.utworzona'])
   assert.equal(g.zdarzenia({od:lista.at(-1).nr}).length,0)
-  assert.equal(AKCJE.length,13)
+  assert.equal(AKCJE.length,14)
   assert.equal(ZAKRESY.length,6)
 })
 
@@ -342,4 +342,60 @@ test('zmiana nazwy organizacji: tylko właściciel lub operator, z historią w d
   g.zmienOrganizacje('op',{org:'klub',nazwa:'Klub po zmianie'})
   assert.deepEqual(g.zdarzenia({org:'studio',podmiot:'studio'}).map(z=>z.typ),['organizacja.utworzona','organizacja.zmieniona'])
   g.odtworz()
+})
+
+test('dopuszczenie organizacji do bramki: jawna decyzja operatora, nic nie dzieje się samo',()=>{
+  const g=swiat()
+  const q={org:'studio',bramka:'import-fit',tryb:'syntetyczny',powod:'próba na danych syntetycznych'}
+  const moze=(konto='ola',rola='zawodnik',cel=konto,org='studio')=>g.moze({konto,org,rola,akcja:'import.zatwierdz',cel})
+  assert.deepEqual(moze(),{ok:false,powod:'organizacja bez dopuszczenia'})
+  // Właściciel, administrator, trener i zawodnik nie dopuszczą organizacji. Operator tak, ale nie własnej.
+  for(const autor of ['ewa','adam','tomek','ola'])assert.throws(()=>g.dopusc(autor,q),kod(403),autor)
+  g.utworzOrganizacje(SYSTEM,{id:'operatora',nazwa:'Organizacja operatora',wlasciciel:'op'})
+  assert.throws(()=>g.dopusc('op',{...q,org:'operatora'}),kod(403),'operator nie dopuszcza własnej organizacji')
+  for(const zle of [{...q,tryb:'rzeczywisty'},{...q,tryb:undefined},{...q,bramka:'inna'},{...q,org:'platforma'},{...q,powod:''},{...q,powod:'A\u202eB'},{...q,org:'Zła Nazwa'},{...q,dodatkowe:1},null]){
+    assert.throws(()=>g.dopusc('op',zle),kod(400),JSON.stringify(zle))
+  }
+  assert.throws(()=>g.dopusc('op',{...q,org:'nieznana'}),kod(404))
+  assert.deepEqual(moze(),{ok:false,powod:'organizacja bez dopuszczenia'},'odmowy niczego nie otworzyły')
+  g.dopusc('op',q,'d1')
+  assert.deepEqual(g.dopusc('op',q,'d1'),{powtorzenie:true,zdarzenia:0})
+  assert.throws(()=>g.dopusc('op',{...q,powod:'inny'},'d1'),kod(409))
+  assert.throws(()=>g.dopusc('op',q),kod(409),'już dopuszczona')
+  assert.deepEqual(moze(),{ok:true,powod:'dopuszczenie organizacji'})
+  // Dopuszczenie dotyczy organizacji, nie zdejmuje żadnej kontroli osoby i roli.
+  assert.equal(moze('tomek','trener','ola').ok,false,'trener nie zatwierdza importu')
+  assert.equal(moze('ewa','wlasciciel').ok,false)
+  assert.equal(moze('ola','zawodnik','tomek').ok,false,'cudze dane')
+  assert.equal(g.moze({konto:'ola',org:'studio',rola:'zawodnik',akcja:'import.zatwierdz'}).ok,false,'cel musi być wskazany')
+  assert.equal(moze('ola','zawodnik','ola','klub').ok,false,'dopuszczenie nie przechodzi na inną organizację')
+  g.zawiesKonto('op',{id:'ola',powod:'weryfikacja'})
+  assert.equal(moze().ok,false)
+  g.przywrocKonto('op',{id:'ola'})
+  const [d]=g.dopuszczenia('ewa','studio')
+  assert.deepEqual([d.bramka,d.stan,d.tryb,d.powod,d.wersja],['import-fit','aktywne','syntetyczny',q.powod,1])
+  assert.throws(()=>g.dopuszczenia('ola','studio'),kod(403))
+  assert.ok(g.powiadomienia('ewa','studio').some(z=>z.typ==='Organizacja dopuszczona do zatwierdzania FIT'))
+  assert.ok(!g.powiadomienia('ola','studio').some(z=>z.typ.includes('FIT')))
+  // Zawęzić może także właściciel. Otworzyć ponownie już nie.
+  const c={org:'studio',bramka:'import-fit',powod:'rezygnacja'}
+  for(const autor of ['adam','tomek','ola'])assert.throws(()=>g.cofnijDopuszczenie(autor,c),kod(403),autor)
+  g.cofnijDopuszczenie('ewa',c)
+  assert.equal(moze().ok,false)
+  assert.throws(()=>g.cofnijDopuszczenie('ewa',c),kod(409))
+  assert.throws(()=>g.dopusc('ewa',q),kod(403))
+  g.dopusc('op',q)
+  assert.equal(g.dopuszczenia(SYSTEM,'studio')[0].wersja,3)
+  assert.deepEqual(g.zdarzenia({org:'studio',podmiot:'studio',limit:5000}).map(z=>z.typ).filter(t=>t.startsWith('dopuszczenie.')),
+    ['dopuszczenie.nadane','dopuszczenie.cofniete','dopuszczenie.nadane'])
+  assert.ok(g.sprawdz().ok)
+  g.odtworz()
+})
+
+test('nowa organizacja nie dostaje dopuszczenia: ani założona samodzielnie, ani przez operatora',()=>{
+  const g=swiat()
+  g.zalozOrganizacje('ola',{id:'moja',nazwa:'Moja',trener:true})
+  g.utworzOrganizacje('op',{id:'nowa',nazwa:'Nowa',wlasciciel:'tomek'})
+  for(const org of ['moja','nowa'])assert.deepEqual(g.dopuszczenia(SYSTEM,org),[])
+  assert.ok(!g.zdarzenia({limit:5000}).some(z=>z.typ.startsWith('dopuszczenie.')))
 })
