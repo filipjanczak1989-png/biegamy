@@ -63,10 +63,18 @@ with Popen(['node','serwer.mjs','--demo'],cwd=Path(__file__).parent,stdin=PIPE,s
                 if n=='Odznaki':
                     expect(a.get_by_text('Pierwszy krok',exact=True)).to_be_visible()
                     assert a.evaluate('Promise.all([...document.images].map(i=>i.decode())).then(()=>true)')
+            # Drugie logowanie na tym samym koncie wygasza poprzednią kartę.
+            c=browser.new_page(viewport={'width':320,'height':800})
+            c.route('**/*',lambda route: route.continue_() if route.request.url.startswith(url+'/') else route.abort())
+            zaloguj(c,'b2')
+            szerokosc(c)
+            klik(b,'Odśwież')
+            expect(b.locator('#widok')).to_be_empty()
+            expect(b.locator('#login')).to_be_visible()
             klik(a,'Wyloguj')
             expect(a.locator('#widok')).to_be_empty()
             assert not errors, errors
             browser.close()
-            print('OK · profile, znajomi, wpis, komentarz, cofnięcie, cele, odznaki, wylogowanie')
+            print('OK · profile, znajomi, wpis, komentarz, cofnięcie, cele, odznaki, stara sesja, wylogowanie')
     finally:
         serwer.stdin.close()

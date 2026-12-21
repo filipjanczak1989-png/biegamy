@@ -85,3 +85,35 @@ test('bramka kilometra, moderacja trzech kont i dzienna granica Warszawy',()=>{
   czas+=1000
   assert.equal(z('a','post',null,q).wpisy.length,11)
 })
+
+test('brama One izoluje te same identyfikatory kont, odcina stare sesje i cofa zapis po zmianie praw',async()=>{
+  const {bramaSpolecznosci}=await import('./heritage/polecenia.mjs')
+  const db=new DatabaseSync(':memory:')
+  const grupa=spolecznosc(db,{logi:()=>[{id:'t',wersja:1,typ:'Spokojny',metry:1000,utc:1,zrodlo:'gps',aktywna:true}]})
+  const sesje=new Map()
+  for(const org of ['a','b'])for(const konto of ['ja','ty']){
+    sesje.set(org+konto,{org,konto,uzytkownik:org+konto,rewizja:1,rewizjaSesji:1,prawa:['spolecznosc']})
+  }
+  const wykonaj=bramaSpolecznosci(grupa,s=>sesje.get(s))
+  const stan={typ:'stan'}
+  for(const s of sesje.keys())wykonaj(s,{typ:'profil',klucz:'start',nazwa:s,widok:'publiczny'})
+  const q={typ:'post',klucz:'post',tresc:'tylko grupa a',widok:'publiczny'}
+  const id=wykonaj('aja',q).wpisy[0].id
+  assert.equal(wykonaj('aja',Object.fromEntries(Object.entries(q).reverse())).wpisy.length,1)
+  assert.equal(wykonaj('aty',stan).wpisy[0].id,id)
+  assert.equal(wykonaj('bja',stan).wpisy.length,0)
+  assert.throws(()=>wykonaj('bja',{typ:'komentarz',klucz:'k',id,tresc:'x'}),{kod:404})
+  assert.throws(()=>wykonaj('bty',{typ:'zglos',klucz:'r',id,powod:'spam'}),{kod:404})
+  assert.throws(()=>wykonaj('bja',{...q,org:'a'}),{kod:400})
+  wykonaj('aja',{typ:'cofnij',id,klucz:'c'})
+  assert.equal(wykonaj('aty',stan).wpisy.length,0)
+  assert.equal(wykonaj('aja',q).wpisy[0].widok,'prywatny')
+  sesje.get('aty').rewizja++
+  assert.throws(()=>wykonaj('aty',stan),{kod:403})
+  let n=0
+  const utrata=bramaSpolecznosci(grupa,s=>++n===1?sesje.get(s):null)
+  assert.throws(()=>utrata('bja',q),{kod:403})
+  assert.equal(wykonaj('bja',stan).wpisy.length,0)
+  assert.equal(wykonaj('bja',{...q,tresc:'grupa b'}).wpisy.length,1)
+  db.close()
+})

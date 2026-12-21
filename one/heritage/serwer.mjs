@@ -6,7 +6,7 @@ import {createInterface} from 'node:readline'
 import {DatabaseSync} from 'node:sqlite'
 import {bilety} from '../bilety.mjs'
 import {adres} from '../port.mjs'
-import {polecenie} from './polecenia.mjs'
+import {polecenie,bramaSpolecznosci} from './polecenia.mjs'
 import {portAktywnosci} from './aktywnosci.mjs'
 import {probki} from './probki.mjs'
 import {spolecznosc} from './spolecznosc.mjs'
@@ -56,16 +56,19 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
     }
     return {org,konto,uzytkownik:p.kto,rewizja:dostep.rewizja,prawa:dostep.prawa}
   }})
-  const grupa=spolecznosc(db,{zegar,logi:(organizacja,konto,zakres,p)=>{
-    if(!p.token)return [] // wyłącznie inicjalizacja lokalnych profili
+  const grupa=spolecznosc(db,{zegar,logi:(organizacja,konto,zakres,podmiot)=>{
+    const p=podmiot.sesja
+    if(!p)return [] // wyłącznie inicjalizacja lokalnych profili
     if(organizacja!==org)odmowa(403)
     if(zakres==='pisanie'&&!sprawdzSesje(p).prawa.includes('pisanie'))return []
     return port({p,konto},zakres).zmiany
   }})
   for(const kto of konta)grupa.zmien({org,kto},{klucz:'start',typ:'profil',nazwa:'Zawodnik '+kto,widok:'publiczny'})
+  const tablica=bramaSpolecznosci(grupa,p=>({...sprawdzSesje(p),org,konto:p.kto,
+    uzytkownik:p.kto,rewizjaSesji:p.rewizja}))
   async function sport(p,logo=false){
     const m=port({p,konto:p.kto},'sport')
-    const t=zegar(),stan=grupa.czytaj(p)
+    const t=zegar(),stan=tablica(p,{typ:'stan'})
     const znajomi=stan.relacje.filter(r=>r.typ==='znajomi')
     const fakty={logo,wyslane:stan.pojedynki.filter(d=>d.od===p.kto).length,
       wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(d.od===p.kto?'autor':'adresat')).length,
@@ -132,7 +135,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
         sprawdzSesje(p)
         return res.end(JSON.stringify(dane))
       }
-      res.end(JSON.stringify(q.typ==='stan'?grupa.czytaj(p):grupa.zmien(p,q)))
+      res.end(JSON.stringify(tablica(p,q)))
     }catch(e){
       res.statusCode=e.kod??(e instanceof SyntaxError?400:500)
       res.end('{}')

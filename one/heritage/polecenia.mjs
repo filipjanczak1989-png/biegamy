@@ -20,3 +20,29 @@ export function polecenie(q){
   for(const k of Object.keys(q))if(!dozwolone.has(k))blad()
   return q
 }
+
+// Granica dla routera One. Sesja jest nieprzezroczystym uchwytem serwera.
+// Rewizja związana przy logowaniu nie może się zmienić w trakcie zapisu.
+export function bramaSpolecznosci(grupa,autoryzuj){
+  return function wykonaj(sesja,q){
+    polecenie(q)
+    if(odczyty.has(q.typ)&&q.typ!=='stan')throw Object.assign(Error('Poza tablicą'),{kod:400})
+    function tozsamosc(){
+      const k=autoryzuj(sesja)
+      if(!k||k.rewizja!==k.rewizjaSesji||!Number.isSafeInteger(k.rewizja)||k.rewizja<0||
+        !Array.isArray(k.prawa)||!k.prawa.includes('spolecznosc')||
+        ![k.org,k.konto,k.uzytkownik].every(x=>typeof x==='string'&&/^[a-z0-9_-]{1,48}$/.test(x))){
+        throw Object.assign(Error('Sesja niedostępna'),{kod:403})
+      }
+      return [k.org,k.konto,k.uzytkownik,k.rewizja]
+    }
+    const zakres=tozsamosc()
+    const sprawdz=()=>{
+      if(JSON.stringify(zakres)!==JSON.stringify(tozsamosc()))throw Object.assign(Error('Zmiana sesji'),{kod:403})
+    }
+    const p={org:zakres[0],kto:zakres[1],sesja,sprawdz}
+    const wynik=q.typ==='stan'?grupa.czytaj(p):grupa.zmien(p,q)
+    sprawdz()
+    return wynik
+  }
+}

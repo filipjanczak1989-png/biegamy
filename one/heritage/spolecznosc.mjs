@@ -48,7 +48,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
       const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.do)
       const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&!blok(d.od,d.do))
       return {kto,mozePisac,osoby,wpisy,pojedynki,blokady:moje('blok'),
-        cele:s.cele?.[kto],relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
+        cele:s.cele&&Object.hasOwn(s.cele,kto)?s.cele[kto]:undefined,relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
     }
     function wykonaj(q){
       const {typ,id}=q,teraz=zegar()
@@ -64,7 +64,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         const {metry,sekundy,dni}=q
         sprawdz([metry,sekundy,dni].every(x=>Number.isSafeInteger(x)&&x>0)&&dni<=7)
         s.cele??={}
-        s.cele[kto]={metry,sekundy,dni}
+        Object.defineProperty(s.cele,kto,{value:{metry,sekundy,dni},enumerable:true,configurable:true})
         return
       }
       if(['post','komentarz','zglos'].includes(typ))sprawdz(mozePisac,403)
@@ -163,18 +163,21 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
   function czytaj(p){return kontekst(p,dane(p.org)).stan()}
   function zmien(p,q){
     sprawdz(q&&typeof q.klucz==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(q.klucz))
-    const podpis=createHash('sha256').update(JSON.stringify(q)).digest('hex')
+    // Starsze wpisy używają kolejności pól pierwszego żądania.
+    const hash=tekst=>createHash('sha256').update(tekst).digest('hex')
+    const podpis='v2:'+hash(JSON.stringify(Object.entries(q).sort(([a],[b])=>a<b?-1:a>b?1:0)))
     const args=[p.org,p.kto,q.klucz]
     db.exec('BEGIN IMMEDIATE')
     try{
       const s=dane(p.org),k=kontekst(p,s)
       const stary=bylo.get(...args)
-      if(stary)sprawdz(stary.podpis===podpis,409)
+      if(stary)sprawdz(stary.podpis===podpis||stary.podpis===hash(JSON.stringify(q)),409)
       else{
         k.wykonaj(q)
         zapisz.run(p.org,JSON.stringify(s))
         zapamietaj.run(...args,podpis)
       }
+      p.sprawdz?.()
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
     return czytaj(p)
