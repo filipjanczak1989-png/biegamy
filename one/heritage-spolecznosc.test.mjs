@@ -75,6 +75,7 @@ test('bramka kilometra, moderacja trzech kont i dzienna granica Warszawy',()=>{
   z('b','zglos',p.id,{powod:'spam'})
   assert.throws(()=>z('b','zglos',p.id,{powod:'inne'}),{kod:409})
   z('c','zglos',p.id,{powod:'inne'})
+  assert.equal(stan('d').wpisy.length,1)
   assert.ok(!JSON.stringify(stan('a')).includes('spam'))
   z('d','zglos',p.id,{powod:'obraza'})
   assert.equal(stan('b').wpisy.length,0)
