@@ -49,6 +49,17 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
   const w=await izolowane(['sh','-c','"$BM_CHROMIUM" '+lokalny.address().port],{chrome:atrapa})
   assert.equal(w.kod,0)
   assert.deepEqual(w.nieoczekiwane,[{host:'cdn.jsdelivr.net',ile:1,rodzaj:'nieoczekiwany'}])
+  // Próby w Pythonie (Heritage) szukają przeglądarki po nazwie w PATH i dostają to samo opakowanie.
+  const poNazwie=await izolowane(['sh','-c','chromium '+lokalny.address().port],{chrome:atrapa})
+  assert.equal(poNazwie.kod,0)
+  assert.deepEqual(poNazwie.nieoczekiwane,[{host:'cdn.jsdelivr.net',ile:1,rodzaj:'nieoczekiwany'}])
+})
+
+test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
+  const proby=readFileSync(new URL('./convergence/proby.mjs',import.meta.url),'utf8')
+  for(const wzor of ["['--world']","['heritage']","['control-center']","one/heritage/proba.py","one/convergence/proba.py"])assert.ok(proby.includes(wzor),wzor)
+  assert.match(readFileSync(new URL('./convergence/proba.py',import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
+  assert.match(readFileSync(new URL('./heritage/proba.py',import.meta.url),'utf8'),/shutil\.which\('chromium'\)/,'próba Heritage nadal szuka przeglądarki po nazwie')
 })
 
 test('kopia oryginalnego wejścia podawana próbie nie zawiera wskazówek połączeń',()=>{
