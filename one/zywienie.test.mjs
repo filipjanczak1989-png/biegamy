@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {klub} from './klub.mjs'
 import {platforma} from './platforma.mjs'
 import {dane} from './dane.mjs'
-import {dniPosilkow,bilansPosilkow,przelicz} from './posilki.mjs'
+import {dniPosilkow,bilansPosilkow,przelicz,kuchnia} from './posilki.mjs'
 
 test('Daty bez przesuwania dni przy zmianie czasu i roku',()=>{
   const dni=data=>dniPosilkow({data},data)
@@ -171,4 +171,59 @@ test('Siedem dni spożycia na przełomie roku i zmiana przepisu bez zmiany histo
     assert.deepEqual(porownajMakro(dzien('kuchnia'),b.dni),{ile:7,braki:0,puste:0,zapis:[50,31,205],cel:[560,420,1540]})
     assert.equal(dzien('posilkiDnia',{data:dni[0]}).kcal,300)
   }finally{k.zamknij()}
+})
+
+test('Korekta etykiety zachowuje identyfikator, przepis i spożycie do jawnego przeliczenia receptury',t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'one-etykieta-')),'klub.db')
+  let k=klub(plik)
+  t.after(()=>k.zamknij())
+  const data='2026-03-29'
+  const p=platforma(dane,()=>Date.parse(data+'T09:00Z'))
+  const s=p.otworz('b2','bm','zawodnik')
+  const zapisz=(q={},id=s)=>k.wykonaj(p,id,'kuchnia',q)
+  const a={title:'Płatki',wersja:0,data,kcal:300,bialko:10,tluszcz:5,wegle:55}
+  zapisz(a)
+  zapisz({...a,title:'Inny',wersja:1})
+  const danie={title:'Owsianka',wersja:2,data,ingredients:[{id:1,gramy:150}],instrukcja:'Wymieszaj.'}
+  const stare=zapisz(danie).przepisy[0]
+  k.wykonaj(p,s,'porcja',{gramy:150,kcal:300,bialko:10,tluszcz:5,wegle:55,pora:0,data,klucz:'a'.repeat(32)})
+  const korekta={...a,title:'Nowa etykieta',produktId:1,wersja:3,kcal:320,bialko:15}
+  for(const z of [{produktId:5},{title:'INNY'},{wersja:1}]){
+    assert.throws(()=>zapisz({...korekta,...z}),{kod:409})
+  }
+  assert.throws(()=>zapisz({...korekta,tluszcz:99}),{kod:400})
+  assert.throws(()=>zapisz(korekta,p.otworz('demo','bm','trener')),{kod:403})
+  assert.throws(()=>zapisz(korekta,p.otworz('demo','bm','zawodnik')),{kod:409})
+  const stan=zapisz(korekta)
+  k.zamknij()
+  k=klub(plik)
+  assert.deepEqual(zapisz(korekta),stan)
+  assert.deepEqual(stan.produkty.map(x=>[x.id,x.kcal]),[[1,320],[2,300]])
+  assert.deepEqual(stan.przepisy[0],{...stare,zmianaEtykiety:true})
+  const zmien={...danie,wersja:4,przepisId:stare.id}
+  assert.throws(()=>zapisz(zmien),{kod:409})
+  const nowy=zapisz({...zmien,przelicz:true}).przepisy[0]
+  assert.equal(nowy.id,stare.id)
+  assert.equal(nowy.kcal,320)
+  assert.equal(nowy.ingredients[0].item,korekta.title)
+  assert.equal(nowy.zmianaEtykiety,undefined)
+  const tydzien=k.wykonaj(p,s,'tydzienPosilkow',{data})
+  assert.equal(tydzien.kcal,450)
+  assert.deepEqual(tydzien.makro,[15,7.5,82.5])
+})
+
+test('Składnik sprzed wprowadzenia identyfikatorów nie przechodzi na nowy produkt o dawnej nazwie',()=>{
+  const data='2026-03-29'
+  const a={title:'Mleko',kcal:60,bialko:4,tluszcz:3,wegle:5}
+  const produkt={...a,id:1}
+  const przepis={...a,title:'Napój',id:2,ingredients:[{item:'Mleko',gramy:100}],instrukcja:''}
+  const stare={wersja:2,cele:[],produkty:[produkt],przepisy:[przepis]}
+  const korekta=kuchnia(stare,{...a,data,title:'Mleko 1',kcal:50,produktId:1,wersja:2},data)
+  assert.deepEqual(przepis.ingredients,[{item:'Mleko',gramy:100}])
+  assert.equal(korekta.przepisy[0].ingredients[0].id,1)
+  const stan=kuchnia(korekta,{...a,data,wersja:3},data)
+  assert.equal(stan.przepisy[0].kcal,60)
+  assert.equal(stan.przepisy[0].ingredients[0].id,1)
+  assert.equal(stan.produkty[1].id,4)
+  assert.throws(()=>kuchnia(stan,{...a,data,wersja:4,produktId:1,przepisId:2},data))
 })

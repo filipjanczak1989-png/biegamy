@@ -110,17 +110,22 @@ export function kuchnia(stan,q,dzis){
   }
   sprawdz(typeof q.title==='string'&&q.title.trim()===q.title&&q.title.length>=1&&q.title.length<=60&&!/[\x00-\x1f]/.test(q.title))
   const pole=q.ingredients===undefined?'produkty':'przepisy'
-  const zmiana=q.przepisId!==undefined
-  if(zmiana)sprawdz(pole==='przepisy'&&k.przepisy.some(x=>x.id===q.przepisId),409)
-  sprawdz((zmiana||k[pole].length<500)&&!k[pole].some(x=>x.id!==q.przepisId&&x.title.toLowerCase()===q.title.toLowerCase()),409)
+  const produkt=pole==='produkty'
+  const id=produkt?q.produktId:q.przepisId
+  const zmiana=id!==undefined
+  const stary=zmiana?k[pole].find(x=>x.id===id):null
+  if(zmiana)sprawdz(stary,409)
+  sprawdz((zmiana||k[pole].length<500)&&!k[pole].some(x=>x.id!==id&&x.title.toLowerCase()===q.title.toLowerCase()),409)
   const wpis={title:q.title,id:nowy.wersja}
   if(pole==='produkty'){
-    pola('title,kcal,bialko,tluszcz,wegle')
+    pola('title,kcal,bialko,tluszcz,wegle'+(zmiana?',produktId':''))
     const {kcal,bialko,tluszcz,wegle}=q
     sprawdzEtykiete(q)
     Object.assign(wpis,{kcal,bialko,tluszcz,wegle})
   }else{
-    pola('title,ingredients,instrukcja'+(zmiana?',przepisId':''))
+    const aktualizacja=stary?.zmianaEtykiety===true
+    if(aktualizacja)sprawdz(q.przelicz===true,409)
+    pola('title,ingredients,instrukcja'+(zmiana?',przepisId':'')+(aktualizacja?',przelicz':''))
     sprawdz(typeof q.instrukcja==='string'&&q.instrukcja.length<=500)
     sprawdz(Array.isArray(q.ingredients)&&q.ingredients.length>=1&&q.ingredients.length<=20)
     const suma={kcal:0,bialko:0,tluszcz:0,wegle:0}
@@ -139,7 +144,19 @@ export function kuchnia(stan,q,dzis){
     wpis.gramy=masa
   }
   // Dziennik przechowuje migawkę etykiety porcji, nigdy odwołanie do zmiennej receptury.
-  if(zmiana){
+  if(zmiana&&produkt){
+    wpis.id=q.produktId
+    nowy.produkty=k.produkty.map(x=>x.id===wpis.id?wpis:x)
+    // Starsze przepisy mogły przechowywać wyłącznie nazwę. Ustal powiązanie
+    // przed zmianą nazwy, bez przeliczania zapisanych wartości odżywczych.
+    if(['title','kcal','bialko','tluszcz','wegle'].some(n=>stary[n]!==wpis[n])){
+      nowy.przepisy=k.przepisy.map(p=>{
+        const dotyczy=x=>x.id===id||(x.id==null&&x.item===stary.title)
+        if(!p.ingredients.some(dotyczy))return p
+        return {...p,zmianaEtykiety:true,ingredients:p.ingredients.map(x=>dotyczy(x)?{...x,id}:x)}
+      })
+    }
+  }else if(zmiana){
     wpis.id=q.przepisId
     nowy.przepisy=k.przepisy.map(x=>x.id===wpis.id?wpis:x)
   }else nowy[pole]=[...k[pole],wpis]

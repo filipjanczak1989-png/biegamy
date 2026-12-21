@@ -103,19 +103,22 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
       else el(zawartosc,'p',d.lista.length?'Nie wszystkie wpisy zawierają skład.':'Brak wpisów do porównania.')
     }
     const produkt=el(zawartosc,'details')
-    el(produkt,'summary','Dodaj produkt z etykiety')
+    let produktId
+    const naglowek=el(produkt,'summary','Dodaj produkt z etykiety')
     el(produkt,'p','Wartości na 100 g')
     const r=el(produkt,'div','','wiersz')
     const nazwa=pole(r,'Nazwa produktu')
     const skladniki=['Energia (kcal)','Białko (g)','Tłuszcz (g)','Węglowodany (g)'].map((n,i)=>pole(r,n,'number',i?100:1000))
-    przycisk(r,'Zapisz produkt',async()=>{
+    const zapisProduktu=przycisk(r,'Zapisz produkt',async()=>{
       if(!nazwa.value.trim()||skladniki.some(x=>!x.reportValidity()))return 'Podaj nazwę i skład.'
       const [kcal,bialko,tluszcz,wegle]=skladniki.map(x=>x.valueAsNumber)
       if(bialko+tluszcz+wegle>100.00001)return 'Składniki przekraczają 100 g.'
-      if(k.produkty.some(x=>x.title.toLowerCase()===nazwa.value.trim().toLowerCase()))return 'Masz już taki produkt.'
-      await dodaj({title:nazwa.value.trim(),kcal,bialko,tluszcz,wegle})
-      return 'Zapisano produkt.'
+      if(k.produkty.some(x=>x.id!==produktId&&x.title.toLowerCase()===nazwa.value.trim().toLowerCase()))return 'Masz już taki produkt.'
+      await dodaj({title:nazwa.value.trim(),kcal,bialko,tluszcz,wegle,...(produktId?{produktId}:{})})
+      return produktId?'Zmieniono etykietę. Wcześniejsze porcje i przepisy zachowały wartości.':'Zapisano produkt.'
     })
+    const anulujProdukt=przycisk(r,'Anuluj edycję produktu',()=>pokaz(k))
+    anulujProdukt.hidden=true
     if(!k.produkty.length){
       el(zawartosc,'p','Zacznij od produktu, aby ułożyć własny przepis.')
       return
@@ -128,6 +131,11 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     const listaPol=el(przepis,'div')
     const czesci=new Map()
     let przepisId
+    const zgoda=el(przepis,'label')
+    const przelicz=el(zgoda,'input')
+    przelicz.type='checkbox'
+    zgoda.append(' Przelicz przepis z aktualnych etykiet. Zapisane porcje pozostaną bez zmian.')
+    zgoda.hidden=true
     function skladnik(sklad){
       if(czesci.size>=20)return 'Maksymalnie 20 składników.'
       const r=el(listaPol,'div','','wiersz')
@@ -157,7 +165,9 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
         ingredients.push({id:Number(wybor.value),gramy:masa.valueAsNumber})
       }
       if(ingredients.reduce((s,x)=>s+x.gramy,0)>5000)return 'Łączna masa przekracza 5 kg.'
-      await dodaj({title,ingredients,instrukcja:instrukcja.value.trim(),...(przepisId?{przepisId}:{})})
+      if(!zgoda.hidden&&!przelicz.checked)return 'Potwierdź przeliczenie z nowych etykiet.'
+      await dodaj({title,ingredients,instrukcja:instrukcja.value.trim(),...(przepisId?{przepisId}:{}),
+        ...(zgoda.hidden?{}:{przelicz:true})})
       return 'Zapisano przepis.'
     })
     el(zawartosc,'h3','Moje produkty i przepisy')
@@ -176,8 +186,11 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
         if(x.ingredients){
           for(const y of x.ingredients)el(d,'p',y.item+' · '+y.gramy+' g')
           el(d,'p',x.instrukcja)
+          if(x.zmianaEtykiety)el(d,'p','Zmieniono etykietę składnika. Ten przepis nadal korzysta z poprzednich wartości.')
           przycisk(d,'Zmień przepis',()=>{
             przepisId=x.id
+            zgoda.hidden=!x.zmianaEtykiety
+            przelicz.checked=false
             tytul.value=x.title
             instrukcja.value=x.instrukcja
             czesci.clear()
@@ -188,8 +201,20 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
             tytul.focus()
             return 'Zapisane porcje zachowają dotychczasowe wartości.'
           })
-          el(d,'small','Masa składników przed przygotowaniem · '+x.gramy+' g')
+          el(el(d,'p'),'small','Masa składników przed przygotowaniem · '+x.gramy+' g')
         }
+        if(!x.ingredients)przycisk(d,'Zmień produkt',()=>{
+          produktId=x.id
+          naglowek.textContent='Edytujesz produkt · '+x.title
+          nazwa.value=x.title
+          const dane=[x.kcal,x.bialko,x.tluszcz,x.wegle]
+          skladniki.forEach((v,i)=>{v.value=dane[i]})
+          zapisProduktu.textContent='Zapisz etykietę'
+          anulujProdukt.hidden=false
+          produkt.open=true
+          nazwa.focus()
+          return 'Zmiana dotyczy przyszłych porcji. Przepisy możesz później przeliczyć osobno.'
+        })
         const {kcal,bialko,tluszcz,wegle}=x
         el(d,'p','Na 100 g · '+sklad([bialko,tluszcz,wegle]))
         if(x.gramy){

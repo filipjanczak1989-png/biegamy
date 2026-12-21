@@ -70,6 +70,8 @@ const grupy=[
     ['x>0&&x<=5000','x>=0&&x<=5000'],
     ['if(!cel)continue','if(!cel)return wynik'],
     ['wynik.braki++','wynik.puste++'],
+    ['wpis.id=q.produktId','wpis.id=nowy.wersja'],
+    ['if(aktualizacja)sprawdz(q.przelicz===true,409)','if(aktualizacja)sprawdz(true,409)'],
     ['wpis.id=q.przepisId','wpis.id=nowy.wersja']
   ]],
   ['zywienie.test.mjs','posilki.mjs',[

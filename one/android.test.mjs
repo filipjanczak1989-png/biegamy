@@ -37,3 +37,14 @@ test('Android 13 mieści się w zakresie, aktualizacja zachowuje pakiet i orygin
   assert.match(kod('app/src/main/AndroidManifest.xml'),/android:icon="@mipmap\/biegamy"/)
   assert.deepEqual(readFileSync(new URL('./android/app/src/main/res/mipmap-xxxhdpi/biegamy.png',import.meta.url)),readFileSync(new URL('../icon-maskable-192.png',import.meta.url)))
 })
+
+test('Wersja, katalog zasobów, ikona i weryfikator korzystają z jednego numeru pakietu',()=>{
+  const cfg=kod('app/build.gradle.kts')
+  const nr=Number(cfg.match(/versionCode = (\d+)/)[1])
+  assert.ok(nr>=10)
+  assert.ok(cfg.includes('versionName = "0.'+nr+'-local"'))
+  for(const f of ['app/build.gradle.kts','pakiet.mjs','Znak.java']){
+    assert.ok(kod(f).includes('.cache/pakiet-v'+nr),f)
+  }
+  assert.ok(kod('SprawdzApk.java').includes('int aktualna = '+nr+';'))
+})

@@ -154,3 +154,5 @@ Nocny odbiór od a0ae2efba15926c83bbee9601d97d2eebf6df377. Kod 2b9076c82c83562ec
 Rewizje nocne • 6cf7197f, 5be440ed, cfcccd6e i 2b9076c8 CP-04 oraz APP-002. be5fd456 ST-02. 9f16e303 i c7ee6c8c P0 zgody. 0f09c90c INN-02. d98d197f izolacja testów. Szczegółowe SHA i zakresy w TEST_RESULTS.md. Kopia 2b9076c82c83-BuBMnE w one/.odbior. Uruchom w niej one/START-BIEGAMY.cmd. W nowym klonie po instalacji uruchom node one/start.mjs z katalogu repozytorium.
 
 P1 CP-03 • APP-002. Trener może zapisać jedną odpowiedź na wersję udostępnionej oceny i pomiarów. Uprawnienia i znacznik są sprawdzane w transakcji. Po korekcie lub wycofaniu stara odpowiedź trafia do historii zawodnika. Odświeżenie przez ponowne wejście. Bez powiadomienia push. Sprawdzić kolejno node one/odbior-restart.mjs i node one/proba.mjs --biegi.
+
+P1 APP-008 • wspólny katalog WWW i IndexedDB w pakiecie testowym. Edycja produktu zachowuje identyfikator i powiązania także dla starego przepisu bez id składnika. Przeliczenie takiego przepisu wymaga zgody, nie zmienia historii. Bez historii każdej rewizji etykiety, planowania i ulubionych. Wersja kodu Android 0.10-local, kwalifikacja Samsunga pozostaje otwarta.

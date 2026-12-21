@@ -95,18 +95,17 @@ class SprawdzApk {
             testFiltra();
             return;
         }
-        wymagaj(args.length == 0 || args.length == 1 && List.of("--kopia", "--v2", "--v3", "--v4", "--v5", "--v6", "--v7", "--v8").contains(args[0]), "Opcje: --test, --kopia, --v2, --v3, --v4, --v5 --v6, --v7 lub --v8");
+        int aktualna = 10;
+        wymagaj(args.length == 0 || args.length == 1 &&
+                (args[0].equals("--kopia") || args[0].matches("--v[1-9][0-9]?")),
+                "Opcje: --test, --kopia lub --v z numerem archiwalnym od 2");
         Path projekt = Path.of("one", "android");
-        Path apk = projekt.resolve("app/build/outputs/apk/debug/app-debug.apk");
-        int wersja = args.length == 0 ? 9 : args[0].equals("--v8") ? 8 : args[0].equals("--v7") ? 7 : args[0].equals("--v6") ? 6 : args[0].equals("--v5") ? 5 : args[0].equals("--v4") ? 4 : args[0].equals("--v3") ? 3 : args[0].equals("--v2") ? 2 : 1;
+        int wersja = args.length == 0 ? aktualna : args[0].equals("--kopia") ? 1 : Integer.parseInt(args[0].substring(3));
+        if (args.length > 0 && !args[0].equals("--kopia"))
+            wymagaj(wersja >= 2 && wersja < aktualna, "Nieznana wersja archiwalna");
         boolean archiwalny = wersja == 1;
-        if (wersja == 8) apk = projekt.resolve(".cache/wersje/0.8-local/app-debug.apk");
-        if (wersja == 7) apk = projekt.resolve(".cache/wersje/0.7-local/app-debug.apk");
-        if (wersja == 6) apk = projekt.resolve(".cache/wersje/0.6-local/app-debug.apk");
-        if (wersja == 5) apk = projekt.resolve(".cache/wersje/0.5-local/app-debug.apk");
-        if (wersja == 4) apk = projekt.resolve(".cache/wersje/0.4-local/app-debug.apk");
-        if (wersja == 3) apk = projekt.resolve(".cache/wersje/0.3-local/app-debug.apk");
-        if (wersja == 2) apk = projekt.resolve(".cache/wersje/0.2-local/app-debug.apk");
+        Path apk = projekt.resolve(wersja == aktualna ? "app/build/outputs/apk/debug/app-debug.apk" :
+                ".cache/wersje/0." + wersja + "-local/app-debug.apk");
         if (archiwalny) {
             Path kopia = projekt.resolve(".cache/BiegaMy-One-0f2ab10e-debug.apk");
             wymagaj(Files.mismatch(kopia, projekt.resolve(".cache/wersje/0.1-local/app-debug.apk")) == -1, "Kopia i wynik kompilacji roznia sie");
