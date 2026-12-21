@@ -3,6 +3,7 @@
 // Ruch do 127.0.0.1 omija pośrednika. Użycie:
 //   node one/convergence/siec.mjs -- node one/proba.mjs --biegi
 // Kod wyjścia 3 oznacza żądanie do hosta spoza listy dozwolonych (domyślnie pustej).
+// Polecenie ma limit czasu. Po jego przekroczeniu kończy się cała grupa procesów, a wynik to błąd.
 import http from 'node:http'
 import {spawn} from 'node:child_process'
 import {mkdtempSync,writeFileSync,chmodSync,rmSync} from 'node:fs'
@@ -38,7 +39,7 @@ export async function posrednik(){
   await once(serwer,'listening')
   return {port:serwer.address().port,zadania,zamknij:()=>new Promise(r=>{serwer.closeAllConnections();serwer.close(r)})}
 }
-export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwolone=[],env={}}={}){
+export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwolone=[],env={},limit=900000}={}){
   if(!chrome)throw Error('Ustaw BM_CHROMIUM')
   const p=await posrednik()
   const dir=mkdtempSync(join(tmpdir(),'siec-'))
@@ -49,14 +50,25 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const skrot=join(dir,'chromium')
   writeFileSync(skrot,`#!/bin/sh\nexec "${opakowanie}" "$@"\n`)
   chmodSync(skrot,0o755)
+  let proces,zegar,przerwana=false
+  // Własna grupa procesów: próba zostawia po sobie serwer i przeglądarkę, gdy sama się zawiesi.
+  const zabij=()=>{try{process.kill(-proces.pid,'SIGKILL')}catch{}}
+  const koniec=()=>process.exit(1)
   try{
-    const proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',env:{...process.env,...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
+    proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',detached:true,env:{...process.env,...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
+    process.on('exit',zabij)
+    for(const s of ['SIGINT','SIGTERM'])process.on(s,koniec)
+    zegar=setTimeout(()=>{przerwana=true;zabij()},limit)
     const [kod]=await once(proces,'exit')
     const hosty=new Map()
     for(const z of p.zadania)hosty.set(z.host,(hosty.get(z.host)??0)+1)
     const lista=[...hosty].map(([host,ile])=>({host,ile,rodzaj:klasyfikuj(host,dozwolone)})).sort((a,b)=>a.host.localeCompare(b.host))
-    return {kod,lista,nieoczekiwane:lista.filter(x=>x.rodzaj==='nieoczekiwany')}
+    return {kod,przerwana,lista,nieoczekiwane:lista.filter(x=>x.rodzaj==='nieoczekiwany')}
   }finally{
+    clearTimeout(zegar)
+    if(proces?.pid)zabij()
+    process.off('exit',zabij)
+    for(const s of ['SIGINT','SIGTERM'])process.off(s,koniec)
     await p.zamknij()
     rmSync(dir,{recursive:true,force:true})
   }
@@ -69,6 +81,6 @@ if(import.meta.url===new URL(process.argv[1],'file:').href){
   }
   const w=await izolowane(process.argv.slice(i+1))
   for(const x of w.lista)console.log('SIEC',x.rodzaj.padEnd(13),String(x.ile).padStart(3),x.host)
-  console.log('SIEC wynik polecenia',w.kod,'· nieoczekiwane hosty',w.nieoczekiwane.length)
+  console.log('SIEC wynik polecenia',w.przerwana?'przerwane, limit czasu':w.kod,'· nieoczekiwane hosty',w.nieoczekiwane.length)
   process.exit(w.nieoczekiwane.length?3:w.kod??1)
 }

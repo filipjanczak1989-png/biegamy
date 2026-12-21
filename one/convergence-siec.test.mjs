@@ -70,3 +70,23 @@ test('kopia oryginalnego wejścia podawana próbie nie zawiera wskazówek połą
   assert.ok(!wzor.test(zrodlo.replace(wzor,'')))
   assert.match(readFileSync(new URL('./oryginal.mjs',import.meta.url),'utf8'),/preconnect\|dns-prefetch\|preload\|prefetch/)
 })
+
+test('zawieszona próba kończy się błędem po limicie razem z procesami potomnymi',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'siec-limit-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const pid=join(dir,'pid'),zyje=()=>{
+    // Proces zombie nie działa, ale nadal odpowiada na sygnał 0, dlatego pytamy o stan.
+    try{return !/^State:\s*Z/m.test(readFileSync('/proc/'+readFileSync(pid,'utf8').trim()+'/status','utf8'))}catch{return false}
+  }
+  const start=Date.now()
+  const w=await izolowane(['sh','-c','sleep 60 & echo $! > "'+pid+'"; wait'],{chrome:'/bin/true',limit:700})
+  assert.deepEqual([w.kod,w.przerwana],[null,true],'limit czasu nigdy nie jest kodem 0')
+  assert.ok(Date.now()-start<20000)
+  for(let i=0;i<40&&zyje();i++)await new Promise(r=>setTimeout(r,50))
+  assert.equal(zyje(),false,'proces potomny nie zostaje w tle')
+  // Zwykłe zakończenie też sprząta to, co polecenie zostawiło w swojej grupie.
+  const ok=await izolowane(['sh','-c','sleep 60 & echo $! > "'+pid+'"; exit 0'],{chrome:'/bin/true'})
+  assert.deepEqual([ok.kod,ok.przerwana],[0,false])
+  for(let i=0;i<40&&zyje();i++)await new Promise(r=>setTimeout(r,50))
+  assert.equal(zyje(),false)
+})

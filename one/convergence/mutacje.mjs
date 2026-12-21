@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
-const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs'
+const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
@@ -47,6 +47,9 @@ const lista=[
   ['kandydat.mjs',"k.ile&&k.zaliczone===20","k.zaliczone>=19",B],
   ['kandydat.mjs',"  if(czyste!==true)brak.push('drzewo robocze z niezatwierdzonymi zmianami')\n","",B],
   ['kandydat.mjs',"wydanie:false,brak","wydanie:brak.length===0,brak",B],
+  // Limit czasu próby obejmuje całą grupę procesów.
+  ['siec.mjs',"process.kill(-proces.pid,'SIGKILL')","process.kill(proces.pid,'SIGKILL')",S],
+  ['siec.mjs',"    if(proces?.pid)zabij()\n","",S],
   // Spoiwo z poprzednich checkpointów.
   ['siec.mjs',"BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}","BM_CHROMIUM:opakowanie}"],
   ['tozsamosc.mjs',"    surowa.przyjmij(dane())\n",""],
@@ -110,7 +113,7 @@ const lista=[
 // - zamykanie sesji odchodzącego zawodnika w przyjmij (sesję zamyka wcześniej kontrola rewizji),
 // - czyszczenie ról konta, którego nie ma w Genesis (Genesis nie usuwa kont),
 // - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji).
-const testy=[R,F,K,L,B,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs','convergence-siec.test.mjs']
+const testy=[R,F,K,L,B,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S]
 let przezyly=0
 for(const [plik,z,na,najpierw=R] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

@@ -18,11 +18,11 @@ let blad=false
 for(const w of lista){
   const nazwa=w.join(' ')||'domyslna'
   const start=Date.now()
-  const wynik=await izolowane(python[nazwa]?['python3','-u',...python[nazwa]]:['node','--no-warnings','one/proba.mjs',...w],{env:{BM_PROBA_LOKALNA:'1',BM_ZRZUT:'bez-zapisu'}})
+  const wynik=await izolowane(python[nazwa]?['python3','-u',...python[nazwa]]:['node','--no-warnings','one/proba.mjs',...w],{limit:300000,env:{BM_PROBA_LOKALNA:'1',BM_ZRZUT:'bez-zapisu'}})
   const nie=wynik.nieoczekiwane.map(x=>x.host)
   raport.push({proba:nazwa,kod:wynik.kod,sekundy:Math.round((Date.now()-start)/1000),hosty:wynik.lista})
   if(wynik.kod!==0||nie.length)blad=true
-  console.log('PROBA',nazwa.padEnd(18),'kod',wynik.kod,'· nieoczekiwane',nie.length?nie.join(', '):'brak',
+  console.log('PROBA',nazwa.padEnd(18),wynik.przerwana?'PRZERWANA, limit czasu':'kod '+wynik.kod,'· nieoczekiwane',nie.length?nie.join(', '):'brak',
     '· inne',wynik.lista.filter(x=>x.rodzaj!=='nieoczekiwany').map(x=>x.host+' ('+x.rodzaj+' '+x.ile+')').join(', ')||'brak')
 }
 if(process.argv.includes('--zapisz'))writeFileSync(new URL('./SIEC.json',import.meta.url),JSON.stringify(raport,null,1)+'\n')

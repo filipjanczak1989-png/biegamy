@@ -1,27 +1,51 @@
-# Convergence Lab III · Genesis, One i Heritage w jednej aplikacji
+# Convergence Lab IV · Genesis, One i Heritage w jednej aplikacji
 
-Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scalania do main, bez wdrożenia, bez migracji produkcyjnych. Aktywne gałęzie obu Astr pozostają bez zmian. Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyniki `518171e`.
+Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scalania do main, bez wdrożenia, bez migracji produkcyjnych. Aktywne gałęzie obu Astr pozostają bez zmian.
+
+- Raport odbiorowy i wyniki dla dokładnego commitu: `ODBIOR-NEW-YEAR.md`.
+- Skład kandydata, sposób odtworzenia i otwarte blokady: `KANDYDAT-BETA.md`.
+- Docelowa autoryzacja bramki FIT: `one/genesis/GENESIS.md`, Pakiet IV.
+
+Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyniki `518171e`. III kod `95128d9`, wyniki `ab8b250`.
 
 ## Mapa pochodzenia kodu
 
-| Składnik | Gałąź | SHA | Jak trafił |
+| Składnik | Gałąź | Commit | Jak trafił |
 |---|---|---|---|
-| One (integracja) | codex/biegamy-one-integration | 708dd1c6 | merge. Fable Fix: kadencja FIT, zamknięty spis kont, rewizja raportu serii, przypięcia. Heritage V był odebrany na 9a166b78, tu przechodzi 73/73 także na nowszym One |
-| Heritage V z podłączeniem do routera One | codex/heritage-integration-preview | f4bdc01f144e289e7aa1f9cba412f2a6da678db6 | merge na checkpoint IV (b9704274 jest jego przodkiem) |
-| Genesis | codex/biegamy-genesis-foundation | cd086e8 | merge, tylko `one/genesis*` |
-| Heritage V Cloud Lab | codex/biegamy-cloud-lab | a893bcfb | NIE włączony. Preview deklaruje zgodność z tym SHA, a HERITAGE-V.md zakazuje nakładania obu gałęzi |
+| One z portem zatwierdzania FIT | codex/biegamy-one-integration | `8e84fd28` | merge |
+| Heritage VII (Preview) | codex/heritage-integration-preview | `60f1481e` | merge, osobno po One |
+| Genesis | codex/biegamy-genesis-foundation | `836a38e` | merge, tylko `one/genesis*` |
+| Cloud Lab | codex/biegamy-cloud-lab | `83b38b8e`, potem `a419c918` | NIE włączony. Preview i Cloud Lab nie wolno nakładać. Zestaw odbiorowy `one/qa-rc1` z `a419c918` był uruchamiany z osobnej kopii |
 
-Zmiany tej gałęzi w plikach wykonawców, wykonane tylko tutaj jako próba kontraktu:
+Gałęzie obu Astr kolidują ze sobą w trzech plikach (`panel.mjs`, `platforma.mjs`, `serwer.mjs`). Rozwiązanie jest na tej gałęzi.
 
-| Plik | Zmiana | Dla kogo zadanie |
+## Zmiany w plikach obu Astr
+
+Wykonane tylko tutaj, jako próby kontraktu. Pozostałe pliki One i Heritage są identyczne ze scaleniem ich gałęzi, w tym cała bramka FIT (`bramka-fit.mjs`, `dziennik.mjs`, `klub.mjs`, `terminy.mjs`).
+
+| Plik | Zmiana | Dla kogo |
 |---|---|---|
-| `one/serwer.mjs` | parametr `tozsamosc`, trasy `genesis`, `zdarzenia`, `wygaszanie`, `wejscie` (III), odmowa trasy `demo` poza laboratorium (III), strony `/genesis`, bramka zakresów dla operacji usług, skrzynka bez rozmowy z trenerem, jeden port stanu przeczytania | lokalna Astra |
-| `one/platforma.mjs` | `dane.tozsamosc`: numery profili z zewnątrz, zgoda i role z Genesis zamiast z migawki. Nowe w III: `przyjmij(dane)` przyjmuje bieżącą tożsamość bez restartu, a zapis profilu osoby, która odeszła, zostaje uśpiony w migawce i wraca razem z nią | lokalna Astra |
-| `one/oryginal.mjs` | usunięcie wskazówek `preconnect` z kopii strony wejściowej podawanej próbie | lokalna Astra |
+| `one/serwer.mjs` | parametr `tozsamosc` i trasy Genesis (I do III). Teraz także: port FIT One przechodzi przez most Genesis, wspólny dla HTTP i Heritage, bramka duplikatów FIT ma ten sam drugi zamek, a zmiana importu odświeża sygnał sportowy | lokalna Astra |
+| `one/platforma.mjs` | tożsamość na żywo (III). Teraz także: importy z bramki w projekcji dziennika, `nazwa` w każdej rewizji, typ rewizji nie trafia na czynny wpis, okres zgody osobno dla planu i treningów, szkic wygasa razem ze zgodą na plan | lokalna Astra |
+| `one/panel.mjs` | jedna lista operacji z obu gałęzi | lokalna Astra |
+| `one/oryginal.mjs` | bez wskazówek `preconnect` w kopii dla próby (II) | lokalna Astra |
+| `one/heritage/one.mjs` | adapter przyjmuje nowy start, dzień i czas, ale tylko z rewizji `korekta FIT` dostawcy `fit` | Astra Cloud |
+| `one/heritage/most.mjs` | wkład do celu liczony z jednego tygodnia, od poniedziałku | Astra Cloud |
+| `one/heritage/odbior.mjs` | korekta podaje rewizję sesji, której One teraz wymaga, a bez flagi istniejący port jest używany | Astra Cloud |
+| `one/heritage/proba.py` | próba przewija do obrazków, które od Heritage VII ładują się dopiero w polu widzenia. Bez tego wisi bez końca | Astra Cloud |
 
-Bez parametru `tozsamosc` i bez `dane.tozsamosc` oba moduły zachowują się jak w Preview. Pliki Heritage są nietknięte.
+## Co doszło w Convergence IV
 
-## Co doszło w Convergence III
+- **Prawdziwe zatwierdzanie FIT.** Plik, przypisanie do planu, jawna decyzja zawodnika, dziennik, realizacja planu, cel, odznaki, publikacja za osobną zgodą, pojedynek, skrzynka, korekta i wycofanie. Sprawdzone przez HTTP i w Chromium na ekranach One.
+- **Dwa zamki.** One pyta o swoją listę organizacji syntetycznych. Genesis pyta o czynne konto, rolę zawodnika, własne dane i jawne dopuszczenie organizacji przez operatora, drugi raz tuż przed zapisem transakcji. Warunki łączy **i**. Dopuszczenie można cofnąć, historia zostaje.
+- **Zastrzeżone identyfikatory.** Zwykłe konto nie założy organizacji `bm`, `klub` ani `fit`.
+- **Okres zgody per zakres.** Ponowna zgoda na treningi nie odsłania trenerowi niczego sprzed jej cofnięcia. Plan i treningi mają osobne okresy.
+- **Pulpit według C1 i C2.** Wskazana osoba z jedną zgodą daje profil przycięty do tej zgody, bez zgody odmowa. Ekran trenera One pokazuje oba przypadki poprawnie.
+- **Panel Genesis** pokazuje zarządcom, czy organizacja jest dopuszczona do bramki FIT. Operator w terminalu ma polecenia `dopusc` i `cofnij`.
+- **Limit czasu prób.** Zawieszona próba Chromium kończy się błędem po pięciu minutach razem ze swoim serwerem i przeglądarką.
+- **Aktualizacja i powrót.** `proba-aktualizacji.mjs` otwiera bazy zapisane przez Convergence III. Wszystko zostaje, zamyka się tylko niezatwierdzony szkic, bo stary zapis nie zna okresu zgody. Powrót do poprzedniego kodu działa wyłącznie z kopii sprzed aktualizacji: stary kod odmawia otwarcia nowej bazy.
+
+## Co działa od Convergence III
 
 - **Tożsamość na żywo.** Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Przed każdym żądaniem osłona porównuje numer ostatniego zdarzenia (`g.glowa()`) i, jeśli dziennik urósł, One przyjmuje bieżący stan przez `platforma.przyjmij`. Dotyczy to także zmian wykonanych poza routerem. Nowa organizacja, nowy członek, zmiana roli, zmiana trenera, zmiana nazwy i odejście działają bez restartu. Test porównuje stan na żywo ze stanem po restarcie: są identyczne. Nie ma drugiej bazy tożsamości: One trzyma tylko numer składowania profilu (`one_profile`) i pakiet (`one_pakiety`).
 - **Uśpione profile.** Kto odchodzi, zostawia zapis planu w migawce One. Kto wraca, dostaje go z powrotem (także po restarcie). Zgody i relacje nie wracają, trzeba ich udzielić od nowa.
@@ -31,10 +55,6 @@ Bez parametru `tozsamosc` i bez `dane.tozsamosc` oba moduły zachowują się jak
 - **Onboarding organizacji.** `zaloz` z rodzajem `trener`, `studio` albo `klub`. Genesis tworzy organizację i członkostwo (niezależny trener dostaje też rolę trenera). One przydziela pakiet startowy w swojej tabeli `one_pakiety` (`one/convergence/pakiety.mjs`). Płatności nie ma. Przydziały startowe (trener: Coach Pro, studio i klub: Studio) to propozycja do potwierdzenia przez właściciela One.
 - **Genesis Control Center Pro.** `/genesis` działa na sesji tożsamości: wejście i rejestracja, zaproszenia do mnie, nowa organizacja, organizacja (nazwa, pakiet do odczytu, odejście), członkowie w grupach (zarządzający, pracownicy, trenerzy, zawodnicy, klub), dodatkowe role, historia członka, zaproszenia organizacji, relacje trenerskie, zgody per zakres, podopieczni, historia, powiadomienia ze wspólnym stanem przeczytania, zmiana organizacji i roli. Żadna sekcja nie pokazuje danych sportowych.
 - **Izolacja wszystkich prób Chromium.** `proby.mjs` uruchamia przez pośrednika 8 prób One, próbę Heritage i próbę Control Center. Próba Heritage szuka przeglądarki po nazwie `chromium`, więc dostaje opakowanie przez PATH, bez zmiany jej pliku.
-
-## Błąd z Convergence II naprawiony w III
-
-W opublikowanym checkpoincie `927bc9a` operacje listowe trenera (`pulpit` i `plan` bez wskazania osoby) nie pytały Genesis o zakres. One wybiera podopiecznych flagą "jakikolwiek zakres trenerski", więc trener ze zgodą tylko na plan dostawał w `pulpit` raport treningowy pierwszej osoby, a trener ze zgodą tylko na treningi dostawał jej plan. Operacja `plan` była z kolei blokowana w całości. Teraz jawne wskazanie osoby w `pulpit` wymaga obu zakresów, a przy wyborze domyślnym i wyszukiwaniu wynik jest przycinany do zakresów każdej osoby (`plan`, `treningi`, `tetno`), a szkic kopiujący plan od innej osoby wymaga zgody na plan także u źródła. Sprawdzone sondą wszystkich operacji routera dla trenera z jednym zakresem i testem regresji. Mutacja przywracająca stare zachowanie jest wykrywana. Ten sam błąd niezależnie wykryła Astra Cloud w `audyt-convergence.mjs` (Heritage VI): jej siedem wymagań przechodzi na tej gałęzi.
 
 ## Co działało już wcześniej
 
@@ -60,109 +80,81 @@ Przyszły adapter istniejącego logowania BiegaMy musi zaimplementować tylko `s
 
 ## Scenariusze odbiorowe
 
-**Końcowy, 15 kroków, trzy oceny** (`one/convergence-final.test.mjs`). Tryb docelowy bez kodu operatora, wszystko przez HTTP, jeden restart na końcu.
+**20 kroków** (`one/convergence-odbior.test.mjs`): 20 z 20. Główna organizacja jest syntetyczna, założona i dopuszczona przez operatora. Krok 18 sprawdza w tym samym procesie, że w zwykłej nowej organizacji zatwierdzenie FIT jest odrzucane i niczego nie zapisuje. Krok 11 zmienia cel czasu i regularności. Dystansu celu One nadal nie pozwala zmienić.
+
+**15 kroków, dowolna nowa organizacja** (`one/convergence-final.test.mjs`): 12 zaliczonych, 2 częściowe, 1 niezaliczony. Tryb docelowy bez kodu operatora, wszystko przez HTTP.
 
 | Nr | Krok | Ocena |
 |---|---|---|
-| 1 | Nowa organizacja | zaliczony |
-| 2 | Nowe konta | zaliczony |
-| 3 | Dołączenie bez restartu | zaliczony |
-| 4 | Zmiana aktywnej roli | zaliczony |
-| 5 | Plan | zaliczony |
-| 6 | Aktywność | zaliczony |
-| 7 | Zatwierdzenie importu | **niezaliczony**: One (708dd1c6) nie ma portu zatwierdzania FIT, polecenie zwraca 501 |
-| 8 | Cele | **częściowy**: cel czasu i regularności działa, dystansu celu nie da się zmienić (brak polecenia w One) |
-| 9 | Odznaki | zaliczony (z próbnego importu po decyzji o duplikacie, nie z zatwierdzonego FIT) |
-| 10 | Społeczność | zaliczony |
-| 11 | Skrzynka | zaliczony |
-| 12 | Zmiana trenera | **częściowy**: tożsamość, dostęp i zgody działają od razu, ale biegi zlecone przez poprzedniego trenera znikają z widoku zawodnika, bo kalendarz One jest kluczowany parą zawodnik i trener |
-| 13 | Cofnięcie zgody | zaliczony |
-| 14 | Odejście z organizacji | zaliczony |
-| 15 | Restart i odtworzenie historii | zaliczony |
+| 7 | Zatwierdzenie importu | **niezaliczony**: bramka FIT jest zamknięta poza organizacjami syntetycznymi, odpowiedź 403 |
+| 8 | Cele | **częściowy**: dystansu celu nie da się zmienić (brak polecenia w One) |
+| 12 | Zmiana trenera | **częściowy**: biegi zlecone przez poprzedniego trenera znikają z widoku zawodnika |
+| pozostałe | 12 kroków | zaliczone |
 
 Asercja końcowa wymaga dokładnie tej listy ocen. Zmiana w którąkolwiek stronę wymaga świadomej edycji testu.
 
-**Wcześniejszy, 20 kroków** (`one/convergence-odbior.test.mjs`): 19 z 20, krok 8 (FIT 501) niezaliczony, bez zmian.
-
 ## Znane ograniczenia
 
-- Przyjęcie tożsamości przebudowuje cały widok przy każdej zmianie w dzienniku Genesis (koszt rośnie z liczbą kont). Wystarcza w laboratorium, przy dużej skali potrzebna będzie wersja przyrostowa.
+Blokady Bety są w `KANDYDAT-BETA.md`. Poza nimi:
+
+- Przyjęcie tożsamości przebudowuje cały widok przy każdej zmianie w dzienniku Genesis (koszt rośnie z liczbą kont). Przy dużej skali potrzebna będzie wersja przyrostowa.
 - `przyjmij` zmienia stan w pamięci przed utrwaleniem migawki. Przy błędzie zapisu pamięć wyprzedza dysk do następnego utrwalenia. Źródłem pozostaje Genesis.
-- Pakiet Coach Pro nie ma modułu studia, więc właściciel organizacji niezależnego trenera nie otwiera panelu studia One w roli właściciela. Zarządza organizacją w Control Center, a w One pracuje jako trener.
-- Zarządca wskazuje zapraszaną osobę identyfikatorem konta. Zaproszenia po adresie e-mail nie ma, bo laboratorium nie przechowuje adresów.
-- Sesje tożsamości żyją w pamięci procesu. Nie ma limitu prób logowania na dowód od dostawcy (kod operatora ma własny limit pięciu prób).
-- Poza Convergence zarządca nadal może nadać rolę wprost przez API Genesis (`nadajRole`). Wymóg zaproszenia dla nowej osoby stoi w warstwie poleceń Convergence. Do decyzji przy audycie, czy przenieść go do Genesis.
-- Przycinanie tętna na listach trenera nie ma testu wykrywającego: żadna osoba w danych syntetycznych nie ma tętna.
-- Interfejs One nie zna częściowych zakresów (profil z `plan:null`). Widok trenera w One wymaga dostosowania po stronie One.
+- Po korekcie startu nie da się wrócić do pierwszego pliku (reguła bramki One, odpowiedź 409).
+- Odznaki za porę dnia zostają w historii po korekcie startu, choć warunek przestaje być spełniony.
+- One liczy dzień według strefy z pliku, Heritage według Europe/Warsaw. Bieg spoza tej strefy może trafić do sąsiedniego dnia.
+- Pakiet Coach Pro nie ma modułu studia, więc właściciel organizacji niezależnego trenera zarządza nią w panelu Genesis, a w One pracuje jako trener.
+- Zarządca wskazuje zapraszaną osobę identyfikatorem konta. Laboratorium nie przechowuje adresów e-mail.
+- Sesje tożsamości żyją w pamięci procesu. Dowód od dostawcy nie ma limitu prób (kod operatora ma limit pięciu).
+- Poza Convergence zarządca nadal może nadać rolę wprost przez API Genesis. Wymóg zaproszenia stoi w warstwie poleceń tej gałęzi.
 - One zna jednego trenera na zawodnika.
-- Heritage VI i VII (Preview `f6fa02ba`, Cloud `74ea2362`) oraz One `00a782ae` pojawiły się w trakcie tej pracy i NIE są włączone. Heritage VI naprawia port (`rola`) i dodaje G5 i G6, więc zadania C1 i C2 są po jej stronie zamknięte. Włączenie to następny krok Convergence.
 
 ## Zadania dla wykonawców
 
-Lokalna Astra (One):
+Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy częściowych zgodach).
 
-- A1. Przyjąć kontrakt `dane.tozsamosc` i `dane.zakresy` w `platforma.mjs` oraz parametr `tozsamosc` w `serwer.mjs` według tej gałęzi.
-- A2. Przyjąć `platforma.przyjmij` i uśpione profile albo dostarczyć własny odpowiednik o tym samym kontrakcie. Próba w tej gałęzi działa.
-- A3. Port zatwierdzania importu FIT według `one/heritage/HERITAGE-IV.md` punkty 3 do 5. To jedyny niezaliczony krok scenariusza.
-- A4. Zakresy w samej platformie: plan i raporty powinny pytać o osobne zakresy zamiast jednej flagi.
+- A1, A2. Przyjąć kontrakt tożsamości i `platforma.przyjmij` albo dostarczyć własny odpowiednik.
+- A12. Bramka FIT: `dopuszczona` od gospodarza zamiast stałej listy, cztery zmiany w dwóch plikach (blokada B6). Gotowa łata: `LATA_ONE` w `proba-kontraktu-fit.mjs`.
+- A13. Wycofanie i korekta własnego zatwierdzonego biegu bez zgody trenera i po zmianie trenera (B7).
+- A14. Typ treningu z planu w zapisie bramki, w nazwach zgodnych z `RUN_TYPES` (B8, razem z C7).
+- A15. Bramka zapisuje `nazwa:''` w każdej rewizji, a typ rewizji nie trafia na czynny wpis. Dziś wyrównuje to projekcja w `platforma.mjs`.
+- A16. Odmowa 403 przy zatwierdzaniu FIT zamyka cały ekran komunikatem „Brak dostępu do tej operacji”. Lepiej zostać na wpisie i powiedzieć, że organizacja nie ma jeszcze włączonego zatwierdzania.
+- A17. Powrót do pierwszego pliku po korekcie startu.
+- A4. Osobne zakresy w samej platformie zamiast jednej flagi zgody.
 - A5. Polecenie zmiany dystansu celu.
-- A6. Usunąć `preconnect` z kopii w `oryginal.mjs` i uruchamiać próby Chromium przez `one/convergence/proby.mjs`.
+- A6. Usunąć `preconnect` z kopii w `oryginal.mjs` i uruchamiać próby Chromium przez `proby.mjs`.
 - A7. Decyzja o etapach wygaszania `medale`, `wyzwania`, `tablica`, `probaAkcji`.
-- A8. Potwierdzić albo zmienić pakiety startowe w `one/convergence/pakiety.mjs` i przejąć tabelę `one_pakiety`.
-- A9. Zdecydować, co dzieje się z biegami zleconymi przez poprzedniego trenera po zmianie trenera (krok 12).
-- A10. Widok trenera w One dla częściowych zakresów zgody (profil z polami `null` i mapą `zakresy`).
-- A11. Moduł panelu dla właściciela organizacji w pakiecie Coach Pro albo jawna decyzja, że go nie ma.
+- A8. Potwierdzić pakiety startowe i przejąć tabelę `one_pakiety`.
+- A9. Co dzieje się z biegami zleconymi przez poprzedniego trenera (decyzja Filipa).
+- A11. Panel właściciela organizacji w pakiecie Coach Pro albo jawna decyzja, że go nie ma.
 
-Astra Cloud (Heritage):
+Astra Cloud (Heritage). Zamknięte: C1, C2, C5.
 
-- C1, C2. Zamknięte w Heritage VI (port z aktywną rolą, G5 i G6 w audycie).
-- C3. Rozjemca odznak na uprawnieniach Genesis i jako polecenie roli zarządczej.
-- C4. Potwierdzić odpowiedniki dla tablicy, medali, wyzwań i akcji One, żeby można było przejść do etapu `tylko-odczyt`.
-- C5. Załatwione po stronie Convergence: `proba.py` biegnie przez pośrednika bez zmiany pliku.
-- C6. Niezależny odbiór Genesis i Convergence III, w tym nowego wejścia, zaproszeń i `przyjmij`.
+- C7. Przyjąć kontrakt `korekta FIT` w `one.mjs` i `tydzienImportu` w `most.mjs`, czytać typ treningu z rewizji (B5, B8). Bez pierwszej zmiany korekta startu zamyka zawodnikowi cały widok sportowy.
+- C8. Jeden kontrakt pulpitu trenera. Dziś C1 i QA01 żądają przeciwnych odpowiedzi na to samo żądanie. Ekran One jest przygotowany na wariant C1 (B2).
+- C9. QA03 powinno obejmować jawną decyzję operatora o dopuszczeniu organizacji. Bez niej test wymaga otwarcia bramki dla każdego (B2, B6).
+- C10. Kto moderuje zdjęcia i podłączenie `nadzor` w routerze (B9).
+- C3. Rozjemca odznak na uprawnieniach Genesis.
+- C4. Odpowiedniki tablicy, medali, wyzwań i akcji One, żeby można było przejść do etapu `tylko-odczyt`.
+- C6. Niezależny odbiór Genesis i Convergence na jednym commicie (B1).
+- C11. Zasada dla odznak za porę dnia po korekcie startu.
+- C12. `proba.py` wisi na gałęzi Preview od Heritage VII (3 razy na 3), a `beta.mjs` jej nie uruchamia. Przyjąć poprawkę i dodać próbę do bramki.
 
 ## Uruchomienie
 
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
+node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
 node one/convergence/mutacje.mjs
-node one/convergence/proby.mjs --zapisz
-python3 one/convergence/proba.py
-node one/convergence/start.mjs --demo     # potem http://127.0.0.1:PORT/genesis
-# w terminalu serwera: nazwa konta wydaje kod operatora, "nowy <nazwa>" wydaje dowód rejestracji
+node one/convergence/proby.mjs --zapisz           # 13 prób Chromium pod izolacją
+node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita
+node one/convergence/proba-kontraktu-fit.mjs      # łata wyłącznie w kopii tymczasowej
+node one/convergence/start.mjs --demo             # potem adres z terminala, panel pod /genesis
+# w terminalu serwera: nazwa konta wydaje kod operatora, "nowy <nazwa>" dowód rejestracji,
+# "dopusc <organizacja> <powód>" i "cofnij <organizacja> <powód>" sterują bramką FIT
 ```
 
 ## Czego ta gałąź nie dowodzi
 
 Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzytelnienia. Zachowania na danych rzeczywistych. Gotowości do Bety: Genesis i Convergence czekają na niezależny audyt.
-
-## Wyniki dla kodu 95128d9 (pełny przebieg na 3ba66d1, powtórka po poprawce pulpitu)
-
-Środowisko: Linux, 2 vCPU, 8 GB RAM, Node 24.12.0, TZ Europe/Warsaw, Chrome headless. Wszystkie próby wykonano na czystym drzewie `3ba66d1`. Potem doszła jedna poprawka (`6c409f9`, `95128d9`: `tozsamosc.mjs`, test i lista mutacji, 13 linii). Na `95128d9` powtórzono: pełną regresję (5327 testów, 5325 zaliczonych, 0 błędów, 2 pominięte, 181 s), testy Convergence 33/33, mutacje Convergence 54/54 i 10 prób Chromium pod izolacją. Mutacji Genesis, Heritage i One oraz prób restartu nie powtarzano: nie obejmują zmienionego pliku. Wyników innych gałęzi nie sumowano.
-
-| Próba | Wynik |
-|---|---|
-| Pełna regresja `tests/*.test.js`, `one/*.test.mjs`, World, Next | 5327 testów, 5325 zaliczonych, 0 błędów, 2 pominięte (migracja gry, brak Deno), 184 s |
-| Wszystkie `one/*.test.mjs` | 390/390 |
-| Genesis | 43/43 |
-| Heritage V (na One 708dd1c6) | 73/73 |
-| Convergence (router, na żywo, wejście, dwa scenariusze, Migration Lab, izolacja) | 33/33 |
-| Scenariusz końcowy, 15 kroków | 12 zaliczonych, 2 częściowe (8 cele, 12 zmiana trenera), 1 niezaliczony (7 FIT 501) |
-| Scenariusz wcześniejszy, 20 kroków | 19 z 20, krok 8 niezaliczony (FIT 501) |
-| Mutacje Genesis | 68/68 |
-| Mutacje Convergence | 54/54 |
-| Mutacje Heritage | 25/25 |
-| Mutacje One (trzy zestawy) | 32/32, 10/10, 132/132 |
-| Restart trzech procesów One | OK |
-| `one/heritage/odbior.mjs` | OK |
-| `one/heritage/odbior.mjs --wymagaj-zatwierdzenia` | kod 1: brak portu zatwierdzania FIT |
-| Audyt Genesis Astry Cloud w wersji z tej gałęzi (Heritage V) | G1, G3, G4 przechodzą, G2 nie: stary port woła `moze` bez aktywnej roli |
-| Audyt Genesis z Heritage VI (`f6fa02ba`, uruchomiony na tym drzewie, bez scalania) | G1 do G6: 6/6 |
-| Audyt Convergence z Heritage VI (`audyt-convergence.mjs`, na `95128d9`) | 7/7. Na `3ba66d1` było 6/7: wymaganie odmowy pulpitu z jawnym celem po cofnięciu planu |
-| Chromium przez pośrednika izolacji: 8 prób One, Heritage, Control Center Pro | 10/10, zero nieoczekiwanych hostów, lista w `SIEC.json` |
-
-Pozostały ruch w `SIEC.json`: `appassets.androidplatform.net` (wirtualny host WebView, obsługiwany lokalnie przez próbę), `redirector.gvt1.com` i `accounts.google.com` (sama przeglądarka). Wszystkie zablokowane przez pośrednika.
-
-Czego te wyniki nie dowodzą: działania na Androidzie, Windowsie, OBS ani fizycznym sprzęcie, zachowania na danych rzeczywistych, poprawności przyszłego adaptera produkcyjnego logowania, gotowości do Bety. Genesis i Convergence czekają na niezależny audyt.

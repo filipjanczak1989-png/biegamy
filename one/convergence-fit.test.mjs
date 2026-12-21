@@ -371,6 +371,9 @@ test('bramka FIT: tylko organizacje syntetyczne, dopuszczenie Genesis zawęża i
   x.g.cofnijDopuszczenie('ewa',{org:'bm',bramka:'import-fit',powod:'rezygnacja'})
   assert.equal(await st('heritage',q,ania),403)
   assert.equal((await x.dziennik(ania)).wpisy.length,1)
+  // Zamknięta bramka zatrzymuje nowe decyzje, ale nie zabiera zawodniczce wycofania własnego biegu.
+  await s.ok('importFit',plik(okrazenia(utc('2026-12-23T07:00:00Z')),{nr:13,id:w.id,wycofaj:true}),ania)
+  assert.deepEqual([(await x.dziennik(ania)).wpisy,(await x.sport(ania)).biegi],[[],[]])
 
   // Zupełnie nowa organizacja: nawet z dopuszczeniem operatora lista One pozostaje zamknięta.
   const z={}
