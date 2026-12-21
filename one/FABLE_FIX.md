@@ -21,3 +21,7 @@ Skrypt odrzuca inną wersję i wypisuje tylko propozycję jednej pozycji. Przeni
 [Garmin FIT SDK](https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js) i [odpowiedź Garmin o kadencji](https://forums.garmin.com/developer/fit-sdk/f/discussion/288454/fractional-cadence-values/1391870). Wymagana jedna sesja 18 z polem sport 5 równym 1, lap 19 z polem 25 pustym lub wskazującym bieg. Pole 17 to cykle/min. Pole 80 dodaje ułamek skali 128. Kroki/min = 2 × (17 + 80/128), gdzie liczby oznaczają wartości pól. Dla 74 i 64 wynik to 149. Brak podstawowej kadencji nie daje wyniku. Nie przeliczamy nieokreślonych jednostek. Rower jest odrzucany przez importer biegowy.
 
 Zapis wcześniejszych dziewięciu pól zachowano. Dziesiąte przenosi opcjonalny niezerowy ułamek. Stare zapisy nie zawierają części ułamkowej. Ponowienie starego pliku, którego znormalizowane dane zmieniły się po uwzględnieniu ułamka, może dać konflikt. Nie nadpisuj historii. Źródło lokalne nie poświadcza urządzenia.
+
+## P3 • granica HTTP
+
+Konta zwracały 200 bez sesji. Teraz konta i podgladKorekty zwracają 403 z pustym obiektem. Stałe persony testowe w panelu są publiczne, bez pobierania spisu z serwera. Dostęp do próby chronionej nadal wymaga kodu. Podgląd pozostaje potrzebny wewnątrz klub.koryguj. RaportSerii wymaga bieżącej rewizji, brak lub zły typ daje 409, aktualna rewizja bez zgody daje 403. Odtworzenie po restarcie i ponownym udzieleniu zgody w postep.test.mjs. MASTER_REQUIREMENTS jest historycznym odsyłaczem do jednego rejestru BIEGAMY_MASTER_REQUIREMENTS.

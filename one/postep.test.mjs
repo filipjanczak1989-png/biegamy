@@ -93,7 +93,10 @@ test('pełny restart HTTP zachowuje plan, postęp i odmowę dostępu',async t=>{
   })
   await uruchom(async(api,a,c)=>{
     await api('seria',{},stara,401)
-    await api('raportSerii',{cel:'b2'},c,403)
+    assert.deepEqual(await api('konta',{},undefined,403),{})
+    assert.deepEqual(await api('podgladKorekty',{},a,403),{})
+    const przed=(await api('kontekst',{},c)).rewizja
+    await api('raportSerii',{cel:'b2'},c,403,przed)
     assert.equal((await api('pulpit',{tekst:'02'},c)).liczba,0)
     const w=await api('wlasne',{},a)
     assert.equal(w.zgoda,false)
@@ -104,7 +107,11 @@ test('pełny restart HTTP zachowuje plan, postęp i odmowę dostępu',async t=>{
     await api('zgoda',{tak:true},a,409)
     assert.equal((await api('wlasne',{},a)).zgoda,false)
     await api('zgoda',{tak:true},a,200,(await api('kontekst',{},a)).rewizja)
-    assert.equal((await api('raportSerii',{cel:'b2'},c)).serie[0],2)
+    const aktualna=(await api('kontekst',{},c)).rewizja
+    assert.notEqual(aktualna,przed)
+    for(const stara of [undefined,przed,String(aktualna)])
+      assert.deepEqual(await api('raportSerii',{cel:'b2'},c,409,stara),{})
+    assert.equal((await api('raportSerii',{cel:'b2'},c,200,aktualna)).serie[0],2)
   })
 })
 test('zmiana przydziału nie przenosi poprzednich powtórzeń',()=>{
