@@ -41,7 +41,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
       const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.do)
       const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&!blok(d.od,d.do))
       return {kto,osoby,wpisy,pojedynki,blokady:moje('blok'),
-        relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
+        cele:s.cele?.[kto],relacje:s.relacje.filter(r=>r.typ!=='blok'&&[r.od,r.do].includes(kto))}
     }
     function wykonaj(q){
       const {typ,id}=q,teraz=zegar()
@@ -53,6 +53,13 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         return
       }
       sprawdz(ja,403)
+      if(typ==='cele'){
+        const {metry,sekundy,dni}=q
+        sprawdz([metry,sekundy,dni].every(x=>Number.isSafeInteger(x)&&x>0)&&dni<=7)
+        s.cele??={}
+        s.cele[kto]={metry,sekundy,dni}
+        return
+      }
       if(typ==='post'){
         sprawdz(widoki.includes(q.widok))
         s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,tresc:tekst(q.tresc),widok:q.widok,komentarze:[]})
@@ -94,6 +101,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         else d.stan=typ==='anuluj'?'anulowany':'odrzucony'
         return
       }
+      sprawdz(['odblokuj','blok','przestan','rozlacz','akceptuj','zapros','obserwuj','pojedynek'].includes(typ))
       sprawdz(id!==kto&&osoba(id),404)
       const dodaj=typ=>s.relacje.push({od:kto,do:id,typ,kiedy:teraz})
       const usun=typ=>{s.relacje=s.relacje.filter(r=>!(r.od===kto&&r.do===id&&r.typ===typ))}

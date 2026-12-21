@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiegaMy One • Społeczność</title>
+<link rel="icon" href="/assets/ui/logo-b-ring.webp">
+<link rel="stylesheet" href="/styl.css">
+<header><img width="46" height="46" alt="" src="/assets/ui/logo-b-ring.webp"><strong>BiegaMy One</strong><small>Heritage · dane próbne</small><button id="wyjdz" hidden>Wyloguj</button></header>
+<main>
+<section id="wejscie">
+<div class="pas"><h1>Społeczność</h1></div>
+<form id="login">
+<h2>Wejdź na konto próbne</h2>
+<p>W terminalu serwera wpisz nazwę konta. Kod działa przez dwie minuty.</p>
+<label>Konto<select name="kto"><option>demo</option><option>b2</option><option>solo</option></select></label>
+<label>Kod jednorazowy<input required name="kod" autocomplete="one-time-code" type="password"></label>
+<button class="glowny">Wejdź</button>
+</form>
+</section>
+<nav aria-label="Heritage"></nav>
+<p role="status"></p>
+<section id="widok"></section>
+</main>
+<script type="module" src="/panel.js"></script>
+</html>
