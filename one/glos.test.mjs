@@ -139,3 +139,52 @@ test('Treść znanej kwestii z wersją odcinka nadal wymaga zgody',async()=>{
   await assert.rejects(p({model,tekst,wersja:5},()=>stan),{kod:403})
   assert.equal(proby,0)
 })
+
+test('Systemowy lektor sprawdza pytanie przed syntezą. Stop i brak dostępu wykluczają emisję',async t=>{
+  const {lektor}=await import('./glos.mjs')
+  const sygnal=new AbortController()
+  const odegrane=[]
+  const syn={getVoices:()=>[{lang:'pl',localService:true,name:'Lokalny'}],
+    addEventListener(){},speak(g){odegrane.push(g.text);g.onstart();g.onend()},cancel(){}}
+  for(const [n,v] of Object.entries({speechSynthesis:syn,cancelAnimationFrame:()=>{},
+    SpeechSynthesisUtterance:class{constructor(text){this.text=text}}})){
+    const stary=Object.getOwnPropertyDescriptor(globalThis,n)
+    Object.defineProperty(globalThis,n,{configurable:true,value:v})
+    t.after(()=>{if(stary)Object.defineProperty(globalThis,n,stary);else delete globalThis[n]})
+  }
+  const tekst=publiczne[0]
+  const stan={wersja:5,zgoda:true,dziennik:[{mowa:true,tekst}]}
+  const pytanie={tekst,wersja:5,publiczny:true}
+  let odczyt=()=>stan
+  const glos=lektor({el:()=>({}),lista:()=>({value:'auto',selectedIndex:0}),pokaz(){},
+    sygnal:sygnal.signal,api:async typ=>typ==='odcinek'?odczyt():[]})
+  const krok=()=>new Promise(r=>setImmediate(r))
+  try{
+    glos.mow(pytanie)
+    await krok()
+    assert.deepEqual(odegrane,[tekst])
+    for(const z of [{zgoda:false},{wersja:6},{dziennik:[]},{dziennik:[{tekst,mowa:false}]}]){
+      odczyt=()=>({...stan,...z})
+      glos.mow(pytanie)
+      await krok()
+      assert.equal(odegrane.length,1)
+    }
+    odczyt=()=>{throw Error('offline')}
+    glos.mow(pytanie)
+    await krok()
+    glos.mow({tekst:'Poza listą',publiczny:true})
+    await krok()
+    assert.equal(odegrane.length,1)
+    const czeka=Promise.withResolvers()
+    odczyt=()=>czeka.promise
+    glos.mow(pytanie)
+    await krok()
+    glos.stop()
+    czeka.resolve(stan)
+    await krok()
+    assert.equal(odegrane.length,1)
+    glos.mow({tekst,publiczny:true})
+    await krok()
+    assert.equal(odegrane.length,2)
+  }finally{sygnal.abort()}
+})

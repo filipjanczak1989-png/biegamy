@@ -30,8 +30,33 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
   },{once:true})
   przycisk(narzedzia,'Otwórz okno OBS',()=>{
     if(okno&&!okno.closed)okno.focus()
-    else okno=window.open('/podcast.html','_blank','popup,width=960,height=540')
-    return okno?'W OBS wybierz przechwytywanie okna Czesław Studio.':'Przeglądarka zablokowała otwarcie okna.'
+    else{
+      mowa.stop()
+      // Okno może być otwarte zanim załaduje postać i odbiornik napisów.
+      return new Promise(resolve=>{
+        const koniec=tekst=>{
+          clearTimeout(limit)
+          window.removeEventListener('message',gotowe)
+          sygnal.removeEventListener('abort',anuluj)
+          resolve(tekst)
+        }
+        const anuluj=()=>koniec('')
+        const gotowe=e=>{
+          if(okno&&e.source===okno&&e.origin===location.origin&&e.data?.typ==='gotowyOBS')
+            koniec('W OBS wybierz przechwytywanie okna Czesław Studio.')
+        }
+        const limit=setTimeout(()=>{
+          okno?.close()
+          okno=null
+          koniec('Okno nie potwierdziło gotowości. Otwórz je ponownie.')
+        },8000)
+        window.addEventListener('message',gotowe)
+        sygnal.addEventListener('abort',anuluj,{once:true})
+        okno=window.open('/podcast.html','_blank','popup,width=960,height=540')
+        if(!okno)koniec('Przeglądarka zablokowała otwarcie okna.')
+      })
+    }
+    return 'W OBS wybierz przechwytywanie okna Czesław Studio.'
   })
   const mowa=lektor({api,el,lista,rodzic:narzedzia,sygnal,pokaz:wyslij})
   przycisk(narzedzia,'Zdejmij napis',mowa.stop)

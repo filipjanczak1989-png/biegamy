@@ -37,3 +37,4 @@ window.addEventListener('message',e=>{
   }else koniec=setTimeout(pauza,6000)
 })
 window.addEventListener('pagehide',pauza)
+if(!lustro&&parent===window&&zrodlo)zrodlo.postMessage({typ:'gotowyOBS'},location.origin)

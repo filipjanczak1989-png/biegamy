@@ -456,7 +456,20 @@ try{
     await ekran('Czeka na zgodę próbną')
     await klik('Zatwierdź próbę napisów')
     await ekran('Pokaż napis')
+    // Wstrzymaj pierwsze potwierdzenie i sprawdź, czy obce źródło nie odblokuje panelu.
+    await js(`window.addEventListener('message',function czekajNaOBS(e){
+      if(e.data?.typ!=='gotowyOBS'||e.source===window)return
+      e.stopImmediatePropagation()
+      window.removeEventListener('message',czekajNaOBS,true)
+      window.gotowyOBS=()=>window.dispatchEvent(new MessageEvent('message',{source:e.source,origin:e.origin,data:e.data}))
+    },true);true`)
     await klik('Otwórz okno OBS')
+    for(let i=0;i<60&&!await js('!!window.gotowyOBS');i++)await czekaj(50)
+    assert.equal(await js("!!window.gotowyOBS"),true)
+    await js("window.postMessage({typ:'gotowyOBS'},location.origin);true")
+    await czekaj(100)
+    assert.equal(await js("document.body.innerText.includes('W OBS wybierz')"),false)
+    await js("window.gotowyOBS();true")
     await ekran('W OBS wybierz')
     await klik('Pokaż napis')
     await ekran('Dziennik plansz · 1')

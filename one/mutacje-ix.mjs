@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['glos.test.mjs','glos.mjs',[
+    ['if(doPamieci)return true','if(w.publiczny)return true'],
+    ['stan?.zgoda===true','true'],
+    ['stan.wersja===w.wersja','true']
+  ]],
   ['pomiar-biegu.test.mjs','pomiar-biegu.mjs',[
     ['tempo<cel.tempo','tempo<=cel.tempo'],
     ['tempo>(cel.tempoDo','tempo>=(cel.tempoDo'],

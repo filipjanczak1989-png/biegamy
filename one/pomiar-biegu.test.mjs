@@ -27,7 +27,9 @@ test('Niepełna seria, dodatkowy etap, obie granice tempa i konflikt korekty',t=
   const {go,czytaj,plan,c}=start(t)
   plan()
   assert.equal(go().nr,1)
-  assert.equal(go().powtorzenie,true)
+  let ponownie
+  assert.doesNotThrow(()=>{ponownie=go()})
+  assert.deepEqual(ponownie,{nr:1,powtorzenie:true})
   assert.throws(()=>go({sekundy:211}),{kod:409})
   assert.deepEqual(czytaj(),czytaj(c,{cel}))
   assert.equal(czytaj().wpisy[0].ocena,'W zakresie')

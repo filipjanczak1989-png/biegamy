@@ -139,7 +139,22 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
       sprzataj()
       zdarzenie(stan)
     }
-    function system(){
+    const doPamieci=w.publiczny===true&&w.wersja===undefined&&publiczne.includes(w.tekst)
+    async function dopuszczona(){
+      if(koniec)return false
+      if(doPamieci)return true
+      let stan
+      try{stan=await api('odcinek',{})}catch{}
+      if(koniec)return false
+      const wpis=stan?.dziennik?.at(-1)
+      if(Number.isSafeInteger(w.wersja)&&stan?.zgoda===true&&stan.wersja===w.wersja&&
+         wpis?.mowa===true&&wpis.tekst===w.tekst)return true
+      silnik.stop()
+      opis.textContent='Nie potwierdzono zgody. Emisja zatrzymana.'
+      return false
+    }
+    async function system(){
+      if(!await dopuszczona())return
       if(koniec)return
       const glosy=polskie(syn)
       const v=wybor==='auto'?glosy[0]:glosy.find(x=>'system:'+x.voiceURI===wybor)
@@ -171,7 +186,6 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
         await audio.resume()
         if(koniec)return
         const klucz=model+'|'+w.tekst
-        const doPamieci=w.publiczny===true&&w.wersja===undefined&&publiczne.includes(w.tekst)
         let bufor=doPamieci&&pamiec.get(klucz)
         if(!bufor){
           const wav=await api('glos',{model,tekst:w.tekst,wersja:w.wersja})
@@ -184,6 +198,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
             pamiec.set(klucz,bufor)
           }
         }
+        if(!await dopuszczona()||koniec)return
         zrodlo=audio.createBufferSource()
         zrodlo.buffer=bufor
         zrodlo.playbackRate.value=predkosc
@@ -213,17 +228,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{}}){
           return
         }
         // Nie przechodź na syntezę prywatnej treści po utracie kontaktu z usługą zgód.
-        if(!w.publiczny){
-          let stan
-          try{stan=await api('odcinek',{})}catch{}
-          if(koniec)return
-          if(!stan?.zgoda||stan.wersja!==w.wersja||!stan.dziennik.at(-1)?.mowa||stan.dziennik.at(-1)?.tekst!==w.tekst){
-            silnik.stop()
-            opis.textContent='Nie potwierdzono zgody. Emisja zatrzymana.'
-            return
-          }
-        }
-        system()
+        return system()
       }
     }
     queueMicrotask(()=>graj().catch(()=>zakoncz('blad')))
