@@ -409,3 +409,11 @@ node one/proba.mjs --biegi --fit
 ```
 
 Rozszerzony node one/mutacje-ix.mjs na kodzie 44b9f9d492a0229bb2bde6ed23127698ae13404c z pięcioma nowymi mutacjami w skrypcie z tego samego commitu co ta notatka wykrył 129/129. Nowe próby obejmują przerwy, rozstęp tempa, dwa błędy tętna i utratę równorzędnych możliwości.
+
+## 20fec08893715b7343738e743dc9f98570690154 • korekta wskazanego wpisu
+
+Windows, Node 24.12.0. Na kodzie przed zapisem commitu 17/17 prób dziennika, podglądu planu i korekt, Chrome --biegi --fit na lokalnych próbkach z zapisem ekranu. Po commicie node one/regresja.mjs utworzył nowy lokalny klon bm-gate-TibYNH z kontrolowanym przeniesieniem zależności. Nie pobierano ponownie z rejestru. Kontrola 24 składników bez błędów. Otwieranie SQLite przez trzy procesy OK. 5166 zaliczonych, 0 błędów, 1 pominięty z powodu migracji bonusu z zegarka poza commitem. 103 zestawy, 689016 ms. Log lokalny tmp23EF.tmp. Na końcu sprawdzono SHA i czystość kopii. Wobec 6ce038e2 cztery dodatkowe zaliczenia. Mutacje 129/129 dotyczą wcześniejszego kodu 44b9f9d4. Wyników nie dodawano do siebie.
+
+World po bramce. --world na 20fec08893715b7343738e743dc9f98570690154 przeszedł, --meta zakończył się błędem na 706 m. Na zmianie d6ce3e3ccfae936cde653f7fb2e37cecce51a389 początkowo brak funkcji śladu w nowym teście, po implementacji HTTP 503 z powodu rozbieżności przypiętych skrótów dwóch zmienionych modułów. Sprawdzono poprzednie skróty z Git i zaktualizowano tylko te dwa wpisy w wersje.json. Ponownie 13/13 i Chrome --world OK. Nie zmieniano progu pauzy. Próby sprzętowe pozostają otwarte.
+
+Na d6ce3e3ccfae936cde653f7fb2e37cecce51a389 ponowienie Chrome --meta przeszło, 800 m, 660 pkt i powtórzenie z dwoma wpisami historii. Pełny przebieg 5166/0/1 dotyczy 20fec08893715b7343738e743dc9f98570690154, sprzed zmiany diagnostyki World.

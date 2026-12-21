@@ -1,5 +1,26 @@
 # Odbiór niezależny • BiegaMy One
 
+## Odbiór CP-04 i dziennika po korekcie
+
+Aktualny zamrożony kod i pełna bramka 20fec08893715b7343738e743dc9f98570690154. Użyj osobnego klonu, bez pracy w katalogu deweloperskim ani w zachowanej kopii właściciela. W procedurze Windows poniżej wybierz ten SHA zamiast wcześniejszego zamrożenia. Sprawdź git rev-parse HEAD i git status -sb przed i po. Na oddzielonym HEAD po przygotowaniu zależności wykonaj
+
+```powershell
+node one/przygotuj.mjs
+node one/odbior-restart.mjs
+node --test --test-concurrency=2 'tests/*.test.js' 'one/*.test.mjs' one/world/test.mjs one/next/test.mjs
+node one/odbior-zrodel.mjs
+$env:BM_CHROMIUM='C:/Program Files/Google/Chrome/Application/chrome.exe'
+$env:BM_PROBA_LOKALNA='1'
+$env:BM_ZRZUT='bez-zapisu'
+node one/proba.mjs --biegi --fit
+node one/proba.mjs --world
+node one/proba.mjs --meta
+```
+
+Nie uruchamiaj testów równolegle. Przed --meta zostaw do 310 s na przejście. Ręcznie sprawdź [korektę](widoki/cp04-dziennik.jpg) w historii importu i [przypisania FIT](REAL_WORKOUT.md). To odrębne operacje. W pierwszej testujesz zmianę dystansu telefonu z 5 na 4 km i tempo 6:15/km. W drugiej sprawdzasz międzyczasy, dostęp i odpowiedź, bez zmiany kilometrów. Brak trwałego klucza łączącego obie próbki. Starsze wersje i dowody zachowano poniżej.
+
+## Poprzedni punkt kontrolny
+
 Christmas Legacy • kod odbiorowy 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
 Poniższe polecenia sprawdzają zamrożony kod. Wyniki kolejnych SHA są rozdzielone w TEST_RESULTS.md. Porównanie z bc345e36 jest w TEST_RESULTS.md. Na starszym 2b31f415b4083822b80dcc42cd131b59c2000c68 test zgodności macierzy wykrywał brak odsyłacza. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
@@ -154,3 +175,5 @@ Write-Output $LASTEXITCODE
 ## Dodatkowa próba CP-04 po zamrożeniu
 
 Kod 44b9f9d492a0229bb2bde6ed23127698ae13404c. Osobny katalog i nowa baza. Porównaj z 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Wykonaj ostatnią sekcję [instrukcji](REAL_WORKOUT.md). Zweryfikuj przypadek CP04-HR-02 w lapy.test.mjs. Dla braku tętna w drugim powtórzeniu trzecie nie może dostać różnicy +154. Sprawdź też dwa przejścia z raportu do tego samego pomiaru bez utraty rozpoczętej odpowiedzi. Wyniki celowane i komendy w TEST_RESULTS.md. Nie sumuj ich z wcześniejszą pełną regresją.
+
+Po wykonaniu prób na 20fec08893715b7343738e743dc9f98570690154 w drugiej kopii sprawdź d6ce3e3ccfae936cde653f7fb2e37cecce51a389 przez node --test one/world/test.mjs, node one/proba.mjs --world i node one/proba.mjs --meta z ustawieniami Chrome jak wyżej. Zapisz pierwszy wynik nawet przy niepowodzeniu. Wydzielony przypadek WORLD-706 i różnice pomiarów w PERFORMANCE_REPORT.md.

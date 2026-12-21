@@ -1,6 +1,10 @@
 # Wznowienie
 
-## CP-04 • aktualne wznowienie
+## Aktualne wznowienie po korekcie dziennika
+
+Kod i pełna regresja 20fec08893715b7343738e743dc9f98570690154. Na codex/biegamy-one-integration uruchom git status -sb, git log -5 --oneline, node --test one/korekta-importu.test.mjs one/plan-importu.test.mjs one/lapy.test.mjs i node one/odbior-zrodel.mjs. Zajrzyj do EXECUTION_LEDGER.md. Nowe korekty zawierają już dostawcę i id logu. Następny krok P1 to test dwóch wpisów jednego dostawcy po różnych stronach północy. Zastąp ograniczenie do próby w rekonstrukcji platforma.mjs przez wersjonowany odczyt dziennika. Następnie zaproponuj powiązanie z konkretną partią FIT wyłącznie dla zgodnej daty i właściciela, z potwierdzeniem zawodnika. Nie łącz dwóch obecnych próbek z różnych dat. Zmiana decyzji o duplikacie wymaga ponownego sprawdzenia powiązania. Nie modyfikuj zamrożonej kopii ani historycznych odznak.
+
+## CP-04 • wcześniejszy etap
 
 Ostatnia zmiana funkcjonalna 44b9f9d492a0229bb2bde6ed23127698ae13404c. Sprawdź git status -sb i git log -5 --oneline. Polecenia w TEST_RESULTS.md. Wykonaj następny etap APP-005. Raport wskazuje już odpowiednią wersję planu. W plan-importu.mjs sprawdź zachowanie identyfikatora dostawcy i daty po korekcie. Nie przypisuj FIT do logu na podstawie podobnej sumy ani nie zmieniaj reguły wiarygodneWykonanie. Utrzymaj osobno wersję planu historycznego oraz aktualny podgląd rozliczenia. Weryfikuj zgody również po ponownym połączeniu.
 

@@ -63,3 +63,5 @@ Otwarte po nocnym przebiegu. Odcinki z importu wymagają źródła z jednoznaczn
 0.10-local • Samsung nadal wymaga potwierdzenia aktualizacji, działania WebView i zachowania danych. Kontrola certyfikatu oraz Chrome na plikach z APK mają odrębny zakres.
 
 Christmas Legacy • 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Do rozszerzenia dekodera potrzebne próbki FIT z urządzeń o znanym podziale, zatwierdzone do testu i bez prywatnej trasy. Odrębnie do weryfikacji pozostają pełna obsługa GPX, granice między dostawcami i wykonanie bez lapów. Cykl Studio ograniczony do 12 tygodni i 250 pozycji w organizacji łącznie z pierwotnymi wzorami i odwołanymi datami. Brak archiwizacji grafiku i wznowienia odwołanej daty. Odbiór fizyczny telefonu, głosu i OBS nadal otwarty.
+
+WORLD-706 • po 600 m w --meta na 20fec08893715b7343738e743dc9f98570690154 pauza ochronna na 706 m. Szczegóły w PERFORMANCE_REPORT.md. Potrzebny zapis kolejnej samoistnej pauzy z nową diagnostyką i porównanie czasów z profilem Chrome. Nie wykazano wspólnej przyczyny z postojem na 1 m lub 565 m.
