@@ -12,12 +12,26 @@ function dataLokalna(ms,strefa){
   const pola=new Intl.DateTimeFormat('sv-SE',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms)
   return ['year','month','day'].map(k=>pola.find(w=>w.type===k).value).join('-')
 }
-function poczatek(metry){
-  return {wersja:1,typ:'import',metry,aktywny:true}
+function poczatek({metry,czas,ruch}){
+  return {wersja:1,typ:'import',metry,czas,ruch,nazwa:'',aktywny:true}
 }
-function poKorekcie(stan,typ,metry){
+export function opisImportu(z){
+  return z&&Object.getPrototypeOf(z)===Object.prototype&&Object.keys(z).length===3&&
+    ['nazwa','czas','ruch'].every(k=>Object.hasOwn(z,k))&&
+    typeof z.nazwa==='string'&&z.nazwa===z.nazwa.trim()&&z.nazwa.length<=80&&!/[\u0000-\u001f\u007f]/.test(z.nazwa)&&
+    Number.isSafeInteger(z.czas)&&z.czas>0&&z.czas<=366*86400&&
+    (z.ruch===null||Number.isSafeInteger(z.ruch)&&z.ruch>=0&&z.ruch<=z.czas)
+}
+function poKorekcie(stan,typ,metry,opis){
+  sprawdz(typ==='opis'||opis===undefined)
   const nastepna={...stan,typ,wersja:stan.wersja+1}
-  if(typ==='dystans'){
+  if(typ==='opis'){
+    sprawdz(metry===undefined&&stan.aktywny&&opisImportu(opis))
+    sprawdz(opis.czas!==stan.czas||opis.ruch!==stan.ruch||opis.nazwa!==stan.nazwa)
+    nastepna.czas=opis.czas
+    nastepna.ruch=opis.ruch
+    nastepna.nazwa=opis.nazwa
+  }else if(typ==='dystans'){
     sprawdz(stan.aktywny&&metry!==stan.metry&&poprawnyDystans(metry))
     nastepna.metry=metry
   }else{
@@ -28,7 +42,7 @@ function poKorekcie(stan,typ,metry){
 }
 // Tylko podgląd decyzji. Oczekujący wpis nie trafia do raportu.
 export function poPoprawkach(w,poprawki){
-  return poprawki.reduce((stan,z)=>poKorekcie(stan,z.operacja,z.metry),poczatek(w.metry))
+  return poprawki.reduce((stan,z)=>poKorekcie(stan,z.operacja,z.metry,z.opis),poczatek(w))
 }
 export function dziennik(){
   const zakresy=new Map()
@@ -76,16 +90,16 @@ export function dziennik(){
       sprawdz(ident(dostawca)&&ident(id))
       const k=JSON.stringify([dostawca,id])
       sprawdz(sport.has(k))
-      return zmiany.get(k)??[poczatek(sport.get(k).metry)]
+      return zmiany.get(k)??[poczatek(sport.get(k))]
     }
     function historia(dostawca,id){
       return structuredClone(wersje(dostawca,id))
     }
-    function zmien(dostawca,id,wersja,typ,metry){
+    function zmien(dostawca,id,wersja,typ,metry,opis){
       const lista=wersje(dostawca,id)
       const stan=lista.at(-1)
       sprawdz(stan.wersja===wersja)
-      const nastepna=poKorekcie(stan,typ,metry)
+      const nastepna=poKorekcie(stan,typ,metry,opis)
       lista.push(nastepna)
       zmiany.set(JSON.stringify([dostawca,id]),lista)
       return {...nastepna}
@@ -96,7 +110,7 @@ export function dziennik(){
         if(!w.dzien.startsWith(okres))continue
         const stan=zmiany.get(k)?.at(-1)
         if(stan?.aktywny===false)continue
-        wpisy.push(stan?{...w,metry:stan.metry}:w)
+        wpisy.push(stan?{...w,metry:stan.metry,czas:stan.czas,ruch:stan.ruch,...(stan.nazwa?{nazwa:stan.nazwa}:{})}:w)
       }
       return wpisy
     }

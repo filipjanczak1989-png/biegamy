@@ -1,5 +1,5 @@
 import {postep} from './postep.mjs'
-import {poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
+import {opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
 const identyfikator=()=>randomBytes(24).toString('hex')
@@ -457,11 +457,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }else{
         if(typ==='podgladKorekty'){
           wymagaj(q.wersja===wersja&&['duplikat','osobny'].includes(stan.decyzja),409)
-          wymagaj(['dystans','wycofaj','przywroc'].includes(q.operacja)&&
+          wymagaj(['dystans','wycofaj','przywroc','opis'].includes(q.operacja)&&
             ['telefon','zegarek'].includes(q.dostawca)&&
             (q.dostawca==='telefon'||stan.decyzja==='osobny')&&
             (!Object.hasOwn(q,'id')||typeof q.id==='string'&&q.id.length>0)&&
-            Object.keys(q).length===(q.operacja==='dystans'?4:3)+Number(Object.hasOwn(q,'id'))&&
+            (q.operacja!=='opis'||Object.hasOwn(q,'id')&&opisImportu(q.opis))&&
+            Object.keys(q).length===(['dystans','opis'].includes(q.operacja)?4:3)+Number(Object.hasOwn(q,'id'))&&
             (q.operacja!=='dystans'||Number.isSafeInteger(q.metry)&&q.metry>0),400)
           poprawki.push(q)
         }else wymagaj(Object.keys(q).length===(trener?1:0),400)
@@ -489,7 +490,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const w of wpisy){
         let numer=1
         for(const z of poprawki.filter(x=>pasuje(x,w))){
-          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry)}
+          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry,z.opis)}
           catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
         }
         historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})

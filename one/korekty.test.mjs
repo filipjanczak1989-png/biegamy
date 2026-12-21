@@ -84,3 +84,35 @@ test('ciąg korekt i wycofań zgadza się z sumą niezależnego modelu',()=>{
     assert.equal(raport.ruch,aktywne.length?1500*aktywne.length:null)
   }
 })
+
+test('Dwa biegi telefonu • korekta czasu i nazwy drugiego ma własną wersję',()=>{
+  const d=dziennik().otworz('bm','demo')
+  const dodaj=d.port('gps','telefon')
+  const drugi={...bieg,id:'b',utc:bieg.utc+3600000}
+  dodaj(bieg)
+  dodaj(drugi)
+  const pierwszy=d.wpisy()[0]
+  const zmien=(dane,nr=1)=>d.zmien('telefon','b',nr,'opis',undefined,dane)
+  const dane={nazwa:'Wieczorny',czas:1700,ruch:1560}
+  for(const z of [{czas:0},{czas:100},{ruch:-1},{ruch:1.5},{nazwa:' '},{nazwa:'x'.repeat(81)},{zrodlo:'gra'},{id:'a'},{czas:NaN}]){
+    assert.throws(()=>zmien({...dane,...z}))
+  }
+  assert.equal(d.historia('telefon','b').length,1)
+  zmien(dane)
+  assert.throws(()=>zmien({...dane,czas:1800}))
+  assert.throws(()=>zmien(dane,2))
+  assert.equal(dodaj(drugi),'powtorzenie')
+  assert.deepEqual(d.wpisy()[0],pierwszy)
+  assert.equal(d.historia('telefon','a').length,1)
+  assert.equal(d.wpisy()[1].nazwa,'Wieczorny')
+  assert.equal(d.raport('2026').czas,3370)
+  assert.equal(d.raport('2026').tempo,306)
+  zmien({...dane,ruch:null},2)
+  assert.equal(d.raport('2026').tempo,null)
+  assert.deepEqual(d.historia('telefon','b').map(z=>z.ruch),[1500,1560,null])
+  d.zmien('telefon','b',3,'wycofaj')
+  assert.throws(()=>zmien(dane,4))
+  d.zmien('telefon','b',4,'przywroc')
+  assert.equal(d.wpisy()[1].ruch,null)
+  assert.equal(d.wpisy()[1].nazwa,'Wieczorny')
+})

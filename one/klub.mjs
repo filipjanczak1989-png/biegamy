@@ -81,11 +81,13 @@ export function klub(plik=':memory:'){
       wymagaj(k.rola==='zawodnik',403)
       const zakres=[k.org,k.konto]
       const stan=p.wykonaj(s,'podgladKorekty',q)
-      const komenda={id:'proba',...q}
+      const komenda=structuredClone({id:'proba',...q})
       const ids=await ocenaImportu(stan)
       const data='2026-01-01'
       // Ponowna autoryzacja po oczekiwaniu. Oba zapisy mają jeden COMMIT.
       const nowe=medal.zapisz(zakres,'import',stan.wersja,data,ids,()=>{
+        const teraz=p.kontekst(s)
+        wymagaj(teraz.rewizja===k.rewizja&&teraz.org===k.org&&teraz.konto===k.konto&&teraz.rola===k.rola,409)
         wymagaj(p.wykonaj(s,'porownaj').wersja===komenda.wersja,409)
         const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja)
         wymagaj(wynik.changes===1,409)
