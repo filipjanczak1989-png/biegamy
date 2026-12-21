@@ -19,7 +19,14 @@ export function oryginal(adres,polecenie,js){
         await polecenie('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'})
         return
       }
-      const body=readFileSync(new URL('../'+nazwa,import.meta.url)).toString('base64')
+      // Convergence: wskazówki preconnect otwierają połączenia poza przechwytywaniem i poza CSP.
+      // W kopii podawanej próbie usuwamy je, plik produkcyjny pozostaje bez zmian.
+      let tresc=readFileSync(new URL('../'+nazwa,import.meta.url))
+      if(nazwa==='index.html'){
+        tresc=Buffer.from(tresc.toString().replace(/<link\b[^>]*\brel=["'](?:preconnect|dns-prefetch|preload|prefetch)["'][^>]*>/gi,''))
+        if(/rel=["'](?:preconnect|dns-prefetch)["']/i.test(tresc.toString()))throw Error('wskazówka połączenia w kopii próbnej')
+      }
+      const body=tresc.toString('base64')
       const typ=typy[nazwa.split('.').at(-1)]
       const csp="connect-src 'none'; form-action 'none'; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; img-src 'self' data:; font-src 'self' data:; media-src 'none'; manifest-src 'none'"
       const responseHeaders=[

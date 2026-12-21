@@ -7,21 +7,42 @@ import {fileURLToPath} from 'node:url'
 // zabezpieczenia powielające odmowę samej platformy One, więc ich usunięcie nie zmienia wyniku.
 const lista=[
   ['tozsamosc.mjs',"if(!rola(u.konto,u.org,u.rola)||g.kontekst(u.konto).rewizja!==u.rewizja){","if(!rola(u.konto,u.org,u.rola)){"],
-  ['tozsamosc.mjs',"        wymagaj(d.ok,403,d.powod)\n",""],
+  ['tozsamosc.mjs',"        const d=decyzjaTrenera(g,u,typ,q?.cel)\n        wymagaj(d.ok,403,d.powod)\n      }\n      const wynik=p.wykonaj(id,typ,q)","      }\n      const wynik=p.wykonaj(id,typ,q)"],
+  ['tozsamosc.mjs',"    const d=decyzjaTrenera(g,u,typ,q?.cel)\n    wymagaj(d.ok,403,d.powod)\n  }\n  return {dane","  }\n  return {dane"],
   ['tozsamosc.mjs',"      wymagaj(typ!=='przywrocDemo',403,'Role przywraca wyłącznie Genesis')\n",""],
   ['tozsamosc.mjs',"if(dane.length)g.cofnijZgody(u.konto","if(false)g.cofnijZgody(u.konto"],
   ['tozsamosc.mjs',"if(brak.length)g.udzielZgody(u.konto","if(false)g.udzielZgody(u.konto"],
   ['tozsamosc.mjs',"        g.odbierzRole(u.konto,{org:u.org,konto:q.konto,rola:r.rola,powod:'odwołanie dostępu w One'})\n",""],
   ['tozsamosc.mjs',"    wymagaj(Object.keys(q).every(k=>dozwolone.has(k)),400)\n",""],
-  ['tozsamosc.mjs',"    if(przed!==po)p.genesis.surowa.wykonaj(id,'zgoda',{tak:po})\n",""],
-  ['tozsamosc.mjs',"    wymagaj(u.rola==='zawodnik',403)\n",""],
+  ['tozsamosc.mjs',"    p.genesis.odnow(id)\n    p.genesis.wyrownajFlage(id,u)\n    return w","    p.genesis.odnow(id)\n    return w"],
+  ['tozsamosc.mjs',"const flaga=(org,zawodnik)=>g.trenerzy(SYSTEM,{org,zawodnik}).some(t=>ZAKRESY_TRENERSKIE.some(z=>obowiazuje(org,zawodnik,t,z)))","const flaga=(org,zawodnik)=>g.trenerzy(SYSTEM,{org,zawodnik}).some(t=>ZAKRESY_TRENERSKIE.every(z=>obowiazuje(org,zawodnik,t,z)))"],
+  ['tozsamosc.mjs',"    wymagaj(u.rola==='zawodnik',403)\n    if(q.typ==='zgody'){","    if(q.typ==='zgody'){"],
+  ['tozsamosc.mjs',"      case 'nadaj':wymagaj(zarzadca,403);return","      case 'nadaj':return"],
+  ['tozsamosc.mjs',"      case 'czlonkowie':{\n        wymagaj(zarzadca,403)","      case 'czlonkowie':{"],
+  ['tozsamosc.mjs',"wymagaj(zarzadca||u.rola==='zawodnik'&&q.zawodnik===konto||u.rola==='trener'&&q.trener===konto,403)","wymagaj(zarzadca||u.rola==='zawodnik'||u.rola==='trener',403)"],
+  ['tozsamosc.mjs',"        wymagaj(u.rola==='trener',403)\n        const lista=new Set","        const lista=new Set"],
   ['../serwer.mjs',"const p=tozsamosc?tozsamosc.oslona(surowa):surowa","const p=surowa"],
   ['../serwer.mjs',"platforma(tozsamosc?tozsamosc.dane():dane,","platforma(dane,"],
+  ['../serwer.mjs',"      tozsamosc?.brama(p,sesja,typ,q)\n",""],
+  ['../serwer.mjs',"      tozsamosc?.wygaszanie?.bramka(typ)\n",""],
+  ['../serwer.mjs',"    lista=lista.concat(tozsamosc.powiadomienia(k.konto,k.org))\n",""],
+  ['../serwer.mjs',"if(!(portSkrzynki&&typ==='skrzynka'&&e.kod===403&&p.kontekst(sesja).rola==='zawodnik'&&!Object.keys(q).length))throw e","if(!(portSkrzynki&&typ==='skrzynka'&&e.kod===403&&p.kontekst(sesja).rola==='zawodnik'))throw e"],
+  ['../serwer.mjs',"    return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}","    return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:'wspolne'},lista,nr,aktualna),wstrzymane}"],
+  ['../platforma.mjs',"    wymagaj(!mapa.has(klucz)&&!zajete.has(nr),503)\n",""],
+  ['../platforma.mjs',"a.zgoda=zewnetrzna?zgodaZewnetrzna:w.zgoda","a.zgoda=w.zgoda"],
+  ['../platforma.mjs',"for(const {org,konto} of zewnetrzna?[]:migawka.odmowy){","for(const {org,konto} of migawka.odmowy){"],
+  ['profile.mjs',"    if(jest)return jest.nr\n",""],
+  ['profile.mjs',"const nr=Math.max(STALE,db.prepare('SELECT coalesce(max(nr),0) n FROM one_profile').get().n)+1","const nr=STALE+1"],
+  ['wygaszanie.mjs',"      if(m.zapis?.includes(typ))odmowa(nazwa,m)\n",""],
+  ['wygaszanie.mjs',"if(etap==='wygaszony'&&(m.odczyt?.includes(typ)||m.ochronne?.includes(typ)))odmowa(nazwa,m)","if(m.odczyt?.includes(typ)||m.ochronne?.includes(typ))odmowa(nazwa,m)"],
+  ['wygaszanie.mjs',"if(!m||m.etap||!ETAPY.includes(etap))throw Error('Nieznany mechanizm lub etap: '+nazwa)","if(!m)throw Error('Nieznany mechanizm lub etap: '+nazwa)"],
+  ['../oryginal.mjs',".replace(/<link\\b[^>]*\\brel=[\"'](?:preconnect|dns-prefetch|preload|prefetch)[\"'][^>]*>/gi,'')",""],
   ['../genesis/most-heritage.mjs',"if(k.stan!=='aktywne'||k.rewizja!==s.rewizja)return null","if(k.stan!=='aktywne')return null"],
-  ['../genesis/most-heritage.mjs',"if(!k.role.some(r=>r.org===s.org&&r.rola==='zawodnik'))return null",""],
   ['../genesis/most-heritage.mjs',"if(!s||!(s.wygasa>zegar()))return null","if(!s)return null"]
 ]
-const testy=['convergence-router.test.mjs','convergence-odbior.test.mjs','convergence-migracja.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+// Poza listą: kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu powielają odmowę
+// samej platformy One, więc ich usunięcie nie zmienia wyniku.
+const testy=['convergence-router.test.mjs','convergence-odbior.test.mjs','convergence-migracja.test.mjs','convergence-siec.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 let przezyly=0
 for(const [plik,z,na] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

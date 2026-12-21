@@ -8,6 +8,8 @@ import {join} from 'node:path'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {zOne,wykonaj} from '../genesis/migracja.mjs'
 import {tozsamosc} from './tozsamosc.mjs'
+import {przydzialProfili} from './profile.mjs'
+import {wygaszanie} from './wygaszanie.mjs'
 import {dane} from '../dane.mjs'
 
 if(!process.exitCode){
@@ -30,7 +32,7 @@ if(!process.exitCode){
   const bramka=bilety(),uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
   const zapis=archiwum(join(katalog,'proba-lokalna.sqlite')),serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
   const heritage=new DatabaseSync(join(katalog,'heritage-lokalne.sqlite'))
-  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo}))
+  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie()}))
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')

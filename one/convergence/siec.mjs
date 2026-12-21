@@ -1,0 +1,70 @@
+// Izolacja sieciowa prób przeglądarkowych. Uruchamia polecenie z Chrome skierowanym do
+// lokalnego pośrednika, który niczego nie przepuszcza i zapisuje każdy żądany adres.
+// Ruch do 127.0.0.1 omija pośrednika. Użycie:
+//   node one/convergence/siec.mjs -- node one/proba.mjs --biegi
+// Kod wyjścia 3 oznacza żądanie do hosta spoza listy dozwolonych (domyślnie pustej).
+import http from 'node:http'
+import {spawn} from 'node:child_process'
+import {mkdtempSync,writeFileSync,chmodSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {once} from 'node:events'
+
+// Hosty, z którymi łączy się sama przeglądarka. Też są blokowane, ale nie obciążają próby.
+const PRZEGLADARKA=/(^|\.)(google\.com|googleapis\.com|gstatic\.com|gvt1\.com|googleusercontent\.com|chromium\.org)$/
+// Wirtualny host zasobów WebView. Próba obsługuje go lokalnie, do sieci nie powinien trafiać.
+const WIRTUALNE=new Set(['appassets.androidplatform.net'])
+export function klasyfikuj(host,dozwolone=[]){
+  if(dozwolone.includes(host))return 'dozwolony'
+  if(PRZEGLADARKA.test(host))return 'przegladarka'
+  if(WIRTUALNE.has(host))return 'wirtualny'
+  return 'nieoczekiwany'
+}
+export async function posrednik(){
+  const zadania=[]
+  const zapisz=(metoda,cel)=>{
+    const host=cel.replace(/^https?:\/\//,'').split('/')[0].split(':')[0]
+    zadania.push({metoda,host})
+  }
+  const serwer=http.createServer((req,res)=>{
+    zapisz(req.method,req.url)
+    res.writeHead(403,{'Content-Type':'text/plain'}).end('Izolacja sieciowa próby')
+  })
+  serwer.on('connect',(req,gniazdo)=>{
+    zapisz('CONNECT',req.url)
+    gniazdo.end('HTTP/1.1 403 Forbidden\r\n\r\n')
+  })
+  serwer.listen(0,'127.0.0.1')
+  await once(serwer,'listening')
+  return {port:serwer.address().port,zadania,zamknij:()=>new Promise(r=>{serwer.closeAllConnections();serwer.close(r)})}
+}
+export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwolone=[],env={}}={}){
+  if(!chrome)throw Error('Ustaw BM_CHROMIUM')
+  const p=await posrednik()
+  const dir=mkdtempSync(join(tmpdir(),'siec-'))
+  const opakowanie=join(dir,'chrome-izolowany.sh')
+  writeFileSync(opakowanie,`#!/bin/sh\nexec "${chrome}" --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
+  chmodSync(opakowanie,0o755)
+  try{
+    const proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',env:{...process.env,...env,BM_CHROMIUM:opakowanie}})
+    const [kod]=await once(proces,'exit')
+    const hosty=new Map()
+    for(const z of p.zadania)hosty.set(z.host,(hosty.get(z.host)??0)+1)
+    const lista=[...hosty].map(([host,ile])=>({host,ile,rodzaj:klasyfikuj(host,dozwolone)})).sort((a,b)=>a.host.localeCompare(b.host))
+    return {kod,lista,nieoczekiwane:lista.filter(x=>x.rodzaj==='nieoczekiwany')}
+  }finally{
+    await p.zamknij()
+    rmSync(dir,{recursive:true,force:true})
+  }
+}
+if(import.meta.url===new URL(process.argv[1],'file:').href){
+  const i=process.argv.indexOf('--')
+  if(i<0||!process.argv[i+1]){
+    console.error('Użycie: node one/convergence/siec.mjs -- polecenie [argumenty]')
+    process.exit(2)
+  }
+  const w=await izolowane(process.argv.slice(i+1))
+  for(const x of w.lista)console.log('SIEC',x.rodzaj.padEnd(13),String(x.ile).padStart(3),x.host)
+  console.log('SIEC wynik polecenia',w.kod,'· nieoczekiwane hosty',w.nieoczekiwane.length)
+  process.exit(w.nieoczekiwane.length?3:w.kod??1)
+}

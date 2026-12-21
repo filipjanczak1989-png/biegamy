@@ -23,8 +23,24 @@ const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','Długi bieg','Odpoczynek']
 import {pamiec} from './decyzje.mjs'
 // Stałe numery stanowisk próby. Nowe konta nie dziedziczą wpisów po zmianie kolejności.
-const zakresy=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
+const stale=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
+// Convergence: tożsamość dostarczana z zewnątrz (dane.tozsamosc) może przydzielić numery
+// kolejnym profilom. Stałe numery prób pozostają nienaruszone i nie dają się przemapować.
+function numeryProfili(dodatkowe=[]){
+  const mapa=new Map(stale),zajete=new Set(stale.values())
+  wymagaj(Array.isArray(dodatkowe),503)
+  for(const [klucz,nr] of dodatkowe){
+    wymagaj(typeof klucz==='string'&&/^[a-z0-9_-]{1,48}\/[a-z0-9_-]{1,48}$/.test(klucz)&&Number.isSafeInteger(nr)&&nr>0,503)
+    if(mapa.get(klucz)===nr)continue
+    wymagaj(!mapa.has(klucz)&&!zajete.has(nr),503)
+    mapa.set(klucz,nr)
+    zajete.add(nr)
+  }
+  return mapa
+}
 export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki){
+  const zewnetrzna=dane.tozsamosc===true
+  const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
@@ -213,9 +229,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const migawka=bazaSerii.migawka
     const poprzedniFormat=migawka===null||Array.isArray(migawka)
     if(!poprzedniFormat){
-      wymagaj([2,3].includes(migawka.format)&&Array.isArray(migawka.odmowy)&&Array.isArray(migawka.profile)&&migawka.profile.length===profile.length,503)
+      wymagaj([2,3].includes(migawka.format)&&Array.isArray(migawka.odmowy)&&Array.isArray(migawka.profile)&&
+        (zewnetrzna||migawka.profile.length===profile.length),503)
       if(migawka.format===3)odtworzWizyty(migawka.wizyty)
-      for(const {org,konto} of migawka.odmowy){
+      // Przy zewnętrznej tożsamości role pochodzą z Genesis. Dawne odmowy One są tylko historią.
+      for(const {org,konto} of zewnetrzna?[]:migawka.odmowy){
         const k=konta.find(x=>x.id===konto)
         wymagaj(k&&organizacje.some(o=>o.id===org)&&k.role.some(r=>r.org===org)&&
           !k.role.some(r=>r.org===org&&r.rola==='wlasciciel'),503)
@@ -225,13 +243,17 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     const zapis=poprzedniFormat?migawka:migawka.profile
     if(zapis!==null){
-      wymagaj(Array.isArray(zapis)&&(zapis.length===0||zapis.length===profile.length),503)
+      wymagaj(Array.isArray(zapis)&&(zapis.length===0||zewnetrzna||zapis.length===profile.length),503)
       for(const {a,zakres} of profile){
+        const zgodaZewnetrzna=a.zgoda
         if(!zapis.length){
-          a.zgoda=false
+          if(!zewnetrzna)a.zgoda=false
           continue
         }
         const w=zapis.find(x=>x.zakres===zakres)
+        // Profile przychodzą i odchodzą razem z członkostwem w Genesis. Nowy zaczyna od stanu wzorca,
+        // zapis profilu, którego już nie ma, pozostaje w migawce nietknięty do następnego utrwalenia.
+        if(!w&&zewnetrzna)continue
         wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
         wymagaj(Array.isArray(w.plan)&&w.plan.length===7&&w.plan.every(x=>biblioteka.includes(x)),503)
         wymagaj(Array.isArray(w.zlecenia)&&w.zlecenia.length===7&&w.zlecenia.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=w.wersja),503)
@@ -261,7 +283,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         const okres=w.okresZgody===undefined?0:w.okresZgody
         wymagaj(Number.isSafeInteger(okres)&&okres>=0&&okres<=w.wersja,503)
         a.okresZgody=okres
-        a.zgoda=w.zgoda
+        a.zgoda=zewnetrzna?zgodaZewnetrzna:w.zgoda
         a.plan=w.plan.slice()
         a.zlecenia=w.zlecenia.slice()
         a.wersja=w.wersja

@@ -1,6 +1,7 @@
 import {dziennikOne} from './heritage/one.mjs'
 import {punkty} from './heritage/pojedynek.mjs'
 import {most} from './heritage/most.mjs'
+import {portOne} from './port-heritage.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
 import {podgladImportu,realizacjaBiegow} from './plan-importu.mjs'
 import {odbior} from './odbior.mjs'
@@ -24,7 +25,24 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const surowa=platforma(tozsamosc?tozsamosc.dane():dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki)
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik)})
+  // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
+  const portSkrzynki=bazaHeritage&&tozsamosc?portOne(bazaHeritage):null
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
+    const k=p.kontekst(sesja)
+    let lista=[],wstrzymane=false
+    if(heritage&&k.rola==='zawodnik'){
+      try{lista=(await heritage(uchwyt,{typ:'skrzynka'})).map(({nowa,...z})=>z)}
+      catch(e){
+        if(e.kod!==409)throw e
+        wstrzymane=true
+      }
+    }
+    lista=lista.concat(tozsamosc.powiadomienia(k.konto,k.org))
+    const aktualna=()=>{if(p.kontekst(sesja).rewizja!==uchwyt.rewizja)throw Object.assign(Error(),{kod:409})}
+    return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
+  }
+  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css']]:[])
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()
@@ -76,6 +94,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     try{if(odbior(req,res))return}
     catch{return res.writeHead(503).end()}
     if(skladnik(req,res))return
+    if(req.method==='GET'&&strony.has(req.url)){
+      const f=strony.get(req.url)
+      const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
+      return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))
+    }
     if(req.method==='GET'&&pliki.has(req.url)){
       const f=pliki.get(req.url)
       const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp'}[f.split('.').at(-1)]
@@ -104,7 +127,19 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }
       let wynik
       const uchwyt={id:sesja,rewizja}
+      tozsamosc?.wygaszanie?.bramka(typ)
+      tozsamosc?.brama(p,sesja,typ,q)
       if(typ==='genesis'&&tozsamosc)wynik=tozsamosc.polecenie(p,sesja,q)
+      else if(typ==='zdarzenia'&&portSkrzynki){
+        // Skrzynka zdarzeń dostawców należy do One i nie zależy od rozmowy z trenerem.
+        const klucze=Object.keys(q)
+        if(klucze.length>1||klucze.some(k=>k!=='nr')||(q.nr!==undefined&&typeof q.nr!=='string'))return res.writeHead(400).end('{}')
+        wynik=await zdarzeniaSkrzynki(sesja,uchwyt,q.nr)
+      }
+      else if(typ==='wygaszanie'&&tozsamosc?.wygaszanie){
+        p.kontekst(sesja)
+        wynik=tozsamosc.wygaszanie.raport()
+      }
       else if(typ==='heritage'&&heritage){
         wynik=await heritage(uchwyt,q)
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
@@ -172,8 +207,19 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         const para=p.wykonaj(sesja,'paruj',q)
         wynik=p.polacz(para.kod)
       }else if(['odcinek','treningWizyty','dzien','kuchnia','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
-        wynik=uslugi.wykonaj(p,sesja,typ,q)
-        if(heritage&&['skrzynka','powiadomienia'].includes(typ)&&p.kontekst(sesja).rola==='zawodnik'){
+        try{wynik=uslugi.wykonaj(p,sesja,typ,q)}
+        catch(e){
+          // Zawodnik bez trenera albo bez zgody nie ma rozmowy, ale nadal ma własne zdarzenia.
+          if(!(portSkrzynki&&typ==='skrzynka'&&e.kod===403&&p.kontekst(sesja).rola==='zawodnik'&&!Object.keys(q).length))throw e
+          wynik={zdania:[],wiadomosci:[],rozmowa:false}
+        }
+        if(portSkrzynki&&['skrzynka','powiadomienia'].includes(typ)&&p.kontekst(sesja).rola==='zawodnik'){
+          const z=await zdarzeniaSkrzynki(sesja,uchwyt)
+          if(typ==='skrzynka')wynik.zdarzenia=z.zdarzenia
+          else wynik.spolecznosc=z.zdarzenia.filter(w=>w.nowa).length
+          if(z.wstrzymane)wynik.wstrzymane=true
+          if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+        }else if(heritage&&['skrzynka','powiadomienia'].includes(typ)&&p.kontekst(sesja).rola==='zawodnik'){
           try{
             const lista=await heritage(uchwyt,{typ:'skrzynka'})
             if(typ==='skrzynka')wynik.zdarzenia=lista

@@ -11,9 +11,11 @@ import {seriaSQLite} from '../seria-sqlite.mjs'
 import {dane} from '../dane.mjs'
 import {genesis} from '../genesis/genesis.mjs'
 import {tozsamosc} from './tozsamosc.mjs'
+import {przydzialProfili} from './profile.mjs'
+import {wygaszanie} from './wygaszanie.mjs'
 
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
-export function srodowisko(t){
+export function srodowisko(t,{tryby}={}){
   const dir=mkdtempSync(join(tmpdir(),'convergence-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   let http,origin,g
@@ -23,7 +25,7 @@ export function srodowisko(t){
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
     const uslugi=klub(join(dir,'klub.sqlite'))
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,tozsamosc(g,dane))
+    http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby)}))
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
     http.listen(0,'127.0.0.1')
     await once(http,'listening')
@@ -57,6 +59,6 @@ export function srodowisko(t){
     const k=await ok('kontekst',{},id)
     return k.org===org&&k.rola===rola?id:ok('zmien',{org,rola},id)
   }
-  return {start,stop,post,ok,her,zaloguj,surowe,katalog:dir}
+  return {start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin}
 }
 

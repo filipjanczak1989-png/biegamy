@@ -99,5 +99,5 @@ test('zgody: tylko udokumentowane zakresy, reszta do potwierdzenia, nic nie jest
   wykonaj(g,one())
   assert.deepEqual(zgody(),['plan:udzielona','treningi:udzielona','treningi:cofnieta'],'ponowienie migracji nie przywraca cofniętej zgody')
   assert.equal(g.decyzjeMigracji(SYSTEM).filter(d=>d.decyzja==='wymaga-potwierdzenia').length,12)
-  assert.deepEqual(daneOne(g,dane).organizacje[0].osoby.map(a=>[a.id,a.zgoda]),[['demo',true],['b2',false]])
+  assert.deepEqual(daneOne(g,dane).organizacje[0].osoby.map(a=>[a.id,a.zgoda]),[['demo',true],['b2',true]],'flaga One zostaje, bo zakres plan obowiązuje')
 })
