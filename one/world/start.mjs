@@ -1,4 +1,4 @@
-import {gra,naped,ruch,petlaKlatek,sladKlatek} from './gra.mjs'
+import {gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
@@ -157,9 +157,10 @@ function sygnal(t){
   return w.ms
 }
 function klatka(t){
-  const dt=ostatni?(t-ostatni)/1000:0
+  const teraz=performance.now()
+  const {baza,dt}=czasKlatki(t,teraz,ostatni)
   if(g.s.stan==='gra'){
-    slad.krok(t,performance.now(),ostatni,pomiar.seria,logikaMs,renderMs,g.s.m)
+    slad.krok(t,teraz,ostatni,pomiar.seria,logikaMs,renderMs,g.s.m)
     pomiar.klatki++
     if(pomiar.ostatnia!==null){
       const odstep=t-pomiar.ostatnia
@@ -168,8 +169,8 @@ function klatka(t){
     }
     pomiar.ostatnia=t
     // Zachowaj rzeczywisty odstęp i limit pauzy również przy przeciążeniu GPU.
-    if(!ostatni){
-      ostatni=t
+    if(!dt){
+      ostatni=baza
       return
     }
     if(dt<=.5&&!swiat.gotowa()){

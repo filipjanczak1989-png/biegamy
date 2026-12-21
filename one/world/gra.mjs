@@ -180,3 +180,11 @@ export function sladKlatek(){
   }
   return {krok,wznow,odczyt:()=>slad.slice()}
 }
+
+// RAF może zwrócić czas sprzed synchronicznego przygotowania sceny.
+// Symulacja rusza od pierwszego wejścia po starcie lub wznowieniu.
+// Potem liczymy cały odstęp od ostatniego kroku, także po pominięciu renderu.
+export function czasKlatki(t,teraz,ostatni){
+  const baza=ostatni||Math.max(t,teraz)
+  return {baza,dt:Math.max(0,t-baza)/1000}
+}
