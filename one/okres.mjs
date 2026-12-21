@@ -8,18 +8,18 @@ function dzien(data){
 }
 const iso=ms=>new Date(ms).toISOString().slice(0,10)
 export function miesiacPlanu(rokMiesiac,plan){
-  const [od,doDnia]=granice(rokMiesiac+'-01','miesiac')
+  const [poczatek,koniec]=granice(rokMiesiac+'-01','miesiac')
   const indeks=new Map()
   for(const w of plan){
-    if(w.decyzja==='odwołano'||w.data<od||w.data>doDnia)continue
+    if(w.decyzja==='odwołano'||w.data<poczatek||w.data>koniec)continue
     indeks.set(w.data,(indeks.get(w.data)??0)+1)
   }
   const dni=[]
-  for(let t=dzien(od);t<=dzien(doDnia);t+=86400000){
+  for(let t=dzien(poczatek);t<=dzien(koniec);t+=86400000){
     const data=iso(t)
     dni.push({data,ile:indeks.get(data)??0})
   }
-  return {dni,odstep:(new Date(dzien(od)).getUTCDay()+6)%7}
+  return {dni,odstep:(new Date(dzien(poczatek)).getUTCDay()+6)%7}
 }
 export function granice(data,okres,koniec){
   const ms=dzien(data)

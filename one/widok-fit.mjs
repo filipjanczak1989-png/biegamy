@@ -34,6 +34,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   d.className='fit-lapy'
   el(d,'summary',r.plik?'Popraw przypisania FIT':'Importuj okrążenia FIT')
   el(d,'p','Do 4 MiB i 40 okrążeń. Analiza pliku odbywa się w przeglądarce. Zapisujesz międzyczasy bez trasy GPS. Korzystaj wyłącznie z danych testowych.')
+  el(d,'p','Po zapisie okrążenia widzisz tylko Ty. Możesz udostępnić je przy ocenie biegu.')
   const pole=el(el(d,'label','Plik treningu '),'input')
   pole.type='file'
   pole.accept='.fit'
@@ -49,7 +50,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     el(podglad,'h4','FIT · '+data+' · '+lapy.length+' okrążeń')
     if(hash===probnyHash)el(podglad,'strong','Próba syntetyczna FIT')
-    if(r.ocena?.dlaTrenera)el(podglad,'p','Po zmianie pomiarów ocena będzie prywatna. Sprawdź ją i udostępnij ponownie.')
+    if(r.ocena?.dlaTrenera)el(podglad,'p','Zmiana pomiarów wycofa udostępnienie oceny i okrążeń. Sprawdź je przed ponownym udostępnieniem.')
     if(data!==b.data)el(podglad,'p','Uwaga, termin planu to '+b.data+'. Sprawdź datę przed zatwierdzeniem.','uwaga')
     el(podglad,'p','Propozycje wynikają z kolejności, rodzaju i różnicy do 15% czasu lub dystansu. Sprawdź zwłaszcza identyczne powtórzenia. Zmień wybór, jeśli zegarek podzielił bieg inaczej.')
     const opcje=[[0,'Bez dopasowania'],...etapy.map((x,i)=>[i+1,x.etap+'. '+x.nazwa+' · '+(x.metry?x.metry+' m':x.sekundy+' s')])]

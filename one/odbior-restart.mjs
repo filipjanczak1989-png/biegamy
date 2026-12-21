@@ -164,6 +164,8 @@ await testuj(async login=>{
   const solo=await login('solo'), zawodnik=await login('s1')
   assert.equal((await post('pomiary',trener,{cel:'s1',plan:1},0)).status,403)
   assert.ok((await api('importFit',zawodnik,partia,0)).powtorzenie)
+  assert.equal((await api('pomiary',solo,{cel:'s1',plan:1},0)).nr,0)
+  await api('ocenaBiegu',zawodnik,{nr:13,wersja:0,plan:1,feel:'good',comment:'Po biegu',dlaTrenera:true},0)
   assert.equal((await api('pomiary',solo,{cel:'s1',plan:1},0)).serie[0].tempo,208)
   await api('zlecBieg',solo,{...trening,id:1,wersja:1,data:'2026-03-10'},0)
   const drugaKarta=await login('b2')

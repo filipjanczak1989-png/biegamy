@@ -98,12 +98,13 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
     if(edycja&&(!r.nr||r.plik))edytujFit(panel,b,r,{el,lista,przycisk,api},()=>pokaz())
     if(r.historia.length){
       const d=el(panel,'details')
-      el(d,'summary','Historia pomiarów · '+r.nr)
+      el(d,'summary','Historia pomiarów · '+r.historia.length)
       d.ontoggle=()=>{
         if(!d.open||d.children.length>1)return
         for(const x of r.historia)el(d,'p',x.nr+' · '+opis(x.etap,x.raz)+' · '+wynik(x)+(x.lap?' · '+metryka(x):''))
       }
     }
+    if(!r.nr&&cel)el(panel,'p','Brak udostępnionych pomiarów.')
     if(r.nr&&cel&&r.ocena){
       el(panel,'h4','Samopoczucie zawodnika · '+odczucia[r.ocena.feel])
       if(r.ocena.comment)el(panel,'p',r.ocena.comment)
@@ -138,7 +139,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
     }
     if(r.nr&&!cel&&!wSkrzynce){
       const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})
-      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:true},
+      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:true,fit:!!r.plik},
         {el,lista,przycisk,api:zapiszOcene},()=>pokaz(wybor))
     }
     przycisk(panel,'Zamknij odcinki',()=>{panel.style.flexBasis='';panel.replaceChildren(otworz);requestAnimationFrame(()=>otworz.focus())})

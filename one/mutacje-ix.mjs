@@ -9,7 +9,11 @@ const grupy=[
     ['nr>ostatni','nr>=ostatni'],
     ['sekundy*1000/metry','sekundy*1000/(metry+1)']
   ]],
+  ['wzorce.test.mjs','okres.mjs',[
+    ['w.data>koniec','w.data>=koniec']
+  ]],
   ['lapy.test.mjs','pomiar-biegu.mjs',[
+    ['trener&&importy.length&&!ocena(args,odbiorca,true)','false'],
     ['trener?{}:{hash,lapy,mapa}','{hash,lapy,mapa}'],
     ['if(oc?.dla)','if(false)'],
     ['q.nr===nr&&(!nr||ostatni)','(!nr||ostatni)']

@@ -262,8 +262,12 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     const stan=new Map()
     const importy=partie.all(...args)
     const trener=p.kontekst(s).rola==='trener'
+    const odbiorca=p.odbiorcaOceny(s,args[1])
+    // Ukryj również fakt importu. Ponowne połączenie nie odnawia zgody.
+    if(trener&&importy.length&&!ocena(args,odbiorca,true))
+      return {nr:0,historia:[],wpisy:[],serie:[],ocena:null,znacznik:null,uwagi:[]}
     let plik
-    for(const partia of importy){
+    for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa]=JSON.parse(partia.dane)
       plik={proba:hash===probnyHash,...(trener?{}:{hash,lapy,mapa})}
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
@@ -273,8 +277,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     }
     for(const w of historia.slice((importy.at(-1)?.pierwszy??1)-1))stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
     const wpisy=[...stan.values()]
-    const odbiorca=p.odbiorcaOceny(s,args[1])
-    return {nr:historia.length,historia,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
+    const widoczne=trener&&plik?historia.slice(importy.at(-1).pierwszy-1):historia
+    return {nr:historia.length,historia:widoczne,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
       ...rozmowa(args,historia.length,odbiorca,p.kontekst(s).rola==='trener')}
   }
   function pomiar(p,s,q){
