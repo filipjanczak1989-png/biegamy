@@ -233,3 +233,9 @@ input[type=file]::file-selector-button{border:0;border-radius:10px;padding:.65re
 .budynek-hv:nth-child(3){left:25%;bottom:22%}
 .budynek-hv:nth-child(4){left:48%;bottom:10%}
 .budynek-hv:nth-child(5){left:72%;bottom:20%}
+.treningi-hv summary{padding:12px 0;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
+.treningi-hv details+details{border-top:1px solid #84848b66}
+@media(max-width:440px){
+  .treningi-hv button,.treningi-hv select{width:100%;max-width:100%;min-height:44px;white-space:normal}
+  .treningi-hv label{min-width:0;overflow-wrap:anywhere}
+}

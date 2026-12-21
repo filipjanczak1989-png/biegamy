@@ -10,3 +10,11 @@ W Preview oba warianty widoku używają tych samych operacji mobilności i prób
 Przed wyłączeniem któregokolwiek portu wymagane są kopia, bilans zdarzeń per konto i organizacja, równoważne ACL, odtworzenie i ponowienia po restarcie. Do tego czasu pozostawić porty aktywne. Powrót do widoków VI wymaga wyłącznie powrotu do wcześniejszego pakietu aplikacji. Bazy i dzienniki pozostają na miejscu.
 
 Uruchomić TZ=Europe/Warsaw node --test one/heritage-vii.test.mjs. Dla niezależnego audytu z katalogu zamrożonego Convergence uruchomić node --test /ścieżka/Preview/one/heritage/audyt-convergence.mjs. Wynik audytu nie wchodzi do regresji Preview.
+
+## Drugi checkpoint
+
+Uruchomić z izolowanej kopii Astry polecenie node --test /ścieżka/Preview/one/heritage/odbior-astry.mjs. Weryfikuje prawdziwy port porownaj, zmianę czasu, odrzucenie starej wersji, wycofanie i przywrócenie oraz identyczność z wyborem do publikacji. Nie zatwierdza FIT.
+
+Wywołanie heritage z typem strona i listą treningi zwraca maksymalnie 10 ostatnich aktywności, wersję i następną pozycję. Wysyłać zwrócone nastepna jako po, po zmianie wersji wrócić na początek. Każda strona nadal sprawdza pełną migawkę One i uprawnienia. Brak trwałego indeksu treningów. Odczyt nie przelicza zdobyczy. Do przyznania odznak nadal służy sport.
+
+Próba migracji w pamięci przyjmuje dodatkowe syntetyczne zdarzenia tablica, próba, wyzwanie i world z kluczem strumienia, numerem i czasem. Klucz próby odróżnia okna. Numeracja od 1 bez luk. Przenieść również pierwotne identyfikatory zdarzeń i źródłowe metadane. Wycofanie zamyka publikację. Żaden rekord nie jest odtwarzany jako nowy wpis widoczny dla grupy, wpłata albo przyznanie. Bilans per organizacja dotyczy historii. Zgody konta pozostają globalne według SUPABASE-PROJEKT.md. Próba kończy się rollbackiem. Nie służy do importu produkcyjnego.

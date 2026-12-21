@@ -1,4 +1,4 @@
-import {mobilnosc,dobro,zgodne,rejestr} from './ciaglosc.mjs'
+import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
@@ -146,7 +146,9 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')
     for(const g of r.cele)el(root,'p',g.data+' · cel · '+g.nazwa)
-    const filtr=lista(root,'Pokaż starty',[['all','Wszystkie'],['plan','Zaplanowane'],['zgloszenie','Zgłoszone'],['ukończenie','Ukończone'],['rekord','Rekordy życiowe'],['DNF','DNF'],['DNS','DNS']])
+    const szukaj=pole(root,'Nazwa zawodów lub data')
+    szukaj.type='search'
+    const filtr=lista(root,'Pokaż starty',[['all','Wszystkie'],['plan','Zaplanowane'],['zgloszenie','Zgłoszone'],['uczestnictwo','Uczestnictwo'],['rezygnacja','Rezygnacja'],['ukończenie','Ukończone'],['wynik','Z wynikiem'],['rekord','Rekordy życiowe'],['DNF','DNF'],['DNS','DNS']])
     const liczba=el(root,'p')
     liczba.setAttribute('role','status')
     const karty=[]
@@ -156,16 +158,17 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       el(a,'h3',w.nazwa)
       el(a,'p',[w.data,w.plan?'cel':null,w.zgloszenie?'zgłoszenie':null,w.stan].filter(Boolean).join(' · '))
       if(!w.stan)el(a,'small','Brak potwierdzenia udziału lub wyniku')
-      if(w.wynikMs)el(a,'p','Wynik · '+w.wynikMs/1000+' s'+(w.rekord?' · rekord życiowy':''))
+      if(w.wynikMs)el(a,'p','Wynik · '+czasStartu(w.wynikMs)+(w.rekord?' · rekord życiowy':''))
     }
     filtr.onchange=()=>{
       let n=0
       for(const [a,w] of karty){
-        a.hidden=!(filtr.value==='all'||w[filtr.value]===true||w.stan===filtr.value)
+        a.hidden=!pasuje(w,filtr.value,szukaj.value)
         if(!a.hidden)n++
       }
       liczba.textContent=n?'Widoczne starty · '+n:'Brak startów w tej kategorii.'
     }
+    szukaj.oninput=filtr.onchange
     filtr.onchange()
     return
   }
@@ -215,12 +218,18 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
     el(root,'h2','Przykłady z BiegaMy')
     el(root,'p','Te ulice nie zasilają licznika akcji.')
+    const wyborUlicy=lista(root,'Pokaż przykłady',[['','Wszystkie ulice'],...m.przyklady.map(u=>[u.id,u.nazwa])])
     const grid=el(root,'div','','kolekcja')
+    const karty=new Map()
+    wyborUlicy.onchange=()=>{
+      for(const [id,karta] of karty)karta.hidden=!!wyborUlicy.value&&wyborUlicy.value!==id
+    }
     const pliki={bieg:'brama-start-meta',szkolna:'szkola',urodzinowa:'domek-urodzinowy',sloneczna:'ulica-zbudowana'}
     for(const u of m.przyklady){
       const a=el(grid,'article')
       const img=el(a,'img')
       img.alt=''
+      karty.set(u.id,a)
       img.src='/assets/miasto/'+pliki[u.id]+'.webp'
       el(a,'small','Przykład · poziom '+u.poziom)
       el(a,'h3',u.nazwa)
@@ -229,7 +238,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       prog.max=u.cel
       prog.value=u.km
       prog.setAttribute('aria-label',u.nazwa)
-      el(a,'p',u.km+' / '+u.cel+' km')
+      el(a,'p',u.km+' / '+u.cel+' km · '+(u.km>=u.cel?'cel osiągnięty':'pozostało '+Number((u.cel-u.km).toFixed(3))+' km'))
     }
     el(root,'h2','Archiwum · '+m.mikolajki.nazwa)
     el(root,'p',m.mikolajki.dystanse+' · zapisy zamknięte. Kilometry i deklaracje nie potwierdzają wpłat.')
@@ -387,19 +396,36 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     poleWpisu.maxLength=280
     const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
     akcja(wpis,'Dodaj wpis','post',null,()=>({tresc:poleWpisu.value,widok:odbiorcy.value}))
-    let sport
-    try{sport=await czytaj('sport')}catch{el(root,'p','Udostępnianie treningów chwilowo niedostępne.')}
-    for(const b of sport?.biegi??[]){
-      const a=el(root,'details')
-      el(a,'summary','Udostępnij · '+new Date(b.utc).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})+' · '+b.metry+' m · '+b.zrodlo)
-      const pola=lista(a,'Treść wpisu',[['dystans',b.metry+' m'],['dystans-czas',b.metry+' m · '+b.sekundy+' s']])
-      const zgoda=pole(a,'Zgadzam się na publikację tego podsumowania znajomym')
-      zgoda.type='checkbox'
-      const btn=akcja(a,'Opublikuj znajomym','udostepnij',b.id,()=>({pola:pola.value,zgoda:zgoda.checked,widok:'znajomi',wersja:sport.wersja}))
-      btn.disabled=true
-      zgoda.onchange=()=>{btn.disabled=!zgoda.checked}
-      pola.onchange=()=>{btn.disabled=true;zgoda.checked=false}
+    const wybor=el(root,'section')
+    wybor.className='treningi-hv'
+    wybor.setAttribute('aria-label','Treningi do udostępnienia')
+    const format=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw'})
+    async function treningi(po=null){
+      let sport
+      try{sport=await api('heritage',{typ:'strona',lista:'treningi',po})}
+      catch(e){
+        if(['401','403'].includes(e.message))throw e
+        wybor.replaceChildren()
+        el(wybor,'p','Lista treningów zmieniła się lub jest chwilowo niedostępna.','uwaga')
+        przycisk(wybor,'Odśwież treningi',()=>treningi())
+        return
+      }
+      wybor.replaceChildren()
+      if(po)przycisk(wybor,'Najnowsze treningi',()=>treningi())
+      for(const b of sport.biegi){
+        const a=el(wybor,'details')
+        el(a,'summary','Udostępnij · '+format.format(b.utc)+' · '+b.metry+' m · '+b.zrodlo)
+        const pola=lista(a,'Treść wpisu',[['dystans',b.metry+' m'],...(b.sekundy==null?[]:[['dystans-czas',b.metry+' m · '+b.sekundy+' s']])])
+        const zgoda=pole(a,'Zgadzam się na publikację tego podsumowania znajomym')
+        zgoda.type='checkbox'
+        const btn=akcja(a,'Opublikuj znajomym','udostepnij',b.id,()=>({pola:pola.value,zgoda:zgoda.checked,widok:'znajomi',wersja:sport.wersja}))
+        btn.disabled=true
+        zgoda.onchange=()=>{btn.disabled=!zgoda.checked}
+        pola.onchange=()=>{btn.disabled=true;zgoda.checked=false}
+      }
+      if(sport.nastepna)przycisk(wybor,'Starsze treningi',()=>treningi(sport.nastepna))
     }
+    await treningi()
   }
   if(!stan.wpisy.length)el(root,'p','Brak widocznych wpisów.')
   for(const w of stan.wpisy){

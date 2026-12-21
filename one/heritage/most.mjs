@@ -1,3 +1,4 @@
+import {wybor} from './ciaglosc.mjs'
 import {publikacje} from './publikacje.mjs'
 import {mojWklad} from './akcje.mjs'
 import {portOne} from '../port-heritage.mjs'
@@ -72,6 +73,14 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     const prawo=['stan','strona','sport','skrzynka','akcje','starty'].includes(q.typ)?'wlasne.czytaj':'wlasne.pisz'
     if(p.zgoda)p.kontekst(s.id,prawo)
     const sprawdz=()=>wymagaj(JSON.stringify(k)===JSON.stringify(one.dostep(s)))
+    if(q.typ==='strona'&&q.lista==='treningi'){
+      polecenie(q)
+      wymagaj(!Object.hasOwn(q,'id')&&!Object.hasOwn(q,'szukaj'))
+      const m=one.odczyt(s)
+      const strona=wybor(aktywnosci(m.zmiany,zegar()),m.wersja,q.po)
+      m.sprawdzAktualnosc()
+      return strona
+    }
     if(q.typ==='zatwierdzImport'){
       const {typ,...ref}=polecenie(q)
       return zatwierdzImport(porty.import,s,ref)

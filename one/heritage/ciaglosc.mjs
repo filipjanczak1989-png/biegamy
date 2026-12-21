@@ -112,3 +112,28 @@ export async function dobro({root,el,przycisk,api,dalej,odznaki},d,okna){
     el(opis,'p',o.desc)
   }
 }
+
+// Stabilny porządek z aktywnosci. Kursor nie zastępuje autoryzacji żądania.
+export function wybor(biegi,wersja,po){
+  const blad=kod=>{throw Object.assign(Error('Odśwież listę treningów'),{kod})}
+  if(po!=null){
+    if(typeof po!=='object'||Object.keys(po).length!==2||!Number.isSafeInteger(po.wersja)||
+      !Number.isSafeInteger(po.od)||po.od<=0||po.od%10)blad(400)
+    if(po.wersja!==wersja||po.od>=biegi.length)blad(409)
+  }
+  const koniec=biegi.length-(po?.od??0),start=Math.max(0,koniec-10)
+  return {wersja,nastepna:start?{wersja,od:biegi.length-start}:null,
+    biegi:biegi.slice(start,koniec).reverse().map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
+}
+
+export function czasStartu(ms){
+  if(!Number.isSafeInteger(ms)||ms<1)throw RangeError('Nieprawidłowy czas')
+  const dwa=x=>String(x).padStart(2,'0')
+  return Math.floor(ms/3600000)+':'+dwa(Math.floor(ms/60000)%60)+':'+dwa(Math.floor(ms/1000)%60)+
+    (ms%1000?','+String(ms%1000).padStart(3,'0'):'')
+}
+
+export function pasuje(w,stan,tekst){
+  return (stan==='all'||w[stan]===true||w.stan===stan||stan==='wynik'&&w.wynikMs!=null)&&
+    (w.data+' '+w.nazwa).normalize().toLocaleLowerCase('pl').includes(tekst.trim().normalize().toLocaleLowerCase('pl'))
+}
