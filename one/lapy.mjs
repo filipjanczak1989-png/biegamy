@@ -1,6 +1,6 @@
 // Ograniczony dekoder FIT Activity. Współrzędne i rekordy GPS zostają w pliku.
 // Lap: start w sekundach FIT, czas całkowity i aktywny w ms, cm, bpm, W,
-// cykle/min (bez podwajania), intensity, lap_trigger.
+// cykle/min, intensity, lap_trigger, opcjonalny ułamek w 1/128 cyklu.
 // Etykieta konkretnej próbki kontrolnej. Skrót z klienta nie poświadcza urządzenia.
 export const probnyHash='dc0218c5845970be70e9114dfd738c2f3a4fa81f68a655932398ca279f046afa'
 const probki=new Set([probnyHash,
@@ -56,7 +56,7 @@ export function czytajFit(b){
     for(const [nr,n,t] of pola){
       sprawdz(i+n<=end)
       const typ=numer===0&&nr===0||numer===18&&nr===5?0:numer===19?
-        ({2:134,7:134,8:134,9:134,15:2,17:2,19:132,23:0,24:0,25:0})[nr]:undefined
+        ({2:134,7:134,8:134,9:134,15:2,17:2,19:132,23:0,24:0,25:0,80:2})[nr]:undefined
       if(typ!==undefined){
         sprawdz(t===typ&&n===(t===134?4:t===132?2:1)&&!Object.hasOwn(w,nr))
         const x=n===4?v.getUint32(i,le):n===2?v.getUint16(i,le):b[i]
@@ -68,7 +68,12 @@ export function czytajFit(b){
     if(numer===18)sprawdz(++sesje===1&&w[5]===1,'Wybierz pojedynczą sesję biegową.')
     if(numer===19){
       sprawdz(w[25]==null||w[25]===1)
-      lapy.push([2,7,8,9,15,19,17,23,24].map(n=>w[n]??null))
+      const lap=[2,7,8,9,15,19,17,23,24].map(n=>w[n]??null)
+      if(w[80]!=null){
+        sprawdz(w[80]<128)
+        if(w[17]!=null&&w[80])lap.push(w[80])
+      }
+      lapy.push(lap)
       sprawdz(lapy.length<=40,'Obsługujemy do 40 okrążeń.')
     }
   }
@@ -80,9 +85,9 @@ export function sprawdzLapy(lapy,dokladne=false){
   sprawdz(Array.isArray(lapy)&&lapy.length>0&&lapy.length<=40)
   let koniec=0
   for(const w of lapy){
-    sprawdz(Array.isArray(w)&&w.length===9)
+    sprawdz(Array.isArray(w)&&(w.length===9||w.length===10&&w[6]!=null&&w[9]>0))
     const [start,czas,ruch,cm]=w
-    const limity=[4294967294,172800000,172800000,1000000000,254,65534,254,254,254]
+    const limity=[4294967294,172800000,172800000,1000000000,254,65534,254,254,254,127]
     sprawdz(w.every((x,j)=>x===null&&j>=2||Number.isSafeInteger(x)&&x>=0&&x<=limity[j]))
     sprawdz(start>0&&czas>0&&ruch<=czas&&w[4]!==0)
     sprawdz(start>=koniec,'Okrążenia nachodzą na siebie lub są w złej kolejności.')
@@ -103,7 +108,8 @@ export function kroki(bloki){
   return wynik
 }
 export function miary(w){
-  const [,czas,ruch,cm,tetno,moc,kadencja,intensywnosc,trigger]=w
+  const [,czas,ruch,cm,tetno,moc,cykle,intensywnosc,trigger,ulamek=0]=w
+  const kadencja=cykle==null?null:cykle+ulamek/128
   const metry=cm===null?null:cm/100
   const sekundy=ruch===null?null:ruch/1000
   const tempo=metry&&sekundy?1000*sekundy/metry:null

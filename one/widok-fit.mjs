@@ -3,10 +3,17 @@ import {czyProbka,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypi
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
 const znak=n=>(n>0?'+':'')+fmt(n)
+export function opisKadencji({kadencja:k},sport,jednostka){
+  if(!Number.isFinite(k)||k<0)return ''
+  if(jednostka==='kroki/min'&&sport==='bieg')return wartosc(k,'kroków/min')
+  if(jednostka!=='cykle/min')return ''
+  if(sport==='rower')return wartosc(k,'obr./min')
+  return wartosc(k,'cykli/min')+(sport==='bieg'?' · '+wartosc(k*2,'kroków/min'):'')
+}
 export function metryka(w){
   if(w.typ==="segment GPX")return "Segment GPX "+w.lap+" · dystans szacowany · "+fmt(w.czasLapu)+" s między punktami"
   return ['FIT '+w.lap+' · '+w.typ,wartosc(w.tetno,'ud./min'),wartosc(w.moc,'W'),
-    wartosc(w.kadencja,'cykli/min'),w.etap<0?'przerwa '+fmt(w.czasLapu)+' s':''].filter(Boolean).join(' · ')
+    opisKadencji(w,w.sport,w.jednostkaKadencji),w.etap<0?'przerwa '+fmt(w.czasLapu)+' s':''].filter(Boolean).join(' · ')
 }
 export function raportFit(panel,r,b,el){
   const s=r.bilans

@@ -15,3 +15,9 @@ node one/przypiecia.mjs sprawdzono-reguly PLIK STARA_SHA256 NOWA_SHA256
 ```
 
 Skrypt odrzuca inną wersję i wypisuje tylko propozycję jednej pozycji. Przenieś ją do manifestu w osobnym przeglądanym diffie. Polecenie nie zatwierdza samodzielnie zmian. Uruchom node one/przygotuj.mjs i node --test one/przypiecia.test.mjs one/odznaki.test.mjs one/los-medalu.test.mjs, potem pełną regresję. Id historycznej reguły w zapisach medali pozostaje skrótem strony z momentu decyzji. Zmiana innych reguł wymaga oddzielnej decyzji wersjonowania, sam skrót strony jej nie opisuje.
+
+## P2 • FIT
+
+[Garmin FIT SDK](https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js) i [odpowiedź Garmin o kadencji](https://forums.garmin.com/developer/fit-sdk/f/discussion/288454/fractional-cadence-values/1391870). Wymagana jedna sesja 18 z polem sport 5 równym 1, lap 19 z polem 25 pustym lub wskazującym bieg. Pole 17 to cykle/min. Pole 80 dodaje ułamek skali 128. Kroki/min = 2 × (17 + 80/128), gdzie liczby oznaczają wartości pól. Dla 74 i 64 wynik to 149. Brak podstawowej kadencji nie daje wyniku. Nie przeliczamy nieokreślonych jednostek. Rower jest odrzucany przez importer biegowy.
+
+Zapis wcześniejszych dziewięciu pól zachowano. Dziesiąte przenosi opcjonalny niezerowy ułamek. Stare zapisy nie zawierają części ułamkowej. Ponowienie starego pliku, którego znormalizowane dane zmieniły się po uwzględnieniu ułamka, może dać konflikt. Nie nadpisuj historii. Źródło lokalne nie poświadcza urządzenia.
