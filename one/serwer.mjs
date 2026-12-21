@@ -14,7 +14,7 @@ import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
 const pliki=new Map([['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
-for(const f of ['galeria.mjs','wspolny.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
+for(const f of ['galeria.mjs','wspolny.mjs','ciaglosc.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
 for(const f of ['tlo-mapy','brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']){
   pliki.set('/assets/miasto/'+f+'.webp','../assets/miasto/'+f+'.webp')
 }

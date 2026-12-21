@@ -131,7 +131,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
-        katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||wynik.lista.some(x=>x.id===b.id))),
+        katalog:definicje.filter(b=>!b.hidden||wynik.lista.some(x=>x.id===b.id)),
         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
     }
     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))

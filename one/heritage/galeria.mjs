@@ -1,5 +1,5 @@
 const data=t=>new Date(t).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})
-export function galeria(root,{katalog,historia,spelnione,maksimum}){
+export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
   const przyznane=new Map(historia.map(b=>[b.id,b]))
   const widoczne=katalog.filter(b=>!b.hidden||przyznane.has(b.id))
   function el(p,t,v=''){
@@ -9,6 +9,22 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
     return a
   }
   el(root,'h2','Historia przyznań · '+historia.length)
+  const proby=new Map(archiwumOne?.proby.map(w=>[w.id,w]))
+  function pokazProbe(p,w){
+    el(p,'strong','Próba One · '+w.stan)
+    for(const d of w.nadania)el(p,'p','Pierwszy zapis · '+d)
+    for(const z of w.zmiany)el(p,'p',[z.data,z.zrodlo,z.status,'v'+z.wersja,'reguła '+z.regula,z.powod].filter(Boolean).join(' · '))
+  }
+  if(archiwumOne?.nieustalone)el(root,'p','Import czeka na decyzję. Widać poprzednią ocenę One.')
+  const osobne=[...proby.values()].filter(w=>!widoczne.some(b=>b.id===w.id))
+  if(osobne.length){
+    const arch=el(root,'details')
+    el(arch,'summary','Pozostałe próby One · '+osobne.length)
+    for(const w of osobne){
+      el(arch,'h3',katalog.find(b=>b.id===w.id)?.name??w.id)
+      pokazProbe(arch,w)
+    }
+  }
   const ostatnie=el(root,'details')
   el(ostatnie,'summary','Ostatnio przyznane')
   const widok=[...historia].sort((a,b)=>b.czas-a.czas).slice(0,5)
@@ -24,7 +40,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
     return s
   }
   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
-  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia'])
+  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia','Próby One','Bez aktywnej reguły'])
   const progi={pierwsza_5tka:5,dwucyfrowy:10,half_marathon:21,ultra:50}
   const prog=Object.entries(progi).find(([id,km])=>km*1000>maksimum&&widoczne.some(b=>b.id===id))
   if(prog){
@@ -48,6 +64,8 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
         stan.selectedIndex===5&&!spelnione.includes(b.id)||
         stan.selectedIndex===6&&(!h||spelnione.includes(b.id))||
         stan.selectedIndex===7&&!h?.ocena?.opis.includes('zamknięte wydarzenie')||
+        stan.selectedIndex===8&&!proby.has(b.id)||
+        stan.selectedIndex===9&&!b.bez_reguly||
         !(b.name+' '+b.desc).toLowerCase().includes(fraza))continue
       const a=el(grid,'article')
       if(b.plik){
@@ -74,9 +92,14 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
         const d=el(a,'details')
         el(d,'summary','Historia i źródło')
         el(d,'p','Ocena Heritage #'+h.nr+' · '+data(h.czas))
-        if(h.one)el(d,'p','One · import · '+h.one.data+' · '+h.one.status+' · v'+h.one.wersja)
+        if(proby.has(b.id))pokazProbe(d,proby.get(b.id))
+        else if(h.one)el(d,'p','One · import · '+h.one.data+' · '+h.one.status+' · v'+h.one.wersja)
         for(const z of h.decyzje)el(d,'p',data(z.czas)+' · '+z.stan+(z.podstawa?' · '+z.podstawa:''))
-      }else el(a,'small',b.regula==='okno'?'Archiwum':b.regula==='baza'?'Decyzja bazy':'Niezdobyta')
+      }else if(proby.has(b.id)){
+        const d=el(a,'details')
+        el(d,'summary','Próba One · '+proby.get(b.id).stan)
+        pokazProbe(d,proby.get(b.id))
+      }else el(a,'small',b.bez_reguly?'Brak aktywnej reguły':b.regula==='okno'?'Archiwum':b.regula==='baza'?'Decyzja bazy':'Niezdobyta')
     }
     info.textContent='Widoczne odznaki · '+grid.childElementCount
   }
