@@ -217,3 +217,8 @@ main input[type=checkbox]{width:24px;min-height:24px;vertical-align:middle}
 main :is(button,select,summary,input):focus-visible{outline:3px solid #ffac78;outline-offset:3px}
 main[aria-busy=true]{cursor:progress}
 @media(max-width:440px){main .wiersz{flex-wrap:wrap} main .wiersz label{max-width:100%}}
+.mapa-miasta{width:100%;max-height:clamp(150px,34vw,340px);object-fit:cover;border-radius:16px}
+main article p,main article h3{overflow-wrap:anywhere;unicode-bidi:plaintext}
+main details summary{cursor:pointer;min-height:44px;padding-block:10px}
+main :is(button,input,select,summary):focus-visible{outline:3px solid #ff8b4e;outline-offset:3px}
+main button[aria-pressed=true]{border-color:#ff773b;color:#ffad7b}

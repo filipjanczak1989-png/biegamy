@@ -15,9 +15,10 @@ export function centrum(k,m){
   }
   const cele=[]
   for(const g of m.race_goals){
-    wymagaj(tekst(g.name)&&data(g.date))
+    wymagaj(tekst(g.name)&&data(g.date)&&
+      (!Object.hasOwn(g,'org')||g.org===k.org)&&(!Object.hasOwn(g,'konto')||g.konto===k.konto))
     if(mapa.has(g.race_id))mapa.get(g.race_id).plan=true
-    else cele.push({nazwa:g.name,data:g.date})
+    else cele.push({nazwa:g.name,data:g.date,...(tekst(g.race_id)?{id:g.race_id}:{})})
   }
   for(const r of m.race_signups){
     wymagaj(r.org===k.org&&r.konto===k.konto&&mapa.has(r.race_id))

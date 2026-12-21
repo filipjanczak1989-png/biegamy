@@ -70,7 +70,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
     uzytkownik:p.kto,rewizjaSesji:p.rewizja}))
   async function sport(p,logo=false){
     const m=port({p,konto:p.kto},'sport')
-    const t=zegar(),stan=tablica(p,{typ:'stan'})
+    const t=zegar(),stan=grupa.czytaj({org,kto:p.kto,sesja:p,sprawdz:()=>sprawdzSesje(p)},'sport',false)
     const znajomi=stan.relacje.filter(r=>r.typ==='znajomi')
     const fakty={logo,wyslane:stan.pojedynki.filter(d=>d.od===p.kto).length,
       wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(d.od===p.kto?'autor':'adresat')).length,

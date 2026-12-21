@@ -1,3 +1,4 @@
+import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {rozlicz,kamienie} from '../akcje.mjs'
 import {licznik} from './postep.mjs'
 import {wymagaj} from './reguly.mjs'
@@ -63,4 +64,28 @@ export function wyjasnij(raport){
   const suma=brutto.gps+brutto.sprzet+brutto.recznie
   wymagaj(Number.isSafeInteger(suma)&&Number.isSafeInteger(metry)&&metry>=0&&metry<=suma)
   return {stan,brutto,ponadLimity:suma-metry,metry,wplata:null}
+}
+
+// Tylko własny wkład. Ewidencja kolejności rozdziela wspólny limit między
+// ostatnie aktywne rewizje. Suma kontrolna musi być równa wynikowi One.
+export function mojWklad(m,okno,teraz,k){
+  wymagaj(m.org===k.org&&m.konto===k.konto&&m.zakres==='akcja')
+  m.sprawdzAktualnosc()
+  const wynik=rozlicz(okno,m.zmiany,teraz)
+  if(wynik.stan!=='otwarte')return {stan:wynik.stan,pozycje:[]}
+  const wybrane=new Map(m.zmiany.map(z=>[z.id,z]))
+  const dni=new Map(),pozycje=[]
+  let suma=0
+  for(const z of [...wybrane.values()].sort((a,b)=>a.utc-b.utc||a.id.localeCompare(b.id))){
+    const brutto=rozlicz({...okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,wersja:1}],teraz).metry
+    if(!brutto)continue
+    const dzien=kluczDaty(new Date(z.utc)),przed=dni.get(dzien)??0
+    const metry=Math.min(brutto,okno.limitM-przed)
+    dni.set(dzien,przed+metry)
+    suma+=metry
+    pozycje.push({id:z.id,wersja:z.wersja,dzien,zrodlo:z.zrodlo,brutto,metry})
+  }
+  wymagaj(suma===wynik.metry)
+  m.sprawdzAktualnosc()
+  return {stan:wynik.stan,metry:suma,pozycje}
 }

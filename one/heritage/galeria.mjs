@@ -19,7 +19,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
     return s
   }
   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
-  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione'])
+  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia'])
   const progi={pierwsza_5tka:5,dwucyfrowy:10,half_marathon:21,ultra:50}
   const prog=Object.entries(progi).find(([id,km])=>km*1000>maksimum&&widoczne.some(b=>b.id===id))
   if(prog){
@@ -39,15 +39,19 @@ export function galeria(root,{katalog,historia,spelnione,maksimum}){
     for(const b of widoczne){
       const h=przyznane.get(b.id)
       const i=!h?2:h.stan==='ważna'?1:h.stan==='zakwestionowana'?3:4
-      if(kat.selectedIndex&&kat.value!==b.cat||stan.selectedIndex&&i!==stan.selectedIndex||
+      if(kat.selectedIndex&&kat.value!==b.cat||stan.selectedIndex>0&&stan.selectedIndex<=4&&i!==stan.selectedIndex||
+        stan.selectedIndex===5&&!spelnione.includes(b.id)||
+        stan.selectedIndex===6&&(!h||spelnione.includes(b.id))||
+        stan.selectedIndex===7&&!h?.ocena?.opis.includes('zamknięte wydarzenie')||
         !(b.name+' '+b.desc).toLowerCase().includes(fraza))continue
       const a=el(grid,'article')
       if(b.plik){
         const img=el(a,'img')
+        img.onerror=()=>img.replaceWith(document.createTextNode('Grafika niedostępna'))
         img.src='/'+b.plik
         img.width=b.lokalna?88:56
         img.alt=''
-      }
+      }else el(a,'small','Grafika niedostępna')
       el(a,'small',b.cat+(b.poziom?' · poziom '+b.poziom:''))
       el(a,'h3',b.name)
       el(a,'p',b.desc)

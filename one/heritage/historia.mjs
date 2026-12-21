@@ -1,5 +1,15 @@
-import {ocena,wersja,wymagaj} from './reguly.mjs'
+import {projekcja,wersja,wymagaj} from './reguly.mjs'
 
+const pamiec=new WeakMap()
+function ewaluator(db,org,konto){
+  if(!pamiec.has(db))pamiec.set(db,new Map())
+  const mapa=pamiec.get(db),id=JSON.stringify([org,konto])
+  if(!mapa.has(id)){
+    if(mapa.size>=128)mapa.delete(mapa.keys().next().value)
+    mapa.set(id,projekcja())
+  }
+  return mapa.get(id)
+}
 // Jeden właściciel wybrany przez serwer. Historia przyznań jest monotoniczna.
 // Kolejna ocena pokazuje aktualny stan reguł niezależnie od historii.
 export function historia(db,{org,konto}){
@@ -29,7 +39,7 @@ export function historia(db,{org,konto}){
   }
   async function ocen({nr,teraz,zmiany,fakty,sprawdz,bezPowtorzen=false}){
     wymagaj(Number.isSafeInteger(nr)&&nr>0)
-    const ids=await ocena(zmiany,teraz,fakty)
+    const ids=await ewaluator(db,org,konto)(zmiany,teraz,fakty)
     const wynik=JSON.stringify(ids)
     db.exec('BEGIN IMMEDIATE')
     try{
