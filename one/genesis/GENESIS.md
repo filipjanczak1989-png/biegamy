@@ -12,7 +12,7 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 | `migracja.mjs` | Próbna migracja rekordów syntetycznych z One i laboratorium Heritage |
 | `most-one.mjs` | Most do platformy One: dane One odtwarzane z Genesis oraz straż sesji wiążąca sesję z rewizją konta i zakresami zgód |
 | `most-heritage.mjs` | Adapter autoryzacji dla portów Heritage |
-| `mutacje.mjs` | 43 mutacje reguł, wszystkie muszą być wykryte przez testy |
+| `mutacje.mjs` | 46 mutacji reguł, wszystkie muszą być wykryte przez testy |
 
 ## Zasady modelu
 

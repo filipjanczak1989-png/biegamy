@@ -340,6 +340,26 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       wymagaj(autor===SYSTEM||czynne(autor)&&autor===zawodnik,403)
       return s.historiaZgod.all(org,zawodnik).map(r=>({...r}))
     },
+    // Zdarzenia tożsamości dla skrzynki One. Odbiorcą jest podmiot zdarzenia albo trener,
+    // którego ono dotyczy. Własne działania nie są powiadomieniami. Identyfikator jest stały.
+    powiadomienia(konto,org){
+      wymagaj(idKonta(konto)&&idOrg(org))
+      if(!czynne(konto)||!s.roleWOrg.all(org,konto).length)return []
+      const opis={'czlonkostwo.nadane':'Nadano rolę w organizacji','czlonkostwo.odebrane':'Odebrano rolę w organizacji',
+        'relacja.utworzona':'Przypisano trenera','relacja.zakonczona':'Zakończono współpracę z trenerem',
+        'zgoda.cofnieta':'Zgoda cofnięta przez korektę'}
+      const dlaTrenera={'relacja.utworzona':'Nowy podopieczny','relacja.zakonczona':'Podopieczny zakończył współpracę',
+        'zgoda.udzielona':'Zawodnik udzielił zgody','zgoda.cofnieta':'Zawodnik cofnął zgodę'}
+      const lista=[]
+      for(const z of db.prepare('SELECT id,typ,podmiot,autor,czas,dane FROM g_zdarzenia WHERE org=? ORDER BY nr DESC LIMIT 400').all(org)){
+        if(z.autor===konto)continue
+        const dane=JSON.parse(z.dane)
+        if(z.podmiot===konto&&opis[z.typ]&&(z.typ!=='zgoda.cofnieta'||z.autor==='system'))lista.push({nr:z.id,typ:opis[z.typ],czas:z.czas})
+        else if((dane.trener===konto||dane.odbiorca===konto)&&dlaTrenera[z.typ])lista.push({nr:z.id,typ:dlaTrenera[z.typ],czas:z.czas})
+        if(lista.length===50)break
+      }
+      return lista
+    },
     spis(autor){
       wymagaj(autor===SYSTEM,403)
       return {konta:db.prepare('SELECT id FROM g_konta ORDER BY id').all().map(x=>x.id),
