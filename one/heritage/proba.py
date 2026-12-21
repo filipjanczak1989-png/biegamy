@@ -24,7 +24,7 @@ def zaloguj(p,konto):
 def szerokosc(p):
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
-with Popen(['node','serwer.mjs'],cwd=Path(__file__).parent,stdin=PIPE,stdout=PIPE,text=True) as serwer:
+with Popen(['node','serwer.mjs','--demo'],cwd=Path(__file__).parent,stdin=PIPE,stdout=PIPE,text=True) as serwer:
     try:
         url=serwer.stdout.readline().split()[0]
         with sync_playwright() as pw:

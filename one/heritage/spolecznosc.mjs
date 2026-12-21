@@ -25,7 +25,8 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
   const bylo=db.prepare('SELECT podpis FROM heritage_zadania WHERE org=? AND kto=? AND klucz=?')
   const zapamietaj=db.prepare('INSERT INTO heritage_zadania VALUES(?,?,?,?)')
   function dane(org){return JSON.parse(pobierz.get(org)?.stan??'null')??pusty()}
-  function kontekst({org,kto},s){
+  function kontekst(podmiot,s){
+    const {org,kto}=podmiot
     sprawdz([org,kto].every(x=>typeof x==='string'&&/^[a-z0-9_-]{1,48}$/.test(x)),403)
     const osoba=id=>s.osoby.find(o=>o.id===id)
     const rel=(typ,od,doKogo)=>s.relacje.some(r=>r.typ===typ&&r.od===od&&r.do===doKogo)
@@ -36,7 +37,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
     const widoczny=x=>!x.ukryty||x.autor===kto
     const widac=p=>widoczny(p)&&profil(p.autor)&&dostep(p.autor,p.widok)
     const ja=osoba(kto)
-    const mozePisac=aktywnosci(logi(org,kto),zegar()).some(z=>z.metry>=1000&&
+    const mozePisac=aktywnosci(logi(org,kto,'pisanie',podmiot),zegar()).some(z=>z.metry>=1000&&
       z.typ.trim()!=='odpoczynek'&&!z.typ.startsWith('__badge__'))
     function projekcja({zgloszenia,...dane}){return dane}
     function stan(){
@@ -105,7 +106,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[]}={}){
         sprawdz(d&&[d.od,d.do].includes(kto)&&!blok(d.od,d.do),404)
         if(typ==='przelicz'){
           sprawdz(d.stan==='trwa',409)
-          const wynikDla=k=>wynik(d.tryb,logi(org,k),d.start,d.koniec,teraz)
+          const wynikDla=k=>wynik(d.tryb,logi(org,k,'pojedynek',podmiot),d.start,d.koniec,teraz)
           d.a=wynikDla(d.od)
           d.b=wynikDla(d.do)
           if(teraz>=d.koniec){

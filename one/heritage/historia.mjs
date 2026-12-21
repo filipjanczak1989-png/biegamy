@@ -17,12 +17,13 @@ export function historia(db,{org,konto}){
     const p=ostatnia.get(org,konto)
     return {lista,nr:p?.nr??0,spelnione:p?JSON.parse(p.wynik):[]}
   }
-  async function ocen({nr,teraz,zmiany,fakty}){
+  async function ocen({nr,teraz,zmiany,fakty,sprawdz}){
     wymagaj(Number.isSafeInteger(nr)&&nr>0)
     const ids=await ocena(zmiany,teraz,fakty)
     const wynik=JSON.stringify(ids)
     db.exec('BEGIN IMMEDIATE')
     try{
+      sprawdz?.()
       const p=ostatnia.get(org,konto)
       if(nr===p?.nr)wymagaj(wynik===p.wynik&&teraz===p.czas&&wersja===p.reguly)
       else{

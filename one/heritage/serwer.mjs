@@ -6,6 +6,9 @@ import {createInterface} from 'node:readline'
 import {DatabaseSync} from 'node:sqlite'
 import {bilety} from '../bilety.mjs'
 import {adres} from '../port.mjs'
+import {polecenie} from './polecenia.mjs'
+import {portAktywnosci} from './aktywnosci.mjs'
+import {probki} from './probki.mjs'
 import {spolecznosc} from './spolecznosc.mjs'
 import {definicje} from './reguly.mjs'
 import {dziedzictwo} from './wydarzenia.mjs'
@@ -23,19 +26,45 @@ for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmier
 const mime={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',ttf:'font/ttf'}
 const odmowa=kod=>{throw Object.assign(Error(),{kod})}
 const konta=['demo','b2','solo','b3','b4']
-export function laboratorium(plik=':memory:',zegar=Date.now){
+export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
   const db=new DatabaseSync(plik)
   const kody=bilety(zegar),sesje=new Map()
-  // Stałe próbki, bez połączenia z importem. Kotwica przetrwa restart.
-  db.exec('CREATE TABLE IF NOT EXISTS heritage_start(id INTEGER PRIMARY KEY, czas INTEGER)')
-  db.prepare('INSERT OR IGNORE INTO heritage_start VALUES(1,?)').run(zegar())
-  const start=db.prepare('SELECT czas FROM heritage_start').get().czas
-  const logi=(_,k)=>k!=='solo'?[{id:'przyklad',wersja:1,typ:'Spokojny',zrodlo:'gps',metry:5000,
-    sekundy:1600,utc:start,aktywna:true}]:[]
-  const grupa=spolecznosc(db,{logi,zegar})
   const org='proba'
+  const pobierz=opcje.pobierz??(opcje.demo===true?probki(db,zegar):
+    ({org,konto,zakres})=>({org,konto,zakres,kompletna:true,wersja:0,zmiany:[]}))
+  const uprawnienia=opcje.uprawnienia??(()=>({rewizja:0,prawa:['sport','pisanie','pojedynek','akcja','spolecznosc']}))
+  function cofnij(kto){
+    for(const [token,p] of sesje)if(p.kto===kto)sesje.delete(token)
+  }
+  function sprawdzSesje(p){
+    const dostep=uprawnienia(org,p.kto)
+    if(sesje.get(p.token)!==p||p.do<=zegar()||p.rewizja!==dostep?.rewizja){
+      sesje.delete(p.token)
+      odmowa(401)
+    }
+    if(!dostep?.prawa?.includes('spolecznosc'))odmowa(403)
+    return dostep
+  }
+  const port=portAktywnosci(db,{pobierz,zegar,autoryzuj:({p,konto})=>{
+    const dostep=sprawdzSesje(p)
+    if(konto!==p.kto){
+      // Druga strona tylko po sprawdzeniu obu uczestników w zapisanym pojedynku.
+      const rywal=uprawnienia(org,konto)
+      if(!rywal?.prawa?.includes('pojedynek'))odmowa(403)
+      return {org,konto,uzytkownik:p.kto,rewizja:dostep.rewizja,
+        prawa:dostep.prawa.filter(x=>x==='pojedynek')}
+    }
+    return {org,konto,uzytkownik:p.kto,rewizja:dostep.rewizja,prawa:dostep.prawa}
+  }})
+  const grupa=spolecznosc(db,{zegar,logi:(organizacja,konto,zakres,p)=>{
+    if(!p.token)return [] // wyłącznie inicjalizacja lokalnych profili
+    if(organizacja!==org)odmowa(403)
+    if(zakres==='pisanie'&&!sprawdzSesje(p).prawa.includes('pisanie'))return []
+    return port({p,konto},zakres).zmiany
+  }})
   for(const kto of konta)grupa.zmien({org,kto},{klucz:'start',typ:'profil',nazwa:'Zawodnik '+kto,widok:'publiczny'})
   async function sport(p,logo=false){
+    const m=port({p,konto:p.kto},'sport')
     const t=zegar(),stan=grupa.czytaj(p)
     const znajomi=stan.relacje.filter(r=>r.typ==='znajomi')
     const fakty={logo,wyslane:stan.pojedynki.filter(d=>d.od===p.kto).length,
@@ -43,10 +72,10 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
       znajomi:znajomi.length,zaakceptowane:znajomi.filter(r=>r.do===p.kto).length,
       dawne:znajomi.filter(r=>r.kiedy<t-365*86400000).length,
       obserwowani:stan.relacje.filter(r=>r.typ==='obserwuj'&&r.od===p.kto).length}
-    const h=historia(db,{org,konto:p.kto}),zmiany=logi(org,p.kto)
-    const wynik=await h.ocen({nr:h.odczyt().nr+1,teraz:t,zmiany,fakty})
+    const h=historia(db,{org,konto:p.kto}),zmiany=m.zmiany
+    const wynik=await h.ocen({nr:h.odczyt().nr+1,teraz:t,zmiany,fakty,sprawdz:m.sprawdzAktualnosc})
     const ids=new Set(wynik.lista.map(x=>x.id))
-    return {historia:wynik.lista,katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||ids.has(b.id))),
+    return {historia:wynik.lista,spelnione:wynik.spelnione,wersja:m.wersja,katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||ids.has(b.id))),
       cele:postep(zmiany,t,stan.cele)}
   }
   let kolejka=Promise.resolve()
@@ -68,16 +97,20 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
       const czesci=[]
       for await(const b of req){n+=b.length;if(n>8192)odmowa(413);czesci.push(b)}
       const q=JSON.parse(Buffer.concat(czesci).toString())
-      if(!q||typeof q.typ!=='string')odmowa(400)
+      polecenie(q)
       res.setHeader('Content-Type','application/json')
       if(q.typ==='wejdz'){
         if(!konta.includes(q.kto)||!kody.sprawdz(q.kto,q.kod))odmowa(401)
         const token=randomBytes(32).toString('hex')
-        sesje.set(token,{kto:q.kto,org,kliki:[],do:zegar()+3600000})
+        const dostep=uprawnienia(org,q.kto)
+        if(!dostep?.prawa?.includes('spolecznosc'))odmowa(403)
+        cofnij(q.kto)
+        sesje.set(token,{token,kto:q.kto,org,rewizja:dostep.rewizja,kliki:[],do:zegar()+3600000})
         return res.end(JSON.stringify({token}))
       }
       const token=req.headers.authorization,p=sesje.get(token)
-      if(!p||p.do<=zegar())odmowa(401)
+      if(!p)odmowa(401)
+      sprawdzSesje(p)
       if(q.typ==='wyjdz'){sesje.delete(token);return res.end('{}')}
       if(q.typ==='akcje')return res.end(JSON.stringify(dziedzictwo()))
       if(q.typ==='logo'){
@@ -89,12 +122,15 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
         const zapis=kolejka.then(()=>sport(p,true))
         kolejka=zapis.catch(()=>{})
         await zapis
+        sprawdzSesje(p)
         return res.end('{"odkryto":true}')
       }
       if(q.typ==='sport'){
         const odczyt=kolejka.then(()=>sport(p))
         kolejka=odczyt.catch(()=>{})
-        return res.end(JSON.stringify(await odczyt))
+        const dane=await odczyt
+        sprawdzSesje(p)
+        return res.end(JSON.stringify(dane))
       }
       res.end(JSON.stringify(q.typ==='stan'?grupa.czytaj(p):grupa.zmien(p,q)))
     }catch(e){
@@ -103,11 +139,11 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
     }
   })
   http.once('close',()=>db.close())
-  return {http,wydaj:kody.wydaj}
+  return {http,wydaj:kody.wydaj,cofnij}
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   wymagajNode()
-  const {http,wydaj}=laboratorium(process.argv[2]??':memory:')
+  const {http,wydaj}=laboratorium(process.argv.slice(2).find(x=>x!=='--demo'),Date.now,{demo:process.argv.includes('--demo')})
   http.listen(8193,'127.0.0.1',()=>console.log(adres(http),'• wpisz demo, b2, b3, b4 lub solo'))
   const rl=createInterface({input:process.stdin})
   rl.on('line',k=>{if(konta.includes(k))console.log('Kod na dwie minuty',wydaj(k))})
