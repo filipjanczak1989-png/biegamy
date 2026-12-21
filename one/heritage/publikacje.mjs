@@ -39,9 +39,14 @@ export function publikacje(db,p,one,grupa){
     UPDATE hv_media SET obraz=NULL,mini=NULL,hash=NULL,stan='usunięte' WHERE org=OLD.org AND wpis=OLD.id;
     END;`)
   const stan=db.prepare("SELECT id,stan FROM hv_media WHERE org=? AND wpis=? AND stan IN ('oczekuje','zatwierdzone')")
+  // Jeden odczyt statusów dla całej widocznej strony, bez pobierania plików.
+  const statusy=db.prepare(`SELECT wpis,id,stan FROM hv_media WHERE org=? AND wpis IN
+    (SELECT value FROM json_each(?)) AND stan IN ('oczekuje','zatwierdzone')`)
   function oznacz(k,lista){
+    if(!lista.wpisy?.length)return lista
+    const indeks=new Map(statusy.all(k.org,JSON.stringify(lista.wpisy.map(w=>w.id))).map(r=>[r.wpis,r]))
     for(const w of lista.wpisy??[]){
-      const r=stan.get(k.org,w.id)
+      const r=indeks.get(w.id)
       if(r&&(w.autor===k.konto||r.stan==='zatwierdzone')){
         w.zdjecie=r.stan
         if(w.autor===k.konto)w.fotoId=r.id

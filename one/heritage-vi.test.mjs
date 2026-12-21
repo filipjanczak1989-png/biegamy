@@ -57,3 +57,32 @@ test('VI • zgłoszenie, cofnięcie przydziału, stara decyzja i wersja publika
   odwolaj()
   await assert.rejects(h('mod',{typ:'kolejka'}))
 })
+import {dziennikOne} from './heritage/one.mjs'
+test('VI • wprowadzenie czasu One, niezmienny prefiks, tylko jawna korekta opisu',t=>{
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const w={id:'b',dostawca:'telefon',zrodlo:'gps',dzien:'2026-01-01',utc:1767250800000,metry:5000,czas:1670,ruch:1500,strefa:'Europe/Warsaw'}
+  const z={wersja:1,typ:'import',metry:5000,aktywny:true}
+  const a={id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:[z]}
+  const m={wpisy:[w],historia:[a],wersja:2,cel:30000}
+  const port=dziennikOne(db,{kontekst:()=>({org:'bm',konto:'a',rewizja:0,rola:'zawodnik',wygasa:Date.now()+1000}),wykonaj:()=>m})
+  const odczyt=()=>port.odczyt({rewizja:0}).zmiany
+  const stare=odczyt()
+  Object.assign(z,{czas:1670,ruch:1500,nazwa:''})
+  assert.deepEqual(odczyt(),stare)
+  m.wersja++
+  z.czas=w.czas=1800
+  assert.throws(odczyt)
+  z.czas=1670
+  const nowa={...z,wersja:2,typ:'dystans',czas:1800}
+  a.wersje.push(nowa)
+  assert.throws(odczyt)
+  nowa.typ='opis'
+  assert.deepEqual(odczyt().map(z=>z.sekundy),[1670,1800])
+  m.wersja++
+  nowa.czas=w.czas=1900
+  assert.throws(odczyt)
+  nowa.czas=w.czas=1800
+  w.utc++
+  assert.throws(odczyt)
+})
