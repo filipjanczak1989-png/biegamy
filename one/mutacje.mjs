@@ -11,7 +11,7 @@ const mutacje=[
   ['metry<=800','true'],
   ['stary.punkty===punkty','true'],
   ['gry.get(a)','gry.get(0)'],
-  ['q.wersja===stan.nr+poprawki.length','true'],
+  ['q.wersja===wersja,409','true,409'],
   ["zakresy.get(o.id+'/'+s.konto)",'1'],
   ['s.do>zegar()','true'],
   ['zdolnosci[s.rola].includes(typ)','true'],
