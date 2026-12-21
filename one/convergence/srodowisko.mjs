@@ -13,9 +13,16 @@ import {genesis} from '../genesis/genesis.mjs'
 import {tozsamosc} from './tozsamosc.mjs'
 import {przydzialProfili} from './profile.mjs'
 import {wygaszanie} from './wygaszanie.mjs'
+import {pakietyOrganizacji} from './pakiety.mjs'
+import {dostawcaOperatora} from './wejscie.mjs'
+import {bilety} from '../bilety.mjs'
+import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
 
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
-export function srodowisko(t,{tryby}={}){
+export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
+  const bramka=kody?bilety():undefined
+  // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
+  const dostawca=dostawcaTestowy()
   const dir=mkdtempSync(join(tmpdir(),'convergence-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   let http,origin,g
@@ -25,7 +32,8 @@ export function srodowisko(t,{tryby}={}){
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
     const uslugi=klub(join(dir,'klub.sqlite'))
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby)}))
+    http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+      pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy})}))
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
     http.listen(0,'127.0.0.1')
     await once(http,'listening')
@@ -59,6 +67,20 @@ export function srodowisko(t,{tryby}={}){
     const k=await ok('kontekst',{},id)
     return k.org===org&&k.rola===rola?id:ok('zmien',{org,rola},id)
   }
-  return {start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin}
+  // Wejście docelowe: dowód od dostawcy, sesja tożsamości, potem wybór roli.
+  const wejscie=async q=>(await surowe('wejscie',q))
+  const dowod=podmiot=>dostawca.wystaw(podmiot)
+  async function zetonDla(podmiot){
+    const r=await wejscie({typ:'zaloguj',dostawca:'test',dowod:dowod(podmiot)})
+    assert.equal(r.s,200,'logowanie '+podmiot+' → '+r.s)
+    return r.j.zeton
+  }
+  async function toz(zeton,q){
+    const r=await wejscie({...q,zeton})
+    assert.equal(r.s,200,'wejscie '+q.typ+' '+JSON.stringify(q)+' → '+r.s)
+    return r.j
+  }
+  const cmd=(zeton,org,rola,q)=>toz(zeton,{typ:'polecenie',org,rola,q})
+  return {start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zetonDla,toz,cmd,wydaj:konto=>bramka.wydaj(konto)}
 }
 

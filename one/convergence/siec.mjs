@@ -45,8 +45,12 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const opakowanie=join(dir,'chrome-izolowany.sh')
   writeFileSync(opakowanie,`#!/bin/sh\nexec "${chrome}" --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
   chmodSync(opakowanie,0o755)
+  // Próby w Pythonie szukają przeglądarki po nazwie "chromium" w PATH. Dostają to samo opakowanie.
+  const skrot=join(dir,'chromium')
+  writeFileSync(skrot,`#!/bin/sh\nexec "${opakowanie}" "$@"\n`)
+  chmodSync(skrot,0o755)
   try{
-    const proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',env:{...process.env,...env,BM_CHROMIUM:opakowanie}})
+    const proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',env:{...process.env,...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
     const [kod]=await once(proces,'exit')
     const hosty=new Map()
     for(const z of p.zadania)hosty.set(z.host,(hosty.get(z.host)??0)+1)

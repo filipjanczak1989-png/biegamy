@@ -158,6 +158,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         sprawdz()
       }
       else if(typ==='czyKod')wynik=!!bilety
+      // Convergence: wejście przez dostawcę uwierzytelnienia, bez sesji One.
+      else if(typ==='wejscie'&&tozsamosc)wynik=tozsamosc.wejscie(p,q)
+      // Kod operatora jest wyłącznie laboratoryjny. Tryb docelowy go nie przyjmuje.
+      else if(typ==='demo'&&tozsamosc&&!tozsamosc.laboratorium)return res.writeHead(403).end('{}')
       // Lista kont jest wewnętrzna. Podgląd wywołuje wyłącznie klub.koryguj.
       else if(typ==='konta'||typ==='podgladKorekty')return res.writeHead(403).end('{}')
       else if(typ==='demo'){

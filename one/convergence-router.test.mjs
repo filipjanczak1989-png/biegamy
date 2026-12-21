@@ -22,10 +22,18 @@ async function swiat(t){
   return {s,g}
 }
 const status=async(s,typ,q,id)=>(await s.post(typ,q,id)).s
+// Nowa osoba dołącza przez zaproszenie i własną zgodę na sesji tożsamości.
+async function dolacz(s,g,zarzadca,org,konto,rola){
+  await s.ok('genesis',{typ:'zapros',konto,rola,klucz:'zap-'+org+konto+rola},zarzadca)
+  if(!g.kontoPodmiotu('test','sub-'+konto))g.powiazKonto(SYSTEM,{konto,dostawca:'test',podmiot:'sub-'+konto})
+  const zeton=await s.zetonDla('sub-'+konto)
+  await s.toz(zeton,{typ:'odpowiedz',org,rola,tak:true,klucz:'odp-'+org+konto+rola})
+  return zeton
+}
 
 test('logowanie i role pochodzą z Genesis, konto spoza Genesis nie istnieje',async t=>{
   const {s,g}=await swiat(t)
-  assert.deepEqual((await s.ok('konta')).sort(),['admin','b2','demo','f1','fit','op2','operator','recepcja','s1','solo'])
+  assert.equal(await status(s,'konta'),403,'spis kont nie jest publiczny')
   assert.equal(await status(s,'demo',{konto:'nikt'}),403)
   const op=await s.ok('demo',{konto:'op2'})
   assert.equal((await s.ok('kontekst',{},op)).rola,'operator','operator nadany w Genesis wchodzi do panelu platformy')
@@ -201,7 +209,7 @@ test('dynamiczna tożsamość: konta i organizacja spoza wzorca One działają p
     g.nadajRole('wera',{org:'las',konto:'igor',rola:'zawodnik'})
     g.polaczZTrenerem('wera',{org:'las',zawodnik:'igor',trener:'wera'})
   })
-  assert.deepEqual((await s.ok('konta')).sort(),['igor','wera'],'konto bez roli nie jest oferowane')
+  assert.equal(await status(s,'demo',{konto:'kuba'}),403,'konto bez roli nie wchodzi do One')
   let igor=await s.zaloguj('igor','las','zawodnik')
   assert.equal((await s.ok('kontekst',{},igor)).nazwa,'Leśna Ekipa')
   await s.ok('seria',{},igor)
@@ -213,19 +221,21 @@ test('dynamiczna tożsamość: konta i organizacja spoza wzorca One działają p
   const c=await s.ok('genesis',{typ:'czlonkowie'},wl)
   assert.deepEqual(c.osoby.map(o=>o.konto+':'+o.role.join('+')),['igor:zawodnik','wera:trener+wlasciciel'])
   assert.deepEqual(c.relacje,[{zawodnik:'igor',trener:'wera'}])
-  const w=await s.ok('genesis',{typ:'nadaj',konto:'kuba',rola:'zawodnik',klucz:'n1'},wl)
-  assert.equal(w.odswiezenieOne,true)
-  assert.equal(await status(s,'demo',{konto:'kuba'}),403,'nowy członek wchodzi do One po odświeżeniu struktury')
-  assert.equal(await status(s,'genesis',{typ:'nadaj',konto:'kuba',rola:'wlasciciel',klucz:'n2'},igor),403)
+  assert.equal(await status(s,'genesis',{typ:'nadaj',konto:'kuba',rola:'zawodnik',klucz:'n1'},wl),409,'nowa osoba nie dostaje roli bez własnej zgody')
+  assert.equal(await status(s,'genesis',{typ:'zapros',konto:'kuba',rola:'wlasciciel',klucz:'n2'},igor),403)
   assert.equal(await status(s,'genesis',{typ:'czlonkowie'},igor),403)
+  await dolacz(s,g,wl,'las','kuba','zawodnik')
+  let kuba=await s.zaloguj('kuba','las','zawodnik')
+  await s.ok('importuj',{},kuba)
+  assert.ok((await s.ok('porownaj',{},kuba)).para,'nowy profil działa bez restartu i ma własny, pusty dotąd import')
+  assert.equal((await s.ok('studio',{},wl)).klienci.length,2,'One widzi nowego członka od razu')
+  assert.deepEqual((await s.ok('porownaj',{},igor)).wpisy.map(w=>w.metry),[5000],'sesja i dane starszego profilu przetrwały dodanie nowego')
   await s.stop()
   g=await s.start()
-  const kuba=await s.zaloguj('kuba','las','zawodnik')
-  await s.ok('importuj',{},kuba)
-  assert.ok((await s.ok('porownaj',{},kuba)).para,'nowy profil ma własny, pusty dotąd import')
+  kuba=await s.zaloguj('kuba','las','zawodnik')
+  assert.ok((await s.ok('porownaj',{},kuba)).para)
   igor=await s.zaloguj('igor','las','zawodnik')
-  assert.deepEqual((await s.ok('porownaj',{},igor)).wpisy.map(w=>w.metry),[5000],'dane starszego profilu przetrwały dodanie nowego')
-  assert.equal((await s.ok('genesis',{typ:'ja'},kuba)).odswiezenieOne,false)
+  assert.deepEqual((await s.ok('porownaj',{},igor)).wpisy.map(w=>w.metry),[5000],'dane starszego profilu przetrwały restart')
 })
 
 test('odwołanie dostępu w One zapisuje się w Genesis i nie blokuje ponownego startu',async t=>{
@@ -235,15 +245,18 @@ test('odwołanie dostępu w One zapisuje się w Genesis i nie blokuje ponownego 
   await s.ok('odwolaj',{konto:'b2'},wl)
   assert.deepEqual(g.kontekst('b2').role,[])
   await s.stop()
-  await s.start(zasiej)
+  const ponownie=s.start(zasiej)
+  await ponownie
   assert.equal(await status(s,'demo',{konto:'recepcja'}),403)
   assert.equal(await status(s,'demo',{konto:'b2'}),403)
   const znowu=await s.zaloguj('demo','bm','wlasciciel')
   assert.deepEqual((await s.ok('studio',{},znowu)).klienci.map(k=>k.id),['demo'])
-  await s.ok('genesis',{typ:'nadaj',konto:'recepcja',rola:'pracownik',klucz:'p1'},znowu)
+  assert.equal(await status(s,'genesis',{typ:'nadaj',konto:'recepcja',rola:'pracownik',klucz:'p1'},znowu),409)
+  await dolacz(s,await ponownie,znowu,'bm','recepcja','pracownik')
+  assert.equal(await status(s,'studio',{},await s.zaloguj('recepcja','bm','pracownik')),200,'rolę przywraca wyłącznie Genesis, bez restartu')
   await s.stop()
   await s.start(zasiej)
-  assert.equal(await status(s,'studio',{},await s.zaloguj('recepcja','bm','pracownik')),200,'rolę przywraca wyłącznie Genesis')
+  assert.equal(await status(s,'studio',{},await s.zaloguj('recepcja','bm','pracownik')),200)
 })
 
 test('wspólna skrzynka One: zdarzenia Genesis i Heritage, jeden stan przeczytania, bez trenera',async t=>{
@@ -313,7 +326,7 @@ test('polecenia Control Center: nazwa, podopieczni, relacje i zmiana trenera prz
   assert.equal(await status(s,'genesis',{typ:'podopieczni'},b2),403)
   assert.equal(await status(s,'genesis',{typ:'zmienTrenera',zawodnik:'b2',z:'demo',na:'solo',klucz:'z1'},tr),403)
   const wl=await s.zaloguj('demo','bm','wlasciciel')
-  await s.ok('genesis',{typ:'nadaj',konto:'solo',rola:'trener',klucz:'r1'},wl)
+  await dolacz(s,g,wl,'bm','solo','trener')
   await s.ok('genesis',{typ:'zmienTrenera',zawodnik:'b2',z:'demo',na:'solo',klucz:'z2'},wl)
   assert.deepEqual(g.trenerzy(SYSTEM,{org:'bm',zawodnik:'b2'}),['solo'])
   assert.equal(await status(s,'wlasne',{},b2),401)

@@ -225,6 +225,43 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
     }
   }
+  const uspione=new Map()
+  function odtworzProfil(a,w){
+    const zgodaZewnetrzna=a.zgoda
+    wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
+    wymagaj(Array.isArray(w.plan)&&w.plan.length===7&&w.plan.every(x=>biblioteka.includes(x)),503)
+    wymagaj(Array.isArray(w.zlecenia)&&w.zlecenia.length===7&&w.zlecenia.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=w.wersja),503)
+    // Starsze migawki nie przechowywały decyzji. Nie rekonstruujemy ich z planu.
+    const poprawny=lista=>Array.isArray(lista)&&lista.length===7&&lista.every(t=>biblioteka.includes(t))
+    const decyzje=w.historia===undefined?[]:w.historia
+    wymagaj(Array.isArray(decyzje),503)
+    let ostatnia=0
+    for(const h of decyzje){
+      wymagaj(h&&['zatwierdz','odrzuc'].includes(h.typ)&&typeof h.autor==='string'&&
+        Number.isSafeInteger(h.wersja)&&h.wersja>ostatnia&&h.wersja<w.wersja&&
+        Number.isSafeInteger(h.kiedy)&&Number.isFinite(new Date(h.kiedy).getTime())&&
+        poprawny(h.przed)&&poprawny(h.propozycja),503)
+      ostatnia=h.wersja
+    }
+    a.historia=decyzje.map(({typ,wersja,autor,kiedy,przed,propozycja})=>
+      ({typ,wersja,autor,kiedy,przed,propozycja}))
+    const szkic=w.szkic??null
+    if(szkic!==null){
+      wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
+        typeof szkic.z==='string'&&Number.isSafeInteger(szkic.wersjaZ)&&szkic.wersjaZ>0,503)
+      if(szkic.autor===a.trener){
+        const {plan,autor,z,wersjaZ}=szkic
+        a.szkic={plan,autor,z,wersjaZ}
+      }
+    }
+    const okres=w.okresZgody===undefined?0:w.okresZgody
+    wymagaj(Number.isSafeInteger(okres)&&okres>=0&&okres<=w.wersja,503)
+    a.okresZgody=okres
+    a.zgoda=zewnetrzna?zgodaZewnetrzna:w.zgoda
+    a.plan=w.plan.slice()
+    a.zlecenia=w.zlecenia.slice()
+    a.wersja=w.wersja
+  }
   if(bazaSerii){
     const migawka=bazaSerii.migawka
     const poprzedniFormat=migawka===null||Array.isArray(migawka)
@@ -245,59 +282,29 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(zapis!==null){
       wymagaj(Array.isArray(zapis)&&(zapis.length===0||zewnetrzna||zapis.length===profile.length),503)
       for(const {a,zakres} of profile){
-        const zgodaZewnetrzna=a.zgoda
         if(!zapis.length){
           if(!zewnetrzna)a.zgoda=false
           continue
         }
         const w=zapis.find(x=>x.zakres===zakres)
-        // Profile przychodzą i odchodzą razem z członkostwem w Genesis. Nowy zaczyna od stanu wzorca,
-        // zapis profilu, którego już nie ma, pozostaje w migawce nietknięty do następnego utrwalenia.
+        // Profile przychodzą i odchodzą razem z członkostwem w Genesis. Nowy zaczyna od stanu wzorca.
         if(!w&&zewnetrzna)continue
-        wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
-        wymagaj(Array.isArray(w.plan)&&w.plan.length===7&&w.plan.every(x=>biblioteka.includes(x)),503)
-        wymagaj(Array.isArray(w.zlecenia)&&w.zlecenia.length===7&&w.zlecenia.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=w.wersja),503)
-        // Starsze migawki nie przechowywały decyzji. Nie rekonstruujemy ich z planu.
-        const poprawny=lista=>Array.isArray(lista)&&lista.length===7&&lista.every(t=>biblioteka.includes(t))
-        const decyzje=w.historia===undefined?[]:w.historia
-        wymagaj(Array.isArray(decyzje),503)
-        let ostatnia=0
-        for(const h of decyzje){
-          wymagaj(h&&['zatwierdz','odrzuc'].includes(h.typ)&&typeof h.autor==='string'&&
-            Number.isSafeInteger(h.wersja)&&h.wersja>ostatnia&&h.wersja<w.wersja&&
-            Number.isSafeInteger(h.kiedy)&&Number.isFinite(new Date(h.kiedy).getTime())&&
-            poprawny(h.przed)&&poprawny(h.propozycja),503)
-          ostatnia=h.wersja
-        }
-        a.historia=decyzje.map(({typ,wersja,autor,kiedy,przed,propozycja})=>
-          ({typ,wersja,autor,kiedy,przed,propozycja}))
-        const szkic=w.szkic??null
-        if(szkic!==null){
-          wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
-            typeof szkic.z==='string'&&Number.isSafeInteger(szkic.wersjaZ)&&szkic.wersjaZ>0,503)
-          if(szkic.autor===a.trener){
-            const {plan,autor,z,wersjaZ}=szkic
-            a.szkic={plan,autor,z,wersjaZ}
-          }
-        }
-        const okres=w.okresZgody===undefined?0:w.okresZgody
-        wymagaj(Number.isSafeInteger(okres)&&okres>=0&&okres<=w.wersja,503)
-        a.okresZgody=okres
-        a.zgoda=zewnetrzna?zgodaZewnetrzna:w.zgoda
-        a.plan=w.plan.slice()
-        a.zlecenia=w.zlecenia.slice()
-        a.wersja=w.wersja
+        odtworzProfil(a,w)
+      }
+      // Zapis profilu, którego właściciel odszedł, czeka nietknięty na jego powrót.
+      if(zewnetrzna)for(const w of zapis){
+        wymagaj(w&&Number.isSafeInteger(w.zakres)&&w.zakres>0,503)
+        if(!profile.some(x=>x.zakres===w.zakres))uspione.set(w.zakres,w)
       }
     }
   }
+  const zapisProfilu=(zakres,w)=>({zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,
+    zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia})
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
   function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
     if(!bazaSerii)return
-    bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>{
-      const w={...a,...zmiany.get(a)}
-      return {zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,zlecenia:w.zlecenia??Array(7).fill(0),
-        szkic:w.zgoda?w.szkic:null,historia:w.historia}
-    })})
+    bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>
+      zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})
   }
   // Szkic z cudzego tygodnia traci podstawę przy wycofaniu zgody źródła.
   function zgody(o,osoby,tak,odmowy){
@@ -813,5 +820,78 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
     }
   }
-  return {wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  // Convergence: przyjęcie bieżącej tożsamości bez restartu. Konta, role, organizacje, osoby,
+  // przypisany trener i flaga zgody przychodzą z zewnątrz. Plan, zlecenia i historia zostają w One.
+  // Kto odchodzi, zostawia uśpiony zapis profilu. Kto wraca, dostaje go z powrotem.
+  function przyjmij(nowe){
+    wymagaj(zewnetrzna&&nowe?.tozsamosc===true&&Array.isArray(nowe.konta)&&Array.isArray(nowe.organizacje),503)
+    const n=structuredClone(nowe)
+    const numery=numeryProfili(n.zakresy)
+    for(const [klucz,nr] of zakresy)wymagaj(!numery.has(klucz)||numery.get(klucz)===nr,503)
+    for(const [klucz,nr] of numery)zakresy.set(klucz,nr)
+    wymagaj(new Set(zakresy.values()).size===zakresy.size,503)
+    wymagaj(n.organizacje.every(o=>katalog.some(x=>x.id===o.pakiet))&&organizacje.every(o=>n.organizacje.some(x=>x.id===o.id)),503)
+    indeks(n.konta)
+    indeks(n.organizacje)
+    for(const k of n.konta){
+      const jest=poKoncie.get(k.id)
+      if(jest)jest.role=k.role
+      else{konta.push(k);poKoncie.set(k.id,k)}
+    }
+    for(const k of konta)if(!n.konta.some(x=>x.id===k.id))k.role=[]
+    const flagi=[]
+    for(const no of n.organizacje){
+      const przychodzace=no.osoby,klienci=no.klienci
+      let o=poOrganizacji.get(no.id)
+      if(!o){
+        o=no
+        o.osoby=[]
+        o.klienci=[]
+        organizacje.push(o)
+        poOrganizacji.set(o.id,o)
+      }
+      o.nazwa=no.nazwa
+      o.pakiet=no.pakiet
+      const stare=indeks(o.osoby),lista=[]
+      for(const na of przychodzace){
+        let a=stare.get(na.id)
+        if(!a){
+          a=na
+          const zakres=zakresy.get(o.id+'/'+a.id),w=uspione.get(zakres)
+          if(w){
+            odtworzProfil(a,w)
+            uspione.delete(zakres)
+          }
+        }else{
+          a.nazwa=na.nazwa
+          if(a.trener!==na.trener){
+            odswiezRelacje(o.id,a.trener,a.id)
+            a.trener=na.trener
+            if(a.szkic&&a.szkic.autor!==a.trener)a.szkic=null
+          }
+          if(a.zgoda!==na.zgoda)flagi.push([o,a,na.zgoda])
+        }
+        lista.push(a)
+      }
+      for(const a of o.osoby){
+        if(lista.includes(a))continue
+        const zakres=zakresy.get(o.id+'/'+a.id)
+        if(zakres)uspione.set(zakres,zapisProfilu(zakres,{...a,zgoda:false,szkic:null}))
+        odswiezRelacje(o.id,a.trener,a.id)
+        for(const [klucz,x] of sesje)if(x.org===o.id&&x.konto===a.id&&x.rola==='zawodnik')zamknij(klucz)
+      }
+      o.osoby=lista
+      o.klienci=lista.map(a=>o.klienci.find(k=>k.id===a.id)??klienci.find(k=>k.id===a.id))
+      for(const k of o.klienci)k.nazwa=lista.find(a=>a.id===k.id).nazwa
+      poOsobie.set(o.id,indeks(lista))
+    }
+    profile.length=0
+    for(const o of organizacje)for(const a of o.osoby){
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      if(zakres)profile.push({zakres,a})
+    }
+    utrwal(new Map())
+    for(const [o,a,tak] of flagi)zgody(o,[a],tak,odwolane)
+  }
+  return {przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

@@ -1,23 +1,44 @@
 import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
-import {wymagaj,blad,ZAKRESY,ROLE} from '../genesis/zdarzenia.mjs'
+import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
+import {RODZAJE} from './pakiety.mjs'
 
 // Wspólna tożsamość routera One. Genesis rozstrzyga role, relacje i zgody.
 // Platforma One zachowuje sesje, plany, dziennik i studio. Heritage korzysta
 // z tej samej sesji przez tę samą osłonę, bez osobnego logowania.
 export const TEKST_ZGODY='one-zgoda-trener-v2'
-const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:'',
-  udziel:'odbiorca zakresy klucz',cofnij:'odbiorca zakresy klucz',opusc:'klucz',zaloz:'id nazwa trener klucz',
-  nazwa:'nazwa klucz',nadaj:'konto rola klucz',odbierz:'konto rola powod klucz',historiaKonta:'konto',
+const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:'',powiadomienia:'',zaproszenia:'',pakiet:'',
+  udziel:'odbiorca zakresy klucz',cofnij:'odbiorca zakresy klucz',opusc:'klucz',zaloz:'id nazwa rodzaj klucz',
+  nazwa:'nazwa klucz',nazwaOrganizacji:'nazwa klucz',nadaj:'konto rola klucz',odbierz:'konto rola powod klucz',historiaKonta:'konto',
+  zapros:'konto rola klucz',cofnijZaproszenie:'konto rola klucz',
   polacz:'zawodnik trener klucz',rozlacz:'zawodnik trener klucz',zmienTrenera:'zawodnik z na klucz'}
+// Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
+const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',ja:'zeton',
+  odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q'}
+const zwykly=(q,wzor)=>q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(wzor,q.typ)&&
+  Object.keys(q).every(k=>k==='typ'||wzor[q.typ].split(' ').includes(k))
 const ZARZADCY=['wlasciciel','administrator']
+// Operacje trenera, które zwracają listę podopiecznych bez wskazania celu. One wybiera ich flagą
+// "jakikolwiek zakres trenerski", więc wynik jest przycinany do zakresów zgody każdej osoby.
+const LISTY=new Set(['pulpit','plan'])
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null}={}){
   const uchwyty=new Map()
-  const dane=()=>daneOne(g,wzorzec,{numer})
-  let nieodswiezone=false
+  const dane=()=>daneOne(g,wzorzec,{numer,...(pakiety?{pakiet:pakiety.pakiet}:{})})
+  // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
+  // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
+  let surowa=null,glowa=-1
+  function odswiez(){
+    if(!surowa)return
+    const n=g.glowa()
+    if(n===glowa)return
+    surowa.przyjmij(dane())
+    glowa=n
+  }
 
   function oslona(p){
+    surowa=p
+    glowa=g.glowa()
     function zwiaz(id,konto,org,rola){
       uchwyty.set(id,{konto,org,rola,rewizja:g.kontekst(konto).rewizja})
     }
@@ -33,6 +54,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
     // Zmiana dostępu konta w Genesis zamyka sesję. Wyjątkiem jest sesja, która sama
     // wykonała zmianę i nadal ma swoją rolę: ta jest wiązana z nową rewizją.
     function sprawdz(id){
+      odswiez()
       const u=uchwyty.get(id)
       wymagaj(u,401,'Sesja niedostępna')
       if(!rola(u.konto,u.org,u.rola)||g.kontekst(u.konto).rewizja!==u.rewizja){
@@ -47,6 +69,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
       else if(u)zamknij(id)
     }
     function otworz(konto,org,r){
+      odswiez()
       wymagaj(rola(konto,org,r),403,'Rola niedostępna w Genesis')
       const id=p.otworz(konto,org,r)
       zwiaz(id,konto,org,r)
@@ -61,12 +84,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
       return nastepna
     }
     const obowiazuje=(org,zawodnik,t,z)=>g.zgody(SYSTEM,{org,zawodnik}).filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona'
-    // Flaga zgody One: trener ma choć jeden zakres trenerski. Szczegół rozstrzyga Genesis.
-    const flaga=(org,zawodnik)=>g.trenerzy(SYSTEM,{org,zawodnik}).some(t=>ZAKRESY_TRENERSKIE.some(z=>obowiazuje(org,zawodnik,t,z)))
-    function wyrownajFlage(id,u){
-      const tak=flaga(u.org,u.konto)
-      if(p.wykonaj(id,'wlasne').zgoda!==tak)p.wykonaj(id,'zgoda',{tak})
-    }
     function zgoda(id,u,q){
       wymagaj(u.rola==='zawodnik'&&q&&typeof q.tak==='boolean',400)
       const trenerzy=g.trenerzy(SYSTEM,{org:u.org,zawodnik:u.konto})
@@ -79,8 +96,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
         const dane=ZAKRESY.filter(z=>obowiazuje(u.org,u.konto,t,z))
         if(dane.length)g.cofnijZgody(u.konto,{org:u.org,odbiorca:t,zakresy:dane})
       }
+      // Flagę zgody One (trener ma choć jeden zakres trenerski) wyrównuje przyjęcie tożsamości.
       odnow(id)
-      wyrownajFlage(id,u)
+      odswiez()
       return true
     }
     function odwolaj(id,u,q){
@@ -90,11 +108,33 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
         g.odbierzRole(u.konto,{org:u.org,konto:q.konto,rola:r.rola,powod:'odwołanie dostępu w One'})
       }
       odnow(id)
+      odswiez()
       return wynik
+    }
+    const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
+    function przytnij(u,a){
+      const w={...a,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
+      if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,historia:[],zlecenia:null,cel:null})
+      if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})
+      if(!w.zakresy.tetno)w.tetno=null
+      return w
+    }
+    function lista(id,u,typ,q){
+      const w=p.wykonaj(id,typ,q)
+      sprawdz(id)
+      if(typ==='plan')w.osoby=w.osoby.filter(a=>ma(u,a.id,'plan')).map(a=>przytnij(u,a))
+      else if(w.profil){
+        if(!ma(u,w.profil.id,'treningi'))w.raport=null
+        w.profil=przytnij(u,w.profil)
+      }
+      return w
     }
     function wykonaj(id,typ,q={}){
       const u=sprawdz(id)
       if(typ==='zgoda')return zgoda(id,u,q)
+      if(u.rola==='trener'&&LISTY.has(typ))return lista(id,u,typ,q)
+      // Szkic może kopiować plan innego podopiecznego. Źródło też wymaga zgody na plan.
+      if(u.rola==='trener'&&typ==='szkic'&&q?.z!==undefined)wymagaj(typeof q.z==='string'&&ma(u,q.z,'plan'),403,'brak zgody źródła planu')
       if(typ==='odwolaj')return odwolaj(id,u,q)
       // Przywracanie ról z wzorca omijałoby Genesis. Role nadaje się wyłącznie przez Genesis.
       wymagaj(typ!=='przywrocDemo',403,'Role przywraca wyłącznie Genesis')
@@ -111,7 +151,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
       return p.kontekst(id)
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
-    const dostepne=()=>p.dostepne().filter(k=>rola(k.id,k.org,k.rola))
+    const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       rozmowa:(id,konto)=>{
@@ -121,31 +161,28 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
         return p.rozmowa(id,konto)
       },
       wynikiPojedynku:p.wynikiPojedynku&&((s,...reszta)=>{sprawdz(s.id);return p.wynikiPojedynku(s,...reszta)}),
-      genesis:{sprawdz:id=>({...sprawdz(id)}),odnow,wyrownajFlage,surowa:p}}
+      genesis:{sprawdz:id=>({...sprawdz(id)}),odnow,surowa:p}}
   }
 
-  // Polecenia tożsamości dostępne z sesji One. Konto i organizacja pochodzą z sesji.
-  function polecenie(p,id,q){
-    wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(pola,q.typ),400)
-    const dozwolone=new Set(['typ',...pola[q.typ].split(' ').filter(Boolean)])
-    wymagaj(Object.keys(q).every(k=>dozwolone.has(k)),400)
-    const u=p.genesis.sprawdz(id)
+  // Polecenia tożsamości. Kontekst (konto, organizacja, aktywna rola) pochodzi z sesji One
+  // albo z sesji tożsamości. Uprawnienia rozstrzyga Genesis w obrębie aktywnej roli.
+  function wykonajPolecenie(u,q,po=w=>w){
+    wymagaj(zwykly(q,pola),400)
     const {konto,org}=u
     const zarzadca=ZARZADCY.includes(u.rola)
-    const po=w=>{p.genesis.odnow(id);return w}
     const nazwaKonta=k=>{try{return g.kontekst(k).nazwa}catch{return k}}
-    // Zmiany ról i relacji są natychmiast wiążące dla sesji i decyzji. Struktura studia
-    // w pamięci One (lista osób, przypisany trener) odświeża się przy ponownym starcie.
-    const strukturalna=w=>{nieodswiezone=true;return {...po(w),odswiezenieOne:true}}
+    const czlonek=k=>{try{return g.kontekst(k).role.some(r=>r.org===org)}catch{return false}}
     switch(q.typ){
-      case 'ja':return {...g.kontekst(konto),org,rola:u.rola,demo,zdolnosci:g.zdolnosciRoli(u.rola),
-        organizacja:g.organizacja(org).nazwa,odswiezenieOne:nieodswiezone}
+      case 'ja':return {...g.kontekst(konto),org,rola:u.rola,demo,zdolnosci:g.zdolnosciRoli(u.rola),organizacja:g.organizacja(org).nazwa}
       case 'organizacja':return g.organizacja(org)
+      case 'pakiet':return pakiety?.odczyt(org)??null
+      case 'powiadomienia':return g.powiadomienia(konto,org)
       case 'historia':return g.historiaCzlonkostwa(konto,{org,konto})
       case 'historiaKonta':wymagaj(zarzadca,403);return g.historiaCzlonkostwa(konto,{org,konto:q.konto})
       case 'nazwa':return po(g.zmienKonto(konto,{id:konto,nazwa:q.nazwa},q.klucz))
-      case 'zaloz':return strukturalna(g.zalozOrganizacje(konto,{id:q.id,nazwa:q.nazwa,trener:q.trener===true},q.klucz))
-      case 'opusc':nieodswiezone=true;return po(g.opuscOrganizacje(konto,{org},q.klucz))
+      case 'nazwaOrganizacji':wymagaj(u.rola==='wlasciciel',403);return po(g.zmienOrganizacje(konto,{org,nazwa:q.nazwa},q.klucz))
+      case 'zaloz':return po(zaloz(konto,q))
+      case 'opusc':return po(g.opuscOrganizacje(konto,{org},q.klucz))
       case 'czlonkowie':{
         wymagaj(zarzadca,403)
         const wiersze=g.czlonkowie(konto,org),osoby=[...new Set(wiersze.map(w=>w.konto))]
@@ -153,13 +190,17 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
           relacje:osoby.filter(k=>wiersze.some(w=>w.konto===k&&w.rola==='zawodnik'))
             .flatMap(z=>g.trenerzy(konto,{org,zawodnik:z}).map(trener=>({zawodnik:z,trener}))),role:ROLE.filter(r=>r!=='operator')}
       }
-      case 'nadaj':wymagaj(zarzadca,403);return strukturalna(g.nadajRole(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
-      case 'odbierz':wymagaj(zarzadca,403);return strukturalna(g.odbierzRole(konto,{org,konto:q.konto,rola:q.rola,powod:q.powod},q.klucz))
-      case 'polacz':wymagaj(zarzadca,403);return strukturalna(g.polaczZTrenerem(konto,{org,zawodnik:q.zawodnik,trener:q.trener},q.klucz))
-      case 'zmienTrenera':wymagaj(zarzadca,403);return strukturalna(g.zmienTrenera(konto,{org,zawodnik:q.zawodnik,z:q.z,na:q.na},q.klucz))
+      case 'zaproszenia':wymagaj(zarzadca,403);return g.zaproszeniaOrganizacji(konto,org)
+      case 'zapros':wymagaj(zarzadca,403);return po(g.zapros(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
+      case 'cofnijZaproszenie':wymagaj(zarzadca,403);return po(g.cofnijZaproszenie(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
+      // Nadanie bez zaproszenia dotyczy wyłącznie osoby, która już jest w organizacji. Nowa osoba musi się zgodzić.
+      case 'nadaj':wymagaj(zarzadca,403);wymagaj(czlonek(q.konto),409,'Nowa osoba dołącza przez zaproszenie');return po(g.nadajRole(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
+      case 'odbierz':wymagaj(zarzadca,403);return po(g.odbierzRole(konto,{org,konto:q.konto,rola:q.rola,powod:q.powod},q.klucz))
+      case 'polacz':wymagaj(zarzadca,403);return po(g.polaczZTrenerem(konto,{org,zawodnik:q.zawodnik,trener:q.trener},q.klucz))
+      case 'zmienTrenera':wymagaj(zarzadca,403);return po(g.zmienTrenera(konto,{org,zawodnik:q.zawodnik,z:q.z,na:q.na},q.klucz))
       case 'rozlacz':{
         wymagaj(zarzadca||u.rola==='zawodnik'&&q.zawodnik===konto||u.rola==='trener'&&q.trener===konto,403)
-        return strukturalna(g.rozlaczZTrenerem(konto,{org,zawodnik:q.zawodnik,trener:q.trener,powod:'decyzja w Genesis Control Center'},q.klucz))
+        return po(g.rozlaczZTrenerem(konto,{org,zawodnik:q.zawodnik,trener:q.trener,powod:'decyzja w Genesis Control Center'},q.klucz))
       }
       case 'podopieczni':{
         wymagaj(u.rola==='trener',403)
@@ -174,21 +215,68 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null}={}){
         zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,historia.filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona']))})),
         historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY}
     }
-    const w=q.typ==='udziel'?g.udzielZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy,tekst:TEKST_ZGODY},q.klucz):
-      g.cofnijZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy},q.klucz)
-    p.genesis.odnow(id)
-    p.genesis.wyrownajFlage(id,u)
-    return w
+    return po(q.typ==='udziel'?g.udzielZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy,tekst:TEKST_ZGODY},q.klucz):
+      g.cofnijZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy},q.klucz))
+  }
+  // Założenie organizacji: tożsamość i członkostwo w Genesis, rodzaj i pakiet startowy w One.
+  // Genesis jest pierwszy. Jeśli odmówi, po stronie One nie zostaje wpis bez organizacji.
+  function zaloz(konto,q){
+    wymagaj(pakiety&&typeof q.rodzaj==='string'&&Object.hasOwn(RODZAJE,q.rodzaj),400)
+    const nowa=!g.spis(SYSTEM).organizacje.includes(q.id)
+    if(nowa)pakiety.przydziel(q.id,q.rodzaj)
+    try{
+      return {...g.zalozOrganizacje(konto,{id:q.id,nazwa:q.nazwa,trener:RODZAJE[q.rodzaj].trener},q.klucz),rodzaj:q.rodzaj,pakiet:pakiety.pakiet(q.id)}
+    }catch(e){
+      if(nowa&&!g.spis(SYSTEM).organizacje.includes(q.id))pakiety.usun(q.id)
+      throw e
+    }
+  }
+  function polecenie(p,id,q){
+    const u=p.genesis.sprawdz(id)
+    return wykonajPolecenie(u,q,w=>{p.genesis.odnow(id);odswiez();return w})
+  }
+  // Wejście bez sesji One. Sesja tożsamości mówi, kto to jest. Rolę i organizację wybiera się osobno.
+  function wejscie(p,q){
+    wymagaj(uwierzytelnienie,404)
+    wymagaj(zwykly(q,polaWejscia),400)
+    const a=uwierzytelnienie
+    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,dostawcy:a.dostawcy(),rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
+    const wynik=s=>({zeton:s.sesja,konto:s.konto,wygasa:s.wygasa,laboratoryjna:s.laboratoryjna})
+    if(q.typ==='zaloguj')return wynik(a.zaloguj({dostawca:q.dostawca,dowod:q.dowod}))
+    if(q.typ==='zarejestruj'){
+      const s=a.zarejestruj({dostawca:q.dostawca,dowod:q.dowod,id:q.id,nazwa:q.nazwa})
+      odswiez()
+      return wynik(s)
+    }
+    const s=a.sprawdz(q.zeton),konto=s.konto
+    const po=w=>{odswiez();return w}
+    const aktywna=()=>{
+      wymagaj(typeof q.org==='string'&&typeof q.rola==='string'&&g.kontekst(konto).role.some(r=>r.org===q.org&&r.rola===q.rola),403,'Rola niedostępna w Genesis')
+      return {konto,org:q.org,rola:q.rola}
+    }
+    switch(q.typ){
+      case 'wyloguj':return a.wyloguj(q.zeton)
+      case 'ja':{
+        const k=g.kontekst(konto)
+        return {konto,nazwa:k.nazwa,laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,
+          role:k.role.map(r=>({...r,nazwa:r.org===PLATFORMA?'Platforma':g.organizacja(r.org).nazwa})),zaproszenia:g.zaproszeniaKonta(konto)}
+      }
+      case 'odpowiedz':return po(g.odpowiedzNaZaproszenie(konto,{org:q.org,rola:q.rola,tak:q.tak},q.klucz))
+      case 'zaloz':return po(zaloz(konto,q))
+      case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola)}
+      case 'polecenie':return wykonajPolecenie(aktywna(),q.q,po)
+    }
   }
   // Bramka routera dla operacji obsługiwanych przez usługi One poza platforma.wykonaj
   // (kalendarz biegów, pomiary, historia). Ta sama decyzja co w osłonie.
   function brama(p,id,typ,q){
-    if(typ==='genesis'||!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
+    if(typ==='genesis'||LISTY.has(typ)||!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
     let u
     try{u=p.genesis.sprawdz(id)}catch{return}
     if(u.rola!=='trener')return
     const d=decyzjaTrenera(g,u,typ,q?.cel)
     wymagaj(d.ok,403,d.powod)
   }
-  return {dane:()=>{nieodswiezone=false;return dane()},oslona,polecenie,brama,demo,wygaszanie,powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
+  return {dane,oslona,polecenie,wejscie,brama,demo,wygaszanie,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+    powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

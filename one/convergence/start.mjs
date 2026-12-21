@@ -10,6 +10,9 @@ import {zOne,wykonaj} from '../genesis/migracja.mjs'
 import {tozsamosc} from './tozsamosc.mjs'
 import {przydzialProfili} from './profile.mjs'
 import {wygaszanie} from './wygaszanie.mjs'
+import {pakietyOrganizacji} from './pakiety.mjs'
+import {dostawcaOperatora} from './wejscie.mjs'
+import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
 import {dane} from '../dane.mjs'
 
 if(!process.exitCode){
@@ -32,14 +35,21 @@ if(!process.exitCode){
   const bramka=bilety(),uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
   const zapis=archiwum(join(katalog,'proba-lokalna.sqlite')),serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
   const heritage=new DatabaseSync(join(katalog,'heritage-lokalne.sqlite'))
-  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie()}))
+  // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
+  // Docelowy adapter istniejącego logowania BiegaMy wejdzie tu jako kolejny dostawca, bez laboratorium.
+  const testowy=dostawcaTestowy()
+  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[testowy,dostawcaOperatora(bramka)],laboratorium:true})}))
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')
   console.log(konta.join(' · '))
+  console.log('Nowa osoba: wpisz "nowy <nazwa>", aby wydać dowód rejestracji dla dostawcy testowego.')
   terminal.on('line',t=>{
+    const [slowo,reszta]=t.trim().split(/\s+/)
+    if(slowo==='nowy'&&nazwaKonta(reszta))return console.log('Dowód rejestracji (5 minut) '+testowy.wystaw('lab-'+nazwaKonta(reszta)))
     const konto=nazwaKonta(t)
-    console.log(konta.includes(konto)?'Kod jednorazowy '+bramka.wydaj(konto):'Wybierz konto z listy.')
+    console.log(g.spis(SYSTEM).konta.includes(konto)?'Kod jednorazowy '+bramka.wydaj(konto):'Wybierz konto z listy.')
   })
   terminal.once('close',()=>http.close())
   http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})

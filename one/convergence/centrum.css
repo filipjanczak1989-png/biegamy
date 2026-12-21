@@ -19,9 +19,9 @@ button{font:inherit;padding:9px 14px;border-radius:10px;border:0;background:var(
 button.drugi{background:transparent;border:1px solid var(--linia);color:var(--tekst)}
 button.grozny{background:transparent;border:1px solid var(--zle);color:var(--zle)}
 button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--akcent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--akcent);outline-offset:2px}
 label{display:grid;gap:4px;margin:8px 0;font-size:14px;color:var(--cichy)}
-input,select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--linia);background:#0c0c11;color:var(--tekst);min-height:40px;width:100%;max-width:360px}
+input,select,textarea{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--linia);background:#0c0c11;color:var(--tekst);min-height:40px;width:100%;max-width:360px}
 .wiersz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linia)}
 .wiersz:first-of-type{border-top:0}
 .wiersz>span:first-child{flex:1 1 200px}
@@ -33,6 +33,7 @@ input,select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid v
 ul{margin:0;padding:0;list-style:none}
 li{padding:6px 0;border-top:1px solid var(--linia);font-size:14px}
 li:first-child{border-top:0}
-@media (max-width:520px){h1{font-size:22px}input,select{max-width:none}}
+textarea{min-height:76px;resize:vertical;overflow-wrap:anywhere}
+@media (max-width:520px){h1{font-size:22px}input,select,textarea{max-width:none}}
 label:has(input[type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px;color:var(--tekst)}
 input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;accent-color:var(--akcent);flex:none}
