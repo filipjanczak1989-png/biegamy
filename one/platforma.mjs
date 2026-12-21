@@ -437,7 +437,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       let widoczne=0
       for(const lista of grupy.values()){
-        const {id,dostawca,zrodlo,dzien,aktywny,...reszta}=lista.at(-1)
+        // "typ" zdarzenia opisuje rewizję (import, korekta FIT), nie rodzaj treningu. Zostaje w historii.
+        // Na aktywnym wpisie konsument czytałby go jako rodzaj biegu, jak pojedynki Heritage.
+        const {id,dostawca,zrodlo,dzien,aktywny,typ:rewizja,...reszta}=lista.at(-1)
         if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorcaOceny(idSesjiImportu,a.id)))continue
         widoczne+=lista.length
         // Każda rewizja One niesie czas, ruch i nazwę. Bramka FIT i adapter telefonu zapisują pierwszą
