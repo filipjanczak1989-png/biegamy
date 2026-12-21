@@ -1,5 +1,10 @@
 # Wyniki w izolacji
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+Windows, Node 24.12.0. Pełny przebieg 5186 zaliczonych, 0 błędów, 1 pominięcie (migracja gry). Mutacje 32/32 i 138/138. Chrome FIT, SQLite i Heritage z wymaganym zatwierdzeniem przeszły. Wcześniejsze błędy w kontrakcie.
+
+
 Na 08ee2340 uruchomiono istniejące testy z nazwami zawierającymi odznak, jedzenie, miasto, 627, akcja, 608 lub czeslaw. 639/639, 0 pominiętych, 51,65 s. W logu wystąpił błąd pobrania pogody. Dostawca nie został zweryfikowany. Testy indeksu i niezmienności 2/2. Po błędzie składni generatora poprawiono odczyt tabeli uprawnień i ponowiono próbę. Nie wykonywano operacji na bazie.
 
 ## Lokalne One • pierwsza iteracja
@@ -433,3 +438,5 @@ JOURNAL-PAIR • błędny podgląd po cofnięciu decyzji. Przed zmianą w porów
 Na tym SHA, osobny klon lokalny, Node 24.12.0 Windows, 24 składniki OK, restart 3 procesów OK. Pełny zestaw z --test-concurrency=1, 5174 zaliczone, 0 błędów, 1 pominięty test migracji gry, 103 zestawy, 1021,8 s. Po ograniczeniu równoległości kontrola pamięci pozwoliła uruchomić testy. Stan Git czysty. Dwa dodatkowe eksperymenty w pamięci, oba wykryte przez korekta-importu.test.mjs (ERR_ASSERTION). W platforma.mjs podano pustą listę do poPoprawkach, w dziennik.mjs pominięto negację stanu aktywności. Pełne 132 mutacje i oddzielne próby Chrome GPX, Studio i World dotyczą d9e2d3da. Nie przenosimy ich na nowszy SHA.
 
 Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876 • oddzielny klon lokalny Windows Node 24.12.0. Pełny zestaw sekwencyjnie 5177/0/1, celowane 54/54, mutacje 132/132, 27 składników, trzy procesy SQLite, Chrome FIT, telefon WWW, klub, dwie mety. Pierwsze podejście Chrome FIT zatrzymane przed startem przez kontrolę RAM. Oddzielny SHA dla Pages. [Szczegóły](FABLE_FIX.md).
+
+Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • Windows, Node 24.12.0, Chrome 159.0.8154.112. 69 testów celowanych, 27 składników, trzy procesy SQLite. Przed poprawką oba nowe testy korekt nie przeszły, a odrębna próba wykazała brak odrzucenia zapisu po zmianie zgody podczas oczekiwania. Pierwszą próbę kwalifikacji wstrzymał próg RAM. Katalog roboczy dał 5173/6/1. Kontrole 123, 213, 214, 395, 420, 484 skanują też starsze kopie pod one/.odbior lub lokalne binaria, w tym one/serie-lokalne.sqlite. Bez kasowania danych i bez zmiany asercji świeży lokalny klon tego samego SHA dał 5179/0/1 w 742 s (103 zestawy, pominięta migracja gry). Mutacje 32/32 oraz 132/132, Chrome --biegi --fit i pełna próba klubowa OK. Wymuszona pauza gry po 699,5 ms. Dwie pełne trasy poniżej odnoszą się do 2d3b5e69. [Odbiór korekt i Fable Fix](FABLE_FIX.md)

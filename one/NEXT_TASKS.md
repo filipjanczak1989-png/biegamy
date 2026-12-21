@@ -1,5 +1,14 @@
 # Wznowienie
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+Wielo-ID telefonu i port One przeszły odbiór lokalny. Klaudiusz może podłączyć port w Convergence i ponowić odbiór, zwłaszcza korekty czasu, daty i zakresu zgody. Zachować kontrolę rewizji.
+
+
+## Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938
+
+Polecenia w FABLE_FIX.md. Nazwę i czasy drugiego ID sprawdzono w dzienniku, trwałość dla pary źródeł. Następny krok to odtworzenie wielu ID telefonu w platforma.mjs ze zweryfikowanego adaptera i przypisanie decyzji do konkretnej pary. Nie dodawaj sztucznego trzeciego wpisu do próby. Nie stosuj globalnej decyzji wobec kilku par.
+
 ## Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876
 
 Odczytaj FABLE_FIX.md i EXECUTION_LEDGER.md, sprawdź git status -sb i git log -6 --oneline. P0 odbiór #10 przed #9, bez scalania. P1 kontynuuj test dwóch zewnętrznych identyfikatorów telefonu w platforma.mjs według Tea Spill. WORLD-706 otwarte, przy następnej nieplanowanej pauzie zachowaj wzorzec oraz ślad z canvas.dataset.pomiar. Nie zwiększaj limitu 500 ms.

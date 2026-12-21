@@ -163,7 +163,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['podgladFit','heritage','rozstrzygnijFit','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','porownaj','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -632,26 +632,34 @@ async function operator(){
   for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
 }
 function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
-  const wynik=celTygodnia({cel,metry:wpisy.map(w=>w.metry)})
+  const wynik=celTygodnia({cel,metry:wpisy.filter(w=>!w.wersja).map(w=>w.metry)})
   const opis=el(kontener,'section','','uwaga')
-  el(opis,'b','Import próbny · 1 stycznia 2026')
+  el(opis,'b',wpisy.some(w=>w.wersja)?'Dziennik lokalny · wszystkie daty':'Import próbny · 1 stycznia 2026')
   if(para){
     el(opis,'p','Porównanie źródeł wymaga decyzji zawodnika.')
     return
   }
   el(opis,'p','Dystans · '+km(raport.metry)+'   /   Tempo w ruchu · '+(raport.tempo===null?'brak danych':tempo(Math.round(raport.tempo))))
+  for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+w.czas+' s łącznie · '+(w.ruch===null?'brak czasu ruchu':w.ruch+' s ruchu'))
   if(wynik)el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
 }
 function edytujImport(d,{historia,wersja}){
   for(const w of historia){
     const stan=w.wersje.at(-1)
     const blok=el(d,'details')
+    if(w.dostawca==='fit'){
+      el(blok,'summary','FIT · '+w.dzien+' · '+(stan.aktywny?km(stan.metry):'wycofano'))
+      for(const z of w.wersje)el(blok,'p',z.wersja+'. '+z.typ+' · '+km(z.metry)+' · '+z.czas+' s · plan '+z.bieg+' · wersja '+z.plan)
+      el(blok,'p','Korektę lub wycofanie przypisania wykonasz w historii, w odcinkach biegu.')
+      continue
+    }
     const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
     el(blok,'summary',nazwa+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
     el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
     for(const z of w.wersje){
-      const opis={import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta'}
-      el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry))
+      const opis={import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta',opis:'Nazwa i czas'}
+      el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry)+(z.nazwa?' · '+z.nazwa:'')+
+        ' · '+z.czas+' s łącznie · '+(z.ruch===null?'brak czasu ruchu':z.ruch+' s ruchu'))
     }
     const wiersz=el(blok,'div','','wiersz')
     const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},'Zaktualizowano raport i ocenę odznak próbnych.')
@@ -667,6 +675,29 @@ function edytujImport(d,{historia,wersja}){
         if(metry.valueAsNumber===stan.metry)return 'Dystans bez zmian.'
         return popraw('dystans',{metry:metry.valueAsNumber})
       })
+      const pola=el(blok,'div','','wiersz')
+      const nazwa=el(el(pola,'label','Nazwa biegu'),'input')
+      nazwa.maxLength=80
+      nazwa.value=stan.nazwa
+      const sekundy=(etykieta,wartosc,min)=>{
+        const pole=el(el(pola,'label',etykieta),'input')
+        pole.type='number'
+        pole.min=String(min)
+        pole.max=String(366*86400)
+        pole.required=min===1
+        pole.value=wartosc??''
+        return pole
+      }
+      const czas=sekundy('Czas całkowity (s)',stan.czas,1)
+      const ruch=sekundy('Czas ruchu (s, opcjonalnie)',stan.ruch,0)
+      el(blok,'p','Przy udostępnianiu raportu trener widzi też historię nazw. Puste pole czasu ruchu oznacza brak pomiaru.')
+      przycisk(blok,'Zapisz nazwę i czas',()=>{
+        if(!czas.reportValidity()||!ruch.reportValidity())return 'Sprawdź liczbę sekund.'
+        const opis={nazwa:nazwa.value.trim(),czas:czas.valueAsNumber,ruch:ruch.value===''?null:ruch.valueAsNumber}
+        if(opis.ruch>opis.czas)return 'Czas ruchu przekracza czas całkowity.'
+        if(Object.keys(opis).every(k=>stan[k]===opis[k]))return 'Nazwa i czas bez zmian.'
+        return popraw('opis',{opis})
+      })
     }
     przycisk(wiersz,stan.aktywny?'Wycofaj z raportu':'Przywróć do raportu',()=>popraw(stan.aktywny?'wycofaj':'przywroc'))
   }
@@ -676,6 +707,13 @@ async function importy(){
   const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
   el(d,'h2','Porównanie importów')
+  if(wynik.historia.some(x=>x.wersje[0].dostawca)){
+    if(wynik.historia.every(x=>x.wersje[0].dostawca)){
+      podsumowanieBiegu(d,wynik)
+      edytujImport(d,wynik)
+      return
+    }
+  }
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
   el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
   if(!wersja){
@@ -703,6 +741,8 @@ async function importy(){
     el(r,'span',godzina+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
     el(r,'span','Z importu · '+km(w.metry))
     if(w.stan.metry!==w.metry)el(r,'strong','Po korekcie · '+km(w.stan.metry))
+    if(w.stan.nazwa)el(r,'span',w.stan.nazwa)
+    if(w.stan.czas!==w.czas||w.stan.ruch!==w.ruch)el(r,'span','Po korekcie czasu · '+w.stan.czas+' s łącznie · '+(w.stan.ruch===null?'brak czasu ruchu':w.stan.ruch+' s ruchu'))
     if(!w.stan.aktywny)el(r,'strong','Wycofano z raportu. Dystans nie będzie doliczony.')
 
   }

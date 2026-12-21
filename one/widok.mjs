@@ -251,6 +251,51 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
           if(x.termin!==x.data)el(r,'span','Data biegu różni się od terminu planu.','uwaga')
           const otworz=x.dostep&&x.aktualna&&pomiaryWersji.get(x.plan)
+          if(x.dostawca==='fit'&&x.aktywna&&x.dostep&&x.aktualna){
+            const pole=el(r,'div')
+            const ref={id:x.id,plan:x.plan,wersja:x.wersja}
+            const sprawdz=async()=>{
+              const info=await api('podgladFit',ref)
+              if(!pole.isConnected)return
+              pole.replaceChildren()
+              const wynik=stan=>stan==='duplikat'?'Duplikat · bez drugiego wpisu':'Zatwierdzono w dzienniku One'
+              if(['zatwierdzona','duplikat'].includes(info.stan)){
+                el(pole,'strong',wynik(info.stan))
+                return
+              }
+              const token=klucz()
+              el(pole,'p','Zapis lokalny · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Uprawniony trener zobaczy podsumowanie. Bez publikacji.')
+              const zapisz=async wybor=>{
+                const q={...ref,klucz:token}
+                const decyzja=wybor?await api('rozstrzygnijFit',{...q,wybor,dziennik:info.dziennik,
+                  dostawca:info.kolizje[0].dostawca,wpis:info.kolizje[0].wpis}):
+                  await api('heritage',{typ:'zatwierdzImport',...q})
+                if(!pole.isConnected)return
+                pole.replaceChildren()
+                el(pole,'strong',wynik(decyzja.stan))
+                przycisk(pole,'Odśwież realizację planu',dalej)
+              }
+              if(info.kolizje.length===1){
+                const w=info.kolizje[0]
+                el(pole,'p','Czas pokrywa się z wpisem '+w.dostawca+' · '+w.dzien+' · '+w.metry+' m · '+w.wpis)
+                if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat'))
+                przycisk(pole,'Potwierdzam osobny bieg FIT',()=>zapisz('osobny'))
+              }else if(info.kolizje.length){
+                el(pole,'p','Kilka wpisów pokrywa się w czasie. Zapis wstrzymany.')
+              }else przycisk(pole,info.stan==='korekta'?'Zatwierdź korektę FIT':'Potwierdzam dodanie FIT do dziennika',()=>zapisz(),'glowny')
+              przycisk(pole,'Anuluj dodawanie',poczatek)
+            }
+            function poczatek(){
+              pole.replaceChildren()
+              przycisk(pole,'Sprawdź zapis FIT w dzienniku',async()=>{
+                try{await sprawdz()}catch(e){
+                  if(e.message!=='409')throw e
+                  return 'Sprawdź aktualność wersji, rozstrzygnięcie importu, koniec sesji oraz pełne metry i sekundy.'
+                }
+              })
+            }
+            poczatek()
+          }
           if(otworz)przycisk(r,'Otwórz wpis '+x.dostawca.toUpperCase()+' nr '+x.bieg,otworz)
         }
         if(wynik.przed)przycisk(wynikiFit,'Następne wpisy FIT i GPX',()=>strona(wynik.przed))

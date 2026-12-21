@@ -1,5 +1,10 @@
 # Rejestr wykonania BiegaMy One
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+P0 • VERIFIED w zakresie syntetycznym One. Dwa ID telefonu i korekta drugiego, jawne przyjęcie partii, izolacja zgód, wycofanie i restart. Ryzyko zmiany podpisu czasu w adapterze Heritage. Kolejny krok należy do integratora Convergence.
+
+
 Źródła zakresu to [macierz](MACIERZ.md) i [innowacje](INNOWACJE.md). Status poniżej opisuje konkretną zmianę. IMPLEMENTED oznacza kod oczekujący na odbiór, VERIFIED wymaga dowodu na podanej wersji. DEMO wskazuje uproszczenie, BLOCKED przeszkodę, RELEASE CANDIDATE wymaga osobnego przeglądu i odbioru.
 
 ## Kolejność zależności
@@ -188,3 +193,5 @@ WORLD-706 • P1 • d6ce3e3ccfae936cde653f7fb2e37cecce51a389 • IMPLEMENTED w 
 JOURNAL-PAIR • APP-005 • P1 IMPLEMENTED • b219bbf83e28ec875d963a1289c6971f0ff9d657. Po cofnięciu decyzji pokaż pierwotny dystans, bieżącą korektę i status wycofania. Zależności dziennik, platforma, panel, zdarzenia korekty. Testy obu ról, restart, konflikt, 2 mutacje, Chrome i pełny zestaw opisane w TEST_RESULTS.md. Zrzut widoki/tea-porownanie.jpg. Dotyczy wyłącznie obecnych źródeł kontrolnych. Nadal brak odtwarzania dowolnego archiwum zewnętrznego. Następne kroki w NEXT_TASKS.md.
 
 Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876 • P0 Pages osobno 19646d4c, test Linux CI zaliczony, oczekuje wspólnego kandydata. P1 zgodność przypięć, P2 APP-005 kadencja biegowa FIT oraz P3 odczyt raportu i zamknięcie spisu kont sprawdzone w zakresie [dowodów](FABLE_FIX.md). P4 WORLD-706 diagnostyka wdrożona, przyczyna otwarta. Dalej identyfikatory wielu aktywności dostawcy i test izolacji korekt. Bez awansu wymagań.
+
+APP-005 • P1 • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • implementacja częściowa. Nazwa, czas całkowity i opcjonalny czas ruchu, kontrola rewizji przed COMMIT, historia, odczyt trenera. Próba dwóch ID na poziomie dziennika. Trwała rekonstrukcja wielu zewnętrznych ID nadal otwarta. [Odbiór korekt i Fable Fix](FABLE_FIX.md)

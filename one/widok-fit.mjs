@@ -151,7 +151,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     if(mapa.some(Boolean)){
       const cofnij=el(panel,'details')
       el(cofnij,'summary','Wycofaj przypisanie '+nazwa)
-      el(cofnij,'p','Zachowasz historię i prywatną ocenę. Trener utraci dostęp do okrążeń i oceny. Ponowne przypisanie wymaga nowej zgody na udostępnienie.')
+      el(cofnij,'p','Zachowasz historię i prywatną ocenę. Zatwierdzony wpis FIT zostanie wycofany z dziennika. Trener utraci dostęp do okrążeń i oceny. Ponowne przypisanie wymaga nowej zgody na udostępnienie.')
       przycisk(cofnij,'Potwierdź wycofanie przypisania',async()=>{
         await api('importFit',{id,lapy,hash,mapa:mapa.map(()=>0),nr:r.nr,plan:b.wersja,wycofaj:true,...(nazwa==='GPX'?{format:'gpx'}:{})})
         await odswiez()

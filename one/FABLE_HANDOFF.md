@@ -1,5 +1,14 @@
 # Odbiór niezależny • BiegaMy One
 
+APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
+
+Wybierz ten SHA dla dziennika. Test połączenia z 518171ea wykonano tylko w TEMP. Instrukcja i ograniczenia w kontrakcie.
+
+
+## Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938
+
+[Odbiór korekt i Fable Fix](FABLE_FIX.md) • wybierz ten SHA dla dziennika. Stosuj osobny klon poza katalogiem roboczym. Testy skanują również pliki spoza Git. PR #10 pozostaje osobną bramką.
+
 ## Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876
 
 [Ponowny odbiór Fable](FABLE_FIX.md) • kod, dane dwóch prób World i komplet poleceń. Przed scaleniem #9 konieczna osobna ochrona Pages z #10 i powtórzenie kontroli rzeczywistego artefaktu na połączonym kandydacie. Macierz 179 i rejestr 15 bez zmian statusu.

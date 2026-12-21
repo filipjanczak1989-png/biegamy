@@ -131,3 +131,46 @@ test('Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pi
   assert.deepEqual(r.historia.map(x=>[x.dostawca,x.id,x.wersje.at(-1).metry]),[['telefon','proba',4700],['zegarek','proba',4990]])
   assert.equal(r.wersja,4)
 })
+
+test('Opis importu • dwie role, konflikt, odtworzenie i cofnięcie zgody',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-opis-'))
+  const otworz=()=>{
+    const k=klub(join(dir,'klub.db')),d=archiwum(join(dir,'decyzje.db'))
+    const p=platforma(dane,Date.now,d,null,k.korekty)
+    const s=p.otworz('b2','bm','zawodnik'),c=p.otworz('demo','bm','trener')
+    return {p,s,c,k,stop:()=>{k.zamknij();d.zamknij()}}
+  }
+  const q={operacja:'opis',id:'proba',dostawca:'telefon',wersja:2,opis:{nazwa:'Tempo',czas:1800,ruch:1600}}
+  const {p,s,c,k,stop}=otworz()
+  let wpis
+  try{
+    p.wykonaj(s,'importuj')
+    p.wykonaj(s,'rozstrzygnij',{decyzja:'duplikat',wersja:1})
+    await assert.rejects(k.koryguj(p,c,q),{kod:403})
+    await assert.rejects(k.koryguj(p,s,{...q,id:'obcy'}),{kod:400})
+    const spozniona=k.koryguj(p,s,q)
+    p.wykonaj(s,'zgoda',{tak:false})
+    await assert.rejects(spozniona,{kod:409})
+    assert.equal(k.korekty('bm','b2').length,0)
+    p.wykonaj(s,'zgoda',{tak:true})
+    const wyniki=await Promise.allSettled([k.koryguj(p,s,q),k.koryguj(p,s,q)])
+    assert.equal(wyniki.filter(w=>w.status==='fulfilled').length,1)
+    assert.equal(wyniki.find(w=>w.status==='rejected').reason.kod,409)
+    wpis=p.wykonaj(s,'porownaj')
+    assert.equal(wpis.raport.tempo,320)
+    assert.equal(wpis.wpisy[0].nazwa,'Tempo')
+    p.wykonaj(s,'rozstrzygnij',{decyzja:'cofnij',wersja:wpis.wersja})
+    const para=p.wykonaj(s,'porownaj').para.podobne[0]
+    assert.equal(para.czas,1670)
+    assert.equal(para.stan.czas,1800)
+    assert.equal(para.stan.ruch,1600)
+    wpis=p.wykonaj(s,'rozstrzygnij',{decyzja:'duplikat',wersja:wpis.wersja+1})
+  }finally{stop()}
+  const n=otworz()
+  t.after(n.stop)
+  const raport=()=>n.p.wykonaj(n.c,'raportBiegu',{cel:'b2'})
+  assert.deepEqual(raport(),wpis)
+  assert.equal(n.k.korekty('bm','b2').length,1)
+  n.p.wykonaj(n.s,'zgoda',{tak:false})
+  assert.throws(raport,{kod:403})
+})

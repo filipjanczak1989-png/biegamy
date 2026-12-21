@@ -156,8 +156,10 @@ await testuj(async login=>{
   assert.equal((await api('skrzynka',druga,{},0)).zdarzenia.find(z=>z.nr===nr).nowa,false)
   console.log('8–10 · 12 żądań w dwóch sesjach, jeden wpis, komentarz, wspólna skrzynka, powtórny odczyt')
   const korekta={dostawca:'telefon',id:'proba',wersja:2,operacja:'dystans',metry:4000}
-  await api('koryguj',s,korekta)
-  assert.equal((await post('koryguj',druga,korekta)).status,409)
+  // One wymaga przy korekcie bieżącej rewizji sesji. Bez niej 409 oznaczałoby brak rewizji, nie starą wersję wpisu.
+  assert.equal((await post('koryguj',s,korekta)).status,409)
+  await api('koryguj',s,korekta,0)
+  assert.equal((await post('koryguj',druga,korekta,0)).status,409)
   const po=await h(druga,'sport')
   assert.equal(po.celImportu.suma,4000)
   assert.ok(!po.spelnione.includes('pierwsza_5tka'))

@@ -4,6 +4,16 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['bramka-fit.test.mjs','bramka-fit.mjs',[
+    ['!zapis||zapis.podpis===podpis','true'],
+    ['wybor.wpis===inny.id','true'],
+    ['wybor.dziennik===m.wersja','true'],
+    ['wymagaj(!potwierdz()?.then,409)','wymagaj(true,409)']
+  ]],
+  ['bramka-fit.test.mjs','platforma.mjs',[
+    ['idSesjiImportu&&lista.some','false&&lista.some'],
+    ['+widoczne,trwale','+zdarzenia.length,trwale']
+  ]],
   ['rejestr-fit.test.mjs','pomiar-biegu.mjs',[
     ['q.id===idWpisu(args,format)&&!tenSam','!tenSam'],
     ['wiersze.slice(0,20)','wiersze.slice(0,21)'],

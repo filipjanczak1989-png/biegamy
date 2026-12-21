@@ -1,4 +1,5 @@
 import {odcinek} from './odcinek.mjs'
+import {bramka} from './bramka-fit.mjs'
 import {terminy} from './terminy.mjs'
 import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
@@ -73,19 +74,22 @@ export function klub(plik=':memory:'){
     const korekty=(org,konto)=>poprawki.all(org,konto).map(w=>JSON.parse(w.klucz))
     async function ocenaImportu(stan){
       const {ocena}=await import('./odznaki.mjs')
-      const logi=stan.wpisy.map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
+      const logi=stan.wpisy.filter(w=>!w.wersja).map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
       return ocena(logi,Date.parse('2026-01-01T12:00Z'))
     }
     async function koryguj(p,s,q){
       const k=p.kontekst(s)
       wymagaj(k.rola==='zawodnik',403)
       const zakres=[k.org,k.konto]
+      if(q?.id&&q.id!=='proba')return importy.popraw(p,s,q)
       const stan=p.wykonaj(s,'podgladKorekty',q)
-      const komenda={id:'proba',...q}
+      const komenda=structuredClone({id:'proba',...q})
       const ids=await ocenaImportu(stan)
       const data='2026-01-01'
       // Ponowna autoryzacja po oczekiwaniu. Oba zapisy mają jeden COMMIT.
       const nowe=medal.zapisz(zakres,'import',stan.wersja,data,ids,()=>{
+        const teraz=p.kontekst(s)
+        wymagaj(teraz.rewizja===k.rewizja&&teraz.org===k.org&&teraz.konto===k.konto&&teraz.rola===k.rola,409)
         wymagaj(p.wykonaj(s,'porownaj').wersja===komenda.wersja,409)
         const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja)
         wymagaj(wynik.changes===1,409)
@@ -118,7 +122,8 @@ export function klub(plik=':memory:'){
     }
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const podcast=odcinek(db)
-    const kalendarz=terminy(db)
+    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args))
+    const importy=bramka(db,kalendarz)
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
       const k=p.kontekst(s)
@@ -361,6 +366,6 @@ export function klub(plik=':memory:'){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

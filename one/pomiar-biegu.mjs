@@ -36,7 +36,7 @@ function podsumuj(wpisy,bloki){
   return serie
 }
 
-export function dziennikOdcinkow(db,zakres,wersjaPlanu){
+export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
   db.exec(`CREATE TABLE IF NOT EXISTS pomiary_biegu(
     org TEXT,konto TEXT,trener TEXT,plan INTEGER,nr INTEGER,
     etap INTEGER NOT NULL,raz INTEGER NOT NULL,metry INTEGER,sekundy INTEGER,czas INTEGER NOT NULL,
@@ -251,6 +251,39 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     })
     return {wpisy,przed:wiersze.length>20?[wiersze[19].trener,wiersze[19].plan]:null}
   }
+  // Odczyt w transakcji zatwierdzenia. Rejestr stronicowany nie jest źródłem decyzji.
+  function partiaDziennika(p,s,ref){
+    wymagaj(p.kontekst(s).rola==='zawodnik',403)
+    const {args,bloki,historia}=dane(p,s,{plan:ref.plan},false)
+    const b=wersjaPlanu.get(...args)
+    wymagaj(b.aktualna,409)
+    const lista=partie.all(...args)
+    wymagaj(lista.length===ref.wersja&&ref.id===idWpisu(args),409)
+    const {pierwszy,dane:zapis}=lista.at(-1)
+    const [hash,lapy,mapa,format='fit']=JSON.parse(zapis)
+    wymagaj(format==='fit'&&mapa.some(n=>n>0),409)
+    const przypisania=przypisz(lapy,bloki,mapa)
+    wymagaj(historia.length===pierwszy-1+lapy.length&&przypisania.every((w,i)=>{
+      const h=historia[pierwszy-1+i]
+      return h.nr===pierwszy+i&&h.etap===w.etap&&h.raz===w.raz&&
+        h.metry===(Number.isSafeInteger(w.metry)?w.metry:null)&&
+        h.sekundy===(Number.isSafeInteger(w.sekundy)?w.sekundy:null)
+    }),409)
+    // Tylko zamknięta sesja. Nie zaokrąglamy części sekund ani metrów
+    // do całkowitych jednostek wymaganych przez Heritage IV.
+    wymagaj(lapy.at(-1)[8]===7&&lapy.every(w=>w[2]!==null&&w[3]!==null),409)
+    const suma=i=>lapy.reduce((s,w)=>s+w[i],0)
+    const utc=Date.UTC(1989,11,31)+lapy[0][0]*1000
+    const koniec=Date.UTC(1989,11,31)+lapy.at(-1)[0]*1000+lapy.at(-1)[1]
+    const czas=(koniec-utc)/1000,metry=suma(3)/100,stoperMs=suma(2)
+    wymagaj(Number.isSafeInteger(czas)&&czas>0&&czas<=366*86400&&koniec<=Date.now()&&
+      Number.isSafeInteger(metry)&&metry>0&&metry<=10000000&&stoperMs>0&&stoperMs<=koniec-utc,409)
+    const strefa='Europe/Warsaw'
+    return {dostawca:'fit',id:ref.id,plan:ref.plan,partia:ref.wersja,pierwszy,
+      bieg:b.id,trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
+      dzien:new Date(utc).toLocaleDateString('sv-SE',{timeZone:strefa}),
+      proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia'}
+  }
   function importFit(p,s,q){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
     const gpx=q&&Object.hasOwn(q,'format')
@@ -290,6 +323,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       else{
         wymagaj(q.nr===nr&&(!nr||ostatni)&&nr+wiersze.length<=3000,409)
         dodajPlik.run(...args,nr+1,start,zapis)
+        if(wycofaj&&!gpx)wycofajImport?.(org,konto,idWpisu(args),poprzednie.length+1)
         const czas=Date.now()
         const oc=ostatnia.get(...args)
         if(oc?.dla){
@@ -355,5 +389,5 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       throw e
     }
   }
-  return {rejestrFit,importFit,pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
+  return {partiaDziennika,rejestrFit,importFit,pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
 }

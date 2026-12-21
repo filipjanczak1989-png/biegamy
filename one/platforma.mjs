@@ -1,5 +1,5 @@
 import {postep} from './postep.mjs'
-import {poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
+import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
 const identyfikator=()=>randomBytes(24).toString('hex')
@@ -38,7 +38,7 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[]){
   const zewnetrzna=dane.tozsamosc===true
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   const trening=postep(bazaSerii)
@@ -388,7 +388,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     zamknij(id)
     return nastepna
   }
-  function obrazImportu(o,a,stan,poprawki,typ,q){
+  function obrazImportu(o,a,stan,poprawki,typ,q,idSesjiImportu=null,zdarzenia=przyjete(o.id,a.id)){
       const d=dziennikImportow().otworz(o.id,a.id)
       if(stan.nr){
         const pierwsza={id:'proba',utc:Date.parse('2026-01-01T07:00:00Z'),
@@ -408,7 +408,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const w of wpisy){
         let numer=1
         for(const z of poprawki.filter(x=>pasuje(x,w))){
-          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry)}
+          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry,z.opis)}
           catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
         }
         historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
@@ -418,8 +418,27 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         try{para.wpis.stan=poPoprawkach(para.wpis,poprawki.filter(x=>pasuje(x,para.wpis)))}
         catch{wymagaj(false,503)}
       }
-      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para,
-        wersja:stan.nr+poprawki.length,trwale:!!archiwum}
+      const aktywne=d.wpisy()
+      const grupy=new Map()
+      for(const z of zdarzenia){
+        const klucz=JSON.stringify([z.dostawca,z.id])
+        if(!grupy.has(klucz))grupy.set(klucz,[])
+        const lista=grupy.get(klucz)
+        wymagaj(z.wersja===lista.length+1,503)
+        lista.push(z)
+      }
+      let widoczne=0
+      for(const lista of grupy.values()){
+        const {id,dostawca,zrodlo,dzien,aktywny,...reszta}=lista.at(-1)
+        if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorcaOceny(idSesjiImportu,a.id)))continue
+        widoczne+=lista.length
+        historia.push({id,dostawca,zrodlo,dzien,wersje:lista})
+        if(aktywny)aktywne.push({id,dostawca,zrodlo,dzien,...reszta})
+      }
+      const raport=d.raport('2026-01-01')
+      if(widoczne)Object.assign(raport,podsumujImporty(aktywne))
+      return {wpisy:aktywne,historia,cel:a.cel,raport,para,
+        wersja:stan.nr+poprawki.length+widoczne,trwale:!!archiwum}
   }
   // Tylko dla serwera po sprawdzeniu obu zgód i blokad pod blokadą grupy.
   function wynikiPojedynku(s,d,teraz,punkty,sprawdzWynik){
@@ -526,31 +545,34 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(zakres)
       const poprawki=korekty(o.id,a.id)
       let stan=importy.stan(zakres)
-      const wersja=stan.nr+poprawki.length
+      const zdarzenia=przyjete(o.id,a.id)
+      const wersja=stan.nr+poprawki.length+zdarzenia.length
       wymagaj(!poprawki.length||stan.nr>0,503)
       if(typ==='rozstrzygnij'){
         wymagaj(Object.keys(q).length===2&&Number.isSafeInteger(q.wersja)&&
           ['osobny','duplikat','cofnij'].includes(q.decyzja),400)
-        wymagaj(q.wersja===stan.nr+poprawki.length,409)
+        wymagaj(q.wersja===wersja,409)
         stan=importy.operacja(zakres,stan.nr,q.decyzja)
         audyt()
       }else{
         if(typ==='podgladKorekty'){
           wymagaj(q.wersja===wersja&&['duplikat','osobny'].includes(stan.decyzja),409)
-          wymagaj(['dystans','wycofaj','przywroc'].includes(q.operacja)&&
+          wymagaj(['dystans','wycofaj','przywroc','opis'].includes(q.operacja)&&
             ['telefon','zegarek'].includes(q.dostawca)&&
             (q.dostawca==='telefon'||stan.decyzja==='osobny')&&
             (!Object.hasOwn(q,'id')||typeof q.id==='string'&&q.id.length>0)&&
-            Object.keys(q).length===(q.operacja==='dystans'?4:3)+Number(Object.hasOwn(q,'id'))&&
+            (q.operacja!=='opis'||Object.hasOwn(q,'id')&&opisImportu(q.opis))&&
+            Object.keys(q).length===(['dystans','opis'].includes(q.operacja)?4:3)+Number(Object.hasOwn(q,'id'))&&
             (q.operacja!=='dystans'||Number.isSafeInteger(q.metry)&&q.metry>0),400)
           poprawki.push(q)
         }else wymagaj(Object.keys(q).length===(trener?1:0),400)
         if(typ==='importuj'&&stan.nr===0){
+          wymagaj(!zdarzenia.length,409)
           stan=importy.operacja(zakres,0,'wczytaj')
           audyt()
         }
       }
-      return obrazImportu(o,a,stan,poprawki,typ,q)
+      return obrazImportu(o,a,stan,poprawki,typ,q,trener?id:null,zdarzenia)
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()
