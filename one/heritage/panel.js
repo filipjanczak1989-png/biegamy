@@ -207,12 +207,25 @@ function odznaki({katalog,historia}){
     else if(b.regula==='okno')a.append(el('strong','Archiwum'))
   }
 }
-function miasto(){
-  ekran.append(obraz('/assets/miasto/brama-start-meta.webp','pusty'),el('h2','Miasto Dobra'))
-  for(const [tytul,opis] of [['Dla Fabianka','Cel akcji · 12 500 km'],['Wirtualny Bieg Mikołajkowy','Wyniki pozostają u organizatora.'],['#100kmDlaKasi','15 sierpnia – 20 września 2026 · 100 km dla Kasi i Razem']]){
-    karta(ekran,tytul).append(el('p',opis))
+function miasto({mikolajki,wyzwania,przyklady}){
+  ekran.append(el('h2','Miasto Dobra'),el('p','Archiwum · bez zapisów, zbiórek i danych uczestników.'))
+  karta(ekran,'Dla Fabianka').append(el('p','Cel akcji · 12 500 km'))
+  karta(ekran,mikolajki.nazwa).append(el('p',mikolajki.dystanse+' · zapisy zamknięte'))
+  const a=karta(ekran,'#100kmDlaKasi')
+  for(const w of wyzwania)a.append(el('p',(w.id.startsWith('razem')?'Razem':'Dla Kasi')+' · '+w.km+' km · '+w.od+' – '+w.koniec))
+  ekran.append(el('h2','Przykładowe ulice'),el('p','Przykłady z oryginalnego Miasta Dobra. Te kilometry nie zasilają żadnej akcji.'))
+  const grid=el('div','','siatka')
+  ekran.append(grid)
+  const pliki={bieg:'brama-start-meta',szkolna:'szkola',urodzinowa:'domek-urodzinowy',sloneczna:'ulica-zbudowana'}
+  for(const u of przyklady){
+    const k=karta(grid,u.nazwa)
+    const pasek=el('progress')
+    pasek.max=u.cel
+    pasek.value=u.km
+    pasek.setAttribute('aria-label',u.nazwa)
+    k.append(obraz('/assets/miasto/'+pliki[u.id]+'.webp','pusty'),el('small','Poziom '+u.poziom),
+      el('p',u.forma),pasek,el('p',u.km+' / '+u.cel+' km'))
   }
-  ekran.append(el('p','Tylko do odczytu. Brak danych o wpłatach, uczestnikach i historycznych wynikach.'))
 }
 const strony={Tablica:tablica,Profile:osoby,Pojedynki:pojedynki,Cele:cele,Odznaki:odznaki,Akcje:miasto}
 async function rysuj(){
@@ -227,7 +240,7 @@ async function rysuj(){
   nav.append(guzik('Odśwież',()=>przejdz(zakladka,autor)))
   ekran.replaceChildren()
   const sport=['Cele','Odznaki'].includes(zakladka)?await api({typ:'sport'}):null
-  strony[zakladka](sport)
+  strony[zakladka](zakladka==='Akcje'?await api({typ:'akcje'}):sport)
 }
 $('#login').onsubmit=e=>{
   e.preventDefault()

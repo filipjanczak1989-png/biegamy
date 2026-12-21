@@ -52,3 +52,14 @@ test('ziarno 61023, 30 tys. korekt i powtórek względem modelu ostatniej wersji
     assert.throws(()=>aktywnosci([a,{...a,...z}],t))
   }
 })
+test('archiwum stosuje reguły biegu i nie zalicza gry, ulic pokazowych ani otwartych zapisów',async()=>{
+  const {archiwumBiegu,dziedzictwo}=await import('./heritage/wydarzenia.mjs')
+  const b={nazwa:'Test',faza:'zakonczony',dystanse_km:[5],regulamin_wersja:'2026-11-v8'}
+  const u={ukonczony_at:'2026-01-02',zrodlo:'gps',wynik_trening_km:10,wynik_dystans_km:5,z_tempa:true,czas_biegu_s:1500}
+  assert.deepEqual(archiwumBiegu(b,u).wynik,{km:5,s:1500,z_tempa:true})
+  assert.equal(archiwumBiegu(b,{zrodlo:'gps',wynik_usuniety:true}).stan,'usuniety')
+  assert.throws(()=>archiwumBiegu({...b,faza:'wyniki'},u))
+  assert.throws(()=>archiwumBiegu(b,{...u,zrodlo:'world'}))
+  assert.equal(dziedzictwo().mikolajki.zapisy,false)
+  assert.equal(dziedzictwo().przyklady.length,4)
+})

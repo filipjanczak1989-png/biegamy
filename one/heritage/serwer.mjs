@@ -8,6 +8,7 @@ import {bilety} from '../bilety.mjs'
 import {adres} from '../port.mjs'
 import {spolecznosc} from './spolecznosc.mjs'
 import {definicje} from './reguly.mjs'
+import {dziedzictwo} from './wydarzenia.mjs'
 import {postep} from './postep.mjs'
 import {historia} from './historia.mjs'
 import {wymagajNode} from '../srodowisko.mjs'
@@ -15,6 +16,7 @@ import {wymagajNode} from '../srodowisko.mjs'
 const pliki=new Map([['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
 for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmierzch-780.webp',
   'assets/ui/spolecznosc/pusty-obserwowani.webp','assets/miasto/brama-start-meta.webp',
+  'assets/miasto/szkola.webp','assets/miasto/domek-urodzinowy.webp','assets/miasto/ulica-zbudowana.webp',
   'assets/fonty/BebasNeue-Regular.ttf',...definicje.filter(b=>b.lokalna).map(b=>b.src)]){
   pliki.set('/'+plik,'../../'+plik)
 }
@@ -77,6 +79,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now){
       const token=req.headers.authorization,p=sesje.get(token)
       if(!p||p.do<=zegar())odmowa(401)
       if(q.typ==='wyjdz'){sesje.delete(token);return res.end('{}')}
+      if(q.typ==='akcje')return res.end(JSON.stringify(dziedzictwo()))
       if(q.typ==='logo'){
         const t=zegar()
         p.kliki=p.kliki.filter(x=>t-x<5000)
