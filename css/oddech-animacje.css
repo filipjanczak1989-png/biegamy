@@ -1,0 +1,16 @@
+a { color: #ffad82; text-underline-offset: .25em }
+#rytmy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 1.4rem }
+#rytmy article { background: radial-gradient(ellipse at 50% 40%, #24212a, #101016 75%); padding: 1.4rem; border: 1px solid #383541; border-radius: 1.6rem; text-align: center; display: flex; flex-direction: column; align-items: center }
+#rytmy article.aktywne { border-color: #e8561e }
+#rytmy h2 { font-size: clamp(2rem, 3vw, 3.2rem) }
+#rytmy svg { height: min(45vh, 500px); margin-block: .5rem }
+#rytmy p { color: #faf4e9; margin: auto 0 1.35rem; font-size: clamp(1.15rem, 1.5vw, 1.7rem) }
+#rytmy button { background: #e8561e; color: #07070a; font-weight: 800; border: 0 }
+#rytmy button:disabled { background: #383541; color: #faf4e9 }
+@media (min-width: 1000px) and (max-height: 850px) {
+  main:has(#rytmy) { margin-block: 1rem }
+  main:has(#rytmy) header { margin-bottom: 1rem }
+  #rytmy article { padding: .9rem }
+  #rytmy svg { height: min(43vh, 350px) }
+  #rytmy p { margin-bottom: .9rem }
+}
