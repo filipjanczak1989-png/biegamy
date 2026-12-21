@@ -5,6 +5,8 @@ import {wymagaj,kanon,skrot,idKonta,idOrg,ROLE,ZAKRESY,PLATFORMA} from './zdarze
 // wykonanie jest atomowe i powtarzalne. Rozbieżność z wcześniej przeniesionym rekordem
 // zatrzymuje całość. Niczego nie nadpisujemy.
 export const TEKST_ONE='one-zgoda-trener-v1'
+// Flaga zgody w One otwiera trenerowi plan i raporty treningów. Tylko te dwa zakresy są udokumentowane.
+export const ZAKRESY_ONE=Object.freeze(['plan','treningi'])
 const prawdziwe=/@|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|https?:|\+?\d{9,}/i
 function syntetyczne(x,sciezka=''){
   if(typeof x==='string')wymagaj(!prawdziwe.test(x),422,'Źródło wygląda na dane rzeczywiste: '+sciezka)
@@ -20,7 +22,9 @@ export function zOne(zrodlo,{wlasciciele={},role:dodatkowe=[]}={}){
     ...dodatkowe.filter(r=>r.konto===k.id).map(({org,rola})=>({org,rola}))]}))}
   wymagaj(Object.values(wlasciciele).every(id=>dane.konta.some(k=>k.id===id))&&
     dodatkowe.every(r=>dane.konta.some(k=>k.id===r.konto)),422,'Decyzja wskazuje nieznane konto')
-  const rekordy=[],pominiete=[]
+  const rekordy=[],pominiete=[],decyzje=[]
+  for(const [org,konto] of Object.entries(wlasciciele))decyzje.push({klucz:'org/'+org+'/wlasciciel',decyzja:'decyzja-operatora',powod:'właścicielem wskazano konto '+konto})
+  for(const r of dodatkowe)decyzje.push({klucz:'rola/'+r.org+'/'+r.konto+'/'+r.rola+'/dodana',decyzja:'decyzja-operatora',powod:'rola dodana poza źródłem'})
   const nazwy=new Map(dane.organizacje.flatMap(o=>o.osoby.map(a=>[a.id,a.nazwa])))
   for(const k of dane.konta)rekordy.push({rodzaj:'konto',klucz:'konto/'+k.id,id:k.id,nazwa:nazwy.get(k.id)??'Konto '+k.id})
   for(const o of dane.organizacje){
@@ -51,10 +55,14 @@ export function zOne(zrodlo,{wlasciciele={},role:dodatkowe=[]}={}){
       continue
     }
     rekordy.push({rodzaj:'relacja',klucz,org:o.id,zawodnik:a.id,trener:a.trener})
-    if(a.zgoda===true)rekordy.push({rodzaj:'zgoda',klucz:'zgoda/'+o.id+'/'+a.id+'/'+a.trener,org:o.id,zawodnik:a.id,odbiorca:a.trener,
-      zakresy:[...ZAKRESY],tekst:TEKST_ONE})
+    if(a.zgoda!==true)continue
+    rekordy.push({rodzaj:'zgoda',klucz:'zgoda/'+o.id+'/'+a.id+'/'+a.trener,org:o.id,zawodnik:a.id,odbiorca:a.trener,
+      zakresy:[...ZAKRESY_ONE],tekst:TEKST_ONE})
+    for(const zakres of ZAKRESY.filter(z=>!ZAKRESY_ONE.includes(z)))decyzje.push({klucz:'zgoda/'+o.id+'/'+a.id+'/'+a.trener+'/'+zakres,
+      decyzja:'wymaga-potwierdzenia',powod:'pierwotna zgoda One nie obejmuje tego zakresu'})
   }
-  return {zrodlo:'one-dane',rekordy,pominiete}
+  for(const p of pominiete)decyzje.push({klucz:p.klucz,decyzja:'pominieto',powod:p.powod})
+  return {zrodlo:'one-dane',rekordy,pominiete,decyzje}
 }
 // Adapter laboratorium Heritage: konta w jednej organizacji próbnej, wszyscy jako zawodnicy.
 export function zHeritage({org,nazwa,wlasciciel,konta}){
@@ -62,7 +70,7 @@ export function zHeritage({org,nazwa,wlasciciel,konta}){
   const rekordy=konta.map(id=>({rodzaj:'konto',klucz:'konto/'+id,id,nazwa:'Zawodnik '+id}))
   rekordy.push({rodzaj:'organizacja',klucz:'org/'+org,id:org,nazwa,wlasciciel})
   for(const id of konta)rekordy.push({rodzaj:'rola',klucz:'rola/'+org+'/'+id+'/zawodnik',org,konto:id,rola:'zawodnik'})
-  return {zrodlo:'heritage-lab',rekordy,pominiete:[]}
+  return {zrodlo:'heritage-lab',rekordy,pominiete:[],decyzje:[]}
 }
 
 function sprawdzRekord(r){
@@ -78,7 +86,7 @@ const kolejnosc=['konto','organizacja','rola','relacja','zgoda']
 
 export function plan(g,paczka){
   wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')
-  wymagaj(typeof paczka.zrodlo==='string'&&Array.isArray(paczka.rekordy)&&Array.isArray(paczka.pominiete))
+  wymagaj(typeof paczka.zrodlo==='string'&&Array.isArray(paczka.rekordy)&&Array.isArray(paczka.pominiete)&&Array.isArray(paczka.decyzje))
   syntetyczne(paczka)
   const klucze=new Set()
   const kroki=[]
@@ -91,7 +99,7 @@ export function plan(g,paczka){
   }
   kroki.sort((a,b)=>kolejnosc.indexOf(a.rodzaj)-kolejnosc.indexOf(b.rodzaj))
   const ile=stan=>kroki.filter(k=>k.stan===stan).length
-  return {zrodlo:paczka.zrodlo,kroki,pominiete:paczka.pominiete,
+  return {zrodlo:paczka.zrodlo,kroki,pominiete:paczka.pominiete,decyzje:paczka.decyzje,
     podsumowanie:{nowe:ile('nowy'),przeniesione:ile('przeniesiony'),konflikty:ile('konflikt'),pominiete:paczka.pominiete.length}}
 }
 
@@ -120,6 +128,9 @@ export function wykonaj(g,paczka){
       }
       g.odnotujMigracje(SYSTEM,{zrodlo:p.zrodlo,klucz:k.klucz,skrot:k.odcisk},klucz+':m')
     }
+    // Historia decyzji: każda zapisana raz. Zmiana treści decyzji pod tym samym kluczem to konflikt.
+    for(const d of p.decyzje)g.odnotujDecyzje(SYSTEM,{zrodlo:p.zrodlo,klucz:d.klucz,decyzja:d.decyzja,powod:d.powod},
+      'd:'+skrot(p.zrodlo+'\n'+d.klucz).slice(0,40))
   })
   const lancuch=g.sprawdz()
   wymagaj(lancuch.ok,500,'Łańcuch zdarzeń uszkodzony')

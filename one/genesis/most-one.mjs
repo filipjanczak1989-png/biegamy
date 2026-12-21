@@ -14,19 +14,23 @@ export function daneOne(g,wzorzec){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
   const {konta}=g.spis(SYSTEM)
   const miejsca=new Map(wzorzec.konta.flatMap(k=>k.role.map(r=>[k.id+'/'+r.org+'/'+r.rola,r.miejsca])))
-  const znane=new Set(wzorzec.organizacje.map(o=>o.id))
+  const znane=new Set(wzorzec.organizacje.map(o=>o.id).filter(id=>g.spis(SYSTEM).organizacje.includes(id)))
   const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[]}
   for(const id of konta){
     const role=g.kontekst(id).role.filter(r=>r.org===PLATFORMA||znane.has(r.org))
       .map(r=>({org:r.org,rola:r.rola,miejsca:miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))
     wynik.konta.push({id,role})
   }
+  const {organizacje}=g.spis(SYSTEM)
   for(const w of wzorzec.organizacje){
+    // Organizacja i profil istnieją w One tylko wtedy, gdy istnieją w Genesis.
+    if(!organizacje.includes(w.id))continue
     const o=structuredClone(w)
     o.nazwa=g.organizacja(o.id).nazwa
+    o.osoby=o.osoby.filter(a=>konta.includes(a.id)&&g.kontekst(a.id).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))
+    o.klienci=o.klienci.filter(k=>o.osoby.some(a=>a.id===k.id))
     for(const a of o.osoby){
       const k=g.kontekst(a.id)
-      wymagaj(k.role.some(r=>r.org===o.id&&r.rola==='zawodnik'),409,'Profil '+o.id+'/'+a.id+' bez roli zawodnika w Genesis')
       const trenerzy=g.trenerzy(SYSTEM,{org:o.id,zawodnik:a.id})
       wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+o.id+'/'+a.id)
       a.nazwa=k.nazwa

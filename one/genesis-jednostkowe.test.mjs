@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {genesis,SYSTEM,AKCJE} from './genesis/genesis.mjs'
 import {TYPY,ROLE,ZAKRESY,kanon,sprawdzKoperte,etykieta,idKonta} from './genesis/zdarzenia.mjs'
-import {MAPA,MODULY,zrodlo,mozePisac,mozeCzytac,doDecyzji} from './genesis/zrodla.mjs'
+import {MAPA,MODULY,zrodlo,mozePisac,mozeCzytac,doDecyzji,doWygaszenia} from './genesis/zrodla.mjs'
 
 const t0=Date.parse('2026-12-21T12:00:00Z')
 function swiat(){
@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,12)
+  assert.equal(TYPY.length,13)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:1,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
@@ -181,17 +181,74 @@ test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać'
   assert.equal(ZAKRESY.length,6)
 })
 
-test('mapa źródeł: każda domena ma jednego właściciela, sporne czekają na decyzję',()=>{
+test('mapa źródeł: każda domena ma jednego właściciela zgodnie z decyzją dyrekcji',()=>{
   assert.equal(new Set(MAPA.map(w=>w.domena)).size,MAPA.length)
   for(const w of MAPA){
     assert.equal(MODULY.filter(m=>mozePisac(m,w.domena)).length,1,w.domena)
-    assert.ok(mozeCzytac(w.wlasciciel,w.domena)&&w.port&&w.uwaga)
+    assert.ok(mozeCzytac(w.wlasciciel,w.domena)&&w.port)
   }
-  for(const d of ['konta','czlonkostwo','relacje-trenerskie','zgody','uprawnienia'])assert.equal(zrodlo(d).wlasciciel,'genesis')
-  assert.equal(mozePisac('heritage','aktywnosci'),false)
-  assert.equal(mozeCzytac('heritage','aktywnosci'),true)
+  const wlasnosc=m=>MAPA.filter(w=>w.wlasciciel===m&&w.stan==='ustalone').map(w=>w.domena)
+  assert.deepEqual(wlasnosc('genesis'),['konta','role','organizacje','czlonkostwo','relacje-trenerskie','zgody','autoryzacja','audyt-uprawnien'])
+  assert.deepEqual(wlasnosc('one'),['dziennik-aktywnosci','importy','plany-treningowe','coach-pro','skrzynka','cele','studio-os','rezerwacje','karnety'])
+  assert.deepEqual(wlasnosc('heritage'),['spolecznosc','profile-spolecznosciowe','znajomi','obserwujacy','odznaki','wyzwania','pojedynki','dobroczynnosc','miasto-dobra'])
+  assert.deepEqual(wlasnosc('world'),['wyniki-wirtualne','historia-gry','osiagniecia-gry'])
+  assert.equal(mozePisac('heritage','dziennik-aktywnosci'),false)
+  assert.equal(mozeCzytac('heritage','dziennik-aktywnosci'),true)
+  assert.equal(mozePisac('heritage','skrzynka'),false)
+  assert.equal(mozePisac('world','dziennik-aktywnosci'),false)
+  assert.equal(mozeCzytac('world','dziennik-aktywnosci'),false)
   assert.equal(mozeCzytac('heritage','zywienie'),false)
-  assert.deepEqual(doDecyzji(),['skrzynka','cele','spolecznosc','odznaki','wyzwania','dobroczynnosc'])
+  assert.deepEqual(doDecyzji(),['sesje','zywienie','pomiary-fit'])
+  assert.deepEqual(doWygaszenia().map(w=>w.domena),['konta','role','czlonkostwo','relacje-trenerskie','zgody','skrzynka','cele','spolecznosc','odznaki','wyzwania','dobroczynnosc'])
   assert.throws(()=>zrodlo('platnosci'),kod(404))
   assert.ok(Object.isFrozen(MAPA)&&Object.isFrozen(MAPA[0])&&Object.isFrozen(MAPA[0].czytaja))
+})
+
+test('solo trener świadomie zakłada organizację, zostaje właścicielem i nie widzi danych zawodników bez zgody',()=>{
+  const g=swiat()
+  assert.throws(()=>g.zalozOrganizacje(SYSTEM,{id:'solo',nazwa:'Solo'}),kod(403))
+  assert.throws(()=>g.zalozOrganizacje('iza',{id:'studio',nazwa:'Zajęte'}),kod(409))
+  assert.throws(()=>g.zalozOrganizacje('iza',{id:'platforma',nazwa:'P'}),kod(400))
+  assert.deepEqual(g.zalozOrganizacje('iza',{id:'solo',nazwa:'Trener Iza',trener:true},'z1'),{powtorzenie:false,zdarzenia:3})
+  assert.deepEqual(g.zalozOrganizacje('iza',{id:'solo',nazwa:'Trener Iza',trener:true},'z1'),{powtorzenie:true,zdarzenia:0})
+  assert.deepEqual(g.kontekst('iza').role,[{org:'solo',rola:'trener'},{org:'solo',rola:'wlasciciel'}])
+  g.zalozOrganizacje('adam',{id:'adam2',nazwa:'Bez roli trenera'})
+  assert.deepEqual(g.kontekst('adam').role.filter(r=>r.org==='adam2'),[{org:'adam2',rola:'wlasciciel'}])
+  g.nadajRole('iza',{org:'solo',konto:'ola',rola:'zawodnik'})
+  g.polaczZTrenerem('iza',{org:'solo',zawodnik:'ola',trener:'iza'})
+  assert.equal(czyta(g,'treningi','iza','ola','solo'),false,'właściciel i trener w jednej osobie nadal potrzebuje zgody')
+  g.udzielZgody('ola',{org:'solo',odbiorca:'iza',zakresy:['plan'],tekst:'zgoda-v1'})
+  assert.equal(g.moze({konto:'iza',org:'solo',akcja:'podopieczny.plan',cel:'ola'}).ok,true)
+  assert.equal(czyta(g,'treningi','iza','ola','solo'),false)
+  for(let i=0;i<4;i++)g.zalozOrganizacje('iza',{id:'solo'+i,nazwa:'Kolejna '+i})
+  assert.throws(()=>g.zalozOrganizacje('iza',{id:'solo9',nazwa:'Za dużo'}),kod(429))
+})
+
+test('zmiana trenera i odejście z organizacji: stare zgody wygasają, nowy trener niczego nie dziedziczy',()=>{
+  const g=swiat()
+  g.nadajRole('ewa',{org:'studio',konto:'iza',rola:'trener'})
+  g.udzielZgody('ola',{org:'studio',odbiorca:'tomek',zakresy:['plan','treningi','tetno'],tekst:'zgoda-v1'})
+  assert.throws(()=>g.zmienTrenera('ola',{org:'studio',zawodnik:'ola',z:'tomek',na:'iza'}),kod(403))
+  assert.throws(()=>g.zmienTrenera('ewa',{org:'studio',zawodnik:'ola',z:'tomek',na:'adam'}),kod(409))
+  assert.throws(()=>g.zmienTrenera('ewa',{org:'studio',zawodnik:'ola',z:'iza',na:'tomek'}),kod(404))
+  const rew=['ola','tomek','iza'].map(k=>g.kontekst(k).rewizja)
+  g.zmienTrenera('ewa',{org:'studio',zawodnik:'ola',z:'tomek',na:'iza'})
+  assert.ok(['ola','tomek','iza'].every((k,i)=>g.kontekst(k).rewizja>rew[i]))
+  assert.equal(czyta(g,'treningi','tomek'),false)
+  assert.equal(czyta(g,'treningi','iza'),false)
+  assert.deepEqual(g.trenerzy('ola',{org:'studio',zawodnik:'ola'}),['iza'])
+  assert.deepEqual(g.zgody('ola',{org:'studio',zawodnik:'ola'}).filter(z=>z.odbiorca==='tomek'&&z.wersja===2).map(z=>z.stan),
+    ['cofnieta','cofnieta','cofnieta'],'powrót do dawnego trenera nie może ożywić starych zgód')
+  g.udzielZgody('ola',{org:'studio',odbiorca:'iza',zakresy:['treningi'],tekst:'zgoda-v1'})
+  g.nadajRole('adam',{org:'klub',konto:'ola',rola:'zawodnik'})
+  assert.throws(()=>g.opuscOrganizacje('ewa',{org:'studio'}),kod(409))
+  assert.throws(()=>g.opuscOrganizacje('adam',{org:'studio'}),kod(404))
+  assert.deepEqual(g.opuscOrganizacje('ola',{org:'studio'}),{powtorzenie:false,zdarzenia:3})
+  assert.deepEqual(g.kontekst('ola').role,[{org:'klub',rola:'zawodnik'}],'członkostwo w drugiej organizacji zostaje')
+  assert.equal(czyta(g,'treningi','iza'),false)
+  assert.deepEqual(g.podopieczni('iza','studio','treningi'),[])
+  assert.deepEqual(g.historiaCzlonkostwa('ola',{org:'studio',konto:'ola'}).map(h=>[h.typ,h.powod]),
+    [['czlonkostwo.nadane',null],['czlonkostwo.odebrane','odejście z organizacji']])
+  g.opuscOrganizacje('iza',{org:'studio',powod:'koniec umowy'})
+  assert.deepEqual(g.kontekst('iza').role,[])
 })

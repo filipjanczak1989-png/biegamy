@@ -1,11 +1,13 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT} from './zdarzenia.mjs'
+import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
 export const SYSTEM=Symbol('system')
 const ID_BAZY=0x424d4731
+const WERSJA=2
+const LIMIT_ORGANIZACJI=5
 const ZARZADCY=['wlasciciel','administrator']
 const UPRZYWILEJOWANE=['wlasciciel','administrator','operator']
 
@@ -28,12 +30,14 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const id=db.prepare('PRAGMA application_id').get().application_id
     const wersja=db.prepare('PRAGMA user_version').get().user_version
     const pusta=!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()
-    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&wersja===1,503,'Nieznana baza Genesis')
-    if(pusta){
+    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
+    if(wersja!==WERSJA){
       db.exec('BEGIN IMMEDIATE')
       try{
-        schemat(db)
-        db.exec(`PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=1; COMMIT`)
+        if(pusta)schemat(db)
+        // Wersja 2 dodaje wyłącznie rejestr decyzji migracyjnych.
+        db.exec(`CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT;
+          PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
   }catch(e){db.close();throw e}
@@ -88,6 +92,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       rewizja(podmiot,dane.odbiorca)
     }
     else if(typ==='migracja.rekord')q('INSERT INTO g_migracje VALUES(?,?,?,?)').run(dane.zrodlo,dane.klucz,dane.skrot,czas)
+    else if(typ==='migracja.decyzja')q('INSERT INTO g_decyzje VALUES(?,?,?,?,?)').run(dane.zrodlo,dane.klucz,dane.decyzja,dane.powod,czas)
   }
 
   let wTransakcji=false
@@ -190,6 +195,47 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         regula(czynne(wlasciciel),404,'Brak konta właściciela')
         emituj('organizacja.utworzona',id,id,{nazwa:etykieta(n)})
         emituj('czlonkostwo.nadane',id,wlasciciel,{rola:'wlasciciel'})
+      })
+    },
+    // Świadoma decyzja użytkownika: zakłada własną organizację i zostaje jej właścicielem.
+    // Rola trenera tylko na wyraźne życzenie. Właściciel nie dostaje wglądu w dane zawodników.
+    zalozOrganizacje(autor,q,klucz){
+      const {id,nazwa:n,trener=false}=q??{}
+      return operacja(autor,klucz,['zalozOrganizacje',q],emituj=>{
+        wymagaj(autor!==SYSTEM,403)
+        wymagaj(idOrg(id)&&id!==PLATFORMA&&typeof trener==='boolean')
+        regula(!s.org.get(id),409,'Organizacja istnieje')
+        regula(db.prepare("SELECT count(*) n FROM g_czlonkostwa WHERE konto=? AND rola='wlasciciel' AND stan='aktywne'").get(autor).n<LIMIT_ORGANIZACJI,429,'Limit organizacji na konto')
+        emituj('organizacja.utworzona',id,id,{nazwa:etykieta(n)})
+        emituj('czlonkostwo.nadane',id,autor,{rola:'wlasciciel'})
+        if(trener)emituj('czlonkostwo.nadane',id,autor,{rola:'trener'})
+      })
+    },
+    // Odejście z organizacji: wszystkie role konta naraz, z zamknięciem relacji i zgód.
+    opuscOrganizacje(autor,q,klucz){
+      const {org,powod='odejście z organizacji'}=q??{}
+      return operacja(autor,klucz,['opuscOrganizacje',q],emituj=>{
+        wymagaj(autor!==SYSTEM&&idOrg(org)&&org!==PLATFORMA)
+        const role=s.roleWOrg.all(org,autor).map(r=>r.rola)
+        regula(role.length>0,404,'Brak członkostwa')
+        regula(!role.includes('wlasciciel')||s.wlasciciele.get(org).n>1,409,'Ostatni właściciel')
+        const p=etykieta(powod,200)
+        for(const r of s.relacjeZawodnika.all(org,autor))zakonczRelacje(emituj,org,autor,r.trener,p)
+        for(const r of s.relacjeTrenera.all(org,autor))zakonczRelacje(emituj,org,r.zawodnik,autor,p)
+        for(const rola of role)emituj('czlonkostwo.odebrane',org,autor,{rola,powod:p})
+      })
+    },
+    // Zmiana trenera w jednej transakcji: stare zgody wygasają, nowych nikt nie dziedziczy.
+    zmienTrenera(autor,q,klucz){
+      const {org,zawodnik,z,na}=q??{}
+      return operacja(autor,klucz,['zmienTrenera',q],emituj=>{
+        wymagaj(idOrg(org)&&idKonta(zawodnik)&&idKonta(z)&&idKonta(na)&&z!==na)
+        regula(autor===SYSTEM||operator(autor)||maRole(org,autor,ZARZADCY),403)
+        regula(s.relacja.get(org,zawodnik,z)?.stan==='aktywna',404)
+        regula(aktywne(org,na,'trener'),409,'Nowy trener bez roli w organizacji')
+        regula(s.relacja.get(org,zawodnik,na)?.stan!=='aktywna',409,'Relacja istnieje')
+        zakonczRelacje(emituj,org,zawodnik,z,'zmiana trenera')
+        emituj('relacja.utworzona',org,zawodnik,{trener:na})
       })
     },
     nadajRole(autor,q,klucz){
@@ -372,6 +418,26 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         }
       })
     },
+    odnotujDecyzje(autor,q,klucz){
+      const {zrodlo,klucz:rekord,decyzja,powod}=q??{}
+      return operacja(autor,klucz,['odnotujDecyzje',q],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        wymagaj(!db.prepare('SELECT 1 FROM g_decyzje WHERE zrodlo=? AND klucz=?').get(zrodlo,rekord),409,'Decyzja już zapisana')
+        emituj('migracja.decyzja',null,'system',{zrodlo,klucz:rekord,decyzja,powod})
+      })
+    },
+    decyzjeMigracji(autor){
+      wymagaj(autor===SYSTEM||czynne(autor)&&operator(autor),403)
+      return db.prepare('SELECT zrodlo,klucz,decyzja,powod,czas FROM g_decyzje ORDER BY zrodlo,klucz').all().map(r=>({...r}))
+    },
+    // Zakresy, których migracja nie przeniosła, bo pierwotna zgoda ich nie dokumentowała.
+    doPotwierdzenia(autor,{org}){
+      wymagaj(autor!==SYSTEM&&czynne(autor),403)
+      return db.prepare("SELECT klucz FROM g_decyzje WHERE decyzja='wymaga-potwierdzenia' AND klucz LIKE ? ORDER BY klucz").all('zgoda/'+org+'/'+autor+'/%')
+        .map(r=>r.klucz.split('/')).filter(c=>c.length===5&&c[1]===org&&c[2]===autor)
+        .map(([,,,odbiorca,zakres])=>({odbiorca,zakres}))
+        .filter(x=>s.relacja.get(org,autor,x.odbiorca)?.stan==='aktywna'&&!s.zgoda.get(org,autor,x.odbiorca,x.zakres))
+    },
     migracja:(zrodlo,klucz)=>db.prepare('SELECT skrot FROM g_migracje WHERE zrodlo=? AND klucz=?').get(zrodlo,klucz)?.skrot??null
   }
   function migawka(){
@@ -387,7 +453,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   return api
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
-  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz'}
+  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz'}
 const TABELE=Object.keys(PORZADEK)
 function schemat(db){
   db.exec(`
@@ -402,4 +468,4 @@ function schemat(db){
       PRIMARY KEY(org,zawodnik,odbiorca,zakres,wersja),FOREIGN KEY(org,zawodnik,odbiorca) REFERENCES g_relacje(org,zawodnik,trener)) STRICT;
     CREATE TABLE g_migracje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,skrot TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT;`)
 }
-export {ROLE,ZAKRESY,PLATFORMA,blad}
+export {ROLE,ZAKRESY,PLATFORMA,DECYZJE,blad}
