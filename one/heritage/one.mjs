@@ -3,6 +3,28 @@ import {aktywnosci,wymagaj} from './reguly.mjs'
 
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const klucz=w=>JSON.stringify([w.dostawca,w.id])
+// APP-003. One od 27025352 dołącza czas, ruch i nazwę do każdej rewizji.
+// Odtworzenie starej postaci jest dopuszczalne tylko dla prefiksu bez korekty opisu.
+const dawne=lista=>lista.map(({czas,ruch,nazwa,...z})=>z)
+function zgodnaMigawka(m,h){
+  if(!m.historia.some(a=>a.wersje.some(z=>Object.hasOwn(z,'czas'))))return false
+  if(m.historia.some(a=>a.wersje.some(z=>z.typ==='opis')))return false
+  return hash([m.wpisy,m.historia.map(a=>({...a,wersje:dawne(a.wersje)}))])===h
+}
+function czasy(v,w){
+  if(!v.some(z=>Object.hasOwn(z,'czas')||z.typ==='opis'))return
+  for(const [i,z] of v.entries()){
+    wymagaj(Number.isSafeInteger(z.czas)&&z.czas>0&&
+      (z.ruch===null||Number.isSafeInteger(z.ruch)&&z.ruch>=0&&z.ruch<=z.czas)&&typeof z.nazwa==='string')
+    if(!i){wymagaj(z.typ==='import'&&z.nazwa===''&&z.aktywny);continue}
+    const a=v[i-1]
+    const zmiana=z.czas!==a.czas||z.ruch!==a.ruch||z.nazwa!==a.nazwa
+    if(z.typ==='opis')wymagaj(zmiana&&z.aktywny&&a.aktywny&&z.metry===a.metry)
+    else wymagaj(!zmiana)
+  }
+  const z=v.at(-1)
+  if(w)wymagaj(w.czas===z.czas&&w.ruch===z.ruch&&(w.nazwa??'')===z.nazwa)
+}
 // One może wycofać całe źródło przy ponownej decyzji o duplikacie.
 // Sprawdzamy prefiksy osobno dla każdego importu, nie kolejność między nimi.
 export function dziennikOne(db,p,zegar=Date.now){
@@ -44,7 +66,7 @@ export function dziennikOne(db,p,zegar=Date.now){
     db.exec('SAVEPOINT import_one')
     try{
       const prev=stan.get(...args)
-      wymagaj(!prev||wersja>prev.v||wersja===prev.v&&h===prev.h)
+      wymagaj(!prev||wersja>prev.v||wersja===prev.v&&(h===prev.h||zgodnaMigawka(m,prev.h)))
       const mapa=new Map(m.wpisy.map(w=>[klucz(w),w])),znane=new Set()
       wymagaj(mapa.size===m.wpisy.length)
       for(const a of m.historia){
@@ -56,8 +78,13 @@ export function dziennikOne(db,p,zegar=Date.now){
         wymagaj(v.at(-1).aktywny===!!w)
         const stary=wpis.get(...args,para)
         const podpis=lista=>hash([a.zrodlo,a.dzien,lista])
-        wymagaj(!stary||v.length>=stary.n&&podpis(v.slice(0,stary.n))===stary.podpis)
-        const pomiar=w?hash([w.utc,w.czas,w.strefa]):stary?.pomiar??null
+        czasy(v,w)
+        if(stary){
+          const prefiks=v.slice(0,stary.n)
+          wymagaj(v.length>=stary.n&&(podpis(prefiks)===stary.podpis||
+            prefiks.every(z=>Object.hasOwn(z,'czas')&&z.typ!=='opis')&&podpis(dawne(prefiks))===stary.podpis))
+        }
+        const pomiar=w?hash([w.utc,v[0].czas??w.czas,w.strefa]):stary?.pomiar??null
         wymagaj(!stary?.pomiar||pomiar===stary.pomiar)
         const nr=zapisz.get(...args,para,v.length,podpis(v),pomiar).nr
         if(!w)continue
@@ -65,7 +92,7 @@ export function dziennikOne(db,p,zegar=Date.now){
           Number.isSafeInteger(w.czas)&&w.czas>0)
         mapa.delete(para)
         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
-          metry:z.metry,sekundy:w.czas,typ:'Spokojny',utc:w.utc,zrodlo:w.zrodlo}))
+          metry:z.metry,sekundy:z.czas??w.czas,typ:'Spokojny',utc:w.utc,zrodlo:w.zrodlo}))
       }
       // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)

@@ -159,11 +159,12 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const foto=typ==='heritage'&&q?.typ==='dodajFoto'
+  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['podgladFit','heritage','rozstrzygnijFit','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','porownaj','raportSerii','plan'].includes(typ)){
+  if(['podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -194,6 +195,7 @@ async function wykonaj(akcja){
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
+    if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
   }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false}
@@ -350,7 +352,13 @@ function wyzerujTrenera(){
   wskazany=null
 }
 async function trener(){
-  const wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})
+  let wynik
+  try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})}
+  catch(e){
+    if(e.message!=='403')throw e
+    el(root,'p','Pulpit trenera jest niedostępny w tym zakresie. Możesz zmienić kontekst konta.','uwaga')
+    return
+  }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
   strona=wynik.strona
   if(stron>1||filtr){
@@ -390,6 +398,10 @@ async function trener(){
   if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
   const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
   if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))
+  if(a.zakresy?.plan===false){
+    el(root,'p','Brak zgody na odczyt planu.','uwaga')
+    return
+  }
   const h=el(root,'div','','wiersz')
   el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
   el(h,'span','Wersja '+a.wersja)
@@ -453,6 +465,8 @@ async function trener(){
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage')&&
+    (await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(root,'Moderacja',()=>sekcja('Moderacja'))
   if(s.obsluga)przycisk(root,'Oprowadź gościa',async()=>{
     zamknijModul()
     const kontrola=otwarty=new AbortController()

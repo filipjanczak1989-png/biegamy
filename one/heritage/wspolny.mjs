@@ -1,7 +1,14 @@
+import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
-export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed}){
+export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki}){
+  async function starsze(f){
+    try{return await f()}catch(e){
+      if(e.message!=='410')throw e
+      el(root,'p','Odczyt archiwum One wygaszony. Historia pozostaje w One.','uwaga')
+    }
+  }
   const czytaj=typ=>api('heritage',{typ})
   function akcja(p,nazwa,typ,id,dane=()=>({})){
     const klucz=crypto.randomUUID()
@@ -15,28 +22,193 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     a.value=v
     return a
   }
+  function obraz(a,tekst){
+    const img=el(a,'img','','foto-hv')
+    img.alt=tekst
+    return img
+  }
+  const src=jpeg=>'data:image/jpeg;base64,'+jpeg
+  async function zdjecie(a,w,moje){
+    const id=w.id
+    if(w.zdjecie){
+      const img=obraz(a,'Zdjęcie do wpisu · '+w.nazwa)
+      if(w.zdjecie==='oczekuje')el(a,'small','Tylko dla Ciebie · trwa moderacja zdjęcia')
+      const pokaz=async mini=>{
+        try{
+          const r=await api('heritage',{typ:'pokazFoto',id,mini})
+          img.src=src(r.jpeg)
+          img.classList.toggle('pelne',!mini)
+        }catch(e){
+          img.removeAttribute('src')
+          img.alt='Zdjęcie niedostępne'
+          if(['401','403'].includes(e.message))throw e
+        }
+      }
+      await pokaz(true)
+      const b=przycisk(a,'Powiększ zdjęcie',async()=>{
+        await pokaz(img.classList.contains('pelne'))
+        b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':'Powiększ zdjęcie'
+      })
+      if(moje)przycisk(a,'Usuń zdjęcie',async()=>{
+        await api('heritage',{typ:'usunFoto',id,foto:w.fotoId})
+        await dalej()
+      })
+    }else if(moje&&w.rodzaj==='tekst'&&!w.ukryty&&stan.mozePisac){
+      const d=el(a,'details')
+      el(d,'summary','Dodaj zdjęcie')
+      el(d,'p','JPEG do 1 MiB i 12 mln pikseli. Moderator zobaczy miniaturę. Po akceptacji zdjęcie zobaczą odbiorcy wpisu.')
+      const plik=pole(d,'Wybierz zdjęcie')
+      plik.type='file'
+      plik.accept='image/jpeg'
+      const img=obraz(d,'Podgląd przed wysłaniem')
+      img.hidden=true
+      const info=el(d,'p')
+      info.setAttribute('role','status')
+      let klucz
+      const wyslij=przycisk(d,'Wyślij do moderacji',async()=>{
+        try{
+          await api('heritage',{typ:'dodajFoto',id,klucz,jpeg:img.src.split(',')[1]})
+        }catch(e){
+          if(['401','403'].includes(e.message))throw e
+          info.textContent=e.message==='409'?'Wpis zmienił się. Odśwież widok.':
+            e.message==='415'?'Plik nie jest poprawnym zdjęciem JPEG.':'Nie udało się wysłać zdjęcia. Spróbuj ponownie.'
+          return
+        }
+        await dalej()
+      })
+      wyslij.disabled=true
+      plik.onchange=()=>{
+        const f=plik.files[0]
+        wyslij.disabled=true
+        img.hidden=true
+        img.removeAttribute('src')
+        info.textContent=''
+        if(!f)return
+        if(f.type!=='image/jpeg'||!f.size||f.size>1048576){
+          info.textContent='Wybierz plik JPEG do 1 MiB.'
+          return
+        }
+        const reader=new FileReader()
+        klucz=crypto.randomUUID()
+        reader.onload=()=>{
+          if(f!==plik.files[0])return
+          img.onload=()=>{
+            if(f!==plik.files[0])return
+            if(img.naturalWidth*img.naturalHeight>12000000){info.textContent='Zdjęcie przekracza 12 mln pikseli.';return}
+            img.hidden=false
+            wyslij.disabled=false
+          }
+          img.onerror=()=>{info.textContent='Nie można wyświetlić zdjęcia.'}
+          img.src=reader.result
+        }
+        reader.onerror=()=>{info.textContent='Błąd odczytu pliku.'}
+        reader.readAsDataURL(f)
+      }
+    }
+  }
+  if(typ==='Moderacja'){
+    const po=Number.isSafeInteger(przed)?przed:0
+    const {zdjecia,zgloszenia}=await api('heritage',{typ:'kolejka',po})
+    el(root,'h2','Zdjęcia oczekujące')
+    if(!zdjecia.length)el(root,'p','Brak zdjęć do oceny.')
+    for(const z of zdjecia){
+      const a=el(root,'article')
+      obraz(a,'Miniatura do oceny').src=src(z.jpeg)
+      for(const tak of [true,false])przycisk(a,tak?'Zatwierdź zdjęcie':'Odrzuć zdjęcie',async()=>{
+        await api('heritage',{typ:'ocenFoto',id:z.id,tak})
+        await dalej()
+      })
+    }
+    el(root,'h2','Zgłoszenia')
+    if(!zgloszenia.length)el(root,'p','Brak zgłoszeń na tej stronie.')
+    for(const {id,komentarz,nr,wersja,tresc,powody,ukryty} of zgloszenia){
+      const a=el(root,'article')
+      el(a,'small',(komentarz?'Komentarz':'Wpis')+' · '+(ukryty?'ukryty':'widoczny')+' · decyzje '+nr)
+      el(a,'h3',tresc)
+      el(a,'p',powody)
+      const opis=pole(a,'Uzasadnienie decyzji')
+      opis.maxLength=280
+      const b=przycisk(a,ukryty?'Przywróć treść':'Ukryj treść',async()=>{
+        await api('heritage',{typ:'decyzja',id,komentarz,nr,wersja,ukryty:!ukryty,powod:opis.value})
+        await otworz(0)
+      })
+      b.disabled=true
+      opis.oninput=()=>{b.disabled=!opis.value.trim()}
+    }
+    if(po)przycisk(root,'Poprzednie zgłoszenia',()=>otworz(po-20))
+    if(zgloszenia.length===20)przycisk(root,'Dalsze zgłoszenia',()=>otworz(po+20))
+    return
+  }
   if(typ==='Starty'){
     const r=await czytaj('starty')
     el(root,'h2','Kalendarz zawodów')
     el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')
+    if(r.cele.length)el(root,'h3','Cele bez powiązanego startu')
     for(const g of r.cele)el(root,'p',g.data+' · cel · '+g.nazwa)
+    const szukaj=pole(root,'Nazwa zawodów lub data')
+    szukaj.type='search'
+    const filtr=lista(root,'Pokaż starty',[['all','Wszystkie'],['plan','Zaplanowane'],['zgloszenie','Zgłoszone'],['uczestnictwo','Uczestnictwo'],['rezygnacja','Rezygnacja'],['ukończenie','Ukończone'],['wynik','Z wynikiem'],['rekord','Rekordy życiowe'],['DNF','DNF'],['DNS','DNS']])
+    const liczba=el(root,'p')
+    liczba.setAttribute('role','status')
+    const karty=[]
     for(const w of r.starty){
       const a=el(root,'article')
+      karty.push([a,w])
       el(a,'h3',w.nazwa)
       el(a,'p',[w.data,w.plan?'cel':null,w.zgloszenie?'zgłoszenie':null,w.stan].filter(Boolean).join(' · '))
       if(!w.stan)el(a,'small','Brak potwierdzenia udziału lub wyniku')
-      if(w.wynikMs)el(a,'p','Wynik · '+w.wynikMs/1000+' s'+(w.rekord?' · rekord życiowy':''))
+      if(w.stan==='ukończenie'&&!w.wynikMs)el(a,'small','Ukończenie potwierdzone. Brak zatwierdzonego czasu.')
+      if(w.stan==='DNF')el(a,'small','Start bez ukończenia')
+      if(w.stan==='DNS')el(a,'small','Zawodnik nie wystartował')
+      if(w.wynikMs)el(a,'p','Wynik · '+czasStartu(w.wynikMs)+(w.rekord?' · rekord życiowy':''))
     }
+    filtr.onchange=()=>{
+      let n=0
+      for(const [a,w] of karty){
+        a.hidden=!pasuje(w,filtr.value,szukaj.value)
+        if(!a.hidden)n++
+      }
+      liczba.textContent=n?'Widoczne starty · '+n:'Brak startów w tej kategorii.'
+    }
+    szukaj.oninput=filtr.onchange
+    filtr.onchange()
     return
   }
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
     el(root,'h2','Ulice Miasta Dobra')
-    const mapa=el(root,'img','','mapa-miasta')
+    const panorama=el(root,'figure','','panorama-hv')
+    const mapa=el(panorama,'img','','mapa-miasta')
     mapa.src='/assets/miasto/tlo-mapy.webp'
     mapa.alt='Miasto Dobra · mapa ulic'
+    const obiekty=['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']
+    for(const nazwa of obiekty){
+      const img=el(panorama,'img','','budynek-hv')
+      img.src='/assets/miasto/'+nazwa+'.webp'
+      img.alt=''
+    }
+    const motywy=el(root,'details')
+    el(motywy,'summary','Poznaj światy Miasta Dobra')
+    const wybor=lista(motywy,'Motyw ulicy',m.swiaty.map(w=>[w.id,w.nazwa]))
+    const motyw=el(motywy,'img','','motyw-hv')
+    motyw.alt=''
+    const opis=el(motywy,'p')
+    opis.setAttribute('role','status')
+    wybor.onchange=()=>{
+      const w=m.swiaty.find(w=>w.id===wybor.value)
+      motyw.src='/'+w.obraz
+      opis.textContent=w.nazwa+' · '+w.opis+' · podgląd bez zmiany ulicy'
+    }
+    wybor.onchange()
+    const archiwum=el(root,'details')
+    el(archiwum,'summary','Historia wydarzeń')
+    el(archiwum,'p',m.mikolajki.nazwa+' · '+m.mikolajki.dystanse+' · zapisy zamknięte')
+    const uczestnik=el(root,'details')
+    el(uczestnik,'summary','Moje uczestnictwo')
+    el(uczestnik,'p',m.wklad?'Rozliczenie kilometrów znajdziesz w sekcji Mój wkład.':'Brak potwierdzenia udziału i indywidualnego rozliczenia.')
+    el(uczestnik,'p','Zapisy i płatności są niedostępne. Wydarzenia archiwalne pozostają zamknięte.')
     const u=m.ulica
     if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
@@ -44,7 +216,14 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       el(a,'h3',u.nazwa)
       el(a,'p',u.stan+(u.poziom?' · poziom '+u.poziom:''))
       el(a,'p',u.metry===null?'Brak potwierdzonego wyniku':u.metry/1000+' / '+u.celM/1000+' km · '+u.procent+'%')
-      for(const [k,n] of Object.entries(u.liczby))el(a,'p',k+' · '+(n??'brak danych'))
+      if(u.metry!==null){
+        const postep=el(a,'progress')
+        postep.max=u.celM
+        postep.value=u.metry
+        postep.setAttribute('aria-label','Postęp ulicy '+u.nazwa)
+      }
+      const etykiety={uczestnicy:'Uczestnicy',druzyny:'Drużyny',sponsorzy:'Sponsorzy',deklaracje:'Deklaracje',potwierdzoneWplaty:'Potwierdzone wpłaty'}
+      for(const [k,n] of Object.entries(u.liczby))el(a,'p',etykiety[k]+' · '+(n??'brak danych'))
       if(u.zrodla)el(a,'p','Przed limitami · GPS '+u.zrodla.gps+' m · sprzęt '+u.zrodla.sprzet+' m · ręcznie '+u.zrodla.recznie+' m · ponad limit '+u.zrodla.ponadLimity+' m')
     }
     if(m.wklad){
@@ -61,12 +240,18 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
     el(root,'h2','Przykłady z BiegaMy')
     el(root,'p','Te ulice nie zasilają licznika akcji.')
+    const wyborUlicy=lista(root,'Pokaż przykłady',[['','Wszystkie ulice'],...m.przyklady.map(u=>[u.id,u.nazwa])])
     const grid=el(root,'div','','kolekcja')
+    const karty=new Map()
+    wyborUlicy.onchange=()=>{
+      for(const [id,karta] of karty)karta.hidden=!!wyborUlicy.value&&wyborUlicy.value!==id
+    }
     const pliki={bieg:'brama-start-meta',szkolna:'szkola',urodzinowa:'domek-urodzinowy',sloneczna:'ulica-zbudowana'}
     for(const u of m.przyklady){
       const a=el(grid,'article')
       const img=el(a,'img')
       img.alt=''
+      karty.set(u.id,a)
       img.src='/assets/miasto/'+pliki[u.id]+'.webp'
       el(a,'small','Przykład · poziom '+u.poziom)
       el(a,'h3',u.nazwa)
@@ -75,13 +260,22 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       prog.max=u.cel
       prog.value=u.km
       prog.setAttribute('aria-label',u.nazwa)
-      el(a,'p',u.km+' / '+u.cel+' km')
+      el(a,'p',u.km+' / '+u.cel+' km · '+(u.km>=u.cel?'cel osiągnięty':'pozostało '+Number((u.cel-u.km).toFixed(3))+' km'))
     }
     el(root,'h2','Archiwum · '+m.mikolajki.nazwa)
     el(root,'p',m.mikolajki.dystanse+' · zapisy zamknięte. Kilometry i deklaracje nie potwierdzają wpłat.')
-    return
+    return starsze(async()=>dobro({root,el,przycisk,api,dalej,odznaki},await api('dzien'),m.wyzwania))
   }
-  if(typ==='Odznaki')return galeria(root,await czytaj('sport'))
+  if(typ==='Odznaki'){
+    const sport=await czytaj('sport')
+    try{
+      sport.archiwumOne=rejestr(await api('medale'),sport.historia)
+    }catch(e){
+      if(e.message!=='410')throw e
+      el(root,'p','Odczyt prób One wygaszony. Widoczna historia Heritage.','uwaga')
+    }
+    return galeria(root,sport)
+  }
   if(typ==='Cele'||typ==='Wyzwania'){
     const {cele,post,celImportu,celOne}=await czytaj('sport')
     if(typ==='Cele'){
@@ -117,9 +311,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         }
       }
       el(root,'h2','Wydarzenia specjalne')
+      const info=await starsze(()=>api('wyzwania'))
+      if(info&&!zgodne(post.archiwum,info.wyzwania))return el(root,'p','Rozbieżne definicje wydarzeń. Porównanie wstrzymane.','uwaga')
+      if(info)el(root,'p','Dla Fabianka · cel '+info.celKm+' km · '+(info.wynik===null?'brak wyniku organizatora':'wynik '+info.wynik+' km'))
       for(const w of post.archiwum){
         el(root,'h3',w.od+' – '+w.koniec)
-        el(root,'p',w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
+        el(root,'p','Moje treningi · '+w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
       }
     }
     return
@@ -173,13 +370,34 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const nazwa=pole(root,'Moja nazwa',ja?.nazwa??'')
     const w=lista(root,'Widoczność',['prywatny','znajomi','publiczny'].map(k=>[k,k]),ja?.widok)
     el(root,'p','Profil publiczny jest widoczny w Twojej organizacji.')
-    akcja(root,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value}))
+    const pokaz=pole(root,'Pokazuj w organizacji trzy ostatnie jawne odznaki z ostatniej oceny')
+    pokaz.type='checkbox'
+    pokaz.checked=ja?.kolekcja===true
+    w.onchange=()=>{
+      pokaz.disabled=w.value!=='publiczny'
+      if(pokaz.disabled)pokaz.checked=false
+    }
+    w.onchange()
+    function odznakiProfilu(a,o){
+      if(!o?.odznaki?.length)return
+      el(a,'small','Odznaki publiczne')
+      const lista=el(a,'ul')
+      for(const id of o.odznaki){
+        const b=odznaki.find(x=>x.id===id&&!x.hidden)
+        if(b)el(lista,'li',b.name)
+      }
+    }
+    odznakiProfilu(root,ja)
+    akcja(root,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled}))
     el(root,'h2','Osoby w organizacji')
     wyszukaj()
     if(ja&&stan.osoby.length===1)el(root,'p','Brak widocznych osób dla tego wyszukiwania.')
     for(const o of stan.osoby)if(ja&&o!==ja){
       const a=el(root,'article')
       el(a,'h3',o.nazwa)
+      odznakiProfilu(a,o)
+      if(o.obserwujeMnie)el(a,'small','Obserwuje Cię')
+      if(o.znajomy)el(a,'small','Znajomi')
       if(o.otrzymane)akcja(a,'Przyjmij','akceptuj',o.id)
       else if(o.znajomy||o.wyslane)akcja(a,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
       else akcja(a,'Zaproś','zapros',o.id)
@@ -221,25 +439,43 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     poleWpisu.maxLength=280
     const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
     akcja(wpis,'Dodaj wpis','post',null,()=>({tresc:poleWpisu.value,widok:odbiorcy.value}))
-    let sport
-    try{sport=await czytaj('sport')}catch{el(root,'p','Udostępnianie treningów chwilowo niedostępne.')}
-    for(const b of sport?.biegi??[]){
-      const a=el(root,'details')
-      el(a,'summary','Udostępnij · '+new Date(b.utc).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})+' · '+b.metry+' m · '+b.zrodlo)
-      const pola=lista(a,'Treść wpisu',[['dystans',b.metry+' m'],['dystans-czas',b.metry+' m · '+b.sekundy+' s']])
-      const zgoda=pole(a,'Zgadzam się na publikację tego podsumowania znajomym')
-      zgoda.type='checkbox'
-      const btn=akcja(a,'Opublikuj znajomym','udostepnij',b.id,()=>({pola:pola.value,zgoda:zgoda.checked,widok:'znajomi',wersja:sport.wersja}))
-      btn.disabled=true
-      zgoda.onchange=()=>{btn.disabled=!zgoda.checked}
-      pola.onchange=()=>{btn.disabled=true;zgoda.checked=false}
+    const wybor=el(root,'section')
+    wybor.className='treningi-hv'
+    wybor.setAttribute('aria-label','Treningi do udostępnienia')
+    const format=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw'})
+    async function treningi(po=null){
+      let sport
+      try{sport=await api('heritage',{typ:'strona',lista:'treningi',po})}
+      catch(e){
+        if(['401','403'].includes(e.message))throw e
+        wybor.replaceChildren()
+        el(wybor,'p','Lista treningów zmieniła się lub jest chwilowo niedostępna.','uwaga')
+        przycisk(wybor,'Odśwież treningi',()=>treningi())
+        return
+      }
+      wybor.replaceChildren()
+      if(po)przycisk(wybor,'Najnowsze treningi',()=>treningi())
+      for(const b of sport.biegi){
+        const a=el(wybor,'details')
+        el(a,'summary','Udostępnij · '+format.format(b.utc)+' · '+b.metry+' m · '+b.zrodlo)
+        const pola=lista(a,'Treść wpisu',[['dystans',b.metry+' m'],...(b.sekundy==null?[]:[['dystans-czas',b.metry+' m · '+b.sekundy+' s']])])
+        const zgoda=pole(a,'Zgadzam się na publikację tego podsumowania znajomym')
+        zgoda.type='checkbox'
+        const btn=akcja(a,'Opublikuj znajomym','udostepnij',b.id,()=>({pola:pola.value,zgoda:zgoda.checked,widok:'znajomi',wersja:sport.wersja}))
+        btn.disabled=true
+        zgoda.onchange=()=>{btn.disabled=!zgoda.checked}
+        pola.onchange=()=>{btn.disabled=true;zgoda.checked=false}
+      }
+      if(sport.nastepna)przycisk(wybor,'Starsze treningi',()=>treningi(sport.nastepna))
     }
+    await treningi()
   }
   if(!stan.wpisy.length)el(root,'p','Brak widocznych wpisów.')
   for(const w of stan.wpisy){
     const a=el(root,'article')
     el(a,'h3',w.nazwa)
     el(a,'p',w.tresc)
+    await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
     if(w.autor!==stan.kto&&ja&&stan.mozePisac&&!w.ukryty){
       const b=akcja(a,w.brawo?'Cofnij brawo':'Brawo','reakcja',w.id,()=>({brawo:!w.brawo}))
@@ -252,7 +488,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         el(d,'summary','Edytuj wpis')
         const zmiana=pole(d,'Treść po zmianie',w.tresc)
         zmiana.maxLength=280
-        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,rewizja:w.rewizja??0}))
+        const zakres=lista(d,'Odbiorcy po zmianie',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']],w.widok)
+        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,widok:zakres.value,rewizja:w.rewizja??0}))
       }
       akcja(a,'Usuń wpis','usun',w.id)
       if(w.widok==='prywatny')el(a,'p','Widoczne tylko dla Ciebie')
@@ -281,4 +518,5 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
   }
   strony()
+  if(!po&&!szukaj)return starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
 }

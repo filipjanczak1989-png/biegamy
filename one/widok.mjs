@@ -1,3 +1,4 @@
+import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu,miesiacPlanu} from './okres.mjs'
@@ -18,10 +19,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage')
-  if(rozszerzony&&!cel&&['Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+  if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed})
-    if(!['Miasto Dobra','Społeczność','Odznaki'].includes(typ))return
+    return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
   }
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
@@ -696,9 +696,6 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return
   }
   if(typ==='Odznaki'){
-    const archiwum=rozszerzony?el(root,'details'):null
-    if(archiwum)el(archiwum,'summary','Oddzielny rejestr ocen One · audyt próby')
-    const celArchiwum=archiwum?el(archiwum,'div'):root
     const {historia,zmiany,nieustalone}=await api('medale')
     const zdobyte=new Map()
     for(const w of historia){
@@ -706,16 +703,15 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       for(const z of zmiany.filter(z=>z.id===w.id))podstawy.set(z.zrodlo+'/'+z.data,z.status)
       if(!podstawy.size||[...podstawy.values()].includes('przyznana'))zdobyte.set(w.id,w.dzien)
     }
-    el(celArchiwum,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
-    el(celArchiwum,'p','Odznaki próbne · '+zdobyte.size,'uwaga')
-    if(nieustalone)el(celArchiwum,'p','Import czeka na decyzję. Historia pokazuje poprzednią ocenę.')
+    el(root,'p','Oryginalny katalog BiegaMy · '+odznaki.length+' pozycji. Historia dotyczy tylko lokalnej próby.')
+    el(root,'p','Odznaki próbne · '+zdobyte.size,'uwaga')
+    if(nieustalone)el(root,'p','Import czeka na decyzję. Historia pokazuje poprzednią ocenę.')
     const kategorie=[...new Set(odznaki.filter(o=>!rozszerzony||!o.hidden).map(o=>o.cat))]
-    const filtr=lista(celArchiwum,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
-    const spis=el(celArchiwum,'div','','galeria')
+    const filtr=lista(root,'Kategoria',[['','Wszystkie'],...(historia.length?[['proba','Zdobyte w próbie']]:[]),...kategorie.map(x=>[x,x])])
+    const spis=el(root,'div','','galeria')
     function rysuj(){
       spis.replaceChildren()
       for(const o of odznaki.filter(x=>!rozszerzony||!x.hidden).filter(x=>filtr.value==='proba'?zdobyte.has(x.id):!filtr.value||x.cat===filtr.value)){
-        if(archiwum&&!archiwum.open)return
         const d=el(spis,'article')
         const grafika=window.bmOdznakaSrc(o.id,96)
         const obraz=el(d,'img')
@@ -741,7 +737,6 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(poziom)el(opis,'small',poziom.nazwa+' · '+poziom.poziom+'/'+poziom.z)
       }
     }
-    if(archiwum)archiwum.ontoggle=rysuj
     filtr.onchange=rysuj
     rysuj()
     return
@@ -865,45 +860,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz(w.przed))
     return
   }
-  if(typ==='Społeczność'){
-    const stan=await api('seria')
-    const tablica=await api('wpisyGrupy')
-    el(root,'p','Widoczne wyłącznie w Twojej organizacji testowej. Bez nazwisk i wyników sportowych.')
-    for(const [dzien,n] of stan.serie.entries()){
-      if(n!==16||tablica.some(w=>w.moja&&w.dzien===dzien))continue
-      przycisk(root,'Udostępnij mobilność · '+dni[dzien],async()=>{
-        await api('publikacja',{dzien,tydzien:stan.tydzien,wersja:stan.wersja})
-        await dalej()
-        return 'Wpis jest widoczny dla grupy.'
-      },'glowny')
-    }
-    if(!tablica.length)el(root,'p','W tym tygodniu nikt jeszcze nie udostępnił serii.')
-    for(const w of tablica){
-      if(w.wycofany){
-        el(root,'p',dni[w.dzien]+' · Wpis wycofany. Tylko Ty widzisz tę informację.')
-        continue
-      }
-      el(root,'p',dni[w.dzien]+' · '+(w.moja?'Ty':'Osoba z grupy')+' · Mobilność · 16/16 ręcznie','uwaga')
-      el(root,'small','Brawa · '+w.reakcje)
-      if(w.wsparcie)el(root,'p',w.moja?'Wiadomość z grupy · Brawo za regularność! ('+w.wsparcie+')':'Wysłano wsparcie.')
-      if(!w.moja&&!w.wsparcie){
-        przycisk(root,w.mojaReakcja?'Wyślij „Brawo za regularność!”':'Biję brawo',async()=>{
-          await api(w.mojaReakcja?'wsparcie':'reakcja',{nr:w.nr})
-          await dalej()
-          return w.mojaReakcja?'Wiadomość przekazana.':'Dodano brawa.'
-        })
-      }
-      if(w.moja){
-        el(root,'small','Po wycofaniu tej serii nie można udostępnić ponownie.')
-        przycisk(root,'Wycofaj wpis · '+dni[w.dzien],async()=>{
-          await api('wycofaj',{dzien:w.dzien,tydzien:stan.tydzien,wersja:stan.wersja})
-          await dalej()
-          return 'Grupa nie widzi już tego wpisu.'
-        })
-      }
-    }
-    return
-  }
+  if(typ==='Społeczność')return mobilnosc({root,el,przycisk,api,dalej,dni})
   const d=await api('dzien')
   el(root,'small',d.nazwa+' · '+d.data)
   if(typ==='Mój dzień'){
@@ -973,42 +930,6 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     return
   }
-  if(typ==='Miasto Dobra'){
-    const info=await api('wyzwania')
-    el(root,'h2','Dla Fabianka · cel '+info.celKm.toLocaleString('pl-PL')+' km')
-    el(root,'p','Kamienie milowe co 1 000 km i na mecie. Wynik historyczny niedostępny.')
-    el(root,'h2','Wyzwania kilometrowe')
-    for(const w of info.wyzwania){
-      const o=odznaki.find(x=>x.id===w.id)
-      el(root,'p',(o?.name??'Wyzwanie')+' · '+w.km+' km · '+w.od+' do '+w.koniec)
-    }
-    el(root,'p','Brak zatwierdzonego odczytu wydarzeń. Przyjmowanie kilometrów, deklaracje i przyznawanie odznak są wyłączone.','uwaga')
-    const wynik=await api('probaAkcji')
-    el(root,'h2','Próba kwalifikacji · World')
-    if(wynik.stan==='brak')el(root,'p','Najpierw zakończ przejście w World. Gra i symulator nie zasilają zbiórki.')
-    else{
-      el(root,'p','Źródło: '+wynik.zrodlo+'. Wynik wirtualny nie kwalifikuje się. Bez zmian w akcji.')
-      if(wynik.stan==='archiwum')el(root,'strong','Archiwum próby · bez naliczenia')
-      else przycisk(root,'Zamknij próbę World',async()=>{
-        await api('zamknijProbe')
-        await dalej()
-        return 'Próba zakończona.'
-      })
-    }
-    el(root,'h2','Cegiełki · wyzwanie dnia')
-    el(root,'p',d.wyzwanie.opis+' · Podgląd zadania bez zapisu wyniku.')
-    el(root,'h2','Warunki odznak akcji')
-    const spis=el(root,'div','','galeria')
-    for(const o of d.zasady){
-      const karta=el(spis,'article')
-      const img=el(karta,'img')
-      img.alt=''
-      img.src='/assets/odznaki/'+o.id+'.webp'
-      const opis=el(karta,'div')
-      el(opis,'b',o.name)
-      el(opis,'p',o.desc)
-    }
-    return
-  }
+  if(typ==='Miasto Dobra')return dobro({root,el,przycisk,api,dalej,odznaki},d)
   jadlo(d,{root,el,przycisk,lista,api,dalej})
 }

@@ -1,10 +1,11 @@
+import {kluczDaty} from './dzien.mjs'
 import {serialize} from 'node:v8'
 // Port wyłącznie dla zaufanej projekcji po uzgodnieniu importu. Brak wejścia HTTP.
 import {readFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {runInNewContext} from 'node:vm'
 import {katalog,wyzwania} from '../odznaki.mjs'
-import {isRunType,rodzajBiegu,kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 
 const root=new URL('../../',import.meta.url)
 const html=readFileSync(new URL('zawodnik.html',root),'utf8').replaceAll('\r','')
@@ -88,7 +89,7 @@ export async function ocena(zmiany,teraz,fakty={}){
     constructor(...args){super(...(args.length?args:[teraz]))}
     static now(){return teraz}
   }
-  const window={isRunType,rodzajBiegu,_dzienWaw:d=>kluczDaty(new Date(d))}
+  const window={isRunType,rodzajBiegu,_dzienWaw:kluczDaty}
   await runInNewContext(program,{logs,ctx,window,Date:Zegar,sb,_athleteId:'proba',awardBadge(id){
     const b=wskaznik.get(id)
     if(b&&!b.bez_reguly&&!b.z_bazy&&window._odznakaWOknie(id))ids.add(id)

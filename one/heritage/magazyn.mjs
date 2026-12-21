@@ -10,6 +10,7 @@ function wymagaj(ok,kod=409){
 // Jeden wiersz na obiekt. Pola wyszukiwane mają kolumny wyliczane i indeksy.
 // Nie duplikujemy treści komentarzy ani zgłoszeń w rekordzie rodzica.
 export function magazyn(db,{zegar,przerwij}){
+  const symbolWpis=Symbol()
   const sql=new Map()
   function stmt(s){
     if(!sql.has(s))sql.set(s,db.prepare(s))
@@ -154,7 +155,7 @@ export function magazyn(db,{zegar,przerwij}){
       return get('SELECT count(*) n FROM hv_'+t+' WHERE org=? AND autor=? AND dzien=?',org,kto,kluczDaty(new Date(zegar()))).n
     }
     // Filtry widoczności oraz kotwica są częścią tego samego zapytania.
-    function strona({lista='wpisy',po=null,szukaj='',id}={},wszystko=false){
+    function strona({lista='wpisy',po=null,szukaj='',id,tylkoWpis}={},wszystko=false){
       wymagaj(['osoby','wpisy','komentarze','pojedynki','blokady'].includes(lista)&&typeof szukaj==='string'&&szukaj.length<=64)
       const s=stan(),ids=[]
       const zakres=(alias,autor)=>`(${autor}=:ja OR (
@@ -183,6 +184,10 @@ export function magazyn(db,{zegar,przerwij}){
         ids.push(...okno('osoby','x.id<>:ja AND '+zakres('x','x.id')+" AND instr(hv_lower(json_extract(x.dane,'$.nazwa')),:f)",{f:fraza},false,po).map(o=>o.id))
       }
       const komentarze=(w,k)=>okno('komentarze',tresc+' AND x.rodzic=:w',{w},false,k)
+      if(lista==='komentarze'&&id&&tylkoWpis===symbolWpis){
+        wymagaj(typeof id==='string'&&get('SELECT 1 FROM hv_wpisy x WHERE x.org=:org AND x.id=:id AND '+wpis,{org,ja:kto,id}),404)
+        return rekord('wpisy',id)
+      }
       if(lista==='komentarze'){
         wymagaj(typeof id==='string'&&get('SELECT 1 FROM hv_wpisy x WHERE x.org=:org AND x.id=:id AND '+wpis,{org,ja:kto,id}))
         const w=rekord('wpisy',id)
@@ -228,7 +233,7 @@ export function magazyn(db,{zegar,przerwij}){
         run('INSERT INTO hv_historia(org,id,dane) VALUES(?,?,?)',org,d.id,kod({czas:teraz,stan:d.stan}))
       }
     }
-    return {strona,osobiste,doZmiany,licz,wygas}
+    return {wpis:id=>strona({lista:"komentarze",id,tylkoWpis:symbolWpis}),strona,osobiste,doZmiany,licz,wygas}
   }
   db.function('hv_lower',v=>v?.toLocaleLowerCase('pl')??'')
   return zakres

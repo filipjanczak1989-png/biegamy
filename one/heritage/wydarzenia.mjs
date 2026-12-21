@@ -22,7 +22,8 @@ export function dziedzictwo(){
   const mikolajki=archiwumBiegu({nazwa:'Wirtualny Bieg Mikołajkowy',faza:'zakonczony',dystanse_km:[5]})
   const przyklady=ulice.PRZYKLADY
   const stan=miasto(przyklady)
-  return {mikolajki,wyzwania,przyklady:przyklady.map((u,i)=>({
+  const swiaty=ulice.SWIATY.filter(w=>w.obraz).map(({id,nazwa,opis,obraz})=>({id,nazwa,opis,obraz}))
+  return {mikolajki,wyzwania,swiaty,przyklady:przyklady.map((u,i)=>({
     id:u.id,nazwa:u.nazwa,forma:u.forma,poziom:stan.poziomy[i],cel:u.cel_km,km:u.suma_km
   }))}
 }

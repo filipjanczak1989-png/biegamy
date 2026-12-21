@@ -1,3 +1,5 @@
+import {wybor} from './ciaglosc.mjs'
+import {publikacje} from './publikacje.mjs'
 import {mojWklad} from './akcje.mjs'
 import {portOne} from '../port-heritage.mjs'
 import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
@@ -61,14 +63,35 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     wymagaj(m.org===org&&m.konto===kto&&zakres==='pisanie')
     return m.zmiany
   }})
+  const foto=publikacje(db,p,one,grupa)
   const wlasciciel=porty.one??portOne(db)
   // Ostatnie potwierdzone zdarzenia sportowe. Bez pomiarów, treści i stanu odczytu.
   db.exec('CREATE TABLE IF NOT EXISTS heritage_sygnaly(org TEXT,konto TEXT,lista TEXT,PRIMARY KEY(org,konto))')
+  // Tylko osoby z bieżącej strony po ACL. Żadnych dat, decyzji ani pomiarów.
+  const sygnaly=db.prepare('SELECT lista FROM heritage_sygnaly WHERE org=? AND konto=?')
+  function wybrane(org,konto){
+    const komunikaty=sygnaly.get(org,konto)
+    if(!komunikaty)return []
+    const zapisane=new Set(JSON.parse(komunikaty.lista).filter(x=>x.typ==='Zdobyta odznaka').map(x=>x.nr))
+    const lista=historia(db,{org,konto}).odczyt().lista.filter(b=>b.stan==='ważna')
+    const widoczne=zdarzenia(org,{kto:konto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},lista,[],[])
+    return lista.filter((b,i)=>zapisane.has(widoczne[i].nr)&&definicje.some(o=>o.id===b.id&&!o.hidden))
+      .reverse().slice(0,3).map(b=>b.id)
+  }
   async function wykonaj(s,q){
+    if(foto.dostepne.has(q.typ))return foto.wykonaj(s,q)
     const k=one.dostep(s)
     const prawo=['stan','strona','sport','skrzynka','akcje','starty'].includes(q.typ)?'wlasne.czytaj':'wlasne.pisz'
     if(p.zgoda)p.kontekst(s.id,prawo)
     const sprawdz=()=>wymagaj(JSON.stringify(k)===JSON.stringify(one.dostep(s)))
+    if(q.typ==='strona'&&q.lista==='treningi'){
+      polecenie(q)
+      wymagaj(!Object.hasOwn(q,'id')&&!Object.hasOwn(q,'szukaj'))
+      const m=one.odczyt(s)
+      const strona=wybor(aktywnosci(m.zmiany,zegar()),m.wersja,q.po)
+      m.sprawdzAktualnosc()
+      return strona
+    }
     if(q.typ==='zatwierdzImport'){
       const {typ,...ref}=polecenie(q)
       return zatwierdzImport(porty.import,s,ref)
@@ -103,7 +126,11 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       const stan=['stan','strona'].includes(q.typ)?grupa.czytaj(podmiot,q.typ==='strona'?q:null):grupa.zmien(podmiot,q)
       stan.cele=wlasciciel.cele(k)
       sprawdz()
-      return q.typ==='strona'?stan:skrot(stan)
+      if(q.typ==='strona'&&q.lista==='osoby'){
+        for(const osoba of stan.osoby)if(osoba.kolekcja&&osoba.widok==='publiczny')
+          osoba.odznaki=wybrane(k.org,osoba.id)
+      }
+      return foto.oznacz(k,q.typ==='strona'?stan:skrot(stan))
     }
     if(q.typ==='sport'){
       const h=historia(db,m),decyzje=await oceny(s.id)
@@ -128,7 +155,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
-        katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||wynik.lista.some(x=>x.id===b.id))),
+        katalog:definicje.filter(b=>!b.hidden||wynik.lista.some(x=>x.id===b.id)),
         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
     }
     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))

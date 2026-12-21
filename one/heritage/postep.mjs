@@ -1,8 +1,9 @@
+import {kluczDaty} from './dzien.mjs'
 import {aktywnosci,logi,wymagaj} from './reguly.mjs'
 import {celTygodnia} from '../cele.mjs'
 import {rozlicz,kamienie} from '../akcje.mjs'
 import {WYZWANIA} from '../../supabase/functions/_shared/wyzwania.mjs'
-import {isRunType,kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import '../../js/miasto.mjs'
 import {wyzwania} from '../odznaki.mjs'
 

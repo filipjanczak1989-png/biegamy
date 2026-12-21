@@ -222,3 +222,26 @@ main article p,main article h3{overflow-wrap:anywhere;unicode-bidi:plaintext}
 main details summary{cursor:pointer;min-height:44px;padding-block:10px}
 main :is(button,input,select,summary):focus-visible{outline:3px solid #ff8b4e;outline-offset:3px}
 main button[aria-pressed=true]{border-color:#ff773b;color:#ffad7b}
+.foto-hv{display:block;width:min(256px,100%);height:auto;max-height:58vh;object-fit:contain;margin:12px auto;border-radius:16px}
+.foto-hv.pelne{width:100%}
+.foto-hv[hidden],article[hidden]{display:none}
+input[type=file]{min-width:0;max-width:100%;font-size:1rem}
+input[type=file]::file-selector-button{border:0;border-radius:10px;padding:.65rem;background:#ff8426;color:#171310;font-weight:700}
+.panorama-hv{margin:0 auto 1rem;position:relative;overflow:hidden;border-radius:16px;max-width:920px}
+.panorama-hv .mapa-miasta{display:block;margin:0;width:100%;height:clamp(170px,32vw,320px)}
+.panorama-hv .budynek-hv{position:absolute;width:24%;height:64%;object-fit:contain;bottom:7%;left:2%;filter:drop-shadow(0 6px 6px #0006)}
+.budynek-hv:nth-child(3){left:25%;bottom:22%}
+.budynek-hv:nth-child(4){left:48%;bottom:10%}
+.budynek-hv:nth-child(5){left:72%;bottom:20%}
+.treningi-hv summary{padding:12px 0;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
+.treningi-hv details+details{border-top:1px solid #84848b66}
+@media(max-width:440px){
+  .treningi-hv button,.treningi-hv select{width:100%;max-width:100%;min-height:44px;white-space:normal}
+  .treningi-hv label{min-width:0;overflow-wrap:anywhere}
+}
+.motyw-hv{display:block;width:min(100%,360px);height:190px;object-fit:contain;margin:12px auto}
+main summary:focus-visible,main button:focus-visible,main select:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media(max-width:440px){
+  main details>summary{min-height:44px;padding-block:12px;box-sizing:border-box;overflow-wrap:anywhere}
+  main input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+}
