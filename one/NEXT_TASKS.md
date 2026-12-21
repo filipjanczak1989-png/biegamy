@@ -9,10 +9,11 @@ Set-Location .one
 git status -sb
 git log -4 --oneline
 Get-Content one/EXECUTION_LEDGER.md,one/TEST_RESULTS.md -Tail 10 -Encoding utf8
-node --test --test-concurrency=1 one/plan-importu.test.mjs one/korekta-importu.test.mjs
+node --test --test-concurrency=1 one/pomiar-biegu.test.mjs one/karty.test.mjs one/glos.test.mjs
+node one/odbior-restart.mjs
 ```
 
-Sprawdź gałąź codex/biegamy-one-integration. Kod 4cefeef5157db8bf39b88fbd49e411a4579cd3bc, rozszerzenie testów 7e505e6bb0d4cda2fcb66f2798406b5f3a0513d5. Po zamrożeniu kopii f9948c21 poprawiono walidację raportu w 65f8ad714a6be906ff3e0310ae31b4fc31340acc. Następne CP-04 i APP-004. Sprawdź kontrakt próbek oraz identyfikatory etapów wykonania. Najpierw test niepełnej serii, nadmiarowego odcinka i zmiany powiązania po korekcie. Nie przypisuj według samej sumy kilometrów. Następnie osobna seria --meta bez równoległego obciążenia i porównanie maksymalnych odstępów RAF. Zachowaj próg pauzy i poprzednie kopie. Poniżej kolejka historyczna.
+Ostatni kod 2b9076c82c83562ec98e198b8b5f51df682193cb. Zobacz TEST_RESULTS.md przed uruchomieniem node one/regresja.mjs. Lokalna kontrola wymaga czystej gałęzi i przygotowanych zależności. Klon pomocniczy w TEMP korzysta z lokalnych obiektów Git. Nie jest archiwum. Niezależny odbiór z pustym cache według FABLE_HANDOFF.md. Następne CP-03. Powiązać odpowiedź trenera z wersją oceny, chronić przed wysłaniem po wycofaniu udostępnienia i przetestować konflikt kart. Następnie CP-04 z granicami odcinków źródłowych oraz osobna próba --meta. Poniżej historyczna kolejka.
 
 Kontynuuj w worktree .one na codex/biegamy-one-integration od aktualnego HEAD. Sprawdź git status, BIEGAMY_MASTER_REQUIREMENTS.md i TEST_RESULTS.md. Uruchom node --test "one/*.test.mjs", następnie node one/mutacje.mjs. Nie przenoś danych produkcyjnych. Otwórz panel według BIEGAMY_ONE_MASTER_PLAN.md.
 

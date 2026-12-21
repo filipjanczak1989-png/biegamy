@@ -80,13 +80,13 @@ Kod 4cefeef5, dodatkowe asercje 7e505e6b. Nazwy plików dotyczą katalogu one. O
 | E2E | Obserwacja lub brak dowodu |
 |---|---|
 |01|odbior-restart.mjs sprawdza istniejące konta i wersje planu. Brakuje ścieżki nowej rejestracji.|
-|02|Brak kompletnego zapisu wykonanych odcinków wraz z odczuciami.|
+|02|--biegi sprawdza ręczny wybór etapu, korektę i odczyt przez trenera. Odczucia dotyczą dokładnie tej wersji zlecenia. Brak automatycznego importu etapów.|
 |03|--biegi sprawdza konflikt wersji. Do odbioru aktualizacja otwartej karty zawodnika.|
 |04|korekta-importu.test.mjs i restart obejmują powtórzenie importu syntetycznego.|
 |05|plan-importu.test.mjs sprawdza dopasowanie po korekcie. Nie potwierdza dopasowania poszczególnych odcinków.|
 |06|zywienie.test.mjs odczytuje siedem dni przez usługę. Do przejścia pełny tydzień ręcznie.|
 |07|odbior-restart.mjs porównuje pierwotną porcję po zmianie przepisu i ponownym otwarciu bazy.|
-|08–09|wizyty.test.mjs obejmuje ostatnie miejsce. Osobno stanowiska.test.mjs sprawdza zajęcie maszyny.|
+|08–09|wizyty.test.mjs obejmuje ostatnie miejsce i kolejność oczekujących. Chrome --wizyta --kolejka sprawdza rezygnację i awans bez obciążenia karnetu. Osobno stanowiska.test.mjs sprawdza zajęcie maszyny.|
 |10–12|--wizyta i odbior-restart.mjs sprawdzają wejście, saldo i przypisanie po restarcie. To odrębne próby.|
 |13|karty.test.mjs i kanal.test.mjs sprawdzają unieważnienie. --podcast dotyczy drugiego okna realizatora.|
 |14|platforma.test.mjs i restart sprawdzają granice organizacji syntetycznych.|
