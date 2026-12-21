@@ -1,5 +1,8 @@
 # BiegaMy One • próba na telefonie bez serwera
 
+[Android 0.11-local • procedura odbioru i wynik statyczny](ANDROID_RC_11.md). Kod 8365ede9. Otwarta próba na Samsungu i osobne podłączenie po wskazaniu RC1.
+
+
 ## Samsung z Androidem 13 • 0.10-local
 
 Pierwsza próba właściciela zatrzymała się po rozpoznaniu nazwy. Nie ustalono wersji pliku na telefonie ani kodu błędu. Sama nazwa nie potwierdza pełnego transferu, podpisu lub instalacji. Kod WebView startuje dopiero po uruchomieniu aplikacji.

@@ -195,3 +195,5 @@ JOURNAL-PAIR • APP-005 • P1 IMPLEMENTED • b219bbf83e28ec875d963a1289c6971f
 Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876 • P0 Pages osobno 19646d4c, test Linux CI zaliczony, oczekuje wspólnego kandydata. P1 zgodność przypięć, P2 APP-005 kadencja biegowa FIT oraz P3 odczyt raportu i zamknięcie spisu kont sprawdzone w zakresie [dowodów](FABLE_FIX.md). P4 WORLD-706 diagnostyka wdrożona, przyczyna otwarta. Dalej identyfikatory wielu aktywności dostawcy i test izolacji korekt. Bez awansu wymagań.
 
 APP-005 • P1 • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • implementacja częściowa. Nazwa, czas całkowity i opcjonalny czas ruchu, kontrola rewizji przed COMMIT, historia, odczyt trenera. Próba dwóch ID na poziomie dziennika. Trwała rekonstrukcja wielu zewnętrznych ID nadal otwarta. [Odbiór korekt i Fable Fix](FABLE_FIX.md)
+
+Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f425bba1 • dwie zgodne kompilacje offline, 26 zasobów, certyfikat jak w 0.10, 8/8 testów, Chrome na assets. Instalacja, aktualizacja i trwałość na Samsungu wymagają telefonu. Convergence RC1 bez potwierdzonego SHA.

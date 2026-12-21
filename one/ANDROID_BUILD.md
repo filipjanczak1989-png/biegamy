@@ -1,5 +1,8 @@
 # Android • decyzja i odtwarzanie
 
+[Android 0.11-local • procedura odbioru i wynik statyczny](ANDROID_RC_11.md). Kod 8365ede9. Otwarta próba na Samsungu i osobne podłączenie po wskazaniu RC1.
+
+
 ## Wynik budowy debug po instalacji SDK
 
 Android • źródła 0f2ab10e73508713db63a63e4104d9501fb17dc1, Windows, JDK 17, Command-line Tools 24.0, Platform 35 r2, Build Tools 35.0.0. Debug 35 zadań w 8 min 54 s. Początkowa powtórka offline zatrzymała się na odmowie zapisu R.jar. Ponowienie poza piaskownicą z --offline --rerun-tasks zakończyło 35 zadań w 1 min 20 s. Oba pliki 4 056 149 B, identyczna lokalna suma SHA-256 przy tym samym lokalnym certyfikacie debug. SprawdzApk.java potwierdził podpis v2, wyrównanie ZIP, uprawnienia, aktywność startową, DEX i 16/16 zasobów. Odrzucił rozbieżność jednego bajtu w kopii index.html. Nie uruchomiono Androida.
