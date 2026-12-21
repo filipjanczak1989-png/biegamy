@@ -14,7 +14,7 @@ Próba Chrome tworzy plan w edytorze i przekazuje plik przez kontrolkę przeglą
 
 ## Odbiór ręczny na pustej bazie testowej
 
-W nowej kopii po instalacji przygotuj fikcyjne dane. Flaga wx chroni przed nadpisaniem.
+W lokalnej kopii odbiorowej użyj pliku cp04-syntetyczny.fit obok WERSJA.txt. W świeżym klonie po instalacji wygeneruj go poleceniem poniżej. Flaga wx chroni przed nadpisaniem. Oczekiwany rozmiar 384 B, SHA-256 dc0218c5845970be70e9114dfd738c2f3a4fa81f68a655932398ca279f046afa.
 
 ```powershell
 node --input-type=module -e "import {probaFit} from './one/syntetyczny-fit.mjs';import {writeFileSync} from 'node:fs';writeFileSync('cp04-syntetyczny.fit',probaFit(),{flag:'wx'})"
@@ -35,3 +35,9 @@ node one/start.mjs
 - Serwer otrzymuje skrót klienta, propozycję zatwierdzoną przez zawodnika i pola Lap bez lokalizacji. Początek w sekundach FIT, czasy elapsed i timer w ms, dystans w cm, tętno w ud./min, moc w W, kadencja w cyklach/min, intensity i lap_trigger. Ręczne i automatyczne granice pochodzą z trigger. Nie wyliczamy kroków z cykli. Skrót służy wykrywaniu zmian i rozpoznaniu próbki. Nie weryfikuje prawdziwości pomiarów.
 - Porządek i zgodność rodzaju pracy z przerwą ograniczają dopasowanie. Punktacja 1 minus bezwzględny błąd względny do 15%, luka 0. Remisy preferują bieżącą parę. Brak pewności co do numeru identycznych powtórzeń. Zawodnik może zostawić lukę albo ręcznie wskazać etap poza tolerancją. Braku wymaganej miary nie uzupełniamy. Czas pracy to timer, przerwy to elapsed. Tempo serii w s/km wynosi 1000 × suma sekund / suma metrów dla pełnych par.
 - Klucz pomiaru to organizacja, zawodnik, trener, wersja planu i numer wpisu. Partia wiąże kolejne numery z decyzją o przypisaniu. Poprawka z tym samym początkiem dodaje partię, aktualny raport czyta ostatnią. Nie łączymy ręcznej serii z FIT. Zmieniony początek wymaga wyjaśnienia. Brak globalnej deduplikacji między dostawcami. Pomiary są adnotacją do planu. Nie domykają dziennika automatycznie, nie przyznają odznak ani kilometrów. Historyczny import dostawców przez plan-importu.mjs pozostaje osobny.
+
+## Podział kilometrowy w oryginalnym BiegaMy
+
+W pakiecie odbiorowym po commicie 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba uruchom node one/odbior-zrodel.mjs. Wspólny moduł supabase/functions/_shared/szczegol-treningu.mjs jest używany przez intervals-activity-detail. Funkcja splityKm wyznacza granice kilometrów przez interpolację czasu z dystansu. Na syntetycznych granicach okrążeń daje 12 kilometrów z truchtem i 13 okrążeń FIT. Kilometr 5 obejmuje 120 s przerwy i 80% drugiego powtórzenia, stąd po zaokrągleniu 285 s. Czas samego drugiego powtórzenia to 206 s. Brak tętna w strumieniu pozostaje brakiem. Wyniki kilometrowe nie są przyjmowane jako okrążenia. Nie łączono się z Intervals.icu.
+
+Druga część odbior-zrodel.mjs wykorzystuje syntetyczny dziennik, aktywny kalendarz i pomiary. Zapis lapów sam nie potwierdza wykonania 10 km. Rozstrzygnięcie duplikatu importu telefonu, korekta do 4999 m i wycofanie zmieniają podgląd domknięcia w obu rolach bez naruszenia ręcznie wybranej partii FIT. To dwa osobne źródła, próbka ma inną datę. Nie ma jeszcze automatycznego powiązania identyfikatora pliku z logiem dostawcy.

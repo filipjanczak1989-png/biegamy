@@ -1,6 +1,19 @@
 # Wznowienie
 
-## Trust Chain • aktualny punkt wznowienia
+## Christmas Legacy • aktualne wznowienie
+
+W katalogu .one sprawdź git status -sb i git log -5 --oneline. Kod 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Przed zmianami odczytaj EXECUTION_LEDGER.md i TEST_RESULTS.md. W PowerShell:
+
+```powershell
+node --test --test-concurrency=1 one/lapy.test.mjs one/wzorce.test.mjs one/cykl.test.mjs one/stanowiska.test.mjs one/wizyty.test.mjs
+node one/odbior-zrodel.mjs
+node one/odbior-studia.mjs
+node one/odbior-restart.mjs
+```
+
+Odbior-zrodel.mjs sprawdza duplikat, korektę i wycofanie wpisu telefonu bez naruszenia przypisanej partii FIT. Następny krok P1. W raporcie rozdziel historię okrążeń od powiązania dziennika z planem. Zbadaj trwałe powiązanie z identyfikatorem logu i obsługę konfliktu dat. W Studio rozwiń zmianę prowadzącego i obsługę zajętych terminów z kontrolą wersji. Do porównania urządzenia, Android i odbiór głosu potrzebują osobnej kwalifikacji.
+
+## Trust Chain • poprzedni punkt wznowienia
 
 Kod i pełna regresja 494f09a139207057347c09e56860fd03e88a073e. Odtwarzanie w FABLE_HANDOFF.md. W katalogu .one wykonaj git status -sb, git rev-parse HEAD i node --test --test-concurrency=1 one/plan-importu.test.mjs one/karty.test.mjs one/pomiar-biegu.test.mjs. Kolejna praca CP-04 wymaga zachowania granic i identyfikatorów międzyczasów u źródła. Obecny plan-importu.mjs przekazuje metry, dostawcę, dzień i identyfikator. Nie zgaduj etapów z sum. Zweryfikuj brak sieci przy odczycie w dwóch aktywnych kartach. Następnie wyjątki cyklu Studio OS, opóźnienia World i spójność Androida.
 

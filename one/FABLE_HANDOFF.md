@@ -1,8 +1,14 @@
 # Odbiór niezależny • BiegaMy One
 
-Iron Engine • kod odbiorowy 494f09a139207057347c09e56860fd03e88a073e w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Christmas Legacy • kod odbiorowy 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
-Poniższe polecenia sprawdzają zamrożony kod. Pełna regresja dotyczy Trust Chain. Porównanie z bc345e36 jest w TEST_RESULTS.md. Na starszym 2b31f415b4083822b80dcc42cd131b59c2000c68 test zgodności macierzy wykrywał brak odsyłacza. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
+Poniższe polecenia sprawdzają zamrożony kod. Wyniki kolejnych SHA są rozdzielone w TEST_RESULTS.md. Porównanie z bc345e36 jest w TEST_RESULTS.md. Na starszym 2b31f415b4083822b80dcc42cd131b59c2000c68 test zgodności macierzy wykrywał brak odsyłacza. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
+
+## Christmas Legacy • porównaj z a2922be3556f77bf35318d7b9a43807f165388a0
+
+Pracuj w osobnym katalogu na wskazanym SHA. Odtwarzaj [FIT i obieg oceny](REAL_WORKOUT.md) na syntetycznej próbce. Porównaj stan trenera przed [zgodą](widoki/cp04-zgoda.jpg) i po niej, popraw przypisanie, sprawdź wersję historyczną. Użyj wzorca z planu. Sprawdź brak ocen z oryginału w nowej jednostce. Przejrzyj [granice Androida](ANDROID_BUILD.md). Nie wprowadzaj rzeczywistych danych. Nie używaj starej aplikacji do odczytu bazy z nowymi zdarzeniami.
+
+W nowym katalogu uruchom node one/start.mjs. Właściciel na koncie demo rozwija [cykl](widoki/studio-cykl.jpg). Wybierz przyszłą niedzielę, 4 tygodnie i pomiń trzeci termin. Sprawdź [rezerwację](widoki/studio-cykl-klient.jpg) po zmianie roli. Odwołaj ostatni pusty termin. Po restarcie i ponownym logowaniu zajęty termin powinien być widoczny, odwołany niedostępny dla klienta. Limit i godzina pochodzą z jednego z dwóch wzorów. Zmiana prowadzącego, przeniesienie zajętego terminu i ponowne otwarcie odwołanego terminu nie wchodzą w tę próbę. W ewidencji problemu podaj ID, ryzyko, SHA, kroki, oczekiwany i faktyczny stan, test, naprawę i ponowny odbiór.
 
 ## Trust Chain • APP-015
 
@@ -29,11 +35,12 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach 494f09a139207057347c09e56860fd03e88a073e
+git switch --detach 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
 node one/odbior-restart.mjs
+node one/odbior-studia.mjs
 git status --porcelain
 node --test --test-concurrency=2 "tests/*.test.js" "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
 git status --porcelain
@@ -47,6 +54,8 @@ $env:BM_CHROMIUM = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:BM_PROBA_LOKALNA = '1'
 node one/proba.mjs
 node one/proba.mjs --biegi
+node one/proba.mjs --biegi --fit
+node one/proba.mjs --cykl
 node one/proba.mjs --wizyta --kolejka
 node one/proba.mjs --pokaz
 node one/proba.mjs --wizyta --glos
@@ -54,7 +63,7 @@ node one/proba.mjs --podcast
 node one/proba.mjs --meta
 ```
 
-Próba Chrome z BM_PROBA_LOKALNA=1 zapisuje zrzuty w profilu tymczasowym. Aby zachować konkretny widok, ustaw BM_ZRZUT na nazwę bez rozszerzenia, np. x-wizyta. Użyj kopii roboczej do przeglądarki. Nie commituj powtórzonych zdjęć. W teście przeglądarkowym Studio używa pamięci. Osobna próba odbior-restart.mjs uruchamia trzy kolejne procesy serwera z tymi samymi lokalnymi bazami. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
+Próba Chrome z BM_PROBA_LOKALNA=1 zapisuje zrzuty w profilu tymczasowym. Aby zachować konkretny widok, ustaw BM_ZRZUT na nazwę bez rozszerzenia, np. x-wizyta. Użyj kopii roboczej do przeglądarki. Nie commituj powtórzonych zdjęć. Próba --cykl używa osobnej SQLite w TEMP, pozostałe próby Studio korzystają z pamięci. Osobna próba odbior-restart.mjs uruchamia trzy kolejne procesy serwera z tymi samymi lokalnymi bazami. Powtórzenie zdjęć dnia na d1a86da9 wymaga osobnego klonu i uruchomienia proba.mjs, które wtedy zapisywało trzy rozmiary dnia. Aby odtworzyć wynik pełnej regresji po Androidzie, w osobnej kopii użyj fe880029975386dbece0ded8375d58fac9ada473. W tej wcześniejszej wersji próbę restartu pomiń przy zajętym 8191.
 
 ## Kontrola ręczna
 

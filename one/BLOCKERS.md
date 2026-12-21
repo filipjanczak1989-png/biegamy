@@ -61,3 +61,5 @@ CP-04 • one/dziennik.mjs przyjmuje wyłącznie id, utc, strefa, metry, czas i 
 Otwarte po nocnym przebiegu. Odcinki z importu wymagają źródła z jednoznacznym wskazaniem etapów. Przyjęcie do kolejki zajęć nie kwalifikuje płatności ani zewnętrznego systemu karnetów. Bez fizycznej próby nagłośnienia, OBS, czujników oraz telefonu. Nie pobierano wag.
 
 0.10-local • Samsung nadal wymaga potwierdzenia aktualizacji, działania WebView i zachowania danych. Kontrola certyfikatu oraz Chrome na plikach z APK mają odrębny zakres.
+
+Christmas Legacy • 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Do rozszerzenia dekodera potrzebne próbki FIT z urządzeń o znanym podziale, zatwierdzone do testu i bez prywatnej trasy. Odrębnie do weryfikacji pozostają pełna obsługa GPX, granice między dostawcami i wykonanie bez lapów. Cykl Studio ograniczony do 12 tygodni i 250 pozycji w organizacji łącznie z pierwotnymi wzorami i odwołanymi datami. Brak archiwizacji grafiku i wznowienia odwołanej daty. Odbiór fizyczny telefonu, głosu i OBS nadal otwarty.

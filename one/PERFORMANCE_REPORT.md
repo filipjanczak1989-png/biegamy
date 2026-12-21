@@ -57,3 +57,7 @@ bc345e36a7e899db2a300070af8c9ba99eaf8120 • Chrome na zamrożonej kopii, próba
 Trust Chain • lokalny SQLite w pamięci, test pomiar-biegu.test.mjs. W jednym przebiegu przed commitem licznik i pierwsza strona zajęły 0,79 / 0,78 / 6,53 ms dla 10 / 100 / 1000 zdarzeń. JSON 1355 / 2714 / 2756 B. Pełne przejście po stronach po 20 wpisów bez braków i powtórek. Czas licznika uwzględnia sprawdzanie aktualności, zależy od liczby zdarzeń. Bez pomiaru sieci ani deklaracji p95.
 
 Trust Chain • Chrome 26 m / 10 pkt, odczyt 30 FPS, bez utraty WebGL. Próbnik przed wstrzyknięciem awarii miał 508 klatek, jedną powyżej 150 ms (699,2 ms). Późniejszy maxRaf 683,1 ms obejmuje celowe opóźnienie 650 ms w proba.mjs. Tych dwóch okien nie należy mieszać ani wnioskować z nich o przyczynie historycznego postoju przy 1 m.
+
+ORG-012 • Windows, Node 24.12.0, syntetyczny odbior-studia.mjs. 5 aktywnych wizyt, 5 różnych stanowisk, 4 kolejne otwarcia. Przykładowy przebieg przed commitem 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba dał 169, 146, 74 i 13 ms dla całych faz z otwarciem i zamknięciem SQLite, 16384 B pliku po zamknięciu. Operacje sekwencyjne w jednym procesie, bez pomiaru obciążenia sieci. Dwie równoległe próby HTTP ostatniego miejsca obejmuje odbior-restart.mjs.
+
+W zamrożonym klonie 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba ten sam skrypt dał 146, 134, 73 i 13 ms. SQLite po zamknięciu 16384 B. Próbki po jednym przebiegu, bez wnioskowania o przyspieszeniu. Nie mierzono szczytowego CPU ani RAM serwera w izolacji.

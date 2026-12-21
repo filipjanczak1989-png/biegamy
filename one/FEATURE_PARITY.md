@@ -108,3 +108,5 @@ E2E-02 i E2E-07 • --biegi sprawdza ręczny odcinek, poprawkę, decyzję o udos
 E2E-06/22 • 0ed58e5f2b3a353b7caa7712359c5f91d81adf23 sprawdza także cel w poprzednim tygodniu po powrocie zegara. Próba Chrome ze źródeł nie oznacza odbioru fizycznego.
 
 APP-015 • 494f09a139207057347c09e56860fd03e88a073e • WWW, odczyt konkretnej odpowiedzi i stronicowanie historii działają w lokalnych usługach. Licznik odczytów trenera obejmuje wszystkie aktywne odpowiedzi. Starszy licznik rozmowy pozostaje ograniczony do ostatnich 30 zdań. Brakuje pełnej zgodności komunikatora, radia i powiadomień systemowych.
+
+Christmas Legacy • B i C • 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Jednostkę można odszukać i ponownie zaplanować. Odczucia i odpowiedź dotyczą oryginalnej wersji z pomiarami. Cykl D obejmuje wybór dat i wyjątki na serwerze lokalnym. Zobacz REAL_WORKOUT.md, cykl.test.mjs i odbior-studia.mjs. Brak odbioru na urządzeniu, automatycznego rozliczenia FIT w dzienniku i synchronizacji produkcyjnej. APK 0.10 nie zawiera tych zmian.
