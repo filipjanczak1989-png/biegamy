@@ -88,3 +88,37 @@ test('unieważnienie poprzedniego tokenu, cofnięcie zakresu i cofnięcie sesji 
   cofnij('solo')
   assert.equal((await api(inny,stan)).status,401)
 })
+test('E2E: odczyt portu, korekta, odmowa publikacji, trwała historia i restart HTTP',async t=>{
+  const {mkdtempSync}=await import('node:fs')
+  const {tmpdir}=await import('node:os')
+  const {join}=await import('node:path')
+  const plik=join(mkdtempSync(join(tmpdir(),'h-http-')),'proba.db')
+  const z={org:'proba',konto:'demo',id:'zdarzenie',wersja:1,zatwierdzona:true,typ:'Spokojny',
+    zrodlo:'sprzet',metry:5000,sekundy:1600,utc:Date.now()-10000,aktywna:true}
+  const zmiany=[z]
+  const opcje={pobierz:k=>({...k,zmiany:k.konto==='demo'?zmiany:[],kompletna:true,wersja:zmiany.length})}
+  const a=await serwer(t,opcje,plik)
+  const sesja=await a.login('demo'),obcy=await a.login('b2')
+  const sport={typ:'sport'},stan={typ:'stan'}
+  const pierwszy=await a.api(sesja,sport)
+  assert.ok(pierwszy.spelnione.includes('pierwsza_5tka'))
+  assert.deepEqual((await a.api(obcy,sport)).historia,[])
+  const post={typ:'post',tresc:'Próba',widok:'publiczny',klucz:'raz'}
+  const id=(await a.api(sesja,post)).wpisy[0].id
+  zmiany.push({...z,wersja:2,metry:500})
+  const drugi=await a.api(sesja,sport)
+  assert.ok(!drugi.spelnione.includes('pierwsza_5tka'))
+  assert.ok(drugi.historia.some(x=>x.id==='pierwsza_5tka'))
+  assert.equal((await a.api(sesja,{...post,klucz:'dwa'})).status,403)
+  await a.zamknij()
+  const b=await serwer(t,opcje,plik)
+  assert.equal((await b.api(sesja,stan)).status,401)
+  const nowa=await b.login('demo')
+  assert.deepEqual((await b.api(nowa,sport)).historia,drugi.historia)
+  assert.equal((await b.api(nowa,post)).wpisy[0].id,id)
+  zmiany.push({...z,wersja:3,aktywna:false})
+  const po=await b.api(nowa,sport)
+  assert.equal(po.wersja,3)
+  assert.deepEqual(po.spelnione,[])
+  assert.deepEqual(po.historia,drugi.historia)
+})
