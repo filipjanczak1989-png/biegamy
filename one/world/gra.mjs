@@ -139,3 +139,25 @@ export function kolejkaObrazu(gl){
   }
   return {wyslano,gotowa,zwolnij}
 }
+
+// Każde wznowienie ma własny callback. Stara klatka nie może wznowić gry.
+export function petlaKlatek(rysuj,zamow=f=>requestAnimationFrame(f),anuluj=id=>cancelAnimationFrame(id)){
+  let aktywna=null,id=null
+  function start(){
+    if(aktywna)return
+    function krok(t){
+      if(aktywna!==krok)return
+      id=null
+      rysuj(t)
+      if(aktywna===krok)id=zamow(krok)
+    }
+    aktywna=krok
+    id=zamow(krok)
+  }
+  function stop(){
+    aktywna=null
+    if(id!==null)anuluj(id)
+    id=null
+  }
+  return {start,stop}
+}

@@ -172,7 +172,7 @@ WORLD-001 | P1 | Three.js, jezioro, las i wzgórza | Demonstrator | Demonstrator
 WORLD-002 | P1 | Biegacz i rower, animacja i płynna kamera | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń
 WORLD-003 | P1 | Światło, woda, mgła, cienie i pory dnia | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń
 WORLD-004 | P1 | Generacja trasy, Low do Ultra i pomiar FPS | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń
-WORLD-005 | P1 | Klawiatura i adapter ruchu | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń
+WORLD-005 | P1 | Klawiatura i adapter ruchu | Demonstrator | Demonstrator | misje i kwalifikacja urządzeń
 WORLD-006 | P1 | Kalibracja, kadry, jakość, gesty i Stop | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń
 WORLD-007 | P1 | Przeszkody, tory, monety, misje i przerwy | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń
 WORLD-008 | P1 | Tryb dziecięcy, bez podskoków i bezpieczeństwo przestrzeni | Demonstrator | Demonstrator | pełny scenariusz i kwalifikacja urządzeń

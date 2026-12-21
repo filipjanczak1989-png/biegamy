@@ -115,7 +115,7 @@ WORLD-001 | Three.js, jezioro, las i wzgórza | Demonstrator • lokalna trasa |
 WORLD-002 | Biegacz i rower, animacja i płynna kamera | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
 WORLD-003 | Światło, woda, mgła, cienie i pory dnia | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
 WORLD-004 | Generacja trasy, Low do Ultra i pomiar FPS | Demonstrator • lokalna trasa | Widok · [widoki/world.jpg](widoki/world.jpg) | podgląd w Chrome | pełny scenariusz i kwalifikacja urządzeń
-WORLD-005 | Klawiatura i adapter ruchu | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
+WORLD-005 | Klawiatura i adapter ruchu | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs), [widoki/iron-meta.jpg](widoki/iron-meta.jpg), [proba.mjs](proba.mjs) | syntetyczne wejścia | misje i kwalifikacja urządzeń
 WORLD-006 | Kalibracja, kadry, jakość, gesty i Stop | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
 WORLD-007 | Przeszkody, tory, monety, misje i przerwy | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
 WORLD-008 | Tryb dziecięcy, bez podskoków i bezpieczeństwo przestrzeni | Demonstrator • lokalna trasa | Próba częściowa · [world/test.mjs](world/test.mjs) | syntetyczne wejścia | pełny scenariusz i kwalifikacja urządzeń
@@ -128,7 +128,7 @@ WORLD-014 | Kolejne mapy po odbiorze pierwszej | Nie rozpoczęto • odrębna pr
 WORLD-015 | Stroje, progresja i wirtualne nagrody | Nie rozpoczęto • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
 WORLD-016 | Grupy, wyścigi i symulator wielu osób | Nie rozpoczęto • odrębna praca | Poza One · 14e4d0e3 | brak odbioru w One | brak kompletnej gry
 WORLD-017 | Integracja wyników tylko wirtualnych | Demonstrator • część panelu demo | Powiązanie · JOIN-003 | wynik po grze | wybór postaci i trwałość
-WORLD-018 | Testy opóźnień i profile urządzeń | Wymaga sprzętu • kontrola pauzy w One | Próba częściowa · [proba.mjs](proba.mjs), [widoki/ix-pauza.jpg](widoki/ix-pauza.jpg) | Chrome, 683 ms i odtworzenie WebGL | sprzęt i test długotrwały
+WORLD-018 | Testy opóźnień i profile urządzeń | Wymaga sprzętu • kontrola pauzy w One | Próba częściowa · [proba.mjs](proba.mjs), [widoki/ix-pauza.jpg](widoki/ix-pauza.jpg), [world/test.mjs](world/test.mjs), [widoki/iron-pauza.jpg](widoki/iron-pauza.jpg) | Chrome, 683 ms i odtworzenie WebGL | sprzęt i test długotrwały
 DATA-001 | Brak podwójnego zapisu | W trakcie • para syntetyczna i opcjonalne SQLite | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs), [widoki/import.jpg](widoki/import.jpg) | Node przez HTTP i Chromium w pamięci | rzeczywiste importy i audyt
 DATA-002 | Uzgodnienie dwóch importów | W trakcie • para syntetyczna i opcjonalne SQLite | Próba częściowa · [archiwum.test.mjs](archiwum.test.mjs), [widoki/import.jpg](widoki/import.jpg) | Node przez HTTP i Chromium w pamięci | rzeczywiste importy i audyt
 DATA-003 | Strefy czasowe, miesiąc i rok | Demonstrator • model w pamięci | Próba częściowa · [dziennik.test.mjs](dziennik.test.mjs) | wycinek 6/6 | weryfikacja rzeczywistych stref źródłowych

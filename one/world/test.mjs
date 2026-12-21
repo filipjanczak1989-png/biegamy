@@ -163,3 +163,35 @@ test('GPU nie blokuje wątku, nie gromadzi znaczników i odrzuca utracony kontek
   k.zwolnij()
   assert.deepEqual(zwolnione,[1,2,3,5])
 })
+
+test('Bezczynność, Stop i spóźniona klatka nie wznawiają pętli World',async()=>{
+  const {petlaKlatek}=await import('./gra.mjs')
+  const kolejka=new Map(),odczyty=[]
+  let nr=0
+  const p=petlaKlatek(t=>{
+    odczyty.push(t)
+    if(t===200)p.stop()
+  },f=>{kolejka.set(++nr,f);return nr},id=>kolejka.delete(id))
+  const klatka=t=>{
+    assert.equal(kolejka.size,1)
+    const [id,f]=kolejka.entries().next().value
+    kolejka.delete(id)
+    f(t)
+  }
+  assert.equal(kolejka.size,0)
+  p.start()
+  p.start()
+  klatka(10)
+  const zalegla=kolejka.values().next().value
+  p.stop()
+  p.stop()
+  assert.equal(kolejka.size,0)
+  p.start()
+  zalegla(30)
+  klatka(100)
+  klatka(200)
+  assert.deepEqual(odczyty,[10,100,200])
+  assert.equal(kolejka.size,0)
+  for(let i=0;i<1000;i++){p.start();p.stop()}
+  assert.equal(kolejka.size,0)
+})

@@ -1,10 +1,20 @@
-import {gra,naped,ruch} from './gra.mjs'
+import {gra,naped,ruch,petlaKlatek} from './gra.mjs'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
+const petla=petlaKlatek(klatka)
+let pomiar
+function resetPomiaru(){
+  pomiar={klatki:0,pominiete:0,ponad150:0,maxRaf:0,maxKrok:0,seria:0,maxSeria:0,ostatnia:null}
+}
+resetPomiaru()
+function zapiszPomiar(){
+  const {ostatnia,...wynik}=pomiar
+  canvas.dataset.pomiar=JSON.stringify(wynik)
+}
 // Tylko ostatnia ukończona klatka. Czas wywołania renderera nie mierzy czasu pracy GPU.
 let logikaMs=0,renderMs=0
 function napis(id,tekst){
@@ -14,6 +24,7 @@ function napis(id,tekst){
 function opisPauzy(typ,ms=0){
   canvas.dataset.logikaMs=logikaMs.toFixed(2)
   canvas.dataset.renderMs=renderMs.toFixed(2)
+  zapiszPomiar()
   canvas.dataset.pauza=typ
   canvas.dataset.opoznienie=String(Math.round(ms))
   $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||$('grafika').value==='Low'
@@ -53,6 +64,7 @@ function wyswietl(){
 function start(){
   g=gra($('tryb').value,$('bez').checked)
   g.akcja('start')
+  resetPomiaru()
   logikaMs=renderMs=0
   opisPauzy('')
   klatki=od=0
@@ -73,12 +85,15 @@ function start(){
   $('suwak').hidden=!przycisk('bieg').hidden
   mow('Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.','witaj')
   $('start').blur()
+  petla.start()
   rysuj(0)
   $('dalej').textContent='Ruszamy!'
   wyswietl()
 }
 function koniec(){
   if(!document.body.classList.contains('gra'))return
+  petla.stop()
+  zapiszPomiar()
   g.akcja('stop')
   $('oszczedny').hidden=true
   biegnie=false
@@ -98,6 +113,12 @@ function pauza(powod,typ='reczna',ms=0){
   klatki=od=0
   const stop=g.s.stan==='gra'||powod
   g.akcja(stop?'pauza':'start')
+  if(stop)petla.stop()
+  else{
+    pomiar.ostatnia=null
+    pomiar.seria=0
+    petla.start()
+  }
   opisPauzy(stop?typ:'',ms)
   $('fps').textContent=''
   if(stop)$('liczby').textContent=ms?'Opóźnienie · '+Math.round(ms)+' ms':'Pauza'
@@ -136,16 +157,25 @@ function sygnal(t){
 function klatka(t){
   const dt=ostatni?(t-ostatni)/1000:0
   if(g.s.stan==='gra'){
+    pomiar.klatki++
+    if(pomiar.ostatnia!==null){
+      const odstep=t-pomiar.ostatnia
+      pomiar.maxRaf=Math.max(pomiar.maxRaf,odstep)
+      if(odstep>150)pomiar.ponad150++
+    }
+    pomiar.ostatnia=t
     // Zachowaj rzeczywisty odstęp i limit pauzy również przy przeciążeniu GPU.
     if(!ostatni){
       ostatni=t
-      requestAnimationFrame(klatka)
       return
     }
     if(dt<=.5&&!swiat.gotowa()){
-      requestAnimationFrame(klatka)
+      pomiar.pominiete++
+      pomiar.maxSeria=Math.max(++pomiar.seria,pomiar.maxSeria)
       return
     }
+    pomiar.seria=0
+    pomiar.maxKrok=Math.max(pomiar.maxKrok,dt*1000)
     ostatni=t
     const startKlatki=performance.now()
     const nap=$('naped').value
@@ -157,14 +187,16 @@ function klatka(t){
     if(e==='przerwa'){
       const przyczyna=dt>.5?'klatka':'sygnal'
       pauza(dt>.5?'Obraz zwolnił. Wznów, gdy będziesz gotowy.':'Sprawdź sygnał i wznów grę.',przyczyna,dt>.5?dt*1000:0)
-      requestAnimationFrame(klatka)
       return
     }
     else{
       if(e==='moneta')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','brawo')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
-      if(e==='brama')mow('Punkt kontrolny. Możesz zrobić przerwę.','brawo')
+      if(e==='brama'){
+        zapiszPomiar()
+        mow('Punkt kontrolny. Możesz zrobić przerwę.','brawo')
+      }
       const z=g.naTrasie(Math.floor(g.s.m/25))
       const odleglosc=z.m-g.s.m
       if(odleglosc<=12 && odleglosc+dt*v>12){
@@ -177,7 +209,7 @@ function klatka(t){
       napis('liczby',nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
         (nap==='klawisze'?'Gra':'Symulacja')+' · '+(g.s.v*3.6).toFixed(1)+' km/h'+(jazda?' · '+dane.wat+' W':''))
       wyswietl()
-      if(g.s.stan==='koniec'){koniec();requestAnimationFrame(klatka);return}
+      if(g.s.stan==='koniec'){koniec();return}
     }
     const render=performance.now()
     logikaMs=render-startKlatki
@@ -186,12 +218,12 @@ function klatka(t){
     if(!od)od=t
     else klatki++
     if(t-od>1500){
+      zapiszPomiar()
       $('fps').textContent=Math.round(klatki*1000/(t-od))+' FPS'
       od=t
       klatki=0
     }
   }
-  requestAnimationFrame(klatka)
 }
 async function uruchom(){
   const {krajobraz}=await import('./swiat.mjs')
@@ -256,7 +288,6 @@ async function uruchom(){
   function ukryj(){if(g.s.stan==='gra')pauza('Pauza po opuszczeniu gry.','widok')}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ukryj()})
   addEventListener('blur',ukryj)
-  requestAnimationFrame(klatka)
 }
 uruchom().catch(e=>{
   $('info').textContent='Nie można otworzyć trasy. Sprawdź WebGL 2 i instalację Three.js.'

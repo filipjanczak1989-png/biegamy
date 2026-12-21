@@ -219,12 +219,23 @@ try{
       document.querySelector('#start').click()
       const czasy=[]
       const m=window.obserwacja={klatki:0,luki:0,max:0,pamiec:performance.memory?.usedJSHeapSize}
+      let obserwator
+      if(globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){
+        m.dlugieZadania=[]
+        obserwator=new PerformanceObserver(lista=>{
+          for(const e of lista.getEntries()){
+            m.dlugieZadania.push([Math.round(e.startTime),Math.round(e.duration)])
+            if(m.dlugieZadania.length>5)m.dlugieZadania.shift()
+          }
+        })
+        obserwator.observe({type:'longtask'})
+      }
       let poprzednia
       requestAnimationFrame(function f(t){
         if(poprzednia){
           const dt=t-poprzednia
           if(czasy.length<30000)czasy.push(dt)
-          m.max=Math.max(m.max,dt)
+          if(dt>m.max){m.max=dt;m.doMs=Math.round(t)}
           if(dt>150)m.luki++
         }
         m.klatki++
@@ -232,6 +243,7 @@ try{
         if(document.querySelector('#menu').hidden)requestAnimationFrame(f)
         })
       window.statystykiKlatek=()=>{
+          obserwator?.disconnect()
           if(!czasy.length)return
           const uporzadkowane=czasy.slice()
           uporzadkowane.sort((a,b)=>a-b)
@@ -242,17 +254,19 @@ try{
     })()`)
     const obserwuj=()=>ramka(`({m:parseInt(document.querySelector('#metry').textContent),
       pkt:Number(document.querySelector('#punkty').textContent),pauza:document.querySelector('canvas').dataset.pauza,
-      stan:document.querySelector('#info').textContent,utrata:window.utrataGPU,
+      silnik:JSON.parse(document.querySelector('canvas').dataset.pomiar),stan:document.querySelector('#info').textContent,utrata:window.utrataGPU,
       czas:document.querySelector('#czas').textContent,pamiecPo:performance.memory?.usedJSHeapSize,...window.obserwacja})`)
     const poczatek=performance.now()
+    let ostatniPomiar
     const czekajNa=async metry=>{
       while(performance.now()-poczatek<275000){
         const w=await obserwuj()
+        ostatniPomiar=w
         if(w.pauza||w.utrata)throw Error('Przerwa podczas trasy '+JSON.stringify(w))
         if(w.m>=metry)return w
         await czekaj(250)
       }
-      throw Error('Nie osiągnięto '+metry+' m')
+      throw Error('Nie osiągnięto '+metry+' m. Ostatni pomiar '+JSON.stringify(ostatniPomiar))
     }
     const skrec=kierunek=>ramka("document.querySelector('[data-akcja="+kierunek+"]').click()")
     for(let i=0;i<4;i++){
@@ -270,14 +284,18 @@ try{
       const w=await czekajNa(m+200)
       console.log(w)
       assert.equal(w.pkt,165*(i+1))
+      assert.ok(w.silnik.klatki>0&&w.silnik.maxKrok>0)
     }
     await ramka('window.statystykiKlatek()')
     const wynik=await obserwuj()
     console.log(wynik)
     assert.equal(wynik.m,800)
+    assert.ok(wynik.silnik.klatki>0&&wynik.silnik.maxKrok>0&&wynik.silnik.maxKrok<=500)
+    assert.ok(wynik.silnik.pominiete>=wynik.silnik.maxSeria)
+    assert.equal(wynik.utrata,false)
     assert.match(wynik.stan,/obręcze 16 · bramki 4/)
     sessionId=rodzic
-    await foto('xi-meta','Wynik wirtualny zapisany · 660 pkt · 800 m')
+    await foto('iron-meta','Wynik wirtualny zapisany · 660 pkt · 800 m')
     sessionId=graId
     await ramka("document.querySelector('#start').click()")
     await czekajNa(26)
@@ -355,7 +373,9 @@ try{
   const pauza=()=>ramka("document.querySelector('#pauza').click()")
   await pauza()
   const przed=await odczyt()
+  await ramka("window.rafPauzy=0;window.rafWorld=window.requestAnimationFrame;window.requestAnimationFrame=f=>{window.rafPauzy++;return window.rafWorld(f)};true")
   await czekaj(550)
+  assert.equal(await ramka("window.requestAnimationFrame=window.rafWorld;window.rafPauzy"),0)
   assert.equal(await odczyt(),przed)
   await pauza()
   await czekaj(1500)
@@ -380,11 +400,14 @@ try{
   const przedAwaria=await odczyt()
   const opoznienie=await ramka("Number(document.querySelector('canvas').dataset.opoznienie)")
   assert.ok(opoznienie>500)
+  const diagnostykaKlatki=await ramka("JSON.parse(document.querySelector('canvas').dataset.pomiar)")
+  console.log(diagnostykaKlatki)
+  assert.ok(diagnostykaKlatki.maxRaf>500&&diagnostykaKlatki.maxKrok>500&&diagnostykaKlatki.ponad150>=1)
   const czasy=await ramka("['logikaMs','renderMs'].map(k=>Number(document.querySelector('canvas').dataset[k]))")
   console.log({czasy})
   assert.ok(czasy.every(x=>Number.isFinite(x)&&x>=0))
   sessionId=rodzic
-  await foto('ix-pauza','Wróć do tygodnia')
+  await foto('iron-pauza','Wróć do tygodnia')
   sessionId=graId
   assert.equal(await ramka("document.querySelector('#grafika').value"),'Medium')
   assert.equal(await ramka("document.querySelector('#oszczedny').getClientRects().length"),1)

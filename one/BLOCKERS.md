@@ -53,3 +53,5 @@ APP-004 • odcinki dystansowe są dostępne w lokalnym Coach Pro. Brakuje kontr
 Podcast • próba opóźnienia i Enter nie potwierdza fizycznego dźwięku, mikrofonu, pracy OBS ani licencji konkretnych wag. Smart Mirror i telefon nadal wymagają osobnego odbioru.
 
 Iron Engine • Nieznany wynik instalacji na Samsungu Android 13 dla 0.9. Wymaga ręcznej próby właściciela z zachowaniem wcześniejszych danych. Odsłuch fizyczny, przechwycenie w OBS, rzeczywiste czujniki i zgodność sprzętu pozostają otwarte. Brak zgody na pobieranie wag, emulator i nowe składniki SDK. CP-04 wymaga identyfikacji etapów importu oraz jawnego rozstrzygnięcia niejednoznacznego dnia. Wspólne widoki Coach Pro i Studio działają w lokalnej usłudze, nie są częścią offline APK.
+
+Aktualizacja World • starszą informację o braku przejścia 800 m zastępują próby w PERFORMANCE_REPORT.md. Zapis i ponowny start potwierdzone w Chrome. Pauza na 565 m pozostaje otwartą obserwacją. Nie należy obniżać progu ochronnego.
