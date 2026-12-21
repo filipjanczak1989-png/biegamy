@@ -4,6 +4,13 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const grupy=[
+  ['pomiar-biegu.test.mjs','pomiar-biegu.mjs',[
+    ['tempo<cel.tempo','tempo<=cel.tempo'],
+    ['tempo>(cel.tempoDo','tempo>=(cel.tempoDo'],
+    ['!zapis||b.aktualna','true'],
+    ['nr===historia.length','true'],
+    ['if(!powtorzenie)zapisz.run','zapisz.run']
+  ]],
   ['okres.test.mjs','okres.mjs',[
     ['if(dzien(koniec)<ms)','if(dzien(koniec)<=ms)'],
     ['w.data>doDnia','w.data>=doDnia']

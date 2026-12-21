@@ -1,3 +1,4 @@
+import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu} from './okres.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
@@ -372,6 +373,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       for(const w of plan){
         const wpis=el(blok,'div','','linia')
         el(wpis,'b',opis(w))
+        rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api})
         if(cel){
           przycisk(wpis,'Zmień bieg',()=>edytuj(w))
           przycisk(wpis,'Odwołaj bieg',()=>potwierdz(w,false))
@@ -405,7 +407,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const nawigacja=el(strona,'div','','wiersz')
           if(wynik.nowsze)przycisk(nawigacja,'Nowsze zmiany',()=>pokazZmiany(wynik.nowsze))
           if(wynik.starsze)przycisk(nawigacja,'Starsze zmiany',()=>pokazZmiany(wynik.starsze))
-          for(const w of wynik.historia)el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+(w.decyzja==='zapis'?'':w.decyzja+' · ')+opis(w))
+          for(const w of wynik.historia){
+            el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+(w.decyzja==='zapis'?'':w.decyzja+' · ')+opis(w))
+            if(!plan.some(x=>x.wersja===w.wersja))rozwinPomiar(strona,w,cel,true,{el,lista,przycisk,api})
+          }
           if(od)requestAnimationFrame(()=>strona.focus())
         }
         await pokazZmiany()

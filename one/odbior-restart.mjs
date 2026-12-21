@@ -49,6 +49,7 @@ const gra={kanal:'d'.repeat(32),nr:1,zrodlo:'symulacja',punkty:10,metry:26}
 const wieczor={klient:'demo',zajecia:'wieczor'}
 const zlecenie={cel:'b2',data:'2026-01-01',typ:'Długi bieg',metry:10000,id:null,wersja:0}
 const celeEtapu=[{rodzaj:'Bieg',powtorzenia:1,przerwa:0,tempo:300,tempoDo:320,metry:10000,strefa:2,kadencja:170}]
+const odcinek={plan:1,nr:0,etap:1,raz:1,metry:5000,sekundy:1500}
 const pierwszyPlan={...zlecenie,odcinki:celeEtapu}
 let stara,porcja,przepis
 await testuj(async login=>{
@@ -74,6 +75,9 @@ await testuj(async login=>{
   assert.equal((await api('zlecBieg',rola,pierwszyPlan,0)).ponowienie,false)
   assert.deepEqual((await api('historiaSerii',s,{},0)).biegi.plan[0].odcinki,celeEtapu)
   assert.equal((await post('zlecBieg',rola,zlecenie,0)).status,409)
+  assert.equal((await post('pomiar',rola,odcinek,0)).status,403)
+  const dwaPomiary=await Promise.all([1,2].map(()=>api('pomiar',s,odcinek,0)))
+  assert.deepEqual(dwaPomiary.map(x=>x.powtorzenie).sort(),[false,true])
   assert.equal((await api('powiadomienia',s,{},0)).biegi.nieprzeczytane,1)
   await api('odczytBiegow',s,{wersja:1},0)
   const sesja=await api('zmien',rola,{org:'bm',rola:'zawodnik'})
@@ -130,6 +134,9 @@ await testuj(async login=>{
   assert.equal((await api('dzien',s)).kcal,340)
   const trener=await login('demo')
   assert.equal((await api('zlecBieg',trener,pierwszyPlan,0)).ponowienie,true)
+  assert.equal((await api('pomiar',s,odcinek,0)).powtorzenie,true)
+  assert.equal((await api('pomiary',trener,{cel:'b2',plan:1},0)).wpisy[0].roznica,-5000)
+  await api('pomiar',s,{...odcinek,nr:1,sekundy:1601},0)
   const {data}=await api('dzien',s)
   const dodaj=q=>api('kuchnia',s,{...q,data},0)
   await dodaj({wersja:0,title:'Płatki',kcal:300,bialko:10,tluszcz:5,wegle:55})
@@ -200,6 +207,11 @@ await testuj(async login=>{
   assert.equal(po.biegi.plan[0].metry,10001)
   assert.equal(po.biegi.plan[0].odcinki,undefined)
   assert.deepEqual(po.biegi.historia.at(-1).odcinki,celeEtapu)
+  const archiwalne=await api('pomiary',s,{plan:1},0)
+  assert.deepEqual(archiwalne.historia.map(x=>x.sekundy),[1500,1601])
+  assert.equal(archiwalne.wpisy[0].ocena,'Wolniej')
+  assert.deepEqual(await api('pomiary',trener,{plan:1,cel:'b2'},0),archiwalne)
+  assert.equal((await post('pomiar',s,{...odcinek,nr:2},0)).status,409)
   assert.deepEqual((await api('historiaSerii',trener,{cel:'b2'},0)).biegi.historia,po.biegi.historia)
   assert.deepEqual(po.biegi.historia.map(w=>w.wersja),[4,3,2,1])
   assert.equal(po.realizacja[0].wykonanie,null)

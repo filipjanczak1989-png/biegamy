@@ -1,3 +1,4 @@
+import {dziennikOdcinkow} from './pomiar-biegu.mjs'
 import {rozpisz,czasPlanu} from './odcinki.mjs'
 import {biblioteka} from './platforma.mjs'
 const limit=30
@@ -311,7 +312,9 @@ export function terminy(db){
     }
     return dni
   }
-  return {kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  const poWersji=zapytanie(`SELECT metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND wersja=?`)
+  return {...dziennikOdcinkow(db,zakres,poWersji),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.
