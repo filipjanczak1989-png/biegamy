@@ -61,13 +61,20 @@ const lapy=czytajFit(probaFit())
 const hash=createHash('sha256').update(probaFit()).digest('hex')
 assert.equal(hash,probnyHash)
 const partia={plan:1,nr:0,lapy,hash,mapa:proponuj(lapy,kroki(odcinki))}
-let stara,porcja,przepis
+let stara,porcja,przepis,wpisFit,uwagaFit
 await testuj(async login=>{
   const solo=await login('solo'), zawodnik=await login('s1'), karta=await login('s1')
   await api('zlecBieg',solo,trening,0)
   const kopie=await Promise.all([zawodnik,karta].map(s=>api('importFit',s,partia,0)))
   assert.deepEqual(kopie.map(x=>x.powtorzenie).sort(),[false,true])
   assert.equal((await api('pomiary',zawodnik,{plan:1},0)).nr,13)
+  const pierwszy=await api('rejestrFit',karta,{},0)
+  assert.equal(pierwszy.wpisy.length,1)
+  wpisFit=pierwszy.wpisy[0]
+  assert.equal(wpisFit.metry,12000)
+  assert.equal(wpisFit.stoper,3398)
+  assert.equal(wpisFit.ruch,null)
+  assert.equal((await post('rejestrFit',solo,{},0)).status,403)
   const rcp=await login('recepcja')
   const s=stara=await login('b2')
   const w={klient:'b2',zajecia:'rano'}
@@ -167,6 +174,11 @@ await testuj(async login=>{
   assert.equal((await api('pomiary',solo,{cel:'s1',plan:1},0)).nr,0)
   await api('ocenaBiegu',zawodnik,{nr:13,wersja:0,plan:1,feel:'good',comment:'Po biegu',dlaTrenera:true},0)
   assert.equal((await api('pomiary',solo,{cel:'s1',plan:1},0)).serie[0].tempo,208)
+  const daneFit=await api('pomiary',solo,{cel:'s1',plan:1},0)
+  uwagaFit={cel:'s1',plan:1,tekst:'Sprawdź ostatnie powtórzenie.',znacznik:daneFit.znacznik}
+  assert.equal((await api('uwagaBiegu',solo,uwagaFit,0)).nowy,true)
+  assert.equal((await api('uwagaBiegu',solo,uwagaFit,0)).nowy,false)
+  assert.equal((await api('sygnaly',zawodnik,{},0)).ile,1)
   await api('zlecBieg',solo,{...trening,id:1,wersja:1,data:'2026-03-10'},0)
   const drugaKarta=await login('b2')
   const sygnal=await api('sygnaly',s,{},0)
@@ -241,7 +253,21 @@ await testuj(async login=>{
   assert.equal((await api('pomiary',zawodnik,{plan:1},0)).bilans.przerwy,600)
   assert.equal((await api('pomiary',zawodnik,{plan:2},0)).nr,0)
   assert.equal((await post('importFit',zawodnik,{...partia,plan:2},0)).status,409)
+  const poFit=await api('rejestrFit',zawodnik,{},0)
+  assert.deepEqual(poFit.wpisy,[{...wpisFit,aktualna:false}])
+  const sygnalFit=await api('sygnaly',zawodnik,{},0)
+  assert.equal(sygnalFit.ile,1)
+  assert.equal(JSON.stringify(sygnalFit).includes(uwagaFit.tekst),false)
+  const kluczFit={plan:1,odpowiedz:sygnalFit.lista[0].odpowiedz}
+  assert.equal((await api('otworzUwage',zawodnik,kluczFit,0)).tekst,uwagaFit.tekst)
+  assert.equal((await api('sygnaly',zawodnik,{},0)).ile,0)
+  const staryTrener=await login('solo')
+  await api('zgoda',zawodnik,{tak:false},0)
+  assert.equal((await post('pomiary',staryTrener,{plan:1,cel:'s1'},0)).status,409)
+  assert.equal((await post('uwagaBiegu',staryTrener,uwagaFit,0)).status,409)
+  assert.equal((await post('importFit',zawodnik,partia,0)).status,409)
   const obca=await login('f1')
+  assert.deepEqual((await api('rejestrFit',obca,{},0)).wpisy,[])
   assert.equal((await api('tydzienPosilkow',obca,okres,0)).kcal,null)
   const decyzja={cel:'b2',wersja:2,id:1,decyzja:'odwołano'}
   assert.equal((await api('decyzjaBiegu',trener,decyzja,0)).ponowienie,true)

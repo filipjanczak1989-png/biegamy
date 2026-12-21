@@ -84,7 +84,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['czekaj','nieCzekaj','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportBiegu','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -127,7 +127,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='grupaBiegow')wynik=uslugi.terminy.grupa(p,sesja,q)
       else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
-      else if(typ==='importFit'||typ==='sygnaly'||typ==='otworzUwage'||typ==='pomiar'||typ==='pomiary'||typ==='ocenaBiegu'||typ==='uwagaBiegu')wynik=uslugi.terminy[typ](p,sesja,q)
+      else if(typ==='rejestrFit'||typ==='importFit'||typ==='sygnaly'||typ==='otworzUwage'||typ==='pomiar'||typ==='pomiary'||typ==='ocenaBiegu'||typ==='uwagaBiegu')wynik=uslugi.terminy[typ](p,sesja,q)
       else if(typ==='zlecBieg')wynik=uslugi.terminy.zapisz(p,sesja,q)
       else if(typ==='historiaSerii'){
         wynik=await uslugi.sesje(p,sesja,typ,q)

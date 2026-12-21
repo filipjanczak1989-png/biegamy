@@ -61,6 +61,8 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   function przygotuj({lapy,hash,mapa}){
     const etapy=kroki(b.odcinki)
     const {mapa:propozycje,warianty}=analizujLapy(lapy,etapy)
+    const wycofane=mapa&&!mapa.some(Boolean)
+    if(wycofane)mapa=undefined
     const start=new Date(Date.UTC(1989,11,31)+lapy[0][0]*1000)
     const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     el(podglad,'h4','FIT · '+data+' · '+lapy.length+' okrążeń')
@@ -71,6 +73,12 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     const opcje=[[0,'Bez dopasowania'],...etapy.map((x,i)=>[i+1,x.etap+'. '+x.nazwa+' · '+(x.metry?x.metry+' m':x.sekundy+' s')])]
     const niepewne=warianty.filter(x=>x.length>1).length
     if(niepewne)el(podglad,'p','Sprawdź numer powtórzenia. Liczba okrążeń z kilkoma możliwościami · '+niepewne+'.','uwaga')
+    let potwierdz
+    if(r.plik&&hash!==r.plik.hash){
+      const label=el(podglad,'label','To korekta tego samego biegu. Zachowaj wcześniejsze pomiary w historii.')
+      potwierdz=el(label,'input')
+      potwierdz.type='checkbox'
+    }
     const pola=lapy.map((w,i)=>{
       const m=miary(w)
       const linia=el(podglad,'div','','wiersz')
@@ -95,13 +103,17 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     const blad=el(podglad,'p')
     blad.setAttribute('role','alert')
     przycisk(podglad,'Zatwierdź przypisania',async()=>{
+      if(potwierdz&&!potwierdz.checked){
+        blad.textContent='Potwierdź korektę lub otwórz właściwy bieg dla nowego pliku.'
+        return
+      }
       const mapa=pola.map(x=>+x.value)
       try{
         if(!przypisz(lapy,b.odcinki,mapa).some(x=>x.etap>0))throw Error('Przypisz przynajmniej jeden odcinek.')
       }catch(e){blad.textContent=e.message;return}
       let wynik
       try{
-        wynik=await api('importFit',{plan:b.wersja,nr:r.nr,hash,lapy,mapa})
+        wynik=await api('importFit',{plan:b.wersja,nr:r.nr,hash,lapy,mapa,...(r.plik?{id:r.plik.id}:{})})
       }catch(e){
         if(e.message==='409'){
           blad.textContent='Konflikt wersji lub importu. Otwórz bieg ponownie. Jeden plik można przypisać tylko do jednej wersji.'
@@ -113,7 +125,23 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
       return wynik.powtorzenie?'Ten import jest już zapisany.':'Zapisano okrążenia FIT.'
     },'glowny')
   }
-  if(r.plik)przygotuj(r.plik)
+  if(r.plik){
+    przygotuj(r.plik)
+    const {id,lapy,hash,mapa}=r.plik
+    if(mapa.some(Boolean)){
+      const cofnij=el(panel,'details')
+      el(cofnij,'summary','Wycofaj przypisanie FIT')
+      el(cofnij,'p','Zachowasz historię i prywatną ocenę. Trener utraci dostęp do okrążeń i oceny. Ponowne przypisanie wymaga nowej zgody na udostępnienie.')
+      przycisk(cofnij,'Potwierdź wycofanie przypisania',async()=>{
+        await api('importFit',{id,lapy,hash,mapa:mapa.map(()=>0),nr:r.nr,plan:b.wersja,wycofaj:true})
+        await odswiez()
+        return 'Wycofano przypisanie.'
+      })
+    }else{
+      d.querySelector('summary').textContent='Przypisz ponownie okrążenia FIT'
+      el(panel,'p','Przypisanie wycofane. Okrążenia pozostają prywatne.','uwaga')
+    }
+  }
   pole.onchange=async()=>{
     const nr=++wersja
     podglad.replaceChildren()

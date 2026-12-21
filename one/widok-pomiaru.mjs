@@ -1,7 +1,7 @@
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {metryka,raportFit,edytujFit} from './widok-fit.mjs'
 // Widok na żądanie. Historia odwołanej lub zmienionej jednostki jest tylko do odczytu.
-export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzynce=false}){
+export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFit,wSkrzynce=false}){
   if(!b.odcinki||b.decyzja==='odwołano')return
   const panel=el(root,'div')
   const edycja=!cel&&!archiwum
@@ -116,7 +116,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
       zmianaEtapu()
       if(wybor){raz.value=wybor.raz;stan()}
     }
-    if(edycja&&(!r.nr||r.plik))edytujFit(panel,b,r,{el,lista,przycisk,api},()=>pokaz())
+    if(edycja&&(!r.nr||r.plik))edytujFit(panel,b,r,{el,lista,przycisk,api},()=>{zmianaFit?.();return pokaz()})
     if(r.historia.length){
       const d=el(panel,'details')
       el(d,'summary','Historia pomiarów · '+r.historia.length)
@@ -160,7 +160,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
     }
     if(r.nr&&!cel&&!wSkrzynce){
       const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})
-      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:true,fit:!!r.plik},
+      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:!r.plik||r.plik.mapa.some(Boolean),fit:!!r.plik},
         {el,lista,przycisk,api:zapiszOcene},()=>pokaz(wybor))
     }
     przycisk(panel,'Zamknij odcinki',()=>{panel.style.flexBasis='';panel.replaceChildren(otworz);requestAnimationFrame(()=>otworz.focus())})

@@ -226,6 +226,35 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(przed!==null)zakres.przed=przed
     const h=await api('historiaSerii',zakres)
     const pomiaryWersji=new Map()
+    const historiaFit=!cel&&h.biegi&&el(root,'section','','zapis')
+    const wynikiFit=historiaFit&&el(historiaFit,'div')
+    const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
+    if(historiaFit){
+      const strona=async(przed=null)=>{
+        wynikiFit.replaceChildren()
+        const wynik=await api('rejestrFit',przed?{przed}:{})
+        if(!wynikiFit.isConnected)return
+        el(wynikiFit,'h3','Okrążenia z plików FIT')
+        if(!wynik.wpisy.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT. Otwórz odcinki biegu w kalendarzu i wybierz plik.')
+        else el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. Dane próbne poza statystykami sportowymi.')
+        for(const x of wynik.wpisy){
+          const r=el(wynikiFit,'div','','linia')
+          el(r,'b',x.data+' · '+x.typ+' · '+(x.proba?'Próba syntetyczna':'Niezweryfikowany FIT'))
+          el(r,'span',(x.metry==null?'Brak dystansu':x.metry.toLocaleString('pl-PL')+' m')+' · '+(x.stoper==null?'Brak czasu stopera':x.stoper.toLocaleString('pl-PL')+' s na stoperze'))
+          el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
+          el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
+          if(x.termin!==x.data)el(r,'span','Data biegu różni się od terminu planu.','uwaga')
+          const otworz=x.dostep&&x.aktualna&&pomiaryWersji.get(x.plan)
+          if(otworz)przycisk(r,'Otwórz wpis FIT nr '+x.bieg,otworz)
+        }
+        if(wynik.przed)przycisk(wynikiFit,'Następne wpisy FIT',()=>strona(wynik.przed))
+        przycisk(wynikiFit,'Zamknij wpisy FIT',zmianaFit)
+        wynikiFit.style.scrollMarginTop='6rem'
+        wynikiFit.scrollIntoView({block:'start'})
+      }
+      const otworz=przycisk(historiaFit,'Moje wpisy FIT',()=>strona())
+      historiaFit.prepend(otworz)
+    }
     if(h.biegi){
       const {plan,historia,biegi,wersja}=h.biegi
       const blok=el(root,'section','','zapis')
@@ -474,7 +503,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const wpis=el(blok,'div','','linia')
         wiersze.push([w,wpis])
         el(wpis,'b',opis(w))
-        const otworzPomiar=rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api})
+        const otworzPomiar=rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api,zmianaFit})
         if(otworzPomiar)pomiaryWersji.set(w.wersja,async()=>{
           if(wpis.hidden)filtruj()
           return otworzPomiar()

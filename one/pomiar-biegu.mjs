@@ -178,6 +178,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       const {args,historia}=dane(p,s,{plan:q.plan},false)
       wymagaj(historia.length>0&&q.nr===historia.length,409)
       const odbiorca=p.odbiorcaOceny(s,args[1])
+      if(q.dlaTrenera){
+        const plik=ostatniaPartia.get(...args)
+        if(plik)wymagaj(JSON.parse(plik.dane)[2].some(Boolean),409)
+      }
       stary=ocena(args,odbiorca,false)
       nowy=zmiana(stary,q,!!odbiorca)
       if(nowy)dodajOcene.run(...args,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?odbiorca:null,Date.now())
@@ -211,13 +215,45 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
   ) STRICT;
   CREATE INDEX IF NOT EXISTS aktywnosc_fit ON partie_fit(org,konto,start)`)
   const partie=db.prepare('SELECT pierwszy,dane FROM partie_fit WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY pierwszy')
+  const ostatniaPartia=db.prepare('SELECT dane FROM partie_fit WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY pierwszy DESC LIMIT 1')
   const inny=db.prepare('SELECT 1 FROM partie_fit WHERE org=? AND konto=? AND start=? AND (trener<>? OR plan<>?) LIMIT 1')
   const tozsamosc=db.prepare(`SELECT dane FROM partie_fit WHERE org=? AND konto=?
     AND json_extract(dane,'$[0]')=? LIMIT 1`)
   const dodajPlik=db.prepare('INSERT INTO partie_fit VALUES(?,?,?,?,?,?,?)')
+  // Jeden import na niezmienną wersję planu. Identyfikator nie zależy od
+  // czasu, dystansu, treści pliku ani kolejnych korekt. Nie jest uprawnieniem.
+  const idWpisu=args=>createHash('sha256').update(JSON.stringify(['fit',...args])).digest('hex')
+  const rejestr=db.prepare(`SELECT f.trener,f.plan,f.dane,b.data AS termin,b.typ,b.id AS bieg,
+    (SELECT COUNT(*) FROM partie_fit p WHERE (p.org,p.konto,p.trener,p.plan)=(f.org,f.konto,f.trener,f.plan)) AS wersja,
+    NOT EXISTS (SELECT 1 FROM plan_biegow n WHERE (n.org,n.konto,n.trener,n.id)=(b.org,b.konto,b.trener,b.id) AND n.wersja>b.wersja) AS aktualna
+    FROM partie_fit f JOIN plan_biegow b ON (b.org,b.konto,b.trener,b.wersja)=(f.org,f.konto,f.trener,f.plan)
+    WHERE f.org=? AND f.konto=? AND (f.trener,f.plan)<(?,?)
+    AND f.pierwszy=(SELECT MAX(p.pierwszy) FROM partie_fit p WHERE (p.org,p.konto,p.trener,p.plan)=(f.org,f.konto,f.trener,f.plan))
+    ORDER BY f.trener DESC,f.plan DESC LIMIT 21`)
+  function rejestrFit(p,s,q={}){
+    const {org,konto,rola}=p.kontekst(s)
+    wymagaj(rola==='zawodnik',403)
+    wymagaj(q&&['','przed'].includes(Object.keys(q).join()))
+    if(Object.hasOwn(q,'przed'))wymagaj(Array.isArray(q.przed)&&q.przed.length===2&&
+      typeof q.przed[0]==='string'&&q.przed[0].length<=100&&dodatnia(q.przed[1]))
+    const wiersze=rejestr.all(org,konto,...(q.przed??['\uffff',Number.MAX_SAFE_INTEGER]))
+    const teraz=zakres(p,s)
+    const wpisy=wiersze.slice(0,20).map(w=>{
+      const [hash,lapy,mapa]=JSON.parse(w.dane)
+      const start=Date.UTC(1989,11,31)+lapy[0][0]*1000
+      const koniec=Date.UTC(1989,11,31)+lapy.at(-1)[0]*1000+lapy.at(-1)[1]
+      const suma=(j,d)=>lapy.every(x=>x[j]!=null)?lapy.reduce((a,x)=>a+x[j],0)/d:null
+      return {id:idWpisu([org,konto,w.trener,w.plan]),dostawca:'fit',zewnetrzny:null,
+        start,koniec,data:new Date(start).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),
+        metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:hash===probnyHash,
+        plan:w.plan,bieg:w.bieg,typ:w.typ,termin:w.termin,wersja:w.wersja,
+        aktualna:!!w.aktualna,dostep:teraz?.[2]===w.trener,aktywna:mapa.some(Boolean)}
+    })
+    return {wpisy,przed:wiersze.length>20?[wiersze[19].trener,wiersze[19].plan]:null}
+  }
   function importFit(p,s,q){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
-    wymagaj(q&&Object.keys(q).sort().join()==='hash,lapy,mapa,nr,plan')
+    wymagaj(q&&['hash,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan,wycofaj'].includes(Object.keys(q).sort().join()))
     wymagaj(typeof q.hash==='string'&&/^[a-f0-9]{64}$/.test(q.hash)&&Number.isSafeInteger(q.nr)&&q.nr>=0)
     let ukryto=false,powtorzenie
     db.exec('BEGIN IMMEDIATE')
@@ -226,16 +262,22 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       const [org,konto,trener,plan]=args
       wymagaj(wersjaPlanu.get(...args).aktualna,409)
       const wiersze=przypisz(q.lapy,bloki,q.mapa)
-      wymagaj(wiersze.some(w=>w.etap>0))
+      const wycofaj=Object.hasOwn(q,'wycofaj')
+      if(wycofaj)wymagaj(q.wycofaj===true&&q.mapa.every(n=>n===0))
+      else wymagaj(wiersze.some(w=>w.etap>0))
       const start=q.lapy[0][0]
       const zapis=JSON.stringify([q.hash,q.lapy,q.mapa])
       const poprzednie=partie.all(...args)
       const ostatni=poprzednie.at(-1)
       const nr=historia.length
+      if(wycofaj)wymagaj(ostatni&&JSON.parse(ostatni.dane)[0]===q.hash,409)
       wymagaj(!inny.get(org,konto,start,trener,plan),409)
       const tenSam=tozsamosc.get(org,konto,q.hash)
       if(tenSam)wymagaj(JSON.stringify(JSON.parse(tenSam.dane)[1])===JSON.stringify(q.lapy),409)
-      if(ostatni)wymagaj(JSON.parse(ostatni.dane)[1][0][0]===start,409)
+      if(Object.hasOwn(q,'id'))wymagaj(ostatni&&q.id===idWpisu(args),409)
+      if(ostatni&&JSON.parse(ostatni.dane)[1][0][0]!==start){
+        wymagaj(q.id===idWpisu(args)&&!tenSam,409)
+      }
       powtorzenie=ostatni?.dane===zapis
       if(powtorzenie)wymagaj(q.nr===nr||q.nr===ostatni.pierwszy-1,409)
       else{
@@ -269,7 +311,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
     let plik
     for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa]=JSON.parse(partia.dane)
-      plik={proba:hash===probnyHash,...(trener?{}:{hash,lapy,mapa})}
+      plik={proba:hash===probnyHash,...(trener?{}:{hash,lapy,mapa,id:idWpisu(args)})}
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
         if(trener)delete w.start
         Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
@@ -304,5 +346,5 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       throw e
     }
   }
-  return {importFit,pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
+  return {rejestrFit,importFit,pomiary,pomiar,ocenaBiegu,uwagaBiegu,sygnaly,otworzUwage}
 }

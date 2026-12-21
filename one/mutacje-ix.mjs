@@ -21,7 +21,7 @@ const grupy=[
   ]],
   ['lapy.test.mjs','pomiar-biegu.mjs',[
     ['trener&&importy.length&&!ocena(args,odbiorca,true)','false'],
-    ['trener?{}:{hash,lapy,mapa}','{hash,lapy,mapa}'],
+    ['trener?{}:{hash,lapy,mapa,id:idWpisu(args)}','{hash,lapy,mapa,id:idWpisu(args)}'],
     ['if(oc?.dla)','if(false)'],
     ['q.nr===nr&&(!nr||ostatni)','(!nr||ostatni)']
   ]],
