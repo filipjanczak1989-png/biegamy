@@ -98,7 +98,7 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     const [wpis]=(await s.ok('rejestrFit',{},ania)).wpisy
     const fit=await s.post('heritage',zatwierdzenie(wpis,'f1'),ania)
     assert.deepEqual(await s.ok('porownaj',{},ania),przed,'odmowa niczego nie zapisuje')
-    assert.equal(fit.s,200,'bramka FIT jest otwarta tylko dla organizacji syntetycznych bm, klub, fit. W nowej organizacji port odmawia: '+fit.s)
+    if(fit.s!==200)throw Error('bramka FIT jest otwarta tylko dla organizacji syntetycznych bm, klub, fit. W nowej organizacji port odmawia: '+fit.s)
   })
   await krok(8,'Cele',async()=>{
     const ania=one['ania/zawodnik']
@@ -208,7 +208,7 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     assert.equal(await st('decyzjePlanu',{cel:'ania'},await wejdz('tola','gorka','trener')),403,'cofnięta zgoda pozostaje cofnięta')
     assert.equal((await s.wejscie({typ:'wejdz',zeton:z.ela,org:'gorka',rola:'zawodnik'})).s,403,'odejście pozostaje odejściem')
   })
-  console.log('\nSCENARIUSZ KOŃCOWY CONVERGENCE III')
+  console.log('\nSCENARIUSZ KOŃCOWY, DOWOLNA NOWA ORGANIZACJA')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
   // Krok 7 jest zamknięty celowo: bramka FIT działa tylko w organizacjach syntetycznych. W takiej organizacji
   // ta sama droga przechodzi w convergence-odbior.test.mjs. Krok 8 czeka na polecenie zmiany dystansu celu.

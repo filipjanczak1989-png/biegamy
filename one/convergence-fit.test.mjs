@@ -392,3 +392,40 @@ test('bramka FIT: tylko organizacje syntetyczne, dopuszczenie Genesis zawęża i
   assert.deepEqual((await s.cmd(z.nowa,'swieza','wlasciciel',{typ:'dopuszczenia'})).map(d=>[d.bramka,d.stan,d.tryb]),[['import-fit','aktywne','syntetyczny']])
   assert.deepEqual([(await x.dziennik(zosia)).wpisy,(await x.sport(zosia)).biegi],[[],[]])
 })
+
+// Ograniczenia modułów, których ta gałąź nie naprawia. Test opisuje stan dzisiejszy, żeby naprawa po stronie
+// właściciela modułu wymusiła świadomą zmianę listy blokad w KANDYDAT-BETA.md.
+test('znane ograniczenie B7: zatwierdzonego biegu nie da się wycofać bez zgody trenera ani wrócić do pierwszego pliku',async t=>{
+  const x=await swiat(t),{s,st}=x
+  let ania=await x.wejdz('ania')
+  const ela=await x.wejdz('ela')
+  await znajomosc(x,ania,ela)
+  const start=utc('2026-12-21T07:00:00Z')
+  const w=await x.bieg('ania',ania,start)
+  await s.her(ania,zatwierdzenie(w,'a'))
+  const przed=await x.sport(ania)
+  await s.her(ania,{typ:'udostepnij',id:przed.biegi[0].id,wersja:przed.wersja,widok:'znajomi',pola:'dystans',klucz:'u',zgoda:true})
+  const [wpis]=(await s.her(ela,{typ:'stan'})).wpisy
+  assert.equal(wpis.autor,'ania')
+  // Po odebraniu zgody zawodniczka nie wycofa ani nie poprawi własnego, zatwierdzonego biegu.
+  await s.ok('zgoda',{tak:false},ania)
+  ania=await x.wejdz('ania')
+  const wycofaj=()=>st('importFit',plik(okrazenia(start),{nr:13,id:w.id,wycofaj:true}),ania)
+  assert.equal(await wycofaj(),403)
+  assert.equal(await st('importFit',plik(okrazenia(start,dluzej(500)),{nr:13,id:w.id}),ania),403)
+  assert.deepEqual((await x.dziennik(ania)).wpisy.map(e=>e.metry),[METRY],'bieg nadal się liczy')
+  // To, co już opublikowała, cofa zawsze sama.
+  await s.her(ania,{typ:'cofnij',id:wpis.id,klucz:'c'})
+  assert.deepEqual((await s.her(ela,{typ:'stan'})).wpisy,[])
+  // Po zmianie trenera także nie, nawet z nową zgodą: partia należy do poprzedniej współpracy.
+  x.g.zmienTrenera('ewa',{org:'bm',zawodnik:'ania',z:'piotr',na:'tola'})
+  ania=await x.wejdz('ania')
+  await s.ok('genesis',{typ:'udziel',odbiorca:'tola',zakresy:['plan','treningi'],klucz:'n'},ania)
+  ania=await x.wejdz('ania')
+  assert.notEqual(await wycofaj(),200)
+  assert.deepEqual((await x.dziennik(ania)).wpisy.map(e=>e.metry),[METRY])
+  // Po korekcie startu nie ma powrotu do pierwszego pliku.
+  const e=await x.bieg('ela',ela,start)
+  await s.ok('importFit',plik(okrazenia(start+3600000),{nr:13,id:e.id}),ela)
+  assert.equal(await st('importFit',plik(okrazenia(start),{nr:26,id:e.id}),ela),409)
+})

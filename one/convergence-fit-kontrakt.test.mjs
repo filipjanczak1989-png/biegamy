@@ -110,11 +110,11 @@ test('adapter Heritage odrzuca podmieniony start, dzień i czas',()=>{
     const z=wersje.at(-1),wpisy=z.aktywny?[{id:'x',dostawca,zrodlo:'sprzet',dzien:z.dzien,utc:z.utc,strefa:z.strefa,metry:z.metry,czas:z.czas,ruch:z.ruch,...aktywny}]:[]
     return {wersja,cel:30000,para:undefined,wpisy,historia:[{id:'x',dostawca,zrodlo:'sprzet',dzien:z.dzien,wersje}]}
   }
-  const czytnik=()=>{
+  const czytnik=(pola=['wersja','utc','sekundy','metry','aktywna'])=>{
     const db=new DatabaseSync(':memory:')
     let m
     const one=dziennikOne(db,{kontekst:()=>({rola:'zawodnik',org:'bm',konto:'ania',rewizja:0,wygasa:Infinity}),wykonaj:()=>structuredClone(m)})
-    return n=>{m=n;return one.odczyt({id:'s',rewizja:0}).zmiany.map(z=>[z.wersja,z.utc,z.sekundy,z.metry,z.aktywna])}
+    return n=>{m=n;return one.odczyt({id:'s',rewizja:0}).zmiany.map(z=>pola.map(k=>z[k]))}
   }
   const v1=rew(1,'import',START),przyjety=[1,START,3000,10000,true]
   // Dozwolone: korekta FIT przesuwa start, dzień, czas i dystans, a po wycofaniu przywraca wpis.
@@ -152,4 +152,7 @@ test('adapter Heritage odrzuca podmieniony start, dzień i czas',()=>{
   const telefon=czytnik()
   telefon(migawka([v1],{dostawca:'telefon'}))
   assert.throws(()=>telefon(migawka([v1,v2],{dostawca:'telefon'})),RangeError,'korekta FIT od innego dostawcy')
+  // Znane ograniczenie B8 z KANDYDAT-BETA.md: bramka One nie przekazuje typu z planu, a adapter podaje
+  // odznakom każdy bieg jako spokojny. Naprawa u właścicieli modułów wymusi zmianę tej asercji.
+  assert.deepEqual(czytnik(['typ'])(migawka([v1])),[['Spokojny']])
 })
