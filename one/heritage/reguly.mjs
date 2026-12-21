@@ -1,3 +1,4 @@
+import {serialize} from 'node:v8'
 // Port wyłącznie dla zaufanej projekcji po uzgodnieniu importu. Brak wejścia HTTP.
 import {readFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -98,4 +99,20 @@ export async function ocena(zmiany,teraz,fakty={}){
   if(licznik('wygrane')>=10)ids.add('mistrz_pojedynkow')
   if(fakty.logo===true)ids.add('easter_egg')
   return [...ids].sort()
+}
+
+// Zegar reguł obejmuje warszawskie okna dnia, tygodnia i miesiąca.
+// Licznik relacji starszych niż rok jest dostarczany w faktach serwera.
+// Nie zapisujemy aktywności. Skrót porównujemy tylko w tej samej wersji reguł.
+export function projekcja(){
+  let ostatnia
+  return async function przelicz(zmiany,teraz,fakty={}){
+    wymagaj(Number.isSafeInteger(teraz)&&Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Warsaw')
+    const dzien=kluczDaty(new Date(teraz))
+    const podpis=createHash('sha256').update(serialize([wersja,dzien,zmiany,fakty])).digest('hex')
+    if(ostatnia?.podpis===podpis&&ostatnia.czas<=teraz)return [...ostatnia.ids]
+    const ids=await ocena(zmiany,teraz,fakty)
+    ostatnia={podpis,czas:teraz,ids:[...ids]}
+    return ids
+  }
 }

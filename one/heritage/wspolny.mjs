@@ -26,6 +26,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const a=el(root,'article')
       el(a,'h3',w.nazwa)
       el(a,'p',[w.data,w.plan?'cel':null,w.zgloszenie?'zgłoszenie':null,w.stan].filter(Boolean).join(' · '))
+      if(!w.stan)el(a,'small','Brak potwierdzenia udziału lub wyniku')
       if(w.wynikMs)el(a,'p','Wynik · '+w.wynikMs/1000+' s'+(w.rekord?' · rekord życiowy':''))
     }
     return
@@ -33,6 +34,9 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
     el(root,'h2','Ulice Miasta Dobra')
+    const mapa=el(root,'img','','mapa-miasta')
+    mapa.src='/assets/miasto/tlo-mapy.webp'
+    mapa.alt='Miasto Dobra · mapa ulic'
     const u=m.ulica
     if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
@@ -42,6 +46,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       el(a,'p',u.metry===null?'Brak potwierdzonego wyniku':u.metry/1000+' / '+u.celM/1000+' km · '+u.procent+'%')
       for(const [k,n] of Object.entries(u.liczby))el(a,'p',k+' · '+(n??'brak danych'))
       if(u.zrodla)el(a,'p','Przed limitami · GPS '+u.zrodla.gps+' m · sprzęt '+u.zrodla.sprzet+' m · ręcznie '+u.zrodla.recznie+' m · ponad limit '+u.zrodla.ponadLimity+' m')
+    }
+    if(m.wklad){
+      const moje=el(root,'details')
+      el(moje,'summary','Mój wkład · '+m.wklad.metry+' m')
+      for(const w of m.wklad.pozycje)el(moje,'p',w.dzien+' · '+w.zrodlo+' · '+w.metry+' z '+w.brutto+' m · rewizja '+w.wersja)
     }
     const jak=el(root,'details')
     el(jak,'summary','Skąd pochodzą kilometry i poziomy?')
@@ -74,7 +83,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Odznaki')return galeria(root,await czytaj('sport'))
   if(typ==='Cele'||typ==='Wyzwania'){
-    const {cele,post,celImportu}=await czytaj('sport')
+    const {cele,post,celImportu,celOne}=await czytaj('sport')
     if(typ==='Cele'){
       const stan=await czytaj('stan')
       if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+celImportu.suma+' m · '+celImportu.procent+'%')
@@ -85,22 +94,32 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       }
       if(!stan.osoby.some(o=>o.id===stan.kto))return el(root,'p','Aby ustawić cele, uzupełnij profil.')
       el(root,'h2','Moje cele tygodniowe')
-      const pola=['metry','sekundy','dni'].map(k=>{
+      if(celOne)el(root,'p','Cel dystansu w One · '+celOne+' m')
+      const pola=['sekundy','dni'].map(k=>{
         const a=pole(root,k,stan.cele?.[k]??'')
         a.type='number'
         a.min=1
         return [k,a]
       })
       akcja(root,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a])=>[k,a.valueAsNumber])))
-    }else for(const k of ['tydzien','miesiac']){
-      el(root,'h2',k==='tydzien'?'Ten tydzień':'Ten miesiąc')
-      for(const w of post[k]){
-        el(root,'h3',w.title)
-        el(root,'p',w.desc+' · '+w.wynik+' / '+w.target+' '+w.unit)
-        const p=el(root,'progress')
-        p.max=100
-        p.value=w.procent
-        p.setAttribute('aria-label',w.title)
+    }else{
+      const rok=cele.find(w=>w.okres==='rok')
+      if(rok)el(root,'p','W tym roku · '+rok.metry+' m · '+rok.dni+' dni biegu')
+      for(const k of ['tydzien','miesiac']){
+        el(root,'h2',k==='tydzien'?'Ten tydzień':'Ten miesiąc')
+        for(const w of post[k]){
+          el(root,'h3',w.title)
+          el(root,'p',w.desc+' · '+w.wynik+' / '+w.target+' '+w.unit)
+          const p=el(root,'progress')
+          p.max=100
+          p.value=w.procent
+          p.setAttribute('aria-label',w.title)
+        }
+      }
+      el(root,'h2','Wydarzenia specjalne')
+      for(const w of post.archiwum){
+        el(root,'h3',w.od+' – '+w.koniec)
+        el(root,'p',w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
       }
     }
     return
@@ -177,7 +196,14 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       akcja(d,'Zapraszam i udostępniam wynik','pojedynek',o.id,()=>({dni:dni.valueAsNumber,tryb:rodzaj.value,zgoda:true}))
     }
     strony()
-    for(const id of stan.blokady)akcja(root,'Odblokuj '+id,'odblokuj',id)
+    async function blokady(po=null,n=0){
+      const wynik=await api('heritage',{typ:'strona',lista:'blokady',po})
+      for(const id of wynik.blokady)akcja(root,'Odblokuj profil '+(++n),'odblokuj',id)
+      if(wynik.nastepna){
+        const btn=przycisk(root,'Dalsze blokady',async()=>{await blokady(wynik.nastepna,n);btn.remove()})
+      }
+    }
+    if(stan.blokady.length)await blokady()
     return
   }
   el(root,'h2','Treningi znajomych')
@@ -190,8 +216,14 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(!ja)el(root,'p','Zacznij od uzupełnienia profilu.')
   if(ja&&stan.mozePisac){
-    const sport=await czytaj('sport')
-    for(const b of sport.biegi){
+    const wpis=el(root,'article')
+    const poleWpisu=pole(wpis,'Nowy wpis')
+    poleWpisu.maxLength=280
+    const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
+    akcja(wpis,'Dodaj wpis','post',null,()=>({tresc:poleWpisu.value,widok:odbiorcy.value}))
+    let sport
+    try{sport=await czytaj('sport')}catch{el(root,'p','Udostępnianie treningów chwilowo niedostępne.')}
+    for(const b of sport?.biegi??[]){
       const a=el(root,'details')
       el(a,'summary','Udostępnij · '+new Date(b.utc).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})+' · '+b.metry+' m · '+b.zrodlo)
       const pola=lista(a,'Treść wpisu',[['dystans',b.metry+' m'],['dystans-czas',b.metry+' m · '+b.sekundy+' s']])
@@ -208,16 +240,41 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const a=el(root,'article')
     el(a,'h3',w.nazwa)
     el(a,'p',w.tresc)
+    if(w.edytowano)el(a,'small','Po edycji')
+    if(w.autor!==stan.kto&&ja&&stan.mozePisac&&!w.ukryty){
+      const b=akcja(a,w.brawo?'Cofnij brawo':'Brawo','reakcja',w.id,()=>({brawo:!w.brawo}))
+      b.setAttribute('aria-pressed',String(w.brawo))
+    }
+    if(w.brawa)el(a,'p','Brawa · '+w.brawa)
     if(w.autor===stan.kto){
+      if(w.rodzaj==='tekst'&&!w.ukryty&&stan.mozePisac){
+        const d=el(a,'details')
+        el(d,'summary','Edytuj wpis')
+        const zmiana=pole(d,'Treść po zmianie',w.tresc)
+        zmiana.maxLength=280
+        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,rewizja:w.rewizja??0}))
+      }
+      akcja(a,'Usuń wpis','usun',w.id)
       if(w.widok==='prywatny')el(a,'p','Widoczne tylko dla Ciebie')
       else akcja(a,'Cofnij publikację','cofnij',w.id)
     }else if(ja&&stan.mozePisac)zglos(a,w.id)
     if(w.ukryty)el(a,'p','Wpis ukryty po zgłoszeniach.')
-    for(const k of w.komentarze){
-      el(a,'p',k.nazwa+' · '+k.tresc)
-      if(k.autor===stan.kto||w.autor===stan.kto)akcja(a,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))
-      if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(a,w.id,k.id)
+    function komentarze(dane,po){
+      const sekcja=el(a,'div')
+      for(const k of dane){
+        el(sekcja,'p',k.nazwa+' · '+k.tresc)
+        if(k.autor===stan.kto||w.autor===stan.kto)akcja(sekcja,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))
+        if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(sekcja,w.id,k.id)
+      }
+      if(po){
+        const btn=przycisk(sekcja,'Dalsze komentarze',async()=>{
+          const r=await api('heritage',{typ:'strona',lista:'komentarze',id:w.id,po})
+          btn.remove()
+          komentarze(r.komentarze,r.nastepna)
+        })
+      }
     }
+    komentarze(w.komentarze,w.dalej)
     if(!w.ukryty&&ja&&stan.mozePisac){
       const k=pole(a,'Komentarz')
       akcja(a,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}))

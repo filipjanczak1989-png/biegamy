@@ -2,8 +2,8 @@
 function sprawdz(ok){
   if(!ok)throw Object.assign(Error('Odśwież listę'),{kod:409})
 }
-export function strona(stan,{szukaj='',po=null,lista='wpisy'}={}){
-  sprawdz(['wpisy','osoby','pojedynki'].includes(lista)&&typeof szukaj==='string'&&szukaj.length<=64)
+export function strona(stan,{szukaj='',po=null,id,lista='wpisy'}={}){
+  sprawdz(['wpisy','osoby','pojedynki','blokady','komentarze'].includes(lista)&&typeof szukaj==='string'&&szukaj.length<=64)
   const fraza=szukaj.trim().toLocaleLowerCase('pl')
   const osoby=new Map(stan.osoby.map(o=>[o.id,o]))
   const autor=id=>osoby.get(id)?.nazwa
@@ -20,12 +20,27 @@ export function strona(stan,{szukaj='',po=null,lista='wpisy'}={}){
     return wynik
   }
   let nastepna=null
+  const komentarz=z=>({...z,nazwa:autor(z.autor)})
+  if(lista==='komentarze'){
+    const w=stan.wpisy.find(w=>w.id===id)
+    sprawdz(w)
+    return {komentarze:paginacja(w.komentarze,lista).map(komentarz),nastepna}
+  }
+  if(lista==='blokady')return {blokady:paginacja(stan.blokady.map(id=>({id})),lista).map(x=>x.id),nastepna}
   const ja=osoby.get(stan.kto)
   const profile=paginacja(stan.osoby.filter(o=>o!==ja&&pasuje(o.nazwa)),'osoby')
   const wpisy=paginacja(stan.wpisy.filter(w=>pasuje(w.tresc)||pasuje(autor(w.autor))),'wpisy')
-    .map(w=>({...w,nazwa:autor(w.autor),komentarze:w.komentarze.map(z=>({...z,nazwa:autor(z.autor)}))}))
+    .map(w=>({...w,nazwa:autor(w.autor),komentarze:w.komentarze.slice(0,12).map(komentarz),dalej:w.komentarze.length>12?w.komentarze[11].id:null}))
   const pojedynki=paginacja([...stan.pojedynki].reverse(),'pojedynki')
     .map(d=>({...d,rywal:autor(d.od===stan.kto?d.do:d.od)??'Uczestnik'}))
   return {kto:stan.kto,mozePisac:stan.mozePisac,cele:stan.cele,osoby:ja?[ja,...profile]:profile,
-    blokady:lista==='osoby'?stan.blokady:[],wpisy,pojedynki,nastepna}
+    blokady:lista==='osoby'?stan.blokady.slice(0,12):[],wpisy,pojedynki,nastepna}
+}
+
+// Zgodność z dawnym stanem także po zapisie. Nigdy nie przesyłaj agregatu.
+export function skrot(s){
+  const wpisy=strona(s).wpisy
+  const osoby=strona(s,{lista:'osoby'}).osoby
+  return {kto:s.kto,cele:s.cele,mozePisac:s.mozePisac,osoby,wpisy,
+    pojedynki:s.pojedynki.slice(-12),blokady:s.blokady.slice(0,12)}
 }

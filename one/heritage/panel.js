@@ -76,7 +76,8 @@ function akcja(nazwa,typ,id,dane=()=>({}),klasa=''){
     const q={typ,id,...dane()}
     const podpis=JSON.stringify(q)
     if(proba?.podpis!==podpis)proba={podpis,klucz:crypto.randomUUID()}
-    stan=await api({...q,klucz:proba.klucz})
+    await api({...q,klucz:proba.klucz})
+    stan=await api({typ:'stan'})
     await rysuj()
   }),klasa)
 }

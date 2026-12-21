@@ -3,6 +3,12 @@ import {registerHooks} from 'node:module'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 const mutacje=[
+  ['one','fable','poprzednie.every(w=>znane.has(w.para))','true'],
+  ['spolecznosc','fable',".filter(d=>d.stan==='oczekuje').length<oczekujace",".filter(d=>d.stan==='oczekuje').length<=oczekujace"],
+  ['spolecznosc','fable','===dzien).length<dziennie','===dzien).length<=dziennie'],
+  ['strony','fable','w.komentarze.slice(0,12)','w.komentarze'],
+  ['most','fable',"!Object.hasOwn(q,'metry')","true"],
+  ['spolecznosc','fable','&&profil(r.od)&&profil(r.do)',''],
   ['pojedynek','ekosystem','w.org!==p.org','false'],
   ['starty','ekosystem',"['F6','organizator'].includes(r.zrodlo)",'true'],
   ['zdjecia','ekosystem','JSON.stringify(zgoda())===JSON.stringify(przed)','true'],

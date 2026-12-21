@@ -21,7 +21,7 @@ export function dziennikOne(db,p,zegar=Date.now){
     return {org:k.org,konto:k.konto,rewizja:k.rewizja}
   }
   function odczyt(s){
-    const k=dostep(s),args=[k.org,k.konto]
+    const k=dostep(s)
     function pobierz(){
       wymagaj(hash(dostep(s))===hash(k))
       const m=p.wykonaj(s.id,'porownaj',{})
@@ -30,11 +30,16 @@ export function dziennikOne(db,p,zegar=Date.now){
       wymagaj(Number.isSafeInteger(m.wersja)&&m.wersja>=0)
       return m
     }
-    const m=pobierz(),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
+    return przyjmij(k,pobierz)
+  }
+  // Port wewnętrzny serwera. Dostawca obu stron weryfikuje zakres pojedynku.
+  function przyjmij(k,pobierz){
+    const args=[k.org,k.konto],m=pobierz(),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
     function sprawdzAktualnosc(){
       const teraz=pobierz(),v=stan.get(...args)
       wymagaj(teraz.cel===cel&&v?.v===wersja&&v.h===h&&teraz.wersja===wersja&&hash([teraz.wpisy,teraz.historia])===h)
     }
+    wymagaj(!m.para&&Number.isSafeInteger(wersja)&&wersja>=0)
     const zmiany=[]
     db.exec('SAVEPOINT import_one')
     try{
@@ -62,7 +67,9 @@ export function dziennikOne(db,p,zegar=Date.now){
         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
           metry:z.metry,sekundy:w.czas,typ:'Spokojny',utc:w.utc,zrodlo:w.zrodlo}))
       }
-      wymagaj(!mapa.size)
+      // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
+      const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)
+      wymagaj(!mapa.size&&poprzednie.every(w=>znane.has(w.para)))
       aktywnosci(zmiany,zegar())
       db.prepare('INSERT OR REPLACE INTO heritage_stan VALUES(?,?,?,?)').run(...args,wersja,h)
       sprawdzAktualnosc()
@@ -70,5 +77,8 @@ export function dziennikOne(db,p,zegar=Date.now){
     }catch(e){db.exec('ROLLBACK TO import_one; RELEASE import_one');throw e}
     return Object.freeze({...k,zakres:'sport',cel,wersja,zmiany:Object.freeze(zmiany),sprawdzAktualnosc})
   }
-  return {odczyt,dostep}
+  function sprawdzWynik(org,konto,m){
+    przyjmij({org,konto},()=>m)
+  }
+  return {odczyt,dostep,sprawdzWynik}
 }
