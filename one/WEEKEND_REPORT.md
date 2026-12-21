@@ -137,3 +137,11 @@ Kod 7b8968db. [Sprawdzenie odcinków przed zapisem](widoki/xiv-odcinki.jpg). Tre
 ## Odbiór po edytorze i dodatkowa poprawka Podcast Studio
 
 Świeży klon df8b03ae obejmuje edytor i raporty. Wykonano pełną regresję 5091 zaliczonych, 0 błędów, 1 pominięcie. Późniejszy [Stop](widoki/xix-stop.jpg) ma osobne próby. Bez zmian w APK i statusach wymagań.
+
+## Iron Engine • od 7b4ea946 do 59a42ab1dc677853ea913cdeba3920d7c3bdd430
+
+- Realizator może wycofać próbną zgodę w drugim oknie. Kolejka obsługuje ostrzeżenia i anulowanie. Brakuje odbioru OBS i odsłuchu.
+- Trener tworzy czasowe i mieszane odcinki z zakresem tempa, strefą i kadencją. Eksportuje wybrany sezon. Błąd kopiowania różnych czasów tego samego dnia poprawiony. Brak przypisania okrążeń do etapów.
+- Recepcja potwierdza jedno z pięciu stanowisk, klient widzi je w paszporcie. Wyłącznie tryb ręczny. Kontrola wersji bazy odczytuje sam numer.
+- Zawodnik wraca do wcześniejszych okresów żywienia. Wersja lokalna 0.9 przeszła kontrolę statyczną i przeglądarkowy test zmiany plików. Instalacja niepotwierdzona.
+- Wszystkie 179 pozycji zachowały klasyfikację. 15 ograniczonych integracji, 47 w toku, 76 demonstratorów, 27 nierozpoczętych, 9 sprzęt i 5 zgoda. Osobno 15 innowacji z dodatkowymi dowodami INN-01, INN-03 i INN-12. Zero awansów całych wymagań. Szczegóły w EXECUTION_LEDGER.md i TEST_RESULTS.md.

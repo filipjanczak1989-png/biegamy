@@ -1,14 +1,14 @@
 # BiegaMy One • próba na telefonie bez serwera
 
-## Samsung z Androidem 13 • 0.6-local
+## Samsung z Androidem 13 • 0.9-local
 
 Pierwsza próba właściciela zatrzymała się po rozpoznaniu nazwy. Nie ustalono wersji pliku na telefonie ani kodu błędu. Sama nazwa nie potwierdza pełnego transferu, podpisu lub instalacji. Kod WebView startuje dopiero po uruchomieniu aplikacji.
 
 1. Jeżeli instalacja nadal trwa, nie uruchamiaj drugiej. Zapisz dokładny komunikat i etap. W razie potrzeby użyj dostępnego przycisku Anuluj. Nie kasuj danych instalatora ani wcześniejszej aplikacji.
-2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.6-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
-3. Skopiuj plik do osobnego folderu 0.6-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 832 930 bajtów. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
+2. Na komputerze otwórz PAKIETY-APK.cmd, następnie 0.9-local. W PowerShell w tym katalogu sprawdź `(Get-FileHash .\app-debug.apk).Hash -eq (Get-Content .\app-debug.apk.sha256 -Raw).Split(' ')[0]`. Wynik musi być True.
+3. Skopiuj plik do osobnego folderu 0.9-local w pamięci wewnętrznej telefonu. Sprawdź wolne miejsce i rozmiar 2 840 765 bajtów. Jeśli chcesz potwierdzić transfer, skopiuj plik z telefonu z powrotem do nowego folderu na komputerze i porównaj jego Get-FileHash z oryginałem.
 4. W Ustawieniach w sekcji Aplikacje sprawdź, czy próba jest już zainstalowana. Uruchom APK raz z aplikacji Moje pliki. Aktualizacja z tego samego zestawu powinna zachować dane. Jeśli pojawi się ostrzeżenie o blokadzie, konflikcie lub żądanie odinstalowania, zatrzymaj próbę. Nie wyłączaj Play Protect, ochrony producenta ani zasad profilu służbowego.
-5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.6-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
+5. Zanotuj godzinę, czas oczekiwania, nazwę etapu, wersję poprzedniej instalacji i treść komunikatu bez danych osób. Jeśli pojawi się Otwórz, potwierdź wersję 0.9-local w informacjach o aplikacji i wykonaj poniższą próbę offline. Oddziel problem instalatora od pustego ekranu po uruchomieniu.
 
 Możliwe przyczyny obejmują konflikt pakietu o tym samym identyfikatorze z innym podpisem, próbę obniżenia wersji, brak miejsca, niekompletną kopię lub zatrzymanie przez zabezpieczenia. Żadna nie jest potwierdzona. [Stany instalatora Androida](https://developer.android.com/reference/android/content/pm/PackageInstaller).
 
@@ -73,3 +73,5 @@ Alpha XI • 0.6-local. SHA-256 pliku odbiorowego 769c9288d4a47445d21d8f76a36aec
 Alpha XII • sprawdź wersję 0.7-local. Zachowaj starsze archiwum. W Jedzeniu dodaj produkt, ułóż przepis, ustaw własny cel i wstaw porcję. Sprawdź energię tygodnia, zamknij aplikację i otwórz bez sieci. Porównaj przepis, cel oraz zapis. Brak automatycznej synchronizacji.
 
 0.8-local • zachowaj dane poprzedniej wersji i nie wyłączaj zabezpieczeń. Po aktualizacji sprawdź wpisy i historię offline. Ustaw cele w gramach. Utwórz przepis, zapisz porcję, podwój gramaturę składnika w przepisie i ponownie uruchom aplikację. Pierwsza porcja musi zachować wartości. W podsumowaniu tygodnia porównaj tylko dni z celem i kompletnymi wpisami. Pakiet lokalny nie zawiera serwera, Voice Lab ani obsługi studia.
+
+Próba 0.9 • SHA-256 f6192c2e384047d94c70f53b54e5a9c93dec9be3284d64eab28e798f82aad041. Przed aktualizacją zanotuj wersję i liczbę testowych wpisów. Po instalacji otwórz Jedzenie bez internetu. W sekcji Bilans 7 dni wybierz koniec okresu, Podsumuj tydzień, 7 dni wcześniej, Do dzisiaj. Sprawdź daty, energię i cel obowiązujący w każdym dniu. Po ponownym uruchomieniu powtórz odczyt. Nie kasuj danych. Jeśli instalator nie kończy pracy, zachowaj komunikat i etap. Weryfikacja statyczna pakietu nie wyjaśnia zawieszenia instalatora.

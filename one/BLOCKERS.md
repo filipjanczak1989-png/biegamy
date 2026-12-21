@@ -51,3 +51,5 @@ Po Alpha XII • brak potwierdzenia aktualizacji na Samsungu, pomiaru głośnika
 APP-004 • odcinki dystansowe są dostępne w lokalnym Coach Pro. Brakuje kontraktu wykonania odcinków czasowych i pomiarów międzyczasów w tym przepływie. Bez kwalifikacji sprzętowej.
 
 Podcast • próba opóźnienia i Enter nie potwierdza fizycznego dźwięku, mikrofonu, pracy OBS ani licencji konkretnych wag. Smart Mirror i telefon nadal wymagają osobnego odbioru.
+
+Iron Engine • Nieznany wynik instalacji na Samsungu Android 13 dla 0.9. Wymaga ręcznej próby właściciela z zachowaniem wcześniejszych danych. Odsłuch fizyczny, przechwycenie w OBS, rzeczywiste czujniki i zgodność sprzętu pozostają otwarte. Brak zgody na pobieranie wag, emulator i nowe składniki SDK. CP-04 wymaga identyfikacji etapów importu oraz jawnego rozstrzygnięcia niejednoznacznego dnia. Wspólne widoki Coach Pro i Studio działają w lokalnej usłudze, nie są częścią offline APK.

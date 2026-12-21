@@ -114,3 +114,5 @@ CP-01 i CP-05 • kod 0d7133ea602247cb7b74f92d1062e31d182a3afe. Testy i ogranicz
 
 ## NUT-02, NUT-04 i APP-009 • bilans w archiwum
 P1 IMPLEMENTED dla 7 dni do daty użytkownika. jadlo.mjs i posilki.mjs wspólne dla serwera i pakietu offline. Obecna autoryzacja kuchni, własny IndexedDB lub lokalny SQLite. Bez zmiany zapisów. Cel i energia wyłącznie za wspólne dni, jawna liczba dni bez wpisu. Testy zywienie, mobilny i klub 21/21, Chrome --telefon z polską północą i restartem strony. [Bilans](widoki/iron-bilans.jpg). Nadal brak planowania i ulubionych. Wersja 0.9 ma osobny katalog zasobów. Kolejny krok to sprawdzenie APK oraz zachowania danych po zmianie pakietu.
+
+NUT-02 • źródła 59a42ab1dc677853ea913cdeba3920d7c3bdd430, 0.9-local, podpis v2 i zgodność zasobów potwierdzone. Chrome z zasobami 0.8 → 0.9 w tym samym profilu. Odbiór urządzenia BLOCKED. Bez publikacji.
