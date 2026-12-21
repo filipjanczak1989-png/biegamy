@@ -74,7 +74,7 @@ export function klub(plik=':memory:'){
     const korekty=(org,konto)=>poprawki.all(org,konto).map(w=>JSON.parse(w.klucz))
     async function ocenaImportu(stan){
       const {ocena}=await import('./odznaki.mjs')
-      const logi=stan.wpisy.map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
+      const logi=stan.wpisy.filter(w=>!w.wersja).map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
       return ocena(logi,Date.parse('2026-01-01T12:00Z'))
     }
     async function koryguj(p,s,q){
@@ -122,7 +122,7 @@ export function klub(plik=':memory:'){
     }
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const podcast=odcinek(db)
-    const kalendarz=terminy(db)
+    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args))
     const importy=bramka(db,kalendarz)
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)

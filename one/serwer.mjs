@@ -84,7 +84,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -128,6 +128,15 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='grupaBiegow')wynik=uslugi.terminy.grupa(p,sesja,q)
       else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
+      else if(typ==='podgladFit')wynik=uslugi.importy.podglad(p,sesja,q)
+      else if(typ==='rozstrzygnijFit')wynik=uslugi.importy.rozstrzygnij(p,sesja,q)
+      else if(typ==='heritage'&&q.typ==='zatwierdzImport'){
+        const {typ:akcja,...ref}=q
+        const {stan,dziennik}=uslugi.importy.port(p).zatwierdz(sesja,ref,()=>{
+          if(p.kontekst(sesja).rewizja!==rewizja)throw Object.assign(Error(),{kod:409})
+        })
+        wynik={stan,dziennik}
+      }
       else if(typ==='rejestrFit'||typ==='importFit'||typ==='sygnaly'||typ==='otworzUwage'||typ==='pomiar'||typ==='pomiary'||typ==='ocenaBiegu'||typ==='uwagaBiegu')wynik=uslugi.terminy[typ](p,sesja,q)
       else if(typ==='zlecBieg')wynik=uslugi.terminy.zapisz(p,sesja,q)
       else if(typ==='historiaSerii'){

@@ -19,7 +19,7 @@ function sprawdz(q){
 }
 
 // Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
-export function terminy(db){
+export function terminy(db,wycofajImport){
   db.exec(`CREATE TABLE IF NOT EXISTS plan_biegow(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,
     wersja INTEGER NOT NULL,id INTEGER NOT NULL,data TEXT NOT NULL,
@@ -312,9 +312,9 @@ export function terminy(db){
     }
     return dni
   }
-  const poWersji=zapytanie(`SELECT metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
+  const poWersji=zapytanie(`SELECT id,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.
@@ -325,7 +325,7 @@ export function kalendarzBiegow(stan){
     // Nie dopasowuj importu do innej jednostki w niejednoznacznym dniu.
     const mieszane=new Set(stan.plan.filter(czasPlanu).map(w=>w.data))
     const plany=stan.plan.filter(w=>daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
-      id:'bieg-'+w.id,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
+      id:'bieg-'+w.id,wersja:w.wersja,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
     }))
     return {org,konto,zawodnik,plany}
   }

@@ -25,10 +25,24 @@ function zestaw(plany,wpisy){
     dni.get(w.date).push(w)
   }
   const zajete=new Set()
+  // FIT ma zatwierdzoną tożsamość wersji. Zarezerwuj ją przed
+  // starszym podglądem próbki, także przy dwóch biegach jednego dnia.
+  const celeFit=new Map()
+  for(const w of wpisy){
+    if(w.dostawca!=='fit')continue
+    const plan=plany.find(x=>x.id==='bieg-'+w.bieg&&x.wersja===w.plan&&x.status==='planned')
+    if(!plan||zajete.has(plan.id))continue
+    zajete.add(plan.id)
+    celeFit.set(w,plan.id)
+  }
   // Kolejność rozstrzygniętego dziennika odpowiada kolejności importu.
   return wpisy.map(w=>{
     wymagaj(['gps','sprzet','recznie'].includes(w.zrodlo))
     const data=dzien(w.utc)
+    if(w.dostawca==='fit'||w.wersja){
+      const id=celeFit.get(w)??null
+      return {id:w.id,dostawca:w.dostawca,metry:w.metry,data,domkniecie:id,planned_training_id:id}
+    }
     const kandydaci=(dni.get(data)??[]).filter(p=>!zajete.has(p.id))
     const plan=wybierzPlanDoDomkniecia(kandydaci,w.training_type)
     const log={dostawca:w.dostawca,id:w.id,data,metry:w.metry}
@@ -50,7 +64,8 @@ export async function podgladImportu(p,sesja,odczyt,cel){
   const raport=stan()
   if(raport.para)return {stan:'konflikt',wyniki:[]}
   if(!raport.wpisy.length)return {stan:'brak wpisów',wyniki:[]}
-  const daty=[...new Set(raport.wpisy.map(w=>dzien(w.utc)))]
+  const wpisy=raport.wpisy.map(w=>w.dostawca==='fit'&&p.rozmowa(sesja,konto)!==w.trener?{...w,bieg:null}:w)
+  const daty=[...new Set(wpisy.map(w=>dzien(w.utc)))]
   // Zostaw czas na wyświetlenie historii przed limitem klienta HTTP.
   const kontrola=new AbortController()
   let timer,dane
@@ -73,7 +88,7 @@ export async function podgladImportu(p,sesja,odczyt,cel){
   wymagaj(dane?.org===k.org&&dane.konto===konto&&Array.isArray(dane.plany))
   wymagaj(typeof dane.zawodnik==='string'&&dane.zawodnik.length)
   wymagaj(dane.plany.every(w=>w?.athlete_id===dane.zawodnik&&daty.includes(w.date)))
-  return {stan:'podgląd',wyniki:zestaw(dane.plany,raport.wpisy)}
+  return {stan:'podgląd',wyniki:zestaw(dane.plany,wpisy)}
 }
 
 // Projekcja tylko z dwóch zatwierdzonych dzienników. Brak trwałego drugiego licznika.

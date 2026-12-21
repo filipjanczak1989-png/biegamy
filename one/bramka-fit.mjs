@@ -34,7 +34,7 @@ export function bramka(db,terminy){
       const przed=stan()
       wymagaj(!przed.para,409)
       const wynik=fn(k,przed,stan)
-      potwierdz()
+      wymagaj(!potwierdz()?.then,409)
       const teraz=p.kontekst(s)
       wymagaj(['rola','org','konto','rewizja'].every(x=>teraz[x]===k[x])&&!teraz.zablokowane,409)
       db.exec('COMMIT')
@@ -54,7 +54,7 @@ export function bramka(db,terminy){
         return {powtorzenie:true}
       }
       wymagaj(!m.wpisy.some(x=>pokrycie(w,x)),409)
-      zapisz(k,{...w,wersja:1,typ:'import',aktywny:true})
+      zapisz(k,{...w,odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true})
       return {powtorzenie:false}
     })
   }
@@ -74,8 +74,82 @@ export function bramka(db,terminy){
       return {wersja:m.wersja+1}
     })
   }
-  function port(p){
-    return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args)}
+  const zapamietaj=db.prepare('INSERT INTO decyzje_fit VALUES(?,?,?,?,?)')
+  const pokwitowanie=db.prepare('SELECT podpis,wynik FROM decyzje_fit WHERE org=? AND konto=? AND klucz=?')
+  const poprzednia=db.prepare(`SELECT wynik FROM decyzje_fit WHERE org=? AND konto=?
+    AND json_extract(wynik,'$.id')=? AND json_extract(wynik,'$.wersja')=? LIMIT 1`)
+  function zatwierdz(p,s,ref,potwierdz,wybor=null){
+    wymagaj(ref&&Object.keys(ref).sort().join()==='id,klucz,plan,wersja'&&
+      typeof ref.id==='string'&&/^[a-f0-9]{64}$/.test(ref.id)&&
+      typeof ref.klucz==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(ref.klucz)&&
+      [ref.plan,ref.wersja].every(x=>Number.isSafeInteger(x)&&x>0)&&typeof potwierdz==='function')
+    return transakcja(p,s,(k,m,stan)=>{
+      const w=terminy.partiaDziennika(p,s,ref)
+      // Tylko lokalne organizacje syntetyczne. Plik klienta nie poświadcza urządzenia.
+      wymagaj(['bm','klub','fit'].includes(k.org),403)
+      const args=[k.org,k.konto],klucz=[...args,(wybor?'rozstrzygnijFit/':'zatwierdzImport/')+ref.klucz]
+      const podpis=JSON.stringify([ref.id,ref.plan,ref.wersja,wybor])
+      const zapis=pokwitowanie.get(...klucz)
+      wymagaj(!zapis||zapis.podpis===podpis,409)
+      const wczesniej=zapis??poprzednia.get(...args,w.id,w.partia)
+      if(wczesniej){
+        const wynik=JSON.parse(wczesniej.wynik)
+        const aktywny=m.wpisy.find(x=>x.id===wynik.wpis&&x.dostawca===wynik.dostawca)
+        wymagaj(aktywny&&(!wybor||zapis)&&m.wersja>=wynik.dziennik,409)
+        wymagaj(wynik.stan==='duplikat'?pokrycie(w,aktywny):aktywny.partia===w.partia,409)
+        if(!zapis)zapamietaj.run(...klucz,podpis,wczesniej.wynik)
+        return wynik
+      }
+      const stary=m.historia.find(x=>tenSam(w,x))?.wersje.at(-1)
+      const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x))
+      const [inny]=kolizje
+      if(wybor){
+        wymagaj(kolizje.length===1&&wybor.dziennik===m.wersja&&
+          wybor.dostawca===inny.dostawca&&wybor.wpis===inny.id,409)
+      }else wymagaj(!kolizje.length,409)
+      const duplikat=wybor?.wybor==='duplikat'
+      wymagaj(!duplikat||!stary?.aktywny,409)
+      if(!duplikat){
+        zapisz(k,{...w,odbiorca:p.odbiorcaOceny(s,k.konto),wersja:(stary?.wersja??0)+1,aktywny:true,
+          typ:stary?'korekta FIT':'import',decyzja:wybor})
+      }
+      const cel=duplikat?inny:w
+      const po=stan()
+      wymagaj(!po.para&&po.wpisy.filter(x=>tenSam(x,cel)).length===1&&
+        po.historia.find(x=>tenSam(x,cel))?.wersje.at(-1)?.aktywny,409)
+      const wynik={id:w.id,plan:w.plan,wersja:w.partia,stan:duplikat?'duplikat':'zatwierdzona',
+        dostawca:cel.dostawca,wpis:cel.id,dziennik:po.wersja}
+      zapamietaj.run(...klucz,podpis,JSON.stringify(wynik))
+      return wynik
+    },potwierdz)
   }
-  return {odczyt,telefon,popraw,port}
+  function rozstrzygnij(p,s,q){
+    const {dziennik,wybor,dostawca,wpis,...ref}=q
+    wymagaj(['osobny','duplikat'].includes(wybor)&&typeof wpis==='string'&&typeof dostawca==='string')
+    return zatwierdz(p,s,ref,()=>{},{dziennik,wybor,dostawca,wpis})
+  }
+  function wycofaj(org,konto,id,partia){
+    const w=odczyt(org,konto).findLast(x=>x.dostawca==='fit'&&x.id===id)
+    if(w?.aktywny)zapisz({org,konto},{...w,typ:'wycofaj',aktywny:false,wersja:w.wersja+1,wycofanoW:partia})
+  }
+  function podglad(p,s,ref){
+    wymagaj(ref&&Object.keys(ref).sort().join()==='id,plan,wersja')
+    const k=p.kontekst(s)
+    const w=terminy.partiaDziennika(p,s,ref)
+    const m=p.wykonaj(s,'porownaj',{})
+    wymagaj(!m.para,409)
+    const wpis=m.wpisy.find(x=>tenSam(x,w))
+    const decyzja=poprzednia.get(k.org,k.konto,w.id,w.partia)
+    const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x))
+    const wynik=decyzja&&JSON.parse(decyzja.wynik)
+    if(wynik)wymagaj(wynik.stan==='duplikat'?
+      kolizje.some(x=>x.id===wynik.wpis&&x.dostawca===wynik.dostawca):wpis?.partia===w.partia,409)
+    return {dziennik:m.wersja,stan:wynik?wynik.stan:wpis?'korekta':'nowy',
+      kolizje:kolizje.map(({dostawca,id,dzien,metry})=>({dostawca,wpis:id,dzien,metry}))}
+  }
+  function port(p){
+    return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),
+      zatwierdz:(s,ref,potwierdz)=>zatwierdz(p,s,ref,potwierdz)}
+  }
+  return {odczyt,telefon,popraw,port,podglad,rozstrzygnij,wycofaj}
 }

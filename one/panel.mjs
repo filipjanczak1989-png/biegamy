@@ -161,7 +161,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','porownaj','raportSerii','plan'].includes(typ)){
+  if(['podgladFit','heritage','rozstrzygnijFit','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','porownaj','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -629,9 +629,9 @@ async function operator(){
   for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
 }
 function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
-  const wynik=celTygodnia({cel,metry:wpisy.map(w=>w.metry)})
+  const wynik=celTygodnia({cel,metry:wpisy.filter(w=>!w.wersja).map(w=>w.metry)})
   const opis=el(kontener,'section','','uwaga')
-  el(opis,'b','Import próbny · 1 stycznia 2026')
+  el(opis,'b',wpisy.some(w=>w.wersja)?'Dziennik lokalny · wszystkie daty':'Import próbny · 1 stycznia 2026')
   if(para){
     el(opis,'p','Porównanie źródeł wymaga decyzji zawodnika.')
     return
@@ -644,6 +644,12 @@ function edytujImport(d,{historia,wersja}){
   for(const w of historia){
     const stan=w.wersje.at(-1)
     const blok=el(d,'details')
+    if(w.dostawca==='fit'){
+      el(blok,'summary','FIT · '+w.dzien+' · '+(stan.aktywny?km(stan.metry):'wycofano'))
+      for(const z of w.wersje)el(blok,'p',z.wersja+'. '+z.typ+' · '+km(z.metry)+' · '+z.czas+' s · plan '+z.bieg+' · wersja '+z.plan)
+      el(blok,'p','Korektę lub wycofanie przypisania wykonasz w historii, w odcinkach biegu.')
+      continue
+    }
     const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
     el(blok,'summary',nazwa+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
     el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
@@ -698,6 +704,13 @@ async function importy(){
   const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
   el(d,'h2','Porównanie importów')
+  if(wynik.historia.some(x=>x.wersje[0].dostawca)){
+    if(wynik.historia.every(x=>x.wersje[0].dostawca)){
+      podsumowanieBiegu(d,wynik)
+      edytujImport(d,wynik)
+      return
+    }
+  }
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
   el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
   if(!wersja){
