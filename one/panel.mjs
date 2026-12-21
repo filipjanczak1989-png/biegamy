@@ -696,11 +696,15 @@ async function importy(){
     const r=el(d,'div','','linia')
     const godzina=new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:w.strefa})
     el(r,'b',w.dostawca==='telefon'?'Telefon':'Zegarek')
-    el(r,'span',godzina+' · '+km(w.metry)+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
+    el(r,'span',godzina+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
+    el(r,'span','Z importu · '+km(w.metry))
+    if(w.stan.metry!==w.metry)el(r,'strong','Po korekcie · '+km(w.stan.metry))
+    if(!w.stan.aktywny)el(r,'strong','Wycofano z raportu. Dystans nie będzie doliczony.')
+
   }
   const r=el(d,'div','','wiersz')
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
-  przycisk(r,'To dwa treningi',()=>confirm('Doliczyć drugi wpis mimo nakładania się czasu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},'Doliczono drugi wpis w próbie.'):null)
+  przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
 async function pokaz(){
   wyczysc()

@@ -1,5 +1,5 @@
 import {postep} from './postep.mjs'
-import {dziennik as dziennikImportow} from './dziennik.mjs'
+import {poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
 const identyfikator=()=>randomBytes(24).toString('hex')
@@ -494,7 +494,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         }
         historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
       }
-      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para:d.porownaj().at(0),
+      const para=d.porownaj().at(0)
+      if(para){
+        try{para.wpis.stan=poPoprawkach(para.wpis,poprawki.filter(x=>pasuje(x,para.wpis)))}
+        catch{wymagaj(false,503)}
+      }
+      return {wpisy:d.wpisy(),historia,cel:a.cel,raport:d.raport('2026-01-01'),para,
         wersja:stan.nr+poprawki.length,trwale:!!archiwum}
     }
     if(typ==='wynikGry'||typ==='historiaGry'){

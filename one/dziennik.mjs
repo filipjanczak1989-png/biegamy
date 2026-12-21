@@ -12,6 +12,24 @@ function dataLokalna(ms,strefa){
   const pola=new Intl.DateTimeFormat('sv-SE',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms)
   return ['year','month','day'].map(k=>pola.find(w=>w.type===k).value).join('-')
 }
+function poczatek(metry){
+  return {wersja:1,typ:'import',metry,aktywny:true}
+}
+function poKorekcie(stan,typ,metry){
+  const nastepna={...stan,typ,wersja:stan.wersja+1}
+  if(typ==='dystans'){
+    sprawdz(stan.aktywny&&metry!==stan.metry&&poprawnyDystans(metry))
+    nastepna.metry=metry
+  }else{
+    sprawdz(metry===undefined&&typ===(stan.aktywny?'wycofaj':'przywroc'))
+    nastepna.aktywny=!stan.aktywny
+  }
+  return nastepna
+}
+// Tylko podgląd decyzji. Oczekujący wpis nie trafia do raportu.
+export function poPoprawkach(w,poprawki){
+  return poprawki.reduce((stan,z)=>poKorekcie(stan,z.operacja,z.metry),poczatek(w.metry))
+}
 export function dziennik(){
   const zakresy=new Map()
   function otworz(org,konto){
@@ -58,7 +76,7 @@ export function dziennik(){
       sprawdz(ident(dostawca)&&ident(id))
       const k=JSON.stringify([dostawca,id])
       sprawdz(sport.has(k))
-      return zmiany.get(k)??[{wersja:1,typ:'import',metry:sport.get(k).metry,aktywny:true}]
+      return zmiany.get(k)??[poczatek(sport.get(k).metry)]
     }
     function historia(dostawca,id){
       return structuredClone(wersje(dostawca,id))
@@ -67,14 +85,7 @@ export function dziennik(){
       const lista=wersje(dostawca,id)
       const stan=lista.at(-1)
       sprawdz(stan.wersja===wersja)
-      const nastepna={...stan,typ,wersja:wersja+1}
-      if(typ==='dystans'){
-        sprawdz(stan.aktywny&&metry!==stan.metry&&poprawnyDystans(metry))
-        nastepna.metry=metry
-      }else{
-        sprawdz(metry===undefined&&typ===(stan.aktywny?'wycofaj':'przywroc'))
-        nastepna.aktywny=!stan.aktywny
-      }
+      const nastepna=poKorekcie(stan,typ,metry)
       lista.push(nastepna)
       zmiany.set(JSON.stringify([dostawca,id]),lista)
       return {...nastepna}
