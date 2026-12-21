@@ -227,3 +227,29 @@ test('Składnik sprzed wprowadzenia identyfikatorów nie przechodzi na nowy prod
   assert.equal(stan.produkty[1].id,4)
   assert.throws(()=>kuchnia(stan,{...a,data,wersja:4,produktId:1,przepisId:2},data))
 })
+
+test('Powrót zegara przez Nowy Rok zachowuje nowsze cele i korekty tego samego dnia',async()=>{
+  const {celMakro,celEnergii,porownajMakro}=await import('./posilki.mjs')
+  const starsza='2026-12-31',nowsza='2027-01-01'
+  let k=kuchnia(null,{})
+  const zapisz=(data,celMakro,celKcal)=>{
+    for(const cel of [{celMakro},{celKcal}]){
+      const q={data,wersja:k.wersja,...cel}
+      k=kuchnia(k,q,data)
+      assert.equal(kuchnia(k,q,data),k)
+    }
+  }
+  zapisz(nowsza,[90,60,250],2200)
+  zapisz(starsza,[80,50,180],2000)
+  k=JSON.parse(JSON.stringify(k))
+  assert.deepEqual(celMakro(k,nowsza),[90,60,250])
+  assert.equal(celEnergii(k,nowsza),2200)
+  const dni=[starsza,nowsza].map(data=>({data,wpisy:1,porcje:1,makro:[10,5,20]}))
+  assert.deepEqual(porownajMakro(k,dni).cel,[170,110,430])
+  zapisz(nowsza,null,null)
+  zapisz(starsza,[70,40,130],1900)
+  assert.equal(celMakro(k,nowsza),null)
+  assert.equal(celEnergii(k,nowsza),null)
+  assert.deepEqual(porownajMakro(k,dni).cel,[70,40,130])
+  assert.equal(celEnergii(k,starsza),1900)
+})

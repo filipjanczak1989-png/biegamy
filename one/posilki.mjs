@@ -162,12 +162,22 @@ export function kuchnia(stan,q,dzis){
   }else nowy[pole]=[...k[pole],wpis]
   return nowy
 }
+// Daty kalendarza YYYY-MM-DD. Zegar może się cofnąć, więc porządek
+// zapisów rozstrzyga wyłącznie między korektami na ten sam dzień.
+function obowiazujacyCel(wpisy,data){
+  let cel
+  for(const w of wpisy){
+    if(w.data<=data&&(!cel||w.data>=cel.data))cel=w
+  }
+  return cel
+}
+
 export function celEnergii(k,data){
-  return k.cele.filter(w=>w.data<=data).sort((a,b)=>a.data.localeCompare(b.data)).at(-1)?.kcal??null
+  return obowiazujacyCel(k.cele,data)?.kcal??null
 }
 
 export function celMakro(k,data){
-  return (k.celeMakro??[]).findLast(w=>w.data<=data)?.gramy??null
+  return obowiazujacyCel(k.celeMakro??[],data)?.gramy??null
 }
 // Sumy porównywalne tylko dla dni z celem i składem każdej zapisanej porcji.
 export function porownajMakro(k,dni){

@@ -66,7 +66,9 @@ const grupy=[
     ['metry<0','metry<=0']
   ]],
   ['zywienie.test.mjs','posilki.mjs',[
-    ['w.data<=data)?.gramy','w.data<data)?.gramy'],
+    ['w.data<=data&&(!cel','w.data<data&&(!cel'],
+    ['w.data>=cel.data','true'],
+    ['w.data>=cel.data','w.data>cel.data'],
     ['x>0&&x<=5000','x>=0&&x<=5000'],
     ['if(!cel)continue','if(!cel)return wynik'],
     ['wynik.braki++','wynik.puste++'],
