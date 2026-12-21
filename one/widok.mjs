@@ -34,36 +34,42 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(akcja==='nieCzekaj')return 'Opuszczono listę oczekujących.'
       return t.zapisany?'Zwolniono miejsce.':'Zarezerwowano miejsce.'
     }
+    const kolejnosc=(a,b)=>(a.data??'').localeCompare(b.data??'')||a.godzina.localeCompare(b.godzina)
+    terminy.sort(kolejnosc)
+    wpisy.sort(kolejnosc)
+    if(terminy.some(t=>!t.zapisany))el(root,'h2','Grafik i lista oczekujących')
+    const termin=t=>(t.data?t.data+' · ':'')+t.godzina
     for(const t of terminy.filter(t=>!t.zapisany)){
       const blok=el(root,'section','','zapis')
-      el(blok,'h2',t.godzina+' · '+t.nazwa)
+      el(blok,'h2',termin(t)+' · '+t.nazwa)
       if(t.pozycja){
         el(blok,'strong','Lista oczekujących · pozycja '+t.pozycja)
         el(blok,'p','Czekasz na miejsce. Gdy się zwolni, sprawdzimy karnet i dostęp. Odśwież widok przed przyjściem.')
-        przycisk(blok,'Opuść listę · '+t.godzina,()=>zmien(t,'nieCzekaj'))
+        przycisk(blok,'Opuść listę · '+termin(t),()=>zmien(t,'nieCzekaj'))
       }else if(!t.wolne){
         el(blok,'p','Brak wolnych miejsc.')
         if(wejscia){
           el(blok,'p','Gdy przyjdzie Twoja kolej, automatycznie zarezerwujemy miejsce. Wejście odliczymy dopiero w recepcji.')
-          przycisk(blok,'Dołącz do kolejki · '+t.godzina,()=>zmien(t,'czekaj'))
+          przycisk(blok,'Dołącz do kolejki · '+termin(t),()=>zmien(t,'czekaj'))
         }else el(blok,'p','Brak wejść na karnecie.')
       }
       else if(!wejscia)el(blok,'p','Brak wejść na karnecie.')
       else{
         el(blok,'p','Wolne miejsca · '+t.wolne)
-        przycisk(blok,'Zarezerwuj · '+t.godzina,()=>zmien(t),'glowny')
+        przycisk(blok,'Zarezerwuj · '+termin(t),()=>zmien(t),'glowny')
       }
     }
+    if(wpisy.length)el(root,'h2','Twoje rezerwacje i wizyty')
     for(const w of wpisy){
       const sekcja=el(root,'section','','zapis')
-      el(sekcja,'h2',w.godzina+' · '+w.nazwa)
+      el(sekcja,'h2',termin(w)+' · '+w.nazwa)
       if(!w.obecny){
         el(sekcja,'p','Zarezerwowano miejsce. Wejście potwierdzisz w recepcji.')
         const t=terminy.find(t=>t.zajecia===w.zajecia)
         if(t){
           const d=el(sekcja,'details')
           el(d,'summary','Odwołaj rezerwację')
-          przycisk(d,'Zwolnij miejsce · '+t.godzina,()=>zmien(t))
+          przycisk(d,'Zwolnij miejsce · '+termin(t),()=>zmien(t))
         }
         continue
       }

@@ -474,9 +474,66 @@ async function studio(k){
     kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
     el(root,'h2','Grafik zajęć')
     el(root,'p',s.trwale?'Rezerwacje, wejścia i raporty wizyt zostają na tym serwerze.':'Rezerwacje i raporty próbne są dostępne do restartu serwera.')
+    if(wl&&s.trwale){
+      const cykl=el(root,'details','','cykl-grafiku')
+      el(cykl,'summary','Dodaj cotygodniowe zajęcia')
+      el(cykl,'p','Wybierz wzór i pierwszą datę. Godzina obowiązuje w Polsce, także po zmianie czasu. Wyłącz pojedyncze dni przed zapisem.')
+      const r=el(cykl,'div','','wiersz')
+      const wzor=lista(r,'Wzór',s.zajecia.filter(x=>!x.data).map(x=>[x.id,x.nazwa+' · '+x.godzina+' · miejsc '+x.limit]))
+      const data=el(el(r,'label','Pierwszy termin'),'input')
+      data.type='date'
+      data.min=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+      data.max='2099-12-31'
+      data.required=true
+      const ile=el(el(r,'label','Liczba tygodni (1–12)'),'input')
+      ile.type='number'
+      ile.min=1
+      ile.max=12
+      ile.value=4
+      ile.required=true
+      const decyzja=el(cykl,'div')
+      r.oninput=()=>decyzja.replaceChildren()
+      przycisk(r,'Pokaż terminy',()=>{
+        decyzja.replaceChildren()
+        if(!data.value||data.value<data.min||data.value>data.max||!ile.validity.valid)return 'Sprawdź datę i liczbę tygodni.'
+        const q={od:data.value,wzor:wzor.value,tygodnie:ile.valueAsNumber}
+        const pola=el(decyzja,'div','','wiersz')
+        const terminy=[]
+        for(let i=0;i<q.tygodnie;i++){
+          const dzien=new Date(data.valueAsNumber+i*7*86400000).toISOString().slice(0,10)
+          if(dzien>data.max){decyzja.replaceChildren();return 'Cykl wykracza poza rok 2099.'}
+          const l=el(pola,'label','','termin-cyklu')
+          const pole=el(l,'input')
+          pole.type='checkbox'
+          pole.checked=true
+          l.append(new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short'})+' · '+dzien)
+          terminy.push([dzien,pole])
+        }
+        przycisk(decyzja,'Zapisz wybrane terminy',async()=>{
+          const wyjatki=terminy.filter(([,p])=>!p.checked).map(([data])=>data)
+          if(wyjatki.length===q.tygodnie)return 'Wybierz co najmniej jeden termin.'
+          try{
+            const wynik=await api('cyklGrafiku',{...q,wyjatki})
+            await pokaz()
+            return wynik.dodano?'Dodano do grafiku · '+wynik.dodano:'Ten cykl został już zapisany.'
+          }catch(e){
+            if(e.message!=='409')throw e
+            return 'Sprawdź zajęte daty, początek cyklu i limit grafiku. Nie dodano terminów.'
+          }
+        },'glowny')
+      })
+    }
     for(const z of s.zajecia){
       const d=el(root,'div','','linia')
-      el(d,'b',z.godzina+'   '+z.nazwa)
+      el(d,'b',(z.data?z.data+' · ':'')+z.godzina+'   '+z.nazwa)
+      if(z.odwolany){el(d,'span','Termin odwołany');continue}
+      const poTerminie=z.data&&z.data<z.dzis
+      if(poTerminie)el(d,'span','Termin minął')
+      if(wl&&z.data&&!poTerminie&&!z.lista.length&&!z.kolejka?.length){
+        const odwolaj=el(d,'details')
+        el(odwolaj,'summary','Odwołaj pusty termin')
+        przycisk(odwolaj,'Potwierdź odwołanie · '+z.data,()=>zmien('odwolajTermin',{zajecia:z.id},'Termin odwołany.'))
+      }
       el(d,'span','Zajęte miejsca · '+z.lista.length+'/'+z.limit)
       if(z.kolejka?.length){
         el(d,'span','Oczekujący · '+z.kolejka.length)
@@ -488,6 +545,7 @@ async function studio(k){
         const sesja=z.sesje?.find(w=>w.klient===kto.value)
         const wybor=s.stanowiska.filter(x=>x.miejsce===z.miejsce)
         if(sesja?.stanowisko)el(d,'span','Stanowisko · '+wybor.find(x=>x.id===sesja.stanowisko).nazwa)
+        if(!sesja&&poTerminie){el(d,'span','Bez rozpoczętej sesji');continue}
         if(!sesja){
           let pole
           if(wybor.length){
@@ -505,15 +563,17 @@ async function studio(k){
         else el(d,'strong','Raport wizyty · '+Math.floor((sesja.koniec-sesja.start)/1000)+' s · 1 wejście')
       }
       else if(z.lista.includes(kto.value)){
-        przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',dane,'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
+        if(!z.data||z.data===z.dzis)przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',dane,'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
+        if(z.data&&z.data>z.dzis)el(d,'span','Wejście w dniu wizyty')
         const rezygnacja=el(d,'details')
         el(rezygnacja,'summary','Odwołaj rezerwację')
         rezygnacja.ontoggle=()=>{
           if(rezygnacja.open&&stan.textContent==='Rezerwacja zapisana.')stan.textContent=''
         }
-        el(rezygnacja,'p',kto.selectedOptions[0].textContent+' · '+z.nazwa+' · '+z.godzina)
+        el(rezygnacja,'p',kto.selectedOptions[0].textContent+' · '+z.nazwa+' · '+(z.data?z.data+' · ':'')+z.godzina)
         przycisk(rezygnacja,'Zwolnij miejsce',()=>zmien('zwolnij',dane,'Miejsce zwolnione. Stan karnetu bez zmian.'))
       }
+      else if(poTerminie)continue
       else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',dane,'Rezerwacja zapisana.'))
       else el(d,'span','Brak miejsc')
     }

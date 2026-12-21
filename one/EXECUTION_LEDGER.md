@@ -166,3 +166,7 @@ Trust Chain • APP-015 / CP-03, P1. Skrzynka WWW, zdarzenie i odpowiedź w jedn
 APP-015 • 494f09a139207057347c09e56860fd03e88a073e • IMPLEMENTED w zakresie powiadomienia i historii zdań w WWW. 5146/0/1 i mutacje 32, 10, 116. Dowody w FABLE_HANDOFF.md i TEST_RESULTS.md. W rejestrze 179 zachowano stan częściowy. Kolejny krok CP-04 oraz test ręczny przejścia offline w dwóch oknach.
 
 CP-04 • P1 • b1f2feb547d2473924b5104b2cec89100f516ef3 • IMPLEMENTED w zakresie ograniczonego FIT na planie WWW. Plan, pomiary, zgoda, skrzynka. 34/34 celowane, dwie karty HTTP, restart trzech procesów i Chrome --biegi --fit. Zobacz REAL_WORKOUT.md. Ryzyko niejednoznacznych granic wymaga zatwierdzenia. Otwarte pliki urządzeń, GPX, zapis do dziennika i deduplikacja między dostawcami. Następne APP-004, biblioteka i dzień miesiąca.
+
+APP-004 • P1 • 3d474184d2b2d652f2378b72310f9ac1d7c56d87 • IMPLEMENTED w zakresie wyszukania jednostki aktywnego planu i wyboru daty miesiąca. Wspólny edytor, 34/34 celowane i próba Chrome po korekcie fokusu. Ograniczenia w REAL_WORKOUT.md. Wykryto CP04-PRIV-01.
+
+CP04-PRIV-01 • P0 • 77c65285afcc6cd5609e61eb452cf66afdefa431 • VERIFIED w lokalnym kontrakcie udostępnienia FIT, bez kwalifikacji urządzenia. Chrome przed i po zgodzie, 5159/0/1 i trzy procesy. Ryzyko wcześniejszego zapisania danych przez odbiorcę. Zobacz SECURITY_AUDIT.md. Następny krok ORG-012.

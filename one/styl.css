@@ -201,3 +201,6 @@ label[hidden]{display:none}
 .dni-biegow span{font-size:.8rem;color:#ddd}
 .dni-biegow button{padding:0;font-size:.88rem}
 .linia[hidden]{display:none}
+
+.cykl-grafiku .termin-cyklu{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:1rem;cursor:pointer}
+.termin-cyklu input{width:20px;min-height:20px;accent-color:#e8561e}

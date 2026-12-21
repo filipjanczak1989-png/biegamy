@@ -9,7 +9,7 @@ const wymagaj=(ok,kod=403)=>{
 const zdolnosci={
   zawodnik:['czekaj','nieCzekaj','zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
   trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
-  wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
+  wlasciciel:['studio','cyklGrafiku','odwolajTermin','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
   pracownik:['studio','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
   administrator:['studio','branding','paruj','uniewaznij'],
   klub:['wydarzenia'],
@@ -45,7 +45,50 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function wolne(o,id){
     return !o.zajecia.some(z=>z.sesje?.some(w=>w.stanowisko===id&&w.koniec===null))
   }
+  const warszawa=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
+  function przygotujGrafik(o,typ,q,czas,miejsca,historyczny){
+    wymagaj(Number.isSafeInteger(czas)&&czas>=0,503)
+    const dzis=warszawa.format(czas)
+    const klucze=Object.keys(q).sort().join()
+    if(typ==='odwolajTermin'){
+      wymagaj(klucze==='zajecia'&&!historyczny,400)
+      const z=znajdz(o.zajecia,q.zajecia)
+      wymagaj(z.data&&(!miejsca||miejsca.includes(z.miejsce)))
+      if(z.odwolany)return null
+      wymagaj(z.data>=dzis&&!z.lista.length&&!z.kolejka?.length,409)
+      return {dodano:0,zastosuj:()=>{z.odwolany=true}}
+    }
+    wymagaj(klucze==='od,tygodnie,wyjatki,wzor',400)
+    const {wzor,od,tygodnie,wyjatki}=q
+    const z=miejsca?znajdz(o.zajecia,wzor):historyczny
+    wymagaj(z&&!z.data&&z.id===wzor&&(!miejsca||miejsca.includes(z.miejsce)))
+    wymagaj(o.miejsca.some(x=>x.id===z.miejsce)&&typeof z.nazwa==='string'&&z.nazwa.length&&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0,503)
+    const zapis={id:wzor,nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit}
+    wymagaj(typeof od==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(od)&&
+      Number.isInteger(tygodnie)&&tygodnie>=1&&tygodnie<=12&&Array.isArray(wyjatki)&&wyjatki.length<tygodnie,400)
+    const poczatek=Date.parse(od+'T12:00Z')
+    wymagaj(Number.isFinite(poczatek)&&warszawa.format(poczatek)===od,400)
+    const dni=Array.from({length:tygodnie},(_,i)=>warszawa.format(poczatek+i*7*86400000))
+    wymagaj(dni.at(-1)<'2100'&&new Set(wyjatki).size===wyjatki.length&&wyjatki.every(x=>dni.includes(x)),400)
+    const daty=dni.filter(x=>!wyjatki.includes(x))
+    const klucz=JSON.stringify([wzor,daty])
+    if(o.zajecia.some(x=>x.klucz===klucz))return null
+    wymagaj(od>=dzis&&o.zajecia.length+daty.length<=250,409)
+    const nowe=daty.map(data=>{
+      const id=wzor+'-'+data
+      wymagaj(!o.zajecia.some(x=>x.id===id||x.data===data&&x.miejsce===z.miejsce&&x.godzina===z.godzina),409)
+      return {id,data,klucz,nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit,lista:[],obecni:[]}
+    })
+    return {dodano:nowe.length,zapis,zastosuj:()=>o.zajecia.push(...nowe)}
+  }
   function przygotujWizyte(o,k,z,typ,teraz,stanowisko){
+    if(z.data){
+      wymagaj(!z.odwolany,409)
+      const dzis=warszawa.format(teraz)
+      if(['obecnosc','rozpocznij'].includes(typ))wymagaj(z.data===dzis,409)
+      if(['rezerwuj','czekaj'].includes(typ))wymagaj(z.data>=dzis,409)
+    }
     if(stanowisko!==undefined){
       wymagaj(typ==='rozpocznij'&&typeof stanowisko==='string',400)
       wymagaj(o.stanowiska?.some(w=>w.id===stanowisko&&w.miejsce===z.miejsce))
@@ -124,7 +167,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       while(kopia.kolejka.length){
         const id=kopia.kolejka[0]
         const klient=znajdz(o.klienci,id)
-        const aktywny=konta.find(x=>x.id===id)?.role.some(r=>
+        const aktywny=(!z.data||z.data>=warszawa.format(czas))&&konta.find(x=>x.id===id)?.role.some(r=>
           r.org===o.id&&r.rola==='zawodnik'&&r.miejsca.includes(z.miejsce))
         if(aktywny&&klient.wejscia>0){
           dodaj(klient,'rezerwuj')
@@ -149,6 +192,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       try{
         const {org,klient,zajecia,typ,czas}=wpis
         const o=organizacje.find(x=>x.id===org)
+        if(typ==='cyklGrafiku'||typ==='odwolajTermin'){
+          wymagaj(Object.keys(wpis).sort().join()===(typ==='cyklGrafiku'?'czas,org,q,typ,wzor':'czas,org,q,typ'),503)
+          przygotujGrafik(o,typ,wpis.q,czas,null,wpis.wzor).zastosuj()
+          wizyty.push(wpis)
+          continue
+        }
         const k=o.klienci.find(x=>x.id===klient)
         const z=o.zajecia.find(x=>x.id===zajecia)
         const pola=Object.keys(wpis).sort().join()
@@ -256,7 +305,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   const poOsobie=new Map(organizacje.map(o=>[o.id,indeks(o.osoby)]))
   const gry=new Map()
   const sesje=new Map(), pary=new Map(), dziennik=[]
-  const znajdz=(lista,id)=>{
+  function znajdz(lista,id){
     const x=lista instanceof Map?lista.get(id):lista.find(w=>w.id===id)
     wymagaj(x)
     return x
@@ -362,12 +411,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const z of o.zajecia){
         if(z.miejsce!==k.miejsce||!z.lista.includes(id))continue
         const sesja=z.sesje?.find(x=>x.klient===id)
-        wpisy.push({...(grafik?{zajecia:z.id}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
+        wpisy.push({...(z.data?{data:z.data}:{}),...(grafik?{zajecia:z.id}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
           ...(sesja?.stanowisko?{stanowisko:o.stanowiska.find(x=>x.id===sesja.stanowisko).nazwa}:{}),
           start:sesja?.start??null,koniec:sesja?.koniec??null})
       }
       if(grafik){
-        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.obecni.includes(id)).map(z=>({
+        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.obecni.includes(id)&&!z.odwolany&&(!z.data||z.data>=warszawa.format(zegar())||z.lista.includes(id)||z.kolejka?.includes(id))).map(z=>({
+          ...(z.data?{data:z.data}:{}),
           zajecia:z.id,nazwa:z.nazwa,godzina:z.godzina,cykl:z.cykle?.get(id)??0,
           zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length,
           ...(z.kolejka?.includes(id)?{pozycja:z.kolejka.indexOf(id)+1}:{})
@@ -553,7 +603,18 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const zajecia=o.zajecia.filter(lokalne)
     const klient=o.klienci.filter(lokalne)
     const obsluga=zdolnosci[s.rola].includes('rezerwuj')
-    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,...z})=>({...z,cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
+    if(typ==='cyklGrafiku'||typ==='odwolajTermin'){
+      const czas=zegar()
+      const zmiana=przygotujGrafik(o,typ,q,czas,przydzial.miejsca)
+      if(!zmiana)return {dodano:0}
+      const wpis={org:o.id,typ,czas,q:structuredClone(q),...(zmiana.zapis?{wzor:zmiana.zapis}:{})}
+      utrwal(new Map(),odwolane,[...wizyty,wpis])
+      wizyty.push(wpis)
+      zmiana.zastosuj()
+      audyt()
+      return {dodano:zmiana.dodano}
+    }
+    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,klucz,...z})=>({...z,...(z.data?{dzis:warszawa.format(zegar())}:{}),cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
       obsluga,
       stanowiska:obsluga?(o.stanowiska??[]).filter(lokalne).map(w=>({...w,wolne:wolne(o,w.id)})):[],
       miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,

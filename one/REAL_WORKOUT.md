@@ -1,6 +1,6 @@
 # CP-04 • odbiór międzyczasów w WWW
 
-Kod b1f2feb547d2473924b5104b2cec89100f516ef3. Konta testowe i instalacja według FABLE_HANDOFF.md. W PowerShell w katalogu kopii odbiorowej po przygotowaniu zależności wykonaj
+Pierwszy import b1f2feb547d2473924b5104b2cec89100f516ef3. Odbiór po poprawce prywatności wyłącznie od 77c65285afcc6cd5609e61eb452cf66afdefa431. Konta testowe i instalacja według FABLE_HANDOFF.md. W PowerShell w katalogu kopii odbiorowej po przygotowaniu zależności wykonaj
 
 ```powershell
 node --test one/lapy.test.mjs
@@ -24,8 +24,10 @@ node one/start.mjs
 1. W roli trenera solo wybierz s1 i zaplanuj 3 marca 2026 interwały z rozgrzewką 3000 m, sześcioma odcinkami po 1000 m w 3:25–3:30/km, 120 s truchtu między nimi i schłodzeniem 2000 m. Wersja zależy od historii konta.
 2. Jako s1 otwórz odcinki tego biegu, rozwiń Importuj okrążenia FIT i wybierz plik. W [podglądzie](widoki/cp04-import.jpg) przypisz dwa okrążenia do rozgrzewki. Oczekuj odmowy. Przywróć drugiemu okrążeniu pierwszy interwał i zatwierdź.
 3. [Wynik](widoki/cp04-wynik.jpg) obejmuje 8 etapów oraz 5 przerw. Czasy w sekundach wynoszą 205, 206, 207, 208, 210, 212. Suma 1248 s na 6 km daje 3:28/km. Ostatni odcinek jest o 2 s/km za wolny. Bez przerw 11 km i 2798 s. Pięć przerw to osobne 600 s i łącznie 1000 m truchtu.
-4. Dodaj ocenę i świadomie udostępnij ją trenerowi. Na koncie trenera otwórz [analizę](widoki/cp04-trener.jpg) i odpowiedz. W skrzynce zawodnika otwórz [odpowiedź](widoki/cp04-odpowiedz.jpg). Sprawdź spadek licznika i właściwą wersję.
+4. Sprawdź najpierw brak pomiarów po stronie trenera. Dodaj ocenę i świadomie [udostępnij bieżące okrążenia wraz z oceną](widoki/cp04-zgoda.jpg) trenerowi. Na koncie trenera otwórz [analizę](widoki/cp04-trener.jpg) i odpowiedz. W skrzynce zawodnika otwórz [odpowiedź](widoki/cp04-odpowiedz.jpg). Sprawdź spadek licznika i właściwą wersję.
 5. Ponów zapis. Historia nie powinna urosnąć. Popraw przypisanie pierwszego interwału na brak dopasowania. Sprawdź 7 z 8, prywatną ocenę i archiwalną odpowiedź. Przesuń plan na kolejny tydzień. Po ponownym uruchomieniu z tego samego katalogu i ponownym logowaniu sprawdź wcześniejszą wersję i pusty nowy plan.
+
+6. Otwórz [bibliotekę](widoki/cp04-biblioteka.jpg) w kalendarzu biegów tego podopiecznego. Wyszukaj 3:25, użyj jednostki i wybierz nową datę. Po zatwierdzeniu przejdź jako zawodnik do [miesiąca](widoki/cp04-miesiac.jpg) i wskaż dzień. Nowa jednostka powinna mieć cele, bez pomiarów i oceny. Biblioteka wynika z aktywnych jednostek danej osoby. Odwołanie ostatniego wystąpienia usuwa wzór z listy, historia decyzji pozostaje.
 
 ## Granice kontraktu
 
