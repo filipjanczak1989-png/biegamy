@@ -190,7 +190,7 @@ function cele({cele:c}){
     }
   }
 }
-function odznaki({katalog,historia}){
+function odznaki({katalog,historia,spelnione}){
   const zdobyte=new Map(historia.map(b=>[b.id,b.czas]))
   ekran.append(el('h2','Historia przyznań • '+historia.length))
   const grid=el('div','','siatka')
@@ -203,7 +203,10 @@ function odznaki({katalog,historia}){
       a.append(img)
     }
     a.append(el('small',b.cat+(b.poziom?' · poziom '+b.poziom:'')),el('p',b.desc))
-    if(zdobyte.has(b.id))a.append(el('strong',data(zdobyte.get(b.id))))
+    if(zdobyte.has(b.id)){
+      a.append(el('strong','Przyznano '+data(zdobyte.get(b.id))))
+      a.append(el('p',spelnione.includes(b.id)?'Warunek spełniony teraz':'W historii · bez aktualnego potwierdzenia'))
+    }
     else if(b.regula==='okno')a.append(el('strong','Archiwum'))
   }
 }

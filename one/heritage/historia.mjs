@@ -17,7 +17,7 @@ export function historia(db,{org,konto}){
     const p=ostatnia.get(org,konto)
     return {lista,nr:p?.nr??0,spelnione:p?JSON.parse(p.wynik):[]}
   }
-  async function ocen({nr,teraz,zmiany,fakty,sprawdz}){
+  async function ocen({nr,teraz,zmiany,fakty,sprawdz,bezPowtorzen=false}){
     wymagaj(Number.isSafeInteger(nr)&&nr>0)
     const ids=await ocena(zmiany,teraz,fakty)
     const wynik=JSON.stringify(ids)
@@ -28,12 +28,20 @@ export function historia(db,{org,konto}){
       if(nr===p?.nr)wymagaj(wynik===p.wynik&&teraz===p.czas&&wersja===p.reguly)
       else{
         wymagaj(nr===(p?.nr??0)+1&&(!p||teraz>=p.czas))
-        dodaj.run(org,konto,nr,teraz,wersja,wynik)
+        if(!bezPowtorzen||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
         for(const id of ids)medal.run(org,konto,id,nr,teraz)
       }
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
     return odczyt()
   }
-  return {ocen,odczyt}
+  // Powtórny podgląd tej samej oceny nie tworzy zdarzenia. Wersja źródła i
+  // numer decyzji są niezależne (np. po zmianie tygodnia, relacji lub roku).
+  async function ocenMigawke(m,teraz,fakty){
+    wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
+    const p=odczyt()
+    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany,fakty,sprawdz:m.sprawdzAktualnosc,
+      bezPowtorzen:true})
+  }
+  return {ocen,ocenMigawke,odczyt}
 }

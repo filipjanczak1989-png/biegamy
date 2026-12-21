@@ -73,7 +73,7 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
       dawne:znajomi.filter(r=>r.kiedy<t-365*86400000).length,
       obserwowani:stan.relacje.filter(r=>r.typ==='obserwuj'&&r.od===p.kto).length}
     const h=historia(db,{org,konto:p.kto}),zmiany=m.zmiany
-    const wynik=await h.ocen({nr:h.odczyt().nr+1,teraz:t,zmiany,fakty,sprawdz:m.sprawdzAktualnosc})
+    const wynik=await h.ocenMigawke(m,t,fakty)
     const ids=new Set(wynik.lista.map(x=>x.id))
     return {historia:wynik.lista,spelnione:wynik.spelnione,wersja:m.wersja,katalog:definicje.filter(b=>!b.bez_reguly&&(!b.hidden||ids.has(b.id))),
       cele:postep(zmiany,t,stan.cele)}

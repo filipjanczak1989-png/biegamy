@@ -58,6 +58,9 @@ export function portAktywnosci(db,{autoryzuj,pobierz,zegar=Date.now}){
     const wersja=m.wersja
     function sprawdzAktualnosc(){
       potwierdz()
+      // Po oczekiwaniu sprawdź źródło także wtedy, gdy nikt inny nie czytał projekcji.
+      const ponownie=odczyt(sesja,zakres)
+      sprawdz(ponownie.wersja===wersja)
       const obecna=ostatni.get(...klucz)
       sprawdz(obecna?.wersja===wersja&&obecna.skrot===hash)
     }
