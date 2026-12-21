@@ -568,8 +568,40 @@ try{
     await ekran('Plan tygodnia')
     await rola(1)
     await klik('Moje wizyty')
-    await klik('Zarezerwuj · 08:30')
-    await ekran('Zarezerwowano miejsce.')
+    if(process.argv.includes('--kolejka')){
+      const apiKlienta=async(typ,q,sesja)=>{
+        const r=await fetch(adres+'/v1',{method:'POST',headers:{origin:adres,'content-type':'application/json'},
+          body:JSON.stringify({typ,q,sesja,rewizja:0}),signal:AbortSignal.timeout(6000)})
+        assert.equal(r.status,200,typ)
+        return r.json()
+      }
+      const b=await apiKlienta('demo',{konto:'b2'})
+      const dane={zajecia:'rano',cykl:0}
+      await apiKlienta('zapiszMnie',dane,b)
+      await klik('Odśwież widok')
+      await klik('Dołącz do kolejki · 08:30')
+      await ekran('Lista oczekujących · pozycja 1')
+      await klik('Opuść listę · 08:30')
+      await ekran('Opuszczono listę oczekujących.')
+      await klik('Dołącz do kolejki · 08:30')
+      await foto('noc-kolejka','Lista oczekujących · pozycja 1')
+      assert.equal(await js("document.body.innerText.includes('Brak rezerwacji.')"),false)
+      assert.equal(await js("document.body.innerText.includes('Zawodnik 02')"),false)
+      await rola(2)
+      await ekran('Oczekujący · 1')
+      await ekran('Pozycja na liście · 1')
+      await apiKlienta('wypiszMnie',dane,b)
+      const stan=await apiKlienta('mojeWizyty',{grafik:true},b)
+      assert.equal(stan.wejscia,4)
+      assert.equal(stan.wpisy.length,0)
+      await rola(1)
+      await klik('Moje wizyty')
+      await ekran('Zarezerwowano miejsce. Wejście potwierdzisz w recepcji.')
+      await ekran('Pozostałe wejścia na karnecie · 4')
+    }else{
+      await klik('Zarezerwuj · 08:30')
+      await ekran('Zarezerwowano miejsce.')
+    }
     await rola(2)
     await klik('Potwierdź wejście')
     await ekran('Miejsce na czas wizyty')

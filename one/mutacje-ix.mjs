@@ -121,6 +121,10 @@ const grupy=[
     ['new Date(ms).toISOString().slice(0,10)===q.data','true']
   ]],
   ['wizyty.test.mjs','platforma.mjs',[
+    ['if(aktywny&&klient.wejscia>0)','if(klient.wejscia>0)'],
+    ['z.kolejka.shift()','z.kolejka.pop()'],
+    ['z.kolejka.indexOf(id)+1','1'],
+    ['[...wizyty,...zmiany]','[...wizyty,zmiany[0]]'],
     ["Object.keys(q).sort().join(',')==='cykl,zajecia'","true"],
     ['z.miejsce===k.miejsce&&!z.obecni.includes(id)','true'],
     ['wymagaj(cykl===(z.cykle?.get(k.id)??0),409)','wymagaj(true,409)'],

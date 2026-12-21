@@ -470,6 +470,10 @@ async function studio(k){
       const d=el(root,'div','','linia')
       el(d,'b',z.godzina+'   '+z.nazwa)
       el(d,'span','Zajęte miejsca · '+z.lista.length+'/'+z.limit)
+      if(z.kolejka?.length){
+        el(d,'span','Oczekujący · '+z.kolejka.length)
+        if(z.kolejka.includes(kto.value))el(d,'strong','Pozycja na liście · '+(z.kolejka.indexOf(kto.value)+1))
+      }
       const dane={klient:kto.value,zajecia:z.id,cykl:Object.hasOwn(z.cykle,kto.value)?z.cykle[kto.value]:0}
       if(z.obecni.includes(kto.value)){
         el(d,'strong','Obecność zapisana')

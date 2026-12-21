@@ -174,3 +174,108 @@ test('Klient i recepcja dzielą ostatnie miejsce. Identyfikator klienta pochodzi
     assert.equal(moje(b).terminy.some(t=>t.zajecia==='rano'),false)
   }finally{a.db.zamknij()}
 })
+
+test('Kolejka nie zajmuje miejsca i nie pobiera wejścia. Po zwolnieniu awans przetrwa restart',()=>{
+  const plik=sciezka()
+  const q={zajecia:'rano',cykl:0}
+  const a=otworz(plik)
+  try{
+    const b=a.p.otworz('b2','bm','zawodnik')
+    const ja=(typ,d=q)=>a.p.wykonaj(b,typ,d)
+    assert.throws(()=>ja('czekaj'),{kod:409})
+    a.wywolaj('rezerwuj',{...q,klient:'demo'})
+    assert.throws(()=>ja('czekaj',{...q,klient:'demo'}),{kod:400})
+    assert.throws(()=>ja('czekaj',{...q,org:'fit'}),{kod:403})
+    ja('czekaj')
+    assert.throws(()=>ja('czekaj'),{kod:409})
+    const widok=ja('mojeWizyty',{grafik:true})
+    assert.equal(widok.terminy[0].pozycja,1)
+    assert.deepEqual(widok.wpisy,[])
+    assert.equal(JSON.stringify(widok).includes('demo'),false)
+    assert.equal(a.stan().zajecia[0].lista.length,1)
+    assert.throws(()=>a.wywolaj('obecnosc'),{kod:409})
+    ja('nieCzekaj')
+    assert.throws(()=>ja('czekaj'),{kod:409})
+    ja('czekaj',{...q,cykl:1})
+  }finally{a.db.zamknij()}
+  const r=otworz(plik)
+  try{
+    assert.deepEqual(r.stan().zajecia[0].kolejka,['b2'])
+    const zapis=r.db.utrwal
+    const przed=r.stan()
+    r.db.utrwal=()=>{throw Error('dysk')}
+    assert.throws(()=>r.wywolaj('zwolnij',{...q,klient:'demo'}),/dysk/)
+    assert.deepEqual(r.stan(),przed)
+    r.db.utrwal=zapis
+    r.wywolaj('zwolnij',{...q,klient:'demo'})
+    assert.throws(()=>r.wywolaj('zwolnij',{...q,klient:'demo'}),{kod:409})
+    assert.deepEqual(r.stan().zajecia[0].lista,['b2'])
+  }finally{r.db.zamknij()}
+  const c=otworz(plik)
+  try{
+    const b=c.p.otworz('b2','bm','zawodnik')
+    const stan=()=>c.p.wykonaj(b,'mojeWizyty',{grafik:true})
+    assert.equal(stan().wejscia,4)
+    assert.equal(stan().wpisy[0].obecny,false)
+    assert.deepEqual(c.stan().zajecia[0].kolejka,[])
+    assert.throws(()=>c.p.wykonaj(b,'nieCzekaj',{...q,cykl:1}),{kod:409})
+    assert.throws(()=>c.wywolaj('obecnosc',{...q,klient:'b2',cykl:1}),{kod:409})
+    assert.equal(stan().terminy[0].cykl,2)
+    c.wywolaj('obecnosc',{...q,klient:'b2',cykl:2})
+    assert.equal(stan().wejscia,3)
+  }finally{c.db.zamknij()}
+})
+test('Wycofane członkostwo nie przydziela miejsca także po odtworzeniu kolejki',()=>{
+  const plik=sciezka(),a=otworz(plik)
+  const q={klient:'demo',zajecia:'rano'}
+  try{
+    a.wywolaj('rezerwuj',q)
+    const b=a.p.otworz('b2','bm','zawodnik')
+    const w=a.p.otworz('demo','bm','wlasciciel')
+    a.p.wykonaj(b,'czekaj',{zajecia:'rano',cykl:0})
+    a.p.wykonaj(w,'odwolaj',{konto:'b2'})
+    a.wywolaj('zwolnij',q)
+    assert.deepEqual(a.stan().zajecia[0].lista,[])
+  }finally{a.db.zamknij()}
+  const r=otworz(plik)
+  try{
+    assert.deepEqual(r.stan().zajecia[0].lista,[])
+    assert.deepEqual(r.stan().zajecia[0].kolejka,[])
+  }finally{r.db.zamknij()}
+})
+
+test('Pierwszeństwo kolejki, trzy osoby po odtworzeniu grafiku',()=>{
+  const wzor=structuredClone(dane)
+  const o=wzor.organizacje.find(x=>x.id==='bm')
+  for(const id of ['b3','b4']){
+    wzor.konta.push({id,role:[{org:'bm',rola:'zawodnik',miejsca:['a']}]})
+    o.osoby.push({...structuredClone(o.osoby[1]),id,nazwa:'Próba '+id})
+    o.klienci.push({id,miejsce:'a',wejscia:1,nazwa:'Próba '+id})
+  }
+  const plik=sciezka()
+  function uruchom(){
+    const db=seriaSQLite(plik)
+    const p=platforma(wzor,Date.now,undefined,db)
+    const r=p.otworz('recepcja','bm','pracownik')
+    const widok=()=>p.wykonaj(r,'studio').zajecia[0]
+    const klient=(id,typ,q)=>p.wykonaj(p.otworz(id,'bm','zawodnik'),typ,q)
+    return {db,widok,klient}
+  }
+  const q={zajecia:'rano',cykl:0}
+  const a=uruchom()
+  try{
+    a.klient('demo','zapiszMnie',q)
+    for(const id of ['b4','b2','b3'])a.klient(id,'czekaj',q)
+    assert.equal(a.klient('b3','mojeWizyty',{grafik:true}).terminy[0].pozycja,3)
+    a.klient('demo','wypiszMnie',q)
+    assert.deepEqual(a.widok().lista,['b4'])
+    assert.deepEqual(a.widok().kolejka,['b2','b3'])
+  }finally{a.db.zamknij()}
+  const b=uruchom()
+  try{
+    b.klient('b4','wypiszMnie',{...q,cykl:1})
+    assert.deepEqual(b.widok().lista,['b2'])
+    assert.deepEqual(b.widok().kolejka,['b3'])
+    assert.equal(b.klient('b3','mojeWizyty',{grafik:true}).terminy[0].pozycja,1)
+  }finally{b.db.zamknij()}
+})

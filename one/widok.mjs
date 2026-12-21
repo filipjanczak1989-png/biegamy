@@ -20,22 +20,34 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
-    if(!wpisy.length)el(root,'p','Brak rezerwacji.')
-    async function zmien(t){
+    if(!wpisy.length&&!terminy.some(t=>t.pozycja))el(root,'p','Brak rezerwacji.')
+    async function zmien(t,akcja=t.zapisany?'wypiszMnie':'zapiszMnie'){
       try{
-        await api(t.zapisany?'wypiszMnie':'zapiszMnie',{zajecia:t.zajecia,cykl:t.cykl})
+        await api(akcja,{zajecia:t.zajecia,cykl:t.cykl})
       }catch(e){
         if(e.message!=='409')throw e
         await dalej()
         return 'Stan miejsc lub karnetu się zmienił. Sprawdź aktualny grafik.'
       }
       await dalej()
+      if(akcja==='czekaj')return 'Dodano do listy oczekujących.'
+      if(akcja==='nieCzekaj')return 'Opuszczono listę oczekujących.'
       return t.zapisany?'Zwolniono miejsce.':'Zarezerwowano miejsce.'
     }
     for(const t of terminy.filter(t=>!t.zapisany)){
       const blok=el(root,'section','','zapis')
       el(blok,'h2',t.godzina+' · '+t.nazwa)
-      if(!t.wolne)el(blok,'p','Brak wolnych miejsc.')
+      if(t.pozycja){
+        el(blok,'strong','Lista oczekujących · pozycja '+t.pozycja)
+        el(blok,'p','Czekasz na miejsce. Gdy się zwolni, sprawdzimy karnet i dostęp. Odśwież widok przed przyjściem.')
+        przycisk(blok,'Opuść listę · '+t.godzina,()=>zmien(t,'nieCzekaj'))
+      }else if(!t.wolne){
+        el(blok,'p','Brak wolnych miejsc.')
+        if(wejscia){
+          el(blok,'p','Gdy przyjdzie Twoja kolej, automatycznie zarezerwujemy miejsce. Wejście odliczymy dopiero w recepcji.')
+          przycisk(blok,'Dołącz do kolejki · '+t.godzina,()=>zmien(t,'czekaj'))
+        }else el(blok,'p','Brak wejść na karnecie.')
+      }
       else if(!wejscia)el(blok,'p','Brak wejść na karnecie.')
       else{
         el(blok,'p','Wolne miejsca · '+t.wolne)

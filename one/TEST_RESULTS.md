@@ -337,3 +337,11 @@ node --test --test-concurrency=1 one/plan-importu.test.mjs one/korekta-importu.t
 node one/odbior-restart.mjs
 node one/proba.mjs --biegi
 ```
+
+## Nightshift • plan i ręczne odcinki
+
+Baza a0ae2efba15926c83bbee9601d97d2eebf6df377 • 41/41 testów raportu, terminów, dziennika i importu. Trzy nowe próby pomiarów nie przechodziły bez implementacji. Po zmianie 28/28 z kalendarzem. Chrome --biegi kod 0, zapis i korekta na 390 px, sprawdzenie wcześniejszej wartości w roli trenera. Pierwsze uruchomienie rozszerzonego odbior-restart.mjs zatrzymał błąd składni w teście. Usunięto kolizję nazwy i powtórzono próbę. [Zawodnik](widoki/noc-pomiar.jpg) i [trener](widoki/noc-analiza.jpg).
+
+6cf7197f8c3b8c230b049d31246638e0246932ed • restart OK. One 182 zaliczone, 1 błąd formatu rejestru innowacji. Przebieg zatrzymany przed World, Next i mutacjami. Dwie dodatkowe próby spóźnionej odpowiedzi przed poprawką także nie przeszły. Po przywróceniu kontroli i poprawie formatu 9/9.
+
+5be440ed1213fae6f2ed44a8333e051517dd61ea • świeża kopia repozytorium i pusty cache npm, Windows Node 24.12.0. node one/instaluj.mjs, 24 składniki bez błędu, node one/odbior-restart.mjs zaliczony na trzech procesach. Pełny przebieg z FABLE_HANDOFF.md 5118 zaliczonych, 0 błędów, 1 pominięta migracja spoza commitu. 103 zestawy, 1335154,2583 ms. Log w TEMP one-5be440ed-regresja.log. Późniejsze zmiany listy oczekujących poza tym zakresem.

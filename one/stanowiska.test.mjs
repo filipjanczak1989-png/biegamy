@@ -73,3 +73,55 @@ test('Dwa połączenia do bazy nie nadpisują sobie wejść i nie zwracają obce
     assert.throws(stare,{kod:503})
   assert.deepEqual(otworz().migawka,wpis)
 })
+
+test('Dzień recepcji • pięć maszyn, dwa konta obsługi, trzy organizacje i restart w środku zajęć',()=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'one-grafik-')),'wizyty.sqlite')
+  const wzor=structuredClone(dane)
+  const bm=wzor.organizacje.find(o=>o.id==='bm')
+  for(const id of ['b3','b4','b5']){
+    wzor.konta.push({id,role:[{org:'bm',rola:'zawodnik',miejsca:['a']}]})
+    bm.osoby.push({...structuredClone(bm.osoby[1]),id,nazwa:'Próba '+id})
+    bm.klienci.push({id,miejsce:'a',wejscia:1,nazwa:'Próba '+id})
+  }
+  let teraz=1000
+  function otworz(){
+    const db=seriaSQLite(plik)
+    const p=platforma(wzor,()=>teraz,undefined,db)
+    const r=p.otworz('recepcja','bm','pracownik')
+    const w=p.otworz('demo','bm','wlasciciel')
+    const klub=p.otworz('s1','klub','zawodnik')
+    const fit=p.otworz('fit','fit','wlasciciel')
+    const grafik=()=>p.wykonaj(r,'studio')
+    const paszport=id=>p.wykonaj(p.otworz(id,'bm','zawodnik'),'mojeWizyty')
+    const akcja=(typ,i,z={})=>p.wykonaj(i%2?r:w,typ,{klient:bm.klienci[i].id,zajecia:'wieczor',...z})
+    assert.throws(()=>p.wykonaj(klub,'mojeWizyty'),{kod:403})
+    assert.throws(()=>p.wykonaj(fit,'obecnosc',{klient:'b2',zajecia:'wieczor'}),{kod:403})
+    assert.deepEqual(p.wykonaj(fit,'studio').zajecia[1].lista,[])
+    return {db,grafik,paszport,akcja}
+  }
+  const a=otworz()
+  try{
+    for(const [i,x] of bm.stanowiska.entries()){
+      a.akcja('rezerwuj',i)
+      a.akcja('obecnosc',i)
+      a.akcja('rozpocznij',i,{stanowisko:x.id})
+    }
+    assert.ok(a.grafik().stanowiska.every(x=>!x.wolne))
+  }finally{a.db.zamknij()}
+  teraz+=3600000
+  const b=otworz()
+  try{
+    assert.equal(b.grafik().stanowiska.filter(x=>!x.wolne).length,5)
+    for(const [i,k] of bm.klienci.entries()){
+      assert.throws(()=>b.akcja('obecnosc',i),{kod:409})
+      b.akcja('zakoncz',i)
+      const stan=b.paszport(k.id)
+      assert.equal(stan.wejscia,k.wejscia-1)
+      assert.equal(stan.wpisy.length,1)
+      const [w]=stan.wpisy
+      assert.equal(w.stanowisko,bm.stanowiska[i].nazwa)
+      assert.equal(w.koniec-w.start,3600000)
+    }
+    assert.ok(b.grafik().stanowiska.every(x=>x.wolne))
+  }finally{b.db.zamknij()}
+})

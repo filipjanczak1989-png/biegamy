@@ -7,7 +7,7 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
+  zawodnik:['czekaj','nieCzekaj','zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
   trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
   wlasciciel:['studio','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
   pracownik:['studio','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
@@ -53,9 +53,30 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     wymagaj(k.miejsce===z.miejsce)
     wymagaj(Number.isSafeInteger(teraz)&&teraz>=0,503)
+    if(typ==='czekaj'){
+      wymagaj(k.wejscia>0&&z.lista.length===z.limit&&!z.lista.includes(k.id)&&!z.kolejka?.includes(k.id),409)
+      return ()=>{z.kolejka??=[];z.kolejka.push(k.id)}
+    }
+    if(typ==='nieCzekaj'){
+      wymagaj(z.kolejka?.includes(k.id),409)
+      return ()=>{
+        z.kolejka=z.kolejka.filter(id=>id!==k.id)
+        z.cykle??=new Map()
+        z.cykle.set(k.id,(z.cykle.get(k.id)??0)+1)
+      }
+    }
     if(typ==='rezerwuj'){
       wymagaj(k.wejscia>0&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)
-      return ()=>z.lista.push(k.id)
+      wymagaj(!z.kolejka?.length||z.kolejka[0]===k.id,409)
+      return ()=>{
+        if(z.kolejka?.length){
+          z.kolejka.shift()
+          // Żądanie wycofania wysłane przed awansem nie może anulować nowej wizyty.
+          z.cykle??=new Map()
+          z.cykle.set(k.id,(z.cykle.get(k.id)??0)+1)
+        }
+        z.lista.push(k.id)
+      }
     }
     wymagaj(z.lista.includes(k.id),409)
     if(typ==='zwolnij'){
@@ -90,6 +111,32 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
     wymagaj(cykl===(z.cykle?.get(k.id)??0),409)
     const czas=zegar()
+    if(typ==='zwolnij'&&z.kolejka?.length){
+      // Przygotuj komplet zdarzeń na kopii. Odtworzenie nie zależy od późniejszych zmian ról.
+      const kopia=structuredClone(z)
+      const zmiany=[]
+      function dodaj(klient,operacja){
+        przygotujWizyte(o,klient,kopia,operacja,czas)()
+        zmiany.push({org:o.id,klient:klient.id,zajecia:z.id,typ:operacja,czas})
+      }
+      wymagaj(q.stanowisko===undefined,400)
+      dodaj(k,typ)
+      while(kopia.kolejka.length){
+        const id=kopia.kolejka[0]
+        const klient=znajdz(o.klienci,id)
+        const aktywny=konta.find(x=>x.id===id)?.role.some(r=>
+          r.org===o.id&&r.rola==='zawodnik'&&r.miejsca.includes(z.miejsce))
+        if(aktywny&&klient.wejscia>0){
+          dodaj(klient,'rezerwuj')
+          break
+        }
+        dodaj(klient,'nieCzekaj')
+      }
+      utrwal(new Map(),odwolane,[...wizyty,...zmiany])
+      wizyty.push(...zmiany)
+      Object.assign(z,kopia)
+      return
+    }
     const zastosuj=przygotujWizyte(o,k,z,typ,czas,q.stanowisko)
     const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas,...(q.stanowisko?{stanowisko:q.stanowisko}:{})}
     utrwal(new Map(),odwolane,[...wizyty,wpis])
@@ -296,12 +343,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
     }
     const dostepDoWizyt=k=>Boolean(k&&przydzial.miejsca.includes(k.miejsce)&&p.moduly.includes('studio'))
-    if(typ==='zapiszMnie'||typ==='wypiszMnie'){
+    if(['zapiszMnie','wypiszMnie','czekaj','nieCzekaj'].includes(typ)){
       wymagaj(Object.keys(q).sort().join(',')==='cykl,zajecia',400)
       const k=znajdz(o.klienci,wlasny().id)
       wymagaj(dostepDoWizyt(k))
       const z=znajdz(o.zajecia,q.zajecia)
-      zapiszWizyte(o,k,z,typ==='zapiszMnie'?'rezerwuj':'zwolnij',q)
+      zapiszWizyte(o,k,z,typ==='zapiszMnie'?'rezerwuj':typ==='wypiszMnie'?'zwolnij':typ,q)
       audyt()
       return true
     }
@@ -322,7 +369,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       if(grafik){
         const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.obecni.includes(id)).map(z=>({
           zajecia:z.id,nazwa:z.nazwa,godzina:z.godzina,cykl:z.cykle?.get(id)??0,
-          zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length
+          zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length,
+          ...(z.kolejka?.includes(id)?{pozycja:z.kolejka.indexOf(id)+1}:{})
         }))
         return {wejscia:k.wejscia,wpisy,terminy}
       }
