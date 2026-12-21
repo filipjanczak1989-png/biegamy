@@ -103,7 +103,40 @@ export function plan(g,paczka){
     podsumowanie:{nowe:ile('nowy'),przeniesione:ile('przeniesiony'),konflikty:ile('konflikt'),pominiete:paczka.pominiete.length}}
 }
 
+// G6: wcześniejsza migracja przenosiła flagę One na sześć zakresów. Korekta cofa nową wersją
+// każdą wciąż obowiązującą zgodę z tekstem migracyjnym poza zakresami udokumentowanymi,
+// odnotowuje decyzję i dopasowuje odcisk rekordu. Nie usuwa historii i niczego nie udziela.
+export function korektaNadmiaru(g,paczka){
+  wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')
+  let cofniete=0,rekordy=0
+  g.razem(SYSTEM,()=>{
+    for(const r of paczka.rekordy){
+      if(r.rodzaj!=='zgoda'||r.tekst!==TEKST_ONE)continue
+      const stary=g.migracja(paczka.zrodlo,r.klucz),odcisk=skrot(kanon(r))
+      const dawny=skrot(kanon({...r,zakresy:[...ZAKRESY]}))
+      if(stary!==dawny)continue
+      const stan=g.zgody(SYSTEM,{org:r.org,zawodnik:r.zawodnik})
+      for(const zakres of ZAKRESY.filter(z=>!r.zakresy.includes(z))){
+        const z=stan.filter(x=>x.odbiorca===r.odbiorca&&x.zakres===zakres).at(-1)
+        const k='k:'+skrot(paczka.zrodlo+'\n'+r.klucz+'\n'+zakres).slice(0,40)
+        if(z?.stan==='udzielona'&&z.tekst===TEKST_ONE){
+          g.skorygujZgode(SYSTEM,{org:r.org,zawodnik:r.zawodnik,odbiorca:r.odbiorca,zakres,tekst:TEKST_ONE,
+            powod:'korekta migracji: zakres bez udokumentowanej podstawy'},k)
+          cofniete++
+        }
+      }
+      g.poprawMigracje(SYSTEM,{zrodlo:paczka.zrodlo,klucz:r.klucz,skrot:odcisk,powod:'zakresy ograniczone do udokumentowanych'},
+        'kr:'+skrot(paczka.zrodlo+'\n'+r.klucz).slice(0,40))
+      g.odnotujDecyzje(SYSTEM,{zrodlo:paczka.zrodlo,klucz:r.klucz+'/korekta',decyzja:'korekta',
+        powod:'cofnięto zakresy przeniesione bez podstawy przez wcześniejszą migrację'},'kd:'+skrot(paczka.zrodlo+'\n'+r.klucz).slice(0,40))
+      rekordy++
+    }
+  })
+  return {rekordy,cofniete}
+}
+
 export function wykonaj(g,paczka){
+  const korekta=korektaNadmiaru(g,paczka)
   const p=plan(g,paczka)
   wymagaj(p.podsumowanie.konflikty===0,409,'Źródło zmieniło przeniesione rekordy: '+
     p.kroki.filter(k=>k.stan==='konflikt').map(k=>k.klucz).join(', '))
@@ -134,7 +167,7 @@ export function wykonaj(g,paczka){
   })
   const lancuch=g.sprawdz()
   wymagaj(lancuch.ok,500,'Łańcuch zdarzeń uszkodzony')
-  return {...p.podsumowanie,zdarzenia:g.stan().nr-przed,skrot:lancuch.skrot}
+  return {...p.podsumowanie,zdarzenia:g.stan().nr-przed,skrot:lancuch.skrot,...(korekta.rekordy?{korekta}:{})}
 }
 function istnieje(fn){
   try{fn();return true}catch(e){if(e.kod===404)return false;throw e}
@@ -147,7 +180,7 @@ export function porownajZOne(g,dane){
   for(const o of dane.organizacje)for(const a of o.osoby)for(const k of dane.konta){
     const trener=k.role.some(r=>r.org===o.id&&r.rola==='trener')
     const one=trener&&a.trener===k.id&&a.zgoda===true
-    const gen=g.moze({konto:k.id,org:o.id,akcja:'podopieczny.czytaj',cel:a.id,zakres:'treningi'}).ok
+    const gen=g.moze({konto:k.id,org:o.id,rola:'trener',akcja:'podopieczny.czytaj',cel:a.id,zakres:'treningi'}).ok
     if(one!==gen)roznice.push({org:o.id,trener:k.id,zawodnik:a.id,one,genesis:gen})
   }
   return roznice

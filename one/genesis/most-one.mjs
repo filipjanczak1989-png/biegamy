@@ -35,7 +35,7 @@ export function daneOne(g,wzorzec){
       wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+o.id+'/'+a.id)
       a.nazwa=k.nazwa
       a.trener=trenerzy[0]??''
-      a.zgoda=trenerzy.length===1&&g.moze({konto:a.trener,org:o.id,akcja:'podopieczny.czytaj',cel:a.id,zakres:ZAKRES_ONE}).ok
+      a.zgoda=trenerzy.length===1&&g.moze({konto:a.trener,org:o.id,rola:'trener',akcja:'podopieczny.czytaj',cel:a.id,zakres:ZAKRES_ONE}).ok
     }
     for(const k of o.klienci){
       const osoba=o.osoby.find(a=>a.id===k.id)
@@ -76,7 +76,7 @@ export function straz(g,p){
     const u=sprawdz(id)
     const zakres=OPERACJE[Object.hasOwn(OPERACJE,typ)?typ:'']
     if(zakres){
-      const d=g.moze({konto:u.konto,org:u.org,akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel:q?.cel,zakres})
+      const d=g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel:q?.cel,zakres})
       wymagaj(d.ok,403,d.powod)
     }
     const wynik=p.wykonaj(id,typ,q)

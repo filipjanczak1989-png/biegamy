@@ -6,8 +6,15 @@ import {fileURLToPath} from 'node:url'
 const lista=[
   ['genesis.mjs',"regula(autor!==SYSTEM&&s.relacja.get(org,autor,odbiorca)?.stan==='aktywna',403,'Brak aktywnej relacji')","regula(autor!==SYSTEM,403)"],
   ['genesis.mjs',"if(s.zgoda.get(org,cel,konto,z)?.stan!=='udzielona')return nie('brak zgody')",""],
+  ['genesis.mjs',"if(!zdolnosci[rola].includes(akcja))return nie('rola bez tej zdolności')","if(!s.roleWOrg.all(org,konto).some(r=>zdolnosci[r.rola].includes(akcja)))return nie('rola bez tej zdolności')"],
+  ['genesis.mjs',"if(!aktywne(org,konto,rola))return nie('brak roli')",""],
+  ['genesis.mjs',"wymagaj(z?.stan==='udzielona'&&z.tekst===tekst,409,'Zgoda nie pochodzi z korygowanej migracji')","wymagaj(z?.stan==='udzielona',409)"],
+  ['most-heritage.mjs',"    if(s.rola!=='zawodnik'||!g.moze({konto:s.konto,org:s.org,rola:s.rola,akcja:'wlasne.pisz',cel:s.konto}).ok)return null\n",""],
+  ['migracja.mjs',"if(z?.stan==='udzielona'&&z.tekst===TEKST_ONE){","if(z?.stan==='udzielona'){"],
+  ['migracja.mjs',"      if(stary!==dawny)continue\n",""],
+  ['migracja.mjs',"for(const zakres of ZAKRESY.filter(z=>!r.zakresy.includes(z))){","for(const zakres of []){"],
   ['genesis.mjs',"if(s.relacja.get(org,cel,konto)?.stan!=='aktywna')return nie('brak relacji')",""],
-  ['genesis.mjs',"if(!czynne(konto))return nie('konto niedostępne')",""],
+  ['genesis.mjs',"      if(!czynne(konto))return nie('konto niedostępne')\n",""],
   ['genesis.mjs',"regula(rola!=='wlasciciel'||s.wlasciciele.get(org).n>1,409,'Ostatni właściciel')",""],
   ['genesis.mjs',"regula(aktywne(org,autor,'administrator')&&!UPRZYWILEJOWANE.includes(rola),403,'Brak uprawnień do roli')","regula(aktywne(org,autor,'administrator'),403)"],
   ['genesis.mjs',"cofnijZgody(emituj,org,zawodnik,trener,powod)\n    emituj('relacja.zakonczona'","emituj('relacja.zakonczona'"],
@@ -27,7 +34,8 @@ const lista=[
   ['zdarzenia.mjs',"if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(z.dane)||\n        w.skrot!==","if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(z.dane)||\n        false&&w.skrot!=="],
   ['zdarzenia.mjs',"wymagaj(tylko(z.dane,t.pola)&&t.ok(z.dane))","wymagaj(t.ok(z.dane))"],
   ['zdarzenia.mjs',"wymagaj(typeof x==='string'&&!niewidoczne.test(x))","wymagaj(typeof x==='string')"],
-  ['migracja.mjs',"wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')","wymagaj(paczka&&paczka.syntetyczne,422)"],
+  ['migracja.mjs',"export function plan(g,paczka){\n  wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')","export function plan(g,paczka){\n  wymagaj(paczka&&paczka.syntetyczne,422)"],
+  ['migracja.mjs',"export function korektaNadmiaru(g,paczka){\n  wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')","export function korektaNadmiaru(g,paczka){"],
   ['migracja.mjs',"  syntetyczne(paczka)\n",""],
   ['migracja.mjs',"stary===null?'nowy':stary===odcisk?'przeniesiony':'konflikt'","stary===null?'nowy':'przeniesiony'"],
   ['migracja.mjs',"if(!role.has(o.id+'/'+a.id+'/zawodnik')||!role.has(o.id+'/'+a.trener+'/trener')){","if(false){"],
@@ -40,7 +48,7 @@ const lista=[
   ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
   ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"]
 ]
-const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 let przezyly=0
 for(const [plik,z,na] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

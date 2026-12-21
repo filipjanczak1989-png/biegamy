@@ -140,7 +140,7 @@ test('manipulacja bazą poza Genesis jest wykrywana przez łańcuch i odtworzeni
     const h=genesis(kopia)
     if(gdzie==='lancuch')assert.equal(h.sprawdz().ok,false,sql)
     else{
-      if(sql.includes('g_relacje'))assert.equal(h.moze({konto:'demo',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false,
+      if(sql.includes('g_relacje'))assert.equal(h.moze({konto:'demo',rola:'trener',org:'bm',akcja:'podopieczny.czytaj',cel:'b2',zakres:'treningi'}).ok,false,
         'zgoda bez aktywnej relacji nie daje dostępu')
       assert.equal(h.sprawdz().ok,true)
       assert.throws(()=>h.odtworz(),kod(500),sql)
