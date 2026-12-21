@@ -139,4 +139,29 @@ node one/convergence/start.mjs --demo     # potem http://127.0.0.1:PORT/genesis
 
 Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzytelnienia. Zachowania na danych rzeczywistych. Gotowości do Bety: Genesis i Convergence czekają na niezależny audyt.
 
-WYNIKI_TU
+## Wyniki dla kodu 3ba66d1cbbf5432b1a68289bb1edb1daa9b043ce
+
+Środowisko: Linux, 2 vCPU, 8 GB RAM, Node 24.12.0, TZ Europe/Warsaw, Chrome headless. Jedno uruchomienie każdej próby na czystym drzewie tego SHA. Wyników innych gałęzi nie sumowano.
+
+| Próba | Wynik |
+|---|---|
+| Pełna regresja `tests/*.test.js`, `one/*.test.mjs`, World, Next | 5327 testów, 5325 zaliczonych, 0 błędów, 2 pominięte (migracja gry, brak Deno), 184 s |
+| Wszystkie `one/*.test.mjs` | 390/390 |
+| Genesis | 43/43 |
+| Heritage V (na One 708dd1c6) | 73/73 |
+| Convergence (router, na żywo, wejście, dwa scenariusze, Migration Lab, izolacja) | 33/33 |
+| Scenariusz końcowy, 15 kroków | 12 zaliczonych, 2 częściowe (8 cele, 12 zmiana trenera), 1 niezaliczony (7 FIT 501) |
+| Scenariusz wcześniejszy, 20 kroków | 19 z 20, krok 8 niezaliczony (FIT 501) |
+| Mutacje Genesis | 68/68 |
+| Mutacje Convergence | 54/54 |
+| Mutacje Heritage | 25/25 |
+| Mutacje One (trzy zestawy) | 32/32, 10/10, 132/132 |
+| Restart trzech procesów One | OK |
+| `one/heritage/odbior.mjs` | OK |
+| `one/heritage/odbior.mjs --wymagaj-zatwierdzenia` | kod 1: brak portu zatwierdzania FIT |
+| Audyt Genesis Astry Cloud (`audyt-genesis.mjs`) | G1, G3, G4 przechodzą, G2 nie: port woła `moze` bez aktywnej roli (zadanie C1) |
+| Chromium przez pośrednika izolacji: 8 prób One, Heritage, Control Center Pro | 10/10, zero nieoczekiwanych hostów, lista w `SIEC.json` |
+
+Pozostały ruch w `SIEC.json`: `appassets.androidplatform.net` (wirtualny host WebView, obsługiwany lokalnie przez próbę), `redirector.gvt1.com` i `accounts.google.com` (sama przeglądarka). Wszystkie zablokowane przez pośrednika.
+
+Czego te wyniki nie dowodzą: działania na Androidzie, Windowsie, OBS ani fizycznym sprzęcie, zachowania na danych rzeczywistych, poprawności przyszłego adaptera produkcyjnego logowania, gotowości do Bety. Genesis i Convergence czekają na niezależny audyt.
