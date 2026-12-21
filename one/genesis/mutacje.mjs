@@ -3,7 +3,21 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 
 // Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
+// Poza listą, bo usunięcie nie zmienia wyniku: kontrola trybu w dopusc (tę samą odmowę 400 daje koperta zdarzenia).
 const lista=[
+  ['genesis.mjs',"regula(autor===SYSTEM||operator(autor),403,'Dopuszcza wyłącznie operator platformy')",""],
+  ['genesis.mjs',"regula(autor===SYSTEM||!s.roleWOrg.all(org,autor).length,403,'Operator nie dopuszcza własnej organizacji')",""],
+  ['genesis.mjs',"regula(dopuszczenie(org,bramka)?.stan!=='aktywne',409,'Organizacja już dopuszczona')",""],
+  ['genesis.mjs',"regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'),403)\n        regula(dopuszczenie(org,bramka)","regula(dopuszczenie(org,bramka)"],
+  ['genesis.mjs',"if(cel!==konto)return nie('cudze dane')",""],
+  ['genesis.mjs',"return d?.stan==='aktywne'&&TRYBY.includes(d.tryb)?","return d?"],
+  ['genesis.mjs',"        emituj('czlonkostwo.nadane',id,autor,{rola:'wlasciciel'})\n        if(trener)","        emituj('czlonkostwo.nadane',id,autor,{rola:'wlasciciel'})\n        emituj('dopuszczenie.nadane',id,id,{bramka:'import-fit',tryb:'syntetyczny',powod:'auto'})\n        if(trener)"],
+  ['most-fit.mjs',"      const zakres=prawo(id)\n","      const zakres=null\n"],
+  ['most-fit.mjs',"        wymagaj(prawo(id)===zakres,409,'Uprawnienie zmieniło się w trakcie zapisu')\n",""],
+  ['most-fit.mjs',"        const wynik=potwierdz()\n","        const wynik=undefined\n"],
+  ['most-fit.mjs',"    wymagaj(d.ok,403,d.powod)\n",""],
+  ['most-one.mjs',"decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0","decyzje.at(-1)?.wersja??0"],
+  ['most-one.mjs',".filter(z=>z.odbiorca===a.trener)\n",".filter(z=>z.odbiorca)\n"],
   ['most-one.mjs',"    wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pakiet organizacji '+id)\n",""],
   ['most-one.mjs',"id,pakiet:pakietOrg(id),osoby","id,pakiet:'plus',osoby"],
   ['uwierzytelnienie.mjs',"wymagaj(laboratorium||!d.laboratoryjny,503,'Dostawca laboratoryjny poza laboratorium')",""],
@@ -36,7 +50,7 @@ const lista=[
   ['genesis.mjs',"wymagaj(stare===zadanie,409,'Klucz użyty dla innej operacji')",""],
   ['genesis.mjs',"rewizja(podmiot,dane.odbiorca)","rewizja(podmiot)"],
   ['genesis.mjs',"wymagaj(przed===po,500,'Projekcja niezgodna z dziennikiem')",""],
-  ['genesis.mjs',"wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,WERSJA].includes(wersja),503,'Nieznana baza Genesis')",""],
+  ['genesis.mjs',"wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,WERSJA].includes(wersja),503,'Nieznana baza Genesis')",""],
   ['genesis.mjs',"regula(zaproszenie(org,autor,rola)?.stan==='oczekuje',404,'Brak ważnego zaproszenia')",""],
   ['genesis.mjs',"return z&&{stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygaslo':z.stan}","return z&&{stan:z.stan}"],
   ['genesis.mjs',"        emituj('zaproszenie.przyjete',org,autor,{rola})\n        emituj('czlonkostwo.nadane',org,autor,{rola})","        emituj('zaproszenie.przyjete',org,autor,{rola})"],
@@ -73,7 +87,7 @@ const lista=[
   ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
   ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"]
 ]
-const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 let przezyly=0
 for(const [plik,z,na] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

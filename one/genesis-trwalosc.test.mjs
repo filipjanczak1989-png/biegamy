@@ -167,18 +167,18 @@ test('obca lub nowsza baza nie jest otwierana ani modyfikowana',t=>{
   rmSync(plik)
   genesis(plik).zamknij()
   const nowsza=new DatabaseSync(plik)
-  nowsza.exec('PRAGMA user_version=4')
+  nowsza.exec('PRAGMA user_version=5')
   nowsza.close()
   assert.throws(()=>genesis(plik),kod(503))
 })
 
-test('bazy w wersjach 1 i 2 są podnoszone do wersji 3 bez utraty dziennika',t=>{
-  for(const [wersja,usun] of [[1,['g_decyzje','g_zaproszenia','g_powiazania']],[2,['g_zaproszenia','g_powiazania']]]){
+test('bazy w wersjach 1, 2 i 3 są podnoszone do wersji 4 bez utraty dziennika i bez nadania dostępu',t=>{
+  for(const [wersja,usun] of [[1,['g_decyzje','g_zaproszenia','g_powiazania','g_dopuszczenia']],[2,['g_zaproszenia','g_powiazania','g_dopuszczenia']],[3,['g_dopuszczenia']]]){
     const plik=katalog(t)
     const g=zasiej(plik)
     g.utworzKonto(SYSTEM,{id:'ola',nazwa:'Ola'})
     g.zalozOrganizacje('ola',{id:'solo',nazwa:'Solo',trener:true})
-    if(wersja===2)g.odnotujDecyzje(SYSTEM,{zrodlo:'proba',klucz:'stara',decyzja:'pominieto',powod:'test'})
+    if(wersja>=2)g.odnotujDecyzje(SYSTEM,{zrodlo:'proba',klucz:'stara',decyzja:'pominieto',powod:'test'})
     const stan=g.stan()
     g.zamknij()
     const db=new DatabaseSync(plik)
@@ -186,16 +186,18 @@ test('bazy w wersjach 1 i 2 są podnoszone do wersji 3 bez utraty dziennika',t=>
     db.close()
     const h=genesis(plik,{zegar:()=>t0+1000})
     assert.deepEqual(h.stan(),stan)
-    assert.equal(h.decyzjeMigracji(SYSTEM).length,wersja===2?1:0)
+    assert.equal(h.decyzjeMigracji(SYSTEM).length,wersja>=2?1:0)
+    assert.deepEqual(h.dopuszczenia(SYSTEM,'solo'),[],'podniesienie wersji nikogo nie dopuszcza')
     h.odnotujDecyzje(SYSTEM,{zrodlo:'proba',klucz:'k',decyzja:'pominieto',powod:'test'})
     h.utworzKonto(SYSTEM,{id:'ela',nazwa:'Ela'})
     h.zapros('ola',{org:'solo',konto:'ela',rola:'zawodnik'})
     h.powiazKonto(SYSTEM,{konto:'ela',dostawca:'test',podmiot:'p-ela'})
+    h.dopusc(SYSTEM,{org:'solo',bramka:'import-fit',tryb:'syntetyczny',powod:'test'})
     assert.ok(h.sprawdz().ok)
     h.odtworz()
     h.zamknij()
     const v=new DatabaseSync(plik)
-    assert.equal(v.prepare('PRAGMA user_version').get().user_version,3)
+    assert.equal(v.prepare('PRAGMA user_version').get().user_version,4)
     v.close()
   }
 })

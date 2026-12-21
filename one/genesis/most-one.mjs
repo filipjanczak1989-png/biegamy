@@ -60,6 +60,10 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
       a.nazwa=konteksty.get(a.id).nazwa
       a.trener=trenerzy[0]??''
       a.zgoda=trenerzy.length===1&&ktorykolwiek(g,id,a.trener,a.id)
+      // Okres zgody per zakres: numer ostatniej decyzji zawodnika wobec bieżącego trenera.
+      // Każde udzielenie i cofnięcie daje nowy numer, więc ponowna zgoda nie odsłania starych danych.
+      const decyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}).filter(z=>z.odbiorca===a.trener)
+      a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
       o.klienci.find(k=>k.id===a.id).nazwa=a.nazwa
       if(numer)wynik.zakresy.push([id+'/'+a.id,numer(id,a.id)])
     }

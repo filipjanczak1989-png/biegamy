@@ -1,19 +1,19 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE} from './zdarzenia.mjs'
+import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
 export const SYSTEM=Symbol('system')
 const ID_BAZY=0x424d4731
-const WERSJA=3
+const WERSJA=4
 export const WAZNOSC_ZAPROSZENIA=14*86400000
 const LIMIT_ORGANIZACJI=5
 const ZARZADCY=['wlasciciel','administrator']
 const UPRZYWILEJOWANE=['wlasciciel','administrator','operator']
 
 const zdolnosci={
-  zawodnik:['wlasne.czytaj','wlasne.pisz','zgoda.zarzadzaj'],
+  zawodnik:['wlasne.czytaj','wlasne.pisz','zgoda.zarzadzaj','import.zatwierdz'],
   trener:['podopieczny.czytaj','podopieczny.plan'],
   wlasciciel:['org.zarzadzaj','czlonkostwo.zarzadzaj','relacja.zarzadzaj','studio.obsluga','studio.klienci'],
   pracownik:['studio.obsluga','studio.klienci'],
@@ -23,6 +23,8 @@ const zdolnosci={
 }
 export const AKCJE=Object.freeze([...new Set(Object.values(zdolnosci).flat())])
 const zakresAkcji={'podopieczny.plan':'plan'}
+// Akcje, które poza rolą wymagają dopuszczenia całej organizacji.
+const bramkaAkcji={'import.zatwierdz':'import-fit'}
 
 export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   const db=new DatabaseSync(plik)
@@ -31,15 +33,17 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const id=db.prepare('PRAGMA application_id').get().application_id
     const wersja=db.prepare('PRAGMA user_version').get().user_version
     const pusta=!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()
-    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
+    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
     if(wersja!==WERSJA){
       db.exec('BEGIN IMMEDIATE')
       try{
         if(pusta)schemat(db)
-        // Wersja 2 dodaje rejestr decyzji migracyjnych, wersja 3 zaproszenia i powiązania z dostawcą logowania.
+        // Wersja 2 dodaje rejestr decyzji migracyjnych, wersja 3 zaproszenia i powiązania z dostawcą
+        // logowania, wersja 4 dopuszczenia organizacji do bramek. Żadna nie nadaje nikomu dostępu.
         if(wersja<2)db.exec('CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT')
-        db.exec(`CREATE TABLE g_zaproszenia(org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,stan TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto,rola)) STRICT;
-          CREATE TABLE g_powiazania(dostawca TEXT NOT NULL,odcisk TEXT NOT NULL,konto TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(dostawca,odcisk)) STRICT;
+        if(wersja<3)db.exec(`CREATE TABLE g_zaproszenia(org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,stan TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto,rola)) STRICT;
+          CREATE TABLE g_powiazania(dostawca TEXT NOT NULL,odcisk TEXT NOT NULL,konto TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(dostawca,odcisk)) STRICT`)
+        db.exec(`CREATE TABLE g_dopuszczenia(org TEXT NOT NULL,bramka TEXT NOT NULL,stan TEXT NOT NULL,tryb TEXT NOT NULL,powod TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,bramka)) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
@@ -77,6 +81,12 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     else if(typ==='organizacja.utworzona')q('INSERT INTO g_organizacje VALUES(?,?,?)').run(org,dane.nazwa,'aktywna')
     else if(typ==='organizacja.zmieniona')q('UPDATE g_organizacje SET nazwa=? WHERE id=?').run(dane.nazwa,org)
     else if(typ==='konto.powiazane')q('INSERT INTO g_powiazania VALUES(?,?,?,?)').run(dane.dostawca,dane.odcisk,podmiot,czas)
+    else if(typ==='dopuszczenie.nadane'){
+      q(`INSERT INTO g_dopuszczenia VALUES(?,?,'aktywne',?,?,1,?) ON CONFLICT(org,bramka)
+        DO UPDATE SET stan='aktywne',tryb=excluded.tryb,powod=excluded.powod,wersja=wersja+1,czas=excluded.czas`)
+        .run(org,dane.bramka,dane.tryb,dane.powod,czas)
+    }
+    else if(typ==='dopuszczenie.cofniete')q("UPDATE g_dopuszczenia SET stan='cofniete',powod=?,wersja=wersja+1,czas=? WHERE org=? AND bramka=?").run(dane.powod,czas,org,dane.bramka)
     else if(typ.startsWith('zaproszenie.')){
       const stan={wyslane:'oczekuje',przyjete:'przyjete',odrzucone:'odrzucone',cofniete:'cofniete'}[typ.split('.')[1]]
       q(`INSERT INTO g_zaproszenia VALUES(?,?,?,?,?,?) ON CONFLICT(org,konto,rola)
@@ -146,6 +156,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     })
   }
   const regula=wymagaj
+  const dopuszczenie=(org,bramka)=>db.prepare('SELECT stan,tryb FROM g_dopuszczenia WHERE org=? AND bramka=?').get(org,bramka)
 
   function zarzadca(autor,org,rola){
     if(autor===SYSTEM||operator(autor))return
@@ -267,6 +278,34 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         regula(s.org.get(org),404)
         emituj('organizacja.zmieniona',org,org,{nazwa:etykieta(n)})
       })
+    },
+    // Dopuszczenie organizacji do bramki. Jawna decyzja operatora platformy z powodem i historią.
+    // Nie wynika z pakietu, z założenia organizacji ani z roli właściciela. Operator nie dopuszcza
+    // organizacji, do której sam należy.
+    dopusc(autor,q,klucz){
+      const {org,bramka,tryb,powod}=q??{}
+      return operacja(autor,klucz,['dopusc',q],emituj=>{
+        regula(autor===SYSTEM||operator(autor),403,'Dopuszcza wyłącznie operator platformy')
+        wymagaj(idOrg(org)&&org!==PLATFORMA&&BRAMKI.includes(bramka)&&TRYBY.includes(tryb)&&Object.keys(q).length===4)
+        regula(autor===SYSTEM||!s.roleWOrg.all(org,autor).length,403,'Operator nie dopuszcza własnej organizacji')
+        regula(s.org.get(org)?.stan==='aktywna',404,'Nie znaleziono organizacji')
+        regula(dopuszczenie(org,bramka)?.stan!=='aktywne',409,'Organizacja już dopuszczona')
+        emituj('dopuszczenie.nadane',org,org,{bramka,tryb,powod:etykieta(powod,200)})
+      })
+    },
+    // Zawęzić dostęp może także właściciel organizacji.
+    cofnijDopuszczenie(autor,q,klucz){
+      const {org,bramka,powod}=q??{}
+      return operacja(autor,klucz,['cofnijDopuszczenie',q],emituj=>{
+        wymagaj(idOrg(org)&&BRAMKI.includes(bramka)&&Object.keys(q).length===3)
+        regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'),403)
+        regula(dopuszczenie(org,bramka)?.stan==='aktywne',409,'Brak dopuszczenia')
+        emituj('dopuszczenie.cofniete',org,org,{bramka,powod:etykieta(powod,200)})
+      })
+    },
+    dopuszczenia(autor,org){
+      wymagaj(autor===SYSTEM||czynne(autor)&&(operator(autor)||maRole(org,autor,ZARZADCY)),403)
+      return db.prepare('SELECT bramka,stan,tryb,powod,wersja,czas FROM g_dopuszczenia WHERE org=? ORDER BY bramka').all(org).map(r=>({...r}))
     },
     // Zaproszenie: rola powstaje dopiero po zgodzie zapraszanego. Nadanie bez zgody zostaje
     // dla operatora, migracji i zarządców tam, gdzie konto już jest członkiem.
@@ -447,7 +486,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       const opis={'czlonkostwo.nadane':'Nadano rolę w organizacji','czlonkostwo.odebrane':'Odebrano rolę w organizacji',
         'relacja.utworzona':'Przypisano trenera','zaproszenie.cofniete':'Cofnięto zaproszenie','relacja.zakonczona':'Zakończono współpracę z trenerem',
         'zgoda.cofnieta':'Zgoda cofnięta przez korektę'}
-      const dlaZarzadcy={'zaproszenie.przyjete':'Zaproszenie przyjęte','zaproszenie.odrzucone':'Zaproszenie odrzucone'}
+      const dlaZarzadcy={'zaproszenie.przyjete':'Zaproszenie przyjęte','zaproszenie.odrzucone':'Zaproszenie odrzucone',
+        'dopuszczenie.nadane':'Organizacja dopuszczona do zatwierdzania FIT','dopuszczenie.cofniete':'Cofnięto dopuszczenie do zatwierdzania FIT'}
       const zarzadza=maRole(org,konto,ZARZADCY)
       const dlaTrenera={'relacja.utworzona':'Nowy podopieczny','relacja.zakonczona':'Podopieczny zakończył współpracę',
         'zgoda.udzielona':'Zawodnik udzielił zgody','zgoda.cofnieta':'Zawodnik cofnął zgodę'}
@@ -490,6 +530,11 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       if(!zdolnosci[rola].includes(akcja))return nie('rola bez tej zdolności')
       if(akcja.startsWith('wlasne.')||akcja==='zgoda.zarzadzaj'){
         return cel===undefined||cel===konto?{ok:true,powod:'wlasne'}:nie('cudze dane')
+      }
+      if(Object.hasOwn(bramkaAkcji,akcja)){
+        if(cel!==konto)return nie('cudze dane')
+        const d=dopuszczenie(org,bramkaAkcji[akcja])
+        return d?.stan==='aktywne'&&TRYBY.includes(d.tryb)?{ok:true,powod:'dopuszczenie organizacji'}:nie('organizacja bez dopuszczenia')
       }
       if(akcja.startsWith('podopieczny.')){
         const z=zakresAkcji[akcja]??zakres
@@ -603,7 +648,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   return api
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
-  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk'}
+  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka'}
 const TABELE=Object.keys(PORZADEK)
 function schemat(db){
   db.exec(`
@@ -618,4 +663,4 @@ function schemat(db){
       PRIMARY KEY(org,zawodnik,odbiorca,zakres,wersja),FOREIGN KEY(org,zawodnik,odbiorca) REFERENCES g_relacje(org,zawodnik,trener)) STRICT;
     CREATE TABLE g_migracje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,skrot TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT;`)
 }
-export {ROLE,ZAKRESY,PLATFORMA,DECYZJE,blad}
+export {ROLE,ZAKRESY,PLATFORMA,DECYZJE,BRAMKI,TRYBY,blad}

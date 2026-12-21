@@ -6,6 +6,10 @@ export const SCHEMAT=1
 export const ROLE=['zawodnik','trener','wlasciciel','pracownik','administrator','klub','operator']
 export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','wizyty']
 export const PLATFORMA='platforma'
+// Bramki, do których organizacja wymaga osobnego dopuszczenia operatora. Tryb mówi, na jakich danych.
+// Dziś istnieje wyłącznie tryb syntetyczny. Dane rzeczywiste wymagają nowej decyzji i zmiany kontraktu.
+export const BRAMKI=['import-fit']
+export const TRYBY=['syntetyczny']
 export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia','korekta']
 const ZASTRZEZONE=['system',PLATFORMA]
 
@@ -38,6 +42,8 @@ const katalog={
   'zaproszenie.przyjete':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'zaproszenie.odrzucone':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'zaproszenie.cofniete':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
+  'dopuszczenie.nadane':{org:true,pola:['bramka','tryb','powod'],ok:d=>BRAMKI.includes(d.bramka)&&TRYBY.includes(d.tryb)&&etykieta(d.powod,200)===d.powod},
+  'dopuszczenie.cofniete':{org:true,pola:['bramka','powod'],ok:d=>BRAMKI.includes(d.bramka)&&etykieta(d.powod,200)===d.powod},
   'czlonkostwo.nadane':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'czlonkostwo.odebrane':{org:true,pola:['rola','powod'],ok:d=>ROLE.includes(d.rola)&&etykieta(d.powod,200)===d.powod},
   'relacja.utworzona':{org:true,pola:['trener'],ok:d=>idKonta(d.trener)},
@@ -70,6 +76,7 @@ export function sprawdzKoperte(z){
   wymagaj(t&&z.schemat===SCHEMAT&&/^[a-f0-9]{64}$/.test(z.id))
   wymagaj(t.org?nazwa(z.org):z.org===null)
   wymagaj(z.typ.startsWith('organizacja.')?z.podmiot===z.org&&idOrg(z.org):
+    z.typ.startsWith('dopuszczenie.')?z.podmiot===z.org&&idOrg(z.org)&&z.org!==PLATFORMA:
     z.typ.startsWith('migracja.')?z.podmiot==='system'&&z.autor==='system':idKonta(z.podmiot))
   wymagaj(z.autor==='system'||idKonta(z.autor))
   wymagaj(Number.isSafeInteger(z.czas)&&z.czas>=0&&Number.isFinite(+new Date(z.czas)))

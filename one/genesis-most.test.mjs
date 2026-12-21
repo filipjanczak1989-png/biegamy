@@ -180,3 +180,23 @@ test('pakiet nowej organizacji wybiera One, Genesis go nie zna i nie zgaduje',()
   g.zmienOrganizacje('nowy',{org:'solo2',nazwa:'Solo Trzy'})
   assert.equal(g.glowa(),glowa+1)
 })
+
+test('okres zgody per zakres: każda decyzja zawodnika daje nowy numer, zakresy są niezależne',()=>{
+  const g=genesis(':memory:')
+  wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
+  const okresy=(org='bm',id='b2')=>daneOne(g,dane).organizacje.find(o=>o.id===org).osoby.find(a=>a.id===id).okresy
+  assert.deepEqual(okresy(),{plan:1,treningi:1})
+  assert.deepEqual(okresy('fit','f1'),{plan:0,treningi:0},'bez trenera nie ma okresu')
+  const q={org:'bm',odbiorca:'demo'}
+  g.cofnijZgody('b2',{...q,zakresy:['treningi']})
+  assert.deepEqual(okresy(),{plan:1,treningi:2})
+  g.udzielZgody('b2',{...q,zakresy:['treningi'],tekst:'proba-v2'})
+  assert.deepEqual(okresy(),{plan:1,treningi:3},'ponowna zgoda to nowy okres, plan bez zmian')
+  g.cofnijZgody('b2',{...q,zakresy:['plan']})
+  assert.deepEqual(okresy(),{plan:2,treningi:3})
+  g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
+  g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'demo',na:'solo'})
+  assert.deepEqual(okresy(),{plan:0,treningi:0},'nowy trener zaczyna od zera')
+  g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'solo',na:'demo'})
+  assert.deepEqual(okresy(),{plan:2,treningi:4},'powrót do trenera nie wraca do starego okresu')
+})
