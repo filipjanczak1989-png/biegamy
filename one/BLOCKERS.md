@@ -59,3 +59,5 @@ Aktualizacja World • starszą informację o braku przejścia 800 m zastępują
 CP-04 • one/dziennik.mjs przyjmuje wyłącznie id, utc, strefa, metry, czas i ruch. Oryginalny szczegol-treningu.mjs opisuje podział kilometrowy. Bez granic etapów nie potwierdzamy powtórzeń. Rozszerzyć adapter o wersjonowane, opcjonalne dane odcinków, z zachowaniem odbioru starego formatu.
 
 Otwarte po nocnym przebiegu. Odcinki z importu wymagają źródła z jednoznacznym wskazaniem etapów. Przyjęcie do kolejki zajęć nie kwalifikuje płatności ani zewnętrznego systemu karnetów. Bez fizycznej próby nagłośnienia, OBS, czujników oraz telefonu. Nie pobierano wag.
+
+0.10-local • Samsung nadal wymaga potwierdzenia aktualizacji, działania WebView i zachowania danych. Kontrola certyfikatu oraz Chrome na plikach z APK mają odrębny zakres.

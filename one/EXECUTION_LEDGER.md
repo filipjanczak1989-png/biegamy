@@ -156,3 +156,5 @@ Rewizje nocne • 6cf7197f, 5be440ed, cfcccd6e i 2b9076c8 CP-04 oraz APP-002. be
 P1 CP-03 • APP-002. Trener może zapisać jedną odpowiedź na wersję udostępnionej oceny i pomiarów. Uprawnienia i znacznik są sprawdzane w transakcji. Po korekcie lub wycofaniu stara odpowiedź trafia do historii zawodnika. Odświeżenie przez ponowne wejście. Bez powiadomienia push. Sprawdzić kolejno node one/odbior-restart.mjs i node one/proba.mjs --biegi.
 
 P1 APP-008 • wspólny katalog WWW i IndexedDB w pakiecie testowym. Edycja produktu zachowuje identyfikator i powiązania także dla starego przepisu bez id składnika. Przeliczenie takiego przepisu wymaga zgody, nie zmienia historii. Bez historii każdej rewizji etykiety, planowania i ulubionych. Wersja kodu Android 0.10-local, kwalifikacja Samsunga pozostaje otwarta.
+
+P1 CP-03 ae3a8cdb5ce7f133bf85c2371994e4558497d369 • odpowiedź na aktualne odczucia. APP-008 2b31f415b4083822b80dcc42cd131b59c2000c68 • etykieta i historia. Dowody i ograniczenia w TEST_RESULTS.md oraz UX_AUDIT.md. Poprawiono nieaktualny link w macierzy bez zmiany statusu. Następna kontrola ponowienia przy wycofaniu zgody.

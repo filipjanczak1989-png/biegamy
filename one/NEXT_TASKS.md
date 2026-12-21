@@ -13,7 +13,7 @@ node --test --test-concurrency=1 one/pomiar-biegu.test.mjs one/karty.test.mjs on
 node one/odbior-restart.mjs
 ```
 
-Ostatni kod 2b9076c82c83562ec98e198b8b5f51df682193cb. Zobacz TEST_RESULTS.md przed uruchomieniem node one/regresja.mjs. Lokalna kontrola wymaga czystej gałęzi i przygotowanych zależności. Klon pomocniczy w TEMP korzysta z lokalnych obiektów Git. Nie jest archiwum. Niezależny odbiór z pustym cache według FABLE_HANDOFF.md. Następne CP-03. Powiązać odpowiedź trenera z wersją oceny, chronić przed wysłaniem po wycofaniu udostępnienia i przetestować konflikt kart. Następnie CP-04 z granicami odcinków źródłowych oraz osobna próba --meta. Poniżej historyczna kolejka.
+Ostatni kod 2b31f415b4083822b80dcc42cd131b59c2000c68. Zobacz TEST_RESULTS.md przed uruchomieniem node one/regresja.mjs. Lokalna kontrola wymaga czystej gałęzi i przygotowanych zależności. Klon pomocniczy w TEMP korzysta z lokalnych obiektów Git. Nie jest archiwum. Niezależny odbiór z pustym cache według FABLE_HANDOFF.md. CP-03 odpowiedź trenera związana z konkretną oceną i pomiarem. Do dodania informacja o nowej odpowiedzi bez ujawniania treści, sprawdzenie ponowień i wycofania w dwóch kartach. Następnie CP-04 z granicami odcinków źródłowych oraz osobna próba --meta. Poniżej historyczna kolejka.
 
 Kontynuuj w worktree .one na codex/biegamy-one-integration od aktualnego HEAD. Sprawdź git status, BIEGAMY_MASTER_REQUIREMENTS.md i TEST_RESULTS.md. Uruchom node --test "one/*.test.mjs", następnie node one/mutacje.mjs. Nie przenoś danych produkcyjnych. Otwórz panel według BIEGAMY_ONE_MASTER_PLAN.md.
 

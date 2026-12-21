@@ -102,3 +102,5 @@ Kod 4cefeef5, dodatkowe asercje 7e505e6b. Nazwy plików dotyczą katalogu one. O
 |25|odbior-restart.mjs wymaga nowej autoryzacji i sprawdza zapis. Brak kwalifikacji procesu Android.|
 
 Nie sumować tabeli jako 25 ukończonych ścieżek.
+
+E2E-02 i E2E-07 • --biegi sprawdza ręczny odcinek, poprawkę, decyzję o udostępnieniu, odpowiedź trenera i powrót do widoku zawodnika. --telefon sprawdza również świadome przeliczenie przepisu po zmianie etykiety, ponowne otwarcie i niezmienność porcji. Brak automatycznej identyfikacji wykonania z GPS i odbioru WebView na telefonie.

@@ -49,3 +49,5 @@ Nocny przegląd Chrome. [Pomiar](widoki/noc-pomiar.jpg), [historia](widoki/noc-a
 [Odcinki i udostępnione samopoczucie](widoki/noc-odczucia.jpg). Chrome --biegi przechodzi od zapisu prywatnego na szerokości 390 px do świadomego udostępnienia i widoku trenera na 1366 px. Bez odczytu przez czytnik ekranu i bez fizycznego telefonu.
 
 Odpowiedź przy odcinkach na szerokości 390 px. [Przed](widoki/noc-odpowiedz.jpg) trzeba było przewinąć formularz. [Po](widoki/noc-komentarz.jpg) komentarz widać przed liczbą powtórzeń. Dwie próby Chrome --biegi zakończone kodem 0.
+
+[Etykieta przed](widoki/noc-etykieta.jpg) i [po](widoki/noc-etykieta-po.jpg). Masę przepisu przeniesiono pod przycisk. W widoku występują równocześnie dawna wartość porcji, dawna receptura i poprawiona etykieta.

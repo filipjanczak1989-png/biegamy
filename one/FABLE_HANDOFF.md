@@ -1,16 +1,16 @@
 # Odbiór niezależny • BiegaMy One
 
-Iron Engine • kod odbiorowy 2b9076c82c83562ec98e198b8b5f51df682193cb w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
+Iron Engine • kod odbiorowy 2b31f415b4083822b80dcc42cd131b59c2000c68 w gałęzi codex/biegamy-one-integration, draft PR 9. Porównaj [raport](WEEKEND_REPORT.md), [macierz](MACIERZ.md), [zgodność](FEATURE_PARITY.md), [ryzyka](SECURITY_AUDIT.md), [interfejs](UX_AUDIT.md) i [pomiary](PERFORMANCE_REPORT.md). W [wynikach](TEST_RESULTS.md) odróżniaj SHA od wersji APK. Zobacz [blokady](BLOCKERS.md) i [kolejkę](NEXT_TASKS.md).
 
-Poniższe polecenia sprawdzają zamrożony kod. Pełny przebieg z TEST_RESULTS.md odtworzysz na d98d197fac7bfd690776a30c1d60ef0af5a158ac. Nowszy 2b9076c8 obejmuje także odczucia. Nie przypisuj mu liczby 5131. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
+Poniższe polecenia sprawdzają zamrożony kod. Ostatnią pełną regresję z TEST_RESULTS.md odtworzysz na ae3a8cdb5ce7f133bf85c2371994e4558497d369. Późniejsze zmiany żywienia i wersji Androida mają osobne próby. W drugim katalogu można analogicznie porównać wersję początkową f357aeca. Nie korzystaj z danych wcześniejszej instalacji.
 
-Nocny przebieg od a0ae2efb. W --biegi porównaj pomiar 211 s z korektą 207 s zawodnika i historią widoczną dla trenera. W --wizyta --kolejka sprawdź pozycję i przejście na wolne miejsce bez obciążenia karnetu przed wejściem. W --podcast sprawdź Stop podczas oczekiwania na zgodę. W --pokaz spróbuj pominąć segment w pauzie i wrócić z pełnego ekranu. Do fizycznego odbioru pozostają głos, OBS i Samsung.
+Nocny przebieg od a0ae2efb. W --telefon porównaj trzy liczby po zmianie produktu. Etykieta ma 320 kcal, przepis przed zatwierdzeniem nadal 300, a wcześniej spożyta porcja 150. W --biegi sprawdź odpowiedź trenera po ponownym wejściu do historii. Porównaj pomiar 211 s z korektą 207 s zawodnika i historią widoczną dla trenera. W --wizyta --kolejka sprawdź pozycję i przejście na wolne miejsce bez obciążenia karnetu przed wejściem. W --podcast sprawdź Stop podczas oczekiwania na zgodę. W --pokaz spróbuj pominąć segment w pauzie i wrócić z pełnego ekranu. Do fizycznego odbioru pozostają głos, OBS i Samsung.
 
 ## Iron Engine • zakres weryfikacji
 
 [Rejestr wykonania](EXECUTION_LEDGER.md) wiąże kolejkę z macierzą. Bazą porównania jest 7b4ea946c5d36f9a74ccc415c59e8e3fb6b8c0af. Zmiany sprawdzaj na danych syntetycznych. Nie przenoś wcześniejszych baz. Historia wyników, w tym pełna regresja 63d8c6cdab616af516731a6008242450a623d61f, jest w TEST_RESULTS.md. W pierwszej kolejności sprawdź ponowienie zapisu celów odcinków, konflikt na drugiej pozycji kopii i odwrócone daty eksportu. W drugiej karcie spróbuj wycofać zgodę podczas emisji oraz zająć już używane stanowisko. Po ponownym otwarciu bazy porównaj historię i saldo. Osobno wykonaj node one/pomiar-migawki.mjs i node one/proba.mjs --telefon. Zasoby WebView to osobna ścieżka lokalna. Instrukcja fizycznego odbioru jest w TELEFON.md.
 
-[Zakres 25 prób](FEATURE_PARITY.md). APK 0.9 pochodzi z 59a42ab1dc677853ea913cdeba3920d7c3bdd430. Porównaj interfejs WWW i APK osobno.
+[Zakres 25 prób](FEATURE_PARITY.md). Aktualny wariant testowy 0.10-local odpowiada kodowi odbiorowemu. Starszy APK 0.9 pochodzi z 59a42ab1dc677853ea913cdeba3920d7c3bdd430. Porównaj interfejs WWW i APK osobno.
 
 ## Odtworzenie na Windows
 
@@ -19,7 +19,7 @@ Użyj pustego katalogu, Node 24.12.0, Git, npm, strefy Europe/Warsaw i Chrome. Z
 ```powershell
 git clone --single-branch --branch codex/biegamy-one-integration https://github.com/filipjanczak1989-png/biegamy.git one-odbior
 Set-Location one-odbior
-git switch --detach 2b9076c82c83562ec98e198b8b5f51df682193cb
+git switch --detach 2b31f415b4083822b80dcc42cd131b59c2000c68
 git rev-parse HEAD
 $env:npm_config_cache = Join-Path $env:TEMP ('one-' + [IO.Path]::GetRandomFileName())
 node one/instaluj.mjs
