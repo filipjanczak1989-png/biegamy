@@ -135,3 +135,18 @@ test('Raport obu ról wymaga wiarygodnego dopasowania i przelicza korektę oraz 
   p.wykonaj(s,'zgoda',{tak:false})
   await assert.rejects(podgladImportu(p,c,odczyt,cel),{kod:403})
 })
+
+test('Raport nie przypisuje tej samej aktywności dwóm planom ani nie sumuje powtórzonego planu',()=>{
+  const b={id:1,data:w.date,typ:'Bieg',metry:5000,wersja:1}
+  const a={id:'proba',dostawca:'telefon',data:w.date,metry:5000,
+    planned_training_id:'bieg-1',domkniecie:'bieg-1'}
+  const drugi={...a,planned_training_id:'bieg-2',domkniecie:'bieg-2'}
+  const wynik=(wyniki,plan=[b,{...b,id:2}])=>realizacjaBiegow({plan},{stan:'podgląd',wyniki})
+  assert.throws(()=>wynik([a,drugi]),{kod:503})
+  assert.throws(()=>wynik([a],[b,b]),{kod:503})
+  for(const z of [{id:undefined},{dostawca:''},{dostawca:null},{id:' '}])
+    assert.throws(()=>wynik([{...a,...z}]),{kod:503})
+  const osobne=wynik([a,{...drugi,dostawca:'zegarek'}])
+  assert.deepEqual(osobne.map(w=>w.wykonanie.dostawca),['telefon','zegarek'])
+  assert.deepEqual(wynik([a]).map(w=>w.wykonanie?.metry??null),[5000,null])
+})

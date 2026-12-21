@@ -80,13 +80,22 @@ export async function podgladImportu(p,sesja,odczyt,cel){
 export function realizacjaBiegow(stan,importy){
   if(!stan||!['podgląd','brak wpisów'].includes(importy?.stan))return null
   const logi=new Map()
+  const aktywnosci=new Set()
   for(const w of importy.wyniki){
     if(w.planned_training_id===null)continue
     wymagaj(w.planned_training_id===w.domkniecie&&!logi.has(w.planned_training_id))
     wymagaj(Number.isSafeInteger(w.metry)&&w.metry>=0)
+    // Identyfikator jest lokalny dla dostawcy. Dwa urządzenia mogą użyć tego samego ID.
+    wymagaj([w.dostawca,w.id].every(x=>typeof x==='string'&&x.length>0&&x.trim()===x))
+    const klucz=JSON.stringify([w.dostawca,w.id])
+    wymagaj(!aktywnosci.has(klucz))
+    aktywnosci.add(klucz)
     logi.set(w.planned_training_id,w)
   }
+  const plany=new Set()
   return stan.plan.map(w=>{
+    wymagaj(Number.isSafeInteger(w.id)&&!plany.has(w.id))
+    plany.add(w.id)
     const log=logi.get('bieg-'+w.id)
     const plan={id:w.id,wersja:w.wersja,data:w.data,typ:w.typ,plan:w.metry}
     const sekundy=czasPlanu(w)
