@@ -16,18 +16,21 @@ export function raportFit(panel,r,b,el){
   const sumy=[wartosc(s.metry,'m'),wartosc(s.sekundy,'s')].filter(Boolean)
   el(panel,'p','Odcinki bez przerw · '+(sumy.join(' · ')||'niepełne pomiary')+
     (s.przerwy!==null?' · Przerwy '+fmt(s.przerwy)+' s':' · Brak pomiaru przerw'))
-  const poprzedni=new Map()
+  const poprzedni=new Map(),opisy=new Map()
   for(const w of r.wpisy){
     if(w.etap<=0)continue
     const cel=b.odcinki[w.etap-1]
-    if(w.tetno&&poprzedni.has(w.etap))w.zmiana=w.tetno-poprzedni.get(w.etap)
-    poprzedni.set(w.etap,w.tetno)
+    const p=poprzedni.get(w.etap),opis=[]
+    poprzedni.set(w.etap,w)
     if(cel.tempo&&w.tempo){
       const roznica=w.tempo-Math.min(cel.tempoDo??cel.tempo,Math.max(cel.tempo,w.tempo))
-      w.odchylenie=znak(roznica)+' s/km względem zakresu'
+      opis.push(znak(roznica)+' s/km względem zakresu')
     }
-    if(w.zmiana!=null)w.odchylenie=[w.odchylenie,'Δ tętna '+znak(w.zmiana)+' ud./min'].filter(Boolean).join(' · ')
+    if(w.tetno!=null&&p?.tetno!=null&&p.raz+1===w.raz)
+      opis.push('Δ tętna '+znak(w.tetno-p.tetno)+' ud./min')
+    if(opis.length)opisy.set(w,opis.join(' · '))
   }
+  return opisy
 }
 export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   const d=el(panel,'details')

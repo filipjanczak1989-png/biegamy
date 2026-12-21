@@ -34,9 +34,10 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
     panel.style.flexBasis='100%'
     const t=el(panel,'h3',(r.plik?'Okrążenia FIT · wersja ':'Zapis ręczny · wersja ')+plan)
     t.tabIndex=-1
+    let opisy
     if(r.plik){
       el(panel,'p','Okrążenia opisują wykonanie tej wersji planu. Nie dodają kilometrów do dziennika ani nie potwierdzają realizacji planu.')
-      raportFit(panel,r,b,el)
+      opisy=raportFit(panel,r,b,el)
     }
     else el(panel,'p','Wskazanie zawodnika. Bez doliczania kilometrów. Brak wpisu nie oznacza pominięcia odcinka.')
     const odpowiedz=r.uwagi.find(x=>x.aktualna)
@@ -70,7 +71,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,wSkrzync
       if(w.tempo!=null)el(linia,'span',minuty(w.tempo))
       el(linia,'span',w.etap<0?'Przerwa':w.ocena)
       if(w.lap)el(linia,'span',metryka(w))
-      if(w.odchylenie)el(linia,'span',w.odchylenie)
+      if(opisy?.has(w))el(linia,'span',opisy.get(w))
       if(w.roznica!==null)el(linia,'span','Odchylenie '+(w.roznica>0?'+':'')+w.roznica+(w.miara==='metry'?' m':' s'))
     }
     if(edycja&&r.nr>=3000)el(panel,'p','Osiągnięto limit wpisów dla tego biegu. Historia pozostaje dostępna.')

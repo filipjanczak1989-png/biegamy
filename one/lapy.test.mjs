@@ -159,3 +159,17 @@ test('Niepewność dotyczy całej kolejności, a nie samej zgodności dystansu',
   assert.deepEqual(analizujLapy(x,kroki([blok(3000)])).warianty,[[0],[0],[0]])
   assert.deepEqual(analizujLapy(lapy,kroki(plan)).warianty,mapa.map(x=>[x]))
 })
+
+test('Raport FIT nie liczy zmiany tętna przez lukę pomiarową ani pominięte powtórzenie',async()=>{
+  const {raportFit}=await import('./widok-fit.mjs')
+  const wpisy=przypisz(lapy,plan,mapa)
+  const seria=wpisy.filter(x=>x.etap===2)
+  seria[1].tetno=null
+  const r={wpisy:wpisy.filter(x=>x!==seria[3]),plik:{},bilans:bilans(wpisy,plan)}
+  const opis=raportFit(null,r,{odcinki:plan},()=>{})
+  const tekst=w=>opis.get(w)??''
+  for(const i of [0,1,2,4])assert.doesNotMatch(tekst(seria[i]),/Δ tętna/)
+  assert.match(tekst(seria[5]),/Δ tętna \+2 ud/)
+  assert.match(tekst(seria[5]),/\+2 s\/km/)
+  assert.equal(seria.some(x=>'odchylenie' in x||'zmiana' in x),false)
+})
