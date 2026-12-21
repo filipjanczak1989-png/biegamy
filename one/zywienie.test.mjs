@@ -131,3 +131,44 @@ test('Energia porównuje tylko dni z celem i wpisem, również przy zmianie roku
   assert.throws(()=>porownajEnergie(k,[dni[1],dni[1]]),{kod:503})
   assert.throws(()=>porownajEnergie(k,[{...dni[1],kcal:null}]),{kod:503})
 })
+
+test('Siedem dni spożycia na przełomie roku i zmiana przepisu bez zmiany historii',async()=>{
+  const {porownajEnergie,porownajMakro}=await import('./posilki.mjs')
+  const plik=join(mkdtempSync(join(tmpdir(),'one-tydzien-')),'klub.db')
+  let k=klub(plik)
+  const dni=dniPosilkow({data:'2026-01-04'},'2026-01-04')
+  let data=dni[0]
+  const p=platforma(dane,()=>Date.parse(data+'T09:00Z'))
+  const dzien=(typ,q={})=>k.wykonaj(p,p.otworz('b2','bm','zawodnik'),typ,q)
+  const dodaj=q=>dzien('kuchnia',{wersja:dzien('kuchnia').wersja,data,...q})
+  try{
+    dodaj({title:'Płatki',kcal:300,bialko:10,tluszcz:5,wegle:55})
+    dodaj({title:'Jogurt',kcal:100,bialko:5,tluszcz:4,wegle:10})
+    const przepis={title:'Porcja',instrukcja:'Wymieszaj.',ingredients:[{id:1,gramy:100}]}
+    const id=dodaj(przepis).przepisy[0].id
+    dodaj({celKcal:2000})
+    dodaj({celMakro:[80,60,220]})
+    for(const [i,d] of dni.entries()){
+      data=d
+      if(i===3){
+        dodaj({...przepis,przepisId:id,ingredients:[{id:2,gramy:100}]})
+        dodaj({celKcal:2100})
+      }
+      const {gramy,kcal,bialko,tluszcz,wegle}=dzien('kuchnia').przepisy[0]
+      const q={data,gramy,kcal,bialko,tluszcz,wegle,pora:1,klucz:String(i).repeat(32)}
+      assert.equal(dzien('porcja',q).powtorzenie,false)
+      assert.equal(dzien('porcja',q).powtorzenie,true)
+      assert.equal(dzien('dzien').kcal,i<3?300:100)
+    }
+    const przed=dzien('tydzienPosilkow',{data})
+    k.zamknij()
+    k=klub(plik)
+    const b=dzien('tydzienPosilkow',{data})
+    assert.deepEqual(b,przed)
+    assert.deepEqual(b.dni.map(w=>w.kcal),[300,300,300,100,100,100,100])
+    assert.equal(b.kcal,1300)
+    assert.deepEqual(porownajEnergie(dzien('kuchnia'),b.dni),{ile:7,puste:0,zapis:1300,cel:14400})
+    assert.deepEqual(porownajMakro(dzien('kuchnia'),b.dni),{ile:7,braki:0,puste:0,zapis:[50,31,205],cel:[560,420,1540]})
+    assert.equal(dzien('posilkiDnia',{data:dni[0]}).kcal,300)
+  }finally{k.zamknij()}
+})

@@ -226,3 +226,23 @@ test('recepcja i właściciel prowadzą jedną wizytę bez ponownego pobrania we
   assert.deepEqual(raport.zajecia[0].sesje,[{klient:'b2',start:1000,koniec:94000}])
   assert.equal(raport.klienci.find(x=>x.id==='b2').wejscia,3)
 })
+
+test('W chwili wygaśnięcia sesji nie da się opublikować szkicu ani zgubić jego wersji',()=>{
+  let teraz=0
+  const p=platforma(dane,()=>teraz)
+  const t=p.otworz('demo','bm','trener')
+  teraz=1799999
+  p.wykonaj(t,'szkic',szkic)
+  const stan=structuredClone(p.wykonaj(t,'plan'))
+  const u=p.otworz('b2','bm','zawodnik')
+  const przed=structuredClone(p.wykonaj(u,'wlasne'))
+  teraz++
+  const q={cel:'b2',wersja:2}
+  odmowa(()=>p.wykonaj(t,'zatwierdz',q),401)
+  const nowa=p.otworz('demo','bm','trener')
+  assert.deepEqual(p.wykonaj(nowa,'plan'),stan)
+  assert.deepEqual(p.wykonaj(u,'wlasne'),przed)
+  p.wykonaj(nowa,'zatwierdz',q)
+  assert.notDeepEqual(p.wykonaj(u,'wlasne'),przed)
+  odmowa(()=>p.wykonaj(t,'zatwierdz',q),401)
+})

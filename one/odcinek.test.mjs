@@ -43,3 +43,30 @@ test('Tekst w VTT zachowuje granice planszy',()=>{
   assert.match(v,/&lt;b&gt; --&gt; &amp;/)
   assert.match(v,/00:00:06.000 --> 00:00:12.000/)
 })
+
+test('Realizator zachowuje kolejność emisji, zgodę i pozostałe pytania po ponownym otwarciu',t=>{
+  const plik=join(mkdtempSync(join(tmpdir(),'emisja-')),'klub.db')
+  let k=klub(plik)
+  t.after(()=>k.zamknij())
+  function zaloguj(){
+    const p=platforma(dane)
+    const s=p.otworz('demo','bm','wlasciciel')
+    const stan=()=>k.wykonaj(p,s,'odcinek',{})
+    return {stan,akcja:(akcja,q)=>k.wykonaj(p,s,'odcinek',{wersja:stan().wersja,akcja,...q})}
+  }
+  const a=zaloguj()
+  const [pierwsze,drugie,trzecie]=a.stan().pytania.map(x=>x.tekst)
+  a.akcja('zgoda',{tak:true})
+  for(const i of [0,1,2])a.akcja('zatwierdz',{i})
+  a.akcja('wyzej',{i:1})
+  a.akcja('mowa',{i:0})
+  a.akcja('napis',{i:0})
+  const ostatni=a.akcja('zgoda',{tak:false})
+  k.zamknij()
+  k=klub(plik)
+  const b=zaloguj()
+  assert.deepEqual(b.stan().dziennik.map(x=>[x.tekst,x.mowa]),[[drugie,true],[pierwsze,false]])
+  assert.equal(b.stan().pytania[0].tekst,trzecie)
+  assert.throws(()=>b.akcja('mowa',{i:0}),{kod:403})
+  assert.deepEqual(b.stan(),ostatni)
+})

@@ -48,7 +48,9 @@ async function api(...args){
 const gra={kanal:'d'.repeat(32),nr:1,zrodlo:'symulacja',punkty:10,metry:26}
 const wieczor={klient:'demo',zajecia:'wieczor'}
 const zlecenie={cel:'b2',data:'2026-01-01',typ:'Długi bieg',metry:10000,id:null,wersja:0}
-let stara
+const celeEtapu=[{rodzaj:'Bieg',powtorzenia:1,przerwa:0,tempo:300,tempoDo:320,metry:10000,strefa:2,kadencja:170}]
+const pierwszyPlan={...zlecenie,odcinki:celeEtapu}
+let stara,porcja,przepis
 await testuj(async login=>{
   const rcp=await login('recepcja')
   const s=stara=await login('b2')
@@ -69,7 +71,9 @@ await testuj(async login=>{
   await api('rezerwuj',rcp,{...wieczor,cykl:1})
   const termin={zajecia:'wieczor',cykl:0}
   const rola=await login('demo')
-  assert.equal((await api('zlecBieg',rola,zlecenie,0)).ponowienie,false)
+  assert.equal((await api('zlecBieg',rola,pierwszyPlan,0)).ponowienie,false)
+  assert.deepEqual((await api('historiaSerii',s,{},0)).biegi.plan[0].odcinki,celeEtapu)
+  assert.equal((await post('zlecBieg',rola,zlecenie,0)).status,409)
   assert.equal((await api('powiadomienia',s,{},0)).biegi.nieprzeczytane,1)
   await api('odczytBiegow',s,{wersja:1},0)
   const sesja=await api('zmien',rola,{org:'bm',rola:'zawodnik'})
@@ -125,7 +129,19 @@ await testuj(async login=>{
   assert.equal((await post('mojeWizyty',s,{klient:'demo'})).status,400)
   assert.equal((await api('dzien',s)).kcal,340)
   const trener=await login('demo')
-  assert.equal((await api('zlecBieg',trener,zlecenie,0)).ponowienie,true)
+  assert.equal((await api('zlecBieg',trener,pierwszyPlan,0)).ponowienie,true)
+  const {data}=await api('dzien',s)
+  const dodaj=q=>api('kuchnia',s,{...q,data},0)
+  await dodaj({wersja:0,title:'Płatki',kcal:300,bialko:10,tluszcz:5,wegle:55})
+  await dodaj({wersja:1,title:'Jogurt',kcal:100,bialko:5,tluszcz:4,wegle:10})
+  przepis={wersja:2,title:'Owsianka',instrukcja:'Wymieszaj.',ingredients:[{id:1,gramy:50}],data}
+  const {id,gramy,kcal,bialko,tluszcz,wegle}=(await dodaj(przepis)).przepisy[0]
+  porcja={gramy,kcal,bialko,tluszcz,wegle,pora:1,data,klucz:'b'.repeat(32)}
+  assert.equal((await post('porcja',trener,porcja,0)).status,403)
+  const wyniki=await Promise.all([api('porcja',s,porcja,0),api('porcja',s,porcja,0)])
+  assert.equal(wyniki.filter(w=>w.powtorzenie).length,1)
+  await dodaj({...przepis,wersja:3,przepisId:id,ingredients:[{id:2,gramy:100}]})
+  assert.equal((await api('dzien',s)).kcal,490)
   const h=await api('historiaSerii',s,{},0)
   assert.equal(h.biegi.historia.length,1)
   assert.equal(h.odczytBiegow.nieprzeczytane,0)
@@ -159,6 +175,19 @@ await testuj(async login=>{
   const stan=await api('treningWizyty',s,{zajecia:'rano',start:w.start},0)
   assert.equal(stan.ile,16)
   assert.equal(stan.koniec,w.koniec)
+  const poEdycji=await api('kuchnia',s,{},0)
+  assert.equal(poEdycji.przepisy[0].kcal,100)
+  assert.equal((await post('kuchnia',s,przepis,0)).status,409)
+  assert.equal((await api('porcja',s,porcja,0)).powtorzenie,true)
+  assert.equal((await post('porcja',s,{...porcja,bialko:8},0)).status,409)
+  const okres={data:porcja.data}
+  const archiwum=await api('posilkiDnia',s,okres,0)
+  assert.deepEqual(archiwum.makro,[5,2.5,27.5])
+  assert.equal(archiwum.kcal,490)
+  assert.equal((await api('tydzienPosilkow',s,okres,0)).kcal,490)
+  assert.equal((await post('tydzienPosilkow',trener,okres,0)).status,403)
+  const obca=await login('f1')
+  assert.equal((await api('tydzienPosilkow',obca,okres,0)).kcal,null)
   const decyzja={cel:'b2',wersja:2,id:1,decyzja:'odwołano'}
   assert.equal((await api('decyzjaBiegu',trener,decyzja,0)).ponowienie,true)
   const h=await api('historiaSerii',s,{},0)
@@ -169,6 +198,9 @@ await testuj(async login=>{
   await api('decyzjaBiegu',trener,{...decyzja,wersja:3,decyzja:'przywrócono'},0)
   const po=await api('historiaSerii',s,{},0)
   assert.equal(po.biegi.plan[0].metry,10001)
+  assert.equal(po.biegi.plan[0].odcinki,undefined)
+  assert.deepEqual(po.biegi.historia.at(-1).odcinki,celeEtapu)
+  assert.deepEqual((await api('historiaSerii',trener,{cel:'b2'},0)).biegi.historia,po.biegi.historia)
   assert.deepEqual(po.biegi.historia.map(w=>w.wersja),[4,3,2,1])
   assert.equal(po.realizacja[0].wykonanie,null)
   assert.equal(po.importy.wyniki[0].planned_training_id,null)
