@@ -14,7 +14,7 @@ function resetPomiaru(){
 resetPomiaru()
 function zapiszPomiar(){
   const {ostatnia,...wynik}=pomiar
-  canvas.dataset.pomiar=JSON.stringify({...wynik,slad:slad.odczyt()})
+  canvas.dataset.pomiar=JSON.stringify({...wynik,wzorzec:slad.wzorzec(),slad:slad.odczyt()})
 }
 // Tylko ostatnia ukończona klatka. Czas wywołania renderera nie mierzy czasu pracy GPU.
 let logikaMs=0,renderMs=0

@@ -233,3 +233,31 @@ test('Spóźniony znacznik pierwszej ramki nie dolicza rozruchu, przerwa w grze 
   assert.equal(g.krok(przerwa.dt,3),'przerwa')
   assert.equal(g.s.stan,'pauza')
 })
+
+test('613 i 198 m • odtworzenie zegarów Chrome z PERFORMANCE_REPORT bez doliczania dystansu',async()=>{
+  const {sladKlatek,czasKlatki}=await import('./gra.mjs')
+  const s=sladKlatek(),g=gra()
+  function pauza(m,t,ostatni,wzorzec){
+    g.akcja('start')
+    g.s.m=m
+    const przed={...g.s}
+    assert.equal(s.wzorzec(),wzorzec)
+    assert.equal(g.krok(czasKlatki(t,t,ostatni).dt,4),'przerwa')
+    assert.deepEqual(g.s,{...przed,stan:'pauza'})
+    s.wznow()
+    assert.equal(s.wzorzec(),null)
+  }
+  s.krok(1499.5,1500.8,1000,29,.6,3.9,613)
+  s.krok(1516.1,1517.4,1000,30,.6,3.9,613)
+  pauza(613,1516.1,1000,'pominięcia renderera')
+  s.krok(2216.5,2217.1,2000,12,.2,1.8,197)
+  s.krok(2250.2,2892.9,2000,13,.2,1.8,197)
+  assert.equal(s.wzorzec(),null)
+  s.krok(2898.9,2899.7,2250.2,0,.2,1.5,198)
+  pauza(198,2898.9,2250.2,'opóźnione wejście poprzedniej klatki')
+  s.krok(3000,3001,3000,0,0,0,0)
+  s.krok(3500,3501,3000,0,0,0,0)
+  assert.equal(s.wzorzec(),null)
+  s.krok(4100,4101,3500,0,0,0,0)
+  assert.equal(s.wzorzec(),'przerwa między wywołaniami')
+})

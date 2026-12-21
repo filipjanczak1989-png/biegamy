@@ -321,6 +321,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu){
       plik={format,proba:czyProbka(hash),...(trener?{}:{hash,lapy,mapa,id:idWpisu(args,format)})}
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
         if(format==='gpx')w.typ='segment GPX'
+        else if(w.kadencja!=null)Object.assign(w,{sport:'bieg',jednostkaKadencji:'cykle/min'})
         if(trener)delete w.start
         Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
       }

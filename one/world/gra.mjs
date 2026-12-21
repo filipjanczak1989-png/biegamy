@@ -166,11 +166,17 @@ export function petlaKlatek(rysuj,zamow=f=>requestAnimationFrame(f),anuluj=id=>c
 // Logika i render dotyczą poprzedniej narysowanej klatki. Nie mierzą czasu GPU.
 export function sladKlatek(){
   const slad=[]
-  let raf=null,wejscie=null
-  function wznow(){raf=wejscie=null}
+  let raf=null,wejscie=null,wzorzec=null
+  function wznow(){raf=wejscie=wzorzec=null}
   function krok(t,teraz,ostatni,pominiete,logika,render,m){
     const dt=ostatni?t-ostatni:0
     if(raf!==null&&(t-raf>150||teraz-wejscie>150||dt>500)){
+      // Wzorzec zegarów podczas pauzy. Bez wnioskowania o sterowniku lub GPU.
+      if(dt>500){
+        wzorzec=pominiete>0&&t-raf<=150&&teraz-wejscie<=150?'pominięcia renderera':
+          t-raf>500&&wejscie-raf>500&&teraz-wejscie<=150?'opóźnione wejście poprzedniej klatki':
+          teraz-wejscie>500?'przerwa między wywołaniami':'mieszany'
+      }
       if(slad.length===5)slad.shift()
       slad.push({m:Math.floor(m),raf:t-raf,krok:dt,realnie:teraz-wejscie,
         zwloka:teraz-t,pominiete,logika,render})
@@ -178,7 +184,7 @@ export function sladKlatek(){
     raf=t
     wejscie=teraz
   }
-  return {krok,wznow,odczyt:()=>slad.slice()}
+  return {krok,wznow,wzorzec:()=>wzorzec,odczyt:()=>slad.slice()}
 }
 
 // RAF może zwrócić czas sprzed synchronicznego przygotowania sceny.

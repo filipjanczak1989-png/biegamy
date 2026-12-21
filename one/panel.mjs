@@ -205,7 +205,8 @@ async function wejscie(){
   sesja=null
   wybrany=null
   wyzerujTrenera()
-  const konta=await api('konta')
+  // Publiczne są tylko stałe fikcyjne persony próby, niezależne od listy kont serwera.
+  const konta=Object.keys(nazwy)
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
   el(root,'a','Centrum odbioru','centrum-link').href='/odbior'

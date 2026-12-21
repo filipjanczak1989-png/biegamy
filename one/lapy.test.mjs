@@ -192,3 +192,18 @@ test('Raport rozróżnia czas zmierzonych przerw, brakujące przerwy i rozrzut t
   assert.doesNotMatch(raport(w.slice(0,2)),/Rozstęp/)
   assert.doesNotMatch(raport(w.slice(0,1),[plan[0]]),/przerw · zmierzono|Brak pomiaru przerw/)
 })
+
+test('FIT lap 17 i 80 • pełne kroki tylko dla potwierdzonych cykli biegowych',async()=>{
+  const {opisKadencji}=await import('./widok-fit.mjs')
+  const opis=(kadencja,ulamek)=>opisKadencji(miary(czytajFit(probaFit({kadencja,ulamek}))[1]),'bieg','cykle/min')
+  assert.equal(opis(74),'74 cykli/min · 148 kroków/min')
+  assert.equal(opis(74,64),'74,5 cykli/min · 149 kroków/min')
+  assert.equal(opis(0,0),'0 cykli/min · 0 kroków/min')
+  assert.equal(opis(255,255),'')
+  assert.equal(opisKadencji({kadencja:74},'rower','cykle/min'),'74 obr./min')
+  assert.equal(opisKadencji({kadencja:74},null,'cykle/min'),'74 cykli/min')
+  assert.equal(opisKadencji({kadencja:148},'bieg','kroki/min'),'148 kroków/min')
+  assert.equal(opisKadencji({kadencja:74},'bieg',null),'')
+  assert.throws(()=>czytajFit(probaFit({sport:2})))
+  assert.throws(()=>czytajFit(probaFit({ulamek:128})))
+})
