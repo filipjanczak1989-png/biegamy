@@ -52,8 +52,12 @@ test('zmiana w Genesis jest widoczna w kolejnym zestawie danych One',()=>{
   g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
   g.polaczZTrenerem('demo',{org:'bm',zawodnik:'b2',trener:'solo'})
   assert.throws(()=>daneOne(g,dane),e=>e.kod===409&&e.message.includes('bm/b2'))
-  g.odbierzRole('b2',{org:'bm',konto:'b2',rola:'zawodnik',powod:'rezygnacja'})
-  assert.throws(()=>daneOne(g,dane),e=>e.kod===409&&e.message.includes('bez roli zawodnika'))
+  g.opuscOrganizacje('b2',{org:'bm'})
+  const po=daneOne(g,dane)
+  assert.deepEqual(po.organizacje[0].osoby.map(a=>a.id),['demo'],'profil bez roli zawodnika znika z danych One')
+  assert.deepEqual(po.organizacje[0].klienci.map(k=>k.id),['demo'])
+  const pusty=genesis(':memory:')
+  assert.deepEqual(daneOne(pusty,dane).organizacje,[],'organizacja nieznana Genesis nie powstaje w One')
 })
 
 test('straż sesji: zakresy zgody Genesis obowiązują w operacjach trenera One',()=>{

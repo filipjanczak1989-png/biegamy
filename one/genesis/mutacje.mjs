@@ -35,6 +35,7 @@ const lista=[
   ['most-one.mjs',"      wymagaj(d.ok,403,d.powod)\n",""],
   ['most-one.mjs',"    const wynik=p.wykonaj(id,typ,q)\n    sprawdz(id)","    const wynik=p.wykonaj(id,typ,q)"],
   ['most-one.mjs',"wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+o.id+'/'+a.id)",""],
+  ['most-one.mjs',"o.osoby=o.osoby.filter(a=>konta.includes(a.id)&&g.kontekst(a.id).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))",""],
   ['most-one.mjs',"wymagaj(k.stan==='aktywne'&&k.role.some(r=>r.org===org&&r.rola===rola),403,'Rola niedostępna w Genesis')",""],
   ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
   ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"]
