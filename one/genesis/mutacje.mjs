@@ -26,9 +26,15 @@ const lista=[
   ['migracja.mjs',"  syntetyczne(paczka)\n",""],
   ['migracja.mjs',"stary===null?'nowy':stary===odcisk?'przeniesiony':'konflikt'","stary===null?'nowy':'przeniesiony'"],
   ['migracja.mjs',"if(!role.has(o.id+'/'+a.id+'/zawodnik')||!role.has(o.id+'/'+a.trener+'/trener')){","if(false){"],
+  ['most-one.mjs',"if(!k||k.rewizja!==u.rewizja||k.stan!=='aktywne'){","if(!k||k.stan!=='aktywne'){"],
+  ['most-one.mjs',"      wymagaj(d.ok,403,d.powod)\n",""],
+  ['most-one.mjs',"    const wynik=p.wykonaj(id,typ,q)\n    sprawdz(id)","    const wynik=p.wykonaj(id,typ,q)"],
+  ['most-one.mjs',"wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+o.id+'/'+a.id)",""],
+  ['most-one.mjs',"wymagaj(k.stan==='aktywne'&&k.role.some(r=>r.org===org&&r.rola===rola),403,'Rola niedostępna w Genesis')",""],
+  ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
   ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"]
 ]
-const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 let przezyly=0
 for(const [plik,z,na] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

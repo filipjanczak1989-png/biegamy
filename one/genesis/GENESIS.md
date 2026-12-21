@@ -10,7 +10,8 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 | `genesis.mjs` | Konta, organizacje, role, relacje zawodnik–trener, wersjonowane zgody, decyzja `moze`, historia członkostwa, rewizja dostępu |
 | `zrodla.mjs` | Mapa autorytatywnych źródeł danych dla Genesis, One i Heritage |
 | `migracja.mjs` | Próbna migracja rekordów syntetycznych z One i laboratorium Heritage |
-| `mutacje.mjs` | 23 mutacje reguł, wszystkie muszą być wykryte przez testy |
+| `most-one.mjs` | Most do platformy One: dane One odtwarzane z Genesis oraz straż sesji wiążąca sesję z rewizją konta i zakresami zgód |
+| `mutacje.mjs` | 29 mutacji reguł, wszystkie muszą być wykryte przez testy |
 
 ## Zasady modelu
 
@@ -40,4 +41,10 @@ Wymaga Node 24.12.0 i strefy Europe/Warsaw, jak reszta One.
 
 ## Czego jeszcze nie ma
 
-Logowania i sesji (zostają w One), trasy HTTP, podłączenia do `platforma.mjs` i do Heritage, prawdziwych danych, usuwania kont i retencji.
+Logowania (zostaje w One), trasy HTTP, podłączenia do Heritage, prawdziwych danych, usuwania kont i retencji. Most działa obok One: `serwer.mjs` nadal tworzy platformę z `dane.mjs`. Podłączenie wymaga jednej zmiany po stronie integracji One: budowania danych przez `daneOne` i kierowania żądań przez `straz`.
+
+## Ograniczenia mostu
+
+- One zna jednego trenera i jedną flagę zgody na zawodnika. Dwóch trenerów w Genesis zatrzymuje `daneOne` z kodem 409.
+- Flaga `zgoda` w danych One odpowiada zakresowi `treningi`. Zakres `plan` egzekwuje dopiero straż sesji.
+- Dane One są migawką. Po zmianie w Genesis straż zamyka sesję, a nową platformę trzeba zbudować z aktualnych danych.

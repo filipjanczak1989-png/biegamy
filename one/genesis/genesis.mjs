@@ -293,6 +293,15 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       wymagaj(autor===SYSTEM||czynne(autor)&&autor===zawodnik,403)
       return s.historiaZgod.all(org,zawodnik).map(r=>({...r}))
     },
+    spis(autor){
+      wymagaj(autor===SYSTEM,403)
+      return {konta:db.prepare('SELECT id FROM g_konta ORDER BY id').all().map(x=>x.id),
+        organizacje:db.prepare('SELECT id FROM g_organizacje WHERE id<>? ORDER BY id').all(PLATFORMA).map(x=>x.id)}
+    },
+    trenerzy(autor,{org,zawodnik}){
+      wymagaj(autor===SYSTEM||czynne(autor)&&(autor===zawodnik||operator(autor)||maRole(org,autor,ZARZADCY)),403)
+      return s.relacjeZawodnika.all(org,zawodnik).map(r=>r.trener)
+    },
     podopieczni(trener,org,zakres){
       wymagaj(ZAKRESY.includes(zakres))
       if(!czynne(trener)||!aktywne(org,trener,'trener'))return []
