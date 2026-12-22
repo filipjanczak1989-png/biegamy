@@ -66,6 +66,8 @@ test('podrobione i niepasujące żetony dają null bez wyjątku',()=>{
     'alg none':b64({alg:'none',kid:'es-1'})+'.'+t+'.','alg none z podpisem':b64({alg:'none',kid:'es-1'})+'.'+t+'.'+p,
     'HS256 kluczem publicznym':hs({alg:'HS256',kid:'rs-1',typ:'JWT'},pem),'HS256 numerem klucza':hs({alg:'HS256',kid:'es-1'},'es-1'),
     'poprawny podpis przy zadeklarowanym none':podpisz(tresc(),{naglowek:{alg:'none'}}),
+    'poprawny podpis przy zadeklarowanym innym algorytmie':podpisz(tresc(),{naglowek:{alg:'RS256'}}),
+    'poprawny podpis przy zadeklarowanym HS256':podpisz(tresc(),{naglowek:{alg:'HS256'}}),
     'niekanoniczny zapis podpisu':h+'.'+t+'.'+p.slice(0,-1)+ABC[ABC.indexOf(p.at(-1))^1],
     'algorytm innego klucza':podpisz(tresc(),{alg:'RS256',kid:'es-1',klucz:para.rs.privateKey}),
     'nieznany numer klucza':podpisz(tresc(),{kid:'es-2'}),'numer z prototypu':podpisz(tresc(),{kid:'__proto__'}),'bez numeru klucza':podpisz(tresc(),{naglowek:{kid:undefined}}),
