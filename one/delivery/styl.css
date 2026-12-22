@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#b6b6c3;--akcent:#ff8149;--linia:#303036}
+body{margin:0;background:#09090c;color:#fafafa;font:15px/1.48 "Segoe UI",sans-serif}
+.wrap{width:min(1120px,93%);margin:auto}
+header{border-bottom:1px solid var(--linia);background:#101014}
+header .wrap,.gora,.marka,.wiersz{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{padding:16px 0}
+.marka{font-size:23px;font-weight:800;font-style:italic;gap:0;letter-spacing:-1px}
+.marka img{margin-right:10px;border-radius:10px}
+.marka span,small,a,summary{color:var(--akcent)}
+em{font:700 12px "Segoe UI",sans-serif;letter-spacing:3px;margin-left:12px}
+.gora{margin:26px 0 6px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1.3px}
+h2{font-size:clamp(36px,5vw,52px);letter-spacing:-1.6px}
+h3{font-size:19px;letter-spacing:-.4px;margin-bottom:12px}
+p,nav button,#status{color:var(--muted);font-size:14px}
+p{margin:8px 0 14px}
+#komunikat{min-height:22px;margin:0 0 18px}
+#status:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#66dfac;margin-right:8px}
+#status.blad:before{background:#ff8266}
+.kolumny{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;padding-bottom:24px}
+.kolumny>div{min-width:0}
+section,nav button{background:#16161b;border:1px solid var(--linia);border-radius:18px;padding:21px;margin-bottom:16px}
+section>:last-child{margin-bottom:0}
+.hero{background:linear-gradient(90deg,#0d0e13 2%,#101014da 42%,#14141922),url(/trasa.png) 15% 50%/115% auto;min-height:280px;padding:30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.hero p{color:white;max-width:320px;text-shadow:0 1px 5px #000;margin-top:0}
+small{font-size:11px;letter-spacing:1.8px;font-weight:700}
+button{color:#fff;font:600 14px "Segoe UI",sans-serif;background:#27272e;border:1px solid #40404b;padding:12px 17px;border-radius:12px;min-height:44px}
+button,summary{cursor:pointer}
+button:hover{border-color:var(--akcent);background:#32323b}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,summary:focus-visible{outline:3px solid #ffab83;outline-offset:3px}
+.glowny{background:#ff783d;color:#130b06;border:0;font-size:16px;font-weight:700}
+.glowny:hover{background:#ff995f}
+b{margin-left:15px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+nav button{text-align:left;padding:19px;font-weight:400}
+nav span{display:block;color:white;font-size:19px;font-weight:650;margin-bottom:4px}
+.wiersz{padding:11px 0;border-top:1px solid var(--linia);flex-wrap:wrap;gap:5px}
+code{font:13px Consolas,monospace;color:#e4e3ef}
+#pakiety p{font-size:13px;margin:2px 0 10px}
+#lista{margin-bottom:10px}
+.ok{color:#83e5bb}.blad{color:#ff997e}
+.akcje{display:flex;flex-wrap:wrap;gap:10px}
+#profil{margin-top:14px}
+canvas{max-width:100%}
+@media(max-width:800px){.kolumny{display:block}.hero{padding:20px;background-size:cover,auto 160%;background-position:center,30% 53%}.marka img,em{display:none}nav button{padding:13px;font-size:13px}#status{font-size:12px}.hero p{max-width:225px}}

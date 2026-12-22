@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="sesja" content="TOKEN">
+<title>BiegaMy One • Centrum wydań</title>
+<link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styl.css">
+<script src="/app.js" defer></script>
+<header><div class="wrap"><div class="marka"><img src="/logo.png" width="38" height="38" alt=""> Biega<span>My</span><em>ONE</em></div><div id="status">Sprawdzam połączenie…</div></div></header>
+<main class="wrap">
+<div class="gora"><h1>Centrum wydań</h1><button id="stan">Wykonaj diagnostykę</button></div>
+<p role="status" id="komunikat">Weryfikuję pliki…</p>
+<div class="kolumny">
+<div>
+<section class="hero">
+<small>DOMYŚLNE WYDANIE</small>
+<h2 id="nazwa">One</h2>
+<p id="opis"></p>
+<button id="one" class="glowny">Uruchom BiegaMy One <b>↗</b></button>
+</section>
+<nav><button id="live"><span>Czesław Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
+<section>
+<h3>Wersja testowa</h3>
+<p id="kandydat"></p>
+<div class="akcje">
+<button id="pobierz" hidden>Pobierz wersję testową</button>
+<button id="przeglad" hidden>Otwórz kopię testową</button>
+<button id="zatwierdz" hidden>Ustaw po odbiorze</button>
+<button id="przywroc" hidden>Przywróć One Demo</button>
+</div>
+<p id="profil">One Demo i Live mają osobne dzienniki. Przełączanie zachowuje oba profile.</p>
+</section>
+<section>
+<h3>Telefon i PWA</h3>
+<canvas id="qr" hidden aria-label="Kod QR wersji testowej"></canvas>
+<p id="telefon"></p><a id="adres" hidden></a>
+<details><summary>Jak zainstalować na Samsungu?</summary><p>Po udostępnieniu adresu HTTPS zeskanuj kod telefonem. W Chrome wybierz ⋮ → Dodaj do ekranu głównego → Zainstaluj. Poczekaj na „Dostępna offline”. Adres komputera 127.0.0.1 działa tylko na komputerze.</p></details>
+</section>
+</div>
+<div>
+<section>
+<h3>Kontrola lokalna</h3>
+<div id="pakiety"></div>
+<p>Wyniki testów dotyczą wskazanych wydań. Diagnostyka sprawdza teraz pliki i serwery.</p>
+</section>
+<section>
+<h3>Checkpointy</h3>
+<p id="odczyt"></p>
+<div id="lista"></div>
+<button id="sprawdz">Sprawdź aktualizacje</button>
+<p>Nowe zmiany na GitHubie wymagają osobnego odbioru.</p>
+</section>
+<section><h3>Projekt graficzny</h3><button hidden id="prototyp">Otwórz prototyp ↗</button><p id="brak">Czekamy na zatwierdzony link od zespołu projektu.</p></section>
+</div>
+</div>
+</main></html>

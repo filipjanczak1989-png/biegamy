@@ -1,0 +1,81 @@
+const $=id=>document.getElementById(id)
+const stan=document.querySelector('meta[name=sesja]').content
+const nazwy=['One PWA','Czesław Live','Integracja One','Cloud Lab','Convergence']
+const data=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})
+let rev=0,wTrakcie=false
+function wiersz(t,opis,kolor=''){
+  const d=document.createElement('div'),c=document.createElement('code')
+  d.className='wiersz'
+  c.textContent=opis
+  c.className=kolor
+  d.append(t,c)
+  return d
+}
+function widok(s){
+  rev=s.rev
+  const live=s.aktywny==='kopia',p=s.katalog[live?'live':'one'],b=s.wyniki[s.aktywny]
+  $('status').textContent='Centrum online · One '+(b.port?.toLowerCase()??'niedostępne')
+  $('status').className=b.blad?'blad':''
+  $('nazwa').textContent=p.nazwa
+  $('opis').textContent='PWA '+p.id+' · '+p.sha.slice(0,8)+'\n'
+  if(b.data)$('opis').append(document.createElement('br'),'Aktualizacja lokalna · '+data(b.data))
+  if(s.data)$('opis').append(document.createElement('br'),'Zmiana wyboru · '+data(s.data))
+  $('pakiety').replaceChildren()
+  for(const [k,v] of Object.entries(s.wyniki)){
+    const r=s.katalog[k==='kopia'?'live':k],el=document.createElement('p')
+    el.textContent=v.blad??v.n+' plików · testy '+r.test+' · serwer '+v.port.toLowerCase()
+    const ok=!v.blad&&['Działa','Uśpiony'].includes(v.port)
+    $('pakiety').append(wiersz(k==='kopia'?'Kopia Live':r.nazwa,r.sha.slice(0,8),ok?'ok':'blad'),el)
+  }
+  $('one').hidden=!!b.blad
+  $('live').hidden=$('world').hidden=!!s.wyniki.live.blad
+  const kopia=s.wyniki.kopia
+  $('pobierz').hidden=!!kopia||!!s.wyniki.live.blad
+  $('przeglad').hidden=live||!kopia||!!kopia.blad
+  $('zatwierdz').hidden=$('przeglad').hidden||!s.otwarta
+  $('przywroc').hidden=!live||!!s.wyniki.one.blad
+  $('kandydat').textContent=live?'Otwierasz dziennik w wersji Live. Możesz wrócić do One Demo.':kopia?.blad??(kopia?(s.otwarta?'Jeśli dziennik Live działa prawidłowo, możesz ustawić go jako domyślny.':'Otwórz kopię Live do sprawdzenia. Wróć tutaj po odbiorze.'):(s.hosting?'Live · 712bc8cf z zatwierdzonego HTTPS.':'Czesław Live · 712bc8cf. Źródło lokalne. Pliki trafią do osobnego katalogu.'))
+  $('odczyt').textContent=s.sprawdzono?'GitHub · '+data(s.sprawdzono):'Ostatnie znane wersje z lokalnego Git'
+  $('lista').replaceChildren(...s.lista.map(({sha},i)=>{
+    const pole=wiersz(nazwy[i],sha?.slice(0,10)??'Brak odczytu')
+    if(sha)pole.title=sha
+    return pole
+  }))
+  $('prototyp').hidden=!s.prototyp
+  $('brak').hidden=s.prototyp
+  $('telefon').textContent='Live · '+s.katalog.live.id+' · '+(s.telefon?'Host zweryfikowany':s.hosting?'Host niedostępny lub inna wersja':'Brak hostingu HTTPS. Kod QR pojawi się po weryfikacji adresu.')
+  $('qr').hidden=$('adres').hidden=!s.telefon
+  if(s.telefon){
+    const {adres,pola}=s.telefon,c=$('qr'),ctx=c.getContext('2d')
+    $('adres').textContent=$('adres').href=adres
+    c.width=c.height=(pola.length+8)*5
+    ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height)
+    ctx.fillStyle='black'
+    pola.forEach((row,y)=>row.forEach((v,x)=>{if(v)ctx.fillRect(20+x*5,20+y*5,5,5)}))
+  }
+}
+async function wykonaj(akcja,cicho=false){
+  if(wTrakcie)return
+  if(akcja==='zatwierdz'&&!confirm('Czy kopia Live przeszła Twój odbiór? One otworzy dziennik Live. Dotychczasowy dziennik pozostanie w One Demo.'))return
+  const msg=$('komunikat')
+  wTrakcie=true
+  const btn=document.querySelectorAll('button')
+  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent='Sprawdzam…'
+  try{
+    const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
+    if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
+    const s=await r.json()
+    widok(s)
+    if(!cicho){
+      msg.className=''
+      msg.textContent=({stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
+    }
+  }catch(e){
+    msg.className='blad'
+    msg.textContent=e instanceof TypeError?'Brak połączenia z centrum. Otwórz skrót ponownie.':e.message
+    if(e instanceof TypeError){$('status').className='blad';$('status').textContent='Centrum offline'}
+  }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>wykonaj(b.id))
+wykonaj('stan')
+setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},60000)

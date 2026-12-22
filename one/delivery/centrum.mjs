@@ -1,0 +1,141 @@
+import {createServer} from 'node:http'
+import {randomBytes} from 'node:crypto'
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {join,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {serwer,nasluch} from '../pwa/serwer.mjs'
+import {magazyn,katalog,hosting,prototyp,qr,odczyt,pobierzPlik} from './wydania.mjs'
+
+const plik=f=>readFileSync(new URL(f,import.meta.url))
+const url=p=>'http://127.0.0.1:'+p
+async function otworz(adres){
+  const program=['Google/Chrome/Application/chrome.exe','Microsoft/Edge/Application/msedge.exe']
+    .flatMap(f=>['ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'].filter(k=>process.env[k]).map(k=>join(process.env[k],f))).find(p=>existsSync(p))
+  if(!program)throw Error('Brak przeglądarki')
+  const okno=spawn(program,['--app='+adres],{detached:true,stdio:'ignore'})
+  await once(okno,'spawn')
+  okno.unref()
+}
+export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt}={}){
+  const mag=magazyn(root,join(profil,'BiegaMy-Delivery','wydania'))
+  const token=randomBytes(32).toString('hex')
+  const portPlik=k=>join(profil,mag.wersja(k).profil,'port.txt')
+  const port=k=>{
+    if(!existsSync(portPlik(k)))return 0
+    const n=Number(readFileSync(portPlik(k),'utf8'))
+    if(!Number.isInteger(n)||n<1024||n>65535)throw Error('Niepoprawny port')
+    return n
+  }
+  async function stanPortu(k){
+    const p=port(k)
+    if(!p)return 'Uśpiony'
+    try{
+      const r=await fetch(url(p)+'/sw.js',{redirect:'error',signal:AbortSignal.timeout(1300)})
+      return r.ok&&r.headers.get('x-one-demo')===mag.wersja(k).id&&
+        await r.text()===readFileSync(join(mag.sciezka(k),'sw.js'),'utf8')?'Działa':'Konflikt'
+    }catch(e){return e.cause?.code==='ECONNREFUSED'?'Uśpiony':'Brak odpowiedzi'}
+  }
+  const serwisy=new Set()
+  async function uruchom(k,path){
+    mag.kontrola(k)
+    const s=serwer(mag.sciezka(k))
+    let p=port(k)
+    try{
+      const nowy=await nasluch(s,p)
+      serwisy.add(s)
+      s.once('close',()=>serwisy.delete(s))
+      s.once('error',()=>s.close())
+      if(!p){
+        mkdirSync(join(profil,mag.wersja(k).profil),{recursive:true})
+        writeFileSync(portPlik(k),String(nowy),{flag:'wx'})
+      }
+      p=nowy
+      const timer=setTimeout(()=>s.close(),180000)
+      s.on('request',()=>timer.refresh())
+      s.once('close',()=>clearTimeout(timer))
+    }catch(e){
+      if(s.listening)s.close()
+      if(!p||e.code!=='EADDRINUSE'||await stanPortu(k)!=='Działa')throw Error('Adres jest zajęty lub niedostępny. Spróbuj za 3 minuty.')
+    }
+    await start(url(p)+path)
+  }
+  let otwartaRev=-1
+  let lista=await refs(false).catch(()=>[]),data=null,telefon=null,blokada=false
+  async function diagnoza(){
+    const wyniki={}
+    for(const k of ['one','live','kopia']){
+      if(k==='kopia'&&!mag.gotowa())continue
+      try{wyniki[k]={...mag.kontrola(k),port:await stanPortu(k)}}
+      catch{wyniki[k]={blad:'Nie udało się potwierdzić kompletności i sum plików.'}}
+    }
+    if(hosting){
+      telefon=null
+      try{
+        const pola=qr(hosting)
+        for(const f of ['sw.js','index.html','one.webmanifest'])await pobierzPlik(hosting,f,readFileSync(join(mag.sciezka('live'),f)))
+        if(!wyniki.live.blad)telefon={adres:hosting,pola}
+      }catch{}
+    }
+    return {otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+  }
+  const statyczne=new Map([
+    ['/',['text/html',plik('index.html').toString().replace('TOKEN',token)]],
+    ['/app.js',['text/javascript',plik('app.js')]],['/styl.css',['text/css',plik('styl.css')]],
+    ['/trasa.png',['image/png',plik('../pwa/odbior/live-trasa.png')]],
+    ['/logo.png',['image/png',plik('../../icon-192.png')]]
+  ])
+  const http=createServer(async(req,res)=>{
+    const origin=url(http.address().port)
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'none'")
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Referrer-Policy','no-referrer')
+    if('http://'+req.headers.host!==origin)return res.writeHead(403).end()
+    if(req.method==='GET'&&statyczne.has(req.url)){
+      const [typ,b]=statyczne.get(req.url)
+      return res.writeHead(200,{'Content-Type':typ+'; charset=utf-8'}).end(b)
+    }
+    if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-centrum']!==token)return res.writeHead(403).end()
+    if(blokada)return res.writeHead(409).end()
+    blokada=true
+    res.setHeader('Content-Type','application/json')
+    try{
+      const s=mag.stan()
+      if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
+      switch(req.url){
+        case '/stan':break
+        case '/one':await uruchom(s.aktywny,s.aktywny==='one'?'/':'/dzien.html');break
+        case '/live':await uruchom('live','/');break
+        case '/world':await uruchom('live','/world/index.html');break
+        case '/przeglad':await uruchom('kopia','/dzien.html');otwartaRev=s.rev;break
+        case '/prototyp':
+          if(!prototyp||new URL(prototyp).protocol!=='https:')return res.writeHead(404).end()
+          await start(prototyp);break
+        case '/sprawdz':
+          try{lista=await refs(true);data=new Date().toISOString()}
+          catch{return res.writeHead(503).end()}
+          break
+        case '/pobierz':await mag.pobierz();break
+        case '/zatwierdz':
+          if(otwartaRev!==s.rev)return res.writeHead(409).end()
+          mag.zmien(s.rev,'kopia');break
+        case '/przywroc':mag.zmien(s.rev,'one');break
+        default:return res.writeHead(404).end()
+      }
+      res.end(JSON.stringify(await diagnoza()))
+    }catch(e){
+      res.writeHead(e.code==='EEXIST'?409:422).end()
+    }finally{blokada=false}
+  })
+  const adres=url(await nasluch(http,0))
+  const timer=setTimeout(()=>http.close(),600000)
+  http.on('request',()=>timer.refresh())
+  http.on('close',()=>clearTimeout(timer))
+  return {adres,zamknij(){for(const s of serwisy)s.close();http.close()}}
+}
+if(resolve(process.argv[1]??'')===fileURLToPath(import.meta.url)){
+  const panel=await centrum()
+  try{await otworz(panel.adres)}catch{panel.zamknij();process.exitCode=1}
+}
