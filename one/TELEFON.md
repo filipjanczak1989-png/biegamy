@@ -1,5 +1,8 @@
 # BiegaMy One • próba na telefonie bez serwera
 
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
 [Android 0.11-local • procedura odbioru i wynik statyczny](ANDROID_RC_11.md). Kod 8365ede9. Otwarta próba na Samsungu i osobne podłączenie po wskazaniu RC1.
 
 

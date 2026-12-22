@@ -1,5 +1,8 @@
 # Instalacja 0.6-local • Samsung z Androidem 13
 
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
 Próba właściciela wcześniejszego APK zatrzymała się na rozpoznaniu nazwy. Brakuje statusu instalatora i potwierdzenia wersji pliku na telefonie. WebView jest potrzebny po instalacji. Nie wyjaśnia samego oczekiwania w instalatorze. APK 0.4 sprawdza dostępność dostawcy przed tworzeniem WebView i zachowuje komunikat HTML przy braku uruchomienia modułów. Nie potwierdzono zachowania na fizycznym telefonie.
 
 ## Bez ADB

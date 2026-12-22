@@ -1,5 +1,8 @@
 # Otwarte blokady
 
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
 Brak zatwierdzonych oryginałów nowych grafik koncepcyjnych, identyfikatora aktualnej aplikacji sklepowej, JDK i Android SDK, kwalifikacji kamery, telefonu i Chromebooka, potwierdzonej gotowości World, aktywnych praw dostawców i niezależnego audytu. Brak podstaw do publikacji. Dane i zgody rzeczywiste, uprawnienia produkcji, płatności, sprzęt, klucze, migracja i wydanie wymagają oddzielnych decyzji. Niedostępnych materiałów prywatnych nie rekonstruowano.
 
 Supabase CLI, Docker CLI, psql i narzędzia PostgreSQL są dostępne. Nie wykryto domyślnego gniazda Docker Engine. Obecność CLI nie potwierdza bezpiecznego środowiska usług ani równoważności schematów. Nie uruchamiano stosu, rzeczywistych migracji, kont ani usług. Nadal brak wspólnego projektu Android i narzędzi kompilacji.

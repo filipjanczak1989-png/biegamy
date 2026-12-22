@@ -1,5 +1,8 @@
 # Android • odbiór lokalny 0.11 na Samsungu Filipa
 
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
 Status **do próby na telefonie**. To kandydat debug do sprawdzenia instalacji i aktualizacji. Bez Convergence RC1, logowania klubowego, synchronizacji, internetowej bramki FIT i kwalifikacji Bety.
 
 ## Plik do skopiowania
