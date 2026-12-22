@@ -110,7 +110,7 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
-node one/convergence/proby.mjs                    # 16 prób Chromium pod izolacją
+node one/convergence/proby.mjs                    # 17 prób Chromium pod izolacją
 node one/convergence/mutacje.mjs                  # opcjonalnie zakres, np. 303-364
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita

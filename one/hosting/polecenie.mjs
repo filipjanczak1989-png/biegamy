@@ -1,8 +1,9 @@
 // Polecenia obsługi: node one/hosting/polecenie.mjs <polecenie> ...
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {skrotKodu,wydajKody} from '../genesis/uwierzytelnienie.mjs'
-import {PLATFORMA} from '../genesis/zdarzenia.mjs'
-import {MIEJSCA} from './decyzje.mjs'
+import {BRAMKA_FIT} from '../genesis/most-fit.mjs'
+import {PLATFORMA,TRYBY} from '../genesis/zdarzenia.mjs'
+import {MIEJSCA,trybFit} from './decyzje.mjs'
 import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
 import {glowa,kluczKopii,napis,nowszy,zNapisu} from './usuniecia.mjs'
 
@@ -21,6 +22,7 @@ function otwarte(bazy){
   return plikiW(bazy)
 }
 const zGenesis=(bazy,fn)=>{const g=genesis(otwarte(bazy).genesis);try{return fn(g)}finally{g.zamknij()}}
+const naEkran=(teksty,fn)=>{try{return fn()}catch(e){throw Error(teksty[e.kod]??e.message)}}
 const polecenia={
   spis:{uzycie:'<kopie>',fn:kopie=>spisKopii(kopie).map(k=>({nazwa:k.nazwa,...(({ok,powod})=>({ok,powod}))(sprawdzKopie(k.katalog,{klucz}))}))},
   sprawdz:{uzycie:'<katalog kopii>',fn(kopia){const {ok,powod,manifest}=sprawdzKopie(kopia,{klucz});if(!ok)process.exitCode=1;return {ok,powod,czas:manifest?.czas,commit:manifest?.commit}}},
@@ -52,11 +54,25 @@ const polecenia={
     if(przeszkody.length)throw Error('Najpierw: '+przeszkody.map(p=>p.powod+(p.org?' ('+p.org+')':'')).join(', '))
     return g.usunKonto(SYSTEM,{konto,powod})
   })},
-  // Pierwszy operator platformy. Następnych wyznacza już istniejący operator.
-  operator:{uzycie:'<bazy> <numer konta>',fn:(bazy,konto)=>zGenesis(bazy,g=>{
-    if(g.czlonkowie(SYSTEM,PLATFORMA).some(c=>c.rola==='operator'))throw Error('Operator już jest. Kolejnego wyznacza on sam.')
-    return g.nadajRole(SYSTEM,{org:PLATFORMA,konto,rola:'operator'})
+  // Zawieszenie zamyka dostęp od razu i niczego nie usuwa. Przywrócenie oddaje konto z całą historią.
+  zawies:{uzycie:'<bazy> <numer konta> <powód>',fn:(bazy,id,powod)=>zGenesis(bazy,g=>naEkran({409:'Nie ma takiego aktywnego konta'},()=>g.zawiesKonto(SYSTEM,{id,powod})))},
+  przywroc:{uzycie:'<bazy> <numer konta>',fn:(bazy,id)=>zGenesis(bazy,g=>naEkran({409:'Nie ma takiego zawieszonego konta'},()=>g.przywrocKonto(SYSTEM,{id})))},
+  // Drugi operator to świadoma decyzja, dlatego wymaga dodatkowego słowa.
+  operator:{uzycie:'<bazy> <numer konta> [kolejny]',fn:(bazy,konto,kolejny)=>zGenesis(bazy,g=>{
+    if(kolejny!=='kolejny'&&g.czlonkowie(SYSTEM,PLATFORMA).some(c=>c.rola==='operator'))throw Error('Operator już jest. Następnego wyznaczysz, dopisując na końcu słowo: kolejny')
+    return naEkran({404:'Nie ma takiego aktywnego konta',409:'Ta osoba jest już operatorem'},()=>g.nadajRole(SYSTEM,{org:PLATFORMA,konto,rola:'operator'}))
   })},
+  // Kto jest na tym serwerze i komu wolno zatwierdzać biegi z pliku. Bez nazwisk.
+  organizacje:{uzycie:'<bazy>',fn:bazy=>zGenesis(bazy,g=>g.spis(SYSTEM).organizacje.map(id=>g.organizacja(id)).filter(o=>o.stan==='aktywna').map(({id,nazwa})=>({id,nazwa,
+    osoby:new Set(g.czlonkowie(SYSTEM,id).map(c=>c.konto)).size,fit:g.dopuszczenia(SYSTEM,id).find(d=>d.bramka===BRAMKA_FIT&&d.stan==='aktywne')?.tryb??null})))},
+  // Decyzja operatora: zawodnicy tej jednej organizacji mogą zatwierdzać biegi z pliku. Działa od razu, przy pracującym serwerze.
+  'dopusc-fit':{uzycie:'<bazy> <test|beta> <organizacja> <powód>',fn(bazy,srodowisko,org,powod){
+    if(!['test','beta'].includes(srodowisko))throw Error('Podaj środowisko: test albo beta')
+    const tryb=trybFit(srodowisko)
+    if(!TRYBY.includes(tryb))throw Error('W Becie biegi są prawdziwe. Zatwierdzanie prawdziwych plików wymaga osobnej decyzji dyrektora (KANDYDAT-BETA.md).')
+    return zGenesis(bazy,g=>g.dopusc(SYSTEM,{org,bramka:BRAMKA_FIT,tryb,powod}))
+  }},
+  'cofnij-fit':{uzycie:'<bazy> <organizacja> <powód>',fn:(bazy,org,powod)=>zGenesis(bazy,g=>naEkran({409:'Ta organizacja nie jest dopuszczona'},()=>g.cofnijDopuszczenie(SYSTEM,{org,bramka:BRAMKA_FIT,powod})))},
   // Zamknięta Beta. Kody widać tylko tutaj, raz. Działa przy pracującym serwerze.
   zapros:{uzycie:'<bazy> <ile> [miejsca]',fn:(bazy,ile,miejsca=MIEJSCA)=>zGenesis(bazy,g=>{
     if(!/^[1-9]\d?$/.test(ile))throw Error('Podaj, ile zaproszeń: od 1 do 99')

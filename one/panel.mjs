@@ -312,8 +312,9 @@ function karta(a){
   postep.max=a.cel
   postep.value=metry
   postep.setAttribute('aria-label','Realizacja celu tygodniowego')
-  el(root,'p',a.metry.length?a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '):'Brak biegów w tym tygodniu.','sub')
+  el(root,'p',a.metry.length?ileTreningow(a.metry.length)+' · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '):'Brak biegów w tym tygodniu.','sub')
 }
+const ileTreningow=n=>n+' '+({one:'trening',few:'treningi'}[new Intl.PluralRules('pl').select(n)]??'treningów')
 // Cel należy do właściciela profilu. Wcześniejsze tygodnie zachowują cel, który wtedy obowiązywał.
 function celZawodnika(a){
   if(a.wersjaCelu===undefined)return
@@ -735,13 +736,13 @@ async function studio(k){
 }
 async function operator(){
   const {organizacje,katalog,dziennik}=await api('platforma')
-  el(root,'p','Pakiety testowe. Zmiana kończy sesje organizacji. Nie pobieramy opłat.')
+  el(root,'p',(beta?'Zmiana pakietu':'Pakiety testowe. Zmiana')+' kończy sesje organizacji. Nie pobieramy opłat.')
   for(const o of organizacje){
     const d=el(root,'div','','linia')
     el(d,'b',o.nazwa)
     el(d,'span','Stanowiska · '+o.zuzycie.urzadzenia+'   /   Trenerzy · '+o.zuzycie.trenerzy)
     const p=lista(d,'Pakiet',katalog.map(x=>[x.id,x.nazwa]),o.pakiet)
-    const b=przycisk(d,'Zastosuj',()=>zmien('pakiet',{org:o.id,pakiet:p.value,wersja:o.wersja},'Zmieniono pakiet testowy.'))
+    const b=przycisk(d,'Zastosuj',()=>zmien('pakiet',{org:o.id,pakiet:p.value,wersja:o.wersja},beta?'Zmieniono pakiet.':'Zmieniono pakiet testowy.'))
     b.disabled=true
     p.onchange=()=>b.disabled=p.value===o.pakiet
   }
@@ -751,7 +752,7 @@ async function operator(){
 function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
   const wynik=celTygodnia({cel,metry:wpisy.filter(w=>!w.wersja).map(w=>w.metry)})
   const opis=el(kontener,'section','','uwaga')
-  el(opis,'b',wpisy.some(w=>w.wersja)?'Dziennik lokalny · wszystkie daty':'Import próbny · 1 stycznia 2026')
+  el(opis,'b',wpisy.some(w=>w.wersja)?(beta?'Dziennik biegów':'Dziennik lokalny')+' · wszystkie daty':'Import próbny · 1 stycznia 2026')
   if(para){
     el(opis,'p','Porównanie źródeł wymaga decyzji zawodnika.')
     return
@@ -841,7 +842,7 @@ async function importy(){
     }
   }
   if(beta){
-    el(d,'p','Nie masz jeszcze biegów w dzienniku. Dodasz je z pliku FIT w historii albo z zegarka.')
+    el(d,'p','Nie masz jeszcze biegów w dzienniku. Zegarek połączysz w Moim koncie, a bieg z pliku FIT dodasz w historii.')
     return
   }
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
@@ -888,6 +889,8 @@ async function pokaz(){
   }
   const k=await api('kontekst')
   rewizja=k.rewizja
+  // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
+  try{if(sessionStorage.getItem('one-rola'))sessionStorage.setItem('one-rola',JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   nasluch=new AbortController()
   void obserwuj(nasluch.signal)
   if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
@@ -912,11 +915,17 @@ async function pokaz(){
     karta(a)
     celZawodnika(a)
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
-    przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
+    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
+    if(beta&&a.maTrenera&&!a.zgoda)el(root,'p','Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
+    if(a.maTrenera!==false)przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
     await sciezki(a)
     await wejscieModeracji()
     await importy()
-  }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
+  }else if(t==='klub'){
+    const wydarzenia=await api('wydarzenia')
+    if(!wydarzenia.length)el(root,'p','Nie ma jeszcze wydarzeń.','sub')
+    for(const e of wydarzenia)el(root,'p',e)
+  }
   else await studio(k)
 }
 let nasluch

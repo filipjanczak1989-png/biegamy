@@ -80,6 +80,10 @@ Na koniec w dowolnej usłudze sprawdzającej strony ustaw co minutę adres `http
 | cofnąć link, który poszedł nie tam, gdzie miał | `biegamy-one cofnij-zaproszenie beta <kod>` |
 | zaktualizować One | `biegamy-one wydaj beta <numer wydania>` |
 | wrócić do poprzedniego wydania | `biegamy-one cofnij beta` |
+| zobaczyć organizacje i ich numery | `biegamy-one organizacje beta` |
+| pozwolić organizacji zatwierdzać biegi z pliku FIT | `biegamy-one dopusc-fit test <organizacja>`, cofnięcie: `cofnij-fit`. W Becie dopiero po Twojej osobnej decyzji (`one/convergence/KANDYDAT-BETA.md`) |
+| odciąć konto bez usuwania danych, na przykład po zgubieniu telefonu | `biegamy-one zawies beta <numer konta>`, potem `przywroc` |
+| wyznaczyć drugiego operatora | `biegamy-one operator beta <numer konta> kolejny` |
 | usunąć konto na pisemny wniosek | `biegamy-one usun beta <numer konta>` |
 | usunąć profil kogoś, kto skasował już konto w BiegaMy.run | `biegamy-one usun beta <jego identyfikator z BiegaMy.run>` |
 | zobaczyć, co się dzieje | `biegamy-one logi beta` |

@@ -39,7 +39,7 @@ wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
 g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
 // Dopuszczona jest tylko organizacja bm. Panel musi pokazać oba stany.
 g.dopusc(SYSTEM,{org:'bm',bramka:'import-fit',tryb:'syntetyczny',powod:'próba panelu'})
-const znane=['demo','b2','solo','f1']
+const znane=['demo','b2','solo','f1','operator']
 const pliki=Object.fromEntries(['klub','heritage','proba','serie'].map(n=>[n,join(dir,n+'.sqlite')]))
 let dostawca,opis,wydawca=null
 if(konta){

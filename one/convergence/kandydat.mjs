@@ -12,9 +12,9 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
-  {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'900aaa1203ea6d49160ae94d61a05d41d18c6ede'},
+  {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'1eba3cb1421a9138dff7d5dde43a5f405319cc29'},
   {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
-  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'880b5f9257ff6162e5f0eb985ae63efe46833909'},
+  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'5ec25394630f1100e3965c68bfa1e0eacea57596'},
   {nazwa:'Zero Ghosts z niezależnym PASS',galaz:'codex/biegamy-convergence-lab',sha:'9404d5633fc8573fb57ed703d786f0475c85f24e'},
   {nazwa:'main z ochroną Pages (PR #10)',galaz:'main',sha:'22628977d5c07ebfe076df56ca3941b028d823cc'},
   {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},
@@ -74,7 +74,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 12 z 12 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 16$/m)}
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 17$/m)}
 ]
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.

@@ -381,6 +381,14 @@ test('zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć G
   await x.s.her(ania,q)
 })
 
+test('dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis',async t=>{
+  for(const srodowisko of [{decyzjaFit:(g,k)=>decyzjaImportu(g,k,'rzeczywisty')},{trybFit:'rzeczywisty'}])await t.test(Object.keys(srodowisko)[0],async t=>{
+    const x=await swiat(t,{srodowisko}),ania=await x.wejdz('ania'),w=await x.bieg('ania',ania,utc('2026-12-23T07:00:00Z'))
+    assert.equal(await x.st('heritage',zatwierdzenie(w,'k'),ania),403)
+    assert.deepEqual((await x.dziennik(ania)).wpisy,[])
+  })
+})
+
 // B7, naprawione w One przez lokalną Astrę (be3aa5d4). Do Zero Ghosts ten test opisywał ograniczenie.
 test('własny zatwierdzony bieg: zawodniczka poprawia i wycofuje go bez zgody trenera, po zmianie trenera i przy zamkniętej bramce',async t=>{
   const x=await swiat(t),{s,st}=x

@@ -11,7 +11,7 @@ const lista=[
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
   ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt)","uslugi.wyniki)",F],
   ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'","'koryguj'].includes(typ)||typ==='heritage'",F],
-  ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})","const importFit=(p,port)=>port",F],
+  ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})","const importFit=(p,port)=>port",F],
   ['tozsamosc.mjs',"    wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony')\n","",F],
   ['../bramka-fit.mjs',"    wymagaj(ok,403)\n","",F],
   ['../bramka-fit.mjs',"ok=odpowiedz===true","ok=!!odpowiedz",F],
@@ -144,6 +144,20 @@ const lista=[
   ["tozsamosc.mjs","      if(typ!=='pomiary')return w\n","      return w\n",F],
   ["../pomiar-biegu.mjs","typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[b.typ]??b.typ,","",F],
   ["../heritage/typ.mjs","  if(t==='Długi bieg')return 'Długi'\n","",F],
+  // Dopuszczenie do FIT obowiązuje na danych, na które je wydano. W gospodarzu pytają o to dwa zamki naraz, więc usunięcie jednego nie zmienia wyniku.
+  ["tozsamosc.mjs","port,tryb:trybFit})","port})",F],
+  ["../hosting/decyzje.mjs","srodowisko==='beta'?'rzeczywisty':'syntetyczny'","'syntetyczny'",Y],
+  // Polecenia operatora.
+  ["../hosting/polecenie.mjs","    if(!TRYBY.includes(tryb))throw Error(","    if(false)throw Error(",Y],
+  ["../hosting/polecenie.mjs","    if(!['test','beta'].includes(srodowisko))throw Error('Podaj środowisko: test albo beta')\n","",Y],
+  ["../hosting/polecenie.mjs","if(kolejny!=='kolejny'&&g.czlonkowie","if(false&&g.czlonkowie",Y],
+  ["../hosting/polecenie.mjs","if(kolejny!=='kolejny'&&g.czlonkowie","if(g.czlonkowie",Y],
+  ["../hosting/polecenie.mjs",".filter(o=>o.stan==='aktywna')","",Y],
+  ["../hosting/polecenie.mjs","new Set(g.czlonkowie(SYSTEM,id).map(c=>c.konto)).size","g.czlonkowie(SYSTEM,id).length",Y],
+  ["../hosting/polecenie.mjs","d.bramka===BRAMKA_FIT&&d.stan==='aktywne'","d.bramka===BRAMKA_FIT",Y],
+  // Droga z One do zgód, zegarka i danych konta.
+  ["../serwer.mjs","\n            .replace('</nav></header>','</nav><a href=\"/genesis#konto\">Moje konto</a></header>')","",Y],
+  ["../platforma.mjs",",maTrenera:Boolean(a.trener)}","}",C],
   // Kopia danych i usunięcie konta.
   ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
   ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        return osobowe.kopia","        return osobowe.kopia",U],

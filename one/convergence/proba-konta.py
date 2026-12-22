@@ -49,6 +49,11 @@ def dane_konta(p, o, haslo=None, kod=None):
     p.get_by_label('Hasło').fill(haslo or o['haslo'])
     p.get_by_label('Kod z aplikacji').fill(kod or '')
 
+def rola_w_one(p, nazwa):
+    expect(p.get_by_label('Kontekst')).to_contain_text(nazwa, timeout=15000)
+    expect(p.locator('main')).to_have_attribute('aria-busy', 'false', timeout=15000)
+    p.get_by_label('Kontekst').select_option(label=nazwa)
+
 def komunikat(p, tekst):
     expect(p.locator('#komunikat')).to_have_text(tekst)
 
@@ -62,7 +67,7 @@ def numer(p):
     assert t.startswith('Konto k'), t
     return t.split()[1]
 
-with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:'), url
@@ -154,6 +159,29 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
             expect(a.locator('main')).to_contain_text('Studio Las')
             assert a.url == url + '/', a.url
+            # Zgody, zegarek i usunięcie konta są na stronie konta. Prowadzi tam link z One, bez hasła, a powrót jest do tej samej roli.
+            zakladka(w, 'Członkowie')
+            w.get_by_label('Członek').select_option(nr_ani)
+            w.get_by_label('Dodatkowa rola').select_option('pracownik')
+            klik(w, 'Nadaj rolę')
+            a.reload()
+            rola_w_one(a, 'Studio Las / Recepcja')
+            expect(a.locator('main small').first).to_have_text(re.compile('Recepcja'), timeout=15000)
+            a.reload()
+            expect(a.locator('main small').first).to_have_text(re.compile('Recepcja'), timeout=15000)
+            a.get_by_role('link', name='Moje konto').click()
+            expect(a.locator('#kto')).to_have_text('Ania Zawodniczka · Pracownik · Studio Las', timeout=15000)
+            assert a.url == url + '/genesis', a.url
+            a.get_by_role('button', name='Otwórz One').click()
+            rola_w_one(a, 'Studio Las / Zawodnik')
+            expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
+            klik(w, 'Odbierz: Pracownik')
+            a.get_by_role('link', name='Moje konto').click()
+            for nazwa in ('Zgody', 'Zegarek', 'Moje dane'):
+                expect(a.locator('#zakladki')).to_contain_text(nazwa, timeout=15000)
+            a.get_by_role('button', name='Otwórz One').click()
+            expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
+            foto(a, 'konta-moje-konto')
             # Otwarta strona One przedłuża sesję sama, bez udziału osoby.
             odnowien = lambda: len([x for x in do_one if '"typ":"odnow"' in x[1]])
             ile = odnowien()

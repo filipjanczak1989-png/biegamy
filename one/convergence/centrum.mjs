@@ -669,11 +669,11 @@ async function rysuj(){
   await sekcje[aktywna](el(widok,'section'))
 }
 async function start(){
-  // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli.
-  const doOne=location.hash==='#one'
-  if(doOne)history.replaceState(null,'',location.pathname)
+  // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
+  const doOne=location.hash==='#one',zOne=doOne||location.hash==='#konto'
+  if(zOne)history.replaceState(null,'',location.pathname)
   await wznow()
-  if(doOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola'))}catch{}
+  if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola'))}catch{}
   await rysuj()
   if(doOne&&zeton&&kontekst)await otworzOne()
 }

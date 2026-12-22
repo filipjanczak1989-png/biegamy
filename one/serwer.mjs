@@ -126,9 +126,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(tozsamosc?.beta&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-beta')
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')
         // Przy logowaniu kontem BiegaMy.run otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
+        // Zgody, zegarek, zaproszenia i usunięcie konta są na stronie konta, więc z każdego ekranu One prowadzi tam link.
         const wydawcy=f==='index.html'&&tozsamosc?.wydawcy()||[]
         if(wydawcy.length){
           wynik=wynik.toString().replace('<script type="module" src="/panel.mjs">','<script type="module" src="/odnawianie.mjs"></script>\n$&')
+            .replace('</nav></header>','</nav><a href="/genesis#konto">Moje konto</a></header>')
           res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
         }
         return res.writeHead(200,{'Content-Type':typ}).end(wynik)

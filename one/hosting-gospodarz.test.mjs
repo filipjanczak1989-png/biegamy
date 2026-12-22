@@ -10,8 +10,10 @@ import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {wydawcaProbny,totp,nowySekret} from './convergence/wydawca-probny.mjs'
+import {okrazenia,zlecenie,plik,zatwierdzenie} from './convergence/fit-probny.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
+import {trybFit} from './hosting/decyzje.mjs'
 import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
 import {czytajRejestr,plikiW,sprawdzKopie,spisKopii,zapiszRejestr} from './hosting/kopie.mjs'
 import {nadzor} from './hosting/nadzor.mjs'
@@ -186,12 +188,82 @@ test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią 
     const {sesja}=(await wejscie(u.port,{typ:'wejdz',zeton:a.zeton,org:'las',rola:'zawodnik'})).j
     const post=async(typ,q={},rewizja=0)=>{const r=await fetch(host+'/v1',{method:'POST',headers:{origin:host,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}
     const {rewizja}=(await post('kontekst')).j,strona=await (await fetch(host+'/')).text()
-    return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy'].map(x=>strona.includes(x))]
+    return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy','<a href="/genesis#konto">Moje konto</a></header>'].map(x=>strona.includes(x))]
   }
   let u=await gospodarz({...opcje,beta:'Zamknięta Beta'})
-  assert.deepEqual(await sprawdz(u,true).finally(()=>u.stop()),[403,0,true,true,false,false])
+  assert.deepEqual(await sprawdz(u,true).finally(()=>u.stop()),[403,0,true,true,false,false,true])
   u=await gospodarz(opcje)
-  assert.deepEqual(await sprawdz(u,false).finally(()=>u.stop()),[200,1,false,false,true,true])
+  assert.deepEqual(await sprawdz(u,false).finally(()=>u.stop()),[200,1,false,false,true,true,true])
+})
+
+test('operator przy pracującym serwerze: dopuszczenie do FIT, zawieszenie konta i drugi operator',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),[ania,wiola]=osoby
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz(){}}
+  const polecenie=(...a)=>{const r=spawnSync(process.execPath,['--no-warnings',join(import.meta.dirname,'hosting','polecenie.mjs'),...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}});return {kod:r.status,blad:r.stderr.trim(),w:r.status?null:JSON.parse(r.stdout)}}
+  let u=await gospodarz(opcje)
+  t.after(()=>u.stop())
+  const ok=async q=>{const r=await wejscie(u.port,q);assert.equal(r.s,200,JSON.stringify(q)+' → '+r.s);return r.j}
+  const osoba=async(typ,o)=>ok({typ,dostawca:'biegamy',dowod:await dowod(w,adres,o),...(typ==='zarejestruj'?{nazwa:o.nazwa}:{})})
+  let a=await osoba('zarejestruj',ania),b=await osoba('zarejestruj',wiola)
+  const jako=(z,org,rola)=>ok({typ:'wejdz',zeton:z.zeton,org,rola}).then(x=>x.sesja)
+  async function post(sesja,typ,q={}){
+    const host='http://127.0.0.1:'+u.port,wyslij=async(typ,q,rewizja)=>{const r=await fetch(host+'/v1',{method:'POST',headers:{origin:host,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}
+    return wyslij(typ,q,(await wyslij('kontekst',{})).j?.rewizja)
+  }
+  await ok({typ:'zaloz',zeton:b.zeton,id:'las',nazwa:'Las',rodzaj:'trener',klucz:'o'})
+  const wl=q=>ok({typ:'polecenie',zeton:b.zeton,org:'las',rola:'wlasciciel',q})
+  await wl({typ:'zapros',konto:a.konto,rola:'zawodnik',klucz:'z'})
+  await ok({typ:'odpowiedz',zeton:a.zeton,org:'las',rola:'zawodnik',tak:true,klucz:'z'})
+  await wl({typ:'polacz',zawodnik:a.konto,trener:b.konto,klucz:'p'})
+  let zaw=await jako(a,'las','zawodnik')
+  assert.equal((await post(zaw,'genesis',{typ:'udziel',odbiorca:b.konto,zakresy:['plan','treningi'],klucz:'u'})).s,200)
+  assert.equal((await post(await jako(b,'las','trener'),'zlecBieg',zlecenie(a.konto,'2026-03-03'))).s,200)
+  assert.equal((await post(zaw,'importFit',plik(okrazenia(Date.parse('2026-03-03T08:00:00Z'))))).s,200)
+  const [wpis]=(await post(zaw,'rejestrFit')).j.wpisy
+  const zatwierdz=async klucz=>(await post(zaw,'heritage',zatwierdzenie(wpis,klucz))).s,dziennik=async()=>(await post(zaw,'porownaj')).j.wpisy.map(x=>x.metry)
+  // Organizacja jest widoczna dla operatora i niedopuszczona. Bez jego decyzji nikt niczego nie zatwierdzi. Zamkniętej nie ma na liście.
+  await ok({typ:'zaloz',zeton:b.zeton,id:'stara',nazwa:'Stara',rodzaj:'studio',klucz:'s'})
+  await ok({typ:'polecenie',zeton:b.zeton,org:'stara',rola:'wlasciciel',q:{typ:'zamknijOrganizacje',klucz:'koniec'}})
+  const lista=()=>polecenie('organizacje',bazy).w
+  assert.deepEqual(lista(),[{id:'las',nazwa:'Las',osoby:2,fit:null}])
+  assert.deepEqual([await zatwierdz('f1'),await dziennik()],[403,[]])
+  for(const [args,tresc] of [[['beta','las','test'],/osobnej decyzji dyrektora/],[['inne','las','test'],/test albo beta/],[['test','brak','test'],/Nie znaleziono organizacji/]]){
+    const r=polecenie('dopusc-fit',bazy,...args)
+    assert.equal(r.kod,1,args.join())
+    assert.match(r.blad,tresc)
+  }
+  assert.deepEqual([lista()[0].fit,await zatwierdz('f1')],[null,403],'odmowy niczego nie otworzyły')
+  assert.equal(polecenie('dopusc-fit',bazy,'test','las','pierwsza organizacja').kod,0)
+  assert.match(polecenie('dopusc-fit',bazy,'test','las','drugi raz').blad,/już dopuszczona/)
+  // Ta sama zgoda w środowisku z prawdziwymi osobami niczego nie otwiera.
+  await u.stop()
+  u=await gospodarz({...opcje,fit:trybFit('beta')})
+  a=await osoba('zaloguj',ania)
+  zaw=await jako(a,'las','zawodnik')
+  assert.deepEqual([trybFit('beta'),trybFit('test'),trybFit('proba'),lista()[0].fit,await zatwierdz('f1')],['rzeczywisty','syntetyczny','syntetyczny','syntetyczny',403])
+  await u.stop()
+  u=await gospodarz(opcje)
+  a=await osoba('zaloguj',ania)
+  zaw=await jako(a,'las','zawodnik')
+  assert.deepEqual([await zatwierdz('f1'),await dziennik()],[200,[12000]])
+  assert.equal(polecenie('cofnij-fit',bazy,'las','koniec próby').kod,0)
+  assert.match(polecenie('cofnij-fit',bazy,'las','koniec próby').blad,/nie jest dopuszczona/)
+  assert.deepEqual([await zatwierdz('f1'),await dziennik(),lista()[0].fit],[403,[12000],null],'cofnięcie zostawia historię')
+  // Zawieszenie zamyka obie sesje od razu, a niczego nie usuwa.
+  assert.equal(polecenie('zawies',bazy,a.konto,'zgubiony telefon').kod,0)
+  assert.match(polecenie('zawies',bazy,a.konto,'drugi raz').blad,/aktywnego konta/)
+  assert.deepEqual([(await wejscie(u.port,{typ:'ja',zeton:a.zeton})).s,(await post(zaw,'wlasne')).s,(await wejscie(u.port,{typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(w,adres,ania)})).s],[401,401,401])
+  assert.equal(polecenie('przywroc',bazy,a.konto).kod,0)
+  assert.match(polecenie('przywroc',bazy,a.konto).blad,/zawieszonego konta/)
+  a=await osoba('zaloguj',ania)
+  zaw=await jako(a,'las','zawodnik')
+  assert.deepEqual(await dziennik(),[12000])
+  assert.equal(polecenie('operator',bazy,b.konto).kod,0)
+  assert.match(polecenie('operator',bazy,a.konto).blad,/Operator już jest/)
+  assert.equal(polecenie('operator',bazy,a.konto,'kolejny').kod,0)
+  assert.match(polecenie('operator',bazy,a.konto,'kolejny').blad,/już operatorem/)
+  assert.match(polecenie('operator',bazy,'knieznanekonto','kolejny').blad,/aktywnego konta/)
 })
 
 test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{

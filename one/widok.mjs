@@ -867,7 +867,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     przycisk(r,'Wyślij',async()=>{
       await api('wiadomosc',{...zakres,wybor:+tekst.value,klucz:id})
       await otworz(null)
-      return 'Wiadomość zapisana lokalnie.'
+      return beta?'Wiadomość wysłana.':'Wiadomość zapisana lokalnie.'
     },'glowny')
     if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))

@@ -217,6 +217,25 @@ try{
     for(let i=0;i<50;i++)try{await wydanie();break}catch{await new Promise(r=>setTimeout(r,200))}
     assert.equal(await wydanie(),HEAD)
   })
+  await krok('Operator z wiersza poleceń: organizacje, biegi z pliku, zawieszenie konta, drugi operator',async()=>{
+    const zaloguj=async()=>wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(druga)}),lista=async()=>(await one('organizacje','test')).trim()
+    assert.equal(await lista(),'Nie ma jeszcze żadnej organizacji.')
+    let {zeton}=(await zaloguj()).j
+    assert.equal((await wejscie({typ:'zaloz',zeton,id:'las',nazwa:'Studio Las',rodzaj:'studio',klucz:'o'})).s,200)
+    assert.equal(await lista(),'las  Studio Las  osoby: 1  biegi z pliku: nie')
+    assert.match(await nieOne('dopusc-fit','test','brak'),/Nie znaleziono organizacji/)
+    assert.match(await nieOne('dopusc-fit','beta','las'),/osobnej decyzji dyrektora/)
+    assert.match(await one('dopusc-fit','test','las'),/Dopuszczona/)
+    assert.equal(await lista(),'las  Studio Las  osoby: 1  biegi z pliku: tak')
+    assert.match(await one('cofnij-fit','test','las','koniec próby'),/Zatwierdzone biegi zostają/)
+    assert.match(await one('zawies','test',basia.konto,'zgubiony telefon'),/Nic nie zostało usunięte/)
+    assert.deepEqual([(await wejscie({typ:'ja',zeton})).s,(await zaloguj()).s],[401,401])
+    assert.match(await one('przywroc','test',basia.konto),/znowu działa/)
+    zeton=(await zaloguj()).j.zeton
+    assert.deepEqual((await wejscie({typ:'ja',zeton})).j.role.map(r=>r.org),['las'])
+    await one('operator','test',basia.konto)
+    assert.match(await nieOne('operator','test',nowa.konto),/dopisując na końcu słowo: kolejny/)
+  })
   await krok('Wniosek o usunięcie konta z wiersza poleceń, przy pracującej usłudze',async()=>{
     // Kopia sprzed usunięcia, odłączona. Nikt jej nie wyczyści.
     const [kat]=katalogiDaleko()

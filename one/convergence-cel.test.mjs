@@ -15,7 +15,7 @@ test('cel tygodnia: właściciel profilu, wersja ekranu, powtórka, granice i br
   const x=await swiat(t,{srodowisko:{wzorzec:dane}}),{s,st}=x
   const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   const w=await s.ok('wlasne',{},ania)
-  assert.deepEqual([w.cel,w.wersjaCelu,w.metry],[null,0,[]],'nowa osoba nie dostaje cudzego celu')
+  assert.deepEqual([w.cel,w.wersjaCelu,w.metry,w.maTrenera],[null,0,[],true],'nowa osoba nie dostaje cudzego celu')
   assert.deepEqual(await s.ok('celTygodnia',{},ania),{metry:null,wersja:0,historia:[],tygodnie:[]})
   for(const q of [{metry:999,wersja:0},{metry:500001,wersja:0},{metry:30000.5,wersja:0},{metry:'30000',wersja:0},{metry:30000},{metry:30000,wersja:-1},{metry:30000,wersja:0,cel:'ela'}])
     assert.equal(await st('celTygodnia',q,ania),400,JSON.stringify(q))
@@ -41,7 +41,8 @@ test('cel tygodnia: właściciel profilu, wersja ekranu, powtórka, granice i br
   const znow=await x.wejdz('ania')
   assert.deepEqual((await s.ok('celTygodnia',{},znow)).historia,[['2026-12-21',42000]])
   const bez=await s.ok('celTygodnia',{metry:null,wersja:2},znow)
-  assert.deepEqual([bez.metry,(await s.ok('wlasne',{},znow)).cel],[null,null])
+  const bezTrenera=await s.ok('wlasne',{},znow)
+  assert.deepEqual([bez.metry,bezTrenera.cel,bezTrenera.maTrenera],[null,null,false],'ekran wie, że nie ma komu dać dostępu')
 })
 
 test('cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześniejszych tygodni, także w Heritage',async t=>{

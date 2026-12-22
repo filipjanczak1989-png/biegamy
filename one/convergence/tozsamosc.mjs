@@ -31,7 +31,7 @@ const LISTY=new Set(['pulpit','plan'])
 const SESJI_ONE_NA_KONTO=10
 const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit}={}){
   const uchwyty=new Map()
   // Studia sprzed RC2 pracowały na przykładowym grafiku wzorca. Rozpoznaje je dziennik wizyt, który One podaje przy starcie.
   let zPrzykladow=new Set()
@@ -392,8 +392,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const d=decyzjaTrenera(g,u,typ,q?.cel)
     wymagaj(d.ok,403,d.powod)
   }
-  // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
-  const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
+  // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
+  const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
   return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.

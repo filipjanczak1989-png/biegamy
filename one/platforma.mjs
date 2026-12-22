@@ -644,7 +644,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const a=wlasny(),{id,nazwa,tempo,plan,zgoda,cel,tetno,celNr=0}=a
       const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
       // Kilometry z dziennika liczy tylko ekran główny. Inne usługi pytają o profil przy każdym żądaniu.
-      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:q.tydzien===true?biegiTygodnia(a):a.metry,tetno,studio,wersjaCelu:celNr})
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:q.tydzien===true?biegiTygodnia(a):a.metry,tetno,studio,wersjaCelu:celNr,maTrenera:Boolean(a.trener)})
     }
     // Próba kontraktu w Convergence, do przyjęcia przez właściciela One.
     // Cel ustala właściciel profilu. Zmiana obowiązuje od bieżącego tygodnia w Polsce, a wcześniejsze tygodnie zachowują swój cel.

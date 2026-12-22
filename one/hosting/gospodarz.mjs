@@ -20,7 +20,7 @@ import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
-import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA} from './decyzje.mjs'
+import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
 import {kluczKopii as odczytajKlucz} from './usuniecia.mjs'
 import {nadzor} from './nadzor.mjs'
@@ -34,7 +34,7 @@ export {BETA_DOZWOLONA}
 const H=3600000
 // kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
 // beta: nazwa środowiska na ekranach. Poza próbą nie ma zmyślonych biegów ani słów o danych testowych.
-export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
@@ -88,9 +88,9 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   }})
   const heritage=new DatabaseSync(pliki.heritage)
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
-  const wspolna=tozsamosc(g,dane,{demo:false,beta,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
+  const wspolna=tozsamosc(g,dane,{demo:false,beta,trybFit:fit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla})]})})
-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,
+  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna)
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
   function nadrob(){if(!wKolejce&&trzebaOczyscic({cel:kopie,rejestr:czytajRejestr(kopie,{klucz}),klucz}))void oczysc()}
