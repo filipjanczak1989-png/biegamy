@@ -2,7 +2,7 @@
 
 Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scalania do main, bez wdrożenia, bez migracji produkcyjnych. Aktywne gałęzie obu Astr pozostają bez zmian.
 
-- Raport odbiorowy i wyniki dla dokładnego commitu: `ODBIOR-FINAL-TWELVE.md` (poprzedni: `ODBIOR-NEW-YEAR.md`).
+- Raport odbiorowy i wyniki dla dokładnego commitu: `ODBIOR-NEW-YEAR.md`. Raport RC1 jest w commicie `07570dd`.
 - Istniejące konta BiegaMy.run: `KONTA-BIEGAMY.md`. Kopia danych i usunięcie konta: `DANE-OSOBOWE.md`. Hosting: `one/hosting/HOSTING.md`. Odbiór PR #10: `ODBIOR-PR10.md`.
 - Skład kandydata, sposób odtworzenia i otwarte blokady: `KANDYDAT-BETA.md`.
 - Docelowa autoryzacja bramki FIT: `one/genesis/GENESIS.md`, Pakiet IV.
@@ -14,9 +14,9 @@ Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyn
 | Składnik | Gałąź | Commit | Jak trafił |
 |---|---|---|---|
 | One z portem zatwierdzania FIT | codex/biegamy-one-integration | `8e84fd28` | merge |
-| Heritage VII (Preview) | codex/heritage-integration-preview | `60f1481e` | merge, osobno po One |
-| Genesis | codex/biegamy-genesis-foundation | `e82f7d2` | merge, tylko `one/genesis*` |
-| Cloud Lab | codex/biegamy-cloud-lab | `83b38b8e`, potem `a419c918` | NIE włączony. Preview i Cloud Lab nie wolno nakładać. Zestaw odbiorowy `one/qa-rc1` z `a419c918` był uruchamiany z osobnej kopii |
+| Heritage RC2 (Preview) | codex/heritage-integration-preview | `1434f10e` | merge, osobno po One. Astra Cloud przyjęła w nim próby kontraktu z tej gałęzi |
+| Genesis | codex/biegamy-genesis-foundation | `67c159a` | merge, tylko `one/genesis*` |
+| Cloud Lab | codex/biegamy-cloud-lab | `83b38b8e`, potem `a419c918` i `ec70b66c` | NIE włączony. Preview i Cloud Lab nie wolno nakładać. Zestaw odbiorowy `one/qa-rc2` z `ec70b66c` jest uruchamiany z osobnej kopii |
 
 Gałęzie obu Astr kolidują ze sobą w trzech plikach (`panel.mjs`, `platforma.mjs`, `serwer.mjs`). Rozwiązanie jest na tej gałęzi.
 
@@ -26,14 +26,12 @@ Wykonane tylko tutaj, jako próby kontraktu. Pozostałe pliki One i Heritage są
 
 | Plik | Zmiana | Dla kogo |
 |---|---|---|
-| `one/serwer.mjs` | parametr `tozsamosc` i trasy Genesis (I do III). Teraz także: port FIT One przechodzi przez most Genesis, wspólny dla HTTP i Heritage, bramka duplikatów FIT ma ten sam drugi zamek, a zmiana importu odświeża sygnał sportowy. V: strona logowania może łączyć się z dostawcą (`connect-src`), `czyKod` mówi `konto` poza laboratorium | lokalna Astra |
+| `one/serwer.mjs` | parametr `tozsamosc` i trasy Genesis (I do III). Teraz także: port FIT One przechodzi przez most Genesis, wspólny dla HTTP i Heritage, bramka duplikatów FIT ma ten sam drugi zamek, a zmiana importu odświeża sygnał sportowy. V: strona logowania może łączyć się z dostawcą (`connect-src`), `czyKod` mówi `konto` poza laboratorium, a raport serii i raport biegów nie podają numerów zleceń ani celu bez zgody na plan | lokalna Astra |
 | `one/platforma.mjs` | tożsamość na żywo (III). Teraz także: importy z bramki w projekcji dziennika, `nazwa` w każdej rewizji, typ rewizji nie trafia na czynny wpis, okres zgody osobno dla planu i treningów, szkic wygasa razem ze zgodą na plan. V: odejście osoby z rezerwacją, kolejką lub trwającą wizytą (`zwolnijMiejsca`, `bylyKlient`) i zapomnienie usuniętego konta (`zapomnij`) | lokalna Astra |
 | `one/panel.mjs` | jedna lista operacji z obu gałęzi. V: wejście kontem zamiast person próbnych, przejęcie sesji ze strony logowania, przycisk Moderacja dla wyznaczonej osoby w każdej roli | lokalna Astra |
+| `one/pomiar-biegu.mjs`, `one/terminy.mjs` | V: typ zlecenia z planu trafia do wpisu jako `typTreningu` (propozycja Astry Cloud, po jednym miejscu w pliku) | lokalna Astra |
 | `one/oryginal.mjs` | bez wskazówek `preconnect` w kopii dla próby (II) | lokalna Astra |
-| `one/heritage/one.mjs` | adapter przyjmuje nowy start, dzień i czas, ale tylko z rewizji `korekta FIT` dostawcy `fit` | Astra Cloud |
-| `one/heritage/most.mjs` | wkład do celu liczony z jednego tygodnia, od poniedziałku | Astra Cloud |
-| `one/heritage/odbior.mjs` | korekta podaje rewizję sesji, której One teraz wymaga, a bez flagi istniejący port jest używany | Astra Cloud |
-| `one/heritage/proba.py` | próba przewija do obrazków, które od Heritage VII ładują się dopiero w polu widzenia. Bez tego wisi bez końca | Astra Cloud |
+| `one/heritage/odbior.mjs` | korekta podaje rewizję sesji, której One teraz wymaga, a bez flagi istniejący port jest używany. Autorka zostawia starszą wersję na swoich samodzielnych gałęziach, w złożeniu obowiązuje ta | uzgodnione |
 
 ## Co doszło w Convergence V
 
@@ -42,11 +40,16 @@ Decyzje Filipa z 22.12.2026 przyjęte jako kierunek: hosting dla Bety, zawodnik 
 - **Logowanie kontem BiegaMy.run.** Ten sam e-mail i hasło, bez ponownej rejestracji. Hasło nie przechodzi przez One. Cała droga działa w Chromium u próbnego wydawcy, łącznie z przejściem do ekranów One.
 - **Drugi składnik.** Role z dostępem do cudzych danych wymagają kodu z aplikacji. Zamknięta luka: sesji zawodnika otwartej samym hasłem nie da się przełączyć w rolę trenera wewnątrz One.
 - **Kopia danych i usunięcie konta** przez pięć baz, z ponownym podaniem hasła, wznowieniem po awarii i czyszczeniem kopii zapasowych. Także na wniosek, przy pracującym serwerze.
-- **Moderatorzy.** Właściciel wyznacza osobę, ta widzi kolejkę Heritage. Z samej roli nie wynika już nic. Pliki Heritage bez zmian.
+- **Moderatorzy z zakresem.** Właściciel wyznacza osobę i mówi, czy ocenia tylko zdjęcia, czy także zgłoszenia. Z samej roli nie wynika już nic. Decyzja leży w Genesis, kolejka w Heritage.
+- **Heritage RC2.** Astra Cloud przyjęła korektę FIT, liczenie jednego tygodnia i poprawkę próby Chromium. Odznaki dostają prawdziwy typ treningu, a kolejka zdjęć pomija wpisy cofnięte i ukryte.
+- **Ślady planu.** Po cofnięciu zgody na plan trener widział jeszcze numery zleceń w raporcie serii (znalazła Astra Cloud) i cel tygodnia w raporcie biegów (znalazła moja sonda). Teraz ich nie dostaje.
+- **Odbiór B10.** `proba-b10.mjs` daje zestawowi Astry Cloud prawdziwy serwer. Kopia zgadza się co do rekordu z faktami zapisanymi przed jej wykonaniem.
+- **Jawny numer konta.** Kopia i usunięcie wskazują konto wprost. Jeśli na stronie widać inną osobę niż w sesji, serwer odmawia.
 - **Zamknięcie pustej organizacji**, żeby samodzielny trener też mógł usunąć konto.
 - **Hosting.** Gospodarz bez trybu demonstracyjnego, kopie, nadzór, wydania z automatycznym wycofaniem, HTTPS.
 - **Naprawa awarii startu.** Osoba, która odeszła z organizacji, mając rezerwację albo miejsce w kolejce, zatrzymywała start One kodem 503 i blokowała miejsca innym. Znalazłem to, projektując usuwanie kont.
-- **Pusty początek.** Nowa osoba nie dostaje już planu, celu i tempa z danych próbnych.
+- **Pusty początek.** Nowa osoba nie dostaje już planu, celu i tempa z danych próbnych. To odsłoniło brak w One: celu tygodnia nie ma czym ustawić. W próbach podstawia go środowisko testowe, a krok „cel” jest dlatego częściowy.
+- **Przebieg mutacji** ma twardy limit, sprząta po zawieszonych procesach i nie rusza, jeśli testy nie przechodzą na niezmienionym kodzie.
 - **Aktualizacja** sprawdzona z Convergence III i z RC1.
 
 ## Co doszło w Convergence IV
@@ -132,12 +135,12 @@ Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy części
 - A1, A2. Przyjąć kontrakt tożsamości i `platforma.przyjmij` albo dostarczyć własny odpowiednik.
 - A12. Bramka FIT: `dopuszczona` od gospodarza zamiast stałej listy, cztery zmiany w dwóch plikach (blokada B6). Gotowa łata: `LATA_ONE` w `proba-kontraktu-fit.mjs`.
 - A13. Wycofanie i korekta własnego zatwierdzonego biegu bez zgody trenera i po zmianie trenera (B7).
-- A14. Typ treningu z planu w zapisie bramki, w nazwach zgodnych z `RUN_TYPES` (B8, razem z C7).
+- A14. Przyjąć `typTreningu` z planu w zapisie bramki: `pomiar-biegu.mjs` i `terminy.mjs`, po jednym miejscu (B8). Nowy typ w `terminy.mjs` wymaga wpisu w `heritage/typ.mjs`, inaczej ekran sportowy zawodnika się zamyka. Pilnuje tego `convergence-fit.test.mjs`.
 - A15. Bramka zapisuje `nazwa:''` w każdej rewizji, a typ rewizji nie trafia na czynny wpis. Dziś wyrównuje to projekcja w `platforma.mjs`.
 - A16. Odmowa 403 przy zatwierdzaniu FIT zamyka cały ekran komunikatem „Brak dostępu do tej operacji”. Lepiej zostać na wpisie i powiedzieć, że organizacja nie ma jeszcze włączonego zatwierdzania.
 - A17. Powrót do pierwszego pliku po korekcie startu.
 - A4. Osobne zakresy w samej platformie zamiast jednej flagi zgody.
-- A5. Polecenie zmiany dystansu celu.
+- A5. **Pierwszy dzień zawodnika.** Polecenie celu tygodnia (metry) i tempa: `{typ:'celTygodnia',q:{metry,wersja}}` dla zawodnika, zapis w profilu One, odświeżenie sygnału sportowego, wpis w `mapa-danych.mjs`. Dziś nowa osoba nie ma celu i nie może go ustawić (B14).
 - A6. Usunąć `preconnect` z kopii w `oryginal.mjs` i uruchamiać próby Chromium przez `proby.mjs`.
 - A7. Decyzja o etapach wygaszania `medale`, `wyzwania`, `tablica`, `probaAkcji`.
 - A8. Potwierdzić pakiety startowe i przejąć tabelę `one_pakiety`.
@@ -148,19 +151,19 @@ Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy części
 - A20. Pojemność: dziennik próbny przyjmuje najwyżej 99 profili (`zakres<100`), a platforma 100 sesji (B13). Numerów profili nie używamy ponownie, więc limit zużywają też osoby, które odeszły.
 - A21. Nowe studio dostaje przykładowe zajęcia, a nowa osoba 4 wejścia z danych próbnych (B14). Potrzebne polecenia: własne zajęcia i przyznanie wejść.
 - A22. Ekrany logowania w `panel.mjs` i przycisk Moderacja: przyjąć albo zaprojektować po swojemu. Przycisk „Przywróć dostęp trenerowi" pokazuje się także osobie bez trenera.
+- A23. Numery zleceń w `raportSerii` i cel w `raportBiegu` tylko ze zgodą na plan. Dziś robi to `serwer.mjs` na tej gałęzi.
 
-Astra Cloud (Heritage). Zamknięte: C1, C2, C5.
+Astra Cloud (Heritage). Zamknięte: C1, C2, C5, C7, C8, C9, C12. Zestaw RC2 jest dobrą robotą: znalazł przeciek, którego nie widziały moje testy.
 
-- C7. Przyjąć kontrakt `korekta FIT` w `one.mjs` i `tydzienImportu` w `most.mjs`, czytać typ treningu z rewizji (B5, B8). Bez pierwszej zmiany korekta startu zamyka zawodnikowi cały widok sportowy.
-- C8. Jeden kontrakt pulpitu trenera. Dziś C1 i QA01 żądają przeciwnych odpowiedzi na to samo żądanie. Ekran One jest przygotowany na wariant C1 (B2).
-- C9. QA03 powinno obejmować jawną decyzję operatora o dopuszczeniu organizacji. Bez niej test wymaga otwarcia bramki dla każdego (B2, B6).
-- C10. Decyzja jest: wyznaczone osoby. Router podaje już `moderator` z Genesis, więc `nadzor` z funkcją przydziału można wycofać. Do ustalenia: czy autor dostaje powód ukrycia i jak się odwołuje (B9).
+- C10. Osobę i zakres wyznacza Genesis, router podaje je jako `moderator` z polem `tylkoFoto`. Przydział z konsoli operatora (`foto-nadaj`) nie wszedł do złożenia, bo byłby drugim źródłem uprawnień. `nadzor` zostaje tylko w środowisku testowym zestawu. Do ustalenia: czy autor dostaje powód ukrycia i jak się odwołuje (B9).
+- C14. Przyjąć `zestaw-rc2.patch`: numer konta nadaje serwer (`kontrakty.mjs`), a 400 też jest odmową (`b10.mjs`). Kopia danych obejmuje całe konto, nie jedną organizację, bo osoba ma prawo do wszystkich swoich danych naraz.
+- C15. Próbę B9 oprzeć na wyznaczeniu z Genesis zamiast podstawionej funkcji.
+- C16. Rytmy, podbiegi, fartlek, bieg ciągły i trening mieszany nie liczą się dziś do żadnej odznaki za rodzaj biegu. Zostaje tak do decyzji Filipa.
 - C13. Każda nowa tabela Heritage wymaga wpisu w `mapa-danych.mjs`: co usunąć, co trafia do kopii danych, co zostaje i dlaczego.
 - C3. Rozjemca odznak na uprawnieniach Genesis.
 - C4. Odpowiedniki tablicy, medali, wyzwań i akcji One, żeby można było przejść do etapu `tylko-odczyt`.
 - C6. Niezależny odbiór Genesis i Convergence na jednym commicie (B1).
 - C11. Zasada dla odznak za porę dnia po korekcie startu.
-- C12. `proba.py` wisi na gałęzi Preview od Heritage VII (3 razy na 3), a `beta.mjs` jej nie uruchamia. Przyjąć poprawkę i dodać próbę do bramki.
 
 ## Uruchomienie
 
@@ -174,6 +177,11 @@ node one/convergence/proby.mjs --zapisz           # 14 prób Chromium pod izolac
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita
 node one/convergence/proba-kontraktu-fit.mjs      # łata wyłącznie w kopii tymczasowej
+# zestaw odbiorowy Astry Cloud, zawsze z katalogu poza kopią
+git fetch origin codex/biegamy-cloud-lab && mkdir -p "$ZESTAW" && git archive ec70b66c one/qa-rc2 | tar -x -C "$ZESTAW"
+(cd "$ZESTAW" && git apply "$OLDPWD/one/convergence/zestaw-rc2.patch")
+node --test "$ZESTAW"/one/qa-rc2/{genesis,tetno,kontrakty,migracja,kopia,odznaki,b10}.mjs
+node one/convergence/proba-kontraktu-fit.mjs --zestaw "$ZESTAW/one/qa-rc2"   # to samo z otwartą bramką FIT, tylko w kopii
 node one/convergence/start.mjs --demo --konta     # adres, konta i hasła próbne z terminala, panel pod /genesis
 # w terminalu serwera: nazwa konta wydaje kod operatora, "nowy <nazwa>" dowód rejestracji,
 # "dopusc <organizacja> <powód>" i "cofnij <organizacja> <powód>" sterują bramką FIT

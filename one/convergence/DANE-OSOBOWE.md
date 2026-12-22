@@ -4,7 +4,9 @@ Zasady, wykonanie i granice. To propozycja techniczna do przeczytania przez praw
 
 ## Co dostaje osoba
 
-**Kopia danych.** Dwa pliki: HTML do przeczytania i JSON do przeniesienia. Konto, role, zgody z historią, treningi, plany, oceny, wiadomości, posiłki, wizyty, wpisy, komentarze, zdjęcia, znajomi, pojedynki. Inne osoby występują jako „trener 1" czy „osoba 2". Kopia nie zawiera cudzych wyników ani informacji, że ktoś tę osobę zablokował.
+**Kopia danych.** Dwa pliki: HTML do przeczytania i JSON do przeniesienia. Konto, role, zgody z historią, treningi, plany, oceny, wiadomości, posiłki, wizyty, wpisy, komentarze, zdjęcia, znajomi, pojedynki. Inne osoby występują jako „trener 1" czy „osoba 2". Kopia nie zawiera cudzych wyników ani informacji, że ktoś tę osobę zablokował. Obejmuje całe konto, czyli wszystkie organizacje naraz, bo osoba ma prawo do wszystkich swoich danych.
+
+Obie operacje wymagają ponownego podania hasła i wskazują numer konta wprost. Jeśli na ekranie widać inną osobę niż w sesji, serwer odmawia.
 
 **Usunięcie konta.** Osoba potwierdza je hasłem i wpisaniem `USUŃ KONTO`. Kolejność jest zawsze ta sama:
 
@@ -37,6 +39,7 @@ Wpisy, komentarze i wiadomości znikają w całości. Obecna polityka BiegaMy.ru
 - Test wypełnia wszystkie tabele danymi dwóch osób i trenera, usuwa jedną i przeszukuje pliki co do bajtu. Druga osoba nie może stracić ani jednego wiersza.
 - Drugi test wyłącza po kolei każdą regułę mapy i sprawdza, że brak zostanie zauważony.
 - Numer profilu usuniętej osoby nigdy nie wraca do obiegu. Inaczej nowa osoba dostałaby klucz do cudzej historii.
+- Kontrakt B10 Astry Cloud sprawdza to z zewnątrz: fakty zapisane przed wykonaniem kopii muszą się z nią zgadzać co do rekordu, a po usunięciu, restarcie i ponowieniu nie może zostać ani sesja, ani zgoda, ani zdjęcie (`proba-b10.mjs`).
 
 ## Granice
 
