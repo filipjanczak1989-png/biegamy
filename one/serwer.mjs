@@ -24,7 +24,7 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
 export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null){
-  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt)
+  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera)
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.
   const pliki=new Map(podstawowe)
@@ -313,9 +313,6 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         }
         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
-      // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. One zna jedną zgodę, a Genesis sześć zakresów:
-      // trener dostaje odpowiedź przyciętą do tych, których osoba mu udzieliła.
-      if(p.genesis)wynik=p.genesis.przytnijOdpowiedz(sesja,typ,q,wynik)
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT, celu tygodnia
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
       if(heritage&&(['celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))

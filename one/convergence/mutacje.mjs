@@ -9,7 +9,7 @@ const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='conv
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
-  ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt)","uslugi.wyniki)",F],
+  ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt,","uslugi.wyniki,undefined,",F],
   ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'","'koryguj'].includes(typ)||typ==='heritage'",F],
   ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})","const importFit=(p,port)=>port",F],
   ['tozsamosc.mjs',"    wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony')\n","",F],
@@ -137,11 +137,11 @@ const lista=[
   ["tozsamosc.mjs","tylkoFoto:!moze('moderacja.zgloszenia').ok","tylkoFoto:false",Q],
   // Ślady planu w raportach treningów (B2) i typ treningu z planu (B8).
   ["tozsamosc.mjs","        if(w.raport&&!w.profil.zakresy.plan)w.raport={...w.raport,zlecenia:null}\n","",L],
-  ["../serwer.mjs","      if(p.genesis)wynik=p.genesis.przytnijOdpowiedz(sesja,typ,q,wynik)\n","",L],
-  ["tozsamosc.mjs","      if(typ==='raportSerii')return {...w,zlecenia:null}\n","",L],
-  ["tozsamosc.mjs","      if(typ==='raportBiegu')return {...w,cel:null}\n","",L],
-  ["tozsamosc.mjs","if(!ma(u,cel,'tetno'))w=JSON.parse(","if(false)w=JSON.parse(",F],
-  ["tozsamosc.mjs","      if(typ!=='pomiary')return w\n","      return w\n",F],
+  ["../serwer.mjs",",tozsamosc?.zakresyTrenera)",",()=>({plan:true,tetno:true}))",L],
+  ["../platforma.mjs","if(typ==='raportSerii'&&!zakresyRaportu(id,a.id).plan)raport.zlecenia=null","",L],
+  ["../platforma.mjs","if(typ==='raportBiegu'&&!zakresyRaportu(id,a.id).plan)return {...raport,cel:null}","",L],
+  ["../pomiar-biegu.mjs","if(!prawa.tetno)w.tetno=null","",F],
+  ["../pomiar-biegu.mjs","if(!prawa.plan){","if(false){",F],
   ["../pomiar-biegu.mjs","typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[b.typ]??b.typ,","",F],
   ["../heritage/typ.mjs","  if(t==='Długi bieg')return 'Długi'\n","",F],
   // Dopuszczenie do FIT obowiązuje na danych, na które je wydano. W gospodarzu pytają o to dwa zamki naraz, więc usunięcie jednego nie zmienia wyniku.

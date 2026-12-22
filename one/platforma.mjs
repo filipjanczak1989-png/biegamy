@@ -41,7 +41,7 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[]){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   const trening=postep(bazaSerii)
@@ -567,6 +567,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
     })
   }
+  // W laboratorium obowiązuje jedna zgoda. Przy zewnętrznej tożsamości brak zakresu oznacza odmowę.
+  function zakresyRaportu(id,cel){
+    const s=sesje.get(id)
+    dostep(s)
+    wymagaj(s.rola==='trener')
+    return zewnetrzna?(zgodyTrenera?.(s,cel)??{}):{plan:true,tetno:true}
+  }
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
     const {o,p,przydzial}=dostep(s)
@@ -603,7 +610,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const zakres=zakresy.get(o.id+'/'+a.id)
       wymagaj(zakres)
       if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
-      return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
+      const raport={...trening.stan(zakres,a,zegar()),wersja:a.wersja}
+      if(typ==='raportSerii'&&!zakresyRaportu(id,a.id).plan)raport.zlecenia=null
+      return raport
     }
     const dostepDoWizyt=k=>Boolean(k&&przydzial.miejsca.includes(k.miejsce)&&p.moduly.includes('studio'))
     if(['zapiszMnie','wypiszMnie','czekaj','nieCzekaj'].includes(typ)){
@@ -707,7 +716,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           audyt()
         }
       }
-      return obrazImportu(o,a,stan,poprawki,typ,q,trener?id:null,zdarzenia)
+      const raport=obrazImportu(o,a,stan,poprawki,typ,q,trener?id:null,zdarzenia)
+      if(typ==='raportBiegu'&&!zakresyRaportu(id,a.id).plan)return {...raport,cel:null}
+      return raport
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()
@@ -1145,5 +1156,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }
