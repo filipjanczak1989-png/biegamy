@@ -6,7 +6,7 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 
 | Plik | Zakres |
 |---|---|
-| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 27 typów, dziennik dopisywany z łańcuchem skrótów, treść osobowa obok łańcucha |
+| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 30 typów, dziennik dopisywany z łańcuchem skrótów, treść osobowa obok łańcucha |
 | `genesis.mjs` | Konta, organizacje, role, relacje zawodnik–trener, wersjonowane zgody, decyzja `moze`, historia członkostwa, rewizja dostępu |
 | `zrodla.mjs` | Mapa autorytatywnych źródeł danych dla Genesis, One i Heritage |
 | `migracja.mjs` | Próbna migracja rekordów syntetycznych z One i laboratorium Heritage |
@@ -173,3 +173,15 @@ Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesi
 - `przygotuj({dostawca,dowod})`: krok sieciowy przed poleceniem z dowodem. Reszta sesji pozostaje synchroniczna.
 - `odnow(zeton,{dostawca,dowod})`: świeży żeton tej samej osoby przedłuża sesję o najwyżej 30 minut, łącznie do 12 godzin od zalogowania. Poziomu aal2 nie da się przy tym obniżyć. Kto stracił sesję w BiegaMy.run (wylogowanie, zmiana hasła, blokada, usunięcie konta), świeżego żetonu nie dostanie i One zamknie się najpóźniej po pół godzinie.
 - Test: `node --test one/genesis-wydawca.test.mjs`. Atrapa odtwarza reguły z otwartego kodu Supabase Auth 2.200.0 (`internal/api/auth.go`). **To nie jest odbiór na prawdziwym projekcie.**
+
+## Pakiet VII: zaproszenia do zamkniętej Bety (22.12.2026)
+
+Decyzja dyrekcji: Beta dla najwyżej 20 zaproszonych osób. Do tej pory w trybie docelowym profil One mógł założyć każdy, kto ma konto w BiegaMy.run. Istniejące konto nadal wystarcza do zalogowania i nikt nie rejestruje się drugi raz, ale pierwsze wejście wymaga teraz jednorazowego zaproszenia.
+
+- Kod (16 znaków, 80 bitów losowości) widzi tylko osoba, która go wydała. Dziennik zna jego skrót: `wstep.wydany`, `wstep.cofniety`, `wstep.uzyty`.
+- Wydaje i cofa wyłącznie operator platformy albo polecenie obsługi na serwerze. Kod działa raz i 14 dni, bez względu na wielkość liter i myślniki.
+- Miejsce zajmuje każde istniejące konto poza operatorami oraz każdy kod, który jeszcze działa. Zmniejszenie liczby miejsc obowiązuje także dla kodów wydanych wcześniej. Usunięte konto oddaje miejsce, ale stary kod już nie wpuści.
+- Kod przepada w tej samej transakcji, w której powstaje konto. Zły dowód logowania albo zajęte konto go nie zużywają.
+- Liczbę miejsc podaje gospodarz: `sesje(g,{miejsca:20})`. Bez niej rejestracja jest otwarta. Tak działa tylko laboratorium.
+
+Schemat bazy w wersji 6 (`g_wstepy`), z podniesieniem z wersji 1 do 5 bez zmiany ani jednego starego wpisu. Testy 83, mutacje 219.

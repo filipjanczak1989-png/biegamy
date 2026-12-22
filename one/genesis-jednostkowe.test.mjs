@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,27)
+  assert.equal(TYPY.length,30)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:2,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
@@ -170,6 +170,10 @@ test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać'
   const wyczyszczone={...z,typ:'konto.wyczyszczone',org:null,autor:'system',dane:{mapa:1}}
   sprawdzKoperte(wyczyszczone)
   assert.throws(()=>sprawdzKoperte({...wyczyszczone,autor:'ewa'}),kod(400),'wyczyszczenie potwierdza wyłącznie system')
+  const wstep={...z,typ:'wstep.wydany',org:null,podmiot:'system',dane:{skrot:'b'.repeat(64)}}
+  sprawdzKoperte(wstep)
+  sprawdzKoperte({...wstep,typ:'wstep.uzyty',podmiot:'ola',autor:'system'})
+  for(const zm of [{podmiot:'ola'},{typ:'wstep.uzyty'},{dane:{skrot:'jawny-kod'}},{org:'studio'}])assert.throws(()=>sprawdzKoperte({...wstep,...zm}),kod(400),JSON.stringify(zm))
   for(const zm of [{typ:'konto.usuniete'},{typ:'konto.znikniete'},{typ:'__proto__'},{schemat:0},{schemat:3},{org:null},{podmiot:'system'},{autor:'Ewa'},{czas:-1},{czas:1.5},
     {dane:{rola:'szef'}},{dane:{rola:'trener',extra:1}},{dane:[]},{id:'x'},{zadanie:'x'},{dodatkowe:1}]){
     assert.throws(()=>sprawdzKoperte({...z,...zm}),kod(400),JSON.stringify(zm))

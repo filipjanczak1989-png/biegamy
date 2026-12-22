@@ -48,6 +48,10 @@ const katalog={
   'organizacja.zmieniona':{org:true,pola:['nazwa'],ok:d=>etykieta(d.nazwa)===d.nazwa},
   'organizacja.zamknieta':{org:true,pola:[],ok:()=>true},
   'konto.powiazane':{org:false,pola:['dostawca','odcisk'],ok:d=>nazwa(d.dostawca)&&/^[a-f0-9]{64}$/.test(d.odcisk)},
+  // Jednorazowy wstęp do zamkniętej Bety. Dziennik zna skrót kodu, nigdy sam kod.
+  'wstep.wydany':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
+  'wstep.cofniety':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
+  'wstep.uzyty':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
   'zaproszenie.wyslane':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'zaproszenie.przyjete':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'zaproszenie.odrzucone':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
@@ -101,7 +105,8 @@ export function sprawdzKoperte(z,wymazane=[]){
   wymagaj(t.org?nazwa(z.org):z.org===null)
   wymagaj(z.typ.startsWith('organizacja.')?z.podmiot===z.org&&idOrg(z.org):
     z.typ.startsWith('dopuszczenie.')?z.podmiot===z.org&&idOrg(z.org)&&z.org!==PLATFORMA:
-    z.typ.startsWith('migracja.')?z.podmiot==='system'&&z.autor==='system':idKonta(z.podmiot))
+    z.typ.startsWith('migracja.')?z.podmiot==='system'&&z.autor==='system':
+    ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='system':idKonta(z.podmiot))
   wymagaj(z.autor==='system'||idKonta(z.autor)&&z.typ!=='konto.wyczyszczone')
   wymagaj(Number.isSafeInteger(z.czas)&&z.czas>=0&&Number.isFinite(+new Date(z.czas)))
   const dane=wymazane.length?{...z.dane,...Object.fromEntries(wymazane.map(p=>[p,ZASTEPCZA[p]]))}:z.dane

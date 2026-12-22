@@ -168,12 +168,12 @@ test('obca lub nowsza baza nie jest otwierana ani modyfikowana',t=>{
   rmSync(plik)
   genesis(plik).zamknij()
   const nowsza=new DatabaseSync(plik)
-  nowsza.exec('PRAGMA user_version=6')
+  nowsza.exec('PRAGMA user_version=7')
   nowsza.close()
   assert.throws(()=>genesis(plik),kod(503))
 })
 
-test('bazy zapisane starszym kodem są podnoszone do wersji 5: dziennik nietknięty, nikt nie dostaje dostępu',t=>{
+test('bazy zapisane starszym kodem są podnoszone do wersji 6: dziennik nietknięty, nikt nie dostaje dostępu',t=>{
   for(const [wersja,usun] of [[1,['g_decyzje','g_zaproszenia','g_powiazania','g_dopuszczenia']],[2,['g_zaproszenia','g_powiazania','g_dopuszczenia']],[3,['g_dopuszczenia']],[4,[]]]){
     const plik=katalog(t),db=new DatabaseSync(plik)
     for(const sql of BAZA_V4)db.exec(sql)
@@ -206,10 +206,28 @@ test('bazy zapisane starszym kodem są podnoszone do wersji 5: dziennik nietkni�
     if(wersja===4)h.odtworz()
     h.zamknij()
     const v=new DatabaseSync(plik)
-    assert.equal(v.prepare('PRAGMA user_version').get().user_version,5)
+    assert.equal(v.prepare('PRAGMA user_version').get().user_version,6)
     assert.deepEqual(v.prepare('SELECT * FROM g_zdarzenia WHERE nr<=? ORDER BY nr').all(przed.length),przed,'stare wpisy bez zmian co do bajtu')
     v.close()
   }
+})
+
+// Wersja 5 to baza sprzed zaproszeń do Bety: ta sama, tylko bez jednej tabeli.
+test('baza w wersji 5 dostaje pustą listę zaproszeń, a konta, usunięcia i dziennik zostają bez zmian',t=>{
+  const plik=katalog(t),g=zasiej(plik)
+  g.utworzKonto(SYSTEM,{id:'znika',nazwa:'Znika'})
+  g.usunKonto(SYSTEM,{konto:'znika',powod:'decyzja-operatora'})
+  g.zamknij()
+  const db=new DatabaseSync(plik)
+  db.exec('DROP TABLE g_wstepy; PRAGMA user_version=5')
+  const tabele=['g_zdarzenia','g_tresci','g_konta','g_usuniecia','g_moderatorzy','g_zgody'],odczyt=()=>tabele.map(n=>db.prepare('SELECT * FROM '+n+' ORDER BY 1,2').all()),przed=odczyt()
+  const h=genesis(plik,{zegar:()=>t0+86400000})
+  assert.deepEqual(odczyt(),przed)
+  assert.equal(h.wstepy(SYSTEM).czekaja,0)
+  h.odtworz()
+  assert.ok(h.sprawdz().ok)
+  h.zamknij()
+  db.close()
 })
 
 test('dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika',t=>{
