@@ -97,3 +97,18 @@ Audyt wymagał ich do przejścia. To próby kontraktu na tej gałęzi, do przyj�
 | Oświadczenie przy wyjściu z kwarantanny | do decyzji | Ślad, kto i na jakiej podstawie otworzył dane |
 
 Ten sam termin działa w drugiej lokalizacji: nowy rejestr zastępuje poprzednie. Liczbę dni zmienia jedna stała: `RETENCJA_REJESTRU` w `one/hosting/kopie.mjs`. Odcisk numeru konta może w świetle prawa nadal być daną osobową. To pytanie do prawnika, nie do mnie.
+
+## Wyniki
+
+Kod: `bc27d48629a57e5f1039b976f73dabe637220f2a`. Linux, 2 rdzenie, Node 24.12.0, czysta kopia z pełną historią. Commit z tym rozdziałem zmienia wyłącznie dokumenty i zapis wyników (`KANDYDAT.json`). Testów Astry Cloud nie ma na tej gałęzi, uruchamiam je z jej commitu.
+
+| Próba | Wynik | Było w `49e5fcff` |
+|---|---|---|
+| Osiem grup z `odbior.py`: konto, granice, kontrakty, tętno, Genesis, B10, logowanie, usuwanie | 39 na 39 | konto 3 z 12, granice 2 z 5, kontrakty 6 z 7, usuwanie zatrzymane na 503 |
+| Jej pozostałe próby: korekta, moderacja, kopia, migracja, odznaki, hosting | 11 na 11 | |
+| Pełna regresja repozytorium | 5455 z 5457, pominięte te same 2 co poprzednio | |
+| Bramki kandydata, w tym Chromium pod izolacją (14 z 14) i zero nieoczekiwanych połączeń | 11 na 11 | |
+| Utrata serwera i odtworzenie przez HTTPS, bez sieci zewnętrznej | 11 kroków na 11 | |
+| Mutacje „Zero Ghosts” | 70 na 70 wykrytych, w tym jedna dopiero po dopisaniu brakującego testu | |
+
+Próba hostingu Astry Cloud czyta tablicę połączeń IPv6. Jądro komputera, na którym pracuję, jej nie ma, więc dostaje podstawioną, pustą. To jedyna różnica wobec jej środowiska.
