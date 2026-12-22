@@ -161,6 +161,8 @@ const lista=[
   ["mapa-danych.mjs","dane.profile.filter(p=>!nr.has(p.zakres))","dane.profile",U],
   ["mapa-danych.mjs","dane.odmowy.filter(o=>o.konto!==konto)","dane.odmowy",U],
   // Hosting: kopie, nadzór, gospodarz, wydania.
+  ["../hosting/kopie.mjs","{const m=NAZWA.exec(nazwa);return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6],m[7]):null}","{const m=NAZWA.exec(nazwa);return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6]):null}",Z],
+  ["../hosting/kopie.mjs","NAZWA.test(n)).sort().map","NAZWA.test(n)).sort((a,b)=>a.slice(-4)<b.slice(-4)?-1:1).map",Z],
   ["../hosting/kopie.mjs","    if(statSync(p).size!==o.bajty||skrotPliku(p)!==o.sha256)return nie('zmieniony plik '+n)\n","",Z],
   ["../hosting/kopie.mjs","  if(!l.ok||l.nr!==m.dziennik.nr||l.skrot!==m.dziennik.skrot)return nie('dziennik Genesis niezgodny z manifestem')\n","",Z],
   ["../hosting/kopie.mjs","  wymagaj(!Object.values(pliki).some(p=>existsSync(p)||existsSync(p+'-journal')),409,'W katalogu docelowym są już bazy. Niczego nie nadpisuję.')\n","",Z],

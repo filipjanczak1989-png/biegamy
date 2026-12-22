@@ -14,7 +14,7 @@ import {WERSJA_MAPY} from '../convergence/mapa-danych.mjs'
 // - odtworzenie nigdy nie nadpisuje istniejących baz i ponawia usunięcia z rejestru.
 export const BAZY=['genesis','klub','proba','serie','heritage']
 const MANIFEST='manifest.json',REJESTR='usuniecia.json',FORMAT='biegamy-one-kopia'
-const NAZWA=/^kopia-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z-[0-9a-f]{4}$/
+const NAZWA=/^kopia-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(\d{3})Z-[0-9a-f]{4}$/
 export const plikiW=katalog=>Object.fromEntries(BAZY.map(n=>[n,join(katalog,n+'.sqlite')]))
 const skrotPliku=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
 function naDysk(p){
@@ -27,8 +27,10 @@ function zapiszAtomowo(p,tresc){
   naDysk(tmp)
   renameSync(tmp,p)
 }
-const nazwaKopii=ms=>'kopia-'+new Date(ms).toISOString().replace(/[-:]|\.\d+/g,'')+'-'+randomBytes(2).toString('hex')
-const czasKopii=nazwa=>{const m=NAZWA.exec(nazwa);return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6]):null}
+// Kolejność kopii wynika z nazwy, więc nazwa niesie milisekundy. Z dokładnością do sekundy dwie kopie z tej samej
+// sekundy (start usługi i kopia ręczna) układałaby losowa końcówka i "ostatnia" bywałaby starszą.
+const nazwaKopii=ms=>'kopia-'+new Date(ms).toISOString().replace(/[-:.]/g,'')+'-'+randomBytes(2).toString('hex')
+const czasKopii=nazwa=>{const m=NAZWA.exec(nazwa);return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6],m[7]):null}
 const roboczy=cel=>{const k=join(cel,'.w-toku-'+randomBytes(6).toString('hex'));mkdirSync(k,{recursive:true,mode:0o700});return k}
 const odczyt=(plik,fn)=>{const db=new DatabaseSync(plik,{readOnly:true});try{return fn(db)}finally{db.close()}}
 

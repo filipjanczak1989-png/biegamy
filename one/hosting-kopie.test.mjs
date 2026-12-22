@@ -34,7 +34,7 @@ const usun=async(x,sub)=>assert.equal((await x.s.wejscie({typ:'usunKonto',zeton:
 test('kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu',async t=>{
   const x=await swiat(t),{s,cel,pliki}=x
   const k=zrobKopie({pliki,cel,commit:'abc'})
-  assert.match(k.nazwa,/^kopia-\d{8}T\d{6}Z-[0-9a-f]{4}$/)
+  assert.match(k.nazwa,/^kopia-\d{8}T\d{9}Z-[0-9a-f]{4}$/)
   const w=sprawdzKopie(k.katalog)
   assert.deepEqual([w.ok,w.manifest.commit,w.manifest.dziennik.nr],[true,'abc',x.g.stan().nr])
   assert.ok(!JSON.stringify(w.manifest).includes('Ania')&&!JSON.stringify(w.manifest).includes(ANIA),'manifest nie zawiera danych osób')
@@ -53,6 +53,12 @@ test('kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym k
   const ela=(await s.toz(await s.zetonDla('sub-ela'),{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja
   assert.deepEqual((await s.ok('porownaj',{},ela)).wpisy.map(v=>v.metry),[5000])
   assert.deepEqual((await s.her(ela,{typ:'stan'})).wpisy.map(v=>v.tresc).sort(),['Wpis ania','Wpis ela'])
+})
+
+test('kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jest naprawdę ostatnia',async t=>{
+  const x=await swiat(t),start=Date.parse('2026-12-22T03:21:07.990Z')
+  const nazwy=Array.from({length:8},(_,i)=>zrobKopie({pliki:x.pliki,cel:x.cel,zegar:()=>start+i}))
+  assert.deepEqual(spisKopii(x.cel).map(k=>[k.nazwa,k.czas]),nazwy.map((k,i)=>[k.nazwa,start+i]))
 })
 
 test('uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona',async t=>{
