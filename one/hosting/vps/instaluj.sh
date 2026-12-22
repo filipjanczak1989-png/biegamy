@@ -2,7 +2,7 @@
 # Instalator serwera BiegaMy One dla Debiana 12, 13 i Ubuntu 24.04. Można go uruchamiać wielokrotnie: istniejących danych, kluczy
 # ani ustawień nie zmienia. Każde środowisko (test, beta) ma własne konto, dane, klucze i porty.
 #
-#   bash instaluj.sh --srodowisko test --domena test.one.biegamy.run --email adres@do.certyfikatu --wydanie <40 znaków commita>
+#   bash instaluj.sh --srodowisko test --domena test.one.biegamy.run --email adres@example.com --wydanie <40 znaków commita>
 #
 #   --logowanie plik.json     ustawienia logowania z one/supabase-test (można dodać później tym samym poleceniem)
 #   --klucz-kopii plik        klucz podpisu kopii ze starego serwera, przy przenosinach albo po awarii

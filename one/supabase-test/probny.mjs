@@ -8,9 +8,10 @@ import {postgres} from './postgres.mjs'
 export async function supabaseProbny({zegar=Date.now,nazwa='biegamy-one-test',algorytm='ES256',przygotujBaze=''}={}){
   const ref='abcdefghijklmnopqrst',zeton='sbp_'+randomUUID().replaceAll('-',''),publiczny='sb_publishable_'+randomUUID(),tajny='sb_secret_'+randomUUID()
   const auth=wydawcaProbny([],{zegar,kluczPubliczny:publiczny,kluczTajny:tajny,algorytm}),wydawca=await auth.start(),baza=postgres(),wywolania=[]
-  baza.zapytaj(`create role anon; create role authenticated; create role service_role; grant usage on schema public to anon, authenticated, service_role;
-    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-    create schema auth; create table auth.users (id uuid, email text); grant usage on schema auth to anon, authenticated;
+  // Uprawnienia, z jakimi Supabase zakłada projekt. Istnieją tylko w jednorazowej bazie na tym komputerze, żeby próba wykazała, że zamkniecie.sql je odbiera.
+  baza.zapytaj(`create role anon; create role authenticated; create role service_role; grant usage on schema public to anon, authenticated, service_role; -- bramka:przyklad
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role; -- bramka:przyklad
+    create schema auth; create table auth.users (id uuid, email text); grant usage on schema auth to anon, authenticated; -- bramka:przyklad
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;`+przygotujBaze)
   // Ustawienia nowego projektu, zanim ruszy nasze narzędzie: otwarte zakładanie kont.
   const ustawienia={disable_signup:false,external_email_enabled:true,external_phone_enabled:false,external_anonymous_users_enabled:false,mailer_autoconfirm:false,mailer_allow_unverified_email_sign_ins:false,

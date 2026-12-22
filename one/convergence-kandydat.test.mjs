@@ -38,6 +38,14 @@ test('scenariusze 20 i 15 kroków przechodzą tylko w komplecie, krok częściow
   }
 })
 
+test('bramka commita obejmuje wszystko od ostatniego niezależnego odbioru i nie przepuszcza blokady',()=>{
+  const [b]=BRAMKI,zakres=ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
+  assert.deepEqual(b.polecenie.slice(-4),['tools/bramka-commit.js','--ci','--zakres',zakres])
+  const ok=(koniec,{status=0,z=zakres}={})=>ocen(b,{status,stdout:'  BRAMKA — zakres '+z+'   [CI: blokuja tylko sekrety i anon]   (197 plików, 10616 dodanych linii)\n'+koniec,stderr:''}).ok
+  assert.deepEqual([ok('  ✅ Same ostrzeżenia — przechodzi.'),ok('  ✅ Nic do zgłoszenia.')],[true,true])
+  assert.deepEqual([ok('  ✖  BLOKADA\n  ✅ Nic do zgłoszenia.'),ok('  ✅ Nic do zgłoszenia.',{z:'HEAD~1..HEAD'}),ok(''),ok('  ✅ Nic do zgłoszenia.',{status:1})],[false,false,false,false])
+})
+
 test('wznowienie: tylko ten sam commit i Node, tylko zaliczone bramki, których log nadal zawiera dowód',()=>{
   const lista=[{nazwa:'a',dowod:l=>({ok:l.includes('DOWÓD'),wynik:'x'})},{nazwa:'b',dowod:l=>({ok:l.includes('DOWÓD'),wynik:'x'})}],tu={commit:'c1',node:'24'}
   const stan=(zm={})=>({commit:'c1',node:'24',bramki:[{nazwa:'a',ok:true,sekundy:5,zakonczono:'t'},{nazwa:'b',ok:false,sekundy:1}],...zm}),log=()=>'DOWÓD'

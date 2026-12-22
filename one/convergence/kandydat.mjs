@@ -58,7 +58,12 @@ const kroki=(log,ile)=>{
 // Krok częściowy nie jest zaliczony. Kandydat przechodzi tylko z kompletem.
 const komplet=(log,ile)=>{const k=kroki(log,ile);return {ok:k.ile&&k.zaliczone===ile&&testy(log,1).ok,wynik:k.zaliczone+'/'+ile+' zaliczonych, częściowe '+k.czesciowe+', niezaliczone '+k.niezaliczone}}
 const node=(...args)=>[process.execPath,'--no-warnings',...args]
+// Ta sama bramka, którą GitHub uruchamia przy każdej publikacji: sekrety, dane osób i dostęp dla niezalogowanych.
+// Zakres od ostatniego commita z niezależnym odbiorem, a nie od poprzedniej publikacji, więc nowszy commit niczego nie zasłania.
+const ZAKRES=ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
 export const BRAMKI=[
+  {nazwa:'bramka commita jak na GitHubie',polecenie:node('tools/bramka-commit.js','--ci','--zakres',ZAKRES),
+    dowod:log=>({ok:log.includes('BRAMKA — zakres '+ZAKRES+' ')&&/^\s*✅ /m.test(log)&&!log.includes('✖'),wynik:log.match(/\((\d+ plik[^)]*)\)/)?.[1]??'brak dowodu'})},
   {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},

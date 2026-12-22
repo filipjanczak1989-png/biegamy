@@ -8,7 +8,7 @@ insert into public.one_proba_notatki values ('las', 'notatka lasu'), ('rzeka', '
 create policy wlasne_czlonkostwo on public.one_proba_czlonkowie for select to authenticated using (konto = auth.uid());
 create policy wlasna_organizacja on public.one_proba_notatki for select to authenticated
   using (org in (select c.org from public.one_proba_czlonkowie c where c.konto = auth.uid()));
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to authenticated;
 grant select on public.one_proba_czlonkowie, public.one_proba_notatki to authenticated;
 commit;
 notify pgrst, 'reload schema';

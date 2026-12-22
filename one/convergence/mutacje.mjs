@@ -416,7 +416,10 @@ const lista=[
   ["../heritage/spolecznosc.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO odczyt_hv; RELEASE odczyt_hv')","db.exec('ROLLBACK')",Z],
   ["../heritage/one.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO import_one; RELEASE import_one')","db.exec('ROLLBACK')",Z],
   ["../hosting/gospodarz.mjs","new DatabaseSync(pliki.heritage,{timeout:5000})","new DatabaseSync(pliki.heritage)",Y],
-  ["../klub.mjs","new DatabaseSync(plik,{timeout:5000})","new DatabaseSync(plik)",Y]
+  ["../klub.mjs","new DatabaseSync(plik,{timeout:5000})","new DatabaseSync(plik)",Y],
+  // Bramka commita: zakres od ostatniego odbioru i każda blokada.
+  ["kandydat.mjs","ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'","'HEAD~1..HEAD'",B],
+  ["kandydat.mjs","&&!log.includes('✖')","",B]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
