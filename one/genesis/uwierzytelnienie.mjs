@@ -40,7 +40,7 @@ export function poprawnyWynik(w,teraz){
 // Zostaje w dzienniku także po usunięciu konta, dlatego nie może to być nazwa wybrana przez osobę.
 const ZNAKI='abcdefghijkmnpqrstuvwxyz23456789'
 export const nowyNumer=()=>'k'+Array.from(randomBytes(12),b=>ZNAKI[b%ZNAKI.length]).join('')
-export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=1800000,limit=1000}={}){
+export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=1800000,limit=1000,numer=nowyNumer}={}){
   wymagaj(Array.isArray(dostawcy)&&dostawcy.length>0&&Number.isSafeInteger(zycie)&&zycie>0,503)
   const poNazwie=new Map()
   for(const d of dostawcy){
@@ -105,7 +105,7 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
       wymagaj(q&&typeof q.nazwa==='string'&&(laboratorium?q.id===undefined||idKonta(q.id):q.id===undefined),400)
       const dowod=potwierdz(q),{d,w}=dowod
       wymagaj(!Object.hasOwn(w,'konto'),403,'Dostawca laboratoryjny nie rejestruje kont')
-      const id=q.id??nowyNumer()
+      const id=q.id??numer()
       g.zarejestruj(SYSTEM,{id,nazwa:q.nazwa,dostawca:d.nazwa,podmiot:w.podmiot})
       return otworz(id,dowod)
     },
