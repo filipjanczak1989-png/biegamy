@@ -139,12 +139,18 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         const w=p.wykonaj(s,'mojeWizyty',{grafik:true}).wpisy.find(x=>x.zajecia===q.zajecia)
         wymagaj(w?.obecny&&Number.isSafeInteger(q.start)&&w.start===q.start,409)
         const zajecia=w.zajecia
-        wymagaj(zajecia==='rano'||zajecia==='wieczor')
+        // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Termin z cyklu ma program swojego wzoru,
+        // a własne zajęcia studia nie mają go wcale. Bez tego rozpoczęta wizyta zamykała klientowi cały ekran.
+        const wzor=w.data?zajecia.slice(0,-w.data.length-1):zajecia
+        if(!['rano','wieczor'].includes(wzor)){
+          wymagaj(!zapis,409)
+          return {etapy:[],cel:0,ile:0,koniec:w.koniec}
+        }
         const autor='studio/'+zajecia+'/'+w.start
         const sql=db.prepare("SELECT COUNT(*) AS n FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND rodzaj='ruchWizyty'")
         const odczyt=()=>sql.get(k.org,k.konto,autor).n
         // Każdy znacznik jest ręcznym potwierdzeniem. Nie zasila karnetu ani wyników sportowych.
-        const etapy=zajecia==='rano'?['wykrokRotacja','mostek']:['birdDog','deadBug']
+        const etapy=wzor==='rano'?['wykrokRotacja','mostek']:['birdDog','deadBug']
         const cel=8
         const stan=()=>({etapy,cel,ile:odczyt(),koniec:w.koniec})
         if(!zapis)return stan()

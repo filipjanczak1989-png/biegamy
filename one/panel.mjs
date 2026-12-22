@@ -297,20 +297,41 @@ const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /km'
 function karta(a){
   const cel=celTygodnia(a)
   if(!cel){
-    el(root,'p','Brak pełnych danych do obliczenia celu.')
+    el(root,'p',a.cel===null&&a.wersjaCelu!==undefined?'Nie masz jeszcze celu na ten tydzień.':'Brak pełnych danych do obliczenia celu.')
     return
   }
   const metry=cel.suma
   const miary=el(root,'div','','miary')
   miara(miary,'Ten tydzień',km(metry))
   miara(miary,'Cel tygodnia',km(a.cel))
-  miara(miary,'Tempo docelowe',tempo(a.tempo))
+  miara(miary,'Tempo docelowe',a.tempo===null?'Nie ustalono':tempo(a.tempo))
   miara(miary,'Ostatnie tętno',a.tetno===null?'Brak danych':a.tetno+' ud./min')
   const postep=el(root,'progress')
   postep.max=a.cel
   postep.value=metry
   postep.setAttribute('aria-label','Realizacja celu tygodniowego')
   el(root,'p',a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '),'sub')
+}
+// Cel należy do właściciela profilu. Wcześniejsze tygodnie zachowują cel, który wtedy obowiązywał.
+function celZawodnika(a){
+  if(a.wersjaCelu===undefined)return
+  const d=el(root,'details','','cel-tygodnia')
+  el(d,'summary',a.cel===null?'Ustal cel tygodnia':'Zmień cel tygodnia')
+  const r=el(d,'div','','wiersz')
+  const pole=el(el(r,'label','Cel tygodnia (km)'),'input')
+  pole.type='number'
+  pole.min='1'
+  pole.max='500'
+  pole.step='0.1'
+  pole.required=true
+  if(a.cel!==null)pole.value=a.cel/1000
+  const ustal=(metry,tekst)=>zmien('celTygodnia',{metry,wersja:a.wersjaCelu},tekst)
+  przycisk(r,'Zapisz cel',()=>pole.reportValidity()?ustal(Math.round(pole.valueAsNumber*1000),'Nowy cel obowiązuje od tego tygodnia.'):'Podaj od 1 do 500 km.','glowny')
+  if(a.cel!==null)przycisk(r,'Usuń cel',()=>ustal(null,'Cel usunięty. Wcześniejsze tygodnie zachowują swój.'))
+  for(const w of a.tygodnie){
+    const suma=w.metry.reduce((n,m)=>n+m,0)
+    el(d,'p','Tydzień od '+w.od+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
+  }
 }
 function tydzien(a,dni,zmienDzien,zamien){
   let wybrany=null,przeciagany=null
@@ -486,6 +507,41 @@ async function wejscieModeracji(){
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage')&&
     (await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(root,'Moderacja',()=>sekcja('Moderacja'))
 }
+// Liczba, którą obsługa widzi na ekranie, idzie z poleceniem. Drugie kliknięcie nie doda karnetu jeszcze raz.
+function karnet(k){
+  const d=el(root,'details','','karnet')
+  el(d,'summary','Wejścia na karnecie · '+k.wejscia)
+  const r=el(d,'div','','wiersz')
+  const pole=el(el(r,'label','Liczba wejść'),'input')
+  pole.type='number'
+  pole.min=1
+  pole.max=100
+  pole.value=10
+  pole.required=true
+  const nadaj=(znak,tekst)=>pole.reportValidity()?zmien('przyznajWejscia',{klient:k.id,ile:znak*pole.valueAsNumber,wejscia:k.wejscia},tekst):'Podaj od 1 do 100 wejść.'
+  przycisk(r,'Dodaj wejścia',()=>nadaj(1,'Dodano wejścia. To zapis w studiu, bez płatności.'),'glowny')
+  if(k.wejscia)przycisk(r,'Odejmij wejścia',()=>pole.valueAsNumber>k.wejscia?'Na karnecie jest mniej wejść.':nadaj(-1,'Odjęto wejścia.'))
+}
+function noweZajecia(miejsca){
+  const d=el(root,'details','','nowe-zajecia')
+  el(d,'summary','Dodaj zajęcia')
+  el(d,'p','Nazwa, godzina i liczba miejsc. Dni wybierzesz potem, w cotygodniowym cyklu.')
+  const r=el(d,'div','','wiersz')
+  const pole=(nazwa,typ,opcje)=>Object.assign(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...opcje})
+  const nazwa=pole('Nazwa zajęć','text',{maxLength:60}),godzina=pole('Godzina','time',{}),limit=pole('Liczba miejsc','number',{min:1,max:200,value:8})
+  const miejsce=miejsca.length>1?lista(r,'Sala',miejsca.map(m=>[m.id,m.nazwa])):{value:miejsca[0].id}
+  przycisk(r,'Dodaj zajęcia',async()=>{
+    if(![nazwa,godzina,limit].every(p=>p.reportValidity()))return 'Uzupełnij nazwę, godzinę i liczbę miejsc.'
+    try{await api('noweZajecia',{nazwa:nazwa.value.trim(),godzina:godzina.value,limit:limit.valueAsNumber,miejsce:miejsce.value})}
+    catch(e){
+      if(e.message==='400')return 'W nazwie użyj liter, cyfr, spacji i znaków . , ( ) + / -'
+      if(e.message!=='409')throw e
+      return 'Takie zajęcia o tej godzinie już są w grafiku.'
+    }
+    await pokaz()
+    return 'Dodano zajęcia. Teraz wybierz dni, w których się odbywają.'
+  },'glowny')
+}
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
@@ -509,18 +565,24 @@ async function studio(k){
   miara(m,'Urządzenia w symulacji',s.sprzet.length)
   if(s.stanowiska.length)miara(m,'Wolne maszyny',s.stanowiska.filter(x=>x.wolne).length+' z '+s.stanowiska.length)
   miara(m,'Pakiet',s.pakiet)
-  if(s.obsluga&&s.klienci.length){
-    const kto=lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia]))
-    if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
-    kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
+  if(s.obsluga){
+    const kto=s.klienci.length?lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia])):null
+    if(kto){
+      if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
+      kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
+      karnet(s.klienci.find(x=>x.id===kto.value))
+    }else el(root,'p','Brak klientów w tej lokalizacji. Grafik możesz przygotować wcześniej.')
     el(root,'h2','Grafik zajęć')
     el(root,'p',s.trwale?'Rezerwacje, wejścia i raporty wizyt zostają na tym serwerze.':'Rezerwacje i raporty próbne są dostępne do restartu serwera.')
-    if(wl&&s.trwale){
+    if(wl&&s.trwale)noweZajecia(s.miejsca)
+    const wzory=s.zajecia.filter(x=>!x.data)
+    if(wl&&!wzory.length)el(root,'p','Zacznij od dodania zajęć. Potem wybierzesz dni, w których się odbywają.')
+    if(wl&&s.trwale&&wzory.length){
       const cykl=el(root,'details','','cykl-grafiku')
       el(cykl,'summary','Dodaj cotygodniowe zajęcia')
       el(cykl,'p','Wybierz wzór i pierwszą datę. Godzina obowiązuje w Polsce, także po zmianie czasu. Wyłącz pojedyncze dni przed zapisem.')
       const r=el(cykl,'div','','wiersz')
-      const wzor=lista(r,'Wzór',s.zajecia.filter(x=>!x.data).map(x=>[x.id,x.nazwa+' · '+x.godzina+' · miejsc '+x.limit]))
+      const wzor=lista(r,'Wzór',wzory.map(x=>[x.id,x.nazwa+' · '+x.godzina+' · miejsc '+x.limit]))
       const data=el(el(r,'label','Pierwszy termin'),'input')
       data.type='date'
       data.min=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
@@ -564,9 +626,18 @@ async function studio(k){
         },'glowny')
       })
     }
-    for(const z of s.zajecia){
+    const kolejnosc=(a,b)=>(a.data??'').localeCompare(b.data??'')||a.godzina.localeCompare(b.godzina)
+    for(const z of s.zajecia.filter(z=>wl||!z.wzor).sort(kolejnosc)){
       const d=el(root,'div','','linia')
       el(d,'b',(z.data?z.data+' · ':'')+z.godzina+'   '+z.nazwa)
+      if(z.wzor){
+        el(d,'span','Wzór zajęć · miejsc '+z.limit)
+        const usun=el(d,'details')
+        el(usun,'summary','Usuń wzór')
+        el(usun,'p','Zapisane już terminy zostają w grafiku.')
+        przycisk(usun,'Potwierdź usunięcie · '+z.nazwa,()=>zmien('usunZajecia',{zajecia:z.id},'Wzór usunięty.'))
+        continue
+      }
       if(z.odwolany){el(d,'span','Termin odwołany');continue}
       const poTerminie=z.data&&z.data<z.dzis
       if(poTerminie)el(d,'span','Termin minął')
@@ -578,8 +649,9 @@ async function studio(k){
       el(d,'span','Zajęte miejsca · '+z.lista.length+'/'+z.limit)
       if(z.kolejka?.length){
         el(d,'span','Oczekujący · '+z.kolejka.length)
-        if(z.kolejka.includes(kto.value))el(d,'strong','Pozycja na liście · '+(z.kolejka.indexOf(kto.value)+1))
+        if(z.kolejka.includes(kto?.value))el(d,'strong','Pozycja na liście · '+(z.kolejka.indexOf(kto.value)+1))
       }
+      if(!kto)continue
       const dane={klient:kto.value,zajecia:z.id,cykl:Object.hasOwn(z.cykle,kto.value)?z.cykle[kto.value]:0}
       if(z.obecni.includes(kto.value)){
         el(d,'strong','Obecność zapisana')
@@ -618,8 +690,7 @@ async function studio(k){
       else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',dane,'Rezerwacja zapisana.'))
       else el(d,'span','Brak miejsc')
     }
-  }else if(s.obsluga)el(root,'p','Brak klientów w tej lokalizacji.')
-  else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
+  }else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
   el(root,'h2','Stanowiska')
   for(const u of s.sprzet){
     const d=el(root,'div','','linia')
@@ -817,6 +888,7 @@ async function pokaz(){
   else if(t==='zawodnik'){
     const a=await api('wlasne')
     karta(a)
+    celZawodnika(a)
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
     przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
     await sciezki(a)

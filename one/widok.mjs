@@ -92,7 +92,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const q={zajecia:w.zajecia,start:w.start}
         const trening=await api('treningWizyty',q)
         const razem=trening.cel*trening.etapy.length
-        el(sekcja,'p','Potwierdzenia ręczne · '+trening.ile+' z '+razem)
+        if(razem)el(sekcja,'p','Potwierdzenia ręczne · '+trening.ile+' z '+razem)
         if(w.koniec===null&&trening.ile<razem){
           el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':'Cześć! Tu Czesław. Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
           przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Czesławem',async()=>{
@@ -570,6 +570,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const wpis=el(blok,'div','','linia')
         wiersze.push([w,wpis])
         el(wpis,'b',opis(w))
+        // Numer wersji dawnej jednostki należy do innej relacji, więc nie otwiera pomiarów bieżącego planu.
+        if(w.dawny){el(wpis,'span','Z wcześniejszej współpracy');continue}
         const otworzPomiar=rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api,zmianaFit})
         if(otworzPomiar)pomiaryWersji.set(w.wersja,async()=>{
           if(wpis.hidden)filtruj()
@@ -610,7 +612,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(wynik.starsze)przycisk(nawigacja,'Starsze zmiany',()=>pokazZmiany(wynik.starsze))
           for(const w of wynik.historia){
             el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+(w.decyzja==='zapis'?'':w.decyzja+' · ')+opis(w))
-            if(!plan.some(x=>x.wersja===w.wersja))rozwinPomiar(strona,w,cel,true,{el,lista,przycisk,api})
+            if(!plan.some(x=>!x.dawny&&x.wersja===w.wersja))rozwinPomiar(strona,w,cel,true,{el,lista,przycisk,api})
           }
           if(od)requestAnimationFrame(()=>strona.focus())
         }

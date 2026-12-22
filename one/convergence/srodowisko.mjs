@@ -22,8 +22,7 @@ import {daneOsobowe} from './dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from './intervals.mjs'
 import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 
-// Cel tygodnia i tempo nowej osoby podstawia próba. One nie ma polecenia, które by je ustawiało,
-// więc poza próbą nowa osoba zaczyna bez nich, a krok "cel" w scenariuszach jest częściowy.
+// Cel tygodnia i tempo nowej osoby podstawia próba. Poza nią osoba zaczyna bez nich i sama ustala cel poleceniem celTygodnia.
 export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
 // moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.

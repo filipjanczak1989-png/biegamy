@@ -1,4 +1,5 @@
-import {postep} from './postep.mjs'
+import {postep,dzienTreningu} from './postep.mjs'
+import {tygodnie} from './cele.mjs'
 import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
 
@@ -7,14 +8,16 @@ const wymagaj=(ok,kod=403)=>{
   if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
 }
 const zdolnosci={
-  zawodnik:['czekaj','nieCzekaj','zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
+  zawodnik:['czekaj','nieCzekaj','zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty','celTygodnia'],
   trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
-  wlasciciel:['studio','cyklGrafiku','odwolajTermin','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
-  pracownik:['studio','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
+  wlasciciel:['studio','cyklGrafiku','odwolajTermin','noweZajecia','usunZajecia','przyznajWejscia','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
+  pracownik:['studio','przyznajWejscia','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
   administrator:['studio','branding','paruj','uniewaznij'],
   klub:['wydarzenia'],
   operator:['platforma','pakiet']
 }
+// Zanim osoba pierwszy raz zmieni cel, każdy tydzień ma cel z jej profilu.
+const historiaCelu=a=>a.cele??(a.cel===null?[]:[['2000-01-03',a.cel]])
 const wymaganyModul={trener:'coach',wlasciciel:'studio',pracownik:'studio',administrator:'studio'}
 export const jednostki=['zawodnicy','trenerzy','lokalizacje','urzadzenia','asystent']
 const zuzycie=o=>({zawodnicy:o.osoby.length,trenerzy:new Set(o.osoby.map(a=>a.trener)).size,
@@ -98,7 +101,28 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     })
     return {dodano:nowe.length,zapis,zastosuj:()=>o.zajecia.push(...nowe)}
   }
+  // Próba kontraktu w Convergence, do przyjęcia przez właściciela One: własne zajęcia i wejścia studia. Leżą w dzienniku wizyt,
+  // więc po restarcie liczą się w tej samej kolejności. Własne zajęcia są wzorem cyklu: rezerwuje się dopiero termin z datą.
+  function przygotujZajecia(o,z){
+    wymagaj(z&&Object.keys(z).sort().join()==='godzina,id,limit,miejsce,nazwa'&&/^z[a-f0-9]{8}$/.test(z.id)&&
+      typeof z.nazwa==='string'&&/^[\p{L}\p{N}][\p{L}\p{N} .,()+/-]{0,59}$/u.test(z.nazwa)&&z.nazwa.trim()===z.nazwa&&
+      typeof z.godzina==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0&&z.limit<=200&&
+      o.miejsca.some(m=>m.id===z.miejsce),400)
+    wymagaj(o.zajecia.length<250&&!o.zajecia.some(x=>x.id===z.id||!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce),409)
+    return ()=>o.zajecia.push({...z,wzor:true,lista:[],obecni:[]})
+  }
+  function przygotujUsuniecie(o,id){
+    const z=o.zajecia.find(x=>x.id===id)
+    wymagaj(z?.wzor)
+    return ()=>o.zajecia.splice(o.zajecia.indexOf(z),1)
+  }
+  function przygotujWejscia(k,ile){
+    wymagaj(Number.isSafeInteger(ile)&&ile!==0&&Math.abs(ile)<=100,400)
+    wymagaj(k.wejscia+ile>=0&&k.wejscia+ile<=1000,409)
+    return ()=>{k.wejscia+=ile}
+  }
   function przygotujWizyte(o,k,z,typ,teraz,stanowisko){
+    wymagaj(!z.wzor,409)
     if(z.data){
       wymagaj(!z.odwolany,409)
       const dzis=warszawa.format(teraz)
@@ -221,6 +245,17 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       try{
         const {org,klient,zajecia,typ,czas}=wpis
         const o=organizacje.find(x=>x.id===org)
+        if(['noweZajecia','usunZajecia','wejscia'].includes(typ)){
+          wymagaj(Object.keys(wpis).sort().join()===(typ==='wejscia'?'czas,ile,klient,org,typ':'czas,org,typ,zajecia'),503)
+          // Wejścia osoby, która odeszła, zostają w dzienniku i wracają razem z nią.
+          const k=typ==='wejscia'&&o.klienci.find(x=>x.id===klient)
+          if(typ==='noweZajecia')przygotujZajecia(o,zajecia)()
+          else if(typ==='usunZajecia')przygotujUsuniecie(o,zajecia)()
+          else if(k)przygotujWejscia(k,wpis.ile)()
+          else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeInteger(wpis.ile),503)
+          wizyty.push(wpis)
+          continue
+        }
         if(typ==='cyklGrafiku'||typ==='odwolajTermin'){
           wymagaj(Object.keys(wpis).sort().join()===(typ==='cyklGrafiku'?'czas,org,q,typ,wzor':'czas,org,q,typ'),503)
           przygotujGrafik(o,typ,wpis.q,czas,null,wpis.wzor).zastosuj()
@@ -277,6 +312,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     a.historia=decyzje.map(({typ,wersja,autor,kiedy,przed,propozycja})=>
       ({typ,wersja,autor,kiedy,przed,propozycja}))
+    if(w.cele!==undefined){
+      wymagaj(Array.isArray(w.cele)&&w.cele.length&&Number.isSafeInteger(w.celNr)&&w.celNr>0&&
+        w.cele.every(([od,m],i)=>/^\d{4}-\d\d-\d\d$/.test(od)&&(!i||od>w.cele[i-1][0])&&(m===null||Number.isSafeInteger(m)&&m>0)),503)
+      Object.assign(a,{cele:w.cele,celNr:w.celNr,cel:w.cele.at(-1)[1]})
+    }
     const szkic=w.szkic??null
     if(szkic!==null){
       wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
@@ -345,7 +385,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
   }
   const zapisProfilu=(zakres,w)=>({zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,
-    zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia,
+    zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia,...(w.cele?{cele:w.cele,celNr:w.celNr}:{}),
     // Szkic należy do okresu zgody na plan, a rozmowa o biegu i importy do okresu zgody na treningi.
     ...(zewnetrzna?{okresPlanu:w.okresy?.plan??0,okresTreningow:w.okresy?.treningi??0}:{})})
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
@@ -506,7 +546,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       const raport=d.raport('2026-01-01')
       if(widoczne)Object.assign(raport,podsumujImporty(aktywne))
-      return {wpisy:aktywne,historia,cel:a.cel,raport,para,
+      return {wpisy:aktywne,historia,cel:a.cel,...(idSesjiImportu?{}:{cele:structuredClone(historiaCelu(a))}),raport,para,
         wersja:stan.nr+poprawki.length+widoczne,trwale:!!archiwum}
   }
   // Tylko dla serwera po sprawdzeniu obu zgód i blokad pod blokadą grupy.
@@ -551,6 +591,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     wymagaj(!Object.hasOwn(q,'org')||q.org===o.id)
     const wlasny=()=>znajdz(poOsobie.get(o.id),s.konto)
+    // Kilometry liczy dziennik. Przykładowe wpisy mają tylko profile próbne. Trener dostaje wpisy z bieżącego okresu zgody.
+    const zDziennika=(a,trener)=>{
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      return zakres?tygodnie(historiaCelu(a),obrazImportu(o,a,importy.stan(zakres),korekty(o.id,a.id),'porownaj',{},trener?id:null).wpisy):[]
+    }
+    const biegiTygodnia=(a,lista)=>a.metry.length?a.metry:lista.find(w=>w.od===dzienTreningu(zegar()).tydzien)?.metry??[]
     const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
     if(['seria','krok','raportSerii'].includes(typ)){
       const a=typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny()
@@ -584,7 +630,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           start:sesja?.start??null,koniec:sesja?.koniec??null})
       }
       if(grafik){
-        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.obecni.includes(id)&&!z.odwolany&&(!z.data||z.data>=warszawa.format(zegar())||z.lista.includes(id)||z.kolejka?.includes(id))).map(z=>({
+        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.wzor&&!z.obecni.includes(id)&&!z.odwolany&&(!z.data||z.data>=warszawa.format(zegar())||z.lista.includes(id)||z.kolejka?.includes(id))).map(z=>({
           ...(z.data?{data:z.data}:{}),
           zajecia:z.id,nazwa:z.nazwa,godzina:z.godzina,cykl:z.cykle?.get(id)??0,
           zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length,
@@ -595,9 +641,25 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {wejscia:k.wejscia,wpisy}
     }
     if(typ==='wlasne'){
-      const {id,nazwa,tempo,plan,zgoda,cel,metry,tetno}=wlasny()
+      const a=wlasny(),{id,nazwa,tempo,plan,zgoda,cel,tetno,celNr=0}=a,lista=zDziennika(a)
       const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
-      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry,tetno,studio})
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:biegiTygodnia(a,lista),tetno,studio,wersjaCelu:celNr,tygodnie:lista})
+    }
+    // Próba kontraktu w Convergence, do przyjęcia przez właściciela One.
+    // Cel ustala właściciel profilu. Zmiana obowiązuje od bieżącego tygodnia w Polsce, a wcześniejsze tygodnie zachowują swój cel.
+    if(typ==='celTygodnia'){
+      wymagaj(Object.keys(q).sort().join()==='metry,wersja'&&Number.isSafeInteger(q.wersja)&&q.wersja>=0&&
+        (q.metry===null||Number.isSafeInteger(q.metry)&&q.metry>=1000&&q.metry<=500000),400)
+      const a=wlasny(),{tydzien}=dzienTreningu(zegar()),nr=a.celNr??0,dawne=historiaCelu(a)
+      const widok=()=>({metry:a.cel,wersja:a.celNr,historia:structuredClone(a.cele)})
+      // To samo żądanie po utraconej odpowiedzi.
+      if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)return widok()
+      wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)
+      const zmiana={cele:[...dawne.filter(([od])=>od<tydzien),[tydzien,q.metry]],celNr:nr+1,cel:q.metry}
+      utrwal(new Map([[a,zmiana]]))
+      Object.assign(a,zmiana)
+      audyt()
+      return widok()
     }
     if(typ==='zgoda'){
       wymagaj(typeof q.tak==='boolean',400)
@@ -674,7 +736,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const widokPlanu=a=>{
       const szkic=a.szkic
       const dostepny=szkic&&szkic.autor===s.konto&&przypisani().some(x=>x.id===szkic.z)
-      return {...a,szkic:dostepny?szkic:null,historia:a.historia.filter(h=>h.autor===s.konto)}
+      // Trener widzi bieżący cel. Kiedy i jak osoba go zmieniała, wie tylko ona.
+      const {cele,celNr,...reszta}=a
+      return {...reszta,szkic:dostepny?szkic:null,historia:a.historia.filter(h=>h.autor===s.konto)}
     }
     if(typ==='decyzjePlanu'){
       wymagaj(Object.keys(q).length===1,400)
@@ -698,6 +762,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const raport=zakres?trening.stan(zakres,a,zegar()):null
       const profil=widokPlanu(a)
       profil.historia=profil.historia.slice(-4)
+      profil.metry=biegiTygodnia(a,a.metry.length?[]:zDziennika(a,true))
       return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
     }
     if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
@@ -764,6 +829,32 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       zmiana.zastosuj()
       audyt()
       return {dodano:zmiana.dodano}
+    }
+    if(['noweZajecia','usunZajecia','przyznajWejscia'].includes(typ)){
+      const pola={noweZajecia:'godzina,limit,miejsce,nazwa',usunZajecia:'zajecia',przyznajWejscia:'ile,klient,wejscia'}
+      wymagaj(Object.keys(q).sort().join()===pola[typ],400)
+      const k=typ==='przyznajWejscia'&&znajdz(klient,q.klient)
+      let zastosuj,tresc
+      if(k){
+        // wejscia: stan, który obsługa widziała na ekranie. Podwójne kliknięcie nie doda karnetu dwa razy.
+        wymagaj(q.wejscia===k.wejscia,409)
+        zastosuj=przygotujWejscia(k,q.ile)
+        tresc={klient:k.id,ile:q.ile}
+      }else if(typ==='noweZajecia'){
+        tresc={zajecia:{id:'z'+identyfikator().slice(0,8),...q}}
+        wymagaj(przydzial.miejsca.includes(q.miejsce))
+        zastosuj=przygotujZajecia(o,tresc.zajecia)
+      }else{
+        znajdz(zajecia,q.zajecia)
+        zastosuj=przygotujUsuniecie(o,q.zajecia)
+        tresc={zajecia:q.zajecia}
+      }
+      const wpis={org:o.id,typ:k?'wejscia':typ,czas:zegar(),...tresc}
+      utrwal(new Map(),odwolane,[...wizyty,wpis])
+      wizyty.push(wpis)
+      zastosuj()
+      audyt()
+      return k?{wejscia:k.wejscia}:{zajecia:tresc.zajecia.id??tresc.zajecia}
     }
     if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,klucz,...z})=>({...z,...(z.data?{dzis:warszawa.format(zegar())}:{}),cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
       obsluga,
@@ -984,7 +1075,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       o.osoby=lista
       // Kto wraca, ma tyle wejść, ile wynika z historii wizyt. Tak samo liczy je start serwera.
-      const zHistorii=k=>({...k,wejscia:k.wejscia-wizyty.filter(w=>w.org===o.id&&w.klient===k.id&&w.typ==='obecnosc').length})
+      const zHistorii=k=>({...k,wejscia:wizyty.reduce((n,w)=>w.org!==o.id||w.klient!==k.id?n:w.typ==='obecnosc'?n-1:w.typ==='wejscia'?n+w.ile:n,k.wejscia)})
       o.klienci=lista.map(a=>o.klienci.find(k=>k.id===a.id)??zHistorii(klienci.find(k=>k.id===a.id)))
       for(const k of o.klienci)k.nazwa=lista.find(a=>a.id===k.id).nazwa
       poOsobie.set(o.id,indeks(lista))

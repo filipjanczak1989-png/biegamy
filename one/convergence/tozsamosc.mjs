@@ -33,7 +33,13 @@ const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
 export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null}={}){
   const uchwyty=new Map()
-  const dane=()=>daneOne(g,wzorzec,{numer,...(pakiety?{pakiet:pakiety.pakiet}:{})})
+  // Studia sprzed RC2 pracowały na przykładowym grafiku wzorca. Rozpoznaje je dziennik wizyt, który One podaje przy starcie.
+  let zPrzykladow=new Set()
+  function dane(wizyty){
+    const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
+    if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
+    return daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),...(pakiety?{pakiet:pakiety.pakiet}:{})})
+  }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
   let surowa=null,glowa=-1,zalegle=false

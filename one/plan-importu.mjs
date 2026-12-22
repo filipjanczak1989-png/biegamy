@@ -109,7 +109,7 @@ export function realizacjaBiegow(stan,importy){
     logi.set(w.planned_training_id,w)
   }
   const plany=new Set()
-  return stan.plan.map(w=>{
+  return stan.plan.filter(w=>!w.dawny).map(w=>{
     wymagaj(Number.isSafeInteger(w.id)&&!plany.has(w.id))
     plany.add(w.id)
     const log=logi.get('bieg-'+w.id)
