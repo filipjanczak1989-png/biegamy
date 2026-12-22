@@ -239,6 +239,19 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
   }
   const uspione=new Map()
+  // Po zimnym starcie tylko Convergence zna numery dawnych profili.
+  // Jego synchroniczne czyszczenie następuje PO zapomnij, bez zmiany nr migawki.
+  let sprawdzPoUsunieciu=false
+  function uzgodnijUspione(){
+    if(!sprawdzPoUsunieciu)return
+    if(uspione.size){
+      const zapis=bazaSerii.migawka
+      wymagaj(zapis?.format===3&&Array.isArray(zapis.profile),503)
+      const zachowane=new Set(zapis.profile.map(w=>w.zakres))
+      for(const nr of uspione.keys())if(!zachowane.has(nr))uspione.delete(nr)
+    }
+    sprawdzPoUsunieciu=false
+  }
   // Okres zgody to numer ostatniej decyzji zawodnika wobec bieżącego trenera, z Genesis. Flaga One nie widzi cofnięcia
   // i ponownego udzielenia jednego zakresu, gdy drugi pozostaje w mocy, ani zmian przy wyłączonym One.
   // Migawka bez numeru: najwyżej 1 to zgoda nigdy niecofnięta, więc okres trwa. Większy jest niejednoznaczny, więc zaczyna się nowy.
@@ -338,6 +351,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
   function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
     if(!bazaSerii)return
+    uzgodnijUspione()
     bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>
       zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})
   }
@@ -410,11 +424,16 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     for(const [kod,w] of pary) if(w.id===id) pary.delete(kod)
   }
   function otworz(konto,org,rola){
+    return nowaSesja(konto,org,rola)
+  }
+  function nowaSesja(konto,org,rola,zastepowana){
     const s={konto,org,rola,rewizja:0,do:zegar()+1800000}
     dostep(s)
     for(const [id,x] of sesje) if(x.do<=zegar()) zamknij(id)
-    // Z zewnętrzną tożsamością gospodarz pilnuje limitu na konto, więc wspólny limit chroni tylko pamięć serwera.
-    wymagaj(sesje.size<(zewnetrzna?2000:100),429)
+    // Limit laboratoryjny na konto, łącznie dla wszystkich jego klubów i ról.
+    let liczba=0
+    for(const [id,x] of sesje)if(x.konto===konto&&id!==zastepowana)liczba++
+    wymagaj(liczba<100,429)
     const id=identyfikator()
     sesje.set(id,s)
     zapisz(s,'otwarcie')
@@ -430,7 +449,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function przelacz(id,org,rola){
     const s=sesje.get(id)
     dostep(s)
-    const nastepna=otworz(s.konto,org,rola)
+    const nastepna=nowaSesja(s.konto,org,rola,id)
     zamknij(id)
     return nastepna
   }
@@ -897,6 +916,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   // Kto odchodzi, zostawia uśpiony zapis profilu. Kto wraca, dostaje go z powrotem.
   function przyjmij(nowe){
     wymagaj(zewnetrzna&&nowe?.tozsamosc===true&&Array.isArray(nowe.konta)&&Array.isArray(nowe.organizacje),503)
+    uzgodnijUspione()
     const n=structuredClone(nowe)
     const numery=numeryProfili(n.zakresy)
     for(const [klucz,nr] of zakresy)wymagaj(!numery.has(klucz)||numery.get(klucz)===nr,503)
@@ -995,6 +1015,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   // którego nic nie wiąże z osobą. Kto ma jeszcze rolę, nie może zostać zapomniany.
   function zapomnij(konto){
     wymagaj(zewnetrzna&&typeof konto==='string'&&!organizacje.some(o=>o.osoby.some(a=>a.id===konto))&&!poKoncie.get(konto)?.role.length,409)
+    uzgodnijUspione()
     const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+crypto.randomUUID());return znaki.get(org)}
     const historia=wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)
     const odmowy=new Map([...odwolane].filter(([,x])=>x.konto!==konto))
@@ -1005,6 +1026,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const [,nr,w] of dawne)if(w)uspione.set(nr,w)
       throw e
     }
+    sprawdzPoUsunieciu=Boolean(bazaSerii)
     wizyty.splice(0,wizyty.length,...historia)
     for(const k of [...odwolane.keys()])if(!odmowy.has(k))odwolane.delete(k)
     for(const [k] of dawne)zakresy.delete(k)

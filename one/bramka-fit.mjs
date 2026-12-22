@@ -11,8 +11,16 @@ const ZEWNETRZNE=['intervals']
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.
-// dopuszczona(k): decyzja gospodarza o organizacji i osobie z sesji. Bez gospodarza zostaje stała lista organizacji próbnych.
-export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k.org)}={}){
+export function bramka(db,terminy,{dopuszczona}={}){
+  function sprawdz(k){
+    let ok=false
+    try{
+      const odpowiedz=dopuszczona?.(Object.freeze({org:k.org,konto:k.konto,rola:k.rola,rewizja:k.rewizja}))
+      if(odpowiedz instanceof Promise)odpowiedz.catch(()=>{})
+      ok=odpowiedz===true
+    }catch{}
+    wymagaj(ok,403)
+  }
   db.exec(`CREATE TABLE IF NOT EXISTS przyjete_importy(
     nr INTEGER PRIMARY KEY,org TEXT NOT NULL,konto TEXT NOT NULL,
     dostawca TEXT NOT NULL,id TEXT NOT NULL,wersja INTEGER NOT NULL,
@@ -57,7 +65,7 @@ export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k
         return {powtorzenie:true}
       }
       wymagaj(!m.wpisy.some(x=>pokrycie(w,x)),409)
-      zapisz(k,{...w,odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true})
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true})
       return {powtorzenie:false}
     })
   }
@@ -139,8 +147,7 @@ export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k
       [ref.plan,ref.wersja].every(x=>Number.isSafeInteger(x)&&x>0)&&typeof potwierdz==='function')
     return transakcja(p,s,(k,m,stan)=>{
       const w=terminy.partiaDziennika(p,s,ref)
-      // Tylko lokalne organizacje syntetyczne. Plik klienta nie poświadcza urządzenia.
-      wymagaj(dopuszczona(k)===true,403)
+      sprawdz(k)
       const args=[k.org,k.konto],klucz=[...args,(wybor?'rozstrzygnijFit/':'zatwierdzImport/')+ref.klucz]
       const podpis=JSON.stringify([ref.id,ref.plan,ref.wersja,wybor])
       const zapis=pokwitowanie.get(...klucz)
@@ -164,7 +171,8 @@ export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k
       const duplikat=wybor?.wybor==='duplikat'
       wymagaj(!duplikat||!stary?.aktywny,409)
       if(!duplikat){
-        zapisz(k,{...w,odbiorca:p.odbiorcaOceny(s,k.konto),wersja:(stary?.wersja??0)+1,aktywny:true,
+        const odbiorca=p.odbiorcaOceny(s,k.konto)
+        zapisz(k,{...w,nazwa:'',odbiorca:stary&&stary.odbiorca!==odbiorca?null:odbiorca,wersja:(stary?.wersja??0)+1,aktywny:true,
           typ:stary?'korekta FIT':'import',decyzja:wybor})
       }
       const cel=duplikat?inny:w
@@ -175,7 +183,11 @@ export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k
         dostawca:cel.dostawca,wpis:cel.id,dziennik:po.wersja}
       zapamietaj.run(...klucz,podpis,JSON.stringify(wynik))
       return wynik
-    },potwierdz)
+    },()=>{
+      const wynik=potwierdz()
+      sprawdz(p.kontekst(s))
+      return wynik
+    })
   }
   function rozstrzygnij(p,s,q){
     const {dziennik,wybor,dostawca,wpis,...ref}=q
@@ -184,7 +196,7 @@ export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k
   }
   function wycofaj(org,konto,id,partia){
     const w=odczyt(org,konto).findLast(x=>x.dostawca==='fit'&&x.id===id)
-    if(w?.aktywny)zapisz({org,konto},{...w,typ:'wycofaj',aktywny:false,wersja:w.wersja+1,wycofanoW:partia})
+    if(w?.aktywny)zapisz({org,konto},{...w,nazwa:w.nazwa??'',typ:'wycofaj',aktywny:false,wersja:w.wersja+1,wycofanoW:partia})
   }
   function podglad(p,s,ref){
     wymagaj(ref&&Object.keys(ref).sort().join()==='id,plan,wersja')
@@ -205,5 +217,10 @@ export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k
     return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),
       zatwierdz:(s,ref,potwierdz)=>zatwierdz(p,s,ref,potwierdz)}
   }
-  return {odczyt,telefon,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
+  const ostatni=db.prepare("SELECT zapis FROM przyjete_importy WHERE org=? AND konto=? AND dostawca='fit' AND id=? ORDER BY wersja DESC LIMIT 1")
+  function wlasny(org,konto,id){
+    const w=ostatni.get(org,konto,id)
+    return w&&JSON.parse(w.zapis)
+  }
+  return {wlasny,odczyt,telefon,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
 }

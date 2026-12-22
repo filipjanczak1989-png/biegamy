@@ -1,3 +1,4 @@
+import {laboratoriumFit} from './dane.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync} from 'node:fs'
@@ -9,12 +10,12 @@ import {dane} from './dane.mjs'
 import {czytajFit,probnyHash,kroki,proponuj} from './lapy.mjs'
 import {probaFit} from './syntetyczny-fit.mjs'
 
-function proba(t){
+function proba(t,polityka=laboratoriumFit){
   const plik=join(mkdtempSync(join(tmpdir(),'one-bramka-')),'klub.db')
   let k,p,a,c,b
   function restart(){
     k?.zamknij()
-    k=klub(plik)
+    k=klub(plik,polityka)
     p=platforma(dane,Date.now,null,null,k.korekty,k.wyniki,k.importy.odczyt)
     a=p.otworz('b2','bm','zawodnik')
     b=p.otworz('b2','bm','zawodnik')
@@ -141,7 +142,7 @@ import {once} from 'node:events'
 test('HTTP • zatwierdzImport z dwóch urządzeń i zimny restart usługi',async t=>{
   const baza=join(mkdtempSync(join(tmpdir(),'one-http-fit-')),'klub.db')
   async function uruchom(){
-    const k=klub(baza),http=serwer(null,null,undefined,undefined,k).listen(0,'127.0.0.1')
+    const k=klub(baza,laboratoriumFit),http=serwer(null,null,undefined,undefined,k).listen(0,'127.0.0.1')
     await once(http,'listening')
     const origin='http://127.0.0.1:'+http.address().port
     const zamknij=async()=>{
@@ -211,4 +212,60 @@ test('Nie zaokrąglaj centymetrów ani nie zapisuj przed zakończeniem kontroli'
   k.terminy.importFit(p,a,{...plik,id:ref.id,nr:13,hash:'d'.repeat(64)})
   assert.throws(()=>port.zatwierdz(a,{...ref,wersja:2},()=>{}),{kod:409})
   assert.equal(stan().wersja,0)
+})
+
+test('B6 • odmowa domyślna, decyzja operatora również przed COMMIT i przy ponowieniu',t=>{
+  for(const dopuszczona of [undefined,()=>1,()=>({ok:true}),async()=>true,async()=>{throw Error()},()=>{throw Error()}]){
+    const x=proba(t,{dopuszczona}),{ref}=partia(x)
+    assert.throws(()=>x.port.zatwierdz(x.a,ref,()=>{}),{kod:403})
+    assert.equal(x.stan().wersja,0)
+  }
+  let tak=true
+  const x=proba(t,{dopuszczona:k=>tak&&k.org==='bm'&&k.konto==='b2'&&k.rola==='zawodnik'}),{ref}=partia(x)
+  assert.throws(()=>x.port.zatwierdz(x.a,ref,()=>{tak=false}),{kod:403})
+  assert.equal(x.stan().wersja,0)
+  tak=true
+  x.port.zatwierdz(x.b,ref,()=>{})
+  tak=false
+  assert.throws(()=>x.port.zatwierdz(x.a,ref,()=>{}),{kod:403})
+  assert.equal(x.restart().stan().wersja,1)
+})
+
+test('B7/B8 • właściciel zachowuje interwały, korektę i wycofanie poza współpracą',t=>{
+  const x=proba(t),{ref,plik,plan}=partia(x)
+  const {p,k,a,b,c,port,stan}=x
+  port.zatwierdz(a,ref,()=>{})
+  assert.equal(stan().wpisy[0].typTreningu,'Interwały')
+  assert.equal(stan().wpisy[0].typPlanu,plan.typ)
+  assert.equal(stan().wpisy[0].typ,undefined)
+  k.terminy.zapisz(p,c,{...plan,wersja:1,id:1,typ:'Spokojny bieg'})
+  p.wykonaj(a,'zgoda',{tak:false})
+  const q={id:ref.id,plan:1}
+  assert.deepEqual(k.terminy.pomiary(p,a,q).odcinki,plan.odcinki)
+  for(const s of [c,p.otworz('demo','bm','zawodnik'),p.otworz('s1','klub','zawodnik')])
+    assert.throws(()=>k.terminy.pomiary(p,s,q))
+  const nowa={...structuredClone(plik),...q,nr:13,hash:'e'.repeat(64)}
+  nowa.lapy[0][3]+=300
+  nowa.lapy.forEach(w=>w[0]+=3600)
+  assert.equal(k.terminy.importFit(p,a,nowa).powtorzenie,false)
+  assert.equal(k.terminy.importFit(p,b,nowa).powtorzenie,true)
+  const korekta={...ref,wersja:2,klucz:'k2'}
+  assert.deepEqual(port.zatwierdz(a,korekta,()=>{}),port.zatwierdz(b,korekta,()=>{}))
+  assert.equal(stan().wpisy[0].metry,12003)
+  assert.deepEqual(stan().historia[0].wersje.map(w=>w.typTreningu),['Interwały','Interwały'])
+  assert.throws(()=>p.wykonaj(c,'raportBiegu',{cel:'b2'}),{kod:403})
+  p.wykonaj(a,'zgoda',{tak:true})
+  assert.deepEqual(p.wykonaj(c,'raportBiegu',{cel:'b2'}).wpisy,[])
+  const n=x.restart()
+  n.p.wykonaj(n.a,'zgoda',{tak:false})
+  const powrot={...plik,...q,nr:26}
+  n.k.terminy.importFit(n.p,n.a,powrot)
+  n.port.zatwierdz(n.a,{...ref,wersja:3,klucz:'k3'},()=>{})
+  assert.equal(n.stan().raport.metry,12000)
+  const usun={...powrot,wycofaj:true,nr:39,mapa:plik.mapa.map(()=>0)}
+  assert.equal(n.k.terminy.importFit(n.p,n.a,usun).powtorzenie,false)
+  assert.equal(n.k.terminy.importFit(n.p,n.b,usun).powtorzenie,true)
+  const po=n.restart().stan()
+  assert.equal(po.wpisy.length,0)
+  assert.deepEqual(po.historia[0].wersje.map(w=>w.metry),[12000,12003,12000,12000])
 })

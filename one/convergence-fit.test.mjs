@@ -2,50 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
-import {SYSTEM} from './genesis/genesis.mjs'
 import {decyzjaImportu} from './genesis/most-fit.mjs'
-import {srodowisko} from './convergence/srodowisko.mjs'
 import {typBiegu} from './heritage/typ.mjs'
 import {okrazenia,dluzej,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
+import {SRODA,swiat,utc,znajomosc} from './convergence/swiat-fit.mjs'
 
-// Rzeczywisty port zatwierdzania FIT One w połączonym ekosystemie: Genesis, One i Heritage VII,
-// wszystko przez HTTP, na nowych kontach w organizacji syntetycznej. Zegar jest sterowany, żeby
-// sprawdzić granice doby i tygodnia.
-const SRODA=Date.parse('2026-12-23T17:00:00Z')
-const utc=t=>Date.parse(t)
-async function swiat(t,{teraz=SRODA,dopusc=true,srodowisko:opcje}={}){
-  t.mock.timers.enable({apis:['Date'],now:teraz})
-  const s=srodowisko(t,opcje)
-  const zasiej=g=>{
-    if(g.spis(SYSTEM).konta.length)return
-    for(const id of ['op','ewa','piotr','tola','ania','ela'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
-    g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
-    g.utworzOrganizacje('op',{id:'bm',nazwa:'Organizacja syntetyczna',wlasciciel:'ewa'})
-    for(const [konto,rola] of [['piotr','trener'],['tola','trener'],['ania','zawodnik'],['ela','zawodnik']])g.nadajRole('ewa',{org:'bm',konto,rola})
-    for(const zawodnik of ['ania','ela'])g.polaczZTrenerem('ewa',{org:'bm',zawodnik,trener:'piotr'})
-    for(const konto of ['ania','ela'])g.udzielZgody(konto,{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi'],tekst:'proba-zgody'})
-    if(dopusc)g.dopusc('op',{org:'bm',...DOPUSZCZENIE})
-  }
-  const x={s,zasiej,g:await s.start(zasiej)}
-  x.wejdz=(konto,rola='zawodnik')=>s.zaloguj(konto,'bm',rola)
-  x.st=async(typ,q,id)=>(await s.post(typ,q,id)).s
-  x.czas=ms=>t.mock.timers.setTime(ms)
-  x.restart=async()=>{await s.stop();x.g=await s.start(zasiej)}
-  // Plan od trenera i import pliku. Zwraca wpis rejestru do zatwierdzenia.
-  x.bieg=async(konto,sesja,start,{data,wersja=0,plan=1,zmien}={})=>{
-    await s.ok('zlecBieg',zlecenie(konto,data??new Date(start).toISOString().slice(0,10),{wersja}),await x.wejdz('piotr','trener'))
-    await s.ok('importFit',plik(okrazenia(start,zmien),{plan}),sesja)
-    return (await s.ok('rejestrFit',{},sesja)).wpisy.find(w=>w.plan===plan)
-  }
-  x.sport=async id=>s.her(id,{typ:'sport'})
-  x.dziennik=async id=>s.ok('porownaj',{},id)
-  return x
-}
-async function znajomosc({s},ania,ela){
-  for(const [id,nazwa] of [[ania,'Ania'],[ela,'Ela']])await s.her(id,{typ:'profil',nazwa,widok:'publiczny',klucz:'p'})
-  await s.her(ania,{typ:'zapros',id:'ela',klucz:'z'})
-  await s.her(ela,{typ:'akceptuj',id:'ania',klucz:'a'})
-}
 const skrot=biegi=>biegi.map(b=>[b.metry,b.sekundy,new Date(b.utc).toISOString().slice(0,16)])
 
 test('pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka',async t=>{
@@ -354,9 +315,9 @@ test('sesje, role i podmienione pola: port nie zapisuje niczego poza własną, a
 })
 
 test('bramka FIT: o organizacji decyduje operator platformy, a nie lista w kodzie ani właściciel',async t=>{
-  // One bez gospodarza zna tylko trzy organizacje próbne. Z gospodarzem pyta o decyzję zapisaną w Genesis.
+  // W One nie ma już żadnej listy organizacji. Bez gospodarza bramka nie przepuszcza nikogo.
   const zrodlo=readFileSync(new URL('./bramka-fit.mjs',import.meta.url),'utf8')
-  assert.equal(zrodlo.split("dopuszczona=k=>['bm','klub','fit'].includes(k.org)").length,2)
+  assert.ok(!/\['bm'/.test(zrodlo)&&zrodlo.includes('dopuszczona?.('))
   const x=await swiat(t,{dopusc:false}),{s,st}=x
   let ania=await x.wejdz('ania')
   const w=await x.bieg('ania',ania,utc('2026-12-23T07:00:00Z')),q=zatwierdzenie(w,'k')
@@ -420,9 +381,8 @@ test('zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć G
   await x.s.her(ania,q)
 })
 
-// Ograniczenia modułów, których ta gałąź nie naprawia. Test opisuje stan dzisiejszy, żeby naprawa po stronie
-// właściciela modułu wymusiła świadomą zmianę listy blokad w KANDYDAT-BETA.md.
-test('znane ograniczenie B7: zatwierdzonego biegu nie da się wycofać bez zgody trenera ani wrócić do pierwszego pliku',async t=>{
+// B7, naprawione w One przez lokalną Astrę (be3aa5d4). Do Zero Ghosts ten test opisywał ograniczenie.
+test('własny zatwierdzony bieg: zawodniczka poprawia i wycofuje go bez zgody trenera, po zmianie trenera i przy zamkniętej bramce',async t=>{
   const x=await swiat(t),{s,st}=x
   let ania=await x.wejdz('ania')
   const ela=await x.wejdz('ela')
@@ -434,27 +394,38 @@ test('znane ograniczenie B7: zatwierdzonego biegu nie da się wycofać bez zgody
   await s.her(ania,{typ:'udostepnij',id:przed.biegi[0].id,wersja:przed.wersja,widok:'znajomi',pola:'dystans',klucz:'u',zgoda:true})
   const [wpis]=(await s.her(ela,{typ:'stan'})).wpisy
   assert.equal(wpis.autor,'ania')
-  // Po odebraniu zgody zawodniczka nie wycofa ani nie poprawi własnego, zatwierdzonego biegu.
+  // Bez zgody trenera: korekta czeka na własną decyzję zawodniczki, a cudzej osobie serwer odmawia.
   await s.ok('zgoda',{tak:false},ania)
   ania=await x.wejdz('ania')
-  const wycofaj=()=>st('importFit',plik(okrazenia(start),{nr:13,id:w.id,wycofaj:true}),ania)
-  assert.equal(await wycofaj(),403)
-  assert.equal(await st('importFit',plik(okrazenia(start,dluzej(500)),{nr:13,id:w.id}),ania),403)
-  assert.deepEqual((await x.dziennik(ania)).wpisy.map(e=>e.metry),[METRY],'bieg nadal się liczy')
+  await s.ok('importFit',plik(okrazenia(start,dluzej(500)),{nr:13,id:w.id}),ania)
+  assert.deepEqual((await x.dziennik(ania)).wpisy.map(e=>e.metry),[METRY],'sam plik niczego nie zmienia')
+  assert.notEqual(await st('importFit',plik(okrazenia(start),{nr:26,id:w.id,wycofaj:true}),ela),200)
+  await s.her(ania,zatwierdzenie({...w,wersja:2},'b'))
+  assert.deepEqual((await x.dziennik(ania)).wpisy.map(e=>e.metry),[METRY+500])
   // To, co już opublikowała, cofa zawsze sama.
   await s.her(ania,{typ:'cofnij',id:wpis.id,klucz:'c'})
   assert.deepEqual((await s.her(ela,{typ:'stan'})).wpisy,[])
-  // Po zmianie trenera także nie, nawet z nową zgodą: partia należy do poprzedniej współpracy.
+  // Zmiana trenera i zamknięta bramka organizacji nie odbierają wycofania. Nowa trenerka nie widzi dawnego biegu.
   x.g.zmienTrenera('ewa',{org:'bm',zawodnik:'ania',z:'piotr',na:'tola'})
   ania=await x.wejdz('ania')
   await s.ok('genesis',{typ:'udziel',odbiorca:'tola',zakresy:['plan','treningi'],klucz:'n'},ania)
+  assert.deepEqual((await s.ok('raportBiegu',{cel:'ania'},await x.wejdz('tola','trener'))).wpisy,[])
+  x.g.cofnijDopuszczenie('ewa',{org:'bm',bramka:'import-fit',powod:'rezygnacja'})
   ania=await x.wejdz('ania')
-  assert.notEqual(await wycofaj(),200)
-  assert.deepEqual((await x.dziennik(ania)).wpisy.map(e=>e.metry),[METRY])
-  // Po korekcie startu nie ma powrotu do pierwszego pliku.
-  const e=await x.bieg('ela',ela,start)
+  const wycofaj=plik(okrazenia(start,dluzej(500)),{nr:26,id:w.id,wycofaj:true})
+  await s.ok('importFit',wycofaj,ania)
+  await x.restart()
+  ania=await x.wejdz('ania')
+  assert.deepEqual([(await x.dziennik(ania)).wpisy,(await x.sport(ania)).biegi],[[],[]],'wycofany bieg przestaje się liczyć, także po restarcie')
+})
+
+// Po korekcie startu wraca się do pierwszego pliku tym samym wpisem, bez drugiego biegu w dzienniku.
+test('powrót do pierwszego pliku po korekcie startu',async t=>{
+  const x=await swiat(t),{s}=x,ela=await x.wejdz('ela'),start=utc('2026-12-21T07:00:00Z'),e=await x.bieg('ela',ela,start)
   await s.ok('importFit',plik(okrazenia(start+3600000),{nr:13,id:e.id}),ela)
-  assert.equal(await st('importFit',plik(okrazenia(start),{nr:26,id:e.id}),ela),409)
+  await s.ok('importFit',plik(okrazenia(start),{nr:26,id:e.id}),ela)
+  await s.her(ela,zatwierdzenie({...e,wersja:3},'e'))
+  assert.deepEqual((await x.dziennik(ela)).wpisy.map(b=>[b.metry,b.utc]),[[METRY,start]])
 })
 
 // B8. Typ zlecenia trafia z planu One do dziennika, a reguły odznak dostają go bez zgadywania.

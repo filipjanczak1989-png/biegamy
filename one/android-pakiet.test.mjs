@@ -34,3 +34,12 @@ test('lokalny plan zwraca kopię i wyklucza operacje klubowe',async()=>{
     await assert.rejects(lokalnie(t),{message:'403'})
   }
 })
+
+test('Android • wersja interfejsu odpowiada manifestowi, kodu nie podaje klient',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'one-rc-'))
+  t.after(()=>rmSync(dir,{recursive:true}))
+  przygotuj(dir)
+  const wersja=readFileSync(new URL('./android/app/build.gradle.kts',import.meta.url),'utf8').match(/versionName = "([^"]+)"/)[1]
+  assert.ok(readFileSync(join(dir,'index.html'),'utf8').includes('data-wersja="'+wersja+'"'))
+  for(const q of [null,{},'kod',0,false])await assert.rejects(lokalnie('probaZapisu',q),{message:'400'})
+})

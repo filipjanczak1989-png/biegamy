@@ -1,5 +1,11 @@
 # Odbiór niezależny • BiegaMy One
 
+Kod One be3aa5d4, Convergence 07570dd2. Użyj [bieżącej bramki](ONE_FINAL_GATE.md) i [odbioru Intervals.icu](INTERVALS_RC2.md) przed starszymi instrukcjami.
+
+
+[Android 0.11-local • procedura odbioru i wynik statyczny](ANDROID_RC_11.md). Kod 8365ede9. Otwarta próba na Samsungu i osobne podłączenie po wskazaniu RC1.
+
+
 APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
 
 Wybierz ten SHA dla dziennika. Test połączenia z 518171ea wykonano tylko w TEMP. Instrukcja i ograniczenia w kontrakcie.

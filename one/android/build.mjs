@@ -27,6 +27,7 @@ przygotuj(katalog)
 const znak=spawnSync(java,['-Djava.awt.headless=true','Znak.java'],{cwd:root,stdio:'inherit'})
 if(znak.status!==0)process.exit(1)
 if(!existsSync(jar)){
+  if(process.env.ONE_OFFLINE==='1')throw Error('Brak sprawdzonego wrappera offline.')
   const r=await fetch('https://raw.githubusercontent.com/gradle/gradle/v8.11.1/gradle/wrapper/gradle-wrapper.jar',{redirect:'error',signal:AbortSignal.timeout(60000)})
   if(!r.ok)throw Error('Nie można pobrać wrappera.')
   const dane=Buffer.from(await r.arrayBuffer())
@@ -36,5 +37,5 @@ if(!existsSync(jar)){
 const env={...process.env,ANDROID_HOME:sdk,GRADLE_USER_HOME:join(root,'.cache/gradle'),ANDROID_USER_HOME:join(root,'.cache/android')}
 const wynik=spawnSync(java,['-classpath',jar,'org.gradle.wrapper.GradleWrapperMain','--no-daemon',...(process.env.ONE_OFFLINE==='1'?['--offline']:[]),zadanie],{cwd:root,env,stdio:'inherit'})
 if(wynik.status!==0)process.exit(wynik.status??1)
-const apk=join(root,'app/build/outputs/apk/debug/app-debug.apk')
+const apk=join(root,'app/build/rc11/outputs/apk/debug/app-debug.apk')
 console.log('SHA-256 APK',skrot(readFileSync(apk)))

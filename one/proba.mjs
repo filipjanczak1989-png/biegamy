@@ -1,3 +1,4 @@
+import {laboratoriumFit} from './dane.mjs'
 import {archiwumDoProby} from './proba-historii.mjs'
 import {bilety} from './bilety.mjs'
 import {przygotuj} from './android/pakiet.mjs'
@@ -24,7 +25,7 @@ const duzy=serwer(null,null,grupa(500)).listen(0,'127.0.0.1')
 await once(duzy,'listening')
 const adresDuzy='http://127.0.0.1:'+duzy.address().port
 const bazaCyklu=process.argv.includes('--cykl')?(await import('./seria-sqlite.mjs')).seriaSQLite(join(mkdtempSync(join(tmpdir(),'one-cykl-www-')),'proba.sqlite')):undefined
-const http=serwer(undefined,bazaCyklu).listen(0,'127.0.0.1')
+const http=serwer(undefined,bazaCyklu,undefined,undefined,(await import('./klub.mjs')).klub(':memory:',laboratoriumFit)).listen(0,'127.0.0.1')
 await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
 const profil=mkdtempSync(join(tmpdir(),'one-proba-'))
@@ -1132,6 +1133,11 @@ try{
       await klik('Moje wpisy FIT i GPX')
       await klik('Sprawdź zapis FIT w dzienniku')
       await ekran('Zatwierdzono w dzienniku One')
+      await ekran('W dzienniku · wersja 1')
+      await klik('Popraw lub wycofaj własny FIT')
+      await ekran('Wycofaj przypisanie FIT')
+      await klik('Zamknij wpisy FIT i GPX')
+      await klik('Moje wpisy FIT i GPX')
       await klik('Otwórz wpis FIT nr 43')
       await ekran('Wycofaj przypisanie FIT')
       await js("[...document.querySelectorAll('summary')].find(x=>x.textContent==='Wycofaj przypisanie FIT').click()")
@@ -1931,6 +1937,22 @@ try{
   await ekran('Dziś nie ma jeszcze wpisów.')
   await klik('Historia')
   await foto('mobile-historia','2025-12-30 · Ukończono')
+  const diagnostyka=()=>js("document.querySelector('details.zapis').open=true")
+  await diagnostyka()
+  await ekran('Brak kodu zapisu.')
+  await klik('Zapisz nowy kod')
+  await ekran('Kod zapisu · ')
+  const kodZapisu=await js("document.querySelector('details.zapis [role=status]').textContent")
+  assert.match(kodZapisu,/^Kod zapisu · [A-F0-9]{8}$/)
+  await polecenie('Page.reload',{ignoreCache:true})
+  await ekran('Mój dzień')
+  await klik('Historia')
+  await ekran('Sprawdź zapis na telefonie')
+  await diagnostyka()
+  await ekran(kodZapisu)
+  await ekran('2025-12-30 · Ukończono')
+  console.log('Kod kontrolny i historia po odświeżeniu zgodne')
+  await js("document.querySelector('details.zapis').open=false")
   await js("document.querySelector('.odczucia').open=true")
   await ekran('Zapisz ocenę')
   assert.equal(await js("document.querySelector('.odczucia input')===null"),true)

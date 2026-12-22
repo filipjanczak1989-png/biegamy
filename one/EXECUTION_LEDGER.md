@@ -1,5 +1,8 @@
 # Rejestr wykonania BiegaMy One
 
+B5–B8 • 171eee06 i be3aa5d4 • IMPLEMENTED w One w zakresie własnych przyjętych FIT. [Próba łączona i warunki RC2](ONE_FINAL_GATE.md). Przeniesienie zmian hosta i adaptera na wspólny SHA pozostaje otwarte.
+
+
 APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
 
 P0 • VERIFIED w zakresie syntetycznym One. Dwa ID telefonu i korekta drugiego, jawne przyjęcie partii, izolacja zgód, wycofanie i restart. Ryzyko zmiany podpisu czasu w adapterze Heritage. Kolejny krok należy do integratora Convergence.
@@ -195,3 +198,16 @@ JOURNAL-PAIR • APP-005 • P1 IMPLEMENTED • b219bbf83e28ec875d963a1289c6971f
 Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876 • P0 Pages osobno 19646d4c, test Linux CI zaliczony, oczekuje wspólnego kandydata. P1 zgodność przypięć, P2 APP-005 kadencja biegowa FIT oraz P3 odczyt raportu i zamknięcie spisu kont sprawdzone w zakresie [dowodów](FABLE_FIX.md). P4 WORLD-706 diagnostyka wdrożona, przyczyna otwarta. Dalej identyfikatory wielu aktywności dostawcy i test izolacji korekt. Bez awansu wymagań.
 
 APP-005 • P1 • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • implementacja częściowa. Nazwa, czas całkowity i opcjonalny czas ruchu, kontrola rewizji przed COMMIT, historia, odczyt trenera. Próba dwóch ID na poziomie dziennika. Trwała rekonstrukcja wielu zewnętrznych ID nadal otwarta. [Odbiór korekt i Fable Fix](FABLE_FIX.md)
+
+Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f425bba1 • dwie zgodne kompilacje offline, 26 zasobów, certyfikat jak w 0.10, 8/8 testów, Chrome na assets. Instalacja, aktualizacja i trwałość na Samsungu wymagają telefonu. Convergence RC1 bez potwierdzonego SHA.
+
+[P0 • Samsung 13](ANDROID_P0.md) • BLOCKED od 0.11, kod 8365ede9. Zgłoszenie właściciela powtórzone. Statyczny odbiór pliku nie ustala przyczyny. Brak ADB i wyniku Package Managera. Wydania wstrzymane. Testy Android 10/10 z syntetycznym filtrem kodów.
+
+P0 Samsung • ADB 1.0.41 / Platform-Tools 37.0.3 z kanału stabilnego. Odczyt USB na żądanie właściciela, 13/13 testów lokalnych. Bez połączenia z telefonem. Następny krok w ANDROID_P0.md.
+
+P0 Samsung • wariant Wi-Fi w ANDROID_P0.md. 17/17 testów lokalnych (symulowane parowanie, odmowa i wybór transportu). Wymagany wynik z rzeczywistego telefonu. Wydania nadal wstrzymane.
+
+P0 • [Odczyt Samsunga](SAMSUNG_WERYFIKACJA.md) • pięć odmów −22 dla rozmiaru 0.11, dwie skorelowane z REJECT. Nie zmieniono kwalifikacji ani zabezpieczeń.
+
+
+Android P0 • 7c11b52e71394790bdf1aa056a1e99ca6735127d • BLOCKED. Filtr decyzji i odrębne źródła RC przetestowane. Odbiór wymaga rozpoznania ostrzeżenia, kontroli podpisanego AAB i aktualizacji przez Play na Samsungu. [Kroki](PLAY_INTERNAL.md).

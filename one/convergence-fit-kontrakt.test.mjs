@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
-import {sprawdzKontraktFit} from './genesis/most-fit.mjs'
+import {decyzjaImportu,sprawdzKontraktFit} from './genesis/most-fit.mjs'
 import {tozsamosc} from './convergence/tozsamosc.mjs'
 import {przydzialProfili} from './convergence/profile.mjs'
 import {okrazenia,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
@@ -20,7 +20,7 @@ const START=Date.parse('2026-03-03T08:00:00Z')
 function ekosystem(t,{katalog,zasiej=true}={}){
   const dir=katalog??mkdtempSync(join(tmpdir(),'fit-kontrakt-'))
   if(!katalog)t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const g=genesis(join(dir,'genesis.sqlite')),k=klub(join(dir,'klub.sqlite')),db=new DatabaseSync(join(dir,'heritage.sqlite'))
+  const g=genesis(join(dir,'genesis.sqlite')),k=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaImportu(g,k).ok}),db=new DatabaseSync(join(dir,'heritage.sqlite'))
   if(zasiej){
     for(const id of ['ewa','piotr','ania','iza'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
     for(const [org,zawodnik] of [['bm','ania'],['nowa','iza']]){

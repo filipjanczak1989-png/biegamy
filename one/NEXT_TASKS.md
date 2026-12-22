@@ -1,5 +1,20 @@
 # Wznowienie
 
+RC2 • [przejęcie przez Klaudiusza](ONE_FINAL_GATE.md). Włączyć decyzję Genesis we wszystkich hostach i typ rewizji FIT w Heritage, ponowić bramkę wspólną. A5 zapis dystansu i A9 archiwum dawnych planów bez udostępniania. [Odbiór Intervals](INTERVALS_RC2.md). Wydania Android nadal wstrzymane.
+
+
+**22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
+
+
+[P0 • diagnostyka USB](ANDROID_P0.md). Platform-Tools 37.0.3 już dostępne lokalnie. Oczekujemy raportu z telefonu.
+
+
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
+[Android 0.11-local • procedura odbioru i wynik statyczny](ANDROID_RC_11.md). Kod 8365ede9. Otwarta próba na Samsungu i osobne podłączenie po wskazaniu RC1.
+
+
 APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
 
 Wielo-ID telefonu i port One przeszły odbiór lokalny. Klaudiusz może podłączyć port w Convergence i ponowić odbiór, zwłaszcza korekty czasu, daty i zakresu zgody. Zachować kontrolę rewizji.
@@ -159,3 +174,6 @@ Sprawdź git status -sb i git log -3 --oneline. Uruchom node --test one/terminy.
 ## Punkt wznowienia po poprawce realizatora
 
 W katalogu integracji wykonaj git status -sb i git log -4 --oneline. Odczytaj TEST_RESULTS.md oraz FABLE_HANDOFF.md. Uruchom node --test one/glos.test.mjs one/odcinek.test.mjs i node one/proba.mjs --podcast w środowisku odbiorowym. Następnie sprawdź zmianę wersji zgody między kartami po uruchomieniu głosu systemowego, utratę sieci i Escape podczas oczekiwania. Sprawdź wspólny zegar odcinka z pauzami. Kontynuuj APP-004. Ostatnia pełna regresja jest na df8b03ae.
+
+
+P0 Android • ustalić dokładny komunikat Play Protect bez ponowienia instalacji. Po zgodach i odblokowaniu sprawdzić [RC w testach wewnętrznych](PLAY_INTERNAL.md).

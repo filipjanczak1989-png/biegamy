@@ -3,10 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.1.20"
 }
 
+layout.buildDirectory.set(layout.projectDirectory.dir("build/rc11"))
+
 android {
     namespace = "run.biegamy.one.lab"
     compileSdk = 35
-    sourceSets.getByName("main").assets.srcDir(rootProject.file(".cache/pakiet-v10"))
+    sourceSets.getByName("main").assets.srcDir(rootProject.file(".cache/pakiet-v11"))
     buildToolsVersion = "35.0.0"
 
     compileOptions {
@@ -20,8 +22,8 @@ android {
         applicationId = "run.biegamy.one.lab"
         minSdk = 28
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.10-local"
+        versionCode = 11
+        versionName = "0.11-local"
     }
 }
 

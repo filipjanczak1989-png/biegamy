@@ -1,4 +1,5 @@
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
+import {edytujFit} from './widok-fit.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu,miesiacPlanu} from './okres.mjs'
@@ -232,7 +233,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(przed!==null)zakres.przed=przed
     const h=await api('historiaSerii',zakres)
     const pomiaryWersji=new Map()
-    const historiaFit=!cel&&h.biegi&&el(root,'section','','zapis')
+    const historiaFit=!cel&&Object.hasOwn(h,'biegi')&&el(root,'section','','zapis')
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
     if(historiaFit){
@@ -251,7 +252,17 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
           if(x.termin!==x.data)el(r,'span','Data biegu różni się od terminu planu.','uwaga')
           const otworz=x.dostep&&x.aktualna&&pomiaryWersji.get(x.plan)
-          if(x.dostawca==='fit'&&x.aktywna&&x.dostep&&x.aktualna){
+          if(x.przyjeta){
+            el(r,'span','W dzienniku · wersja '+x.przyjeta+(x.wersja!==x.przyjeta?' · korekta wymaga zatwierdzenia':''))
+            const panel=el(r,'div')
+            przycisk(r,'Popraw lub wycofaj własny FIT',async()=>{
+              const m=await api('pomiary',{id:x.id,plan:x.plan})
+              if(!panel.isConnected)return
+              panel.replaceChildren()
+              edytujFit(panel,{wersja:x.plan,data:x.termin,odcinki:m.odcinki},m,{el,lista,przycisk,api},()=>strona(przed))
+            })
+          }
+          if(x.dostawca==='fit'&&x.aktywna&&(x.dostep&&x.aktualna||x.przyjeta&&x.przyjeta!==x.wersja)){
             const pole=el(r,'div')
             const ref={id:x.id,plan:x.plan,wersja:x.wersja}
             const sprawdz=async()=>{
@@ -264,12 +275,17 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 return
               }
               const token=klucz()
-              el(pole,'p','Zapis lokalny · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Uprawniony trener zobaczy podsumowanie. Bez publikacji.')
+              el(pole,'p','Zapis lokalny · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Dostęp trenera zależy od zgody i historii współpracy. Bez publikacji.')
               const zapisz=async wybor=>{
                 const q={...ref,klucz:token}
-                const decyzja=wybor?await api('rozstrzygnijFit',{...q,wybor,dziennik:info.dziennik,
+                let decyzja
+                try{decyzja=wybor?await api('rozstrzygnijFit',{...q,wybor,dziennik:info.dziennik,
                   dostawca:info.kolizje[0].dostawca,wpis:info.kolizje[0].wpis}):
                   await api('heritage',{typ:'zatwierdzImport',...q})
+                }catch(e){
+                  if(e.message!=='403')throw e
+                  return 'Brak uprawnienia do zatwierdzenia. Sprawdź dopuszczenie organizacji u operatora.'
+                }
                 if(!pole.isConnected)return
                 pole.replaceChildren()
                 el(pole,'strong',wynik(decyzja.stan))

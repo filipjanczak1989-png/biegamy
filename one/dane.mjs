@@ -50,3 +50,7 @@ export const dane={katalog,konta,organizacje:[
   organizacja('klub','Niezależny trener biegowy','pro','#547cde',[osoba('s1','solo',3,370)],['Tablet trenera']),
   organizacja('fit','Przykładowa siłownia','studio','#249777',[osoba('f1','fit',4,320)],['Virtual Ride','Virtual Run'])
 ]}
+
+// Tylko jawnie uruchomione laboratorium One bez Genesis.
+export const laboratoriumFit={dopuszczona:k=>k.rola==='zawodnik'&&konta.some(a=>
+  a.id===k.konto&&a.role.some(r=>r.org===k.org&&r.rola===k.rola))}

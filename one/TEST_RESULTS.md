@@ -1,5 +1,8 @@
 # Wyniki w izolacji
 
+[Wyniki One be3aa5d4 i odtworzenie](ONE_FINAL_GATE.md). 5202 zaliczone, 0 błędów, 1 pominięcie. 140 wykrytych mutacji. Wspólna kopia i test A5/A9 raportowane oddzielnie.
+
+
 APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
 
 Windows, Node 24.12.0. Pełny przebieg 5186 zaliczonych, 0 błędów, 1 pominięcie (migracja gry). Mutacje 32/32 i 138/138. Chrome FIT, SQLite i Heritage z wymaganym zatwierdzeniem przeszły. Wcześniejsze błędy w kontrakcie.
@@ -440,3 +443,12 @@ Na tym SHA, osobny klon lokalny, Node 24.12.0 Windows, 24 składniki OK, restart
 Fable Fix • 2d3b5e695c73b8b3f67ea52863b6333bbfcf0876 • oddzielny klon lokalny Windows Node 24.12.0. Pełny zestaw sekwencyjnie 5177/0/1, celowane 54/54, mutacje 132/132, 27 składników, trzy procesy SQLite, Chrome FIT, telefon WWW, klub, dwie mety. Pierwsze podejście Chrome FIT zatrzymane przed startem przez kontrolę RAM. Oddzielny SHA dla Pages. [Szczegóły](FABLE_FIX.md).
 
 Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • Windows, Node 24.12.0, Chrome 159.0.8154.112. 69 testów celowanych, 27 składników, trzy procesy SQLite. Przed poprawką oba nowe testy korekt nie przeszły, a odrębna próba wykazała brak odrzucenia zapisu po zmianie zgody podczas oczekiwania. Pierwszą próbę kwalifikacji wstrzymał próg RAM. Katalog roboczy dał 5173/6/1. Kontrole 123, 213, 214, 395, 420, 484 skanują też starsze kopie pod one/.odbior lub lokalne binaria, w tym one/serie-lokalne.sqlite. Bez kasowania danych i bez zmiany asercji świeży lokalny klon tego samego SHA dał 5179/0/1 w 742 s (103 zestawy, pominięta migracja gry). Mutacje 32/32 oraz 132/132, Chrome --biegi --fit i pełna próba klubowa OK. Wymuszona pauza gry po 699,5 ms. Dwie pełne trasy poniżej odnoszą się do 2d3b5e69. [Odbiór korekt i Fable Fix](FABLE_FIX.md)
+
+Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f425bba1 • dwie zgodne kompilacje offline, 26 zasobów, certyfikat jak w 0.10, 8/8 testów, Chrome na assets. Instalacja, aktualizacja i trwałość na Samsungu wymagają telefonu. Convergence RC1 bez potwierdzonego SHA.
+
+[P0 • Samsung 13](ANDROID_P0.md) • BLOCKED od 0.11, kod 8365ede9. Zgłoszenie właściciela powtórzone. Statyczny odbiór pliku nie ustala przyczyny. Brak ADB i wyniku Package Managera. Wydania wstrzymane. Testy Android 10/10 z syntetycznym filtrem kodów.
+
+
+Android • 7c11b52e71394790bdf1aa056a1e99ca6735127d • Windows, Node 24.12.0, node --test --test-concurrency=1 one/android*.test.mjs • 21/21, bez pominięć. --przygotuj dla 1 i 0 wygenerował 26 zasobów. --sprawdz wykrył brak Platform 36. Odczyt historyczny na Samsungu API 33 opisuje [diagnoza](SAMSUNG_WERYFIKACJA.md). Brak próby budowania, podpisania, udostępnienia i instalacji RC.
+
+Próba procedury PLAY_INTERNAL.md na zwykłym ZIP z wygenerowanych zasobów potwierdziła zgodność 26 plików i odrzucenie po zmianie bajtu index.html. Sprawdzono składnię trzech bloków PowerShell. Brak weryfikacji rzeczywistego AAB.

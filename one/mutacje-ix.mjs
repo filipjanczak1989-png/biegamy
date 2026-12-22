@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 
 const grupy=[
   ['bramka-fit.test.mjs','bramka-fit.mjs',[
+    ['ok=odpowiedz===true','ok=!!odpowiedz'],
+    ['sprawdz(p.kontekst(s))','void 0'],
     ['!zapis||zapis.podpis===podpis','true'],
     ['wybor.wpis===inny.id','true'],
     ['wybor.dziennik===m.wersja','true'],
@@ -15,7 +17,7 @@ const grupy=[
     ['+widoczne,trwale','+zdarzenia.length,trwale']
   ]],
   ['rejestr-fit.test.mjs','pomiar-biegu.mjs',[
-    ['q.id===idWpisu(args,format)&&!tenSam','!tenSam'],
+    ['q.id===idWpisu(args,format)&&(!tenSam','(!tenSam'],
     ['wiersze.slice(0,20)','wiersze.slice(0,21)'],
     ['JSON.parse(plik.dane)[2].some(Boolean)','true']
   ]],

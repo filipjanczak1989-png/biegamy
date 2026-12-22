@@ -1,5 +1,14 @@
 # Otwarte blokady
 
+B5–B8 • samodzielne One oraz [próba wspólna](ONE_FINAL_GATE.md) to oddzielne zakresy. Do przeniesienia konfiguracja Genesis i adapter Heritage. Cel odległości tylko do odczytu, dawne plany bez FIT bez widoku archiwum. Bez próby Intervals na żywo. Play po RC2 i zgodzie.
+
+
+**22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
+
+
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
 Brak zatwierdzonych oryginałów nowych grafik koncepcyjnych, identyfikatora aktualnej aplikacji sklepowej, JDK i Android SDK, kwalifikacji kamery, telefonu i Chromebooka, potwierdzonej gotowości World, aktywnych praw dostawców i niezależnego audytu. Brak podstaw do publikacji. Dane i zgody rzeczywiste, uprawnienia produkcji, płatności, sprzęt, klucze, migracja i wydanie wymagają oddzielnych decyzji. Niedostępnych materiałów prywatnych nie rekonstruowano.
 
 Supabase CLI, Docker CLI, psql i narzędzia PostgreSQL są dostępne. Nie wykryto domyślnego gniazda Docker Engine. Obecność CLI nie potwierdza bezpiecznego środowiska usług ani równoważności schematów. Nie uruchamiano stosu, rzeczywistych migracji, kont ani usług. Nadal brak wspólnego projektu Android i narzędzi kompilacji.
@@ -67,3 +76,6 @@ Christmas Legacy • 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Do rozszerzenia d
 WORLD-706 • po 600 m w --meta na 20fec08893715b7343738e743dc9f98570690154 pauza ochronna na 706 m. Szczegóły w PERFORMANCE_REPORT.md. Potrzebny zapis kolejnej samoistnej pauzy z nową diagnostyką i porównanie czasów z profilem Chrome. Nie wykazano wspólnej przyczyny z postojem na 1 m lub 565 m.
 
 Tea Spill • APP-005. Nie ma zweryfikowanego pliku zegarka ani autoryzowanego źródła zewnętrznych aktywności. GPX to ślad o ograniczonej dokładności. Ograniczenia i ścieżka bez sprzętu w TEA_SPILL.md. Android 0.10-local pozostaje osobną wersją bez nowego przepływu WWW. Brak odbioru Samsung, OBS i głosu.
+
+
+P0 Android • [VerifyApps 163 i 164](SAMSUNG_WERYFIKACJA.md). Nieznana treść ostrzeżenia i powód drugiej odmowy. [Testy Play](PLAY_INTERNAL.md) wymagają Platform 36, potwierdzenia konta, ID, kluczy i zgód. Wydania pozostają wstrzymane.

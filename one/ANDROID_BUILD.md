@@ -1,5 +1,11 @@
 # Android • decyzja i odtwarzanie
 
+**P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
+
+
+[Android 0.11-local • procedura odbioru i wynik statyczny](ANDROID_RC_11.md). Kod 8365ede9. Otwarta próba na Samsungu i osobne podłączenie po wskazaniu RC1.
+
+
 ## Wynik budowy debug po instalacji SDK
 
 Android • źródła 0f2ab10e73508713db63a63e4104d9501fb17dc1, Windows, JDK 17, Command-line Tools 24.0, Platform 35 r2, Build Tools 35.0.0. Debug 35 zadań w 8 min 54 s. Początkowa powtórka offline zatrzymała się na odmowie zapisu R.jar. Ponowienie poza piaskownicą z --offline --rerun-tasks zakończyło 35 zadań w 1 min 20 s. Oba pliki 4 056 149 B, identyczna lokalna suma SHA-256 przy tym samym lokalnym certyfikacie debug. SprawdzApk.java potwierdził podpis v2, wyrównanie ZIP, uprawnienia, aktywność startową, DEX i 16/16 zasobów. Odrzucił rozbieżność jednego bajtu w kopii index.html. Nie uruchomiono Androida.
@@ -149,3 +155,8 @@ Sprawdzono ZIP w android/.cache/wersje/0.10-local/app-debug.apk. SHA-256 bd5d0ff
 Kolejny pakiet wymaga zatwierdzonego sposobu przekazania wybranego pliku do WebView, powiązania z autoryzowanym planem oraz prób aktualizacji. Nie wystarczy skopiować modułów do assets.
 
 Kontrola lokalnej 0.10 w trakcie Christmas Legacy. Porównano SHA-256 pakietu w katalogu wersji z wynikiem kompilacji, wykonano SprawdzApk.java na JDK 17 oraz apksigner verify --min-sdk-version 33 --max-sdk-version 33 --print-certs dla 0.9 i 0.10. Zgodny certyfikat, podpis v2, wyrównanie ZIP, manifest, uprawnienia, DEX 039 × 3, 42 wpisy, 26 zasobów. Bez próby instalacji. Weryfikacja statyczna dotyczy starego pakietu, bez zmian WWW.
+
+
+## Osobny kanał odbiorowy
+
+[Testy wewnętrzne Google Play i procedura AAB](PLAY_INTERNAL.md). Wydania wstrzymane.

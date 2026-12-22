@@ -506,3 +506,34 @@ test('retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie 
   assert.deepEqual([g,g.numer,r.podstawa.numer,r.map(u=>u.odcisk)],[widzial,2,1,[odcisk(B,klucz)]])
   assert.throws(()=>odtworz({kopia:stara.katalog,cel:join(kopie,'cel'),klucz,dowod:widzial}),e=>e.kod===409&&/starsza niż rejestr/.test(e.message))
 })
+
+// Znalazła to lokalna Astra (aef87216) już po PASS dla 9404d563: profil osoby, która odeszła z organizacji, czekał w pamięci One i po
+// usunięciu konta wracał do migawki przy pierwszym zapisie kogokolwiek innego. Bez nazwy i numeru konta, ale z planem i decyzjami.
+test('konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego',async t=>{
+  const s=srodowisko(t,{docelowy:true})
+  let g=await s.start(g=>{
+    g.utworzKonto(SYSTEM,{id:'szef',nazwa:'Szef'})
+    g.utworzOrganizacje(SYSTEM,{id:'las',nazwa:'Las',wlasciciel:'szef'})
+    for(const id of ['trener','ola','ewa']){
+      g.zarejestruj(SYSTEM,{id,nazwa:id,dostawca:'test',podmiot:id})
+      g.nadajRole('szef',{org:'las',konto:id,rola:id==='trener'?'trener':'zawodnik'})
+    }
+    for(const z of ['ola','ewa'])g.polaczZTrenerem('szef',{org:'las',zawodnik:z,trener:'trener'})
+  })
+  const wejdz=async(id,rola='zawodnik')=>(await s.toz(await s.zetonDla(id),{typ:'wejdz',org:'las',rola})).sesja
+  const migawka=()=>{const db=new DatabaseSync(s.pliki.serie,{readOnly:true});try{return JSON.parse(db.prepare('SELECT dane FROM migawka WHERE id=1').get().dane)}finally{db.close()}}
+  const numer=id=>{const db=new DatabaseSync(s.pliki.heritage,{readOnly:true});try{return db.prepare('SELECT nr FROM one_profile WHERE konto=?').get(id)?.nr}finally{db.close()}}
+  await s.ok('genesis',{typ:'udziel',odbiorca:'trener',zakresy:['plan','treningi'],klucz:'z'},await wejdz('ola'))
+  const nr=numer('ola')
+  assert.ok(migawka().profile.some(p=>p.zakres===nr))
+  await s.ok('genesis',{typ:'opusc',klucz:'x'},await wejdz('ola'))
+  await s.stop()
+  g=await s.start()
+  assert.ok(migawka().profile.some(p=>p.zakres===nr),'uśpiony profil czeka na powrót')
+  const zeton=await s.zetonDla('ola')
+  const u=await s.wejscie({typ:'usunKonto',konto:'ola',zeton,dostawca:'test',dowod:s.dowod('ola'),klucz:'u',potwierdzenie:POTWIERDZENIE})
+  assert.deepEqual([u.s,u.j],[200,{usuniete:true,gotowe:true}])
+  assert.ok(!migawka().profile.some(p=>p.zakres===nr),'po usunięciu profilu nie ma')
+  await s.ok('genesis',{typ:'udziel',odbiorca:'trener',zakresy:['plan','treningi'],klucz:'z2'},await wejdz('ewa'))
+  assert.ok(!migawka().profile.some(p=>p.zakres===nr),'zapis innej osoby nie wskrzesza usuniętego profilu')
+})

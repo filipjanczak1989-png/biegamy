@@ -128,7 +128,7 @@ test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
     if(widziane.has(f)||!existsSync(f))continue
     widziane.add(f)
     const tresc=readFileSync(f,'utf8')
-    for(const [,m] of tresc.matchAll(/(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g))kolej.push(resolve(dirname(f),m))
+    for(const [,m] of tresc.matchAll(/(?:from|import|wymagany)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g))kolej.push(resolve(dirname(f),m))
     for(const [,t] of tresc.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?([\w${}]+)/g))tabele.set(t,relative(katalog,f))
   }
   assert.ok(widziane.size>70&&tabele.size>40)

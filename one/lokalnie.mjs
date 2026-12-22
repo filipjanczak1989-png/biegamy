@@ -18,16 +18,31 @@ function otworz(){
 
 export async function lokalnie(typ,q){
   if(typ==='wlasne')return structuredClone(profil)
-  if(!['seria','krok','archiwum','ocenaSerii','posilek','porcja','kuchnia','dzien','tydzienPosilkow','posilkiDnia'].includes(typ))throw Error('403')
+  if(typ==='probaZapisu'&&q!==undefined&&q!==true)throw Error('400')
+  if(!['probaZapisu','seria','krok','archiwum','ocenaSerii','posilek','porcja','kuchnia','dzien','tydzienPosilkow','posilkiDnia'].includes(typ))throw Error('403')
   const db=await otworz()
   try{
     return await new Promise((ok,blad)=>{
-      const pisz=['krok','ocenaSerii','posilek','porcja','kuchnia'].includes(typ)
+      const pisz=typ==='probaZapisu'?q===true:['krok','ocenaSerii','posilek','porcja','kuchnia'].includes(typ)
       const tx=db.transaction('proby',pisz?'readwrite':'readonly')
       const tabela=tx.objectStore('proby')
       let wynik,problem
       tx.oncomplete=()=>ok(wynik)
       tx.onabort=()=>blad(problem??Error('503'))
+      // Jeden znacznik poza kluczami tygodni. Odczyt nie tworzy brakującego potwierdzenia.
+      if(typ==='probaZapisu'){
+        const klucz='diagnostyka/zapis'
+        if(pisz){
+          const n=crypto.getRandomValues(new Uint32Array(1))[0]
+          tabela.put(n.toString(16).padStart(8,'0').toUpperCase(),klucz)
+        }
+        const r=tabela.get(klucz)
+        r.onsuccess=()=>{
+          wynik=r.result??null
+          if(wynik!==null&&(typeof wynik!=='string'||!/^[A-F0-9]{8}$/.test(wynik)))tx.abort()
+        }
+        return
+      }
       // Oceny są oddzielone od kluczy tygodni używanych od wersji 0.1.
       if(typ==='ocenaSerii'){
         if(!q||typeof q.tydzien!=='string'||typeof q.dataPlanu!=='string'||Object.keys(q).length!==6){
