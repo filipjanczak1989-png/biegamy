@@ -24,6 +24,8 @@ export function decyzjaTrenera(g,{konto,org,rola},typ,cel){
 const ktorykolwiek=(g,org,trener,cel)=>ZAKRESY_TRENERSKIE.some(zakres=>
   g.moze({konto:trener,org,rola:'trener',akcja:'podopieczny.czytaj',cel,zakres}).ok)
 
+// Nowa osoba nie ma jeszcze planu, celu ani tempa. Wartości z profilu wzorcowego byłyby cudze, a One pokazałby je jak własne.
+const PUSTY_PROFIL=()=>({plan:Array(7).fill('Odpoczynek'),cel:null,tempo:null,metry:[],tetno:null})
 // Dane dla platforma(): tożsamość z Genesis, struktura studia ze wzorca One.
 // Organizacja spoza wzorca powstaje z pustego szablonu, nowy zawodnik z profilu wzorcowego.
 // numer(org,konto) przydziela trwały numer profilu po stronie One. Bez niego obsługiwane są
@@ -52,7 +54,7 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
     o.nazwa=g.organizacja(id).nazwa
     const zawodnicy=konta.filter(k=>konteksty.get(k).role.some(r=>r.org===id&&r.rola==='zawodnik'))
     const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))
-    o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,metry:[],tetno:null})
+    o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,...PUSTY_PROFIL()})
     o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:4})
     for(const a of o.osoby){
       const trenerzy=g.trenerzy(SYSTEM,{org:id,zawodnik:a.id})
