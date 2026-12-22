@@ -1,0 +1,39 @@
+--- a/one/convergence/srodowisko.mjs
++++ b/one/convergence/srodowisko.mjs
+@@ -1,2 +1,3 @@
++import {decyzjaImportu} from '../genesis/most-fit.mjs'
+ import assert from 'node:assert/strict'
+ import {once} from 'node:events'
+@@ -41,5 +42,5 @@
+     przygotuj?.(g)
+     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
+-    const uslugi=klub(join(dir,'klub.sqlite'))
++    const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaImportu(g,k).ok})
+     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
+     const wspolna=tozsamosc(g,WZORZEC,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+--- a/one/convergence/proba-aktualizacji.mjs
++++ b/one/convergence/proba-aktualizacji.mjs
+@@ -1,2 +1,3 @@
++import {decyzjaImportu} from '../genesis/most-fit.mjs'
+ // Próba aktualizacji i powrotu: pliki SQLite zapisane przez poprzedni checkpoint otwiera bieżący kod.
+ //   node one/convergence/proba-aktualizacji.mjs [poprzedni commit]
+@@ -56,5 +57,5 @@
+   s.start=async()=>{
+     const g=s.g=genesis(join(dir,'genesis.sqlite'))
+-    const heritage=new DatabaseSync(join(dir,'heritage.sqlite')),uslugi=klub(join(dir,'klub.sqlite'))
++    const heritage=new DatabaseSync(join(dir,'heritage.sqlite')),uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaImportu(g,k).ok})
+     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
+     http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
+--- a/one/hosting/gospodarz.mjs
++++ b/one/hosting/gospodarz.mjs
+@@ -1,2 +1,3 @@
++import {decyzjaImportu} from '../genesis/most-fit.mjs'
+ import {execFile} from 'node:child_process'
+ import {once} from 'node:events'
+@@ -59,5 +60,5 @@
+   const wspolna=tozsamosc(g,dane,{demo:false,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
+     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,dostawcy:[dostawcaBiegaMy({wydawca:logowanie.wydawca,zrodlo,zegar,laboratorium,kluczPubliczny:logowanie.klucz??null})]})})
+-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub),null,heritage,wspolna)
++  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok}),null,heritage,wspolna)
+   http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
+   function kopia(powod='plan'){
