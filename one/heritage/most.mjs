@@ -55,6 +55,18 @@ export function uzgodnij(lista,zmiany){
     return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}
   })
 }
+// Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage.
+// Cel One jest tygodniowy, a bramka FIT dopuszcza importy z wielu tygodni. Liczymy jeden tydzień,
+// ten z ostatnią aktywnością, od poniedziałku według Europe/Warsaw.
+export function tydzienImportu(biegi){
+  const poniedzialek=utc=>{
+    const d=new Date(kluczDaty(new Date(utc))+'T12:00Z')
+    d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
+    return d.toISOString().slice(0,10)
+  }
+  const od=biegi.length?poniedzialek(biegi.at(-1).utc):null
+  return biegi.filter(b=>poniedzialek(b.utc)===od)
+}
 export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
   const one=dziennikOne(db,p,zegar)
   const grupa=spolecznosc(db,{zegar,polityka:porty.limity,porownanie:(podmiot,d,t)=>
@@ -151,7 +163,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
       const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)
       db.prepare('INSERT OR REPLACE INTO heritage_sygnaly VALUES(?,?,?)').run(m.org,m.konto,JSON.stringify(sport))
-      return {celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:m.cel,metry:biegi.map(b=>b.metry)}),
+      return {celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:m.cel,metry:tydzienImportu(biegi).map(b=>b.metry)}),
         historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,

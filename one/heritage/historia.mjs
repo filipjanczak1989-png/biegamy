@@ -60,7 +60,7 @@ export function historia(db,{org,konto}){
   async function ocenMigawke(m,teraz,fakty){
     wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
     const p=odczyt()
-    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany,fakty,sprawdz:m.sprawdzAktualnosc,
+    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,sprawdz:m.sprawdzAktualnosc,
       bezPowtorzen:true})
   }
   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
