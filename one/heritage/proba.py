@@ -62,7 +62,11 @@ with Popen(['node','serwer.mjs','--demo'],cwd=Path(__file__).parent,stdin=PIPE,s
                     expect(a.get_by_text('5 km · 50%',exact=False)).to_be_visible()
                 if n=='Odznaki':
                     expect(a.get_by_text('Pierwszy krok',exact=True)).to_be_visible()
-                    assert a.evaluate('Promise.all([...document.images].map(i=>i.decode())).then(()=>true)')
+                    # Od Heritage VII obrazki ładują się dopiero w polu widzenia. decode() bez przewinięcia czeka bez końca.
+                    for obrazek in a.locator('img').all():
+                        obrazek.scroll_into_view_if_needed()
+                    a.wait_for_function('[...document.images].every(i=>i.complete&&i.naturalWidth>0)')
+                    assert a.evaluate('Promise.race([Promise.all([...document.images].map(i=>i.decode())).then(()=>true),new Promise((_,fail)=>setTimeout(()=>fail(Error("Limit dekodowania obrazów")),15000))])')
             # Drugie logowanie na tym samym koncie wygasza poprzednią kartę.
             c=browser.new_page(viewport={'width':320,'height':800})
             c.route('**/*',lambda route: route.continue_() if route.request.url.startswith(url+'/') else route.abort())

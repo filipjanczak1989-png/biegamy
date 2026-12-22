@@ -1,0 +1,345 @@
+diff --git a/one/convergence/kandydat.mjs b/one/convergence/kandydat.mjs
+index f7390f29..3a46fb15 100644
+--- a/one/convergence/kandydat.mjs
++++ b/one/convergence/kandydat.mjs
+@@ -56,7 +56,7 @@ export const BRAMKI=[
+   {nazwa:'C1 i C2',polecenie:node('--test','--test-reporter=spec','one/heritage/odbior-convergence-iii.mjs'),dowod:log=>testy(log,3)},
+   {nazwa:'Heritage z wymaganym zatwierdzeniem FIT',polecenie:node('one/heritage/odbior.mjs','--wymagaj-zatwierdzenia'),dowod:zawiera(/^16–17 · .+$/m)},
+   {nazwa:'bramka Beta Astry Cloud',polecenie:node('one/convergence/siec.mjs','--',...node('one/heritage/beta.mjs')),
+-    dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===7&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/7'}}},
++    dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===8&&/^proba OK$/m.test(log)&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/8'}}},
+   {nazwa:'restart trzech procesów',polecenie:node('one/odbior-restart.mjs'),dowod:zawiera(/^OK: trzy procesy.+$/m)},
+   {nazwa:'aktualizacja z Convergence III i powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),dowod:zawiera(/^OK · bazy z .+$/m)},
+   {nazwa:'docelowy kontrakt FIT w kopii',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One z łatą.+$/m)},
+diff --git a/one/convergence/srodowisko.mjs b/one/convergence/srodowisko.mjs
+index 53518134..39027211 100644
+--- a/one/convergence/srodowisko.mjs
++++ b/one/convergence/srodowisko.mjs
+@@ -19,7 +19,7 @@ import {bilety} from '../bilety.mjs'
+ import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
+
+ // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
+-export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
++export function srodowisko(t,{moderujeFoto,tryby,docelowy=false,kody=false}={}){
+   const bramka=kody?bilety():undefined
+   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
+   const dostawca=dostawcaTestowy()
+@@ -32,7 +32,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
+     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
+     const uslugi=klub(join(dir,'klub.sqlite'))
+     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
+-    http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
++    http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{moderujeFoto,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+       pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy})}))
+     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
+     http.listen(0,'127.0.0.1')
+diff --git a/one/convergence/start.mjs b/one/convergence/start.mjs
+index 22294748..59e52a7d 100644
+--- a/one/convergence/start.mjs
++++ b/one/convergence/start.mjs
+@@ -41,7 +41,10 @@ if(!process.exitCode){
+   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
+   // Docelowy adapter istniejącego logowania BiegaMy wejdzie tu jako kolejny dostawca, bez laboratorium.
+   const testowy=dostawcaTestowy()
+-  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
++  // Wyłącznie lokalna konsola operatora. Przy restarcie wszystkie przydziały wygasają.
++  const foto=new Set()
++  const moderujeFoto=({org,konto,rola})=>foto.has(JSON.stringify([org,konto,rola]))
++  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{moderujeFoto,demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
+     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[testowy,dostawcaOperatora(bramka)],laboratorium:true})}))
+   const konta=g.spis(SYSTEM).konta
+   const terminal=createInterface({input:process.stdin,output:process.stdout})
+@@ -51,6 +54,15 @@ if(!process.exitCode){
+   console.log('Bramka FIT: "dopusc <organizacja> <powód>" albo "cofnij <organizacja> <powód>". Nie rozszerza listy organizacji w bramce One.')
+   terminal.on('line',t=>{
+     const [slowo,reszta,...powod]=t.trim().split(/\s+/)
++    if(['foto-nadaj','foto-cofnij'].includes(slowo)){
++      const [konto,rola]=powod
++      if(!reszta||powod.length!==2||!['wlasciciel','administrator'].includes(rola))return console.log('foto-nadaj/foto-cofnij organizacja konto rola')
++      const klucz=JSON.stringify([reszta,konto,rola])
++      if(slowo==='foto-cofnij')foto.delete(klucz)
++      else if(g.moze({konto,org:reszta,rola,akcja:rola==='wlasciciel'?'org.zarzadzaj':'org.konfiguruj'}).ok)foto.add(klucz)
++      else return console.log('Odmowa')
++      return console.log('Zmieniono przydział zdjęć.')
++    }
+     if(['dopusc','cofnij'].includes(slowo)&&reszta){
+       const q={org:reszta,bramka:BRAMKA_FIT,powod:powod.join(' ')}
+       try{
+diff --git a/one/convergence/tozsamosc.mjs b/one/convergence/tozsamosc.mjs
+index 4b3bc22f..34e8f1e6 100644
+--- a/one/convergence/tozsamosc.mjs
++++ b/one/convergence/tozsamosc.mjs
+@@ -1,3 +1,4 @@
++import {nadzor} from '../heritage/publikacje.mjs'
+ import {SYSTEM} from '../genesis/genesis.mjs'
+ import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
+ import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
+@@ -23,7 +24,7 @@ const ZARZADCY=['wlasciciel','administrator']
+ // "jakikolwiek zakres trenerski", więc wynik jest przycinany do zakresów zgody każdej osoby.
+ const LISTY=new Set(['pulpit','plan'])
+
+-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null}={}){
++export function tozsamosc(g,wzorzec,{moderujeFoto=()=>false,demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null}={}){
+   const uchwyty=new Map()
+   const dane=()=>daneOne(g,wzorzec,{numer,...(pakiety?{pakiet:pakiety.pakiet}:{})})
+   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
+@@ -115,7 +116,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
+     const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
+     function przytnij(u,a){
+       // Numery okresów zgody zdradzałyby trenerowi, ile razy zawodnik zmieniał decyzję.
+-      const {okresy,...reszta}=a
++      const {okresy,okresZgody,...reszta}=a
+       const w={...reszta,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
+       if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,historia:[],zlecenia:null,cel:null})
+       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})
+@@ -132,6 +133,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
+       else if(w.profil){
+         if(!ma(u,w.profil.id,'treningi'))w.raport=null
+         w.profil=przytnij(u,w.profil)
++        if(w.raport&&!w.profil.zakresy.plan)w.raport.zlecenia=null
+       }
+       return w
+     }
+@@ -167,7 +169,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
+         return p.rozmowa(id,konto)
+       },
+       wynikiPojedynku:p.wynikiPojedynku&&((s,...reszta)=>{sprawdz(s.id);return p.wynikiPojedynku(s,...reszta)}),
+-      genesis:{sprawdz:id=>({...sprawdz(id)}),odnow,surowa:p}}
++      genesis:{maPlan:(id,cel)=>ma(sprawdz(id),cel,'plan'),sprawdz:id=>({...sprawdz(id)}),odnow,surowa:p}}
+   }
+
+   // Polecenia tożsamości. Kontekst (konto, organizacja, aktywna rola) pochodzi z sesji One
+@@ -291,6 +293,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
+   }
+   // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
+   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
+-  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
++  const foto=nadzor(g,{oslona},moderujeFoto,true)
++  return {dane,oslona:foto.oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
+ }
+diff --git a/one/heritage/beta.mjs b/one/heritage/beta.mjs
+index 14ed155f..63b79711 100644
+--- a/one/heritage/beta.mjs
++++ b/one/heritage/beta.mjs
+@@ -22,6 +22,8 @@ if(existsSync('one/convergence-odbior.test.mjs')){
+   node('zgody',['--test','one/heritage/odbior-convergence-iii.mjs'])
+   for(const n of ['relacje','foto'])sprawdz(n,'python3',['-u','one/heritage/izolacja-beta.py','one/heritage/beta-'+n+'.py',join(dir,n)])
+ }else bramki.push({nazwa:'Convergence, zdjęcia, zgody i organizacje',ok:false,powod:'Brak złożenia'})
++sprawdz('proba','python3',['-u','one/heritage/izolacja-beta.py','one/heritage/proba.py'],
++  log=>log.includes('OK · profile')&&log.includes('Hosty'))
+ node('przeplyw',['one/heritage/odbior.mjs'])
+ node('FIT',['one/heritage/odbior.mjs','--wymagaj-zatwierdzenia'])
+ writeFileSync(join(dir,'wyniki.json'),JSON.stringify(bramki,null,2))
+diff --git a/one/heritage/historia.mjs b/one/heritage/historia.mjs
+index 99b9235c..29e62a3a 100644
+--- a/one/heritage/historia.mjs
++++ b/one/heritage/historia.mjs
+@@ -60,7 +60,7 @@ export function historia(db,{org,konto}){
+   async function ocenMigawke(m,teraz,fakty){
+     wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
+     const p=odczyt()
+-    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany,fakty,sprawdz:m.sprawdzAktualnosc,
++    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,sprawdz:m.sprawdzAktualnosc,
+       bezPowtorzen:true})
+   }
+   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
+diff --git a/one/heritage/one.mjs b/one/heritage/one.mjs
+index 73e6bf2b..cf129ecd 100644
+--- a/one/heritage/one.mjs
++++ b/one/heritage/one.mjs
+@@ -1,6 +1,13 @@
++import {typBiegu} from './typ.mjs'
+ import {createHash} from 'node:crypto'
+ import {aktywnosci,wymagaj} from './reguly.mjs'
+
++// Dawny kontrakt odczytu prezentował domyślną nazwę. Nie jest to dowód typu
++// dla reguł odznak. Odróżniamy brak informacji od świadomie wybranego biegu.
++function rodzaj(z,dostawca){
++  if(dostawca==='fit'&&z.typTreningu===undefined)return {typ:'Spokojny',bezTypuFIT:true}
++  return {typ:typBiegu({...z,dostawca})}
++}
+ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
+ const klucz=w=>JSON.stringify([w.dostawca,w.id])
+ // APP-003. One od 27025352 dołącza czas, ruch i nazwę do każdej rewizji.
+@@ -90,6 +97,8 @@ export function dziennikOne(db,p,zegar=Date.now){
+         // a jego zmianę obejmuje podpis samej rewizji.
+         const podpis=lista=>hash([a.zrodlo,v[0].dzien??a.dzien,lista])
+         czasy(v,w,a.dostawca)
++        if(w)wymagaj(w.typTreningu===v.at(-1).typTreningu)
++        for(const z of v)if(z.typTreningu!==undefined)wymagaj(a.dostawca==='fit'&&typeof z.typTreningu==='string')
+         if(stary){
+           const prefiks=v.slice(0,stary.n)
+           wymagaj(v.length>=stary.n&&(podpis(prefiks)===stary.podpis||
+@@ -104,7 +113,7 @@ export function dziennikOne(db,p,zegar=Date.now){
+           Number.isSafeInteger(w.czas)&&w.czas>0)
+         mapa.delete(para)
+         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
+-          metry:z.metry,sekundy:z.czas??w.czas,typ:'Spokojny',utc:z.utc??w.utc,zrodlo:w.zrodlo}))
++          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca),utc:z.utc??w.utc,zrodlo:w.zrodlo}))
+       }
+       // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
+       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)
+diff --git a/one/heritage/pojedynek.mjs b/one/heritage/pojedynek.mjs
+index 60790acc..19f5da52 100644
+--- a/one/heritage/pojedynek.mjs
++++ b/one/heritage/pojedynek.mjs
+@@ -1,3 +1,4 @@
++import {typBiegu} from './typ.mjs'
+ import {wynik} from './postep.mjs'
+ import {wymagaj} from './reguly.mjs'
+
+@@ -9,7 +10,7 @@ export function punkty(importy,{tryb,start,koniec},teraz){
+     const klucz=JSON.stringify([w.dostawca,w.id])
+     wymagaj(!ids.has(klucz)&&['gps','sprzet','recznie'].includes(w.zrodlo))
+     ids.add(klucz)
+-    return {id:String(i),wersja:1,typ:w.typ??'Spokojny',metry:w.metry,sekundy:w.czas,
++    return {id:String(i),wersja:1,typ:w.dostawca==='fit'?typBiegu(w):(w.typ??'Spokojny'),metry:w.metry,sekundy:w.czas,
+       utc:w.utc,zrodlo:w.zrodlo,aktywna:true}
+   })
+   return {wynik:wynik(tryb,zmiany,start,koniec,teraz),wersja:importy.wersja}
+diff --git a/one/heritage/proba.py b/one/heritage/proba.py
+index 5f2bad93..b7d9b89b 100644
+--- a/one/heritage/proba.py
++++ b/one/heritage/proba.py
+@@ -66,7 +66,7 @@ with Popen(['node','serwer.mjs','--demo'],cwd=Path(__file__).parent,stdin=PIPE,s
+                     for obrazek in a.locator('img').all():
+                         obrazek.scroll_into_view_if_needed()
+                     a.wait_for_function('[...document.images].every(i=>i.complete&&i.naturalWidth>0)')
+-                    assert a.evaluate('Promise.all([...document.images].map(i=>i.decode())).then(()=>true)')
++                    assert a.evaluate('Promise.race([Promise.all([...document.images].map(i=>i.decode())).then(()=>true),new Promise((_,fail)=>setTimeout(()=>fail(Error("Limit dekodowania obrazów")),15000))])')
+             # Drugie logowanie na tym samym koncie wygasza poprzednią kartę.
+             c=browser.new_page(viewport={'width':320,'height':800})
+             c.route('**/*',lambda route: route.continue_() if route.request.url.startswith(url+'/') else route.abort())
+diff --git a/one/heritage/publikacje.mjs b/one/heritage/publikacje.mjs
+index 6185d90d..64082da6 100644
+--- a/one/heritage/publikacje.mjs
++++ b/one/heritage/publikacje.mjs
+@@ -6,7 +6,7 @@ const jpeg=b=>Buffer.from(b).toString('base64')
+
+ // Jawne upoważnienie operatora laboratorium oprócz bieżącej roli Genesis.
+ // Brak przydziału lub brak Genesis zamyka kolejkę.
+-export function nadzor(g,tozsamosc,przydzial){
++export function nadzor(g,tozsamosc,przydzial,tylkoFoto=false){
+   return {...tozsamosc,oslona(p){
+     const platforma=tozsamosc.oslona(p)
+     return {...platforma,moderator(id){
+@@ -14,7 +14,7 @@ export function nadzor(g,tozsamosc,przydzial){
+       const {konto,org,rola}=u
+       wymagaj(['wlasciciel','administrator'].includes(rola)&&
+         g.moze({konto,org,rola,akcja:rola==='wlasciciel'?'org.zarzadzaj':'org.konfiguruj'}).ok&&przydzial({konto,org,rola})===true)
+-      return u
++      return {...u,tylkoFoto}
+     }}
+   }}
+ }
+@@ -54,6 +54,10 @@ export function publikacje(db,p,one,grupa){
+     }
+     return lista
+   }
++  // Sprawdzaj bieżącą publikację także po pobraniu kolejki przez moderatora.
++  const oczekujace=` FROM hv_media f JOIN hv_wpisy w ON w.org=f.org AND w.id=f.wpis AND w.autor=f.autor
++    WHERE f.org=? AND f.stan='oczekuje' AND json_extract(w.dane,'$.widok') IN ('publiczny','znajomi')
++    AND NOT coalesce(json_extract(w.dane,'$.ukryty'),0)`
+   const pola={dodajFoto:['id','klucz','jpeg'],usunFoto:['id','foto'],pokazFoto:['id','mini'],
+     uprawnienia:[],kolejka:['po'],decyzja:['id','komentarz','nr','ukryty','powod','wersja'],ocenFoto:['id','tak']}
+   const dostepne=new Set(Object.keys(pola))
+@@ -103,23 +107,24 @@ export function publikacje(db,p,one,grupa){
+       }
+       return {jpeg:jpeg(pliki.czytaj(s,id,q.mini===true).bytes)}
+     }
+-    const {org,konto}=moderator(s)
++    const {org,konto,tylkoFoto,rola}=moderator(s)
+     if(typ==='ocenFoto'){
+       wymagaj(typeof q.tak==='boolean'&&typeof id==='string',400)
+-      const w=db.prepare("SELECT autor FROM hv_media WHERE org=? AND id=? AND stan='oczekuje'").get(org,id)
++      const w=db.prepare('SELECT f.autor'+oczekujace+' AND f.id=?').get(org,id)
+       wymagaj(w&&w.autor!==konto)
+       db.exec('BEGIN IMMEDIATE')
+       try{
+         if(q.tak)pliki.zatwierdz(s,org,id)
+         else db.prepare("UPDATE hv_media SET obraz=NULL,mini=NULL,hash=NULL,stan='usunięte' WHERE org=? AND id=?").run(org,id)
+         db.prepare('INSERT INTO hv_moderacja(org,id,rodzic,dane) VALUES(?,?,?,?)')
+-          .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,konto,czas:Date.now()}))
++          .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,konto,rola,czas:Date.now()}))
+         moderator(s)
+         db.exec('COMMIT')
+       }catch(e){db.exec('ROLLBACK');throw e}
+       return {ok:true}
+     }
+     if(typ==='decyzja'){
++      wymagaj(!tylkoFoto)
+       const {komentarz=null,ukryty,powod,nr}=q
+       const w=db.prepare("SELECT dane FROM hv_wpisy WHERE org=? AND id=?").get(org,id)
+       wymagaj(w&&JSON.parse(w.dane).widok!=='prywatny'&&(JSON.parse(w.dane).rewizja??0)===q.wersja,409)
+@@ -127,8 +132,9 @@ export function publikacje(db,p,one,grupa){
+       return {ok:true}
+     }
+     wymagaj(Number.isSafeInteger(q.po??0)&&(q.po??0)>=0,400)
+-    const zdjecia=db.prepare(`SELECT id,mini FROM hv_media WHERE org=? AND stan='oczekuje' AND autor<>? ORDER BY czas,id LIMIT 6`)
++    const zdjecia=db.prepare('SELECT f.id,f.mini'+oczekujace+' AND f.autor<>? ORDER BY f.czas,f.id LIMIT 6')
+       .all(org,konto).map(r=>({id:r.id,jpeg:jpeg(r.mini)}))
++    if(tylkoFoto)return {zdjecia,zgloszenia:[]}
+     const zgloszenia=db.prepare(`SELECT w.id,coalesce(json_extract(w.dane,'$.rewizja'),0) wersja,c.id komentarz,coalesce(c.dane,w.dane) dane,
+       group_concat(json_extract(z.dane,'$.powod'),' · ') powody,
+       (SELECT count(*) FROM hv_moderacja m WHERE m.org=w.org AND m.rodzic=w.id
+diff --git a/one/heritage/typ.mjs b/one/heritage/typ.mjs
+new file mode 100644
+index 00000000..f8b5d8c8
+--- /dev/null
++++ b/one/heritage/typ.mjs
+@@ -0,0 +1,14 @@
++import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
++import {wymagaj} from './reguly.mjs'
++
++// Oryginalny typ zostaje w dzienniku. Dla licznika biegów bez osobnej
++// kategorii stosujemy klasę „inny” (bez punktów za spokojny, tempo i interwały).
++export function typBiegu(z){
++  if(z.typTreningu===undefined)return z.dostawca==='fit'?'Wybieganie':'Spokojny'
++  const t=z.typTreningu
++  if(isRunType(t))return t
++  if(t==='Spokojny bieg')return 'Spokojny'
++  if(t==='Długi bieg')return 'Długi'
++  wymagaj(['Rytmy','Bieg ciągły','Podbiegi','Fartlek','Trening mieszany'].includes(t))
++  return 'Wybieganie'
++}
+diff --git a/one/pomiar-biegu.mjs b/one/pomiar-biegu.mjs
+index f96edf70..cb60da16 100644
+--- a/one/pomiar-biegu.mjs
++++ b/one/pomiar-biegu.mjs
+@@ -280,7 +280,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
+       Number.isSafeInteger(metry)&&metry>0&&metry<=10000000&&stoperMs>0&&stoperMs<=koniec-utc,409)
+     const strefa='Europe/Warsaw'
+     return {dostawca:'fit',id:ref.id,plan:ref.plan,partia:ref.wersja,pierwszy,
+-      bieg:b.id,trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
++      bieg:b.id,typTreningu:b.typ,trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
+       dzien:new Date(utc).toLocaleDateString('sv-SE',{timeZone:strefa}),
+       proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia'}
+   }
+diff --git a/one/serwer.mjs b/one/serwer.mjs
+index 8c2e6949..9d3dd63a 100644
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -253,6 +253,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
+         }
+         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
+       }else wynik=p.wykonaj(sesja,typ,q)
++      // Numery zleceń są potrzebne wewnętrznie do rozliczenia serii.
++      // W odpowiedzi HTTP obowiązuje osobna zgoda na plan.
++      if(typ==='raportSerii'&&tozsamosc&&!p.genesis.maPlan(sesja,q.cel))wynik.zlecenia=null
+       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT
+       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
+       if(heritage&&(['importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
+diff --git a/one/terminy.mjs b/one/terminy.mjs
+index c8bd5f32..f79e7e09 100644
+--- a/one/terminy.mjs
++++ b/one/terminy.mjs
+@@ -312,7 +312,7 @@ export function terminy(db,wycofajImport){
+     }
+     return dni
+   }
+-  const poWersji=zapytanie(`SELECT id,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
++  const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
+     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
+   return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+ }

@@ -22,6 +22,8 @@ if(existsSync('one/convergence-odbior.test.mjs')){
   node('zgody',['--test','one/heritage/odbior-convergence-iii.mjs'])
   for(const n of ['relacje','foto'])sprawdz(n,'python3',['-u','one/heritage/izolacja-beta.py','one/heritage/beta-'+n+'.py',join(dir,n)])
 }else bramki.push({nazwa:'Convergence, zdjęcia, zgody i organizacje',ok:false,powod:'Brak złożenia'})
+sprawdz('proba','python3',['-u','one/heritage/izolacja-beta.py','one/heritage/proba.py'],
+  log=>log.includes('OK · profile')&&log.includes('Hosty'))
 node('przeplyw',['one/heritage/odbior.mjs'])
 node('FIT',['one/heritage/odbior.mjs','--wymagaj-zatwierdzenia'])
 writeFileSync(join(dir,'wyniki.json'),JSON.stringify(bramki,null,2))
