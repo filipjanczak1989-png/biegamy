@@ -1,5 +1,8 @@
 # Instalacja 0.6-local • Samsung z Androidem 13
 
+[P0 • diagnostyka USB](ANDROID_P0.md). Platform-Tools 37.0.3 już dostępne lokalnie. Oczekujemy raportu z telefonu.
+
+
 **P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
 
 

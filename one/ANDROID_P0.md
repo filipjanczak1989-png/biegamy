@@ -1,5 +1,17 @@
 # P0 • Samsung Android 13 • wydania wstrzymane
 
+## Aktualizacja • odczyt USB jednym kliknięciem
+
+Oficjalne Platform-Tools 37.0.3 (ADB 1.0.41) zainstalowano wyłącznie w one/android/.cache/sdk/platform-tools. Nie zmieniono systemowego PATH. Na komputerze Filipa korzystaj z pliku DIAGNOZA-BIEGAMY.cmd na pulpicie. Starsze informacje o braku ADB dotyczą wcześniejszego odbioru.
+
+1. Podłącz odblokowanego Samsunga kablem danych. Włącz debugowanie USB tylko na czas próby.
+2. Uruchom DIAGNOZA-BIEGAMY.cmd na pulpicie i zaakceptuj na telefonie połączenie z własnym komputerem. Program czeka na zgodę około 90 sekund.
+3. Pierwszy odczyt obejmuje ostatnie 2000 wierszy logcat z buforów main i system. Następnie program obserwuje nowe wpisy przez 2 minuty. Enter kończy odczyt wcześniej. Nie rozpoczyna instalacji. Jeśli poprzednia próba nadal trwa, nie otwieraj następnej. Bez ponownej próby w tym czasie w logach może nie być już odpowiedniego zdarzenia.
+4. Przekaż raport BiegaMy-Diagnoza-*.txt z pulpitu i treść komunikatu telefonu. NIEPRZYPISANY nie wskazuje pewnej przyczyny. Po odłączeniu wyłącz debugowanie USB. Nie wyłączaj Play Protect.
+
+Dostęp do ADB tylko przez przypięty lokalny plik. Testy syntetyczne przez node --test one/android*.test.mjs obejmują autoryzację, wybór transportu, odrzucenie innego producenta i filtr. Bez próby sprzętowej. Ręczne polecenia adb w dalszej części wymagają wskazania pełnej ścieżki do adb.exe. Wydania pozostają wstrzymane.
+
+
 Filip zgłosił powtórne oczekiwanie bez zakończenia instalacji 0.11. Poprzednio wystąpił podobny objaw. Do czasu diagnostyki nie budować kolejnego wydania. Nie zakładać wspólnej przyczyny. Brak wyniku instalatora, potwierdzenia kopii na urządzeniu, danych o poprzedniej instalacji i wersji One UI.
 
 ## Najkrótsza próba dla Filipa

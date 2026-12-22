@@ -199,3 +199,5 @@ APP-005 • P1 • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • implementacja cz
 Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f425bba1 • dwie zgodne kompilacje offline, 26 zasobów, certyfikat jak w 0.10, 8/8 testów, Chrome na assets. Instalacja, aktualizacja i trwałość na Samsungu wymagają telefonu. Convergence RC1 bez potwierdzonego SHA.
 
 [P0 • Samsung 13](ANDROID_P0.md) • BLOCKED od 0.11, kod 8365ede9. Zgłoszenie właściciela powtórzone. Statyczny odbiór pliku nie ustala przyczyny. Brak ADB i wyniku Package Managera. Wydania wstrzymane. Testy Android 10/10 z syntetycznym filtrem kodów.
+
+P0 Samsung • ADB 1.0.41 / Platform-Tools 37.0.3 z kanału stabilnego. Odczyt USB na żądanie właściciela, 13/13 testów lokalnych. Bez połączenia z telefonem. Następny krok w ANDROID_P0.md.
