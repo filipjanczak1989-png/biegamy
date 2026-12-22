@@ -1,78 +1,72 @@
-# Kandydat do zamkniętej Bety
+# Macierz wydania zamkniętej Bety
 
-> **Ten commit to checkpoint naprawczy Zero Ghosts, a nie RC2.** RC2 pozostaje zablokowane do pozytywnego, niezależnego odbioru. Opis: `ZERO-DUCHOW.md`.
+Stan na 22.12.2026, dla RC2 (`RC2.md`). **To nie jest wydanie.** Zielony przebieg programu `kandydat.mjs` pozwala przekazać commit do odbioru i nie podnosi żadnego stopnia w tej tabeli. Wydanie ogłasza wyłącznie Filip.
 
-**To nie jest wydanie.** To złożenie, które przechodzi komplet prób laboratoryjnych na danych syntetycznych i nadaje się do niezależnego odbioru. Program `kandydat.mjs` nigdy nie ogłasza wydania, a jego zielony wynik nie zamyka żadnej blokady z listy poniżej. Wydanie może ogłosić wyłącznie Filip, po odbiorze przez kogoś innego niż autor kodu.
+## Stopnie
 
-## Skład
+| Stopień | Znaczenie |
+|---|---|
+| laboratoryjnie | działa u autora na danych syntetycznych. Brakuje odbioru kogoś innego albo przyjęcia przez właścicielkę modułu |
+| do rzeczywistego odbioru | kod i instrukcja są gotowe. Brakuje prawdziwego środowiska, sprzętu, podpisu albo decyzji |
+| odebrane na prawdziwym środowisku | sprawdzone tam, gdzie będzie działać |
+| do wydania | odebrane i zatwierdzone przez dyrektora |
 
-| Składnik | Gałąź | Commit |
+Dziś żadna blokada nie jest odebrana na prawdziwym środowisku.
+
+## 15 blokad
+
+| Nr | Blokada | Stopień | Dowód dzisiaj | Kto | Zależy od | Co zostało |
+|---|---|---|---|---|---|---|
+| B1 | Niezależny audyt Genesis, Convergence i hostingu | laboratoryjnie | `one/genesis-*.test.mjs`, mutacje Genesis i Convergence, grupa Genesis z zestawu Astry Cloud | Astra Cloud | nominowany SHA RC2 | Raport z audytu dla tego SHA |
+| B2 | Niezależny zestaw RC2 bez kalibracji | laboratoryjnie | Zero Ghosts z PASS dla `9404d563`. Scenariusze 20/20 i 15/15 w tym złożeniu | Astra Cloud | nominowany SHA, decyzja o próbie `usuwanie.mjs` (`RC2.md`) | Pełny przebieg `odbior.py` |
+| B3 | Logowanie kontem BiegaMy.run | do rzeczywistego odbioru | `genesis-logowanie`, `genesis-wydawca`, `convergence-sesje`, próba w Chromium, 17 kroków odbioru na atrapie z prawdziwym Postgresem | Filip, potem Klaudiusz | zgoda na trzeci projekt Supabase | Jedno polecenie z `one/supabase-test/SUPABASE-TEST.md` na pustym projekcie. Potem odczyt trzech ustawień produkcji |
+| B4 | Hosting | do rzeczywistego odbioru | Próba instalatora, próba usługi w ograniczeniach systemd, utrata serwera i odtworzenie przez HTTPS, pomiar dla 20, 50 i 100 osób (`one/hosting/VPS.md`) | Filip | zakup serwera, subdomena, druga lokalizacja | Instalator na prawdziwym serwerze i pierwsze próbne odtworzenie |
+| B5 | Zmiany w plikach One i Heritage przyjęte przez właścicielki | laboratoryjnie | One `900aaa12` przyjęło większość wcześniejszych prób. Nowe opisuje `CONVERGENCE.md` | lokalna Astra, Astra Cloud | publikacja RC2 | Przyjęcie albo własny odpowiednik listy z `CONVERGENCE.md` |
+| B6 | Bramka FIT decyzją operatora | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit-kontrakt`, `genesis-fit`, grupa kontrakty | lokalna Astra, odbiór Astra Cloud | B2, B4 | Dopuszczenie pierwszej organizacji na serwerze |
+| B7 | Zawodnik wycofuje własny bieg bez trenera | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, `convergence-rc2`, próba B7 z `rc2-gate/historia.mjs` | lokalna Astra, odbiór Astra Cloud | B2 | Próba z prawdziwym plikiem z zegarka |
+| B8 | Typ treningu w dzienniku i odznakach | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, grupy korekta i odznaki | lokalna Astra, odbiór Astra Cloud | B2 | Decyzja, czy „Bieg ciągły” liczy się jako Tempo |
+| B9 | Moderacja i odwołania | do rzeczywistego odbioru | Wyznaczanie osób, kolejka, decyzja z uzasadnieniem i odwołanie rozpatrywane przez inną osobę. `convergence-moderacja`, grupa moderacja | Filip | druga osoba do odwołań | Wskazanie drugiej osoby i zatwierdzenie zasad w `REGULAMIN-BETY.md` |
+| B10 | Prywatność i retencja | do rzeczywistego odbioru | Eksport i usunięcie w pięciu bazach, kopiach i drugiej lokalizacji, PASS dla ZG1 do ZG7. Projekty dokumentów w `one/dokumenty` | Filip z prawnikiem | przegląd prawny | Zatwierdzenie terminów, polityki, regulaminu, wieku i sposobu zgody na dane o zdrowiu |
+| B11 | Prawdziwy sprzęt | laboratoryjnie | Wyłącznie Linux i Chrome bez okna. Androida, Windowsa, OBS i zegarka nikt jeszcze nie sprawdził | Filip, lokalna Astra | wydanie One na urządzenia | Odbiór na telefonie, komputerze w studiu i z prawdziwym plikiem FIT |
+| B12 | Publikacja `main` nie wystawia katalogu `one` | do rzeczywistego odbioru | PR #10 scalony 22.12.2026 o 10:25, wdrożenie przeszło. Test `blizna-319` z prawdziwym rsync w tym złożeniu | Filip, odbiór Astra Cloud | nic | Potwierdzenie audytorki. Katalogu `one` na `main` nie ma, więc wykluczenia nie widać jeszcze w praktyce |
+| B13 | Pojemność ponad 100 osób i sesji | do rzeczywistego odbioru | Przyjęte w One. `convergence-pojemnosc`, obciążenie 20, 50 i 100 osób | lokalna Astra, pomiar Filip | B4 | Pomiar na kupionym serwerze |
+| B14 | Cel tygodnia, własne zajęcia i wejścia studia | laboratoryjnie | `convergence-cel`, `convergence-studio`, próba `proba-studia.py` w Chromium, `rc2-gate/studio.mjs` | lokalna Astra | B5 | Przyjęcie trzech kontraktów w One |
+| B15 | Plany po zmianie trenera zostają u zawodnika | laboratoryjnie | `convergence-cel`, próba B15 z `rc2-gate/historia.mjs`, ekran w `proba-studia.py` | lokalna Astra | B5 | Przyjęcie kontraktu w One |
+
+Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
+
+## Decyzje, na które czekamy
+
+| Decyzja | Propozycja | Co blokuje |
 |---|---|---|
-| One z portem zatwierdzania FIT | codex/biegamy-one-integration | `8e84fd28` |
-| Heritage RC2 (Preview) | codex/heritage-integration-preview | `a63a5f5f` |
-| Genesis | codex/biegamy-genesis-foundation | `67c159a` |
-| Kandydat RC1 | codex/biegamy-convergence-lab | `5a5bc2e` |
-| Cloud Lab | codex/biegamy-cloud-lab | celowo niewłączony |
+| Trzeci projekt Supabase do prób | wstrzymać stary testowy albo wykupić plan płatny | B3 |
+| Serwer | mały VPS w Unii, od około 20 zł brutto miesięcznie | B4 |
+| Druga lokalizacja kopii | inny dostawca niż serwer | B4, B10 |
+| Gdzie trafia świadek usunięć | prywatny kanał powiadomień na telefonie i skrzynka, do której serwer nie ma dostępu | B4, B10 |
+| Osobna aplikacja intervals.icu dla One | tak, bo stara obsługuje użytkowników BiegaMy.run | zegarki w Becie |
+| Retencja rejestru usunięć | 90 dni | B10 |
+| Pozostałe terminy | tabela w `one/dokumenty/RETENCJA.md` | B10 |
+| Zgoda na dane o zdrowiu (tętno, odczucia, posiłki) | osobny ekran zgody przed pierwszym zapisem. Alternatywa: w pierwszej Becie nie przyjmować tętna i ukryć posiłki oraz odczucia | B10 |
+| Najniższy wiek | 18 lat w Becie | B10 |
+| Druga osoba do odwołań | ktoś inny niż Filip, bo system nie pozwala rozpatrzyć odwołania od własnej decyzji | B9 |
+| „Bieg ciągły” jako Tempo w odznakach | do decyzji Filipa | B8 |
 
-Program sprawdza ten skład w historii gita przy każdym uruchomieniu, także to, że nie ma w niej żadnego commitu Cloud Lab.
+## Kolejność
 
-## Odtworzenie
+1. B1 i B2: niezależna kwalifikacja RC2.
+2. B5, B14 i B15: przyjęcie kontraktów. Można równolegle.
+3. B3 i B4: projekt testowy i serwer. Można zacząć od razu po zgodzie, bo nie wymagają danych użytkowników.
+4. B9 i B10: zasady i dokumenty przed zaproszeniem pierwszej osoby.
+5. B11 na wersji, która ma trafić do ludzi.
+6. Zgoda dyrektora i osobny commit otwierający tryb `beta` (`one/hosting/decyzje.mjs`).
 
-Czysta kopia repozytorium z historią, Linux, Node 24.12.0, Python z Playwright, Chrome, a do próby hostingu także caddy, age i rsync.
+## Odtworzenie prób
 
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
-node one/convergence/kandydat.mjs              # 11 bramek
-node one/convergence/kandydat.mjs --mutacje    # to samo i sześć zestawów mutacji
-node one/convergence/kandydat.mjs --mutacje --logi /ścieżka/poza/repo   # po przerwaniu ta sama komenda wznawia pracę
+node one/convergence/kandydat.mjs                                       # 11 bramek
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo   # to samo i siedem zestawów mutacji
 ```
 
-Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, przerwanie, brak programu i niezatwierdzone zmiany w drzewie dają niezaliczenie. Wznowienie przyjmuje tylko wyniki tego samego commita, których log nadal zawiera dowód. Sprawdza to `convergence-kandydat.test.mjs`.
-
-## Otwarte blokady
-
-| Nr | Blokada | Stan dzisiaj | Kto | Co ją zamyka |
-|---|---|---|---|---|
-| B1 | Niezależny audyt Genesis, Convergence i hostingu | Kod sprawdzał jego autor i zestawy Astry Cloud. Doszło logowanie, usuwanie danych i kopie zapasowe, czyli to, co audytu wymaga najbardziej | audytor inny niż autor kodu | Raport z audytu dla dokładnego SHA kandydata |
-| B2 | Niezależny odbiór Zero Ghosts i zestaw RC2 na dokładnym SHA | Audyt `ba253948` zablokował `49e5fcff`: usunięte konto wracało z kopii. Tutaj jej testy przechodzą bez zmian, ale o wyniku rozstrzyga ona | Astra Cloud | PASS dla dokładnego SHA tego checkpointu, potem powtórka zestawu na nominowanym RC2 |
-| B3 | Adapter logowania sprawdzony tylko u próbnego wydawcy | Adapter, sesje, drugi składnik i ekrany działają. Istniejące konta wchodzą bez ponownej rejestracji. Brakuje kontaktu z prawdziwym Supabase | Filip, potem Genesis | Rodzaj klucza podpisu sprawdzony w panelu, próba na osobnym pustym projekcie, commit otwierający tryb `beta`. Szczegóły: `KONTA-BIEGAMY.md` |
-| B4 | Hosting istnieje jako projekt i narzędzia, nie jako serwer | Architektura, HTTPS, kopie, nadzór i wycofywanie są sprawdzone na komputerze próbnym. Bez sieci zewnętrznej i bez systemd | Filip | Serwer, subdomena, druga lokalizacja, klucz prywatny kopii, pierwsze próbne odtworzenie. Szczegóły: `one/hosting/HOSTING.md` |
-| B5 | Próby kontraktu One istnieją tylko na tej gałęzi | Heritage swoje przyjął. Zostają zmiany w `serwer.mjs`, `platforma.mjs`, `panel.mjs`, `pomiar-biegu.mjs`, `terminy.mjs`, a po audycie także w `bramka-fit.mjs`, `klub.mjs` i `archiwum.mjs`. Najpilniejsza: odejście osoby z rezerwacją zatrzymuje start One | lokalna Astra | Przyjęcie albo własny odpowiednik na gałęzi One. Lista w CONVERGENCE.md |
-| B6 | Bramka FIT w nowych organizacjach działa jako próba, a nie w One | Zasada zatwierdzona: operator dopuszcza jawnie. Na tej gałęzi działa w całym przepływie, także z testami Astry Cloud. Gałąź One jej jeszcze nie ma | lokalna Astra | Przyjęcie czterech zmian w `bramka-fit.mjs` i `klub.mjs` |
-| B7 | Zawodnik nie wycofa zatwierdzonego biegu bez zgody trenera | Po odebraniu zgody albo zmianie trenera wycofanie i korekta są odrzucane, a bieg dalej się liczy | lokalna Astra | Wycofanie własnego wpisu jako operacja ochronna, niezależna od zgody i współpracy |
-| B8 | Typ treningu zapisuje tylko ta gałąź | Heritage czyta typ i nie liczy już interwałów jako spokojnych biegów. Po stronie One to dwa miejsca, na razie jako próba tutaj | lokalna Astra | Przyjęcie `typTreningu` na gałęzi One |
-| B9 | Zasady moderacji i procedura odwołania | Wyznaczanie osób działa, a kolejka zdjęć i zgłoszeń jest dla nich otwarta. Nie ma zasad dla użytkowników ani drogi odwołania | Filip, ekran lokalna Astra | Krótki regulamin treści, kto rozpatruje odwołanie, kto jest pierwszym moderatorem |
-| B10 | Okres przechowywania i polityka prywatności One | Kopia danych, usunięcie konta i ochrona przed powrotem z kopii czekają na niezależny odbiór (B2). Nie ustalono, jak długo trzymać dowody zgód i rejestr usunięć (propozycja: 90 dni), a polityka BiegaMy.run opisuje inne zasady niż One | Filip z prawnikiem | Dokumenty dla One przed pierwszą prawdziwą osobą. Lista pytań: `DANE-OSOBOWE.md`, `ZERO-DUCHOW.md` |
-| B11 | Odbiór na prawdziwym sprzęcie | Wszystkie próby biegły na Linuksie z Chrome bez okna | Filip z lokalną Astrą | Android, Windows, OBS i plik z prawdziwego zegarka |
-| B13 | Pojemność One: 99 profili i 100 sesji | Na tej gałęzi oba limity są zniesione jako próba (130 osób naraz). Gałąź One nadal je ma | lokalna Astra | Przyjęcie po jednej zmianie w `archiwum.mjs` i `platforma.mjs` |
-| B14 | One nie ma poleceń celu tygodnia, zajęć i wejść | Nowa osoba zaczyna od pustego tygodnia, ale celu nie ustawi. Nowe studio widzi zajęcia z danych próbnych, a każda osoba 4 wejścia | lokalna Astra | Polecenia: cel tygodnia, własne zajęcia, przyznanie wejść. Do tego czasu Beta bez modułu studia |
-| B15 | Po zmianie trenera zawodnik traci z widoku otrzymane plany | Decyzja z 22.12 mówi, że je zachowuje. Dane zostają w bazie, ale kalendarz biegów pokazuje tylko obecnego trenera | lokalna Astra | Dawne biegi i plany do odczytu u zawodnika. Krok 12 scenariusza zaliczony |
-
-Zamknięta: **B12**, publikacja main wystawiłaby katalog one. Filip scalił PR #10 22.12.2026 o 10:25, wdrożenie i CI przeszły.
-
-## Co wchodzi do RC2
-
-Astra Cloud swoją część oddała i jest ona w tym złożeniu. RC2 czeka na jej PASS dla Zero Ghosts i na lokalną Astrę. Kolejność według skutków dla ludzi, szczegóły w `CONVERGENCE.md`:
-
-| Zadanie | Po co |
-|---|---|
-| A18. Odejście osoby z rezerwacją nie może zatrzymywać startu One | dziś jedna osoba potrafi wyłączyć serwer wszystkim |
-| A9. Zawodnik widzi dawne biegi i plany po zmianie trenera (B15) | decyzja z 22.12 |
-| A13. Zawodnik sam wycofuje własny bieg (B7) | jego dane, jego decyzja |
-| A12 i A20. Bramka FIT pyta gospodarza (B6), ponad sto osób (B13) | gotowe próby, wystarczy przyjąć |
-| A5. Cel tygodnia i tempo (B14) | pierwszy dzień nowej osoby |
-| A14 i A23. Typ treningu w dzienniku, bez śladów planu w raportach (B8) | gotowe próby, wystarczy przyjąć |
-| A19. Zapomnienie usuniętego konta | warunek usuwania danych |
-
-Składanie RC2: One z nową gałęzią lokalnej Astry, potem Heritage, potem Genesis, bez Cloud Lab. Moje próby kontraktu ustępują jej wersjom plik po pliku. Potem komplet bramek z mutacjami, zestaw Astry Cloud bez trybu kalibracji i dopiero wtedy nominacja jednego commita do audytu (B1).
-
-## Proponowana kolejność
-
-1. B2: niezależny odbiór Zero Ghosts. Bez PASS nic dalej nie rusza.
-2. B5 (awaria startu, A18), B6, B8 i B13: lokalna Astra. Poprawki Astry Cloud są już włączone. RC2 powstanie, gdy dojdą jej zmiany.
-3. B7, B14 i B15: to, co zawodnik i studio zobaczą pierwszego dnia i po zmianie trenera.
-4. B3 i B4: panel Supabase, projekt próbny, serwer i subdomena. Można zacząć równolegle, bo nie wymagają danych użytkowników.
-5. B1: niezależny audyt RC2 na jednym commicie.
-6. B9 i B10: zasady i dokumenty przed zaproszeniem pierwszej osoby.
-7. B11: na końcu, na wersji, która ma trafić do ludzi.
+Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, krok częściowy, przerwanie, brak programu i niezatwierdzone zmiany w drzewie dają niezaliczenie. Po przerwaniu ta sama komenda wznawia pracę i przyjmuje tylko wyniki tego samego commita, których log nadal zawiera dowód.

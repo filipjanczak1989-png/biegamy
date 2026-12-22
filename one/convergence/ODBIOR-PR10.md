@@ -1,8 +1,8 @@
 # Odbiór PR #10: katalog `one` poza publiczną stroną
 
-Data odbioru: 22.12.2026. Gałąź `codex/pages-exclude-one`, commit `19646d4c`, baza `main` `a6d4c09e`. Odbiór na Linuksie z prawdziwym rsync, bez wdrożenia i bez zmian w PR.
+**Stan: scalone.** Filip scalił PR #10 22.12.2026 o 10:25 (`main` `22628977`). Wdrożenie i CI przeszły. RC2 zawiera ten `main`, więc ochrona i jej test są też w tym złożeniu.
 
-**Werdykt: zmiana jest poprawna i gotowa do scalenia. Scalenie czeka na osobną zgodę dyrektora, bo uruchomi wdrożenie BiegaMy.run.**
+Poniżej odbiór sprzed scalenia: gałąź `codex/pages-exclude-one`, commit `19646d4c`, baza `main` `a6d4c09e`. Linux z prawdziwym rsync, bez wdrożenia i bez zmian w PR. Zmiana była poprawna i gotowa do scalenia.
 
 ## Co zmienia
 
@@ -20,21 +20,12 @@ Jeden commit, trzy pliki (+50, −3): wykluczenie `/one/` w kroku budowy artefak
 
 Dlaczego to ważne: pliki laboratorium trafiłyby pod ten sam adres, pod którym przeglądarki trzymają sesje logowania użytkowników BiegaMy.run.
 
-## Co uruchomi scalenie
+## Co uruchamiało scalenie
 
 - `deploy.yml` startuje przy każdym pushu do `main`, bez wyjątków dla plików. **Scalenie PR #10 oznacza wdrożenie.**
 - Wdrożenie będzie jednak puste: od ostatniego (`ecacadec5`, 18.12) `main` dostał tylko raporty w `docs/`, które nie są publikowane. Zmieni się wyłącznie numer wersji w `sw.js`.
 - Użytkownicy zobaczą pasek „nowa wersja". Nic nie wymusza odświeżenia i nikt nie zostanie wylogowany.
 - Bazy, funkcje i migracje nie biorą w tym udziału.
-
-## Jak scalić
-
-1. Oznaczyć PR jako gotowy (dziś jest szkicem).
-2. **Squash and merge**, nie „Create a merge commit". `rollback.yml` odmawia cofnięcia commita scalającego, więc zwykłe scalenie zablokowałoby awaryjny przycisk Rollback.
-3. Nie scalać około 3:00 w nocy, gdy nocna praca `okienko-noc` też zapisuje do `main`.
-4. Po wdrożeniu sprawdzić, że `https://biegamy.run/one/index.html` daje 404, a strona działa.
-
-Jeśli wdrożenie ma nie ruszyć od razu, w treści commita można wpisać `[skip ci]`. Pominie to także testy, a wdrożenie wykona się przy następnym pushu, więc zalecam zwykłą drogę.
 
 ## Czego pilnować później
 

@@ -1,6 +1,10 @@
 # Zero Ghosts: usunięte konto nie wraca z kopii zapasowej
 
-Checkpoint naprawczy do niezależnego odbioru. Podstawa: `49e5fcff` i Heritage Preview `a63a5f5f`. Nie jest to RC2, wydanie ani opinia o zgodności z prawem. Wyłącznie dane syntetyczne. O tym, czy usterka jest usunięta, rozstrzyga Astra Cloud.
+**Niezależny odbiór: PASS dla `9404d563`** (Astra Cloud, 22.12.2026, raport `one/zero-ghosts/ODBIOR-9404d563.md` na jej gałęzi). Werdykt dotyczy tamtego commitu. RC2 zawiera ten kod i musi przejść te same próby ZG1 do ZG7 na własnym SHA.
+
+Po tym odbiorze lokalna Astra znalazła jeszcze jedną drogę. Gdy osoba odeszła z organizacji, serwer uruchomiono od nowa, a potem usunęła konto, zapis jej tygodniowego planu wracał do bazy One przy zapisie kogoś innego. Bez nazwy i numeru konta, ale z planem i decyzjami. RC2 ma poprawkę i stały test (`convergence-duchy.test.mjs`).
+
+Nie jest to wydanie ani opinia o zgodności z prawem. Wyłącznie dane syntetyczne.
 
 ## Co było źle
 
@@ -70,7 +74,7 @@ Każde nowe zabezpieczenie ma swoją mutację: psuję je celowo i sprawdzam, czy
 
 ## Zmiany w plikach lokalnej Astry
 
-Audyt wymagał ich do przejścia. To próby kontraktu na tej gałęzi, do przyjęcia albo zastąpienia u niej:
+Audyt wymagał ich do przejścia. Lokalna Astra przyjęła je w `900aaa12`:
 
 - `one/bramka-fit.mjs`, `one/klub.mjs`: o organizacji decyduje gospodarz (`dopuszczona`). Bez gospodarza zostaje dawna lista.
 - `one/archiwum.mjs`: numer profilu bez górnej granicy 99.
@@ -98,9 +102,9 @@ Audyt wymagał ich do przejścia. To próby kontraktu na tej gałęzi, do przyj�
 
 Ten sam termin działa w drugiej lokalizacji: nowy rejestr zastępuje poprzednie. Liczbę dni zmienia jedna stała: `RETENCJA_REJESTRU` w `one/hosting/kopie.mjs`. Odcisk numeru konta może w świetle prawa nadal być daną osobową. To pytanie do prawnika, nie do mnie.
 
-## Wyniki
+## Wyniki tamtego checkpointu
 
-Kod: `bc27d48629a57e5f1039b976f73dabe637220f2a`. Linux, 2 rdzenie, Node 24.12.0, czysta kopia z pełną historią. Commit z tym rozdziałem zmienia wyłącznie dokumenty i zapis wyników (`KANDYDAT.json`). Testów Astry Cloud nie ma na tej gałęzi, uruchamiam je z jej commitu.
+Kod: `bc27d48629a57e5f1039b976f73dabe637220f2a`. Linux, 2 rdzenie, Node 24.12.0, czysta kopia z pełną historią. Commit z tym rozdziałem zmieniał wyłącznie dokumenty i zapis wyników. Testów Astry Cloud nie ma na tej gałęzi, uruchamiam je z jej commitu.
 
 | Próba | Wynik | Było w `49e5fcff` |
 |---|---|---|

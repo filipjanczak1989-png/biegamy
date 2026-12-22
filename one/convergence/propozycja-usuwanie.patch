@@ -1,0 +1,16 @@
+--- a/one/black-box/usuwanie.mjs
++++ b/one/black-box/usuwanie.mjs
+@@ -28,9 +28,10 @@
+   await s.ok('genesis',{typ:'udziel',odbiorca:k.tr,zakresy:['plan','treningi'],klucz:'zgoda'},await login('a'))
+   const jutro=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now()+86400000)
+   await s.ok('zlecBieg',{cel:k.a,data:jutro,typ:'Spokojny bieg',metry:8000,id:null,wersja:0},await login('tr'))
+-  const w=await login('wl'),studio=await s.ok('studio',{},w)
+-  assert.ok(studio.zajecia.length)
+-  await s.ok('rezerwuj',{zajecia:studio.zajecia[0].id,klient:k.a},w)
++  const w=await login('wl'),{zajecia:wzor}=await s.ok('noweZajecia',{nazwa:'QA Joga',godzina:'17:00',limit:6,miejsce:'a'},w)
++  await s.ok('cyklGrafiku',{wzor,od:jutro,tygodnie:1,wyjatki:[]},w)
++  await s.ok('przyznajWejscia',{klient:k.a,ile:4,wejscia:0},w)
++  await s.ok('rezerwuj',{zajecia:wzor+'-'+jutro,klient:k.a},w)
+   const a=await login('a'),b=await login('b'),m=await login('mod'),druga=await login('a')
+   async function dodaj(id,nazwa){
+     await s.ok('importuj',{},id)

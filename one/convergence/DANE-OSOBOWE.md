@@ -4,7 +4,7 @@ Zasady, wykonanie i granice. To propozycja techniczna do przeczytania przez praw
 
 ## Co dostaje osoba
 
-**Kopia danych.** Dwa pliki: HTML do przeczytania i JSON do przeniesienia. Konto, role, zgody z historią, treningi, plany, oceny, wiadomości, posiłki, wizyty, wpisy, komentarze, zdjęcia, odznaki z ich oceną, decyzje moderacji, znajomi, pojedynki. Inne osoby występują jako „trener 1" czy „osoba 2". Kopia nie zawiera cudzych wyników ani informacji, że ktoś tę osobę zablokował. Obejmuje całe konto, czyli wszystkie organizacje naraz, bo osoba ma prawo do wszystkich swoich danych.
+**Kopia danych.** Dwa pliki: HTML do przeczytania i JSON do przeniesienia. Konto, role, zgody z historią, treningi, plany, cele tygodniowe z historią, oceny, wiadomości, posiłki, wizyty, wpisy, komentarze, zdjęcia, odznaki z ich oceną, decyzje moderacji, znajomi, pojedynki. Inne osoby występują jako „trener 1" czy „osoba 2". Kopia nie zawiera cudzych wyników ani informacji, że ktoś tę osobę zablokował. Obejmuje całe konto, czyli wszystkie organizacje naraz, bo osoba ma prawo do wszystkich swoich danych.
 
 Obie operacje wymagają ponownego podania hasła i wskazują numer konta wprost. Jeśli na ekranie widać inną osobę niż w sesji, serwer odmawia.
 

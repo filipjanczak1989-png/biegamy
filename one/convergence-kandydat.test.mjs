@@ -29,7 +29,7 @@ test('regresja: liczy się próg, każdy błąd i każde pominięcie z nazwy',()
 test('scenariusze 20 i 15 kroków przechodzą tylko w komplecie, krok częściowy zatrzymuje kandydata',()=>{
   for(const ile of [20,15]){
     const b=BRAMKI.find(x=>x.nazwa.startsWith(ile+' kroków'))
-    const log=(zmien=x=>x)=>[...Array.from({length:ile},(_,i)=>zmien(String(i+1).padStart(2)+'. zaliczony     Krok',i)),podsumowanie({tests:1,pass:1})].join('\n')
+    const log=(zmien=x=>x)=>[...Array.from({length:ile},(_,i)=>zmien(String(i+1).padStart(2)+'. zaliczony     Krok',i)),podsumowanie({tests:1,pass:1,skipped:0})].join('\n')
     assert.equal(ocen(b,{status:0,stdout:log(),stderr:''}).ok,true)
     for(const na of ['częściowy','NIEZALICZONY'])for(const nr of [0,ile-1])
       assert.equal(ocen(b,{status:0,stdout:log((x,i)=>i===nr?x.replace('zaliczony',na):x),stderr:''}).ok,false,na+' '+nr)

@@ -9,12 +9,16 @@ Wszystko poniżej sprawdziłem na próbnym wydawcy logowania, który działa na 
 1. Osoba wpisuje w One ten sam e-mail i hasło co w BiegaMy.run. Przeglądarka wysyła je **wprost do logowania BiegaMy.run** (Supabase Auth). Serwer One hasła nie widzi.
 2. Logowanie oddaje podpisany żeton z niezmiennym numerem osoby (`sub`). Zmiana e-maila lub hasła tego numeru nie zmienia.
 3. One pyta wydawcę, czy żeton jest prawdziwy i czy sesja nadal trwa (`GET /auth/v1/user`). Używa do tego publicznego klucza publikowalnego. **Nie ma i nie potrzebuje żadnego tajnego klucza, a klucza podpisu produkcji nie trzeba zmieniać.**
-4. Przy pierwszym wejściu One pyta tylko, jak osobę nazywać. Powstaje profil One pod losowym numerem, powiązany z kontem BiegaMy.run przez skrót, a nie przez adres.
+4. Pierwsze wejście wymaga jednorazowego zaproszenia, bo Beta jest zamknięta. Link wydaje Filip jednym poleceniem na serwerze (`biegamy-one zapros beta 5`), najwyżej na 20 miejsc. One pyta jeszcze tylko, jak osobę nazywać. Powstaje profil One pod losowym numerem, powiązany z kontem BiegaMy.run przez skrót, a nie przez adres.
 5. Każde następne wejście trafia od razu do tego samego profilu.
 
 ## Czego One nie dostaje i nie zapisuje
 
 Hasła, adresu e-mail, telefonu, żetonu odświeżania, danych z profilu BiegaMy.run. Próba w Chromium sprawdza to na wszystkich żądaniach wysłanych do One. W bazie One zostaje skrót SHA-256 pary „dostawca i numer osoby", kasowany razem z kontem.
+
+## Zaproszenie
+
+Samo konto BiegaMy.run nie wystarcza. Kod ma 80 bitów losowości, działa raz i przez 14 dni, a dziennik zna tylko jego skrót. Przepada dopiero razem z założeniem profilu, więc pomyłka przy haśle go nie zużywa. Usunięte konto oddaje miejsce, ale stary kod już nie wpuści. Liczbę miejsc zmienia tylko commit dyrektora (`one/hosting/decyzje.mjs`).
 
 ## Zabezpieczenia adaptera (`one/genesis/dostawca-biegamy.mjs`)
 

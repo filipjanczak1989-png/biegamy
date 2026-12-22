@@ -14,7 +14,7 @@ import {fileURLToPath} from 'node:url'
 export const ZRODLA=[
   {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'900aaa1203ea6d49160ae94d61a05d41d18c6ede'},
   {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
-  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'880b5f92'},
+  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'880b5f9257ff6162e5f0eb985ae63efe46833909'},
   {nazwa:'Zero Ghosts z niezależnym PASS',galaz:'codex/biegamy-convergence-lab',sha:'9404d5633fc8573fb57ed703d786f0475c85f24e'},
   {nazwa:'main z ochroną Pages (PR #10)',galaz:'main',sha:'22628977d5c07ebfe076df56ca3941b028d823cc'},
   {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},

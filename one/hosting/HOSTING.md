@@ -4,6 +4,8 @@ Decyzja produktowa: Beta działa na hostingu. Ten dokument opisuje jak, a obok l
 
 Trzy granice leżą w kodzie (`decyzje.mjs`), a nie w konfiguracji, więc zmienia je tylko osobny commit po zgodzie dyrektora: tryb `beta` jest zamknięty, środowisko testowe nie przyjmie produkcyjnego projektu Supabase, a miejsc w Becie jest 20. Nowy profil One powstaje wyłącznie z jednorazowym zaproszeniem.
 
+Zmyślone biegi do prób istnieją tylko w trybie `proba`. W `test` i `beta` serwer ich nie przyjmie (403), a ekrany nie mówią o danych testowych.
+
 ## Dlaczego jeden mały serwer
 
 One to jeden proces Node i pięć plików SQLite. Potrzebuje trwałego dysku i jednej działającej kopii. Usługi, które usypiają aplikację, uruchamiają kilka kopii naraz albo nie mają trwałego dysku, zepsułyby dane. Zwykły serwer w Unii Europejskiej wystarcza dla zamkniętej Bety z dużym zapasem.
