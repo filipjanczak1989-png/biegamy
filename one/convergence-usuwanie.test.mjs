@@ -332,7 +332,8 @@ test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali p
   assert.deepEqual([(await s.ok('porownaj',{},ania)).wpisy,(await s.ok('historiaSerii',{},ania)).biegi],[[],null])
 })
 
-test('awaria w trakcie czyszczenia: konto jest już zamknięte, a start serwera kończy pracę',async t=>{
+// Pierwszy plik: czyszczenie nie zaczęło się nigdzie. Ostatni: pozostałe trzy są już czyste.
+for(const [gdzie,plik] of [['pierwszym','klub'],['ostatnim','heritage']])test('awaria w trakcie czyszczenia, w '+gdzie+' pliku: konto jest już zamknięte, a start serwera kończy pracę',async t=>{
   const s=srodowisko(t,{docelowy:true})
   let g=await s.start()
   const z=await s.zarejestruj('kaaaaaaaaaaaa','Ania Znikająca','sub-ania')
@@ -342,9 +343,14 @@ test('awaria w trakcie czyszczenia: konto jest już zamknięte, a start serwera 
   await s.toz(z,{typ:'odpowiedz',org:'las',rola:'zawodnik',tak:true,klucz:'o1'})
   const sesja=(await s.toz(z,{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja
   await s.her(sesja,{typ:'profil',nazwa:'Ania Społeczna',widok:'publiczny',klucz:'p'})
-  baza(s.pliki.heritage,db=>db.exec('CREATE TABLE z_nowej_wersji(konto TEXT)'))
+  baza(s.pliki[plik],db=>db.exec('CREATE TABLE z_nowej_wersji(konto TEXT)'))
+  const profile=()=>baza(s.pliki.serie,db=>JSON.parse(db.prepare('SELECT dane FROM migawka WHERE id=1').get().dane).profile.map(p=>p.zakres))
+  const numer=baza(s.pliki.heritage,db=>db.prepare('SELECT nr FROM one_profile WHERE konto=?').get('kaaaaaaaaaaaa').nr),przed=profile()
+  assert.ok(przed.includes(numer))
   const r=await s.wejscie({typ:'usunKonto',zeton:z,konto:'kaaaaaaaaaaaa',dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'u'})
   assert.deepEqual([r.s,r.j],[200,{usuniete:true,gotowe:false}])
+  // Pliki czekają na ponowienie, a One już usunął profil u siebie i nie odda go przy następnym zapisie.
+  assert.deepEqual(profile(),przed.filter(n=>n!==numer))
   assert.match(s.zgloszenia.join(),/z_nowej_wersji/)
   assert.ok(!s.zgloszenia.join().includes('kaaaaaaaaaaaa')&&!s.zgloszenia.join().includes('Ania'),'zgłoszenie nie zawiera danych osoby')
   assert.equal((await s.post('wlasne',{},sesja)).s,401,'dostęp odcięty mimo awarii')
@@ -356,7 +362,7 @@ test('awaria w trakcie czyszczenia: konto jest już zamknięte, a start serwera 
   g=await s.start()
   assert.equal(g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM)[0].wyczyszczone,null)
   await s.stop()
-  baza(s.pliki.heritage,db=>db.exec('DROP TABLE z_nowej_wersji'))
+  baza(s.pliki[plik],db=>db.exec('DROP TABLE z_nowej_wersji'))
   assert.ok(readFileSync(s.pliki.heritage).includes('Ania Społeczna'))
   g=await s.start()
   assert.ok(g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM)[0].wyczyszczone>0)
