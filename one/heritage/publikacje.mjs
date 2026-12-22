@@ -6,7 +6,7 @@ const jpeg=b=>Buffer.from(b).toString('base64')
 
 // Jawne upoważnienie operatora laboratorium oprócz bieżącej roli Genesis.
 // Brak przydziału lub brak Genesis zamyka kolejkę.
-export function nadzor(g,tozsamosc,przydzial){
+export function nadzor(g,tozsamosc,przydzial,tylkoFoto=false){
   return {...tozsamosc,oslona(p){
     const platforma=tozsamosc.oslona(p)
     return {...platforma,moderator(id){
@@ -14,7 +14,7 @@ export function nadzor(g,tozsamosc,przydzial){
       const {konto,org,rola}=u
       wymagaj(['wlasciciel','administrator'].includes(rola)&&
         g.moze({konto,org,rola,akcja:rola==='wlasciciel'?'org.zarzadzaj':'org.konfiguruj'}).ok&&przydzial({konto,org,rola})===true)
-      return u
+      return {...u,tylkoFoto}
     }}
   }}
 }
@@ -54,6 +54,10 @@ export function publikacje(db,p,one,grupa){
     }
     return lista
   }
+  // Sprawdzaj bieżącą publikację także po pobraniu kolejki przez moderatora.
+  const oczekujace=` FROM hv_media f JOIN hv_wpisy w ON w.org=f.org AND w.id=f.wpis AND w.autor=f.autor
+    WHERE f.org=? AND f.stan='oczekuje' AND json_extract(w.dane,'$.widok') IN ('publiczny','znajomi')
+    AND NOT coalesce(json_extract(w.dane,'$.ukryty'),0)`
   const pola={dodajFoto:['id','klucz','jpeg'],usunFoto:['id','foto'],pokazFoto:['id','mini'],
     uprawnienia:[],kolejka:['po'],decyzja:['id','komentarz','nr','ukryty','powod','wersja'],ocenFoto:['id','tak']}
   const dostepne=new Set(Object.keys(pola))
@@ -103,23 +107,24 @@ export function publikacje(db,p,one,grupa){
       }
       return {jpeg:jpeg(pliki.czytaj(s,id,q.mini===true).bytes)}
     }
-    const {org,konto}=moderator(s)
+    const {org,konto,tylkoFoto,rola}=moderator(s)
     if(typ==='ocenFoto'){
       wymagaj(typeof q.tak==='boolean'&&typeof id==='string',400)
-      const w=db.prepare("SELECT autor FROM hv_media WHERE org=? AND id=? AND stan='oczekuje'").get(org,id)
+      const w=db.prepare('SELECT f.autor'+oczekujace+' AND f.id=?').get(org,id)
       wymagaj(w&&w.autor!==konto)
       db.exec('BEGIN IMMEDIATE')
       try{
         if(q.tak)pliki.zatwierdz(s,org,id)
         else db.prepare("UPDATE hv_media SET obraz=NULL,mini=NULL,hash=NULL,stan='usunięte' WHERE org=? AND id=?").run(org,id)
         db.prepare('INSERT INTO hv_moderacja(org,id,rodzic,dane) VALUES(?,?,?,?)')
-          .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,konto,czas:Date.now()}))
+          .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,konto,rola,czas:Date.now()}))
         moderator(s)
         db.exec('COMMIT')
       }catch(e){db.exec('ROLLBACK');throw e}
       return {ok:true}
     }
     if(typ==='decyzja'){
+      wymagaj(!tylkoFoto)
       const {komentarz=null,ukryty,powod,nr}=q
       const w=db.prepare("SELECT dane FROM hv_wpisy WHERE org=? AND id=?").get(org,id)
       wymagaj(w&&JSON.parse(w.dane).widok!=='prywatny'&&(JSON.parse(w.dane).rewizja??0)===q.wersja,409)
@@ -127,8 +132,9 @@ export function publikacje(db,p,one,grupa){
       return {ok:true}
     }
     wymagaj(Number.isSafeInteger(q.po??0)&&(q.po??0)>=0,400)
-    const zdjecia=db.prepare(`SELECT id,mini FROM hv_media WHERE org=? AND stan='oczekuje' AND autor<>? ORDER BY czas,id LIMIT 6`)
+    const zdjecia=db.prepare('SELECT f.id,f.mini'+oczekujace+' AND f.autor<>? ORDER BY f.czas,f.id LIMIT 6')
       .all(org,konto).map(r=>({id:r.id,jpeg:jpeg(r.mini)}))
+    if(tylkoFoto)return {zdjecia,zgloszenia:[]}
     const zgloszenia=db.prepare(`SELECT w.id,coalesce(json_extract(w.dane,'$.rewizja'),0) wersja,c.id komentarz,coalesce(c.dane,w.dane) dane,
       group_concat(json_extract(z.dane,'$.powod'),' · ') powody,
       (SELECT count(*) FROM hv_moderacja m WHERE m.org=w.org AND m.rodzic=w.id

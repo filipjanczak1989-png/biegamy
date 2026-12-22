@@ -1,3 +1,4 @@
+import {typBiegu} from './typ.mjs'
 import {wynik} from './postep.mjs'
 import {wymagaj} from './reguly.mjs'
 
@@ -9,7 +10,7 @@ export function punkty(importy,{tryb,start,koniec},teraz){
     const klucz=JSON.stringify([w.dostawca,w.id])
     wymagaj(!ids.has(klucz)&&['gps','sprzet','recznie'].includes(w.zrodlo))
     ids.add(klucz)
-    return {id:String(i),wersja:1,typ:w.typ??'Spokojny',metry:w.metry,sekundy:w.czas,
+    return {id:String(i),wersja:1,typ:w.dostawca==='fit'?typBiegu(w):(w.typ??'Spokojny'),metry:w.metry,sekundy:w.czas,
       utc:w.utc,zrodlo:w.zrodlo,aktywna:true}
   })
   return {wynik:wynik(tryb,zmiany,start,koniec,teraz),wersja:importy.wersja}

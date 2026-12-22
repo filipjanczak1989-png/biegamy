@@ -1,6 +1,13 @@
+import {typBiegu} from './typ.mjs'
 import {createHash} from 'node:crypto'
 import {aktywnosci,wymagaj} from './reguly.mjs'
 
+// Dawny kontrakt odczytu prezentował domyślną nazwę. Nie jest to dowód typu
+// dla reguł odznak. Odróżniamy brak informacji od świadomie wybranego biegu.
+function rodzaj(z,dostawca){
+  if(dostawca==='fit'&&z.typTreningu===undefined)return {typ:'Spokojny',bezTypuFIT:true}
+  return {typ:typBiegu({...z,dostawca})}
+}
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const klucz=w=>JSON.stringify([w.dostawca,w.id])
 // APP-003. One od 27025352 dołącza czas, ruch i nazwę do każdej rewizji.
@@ -90,6 +97,8 @@ export function dziennikOne(db,p,zegar=Date.now){
         // a jego zmianę obejmuje podpis samej rewizji.
         const podpis=lista=>hash([a.zrodlo,v[0].dzien??a.dzien,lista])
         czasy(v,w,a.dostawca)
+        if(w)wymagaj(w.typTreningu===v.at(-1).typTreningu)
+        for(const z of v)if(z.typTreningu!==undefined)wymagaj(a.dostawca==='fit'&&typeof z.typTreningu==='string')
         if(stary){
           const prefiks=v.slice(0,stary.n)
           wymagaj(v.length>=stary.n&&(podpis(prefiks)===stary.podpis||
@@ -104,7 +113,7 @@ export function dziennikOne(db,p,zegar=Date.now){
           Number.isSafeInteger(w.czas)&&w.czas>0)
         mapa.delete(para)
         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
-          metry:z.metry,sekundy:z.czas??w.czas,typ:'Spokojny',utc:z.utc??w.utc,zrodlo:w.zrodlo}))
+          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca),utc:z.utc??w.utc,zrodlo:w.zrodlo}))
       }
       // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)
