@@ -10,7 +10,7 @@ import {zatwierdzImport} from './przekazanie.mjs'
 import {paraWynikow} from './pojedynek.mjs'
 import {createHash} from 'node:crypto'
 import {dziennikOne} from './one.mjs'
-import {historia} from './historia.mjs'
+import {historia,utworzTabeleOdznak} from './historia.mjs'
 import {aktywnosci,definicje,wymagaj} from './reguly.mjs'
 import {spolecznosc} from './spolecznosc.mjs'
 import {polecenie} from './polecenia.mjs'
@@ -68,6 +68,7 @@ export function tydzienImportu(biegi){
   return biegi.filter(b=>poniedzialek(b.utc)===od)
 }
 export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
+  utworzTabeleOdznak(db)
   const one=dziennikOne(db,p,zegar)
   const grupa=spolecznosc(db,{zegar,polityka:porty.limity,porownanie:(podmiot,d,t)=>
     paraWynikow(porty.pojedynek,podmiot.sesja,podmiot,d,t),logi:(org,kto,zakres,podmiot)=>{

@@ -58,14 +58,49 @@ export function publikacje(db,p,one,grupa){
   const oczekujace=` FROM hv_media f JOIN hv_wpisy w ON w.org=f.org AND w.id=f.wpis AND w.autor=f.autor
     WHERE f.org=? AND f.stan='oczekuje' AND json_extract(w.dane,'$.widok') IN ('publiczny','znajomi')
     AND NOT coalesce(json_extract(w.dane,'$.ukryty'),0)`
-  const pola={dodajFoto:['id','klucz','jpeg'],usunFoto:['id','foto'],pokazFoto:['id','mini'],
-    uprawnienia:[],kolejka:['po'],decyzja:['id','komentarz','nr','ukryty','powod','wersja'],ocenFoto:['id','tak']}
+  // Historia należy do autora konkretnego obiektu, także komentarza pod cudzym wpisem.
+  const historia=` FROM hv_moderacja m
+    LEFT JOIN hv_wpisy w ON m.org=w.org AND m.rodzic=w.id
+    LEFT JOIN hv_komentarze c ON m.org=c.org AND c.id=json_extract(m.dane,'$.decyzja.komentarz')
+    LEFT JOIN hv_media f ON m.org=f.org AND f.id=json_extract(m.dane,'$.foto')
+    WHERE m.org=? AND CASE WHEN json_extract(m.dane,'$.foto') IS NOT NULL THEN f.autor
+      WHEN json_extract(m.dane,'$.decyzja.komentarz') IS NOT NULL THEN c.autor ELSE w.autor END=?`
+  const najnowsza=`NOT EXISTS(SELECT 1 FROM hv_moderacja n WHERE n.org=m.org AND n.rodzic=m.rodzic
+    AND n.nr>m.nr AND json_extract(n.dane,'$.decyzja.komentarz') IS json_extract(m.dane,'$.decyzja.komentarz'))`
+  function decyzje(s,q){
+    const {org,konto}=one.dostep(s)
+    const po=q.po??0
+    wymagaj(Number.isSafeInteger(po)&&po>=0,400)
+    if(q.typ==='odwolanie'){
+      wymagaj(typeof q.id==='string'&&['Pomyłka','Pominięty kontekst','Niewłaściwa zasada'].includes(q.powod),400)
+      const r=db.prepare(`UPDATE hv_moderacja SET dane=json_set(dane,'$.odwolanie',json(?))
+        WHERE nr IN (SELECT m.nr ${historia} AND m.id=? AND ${najnowsza}
+          AND json_extract(m.dane,'$.odwolanie') IS NULL
+          AND (json_extract(m.dane,'$.tak')=0 OR json_extract(m.dane,'$.decyzja.ukryty')=1)
+          AND (f.id IS NOT NULL OR json_extract(w.dane,'$.widok')<>'prywatny'))`)
+        .run(JSON.stringify({powod:q.powod,czas:Date.now()}),org,konto,q.id)
+      wymagaj(r.changes===1,409)
+      return {ok:true}
+    }
+    return db.prepare(`SELECT m.id,m.dane,${najnowsza} ostatnia,json_extract(w.dane,'$.widok') widok
+      ${historia} ORDER BY m.nr DESC LIMIT 20 OFFSET ?`).all(org,konto,po).map(r=>{
+      const {decyzja:d,foto,tak,powod,czas,odwolanie}=JSON.parse(r.dane)
+      const ukryty=foto?!tak:d.ukryty
+      return {id:r.id,typ:foto?'Zdjęcie':d.komentarz?'Komentarz':'Wpis',ukryty,
+        czas:czas??d?.czas,powod:powod??d?.powod,odwolanie:odwolanie&&{...odwolanie,
+          wynik:odwolanie.wynik&&{uznano:odwolanie.wynik.uznano,powod:odwolanie.wynik.powod,czas:odwolanie.wynik.czas}},
+        mozna:!!(r.ostatnia&&ukryty&&!odwolanie&&(foto||r.widok!=='prywatny'))}
+    })
+  }
+  const pola={mojeDecyzje:['po'],odwolanie:['id','powod'],rozpatrzFoto:['id','uznano','powod'],dodajFoto:['id','klucz','jpeg'],usunFoto:['id','foto'],pokazFoto:['id','mini'],
+    uprawnienia:[],kolejka:['po'],decyzja:['id','komentarz','nr','ukryty','powod','wersja'],ocenFoto:['id','tak','powod']}
   const dostepne=new Set(Object.keys(pola))
   const aktywne=new Map()
   let dekodery=0
   async function wykonaj(s,q){
     const {typ,id}=q
     wymagaj(Object.keys(q).every(k=>k==='typ'||pola[typ].includes(k)),400)
+    if(['mojeDecyzje','odwolanie'].includes(typ))return decyzje(s,q)
     if(typ==='uprawnienia'){
       try{moderator(s);return {moderacja:true}}catch{return {moderacja:false}}
     }
@@ -108,7 +143,19 @@ export function publikacje(db,p,one,grupa){
       return {jpeg:jpeg(pliki.czytaj(s,id,q.mini===true).bytes)}
     }
     const {org,konto,tylkoFoto,rola}=moderator(s)
+    const powodFoto=q.powod?.trim?.()
+    const oczekuje=` FROM hv_moderacja m JOIN hv_media f ON f.org=m.org AND f.id=json_extract(m.dane,'$.foto')
+      WHERE m.org=? AND f.autor<>? AND json_extract(m.dane,'$.konto')<>?
+      AND json_extract(m.dane,'$.odwolanie.czas') IS NOT NULL AND json_extract(m.dane,'$.odwolanie.wynik') IS NULL`
+    if(typ==='rozpatrzFoto'){
+      wymagaj(typeof id==='string'&&typeof q.uznano==='boolean'&&powodFoto&&powodFoto.length<=280,400)
+      const wynik={uznano:q.uznano,powod:powodFoto,czas:Date.now(),kto:konto}
+      wymagaj(db.prepare(`UPDATE hv_moderacja SET dane=json_set(dane,'$.odwolanie.wynik',json(?))
+        WHERE nr IN (SELECT m.nr ${oczekuje} AND m.id=?)`).run(JSON.stringify(wynik),org,konto,konto,id).changes===1,409)
+      return {ok:true}
+    }
     if(typ==='ocenFoto'){
+      wymagaj(q.powod===undefined||powodFoto&&powodFoto.length<=280,400)
       wymagaj(typeof q.tak==='boolean'&&typeof id==='string',400)
       const w=db.prepare('SELECT f.autor'+oczekujace+' AND f.id=?').get(org,id)
       wymagaj(w&&w.autor!==konto)
@@ -117,7 +164,7 @@ export function publikacje(db,p,one,grupa){
         if(q.tak)pliki.zatwierdz(s,org,id)
         else db.prepare("UPDATE hv_media SET obraz=NULL,mini=NULL,hash=NULL,stan='usunięte' WHERE org=? AND id=?").run(org,id)
         db.prepare('INSERT INTO hv_moderacja(org,id,rodzic,dane) VALUES(?,?,?,?)')
-          .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,konto,rola,czas:Date.now()}))
+          .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,powod:powodFoto,konto,rola,czas:Date.now()}))
         moderator(s)
         db.exec('COMMIT')
       }catch(e){db.exec('ROLLBACK');throw e}
@@ -134,7 +181,9 @@ export function publikacje(db,p,one,grupa){
     wymagaj(Number.isSafeInteger(q.po??0)&&(q.po??0)>=0,400)
     const zdjecia=db.prepare('SELECT f.id,f.mini'+oczekujace+' AND f.autor<>? ORDER BY f.czas,f.id LIMIT 6')
       .all(org,konto).map(r=>({id:r.id,jpeg:jpeg(r.mini)}))
-    if(tylkoFoto)return {zdjecia,zgloszenia:[]}
+    const odwolania=db.prepare(`SELECT m.id,json_extract(m.dane,'$.powod') powod,json_extract(m.dane,'$.odwolanie.powod') wniosek ${oczekuje} ORDER BY m.nr LIMIT 6`).all(org,konto,konto)
+    const wynik={zdjecia,...(odwolania.length?{odwolania}:{})}
+    if(tylkoFoto)return {...wynik,zgloszenia:[]}
     const zgloszenia=db.prepare(`SELECT w.id,coalesce(json_extract(w.dane,'$.rewizja'),0) wersja,c.id komentarz,coalesce(c.dane,w.dane) dane,
       group_concat(json_extract(z.dane,'$.powod'),' · ') powody,
       (SELECT count(*) FROM hv_moderacja m WHERE m.org=w.org AND m.rodzic=w.id
@@ -144,7 +193,12 @@ export function publikacje(db,p,one,grupa){
       WHERE z.org=? AND coalesce(c.autor,w.autor)<>? AND json_extract(w.dane,'$.widok')<>'prywatny'
       GROUP BY w.id,c.id ORDER BY nr,w.nr DESC LIMIT 20 OFFSET ?`).all(org,konto,q.po??0)
       .map(({dane,...r})=>({...r,tresc:JSON.parse(dane).tresc,ukryty:!!JSON.parse(dane).ukryty}))
-    return {zdjecia,zgloszenia}
+    const ostatnia=db.prepare("SELECT dane FROM hv_moderacja WHERE org=? AND rodzic=? AND json_extract(dane,'$.decyzja.komentarz') IS ? ORDER BY nr DESC LIMIT 1")
+    for(const z of zgloszenia)if(z.nr){
+      const d=JSON.parse(ostatnia.get(org,z.id,z.komentarz).dane)
+      if(d.odwolanie)Object.assign(z,{wniosek:d.odwolanie.powod,powod:d.decyzja.powod,wylaczony:d.decyzja.kto===konto})
+    }
+    return {...wynik,zgloszenia}
   }
   return {dostepne,wykonaj,oznacz}
 }
