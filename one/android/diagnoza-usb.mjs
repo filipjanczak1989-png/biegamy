@@ -6,7 +6,7 @@ import {join,dirname} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {createInterface} from 'node:readline'
 import {setTimeout as czekaj} from 'node:timers/promises'
-import {wynik} from './logcat.mjs'
+import {wynik,weryfikacja} from './logcat.mjs'
 
 const pakiet='run.biegamy.one.lab'
 export const adb=fileURLToPath(new URL('./.cache/sdk/platform-tools/adb.exe',import.meta.url))
@@ -30,9 +30,9 @@ export function wersja(tekst){
   return kod?'kod '+kod+(nazwa?' · '+nazwa:''):'brak potwierdzonego wpisu'
 }
 export function filtr(pisz){
-  const linie=new Set()
+  const linie=new Set(),sprawdz=weryfikacja()
   return linia=>{
-    for(const wpis of wynik(linia)){
+    for(const wpis of [...wynik(linia),...sprawdz(linia)]){
       if(linie.has(wpis)||linie.size>=80||wpis.startsWith('NIEPRZYPISANY')&&wpis.endsWith(' STATUS_SUCCESS'))continue
       linie.add(wpis)
       pisz(wpis)
@@ -88,6 +88,12 @@ export async function sprawdzTelefon(id,pisz,czytaj,monitor){
   const log=czytaj('-t',id,'logcat','-b','main','-b','system','-v','threadtime','-d','-t','2000')
   if(log===null)pisz('Brak odczytu wcześniejszych logów.')
   else log.split(/\r?\n/).forEach(filtr(pisz))
+  const decyzje=czytaj('-t',id,'logcat','-b','main','-b','system','-v','threadtime','-d','-s','Finsky')
+  if(decyzje===null)pisz('Historia weryfikacji Google Play niedostępna.')
+  else{
+    const sprawdz=weryfikacja()
+    for(const wpis of decyzje.split(/\r?\n/).flatMap(sprawdz).slice(-12))pisz(wpis)
+  }
   pisz('Obserwacja przez 2 minuty. Enter kończy odczyt wcześniej.')
   pisz('Jeżeli instalator nadal czeka, nie uruchamiaj go ponownie. Nie omijaj ostrzeżeń.')
   pisz('Program tylko odczytuje zdarzenia. Nie instaluje aplikacji.')
