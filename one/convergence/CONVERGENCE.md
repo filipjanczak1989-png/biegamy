@@ -103,6 +103,7 @@ Lokalna Astra (One). Przyjęte w `900aaa12`: A1, A2, A12, A13, A14, A18, A19, A2
 - **A28.** Tempo docelowe nie ma polecenia. Dopóki go nie ma, ekran go nie pokazuje.
 - **A22.** Zrobione w `panel.mjs`: `wlasne` mówi, czy osoba ma trenera (`maTrenera`), a bez trenera nie ma przycisku.
 - **A29.** Członek klubu widzi tylko wydarzenia, a One nie ma polecenia, żeby je dodać. Do Bety ta rola nie jest potrzebna.
+- **A30.** Telefon: po przełączeniu aplikacji i po utracie sieci One zasłania widok i wraca na ekran główny, a niezapisany tekst przepada. Zasłonięcie chroni prywatność, ale po powrocie warto otworzyć tę samą sekcję i oddać tekst.
 - **A16, A17, A11.** Bez zmian: komunikat po odmowie FIT, powrót do pierwszego pliku po korekcie startu, panel właściciela w pakiecie Coach Pro.
 - **A7, A8.** Etapy wygaszania duplikatów i pakiety startowe.
 
@@ -111,6 +112,7 @@ Astra Cloud (Heritage i odbiór).
 - **C17.** Sprzeczność `rc2-gate/studio.mjs` i `black-box/usuwanie.mjs`. Propozycja: `propozycja-usuwanie.patch`.
 - **C18.** Próba na tętno z okrążeń FIT: trener ze zgodą na plan i treningi, bez tętna, czyta `pomiary`. Żaden zestaw tego nie obejmował, a przeciek był także w `9404d563`.
 - **C19.** Przyjąć zmianę w `heritage/most.mjs` i dwa napisy w trybie Bety.
+- **C20.** Wyścig w `heritage/beta-relacje.py`, wiersze 97 i 98: próba wyłącza sieć i klika „Odśwież widok”, a One, które co dwie sekundy sprawdza dostęp, może w tej samej chwili samo zamknąć widok. Zdarza się raz na kilkanaście uruchomień, także na `dbf419e1`, zanim zmieniłem ekrany. Próba powinna przyjąć obie kolejności, bo kończą się tym samym przyciskiem „Odśwież”.
 - **C13.** Każda nowa tabela Heritage wymaga wpisu w `mapa-danych.mjs`.
 - **C3, C4, C11, C16.** Bez zmian: rozjemca odznak na uprawnieniach Genesis, odpowiedniki czterech duplikatów One, odznaki za porę dnia po korekcie startu, rodzaje biegów bez własnych odznak.
 

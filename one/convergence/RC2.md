@@ -63,6 +63,8 @@ python3 -B one/rc2-gate/odbior.py "$SHA" "$NOWY_KATALOG"     # z czystego Cloud 
 node one/convergence/kandydat.mjs --mutacje --logi "$LOGI"   # to samo, co uruchamiał autor
 ```
 
+Jeśli grupa `regresja` stanie na „bramka Beta Astry Cloud · 7/8” z próbą `relacje` w wierszu 98, to znany wyścig w tej próbie, a nie w aplikacji (C20 w `CONVERGENCE.md`). Ta sama komenda z tym samym katalogiem logów powtarza tylko niezaliczone bramki.
+
 Potrzebne są: pełna historia gita, Node 24.12.0, Python z Playwright i Pillow, Chrome, age, rsync, caddy i `unshare -rn`. Pełny przebieg z mutacjami trwa kilka godzin.
 
 ## Czego RC2 nie dowodzi
