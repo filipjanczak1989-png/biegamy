@@ -68,7 +68,7 @@ try{
   await krok('HTTPS: One odpowiada, nagłówki bezpieczeństwa obu warstw, bez nazwy serwera',async()=>{
     const r=await zapytaj('/genesis')
     assert.equal(r.s,200)
-    assert.match(r.t,/Genesis Control Center/)
+    assert.match(r.t,/<title>Moje konto · BiegaMy One<\/title>/)
     assert.equal(r.n['strict-transport-security'],'max-age=31536000')
     assert.match(r.n['content-security-policy'],new RegExp("default-src 'self'.*connect-src 'self' "+adres.replace('/auth/v1','')))
     assert.deepEqual([r.n['x-content-type-options'],r.n['referrer-policy'],r.n.server],['nosniff','no-referrer',undefined])

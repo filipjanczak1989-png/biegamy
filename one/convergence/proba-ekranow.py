@@ -8,7 +8,9 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
 import json, os, re, sys
 
-LABORATORIUM = re.compile(r'testow|próbn|próby\b|syntetyczn|fikcyj|symulac|demonstrac|laborator|na tym komputerze|lokalnie|dziennik lokalny|1 stycznia 2026|undefined|\bnull\b|\bNaN\b|\[object', re.I)
+LABORATORIUM = re.compile(r'testow|próbn|próby\b|syntetyczn|fikcyj|symulac|demonstrac|laborator|na tym komputerze|\blokaln|uruchom serwer|1 stycznia 2026|undefined|\bnull\b|\bNaN\b|\[object', re.I)
+# Głos z tego urządzenia naprawdę jest lokalny.
+GLOS = re.compile(r'Automatyczny · lokalny|Brak lokalnego głosu')
 # Dwa moduły One same mówią na wstępie, że pokazują wymyślone postacie albo osobne dane. Do nich nie zaglądamy.
 OSOBNE = {'Podcast Studio', 'Czesław Next'}
 POMIN = re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń konto)')
@@ -48,7 +50,7 @@ def karta(b):
     k.route('**/*', trasa)
     p = k.new_page()
     p.on('dialog', lambda d: d.dismiss())
-    p.on('console', lambda m: bledy.append(m.text) if m.type == 'error' and 'status of 4' not in m.text else None)
+    p.on('console', lambda m: bledy.append(m.text) if m.type == 'error' and 'status of 4' not in m.text and not awaria else None)
     p.on('pageerror', lambda e: bledy.append(str(e)))
     return p
 
@@ -76,17 +78,20 @@ def klik(p, nazwa):
         spokoj(p)
     return trafiony
 
+def odpowiedz(kod):
+    return lambda r: r.fulfill(status=kod, content_type='application/json', body='{}') if kod else r.abort()
+
 def obejrzyj(p, gdzie):
     global ekrany
     ekrany += 1
     tekst = p.locator('body').inner_text()
     for w in tekst.splitlines():
-        if LABORATORIUM.search(w):
+        if LABORATORIUM.search(w) and not GLOS.search(w):
             wady.append((gdzie, w.strip()[:200]))
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append((gdzie, 'przewijanie w bok'))
 
-ekrany = 0
+ekrany, awaria = 0, False
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
@@ -149,6 +154,18 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                         if klik(p, n) and klik(p, m):
                             obejrzyj(p, gdzie + ' · ' + n + ' · ' + m)
                 p.context.close()
+            # Komunikat o błędzie widać dopiero przy awarii, więc awarię podstawiamy: każdy kod serwera i brak sieci.
+            p, awaria, komunikaty = karta(b), True, set()
+            p.goto(url + '/odbior')
+            id = sesja('b2', 'las', 'zawodnik')
+            for kod in (400, 401, 403, 404, 409, 429, 500, 503, None):
+                wejdz(p, id)
+                p.route(url + '/v1', odpowiedz(kod))
+                klik(p, 'Historia')
+                obejrzyj(p, 'awaria ' + str(kod))
+                komunikaty.add(p.locator('aside').inner_text().strip())
+                p.unroute(url + '/v1')
+            assert len(komunikaty) == 9 and all(komunikaty), komunikaty
             b.close()
         assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
         assert not wady, 'wady ekranów: ' + json.dumps(wady[:40], ensure_ascii=False, indent=1)

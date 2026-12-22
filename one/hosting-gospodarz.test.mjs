@@ -175,7 +175,7 @@ test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią 
   const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),[ania,wiola]=osoby
   t.after(()=>w.zamknij())
   const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz(){}}
-  async function sprawdz(u,nowe){
+  async function sprawdz(u,nowe,nazwa){
     const host='http://127.0.0.1:'+u.port
     const osoba=async(typ,o)=>(await wejscie(u.port,{typ,dostawca:'biegamy',dowod:await dowod(w,adres,o),...(typ==='zarejestruj'?{nazwa:o.nazwa}:{})})).j
     const a=await osoba(nowe?'zarejestruj':'zaloguj',ania)
@@ -188,10 +188,13 @@ test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią 
     const {sesja}=(await wejscie(u.port,{typ:'wejdz',zeton:a.zeton,org:'las',rola:'zawodnik'})).j
     const post=async(typ,q={},rewizja=0)=>{const r=await fetch(host+'/v1',{method:'POST',headers:{origin:host,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}
     const {rewizja}=(await post('kontekst')).j,strona=await (await fetch(host+'/')).text()
+    // Instalacja na telefonie tylko poza laboratorium: manifest, ikona i odnośnik na obu stronach.
+    const konto=await (await fetch(host+'/genesis')).text(),pwa=await Promise.all(['/aplikacja.webmanifest','/ikona-512.png'].map(async x=>{const r=await fetch(host+x);return (r.headers.get('content-type')??'brak').split(';')[0]+' '+r.status}))
+    assert.deepEqual([pwa,strona.includes('rel="manifest"'),konto.includes('rel="manifest"')],nazwa?[['application/manifest+json 200','image/png 200'],true,true]:[['brak 403','brak 403'],false,false])
     return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy','<a href="/genesis#konto">Moje konto</a></header>'].map(x=>strona.includes(x))]
   }
   let u=await gospodarz({...opcje,beta:'Zamknięta Beta'})
-  assert.deepEqual(await sprawdz(u,true).finally(()=>u.stop()),[403,0,true,true,false,false,true])
+  assert.deepEqual(await sprawdz(u,true,'Beta').finally(()=>u.stop()),[403,0,true,true,false,false,true])
   u=await gospodarz(opcje)
   assert.deepEqual(await sprawdz(u,false).finally(()=>u.stop()),[200,1,false,false,true,true,true])
 })

@@ -107,6 +107,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     try{if(odbior(req,res))return}
     catch{return res.writeHead(503).end()}
     if(skladnik(req,res))return
+    // Instalacja na telefonie: manifest i ikony.
+    const zPwa=req.method==='GET'&&tozsamosc?.aplikacja?.plik(req.url)
+    if(zPwa)return res.writeHead(200,{'Content-Type':zPwa.typ}).end(zPwa.tresc)
     // Powrót z intervals.icu niesie kod w adresie. Strona sama go z niego usuwa.
     const strona=req.url.startsWith('/zegarek?')?'/zegarek':req.url
     if(req.method==='GET'&&strony.has(strona)){
@@ -114,7 +117,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
       const wydawcy=tozsamosc.wydawcy()
       if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
-      try{return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))}
+      try{
+        const tresc=readFileSync(new URL(f,import.meta.url))
+        return res.writeHead(200,{'Content-Type':typ}).end(f.endsWith('.html')&&tozsamosc.aplikacja?tozsamosc.aplikacja.strona(tresc):tresc)
+      }
       catch{return res.writeHead(503).end()}
     }
     if(req.method==='GET'&&pliki.has(req.url)){
@@ -123,7 +129,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       try{
         const plik=readFileSync(new URL(f,import.meta.url))
         let wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
-        if(tozsamosc?.beta&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-beta')
+        if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')
         // Przy logowaniu kontem BiegaMy.run otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
         // Zgody, zegarek, zaproszenia i usunięcie konta są na stronie konta, więc z każdego ekranu One prowadzi tam link.

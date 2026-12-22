@@ -3,6 +3,7 @@ import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
 import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
+import {aplikacja} from './aplikacja.mjs'
 import {RODZAJE} from './pakiety.mjs'
 import {ROLE_WZMOCNIONE} from '../genesis/uwierzytelnienie.mjs'
 
@@ -395,7 +396,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,
+  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

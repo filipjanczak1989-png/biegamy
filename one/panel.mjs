@@ -175,6 +175,7 @@ async function api(typ,q){
 const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
 // Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
 const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??false
+const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','401':'Sesja wygasła. Zaloguj się ponownie.'}
 function wyczysc(){
   nasluch?.abort()
   nasluch=null
@@ -195,11 +196,11 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
-    if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
+    if(!lokalny)przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
   }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false}
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
@@ -980,7 +981,7 @@ async function kontrola(){
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
-      przycisk(root,'Wybierz konto',wejscie)
+      przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
     }
   }finally{trwaKontrola=false}
 }

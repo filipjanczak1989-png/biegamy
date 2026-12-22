@@ -5,7 +5,7 @@ Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
-import base64, hashlib, hmac, json, os, re, struct, time
+import base64, hashlib, hmac, json, os, re, struct, tempfile, time
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy, do_one = [], [], []
@@ -181,6 +181,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
                 expect(a.locator('#zakladki')).to_contain_text(nazwa, timeout=15000)
             a.get_by_role('button', name='Otwórz One').click()
             expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
+            # Zegar przesuwamy dopiero na gotowej stronie. Inaczej skok o 11 minut przerywa jej własne żądania.
+            expect(a.locator('main')).to_have_attribute('aria-busy', 'false', timeout=15000)
             foto(a, 'konta-moje-konto')
             # Otwarta strona One przedłuża sesję sama, bez udziału osoby.
             odnowien = lambda: len([x for x in do_one if '"typ":"odnow"' in x[1]])
@@ -330,6 +332,17 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
             assert numer(e) == nr_eli, 'po zmianie hasła ten sam profil One'
             klik(e, 'Wyloguj')
             b.close()
+            # Czy telefon zaproponuje instalację, mówi sama przeglądarka. Pyta zwykły profil, bo okno prywatne nie instaluje niczego.
+            with tempfile.TemporaryDirectory() as profil:
+                k = pw.chromium.launch_persistent_context(profil, headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None)
+                p = k.new_page()
+                for strona in ('/', '/genesis'):
+                    p.goto(url + strona)
+                    c = k.new_cdp_session(p)
+                    assert c.send('Page.getAppManifest')['errors'] == []
+                    przeszkody = c.send('Page.getInstallabilityErrors')['installabilityErrors']
+                    assert przeszkody == [], (strona, przeszkody)
+                k.close()
         assert not obce, 'żądania poza komputer: ' + str(obce)
         assert not bledy, bledy
         # Serwer One nie dostał ani razu hasła, adresu e-mail ani kodu.

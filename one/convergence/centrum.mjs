@@ -247,7 +247,7 @@ function czytelna(k){
 
 async function logowanie(){
   zakladki.replaceChildren()
-  kto.textContent='Genesis Control Center'
+  kto.textContent='Moje konto'
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const docelowi=srodowisko.dostawcy.filter(d=>!d.laboratoryjny),operator=srodowisko.dostawcy.some(d=>d.nazwa==='operator')
   if(srodowisko.laboratorium)el(widok,'p','Tryb laboratoryjny. Dane syntetyczne, logowanie próbne.','cichy')

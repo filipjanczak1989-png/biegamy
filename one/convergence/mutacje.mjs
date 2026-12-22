@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
-const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs'
+const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
@@ -158,6 +158,12 @@ const lista=[
   // Droga z One do zgód, zegarka i danych konta.
   ["../serwer.mjs","\n            .replace('</nav></header>','</nav><a href=\"/genesis#konto\">Moje konto</a></header>')","",Y],
   ["../platforma.mjs",",maTrenera:Boolean(a.trener)}","}",C],
+  // Instalacja na telefonie.
+  ["aplikacja.mjs","srodowisko==='Zamknięta Beta'?'BiegaMy One':'One · test'","'BiegaMy One'",A],
+  ["aplikacja.mjs","ikona('/ikona-512.png',512,'any')","ikona('/ikona-192.png',512,'any')",A],
+  ["../serwer.mjs","    if(zPwa)return res.writeHead(200,{'Content-Type':zPwa.typ}).end(zPwa.tresc)\n","",Y],
+  ["../serwer.mjs","?tozsamosc.aplikacja.strona(tresc):tresc)","?tresc:tresc)",Y],
+  ["../serwer.mjs","wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString()","wynik=wynik.toString()",Y],
   // Kopia danych i usunięcie konta.
   ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
   ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        return osobowe.kopia","        return osobowe.kopia",U],

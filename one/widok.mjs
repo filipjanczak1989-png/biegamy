@@ -275,7 +275,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 return
               }
               const token=klucz()
-              el(pole,'p','Zapis lokalny · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Dostęp trenera zależy od zgody i historii współpracy. Bez publikacji.')
+              el(pole,'p',(beta?'Zapis':'Zapis lokalny')+' · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Dostęp trenera zależy od zgody i historii współpracy. Bez publikacji.')
               const zapisz=async wybor=>{
                 const q={...ref,klucz:token}
                 let decyzja
@@ -741,7 +741,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const obraz=el(d,'img')
         obraz.loading='lazy'
         obraz.alt=''
-        obraz.onerror=()=>{obraz.remove();el(d,'small','Grafika niedostępna lokalnie')}
+        obraz.onerror=()=>{obraz.remove();el(d,'small',beta?'Grafika niedostępna':'Grafika niedostępna lokalnie')}
         obraz.src=grafika.startsWith('assets/')?'/'+grafika:'/assets/odznaki/male/'+o.id+'.webp'
         const opis=el(d,'div')
         el(opis,'b',o.name)
