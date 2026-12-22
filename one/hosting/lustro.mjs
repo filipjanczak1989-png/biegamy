@@ -94,11 +94,14 @@ export async function lustro({kopie,robocze,odbiorca,cel,swiadek=null,ssh=null,k
     const zbedne=zdalne.filter(z=>z.nazwa!==nazwa).map(z=>'--include='+z.nazwa)
     if(zbedne.length)await rsync(ssh,'-r','--delete',...zbedne,'--exclude=*',wRejestr+'/',daleko+'rejestr/')
   })
-  if(swiadek)await probuj('świadek',async()=>{
+  // Po każdym usunięciu od razu, a poza tym raz na dobę na znak życia. Wiadomości co godzinę ktoś by w końcu wyciszył.
+  const znany=stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&zegar()-stan.swiadek.czas<20*3600000
+  if(swiadek&&!znany)await probuj('świadek',async()=>{
     const arkusz=join(robocze,'swiadek.txt')
     rmSync(arkusz,{force:true})
     await zaszyfruj(join(kopie,'usuniecia.json'),arkusz,'-a')
-    const r=await pobierz(swiadek,{method:'POST',body:napis(g)+'\n'+readFileSync(arkusz,'utf8'),redirect:'error',headers:{'content-type':'text/plain'},signal:AbortSignal.timeout(20000)})
+    // Numer i skrót także w tytule: powiadomienie na telefonie ucina albo odkłada do załącznika dłuższą treść, a do odtworzenia wystarczy tytuł.
+    const r=await pobierz(swiadek,{method:'POST',body:napis(g)+'\n'+readFileSync(arkusz,'utf8'),redirect:'error',headers:{'content-type':'text/plain',title:napis(g)},signal:AbortSignal.timeout(20000)})
     await r.body?.cancel()
     wymagaj(r.ok,503,'odpowiedź '+r.status)
     zapisz({swiadek:{...g,czas:zegar()}})

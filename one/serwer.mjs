@@ -294,10 +294,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         }
         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
-      // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Numery zleceń i cel tygodnia
-      // są potrzebne w środku do rozliczeń, ale opisują plan. Bez zgody na plan nie wychodzą w odpowiedzi.
-      const zPlanu={raportSerii:'zlecenia',raportBiegu:'cel'}[typ]
-      if(zPlanu&&p.genesis&&!p.genesis.maPlan(sesja,q.cel))wynik={...wynik,[zPlanu]:null}
+      // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. One zna jedną zgodę, a Genesis sześć zakresów:
+      // trener dostaje odpowiedź przyciętą do tych, których osoba mu udzieliła.
+      if(p.genesis)wynik=p.genesis.przytnijOdpowiedz(sesja,typ,q,wynik)
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
       if(heritage&&(['importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))

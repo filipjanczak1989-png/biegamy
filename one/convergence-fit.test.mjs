@@ -428,6 +428,38 @@ test('powrót do pierwszego pliku po korekcie startu',async t=>{
   assert.deepEqual((await x.dziennik(ela)).wpisy.map(b=>[b.metry,b.utc]),[[METRY,start]])
 })
 
+// Znalezione przy pisaniu polityki prywatności. Zgoda na treningi to nie zgoda na tętno, a okrążenia z FIT je niosą.
+test('trener dostaje okrążenia przycięte do zgód: bez tętna i bez porównania z planem',async t=>{
+  const x=await swiat(t),{s}=x,start=utc('2026-12-21T07:00:00Z')
+  let ania=await x.wejdz('ania')
+  await x.bieg('ania',ania,start)
+  await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'great',comment:'Dobry bieg',dlaTrenera:true},ania)
+  const tetna=j=>{const w=[];JSON.stringify(j,(k,v)=>{if(k==='tetno'&&typeof v==='number')w.push(v);return v});return w}
+  const zgoda=async(typ,zakres)=>{await s.ok('genesis',{typ,odbiorca:'piotr',zakresy:[zakres],klucz:typ+zakres},ania);ania=await x.wejdz('ania')}
+  const trener=async()=>s.ok('pomiary',{cel:'ania',plan:1},await x.wejdz('piotr','trener'))
+  const moje=await s.ok('pomiary',{plan:1},ania)
+  assert.equal(tetna(moje).length,26,'zawodniczka widzi swoje tętno')
+  const bez=await trener()
+  assert.deepEqual([bez.nr,tetna(bez),bez.wpisy.length,bez.ocena.comment],[13,[],moje.wpisy.length,'Dobry bieg'])
+  assert.deepEqual(bez.wpisy.map(w=>[w.metry,w.sekundy,w.ocena]),moje.wpisy.map(w=>[w.metry,w.sekundy,w.ocena]))
+  await zgoda('udziel','tetno')
+  assert.deepEqual(tetna(await trener()),tetna(moje))
+  await zgoda('cofnij','tetno')
+  assert.deepEqual(tetna(await trener()),[])
+  // Sama zgoda na treningi: zmierzone okrążenia zostają, a cele i ocena wykonania planu znikają.
+  await zgoda('cofnij','plan')
+  const zmierzone=await trener()
+  assert.deepEqual(zmierzone.wpisy.map(w=>[w.metry,w.sekundy]),moje.wpisy.map(w=>[w.metry,w.sekundy]))
+  for(const slowo of ['roznica','wCelu','W zakresie','zgodne','razem'])assert.ok(!JSON.stringify(zmierzone).includes(slowo),slowo)
+  assert.deepEqual(zmierzone.serie,[])
+  // Żadna inna odpowiedź dla trenera też nie niesie tętna.
+  const tr=await x.wejdz('piotr','trener')
+  for(const [typ,q] of [['raportBiegu',{cel:'ania'}],['raportSerii',{cel:'ania'}],['pulpit',{cel:'ania'}],['plan',{}],['historiaSerii',{cel:'ania'}],['grupaBiegow',{}]]){
+    const r=await s.post(typ,q,tr)
+    assert.deepEqual(tetna(r.j),[],typ)
+  }
+})
+
 // B8. Typ zlecenia trafia z planu One do dziennika, a reguły odznak dostają go bez zgadywania.
 test('typ treningu: z planu do wpisu i rewizji, każdy typ One zrozumiały dla Heritage, stare wpisy bez typu działają dalej',async t=>{
   const x=await swiat(t),{s}=x

@@ -233,9 +233,9 @@ test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty 
   t.after(()=>rmSync(cel,{recursive:true,force:true}))
   const tozsamosc=join(x.cel,'klucz.txt')
   execFileSync('age-keygen',['-o',tozsamosc],{stdio:'ignore'})
-  const odbiorca=/public key: (\S+)/.exec(readFileSync(tozsamosc,'utf8'))[1],listy=[]
+  const odbiorca=/public key: (\S+)/.exec(readFileSync(tozsamosc,'utf8'))[1],listy=[],tytuly=[]
   let odpowiedz=200
-  const skrzynka=http.createServer((q,r)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{if(odpowiedz===200)listy.push(b);r.writeHead(odpowiedz).end()})})
+  const skrzynka=http.createServer((q,r)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{if(odpowiedz===200){listy.push(b);tytuly.push(q.headers.title)}r.writeHead(odpowiedz).end()})})
   await new Promise(ok=>skrzynka.listen(0,'127.0.0.1',ok))
   t.after(()=>{skrzynka.closeAllConnections();skrzynka.close()})
   const q={kopie:x.cel,robocze,odbiorca,cel,swiadek:'http://127.0.0.1:'+skrzynka.address().port+'/ping',klucz,laboratorium:true},stan=()=>stanLustra(join(robocze,'stan.json'))
@@ -244,6 +244,11 @@ test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty 
   assert.deepEqual([pierwszy.ok,pierwszy.kopii,pierwszy.bledy],[true,1,[]])
   assert.deepEqual(stan().swiadek.numer,1)
   assert.deepEqual(zNapisu(listy[0]),x.swiadek)
+  assert.deepEqual(zNapisu(tytuly[0]),x.swiadek,'tytuł wystarcza do odtworzenia, gdy treść przepadnie')
+  await lustro(q)
+  assert.equal(listy.length,1,'bez nowych usunięć nie ma nowej wiadomości')
+  await lustro({...q,zegar:()=>Date.now()+21*3600000})
+  assert.equal(listy.length,2,'raz na dobę znak życia')
   assert.ok(!listy[0].includes(ANIA)&&!JSON.stringify(stan()).includes(ANIA),'numer konta nie wychodzi jawnie')
   // Świadek niesie też sam rejestr. Wystarczy, gdy zginą obie lokalizacje.
   const zeSwiadka=join(x.cel,'ze-swiadka')

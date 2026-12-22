@@ -137,9 +137,11 @@ const lista=[
   ["tozsamosc.mjs","tylkoFoto:!moze('moderacja.zgloszenia').ok","tylkoFoto:false",Q],
   // Ślady planu w raportach treningów (B2) i typ treningu z planu (B8).
   ["tozsamosc.mjs","        if(w.raport&&!w.profil.zakresy.plan)w.raport={...w.raport,zlecenia:null}\n","",L],
-  ["../serwer.mjs","{raportSerii:'zlecenia',raportBiegu:'cel'}[typ]","{raportSerii:'zlecenia'}[typ]",L],
-  ["../serwer.mjs","{raportSerii:'zlecenia',raportBiegu:'cel'}[typ]","{raportBiegu:'cel'}[typ]",L],
-  ["../serwer.mjs","if(zPlanu&&p.genesis&&!p.genesis.maPlan(sesja,q.cel))","if(false)",L],
+  ["../serwer.mjs","      if(p.genesis)wynik=p.genesis.przytnijOdpowiedz(sesja,typ,q,wynik)\n","",L],
+  ["tozsamosc.mjs","      if(typ==='raportSerii')return {...w,zlecenia:null}\n","",L],
+  ["tozsamosc.mjs","      if(typ==='raportBiegu')return {...w,cel:null}\n","",L],
+  ["tozsamosc.mjs","if(!ma(u,cel,'tetno'))w=JSON.parse(","if(false)w=JSON.parse(",F],
+  ["tozsamosc.mjs","      if(typ!=='pomiary')return w\n","      return w\n",F],
   ["../pomiar-biegu.mjs","typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[b.typ]??b.typ,","",F],
   ["../heritage/typ.mjs","  if(t==='Długi bieg')return 'Długi'\n","",F],
   // Kopia danych i usunięcie konta.
@@ -317,7 +319,10 @@ const lista=[
   ["../hosting/polecenie.mjs","wolne=Math.min(Number(miejsca),MIEJSCA)-zajete-czekaja","wolne=Number(miejsca)-zajete-czekaja",Y],
   ["../hosting/polecenie.mjs","    if(!(Number(ile)<=wolne))throw Error('Wolnych miejsc: '+Math.max(0,wolne||0)+'. Zajęte: '+zajete+', zaproszenia w drodze: '+czekaja)\n","",Y],
   ["../hosting/polecenie.mjs","    if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One')\n","",Y],
-  ["../hosting/polecenie.mjs","kto.toLowerCase()):kto","kto):kto",Y]
+  ["../hosting/polecenie.mjs","kto.toLowerCase()):kto","kto):kto",Y],
+  ["../hosting/lustro.mjs","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&zegar()-stan.swiadek.czas<20*3600000","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot",Z],
+  ["../hosting/lustro.mjs","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&","!!stan.swiadek&&",Z],
+  ["../hosting/lustro.mjs","headers:{'content-type':'text/plain',title:napis(g)}","headers:{'content-type':'text/plain'}",Z]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

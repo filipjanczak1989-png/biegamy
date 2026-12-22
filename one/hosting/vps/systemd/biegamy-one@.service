@@ -13,7 +13,7 @@ Group=biegamy-one-%i
 WorkingDirectory=/opt/biegamy-one/%i/biezace
 Environment=TZ=Europe/Warsaw
 Environment=BIEGAMY_ONE_KONFIGURACJA=/etc/biegamy-one/%i/konfiguracja.json
-ExecStart=/opt/biegamy-one/%i/biezace/.node/bin/node --no-warnings one/hosting/start.mjs
+ExecStart=/opt/biegamy-one/%i/biezace/.node/bin/node --no-warnings --max-old-space-size=1024 one/hosting/start.mjs
 Restart=always
 RestartSec=10
 TimeoutStopSec=30

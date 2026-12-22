@@ -60,7 +60,7 @@ export function usluga(s,{system=(...a)=>execFileSync('systemctl',a,{stdio:'pipe
     const plik=join(katalog,'konfiguracja.json'),port=await wolnyPort(),zdrowie=await wolnyPort(),dom=join(g.baza,'wydania',sha)
     writeFileSync(plik,JSON.stringify({...k,katalog,kopie:join(katalog,'kopie'),port,zdrowie,zegarek:false,tajemnice:g.etc}),{mode:0o640})
     oddaj(katalog)
-    const wezel=join(dom,'.node/bin/node'),argumenty=['--no-warnings','one/hosting/start.mjs']
+    const wezel=join(dom,'.node/bin/node'),argumenty=['--no-warnings','--max-old-space-size=1024','one/hosting/start.mjs']
     const p=spawn(R?wezel:'runuser',R?argumenty:['-u',g.uzytkownik,'--',wezel,...argumenty],{cwd:dom,stdio:'ignore',env:{PATH:process.env.PATH,TZ:'Europe/Warsaw',BIEGAMY_ONE_KONFIGURACJA:plik}})
     let wyszedl=false
     const koniec=once(p,'exit').then(()=>{wyszedl=true})

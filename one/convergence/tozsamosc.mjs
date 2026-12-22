@@ -154,6 +154,18 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       if(!w.zakresy.tetno)w.tetno=null
       return w
     }
+    // Okrążenia z pliku FIT niosą tętno, a porównanie biegu z planem zdradza plan. One potrzebuje jednego i drugiego w środku,
+    // więc przycinamy dopiero gotową odpowiedź.
+    function odpowiedz(u,typ,cel,w){
+      if(u?.rola!=='trener'||typeof cel!=='string'||!w||typeof w!=='object')return w
+      if(!ma(u,cel,'tetno'))w=JSON.parse(JSON.stringify(w),(k,v)=>k==='tetno'&&typeof v==='number'?null:v)
+      if(ma(u,cel,'plan'))return w
+      if(typ==='raportSerii')return {...w,zlecenia:null}
+      if(typ==='raportBiegu')return {...w,cel:null}
+      if(typ!=='pomiary')return w
+      const zmierzone=({roznicaCelu,roznica,miara,wCelu,ocena,...x})=>x,{zgodne,razem,...bilans}=w.bilans??{}
+      return {...w,historia:w.historia.map(zmierzone),wpisy:w.wpisy.map(zmierzone),serie:[],...(w.bilans?{bilans}:{})}
+    }
     function lista(id,u,typ,q){
       // Wskazanie osoby wymaga choć jednego jej zakresu trenerskiego. Bez niego odmowa, a nie profil
       // kogoś innego. Wynik zawsze jest przycinany do zakresów, które osoba faktycznie udzieliła.
@@ -219,7 +231,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         przedluz(logowanie,doKiedy){for(const id of zLogowania(logowanie))try{sprawdz(id);p.przedluz(id,doKiedy)}catch{}},
         zakoncz(logowanie){zLogowania(logowanie).forEach(zamknij)}
       },
-      genesis:{sprawdz:id=>({...sprawdz(id)}),maPlan:(id,cel)=>ma(sprawdz(id),cel,'plan'),odnow,surowa:p}}
+      genesis:{sprawdz:id=>({...sprawdz(id)}),przytnijOdpowiedz:(id,typ,q,w)=>odpowiedz(uchwyty.get(id),typ,q?.cel,w),odnow,surowa:p}}
   }
 
   // Polecenia tożsamości. Kontekst (konto, organizacja, aktywna rola) pochodzi z sesji One
