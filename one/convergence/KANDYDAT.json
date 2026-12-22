@@ -1,0 +1,154 @@
+{
+ "commit": "5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9",
+ "node": "24.12.0",
+ "czyste": true,
+ "zrodla": [
+  {
+   "nazwa": "One",
+   "sha": "8e84fd28e119d6c8f9566411a6a4a5f3f33dbaa5",
+   "ok": true
+  },
+  {
+   "nazwa": "Heritage VII (Preview)",
+   "sha": "60f1481e7b46581f755f4bef059e5982aeac4e42",
+   "ok": true
+  },
+  {
+   "nazwa": "Genesis",
+   "sha": "836a38eab6d0f0a6d10525288374bc631411bb7c",
+   "ok": true
+  },
+  {
+   "nazwa": "Convergence III",
+   "sha": "ab8b250dd34379470f20c5605ef67dfbc36fe36f",
+   "ok": true
+  },
+  {
+   "nazwa": "Heritage Cloud Lab",
+   "sha": "67dc08d47f9e9cc82e27887a980fef994ebcbff2",
+   "ok": true,
+   "uwaga": "celowo niewłączony"
+  }
+ ],
+ "bramki": [
+  {
+   "nazwa": "pełna regresja",
+   "ok": true,
+   "wynik": "5382/5384, pominięte 2",
+   "pominiete": [
+    "baza: sam fakt z zegarka, jeden bonus na dzień, tylko tabele gry, nic w rankingu",
+    "(4) prawdziwy Deno: import _shared/general-serwer.mjs liczy tak samo jak Node"
+   ],
+   "sekundy": 182
+  },
+  {
+   "nazwa": "20 kroków, organizacja syntetyczna",
+   "ok": true,
+   "wynik": "20/20",
+   "sekundy": 1
+  },
+  {
+   "nazwa": "15 kroków, dowolna nowa organizacja",
+   "ok": true,
+   "wynik": "12 zaliczonych, 2 częściowe, 1 niezaliczony",
+   "sekundy": 1
+  },
+  {
+   "nazwa": "C1 i C2",
+   "ok": true,
+   "wynik": "3/3",
+   "sekundy": 1
+  },
+  {
+   "nazwa": "Heritage z wymaganym zatwierdzeniem FIT",
+   "ok": true,
+   "wynik": "16–17 · drugi proces, stare sesje odcięte, identyczny klucz, stan odczytu i cofnięcie trwałe, po zmianie zgody historia bez zmian",
+   "sekundy": 2
+  },
+  {
+   "nazwa": "bramka Beta Astry Cloud",
+   "ok": true,
+   "wynik": "7/7",
+   "sekundy": 21
+  },
+  {
+   "nazwa": "restart trzech procesów",
+   "ok": true,
+   "wynik": "OK: trzy procesy, FIT z dwóch kart i zmiana tygodnia, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po",
+   "sekundy": 2
+  },
+  {
+   "nazwa": "aktualizacja z Convergence III i powrót",
+   "ok": true,
+   "wynik": "OK · bazy z ab8b250d otwarte bieżącym kodem: dziennik, plan, szkic, zgody, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, niejednoznaczny okres zgo",
+   "sekundy": 3
+  },
+  {
+   "nazwa": "docelowy kontrakt FIT w kopii",
+   "ok": true,
+   "wynik": "OK · docelowy kontrakt w kopii: dowolna nowa organizacja przechodzi wyłącznie po decyzji operatora, dawna lista nie wystarcza, błąd zamyka, cofnięcie zostawia h",
+   "sekundy": 6
+  },
+  {
+   "nazwa": "Chromium pod izolacją",
+   "ok": true,
+   "wynik": "Wszystkie próby czyste: 13",
+   "sekundy": 240
+  },
+  {
+   "nazwa": "mutacje Genesis",
+   "ok": true,
+   "wynik": "Wykryto wszystkie 81",
+   "sekundy": 192
+  },
+  {
+   "nazwa": "mutacje Convergence",
+   "ok": true,
+   "wynik": "Wykryto wszystkie 100",
+   "sekundy": 510
+  },
+  {
+   "nazwa": "mutacje Heritage",
+   "ok": true,
+   "wynik": "wykryte 25",
+   "sekundy": 18
+  },
+  {
+   "nazwa": "mutacje One",
+   "ok": true,
+   "wynik": "Wykryto wszystkie 32",
+   "sekundy": 7
+  },
+  {
+   "nazwa": "mutacje akcji One",
+   "ok": true,
+   "wynik": "Wykryto wszystkie 10",
+   "sekundy": 1
+  },
+  {
+   "nazwa": "mutacje IX One",
+   "ok": true,
+   "wynik": "Wykryto wszystkie 138",
+   "sekundy": 96
+  }
+ ],
+ "werdykt": {
+  "kandydat": true,
+  "wydanie": false,
+  "brak": [],
+  "blokady": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6",
+   "B7",
+   "B8",
+   "B9",
+   "B10",
+   "B11",
+   "B12"
+  ]
+ }
+}

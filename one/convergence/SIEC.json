@@ -2,7 +2,7 @@
  {
   "proba": "domyslna",
   "kod": 0,
-  "sekundy": 109,
+  "sekundy": 111,
   "hosty": [
    {
     "host": "appassets.androidplatform.net",
@@ -19,7 +19,7 @@
  {
   "proba": "--biegi --fit",
   "kod": 0,
-  "sekundy": 17,
+  "sekundy": 18,
   "hosty": [
    {
     "host": "redirector.gvt1.com",
@@ -31,7 +31,7 @@
  {
   "proba": "--telefon",
   "kod": 0,
-  "sekundy": 41,
+  "sekundy": 42,
   "hosty": [
    {
     "host": "appassets.androidplatform.net",
@@ -54,43 +54,31 @@
  {
   "proba": "--cykl",
   "kod": 0,
-  "sekundy": 2,
+  "sekundy": 3,
   "hosty": []
  },
  {
   "proba": "--podcast",
   "kod": 0,
-  "sekundy": 5,
+  "sekundy": 6,
   "hosty": []
  },
  {
   "proba": "--pokaz",
   "kod": 0,
-  "sekundy": 2,
+  "sekundy": 3,
   "hosty": []
  },
  {
   "proba": "--world",
   "kod": 0,
-  "sekundy": 20,
+  "sekundy": 21,
   "hosty": []
  },
  {
   "proba": "heritage",
   "kod": 0,
-  "sekundy": 4,
-  "hosty": [
-   {
-    "host": "accounts.google.com",
-    "ile": 2,
-    "rodzaj": "przegladarka"
-   }
-  ]
- },
- {
-  "proba": "control-center",
-  "kod": 0,
-  "sekundy": 6,
+  "sekundy": 8,
   "hosty": [
    {
     "host": "accounts.google.com",
@@ -98,5 +86,41 @@
     "rodzaj": "przegladarka"
    }
   ]
+ },
+ {
+  "proba": "control-center",
+  "kod": 0,
+  "sekundy": 7,
+  "hosty": [
+   {
+    "host": "accounts.google.com",
+    "ile": 3,
+    "rodzaj": "przegladarka"
+   }
+  ]
+ },
+ {
+  "proba": "fit",
+  "kod": 0,
+  "sekundy": 12,
+  "hosty": [
+   {
+    "host": "accounts.google.com",
+    "ile": 3,
+    "rodzaj": "przegladarka"
+   }
+  ]
+ },
+ {
+  "proba": "beta-relacje",
+  "kod": 0,
+  "sekundy": 8,
+  "hosty": []
+ },
+ {
+  "proba": "beta-foto",
+  "kod": 0,
+  "sekundy": 7,
+  "hosty": []
  }
 ]
