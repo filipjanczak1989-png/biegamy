@@ -34,6 +34,21 @@ export function raportFit(panel,r,b,el){
     const tempa=r.wpisy.filter(x=>x.etap===i+1&&Number.isFinite(x.tempo)).map(x=>x.tempo)
     if(tempa.length<2)continue
     const rozstep=Math.max(...tempa)-Math.min(...tempa)
+    if(panel){
+      const wykres=el(panel,'figure','','sig-tempo')
+      el(wykres,'figcaption',(i+1)+'. '+blok.rodzaj+' · tempo zmierzonych powtórzeń (s/km)')
+      const max=Math.max(...tempa)
+      for(const w of r.wpisy){
+        if(w.etap!==i+1||!Number.isFinite(w.tempo))continue
+        const pasek=el(wykres,'div')
+        el(pasek,'span',(r.plik.format==='gpx'?'GPX ':'FIT ')+w.lap)
+        const slupek=el(pasek,'progress')
+        slupek.max=max
+        slupek.value=w.tempo
+        slupek.setAttribute('aria-hidden','true')
+        el(pasek,'b',fmt(w.tempo))
+      }
+    }
     el(panel,'p',(i+1)+'. '+blok.rodzaj+' · Rozstęp tempa '+fmt(rozstep)+' s/km · '+tempa.length+' z '+blok.powtorzenia+' powtórzeń z tempem')
   }
   const poprzedni=new Map(),opisy=new Map()

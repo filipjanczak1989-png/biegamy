@@ -81,3 +81,13 @@ footer{bottom:0;padding:5px 3vw;background:#09121ed9;width:100%;color:#e0e8ee;fo
 }
 
 #oszczedny{pointer-events:auto;position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:#121c29;color:#fff;border:2px solid #ff915a;max-width:90%;min-height:48px}
+
+/* Signature • bez zmian symulacji ani powierzchni WebGL */
+header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
+.marka{font-style:italic;letter-spacing:.09em}
+.pomiar b{letter-spacing:-.035em}
+#menu h1{font-weight:850;font-style:italic;letter-spacing:-.055em}
+#menu fieldset{padding:12px;background:#0a0b0de6;border-radius:12px}
+#menu select{background:#191b20;color:#fff;border-color:#555961}
+#start{font-weight:800;letter-spacing:-.02em}
+#przyciski button{font-variant-numeric:tabular-nums}
