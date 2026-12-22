@@ -74,7 +74,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
   }
   // Wejście docelowe: dowód od dostawcy, sesja tożsamości, potem wybór roli.
   const wejscie=async q=>(await surowe('wejscie',q))
-  const dowod=podmiot=>dostawca.wystaw(podmiot)
+  const dowod=(podmiot,opcje)=>dostawca.wystaw(podmiot,opcje)
   async function zetonDla(podmiot){
     const r=await wejscie({typ:'zaloguj',dostawca:'test',dowod:dowod(podmiot)})
     assert.equal(r.s,200,'logowanie '+podmiot+' → '+r.s)

@@ -10,7 +10,8 @@
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
 export const WERSJA_MAPY=1
 
-const j=x=>x===null||x===undefined?null:JSON.parse(x)
+// Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
+const j=x=>{if(x===null||x===undefined)return null;try{return JSON.parse(x)}catch{return x}}
 const bez=(o,...pola)=>Object.fromEntries(Object.entries(o).filter(([k])=>!pola.includes(k)))
 // Wspólny kształt: organizacja, bez numeru właściciela wiersza, druga strona jako rola.
 const zwykla=(etykieta,gdzie,{pomin=[],json=[],trener=[]}={})=>({etykieta,gdzie,wiersz:(r,m)=>({
@@ -24,7 +25,9 @@ export const MAPA={
   klub:{
     zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc',usun:'konto=:k OR autor=:k',
       kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:'konto=:k OR autor=:k',
-        wiersz:(r,m)=>({...bez(r,'org','konto','autor'),autor:['zawodnik','trener','system'].includes(r.autor)?r.autor:m(r.autor,'inna osoba')})}},
+        // We własnym dzienniku drugą stroną jest trener, a w cudzym zawodnik, do którego trener pisał.
+        wiersz:(r,m)=>({...bez(r,'org','konto','autor'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),
+          autor:['zawodnik','trener','system'].includes(r.autor)?r.autor:m(r.autor,'trener')})}},
     wyniki_world:{kolumny:'wpis,org,konto,kanal,nr,zrodlo,metry,punkty',usun:'konto=:k',kopia:zwykla('Wyniki World','konto=:k')},
     prywatna_kuchnia:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Prywatna kuchnia','konto=:k',{json:['dane']})},
     odcinki:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Odcinek audio','konto=:k',{json:['dane']})},
@@ -63,7 +66,8 @@ export const MAPA={
       zostaje:{kto:'Zgłoszenie cudzej treści pozostaje ważne dla moderacji',dane:'Zgłoszenie cudzej treści pozostaje ważne dla moderacji'},
       kopia:{etykieta:'Twoje zgłoszenia treści',gdzie:'kto=:k',wiersz:r=>({rodzaj:r.t,powod:j(r.dane).powod})}},
     hv_moderacja:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',
-      usun:`${wpisOsoby('hv_moderacja')}rodzic) OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))`,
+      usun:`${wpisOsoby('hv_moderacja')}rodzic) OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))
+        OR EXISTS(SELECT 1 FROM hv_media f WHERE f.org=hv_moderacja.org AND f.id=hv_moderacja.rodzic AND f.autor=:k)`,
       zostaje:{dane:'Decyzja moderatora o cudzej treści jest częścią historii organizacji'},
       kopia:{etykieta:'Decyzje moderacji o Twoich treściach',gdzie:`${wpisOsoby('hv_moderacja')}rodzic) AND json_extract(dane,'$.decyzja.komentarz') IS NULL
         OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))`,

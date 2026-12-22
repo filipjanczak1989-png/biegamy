@@ -1,0 +1,295 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+import {srodowisko} from './convergence/srodowisko.mjs'
+import {MAPA,PLIKI} from './convergence/mapa-danych.mjs'
+import {wyczyscPliki,kopiaPlikow,pozostalosci,rozbieznosci} from './convergence/dane-osobowe.mjs'
+import {przydzialProfili} from './convergence/profile.mjs'
+
+// Wykonawca na plikach z prawdziwym schematem. Każda tabela dostaje dane dwóch osób i trenera.
+// Usuwana osoba ma znikać co do bajtu, pozostałe nie mogą stracić ani jednego wiersza.
+const OLA='kx7oiaoiaoia2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
+const kan=(kto,co)=>'KANAREK-'+kto.slice(1,3)+'-'+co
+const baza=(plik,fn)=>{const db=new DatabaseSync(plik);try{return fn(db)}finally{db.close()}}
+const wiersze=(db,t,w)=>{for(const x of w){const k=Object.keys(x);db.prepare(`INSERT INTO ${t}(${k.join()}) VALUES(${k.map(()=>'?').join()})`).run(...Object.values(x))}}
+function osoba(pliki,k,druga,nr){
+  const K=co=>kan(k,co),o={org:ORG,konto:k},b={...o,trener:TOM}
+  baza(pliki.klub,db=>{
+    wiersze(db,'zdarzenia',[{...o,rodzaj:'posilek',data:'2026-12-20',autor:'zawodnik',klucz:K('posilek'),wartosc:1},{...o,rodzaj:'wiadomosc',data:'2026-12-20',autor:TOM,klucz:K('od-trenera'),wartosc:2},
+      {...o,rodzaj:'wiadomosc',data:'2026-12-20',autor:k,klucz:K('do-trenera'),wartosc:3}])
+    wiersze(db,'wyniki_world',[{...o,kanal:K('gra'),nr:1,zrodlo:'gra',metry:100,punkty:5}])
+    wiersze(db,'prywatna_kuchnia',[{...o,dane:JSON.stringify({przepis:K('kuchnia')})}])
+    wiersze(db,'odcinki',[{...o,dane:JSON.stringify({tytul:K('odcinek')})}])
+    wiersze(db,'plan_biegow',[{...b,wersja:1,id:1,data:'2026-12-21',typ:K('plan'),metry:5000,czas:1}])
+    wiersze(db,'odcinki_biegu',[{...b,wersja:1,plan:JSON.stringify([{opis:K('interwal')}])}])
+    wiersze(db,'pomiary_biegu',[{...b,plan:1,nr:1,etap:1,raz:1,metry:400,sekundy:90,czas:1}])
+    wiersze(db,'oceny_biegu',[{...b,plan:1,wersja:1,feel:'dobrze',comment:K('ocena'),dla:TOM,czas:1}])
+    wiersze(db,'uwagi_biegu',[{...b,plan:1,znacznik:'z',nr:1,tekst:K('uwaga'),czas:1}])
+    wiersze(db,'sygnaly_biegu',[{...b,plan:1,odpowiedz:K('sygnal'),okres:'x',ocena:1,czas:1}])
+    wiersze(db,'partie_fit',[{...b,plan:1,pierwszy:1,start:1,dane:JSON.stringify({plik:K('fit')})}])
+    wiersze(db,'przyjete_importy',[{...o,dostawca:'fit',id:K('import'),wersja:1,zapis:JSON.stringify({metry:5000})}])
+    wiersze(db,'decyzje_fit',[{...o,klucz:K('decyzja'),podpis:'p',wynik:'{"stan":"zatwierdzona"}'}])
+    wiersze(db,'oceny_serii',[{...o,seria:1,wersja:1,feel:'dobrze',comment:K('seria'),dla:TOM,czas:1}])
+    wiersze(db,'kopie_planow',[{org:ORG,trener:TOM,zrodlo:k,parametry:JSON.stringify({cel:k,doKogo:[{cel:druga,wersja:1}]})}])
+  })
+  baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
+  baza(pliki.serie,db=>wiersze(db,'kroki',[{k:nr+'/2026-W51/1',nr:1}]))
+  baza(pliki.heritage,db=>{
+    const hv=(t,id,dane,rodzic=null)=>wiersze(db,'hv_'+t,[{org:ORG,id,rodzic,dane:JSON.stringify(dane)}])
+    // Identyfikatory treści są w rzeczywistości losowe i nie zawierają numeru konta.
+    const w='wpis-'+nr,wd='wpis-'+(11-nr)
+    hv('osoby',k,{id:k,nazwa:K('nazwa'),widok:'publiczny'})
+    hv('cele',k,{id:k,sekundy:3600,dni:3,opis:K('cel')})
+    hv('wpisy',w,{id:w,autor:k,rodzaj:'tekst',tresc:K('wpis'),widok:'publiczny',kiedy:1})
+    hv('komentarze','kom-'+nr,{id:'kom-'+nr,autor:k,tresc:K('komentarz u innej osoby'),kiedy:1},wd)
+    hv('komentarze','obcy-'+nr,{id:'obcy-'+nr,autor:druga,tresc:'komentarz pod wpisem '+w,kiedy:1},w)
+    hv('relacje','rel-'+nr,{id:'rel-'+nr,od:k,do:druga,typ:'obserwuj',kiedy:1})
+    hv('relacje','blok-'+nr,{id:'blok-'+nr,od:druga,do:k,typ:'blok',kiedy:1})
+    hv('pojedynki','poj-'+nr,{id:'poj-'+nr,od:k,do:TOM,tryb:'km',dni:7,stan:'koniec',a:77,b:88,wygrana:'b',zgodaAutora:true,zgodaAdresata:true})
+    wiersze(db,'hv_historia',[{org:ORG,id:'poj-'+nr,dane:JSON.stringify({czas:1,stan:'koniec',a:77,b:88,wygrana:'b'})}])
+    wiersze(db,'hv_reakcje',[{org:ORG,wpis:wd,kto:k,kiedy:1},{org:ORG,wpis:w,kto:TOM,kiedy:1}])
+    wiersze(db,'hv_zgloszenia',[{org:ORG,t:'wpisy',id:w,kto:TOM,dane:JSON.stringify({kto:TOM,powod:'spam'})},{org:ORG,t:'komentarze',id:'kom-'+nr,kto:TOM,dane:JSON.stringify({kto:TOM,powod:'obraza'})},
+      {org:ORG,t:'komentarze',id:'obcy-'+nr,kto:TOM,dane:JSON.stringify({kto:TOM,powod:'inne'})},{org:ORG,t:'wpisy',id:'wpis-trenera',kto:k,dane:JSON.stringify({kto:k,powod:'prywatnosc'})}])
+    hv('moderacja','mod1-'+nr,{decyzja:{id:w,komentarz:null,ukryty:true,kto:TOM,powod:K('decyzja o wpisie'),nr:1,czas:1}},w)
+    hv('moderacja','mod2-'+nr,{decyzja:{id:wd,komentarz:'kom-'+nr,ukryty:true,kto:TOM,powod:K('decyzja o komentarzu'),nr:1,czas:1}},wd)
+    hv('moderacja','mod3-'+nr,{decyzja:{id:'wpis-trenera',komentarz:null,ukryty:false,kto:k,powod:'decyzja moderatora',nr:1,czas:1}},'wpis-trenera')
+    hv('moderacja','mod4-'+nr,{foto:'foto-'+nr,tak:true,konto:TOM,czas:1,opis:K('decyzja o zdjęciu')},'foto-'+nr)
+    wiersze(db,'hv_media',[{org:ORG,id:'foto-'+nr,autor:k,wpis:w,klucz:K('foto'),czas:1,stan:'zatwierdzone',hash:'h',obraz:Buffer.from(K('obraz')),mini:Buffer.from(K('mini')),w:10,h:10}])
+    wiersze(db,'heritage_import',[{...o,para:K('para'),n:1,podpis:'p',pomiar:'2026-12-20 5000 m'}])
+    wiersze(db,'heritage_stan',[{...o,v:1,h:K('stan')}])
+    wiersze(db,'heritage_sygnaly',[{...o,lista:JSON.stringify([K('sygnal sportowy')])}])
+    wiersze(db,'heritage_zadania',[{org:ORG,kto:k,klucz:K('zadanie'),podpis:'p'}])
+    wiersze(db,'one_cele_czas',[{...o,sekundy:3600,dni:3}])
+    wiersze(db,'one_zapisy_celu',[{...o,klucz:K('zmiana celu'),sekundy:3600,dni:3}])
+    wiersze(db,'one_odczyt_zdarzenia',[{...o,nr:K('odczyt')}])
+    wiersze(db,'one_profile',[{...o,nr}])
+  })
+}
+const profil=(zakres,k)=>({zakres,wersja:3,plan:Array(7).fill('Wolne'),zgoda:false,okresZgody:0,zlecenia:Array(7).fill(0),szkic:null,okresPlanu:0,okresTreningow:0,
+  historia:[{typ:'zatwierdz',wersja:1,autor:TOM,kiedy:1,przed:Array(7).fill('Wolne'),propozycja:Array(7).fill(kan(k,'propozycja'))}]})
+async function swiat(t){
+  const s=srodowisko(t)
+  await s.start()
+  await s.stop()
+  baza(s.pliki.heritage,db=>{
+    wiersze(db,'one_pakiety',[{org:ORG,rodzaj:'studio',pakiet:'studio'}])
+    wiersze(db,'hv_wpisy',[{org:ORG,id:'wpis-trenera',dane:JSON.stringify({id:'wpis-trenera',autor:TOM,tresc:'Wpis trenera',widok:'publiczny',kiedy:1})}])
+  })
+  osoba(s.pliki,OLA,EWA,5)
+  osoba(s.pliki,EWA,OLA,6)
+  const wizyta=(klient,typ)=>({org:ORG,klient,zajecia:'rano',typ,czas:1})
+  baza(s.pliki.serie,db=>db.prepare('UPDATE migawka SET dane=? WHERE id=1').run(JSON.stringify({format:3,wizyty:[wizyta(OLA,'rezerwuj'),wizyta(OLA,'obecnosc'),wizyta(EWA,'czekaj')],
+    odmowy:[{org:ORG,konto:OLA},{org:ORG,konto:EWA}],profile:[profil(5,OLA),profil(6,EWA)]})))
+  return s
+}
+const bajty=pliki=>Object.fromEntries(PLIKI.map(n=>[n,readFileSync(pliki[n])]))
+const spis=pliki=>Object.fromEntries(PLIKI.flatMap(n=>baza(pliki[n],db=>Object.keys(MAPA[n]).map(t=>[n+'.'+t,db.prepare('SELECT * FROM '+t).all().map(w=>JSON.stringify(w,(k,v)=>v instanceof Uint8Array?Buffer.from(v).toString('latin1'):v))]))))
+
+test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów',async t=>{
+  const s=srodowisko(t)
+  await s.start()
+  await s.stop()
+  for(const n of PLIKI)baza(s.pliki[n],db=>{
+    assert.deepEqual(rozbieznosci(db,n),[],n)
+    const jest=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(x=>x.name))
+    for(const [t,m] of Object.entries(MAPA[n])){
+      assert.ok(jest.has(t),'mapa zna tabelę, której nie ma: '+n+'.'+t)
+      // Każda tabela osobowa ma regułę usuwania i albo trafia do kopii danych, albo mówi, dlaczego nie.
+      assert.ok(m.osobowe===false?m.powod:(m.usun||m.zamien||m.dokument)&&(m.kopia||m.technika||m.dokument),n+'.'+t)
+    }
+    db.exec('CREATE TABLE nowa_tabela(konto TEXT)')
+    db.exec('ALTER TABLE '+Object.keys(MAPA[n])[0]+' ADD COLUMN nowe_pole TEXT')
+    assert.equal(rozbieznosci(db,n).length,2,'nowa tabela i nowa kolumna są zauważone')
+  })
+  assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===503)
+  assert.throws(()=>kopiaPlikow(s.pliki,OLA),e=>e.kod===503)
+})
+
+test('usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego',async t=>{
+  const s=await swiat(t),przed=spis(s.pliki),stare=bajty(s.pliki)
+  // Próba jest coś warta tylko wtedy, gdy każda tabela osobowa rzeczywiście ma dane usuwanej osoby.
+  for(const n of PLIKI)for(const [tab,m] of Object.entries(MAPA[n]))if(m.osobowe!==false&&m.usun){
+    const p={k:OLA,numery:'["5"]'}
+    const ile=baza(s.pliki[n],db=>db.prepare(`SELECT count(*) n FROM ${tab} WHERE ${m.usun}`).get(Object.fromEntries(Object.entries(p).filter(([k])=>m.usun.includes(':'+k)))).n)
+    assert.ok(ile>0,'brak danych próbnych w '+n+'.'+tab)
+  }
+  for(const n of ['klub','heritage','serie'])assert.ok(stare[n].includes('KANAREK-x7-'),n)
+  const w=wyczyscPliki(s.pliki,OLA)
+  assert.ok(w.wiersze>30)
+  const po=bajty(s.pliki),stan=spis(s.pliki)
+  for(const n of PLIKI)assert.ok(!po[n].includes('KANAREK-x7-'),n+': treść usuniętej osoby')
+  assert.deepEqual(pozostalosci(s.pliki,OLA),[])
+  assert.deepEqual([stan['proba.proba'],stan['serie.kroki']],[przed['proba.proba'].filter(x=>x.includes('"6"')),przed['serie.kroki'].filter(x=>x.includes('6/2026'))])
+  // Numer konta zostaje wyłącznie w miejscach opisanych w mapie jako część cudzej historii.
+  const gdzie=Object.entries(stan).filter(([,x])=>x.some(y=>y.includes(OLA))).map(([k])=>k).sort()
+  assert.deepEqual(gdzie,['heritage.hv_moderacja','heritage.hv_zgloszenia','klub.kopie_planow'])
+  // Ewa: wszystkie jej wiersze bez zmian, poza tym, co łączyło ją z Olą.
+  const ewy=x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,v.filter(y=>y.includes('KANAREK-y7-'))]).filter(([,v])=>v.length))
+  const roznice=Object.entries(ewy(przed)).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(ewy(stan)[k])).map(([k])=>k)
+  // Migawka jest jednym dokumentem obu osób. Komentarz Ewy pod wpisem Oli znika razem z wpisem i decyzją o nim.
+  assert.deepEqual(roznice.sort(),['heritage.hv_komentarze','heritage.hv_moderacja','serie.migawka'])
+  const m=JSON.parse(JSON.parse(stan['serie.migawka'][0]).dane)
+  assert.deepEqual([m.profile.map(p=>p.zakres),m.odmowy.map(o=>o.konto),m.wizyty.length],[[6],[EWA],3])
+  assert.ok(m.wizyty[0].klient.startsWith('byly-')&&m.wizyty[0].klient===m.wizyty[1].klient&&m.wizyty[2].klient===EWA,'liczby zajęć zostają pod losowym znakiem')
+  assert.ok(stan['heritage.hv_wpisy'].some(x=>x.includes('Wpis trenera')))
+  // Powtórka niczego nie zmienia, a numer profilu nie wraca do obiegu.
+  assert.equal(wyczyscPliki(s.pliki,OLA).wiersze,0)
+  baza(s.pliki.heritage,db=>assert.equal(przydzialProfili(db)(ORG,'knowaosoba123'),7))
+})
+
+test('usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to, co trener miał dla siebie',async t=>{
+  const s=await swiat(t),przed=spis(s.pliki)
+  wyczyscPliki(s.pliki,TOM)
+  const po=spis(s.pliki)
+  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
+  for(const tab of ['kopie_planow','sygnaly_biegu'])assert.deepEqual(po['klub.'+tab],[],tab)
+  assert.ok(!po['klub.zdarzenia'].some(x=>x.includes(TOM)),'wiadomości trenera znikają')
+  assert.ok(!po['heritage.hv_wpisy'].some(x=>x.includes('Wpis trenera')))
+  assert.deepEqual(po['serie.migawka'],przed['serie.migawka'],'decyzje w planach zawodników zostają')
+  assert.deepEqual(pozostalosci(s.pliki,TOM),[])
+})
+
+test('przerwane czyszczenie da się wznowić: numer profilu znika dopiero na końcu',async t=>{
+  const s=await swiat(t)
+  baza(s.pliki.heritage,db=>db.exec('CREATE TABLE cos_nowego(x TEXT)'))
+  assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===503&&/cos_nowego/.test(e.message))
+  assert.ok(bajty(s.pliki).heritage.includes('KANAREK-x7-'),'nieznany plik pozostał nietknięty')
+  baza(s.pliki.heritage,db=>{
+    assert.equal(db.prepare('SELECT nr FROM one_profile WHERE konto=?').get(OLA).nr,5)
+    db.exec('DROP TABLE cos_nowego')
+  })
+  wyczyscPliki(s.pliki,OLA)
+  for(const n of PLIKI)assert.ok(!bajty(s.pliki)[n].includes('KANAREK-x7-'),n)
+})
+
+test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
+  const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
+  for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy'])assert.ok(tekst.includes(kan(OLA,co)),co)
+  assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
+  for(const cudze of [EWA,TOM,OLA,'KANAREK-y7-','komentarz pod wpisem wpis-5','Wpis trenera'])assert.ok(!tekst.includes(cudze),cudze)
+  const sekcja=n=>kopia.find(x=>x.sekcja.startsWith(n))?.wiersze
+  assert.deepEqual(sekcja('Znajomi').map(r=>[r.rodzaj,r.od,r.do]),[['obserwuj','Ty','osoba 1'],['obserwuj','osoba 1','Ty'],['blok','Ty','osoba 1']],'blokada założona przez kogoś innego nie trafia do kopii')
+  const p=sekcja('Pojedynki')[0]
+  assert.deepEqual([p.od,p.twoj_wynik,p.wygrana],['Ty',77,false])
+  assert.ok(!JSON.stringify(sekcja('Pojedynki')).includes('88'),'wynik drugiej strony jest jej daną')
+  assert.ok(sekcja('Plan biegów').every(r=>r.trener==='trener 1'&&r.organizacja==='Studio próbne'))
+  assert.equal(sekcja('Wizyty').length,2)
+  // Każda sekcja mapy, która ma dane tej osoby, jest w kopii.
+  const etykiety=PLIKI.flatMap(n=>Object.values(MAPA[n]).filter(m=>m.kopia).map(m=>m.kopia.etykieta)).filter(e=>e!=='Kopiowanie planów wykonane jako trener')
+  assert.deepEqual(etykiety.filter(e=>!kopia.some(x=>x.sekcja===e)),[])
+  const trenera=JSON.stringify(kopiaPlikow(s.pliki,TOM))
+  assert.ok(trenera.includes('zawodnik 1')&&trenera.includes(kan(EWA,'uwaga')),'trener dostaje własne uwagi')
+  for(const cudze of [EWA,OLA,kan(OLA,'ocena'),kan(OLA,'plan'),kan(OLA,'kuchnia')])assert.ok(!trenera.includes(cudze),cudze)
+})
+
+// Pełna droga przez HTTP, w trybie docelowym: nowa organizacja, prawdziwe moduły, ponowne podanie hasła.
+test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali pracują dalej, także po restarcie',async t=>{
+  const s=srodowisko(t,{docelowy:true})
+  let g=await s.start()
+  const z={},nr={wiola:'kwwwwwwwwwww2',piotr:'kpppppppppppp',ania:'kaaaaaaaaaaaa',ela:'keeeeeeeeeeee'}
+  for(const [id,nazwa] of [['wiola','Wiola Właścicielka'],['piotr','Piotr Trener'],['ania','Ania Znikająca'],['ela','Ela Zostająca']])z[id]=await s.zarejestruj(nr[id],nazwa,'sub-'+id)
+  const wejdz=async(id,rola)=>(await s.toz(z[id],{typ:'wejdz',org:'las',rola})).sesja
+  const wl=q=>s.cmd(z.wiola,'las','wlasciciel',q)
+  await s.toz(z.wiola,{typ:'zaloz',id:'las',nazwa:'Studio Las',rodzaj:'studio',klucz:'o'})
+  for(const [id,rola] of [['piotr','trener'],['ania','zawodnik'],['ela','zawodnik']]){
+    await wl({typ:'zapros',konto:nr[id],rola,klucz:'z-'+id})
+    await s.toz(z[id],{typ:'odpowiedz',org:'las',rola,tak:true,klucz:'o-'+id})
+  }
+  for(const id of ['ania','ela']){
+    await wl({typ:'polacz',zawodnik:nr[id],trener:nr.piotr,klucz:'r-'+id})
+    await s.ok('genesis',{typ:'udziel',odbiorca:nr.piotr,zakresy:['plan','treningi'],klucz:'u-'+id},await wejdz(id,'zawodnik'))
+  }
+  const jutro=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now()+86400000)
+  for(const id of ['ania','ela'])await s.ok('zlecBieg',{cel:nr[id],data:jutro,typ:'Spokojny bieg',metry:8000,id:null,wersja:0},await wejdz('piotr','trener'))
+  let ania=await wejdz('ania','zawodnik')
+  const ela=await wejdz('ela','zawodnik')
+  for(const [id,sesja,nazwa] of [['ania',ania,'Ania Społeczna'],['ela',ela,'Ela Społeczna']]){
+    await s.ok('importuj',{},sesja)
+    await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},sesja)
+    await s.her(sesja,{typ:'profil',nazwa,widok:'publiczny',klucz:'p-'+id})
+  }
+  await s.her(ania,{typ:'post',tresc:'Wpis Ani znika',widok:'publiczny',klucz:'w1'})
+  await s.her(ela,{typ:'post',tresc:'Wpis Eli zostaje',widok:'publiczny',klucz:'w2'})
+  const wpisEli=(await s.her(ania,{typ:'stan'})).wpisy.find(w=>w.tresc==='Wpis Eli zostaje')
+  await s.her(ania,{typ:'komentarz',id:wpisEli.id,tresc:'Komentarz Ani znika',klucz:'k1'})
+  await s.her(ania,{typ:'pojedynek',id:nr.ela,tryb:'km',dni:7,zgoda:true,klucz:'d1'})
+  const wlasciciel=await wejdz('wiola','wlasciciel'),zajecia=(await s.ok('studio',{},wlasciciel)).zajecia
+  if(zajecia.length)await s.ok('rezerwuj',{zajecia:zajecia[0].id,klient:nr.ania},wlasciciel)
+  // Kopia danych i usunięcie: sama otwarta sesja nie wystarcza.
+  const q=(typ,dodatek={})=>s.wejscie({typ,zeton:z.ania,dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
+  assert.deepEqual((await s.wejscie({typ:'mojeDane',zeton:z.ania})).j,{numer:nr.ania,przeszkody:[]})
+  assert.equal((await s.wejscie({typ:'kopiaDanych',zeton:z.ania})).s,400)
+  assert.equal((await q('kopiaDanych',{dowod:s.dowod('sub-ela')})).s,401,'cudze hasło')
+  assert.equal((await q('kopiaDanych',{dowod:s.dowod('sub-ania',{kiedy:Date.now()-600000})})).s,401,'hasło podane dawno')
+  const kopia=(await q('kopiaDanych')).j,tekst=JSON.stringify(kopia)
+  for(const co of ['Ania Znikająca','Ania Społeczna','Wpis Ani znika','Komentarz Ani znika','Studio Las','"trener 1"'])assert.ok(tekst.includes(co),co)
+  for(const co of ['Piotr Trener','Ela Zostająca','Ela Społeczna','Wpis Eli zostaje','Wiola',nr.piotr,nr.ela,nr.wiola])assert.ok(!tekst.includes(co),co)
+  for(const [dodatek,k] of [[{},400],[{potwierdzenie:'usuń konto',klucz:'x'},400],[{potwierdzenie:'USUŃ KONTO',klucz:'x',dowod:s.dowod('sub-ela')},401]])assert.equal((await q('usunKonto',dodatek)).s,k,JSON.stringify(dodatek).slice(0,50))
+  assert.equal((await s.wejscie({typ:'usunKonto',zeton:z.wiola,dostawca:'test',dowod:s.dowod('sub-wiola'),potwierdzenie:'USUŃ KONTO',klucz:'x'})).s,409,'jedyna właścicielka najpierw przekazuje albo zamyka organizację')
+  assert.deepEqual((await s.wejscie({typ:'mojeDane',zeton:z.wiola})).j.przeszkody,[{organizacja:'Studio Las',powod:'Ostatni właściciel'}])
+  assert.equal(g.kontekst(nr.ania).stan,'aktywne')
+  const w=await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun'})
+  assert.deepEqual([w.s,w.j,s.zgloszenia],[200,{usuniete:true,gotowe:true},[]])
+  // Wejście odcięte natychmiast: sesja One, sesja tożsamości, ponowne logowanie.
+  assert.equal((await s.post('wlasne',{},ania)).s,401)
+  assert.equal((await s.wejscie({typ:'ja',zeton:z.ania})).s,401)
+  assert.equal((await s.wejscie({typ:'zaloguj',dostawca:'test',dowod:s.dowod('sub-ania')})).s,401)
+  async function pozostali(){
+    const e=await wejdz('ela','zawodnik'),stan=await s.her(e,{typ:'stan'})
+    assert.deepEqual(stan.wpisy.map(x=>[x.tresc,x.komentarze.length]),[['Wpis Eli zostaje',0]])
+    assert.ok(!JSON.stringify(stan).includes(nr.ania)&&!JSON.stringify(stan).includes('Ani'),'społeczność nie pamięta Ani')
+    assert.ok(JSON.stringify((await s.ok('historiaSerii',{},e)).biegi).includes('8000'))
+    assert.deepEqual((await s.ok('plan',{},await wejdz('piotr','trener'))).osoby.map(o=>o.nazwa),['Ela Zostająca'])
+    const st=await s.ok('studio',{},await wejdz('wiola','wlasciciel'))
+    assert.deepEqual([st.klienci.map(k=>k.nazwa),st.zajecia.flatMap(x=>x.lista)],[['Ela Zostająca'],[]])
+    assert.ok(!JSON.stringify(await wl({typ:'czlonkowie'})).includes(nr.ania))
+    assert.ok((await wl({typ:'historiaKonta',konto:nr.ania})).every(h=>h.powod===null),'historia ról zostaje pod numerem')
+  }
+  await pozostali()
+  const pliki=()=>Object.fromEntries([...PLIKI.map(n=>[n,s.pliki[n]]),['genesis',s.pliki.klub.replace('klub.sqlite','genesis.sqlite')]].map(([n,p])=>[n,readFileSync(p)]))
+  await s.stop()
+  for(const [n,b] of Object.entries(pliki()))for(const co of ['Ania Znikająca','Ania Społeczna','Wpis Ani znika','Komentarz Ani znika'])assert.ok(!b.includes(co),n+': '+co)
+  assert.deepEqual(pozostalosci(s.pliki,nr.ania),[])
+  g=await s.start()
+  assert.ok(g.sprawdz().ok)
+  g.odtworz()
+  for(const id of ['wiola','piotr','ela'])z[id]=await s.zetonDla('sub-'+id)
+  await pozostali()
+  // Ta sama osoba może zacząć od nowa. Nic ze starego konta nie wraca.
+  z.ania=await s.zarejestruj('knnnnnnnnnnnn','Ania od nowa','sub-ania')
+  assert.deepEqual((await s.toz(z.ania,{typ:'ja'})).role,[])
+  await wl({typ:'zapros',konto:'knnnnnnnnnnnn',rola:'zawodnik',klucz:'z-nowa'})
+  await s.toz(z.ania,{typ:'odpowiedz',org:'las',rola:'zawodnik',tak:true,klucz:'o-nowa'})
+  ania=await wejdz('ania','zawodnik')
+  assert.deepEqual([(await s.ok('porownaj',{},ania)).wpisy,(await s.ok('historiaSerii',{},ania)).biegi],[[],null])
+})
+
+test('awaria w trakcie czyszczenia: konto jest już zamknięte, a start serwera kończy pracę',async t=>{
+  const s=srodowisko(t,{docelowy:true})
+  let g=await s.start()
+  const z=await s.zarejestruj('kaaaaaaaaaaaa','Ania Znikająca','sub-ania')
+  const w=await s.zarejestruj('kwwwwwwwwwww2','Wiola','sub-wiola')
+  await s.toz(w,{typ:'zaloz',id:'las',nazwa:'Las',rodzaj:'studio',klucz:'o'})
+  await s.cmd(w,'las','wlasciciel',{typ:'zapros',konto:'kaaaaaaaaaaaa',rola:'zawodnik',klucz:'z'})
+  await s.toz(z,{typ:'odpowiedz',org:'las',rola:'zawodnik',tak:true,klucz:'o1'})
+  const sesja=(await s.toz(z,{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja
+  await s.her(sesja,{typ:'profil',nazwa:'Ania Społeczna',widok:'publiczny',klucz:'p'})
+  baza(s.pliki.heritage,db=>db.exec('CREATE TABLE z_nowej_wersji(konto TEXT)'))
+  const r=await s.wejscie({typ:'usunKonto',zeton:z,dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'u'})
+  assert.deepEqual([r.s,r.j],[200,{usuniete:true,gotowe:false}])
+  assert.match(s.zgloszenia.join(),/z_nowej_wersji/)
+  assert.ok(!s.zgloszenia.join().includes('kaaaaaaaaaaaa')&&!s.zgloszenia.join().includes('Ania'),'zgłoszenie nie zawiera danych osoby')
+  assert.equal((await s.post('wlasne',{},sesja)).s,401,'dostęp odcięty mimo awarii')
+  await s.stop()
+  // Start z nieznaną tabelą działa, ale zaległość pozostaje widoczna.
+  g=await s.start()
+  assert.equal(g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM)[0].wyczyszczone,null)
+  await s.stop()
+  baza(s.pliki.heritage,db=>db.exec('DROP TABLE z_nowej_wersji'))
+  assert.ok(readFileSync(s.pliki.heritage).includes('Ania Społeczna'))
+  g=await s.start()
+  assert.ok(g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM)[0].wyczyszczone>0)
+  assert.ok(!readFileSync(s.pliki.heritage).includes('Ania Społeczna'))
+})
