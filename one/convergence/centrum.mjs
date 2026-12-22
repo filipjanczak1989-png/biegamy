@@ -82,6 +82,8 @@ function wybor(rodzic,nazwa,opcje){
   return s
 }
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'medium',timeStyle:'short'})
+// Kod z linku zaproszenia leży za znakiem #, więc przeglądarka nie wysyła go na serwer razem z adresem strony.
+const kodZLinku=()=>new URLSearchParams(location.hash.slice(1)).get('zaproszenie')??''
 function wyczysc(){
   odnowiono=null
   sessionStorage.removeItem('one-tozsamosc')
@@ -253,15 +255,20 @@ async function logowanie(){
     const s=el(widok,'section')
     el(s,'h2','Pierwsze wejście do One')
     el(s,'p','Twoje konto BiegaMy.run działa. Nie zakładasz nowego, tworzysz tylko profil w One. E-mail i hasło pozostają bez zmian.')
+    const kod=srodowisko.zaproszenia?pole(s,'Kod zaproszenia',kodZLinku()):null
+    if(kod)el(s,'p','Beta jest zamknięta. Kod dostajesz od nas. Działa raz, przez 14 dni.','cichy')
     const nazwa=pole(s,'Jak mamy Cię nazywać w One?',pierwsze.nazwa)
     el(s,'p','Tę nazwę zobaczą Twój trener i organizacja. Profil nie ma żadnej roli, dopóki nie przyjmiesz zaproszenia albo nie założysz organizacji.','cichy')
     przycisk(s,'Utwórz profil One',async()=>{
-      try{zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:pierwsze.dostawca,dowod:pierwsze.dowod,nazwa:nazwa.value.trim()}))}
+      try{zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:pierwsze.dostawca,dowod:pierwsze.dowod,nazwa:nazwa.value.trim(),...(kod?{kod:kod.value.trim()}:{})}))}
       catch(e){
         if(e.kod===400)throw e
+        // Logowanie nadal jest ważne. Wystarczy poprawić kod.
+        if(e.kod===403)throw Object.assign(Error('To zaproszenie jest nieważne albo już wykorzystane. Sprawdź kod albo poproś o nowy.'),{kod:403})
         pierwsze=null
-        throw Object.assign(Error(e.kod===409?'Ten profil One istnieje, ale jest zablokowany. Napisz do obsługi.':'Minęło za dużo czasu. Zaloguj się jeszcze raz.'),{kod:e.kod})
+        throw Object.assign(Error(e.kod===409?'Nie można utworzyć profilu: istnieje już i jest zablokowany albo w Becie zabrakło miejsc. Napisz do obsługi.':'Minęło za dużo czasu. Zaloguj się jeszcze raz.'),{kod:e.kod})
       }
+      if(location.hash)history.replaceState(null,'',location.pathname)
       return 'Profil One gotowy.'
     })
     przycisk(s,'Wróć do logowania',async()=>{pierwsze=null;await zamknijKonto()},'drugi')
@@ -271,6 +278,7 @@ async function logowanie(){
   if(konto){
     const s=el(widok,'section')
     el(s,'h2','Zaloguj się kontem BiegaMy.run')
+    if(srodowisko.zaproszenia&&kodZLinku())el(s,'p','Masz zaproszenie do Bety. Zaloguj się, a potem utworzysz swój profil One.')
     el(s,'p','Ten sam e-mail i hasło co w BiegaMy.run. Hasło trafia wprost do logowania BiegaMy.run, serwer One go nie widzi.','cichy')
     const dowod=polaKonta(s,konto),l=el(s,'label','Zapamiętaj mnie na tym urządzeniu'),trwale=el(l,'input')
     trwale.type='checkbox'

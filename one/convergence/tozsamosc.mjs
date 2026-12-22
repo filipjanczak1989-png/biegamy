@@ -17,7 +17,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
   moderatorzy:'',wyznaczModeratora:'konto zakres klucz',odwolajModeratora:'konto powod klucz',zamknijOrganizacje:'klucz',
   polacz:'zawodnik trener klucz',rozlacz:'zawodnik trener klucz',zmienTrenera:'zawodnik z na klucz'}
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
-const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
+const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa kod',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
   odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
   mojeDane:'zeton',kopiaDanych:'zeton konto dostawca dowod',usunKonto:'zeton konto dostawca dowod potwierdzenie klucz'}
 export const POTWIERDZENIE='USUŃ KONTO'
@@ -308,11 +308,11 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     wymagaj(uwierzytelnienie,404)
     wymagaj(zwykly(q,polaWejscia),400)
     const a=uwierzytelnienie
-    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
+    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
     const wynik=s=>({zeton:s.sesja,konto:s.konto,wygasa:s.wygasa,laboratoryjna:s.laboratoryjna})
     if(q.typ==='zaloguj')return wynik(a.zaloguj({dostawca:q.dostawca,dowod:q.dowod}))
     if(q.typ==='zarejestruj'){
-      const s=a.zarejestruj({dostawca:q.dostawca,dowod:q.dowod,id:q.id,nazwa:q.nazwa})
+      const s=a.zarejestruj({dostawca:q.dostawca,dowod:q.dowod,id:q.id,nazwa:q.nazwa,kod:q.kod})
       odswiez()
       return wynik(s)
     }

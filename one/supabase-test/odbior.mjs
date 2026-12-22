@@ -3,7 +3,7 @@ import {createHmac,randomBytes,randomUUID} from 'node:crypto'
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {gospodarz} from '../hosting/gospodarz.mjs'
+import {MIEJSCA,gospodarz} from '../hosting/gospodarz.mjs'
 import {glowa,pusty} from '../hosting/usuniecia.mjs'
 import {totp} from '../convergence/wydawca-probny.mjs'
 import {porownaj,ZAMKNIECIE} from './ustawienia.mjs'
@@ -24,7 +24,7 @@ export async function odbior(k,{strona,tryb='test',zegar=Date.now,czekaj=ms=>new
   // One jest tu puste i znika po odbiorze, więc nie ma kogo przywrócić ze starej kopii. Potwierdzenie drugiej lokalizacji zapisuje sam odbiór.
   const lustro=join(dir,'stan.json'),rozruch='odbior'
   writeFileSync(lustro,JSON.stringify({start:{rozruch,wynik:'zgodny',...glowa(pusty()),czas:zegar()}}))
-  const u=await gospodarz({tryb,katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),lustro,rozruch,kluczKopii:randomBytes(32).toString('hex'),logowanie:{wydawca:k.wydawca,klucz:publiczny},zegar,commit:'odbior',pisz(){}})
+  const u=await gospodarz({tryb,katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),lustro,rozruch,kluczKopii:randomBytes(32).toString('hex'),logowanie:{wydawca:k.wydawca,klucz:publiczny},miejsca:MIEJSCA,zegar,commit:'odbior',pisz(){}})
   const o='http://127.0.0.1:'+u.port
   const one=async(typ,q={},sesja,rewizja)=>{
     const r=await fetch(o+'/v1',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
@@ -47,7 +47,7 @@ export async function odbior(k,{strona,tryb='test',zegar=Date.now,czekaj=ms=>new
     await swiezo()
     const auth=await zaloguj(x)
     assert.ok(auth,'logowanie w projekcie')
-    return {auth,...await wejscie({typ:co,dowod:auth.access_token,...(co==='zarejestruj'?{nazwa:'Osoba próbna'}:{})})}
+    return {auth,...await wejscie({typ:co,dowod:auth.access_token,...(co==='zarejestruj'?{nazwa:'Osoba próbna',kod:u.zaproszenie()}:{})})}
   }
 
   try{
@@ -71,6 +71,8 @@ export async function odbior(k,{strona,tryb='test',zegar=Date.now,czekaj=ms=>new
       const id=randomUUID()
       ania=await osoba('ania',{id,user_metadata:{full_name:'Ania Próbna',role:'admin'}})
       assert.equal(ania.id,id,'projekt przyjął numer z zewnątrz')
+      await swiezo()
+      assert.equal((await wejscie({typ:'zarejestruj',dowod:(await zaloguj(ania)).access_token,nazwa:'Bez zaproszenia'})).s,403,'samo konto BiegaMy.run nie wystarcza do Bety')
       const r=await wejdz(ania,'zarejestruj')
       assert.equal(r.s,200)
       konto=r.j.konto
@@ -158,7 +160,7 @@ export async function odbior(k,{strona,tryb='test',zegar=Date.now,czekaj=ms=>new
       const c=await k.auth('/factors/'+f.j.id+'/challenge',{}, {zeton:s.access_token})
       const mocny=await k.auth('/factors/'+f.j.id+'/verify',{challenge_id:c.j.id,code:totp(f.j.totp.secret,zegar())},{zeton:s.access_token})
       assert.deepEqual([mocny.s,tresc(mocny.j.access_token).aal],[200,'aal2'])
-      const w=await wejscie({typ:'zarejestruj',dowod:mocny.j.access_token,nazwa:'Właściciel '+org})
+      const w=await wejscie({typ:'zarejestruj',dowod:mocny.j.access_token,nazwa:'Właściciel '+org,kod:u.zaproszenie()})
       assert.equal(w.s,200)
       assert.equal((await one('wejscie',{typ:'zaloz',zeton:w.j.zeton,id:org,nazwa:org,rodzaj:'studio',klucz:'o'})).s,200)
       return {...x,...w.j}

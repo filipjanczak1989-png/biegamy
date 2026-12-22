@@ -9,6 +9,7 @@ import {pathToFileURL} from 'node:url'
 import {spisKopii,sprawdzKopie} from '../kopie.mjs'
 import {kluczKopii} from '../usuniecia.mjs'
 import {bezNowychUwag,biezace,cofnij,wdroz} from '../wydania.mjs'
+import {MIEJSCA} from '../gospodarz.mjs'
 
 export const SRODOWISKA={beta:{port:8191,zdrowie:8192},test:{port:8291,zdrowie:8292}}
 const R=process.env.KORZEN??''
@@ -30,7 +31,7 @@ export function caddyfile(szablon,strony,email){
 // Konfiguracja usługi. Istniejących ustawień logowania nie nadpisuje pustymi.
 export function konfiguracja(s,{domena,logowanie=null,zegarek=false}){
   const g=gdzie(s),p=join(g.etc,'konfiguracja.json'),stara=existsSync(p)?json(p):{}
-  const k={tryb:stara.tryb??(s==='beta'?'beta':'test'),domena,katalog:g.bazy,kopie:g.kopie,lustro:g.stan,...SRODOWISKA[s],logowanie:logowanie??stara.logowanie??null,zegarek:zegarek||stara.zegarek===true}
+  const k={tryb:stara.tryb??(s==='beta'?'beta':'test'),domena,katalog:g.bazy,kopie:g.kopie,lustro:g.stan,...SRODOWISKA[s],logowanie:logowanie??stara.logowanie??null,miejsca:stara.miejsca??MIEJSCA,zegarek:zegarek||stara.zegarek===true}
   zapisz(p,JSON.stringify(k,null,1)+'\n')
   return k
 }

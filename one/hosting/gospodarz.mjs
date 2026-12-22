@@ -11,7 +11,7 @@ import {seriaSQLite} from '../seria-sqlite.mjs'
 import {dane} from '../dane.mjs'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {blad,wymagaj} from '../genesis/zdarzenia.mjs'
-import {sesje} from '../genesis/uwierzytelnienie.mjs'
+import {nowyKod,sesje,skrotKodu} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,pobieranieKluczy,pytanieWydawcy,zrodloKluczy} from '../genesis/dostawca-biegamy.mjs'
 import {tozsamosc} from '../convergence/tozsamosc.mjs'
 import {przydzialProfili} from '../convergence/profile.mjs'
@@ -29,15 +29,21 @@ import {nadzor} from './nadzor.mjs'
 //   test   pusty projekt testowy BiegaMy One z osobami syntetycznymi. Projektu produkcyjnego nie przyjmie.
 //   beta   zamknięty w kodzie, nie w konfiguracji: jego otwarcie wymaga osobnej zgody dyrektora i osobnego commita
 export const BETA_DOZWOLONA=false
+// Zamknięta Beta: najwyżej tyle kont poza operatorami, każde z jednorazowym zaproszeniem. Większa liczba to decyzja dyrektora i zmiana
+// w kodzie. Otwarta rejestracja istnieje wyłącznie w laboratorium.
+export const MIEJSCA=20
 export const PRODUKCJA='afqojgkaveykxbltxzwm'
 const H=3600000
+// Kody powstają razem albo wcale. Tu widać je jedyny raz, dziennik zna skróty.
+export const zapros=(g,ile,miejsca)=>g.razem(SYSTEM,()=>Array.from({length:ile},()=>{const kod=nowyKod();g.wydajWstep(SYSTEM,{skrot:skrotKodu(kod),miejsca});return kod}))
 // kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
-export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,zegarek=null,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
   const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
   wymagaj(tryb!=='test'||!String(logowanie?.wydawca).toLowerCase().includes(PRODUKCJA),503,'Środowisko testowe nie łączy się z produkcyjnym projektem BiegaMy.run')
   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
+  wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')
   const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog)
@@ -85,7 +91,7 @@ export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,
   const heritage=new DatabaseSync(pliki.heritage)
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const wspolna=tozsamosc(g,dane,{demo:false,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla})]})})
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla})]})})
   const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna)
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
@@ -153,5 +159,5 @@ export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,
     log('stop')
   }
   // koniec: spełnia się tylko wtedy, gdy serwer zamknął się sam.
-  return {g,kopia,zegarek:straznik,odswiez,koniec,stop,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
+  return {g,zaproszenie:()=>zapros(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
 }
