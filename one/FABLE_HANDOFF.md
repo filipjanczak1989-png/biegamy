@@ -1,5 +1,7 @@
 # Odbiór niezależny • BiegaMy One
 
+[Zero Ghosts • 900aaa12](ZERO_GHOSTS.md) • B5, B6, B7, B13 i ochrona uśpionych profili B10. Następny krok to włączenie decyzji Genesis przez gospodarza i powtórzenie B10/C13 z galerią oraz aktualnym rejestrem usunięć. Starsze wyniki poniżej.
+
 Kod One be3aa5d4, Convergence 07570dd2. Użyj [bieżącej bramki](ONE_FINAL_GATE.md) i [odbioru Intervals.icu](INTERVALS_RC2.md) przed starszymi instrukcjami.
 
 

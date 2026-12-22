@@ -1,5 +1,7 @@
 # Rejestr wykonania BiegaMy One
 
+[Zero Ghosts • 900aaa12](ZERO_GHOSTS.md) • B5, B6, B7, B13 i ochrona uśpionych profili B10. Następny krok to włączenie decyzji Genesis przez gospodarza i powtórzenie B10/C13 z galerią oraz aktualnym rejestrem usunięć. Starsze wyniki poniżej.
+
 B5–B8 • 171eee06 i be3aa5d4 • IMPLEMENTED w One w zakresie własnych przyjętych FIT. [Próba łączona i warunki RC2](ONE_FINAL_GATE.md). Przeniesienie zmian hosta i adaptera na wspólny SHA pozostaje otwarte.
 
 

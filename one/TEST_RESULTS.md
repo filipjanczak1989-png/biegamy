@@ -1,5 +1,7 @@
 # Wyniki w izolacji
 
+[Zero Ghosts • 900aaa12](ZERO_GHOSTS.md) • B5, B6, B7, B13 i ochrona uśpionych profili B10. Następny krok to włączenie decyzji Genesis przez gospodarza i powtórzenie B10/C13 z galerią oraz aktualnym rejestrem usunięć. Starsze wyniki poniżej.
+
 [Wyniki One be3aa5d4 i odtworzenie](ONE_FINAL_GATE.md). 5202 zaliczone, 0 błędów, 1 pominięcie. 140 wykrytych mutacji. Wspólna kopia i test A5/A9 raportowane oddzielnie.
 
 
