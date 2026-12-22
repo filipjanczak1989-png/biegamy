@@ -139,10 +139,8 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
     odnow(zeton,q){
       const s=sesja(zeton),dowod=potwierdz(q)
       if(dowod.d.nazwa!==s.dostawca||kontoDowodu(dowod)!==s.konto||s.poziom==='aal2'&&dowod.w.poziom!=='aal2')throw odmowa()
-      const kres=s.od+NAJDLUZEJ
-      wymagaj(kres>zegar(),401,'Zaloguj się ponownie')
       zuzyj(dowod.znak,dowod.w.wygasa)
-      s.wygasa=Math.max(s.wygasa,Math.min(dowod.w.wygasa,zegar()+zycie,kres))
+      s.wygasa=Math.max(s.wygasa,Math.min(dowod.w.wygasa,zegar()+zycie,s.od+NAJDLUZEJ))
       s.poziom=dowod.w.poziom??null
       return {wygasa:s.wygasa,konto:s.konto}
     },

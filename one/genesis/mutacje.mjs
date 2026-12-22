@@ -204,9 +204,8 @@ const lista=[
   ["dostawca-biegamy.mjs","new RegExp(laboratorium?'^https?://':'^https://').test(zmianaHasla)","true"],
   ["uwierzytelnienie.mjs","||s.poziom==='aal2'&&dowod.w.poziom!=='aal2')throw",")throw"],
   ["uwierzytelnienie.mjs","dowod.d.nazwa!==s.dostawca||kontoDowodu(dowod)!==s.konto||","dowod.d.nazwa!==s.dostawca||"],
-  ["uwierzytelnienie.mjs","      wymagaj(kres>zegar(),401,'Zaloguj się ponownie')\n      zuzyj(","      zuzyj("],
   ["uwierzytelnienie.mjs","      zuzyj(dowod.znak,dowod.w.wygasa)\n      s.wygasa=","      s.wygasa="],
-  ["uwierzytelnienie.mjs","Math.min(dowod.w.wygasa,zegar()+zycie,kres)","Math.min(dowod.w.wygasa,zegar()+zycie)"]
+  ["uwierzytelnienie.mjs","Math.min(dowod.w.wygasa,zegar()+zycie,s.od+NAJDLUZEJ)","Math.min(dowod.w.wygasa,zegar()+zycie)"]
 ]
 const testy=['genesis-wydawca.test.mjs','genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.

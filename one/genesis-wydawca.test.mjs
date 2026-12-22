@@ -178,6 +178,23 @@ test('podrobione żetony nie przechodzą, a śmieci nie wychodzą do sieci',asyn
   assert.equal(await x.przyjety(x.auth.zeton(ola)),null)
   x.auth.awaria(()=>new Response(JSON.stringify({id:ola.id,is_anonymous:true}),{status:200}))
   assert.equal(await x.przyjety(x.auth.zeton(ola)),null)
+  x.auth.awaria(()=>new Response(JSON.stringify({id:ola.id}),{status:403}))
+  assert.equal(await x.przyjety(x.auth.zeton(ola)),null,'odmowa z numerem osoby w treści to nadal odmowa')
+})
+
+test('potwierdzenie wydawcy ma krótki termin, a drugiego składnika nie da się zgubić przy odnawianiu',async t=>{
+  const x=swiat(t),ola=x.auth.osoba(),dowod=x.auth.zeton(ola)
+  assert.ok(await x.przyjety(dowod))
+  x.czas.ms+=61000
+  assert.equal(x.d.sprawdz(dowod),null,'po minucie trzeba zapytać wydawcę od nowa')
+  const z2=(poziom)=>x.auth.zeton(ola,{aal:poziom})
+  await x.wejdz('zarejestruj',{dowod:z2('aal2'),nazwa:'Ola'})
+  x.czas.ms+=1000
+  const s=await x.wejdz('zaloguj',{dowod:z2('aal2')})
+  const odnow=async z=>{x.czas.ms+=1000;const q={dostawca:'biegamy',dowod:z()};await x.s.przygotuj(q);return x.s.odnow(s.sesja,q)}
+  await assert.rejects(odnow(()=>z2('aal1')),kod(401),'żeton bez drugiego składnika nie przedłuża sesji, która go miała')
+  assert.equal((await odnow(()=>z2('aal2'))).konto,s.konto)
+  assert.equal(x.s.sprawdz(s.sesja).poziom,'aal2')
 })
 
 test('awaria wydawcy to nie jest zły dowód: 503, bez zapamiętania, z zapasem na próby',async t=>{
@@ -219,6 +236,7 @@ test('konfiguracja: klucz tajny zatrzymuje start, sposób sprawdzania musi być 
   assert.throws(()=>pytanieWydawcy('http://logowanie.example.test/auth/v1',{kluczPubliczny:PUBLICZNY}),kod(503))
   const pytaj=pytanieWydawcy(WYDAWCA,{kluczPubliczny:PUBLICZNY}),zrodlo={zestaw:()=>new Map()}
   for(const o of [{},{pytaj,zrodlo},{pytaj,kluczPubliczny:'sb_secret_x'}])assert.throws(()=>dostawcaBiegaMy({wydawca:WYDAWCA,...o}),kod(503))
+  for(const zmianaHasla of ['http://biegamy.example.test/haslo','javascript:alert(1)','//biegamy.example.test',5])assert.throws(()=>dostawcaBiegaMy({wydawca:WYDAWCA,pytaj,zmianaHasla}),kod(503),String(zmianaHasla))
   assert.equal(typeof dostawcaBiegaMy({wydawca:WYDAWCA,pytaj}).potwierdz,'function')
   assert.equal(dostawcaBiegaMy({wydawca:WYDAWCA,zrodlo}).potwierdz,undefined)
 })
