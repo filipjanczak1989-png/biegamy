@@ -1,5 +1,7 @@
 # Wznowienie
 
+[Zero Ghosts • 900aaa12](ZERO_GHOSTS.md) • B5, B6, B7, B13 i ochrona uśpionych profili B10. Następny krok to włączenie decyzji Genesis przez gospodarza i powtórzenie B10/C13 z galerią oraz aktualnym rejestrem usunięć. Starsze wyniki poniżej.
+
 RC2 • [przejęcie przez Klaudiusza](ONE_FINAL_GATE.md). Włączyć decyzję Genesis we wszystkich hostach i typ rewizji FIT w Heritage, ponowić bramkę wspólną. A5 zapis dystansu i A9 archiwum dawnych planów bez udostępniania. [Odbiór Intervals](INTERVALS_RC2.md). Wydania Android nadal wstrzymane.
 
 
