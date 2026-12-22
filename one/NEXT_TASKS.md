@@ -1,5 +1,8 @@
 # Wznowienie
 
+**22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
+
+
 [P0 • diagnostyka USB](ANDROID_P0.md). Platform-Tools 37.0.3 już dostępne lokalnie. Oczekujemy raportu z telefonu.
 
 

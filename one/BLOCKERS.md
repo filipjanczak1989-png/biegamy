@@ -1,5 +1,8 @@
 # Otwarte blokady
 
+**22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
+
+
 **P0 • wydania wstrzymane.** Instalator Samsunga z Androidem 13 ponownie nie zakończył instalacji 0.11. [Diagnostyka przed następną próbą](ANDROID_P0.md) ma pierwszeństwo przed wcześniejszymi instrukcjami.
 
 

@@ -203,3 +203,5 @@ Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f
 P0 Samsung • ADB 1.0.41 / Platform-Tools 37.0.3 z kanału stabilnego. Odczyt USB na żądanie właściciela, 13/13 testów lokalnych. Bez połączenia z telefonem. Następny krok w ANDROID_P0.md.
 
 P0 Samsung • wariant Wi-Fi w ANDROID_P0.md. 17/17 testów lokalnych (symulowane parowanie, odmowa i wybór transportu). Wymagany wynik z rzeczywistego telefonu. Wydania nadal wstrzymane.
+
+P0 • [Odczyt Samsunga](SAMSUNG_WERYFIKACJA.md) • pięć odmów −22 dla rozmiaru 0.11, dwie skorelowane z REJECT. Nie zmieniono kwalifikacji ani zabezpieczeń.

@@ -1,5 +1,8 @@
 # P0 • Samsung Android 13 • wydania wstrzymane
 
+**22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
+
+
 ## Wi-Fi • Samsung bez kabla
 
 1. Telefon i komputer w jednej zaufanej sieci Wi-Fi. Na Samsungu w Opcjach programisty wybierz Debugowanie bezprzewodowe, następnie Sparuj urządzenie za pomocą kodu parowania. Nie używaj debugowania USB.
