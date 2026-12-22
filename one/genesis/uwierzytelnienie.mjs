@@ -15,6 +15,7 @@ import {wymagaj,blad,nazwa,idKonta} from './zdarzenia.mjs'
 // - poziom: 'aal1' (hasło) albo 'aal2' (hasło i drugi składnik). Bez niego poziom jest nieznany.
 // - kiedy: czas w ms, w którym osoba naprawdę podała hasło. Bez niego dowód nie potwierdza czynności wrażliwych.
 // - znak: skrót samej podpisanej treści, jeśli ten sam dowód można zapisać na kilka sposobów.
+// - potwierdz (nieobowiązkowe): asynchroniczne pytanie do wydawcy. Host czeka na nie przed sprawdz, które bez potwierdzenia daje null.
 // Dostawca laboratoryjny może zamiast podmiotu zwrócić {konto, wygasa} i wskazać konto wprost.
 //
 // Sesja tożsamości mówi tylko "to jest konto X". Aktywną rolę i organizację wybiera się osobno.
@@ -24,6 +25,8 @@ export const ROLE_WZMOCNIONE=Object.freeze(['trener','wlasciciel','administrator
 const POZIOMY=['aal1','aal2']
 const LIMIT_DOWODU=8192
 const SWIEZE=300000
+// Odnawianie bez hasła trwa najwyżej jeden dzień pracy. Potem osoba loguje się od nowa.
+const NAJDLUZEJ=12*3600000
 // Jedno konto nie zajmie wszystkich miejsc. Najstarsza sesja ustępuje nowej.
 const SESJI_NA_KONTO=10
 const skrot=t=>createHash('sha256').update(t).digest('hex')
@@ -80,10 +83,11 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
     wymagaj(otwarte.size<limit,429)
     zuzyj(znak,w.wygasa)
     const zeton=randomBytes(32).toString('base64url')
-    const s={konto,dostawca:d.nazwa,laboratoryjna:d.laboratoryjny,poziom:w.poziom??null,wygasa:Math.min(w.wygasa,teraz+zycie)}
+    const s={konto,dostawca:d.nazwa,laboratoryjna:d.laboratoryjny,poziom:w.poziom??null,od:teraz,wygasa:Math.min(w.wygasa,teraz+zycie)}
     otwarte.set(skrot(zeton),s)
-    return {sesja:zeton,...s}
+    return {sesja:zeton,...jawna(s)}
   }
+  const jawna=({od,...s})=>s
   const kontoDowodu=({d,w})=>Object.hasOwn(w,'konto')?w.konto:g.kontoPodmiotu(d.nazwa,w.podmiot)
   function sesja(zeton){
     const s=typeof zeton==='string'?otwarte.get(skrot(zeton)):null
@@ -97,6 +101,10 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
   return {
     laboratorium,
     dostawcy:()=>[...poNazwie.values()].map(d=>({nazwa:d.nazwa,laboratoryjny:d.laboratoryjny,...(d.publiczne?{publiczne:{...d.publiczne}}:{})})),
+    // Przed każdym poleceniem z dowodem. Wydawca, który nie odpowiada, to błąd 503, a nie nieudane logowanie.
+    async przygotuj(q){
+      if(typeof q?.dowod==='string'&&q.dowod.length<=LIMIT_DOWODU)await poNazwie.get(q.dostawca)?.potwierdz?.(q.dowod)
+    },
     zaloguj(q){
       const dowod=potwierdz(q),konto=kontoDowodu(dowod)
       // Brak konta i zawieszone konto wyglądają z zewnątrz tak samo jak zły dowód.
@@ -113,7 +121,7 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
       g.zarejestruj(SYSTEM,{id,nazwa:q.nazwa,dostawca:d.nazwa,podmiot:w.podmiot})
       return otworz(id,dowod)
     },
-    sprawdz:zeton=>({...sesja(zeton)}),
+    sprawdz:zeton=>jawna(sesja(zeton)),
     // Czy ta sesja może wejść w rolę. Nieznany poziom przechodzi wyłącznie w laboratorium.
     dopuszczaRole(zeton,rola){
       const {poziom}=sesja(zeton)
@@ -126,6 +134,17 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
       wymagaj(dowod.w.kiedy>zegar()-SWIEZE,401,'Podaj hasło jeszcze raz')
       zuzyj(dowod.znak,dowod.w.wygasa)
       return s.konto
+    },
+    // Świeży żeton tej samej osoby przedłuża sesję. Kto stracił sesję u dostawcy, świeżego żetonu nie dostanie.
+    odnow(zeton,q){
+      const s=sesja(zeton),dowod=potwierdz(q)
+      if(dowod.d.nazwa!==s.dostawca||kontoDowodu(dowod)!==s.konto||s.poziom==='aal2'&&dowod.w.poziom!=='aal2')throw odmowa()
+      const kres=s.od+NAJDLUZEJ
+      wymagaj(kres>zegar(),401,'Zaloguj się ponownie')
+      zuzyj(dowod.znak,dowod.w.wygasa)
+      s.wygasa=Math.max(s.wygasa,Math.min(dowod.w.wygasa,zegar()+zycie,kres))
+      s.poziom=dowod.w.poziom??null
+      return {wygasa:s.wygasa,konto:s.konto}
     },
     wyloguj(zeton){return typeof zeton==='string'&&otwarte.delete(skrot(zeton))},
     wylogujKonto(konto){

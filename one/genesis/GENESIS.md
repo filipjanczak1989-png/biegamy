@@ -13,7 +13,7 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 | `most-one.mjs` | Most do platformy One: dane One odtwarzane z Genesis oraz straż sesji wiążąca sesję z rewizją konta i zakresami zgód |
 | `most-heritage.mjs` | Adapter autoryzacji dla portów Heritage |
 | `uwierzytelnienie.mjs` | Kontrakt dostawcy logowania i sesje tożsamości |
-| `dostawca-biegamy.mjs` | Adapter istniejącego logowania BiegaMy.run (klucze publiczne, bez sieci w trakcie sprawdzania) |
+| `dostawca-biegamy.mjs` | Adapter istniejącego logowania BiegaMy.run. Żeton potwierdza wydawca (każdy klucz podpisu, także HS256) albo lokalnie klucz publiczny |
 | `baza-v4.mjs` | Baza zapisana poprzednim kodem, do testów podnoszenia wersji |
 | `mutacje.mjs` | 173 mutacje reguł, wszystkie muszą być wykryte przez testy. Argument zawęża przebieg do pliku albo zakresu |
 
@@ -171,3 +171,13 @@ Z żadnej roli nie wynika prawo do moderacji, a z moderacji nie wynika nic inneg
 Nowa osoba dostaje pusty tydzień bez celu i tempa. Wcześniej most kopiował profil wzorcowy, więc prawdziwy człowiek zobaczyłby cudzy plan jako własny. Cel tygodnia i tempo należą do One, które nie ma jeszcze polecenia, by je ustawić. Do tego czasu wartości startowe może podać wyłącznie wzorzec One (`nowaOsoba`).
 
 Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 71, mutacje 179, wszystkie wykryte.
+
+## Pakiet VI: logowanie bez zmiany klucza produkcji, odnawianie i unieważnianie sesji (22.12.2026)
+
+- `pytanieWydawcy(wydawca,{kluczPubliczny})`: One pyta wydawcę `GET /user` żetonem osoby. Wydawca sprawdza podpis własnym kluczem, istnienie konta, blokadę i to, czy sesja nadal trwa. Działa przy wspólnym sekrecie HS256, przy ES256 i w trakcie zmiany klucza. **Klucza produkcji nie trzeba ruszać.** Z odpowiedzi One bierze wyłącznie numer osoby.
+- `dostawcaBiegaMy({pytaj})` albo `dostawcaBiegaMy({zrodlo})`: dokładnie jeden sposób. Bez potwierdzenia wydawcy `sprawdz` daje `null`. Żetony o złej treści (inny wydawca, odbiorca, rola, wiek) nie wychodzą do sieci.
+- Odmowa to wyłącznie 400, 401 i 403. Awaria, limit, uśpiony projekt i zły adres dają 503, żeby nikt nie widział „złego hasła", gdy nie działa logowanie. Najwyżej 10 pytań naraz i 120 na minutę.
+- Klucz tajny (`sb_secret_…` albo rola `service_role`) wklejony zamiast publicznego zatrzymuje start.
+- `przygotuj({dostawca,dowod})`: krok sieciowy przed poleceniem z dowodem. Reszta sesji pozostaje synchroniczna.
+- `odnow(zeton,{dostawca,dowod})`: świeży żeton tej samej osoby przedłuża sesję o najwyżej 30 minut, łącznie do 12 godzin od zalogowania. Poziomu aal2 nie da się przy tym obniżyć. Kto stracił sesję w BiegaMy.run (wylogowanie, zmiana hasła, blokada, usunięcie konta), świeżego żetonu nie dostanie i One zamknie się najpóźniej po pół godzinie.
+- Test: `node --test one/genesis-wydawca.test.mjs`. Atrapa odtwarza reguły z otwartego kodu Supabase Auth 2.200.0 (`internal/api/auth.go`). **To nie jest odbiór na prawdziwym projekcie.**
