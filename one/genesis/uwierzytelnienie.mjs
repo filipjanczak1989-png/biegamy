@@ -24,6 +24,8 @@ export const ROLE_WZMOCNIONE=Object.freeze(['trener','wlasciciel','administrator
 const POZIOMY=['aal1','aal2']
 const LIMIT_DOWODU=8192
 const SWIEZE=300000
+// Jedno konto nie zajmie wszystkich miejsc. Najstarsza sesja ustępuje nowej.
+const SESJI_NA_KONTO=10
 const skrot=t=>createHash('sha256').update(t).digest('hex')
 export function poprawnyWynik(w,teraz){
   if(w===null)return true
@@ -73,6 +75,8 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
   function otworz(konto,{d,w,znak}){
     const teraz=zegar()
     for(const [k,s] of otwarte)if(s.wygasa<=teraz)otwarte.delete(k)
+    const moje=[...otwarte].filter(([,s])=>s.konto===konto)
+    if(moje.length>=SESJI_NA_KONTO)otwarte.delete(moje[0][0])
     wymagaj(otwarte.size<limit,429)
     zuzyj(znak,w.wygasa)
     const zeton=randomBytes(32).toString('base64url')
