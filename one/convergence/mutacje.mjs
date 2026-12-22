@@ -126,7 +126,7 @@ const lista=[
   ["tozsamosc.mjs","      wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
   ["tozsamosc.mjs","      wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
   ["tozsamosc.mjs","q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]))}","q.rola,true)}",Q],
-  ["tozsamosc.mjs","        wymagaj(d.ok,403,d.powod)\n        return {...u}","        return {...u}",Q],
+  ["tozsamosc.mjs","        wymagaj(d.ok,403,d.powod)\n        return {...u,tylkoFoto","        return {...u,tylkoFoto",Q],
   ["tozsamosc.mjs","moze('moderacja.zdjecia')","moze('wlasne.czytaj')",Q],
   ["tozsamosc.mjs","tylkoFoto:!moze('moderacja.zgloszenia').ok","tylkoFoto:false",Q],
   // Ślady planu w raportach treningów (B2) i typ treningu z planu (B8).

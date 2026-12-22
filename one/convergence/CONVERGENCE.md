@@ -22,7 +22,7 @@ Gałęzie obu Astr kolidują ze sobą w trzech plikach (`panel.mjs`, `platforma.
 
 ## Zmiany w plikach obu Astr
 
-Wykonane tylko tutaj, jako próby kontraktu. Pozostałe pliki One i Heritage są identyczne ze scaleniem ich gałęzi, w tym cała bramka FIT (`bramka-fit.mjs`, `dziennik.mjs`, `klub.mjs`, `terminy.mjs`).
+Wykonane tylko tutaj, jako próby kontraktu. To pełna lista, policzona z gita: siedem plików. Wszystkie pozostałe pliki One i Heritage są identyczne ze scaleniem ich gałęzi, w tym bramka FIT (`bramka-fit.mjs`), dziennik (`dziennik.mjs`) i klub (`klub.mjs`).
 
 | Plik | Zmiana | Dla kogo |
 |---|---|---|

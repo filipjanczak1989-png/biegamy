@@ -15,7 +15,7 @@ Jeden commit, trzy pliki (+50, −3): wykluczenie `/one/` w kroku budowy artefak
 | Test `blizna-319` z prawdziwym rsync | 5/5 |
 | Celowe popsucie: bez wykluczenia, bez kontroli artefaktu, wzorzec bez zakotwiczenia, brak wpisu na liście | wszystkie cztery wykryte |
 | Artefakt zbudowany krokami z `deploy.yml`: `main`, PR #10, PR #10 z One, PR #10 z Convergence | po 1157 plików, identycznych co do bajtu poza numerem wersji w `sw.js`, zero plików z `one/` |
-| Ten sam artefakt bez PR #10 | PR #9 dołożyłby na biegamy.run 290 plików laboratorium, Convergence 397 |
+| Ten sam artefakt bez PR #10 | PR #9 dołożyłby na biegamy.run 290 plików laboratorium, Convergence (RC1) 397 |
 | CI na PR | zielone |
 
 Dlaczego to ważne: pliki laboratorium trafiłyby pod ten sam adres, pod którym przeglądarki trzymają sesje logowania użytkowników BiegaMy.run.

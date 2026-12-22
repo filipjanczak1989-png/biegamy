@@ -75,6 +75,8 @@ Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i
 ```bash
 node --test one/hosting-*.test.mjs     # kopie, gospodarz, wydania
 node one/hosting/proba.mjs             # HTTPS, lustro, nadzór: wymaga caddy, age i rsync
+# to samo w przestrzeni, w której jądro nie ma żadnej sieci poza 127.0.0.1
+unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs
 ```
 
 ## Uruchomienie na serwerze, gdy przyjdzie zgoda
