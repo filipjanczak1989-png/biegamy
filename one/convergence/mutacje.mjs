@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
-const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs'
+const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
@@ -130,7 +130,7 @@ const lista=[
   // Drugi składnik i moderatorzy.
   ["tozsamosc.mjs","      wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
   ["tozsamosc.mjs","      wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
-  ["tozsamosc.mjs","q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]))}","q.rola,true)}",Q],
+  ["tozsamosc.mjs","q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),odcisk(q.zeton))}","q.rola,true)}",Q],
   ["tozsamosc.mjs","        wymagaj(d.ok,403,d.powod)\n        return {...u,tylkoFoto","        return {...u,tylkoFoto",Q],
   ["tozsamosc.mjs","moze('moderacja.zdjecia')","moze('wlasne.czytaj')",Q],
   ["tozsamosc.mjs","tylkoFoto:!moze('moderacja.zgloszenia').ok","tylkoFoto:false",Q],
@@ -182,9 +182,9 @@ const lista=[
   ["../hosting/nadzor.mjs","      return k.nieoczyszczone?'kopie czekają na usunięcie danych: '+k.nieoczyszczone:null\n","      return null\n",Y],
   ["../hosting/nadzor.mjs","&&!req.headers['x-forwarded-for']","",Y],
   ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')\n","",Y],
-  ["../hosting/gospodarz.mjs","  wymagaj(await zrodlo.odswiez(),503,'Brak kluczy logowania')\n","  await zrodlo.odswiez()\n",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(pytaj?await pytaj.zdrowie():await zrodlo.odswiez(),503,pytaj?'Logowanie nie odpowiada':'Brak kluczy logowania')\n","  await (pytaj?pytaj.zdrowie():zrodlo.odswiez())\n",Y],
   ["../hosting/gospodarz.mjs","    if(spisKopii(kopie).length)void oczysc()\n","",Y],
-  ["../hosting/gospodarz.mjs","    zapiszRejestr(kopie,g.usuniecia(SYSTEM))\n    if(","    if(",Y],
+  ["../hosting/gospodarz.mjs","    rejestruj()\n    if(","    if(",Y],
   ["../hosting/wydania.mjs","    if(!ok)return {wynik:'odrzucone'","    if(false)return {wynik:'odrzucone'",Y],
   ["../hosting/wydania.mjs","  wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')\n","",Y],
   ["../hosting/wydania.mjs","  if(zmienione.length){","  if(false){",Y],
@@ -227,7 +227,49 @@ const lista=[
   ["intervals.mjs","(powrot.protocol==='https:'||laboratorium&&lokalny(u.powrot))","true",I],
   ["intervals.mjs","adresy[k]===ADRESY[k]||laboratorium&&lokalny(adresy[k])","true",I],
   ["dane-osobowe.mjs","    przedUsunieciem(konto)\n","",I],
-  ["mapa-danych.mjs","ostatnie_pobranie:r.ostatnio,","ostatnie_pobranie:r.ostatnio,zeton:r.zeton,",U]
+  ["mapa-danych.mjs","ostatnie_pobranie:r.ostatnio,","ostatnie_pobranie:r.ostatnio,zeton:r.zeton,",U],
+  // Rejestr usunięć, świadek, podpis, kwarantanna i druga lokalizacja.
+  ["../hosting/usuniecia.mjs","skrot+'\\n'+u.konto+'\\n'+u.czas","u.konto+'\\n'+u.czas",Z],
+  ["../hosting/usuniecia.mjs","g.numer<=lista.length&&glowa(lista.slice(0,g.numer)).skrot===g.skrot","g.numer<=lista.length",Z],
+  ["../hosting/usuniecia.mjs","  return [...lista,...nowe.filter(u=>!znane.has(u.konto))","  return [...nowe.filter(u=>!znane.has(u.konto))",Z],
+  ["../hosting/usuniecia.mjs","  return timingSafeEqual(Buffer.from(podpis,'hex'),Buffer.from(podpisz(klucz,co,tresc),'hex'))","  return true",Z],
+  ["../hosting/kopie.mjs","  if(klucz&&!zgodnyPodpis(klucz,FORMAT,JSON.stringify(tresc),podpis))return nie('brak podpisu tego serwera')\n","",Z],
+  ["../hosting/kopie.mjs","  wymagaj(!klucz||zgodnyPodpis(klucz,FORMAT_REJESTRU,JSON.stringify(tresc),podpis),409,'Rejestr usunięć nie ma podpisu tego serwera')\n","",Z],
+  ["../hosting/kopie.mjs","  wymagaj(existsSync(p),409,'Brak rejestru usunięć. Bez niego nie wiadomo, kto usunął konto.')\n","  if(!existsSync(p))return []\n",Z],
+  ["../hosting/kopie.mjs","lista&&poprawnaGlowa(r)&&lista.length===r.numer&&obejmuje(lista,r)","lista",Z],
+  ["../hosting/kopie.mjs","  wymagaj(Array.isArray(rejestr),409,'Nie odtwarzam bez rejestru usunięć. Usunięte konta wróciłyby do życia.')\n","  rejestr??=[]\n",Z],
+  ["../hosting/kopie.mjs","  wymagaj(!w.manifest.usuniecia||obejmuje(rejestr,w.manifest.usuniecia),409,'Rejestr usunięć jest starszy niż kopia albo pochodzi z innego serwera')\n","",Z],
+  ["../hosting/kopie.mjs","  else wymagaj(typeof bezDowodu==='string'&&bezDowodu.trim().length>=10,409,'Brak świadka, że rejestr usunięć jest aktualny. Podaj świadka albo odtwórz do kwarantanny.')\n","  else bezDowodu??=''\n",Z],
+  ["../hosting/kopie.mjs","    if(dowod)rmSync(join(cel,KWARANTANNA))\n","    rmSync(join(cel,KWARANTANNA))\n",Z],
+  ["../hosting/kopie.mjs","  wymagaj(dowod.numer<=rejestr.length,409,`Rejestr kończy się na pozycji ${rejestr.length}, a świadek widział ${dowod.numer}. Brakuje usunięć. Poszukaj nowszego rejestru.`)\n  wymagaj(obejmuje(rejestr,dowod),409,'Rejestr nie zgadza się ze świadkiem. Pochodzi z innego serwera albo ktoś go zmienił.')\n","",Z],
+  ["../hosting/kopie.mjs","  wymagaj(obejmuje(rejestr,dowod),409,'Rejestr nie zgadza się ze świadkiem. Pochodzi z innego serwera albo ktoś go zmienił.')\n","",Z],
+  ["../hosting/kopie.mjs","  if(dowod)sprawdzDowod(rejestr,dowod)\n  else wymagaj(typeof oswiadczenie==='string'&&oswiadczenie.trim().length>=20,409,'Podaj świadka albo oświadczenie: skąd wiadomo, że nikt więcej nie usunął konta')\n  const ponowione","  const ponowione",Z],
+  ["../hosting/kopie.mjs","  const ponowione=doprowadz(plikiW(katalog),rejestr,zegar)\n","  const ponowione=0\n",Z],
+  ["../hosting/kopie.mjs","  wymagaj(!k,503,'Bazy są w kwarantannie: '+k?.powod)\n","",Z],
+  ["../hosting/kopie.mjs","  wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')\n","",Z],
+  ["../hosting/kopie.mjs","  return konta?wyrownajZRejestrem(pliki,rejestr,zegar):0\n","  return 0\n",Z],
+  ["../hosting/kopie.mjs","oczyszczono:zegar()}),klucz)","oczyszczono:zegar()}),null)",Z],
+  ["../hosting/kopie.mjs","  if(jestRejestr(kopie))renameSync(join(kopie,REJESTR),join(kopie,'zastapiony-'+zegar()+'-'+REJESTR))\n","  rmSync(join(kopie,REJESTR),{force:true})\n",Z],
+  ["../hosting/lustro.mjs","wymagaj(!znana||obejmuje(rejestr,znana),409","wymagaj(true,409",Z],
+  ["../hosting/lustro.mjs","    wymagaj(dobre.length,409,'brak sprawnej kopii na serwerze, drugiej lokalizacji nie ruszam')\n","",Z],
+  ["../hosting/lustro.mjs","    wymagaj(r.ok,503,'odpowiedź '+r.status)\n","",Z],
+  ["../hosting/lustro.mjs","    await wyslij('rejestr',['--ignore-existing'])","    await wyslij('rejestr',['--delete'])",Z],
+  ["../hosting/lustro.mjs","    wymagaj(u.protocol==='https:'||laboratorium&&u.protocol==='http:'&&u.hostname==='127.0.0.1',503,'Świadek wymaga adresu https')\n","",Z],
+  ["../hosting/lustro.mjs","'\\n'+readFileSync(arkusz,'utf8')","'\\n'+readFileSync(join(kopie,'usuniecia.json'),'utf8')",Z],
+  ["../hosting/nadzor.mjs","      if(!obejmuje(lista,l.swiadek))return 'świadek zna usunięcia, których nie ma w rejestrze'\n","",Y],
+  ["../hosting/nadzor.mjs","      if(l.swiadek.numer<lista.length&&teraz-ostatnie>p.swiadek)return 'świadek nie potwierdził ostatnich usunięć kont'\n","",Y],
+  ["../hosting/nadzor.mjs","teraz-l.swiadek.czas>p.lustro||teraz-l.kopie.czas>p.lustro?","false?",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='test'||!String(logowanie?.wydawca).toLowerCase().includes(PRODUKCJA),503,'Środowisko testowe nie łączy się z produkcyjnym projektem BiegaMy.run')\n","",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')\n","",Y],
+  ["../hosting/gospodarz.mjs","  const ponowione=przedStartem({katalog,kopie,klucz:kluczK,zegar})\n","  const ponowione=0\n",Y],
+  ["../hosting/gospodarz.mjs","env:{...process.env,BIEGAMY_ONE_KLUCZ_KOPII:kluczK?.toString('hex')??''}","env:process.env",Y],
+  ["../hosting/wydania.mjs","    zapiszRejestr(join(proba,'kopie'),naMiejscu.rejestr,{klucz})\n","",Y],
+  ["../hosting/polecenie.mjs","  if(!dowod&&swiadek!=='bez-swiadka')throw Error('Podaj świadka w postaci liczba:skrót albo słowo bez-swiadka i uzasadnienie')\n","",Y],
+  // Sesje odnawiane u wydawcy.
+  ["tozsamosc.mjs","        p.logowanie.zakoncz(odcisk(q.zeton))\n","",J],
+  ["tozsamosc.mjs","        p.logowanie.przedluz(odcisk(q.zeton),wygasa)\n","",J],
+  ["tozsamosc.mjs","      if(moje.length>=SESJI_ONE_NA_KONTO)zamknij(moje[0][0])\n","",J],
+  ["tozsamosc.mjs","await uwierzytelnienie?.przygotuj(q)","void 0",J]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -237,7 +279,7 @@ const lista=[
 // - czyszczenie ról konta, którego nie ma w Genesis (role zabiera wcześniej samo usunięcie konta),
 // - secure_delete przy czyszczeniu plików One (VACUUM i tak przebudowuje cały plik),
 // - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji).
-const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,I]
+const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,I,J]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)
