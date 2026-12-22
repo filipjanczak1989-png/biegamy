@@ -111,7 +111,7 @@ export function klub(plik=':memory:',{dopuszczona}={}){
 2. Gospodarz podaje `klub(plik,{dopuszczona:k=>decyzjaImportu(g,k).ok})`. Dopiero wtedy o nowych organizacjach decyduje Genesis.
 3. Ostatni punkt kontraktu („sama zgoda Genesis nie rozszerza listy One”) zostaje świadomie odwrócony w tym samym commicie, z decyzją dyrekcji.
 
-Kontrakt jest sprawdzony na kopii tymczasowej: `node one/convergence/proba-kontraktu-fit.mjs` na gałęzi Convergence nakłada te cztery zmiany, uruchamia testy bramki One bez zmian i cały przepływ HTTP w dowolnej nowej organizacji. Przechodzi wyłącznie organizacja dopuszczona przez operatora, dawna stała lista przestaje wystarczać, zła odpowiedź albo wyjątek zamyka bramkę, a cofnięcie nie kasuje historii. Na żadnej gałęzi łata nie jest nałożona.
+Od checkpointu Zero Ghosts te cztery zmiany działają w kodzie gałęzi Convergence jako próba dla One. `node one/convergence/proba-kontraktu-fit.mjs` uruchamia tam testy bramki One bez zmian i cały przepływ HTTP w dowolnej nowej organizacji. Przechodzi wyłącznie organizacja dopuszczona przez operatora, dawna stała lista przestaje wystarczać, zła odpowiedź albo wyjątek zamyka bramkę, a cofnięcie nie kasuje historii. Gałąź One ma nadal stałą listę.
 
 ### Czego wymaga tryb danych rzeczywistych
 

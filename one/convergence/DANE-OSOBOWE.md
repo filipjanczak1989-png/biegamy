@@ -4,16 +4,19 @@ Zasady, wykonanie i granice. To propozycja techniczna do przeczytania przez praw
 
 ## Co dostaje osoba
 
-**Kopia danych.** Dwa pliki: HTML do przeczytania i JSON do przeniesienia. Konto, role, zgody z historią, treningi, plany, oceny, wiadomości, posiłki, wizyty, wpisy, komentarze, zdjęcia, znajomi, pojedynki. Inne osoby występują jako „trener 1" czy „osoba 2". Kopia nie zawiera cudzych wyników ani informacji, że ktoś tę osobę zablokował. Obejmuje całe konto, czyli wszystkie organizacje naraz, bo osoba ma prawo do wszystkich swoich danych.
+**Kopia danych.** Dwa pliki: HTML do przeczytania i JSON do przeniesienia. Konto, role, zgody z historią, treningi, plany, oceny, wiadomości, posiłki, wizyty, wpisy, komentarze, zdjęcia, odznaki z ich oceną, decyzje moderacji, znajomi, pojedynki. Inne osoby występują jako „trener 1" czy „osoba 2". Kopia nie zawiera cudzych wyników ani informacji, że ktoś tę osobę zablokował. Obejmuje całe konto, czyli wszystkie organizacje naraz, bo osoba ma prawo do wszystkich swoich danych.
 
 Obie operacje wymagają ponownego podania hasła i wskazują numer konta wprost. Jeśli na ekranie widać inną osobę niż w sesji, serwer odmawia.
 
 **Usunięcie konta.** Osoba potwierdza je hasłem i wpisaniem `USUŃ KONTO`. Kolejność jest zawsze ta sama:
 
-1. Jedna transakcja w Genesis: koniec relacji, zgód, zaproszeń i ról, odcięcie logowania, skasowanie treści osobowej z dziennika. Od tej chwili nikt nie wejdzie na to konto, a trener nie widzi danych.
-2. Cztery bazy One i Heritage według mapy danych, potem przebudowa plików, żeby nie zostały ślady dawnych wersji.
-3. Zachowane kopie zapasowe i lustro w drugiej lokalizacji.
-4. Potwierdzenie w dzienniku. Jeśli coś się przerwie, konto jest już zamknięte, a pracę kończy najbliższy przebieg lub start. Nadzór pokazuje zaległości.
+1. Jedna transakcja w Genesis: koniec relacji, zgód, zaproszeń i ról, odcięcie logowania i otwartych sesji, skasowanie treści osobowej z dziennika. Od tej chwili nikt nie wejdzie na to konto, a trener nie widzi danych.
+2. Wpis w rejestrze usunięć, poza bazami. Gdyby dalsza praca stanęła, stara kopia i tak nie przywróci konta.
+3. Cztery bazy One i Heritage według mapy danych, potem przebudowa plików, żeby nie zostały ślady dawnych wersji.
+4. Potwierdzenie w dzienniku. Jeśli coś się przerwie, konto jest już zamknięte, a pracę kończy najbliższy przebieg (najpóźniej po kilkunastu minutach) lub start. Nadzór pokazuje zaległości.
+5. Zachowane kopie zapasowe, a przy najbliższej wysyłce druga lokalizacja.
+
+Dlaczego usunięte konto nie wróci z kopii zapasowej, opisuje `ZERO-DUCHOW.md`.
 
 Wniosek złożony e-mailem wykonuje operator poleceniem `usun`, przy działającym serwerze.
 
@@ -29,13 +32,15 @@ Dziennik Genesis jest spięty łańcuchem skrótów, więc nie wolno z niego nic
 | Plan i ocena, które trener dał zawodnikowi | baza One | Należą do historii zawodnika. Po odejściu trenera zostaje sam numer |
 | Zgłoszenie cudzej treści i decyzja moderatora o cudzej treści | Heritage | Bezpieczeństwo innych osób |
 | Liczba uczestników zajęć | migawka One | Uczestnik ma losowy znak, inny niż numer konta |
-| Fakt usunięcia: numer i czas | Genesis i rejestr przy kopiach | Żeby odtworzona stara kopia nie przywróciła konta |
+| Fakt usunięcia: numer i czas | Genesis | Żeby konto pozostało zamknięte, a numer nie wrócił do obiegu |
+| Odcisk numeru i dzień usunięcia, bez samego numeru | rejestr przy kopiach i w drugiej lokalizacji, propozycja 90 dni | Żeby odtworzona stara kopia nie przywróciła konta |
 
 Wpisy, komentarze i wiadomości znikają w całości. Obecna polityka BiegaMy.run mówi o pozostawianiu wiadomości i komentarzy w formie anonimowej. One robi więcej, więc polityka dla One musi to opisać po swojemu.
 
 ## Jak pilnujemy, że niczego nie pominięto
 
 - `mapa-danych.mjs` wymienia każdą tabelę i każdą kolumnę z decyzją. Nowa tabela lub kolumna bez decyzji zatrzymuje test oraz samo czyszczenie.
+- Osobny test czyta źródła serwera i porównuje z mapą każdą tabelę, jaką kod potrafi utworzyć, także tę, która powstaje dopiero przy pierwszym użyciu. Właśnie takiej tabeli zabrakło w `49e5fcff`: po pierwszej ocenie odznak eksport zwracał 503, a zdjęcie i medale zostawały.
 - Test wypełnia wszystkie tabele danymi dwóch osób i trenera, usuwa jedną i przeszukuje pliki co do bajtu. Druga osoba nie może stracić ani jednego wiersza.
 - Drugi test wyłącza po kolei każdą regułę mapy i sprawdza, że brak zostanie zauważony.
 - Numer profilu usuniętej osoby nigdy nie wraca do obiegu. Inaczej nowa osoba dostałaby klucz do cudzej historii.
@@ -50,6 +55,6 @@ Wpisy, komentarze i wiadomości znikają w całości. Obecna polityka BiegaMy.ru
 
 ## Do decyzji
 
-1. Jak długo trzymać dowody zgód pod losowym numerem. Dziś bezterminowo, bo okres powinien wskazać prawnik.
+1. Jak długo trzymać dowody zgód pod losowym numerem. Dziś bezterminowo, bo okres powinien wskazać prawnik. Osobno: 90 dni dla rejestru usunięć (`ZERO-DUCHOW.md`).
 2. Czy uwagi trenera do treningów zostają zawodnikowi po odejściu trenera. Dziś zostają, zgodnie z decyzją, że zawodnik zachowuje historię.
 3. Treść polityki prywatności i regulaminu One przed pierwszą prawdziwą osobą.

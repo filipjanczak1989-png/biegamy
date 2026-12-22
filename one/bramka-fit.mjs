@@ -9,7 +9,8 @@ const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.
-export function bramka(db,terminy){
+// dopuszczona(k): decyzja gospodarza o organizacji i osobie z sesji. Bez gospodarza zostaje stała lista organizacji próbnych.
+export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k.org)}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS przyjete_importy(
     nr INTEGER PRIMARY KEY,org TEXT NOT NULL,konto TEXT NOT NULL,
     dostawca TEXT NOT NULL,id TEXT NOT NULL,wersja INTEGER NOT NULL,
@@ -86,7 +87,7 @@ export function bramka(db,terminy){
     return transakcja(p,s,(k,m,stan)=>{
       const w=terminy.partiaDziennika(p,s,ref)
       // Tylko lokalne organizacje syntetyczne. Plik klienta nie poświadcza urządzenia.
-      wymagaj(['bm','klub','fit'].includes(k.org),403)
+      wymagaj(dopuszczona(k)===true,403)
       const args=[k.org,k.konto],klucz=[...args,(wybor?'rozstrzygnijFit/':'zatwierdzImport/')+ref.klucz]
       const podpis=JSON.stringify([ref.id,ref.plan,ref.wersja,wybor])
       const zapis=pokwitowanie.get(...klucz)

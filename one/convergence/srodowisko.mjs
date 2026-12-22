@@ -6,6 +6,7 @@ import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {serwer} from '../serwer.mjs'
 import {klub} from '../klub.mjs'
+import {decyzjaImportu} from '../genesis/most-fit.mjs'
 import {archiwum} from '../archiwum.mjs'
 import {seriaSQLite} from '../seria-sqlite.mjs'
 import {dane} from '../dane.mjs'
@@ -25,7 +26,8 @@ import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
 // moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.
-export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
+// decyzjaFit: podmiana decyzji o bramce FIT, wyłącznie do prób błędnych odpowiedzi.
+export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,decyzjaFit=decyzjaImportu}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -40,7 +42,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
     g=genesis(join(dir,'genesis.sqlite'))
     przygotuj?.(g)
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
-    const uslugi=klub(join(dir,'klub.sqlite'))
+    const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaFit(g,k).ok})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
     const wspolna=tozsamosc(g,WZORZEC,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x)}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})

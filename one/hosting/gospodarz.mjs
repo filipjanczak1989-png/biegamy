@@ -5,11 +5,12 @@ import {DatabaseSync} from 'node:sqlite'
 import {fileURLToPath} from 'node:url'
 import {serwer} from '../serwer.mjs'
 import {klub} from '../klub.mjs'
+import {decyzjaImportu} from '../genesis/most-fit.mjs'
 import {archiwum} from '../archiwum.mjs'
 import {seriaSQLite} from '../seria-sqlite.mjs'
 import {dane} from '../dane.mjs'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
-import {wymagaj} from '../genesis/zdarzenia.mjs'
+import {blad,wymagaj} from '../genesis/zdarzenia.mjs'
 import {sesje} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,pobieranieKluczy,zrodloKluczy} from '../genesis/dostawca-biegamy.mjs'
 import {tozsamosc} from '../convergence/tozsamosc.mjs'
@@ -17,7 +18,9 @@ import {przydzialProfili} from '../convergence/profile.mjs'
 import {wygaszanie} from '../convergence/wygaszanie.mjs'
 import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
-import {plikiW,posprzataj,spisKopii,sprawdzKopie,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
+import {kluczKopii as odczytajKlucz} from './usuniecia.mjs'
 import {nadzor} from './nadzor.mjs'
 
 // Gospodarz One poza laboratorium: tryb docelowy, bez person próbnych, kodów operatora i dostawcy testowego.
@@ -25,47 +28,65 @@ import {nadzor} from './nadzor.mjs'
 // w konfiguracji: jego otwarcie wymaga osobnej zgody dyrektora i osobnego commita.
 export const BETA_DOZWOLONA=false
 const H=3600000
-export async function gospodarz({tryb,katalog,kopie,port=0,zdrowie=0,logowanie,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+// kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
+export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
   const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
+  wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
+  const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog)
   // Klucze publiczne pobieramy przed otwarciem portu. Bez nich nikt by się nie zalogował, a błąd byłby niewidoczny.
   const zrodlo=zrodloKluczy({pobierz:pobieranieKluczy(logowanie.wydawca,{laboratorium}),zegar,zglos:powod=>log('klucze-niedostepne',{powod})})
   wymagaj(await zrodlo.odswiez(),503,'Brak kluczy logowania')
+  // Zanim otworzymy bazy: kwarantanna i brak rejestru zatrzymują start, a usunięcia nieznane bazom są ponawiane. Gdy jest druga
+  // lokalizacja, musi ona potwierdzić rejestr po każdym uruchomieniu maszyny. Cały serwer mógł wrócić ze starego obrazu.
+  const ponowione=przedStartem({katalog,kopie,klucz,zegar})
+  if(ponowione)log('usuniecia-ponowione',{ile:ponowione})
+  const pewnosc=()=>lustro?potwierdzonyStart(stanLustra(lustro),czytajRejestr(kopie,{klucz}),{rozruch,teraz:zegar()}):{ok:true}
+  const p=pewnosc()
+  if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})
   const g=genesis(pliki.genesis,{zegar})
+  const rejestruj=(wlasnie=null)=>zapiszRejestr(kopie,g.usuniecia(SYSTEM),{zegar,klucz,wlasnie})
+  rejestruj()
   const stan={ostatnia:null,wynik:'brak',nieoczyszczone:0}
-  let trwa=Promise.resolve(),zamykam=false
-  // Czyszczenie kopii działa w osobnym procesie: przebudowa wielu plików nie zatrzymuje użytkowników.
+  let trwa=Promise.resolve(),zamykam=false,wKolejce=0
+  // Czyszczenie kopii działa w osobnym procesie: przebudowa wielu plików nie zatrzymuje użytkowników. Bierze cały rejestr, a nie
+  // jedną osobę, więc nadrabia też to, czego nie dokończono przed zatrzymaniem serwera.
   function oczysc(){
-    stan.nieoczyszczone++
-    trwa=trwa.then(()=>new Promise(gotowe=>execFile(process.execPath,['--no-warnings',fileURLToPath(new URL('polecenie.mjs',import.meta.url)),'oczysc',kopie],{timeout:H},(e,wyjscie)=>{
+    wKolejce++
+    stan.nieoczyszczone=1
+    trwa=trwa.then(()=>new Promise(gotowe=>execFile(process.execPath,['--no-warnings',fileURLToPath(new URL('polecenie.mjs',import.meta.url)),'oczysc',kopie],{timeout:H,env:{...process.env,BIEGAMY_ONE_KLUCZ_KOPII:klucz?.toString('hex')??''}},(e,wyjscie)=>{
       let w=null
       try{w=JSON.parse(wyjscie)}catch{}
-      if(!e&&w&&!w.bledy.length)stan.nieoczyszczone--
+      wKolejce--
+      if(!wKolejce&&!e&&w&&!w.bledy.length)stan.nieoczyszczone=0
       log('kopie-oczyszczone',{oczyszczone:w?.oczyszczone??0,bledy:w?.bledy.length??1})
       gotowe()
     })))
     return trwa
   }
-  const osobowe=daneOsobowe(g,{pliki,zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),poUsunieciu(){
+  // Rejestr poza bazami powstaje, zanim zacznie się czyszczenie danych.
+  const osobowe=daneOsobowe(g,{pliki,zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,poUsunieciu(){
     log('konto-usuniete')
-    zapiszRejestr(kopie,g.usuniecia(SYSTEM))
     if(spisKopii(kopie).length)void oczysc()
   }})
   const heritage=new DatabaseSync(pliki.heritage)
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const wspolna=tozsamosc(g,dane,{demo:false,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,dostawcy:[dostawcaBiegaMy({wydawca:logowanie.wydawca,zrodlo,zegar,laboratorium,kluczPubliczny:logowanie.klucz??null})]})})
-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub),null,heritage,wspolna)
+  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok}),null,heritage,wspolna)
   http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
+  // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
+  function nadrob(){if(!wKolejce&&trzebaOczyscic({cel:kopie,rejestr:czytajRejestr(kopie,{klucz}),klucz}))void oczysc()}
   function kopia(powod='plan'){
     try{
-      const k=zrobKopie({pliki,cel:kopie,commit,powod,zegar})
+      rejestruj()
+      const k=zrobKopie({pliki,cel:kopie,commit,powod,zegar,klucz})
       Object.assign(stan,{ostatnia:k.czas,wynik:'ok'})
-      zapiszRejestr(kopie,g.usuniecia(SYSTEM))
-      log('kopia-gotowa',{nazwa:k.nazwa,usunieteStare:posprzataj({cel:kopie,zegar}).length})
+      log('kopia-gotowa',{nazwa:k.nazwa,usunieteStare:posprzataj({cel:kopie,zegar,klucz}).length})
+      nadrob()
       return k
     }catch(e){
       stan.wynik='nieudana'
@@ -73,34 +94,45 @@ export async function gospodarz({tryb,katalog,kopie,port=0,zdrowie=0,logowanie,c
       return null
     }
   }
-  const poprzednia=spisKopii(kopie).findLast(k=>sprawdzKopie(k.katalog).ok)
+  const poprzednia=spisKopii(kopie).findLast(k=>sprawdzKopie(k.katalog,{klucz}).ok)
   if(poprzednia)Object.assign(stan,{ostatnia:poprzednia.czas,wynik:'ok'})
   if(!poprzednia||zegar()-poprzednia.czas>=coKopia)kopia('start')
+  else nadrob()
   const zegarKopii=setInterval(()=>kopia(),coKopia)
   // Polecenia obsługi działają w osobnym procesie. Serwer zauważa ich skutek najpóźniej po minucie, także bez ruchu.
-  const zegarZmian=setInterval(()=>{try{wspolna.odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message})}},60000)
-  const straz=nadzor({zegar,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:zrodlo.stan,dziennik:()=>g.stan().nr})
+  const zegarZmian=setInterval(()=>{try{odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message})}},60000)
+  // Druga lokalizacja może wykazać cofnięte dane już po starcie. Wtedy pracujący serwer zamyka się sam.
+  let zamknijPrzezDane
+  const koniec=new Promise(ok=>{zamknijPrzezDane=ok})
+  function odswiez(){
+    const teraz=pewnosc()
+    if(teraz.ok||teraz.czekaj)return wspolna.odswiez()
+    if(zamykam)return
+    log('dane-cofniete',{powod:teraz.powod})
+    void stop().then(()=>zamknijPrzezDane(teraz.powod))
+    http.closeAllConnections()
+  }
+  const straz=nadzor({zegar,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:zrodlo.stan,dziennik:()=>g.stan().nr,
+    ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)
   await slucha(straz.serwer,zdrowie)
   log('start',{commit,tryb,port:http.address().port,dziennik:g.stan().nr})
-  return {
-    g,kopia,odswiez:wspolna.odswiez,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,
-    port:http.address().port,zdrowie:straz.serwer.address().port,
-    // Porządne zatrzymanie: kończymy rozpoczęte żądania, potem zamykamy bazy.
-    async stop(){
-      if(zamykam)return
-      zamykam=true
-      clearInterval(zegarKopii)
-      clearInterval(zegarZmian)
-      straz.zamknij()
-      const koniec=once(http,'close')
-      http.close()
-      http.closeIdleConnections()
-      setTimeout(()=>http.closeAllConnections(),5000).unref()
-      await koniec
-      await trwa
-      log('stop')
-    }
+  // Porządne zatrzymanie: kończymy rozpoczęte żądania, potem zamykamy bazy.
+  async function stop(){
+    if(zamykam)return
+    zamykam=true
+    clearInterval(zegarKopii)
+    clearInterval(zegarZmian)
+    straz.zamknij()
+    const zamkniety=once(http,'close')
+    http.close()
+    http.closeIdleConnections()
+    setTimeout(()=>http.closeAllConnections(),5000).unref()
+    await zamkniety
+    await trwa
+    log('stop')
   }
+  // koniec: spełnia się tylko wtedy, gdy serwer zamknął się sam.
+  return {g,kopia,odswiez,koniec,stop,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
 }

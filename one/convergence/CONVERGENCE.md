@@ -3,6 +3,7 @@
 Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scalania do main, bez wdrożenia, bez migracji produkcyjnych. Aktywne gałęzie obu Astr pozostają bez zmian.
 
 - Raport odbiorowy i wyniki dla dokładnego commitu: `ODBIOR-NEW-YEAR.md`. Raport RC1 jest w commicie `07570dd`.
+- Usunięte konto nie wraca z kopii zapasowej (P0, do niezależnego odbioru): `ZERO-DUCHOW.md`.
 - Istniejące konta BiegaMy.run: `KONTA-BIEGAMY.md`. Kopia danych i usunięcie konta: `DANE-OSOBOWE.md`. Hosting: `one/hosting/HOSTING.md`. Odbiór PR #10: `ODBIOR-PR10.md`.
 - Skład kandydata, sposób odtworzenia i otwarte blokady: `KANDYDAT-BETA.md`.
 - Docelowa autoryzacja bramki FIT: `one/genesis/GENESIS.md`, Pakiet IV.
@@ -14,20 +15,22 @@ Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyn
 | Składnik | Gałąź | Commit | Jak trafił |
 |---|---|---|---|
 | One z portem zatwierdzania FIT | codex/biegamy-one-integration | `8e84fd28` | merge |
-| Heritage RC2 (Preview) | codex/heritage-integration-preview | `1434f10e` | merge, osobno po One. Astra Cloud przyjęła w nim próby kontraktu z tej gałęzi |
+| Heritage RC2 (Preview) | codex/heritage-integration-preview | `1434f10e`, potem `a63a5f5f` | merge, osobno po One. Astra Cloud przyjęła w nim próby kontraktu z tej gałęzi |
 | Genesis | codex/biegamy-genesis-foundation | `67c159a` | merge, tylko `one/genesis*` |
-| Cloud Lab | codex/biegamy-cloud-lab | `83b38b8e`, potem `a419c918` i `ec70b66c` | NIE włączony. Preview i Cloud Lab nie wolno nakładać. Zestaw odbiorowy `one/qa-rc2` z `ec70b66c` jest uruchamiany z osobnej kopii |
+| Cloud Lab | codex/biegamy-cloud-lab | `83b38b8e`, potem `a419c918`, `ec70b66c`, `78097651` i `ba253948` | NIE włączony. Wyjątek: łata `mapa.patch`, którą autorka przygotowała dla mapy danych tej gałęzi. Preview i Cloud Lab nie wolno nakładać. Zestaw odbiorowy `one/qa-rc2` z `ec70b66c` jest uruchamiany z osobnej kopii |
 
 Gałęzie obu Astr kolidują ze sobą w trzech plikach (`panel.mjs`, `platforma.mjs`, `serwer.mjs`). Rozwiązanie jest na tej gałęzi.
 
 ## Zmiany w plikach obu Astr
 
-Wykonane tylko tutaj, jako próby kontraktu. To pełna lista, policzona z gita: siedem plików. Wszystkie pozostałe pliki One i Heritage są identyczne ze scaleniem ich gałęzi, w tym bramka FIT (`bramka-fit.mjs`), dziennik (`dziennik.mjs`) i klub (`klub.mjs`).
+Wykonane tylko tutaj, jako próby kontraktu. To pełna lista, policzona z gita: dziesięć plików. Wszystkie pozostałe pliki One i Heritage są identyczne ze scaleniem ich gałęzi, w tym dziennik (`dziennik.mjs`).
 
 | Plik | Zmiana | Dla kogo |
 |---|---|---|
 | `one/serwer.mjs` | parametr `tozsamosc` i trasy Genesis (I do III). Teraz także: port FIT One przechodzi przez most Genesis, wspólny dla HTTP i Heritage, bramka duplikatów FIT ma ten sam drugi zamek, a zmiana importu odświeża sygnał sportowy. V: strona logowania może łączyć się z dostawcą (`connect-src`), `czyKod` mówi `konto` poza laboratorium, a raport serii i raport biegów nie podają numerów zleceń ani celu bez zgody na plan | lokalna Astra |
-| `one/platforma.mjs` | tożsamość na żywo (III). Teraz także: importy z bramki w projekcji dziennika, `nazwa` w każdej rewizji, typ rewizji nie trafia na czynny wpis, okres zgody osobno dla planu i treningów, szkic wygasa razem ze zgodą na plan. V: odejście osoby z rezerwacją, kolejką lub trwającą wizytą (`zwolnijMiejsca`, `bylyKlient`) i zapomnienie usuniętego konta (`zapomnij`) | lokalna Astra |
+| `one/platforma.mjs` | tożsamość na żywo (III). Teraz także: importy z bramki w projekcji dziennika, `nazwa` w każdej rewizji, typ rewizji nie trafia na czynny wpis, okres zgody osobno dla planu i treningów, szkic wygasa razem ze zgodą na plan. V: odejście osoby z rezerwacją, kolejką lub trwającą wizytą (`zwolnijMiejsca`, `bylyKlient`) i zapomnienie usuniętego konta (`zapomnij`). Zero Ghosts: 2000 sesji zamiast 100, gdy tożsamość jest zewnętrzna | lokalna Astra |
+| `one/bramka-fit.mjs`, `one/klub.mjs` | Zero Ghosts: o organizacji decyduje gospodarz (`dopuszczona`), bez niego dawna lista | lokalna Astra |
+| `one/archiwum.mjs` | Zero Ghosts: numer profilu bez górnej granicy 99 | lokalna Astra |
 | `one/panel.mjs` | jedna lista operacji z obu gałęzi. V: wejście kontem zamiast person próbnych, przejęcie sesji ze strony logowania, przycisk Moderacja dla wyznaczonej osoby w każdej roli | lokalna Astra |
 | `one/pomiar-biegu.mjs`, `one/terminy.mjs` | V: typ zlecenia z planu trafia do wpisu jako `typTreningu` (propozycja Astry Cloud, po jednym miejscu w pliku) | lokalna Astra |
 | `one/oryginal.mjs` | bez wskazówek `preconnect` w kopii dla próby (II) | lokalna Astra |
@@ -55,7 +58,7 @@ Decyzje Filipa z 22.12.2026 przyjęte jako kierunek: hosting dla Bety, zawodnik 
 ## Co doszło w Convergence IV
 
 - **Prawdziwe zatwierdzanie FIT.** Plik, przypisanie do planu, jawna decyzja zawodnika, dziennik, realizacja planu, cel, odznaki, publikacja za osobną zgodą, pojedynek, skrzynka, korekta i wycofanie. Sprawdzone przez HTTP i w Chromium na ekranach One.
-- **Dwa zamki.** One pyta o swoją listę organizacji syntetycznych. Genesis pyta o czynne konto, rolę zawodnika, własne dane i jawne dopuszczenie organizacji przez operatora, drugi raz tuż przed zapisem transakcji. Warunki łączy **i**. Dopuszczenie można cofnąć, historia zostaje.
+- **Dwa zamki.** One pyta gospodarza o decyzję operatora dla organizacji (do Zero Ghosts była to stała lista trzech organizacji). Genesis pyta o czynne konto, rolę zawodnika, własne dane i jawne dopuszczenie organizacji przez operatora, drugi raz tuż przed zapisem transakcji. Warunki łączy **i**. Dopuszczenie można cofnąć, historia zostaje.
 - **Zastrzeżone identyfikatory.** Zwykłe konto nie założy organizacji `bm`, `klub` ani `fit`.
 - **Okres zgody per zakres.** Ponowna zgoda na treningi nie odsłania trenerowi niczego sprzed jej cofnięcia: ani biegów, ani rozmów o nich. Plan i treningi mają osobne okresy. One używa do tego swojego dotychczasowego numeru okresu, a Genesis mówi mu, kiedy go podbić, także po zmianach przy wyłączonym serwerze.
 - **Pulpit według C1 i C2.** Wskazana osoba z jedną zgodą daje profil przycięty do tej zgody, bez zgody odmowa. Ekran trenera One pokazuje oba przypadki poprawnie.
@@ -98,16 +101,15 @@ Przyszły adapter istniejącego logowania BiegaMy musi zaimplementować tylko `s
 
 ## Scenariusze odbiorowe
 
-**20 kroków** (`one/convergence-odbior.test.mjs`): 19 zaliczonych, 1 częściowy. Główna organizacja jest syntetyczna, założona i dopuszczona przez operatora. Krok 18 sprawdza w tym samym procesie, że w zwykłej nowej organizacji zatwierdzenie FIT jest odrzucane i niczego nie zapisuje. Krok 11 (cel) jest częściowy: cel czasu i regularności działa, a dystans celu podstawia próba, bo One nie ma polecenia. W RC1 zaliczyłem ten krok na celu z danych wzorcowych, co było zbyt łaskawe.
+**20 kroków** (`one/convergence-odbior.test.mjs`): 19 zaliczonych, 1 częściowy. Główna organizacja jest syntetyczna, założona i dopuszczona przez operatora. Krok 18 sprawdza w tym samym procesie, że w nowej organizacji bez decyzji operatora zatwierdzenie FIT jest odrzucane i niczego nie zapisuje. Krok 11 (cel) jest częściowy: cel czasu i regularności działa, a dystans celu podstawia próba, bo One nie ma polecenia. W RC1 zaliczyłem ten krok na celu z danych wzorcowych, co było zbyt łaskawe.
 
-**15 kroków, dowolna nowa organizacja** (`one/convergence-final.test.mjs`): 12 zaliczonych, 2 częściowe, 1 niezaliczony. Tryb docelowy bez kodu operatora, wszystko przez HTTP.
+**15 kroków, dowolna nowa organizacja** (`one/convergence-final.test.mjs`): 13 zaliczonych, 2 częściowe. Tryb docelowy bez kodu operatora, wszystko przez HTTP.
 
 | Nr | Krok | Ocena |
 |---|---|---|
-| 7 | Zatwierdzenie importu | **niezaliczony**: bramka FIT jest zamknięta poza organizacjami syntetycznymi, odpowiedź 403 |
 | 8 | Cele | **częściowy**: dystans celu podstawia próba (brak polecenia w One) |
 | 12 | Zmiana trenera | **częściowy**: biegi zlecone przez poprzedniego trenera znikają z widoku zawodnika, wbrew decyzji z 22.12 (B15) |
-| pozostałe | 12 kroków | zaliczone |
+| pozostałe | 13 kroków | zaliczone, w tym krok 7: bramka FIT otwiera się dopiero po decyzji operatora, a ta zmiana jest próbą kontraktu nieprzyjętą jeszcze w One |
 
 Asercja końcowa wymaga dokładnie tej listy ocen. Zmiana w którąkolwiek stronę wymaga świadomej edycji testu.
 
@@ -122,9 +124,9 @@ Blokady Bety są w `KANDYDAT-BETA.md`. Poza nimi:
 - One liczy dzień według strefy z pliku, Heritage według Europe/Warsaw. Bieg spoza tej strefy może trafić do sąsiedniego dnia.
 - Pakiet Coach Pro nie ma modułu studia, więc właściciel organizacji niezależnego trenera zarządza nią w panelu Genesis, a w One pracuje jako trener.
 - Zarządca wskazuje zapraszaną osobę numerem konta, który ta osoba widzi u siebie. One nie zna adresów e-mail.
-- Jedna awaria czyszczenia (nieznana tabela) nie zatrzymuje serwera, ale zostaje widoczna w nadzorze i jest ponawiana co 10 minut.
+- Jedna awaria czyszczenia (nieznana tabela) nie zatrzymuje serwera, ale zostaje widoczna w nadzorze i jest ponawiana co 10 minut, także gdy nikt inny nic nie robi.
 - Sesje tożsamości żyją w pamięci procesu. Dowód od dostawcy nie ma limitu prób (kod operatora ma limit pięciu).
-- Jedno konto ma najwyżej 10 sesji tożsamości. Limit 100 sesji One jest wspólny dla wszystkich (B13).
+- Jedno konto ma najwyżej 10 sesji tożsamości i 10 sesji One. Jedenasta zamyka najstarszą. Wspólny limit 2000 sesji One chroni tylko pamięć serwera (B13).
 - Poza Convergence zarządca nadal może nadać rolę wprost przez API Genesis. Wymóg zaproszenia stoi w warstwie poleceń tej gałęzi.
 - One zna jednego trenera na zawodnika.
 
@@ -133,7 +135,7 @@ Blokady Bety są w `KANDYDAT-BETA.md`. Poza nimi:
 Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy częściowych zgodach).
 
 - A1, A2. Przyjąć kontrakt tożsamości i `platforma.przyjmij` albo dostarczyć własny odpowiednik.
-- A12. Bramka FIT: `dopuszczona` od gospodarza zamiast stałej listy, cztery zmiany w dwóch plikach (blokada B6). Gotowa łata: `LATA_ONE` w `proba-kontraktu-fit.mjs`.
+- A12. Bramka FIT: `dopuszczona` od gospodarza zamiast stałej listy, cztery zmiany w dwóch plikach (blokada B6). Działa na tej gałęzi jako próba, do przyjęcia bez zmian: `bramka-fit.mjs`, `klub.mjs`.
 - A13. Wycofanie i korekta własnego zatwierdzonego biegu bez zgody trenera i po zmianie trenera (B7).
 - A14. Przyjąć `typTreningu` z planu w zapisie bramki: `pomiar-biegu.mjs` i `terminy.mjs`, po jednym miejscu (B8). Nowy typ w `terminy.mjs` wymaga wpisu w `heritage/typ.mjs`, inaczej ekran sportowy zawodnika się zamyka. Pilnuje tego `convergence-fit.test.mjs`.
 - A15. Bramka zapisuje `nazwa:''` w każdej rewizji, a typ rewizji nie trafia na czynny wpis. Dziś wyrównuje to projekcja w `platforma.mjs`.
@@ -148,7 +150,7 @@ Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy części
 - A11. Panel właściciela organizacji w pakiecie Coach Pro albo jawna decyzja, że go nie ma.
 - A18. **Pilne.** Odejście osoby z wizytą w studiu zatrzymuje start One (503). Przyjąć `bylyKlient` i `zwolnijMiejsca` z `platforma.mjs` albo własny odpowiednik. Test: `convergence-wizyty.test.mjs`.
 - A19. `zapomnij(konto)` w `platforma.mjs`: usunięte konto znika z pamięci i migawki. Każda nowa tabela lub kolumna One wymaga wpisu w `mapa-danych.mjs`, inaczej test i czyszczenie się zatrzymają.
-- A20. Pojemność: dziennik próbny przyjmuje najwyżej 99 profili (`zakres<100`), a platforma 100 sesji (B13). Numerów profili nie używamy ponownie, więc limit zużywają też osoby, które odeszły.
+- A20. Pojemność: na gałęzi One dziennik próbny przyjmuje najwyżej 99 profili (`zakres<100`), a platforma 100 sesji (B13). Tutaj oba limity są zniesione jako próba: po jednym miejscu w `archiwum.mjs` i `platforma.mjs`. Numerów profili nie używamy ponownie, więc limit zużywałyby też osoby, które odeszły.
 - A21. Nowe studio dostaje przykładowe zajęcia, a nowa osoba 4 wejścia z danych próbnych (B14). Potrzebne polecenia: własne zajęcia i przyznanie wejść.
 - A22. Ekrany logowania w `panel.mjs` i przycisk Moderacja: przyjąć albo zaprojektować po swojemu. Przycisk „Przywróć dostęp trenerowi" pokazuje się także osobie bez trenera.
 - A23. Numery zleceń w `raportSerii` i cel w `raportBiegu` tylko ze zgodą na plan. Dziś robi to `serwer.mjs` na tej gałęzi.
@@ -176,12 +178,14 @@ node one/convergence/mutacje.mjs
 node one/convergence/proby.mjs --zapisz           # 14 prób Chromium pod izolacją
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita
-node one/convergence/proba-kontraktu-fit.mjs      # łata wyłącznie w kopii tymczasowej
+node one/convergence/proba-kontraktu-fit.mjs      # kontrakt FIT i testy bramki One
 # zestaw odbiorowy Astry Cloud, zawsze z katalogu poza kopią
 git fetch origin codex/biegamy-cloud-lab && mkdir -p "$ZESTAW" && git archive ec70b66c one/qa-rc2 | tar -x -C "$ZESTAW"
 (cd "$ZESTAW" && git apply "$OLDPWD/one/convergence/zestaw-rc2.patch")
 node --test "$ZESTAW"/one/qa-rc2/{genesis,tetno,kontrakty,migracja,kopia,odznaki,b10}.mjs
-node one/convergence/proba-kontraktu-fit.mjs --zestaw "$ZESTAW/one/qa-rc2"   # to samo z otwartą bramką FIT, tylko w kopii
+node one/convergence/proba-kontraktu-fit.mjs --zestaw "$ZESTAW/one/qa-rc2"   # razem z testami FIT z tego zestawu
+# niezależny odbiór Zero Ghosts, z osobnej kopii gałęzi Cloud Lab (commit ba253948), dla opublikowanego SHA
+python3 one/zero-ghosts/odbior.py "$SHA" "$NOWY_KATALOG"
 node one/convergence/start.mjs --demo --konta     # adres, konta i hasła próbne z terminala, panel pod /genesis
 # w terminalu serwera: nazwa konta wydaje kod operatora, "nowy <nazwa>" dowód rejestracji,
 # "dopusc <organizacja> <powód>" i "cofnij <organizacja> <powód>" sterują bramką FIT

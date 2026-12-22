@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url'
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
   {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'8e84fd28e119d6c8f9566411a6a4a5f3f33dbaa5'},
-  {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'1434f10ef315bc7549126d2591c6e0ac0338337a'},
+  {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
   {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'67c159acb65672be0cecb2bf6923610f675b8130'},
   {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
@@ -22,18 +22,17 @@ export const ZRODLA=[
 // Otwarte blokady zamkniętej Bety. Żadna próba laboratoryjna ich nie zamyka. Opis i warunek zamknięcia: KANDYDAT-BETA.md.
 export const BLOKADY=[
   {id:'B1',opis:'niezależny audyt Genesis, Convergence i hostingu',kto:'audytor inny niż autor kodu'},
-  {id:'B2',opis:'zestaw odbiorowy RC2 Astry Cloud: zostaje FIT w nowej organizacji',kto:'Astra Cloud i lokalna Astra'},
+  {id:'B2',opis:'niezależny odbiór Zero Ghosts i zestaw RC2 na dokładnym SHA',kto:'Astra Cloud'},
   {id:'B3',opis:'adapter logowania sprawdzony tylko u próbnego wydawcy',kto:'Filip (klucze Supabase, projekt próbny), potem Genesis'},
   {id:'B4',opis:'hosting istnieje jako projekt i narzędzia, nie jako serwer',kto:'Filip (serwer, subdomena, druga lokalizacja)'},
   {id:'B5',opis:'próby kontraktu One nieprzyjęte na jego gałęzi',kto:'lokalna Astra'},
-  {id:'B6',opis:'bramka FIT zamknięta dla nowych organizacji',kto:'lokalna Astra, zasada zatwierdzona przez Filipa'},
+  {id:'B6',opis:'decyzja operatora o bramce FIT działa tylko na tej gałęzi',kto:'lokalna Astra, zasada zatwierdzona przez Filipa'},
   {id:'B7',opis:'zawodnik nie wycofa zatwierdzonego biegu bez zgody trenera',kto:'lokalna Astra'},
   {id:'B8',opis:'typ treningu zapisuje tylko ta gałąź',kto:'lokalna Astra'},
   {id:'B9',opis:'zasady moderacji i procedura odwołania',kto:'Filip, ekran lokalna Astra'},
   {id:'B10',opis:'okres przechowywania i polityka prywatności One',kto:'Filip z prawnikiem'},
   {id:'B11',opis:'odbiór na prawdziwym sprzęcie',kto:'Filip z lokalną Astrą'},
-  {id:'B12',opis:'publikacja main wystawiłaby katalog one',kto:'Filip (PR #10 odebrany, czeka na zgodę)'},
-  {id:'B13',opis:'pojemność One: 99 profili i 100 sesji',kto:'lokalna Astra'},
+  {id:'B13',opis:'pojemność One: 99 profili i 100 sesji poza tą gałęzią',kto:'lokalna Astra'},
   {id:'B14',opis:'One nie ma poleceń celu tygodnia, zajęć i wejść',kto:'lokalna Astra'},
   {id:'B15',opis:'po zmianie trenera zawodnik traci z widoku otrzymane plany',kto:'lokalna Astra'}
 ]
@@ -65,9 +64,9 @@ export const BRAMKI=[
   {nazwa:'restart trzech procesów',polecenie:node('one/odbior-restart.mjs'),dowod:zawiera(/^OK: trzy procesy.+$/m)},
   {nazwa:'aktualizacja z Convergence III i RC1, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
     dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===2,wynik:ok+'/2'}}},
-  {nazwa:'docelowy kontrakt FIT w kopii',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One z łatą.+$/m)},
+  {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
-    dowod:log=>({ok:/^Hosting: 9 z 9 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
+    dowod:log=>({ok:/^Hosting: 11 z 11 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
   {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 14$/m)}
 ]
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)

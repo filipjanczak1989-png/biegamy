@@ -30,7 +30,7 @@ export function archiwum(plik){
     const odczyt=db.prepare('SELECT nr,decyzja FROM proba WHERE zakres=? ORDER BY nr')
     const dodaj=db.prepare('INSERT INTO proba(zakres,nr,decyzja) VALUES(?,?,?)')
     function stan(zakres){
-      wymagaj(Number.isSafeInteger(zakres)&&zakres>0&&zakres<100,400)
+      wymagaj(Number.isSafeInteger(zakres)&&zakres>0,400)
       let nr=0
       let decyzja=null
       for(const w of odczyt.iterate(String(zakres))){

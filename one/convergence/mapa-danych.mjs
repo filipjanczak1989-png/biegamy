@@ -8,7 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
-export const WERSJA_MAPY=1
+export const WERSJA_MAPY=2
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
 const j=x=>{if(x===null||x===undefined)return null;try{return JSON.parse(x)}catch{return x}}
@@ -69,9 +69,14 @@ export const MAPA={
       usun:`${wpisOsoby('hv_moderacja')}rodzic) OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))
         OR EXISTS(SELECT 1 FROM hv_media f WHERE f.org=hv_moderacja.org AND f.id=hv_moderacja.rodzic AND f.autor=:k)`,
       zostaje:{dane:'Decyzja moderatora o cudzej treści jest częścią historii organizacji'},
-      kopia:{etykieta:'Decyzje moderacji o Twoich treściach',gdzie:`${wpisOsoby('hv_moderacja')}rodzic) AND json_extract(dane,'$.decyzja.komentarz') IS NULL
+      kopia:{etykieta:'Decyzje moderacji o Twoich treściach',gdzie:`${wpisOsoby('hv_moderacja')}rodzic) AND json_extract(dane,'$.decyzja.komentarz') IS NULL AND json_extract(dane,'$.foto') IS NULL
+        OR EXISTS(SELECT 1 FROM hv_media f WHERE f.org=hv_moderacja.org AND f.autor=:k AND f.id=json_extract(hv_moderacja.dane,'$.foto'))
         OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))`,
-        wiersz:r=>{const d=j(r.dane).decyzja??{};return {ukryty:d.ukryty,powod:d.powod,czas:d.czas,dotyczy:d.komentarz?'komentarz':'wpis'}}}},
+        wiersz:r=>{
+          const x=j(r.dane),d=x.decyzja??x,o=x.odwolanie
+          return {ukryty:x.foto?!x.tak:d.ukryty,powod:d.powod,czas:d.czas,dotyczy:x.foto?'zdjęcie':d.komentarz?'komentarz':'wpis',
+            odwolanie:o&&{...o,wynik:o.wynik&&bez(o.wynik,'kto')}}
+        }} },
     hv_reakcje:{kolumny:'org,wpis,kto,kiedy',usun:`kto=:k OR ${wpisOsoby('hv_reakcje')}wpis)`,kopia:{etykieta:'Brawa',gdzie:'kto=:k',wiersz:r=>({wpis:r.wpis,kiedy:r.kiedy})}},
     hv_media:{kolumny:'org,id,autor,wpis,klucz,czas,stan,hash,obraz,mini,w,h',usun:'autor=:k',
       kopia:{etykieta:'Zdjęcia',gdzie:'autor=:k',wiersz:r=>({wpis:r.wpis,czas:r.czas,stan:r.stan,szerokosc:r.w,wysokosc:r.h,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
@@ -91,6 +96,10 @@ export const MAPA={
       kopia:{etykieta:'Znajomi, obserwowani, zaproszenia i Twoje blokady',gdzie:"od=:k OR adresat=:k AND typ<>'blok'",wiersz:(r,m)=>({rodzaj:r.typ,od:m(r.od,'osoba'),do:m(r.adresat,'osoba'),kiedy:j(r.dane).kiedy??null})}},
     hv_cele:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'id=:k',kopia:{etykieta:'Cel tygodniowy (Heritage)',gdzie:'id=:k',wiersz:r=>bez(j(r.dane),'id')}},
     hv_osoby:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'id=:k',kopia:{etykieta:'Profil społeczności',gdzie:'id=:k',wiersz:r=>bez(j(r.dane),'id')}},
+    heritage_podstawy:{kolumny:"nr,podstawa",usun:"nr IN (SELECT nr FROM heritage_decyzje WHERE konto=:k)",kopia:zwykla("Podstawy decyzji o odznakach","nr IN (SELECT nr FROM heritage_decyzje WHERE konto=:k)")},
+    heritage_decyzje:{kolumny:"nr,org,konto,id,stan,czas,autor,powod",usun:"konto=:k",zostaje:{autor:"Decyzja o cudzej odznace"},kopia:zwykla("Historia decyzji o odznakach","konto=:k",{pomin:["autor"]})},
+    heritage_oceny:{kolumny:"org,konto,nr,czas,reguly,wynik",usun:"konto=:k",kopia:zwykla("Oceny odznak","konto=:k",{json:["wynik"]})},
+    heritage_medale:{kolumny:"org,konto,id,nr,czas",usun:"konto=:k",kopia:zwykla("Przyznane odznaki","konto=:k")},
     heritage_import:{kolumny:'nr,org,konto,para,n,podpis,pomiar',usun:'konto=:k',kopia:zwykla('Aktywności widoczne dla Heritage','konto=:k',{pomin:['podpis'],json:['pomiar']})},
     heritage_stan:{kolumny:'org,konto,v,h',usun:'konto=:k',technika:'Numer wersji i skrót aktywności, bez treści'},
     heritage_sygnaly:{kolumny:'org,konto,lista',usun:'konto=:k',kopia:zwykla('Sygnały sportowe','konto=:k',{json:['lista']})},

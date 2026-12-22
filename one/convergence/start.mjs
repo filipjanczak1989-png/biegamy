@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {zOne,wykonaj} from '../genesis/migracja.mjs'
-import {BRAMKA_FIT} from '../genesis/most-fit.mjs'
+import {BRAMKA_FIT,decyzjaImportu} from '../genesis/most-fit.mjs'
 import {tozsamosc} from './tozsamosc.mjs'
 import {przydzialProfili} from './profile.mjs'
 import {wygaszanie} from './wygaszanie.mjs'
@@ -39,7 +39,7 @@ if(!process.exitCode){
     for(const {id} of dane.organizacje)g.dopusc(SYSTEM,{org:id,bramka:BRAMKA_FIT,tryb:'syntetyczny',powod:'organizacja próbna One'})
   }
   const pliki={klub:join(katalog,'klub-lokalny.sqlite'),proba:join(katalog,'proba-lokalna.sqlite'),serie:join(katalog,'serie-lokalne.sqlite'),heritage:join(katalog,'heritage-lokalne.sqlite')}
-  const bramka=bilety(),uslugi=klub(pliki.klub)
+  const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const heritage=new DatabaseSync(pliki.heritage)
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
@@ -60,7 +60,7 @@ if(!process.exitCode){
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')
   console.log(konta.join(' · '))
   console.log('Nowa osoba: wpisz "nowy <nazwa>", aby wydać dowód rejestracji dla dostawcy testowego.')
-  console.log('Bramka FIT: "dopusc <organizacja> <powód>" albo "cofnij <organizacja> <powód>". Nie rozszerza listy organizacji w bramce One.')
+  console.log('Bramka FIT: "dopusc <organizacja> <powód>" albo "cofnij <organizacja> <powód>". Bez tej decyzji organizacja nie zatwierdzi biegów z pliku.')
   if(osoby.length){
     console.log('Konta BiegaMy.run do próby (strona /genesis):')
     for(const o of osoby)console.log('  '+o.email+'  hasło: '+o.haslo+(o.totp?'  drugi składnik: wpisz tutaj "kod '+o.email+'"':''))

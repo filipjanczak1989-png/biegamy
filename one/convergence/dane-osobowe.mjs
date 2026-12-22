@@ -118,12 +118,17 @@ export function kopiaPlikow(pliki,konto,nazwaOrg=id=>id){
 
 const PONOWIENIE=600000
 // Usługa gospodarza: jedna dla kopii danych, usuwania i dokańczania przerwanych usunięć.
-export function daneOsobowe(g,{pliki,zegar=Date.now,poUsunieciu=()=>{},zglos=console.error}){
+// zarejestruj: zapis usunięcia poza bazami, zanim zacznie się czyszczenie. Gdyby czyszczenie stanęło, starsza kopia i tak nie wskrzesi konta.
+export function daneOsobowe(g,{pliki,zegar=Date.now,zarejestruj=()=>{},poUsunieciu=()=>{},zglos=console.error}){
   wymagaj(PLIKI.every(p=>typeof pliki?.[p]==='string'),503)
   const nieudane=new Map()
   function wyczysc(konto,zapomnij){
     zapomnij(konto)
+    let blad=null
+    try{zarejestruj(konto)}catch(e){blad=e}
     const wynik=wyczyscPliki(pliki,konto)
+    // Dane już zniknęły, ale bez wpisu w rejestrze usunięcie nie jest skończone. Zostaje na liście i będzie ponowione.
+    if(blad)throw blad
     g.odnotujWyczyszczenie(SYSTEM,{konto,mapa:WERSJA_MAPY})
     poUsunieciu(konto)
     return wynik

@@ -413,7 +413,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const s={konto,org,rola,rewizja:0,do:zegar()+1800000}
     dostep(s)
     for(const [id,x] of sesje) if(x.do<=zegar()) zamknij(id)
-    wymagaj(sesje.size<100,429)
+    // Z zewnętrzną tożsamością gospodarz pilnuje limitu na konto, więc wspólny limit chroni tylko pamięć serwera.
+    wymagaj(sesje.size<(zewnetrzna?2000:100),429)
     const id=identyfikator()
     sesje.set(id,s)
     zapisz(s,'otwarcie')

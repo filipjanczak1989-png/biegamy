@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
+import {decyzjaImportu} from './genesis/most-fit.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
 import {typBiegu} from './heritage/typ.mjs'
 import {okrazenia,dluzej,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
@@ -12,9 +13,9 @@ import {okrazenia,dluzej,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} fr
 // sprawdzić granice doby i tygodnia.
 const SRODA=Date.parse('2026-12-23T17:00:00Z')
 const utc=t=>Date.parse(t)
-async function swiat(t,{teraz=SRODA,dopusc=true}={}){
+async function swiat(t,{teraz=SRODA,dopusc=true,srodowisko:opcje}={}){
   t.mock.timers.enable({apis:['Date'],now:teraz})
-  const s=srodowisko(t)
+  const s=srodowisko(t,opcje)
   const zasiej=g=>{
     if(g.spis(SYSTEM).konta.length)return
     for(const id of ['op','ewa','piotr','tola','ania','ela'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
@@ -352,10 +353,10 @@ test('sesje, role i podmienione pola: port nie zapisuje niczego poza własną, a
   await s.her(await x.wejdz('ania'),q)
 })
 
-test('bramka FIT: tylko organizacje syntetyczne, dopuszczenie Genesis zawęża i nie rozszerza',async t=>{
-  // Lista organizacji w pliku Astry jest nienaruszona i ma dokładnie trzy pozycje.
+test('bramka FIT: o organizacji decyduje operator platformy, a nie lista w kodzie ani właściciel',async t=>{
+  // One bez gospodarza zna tylko trzy organizacje próbne. Z gospodarzem pyta o decyzję zapisaną w Genesis.
   const zrodlo=readFileSync(new URL('./bramka-fit.mjs',import.meta.url),'utf8')
-  assert.equal(zrodlo.split("wymagaj(['bm','klub','fit'].includes(k.org),403)").length,2)
+  assert.equal(zrodlo.split("dopuszczona=k=>['bm','klub','fit'].includes(k.org)").length,2)
   const x=await swiat(t,{dopusc:false}),{s,st}=x
   let ania=await x.wejdz('ania')
   const w=await x.bieg('ania',ania,utc('2026-12-23T07:00:00Z')),q=zatwierdzenie(w,'k')
@@ -376,7 +377,7 @@ test('bramka FIT: tylko organizacje syntetyczne, dopuszczenie Genesis zawęża i
   await s.ok('importFit',plik(okrazenia(utc('2026-12-23T07:00:00Z')),{nr:13,id:w.id,wycofaj:true}),ania)
   assert.deepEqual([(await x.dziennik(ania)).wpisy,(await x.sport(ania)).biegi],[[],[]])
 
-  // Zupełnie nowa organizacja: nawet z dopuszczeniem operatora lista One pozostaje zamknięta.
+  // Zupełnie nowa organizacja: zamknięta do decyzji operatora, potem działa tak samo jak każda inna.
   const z={}
   for(const id of ['nowa','zosia'])z[id]=await s.zarejestruj(id,'Konto '+id)
   for(const id of ['bm','klub','fit'])assert.equal((await s.wejscie({typ:'zaloz',zeton:z.nowa,id,nazwa:'Przejęcie',rodzaj:'trener',klucz:'o-'+id})).s,409,'zastrzeżony identyfikator '+id)
@@ -391,10 +392,32 @@ test('bramka FIT: tylko organizacje syntetyczne, dopuszczenie Genesis zawęża i
   const wz=(await s.ok('rejestrFit',{},zosia)).wpisy[0]
   assert.equal(await st('heritage',zatwierdzenie(wz,'k'),zosia),403)
   assert.deepEqual(await s.cmd(z.nowa,'swieza','wlasciciel',{typ:'dopuszczenia'}),[])
+  assert.throws(()=>x.g.dopusc('nowa',{org:'swieza',...DOPUSZCZENIE}),e=>e.kod===403,'właścicielka nie dopuści własnej organizacji')
+  assert.deepEqual([(await x.dziennik(zosia)).wpisy,(await x.sport(zosia)).biegi],[[],[]],'odmowa niczego nie zapisuje')
   x.g.dopusc('op',{org:'swieza',...DOPUSZCZENIE})
-  assert.equal(await st('heritage',zatwierdzenie(wz,'k'),zosia),403,'dopuszczenie w Genesis nie rozszerza listy One')
+  await s.her(zosia,zatwierdzenie(wz,'k'))
   assert.deepEqual((await s.cmd(z.nowa,'swieza','wlasciciel',{typ:'dopuszczenia'})).map(d=>[d.bramka,d.stan,d.tryb]),[['import-fit','aktywne','syntetyczny']])
-  assert.deepEqual([(await x.dziennik(zosia)).wpisy,(await x.sport(zosia)).biegi],[[],[]])
+  assert.deepEqual([(await x.dziennik(zosia)).wpisy.length,(await x.sport(zosia)).biegi.length],[1,1])
+  assert.equal(await st('heritage',q,ania),403,'decyzja dla jednej organizacji nie otwiera drugiej')
+  // Cofnięcie decyzji zamyka nowe zatwierdzenia i zostawia zapisaną historię.
+  x.g.cofnijDopuszczenie('op',{org:'swieza',bramka:'import-fit',powod:'koniec próby'})
+  assert.equal(await st('heritage',zatwierdzenie(wz,'k2'),zosia),403)
+  assert.equal((await x.dziennik(zosia)).wpisy.length,1)
+})
+
+test('zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć Genesis ma decyzję',async t=>{
+  let odpowiedz=null
+  const x=await swiat(t,{srodowisko:{decyzjaFit:(g,k)=>odpowiedz?odpowiedz():decyzjaImportu(g,k)}}),{st}=x,ania=await x.wejdz('ania')
+  const w=await x.bieg('ania',ania,utc('2026-12-23T07:00:00Z')),q=zatwierdzenie(w,'k')
+  for(const ok of [1,'true',null,undefined,Promise.resolve(true)]){
+    odpowiedz=()=>({ok})
+    assert.equal(await st('heritage',q,ania),403,String(ok))
+  }
+  odpowiedz=()=>{throw Error('awaria')}
+  assert.notEqual(await st('heritage',q,ania),200)
+  assert.deepEqual((await x.dziennik(ania)).wpisy,[])
+  odpowiedz=null
+  await x.s.her(ania,q)
 })
 
 // Ograniczenia modułów, których ta gałąź nie naprawia. Test opisuje stan dzisiejszy, żeby naprawa po stronie
