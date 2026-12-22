@@ -1,8 +1,10 @@
-import {createHash} from 'node:crypto'
+import {createHash,randomBytes} from 'node:crypto'
 
 // Wspólny kontrakt zdarzeń One i Heritage. Koperta jest stała, katalog typów zamknięty.
 // Dziennik jest dopisywany i spięty łańcuchem skrótów. Projekcje da się z niego odtworzyć.
-export const SCHEMAT=1
+export const SCHEMAT=2
+// Schemat 1 powstawał wyłącznie w laboratorium (do 22.12.2026). Czytamy go, ale już nie piszemy.
+const SCHEMATY=[1,SCHEMAT]
 export const ROLE=['zawodnik','trener','wlasciciel','pracownik','administrator','klub','operator']
 export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','wizyty']
 export const PLATFORMA='platforma'
@@ -11,6 +13,7 @@ export const PLATFORMA='platforma'
 export const BRAMKI=['import-fit']
 export const TRYBY=['syntetyczny']
 export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia','korekta']
+export const POWODY_USUNIECIA=['decyzja-uzytkownika','decyzja-operatora','konto-macierzyste','odtworzenie-kopii']
 const ZASTRZEZONE=['system',PLATFORMA]
 
 export const blad=(kod,tekst)=>Object.assign(Error(tekst),{kod})
@@ -35,8 +38,13 @@ const katalog={
   'konto.zmienione':{org:false,pola:['nazwa'],ok:d=>etykieta(d.nazwa,48)===d.nazwa},
   'konto.zawieszone':{org:false,pola:['powod'],ok:d=>etykieta(d.powod,200)===d.powod},
   'konto.przywrocone':{org:false,pola:[],ok:()=>true},
+  // Usunięcie kasuje treść osobową i odcina dostęp. Wyczyszczenie potwierdza, że zrobiły to pozostałe moduły
+  // według wskazanej wersji mapy danych.
+  'konto.usuniete':{org:false,pola:['powod'],ok:d=>POWODY_USUNIECIA.includes(d.powod)},
+  'konto.wyczyszczone':{org:false,pola:['mapa'],ok:d=>Number.isSafeInteger(d.mapa)&&d.mapa>0},
   'organizacja.utworzona':{org:true,pola:['nazwa'],ok:d=>etykieta(d.nazwa)===d.nazwa},
   'organizacja.zmieniona':{org:true,pola:['nazwa'],ok:d=>etykieta(d.nazwa)===d.nazwa},
+  'organizacja.zamknieta':{org:true,pola:[],ok:()=>true},
   'konto.powiazane':{org:false,pola:['dostawca','odcisk'],ok:d=>nazwa(d.dostawca)&&/^[a-f0-9]{64}$/.test(d.odcisk)},
   'zaproszenie.wyslane':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'zaproszenie.przyjete':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
@@ -44,6 +52,8 @@ const katalog={
   'zaproszenie.cofniete':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'dopuszczenie.nadane':{org:true,pola:['bramka','tryb','powod'],ok:d=>BRAMKI.includes(d.bramka)&&TRYBY.includes(d.tryb)&&etykieta(d.powod,200)===d.powod},
   'dopuszczenie.cofniete':{org:true,pola:['bramka','powod'],ok:d=>BRAMKI.includes(d.bramka)&&etykieta(d.powod,200)===d.powod},
+  'moderator.wyznaczony':{org:true,pola:[],ok:()=>true},
+  'moderator.odwolany':{org:true,pola:['powod'],ok:d=>etykieta(d.powod,200)===d.powod},
   'czlonkostwo.nadane':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'czlonkostwo.odebrane':{org:true,pola:['rola','powod'],ok:d=>ROLE.includes(d.rola)&&etykieta(d.powod,200)===d.powod},
   'relacja.utworzona':{org:true,pola:['trener'],ok:d=>idKonta(d.trener)},
@@ -60,6 +70,13 @@ const katalog={
     ok:d=>nazwa(d.zrodlo)&&typeof d.klucz==='string'&&d.klucz.length>0&&d.klucz.length<=200&&DECYZJE.includes(d.decyzja)&&etykieta(d.powod,200)===d.powod}
 }
 export const TYPY=Object.freeze(Object.keys(katalog))
+// Pola z treścią o osobie. W schemacie 2 dziennik trzyma tylko zobowiązanie, czyli skrót treści z losową solą.
+// Treść i sól leżą obok, w g_tresci. Usunięcie konta kasuje oba, a łańcuch skrótów zostaje nienaruszony.
+// Bez soli zobowiązanie niczego nie zdradza i nie da się go odgadnąć ze słownika nazwisk.
+export const USUWALNE=Object.freeze({'konto.utworzone':['nazwa'],'konto.zmienione':['nazwa'],'konto.zawieszone':['powod'],
+  'konto.powiazane':['odcisk'],'czlonkostwo.odebrane':['powod'],'relacja.zakonczona':['powod'],'zgoda.cofnieta':['powod'],
+  'moderator.odwolany':['powod'],'migracja.rekord':['skrot'],'migracja.korekta':['skrot','powod']})
+const usuwalne=typ=>Object.hasOwn(USUWALNE,typ)?USUWALNE[typ]:[]
 
 export function kanon(x){
   if(x===null||typeof x!=='object')return JSON.stringify(x)
@@ -68,19 +85,25 @@ export function kanon(x){
 }
 export const skrot=tekst=>createHash('sha256').update(tekst).digest('hex')
 export const POCZATEK='0'.repeat(64)
+const ZASTEPCZA={nazwa:'x',powod:'x',odcisk:POCZATEK,skrot:POCZATEK}
+const zobowiazanie=(pole,sol,wartosc)=>skrot('tresc\n'+pole+'\n'+sol+'\n'+wartosc)
+// Wszyscy, których zdarzenie dotyczy: podmiot, autor, druga strona i konta z klucza migracji.
+const osoby=({typ,podmiot,autor,dane})=>new Set([podmiot,autor,dane.trener,dane.odbiorca,...(typ.startsWith('migracja.')?dane.klucz.split('/'):[])])
 
-export function sprawdzKoperte(z){
+// wymazane: pola, których treść skasowano razem z kontem. Kształt koperty nadal musi się zgadzać.
+export function sprawdzKoperte(z,wymazane=[]){
   wymagaj(z&&tylko(z,['id','typ','schemat','org','podmiot','autor','czas','dane','zadanie']))
   wymagaj(z.zadanie===null||/^[a-f0-9]{64}$/.test(z.zadanie))
   const t=katalog[Object.hasOwn(katalog,z.typ)?z.typ:'']
-  wymagaj(t&&z.schemat===SCHEMAT&&/^[a-f0-9]{64}$/.test(z.id))
+  wymagaj(t&&SCHEMATY.includes(z.schemat)&&/^[a-f0-9]{64}$/.test(z.id))
   wymagaj(t.org?nazwa(z.org):z.org===null)
   wymagaj(z.typ.startsWith('organizacja.')?z.podmiot===z.org&&idOrg(z.org):
     z.typ.startsWith('dopuszczenie.')?z.podmiot===z.org&&idOrg(z.org)&&z.org!==PLATFORMA:
     z.typ.startsWith('migracja.')?z.podmiot==='system'&&z.autor==='system':idKonta(z.podmiot))
-  wymagaj(z.autor==='system'||idKonta(z.autor))
+  wymagaj(z.autor==='system'||idKonta(z.autor)&&z.typ!=='konto.wyczyszczone')
   wymagaj(Number.isSafeInteger(z.czas)&&z.czas>=0&&Number.isFinite(+new Date(z.czas)))
-  wymagaj(tylko(z.dane,t.pola)&&t.ok(z.dane))
+  const dane=wymazane.length?{...z.dane,...Object.fromEntries(wymazane.map(p=>[p,ZASTEPCZA[p]]))}:z.dane
+  wymagaj(tylko(z.dane,t.pola)&&t.ok(dane))
   return z
 }
 export const idOrg=x=>nazwa(x)&&x!=='system'
@@ -90,31 +113,59 @@ export function dziennik(db){
     nr INTEGER PRIMARY KEY,id TEXT NOT NULL UNIQUE,typ TEXT NOT NULL,schemat INTEGER NOT NULL,
     org TEXT,podmiot TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,
     dane TEXT NOT NULL,zadanie TEXT,poprzedni TEXT NOT NULL,skrot TEXT NOT NULL) STRICT;
-    CREATE INDEX IF NOT EXISTS g_zdarzenia_podmiot ON g_zdarzenia(org,podmiot,nr)`)
+    CREATE INDEX IF NOT EXISTS g_zdarzenia_podmiot ON g_zdarzenia(org,podmiot,nr);
+    CREATE TABLE IF NOT EXISTS g_tresci(nr INTEGER NOT NULL,pole TEXT NOT NULL,sol TEXT NOT NULL,wartosc TEXT NOT NULL,PRIMARY KEY(nr,pole)) STRICT`)
   const ostatnie=db.prepare('SELECT nr,skrot,czas FROM g_zdarzenia ORDER BY nr DESC LIMIT 1')
   const poId=db.prepare('SELECT * FROM g_zdarzenia WHERE id=?')
   const wstaw=db.prepare('INSERT INTO g_zdarzenia(nr,id,typ,schemat,org,podmiot,autor,czas,dane,zadanie,poprzedni,skrot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
-  const wiersz=w=>({nr:w.nr,id:w.id,typ:w.typ,schemat:w.schemat,org:w.org,podmiot:w.podmiot,autor:w.autor,czas:w.czas,dane:JSON.parse(w.dane),zadanie:w.zadanie})
-  const tresc=z=>kanon({typ:z.typ,schemat:z.schemat,org:z.org,podmiot:z.podmiot,autor:z.autor,dane:z.dane,zadanie:z.zadanie})
+  const tresc=db.prepare('SELECT sol,wartosc FROM g_tresci WHERE nr=? AND pole=?')
+  const wstawTresc=db.prepare('INSERT INTO g_tresci VALUES(?,?,?,?)')
+  const koperta=(w,dane)=>({id:w.id,typ:w.typ,schemat:w.schemat,org:w.org,podmiot:w.podmiot,autor:w.autor,czas:w.czas,dane,zadanie:w.zadanie})
+  // Zdarzenie do odczytu: zobowiązania zastąpione treścią. Treść skasowana razem z kontem to null.
+  function wiersz(w){
+    const dane=JSON.parse(w.dane)
+    if(w.schemat!==1)for(const pole of usuwalne(w.typ))dane[pole]=tresc.get(w.nr,pole)?.wartosc??null
+    return {nr:w.nr,...koperta(w,dane)}
+  }
 
-  // Zwraca null, gdy to samo zdarzenie już zapisano pod tym identyfikatorem.
-  const zadanie=id=>poId.get(id)?.zadanie
-  function dopisz(z){
-    sprawdzKoperte(z)
-    const stare=poId.get(z.id)
-    if(stare){
-      wymagaj(tresc(wiersz(stare))===tresc(z),409,'Klucz użyty dla innej operacji')
-      return null
+  // Czy to samo zadanie już zapisano pod tym identyfikatorem? undefined: nie ma takiego zdarzenia.
+  function powtorzenie(id,zadanie){
+    const w=poId.get(id)
+    if(!w)return undefined
+    if(w.schemat===1)return w.zadanie===skrot(zadanie)
+    const t=tresc.get(w.nr,'zadanie')
+    // Sól skasowana razem z kontem. Zdarzenie istnieje, więc operacja już się odbyła i nie odbędzie się drugi raz.
+    return !t||w.zadanie===zobowiazanie('zadanie',t.sol,zadanie)
+  }
+  // zadanie: treść żądania o tym kluczu. Bywa w niej nazwa osoby, dlatego do dziennika idzie z solą.
+  function dopisz(z,zadanie=null){
+    wymagaj(z&&z.schemat===SCHEMAT)
+    const tresci=[]
+    const zobowiaz=(pole,wartosc,przechowaj=wartosc)=>{
+      const sol=randomBytes(24).toString('base64url')
+      tresci.push([pole,sol,przechowaj])
+      return zobowiazanie(pole,sol,wartosc)
     }
+    const pelna={...z,zadanie:zadanie===null?null:zobowiaz('zadanie',zadanie,'')}
+    sprawdzKoperte(pelna)
     const p=ostatnie.get()
     wymagaj(!p||z.czas>=p.czas,409,'Zegar cofnął się względem dziennika')
     const nr=(p?.nr??0)+1,poprzedni=p?.skrot??POCZATEK
-    const dane=kanon(z.dane)
-    const {id,typ,schemat,org,podmiot,autor,czas,zadanie}=z
-    const s=skrot(poprzedni+kanon({nr,id,typ,schemat,org,podmiot,autor,czas,dane:z.dane,zadanie}))
-    wstaw.run(nr,id,typ,schemat,org,podmiot,autor,czas,dane,zadanie,poprzedni,s)
+    const dane={...z.dane}
+    for(const pole of usuwalne(z.typ))dane[pole]=zobowiaz(pole,dane[pole])
+    const {id,typ,schemat,org,podmiot,autor,czas}=z
+    const s=skrot(poprzedni+kanon({nr,id,typ,schemat,org,podmiot,autor,czas,dane,zadanie:pelna.zadanie}))
+    wstaw.run(nr,id,typ,schemat,org,podmiot,autor,czas,kanon(dane),pelna.zadanie,poprzedni,s)
+    for(const t of tresci)wstawTresc.run(nr,...t)
     return {...z,nr}
   }
+  const DOTYCZY=`(podmiot=?1 OR autor=?1 OR json_extract(dane,'$.trener')=?1 OR json_extract(dane,'$.odbiorca')=?1
+    OR typ LIKE 'migracja.%' AND instr('/'||json_extract(dane,'$.klucz')||'/','/'||?1||'/')>0)`
+  // Kasuje treść wszystkich zdarzeń konta sprzed jego usunięcia. Zdarzenia, czasy i skróty zostają.
+  const wymaz=(konto,przed)=>db.prepare('DELETE FROM g_tresci WHERE nr IN (SELECT nr FROM g_zdarzenia WHERE nr<?2 AND '+DOTYCZY+')').run(konto,przed).changes
+  // Wpisy schematu 1 mają treść wewnątrz łańcucha skrótów. Nie da się jej skasować bez przepisania historii.
+  const stareWpisy=konto=>db.prepare('SELECT count(*) n FROM g_zdarzenia WHERE schemat=1 AND '+DOTYCZY+
+    " AND (zadanie IS NOT NULL OR typ IN ("+Object.keys(USUWALNE).map(t=>"'"+t+"'").join()+'))').get(konto).n
   function czytaj({od=0,limit=500,org,podmiot}={}){
     wymagaj(Number.isSafeInteger(od)&&od>=0&&Number.isSafeInteger(limit)&&limit>0&&limit<=5000)
     const warunki=['nr>?'],args=[od]
@@ -131,20 +182,33 @@ export function dziennik(db){
       od=paczka.at(-1).nr
     }
   }
-  // Pełne sprawdzenie numeracji, łańcucha i kontraktu każdego wpisu.
+  // Pełne sprawdzenie numeracji, łańcucha, kontraktu i treści każdego wpisu. Brak treści jest dozwolony
+  // tylko wtedy, gdy tłumaczy go późniejsze usunięcie konta. Treść, która je przeżyła, to też błąd.
   function sprawdzLancuch(){
-    let nr=0,poprzedni=POCZATEK,czas=0
+    let nr=0,poprzedni=POCZATEK,czas=0,tresci=0
+    const braki=[],usuniete=new Map(),zyje=new Map()
     for(const w of db.prepare('SELECT * FROM g_zdarzenia ORDER BY nr').iterate()){
-      const z=wiersz(w)
-      const {nr:_,...koperta}=z
-      try{sprawdzKoperte(koperta)}catch{return {ok:false,nr:w.nr,powod:'kontrakt'}}
+      const zapisane=JSON.parse(w.dane),pola=w.schemat===1?[]:usuwalne(w.typ)
+      const nowe=pola.map(p=>[p,tresc.get(w.nr,p)]),wymazane=nowe.filter(([,t])=>!t).map(([p])=>p)
+      const dane={...zapisane,...Object.fromEntries(nowe.map(([p,t])=>[p,t?.wartosc??null]))}
+      try{sprawdzKoperte(koperta(w,dane),wymazane)}catch{return {ok:false,nr:w.nr,powod:'kontrakt'}}
       if(w.nr!==nr+1)return {ok:false,nr:w.nr,powod:'numeracja'}
-      if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(z.dane)||
-        w.skrot!==skrot(poprzedni+kanon({nr:w.nr,...koperta})))return {ok:false,nr:w.nr,powod:'skrot'}
+      if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(zapisane)||
+        w.skrot!==skrot(poprzedni+kanon({nr:w.nr,...koperta(w,zapisane)})))return {ok:false,nr:w.nr,powod:'skrot'}
+      if(nowe.some(([p,t])=>t&&zobowiazanie(p,t.sol,t.wartosc)!==zapisane[p]))return {ok:false,nr:w.nr,powod:'tresc'}
+      const sol=w.schemat!==1&&w.zadanie!==null?tresc.get(w.nr,'zadanie'):null
+      const jest=nowe.length-wymazane.length+(sol?1:0)
+      tresci+=jest
+      if(wymazane.length||sol===undefined)braki.push([w.nr,osoby({...w,dane:zapisane})])
+      if(jest)for(const o of osoby({...w,dane:zapisane}))if(!zyje.has(o))zyje.set(o,w.nr)
+      if(w.typ==='konto.usuniete')usuniete.set(w.podmiot,w.nr)
       nr=w.nr;poprzedni=w.skrot;czas=w.czas
     }
+    for(const [n,kto] of braki)if(![...kto].some(k=>usuniete.get(k)>n))return {ok:false,nr:n,powod:'brak tresci'}
+    for(const [konto,n] of usuniete)if(zyje.get(konto)<n)return {ok:false,nr:zyje.get(konto),powod:'tresc po usunieciu'}
+    if(db.prepare('SELECT count(*) n FROM g_tresci').get().n!==tresci)return {ok:false,nr,powod:'tresc bez zdarzenia'}
     return {ok:true,nr,skrot:poprzedni}
   }
   const stan=()=>{const p=ostatnie.get();return {nr:p?.nr??0,skrot:p?.skrot??POCZATEK}}
-  return {dopisz,czytaj,wszystkie,sprawdzLancuch,stan,zadanie}
+  return {dopisz,czytaj,wszystkie,sprawdzLancuch,stan,powtorzenie,wymaz,stareWpisy}
 }

@@ -161,12 +161,16 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,22)
+  assert.equal(TYPY.length,27)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
-  const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:1,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
+  const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:2,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
   sprawdzKoperte(z)
-  for(const zm of [{typ:'konto.usuniete'},{typ:'__proto__'},{schemat:2},{org:null},{podmiot:'system'},{autor:'Ewa'},{czas:-1},{czas:1.5},
+  sprawdzKoperte({...z,schemat:1})
+  const wyczyszczone={...z,typ:'konto.wyczyszczone',org:null,autor:'system',dane:{mapa:1}}
+  sprawdzKoperte(wyczyszczone)
+  assert.throws(()=>sprawdzKoperte({...wyczyszczone,autor:'ewa'}),kod(400),'wyczyszczenie potwierdza wyłącznie system')
+  for(const zm of [{typ:'konto.usuniete'},{typ:'konto.znikniete'},{typ:'__proto__'},{schemat:0},{schemat:3},{org:null},{podmiot:'system'},{autor:'Ewa'},{czas:-1},{czas:1.5},
     {dane:{rola:'szef'}},{dane:{rola:'trener',extra:1}},{dane:[]},{id:'x'},{zadanie:'x'},{dodatkowe:1}]){
     assert.throws(()=>sprawdzKoperte({...z,...zm}),kod(400),JSON.stringify(zm))
   }
@@ -174,10 +178,10 @@ test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać'
   assert.equal(idKonta('system'),false)
   const g=swiat()
   const lista=g.zdarzenia({limit:5000})
-  assert.ok(lista.every(e=>TYPY.includes(e.typ)&&e.schemat===1))
+  assert.ok(lista.every(e=>TYPY.includes(e.typ)&&e.schemat===2))
   assert.deepEqual(g.zdarzenia({org:'studio',podmiot:'ola'}).map(e=>e.typ),['czlonkostwo.nadane','relacja.utworzona'])
   assert.equal(g.zdarzenia({od:lista.at(-1).nr}).length,0)
-  assert.equal(AKCJE.length,14)
+  assert.equal(AKCJE.length,15)
   assert.equal(ZAKRESY.length,6)
 })
 
@@ -398,4 +402,43 @@ test('nowa organizacja nie dostaje dopuszczenia: ani założona samodzielnie, an
   g.utworzOrganizacje('op',{id:'nowa',nazwa:'Nowa',wlasciciel:'tomek'})
   for(const org of ['moja','nowa'])assert.deepEqual(g.dopuszczenia(SYSTEM,org),[])
   assert.ok(!g.zdarzenia({limit:5000}).some(z=>z.typ.startsWith('dopuszczenie.')))
+})
+
+test('moderacja: osobne wyznaczenie osoby z organizacji, bez żadnych innych uprawnień',()=>{
+  const g=swiat()
+  const moze=(konto,rola,akcja='moderacja.prowadz',zm={})=>g.moze({konto,org:'studio',rola,akcja,...zm}).ok
+  for(const [konto,rola] of [['ola','zawodnik'],['ewa','wlasciciel']])assert.equal(moze(konto,rola),false,'z roli nic nie wynika: '+rola)
+  for(const [autor,q,k] of [['ola',{org:'studio',konto:'ola'},403],['adam',{org:'studio',konto:'ola'},403],['ewa',{org:'studio',konto:'nikt'},404],['ewa',{org:'studio',konto:'ola',cos:1},400],
+    ['ewa',{org:'platforma',konto:'ola'},400]])assert.throws(()=>g.wyznaczModeratora(autor,q),kod(k),autor+JSON.stringify(q))
+  g.utworzKonto(SYSTEM,{id:'spoza',nazwa:'Spoza'})
+  assert.throws(()=>g.wyznaczModeratora('ewa',{org:'studio',konto:'spoza'}),kod(404),'moderator musi być w organizacji')
+  const rewizja=g.kontekst('ola').rewizja
+  g.wyznaczModeratora('ewa',{org:'studio',konto:'ola'},'mod-1')
+  assert.equal(g.wyznaczModeratora('ewa',{org:'studio',konto:'ola'},'mod-1').powtorzenie,true)
+  assert.throws(()=>g.wyznaczModeratora('ewa',{org:'studio',konto:'ola'}),kod(409))
+  assert.ok(g.kontekst('ola').rewizja>rewizja,'zmiana uprawnień odświeża sesję')
+  assert.equal(moze('ola','zawodnik'),true)
+  assert.equal(moze('ola','trener'),false,'tylko w roli, którą osoba naprawdę ma')
+  assert.equal(moze('ewa','wlasciciel'),false)
+  // Wyznaczenie nie otwiera niczego poza moderacją.
+  for(const akcja of AKCJE.filter(a=>a!=='moderacja.prowadz'))assert.equal(moze('ola','zawodnik',akcja,{cel:'adam',zakres:'treningi'}),false,akcja)
+  assert.throws(()=>g.czlonkowie('ola','studio'),kod(403))
+  assert.deepEqual(g.moderatorzy('ewa','studio').map(m=>m.konto),['ola'])
+  assert.throws(()=>g.moderatorzy('ola','studio'),kod(403))
+  assert.ok(g.powiadomienia('ola','studio').some(p=>p.typ==='Wyznaczono Cię do moderacji'))
+  assert.throws(()=>g.odwolajModeratora('adam',{org:'studio',konto:'ola',powod:'x'}),kod(403))
+  g.odwolajModeratora('ola',{org:'studio',konto:'ola',powod:'rezygnacja'})
+  assert.equal(moze('ola','zawodnik'),false)
+  assert.throws(()=>g.odwolajModeratora('ewa',{org:'studio',konto:'ola',powod:'x'}),kod(404))
+  // Odejście kończy moderację, a powrót jej nie przywraca.
+  g.wyznaczModeratora(SYSTEM,{org:'studio',konto:'ola'})
+  g.opuscOrganizacje('ola',{org:'studio'})
+  g.nadajRole('ewa',{org:'studio',konto:'ola',rola:'zawodnik'})
+  assert.equal(moze('ola','zawodnik'),false)
+  assert.deepEqual(g.moderatorzy('ewa','studio'),[])
+  g.wyznaczModeratora('ewa',{org:'studio',konto:'ola'})
+  g.zawiesKonto(SYSTEM,{id:'ola',powod:'x'})
+  assert.equal(moze('ola','zawodnik'),false,'zawieszone konto nie moderuje')
+  assert.ok(g.sprawdz().ok)
+  g.odtworz()
 })

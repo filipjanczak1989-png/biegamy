@@ -7,6 +7,7 @@ import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
+import {BAZA_V4} from './genesis/baza-v4.mjs'
 import {zOne,wykonaj} from './genesis/migracja.mjs'
 import {dane} from './dane.mjs'
 
@@ -167,37 +168,46 @@ test('obca lub nowsza baza nie jest otwierana ani modyfikowana',t=>{
   rmSync(plik)
   genesis(plik).zamknij()
   const nowsza=new DatabaseSync(plik)
-  nowsza.exec('PRAGMA user_version=5')
+  nowsza.exec('PRAGMA user_version=6')
   nowsza.close()
   assert.throws(()=>genesis(plik),kod(503))
 })
 
-test('bazy w wersjach 1, 2 i 3 są podnoszone do wersji 4 bez utraty dziennika i bez nadania dostępu',t=>{
-  for(const [wersja,usun] of [[1,['g_decyzje','g_zaproszenia','g_powiazania','g_dopuszczenia']],[2,['g_zaproszenia','g_powiazania','g_dopuszczenia']],[3,['g_dopuszczenia']]]){
-    const plik=katalog(t)
-    const g=zasiej(plik)
-    g.utworzKonto(SYSTEM,{id:'ola',nazwa:'Ola'})
-    g.zalozOrganizacje('ola',{id:'solo',nazwa:'Solo',trener:true})
-    if(wersja>=2)g.odnotujDecyzje(SYSTEM,{zrodlo:'proba',klucz:'stara',decyzja:'pominieto',powod:'test'})
-    const stan=g.stan()
-    g.zamknij()
-    const db=new DatabaseSync(plik)
-    db.exec(usun.map(n=>'DROP TABLE '+n).join(';')+'; PRAGMA user_version='+wersja)
+test('bazy zapisane starszym kodem są podnoszone do wersji 5: dziennik nietknięty, nikt nie dostaje dostępu',t=>{
+  for(const [wersja,usun] of [[1,['g_decyzje','g_zaproszenia','g_powiazania','g_dopuszczenia']],[2,['g_zaproszenia','g_powiazania','g_dopuszczenia']],[3,['g_dopuszczenia']],[4,[]]]){
+    const plik=katalog(t),db=new DatabaseSync(plik)
+    for(const sql of BAZA_V4)db.exec(sql)
+    db.exec(usun.map(n=>'DROP TABLE '+n+';').join('')+' PRAGMA user_version='+wersja)
+    const przed=db.prepare('SELECT * FROM g_zdarzenia ORDER BY nr').all()
     db.close()
-    const h=genesis(plik,{zegar:()=>t0+1000})
-    assert.deepEqual(h.stan(),stan)
+    const h=genesis(plik,{zegar:()=>t0+86400000})
+    assert.deepEqual(h.stan(),{nr:przed.length,skrot:przed.at(-1).skrot})
+    assert.ok(h.sprawdz().ok,'dziennik w schemacie 1 nadal się zgadza')
+    assert.equal(h.kontekst('ola').nazwa,'Ola Zmieniona')
+    assert.equal(h.zdarzenia({podmiot:'ola'}).find(z=>z.typ==='zgoda.cofnieta').dane.powod,'powód wpisany przez Olę')
     assert.equal(h.decyzjeMigracji(SYSTEM).length,wersja>=2?1:0)
-    assert.deepEqual(h.dopuszczenia(SYSTEM,'solo'),[],'podniesienie wersji nikogo nie dopuszcza')
-    h.odnotujDecyzje(SYSTEM,{zrodlo:'proba',klucz:'k',decyzja:'pominieto',powod:'test'})
+    if(wersja<4)assert.deepEqual(h.dopuszczenia(SYSTEM,'studio'),[],'podniesienie wersji nikogo nie dopuszcza')
+    if(wersja===4){
+      h.odtworz()
+      assert.equal(h.kontoPodmiotu('test','sub-ola'),'ola')
+    }
+    // Klucz użyty przed podniesieniem wersji nadal rozpoznaje to samo i inne żądanie.
+    assert.equal(h.zmienKonto('ola',{id:'ola',nazwa:'Ola Zmieniona'},'n-1').powtorzenie,true)
+    assert.throws(()=>h.zmienKonto('ola',{id:'ola',nazwa:'Inna'},'n-1'),kod(409))
+    // Treść starych wpisów jest częścią łańcucha, więc takiego konta nie da się usunąć po cichu tylko w połowie.
+    assert.deepEqual(h.przeszkodyUsuniecia('ola',{konto:'ola'}).map(x=>x.powod),['Konto z laboratorium sprzed schematu 2'])
+    assert.throws(()=>h.usunKonto('ola',{konto:'ola',powod:'decyzja-uzytkownika'}),kod(409))
     h.utworzKonto(SYSTEM,{id:'ela',nazwa:'Ela'})
-    h.zapros('ola',{org:'solo',konto:'ela',rola:'zawodnik'})
+    h.zapros('ewa',{org:'studio',konto:'ela',rola:'zawodnik'})
     h.powiazKonto(SYSTEM,{konto:'ela',dostawca:'test',podmiot:'p-ela'})
-    h.dopusc(SYSTEM,{org:'solo',bramka:'import-fit',tryb:'syntetyczny',powod:'test'})
+    assert.ok(h.zdarzenia({podmiot:'ela'}).every(z=>z.schemat===2))
+    h.usunKonto('ela',{konto:'ela',powod:'decyzja-uzytkownika'})
     assert.ok(h.sprawdz().ok)
-    h.odtworz()
+    if(wersja===4)h.odtworz()
     h.zamknij()
     const v=new DatabaseSync(plik)
-    assert.equal(v.prepare('PRAGMA user_version').get().user_version,4)
+    assert.equal(v.prepare('PRAGMA user_version').get().user_version,5)
+    assert.deepEqual(v.prepare('SELECT * FROM g_zdarzenia WHERE nr<=? ORDER BY nr').all(przed.length),przed,'stare wpisy bez zmian co do bajtu')
     v.close()
   }
 })

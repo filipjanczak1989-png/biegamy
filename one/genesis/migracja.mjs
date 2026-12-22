@@ -73,11 +73,12 @@ export function zHeritage({org,nazwa,wlasciciel,konta}){
   return {zrodlo:'heritage-lab',rekordy,pominiete:[],decyzje:[]}
 }
 
+const kontaRekordu=r=>[r.rodzaj==='organizacja'?undefined:r.id,r.wlasciciel,r.konto,r.zawodnik,r.trener,r.odbiorca].filter(x=>x!==undefined)
 function sprawdzRekord(r){
   const pola={konto:['id','nazwa'],organizacja:['id','nazwa','wlasciciel'],rola:['org','konto','rola'],
     relacja:['org','zawodnik','trener'],zgoda:['org','zawodnik','odbiorca','zakresy','tekst']}[r.rodzaj]
   wymagaj(pola&&typeof r.klucz==='string'&&Object.keys(r).sort().join()===['rodzaj','klucz',...pola].sort().join())
-  const konta=[r.id,r.wlasciciel,r.konto,r.zawodnik,r.trener,r.odbiorca].filter(x=>x!==undefined)
+  const konta=kontaRekordu(r)
   if(r.rodzaj==='organizacja')wymagaj(idOrg(r.id)&&idKonta(r.wlasciciel))
   else wymagaj(konta.every(idKonta)&&(r.org===undefined||idOrg(r.org)))
   if(r.rodzaj==='rola')wymagaj(ROLE.includes(r.rola))
@@ -95,12 +96,15 @@ export function plan(g,paczka){
     wymagaj(!klucze.has(r.klucz),422,'Powtórzony klucz źródła '+r.klucz)
     klucze.add(r.klucz)
     const odcisk=skrot(kanon(r)),stary=g.migracja(paczka.zrodlo,r.klucz)
-    kroki.push({...r,odcisk,stan:stary===null?'nowy':stary===odcisk?'przeniesiony':'konflikt'})
+    // Usunięte konto nie wraca ze starego źródła, także przez nowe rekordy, które je wymieniają.
+    const usuniete=stary==='usuniete'||kontaRekordu(r).some(g.usuniete)
+    kroki.push({...r,odcisk,stan:usuniete?'usuniety':stary===null?'nowy':stary===odcisk?'przeniesiony':'konflikt'})
   }
   kroki.sort((a,b)=>kolejnosc.indexOf(a.rodzaj)-kolejnosc.indexOf(b.rodzaj))
   const ile=stan=>kroki.filter(k=>k.stan===stan).length
   return {zrodlo:paczka.zrodlo,kroki,pominiete:paczka.pominiete,decyzje:paczka.decyzje,
-    podsumowanie:{nowe:ile('nowy'),przeniesione:ile('przeniesiony'),konflikty:ile('konflikt'),pominiete:paczka.pominiete.length}}
+    podsumowanie:{nowe:ile('nowy'),przeniesione:ile('przeniesiony'),konflikty:ile('konflikt'),pominiete:paczka.pominiete.length,
+      ...(ile('usuniety')?{usuniete:ile('usuniety')}:{})}}
 }
 
 // G6: wcześniejsza migracja przenosiła flagę One na sześć zakresów. Korekta cofa nową wersją
