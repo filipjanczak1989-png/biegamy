@@ -308,7 +308,16 @@ const lista=[
   // Sesje odnawiane u wydawcy.
   ["tozsamosc.mjs","        p.logowanie.zakoncz(odcisk(q.zeton))\n","",J],
   ["tozsamosc.mjs","        p.logowanie.przedluz(odcisk(q.zeton),wygasa)\n","",J],
-  ["tozsamosc.mjs","await uwierzytelnienie?.przygotuj(q)","void 0",J]
+  ["tozsamosc.mjs","await uwierzytelnienie?.przygotuj(q)","void 0",J],
+  // Zamknięta Beta i wniosek osoby, która usunęła już konto w BiegaMy.run.
+  ["../hosting/gospodarz.mjs","  wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')\n","",Y],
+  ["../hosting/gospodarz.mjs","sesje(g,{zegar,miejsca,dostawcy:","sesje(g,{zegar,dostawcy:",Y],
+  ["tozsamosc.mjs",",kod:q.kod})","})",Y],
+  ["tozsamosc.mjs","zaproszenia:a.zaproszenia,","",Y],
+  ["../hosting/polecenie.mjs","wolne=Math.min(Number(miejsca),MIEJSCA)-zajete-czekaja","wolne=Number(miejsca)-zajete-czekaja",Y],
+  ["../hosting/polecenie.mjs","    if(!(Number(ile)<=wolne))throw Error('Wolnych miejsc: '+Math.max(0,wolne||0)+'. Zajęte: '+zajete+', zaproszenia w drodze: '+czekaja)\n","",Y],
+  ["../hosting/polecenie.mjs","    if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One')\n","",Y],
+  ["../hosting/polecenie.mjs","kto.toLowerCase()):kto","kto):kto",Y]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

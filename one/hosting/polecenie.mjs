@@ -44,7 +44,10 @@ const polecenia={
   oczysc:{uzycie:'<kopie>',fn:kopie=>oczyscKopie({cel:kopie,klucz,rejestr:czytajRejestr(kopie,{klucz})})},
   // Wniosek o usunięcie złożony poza One albo konto usunięte w BiegaMy.run. Działa przy pracującym serwerze:
   // dostęp znika od razu, pozostałe dane najpóźniej po minucie, a kopie zapasowe zaraz potem.
-  usun:{uzycie:'<bazy> <numer konta> <decyzja-operatora|konto-macierzyste>',fn:(bazy,konto,powod)=>zGenesis(bazy,g=>{
+  // Kto usunął już konto w BiegaMy.run, nie zaloguje się do One. Wtedy zamiast numeru One wystarcza jego identyfikator stamtąd.
+  usun:{uzycie:'<bazy> <numer konta|identyfikator z BiegaMy.run> <decyzja-operatora|konto-macierzyste>',fn:(bazy,kto,powod)=>zGenesis(bazy,g=>{
+    const konto=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kto)?g.kontoPodmiotu('biegamy',kto.toLowerCase()):kto
+    if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One')
     const przeszkody=g.przeszkodyUsuniecia(SYSTEM,{konto})
     if(przeszkody.length)throw Error('Najpierw: '+przeszkody.map(p=>p.powod+(p.org?' ('+p.org+')':'')).join(', '))
     return g.usunKonto(SYSTEM,{konto,powod})

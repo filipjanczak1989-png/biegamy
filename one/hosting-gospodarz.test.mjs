@@ -79,6 +79,15 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   await u.oczyszczone()
   assert.equal(u.sprawdz().zalegleUsuniecia,0)
   assert.ok(!Object.values(plikiW(bazy)).some(p=>readFileSync(p).includes('Ania')))
+  // Osoba usunęła konto w BiegaMy.run, więc do One już nie wejdzie. Obsługa zna tylko jej identyfikator stamtąd.
+  const z=await dowod(w,adres,ania),uuid=JSON.parse(Buffer.from(z.split('.')[1],'base64url')).sub
+  const trzecia=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:z,nazwa:'Ania Znikająca'})).j
+  assert.match(polecenie('usun',bazy,'11111111-2222-4333-8444-555555555555','konto-macierzyste').stderr,/nie ma profilu One/)
+  assert.equal(polecenie('usun',bazy,uuid.toUpperCase(),'konto-macierzyste').status,0)
+  assert.equal((await wejscie(u.port,{typ:'ja',zeton:trzecia.zeton})).s,401)
+  u.odswiez()
+  await u.oczyszczone()
+  assert.ok(!Object.values(plikiW(bazy)).some(p=>readFileSync(p).includes('Ania')))
   const wiola=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoby[1]),nazwa:'Wiola'})).j
   assert.equal(polecenie('operator',bazy,wiola.konto).status,0)
   assert.match(polecenie('operator',bazy,wiola.konto).stderr,/Operator już jest/)
@@ -86,7 +95,7 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   assert.equal(polecenie('cos').status,2)
   // Odtworzenie poleceniem: ze świadkiem bazy są gotowe, bez niego lądują w kwarantannie, której serwer nie otworzy.
   const ostatnia=spisKopii(kopie).at(-1).katalog,swiadek=JSON.parse(polecenie('swiadek',kopie).stdout),nowe=bazy+'-nowe',noweKopie=kopie+'-nowe'
-  assert.match(swiadek,/^2:[0-9a-f]{64}$/)
+  assert.match(swiadek,/^3:[0-9a-f]{64}$/)
   assert.match(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie,'nie wiem').stderr,/liczba:skrót/)
   assert.equal(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie).status,2,'świadek jest obowiązkowy')
   assert.equal(JSON.parse(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie,swiadek).stdout).kwarantanna,false)
@@ -116,7 +125,7 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   await u.stop()
   u=await gospodarz(opcje)
   assert.equal(spisKopii(kopie).length,kopii)
-  assert.equal(u.g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM).length,2)
+  assert.equal(u.g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM).length,3)
   // Kopia za stara albo nieaktualne klucze: nadzór przestaje mówić "ok".
   const stary=await gospodarz({...opcje,katalog:bazy+'2',kopie:kopie+'2',progi:{kopia:-1}})
   assert.deepEqual([stary.sprawdz().stan,stary.sprawdz().uwagi],['uwaga',['kopia zapasowa jest za stara']])
@@ -186,6 +195,22 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
     await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),e=>e.kod===503&&re.test(e.message))
   await assert.rejects(test({logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),kod(503),'poza laboratorium tylko https')
   await assert.rejects(gospodarz({...opcje,kluczKopii:'krótki',logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>e.kod===503&&/64 znaki/.test(e.message))
+})
+
+// Instalator używa plików z hosting/vps/systemd, a zestaw Astry Cloud czyta hosting/biegamy-one.service. Zabezpieczenia mają być te same.
+test('pliki systemd: jedna usługa, te same zabezpieczenia, a poza One nikt nie dostaje jego uprawnień',()=>{
+  const czytaj=n=>readFileSync(join(import.meta.dirname,'hosting',n),'utf8').split('\n').filter(l=>/^[A-Z]\w+=/.test(l))
+  const wzor=/^(User|Group|WorkingDirectory|Environment|ExecStart|StateDirectory|Restart|RestartSec|Wants|After|StartLimitIntervalSec|Description|ProtectProc|InaccessiblePaths)=/
+  const jeden=czytaj('biegamy-one.service'),szablon=czytaj('vps/systemd/biegamy-one@.service'),bez=l=>l.filter(x=>!wzor.test(x)).sort()
+  assert.deepEqual(bez(jeden),bez(szablon))
+  assert.ok(bez(szablon).length>=25,'lista zabezpieczeń')
+  for(const l of ['NoNewPrivileges=yes','CapabilityBoundingSet=','ProtectSystem=strict','UMask=0077','SystemCallFilter=~@privileged @resources'])assert.ok(szablon.includes(l),l)
+  assert.ok(szablon.some(l=>l.startsWith('InaccessiblePaths=')&&l.includes('lustro-ssh')),'usługa nie widzi klucza do drugiej lokalizacji')
+  // Druga lokalizacja działa jako root tylko z nazwy: czyta cudze pliki, a pisze wyłącznie u siebie.
+  for(const n of ['biegamy-one-lustro@.service','biegamy-one-potwierdzenie@.service']){
+    const l=czytaj('vps/systemd/'+n)
+    for(const x of ['NoNewPrivileges=yes','CapabilityBoundingSet=CAP_DAC_READ_SEARCH','ProtectSystem=strict','PrivateTmp=yes','SystemCallArchitectures=native'])assert.ok(l.includes(x),n+' '+x)
+  }
 })
 
 test('zegar serwera cofnięty przed początek rejestru: usunięcie czeka, zamiast po cichu wypaść z rejestru',async t=>{
