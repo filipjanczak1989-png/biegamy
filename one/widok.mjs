@@ -619,6 +619,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         await pokazZmiany()
       }
     }
+    if(h.dawneWykonane?.length){
+      const lista=el(el(root,'section','','zapis'),'details')
+      el(lista,'summary','Wykonane biegi z wcześniejszej współpracy · '+h.dawneWykonane.length)
+      for(const w of h.dawneWykonane)el(el(lista,'div','','linia'),'b',w.data+' · '+w.typ+' · Plan '+celBiegu(w.metry,czasPlanu(w))+
+        ' · Wykonano '+(w.wykonano/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km')
+    }
     if(h.realizacja?.length){
       const sekcja=el(root,'section','','zapis')
       el(sekcja,'h2','Realizacja biegów')

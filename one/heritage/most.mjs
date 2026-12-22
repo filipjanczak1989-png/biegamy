@@ -161,7 +161,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       m.sprawdzAktualnosc()
       const biegi=aktywnosci(m.zmiany,t)
       // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage. Cel zmieniony później nie ocenia dawnego tygodnia.
-      const celDawny=biegi.length&&m.cele?celW(m.cele,poniedzialek(kluczDaty(new Date(biegi.at(-1).utc)))):m.cel
+      const celDawny=biegi.length&&p.celeTygodni?celW(p.celeTygodni(s.id),poniedzialek(kluczDaty(new Date(biegi.at(-1).utc)))):m.cel
       const medale=uzgodnij(wynik.lista,decyzje)
       const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
       const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)

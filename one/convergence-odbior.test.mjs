@@ -117,7 +117,15 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     const {post,celOne,celImportu}=await s.her(ania,{typ:'sport'})
     assert.deepEqual([celOne,post.dystans.suma,post.dystans.procent,celImportu.suma],[30000,METRY,40,METRY],'zatwierdzony bieg zasila cel tygodnia')
     assert.deepEqual([post.czas,post.regularnosc],[{wynik:CZAS,cel:3000,osiagnieto:true},{wynik:1,cel:2,osiagnieto:false}])
-    return {czesciowy:'cel czasu i regularności działa. Dystans celu podstawia próba: One nie ma polecenia, więc w pracy nowa osoba go nie ma'}
+    // Dystans ustala właścicielka profilu w One. Heritage widzi go od razu, a powtórka i stary ekran nie zapiszą nic drugi raz.
+    const {wersjaCelu}=await s.ok('wlasne',{},ania)
+    const nowy=await s.ok('celTygodnia',{metry:48000,wersja:wersjaCelu},ania)
+    assert.deepEqual([nowy.metry,nowy.historia.map(([,m])=>m)],[48000,[30000,48000]])
+    assert.deepEqual((await s.ok('celTygodnia',{metry:48000,wersja:wersjaCelu},ania)).wersja,nowy.wersja,'powtórka po utraconej odpowiedzi')
+    assert.equal((await s.post('celTygodnia',{metry:20000,wersja:wersjaCelu},ania)).s,409,'zmiana ze starego ekranu')
+    assert.equal((await s.post('celTygodnia',{metry:20000,wersja:nowy.wersja},trener)).s,403,'trener nie ustala cudzego celu')
+    const po=await s.her(ania,{typ:'sport'})
+    assert.deepEqual([po.celOne,po.post.dystans.suma,po.post.dystans.procent],[48000,METRY,25])
   })
   await krok(12,'Świadome udostępnienie treningu',async()=>{
     ela=await zaloguj('ela',ORG,'zawodnik')
@@ -250,8 +258,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
   })
   console.log('\nWSPÓLNY SCENARIUSZ ODBIOROWY')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
-  // Zamknięta bramka w zwykłej organizacji jest częścią kroku 18, nie wyjątkiem. Krok 11 czeka na polecenie celu
-  // w One. Każda inna ocena, w obie strony, wymaga świadomej zmiany tej asercji.
-  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]]),[[11,'częściowy']],'ocena kroków')
+  // Zamknięta bramka w zwykłej organizacji jest częścią kroku 18, nie wyjątkiem. Krok częściowy nie przechodzi.
+  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]]),[],'ocena kroków')
   assert.equal(wyniki.length,20)
 })

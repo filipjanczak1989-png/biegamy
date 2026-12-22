@@ -71,8 +71,18 @@ export function terminy(db,wycofajImport,wlasnyFit){
     WHERE org=? AND konto=? AND trener=? AND ${aktualny} ORDER BY data,id`)
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Zawodnik zachowuje otrzymane plany także po zmianie
   // trenera, rozstaniu i cofnięciu zgody. Nowy trener ich nie dostaje, a poprzedni nie ma już dostępu.
-  const otrzymane=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
+  const otrzymane=zapytanie(`SELECT trener,wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener<>? AND ${aktualny} AND decyzja<>'odwołano' ORDER BY data,trener,id`)
+  function dawne(p,s){
+    const k=p.kontekst(s)
+    wymagaj(k.rola==='zawodnik',403)
+    // Numer biegu powtarza się u kolejnych trenerów, więc wykonanie wskazuje para trener i bieg.
+    const wykonane=new Map(p.wykonaj(s,'porownaj').wpisy.filter(w=>w.dostawca==='fit').map(w=>[JSON.stringify([w.trener,w.bieg]),w.metry]))
+    return otrzymane.all(k.org,k.konto,p.rozmowa(s,k.konto)??'').map(({trener,...w})=>{
+      const metry=wykonane.get(JSON.stringify([trener,w.id]))
+      return {...w,dawny:true,...(metry===undefined?{}:{wykonano:metry})}
+    })
+  }
   db.exec('CREATE INDEX IF NOT EXISTS historia_biegu ON plan_biegow(org,konto,trener,id,wersja)')
   const wTygodniu=zapytanie(`SELECT id,data,typ,metry, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND data BETWEEN ? AND date(?, '+6 days')
@@ -117,12 +127,11 @@ export function terminy(db,wycofajImport,wlasnyFit){
     return {powtorzenie:!zmiana.changes}
   }
   function czytaj(p,s,cel){
-    const klucz=zakres(p,s,cel),{org,konto}=p.kontekst(s)
-    const dawne=cel===undefined?otrzymane.all(org,konto,klucz?.[2]??'').map(w=>({...w,dawny:true})):[]
-    if(!klucz)return dawne.length?{plan:dawne,odwolane:[],historia:[],starsze:null,nowsze:null,biegi:[...biegi]}:null
+    const klucz=zakres(p,s,cel)
+    if(!klucz)return null
     const wersja=lista.get(...klucz)?.wersja??0
     const obecne=aktywne.all(...klucz)
-    const plan=obecne.filter(w=>w.decyzja!=='odwołano').concat(dawne).sort((a,b)=>a.data<b.data?-1:Number(a.data>b.data))
+    const plan=obecne.filter(w=>w.decyzja!=='odwołano')
     const odwolane=obecne.filter(w=>w.decyzja==='odwołano')
     const kopia=cel&&kopiaDoCofniecia(p,s,klucz)
     return {wersja,plan,odwolane,...(kopia?{kopia}:{}),...strona(klucz,wersja,wersja),biegi:[...biegi]}
@@ -319,19 +328,17 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.
 export function kalendarzBiegow(stan){
   return ({org,konto,daty})=>{
-    // Numery biegów są lokalne dla jednej relacji. Wykonanie dopasowujemy tylko do planu bieżącego trenera.
-    const obecny=stan?.plan.filter(w=>!w.dawny)??[]
-    if(!obecny.length)return null
+    if(!stan?.plan.length)return null
     const zawodnik='profil-lokalny'
     // Nie dopasowuj importu do innej jednostki w niejednoznacznym dniu.
-    const mieszane=new Set(obecny.filter(czasPlanu).map(w=>w.data))
-    const plany=obecny.filter(w=>daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
+    const mieszane=new Set(stan.plan.filter(czasPlanu).map(w=>w.data))
+    const plany=stan.plan.filter(w=>daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
       id:'bieg-'+w.id,wersja:w.wersja,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
     }))
     return {org,konto,zawodnik,plany}

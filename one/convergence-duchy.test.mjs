@@ -46,7 +46,7 @@ async function swiat(t){
   const jutro=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now()+86400000)
   await s.ok('zlecBieg',{cel:A,data:jutro,typ:'Spokojny bieg',metry:8000,id:null,wersja:0},await x.login('tr'))
   const w=await x.login('wl')
-  await s.ok('rezerwuj',{zajecia:(await s.ok('studio',{},w)).zajecia[0].id,klient:A},w)
+  await s.ok('rezerwuj',{zajecia:await s.termin(w,[A]),klient:A},w)
   x.sesje={a:await x.login('a'),druga:await x.login('a'),b:await x.login('b'),mod:await x.login('mod')}
   for(const id of ['a','b']){
     const k=x.sesje[id]

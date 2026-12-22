@@ -212,6 +212,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
+      celeTygodni:id=>{sprawdz(id);return p.celeTygodni(id)},
       // Kolejkę zgłoszeń Heritage otwiera wyłącznie osoba wyznaczona do moderacji tej organizacji.
       moderator:id=>{
         const u=sprawdz(id),moze=akcja=>g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja})

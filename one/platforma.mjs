@@ -546,7 +546,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       const raport=d.raport('2026-01-01')
       if(widoczne)Object.assign(raport,podsumujImporty(aktywne))
-      return {wpisy:aktywne,historia,cel:a.cel,...(idSesjiImportu?{}:{cele:structuredClone(historiaCelu(a))}),raport,para,
+      return {wpisy:aktywne,historia,cel:a.cel,raport,para,
         wersja:stan.nr+poprawki.length+widoczne,trwale:!!archiwum}
   }
   // Tylko dla serwera po sprawdzeniu obu zgód i blokad pod blokadą grupy.
@@ -596,7 +596,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const zakres=zakresy.get(o.id+'/'+a.id)
       return zakres?tygodnie(historiaCelu(a),obrazImportu(o,a,importy.stan(zakres),korekty(o.id,a.id),'porownaj',{},trener?id:null).wpisy):[]
     }
-    const biegiTygodnia=(a,lista)=>a.metry.length?a.metry:lista.find(w=>w.od===dzienTreningu(zegar()).tydzien)?.metry??[]
+    const biegiTygodnia=(a,trener)=>a.metry.length?a.metry:zDziennika(a,trener).find(w=>w.od===dzienTreningu(zegar()).tydzien)?.metry??[]
     const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
     if(['seria','krok','raportSerii'].includes(typ)){
       const a=typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny()
@@ -641,17 +641,18 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {wejscia:k.wejscia,wpisy}
     }
     if(typ==='wlasne'){
-      const a=wlasny(),{id,nazwa,tempo,plan,zgoda,cel,tetno,celNr=0}=a,lista=zDziennika(a)
+      const a=wlasny(),{id,nazwa,tempo,plan,zgoda,cel,tetno,celNr=0}=a
       const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
-      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:biegiTygodnia(a,lista),tetno,studio,wersjaCelu:celNr,tygodnie:lista})
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:biegiTygodnia(a),tetno,studio,wersjaCelu:celNr})
     }
     // Próba kontraktu w Convergence, do przyjęcia przez właściciela One.
     // Cel ustala właściciel profilu. Zmiana obowiązuje od bieżącego tygodnia w Polsce, a wcześniejsze tygodnie zachowują swój cel.
     if(typ==='celTygodnia'){
+      const a=wlasny(),{tydzien}=dzienTreningu(zegar()),nr=a.celNr??0,dawne=historiaCelu(a)
+      const widok=()=>({metry:a.cel,wersja:a.celNr??0,historia:structuredClone(historiaCelu(a)),tygodnie:zDziennika(a)})
+      if(!Object.keys(q).length)return widok()
       wymagaj(Object.keys(q).sort().join()==='metry,wersja'&&Number.isSafeInteger(q.wersja)&&q.wersja>=0&&
         (q.metry===null||Number.isSafeInteger(q.metry)&&q.metry>=1000&&q.metry<=500000),400)
-      const a=wlasny(),{tydzien}=dzienTreningu(zegar()),nr=a.celNr??0,dawne=historiaCelu(a)
-      const widok=()=>({metry:a.cel,wersja:a.celNr,historia:structuredClone(a.cele)})
       // To samo żądanie po utraconej odpowiedzi.
       if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)return widok()
       wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)
@@ -762,7 +763,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const raport=zakres?trening.stan(zakres,a,zegar()):null
       const profil=widokPlanu(a)
       profil.historia=profil.historia.slice(-4)
-      profil.metry=biegiTygodnia(a,a.metry.length?[]:zDziennika(a,true))
+      profil.metry=biegiTygodnia(a,true)
       return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
     }
     if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
@@ -959,6 +960,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     return widoczne
   }
+  // Cele kolejnych tygodni dla Heritage. Tylko własne, z sesji zawodnika.
+  function celeTygodni(id){
+    const s=sesje.get(id)
+    dostep(s)
+    wymagaj(s.rola==='zawodnik')
+    return structuredClone(historiaCelu(znajdz(poOsobie.get(s.org),s.konto)))
+  }
   // Wątek prywatny wymaga dwóch aktywnych ról, także gdy czyta zawodnik.
   function rozmowa(id,konto){
     const s=sesje.get(id)
@@ -1134,5 +1142,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  return {przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

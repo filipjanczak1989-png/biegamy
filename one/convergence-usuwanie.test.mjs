@@ -276,8 +276,8 @@ test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali p
   const wpisEli=(await s.her(ania,{typ:'stan'})).wpisy.find(w=>w.tresc==='Wpis Eli zostaje')
   await s.her(ania,{typ:'komentarz',id:wpisEli.id,tresc:'Komentarz Ani znika',klucz:'k1'})
   await s.her(ania,{typ:'pojedynek',id:nr.ela,tryb:'km',dni:7,zgoda:true,klucz:'d1'})
-  const wlasciciel=await wejdz('wiola','wlasciciel'),zajecia=(await s.ok('studio',{},wlasciciel)).zajecia
-  if(zajecia.length)await s.ok('rezerwuj',{zajecia:zajecia[0].id,klient:nr.ania},wlasciciel)
+  const wlasciciel=await wejdz('wiola','wlasciciel')
+  await s.ok('rezerwuj',{zajecia:await s.termin(wlasciciel,[nr.ania,nr.ela]),klient:nr.ania},wlasciciel)
   // Kopia danych i usunięcie: sama otwarta sesja nie wystarcza.
   const q=(typ,dodatek={})=>s.wejscie({typ,zeton:z.ania,konto:nr.ania,dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
   assert.deepEqual((await s.wejscie({typ:'mojeDane',zeton:z.ania})).j,{numer:nr.ania,przeszkody:[]})

@@ -72,7 +72,7 @@ export function dziennikOne(db,p,zegar=Date.now){
   }
   // Port wewnętrzny serwera. Dostawca obu stron weryfikuje zakres pojedynku.
   function przyjmij(k,pobierz){
-    const args=[k.org,k.konto],m=pobierz(),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel,cele=m.cele
+    const args=[k.org,k.konto],m=pobierz(),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
     function sprawdzAktualnosc(){
       const teraz=pobierz(),v=stan.get(...args)
       wymagaj(teraz.cel===cel&&v?.v===wersja&&v.h===h&&teraz.wersja===wersja&&hash([teraz.wpisy,teraz.historia])===h)
@@ -123,7 +123,7 @@ export function dziennikOne(db,p,zegar=Date.now){
       sprawdzAktualnosc()
       db.exec('RELEASE import_one')
     }catch(e){db.exec('ROLLBACK TO import_one; RELEASE import_one');throw e}
-    return Object.freeze({...k,zakres:'sport',cel,cele,wersja,zmiany:Object.freeze(zmiany),sprawdzAktualnosc})
+    return Object.freeze({...k,zakres:'sport',cel,wersja,zmiany:Object.freeze(zmiany),sprawdzAktualnosc})
   }
   function sprawdzWynik(org,konto,m){
     przyjmij({org,konto},()=>m)

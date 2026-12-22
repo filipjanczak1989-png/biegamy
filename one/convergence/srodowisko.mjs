@@ -28,7 +28,8 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.
 // zegarek: {ustawienia, zegar?} próbnego intervals.icu. Bez niego połączenia z zegarkiem nie ma.
 // decyzjaFit: podmiana decyzji o bramce FIT, wyłącznie do prób błędnych odpowiedzi.
-export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu}={}){
+// wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
+export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,wzorzec=WZORZEC}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -46,7 +47,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegar
     const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaFit(g,k).ok,
       ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    const wspolna=tozsamosc(g,WZORZEC,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+    const wspolna=tozsamosc(g,wzorzec,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna)
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
@@ -103,6 +104,14 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegar
     return r.j.zeton
   }
   const cmd=(zeton,org,rola,q)=>toz(zeton,{typ:'polecenie',org,rola,q})
-  return {pliki,zgloszenia,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik}
+  // Nowe studio jest puste. Właściciel dodaje własne zajęcia, termin z datą i wejścia dla klientów, tak jak zrobi to na ekranie.
+  async function termin(wlasciciel,klienci,{nazwa='Stabilizacja',godzina='17:00',limit=6,za=1,ile=4}={}){
+    const data=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now()+za*86400000)
+    const {zajecia}=await ok('noweZajecia',{nazwa,godzina,limit,miejsce:'a'},wlasciciel)
+    await ok('cyklGrafiku',{wzor:zajecia,od:data,tygodnie:1,wyjatki:[]},wlasciciel)
+    for(const klient of klienci)await ok('przyznajWejscia',{klient,ile,wejscia:0},wlasciciel)
+    return zajecia+'-'+data
+  }
+  return {pliki,zgloszenia,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,termin,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik}
 }
 

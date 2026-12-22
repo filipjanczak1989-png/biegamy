@@ -94,7 +94,9 @@ test('zakresy zgody są niezależne: plan bez treningów, treningi bez planu, fl
   assert.equal((await s.ok('wlasne',{},b2)).zgoda,true)
   await s.ok('genesis',{typ:'cofnij',odbiorca:'demo',zakresy:['plan'],klucz:'c3'},b2)
   assert.equal((await s.ok('wlasne',{},b2)).zgoda,false,'bez żadnego zakresu trenerskiego flaga One gaśnie')
-  assert.equal((await s.ok('historiaSerii',{},b2)).biegi,null)
+  // Decyzja dyrekcji z 22.12.2026: zawodnik zachowuje otrzymane plany. Cofnięta zgoda zamyka je tylko trenerowi.
+  assert.deepEqual((await s.ok('historiaSerii',{},b2)).biegi.plan.map(w=>[w.metry,w.dawny]),[[7000,true]])
+  assert.equal(await status(s,'historiaSerii',{cel:'b2'},await s.zaloguj('demo','bm','trener')),403)
   await s.ok('genesis',{typ:'udziel',odbiorca:'demo',zakresy:['tetno'],klucz:'u3'},b2)
   assert.equal((await s.ok('wlasne',{},b2)).zgoda,false,'zgoda na tętno nie otwiera planu ani treningów')
   const z=(await s.ok('genesis',{typ:'zgody'},b2))

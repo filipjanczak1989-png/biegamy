@@ -328,9 +328,16 @@ function celZawodnika(a){
   const ustal=(metry,tekst)=>zmien('celTygodnia',{metry,wersja:a.wersjaCelu},tekst)
   przycisk(r,'Zapisz cel',()=>pole.reportValidity()?ustal(Math.round(pole.valueAsNumber*1000),'Nowy cel obowiązuje od tego tygodnia.'):'Podaj od 1 do 500 km.','glowny')
   if(a.cel!==null)przycisk(r,'Usuń cel',()=>ustal(null,'Cel usunięty. Wcześniejsze tygodnie zachowują swój.'))
-  for(const w of a.tygodnie){
-    const suma=w.metry.reduce((n,m)=>n+m,0)
-    el(d,'p','Tydzień od '+w.od+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
+  const tygodnie=el(d,'div')
+  d.ontoggle=async()=>{
+    if(!d.open)return
+    tygodnie.replaceChildren()
+    try{
+      for(const w of (await api('celTygodnia',{})).tygodnie){
+        const suma=w.metry.reduce((n,m)=>n+m,0)
+        el(tygodnie,'p','Tydzień od '+w.od+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
+      }
+    }catch{el(tygodnie,'p','Nie udało się pobrać wcześniejszych tygodni. Otwórz ponownie.','sub')}
   }
 }
 function tydzien(a,dni,zmienDzien,zamien){

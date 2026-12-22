@@ -112,7 +112,9 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     assert.deepEqual((await s.her(ania,{typ:'stan'})).cele,{sekundy:1800,dni:2})
     assert.equal((await s.her(ania,{typ:'sport'})).celImportu.suma,5000,'postęp liczony z dziennika One')
     assert.equal(await st('heritage',{typ:'cele',metry:99000,sekundy:3600,dni:3,klucz:'c0'},ania),400)
-    return {czesciowy:'cel czasu i regularności działa. Dystans celu podstawia próba: One nie ma polecenia, więc w pracy nowa osoba go nie ma'}
+    const {wersjaCelu}=await s.ok('wlasne',{},ania)
+    await s.ok('celTygodnia',{metry:20000,wersja:wersjaCelu},ania)
+    assert.equal((await s.her(ania,{typ:'sport'})).celOne,20000,'cel dystansu ustala właścicielka profilu w One')
   })
   await krok(9,'Odznaki',async()=>{
     const sport=await s.her(one['ania/zawodnik'],{typ:'sport'})
@@ -164,7 +166,8 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Rytmy',metry:6000,id:null,wersja:0},one['tola/trener'])
     const biegi=JSON.stringify((await s.ok('historiaSerii',{},await wejdz('ania','gorka','zawodnik'))).biegi)
     assert.ok(biegi.includes('6000'),'zawodniczka widzi bieg od nowej trenerki')
-    if(!biegi.includes('8000'))return {czesciowy:'tożsamość, dostęp i zgody działają od razu. Biegi zlecone przez poprzedniego trenera znikają z widoku zawodniczki: kalendarz One jest kluczowany parą zawodnik i trener'}
+    assert.ok(biegi.includes('8000'),'zawodniczka zachowuje bieg od poprzedniego trenera')
+    assert.ok(!JSON.stringify((await s.ok('historiaBiegow',{cel:'ania',wersja:1,od:1},one['tola/trener']))).includes('8000'),'nowa trenerka go nie dostaje')
   })
   await krok(13,'Cofnięcie zgody',async()=>{
     const ania=one['ania/zawodnik']
@@ -214,9 +217,6 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
   })
   console.log('\nSCENARIUSZ KOŃCOWY, DOWOLNA NOWA ORGANIZACJA')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
-  // Krok 8 czeka na polecenie celu tygodnia w One.
-  // Krok 12 czeka na decyzję One, co dzieje się z biegami zleconymi przez poprzedniego trenera.
-  // Każda inna ocena niż poniższa, w obie strony, wymaga świadomej zmiany tej asercji.
-  assert.deepEqual(Object.fromEntries(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]])),{8:'częściowy',12:'częściowy'})
+  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]]),[],'ocena kroków, częściowy nie przechodzi')
   assert.equal(wyniki.length,15)
 })
