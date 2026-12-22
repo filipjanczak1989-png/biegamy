@@ -175,7 +175,8 @@ const lista=[
   ['genesis.mjs',"        regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'),403)\n        regula(czynnaOrg(org)&&czynne(konto)&&s.roleWOrg","        regula(czynnaOrg(org)&&czynne(konto)&&s.roleWOrg"],
   ['genesis.mjs',"czynnaOrg(org)&&czynne(konto)&&s.roleWOrg.all(org,konto).length,404,'Osoba spoza organizacji')","czynnaOrg(org)&&czynne(konto),404,'Osoba spoza organizacji')"],
   ['genesis.mjs',"      if(stan==='odebrane'&&!s.roleWOrg.all(org,podmiot).length)q(\"UPDATE g_moderatorzy","      if(false)q(\"UPDATE g_moderatorzy"],
-  ['genesis.mjs',"regula(autor===SYSTEM||autor===konto||operator(autor)||aktywne(org,autor,'wlasciciel'),403)\n        regula(moderator","regula(moderator"]
+  ['genesis.mjs',"regula(autor===SYSTEM||autor===konto||operator(autor)||aktywne(org,autor,'wlasciciel'),403)\n        regula(moderator","regula(moderator"],
+  ['uwierzytelnienie.mjs',"    if(moje.length>=SESJI_NA_KONTO)otwarte.delete(moje[0][0])\n",""]
 ]
 const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.

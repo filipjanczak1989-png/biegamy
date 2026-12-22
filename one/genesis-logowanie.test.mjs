@@ -223,6 +223,19 @@ test('czynność wrażliwa: ta sama osoba, świeżo podane hasło, dowód zużyt
   assert.throws(()=>s.zaloguj(dobry),kod(401))
 })
 
+test('jedno konto nie zajmie wszystkich miejsc: najstarsza sesja ustępuje nowej',()=>{
+  let czas=t0
+  const zegar=()=>czas,g=genesis(':memory:',{zegar:()=>czas++})
+  for(const [id,sub] of [['ola',OLA],['ewa',EWA]]){g.utworzKonto(SYSTEM,{id,nazwa:id});g.powiazKonto(SYSTEM,{konto:id,dostawca:'biegamy',podmiot:sub})}
+  const s=sesje(g,{dostawcy:[dostawcaBiegaMy({wydawca:WYDAWCA,zrodlo:JWKS,zegar})],zegar,limit:12})
+  const wejdz=sub=>s.zaloguj({dostawca:'biegamy',dowod:podpisz(tresc({sub}))}).sesja
+  const ewa=wejdz(EWA),oli=Array.from({length:30},()=>wejdz(OLA))
+  assert.deepEqual(oli.map(z=>{try{s.sprawdz(z);return 1}catch{return 0}}).reduce((a,b)=>a+b),10)
+  assert.equal(s.sprawdz(ewa).konto,'ewa')
+  assert.equal(s.sprawdz(oli.at(-1)).konto,'ola')
+  assert.equal(wejdz(EWA)!==null,true,'dla innych zostaje miejsce')
+})
+
 test('kształt wyniku: pola dodatkowe tylko z listy i tylko w dozwolonej postaci',()=>{
   const w={podmiot:'x',wygasa:t0+1000}
   for(const dobry of [{poziom:'aal1'},{poziom:'aal2',kiedy:t0},{znak:'a'.repeat(64)}])assert.ok(poprawnyWynik({...w,...dobry},t0),JSON.stringify(dobry))
