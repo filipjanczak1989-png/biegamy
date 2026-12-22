@@ -268,6 +268,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     }catch(e){res.writeHead(e.kod??400).end('{}')}
     finally{for(const sprawdz of czuwanie.values())sprawdz()}
   })
+  // Przy wielu równoległych operacjach SQLite pętla może obsłużyć timer
+  // przed oczekującym odczytem. Daj margines tylko bezczynnym gniazdom
+  // wspólnego hosta. Bez zmiany reklamowanego czasu i ważności sesji.
+  if(tozsamosc&&bazaHeritage)lokalny.keepAliveTimeoutBuffer=15000
   lokalny.once('close',uslugi.zamknij)
   return lokalny
 }
