@@ -312,7 +312,7 @@ export function terminy(db,wycofajImport){
     }
     return dni
   }
-  const poWersji=zapytanie(`SELECT id,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
+  const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
   return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }

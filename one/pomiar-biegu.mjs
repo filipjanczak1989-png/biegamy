@@ -280,7 +280,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
       Number.isSafeInteger(metry)&&metry>0&&metry<=10000000&&stoperMs>0&&stoperMs<=koniec-utc,409)
     const strefa='Europe/Warsaw'
     return {dostawca:'fit',id:ref.id,plan:ref.plan,partia:ref.wersja,pierwszy,
-      bieg:b.id,trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
+      bieg:b.id,typTreningu:b.typ,trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
       dzien:new Date(utc).toLocaleDateString('sv-SE',{timeZone:strefa}),
       proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia'}
   }

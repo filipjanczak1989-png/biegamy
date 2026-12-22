@@ -13,7 +13,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
   udziel:'odbiorca zakresy klucz',cofnij:'odbiorca zakresy klucz',opusc:'klucz',zaloz:'id nazwa rodzaj klucz',
   nazwa:'nazwa klucz',nazwaOrganizacji:'nazwa klucz',nadaj:'konto rola klucz',odbierz:'konto rola powod klucz',historiaKonta:'konto',
   zapros:'konto rola klucz',cofnijZaproszenie:'konto rola klucz',
-  moderatorzy:'',wyznaczModeratora:'konto klucz',odwolajModeratora:'konto powod klucz',zamknijOrganizacje:'klucz',
+  moderatorzy:'',wyznaczModeratora:'konto zakres klucz',odwolajModeratora:'konto powod klucz',zamknijOrganizacje:'klucz',
   polacz:'zawodnik trener klucz',rozlacz:'zawodnik trener klucz',zmienTrenera:'zawodnik z na klucz'}
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
 const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',ja:'zeton',
@@ -134,7 +134,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
     function przytnij(u,a){
       // Numery okresów zgody zdradzałyby trenerowi, ile razy zawodnik zmieniał decyzję.
-      const {okresy,...reszta}=a
+      const {okresy,okresZgody,...reszta}=a
       const w={...reszta,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
       if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,historia:[],zlecenia:null,cel:null})
       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})
@@ -151,6 +151,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       else if(w.profil){
         if(!ma(u,w.profil.id,'treningi'))w.raport=null
         w.profil=przytnij(u,w.profil)
+        // Raport serii należy do treningów, ale numery zleceń opisują plan.
+        if(w.raport&&!w.profil.zakresy.plan)w.raport={...w.raport,zlecenia:null}
       }
       return w
     }
@@ -181,10 +183,10 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Kolejkę zgłoszeń Heritage otwiera wyłącznie osoba wyznaczona do moderacji tej organizacji.
       moderator:id=>{
-        const u=sprawdz(id)
-        const d=g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:'moderacja.prowadz'})
+        const u=sprawdz(id),moze=akcja=>g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja})
+        const d=moze('moderacja.zdjecia')
         wymagaj(d.ok,403,d.powod)
-        return {...u}
+        return {...u,tylkoFoto:!moze('moderacja.zgloszenia').ok}
       },
       rozmowa:(id,konto)=>{
         const u=sprawdz(id)
@@ -193,7 +195,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         return p.rozmowa(id,konto)
       },
       wynikiPojedynku:p.wynikiPojedynku&&((s,...reszta)=>{sprawdz(s.id);return p.wynikiPojedynku(s,...reszta)}),
-      genesis:{sprawdz:id=>({...sprawdz(id)}),odnow,surowa:p}}
+      genesis:{sprawdz:id=>({...sprawdz(id)}),maPlan:(id,cel)=>ma(sprawdz(id),cel,'plan'),odnow,surowa:p}}
   }
 
   // Polecenia tożsamości. Kontekst (konto, organizacja, aktywna rola) pochodzi z sesji One
@@ -226,7 +228,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'zaproszenia':wymagaj(zarzadca,403);return g.zaproszeniaOrganizacji(konto,org)
       case 'zapros':wymagaj(zarzadca,403);return po(g.zapros(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
       case 'moderatorzy':wymagaj(zarzadca,403);return g.moderatorzy(konto,org).map(m=>({...m,nazwa:nazwaKonta(m.konto)}))
-      case 'wyznaczModeratora':wymagaj(u.rola==='wlasciciel',403);return po(g.wyznaczModeratora(konto,{org,konto:q.konto},q.klucz))
+      case 'wyznaczModeratora':wymagaj(u.rola==='wlasciciel',403);return po(g.wyznaczModeratora(konto,{org,konto:q.konto,zakres:q.zakres},q.klucz))
       case 'odwolajModeratora':wymagaj(u.rola==='wlasciciel'||q.konto===konto,403);return po(g.odwolajModeratora(konto,{org,konto:q.konto,powod:q.powod},q.klucz))
       case 'zamknijOrganizacje':wymagaj(u.rola==='wlasciciel',403);return po(g.zamknijOrganizacje(konto,{org},q.klucz))
       case 'cofnijZaproszenie':wymagaj(zarzadca,403);return po(g.cofnijZaproszenie(konto,{org,konto:q.konto,rola:q.rola},q.klucz))

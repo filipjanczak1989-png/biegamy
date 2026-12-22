@@ -125,6 +125,7 @@ function pobierz(nazwa,tresc,typ){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+const zakresyModeracji={zdjecia:'Tylko zdjęcia',wszystko:'Zdjęcia i zgłoszenia'}
 const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem',
   'zaproszenie.wyslane':'wysłano zaproszenie','zaproszenie.przyjete':'przyjęto zaproszenie','zaproszenie.odrzucone':'odrzucono zaproszenie','zaproszenie.cofniete':'cofnięto zaproszenie',
   'moderator.wyznaczony':'wyznaczono do moderacji','moderator.odwolany':'zakończono moderację','czlonkostwo.nadane':'nadano rolę','czlonkostwo.odebrane':'odebrano rolę',
@@ -342,17 +343,22 @@ const sekcje={
   async Moderatorzy(s){
     const lista=await gen({typ:'moderatorzy'}),c=await gen({typ:'czlonkowie'})
     el(s,'h2','Moderatorzy')
-    el(s,'p','Moderator widzi zgłoszone wpisy, komentarze i zdjęcia tej organizacji i decyduje o ich ukryciu. Nie widzi treningów i nie zarządza ludźmi. Własnych treści nie ocenia.','cichy')
-    if(!lista.length)el(s,'p','Nikt nie jest wyznaczony. Zgłoszenia czekają.')
+    el(s,'p','Moderator zdjęć zgadza się na publikację zdjęcia albo ją odrzuca. Moderator zdjęć i zgłoszeń może też ukryć zgłoszony wpis lub komentarz. Żaden nie widzi treningów, nie zarządza ludźmi i nie ocenia własnych treści.','cichy')
+    if(!lista.length)el(s,'p','Nikt nie jest wyznaczony. Zdjęcia i zgłoszenia czekają.')
+    const wyznacz=(konto,zakres)=>gen({typ:'wyznaczModeratora',konto,zakres,klucz:klucz()})
     for(const m of lista){
       const w=el(s,'div','','wiersz')
-      el(w,'span',m.nazwa+' · od '+kiedy(m.czas))
-      if(kontekst.rola==='wlasciciel')przycisk(w,'Odwołaj',async()=>{await gen({typ:'odwolajModeratora',konto:m.konto,powod:'decyzja właściciela',klucz:klucz()});return 'Odwołano moderatora.'},'grozny')
+      el(w,'span',m.nazwa+' · '+zakresyModeracji[m.zakres].toLowerCase()+' · od '+kiedy(m.czas))
+      if(kontekst.rola!=='wlasciciel')continue
+      const inny=m.zakres==='zdjecia'?'wszystko':'zdjecia'
+      przycisk(w,'Zmień na: '+zakresyModeracji[inny].toLowerCase(),async()=>{await wyznacz(m.konto,inny);return 'Zmieniono zakres moderacji.'})
+      przycisk(w,'Odwołaj',async()=>{await gen({typ:'odwolajModeratora',konto:m.konto,powod:'decyzja właściciela',klucz:klucz()});return 'Odwołano moderatora.'},'grozny')
     }
     const wolni=c.osoby.filter(o=>!lista.some(m=>m.konto===o.konto))
     if(kontekst.rola!=='wlasciciel'||!wolni.length)return
     const kogo=wybor(s,'Osoba',wolni.map(o=>[o.konto,o.nazwa+' ('+o.konto+')']))
-    przycisk(s,'Wyznacz do moderacji',async()=>{await gen({typ:'wyznaczModeratora',konto:kogo.value,klucz:klucz()});return 'Wyznaczono moderatora.'})
+    const zakres=wybor(s,'Zakres moderacji',Object.entries(zakresyModeracji))
+    przycisk(s,'Wyznacz do moderacji',async()=>{await wyznacz(kogo.value,zakres.value);return 'Wyznaczono moderatora.'})
   },
   async Członkowie(s){
     const c=await gen({typ:'czlonkowie'})

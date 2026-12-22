@@ -256,6 +256,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         }
         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
+      // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Numery zleceń są potrzebne
+      // w środku do rozliczenia serii, ale opisują plan. Bez zgody na plan nie wychodzą w odpowiedzi.
+      if(typ==='raportSerii'&&p.genesis&&!p.genesis.maPlan(sesja,q.cel))wynik={...wynik,zlecenia:null}
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
       if(heritage&&(['importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))

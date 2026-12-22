@@ -16,11 +16,13 @@ import {wygaszanie} from './wygaszanie.mjs'
 import {pakietyOrganizacji} from './pakiety.mjs'
 import {dostawcaOperatora} from './wejscie.mjs'
 import {bilety} from '../bilety.mjs'
+import {nadzor} from '../heritage/publikacje.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
 import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
-export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
+// moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.
+export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -37,8 +39,9 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
     const uslugi=klub(join(dir,'klub.sqlite'))
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
-      osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x)}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})}))
+    const wspolna=tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+      osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x)}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
+    http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna)
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
     http.listen(0,'127.0.0.1')
     await once(http,'listening')

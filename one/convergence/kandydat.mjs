@@ -58,7 +58,7 @@ export const BRAMKI=[
   {nazwa:'C1 i C2',polecenie:node('--test','--test-reporter=spec','one/heritage/odbior-convergence-iii.mjs'),dowod:log=>testy(log,3)},
   {nazwa:'Heritage z wymaganym zatwierdzeniem FIT',polecenie:node('one/heritage/odbior.mjs','--wymagaj-zatwierdzenia'),dowod:zawiera(/^16–17 · .+$/m)},
   {nazwa:'bramka Beta Astry Cloud',polecenie:node('one/convergence/siec.mjs','--',...node('one/heritage/beta.mjs')),
-    dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===7&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/7'}}},
+    dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===8&&/^proba OK$/m.test(log)&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/8'}}},
   {nazwa:'restart trzech procesów',polecenie:node('one/odbior-restart.mjs'),dowod:zawiera(/^OK: trzy procesy.+$/m)},
   {nazwa:'aktualizacja z Convergence III i RC1, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
     dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===2,wynik:ok+'/2'}}},
