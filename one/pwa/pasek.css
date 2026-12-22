@@ -1,0 +1,14 @@
+
+#pwa{max-width:680px;width:90%;margin:6px auto;font-size:.88rem;color:#d4d4de}
+#pwa>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#pwa details[open]{width:100%}
+#pwa summary{cursor:pointer;padding:10px 0;color:#ffab80;min-height:44px}
+#pwa button{min-height:44px;padding:8px 12px}
+#pwa [hidden]{display:none}
+#pwa small{display:block;overflow-wrap:anywhere}
+#pwa p{font-size:.92rem}
+#pwa #aktualizacja{padding:10px;border-left:3px solid #e8561e;background:#18181c}
+@media(min-width:800px){
+  [data-lokalnie] header{padding-inline:calc((100% - 680px)/2)}
+  [data-lokalnie] header nav:empty{display:none}
+}
