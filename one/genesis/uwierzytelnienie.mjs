@@ -48,6 +48,12 @@ export const nowyNumer=()=>'k'+Array.from(randomBytes(12),b=>ZNAKI[b%ZNAKI.lengt
 // Zaproszenie do zamkniętej Bety: kod dla osoby i skrót dla dziennika. Wielkość liter, odstępy i myślniki nie mają znaczenia.
 export const nowyKod=()=>Array.from(randomBytes(16),b=>ZNAKI[b%ZNAKI.length]).join('').replace(/(.{4})(?=.)/g,'$1-')
 export const skrotKodu=kod=>skrot('wstep\n'+String(kod).toLowerCase().replace(/[^a-z0-9]/g,''))
+// Kody dla obsługi serwera. Powstają wszystkie albo żaden, a widać je tylko tutaj, ten jeden raz.
+export const wydajKody=(g,ile,miejsca)=>g.razem(SYSTEM,()=>Array.from({length:ile},()=>{
+  const kod=nowyKod()
+  g.wydajWstep(SYSTEM,{skrot:skrotKodu(kod),miejsca})
+  return kod
+}))
 export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=1800000,limit=1000,numer=nowyNumer,miejsca=null}={}){
   wymagaj(Array.isArray(dostawcy)&&dostawcy.length>0&&Number.isSafeInteger(zycie)&&zycie>0,503)
   // miejsca: zamknięta Beta. Nowe konto powstaje tylko z zaproszeniem, a wszystkich jest najwyżej tyle.

@@ -2,7 +2,7 @@ import test from 'node:test'
 import {randomBytes} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
-import {sesje,dostawcaTestowy,nowyKod,skrotKodu,sprawdzKontrakt,poprawnyWynik} from './genesis/uwierzytelnienie.mjs'
+import {sesje,dostawcaTestowy,nowyKod,skrotKodu,sprawdzKontrakt,poprawnyWynik,wydajKody} from './genesis/uwierzytelnienie.mjs'
 
 const t0=Date.UTC(2026,11,21,8)
 const kod=k=>e=>e.kod===k
@@ -138,6 +138,12 @@ test('zamknięta Beta: nowe konto tylko z jednorazowym zaproszeniem i tylko do l
   assert.equal(g.wstepy(SYSTEM).zajete,przed-1)
   assert.throws(()=>wejdz('sub-a',{kod:a}),kod(403))
   assert.notEqual(wejdz('sub-a',{kod:wydaj()}),konto)
+  // Kilka kodów naraz: wszystkie albo żaden.
+  const wolne=g.wstepy(SYSTEM),ile=6-wolne.zajete-wolne.czekaja
+  assert.throws(()=>wydajKody(g,ile+1,6),kod(409))
+  assert.deepEqual(g.wstepy(SYSTEM),wolne)
+  assert.equal(new Set(wydajKody(g,ile,6)).size,ile)
+  assert.equal(g.wstepy(SYSTEM).czekaja,wolne.czekaja+ile)
   // Dziennik zna tylko skróty, a widok odtworzony z dziennika jest ten sam.
   const dziennik=JSON.stringify(g.zdarzenia({limit:5000}))
   for(const x of [a,b,c,e])assert.ok(!dziennik.includes(x)&&!dziennik.includes(x.replaceAll('-','')))
