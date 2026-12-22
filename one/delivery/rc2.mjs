@@ -1,0 +1,125 @@
+import {spawn,execFile} from 'node:child_process'
+import {createInterface} from 'node:readline'
+import {join} from 'node:path'
+import {existsSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {promisify} from 'node:util'
+import {setTimeout as wait} from 'node:timers/promises'
+
+export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
+const repo=fileURLToPath(new URL('../.odbior/rc2-a6ebcaa7/',import.meta.url))
+const katalog=existsSync(join(repo,'.git'))?repo:fileURLToPath(new URL('../../../rc2-a6ebcaa7/',import.meta.url))
+import net from 'node:net'
+import {DatabaseSync} from 'node:sqlite'
+const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
+export async function sprawdz(dir=katalog){
+  const git=async(...args)=>(await promisify(execFile)('git',args,{cwd:dir,windowsHide:true,timeout:20000})).stdout.trim()
+  if(await git('rev-parse','HEAD')!==sha||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
+}
+function przegladarka(profil,test,adres){
+  const program=join(process.env.ProgramFiles,'Google/Chrome/Application/chrome.exe')
+  const chrome=spawn(program,[...(test?['--headless=new','--window-size=1280,920']:[]),
+    '--no-first-run','--disable-sync','--disable-background-networking','--disable-extensions',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-pipe',
+    '--user-data-dir='+profil,'--app='+adres],{stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:test})
+  const zapytania=new Map()
+  let nr=0,buf='',sesja
+  chrome.on('error',()=>{})
+  chrome.stdio[3].on('error',()=>{})
+  chrome.stdio[4].setEncoding('utf8').on('data',d=>{
+    buf+=d
+    let i
+    while((i=buf.indexOf('\0'))>=0){
+      const r=JSON.parse(buf.slice(0,i))
+      buf=buf.slice(i+1)
+      zapytania.get(r.id)?.(r)
+    }
+  })
+  function cdp(method,params={},sessionId=sesja){
+    return new Promise((ok,fail)=>{
+      const id=++nr
+      const koniec=setTimeout(()=>{zapytania.delete(id);fail(Error(method))},12000)
+      zapytania.set(id,r=>{
+        clearTimeout(koniec)
+        zapytania.delete(id)
+        r.error?fail(Error(method)):ok(r.result)
+      })
+      chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId:sessionId??undefined})+'\0')
+    })
+  }
+  async function js(expression){
+    const r=await cdp('Runtime.evaluate',{expression,returnByValue:true})
+    if(r.exceptionDetails)throw Error('Formularz RC2')
+    return r.result.value
+  }
+  async function czekaj(fn){
+    for(let i=0;i<100;i++){if(await fn())return;await wait(150)}
+    throw Error('RC2 nie wyświetlił oczekiwanego ekranu')
+  }
+  async function wejdz(kod){
+    await czekaj(async()=>{
+      const strona=(await cdp('Target.getTargets')).targetInfos.find(t=>t.type==='page'&&t.url===adres)
+      if(!strona)return false
+      sesja=(await cdp('Target.attachToTarget',{targetId:strona.targetId,flatten:true})).sessionId
+      return true
+    })
+    await czekaj(()=>js("!!document.querySelector('form.logowanie input[type=password]')"))
+    // Kod z procesu laboratoryjnego trafia wyłącznie do jego własnego formularza.
+    if(!await js(`(()=>{
+      if(location.href!==${JSON.stringify(adres)})return false
+      const f=document.querySelector('form.logowanie')
+      f.elements.konto.value='demo'
+      f.elements.konto.dispatchEvent(new Event('change'))
+      if(f.elements.konto.value!=='demo')return false
+      f.querySelector('input[type=password]').value='${kod}'
+      f.requestSubmit()
+      return true
+    })()`))throw Error('Nieznane konto')
+    await czekaj(()=>js("!document.querySelector('form.logowanie')&&!!document.querySelector('header select')&&!!document.querySelector('main h1,main h2')"))
+  }
+  return {chrome,cdp,js,wejdz}
+}
+export function laboratorium(profil,test=false){
+  let dziecko,okno,zegarek=false
+  async function otworz(){
+    if(okno){await okno.cdp('Page.bringToFront');return okno}
+    if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
+    await sprawdz()
+    const sciezka=join(katalog,'one/convergence/centrum-lokalne.sqlite')
+    const blokada=new DatabaseSync(sciezka)
+    try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
+    zegarek=await wolny()
+    const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(zegarek?['--zegarek','--port-8191']:[])],{
+      cwd:katalog,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+    dziecko=node
+    node.stderr.resume()
+    node.stdin.on('error',()=>{})
+    node.once('close',()=>{dziecko=null;blokada.close()})
+    try{
+      const {adres,kod}=await new Promise((ok,fail)=>{
+        const timer=setTimeout(()=>fail(Error('Limit startu')),35000)
+        const blad=()=>{clearTimeout(timer);fail(Error('Sprawdź port 8191 i składniki RC2'))}
+        node.once('error',blad)
+        node.once('close',blad)
+        const rl=createInterface({input:node.stdout})
+        let adres
+        rl.on('line',l=>{
+          const hit=l.match(/^(http:\/\/127\.0\.0\.1:\d+) • wspólna sesja/)
+          if(hit){adres=hit[1]+'/';node.stdin.write('demo\n')}
+          const m=l.match(/^Kod jednorazowy ([a-f0-9]{24})$/)
+          if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
+        })
+      })
+      const w=przegladarka(join(profil,'BiegaMy-Delivery','rc2-chrome'),test,adres)
+      okno=w
+      w.chrome.once('close',()=>{okno=null;node.stdin.end()})
+      await w.wejdz(kod)
+      return w
+    }catch(e){
+      if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
+      node.stdin.end()
+      throw e
+    }
+  }
+  return {otworz,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
+}

@@ -1,0 +1,48 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {mkdtempSync,writeFileSync} from 'node:fs'
+import {setTimeout as wait} from 'node:timers/promises'
+import {centrum} from './centrum.mjs'
+import {laboratorium,sprawdz,sha} from './rc2.mjs'
+test('RC2 • tylko czysta nominacja',async()=>{
+  await assert.rejects(sprawdz(process.cwd()))
+  await sprawdz()
+})
+test('RC2 • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:90000},async t=>{
+  const profil=mkdtempSync(join(tmpdir(),'one-rc2-'))
+  console.log(profil)
+  const lab=laboratorium(profil,true)
+  const c=await centrum({profil,lab})
+  t.after(()=>c.zamknij())
+  const html=await (await fetch(c.adres)).text()
+  assert.match(html,/id="rc2"/)
+  const token=html.match(/name="sesja" content="(.*?)"/)[1]
+  function start(origin){
+    return fetch(c.adres+'/rc2',{method:'POST',headers:{Origin:origin,'X-Centrum':token,'X-Rev':'0'}})
+  }
+  assert.equal((await start('https://example.invalid')).status,403)
+  const r=await start(c.adres)
+  assert.equal(r.status,200)
+  const okno=await lab.otworz()
+  const {cdp,js}=okno
+  t.after(()=>cdp('Browser.close',{},null))
+  const s=await r.json()
+  assert.equal(s.rc2.sha,sha)
+  assert.ok(s.rc2.dziala)
+  assert.equal(await lab.otworz(),okno)
+  for(const [i,nazwa] of ['Trener','Właściciel','Zawodnik'].entries()){
+    if(i)await js("(()=>{const e=document.querySelector('header select');e.selectedIndex="+i+";e.dispatchEvent(new Event('change'))})()")
+    let tekst=''
+    for(let j=0;j<60;j++){
+      await wait(200)
+      tekst=await js("document.querySelector('main').innerText")
+      if(tekst.toLowerCase().includes(nazwa.toLowerCase())&&tekst.length>70)break
+    }
+    console.log(tekst.slice(0,100))
+    assert.ok(tekst.toLowerCase().includes(nazwa.toLowerCase()))
+    assert.ok(tekst.length>70)
+    writeFileSync(join(profil,i+'.png'),Buffer.from((await cdp('Page.captureScreenshot')).data,'base64'))
+  }
+})

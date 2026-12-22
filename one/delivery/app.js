@@ -13,6 +13,9 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   rev=s.rev
+  $('rc2').textContent=s.rc2.dziala?'Wróć do RC2 ↗':'Uruchom RC2 ↗'
+  $('lab').textContent='Dane syntetyczne. Kandydat przed odbiorem Bety.'+(s.rc2.dziala?(s.rc2.zegarek?' Zegarek symulowany.':' Port 8191 zajęty. Symulator zegarka niedostępny.'):'')
+  $('lab').title=s.rc2.sha
   const live=s.aktywny==='kopia',p=s.katalog[live?'live':'one'],b=s.wyniki[s.aktywny]
   $('status').textContent='Centrum online · One '+(b.port?.toLowerCase()??'niedostępne')
   $('status').className=b.blad?'blad':''
@@ -60,9 +63,10 @@ async function wykonaj(akcja,cicho=false){
   const msg=$('komunikat')
   wTrakcie=true
   const btn=document.querySelectorAll('button')
-  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent='Sprawdzam…'
+  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
+    if(!r.ok&&akcja==='rc2'&&r.status===422)throw Error('Sprawdź, czy RC2 jest już otwarty w innym Centrum. Po zamknięciu odczekaj chwilę i spróbuj ponownie.')
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()
     widok(s)
