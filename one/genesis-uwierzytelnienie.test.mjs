@@ -51,7 +51,7 @@ test('sesja tożsamości: powiązany podmiot loguje się na swoje konto, reszta 
   const wejscie=s.zaloguj({dostawca:'test',dowod:d.wystaw('sub-ola')})
   assert.equal(wejscie.konto,'ola')
   assert.equal(wejscie.laboratoryjna,false)
-  assert.deepEqual(s.sprawdz(wejscie.sesja),{konto:'ola',dostawca:'test',laboratoryjna:false,wygasa:wejscie.wygasa})
+  assert.deepEqual(s.sprawdz(wejscie.sesja),{konto:'ola',dostawca:'test',laboratoryjna:false,poziom:'aal2',wygasa:wejscie.wygasa})
   assert.ok(wejscie.wygasa<=zegar()+300000,'sesja nie żyje dłużej niż dowód')
   const komunikaty=new Set()
   for(const q of [{dostawca:'test',dowod:d.wystaw('sub-nieznany')},{dostawca:'test',dowod:'zly.dowod'},{dostawca:'brak',dowod:d.wystaw('sub-ola')},
@@ -59,7 +59,7 @@ test('sesja tożsamości: powiązany podmiot loguje się na swoje konto, reszta 
     assert.throws(()=>s.zaloguj(q),e=>{komunikaty.add(e.kod+e.message);return e.kod===401})
   }
   assert.equal(komunikaty.size,1,'odmowa nie zdradza, czy konto istnieje')
-  for(const q of [null,{},{dostawca:'test'},{dostawca:'test',dowod:''},{dostawca:'test',dowod:'a'.repeat(4097)},{dostawca:5,dowod:'x'}])assert.throws(()=>s.zaloguj(q),kod(400))
+  for(const q of [null,{},{dostawca:'test'},{dostawca:'test',dowod:''},{dostawca:'test',dowod:'a'.repeat(8193)},{dostawca:5,dowod:'x'}])assert.throws(()=>s.zaloguj(q),kod(400))
   assert.throws(()=>s.sprawdz('nie-ma'),kod(401))
   assert.throws(()=>s.sprawdz(undefined),kod(401))
   przesun(300001)
@@ -79,7 +79,7 @@ test('sesja tożsamości: powiązany podmiot loguje się na swoje konto, reszta 
 
 test('rejestracja: konto powstaje dla potwierdzonego podmiotu, raz i bez przejmowania cudzych',()=>{
   const {g,d,zegar}=swiat()
-  const s=sesje(g,{dostawcy:[d],zegar})
+  const s=sesje(g,{dostawcy:[d],zegar,laboratorium:true})
   assert.throws(()=>s.zarejestruj({dostawca:'test',dowod:'zly',id:'nowa',nazwa:'Nowa'}),kod(401))
   assert.throws(()=>g.kontekst('nowa'),kod(404))
   const w=s.zarejestruj({dostawca:'test',dowod:d.wystaw('sub-nowa'),id:'nowa',nazwa:'Nowa Osoba'})
@@ -90,18 +90,25 @@ test('rejestracja: konto powstaje dla potwierdzonego podmiotu, raz i bez przejmo
   assert.throws(()=>s.zarejestruj({dostawca:'test',dowod:d.wystaw('sub-x'),id:'Zła Nazwa',nazwa:'X'}),kod(400))
   assert.equal(s.zaloguj({dostawca:'test',dowod:d.wystaw('sub-nowa')}).konto,'nowa')
   assert.ok(g.sprawdz().ok)
+  // Poza laboratorium numer nadaje Genesis. Nazwa wybrana przez osobę zostałaby w dzienniku na zawsze.
+  const docelowe=sesje(g,{dostawcy:[d],zegar})
+  assert.throws(()=>docelowe.zarejestruj({dostawca:'test',dowod:d.wystaw('sub-y'),id:'jan-kowalski',nazwa:'Jan'}),kod(400))
+  const numery=['sub-y','sub-z'].map(p=>docelowe.zarejestruj({dostawca:'test',dowod:d.wystaw(p),nazwa:'Osoba'}).konto)
+  assert.ok(numery.every(n=>/^k[a-z2-9]{12}$/.test(n))&&numery[0]!==numery[1],numery.join())
+  assert.equal(docelowe.zaloguj({dostawca:'test',dowod:d.wystaw('sub-y')}).konto,numery[0])
 })
 
 test('kod operatora jest oddzielony: dostawca laboratoryjny działa tylko w laboratorium',()=>{
   const {g,d,zegar}=swiat()
-  const operator={nazwa:'operator',laboratoryjny:true,sprawdz:x=>x==='ewa:123456'?{konto:'ewa',wygasa:zegar()+120000}:null}
+  const operator={nazwa:'operator',laboratoryjny:true,sprawdz:x=>['ewa:123456','ewa:654321'].includes(x)?{konto:'ewa',wygasa:zegar()+120000}:null}
   assert.throws(()=>sesje(g,{dostawcy:[d,operator],zegar}),kod(503),'tryb docelowy nie startuje z dostawcą laboratoryjnym')
   const lab=sesje(g,{dostawcy:[d,operator],zegar,laboratorium:true})
   const w=lab.zaloguj({dostawca:'operator',dowod:'ewa:123456'})
   assert.deepEqual([w.konto,w.laboratoryjna],['ewa',true])
   assert.equal(lab.zaloguj({dostawca:'test',dowod:d.wystaw('sub-ola')}).laboratoryjna,false)
   assert.throws(()=>lab.zaloguj({dostawca:'operator',dowod:'ewa:000000'}),kod(401))
-  assert.throws(()=>lab.zarejestruj({dostawca:'operator',dowod:'ewa:123456',id:'x',nazwa:'X'}),kod(403))
+  assert.throws(()=>lab.zaloguj({dostawca:'operator',dowod:'ewa:123456'}),kod(401),'kod działa raz')
+  assert.throws(()=>lab.zarejestruj({dostawca:'operator',dowod:'ewa:654321',id:'x',nazwa:'X'}),kod(403))
   // Dostawca docelowy nie może wskazać konta wprost, nawet jeśli spróbuje.
   const podszyty={nazwa:'zly',laboratoryjny:false,sprawdz:()=>({konto:'ewa',wygasa:zegar()+1000})}
   assert.throws(()=>sesje(g,{dostawcy:[podszyty],zegar}).zaloguj({dostawca:'zly',dowod:'x'}),kod(401))
