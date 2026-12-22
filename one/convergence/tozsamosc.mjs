@@ -3,6 +3,7 @@ import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/mos
 import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
 import {RODZAJE} from './pakiety.mjs'
+import {ROLE_WZMOCNIONE} from '../genesis/uwierzytelnienie.mjs'
 
 // Wspólna tożsamość routera One. Genesis rozstrzyga role, relacje i zgody.
 // Platforma One zachowuje sesje, plany, dziennik i studio. Heritage korzysta
@@ -50,8 +51,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       p.zapomnij(konto)
     }
     osobowe?.dokoncz(zapomnij)
-    function zwiaz(id,konto,org,rola){
-      uchwyty.set(id,{konto,org,rola,rewizja:g.kontekst(konto).rewizja})
+    // wzmocniona: osoba weszła z drugim składnikiem albo laboratoryjnie. Sesja One pamięta to do końca.
+    function zwiaz(id,konto,org,rola,wzmocniona){
+      uchwyty.set(id,{konto,org,rola,wzmocniona,rewizja:g.kontekst(konto).rewizja})
     }
     function rola(konto,org,r){
       let k
@@ -79,19 +81,21 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       if(u&&rola(u.konto,u.org,u.rola))u.rewizja=g.kontekst(u.konto).rewizja
       else if(u)zamknij(id)
     }
-    function otworz(konto,org,r){
+    function otworz(konto,org,r,wzmocniona=true){
       odswiez()
       wymagaj(rola(konto,org,r),403,'Rola niedostępna w Genesis')
       const id=p.otworz(konto,org,r)
-      zwiaz(id,konto,org,r)
+      zwiaz(id,konto,org,r,wzmocniona)
       return id
     }
     function przelacz(id,org,r){
       const u=sprawdz(id)
       wymagaj(rola(u.konto,org,r),403,'Rola niedostępna w Genesis')
+      // Przełączenie roli wewnątrz One nie omija drugiego składnika.
+      wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola wymaga logowania z drugim składnikiem')
       const nastepna=p.przelacz(id,org,r)
       uchwyty.delete(id)
-      zwiaz(nastepna,u.konto,org,r)
+      zwiaz(nastepna,u.konto,org,r,u.wzmocniona)
       return nastepna
     }
     const obowiazuje=(org,zawodnik,t,z)=>g.zgody(SYSTEM,{org,zawodnik}).filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona'
@@ -273,7 +277,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     wymagaj(uwierzytelnienie,404)
     wymagaj(zwykly(q,polaWejscia),400)
     const a=uwierzytelnienie
-    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,dostawcy:a.dostawcy(),rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
+    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
     const wynik=s=>({zeton:s.sesja,konto:s.konto,wygasa:s.wygasa,laboratoryjna:s.laboratoryjna})
     if(q.typ==='zaloguj')return wynik(a.zaloguj({dostawca:q.dostawca,dowod:q.dowod}))
     if(q.typ==='zarejestruj'){
@@ -292,12 +296,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'wyloguj':return a.wyloguj(q.zeton)
       case 'ja':{
         const k=g.kontekst(konto)
-        return {konto,nazwa:k.nazwa,laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,
+        return {konto,nazwa:k.nazwa,laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,wzmocnione:a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),
           role:k.role.map(r=>({...r,nazwa:r.org===PLATFORMA?'Platforma':g.organizacja(r.org).nazwa})),zaproszenia:g.zaproszeniaKonta(konto)}
       }
       case 'odpowiedz':return po(g.odpowiedzNaZaproszenie(konto,{org:q.org,rola:q.rola,tak:q.tak},q.klucz))
       case 'zaloz':return po(zaloz(konto,q))
-      case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola)}
+      case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]))}
       case 'mojeDane':
         wymagaj(osobowe,404)
         return {numer:konto,przeszkody:g.przeszkodyUsuniecia(konto,{konto}).map(x=>({organizacja:x.nazwa,powod:x.powod}))}
@@ -329,6 +333,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
-  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,zalegleUsuniecia:()=>osobowe?.zalegle()??0,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,
+    // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.
+    wydawcy:()=>(uwierzytelnienie?.dostawcy()??[]).map(d=>d.publiczne?.wydawca).filter(Boolean).map(a=>new URL(a).origin),
+    zalegleUsuniecia:()=>osobowe?.zalegle()??0,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

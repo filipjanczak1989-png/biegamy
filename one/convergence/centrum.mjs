@@ -4,6 +4,8 @@
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
+// Osoba zalogowana w BiegaMy.run, która nie ma jeszcze profilu One. Dowód żyje kilka minut i tylko w pamięci strony.
+let pierwsze=null,ostatniEmail=''
 const sesjeOne=new Map()
 const nazwyZakresow={plan:'Plan treningowy',treningi:'Treningi i raporty',tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',wizyty:'Wizyty w studiu'}
 const nazwyRol={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Pracownik',administrator:'Administrator',klub:'Klub',operator:'Operator'}
@@ -87,7 +89,68 @@ function wyczysc(){
   aktywna='Konto'
   sesjeOne.clear()
 }
-const zapamietaj=w=>{zeton=w.zeton}
+const zapamietaj=w=>{zeton=w.zeton;pierwsze=null}
+const kontoweLogowanie=()=>srodowisko.dostawcy.find(d=>d.publiczne)
+// Pola konta BiegaMy.run. Hasło idzie z przeglądarki wprost do dostawcy logowania, serwer One go nie widzi.
+function polaKonta(s,d){
+  const email=pole(s,'E-mail',ostatniEmail),haslo=pole(s,'Hasło'),kod=pole(s,'Kod z aplikacji (jeśli go używasz)')
+  Object.assign(email,{type:'email',autocomplete:'username'})
+  Object.assign(haslo,{type:'password',autocomplete:'current-password'})
+  Object.assign(kod,{inputMode:'numeric',autocomplete:'one-time-code'})
+  return async()=>{
+    const {dowodBiegaMy}=await import('/logowanie.mjs')
+    const w=await dowodBiegaMy(d.publiczne,{email:email.value,haslo:haslo.value,kod:kod.value})
+    ostatniEmail=email.value.trim()
+    haslo.value=kod.value=''
+    return w
+  }
+}
+// Ponowne potwierdzenie osoby przed kopią danych i usunięciem konta.
+function potwierdzenie(s){
+  const d=kontoweLogowanie()
+  if(d){
+    const dowod=polaKonta(s,d)
+    return async uzyj=>{
+      const w=await dowod()
+      try{return await uzyj({dostawca:d.nazwa,dowod:w.dowod})}finally{await w.zakoncz()}
+    }
+  }
+  const inny=srodowisko.dostawcy.find(x=>!x.laboratoryjny),pole2=pole(s,'Nowy dowód logowania','','textarea')
+  return uzyj=>uzyj({dostawca:inny.nazwa,dowod:pole2.value.trim()})
+}
+function pobierz(nazwa,tresc,typ){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([tresc],{type:typ}))
+  a.download=nazwa
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+// Czytelna wersja kopii danych. Powstaje w przeglądarce, wyłącznie z węzłów tekstowych.
+function czytelna(k){
+  const d=document.implementation.createHTMLDocument('Kopia danych BiegaMy One'),h=(r,t,x)=>{const e=d.createElement(t);if(x!==undefined)e.textContent=x;r.append(e);return e}
+  const m=d.createElement('meta')
+  m.setAttribute('charset','utf-8')
+  d.head.prepend(m)
+  function wartosc(r,v,pole){
+    if(Array.isArray(v)){
+      if(!v.length)return h(r,'span','brak')
+      const lista=h(r,'ul')
+      for(const x of v)wartosc(h(lista,'li'),x)
+    }else if(v&&typeof v==='object'){
+      const lista=h(r,'dl')
+      for(const [n,x] of Object.entries(v)){h(lista,'dt',n.replaceAll('_',' '));wartosc(h(lista,'dd'),x,n)}
+    }else if(pole==='jpeg_base64'&&typeof v==='string')h(r,'img').src='data:image/jpeg;base64,'+v
+    else h(r,'span',v===null?'brak':typeof v==='number'&&v>1e12&&v<1e13?kiedy(v):v===true?'tak':v===false?'nie':String(v))
+  }
+  h(d.body,'h1','Kopia danych BiegaMy One')
+  h(d.body,'p','Wykonano: '+kiedy(Date.parse(k.wykonano)))
+  for(const t of k.objasnienia)h(d.body,'p',t)
+  h(d.body,'h2','Konto, role i zgody')
+  wartosc(d.body,k.tozsamosc)
+  for(const s of k.dane){h(d.body,'h2',s.sekcja);wartosc(d.body,s.wiersze)}
+  const styl='body{font:16px/1.5 system-ui;max-width:60rem;margin:2rem auto;padding:0 1rem}dl{border-left:3px solid #ccc;padding-left:1rem}dt{color:#555}dd{margin:0 0 .5rem}img{max-width:20rem}'
+  return '<!doctype html>\n'+d.documentElement.outerHTML.replace('</head>','<style>'+styl+'</style></head>')
+}
 
 async function logowanie(){
   zakladki.replaceChildren()
@@ -95,18 +158,54 @@ async function logowanie(){
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const docelowi=srodowisko.dostawcy.filter(d=>!d.laboratoryjny),operator=srodowisko.dostawcy.some(d=>d.nazwa==='operator')
   if(srodowisko.laboratorium)el(widok,'p','Tryb laboratoryjny. Dane syntetyczne, logowanie próbne.','cichy')
-  if(docelowi.length){
+  if(pierwsze){
+    const s=el(widok,'section')
+    el(s,'h2','Pierwsze wejście do One')
+    el(s,'p','Twoje konto BiegaMy.run działa. Nie zakładasz nowego, tworzysz tylko profil w One. E-mail i hasło pozostają bez zmian.')
+    const nazwa=pole(s,'Jak mamy Cię nazywać w One?',pierwsze.nazwa)
+    el(s,'p','Tę nazwę zobaczą Twój trener i organizacja. Profil nie ma żadnej roli, dopóki nie przyjmiesz zaproszenia albo nie założysz organizacji.','cichy')
+    przycisk(s,'Utwórz profil One',async()=>{
+      try{zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:pierwsze.dostawca,dowod:pierwsze.dowod,nazwa:nazwa.value.trim()}))}
+      catch(e){
+        if(e.kod===400)throw e
+        pierwsze=null
+        throw Object.assign(Error(e.kod===409?'Ten profil One istnieje, ale jest zablokowany. Napisz do obsługi.':'Minęło za dużo czasu. Zaloguj się jeszcze raz.'),{kod:e.kod})
+      }
+      return 'Profil One gotowy.'
+    })
+    przycisk(s,'Wróć do logowania',async()=>{pierwsze=null},'drugi')
+    return
+  }
+  const konto=kontoweLogowanie()
+  if(konto){
+    const s=el(widok,'section')
+    el(s,'h2','Zaloguj się kontem BiegaMy.run')
+    el(s,'p','Ten sam e-mail i hasło co w BiegaMy.run. Hasło trafia wprost do logowania BiegaMy.run, serwer One go nie widzi.','cichy')
+    const dowod=polaKonta(s,konto)
+    const b=przycisk(s,'Zaloguj się',async()=>{
+      const w=await dowod()
+      try{zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:konto.nazwa,dowod:w.dowod}))}
+      catch(e){
+        // Logowanie się udało, więc odmowa One oznacza brak profilu.
+        if(e.kod!==401)throw e
+        pierwsze={dostawca:konto.nazwa,dowod:w.dowod,nazwa:w.nazwa}
+      }finally{await w.zakoncz()}
+    })
+    s.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')b.click()})
+  }
+  const probni=docelowi.filter(d=>!d.publiczne)
+  if(probni.length){
     const s=el(widok,'section')
     el(s,'h2','Zaloguj się')
-    const dostawca=docelowi.length>1?wybor(s,'Dostawca logowania',docelowi.map(d=>[d.nazwa,d.nazwa])):{value:docelowi[0].nazwa}
+    const dostawca=probni.length>1?wybor(s,'Dostawca logowania',probni.map(d=>[d.nazwa,d.nazwa])):{value:probni[0].nazwa}
     const dowod=pole(s,'Dowód logowania','','textarea')
     el(s,'p','Dowód wydaje dostawca logowania. Panel nie zna hasła ani adresu e-mail.','cichy')
     przycisk(s,'Wejdź',async()=>zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:dostawca.value,dowod:dowod.value.trim()})))
     const r=el(widok,'section')
     el(r,'h2','Pierwsze wejście')
-    const dowodR=pole(r,'Dowód rejestracji','','textarea'),id=pole(r,'Identyfikator konta'),nazwa=pole(r,'Imię lub pseudonim')
-    el(r,'p','Identyfikator: małe litery, cyfry, myślnik. Nowe konto nie ma żadnej roli, dopóki nie przyjmie zaproszenia albo nie założy organizacji.','cichy')
-    przycisk(r,'Załóż konto',async()=>zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:dostawca.value,dowod:dowodR.value.trim(),id:id.value.trim(),nazwa:nazwa.value.trim()})))
+    const dowodR=pole(r,'Dowód rejestracji','','textarea'),id=srodowisko.laboratorium?pole(r,'Identyfikator konta'):null,nazwa=pole(r,'Imię lub pseudonim')
+    el(r,'p',(id?'Identyfikator: małe litery, cyfry, myślnik. ':'')+'Nowe konto nie ma żadnej roli, dopóki nie przyjmie zaproszenia albo nie założy organizacji.','cichy')
+    przycisk(r,'Załóż konto',async()=>zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:dostawca.value,dowod:dowodR.value.trim(),...(id?{id:id.value.trim()}:{}),nazwa:nazwa.value.trim()})))
   }
   if(operator){
     const s=el(widok,'section')
@@ -120,6 +219,7 @@ const sekcje={
   async Konto(s){
     el(s,'h2',ja.nazwa)
     el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
+    el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
     const nazwa=pole(s,'Imię lub pseudonim',ja.nazwa)
     if(kontekst)przycisk(s,'Zapisz nazwę',async()=>{await gen({typ:'nazwa',nazwa:nazwa.value.trim(),klucz:klucz()});return 'Zapisano.'})
     else el(s,'p','Nazwę zmienisz po dołączeniu do organizacji.','cichy')
@@ -128,10 +228,54 @@ const sekcje={
     for(const r of ja.role){
       const w=el(s,'div','','wiersz'),czynna=kontekst&&r.org===kontekst.org&&r.rola===kontekst.rola
       el(w,'span',r.nazwa+' · '+nazwyRol[r.rola])
+      if(!ja.wzmocnione&&srodowisko.roleWzmocnione.includes(r.rola)){
+        el(w,'span','wymaga drugiego składnika','znak nie')
+        continue
+      }
       if(czynna)el(w,'span','aktywna','znak tak')
       else przycisk(w,'Przełącz',async()=>{kontekst={org:r.org,rola:r.rola};return 'Aktywna rola: '+nazwyRol[r.rola]+' w '+r.nazwa+'.'},'drugi')
     }
+    if(!ja.wzmocnione&&ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola)))
+      el(s,'p','Role z dostępem do danych innych osób otwiera logowanie z kodem z aplikacji. Włącz drugi składnik w ustawieniach konta BiegaMy.run i zaloguj się ponownie.')
+    if(kontekst)przycisk(s,'Otwórz One',async()=>{
+      let w
+      try{w=await wejscie({typ:'wejdz',org:kontekst.org,rola:kontekst.rola})}
+      catch(e){throw e.kod===403?Object.assign(Error('Ta rola nie ma ekranu w One. Zarządzasz nią tutaj.'),{kod:403}):e}
+      sessionStorage.setItem('one-wejscie',w.sesja)
+      location.assign('/')
+    })
     przycisk(s,'Wyloguj',async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc()},'drugi')
+  },
+  async 'Moje dane'(s){
+    const m=await wejscie({typ:'mojeDane'})
+    el(s,'h2','Moje dane')
+    el(s,'p','Kopia danych i usunięcie konta wymagają ponownego potwierdzenia, że to Ty.')
+    const potwierdz=potwierdzenie(s)
+    el(s,'h3','Kopia danych')
+    el(s,'p','Wszystko, co One zapisał o Tobie: konto, role, zgody, treningi, oceny, posiłki, wpisy, zdjęcia. Inne osoby występują tylko przez swoją rolę.','cichy')
+    przycisk(s,'Pobierz kopię danych',async()=>{
+      const k=await potwierdz(q=>wejscie({typ:'kopiaDanych',...q}))
+      pobierz('biegamy-one-kopia-danych.json',JSON.stringify(k,null,1),'application/json')
+      pobierz('biegamy-one-kopia-danych.html',czytelna(k),'text/html')
+      return 'Pobrano dwa pliki: do przeczytania (HTML) i do przeniesienia (JSON).'
+    })
+    el(s,'h3','Usunięcie konta One')
+    if(m.przeszkody.length){
+      for(const x of m.przeszkody)el(s,'p',x.powod==='Ostatni właściciel'?'Jesteś jedyną osobą, która zarządza organizacją '+x.organizacja+'. Przekaż rolę właściciela albo zamknij tę organizację.':x.powod+(x.organizacja?': '+x.organizacja:''))
+      return
+    }
+    const lista=el(s,'ul')
+    for(const t of ['Od razu tracisz dostęp do One, a trener i organizacje tracą dostęp do Twoich danych.','Znikają: nazwa, treningi, plany, oceny, wiadomości, posiłki, wpisy, komentarze, zdjęcia, znajomi, pojedynki.',
+      'Zostaje historia ról i zgód pod losowym numerem, bez nazwy i bez powiązania z Tobą.','Kopie zapasowe są czyszczone tak samo.','Konto BiegaMy.run działa dalej. Usuniesz je w BiegaMy.run.'])el(lista,'li',t)
+    el(s,'p','Tej operacji nie da się cofnąć. Jeśli chcesz zachować dane, najpierw pobierz ich kopię.')
+    const napis=pole(s,'Wpisz USUŃ KONTO')
+    przycisk(s,'Usuń konto na zawsze',async()=>{
+      if(napis.value.trim()!=='USUŃ KONTO')throw Error('Wpisz dokładnie: USUŃ KONTO')
+      const w=await potwierdz(q=>wejscie({typ:'usunKonto',...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()}))
+      wyczysc()
+      ostatniEmail=''
+      return w.gotowe?'Konto One i jego dane zostały usunięte.':'Konto One zostało zamknięte. Usuwanie danych dokończy się automatycznie.'
+    },'grozny')
   },
   async Zaproszenia(s){
     el(s,'h2','Zaproszenia do Ciebie')
@@ -178,6 +322,32 @@ const sekcje={
       aktywna='Konto'
       return 'Opuszczono organizację.'
     },'grozny')
+    if(kontekst.rola==='wlasciciel'){
+      el(s,'h3','Zamknięcie organizacji')
+      el(s,'p','Możliwe, gdy nie ma w niej nikogo poza Tobą. Oczekujące zaproszenia zostaną cofnięte. Zamkniętej organizacji nie da się otworzyć ponownie.','cichy')
+      przycisk(s,'Zamknij organizację',async()=>{
+        try{await gen({typ:'zamknijOrganizacje',klucz:klucz()})}
+        catch(e){throw e.kod===409?Object.assign(Error('W organizacji są jeszcze inne osoby. Najpierw zakończ ich członkostwo albo przekaż własność.'),{kod:409}):e}
+        kontekst=null
+        aktywna='Konto'
+        return 'Organizacja zamknięta.'
+      },'grozny')
+    }
+  },
+  async Moderatorzy(s){
+    const lista=await gen({typ:'moderatorzy'}),c=await gen({typ:'czlonkowie'})
+    el(s,'h2','Moderatorzy')
+    el(s,'p','Moderator widzi zgłoszone wpisy, komentarze i zdjęcia tej organizacji i decyduje o ich ukryciu. Nie widzi treningów i nie zarządza ludźmi. Własnych treści nie ocenia.','cichy')
+    if(!lista.length)el(s,'p','Nikt nie jest wyznaczony. Zgłoszenia czekają.')
+    for(const m of lista){
+      const w=el(s,'div','','wiersz')
+      el(w,'span',m.nazwa+' · od '+kiedy(m.czas))
+      if(kontekst.rola==='wlasciciel')przycisk(w,'Odwołaj',async()=>{await gen({typ:'odwolajModeratora',konto:m.konto,powod:'decyzja właściciela',klucz:klucz()});return 'Odwołano moderatora.'},'grozny')
+    }
+    const wolni=c.osoby.filter(o=>!lista.some(m=>m.konto===o.konto))
+    if(kontekst.rola!=='wlasciciel'||!wolni.length)return
+    const kogo=wybor(s,'Osoba',wolni.map(o=>[o.konto,o.nazwa+' ('+o.konto+')']))
+    przycisk(s,'Wyznacz do moderacji',async()=>{await gen({typ:'wyznaczModeratora',konto:kogo.value,klucz:klucz()});return 'Wyznaczono moderatora.'})
   },
   async Członkowie(s){
     const c=await gen({typ:'czlonkowie'})
@@ -310,10 +480,10 @@ const sekcje={
   }
 }
 function dostepne(){
-  const lista=['Konto','Zaproszenia','Nowa organizacja']
+  const lista=['Konto','Zaproszenia','Nowa organizacja','Moje dane']
   if(!kontekst)return lista
   lista.push('Organizacja')
-  if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje')
+  if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')
   if(kontekst.rola==='zawodnik')lista.push('Zgody')
   if(kontekst.rola==='trener')lista.push('Podopieczni')
   lista.push('Historia','Powiadomienia')

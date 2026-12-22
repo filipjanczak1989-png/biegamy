@@ -45,7 +45,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const aktualna=()=>{if(p.kontekst(sesja).rewizja!==uchwyt.rewizja)throw Object.assign(Error(),{kod:409})}
     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
   }
-  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css']]:[])
+  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs']]:[])
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()
@@ -100,6 +100,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     if(req.method==='GET'&&strony.has(req.url)){
       const f=strony.get(req.url)
       const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
+      const wydawcy=tozsamosc.wydawcy()
+      if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
       return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))
     }
     if(req.method==='GET'&&pliki.has(req.url)){
@@ -161,7 +163,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         wynik=await piper(q,odczyt)
         sprawdz()
       }
-      else if(typ==='czyKod')wynik=!!bilety
+      // Poza laboratorium wchodzi się wyłącznie kontem, przez stronę /genesis.
+      else if(typ==='czyKod')wynik=tozsamosc&&!tozsamosc.laboratorium?'konto':!!bilety
       // Convergence: wejście przez dostawcę uwierzytelnienia, bez sesji One.
       else if(typ==='wejscie'&&tozsamosc)wynik=tozsamosc.wejscie(p,q)
       // Kod operatora jest wyłącznie laboratoryjny. Tryb docelowy go nie przyjmuje.

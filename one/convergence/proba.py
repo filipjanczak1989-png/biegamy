@@ -27,7 +27,7 @@ def klik(p, nazwa, nr=0):
 
 def zaloguj(p, konto):
     p.goto(url + '/genesis')
-    p.get_by_label('Dowód logowania').fill(dowody[konto])
+    p.get_by_label('Dowód logowania').fill(dowody[konto].pop())
     klik(p, 'Wejdź')
     expect(p.locator('#zakladki')).to_contain_text('Konto')
 
@@ -61,7 +61,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
             # Nowa osoba: rejestracja, brak ról, własna organizacja niezależnego trenera.
             n = karta(b)
             n.goto(url + '/genesis')
-            n.get_by_label('Dowód rejestracji').fill(dowody['nowa'])
+            n.get_by_label('Dowód rejestracji').fill(dowody['nowa'].pop())
             n.get_by_label('Identyfikator konta').fill('nowa')
             n.get_by_label('Imię lub pseudonim').fill('Nowa <b>Trenerka</b>')
             klik(n, 'Załóż konto')

@@ -1,0 +1,219 @@
+"""Konto BiegaMy.run w One, w prawdziwym Chromium: logowanie tym samym e-mailem i hasłem, pierwsze wejście bez
+rejestracji, drugi składnik, przejście do ekranów One, kopia danych i usunięcie konta. Wydawca logowania jest próbny
+i działa na tym komputerze. Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
+from pathlib import Path
+from subprocess import Popen, PIPE
+from playwright.sync_api import sync_playwright, expect
+import base64, hashlib, hmac, json, os, re, struct, time
+
+zrzuty = os.environ.get('BM_ZRZUTY')
+obce, bledy, do_one = [], [], []
+
+def totp(sekret):
+    # Niezależna implementacja RFC 6238. Potwierdza zgodność próbnego wydawcy.
+    h = hmac.new(base64.b32decode(sekret), struct.pack('>Q', int(time.time()) // 30), hashlib.sha1).digest()
+    i = h[-1] & 15
+    return str((struct.unpack('>I', h[i:i + 4])[0] & 0x7fffffff) % 1000000).zfill(6)
+
+def karta(b, szer=1100, wys=900):
+    k = b.new_context(viewport={'width': szer, 'height': wys}, accept_downloads=True)
+    def trasa(route):
+        r = route.request
+        if r.url.startswith(url + '/'):
+            do_one.append((r.url, r.post_data or ''))
+            return route.continue_()
+        if r.url.startswith(wydawca + '/'):
+            return route.continue_()
+        obce.append(r.url)
+        route.abort()
+    k.route('**/*', trasa)
+    p = k.new_page()
+    # Odmowa logowania to spodziewane 400 lub 401, a nie błąd strony.
+    p.on('console', lambda m: bledy.append(m.text) if m.type == 'error' and 'the server responded with a status of 4' not in m.text else None)
+    p.on('pageerror', lambda e: bledy.append(str(e)))
+    return p
+
+def klik(p, nazwa):
+    p.get_by_role('button', name=nazwa, exact=True).first.click()
+    expect(p.locator('#widok')).to_have_attribute('aria-busy', 'false', timeout=15000)
+
+def zakladka(p, nazwa):
+    # Zakładka zaproszeń pokazuje liczbę oczekujących.
+    wzor = re.compile('^' + nazwa + r'( \(\d+\))?$')
+    p.locator('#zakladki').get_by_role('button', name=wzor).click()
+    expect(p.locator('#zakladki button[aria-current=page]')).to_have_text(wzor)
+
+def dane_konta(p, o, haslo=None, kod=None):
+    p.get_by_label('E-mail').fill(o['email'])
+    p.get_by_label('Hasło').fill(haslo or o['haslo'])
+    p.get_by_label('Kod z aplikacji').fill(kod or '')
+
+def komunikat(p, tekst):
+    expect(p.locator('#komunikat')).to_have_text(tekst)
+
+def foto(p, nazwa):
+    if zrzuty:
+        p.screenshot(path=str(Path(zrzuty) / (nazwa + '.png')), full_page=True)
+
+def numer(p):
+    zakladka(p, 'Konto')
+    t = p.locator('#widok p').first.inner_text()
+    assert t.startswith('Konto k'), t
+    return t.split()[1]
+
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
+    try:
+        url = serwer.stdout.readline().strip()
+        assert url.startswith('http://127.0.0.1:'), url
+        opis = json.loads(serwer.stdout.readline())
+        wydawca = opis['wydawca'].removesuffix('/auth/v1')
+        ania, ela, piotr, wiola = opis['konta']
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None)
+            a = karta(b, 390, 844)
+            a.goto(url + '/')
+            expect(a.locator('main')).to_contain_text('Zaloguj się tym samym kontem, którego używasz w BiegaMy.run.')
+            assert 'testow' not in a.locator('main').inner_text(), 'tryb docelowy nie pokazuje person próbnych'
+            a.get_by_role('link', name='Zaloguj się').click()
+            expect(a.locator('#widok')).to_contain_text('Zaloguj się kontem BiegaMy.run')
+            assert 'Dowód' not in a.locator('#widok').inner_text() and 'Kod operatora' not in a.locator('#widok').inner_text()
+            foto(a, 'konta-logowanie')
+            dane_konta(a, ania, 'zle-haslo')
+            klik(a, 'Zaloguj się')
+            komunikat(a, 'Nieprawidłowy e-mail lub hasło.')
+            # Pierwsze wejście: to samo konto, tylko nazwa w One.
+            dane_konta(a, ania)
+            a.get_by_label('Hasło').press('Enter')
+            expect(a.locator('#widok')).to_contain_text('Pierwsze wejście do One')
+            expect(a.get_by_label('Jak mamy Cię nazywać w One?')).to_have_value('Ania Zawodniczka')
+            foto(a, 'konta-pierwsze-wejscie')
+            klik(a, 'Utwórz profil One')
+            komunikat(a, 'Profil One gotowy.')
+            nr_ani = numer(a)
+
+            # Właścicielka ma drugi składnik. Bez kodu nie wejdzie.
+            w = karta(b)
+            w.goto(url + '/genesis')
+            dane_konta(w, wiola)
+            klik(w, 'Zaloguj się')
+            komunikat(w, 'To konto ma drugi składnik. Podaj kod z aplikacji.')
+            dane_konta(w, wiola, kod='000000')
+            klik(w, 'Zaloguj się')
+            komunikat(w, 'Nieprawidłowy kod z aplikacji.')
+            dane_konta(w, wiola, kod=totp(wiola['totp']))
+            klik(w, 'Zaloguj się')
+            klik(w, 'Utwórz profil One')
+            zakladka(w, 'Nowa organizacja')
+            w.get_by_label('Rodzaj').select_option('studio')
+            w.get_by_label('Identyfikator').fill('studio-las')
+            w.get_by_label('Nazwa').fill('Studio Las')
+            klik(w, 'Załóż')
+            zakladka(w, 'Zaproszenia organizacji')
+            w.get_by_label('Identyfikator konta').fill(nr_ani)
+            w.get_by_label('Rola w organizacji').select_option('zawodnik')
+            klik(w, 'Wyślij zaproszenie')
+            komunikat(w, 'Wysłano zaproszenie.')
+
+            zakladka(a, 'Zaproszenia')
+            klik(a, 'Przyjmij')
+            # Drugie wejście: bez pytania o nazwę, od razu to samo konto.
+            zakladka(a, 'Konto')
+            klik(a, 'Wyloguj')
+            dane_konta(a, ania)
+            klik(a, 'Zaloguj się')
+            assert numer(a) == nr_ani, 'ten sam profil po ponownym logowaniu'
+            expect(a.locator('#widok')).to_contain_text('Studio Las · Zawodnik')
+            foto(a, 'konta-role')
+
+            # Prawdziwe ekrany One na tej samej sesji.
+            a.get_by_role('button', name='Otwórz One').click()
+            expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
+            expect(a.locator('main')).to_contain_text('Studio Las')
+            assert a.evaluate("sessionStorage.length+localStorage.length") == 0, 'sesja nie zostaje w przeglądarce'
+            foto(a, 'konta-one')
+
+            # Moderator: wyznacza właścicielka, osoba widzi zmianę u siebie.
+            zakladka(w, 'Moderatorzy')
+            expect(w.locator('#widok')).to_contain_text('Nikt nie jest wyznaczony.')
+            w.get_by_label('Osoba').select_option(nr_ani)
+            klik(w, 'Wyznacz do moderacji')
+            komunikat(w, 'Wyznaczono moderatora.')
+            foto(w, 'konta-moderatorzy')
+
+            # Właścicielka nie może usunąć konta, dopóki zarządza sama. Organizacji z ludźmi nie da się zamknąć.
+            zakladka(w, 'Moje dane')
+            expect(w.locator('#widok')).to_contain_text('Jesteś jedyną osobą, która zarządza organizacją Studio Las.')
+            assert w.get_by_role('button', name='Usuń konto na zawsze').count() == 0
+            zakladka(w, 'Organizacja')
+            klik(w, 'Zamknij organizację')
+            komunikat(w, 'W organizacji są jeszcze inne osoby. Najpierw zakończ ich członkostwo albo przekaż własność.')
+
+            # Kopia danych: ponowne hasło, dwa pliki.
+            a.goto(url + '/genesis')
+            dane_konta(a, ania)
+            klik(a, 'Zaloguj się')
+            zakladka(a, 'Moje dane')
+            foto(a, 'konta-moje-dane')
+            dane_konta(a, ela)
+            klik(a, 'Pobierz kopię danych')
+            komunikat(a, 'Sesja wygasła albo dostęp się zmienił. Zaloguj się ponownie.')
+            dane_konta(a, ania)
+            pliki = []
+            a.on('download', lambda d: pliki.append(d))
+            klik(a, 'Pobierz kopię danych')
+            komunikat(a, 'Pobrano dwa pliki: do przeczytania (HTML) i do przeniesienia (JSON).')
+            for _ in range(50):
+                if len(pliki) == 2:
+                    break
+                a.wait_for_timeout(100)
+            tresc = {d.suggested_filename: Path(d.path()).read_text(encoding='utf-8') for d in pliki}
+            assert sorted(tresc) == ['biegamy-one-kopia-danych.html', 'biegamy-one-kopia-danych.json'], sorted(tresc)
+            kopia = json.loads(tresc['biegamy-one-kopia-danych.json'])
+            assert kopia['tozsamosc']['konto']['nazwa'] == 'Ania Zawodniczka'
+            for t in tresc.values():
+                assert 'Ania Zawodniczka' in t and 'Studio Las' in t and 'Wiola' not in t and ania['email'] not in t
+            h = karta(b)
+            h.set_content(tresc['biegamy-one-kopia-danych.html'])
+            expect(h.locator('h1')).to_have_text('Kopia danych BiegaMy One')
+            foto(h, 'konta-kopia')
+
+            # Usunięcie: dokładny napis i hasło.
+            dane_konta(a, ania)
+            klik(a, 'Usuń konto na zawsze')
+            komunikat(a, 'Wpisz dokładnie: USUŃ KONTO')
+            dane_konta(a, ania)
+            a.get_by_label('Wpisz USUŃ KONTO').fill('USUŃ KONTO')
+            klik(a, 'Usuń konto na zawsze')
+            komunikat(a, 'Konto One i jego dane zostały usunięte.')
+            foto(a, 'konta-po-usunieciu')
+            zakladka(w, 'Członkowie')
+            assert nr_ani not in w.locator('#widok').inner_text() and 'Ania' not in w.locator('#widok').inner_text()
+            # Konto BiegaMy.run działa dalej, a profil One zaczyna się od zera.
+            dane_konta(a, ania)
+            klik(a, 'Zaloguj się')
+            expect(a.locator('#widok')).to_contain_text('Pierwsze wejście do One')
+            klik(a, 'Utwórz profil One')
+            assert numer(a) != nr_ani
+            expect(a.locator('#widok')).to_contain_text('Nie masz jeszcze żadnej roli.')
+
+            # Droga właścicielki: organizacja jest pusta, więc można ją zamknąć i usunąć konto.
+            zakladka(w, 'Organizacja')
+            klik(w, 'Zamknij organizację')
+            komunikat(w, 'Organizacja zamknięta.')
+            zakladka(w, 'Moje dane')
+            w.get_by_label('Wpisz USUŃ KONTO').fill('USUŃ KONTO')
+            dane_konta(w, wiola, kod=totp(wiola['totp']))
+            klik(w, 'Usuń konto na zawsze')
+            komunikat(w, 'Konto One i jego dane zostały usunięte.')
+            b.close()
+        assert not obce, 'żądania poza komputer: ' + str(obce)
+        assert not bledy, bledy
+        # Serwer One nie dostał ani razu hasła, adresu e-mail ani kodu.
+        tajne = [o['haslo'] for o in opis['konta']] + [o['email'] for o in opis['konta']] + ['zle-haslo', 'refresh_token']
+        for adres, tresc in do_one:
+            assert not any(t in adres + tresc for t in tajne), 'dane logowania trafiły do serwera One: ' + adres
+        assert sum('zaloguj' in t for _, t in do_one) >= 4
+        print('Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik, ekrany One, moderator, kopia danych, usunięcie. Żądań do One: %d, poza komputer: 0.' % len(do_one))
+    finally:
+        serwer.stdin.close()
+        serwer.wait(timeout=20)

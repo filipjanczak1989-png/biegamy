@@ -200,20 +200,35 @@ async function wykonaj(akcja){
     if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
   }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false}
 }
+// Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
+function przekazana(){
+  try{
+    const s=sessionStorage.getItem('one-wejscie')
+    sessionStorage.removeItem('one-wejscie')
+    return s
+  }catch{return null}
+}
 async function wejscie(){
   if(lokalny)return pokaz()
   wyczysc()
   if(sesja)await api('wyjdz')
-  sesja=null
+  sesja=przekazana()
+  if(sesja)return pokaz()
   wybrany=null
   wyzerujTrenera()
+  const chronione=await api('czyKod')
+  if(chronione==='konto'){
+    el(root,'h1','BiegaMy One')
+    el(root,'p','Zaloguj się tym samym kontem, którego używasz w BiegaMy.run.')
+    el(root,'a','Zaloguj się','centrum-link').href='/genesis'
+    return
+  }
   // Publiczne są tylko stałe fikcyjne persony próby, niezależne od listy kont serwera.
   const konta=Object.keys(nazwy)
   el(root,'small','Środowisko testowe')
   el(root,'h1','Wybierz perspektywę')
   el(root,'a','Centrum odbioru','centrum-link').href='/odbior'
   el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
-  const chronione=await api('czyKod')
   if(chronione){
     const formularz=el(root,'form','','logowanie')
     const wybor=lista(formularz,'Konto testowe',konta.map(k=>[k,nazwy[k]+' ('+k+')']))

@@ -68,5 +68,9 @@ test('drugi składnik: rola z dostępem do cudzych danych nie otwiera się samym
   for(const rola of ['wlasciciel','trener'])assert.deepEqual([(await s.wejscie({typ:'wejdz',zeton:haslo,org:'las',rola})).s,(await s.wejscie({typ:'wejdz',zeton:kod,org:'las',rola})).s],[403,200],rola)
   assert.equal((await s.wejscie({typ:'polecenie',zeton:haslo,org:'las',rola:'wlasciciel',q:{typ:'czlonkowie'}})).s,403)
   await s.cmd(kod,'las','wlasciciel',{typ:'nadaj',konto:'wiola',rola:'zawodnik',klucz:'n'})
-  assert.equal((await s.wejscie({typ:'wejdz',zeton:await zaloguj('aal1'),org:'las',rola:'zawodnik'})).s,200,'zawodnikowi wystarcza hasło')
+  // Zawodnikowi wystarcza hasło, ale takiej sesji nie da się przełączyć w rolę trenera wewnątrz One.
+  for(const [poziom,oczekiwane] of [['aal1',403],['aal2',200]]){
+    const {sesja}=await s.toz(await zaloguj(poziom),{typ:'wejdz',org:'las',rola:'zawodnik'})
+    assert.equal((await s.post('zmien',{org:'las',rola:'trener'},sesja)).s,oczekiwane,poziom)
+  }
 })
