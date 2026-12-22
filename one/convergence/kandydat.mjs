@@ -36,7 +36,7 @@ export const BLOKADY=[
   {id:'B8',opis:'typ treningu w dzienniku i odznakach',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
   {id:'B9',opis:'zasady moderacji, druga osoba do odwołań',kto:'Filip',stopien:ODBIOR},
   {id:'B10',opis:'retencja, polityka prywatności, zgoda na dane o zdrowiu',kto:'Filip z prawnikiem',stopien:ODBIOR},
-  {id:'B11',opis:'odbiór na prawdziwym sprzęcie',kto:'Filip z lokalną Astrą',stopien:LAB},
+  {id:'B11',opis:'PWA na prawdziwym telefonie i prawdziwy zegarek. APK nie blokuje pierwszej Bety',kto:'Filip',stopien:ODBIOR},
   {id:'B12',opis:'publikacja main nie wystawia katalogu one',kto:'Filip (scalone), odbiór Astra Cloud',stopien:ODBIOR},
   {id:'B13',opis:'pojemność ponad 100 osób i sesji',kto:'lokalna Astra (przyjęte), pomiar na serwerze Filip',stopien:ODBIOR},
   {id:'B14',opis:'cel tygodnia, własne zajęcia i wejścia studia',kto:'lokalna Astra (przyjęcie)',stopien:LAB},

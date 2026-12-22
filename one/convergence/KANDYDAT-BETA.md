@@ -21,15 +21,15 @@ Dziś żadna blokada nie jest odebrana na prawdziwym środowisku.
 | B2 | Niezależny zestaw RC2 bez kalibracji | laboratoryjnie | Zero Ghosts z PASS dla `9404d563`. Scenariusze 20/20 i 15/15 w tym złożeniu | Astra Cloud | nominowany SHA, decyzja o próbie `usuwanie.mjs` (`RC2.md`) | Pełny przebieg `odbior.py` |
 | B3 | Logowanie kontem BiegaMy.run | do rzeczywistego odbioru | `genesis-logowanie`, `genesis-wydawca`, `convergence-sesje`, próba w Chromium, 17 kroków odbioru na atrapie z prawdziwym Postgresem | Filip, potem Klaudiusz | zgoda na trzeci projekt Supabase | Jedno polecenie z `one/supabase-test/SUPABASE-TEST.md` na pustym projekcie. Potem odczyt trzech ustawień produkcji |
 | B4 | Hosting | do rzeczywistego odbioru | Próba instalatora, próba usługi w ograniczeniach systemd, utrata serwera i odtworzenie przez HTTPS, pomiar dla 20, 50 i 100 osób (`one/hosting/VPS.md`) | Filip | zakup serwera, subdomena, druga lokalizacja | Instalator na prawdziwym serwerze i pierwsze próbne odtworzenie |
-| B5 | Zmiany w plikach One i Heritage przyjęte przez właścicielki | laboratoryjnie | One `900aaa12` przyjęło większość wcześniejszych prób. Nowe opisuje `CONVERGENCE.md` | lokalna Astra, Astra Cloud | publikacja RC2 | Przyjęcie albo własny odpowiednik listy z `CONVERGENCE.md` |
-| B6 | Bramka FIT decyzją operatora | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit-kontrakt`, `genesis-fit`, grupa kontrakty | lokalna Astra, odbiór Astra Cloud | B2, B4 | Dopuszczenie pierwszej organizacji na serwerze |
+| B5 | Zmiany w plikach One i Heritage przyjęte przez właścicielki | laboratoryjnie | One `900aaa12` przyjęło większość wcześniejszych prób. Rozliczenie plik po pliku i nowe próby: `CONVERGENCE.md` | lokalna Astra, Astra Cloud | publikacja RC2 | Przyjęcie albo własny odpowiednik listy z `CONVERGENCE.md` |
+| B6 | Bramka FIT decyzją operatora | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit-kontrakt`, `genesis-fit`, grupa kontrakty. Cała droga na serwerze, od polecenia operatora do wpisu w dzienniku: `hosting-gospodarz` i próba instalatora | lokalna Astra, odbiór Astra Cloud | B2, B4, decyzja o prawdziwych plikach | `biegamy-one dopusc-fit test <organizacja>` na serwerze testowym |
 | B7 | Zawodnik wycofuje własny bieg bez trenera | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, `convergence-rc2`, próba B7 z `rc2-gate/historia.mjs` | lokalna Astra, odbiór Astra Cloud | B2 | Próba z prawdziwym plikiem z zegarka |
 | B8 | Typ treningu w dzienniku i odznakach | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, grupy korekta i odznaki | lokalna Astra, odbiór Astra Cloud | B2 | Decyzja, czy „Bieg ciągły” liczy się jako Tempo |
 | B9 | Moderacja i odwołania | do rzeczywistego odbioru | Wyznaczanie osób, kolejka, decyzja z uzasadnieniem i odwołanie rozpatrywane przez inną osobę. `convergence-moderacja`, grupa moderacja | Filip | druga osoba do odwołań | Wskazanie drugiej osoby i zatwierdzenie zasad w `REGULAMIN-BETY.md` |
 | B10 | Prywatność i retencja | do rzeczywistego odbioru | Eksport i usunięcie w pięciu bazach, kopiach i drugiej lokalizacji, PASS dla ZG1 do ZG7. Projekty dokumentów w `one/dokumenty` | Filip z prawnikiem | przegląd prawny | Zatwierdzenie terminów, polityki, regulaminu, wieku i sposobu zgody na dane o zdrowiu |
-| B11 | Prawdziwy sprzęt | laboratoryjnie | Wyłącznie Linux i Chrome bez okna. Androida, Windowsa, OBS i zegarka nikt jeszcze nie sprawdził | Filip, lokalna Astra | wydanie One na urządzenia | Odbiór na telefonie, komputerze w studiu i z prawdziwym plikiem FIT |
+| B11 | PWA na prawdziwym telefonie i prawdziwy zegarek | do rzeczywistego odbioru | Chrome nie widzi przeszkód w instalacji (`proba-konta.py`). Ekrany każdej roli na szerokości telefonu, razem z podstawionymi awariami (`proba-ekranow.py`). Wyłącznie Linux i Chrome bez okna | Filip | B3, B4 | Lista „Sprawdzenie na telefonie” w `one/hosting/VPS.md`: jeden Android, jeden iPhone, jeden prawdziwy plik FIT. Google Play i APK nie blokują pierwszej Bety |
 | B12 | Publikacja `main` nie wystawia katalogu `one` | do rzeczywistego odbioru | PR #10 scalony 22.12.2026 o 10:25, wdrożenie przeszło. Test `blizna-319` z prawdziwym rsync w tym złożeniu | Filip, odbiór Astra Cloud | nic | Potwierdzenie audytorki. Katalogu `one` na `main` nie ma, więc wykluczenia nie widać jeszcze w praktyce |
-| B13 | Pojemność ponad 100 osób i sesji | do rzeczywistego odbioru | Przyjęte w One. `convergence-pojemnosc`, obciążenie 20, 50 i 100 osób | lokalna Astra, pomiar Filip | B4 | Pomiar na kupionym serwerze |
+| B13 | Pojemność ponad 100 osób i sesji | do rzeczywistego odbioru | Przyjęte w One. `convergence-pojemnosc`, obciążenie 20, 50 i 100 osób. Na Windows lokalna Astra zmierzyła przy 100 osobach naraz przestój do 7,4 s | lokalna Astra, pomiar Filip | B4 | Pomiar na kupionym serwerze, zanim testerów będzie więcej niż 20 |
 | B14 | Cel tygodnia, własne zajęcia i wejścia studia | laboratoryjnie | `convergence-cel`, `convergence-studio`, próba `proba-studia.py` w Chromium, `rc2-gate/studio.mjs` | lokalna Astra | B5 | Przyjęcie trzech kontraktów w One |
 | B15 | Plany po zmianie trenera zostają u zawodnika | laboratoryjnie | `convergence-cel`, próba B15 z `rc2-gate/historia.mjs`, ekran w `proba-studia.py` | lokalna Astra | B5 | Przyjęcie kontraktu w One |
 
@@ -43,6 +43,7 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 | Serwer | mały VPS w Unii, od około 20 zł brutto miesięcznie | B4 |
 | Druga lokalizacja kopii | inny dostawca niż serwer | B4, B10 |
 | Gdzie trafia świadek usunięć | prywatny kanał powiadomień na telefonie i skrzynka, do której serwer nie ma dostępu | B4, B10 |
+| Zatwierdzanie prawdziwych biegów z pliku FIT w Becie | tak, decyzją operatora dla konkretnej organizacji, w tym samym commicie, który otworzy Betę. Bez tej decyzji do dziennika trafiają biegi z zegarka, a plik FIT służy tylko do porównania z planem | B6 |
 | Osobna aplikacja intervals.icu dla One | tak, bo stara obsługuje użytkowników BiegaMy.run | zegarki w Becie |
 | Retencja rejestru usunięć | 90 dni | B10 |
 | Pozostałe terminy | tabela w `one/dokumenty/RETENCJA.md` | B10 |
@@ -57,7 +58,7 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 2. B5, B14 i B15: przyjęcie kontraktów. Można równolegle.
 3. B3 i B4: projekt testowy i serwer. Można zacząć od razu po zgodzie, bo nie wymagają danych użytkowników.
 4. B9 i B10: zasady i dokumenty przed zaproszeniem pierwszej osoby.
-5. B11 na wersji, która ma trafić do ludzi.
+5. B11: telefon i zegarek na serwerze testowym, na wersji, która ma trafić do ludzi.
 6. Zgoda dyrektora i osobny commit otwierający tryb `beta` (`one/hosting/decyzje.mjs`).
 
 ## Odtworzenie prób

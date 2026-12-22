@@ -70,6 +70,18 @@ biegamy-one stan
 
 Na koniec w dowolnej usłudze sprawdzającej strony ustaw co minutę adres `https://test.one.biegamy.run/zdrowie`, z powiadomieniem, gdy odpowiedź jest inna niż 200.
 
+## Sprawdzenie na telefonie
+
+Raz na Androidzie, raz na iPhonie, na serwerze testowym:
+
+1. Otwórz link z zaproszenia, zaloguj się i zaznacz „Zapamiętaj mnie na tym urządzeniu".
+2. Dodaj One do ekranu głównego. Android: menu przeglądarki, „Zainstaluj aplikację". iPhone: w Safari „Udostępnij", „Do ekranu początkowego".
+3. Zamknij aplikację i otwórz ją z ikony. Ma wejść bez hasła.
+4. „Moje konto", zakładka Zegarek: połącz zegarek i sprawdź, czy trening trafia do dziennika.
+5. Historia: wczytaj jeden prawdziwy plik FIT.
+6. Dodaj zdjęcie do wpisu.
+7. „Moje konto", zakładka Zgody: cofnij zgodę trenerowi i sprawdź na jego telefonie, że dane zniknęły.
+
 ## Na co dzień
 
 | Chcę | Polecenie |

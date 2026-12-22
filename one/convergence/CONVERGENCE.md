@@ -24,23 +24,42 @@ Opis etapów I do V jest w tym samym pliku w commicie `9404d563`.
 
 ## Zmiany w plikach obu Astr
 
-Lista policzona z porównania ze scaleniem ich gałęzi (`900aaa12` i `a63a5f5f`). Wszystkie pozostałe pliki One i Heritage są identyczne. Konflikty tych gałęzi w `panel.mjs`, `platforma.mjs`, `serwer.mjs`, `widok.mjs` i `wznow.mjs` rozwiązuje ta gałąź.
+Lista policzona z porównania ze scaleniem ich gałęzi (`1eba3cb1` i `a63a5f5f`). Wszystkie pozostałe pliki One i Heritage są identyczne. Konflikty tych gałęzi w `panel.mjs`, `platforma.mjs`, `serwer.mjs`, `widok.mjs` i `wznow.mjs` rozwiązuje ta gałąź.
 
 | Plik | Zmiana | Dla kogo |
 |---|---|---|
 | `one/platforma.mjs` | cel tygodnia, własne zajęcia i wejścia, kilometry tygodnia z dziennika, `przedluz`, `probki` | lokalna Astra |
 | `one/cele.mjs` | cel obowiązujący w danym tygodniu, zestawienie tygodni | lokalna Astra |
 | `one/terminy.mjs` | `dawne`: plany od poprzednich trenerów, tylko dla zawodnika | lokalna Astra |
-| `one/serwer.mjs` | trasy Genesis i zegarka, przycinanie odpowiedzi do zgód, dawne plany w `historiaSerii`, odświeżenie sygnałów po zmianie celu, tryb Bety w `index.html` | lokalna Astra |
+| `one/serwer.mjs` | trasy Genesis i zegarka, przycinanie odpowiedzi do zgód, dawne plany w `historiaSerii`, odświeżenie sygnałów po zmianie celu, tryb Bety w `index.html`, link „Moje konto”, manifest i ikony | lokalna Astra |
+| `one/mutacje.mjs` | `cele.mjs` na liście kopiowanych plików, bo `platforma.mjs` go importuje | lokalna Astra |
 | `one/klub.mjs` | adapter zegarka, program ćwiczeń dla terminów z cyklu i jego brak dla własnych zajęć | lokalna Astra |
 | `one/bramka-fit.mjs`, `one/plan-importu.mjs` | źródło `intervals` w dzienniku i dopasowaniu do planu | lokalna Astra |
-| `one/panel.mjs`, `one/widok.mjs` | ekrany: cel, puste studio, karnet, dawne plany, dziennik z datami, słowa w trybie Bety | lokalna Astra |
+| `one/panel.mjs`, `one/widok.mjs` | ekrany: cel, puste studio, karnet, dawne plany, dziennik z datami, słowa i komunikaty o błędach w trybie Bety, opis zgody przy przycisku | lokalna Astra |
 | `one/okres.mjs`, `one/widok-fit.mjs` | słowa w trybie Bety | lokalna Astra |
 | `one/wznow.mjs`, `one/oryginal.mjs` | rozwiązanie konfliktu; kopia próbna bez `preconnect` | lokalna Astra |
 | `one/inwentaryzacja.test.mjs` | podstawa porównania przesunięta na `main` `22628977`, bo ta gałąź go zawiera | lokalna Astra |
 | `one/heritage/most.mjs` | postęp tygodnia ostatniego biegu liczony według celu z tamtego tygodnia | Astra Cloud |
 | `one/heritage/galeria.mjs`, `one/heritage/ciaglosc.mjs` | po jednym napisie w trybie Bety | Astra Cloud |
 | `one/heritage/odbior.mjs` | korekta podaje rewizję sesji (uzgodnione wcześniej) | Astra Cloud |
+
+## Przyjęcie One `900aaa12`, plik po pliku
+
+Zakres z `one/ZERO_GHOSTS.md`: B5, B6, B7, B10 i B13. Gdy lokalna Astra przyjęła mój wcześniejszy kontrakt, wygrywa jej wersja, a moja próba znika.
+
+| Plik | Rozstrzygnięcie |
+|---|---|
+| `archiwum`, `pomiar-biegu`, `lapy`, `dziennik`, `decyzje`, `postep`, `seria-sqlite` | wersja One bez zmian |
+| `platforma` | wersja One: odejście offline, zwolnienie miejsc i kolejek, uśpione profile, 100 sesji na konto. Moje próby B5 i B10 usunięte. Zostają nowe: cel tygodnia, studio, `przedluz` |
+| `bramka-fit` | wersja One: `dopuszczona`, korekta i wycofanie własnego FIT. Dołożone źródło `intervals` |
+| `klub`, `terminy` | wersja One. Dołożone: adapter zegarka, program dla terminów z cyklu, dawne plany |
+| `serwer` | wersja One: kontrola `rozstrzygnijFit`, margines gniazd 15 s dla wspólnego hosta. Zachowane: uwierzytelnianie, polityka CSP gospodarza, router i przycinanie do zgód |
+| `widok`, `panel`, `wznow` | wersja One dla własnego FIT i laboratorium. Zachowane ekrany Heritage Preview |
+| testy One | wszystkie bez zmian, poza jedną sumą kontrolną w `inwentaryzacja.test.mjs` |
+
+`one/zero-ghosts-host.patch` nakłada się czysto na `49e5fcff`, dla którego powstał. W RC2 go nie nakładam, bo te same trzy miejsca (`srodowisko`, `proba-aktualizacji`, `hosting/gospodarz`) mają już ten kontrakt, a gospodarz pyta dodatkowo, na jakie dane wydano dopuszczenie. Bez decyzji gospodarza bramka odmawia, tak jak chciała lokalna Astra.
+
+Dwie rzeczy, które `ZERO_GHOSTS.md` zostawia otwarte, czyli usuwanie po uruchomieniu galerii medali (C13) i stare kopie bez aktualnego rejestru, zamknęło Zero Ghosts z niezależnym PASS dla `9404d563`. RC2 powtarza te próby.
 
 ## Nowe kontrakty do przyjęcia
 
@@ -67,7 +86,9 @@ Własne zajęcia są wzorem dla istniejącego `cyklGrafiku`. Rezerwuje się dopi
 
 **Zgody w odpowiedziach (A4, A23).** `genesis.przytnijOdpowiedz` usuwa tętno bez zgody na tętno, a cel, numery zleceń i porównanie z planem bez zgody na plan. Docelowo powinno to robić samo One.
 
-**Tryb Bety.** `tozsamosc(..., {beta:'Zamknięta Beta'})` daje `data-beta` na stronie i zamyka `importuj` (403). W laboratorium nic się nie zmienia.
+**Tryb Bety.** `tozsamosc(..., {beta:'Zamknięta Beta'})` daje `data-beta` na stronie, zamyka `importuj` (403) i włącza instalację na telefonie (`convergence/aplikacja.mjs`). Przy logowaniu kontem BiegaMy.run w nagłówku jest link „Moje konto”. W laboratorium nic się nie zmienia.
+
+**Rodzaj danych przy dopuszczeniu FIT (B6).** `decyzjaImportu(g, sesja, tryb)`: dopuszczenie na dane syntetyczne nie otwiera bramki w Becie. Trybu dla prawdziwych biegów Genesis nie zna, dopóki nie zdecyduje dyrektor.
 
 ## Zadania
 
@@ -80,7 +101,9 @@ Lokalna Astra (One). Przyjęte w `900aaa12`: A1, A2, A12, A13, A14, A18, A19, A2
 - **A26.** Grafik studia ma granicę 250 pozycji razem z terminami minionymi. Przy 30 zajęciach w tygodniu wystarcza na 8 tygodni. Potrzebne archiwum minionych terminów.
 - **A27.** Nowe studio nie ma stanowisk i nie ma polecenia, żeby je dodać. Do Bety nie jest to potrzebne.
 - **A28.** Tempo docelowe nie ma polecenia. Dopóki go nie ma, ekran go nie pokazuje.
-- **A16, A17, A11, A22.** Bez zmian: komunikat po odmowie FIT, powrót do pierwszego pliku po korekcie startu, panel właściciela w pakiecie Coach Pro, przycisk „Przywróć dostęp trenerowi” u osoby bez trenera.
+- **A22.** Zrobione w `panel.mjs`: `wlasne` mówi, czy osoba ma trenera (`maTrenera`), a bez trenera nie ma przycisku.
+- **A29.** Członek klubu widzi tylko wydarzenia, a One nie ma polecenia, żeby je dodać. Do Bety ta rola nie jest potrzebna.
+- **A16, A17, A11.** Bez zmian: komunikat po odmowie FIT, powrót do pierwszego pliku po korekcie startu, panel właściciela w pakiecie Coach Pro.
 - **A7, A8.** Etapy wygaszania duplikatów i pakiety startowe.
 
 Astra Cloud (Heritage i odbiór).
@@ -121,4 +144,4 @@ node one/convergence/start.mjs --demo --konta     # ręcznie: adres, konta i has
 
 ## Czego ta gałąź nie dowodzi
 
-Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Połączenia z prawdziwym projektem Supabase i intervals.icu. Działania na prawdziwym serwerze i pod systemd. Zachowania na danych rzeczywistych. Gotowości do Bety: RC2 czeka na niezależny odbiór.
+Prób na prawdziwym telefonie, Windowsie, OBS ani innym fizycznym sprzęcie. Połączenia z prawdziwym projektem Supabase i intervals.icu. Działania na prawdziwym serwerze i pod systemd. Zachowania na danych rzeczywistych. Gotowości do Bety: RC2 czeka na niezależny odbiór.
