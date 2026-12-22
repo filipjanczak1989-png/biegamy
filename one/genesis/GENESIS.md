@@ -6,13 +6,16 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 
 | Plik | Zakres |
 |---|---|
-| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 14 typów, dziennik dopisywany z łańcuchem skrótów |
+| `zdarzenia.mjs` | Wspólny kontrakt zdarzeń: stała koperta, zamknięty katalog 27 typów, dziennik dopisywany z łańcuchem skrótów, treść osobowa obok łańcucha |
 | `genesis.mjs` | Konta, organizacje, role, relacje zawodnik–trener, wersjonowane zgody, decyzja `moze`, historia członkostwa, rewizja dostępu |
 | `zrodla.mjs` | Mapa autorytatywnych źródeł danych dla Genesis, One i Heritage |
 | `migracja.mjs` | Próbna migracja rekordów syntetycznych z One i laboratorium Heritage |
 | `most-one.mjs` | Most do platformy One: dane One odtwarzane z Genesis oraz straż sesji wiążąca sesję z rewizją konta i zakresami zgód |
 | `most-heritage.mjs` | Adapter autoryzacji dla portów Heritage |
-| `mutacje.mjs` | 46 mutacji reguł, wszystkie muszą być wykryte przez testy |
+| `uwierzytelnienie.mjs` | Kontrakt dostawcy logowania i sesje tożsamości |
+| `dostawca-biegamy.mjs` | Adapter istniejącego logowania BiegaMy.run (klucze publiczne, bez sieci w trakcie sprawdzania) |
+| `baza-v4.mjs` | Baza zapisana poprzednim kodem, do testów podnoszenia wersji |
+| `mutacje.mjs` | 172 mutacje reguł, wszystkie muszą być wykryte przez testy. Argument zawęża przebieg do pliku albo zakresu |
 
 ## Zasady modelu
 
@@ -50,7 +53,7 @@ Wymaga Node 24.12.0 i strefy Europe/Warsaw, jak reszta One.
 
 ## Czego jeszcze nie ma
 
-Logowania (zostaje w One), trasy HTTP, podłączenia do Heritage, prawdziwych danych, usuwania kont i retencji. Most działa obok One: `serwer.mjs` nadal tworzy platformę z `dane.mjs`. Podłączenie wymaga jednej zmiany po stronie integracji One: budowania danych przez `daneOne` i kierowania żądań przez `straz`.
+Prawdziwych danych, połączenia z produkcyjnym logowaniem, terminu przechowywania dowodów zgód i niezależnego audytu.
 
 ## Ograniczenia mostu
 
@@ -119,3 +122,41 @@ Wartości `rzeczywisty` nie ma w kontrakcie i Genesis ją odrzuca. Jej dodanie w
 `daneOne` podaje dla każdego zawodnika `okresy:{plan,treningi}`: numer ostatniej decyzji wobec bieżącego trenera. One wiąże z nim to, co trener widzi. Bez tego ponowna zgoda na treningi odsłaniała importy zatwierdzone przed jej cofnięciem.
 
 Testy 48, mutacje 81, wszystkie wykryte.
+
+## Pakiet V: logowanie BiegaMy.run, usunięcie konta, kopia danych, moderatorzy (22.12.2026)
+
+### Zdarzenia w schemacie 2
+
+Pola z treścią o osobie (`USUWALNE`: nazwa, powody, odcisk logowania, skróty migracji) nie wchodzą do łańcucha. Trafia tam zobowiązanie `skrót(pole, sól, treść)`, a treść z solą leży w `g_tresci`. Podobnie treść żądania o danym kluczu: zostaje tylko solony skrót do rozpoznania powtórki.
+
+`sprawdz()` odróżnia: `kontrakt`, `numeracja`, `skrot`, `tresc` (podmieniona), `brak tresci` (skasowana bez usunięcia konta), `tresc po usunieciu`, `tresc bez zdarzenia`.
+
+Schemat 1 jest czytany i nigdy nieprzepisywany. Konto z takimi wpisami nie da się usunąć, bo jego treść jest częścią łańcucha. Istnieje wyłącznie w laboratorium.
+
+### Usunięcie konta
+
+- `usunKonto(autor,{konto,powod})`: osoba tylko siebie (`decyzja-uzytkownika`), operator innych (`decyzja-operatora`), system także `konto-macierzyste` i `odtworzenie-kopii`. Jedna transakcja: koniec relacji, zgód, zaproszeń i ról, odcięcie logowania, skasowanie treści.
+- `przeszkodyUsuniecia`: ostatni właściciel, ostatni operator, konto sprzed schematu 2.
+- `zamknijOrganizacje(autor,{org})`: gdy nie ma w niej nikogo poza właścicielem. Do zamkniętej organizacji nikt nie wraca.
+- `doWyczyszczenia({mapa})` i `odnotujWyczyszczenie({konto,mapa})`: pozostałe moduły potwierdzają pracę według wersji swojej mapy danych. Nowa wersja mapy ponawia czyszczenie.
+- Usunięte konto nie wraca przez polecenia, stare klucze ani ponowną migrację (stan `usuniety` w planie migracji).
+- Dziennik zachowuje zdarzenia, czasy i numery. `PRAGMA secure_delete` nadpisuje skasowaną treść w pliku.
+
+### Kopia danych
+
+`eksport(autor,{konto})`: konto, logowanie, role, zgody i historia. Inne osoby występują przez rolę. Powód, który ktoś wpisał o sobie, nie trafia do kopii drugiej strony.
+
+### Logowanie
+
+- Wynik dostawcy może nieść `poziom` (aal1, aal2), `kiedy` (czas podania hasła) i `znak` (skrót podpisanej treści).
+- Dowód otwiera sesję najwyżej raz. Jedno konto ma do 10 sesji, najstarsza ustępuje nowej.
+- `dopuszczaRole(zeton,rola)`: trener, właściciel, administrator i operator wymagają aal2.
+- `potwierdzPonownie(zeton,{dostawca,dowod})`: ta sama osoba, hasło podane w ciągu 5 minut.
+- Poza laboratorium numer konta nadaje Genesis. Wybrana nazwa zostałaby w dzienniku na zawsze.
+- `dostawca-biegamy.mjs`: opis i warunki podłączenia w `one/convergence/KONTA-BIEGAMY.md`.
+
+### Moderatorzy
+
+`wyznaczModeratora`, `odwolajModeratora`, `moderatorzy` oraz `moze(... 'moderacja.prowadz')`. Wyznacza właściciel organizacji albo operator. Z żadnej roli nie wynika prawo do moderacji, a z moderacji nie wynika nic innego. Utrata ostatniej roli w organizacji kończy wyznaczenie, a powrót go nie przywraca.
+
+Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 70, mutacje 172, wszystkie wykryte.
