@@ -1,5 +1,7 @@
 # BiegaMy One Demo • PWA
 
+Osobny skrót **Czesław Live** ma [własną instrukcję i macierz kompatybilności](CZESLAW_LIVE.md).
+
 ## Dla Filipa
 
 Na tym komputerze otwórz **BiegaMy One Demo** na pulpicie. Skrót uruchamia lokalną aplikację bez terminala. Jeśli Chrome zaproponuje instalację, wybierz **Zainstaluj** i potwierdź. Po komunikacie **Dostępna offline** możesz zamknąć okno. Skrót na pulpicie uruchamia ponownie serwer, ikona zainstalowanej PWA otwiera też zapis offline.

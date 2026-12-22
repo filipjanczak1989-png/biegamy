@@ -249,12 +249,25 @@ try{
     await cdp('Page.navigate',{url:url+'world/index.html'})
     await az("document.querySelector('#start:enabled')")
     await foto('world')
-    await js("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
+    const pelna=process.argv.includes('--800')
+    if(pelna)await js("document.querySelector('#tryb').value='rower';document.querySelector('#tryb').dispatchEvent(new Event('change'));document.querySelector('#kadencja').value=120")
+    await js("document.querySelector('#naped').value='symulator'; document.querySelector('#naped').dispatchEvent(new Event('change')); document.querySelector('#start').click()")
     await wait(5500)
     assert.ok(await js("parseInt(document.querySelector('#metry').innerText)>0"))
     console.log('World',await js("document.querySelector('#metry').innerText+' '+document.querySelector('#info').textContent+' '+document.querySelector('canvas').dataset.pomiar"))
     await foto('trasa')
-    await js("document.querySelector('#stop').click()")
+    if(pelna){
+      for(let i=0;i<165;i++){
+        const w=await js("({m:document.querySelector('#metry').innerText,p:document.querySelector('#pauza').textContent,gra:document.body.classList.contains('gra')})")
+        if(i%20===0)console.log(i,w.m)
+        if(!w.gra||w.p==='Wznów')break
+        await wait(1000)
+      }
+      await foto('meta')
+      console.log(await js("document.querySelector('canvas').dataset.pomiar.slice(0,480)"))
+      assert.match(await js("document.querySelector('#info').textContent"),/wynik w grze · 800 m/)
+      assert.equal(await js("JSON.parse(localStorage.getItem('bm-live-run-v1')).historia.length"),2)
+    }else await js("document.querySelector('#stop').click()")
   }
 
   console.log('Odmowa uszkodzonej wersji, komunikat, aktywacja i zachowanie danych OK')
