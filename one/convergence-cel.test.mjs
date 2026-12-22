@@ -49,7 +49,7 @@ test('cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześni
   let ania=await x.wejdz('ania')
   await s.ok('celTygodnia',{metry:24000,wersja:0},ania)
   await s.her(ania,zatwierdzenie(await x.bieg('ania',ania,PON),'k1'))
-  assert.deepEqual((await s.ok('wlasne',{},ania)).metry,[12000],'kilometry tygodnia liczy dziennik')
+  assert.deepEqual((await s.ok('wlasne',{tydzien:true},ania)).metry,[12000],'kilometry tygodnia liczy dziennik')
   const pulpit=async()=>(await s.ok('pulpit',{cel:'ania',tekst:'',strona:0},await x.wejdz('piotr','trener'))).profil
   assert.deepEqual((await pulpit()).metry,[12000],'trener widzi ten sam postęp')
   const heritage=async()=>{const w=await x.sport(ania);return [w.celOne,w.celImportu.procent,w.post.dystans?.procent??null]}
@@ -70,7 +70,7 @@ test('cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześni
   const po=await s.ok('celTygodnia',{metry:60000,wersja:4},ania)
   assert.deepEqual(po.historia,[['2026-12-21',30000],['2026-12-28',60000]])
   assert.deepEqual(po.tygodnie,[{od:'2026-12-21',metry:[12000],cel:30000}])
-  assert.deepEqual([(await s.ok('wlasne',{},ania)).metry,(await pulpit()).metry],[[],[]],'nowy tydzień zaczyna od zera')
+  assert.deepEqual([(await s.ok('wlasne',{tydzien:true},ania)).metry,(await pulpit()).metry],[[],[]],'nowy tydzień zaczyna od zera')
   assert.deepEqual(await heritage(),[60000,40,0],'tydzień ostatniej aktywności ma swój cel, 12 z 30 km')
   await x.restart()
   ania=await x.wejdz('ania')

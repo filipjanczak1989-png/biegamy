@@ -76,9 +76,11 @@ export function terminy(db,wycofajImport,wlasnyFit){
   function dawne(p,s){
     const k=p.kontekst(s)
     wymagaj(k.rola==='zawodnik',403)
+    const jednostki=otrzymane.all(k.org,k.konto,p.rozmowa(s,k.konto)??'')
+    if(!jednostki.length)return []
     // Numer biegu powtarza się u kolejnych trenerów, więc wykonanie wskazuje para trener i bieg.
     const wykonane=new Map(p.wykonaj(s,'porownaj').wpisy.filter(w=>w.dostawca==='fit').map(w=>[JSON.stringify([w.trener,w.bieg]),w.metry]))
-    return otrzymane.all(k.org,k.konto,p.rozmowa(s,k.konto)??'').map(({trener,...w})=>{
+    return jednostki.map(({trener,...w})=>{
       const metry=wykonane.get(JSON.stringify([trener,w.id]))
       return {...w,dawny:true,...(metry===undefined?{}:{wykonano:metry})}
     })

@@ -8,9 +8,9 @@ Najmniejszy sensowny wystarczy, także dla 100 osób.
 
 | Osób naraz | Zwykły ruch | Wszyscy w tej samej sekundzie | Procesor | Pamięć One | Bazy | Kopia zatrzymuje One na | Wystarcza |
 |---|---|---|---|---|---|---|---|
-| 20 | 52 ms | 0,9 s | 5 % jednego rdzenia | 0,4 GB | 7 MB | 0,1 s | 1 rdzeń, 2 GB |
-| 50 | 50 ms | 1,9 s | 9 % | 0,4 GB | 16 MB | 0,2 s | 1 rdzeń, 2 GB |
-| 100 | 50 ms | 3,5 s | 17 % | do 1 GB, działa też przy 0,55 GB | 31 MB | 0,3 s | 2 rdzenie, 4 GB |
+| 20 | 54 ms | 0,9 s | 5 % jednego rdzenia | 0,4 GB | 7 MB | 0,1 s | 1 rdzeń, 2 GB |
+| 50 | 52 ms | 1,9 s | 11 % | 0,4 GB | 16 MB | 0,2 s | 1 rdzeń, 2 GB |
+| 100 | 54 ms | 3,9 s | 18 % | do 1 GB, działa też przy 0,55 GB | 31 MB | 0,4 s | 2 rdzenie, 4 GB |
 
 Pomiar: `node one/hosting/pomiar.mjs`, prawdziwy serwer One, 2 rdzenie 2,3 GHz, każda osoba z historią 300 biegów z zegarka. „Zwykły ruch" to czas, w którym mieści się 95 % odpowiedzi, gdy każdy co kilka sekund otwiera inny ekran. „Wszyscy w tej samej sekundzie" to najcięższy ekran, czyli dziennik sportowy. „Naraz" znaczy z otwartym One w tej samej minucie. Sto zaproszonych osób prawie nigdy nie będzie naraz. Zdjęcia nie były mierzone: każde zajmuje do 1 MB w bazach i w każdej kopii.
 

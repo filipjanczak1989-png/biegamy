@@ -97,7 +97,7 @@ async function jeden(n,biegow,sekund,sterta){
       await one('zegarek',{typ:'powrot',kod:icu.wydaj('i'+(zawodnicy.indexOf(x)+1)),stan:new URL(zgoda).searchParams.get('state')},s)
     }
     await zapytaj('zegarki')
-    const ekrany={zawodnik:()=>[[['wlasne'],['porownaj']],[['historiaSerii']],[['skrzynka']],[['heritage',{typ:'stan'}]],[['heritage',{typ:'sport'}]],[['zegarek',{typ:'stan'}]],[['genesis',{typ:'zgody'}]]],
+    const ekrany={zawodnik:()=>[[['wlasne',{tydzien:true}],['porownaj']],[['historiaSerii']],[['skrzynka']],[['heritage',{typ:'stan'}]],[['heritage',{typ:'sport'}]],[['zegarek',{typ:'stan'}]],[['genesis',{typ:'zgody'}]]],
       trener:x=>{const cel=zawodnicy[trenerzy.indexOf(x)].konto;return [[['pulpit']],[['plan']],[['raportBiegu',{cel}]],[['raportSerii',{cel}]]]}}
     const los=(()=>{let z=12345;return()=>(z=(z*1103515245+12345)%2147483648)/2147483648})()
     const przed=await zapytaj('stan'),koniec=performance.now()+sekund*1000,start=performance.now()

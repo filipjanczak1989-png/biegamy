@@ -111,7 +111,7 @@ Trzy błędy, które wyszły dopiero w tych próbach i są naprawione: Caddy prz
 
 ## Znane granice
 
-- Kopia zatrzymuje One na ułamek sekundy: 0,3 s przy 100 osobach. Czas rośnie z rozmiarem baz. Gdy przez zdjęcia urosną do gigabajtów, będą to sekundy, a nadzór pokaże opóźnienie. Wtedy zdjęcia trzeba wynieść z bazy.
+- Kopia zatrzymuje One na ułamek sekundy: 0,4 s przy 100 osobach. Czas rośnie z rozmiarem baz. Gdy przez zdjęcia urosną do gigabajtów, będą to sekundy, a nadzór pokaże opóźnienie. Wtedy zdjęcia trzeba wynieść z bazy.
 - Najcięższy ekran (dziennik sportowy) liczy się od nowa przy każdym otwarciu: 40 ms przy 300 biegach, 0,4 s przy 2500.
 - Logowanie przyjmuje najwyżej 120 wejść na minutę. Pierwszego dnia zaproszenia lepiej wysyłać partiami.
 

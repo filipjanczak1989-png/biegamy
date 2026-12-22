@@ -908,7 +908,7 @@ async function pokaz(){
   }
   else if(t==='operator')await operator()
   else if(t==='zawodnik'){
-    const a=await api('wlasne')
+    const a=await api('wlasne',{tydzien:true})
     karta(a)
     celZawodnika(a)
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
