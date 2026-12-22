@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs'
-import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {przebieg} from './przebieg.mjs'
 
 // Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
 // Poza listą, bo usunięcie nie zmienia wyniku: kontrola trybu w dopusc (tę samą odmowę 400 daje koperta zdarzenia).
@@ -190,17 +190,19 @@ const wybor=process.argv[2]??''
 const [od,po]=/^\d+-\d+$/.test(wybor)?wybor.split('-').map(Number):[1,Infinity]
 const wybrane=lista.filter(([plik],i)=>i+1>=od&&i+1<=po&&(!wybor||od>1||po<Infinity||plik===wybor))
 if(!wybrane.length)throw Error('Brak mutacji dla: '+wybor)
+// Zestaw musi przejść bez zmian. Inaczej każda mutacja wyglądałaby na wykrytą.
+if(!(await przebieg(testy)).czysty)throw Error('Testy nie przechodzą na kodzie bez mutacji')
 let przezyly=0
 for(const [plik,z,na] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
   writeFileSync(adres,oryginal.replace(z,na))
   let wynik
-  try{wynik=spawnSync(process.execPath,['--no-warnings','--test','--test-timeout=30000',...testy],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})}
+  try{wynik=await przebieg(testy,{test:30000})}
   finally{writeFileSync(adres,oryginal)}
-  const wykryta=wynik.status!==0
+  const wykryta=!wynik.czysty
   if(!wykryta)przezyly++
-  console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' '))
+  console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' ')+(wynik.poLimicie?' · limit czasu':''))
 }
 console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
 process.exitCode=przezyly?1:0
