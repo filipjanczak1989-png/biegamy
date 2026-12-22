@@ -108,32 +108,55 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Moderacja'){
     const po=Number.isSafeInteger(przed)?przed:0
-    const {zdjecia,zgloszenia}=await api('heritage',{typ:'kolejka',po})
+    const {zdjecia,zgloszenia,odwolania=[]}=await api('heritage',{typ:'kolejka',po})
+    if(odwolania.length)el(root,'h2','Odwołania dotyczące zdjęć')
+    for(const d of odwolania){
+      const a=el(root,'article')
+      el(a,'p',d.powod||'Brak wcześniejszego uzasadnienia')
+      el(a,'p',d.wniosek+' · Plik usunięty. Oceniasz uzasadnienie.')
+      const p=pole(a,'Odpowiedź dla autora')
+      p.maxLength=280
+      for(const uznano of [true,false])przycisk(a,uznano?'Uwzględnij odwołanie':'Podtrzymaj decyzję',async()=>{
+        if(!p.value.trim())return p.focus()
+        await api('heritage',{typ:'rozpatrzFoto',id:d.id,uznano,powod:p.value})
+        await dalej()
+      })
+    }
     el(root,'h2','Zdjęcia oczekujące')
     if(!zdjecia.length)el(root,'p','Brak zdjęć do oceny.')
     for(const z of zdjecia){
       const a=el(root,'article')
       obraz(a,'Miniatura do oceny').src=src(z.jpeg)
+      const opis=pole(a,'Powód odrzucenia dla autora')
+      opis.maxLength=280
       for(const tak of [true,false])przycisk(a,tak?'Zatwierdź zdjęcie':'Odrzuć zdjęcie',async()=>{
-        await api('heritage',{typ:'ocenFoto',id:z.id,tak})
+        if(!tak&&!opis.value.trim())return opis.focus()
+        await api('heritage',{typ:'ocenFoto',id:z.id,tak,...(tak?{}:{powod:opis.value})})
         await dalej()
       })
     }
     el(root,'h2','Zgłoszenia')
     if(!zgloszenia.length)el(root,'p','Brak zgłoszeń na tej stronie.')
-    for(const {id,komentarz,nr,wersja,tresc,powody,ukryty} of zgloszenia){
+    for(const {id,komentarz,nr,wersja,tresc,powody,ukryty,wniosek,powod,wylaczony} of zgloszenia){
       const a=el(root,'article')
       el(a,'small',(komentarz?'Komentarz':'Wpis')+' · '+(ukryty?'ukryty':'widoczny')+' · decyzje '+nr)
       el(a,'h3',tresc)
       el(a,'p',powody)
+      if(wniosek)el(a,'p','Odwołanie · '+wniosek+' · Pierwsza decyzja · '+powod)
+      if(wylaczony){el(a,'p','Odwołanie wymaga innego moderatora.');continue}
       const opis=pole(a,'Uzasadnienie decyzji')
       opis.maxLength=280
       const b=przycisk(a,ukryty?'Przywróć treść':'Ukryj treść',async()=>{
         await api('heritage',{typ:'decyzja',id,komentarz,nr,wersja,ukryty:!ukryty,powod:opis.value})
         await otworz(0)
       })
-      b.disabled=true
-      opis.oninput=()=>{b.disabled=!opis.value.trim()}
+      const przyciski=[b]
+      if(wniosek)przyciski.push(przycisk(a,'Podtrzymaj decyzję',async()=>{
+        await api('heritage',{typ:'decyzja',id,komentarz,nr,wersja,ukryty:true,powod:opis.value})
+        await otworz(0)
+      }))
+      opis.oninput=()=>{for(const p of przyciski)p.disabled=!opis.value.trim()}
+      opis.oninput()
     }
     if(po)przycisk(root,'Poprzednie zgłoszenia',()=>otworz(po-20))
     if(zgloszenia.length===20)przycisk(root,'Dalsze zgłoszenia',()=>otworz(po+20))
@@ -378,6 +401,46 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       if(pokaz.disabled)pokaz.checked=false
     }
     w.onchange()
+    const panel=el(root,'details')
+    el(panel,'summary','Moje decyzje i odwołania').style.minHeight='44px'
+    const wynik=el(panel,'section')
+    wynik.setAttribute('aria-live','polite')
+    async function historia(po){
+      wynik.replaceChildren()
+      el(wynik,'p','Pobieranie decyzji…')
+      let dane
+      try{dane=await api('heritage',{typ:'mojeDecyzje',po})}
+      catch{
+        wynik.replaceChildren()
+        el(wynik,'p','Nie można odczytać decyzji. Sprawdź dostęp do organizacji.')
+        przycisk(wynik,'Ponów',()=>historia(po))
+        return
+      }
+      wynik.replaceChildren()
+      if(!dane.length)el(wynik,'p','Brak decyzji na tej stronie.')
+      for(const d of dane){
+        const a=el(wynik,'article')
+        el(a,'h3',d.typ+' · '+(d.ukryty?'Ograniczono widoczność':'Zezwolono'))
+        el(a,'small',new Date(d.czas).toLocaleString('pl-PL'))
+        el(a,'p',d.powod||'Bez dodatkowego uzasadnienia')
+        if(d.ukryty&&d.typ==='Zdjęcie')el(a,'p','Plik usunięto. Odwołanie dotyczy decyzji. Ponowne dodanie wymaga oceny.')
+        if(d.odwolanie){
+          const w=d.odwolanie.wynik
+          el(a,'p','Odwołanie · '+d.odwolanie.powod)
+          el(a,'p',w?(w.uznano?'Uwzględniono · ':'Podtrzymano decyzję · ')+w.powod:'Czeka na innego moderatora')
+        }
+        if(d.mozna){
+          const powod=lista(a,'Powód odwołania',['Pomyłka','Pominięty kontekst','Niewłaściwa zasada'].map(v=>[v,v]),'Pomyłka')
+          przycisk(a,'Złóż odwołanie',async()=>{
+            await api('heritage',{typ:'odwolanie',id:d.id,powod:powod.value})
+            await historia(po)
+          })
+        }
+      }
+      if(po)przycisk(wynik,'Nowsze decyzje',()=>historia(po-20))
+      if(dane.length===20)przycisk(wynik,'Starsze decyzje',()=>historia(po+20))
+    }
+    panel.ontoggle=()=>{if(panel.open)historia(0)}
     function odznakiProfilu(a,o){
       if(!o?.odznaki?.length)return
       el(a,'small','Odznaki publiczne')
