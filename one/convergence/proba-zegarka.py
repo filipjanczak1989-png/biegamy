@@ -1,10 +1,11 @@
 """Zegarek w Control Center, w prawdziwym Chromium: informacja o danych, zgoda u próbnego intervals.icu w nowej karcie,
-powrót, lista treningów, decyzja o parze z dwóch urządzeń, wklejenie kodu bez wspólnego kanału i rozłączenie.
+powrót, lista treningów, decyzja o parze z dwóch urządzeń, biegi z zegarka na ekranach One, wklejenie kodu bez wspólnego kanału
+i rozłączenie. Serwer działa jak w Becie, więc One nie może nazywać tych biegów próbnymi.
 Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
-import json, os
+import json, os, re
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy, adresy = [], [], []
@@ -42,7 +43,7 @@ def wejdz(p, dowod):
     klik(p, 'Wejdź')
     zakladka(p, 'Zegarek')
 
-with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
         dowody = json.loads(serwer.stdout.readline())
@@ -77,6 +78,28 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek'], cwd=Path(
             klik(a, 'To ten sam trening')
             expect(a.locator('#komunikat')).to_have_text('Został jeden wpis.')
             expect(widok).not_to_contain_text('Czekają na Twoją decyzję')
+            # Te same biegi w One: dziennik na ekranie głównym i porównanie z planem w historii.
+            o = karta(b, 390, 844)
+            wejdz(o, dowody['b2'][1])
+            zakladka(o, 'Konto')
+            o.get_by_role('button', name='Otwórz One', exact=True).click()
+            expect(o.locator('main')).to_have_attribute('aria-busy', 'false', timeout=20000)
+            expect(o.locator('main')).to_contain_text('Twój dziennik biegów')
+            expect(o.locator('.importy details')).to_have_count(10)
+            expect(o.locator('.importy details summary').first).to_have_text(re.compile(r'^Zegarek · 20\d\d-\d\d-\d\d · 8,24 km · wersja 1$'))
+            expect(o.locator('.importy')).not_to_contain_text('Wkład do celu')
+            o.get_by_role('button', name='Pokaż wcześniejsze biegi · 51', exact=True).click()
+            expect(o.locator('.importy details')).to_have_count(20)
+            daty = [t.split(' · ')[1] for t in o.locator('.importy details summary').all_inner_texts()]
+            assert daty == sorted(daty, reverse=True), daty
+            for ekran in ['tydzień', 'Historia']:
+                if ekran == 'Historia':
+                    o.locator('main').get_by_role('button', name='Historia', exact=True).click()
+                    expect(o.locator('main h1')).to_have_text('Historia')
+                    expect(o.locator('main')).to_have_attribute('aria-busy', 'false', timeout=20000)
+                slowa = re.findall('.*(?:testow|próbn|próby|symulac|demonstrac|na tym komputerze).*', o.locator('body').inner_text(), re.I)
+                assert not slowa, (ekran, slowa)
+                foto(o, 'zegarek-one-' + ekran)
             klik(a, 'Pobierz teraz')
             expect(widok).to_contain_text('Ostatnio sprawdzono', timeout=20000)
             klik(a, 'Rozłącz zegarek')
@@ -110,7 +133,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek'], cwd=Path(
         # Token i sekret aplikacji nie przechodzą przez przeglądarkę.
         assert not [u for u in adresy if 'sekret' in u[0] + u[1] or 'zt-' in u[0] + u[1]]
         assert not [u for u in adresy if u[0].startswith(icu) and '/api/' in u[0]], 'przeglądarka rozmawia z intervals.icu tylko na stronie zgody'
-        print('PROBA zegarek: zgoda, powrót, lista, decyzja, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0')
+        print('PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=20)

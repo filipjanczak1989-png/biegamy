@@ -41,7 +41,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
     return s
   }
   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
-  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia','Próby One','Bez aktywnej reguły','Odkryte ukryte odznaki'])
+  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia',...(document.documentElement.hasAttribute('data-beta')?[]:['Próby One']),'Bez aktywnej reguły','Odkryte ukryte odznaki'])
   const progi={pierwsza_5tka:5,dwucyfrowy:10,half_marathon:21,ultra:50}
   const prog=Object.entries(progi).find(([id,km])=>km*1000>maksimum&&widoczne.some(b=>b.id===id))
   if(prog){

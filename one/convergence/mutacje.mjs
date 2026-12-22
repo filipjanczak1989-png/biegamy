@@ -382,7 +382,11 @@ const lista=[
   ["tozsamosc.mjs","wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)","wzorcowe.has(w.zajecia)",T],
   ["tozsamosc.mjs","wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)","wzorcowe.has(w.q?.wzor)",T],
   ["tozsamosc.mjs","przyklady:org=>zPrzykladow.has(org),","",T],
-  ["tozsamosc.mjs","przyklady:org=>zPrzykladow.has(org),","przyklady:()=>zPrzykladow.size>0,",T]
+  ["tozsamosc.mjs","przyklady:org=>zPrzykladow.has(org),","przyklady:()=>zPrzykladow.size>0,",T],
+  ["../platforma.mjs","        wymagaj(probki||typ!=='importuj')\n","",Y],
+  ["tozsamosc.mjs","probki:beta===null}","probki:true}",Y],
+  ["../serwer.mjs","if(tozsamosc?.beta&&f==='index.html')","if(false)",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')\n","",Y]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

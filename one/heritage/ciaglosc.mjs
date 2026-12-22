@@ -39,7 +39,7 @@ export async function proba(api,zamknij=false){
 export async function mobilnosc({root,el,przycisk,api,dalej,dni}){
   const {stan,tablica}=await grupa(api)
   el(root,'h2','Mobilność grupy · '+stan.tydzien)
-  el(root,'p','Widoczne wyłącznie w Twojej organizacji testowej. Bez nazwisk i wyników sportowych.')
+  el(root,'p','Widoczne wyłącznie w Twojej organizacji'+(document.documentElement.hasAttribute('data-beta')?'':' testowej')+'. Bez nazwisk i wyników sportowych.')
   for(const [dzien,n] of stan.serie.entries()){
     if(n!==16||tablica.some(w=>w.moja&&w.dzien===dzien))continue
     przycisk(root,'Udostępnij mobilność · '+dni[dzien],async()=>{

@@ -169,6 +169,31 @@ test('zamknięta Beta: samo konto BiegaMy.run nie wystarcza, zaproszenia wydaje 
   assert.ok(!JSON.stringify(dziennik).includes(a))
 })
 
+test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią o danych testowych',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),[ania,wiola]=osoby
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz(){}}
+  async function sprawdz(u,nowe){
+    const host='http://127.0.0.1:'+u.port
+    const osoba=async(typ,o)=>(await wejscie(u.port,{typ,dostawca:'biegamy',dowod:await dowod(w,adres,o),...(typ==='zarejestruj'?{nazwa:o.nazwa}:{})})).j
+    const a=await osoba(nowe?'zarejestruj':'zaloguj',ania)
+    if(nowe){
+      const b=await osoba('zarejestruj',wiola)
+      for(const q of [{typ:'zaloz',id:'las',nazwa:'Las',rodzaj:'studio',klucz:'o'},{typ:'polecenie',org:'las',rola:'wlasciciel',q:{typ:'zapros',konto:a.konto,rola:'zawodnik',klucz:'z'}}])
+        assert.equal((await wejscie(u.port,{...q,zeton:b.zeton})).s,200,q.typ)
+      assert.equal((await wejscie(u.port,{typ:'odpowiedz',zeton:a.zeton,org:'las',rola:'zawodnik',tak:true,klucz:'z'})).s,200)
+    }
+    const {sesja}=(await wejscie(u.port,{typ:'wejdz',zeton:a.zeton,org:'las',rola:'zawodnik'})).j
+    const post=async(typ,q={},rewizja=0)=>{const r=await fetch(host+'/v1',{method:'POST',headers:{origin:host,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}
+    const {rewizja}=(await post('kontekst')).j,strona=await (await fetch(host+'/')).text()
+    return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy'].map(x=>strona.includes(x))]
+  }
+  let u=await gospodarz({...opcje,beta:'Zamknięta Beta'})
+  assert.deepEqual(await sprawdz(u,true).finally(()=>u.stop()),[403,0,true,true,false,false])
+  u=await gospodarz(opcje)
+  assert.deepEqual(await sprawdz(u,false).finally(()=>u.stop()),[200,1,false,false,true,true])
+})
+
 test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   const {bazy,kopie}=katalogi(t),pisz=()=>{},w=wydawcaProbny(osoby),adres=await w.start()
   t.after(()=>w.zamknij())
@@ -194,6 +219,7 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   for(const [brak,re] of [[{kluczKopii:null},/druga lokalizacja/],[{lustro:null},/druga lokalizacja/],[{kluczKopii:'krótki'},/64 znaki/],[{miejsca:null},/od 1 do 20 miejsc/],[{miejsca:21},/od 1 do 20 miejsc/],[{miejsca:0},/od 1 do 20 miejsc/]])
     await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),e=>e.kod===503&&re.test(e.message))
   await assert.rejects(test({logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),kod(503),'poza laboratorium tylko https')
+  await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),beta:null}),e=>/Zmyślone biegi/.test(e.message))
   await assert.rejects(gospodarz({...opcje,kluczKopii:'krótki',logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>e.kod===503&&/64 znaki/.test(e.message))
 })
 

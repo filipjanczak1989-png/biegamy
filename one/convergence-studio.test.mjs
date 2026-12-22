@@ -141,9 +141,9 @@ async function dawne(x,wizyty){
 test('studio sprzed RC2: dziennik na przykładowym grafiku odtwarza się bez zmian, a cudze puste studio zostaje puste',async t=>{
   const x=await swiat(t),{s}=x,wpis=(typ,czas,dalej={})=>({org:ORG,klient:'igor',zajecia:'rano',typ,czas,...dalej})
   await s.toz(x.z.lena,{typ:'zaloz',id:'puste',nazwa:'Puste',rodzaj:'studio',klucz:'org2'})
-  await dawne(x,[wpis('rezerwuj',1),wpis('obecnosc',2),{org:ORG,typ:'cyklGrafiku',czas:Date.now(),q:{wzor:'wieczor',od:dzien(1),tygodnie:1,wyjatki:[]},wzor:{id:'wieczor',nazwa:'Stabilizacja',godzina:'17:00',miejsce:'a',limit:6}}])
+  await dawne(x,[wpis('rezerwuj',1),wpis('obecnosc',2)])
   const po=await x.studio()
-  assert.deepEqual([po.zajecia.map(z=>[z.id,z.obecni]),po.wejscia],[[['rano',['igor']],['wieczor',[]],['wieczor-'+dzien(1),[]]],{igor:3}])
+  assert.deepEqual([po.zajecia.map(z=>[z.id,z.obecni]),po.wejscia],[[['rano',['igor']],['wieczor',[]]],{igor:3}])
   await x.dolacz('lena')
   assert.deepEqual((await x.studio()).wejscia,{igor:3,lena:4})
   const {zajecia}=await s.ok('noweZajecia',JOGA,await x.wejdz('wiola'))
@@ -155,7 +155,8 @@ test('studio sprzed RC2: dziennik na przykładowym grafiku odtwarza się bez zmi
   // Studio, które używało przykładów tylko przez cykl.
   const cykl={org:ORG,typ:'cyklGrafiku',czas:Date.now(),q:{wzor:'rano',od:dzien(),tygodnie:1,wyjatki:[]},wzor:{id:'rano',nazwa:'Mobilność',godzina:'08:30',miejsce:'a',limit:1}}
   await dawne(x,[cykl,wpis('rezerwuj',Date.now(),{zajecia:'rano-'+dzien()}),wpis('obecnosc',Date.now(),{zajecia:'rano-'+dzien()})])
-  assert.deepEqual((await x.studio()).wejscia,{igor:3,lena:4})
+  const zCyklu=await x.studio()
+  assert.deepEqual([zCyklu.wejscia,zCyklu.zajecia.map(z=>z.id)],[{igor:3,lena:4},['rano','wieczor','rano-'+dzien()]])
 })
 
 test('dziennik studia odrzuca przy starcie wpisy spoza kontraktu zamiast zgadywać',async t=>{

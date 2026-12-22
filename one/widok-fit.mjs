@@ -57,7 +57,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   d.className='fit-lapy'
   const nazwa=r.plik?.format==='gpx'?'GPX':'FIT'
   el(d,'summary',r.plik?'Popraw przypisania '+nazwa:'Importuj okrążenia FIT lub segmenty GPX')
-  el(d,'p','Do 4 MiB i 40 okrążeń FIT lub segmentów GPX 1.1 z czasem punktów. Analiza pliku odbywa się w przeglądarce. Zapisujesz międzyczasy bez trasy GPS. Korzystaj wyłącznie z danych testowych.')
+  el(d,'p','Do 4 MiB i 40 okrążeń FIT lub segmentów GPX 1.1 z czasem punktów. Analiza pliku odbywa się w przeglądarce. Zapisujesz międzyczasy bez trasy GPS.'+(document.documentElement.hasAttribute('data-beta')?'':' Korzystaj wyłącznie z danych testowych.'))
   el(d,'p','Po zapisie okrążenia widzisz tylko Ty. Możesz udostępnić je przy ocenie biegu.')
   const pole=el(el(d,'label','Plik treningu '),'input')
   pole.type='file'

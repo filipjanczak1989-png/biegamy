@@ -42,7 +42,7 @@ function numeryProfili(dodatkowe=[]){
   return mapa
 }
 export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[]){
-  const zewnetrzna=dane.tozsamosc===true
+  const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
@@ -698,6 +698,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
             (q.operacja!=='dystans'||Number.isSafeInteger(q.metry)&&q.metry>0),400)
           poprawki.push(q)
         }else wymagaj(Object.keys(q).length===(trener?1:0),400)
+        // Próba kontraktu w Convergence: zmyślone biegi istnieją tylko w laboratorium. Poza nim dałyby kilometry i odznaki, których nikt nie zdobył.
+        wymagaj(probki||typ!=='importuj')
         if(typ==='importuj'&&stan.nr===0){
           wymagaj(!zdarzenia.length,409)
           stan=importy.operacja(zakres,0,'wczytaj')

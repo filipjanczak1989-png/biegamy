@@ -71,6 +71,7 @@ export function raport(wiersze,data,okres,koniec){
 }
 
 export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
+  const beta=document.documentElement.hasAttribute('data-beta')
   const pole=el(root,'div','','wiersz')
   const wybor=lista(pole,'Raport okresowy',[['dzien','Dzień'],['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok'],['sezon','Sezon']],'tydzien')
   const data=el(el(pole,'label','Data w okresie'),'input')
@@ -94,13 +95,13 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
     if(od!==data.value||doDnia!==koniec.value||okres!==wybor.value)
       return 'Zmieniono zakres dat. Pobierz raport ponownie.'
     const r=raport(teraz.realizacja,od,okres,doDnia)
-    const plik={zrodlo:'Import próbny',wersjaPlanu:h.biegi.wersja,...r}
+    const plik={zrodlo:beta?'Dziennik BiegaMy One':'Import próbny',wersjaPlanu:h.biegi.wersja,...r}
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(plik,null,2)],{type:'application/json'}))
     link.download='plan-'+r.od+'-'+r.doDnia+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-    return 'Przygotowano raport z danych próbnych.'
+    return beta?'Przygotowano raport.':'Przygotowano raport z danych próbnych.'
   })
   function rysuj(){
     podsumowanie.replaceChildren()
@@ -114,7 +115,7 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
     if(sezon&&!koniec.validity.valid)return el(podsumowanie,'p',koniec.validity.rangeUnderflow?
       'Koniec sezonu nie może poprzedzać początku.':'Wybierz ostatni dzień sezonu.')
     const r=raport(h.realizacja,data.value,wybor.value,koniec.value)
-    el(podsumowanie,'p',r.od+' do '+r.doDnia+' · import próbny')
+    el(podsumowanie,'p',r.od+' do '+r.doDnia+(beta?'':' · import próbny'))
     if(!r.liczba)return el(podsumowanie,'p','Brak biegów w planie na ten okres.')
     el(podsumowanie,'strong','Plan okresu · '+(r.planSekundy?celBiegu(r.planMetry,r.planSekundy):km(r.planMetry))+' · Bez wyniku · '+r.bezWyniku)
     if(r.powiazane)el(podsumowanie,'p','Powiązane biegi · '+km(r.wykonanoMetry)+' z '+km(r.powiazanyPlanMetry)+' · '+r.procent.toLocaleString('pl-PL')+'%')

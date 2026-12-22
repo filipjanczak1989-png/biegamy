@@ -30,7 +30,7 @@ async function pokazModul(nazwa,a,postep,dzien){
   const gora=el(root,'div','','wiersz')
   const wroc=()=>wykonaj(pokaz)
   przycisk(gora,'Wróć do tygodnia',pokaz)
-  el(gora,'small',a.nazwa+' · '+nazwa+' · próba lokalna')
+  el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · próba lokalna'))
   if(nazwa==='Mobilność'){
     const panel=el(root,'section','','prowadzenie')
     el(panel,'small','Czesław · bez kamery')
@@ -117,7 +117,7 @@ async function sciezki(a){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return
   }
-  el(root,'p',stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
+  el(root,'p',beta?'Postęp mobilności zapisuje się na Twoim koncie.':stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
   const w=await api('historiaGry')
   if(w.length){
     const historia=el(root,'details')
@@ -173,6 +173,8 @@ async function api(typ,q){
   return dane
 }
 const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
+// Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
+const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??false
 function wyczysc(){
   nasluch?.abort()
   nasluch=null
@@ -310,7 +312,7 @@ function karta(a){
   postep.max=a.cel
   postep.value=metry
   postep.setAttribute('aria-label','Realizacja celu tygodniowego')
-  el(root,'p',a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '),'sub')
+  el(root,'p',a.metry.length?a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '):'Brak biegów w tym tygodniu.','sub')
 }
 // Cel należy do właściciela profilu. Wcześniejsze tygodnie zachowują cel, który wtedy obowiązywał.
 function celZawodnika(a){
@@ -569,7 +571,7 @@ async function studio(k){
   const m=el(root,'div','','miary')
   if(s.obsluga)miara(m,'Karnety',s.klienci.length)
   if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
-  miara(m,'Urządzenia w symulacji',s.sprzet.length)
+  if(!beta||s.sprzet.length)miara(m,'Urządzenia w symulacji',s.sprzet.length)
   if(s.stanowiska.length)miara(m,'Wolne maszyny',s.stanowiska.filter(x=>x.wolne).length+' z '+s.stanowiska.length)
   miara(m,'Pakiet',s.pakiet)
   if(s.obsluga){
@@ -719,7 +721,7 @@ async function studio(k){
     const d=el(root,'div','','wiersz')
     przycisk(d,'Wykorzystanie pakietu',async()=>{
       const v=await api('rozlicz')
-      return 'Symulacja bez płatności · '+Object.keys(v.limity).map(x=>x+' '+v.wykorzystanie[x]+'/'+v.limity[x]).join(' · ')
+      return (beta?'Wykorzystanie, bez płatności · ':'Symulacja bez płatności · ')+Object.keys(v.limity).map(x=>x+' '+v.wykorzystanie[x]+'/'+v.limity[x]).join(' · ')
     })
     for(const konto of s.wstrzymane){
       przycisk(d,'Przywróć członkostwo · '+nazwy[konto],()=>confirm('Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.')?
@@ -756,10 +758,13 @@ function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
   }
   el(opis,'p','Dystans · '+km(raport.metry)+'   /   Tempo w ruchu · '+(raport.tempo===null?'brak danych':tempo(Math.round(raport.tempo))))
   for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+w.czas+' s łącznie · '+(w.ruch===null?'brak czasu ruchu':w.ruch+' s ruchu'))
-  if(wynik)el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
+  if(wynik&&wpisy.some(w=>!w.wersja))el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
 }
-function edytujImport(d,{historia,wersja}){
-  for(const w of historia){
+// Prawdziwy dziennik rośnie z każdym biegiem: najnowsze na górze, po dziesięć, z datą. Próbki mają stały układ.
+function edytujImport(d,{historia,wersja},od=0){
+  const prawdziwy=historia.every(w=>w.wersje[0].dostawca),na=10
+  const biegi=prawdziwy?[...historia].sort((a,b)=>b.dzien.localeCompare(a.dzien)):historia
+  for(const w of prawdziwy?biegi.slice(od,od+na):biegi){
     const stan=w.wersje.at(-1)
     const blok=el(d,'details')
     if(w.dostawca==='fit'){
@@ -769,7 +774,7 @@ function edytujImport(d,{historia,wersja}){
       continue
     }
     const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
-    el(blok,'summary',nazwa+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
+    el(blok,'summary',nazwa+(prawdziwy?' · '+w.dzien:'')+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
     el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
     for(const z of w.wersje){
       const opis={import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta',opis:'Nazwa i czas'}
@@ -777,7 +782,7 @@ function edytujImport(d,{historia,wersja}){
         ' · '+z.czas+' s łącznie · '+(z.ruch===null?'brak czasu ruchu':z.ruch+' s ruchu'))
     }
     const wiersz=el(blok,'div','','wiersz')
-    const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},'Zaktualizowano raport i ocenę odznak próbnych.')
+    const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},beta?'Zaktualizowano dziennik.':'Zaktualizowano raport i ocenę odznak próbnych.')
     if(stan.aktywny){
       const metry=el(el(wiersz,'label','Dystans (m)'),'input')
       metry.type='number'
@@ -816,18 +821,28 @@ function edytujImport(d,{historia,wersja}){
     }
     przycisk(wiersz,stan.aktywny?'Wycofaj z raportu':'Przywróć do raportu',()=>popraw(stan.aktywny?'wycofaj':'przywroc'))
   }
+  if(prawdziwy&&biegi.length>od+na){
+    const dalej=przycisk(d,'Pokaż wcześniejsze biegi · '+(biegi.length-od-na),()=>{
+      dalej.remove()
+      edytujImport(d,{historia,wersja},od+na)
+    })
+  }
 }
 async function importy(){
   const wynik=await api('porownaj')
   const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
-  el(d,'h2','Porównanie importów')
+  el(d,'h2',beta?'Twój dziennik biegów':'Porównanie importów')
   if(wynik.historia.some(x=>x.wersje[0].dostawca)){
     if(wynik.historia.every(x=>x.wersje[0].dostawca)){
       podsumowanieBiegu(d,wynik)
       edytujImport(d,wynik)
       return
     }
+  }
+  if(beta){
+    el(d,'p','Nie masz jeszcze biegów w dzienniku. Dodasz je z pliku FIT w historii albo z zegarka.')
+    return
   }
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
   el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
@@ -897,7 +912,7 @@ async function pokaz(){
     karta(a)
     celZawodnika(a)
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
-    przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
+    przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
     await sciezki(a)
     await wejscieModeracji()
     await importy()

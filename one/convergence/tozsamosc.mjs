@@ -31,14 +31,14 @@ const LISTY=new Set(['pulpit','plan'])
 const SESJI_ONE_NA_KONTO=10
 const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null}={}){
   const uchwyty=new Map()
   // Studia sprzed RC2 pracowały na przykładowym grafiku wzorca. Rozpoznaje je dziennik wizyt, który One podaje przy starcie.
   let zPrzykladow=new Set()
   function dane(wizyty){
     const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
     if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
-    return daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),...(pakiety?{pakiet:pakiety.pakiet}:{})})
+    return {...daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),...(pakiety?{pakiet:pakiety.pakiet}:{})}),probki:beta===null}
   }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
@@ -394,7 +394,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
-  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,
+  // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
+  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

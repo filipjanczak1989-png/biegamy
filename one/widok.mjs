@@ -19,7 +19,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
-  const rozszerzony=document.documentElement.hasAttribute('data-heritage')
+  const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
     return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
@@ -243,7 +243,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(!wynikiFit.isConnected)return
         el(wynikiFit,'h3','Biegi z plików FIT i GPX')
         if(!wynik.wpisy.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik.')
-        else el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. Dane próbne poza statystykami sportowymi.')
+        else el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. '+(beta?'Do dziennika trafia dopiero bieg, który zatwierdzisz.':'Dane próbne poza statystykami sportowymi.'))
         for(const x of wynik.wpisy){
           const r=el(wynikiFit,'div','','linia')
           el(r,'b',x.data+' · '+x.typ+' · '+(x.dostawca==='gpx'?'GPX · szacunek':x.proba?'Próba syntetyczna':'Niezweryfikowany FIT'))
@@ -645,12 +645,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         }
         el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%')
         el(r,'span',w.roznica===0?'Zgodnie z dystansem':km(Math.abs(w.roznica))+(w.roznica>0?' ponad plan':' poniżej planu'))
-        el(r,'span','Import próbny · '+w.dostawca)
+        el(r,'span',(beta?'Z dziennika · ':'Import próbny · ')+w.dostawca)
       }
     }
     if(h.importy&&h.importy.stan!=='brak wpisów'){
       const biegi=el(root,'section','','zapis')
-      el(biegi,'h2','Import próbny a plan')
+      el(biegi,'h2',beta?'Zapisane biegi a plan':'Import próbny a plan')
       if(h.importy.stan==='awaria')el(biegi,'p','Nie udało się odczytać kalendarza. Odśwież widok, żeby spróbować ponownie.')
       if(h.importy.stan==='konflikt')el(biegi,'p','Najpierw trzeba rozstrzygnąć, czy oba urządzenia zapisały ten sam bieg.')
       if(h.importy.stan==='brak źródła')el(biegi,'p','Brak kalendarza z dnia importu. Bieg nie zmienia realizacji planu.')
@@ -860,7 +860,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(aktywny())setTimeout(sprawdz,5000)
     }
-    el(root,'p','Rozmowa testowa · '+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania')
+    el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania')
     const r=el(root,'div','','wiersz')
     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
     const id=klucz()
