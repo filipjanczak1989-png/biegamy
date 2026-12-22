@@ -1,6 +1,8 @@
 # Hosting BiegaMy One: architektura i dowody
 
-Decyzja produktowa: Beta działa na hostingu. Ten dokument opisuje jak, a obok leżą gotowe narzędzia sprawdzone na komputerze próbnym. **Niczego nie kupiłem, nie wdrożyłem i nie podłączyłem do produkcji.** Tryb `beta` jest zamknięty w kodzie (`BETA_DOZWOLONA=false`) i otwiera go dopiero osobny commit po zgodzie dyrektora.
+Decyzja produktowa: Beta działa na hostingu. Ten dokument opisuje jak, a obok leżą gotowe narzędzia sprawdzone na komputerze próbnym. **Niczego nie kupiłem, nie wdrożyłem i nie podłączyłem do produkcji.** Instrukcja dla Filipa z instalatorem: `VPS.md`.
+
+Trzy granice leżą w kodzie (`decyzje.mjs`), a nie w konfiguracji, więc zmienia je tylko osobny commit po zgodzie dyrektora: tryb `beta` jest zamknięty, środowisko testowe nie przyjmie produkcyjnego projektu Supabase, a miejsc w Becie jest 20. Nowy profil One powstaje wyłącznie z jednorazowym zaproszeniem.
 
 ## Dlaczego jeden mały serwer
 
@@ -18,7 +20,7 @@ One ──co 6 h i przed każdą aktualizacją──> kopie na serwerze ──co
 
 ## Serwer i koszt
 
-Wymagania: 2 rdzenie, 4 GB pamięci, 40 GB dysku, Debian 12 lub 13, lokalizacja w UE. Ceny sprawdzone 22.12.2026, do potwierdzenia w dniu zakupu:
+Wymagania: 2 rdzenie, 4 GB pamięci, 40 GB dysku, Debian 12, 13 albo Ubuntu 24.04, lokalizacja w UE. Pomiar dla 20, 50 i 100 osób jest w `VPS.md` i `POMIAR.json`. Ceny sprawdzone 22.12.2026, do potwierdzenia w dniu zakupu:
 
 | Oferta | Cena | Uwaga |
 |---|---|---|
@@ -52,7 +54,7 @@ Próba znalazła tu prawdziwy błąd: pierwsza wersja pliku przechodziła walida
 
 Pełny opis i dowody: `one/convergence/ZERO-DUCHOW.md`. Dla obsługi ważne są trzy rzeczy:
 
-1. **Świadek** to linijka w postaci `17:skrót`, przysyłana w trzecie miejsce po każdym usunięciu konta, na przykład na skrzynkę Filipa. Ostatnia jest potrzebna przy odtwarzaniu po utracie serwera. Starsze można kasować.
+1. **Świadek** to linijka w postaci `17:skrót`, przysyłana w trzecie miejsce po każdym usunięciu konta i raz na dobę na znak życia, na przykład na telefon Filipa. Jest też w tytule wiadomości, bo dłuższą treść aplikacje potrafią uciąć. Ostatnia jest potrzebna przy odtwarzaniu po utracie serwera. Starsze można kasować.
 2. **Przed każdym startem** One czeka z otwarciem baz na potwierdzenie rejestru przez drugą lokalizację (`lustro.mjs <ustawienia> --start`): z tego uruchomienia maszyny i nie starsze niż trzy godziny. Zwykły przebieg `lustro.mjs <ustawienia>` co godzinę odnawia je i wysyła kopie. Brak łączności oznacza czekanie, a nie start na niepewnych danych. Gdy druga lokalizacja zna usunięcie, którego serwer nie zna, pracujące One samo się zamyka. Pierwszy raz: `--pierwszy`.
 3. **Klucz podpisu** (`klucz-kopii`, 64 znaki szesnastkowe) leży obok konfiguracji, a jego odpis w zestawie awaryjnym razem z kluczem prywatnym. Bez niego kopii nie da się odtworzyć.
 
@@ -70,7 +72,7 @@ Najwięcej, co można stracić przy całkowitej awarii serwera: **6 godzin** z k
 
 ## Nadzór (`nadzor.mjs`)
 
-`https://…/zdrowie` odpowiada `ok` (200) albo `uwaga` (503). Zewnętrzna usługa pyta co minutę i wysyła powiadomienie, gdy odpowiedź jest inna lub jej nie ma, więc wykryje też wyłączony serwer. „Uwaga" oznacza jedno z: kopia nieudana lub starsza niż 8 godzin, niedokończone usunięcie konta, usunięcie niepotwierdzone przez świadka po pół godzinie, druga lokalizacja starsza niż 26 godzin, kopie czekające na czyszczenie, nieaktualne klucze logowania, mniej niż 10 % wolnego miejsca, opóźnienie odpowiedzi ponad pół sekundy.
+`https://…/zdrowie` odpowiada `ok` (200) albo `uwaga` (503). Zewnętrzna usługa pyta co minutę i wysyła powiadomienie, gdy odpowiedź jest inna lub jej nie ma, więc wykryje też wyłączony serwer. „Uwaga" oznacza jedno z: kopia nieudana lub starsza niż 8 godzin, niedokończone usunięcie konta, usunięcie niepotwierdzone przez świadka po pół godzinie, druga lokalizacja starsza niż 26 godzin, kopie czekające na czyszczenie, nieaktualne klucze logowania, mniej niż 10 % wolnego miejsca, opóźnienie odpowiedzi ponad pół sekundy, brak programu do przerabiania zdjęć (`python3-pil`).
 
 Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i dziennik usługi nie zawierają nazw, adresów ani numerów kont.
 
@@ -87,27 +89,29 @@ Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i
 | Sprawdzone tutaj | Niesprawdzone |
 |---|---|
 | Prawdziwy Caddy z tym plikiem, certyfikat z lokalnego urzędu | Certyfikat publiczny dla prawdziwej domeny |
-| Kopie, uszkodzenia, odtworzenie na pustym „serwerze", lustro i odszyfrowanie, utrata całego serwera, serwer cofnięty do starego obrazu | Wysyłka do prawdziwej drugiej lokalizacji i na prawdziwą skrzynkę ze świadkiem |
-| Aktualizacja, odrzucenie zepsutego wydania, automatyczne wycofanie z danymi | Uruchomienie pod systemd. Plik usługi przeszedł tylko sprawdzenie składni i ocenę zabezpieczeń (1,5, „OK") |
-| Usunięcie konta w bazach, kopiach i lustrze | Zachowanie pod prawdziwym obciążeniem. Na tej gałęzi 130 osób naraz w próbie, na gałęzi One nadal limit 100 sesji |
+| Kopie, uszkodzenia, odtworzenie na pustym „serwerze", lustro i odszyfrowanie, utrata całego serwera, serwer cofnięty do starego obrazu | Wysyłka do prawdziwej drugiej lokalizacji i na prawdziwy telefon ze świadkiem |
+| Aktualizacja, odrzucenie zepsutego wydania, automatyczne wycofanie z danymi | Aktualizacja prawdziwego środowiska |
+| Cały instalator w osobnym katalogu, z prawdziwym SSH i terminalem | Kupiony serwer |
+| One w ograniczeniach nakładanych przez plik usługi, razem ze zdjęciem, kopią i usunięciem konta | Sam systemd |
+| Ruch 20, 50 i 100 osób naraz | Zachowanie po miesiącach zdjęć w bazie |
 | Logowanie u próbnego wydawcy | Prawdziwy projekt Supabase |
 
 ```bash
-node --test one/hosting-*.test.mjs     # kopie, gospodarz, wydania
-node one/hosting/proba.mjs             # HTTPS, lustro, nadzór: wymaga caddy, age i rsync
-# to samo w przestrzeni, w której jądro nie ma żadnej sieci poza 127.0.0.1
-unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs
+node --test one/hosting-*.test.mjs                 # kopie, gospodarz, wydania
+node one/hosting/proba.mjs                         # HTTPS, lustro, nadzór: wymaga caddy, age i rsync
+unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # to samo bez żadnej sieci poza 127.0.0.1
+node one/hosting/vps/proba-instalatora.mjs         # instalator, zaproszenia, aktualizacja, utrata serwera: wymaga też sshd i gpg
+node one/hosting/vps/proba-piaskownicy.mjs         # usługa bez uprawnień: wymaga roota, systemd-analyze i python3-seccomp
+node one/hosting/pomiar.mjs                        # 20, 50 i 100 osób naraz
 ```
 
-## Uruchomienie na serwerze, gdy przyjdzie zgoda
+Trzy błędy, które wyszły dopiero w tych próbach i są naprawione: Caddy przepuszczał zapis z obcej strony, instalator nie instalował programu do zdjęć (każde kończyłoby się komunikatem o złym pliku), a pierwsza wysyłka na nowym serwerze zgłaszała błąd, bo nie było jeszcze kopii.
 
-1. Serwer: Debian, logowanie kluczem SSH, zapora przepuszcza tylko 22, 80 i 443, automatyczne poprawki bezpieczeństwa, użytkownik `biegamy-one` bez powłoki.
-2. Programy: Caddy, age, rsync i Node 24.12.0 w `/opt/biegamy-one/node`.
-3. Wydanie powstaje z pełnej kopii repozytorium (`node one/instaluj.mjs`), a na serwer trafia gotowy katalog bez historii git, do `/opt/biegamy-one/wydania/<sha>`.
-4. `konfiguracja.przyklad.json` jako `/etc/biegamy-one/konfiguracja.json`, obok niej `klucz-kopii`, dalej `biegamy-one.service`, `Caddyfile` i zmienne `BIEGAMY_ONE_DOMENA`, `BIEGAMY_ONE_EMAIL`. Drugą lokalizację i świadka obsługuje `lustro.mjs` na osobnym koncie systemowym: serwer One nie ma klucza do tamtego miejsca. Gotowe pliki systemd dla lustra przyjdą z instalatorem VPS.
-5. Rekord DNS subdomeny. Start, `/zdrowie`, pierwsza kopia, próbne odtworzenie na drugim katalogu.
-6. Pierwszy operator: `polecenie.mjs operator <bazy> <numer konta>`.
-7. Raz na kwartał próbne odtworzenie z drugiej lokalizacji. Kopia, której nikt nie odtworzył, jest tylko nadzieją.
+## Znane granice
+
+- Kopia zatrzymuje One na ułamek sekundy: 0,3 s przy 100 osobach. Czas rośnie z rozmiarem baz. Gdy przez zdjęcia urosną do gigabajtów, będą to sekundy, a nadzór pokaże opóźnienie. Wtedy zdjęcia trzeba wynieść z bazy.
+- Najcięższy ekran (dziennik sportowy) liczy się od nowa przy każdym otwarciu: 40 ms przy 300 biegach, 0,4 s przy 2500.
+- Logowanie przyjmuje najwyżej 120 wejść na minutę. Pierwszego dnia zaproszenia lepiej wysyłać partiami.
 
 ## Decyzje dla Filipa
 

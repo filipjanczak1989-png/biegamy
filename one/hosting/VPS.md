@@ -6,13 +6,13 @@ Instrukcja dla Filipa. Instalator robi prawie wszystko sam, Ty odpowiadasz na ki
 
 Najmniejszy sensowny wystarczy, także dla 100 osób.
 
-| Osób naraz | Zwykły ruch | Wszyscy w tej samej sekundzie | Procesor | Pamięć One | Bazy | Serwer |
-|---|---|---|---|---|---|---|
-| 20 | POMIAR20 |
-| 50 | POMIAR50 |
-| 100 | POMIAR100 |
+| Osób naraz | Zwykły ruch | Wszyscy w tej samej sekundzie | Procesor | Pamięć One | Bazy | Kopia zatrzymuje One na | Wystarcza |
+|---|---|---|---|---|---|---|---|
+| 20 | 52 ms | 0,9 s | 5 % jednego rdzenia | 0,4 GB | 7 MB | 0,1 s | 1 rdzeń, 2 GB |
+| 50 | 50 ms | 1,9 s | 9 % | 0,4 GB | 16 MB | 0,2 s | 1 rdzeń, 2 GB |
+| 100 | 50 ms | 3,5 s | 17 % | do 1 GB, działa też przy 0,55 GB | 31 MB | 0,3 s | 2 rdzenie, 4 GB |
 
-Pomiar: `node one/hosting/pomiar.mjs`, prawdziwy serwer One, 2 rdzenie 2,3 GHz, każda osoba z historią 300 biegów z zegarka. „Zwykły ruch" to czas, w którym mieści się 95 % odpowiedzi, gdy każdy co kilka sekund otwiera inny ekran. „Wszyscy w tej samej sekundzie" to najcięższy ekran, czyli dziennik sportowy. „Naraz" znaczy z otwartym One w tej samej minucie. Sto zaproszonych osób prawie nigdy nie będzie naraz.
+Pomiar: `node one/hosting/pomiar.mjs`, prawdziwy serwer One, 2 rdzenie 2,3 GHz, każda osoba z historią 300 biegów z zegarka. „Zwykły ruch" to czas, w którym mieści się 95 % odpowiedzi, gdy każdy co kilka sekund otwiera inny ekran. „Wszyscy w tej samej sekundzie" to najcięższy ekran, czyli dziennik sportowy. „Naraz" znaczy z otwartym One w tej samej minucie. Sto zaproszonych osób prawie nigdy nie będzie naraz. Zdjęcia nie były mierzone: każde zajmuje do 1 MB w bazach i w każdej kopii.
 
 Skąd zalecenie 4 GB, skoro One potrzebuje mniej: na jednym serwerze stoją dwa środowiska, a podczas aktualizacji przez chwilę działa trzecie, próbne. Więcej rdzeni nic nie da, bo One to jeden proces. Gdy zabraknie miejsca albo pamięci, dostawca powiększa serwer bez przenoszenia danych.
 
@@ -104,6 +104,6 @@ Raz na kwartał: `biegamy-one proba-odtworzenia beta`. Kopia, której nikt nie o
 | Cała instalacja, powtórna instalacja, dwa środowiska obok siebie | Kupiony serwer i jego system |
 | Pytania w prawdziwym terminalu, prawdziwe SSH i rsync, świadek przez HTTPS | Drugi dostawca i Twój telefon |
 | Zaproszenia, aktualizacja, odrzucenie zepsutego wydania, powrót | Certyfikat dla prawdziwej domeny |
-| Usługa, która żyje i nie odpowiada; wniosek o usunięcie konta | Działanie pod systemd. Pliki usług przeszły tylko sprawdzenie składni i ocenę zabezpieczeń (1,3 dla One) |
+| Usługa, która żyje i nie odpowiada; wniosek o usunięcie konta | Sam systemd. One działa za to w tych samych ograniczeniach, które on nakłada: osobne konto, żadnych uprawnień, system tylko do odczytu, ten sam filtr wywołań (`vps/proba-piaskownicy.mjs`) |
 | Utrata serwera i przeniesienie na nowy: usunięte konto nie wraca | Prawdziwy projekt logowania |
 | Podmieniony albo obcy Node nie zostaje zainstalowany | Repozytorium Caddy (tu pakiet podstawiony) |
