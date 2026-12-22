@@ -81,7 +81,7 @@ Prawdziwych danych, połączenia z produkcyjnym logowaniem, terminu przechowywan
 - `dopusc(autor,{org,bramka:'import-fit',tryb:'syntetyczny',powod})`: tylko operator platformy albo serwer. Operator nie dopuszcza organizacji, w której sam ma rolę.
 - `cofnijDopuszczenie(autor,{org,bramka,powod})`: operator, serwer albo właściciel organizacji. Zawęzić może więcej osób niż otworzyć.
 - `dopuszczenia(autor,org)`: stan, tryb, powód, wersja. Dla operatora i zarządców.
-- `moze({konto,org,rola:'zawodnik',akcja:'import.zatwierdz',cel:konto})`: czynne konto, aktywna rola zawodnika, własne dane i aktywne dopuszczenie organizacji.
+- `moze({konto,org,rola:'zawodnik',akcja:'import.zatwierdz',cel:konto,tryb})`: czynne konto, aktywna rola zawodnika, własne dane i aktywne dopuszczenie organizacji **na te same dane**. Bez pola `tryb` pytanie dotyczy danych syntetycznych.
 - Dopuszczenie nie wynika z założenia organizacji, z pakietu, z roli właściciela ani z migracji. Podniesienie schematu nikogo nie dopuszcza.
 
 Każda decyzja to zdarzenie w dzienniku (`dopuszczenie.nadane`, `dopuszczenie.cofniete`) z autorem, powodem i numerem wersji. Schemat bazy w wersji 4, z podniesieniem z wersji 1, 2 i 3.
@@ -99,6 +99,8 @@ Decyzja z 22.12.2026: operator może świadomie dopuszczać organizacje do FIT. 
 ```js
 // gospodarz, w każdym miejscu, w którym powstają usługi One
 const uslugi=klub(plik,{dopuszczona:k=>decyzjaImportu(g,k).ok})
+// środowisko z prawdziwymi osobami
+const uslugi=klub(plik,{dopuszczona:k=>decyzjaImportu(g,k,'rzeczywisty').ok})
 ```
 
 `dopuszczona` jest synchroniczna, dostaje kontekst sesji ustalony przez serwer (nigdy pola żądania) i zamyka się przy błędzie: wyjątek, obietnica albo cokolwiek innego niż `true` to odmowa. One pyta drugi raz wewnątrz transakcji, tuż przed zapisem. `node one/convergence/proba-kontraktu-fit.mjs` na gałęzi Convergence uruchamia testy bramki One bez zmian i cały przepływ HTTP w nowej organizacji.
@@ -107,7 +109,7 @@ Do tej decyzji ostatni punkt kontraktu mówił, że zgoda Genesis nie rozszerza 
 
 ### Czego wymaga tryb danych rzeczywistych
 
-Wartości `rzeczywisty` nie ma w kontrakcie i Genesis ją odrzuca. Jej dodanie wymaga wcześniej: decyzji dyrekcji, prawdziwego uwierzytelnienia (sesja z `laboratoryjna:false`), niezależnego audytu bramki i mostu, ustalenia, czym jest dowód pochodzenia pliku (dziś serwer nie potwierdza urządzenia ani GPS), zasad przechowywania i usuwania oraz podstawy prawnej przetwarzania danych.
+Wartości `rzeczywisty` nie ma w kontrakcie: Genesis odrzuca dopuszczenie w tym trybie, a gospodarz Bety pyta właśnie o niego, więc w Becie dostaje odmowę. Dopuszczenie na dane syntetyczne niczego tam nie otwiera. Dodanie tej wartości wymaga wcześniej: decyzji dyrekcji, prawdziwego uwierzytelnienia (sesja z `laboratoryjna:false`), niezależnego audytu bramki i mostu, ustalenia, czym jest dowód pochodzenia pliku (dziś serwer nie potwierdza urządzenia ani GPS), zasad przechowywania i usuwania oraz podstawy prawnej przetwarzania danych.
 
 ### Okres zgody per zakres
 

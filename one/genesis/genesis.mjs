@@ -726,7 +726,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     // Jedyna decyzja o dostępie. Rozstrzyga wyłącznie w ramach wskazanej aktywnej roli:
     // konto z rolą trenera i zawodnika nie łączy uprawnień obu ról w jednej sesji.
     // Rola zarządcza nie daje wglądu w dane zawodnika.
-    moze({konto,org,rola,akcja,cel,zakres}){
+    // tryb: na jakich danych pracuje pytający. Dopuszczenie na dane syntetyczne nie otwiera bramki dla prawdziwych.
+    moze({konto,org,rola,akcja,cel,zakres,tryb='syntetyczny'}){
       const nie=powod=>({ok:false,powod})
       if(!idKonta(konto)||!idOrg(org)||!AKCJE.includes(akcja))return nie('poza kontraktem')
       if(!ROLE.includes(rola))return nie('brak aktywnej roli')
@@ -745,7 +746,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       if(Object.hasOwn(bramkaAkcji,akcja)){
         if(cel!==konto)return nie('cudze dane')
         const d=dopuszczenie(org,bramkaAkcji[akcja])
-        return d?.stan==='aktywne'&&TRYBY.includes(d.tryb)?{ok:true,powod:'dopuszczenie organizacji'}:nie('organizacja bez dopuszczenia')
+        return d?.stan==='aktywne'&&d.tryb===tryb?{ok:true,powod:'dopuszczenie organizacji'}:nie('organizacja bez dopuszczenia')
       }
       if(akcja.startsWith('podopieczny.')){
         const z=zakresAkcji[akcja]??zakres

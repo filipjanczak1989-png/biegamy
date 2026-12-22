@@ -5,15 +5,16 @@ import {wymagaj} from './zdarzenia.mjs'
 //   Genesis decyduje o osobie, aktywnej roli zawodnika i dopuszczeniu organizacji przez operatora.
 // Most może wyłącznie zawęzić dostęp. Nie zna sposobu na ominięcie odmowy One.
 export const BRAMKA_FIT='import-fit'
-export const decyzjaImportu=(g,u)=>g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:'import.zatwierdz',cel:u.konto})
+// tryb podaje gospodarz: środowisko z prawdziwymi osobami pyta o 'rzeczywisty'. Tego trybu nie ma jeszcze w kontrakcie, więc odpowiedzią jest odmowa.
+export const decyzjaImportu=(g,u,tryb)=>g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:'import.zatwierdz',cel:u.konto,tryb})
 
 // sesja(id) zwraca {konto,org,rola,rewizja} bieżącej sesji albo rzuca wyjątek.
 // port to port importu One: {kontekst, wykonaj, zatwierdz(id, ref, potwierdz)}.
-export function portImportu(g,{sesja,port}){
+export function portImportu(g,{sesja,port,tryb}){
   function prawo(id){
     const u=sesja(id)
     wymagaj(u,401,'Sesja niedostępna')
-    const d=decyzjaImportu(g,u)
+    const d=decyzjaImportu(g,u,tryb)
     wymagaj(d.ok,403,d.powod)
     return JSON.stringify([u.konto,u.org,u.rola,u.rewizja])
   }
