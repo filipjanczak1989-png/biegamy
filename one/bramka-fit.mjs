@@ -12,7 +12,11 @@ const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 export function bramka(db,terminy,{dopuszczona}={}){
   function sprawdz(k){
     let ok=false
-    try{ok=dopuszczona?.(Object.freeze({...k}))===true}catch{}
+    try{
+      const odpowiedz=dopuszczona?.(Object.freeze({org:k.org,konto:k.konto,rola:k.rola,rewizja:k.rewizja}))
+      if(odpowiedz instanceof Promise)odpowiedz.catch(()=>{})
+      ok=odpowiedz===true
+    }catch{}
     wymagaj(ok,403)
   }
   db.exec(`CREATE TABLE IF NOT EXISTS przyjete_importy(
@@ -59,7 +63,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {powtorzenie:true}
       }
       wymagaj(!m.wpisy.some(x=>pokrycie(w,x)),409)
-      zapisz(k,{...w,odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true})
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true})
       return {powtorzenie:false}
     })
   }
@@ -114,7 +118,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const duplikat=wybor?.wybor==='duplikat'
       wymagaj(!duplikat||!stary?.aktywny,409)
       if(!duplikat){
-        zapisz(k,{...w,odbiorca:p.odbiorcaOceny(s,k.konto),wersja:(stary?.wersja??0)+1,aktywny:true,
+        const odbiorca=p.odbiorcaOceny(s,k.konto)
+        zapisz(k,{...w,nazwa:'',odbiorca:stary&&stary.odbiorca!==odbiorca?null:odbiorca,wersja:(stary?.wersja??0)+1,aktywny:true,
           typ:stary?'korekta FIT':'import',decyzja:wybor})
       }
       const cel=duplikat?inny:w
@@ -138,7 +143,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
   }
   function wycofaj(org,konto,id,partia){
     const w=odczyt(org,konto).findLast(x=>x.dostawca==='fit'&&x.id===id)
-    if(w?.aktywny)zapisz({org,konto},{...w,typ:'wycofaj',aktywny:false,wersja:w.wersja+1,wycofanoW:partia})
+    if(w?.aktywny)zapisz({org,konto},{...w,nazwa:w.nazwa??'',typ:'wycofaj',aktywny:false,wersja:w.wersja+1,wycofanoW:partia})
   }
   function podglad(p,s,ref){
     wymagaj(ref&&Object.keys(ref).sort().join()==='id,plan,wersja')
@@ -159,5 +164,10 @@ export function bramka(db,terminy,{dopuszczona}={}){
     return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),
       zatwierdz:(s,ref,potwierdz)=>zatwierdz(p,s,ref,potwierdz)}
   }
-  return {odczyt,telefon,popraw,port,podglad,rozstrzygnij,wycofaj}
+  const ostatni=db.prepare("SELECT zapis FROM przyjete_importy WHERE org=? AND konto=? AND dostawca='fit' AND id=? ORDER BY wersja DESC LIMIT 1")
+  function wlasny(org,konto,id){
+    const w=ostatni.get(org,konto,id)
+    return w&&JSON.parse(w.zapis)
+  }
+  return {wlasny,odczyt,telefon,popraw,port,podglad,rozstrzygnij,wycofaj}
 }

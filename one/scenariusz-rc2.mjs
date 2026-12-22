@@ -1,0 +1,56 @@
+// Wykonuje odbior-portu-fit.mjs z inicjalizacją i danymi z zamrożonego Convergence.
+test('RC2 • operator, nowy klub, interwały, zmiana trenera, prywatna korekta i wycofanie',async t=>{
+  const x=await swiat(t),{s,g,st}=x
+  const org='nowy-klub',konto='ania'
+  g.utworzOrganizacje('op',{id:org,nazwa:'Klub RC',wlasciciel:'ewa'})
+  for(const [k,rola] of [['piotr','trener'],['tola','trener'],[konto,'zawodnik']])
+    g.nadajRole('ewa',{org,konto:k,rola})
+  g.polaczZTrenerem('ewa',{org,zawodnik:konto,trener:'piotr'})
+  const wejdz=()=>s.zaloguj(konto,org,'zawodnik')
+  const zgoda=async odbiorca=>s.ok('genesis',{typ:'udziel',odbiorca,zakresy:['plan','treningi'],klucz:'z-'+odbiorca},await wejdz())
+  await zgoda('piotr')
+  const piotr=await s.zaloguj('piotr',org,'trener')
+  const start=utc('2026-12-21T07:00:00Z')
+  let a=await wejdz()
+  for(let i=0;i<2;i++){
+    await s.ok('zlecBieg',zlecenie(konto,'2026-12-2'+(1+i),{wersja:i}),piotr)
+    await s.ok('importFit',plik(okrazenia(start+i*86400000),{plan:i+1}),a)
+    const w=(await s.ok('rejestrFit',{},a)).wpisy[0]
+    const q=zatwierdzenie(w,'k'+i)
+    if(!i){
+      assert.equal(await st('heritage',q,a),403)
+      assert.throws(()=>g.dopusc('ewa',{org,...DOPUSZCZENIE}),{kod:403})
+      g.dopusc('op',{org,...DOPUSZCZENIE})
+    }
+    await s.her(a,q)
+    await s.her(a,q)
+  }
+  assert.ok((await x.sport(a)).spelnione.includes('interwalowy_tydz'))
+  assert.equal((await s.ok('rejestrFit',{},await x.wejdz(konto))).wpisy.length,0)
+  const pierwszy=(await x.dziennik(a)).wpisy.find(w=>w.plan===1)
+  const {id}=pierwszy
+  await s.ok('zgoda',{tak:false},a)
+  a=await wejdz()
+  assert.equal((await s.ok('historiaSerii',{},a)).biegi,null)
+  const lapy=okrazenia(start,dluzej(5))
+  await s.ok('importFit',plik(lapy,{id,nr:13}),a)
+  await s.her(a,zatwierdzenie({id,wersja:2,plan:1},'korekta'))
+  assert.equal((await x.dziennik(a)).raport.metry,24005)
+  g.zmienTrenera('ewa',{org,zawodnik:konto,z:'piotr',na:'tola'})
+  await zgoda('tola')
+  await x.restart()
+  a=await wejdz()
+  assert.equal(await st('raportBiegu',{cel:konto},await s.zaloguj('piotr',org,'trener')),403)
+  const tola=await s.zaloguj('tola',org,'trener')
+  assert.deepEqual((await s.ok('raportBiegu',{cel:konto},tola)).wpisy,[])
+  assert.equal((await s.ok('pomiary',{id,plan:1},a)).nr,26)
+  x.g.cofnijDopuszczenie('op',{org,bramka:'import-fit',powod:'koniec testu'})
+  assert.equal(await st('heritage',zatwierdzenie({id,wersja:2,plan:1},'korekta'),a),403)
+  const q=plik(lapy,{id,nr:26,wycofaj:true})
+  await s.ok('importFit',q,a)
+  await s.ok('importFit',q,a)
+  await x.restart()
+  a=await wejdz()
+  assert.equal((await x.dziennik(a)).raport.metry,12000)
+  assert.equal((await x.sport(a)).spelnione.includes('interwalowy_tydz'),false)
+})

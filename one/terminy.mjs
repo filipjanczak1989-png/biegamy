@@ -19,7 +19,7 @@ function sprawdz(q){
 }
 
 // Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
-export function terminy(db,wycofajImport){
+export function terminy(db,wycofajImport,wlasnyFit){
   db.exec(`CREATE TABLE IF NOT EXISTS plan_biegow(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,
     wersja INTEGER NOT NULL,id INTEGER NOT NULL,data TEXT NOT NULL,
@@ -312,9 +312,9 @@ export function terminy(db,wycofajImport){
     }
     return dni
   }
-  const poWersji=zapytanie(`SELECT id,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
+  const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

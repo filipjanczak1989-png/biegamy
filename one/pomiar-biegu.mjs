@@ -36,7 +36,7 @@ function podsumuj(wpisy,bloki){
   return serie
 }
 
-export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
+export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
   db.exec(`CREATE TABLE IF NOT EXISTS pomiary_biegu(
     org TEXT,konto TEXT,trener TEXT,plan INTEGER,nr INTEGER,
     etap INTEGER NOT NULL,raz INTEGER NOT NULL,metry INTEGER,sekundy INTEGER,czas INTEGER NOT NULL,
@@ -243,7 +243,9 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
       const start=Date.UTC(1989,11,31)+lapy[0][0]*1000
       const koniec=Date.UTC(1989,11,31)+lapy.at(-1)[0]*1000+lapy.at(-1)[1]
       const suma=(j,d)=>lapy.every(x=>x[j]!=null)?lapy.reduce((a,x)=>a+x[j],0)/d:null
-      return {id:idWpisu([org,konto,w.trener,w.plan],format),dostawca:format,zewnetrzny:null,
+      const id=idWpisu([org,konto,w.trener,w.plan],format)
+      const przyjety=format==='fit'&&wlasnyFit?.(org,konto,id)
+      return {id,...(przyjety?.aktywny?{przyjeta:przyjety.partia}:{}),dostawca:format,zewnetrzny:null,
         start,koniec,data:new Date(start).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),
         metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:czyProbka(hash),
         plan:w.plan,bieg:w.bieg,typ:w.typ,termin:w.termin,wersja:w.wersja,
@@ -251,12 +253,26 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
     })
     return {wpisy,przed:wiersze.length>20?[wiersze[19].trener,wiersze[19].plan]:null}
   }
+  // Klucz historycznego planu pochodzi z własnego dziennika. Nigdy z pola trener klienta.
+  function wlasne(p,s,q,wycofanie=false){
+    const k=p.kontekst(s)
+    wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
+    wymagaj(dodatnia(q.plan))
+    const w=typeof q.id==='string'&&wlasnyFit?.(k.org,k.konto,q.id)
+    if(!w)return dane(p,s,{plan:q.plan},false)
+    const args=[k.org,k.konto,w.trener,q.plan]
+    wymagaj(w.plan===q.plan&&idWpisu(args)===q.id,409)
+    const b=wersjaPlanu.get(...args)
+    wymagaj(b?.odcinki,409)
+    if(!w.aktywny&&!wycofanie)return dane(p,s,{plan:q.plan},false)
+    return {args,bloki:b.odcinki,historia:lista.all(...args),przyjety:w}
+  }
   // Odczyt w transakcji zatwierdzenia. Rejestr stronicowany nie jest źródłem decyzji.
   function partiaDziennika(p,s,ref){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
-    const {args,bloki,historia}=dane(p,s,{plan:ref.plan},false)
+    const {args,bloki,historia,przyjety}=wlasne(p,s,ref)
     const b=wersjaPlanu.get(...args)
-    wymagaj(b.aktualna,409)
+    wymagaj(b.aktualna||przyjety?.aktywny&&ref.wersja>1&&ref.wersja>=przyjety.partia,409)
     const lista=partie.all(...args)
     wymagaj(lista.length===ref.wersja&&ref.id===idWpisu(args),409)
     const {pierwszy,dane:zapis}=lista.at(-1)
@@ -280,7 +296,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
       Number.isSafeInteger(metry)&&metry>0&&metry<=10000000&&stoperMs>0&&stoperMs<=koniec-utc,409)
     const strefa='Europe/Warsaw'
     return {dostawca:'fit',id:ref.id,plan:ref.plan,partia:ref.wersja,pierwszy,
-      bieg:b.id,trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
+      bieg:b.id,typPlanu:b.typ,typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[b.typ]??b.typ,
+      trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
       dzien:new Date(utc).toLocaleDateString('sv-SE',{timeZone:strefa}),
       proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia'}
   }
@@ -294,9 +311,9 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
     let ukryto=false,powtorzenie
     db.exec('BEGIN IMMEDIATE')
     try{
-      const {args,historia,bloki}=dane(p,s,{plan:q.plan},false)
+      const {args,historia,bloki,przyjety}=wlasne(p,s,q,Object.hasOwn(q,'wycofaj'))
       const [org,konto,trener,plan]=args
-      wymagaj(wersjaPlanu.get(...args).aktualna,409)
+      wymagaj(przyjety||wersjaPlanu.get(...args).aktualna,409)
       if(gpx)sprawdzLapy(q.lapy,true)
       const wiersze=przypisz(q.lapy,bloki,q.mapa)
       if(gpx)wymagaj(q.lapy.every(w=>w[2]===null&&w[3]>0&&w.slice(4).every(x=>x===null))&&
@@ -316,7 +333,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
       if(tenSam)wymagaj(JSON.stringify(JSON.parse(tenSam.dane)[1])===JSON.stringify(q.lapy),409)
       if(Object.hasOwn(q,'id'))wymagaj(ostatni&&q.id===idWpisu(args,format),409)
       if(ostatni&&JSON.parse(ostatni.dane)[1][0][0]!==start){
-        wymagaj(q.id===idWpisu(args,format)&&!tenSam,409)
+        wymagaj(q.id===idWpisu(args,format)&&(!tenSam||poprzednie.some(x=>JSON.parse(x.dane)[0]===q.hash)),409)
       }
       powtorzenie=ostatni?.dane===zapis
       if(powtorzenie)wymagaj(q.nr===nr||q.nr===ostatni.pierwszy-1,409)
@@ -341,7 +358,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
     return {powtorzenie}
   }
   function pomiary(p,s,q){
-    const {args,bloki,historia}=dane(p,s,q,false)
+    const wlasny=Object.hasOwn(q,'id')
+    if(wlasny)wymagaj(Object.keys(q).sort().join()==='id,plan'&&p.kontekst(s).rola==='zawodnik',403)
+    const {args,bloki,historia,przyjety}=wlasny?wlasne(p,s,q):dane(p,s,q,false)
+    if(wlasny)wymagaj(przyjety?.aktywny,403)
     const stan=new Map()
     const importy=partie.all(...args)
     const trener=p.kontekst(s).rola==='trener'
@@ -363,7 +383,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport){
     for(const w of historia.slice((importy.at(-1)?.pierwszy??1)-1))stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
     const wpisy=[...stan.values()]
     const widoczne=trener&&plik?historia.slice(importy.at(-1).pierwszy-1):historia
-    return {nr:historia.length,historia:widoczne,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
+    return {...(wlasny?{odcinki:bloki}:{}),nr:historia.length,historia:widoczne,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
       ...rozmowa(args,historia.length,odbiorca,p.kontekst(s).rola==='trener')}
   }
   function pomiar(p,s,q){

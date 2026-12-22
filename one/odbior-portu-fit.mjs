@@ -6,8 +6,9 @@ import {tmpdir} from 'node:os'
 import {kopiujZaleznosci} from './kopiuj-zaleznosci.mjs'
 import {produkcja} from './przypiecia.mjs'
 import assert from 'node:assert/strict'
-const baza='518171eabe4c1d05ff9cc68d16f654b2f47b6cc2'
+const baza='07570dd2449af953639c83d5b114b058ad5a172e'
 const git=(...args)=>execFileSync('git',args,{maxBuffer:24*1024*1024,windowsHide:true})
+if(git('status','--porcelain').length)throw Error('Wymagany czysty SHA One.')
 const dir=mkdtempSync(join(tmpdir(),'one-port-'))
 console.log('Katalog próby',dir,'One',git('rev-parse','HEAD').toString().trim(),'Convergence',baza)
 const oryginal=f=>git('show',baza+':one/'+f).toString()
@@ -24,19 +25,30 @@ for(const f of new Set(['one/.node-version','supabase/migrations/20261007_is_run
   copyFileSync(f,join(dir,f),constants.COPYFILE_EXCL)
 }
 kopiujZaleznosci(process.cwd(),dir)
-const archiwum=git('archive',baza,'one/heritage','one/port-heritage.mjs','one/wznow.mjs','one/serwer.mjs')
+const archiwum=git('archive',baza,'one/heritage','one/genesis','one/convergence','one/port-heritage.mjs','one/convergence-fit.test.mjs')
 execFileSync('tar',['-xf','-'],{cwd:dir,input:archiwum,windowsHide:true})
-const odbior='heritage/odbior.mjs'
-assert.equal(czytaj(odbior),oryginal(odbior))
-let router=czytaj('serwer.mjs')
-router=wstaw(router,'uslugi.korekty,uslugi.wyniki)','uslugi.korekty,uslugi.wyniki,uslugi.importy.odczyt)')
-router=wstaw(router,'{pojedynek:(s,d,t)=>','{import:uslugi.importy.port(p),pojedynek:(s,d,t)=>')
-writeFileSync(sciezka('serwer.mjs'),router)
-// Oryginalny dostawca pojedynków zależy od wspólnej funkcji obrazImportu.
-const ref=oryginal('platforma.mjs')
-const funkcja=ref.slice(ref.indexOf('  function wynikiPojedynku('),ref.indexOf('  function wykonaj('))
-assert.ok(funkcja.startsWith('  function wynikiPojedynku('))
-let kod=wstaw(czytaj('platforma.mjs'),'  function wykonaj(',funkcja+'  function wykonaj(')
-kod=wstaw(kod,'return {odcinekWKarcie,','return {wynikiPojedynku,odcinekWKarcie,')
-writeFileSync(sciezka('platforma.mjs'),kod)
-execFileSync(process.execPath,['one/'+odbior,'--wymagaj-zatwierdzenia'],{cwd:dir,stdio:'inherit',windowsHide:true,timeout:120000})
+// Jedynie w tymczasowej kopii. Dwie jawne zmiany integracyjne dla właścicieli hosta i adaptera.
+const host='convergence/srodowisko.mjs',adapter='heritage/one.mjs'
+for(const f of [host,adapter])assert.equal(czytaj(f),oryginal(f))
+writeFileSync(sciezka(host),"import {decyzjaImportu} from '../genesis/most-fit.mjs'\n"+
+  wstaw(czytaj(host),"klub(join(dir,'klub.sqlite'))","klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaImportu(g,k).ok})"))
+writeFileSync(sciezka(adapter),wstaw(czytaj(adapter),"typ:'Spokojny',utc:","typ:z.typTreningu??'Spokojny',utc:"))
+// Node wykonuje t.after FIFO. Windows wymaga zamknięcia SQLite przed usunięciem katalogu próby.
+const sprzatanie="  t.after(()=>rmSync(dir,{recursive:true,force:true}))"
+const zamkniecie="  t.after(()=>http?.listening&&stop())"
+writeFileSync(sciezka(host),wstaw(wstaw(czytaj(host),sprzatanie,''),zamkniecie,zamkniecie+'\n'+sprzatanie))
+const bazowy=czytaj('convergence-fit.test.mjs')
+const poczatek=bazowy.indexOf("test('pełny przepływ")
+assert.ok(poczatek>0)
+const setup=bazowy.slice(0,poczatek)
+assert.ok(setup.includes('async function swiat('))
+writeFileSync(sciezka('proba-rc2.test.mjs'),setup+readFileSync('one/scenariusz-rc2.mjs','utf8'))
+const node=(...args)=>execFileSync(process.execPath,args,{cwd:dir,stdio:'inherit',windowsHide:true,timeout:180000})
+console.log('Poza zakresem dwa historyczne opisy blokad B6 i B7. Ich nowy kontrakt sprawdza scenariusz-rc2.')
+node('--test','--test-concurrency=1','--test-skip-pattern=bramka FIT: tylko organizacje|znane ograniczenie B7:','one/convergence-fit.test.mjs','one/proba-rc2.test.mjs')
+
+// Zachowaj też wcześniejszą bramkę Heritage, w jawnie syntetycznym hoście bez Genesis.
+const start=oryginal('wznow.mjs')
+writeFileSync(sciezka('wznow.mjs'),"import {laboratoriumFit} from './dane.mjs'\n"+
+  wstaw(start,"klub(join(katalog,'klub-lokalny.sqlite'))","klub(join(katalog,'klub-lokalny.sqlite'),laboratoriumFit)"))
+node('one/heritage/odbior.mjs','--wymagaj-zatwierdzenia')
