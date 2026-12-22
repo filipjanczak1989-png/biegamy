@@ -182,7 +182,8 @@ const lista=[
   ['genesis.mjs',"      if(stan==='odebrane'&&!s.roleWOrg.all(org,podmiot).length)q(\"UPDATE g_moderatorzy","      if(false)q(\"UPDATE g_moderatorzy"],
   ['genesis.mjs',"regula(autor===SYSTEM||autor===konto||operator(autor)||aktywne(org,autor,'wlasciciel'),403)\n        regula(moderator","regula(moderator"],
   ['uwierzytelnienie.mjs',"    if(moje.length>=SESJI_NA_KONTO)otwarte.delete(moje[0][0])\n",""],
-  ['most-one.mjs',",wersja:1,...PUSTY_PROFIL()})",",wersja:1,metry:[],tetno:null})"]
+  ['most-one.mjs',",wersja:1,...nowyProfil(wzorzec.nowaOsoba)})",",wersja:1,metry:[],tetno:null})"],
+  ['most-one.mjs',"cel,tempo,metry:[],tetno:null})","cel:null,tempo:null,metry:[],tetno:null})"]
 ]
 const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.

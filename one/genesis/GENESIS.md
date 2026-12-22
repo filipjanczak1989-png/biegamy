@@ -168,6 +168,6 @@ Z żadnej roli nie wynika prawo do moderacji, a z moderacji nie wynika nic inneg
 
 ### Most do One
 
-Nowa osoba dostaje pusty tydzień bez celu i tempa. Wcześniej most kopiował profil wzorcowy, więc prawdziwy człowiek zobaczyłby cudzy plan jako własny.
+Nowa osoba dostaje pusty tydzień bez celu i tempa. Wcześniej most kopiował profil wzorcowy, więc prawdziwy człowiek zobaczyłby cudzy plan jako własny. Cel tygodnia i tempo należą do One, które nie ma jeszcze polecenia, by je ustawić. Do tego czasu wartości startowe może podać wyłącznie wzorzec One (`nowaOsoba`).
 
-Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 71, mutacje 178, wszystkie wykryte.
+Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 71, mutacje 179, wszystkie wykryte.

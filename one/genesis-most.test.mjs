@@ -153,6 +153,9 @@ test('nowa osoba zaczyna od pustego tygodnia, a nie od planu, celu i tempa z dan
   const osoby=daneOne(g,dane).organizacje.find(o=>o.id==='bm').osoby,nowa=osoby.find(a=>a.id==='nowa'),znana=osoby.find(a=>a.id==='b2')
   assert.deepEqual([nowa.plan,nowa.cel,nowa.tempo,nowa.metry,nowa.tetno,nowa.historia],[Array(7).fill('Odpoczynek'),null,null,[],null,[]])
   assert.ok(znana.cel>0&&znana.plan.some(t=>t!=='Odpoczynek'),'profile próbne One pozostają bez zmian')
+  // Wartości startowe może podać tylko wzorzec One. Reszta profilu wzorcowego i tak nie przechodzi.
+  const [podana]=daneOne(g,{...dane,nowaOsoba:{cel:42000,tempo:310,tetno:150,plan:['Rytmy']}}).organizacje[0].osoby.filter(a=>a.id==='nowa')
+  assert.deepEqual([podana.cel,podana.tempo,podana.tetno,podana.plan],[42000,310,null,Array(7).fill('Odpoczynek')])
   const p=platforma(daneOne(g,dane,{numer:(o,k)=>({'bm/demo':1,'bm/b2':2,'klub/s1':3,'fit/f1':4})[o+'/'+k]??5}),()=>t0)
   assert.equal(p.wykonaj(p.otworz('nowa','bm','zawodnik'),'wlasne').cel,null)
 })
