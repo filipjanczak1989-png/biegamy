@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
+const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
@@ -112,18 +113,78 @@ const lista=[
   ['wygaszanie.mjs',"if(!m||m.etap||!ETAPY.includes(etap))throw Error('Nieznany mechanizm lub etap: '+nazwa)","if(!m)throw Error('Nieznany mechanizm lub etap: '+nazwa)"],
   ['../oryginal.mjs',".replace(/<link\\b[^>]*\\brel=[\"'](?:preconnect|dns-prefetch|preload|prefetch)[\"'][^>]*>/gi,'')",""],
   ['../genesis/most-heritage.mjs',"if(k.stan!=='aktywne'||k.rewizja!==s.rewizja)return null","if(k.stan!=='aktywne')return null"],
-  ['../genesis/most-heritage.mjs',"if(!s||!(s.wygasa>zegar()))return null","if(!s)return null"]
+  ['../genesis/most-heritage.mjs',"if(!s||!(s.wygasa>zegar()))return null","if(!s)return null"],
+  // Odejście osoby z wizytami w studiu.
+  ["../platforma.mjs","  if(zewnetrzna)organizacje.forEach(zwolnijMiejsca)\n","",W],
+  ["../platforma.mjs","    organizacje.forEach(zwolnijMiejsca)\n    for(const [o,a,na] of flagi){","    for(const [o,a,na] of flagi){",W],
+  ["../platforma.mjs","??(zewnetrzna&&z&&typeof klient==='string'?bylyKlient(klient,z):undefined)","",W],
+  ["../platforma.mjs","w.koniec===null&&w.start<=zegar()&&byly(w.klient)","w.koniec===null&&byly(w.klient)",W],
+  ["../platforma.mjs","      if(z.odwolany||z.data&&z.data<dzis)continue\n","",W],
+  ["../platforma.mjs","for(const id of [...z.kolejka??[]])if(byly(id))zapisz(id,'nieCzekaj')","",W],
+  ["../platforma.mjs","??zHistorii(klienci.find(k=>k.id===a.id))","??klienci.find(k=>k.id===a.id)",W],
+  // Drugi składnik i moderatorzy.
+  ["tozsamosc.mjs","      wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
+  ["tozsamosc.mjs","      wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
+  ["tozsamosc.mjs","q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]))}","q.rola,true)}",Q],
+  ["tozsamosc.mjs","        wymagaj(d.ok,403,d.powod)\n        return {...u}","        return {...u}",Q],
+  ["tozsamosc.mjs","akcja:'moderacja.prowadz'})","akcja:'wlasne.czytaj'})",Q],
+  // Kopia danych i usunięcie konta.
+  ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
+  ["tozsamosc.mjs","        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})\n        g.usunKonto","        g.usunKonto",U],
+  ["tozsamosc.mjs","osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod}))","osobowe.kopia(konto)",U],
+  ["tozsamosc.mjs","    osobowe?.dokoncz(zapomnij)\n","",U],
+  ["tozsamosc.mjs","gotowe:osobowe.wyczysc(konto,zapomnij).gotowe}","gotowe:true}",U],
+  ["../platforma.mjs","wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)\n    const odmowy","wizyty.map(w=>w)\n    const odmowy",U],
+  ["../platforma.mjs","    for(const [,nr] of dawne)uspione.delete(nr)\n","",U],
+  ["dane-osobowe.mjs","  wymagaj(!slady.length,500,'Numer konta nadal występuje: '+slady.join(', '))\n","",U],
+  ["dane-osobowe.mjs","      db.exec('VACUUM')\n","",U],
+  ["dane-osobowe.mjs","      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))\n      db.exec(","      db.exec(",U],
+  ["dane-osobowe.mjs","      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))\n      for(","      for(",U],
+  ["dane-osobowe.mjs","            if(zmiana)db.prepare(","            if(false)db.prepare(",U],
+  ["dane-osobowe.mjs","      wymagaj(g.usuniete(konto),409,'Konto nie jest usunięte')\n","",U],
+  ["dane-osobowe.mjs","    if(id===konto)return 'Ty'\n    if(!inni","    if(!inni",U],
+  ["dane-osobowe.mjs","    if(!inni.has(id))inni.set(id,rola+' '+","    if(!inni.has(id))inni.set(id,id+' '+",U],
+  ["mapa-danych.mjs","const PLIKI=['klub','proba','serie','heritage']","const PLIKI=['heritage','klub','proba','serie']",U],
+  ["mapa-danych.mjs","od=:k OR adresat=:k AND typ<>'blok'","od=:k OR adresat=:k",U],
+  ["mapa-danych.mjs","bez(d,'id','od','do','a','b',","bez(d,'id','od','do',",U],
+  ["mapa-danych.mjs","dane.profile.filter(p=>!nr.has(p.zakres))","dane.profile",U],
+  ["mapa-danych.mjs","dane.odmowy.filter(o=>o.konto!==konto)","dane.odmowy",U],
+  // Hosting: kopie, nadzór, gospodarz, wydania.
+  ["../hosting/kopie.mjs","    if(statSync(p).size!==o.bajty||skrotPliku(p)!==o.sha256)return nie('zmieniony plik '+n)\n","",Z],
+  ["../hosting/kopie.mjs","  if(!l.ok||l.nr!==m.dziennik.nr||l.skrot!==m.dziennik.skrot)return nie('dziennik Genesis niezgodny z manifestem')\n","",Z],
+  ["../hosting/kopie.mjs","  wymagaj(!Object.values(pliki).some(p=>existsSync(p)||existsSync(p+'-journal')),409,'W katalogu docelowym są już bazy. Niczego nie nadpisuję.')\n","",Z],
+  ["../hosting/kopie.mjs","const ponowione=usunPonownie(pliki,rejestr.map(u=>u.konto),zegar)","const ponowione=0",Z],
+  ["../hosting/kopie.mjs","      usunPonownie(plikiW(tmp),tu,zegar)\n","",Z],
+  ["../hosting/kopie.mjs","      rmSync(k.katalog,{recursive:true,force:true})\n      wynik.oczyszczone++","      wynik.oczyszczone++",Z],
+  ["../hosting/kopie.mjs","if(!stara.ok){wynik.bledy.push(k.nazwa+': '+stara.powod);continue}","if(!stara.ok)continue",Z],
+  ["../hosting/kopie.mjs","  }catch(e){wynik.bledy.push(basename(katalog)+': '+e.message)}\n","  }catch{}\n",Z],
+  ["../hosting/kopie.mjs","if(k.nazwa===ostatnia||wiek<=","if(wiek<=",Z],
+  ["../hosting/kopie.mjs","    rmSync(tmp,{recursive:true,force:true})\n    throw e\n","    throw e\n",Z],
+  ["../hosting/nadzor.mjs","      if(teraz-k.ostatnia>p.kopia)return 'kopia zapasowa jest za stara'\n","",Y],
+  ["../hosting/nadzor.mjs","      return k.nieoczyszczone?'kopie czekają na usunięcie danych: '+k.nieoczyszczone:null\n","      return null\n",Y],
+  ["../hosting/nadzor.mjs","&&!req.headers['x-forwarded-for']","",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')\n","",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(await zrodlo.odswiez(),503,'Brak kluczy logowania')\n","  await zrodlo.odswiez()\n",Y],
+  ["../hosting/gospodarz.mjs","    if(spisKopii(kopie).length)void oczysc()\n","",Y],
+  ["../hosting/gospodarz.mjs","    zapiszRejestr(kopie,g.usuniecia(SYSTEM))\n    if(","    if(",Y],
+  ["../hosting/wydania.mjs","    if(!ok)return {wynik:'odrzucone'","    if(false)return {wynik:'odrzucone'",Y],
+  ["../hosting/wydania.mjs","  wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')\n","",Y],
+  ["../hosting/wydania.mjs","  if(zmienione.length){","  if(false){",Y]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
 // - kontrola zarządcy przy zapros, zaproszenia i nazwaOrganizacji (powielają odmowę Genesis),
 // - podwójna ochrona pakietu: przydział tylko dla nowej organizacji oraz ON CONFLICT DO NOTHING,
 // - zamykanie sesji odchodzącego zawodnika w przyjmij (sesję zamyka wcześniej kontrola rewizji),
-// - czyszczenie ról konta, którego nie ma w Genesis (Genesis nie usuwa kont),
+// - czyszczenie ról konta, którego nie ma w Genesis (role zabiera wcześniej samo usunięcie konta),
+// - secure_delete przy czyszczeniu plików One (VACUUM i tak przebudowuje cały plik),
 // - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji).
-const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S]
+const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y]
+// Opcjonalny zakres numerów, np. 101-120.
+const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
+const wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 let przezyly=0
-for(const [plik,z,na,najpierw=R] of lista){
+for(const [plik,z,na,najpierw=R] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
   writeFileSync(adres,oryginal.replace(z,na))
@@ -137,5 +198,5 @@ for(const [plik,z,na,najpierw=R] of lista){
   if(!wykryta)przezyly++
   console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' '))
 }
-console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+lista.length)
+console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
 process.exitCode=przezyly?1:0

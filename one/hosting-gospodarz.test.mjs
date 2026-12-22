@@ -82,7 +82,7 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   t.after(()=>w.zamknij())
   const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres},pisz}
   assert.equal(BETA_DOZWOLONA,false,'otwarcie Bety wymaga osobnej zgody i osobnego commita')
-  await assert.rejects(gospodarz({...opcje,tryb:'beta',logowanie:{wydawca:'https://logowanie.example.test/auth/v1'}}),kod(503))
+  await assert.rejects(gospodarz({...opcje,tryb:'beta',logowanie:{wydawca:'https://logowanie.example.test/auth/v1'}}),e=>e.kod===503&&e.message==='Tryb beta czeka na zgodę dyrektora')
   await assert.rejects(gospodarz({...opcje,tryb:'demo'}),kod(503))
   await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:'https://logowanie.example.test/auth/v1'}}),kod(503),'próba nie łączy się z niczym poza tym komputerem')
   // Wydawca ze wspólnym sekretem albo bez kluczy: serwer nie udaje, że logowanie działa.
@@ -158,6 +158,8 @@ test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przeł
   assert.deepEqual(await wdroz({...h.o,sha:C}),{wynik:'odrzucone',dziala:B,powod:'nowe wydanie nie uruchomiło się na kopii danych'})
   assert.equal((await h.stan()).od,przed,'usługa nie była nawet zatrzymana')
   assert.ok(!readdirSync(h.kopie).some(n=>n.startsWith('.proba-')),'kopia próbna nie zostaje na dysku')
+  // Kopia zrobiona przez inne wydanie nie służy do cofnięcia do tego.
+  await assert.rejects(cofnij({...h.o,sha:C,kopia:join(h.kopie,w.kopia)}),kod(409))
   // Świadome cofnięcie bez zmiany wersji baz: dane zostają, zmienia się tylko kod.
   const c=await cofnij({...h.o,sha:A,kopia:join(h.kopie,w.kopia)})
   assert.deepEqual([c.wynik,c.bazy,(await h.stan()).commit,h.nazwa()],['cofniete','bez zmian',A,['Wiola']])

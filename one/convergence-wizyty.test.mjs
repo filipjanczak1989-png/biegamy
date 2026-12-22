@@ -99,3 +99,18 @@ test('cofnięty zegar: niedokończona wizyta czeka na zamknięcie, serwer wstaje
   await x.restart()
   assert.equal((await x.zajecia()).sesje[0].koniec!==null,true)
 })
+
+test('zajęcia, które już się odbyły, pozostają bez zmian po odejściu uczestnika',async t=>{
+  const x=await swiat(t),dzien=ms=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(ms),dzis=dzien(Date.now())
+  assert.equal((await x.s.post('cyklGrafiku',{wzor:'rano',od:dzis,tygodnie:2,wyjatki:[]},await x.ewa())).s,200)
+  const wtedy='rano-'+dzis,potem='rano-'+dzien(Date.now()+7*86400000)
+  for(const zajecia of [wtedy,potem])assert.equal((await x.s.post('rezerwuj',{zajecia,klient:'igor',cykl:0},await x.ewa())).s,200)
+  const teraz=Date.now
+  try{
+    // One zapamiętuje zegar przy starcie, więc dwa dni mijają razem z restartem.
+    Date.now=()=>teraz()+2*86400000
+    await x.restart()
+    x.odejdz('igor')
+    assert.deepEqual([(await x.zajecia(wtedy)).lista,(await x.zajecia(potem)).lista],[['igor'],[]])
+  }finally{Date.now=teraz}
+})

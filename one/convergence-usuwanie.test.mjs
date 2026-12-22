@@ -107,14 +107,21 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
 })
 
 test('usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego',async t=>{
-  const s=await swiat(t),przed=spis(s.pliki),stare=bajty(s.pliki)
+  const s=await swiat(t)
+  // Dawna wersja wiersza, skasowana zwykłym poleceniem, zostaje w wolnym miejscu pliku. Też ma zniknąć.
+  for(const n of PLIKI)baza(s.pliki[n],db=>{
+    db.exec('PRAGMA secure_delete=OFF; CREATE TABLE tymczasowa(x TEXT)')
+    for(let i=0;i<200;i++)db.prepare('INSERT INTO tymczasowa VALUES(?)').run('KANAREK-x7-dawna-wersja-'+i+'-'.repeat(200))
+    db.exec('DROP TABLE tymczasowa')
+  })
+  const przed=spis(s.pliki),stare=bajty(s.pliki)
   // Próba jest coś warta tylko wtedy, gdy każda tabela osobowa rzeczywiście ma dane usuwanej osoby.
   for(const n of PLIKI)for(const [tab,m] of Object.entries(MAPA[n]))if(m.osobowe!==false&&m.usun){
     const p={k:OLA,numery:'["5"]'}
     const ile=baza(s.pliki[n],db=>db.prepare(`SELECT count(*) n FROM ${tab} WHERE ${m.usun}`).get(Object.fromEntries(Object.entries(p).filter(([k])=>m.usun.includes(':'+k)))).n)
     assert.ok(ile>0,'brak danych próbnych w '+n+'.'+tab)
   }
-  for(const n of ['klub','heritage','serie'])assert.ok(stare[n].includes('KANAREK-x7-'),n)
+  for(const n of PLIKI)assert.ok(stare[n].includes('KANAREK-x7-dawna-wersja'),n)
   const w=wyczyscPliki(s.pliki,OLA)
   assert.ok(w.wiersze>30)
   const po=bajty(s.pliki),stan=spis(s.pliki)
@@ -150,17 +157,38 @@ test('usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to
   assert.deepEqual(pozostalosci(s.pliki,TOM),[])
 })
 
-test('przerwane czyszczenie da się wznowić: numer profilu znika dopiero na końcu',async t=>{
-  const s=await swiat(t)
-  baza(s.pliki.heritage,db=>db.exec('CREATE TABLE cos_nowego(x TEXT)'))
-  assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===503&&/cos_nowego/.test(e.message))
-  assert.ok(bajty(s.pliki).heritage.includes('KANAREK-x7-'),'nieznany plik pozostał nietknięty')
-  baza(s.pliki.heritage,db=>{
-    assert.equal(db.prepare('SELECT nr FROM one_profile WHERE konto=?').get(OLA).nr,5)
-    db.exec('DROP TABLE cos_nowego')
-  })
-  wyczyscPliki(s.pliki,OLA)
-  for(const n of PLIKI)assert.ok(!bajty(s.pliki)[n].includes('KANAREK-x7-'),n)
+test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znika dopiero na końcu',async t=>{
+  for(const n of PLIKI){
+    const s=await swiat(t)
+    baza(s.pliki[n],db=>db.exec('CREATE TABLE cos_nowego(x TEXT)'))
+    assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===503&&/cos_nowego/.test(e.message),n)
+    baza(s.pliki.heritage,db=>assert.equal(db.prepare('SELECT nr FROM one_profile WHERE konto=?').get(OLA).nr,5,n))
+    baza(s.pliki[n],db=>db.exec('DROP TABLE cos_nowego'))
+    wyczyscPliki(s.pliki,OLA)
+    const stan=spis(s.pliki)
+    for(const x of PLIKI)assert.ok(!bajty(s.pliki)[x].includes('KANAREK-x7-'),n+' '+x)
+    // Te wiersze nie mają numeru konta, tylko numer profilu. Bez niego nikt by ich już nie znalazł.
+    assert.deepEqual([stan['proba.proba'].length,stan['serie.kroki'].length,JSON.parse(JSON.parse(stan['serie.migawka'][0]).dane).profile.length],[1,1,1],n)
+  }
+})
+
+test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
+  // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
+  const bezNumeru=new Set(['proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia'])
+  const wzor=await swiat(t)
+  wyczyscPliki(wzor.pliki,OLA)
+  const dobrze=spis(wzor.pliki)
+  for(const n of PLIKI)for(const [tab,m] of Object.entries(MAPA[n])){
+    if(!m.usun&&!m.zamien)continue
+    const pole=m.usun?'usun':'zamien',regula=m[pole],s=await swiat(t)
+    try{
+      m[pole]=m.usun?'0':'UPDATE one_profile SET nr=nr WHERE 0'
+      if(bezNumeru.has(n+'.'+tab)){
+        wyczyscPliki(s.pliki,OLA)
+        assert.notDeepEqual(spis(s.pliki)[n+'.'+tab],dobrze[n+'.'+tab],n+'.'+tab)
+      }else assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===500&&e.message.includes(n+'.'+tab),n+'.'+tab)
+    }finally{m[pole]=regula}
+  }
 })
 
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
@@ -248,6 +276,9 @@ test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali p
     assert.ok((await wl({typ:'historiaKonta',konto:nr.ania})).every(h=>h.powod===null),'historia ról zostaje pod numerem')
   }
   await pozostali()
+  // Uśpiony profil tygodniowy też zniknął, a kolejny zapis One go nie przywraca.
+  await s.ok('genesis',{typ:'nazwa',nazwa:'Ela Zostająca',klucz:'nn'},await wejdz('ela','zawodnik'))
+  baza(s.pliki.serie,db=>assert.equal(JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane).profile.length,1))
   const pliki=()=>Object.fromEntries([...PLIKI.map(n=>[n,s.pliki[n]]),['genesis',s.pliki.klub.replace('klub.sqlite','genesis.sqlite')]].map(([n,p])=>[n,readFileSync(p)]))
   await s.stop()
   for(const [n,b] of Object.entries(pliki()))for(const co of ['Ania Znikająca','Ania Społeczna','Wpis Ani znika','Komentarz Ani znika'])assert.ok(!b.includes(co),n+': '+co)

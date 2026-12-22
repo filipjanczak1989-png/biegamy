@@ -1,5 +1,6 @@
 // Próba aktualizacji i powrotu: pliki SQLite zapisane przez poprzedni checkpoint otwiera bieżący kod.
 //   node one/convergence/proba-aktualizacji.mjs [poprzedni commit]
+// Bez argumentu: Convergence III i kandydat RC1.
 // Poprzedni kod pochodzi z historii repozytorium. Brak tego commitu to błąd, nie pominięcie.
 // Dane syntetyczne, katalog tymczasowy, wyłącznie 127.0.0.1.
 import assert from 'node:assert/strict'
@@ -12,13 +13,13 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {okrazenia,plik,zatwierdzenie,zlecenie,DOPUSZCZENIE} from './fit-probny.mjs'
 
-const POPRZEDNI='ab8b250dd34379470f20c5605ef67dfbc36fe36f'
+const POPRZEDNIE=['ab8b250dd34379470f20c5605ef67dfbc36fe36f','5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9']
 const OSOBY=[['ania','bm','tomasz'],['ela','bm','tomasz'],['iga','las','marta']]
 const plikProby=fileURLToPath(import.meta.url),glowny=fileURLToPath(new URL('../../',import.meta.url))
-const [,,polecenie=POPRZEDNI,korzen,dir]=process.argv
+const [,,polecenie,korzen,dir]=process.argv
 const etapy={zapis,odczyt,powrot}
-if(Object.hasOwn(etapy,polecenie))await etapy[polecenie]()
-else{
+if(Object.hasOwn(etapy,polecenie??''))await etapy[polecenie]()
+else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
   const roboczy=mkdtempSync(join(tmpdir(),'aktualizacja-'))
   try{
     const stary=join(roboczy,'stary'),bazy=join(roboczy,'bazy'),kopia=join(roboczy,'kopia')
@@ -27,7 +28,7 @@ else{
       if(r.status!==0)throw Error('Poprzedni checkpoint niedostępny: '+(r.stderr||r.error))
       return r.stdout.trim()
     }
-    const sha=git('rev-parse','--verify',polecenie+'^{commit}')
+    const sha=git('rev-parse','--verify',poprzedni+'^{commit}')
     for(const d of [stary,bazy])mkdirSync(d)
     git('archive','--output',join(roboczy,'stary.tar'),sha)
     assert.equal(spawnSync('tar',['-xf',join(roboczy,'stary.tar'),'-C',stary]).status,0)
@@ -148,7 +149,7 @@ async function zapis(){
     const {znacznik}=await s.ok('pomiary',{cel,plan:1},jejTrener)
     await s.ok('uwagaBiegu',{cel,plan:1,znacznik,tekst:'Równe tempo'},jejTrener)
   }
-  // Iga cofnęła i ponowiła samą zgodę na treningi. Poprzedni checkpoint nie zaczynał przez to nowego okresu.
+  // Iga cofnęła i ponowiła samą zgodę na treningi. Convergence III nie zaczynało przez to nowego okresu.
   for(const typ of ['cofnij','udziel'])await s.ok('genesis',{typ,odbiorca:'marta',zakresy:['treningi'],klucz:'z-'+typ},await s.zaloguj('iga','las','zawodnik'))
   await s.ok('importuj',{},ela)
   await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ela)
@@ -162,8 +163,10 @@ async function zapis(){
   await s.her(ela,{typ:'komentarz',id:(await s.her(ania,{typ:'stan'})).wpisy[0].id,tresc:'Dziękuję',klucz:'k'})
   const w=await widok(s)
   const rozmowa=['Dobry bieg',['Równe tempo']]
-  assert.deepEqual([w.szkice.ela,w.osoby.ania.fit.length,w.osoby.ela.dziennik.length,w.osoby.ania.wpisy.length,w.osoby.ania.rozmowa,w.osoby.ania.uwagiTrenera,w.osoby.iga.rozmowa],
-    ['ela',1,1,1,rozmowa,1,rozmowa],'próba musi mieć co przenosić')
+  assert.deepEqual([w.szkice.ela,w.osoby.ania.fit.length,w.osoby.ela.dziennik.length,w.osoby.ania.wpisy.length,w.osoby.ania.rozmowa,w.osoby.ania.uwagiTrenera],
+    ['ela',1,1,1,rozmowa,1],'próba musi mieć co przenosić')
+  // Convergence III zostawiało rozmowę po cofnięciu i ponowieniu zgody. RC1 zamyka ją od razu.
+  assert.ok([JSON.stringify(rozmowa),'[null,[]]'].includes(JSON.stringify(w.osoby.iga.rozmowa)))
   writeFileSync(join(dir,'przed.json'),JSON.stringify({w,genesis:g.stan()}))
   await s.stop()
 }
