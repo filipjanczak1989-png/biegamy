@@ -1,5 +1,8 @@
 # Rejestr wykonania BiegaMy One
 
+B5–B8 • 171eee06 i be3aa5d4 • IMPLEMENTED w One w zakresie własnych przyjętych FIT. [Próba łączona i warunki RC2](ONE_FINAL_GATE.md). Przeniesienie zmian hosta i adaptera na wspólny SHA pozostaje otwarte.
+
+
 APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
 
 P0 • VERIFIED w zakresie syntetycznym One. Dwa ID telefonu i korekta drugiego, jawne przyjęcie partii, izolacja zgód, wycofanie i restart. Ryzyko zmiany podpisu czasu w adapterze Heritage. Kolejny krok należy do integratora Convergence.

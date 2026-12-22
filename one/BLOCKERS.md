@@ -1,5 +1,8 @@
 # Otwarte blokady
 
+B5–B8 • samodzielne One oraz [próba wspólna](ONE_FINAL_GATE.md) to oddzielne zakresy. Do przeniesienia konfiguracja Genesis i adapter Heritage. Cel odległości tylko do odczytu, dawne plany bez FIT bez widoku archiwum. Bez próby Intervals na żywo. Play po RC2 i zgodzie.
+
+
 **22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
 
 

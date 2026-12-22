@@ -1,5 +1,8 @@
 # BiegaMy One • RC1 w testach wewnętrznych Google Play
 
+Dyrektywa NEW YEAR • wstrzymanie do wspólnego RC2 i osobnej zgody. Nie używać nazwy RC1 jako wydania wspólnego. Po zamrożeniu RC2 ponownie zweryfikować generator, zakres offline, etykiety, manifest, sumy zasobów oraz akceptację nowego ID. [Stan bramki](ONE_FINAL_GATE.md).
+
+
 Stan 22.12.2026. Przygotowanie techniczne, wydania wstrzymane. [Diagnoza Samsunga](SAMSUNG_WERYFIKACJA.md). Test wewnętrzny nadal podlega zasadom Google. Ostrzeżenie wymaga oceny przed dystrybucją. Nie zmieniaj identyfikatora w reakcji na odmowę i nie próbuj kolejnych pakietów w celu ominięcia ochrony.
 
 ## Pierwszy odbiór i aktualizacje Filipa

@@ -54,3 +54,35 @@ test('RC2 • operator, nowy klub, interwały, zmiana trenera, prywatna korekta 
   assert.equal((await x.dziennik(a)).raport.metry,12000)
   assert.equal((await x.sport(a)).spelnione.includes('interwalowy_tydz'),false)
 })
+
+test('A5/A9 • cel należy do One, ta sama wersja dwóch trenerów nie miesza historycznych pomiarów',async t=>{
+  const x=await swiat(t),{s,g}=x
+  let a=await x.wejdz('ania')
+  const cel=(await x.sport(a)).celOne
+  assert.ok(cel>0)
+  assert.equal(await x.st('heritage',{typ:'cele',metry:cel+1000,sekundy:3000,dni:1,klucz:'a5'},a),400)
+  assert.equal((await x.sport(a)).celOne,cel)
+  const start=utc('2026-12-21T07:00:00Z')
+  const w=await x.bieg('ania',a,start)
+  await s.her(a,zatwierdzenie(w,'a9'))
+  g.zmienTrenera('ewa',{org:'bm',zawodnik:'ania',z:'piotr',na:'tola'})
+  a=await x.wejdz('ania')
+  await s.ok('genesis',{typ:'udziel',odbiorca:'tola',zakresy:['plan','treningi'],klucz:'n'},a)
+  const nowa=await x.wejdz('tola','trener')
+  await s.ok('zlecBieg',zlecenie('ania','2026-12-22'),nowa)
+  await x.restart()
+  a=await x.wejdz('ania')
+  const trener=await x.wejdz('tola','trener')
+  const kalendarz=(await s.ok('historiaSerii',{},a)).biegi
+  assert.deepEqual(kalendarz.plan.map(b=>b.data),['2026-12-22'])
+  assert.deepEqual((await s.ok('pomiary',{cel:'ania',plan:1},trener)).wpisy,[])
+  const archiwum=await s.ok('pomiary',{id:w.id,plan:1},a)
+  assert.equal(archiwum.nr,13)
+  assert.equal(archiwum.plik.id,w.id)
+  assert.equal((await x.sport(a)).celOne,cel)
+  const db=new DatabaseSync(s.katalog+'/klub.sqlite',{readOnly:true})
+  try{
+    const rows=db.prepare('SELECT trener,wersja,data FROM plan_biegow WHERE org=? AND konto=? ORDER BY data').all('bm','ania')
+    assert.deepEqual(rows.map(z=>[z.trener,z.wersja,z.data]),[['piotr',1,'2026-12-21'],['tola',1,'2026-12-22']])
+  }finally{db.close()}
+})

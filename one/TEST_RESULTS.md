@@ -1,5 +1,8 @@
 # Wyniki w izolacji
 
+[Wyniki One be3aa5d4 i odtworzenie](ONE_FINAL_GATE.md). 5202 zaliczone, 0 błędów, 1 pominięcie. 140 wykrytych mutacji. Wspólna kopia i test A5/A9 raportowane oddzielnie.
+
+
 APP-005 • [FIT Approval Gate](FIT_APPROVAL.md) • aecfd19b4903791e6ebd63c31889fd326d17b320
 
 Windows, Node 24.12.0. Pełny przebieg 5186 zaliczonych, 0 błędów, 1 pominięcie (migracja gry). Mutacje 32/32 i 138/138. Chrome FIT, SQLite i Heritage z wymaganym zatwierdzeniem przeszły. Wcześniejsze błędy w kontrakcie.

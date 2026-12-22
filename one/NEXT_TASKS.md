@@ -1,5 +1,8 @@
 # Wznowienie
 
+RC2 • [przejęcie przez Klaudiusza](ONE_FINAL_GATE.md). Włączyć decyzję Genesis we wszystkich hostach i typ rewizji FIT w Heritage, ponowić bramkę wspólną. A5 zapis dystansu i A9 archiwum dawnych planów bez udostępniania. [Odbiór Intervals](INTERVALS_RC2.md). Wydania Android nadal wstrzymane.
+
+
 **22.12.2026 • P0 otwarte.** [Wynik z telefonu](SAMSUNG_WERYFIKACJA.md) • Google Play VerifyApps REJECT, Android −22. Przyczyna decyzji nieustalona. Nie ponawiać instalacji ani nie obchodzić odmowy. Poniższe procedury i informacje o braku wyniku są historyczne.
 
 
