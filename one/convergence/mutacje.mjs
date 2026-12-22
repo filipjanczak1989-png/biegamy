@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
-const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs'
+const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
@@ -103,7 +103,7 @@ const lista=[
   ['tozsamosc.mjs',"wymagaj(zarzadca||u.rola==='zawodnik'&&q.zawodnik===konto||u.rola==='trener'&&q.trener===konto,403)","wymagaj(zarzadca||u.rola==='zawodnik'||u.rola==='trener',403)"],
   ['tozsamosc.mjs',"        wymagaj(u.rola==='trener',403)\n        const lista=new Set","        const lista=new Set"],
   ['../serwer.mjs',"const p=tozsamosc?tozsamosc.oslona(surowa):surowa","const p=surowa"],
-  ['../serwer.mjs',"platforma(tozsamosc?tozsamosc.dane():dane,","platforma(dane,"],
+  ['../serwer.mjs',"platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,","platforma(dane,"],
   ['../serwer.mjs',"      tozsamosc?.brama(p,sesja,typ,q)\n",""],
   ['../serwer.mjs',"      tozsamosc?.wygaszanie?.bramka(typ)\n",""],
   ['../serwer.mjs',"    lista=lista.concat(tozsamosc.powiadomienia(k.konto,k.org))\n",""],
@@ -324,7 +324,65 @@ const lista=[
   ["../hosting/lustro.mjs","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&","!!stan.swiadek&&",Z],
   ["../hosting/lustro.mjs","headers:{'content-type':'text/plain',title:napis(g)}","headers:{'content-type':'text/plain'}",Z],
   ["../hosting/nadzor.mjs","zdjecia()===false?","false?",Y],
-  ["../hosting/gospodarz.mjs","const zegarDekodera=setInterval(sprawdzDekoder,coKopia)","const zegarDekodera=null",Y]
+  ["../hosting/gospodarz.mjs","const zegarDekodera=setInterval(sprawdzDekoder,coKopia)","const zegarDekodera=null",Y],
+  ["../platforma.mjs","const historiaCelu=a=>a.cele??(a.cel===null?[]:[['2000-01-03',a.cel]])","const historiaCelu=a=>a.cele??[]",C],
+  ["../platforma.mjs","wymagaj(Object.keys(q).sort().join()==='metry,wersja'&&Number.isSafeInteger(q.wersja)&&q.wersja>=0&&","wymagaj(Number.isSafeInteger(q.wersja)&&q.wersja>=0&&",C],
+  ["../platforma.mjs","q.metry>=1000&&q.metry<=500000","q.metry>0&&q.metry<=500000",C],
+  ["../platforma.mjs","q.metry>=1000&&q.metry<=500000","q.metry>=1000",C],
+  ["../platforma.mjs","if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)return widok()","if(nr&&q.wersja===nr-1&&q.metry===a.cel)return widok()",C],
+  ["../platforma.mjs","if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)return widok()","if(nr&&q.wersja===nr-1&&dawne.at(-1)[0]===tydzien)return widok()",C],
+  ["../platforma.mjs","wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)","wymagaj((dawne.at(-1)?.[0]??'')<=tydzien,409)",C],
+  ["../platforma.mjs","wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)","wymagaj(q.wersja===nr,409)",C],
+  ["../platforma.mjs","[...dawne.filter(([od])=>od<tydzien),[tydzien,q.metry]]","[...dawne.filter(([od])=>od<=tydzien),[tydzien,q.metry]]",C],
+  ["../platforma.mjs","      utrwal(new Map([[a,zmiana]]))\n      Object.assign(a,zmiana)","      Object.assign(a,zmiana)",C],
+  ["../platforma.mjs","...(w.cele?{cele:w.cele,celNr:w.celNr}:{})","...{}",C],
+  ["../platforma.mjs","      const {cele,celNr,...reszta}=a\n","      const reszta=a\n",C],
+  ["../platforma.mjs","wymagaj(Array.isArray(w.cele)&&w.cele.length&&Number.isSafeInteger(w.celNr)&&w.celNr>0&&","wymagaj(Array.isArray(w.cele)&&w.cele.length&&",C],
+  ["../platforma.mjs","(!i||od>w.cele[i-1][0])","(!i||od>=w.cele[i-1][0])",C],
+  ["../platforma.mjs","&&(m===null||Number.isSafeInteger(m)&&m>0))","&&(m===null||m>0))",C],
+  ["../platforma.mjs","'porownaj',{},trener?id:null).wpisy)","'porownaj',{},null).wpisy)",C],
+  ["../platforma.mjs","zDziennika(a,trener).find(w=>w.od===dzienTreningu(zegar()).tydzien)?.metry??[]","zDziennika(a,trener)[0]?.metry??[]",C],
+  ["../platforma.mjs","    dostep(s)\n    wymagaj(s.rola==='zawodnik')\n    return structuredClone(historiaCelu(","    dostep(s)\n    return structuredClone(historiaCelu(",C],
+  ["../cele.mjs","cele.findLast(([kiedy])=>kiedy<=od)","cele.findLast(([kiedy])=>kiedy<od)",C],
+  ["../cele.mjs",".slice(0,ile)","",C],
+  ["../serwer.mjs","(['celTygodnia','importuj',","(['importuj',",C],
+  ["../heritage/most.mjs","celImportu:celTygodnia({cel:celDawny,","celImportu:celTygodnia({cel:m.cel,",C],
+  ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja<>'odwołano' ORDER BY data,trener,id","trener<>? AND ${aktualny} ORDER BY data,trener,id",C],
+  ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja<>'odwołano' ORDER BY data,trener,id","trener<>? AND decyzja<>'odwołano' ORDER BY data,trener,id",C],
+  ["../terminy.mjs","p.rozmowa(s,k.konto)??''","''",C],
+  ["../terminy.mjs","wykonane.get(JSON.stringify([trener,w.id]))","[...wykonane].find(([x])=>JSON.parse(x)[1]===w.id)?.[1]",C],
+  ["../serwer.mjs","dawne.filter(w=>w.wykonano===undefined)","dawne",C],
+  ["../serwer.mjs","wynik.dawneWykonane=dawne.filter(w=>w.wykonano!==undefined)","wynik.dawneWykonane=dawne",C],
+  ["../platforma.mjs","/^[\\p{L}\\p{N}][\\p{L}\\p{N} .,()+/-]{0,59}$/u.test(z.nazwa)","z.nazwa.length>0&&z.nazwa.length<=60",T],
+  ["../platforma.mjs","&&z.nazwa.trim()===z.nazwa&&","&&",T],
+  ["../platforma.mjs","/^([01]\\d|2[0-3]):[0-5]\\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0&&z.limit<=200","/^\\d\\d:\\d\\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0&&z.limit<=200",T],
+  ["../platforma.mjs","&&z.limit>0&&z.limit<=200&&","&&z.limit>0&&",T],
+  ["../platforma.mjs","      o.miejsca.some(m=>m.id===z.miejsce),400)","      true,400)",T],
+  ["../platforma.mjs","wymagaj(o.zajecia.length<250&&!o.zajecia.some(","wymagaj(!o.zajecia.some(",T],
+  ["../platforma.mjs","x.id===z.id||!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce)","x.id===z.id)",T],
+  ["../platforma.mjs","!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce)","!x.data&&x.nazwa===z.nazwa&&x.miejsce===z.miejsce)",T],
+  ["../platforma.mjs","o.zajecia.push({...z,wzor:true,lista:[],obecni:[]})","o.zajecia.push({...z,lista:[],obecni:[]})",T],
+  ["../platforma.mjs","    wymagaj(z?.wzor)\n","    wymagaj(z)\n",T],
+  ["../platforma.mjs","wymagaj(Number.isSafeInteger(ile)&&ile!==0&&Math.abs(ile)<=100,400)","wymagaj(Number.isSafeInteger(ile)&&ile!==0,400)",T],
+  ["../platforma.mjs","wymagaj(Number.isSafeInteger(ile)&&ile!==0&&Math.abs(ile)<=100,400)","wymagaj(Number.isSafeInteger(ile)&&Math.abs(ile)<=100,400)",T],
+  ["../platforma.mjs","wymagaj(k.wejscia+ile>=0&&k.wejscia+ile<=1000,409)","wymagaj(k.wejscia+ile<=1000,409)",T],
+  ["../platforma.mjs","wymagaj(k.wejscia+ile>=0&&k.wejscia+ile<=1000,409)","wymagaj(k.wejscia+ile>=0,409)",T],
+  ["../platforma.mjs","    wymagaj(!z.wzor,409)\n","",T],
+  ["../platforma.mjs","&&!z.wzor&&!z.obecni.includes(id)","&&!z.obecni.includes(id)",T],
+  ["../platforma.mjs","        wymagaj(q.wejscia===k.wejscia,409)\n","",T],
+  ["../platforma.mjs","        wymagaj(przydzial.miejsca.includes(q.miejsce))\n","",T],
+  ["../platforma.mjs","        znajdz(zajecia,q.zajecia)\n        zastosuj=przygotujUsuniecie","        zastosuj=przygotujUsuniecie",T],
+  ["../platforma.mjs","pracownik:['studio','przyznajWejscia',","pracownik:['studio','noweZajecia','usunZajecia','przyznajWejscia',",T],
+  ["../platforma.mjs","          wymagaj(Object.keys(wpis).sort().join()===(typ==='wejscia'?'czas,ile,klient,org,typ':'czas,org,typ,zajecia'),503)\n","",T],
+  ["../platforma.mjs","else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeInteger(wpis.ile),503)","else wymagaj(typeof klient==='string'&&Number.isSafeInteger(wpis.ile),503)",T],
+  ["../platforma.mjs","else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeInteger(wpis.ile),503)","else wymagaj(zewnetrzna,503)",T],
+  ["../platforma.mjs","w.typ==='obecnosc'?n-1:w.typ==='wejscia'?n+w.ile:n,k.wejscia)","w.typ==='obecnosc'?n-1:n,k.wejscia)",T],
+  ["../klub.mjs","          wymagaj(!zapis,409)\n          return {etapy:[]","          return {etapy:[]",T],
+  ["../klub.mjs","const wzor=w.data?zajecia.slice(0,-w.data.length-1):zajecia","const wzor=zajecia",T],
+  ["tozsamosc.mjs","wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)","wzorcowe.has(w.zajecia)",T],
+  ["tozsamosc.mjs","wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)","wzorcowe.has(w.q?.wzor)",T],
+  ["tozsamosc.mjs","przyklady:org=>zPrzykladow.has(org),","",T],
+  ["tozsamosc.mjs","przyklady:org=>zPrzykladow.has(org),","przyklady:()=>zPrzykladow.size>0,",T]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -337,7 +395,7 @@ const lista=[
 // - rejestr zapisywany przed każdą kopią (powtarza zapis przy starcie i przy usunięciu, na wypadek nowej drogi usuwania),
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs']
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs']
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)
