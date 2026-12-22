@@ -1,5 +1,6 @@
 import http from 'node:http'
 import {createHmac,generateKeyPairSync,randomBytes,randomUUID,sign,timingSafeEqual} from 'node:crypto'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 
 // Próbny wydawca logowania na tym komputerze. Odtwarza tę część publicznego API logowania BiegaMy.run
 // (Supabase Auth), z której korzysta One: hasło, drugi składnik TOTP, odświeżenie, wylogowanie i klucze
@@ -110,4 +111,13 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     },
     zamknij:()=>new Promise(r=>{serwer.closeAllConnections();serwer.close(r)})
   }
+}
+// Konta do próby lokalnej. Hasła powstają na tym komputerze i zostają w pliku poza repozytorium,
+// dzięki czemu po ponownym starcie to są te same osoby.
+export function kontaLokalne(plik){
+  if(!existsSync(plik)){
+    const osoby=[['ania@example.test','Ania Zawodniczka','zawodnik'],['ela@example.test','Ela Zawodniczka','zawodnik'],['piotr@example.test','Piotr Trener','trener'],['wiola@example.test','Wiola Właścicielka','trener']]
+    writeFileSync(plik,JSON.stringify(osoby.map(([email,nazwa,rola])=>({id:randomUUID(),email,nazwa,rola,haslo:'proba-'+randomBytes(6).toString('base64url'),...(rola==='trener'?{totp:nowySekret()}:{})})),null,1),{mode:0o600})
+  }
+  return JSON.parse(readFileSync(plik,'utf8'))
 }

@@ -14,6 +14,9 @@ import {wygaszanie} from './wygaszanie.mjs'
 import {pakietyOrganizacji} from './pakiety.mjs'
 import {dostawcaOperatora} from './wejscie.mjs'
 import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
+import {dostawcaBiegaMy,pobieranieKluczy,zrodloKluczy} from '../genesis/dostawca-biegamy.mjs'
+import {daneOsobowe} from './dane-osobowe.mjs'
+import {kontaLokalne,totp,wydawcaProbny} from './wydawca-probny.mjs'
 import {dane} from '../dane.mjs'
 
 if(!process.exitCode){
@@ -35,22 +38,39 @@ if(!process.exitCode){
     // Jawna decyzja operatora przy zakładaniu danych próbnych. Tylko trzy organizacje syntetyczne z listy bramki One.
     for(const {id} of dane.organizacje)g.dopusc(SYSTEM,{org:id,bramka:BRAMKA_FIT,tryb:'syntetyczny',powod:'organizacja próbna One'})
   }
-  const bramka=bilety(),uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
-  const zapis=archiwum(join(katalog,'proba-lokalna.sqlite')),serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
-  const heritage=new DatabaseSync(join(katalog,'heritage-lokalne.sqlite'))
+  const pliki={klub:join(katalog,'klub-lokalny.sqlite'),proba:join(katalog,'proba-lokalna.sqlite'),serie:join(katalog,'serie-lokalne.sqlite'),heritage:join(katalog,'heritage-lokalne.sqlite')}
+  const bramka=bilety(),uslugi=klub(pliki.klub)
+  const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
+  const heritage=new DatabaseSync(pliki.heritage)
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
-  // Docelowy adapter istniejącego logowania BiegaMy wejdzie tu jako kolejny dostawca, bez laboratorium.
-  const testowy=dostawcaTestowy()
-  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[testowy,dostawcaOperatora(bramka)],laboratorium:true})}))
+  // Z --konta działa też logowanie e-mailem i hasłem, takie jak w BiegaMy.run, u próbnego wydawcy na tym komputerze.
+  const testowy=dostawcaTestowy(),dostawcy=[testowy,dostawcaOperatora(bramka)]
+  let wydawca=null
+  const osoby=process.argv.includes('--konta')?kontaLokalne(join(katalog,'konta-lokalne.json')):[]
+  if(osoby.length){
+    wydawca=wydawcaProbny(osoby,{dozwolone:o=>/^http:\/\/127\.0\.0\.1:\d+$/.test(o)})
+    const adresWydawcy=await wydawca.start(),zrodlo=zrodloKluczy({pobierz:pobieranieKluczy(adresWydawcy,{laboratorium:true})})
+    await zrodlo.odswiez()
+    dostawcy.unshift(dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny}))
+  }
+  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki}),
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}))
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')
   console.log(konta.join(' · '))
   console.log('Nowa osoba: wpisz "nowy <nazwa>", aby wydać dowód rejestracji dla dostawcy testowego.')
   console.log('Bramka FIT: "dopusc <organizacja> <powód>" albo "cofnij <organizacja> <powód>". Nie rozszerza listy organizacji w bramce One.')
+  if(osoby.length){
+    console.log('Konta BiegaMy.run do próby (strona /genesis):')
+    for(const o of osoby)console.log('  '+o.email+'  hasło: '+o.haslo+(o.totp?'  drugi składnik: wpisz tutaj "kod '+o.email+'"':''))
+  }
   terminal.on('line',t=>{
     const [slowo,reszta,...powod]=t.trim().split(/\s+/)
+    if(slowo==='kod'&&osoby.length){
+      const o=osoby.find(x=>x.email===reszta&&x.totp)
+      return console.log(o?'Kod z aplikacji (30 sekund) '+totp(o.totp,Date.now()):'Podaj e-mail konta z drugim składnikiem.')
+    }
     if(['dopusc','cofnij'].includes(slowo)&&reszta){
       const q={org:reszta,bramka:BRAMKA_FIT,powod:powod.join(' ')}
       try{
@@ -65,7 +85,7 @@ if(!process.exitCode){
     console.log(g.spis(SYSTEM).konta.includes(konto)?'Kod jednorazowy '+bramka.wydaj(konto):'Wybierz konto z listy.')
   })
   terminal.once('close',()=>http.close())
-  http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
+  http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij();void wydawca?.zamknij()})
   startLokalny(http,process.argv.includes('--port-8191')).once('listening',()=>console.log(adres(http)+' • wspólna sesja One, Heritage i Genesis'))
   process.once('SIGINT',()=>http.close())
 }
