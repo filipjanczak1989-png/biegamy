@@ -73,3 +73,6 @@ Christmas Legacy • 6ce038e2107f947eb2b1fccd9ab379bc3d4e16ba. Do rozszerzenia d
 WORLD-706 • po 600 m w --meta na 20fec08893715b7343738e743dc9f98570690154 pauza ochronna na 706 m. Szczegóły w PERFORMANCE_REPORT.md. Potrzebny zapis kolejnej samoistnej pauzy z nową diagnostyką i porównanie czasów z profilem Chrome. Nie wykazano wspólnej przyczyny z postojem na 1 m lub 565 m.
 
 Tea Spill • APP-005. Nie ma zweryfikowanego pliku zegarka ani autoryzowanego źródła zewnętrznych aktywności. GPX to ślad o ograniczonej dokładności. Ograniczenia i ścieżka bez sprzętu w TEA_SPILL.md. Android 0.10-local pozostaje osobną wersją bez nowego przepływu WWW. Brak odbioru Samsung, OBS i głosu.
+
+
+P0 Android • [VerifyApps 163 i 164](SAMSUNG_WERYFIKACJA.md). Nieznana treść ostrzeżenia i powód drugiej odmowy. [Testy Play](PLAY_INTERNAL.md) wymagają Platform 36, potwierdzenia konta, ID, kluczy i zgód. Wydania pozostają wstrzymane.

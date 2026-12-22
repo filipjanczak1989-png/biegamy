@@ -205,3 +205,6 @@ P0 Samsung • ADB 1.0.41 / Platform-Tools 37.0.3 z kanału stabilnego. Odczyt U
 P0 Samsung • wariant Wi-Fi w ANDROID_P0.md. 17/17 testów lokalnych (symulowane parowanie, odmowa i wybór transportu). Wymagany wynik z rzeczywistego telefonu. Wydania nadal wstrzymane.
 
 P0 • [Odczyt Samsunga](SAMSUNG_WERYFIKACJA.md) • pięć odmów −22 dla rozmiaru 0.11, dwie skorelowane z REJECT. Nie zmieniono kwalifikacji ani zabezpieczeń.
+
+
+Android P0 • 7c11b52e71394790bdf1aa056a1e99ca6735127d • BLOCKED. Filtr decyzji i odrębne źródła RC przetestowane. Odbiór wymaga rozpoznania ostrzeżenia, kontroli podpisanego AAB i aktualizacji przez Play na Samsungu. [Kroki](PLAY_INTERNAL.md).

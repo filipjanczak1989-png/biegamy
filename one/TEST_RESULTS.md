@@ -444,3 +444,8 @@ Dziennik • 27025352e2deaca9ddb41bed6adccdb2f54ca938 • Windows, Node 24.12.0,
 Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f425bba1 • dwie zgodne kompilacje offline, 26 zasobów, certyfikat jak w 0.10, 8/8 testów, Chrome na assets. Instalacja, aktualizacja i trwałość na Samsungu wymagają telefonu. Convergence RC1 bez potwierdzonego SHA.
 
 [P0 • Samsung 13](ANDROID_P0.md) • BLOCKED od 0.11, kod 8365ede9. Zgłoszenie właściciela powtórzone. Statyczny odbiór pliku nie ustala przyczyny. Brak ADB i wyniku Package Managera. Wydania wstrzymane. Testy Android 10/10 z syntetycznym filtrem kodów.
+
+
+Android • 7c11b52e71394790bdf1aa056a1e99ca6735127d • Windows, Node 24.12.0, node --test --test-concurrency=1 one/android*.test.mjs • 21/21, bez pominięć. --przygotuj dla 1 i 0 wygenerował 26 zasobów. --sprawdz wykrył brak Platform 36. Odczyt historyczny na Samsungu API 33 opisuje [diagnoza](SAMSUNG_WERYFIKACJA.md). Brak próby budowania, podpisania, udostępnienia i instalacji RC.
+
+Próba procedury PLAY_INTERNAL.md na zwykłym ZIP z wygenerowanych zasobów potwierdziła zgodność 26 plików i odrzucenie po zmianie bajtu index.html. Sprawdzono składnię trzech bloków PowerShell. Brak weryfikacji rzeczywistego AAB.

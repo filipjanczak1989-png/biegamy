@@ -155,3 +155,8 @@ Sprawdzono ZIP w android/.cache/wersje/0.10-local/app-debug.apk. SHA-256 bd5d0ff
 Kolejny pakiet wymaga zatwierdzonego sposobu przekazania wybranego pliku do WebView, powiązania z autoryzowanym planem oraz prób aktualizacji. Nie wystarczy skopiować modułów do assets.
 
 Kontrola lokalnej 0.10 w trakcie Christmas Legacy. Porównano SHA-256 pakietu w katalogu wersji z wynikiem kompilacji, wykonano SprawdzApk.java na JDK 17 oraz apksigner verify --min-sdk-version 33 --max-sdk-version 33 --print-certs dla 0.9 i 0.10. Zgodny certyfikat, podpis v2, wyrównanie ZIP, manifest, uprawnienia, DEX 039 × 3, 42 wpisy, 26 zasobów. Bez próby instalacji. Weryfikacja statyczna dotyczy starego pakietu, bez zmian WWW.
+
+
+## Osobny kanał odbiorowy
+
+[Testy wewnętrzne Google Play i procedura AAB](PLAY_INTERNAL.md). Wydania wstrzymane.
