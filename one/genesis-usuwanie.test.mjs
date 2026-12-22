@@ -260,6 +260,9 @@ test('zobowiązania: ta sama treść daje różne skróty, a każde pole z treś
   const skroty=sql(x,"SELECT dane FROM g_zdarzenia WHERE typ='konto.zmienione' AND podmiot='iza'").map(w=>JSON.parse(w.dane).nazwa)
   assert.equal(new Set(skroty).size,2)
   assert.ok(skroty.every(s=>/^[a-f0-9]{64}$/.test(s)&&s!==skrot('Ta Sama')))
+  // Treść żądania służy tylko do rozpoznania powtórki. Nie jest nigdzie przechowywana.
+  const zadania=sql(x,"SELECT sol,wartosc FROM g_tresci WHERE pole='zadanie'")
+  assert.ok(zadania.length>0&&zadania.every(z=>z.wartosc===''&&z.sol.length>=32))
   // Wolny tekst i odciski poza listą wymagają świadomej decyzji: nazwa organizacji i powód dopuszczenia dotyczą organizacji.
   const wolne=new Set(['nazwa','powod','odcisk','skrot'])
   const poza=TYPY.filter(typ=>!Object.hasOwn(USUWALNE,typ))

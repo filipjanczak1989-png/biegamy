@@ -58,9 +58,15 @@ test('podrobione i niepasujące żetony dają null bez wyjątku',()=>{
   const hs=(naglowek,sekret)=>{const x=b64(naglowek)+'.'+b64(tresc());return x+'.'+createHmac('sha256',sekret).update(x).digest('base64url')}
   const dobry=podpisz(tresc()),[h,t,p]=dobry.split('.')
   assert.equal(d.sprawdz(blizniak(dobry)).znak,d.sprawdz(dobry).znak)
+  const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+  // Pełna, poprawna treść z jednym bajtem spoza UTF-8 w polu, którego nie czytamy.
+  const bajty=Buffer.from(JSON.stringify(tresc({nazwa:'#'})))
+  bajty[bajty.indexOf('"#"')+1]=0xff
   const zle={
     'alg none':b64({alg:'none',kid:'es-1'})+'.'+t+'.','alg none z podpisem':b64({alg:'none',kid:'es-1'})+'.'+t+'.'+p,
     'HS256 kluczem publicznym':hs({alg:'HS256',kid:'rs-1',typ:'JWT'},pem),'HS256 numerem klucza':hs({alg:'HS256',kid:'es-1'},'es-1'),
+    'poprawny podpis przy zadeklarowanym none':podpisz(tresc(),{naglowek:{alg:'none'}}),
+    'niekanoniczny zapis podpisu':h+'.'+t+'.'+p.slice(0,-1)+ABC[ABC.indexOf(p.at(-1))^1],
     'algorytm innego klucza':podpisz(tresc(),{alg:'RS256',kid:'es-1',klucz:para.rs.privateKey}),
     'nieznany numer klucza':podpisz(tresc(),{kid:'es-2'}),'numer z prototypu':podpisz(tresc(),{kid:'__proto__'}),'bez numeru klucza':podpisz(tresc(),{naglowek:{kid:undefined}}),
     'obcy podpis':podpisz(tresc(),{klucz:para.obca.privateKey}),
@@ -76,9 +82,9 @@ test('podrobione i niepasujące żetony dają null bez wyjątku',()=>{
     'bez osoby':podpisz(tresc({sub:undefined})),'osoba nie UUID':podpisz(tresc({sub:'ola'})),'osoba wielkimi literami':podpisz(tresc({sub:EWA.toUpperCase()})),
     'bez poziomu':podpisz(tresc({aal:undefined})),'nieznany poziom':podpisz(tresc({aal:'aal9'})),
     'wygasły':podpisz(tresc({exp:sek})),'bez terminu':podpisz(tresc({exp:undefined})),'termin tekstem':podpisz(tresc({exp:String(sek+3600)})),'termin ułamkowy':podpisz(tresc({exp:sek+60.5})),
-    'bez wydania':podpisz(tresc({iat:undefined})),'wydany w przyszłości':podpisz(tresc({iat:sek+31})),'wydany dawno':podpisz(tresc({iat:sek-301})),
+    'bez wydania':podpisz(tresc({iat:undefined})),'wydany w przyszłości':podpisz(tresc({iat:sek+31})),'wydany dawno':podpisz(tresc({iat:sek-301,exp:sek+600})),
     'ważny dłużej niż godzinę':podpisz(tresc({exp:sek+3601})),'jeszcze nieważny':podpisz(tresc({nbf:sek+31})),
-    'treść nie jest obiektem':podpisz(b64([1])),'treść nie jest JSON':podpisz(b64('{')),'zły UTF-8':podpisz(Buffer.from([0x7b,0x22,0xff,0x22,0x3a,0x31,0x7d]).toString('base64url')),
+    'treść nie jest obiektem':podpisz(b64([1])),'treść nie jest JSON':podpisz(b64('{')),'zły UTF-8':podpisz(bajty.toString('base64url')),
     'za długi':podpisz(tresc({user_metadata:{x:'a'.repeat(9000)}}))
   }
   for(const [opis,zeton] of Object.entries(zle))assert.equal(d.sprawdz(zeton),null,opis)
@@ -98,10 +104,10 @@ test('zestaw kluczy: tylko publiczne i asymetryczne, inaczej start się zatrzymu
   const es=JWKS.keys[0],rs=JWKS.keys[1]
   assert.deepEqual([...zestawKluczy(JWKS).keys()],['es-1','rs-1'])
   assert.deepEqual([...zestawKluczy({keys:[es,{...es,kid:'szyfr',use:'enc'},{kty:'OKP',crv:'Ed25519',alg:'EdDSA',kid:'ed',x:'AA'}]}).keys()],['es-1'],'nieobsługiwane klucze są pomijane')
-  const slaby=generateKeyPairSync('rsa',{modulusLength:1024})
+  const slaby=generateKeyPairSync('rsa',{modulusLength:1024}),p384=generateKeyPairSync('ec',{namedCurve:'P-384'})
   for(const [opis,z] of Object.entries({'wspólny sekret':{keys:[es,{kty:'oct',alg:'HS256',kid:'h',k:'AAAA'}]},'klucz prywatny':{keys:[{...para.es.privateKey.export({format:'jwk'}),alg:'ES256',kid:'x'}]},
     'pusty zestaw':{keys:[]},'sam nieobsługiwany':{keys:[{...es,alg:'ES384'}]},'powtórzony numer':{keys:[es,{...rs,kid:'es-1'}]},'bez numeru':{keys:[{...es,kid:undefined}]},
-    'zły typ':{keys:[{...es,alg:'RS256'}]},'zepsuty punkt':{keys:[{...es,x:es.y}]},'słaby RSA':{keys:[jwk(slaby,'RS256','s')]},'nie zestaw':[],'brak':null,'za dużo':{keys:Array(21).fill(es)}}))assert.throws(()=>zestawKluczy(z),kod(503),opis)
+    'zły typ':{keys:[{...es,alg:'RS256'}]},'inna krzywa':{keys:[jwk(p384,'ES256','p')]},'zepsuty punkt':{keys:[{...es,x:es.y}]},'słaby RSA':{keys:[jwk(slaby,'RS256','s')]},'nie zestaw':[],'brak':null,'za dużo':{keys:Array(21).fill(es)}}))assert.throws(()=>zestawKluczy(z),kod(503),opis)
   assert.throws(()=>dostawcaBiegaMy({wydawca:WYDAWCA,zrodlo:{keys:[]}}),kod(503))
 })
 
@@ -135,8 +141,8 @@ test('źródło kluczy: rotacja bez przerwy, awaria nie kasuje dobrego zestawu, 
   odpowiedz={keys:[...JWKS.keys,jwk(nowa,'ES256','es-2')]}
   czas+=31000
   for(let i=0;i<50;i++)assert.equal(d.sprawdz(wez({kid:'es-2',klucz:nowa.privateKey})),null)
-  await z.odswiez()
-  assert.equal(ile,poStarcie+1)
+  await new Promise(setImmediate)
+  assert.equal(ile,poStarcie+1,'odświeżenie uruchomił sam nieznany numer klucza')
   assert.ok(d.sprawdz(wez({kid:'es-2',klucz:nowa.privateKey})))
   // Wycofany klucz przestaje działać po najbliższym odświeżeniu.
   odpowiedz={keys:[jwk(nowa,'ES256','es-2')]}
