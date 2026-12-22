@@ -20,18 +20,19 @@ const rowne=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));retu
 
 // konta: [{email, haslo, nazwa, rola, id?, totp?}]. dozwolone(origin) mówi, która strona może się logować.
 // algorytm HS256: wspólny sekret, jak w projektach sprzed kluczy podpisu. Lista kluczy publicznych jest wtedy pusta.
-export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>true,kluczPubliczny='publiczny-klucz-probny',algorytm='ES256'}={}){
+// kluczTajny włącza część administracyjną (/admin), potrzebną tylko do prób narzędzi projektu testowego.
+export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>true,kluczPubliczny='publiczny-klucz-probny',kluczTajny=null,algorytm='ES256'}={}){
   const lista=konta.map(k=>({id:randomUUID(),...k})),sekret=randomBytes(40).toString('base64url')
   const klucze=new Map()
   let czynny=null,sekretOdwolany=false
-  function zmienKlucz(){
+  function zmienKlucz(kid=randomUUID()){
     if(czynny)klucze.get(czynny).stan='previously_used'
-    czynny=randomUUID()
+    czynny=kid
     klucze.set(czynny,{stan:'in_use',para:generateKeyPairSync('ec',{namedCurve:'P-256'})})
     return czynny
   }
   if(algorytm==='ES256')zmienKlucz()
-  const sesje=new Map(),odswiezenia=new Map(),wyzwania=new Map(),dziennik=[]
+  const sesje=new Map(),odswiezenia=new Map(),wyzwania=new Map(),odzyskiwanie=new Map(),dziennik=[]
   let wydawca=null
   function zeton(s){
     const teraz=Math.floor(zegar()/1000),k=s.konto
@@ -75,7 +76,8 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     if(req.method==='OPTIONS')return res.writeHead(204).end()
     dziennik.push(req.method+' '+sciezka+adres.search)
     if(sciezka==='/.well-known/jwks.json')return wyslij(200,{keys:[...klucze].filter(([,k])=>k.stan!=='revoked').map(([kid,k])=>({...k.para.publicKey.export({format:'jwk'}),alg:'ES256',kid,use:'sig',key_ops:['verify'],ext:true}))})
-    if(req.headers.apikey!==kluczPubliczny)return blad(401,'no_authorization','No API key found in request')
+    const tajny=kluczTajny!==null&&req.headers.apikey===kluczTajny
+    if(req.headers.apikey!==kluczPubliczny&&!tajny)return blad(401,'no_authorization','No API key found in request')
     if(req.method==='GET'&&sciezka==='/health')return wyslij(200,{name:'GoTrue',version:'proba'})
     if(req.method==='GET'&&sciezka==='/user'){
       const z=/^Bearer (.+)$/.exec(req.headers.authorization??'')?.[1]
@@ -87,7 +89,6 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
       if(k.blokada)return blad(403,'user_banned','User is banned')
       return wyslij(200,{id:k.id,aud:'authenticated',role:'authenticated',email:k.email,is_anonymous:false,user_metadata:{full_name:k.nazwa,role:k.rola}})
     }
-    if(req.method!=='POST')return blad(404,'not_found','not found')
     let q={}
     try{
       let t=''
@@ -95,13 +96,65 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
       q=t?JSON.parse(t):{}
     }catch{return blad(400,'bad_json','Could not parse request body as JSON')}
     const teraz=()=>Math.floor(zegar()/1000)
+    const otworz=(k,metoda)=>{
+      const s={id:randomUUID(),konto:k,aal:'aal1',amr:[{method:metoda,timestamp:teraz()}],zetony:new Set()}
+      sesje.set(s.id,s)
+      return odpowiedz(s)
+    }
+    const zajety=k=>!!q.email&&lista.some(x=>x!==k&&x.email===q.email),odmowaAdresu=()=>blad(422,'email_exists','A user with this email address has already been registered')
+    if(sciezka.startsWith('/admin/')){
+      if(!tajny)return blad(403,'not_admin','User not allowed')
+      const [,id]=/^\/admin\/users\/([^/]+)$/.exec(sciezka)??[],k=lista.find(x=>x.id===id),opis=k=>({id:k.id,email:k.email,banned_until:k.blokada?'9999-12-31T00:00:00Z':null})
+      if(req.method==='GET'&&sciezka==='/admin/users')return wyslij(200,{users:lista.map(opis),aud:'authenticated'})
+      if(req.method==='POST'&&sciezka==='/admin/users'){
+        if(zajety(null))return odmowaAdresu()
+        const nowe={id:q.id??randomUUID(),email:q.email,haslo:q.password,nazwa:q.user_metadata?.full_name??'',rola:q.user_metadata?.role}
+        lista.push(nowe)
+        return wyslij(200,opis(nowe))
+      }
+      if(req.method==='POST'&&sciezka==='/admin/generate_link'&&q.type==='recovery'){
+        const kto=lista.find(x=>x.email===q.email),hashed_token=randomBytes(28).toString('hex')
+        if(!kto)return blad(404,'user_not_found','User with this email not found')
+        odzyskiwanie.set(hashed_token,kto)
+        return wyslij(200,{...opis(kto),hashed_token,verification_type:'recovery'})
+      }
+      if(!k)return blad(404,'user_not_found','User not found')
+      if(req.method==='DELETE'){
+        zamknijSesje(k)
+        lista.splice(lista.indexOf(k),1)
+        return wyslij(200,{})
+      }
+      if(req.method!=='PUT')return blad(405,'method_not_allowed','method not allowed')
+      if(zajety(k))return odmowaAdresu()
+      if(q.ban_duration!==undefined)k.blokada=q.ban_duration!=='none'
+      if(q.email)k.email=q.email
+      if(q.user_metadata)k.rola=q.user_metadata.role??k.rola
+      return wyslij(200,opis(k))
+    }
+    if(req.method==='PUT'&&sciezka==='/user'){
+      const s=sesjaZadania(req)
+      if(!s)return blad(403,'session_not_found','Session from session_id claim in JWT does not exist')
+      if(zajety(s.konto))return odmowaAdresu()
+      if(q.password){
+        if(rowne(q.password,s.konto.haslo))return blad(422,'same_password','New password should be different from the old password.')
+        s.konto.haslo=q.password
+        zamknijSesje(s.konto,s.id)
+      }
+      return wyslij(200,{id:s.konto.id,email:s.konto.email})
+    }
+    if(req.method!=='POST')return blad(404,'not_found','not found')
+    if(sciezka==='/signup')return q.email?blad(422,'signup_disabled','Signups not allowed for this instance'):blad(422,'anonymous_provider_disabled','Anonymous sign-ins are disabled')
+    if(sciezka==='/verify'){
+      const k=q.type==='recovery'?odzyskiwanie.get(q.token_hash):null
+      if(!k)return blad(403,'otp_expired','Email link is invalid or has expired')
+      odzyskiwanie.delete(q.token_hash)
+      return wyslij(200,otworz(k,'otp'))
+    }
     if(sciezka==='/token'&&adres.searchParams.get('grant_type')==='password'){
       const k=lista.find(x=>x.email===String(q.email??'').trim().toLowerCase())
       if(!k||!rowne(k.haslo,q.password))return blad(400,'invalid_credentials','Invalid login credentials')
       if(k.blokada)return blad(400,'user_banned','User is banned')
-      const s={id:randomUUID(),konto:k,aal:'aal1',amr:[{method:'password',timestamp:teraz()}],zetony:new Set()}
-      sesje.set(s.id,s)
-      return wyslij(200,odpowiedz(s))
+      return wyslij(200,otworz(k,'password'))
     }
     if(sciezka==='/token'&&adres.searchParams.get('grant_type')==='refresh_token'){
       const o=odswiezenia.get(q.refresh_token),s=sesje.get(o?.sesja)
@@ -117,6 +170,10 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     }
     const s=sesjaZadania(req)
     if(!s)return blad(401,'bad_jwt','invalid JWT')
+    if(sciezka==='/factors'&&q.factor_type==='totp'){
+      s.konto.oczekuje=nowySekret()
+      return wyslij(200,{id:'czynnik-'+s.konto.id,type:'totp',friendly_name:q.friendly_name??'',totp:{secret:s.konto.oczekuje,uri:'otpauth://totp/proba'}})
+    }
     const czynnik=/^\/factors\/([^/]+)\/(challenge|verify)$/.exec(sciezka)
     if(czynnik&&czynnik[1]==='czynnik-'+s.konto.id){
       if(czynnik[2]==='challenge'){
@@ -124,14 +181,20 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
         wyzwania.set(id,s.id)
         return wyslij(200,{id,type:'totp',expires_at:teraz()+300})
       }
-      if(wyzwania.get(q.challenge_id)!==s.id||![0,-30000,30000].some(d=>rowne(totp(s.konto.totp,zegar()+d),q.code)))return blad(422,'mfa_verification_failed','Invalid TOTP code entered')
+      if(wyzwania.get(q.challenge_id)!==s.id||![0,-30000,30000].some(d=>rowne(totp(s.konto.totp??s.konto.oczekuje??'A',zegar()+d),q.code)))return blad(422,'mfa_verification_failed','Invalid TOTP code entered')
       wyzwania.delete(q.challenge_id)
+      s.konto.totp??=s.konto.oczekuje
+      // Drugi składnik włączony na jednym urządzeniu zamyka sesje bez niego.
+      for(const [id,x] of sesje)if(x.konto===s.konto&&x!==s&&x.aal==='aal1')sesje.delete(id)
       s.aal='aal2'
       s.amr=[...s.amr,{method:'totp',timestamp:teraz()}]
       return wyslij(200,odpowiedz(s))
     }
     if(sciezka==='/logout'){
-      sesje.delete(s.id)
+      // Domyślnie wylogowanie zamyka wszystkie sesje osoby, tak jak u dostawcy.
+      const zakres=adres.searchParams.get('scope')??'global'
+      if(zakres!=='local')zamknijSesje(s.konto,zakres==='others'?s.id:undefined)
+      if(zakres!=='others')sesje.delete(s.id)
       return res.writeHead(204).end()
     }
     blad(404,'not_found','not found')
@@ -145,6 +208,8 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     odwolajSekret(){sekretOdwolany=true},
     odwolajKlucz(kid){klucze.get(kid).stan='revoked'},
     kluczPodpisu:()=>czynny,
+    // Gdy przed wydawcą stoi pośrednik, żetony muszą nosić adres, który widzi One.
+    podAdresem(adres){wydawca=adres},
     // Zmiana hasła, na przykład po resecie, zamyka wszystkie pozostałe sesje osoby.
     zmienHaslo(email,haslo){const k=lista.find(x=>x.email===email);k.haslo=haslo;zamknijSesje(k)},
     zablokuj(email,tak=true){lista.find(x=>x.email===email).blokada=tak},

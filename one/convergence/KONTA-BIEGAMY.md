@@ -8,7 +8,7 @@ Wszystko poniżej sprawdziłem na próbnym wydawcy logowania, który działa na 
 
 1. Osoba wpisuje w One ten sam e-mail i hasło co w BiegaMy.run. Przeglądarka wysyła je **wprost do logowania BiegaMy.run** (Supabase Auth). Serwer One hasła nie widzi.
 2. Logowanie oddaje podpisany żeton z niezmiennym numerem osoby (`sub`). Zmiana e-maila lub hasła tego numeru nie zmienia.
-3. One sprawdza podpis kluczem **publicznym**. Nie ma i nie potrzebuje żadnego tajnego klucza.
+3. One pyta wydawcę, czy żeton jest prawdziwy i czy sesja nadal trwa (`GET /auth/v1/user`). Używa do tego publicznego klucza publikowalnego. **Nie ma i nie potrzebuje żadnego tajnego klucza, a klucza podpisu produkcji nie trzeba zmieniać.**
 4. Przy pierwszym wejściu One pyta tylko, jak osobę nazywać. Powstaje profil One pod losowym numerem, powiązany z kontem BiegaMy.run przez skrót, a nie przez adres.
 5. Każde następne wejście trafia od razu do tego samego profilu.
 
@@ -18,10 +18,12 @@ Hasła, adresu e-mail, telefonu, żetonu odświeżania, danych z profilu BiegaMy
 
 ## Zabezpieczenia adaptera (`one/genesis/dostawca-biegamy.mjs`)
 
-- Wyłącznie podpisy ES256 i RS256. Wspólny sekret (HS256) jest odrzucany już przy starcie: kto umie sprawdzić taki żeton, umie go też wystawić.
-- Sprawdzane: wydawca, odbiorca, rola `authenticated`, brak konta anonimowego, termin, czas wydania, poziom logowania. Klucze i adresy podane w samym żetonie nie mają znaczenia.
-- Żeton działa raz i tylko przez 5 minut od wydania. Sesja One trwa do 30 minut i żyje w pamięci serwera.
-- Rotacja kluczy bez przerwy. Gdy logowanie nie odpowiada, dotychczasowe klucze działają najwyżej dobę.
+- Żeton przechodzi tylko z potwierdzeniem wydawcy. To wydawca zna klucz (dziś wspólny sekret HS256, kiedyś może ES256), wie, czy konto istnieje, czy nie jest zablokowane i czy sesja trwa. Wariant ze sprawdzaniem lokalnym kluczem publicznym (`sprawdzanie: "klucz"`) zostaje dla projektów z ES256.
+- Zanim cokolwiek wyjdzie do sieci, One sprawdza wydawcę, odbiorcę, rolę `authenticated`, brak konta anonimowego, termin, czas wydania i poziom logowania. Klucze i adresy podane w samym żetonie nie mają znaczenia.
+- Awaria logowania daje „logowanie nie odpowiada", nigdy „złe hasło". Najwyżej 10 pytań naraz i 120 na minutę.
+- Klucz tajny wklejony przez pomyłkę zamiast publicznego zatrzymuje start serwera.
+- Żeton działa raz i tylko przez 5 minut od wydania. Sesja One trwa do 30 minut i sama się odnawia świeżym żetonem, najdłużej 12 godzin od podania hasła.
+- Wylogowanie, zmiana hasła, blokada albo usunięcie konta w BiegaMy.run zamykają drogę do One: nowego wejścia nie ma od razu, a otwarta sesja gaśnie najpóźniej po pół godzinie.
 - Role z dostępem do danych innych osób (trener, właściciel, administrator, operator) wymagają drugiego składnika, także przy przełączaniu roli wewnątrz One. Zawodnikowi wystarcza hasło.
 - Kopia danych i usunięcie konta wymagają ponownego podania hasła. Samo odświeżenie sesji nie wystarcza.
 
@@ -39,21 +41,23 @@ Możliwy jest też drugi wariant: operator wcześniej łączy listę kont z prof
 
 ## Co trzeba zrobić przed podłączeniem
 
-1. **Sprawdzić w panelu Supabase, jakim kluczem podpisywane są żetony.** Jeśli to wciąż wspólny sekret, trzeba przejść na klucz ES256. Według dokumentacji Supabase otwarte sesje użytkowników przy tym zostają, a starego sekretu nie wolno unieważnić od razu po zmianie. To zmiana w produkcji, więc robi ją Filip.
-2. Próba z **osobnym, pustym projektem Supabase** i kontami syntetycznymi. Mój próbny wydawca odtwarza dokumentację, a nie działający system, i tylko prawdziwy projekt potwierdzi zgodność.
-3. Adres One i klucz publiczny w konfiguracji serwera oraz osobny commit otwierający tryb `beta` po zgodzie dyrektora.
+1. Próba z **osobnym, pustym projektem Supabase** i kontami syntetycznymi: jedno polecenie, opis w `one/supabase-test/SUPABASE-TEST.md`. Mój próbny wydawca odtwarza kod źródłowy i dokumentację, a nie działający system. Tylko prawdziwy projekt potwierdzi zgodność.
+2. Odczytać w panelu produkcji trzy ustawienia (czas życia żetonu, CAPTCHA, drugi składnik). Niczego nie zmieniać.
+3. Adres logowania i klucz publikowalny w konfiguracji serwera oraz osobny commit otwierający tryb `beta` po zgodzie dyrektora.
 4. Trenerzy włączają drugi składnik w BiegaMy.run, zanim dostaną zaproszenie.
 
 ## Otwarte
 
 - Osoba, która usunie konto w BiegaMy.run, traci możliwość logowania do One, ale jej dane w One zostają do czasu wykonania polecenia `usun … konto-macierzyste`. Docelowo BiegaMy.run powinno wysyłać do One podpisane powiadomienie. To zmiana w produkcji, więc jej nie robiłem.
-- Zmiana hasła w BiegaMy.run nie zamyka otwartej sesji One. Trwa ona najwyżej 30 minut.
 - Żeton nie mówi, czy konto **ma** włączony drugi składnik, tylko czy go użyto. Dlatego regułę opieramy na roli.
 
 ## Próby
 
 ```bash
-node --test one/genesis-logowanie.test.mjs          # adapter: kontrakt, 47 podrobionych lub niepasujących żetonów, rotacja kluczy
+node --test one/genesis-logowanie.test.mjs          # adapter: kontrakt, podrobione i niepasujące żetony, rotacja kluczy
+node --test one/genesis-wydawca.test.mjs            # potwierdzanie u wydawcy: HS256, ES256, unieważnienie, awarie, limity
+node --test one/convergence-sesje.test.mjs          # odnawianie, wylogowanie i zmiana hasła na prawdziwym serwerze One
+node --test one/supabase-test.test.mjs              # narzędzia pustego projektu testowego
 python3 one/convergence/proba-konta.py              # cała droga w Chromium
 node one/convergence/start.mjs --demo --konta       # ręcznie: konta i hasła wypisze terminal
 ```
