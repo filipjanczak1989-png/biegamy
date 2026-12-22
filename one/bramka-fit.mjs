@@ -9,7 +9,12 @@ const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.
-export function bramka(db,terminy){
+export function bramka(db,terminy,{dopuszczona}={}){
+  function sprawdz(k){
+    let ok=false
+    try{ok=dopuszczona?.(Object.freeze({...k}))===true}catch{}
+    wymagaj(ok,403)
+  }
   db.exec(`CREATE TABLE IF NOT EXISTS przyjete_importy(
     nr INTEGER PRIMARY KEY,org TEXT NOT NULL,konto TEXT NOT NULL,
     dostawca TEXT NOT NULL,id TEXT NOT NULL,wersja INTEGER NOT NULL,
@@ -85,8 +90,7 @@ export function bramka(db,terminy){
       [ref.plan,ref.wersja].every(x=>Number.isSafeInteger(x)&&x>0)&&typeof potwierdz==='function')
     return transakcja(p,s,(k,m,stan)=>{
       const w=terminy.partiaDziennika(p,s,ref)
-      // Tylko lokalne organizacje syntetyczne. Plik klienta nie poświadcza urządzenia.
-      wymagaj(['bm','klub','fit'].includes(k.org),403)
+      sprawdz(k)
       const args=[k.org,k.konto],klucz=[...args,(wybor?'rozstrzygnijFit/':'zatwierdzImport/')+ref.klucz]
       const podpis=JSON.stringify([ref.id,ref.plan,ref.wersja,wybor])
       const zapis=pokwitowanie.get(...klucz)
@@ -121,7 +125,11 @@ export function bramka(db,terminy){
         dostawca:cel.dostawca,wpis:cel.id,dziennik:po.wersja}
       zapamietaj.run(...klucz,podpis,JSON.stringify(wynik))
       return wynik
-    },potwierdz)
+    },()=>{
+      const wynik=potwierdz()
+      sprawdz(p.kontekst(s))
+      return wynik
+    })
   }
   function rozstrzygnij(p,s,q){
     const {dziennik,wybor,dostawca,wpis,...ref}=q

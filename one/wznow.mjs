@@ -1,3 +1,4 @@
+import {laboratoriumFit} from './dane.mjs'
 import {startLokalny,adres} from './port.mjs'
 import {klub} from './klub.mjs'
 import {bilety,nazwaKonta} from './bilety.mjs'
@@ -19,7 +20,7 @@ const plik=join(katalog,'proba-lokalna.sqlite')
 const zapis=archiwum(plik)
 const serie=seriaSQLite(join(katalog,'serie-lokalne.sqlite'))
 const bramka=bilety()
-const uslugi=klub(join(katalog,'klub-lokalny.sqlite'))
+const uslugi=klub(join(katalog,'klub-lokalny.sqlite'),laboratoriumFit)
 export const http=serwer(zapis,serie,dane,bramka,uslugi)
 const terminal=createInterface({input:process.stdin,output:process.stdout})
 const konta=dane.konta.map(k=>k.id)

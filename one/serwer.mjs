@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module'
+const wymagany=createRequire(import.meta.url)
 import {kalendarzBiegow} from './terminy.mjs'
 import {podgladImportu,realizacjaBiegow} from './plan-importu.mjs'
 import {odbior} from './odbior.mjs'
@@ -10,10 +12,47 @@ import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
-const pliki=new Map([['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const podstawowe=new Map([['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+function dodajHeritage(pliki){
+for(const f of ['galeria.mjs','wspolny.mjs','ciaglosc.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
+pliki.set('/assets/ulica/koparka.webp','../assets/ulica/koparka.webp')
+for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','swiat-zwierzeta','tlo-mapy','brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']){
+  pliki.set('/assets/miasto/'+f+'.webp','../assets/miasto/'+f+'.webp')
+}
+}
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null){
-  const p=platforma(dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt)
+// Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null){
+  const surowa=platforma(tozsamosc?tozsamosc.dane():dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt)
+  const p=tozsamosc?tozsamosc.oslona(surowa):surowa
+  // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.
+  const pliki=new Map(podstawowe)
+  if(bazaHeritage)dodajHeritage(pliki)
+  const {dziennikOne}=bazaHeritage?wymagany('./heritage/one.mjs'):{}
+  const {punkty}=bazaHeritage?wymagany('./heritage/pojedynek.mjs'):{}
+  const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
+  const {portOne}=bazaHeritage&&tozsamosc?wymagany('./port-heritage.mjs'):{}
+  const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
+  // Rzeczywisty port zatwierdzania FIT z One. Ze wspólną tożsamością pyta też o dopuszczenie w Genesis.
+  const portOneFit=uslugi.importy?.port(p),portFit=portOneFit&&tozsamosc?tozsamosc.importFit(p,portOneFit):portOneFit
+  // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
+  const portSkrzynki=bazaHeritage&&tozsamosc?portOne(bazaHeritage):null
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
+    const k=p.kontekst(sesja)
+    let lista=[],wstrzymane=false
+    if(heritage&&k.rola==='zawodnik'){
+      try{lista=(await heritage(uchwyt,{typ:'skrzynka'})).map(({nowa,...z})=>z)}
+      catch(e){
+        if(e.kod!==409)throw e
+        wstrzymane=true
+      }
+    }
+    lista=lista.concat(tozsamosc.powiadomienia(k.konto,k.org))
+    const aktualna=()=>{if(p.kontekst(sesja).rewizja!==uchwyt.rewizja)throw Object.assign(Error(),{kod:409})}
+    return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
+  }
+  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css']]:[])
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()
@@ -44,7 +83,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const lokalny=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
-    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy',heritage?"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
     if(req.method==='GET'&&req.url==='/katalog.js'){
@@ -65,13 +104,23 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     try{if(odbior(req,res))return}
     catch{return res.writeHead(503).end()}
     if(skladnik(req,res))return
+    if(req.method==='GET'&&strony.has(req.url)){
+      const f=strony.get(req.url)
+      const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
+      try{return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))}
+      catch{return res.writeHead(503).end()}
+    }
     if(req.method==='GET'&&pliki.has(req.url)){
       const f=pliki.get(req.url)
-      const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png'}[f.split('.').at(-1)]
-      try{return res.writeHead(200,{'Content-Type':typ}).end(readFileSync(new URL(f,import.meta.url)))}
+      const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp'}[f.split('.').at(-1)]
+      try{
+        const plik=readFileSync(new URL(f,import.meta.url))
+        const wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
+        return res.writeHead(200,{'Content-Type':typ}).end(wynik)
+      }
       catch{return res.destroy()}
     }
-    if(req.method!=='POST'||req.url!=='/v1'||req.headers.origin!=='http://'+host||
+    if(req.method!=='POST'||(req.url!=='/v1'&&(!heritage||req.url!=='/v1/foto'))||req.headers.origin!=='http://'+host||
        req.headers['content-type']!=='application/json') return res.writeHead(403).end()
     res.setHeader('Content-Type','application/json')
     try{
@@ -79,16 +128,35 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       req.setEncoding('utf8')
       for await(const fragment of req){
         tekst+=fragment
-        if(tekst.length>4096) return res.writeHead(413).end()
+        if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()
       }
       const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
+      if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto'))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
       if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
-      if(typ==='glos'){
+      const uchwyt={id:sesja,rewizja}
+      tozsamosc?.wygaszanie?.bramka(typ)
+      tozsamosc?.brama(p,sesja,typ,q)
+      if(typ==='genesis'&&tozsamosc)wynik=tozsamosc.polecenie(p,sesja,q)
+      else if(typ==='zdarzenia'&&portSkrzynki){
+        // Skrzynka zdarzeń dostawców należy do One i nie zależy od rozmowy z trenerem.
+        const klucze=Object.keys(q)
+        if(klucze.length>1||klucze.some(k=>k!=='nr')||(q.nr!==undefined&&typeof q.nr!=='string'))return res.writeHead(400).end('{}')
+        wynik=await zdarzeniaSkrzynki(sesja,uchwyt,q.nr)
+      }
+      else if(typ==='wygaszanie'&&tozsamosc?.wygaszanie){
+        p.kontekst(sesja)
+        wynik=tozsamosc.wygaszanie.raport()
+      }
+      else if(typ==='heritage'&&heritage){
+        wynik=await heritage(uchwyt,q)
+        if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+      }
+      else if(typ==='glos'){
         const odczyt=()=>{
           if(p.kontekst(sesja).rewizja!==rewizja)throw Object.assign(Error(),{kod:409})
           return uslugi.wykonaj(p,sesja,'odcinek',{})
@@ -102,6 +170,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         sprawdz()
       }
       else if(typ==='czyKod')wynik=!!bilety
+      // Convergence: wejście przez dostawcę uwierzytelnienia, bez sesji One.
+      else if(typ==='wejscie'&&tozsamosc)wynik=tozsamosc.wejscie(p,q)
+      // Kod operatora jest wyłącznie laboratoryjny. Tryb docelowy go nie przyjmuje.
+      else if(typ==='demo'&&tozsamosc&&!tozsamosc.laboratorium)return res.writeHead(403).end('{}')
       // Lista kont jest wewnętrzna. Podgląd wywołuje wyłącznie klub.koryguj.
       else if(typ==='konta'||typ==='podgladKorekty')return res.writeHead(403).end('{}')
       else if(typ==='demo'){
@@ -129,10 +201,14 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
       else if(typ==='podgladFit')wynik=uslugi.importy.podglad(p,sesja,q)
-      else if(typ==='rozstrzygnijFit')wynik=uslugi.importy.rozstrzygnij(p,sesja,q)
+      else if(typ==='rozstrzygnijFit'){
+        // Rozstrzygnięcie kolizji też zapisuje dziennik. Synchroniczne, więc prawo nie zmieni się w trakcie.
+        portFit.prawo?.(sesja)
+        wynik=uslugi.importy.rozstrzygnij(p,sesja,q)
+      }
       else if(typ==='heritage'&&q.typ==='zatwierdzImport'){
         const {typ:akcja,...ref}=q
-        const {stan,dziennik}=uslugi.importy.port(p).zatwierdz(sesja,ref,()=>{
+        const {stan,dziennik}=portFit.zatwierdz(sesja,ref,()=>{
           if(p.kontekst(sesja).rewizja!==rewizja)throw Object.assign(Error(),{kod:409})
         })
         wynik={stan,dziennik}
@@ -160,9 +236,34 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         const para=p.wykonaj(sesja,'paruj',q)
         wynik=p.polacz(para.kod)
       }else if(['odcinek','treningWizyty','dzien','kuchnia','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
-        wynik=uslugi.wykonaj(p,sesja,typ,q)
+        try{wynik=uslugi.wykonaj(p,sesja,typ,q)}
+        catch(e){
+          // Zawodnik bez trenera albo bez zgody nie ma rozmowy, ale nadal ma własne zdarzenia.
+          if(!(portSkrzynki&&typ==='skrzynka'&&e.kod===403&&p.kontekst(sesja).rola==='zawodnik'&&!Object.keys(q).length))throw e
+          wynik={zdania:[],wiadomosci:[],rozmowa:false}
+        }
+        if(portSkrzynki&&['skrzynka','powiadomienia'].includes(typ)&&p.kontekst(sesja).rola==='zawodnik'){
+          const z=await zdarzeniaSkrzynki(sesja,uchwyt)
+          if(typ==='skrzynka')wynik.zdarzenia=z.zdarzenia
+          else wynik.spolecznosc=z.zdarzenia.filter(w=>w.nowa).length
+          if(z.wstrzymane)wynik.wstrzymane=true
+          if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+        }else if(heritage&&['skrzynka','powiadomienia'].includes(typ)&&p.kontekst(sesja).rola==='zawodnik'){
+          try{
+            const lista=await heritage(uchwyt,{typ:'skrzynka'})
+            if(typ==='skrzynka')wynik.zdarzenia=lista
+            else wynik.spolecznosc=lista.filter(w=>w.nowa).length
+          }catch(e){
+            if(e.kod!==409)throw e
+            wynik.wstrzymane=true
+          }
+          if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
+        }
         if(typ==='odcinek')p.odcinekWKarcie(sesja,q.akcja==='profil'||(q.akcja==='zgoda'&&!q.tak))
       }else wynik=p.wykonaj(sesja,typ,q)
+      // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT
+      // i wycofania przypisania, które cofa wpis w tej samej transakcji.
+      if(heritage&&(['importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
     finally{for(const sprawdz of czuwanie.values())sprawdz()}

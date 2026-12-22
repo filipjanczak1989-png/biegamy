@@ -15,7 +15,7 @@ const wymagaj=(ok,kod=400)=>{
 }
 
 const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
-export function klub(plik=':memory:'){
+export function klub(plik=':memory:',{dopuszczona}={}){
   const db=new DatabaseSync(plik)
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
@@ -123,7 +123,7 @@ export function klub(plik=':memory:'){
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const podcast=odcinek(db)
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args))
-    const importy=bramka(db,kalendarz)
+    const importy=bramka(db,kalendarz,{dopuszczona})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
       const k=p.kontekst(s)
