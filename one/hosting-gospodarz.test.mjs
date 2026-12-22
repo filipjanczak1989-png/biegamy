@@ -238,6 +238,18 @@ test('zegar serwera cofnięty przed początek rejestru: usunięcie czeka, zamias
   assert.deepEqual(u.sprawdz().uwagi.filter(x=>/usunięcie/.test(x)),[])
 })
 
+test('nadzór mówi wprost, gdy serwer nie umie przerabiać zdjęć',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),PATH=process.env.PATH
+  t.after(()=>w.zamknij())
+  const u=await gospodarz({tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},coKopia:300,pisz(){}})
+  t.after(()=>{process.env.PATH=PATH;return u.stop()})
+  const uwaga=async jest=>{for(let i=0;i<100&&u.sprawdz().uwagi.some(x=>/python3-pil/.test(x))!==jest;i++)await new Promise(r=>setTimeout(r,100));return u.sprawdz().uwagi.some(x=>/python3-pil/.test(x))===jest}
+  process.env.PATH='/nie/ma'
+  assert.ok(await uwaga(true))
+  process.env.PATH=PATH
+  assert.ok(await uwaga(false),'po doinstalowaniu uwaga znika sama')
+})
+
 test('nadzór: druga lokalizacja i świadek usunięć mają swoje terminy',t=>{
   const {dir}=katalogi(t),H=3600000,czas={ms:1e12},stan={lustro:null,lista:pusty(),zapisano:1e12}
   const n=nadzor({zegar:()=>czas.ms,commit:'x',katalog:dir,kopie:()=>({ostatnia:czas.ms,wynik:'ok',nieoczyszczone:0}),zalegle:()=>0,klucze:()=>({kluczy:1,udane:czas.ms}),dziennik:()=>1,

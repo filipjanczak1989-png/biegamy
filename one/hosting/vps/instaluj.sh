@@ -50,7 +50,8 @@ if [ ! -s "$R/etc/apt/sources.list.d/caddy-stable.list" ]; then
   chmod o+r "$R/usr/share/keyrings/caddy-stable-archive-keyring.gpg" "$R/etc/apt/sources.list.d/caddy-stable.list"
   apt-get update -q
 fi
-apt-get install -y -q --no-install-recommends caddy age rsync openssh-client ufw unattended-upgrades
+# python3-pil przerabia zdjęcia ze Społeczności i usuwa z nich metadane.
+apt-get install -y -q --no-install-recommends caddy age rsync openssh-client ufw unattended-upgrades python3 python3-pil
 cat > "$R/etc/apt/apt.conf.d/52biegamy-one" <<'C'
 // Poprawki bezpieczeństwa instalują się same, także dla Caddy. Restart, gdy jest potrzebny, o 4:30.
 APT::Periodic::Update-Package-Lists "1";

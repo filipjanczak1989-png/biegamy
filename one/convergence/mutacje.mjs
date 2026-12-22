@@ -322,7 +322,9 @@ const lista=[
   ["../hosting/polecenie.mjs","kto.toLowerCase()):kto","kto):kto",Y],
   ["../hosting/lustro.mjs","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&zegar()-stan.swiadek.czas<20*3600000","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot",Z],
   ["../hosting/lustro.mjs","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&","!!stan.swiadek&&",Z],
-  ["../hosting/lustro.mjs","headers:{'content-type':'text/plain',title:napis(g)}","headers:{'content-type':'text/plain'}",Z]
+  ["../hosting/lustro.mjs","headers:{'content-type':'text/plain',title:napis(g)}","headers:{'content-type':'text/plain'}",Z],
+  ["../hosting/nadzor.mjs","zdjecia()===false?","false?",Y],
+  ["../hosting/gospodarz.mjs","const zegarDekodera=setInterval(sprawdzDekoder,coKopia)","const zegarDekodera=null",Y]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

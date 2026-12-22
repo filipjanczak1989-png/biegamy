@@ -127,7 +127,12 @@ export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,
     void stop().then(()=>zamknijPrzezDane(teraz.powod))
     http.closeAllConnections()
   }
-  const straz=nadzor({zegar,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,zegarek:straznik?.zaleglosci,
+  // Zdjęcia przerabia osobny program. Jego brak wyglądałby dla ludzi jak „zły plik”, więc mówi o nim nadzór.
+  let zdjecia=null
+  const sprawdzDekoder=()=>execFile('python3',['-I','-c','import PIL.Image'],{timeout:20000},e=>{zdjecia=!e})
+  sprawdzDekoder()
+  const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
+  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,zegarek:straznik?.zaleglosci,
     ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)
@@ -141,6 +146,7 @@ export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,
     clearInterval(zegarZmian)
     clearInterval(zegarZegarka)
     clearInterval(zegarLogowania)
+    clearInterval(zegarDekodera)
     straz.zamknij()
     const zamkniety=once(http,'close')
     http.close()

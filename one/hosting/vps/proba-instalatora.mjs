@@ -129,7 +129,7 @@ try{
     const w=await instaluj(...baza),d=readFileSync(dziennik,'utf8')
     assert.match(w,/nie wskazuje jeszcze na ten serwer/)
     assert.match(w,/Brakuje ustawień logowania/)
-    for(const x of ['useradd --system --user-group --no-create-home','ufw limit 2222/tcp','ufw allow 443/tcp','ufw default deny incoming','ufw --force enable','unattended-upgrades','timedatectl set-ntp true'])assert.ok(d.includes(x),x)
+    for(const x of ['useradd --system --user-group --no-create-home','ufw limit 2222/tcp','ufw allow 443/tcp','ufw default deny incoming','ufw --force enable','unattended-upgrades','python3-pil','timedatectl set-ntp true'])assert.ok(d.includes(x),x)
     assert.ok(!d.includes('start biegamy-one@test'),'bez logowania usługa nie startuje')
     assert.deepEqual(['etc/biegamy-one/test','etc/biegamy-one/test/klucz-kopii','etc/biegamy-one/test/konfiguracja.json','var/lib/biegamy-one/test','var/lib/biegamy-one/test/bazy'].map(tryb),['750','640','640','700','700'])
     assert.match(czytaj('etc/biegamy-one/test/klucz-kopii'),/^[0-9a-f]{64}\n$/)

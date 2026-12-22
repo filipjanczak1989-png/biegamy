@@ -6,7 +6,7 @@ import {glowa,obejmuje} from './usuniecia.mjs'
 // Nadzór: jedna odpowiedź na pytanie, czy One działa i czy da się go odtworzyć. Na zewnątrz wychodzi tylko
 // słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
 const H=3600000
-export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,zegarek=null,lustro=null,rejestr=null,progi={}}){
+export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,zegarek=null,lustro=null,rejestr=null,zdjecia=()=>null,progi={}}){
   const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,odwolania:5,swiadek:H/2,lustro:26*H,...progi}
   const petla=monitorEventLoopDelay({resolution:20})
   petla.enable()
@@ -42,6 +42,7 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
       if(l.swiadek.numer<g.numer&&teraz-zapisano>p.swiadek)return 'świadek nie potwierdził ostatnich usunięć kont'
       return teraz-l.swiadek.czas>p.lustro||teraz-l.kopie.czas>p.lustro?'druga lokalizacja jest nieaktualna':null
     })
+    pytaj('zdjęcia',()=>zdjecia()===false?'nie da się dodawać zdjęć: brak pakietu python3-pil':null)
     pytaj('miejsce',()=>{
       const d=statfsSync(katalog)
       s.wolne=Math.round(d.bavail/d.blocks*1000)/1000
