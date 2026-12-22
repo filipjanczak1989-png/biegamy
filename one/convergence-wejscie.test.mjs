@@ -64,14 +64,14 @@ test('rejestracja i zaproszenie: nowa osoba wchodzi bez operatora i bez restartu
   const s=srodowisko(t,{docelowy:true})
   const g=await s.start(zasiej)
   const ewa=await s.zetonDla('sub-ewa')
-  for(const [q,kod] of [[{id:'ola',nazwa:'Podszyta',dowod:s.dowod('sub-nowa')},409],[{id:'nowa',nazwa:'Nowa',dowod:s.dowod('sub-ola')},409],
-    [{id:'nowa',nazwa:'Nowa',dowod:'zly'},401],[{id:'Nowa Osoba',nazwa:'Nowa',dowod:s.dowod('sub-nowa')},400],[{id:'nowa',nazwa:'A\u202eB',dowod:s.dowod('sub-nowa')},400]]){
+  for(const [q,kod] of [[{id:'nowa',nazwa:'Nowa',dowod:s.dowod('sub-nowa')},400],[{id:'ola',nazwa:'Podszyta',dowod:s.dowod('sub-nowa')},400],[{nazwa:'Nowa',dowod:s.dowod('sub-ola')},409],
+    [{nazwa:'Nowa',dowod:'zly'},401],[{dowod:s.dowod('sub-nowa')},400],[{nazwa:'A\u202eB',dowod:s.dowod('sub-nowa')},400]]){
     assert.equal((await s.wejscie({typ:'zarejestruj',dostawca:'test',...q})).s,kod,JSON.stringify(q).slice(0,60))
   }
-  assert.throws(()=>g.kontekst('nowa'),e=>e.kod===404,'nieudane rejestracje nie zostawiają konta')
-  const r=await s.wejscie({typ:'zarejestruj',dostawca:'test',dowod:s.dowod('sub-nowa'),id:'nowa',nazwa:'Nowa Osoba'})
-  assert.equal(r.s,200)
-  const nowa=r.j.zeton
+  assert.equal(g.kontoPodmiotu('test','sub-nowa'),null,'nieudane rejestracje nie zostawiają konta')
+  const losowe=await s.wejscie({typ:'zarejestruj',dostawca:'test',dowod:s.dowod('sub-losowa'),nazwa:'Losowa Osoba'})
+  assert.match(losowe.j.konto,/^k[a-z2-9]{12}$/,'numer nadaje Genesis i nie zdradza osoby')
+  const nowa=await s.zarejestruj('nowa','Nowa Osoba')
   assert.deepEqual([(await s.toz(nowa,{typ:'ja'})).role,(await s.toz(nowa,{typ:'ja'})).zaproszenia],[[],[]])
   assert.equal((await s.wejscie({typ:'wejdz',zeton:nowa,org:'studio',rola:'zawodnik'})).s,403)
   assert.equal((await s.wejscie({typ:'odpowiedz',zeton:nowa,org:'studio',rola:'zawodnik',tak:true,klucz:'o0'})).s,404,'nie ma zaproszenia')

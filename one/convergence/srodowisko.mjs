@@ -16,7 +16,8 @@ import {wygaszanie} from './wygaszanie.mjs'
 import {pakietyOrganizacji} from './pakiety.mjs'
 import {dostawcaOperatora} from './wejscie.mjs'
 import {bilety} from '../bilety.mjs'
-import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
+import {daneOsobowe} from './dane-osobowe.mjs'
+import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
 export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
@@ -25,7 +26,11 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
   const dostawca=dostawcaTestowy()
   const dir=mkdtempSync(join(tmpdir(),'convergence-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const pliki=Object.fromEntries(['klub','heritage','proba','serie'].map(n=>[n,join(dir,n+'.sqlite')]))
+  const zgloszenia=[]
   let http,origin,g
+  // Numer konta nadaje Genesis. Próba może podać czytelny numer dla następnej rejestracji.
+  const numery=[]
   async function start(przygotuj){
     g=genesis(join(dir,'genesis.sqlite'))
     przygotuj?.(g)
@@ -33,7 +38,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
     const uslugi=klub(join(dir,'klub.sqlite'))
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
     http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
-      pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy})}))
+      osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x)}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})}))
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
     http.listen(0,'127.0.0.1')
     await once(http,'listening')
@@ -80,7 +85,13 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false}={}){
     assert.equal(r.s,200,'wejscie '+q.typ+' '+JSON.stringify(q)+' → '+r.s)
     return r.j
   }
+  async function zarejestruj(konto,nazwa,podmiot='sub-'+konto){
+    numery.push(konto)
+    const r=await wejscie({typ:'zarejestruj',dostawca:'test',dowod:dowod(podmiot),nazwa})
+    assert.deepEqual([r.s,r.j?.konto],[200,konto],'rejestracja '+konto)
+    return r.j.zeton
+  }
   const cmd=(zeton,org,rola,q)=>toz(zeton,{typ:'polecenie',org,rola,q})
-  return {start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zetonDla,toz,cmd,wydaj:konto=>bramka.wydaj(konto)}
+  return {pliki,zgloszenia,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,wydaj:konto=>bramka.wydaj(konto)}
 }
 

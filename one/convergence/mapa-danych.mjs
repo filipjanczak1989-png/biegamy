@@ -1,0 +1,126 @@
+// Mapa danych osobowych One i Heritage. Jedno miejsce, w którym zapisano, co dzieje się z każdą tabelą,
+// gdy osoba prosi o kopię danych albo usuwa konto. Genesis (tożsamość) załatwia to u siebie.
+//
+//   kolumny   pełna lista. Nowa tabela lub kolumna bez decyzji zatrzymuje test i czyszczenie.
+//   usun      warunek SQL wierszy, które znikają. :k to numer konta.
+//   zostaje   kolumny, w których numer usuniętego konta może pozostać, z powodem. Sam numer nic nie mówi:
+//             nazwa, powiązanie z logowaniem i treść osoby już nie istnieją.
+//   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
+//             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
+//   osobowe   false z powodem, gdy tabela nie dotyczy osób.
+export const WERSJA_MAPY=1
+
+const j=x=>x===null||x===undefined?null:JSON.parse(x)
+const bez=(o,...pola)=>Object.fromEntries(Object.entries(o).filter(([k])=>!pola.includes(k)))
+// Wspólny kształt: organizacja, bez numeru właściciela wiersza, druga strona jako rola.
+const zwykla=(etykieta,gdzie,{pomin=[],json=[],trener=[]}={})=>({etykieta,gdzie,wiersz:(r,m)=>({
+  ...bez(r,'org','konto',...pomin,...json,...trener),
+  ...Object.fromEntries(trener.filter(k=>r[k]!==null&&r[k]!==''&&r[k]!==undefined).map(k=>[k,m(r[k],'trener')])),
+  ...Object.fromEntries(json.map(k=>[k,j(r[k])]))})})
+const wpisOsoby=t=>`EXISTS(SELECT 1 FROM hv_wpisy w WHERE w.org=${t}.org AND w.autor=:k AND w.id=${t}.`
+const PLAN='Plan i ocena należą do historii treningów zawodnika, który je otrzymał'
+
+export const MAPA={
+  klub:{
+    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc',usun:'konto=:k OR autor=:k',
+      kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:'konto=:k OR autor=:k',
+        wiersz:(r,m)=>({...bez(r,'org','konto','autor'),autor:['zawodnik','trener','system'].includes(r.autor)?r.autor:m(r.autor,'inna osoba')})}},
+    wyniki_world:{kolumny:'wpis,org,konto,kanal,nr,zrodlo,metry,punkty',usun:'konto=:k',kopia:zwykla('Wyniki World','konto=:k')},
+    prywatna_kuchnia:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Prywatna kuchnia','konto=:k',{json:['dane']})},
+    odcinki:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Odcinek audio','konto=:k',{json:['dane']})},
+    plan_biegow:{kolumny:'org,konto,trener,wersja,id,data,typ,metry,czas,decyzja',usun:'konto=:k',zostaje:{trener:PLAN},
+      kopia:zwykla('Plan biegów','konto=:k',{trener:['trener']})},
+    odcinki_biegu:{kolumny:'org,konto,trener,wersja,plan',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Odcinki w planie','konto=:k',{trener:['trener'],json:['plan']})},
+    kopie_planow:{kolumny:'nr,org,trener,zrodlo,parametry,cofnieto',usun:'trener=:k OR zrodlo=:k',zostaje:{parametry:'Lista odbiorców cudzej operacji trenera, same numery kont i wersji'},
+      kopia:{etykieta:'Kopiowanie planów wykonane jako trener',gdzie:'trener=:k',wiersz:(r,m)=>({nr:r.nr,zrodlo:m(r.zrodlo,'zawodnik'),odbiorcow:j(r.parametry).doKogo.length,cofnieto:!!r.cofnieto})}},
+    pomiary_biegu:{kolumny:'org,konto,trener,plan,nr,etap,raz,metry,sekundy,czas',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pomiary biegów','konto=:k',{trener:['trener']})},
+    oceny_biegu:{kolumny:'org,konto,trener,plan,wersja,feel,comment,dla,czas',usun:'konto=:k',zostaje:{trener:PLAN,dla:PLAN},kopia:zwykla('Oceny i komentarze po biegu','konto=:k',{trener:['trener'],pomin:['dla']})},
+    uwagi_biegu:{kolumny:'org,konto,trener,plan,znacznik,nr,tekst,czas',usun:'konto=:k',zostaje:{trener:PLAN},
+      kopia:{etykieta:'Uwagi trenera do biegów (otrzymane i napisane)',gdzie:'konto=:k OR trener=:k',
+        wiersz:(r,m)=>({...bez(r,'org','konto','trener','znacznik'),zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    sygnaly_biegu:{kolumny:'nr,org,konto,trener,plan,odpowiedz,okres,ocena,czas,odczyt',usun:'konto=:k OR trener=:k',
+      kopia:{etykieta:'Powiadomienia o ocenach biegów',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({plan:r.plan,ocena:r.ocena,czas:r.czas,odczyt:r.odczyt,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    partie_fit:{kolumny:'org,konto,trener,plan,pierwszy,start,dane',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pliki FIT przypisane do planu','konto=:k',{trener:['trener'],json:['dane']})},
+    przyjete_importy:{kolumny:'nr,org,konto,dostawca,id,wersja,zapis',usun:'konto=:k',kopia:zwykla('Przyjęte importy','konto=:k',{json:['zapis']})},
+    decyzje_fit:{kolumny:'org,konto,klucz,podpis,wynik',usun:'konto=:k',kopia:zwykla('Decyzje o importach','konto=:k',{pomin:['podpis'],json:['wynik']})},
+    oceny_serii:{kolumny:'org,konto,seria,wersja,feel,comment,dla,czas',usun:'konto=:k',zostaje:{dla:PLAN},kopia:zwykla('Oceny serii','konto=:k',{pomin:['dla']})}
+  },
+  // Klucze tych dwóch plików to numery profili z one_profile, a nie numery kont.
+  proba:{
+    proba:{kolumny:'zakres,nr,decyzja',usun:'zakres IN (SELECT value FROM json_each(:numery))',kopia:{etykieta:'Decyzje o parze importów',gdzie:'zakres IN (SELECT value FROM json_each(:numery))',wiersz:r=>bez(r,'zakres')}}
+  },
+  serie:{
+    kroki:{kolumny:'k,nr',usun:"substr(k,1,instr(k,'/')-1) IN (SELECT value FROM json_each(:numery))",
+      kopia:{etykieta:'Potwierdzone kroki serii',gdzie:"substr(k,1,instr(k,'/')-1) IN (SELECT value FROM json_each(:numery))",wiersz:r=>({tydzien_i_dzien:r.k.slice(r.k.indexOf('/')+1),krok:r.nr})}},
+    // Jeden dokument z profilami, wizytami i odmowami. Czyści go One w pamięci (zapomnij), a w kopii zapasowej oczyscMigawke.
+    migawka:{kolumny:'id,nr,dane',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},dokument:true}
+  },
+  // Kolejność ma znaczenie: najpierw to, co zależy od wpisów osoby, potem wpisy, numer profilu na końcu.
+  heritage:{
+    hv_zgloszenia:{kolumny:'org,t,id,kto,dane',
+      usun:`t='wpisy' AND ${wpisOsoby('hv_zgloszenia')}id) OR t='komentarze' AND EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_zgloszenia.org AND c.id=hv_zgloszenia.id
+        AND (c.autor=:k OR EXISTS(SELECT 1 FROM hv_wpisy w WHERE w.org=c.org AND w.id=c.rodzic AND w.autor=:k)))`,
+      zostaje:{kto:'Zgłoszenie cudzej treści pozostaje ważne dla moderacji',dane:'Zgłoszenie cudzej treści pozostaje ważne dla moderacji'},
+      kopia:{etykieta:'Twoje zgłoszenia treści',gdzie:'kto=:k',wiersz:r=>({rodzaj:r.t,powod:j(r.dane).powod})}},
+    hv_moderacja:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',
+      usun:`${wpisOsoby('hv_moderacja')}rodzic) OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))`,
+      zostaje:{dane:'Decyzja moderatora o cudzej treści jest częścią historii organizacji'},
+      kopia:{etykieta:'Decyzje moderacji o Twoich treściach',gdzie:`${wpisOsoby('hv_moderacja')}rodzic) AND json_extract(dane,'$.decyzja.komentarz') IS NULL
+        OR EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_moderacja.org AND c.autor=:k AND c.id=json_extract(hv_moderacja.dane,'$.decyzja.komentarz'))`,
+        wiersz:r=>{const d=j(r.dane).decyzja??{};return {ukryty:d.ukryty,powod:d.powod,czas:d.czas,dotyczy:d.komentarz?'komentarz':'wpis'}}}},
+    hv_reakcje:{kolumny:'org,wpis,kto,kiedy',usun:`kto=:k OR ${wpisOsoby('hv_reakcje')}wpis)`,kopia:{etykieta:'Brawa',gdzie:'kto=:k',wiersz:r=>({wpis:r.wpis,kiedy:r.kiedy})}},
+    hv_media:{kolumny:'org,id,autor,wpis,klucz,czas,stan,hash,obraz,mini,w,h',usun:'autor=:k',
+      kopia:{etykieta:'Zdjęcia',gdzie:'autor=:k',wiersz:r=>({wpis:r.wpis,czas:r.czas,stan:r.stan,szerokosc:r.w,wysokosc:r.h,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
+    hv_komentarze:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:`autor=:k OR ${wpisOsoby('hv_komentarze')}rodzic)`,
+      kopia:{etykieta:'Komentarze',gdzie:'autor=:k',wiersz:r=>bez(j(r.dane),'autor')}},
+    hv_wpisy:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'autor=:k',kopia:{etykieta:'Wpisy',gdzie:'autor=:k',wiersz:r=>bez(j(r.dane),'autor')}},
+    hv_historia:{kolumny:'org,id,nr,dane',usun:'EXISTS(SELECT 1 FROM hv_pojedynki p WHERE p.org=hv_historia.org AND p.id=hv_historia.id AND (p.od=:k OR p.adresat=:k))',
+      kopia:{etykieta:'Przebieg pojedynków',gdzie:'EXISTS(SELECT 1 FROM hv_pojedynki p WHERE p.org=hv_historia.org AND p.id=hv_historia.id AND (p.od=:k OR p.adresat=:k))',
+        wiersz:r=>{const d=j(r.dane);return {pojedynek:r.id,czas:d.czas,stan:d.stan}}}},
+    // Wynik drugiej strony jest jej daną. W kopii zostaje własny wynik i rozstrzygnięcie.
+    hv_pojedynki:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'od=:k OR adresat=:k',
+      kopia:{etykieta:'Pojedynki',gdzie:'od=:k OR adresat=:k',wiersz:(r,m)=>{const d=j(r.dane),autor=m(d.od,'osoba')==='Ty'
+        return {pojedynek:d.id,...bez(d,'id','od','do','a','b','zgodaAutora','zgodaAdresata','wygrana'),od:m(d.od,'osoba'),do:m(d.do,'osoba'),twoja_zgoda:autor?d.zgodaAutora:d.zgodaAdresata,
+          twoj_wynik:(autor?d.a:d.b)??null,wygrana:d.wygrana===undefined?null:d.wygrana===(autor?'a':'b')}}}},
+    // Blokadę założoną przez kogoś innego zna tylko ta osoba. Nie trafia do kopii.
+    hv_relacje:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'od=:k OR adresat=:k',
+      kopia:{etykieta:'Znajomi, obserwowani, zaproszenia i Twoje blokady',gdzie:"od=:k OR adresat=:k AND typ<>'blok'",wiersz:(r,m)=>({rodzaj:r.typ,od:m(r.od,'osoba'),do:m(r.adresat,'osoba'),kiedy:j(r.dane).kiedy??null})}},
+    hv_cele:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'id=:k',kopia:{etykieta:'Cel tygodniowy (Heritage)',gdzie:'id=:k',wiersz:r=>bez(j(r.dane),'id')}},
+    hv_osoby:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'id=:k',kopia:{etykieta:'Profil społeczności',gdzie:'id=:k',wiersz:r=>bez(j(r.dane),'id')}},
+    heritage_import:{kolumny:'nr,org,konto,para,n,podpis,pomiar',usun:'konto=:k',kopia:zwykla('Aktywności widoczne dla Heritage','konto=:k',{pomin:['podpis'],json:['pomiar']})},
+    heritage_stan:{kolumny:'org,konto,v,h',usun:'konto=:k',technika:'Numer wersji i skrót aktywności, bez treści'},
+    heritage_sygnaly:{kolumny:'org,konto,lista',usun:'konto=:k',kopia:zwykla('Sygnały sportowe','konto=:k',{json:['lista']})},
+    heritage_zadania:{kolumny:'org,kto,klucz,podpis',usun:'kto=:k',technika:'Skróty żądań do rozpoznania powtórki'},
+    one_cele_czas:{kolumny:'org,konto,sekundy,dni',usun:'konto=:k',kopia:zwykla('Cel czasu i dni','konto=:k')},
+    one_zapisy_celu:{kolumny:'org,konto,klucz,sekundy,dni',usun:'konto=:k',kopia:zwykla('Zmiany celu','konto=:k',{pomin:['klucz']})},
+    one_odczyt_zdarzenia:{kolumny:'org,konto,nr',usun:'konto=:k',technika:'Znaczniki przeczytania powiadomień'},
+    // Numer profilu nigdy nie wraca do obiegu. Inaczej nowa osoba dostałaby klucz do cudzej historii.
+    one_profile:{kolumny:'org,konto,nr',zamien:"UPDATE one_profile SET konto='-usuniete-'||nr WHERE konto=:k",technika:'Numer klucza składowania, zostaje zajęty bez wskazania osoby'},
+    one_pakiety:{kolumny:'org,rodzaj,pakiet',osobowe:false,powod:'Pakiet organizacji'},
+    one_przejecie:{kolumny:'wersja',osobowe:false,powod:'Znacznik przejęcia celów przez One'},
+    hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
+  }
+}
+// Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
+export const PLIKI=['klub','proba','serie','heritage']
+
+// Dokument migawki poza działającym One (kopia zapasowa). Ten sam skutek co platforma.zapomnij.
+export function oczyscMigawke(dane,{konto,numery,znak}){
+  if(!dane||Array.isArray(dane))return {dane,zmiana:false}
+  const nr=new Set(numery.map(Number))
+  const nowe={...dane,
+    ...(Array.isArray(dane.wizyty)?{wizyty:dane.wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)}:{}),
+    ...(Array.isArray(dane.odmowy)?{odmowy:dane.odmowy.filter(o=>o.konto!==konto)}:{}),
+    ...(Array.isArray(dane.profile)?{profile:dane.profile.filter(p=>!nr.has(p.zakres))}:{})}
+  return {dane:nowe,zmiana:JSON.stringify(nowe)!==JSON.stringify(dane)}
+}
+export function kopiaMigawki(dane,{konto,numery},m){
+  if(!dane||Array.isArray(dane))return []
+  const nr=new Set(numery.map(Number)),wynik=[]
+  const profile=(dane.profile??[]).filter(p=>nr.has(p.zakres)).map(p=>({...bez(p,'zakres','szkic','okresZgody','okresPlanu','okresTreningow'),
+    historia:(p.historia??[]).map(h=>({...h,autor:m(h.autor,'trener')}))}))
+  if(profile.length)wynik.push({sekcja:'Plan tygodniowy i jego zmiany',wiersze:profile})
+  const wizyty=(dane.wizyty??[]).filter(w=>w.klient===konto).map(w=>bez(w,'klient','org'))
+  if(wizyty.length)wynik.push({sekcja:'Wizyty w studiu',wiersze:wizyty})
+  return wynik
+}

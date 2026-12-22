@@ -19,11 +19,7 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
   }
   let g=await s.start()
   const z={},one={}
-  const rejestruj=async(id,nazwa)=>{
-    const r=await s.wejscie({typ:'zarejestruj',dostawca:'test',dowod:s.dowod('sub-'+id),id,nazwa})
-    assert.equal(r.s,200,'rejestracja '+id)
-    z[id]=r.j.zeton
-  }
+  const rejestruj=async(id,nazwa)=>{z[id]=await s.zarejestruj(id,nazwa)}
   const wejdz=async(id,org,rola)=>(one[id+'/'+rola]=(await s.toz(z[id],{typ:'wejdz',org,rola})).sesja)
   const st=async(typ,q,id)=>(await s.post(typ,q,id)).s
   const tomasz=q=>s.cmd(z.tomasz,'gorka','wlasciciel',q)

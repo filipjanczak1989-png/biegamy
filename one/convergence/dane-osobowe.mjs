@@ -1,0 +1,154 @@
+import {randomUUID} from 'node:crypto'
+import {DatabaseSync} from 'node:sqlite'
+import {SYSTEM} from '../genesis/genesis.mjs'
+import {wymagaj,idKonta} from '../genesis/zdarzenia.mjs'
+import {MAPA,PLIKI,WERSJA_MAPY,oczyscMigawke,kopiaMigawki} from './mapa-danych.mjs'
+import {numeryStale} from './profile.mjs'
+
+// Kopia danych i usuwanie danych osoby z czterech plików One i Heritage według mapy danych.
+// Pracuje na własnych połączeniach do plików, więc tak samo działa na żywych bazach i na kopii zapasowej.
+const bezpieczna=n=>'"'+n.replaceAll('"','""')+'"'
+function otworz(plik,{zapis=false}={}){
+  const db=new DatabaseSync(plik,{readOnly:!zapis})
+  db.exec('PRAGMA busy_timeout=5000'+(zapis?'; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON':''))
+  return db
+}
+const tabele=db=>db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(t=>t.name)
+const kolumny=(db,t)=>db.prepare('SELECT name FROM pragma_table_xinfo(?)').all(t).map(c=>c.name).join()
+// Nieznana tabela lub kolumna to dane, o których nikt nie zdecydował. Wtedy nie udajemy, że wszystko usunięto.
+export function rozbieznosci(db,nazwa){
+  const wynik=[]
+  for(const t of tabele(db)){
+    const m=Object.hasOwn(MAPA[nazwa],t)?MAPA[nazwa][t]:null
+    if(!m)wynik.push(nazwa+'.'+t+': tabela spoza mapy danych')
+    else if(kolumny(db,t)!==m.kolumny)wynik.push(nazwa+'.'+t+': inne kolumny niż w mapie danych')
+  }
+  return wynik
+}
+const poKolei=(db,nazwa)=>{const jest=new Set(tabele(db));return Object.entries(MAPA[nazwa]).filter(([t])=>jest.has(t))}
+// Numery profili osoby. Leżą w pliku heritage, w tabeli One.
+function numery(pliki,konto){
+  const db=otworz(pliki.heritage)
+  try{
+    const przydzielone=tabele(db).includes('one_profile')?db.prepare('SELECT nr FROM one_profile WHERE konto=?').all(konto).map(w=>w.nr):[]
+    return [...numeryStale(konto),...przydzielone].map(String)
+  }finally{db.close()}
+}
+// :k i :numery podajemy tylko tam, gdzie warunek ich używa. SQLite odrzuca nadmiarowe parametry.
+const dla=(sql,p)=>Object.fromEntries(Object.entries(p).filter(([k])=>new RegExp(':'+k+'\\b').test(sql)))
+const wzorNumeru=konto=>new RegExp('(^|[^a-z0-9_-])'+konto+'($|[^a-z0-9_-])')
+
+// Gdzie numer konta jeszcze występuje, poza miejscami dozwolonymi w mapie.
+export function pozostalosci(pliki,konto){
+  const wzor=wzorNumeru(konto),wynik=[]
+  for(const nazwa of PLIKI){
+    const db=otworz(pliki[nazwa])
+    try{
+      for(const [t,m] of poKolei(db,nazwa))for(const w of db.prepare('SELECT * FROM '+bezpieczna(t)).iterate())
+        for(const [k,v] of Object.entries(w))if(typeof v==='string'&&wzor.test(v)&&!Object.hasOwn(m.zostaje??{},k))wynik.push(nazwa+'.'+t+'.'+k)
+    }finally{db.close()}
+  }
+  return [...new Set(wynik)]
+}
+
+export function wyczyscPliki(pliki,konto){
+  wymagaj(idKonta(konto))
+  const lista=numery(pliki,konto),parametry={k:konto,numery:JSON.stringify(lista)}
+  const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+randomUUID());return znaki.get(org)}
+  let wiersze=0
+  for(const nazwa of PLIKI){
+    const db=otworz(pliki[nazwa],{zapis:true})
+    try{
+      const nieznane=rozbieznosci(db,nazwa)
+      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))
+      db.exec('BEGIN IMMEDIATE')
+      try{
+        for(const [t,m] of poKolei(db,nazwa)){
+          if(m.usun)wiersze+=Number(db.prepare('DELETE FROM '+bezpieczna(t)+' WHERE '+m.usun).run(dla(m.usun,parametry)).changes)
+          if(m.zamien)db.prepare(m.zamien).run(dla(m.zamien,parametry))
+          if(m.dokument){
+            const w=db.prepare('SELECT nr,dane FROM migawka WHERE id=1').get()
+            const {dane,zmiana}=oczyscMigawke(JSON.parse(w.dane),{konto,numery:lista,znak})
+            // W działającym One dokument jest już czysty. Zapis z zewnątrz unieważniłby jego numer wersji.
+            if(zmiana)db.prepare('UPDATE migawka SET dane=? WHERE id=1').run(JSON.stringify(dane))
+          }
+        }
+        db.exec('COMMIT')
+      }catch(e){db.exec('ROLLBACK');throw e}
+      // Przebudowa pliku usuwa też ślady wcześniejszych wersji wierszy z wolnych stron.
+      db.exec('VACUUM')
+    }finally{db.close()}
+  }
+  const slady=pozostalosci(pliki,konto)
+  wymagaj(!slady.length,500,'Numer konta nadal występuje: '+slady.join(', '))
+  return {wiersze}
+}
+
+export function kopiaPlikow(pliki,konto,nazwaOrg=id=>id){
+  const lista=numery(pliki,konto),parametry={k:konto,numery:JSON.stringify(lista)}
+  const inni=new Map()
+  const m=(id,rola)=>{
+    if(id===konto)return 'Ty'
+    if(!inni.has(id))inni.set(id,rola+' '+(1+[...inni.values()].filter(x=>x.startsWith(rola+' ')).length))
+    return inni.get(id)
+  }
+  const sekcje=[]
+  for(const nazwa of PLIKI){
+    const db=otworz(pliki[nazwa])
+    try{
+      const nieznane=rozbieznosci(db,nazwa)
+      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))
+      for(const [t,o] of poKolei(db,nazwa)){
+        if(o.dokument){
+          sekcje.push(...kopiaMigawki(JSON.parse(db.prepare('SELECT dane FROM migawka WHERE id=1').get().dane),{konto,numery:lista},m))
+          continue
+        }
+        if(!o.kopia)continue
+        const wiersze=db.prepare('SELECT * FROM '+bezpieczna(t)+' WHERE '+o.kopia.gdzie).all(dla(o.kopia.gdzie,parametry))
+          .map(r=>({...(r.org?{organizacja:nazwaOrg(r.org)}:{}),...o.kopia.wiersz({...r},m)}))
+        if(wiersze.length)sekcje.push({sekcja:o.kopia.etykieta,wiersze})
+      }
+    }finally{db.close()}
+  }
+  return sekcje
+}
+
+// Usługa gospodarza: jedna dla kopii danych, usuwania i dokańczania przerwanych usunięć.
+export function daneOsobowe(g,{pliki,zegar=Date.now,poUsunieciu=()=>{},zglos=console.error}){
+  wymagaj(PLIKI.every(p=>typeof pliki?.[p]==='string'),503)
+  function wyczysc(konto,zapomnij){
+    zapomnij(konto)
+    const wynik=wyczyscPliki(pliki,konto)
+    g.odnotujWyczyszczenie(SYSTEM,{konto,mapa:WERSJA_MAPY})
+    poUsunieciu(konto)
+    return wynik
+  }
+  return {
+    kopia(konto){
+      const tozsamosc=g.eksport(SYSTEM,{konto})
+      return {format:'biegamy-one-kopia-danych',wersja:1,mapa:WERSJA_MAPY,wykonano:new Date(zegar()).toISOString(),tozsamosc,
+        dane:kopiaPlikow(pliki,konto,id=>{try{return g.organizacja(id).nazwa}catch{return id}}),
+        objasnienia:['Czasy są w milisekundach od 1.01.1970 UTC albo jako data.','Inne osoby występują tylko przez swoją rolę, na przykład "trener 1".',
+          'Konto BiegaMy.run i jego dane to osobny system. Ich kopię pobierzesz w BiegaMy.run.']}
+    },
+    // Konto jest już usunięte w Genesis, więc nikt się na nie nie zaloguje. Błąd zostawia zadanie do dokończenia.
+    wyczysc(konto,zapomnij){
+      wymagaj(g.usuniete(konto),409,'Konto nie jest usunięte')
+      try{return {gotowe:true,...wyczysc(konto,zapomnij)}}
+      catch(e){
+        zglos('Czyszczenie danych wstrzymane: '+e.message)
+        return {gotowe:false}
+      }
+    },
+    // Przy starcie, zanim serwer przyjmie pierwsze żądanie. Nieudane czyszczenie nie zatrzymuje wszystkich,
+    // ale zostaje na liście zaległych, którą widzi nadzór.
+    dokoncz(zapomnij){
+      let gotowe=0
+      for(const konto of g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY})){
+        try{wyczysc(konto,zapomnij);gotowe++}catch(e){zglos('Czyszczenie danych wstrzymane: '+e.message)}
+      }
+      return gotowe
+    },
+    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length
+  }
+}

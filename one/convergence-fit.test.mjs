@@ -377,7 +377,7 @@ test('bramka FIT: tylko organizacje syntetyczne, dopuszczenie Genesis zawęża i
 
   // Zupełnie nowa organizacja: nawet z dopuszczeniem operatora lista One pozostaje zamknięta.
   const z={}
-  for(const id of ['nowa','zosia'])z[id]=(await s.wejscie({typ:'zarejestruj',dostawca:'test',dowod:s.dowod('sub-'+id),id,nazwa:'Konto '+id})).j.zeton
+  for(const id of ['nowa','zosia'])z[id]=await s.zarejestruj(id,'Konto '+id)
   for(const id of ['bm','klub','fit'])assert.equal((await s.wejscie({typ:'zaloz',zeton:z.nowa,id,nazwa:'Przejęcie',rodzaj:'trener',klucz:'o-'+id})).s,409,'zastrzeżony identyfikator '+id)
   await s.toz(z.nowa,{typ:'zaloz',id:'swieza',nazwa:'Świeża',rodzaj:'trener',klucz:'o'})
   await s.cmd(z.nowa,'swieza','wlasciciel',{typ:'zapros',konto:'zosia',rola:'zawodnik',klucz:'z'})

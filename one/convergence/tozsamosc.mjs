@@ -12,10 +12,13 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
   udziel:'odbiorca zakresy klucz',cofnij:'odbiorca zakresy klucz',opusc:'klucz',zaloz:'id nazwa rodzaj klucz',
   nazwa:'nazwa klucz',nazwaOrganizacji:'nazwa klucz',nadaj:'konto rola klucz',odbierz:'konto rola powod klucz',historiaKonta:'konto',
   zapros:'konto rola klucz',cofnijZaproszenie:'konto rola klucz',
+  moderatorzy:'',wyznaczModeratora:'konto klucz',odwolajModeratora:'konto powod klucz',zamknijOrganizacje:'klucz',
   polacz:'zawodnik trener klucz',rozlacz:'zawodnik trener klucz',zmienTrenera:'zawodnik z na klucz'}
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
 const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',ja:'zeton',
-  odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q'}
+  odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
+  mojeDane:'zeton',kopiaDanych:'zeton dostawca dowod',usunKonto:'zeton dostawca dowod potwierdzenie klucz'}
+export const POTWIERDZENIE='USUŃ KONTO'
 const zwykly=(q,wzor)=>q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(wzor,q.typ)&&
   Object.keys(q).every(k=>k==='typ'||wzor[q.typ].split(' ').includes(k))
 const ZARZADCY=['wlasciciel','administrator']
@@ -23,7 +26,7 @@ const ZARZADCY=['wlasciciel','administrator']
 // "jakikolwiek zakres trenerski", więc wynik jest przycinany do zakresów zgody każdej osoby.
 const LISTY=new Set(['pulpit','plan'])
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null}={}){
   const uchwyty=new Map()
   const dane=()=>daneOne(g,wzorzec,{numer,...(pakiety?{pakiet:pakiety.pakiet}:{})})
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
@@ -37,9 +40,16 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     glowa=n
   }
 
+  // Konto usunięte w Genesis znika też z pamięci One, razem z otwartymi sesjami.
+  let zapomnij=()=>{}
   function oslona(p){
     surowa=p
     glowa=g.glowa()
+    zapomnij=konto=>{
+      for(const [id,u] of [...uchwyty])if(u.konto===konto)zamknij(id)
+      p.zapomnij(konto)
+    }
+    osobowe?.dokoncz(zapomnij)
     function zwiaz(id,konto,org,rola){
       uchwyty.set(id,{konto,org,rola,rewizja:g.kontekst(konto).rewizja})
     }
@@ -160,6 +170,13 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
+      // Kolejkę zgłoszeń Heritage otwiera wyłącznie osoba wyznaczona do moderacji tej organizacji.
+      moderator:id=>{
+        const u=sprawdz(id)
+        const d=g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:'moderacja.prowadz'})
+        wymagaj(d.ok,403,d.powod)
+        return {...u}
+      },
       rozmowa:(id,konto)=>{
         const u=sprawdz(id)
         // Rozmowa z trenerem wymaga zgody choć na jeden zakres trenerski.
@@ -199,6 +216,10 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       case 'zaproszenia':wymagaj(zarzadca,403);return g.zaproszeniaOrganizacji(konto,org)
       case 'zapros':wymagaj(zarzadca,403);return po(g.zapros(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
+      case 'moderatorzy':wymagaj(zarzadca,403);return g.moderatorzy(konto,org).map(m=>({...m,nazwa:nazwaKonta(m.konto)}))
+      case 'wyznaczModeratora':wymagaj(u.rola==='wlasciciel',403);return po(g.wyznaczModeratora(konto,{org,konto:q.konto},q.klucz))
+      case 'odwolajModeratora':wymagaj(u.rola==='wlasciciel'||q.konto===konto,403);return po(g.odwolajModeratora(konto,{org,konto:q.konto,powod:q.powod},q.klucz))
+      case 'zamknijOrganizacje':wymagaj(u.rola==='wlasciciel',403);return po(g.zamknijOrganizacje(konto,{org},q.klucz))
       case 'cofnijZaproszenie':wymagaj(zarzadca,403);return po(g.cofnijZaproszenie(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
       // Nadanie bez zaproszenia dotyczy wyłącznie osoby, która już jest w organizacji. Nowa osoba musi się zgodzić.
       case 'nadaj':wymagaj(zarzadca,403);wymagaj(czlonek(q.konto),409,'Nowa osoba dołącza przez zaproszenie');return po(g.nadajRole(konto,{org,konto:q.konto,rola:q.rola},q.klucz))
@@ -264,6 +285,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const po=w=>{odswiez();return w}
     const aktywna=()=>{
       wymagaj(typeof q.org==='string'&&typeof q.rola==='string'&&g.kontekst(konto).role.some(r=>r.org===q.org&&r.rola===q.rola),403,'Rola niedostępna w Genesis')
+      wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')
       return {konto,org:q.org,rola:q.rola}
     }
     switch(q.typ){
@@ -276,6 +298,22 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'odpowiedz':return po(g.odpowiedzNaZaproszenie(konto,{org:q.org,rola:q.rola,tak:q.tak},q.klucz))
       case 'zaloz':return po(zaloz(konto,q))
       case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola)}
+      case 'mojeDane':
+        wymagaj(osobowe,404)
+        return {numer:konto,przeszkody:g.przeszkodyUsuniecia(konto,{konto}).map(x=>({organizacja:x.nazwa,powod:x.powod}))}
+      // Kopia wszystkich danych i usunięcie konta wymagają ponownego podania hasła, a nie samej otwartej sesji.
+      case 'kopiaDanych':
+        wymagaj(osobowe,404)
+        return osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod}))
+      case 'usunKonto':{
+        wymagaj(osobowe,404)
+        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')
+        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})
+        g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},q.klucz)
+        a.wylogujKonto(konto)
+        odswiez()
+        return {usuniete:true,gotowe:osobowe.wyczysc(konto,zapomnij).gotowe}
+      }
       case 'polecenie':return wykonajPolecenie(aktywna(),q.q,po)
     }
   }
@@ -291,6 +329,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
-  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,zalegleUsuniecia:()=>osobowe?.zalegle()??0,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

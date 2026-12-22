@@ -983,5 +983,35 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
     }
   }
-  return {przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  // Usunięte konto: numer osoby znika z pamięci i z migawki. Liczby zajęć zostają pod losowym znakiem,
+  // którego nic nie wiąże z osobą. Kto ma jeszcze rolę, nie może zostać zapomniany.
+  function zapomnij(konto){
+    wymagaj(zewnetrzna&&typeof konto==='string'&&!organizacje.some(o=>o.osoby.some(a=>a.id===konto))&&!poKoncie.get(konto)?.role.length,409)
+    const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+crypto.randomUUID());return znaki.get(org)}
+    const historia=wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)
+    const odmowy=new Map([...odwolane].filter(([,x])=>x.konto!==konto))
+    const dawne=[...zakresy].filter(([k])=>k.endsWith('/'+konto)).map(([k,nr])=>[k,nr,uspione.get(nr)])
+    for(const [,nr] of dawne)uspione.delete(nr)
+    try{utrwal(new Map(),odmowy,historia)}
+    catch(e){
+      for(const [,nr,w] of dawne)if(w)uspione.set(nr,w)
+      throw e
+    }
+    wizyty.splice(0,wizyty.length,...historia)
+    for(const k of [...odwolane.keys()])if(!odmowy.has(k))odwolane.delete(k)
+    for(const [k] of dawne)zakresy.delete(k)
+    for(const o of organizacje)for(const z of o.zajecia){
+      const inny=id=>id===konto?znak(o.id):id
+      z.lista=z.lista.map(inny)
+      z.obecni=z.obecni.map(inny)
+      if(z.kolejka)z.kolejka=z.kolejka.map(inny)
+      if(z.cykle)z.cykle=new Map([...z.cykle].map(([id,n])=>[inny(id),n]))
+      for(const w of z.sesje??[])w.klient=inny(w.klient)
+    }
+    for(const [id,x] of [...sesje])if(x.konto===konto)zamknij(id)
+    const i=konta.findIndex(k=>k.id===konto)
+    if(i>=0)konta.splice(i,1)
+    poKoncie.delete(konto)
+  }
+  return {zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }

@@ -10,11 +10,7 @@ import {srodowisko} from './convergence/srodowisko.mjs'
 const st=async(s,typ,q,id)=>(await s.post(typ,q,id)).s
 async function ludzie(s,lista){
   const z={}
-  for(const id of lista){
-    const r=await s.wejscie({typ:'zarejestruj',dostawca:'test',dowod:s.dowod('sub-'+id),id,nazwa:'Konto '+id})
-    assert.equal(r.s,200)
-    z[id]=r.j.zeton
-  }
+  for(const id of lista)z[id]=await s.zarejestruj(id,'Konto '+id)
   return z
 }
 const wejdz=async(s,zeton,org,rola)=>(await s.toz(zeton,{typ:'wejdz',org,rola})).sesja
