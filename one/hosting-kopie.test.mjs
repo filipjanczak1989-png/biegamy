@@ -234,6 +234,12 @@ test('start serwera: konta bez rejestru nie otwierają się, a starsza baza wgra
   // Uszkodzony rejestr nie jest po cichu zastępowany. Żywa baza pozwala go odbudować, ale tylko świadomie.
   writeFileSync(join(x.cel,'usuniecia.json'),'{"usuniecia":[]}')
   assert.throws(()=>zapiszRejestr(x.cel,x.rejestr),powod(/uszkodzony/))
+  // Poprawny kształt, ale treść nie pasuje do zapisanej głowy: ktoś usunął albo podmienił wpis.
+  const caly={format:'biegamy-one-rejestr-usuniec',wersja:1,...x.swiadek,zapisano:1,usuniecia:x.rejestr}
+  for(const usuniecia of [[],[{konto:ELA,czas:x.rejestr[0].czas}],[...x.rejestr,{konto:ELA,czas:1}]]){
+    writeFileSync(join(x.cel,'usuniecia.json'),JSON.stringify({...caly,usuniecia}))
+    assert.throws(()=>czytajRejestr(x.cel),powod(/uszkodzony/))
+  }
   assert.throws(()=>przedStartem({katalog:reczna,kopie:x.cel}),powod(/uszkodzony/))
   assert.throws(()=>odbudujRejestr({katalog:reczna,kopie:x.cel}),powod(/świadka albo/))
   await x.s.stop()

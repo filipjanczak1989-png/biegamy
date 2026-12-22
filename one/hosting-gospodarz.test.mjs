@@ -127,7 +127,8 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   // Środowisko testowe: osobny projekt, nigdy produkcyjny, z kluczem kopii i drugą lokalizacją.
   const proj=ref=>({wydawca:'https://'+ref+'.supabase.co/auth/v1',klucz:'sb_publishable_x'}),test=o=>gospodarz({...opcje,tryb:'test',kluczKopii:'0'.repeat(64),lustro:join(bazy,'stan.json'),...o})
   for(const ref of ['afqojgkaveykxbltxzwm','AFQOJGKAVEYKXBLTXZWM'])await assert.rejects(test({logowanie:proj(ref)}),e=>/produkcyjnym/.test(e.message))
-  for(const brak of [{kluczKopii:null},{lustro:null},{kluczKopii:'krótki'}])await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),kod(503))
+  for(const [brak,re] of [[{kluczKopii:null},/druga lokalizacja/],[{lustro:null},/druga lokalizacja/],[{kluczKopii:'krótki'},/64 znaki/]])
+    await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),e=>e.kod===503&&re.test(e.message))
   await assert.rejects(test({logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),kod(503),'poza laboratorium tylko https')
   mkdirSync(bazy,{recursive:true})
   zatrzymajWKwarantannie(bazy,'próba')

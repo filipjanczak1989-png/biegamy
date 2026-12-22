@@ -1,0 +1,250 @@
+#!/bin/bash
+# Obsługa serwera BiegaMy One. Pomoc: biegamy-one
+# Instaluje je instaluj.sh. Zmienna KORZEN służy wyłącznie próbom w osobnym katalogu.
+set -euo pipefail
+umask 027
+R=${KORZEN:-}
+O=/opt/biegamy-one E=/etc/biegamy-one D=/var/lib/biegamy-one L=/var/lib/biegamy-one-lustro
+KOD=$R$O/kod
+REPO=${BIEGAMY_ONE_REPO:-https://github.com/filipjanczak1989-png/biegamy.git}
+GALAZ=${BIEGAMY_ONE_GALAZ:-codex/biegamy-convergence-lab}
+NODE_ADRES=${NODE_ADRES:-https://nodejs.org/dist}
+# Klucze osób wydających Node.js, z oficjalnego repozytorium nodejs/release-keys, przypięte do sprawdzonego commita.
+KLUCZE_NODE=${KLUCZE_NODE:-https://github.com/nodejs/release-keys.git}
+KLUCZE_NODE_COMMIT=${KLUCZE_NODE_COMMIT:-aa9c60e03ede6da1e133786ee621a6083b3a5e71}
+
+powiedz() { printf '%s\n' "$*"; }
+blad() { printf 'BŁĄD: %s\n' "$*" >&2; exit 1; }
+pytaj() { local o; read -r -p "$1 " o </dev/tty; printf '%s' "$o"; }
+tajne() { local o; read -r -s -p "$1 " o </dev/tty; printf '\n' >&2; printf '%s' "$o"; }
+tak() { [ "$(pytaj "$1 [t/n]")" = t ]; }
+srodowisko() { case "${1:-}" in test|beta) S=$1; U=biegamy-one-$1;; *) blad 'podaj środowisko: test albo beta';; esac; }
+wlasciciel() { [ -n "$R" ] || chown "$@"; }
+pole() { sed -n 's/^ *"'"$2"'": *"\{0,1\}\([^",]*\)"\{0,1\},\{0,1\}$/\1/p' "$1" | head -1; }
+wezel_wydania() { printf '%s' "$R$O/$S/biezace/.node/bin/node"; }
+obsluga() { (cd "$R$O/$S/biezace" && "$(wezel_wydania)" --no-warnings one/hosting/vps/obsluga.mjs "$@"); }
+
+# Node dokładnie w tej wersji, której wymaga wydanie. Podpis wydawcy, potem skrót pliku.
+wezel() {
+  local w=$1 cel=$R$O/node/$1 a t p
+  [ -x "$cel/bin/node" ] && return 0
+  [[ $w =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || blad "nieznana wersja Node: $w"
+  case $(uname -m) in x86_64) a=x64;; aarch64) a=arm64;; *) blad 'serwer musi mieć procesor x86-64 albo ARM64';; esac
+  p=node-v$w-linux-$a.tar.xz t=$(mktemp -d)
+  powiedz "Pobieram Node $w"
+  git clone -q "$KLUCZE_NODE" "$t/klucze"
+  git -C "$t/klucze" checkout -q --detach "$KLUCZE_NODE_COMMIT"
+  curl -fsSL -o "$t/$p" "$NODE_ADRES/v$w/$p"
+  curl -fsSL -o "$t/SHASUMS256.txt.asc" "$NODE_ADRES/v$w/SHASUMS256.txt.asc"
+  gpgv --keyring "$t/klucze/gpg/pubring.kbx" --output "$t/SHASUMS256.txt" "$t/SHASUMS256.txt.asc" 2>"$t/podpis" || { cat "$t/podpis" >&2; blad 'podpis Node się nie zgadza'; }
+  (cd "$t" && grep " $p\$" SHASUMS256.txt | sha256sum -c --quiet -) || blad 'skrót pliku Node się nie zgadza'
+  mkdir -p "$cel.nowy"
+  tar -xJf "$t/$p" --strip-components=1 -C "$cel.nowy"
+  wlasciciel -R root:root "$cel.nowy"
+  chmod -R a+rX,go-w "$cel.nowy"
+  mv "$cel.nowy" "$cel"
+  rm -r "${t:?}/klucze" "${t:?}/$p"
+}
+
+# Wydanie: czysty katalog z kodem jednego commita z zatwierdzonej gałęzi, tylko do odczytu, bez historii git.
+zbuduj() {
+  local sha=$1 dom w
+  [[ $sha =~ ^[0-9a-f]{40}$ ]] || blad 'wydanie to pełny, 40-znakowy numer commita'
+  dom=$R$O/$S/wydania/$sha
+  [ -f "$dom/.zbudowano" ] && return 0
+  if [ -d "$KOD/.git" ]; then git -C "$KOD" fetch -q --prune origin '+refs/heads/*:refs/remotes/origin/*'; else git clone -q --no-checkout "$REPO" "$KOD"; fi
+  git -C "$KOD" merge-base --is-ancestor "$sha" "refs/remotes/origin/$GALAZ" 2>/dev/null || blad "commit $sha nie leży na gałęzi $GALAZ"
+  powiedz "Buduję wydanie ${sha:0:12}"
+  [ ! -d "$dom.nowe" ] || mv "$dom.nowe" "$(mktemp -d)/przerwane"
+  mkdir -p "$(dirname "$dom")"
+  git clone -q --shared --no-checkout "$KOD" "$dom.nowe"
+  git -C "$dom.nowe" checkout -q --detach "$sha"
+  w=$(tr -d '[:space:]' < "$dom.nowe/one/.node-version")
+  wezel "$w"
+  ln -s "$R$O/node/$w" "$dom.nowe/.node"
+  [ -z "${MODULY:-}" ] || cp -r "$MODULY" "$dom.nowe/one/world/node_modules"
+  (cd "$dom.nowe" && PATH="$R$O/node/$w/bin:$PATH" node --no-warnings one/instaluj.mjs >/dev/null)
+  rm -r "${dom:?}.nowe/.git"
+  date +%s > "$dom.nowe/.zbudowano"
+  wlasciciel -R root:root "$dom.nowe"
+  chmod -R a+rX,go-w "$dom.nowe"
+  mv "$dom.nowe" "$dom"
+}
+
+polecenie_one() { # jako konto usługi, z kluczem podpisu kopii
+  local n k; n=$(wezel_wydania); k=$(cat "$R$E/$S/klucz-kopii")
+  if [ -n "$R" ]; then (cd "$R$O/$S/biezace" && TZ=Europe/Warsaw BIEGAMY_ONE_KLUCZ_KOPII=$k "$n" --no-warnings one/hosting/polecenie.mjs "$@")
+  else (cd "$O/$S/biezace" && runuser -u "$U" -- env TZ=Europe/Warsaw "BIEGAMY_ONE_KLUCZ_KOPII=$k" "$n" --no-warnings one/hosting/polecenie.mjs "$@"); fi
+}
+konto_ssh() {
+  local k=$R$E/$S/lustro-ssh
+  if [ ! -f "$k" ]; then ssh-keygen -q -t ed25519 -N '' -C "biegamy-one-$S" -f "$k"; chmod 600 "$k"; fi
+  powiedz 'Dodaj ten klucz do konta w drugiej lokalizacji (authorized_keys):' '' "$(cat "$k.pub")" ''
+  pytaj 'Naciśnij Enter, gdy klucz jest dodany.' >/dev/null
+}
+poznaj_serwer() { # odcisk drugiej lokalizacji zatwierdza człowiek, raz
+  local adres=$1 port=$2 z=$R$E/$S/lustro-znane host
+  host=${adres#*@}; host=${host%%:*}
+  ssh-keyscan -T 15 -p "$port" "$host" > "$z.nowe" 2>/dev/null
+  [ -s "$z.nowe" ] || blad "nie mogę połączyć się z $host"
+  ssh-keygen -lf "$z.nowe"
+  tak 'Czy te odciski zgadzają się z panelem dostawcy?' || blad 'przerwane'
+  mv "$z.nowe" "$z"
+}
+polecenie_ssh() { printf 'ssh -p %s -i %s -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=%s' "$1" "$R$E/$S/lustro-ssh" "$R$E/$S/lustro-znane"; }
+
+druga_lokalizacja() {
+  local adres port swiadek para prywatny odbiorca plik=$R$E/$S/lustro.json
+  if [ -f "$plik" ]; then tak 'Druga lokalizacja jest już ustawiona. Zastąpić?' || exit 0; fi
+  adres=$(pytaj 'Adres drugiej lokalizacji (użytkownik@serwer:katalog):'); port=$(pytaj 'Port SSH [22]:'); port=${port:-22}
+  [[ $adres =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]*$ && $port =~ ^[0-9]+$ ]] || blad 'nieprawidłowy adres albo port'
+  swiadek=$(pytaj 'Adres świadka usunięć (https://…):')
+  [[ $swiadek =~ ^https://[A-Za-z0-9._~/:?=%-]+$ ]] || blad 'świadek musi mieć adres https'
+  konto_ssh
+  poznaj_serwer "$adres" "$port"
+  # Klucz prywatny kopii nigdy nie trafia na dysk tego serwera. Pokazujemy go raz.
+  para=$(age-keygen 2>/dev/null)
+  prywatny=$(grep '^AGE-SECRET-KEY-' <<<"$para")
+  odbiorca=$(sed -n 's/^# public key: //p' <<<"$para")
+  powiedz '' 'KLUCZ PRYWATNY KOPII. Zapisz go teraz w menedżerze haseł. Bez niego kopii nie da się otworzyć, a ja go nie zapisuję:' '' "$prywatny" ''
+  until [ "$(pytaj 'Przepisz ostatnie 8 znaków klucza:')" = "${prywatny: -8}" ]; do powiedz 'Nie zgadza się.'; done
+  cat > "$plik" <<J
+{
+ "kopie": "$R$D/$S/kopie",
+ "robocze": "$R$L/$S",
+ "odbiorca": "$odbiorca",
+ "cel": "${adres%/}/$S-$(date +%Y%m%d)-$(openssl rand -hex 2)",
+ "ssh": "$(polecenie_ssh "$port")",
+ "swiadek": "$swiadek",
+ "plikKlucza": "$R$E/$S/klucz-kopii"
+}
+J
+  chmod 600 "$plik"
+  systemctl enable -q --now "biegamy-one-lustro@$S.timer" "biegamy-one-lustro@$S.path"
+  systemctl start "biegamy-one-lustro@$S.service" || blad "pierwsza wysyłka się nie udała: biegamy-one logi $S"
+  powiedz 'Druga lokalizacja działa. Kopia: co godzinę, usunięcia kont: od razu.' "Zobacz jeszcze: biegamy-one zestaw $S"
+}
+
+# Pobiera najnowszy rejestr i kopię. Klucz prywatny leży tylko w pamięci serwera i znika razem z tym poleceniem.
+pobierz_kopie() {
+  local adres port ssh nazwa lista rejestr
+  T=$(mktemp -d /dev/shm/biegamy-one.XXXXXX)
+  trap 'rm -rf "${T:?}"' EXIT
+  Z=$(mktemp -d "$R$D/odzysk-$S.XXXXXX"); mkdir "$Z/rejestr" "$Z/kopia"
+  if [ -f "$R$E/$S/lustro.json" ]; then adres=$(pole "$R$E/$S/lustro.json" cel); ssh=$(pole "$R$E/$S/lustro.json" ssh)
+  else
+    adres=$(pytaj 'Adres katalogu z kopiami (użytkownik@serwer:katalog/beta-…):'); port=$(pytaj 'Port SSH [22]:'); port=${port:-22}
+    konto_ssh; poznaj_serwer "$adres" "$port"; ssh=$(polecenie_ssh "$port")
+  fi
+  rsync -a -e "$ssh" "$adres/rejestr/" "$Z/rejestr/"
+  lista=$(rsync -e "$ssh" "$adres/kopie/" | awk '{print $NF}' | grep '^kopia-.*\.tar\.age$' | sort)
+  [ -n "$lista" ] || blad 'w drugiej lokalizacji nie ma kopii'
+  powiedz 'Ostatnie kopie:' "$(tail -5 <<<"$lista")"
+  nazwa=$(pytaj 'Którą odtworzyć? [Enter: najnowszą]'); nazwa=${nazwa:-$(tail -1 <<<"$lista")}
+  grep -qxF "$nazwa" <<<"$lista" || blad 'nie ma takiej kopii'
+  rsync -a -e "$ssh" "$adres/kopie/$nazwa" "$T/"
+  rejestr=$(find "$Z/rejestr" -name 'usuniecia-*.json.age' | sort | tail -1)
+  (umask 077; tajne 'Klucz prywatny kopii (AGE-SECRET-KEY-…):' > "$T/klucz")
+  age -d -i "$T/klucz" "$T/$nazwa" | tar -C "$Z/kopia" -xf -
+  age -d -i "$T/klucz" -o "$Z/rejestr/usuniecia.json" "$rejestr"
+  rm "${T:?}/klucz"
+  wlasciciel -R "$U:$U" "$Z"
+  SWIADEK=$(pytaj 'Świadek usunięć: wklej ostatni wpis z trzeciego miejsca (liczba:skrót):')
+}
+odtworz() {
+  local proba=${1:-} kopia cel
+  pobierz_kopie
+  kopia=$(find "$Z/kopia" -mindepth 1 -maxdepth 1 -name 'kopia-*' | head -1)
+  if [ "$proba" = proba ]; then
+    polecenie_one odtworz "$kopia" "$Z/bazy" "$Z/rejestr" "$Z/kopie" "$SWIADEK"
+    rm -rf "${Z:?}"
+    powiedz 'PRÓBA UDANA. Kopia z drugiej lokalizacji daje się odtworzyć. Danych na serwerze nie ruszyłem.'
+    return
+  fi
+  cel=$R$D/$S/bazy
+  systemctl stop "biegamy-one@$S"
+  if [ -n "$(ls -A "$cel" 2>/dev/null)" ]; then
+    tak 'Na serwerze są już bazy. Odłożyć je na bok i odtworzyć kopię?' || blad 'przerwane, usługa jest zatrzymana'
+    mv "$cel" "$R$D/$S/odlozone-$(date +%Y%m%d%H%M%S)"
+  fi
+  polecenie_one odtworz "$kopia" "$cel" "$Z/rejestr" "$R$D/$S/kopie" "$SWIADEK"
+  rm -rf "${Z:?}"
+  systemctl start "biegamy-one@$S"
+  powiedz 'Odtworzone. Sprawdź: biegamy-one stan' 'Gdy wszystko działa, usuń w drugiej lokalizacji katalog starego serwera. Są w nim kopie osób, które później usuną konto.'
+}
+zestaw() {
+  powiedz "ZESTAW AWARYJNY One, środowisko $S. Trzymaj w menedżerze haseł, razem z kluczem prywatnym kopii." '' \
+    "klucz-kopii: $(cat "$R$E/$S/klucz-kopii")"
+  [ ! -f "$R$E/$S/lustro.json" ] || powiedz "druga lokalizacja: $(pole "$R$E/$S/lustro.json" cel)" "świadek: $(pole "$R$E/$S/lustro.json" swiadek)" "klucz publiczny kopii: $(pole "$R$E/$S/lustro.json" odbiorca)"
+  [ ! -f "$R$E/$S/zegarek.json" ] || powiedz "klucz zegarków: $(pole "$R$E/$S/zegarek.json" klucz)"
+}
+zegarek() {
+  local klient sekret webhook p=$R$E/$S/zegarek.json klucz
+  if [ -f "$p" ]; then klucz=$(pole "$p" klucz); else klucz=$(openssl rand -hex 32); fi
+  klient=$(pytaj 'Numer aplikacji intervals.icu (client_id):'); sekret=$(tajne 'Sekret aplikacji:'); webhook=$(tajne 'Sekret powiadomień (webhook):')
+  [[ $klient$sekret$webhook =~ ^[A-Za-z0-9._~-]+$ ]] || blad 'nieoczekiwane znaki'
+  (umask 077; printf '{\n "klient": "%s",\n "sekret": "%s",\n "sekretWebhooka": "%s",\n "powrot": "https://%s/zegarek",\n "klucz": "%s"\n}\n' "$klient" "$sekret" "$webhook" "$(pole "$R$E/$S/konfiguracja.json" domena)" "$klucz" > "$p")
+  chmod 640 "$p"; wlasciciel "root:$U" "$p"
+  sed -i 's/^ "zegarek": false$/ "zegarek": true/' "$R$E/$S/konfiguracja.json"
+  systemctl restart "biegamy-one@$S"
+}
+stan() {
+  local s p
+  for s in beta test; do
+    [ -f "$R$E/$s/konfiguracja.json" ] || continue
+    S=$s; p=$(pole "$R$E/$s/konfiguracja.json" zdrowie)
+    powiedz "== $s: https://$(pole "$R$E/$s/konfiguracja.json" domena)" "usługa: $(systemctl is-active "biegamy-one@$s" || true), wydanie: $(basename "$(readlink "$R$O/$s/biezace" || echo brak)" | cut -c1-12)"
+    curl -s -m 10 "http://127.0.0.1:$p/szczegoly" | "$(wezel_wydania)" -e '
+      let t="";process.stdin.on("data",x=>t+=x).on("end",()=>{if(!t)return console.log("nie odpowiada")
+      const s=JSON.parse(t),kiedy=x=>x?new Date(x).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}):"nigdy"
+      console.log("stan: "+s.stan+"\nostatnia kopia: "+kiedy(s.kopia?.ostatnia)+"\ndruga lokalizacja: "+kiedy(s.lustro?.kopie)+", świadek: "+kiedy(s.lustro?.swiadek)+"\nwolne miejsce: "+Math.round((s.wolne??0)*100)+" %")
+      for(const u of s.uwagi??[])console.log("UWAGA: "+u)})' || true
+  done
+}
+# Proces może żyć i nie odpowiadać. Po trzech minutach ciszy usługa startuje od nowa. Zatrzymanej celowo nie ruszamy.
+stroz() {
+  local l=$R/run/biegamy-one-stroz-$S n=0
+  if ! systemctl is-active --quiet "biegamy-one@$S" || curl -s -o /dev/null -m 20 "http://127.0.0.1:$(pole "$R$E/$S/konfiguracja.json" zdrowie)/zdrowie"; then echo 0 > "$l"; return 0; fi
+  [ ! -f "$l" ] || n=$(cat "$l")
+  n=$((n + 1))
+  if [ "$n" -lt 3 ]; then echo "$n" > "$l"; return 0; fi
+  echo 0 > "$l"
+  powiedz 'Usługa nie odpowiada od trzech minut. Uruchamiam ją ponownie.'
+  systemctl restart "biegamy-one@$S"
+}
+
+co=${1:-}; shift || true
+case $co in
+  stan) stan;;
+  zbuduj) srodowisko "${1:-}"; zbuduj "${2:-}";;
+  wydaj) srodowisko "${1:-}"; zbuduj "${2:-}"; obsluga wdroz "$S" "$2";;
+  cofnij) srodowisko "${1:-}"; obsluga cofnij "$S";;
+  kopia) srodowisko "${1:-}"; obsluga kopia "$S";;
+  druga-lokalizacja) srodowisko "${1:-}"; druga_lokalizacja;;
+  wyslij) srodowisko "${1:-}"; systemctl start "biegamy-one-lustro@$S.service" && powiedz 'Wysłane.';;
+  proba-odtworzenia) srodowisko "${1:-}"; odtworz proba;;
+  odtworz) srodowisko "${1:-}"; odtworz;;
+  usun) srodowisko "${1:-}"; polecenie_one usun "$R$D/$S/bazy" "${2:-}" "${3:-decyzja-operatora}";;
+  operator) srodowisko "${1:-}"; polecenie_one operator "$R$D/$S/bazy" "${2:-}";;
+  zegarek) srodowisko "${1:-}"; zegarek;;
+  zestaw) srodowisko "${1:-}"; zestaw;;
+  logi) srodowisko "${1:-}"; journalctl -u "biegamy-one@$S" -u "biegamy-one-lustro@$S" -u "biegamy-one-stroz@$S" -n "${2:-100}" --no-pager;;
+  stroz) srodowisko "${1:-}"; stroz;;
+  *) cat <<'P'
+Obsługa BiegaMy One. Środowisko to test albo beta.
+
+  biegamy-one stan                              czy wszystko działa
+  biegamy-one wydaj <środowisko> <commit>       aktualizacja: próba na kopii, kopia, zmiana, sama się wycofa
+  biegamy-one cofnij <środowisko>               powrót do poprzedniego wydania
+  biegamy-one kopia <środowisko>                kopia teraz
+  biegamy-one druga-lokalizacja <środowisko>    ustawienie szyfrowanych kopii poza serwerem i świadka usunięć
+  biegamy-one proba-odtworzenia <środowisko>    sprawdza, czy kopia spoza serwera naprawdę działa
+  biegamy-one odtworz <środowisko>              po awarii: odtworzenie z drugiej lokalizacji
+  biegamy-one operator <środowisko> <konto>     pierwszy operator platformy
+  biegamy-one usun <środowisko> <konto>         wniosek o usunięcie konta złożony poza aplikacją
+  biegamy-one zegarek <środowisko>              połączenie z intervals.icu
+  biegamy-one zestaw <środowisko>               klucze do schowania poza serwerem
+  biegamy-one logi <środowisko> [ile]           ostatnie wpisy dziennika
+P
+  [ -z "$co" ] || exit 2;;
+esac

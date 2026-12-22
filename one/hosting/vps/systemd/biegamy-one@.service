@@ -1,21 +1,23 @@
-# Usługa systemd. Jeden proces, własny użytkownik, zapis wyłącznie w /var/lib/biegamy-one.
+# BiegaMy One, środowisko %i (test albo beta). Jeden proces, własny użytkownik, zapis wyłącznie we własnym katalogu danych.
 [Unit]
-Description=BiegaMy One
+Description=BiegaMy One (%i)
 Wants=network-online.target
 After=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=20
 
 [Service]
 Type=exec
-User=biegamy-one
-Group=biegamy-one
-WorkingDirectory=/opt/biegamy-one/biezace
+User=biegamy-one-%i
+Group=biegamy-one-%i
+WorkingDirectory=/opt/biegamy-one/%i/biezace
 Environment=TZ=Europe/Warsaw
-Environment=BIEGAMY_ONE_KONFIGURACJA=/etc/biegamy-one/konfiguracja.json
-ExecStart=/opt/biegamy-one/node/bin/node --no-warnings one/hosting/start.mjs
-Restart=on-failure
+Environment=BIEGAMY_ONE_KONFIGURACJA=/etc/biegamy-one/%i/konfiguracja.json
+ExecStart=/opt/biegamy-one/%i/biezace/.node/bin/node --no-warnings one/hosting/start.mjs
+Restart=always
 RestartSec=5
 TimeoutStopSec=30
-StateDirectory=biegamy-one
+StateDirectory=biegamy-one/%i
 StateDirectoryMode=0700
 UMask=0077
 NoNewPrivileges=yes
@@ -30,6 +32,7 @@ ProtectKernelLogs=yes
 ProtectKernelModules=yes
 ProtectKernelTunables=yes
 ProtectControlGroups=yes
+ProtectProc=invisible
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 RestrictNamespaces=yes
 RestrictRealtime=yes
@@ -39,6 +42,7 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 SystemCallErrorNumber=EPERM
+InaccessiblePaths=-/etc/biegamy-one/%i/lustro.json -/etc/biegamy-one/%i/lustro-ssh
 MemoryHigh=1500M
 MemoryMax=2G
 

@@ -1,0 +1,38 @@
+# Druga lokalizacja kopii i świadek usunięć. Osobny proces: serwer One nie ma klucza do drugiej lokalizacji.
+# Root tylko z nazwy: jedyne uprawnienie to czytanie cudzych plików, zapis wyłącznie we własnym katalogu.
+[Unit]
+Description=BiegaMy One (%i): druga lokalizacja kopii i świadek usunięć
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/biegamy-one/%i/lustro.json
+
+[Service]
+Type=oneshot
+Environment=TZ=Europe/Warsaw HOME=/var/lib/biegamy-one-lustro/%i
+WorkingDirectory=/opt/biegamy-one/%i/biezace
+ExecStart=/opt/biegamy-one/%i/biezace/.node/bin/node --no-warnings one/hosting/lustro.mjs /etc/biegamy-one/%i/lustro.json
+TimeoutStartSec=2h
+StateDirectory=biegamy-one-lustro/%i
+StateDirectoryMode=0755
+UMask=0022
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+Nice=10
+IOSchedulingClass=idle

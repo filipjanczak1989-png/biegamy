@@ -1,0 +1,10 @@
+# Usunięcie konta ma dotrzeć do świadka od razu, a nie po godzinie.
+[Unit]
+Description=BiegaMy One (%i): nowe usunięcie konta
+
+[Path]
+PathChanged=/var/lib/biegamy-one/%i/kopie/usuniecia.json
+Unit=biegamy-one-lustro@%i.service
+
+[Install]
+WantedBy=multi-user.target

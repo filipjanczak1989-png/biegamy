@@ -1,0 +1,10 @@
+[Unit]
+Description=BiegaMy One (%i): druga lokalizacja co godzinę
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=300
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

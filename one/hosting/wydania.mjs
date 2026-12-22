@@ -12,7 +12,7 @@ import {glowa} from './usuniecia.mjs'
 // wydanie zmieniło ich wersję, bo stary kod nowszej bazy nie otworzy. Wtedy raport mówi, od kiedy brakuje zapisów.
 //
 // usluga: {stop(), start(), stan()}  stan() zwraca {commit, stan} działającej usługi albo null.
-// probaNaKopii(sha, katalog): uruchamia nowe wydanie na kopii danych, na innych portach, i zwraca true. Kopie próby i jej
+// probaNaKopii(sha, katalog, dotad): uruchamia nowe wydanie na kopii danych, na innych portach, i zwraca true. Kopie próby i jej
 // rejestr usunięć są w <katalog>/kopie. Próba działa bez zegarków: dwa serwery nie mogą używać tych samych tokenów.
 const SHA=/^[0-9a-f]{40}$/
 const czekaj=ms=>new Promise(r=>setTimeout(r,ms))
@@ -32,10 +32,14 @@ const wersje=pliki=>Object.fromEntries(BAZY.map(n=>{
   const db=new DatabaseSync(pliki[n],{readOnly:true})
   try{return [n,db.prepare('PRAGMA user_version').get().user_version]}finally{db.close()}
 }))
-async function zdrowe(usluga,sha,limit){
+// Uwagi, które były już przed aktualizacją (na przykład niedziałająca druga lokalizacja), nie świadczą przeciw nowemu wydaniu.
+// Inaczej poprawki, która je usuwa, nie dałoby się wdrożyć.
+const bezLiczb=u=>u.replace(/\d+/g,'#')
+export const bezNowychUwag=(s,dotad=[])=>{const znane=new Set(dotad.map(bezLiczb));return s.stan==='ok'||!!s.uwagi?.length&&s.uwagi.every(u=>znane.has(bezLiczb(u)))}
+async function zdrowe(usluga,sha,limit,dotad){
   for(const koniec=Date.now()+limit;Date.now()<koniec;await czekaj(200)){
     const s=await usluga.stan().catch(()=>null)
-    if(s?.commit===sha&&s.stan==='ok')return true
+    if(s?.commit===sha&&bezNowychUwag(s,dotad))return true
   }
   return false
 }
@@ -43,6 +47,7 @@ export async function wdroz({baza,sha,bazy,kopie,usluga,probaNaKopii,klucz=null,
   wymagaj(SHA.test(sha??'')&&existsSync(join(baza,'wydania',sha)),404,'Nie ma takiego wydania')
   const poprzednie=biezace(baza)
   wymagaj(poprzednie!==sha,409,'To wydanie już działa')
+  const dotad=(poprzednie?await usluga.stan().catch(()=>null):null)?.uwagi??[]
   // Najpierw próba na kopii bieżących danych. Użytkownicy jej nie widzą, a błąd niczego nie zatrzymuje.
   if(poprzednie){
     const proba=join(kopie,'.proba-'+randomBytes(4).toString('hex')),k=await usluga.kopia()
@@ -50,7 +55,7 @@ export async function wdroz({baza,sha,bazy,kopie,usluga,probaNaKopii,klucz=null,
     odtworz({kopia:k.katalog,cel:proba,klucz,...naMiejscu})
     zapiszRejestr(join(proba,'kopie'),naMiejscu.rejestr,{klucz})
     let ok=false
-    try{ok=await probaNaKopii(sha,proba)}catch(e){pisz('próba na kopii: '+e.message)}
+    try{ok=await probaNaKopii(sha,proba,dotad)}catch(e){pisz('próba na kopii: '+e.message)}
     finally{rmSync(proba,{recursive:true,force:true})}
     if(!ok)return {wynik:'odrzucone',dziala:poprzednie,powod:'nowe wydanie nie uruchomiło się na kopii danych'}
   }
@@ -58,12 +63,12 @@ export async function wdroz({baza,sha,bazy,kopie,usluga,probaNaKopii,klucz=null,
   const przed=poprzednie?zrobKopie({pliki:plikiW(bazy),cel:kopie,commit:poprzednie,powod:'przed-aktualizacja',klucz}):null
   przelacz(baza,sha)
   await usluga.start()
-  if(await zdrowe(usluga,sha,limit))return {wynik:'wdrozone',dziala:sha,kopia:przed?.nazwa??null}
+  if(await zdrowe(usluga,sha,limit,dotad))return {wynik:'wdrozone',dziala:sha,kopia:przed?.nazwa??null}
   pisz('wydanie nie osiągnęło zdrowego stanu, wycofuję')
   if(!poprzednie)return {wynik:'nieudane',dziala:null}
-  return {...await cofnij({baza,sha:poprzednie,bazy,kopie,usluga,kopia:przed.katalog,klucz,limit}),wynik:'wycofane'}
+  return {...await cofnij({baza,sha:poprzednie,bazy,kopie,usluga,kopia:przed.katalog,klucz,limit,dotad}),wynik:'wycofane'}
 }
-export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,klucz=null,limit=60000}){
+export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,klucz=null,limit=60000,dotad=[]}){
   wymagaj(SHA.test(sha??'')&&existsSync(join(baza,'wydania',sha)),404,'Nie ma takiego wydania')
   const w=sprawdzKopie(kopia,{klucz})
   wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')
@@ -80,6 +85,6 @@ export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,klucz=null,limit=
   }
   przelacz(baza,sha)
   await usluga.start()
-  return {wynik:await zdrowe(usluga,sha,limit)?'cofniete':'nieudane',dziala:sha,
+  return {wynik:await zdrowe(usluga,sha,limit,dotad)?'cofniete':'nieudane',dziala:sha,
     bazy:zmienione.length?{zKopii:basename(kopia),zmienione,brakZapisowOd:w.manifest.czas,odlozone:basename(odlozone)}:'bez zmian'}
 }

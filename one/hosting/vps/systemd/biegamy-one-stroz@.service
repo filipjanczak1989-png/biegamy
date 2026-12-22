@@ -1,0 +1,6 @@
+[Unit]
+Description=BiegaMy One (%i): czy usługa odpowiada
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/biegamy-one stroz %i
