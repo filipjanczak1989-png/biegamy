@@ -148,7 +148,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             klik(z, 'Zapisz cel', cel)
             stan(z, 'Nowy cel obowiązuje od tego tygodnia.')
             expect(z.locator('.miary')).to_contain_text('25,5 km')
-            expect(z.locator('.miary')).to_contain_text('Nie ustalono')
+            expect(z.locator('.miary')).not_to_contain_text('Tempo docelowe')
             cel = otworz(z, 'cel-tygodnia')
             expect(cel.locator('summary')).to_have_text('Zmień cel tygodnia')
             foto(z, 'zawodniczka-cel')

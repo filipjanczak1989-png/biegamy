@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {BRAMKI,MUTACJE,BLOKADY,ZRODLA,doWznowienia,ocen,testy,wSkladzie,werdykt} from './convergence/kandydat.mjs'
+import {BRAMKI,MUTACJE,BLOKADY,STOPNIE,ZRODLA,doWznowienia,ocen,testy,wSkladzie,werdykt} from './convergence/kandydat.mjs'
 
 const podsumowanie=(w={})=>Object.entries({tests:5400,suites:0,pass:5398,fail:0,cancelled:0,skipped:2,todo:0,...w}).map(([n,v])=>'ℹ '+n+' '+v).join('\n')
 
@@ -26,13 +26,16 @@ test('regresja: liczy się próg, każdy błąd i każde pominięcie z nazwy',()
   assert.equal(testy(podsumowanie().replace('ℹ fail 0\n',''),5300).ok,false,'urwane podsumowanie')
 })
 
-test('scenariusz 20 kroków: częściowy może być wyłącznie krok 11, każda inna ocena zatrzymuje kandydata',()=>{
-  const b=BRAMKI.find(x=>x.nazwa.startsWith('20 kroków'))
-  const log=(zmien=x=>x)=>Array.from({length:20},(_,i)=>zmien(String(i+1).padStart(2)+(i===10?'. częściowy     Krok':'. zaliczony     Krok'),i)).join('\n')
-  assert.equal(ocen(b,{status:0,stdout:log(),stderr:''}).ok,true)
-  for(const na of ['częściowy','NIEZALICZONY'])assert.equal(ocen(b,{status:0,stdout:log((x,i)=>i===7?x.replace('zaliczony',na):x),stderr:''}).ok,false,na)
-  for(const na of ['zaliczony','NIEZALICZONY'])assert.equal(ocen(b,{status:0,stdout:log((x,i)=>i===10?x.replace('częściowy',na):x),stderr:''}).ok,false,'krok 11: '+na)
-  assert.equal(ocen(b,{status:0,stdout:log().split('\n').slice(1).join('\n'),stderr:''}).ok,false,'brak kroku')
+test('scenariusze 20 i 15 kroków przechodzą tylko w komplecie, krok częściowy zatrzymuje kandydata',()=>{
+  for(const ile of [20,15]){
+    const b=BRAMKI.find(x=>x.nazwa.startsWith(ile+' kroków'))
+    const log=(zmien=x=>x)=>[...Array.from({length:ile},(_,i)=>zmien(String(i+1).padStart(2)+'. zaliczony     Krok',i)),podsumowanie({tests:1,pass:1})].join('\n')
+    assert.equal(ocen(b,{status:0,stdout:log(),stderr:''}).ok,true)
+    for(const na of ['częściowy','NIEZALICZONY'])for(const nr of [0,ile-1])
+      assert.equal(ocen(b,{status:0,stdout:log((x,i)=>i===nr?x.replace('zaliczony',na):x),stderr:''}).ok,false,na+' '+nr)
+    assert.equal(ocen(b,{status:0,stdout:log().split('\n').slice(1).join('\n'),stderr:''}).ok,false,'brak kroku')
+    assert.equal(ocen(b,{status:0,stdout:log().replace('ℹ fail 0','ℹ fail 1'),stderr:''}).ok,false,'test, który nie przeszedł')
+  }
 })
 
 test('wznowienie: tylko ten sam commit i Node, tylko zaliczone bramki, których log nadal zawiera dowód',()=>{
@@ -77,6 +80,10 @@ test('skład: źródło musi być w historii, a brak Cloud Lab trzeba umieć wyk
 test('każda blokada ma właściciela i opis zamknięcia w dokumencie',()=>{
   const opis=readFileSync(new URL('./convergence/KANDYDAT-BETA.md',import.meta.url),'utf8')
   assert.ok(BLOKADY.length&&new Set(BLOKADY.map(b=>b.id)).size===BLOKADY.length)
-  for(const {id,opis:co,kto} of BLOKADY)assert.ok(co&&kto&&opis.includes('| '+id+' |'),id)
+  assert.deepEqual(BLOKADY.map(b=>b.id),Array.from({length:15},(_,i)=>'B'+(i+1)),'żadna blokada nie znika z macierzy')
+  for(const {id,opis:co,kto,stopien} of BLOKADY){
+    const wiersz=opis.split('\n').filter(l=>l.startsWith('| '+id+' |'))
+    assert.ok(co&&kto&&STOPNIE.includes(stopien)&&wiersz.length===1&&wiersz[0].includes('| '+stopien+' |'),id+' w dokumencie ma ten sam stopień co w programie')
+  }
   assert.equal(opis.match(/^\| B\d+ \|/gm).length,BLOKADY.length,'dokument i program mają tę samą listę')
 })

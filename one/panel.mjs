@@ -306,7 +306,7 @@ function karta(a){
   const miary=el(root,'div','','miary')
   miara(miary,'Ten tydzień',km(metry))
   miara(miary,'Cel tygodnia',km(a.cel))
-  miara(miary,'Tempo docelowe',a.tempo===null?'Nie ustalono':tempo(a.tempo))
+  if(a.tempo!==null)miara(miary,'Tempo docelowe',tempo(a.tempo))
   miara(miary,'Ostatnie tętno',a.tetno===null?'Brak danych':a.tetno+' ud./min')
   const postep=el(root,'progress')
   postep.max=a.cel

@@ -42,7 +42,7 @@ else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
     etap('odczyt',glowny,bazy)
     assert.equal(etap('powrot',stary,bazy),'odmowa 503','poprzedni kod nie może pisać do nowego schematu')
     assert.equal(etap('powrot',stary,kopia),'otwarta','powrót z kopii sprzed aktualizacji')
-    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, niejednoznaczny okres zgody zamknięty, powrót tylko z kopii')
+    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, niejednoznaczny okres zgody zamknięty, powrót tylko z kopii')
   }finally{rmSync(roboczy,{recursive:true,force:true})}
 }
 
@@ -113,7 +113,10 @@ async function widok(s){
     w[konto].rozmowa=r.s===200?[r.j.ocena?.comment??null,r.j.uwagi.map(u=>u.tekst)]:r.s
   }
   const osoby=(await s.ok('plan',{},await s.zaloguj('tomasz','bm','trener'))).osoby
-  return JSON.parse(JSON.stringify({osoby:w,trener:osoby.map(a=>[a.id,a.wersja]),szkice:Object.fromEntries(osoby.map(a=>[a.id,a.szkic?.z??null]))}))
+  // Studio założone na przykładowym grafiku: zapisy, obecności i karnet mają zostać takie, jakie były.
+  const {zajecia,klienci}=await s.ok('studio',{},await s.zaloguj('marta','las','wlasciciel'))
+  const studio=[zajecia.map(z=>[z.id,z.nazwa,z.lista,z.obecni]),klienci.map(k=>[k.id,k.wejscia])]
+  return JSON.parse(JSON.stringify({studio,osoby:w,trener:osoby.map(a=>[a.id,a.wersja]),szkice:Object.fromEntries(osoby.map(a=>[a.id,a.szkic?.z??null]))}))
 }
 
 async function zapis(){
@@ -153,6 +156,8 @@ async function zapis(){
   }
   // Iga cofnęła i ponowiła samą zgodę na treningi. Convergence III nie zaczynało przez to nowego okresu.
   for(const typ of ['cofnij','udziel'])await s.ok('genesis',{typ,odbiorca:'marta',zakresy:['treningi'],klucz:'z-'+typ},await s.zaloguj('iga','las','zawodnik'))
+  const wlascicielka=await s.zaloguj('marta','las','wlasciciel')
+  for(const typ of ['rezerwuj','obecnosc'])await s.ok(typ,{zajecia:'wieczor',klient:'iga'},wlascicielka)
   await s.ok('importuj',{},ela)
   await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ela)
   await s.ok('koryguj',{wersja:2,dostawca:'telefon',operacja:'dystans',metry:5200},ela)
@@ -165,6 +170,7 @@ async function zapis(){
   await s.her(ela,{typ:'komentarz',id:(await s.her(ania,{typ:'stan'})).wpisy[0].id,tresc:'Dziękuję',klucz:'k'})
   const w=await widok(s)
   const rozmowa=['Dobry bieg',['Równe tempo']]
+  assert.deepEqual([w.studio[0].map(z=>[z[0],z[3]]),w.studio[1]],[[['rano',[]],['wieczor',['iga']]],[['iga',3]]])
   assert.deepEqual([w.szkice.ela,w.osoby.ania.fit.length,w.osoby.ela.dziennik.length,w.osoby.ania.wpisy.length,w.osoby.ania.rozmowa,w.osoby.ania.uwagiTrenera],
     ['ela',1,1,1,rozmowa,1],'próba musi mieć co przenosić')
   // Convergence III zostawiało rozmowę po cofnięciu i ponowieniu zgody. RC1 zamyka ją od razu.

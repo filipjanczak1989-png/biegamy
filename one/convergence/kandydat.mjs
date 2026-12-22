@@ -12,29 +12,35 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
-  {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'aef87216c1e1d8e1b29be464639086de652c35ea'},
+  {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'900aaa1203ea6d49160ae94d61a05d41d18c6ede'},
   {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
-  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'67c159acb65672be0cecb2bf6923610f675b8130'},
+  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'880b5f92'},
+  {nazwa:'Zero Ghosts z niezależnym PASS',galaz:'codex/biegamy-convergence-lab',sha:'9404d5633fc8573fb57ed703d786f0475c85f24e'},
+  {nazwa:'main z ochroną Pages (PR #10)',galaz:'main',sha:'22628977d5c07ebfe076df56ca3941b028d823cc'},
   {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
-// Otwarte blokady zamkniętej Bety. Żadna próba laboratoryjna ich nie zamyka. Opis i warunek zamknięcia: KANDYDAT-BETA.md.
+// Macierz 15 blokad zamkniętej Bety. Zielony przebieg tego programu nie podnosi żadnego stopnia.
+// Dowód, zależność i pozostałe działania: KANDYDAT-BETA.md, tam muszą być te same stopnie.
+export const STOPNIE=['laboratoryjnie','do rzeczywistego odbioru','odebrane na prawdziwym środowisku','do wydania']
+const [LAB,ODBIOR]=STOPNIE
 export const BLOKADY=[
-  {id:'B1',opis:'niezależny audyt Genesis, Convergence i hostingu',kto:'audytor inny niż autor kodu'},
-  {id:'B2',opis:'niezależny odbiór Zero Ghosts i zestaw RC2 na dokładnym SHA',kto:'Astra Cloud'},
-  {id:'B3',opis:'adapter logowania sprawdzony tylko u próbnego wydawcy',kto:'Filip (klucze Supabase, projekt próbny), potem Genesis'},
-  {id:'B4',opis:'hosting istnieje jako projekt i narzędzia, nie jako serwer',kto:'Filip (serwer, subdomena, druga lokalizacja)'},
-  {id:'B5',opis:'próby kontraktu One nieprzyjęte na jego gałęzi',kto:'lokalna Astra'},
-  {id:'B6',opis:'decyzja operatora o bramce FIT działa tylko na tej gałęzi',kto:'lokalna Astra, zasada zatwierdzona przez Filipa'},
-  {id:'B7',opis:'zawodnik nie wycofa zatwierdzonego biegu bez zgody trenera',kto:'lokalna Astra'},
-  {id:'B8',opis:'typ treningu zapisuje tylko ta gałąź',kto:'lokalna Astra'},
-  {id:'B9',opis:'zasady moderacji i procedura odwołania',kto:'Filip, ekran lokalna Astra'},
-  {id:'B10',opis:'okres przechowywania i polityka prywatności One',kto:'Filip z prawnikiem'},
-  {id:'B11',opis:'odbiór na prawdziwym sprzęcie',kto:'Filip z lokalną Astrą'},
-  {id:'B13',opis:'pojemność One: 99 profili i 100 sesji poza tą gałęzią',kto:'lokalna Astra'},
-  {id:'B14',opis:'One nie ma poleceń celu tygodnia, zajęć i wejść',kto:'lokalna Astra'},
-  {id:'B15',opis:'po zmianie trenera zawodnik traci z widoku otrzymane plany',kto:'lokalna Astra'}
+  {id:'B1',opis:'niezależny audyt Genesis, Convergence i hostingu na jednym commicie',kto:'Astra Cloud',stopien:LAB},
+  {id:'B2',opis:'niezależny zestaw RC2 na dokładnym SHA, bez kalibracji',kto:'Astra Cloud',stopien:LAB},
+  {id:'B3',opis:'logowanie sprawdzone tylko u próbnego wydawcy',kto:'Filip (projekt testowy Supabase), potem Klaudiusz',stopien:ODBIOR},
+  {id:'B4',opis:'hosting ma instalator i próby, nie ma serwera',kto:'Filip (serwer, subdomena, druga lokalizacja)',stopien:ODBIOR},
+  {id:'B5',opis:'zmiany w plikach One i Heritage czekają na przyjęcie przez właścicielki',kto:'lokalna Astra i Astra Cloud',stopien:LAB},
+  {id:'B6',opis:'bramka FIT decyzją operatora',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
+  {id:'B7',opis:'zawodnik wycofuje własny bieg bez zgody trenera',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
+  {id:'B8',opis:'typ treningu w dzienniku i odznakach',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
+  {id:'B9',opis:'zasady moderacji, druga osoba do odwołań',kto:'Filip',stopien:ODBIOR},
+  {id:'B10',opis:'retencja, polityka prywatności, zgoda na dane o zdrowiu',kto:'Filip z prawnikiem',stopien:ODBIOR},
+  {id:'B11',opis:'odbiór na prawdziwym sprzęcie',kto:'Filip z lokalną Astrą',stopien:LAB},
+  {id:'B12',opis:'publikacja main nie wystawia katalogu one',kto:'Filip (scalone), odbiór Astra Cloud',stopien:ODBIOR},
+  {id:'B13',opis:'pojemność ponad 100 osób i sesji',kto:'lokalna Astra (przyjęte), pomiar na serwerze Filip',stopien:ODBIOR},
+  {id:'B14',opis:'cel tygodnia, własne zajęcia i wejścia studia',kto:'lokalna Astra (przyjęcie)',stopien:LAB},
+  {id:'B15',opis:'zawodnik zachowuje plany po zmianie trenera',kto:'lokalna Astra (przyjęcie)',stopien:LAB}
 ]
 
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)
@@ -49,14 +55,15 @@ const kroki=(log,ile)=>{
   const n=o=>oceny.filter(x=>x[2].toLowerCase()===o).length
   return {ile:oceny.length===ile,zaliczone:n('zaliczony'),czesciowe:n('częściowy'),niezaliczone:n('niezaliczony')}
 }
+// Krok częściowy nie jest zaliczony. Kandydat przechodzi tylko z kompletem.
+const komplet=(log,ile)=>{const k=kroki(log,ile);return {ok:k.ile&&k.zaliczone===ile&&testy(log,1).ok,wynik:k.zaliczone+'/'+ile+' zaliczonych, częściowe '+k.czesciowe+', niezaliczone '+k.niezaliczone}}
 const node=(...args)=>[process.execPath,'--no-warnings',...args]
 export const BRAMKI=[
   {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
-    // Krok 11 (cel) jest częściowy, dopóki One nie ma polecenia celu tygodnia. Każda inna ocena zatrzymuje kandydata.
-    dowod:log=>{const k=kroki(log,20);return {ok:k.ile&&k.zaliczone===19&&/^\s*11\. częściowy\s/m.test(log),wynik:k.zaliczone+' zaliczonych, '+k.czesciowe+' częściowy'}}},
+    dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),
-    dowod:log=>{const k=kroki(log,15);return {ok:k.ile&&testy(log,1).ok,wynik:k.zaliczone+' zaliczonych, '+k.czesciowe+' częściowe, '+k.niezaliczone+' niezaliczony'}}},
+    dowod:log=>komplet(log,15)},
   {nazwa:'C1 i C2',polecenie:node('--test','--test-reporter=spec','one/heritage/odbior-convergence-iii.mjs'),dowod:log=>testy(log,3)},
   {nazwa:'Heritage z wymaganym zatwierdzeniem FIT',polecenie:node('one/heritage/odbior.mjs','--wymagaj-zatwierdzenia'),dowod:zawiera(/^16–17 · .+$/m)},
   {nazwa:'bramka Beta Astry Cloud',polecenie:node('one/convergence/siec.mjs','--',...node('one/heritage/beta.mjs')),
@@ -67,7 +74,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 12 z 12 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 14$/m)}
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 16$/m)}
 ]
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.
