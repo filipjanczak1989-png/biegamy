@@ -40,6 +40,10 @@ def dolacz(org, kto, konto, rola):
 def sesja(kto, org, rola):
     return tozsamosc(kto, {'typ': 'wejdz', 'org': org, 'rola': rola})['sesja']
 
+def zablokowane(m):
+    # Kalendarz pochodzi z BiegaMy.run i jest tylko do czytania: jego wbudowane przyciski i style mają zostać zablokowane.
+    return m.location.get('url', '').endswith('/tydzien.js') and ('inline event handler' in m.text or 'inline style' in m.text)
+
 def karta(b):
     k = b.new_context(viewport={'width': 390, 'height': 844})
     def trasa(route):
@@ -50,7 +54,7 @@ def karta(b):
     k.route('**/*', trasa)
     p = k.new_page()
     p.on('dialog', lambda d: d.dismiss())
-    p.on('console', lambda m: bledy.append(m.text) if m.type == 'error' and 'status of 4' not in m.text and not awaria else None)
+    p.on('console', lambda m: bledy.append(m.location.get('url', '')[len(url):] + ' ' + m.text[:220]) if m.type == 'error' and 'status of 4' not in m.text and not awaria and not zablokowane(m) else None)
     p.on('pageerror', lambda e: bledy.append(str(e)))
     return p
 

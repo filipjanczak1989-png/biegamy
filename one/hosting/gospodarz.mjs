@@ -86,7 +86,8 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
     log('konto-usuniete')
     if(spisKopii(kopie).length)void oczysc()
   }})
-  const heritage=new DatabaseSync(pliki.heritage)
+  // Gdy inny program czyta plik, zapis poczeka na niego, zamiast od razu odmówić.
+  const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const wspolna=tozsamosc(g,dane,{demo:false,beta,trybFit:fit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla})]})})

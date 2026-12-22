@@ -269,6 +269,47 @@ test('operator przy pracującym serwerze: dopuszczenie do FIT, zawieszenie konta
   assert.match(polecenie('operator',bazy,'knieznanekonto','kolejny').blad,/aktywnego konta/)
 })
 
+test('inny program czyta bazy przy pracującym serwerze: zapis czeka na niego i zostaje po restarcie',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),[ania,wiola]=osoby
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz(){}}
+  let u=await gospodarz(opcje)
+  t.after(()=>u.stop())
+  const ok=async q=>{const r=await wejscie(u.port,q);assert.equal(r.s,200,q.typ+' → '+r.s);return r.j}
+  const osoba=async(typ,o)=>ok({typ,dostawca:'biegamy',dowod:await dowod(w,adres,o),...(typ==='zarejestruj'?{nazwa:o.nazwa}:{})})
+  const a=await osoba('zarejestruj',ania),b=await osoba('zarejestruj',wiola)
+  await ok({typ:'zaloz',zeton:b.zeton,id:'las',nazwa:'Las',rodzaj:'studio',klucz:'o'})
+  await ok({typ:'polecenie',zeton:b.zeton,org:'las',rola:'wlasciciel',q:{typ:'zapros',konto:a.konto,rola:'zawodnik',klucz:'z'}})
+  await ok({typ:'odpowiedz',zeton:a.zeton,org:'las',rola:'zawodnik',tak:true,klucz:'z'})
+  async function zawodnik(z){
+    const {sesja}=await ok({typ:'wejdz',zeton:z.zeton,org:'las',rola:'zawodnik'}),host='http://127.0.0.1:'+u.port
+    const wyslij=async(typ,q,rewizja)=>{const r=await fetch(host+'/v1',{method:'POST',headers:{origin:host,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}
+    const {rewizja}=(await wyslij('kontekst',{})).j
+    return (typ,q={})=>wyslij(typ,q,rewizja)
+  }
+  // Osobny proces trzyma odczyt pliku, tak jak ręczna kopia albo podgląd bazy. Kończy, gdy zapis już na niego czeka.
+  async function czytelnik(plik,ms){
+    const p=spawn(process.execPath,['--no-warnings','-e',`const d=new (require('node:sqlite').DatabaseSync)(${JSON.stringify(plik)},{readOnly:true});d.exec('BEGIN');d.prepare('SELECT count(*) FROM sqlite_master').get();console.log('czyta');setTimeout(()=>{d.exec('COMMIT');d.close()},${ms})`],{stdio:['ignore','pipe','inherit']})
+    const koniec=once(p,'exit')
+    await once(p.stdout,'data')
+    return {trwa:()=>p.exitCode===null,koniec}
+  }
+  const z=await zawodnik(a),pliki=plikiW(bazy),profil={typ:'profil',nazwa:'Ania z lasu',widok:'publiczny',klucz:'profil'}
+  const {data}=(await z('dzien')).j
+  const porcja={pora:0,gramy:150,bialko:6,tluszcz:8,wegle:26,kcal:200,klucz:'a'.repeat(32),data}
+  for(const [plik,typ,q] of [['heritage','heritage',profil],['klub','porcja',porcja]]){
+    const c=await czytelnik(pliki[plik],600),od=Date.now()
+    assert.equal((await z(typ,q)).s,200,'zapis w pliku '+plik)
+    assert.ok(Date.now()-od>200,'zapis w pliku '+plik+' naprawdę czekał')
+    await c.koniec
+  }
+  await u.stop()
+  u=await gospodarz(opcje)
+  const po=await zawodnik(await osoba('zaloguj',ania))
+  assert.ok((await po('heritage',{typ:'strona'})).j.osoby.some(x=>x.nazwa==='Ania z lasu'))
+  assert.equal((await po('porcja',porcja)).j.powtorzenie,true)
+})
+
 test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   const {bazy,kopie}=katalogi(t),pisz=()=>{},w=wydawcaProbny(osoby),adres=await w.start()
   t.after(()=>w.zamknij())

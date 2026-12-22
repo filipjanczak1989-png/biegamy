@@ -1,6 +1,7 @@
 // Port należący do One. Lokalne tabele rozszerzenia w tym samym pliku SQLite.
 // Żadnej kopii treści wiadomości, aktywności, celów dystansu ani kont.
 export function portOne(db){
+  const zewnatrz=!db.isTransaction
   db.exec('SAVEPOINT port_one')
   try{
     db.exec(`CREATE TABLE IF NOT EXISTS one_odczyt_zdarzenia(org TEXT,konto TEXT,nr TEXT,PRIMARY KEY(org,konto,nr));
@@ -14,7 +15,7 @@ export function portOne(db){
       db.exec('INSERT INTO one_przejecie VALUES(1)')
     }
     db.exec('RELEASE port_one')
-  }catch(e){db.exec('ROLLBACK TO port_one; RELEASE port_one');throw e}
+  }catch(e){db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO port_one; RELEASE port_one');throw e}
   function cele({org,konto}){
     return db.prepare('SELECT sekundy,dni FROM one_cele_czas WHERE org=? AND konto=?').get(org,konto)
   }

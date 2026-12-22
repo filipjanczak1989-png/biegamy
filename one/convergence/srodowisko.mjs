@@ -44,7 +44,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegar
   async function start(przygotuj){
     g=genesis(join(dir,'genesis.sqlite'))
     przygotuj?.(g)
-    const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
+    const heritage=new DatabaseSync(join(dir,'heritage.sqlite'),{timeout:5000})
     const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaFit(g,k).ok,
       ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))

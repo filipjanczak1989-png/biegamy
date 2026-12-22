@@ -51,6 +51,14 @@
 		request_body {
 			max_size 2MB
 		}
+
+		# Kalendarz i World działają w ramkach bez własnego adresu. Ich polityka wymienia adres, z którego wolno wczytać skrypty,
+		# a One zna tylko lokalny, więc zamieniamy go na publiczny. Skrypty World przychodzą z nagłówkiem Origin: null i One musi go zobaczyć.
+		@odczyt method GET HEAD
+		reverse_proxy @odczyt 127.0.0.1:8191 {
+			header_up Host 127.0.0.1:8191
+			header_down Content-Security-Policy http://127.0.0.1:8191 https://{$BIEGAMY_ONE_DOMENA}
+		}
 		reverse_proxy 127.0.0.1:8191 {
 			header_up Host 127.0.0.1:8191
 			header_up Origin http://127.0.0.1:8191

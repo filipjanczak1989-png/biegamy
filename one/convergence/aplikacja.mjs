@@ -11,12 +11,15 @@ export function aplikacja(srodowisko){
   const nazwa=srodowisko==='Zamknięta Beta'?'BiegaMy One':'One · test'
   const manifest=JSON.stringify({id:'/',name:nazwa,short_name:nazwa,lang:'pl',start_url:'/',scope:'/',display:'standalone',background_color:KOLOR,theme_color:KOLOR,
     icons:[ikona('/ikona-192.png',192,'any'),ikona('/ikona-512.png',512,'any'),ikona('/ikona-maska-192.png',192,'maskable'),ikona('/ikona-maska-512.png',512,'maskable')]})
-  const znaczniki=`\n<link rel="manifest" href="/aplikacja.webmanifest">\n<meta name="theme-color" content="${KOLOR}">\n<link rel="apple-touch-icon" href="/ikona-ios.png">`
+  const znaczniki=`<link rel="manifest" href="/aplikacja.webmanifest">\n<meta name="theme-color" content="${KOLOR}">\n<link rel="apple-touch-icon" href="/ikona-ios.png">`
   return {
     plik(adres){
       if(adres==='/aplikacja.webmanifest')return {typ:'application/manifest+json;charset=utf-8',tresc:manifest}
       return IKONY.has(adres)?{typ:'image/png',tresc:readFileSync(new URL('../../'+IKONY.get(adres),import.meta.url))}:null
     },
-    strona:html=>html.toString().replace(/<title>/,znaczniki.trimStart()+'\n<title>')
+    strona(html){
+      const s=html.toString()
+      return s.replace('<title>',(s.includes('rel="icon"')?'':'<link rel="icon" href="/ikona-192.png">\n')+znaczniki+'\n<title>')
+    }
   }
 }

@@ -73,8 +73,8 @@ export const BRAMKI=[
     dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===3,wynik:ok+'/3'}}},
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
-    dowod:log=>({ok:/^Hosting: 12 z 12 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 17$/m)}
+    dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 19$/m)}
 ]
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.

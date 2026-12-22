@@ -27,6 +27,7 @@ Skład sprawdza `kandydat.mjs` w historii gita przy każdym uruchomieniu, także
 | Zawodnik | Dziennik biegów z zegarka ma daty, najnowsze są na górze, a kilometry tygodnia liczą się z dziennika | |
 | Właściciel studia | Nowe studio jest puste. Sam dodaje zajęcia, terminy i wejścia na karnety | B14 |
 | Trener | Widzi postęp podopiecznego z prawdziwego dziennika, tylko z bieżącego okresu zgody | |
+| Każdy | Po powrocie z innej aplikacji i po mignięciu sieci osoba jest na tym samym ekranie, gdy serwer potwierdzi dostęp | B11 |
 | Każdy | One instaluje się na telefonie jak aplikacja (PWA). Zawsze pobiera bieżącą wersję, stara nie zostaje w pamięci telefonu | B11 |
 | Każdy | Z każdego ekranu One prowadzi link „Moje konto”: zgody, zegarek, zaproszenia, kopia danych i usunięcie konta, bez ponownego hasła | |
 | Dyrekcja | Do Bety wchodzi się wyłącznie z zaproszeniem, najwyżej 20 osób | |
@@ -46,6 +47,9 @@ Wszystkie są naprawione, każdy ma test, a każda poprawka mutację.
 | Serwer bez programu do zdjęć odrzucał każde zdjęcie jako „zły plik” | zdjęcia nie działają od pierwszego dnia | instalator |
 | Osoba odeszła z organizacji, serwer uruchomiono od nowa, a potem usunęła konto. Zapis jej tygodniowego planu wracał do bazy przy zapisie kogoś innego (znalazła lokalna Astra) | ślad po usuniętym koncie | One i Convergence, także `9404d563` |
 | Ekrany mówiły o danych testowych i zgodzie testowej, a po wygaśnięciu sesji kazały wybrać konto testowe | prawdziwa zgoda opisana jako próbna, tester nie wie, co zrobić | One i Heritage |
+| Kalendarz i World wymieniały w polityce bezpieczeństwa adres `http://127.0.0.1`. Wszystkie wcześniejsze próby, także niezależne, działały pod tym adresem | na serwerze Kalendarz byłby pusty, a World by nie ruszył | hosting, także `9404d563` |
+| One kasowało otwartą sekcję po każdym zasłonięciu strony i po jednym pytaniu bez odpowiedzi | na Androidzie wybór pliku FIT albo zdjęcia kończyłby się na ekranie głównym, a chwilowy brak sieci kasował wpisany tekst | One |
+| Gdy inny program czytał bazę Heritage w chwili zapisu, serwer zostawiał otwartą transakcję | następne zapisy, na przykład zdjęcie, wyglądały na udane i mogły zniknąć, a usuwanie konta, eksport i kopia stawały. Kopie, które robi sam serwer, tego nie wywołują | Heritage i hosting, także `9404d563` |
 | Dopuszczenie organizacji do FIT istniało tylko w kodzie testów | na serwerze nikt nie zatwierdziłby biegu z pliku | hosting, także `9404d563` |
 | Z ekranów One nie było przejścia do zgód, zegarka i usunięcia konta | trzeba było znać adres albo się wylogować | Convergence |
 | Osoba bez trenera widziała „Przywróć dostęp trenerowi”, a przycisk kończył się błędem | mylący pierwszy ekran nowego testera | One |
@@ -62,8 +66,6 @@ Grupa `usuwanie` zatrzyma się więc na przygotowaniu danych, zanim dojdzie do u
 python3 -B one/rc2-gate/odbior.py "$SHA" "$NOWY_KATALOG"     # z czystego Cloud Lab
 node one/convergence/kandydat.mjs --mutacje --logi "$LOGI"   # to samo, co uruchamiał autor
 ```
-
-Jeśli grupa `regresja` stanie na „bramka Beta Astry Cloud · 7/8” z próbą `relacje` w wierszu 98, to znany wyścig w tej próbie, a nie w aplikacji (C20 w `CONVERGENCE.md`). Ta sama komenda z tym samym katalogiem logów powtarza tylko niezaliczone bramki.
 
 Potrzebne są: pełna historia gita, Node 24.12.0, Python z Playwright i Pillow, Chrome, age, rsync, caddy i `unshare -rn`. Pełny przebieg z mutacjami trwa kilka godzin.
 

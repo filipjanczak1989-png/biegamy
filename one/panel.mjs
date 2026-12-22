@@ -939,6 +939,9 @@ async function obserwuj(sygnal){
       if(odpowiedz.ok&&await odpowiedz.json()===false)continue
     }catch{
       if(sygnal.aborted)return
+      // Zerwane połączenie nic nie mówi o dostępie. Gdy sieć nie wraca, widok zamyka kontrola.
+      await new Promise(ok=>setTimeout(ok,1000))
+      continue
     }
     if(sygnal.aborted)return
     // Nie czekaj na zakończenie zapisu, gdy inna karta odwołała dostęp.
@@ -963,21 +966,26 @@ async function obserwuj(sygnal){
   }
 }
 // Jedno zapytanie naraz. Nie przywracamy odpowiedzi starego kontekstu.
-let trwaKontrola=false
+// Telefon gubi sieć na chwilę, więc widok zamyka dopiero drugie z rzędu pytanie bez odpowiedzi. Odmowa serwera zamyka go od razu.
+let trwaKontrola=false,bezOdpowiedzi=0
+const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name)
 async function kontrola(){
   if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
   const nr=generacja
   trwaKontrola=true
   try{
     const k=await api('kontekst')
+    bezOdpowiedzi=0
     if(nr===generacja && !blokada && k.rewizja!==rewizja){
       await wykonaj(async()=>{
         await pokaz()
         return 'Zmieniono dostęp. Lista została odświeżona.'
       })
     }
-  }catch{
+  }catch(e){
+    if(brakSieci(e)&&++bezOdpowiedzi<2)return
     if(nr===generacja && !blokada){
+      bezOdpowiedzi=0
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
@@ -986,18 +994,37 @@ async function kontrola(){
   }finally{trwaKontrola=false}
 }
 if(!lokalny)setInterval(kontrola,2000)
+// Telefon zasłania stronę także na czas wyboru pliku i aparatu. Otwarta sekcja wraca w całości, gdy serwer potwierdzi, że dostęp
+// się nie zmienił. Po każdej innej odpowiedzi widok zaczyna się od nowa.
+async function tenSamDostep(){
+  const nr=generacja
+  for(let i=0;i<3&&!document.hidden&&nr===generacja;i++){
+    try{return (await api('kontekst')).rewizja===rewizja&&nr===generacja}
+    catch(e){
+      if(!brakSieci(e))return false
+      await new Promise(ok=>setTimeout(ok,700))
+    }
+  }
+  return false
+}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)document.body.classList.add('ukryte')
   if(!document.hidden){
-    const wznow=()=>{
+    const wznow=async()=>{
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
+      if(sesja&&otwarty&&!otwarty.signal.aborted){
+        const bezZmian=await tenSamDostep()
+        if(document.hidden)return
+        if(blokada){setTimeout(wznow,100);return}
+        if(bezZmian){document.body.classList.remove('ukryte');return}
+      }
       wyczysc()
       stan.textContent=''
       document.body.classList.remove('ukryte')
       wykonaj(()=>sesja?pokaz():wejscie())
     }
-    wznow()
+    void wznow()
   }
 })
 window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})

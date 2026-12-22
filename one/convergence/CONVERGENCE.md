@@ -33,13 +33,15 @@ Lista policzona z porównania ze scaleniem ich gałęzi (`1eba3cb1` i `a63a5f5f`
 | `one/terminy.mjs` | `dawne`: plany od poprzednich trenerów, tylko dla zawodnika | lokalna Astra |
 | `one/serwer.mjs` | trasy Genesis i zegarka, przycinanie odpowiedzi do zgód, dawne plany w `historiaSerii`, odświeżenie sygnałów po zmianie celu, tryb Bety w `index.html`, link „Moje konto”, manifest i ikony | lokalna Astra |
 | `one/mutacje.mjs` | `cele.mjs` na liście kopiowanych plików, bo `platforma.mjs` go importuje | lokalna Astra |
-| `one/klub.mjs` | adapter zegarka, program ćwiczeń dla terminów z cyklu i jego brak dla własnych zajęć | lokalna Astra |
+| `one/klub.mjs` | adapter zegarka, program ćwiczeń dla terminów z cyklu i jego brak dla własnych zajęć, czekanie na cudzy odczyt pliku | lokalna Astra |
+| `one/port-heritage.mjs` | wycofanie całej transakcji po nieudanym zatwierdzeniu (A31) | lokalna Astra |
 | `one/bramka-fit.mjs`, `one/plan-importu.mjs` | źródło `intervals` w dzienniku i dopasowaniu do planu | lokalna Astra |
 | `one/panel.mjs`, `one/widok.mjs` | ekrany: cel, puste studio, karnet, dawne plany, dziennik z datami, słowa i komunikaty o błędach w trybie Bety, opis zgody przy przycisku | lokalna Astra |
 | `one/okres.mjs`, `one/widok-fit.mjs` | słowa w trybie Bety | lokalna Astra |
 | `one/wznow.mjs`, `one/oryginal.mjs` | rozwiązanie konfliktu; kopia próbna bez `preconnect` | lokalna Astra |
 | `one/inwentaryzacja.test.mjs` | podstawa porównania przesunięta na `main` `22628977`, bo ta gałąź go zawiera | lokalna Astra |
 | `one/heritage/most.mjs` | postęp tygodnia ostatniego biegu liczony według celu z tamtego tygodnia | Astra Cloud |
+| `one/heritage/spolecznosc.mjs`, `one/heritage/magazyn.mjs`, `one/heritage/one.mjs` | wycofanie całej transakcji po nieudanym zatwierdzeniu (C22) | Astra Cloud |
 | `one/heritage/galeria.mjs`, `one/heritage/ciaglosc.mjs` | po jednym napisie w trybie Bety | Astra Cloud |
 | `one/heritage/odbior.mjs` | korekta podaje rewizję sesji (uzgodnione wcześniej) | Astra Cloud |
 
@@ -103,7 +105,8 @@ Lokalna Astra (One). Przyjęte w `900aaa12`: A1, A2, A12, A13, A14, A18, A19, A2
 - **A28.** Tempo docelowe nie ma polecenia. Dopóki go nie ma, ekran go nie pokazuje.
 - **A22.** Zrobione w `panel.mjs`: `wlasne` mówi, czy osoba ma trenera (`maTrenera`), a bez trenera nie ma przycisku.
 - **A29.** Członek klubu widzi tylko wydarzenia, a One nie ma polecenia, żeby je dodać. Do Bety ta rola nie jest potrzebna.
-- **A30.** Telefon: po przełączeniu aplikacji i po utracie sieci One zasłania widok i wraca na ekran główny, a niezapisany tekst przepada. Zasłonięcie chroni prywatność, ale po powrocie warto otworzyć tę samą sekcję i oddać tekst.
+- **A30.** Zrobione w `panel.mjs`: po powrocie do aplikacji otwarta sekcja wraca z wpisanym tekstem i wybranym plikiem, ale dopiero gdy serwer potwierdzi, że dostęp się nie zmienił. Widok zamyka drugie z rzędu pytanie bez odpowiedzi, a nie pierwsze. Gdy serwer milczy, ekran może więc zostać widoczny do około 13 s zamiast 6,5 s. Odmowa serwera zamyka go od razu, jak dotąd. Zostaje: po dłuższym braku sieci niezapisany tekst przepada.
+- **A31. Błąd w One i Heritage.** `SAVEPOINT` poza transakcją zatwierdza dopiero przy `RELEASE`. Gdy inny program czyta wtedy plik, `RELEASE` pada, `ROLLBACK TO` z drugim `RELEASE` też, i transakcja zostaje otwarta. Następne zapisy tego połączenia wyglądają na udane, a znikają przy pierwszym `ROLLBACK`. Poprawka: `isTransaction` przed punktem zapisu i zwykły `ROLLBACK`, gdy był pierwszy. W One to `port-heritage.mjs`. Do tego `klub.mjs` czeka do 5 s na cudzy odczyt.
 - **A16, A17, A11.** Bez zmian: komunikat po odmowie FIT, powrót do pierwszego pliku po korekcie startu, panel właściciela w pakiecie Coach Pro.
 - **A7, A8.** Etapy wygaszania duplikatów i pakiety startowe.
 
@@ -112,7 +115,9 @@ Astra Cloud (Heritage i odbiór).
 - **C17.** Sprzeczność `rc2-gate/studio.mjs` i `black-box/usuwanie.mjs`. Propozycja: `propozycja-usuwanie.patch`.
 - **C18.** Próba na tętno z okrążeń FIT: trener ze zgodą na plan i treningi, bez tętna, czyta `pomiary`. Żaden zestaw tego nie obejmował, a przeciek był także w `9404d563`.
 - **C19.** Przyjąć zmianę w `heritage/most.mjs` i dwa napisy w trybie Bety.
-- **C20.** Wyścig w `heritage/beta-relacje.py`, wiersze 97 i 98: próba wyłącza sieć i klika „Odśwież widok”, a One, które co dwie sekundy sprawdza dostęp, może w tej samej chwili samo zamknąć widok. Zdarza się raz na kilkanaście uruchomień, także na `dbf419e1`, zanim zmieniłem ekrany. Próba powinna przyjąć obie kolejności, bo kończą się tym samym przyciskiem „Odśwież”.
+- **C20.** Dla wiadomości: `heritage/beta-relacje.py` potrafiła paść w wierszu 98, także na `9404d563`. Próba wyłączała sieć i klikała „Odśwież widok”, a One w tej samej chwili samo kasowało ekran. Przyczyną było zachowanie One opisane w A30, więc próba zostaje bez zmian.
+- **C21.** Zdjęcie prosto z telefonu ma zwykle kilka megabajtów, a limit to 1 MiB i 12 mln pikseli, więc tester zobaczy „Wybierz plik JPEG do 1 MiB”. Wystarczy zmniejszyć je w przeglądarce przed wysłaniem. Przy okazji zniknie zapisane w nim położenie.
+- **C22.** Ten sam błąd co A31 w `spolecznosc.mjs`, `magazyn.mjs` i `one.mjs`. Próby: „ktoś czyta bazę w chwili zapisu” w `hosting-kopie.test.mjs` i „inny program czyta bazy” w `hosting-gospodarz.test.mjs`.
 - **C13.** Każda nowa tabela Heritage wymaga wpisu w `mapa-danych.mjs`.
 - **C3, C4, C11, C16.** Bez zmian: rozjemca odznak na uprawnieniach Genesis, odpowiedniki czterech duplikatów One, odznaki za porę dnia po korekcie startu, rodzaje biegów bez własnych odznak.
 
@@ -135,7 +140,7 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
-node one/convergence/proby.mjs                    # 17 prób Chromium pod izolacją
+node one/convergence/proby.mjs                    # 19 prób Chromium pod izolacją, w tym jedna przez HTTPS
 node one/convergence/mutacje.mjs                  # opcjonalnie zakres, np. 303-364
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita

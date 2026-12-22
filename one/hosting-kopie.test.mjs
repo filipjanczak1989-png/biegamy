@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {appendFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
 import {createHash,randomBytes} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawn} from 'node:child_process'
+import {once} from 'node:events'
 import http from 'node:http'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -12,6 +13,9 @@ import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {BAZY,czytajRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,posprzataj,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {dopisz,glowa,kluczKopii,napis,nowszy,obejmuje,odcisk,pusty,zNapisu} from './hosting/usuniecia.mjs'
 import {lustro,najnowszyRejestr,potwierdzStart,stanLustra} from './hosting/lustro.mjs'
+import {spolecznosc} from './heritage/spolecznosc.mjs'
+import {dziennikOne} from './heritage/one.mjs'
+import {portOne} from './port-heritage.mjs'
 
 const kod=k=>e=>e.kod===k
 const ANIA='kaaaaaaaaaaaa',ELA='keeeeeeeeeeee'
@@ -313,3 +317,47 @@ test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty 
   await assert.rejects(lustro({...q,odbiorca:'-R plik'}),kod(503))
   await assert.rejects(lustro({...q,cel:'--delete'}),kod(503))
 })
+
+// Kopia robiona z zewnątrz albo zwykłe zajrzenie do pliku trzyma odczyt przez chwilę. Zapis w tej chwili dostaje "database is locked".
+// Gdyby po nim została otwarta transakcja, następne zapisy wyglądałyby na udane i znikały przy pierwszym wycofaniu, a inne
+// połączenia (usuwanie konta, eksport, kopia) nie mogłyby czytać pliku.
+test('ktoś czyta bazę w chwili zapisu: odmowa niczego nie zostawia otwartego, a następny zapis jest trwały',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'blokada-')),plik=join(dir,'h.sqlite'),db=new DatabaseSync(plik),cudze=new DatabaseSync(plik)
+  t.after(()=>{for(const x of [db,cudze])x.close();rmSync(dir,{recursive:true,force:true})})
+  let teraz=Date.parse('2026-12-22T10:00:00Z'),s
+  function odmowa(fn,opis){
+    cudze.exec('BEGIN')
+    cudze.prepare('SELECT count(*) FROM sqlite_master').get()
+    try{assert.throws(fn,/database is locked/,opis)}finally{cudze.exec('COMMIT')}
+    assert.equal(db.isTransaction,false,opis+': transakcja nie została otwarta')
+    assert.ok(cudze.prepare('SELECT count(*) n FROM sqlite_master').get().n>=0,opis+': inne połączenie czyta')
+  }
+  odmowa(()=>portOne(db),'port One')
+  portOne(db)
+  odmowa(()=>spolecznosc(db),'magazyn Heritage')
+  s=spolecznosc(db,{zegar:()=>teraz})
+  const ala={org:'las',kto:'ala'},ola={org:'las',kto:'ola'}
+  for(const p of [ala,ola])s.zmien(p,{typ:'profil',nazwa:'Osoba '+p.kto,widok:'publiczny',klucz:'profil'})
+  s.zmien(ala,{typ:'pojedynek',id:'ola',tryb:'km',dni:7,zgoda:true,klucz:'poj'})
+  // Odczyt, który przy okazji zapisuje: zaproszenie do pojedynku właśnie wygasło.
+  teraz+=8*86400000
+  odmowa(()=>s.czytaj(ola),'odczyt społeczności')
+  assert.equal(s.czytaj(ola).pojedynki[0].stan,'wygasł')
+  // Druga kontrola aktualności wypada już wewnątrz punktu zapisu.
+  let dziennikOdmawia=false,pytan=0
+  const migawka={wersja:0,wpisy:[],historia:[],cel:null},dziennik=dziennikOne(db,{kontekst:()=>({org:'las',konto:'ala',rola:'zawodnik',rewizja:0,wygasa:teraz+1}),
+    wykonaj(){if(dziennikOdmawia&&++pytan>1)throw Error('odmowa');return migawka}},()=>teraz)
+  odmowa(()=>dziennik.odczyt({id:'x',rewizja:0}),'przyjęcie dziennika One')
+  assert.equal(dziennik.odczyt({id:'x',rewizja:0}).wersja,0)
+  // Wewnątrz cudzej transakcji błąd cofa tylko własną część.
+  db.exec('BEGIN')
+  db.prepare("INSERT INTO one_cele_czas VALUES('las','ola',60,1)").run()
+  migawka.wersja=1
+  dziennikOdmawia=true
+  assert.throws(()=>dziennik.odczyt({id:'x',rewizja:0}),/odmowa/)
+  assert.throws(()=>s.czytaj({...ola,sprawdz(){throw Error('odmowa')}}),/odmowa/)
+  assert.equal(db.isTransaction,true,'cudza transakcja trwa')
+  db.exec('COMMIT')
+  assert.equal(cudze.prepare('SELECT sekundy FROM one_cele_czas').get().sekundy,60)
+})
+

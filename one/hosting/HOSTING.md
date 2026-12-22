@@ -90,7 +90,7 @@ Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i
 
 | Sprawdzone tutaj | Niesprawdzone |
 |---|---|
-| Prawdziwy Caddy z tym plikiem, certyfikat z lokalnego urzędu | Certyfikat publiczny dla prawdziwej domeny |
+| Prawdziwy Caddy z tym plikiem, certyfikat z lokalnego urzędu. One, Kalendarz i World w przeglądarce przez HTTPS | Certyfikat publiczny dla prawdziwej domeny, prawdziwy telefon |
 | Kopie, uszkodzenia, odtworzenie na pustym „serwerze", lustro i odszyfrowanie, utrata całego serwera, serwer cofnięty do starego obrazu | Wysyłka do prawdziwej drugiej lokalizacji i na prawdziwy telefon ze świadkiem |
 | Aktualizacja, odrzucenie zepsutego wydania, automatyczne wycofanie z danymi | Aktualizacja prawdziwego środowiska |
 | Cały instalator w osobnym katalogu, z prawdziwym SSH i terminalem | Kupiony serwer |
@@ -102,12 +102,13 @@ Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i
 node --test one/hosting-*.test.mjs                 # kopie, gospodarz, wydania
 node one/hosting/proba.mjs                         # HTTPS, lustro, nadzór: wymaga caddy, age i rsync
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # to samo bez żadnej sieci poza 127.0.0.1
+python3 one/hosting/proba-https.py                 # One w Chromium za Caddy: wymaga caddy i Playwright
 node one/hosting/vps/proba-instalatora.mjs         # instalator, zaproszenia, aktualizacja, utrata serwera: wymaga też sshd i gpg
 node one/hosting/vps/proba-piaskownicy.mjs         # usługa bez uprawnień: wymaga roota, systemd-analyze i python3-seccomp
 node one/hosting/pomiar.mjs                        # 20, 50 i 100 osób naraz
 ```
 
-Trzy błędy, które wyszły dopiero w tych próbach i są naprawione: Caddy przepuszczał zapis z obcej strony, instalator nie instalował programu do zdjęć (każde kończyłoby się komunikatem o złym pliku), a pierwsza wysyłka na nowym serwerze zgłaszała błąd, bo nie było jeszcze kopii.
+Cztery błędy, które wyszły dopiero w tych próbach i są naprawione: Kalendarz i World wymieniały w polityce bezpieczeństwa adres lokalny, więc za HTTPS przeglądarka blokowała ich skrypty, Caddy przepuszczał zapis z obcej strony, instalator nie instalował programu do zdjęć (każde kończyłoby się komunikatem o złym pliku), a pierwsza wysyłka na nowym serwerze zgłaszała błąd, bo nie było jeszcze kopii.
 
 ## Znane granice
 

@@ -79,6 +79,7 @@ export function dziennikOne(db,p,zegar=Date.now){
     }
     wymagaj(!m.para&&Number.isSafeInteger(wersja)&&wersja>=0)
     const zmiany=[]
+    const zewnatrz=!db.isTransaction
     db.exec('SAVEPOINT import_one')
     try{
       const prev=stan.get(...args)
@@ -122,7 +123,7 @@ export function dziennikOne(db,p,zegar=Date.now){
       db.prepare('INSERT OR REPLACE INTO heritage_stan VALUES(?,?,?,?)').run(...args,wersja,h)
       sprawdzAktualnosc()
       db.exec('RELEASE import_one')
-    }catch(e){db.exec('ROLLBACK TO import_one; RELEASE import_one');throw e}
+    }catch(e){db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO import_one; RELEASE import_one');throw e}
     return Object.freeze({...k,zakres:'sport',cel,wersja,zmiany:Object.freeze(zmiany),sprawdzAktualnosc})
   }
   function sprawdzWynik(org,konto,m){

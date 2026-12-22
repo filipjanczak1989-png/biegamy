@@ -18,7 +18,7 @@ const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia pla
 // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
 // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
 export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
-  const db=new DatabaseSync(plik)
+  const db=new DatabaseSync(plik,{timeout:5000})
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
     const v=db.prepare('PRAGMA user_version').get().user_version

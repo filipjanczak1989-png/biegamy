@@ -146,7 +146,7 @@ try{
   await krok('Dwa środowiska na jednym serwerze: osobne klucze, porty i strony HTTPS',async()=>{
     await instaluj('--srodowisko','beta','--domena','one.example.com','--email','filip@example.com','--wydanie',HEAD)
     const c=czytaj('etc/caddy/Caddyfile')
-    for(const x of ['one.example.com {','test.one.example.com {','127.0.0.1:8191','127.0.0.1:8291','127.0.0.1:8192','127.0.0.1:8292','email filip@example.com','Origin https://test.one.example.com'])assert.ok(c.includes(x),x)
+    for(const x of ['one.example.com {','test.one.example.com {','127.0.0.1:8191','127.0.0.1:8291','127.0.0.1:8192','127.0.0.1:8292','email filip@example.com','Origin https://test.one.example.com','Content-Security-Policy http://127.0.0.1:8291 https://test.one.example.com','Content-Security-Policy http://127.0.0.1:8191 https://one.example.com'])assert.ok(c.includes(x),x)
     assert.ok(!c.includes('{$'))
     assert.notEqual(czytaj('etc/biegamy-one/beta/klucz-kopii'),czytaj('etc/biegamy-one/test/klucz-kopii'))
     assert.equal(JSON.parse(czytaj('etc/biegamy-one/beta/konfiguracja.json')).tryb,'beta')

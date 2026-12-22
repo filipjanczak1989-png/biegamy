@@ -407,7 +407,16 @@ const lista=[
   ["tozsamosc.mjs","probki:beta===null}","probki:true}",Y],
   ["../serwer.mjs","if(tozsamosc?.beta&&f==='index.html')","if(false)",Y],
   ["../hosting/gospodarz.mjs","  wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')\n","",Y],
-  ["../serwer.mjs","['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],","",S]
+  ["../serwer.mjs","['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],","",S],
+  // Inny program czyta bazę w chwili zapisu.
+  ["../heritage/spolecznosc.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO odczyt_hv; RELEASE odczyt_hv')","db.exec('ROLLBACK TO odczyt_hv; RELEASE odczyt_hv')",Z],
+  ["../heritage/magazyn.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO przelacz_v; RELEASE przelacz_v')","db.exec('ROLLBACK TO przelacz_v; RELEASE przelacz_v')",Z],
+  ["../heritage/one.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO import_one; RELEASE import_one')","db.exec('ROLLBACK TO import_one; RELEASE import_one')",Z],
+  ["../port-heritage.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO port_one; RELEASE port_one')","db.exec('ROLLBACK TO port_one; RELEASE port_one')",Z],
+  ["../heritage/spolecznosc.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO odczyt_hv; RELEASE odczyt_hv')","db.exec('ROLLBACK')",Z],
+  ["../heritage/one.mjs","db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO import_one; RELEASE import_one')","db.exec('ROLLBACK')",Z],
+  ["../hosting/gospodarz.mjs","new DatabaseSync(pliki.heritage,{timeout:5000})","new DatabaseSync(pliki.heritage)",Y],
+  ["../klub.mjs","new DatabaseSync(plik,{timeout:5000})","new DatabaseSync(plik)",Y]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

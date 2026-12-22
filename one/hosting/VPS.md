@@ -101,6 +101,8 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | zobaczyć, co się dzieje | `biegamy-one logi beta` |
 | podłączyć zegarki | `biegamy-one zegarek beta` |
 
+Plików bazy na działającym serwerze nie otwieraj innym programem. One czeka wtedy z zapisem i staje dla wszystkich. Do obejrzenia danych służy kopia.
+
 Aktualizacja najpierw uruchamia nowe wydanie na kopii danych. Gdy tam nie wstanie, działające One nie jest nawet zatrzymywane. Gdy zawiedzie później, wraca poprzednie. Samo.
 
 ## Gdy coś się stanie
@@ -115,7 +117,7 @@ Raz na kwartał: `biegamy-one proba-odtworzenia beta`. Kopia, której nikt nie o
 
 ## Co sprawdziłem, a czego nie
 
-| Sprawdzone na tym komputerze (`vps/proba-instalatora.mjs`, 13 kroków) | Dopiero na prawdziwym serwerze |
+| Sprawdzone na tym komputerze (`vps/proba-instalatora.mjs`, 14 kroków) | Dopiero na prawdziwym serwerze |
 |---|---|
 | Cała instalacja, powtórna instalacja, dwa środowiska obok siebie | Kupiony serwer i jego system |
 | Pytania w prawdziwym terminalu, prawdziwe SSH i rsync, świadek przez HTTPS | Drugi dostawca i Twój telefon |

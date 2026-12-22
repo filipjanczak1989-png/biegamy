@@ -29,6 +29,7 @@ export function magazyn(db,{zegar,przerwij}){
     for(const z of zgloszenia??[])run('INSERT OR IGNORE INTO hv_zgloszenia VALUES(?,?,?,?,?)',org,t,w.id,z.kto,kod(z))
     for(const c of komentarze??[])dodaj(org,'komentarze',c,w.id,importuj)
   }
+  const zewnatrz=!db.isTransaction
   db.exec('SAVEPOINT przelacz_v')
   try{
     db.exec(`CREATE TABLE IF NOT EXISTS hv_migracje(org TEXT PRIMARY KEY,czas INTEGER);
@@ -71,7 +72,7 @@ export function magazyn(db,{zegar,przerwij}){
       }
     }
     db.exec('RELEASE przelacz_v')
-  }catch(e){db.exec('ROLLBACK TO przelacz_v; RELEASE przelacz_v');throw e}
+  }catch(e){db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO przelacz_v; RELEASE przelacz_v');throw e}
 
   function zakres({org,kto}){
     wymagaj([org,kto].every(x=>typeof x==='string'&&/^[a-z0-9_-]{1,48}$/.test(x)),403)

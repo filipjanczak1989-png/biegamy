@@ -14,7 +14,8 @@ test('aplikacja na telefonie: manifest z prawdziwymi ikonami, inna nazwa w środ
     assert.equal(bok(a.plik('/ikona-ios.png').tresc),'180x180')
     assert.equal(a.plik('/inny.png'),null)
     const s=a.strona(Buffer.from('<meta charset="utf-8">\n<title>One</title>'))
-    for(const x of ['<link rel="manifest" href="/aplikacja.webmanifest">','<meta name="theme-color" content="'+d.theme_color+'">','<link rel="apple-touch-icon" href="/ikona-ios.png">','<title>One</title>'])assert.equal(s.split(x).length,2,x)
+    for(const x of ['<link rel="icon" href="/ikona-192.png">','<link rel="manifest" href="/aplikacja.webmanifest">','<meta name="theme-color" content="'+d.theme_color+'">','<link rel="apple-touch-icon" href="/ikona-ios.png">','<title>One</title>'])assert.equal(s.split(x).length,2,x)
+    assert.ok(!a.strona('<link rel="icon" href="/znak.png"><title>One</title>').includes('/ikona-192.png'),'strona z własną ikoną ją zachowuje')
     return d.name
   })
   assert.equal(nazwy[0],'BiegaMy One')

@@ -481,6 +481,7 @@ test('jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i k
   assert.ok(wyniki.every(w=>[200,400,401,403,404,409,'przerwane'].includes(w)),'bez błędów 5xx: '+wyniki)
   assert.equal(wyniki.slice(wpisy.length+1,wpisy.length+3).filter(w=>w===200).length>=1,true)
   assert.equal((await koniec)[0],0)
+  assert.deepEqual(s.zgloszenia,[],'czyszczenie nie czekało na zajętą bazę')
   assert.equal(x.g.usuniecia(SYSTEM).length,1)
   x.rejestruj()
   oczyscKopie({cel:kopie,rejestr:czytajRejestr(kopie)})

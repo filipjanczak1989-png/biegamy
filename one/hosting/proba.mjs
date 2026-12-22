@@ -91,6 +91,19 @@ try{
     const r=await fetch('http://127.0.0.1:'+usluga.port+'/v1',{method:'POST',headers:{origin:strona,'content-type':'application/json'},body:'{"typ":"czyKod"}'})
     assert.equal(r.status,403)
   })
+  await krok('Kalendarz i World: polityka wymienia adres publiczny, a skrypty dochodzą do ramki bez własnego adresu',async()=>{
+    for(const sciezka of ['/tydzien.html','/world/index.html','/podcast.html']){
+      const r=await zapytaj(sciezka),polityka=r.n['content-security-policy']
+      assert.equal(r.s,200,sciezka)
+      for(const co of ['script-src','style-src','img-src'])assert.ok(polityka.includes(co+' '+strona),sciezka+' '+polityka)
+      assert.ok(!polityka.includes('http://127.0.0.1'),polityka)
+    }
+    const dostep=async origin=>(await zapytaj('/world/start.mjs',{naglowki:origin?{origin}:{}})).n['access-control-allow-origin']
+    assert.deepEqual([await dostep('null'),await dostep('https://zla.example.test'),await dostep()],['null',undefined,undefined])
+    // Zdjęcie do granicy One mieści się też w granicy pośrednika. Odmawia One, bo sesji nie ma, a nie pośrednik z powodu rozmiaru.
+    const zdjecie=await zapytaj('/v1/foto',{metoda:'POST',naglowki:{origin:strona,'content-type':'application/json'},tresc:JSON.stringify({typ:'heritage',sesja:'brak',rewizja:0,q:{typ:'dodajFoto',id:'x',klucz:'x',jpeg:'A'.repeat(1390000)}})})
+    assert.equal(zdjecie.s,401)
+  })
   await krok('Zdrowie jest publiczne jednym słowem, szczegóły nie wychodzą na zewnątrz',async()=>{
     const z=await zapytaj('/zdrowie')
     assert.deepEqual([z.s,z.t],[200,'{"stan":"ok"}'])

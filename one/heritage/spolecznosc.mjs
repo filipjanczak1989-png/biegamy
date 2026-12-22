@@ -231,6 +231,9 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
     return {stan,wykonaj}
   }
   function czytaj(p,q=null,ocen=true){
+    // RELEASE pierwszego punktu zatwierdza zapis, więc pada, gdy ktoś inny czyta plik. Wtedy cofamy całą transakcję. Otwarta
+    // blokowałaby usuwanie konta i eksport, a następne zapisy tego połączenia przepadłyby przy pierwszym wycofaniu.
+    const zewnatrz=!db.isTransaction
     db.exec('SAVEPOINT odczyt_hv')
     try{
       const z=zakres(p)
@@ -241,7 +244,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       const wynik=q&&typeof q==='object'?strona(stan,{...q,po:null,szukaj:''}):stan
       db.exec('RELEASE odczyt_hv')
       return wynik
-    }catch(e){db.exec('ROLLBACK TO odczyt_hv; RELEASE odczyt_hv');throw e}
+    }catch(e){db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO odczyt_hv; RELEASE odczyt_hv');throw e}
   }
   function zmien(p,q){
     sprawdz(q&&typeof q.klucz==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(q.klucz))

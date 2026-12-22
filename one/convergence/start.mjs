@@ -53,7 +53,7 @@ if(!process.exitCode){
   }
   const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
-  const heritage=new DatabaseSync(pliki.heritage)
+  const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
   // Z --konta działa też logowanie e-mailem i hasłem, takie jak w BiegaMy.run, u próbnego wydawcy na tym komputerze.
   const testowy=dostawcaTestowy(),dostawcy=[testowy,dostawcaOperatora(bramka)]

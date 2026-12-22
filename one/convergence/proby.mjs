@@ -5,11 +5,11 @@ import {writeFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const warianty=[[],['--biegi','--fit'],['--telefon'],['--wizyta','--kolejka'],['--cykl'],['--podcast'],['--pokaz'],['--world'],['heritage'],['control-center'],['konta'],['zegarek'],['studio'],['ekrany'],['fit'],['beta-relacje'],['beta-foto']]
+const warianty=[[],['--biegi','--fit'],['--telefon'],['--wizyta','--kolejka'],['--cykl'],['--podcast'],['--pokaz'],['--world'],['heritage'],['control-center'],['konta'],['zegarek'],['studio'],['ekrany'],['aplikacja'],['https'],['fit'],['beta-relacje'],['beta-foto']]
 // Próby Bety Astry Cloud mają własną blokadę sieci (izolacja-beta.py) i zapisują zrzuty do nowego katalogu.
 const zrzuty=mkdtempSync(join(tmpdir(),'proby-'))
 const beta=n=>['one/heritage/izolacja-beta.py','one/heritage/beta-'+n+'.py',join(zrzuty,n)]
-const python={heritage:['one/heritage/proba.py'],'control-center':['one/convergence/proba.py'],konta:['one/convergence/proba-konta.py'],zegarek:['one/convergence/proba-zegarka.py'],studio:['one/convergence/proba-studia.py'],ekrany:['one/convergence/proba-ekranow.py'],fit:['one/convergence/proba-fit.py'],
+const python={heritage:['one/heritage/proba.py'],'control-center':['one/convergence/proba.py'],konta:['one/convergence/proba-konta.py'],zegarek:['one/convergence/proba-zegarka.py'],studio:['one/convergence/proba-studia.py'],ekrany:['one/convergence/proba-ekranow.py'],aplikacja:['one/convergence/proba-telefonu.py'],https:['one/hosting/proba-https.py'],fit:['one/convergence/proba-fit.py'],
   'beta-relacje':beta('relacje'),'beta-foto':beta('foto')}
 const wybrane=process.argv.slice(2).filter(a=>a!=='--zapisz')
 const lista=wybrane.length?warianty.filter(w=>wybrane.includes(w.join(' ')||'domyslna')):warianty
