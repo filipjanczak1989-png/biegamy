@@ -1,0 +1,31 @@
+#live{margin:0 auto;padding-bottom:24px}
+#live [hidden]{display:none}
+.intro{display:grid;grid-template-columns:1.75fr 1fr;align-items:center;margin-bottom:16px}
+#live h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.12}
+#live small{letter-spacing:.02em}
+#aktor{min-width:0}
+#live button,#live a,#live select,#live summary{min-height:46px;cursor:pointer}
+#wybor{display:grid;gap:10px}
+#wybor>*{display:block;text-align:left;background:#19191e;color:#ceced7;font-size:1rem;text-decoration:none;padding:14px 18px;font-weight:400;border:1px solid #363640;border-radius:16px}
+#wybor strong{display:block;color:white;font-size:1.35rem}
+#wybor #run{border-left:4px solid #e8561e}
+#live #dane{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#dane div{background:#19191e;padding:12px;border-radius:12px}
+#dane b{display:block;font-size:clamp(1.15rem,5vw,2rem);font-variant-numeric:tabular-nums}
+#live label,#live select{width:100%;display:block}
+#live select{margin:5px 0 12px}
+.akcje{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.akcje button{flex:1}
+#live #dodaj{flex-basis:100%}
+#model{display:block;height:150px;margin:auto}
+#aktor.stop *{animation-play-state:paused!important}
+#live select{font-size:1rem;max-width:100%}
+#live #stop{background:#a82a24;color:white;position:sticky;bottom:8px}
+#live #obraz{width:100%;max-height:23vh;transform:scaleX(-1)}
+#live .opis,#live #ekran,#live #sprzet{font-size:.9rem;color:#c1c1ce}
+#live #blad{color:#ffbba0}
+#live details{margin-top:16px}
+#live summary{padding:10px 0;color:#ffab80}
+#live :focus-visible{outline:3px solid #ffab80}
+body:has(#stop:not([hidden])) #pwa{display:none}
+@media(max-height:700px){.intro #scena{max-width:90px}}

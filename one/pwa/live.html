@@ -1,0 +1,39 @@
+<main id="live">
+<div class="intro"><div><small>BiegaMy • próba lokalna</small><h1>Czesław Live</h1>
+<p id="napis" role="status">Czapka jest, gwizdek też. Co dziś robimy?</p>
+<button id="glos">Włącz głos</button></div><div id="aktor"></div></div>
+<div id="wybor">
+<button id="run"><strong>Bieg</strong>GPS · tempo · interwały</button>
+<button id="body"><strong>Ćwiczenia</strong>Siła · mobilność · oddech</button>
+<a href="/world/index.html"><strong>World</strong>Jezioro Świetlik · 800 m w grze</a>
+<a href="/dzien.html">Mój dzień i dziennik →</a>
+</div>
+<section id="sesja" hidden>
+<h2 id="tytul"></h2>
+<div id="ustaw">
+<label id="rodzaj">Trening<select id="plan"></select></label>
+<details id="wizja"><summary>Vision · próba przysiadu</summary>
+<p>Animacja z danych syntetycznych. Nie korzysta z kamery i nie zmienia wyniku.</p>
+<canvas id="model" width="240" height="260" aria-label="Symulowany ruch w przysiadzie"></canvas>
+<p id="rozpoznanie" role="status"></p></details>
+<label id="zrodlo">Pomiar<select id="pomiar"><option value="gps">GPS telefonu</option><option value="demo">Symulator · bez GPS</option></select></label>
+</div>
+<div id="dane"></div>
+<p role="status" id="stan"></p>
+<video id="obraz" playsinline muted hidden></video>
+<div class="akcje">
+<button id="start" class="glowny">Rozpocznij</button>
+<button id="dodaj" hidden>Potwierdź powtórzenie</button>
+<button id="pauza" hidden>Pauza</button>
+<button id="stop" hidden>Stop</button>
+</div>
+<button id="kamera" hidden>Włącz podgląd kamery</button>
+<button id="puls" hidden>Połącz pulsometr</button>
+<p id="sprzet" role="status"></p><p id="ekran"></p>
+<p id="blad" role="alert"></p>
+<ol id="lapy"></ol>
+<button id="wroc">← Wróć</button>
+</section>
+<details id="archiwum"><summary>Ostatnie biegi na tym urządzeniu</summary><ol id="wyniki"></ol></details>
+<p class="opis">Dane próbne zostają w tej przeglądarce. Bieg działa na widocznym ekranie. Po ukryciu lub blokadzie wznów go ręcznie.</p>
+</main>

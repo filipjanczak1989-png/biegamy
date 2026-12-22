@@ -1,3 +1,4 @@
+import {livePakiet} from './live-pakiet.mjs'
 import {przygotuj} from '../android/pakiet.mjs'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
@@ -6,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 
 const czytaj=f=>readFileSync(new URL(f,import.meta.url))
 const hash=d=>createHash('sha256').update(d).digest('hex')
-export function pakiet(dir){
+export function pakiet(dir,live=false){
   // Wyłącznie nowy katalog, bez baz, konfiguracji gospodarza i danych kont.
   mkdirSync(dir)
   const lista=przygotuj(dir)
@@ -16,7 +17,7 @@ export function pakiet(dir){
   }
   for(const n of [192,512])dodaj('icon-'+n+'.png',czytaj('../../icon-'+n+'.png'))
   dodaj('one.webmanifest',JSON.stringify({
-    id:'/',name:'BiegaMy One • Demo',short_name:'BiegaMy One',lang:'pl',start_url:'/',scope:'/',
+    id:'/',name:live?'BiegaMy • Czesław Live':'BiegaMy One • Demo',short_name:live?'Czesław Live':'BiegaMy One',lang:'pl',start_url:'/',scope:'/',
     display:'standalone',background_color:'#07070a',theme_color:'#07070a',
     icons:[192,512].map(n=>({src:'/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))
   }))
@@ -32,9 +33,10 @@ export function pakiet(dir){
   writeFileSync(wejscie,html)
   const styl=join(dir,'styl.css')
   writeFileSync(styl,Buffer.concat([readFileSync(styl),czytaj('pasek.css')]))
+  if(live)livePakiet({dir,dodaj,html,czytaj,hash})
   const sumy=()=>Object.fromEntries(lista.map(f=>['/'+(f==='index.html'?'':f),hash(readFileSync(join(dir,f)))]))
   const wersja=hash(szablon+JSON.stringify(sumy())).slice(0,16)
-  writeFileSync(wejscie,html.replace('data-wersja="PWA"','data-wersja="PWA '+wersja+'"'))
+  writeFileSync(wejscie,readFileSync(wejscie,'utf8').replace('data-wersja="PWA"','data-wersja="PWA '+wersja+'"'))
   dodaj('sw.js',szablon.replace('/*PACZKA*/','const wersja='+JSON.stringify(wersja)+',pliki='+JSON.stringify(sumy())))
   return {wersja,lista}
 }

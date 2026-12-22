@@ -2,7 +2,7 @@ import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {join,extname} from 'node:path'
 
-const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}
+const mime={'.txt':'text/plain','.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}
 export function serwer(dir){
   // Lista jest generowana razem z wydaniem. Żądanie nigdy nie wyznacza ścieżki na dysku.
   const worker=readFileSync(join(dir,'sw.js'),'utf8')
@@ -10,13 +10,14 @@ export function serwer(dir){
   const pliki=new Map()
   for(const url of [...Object.keys(JSON.parse(json)),'/sw.js']){
     const f=url==='/'?'index.html':url.slice(1)
-    if(!/^([a-z0-9_-]+\/)*[a-z0-9_-]+\.[a-z]+$/.test(f)||!Object.hasOwn(mime,extname(f)))throw Error('Nieznany plik')
+    if(!/^([a-z0-9_-]+\/)*[a-z0-9_.-]+\.[a-z]+$/.test(f)||!Object.hasOwn(mime,extname(f)))throw Error('Nieznany plik')
     pliki.set(url,[mime[extname(f)],readFileSync(join(dir,f))])
   }
   const s=http.createServer((req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'")
     res.setHeader('X-Content-Type-Options','nosniff')
+    if(req.url.startsWith('/world/'))res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), bluetooth=()')
     res.setHeader('Referrer-Policy','no-referrer')
     if(req.headers.host!=='127.0.0.1:'+req.socket.localPort)return res.writeHead(403).end()
     if(req.method!=='GET')return res.writeHead(405).end()
