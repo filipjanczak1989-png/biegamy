@@ -5,8 +5,8 @@ import {createHash} from 'node:crypto'
 const modul=n=>import(pathToFileURL(process.cwd()+'/one/'+n+'.mjs'))
 const {srodowisko}=await modul('convergence/srodowisko')
 
-async function swiat(t,orgTest="polnoc",moderujeFoto){
-  const s=srodowisko(t,{docelowy:true,moderujeFoto})
+async function swiat(t,orgTest="polnoc"){
+  const s=srodowisko(t,{docelowy:true})
   const g=await s.start()
   const {SYSTEM}=await modul('genesis/genesis')
   const {DOPUSZCZENIE}=await modul('convergence/fit-probny')
@@ -17,12 +17,8 @@ async function swiat(t,orgTest="polnoc",moderujeFoto){
     return g.dopusc('operatorqa',{org:orgTest,...DOPUSZCZENIE,powod:'izolowany odbiór QA'})
   }
   const z={}
-  for(const id of ['aga','ola','jan','ewa']){
-    const q={typ:'zarejestruj',dostawca:'test',dowod:s.dowod('qa-'+id),id,nazwa:'QA '+id}
-    const r=await s.wejscie(q)
-    assert.equal(r.s,200)
-    z[id]=r.j.zeton
-  }
+  // Od Pakietu V Genesis numer konta nadaje serwer. Próba podaje czytelny numer przez zarejestruj().
+  for(const id of ['aga','ola','jan','ewa'])z[id]=await s.zarejestruj(id,'QA '+id,'qa-'+id)
   for(const org of [orgTest,'poludnie']){
     if(org==='bm')g.utworzOrganizacje(SYSTEM,{id:org,nazwa:'QA bm',wlasciciel:'aga'})
     else await s.toz(z.aga,{typ:'zaloz',id:org,nazwa:'QA '+org,rodzaj:'studio',klucz:'org-'+org})
@@ -226,10 +222,21 @@ for(const org of ['polnoc','bm'])test('QA03 FIT i decyzja operatora '+org,async 
 })
 
 test('B9 • przydział imienny, cofnięcie, brak głosu w innej organizacji, historia',async t=>{
-  let aktywny=false
-  const {s,login,restart,z}=await swiat(t,'polnoc',u=>aktywny&&u.org==='polnoc'&&u.konto==='aga'&&u.rola==='wlasciciel')
+  const {s,login,restart,z}=await swiat(t)
+  let nr=0
+  const nadaj=async tak=>{
+    const typ=tak?'wyznaczModeratora':'odwolajModeratora'
+    await s.cmd(z.aga,'polnoc','wlasciciel',{typ,konto:'aga',klucz:'mod-'+(++nr),
+      ...(tak?{zakres:'zdjecia'}:{powod:'zmiana obsady'})})
+    assert.equal((await s.post('heritage',kolejka,m)).s,401)
+    m=await wl('polnoc')
+    assert.equal((await s.post('heritage',kolejka,inny)).s,401)
+    inny=await wl('poludnie')
+  }
   const wl=async org=>(await s.toz(z.aga,{typ:'wejdz',org,rola:'wlasciciel'})).sesja
-  const a=await login(),m=await wl('polnoc'),inny=await wl('poludnie')
+  let m=await wl('polnoc')
+  const a=await login()
+  let inny=await wl('poludnie')
   const kolejka={typ:'kolejka'}
   const zakaz=async(k,q)=>assert.equal((await s.post('heritage',q,k)).s,403)
   await zakaz(m,kolejka)
@@ -246,7 +253,7 @@ test('B9 • przydział imienny, cofnięcie, brak głosu w innej organizacji, hi
     return wpis.id
   }
   const id=await foto('pierwszy')
-  aktywny=true
+  await nadaj(true)
   await zakaz(inny,kolejka)
   await zakaz(a,kolejka)
   await zakaz(m,{typ:'decyzja',id})
@@ -257,9 +264,9 @@ test('B9 • przydział imienny, cofnięcie, brak głosu w innej organizacji, hi
     assert.deepEqual(zgloszenia,[])
     const q={typ:'ocenFoto',id:zdjecia[0].id,tak}
     await zakaz(inny,q)
-    aktywny=false
+    await nadaj(false)
     await zakaz(m,q)
-    aktywny=true
+    await nadaj(true)
     await s.her(m,q)
     await zakaz(m,q)
   }

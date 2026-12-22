@@ -55,7 +55,13 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
   info.setAttribute('role','status')
   const grid=el(root,'div')
   grid.className='siatka kolekcja'
-  function pokaz(){
+  const strony=el(root,'nav')
+  strony.setAttribute('aria-label','Strony kolekcji odznak')
+  const rozmiar=12
+  info.tabIndex=-1
+  function pokaz(od=0){
+    strony.replaceChildren()
+    let razem=0
     grid.replaceChildren()
     const fraza=szukaj.value.trim().toLowerCase()
     for(const b of widoczne){
@@ -69,6 +75,8 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         stan.selectedIndex===9&&!b.bez_reguly||
         stan.selectedIndex===10&&!b.hidden||
         !(b.name+' '+b.desc).toLowerCase().includes(fraza))continue
+      razem++
+      if(razem<=od||razem>od+rozmiar)continue
       const a=el(grid,'article')
       if(b.plik){
         const img=el(a,'img')
@@ -104,8 +112,20 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         pokazProbe(d,proby.get(b.id))
       }else el(a,'small',b.bez_reguly?'Brak aktywnej reguły':b.regula==='okno'?'Archiwum':b.regula==='baza'?'Decyzja bazy':'Niezdobyta')
     }
-    info.textContent=grid.childElementCount?'Widoczne odznaki · '+grid.childElementCount:'Brak odznak dla tych filtrów.'
+    info.textContent=razem?'Widoczne odznaki · '+(od+1)+'–'+(od+grid.childElementCount)+' z '+razem:'Brak odznak dla tych filtrów.'
+    function strona(nazwa,n){
+      const b=el(strony,'button',nazwa)
+      b.type='button'
+      b.style.minHeight='44px'
+      b.onclick=()=>{
+        pokaz(n)
+        info.focus()
+        info.scrollIntoView({block:'center'})
+      }
+    }
+    if(od)strona('Poprzednie odznaki',od-rozmiar)
+    if(razem>od+rozmiar)strona('Następne odznaki',od+rozmiar)
   }
-  panel.oninput=pokaz
+  panel.oninput=()=>pokaz()
   pokaz()
 }

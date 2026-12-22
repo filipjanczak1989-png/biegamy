@@ -3,7 +3,8 @@
 import {pathToFileURL} from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-const odmowa=async p=>assert.ok([401,403,404].includes((await p).status))
+// 400: serwer nie zna pola, którym próbujemy wskazać cudze konto. Tak samo jak w QA03.
+const odmowa=async(p,kod=401)=>assert.equal((await p).status,kod)
 
 test('B10 • kopia i zamknięcie tożsamości na syntetycznej kopii',async t=>{
   const {probaB10}=await import(pathToFileURL(process.cwd()+'/one/convergence/proba-b10.mjs'))
@@ -22,11 +23,16 @@ test('B10 • kopia i zamknięcie tożsamości na syntetycznej kopii',async t=>{
   await kopia(a,prawda.a)
   await kopia(druga,prawda.a)
   await kopia(obca,prawda.obca)
-  for(const s of [b,moderator,obca]){
-    await odmowa(f.eksport(s,{konto:prawda.a.konto,org:prawda.a.org}))
-    await odmowa(f.zamknij(s,{konto:prawda.a.konto,org:prawda.a.org,klucz:'cudze'}))
+  assert.deepEqual(prawda.a.zdarzenia,prawda.obca.zdarzenia)
+  for(const s of [b,moderator]){
+    await odmowa(f.eksport(s,{konto:prawda.a.konto}),403)
+    await odmowa(f.zamknij(s,{konto:prawda.a.konto,dowod:await f.potwierdz(s),klucz:'cudze'}),403)
   }
-  await odmowa(f.zamknij(a,{klucz:'bez-potwierdzenia'}))
+  for(const s of [b,moderator,obca]){
+    await odmowa(f.eksport(s,{konto:prawda.a.konto,org:prawda.a.org}),400)
+    await odmowa(f.zamknij(s,{konto:prawda.a.konto,org:prawda.a.org,klucz:'cudze'}),400)
+  }
+  await odmowa(f.zamknij(a,{klucz:'bez-potwierdzenia'}),400)
   await kopia(a,prawda.a)
   const dowod=await f.potwierdz(a)
   const q={dowod,klucz:'zamknij'}

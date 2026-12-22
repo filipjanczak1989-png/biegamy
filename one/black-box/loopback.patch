@@ -1,0 +1,21 @@
+diff --git a/one/hosting/Caddyfile b/one/hosting/Caddyfile
+index 5069a39f..e015bdab 100644
+--- a/one/hosting/Caddyfile
++++ b/one/hosting/Caddyfile
+@@ -5,0 +6 @@
++	auto_https disable_redirects
+@@ -19,0 +21 @@
++	bind 127.0.0.1
+@@ -53,0 +56,5 @@
++
++http://localhost:{$QA_HTTP} {
++ bind 127.0.0.1
++ redir https://{$BIEGAMY_ONE_DOMENA}{uri} 308
++}
+diff --git a/one/hosting/proba.mjs b/one/hosting/proba.mjs
+index 4dfa2264..8c2f3cbf 100644
+--- a/one/hosting/proba.mjs
++++ b/one/hosting/proba.mjs
+@@ -30 +30 @@ writeFileSync(caddyfile,readFileSync(join(tu,'Caddyfile'),'utf8').replace('admin
+-const caddy=spawn('caddy',['run','--config',caddyfile,'--adapter','caddyfile'],{env:{...process.env,BIEGAMY_ONE_DOMENA:domena,BIEGAMY_ONE_EMAIL:'proba@example.test',HOME:dir,XDG_DATA_HOME:dir,XDG_CONFIG_HOME:dir},stdio:['ignore','ignore','pipe']})
++const caddy=spawn('caddy',['run','--config',caddyfile,'--adapter','caddyfile'],{env:{...process.env,QA_HTTP:String(h),BIEGAMY_ONE_DOMENA:domena,BIEGAMY_ONE_EMAIL:'proba@example.test',HOME:dir,XDG_DATA_HOME:dir,XDG_CONFIG_HOME:dir},stdio:['ignore','ignore','pipe']})

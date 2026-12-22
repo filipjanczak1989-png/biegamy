@@ -1,0 +1,33 @@
+diff --git a/one/proba.mjs b/one/proba.mjs
+index 12c1678c..7c5f13e4 100644
+--- a/one/proba.mjs
++++ b/one/proba.mjs
+@@ -400,9 +400,11 @@ try{
+   assert.equal(await odczyt(),przed)
+   await pauza()
+   await czekaj(1500)
++  if(await odczyt()<=przed)console.log('Po wznowieniu',await ramka("JSON.stringify({widok:document.visibilityState,komunikat:document.querySelector('#tekst')?.textContent,utrata:window.utrataGPU,...document.querySelector('canvas').dataset})"))
+   assert.ok(await odczyt()>przed)
+   for(let i=0;i<20&&!await ramka("document.querySelector('#fps').textContent");i++)await czekaj(100)
+   const obraz=await ramka("({fps:document.querySelector('#fps').textContent,utrata:window.utrataGPU,widoczna:!document.hidden})")
++  if(!obraz.fps)console.log('Brak FPS',await ramka("JSON.stringify({komunikat:document.querySelector('#tekst')?.textContent,...document.querySelector('canvas').dataset})"))
+   assert.match(obraz.fps,/^[1-9]\d* FPS$/)
+   assert.equal(obraz.utrata,false)
+   assert.equal(obraz.widoczna,true)
+@@ -485,8 +487,16 @@ try{
+     assert.equal(await js("document.body.innerText.includes('Zawodnik 02')"),false)
+     await polecenie('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+     await ekran('Pokaz zakończony')
++    await js(`(()=>{
++      window.stanEkranu=[]
++      for(const nazwa of ['fullscreenerror','fullscreenchange','visibilitychange','click'])
++        document.addEventListener(nazwa,()=>stanEkranu.push([nazwa,document.fullscreenElement?.className,document.visibilityState]),true)
++      return true
++    })()`)
+     await klik('Pełny ekran')
+     for(let i=0;i<30&&!await js('!!document.fullscreenElement');i++)await czekaj(100)
++    if(!await js('!!document.fullscreenElement'))
++      console.log('Pełny ekran',await js(`({zdarzenia:stanEkranu,wlaczony:document.fullscreenEnabled,fokus:document.hasFocus(),odmowa:document.body.innerText.includes('Pełny ekran niedostępny')})`))
+     assert.equal(await js("document.fullscreenElement?.className"),'pokazStudia')
+     await klik('Rozpocznij pokaz')
+     await ekran('1 / 10 · Poznajmy się')

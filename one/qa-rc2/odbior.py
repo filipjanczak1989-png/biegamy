@@ -60,7 +60,7 @@ def run(label, cmd, count=None):
     report['tests'][label] = dict(exit=code, seconds=round(time.monotonic()-start,3), ok=ok)
     print(label, report['tests'][label], flush=True)
 
-for name,n in [('kontrakty',7),('migracja',1),('kopia',2),('odznaki',5),('b10',1)]:
+for name,n in [('genesis',6),('tetno',1),('kontrakty',7),('migracja',1),('kopia',2),('odznaki',5),('b10',1)]:
     run(name,['node','--test','--test-reporter=tap',here/(name+'.mjs')],n)
 run('widoki',[sys.executable,'-u',here/'widoki.py',out/'chromium'])
 report['clean'] = clean()
