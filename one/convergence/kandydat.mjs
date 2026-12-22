@@ -70,6 +70,10 @@ export const MUTACJE=[
   ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs']
 ].map(([nazwa,plik])=>({nazwa,polecenie:node(plik),dowod:plik.includes('heritage')?heritage:wszystkie}))
 
+// Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii
+// nieznany commit niczego nie dowodzi, bo historia jest ucięta.
+export const wSkladzie=(z,status,plytkie)=>z.obcy?status===1||status===128&&!plytkie:status===0
+
 export function ocen(b,r){
   const log=[r.stdout,r.stderr].join('\n'),d=b.dowod(log)
   const powod=r.error?.message??(r.signal?'przerwano: '+r.signal:r.status!==0?'kod '+r.status:d.ok?null:'brak dowodu')
@@ -89,12 +93,12 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const wymagane=process.argv.includes('--mutacje')?[...BRAMKI,...MUTACJE]:BRAMKI
   const wersja=readFileSync(new URL('../.node-version',import.meta.url),'utf8').trim()
   if(process.version.replace('v','')!==wersja)throw Error('Odbiór wymaga Node '+wersja+', uruchomiono '+process.version)
+  const plytkie=git('rev-parse','--is-shallow-repository').stdout.trim()!=='false'
   const raport={commit:git('rev-parse','HEAD').stdout.trim(),node:wersja,
     czyste:git('status','--porcelain').stdout==='',
     zrodla:ZRODLA.map(z=>{
       const {status}=git('merge-base','--is-ancestor',z.sha,'HEAD')
-      // Brak obcego commitu w repozytorium (128) też oznacza, że nie ma go w historii.
-      return {nazwa:z.nazwa,sha:z.sha,ok:z.obcy?status!==0:status===0,...(z.obcy?{uwaga:'celowo niewłączony'}:{})}
+      return {nazwa:z.nazwa,sha:z.sha,ok:wSkladzie(z,status,plytkie),...(z.obcy?{uwaga:'celowo niewłączony'}:{})}
     }),bramki:[]}
   if(!raport.commit)throw Error('Odbiór wymaga repozytorium git')
   const logi=mkdtempSync(join(tmpdir(),'kandydat-'))

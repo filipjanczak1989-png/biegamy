@@ -53,6 +53,7 @@ const lista=[
   ['kandydat.mjs',"&&w.pass+w.skipped===w.tests","",B],
   ['kandydat.mjs',"k.ile&&k.zaliczone===20","k.zaliczone>=19",B],
   ['kandydat.mjs',"  if(czyste!==true)brak.push('drzewo robocze z niezatwierdzonymi zmianami')\n","",B],
+  ['kandydat.mjs',"status===128&&!plytkie","status===128",B],
   ['kandydat.mjs',"wydanie:false,brak","wydanie:brak.length===0,brak",B],
   // Limit czasu próby obejmuje całą grupę procesów.
   ['siec.mjs',"process.kill(-proces.pid,'SIGKILL')","process.kill(proces.pid,'SIGKILL')",S],

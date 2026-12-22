@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {BRAMKI,MUTACJE,BLOKADY,ZRODLA,ocen,testy,werdykt} from './convergence/kandydat.mjs'
+import {BRAMKI,MUTACJE,BLOKADY,ZRODLA,ocen,testy,wSkladzie,werdykt} from './convergence/kandydat.mjs'
 
 const podsumowanie=(w={})=>Object.entries({tests:5400,suites:0,pass:5398,fail:0,cancelled:0,skipped:2,todo:0,...w}).map(([n,v])=>'ℹ '+n+' '+v).join('\n')
 
@@ -46,6 +46,14 @@ test('werdykt: kandydat tylko z kompletem, wydania nie ogłasza nigdy',()=>{
   }
   assert.equal(werdykt(komplet(),[...BRAMKI,...MUTACJE]).kandydat,false,'zamówione mutacje też muszą przejść')
   assert.equal(werdykt({}).kandydat,false)
+})
+
+test('skład: źródło musi być w historii, a brak Cloud Lab trzeba umieć wykazać',()=>{
+  const [zrodlo]=ZRODLA,obcy=ZRODLA.find(z=>z.obcy)
+  assert.ok(obcy&&ZRODLA.every(z=>/^[0-9a-f]{40}$/.test(z.sha)))
+  for(const plytkie of [false,true])assert.deepEqual([0,1,128,null].map(s=>wSkladzie(zrodlo,s,plytkie)),[true,false,false,false])
+  assert.deepEqual([0,1,128,null].map(s=>wSkladzie(obcy,s,false)),[false,true,true,false])
+  assert.deepEqual([0,1,128,null].map(s=>wSkladzie(obcy,s,true)),[false,true,false,false],'płytka kopia nie dowodzi braku')
 })
 
 test('każda blokada ma właściciela i opis zamknięcia w dokumencie',()=>{
