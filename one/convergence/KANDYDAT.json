@@ -1,5 +1,5 @@
 {
- "commit": "5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9",
+ "commit": "76ff891ab6490edb4848d8ff09f1374c88e66ee7",
  "node": "24.12.0",
  "czyste": true,
  "zrodla": [
@@ -9,18 +9,18 @@
    "ok": true
   },
   {
-   "nazwa": "Heritage VII (Preview)",
-   "sha": "60f1481e7b46581f755f4bef059e5982aeac4e42",
+   "nazwa": "Heritage RC2 (Preview)",
+   "sha": "1434f10ef315bc7549126d2591c6e0ac0338337a",
    "ok": true
   },
   {
    "nazwa": "Genesis",
-   "sha": "836a38eab6d0f0a6d10525288374bc631411bb7c",
+   "sha": "67c159acb65672be0cecb2bf6923610f675b8130",
    "ok": true
   },
   {
-   "nazwa": "Convergence III",
-   "sha": "ab8b250dd34379470f20c5605ef67dfbc36fe36f",
+   "nazwa": "kandydat RC1",
+   "sha": "5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9",
    "ok": true
   },
   {
@@ -34,102 +34,132 @@
   {
    "nazwa": "pełna regresja",
    "ok": true,
-   "wynik": "5382/5384, pominięte 2",
+   "wynik": "5435/5437, pominięte 2",
    "pominiete": [
     "baza: sam fakt z zegarka, jeden bonus na dzień, tylko tabele gry, nic w rankingu",
     "(4) prawdziwy Deno: import _shared/general-serwer.mjs liczy tak samo jak Node"
    ],
-   "sekundy": 182
+   "sekundy": 152,
+   "zakonczono": "2026-12-22T03:33:34.875Z"
   },
   {
    "nazwa": "20 kroków, organizacja syntetyczna",
    "ok": true,
-   "wynik": "20/20",
-   "sekundy": 1
+   "wynik": "19 zaliczonych, 1 częściowy",
+   "sekundy": 1,
+   "zakonczono": "2026-12-22T03:33:35.922Z"
   },
   {
    "nazwa": "15 kroków, dowolna nowa organizacja",
    "ok": true,
    "wynik": "12 zaliczonych, 2 częściowe, 1 niezaliczony",
-   "sekundy": 1
+   "sekundy": 1,
+   "zakonczono": "2026-12-22T03:33:36.890Z"
   },
   {
    "nazwa": "C1 i C2",
    "ok": true,
    "wynik": "3/3",
-   "sekundy": 1
+   "sekundy": 1,
+   "zakonczono": "2026-12-22T03:33:37.651Z"
   },
   {
    "nazwa": "Heritage z wymaganym zatwierdzeniem FIT",
    "ok": true,
    "wynik": "16–17 · drugi proces, stare sesje odcięte, identyczny klucz, stan odczytu i cofnięcie trwałe, po zmianie zgody historia bez zmian",
-   "sekundy": 2
+   "sekundy": 1,
+   "zakonczono": "2026-12-22T03:33:38.908Z"
   },
   {
    "nazwa": "bramka Beta Astry Cloud",
    "ok": true,
-   "wynik": "7/7",
-   "sekundy": 21
+   "wynik": "8/8",
+   "sekundy": 23,
+   "zakonczono": "2026-12-22T03:34:02.240Z"
   },
   {
    "nazwa": "restart trzech procesów",
    "ok": true,
    "wynik": "OK: trzy procesy, FIT z dwóch kart i zmiana tygodnia, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po",
-   "sekundy": 2
+   "sekundy": 2,
+   "zakonczono": "2026-12-22T03:34:03.918Z"
   },
   {
-   "nazwa": "aktualizacja z Convergence III i powrót",
+   "nazwa": "aktualizacja z Convergence III i RC1, powrót",
    "ok": true,
-   "wynik": "OK · bazy z ab8b250d otwarte bieżącym kodem: dziennik, plan, szkic, zgody, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, niejednoznaczny okres zgo",
-   "sekundy": 3
+   "wynik": "2/2",
+   "sekundy": 5,
+   "zakonczono": "2026-12-22T03:34:08.892Z"
   },
   {
    "nazwa": "docelowy kontrakt FIT w kopii",
    "ok": true,
    "wynik": "OK · docelowy kontrakt w kopii: dowolna nowa organizacja przechodzi wyłącznie po decyzji operatora, dawna lista nie wystarcza, błąd zamyka, cofnięcie zostawia h",
-   "sekundy": 6
+   "sekundy": 5,
+   "zakonczono": "2026-12-22T03:34:13.679Z"
+  },
+  {
+   "nazwa": "hosting: HTTPS, kopie, lustro, nadzór",
+   "ok": true,
+   "wynik": "Hosting: 9 z 9",
+   "sekundy": 7,
+   "zakonczono": "2026-12-22T03:34:20.989Z"
   },
   {
    "nazwa": "Chromium pod izolacją",
    "ok": true,
-   "wynik": "Wszystkie próby czyste: 13",
-   "sekundy": 240
+   "wynik": "Wszystkie próby czyste: 14",
+   "sekundy": 235,
+   "zakonczono": "2026-12-22T03:38:15.899Z"
   },
   {
    "nazwa": "mutacje Genesis",
    "ok": true,
-   "wynik": "Wykryto wszystkie 81",
-   "sekundy": 192
+   "wynik": "Wykryto wszystkie 179",
+   "sekundy": 529,
+   "zakonczono": "2026-12-22T03:47:05.320Z"
   },
   {
-   "nazwa": "mutacje Convergence",
+   "nazwa": "mutacje Convergence, część 1",
    "ok": true,
-   "wynik": "Wykryto wszystkie 100",
-   "sekundy": 510
+   "wynik": "Wykryto wszystkie 90 z wybranych (całość: 169)",
+   "sekundy": 425,
+   "zakonczono": "2026-12-22T03:54:10.255Z"
+  },
+  {
+   "nazwa": "mutacje Convergence, część 2",
+   "ok": true,
+   "wynik": "Wykryto wszystkie 79 z wybranych (całość: 169)",
+   "sekundy": 744,
+   "zakonczono": "2026-12-22T04:06:34.393Z"
   },
   {
    "nazwa": "mutacje Heritage",
    "ok": true,
    "wynik": "wykryte 25",
-   "sekundy": 18
+   "sekundy": 13,
+   "zakonczono": "2026-12-22T04:06:47.313Z"
   },
   {
    "nazwa": "mutacje One",
    "ok": true,
    "wynik": "Wykryto wszystkie 32",
-   "sekundy": 7
+   "sekundy": 5,
+   "zakonczono": "2026-12-22T04:06:52.362Z"
   },
   {
    "nazwa": "mutacje akcji One",
    "ok": true,
    "wynik": "Wykryto wszystkie 10",
-   "sekundy": 1
+   "sekundy": 1,
+   "zakonczono": "2026-12-22T04:06:53.334Z"
   },
   {
    "nazwa": "mutacje IX One",
    "ok": true,
    "wynik": "Wykryto wszystkie 138",
-   "sekundy": 96
+   "sekundy": 81,
+   "zakonczono": "2026-12-22T04:08:14.473Z"
   }
  ],
  "werdykt": {
@@ -148,7 +178,10 @@
    "B9",
    "B10",
    "B11",
-   "B12"
+   "B12",
+   "B13",
+   "B14",
+   "B15"
   ]
  }
 }
