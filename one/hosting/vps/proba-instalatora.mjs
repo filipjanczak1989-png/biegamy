@@ -136,7 +136,7 @@ try{
     const dom='opt/biegamy-one/test/wydania/'+HEAD
     assert.ok(!existsSync(join(K,dom,'.git'))&&existsSync(join(K,dom,'one/next-lokalny'))&&existsSync(join(K,dom,'.node/bin/node')))
     assert.ok(readdirSync(join(K,dom),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).every(f=>!(statSync(join(f.parentPath,f.name)).mode&0o022)),'kodu wydania nikt nie zmieni')
-    assert.deepEqual([konf().tryb,konf().port,konf().logowanie],['test',8291,null])
+    assert.deepEqual([konf().tryb,konf().port,konf().logowanie,konf().miejsca],['test',8291,null,20])
   })
   await krok('Powtórna instalacja niczego nie zmienia',async()=>{
     const przed=odcisk('etc','usr/local')
@@ -173,9 +173,15 @@ try{
     for(const f of readdirSync(join(K,'etc'),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()))assert.ok(!readFileSync(join(f.parentPath,f.name)).includes(kluczPrywatny),f.name)
     assert.deepEqual([tryb('etc/biegamy-one/test/lustro.json'),tryb('etc/biegamy-one/test/lustro-ssh')],['600','600'])
     assert.match(await instaluj(...baza),/GOTOWE\. One działa/)
-    nowa=await wejscie({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(osoba),nazwa:osoba.nazwa})
-    basia=await wejscie({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(druga),nazwa:druga.nazwa})
-    assert.deepEqual([nowa.s,basia.s],[200,200])
+    // Zamknięta Beta: samo konto BiegaMy.run nie wystarcza, a linki wydaje jedno polecenie.
+    const zaloz=async(o,kod)=>wejscie({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(o),nazwa:o.nazwa,...(kod?{kod}:{})})
+    assert.equal((await zaloz(osoba)).s,403)
+    const kody=[...(await one('zapros','test','2')).matchAll(/^https:\/\/test\.one\.example\.com\/genesis#zaproszenie=([a-z2-9-]{19})$/gm)].map(x=>x[1])
+    assert.equal(kody.length,2)
+    assert.match(await nieOne('zapros','test','19'),/Wolnych miejsc: 18/)
+    nowa=await zaloz(osoba,kody[0])
+    basia=await zaloz(druga,kody[1])
+    assert.deepEqual([nowa.s,basia.s,(await one('zaproszenia','test')).trim()],[200,200,'Zajęte miejsca: 2. Zaproszenia w drodze: 0.'])
     nowa=nowa.j
     basia=basia.j
     assert.match(await one('stan'),/usługa: active, wydanie: [0-9a-f]{12}\nstan: ok/)

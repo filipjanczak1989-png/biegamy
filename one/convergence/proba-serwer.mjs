@@ -21,7 +21,8 @@ import {tozsamosc} from './tozsamosc.mjs'
 import {przydzialProfili} from './profile.mjs'
 import {wygaszanie} from './wygaszanie.mjs'
 import {pakietyOrganizacji} from './pakiety.mjs'
-import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
+import {decyzjaImportu} from '../genesis/most-fit.mjs'
+import {sesje,dostawcaTestowy,wydajKody} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,zrodloKluczy,pobieranieKluczy} from '../genesis/dostawca-biegamy.mjs'
 import {wydawcaProbny,nowySekret} from './wydawca-probny.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
@@ -29,6 +30,8 @@ import {odlozOdwolanie,zegarekIntervals} from './intervals.mjs'
 import {intervalsProbny,treningiProbne} from './intervals-probny.mjs'
 
 const konta=process.argv.includes('--konta')
+// Z kontami rejestracja jest zamknięta, jak w Becie: opis niesie cztery zaproszenia, po jednym dla każdej próbnej osoby.
+let miejsca=null
 const dir=mkdtempSync(join(tmpdir(),'centrum-'))
 const g=genesis(join(dir,'genesis.sqlite'))
 wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
@@ -46,7 +49,8 @@ if(konta){
   const adres=await wydawca.start(),zrodlo=zrodloKluczy({pobierz:pobieranieKluczy(adres,{laboratorium:true})})
   await zrodlo.odswiez()
   dostawca=dostawcaBiegaMy({wydawca:adres,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny})
-  opis={wydawca:adres,konta:osoby}
+  miejsca=g.wstepy(SYSTEM).zajete+osoby.length
+  opis={wydawca:adres,konta:osoby,zaproszenia:wydajKody(g,osoby.length,miejsca)}
 }else{
   dostawca=dostawcaTestowy()
   for(const konto of znane)g.powiazKonto(SYSTEM,{konto,dostawca:'test',podmiot:'sub-'+konto})
@@ -64,9 +68,9 @@ if(process.argv.includes('--zegarek')){
   ustawienia={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:'+port+'/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
 }
 const heritage=new DatabaseSync(pliki.heritage)
-var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{}),null,heritage,
+var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{})}),null,heritage,
   tozsamosc(g,dane,{demo:true,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>ustawienia&&odlozOdwolanie(pliki.klub,ustawienia.klucz,k)}),
-    uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta})}))
+    uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta,miejsca})}))
 http.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+http.address().port+'\n'+JSON.stringify(opis)+(icu?'\n'+icu.adresy().zgoda.replace('/oauth/authorize',''):'')))
 process.stdin.once('end',async()=>{await straznik?.zatrzymaj();http.closeAllConnections();http.close(async()=>{await wydawca?.zamknij();await icu?.zamknij();rmSync(dir,{recursive:true,force:true});process.exit(0)})})
 // Polecenia dla próby kont: zmiana hasła i blokada u próbnego wydawcy, tak jakby zrobiła je osoba albo obsługa w BiegaMy.run.

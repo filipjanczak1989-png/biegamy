@@ -135,10 +135,10 @@ test('usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje 
   assert.deepEqual([g.kontekst(ANIA).stan,g.kontekst(ELA).nazwa,g.sprawdz().ok],['usuniete','Ela Zostaje',true])
   g.zamknij()
   // Bazy odłożone po wycofanej aktualizacji: czyszczone tak samo, a w nieznanej wersji zgłaszane.
-  for(const [nazwa,wersja] of [['odlozone-znane',5],['odlozone-nowsze',6]]){
+  for(const [nazwa,zmiana] of [['odlozone-znane','DROP TABLE g_wstepy; PRAGMA user_version=5'],['odlozone-nowsze','PRAGMA user_version=99']]){
     cpSync(daleka,join(cel,nazwa),{recursive:true})
     const db=new DatabaseSync(join(cel,nazwa,'genesis.sqlite'))
-    db.exec('PRAGMA user_version='+wersja)
+    db.exec(zmiana)
     db.close()
   }
   const zOdlozonymi=oczyscKopie({cel,konta:[ANIA]})

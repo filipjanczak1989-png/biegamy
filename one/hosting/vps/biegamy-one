@@ -182,6 +182,14 @@ odtworz() {
   druga_lokalizacja
   powiedz 'Gdy wszystko działa, usuń w drugiej lokalizacji katalog starego serwera. Są w nim kopie osób, które później usuną konto.'
 }
+# Zaproszenie to link z jednorazowym kodem. Kodu nie da się odczytać drugi raz: One zna tylko jego skrót.
+zapros() {
+  local ile=${1:-1} w kod domena
+  domena=$(pole "$R$E/$S/konfiguracja.json" domena)
+  w=$(polecenie_one zapros "$R$D/$S/bazy" "$ile" "$(pole "$R$E/$S/konfiguracja.json" miejsca)") || exit 1
+  for kod in $(grep -oE '([a-z2-9]{4}-){3}[a-z2-9]{4}' <<<"$w"); do powiedz "https://$domena/genesis#zaproszenie=$kod"; done
+  powiedz '' 'Każdy link jest dla jednej osoby. Działa raz, przez 14 dni.'
+}
 zestaw() {
   powiedz "ZESTAW AWARYJNY One, środowisko $S. Trzymaj w menedżerze haseł, razem z kluczem prywatnym kopii." '' \
     "klucz-kopii: $(cat "$R$E/$S/klucz-kopii")"
@@ -236,6 +244,9 @@ case $co in
   odtworz) srodowisko "${1:-}"; odtworz;;
   usun) srodowisko "${1:-}"; polecenie_one usun "$R$D/$S/bazy" "${2:-}" "${3:-decyzja-operatora}";;
   operator) srodowisko "${1:-}"; polecenie_one operator "$R$D/$S/bazy" "${2:-}";;
+  zapros) srodowisko "${1:-}"; zapros "${2:-1}";;
+  zaproszenia) srodowisko "${1:-}"; polecenie_one zaproszenia "$R$D/$S/bazy" | sed 's/{"zajete":\([0-9]*\),"czekaja":\([0-9]*\)}/Zajęte miejsca: \1. Zaproszenia w drodze: \2./';;
+  cofnij-zaproszenie) srodowisko "${1:-}"; polecenie_one cofnij-zaproszenie "$R$D/$S/bazy" "${2:-}" >/dev/null && powiedz 'Cofnięte.';;
   zegarek) srodowisko "${1:-}"; zegarek;;
   zestaw) srodowisko "${1:-}"; zestaw;;
   logi) srodowisko "${1:-}"; journalctl -u "biegamy-one@$S" -u "biegamy-one-lustro@$S" -u "biegamy-one-potwierdzenie@$S" -u "biegamy-one-stroz@$S" -n "${2:-100}" --no-pager;;
@@ -250,6 +261,9 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one druga-lokalizacja <środowisko>    szyfrowane kopie poza serwerem i świadek usunięć. Bez niej One nie wystartuje
   biegamy-one proba-odtworzenia <środowisko>    sprawdza, czy kopia spoza serwera naprawdę działa
   biegamy-one odtworz <środowisko>              po awarii: odtworzenie z drugiej lokalizacji
+  biegamy-one zapros <środowisko> [ile]         linki z zaproszeniem do Bety, dla testerów
+  biegamy-one zaproszenia <środowisko>          ile miejsc jest zajętych
+  biegamy-one cofnij-zaproszenie <śr.> <kod>    link, który trafił nie tam, gdzie miał
   biegamy-one operator <środowisko> <konto>     pierwszy operator platformy
   biegamy-one usun <środowisko> <konto>         wniosek o usunięcie konta złożony poza aplikacją
   biegamy-one zegarek <środowisko>              połączenie z intervals.icu

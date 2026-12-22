@@ -1,19 +1,19 @@
 // Próba aktualizacji i powrotu: pliki SQLite zapisane przez poprzedni checkpoint otwiera bieżący kod.
 //   node one/convergence/proba-aktualizacji.mjs [poprzedni commit]
-// Bez argumentu: Convergence III i kandydat RC1.
+// Bez argumentu: Convergence III, kandydat RC1 i checkpoint Zero Ghosts odebrany przez Astrę Cloud.
 // Poprzedni kod pochodzi z historii repozytorium. Brak tego commitu to błąd, nie pominięcie.
 // Dane syntetyczne, katalog tymczasowy, wyłącznie 127.0.0.1.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {spawnSync} from 'node:child_process'
-import {cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {okrazenia,plik,zatwierdzenie,zlecenie,DOPUSZCZENIE} from './fit-probny.mjs'
 
-const POPRZEDNIE=['ab8b250dd34379470f20c5605ef67dfbc36fe36f','5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9']
+const POPRZEDNIE=['ab8b250dd34379470f20c5605ef67dfbc36fe36f','5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9','9404d5633fc8573fb57ed703d786f0475c85f24e']
 const OSOBY=[['ania','bm','tomasz'],['ela','bm','tomasz'],['iga','las','marta']]
 const plikProby=fileURLToPath(import.meta.url),glowny=fileURLToPath(new URL('../../',import.meta.url))
 const [,,polecenie,korzen,dir]=process.argv
@@ -51,11 +51,13 @@ async function serwerProby(){
   const [{serwer},{klub},{archiwum},{seriaSQLite},{dane},{genesis,SYSTEM},{tozsamosc},{przydzialProfili},{wygaszanie},{pakietyOrganizacji},{sesje,dostawcaTestowy}]=
     await Promise.all(['serwer.mjs','klub.mjs','archiwum.mjs','seria-sqlite.mjs','dane.mjs','genesis/genesis.mjs','convergence/tozsamosc.mjs',
       'convergence/profile.mjs','convergence/wygaszanie.mjs','convergence/pakiety.mjs','genesis/uwierzytelnienie.mjs'].map(m))
+  // Bramkę FIT otwiera decyzja operatora. Kod sprzed tego kontraktu pomija nadmiarowe ustawienie, a Convergence III mostu nie miało.
+  const {decyzjaImportu}=existsSync(join(korzen,'one/genesis/most-fit.mjs'))?await m('genesis/most-fit.mjs'):{}
   const s={SYSTEM}
   let http,origin
   s.start=async()=>{
     const g=s.g=genesis(join(dir,'genesis.sqlite'))
-    const heritage=new DatabaseSync(join(dir,'heritage.sqlite')),uslugi=klub(join(dir,'klub.sqlite'))
+    const heritage=new DatabaseSync(join(dir,'heritage.sqlite')),uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaImportu(g,k).ok})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
     http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
       pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[dostawcaTestowy()],laboratorium:true})}))

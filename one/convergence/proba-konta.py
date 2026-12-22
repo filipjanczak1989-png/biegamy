@@ -69,6 +69,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
         opis = json.loads(serwer.stdout.readline())
         wydawca = opis['wydawca'].removesuffix('/auth/v1')
         ania, ela, piotr, wiola = opis['konta']
+        kod_ani, kod_wioli, kod_eli, kod_nowy = opis['zaproszenia']
         with sync_playwright() as pw:
             b = pw.chromium.launch(headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None)
             a = karta(b, 390, 844)
@@ -88,6 +89,12 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             a.get_by_label('Hasło').press('Enter')
             expect(a.locator('#widok')).to_contain_text('Pierwsze wejście do One')
             expect(a.get_by_label('Jak mamy Cię nazywać w One?')).to_have_value('Ania Zawodniczka')
+            # Zamknięta Beta: samo konto nie wystarcza, a błędny kod nie każe logować się od nowa.
+            for zly in ('', 'aaaa-bbbb-cccc-dddd'):
+                a.get_by_label('Kod zaproszenia').fill(zly)
+                klik(a, 'Utwórz profil One')
+                komunikat(a, 'To zaproszenie jest nieważne albo już wykorzystane. Sprawdź kod albo poproś o nowy.')
+            a.get_by_label('Kod zaproszenia').fill(kod_ani.upper().replace('-', ' '))
             foto(a, 'konta-pierwsze-wejscie')
             klik(a, 'Utwórz profil One')
             komunikat(a, 'Profil One gotowy.')
@@ -95,7 +102,9 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
 
             # Właścicielka ma drugi składnik. Bez kodu nie wejdzie.
             w = karta(b)
-            w.goto(url + '/genesis')
+            # Link z zaproszeniem: kod sam trafia do pola, a po użyciu znika z adresu.
+            w.goto(url + '/genesis#zaproszenie=' + kod_wioli)
+            expect(w.locator('#widok')).to_contain_text('Masz zaproszenie do Bety.')
             dane_konta(w, wiola)
             klik(w, 'Zaloguj się')
             komunikat(w, 'To konto ma drugi składnik. Podaj kod z aplikacji.')
@@ -104,7 +113,9 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             komunikat(w, 'Nieprawidłowy kod z aplikacji.')
             dane_konta(w, wiola, kod=totp(wiola['totp']))
             klik(w, 'Zaloguj się')
+            expect(w.get_by_label('Kod zaproszenia')).to_have_value(kod_wioli)
             klik(w, 'Utwórz profil One')
+            assert w.url == url + '/genesis', w.url
             zakladka(w, 'Nowa organizacja')
             w.get_by_label('Rodzaj').select_option('studio')
             w.get_by_label('Identyfikator').fill('studio-las')
@@ -232,6 +243,10 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             dane_konta(a, ania)
             klik(a, 'Zaloguj się')
             expect(a.locator('#widok')).to_contain_text('Pierwsze wejście do One')
+            a.get_by_label('Kod zaproszenia').fill(kod_ani)
+            klik(a, 'Utwórz profil One')
+            komunikat(a, 'To zaproszenie jest nieważne albo już wykorzystane. Sprawdź kod albo poproś o nowy.')
+            a.get_by_label('Kod zaproszenia').fill(kod_nowy)
             klik(a, 'Utwórz profil One')
             assert numer(a) != nr_ani
             expect(a.locator('#widok')).to_contain_text('Nie masz jeszcze żadnej roli.')
@@ -252,6 +267,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             e.goto(url + '/genesis')
             dane_konta(e, ela)
             klik(e, 'Zaloguj się')
+            e.get_by_label('Kod zaproszenia').fill(kod_eli)
             klik(e, 'Utwórz profil One')
             klik(e, 'Wyloguj')
             e.reload()
@@ -289,6 +305,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
         assert not obce, 'żądania poza komputer: ' + str(obce)
         assert not bledy, bledy
         # Serwer One nie dostał ani razu hasła, adresu e-mail ani kodu.
+        assert not any(k in adres for k in opis['zaproszenia'] for adres, _ in do_one), 'kod zaproszenia nie idzie w adresie'
         tajne = [o['haslo'] for o in opis['konta']] + [o['email'] for o in opis['konta']] + ['zle-haslo', 'refresh_token']
         for adres, tresc in do_one:
             assert not any(t in adres + tresc for t in tajne), 'dane logowania trafiły do serwera One: ' + adres

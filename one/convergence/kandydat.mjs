@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
-  {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'8e84fd28e119d6c8f9566411a6a4a5f3f33dbaa5'},
+  {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'aef87216c1e1d8e1b29be464639086de652c35ea'},
   {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
   {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'67c159acb65672be0cecb2bf6923610f675b8130'},
   {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},
@@ -62,8 +62,8 @@ export const BRAMKI=[
   {nazwa:'bramka Beta Astry Cloud',polecenie:node('one/convergence/siec.mjs','--',...node('one/heritage/beta.mjs')),
     dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===8&&/^proba OK$/m.test(log)&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/8'}}},
   {nazwa:'restart trzech procesów',polecenie:node('one/odbior-restart.mjs'),dowod:zawiera(/^OK: trzy procesy.+$/m)},
-  {nazwa:'aktualizacja z Convergence III i RC1, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
-    dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===2,wynik:ok+'/2'}}},
+  {nazwa:'aktualizacja z Convergence III, RC1 i Zero Ghosts, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
+    dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===3,wynik:ok+'/3'}}},
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 12 z 12 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},

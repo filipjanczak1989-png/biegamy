@@ -1,7 +1,8 @@
 // Polecenia obsługi: node one/hosting/polecenie.mjs <polecenie> ...
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
-import {skrotKodu} from '../genesis/uwierzytelnienie.mjs'
+import {skrotKodu,wydajKody} from '../genesis/uwierzytelnienie.mjs'
 import {PLATFORMA} from '../genesis/zdarzenia.mjs'
+import {MIEJSCA} from './decyzje.mjs'
 import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
 import {glowa,kluczKopii,napis,nowszy,zNapisu} from './usuniecia.mjs'
 
@@ -54,11 +55,11 @@ const polecenia={
     return g.nadajRole(SYSTEM,{org:PLATFORMA,konto,rola:'operator'})
   })},
   // Zamknięta Beta. Kody widać tylko tutaj, raz. Działa przy pracującym serwerze.
-  zapros:{uzycie:'<bazy> <ile> <miejsca>',fn:(bazy,ile,miejsca)=>zGenesis(bazy,g=>{
+  zapros:{uzycie:'<bazy> <ile> [miejsca]',fn:(bazy,ile,miejsca=MIEJSCA)=>zGenesis(bazy,g=>{
     if(!/^[1-9]\d?$/.test(ile))throw Error('Podaj, ile zaproszeń: od 1 do 99')
-    const wolne=Number(miejsca)-g.wstepy(SYSTEM).zajete-g.wstepy(SYSTEM).czekaja
-    if(!(Number(ile)<=wolne))throw Error('Wolnych miejsc: '+Math.max(0,wolne||0)+' z '+miejsca)
-    return {kody:zapros(g,Number(ile),Number(miejsca)),...g.wstepy(SYSTEM)}
+    const {zajete,czekaja}=g.wstepy(SYSTEM),wolne=Math.min(Number(miejsca),MIEJSCA)-zajete-czekaja
+    if(!(Number(ile)<=wolne))throw Error('Wolnych miejsc: '+Math.max(0,wolne||0)+'. Zajęte: '+zajete+', zaproszenia w drodze: '+czekaja)
+    return {kody:wydajKody(g,Number(ile),Math.min(Number(miejsca),MIEJSCA)),...g.wstepy(SYSTEM)}
   })},
   zaproszenia:{uzycie:'<bazy>',fn:bazy=>zGenesis(bazy,g=>g.wstepy(SYSTEM))},
   'cofnij-zaproszenie':{uzycie:'<bazy> <kod>',fn:(bazy,kod)=>zGenesis(bazy,g=>g.cofnijWstep(SYSTEM,{skrot:skrotKodu(kod)}))}

@@ -123,6 +123,43 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   await stary.stop()
 })
 
+test('zamknięta Beta: samo konto BiegaMy.run nie wystarcza, zaproszenia wydaje obsługa przy pracującym serwerze',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[]
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},miejsca:2,pisz:x=>dziennik.push(x)}
+  let u=await gospodarz(opcje)
+  t.after(()=>u.stop())
+  assert.equal((await wejscie(u.port,{typ:'dostawcy'})).j.zaproszenia,true,'strona wie, że ma zapytać o kod')
+  const polecenie=(...a)=>{const r=spawnSync(process.execPath,['--no-warnings',join(import.meta.dirname,'hosting','polecenie.mjs'),...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}});return {kod:r.status,w:r.status?r.stderr.trim():JSON.parse(r.stdout)}}
+  const [ania,wiola]=osoby,zaloz=async(osoba,q)=>wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoba),nazwa:'Osoba',...q})
+  assert.equal((await zaloz(ania,{})).s,403)
+  assert.equal((await zaloz(ania,{kod:'aaaa-bbbb-cccc-dddd'})).s,403)
+  // Trzech zaproszeń na dwa miejsca nie ma, i nie powstaje wtedy żadne.
+  assert.deepEqual(polecenie('zapros',bazy,'3','2'),{kod:1,w:'Wolnych miejsc: 2. Zajęte: 0, zaproszenia w drodze: 0'})
+  for(const zle of ['0','-1','100','dwa'])assert.equal(polecenie('zapros',bazy,zle,'2').kod,1)
+  assert.match(polecenie('zapros',bazy,'21','500').w,/Wolnych miejsc: 20/,'granicy z decyzji dyrektora nie podniesie argument')
+  const {kody:[a,b]}=polecenie('zapros',bazy,'2','2').w
+  assert.deepEqual(polecenie('zaproszenia',bazy).w,{zajete:0,czekaja:2})
+  const pierwsza=await zaloz(ania,{kod:a.toUpperCase()})
+  assert.equal(pierwsza.s,200)
+  assert.equal((await zaloz(wiola,{kod:a})).s,403,'kod działa raz')
+  // Restart niczego nie otwiera, a wejście istniejącego konta nie wymaga kodu.
+  await u.stop()
+  u=await gospodarz(opcje)
+  const zaloguj=async osoba=>wejscie(u.port,{typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(w,adres,osoba)})
+  assert.deepEqual([(await zaloguj(ania)).j.konto,(await zaloz(wiola,{})).s],[pierwsza.j.konto,403])
+  assert.equal(polecenie('cofnij-zaproszenie',bazy,b).kod,0)
+  assert.equal((await zaloz(wiola,{kod:b})).s,403,'cofnięte')
+  const druga=await zaloz(wiola,{kod:polecenie('zapros',bazy,'1','2').w.kody[0]})
+  assert.equal(druga.s,200)
+  assert.equal(polecenie('zapros',bazy,'1','2').kod,1,'komplet')
+  // Operator nie zajmuje miejsca testera.
+  assert.equal(polecenie('operator',bazy,druga.j.konto).kod,0)
+  assert.equal(polecenie('zapros',bazy,'1','2').kod,0)
+  for(const x of [a,b])for(const p of Object.values(plikiW(bazy)))assert.ok(!readFileSync(p).includes(x)&&!readFileSync(p).includes(x.replaceAll('-','')))
+  assert.ok(!JSON.stringify(dziennik).includes(a))
+})
+
 test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   const {bazy,kopie}=katalogi(t),pisz=()=>{},w=wydawcaProbny(osoby),adres=await w.start()
   t.after(()=>w.zamknij())
@@ -145,7 +182,7 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   // Środowisko testowe: osobny projekt, nigdy produkcyjny, z kluczem kopii i drugą lokalizacją.
   const proj=ref=>({wydawca:'https://'+ref+'.supabase.co/auth/v1',klucz:'sb_publishable_x'}),test=o=>gospodarz({...opcje,tryb:'test',kluczKopii:'0'.repeat(64),lustro:join(bazy,'stan.json'),...o})
   for(const ref of ['afqojgkaveykxbltxzwm','AFQOJGKAVEYKXBLTXZWM'])await assert.rejects(test({logowanie:proj(ref)}),e=>/produkcyjnym/.test(e.message))
-  for(const [brak,re] of [[{kluczKopii:null},/druga lokalizacja/],[{lustro:null},/druga lokalizacja/],[{kluczKopii:'krótki'},/64 znaki/]])
+  for(const [brak,re] of [[{kluczKopii:null},/druga lokalizacja/],[{lustro:null},/druga lokalizacja/],[{kluczKopii:'krótki'},/64 znaki/],[{miejsca:null},/od 1 do 20 miejsc/],[{miejsca:21},/od 1 do 20 miejsc/],[{miejsca:0},/od 1 do 20 miejsc/]])
     await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),e=>e.kod===503&&re.test(e.message))
   await assert.rejects(test({logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),kod(503),'poza laboratorium tylko https')
   await assert.rejects(gospodarz({...opcje,kluczKopii:'krótki',logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>e.kod===503&&/64 znaki/.test(e.message))
@@ -251,7 +288,7 @@ test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przeł
   h.wydanie(B)
   // C psuje się już na kopii danych. D przechodzi próbę, a nie działa na właściwym miejscu.
   h.wydanie(C,"throw Error('zepsute wydanie')")
-  h.wydanie(D,`if(!k.katalog.includes('.proba-')){const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(k.katalog+'/genesis.sqlite');db.exec('PRAGMA user_version=6');db.close()}`)
+  h.wydanie(D,`if(!k.katalog.includes('.proba-')){const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(k.katalog+'/genesis.sqlite');db.exec('PRAGMA user_version=99');db.close()}`)
   assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
   assert.equal(await h.zaloz(),200)
   const w=await wdroz({...h.o,sha:B})

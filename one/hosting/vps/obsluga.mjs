@@ -9,7 +9,7 @@ import {pathToFileURL} from 'node:url'
 import {spisKopii,sprawdzKopie} from '../kopie.mjs'
 import {kluczKopii} from '../usuniecia.mjs'
 import {bezNowychUwag,biezace,cofnij,wdroz} from '../wydania.mjs'
-import {MIEJSCA} from '../gospodarz.mjs'
+import {MIEJSCA} from '../decyzje.mjs'
 
 export const SRODOWISKA={beta:{port:8191,zdrowie:8192},test:{port:8291,zdrowie:8292}}
 const R=process.env.KORZEN??''

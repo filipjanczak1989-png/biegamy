@@ -258,7 +258,7 @@ async function logowanie(){
     const kod=srodowisko.zaproszenia?pole(s,'Kod zaproszenia',kodZLinku()):null
     if(kod)el(s,'p','Beta jest zamknięta. Kod dostajesz od nas. Działa raz, przez 14 dni.','cichy')
     const nazwa=pole(s,'Jak mamy Cię nazywać w One?',pierwsze.nazwa)
-    el(s,'p','Tę nazwę zobaczą Twój trener i organizacja. Profil nie ma żadnej roli, dopóki nie przyjmiesz zaproszenia albo nie założysz organizacji.','cichy')
+    el(s,'p','Tę nazwę zobaczą Twój trener i organizacja. Profil nie ma żadnej roli, dopóki nie dołączysz do trenera lub klubu albo nie założysz własnej organizacji.','cichy')
     przycisk(s,'Utwórz profil One',async()=>{
       try{zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:pierwsze.dostawca,dowod:pierwsze.dowod,nazwa:nazwa.value.trim(),...(kod?{kod:kod.value.trim()}:{})}))}
       catch(e){

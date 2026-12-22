@@ -461,7 +461,7 @@ test('migracja: stary rejestr, starsza mapa danych i kopia ze starszym dzienniki
   const baza4=join(stara,'genesis.sqlite'),m=JSON.parse(readFileSync(join(stara,'manifest.json'),'utf8'))
   assert.ok(sprawdzKopie(stara).ok)
   const d4=new DatabaseSync(baza4)
-  d4.exec('DROP TABLE g_usuniecia; DROP TABLE g_tresci; DROP TABLE g_moderatorzy; UPDATE g_zdarzenia SET schemat=1; PRAGMA user_version=4')
+  d4.exec('DROP TABLE g_wstepy; DROP TABLE g_usuniecia; DROP TABLE g_tresci; DROP TABLE g_moderatorzy; UPDATE g_zdarzenia SET schemat=1; PRAGMA user_version=4')
   d4.close()
   Object.assign(m.bazy.genesis,{sha256:createHash('sha256').update(readFileSync(baza4)).digest('hex'),bajty:readFileSync(baza4).length,wersja:4})
   writeFileSync(join(stara,'manifest.json'),JSON.stringify(m))

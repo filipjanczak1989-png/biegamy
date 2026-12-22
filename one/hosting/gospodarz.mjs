@@ -11,7 +11,7 @@ import {seriaSQLite} from '../seria-sqlite.mjs'
 import {dane} from '../dane.mjs'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {blad,wymagaj} from '../genesis/zdarzenia.mjs'
-import {nowyKod,sesje,skrotKodu} from '../genesis/uwierzytelnienie.mjs'
+import {sesje,wydajKody} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,pobieranieKluczy,pytanieWydawcy,zrodloKluczy} from '../genesis/dostawca-biegamy.mjs'
 import {tozsamosc} from '../convergence/tozsamosc.mjs'
 import {przydzialProfili} from '../convergence/profile.mjs'
@@ -20,6 +20,7 @@ import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
 import {kluczKopii as odczytajKlucz} from './usuniecia.mjs'
 import {nadzor} from './nadzor.mjs'
@@ -28,14 +29,9 @@ import {nadzor} from './nadzor.mjs'
 //   proba  wyłącznie wydawca na tym komputerze
 //   test   pusty projekt testowy BiegaMy One z osobami syntetycznymi. Projektu produkcyjnego nie przyjmie.
 //   beta   zamknięty w kodzie, nie w konfiguracji: jego otwarcie wymaga osobnej zgody dyrektora i osobnego commita
-export const BETA_DOZWOLONA=false
-// Zamknięta Beta: najwyżej tyle kont poza operatorami, każde z jednorazowym zaproszeniem. Większa liczba to decyzja dyrektora i zmiana
-// w kodzie. Otwarta rejestracja istnieje wyłącznie w laboratorium.
-export const MIEJSCA=20
-export const PRODUKCJA='afqojgkaveykxbltxzwm'
+// Rejestracja bez zaproszenia istnieje wyłącznie w trybie proba.
+export {BETA_DOZWOLONA}
 const H=3600000
-// Kody powstają razem albo wcale. Tu widać je jedyny raz, dziennik zna skróty.
-export const zapros=(g,ile,miejsca)=>g.razem(SYSTEM,()=>Array.from({length:ile},()=>{const kod=nowyKod();g.wydajWstep(SYSTEM,{skrot:skrotKodu(kod),miejsca});return kod}))
 // kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
 export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
@@ -159,5 +155,5 @@ export async function gospodarz({tryb,katalog,kopie,kluczKopii=null,lustro=null,
     log('stop')
   }
   // koniec: spełnia się tylko wtedy, gdy serwer zamknął się sam.
-  return {g,zaproszenie:()=>zapros(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
+  return {g,zaproszenie:()=>wydajKody(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
 }
