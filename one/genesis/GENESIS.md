@@ -184,4 +184,6 @@ Decyzja dyrekcji: Beta dla najwyżej 20 zaproszonych osób. Do tej pory w trybie
 - Kod przepada w tej samej transakcji, w której powstaje konto. Zły dowód logowania albo zajęte konto go nie zużywają.
 - Liczbę miejsc podaje gospodarz: `sesje(g,{miejsca:20})`. Bez niej rejestracja jest otwarta. Tak działa tylko laboratorium.
 
-Schemat bazy w wersji 6 (`g_wstepy`), z podniesieniem z wersji 1 do 5 bez zmiany ani jednego starego wpisu. Testy 83, mutacje 219.
+Schemat bazy w wersji 6 (`g_wstepy`), z podniesieniem z wersji 1 do 5 bez zmiany ani jednego starego wpisu.
+
+Most do One oddaje nowe studio puste: bez przykładowego grafiku, bez stanowisk i bez wejść na karnetach. Zajęcia i wejścia dodaje obsługa w One. Dawne studio laboratoryjne, którego dziennik wizyt powstał na grafiku przykładowym, zachowuje go (`przyklady`), bo inaczej jego historia by się nie odtworzyła. Testy 84, mutacje 223.

@@ -160,6 +160,21 @@ test('nowa osoba zaczyna od pustego tygodnia, a nie od planu, celu i tempa z dan
   assert.equal(p.wykonaj(p.otworz('nowa','bm','zawodnik'),'wlasne').cel,null)
 })
 
+test('nowe studio zaczyna od pustego grafiku, bez stanowisk i bez wejść, a dawne zachowuje zajęcia swojej historii',()=>{
+  const g=swiat()
+  for(const id of ['tomasz','ania'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  g.zalozOrganizacje('tomasz',{id:'gorka',nazwa:'Górka'})
+  for(const org of ['gorka','bm'])g.nadajRole(SYSTEM,{org,konto:'ania',rola:'zawodnik'})
+  const stan=(org,opcje)=>{
+    const o=daneOne(g,dane,opcje).organizacje.find(o=>o.id===org)
+    return [o.zajecia.map(z=>z.id),o.stanowiska.length,o.klienci.find(k=>k.id==='ania').wejscia]
+  }
+  assert.deepEqual(stan('gorka'),[[],0,0])
+  assert.deepEqual(stan('bm'),[['rano','wieczor'],5,4],'organizacja ze wzorca One pozostaje bez zmian')
+  assert.deepEqual(stan('gorka',{przyklady:org=>org==='gorka'}),[['rano','wieczor'],5,4])
+  assert.deepEqual(stan('gorka',{przyklady:org=>org!=='gorka'}),[[],0,0])
+})
+
 test('powiadomienia tożsamości: właściwy odbiorca, stały identyfikator, bez własnych działań',()=>{
   const g=swiat()
   assert.deepEqual(g.powiadomienia('b2','bm').map(z=>z.typ),['Przypisano trenera','Nadano rolę w organizacji'])
