@@ -40,7 +40,7 @@ function proba(s){
   return spawnSync(process.execPath,['--test','--test-reporter=tap','platforma.test.mjs'],{cwd:katalog,encoding:'utf8',timeout:20000})
 }
 try{
-  for(const f of ['dane.mjs','decyzje.mjs','postep.mjs','dziennik.mjs','platforma.test.mjs'])writeFileSync(join(katalog,f),czytaj(f))
+  for(const f of ['dane.mjs','cele.mjs','decyzje.mjs','postep.mjs','dziennik.mjs','platforma.test.mjs'])writeFileSync(join(katalog,f),czytaj(f))
   assert.equal(proba(kod).status,0)
   for(const [z,na] of mutacje){
     assert.equal(kod.split(z).length,2,z)

@@ -630,7 +630,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           start:sesja?.start??null,koniec:sesja?.koniec??null})
       }
       if(grafik){
-        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.wzor&&!z.obecni.includes(id)&&!z.odwolany&&(!z.data||z.data>=warszawa.format(zegar())||z.lista.includes(id)||z.kolejka?.includes(id))).map(z=>({
+        const terminy=o.zajecia.filter(z=>!z.wzor&&z.miejsce===k.miejsce&&!z.obecni.includes(id)&&!z.odwolany&&(!z.data||z.data>=warszawa.format(zegar())||z.lista.includes(id)||z.kolejka?.includes(id))).map(z=>({
           ...(z.data?{data:z.data}:{}),
           zajecia:z.id,nazwa:z.nazwa,godzina:z.godzina,cykl:z.cykle?.get(id)??0,
           zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length,

@@ -72,7 +72,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Zawodnik zachowuje otrzymane plany także po zmianie
   // trenera, rozstaniu i cofnięciu zgody. Nowy trener ich nie dostaje, a poprzedni nie ma już dostępu.
   const otrzymane=zapytanie(`SELECT trener,wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
-    WHERE org=? AND konto=? AND trener<>? AND ${aktualny} AND decyzja<>'odwołano' ORDER BY data,trener,id`)
+    WHERE org=? AND konto=? AND trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id`)
   function dawne(p,s){
     const k=p.kontekst(s)
     wymagaj(k.rola==='zawodnik',403)
