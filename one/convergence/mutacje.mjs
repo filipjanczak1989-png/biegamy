@@ -378,7 +378,7 @@ const lista=[
   ["../platforma.mjs","/^([01]\\d|2[0-3]):[0-5]\\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0&&z.limit<=200","/^\\d\\d:\\d\\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0&&z.limit<=200",T],
   ["../platforma.mjs","&&z.limit>0&&z.limit<=200&&","&&z.limit>0&&",T],
   ["../platforma.mjs","      o.miejsca.some(m=>m.id===z.miejsce),400)","      true,400)",T],
-  ["../platforma.mjs","wymagaj(o.zajecia.length<250&&!o.zajecia.some(","wymagaj(!o.zajecia.some(",T],
+  ["../platforma.mjs","wymagaj(zajete(o,warszawa.format(czas))<250&&!o.zajecia.some(","wymagaj(!o.zajecia.some(",T],
   ["../platforma.mjs","x.id===z.id||!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce)","x.id===z.id)",T],
   ["../platforma.mjs","!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce)","!x.data&&x.nazwa===z.nazwa&&x.miejsce===z.miejsce)",T],
   ["../platforma.mjs","o.zajecia.push({...z,wzor:true,lista:[],obecni:[]})","o.zajecia.push({...z,lista:[],obecni:[]})",T],

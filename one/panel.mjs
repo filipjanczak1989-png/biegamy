@@ -638,8 +638,16 @@ async function studio(k){
       })
     }
     const kolejnosc=(a,b)=>(a.data??'').localeCompare(b.data??'')||a.godzina.localeCompare(b.godzina)
-    for(const z of s.zajecia.filter(z=>wl||!z.wzor).sort(kolejnosc)){
-      const d=el(root,'div','','linia')
+    const widoczne=s.zajecia.filter(z=>wl||!z.wzor)
+    const minione=widoczne.filter(z=>z.archiwalny).sort((a,b)=>kolejnosc(b,a))
+    const biezace=widoczne.filter(z=>!z.archiwalny).sort(kolejnosc)
+    let archiwum
+    for(const z of [...biezace,...minione]){
+      if(z.archiwalny&&!archiwum){
+        archiwum=el(root,'details')
+        el(archiwum,'summary','Archiwum terminów ('+minione.length+')')
+      }
+      const d=el(archiwum??root,'div','','linia')
       el(d,'b',(z.data?z.data+' · ':'')+z.godzina+'   '+z.nazwa)
       if(z.wzor){
         el(d,'span','Wzór zajęć · miejsc '+z.limit)
