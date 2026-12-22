@@ -15,7 +15,7 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 | `uwierzytelnienie.mjs` | Kontrakt dostawcy logowania i sesje tożsamości |
 | `dostawca-biegamy.mjs` | Adapter istniejącego logowania BiegaMy.run (klucze publiczne, bez sieci w trakcie sprawdzania) |
 | `baza-v4.mjs` | Baza zapisana poprzednim kodem, do testów podnoszenia wersji |
-| `mutacje.mjs` | 172 mutacje reguł, wszystkie muszą być wykryte przez testy. Argument zawęża przebieg do pliku albo zakresu |
+| `mutacje.mjs` | 173 mutacje reguł, wszystkie muszą być wykryte przez testy. Argument zawęża przebieg do pliku albo zakresu |
 
 ## Zasady modelu
 
@@ -159,4 +159,8 @@ Schemat 1 jest czytany i nigdy nieprzepisywany. Konto z takimi wpisami nie da si
 
 `wyznaczModeratora`, `odwolajModeratora`, `moderatorzy` oraz `moze(... 'moderacja.prowadz')`. Wyznacza właściciel organizacji albo operator. Z żadnej roli nie wynika prawo do moderacji, a z moderacji nie wynika nic innego. Utrata ostatniej roli w organizacji kończy wyznaczenie, a powrót go nie przywraca.
 
-Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 70, mutacje 172, wszystkie wykryte.
+### Most do One
+
+Nowa osoba dostaje pusty tydzień bez celu i tempa. Wcześniej most kopiował profil wzorcowy, więc prawdziwy człowiek zobaczyłby cudzy plan jako własny.
+
+Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 71, mutacje 173, wszystkie wykryte.

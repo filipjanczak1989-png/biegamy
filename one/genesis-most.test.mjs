@@ -146,6 +146,17 @@ test('dynamiczna tożsamość: nowa organizacja i nowe konta z Genesis dostają 
   assert.deepEqual(daneOne(g,dane).zakresy,[],'bez przydziału numerów zostają tylko profile próbne')
 })
 
+test('nowa osoba zaczyna od pustego tygodnia, a nie od planu, celu i tempa z danych próbnych',()=>{
+  const g=swiat()
+  g.utworzKonto(SYSTEM,{id:'nowa',nazwa:'Nowa'})
+  g.nadajRole(SYSTEM,{org:'bm',konto:'nowa',rola:'zawodnik'})
+  const osoby=daneOne(g,dane).organizacje.find(o=>o.id==='bm').osoby,nowa=osoby.find(a=>a.id==='nowa'),znana=osoby.find(a=>a.id==='b2')
+  assert.deepEqual([nowa.plan,nowa.cel,nowa.tempo,nowa.metry,nowa.tetno,nowa.historia],[Array(7).fill('Odpoczynek'),null,null,[],null,[]])
+  assert.ok(znana.cel>0&&znana.plan.some(t=>t!=='Odpoczynek'),'profile próbne One pozostają bez zmian')
+  const p=platforma(daneOne(g,dane,{numer:(o,k)=>({'bm/demo':1,'bm/b2':2,'klub/s1':3,'fit/f1':4})[o+'/'+k]??5}),()=>t0)
+  assert.equal(p.wykonaj(p.otworz('nowa','bm','zawodnik'),'wlasne').cel,null)
+})
+
 test('powiadomienia tożsamości: właściwy odbiorca, stały identyfikator, bez własnych działań',()=>{
   const g=swiat()
   assert.deepEqual(g.powiadomienia('b2','bm').map(z=>z.typ),['Przypisano trenera','Nadano rolę w organizacji'])
