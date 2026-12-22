@@ -225,7 +225,11 @@ const lista=[
   ["genesis.mjs","rola='operator' AND stan='aktywne')`).get(PLATFORMA).n\n  const wstep","rola='operator' AND stan='brak')`).get(PLATFORMA).n\n  const wstep"],
   ["genesis.mjs",",skrot:kod,...reszta}=z.dane",",...reszta}=z.dane"],
   ["genesis.mjs","        if(wersja<5)db.exec(`CREATE TABLE g_usuniecia","        db.exec(`CREATE TABLE IF NOT EXISTS g_brak(x) STRICT;CREATE TABLE g_usuniecia"],
-  ["zdarzenia.mjs","    ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='system':idKonta(z.podmiot))","    idKonta(z.podmiot)||z.podmiot==='system')"]
+  ["zdarzenia.mjs","    ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='system':idKonta(z.podmiot))","    idKonta(z.podmiot)||z.podmiot==='system')"],
+  ["most-one.mjs","const probne=!!w||przyklady(id)","const probne=true"],
+  ["most-one.mjs","const probne=!!w||przyklady(id)","const probne=!!w"],
+  ["most-one.mjs","...(probne?{}:{zajecia:[],stanowiska:[]})","...(probne?{}:{zajecia:[]})"],
+  ["most-one.mjs","wejscia:probne?4:0","wejscia:4"]
 ]
 const testy=['genesis-wydawca.test.mjs','genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.

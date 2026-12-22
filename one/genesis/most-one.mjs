@@ -31,7 +31,8 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 // Organizacja spoza wzorca powstaje z pustego szablonu, nowy zawodnik z profilu wzorcowego.
 // numer(org,konto) przydziela trwały numer profilu po stronie One. Bez niego obsługiwane są
 // tylko profile próbne o stałych numerach.
-export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
+// przyklady(org): czy organizacja spoza wzorca pracowała na jego grafiku. Dziennik takich wizyt odtworzy się tylko z tymi samymi zajęciami.
+export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
   // Pakiet należy do One: stała nazwa albo funkcja org -> pakiet dostarczona przez One.
   wymagaj(typeof pakiet==='function'||wzorzec.katalog.some(p=>p.id===pakiet),400)
@@ -49,14 +50,16 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus'}={}){
     ...organizacje.filter(id=>!wzorzec.organizacje.some(o=>o.id===id))]
   for(const id of kolejnosc){
     const w=wzorzec.organizacje.find(o=>o.id===id)
-    const o=w?structuredClone(w):{...structuredClone(wzorOrg),id,pakiet:pakietOrg(id),osoby:[],klienci:[],sprzet:[],wydarzenia:[],wykorzystane:0,
+    // Nowe studio zaczyna od pustego grafiku, bez stanowisk i bez wejść na karnetach. Zajęcia i wejścia dodaje jego obsługa w One.
+    const probne=!!w||przyklady(id)
+    const o=w?structuredClone(w):{...structuredClone(wzorOrg),...(probne?{}:{zajecia:[],stanowiska:[]}),id,pakiet:pakietOrg(id),osoby:[],klienci:[],sprzet:[],wydarzenia:[],wykorzystane:0,
       miejsca:[structuredClone(wzorOrg.miejsca[0])],marka:{...structuredClone(wzorOrg.marka),znak:id.slice(0,3).toUpperCase()}}
     wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pakiet organizacji '+id)
     o.nazwa=g.organizacja(id).nazwa
     const zawodnicy=konta.filter(k=>konteksty.get(k).role.some(r=>r.org===id&&r.rola==='zawodnik'))
     const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))
     o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,...nowyProfil(wzorzec.nowaOsoba)})
-    o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:4})
+    o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:probne?4:0})
     for(const a of o.osoby){
       const trenerzy=g.trenerzy(SYSTEM,{org:id,zawodnik:a.id})
       wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+id+'/'+a.id)
