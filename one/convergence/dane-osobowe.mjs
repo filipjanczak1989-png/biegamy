@@ -44,8 +44,11 @@ export function pozostalosci(pliki,konto){
   for(const nazwa of PLIKI){
     const db=otworz(pliki[nazwa])
     try{
-      for(const [t,m] of poKolei(db,nazwa))for(const w of db.prepare('SELECT * FROM '+bezpieczna(t)).iterate())
+      for(const [t,m] of poKolei(db,nazwa))for(const w of db.prepare('SELECT * FROM '+bezpieczna(t)).iterate()){
         for(const [k,v] of Object.entries(w))if(typeof v==='string'&&wzor.test(v)&&!Object.hasOwn(m.zostaje??{},k))wynik.push(nazwa+'.'+t+'.'+k)
+        // W migawce numer może zostać tylko przy decyzjach w cudzym planie. Wizyty, odmowy i własny profil to pozostałość.
+        if(m.dokument&&oczyscMigawke(JSON.parse(w.dane),{konto,numery:numeryStale(konto),znak:()=>'-'}).zmiana)wynik.push(nazwa+'.'+t+'.dane')
+      }
     }finally{db.close()}
   }
   return [...new Set(wynik)]
