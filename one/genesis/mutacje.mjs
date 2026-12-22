@@ -130,7 +130,7 @@ const lista=[
   ['zdarzenia.mjs',"idKonta(z.autor)&&z.typ!=='konto.wyczyszczone')","idKonta(z.autor))"],
   ['uwierzytelnienie.mjs',"    if(zuzyte.get(znak)>zegar())throw odmowa()\n",""],
   ['uwierzytelnienie.mjs',"    zuzyj(znak,w.wygasa)\n",""],
-  ['uwierzytelnienie.mjs',"      zuzyj(dowod.znak,dowod.w.wygasa)\n",""],
+  ['uwierzytelnienie.mjs',"      zuzyj(dowod.znak,dowod.w.wygasa)\n      return s.konto\n","      return s.konto\n"],
   ['uwierzytelnienie.mjs',"(w.znak??skrot(q.dowod))","skrot(q.dowod)"],
   ['uwierzytelnienie.mjs',"      if(kontoDowodu(dowod)!==s.konto)throw odmowa()\n",""],
   ['uwierzytelnienie.mjs',"      wymagaj(dowod.w.kiedy>zegar()-SWIEZE,401,'Podaj hasło jeszcze raz')\n",""],
@@ -139,8 +139,8 @@ const lista=[
   ['uwierzytelnienie.mjs',"(laboratorium?q.id===undefined||idKonta(q.id):q.id===undefined)","(q.id===undefined||idKonta(q.id))"],
   ['uwierzytelnienie.mjs',"kiedy>0&&kiedy<=teraz))return false","kiedy>0))return false"],
   ['uwierzytelnienie.mjs',"if(Object.hasOwn(w,'poziom')&&!POZIOMY.includes(poziom))return false",""],
-  ['dostawca-biegamy.mjs',"    if(naglowek.alg!==k.alg)return null\n",""],
-  ['dostawca-biegamy.mjs',"    if(!verify('sha256',Buffer.from(n+'.'+t),opcje,podpis))return null\n",""],
+  ['dostawca-biegamy.mjs',"    if(naglowek.alg!==k.alg)return false\n",""],
+  ['dostawca-biegamy.mjs',"    return verify('sha256',Buffer.from(dane),opcje,podpis)\n","    return true\n"],
   ['dostawca-biegamy.mjs',"!d||d.iss!==wydawca||","!d||"],
   ['dostawca-biegamy.mjs',"d.aud!=='authenticated'||",""],
   ['dostawca-biegamy.mjs',"||d.role!=='authenticated')","||false)"],
@@ -162,7 +162,7 @@ const lista=[
   ['dostawca-biegamy.mjs',"  wymagaj(wynik.size>0,503,'Brak klucza ES256 lub RS256. Projekt logowania używa jeszcze wspólnego sekretu.')\n",""],
   ['dostawca-biegamy.mjs',"(laboratorium?lokalny:u.protocol==='https:')","true"],
   ['dostawca-biegamy.mjs',"(laboratorium?lokalny:u.protocol==='https:')","(lokalny||u.protocol==='https:')"],
-  ['dostawca-biegamy.mjs',"redirect:'error'","redirect:'follow'"],
+  ['dostawca-biegamy.mjs',"const r=await pobierz(adres,{redirect:'error'","const r=await pobierz(adres,{redirect:'follow'"],
   ['dostawca-biegamy.mjs',"    wymagaj(tekst.length<=65536,503,'Zestaw kluczy jest za duży')\n",""],
   ['dostawca-biegamy.mjs',"    wymagaj(r.status===200,503,'Klucze niedostępne')\n",""],
   ['dostawca-biegamy.mjs',"return zestaw&&zegar()-udane<=maksWiek?zestaw:null","return zestaw"],
@@ -183,9 +183,32 @@ const lista=[
   ['genesis.mjs',"regula(autor===SYSTEM||autor===konto||operator(autor)||aktywne(org,autor,'wlasciciel'),403)\n        regula(moderator","regula(moderator"],
   ['uwierzytelnienie.mjs',"    if(moje.length>=SESJI_NA_KONTO)otwarte.delete(moje[0][0])\n",""],
   ['most-one.mjs',",wersja:1,...nowyProfil(wzorzec.nowaOsoba)})",",wersja:1,metry:[],tetno:null})"],
-  ['most-one.mjs',"cel,tempo,metry:[],tetno:null})","cel:null,tempo:null,metry:[],tetno:null})"]
+  ['most-one.mjs',"cel,tempo,metry:[],tetno:null})","cel:null,tempo:null,metry:[],tetno:null})"],
+  // Pytanie do wydawcy i odnawianie sesji.
+  ["dostawca-biegamy.mjs","r=await pobierz(adres+sciezka,{redirect:'error'","r=await pobierz(adres+sciezka,{redirect:'follow'"],
+  ["dostawca-biegamy.mjs","!/^sb_secret_/i.test(k)&&",""],
+  ["dostawca-biegamy.mjs","&&rola!=='service_role'",""],
+  ["dostawca-biegamy.mjs","    wymagaj([200,400,401,403].includes(r?.status),503,'Logowanie nie odpowiada')\n","    wymagaj(r,503,'Logowanie nie odpowiada')\n"],
+  ["dostawca-biegamy.mjs","trwa<naraz&&czasy.length<naMinute","czasy.length<naMinute"],
+  ["dostawca-biegamy.mjs","trwa<naraz&&czasy.length<naMinute","trwa<naraz"],
+  ["dostawca-biegamy.mjs","        if(r.status!==200)return null\n",""],
+  ["dostawca-biegamy.mjs","tekst.length>0&&tekst.length<=262144","true"],
+  ["dostawca-biegamy.mjs","&&o.is_anonymous!==true?o.id:null","?o.id:null"],
+  ["dostawca-biegamy.mjs","  if(kluczPubliczny!==null)sprawdzKluczPubliczny(kluczPubliczny)\n",""],
+  ["dostawca-biegamy.mjs","  wymagaj(!pytaj!==!zrodlo,503,'Potrzebny jest zestaw kluczy albo pytanie do wydawcy')\n",""],
+  ["dostawca-biegamy.mjs","!['HS256',...Object.keys(ALGORYTMY)].includes(naglowek.alg)||",""],
+  ["dostawca-biegamy.mjs","return z&&(pytaj?potwierdzone.get(dowod)>zegar():podpisany(z))?z.wynik:null","return z&&(pytaj?true:podpisany(z))?z.wynik:null"],
+  ["dostawca-biegamy.mjs","potwierdzone.get(dowod)>zegar():podpisany(z)","potwierdzone.has(dowod):podpisany(z)"],
+  ["dostawca-biegamy.mjs","    if(!z||potwierdzone.get(dowod)>zegar())return\n","    if(potwierdzone.get(dowod)>zegar())return\n"],
+  ["dostawca-biegamy.mjs","    if(await pytaj.kto(dowod)!==z.wynik.podmiot)return\n","    if(!await pytaj.kto(dowod))return\n"],
+  ["dostawca-biegamy.mjs","new RegExp(laboratorium?'^https?://':'^https://').test(zmianaHasla)","true"],
+  ["uwierzytelnienie.mjs","||s.poziom==='aal2'&&dowod.w.poziom!=='aal2')throw",")throw"],
+  ["uwierzytelnienie.mjs","dowod.d.nazwa!==s.dostawca||kontoDowodu(dowod)!==s.konto||","dowod.d.nazwa!==s.dostawca||"],
+  ["uwierzytelnienie.mjs","      wymagaj(kres>zegar(),401,'Zaloguj się ponownie')\n      zuzyj(","      zuzyj("],
+  ["uwierzytelnienie.mjs","      zuzyj(dowod.znak,dowod.w.wygasa)\n      s.wygasa=","      s.wygasa="],
+  ["uwierzytelnienie.mjs","Math.min(dowod.w.wygasa,zegar()+zycie,kres)","Math.min(dowod.w.wygasa,zegar()+zycie)"]
 ]
-const testy=['genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
+const testy=['genesis-wydawca.test.mjs','genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.
 const wybor=process.argv[2]??''
 const [od,po]=/^\d+-\d+$/.test(wybor)?wybor.split('-').map(Number):[1,Infinity]
