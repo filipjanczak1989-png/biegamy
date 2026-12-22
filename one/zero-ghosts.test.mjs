@@ -1,3 +1,4 @@
+import {DatabaseSync} from 'node:sqlite'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {platforma} from './platforma.mjs'
@@ -53,4 +54,23 @@ test('B5 • odejście offline zwalnia rezerwację, ponowny restart nie powtarza
       }
     }finally{db.zamknij()}
   }
+})
+
+test('B10 • po zimnym starcie zapis innego konta nie wskrzesza usuniętego profilu',()=>{
+  const f=plik(),db=seriaSQLite(f),sql=new DatabaseSync(f)
+  try{
+    // W Genesis nie ma już właściciela profilu 104. Jego numer zna wyłącznie one_profile.
+    const d=structuredClone({...dane,tozsamosc:true})
+    db.utrwal({format:3,odmowy:[],wizyty:[],profile:[{zakres:104},{zakres:105}]})
+    const p=platforma(d,()=>1000,undefined,db)
+    assert.throws(()=>p.zapomnij('demo'),{kod:409})
+    p.zapomnij('byly')
+    // Symulacja UPDATE migawka SET dane=? wykonywanego przez wyczyscPliki bez zmiany nr.
+    const pl=db.migawka
+    assert.ok(pl.profile.some(x=>x.zakres===104))
+    pl.profile=pl.profile.filter(x=>x.zakres!==104)
+    sql.prepare('UPDATE migawka SET dane=? WHERE id=1').run(JSON.stringify(pl))
+    p.przyjmij(d)
+    assert.deepEqual(db.migawka.profile.filter(x=>x.zakres>=104),[{zakres:105}])
+  }finally{sql.close();db.zamknij()}
 })
