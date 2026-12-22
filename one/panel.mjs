@@ -86,6 +86,8 @@ async function pokazModul(nazwa,a,postep,dzien){
 }
 // Znaki Signature są dekoracyjne. Dostępna nazwa i akcja pozostają na przycisku.
 const znaki={
+  'Mój tydzień':'M3 19V9m6 10V4m6 15v-7m6 7V6',
+  Planowanie:'M4 5h16v16H4ZM8 3v4m8-4v4M8 14l3 3 5-6',
   'Mój dzień':'M2 12h5l3-9 4 18 3-9h5',
   Historia:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
   Jedzenie:'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
@@ -185,6 +187,7 @@ function el(p,t,v='',c=''){
   const n=document.createElement(t)
   n.textContent=v
   if(c)n.className=c
+  if(t==='h1'&&Object.hasOwn(znaki,v))znak(n)
   p.append(n)
   return n
 }
