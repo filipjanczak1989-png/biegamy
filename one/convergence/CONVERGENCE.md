@@ -1,12 +1,13 @@
-# Convergence Lab IV · Genesis, One i Heritage w jednej aplikacji
+# Convergence Lab V · Genesis, One i Heritage w jednej aplikacji
 
 Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scalania do main, bez wdrożenia, bez migracji produkcyjnych. Aktywne gałęzie obu Astr pozostają bez zmian.
 
-- Raport odbiorowy i wyniki dla dokładnego commitu: `ODBIOR-NEW-YEAR.md`.
+- Raport odbiorowy i wyniki dla dokładnego commitu: `ODBIOR-FINAL-TWELVE.md` (poprzedni: `ODBIOR-NEW-YEAR.md`).
+- Istniejące konta BiegaMy.run: `KONTA-BIEGAMY.md`. Kopia danych i usunięcie konta: `DANE-OSOBOWE.md`. Hosting: `one/hosting/HOSTING.md`. Odbiór PR #10: `ODBIOR-PR10.md`.
 - Skład kandydata, sposób odtworzenia i otwarte blokady: `KANDYDAT-BETA.md`.
 - Docelowa autoryzacja bramki FIT: `one/genesis/GENESIS.md`, Pakiet IV.
 
-Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyniki `518171e`. III kod `95128d9`, wyniki `ab8b250`.
+Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyniki `518171e`. III kod `95128d9`, wyniki `ab8b250`. IV (RC1) kod `5a5bc2e`, wyniki `07570dd`.
 
 ## Mapa pochodzenia kodu
 
@@ -14,7 +15,7 @@ Poprzednie checkpointy: I kod `9203501`, wyniki `9bdab9e`. II kod `927bc9a`, wyn
 |---|---|---|---|
 | One z portem zatwierdzania FIT | codex/biegamy-one-integration | `8e84fd28` | merge |
 | Heritage VII (Preview) | codex/heritage-integration-preview | `60f1481e` | merge, osobno po One |
-| Genesis | codex/biegamy-genesis-foundation | `836a38e` | merge, tylko `one/genesis*` |
+| Genesis | codex/biegamy-genesis-foundation | `e82f7d2` | merge, tylko `one/genesis*` |
 | Cloud Lab | codex/biegamy-cloud-lab | `83b38b8e`, potem `a419c918` | NIE włączony. Preview i Cloud Lab nie wolno nakładać. Zestaw odbiorowy `one/qa-rc1` z `a419c918` był uruchamiany z osobnej kopii |
 
 Gałęzie obu Astr kolidują ze sobą w trzech plikach (`panel.mjs`, `platforma.mjs`, `serwer.mjs`). Rozwiązanie jest na tej gałęzi.
@@ -25,14 +26,28 @@ Wykonane tylko tutaj, jako próby kontraktu. Pozostałe pliki One i Heritage są
 
 | Plik | Zmiana | Dla kogo |
 |---|---|---|
-| `one/serwer.mjs` | parametr `tozsamosc` i trasy Genesis (I do III). Teraz także: port FIT One przechodzi przez most Genesis, wspólny dla HTTP i Heritage, bramka duplikatów FIT ma ten sam drugi zamek, a zmiana importu odświeża sygnał sportowy | lokalna Astra |
-| `one/platforma.mjs` | tożsamość na żywo (III). Teraz także: importy z bramki w projekcji dziennika, `nazwa` w każdej rewizji, typ rewizji nie trafia na czynny wpis, okres zgody osobno dla planu i treningów, szkic wygasa razem ze zgodą na plan | lokalna Astra |
-| `one/panel.mjs` | jedna lista operacji z obu gałęzi | lokalna Astra |
+| `one/serwer.mjs` | parametr `tozsamosc` i trasy Genesis (I do III). Teraz także: port FIT One przechodzi przez most Genesis, wspólny dla HTTP i Heritage, bramka duplikatów FIT ma ten sam drugi zamek, a zmiana importu odświeża sygnał sportowy. V: strona logowania może łączyć się z dostawcą (`connect-src`), `czyKod` mówi `konto` poza laboratorium | lokalna Astra |
+| `one/platforma.mjs` | tożsamość na żywo (III). Teraz także: importy z bramki w projekcji dziennika, `nazwa` w każdej rewizji, typ rewizji nie trafia na czynny wpis, okres zgody osobno dla planu i treningów, szkic wygasa razem ze zgodą na plan. V: odejście osoby z rezerwacją, kolejką lub trwającą wizytą (`zwolnijMiejsca`, `bylyKlient`) i zapomnienie usuniętego konta (`zapomnij`) | lokalna Astra |
+| `one/panel.mjs` | jedna lista operacji z obu gałęzi. V: wejście kontem zamiast person próbnych, przejęcie sesji ze strony logowania, przycisk Moderacja dla wyznaczonej osoby w każdej roli | lokalna Astra |
 | `one/oryginal.mjs` | bez wskazówek `preconnect` w kopii dla próby (II) | lokalna Astra |
 | `one/heritage/one.mjs` | adapter przyjmuje nowy start, dzień i czas, ale tylko z rewizji `korekta FIT` dostawcy `fit` | Astra Cloud |
 | `one/heritage/most.mjs` | wkład do celu liczony z jednego tygodnia, od poniedziałku | Astra Cloud |
 | `one/heritage/odbior.mjs` | korekta podaje rewizję sesji, której One teraz wymaga, a bez flagi istniejący port jest używany | Astra Cloud |
 | `one/heritage/proba.py` | próba przewija do obrazków, które od Heritage VII ładują się dopiero w polu widzenia. Bez tego wisi bez końca | Astra Cloud |
+
+## Co doszło w Convergence V
+
+Decyzje Filipa z 22.12.2026 przyjęte jako kierunek: hosting dla Bety, zawodnik zachowuje historię po zmianie trenera, były trener traci dostęp, trener dostaje Coach Pro, a studio i klub Studio, operator dopuszcza organizacje do FIT po wdrożeniu kontraktu, moderują wyznaczone osoby.
+
+- **Logowanie kontem BiegaMy.run.** Ten sam e-mail i hasło, bez ponownej rejestracji. Hasło nie przechodzi przez One. Cała droga działa w Chromium u próbnego wydawcy, łącznie z przejściem do ekranów One.
+- **Drugi składnik.** Role z dostępem do cudzych danych wymagają kodu z aplikacji. Zamknięta luka: sesji zawodnika otwartej samym hasłem nie da się przełączyć w rolę trenera wewnątrz One.
+- **Kopia danych i usunięcie konta** przez pięć baz, z ponownym podaniem hasła, wznowieniem po awarii i czyszczeniem kopii zapasowych. Także na wniosek, przy pracującym serwerze.
+- **Moderatorzy.** Właściciel wyznacza osobę, ta widzi kolejkę Heritage. Z samej roli nie wynika już nic. Pliki Heritage bez zmian.
+- **Zamknięcie pustej organizacji**, żeby samodzielny trener też mógł usunąć konto.
+- **Hosting.** Gospodarz bez trybu demonstracyjnego, kopie, nadzór, wydania z automatycznym wycofaniem, HTTPS.
+- **Naprawa awarii startu.** Osoba, która odeszła z organizacji, mając rezerwację albo miejsce w kolejce, zatrzymywała start One kodem 503 i blokowała miejsca innym. Znalazłem to, projektując usuwanie kont.
+- **Pusty początek.** Nowa osoba nie dostaje już planu, celu i tempa z danych próbnych.
+- **Aktualizacja** sprawdzona z Convergence III i z RC1.
 
 ## Co doszło w Convergence IV
 
@@ -103,8 +118,10 @@ Blokady Bety są w `KANDYDAT-BETA.md`. Poza nimi:
 - Odznaki za porę dnia zostają w historii po korekcie startu, choć warunek przestaje być spełniony.
 - One liczy dzień według strefy z pliku, Heritage według Europe/Warsaw. Bieg spoza tej strefy może trafić do sąsiedniego dnia.
 - Pakiet Coach Pro nie ma modułu studia, więc właściciel organizacji niezależnego trenera zarządza nią w panelu Genesis, a w One pracuje jako trener.
-- Zarządca wskazuje zapraszaną osobę identyfikatorem konta. Laboratorium nie przechowuje adresów e-mail.
+- Zarządca wskazuje zapraszaną osobę numerem konta, który ta osoba widzi u siebie. One nie zna adresów e-mail.
+- Jedna awaria czyszczenia (nieznana tabela) nie zatrzymuje serwera, ale zostaje widoczna w nadzorze i jest ponawiana co 10 minut.
 - Sesje tożsamości żyją w pamięci procesu. Dowód od dostawcy nie ma limitu prób (kod operatora ma limit pięciu).
+- Jedno konto ma najwyżej 10 sesji tożsamości. Limit 100 sesji One jest wspólny dla wszystkich (B13).
 - Poza Convergence zarządca nadal może nadać rolę wprost przez API Genesis. Wymóg zaproszenia stoi w warstwie poleceń tej gałęzi.
 - One zna jednego trenera na zawodnika.
 
@@ -126,13 +143,19 @@ Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy części
 - A8. Potwierdzić pakiety startowe i przejąć tabelę `one_pakiety`.
 - A9. Co dzieje się z biegami zleconymi przez poprzedniego trenera (decyzja Filipa).
 - A11. Panel właściciela organizacji w pakiecie Coach Pro albo jawna decyzja, że go nie ma.
+- A18. **Pilne.** Odejście osoby z wizytą w studiu zatrzymuje start One (503). Przyjąć `bylyKlient` i `zwolnijMiejsca` z `platforma.mjs` albo własny odpowiednik. Test: `convergence-wizyty.test.mjs`.
+- A19. `zapomnij(konto)` w `platforma.mjs`: usunięte konto znika z pamięci i migawki. Każda nowa tabela lub kolumna One wymaga wpisu w `mapa-danych.mjs`, inaczej test i czyszczenie się zatrzymają.
+- A20. Pojemność: dziennik próbny przyjmuje najwyżej 99 profili (`zakres<100`), a platforma 100 sesji (B13). Numerów profili nie używamy ponownie, więc limit zużywają też osoby, które odeszły.
+- A21. Nowe studio dostaje przykładowe zajęcia, a nowa osoba 4 wejścia z danych próbnych (B14). Potrzebne polecenia: własne zajęcia i przyznanie wejść.
+- A22. Ekrany logowania w `panel.mjs` i przycisk Moderacja: przyjąć albo zaprojektować po swojemu. Przycisk „Przywróć dostęp trenerowi" pokazuje się także osobie bez trenera.
 
 Astra Cloud (Heritage). Zamknięte: C1, C2, C5.
 
 - C7. Przyjąć kontrakt `korekta FIT` w `one.mjs` i `tydzienImportu` w `most.mjs`, czytać typ treningu z rewizji (B5, B8). Bez pierwszej zmiany korekta startu zamyka zawodnikowi cały widok sportowy.
 - C8. Jeden kontrakt pulpitu trenera. Dziś C1 i QA01 żądają przeciwnych odpowiedzi na to samo żądanie. Ekran One jest przygotowany na wariant C1 (B2).
 - C9. QA03 powinno obejmować jawną decyzję operatora o dopuszczeniu organizacji. Bez niej test wymaga otwarcia bramki dla każdego (B2, B6).
-- C10. Kto moderuje zdjęcia i podłączenie `nadzor` w routerze (B9).
+- C10. Decyzja jest: wyznaczone osoby. Router podaje już `moderator` z Genesis, więc `nadzor` z funkcją przydziału można wycofać. Do ustalenia: czy autor dostaje powód ukrycia i jak się odwołuje (B9).
+- C13. Każda nowa tabela Heritage wymaga wpisu w `mapa-danych.mjs`: co usunąć, co trafia do kopii danych, co zostaje i dlaczego.
 - C3. Rozjemca odznak na uprawnieniach Genesis.
 - C4. Odpowiedniki tablicy, medali, wyzwań i akcji One, żeby można było przejść do etapu `tylko-odczyt`.
 - C6. Niezależny odbiór Genesis i Convergence na jednym commicie (B1).
@@ -147,14 +170,15 @@ node one/instaluj.mjs
 node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
 node one/convergence/mutacje.mjs
-node one/convergence/proby.mjs --zapisz           # 13 prób Chromium pod izolacją
+node one/convergence/proby.mjs --zapisz           # 14 prób Chromium pod izolacją
+unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita
 node one/convergence/proba-kontraktu-fit.mjs      # łata wyłącznie w kopii tymczasowej
-node one/convergence/start.mjs --demo             # potem adres z terminala, panel pod /genesis
+node one/convergence/start.mjs --demo --konta     # adres, konta i hasła próbne z terminala, panel pod /genesis
 # w terminalu serwera: nazwa konta wydaje kod operatora, "nowy <nazwa>" dowód rejestracji,
 # "dopusc <organizacja> <powód>" i "cofnij <organizacja> <powód>" sterują bramką FIT
 ```
 
 ## Czego ta gałąź nie dowodzi
 
-Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Prawdziwego uwierzytelnienia. Zachowania na danych rzeczywistych. Gotowości do Bety: Genesis i Convergence czekają na niezależny audyt.
+Prób na Androidzie, Windowsie, OBS ani fizycznym sprzęcie. Połączenia z prawdziwym projektem Supabase. Działania na prawdziwym serwerze i pod systemd. Zachowania na danych rzeczywistych. Gotowości do Bety: Genesis i Convergence czekają na niezależny audyt.

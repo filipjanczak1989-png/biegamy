@@ -13,25 +13,27 @@ import {fileURLToPath} from 'node:url'
 export const ZRODLA=[
   {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'8e84fd28e119d6c8f9566411a6a4a5f3f33dbaa5'},
   {nazwa:'Heritage VII (Preview)',galaz:'codex/heritage-integration-preview',sha:'60f1481e7b46581f755f4bef059e5982aeac4e42'},
-  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'836a38eab6d0f0a6d10525288374bc631411bb7c'},
-  {nazwa:'Convergence III',galaz:'codex/biegamy-convergence-lab',sha:'ab8b250dd34379470f20c5605ef67dfbc36fe36f'},
+  {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'e82f7d2a0debd8d40c412fb36a8657f32dd62806'},
+  {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
 // Otwarte blokady zamkniętej Bety. Żadna próba laboratoryjna ich nie zamyka. Opis i warunek zamknięcia: KANDYDAT-BETA.md.
 export const BLOKADY=[
-  {id:'B1',opis:'niezależny audyt Genesis i Convergence',kto:'audytor inny niż autor kodu'},
+  {id:'B1',opis:'niezależny audyt Genesis, Convergence i hostingu',kto:'audytor inny niż autor kodu'},
   {id:'B2',opis:'zestaw odbiorowy RC1 Astry Cloud daje dziś BLOCK',kto:'Astra Cloud i lokalna Astra'},
-  {id:'B3',opis:'rzeczywiste logowanie',kto:'Genesis, po decyzji Filipa'},
-  {id:'B4',opis:'miejsce uruchomienia serwera',kto:'Filip'},
+  {id:'B3',opis:'adapter logowania sprawdzony tylko u próbnego wydawcy',kto:'Filip (klucze Supabase, projekt próbny), potem Genesis'},
+  {id:'B4',opis:'hosting istnieje jako projekt i narzędzia, nie jako serwer',kto:'Filip (serwer, subdomena, druga lokalizacja)'},
   {id:'B5',opis:'próby kontraktu nieprzyjęte na gałęziach One i Heritage',kto:'obie Astry'},
-  {id:'B6',opis:'bramka FIT zamknięta dla nowych organizacji',kto:'lokalna Astra, potem decyzja Filipa'},
+  {id:'B6',opis:'bramka FIT zamknięta dla nowych organizacji',kto:'lokalna Astra, zasada zatwierdzona przez Filipa'},
   {id:'B7',opis:'zawodnik nie wycofa zatwierdzonego biegu bez zgody trenera',kto:'lokalna Astra'},
   {id:'B8',opis:'typ treningu ginie przy zatwierdzaniu FIT',kto:'obie Astry'},
-  {id:'B9',opis:'moderacja zdjęć bez przydziału',kto:'Astra Cloud, zasady Filip'},
-  {id:'B10',opis:'usunięcie konta i kopia własnych danych',kto:'Genesis z obiema Astrami, zasady Filip'},
+  {id:'B9',opis:'zasady moderacji i procedura odwołania',kto:'Filip, ekran lokalna Astra'},
+  {id:'B10',opis:'okres przechowywania i polityka prywatności One',kto:'Filip z prawnikiem'},
   {id:'B11',opis:'odbiór na prawdziwym sprzęcie',kto:'Filip z lokalną Astrą'},
-  {id:'B12',opis:'publikacja main wystawiłaby katalog one',kto:'Filip (gotowy PR #10)'}
+  {id:'B12',opis:'publikacja main wystawiłaby katalog one',kto:'Filip (PR #10 odebrany, czeka na zgodę)'},
+  {id:'B13',opis:'pojemność One: 99 profili i 100 sesji',kto:'lokalna Astra'},
+  {id:'B14',opis:'studio dostaje przykładowe zajęcia i wejścia',kto:'lokalna Astra'}
 ]
 
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)
@@ -58,9 +60,12 @@ export const BRAMKI=[
   {nazwa:'bramka Beta Astry Cloud',polecenie:node('one/convergence/siec.mjs','--',...node('one/heritage/beta.mjs')),
     dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===7&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/7'}}},
   {nazwa:'restart trzech procesów',polecenie:node('one/odbior-restart.mjs'),dowod:zawiera(/^OK: trzy procesy.+$/m)},
-  {nazwa:'aktualizacja z Convergence III i powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),dowod:zawiera(/^OK · bazy z .+$/m)},
+  {nazwa:'aktualizacja z Convergence III i RC1, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
+    dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===2,wynik:ok+'/2'}}},
   {nazwa:'docelowy kontrakt FIT w kopii',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One z łatą.+$/m)},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 13$/m)}
+  {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
+    dowod:log=>({ok:/^Hosting: 9 z 9 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 14$/m)}
 ]
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.

@@ -125,6 +125,10 @@ function pobierz(nazwa,tresc,typ){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem',
+  'zaproszenie.wyslane':'wysłano zaproszenie','zaproszenie.przyjete':'przyjęto zaproszenie','zaproszenie.odrzucone':'odrzucono zaproszenie','zaproszenie.cofniete':'cofnięto zaproszenie',
+  'moderator.wyznaczony':'wyznaczono do moderacji','moderator.odwolany':'zakończono moderację','czlonkostwo.nadane':'nadano rolę','czlonkostwo.odebrane':'odebrano rolę',
+  'relacja.utworzona':'rozpoczęto współpracę z trenerem','relacja.zakonczona':'zakończono współpracę z trenerem','zgoda.udzielona':'udzielono zgody','zgoda.cofnieta':'cofnięto zgodę'}
 // Czytelna wersja kopii danych. Powstaje w przeglądarce, wyłącznie z węzłów tekstowych.
 function czytelna(k){
   const d=document.implementation.createHTMLDocument('Kopia danych BiegaMy One'),h=(r,t,x)=>{const e=d.createElement(t);if(x!==undefined)e.textContent=x;r.append(e);return e}
@@ -139,7 +143,8 @@ function czytelna(k){
     }else if(v&&typeof v==='object'){
       const lista=h(r,'dl')
       for(const [n,x] of Object.entries(v)){h(lista,'dt',n.replaceAll('_',' '));wartosc(h(lista,'dd'),x,n)}
-    }else if(pole==='jpeg_base64'&&typeof v==='string')h(r,'img').src='data:image/jpeg;base64,'+v
+    }else if(pole==='zdarzenie')h(r,'span',nazwyZdarzen[v]??v)
+    else if(pole==='jpeg_base64'&&typeof v==='string')h(r,'img').src='data:image/jpeg;base64,'+v
     else h(r,'span',v===null?'brak':typeof v==='number'&&v>1e12&&v<1e13?kiedy(v):v===true?'tak':v===false?'nie':String(v))
   }
   h(d.body,'h1','Kopia danych BiegaMy One')

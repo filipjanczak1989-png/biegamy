@@ -129,6 +129,10 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             a.get_by_role('button', name='Otwórz One').click()
             expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
             expect(a.locator('main')).to_contain_text('Studio Las')
+            # Nowa osoba nie dostaje cudzego planu, celu ani tempa.
+            expect(a.locator('main')).to_contain_text('Brak pełnych danych do obliczenia celu.')
+            assert 'Długi bieg' not in a.locator('main').inner_text() and '5:35' not in a.locator('main').inner_text()
+            assert a.get_by_role('button', name='Moderacja').count() == 0, 'bez wyznaczenia nie ma kolejki'
             assert a.evaluate("sessionStorage.length+localStorage.length") == 0, 'sesja nie zostaje w przeglądarce'
             foto(a, 'konta-one')
 
@@ -139,6 +143,15 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             klik(w, 'Wyznacz do moderacji')
             komunikat(w, 'Wyznaczono moderatora.')
             foto(w, 'konta-moderatorzy')
+
+            a.goto(url + '/genesis')
+            dane_konta(a, ania)
+            klik(a, 'Zaloguj się')
+            zakladka(a, 'Konto')
+            a.get_by_role('button', name='Otwórz One').click()
+            a.get_by_role('button', name='Moderacja').click()
+            expect(a.locator('main')).to_contain_text('Brak', timeout=10000)
+            foto(a, 'konta-moderacja')
 
             # Właścicielka nie może usunąć konta, dopóki zarządza sama. Organizacji z ludźmi nie da się zamknąć.
             zakladka(w, 'Moje dane')
@@ -175,6 +188,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             h = karta(b)
             h.set_content(tresc['biegamy-one-kopia-danych.html'])
             expect(h.locator('h1')).to_have_text('Kopia danych BiegaMy One')
+            assert 'przyjęto zaproszenie' in h.locator('body').inner_text() and 'zaproszenie.przyjete' not in h.locator('body').inner_text()
             foto(h, 'konta-kopia')
 
             # Usunięcie: dokładny napis i hasło.

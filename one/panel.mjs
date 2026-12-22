@@ -477,11 +477,15 @@ async function trener(){
   el(root,'p','Czesław  /  '+uwaga,'uwaga')
   for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
 }
+// Moderatorem jest osoba wyznaczona, w dowolnej roli. Bez wyznaczenia przycisku nie ma nikt.
+async function wejscieModeracji(){
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage')&&
+    (await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(root,'Moderacja',()=>sekcja('Moderacja'))
+}
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage')&&
-    (await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(root,'Moderacja',()=>sekcja('Moderacja'))
+  await wejscieModeracji()
   if(s.obsluga)przycisk(root,'Oprowadź gościa',async()=>{
     zamknijModul()
     const kontrola=otwarty=new AbortController()
@@ -801,7 +805,10 @@ async function pokaz(){
   el(root,'small',k.nazwa+'   /   '+role[k.rola])
   const t=k.rola
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
-  if(t==='trener')await trener()
+  if(t==='trener'){
+    await trener()
+    await wejscieModeracji()
+  }
   else if(t==='operator')await operator()
   else if(t==='zawodnik'){
     const a=await api('wlasne')
@@ -809,6 +816,7 @@ async function pokaz(){
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
     przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
     await sciezki(a)
+    await wejscieModeracji()
     await importy()
   }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
   else await studio(k)
