@@ -58,7 +58,7 @@ const lista=[
   ['kandydat.mjs',"if(!commit||stan?.commit!==commit||stan.node!==node)return []","if(!stan)return []",B],
   ['kandydat.mjs',"    return r?.ok?[{...w,...r}]:[]","    return w?[{...w,...r}]:[]",B],
   ['kandydat.mjs',"x=>x.nazwa===b.nazwa&&x.ok===true)\n    const r=w&&","x=>x.nazwa===b.nazwa)\n    const r=w&&",B],
-  ['kandydat.mjs',"calosc>PODZIAL&&n===(druga?calosc-PODZIAL:PODZIAL)","n>0",B],
+  ['kandydat.mjs',"n>0&&n===Math.min(calosc,po)-od+1&&(po<9999?calosc>po:true)","n>0",B],
   ['kandydat.mjs',"  if(czyste!==true)brak.push('drzewo robocze z niezatwierdzonymi zmianami')\n","",B],
   ['kandydat.mjs',"status===128&&!plytkie","status===128",B],
   ['kandydat.mjs',"wydanie:false,brak","wydanie:brak.length===0,brak",B],

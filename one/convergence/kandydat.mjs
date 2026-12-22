@@ -79,15 +79,15 @@ export const BRAMKI=[
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.
 const heritage=log=>{const n=(log.match(/^wykryta /gm)??[]).length;return {ok:n>=25&&!/^sprawdź /m.test(log),wynik:'wykryte '+n}}
-// Najdłuższy zestaw idzie w dwóch częściach, żeby przerwanie nie kasowało całej pracy. Dowód sprawdza, że części pokrywają całość.
-const PODZIAL=90
-const czesc=druga=>log=>{
+// Najdłuższy zestaw idzie w częściach, żeby przerwanie nie kasowało całej pracy. Dowód sprawdza, że części pokrywają całość.
+const CZESCI=[[1,100],[101,200],[201,300],[301,9999]]
+const czesc=([od,po])=>log=>{
   const m=log.match(/^Wykryto wszystkie (\d+) z wybranych \(całość: (\d+)\)$/m),n=Number(m?.[1]),calosc=Number(m?.[2])
-  return {ok:calosc>PODZIAL&&n===(druga?calosc-PODZIAL:PODZIAL),wynik:m?m[0]:'brak dowodu'}
+  return {ok:n>0&&n===Math.min(calosc,po)-od+1&&(po<9999?calosc>po:true),wynik:m?m[0]:'brak dowodu'}
 }
 export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
-  ['mutacje Convergence, część 1','one/convergence/mutacje.mjs',czesc(false),'1-'+PODZIAL],['mutacje Convergence, część 2','one/convergence/mutacje.mjs',czesc(true),(PODZIAL+1)+'-9999'],
+  ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
   ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))

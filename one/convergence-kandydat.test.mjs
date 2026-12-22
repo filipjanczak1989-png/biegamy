@@ -46,13 +46,19 @@ test('wznowienie: tylko ten sam commit i Node, tylko zaliczone bramki, których 
     ['log bez dowodu',stan(),tu,()=>'nic'],['brak logu',stan(),tu,()=>null],['brak listy',stan({bramki:undefined}),tu,log]])assert.deepEqual(doWznowienia(s,t,lista,l),[],opis)
 })
 
-test('zestaw mutacji w dwóch częściach zalicza się tylko wtedy, gdy części pokrywają całość',()=>{
-  const [pierwsza,druga]=MUTACJE.filter(m=>m.nazwa.startsWith('mutacje Convergence'))
-  assert.deepEqual([pierwsza,druga].map(m=>m.polecenie.at(-1)),['1-90','91-9999'])
+test('zestaw mutacji w częściach zalicza się tylko wtedy, gdy części pokrywają całość bez luk',()=>{
+  const czesci=MUTACJE.filter(m=>m.nazwa.startsWith('mutacje Convergence')),zakresy=czesci.map(m=>m.polecenie.at(-1).split('-').map(Number))
+  assert.deepEqual(czesci.map(m=>m.nazwa.at(-1)),czesci.map((_,i)=>String(i+1)))
+  zakresy.forEach(([od],i)=>assert.equal(od,i?zakresy[i-1][1]+1:1))
+  assert.equal(zakresy.at(-1)[1],9999)
   const log=(n,calosc)=>({status:0,stdout:'Wykryto wszystkie '+n+(calosc?' z wybranych (całość: '+calosc+')':''),stderr:''})
-  assert.deepEqual([ocen(pierwsza,log(90,164)).ok,ocen(druga,log(74,164)).ok],[true,true])
-  for(const [b,n,c] of [[pierwsza,89,164],[pierwsza,90,90],[pierwsza,164,undefined],[druga,73,164],[druga,90,164],[druga,0,90]])assert.equal(ocen(b,log(n,c)).ok,false,n+' z '+c)
-  assert.equal(ocen(druga,{status:1,stdout:'Niewykryte mutacje: 1',stderr:''}).ok,false)
+  const ile=([od,po],calosc)=>Math.min(po,calosc)-od+1,calosc=zakresy.at(-1)[0]+64
+  czesci.forEach((c,i)=>{
+    const n=ile(zakresy[i],calosc)
+    assert.equal(ocen(c,log(n,calosc)).ok,true,c.nazwa)
+    for(const [m,z] of [[n-1,calosc],[n+1,calosc],[n,undefined],[0,calosc],[n,zakresy[i][0]]])assert.equal(ocen(c,log(m,z)).ok,false,c.nazwa+' '+m+' z '+z)
+    assert.equal(ocen(c,{status:1,stdout:'Niewykryte mutacje: 1',stderr:''}).ok,false)
+  })
 })
 
 test('werdykt: kandydat tylko z kompletem, wydania nie ogłasza nigdy',()=>{
