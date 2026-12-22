@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
-const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs'
+const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
@@ -187,7 +187,47 @@ const lista=[
   ["../hosting/gospodarz.mjs","    zapiszRejestr(kopie,g.usuniecia(SYSTEM))\n    if(","    if(",Y],
   ["../hosting/wydania.mjs","    if(!ok)return {wynik:'odrzucone'","    if(false)return {wynik:'odrzucone'",Y],
   ["../hosting/wydania.mjs","  wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')\n","",Y],
-  ["../hosting/wydania.mjs","  if(zmienione.length){","  if(false){",Y]
+  ["../hosting/wydania.mjs","  if(zmienione.length){","  if(false){",Y],
+  // Zegarek przez intervals.icu.
+  ["../bramka-fit.mjs","ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)","Array.isArray(partia)",I],
+  ["../bramka-fit.mjs","          if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})\n","",I],
+  ["../bramka-fit.mjs","        if(!z.aktywny)return wynik('ukryta')\n","",I],
+  ["../bramka-fit.mjs","        if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')\n","",I],
+  ["../bramka-fit.mjs","        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')\n","",I],
+  ["../bramka-fit.mjs","&&decyzja.dziennik===m.wersja,409)",",409)",I],
+  ["../bramka-fit.mjs","['telefon',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
+  ["../plan-importu.mjs","w.wersja&&w.dostawca!=='intervals'","w.wersja",I],
+  ["tozsamosc.mjs","        try{return fn(id)}finally{zamknij(id)}\n","        return fn(id)\n",I],
+  ["tozsamosc.mjs","{odswiez();return rola(konto,org,'zawodnik')}","true",I],
+  ["../serwer.mjs","    if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){","    if(false){",I],
+  ["../serwer.mjs","poZapisie:k=>heritage?.uniewaznij(k)","poZapisie:()=>{}",I],
+  ["intervals.mjs","utc>teraz)return null","false)return null",I],
+  ["intervals.mjs","  if((ruch??czas)<60&&metry<300)return null\n","",I],
+  ["intervals.mjs","  if(!czas)return {...wspolne,rodzaj:'inna',nazwa:'Bieg bez czasu'}\n","",I],
+  ["intervals.mjs",".setAAD(Buffer.from(czyj)).setAuthTag(",".setAuthTag(",I],
+  ["intervals.mjs","redirect:'error',","",I],
+  ["intervals.mjs","        if(r.rodzaj==='bez szczegółów'&&bylo&&bylo.stan!=='bez szczegółów')continue\n","",I],
+  ["intervals.mjs","&&bylo?.stan!=='duplikat')doDziennika",")doDziennika",I],
+  ["intervals.mjs","        wymagaj(pol2?.stan==='czynne'&&pol2.od===pol.od&&pol2.org===pol.org,409,'Połączenie zmieniło się w trakcie')\n","",I],
+  ["intervals.mjs","if(r.status===429)przerwaDo=Math.max(","if(false)przerwaDo=Math.max(",I],
+  ["intervals.mjs","(konto===null||uzycie.filter(x=>x.konto===konto).length<LIMITY.osoba)","true",I],
+  ["intervals.mjs","if(zostalo.length&&Math.min(...zostalo)<LIMITY.zapas)","if(false)",I],
+  ["intervals.mjs","      if(!p.jestZawodnikiem(konto,pol.org)){","      if(false){",I],
+  ["intervals.mjs","if(powod===401&&pol.odmowa!==null&&teraz-pol.odmowa>=H)return wygas()","if(powod===401)return wygas()",I],
+  ["intervals.mjs","        if(!zmien(konto,pol.od,{historia:od}))return 'brak połączenia'\n","",I],
+  ["intervals.mjs","z&&z.wygasa>zegar()&&z.konto===k.konto&&z.org===k.org","z&&z.wygasa>zegar()",I],
+  ["intervals.mjs","z&&z.wygasa>zegar()&&","z&&",I],
+  ["intervals.mjs","      wymagaj(!inny||inny.konto===k.konto,409,'To konto intervals.icu jest już połączone z inną osobą')\n","",I],
+  ["intervals.mjs","      wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')\n","",I],
+  ["intervals.mjs","      wymagaj(k.rola==='zawodnik',403)\n","",I],
+  ["intervals.mjs","u.sekretWebhooka&&typeof tresc?.secret==='string'&&rowne(","typeof tresc?.secret==='string'&&rowne(",I],
+  ["intervals.mjs","MIN(nastepna,MAX(?,COALESCE(ostatnio,0)+?))","MIN(nastepna,?,?)",I],
+  ["intervals.mjs","  return db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna) VALUES(?,?,?)').run(kasa.zamknij(zeton,'odwolanie'),teraz,teraz).lastInsertRowid\n","  return null\n",I],
+  ["intervals.mjs","if(r.ok||r.status===401||stary)","if(r.ok||r.status===401)",I],
+  ["intervals.mjs","(powrot.protocol==='https:'||laboratorium&&lokalny(u.powrot))","true",I],
+  ["intervals.mjs","adresy[k]===ADRESY[k]||laboratorium&&lokalny(adresy[k])","true",I],
+  ["dane-osobowe.mjs","    przedUsunieciem(konto)\n","",I],
+  ["mapa-danych.mjs","ostatnie_pobranie:r.ostatnio,","ostatnie_pobranie:r.ostatnio,zeton:r.zeton,",U]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -197,7 +237,7 @@ const lista=[
 // - czyszczenie ról konta, którego nie ma w Genesis (role zabiera wcześniej samo usunięcie konta),
 // - secure_delete przy czyszczeniu plików One (VACUUM i tak przebudowuje cały plik),
 // - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji).
-const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y]
+const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,I]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)

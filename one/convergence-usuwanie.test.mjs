@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
+import {dirname,join,relative,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {srodowisko} from './convergence/srodowisko.mjs'
 import {MAPA,PLIKI} from './convergence/mapa-danych.mjs'
@@ -9,6 +10,8 @@ import {przydzialProfili} from './convergence/profile.mjs'
 
 // Wykonawca na plikach z prawdziwym schematem. Każda tabela dostaje dane dwóch osób i trenera.
 // Usuwana osoba ma znikać co do bajtu, pozostałe nie mogą stracić ani jednego wiersza.
+// Zegarek włączony na sucho: tabele powstają, a z niczym się nie łączy.
+const ZEGAREK={ustawienia:{klient:'proba',sekret:'sekret-proby',powrot:'http://127.0.0.1:1/zegarek',klucz:Buffer.alloc(32,7),adresy:{zgoda:'http://127.0.0.1:1/z',zeton:'http://127.0.0.1:1/t',api:'http://127.0.0.1:1/api'}}}
 const OLA='kx7oiaoiaoia2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
 const kan=(kto,co)=>'KANAREK-'+kto.slice(1,3)+'-'+co
 const baza=(plik,fn)=>{const db=new DatabaseSync(plik);try{return fn(db)}finally{db.close()}}
@@ -31,6 +34,9 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'przyjete_importy',[{...o,dostawca:'fit',id:K('import'),wersja:1,zapis:JSON.stringify({metry:5000})}])
     wiersze(db,'decyzje_fit',[{...o,klucz:K('decyzja'),podpis:'p',wynik:'{"stan":"zatwierdzona"}'}])
     wiersze(db,'oceny_serii',[{...o,seria:1,wersja:1,feel:'dobrze',comment:K('seria'),dla:TOM,czas:1}])
+    wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1}])
+    wiersze(db,'intervals_aktywnosci',[{...o,id:'i'+nr,stan:'inna',podpis:'p',dzien:'2026-12-20',dane:JSON.stringify({nazwa:'Rower',urzadzenie:K('zegarek')})}])
+    wiersze(db,'intervals_zgody',[{stan:'skrot-'+nr,...o,ujawnienie:'intervals-1',wygasa:1}])
     wiersze(db,'kopie_planow',[{org:ORG,trener:TOM,zrodlo:k,parametry:JSON.stringify({cel:k,doKogo:[{cel:druga,wersja:1}]})}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
@@ -56,6 +62,10 @@ function osoba(pliki,k,druga,nr){
     hv('moderacja','mod3-'+nr,{decyzja:{id:'wpis-trenera',komentarz:null,ukryty:false,kto:k,powod:'decyzja moderatora',nr:1,czas:1}},'wpis-trenera')
     hv('moderacja','mod4-'+nr,{foto:'foto-'+nr,tak:true,konto:TOM,czas:1,opis:K('decyzja o zdjęciu')},'foto-'+nr)
     wiersze(db,'hv_media',[{org:ORG,id:'foto-'+nr,autor:k,wpis:w,klucz:K('foto'),czas:1,stan:'zatwierdzone',hash:'h',obraz:Buffer.from(K('obraz')),mini:Buffer.from(K('mini')),w:10,h:10}])
+    wiersze(db,'heritage_decyzje',[{...o,nr,id:'easy_rider',czas:1,stan:'ważna',autor:TOM,powod:K('decyzja o odznace')}])
+    wiersze(db,'heritage_podstawy',[{nr,podstawa:'ocena'}])
+    wiersze(db,'heritage_oceny',[{...o,nr,czas:1,reguly:'v1',wynik:'[]'}])
+    wiersze(db,'heritage_medale',[{...o,nr,id:'easy_rider',czas:1}])
     wiersze(db,'heritage_import',[{...o,para:K('para'),n:1,podpis:'p',pomiar:'2026-12-20 5000 m'}])
     wiersze(db,'heritage_stan',[{...o,v:1,h:K('stan')}])
     wiersze(db,'heritage_sygnaly',[{...o,lista:JSON.stringify([K('sygnal sportowy')])}])
@@ -69,9 +79,10 @@ function osoba(pliki,k,druga,nr){
 const profil=(zakres,k)=>({zakres,wersja:3,plan:Array(7).fill('Wolne'),zgoda:false,okresZgody:0,zlecenia:Array(7).fill(0),szkic:null,okresPlanu:0,okresTreningow:0,
   historia:[{typ:'zatwierdz',wersja:1,autor:TOM,kiedy:1,przed:Array(7).fill('Wolne'),propozycja:Array(7).fill(kan(k,'propozycja'))}]})
 async function swiat(t){
-  const s=srodowisko(t)
+  const s=srodowisko(t,{zegarek:ZEGAREK})
   await s.start()
   await s.stop()
+  baza(s.pliki.klub,db=>wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}]))
   baza(s.pliki.heritage,db=>{
     wiersze(db,'one_pakiety',[{org:ORG,rodzaj:'studio',pakiet:'studio'}])
     wiersze(db,'hv_wpisy',[{org:ORG,id:'wpis-trenera',dane:JSON.stringify({id:'wpis-trenera',autor:TOM,tresc:'Wpis trenera',widok:'publiczny',kiedy:1})}])
@@ -87,7 +98,7 @@ const bajty=pliki=>Object.fromEntries(PLIKI.map(n=>[n,readFileSync(pliki[n])]))
 const spis=pliki=>Object.fromEntries(PLIKI.flatMap(n=>baza(pliki[n],db=>Object.keys(MAPA[n]).map(t=>[n+'.'+t,db.prepare('SELECT * FROM '+t).all().map(w=>JSON.stringify(w,(k,v)=>v instanceof Uint8Array?Buffer.from(v).toString('latin1'):v))]))))
 
 test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów',async t=>{
-  const s=srodowisko(t)
+  const s=srodowisko(t,{zegarek:ZEGAREK})
   await s.start()
   await s.stop()
   for(const n of PLIKI)baza(s.pliki[n],db=>{
@@ -104,6 +115,27 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
   })
   assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===503)
   assert.throws(()=>kopiaPlikow(s.pliki,OLA),e=>e.kod===503)
+})
+
+// Tabela tworzona dopiero przy pierwszym użyciu nie istnieje przy starcie i powyższy test jej nie widzi. Tak umknęły tabele
+// odznak: po pierwszej ocenie eksport i usunięcie konta stawały (znalazła to Astra Cloud, black-box B10/C13).
+// Dlatego czytamy też źródła wszystkich modułów, do których działający serwer ma drogę.
+const POZA_MAPA={heritage_zamkniete:'tworzy ją tylko odczytAkcji, którego serwer nie wywołuje. Zawiera sumy akcji, bez osób'}
+test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
+  const katalog=import.meta.dirname,kolej=[join(katalog,'hosting','gospodarz.mjs')],widziane=new Set(),tabele=new Map()
+  while(kolej.length){
+    const f=kolej.pop()
+    if(widziane.has(f)||!existsSync(f))continue
+    widziane.add(f)
+    const tresc=readFileSync(f,'utf8')
+    for(const [,m] of tresc.matchAll(/(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g))kolej.push(resolve(dirname(f),m))
+    for(const [,t] of tresc.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?([\w${}]+)/g))tabele.set(t,relative(katalog,f))
+  }
+  assert.ok(widziane.size>70&&tabele.size>40)
+  const znane=new Set(Object.values(MAPA).flatMap(m=>Object.keys(m))),wspolne=[...znane].some(t=>t.startsWith('hv_'))
+  const obce=[...tabele].filter(([t])=>!znane.has(t)&&!t.startsWith('g_')&&!(t==='hv_${t}'&&wspolne)&&!Object.hasOwn(POZA_MAPA,t))
+  assert.deepEqual(obce,[])
+  for(const t of Object.keys(POZA_MAPA))assert.ok(tabele.has(t),'zbędny wyjątek '+t)
 })
 
 test('usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego',async t=>{
@@ -174,7 +206,7 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
-  const bezNumeru=new Set(['proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia'])
+  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia'])
   const wzor=await swiat(t)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)
@@ -194,7 +226,8 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek'])assert.ok(tekst.includes(kan(OLA,co)),co)
+  assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
   for(const cudze of [EWA,TOM,OLA,'KANAREK-y7-','komentarz pod wpisem wpis-5','Wpis trenera'])assert.ok(!tekst.includes(cudze),cudze)
   const sekcja=n=>kopia.find(x=>x.sekcja.startsWith(n))?.wiersze

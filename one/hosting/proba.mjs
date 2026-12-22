@@ -8,11 +8,15 @@ import https from 'node:https'
 import net from 'node:net'
 import {once} from 'node:events'
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
+import {randomBytes} from 'node:crypto'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {gospodarz} from './gospodarz.mjs'
 import {czytajRejestr,odtworz,plikiW,spisKopii} from './kopie.mjs'
+import {lustro,najnowszyRejestr} from './lustro.mjs'
+import {zNapisu} from './usuniecia.mjs'
 import {wydawcaProbny} from '../convergence/wydawca-probny.mjs'
+import {intervalsProbny} from '../convergence/intervals-probny.mjs'
 import {genesis} from '../genesis/genesis.mjs'
 
 for(const p of ['caddy','age','age-keygen','rsync'])try{execFileSync('which',[p],{stdio:'ignore'})}catch{console.error('Brak programu '+p);process.exit(2)}
@@ -22,7 +26,11 @@ const kroki=[],krok=async(nazwa,fn)=>{await fn();kroki.push(nazwa);console.log('
 const [hs,h]=[await wolny(),await wolny()],domena='localhost:'+hs,strona='https://'+domena
 const osoba={email:'ania@example.test',haslo:'proba-hasla-1',nazwa:'Ania Znikająca',rola:'zawodnik'}
 const wydawca=wydawcaProbny([osoba],{dozwolone:o=>o===strona}),adres=await wydawca.start()
-const usluga=await gospodarz({tryb:'proba',katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},commit:'f'.repeat(40),pisz(){}})
+const icu=intervalsProbny()
+await icu.start()
+const zegarek={klient:icu.klient,sekret:icu.sekret,sekretWebhooka:'sekret-powiadomien-proby',powrot:strona+'/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
+const kluczK=randomBytes(32),robocze=join(dir,'lustro')
+const usluga=await gospodarz({tryb:'proba',zegarek,katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),kluczKopii:kluczK.toString('hex'),lustro:join(robocze,'stan.json'),logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},commit:'f'.repeat(40),pisz(){}})
 // Ten sam plik, który trafi na serwer. Zmieniamy wyłącznie porty, magazyn i urząd certyfikacji.
 const caddyfile=join(dir,'Caddyfile')
 writeFileSync(caddyfile,readFileSync(join(tu,'Caddyfile'),'utf8').replace('admin off','admin off\n\tlocal_certs\n\tskip_install_trust\n\thttp_port '+h+'\n\thttps_port '+hs+'\n\tstorage file_system '+join(dir,'caddy'))
@@ -89,31 +97,62 @@ try{
     assert.ok([413,502].includes((await zapytaj('/v1',{metoda:'POST',naglowki:{origin:strona,'content-type':'application/json'},tresc:'{"x":"'+'a'.repeat(3<<20)+'"}'})).s))
     assert.equal((await one('czyKod')).s,200,'usługa działa dalej')
   })
-  const tozsamosc=join(dir,'klucz-prywatny.txt'),wysylka=join(dir,'wysylka'),daleko=join(dir,'druga-lokalizacja')
+  await krok('Zegarek: powrót ze zgody i powiadomienia intervals.icu przechodzą przez pośrednika, obce nie',async()=>{
+    const powrot=await zapytaj('/zegarek?code=KOD-Z-ADRESU&state=ZNAK-Z-ADRESU')
+    assert.equal(powrot.s,200)
+    assert.match(powrot.t,/Zegarek/)
+    const wyslij=(tresc,sciezka='/v1/zegarek')=>zapytaj(sciezka,{metoda:'POST',naglowki:{'content-type':'application/json'},tresc:JSON.stringify(tresc)})
+    assert.deepEqual([(await wyslij({secret:'zly',events:[]})).s,(await wyslij({secret:zegarek.sekretWebhooka,events:[]})).t],[401,'{"przyjete":0}'])
+    for(const obok of ['/v1','/v1/zegarek/','/v1/zegarekx','/v1/foto'])assert.equal((await wyslij({secret:zegarek.sekretWebhooka,events:[]},obok)).s,403,obok)
+    assert.equal((await one('wejscie',{typ:'polecenie',zeton,org:'las',rola:'wlasciciel',q:{typ:'nadaj',konto,rola:'zawodnik',klucz:'z'}})).s,403)
+    usluga.g.nadajRole(konto,{org:'las',konto,rola:'zawodnik'})
+    icu.dodaj('i5',Date.now()-86400000,10000,3000)
+    const {sesja}=(await one('wejscie',{typ:'wejdz',zeton,org:'las',rola:'zawodnik'})).j,rew=(await one('kontekst',{},sesja)).j.rewizja
+    const zeg=async q=>{const w=await one('zegarek',q,sesja,rew);assert.equal(w.s,200,JSON.stringify(q));return w.j}
+    const znak=new URL((await zeg({typ:'polacz',ujawnienie:(await zeg({typ:'stan'})).ujawnienie.wersja})).adres).searchParams.get('state')
+    await zeg({typ:'powrot',kod:icu.wydaj('i5'),stan:znak})
+    await usluga.zegarek.gotowe()
+    assert.equal((await zeg({typ:'stan'})).liczby.wDzienniku,1)
+    assert.deepEqual(usluga.sprawdz().zegarek,{odwolania:0,wygasle:0})
+  })
+  const tozsamosc=join(dir,'klucz-prywatny.txt'),cel=join(dir,'druga-lokalizacja'),daleko=join(cel,'kopie'),listy=[]
   execFileSync('age-keygen',['-o',tozsamosc],{stdio:'ignore'})
   const odbiorca=/public key: (\S+)/.exec(readFileSync(tozsamosc,'utf8'))[1]
-  const lustro=()=>execFileSync('sh',[join(tu,'druga-lokalizacja.sh'),join(dir,'kopie'),wysylka,odbiorca,daleko+'/'])
+  const skrzynka=http.createServer((q,o)=>{let b='';q.on('data',d=>{b+=d}).on('end',()=>{listy.push(b);o.writeHead(200).end()})}).listen(0,'127.0.0.1')
+  await once(skrzynka,'listening')
+  const wyslij=async()=>assert.deepEqual((await lustro({kopie:join(dir,'kopie'),robocze,odbiorca,cel,swiadek:'http://127.0.0.1:'+skrzynka.address().port+'/ping',klucz:kluczK,laboratorium:true})).bledy,[])
+  const pobierzRejestr=dokad=>{mkdirSync(dokad,{recursive:true});execFileSync('age',['-d','-i',tozsamosc,'-o',join(dokad,'usuniecia.json'),join(cel,'rejestr',najnowszyRejestr(join(cel,'rejestr')))]);return czytajRejestr(dokad,{klucz:kluczK})}
   const rozpakuj=(plik,cel)=>{mkdirSync(cel,{recursive:true});execFileSync('sh',['-c','age -d -i "$0" "$1" | tar -C "$2" -xf -',tozsamosc,join(daleko,plik),cel])}
   await krok('Druga lokalizacja: kopie zaszyfrowane, odtwarzalne po utracie serwera',async()=>{
     assert.ok(usluga.kopia('reczna'))
-    lustro()
+    await wyslij()
+    assert.equal((await zapytaj('/zdrowie')).s,200)
+    assert.equal(usluga.sprawdz().lustro.potwierdzonych,0)
     const pliki=readdirSync(daleko)
     assert.equal(pliki.filter(n=>n.endsWith('.tar.age')).length,spisKopii(join(dir,'kopie')).length)
     for(const n of pliki)assert.ok(!readFileSync(join(daleko,n)).includes('Ania'),'zaszyfrowane: '+n)
     const ostatnia=pliki.filter(n=>n.startsWith('kopia-')).sort().at(-1)
     rozpakuj(ostatnia,join(dir,'odebrane'))
-    odtworz({kopia:join(dir,'odebrane',ostatnia.replace('.tar.age','')),cel:join(dir,'nowy-serwer')})
+    // Świadek pochodzi z trzeciego miejsca, nie z tej samej lokalizacji co rejestr.
+    odtworz({kopia:join(dir,'odebrane',ostatnia.replace('.tar.age','')),cel:join(dir,'nowy-serwer'),rejestr:pobierzRejestr(join(dir,'rejestr-1')),dowod:zNapisu(listy.at(-1)),klucz:kluczK})
     const g=genesis(plikiW(join(dir,'nowy-serwer')).genesis)
     assert.equal(g.kontekst(konto).nazwa,osoba.nazwa)
     g.zamknij()
   })
+  let sprzed
   await krok('Usunięcie konta przez HTTPS czyści także drugą lokalizację',async()=>{
+    sprzed=join(dir,'sprzed-usuniecia')
+    mkdirSync(sprzed)
+    writeFileSync(join(sprzed,'kopia.age'),readFileSync(join(daleko,readdirSync(daleko).sort().at(-1))))
     assert.equal((await one('wejscie',{typ:'polecenie',zeton,org:'las',rola:'wlasciciel',q:{typ:'zamknijOrganizacje',klucz:'x'}})).s,403,'samo hasło nie otwiera roli właściciela')
     usluga.g.zamknijOrganizacje(konto,{org:'las'})
     const r=await one('wejscie',{typ:'usunKonto',zeton,konto,dostawca:'biegamy',dowod:await dowod(),potwierdzenie:'USUŃ KONTO',klucz:'u'})
     assert.deepEqual([r.s,r.j],[200,{usuniete:true,gotowe:true}])
+    await usluga.zegarek.tura()
+    assert.equal(icu.zetony.size,0,'dostęp do zegarka odwołany w intervals.icu')
     await usluga.oczyszczone()
-    lustro()
+    await wyslij()
+    assert.equal(usluga.sprawdz().lustro.potwierdzonych,1)
     const pliki=readdirSync(daleko).filter(n=>n.startsWith('kopia-'))
     assert.equal(pliki.length,spisKopii(join(dir,'kopie')).length)
     for(const n of pliki){
@@ -122,7 +161,20 @@ try{
       const k=join(cel,n.replace('.tar.age',''))
       for(const f of readdirSync(k))assert.ok(!readFileSync(join(k,f)).includes('Ania'),n+'/'+f)
     }
-    assert.deepEqual(czytajRejestr(join(dir,'kopie')).map(u=>u.konto),[konto])
+    assert.deepEqual(czytajRejestr(join(dir,'kopie'),{klucz:kluczK}).map(u=>u.konto),[konto])
+  })
+  await krok('Awaria serwera: kopia sprzed usunięcia nie wskrzesza konta, a stary rejestr zostaje odrzucony',async()=>{
+    execFileSync('sh',['-c','age -d -i "$0" "$1" | tar -C "$2" -xf -',tozsamosc,join(sprzed,'kopia.age'),sprzed])
+    const kopia=join(sprzed,readdirSync(sprzed).find(n=>n.startsWith('kopia-'))),swiadek=zNapisu(listy.at(-1)),rejestr=pobierzRejestr(join(dir,'rejestr-2'))
+    const starszy=czytajRejestr(join(dir,'rejestr-1'),{klucz:kluczK}),nowy=n=>join(dir,'odtworzony-'+n)
+    assert.throws(()=>odtworz({kopia,cel:nowy('stary'),rejestr:starszy,dowod:swiadek,klucz:kluczK}),/Brakuje usunięć/)
+    assert.throws(()=>odtworz({kopia,cel:nowy('bez'),rejestr:starszy,klucz:kluczK}),/Brak świadka/)
+    assert.equal(odtworz({kopia,cel:nowy('dobry'),rejestr,dowod:swiadek,klucz:kluczK}).ponowioneUsuniecia,1)
+    const g=genesis(plikiW(nowy('dobry')).genesis)
+    assert.equal(g.kontekst(konto).stan,'usuniete')
+    g.zamknij()
+    for(const f of readdirSync(nowy('dobry')))assert.ok(!readFileSync(join(nowy('dobry'),f)).includes('Ania'),f)
+    skrzynka.close()
   })
   if(zostan){
     console.log(JSON.stringify({strona,wydawca:adres,osoba}))
@@ -132,9 +184,10 @@ try{
     assert.ok(!dziennikCaddy.includes('/genesis'),'udane żądania nie są zapisywane')
     await usluga.stop()
     assert.deepEqual([(await zapytaj('/genesis')).s,(await zapytaj('/zdrowie')).s],[502,502],'nadzór zewnętrzny zobaczy awarię')
+    assert.equal((await zapytaj('/zegarek?code=KOD-W-AWARII&state=ZNAK-W-AWARII')).s,502)
     await new Promise(r=>setTimeout(r,200))
     assert.ok(dziennikCaddy.includes('/genesis')&&dziennikCaddy.includes('refused'),'awaria zostawia ślad dla obsługi')
-    for(const co of ['remote_ip','remote_port','headers','Ania',konto])assert.ok(!dziennikCaddy.includes(co),co)
+    for(const co of ['remote_ip','remote_port','headers','Ania',konto,'KOD-','ZNAK-'])assert.ok(!dziennikCaddy.includes(co),co)
   })
   console.log('Hosting: '+kroki.length+' z '+kroki.length+' kroków, bez połączeń poza ten komputer.')
   kodWyjscia=0
@@ -144,6 +197,7 @@ finally{
   await once(caddy,'exit')
   await usluga.stop()
   await wydawca.zamknij()
+  await icu.zamknij()
   rmSync(dir,{recursive:true,force:true})
   process.exit(kodWyjscia)
 }

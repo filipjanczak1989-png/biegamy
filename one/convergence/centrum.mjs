@@ -13,7 +13,7 @@ const stanyZaproszen={oczekuje:'Czeka na odpowiedź',przyjete:'Przyjęte',odrzuc
 const zmiany={'czlonkostwo.nadane':'rola nadana','czlonkostwo.odebrane':'rola odebrana'}
 const grupy=[['Właściciele i administratorzy',['wlasciciel','administrator']],['Pracownicy',['pracownik']],['Trenerzy',['trener']],['Zawodnicy',['zawodnik']],['Klub',['klub']]]
 const bledy={400:'Sprawdź wpisane dane.',401:'Sesja wygasła albo dostęp się zmienił. Zaloguj się ponownie.',403:'Brak uprawnień do tej operacji.',
-  404:'Nie znaleziono.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',429:'Osiągnięto limit.'}
+  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',429:'Osiągnięto limit.'}
 const zarzadza=()=>['wlasciciel','administrator'].includes(kontekst?.rola)
 
 function el(rodzic,tag,tekst='',klasa=''){
@@ -83,14 +83,53 @@ function wybor(rodzic,nazwa,opcje){
 }
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'medium',timeStyle:'short'})
 function wyczysc(){
+  odnowiono=null
+  sessionStorage.removeItem('one-tozsamosc')
   zeton=null
   ja=null
   kontekst=null
   aktywna='Konto'
   sesjeOne.clear()
 }
-const zapamietaj=w=>{zeton=w.zeton;pierwsze=null}
+let odnowiono=null
+const zapamietaj=w=>{zeton=w.zeton;pierwsze=null;odnowiono=Date.now()}
 const kontoweLogowanie=()=>srodowisko.dostawcy.find(d=>d.publiczne)
+const zamknijKonto=async()=>{const d=kontoweLogowanie();if(d)await (await import('/logowanie.mjs')).zakonczSesje(d.publiczne)}
+async function zaloguj(d,w){
+  try{zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:d.nazwa,dowod:w.dowod}))}
+  catch(e){
+    // Logowanie się udało, więc odmowa One oznacza brak profilu.
+    if(e.kod!==401)throw e
+    pierwsze={dostawca:d.nazwa,dowod:w.dowod,nazwa:w.nazwa}
+  }
+}
+// Po przeładowaniu strony osoba wraca bez hasła, dopóki trwa jej sesja w BiegaMy.run.
+async function wznow(){
+  srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
+  const d=kontoweLogowanie()
+  if(!d||zeton)return
+  const {pamiec,swiezyDowod}=await import('/logowanie.mjs'),w=pamiec.jest()&&await swiezyDowod(d.publiczne)
+  if(w)await zaloguj(d,w)
+}
+// Sesja w One żyje pół godziny. Otwarta strona przedłuża ją co dziesięć minut świeżym żetonem.
+async function odnow(){
+  const d=srodowisko&&kontoweLogowanie()
+  if(!d||!zeton||odnowiono===null||Date.now()-odnowiono<600000)return
+  const {pamiec,swiezyDowod}=await import('/logowanie.mjs')
+  if(!pamiec.jest())return
+  const poprzednio=odnowiono
+  odnowiono=Date.now()
+  try{
+    const w=await swiezyDowod(d.publiczne)
+    if(!w)throw Object.assign(Error(),{kod:401})
+    await wejscie({typ:'odnow',dostawca:d.nazwa,dowod:w.dowod})
+  }catch(e){
+    if(e.kod!==401){odnowiono=poprzednio;return}
+    wyczysc()
+    await rysuj()
+    komunikat.textContent='Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.'
+  }
+}
 // Pola konta BiegaMy.run. Hasło idzie z przeglądarki wprost do dostawcy logowania, serwer One go nie widzi.
 function polaKonta(s,d){
   const email=pole(s,'E-mail',ostatniEmail),haslo=pole(s,'Hasło'),kod=pole(s,'Kod z aplikacji (jeśli go używasz)')
@@ -104,6 +143,16 @@ function polaKonta(s,d){
     haslo.value=kod.value=''
     return w
   }
+}
+async function otworzOne(){
+  let w
+  try{w=await wejscie({typ:'wejdz',org:kontekst.org,rola:kontekst.rola})}
+  catch(e){throw e.kod===403?Object.assign(Error('Ta rola nie ma ekranu w One. Zarządzasz nią tutaj.'),{kod:403}):e}
+  sessionStorage.setItem('one-wejscie',w.sesja)
+  sessionStorage.setItem('one-rola',JSON.stringify(kontekst))
+  const d=kontoweLogowanie()
+  if(d)sessionStorage.setItem('one-tozsamosc',JSON.stringify({zeton,dostawca:{nazwa:d.nazwa,publiczne:d.publiczne}}))
+  location.assign('/')
 }
 // Ponowne potwierdzenie osoby przed kopią danych i usunięciem konta.
 function potwierdzenie(s){
@@ -124,6 +173,39 @@ function pobierz(nazwa,tresc,typ){
   a.download=nazwa
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+// Zgoda w intervals.icu otwiera się w nowej karcie, bo sesja tej osoby żyje tylko w pamięci tej strony. Karta powrotu
+// oddaje kod kanałem widocznym wyłącznie dla tego samego adresu. Gdy kanał nie działa, kod można wkleić.
+async function polaczZegarek(ujawnienie){
+  const karta=window.open('about:blank','_blank')
+  let adres
+  try{adres=(await one('zegarek',{typ:'polacz',ujawnienie})).adres}catch(e){karta?.close();throw e}
+  const znak=new URL(adres).searchParams.get('state')
+  widok.replaceChildren()
+  const s=el(widok,'section'),kanal=new BroadcastChannel('biegamy-zegarek')
+  el(s,'h2','Zegarek')
+  if(karta){karta.opener=null;karta.location=adres}
+  else{
+    const a=el(s,'a','Otwórz intervals.icu')
+    Object.assign(a,{href:adres,target:'_blank',rel:'noopener'})
+  }
+  el(s,'p','Zgódź się w karcie intervals.icu i wróć tutaj.')
+  const wklejony=pole(s,'Jeśli po powrocie nic się nie dzieje, wklej kod z tamtej karty')
+  const {kod,stan,odmowa}=await new Promise(gotowe=>{
+    kanal.onmessage=e=>{
+      if(e.data?.typ!=='powrot'||e.data.stan&&e.data.stan!==znak)return
+      kanal.postMessage({typ:'odebrane'})
+      gotowe(e.data)
+    }
+    wklejony.addEventListener('input',()=>{const [k,z]=wklejony.value.trim().split('~');if(k&&z===znak)gotowe({kod:k,stan:z})})
+    const b=el(s,'button','Przerwij','drugi')
+    b.type='button'
+    b.addEventListener('click',()=>gotowe({odmowa:true}))
+  })
+  kanal.close()
+  if(odmowa||!kod)return 'Nie połączono zegarka.'
+  await one('zegarek',{typ:'powrot',kod,stan})
+  return 'Połączono zegarek. Pobieramy treningi.'
 }
 const zakresyModeracji={zdjecia:'Tylko zdjęcia',wszystko:'Zdjęcia i zgłoszenia'}
 const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem',
@@ -182,7 +264,7 @@ async function logowanie(){
       }
       return 'Profil One gotowy.'
     })
-    przycisk(s,'Wróć do logowania',async()=>{pierwsze=null},'drugi')
+    przycisk(s,'Wróć do logowania',async()=>{pierwsze=null;await zamknijKonto()},'drugi')
     return
   }
   const konto=kontoweLogowanie()
@@ -190,16 +272,19 @@ async function logowanie(){
     const s=el(widok,'section')
     el(s,'h2','Zaloguj się kontem BiegaMy.run')
     el(s,'p','Ten sam e-mail i hasło co w BiegaMy.run. Hasło trafia wprost do logowania BiegaMy.run, serwer One go nie widzi.','cichy')
-    const dowod=polaKonta(s,konto)
+    const dowod=polaKonta(s,konto),l=el(s,'label','Zapamiętaj mnie na tym urządzeniu'),trwale=el(l,'input')
+    trwale.type='checkbox'
+    el(s,'p','Nie zaznaczaj na wspólnym komputerze, na przykład w studiu.','cichy')
     const b=przycisk(s,'Zaloguj się',async()=>{
       const w=await dowod()
-      try{zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:konto.nazwa,dowod:w.dowod}))}
-      catch(e){
-        // Logowanie się udało, więc odmowa One oznacza brak profilu.
-        if(e.kod!==401)throw e
-        pierwsze={dostawca:konto.nazwa,dowod:w.dowod,nazwa:w.nazwa}
-      }finally{await w.zakoncz()}
+      try{await zaloguj(konto,w)}catch(e){await w.zakoncz();throw e}
+      const {pamiec}=await import('/logowanie.mjs')
+      pamiec.zapisz(w.odswiezenie,trwale.checked)
     })
+    if(konto.publiczne.zmianaHasla){
+      const a=el(el(s,'p','','cichy'),'a','Nie pamiętasz hasła? Zmień je w BiegaMy.run.')
+      Object.assign(a,{href:konto.publiczne.zmianaHasla,rel:'noopener'})
+    }
     s.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')b.click()})
   }
   const probni=docelowi.filter(d=>!d.publiczne)
@@ -246,14 +331,8 @@ const sekcje={
     }
     if(!ja.wzmocnione&&ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola)))
       el(s,'p','Role z dostępem do danych innych osób otwiera logowanie z kodem z aplikacji. Włącz drugi składnik w ustawieniach konta BiegaMy.run i zaloguj się ponownie.')
-    if(kontekst)przycisk(s,'Otwórz One',async()=>{
-      let w
-      try{w=await wejscie({typ:'wejdz',org:kontekst.org,rola:kontekst.rola})}
-      catch(e){throw e.kod===403?Object.assign(Error('Ta rola nie ma ekranu w One. Zarządzasz nią tutaj.'),{kod:403}):e}
-      sessionStorage.setItem('one-wejscie',w.sesja)
-      location.assign('/')
-    })
-    przycisk(s,'Wyloguj',async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc()},'drugi')
+    if(kontekst)przycisk(s,'Otwórz One',otworzOne)
+    przycisk(s,'Wyloguj',async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()},'drugi')
   },
   async 'Moje dane'(s){
     const m=await wejscie({typ:'mojeDane'})
@@ -283,6 +362,7 @@ const sekcje={
       const w=await potwierdz(q=>wejscie({typ:'usunKonto',konto:m.numer,...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()}))
       wyczysc()
       ostatniEmail=''
+      await zamknijKonto()
       return w.gotowe?'Konto One i jego dane zostały usunięte.':'Konto One zostało zamknięte. Usuwanie danych dokończy się automatycznie.'
     },'grozny')
   },
@@ -460,6 +540,62 @@ const sekcje={
     const lista=el(s,'ul')
     for(const h of z.historia.slice(-30).reverse())el(lista,'li',kiedy(h.czas)+' · '+(nazwyZakresow[h.zakres]??h.zakres)+' · '+h.stan+' · wersja '+h.wersja)
   },
+  async Zegarek(s){
+    const z=await one('zegarek',{typ:'stan'}),pol=z.polaczenie
+    const km=w=>w.metry===null?'bez szczegółów':(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+    const dwie=n=>String(n).padStart(2,'0'),zegar=t=>Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60)
+    // Czas w ruchu, jak w BiegaMy.run. Garmin wymaga podpisu z modelem przy swoich danych.
+    const opis=w=>[w.dzien,w.rodzaj,w.metry===0?'':km(w),w.ruch||w.czas?zegar(w.ruch??w.czas):'',w.urzadzenie].filter(Boolean).join(' · ')
+    el(s,'h2','Zegarek')
+    if(!z.wlaczone){el(s,'p','Połączenie z zegarkiem nie jest jeszcze włączone.');return}
+    if(pol?.stan!=='czynne'){
+      if(pol?.blad)el(s,'p',pol.blad)
+      el(s,'p','Garmin, Coros, Polar, Suunto i inne zegarki łączą się przez intervals.icu. Zanim się zgodzisz:')
+      const lista=el(s,'ul')
+      for(const t of z.ujawnienie.punkty)el(lista,'li',t)
+      przycisk(s,'Zgadzam się i łączę zegarek',()=>polaczZegarek(z.ujawnienie.wersja))
+      return
+    }
+    if(!pol.tu){
+      el(s,'p','Twój zegarek zasila dziennik w innej organizacji.')
+      przycisk(s,'Używaj go w tej organizacji',async()=>{await one('zegarek',{typ:'przelacz'});return 'Pobieramy treningi do tej organizacji.'})
+    }else{
+      el(s,'p',z.trwa?'Pobieramy treningi…':pol.ostatnio?'Ostatnio sprawdzono '+kiedy(pol.ostatnio)+'.':'Połączono. Pierwsze pobranie czeka w kolejce.')
+      if(pol.blad)el(s,'p',pol.blad)
+      if(pol.przerwaDo)el(s,'p','intervals.icu prosi o przerwę do '+kiedy(pol.przerwaDo)+'.')
+      if(!pol.historia&&!z.trwa)el(s,'p','Starsza historia dociągnie się przy następnym pobraniu.','cichy')
+      el(s,'p','W dzienniku: '+z.liczby.wDzienniku+' · inne dyscypliny: '+z.liczby.inne+' · bez szczegółów: '+z.liczby.bezSzczegolow)
+      const a=el(s,'div','','akcje')
+      przycisk(a,'Pobierz teraz',async()=>{await one('zegarek',{typ:'synchronizuj'});return 'Pobieramy treningi.'})
+      przycisk(a,'Pobierz całą historię',async()=>{await one('zegarek',{typ:'historia'});return 'Pobieramy treningi z ośmiu lat.'},'drugi')
+      if(z.trwa)setTimeout(()=>{if(aktywna==='Zegarek'&&widok.getAttribute('aria-busy')==='false')void rysuj().catch(()=>{})},1500)
+    }
+    if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
+    for(const w of z.czekaja){
+      const r=el(s,'div','','wiersz')
+      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>k.dzien+' · '+km(k)).join(', ')+'.')
+      const a=el(r,'span','','akcje'),wybierz=wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})
+      przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
+      przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')
+    }
+    if(z.uwagi.length)el(s,'h3','Zmiany u źródła')
+    for(const w of z.uwagi){
+      const r=el(s,'div','','wiersz'),ukryj=['zniknęła u źródła','inny rodzaj'].includes(w.uwaga)
+      el(r,'span',opis(w)+'. '+{'zniknęła u źródła':'Tego treningu nie ma już w intervals.icu. W dzienniku nadal jest.','inny rodzaj':'W intervals.icu to już nie jest bieg. W dzienniku nadal jest.',
+        'inny start':'W intervals.icu zmieniła się godzina startu. Dziennik zachowuje pierwszą.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
+      if(ukryj)przycisk(r,'Ukryj w dzienniku',async()=>{await one('koryguj',{wersja:z.dziennik,id:w.id,dostawca:'intervals',operacja:'wycofaj'});await one('zegarek',{typ:'synchronizuj'}).catch(()=>{});return 'Ukryto wpis.'},'grozny')
+    }
+    if(z.ostatnie.length){
+      el(s,'h3','Ostatnie treningi z zegarka')
+      const lista=el(s,'ul')
+      for(const w of z.ostatnie)el(lista,'li',opis(w)+(w.stan==='inna'?' · poza dziennikiem biegów':''))
+    }
+    el(s,'p','Rozłączenie kończy pobieranie i odwołuje dostęp w intervals.icu. Treningi, które już masz, zostają.','cichy')
+    przycisk(s,'Rozłącz zegarek',async()=>{
+      const w=await one('zegarek',{typ:'odlacz'})
+      return w.odwolane?'Rozłączono zegarek.':'Rozłączono. Odwołanie w intervals.icu ponowimy automatycznie.'
+    },'grozny')
+  },
   async Podopieczni(s){
     const lista=await gen({typ:'podopieczni'})
     el(s,'h2','Podopieczni')
@@ -498,7 +634,7 @@ function dostepne(){
   if(!kontekst)return lista
   lista.push('Organizacja')
   if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')
-  if(kontekst.rola==='zawodnik')lista.push('Zgody')
+  if(kontekst.rola==='zawodnik')lista.push('Zgody','Zegarek')
   if(kontekst.rola==='trener')lista.push('Podopieczni')
   lista.push('Historia','Powiadomienia')
   return lista
@@ -524,5 +660,16 @@ async function rysuj(){
   }
   await sekcje[aktywna](el(widok,'section'))
 }
+async function start(){
+  // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli.
+  const doOne=location.hash==='#one'
+  if(doOne)history.replaceState(null,'',location.pathname)
+  await wznow()
+  if(doOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola'))}catch{}
+  await rysuj()
+  if(doOne&&zeton&&kontekst)await otworzOne()
+}
 widok.setAttribute('aria-busy','true')
-rysuj().catch(e=>{komunikat.textContent=e.message}).finally(()=>widok.setAttribute('aria-busy','false'))
+start().catch(async e=>{if(!widok.childElementCount)await rysuj().catch(()=>{});komunikat.textContent=e.message}).finally(()=>widok.setAttribute('aria-busy','false'))
+setInterval(()=>void odnow(),30000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void odnow()})

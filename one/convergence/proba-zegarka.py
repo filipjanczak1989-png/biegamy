@@ -1,0 +1,116 @@
+"""Zegarek w Control Center, w prawdziwym Chromium: informacja o danych, zgoda u próbnego intervals.icu w nowej karcie,
+powrót, lista treningów, decyzja o parze z dwóch urządzeń, wklejenie kodu bez wspólnego kanału i rozłączenie.
+Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
+from pathlib import Path
+from subprocess import Popen, PIPE
+from playwright.sync_api import sync_playwright, expect
+import json, os
+
+zrzuty = os.environ.get('BM_ZRZUTY')
+obce, bledy, adresy = [], [], []
+
+def karta(b, szer, wys, bez_kanalu=False):
+    k = b.new_context(viewport={'width': szer, 'height': wys})
+    if bez_kanalu:
+        k.add_init_script('window.BroadcastChannel=class{postMessage(){}close(){}}')
+    def trasa(route):
+        u = route.request.url
+        if u.startswith(url + '/') or u.startswith(icu + '/'):
+            adresy.append((u, route.request.post_data or ''))
+            return route.continue_()
+        obce.append(u)
+        route.abort()
+    k.route('**/*', trasa)
+    k.on('page', lambda p: (p.on('console', lambda m: bledy.append(m.text) if m.type == 'error' else None), p.on('pageerror', lambda e: bledy.append(str(e)))))
+    return k.new_page()
+
+def klik(p, nazwa):
+    p.get_by_role('button', name=nazwa, exact=True).first.click()
+    expect(p.locator('#widok')).to_have_attribute('aria-busy', 'false', timeout=20000)
+
+def zakladka(p, nazwa):
+    p.locator('#zakladki').get_by_role('button', name=nazwa, exact=True).click()
+    expect(p.locator('#zakladki button[aria-current=page]')).to_have_text(nazwa)
+
+def foto(p, nazwa):
+    if zrzuty:
+        p.screenshot(path=str(Path(zrzuty) / (nazwa + '.png')), full_page=True)
+
+def wejdz(p, dowod):
+    p.goto(url + '/genesis')
+    p.get_by_label('Dowód logowania').first.fill(dowod)
+    klik(p, 'Wejdź')
+    zakladka(p, 'Zegarek')
+
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
+    try:
+        url = serwer.stdout.readline().strip()
+        dowody = json.loads(serwer.stdout.readline())
+        icu = serwer.stdout.readline().strip()
+        assert url.startswith('http://127.0.0.1:') and icu.startswith('http://127.0.0.1:'), (url, icu)
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None)
+            a = karta(b, 390, 844)
+            wejdz(a, dowody['b2'][0])
+            widok = a.locator('#widok')
+            expect(widok).to_contain_text('Nie zapisujemy tętna, snu, tras ani notatek.')
+            foto(a, 'zegarek-przed')
+            with a.context.expect_page() as nowa:
+                a.get_by_role('button', name='Zgadzam się i łączę zegarek').click()
+            z = nowa.value
+            expect(z.locator('h1')).to_have_text('Próbny intervals.icu')
+            assert z.evaluate('window.opener') is None, 'obca strona nie dostaje dostępu do naszej karty'
+            expect(widok).to_contain_text('Zgódź się w karcie intervals.icu i wróć tutaj.')
+            z.get_by_role('link', name='Zezwól jako').first.click()
+            expect(z.locator('#co')).to_have_text('Gotowe. Wróć do karty BiegaMy One, tę możesz zamknąć.')
+            assert z.url == url + '/zegarek', 'kod znika z paska adresu: ' + z.url
+            foto(z, 'zegarek-powrot')
+            z.close()
+            expect(a.locator('#komunikat')).to_have_text('Połączono zegarek. Pobieramy treningi.')
+            expect(widok).to_contain_text('Czekają na Twoją decyzję', timeout=20000)
+            expect(widok).to_contain_text('Garmin fenix 7')
+            expect(widok).to_contain_text('Rower · 31,2 km')
+            expect(widok).to_contain_text('COROS PACE 3')
+            expect(widok).to_contain_text('W dzienniku: 61 · inne dyscypliny: 2 · bez szczegółów: 1')
+            assert a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'strona nie wystaje poza telefon'
+            foto(a, 'zegarek-lista')
+            klik(a, 'To ten sam trening')
+            expect(a.locator('#komunikat')).to_have_text('Został jeden wpis.')
+            expect(widok).not_to_contain_text('Czekają na Twoją decyzję')
+            klik(a, 'Pobierz teraz')
+            expect(widok).to_contain_text('Ostatnio sprawdzono', timeout=20000)
+            klik(a, 'Rozłącz zegarek')
+            expect(a.locator('#komunikat')).to_have_text('Rozłączono zegarek.')
+            expect(widok).to_contain_text('Zanim się zgodzisz')
+
+            # Przeglądarka, w której karty się nie słyszą (aplikacja na iPhonie): kod przenosi się ręcznie.
+            c = karta(b, 1100, 900, bez_kanalu=True)
+            wejdz(c, dowody['f1'][0])
+            with c.context.expect_page() as nowa:
+                c.get_by_role('button', name='Zgadzam się i łączę zegarek').click()
+            z = nowa.value
+            z.get_by_role('link', name='Zezwól jako').first.click()
+            expect(z.get_by_label('Kod łączenia')).to_be_visible(timeout=10000)
+            kod = z.get_by_label('Kod łączenia').input_value()
+            foto(z, 'zegarek-kod')
+            pole = c.get_by_label('wklej kod z tamtej karty')
+            pole.fill('zly-kod~zly-znak')
+            expect(c.locator('#widok')).to_contain_text('Zgódź się w karcie intervals.icu')
+            pole.fill(kod)
+            expect(c.locator('#widok')).to_contain_text('W dzienniku: 61', timeout=20000)
+            klik(c, 'Rozłącz zegarek')
+            # Rezygnacja nie zostawia połączenia.
+            with c.context.expect_page():
+                c.get_by_role('button', name='Zgadzam się i łączę zegarek').click()
+            c.get_by_role('button', name='Przerwij').click()
+            expect(c.locator('#komunikat')).to_have_text('Nie połączono zegarka.')
+            b.close()
+        assert not obce, obce
+        assert not bledy, bledy
+        # Token i sekret aplikacji nie przechodzą przez przeglądarkę.
+        assert not [u for u in adresy if 'sekret' in u[0] + u[1] or 'zt-' in u[0] + u[1]]
+        assert not [u for u in adresy if u[0].startswith(icu) and '/api/' in u[0]], 'przeglądarka rozmawia z intervals.icu tylko na stronie zgody'
+        print('PROBA zegarek: zgoda, powrót, lista, decyzja, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0')
+    finally:
+        serwer.stdin.close()
+        serwer.wait(timeout=20)

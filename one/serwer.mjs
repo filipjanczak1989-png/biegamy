@@ -31,6 +31,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
   const portSkrzynki=bazaHeritage&&tozsamosc?portOne(bazaHeritage):null
   const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
+  const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
     const k=p.kontekst(sesja)
     let lista=[],wstrzymane=false
@@ -45,7 +47,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const aktualna=()=>{if(p.kontekst(sesja).rewizja!==uchwyt.rewizja)throw Object.assign(Error(),{kod:409})}
     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
   }
-  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs']]:[])
+  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs']]:[])
   // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
   const czuwanie=new Map()
@@ -97,8 +99,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     try{if(odbior(req,res))return}
     catch{return res.writeHead(503).end()}
     if(skladnik(req,res))return
-    if(req.method==='GET'&&strony.has(req.url)){
-      const f=strony.get(req.url)
+    // Powrót z intervals.icu niesie kod w adresie. Strona sama go z niego usuwa.
+    const strona=req.url.startsWith('/zegarek?')?'/zegarek':req.url
+    if(req.method==='GET'&&strony.has(strona)){
+      const f=strony.get(strona)
       const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
       const wydawcy=tozsamosc.wydawcy()
       if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
@@ -109,10 +113,29 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const typ={html:'text/html',mjs:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp'}[f.split('.').at(-1)]
       try{
         const plik=readFileSync(new URL(f,import.meta.url))
-        const wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
+        let wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
+        // Przy logowaniu kontem BiegaMy.run otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
+        const wydawcy=f==='index.html'&&tozsamosc?.wydawcy()||[]
+        if(wydawcy.length){
+          wynik=wynik.toString().replace('<script type="module" src="/panel.mjs">','<script type="module" src="/odnawianie.mjs"></script>\n$&')
+          res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
+        }
         return res.writeHead(200,{'Content-Type':typ}).end(wynik)
       }
       catch{return res.destroy()}
+    }
+    // Powiadomienie od intervals.icu przychodzi z serwera, bez strony i bez sesji. Uwierzytelnia je sekret w treści.
+    if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){
+      res.setHeader('Content-Type','application/json')
+      try{
+        let tresc=''
+        req.setEncoding('utf8')
+        for await(const fragment of req){
+          tresc+=fragment
+          if(tresc.length>1000000)return res.writeHead(413).end('{}')
+        }
+        return res.end(JSON.stringify(zegarek.powiadomienie(JSON.parse(tresc))))
+      }catch(e){return res.writeHead(e.kod??400).end('{}')}
     }
     if(req.method!=='POST'||!['/v1','/v1/foto'].includes(req.url)||req.headers.origin!=='http://'+host||
        req.headers['content-type']!=='application/json') return res.writeHead(403).end()
@@ -142,6 +165,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(klucze.length>1||klucze.some(k=>k!=='nr')||(q.nr!==undefined&&typeof q.nr!=='string'))return res.writeHead(400).end('{}')
         wynik=await zdarzeniaSkrzynki(sesja,uchwyt,q.nr)
       }
+      else if(typ==='zegarek'&&tozsamosc){
+        p.kontekst(sesja)
+        wynik=zegarek?await zegarek.polecenie(sesja,rewizja,q):{wlaczone:false}
+      }
       else if(typ==='wygaszanie'&&tozsamosc?.wygaszanie){
         p.kontekst(sesja)
         wynik=tozsamosc.wygaszanie.raport()
@@ -166,7 +193,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       // Poza laboratorium wchodzi się wyłącznie kontem, przez stronę /genesis.
       else if(typ==='czyKod')wynik=tozsamosc&&!tozsamosc.laboratorium?'konto':!!bilety
       // Convergence: wejście przez dostawcę uwierzytelnienia, bez sesji One.
-      else if(typ==='wejscie'&&tozsamosc)wynik=tozsamosc.wejscie(p,q)
+      else if(typ==='wejscie'&&tozsamosc){
+        await tozsamosc.przedWejsciem(q)
+        wynik=tozsamosc.wejscie(p,q)
+      }
       // Kod operatora jest wyłącznie laboratoryjny. Tryb docelowy go nie przyjmuje.
       else if(typ==='demo'&&tozsamosc&&!tozsamosc.laboratorium)return res.writeHead(403).end('{}')
       // Lista kont jest wewnętrzna. Podgląd wywołuje wyłącznie klub.koryguj.

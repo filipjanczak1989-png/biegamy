@@ -1,12 +1,13 @@
 import {statfsSync} from 'node:fs'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import http from 'node:http'
+import {obejmuje} from './usuniecia.mjs'
 
 // Nadzór: jedna odpowiedź na pytanie, czy One działa i czy da się go odtworzyć. Na zewnątrz wychodzi tylko
 // słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
 const H=3600000
-export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,progi={}}){
-  const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,...progi}
+export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,zegarek=null,lustro=null,rejestr=null,progi={}}){
+  const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,odwolania:5,swiadek:H/2,lustro:26*H,...progi}
   const petla=monitorEventLoopDelay({resolution:20})
   petla.enable()
   const od=zegar()
@@ -25,7 +26,21 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
     pytaj('klucze',()=>{
       const k=klucze()
       s.klucze={kluczy:k.kluczy,udane:k.udane}
-      return !k.kluczy||teraz-k.udane>p.klucze?'klucze logowania są nieaktualne':null
+      return !k.kluczy||teraz-k.udane>p.klucze?'logowanie nie odpowiada':null
+    })
+    // Same liczby. Odwołanie dostępu może czekać na intervals.icu, ale nie w nieskończoność.
+    if(zegarek)pytaj('zegarek',()=>{
+      s.zegarek=zegarek()
+      return s.zegarek.odwolania>p.odwolania?'odwołania dostępu do zegarków czekają: '+s.zegarek.odwolania:null
+    })
+    // Kopia w drugiej lokalizacji i świadek usunięć. Usunięcie znane tylko temu serwerowi zginęłoby razem z nim.
+    if(lustro)pytaj('druga lokalizacja',()=>{
+      const l=lustro(),lista=rejestr(),ostatnie=lista.at(-1)?.czas??0
+      s.lustro={kopie:l?.kopie?.czas??null,swiadek:l?.swiadek?.czas??null,usuniec:lista.length,potwierdzonych:l?.swiadek?.numer??null}
+      if(!l?.swiadek||!l.kopie)return teraz-od>p.swiadek?'druga lokalizacja albo świadek usunięć jeszcze nie działa':null
+      if(!obejmuje(lista,l.swiadek))return 'świadek zna usunięcia, których nie ma w rejestrze'
+      if(l.swiadek.numer<lista.length&&teraz-ostatnie>p.swiadek)return 'świadek nie potwierdził ostatnich usunięć kont'
+      return teraz-l.swiadek.czas>p.lustro||teraz-l.kopie.czas>p.lustro?'druga lokalizacja jest nieaktualna':null
     })
     pytaj('miejsce',()=>{
       const d=statfsSync(katalog)

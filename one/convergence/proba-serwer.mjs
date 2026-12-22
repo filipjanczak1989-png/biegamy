@@ -1,7 +1,11 @@
 // Serwer do prób przeglądarkowych: katalog tymczasowy, dane syntetyczne, lokalny dostawca testowy.
 // Druga linia wyjścia to dowody logowania dla kont próbnych i dwóch nowych osób. Każdy dowód działa raz.
 // Z argumentem --konta działa logowanie kontem BiegaMy.run u próbnego wydawcy, w trybie docelowym, bez dostawcy testowego.
+// Z argumentem --zegarek działa próbny intervals.icu na tym komputerze, ze zmyślonymi treningami. Trzecia linia to jego adres.
 import {mkdtempSync,rmSync} from 'node:fs'
+import net from 'node:net'
+import {once} from 'node:events'
+import {createInterface} from 'node:readline'
 import {tmpdir} from 'node:os'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
@@ -21,6 +25,8 @@ import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,zrodloKluczy,pobieranieKluczy} from '../genesis/dostawca-biegamy.mjs'
 import {wydawcaProbny,nowySekret} from './wydawca-probny.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
+import {odlozOdwolanie,zegarekIntervals} from './intervals.mjs'
+import {intervalsProbny,treningiProbne} from './intervals-probny.mjs'
 
 const konta=process.argv.includes('--konta')
 const dir=mkdtempSync(join(tmpdir(),'centrum-'))
@@ -46,10 +52,27 @@ if(konta){
   for(const konto of znane)g.powiazKonto(SYSTEM,{konto,dostawca:'test',podmiot:'sub-'+konto})
   opis=Object.fromEntries([...znane,'nowa','druga'].map(k=>[k,Array.from({length:6},()=>dostawca.wystaw('sub-'+k,{waznosc:3600000}))]))
 }
+let icu=null,ustawienia=null,port=0,straznik=null
+if(process.argv.includes('--zegarek')){
+  icu=intervalsProbny()
+  const wolny=net.createServer().listen(0,'127.0.0.1')
+  await once(wolny,'listening')
+  port=wolny.address().port
+  wolny.close()
+  await icu.start()
+  treningiProbne(icu)
+  ustawienia={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:'+port+'/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
+}
 const heritage=new DatabaseSync(pliki.heritage)
-var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub),null,heritage,
-  tozsamosc(g,dane,{demo:true,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki}),
+var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{}),null,heritage,
+  tozsamosc(g,dane,{demo:true,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>ustawienia&&odlozOdwolanie(pliki.klub,ustawienia.klucz,k)}),
     uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta})}))
-http.listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+http.address().port+'\n'+JSON.stringify(opis)))
-process.stdin.once('end',()=>{http.closeAllConnections();http.close(async()=>{await wydawca?.zamknij();rmSync(dir,{recursive:true,force:true});process.exit(0)})})
-process.stdin.resume()
+http.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+http.address().port+'\n'+JSON.stringify(opis)+(icu?'\n'+icu.adresy().zgoda.replace('/oauth/authorize',''):'')))
+process.stdin.once('end',async()=>{await straznik?.zatrzymaj();http.closeAllConnections();http.close(async()=>{await wydawca?.zamknij();await icu?.zamknij();rmSync(dir,{recursive:true,force:true});process.exit(0)})})
+// Polecenia dla próby kont: zmiana hasła i blokada u próbnego wydawcy, tak jakby zrobiła je osoba albo obsługa w BiegaMy.run.
+if(wydawca)createInterface({input:process.stdin}).on('line',t=>{
+  const [co,email,...reszta]=t.split(' ')
+  if(co==='haslo')wydawca.zmienHaslo(email,reszta.join(' '))
+  if(co==='sesje')console.log(wydawca.otwarteSesje())
+})
+else process.stdin.resume()

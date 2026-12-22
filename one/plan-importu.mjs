@@ -39,7 +39,8 @@ function zestaw(plany,wpisy){
   return wpisy.map(w=>{
     wymagaj(['gps','sprzet','recznie'].includes(w.zrodlo))
     const data=dzien(w.utc)
-    if(w.dostawca==='fit'||w.wersja){
+    // Bieg z zegarka przychodzi bez wskazania planu, jak w produkcji. Dzień i reguła wyboru są te same co w domknij-plan.
+    if(w.dostawca==='fit'||w.wersja&&w.dostawca!=='intervals'){
       const id=celeFit.get(w)??null
       return {id:w.id,dostawca:w.dostawca,metry:w.metry,data,domkniecie:id,planned_training_id:id}
     }

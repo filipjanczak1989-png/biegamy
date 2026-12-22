@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
-import {generateKeyPairSync} from 'node:crypto'
+import {generateKeyPairSync,randomBytes} from 'node:crypto'
 import http from 'node:http'
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -12,7 +12,9 @@ import {DatabaseSync} from 'node:sqlite'
 import {wydawcaProbny,totp,nowySekret} from './convergence/wydawca-probny.mjs'
 import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
 import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
-import {plikiW,sprawdzKopie,spisKopii} from './hosting/kopie.mjs'
+import {plikiW,sprawdzKopie,spisKopii,zatrzymajWKwarantannie} from './hosting/kopie.mjs'
+import {nadzor} from './hosting/nadzor.mjs'
+import {glowa} from './hosting/usuniecia.mjs'
 
 const kod=k=>e=>e.kod===k
 const katalogi=t=>{
@@ -36,7 +38,8 @@ const wejscie=async(port,q)=>{
 test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprząta też kopie, zdrowie bez danych osób',async t=>{
   const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[]
   t.after(()=>w.zamknij())
-  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},commit:'a'.repeat(40),pisz:x=>dziennik.push(x)}
+  const kluczKopii=randomBytes(32).toString('hex'),klucz=Buffer.from(kluczKopii,'hex')
+  const opcje={tryb:'proba',katalog:bazy,kopie,kluczKopii,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},commit:'a'.repeat(40),pisz:x=>dziennik.push(x)}
   let u=await gospodarz(opcje)
   t.after(()=>u.stop())
   const d=(await wejscie(u.port,{typ:'dostawcy'})).j
@@ -59,7 +62,7 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   await u.oczyszczone()
   assert.equal((await stan('/zdrowie'))[0],200)
   for(const k of spisKopii(kopie)){
-    assert.ok(sprawdzKopie(k.katalog).ok)
+    assert.ok(sprawdzKopie(k.katalog,{klucz}).ok,'oczyszczona kopia ma podpis serwera')
     for(const f of readdirSync(k.katalog))assert.ok(!readFileSync(join(k.katalog,f)).includes('Ania'),k.nazwa+'/'+f)
   }
   const wszystko=JSON.stringify(dziennik)
@@ -67,7 +70,7 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   assert.ok(['start','kopia-gotowa','konto-usuniete','kopie-oczyszczone'].every(co=>dziennik.some(x=>x.co===co)))
   // Wniosek złożony poza One: operator wykonuje polecenie w innym procesie, a serwer pracuje dalej.
   const druga=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,ania),nazwa:'Ania Znikająca'})).j
-  const polecenie=(...a)=>spawnSync(process.execPath,['--no-warnings',join(import.meta.dirname,'hosting','polecenie.mjs'),...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})
+  const polecenie=(...a)=>spawnSync(process.execPath,['--no-warnings',join(import.meta.dirname,'hosting','polecenie.mjs'),...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw',BIEGAMY_ONE_KLUCZ_KOPII:kluczKopii}})
   assert.equal(polecenie('usun',bazy,druga.konto,'decyzja-uzytkownika').status,1,'operator nie podszywa się pod decyzję osoby')
   assert.equal(polecenie('usun',bazy,druga.konto,'decyzja-operatora').status,0)
   assert.equal((await wejscie(u.port,{typ:'ja',zeton:druga.zeton})).s,401,'dostęp znika od razu')
@@ -80,6 +83,16 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   assert.match(polecenie('operator',bazy,wiola.konto).stderr,/Operator już jest/)
   assert.match(polecenie('usun',bazy,wiola.konto,'decyzja-operatora').stderr,/Ostatni operator/)
   assert.equal(polecenie('cos').status,2)
+  // Odtworzenie poleceniem: świadek przepuszcza, jego brak kończy się kwarantanną, a serwer jej nie otwiera.
+  const ostatnia=spisKopii(kopie).at(-1).katalog,swiadek=JSON.parse(polecenie('swiadek',kopie).stdout),nowe=bazy+'-nowe',noweKopie=kopie+'-nowe'
+  assert.match(swiadek,/^2:[0-9a-f]{64}$/)
+  assert.match(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie,'nie wiem').stderr,/liczba:skrót/)
+  assert.equal(JSON.parse(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie,swiadek).stdout).kwarantanna,false)
+  assert.equal(JSON.parse(polecenie('swiadek',noweKopie).stdout),swiadek)
+  assert.equal(JSON.parse(polecenie('odtworz',ostatnia,nowe+'2',kopie,noweKopie,'bez-swiadka','świadek nie odpowiada').stdout).kwarantanna,true)
+  await assert.rejects(gospodarz({...opcje,katalog:nowe+'2',kopie:noweKopie}),e=>e.kod===503&&/kwarantannie/.test(e.message))
+  assert.match(polecenie('zwolnij',nowe+'2',noweKopie,'bez-swiadka','krótko').stderr,/oświadczenie/)
+  assert.equal(JSON.parse(polecenie('zwolnij',nowe+'2',noweKopie,swiadek).stdout).podstawa,'świadek')
   // Restart: te same dane, świeża kopia nie jest robiona bez potrzeby.
   const kopii=spisKopii(kopie).length
   await u.stop()
@@ -104,10 +117,46 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   for(const klucze of [{keys:[]},{keys:[{kty:'oct',alg:'HS256',kid:'h',k:'AAAA'}]},{keys:[{...generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({format:'jwk'}),alg:'ES256',kid:'p'}]}]){
     const zly=http.createServer((req,res)=>res.end(JSON.stringify(klucze))).listen(0,'127.0.0.1')
     await once(zly,'listening')
-    await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:'http://127.0.0.1:'+zly.address().port+'/auth/v1'}}),kod(503))
+    await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:'http://127.0.0.1:'+zly.address().port+'/auth/v1',sprawdzanie:'klucz'}}),kod(503))
     zly.close()
   }
+  // Pytanie do wydawcy wymaga klucza publikowalnego i żywego wydawcy.
+  for(const logowanie of [{wydawca:adres},{wydawca:adres,klucz:'inny-klucz'},{wydawca:adres,klucz:'sb_secret_wklejony'},{wydawca:adres,klucz:w.kluczPubliczny,sprawdzanie:'ufaj'},
+    {wydawca:'http://127.0.0.1:1/auth/v1',klucz:w.kluczPubliczny}])await assert.rejects(gospodarz({...opcje,logowanie}),kod(503),JSON.stringify(logowanie))
   assert.ok(!existsSync(join(bazy,'genesis.sqlite')),'odmowa startu nie zostawia pustych baz')
+  // Środowisko testowe: osobny projekt, nigdy produkcyjny, z kluczem kopii i drugą lokalizacją.
+  const proj=ref=>({wydawca:'https://'+ref+'.supabase.co/auth/v1',klucz:'sb_publishable_x'}),test=o=>gospodarz({...opcje,tryb:'test',kluczKopii:'0'.repeat(64),lustro:join(bazy,'stan.json'),...o})
+  for(const ref of ['afqojgkaveykxbltxzwm','AFQOJGKAVEYKXBLTXZWM'])await assert.rejects(test({logowanie:proj(ref)}),e=>/produkcyjnym/.test(e.message))
+  for(const brak of [{kluczKopii:null},{lustro:null},{kluczKopii:'krótki'}])await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),kod(503))
+  await assert.rejects(test({logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),kod(503),'poza laboratorium tylko https')
+  mkdirSync(bazy,{recursive:true})
+  zatrzymajWKwarantannie(bazy,'próba')
+  await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>/kwarantannie: próba/.test(e.message))
+})
+
+test('nadzór: druga lokalizacja i świadek usunięć mają swoje terminy',t=>{
+  const {dir}=katalogi(t),H=3600000,czas={ms:1e12},lista=[],stan={lustro:null}
+  const n=nadzor({zegar:()=>czas.ms,commit:'x',katalog:dir,kopie:()=>({ostatnia:czas.ms,wynik:'ok',nieoczyszczone:0}),zalegle:()=>0,klucze:()=>({kluczy:1,udane:czas.ms}),dziennik:()=>1,
+    lustro:()=>stan.lustro,rejestr:()=>lista,progi:{opoznienie:1e9,miejsce:0}})
+  t.after(()=>n.zamknij())
+  const uwagi=()=>n.sprawdz().uwagi,pelne=()=>{stan.lustro={swiadek:{...glowa(lista),czas:czas.ms},kopie:{czas:czas.ms,ile:1}}}
+  assert.deepEqual(uwagi(),[],'zaraz po starcie')
+  czas.ms+=H
+  assert.deepEqual(uwagi(),['druga lokalizacja albo świadek usunięć jeszcze nie działa'])
+  pelne()
+  assert.deepEqual(uwagi(),[])
+  lista.push({konto:'kaaaaaaaaaaaa',czas:czas.ms})
+  assert.deepEqual(uwagi(),[],'świadek ma pół godziny')
+  czas.ms+=H
+  assert.deepEqual(uwagi(),['świadek nie potwierdził ostatnich usunięć kont'])
+  assert.ok(!JSON.stringify(n.sprawdz()).includes('kaaaaaaaaaaaa'))
+  pelne()
+  assert.deepEqual(uwagi(),[])
+  czas.ms+=27*H
+  assert.deepEqual(uwagi(),['druga lokalizacja jest nieaktualna'])
+  pelne()
+  lista[0].czas++
+  assert.deepEqual(uwagi(),['świadek zna usunięcia, których nie ma w rejestrze'])
 })
 
 // Wydania próbne to cienkie katalogi, które uruchamiają prawdziwego gospodarza z tego repozytorium.
@@ -128,7 +177,7 @@ process.once('SIGTERM',()=>u.stop().then(()=>process.exit(0)))
 process.on('message',()=>process.send(u.kopia('na-zadanie')))`)
   }
   const uruchom=async(plik,katalog,cel)=>{
-    const p=spawn(process.execPath,['--no-warnings',plik,JSON.stringify({tryb:'proba',katalog,kopie:cel,logowanie:{wydawca:adres}})],{stdio:['ignore','pipe','ignore','ipc']})
+    const p=spawn(process.execPath,['--no-warnings',plik,JSON.stringify({tryb:'proba',katalog,kopie:cel,logowanie:{wydawca:adres,klucz:w.kluczPubliczny}})],{stdio:['ignore','pipe','ignore','ipc']})
     const start=await Promise.race([once(p.stdout,'data').then(([x])=>JSON.parse(x)),once(p,'exit').then(()=>null)])
     return {p,start}
   }

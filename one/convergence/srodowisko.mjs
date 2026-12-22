@@ -18,6 +18,7 @@ import {dostawcaOperatora} from './wejscie.mjs'
 import {bilety} from '../bilety.mjs'
 import {nadzor} from '../heritage/publikacje.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
+import {odlozOdwolanie,zegarekIntervals} from './intervals.mjs'
 import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 
 // Cel tygodnia i tempo nowej osoby podstawia próba. One nie ma polecenia, które by je ustawiało,
@@ -25,7 +26,8 @@ import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
 // moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.
-export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
+// zegarek: {ustawienia, zegar?} próbnego intervals.icu. Bez niego połączenia z zegarkiem nie ma.
+export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegarek}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -33,17 +35,17 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const pliki=Object.fromEntries(['klub','heritage','proba','serie'].map(n=>[n,join(dir,n+'.sqlite')]))
   const zgloszenia=[]
-  let http,origin,g
+  let http,origin,g,straznik=null
   // Numer konta nadaje Genesis. Próba może podać czytelny numer dla następnej rejestracji.
   const numery=[]
   async function start(przygotuj){
     g=genesis(join(dir,'genesis.sqlite'))
     przygotuj?.(g)
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
-    const uslugi=klub(join(dir,'klub.sqlite'))
+    const uslugi=klub(join(dir,'klub.sqlite'),zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
     const wspolna=tozsamosc(g,WZORZEC,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
-      osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x)}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
+      osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna)
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
     http.listen(0,'127.0.0.1')
@@ -52,6 +54,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
     return g
   }
   async function stop(){
+    await straznik?.zatrzymaj()
     http.closeAllConnections()
     http.close()
     await once(http,'close')
@@ -98,6 +101,6 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
     return r.j.zeton
   }
   const cmd=(zeton,org,rola,q)=>toz(zeton,{typ:'polecenie',org,rola,q})
-  return {pliki,zgloszenia,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,wydaj:konto=>bramka.wydaj(konto)}
+  return {pliki,zgloszenia,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik}
 }
 

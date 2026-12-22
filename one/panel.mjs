@@ -211,7 +211,11 @@ function przekazana(){
 async function wejscie(){
   if(lokalny)return pokaz()
   wyczysc()
-  if(sesja)await api('wyjdz')
+  if(sesja){
+    await api('wyjdz')
+    // Wyjście kończy też logowanie na tym urządzeniu. Inaczej następna osoba weszłaby na cudze konto.
+    dispatchEvent(new Event('one-wyjscie'))
+  }
   sesja=przekazana()
   if(sesja)return pokaz()
   wybrany=null

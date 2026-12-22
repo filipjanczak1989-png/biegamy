@@ -1,6 +1,7 @@
 // Wspólny start: jedna sesja dla One, Heritage i Genesis. Bez --demo pusty Genesis
 // nie jest zasilany danymi próbnymi i serwer nie rusza.
 import '../przygotuj.mjs'
+import {randomBytes} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
@@ -16,6 +17,8 @@ import {dostawcaOperatora} from './wejscie.mjs'
 import {sesje,dostawcaTestowy} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,pobieranieKluczy,zrodloKluczy} from '../genesis/dostawca-biegamy.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
+import {odlozOdwolanie,zegarekIntervals} from './intervals.mjs'
+import {intervalsProbny,treningiProbne} from './intervals-probny.mjs'
 import {kontaLokalne,totp,wydawcaProbny} from './wydawca-probny.mjs'
 import {dane} from '../dane.mjs'
 
@@ -39,7 +42,16 @@ if(!process.exitCode){
     for(const {id} of dane.organizacje)g.dopusc(SYSTEM,{org:id,bramka:BRAMKA_FIT,tryb:'syntetyczny',powod:'organizacja próbna One'})
   }
   const pliki={klub:join(katalog,'klub-lokalny.sqlite'),proba:join(katalog,'proba-lokalna.sqlite'),serie:join(katalog,'serie-lokalne.sqlite'),heritage:join(katalog,'heritage-lokalne.sqlite')}
-  const bramka=bilety(),uslugi=klub(pliki.klub)
+  // Z --zegarek działa próbny intervals.icu na tym komputerze, ze zmyślonymi treningami. Adres powrotu musi być stały.
+  let zegarek=null,icu=null,straznik=null
+  if(process.argv.includes('--zegarek')){
+    if(!process.argv.includes('--port-8191'))throw Error('Próba zegarka wymaga też --port-8191.')
+    icu=intervalsProbny()
+    await icu.start()
+    treningiProbne(icu)
+    zegarek={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:8191/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
+  }
+  const bramka=bilety(),uslugi=klub(pliki.klub,zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const heritage=new DatabaseSync(pliki.heritage)
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
@@ -53,7 +65,7 @@ if(!process.exitCode){
     await zrodlo.odswiez()
     dostawcy.unshift(dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny}))
   }
-  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki}),
+  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}),
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}))
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})
@@ -84,8 +96,10 @@ if(!process.exitCode){
     const konto=nazwaKonta(t)
     console.log(g.spis(SYSTEM).konta.includes(konto)?'Kod jednorazowy '+bramka.wydaj(konto):'Wybierz konto z listy.')
   })
-  terminal.once('close',()=>http.close())
-  http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij();void wydawca?.zamknij()})
+  const tura=straznik&&setInterval(()=>void straznik.tura(),60000)
+  const koniec=async()=>{clearInterval(tura);await straznik?.zatrzymaj();http.close()}
+  terminal.once('close',koniec)
+  http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij();void wydawca?.zamknij();void icu?.zamknij()})
   startLokalny(http,process.argv.includes('--port-8191')).once('listening',()=>console.log(adres(http)+' • wspólna sesja One, Heritage i Genesis'))
-  process.once('SIGINT',()=>http.close())
+  process.once('SIGINT',koniec)
 }

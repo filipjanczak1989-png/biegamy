@@ -6,6 +6,8 @@ function wymagaj(ok,kod=400){
 const pokrycie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
   (w.utc<v.utc+v.czas*1000&&v.utc<w.utc+w.czas*1000)
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
+// Źródła z własnymi identyfikatorami i poprawkami pomiaru. Listę zna bramka, nie adapter.
+const ZEWNETRZNE=['intervals']
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.
@@ -58,13 +60,64 @@ export function bramka(db,terminy){
       return {powtorzenie:false}
     })
   }
+  // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Wyłącznie zaufany adapter hosta, tak jak telefon().
+  // Partia zapisuje się w całości albo wcale, razem z tym, co adapter zanotuje w zanotuj(). Zasady dla każdej aktywności:
+  //   znany identyfikator nigdy nie tworzy drugiego wpisu,
+  //   zmiana u źródła to kolejna rewizja, a start i dzień zostają z pierwszego pomiaru,
+  //   decyzja człowieka (poprawka, ukrycie) wygrywa ze źródłem,
+  //   nakładanie się z innym wpisem czeka na decyzję zawodnika. Niczego nie łączymy sami.
+  function zrodlo(p,s,dostawca,partia,zanotuj=()=>{}){
+    wymagaj(ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)&&partia.length>0&&partia.length<=500)
+    return transakcja(p,s,(k,m)=>{
+      const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
+      const znane=new Map(m.historia.filter(x=>x.dostawca===dostawca).map(x=>[x.id,x.wersje]))
+      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(x=>({dostawca:x.dostawca,wpis:x.id,dzien:x.dzien,metry:x.metry}))
+      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,...pomiar})=>{
+        const d=dziennik().otworz(k.org,k.konto)
+        d.port(rodzaj,dostawca)(pomiar)
+        const [w]=d.wpisy(),wersje=w&&znane.get(w.id)
+        wymagaj(w)
+        const wynik=(stan,dodatek={})=>({id:w.id,stan,...dodatek})
+        wymagaj(!decyzja||!wersje&&['osobny','duplikat'].includes(decyzja.wybor)&&decyzja.dziennik===m.wersja,409)
+        if(!wersje){
+          const inne=kolizje(w)
+          wymagaj(!decyzja||inne.length,409)
+          if(decyzja?.wybor==='duplikat')return wynik('duplikat',{kolizje:inne})
+          if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})
+          const nowy={...w,odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
+          zapisz(k,nowy)
+          znane.set(w.id,[nowy])
+          aktywne.push(w)
+          return wynik('zapisana')
+        }
+        let z=wersje.at(-1)
+        if(!z.aktywny)return wynik('ukryta')
+        if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')
+        if(w.metry===z.metry&&w.czas===z.czas&&w.ruch===z.ruch)return wynik('bez zmian')
+        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')
+        const inne=kolizje({...z,czas:w.czas})
+        if(inne.length>kolizje(z).length)return wynik('kolizja',{kolizje:inne})
+        const rewizja=(typ,...zmiana)=>{
+          z={...z,...poKorekcie(z,typ,...zmiana),poprawkaZrodla:z.wersja+1}
+          zapisz(k,z)
+        }
+        if(w.metry!==z.metry)rewizja('dystans',w.metry)
+        if(w.czas!==z.czas||w.ruch!==z.ruch)rewizja('opis',undefined,{nazwa:z.nazwa??'',czas:w.czas,ruch:w.ruch})
+        aktywne[aktywne.findIndex(x=>tenSam(x,z))]=z
+        znane.set(z.id,[...wersje,z])
+        return wynik('poprawiona')
+      })
+      zanotuj(wyniki)
+      return wyniki
+    })
+  }
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
       const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null
       wymagaj(Object.keys(q).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join())
       const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
-      wymagaj(w&&w.dostawca==='telefon')
+      wymagaj(w&&['telefon',...ZEWNETRZNE].includes(w.dostawca))
       let z
       try{z=poKorekcie(w,q.operacja,q.metry,q.opis)}catch{wymagaj(false,409)}
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
@@ -151,5 +204,5 @@ export function bramka(db,terminy){
     return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),
       zatwierdz:(s,ref,potwierdz)=>zatwierdz(p,s,ref,potwierdz)}
   }
-  return {odczyt,telefon,popraw,port,podglad,rozstrzygnij,wycofaj}
+  return {odczyt,telefon,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
 }

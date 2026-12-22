@@ -1,6 +1,7 @@
 """Konto BiegaMy.run w One, w prawdziwym Chromium: logowanie tym samym e-mailem i hasłem, pierwsze wejście bez
 rejestracji, drugi składnik, przejście do ekranów One, kopia danych i usunięcie konta. Wydawca logowania jest próbny
-i działa na tym komputerze. Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
+i działa na tym komputerze. Sesja przeżywa przeładowanie, przedłuża się w tle i kończy razem z sesją BiegaMy.run.
+Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
@@ -71,6 +72,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
         with sync_playwright() as pw:
             b = pw.chromium.launch(headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None)
             a = karta(b, 390, 844)
+            a.clock.install()
             a.goto(url + '/')
             expect(a.locator('main')).to_contain_text('Zaloguj się tym samym kontem, którego używasz w BiegaMy.run.')
             assert 'testow' not in a.locator('main').inner_text(), 'tryb docelowy nie pokazuje person próbnych'
@@ -133,8 +135,32 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             expect(a.locator('main')).to_contain_text('Brak pełnych danych do obliczenia celu.')
             assert 'Długi bieg' not in a.locator('main').inner_text() and '5:35' not in a.locator('main').inner_text()
             assert a.get_by_role('button', name='Moderacja').count() == 0, 'bez wyznaczenia nie ma kolejki'
-            assert a.evaluate("sessionStorage.length+localStorage.length") == 0, 'sesja nie zostaje w przeglądarce'
+            assert a.evaluate("localStorage.length") == 0, 'bez zgody nic nie zostaje na urządzeniu po zamknięciu karty'
+            assert a.evaluate("sessionStorage.getItem('one-wejscie')") is None, 'sesja One jest przekazywana raz'
             foto(a, 'konta-one')
+            # Przeładowanie: bez hasła z powrotem do tej samej osoby i roli.
+            a.reload()
+            expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
+            expect(a.locator('main')).to_contain_text('Studio Las')
+            assert a.url == url + '/', a.url
+            # Otwarta strona One przedłuża sesję sama, bez udziału osoby.
+            odnowien = lambda: len([x for x in do_one if '"typ":"odnow"' in x[1]])
+            ile = odnowien()
+            a.clock.fast_forward('11:00')
+            for _ in range(50):
+                if odnowien() > ile:
+                    break
+                a.wait_for_timeout(100)
+            assert odnowien() == ile + 1, 'strona One przedłuża sesję'
+            expect(a.locator('main')).to_contain_text('Mój tydzień')
+            # Wspólny komputer: "Zmień konto" kończy logowanie na tym urządzeniu, następna osoba widzi puste pola.
+            a.get_by_role('button', name='Zmień konto').click()
+            expect(a.locator('main')).to_contain_text('Zaloguj się tym samym kontem')
+            a.get_by_role('link', name='Zaloguj się').click()
+            expect(a.locator('#widok')).to_contain_text('Zaloguj się kontem BiegaMy.run')
+            dane_konta(a, ania)
+            klik(a, 'Zaloguj się')
+            assert numer(a) == nr_ani
 
             # Moderator: wyznacza właścicielka, osoba widzi zmianę u siebie.
             zakladka(w, 'Moderatorzy')
@@ -149,9 +175,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             foto(w, 'konta-moderatorzy')
 
             a.goto(url + '/genesis')
-            dane_konta(a, ania)
-            klik(a, 'Zaloguj się')
-            zakladka(a, 'Konto')
+            expect(a.locator('#widok')).to_contain_text('Konto ' + nr_ani)
             a.get_by_role('button', name='Otwórz One').click()
             a.get_by_role('button', name='Moderacja').click()
             expect(a.locator('main')).to_contain_text('Brak', timeout=10000)
@@ -167,8 +191,6 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
 
             # Kopia danych: ponowne hasło, dwa pliki.
             a.goto(url + '/genesis')
-            dane_konta(a, ania)
-            klik(a, 'Zaloguj się')
             zakladka(a, 'Moje dane')
             foto(a, 'konta-moje-dane')
             dane_konta(a, ela)
@@ -223,6 +245,46 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             dane_konta(w, wiola, kod=totp(wiola['totp']))
             klik(w, 'Usuń konto na zawsze')
             komunikat(w, 'Konto One i jego dane zostały usunięte.')
+
+            # Zwykłe logowanie kończy się razem z wylogowaniem, także po przeładowaniu.
+            e = karta(b)
+            e.clock.install()
+            e.goto(url + '/genesis')
+            dane_konta(e, ela)
+            klik(e, 'Zaloguj się')
+            klik(e, 'Utwórz profil One')
+            klik(e, 'Wyloguj')
+            e.reload()
+            expect(e.locator('#widok')).to_contain_text('Zaloguj się kontem BiegaMy.run')
+
+            # "Zapamiętaj mnie": druga karta wchodzi bez hasła, a sesja przedłuża się w tle.
+            dane_konta(e, ela)
+            e.get_by_label('Zapamiętaj mnie na tym urządzeniu').check()
+            klik(e, 'Zaloguj się')
+            nr_eli = numer(e)
+            druga = e.context.new_page()
+            druga.goto(url + '/genesis')
+            expect(druga.locator('#widok')).to_contain_text('Konto ' + nr_eli)
+            druga.close()
+            ile = odnowien()
+            e.clock.fast_forward('11:00')
+            for _ in range(50):
+                if odnowien() > ile:
+                    break
+                e.wait_for_timeout(100)
+            assert odnowien() == ile + 1, 'jedno przedłużenie po dziesięciu minutach'
+            assert numer(e) == nr_eli
+            # Hasło zmienione w BiegaMy.run na innym urządzeniu: ta strona traci sesję przy najbliższym przedłużeniu.
+            serwer.stdin.write('haslo ' + ela['email'] + ' nowe-haslo-eli\n')
+            serwer.stdin.flush()
+            e.clock.fast_forward('11:00')
+            komunikat(e, 'Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.')
+            assert e.evaluate('localStorage.length') == 0
+            foto(e, 'konta-sesja-zamknieta')
+            dane_konta(e, ela, 'nowe-haslo-eli')
+            klik(e, 'Zaloguj się')
+            assert numer(e) == nr_eli, 'po zmianie hasła ten sam profil One'
+            klik(e, 'Wyloguj')
             b.close()
         assert not obce, 'żądania poza komputer: ' + str(obce)
         assert not bledy, bledy
@@ -231,7 +293,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
         for adres, tresc in do_one:
             assert not any(t in adres + tresc for t in tajne), 'dane logowania trafiły do serwera One: ' + adres
         assert sum('zaloguj' in t for _, t in do_one) >= 4
-        print('Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik, ekrany One, moderator, kopia danych, usunięcie. Żądań do One: %d, poza komputer: 0.' % len(do_one))
+        print('Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik, ekrany One, przeładowanie, odnawianie i unieważnienie sesji, moderator, kopia danych, usunięcie. Żądań do One: %d, poza komputer: 0.' % len(do_one))
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=20)

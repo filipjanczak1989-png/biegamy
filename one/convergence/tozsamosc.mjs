@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
 import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
@@ -16,7 +17,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
   moderatorzy:'',wyznaczModeratora:'konto zakres klucz',odwolajModeratora:'konto powod klucz',zamknijOrganizacje:'klucz',
   polacz:'zawodnik trener klucz',rozlacz:'zawodnik trener klucz',zmienTrenera:'zawodnik z na klucz'}
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
-const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',ja:'zeton',
+const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
   odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
   mojeDane:'zeton',kopiaDanych:'zeton konto dostawca dowod',usunKonto:'zeton konto dostawca dowod potwierdzenie klucz'}
 export const POTWIERDZENIE='USUŃ KONTO'
@@ -26,6 +27,9 @@ const ZARZADCY=['wlasciciel','administrator']
 // Operacje trenera, które zwracają listę podopiecznych bez wskazania celu. One wybiera ich flagą
 // "jakikolwiek zakres trenerski", więc wynik jest przycinany do zakresów zgody każdej osoby.
 const LISTY=new Set(['pulpit','plan'])
+// Jedno konto nie zajmie wszystkich miejsc w One. Najstarsza sesja ustępuje nowej, na przykład po wielu przeładowaniach strony.
+const SESJI_ONE_NA_KONTO=10
+const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
 export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null}={}){
   const uchwyty=new Map()
@@ -57,9 +61,11 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     osobowe?.dokoncz(zapomnij)
     // wzmocniona: osoba weszła z drugim składnikiem albo laboratoryjnie. Sesja One pamięta to do końca.
-    function zwiaz(id,konto,org,rola,wzmocniona){
-      uchwyty.set(id,{konto,org,rola,wzmocniona,rewizja:g.kontekst(konto).rewizja})
+    // logowanie: odcisk sesji tożsamości, z której otwarto sesję One. Razem się przedłużają i razem kończą.
+    function zwiaz(id,konto,org,rola,wzmocniona,logowanie=null){
+      uchwyty.set(id,{konto,org,rola,wzmocniona,logowanie,rewizja:g.kontekst(konto).rewizja})
     }
+    const zLogowania=logowanie=>[...uchwyty].filter(([,u])=>u.logowanie===logowanie).map(([id])=>id)
     function rola(konto,org,r){
       let k
       try{k=g.kontekst(konto)}catch{k=null}
@@ -86,11 +92,13 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       if(u&&rola(u.konto,u.org,u.rola))u.rewizja=g.kontekst(u.konto).rewizja
       else if(u)zamknij(id)
     }
-    function otworz(konto,org,r,wzmocniona=true){
+    function otworz(konto,org,r,wzmocniona=true,logowanie=null){
       odswiez()
       wymagaj(rola(konto,org,r),403,'Rola niedostępna w Genesis')
+      const moje=[...uchwyty].filter(([,u])=>u.konto===konto)
+      if(moje.length>=SESJI_ONE_NA_KONTO)zamknij(moje[0][0])
       const id=p.otworz(konto,org,r)
-      zwiaz(id,konto,org,r,wzmocniona)
+      zwiaz(id,konto,org,r,wzmocniona,logowanie)
       return id
     }
     function przelacz(id,org,r){
@@ -100,7 +108,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola wymaga logowania z drugim składnikiem')
       const nastepna=p.przelacz(id,org,r)
       uchwyty.delete(id)
-      zwiaz(nastepna,u.konto,org,r,u.wzmocniona)
+      zwiaz(nastepna,u.konto,org,r,u.wzmocniona,u.logowanie)
       return nastepna
     }
     const obowiazuje=(org,zawodnik,t,z)=>g.zgody(SYSTEM,{org,zawodnik}).filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona'
@@ -195,6 +203,17 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         return p.rozmowa(id,konto)
       },
       wynikiPojedynku:p.wynikiPojedynku&&((s,...reszta)=>{sprawdz(s.id);return p.wynikiPojedynku(s,...reszta)}),
+      // Praca serwera w imieniu zawodnika (import z zegarka). Sesja żyje tylko na czas jednego, synchronicznego zapisu,
+      // przechodzi przez te same bramki co zwykła i nigdy nie trafia do przeglądarki.
+      wTle:(konto,org,fn)=>{
+        const id=otworz(konto,org,'zawodnik',false)
+        try{return fn(id)}finally{zamknij(id)}
+      },
+      jestZawodnikiem:(konto,org)=>{odswiez();return rola(konto,org,'zawodnik')},
+      logowanie:{
+        przedluz(logowanie,doKiedy){for(const id of zLogowania(logowanie))try{sprawdz(id);p.przedluz(id,doKiedy)}catch{}},
+        zakoncz(logowanie){zLogowania(logowanie).forEach(zamknij)}
+      },
       genesis:{sprawdz:id=>({...sprawdz(id)}),maPlan:(id,cel)=>ma(sprawdz(id),cel,'plan'),odnow,surowa:p}}
   }
 
@@ -300,7 +319,15 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       return {konto,org:q.org,rola:q.rola}
     }
     switch(q.typ){
-      case 'wyloguj':return a.wyloguj(q.zeton)
+      case 'wyloguj':
+        p.logowanie.zakoncz(odcisk(q.zeton))
+        return a.wyloguj(q.zeton)
+      // Przeglądarka przynosi świeży żeton bez hasła. Kto stracił sesję w BiegaMy.run, świeżego nie dostanie.
+      case 'odnow':{
+        const {wygasa}=a.odnow(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})
+        p.logowanie.przedluz(odcisk(q.zeton),wygasa)
+        return {wygasa}
+      }
       case 'ja':{
         const k=g.kontekst(konto)
         return {konto,nazwa:k.nazwa,laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,wzmocnione:a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),
@@ -308,7 +335,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       case 'odpowiedz':return po(g.odpowiedzNaZaproszenie(konto,{org:q.org,rola:q.rola,tak:q.tak},q.klucz))
       case 'zaloz':return po(zaloz(konto,q))
-      case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]))}
+      case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),odcisk(q.zeton))}
       case 'mojeDane':
         wymagaj(osobowe,404)
         return {numer:konto,przeszkody:g.przeszkodyUsuniecia(konto,{konto}).map(x=>({organizacja:x.nazwa,powod:x.powod}))}
@@ -344,6 +371,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. Lista organizacji w bramce One zostaje bez zmian.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})
   return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,
+    // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
+    przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.
     wydawcy:()=>(uwierzytelnienie?.dostawcy()??[]).map(d=>d.publiczne?.wydawca).filter(Boolean).map(a=>new URL(a).origin),
     odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,

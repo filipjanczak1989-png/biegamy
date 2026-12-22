@@ -419,6 +419,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     zapisz(s,'otwarcie')
     return id
   }
+  // Próba kontraktu w Convergence: sesja żyje dalej, dopóki osoba odnawia logowanie. Nie ożywia zamkniętej i nie skraca.
+  function przedluz(id,doKiedy){
+    const s=sesje.get(id)
+    dostep(s)
+    wymagaj(Number.isSafeInteger(doKiedy),400)
+    s.do=Math.max(s.do,doKiedy)
+  }
   function przelacz(id,org,rola){
     const s=sesje.get(id)
     dostep(s)
@@ -1013,5 +1020,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  return {przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }
