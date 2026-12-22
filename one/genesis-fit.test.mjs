@@ -61,3 +61,13 @@ test('decyzja importu dotyczy wyłącznie własnego konta i aktywnej roli zawodn
   }
   assert.throws(()=>portImportu(p.g,{sesja:()=>null,port:{}}).prawo('brak'),e=>e.kod===401)
 })
+test('dopuszczenie na dane syntetyczne nie otwiera bramki w środowisku z prawdziwymi osobami',async()=>{
+  const ola={konto:'ola',org:'syntetyczna',rola:'zawodnik'},prawdziwe=(g,o)=>portImportu(g,{...o,tryb:'rzeczywisty'}),p=probka(prawdziwe)()
+  p.g.dopusc(SYSTEM,{org:'syntetyczna',bramka:BRAMKA_FIT,tryb:'syntetyczny',powod:'test'})
+  assert.deepEqual(['syntetyczny',undefined,'rzeczywisty',null,''].map(t=>decyzjaImportu(p.g,ola,t).ok),[true,true,false,false,false])
+  assert.throws(()=>p.port.zatwierdz(p.sesje.zawodnik,p.ref,()=>{}),e=>e.kod===403)
+  assert.equal(p.wpisy(p.sesje.zawodnik),0)
+  assert.ok((await sprawdzKontraktFit(probka(prawdziwe))).some(b=>b.includes('z dopuszczeniem')),'w tym trybie nie przechodzi dziś nikt')
+  // Tryb dla prawdziwych biegów wymaga osobnej decyzji dyrekcji i zmiany kontraktu.
+  assert.throws(()=>p.g.dopusc(SYSTEM,{org:'nowa',bramka:BRAMKA_FIT,tryb:'rzeczywisty',powod:'test'}),e=>e.kod===400)
+})
