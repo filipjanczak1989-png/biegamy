@@ -33,16 +33,21 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
   let surowa=null,glowa=-1
+  // Konto usunięte w Genesis znika też z pamięci One, razem z otwartymi sesjami.
+  let zapomnij=()=>{}
   function odswiez(){
     if(!surowa)return
     const n=g.glowa()
     if(n===glowa)return
     surowa.przyjmij(dane())
     glowa=n
+    // Konto usunięte przez operatora albo polecenie obsługi: dane znikają bez restartu.
+    if(osobowe?.zalegle()){
+      osobowe.dokoncz(zapomnij)
+      glowa=g.glowa()
+    }
   }
 
-  // Konto usunięte w Genesis znika też z pamięci One, razem z otwartymi sesjami.
-  let zapomnij=()=>{}
   function oslona(p){
     surowa=p
     glowa=g.glowa()
@@ -316,7 +321,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},q.klucz)
         a.wylogujKonto(konto)
         odswiez()
-        return {usuniete:true,gotowe:osobowe.wyczysc(konto,zapomnij).gotowe}
+        return {usuniete:true,gotowe:osobowe.gotowe(konto)}
       }
       case 'polecenie':return wykonajPolecenie(aktywna(),q.q,po)
     }
@@ -336,6 +341,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.
     wydawcy:()=>(uwierzytelnienie?.dostawcy()??[]).map(d=>d.publiczne?.wydawca).filter(Boolean).map(a=>new URL(a).origin),
-    zalegleUsuniecia:()=>osobowe?.zalegle()??0,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

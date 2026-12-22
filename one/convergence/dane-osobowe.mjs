@@ -113,9 +113,11 @@ export function kopiaPlikow(pliki,konto,nazwaOrg=id=>id){
   return sekcje
 }
 
+const PONOWIENIE=600000
 // Usługa gospodarza: jedna dla kopii danych, usuwania i dokańczania przerwanych usunięć.
 export function daneOsobowe(g,{pliki,zegar=Date.now,poUsunieciu=()=>{},zglos=console.error}){
   wymagaj(PLIKI.every(p=>typeof pliki?.[p]==='string'),503)
+  const nieudane=new Map()
   function wyczysc(konto,zapomnij){
     zapomnij(konto)
     const wynik=wyczyscPliki(pliki,konto)
@@ -131,24 +133,25 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,poUsunieciu=()=>{},zglos=con
         objasnienia:['Czasy są w milisekundach od 1.01.1970 UTC albo jako data.','Inne osoby występują tylko przez swoją rolę, na przykład "trener 1".',
           'Konto BiegaMy.run i jego dane to osobny system. Ich kopię pobierzesz w BiegaMy.run.']}
     },
-    // Konto jest już usunięte w Genesis, więc nikt się na nie nie zaloguje. Błąd zostawia zadanie do dokończenia.
-    wyczysc(konto,zapomnij){
-      wymagaj(g.usuniete(konto),409,'Konto nie jest usunięte')
-      try{return {gotowe:true,...wyczysc(konto,zapomnij)}}
-      catch(e){
-        zglos('Czyszczenie danych wstrzymane: '+e.message)
-        return {gotowe:false}
-      }
-    },
-    // Przy starcie, zanim serwer przyjmie pierwsze żądanie. Nieudane czyszczenie nie zatrzymuje wszystkich,
-    // ale zostaje na liście zaległych, którą widzi nadzór.
+    // Usunięcie konta w Genesis odcina dostęp od razu, niezależnie od tego, kto je zlecił: osoba, operator czy
+    // polecenie obsługi z innego procesu. Tutaj znikają pozostałe dane. Nieudane czyszczenie nie zatrzymuje
+    // innych, zostaje na liście zaległych, którą widzi nadzór, i jest ponawiane najwyżej co dziesięć minut.
     dokoncz(zapomnij){
       let gotowe=0
       for(const konto of g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY})){
-        try{wyczysc(konto,zapomnij);gotowe++}catch(e){zglos('Czyszczenie danych wstrzymane: '+e.message)}
+        if(zegar()-(nieudane.get(konto)??-Infinity)<PONOWIENIE)continue
+        try{
+          wyczysc(konto,zapomnij)
+          nieudane.delete(konto)
+          gotowe++
+        }catch(e){
+          nieudane.set(konto,zegar())
+          zglos('Czyszczenie danych wstrzymane: '+e.message)
+        }
       }
       return gotowe
     },
+    gotowe:konto=>g.usuniete(konto)&&!g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).includes(konto),
     zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length
   }
 }

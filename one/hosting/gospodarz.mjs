@@ -56,8 +56,9 @@ export async function gospodarz({tryb,katalog,kopie,port=0,zdrowie=0,logowanie,c
   }})
   const heritage=new DatabaseSync(pliki.heritage)
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub),null,heritage,tozsamosc(g,dane,{demo:false,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,dostawcy:[dostawcaBiegaMy({wydawca:logowanie.wydawca,zrodlo,zegar,laboratorium,kluczPubliczny:logowanie.klucz??null})]})}))
+  const wspolna=tozsamosc(g,dane,{demo:false,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,dostawcy:[dostawcaBiegaMy({wydawca:logowanie.wydawca,zrodlo,zegar,laboratorium,kluczPubliczny:logowanie.klucz??null})]})})
+  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub),null,heritage,wspolna)
   http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
   function kopia(powod='plan'){
     try{
@@ -76,19 +77,22 @@ export async function gospodarz({tryb,katalog,kopie,port=0,zdrowie=0,logowanie,c
   if(poprzednia)Object.assign(stan,{ostatnia:poprzednia.czas,wynik:'ok'})
   if(!poprzednia||zegar()-poprzednia.czas>=coKopia)kopia('start')
   const zegarKopii=setInterval(()=>kopia(),coKopia)
+  // Polecenia obsługi działają w osobnym procesie. Serwer zauważa ich skutek najpóźniej po minucie, także bez ruchu.
+  const zegarZmian=setInterval(()=>{try{wspolna.odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message})}},60000)
   const straz=nadzor({zegar,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:zrodlo.stan,dziennik:()=>g.stan().nr})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)
   await slucha(straz.serwer,zdrowie)
   log('start',{commit,tryb,port:http.address().port,dziennik:g.stan().nr})
   return {
-    g,kopia,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,
+    g,kopia,odswiez:wspolna.odswiez,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,
     port:http.address().port,zdrowie:straz.serwer.address().port,
     // Porządne zatrzymanie: kończymy rozpoczęte żądania, potem zamykamy bazy.
     async stop(){
       if(zamykam)return
       zamykam=true
       clearInterval(zegarKopii)
+      clearInterval(zegarZmian)
       straz.zamknij()
       const koniec=once(http,'close')
       http.close()

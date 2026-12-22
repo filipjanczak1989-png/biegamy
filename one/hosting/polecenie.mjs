@@ -10,6 +10,16 @@ const polecenia={
   kopia:{uzycie:'<bazy> <kopie> [commit]',fn:(bazy,kopie,commit)=>zrobKopie({pliki:plikiW(bazy),cel:kopie,commit,powod:'reczna'}).nazwa},
   odtworz:{uzycie:'<katalog kopii> <pusty katalog baz> <kopie z rejestrem>',fn:(kopia,cel,kopie)=>odtworz({kopia,cel,rejestr:czytajRejestr(kopie)})},
   oczysc:{uzycie:'<kopie>',fn:kopie=>oczyscKopie({cel:kopie,konta:czytajRejestr(kopie).map(u=>u.konto)})},
+  // Wniosek o usunięcie złożony poza One albo konto usunięte w BiegaMy.run. Działa przy pracującym serwerze:
+  // dostęp znika od razu, pozostałe dane najpóźniej po minucie, a kopie zapasowe zaraz potem.
+  usun:{uzycie:'<bazy> <numer konta> <decyzja-operatora|konto-macierzyste>',fn(bazy,konto,powod){
+    const g=genesis(plikiW(bazy).genesis)
+    try{
+      const przeszkody=g.przeszkodyUsuniecia(SYSTEM,{konto})
+      if(przeszkody.length)throw Error('Najpierw: '+przeszkody.map(p=>p.powod+(p.org?' ('+p.org+')':'')).join(', '))
+      return g.usunKonto(SYSTEM,{konto,powod})
+    }finally{g.zamknij()}
+  }},
   // Pierwszy operator platformy. Następnych wyznacza już istniejący operator.
   operator:{uzycie:'<bazy> <numer konta>',fn(bazy,konto){
     const g=genesis(plikiW(bazy).genesis)

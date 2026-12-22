@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {spawn} from 'node:child_process'
+import {spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import {generateKeyPairSync} from 'node:crypto'
 import http from 'node:http'
@@ -65,12 +65,27 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   const wszystko=JSON.stringify(dziennik)
   for(const co of ['Ania',ania.email,ania.haslo,nowa.konto,nowa.zeton])assert.ok(!wszystko.includes(co),'dziennik usługi: '+co)
   assert.ok(['start','kopia-gotowa','konto-usuniete','kopie-oczyszczone'].every(co=>dziennik.some(x=>x.co===co)))
+  // Wniosek złożony poza One: operator wykonuje polecenie w innym procesie, a serwer pracuje dalej.
+  const druga=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,ania),nazwa:'Ania Znikająca'})).j
+  const polecenie=(...a)=>spawnSync(process.execPath,['--no-warnings',join(import.meta.dirname,'hosting','polecenie.mjs'),...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})
+  assert.equal(polecenie('usun',bazy,druga.konto,'decyzja-uzytkownika').status,1,'operator nie podszywa się pod decyzję osoby')
+  assert.equal(polecenie('usun',bazy,druga.konto,'decyzja-operatora').status,0)
+  assert.equal((await wejscie(u.port,{typ:'ja',zeton:druga.zeton})).s,401,'dostęp znika od razu')
+  u.odswiez()
+  await u.oczyszczone()
+  assert.equal(u.sprawdz().zalegleUsuniecia,0)
+  assert.ok(!Object.values(plikiW(bazy)).some(p=>readFileSync(p).includes('Ania')))
+  const wiola=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoby[1]),nazwa:'Wiola'})).j
+  assert.equal(polecenie('operator',bazy,wiola.konto).status,0)
+  assert.match(polecenie('operator',bazy,wiola.konto).stderr,/Operator już jest/)
+  assert.match(polecenie('usun',bazy,wiola.konto,'decyzja-operatora').stderr,/Ostatni operator/)
+  assert.equal(polecenie('cos').status,2)
   // Restart: te same dane, świeża kopia nie jest robiona bez potrzeby.
   const kopii=spisKopii(kopie).length
   await u.stop()
   u=await gospodarz(opcje)
   assert.equal(spisKopii(kopie).length,kopii)
-  assert.equal(u.g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM).length,1)
+  assert.equal(u.g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM).length,2)
   // Kopia za stara albo nieaktualne klucze: nadzór przestaje mówić "ok".
   const stary=await gospodarz({...opcje,katalog:bazy+'2',kopie:kopie+'2',progi:{kopia:-1}})
   assert.deepEqual([stary.sprawdz().stan,stary.sprawdz().uwagi],['uwaga',['kopia zapasowa jest za stara']])

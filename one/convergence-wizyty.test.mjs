@@ -55,6 +55,7 @@ test('odejście z kolejki: nie zatrzymuje zwolnienia miejsca przez kogoś innego
   const x=await swiat(t)
   for(const [typ,kto] of [['rezerwuj','igor'],['czekaj','kuba'],['czekaj','lena']])assert.equal(await x.post(typ,kto),200)
   x.odejdz('kuba')
+  assert.deepEqual((await x.zajecia()).kolejka,['lena'],'oczekujący od razu widzą swoją prawdziwą pozycję')
   assert.equal(await x.post('zwolnij','igor'),200)
   assert.deepEqual((await x.zajecia()).lista,['lena'])
   // Kilka osób naraz, w tym oczekująca i zapisana.

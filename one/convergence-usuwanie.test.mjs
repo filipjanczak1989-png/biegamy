@@ -313,6 +313,9 @@ test('awaria w trakcie czyszczenia: konto jest już zamknięte, a start serwera 
   assert.match(s.zgloszenia.join(),/z_nowej_wersji/)
   assert.ok(!s.zgloszenia.join().includes('kaaaaaaaaaaaa')&&!s.zgloszenia.join().includes('Ania'),'zgłoszenie nie zawiera danych osoby')
   assert.equal((await s.post('wlasne',{},sesja)).s,401,'dostęp odcięty mimo awarii')
+  // Kolejne zmiany w Genesis nie ponawiają nieudanego czyszczenia za każdym razem.
+  await s.cmd(w,'las','wlasciciel',{typ:'nazwaOrganizacji',nazwa:'Las 2',klucz:'no'})
+  assert.equal(s.zgloszenia.length,1)
   await s.stop()
   // Start z nieznaną tabelą działa, ale zaległość pozostaje widoczna.
   g=await s.start()
