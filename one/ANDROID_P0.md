@@ -1,5 +1,16 @@
 # P0 • Samsung Android 13 • wydania wstrzymane
 
+## Wi-Fi • Samsung bez kabla
+
+1. Telefon i komputer w jednej zaufanej sieci Wi-Fi. Na Samsungu w Opcjach programisty wybierz Debugowanie bezprzewodowe, następnie Sparuj urządzenie za pomocą kodu parowania. Nie używaj debugowania USB.
+2. Na pulpicie uruchom DIAGNOZA-BIEGAMY-WIFI.cmd, jeśli okno nie jest już otwarte. Wpisz lokalnie adres IPv4 z portem parowania (razem z dwukropkiem), Enter i sześć cyfr, Enter. Pozostaw okno kodu na telefonie do sparowania. Nigdy nie przesyłaj kodu w rozmowie. Nie trafia do raportu ani argumentów procesu.
+3. Program korzysta z lokalnego ADB i autoryzacji TLS. Po parowaniu wybiera połączenie z tym samym identyfikatorem. Bez mDNS może być potrzebny drugi port z głównego ekranu Debugowanie bezprzewodowe. Bez potwierdzenia tożsamości albo producenta odczyt zostaje zatrzymany. Obsługiwane są prywatne adresy IPv4 (10/8, 172.16/12, 192.168/16).
+4. Na pulpicie pojawia się BiegaMy-Diagnoza-*.txt. Odczyt historii i około dwóch minut obserwacji odbywają się jak w wariancie USB. Raport nie zawiera surowych logów ani identyfikatora urządzenia. Jeśli poprzednie zdarzenie nie jest już dostępne, nie ustalimy przyczyny z samej ciszy. Bez automatycznej instalacji APK, czyszczenia danych i zmiany zabezpieczeń.
+5. Po próbie wyłącz debugowanie bezprzewodowe. Samo zamknięcie okna nie usuwa parowania. W ustawieniach debugowania możesz wybrać ten komputer i opcję Zapomnij. Nie zmieniaj Play Protect.
+
+[Opis Google](https://developer.android.com/tools/adb#wireless) · [Odkrywanie połączeń TLS](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/dev/adb_wifi.md)
+
+
 ## Aktualizacja • odczyt USB jednym kliknięciem
 
 Oficjalne Platform-Tools 37.0.3 (ADB 1.0.41) zainstalowano wyłącznie w one/android/.cache/sdk/platform-tools. Nie zmieniono systemowego PATH. Na komputerze Filipa korzystaj z pliku DIAGNOZA-BIEGAMY.cmd na pulpicie. Starsze informacje o braku ADB dotyczą wcześniejszego odbioru.

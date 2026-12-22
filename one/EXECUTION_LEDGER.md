@@ -201,3 +201,5 @@ Android • [0.11-local](ANDROID_RC_11.md) • 8365ede9fb97c5b86a22bf6793e05306f
 [P0 • Samsung 13](ANDROID_P0.md) • BLOCKED od 0.11, kod 8365ede9. Zgłoszenie właściciela powtórzone. Statyczny odbiór pliku nie ustala przyczyny. Brak ADB i wyniku Package Managera. Wydania wstrzymane. Testy Android 10/10 z syntetycznym filtrem kodów.
 
 P0 Samsung • ADB 1.0.41 / Platform-Tools 37.0.3 z kanału stabilnego. Odczyt USB na żądanie właściciela, 13/13 testów lokalnych. Bez połączenia z telefonem. Następny krok w ANDROID_P0.md.
+
+P0 Samsung • wariant Wi-Fi w ANDROID_P0.md. 17/17 testów lokalnych (symulowane parowanie, odmowa i wybór transportu). Wymagany wynik z rzeczywistego telefonu. Wydania nadal wstrzymane.

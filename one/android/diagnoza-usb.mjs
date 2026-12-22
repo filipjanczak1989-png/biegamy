@@ -9,7 +9,7 @@ import {setTimeout as czekaj} from 'node:timers/promises'
 import {wynik} from './logcat.mjs'
 
 const pakiet='run.biegamy.one.lab'
-const adb=fileURLToPath(new URL('./.cache/sdk/platform-tools/adb.exe',import.meta.url))
+export const adb=fileURLToPath(new URL('./.cache/sdk/platform-tools/adb.exe',import.meta.url))
 const suma=f=>createHash('sha256').update(readFileSync(f)).digest('hex')
 const opcje={windowsHide:true,encoding:'utf8',timeout:15000,maxBuffer:8*1024*1024}
 function odczyt(...args){
@@ -72,6 +72,9 @@ export async function diagnoza(pisz,czytaj,monitor,odczekaj=czekaj){
     await odczekaj(2000)
   }
   if(!id)throw Error('Brak jednego autoryzowanego telefonu USB. Sprawdź kabel danych, odblokowanie, zgodę i odłącz inne telefony.')
+  return sprawdzTelefon(id,pisz,czytaj,monitor)
+}
+export async function sprawdzTelefon(id,pisz,czytaj,monitor){
   const shell=(...args)=>czytaj('-t',id,'shell',...args)
   if(shell('getprop','ro.product.manufacturer')?.toLowerCase()!=='samsung')throw Error('Nie potwierdzono telefonu Samsung. Przerywam.')
   const api=shell('getprop','ro.build.version.sdk')
@@ -89,11 +92,11 @@ export async function diagnoza(pisz,czytaj,monitor,odczekaj=czekaj){
   pisz('Jeżeli instalator nadal czeka, nie uruchamiaj go ponownie. Nie omijaj ostrzeżeń.')
   pisz('Program tylko odczytuje zdarzenia. Nie instaluje aplikacji.')
   if(!await monitor(id,pisz))pisz('Odczyt na żywo przerwany lub niedostępny.')
-  if(czytaj('-t',id,'get-state')!=='device')throw Error('Połączenie USB zostało przerwane.')
+  if(czytaj('-t',id,'get-state')!=='device')throw Error('Połączenie z telefonem zostało przerwane.')
   pisz('Pakiet po obserwacji · '+sprawdz())
   pisz('Brak kodu nie oznacza sukcesu. Dołącz dokładny napis z ekranu telefonu i godzinę próby.')
 }
-async function start(){
+export async function start(proba=diagnoza){
   const pulpit=dirname(process.argv[2])
   const raport=join(pulpit,'BiegaMy-Diagnoza-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt')
   writeFileSync(raport,'\uFEFFBiegaMy One · 0.11 · '+new Date().toLocaleString('pl-PL')+'\r\n',{flag:'wx'})
@@ -105,7 +108,7 @@ async function start(){
       pisz(suma(join(pulpit,'BiegaMy-One-0.11.apk'))==='b88ca735f284b5c19ae687e9d874eb2a37966aa970fa0c0f936b1def9e1dc55a'?
         'APK na pulpicie · zgodny SHA-256':'APK na pulpicie ma inną sumę. Nie instaluj go.')
     }catch{pisz('Brak odczytu APK na pulpicie.')}
-    await diagnoza(pisz,odczyt,obserwuj)
+    await proba(pisz,odczyt,obserwuj)
   }catch(e){
     pisz(e.code?'Nie udało się odczytać pliku narzędzia.':e.message)
     process.exitCode=1
