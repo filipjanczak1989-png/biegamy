@@ -165,6 +165,19 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     wymagaj(typ==='zakoncz'&&sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
     return ()=>{sesja.koniec=teraz}
   }
+  // Klient spoza bieżącego członkostwa. Historia wizyt jest dziennikiem, więc odtworzenie musi przyjąć także jego wpisy.
+  const bylyKlient=(id,z)=>({id,miejsce:z.miejsce,wejscia:Number.MAX_SAFE_INTEGER})
+  // Kto odszedł, oddaje przyszłe miejsca, kolejkę i zajęte stanowisko. Obecności zostają jako fakty.
+  function zwolnijMiejsca(o){
+    const dzis=warszawa.format(zegar()),byly=id=>!o.klienci.some(k=>k.id===id)
+    for(const z of o.zajecia){
+      const zapisz=(id,typ)=>zapiszWizyte(o,bylyKlient(id,z),z,typ,{cykl:z.cykle?.get(id)??0})
+      for(const w of [...z.sesje??[]])if(w.koniec===null&&w.start<=zegar()&&byly(w.klient))zapisz(w.klient,'zakoncz')
+      if(z.odwolany||z.data&&z.data<dzis)continue
+      for(const id of [...z.kolejka??[]])if(byly(id))zapisz(id,'nieCzekaj')
+      for(const id of [...z.lista])if(byly(id)&&!z.obecni.includes(id))zapisz(id,'zwolnij')
+    }
+  }
   function zapiszWizyte(o,k,z,typ,q){
     const cykl=Object.hasOwn(q,'cykl')?q.cykl:0
     wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
@@ -182,7 +195,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       dodaj(k,typ)
       while(kopia.kolejka.length){
         const id=kopia.kolejka[0]
-        const klient=znajdz(o.klienci,id)
+        const klient=o.klienci.find(x=>x.id===id)??bylyKlient(id,z)
         const aktywny=(!z.data||z.data>=warszawa.format(czas))&&konta.find(x=>x.id===id)?.role.some(r=>
           r.org===o.id&&r.rola==='zawodnik'&&r.miejsca.includes(z.miejsce))
         if(aktywny&&klient.wejscia>0){
@@ -214,8 +227,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           wizyty.push(wpis)
           continue
         }
-        const k=o.klienci.find(x=>x.id===klient)
         const z=o.zajecia.find(x=>x.id===zajecia)
+        const k=o.klienci.find(x=>x.id===klient)??(zewnetrzna&&z&&typeof klient==='string'?bylyKlient(klient,z):undefined)
         const pola=Object.keys(wpis).sort().join()
         wymagaj(k&&z&&['czas,klient,org,typ,zajecia','czas,klient,org,stanowisko,typ,zajecia'].includes(pola),503)
         przygotujWizyte(o,k,z,typ,czas,wpis.stanowisko)()
@@ -330,6 +343,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   }
   // Bieżące okresy zapisujemy przy starcie. Inaczej kolejna zmiana przy wyłączonym One nie miałaby się z czym porównać.
   if(okresyDoZapisu)utrwal(new Map())
+  if(zewnetrzna)organizacje.forEach(zwolnijMiejsca)
   // Szkic z cudzego tygodnia traci podstawę przy wycofaniu zgody źródła.
   function zgody(o,osoby,tak,odmowy){
     const zmiany=new Map(osoby.map(a=>[a,{zgoda:tak,okresZgody:a.wersja+1,szkic:null,wersja:a.wersja+1}]))
@@ -396,10 +410,16 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     for(const [kod,w] of pary) if(w.id===id) pary.delete(kod)
   }
   function otworz(konto,org,rola){
+    return nowaSesja(konto,org,rola)
+  }
+  function nowaSesja(konto,org,rola,zastepowana){
     const s={konto,org,rola,rewizja:0,do:zegar()+1800000}
     dostep(s)
     for(const [id,x] of sesje) if(x.do<=zegar()) zamknij(id)
-    wymagaj(sesje.size<100,429)
+    // Limit laboratoryjny na konto, łącznie dla wszystkich jego klubów i ról.
+    let liczba=0
+    for(const [id,x] of sesje)if(x.konto===konto&&id!==zastepowana)liczba++
+    wymagaj(liczba<100,429)
     const id=identyfikator()
     sesje.set(id,s)
     zapisz(s,'otwarcie')
@@ -408,7 +428,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function przelacz(id,org,rola){
     const s=sesje.get(id)
     dostep(s)
-    const nastepna=otworz(s.konto,org,rola)
+    const nastepna=nowaSesja(s.konto,org,rola,id)
     zamknij(id)
     return nastepna
   }
@@ -941,7 +961,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         for(const [klucz,x] of sesje)if(x.org===o.id&&x.konto===a.id&&x.rola==='zawodnik')zamknij(klucz)
       }
       o.osoby=lista
-      o.klienci=lista.map(a=>o.klienci.find(k=>k.id===a.id)??klienci.find(k=>k.id===a.id))
+      // Kto wraca, ma tyle wejść, ile wynika z historii wizyt. Tak samo liczy je start serwera.
+      const zHistorii=k=>({...k,wejscia:k.wejscia-wizyty.filter(w=>w.org===o.id&&w.klient===k.id&&w.typ==='obecnosc').length})
+      o.klienci=lista.map(a=>o.klienci.find(k=>k.id===a.id)??zHistorii(klienci.find(k=>k.id===a.id)))
       for(const k of o.klienci)k.nazwa=lista.find(a=>a.id===k.id).nazwa
       poOsobie.set(o.id,indeks(lista))
     }
@@ -951,6 +973,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       if(zakres)profile.push({zakres,a})
     }
     utrwal(new Map())
+    organizacje.forEach(zwolnijMiejsca)
     for(const [o,a,na] of flagi){
       a.okresy=na.okresy
       zgody(o,[a],na.zgoda,odwolane)
@@ -966,5 +989,35 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
     }
   }
-  return {przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+  // Usunięte konto: numer osoby znika z pamięci i z migawki. Liczby zajęć zostają pod losowym znakiem,
+  // którego nic nie wiąże z osobą. Kto ma jeszcze rolę, nie może zostać zapomniany.
+  function zapomnij(konto){
+    wymagaj(zewnetrzna&&typeof konto==='string'&&!organizacje.some(o=>o.osoby.some(a=>a.id===konto))&&!poKoncie.get(konto)?.role.length,409)
+    const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+crypto.randomUUID());return znaki.get(org)}
+    const historia=wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)
+    const odmowy=new Map([...odwolane].filter(([,x])=>x.konto!==konto))
+    const dawne=[...zakresy].filter(([k])=>k.endsWith('/'+konto)).map(([k,nr])=>[k,nr,uspione.get(nr)])
+    for(const [,nr] of dawne)uspione.delete(nr)
+    try{utrwal(new Map(),odmowy,historia)}
+    catch(e){
+      for(const [,nr,w] of dawne)if(w)uspione.set(nr,w)
+      throw e
+    }
+    wizyty.splice(0,wizyty.length,...historia)
+    for(const k of [...odwolane.keys()])if(!odmowy.has(k))odwolane.delete(k)
+    for(const [k] of dawne)zakresy.delete(k)
+    for(const o of organizacje)for(const z of o.zajecia){
+      const inny=id=>id===konto?znak(o.id):id
+      z.lista=z.lista.map(inny)
+      z.obecni=z.obecni.map(inny)
+      if(z.kolejka)z.kolejka=z.kolejka.map(inny)
+      if(z.cykle)z.cykle=new Map([...z.cykle].map(([id,n])=>[inny(id),n]))
+      for(const w of z.sesje??[])w.klient=inny(w.klient)
+    }
+    for(const [id,x] of [...sesje])if(x.konto===konto)zamknij(id)
+    const i=konta.findIndex(k=>k.id===konto)
+    if(i>=0)konta.splice(i,1)
+    poKoncie.delete(konto)
+  }
+  return {zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
 }
