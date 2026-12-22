@@ -1,7 +1,7 @@
 import {createCipheriv,createDecipheriv,createHash,randomBytes,timingSafeEqual} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {wymagaj} from '../genesis/zdarzenia.mjs'
-import {dziennik} from '../dziennik.mjs'
+import {dziennik,dataLokalna} from '../dziennik.mjs'
 import {zapytajIntervals} from '../../supabase/functions/_shared/intervals-zapytanie.mjs'
 import {chwilaStartu,STREFA_DOMYSLNA} from '../../supabase/functions/_shared/chwila-startu.mjs'
 import {RUN_ACT,ACT_MAP,rawActivityType,strumienieAktywnosci,trenazerAktywnosci} from '../../supabase/functions/_shared/typ-aktywnosci.mjs'
@@ -32,7 +32,7 @@ export const UJAWNIENIE=Object.freeze({wersja:'intervals-1',punkty:Object.freeze
 const skrot=x=>createHash('sha256').update(x).digest('hex')
 const rowne=(a,b)=>{const x=createHash('sha256').update(String(a)).digest(),y=createHash('sha256').update(String(b)).digest();return timingSafeEqual(x,y)}
 const numerAtlety=x=>{const n=String(x??'').replace(/^i/,'');return /^\d{1,20}$/.test(n)?n:null}
-const dzien=(ms,strefa=STREFA_DOMYSLNA)=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:strefa})
+const dzien=(ms,strefa=STREFA_DOMYSLNA)=>dataLokalna(ms,strefa)
 const calkowita=x=>{const n=Math.round(Number(x));return Number.isSafeInteger(n)&&n>0?n:0}
 
 // Aktywność z intervals.icu w języku dziennika One albo null, gdy nic z niej nie wynika. teraz odrzuca start z przyszłości:
@@ -43,8 +43,13 @@ export function opisAktywnosci(a,teraz=Date.now()){
   const start=chwilaStartu(a),utc=start?Date.parse(start):NaN
   if(!Number.isSafeInteger(utc)||utc>teraz)return null
   let strefa=STREFA_DOMYSLNA
-  try{if(typeof a.timezone==='string'&&a.timezone.trim()){new Intl.DateTimeFormat('en',{timeZone:a.timezone.trim()});strefa=a.timezone.trim()}}catch{}
-  const typ=rawActivityType(a),zrodlo=ZEGAREK.zrodlo(a),opis={id,utc,strefa,dzien:dzien(utc,strefa),zrodlo,urzadzenie:ZEGAREK.urzadzenie(a)}
+  let data
+  const podana=typeof a.timezone==='string'&&a.timezone.trim()
+  if(podana){
+    try{data=dzien(utc,podana);strefa=podana}
+    catch(e){if(!(e instanceof RangeError))throw e}
+  }
+  const typ=rawActivityType(a),zrodlo=ZEGAREK.zrodlo(a),opis={id,utc,strefa,dzien:data??dzien(utc,strefa),zrodlo,urzadzenie:ZEGAREK.urzadzenie(a)}
   if(czyWydmuszka(a))return wydmuszkaGarmina(a)?{...opis,rodzaj:'bez szczegółów',nazwa:RUN_ACT.has(typ)?'Bieg':ACT_MAP[typ]??'Trening'}:null
   const metry=calkowita(a.distance),ruch=calkowita(a.moving_time)||null,czas=Math.max(calkowita(a.elapsed_time),ruch??0)
   // Ten sam próg co w produkcji: ogryzek po przypadkowym starcie zegarka.

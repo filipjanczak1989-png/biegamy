@@ -939,11 +939,13 @@ async function pokaz(){
 }
 let nasluch
 async function obserwuj(sygnal){
+  const karta=crypto.randomUUID()
   while(!sygnal.aborted){
     try{
       const odpowiedz=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},
         signal:AbortSignal.any([sygnal,AbortSignal.timeout(30000)]),
-        body:JSON.stringify({typ:'obserwuj',sesja,rewizja})})
+        body:JSON.stringify({typ:'obserwuj',sesja,rewizja,karta})})
+      if(odpowiedz.status===429){await new Promise(ok=>setTimeout(ok,3000));continue}
       if(odpowiedz.ok&&await odpowiedz.json()===false)continue
     }catch{
       if(sygnal.aborted)return

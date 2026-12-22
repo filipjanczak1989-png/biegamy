@@ -56,32 +56,37 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
   }
   const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs']]:[])
-  // Oczekujący POST bez identyfikatora w adresie. Jeden odbiorca na sesję.
   const piper=adapter(process.env.BM_PIPER)
+  // Jedna kontrola uprawnień na sesję. Numer karty służy wyłącznie do zastąpienia jej własnego żądania.
   const czuwanie=new Map()
-  function obserwuj(id,wersja,res){
+  function obserwuj(id,wersja,res,karta=''){
     const k=p.kontekst(id)
+    if(typeof karta!=='string'||(karta!==''&&!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(karta)))return res.writeHead(400).end()
     if(k.rewizja!==wersja)return res.end('true')
-    czuwanie.get(id)?.(true)
+    const karty=czuwanie.get(id)??new Map()
+    karty.get(karta)?.zakoncz(false)
+    if(karty.size>=4)return res.writeHead(429).end()
     function zakoncz(zmiana){
-      if(czuwanie.get(id)!==sprawdz)return
-      czuwanie.delete(id)
+      if(karty.get(karta)?.zakoncz!==zakoncz)return
+      karty.delete(karta)
+      if(!karty.size)czuwanie.delete(id)
       clearTimeout(timer)
       if(!res.destroyed)res.end(JSON.stringify(zmiana))
     }
-    function sprawdz(zastap=false){
-      if(zastap)return zakoncz(false)
-      try{
-        if(p.kontekst(id).rewizja!==wersja)return zakoncz(true)
-      }catch{return zakoncz(true)}
-    }
-    czuwanie.set(id,sprawdz)
     const timer=setTimeout(()=>{
-      sprawdz()
+      sprawdz(id,karty)
       zakoncz(false)
     },Math.max(1,Math.min(25000,k.wygasa-Date.now())))
+    karty.set(karta,{wersja,zakoncz})
+    czuwanie.set(id,karty)
     res.once('close',()=>zakoncz(false))
     res.flushHeaders()
+  }
+  function sprawdz(id,karty){
+    let rewizja
+    try{rewizja=p.kontekst(id).rewizja}
+    catch{for(const k of karty.values())k.zakoncz(true);return}
+    for(const k of karty.values())if(k.wersja!==rewizja)k.zakoncz(true)
   }
   const lokalny=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
@@ -166,9 +171,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         tekst+=fragment
         if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()
       }
-      const {typ,q={},sesja,rewizja}=JSON.parse(tekst)
+      const {typ,q={},sesja,rewizja,karta}=JSON.parse(tekst)
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto'))return res.writeHead(400).end('{}')
-      if(typ==='obserwuj')return obserwuj(sesja,rewizja,res)
+      if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
       if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
@@ -318,7 +323,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(heritage&&(['celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
-    finally{for(const sprawdz of czuwanie.values())sprawdz()}
+    finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}
   })
   // Przy wielu równoległych operacjach SQLite pętla może obsłużyć timer
   // przed oczekującym odczytem. Daj margines tylko bezczynnym gniazdom
