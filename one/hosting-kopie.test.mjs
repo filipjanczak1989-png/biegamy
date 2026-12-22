@@ -9,9 +9,9 @@ import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {srodowisko} from './convergence/srodowisko.mjs'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
-import {BAZY,czytajRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,posprzataj,przedStartem,sprawdzKopie,spisKopii,usunieciaZBazy,wKwarantannie,zapiszRejestr,zrobKopie,zwolnij} from './hosting/kopie.mjs'
-import {glowa,kluczKopii,napis,obejmuje,zNapisu} from './hosting/usuniecia.mjs'
-import {lustro,najnowszyRejestr,stanLustra} from './hosting/lustro.mjs'
+import {BAZY,czytajRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,posprzataj,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
+import {dopisz,glowa,kluczKopii,napis,nowszy,obejmuje,odcisk,pusty,zNapisu} from './hosting/usuniecia.mjs'
+import {lustro,najnowszyRejestr,potwierdzStart,stanLustra} from './hosting/lustro.mjs'
 
 const kod=k=>e=>e.kod===k
 const ANIA='kaaaaaaaaaaaa',ELA='keeeeeeeeeeee'
@@ -45,7 +45,7 @@ test('kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym k
   // Serwer pracuje dalej, a kopia pozostaje stanem z chwili wykonania.
   await s.toz(x.z.ela,{typ:'polecenie',org:'las',rola:'zawodnik',q:{typ:'nazwa',nazwa:'Ela Później',klucz:'n'}})
   assert.ok(sprawdzKopie(k.katalog).ok)
-  const pewne={rejestr:zapiszRejestr(cel,[])&&czytajRejestr(cel),dowod:glowa([])}
+  const pewne={rejestr:[],dowod:glowa(pusty())}
   assert.throws(()=>odtworz({kopia:k.katalog,cel:s.katalog,...pewne}),kod(409),'odtworzenie nie nadpisuje istniejących baz')
   await s.stop()
   // Utrata serwera: pusty katalog, ta sama aplikacja, ten sam stan.
@@ -67,7 +67,7 @@ test('kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jes
 })
 
 test('uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona',async t=>{
-  const x=await swiat(t),k=zrobKopie({pliki:x.pliki,cel:x.cel}),pusty=join(x.cel,'pusty')
+  const x=await swiat(t),k=zrobKopie({pliki:x.pliki,cel:x.cel}),cel0=join(x.cel,'pusty')
   const zepsuj={
     'zmieniony bajt':d=>{const p=join(d,'klub.sqlite'),b=readFileSync(p);b[b.length-1]^=1;writeFileSync(p,b)},
     'dopisany bajt':d=>appendFileSync(join(d,'serie.sqlite'),'x'),
@@ -90,8 +90,8 @@ test('uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona',async
     cpSync(k.katalog,d,{recursive:true})
     fn(d)
     assert.equal(sprawdzKopie(d).ok,false,opis)
-    assert.throws(()=>odtworz({kopia:d,cel:pusty,rejestr:[],dowod:glowa([])}),kod(409),opis)
-    assert.ok(BAZY.every(n=>!existsSync(join(pusty,n+'.sqlite'))),opis)
+    assert.throws(()=>odtworz({kopia:d,cel:cel0,rejestr:[],dowod:glowa(pusty())}),kod(409),opis)
+    assert.ok(BAZY.every(n=>!existsSync(join(cel0,n+'.sqlite'))),opis)
   }
   assert.ok(sprawdzKopie(k.katalog).ok)
 })
@@ -115,8 +115,8 @@ test('usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje 
   assert.ok(wszystko(daleka).includes('Ania Znikająca')&&wszystko(daleka).includes('Wpis ania'))
   await usun(x,'ania')
   zapiszRejestr(cel,x.g.usuniecia(SYSTEM))
-  assert.deepEqual(czytajRejestr(cel).map(u=>u.konto),[ANIA])
-  assert.ok(!readFileSync(join(cel,'usuniecia.json')).includes('Ania'))
+  assert.equal(czytajRejestr(cel).length,1)
+  for(const co of ['Ania',ANIA])assert.ok(!readFileSync(join(cel,'usuniecia.json')).includes(co),co)
   assert.deepEqual(oczyscKopie({cel,konta:[ANIA]}),{oczyszczone:2,bez:0,bledy:[]})
   const lista=spisKopii(cel)
   assert.deepEqual(lista.map(k=>Math.round((t0-k.czas)/3600000)),[2,1],'kopie zachowują swój czas')
@@ -162,121 +162,70 @@ test('rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopi
   assert.deepEqual(spisKopii(x.cel).map(k=>(t0-k.czas)/h),[1])
 })
 
-// Astra Cloud (black-box B10): kopia odtworzona bez aktualnego rejestru wskrzeszała usunięte konto. Poniżej każda droga,
-// którą taki rejestr mógł trafić do odtworzenia: brak pliku, starsza wersja, inny serwer, podmiana, utrata obu miejsc.
+const powod=re=>e=>e.kod===409&&re.test(e.message)
 async function poUsunieciu(t,klucz=null){
   const x=await swiat(t),{cel,pliki}=x
   zapiszRejestr(cel,[],{klucz})
-  const k=zrobKopie({pliki,cel,klucz}),daleka=join(cel,'daleko')
+  const k=zrobKopie({pliki,cel,klucz}),daleka=join(cel,'daleko','kopia'),stary=join(cel,'stary')
   cpSync(k.katalog,daleka,{recursive:true})
-  const stary=join(cel,'stary')
   mkdirSync(stary)
   cpSync(join(cel,'usuniecia.json'),join(stary,'usuniecia.json'))
   await usun(x,'ania')
   zapiszRejestr(cel,x.g.usuniecia(SYSTEM),{klucz})
   const rejestr=czytajRejestr(cel,{klucz})
-  return {...x,klucz,daleka,stary,rejestr,swiadek:glowa(rejestr),stan:katalog=>{const g=genesis(plikiW(katalog).genesis);try{return g.kontekst(ANIA).stan}finally{g.zamknij()}}}
+  return {...x,klucz,daleka,stary,rejestr,swiadek:glowa(rejestr)}
 }
-const powod=re=>e=>e.kod===409&&re.test(e.message)
-
-test('kopia sprzed usunięcia bez dowodu świeżości rejestru nie zostanie otwarta',async t=>{
-  const x=await poUsunieciu(t),cel=n=>join(x.cel,'cel-'+n),pusto=k=>!existsSync(k)||!readdirSync(k).length
-  const stary=czytajRejestr(x.stary)
-  for(const [nazwa,q,re] of [
-    ['bez rejestru',{},/bez rejestru/],
-    ['bez świadka',{rejestr:x.rejestr},/Brak świadka/],
-    ['stary rejestr',{rejestr:stary,dowod:x.swiadek},/świadek widział 1/],
-    ['obca lista',{rejestr:[{konto:ELA,czas:1}],dowod:x.swiadek},/nie zgadza się ze świadkiem/],
-    ['nieczytelny świadek',{rejestr:x.rejestr,dowod:{numer:1,skrot:'x'}},/Nieczytelny/],
-    ['krótki powód',{rejestr:stary,bezDowodu:'bo tak'},/Brak świadka/]
-  ]){
-    assert.throws(()=>odtworz({kopia:x.daleka,cel:cel(nazwa),...q}),powod(re),nazwa)
-    assert.ok(pusto(cel(nazwa)),nazwa+': nic nie zostaje')
-  }
-  assert.throws(()=>czytajRejestr(cel('nie ma')),powod(/Brak rejestru/),'brak pliku to nie jest pusta lista')
-  const dobry=cel('dobry')
-  assert.deepEqual([odtworz({kopia:x.daleka,cel:dobry,rejestr:x.rejestr,dowod:x.swiadek}).ponowioneUsuniecia,x.stan(dobry),wKwarantannie(dobry)],[1,'usuniete',null])
-  // Rejestr dłuższy niż wiedza świadka jest dobry: świadek mógł jeszcze nie dostać ostatniego wpisu.
-  assert.equal(odtworz({kopia:x.daleka,cel:cel('dłuższy'),rejestr:x.rejestr,dowod:glowa(stary)}).ponowioneUsuniecia,1)
-})
-
-test('kwarantanna: baza powstaje, serwer jej nie otwiera, a wyjście wymaga świadka albo podpisanej decyzji',async t=>{
-  const x=await poUsunieciu(t),q=join(x.cel,'kwarantanna'),nowe=join(x.cel,'nowe-kopie')
-  const w=odtworz({kopia:x.daleka,cel:q,rejestr:czytajRejestr(x.stary),bezDowodu:'obie lokalizacje rejestru stracone'})
-  assert.deepEqual([w.kwarantanna,w.ponowioneUsuniecia,x.stan(q)],[true,0,'aktywne'])
-  zapiszRejestr(nowe,[])
-  assert.throws(()=>przedStartem({katalog:q,kopie:nowe}),e=>e.kod===503&&/kwarantannie/.test(e.message))
-  assert.throws(()=>zwolnij({katalog:q,kopie:nowe}),powod(/świadka albo oświadczenie/))
-  assert.throws(()=>zwolnij({katalog:q,kopie:nowe,dowod:x.swiadek}),powod(/Brakuje usunięć/),'świadek wie o usunięciu, którego nie mamy')
-  assert.ok(wKwarantannie(q))
-  // Odnaleziony rejestr: usunięcie zostaje ponowione, zanim baza opuści kwarantannę.
-  assert.deepEqual(zwolnij({katalog:q,kopie:nowe,rejestr:x.rejestr,dowod:x.swiadek}),{ponowioneUsuniecia:1,podstawa:'świadek'})
-  assert.deepEqual([x.stan(q),wKwarantannie(q)],['usuniete',null])
-  const q2=join(x.cel,'kwarantanna2')
-  odtworz({kopia:x.daleka,cel:q2,rejestr:[],bezDowodu:'próba decyzji człowieka'})
-  const tresc='Filip: w poczcie nie ma żadnego wniosku o usunięcie po 21.12.'
-  assert.equal(zwolnij({katalog:q2,kopie:nowe,rejestr:[],oswiadczenie:tresc}).podstawa,'oświadczenie')
-  assert.equal(JSON.parse(readFileSync(join(nowe,'oswiadczenia.jsonl'),'utf8')).oswiadczenie,tresc)
-  assert.throws(()=>zwolnij({katalog:q2,kopie:nowe,dowod:glowa([])}),powod(/nie są w kwarantannie/))
-})
-
-test('start serwera: konta bez rejestru nie otwierają się, a starsza baza wgrana ręcznie dostaje usunięcia przed wejściem',async t=>{
-  const x=await poUsunieciu(t),reczna=join(x.cel,'reczna')
-  mkdirSync(reczna)
-  for(const n of BAZY)cpSync(join(x.daleka,n+'.sqlite'),join(reczna,n+'.sqlite'))
-  assert.throws(()=>przedStartem({katalog:reczna,kopie:join(x.cel,'puste')}),e=>e.kod===503&&/nie ma rejestru/.test(e.message))
-  assert.equal(x.stan(reczna),'aktywne')
-  assert.equal(przedStartem({katalog:reczna,kopie:x.cel}),1)
-  assert.deepEqual([x.stan(reczna),przedStartem({katalog:reczna,kopie:x.cel})],['usuniete',0])
-  const swieze=join(x.cel,'swieze')
-  assert.equal(przedStartem({katalog:join(x.cel,'nowa-baza'),kopie:swieze}),0,'pierwszy start tworzy pusty rejestr')
-  assert.deepEqual(czytajRejestr(swieze),[])
-  // Uszkodzony rejestr nie jest po cichu zastępowany. Żywa baza pozwala go odbudować, ale tylko świadomie.
-  writeFileSync(join(x.cel,'usuniecia.json'),'{"usuniecia":[]}')
-  assert.throws(()=>zapiszRejestr(x.cel,x.rejestr),powod(/uszkodzony/))
-  // Poprawny kształt, ale treść nie pasuje do zapisanej głowy: ktoś usunął albo podmienił wpis.
-  const caly={format:'biegamy-one-rejestr-usuniec',wersja:1,...x.swiadek,zapisano:1,usuniecia:x.rejestr}
-  for(const usuniecia of [[],[{konto:ELA,czas:x.rejestr[0].czas}],[...x.rejestr,{konto:ELA,czas:1}]]){
-    writeFileSync(join(x.cel,'usuniecia.json'),JSON.stringify({...caly,usuniecia}))
-    assert.throws(()=>czytajRejestr(x.cel),powod(/uszkodzony/))
-  }
-  assert.throws(()=>przedStartem({katalog:reczna,kopie:x.cel}),powod(/uszkodzony/))
-  assert.throws(()=>odbudujRejestr({katalog:reczna,kopie:x.cel}),powod(/świadka albo/))
-  await x.s.stop()
-  const g=odbudujRejestr({katalog:x.s.katalog,kopie:x.cel,dowod:x.swiadek})
-  assert.deepEqual([g,usunieciaZBazy(x.pliki.genesis).map(u=>u.konto)],[x.swiadek,[ANIA]])
-  assert.ok(readdirSync(x.cel).some(n=>n.startsWith('zastapiony-')))
-})
 
 test('rejestr usunięć: łańcuch, świadek i podpis serwera',async t=>{
-  const a=[{konto:ANIA,czas:5},{konto:ELA,czas:7}],g=glowa(a)
+  const klucz=kluczKopii(randomBytes(32).toString('hex')),inny=randomBytes(32),D=86400000
+  const a=dopisz(pusty(),[{konto:ELA,czas:9*D},{konto:ANIA,czas:5*D}],klucz),g=glowa(a)
+  assert.deepEqual(a.map(u=>u.dzien),['1970-01-06','1970-01-10'],'kolejność według czasu usunięcia')
+  // Bez klucza serwera nie da się sprawdzić, czyje to wpisy, nawet gdy ktoś zna numery kont z innej kopii.
+  for(const [i,konto] of [ANIA,ELA].entries())assert.notEqual(a[i].odcisk,odcisk(konto))
   assert.deepEqual(zNapisu('usunięcia: '+napis(g)+'\n-----BEGIN'),g)
   for(const zly of ['',null,'17','2:abc',napis(g)+'0',napis({numer:2,skrot:'Z'.repeat(64)})])assert.equal(zNapisu(zly),null,String(zly))
-  assert.ok(obejmuje(a,g)&&obejmuje(a,glowa(a.slice(0,1)))&&obejmuje(a,glowa([])))
-  for(const zle of [a.slice(0,1),[...a].reverse(),[{...a[0],czas:6},a[1]],[]])assert.equal(obejmuje(zle,g),false)
+  assert.ok(obejmuje(a,g)&&obejmuje(a,glowa(a.slice(0,1)))&&obejmuje(a,glowa(pusty())))
+  for(const zle of [a.slice(0,1),[...a].reverse(),[{...a[0],dzien:'1970-01-07'},a[1]],[]])assert.equal(obejmuje(zle,g),false)
+  assert.deepEqual([nowszy(a,a.slice(0,1)),nowszy(a.slice(0,1),a),nowszy(a,[...a].reverse())].map(x=>x&&x.length),[2,2,null])
+  assert.equal(dopisz(a,[{konto:ANIA,czas:7*D}],klucz).length,2,'to samo konto drugi raz')
   assert.throws(()=>kluczKopii('abc'),kod(503))
-  const klucz=kluczKopii(randomBytes(32).toString('hex')),x=await poUsunieciu(t,klucz),inny=randomBytes(32),nowy=n=>join(x.cel,'p-'+n)
+  const x=await poUsunieciu(t,klucz),nowy=n=>join(x.cel,'p-'+n)
   assert.ok(sprawdzKopie(x.daleka,{klucz}).ok)
   assert.equal(sprawdzKopie(x.daleka,{klucz:inny}).powod,'brak podpisu tego serwera')
   assert.throws(()=>czytajRejestr(x.cel,{klucz:inny}),powod(/podpisu tego serwera/))
   // Ktoś z dostępem do drugiej lokalizacji podkłada własną, wewnętrznie poprawną kopię i własny rejestr.
   const obca=join(x.cel,'obca'),obcy=join(x.cel,'obcy-rejestr'),wlasna=zrobKopie({pliki:x.pliki,cel:obca,klucz:inny})
-  zapiszRejestr(obcy,[{konto:ELA,czas:1}],{klucz:inny})
+  zapiszRejestr(obcy,[{konto:ELA,czas:Date.now()}],{klucz:inny})
   assert.throws(()=>odtworz({kopia:wlasna.katalog,cel:nowy('kopia'),rejestr:x.rejestr,dowod:x.swiadek,klucz}),powod(/brak podpisu/))
   assert.throws(()=>czytajRejestr(obcy,{klucz}),powod(/podpisu/))
-  const bez=zrobKopie({pliki:x.pliki,cel:obca})
-  assert.equal(sprawdzKopie(bez.katalog,{klucz}).ok,false,'kopia bez podpisu')
+  assert.equal(sprawdzKopie(zrobKopie({pliki:x.pliki,cel:obca}).katalog,{klucz}).ok,false,'kopia bez podpisu')
   const m=join(x.daleka,'manifest.json'),dobry=readFileSync(m,'utf8')
   writeFileSync(m,JSON.stringify({...JSON.parse(dobry),czas:1}))
   assert.equal(sprawdzKopie(x.daleka,{klucz}).ok,false,'zmieniony manifest')
   writeFileSync(m,dobry)
+  // Tyle samo wpisów, ale inne: rejestr nie jest tym, który widział świadek.
+  assert.throws(()=>odtworz({kopia:x.daleka,cel:nowy('inny'),rejestr:dopisz(pusty(),[{konto:ELA,czas:Date.now()}],klucz),dowod:x.swiadek,klucz}),powod(/nie zgadza się ze świadkiem/))
   assert.equal(odtworz({kopia:x.daleka,cel:nowy('dobry'),rejestr:x.rejestr,dowod:x.swiadek,klucz}).ponowioneUsuniecia,1)
   // Oczyszczona kopia dostaje nowy podpis. Inaczej po pierwszym usunięciu konta żadna kopia nie dałaby się odtworzyć.
-  assert.equal(oczyscKopie({cel:x.cel,konta:[ANIA],klucz}).oczyszczone,1)
+  assert.equal(oczyscKopie({cel:x.cel,rejestr:x.rejestr,klucz}).oczyszczone,1)
   assert.ok(spisKopii(x.cel).every(k=>sprawdzKopie(k.katalog,{klucz}).ok))
-  // Kopia pamięta głowę rejestru ze swojej chwili. Starszy rejestr nie przejdzie nawet bez świadka.
-  const pozna=zrobKopie({pliki:x.pliki,cel:x.cel,klucz})
-  assert.throws(()=>odtworz({kopia:pozna.katalog,cel:nowy('pozna'),rejestr:czytajRejestr(x.stary,{klucz}),bezDowodu:'sprawdzamy sam manifest',klucz}),powod(/starszy niż kopia/))
+  // Poprawny kształt, ale treść nie pasuje do zapisanej głowy: ktoś usunął albo podmienił wpis.
+  const plikR=join(x.cel,'usuniecia.json'),calyR=JSON.parse(readFileSync(plikR,'utf8'))
+  for(const usuniecia of [[],[{...calyR.usuniecia[0],dzien:'2020-01-01'}],[...calyR.usuniecia,calyR.usuniecia[0]]]){
+    writeFileSync(plikR,JSON.stringify({...calyR,usuniecia}))
+    assert.throws(()=>czytajRejestr(x.cel),powod(/uszkodzony/))
+    assert.throws(()=>zapiszRejestr(x.cel,[]),powod(/uszkodzony/),'zapis nie zastępuje uszkodzonego rejestru')
+  }
+  // Rejestr da się odbudować z żywych baz, ale tylko świadomie.
+  await x.s.stop()
+  assert.throws(()=>odbudujRejestr({katalog:x.s.katalog,kopie:x.cel,klucz}),powod(/świadka albo/))
+  assert.deepEqual(odbudujRejestr({katalog:x.s.katalog,kopie:x.cel,klucz,dowod:x.swiadek}),x.swiadek)
+  assert.ok(readdirSync(x.cel).some(n=>n.startsWith('zastapiony-')))
+  // Kopia pamięta głowę rejestru ze swojej chwili. Starszy rejestr nie przejdzie nawet do kwarantanny.
+  const pozna=zrobKopie({pliki:x.pliki,cel:x.cel,klucz}),osobno=join(x.cel,'osobno','kopia')
+  cpSync(pozna.katalog,osobno,{recursive:true})
+  for(const p of Object.values(x.pliki))rmSync(p)
+  assert.throws(()=>odtworz({kopia:osobno,cel:nowy('pozna'),rejestr:czytajRejestr(x.stary,{klucz}),kwarantanna:true,klucz}),powod(/starszy niż kopia/))
 })
 
 test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują',async t=>{
@@ -301,7 +250,7 @@ test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty 
   mkdirSync(zeSwiadka)
   writeFileSync(join(zeSwiadka,'list'),listy[0].slice(listy[0].indexOf('-----BEGIN')))
   odszyfruj(join(zeSwiadka,'list'),join(zeSwiadka,'usuniecia.json'))
-  assert.deepEqual(czytajRejestr(zeSwiadka,{klucz}).map(u=>u.konto),[ANIA])
+  assert.deepEqual(glowa(czytajRejestr(zeSwiadka,{klucz})),x.swiadek)
   const daleko=()=>readdirSync(join(cel,'kopie')).sort(),dalekoRejestr=()=>readdirSync(join(cel,'rejestr'))
   const przed=daleko()
   // Świadek nie odpowiada. Reszta idzie dalej, a stan mówi prawdę.
@@ -313,17 +262,38 @@ test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty 
   odpowiedz=200
   assert.ok((await lustro(q)).ok)
   assert.equal(stan().swiadek.numer,2)
-  assert.deepEqual(dalekoRejestr().map(n=>n.slice(0,16)),['usuniecia-000001','usuniecia-000002'],'starsze rejestry zostają, nic ich nie nadpisuje')
+  assert.deepEqual(dalekoRejestr().map(n=>n.slice(0,16)),['usuniecia-000002'],'poprzedni rejestr znika, bo nowy go zawiera')
   assert.match(najnowszyRejestr(join(cel,'rejestr')),/^usuniecia-000002-/)
-  // Pusty dysk po awarii: kopii brak, więc druga lokalizacja zostaje nietknięta.
-  const pusty=join(x.cel,'pusty-serwer')
-  zapiszRejestr(pusty,[],{klucz})
-  const swiezy=await lustro({...q,kopie:pusty,robocze:join(x.cel,'.r2')})
-  assert.deepEqual([swiezy.ok,daleko()],[false,przed])
-  // Ten sam serwer z cofniętym rejestrem niczego nie wysyła, także do świadka.
-  const ile=listy.length
+  // Pusty dysk po awarii: kopii brak, więc druga lokalizacja zostaje nietknięta. Z pustym rejestrem nie wychodzi nic, z właściwym tylko on.
+  const pustySerwer=join(x.cel,'pusty-serwer')
+  zapiszRejestr(pustySerwer,[],{klucz})
+  await assert.rejects(lustro({...q,kopie:pustySerwer,robocze:join(x.cel,'.r2')}),powod(/zna usunięcia, których nie ma/))
+  writeFileSync(join(pustySerwer,'usuniecia.json'),readFileSync(join(x.cel,'usuniecia.json')))
+  for(const godziny of [0,49]){
+    const swiezy=await lustro({...q,kopie:pustySerwer,robocze:join(x.cel,'.r2'),zegar:()=>Date.now()+godziny*3600000})
+    assert.deepEqual([swiezy.ok,swiezy.bledy.length,daleko()],[false,1,przed],godziny+' h po awarii')
+  }
+  // Obcy plik w drugiej lokalizacji jest zgłaszany, a praca idzie dalej.
+  writeFileSync(join(cel,'rejestr','usuniecia-000009-'+'b'.repeat(16)+'.json.age'),'x')
+  const obcy=await lustro(q)
+  assert.deepEqual([obcy.ok,obcy.bledy,obcy.kopii],[false,['rejestr: obce pliki w drugiej lokalizacji: 1'],1])
+  rmSync(join(cel,'rejestr','usuniecia-000009-'+'b'.repeat(16)+'.json.age'))
+  // Serwer stracił świeżą kopię, choć nikt nie usunął konta. Druga lokalizacja zachowuje swoją, dopóki to nie jest zwykła rotacja.
+  const nowa=zrobKopie({pliki:x.pliki,cel:x.cel,klucz})
+  assert.ok((await lustro(q)).ok)
+  const pelne=daleko()
+  rmSync(nowa.katalog,{recursive:true})
+  const bezKopii=await lustro(q)
+  assert.deepEqual([bezKopii.ok,bezKopii.bledy.length,daleko()],[false,1,pelne])
+  assert.match(bezKopii.bledy[0],/świeże kopie, których nie ma na serwerze/)
+  assert.ok((await lustro({...q,zegar:()=>Date.now()+49*3600000})).ok)
+  assert.deepEqual([daleko().length,daleko().some(n=>n.startsWith(nowa.nazwa))],[pelne.length-1,false])
+  // Ten sam serwer z cofniętym rejestrem niczego nie wysyła, także do świadka. Nawet gdy cofnęły się również zapiski lustra.
+  const ile=listy.length,tam=[daleko(),dalekoRejestr()]
   writeFileSync(join(x.cel,'usuniecia.json'),readFileSync(join(x.stary,'usuniecia.json')))
-  await assert.rejects(lustro(q),powod(/zna usunięcia, których nie ma/))
+  for(const r of [robocze,join(x.cel,'.r3')])await assert.rejects(lustro({...q,robocze:r}),powod(/zna usunięcia, których nie ma/))
+  assert.deepEqual([daleko(),dalekoRejestr()],tam)
+  assert.equal((await potwierdzStart({...q,rozruch:'r'})).wynik,'starszy','to samo widać przed otwarciem baz')
   assert.equal(listy.length,ile)
   await assert.rejects(lustro({...q,swiadek:'http://przyklad.test/ping'}),kod(503),'świadek tylko przez https')
   await assert.rejects(lustro({...q,odbiorca:'-R plik'}),kod(503))

@@ -1,7 +1,7 @@
 import {statfsSync} from 'node:fs'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import http from 'node:http'
-import {obejmuje} from './usuniecia.mjs'
+import {glowa,obejmuje} from './usuniecia.mjs'
 
 // Nadzór: jedna odpowiedź na pytanie, czy One działa i czy da się go odtworzyć. Na zewnątrz wychodzi tylko
 // słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
@@ -35,11 +35,11 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
     })
     // Kopia w drugiej lokalizacji i świadek usunięć. Usunięcie znane tylko temu serwerowi zginęłoby razem z nim.
     if(lustro)pytaj('druga lokalizacja',()=>{
-      const l=lustro(),lista=rejestr(),ostatnie=lista.at(-1)?.czas??0
-      s.lustro={kopie:l?.kopie?.czas??null,swiadek:l?.swiadek?.czas??null,usuniec:lista.length,potwierdzonych:l?.swiadek?.numer??null}
+      const l=lustro(),{lista,zapisano}=rejestr(),g=glowa(lista)
+      s.lustro={kopie:l?.kopie?.czas??null,swiadek:l?.swiadek?.czas??null,usuniec:g.numer,potwierdzonych:l?.swiadek?.numer??null}
       if(!l?.swiadek||!l.kopie)return teraz-od>p.swiadek?'druga lokalizacja albo świadek usunięć jeszcze nie działa':null
       if(!obejmuje(lista,l.swiadek))return 'świadek zna usunięcia, których nie ma w rejestrze'
-      if(l.swiadek.numer<lista.length&&teraz-ostatnie>p.swiadek)return 'świadek nie potwierdził ostatnich usunięć kont'
+      if(l.swiadek.numer<g.numer&&teraz-zapisano>p.swiadek)return 'świadek nie potwierdził ostatnich usunięć kont'
       return teraz-l.swiadek.czas>p.lustro||teraz-l.kopie.czas>p.lustro?'druga lokalizacja jest nieaktualna':null
     })
     pytaj('miejsce',()=>{

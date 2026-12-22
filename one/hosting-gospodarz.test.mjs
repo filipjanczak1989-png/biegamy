@@ -4,17 +4,18 @@ import {spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import {generateKeyPairSync,randomBytes} from 'node:crypto'
 import http from 'node:http'
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {wydawcaProbny,totp,nowySekret} from './convergence/wydawca-probny.mjs'
+import {SYSTEM} from './genesis/genesis.mjs'
 import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
 import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
-import {plikiW,sprawdzKopie,spisKopii,zatrzymajWKwarantannie} from './hosting/kopie.mjs'
+import {czytajRejestr,plikiW,sprawdzKopie,spisKopii} from './hosting/kopie.mjs'
 import {nadzor} from './hosting/nadzor.mjs'
-import {glowa} from './hosting/usuniecia.mjs'
+import {dopisz,dzien,glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
 
 const kod=k=>e=>e.kod===k
 const katalogi=t=>{
@@ -83,16 +84,24 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   assert.match(polecenie('operator',bazy,wiola.konto).stderr,/Operator już jest/)
   assert.match(polecenie('usun',bazy,wiola.konto,'decyzja-operatora').stderr,/Ostatni operator/)
   assert.equal(polecenie('cos').status,2)
-  // Odtworzenie poleceniem: świadek przepuszcza, jego brak kończy się kwarantanną, a serwer jej nie otwiera.
+  // Odtworzenie poleceniem: ze świadkiem bazy są gotowe, bez niego lądują w kwarantannie, której serwer nie otworzy.
   const ostatnia=spisKopii(kopie).at(-1).katalog,swiadek=JSON.parse(polecenie('swiadek',kopie).stdout),nowe=bazy+'-nowe',noweKopie=kopie+'-nowe'
   assert.match(swiadek,/^2:[0-9a-f]{64}$/)
   assert.match(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie,'nie wiem').stderr,/liczba:skrót/)
+  assert.equal(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie).status,2,'świadek jest obowiązkowy')
   assert.equal(JSON.parse(polecenie('odtworz',ostatnia,nowe,kopie,noweKopie,swiadek).stdout).kwarantanna,false)
-  assert.equal(JSON.parse(polecenie('swiadek',noweKopie).stdout),swiadek)
-  assert.equal(JSON.parse(polecenie('odtworz',ostatnia,nowe+'2',kopie,noweKopie,'bez-swiadka','świadek nie odpowiada').stdout).kwarantanna,true)
-  await assert.rejects(gospodarz({...opcje,katalog:nowe+'2',kopie:noweKopie}),e=>e.kod===503&&/kwarantannie/.test(e.message))
-  assert.match(polecenie('zwolnij',nowe+'2',noweKopie,'bez-swiadka','krótko').stderr,/oświadczenie/)
-  assert.equal(JSON.parse(polecenie('zwolnij',nowe+'2',noweKopie,swiadek).stdout).podstawa,'świadek')
+  assert.equal(JSON.parse(polecenie('swiadek',noweKopie).stdout),swiadek,'rejestr przeniesiony na nowy serwer')
+  // Pierwotne bazy przepadły i nikt nie zna świadka: bazy lądują w kwarantannie, a świadek ją kończy.
+  const bezSwiadka=bazy+'-bez',odlaczone=join(kopie+'-dysk','kopia')
+  cpSync(ostatnia,odlaczone,{recursive:true})
+  renameSync(bazy,bazy+'-utracone')
+  assert.equal(JSON.parse(polecenie('odtworz',odlaczone,bezSwiadka,noweKopie,noweKopie,'bez-swiadka').stdout).kwarantanna,true)
+  assert.deepEqual(readdirSync(bezSwiadka),['kwarantanna'])
+  assert.match(polecenie('zwolnij',bezSwiadka,noweKopie,'bez-swiadka').stderr,/oświadczenie/)
+  assert.equal(JSON.parse(polecenie('zwolnij',bezSwiadka,noweKopie,swiadek).stdout).podstawa,'świadek')
+  renameSync(bazy+'-utracone',bazy)
+  const puste=kopie+'-puste'
+  assert.match(polecenie('odtworz',ostatnia,nowe+'3',puste,puste,swiadek).stderr,/Brak rejestru/)
   // Restart: te same dane, świeża kopia nie jest robiona bez potrzeby.
   const kopii=spisKopii(kopie).length
   await u.stop()
@@ -130,23 +139,47 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   for(const [brak,re] of [[{kluczKopii:null},/druga lokalizacja/],[{lustro:null},/druga lokalizacja/],[{kluczKopii:'krótki'},/64 znaki/]])
     await assert.rejects(test({logowanie:proj('abcdefghijklmnopqrst'),...brak}),e=>e.kod===503&&re.test(e.message))
   await assert.rejects(test({logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),kod(503),'poza laboratorium tylko https')
-  mkdirSync(bazy,{recursive:true})
-  zatrzymajWKwarantannie(bazy,'próba')
-  await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>/kwarantannie: próba/.test(e.message))
+  await assert.rejects(gospodarz({...opcje,kluczKopii:'krótki',logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>e.kod===503&&/64 znaki/.test(e.message))
+})
+
+test('zegar serwera cofnięty przed początek rejestru: usunięcie czeka, zamiast po cichu wypaść z rejestru',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),D=86400000,start=Date.now(),czas={ms:start}
+  t.after(()=>w.zamknij())
+  const u=await gospodarz({tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},zegar:()=>czas.ms,pisz(){}})
+  t.after(()=>u.stop())
+  for(const id of ['pierwsza','druga','trzecia'])u.g.utworzKonto(SYSTEM,{id,nazwa:'Osoba '+id})
+  const usun=konto=>{u.g.usunKonto(SYSTEM,{konto,powod:'decyzja-operatora'});u.odswiez()},wpisy=()=>czytajRejestr(kopie).map(x=>x.odcisk)
+  usun('pierwsza')
+  assert.deepEqual(wpisy(),[odcisk('pierwsza')])
+  // Zegar skacze o sto dni do przodu, rejestr skraca się po terminie, a potem zegar wraca.
+  czas.ms=start+100*D
+  assert.ok(u.kopia())
+  assert.deepEqual(wpisy(),[])
+  czas.ms=start+D
+  usun('druga')
+  assert.ok(!readFileSync(join(bazy,'genesis.sqlite')).includes('Osoba druga'),'dane znikają od razu')
+  assert.deepEqual([wpisy(),u.sprawdz().uwagi.filter(x=>/usunięcie/.test(x)).length,u.kopia()],[[],1,null],'bez rejestru usunięcie nie jest skończone, a kopia nie powstaje')
+  czas.ms=start+100*D
+  u.odswiez()
+  assert.deepEqual([wpisy(),czytajRejestr(kopie)[0].dzien],[[odcisk('druga')],dzien(czas.ms)])
+  assert.ok(u.kopia())
+  await u.oczyszczone()
+  assert.deepEqual(u.sprawdz().uwagi.filter(x=>/usunięcie/.test(x)),[])
 })
 
 test('nadzór: druga lokalizacja i świadek usunięć mają swoje terminy',t=>{
-  const {dir}=katalogi(t),H=3600000,czas={ms:1e12},lista=[],stan={lustro:null}
+  const {dir}=katalogi(t),H=3600000,czas={ms:1e12},stan={lustro:null,lista:pusty(),zapisano:1e12}
   const n=nadzor({zegar:()=>czas.ms,commit:'x',katalog:dir,kopie:()=>({ostatnia:czas.ms,wynik:'ok',nieoczyszczone:0}),zalegle:()=>0,klucze:()=>({kluczy:1,udane:czas.ms}),dziennik:()=>1,
-    lustro:()=>stan.lustro,rejestr:()=>lista,progi:{opoznienie:1e9,miejsce:0}})
+    lustro:()=>stan.lustro,rejestr:()=>stan,progi:{opoznienie:1e9,miejsce:0}})
   t.after(()=>n.zamknij())
-  const uwagi=()=>n.sprawdz().uwagi,pelne=()=>{stan.lustro={swiadek:{...glowa(lista),czas:czas.ms},kopie:{czas:czas.ms,ile:1}}}
+  const uwagi=()=>n.sprawdz().uwagi,pelne=()=>{stan.lustro={swiadek:{...glowa(stan.lista),czas:czas.ms},kopie:{czas:czas.ms,ile:1}}}
+  const usun=konto=>{stan.lista=dopisz(stan.lista,[{konto,czas:czas.ms}]);stan.zapisano=czas.ms}
   assert.deepEqual(uwagi(),[],'zaraz po starcie')
   czas.ms+=H
   assert.deepEqual(uwagi(),['druga lokalizacja albo świadek usunięć jeszcze nie działa'])
   pelne()
   assert.deepEqual(uwagi(),[])
-  lista.push({konto:'kaaaaaaaaaaaa',czas:czas.ms})
+  usun('kaaaaaaaaaaaa')
   assert.deepEqual(uwagi(),[],'świadek ma pół godziny')
   czas.ms+=H
   assert.deepEqual(uwagi(),['świadek nie potwierdził ostatnich usunięć kont'])
@@ -156,7 +189,7 @@ test('nadzór: druga lokalizacja i świadek usunięć mają swoje terminy',t=>{
   czas.ms+=27*H
   assert.deepEqual(uwagi(),['druga lokalizacja jest nieaktualna'])
   pelne()
-  lista[0].czas++
+  stan.lista=dopisz(pusty(),[{konto:'kbbbbbbbbbbbb',czas:czas.ms}])
   assert.deepEqual(uwagi(),['świadek zna usunięcia, których nie ma w rejestrze'])
 })
 

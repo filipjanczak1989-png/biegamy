@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
-import {okrazenia,zlecenie,plik,zatwierdzenie} from './convergence/fit-probny.mjs'
+import {okrazenia,zlecenie,plik,zatwierdzenie,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
 
 // Rozszerzony scenariusz końcowy w dowolnej nowej organizacji. Tryb docelowy: bez kodu operatora, wejście tylko
 // przez dostawcę uwierzytelnienia. Jeden proces HTTP, rzeczywiste moduły Genesis, One i Heritage,
@@ -87,14 +87,22 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     await s.ok('raportBiegu',{cel:'ania'},one['piotr/trener'])
   })
   await krok(7,'Zatwierdzenie importu',async()=>{
-    // Prawdziwy plik, prawdziwy plan i prawdziwy port. Organizacja jest zwykła, więc bramka jest zamknięta.
+    // Prawdziwy plik, prawdziwy plan i prawdziwy port. Zwykła, nowa organizacja zatwierdza FIT dopiero po decyzji operatora.
     const ania=one['ania/zawodnik'],przed=await s.ok('porownaj',{},ania)
     await s.ok('zlecBieg',zlecenie('ania','2026-03-03',{wersja:1}),one['piotr/trener'])
     await s.ok('importFit',plik(okrazenia(Date.parse('2026-03-03T08:00:00Z')),{plan:2}),ania)
     const [wpis]=(await s.ok('rejestrFit',{},ania)).wpisy
-    const fit=await s.post('heritage',zatwierdzenie(wpis,'f1'),ania)
+    assert.equal(await st('heritage',zatwierdzenie(wpis,'f1'),ania),403,'bez decyzji operatora')
     assert.deepEqual(await s.ok('porownaj',{},ania),przed,'odmowa niczego nie zapisuje')
-    if(fit.s!==200)throw Error('bramka FIT jest otwarta tylko dla organizacji syntetycznych bm, klub, fit. W nowej organizacji port odmawia: '+fit.s)
+    g.utworzKonto(SYSTEM,{id:'op',nazwa:'Operator platformy'})
+    g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
+    assert.throws(()=>g.dopusc('tomasz',{org:'gorka',...DOPUSZCZENIE}),e=>e.kod===403,'właściciel sam się nie dopuści')
+    g.dopusc('op',{org:'gorka',...DOPUSZCZENIE})
+    await s.her(ania,zatwierdzenie(wpis,'f1'))
+    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy.map(w=>w.metry).sort(),[12000,5000],'bieg z pliku jest w dzienniku')
+    // Zawodniczka wycofuje bieg. Dalsze kroki idą na tych samych danych co wcześniej.
+    await s.ok('importFit',plik(okrazenia(Date.parse('2026-03-03T08:00:00Z')),{plan:2,nr:13,id:wpis.id,wycofaj:true}),ania)
+    assert.deepEqual((await s.ok('porownaj',{},ania)).wpisy.map(w=>w.metry),[5000])
   })
   await krok(8,'Cele',async()=>{
     const ania=one['ania/zawodnik']
@@ -206,10 +214,9 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
   })
   console.log('\nSCENARIUSZ KOŃCOWY, DOWOLNA NOWA ORGANIZACJA')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
-  // Krok 7 jest zamknięty celowo: bramka FIT działa tylko w organizacjach syntetycznych. W takiej organizacji
-  // ta sama droga przechodzi w convergence-odbior.test.mjs. Krok 8 czeka na polecenie celu tygodnia w One.
+  // Krok 8 czeka na polecenie celu tygodnia w One.
   // Krok 12 czeka na decyzję One, co dzieje się z biegami zleconymi przez poprzedniego trenera.
   // Każda inna ocena niż poniższa, w obie strony, wymaga świadomej zmiany tej asercji.
-  assert.deepEqual(Object.fromEntries(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]])),{7:'niezaliczony',8:'częściowy',12:'częściowy'})
+  assert.deepEqual(Object.fromEntries(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]])),{8:'częściowy',12:'częściowy'})
   assert.equal(wyniki.length,15)
 })

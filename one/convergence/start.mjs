@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {zOne,wykonaj} from '../genesis/migracja.mjs'
-import {BRAMKA_FIT} from '../genesis/most-fit.mjs'
+import {BRAMKA_FIT,decyzjaImportu} from '../genesis/most-fit.mjs'
 import {tozsamosc} from './tozsamosc.mjs'
 import {przydzialProfili} from './profile.mjs'
 import {wygaszanie} from './wygaszanie.mjs'
@@ -51,7 +51,7 @@ if(!process.exitCode){
     treningiProbne(icu)
     zegarek={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:8191/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
   }
-  const bramka=bilety(),uslugi=klub(pliki.klub,zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})
+  const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const heritage=new DatabaseSync(pliki.heritage)
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
@@ -72,7 +72,7 @@ if(!process.exitCode){
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')
   console.log(konta.join(' · '))
   console.log('Nowa osoba: wpisz "nowy <nazwa>", aby wydać dowód rejestracji dla dostawcy testowego.')
-  console.log('Bramka FIT: "dopusc <organizacja> <powód>" albo "cofnij <organizacja> <powód>". Nie rozszerza listy organizacji w bramce One.')
+  console.log('Bramka FIT: "dopusc <organizacja> <powód>" albo "cofnij <organizacja> <powód>". Bez tej decyzji organizacja nie zatwierdzi biegów z pliku.')
   if(osoby.length){
     console.log('Konta BiegaMy.run do próby (strona /genesis):')
     for(const o of osoby)console.log('  '+o.email+'  hasło: '+o.haslo+(o.totp?'  drugi składnik: wpisz tutaj "kod '+o.email+'"':''))

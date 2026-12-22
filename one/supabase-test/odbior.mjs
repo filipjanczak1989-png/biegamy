@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {createHmac,randomBytes,randomUUID} from 'node:crypto'
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {gospodarz} from '../hosting/gospodarz.mjs'
+import {glowa,pusty} from '../hosting/usuniecia.mjs'
 import {totp} from '../convergence/wydawca-probny.mjs'
 import {porownaj,ZAMKNIECIE} from './ustawienia.mjs'
 
@@ -20,7 +21,10 @@ export async function odbior(k,{strona,tryb='test',zegar=Date.now,czekaj=ms=>new
     pisz((blad?'NIE  ':'ok   ')+nazwa+(blad?' · '+blad:''))
   }
   const {publiczny}=await k.klucze()
-  const u=await gospodarz({tryb,katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),lustro:join(dir,'stan.json'),kluczKopii:randomBytes(32).toString('hex'),logowanie:{wydawca:k.wydawca,klucz:publiczny},zegar,commit:'odbior',pisz(){}})
+  // One jest tu puste i znika po odbiorze, więc nie ma kogo przywrócić ze starej kopii. Potwierdzenie drugiej lokalizacji zapisuje sam odbiór.
+  const lustro=join(dir,'stan.json'),rozruch='odbior'
+  writeFileSync(lustro,JSON.stringify({start:{rozruch,wynik:'zgodny',...glowa(pusty()),czas:zegar()}}))
+  const u=await gospodarz({tryb,katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),lustro,rozruch,kluczKopii:randomBytes(32).toString('hex'),logowanie:{wydawca:k.wydawca,klucz:publiczny},zegar,commit:'odbior',pisz(){}})
   const o='http://127.0.0.1:'+u.port
   const one=async(typ,q={},sesja,rewizja)=>{
     const r=await fetch(o+'/v1',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})

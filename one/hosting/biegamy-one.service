@@ -1,0 +1,46 @@
+# Usługa systemd. Jeden proces, własny użytkownik, zapis wyłącznie w /var/lib/biegamy-one.
+[Unit]
+Description=BiegaMy One
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=biegamy-one
+Group=biegamy-one
+WorkingDirectory=/opt/biegamy-one/biezace
+Environment=TZ=Europe/Warsaw
+Environment=BIEGAMY_ONE_KONFIGURACJA=/etc/biegamy-one/konfiguracja.json
+ExecStart=/opt/biegamy-one/node/bin/node --no-warnings one/hosting/start.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+StateDirectory=biegamy-one
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+MemoryHigh=1500M
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target

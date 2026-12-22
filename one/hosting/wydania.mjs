@@ -51,9 +51,8 @@ export async function wdroz({baza,sha,bazy,kopie,usluga,probaNaKopii,klucz=null,
   // Najpierw próba na kopii bieżących danych. Użytkownicy jej nie widzą, a błąd niczego nie zatrzymuje.
   if(poprzednie){
     const proba=join(kopie,'.proba-'+randomBytes(4).toString('hex')),k=await usluga.kopia()
-    const naMiejscu=rejestrNaMiejscu(bazy,kopie,klucz)
-    odtworz({kopia:k.katalog,cel:proba,klucz,...naMiejscu})
-    zapiszRejestr(join(proba,'kopie'),naMiejscu.rejestr,{klucz})
+    odtworz({kopia:k.katalog,cel:proba,klucz,...rejestrNaMiejscu(bazy,kopie,klucz)})
+    zapiszRejestr(join(proba,'kopie'),usunieciaZBazy(plikiW(proba).genesis),{klucz})
     let ok=false
     try{ok=await probaNaKopii(sha,proba,dotad)}catch(e){pisz('próba na kopii: '+e.message)}
     finally{rmSync(proba,{recursive:true,force:true})}
@@ -76,6 +75,7 @@ export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,klucz=null,limit=
   const teraz=wersje(plikiW(bazy)),zmienione=BAZY.filter(n=>teraz[n]!==w.manifest.bazy[n].wersja)
   let odlozone=null
   if(zmienione.length){
+    // Rejestr uzupełniamy z nowszych baz, zanim je odłożymy: ktoś mógł usunąć konto już po aktualizacji.
     const naMiejscu=rejestrNaMiejscu(bazy,kopie,klucz)
     // Nowszych baz nie kasujemy. Mogą być potrzebne do odzyskania zapisów z czasu po aktualizacji.
     odlozone=join(kopie,'odlozone-'+new Date().toISOString().replace(/[-:]|\.\d+/g,''))

@@ -8,7 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
-export const WERSJA_MAPY=2
+export const WERSJA_MAPY=3
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
 const j=x=>{if(x===null||x===undefined)return null;try{return JSON.parse(x)}catch{return x}}

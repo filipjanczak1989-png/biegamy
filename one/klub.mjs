@@ -16,7 +16,8 @@ const wymagaj=(ok,kod=400)=>{
 
 const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
 // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
-export function klub(plik=':memory:',{zegarek=null}={}){
+// dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
+export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
   const db=new DatabaseSync(plik)
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
@@ -124,7 +125,7 @@ export function klub(plik=':memory:',{zegarek=null}={}){
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const podcast=odcinek(db)
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args))
-    const importy=bramka(db,kalendarz)
+    const importy=bramka(db,kalendarz,{dopuszczona})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
       const k=p.kontekst(s)

@@ -36,20 +36,25 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   const dane=()=>daneOne(g,wzorzec,{numer,...(pakiety?{pakiet:pakiety.pakiet}:{})})
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
-  let surowa=null,glowa=-1
+  let surowa=null,glowa=-1,zalegle=false
   // Konto usunięte w Genesis znika też z pamięci One, razem z otwartymi sesjami.
   let zapomnij=()=>{}
   function odswiez(){
     if(!surowa)return
     const n=g.glowa()
-    if(n===glowa)return
-    surowa.przyjmij(dane())
-    glowa=n
-    // Konto usunięte przez operatora albo polecenie obsługi: dane znikają bez restartu.
-    if(osobowe?.zalegle()){
-      osobowe.dokoncz(zapomnij)
-      glowa=g.glowa()
+    if(n!==glowa){
+      surowa.przyjmij(dane())
+      glowa=n
+      zalegle=!!osobowe?.zalegle()
     }
+    // Konto usunięte przez operatora albo polecenie obsługi: dane znikają bez restartu. Nieudane czyszczenie jest ponawiane także
+    // wtedy, gdy w dzienniku nic nowego się nie dzieje.
+    if(zalegle)dokoncz()
+  }
+  function dokoncz(){
+    osobowe?.dokoncz(zapomnij)
+    glowa=g.glowa()
+    zalegle=!!osobowe?.zalegle()
   }
 
   function oslona(p){
@@ -59,7 +64,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       for(const [id,u] of [...uchwyty])if(u.konto===konto)zamknij(id)
       p.zapomnij(konto)
     }
-    osobowe?.dokoncz(zapomnij)
+    dokoncz()
     // wzmocniona: osoba weszła z drugim składnikiem albo laboratoryjnie. Sesja One pamięta to do końca.
     // logowanie: odcisk sesji tożsamości, z której otwarto sesję One. Razem się przedłużają i razem kończą.
     function zwiaz(id,konto,org,rola,wzmocniona,logowanie=null){

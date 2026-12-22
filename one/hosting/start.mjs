@@ -17,7 +17,9 @@ export function wczytaj(plik,{wydanie=process.cwd()}={}){
 }
 if(!process.exitCode&&process.env.BIEGAMY_ONE_KONFIGURACJA){
   const {gospodarz}=await import('./gospodarz.mjs')
+  // Odmowa kończy proces, a systemd ponawia start. Dopóki druga lokalizacja nie potwierdzi rejestru usunięć, bazy są zamknięte.
   const usluga=await gospodarz(wczytaj(process.env.BIEGAMY_ONE_KONFIGURACJA))
+  void usluga.koniec.then(()=>process.exit(1))
   for(const s of ['SIGTERM','SIGINT'])process.once(s,()=>usluga.stop().then(()=>process.exit(0),()=>process.exit(1)))
   // Kopia na żądanie obsługi, na przykład przed aktualizacją.
   process.on('SIGUSR2',()=>void usluga.kopia('na-zadanie'))

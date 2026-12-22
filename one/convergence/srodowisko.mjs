@@ -6,6 +6,7 @@ import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {serwer} from '../serwer.mjs'
 import {klub} from '../klub.mjs'
+import {decyzjaImportu} from '../genesis/most-fit.mjs'
 import {archiwum} from '../archiwum.mjs'
 import {seriaSQLite} from '../seria-sqlite.mjs'
 import {dane} from '../dane.mjs'
@@ -27,7 +28,8 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
 // moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.
 // zegarek: {ustawienia, zegar?} próbnego intervals.icu. Bez niego połączenia z zegarkiem nie ma.
-export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegarek}={}){
+// decyzjaFit: podmiana decyzji o bramce FIT, wyłącznie do prób błędnych odpowiedzi.
+export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -42,7 +44,8 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegar
     g=genesis(join(dir,'genesis.sqlite'))
     przygotuj?.(g)
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
-    const uslugi=klub(join(dir,'klub.sqlite'),zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})
+    const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaFit(g,k).ok,
+      ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
     const wspolna=tozsamosc(g,WZORZEC,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
