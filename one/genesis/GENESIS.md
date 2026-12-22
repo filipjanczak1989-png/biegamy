@@ -90,28 +90,20 @@ Każda decyzja to zdarzenie w dzienniku (`dopuszczenie.nadane`, `dopuszczenie.co
 
 `portImportu(g,{sesja,port})` opakowuje port importu One. Pyta Genesis przed zapisem i drugi raz w `potwierdz`, czyli wewnątrz transakcji One tuż przed COMMIT. Zgoda Genesis nigdy nie zastępuje odmowy One: warunki łączy **i**, nie **lub**.
 
-`sprawdzKontraktFit(probka)` to testy kontraktowe: brak dopuszczenia, cudza rola, cofnięcie w trakcie zapisu, wyjątek w potwierdzeniu, ponowienie po cofnięciu, zachowanie historii i to, że sama zgoda Genesis nie otwiera organizacji spoza listy One. Przechodzi je dzisiejsza prawdziwa bramka (test w Convergence).
+`sprawdzKontraktFit(probka)` to testy kontraktowe: brak dopuszczenia, cudza rola, cofnięcie w trakcie zapisu, wyjątek w potwierdzeniu, ponowienie po cofnięciu, zachowanie historii oraz to, że decyzja operatora otwiera dokładnie jedną organizację. Przechodzi je prawdziwa bramka One (test w Convergence).
 
-### Droga do dowolnych nowych organizacji
+### Dowolne nowe organizacje
 
-1. Lokalna Astra zastępuje stałą listę funkcją od gospodarza, z dzisiejszą listą jako domyślną:
+Decyzja z 22.12.2026: operator może świadomie dopuszczać organizacje do FIT. Lokalna Astra przyjęła ten kontrakt w One (`171eee06`), ostrzej, niż proponowałem: bez gospodarza bramka nie przepuszcza nikogo, także dawnych organizacji próbnych.
 
 ```js
-// one/bramka-fit.mjs
-export function bramka(db,terminy,{dopuszczona=k=>['bm','klub','fit'].includes(k.org)}={}){
-  // w zatwierdz, w tym samym miejscu transakcji co dziś:
-  wymagaj(dopuszczona(k)===true,403)
-
-// one/klub.mjs, bo to klub tworzy bramkę
-export function klub(plik=':memory:',{dopuszczona}={}){
-  const importy=bramka(db,kalendarz,{dopuszczona})
+// gospodarz, w każdym miejscu, w którym powstają usługi One
+const uslugi=klub(plik,{dopuszczona:k=>decyzjaImportu(g,k).ok})
 ```
 
-   `dopuszczona` jest synchroniczna, dostaje kontekst sesji ustalony przez serwer (nigdy pola żądania) i zamyka się przy błędzie: wyjątek albo cokolwiek innego niż `true` to odmowa.
-2. Gospodarz podaje `klub(plik,{dopuszczona:k=>decyzjaImportu(g,k).ok})`. Dopiero wtedy o nowych organizacjach decyduje Genesis.
-3. Ostatni punkt kontraktu („sama zgoda Genesis nie rozszerza listy One”) zostaje świadomie odwrócony w tym samym commicie, z decyzją dyrekcji.
+`dopuszczona` jest synchroniczna, dostaje kontekst sesji ustalony przez serwer (nigdy pola żądania) i zamyka się przy błędzie: wyjątek, obietnica albo cokolwiek innego niż `true` to odmowa. One pyta drugi raz wewnątrz transakcji, tuż przed zapisem. `node one/convergence/proba-kontraktu-fit.mjs` na gałęzi Convergence uruchamia testy bramki One bez zmian i cały przepływ HTTP w nowej organizacji.
 
-Kontrakt jest sprawdzony na kopii tymczasowej: `node one/convergence/proba-kontraktu-fit.mjs` na gałęzi Convergence nakłada te cztery zmiany, uruchamia testy bramki One bez zmian i cały przepływ HTTP w dowolnej nowej organizacji. Przechodzi wyłącznie organizacja dopuszczona przez operatora, dawna stała lista przestaje wystarczać, zła odpowiedź albo wyjątek zamyka bramkę, a cofnięcie nie kasuje historii. Na żadnej gałęzi łata nie jest nałożona.
+Do tej decyzji ostatni punkt kontraktu mówił, że zgoda Genesis nie rozszerza stałej listy w One. Jest świadomie odwrócony.
 
 ### Czego wymaga tryb danych rzeczywistych
 

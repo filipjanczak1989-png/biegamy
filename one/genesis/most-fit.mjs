@@ -1,8 +1,8 @@
 import {wymagaj} from './zdarzenia.mjs'
 
 // Strona tożsamości bramki zatwierdzania FIT. Zapis przechodzi tylko wtedy, gdy zgadzają się obie strony:
-//   One     decyduje o pliku, planie, wersji, kolizjach i o liście organizacji swojej bramki,
-//   Genesis decyduje o osobie, aktywnej roli zawodnika i dopuszczeniu organizacji.
+//   One     decyduje o pliku, planie, wersji i kolizjach, a o organizację pyta gospodarza (dopuszczona),
+//   Genesis decyduje o osobie, aktywnej roli zawodnika i dopuszczeniu organizacji przez operatora.
 // Most może wyłącznie zawęzić dostęp. Nie zna sposobu na ominięcie odmowy One.
 export const BRAMKA_FIT='import-fit'
 export const decyzjaImportu=(g,u)=>g.moze({konto:u.konto,org:u.org,rola:u.rola,akcja:'import.zatwierdz',cel:u.konto})
@@ -34,8 +34,9 @@ export function portImportu(g,{sesja,port}){
   }
 }
 
-// Testy kontraktowe bramki. Przechodzi je dzisiejsza bramka One i musi je przejść każda następna,
-// zanim lista organizacji w One zostanie zastąpiona dopuszczeniem Genesis.
+// Testy kontraktowe bramki. Przechodzi je bramka One i musi je przejść każda następna.
+// Do Zero Ghosts ostatni punkt mówił, że zgoda Genesis nie rozszerza stałej listy w One. Dyrekcja zdecydowała 22.12.2026, że o organizacjach
+// decyduje operator, One przyjęło ten kontrakt, więc punkt jest świadomie odwrócony.
 // probka() -> {g, SYSTEM, org, inna, zawodnik, sesje:{zawodnik,trener,inna}, port, ref, refInnej, wpisy(id), wykonajPodczas(fn)}
 export async function sprawdzKontraktFit(probka){
   const bledy=[]
@@ -64,11 +65,12 @@ export async function sprawdzKontraktFit(probka){
     sprawdz(p.wpisy(p.sesje.zawodnik)===1,'cofnięcie dopuszczenia nie usuwa zapisanej historii')
   }
   {
-    // Dopuszczenie w Genesis nie otwiera organizacji, której One nie ma na liście swojej bramki.
-    const p=await probka()
+    // Decyzja operatora dotyczy dokładnie jednej organizacji, a każda dopuszczona działa tak samo.
+    const p=await probka(),zatwierdz=()=>proba(()=>p.port.zatwierdz(p.sesje.inna,p.refInnej,tak))
+    dopusc(p,p.org)
+    sprawdz((await zatwierdz()).kod===403&&p.wpisy(p.sesje.inna)===0,'dopuszczenie jednej organizacji nie otwiera innej')
     dopusc(p,p.inna)
-    const r=await proba(()=>p.port.zatwierdz(p.sesje.inna,p.refInnej,tak))
-    sprawdz(r.kod===403&&p.wpisy(p.sesje.inna)===0,'sama zgoda Genesis nie rozszerza listy One')
+    sprawdz((await zatwierdz()).w?.stan==='zatwierdzona'&&p.wpisy(p.sesje.inna)===1,'dopuszczona nowa organizacja działa tak samo')
   }
   return bledy
 }
