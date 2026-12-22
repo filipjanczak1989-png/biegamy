@@ -52,7 +52,7 @@ aside:not(:empty){padding:14px 18px;background:#38271c;color:#ffe5cb;position:st
  .wiersz{margin-top:12px}.uwaga{margin-top:15px}.sub{margin:7px 0}
 }
 @media(max-width:540px){
- nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+ nav{display:grid;grid-template-columns:minmax(0,1fr);width:100%;align-items:end}
  nav button,nav select{font-size:.82rem;padding-inline:8px}
  header{padding-block:10px}.miary{margin:16px 0 0;gap:12px}
  .tydzien div{min-height:45px;padding:6px 12px}.tydzien{margin-bottom:16px}
