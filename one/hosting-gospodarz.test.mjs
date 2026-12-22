@@ -1,0 +1,169 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {generateKeyPairSync} from 'node:crypto'
+import http from 'node:http'
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {DatabaseSync} from 'node:sqlite'
+import {wydawcaProbny,totp,nowySekret} from './convergence/wydawca-probny.mjs'
+import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
+import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
+import {plikiW,sprawdzKopie,spisKopii} from './hosting/kopie.mjs'
+
+const kod=k=>e=>e.kod===k
+const katalogi=t=>{
+  const dir=mkdtempSync(join(tmpdir(),'hosting-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  return {dir,bazy:join(dir,'bazy'),kopie:join(dir,'kopie')}
+}
+const osoby=[{email:'ania@example.test',haslo:'haslo-ani-1',nazwa:'Ania Znikająca',rola:'zawodnik'},{email:'wiola@example.test',haslo:'haslo-wioli-2',nazwa:'Wiola',rola:'trener',totp:nowySekret()}]
+async function dowod(w,adres,o){
+  const zapytaj=async(sciezka,tresc,z)=>(await fetch(adres+sciezka,{method:'POST',headers:{apikey:w.kluczPubliczny,'content-type':'application/json',...(z?{authorization:'Bearer '+z}:{})},body:JSON.stringify(tresc)})).json()
+  const s=await zapytaj('/token?grant_type=password',{email:o.email,password:o.haslo})
+  if(!o.totp)return s.access_token
+  const [f]=s.user.factors,c=await zapytaj('/factors/'+f.id+'/challenge',{},s.access_token)
+  return (await zapytaj('/factors/'+f.id+'/verify',{challenge_id:c.id,code:totp(o.totp,Date.now())},s.access_token)).access_token
+}
+const wejscie=async(port,q)=>{
+  const adres='http://127.0.0.1:'+port,r=await fetch(adres+'/v1',{method:'POST',headers:{origin:adres,'content-type':'application/json'},body:JSON.stringify({typ:'wejscie',q})})
+  return {s:r.status,j:await r.json().catch(()=>null)}
+}
+
+test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprząta też kopie, zdrowie bez danych osób',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[]
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},commit:'a'.repeat(40),pisz:x=>dziennik.push(x)}
+  let u=await gospodarz(opcje)
+  t.after(()=>u.stop())
+  const d=(await wejscie(u.port,{typ:'dostawcy'})).j
+  assert.deepEqual([d.laboratorium,d.dostawcy],[false,[{nazwa:'biegamy',laboratoryjny:false,publiczne:{wydawca:adres,klucz:w.kluczPubliczny}}]])
+  const demo=await fetch('http://127.0.0.1:'+u.port+'/v1',{method:'POST',headers:{origin:'http://127.0.0.1:'+u.port,'content-type':'application/json'},body:JSON.stringify({typ:'demo',q:{konto:'demo'}})})
+  assert.equal(demo.status,403)
+  const [ania]=osoby,nowa=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,ania),nazwa:'Ania Znikająca'})).j
+  assert.match(nowa.konto,/^k[a-z2-9]{12}$/)
+  assert.ok(u.kopia())
+  const stan=async(sciezka,naglowki={})=>{const r=await fetch('http://127.0.0.1:'+u.zdrowie+sciezka,{headers:naglowki});return [r.status,await r.text()]}
+  assert.deepEqual(await stan('/zdrowie'),[200,'{"stan":"ok"}'])
+  const [s200,szczegoly]=await stan('/szczegoly')
+  assert.equal(s200,200)
+  assert.equal(JSON.parse(szczegoly).commit,'a'.repeat(40))
+  assert.equal((await stan('/szczegoly',{'x-forwarded-for':'203.0.113.5'}))[0],404,'szczegóły nie wychodzą przez pośrednika')
+  assert.equal((await stan('/inne'))[0],404)
+  const usuniete=await wejscie(u.port,{typ:'usunKonto',zeton:nowa.zeton,dostawca:'biegamy',dowod:await dowod(w,adres,ania),potwierdzenie:'USUŃ KONTO',klucz:'u'})
+  assert.deepEqual([usuniete.s,usuniete.j],[200,{usuniete:true,gotowe:true}])
+  assert.equal((await stan('/zdrowie'))[0],503,'kopie czekają na czyszczenie, nadzór to widzi')
+  await u.oczyszczone()
+  assert.equal((await stan('/zdrowie'))[0],200)
+  for(const k of spisKopii(kopie)){
+    assert.ok(sprawdzKopie(k.katalog).ok)
+    for(const f of readdirSync(k.katalog))assert.ok(!readFileSync(join(k.katalog,f)).includes('Ania'),k.nazwa+'/'+f)
+  }
+  const wszystko=JSON.stringify(dziennik)
+  for(const co of ['Ania',ania.email,ania.haslo,nowa.konto,nowa.zeton])assert.ok(!wszystko.includes(co),'dziennik usługi: '+co)
+  assert.ok(['start','kopia-gotowa','konto-usuniete','kopie-oczyszczone'].every(co=>dziennik.some(x=>x.co===co)))
+  // Restart: te same dane, świeża kopia nie jest robiona bez potrzeby.
+  const kopii=spisKopii(kopie).length
+  await u.stop()
+  u=await gospodarz(opcje)
+  assert.equal(spisKopii(kopie).length,kopii)
+  assert.equal(u.g.usuniecia((await import('./genesis/genesis.mjs')).SYSTEM).length,1)
+  // Kopia za stara albo nieaktualne klucze: nadzór przestaje mówić "ok".
+  const stary=await gospodarz({...opcje,katalog:bazy+'2',kopie:kopie+'2',progi:{kopia:-1}})
+  assert.deepEqual([stary.sprawdz().stan,stary.sprawdz().uwagi],['uwaga',['kopia zapasowa jest za stara']])
+  await stary.stop()
+})
+
+test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
+  const {bazy,kopie}=katalogi(t),pisz=()=>{},w=wydawcaProbny(osoby),adres=await w.start()
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,logowanie:{wydawca:adres},pisz}
+  assert.equal(BETA_DOZWOLONA,false,'otwarcie Bety wymaga osobnej zgody i osobnego commita')
+  await assert.rejects(gospodarz({...opcje,tryb:'beta',logowanie:{wydawca:'https://logowanie.example.test/auth/v1'}}),kod(503))
+  await assert.rejects(gospodarz({...opcje,tryb:'demo'}),kod(503))
+  await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:'https://logowanie.example.test/auth/v1'}}),kod(503),'próba nie łączy się z niczym poza tym komputerem')
+  // Wydawca ze wspólnym sekretem albo bez kluczy: serwer nie udaje, że logowanie działa.
+  for(const klucze of [{keys:[]},{keys:[{kty:'oct',alg:'HS256',kid:'h',k:'AAAA'}]},{keys:[{...generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({format:'jwk'}),alg:'ES256',kid:'p'}]}]){
+    const zly=http.createServer((req,res)=>res.end(JSON.stringify(klucze))).listen(0,'127.0.0.1')
+    await once(zly,'listening')
+    await assert.rejects(gospodarz({...opcje,logowanie:{wydawca:'http://127.0.0.1:'+zly.address().port+'/auth/v1'}}),kod(503))
+    zly.close()
+  }
+  assert.ok(!existsSync(join(bazy,'genesis.sqlite')),'odmowa startu nie zostawia pustych baz')
+})
+
+// Wydania próbne to cienkie katalogi, które uruchamiają prawdziwego gospodarza z tego repozytorium.
+const A='a'.repeat(40),B='b'.repeat(40),C='c'.repeat(40),D='d'.repeat(40)
+async function hosting(t){
+  const {dir,bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start()
+  t.after(()=>w.zamknij())
+  const modul=pathToFileURL(join(import.meta.dirname,'hosting','gospodarz.mjs')).href
+  const wydanie=(sha,przed='')=>{
+    const d=join(dir,'wydania',sha)
+    mkdirSync(d,{recursive:true})
+    writeFileSync(join(d,'start.mjs'),`import {gospodarz} from ${JSON.stringify(modul)}
+const k=JSON.parse(process.argv[2])
+${przed}
+const u=await gospodarz({...k,commit:${JSON.stringify(sha)},pisz(){}})
+console.log(JSON.stringify({port:u.port,zdrowie:u.zdrowie}))
+process.once('SIGTERM',()=>u.stop().then(()=>process.exit(0)))
+process.on('message',()=>process.send(u.kopia('na-zadanie')))`)
+  }
+  const uruchom=async(plik,katalog,cel)=>{
+    const p=spawn(process.execPath,['--no-warnings',plik,JSON.stringify({tryb:'proba',katalog,kopie:cel,logowanie:{wydawca:adres}})],{stdio:['ignore','pipe','ignore','ipc']})
+    const start=await Promise.race([once(p.stdout,'data').then(([x])=>JSON.parse(x)),once(p,'exit').then(()=>null)])
+    return {p,start}
+  }
+  let zywa=null
+  const usluga={
+    async start(){zywa=await uruchom(join(dir,'biezace','start.mjs'),bazy,kopie)},
+    async stop(){if(zywa?.p.exitCode===null){const k=once(zywa.p,'exit');zywa.p.kill('SIGTERM');await k}zywa=null},
+    async stan(){return zywa?.start?(await fetch('http://127.0.0.1:'+zywa.start.zdrowie+'/szczegoly')).json():null},
+    async kopia(){const w=once(zywa.p,'message');zywa.p.send('kopia');return (await w)[0]}
+  }
+  t.after(()=>usluga.stop())
+  async function probaNaKopii(sha,katalog){
+    const x=await uruchom(join(dir,'wydania',sha,'start.mjs'),katalog,join(katalog,'kopie'))
+    if(!x.start)return false
+    const s=await (await fetch('http://127.0.0.1:'+x.start.zdrowie+'/szczegoly')).json(),k=once(x.p,'exit')
+    x.p.kill('SIGTERM')
+    await k
+    return s.commit===sha&&s.stan==='ok'
+  }
+  const o={baza:dir,bazy,kopie,usluga,probaNaKopii,limit:4000}
+  const nazwa=()=>{const db=new DatabaseSync(plikiW(bazy).genesis,{readOnly:true});try{return db.prepare("SELECT nazwa FROM g_konta").all().map(x=>x.nazwa)}finally{db.close()}}
+  const zaloz=async()=>(await wejscie(zywa.start.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoby[1]),nazwa:'Wiola'})).s
+  return {dir,bazy,kopie,wydanie,usluga,o,nazwa,zaloz,stan:()=>usluga.stan()}
+}
+test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przełączeniem kodu',async t=>{
+  const h=await hosting(t)
+  h.wydanie(A)
+  h.wydanie(B)
+  // C psuje się już na kopii danych. D przechodzi próbę, a nie działa na właściwym miejscu.
+  h.wydanie(C,"throw Error('zepsute wydanie')")
+  h.wydanie(D,`if(!k.katalog.includes('.proba-')){const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(k.katalog+'/genesis.sqlite');db.exec('PRAGMA user_version=6');db.close()}`)
+  assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
+  assert.equal(await h.zaloz(),200)
+  const w=await wdroz({...h.o,sha:B})
+  assert.deepEqual([w.wynik,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wdrozone',B,B,['Wiola']])
+  assert.ok(sprawdzKopie(join(h.kopie,w.kopia)).ok)
+  await assert.rejects(wdroz({...h.o,sha:B}),kod(409))
+  await assert.rejects(wdroz({...h.o,sha:'e'.repeat(40)}),kod(404))
+  await assert.rejects(wdroz({...h.o,sha:'../x'}),kod(404))
+  // Zepsute wydanie nie dotyka działającej usługi.
+  const przed=(await h.stan()).od
+  assert.deepEqual(await wdroz({...h.o,sha:C}),{wynik:'odrzucone',dziala:B,powod:'nowe wydanie nie uruchomiło się na kopii danych'})
+  assert.equal((await h.stan()).od,przed,'usługa nie była nawet zatrzymana')
+  assert.ok(!readdirSync(h.kopie).some(n=>n.startsWith('.proba-')),'kopia próbna nie zostaje na dysku')
+  // Świadome cofnięcie bez zmiany wersji baz: dane zostają, zmienia się tylko kod.
+  const c=await cofnij({...h.o,sha:A,kopia:join(h.kopie,w.kopia)})
+  assert.deepEqual([c.wynik,c.bazy,(await h.stan()).commit,h.nazwa()],['cofniete','bez zmian',A,['Wiola']])
+  // Awaria po zmianie wersji bazy: automatyczne wycofanie razem z danymi, a nowsze bazy są odłożone.
+  const d=await wdroz({...h.o,sha:D})
+  assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wycofane',A,['genesis'],A,A,['Wiola']])
+  assert.ok(existsSync(join(h.kopie,d.bazy.odlozone,'genesis.sqlite'))&&d.bazy.brakZapisowOd>0)
+  assert.deepEqual((await h.stan()).stan,'ok')
+})

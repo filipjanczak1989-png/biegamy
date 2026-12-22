@@ -1,0 +1,53 @@
+# HTTPS dla BiegaMy One. Certyfikat uzyskuje i odnawia sam Caddy, a HTTP przekierowuje na HTTPS.
+# Domena i e-mail pochodzą ze zmiennych środowiskowych usługi. Dziennika dostępu nie ma, a w dzienniku błędów
+# nie zostają adresy IP ani nagłówki osób.
+{
+	admin off
+	email {$BIEGAMY_ONE_EMAIL}
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>headers delete
+			}
+		}
+	}
+}
+
+{$BIEGAMY_ONE_DOMENA} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)"
+		-Server
+	}
+
+	@metody not method GET HEAD POST
+	@zapis_obcy {
+		method POST
+		not header Origin https://{$BIEGAMY_ONE_DOMENA}
+	}
+
+	# Blok route jest konieczny: bez niego Caddy sam układa dyrektywy i przekazanie do One wyprzedza odmowy.
+	# Próba hostingu (one/hosting/proba.mjs) pilnuje, żeby ta kolejność się nie zepsuła.
+	route {
+		respond @metody 405
+
+		# One przyjmuje zapisy tylko z własnego adresu lokalnego. Tutaj sprawdzamy prawdziwy Origin przeglądarki,
+		# a dopiero potem zamieniamy go na lokalny. Żądanie bez Origin albo z obcej strony kończy się tutaj.
+		respond @zapis_obcy 403
+
+		reverse_proxy /zdrowie 127.0.0.1:8192
+
+		request_body {
+			max_size 2MB
+		}
+		reverse_proxy 127.0.0.1:8191 {
+			header_up Host 127.0.0.1:8191
+			header_up Origin http://127.0.0.1:8191
+		}
+	}
+}

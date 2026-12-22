@@ -1,0 +1,50 @@
+import {statfsSync} from 'node:fs'
+import {monitorEventLoopDelay} from 'node:perf_hooks'
+import http from 'node:http'
+
+// Nadzór: jedna odpowiedź na pytanie, czy One działa i czy da się go odtworzyć. Na zewnątrz wychodzi tylko
+// słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
+const H=3600000
+export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,progi={}}){
+  const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,...progi}
+  const petla=monitorEventLoopDelay({resolution:20})
+  petla.enable()
+  const od=zegar()
+  function sprawdz(){
+    const teraz=zegar(),uwagi=[],pytaj=(nazwa,fn)=>{try{const w=fn();if(w)uwagi.push(w)}catch{uwagi.push(nazwa+': nie da się sprawdzić')}}
+    const s={commit,od,uwagi}
+    pytaj('bazy',()=>{s.dziennik=dziennik();return null})
+    pytaj('kopia',()=>{
+      const k=kopie()
+      s.kopia={ostatnia:k.ostatnia,wynik:k.wynik,nieoczyszczone:k.nieoczyszczone}
+      if(k.wynik!=='ok')return 'kopia zapasowa: '+k.wynik
+      if(teraz-k.ostatnia>p.kopia)return 'kopia zapasowa jest za stara'
+      return k.nieoczyszczone?'kopie czekają na usunięcie danych: '+k.nieoczyszczone:null
+    })
+    pytaj('usunięcia',()=>{s.zalegleUsuniecia=zalegle();return s.zalegleUsuniecia?'niedokończone usunięcia kont: '+s.zalegleUsuniecia:null})
+    pytaj('klucze',()=>{
+      const k=klucze()
+      s.klucze={kluczy:k.kluczy,udane:k.udane}
+      return !k.kluczy||teraz-k.udane>p.klucze?'klucze logowania są nieaktualne':null
+    })
+    pytaj('miejsce',()=>{
+      const d=statfsSync(katalog)
+      s.wolne=Math.round(d.bavail/d.blocks*1000)/1000
+      return s.wolne<p.miejsce?'kończy się miejsce na dysku':null
+    })
+    s.opoznienie=Math.round(petla.percentile(99)/1e6)
+    if(s.opoznienie>p.opoznienie)uwagi.push('serwer odpowiada z opóźnieniem')
+    petla.reset()
+    s.stan=uwagi.length?'uwaga':'ok'
+    return s
+  }
+  // /zdrowie wystawia pośrednik HTTPS. /szczegoly nie wychodzi poza ten komputer.
+  const serwer=http.createServer((req,res)=>{
+    const lokalny=['127.0.0.1','localhost'].includes((req.headers.host??'').split(':')[0])&&!req.headers['x-forwarded-for']
+    if(req.method!=='GET'||req.url!=='/zdrowie'&&!(req.url==='/szczegoly'&&lokalny))return res.writeHead(404).end()
+    const s=sprawdz()
+    res.writeHead(s.stan==='ok'?200:503,{'content-type':'application/json','cache-control':'no-store'})
+    res.end(JSON.stringify(req.url==='/szczegoly'?s:{stan:s.stan}))
+  })
+  return {sprawdz,serwer,zamknij(){petla.disable();serwer.closeAllConnections();serwer.close()}}
+}

@@ -1,0 +1,9 @@
+{
+  "tryb": "proba",
+  "katalog": "/var/lib/biegamy-one/bazy",
+  "kopie": "/var/lib/biegamy-one/kopie",
+  "port": 8191,
+  "zdrowie": 8192,
+  "logowanie": {"wydawca": "http://127.0.0.1:5000/auth/v1", "klucz": "publiczny-klucz-probny"},
+  "commit": "pelny-sha-wydania"
+}
