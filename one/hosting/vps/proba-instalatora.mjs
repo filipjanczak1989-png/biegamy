@@ -66,7 +66,8 @@ g(klucze,'init','-q');g(klucze,'add','-A');g(klucze,'commit','-q','-m','klucze')
 const serwerNode=http.createServer((q,r)=>{const p=join(dir,'sklep',new URL(q.url,'http://x').pathname);existsSync(p)?r.end(readFileSync(p)):r.writeHead(404).end()}).listen(0,'127.0.0.1')
 await once(serwerNode,'listening')
 gpg('--armor','--export','--output',join(dir,'caddy.asc'),'wydawca@example.test')
-program('curl',`case "$*" in *cloudsmith.io*gpg.key*) cat ${dir}/caddy.asc;; *cloudsmith.io*) echo 'deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main';; *) exec /usr/bin/curl "$@";; esac\n`)
+const curlProby=`case "$*" in *cloudsmith.io*gpg.key*) cat ${dir}/caddy.asc;; *cloudsmith.io*) echo 'deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main';; *) exec /usr/bin/curl "$@";; esac\n`
+program('curl',curlProby)
 
 // Repozytorium na niby: ta sama historia i drugie, trzecie oraz obce wydanie. Pracujemy na zatwierdzonym kodzie, nie na plikach z dysku.
 const zrodlo=join(dir,'repo.git'),HEAD=g(repo,'rev-parse','HEAD')
@@ -206,7 +207,7 @@ try{
     assert.equal(pid(),stary)
     assert.match(await one('stroz','test'),/Uruchamiam ją ponownie/)
     assert.notEqual(pid(),stary)
-    program('curl','exec /usr/bin/curl "$@"\n')
+    program('curl',curlProby)
     for(let i=0;i<50;i++)try{await wydanie();break}catch{await new Promise(r=>setTimeout(r,200))}
     assert.equal(await wydanie(),HEAD)
   })
@@ -216,7 +217,8 @@ try{
     cpSync(join(daleko,kat),join(dir,'odlaczona'),{recursive:true})
     assert.equal(JSON.parse(await one('usun','test',nowa.konto)).zdarzenia,1)
     assert.equal((await wejscie({typ:'ja',zeton:nowa.zeton})).s,401)
-    for(let i=0;i<100&&(await nadzor()).lustro.usuniec!==1;i++)await new Promise(r=>setTimeout(r,100))
+    // Serwer zauważa polecenie z innego procesu najpóźniej po minucie, także bez ruchu.
+    for(let i=0;i<75&&(await nadzor()).lustro.usuniec!==1;i++)await new Promise(r=>setTimeout(r,1000))
     await one('wyslij','test')
     assert.equal(listy.at(-1).slice(0,2),'1:')
   })
