@@ -47,6 +47,22 @@ Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, przer
 | B14 | One nie ma poleceń celu tygodnia, zajęć i wejść | Nowa osoba zaczyna od pustego tygodnia, ale celu nie ustawi. Nowe studio widzi zajęcia z danych próbnych, a każda osoba 4 wejścia | lokalna Astra | Polecenia: cel tygodnia, własne zajęcia, przyznanie wejść. Do tego czasu Beta bez modułu studia |
 | B15 | Po zmianie trenera zawodnik traci z widoku otrzymane plany | Decyzja z 22.12 mówi, że je zachowuje. Dane zostają w bazie, ale kalendarz biegów pokazuje tylko obecnego trenera | lokalna Astra | Dawne biegi i plany do odczytu u zawodnika. Krok 12 scenariusza zaliczony |
 
+## Co wchodzi do RC2
+
+Astra Cloud swoją część oddała i jest ona w tym złożeniu. RC2 czeka na lokalną Astrę. Kolejność według skutków dla ludzi, szczegóły w `CONVERGENCE.md`:
+
+| Zadanie | Po co |
+|---|---|
+| A18. Odejście osoby z rezerwacją nie może zatrzymywać startu One | dziś jedna osoba potrafi wyłączyć serwer wszystkim |
+| A9. Zawodnik widzi dawne biegi i plany po zmianie trenera (B15) | decyzja z 22.12 |
+| A13. Zawodnik sam wycofuje własny bieg (B7) | jego dane, jego decyzja |
+| A12. Bramka FIT pyta gospodarza (B6) | bez tego żadna prawdziwa organizacja nie zatwierdzi FIT |
+| A5. Cel tygodnia i tempo (B14) | pierwszy dzień nowej osoby |
+| A14 i A23. Typ treningu w dzienniku, bez śladów planu w raportach (B8) | gotowe próby, wystarczy przyjąć |
+| A19. Zapomnienie usuniętego konta | warunek usuwania danych |
+
+Składanie RC2: One z nową gałęzią lokalnej Astry, potem Heritage, potem Genesis, bez Cloud Lab. Moje próby kontraktu ustępują jej wersjom plik po pliku. Potem komplet bramek z mutacjami, zestaw Astry Cloud bez trybu kalibracji i dopiero wtedy nominacja jednego commita do audytu (B1).
+
 ## Proponowana kolejność
 
 1. B12: scalenie PR #10. Poprawka jest odebrana.
