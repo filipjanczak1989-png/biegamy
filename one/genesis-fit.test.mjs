@@ -4,9 +4,8 @@ import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {portImportu,sprawdzKontraktFit,decyzjaImportu,BRAMKA_FIT} from './genesis/most-fit.mjs'
 
 // Kontrakt bramki FIT po stronie tożsamości. Bramka One jest tu zastąpiona wiernym modelem jej reguł
-// (własna lista organizacji, transakcja, potwierdzenie przed COMMIT). Prawdziwą bramkę sprawdza
-// ten sam kontrakt w Convergence.
-function model({lista=['syntetyczna'],przed=true,transakcja=true}={}){
+// (transakcja, potwierdzenie przed COMMIT). Prawdziwą bramkę sprawdza ten sam kontrakt w Convergence.
+function model({lista=null,przed=true,transakcja=true}={}){
   const zapisy=new Map()
   return {zapisy,utworz:kontekst=>({
     kontekst,
@@ -14,7 +13,7 @@ function model({lista=['syntetyczna'],przed=true,transakcja=true}={}){
     zatwierdz(id,ref,potwierdz){
       const k=kontekst(id)
       if(k.rola!=='zawodnik')throw Object.assign(Error(),{kod:403})
-      if(!lista.includes(k.org))throw Object.assign(Error(),{kod:403})
+      if(lista&&!lista.includes(k.org))throw Object.assign(Error(),{kod:403})
       const stare=zapisy.get(k.konto)??[]
       if(!stare.includes(ref.id))zapisy.set(k.konto,[...stare,ref.id])
       try{if(przed)potwierdz()}catch(e){if(transakcja)zapisy.set(k.konto,stare);throw e}
@@ -48,7 +47,7 @@ test('most spełnia kontrakt, a wadliwe mosty i bramki są wykrywane',async()=>{
     'zamienia odmowę na sukces':(g,o)=>{const m=portImportu(g,o);return {...m,zatwierdz:(id,ref,p)=>{try{return m.zatwierdz(id,ref,p)}catch{return {stan:'zatwierdzona'}}}}}
   }
   for(const [opis,most] of Object.entries(wady))assert.ok((await sprawdzKontraktFit(probka(most))).length>0,opis)
-  assert.ok((await sprawdzKontraktFit(probka(portImportu,{lista:['syntetyczna','nowa']}))).some(b=>b.includes('nie rozszerza')),'bramka bez własnej listy organizacji')
+  assert.ok((await sprawdzKontraktFit(probka(portImportu,{lista:['syntetyczna']}))).some(b=>b.includes('nowa organizacja')),'bramka ze stałą listą organizacji')
   assert.ok((await sprawdzKontraktFit(probka(portImportu,{przed:false}))).length>0,'bramka bez potwierdzenia przed zapisem')
   assert.ok((await sprawdzKontraktFit(probka(portImportu,{transakcja:false}))).length>0,'bramka bez wycofania transakcji')
 })
