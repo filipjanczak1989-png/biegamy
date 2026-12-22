@@ -386,7 +386,8 @@ const lista=[
   ["../platforma.mjs","        wymagaj(probki||typ!=='importuj')\n","",Y],
   ["tozsamosc.mjs","probki:beta===null}","probki:true}",Y],
   ["../serwer.mjs","if(tozsamosc?.beta&&f==='index.html')","if(false)",Y],
-  ["../hosting/gospodarz.mjs","  wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')\n","",Y]
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')\n","",Y],
+  ["../serwer.mjs","['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],","",S]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

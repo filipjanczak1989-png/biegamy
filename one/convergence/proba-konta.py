@@ -143,7 +143,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
             expect(a.locator('main')).to_contain_text('Studio Las')
             # Nowa osoba nie dostaje cudzego planu, celu ani tempa.
-            expect(a.locator('main')).to_contain_text('Brak pełnych danych do obliczenia celu.')
+            expect(a.locator('main')).to_contain_text('Nie masz jeszcze celu na ten tydzień.')
             assert 'Długi bieg' not in a.locator('main').inner_text() and '5:35' not in a.locator('main').inner_text()
             assert a.get_by_role('button', name='Moderacja').count() == 0, 'bez wyznaczenia nie ma kolejki'
             assert a.evaluate("localStorage.length") == 0, 'bez zgody nic nie zostaje na urządzeniu po zamknięciu karty'

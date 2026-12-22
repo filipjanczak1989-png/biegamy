@@ -6,6 +6,39 @@ import {readFileSync,writeFileSync,chmodSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {posrednik,klasyfikuj,izolowane} from './convergence/siec.mjs'
+import {serwer} from './serwer.mjs'
+import {srodowisko} from './convergence/srodowisko.mjs'
+
+// Scalenie gałęzi One i Heritage zostawiło ekran, który ładował moduł niepodawany przez samo One. Każdy ekran gasł, a testy usług
+// przechodziły. Idziemy po importach od strony głównej, tak jak przeglądarka.
+async function moduly(adres,start,dynamiczne){
+  const zrobione=new Map(),kolejka=[start]
+  while(kolejka.length){
+    const sciezka=kolejka.pop()
+    if(zrobione.has(sciezka))continue
+    const r=await fetch(adres+sciezka),tekst=await r.text()
+    zrobione.set(sciezka,r.status)
+    if(r.status!==200)continue
+    const wzory=[/(?:^|[;\n])\s*(?:import|export)\s*(?:[^'";()]*?\sfrom\s*)?['"]([^'"]+)['"]/g,...(dynamiczne?[/\bimport\(['"]([^'"]+)['"]\)/g]:[])]
+    for(const w of wzory)for(const [,cel] of tekst.matchAll(w))if(/^[./]/.test(cel))kolejka.push(new URL(cel,adres+sciezka).pathname)
+  }
+  return zrobione
+}
+test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna aplikacja',async t=>{
+  const samo=serwer().listen(0,'127.0.0.1')
+  t.after(()=>{samo.closeAllConnections();samo.close()})
+  await once(samo,'listening')
+  const s=srodowisko(t)
+  await s.start()
+  const zle=w=>[...w].filter(([,kod])=>kod!==200).map(([p,kod])=>p+' '+kod)
+  const bez=await moduly('http://127.0.0.1:'+samo.address().port,'/panel.mjs',false)
+  for(const m of ['/widok.mjs'])for(const [p,kod] of await moduly('http://127.0.0.1:'+samo.address().port,m,false))bez.set(p,kod)
+  const wspolna=await moduly(s.adres(),'/panel.mjs',true)
+  // Trzy moduły ładuje wyłącznie strona zapisana w aplikacji na telefonie (data-lokalnie), nigdy strona z serwera.
+  for(const p of ['/telefon.mjs','/lokalnie.mjs','/asysta.mjs']){assert.equal(wspolna.get(p),403,p);wspolna.delete(p)}
+  assert.deepEqual([zle(bez),zle(wspolna)],[[],[]])
+  assert.ok(bez.has('/heritage/ciaglosc.mjs')&&wspolna.has('/heritage/wspolny.mjs')&&wspolna.size>bez.size,'próba naprawdę doszła do ekranów')
+})
 
 test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe',async()=>{
   const p=await posrednik()
