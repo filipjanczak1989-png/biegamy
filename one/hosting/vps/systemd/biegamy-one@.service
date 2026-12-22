@@ -1,10 +1,10 @@
 # BiegaMy One, środowisko %i (test albo beta). Jeden proces, własny użytkownik, zapis wyłącznie we własnym katalogu danych.
 [Unit]
 Description=BiegaMy One (%i)
-Wants=network-online.target
-After=network-online.target
-StartLimitIntervalSec=600
-StartLimitBurst=20
+Wants=network-online.target biegamy-one-potwierdzenie@%i.service
+After=network-online.target biegamy-one-potwierdzenie@%i.service
+# Odmowa startu to czekanie na drugą lokalizację albo na logowanie. Ponawiamy bez końca, za każdym razem z nowym potwierdzeniem.
+StartLimitIntervalSec=0
 
 [Service]
 Type=exec
@@ -15,7 +15,7 @@ Environment=TZ=Europe/Warsaw
 Environment=BIEGAMY_ONE_KONFIGURACJA=/etc/biegamy-one/%i/konfiguracja.json
 ExecStart=/opt/biegamy-one/%i/biezace/.node/bin/node --no-warnings one/hosting/start.mjs
 Restart=always
-RestartSec=5
+RestartSec=10
 TimeoutStopSec=30
 StateDirectory=biegamy-one/%i
 StateDirectoryMode=0700

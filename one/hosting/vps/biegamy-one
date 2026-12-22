@@ -76,6 +76,8 @@ polecenie_one() { # jako konto usługi, z kluczem podpisu kopii
   if [ -n "$R" ]; then (cd "$R$O/$S/biezace" && TZ=Europe/Warsaw BIEGAMY_ONE_KLUCZ_KOPII=$k "$n" --no-warnings one/hosting/polecenie.mjs "$@")
   else (cd "$O/$S/biezace" && runuser -u "$U" -- env TZ=Europe/Warsaw "BIEGAMY_ONE_KLUCZ_KOPII=$k" "$n" --no-warnings one/hosting/polecenie.mjs "$@"); fi
 }
+# Druga lokalizacja działa na swoim koncie. Plik stanu musi umieć przeczytać usługa One.
+lustro_one() { (umask 022; cd "$R$O/$S/biezace" && TZ=Europe/Warsaw "$(wezel_wydania)" --no-warnings one/hosting/lustro.mjs "$R$E/$S/lustro.json" "$@"); }
 konto_ssh() {
   local k=$R$E/$S/lustro-ssh
   if [ ! -f "$k" ]; then ssh-keygen -q -t ed25519 -N '' -C "biegamy-one-$S" -f "$k"; chmod 600 "$k"; fi
@@ -120,9 +122,14 @@ druga_lokalizacja() {
 }
 J
   chmod 600 "$plik"
+  polecenie_one przygotuj "$R$D/$S/bazy" "$R$D/$S/kopie" >/dev/null
+  lustro_one --pierwszy >/dev/null || blad 'druga lokalizacja nie przyjęła rejestru usunięć. Popraw ustawienia i uruchom to polecenie jeszcze raz.'
   systemctl enable -q --now "biegamy-one-lustro@$S.timer" "biegamy-one-lustro@$S.path"
-  systemctl start "biegamy-one-lustro@$S.service" || blad "pierwsza wysyłka się nie udała: biegamy-one logi $S"
-  powiedz 'Druga lokalizacja działa. Kopia: co godzinę, usunięcia kont: od razu.' "Zobacz jeszcze: biegamy-one zestaw $S"
+  powiedz 'Druga lokalizacja odpowiada. Uruchamiam One i czekam na pierwszą kopię.'
+  systemctl start "biegamy-one@$S"
+  for _ in $(seq 120); do [ -z "$(find "$R$D/$S/kopie" -maxdepth 1 -name 'kopia-*' -print -quit)" ] || break; sleep 1; done
+  lustro_one >/dev/null || blad "pierwsza wysyłka kopii się nie udała. Zobacz: biegamy-one logi $S"
+  powiedz 'Druga lokalizacja działa. Kopie wychodzą co godzinę, usunięcia kont od razu.' "Zapisz jeszcze zestaw awaryjny: biegamy-one zestaw $S"
 }
 
 # Pobiera najnowszy rejestr i kopię. Klucz prywatny leży tylko w pamięci serwera i znika razem z tym poleceniem.
@@ -165,12 +172,15 @@ odtworz() {
   systemctl stop "biegamy-one@$S"
   if [ -n "$(ls -A "$cel" 2>/dev/null)" ]; then
     tak 'Na serwerze są już bazy. Odłożyć je na bok i odtworzyć kopię?' || blad 'przerwane, usługa jest zatrzymana'
-    mv "$cel" "$R$D/$S/odlozone-$(date +%Y%m%d%H%M%S)"
+    # Obok kopii, a nie gdziekolwiek: tam po każdym usunięciu konta czyścimy też odłożone bazy, a po tygodniu znikają same.
+    mv "$cel" "$R$D/$S/kopie/odlozone-$(date -u +%Y%m%dT%H%M%S)"
   fi
   polecenie_one odtworz "$kopia" "$cel" "$Z/rejestr" "$R$D/$S/kopie" "$SWIADEK"
   rm -rf "${Z:?}"
-  systemctl start "biegamy-one@$S"
-  powiedz 'Odtworzone. Sprawdź: biegamy-one stan' 'Gdy wszystko działa, usuń w drugiej lokalizacji katalog starego serwera. Są w nim kopie osób, które później usuną konto.'
+  if [ -f "$R$E/$S/lustro.json" ]; then systemctl start "biegamy-one@$S"; powiedz 'Odtworzone. Sprawdź: biegamy-one stan'; return; fi
+  powiedz 'Bazy są odtworzone. One uruchomi się, gdy ten serwer dostanie własną drugą lokalizację.'
+  druga_lokalizacja
+  powiedz 'Gdy wszystko działa, usuń w drugiej lokalizacji katalog starego serwera. Są w nim kopie osób, które później usuną konto.'
 }
 zestaw() {
   powiedz "ZESTAW AWARYJNY One, środowisko $S. Trzymaj w menedżerze haseł, razem z kluczem prywatnym kopii." '' \
@@ -195,10 +205,10 @@ stan() {
     S=$s; p=$(pole "$R$E/$s/konfiguracja.json" zdrowie)
     powiedz "== $s: https://$(pole "$R$E/$s/konfiguracja.json" domena)" "usługa: $(systemctl is-active "biegamy-one@$s" || true), wydanie: $(basename "$(readlink "$R$O/$s/biezace" || echo brak)" | cut -c1-12)"
     curl -s -m 10 "http://127.0.0.1:$p/szczegoly" | "$(wezel_wydania)" -e '
-      let t="";process.stdin.on("data",x=>t+=x).on("end",()=>{if(!t)return console.log("nie odpowiada")
+      let t="";process.stdin.on("data",x=>t+=x).on("end",()=>{if(!t)return console.log("nie odpowiada. Powód: biegamy-one logi "+process.argv[1])
       const s=JSON.parse(t),kiedy=x=>x?new Date(x).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}):"nigdy"
       console.log("stan: "+s.stan+"\nostatnia kopia: "+kiedy(s.kopia?.ostatnia)+"\ndruga lokalizacja: "+kiedy(s.lustro?.kopie)+", świadek: "+kiedy(s.lustro?.swiadek)+"\nwolne miejsce: "+Math.round((s.wolne??0)*100)+" %")
-      for(const u of s.uwagi??[])console.log("UWAGA: "+u)})' || true
+      for(const u of s.uwagi??[])console.log("UWAGA: "+u)})' "$s" || true
   done
 }
 # Proces może żyć i nie odpowiadać. Po trzech minutach ciszy usługa startuje od nowa. Zatrzymanej celowo nie ruszamy.
@@ -228,7 +238,7 @@ case $co in
   operator) srodowisko "${1:-}"; polecenie_one operator "$R$D/$S/bazy" "${2:-}";;
   zegarek) srodowisko "${1:-}"; zegarek;;
   zestaw) srodowisko "${1:-}"; zestaw;;
-  logi) srodowisko "${1:-}"; journalctl -u "biegamy-one@$S" -u "biegamy-one-lustro@$S" -u "biegamy-one-stroz@$S" -n "${2:-100}" --no-pager;;
+  logi) srodowisko "${1:-}"; journalctl -u "biegamy-one@$S" -u "biegamy-one-lustro@$S" -u "biegamy-one-potwierdzenie@$S" -u "biegamy-one-stroz@$S" -n "${2:-100}" --no-pager;;
   stroz) srodowisko "${1:-}"; stroz;;
   *) cat <<'P'
 Obsługa BiegaMy One. Środowisko to test albo beta.
@@ -237,7 +247,7 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one wydaj <środowisko> <commit>       aktualizacja: próba na kopii, kopia, zmiana, sama się wycofa
   biegamy-one cofnij <środowisko>               powrót do poprzedniego wydania
   biegamy-one kopia <środowisko>                kopia teraz
-  biegamy-one druga-lokalizacja <środowisko>    ustawienie szyfrowanych kopii poza serwerem i świadka usunięć
+  biegamy-one druga-lokalizacja <środowisko>    szyfrowane kopie poza serwerem i świadek usunięć. Bez niej One nie wystartuje
   biegamy-one proba-odtworzenia <środowisko>    sprawdza, czy kopia spoza serwera naprawdę działa
   biegamy-one odtworz <środowisko>              po awarii: odtworzenie z drugiej lokalizacji
   biegamy-one operator <środowisko> <konto>     pierwszy operator platformy

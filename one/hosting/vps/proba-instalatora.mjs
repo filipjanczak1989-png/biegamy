@@ -1,33 +1,41 @@
 // Próba instalatora i obsługi serwera w osobnym katalogu na tym komputerze: node one/hosting/vps/proba-instalatora.mjs
-// Prawdziwe są: skrypty, git, gpg, budowa wydań, Node, Caddy (walidacja), usługa One, aktualizacje i wycofanie.
-// Zastąpione: apt, systemd, zapora, zakładanie kont i adresy internetowe. Nie zastępuje próby na prawdziwym serwerze.
+// Prawdziwe są: skrypty, git, gpg, budowa wydań, Node, Caddy (walidacja), usługa One, aktualizacje, wycofanie, druga lokalizacja przez
+// SSH, szyfrowanie, świadek przez https i pytania zadawane w terminalu. Zastąpione: apt, systemd, zapora, zakładanie kont i adresy
+// internetowe. Nie zastępuje próby na prawdziwym serwerze. Wymaga: root, sshd, age, rsync, caddy, openssl, python3.
 import assert from 'node:assert/strict'
 import {execFileSync,spawn,spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {once} from 'node:events'
 import {appendFileSync,chmodSync,cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import http from 'node:http'
+import https from 'node:https'
+import net from 'node:net'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {wydawcaProbny} from '../../convergence/wydawca-probny.mjs'
 
-const tu=import.meta.dirname,repo=join(tu,'../../..'),dir=mkdtempSync(join(tmpdir(),'instalator-')),K=join(dir,'serwer'),stub=join(dir,'stub'),kroki=[]
+for(const p of ['/usr/sbin/sshd','age','rsync','caddy','openssl','python3'])try{execFileSync('sh',['-c','command -v "$0"',p],{stdio:'ignore'})}catch{console.error('Brak programu '+p);process.exit(2)}
+const tu=import.meta.dirname,repo=join(tu,'../../..'),dir=mkdtempSync(join(tmpdir(),'instalator-')),K=join(dir,'serwer'),K2=join(dir,'nowy-serwer'),stub=join(dir,'stub'),kroki=[]
 const g=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe'],env:{...process.env,GIT_AUTHOR_NAME:'p',GIT_AUTHOR_EMAIL:'p@example.test',GIT_COMMITTER_NAME:'p',GIT_COMMITTER_EMAIL:'p@example.test'}}).trim()
 const krok=async(nazwa,fn)=>{await fn();kroki.push(nazwa);console.log('ok  '+nazwa)}
-mkdirSync(K);mkdirSync(stub)
+for(const k of [K,K2,stub])mkdirSync(k)
 const program=(nazwa,tresc)=>{writeFileSync(join(stub,nazwa),'#!/bin/bash\n'+tresc);chmodSync(join(stub,nazwa),0o755)}
 const dziennik=join(dir,'dziennik')
 writeFileSync(dziennik,'')
 for(const p of ['apt-get','ufw','timedatectl','useradd'])program(p,`echo "${p} $*" >> ${dziennik}\n`)
 program('sshd','echo "port 2222"; echo "passwordauthentication yes"\n')
 program('getent','exit 2\n')
-// Zastępczy systemd: uruchamia usługę One tak samo jak plik jednostki, tylko w katalogu próby.
+// Zastępczy systemd: uruchamia usługę One tak samo jak plik jednostki, razem z potwierdzeniem, które ją poprzedza. Katalog: KORZEN.
 program('systemctl',`echo "systemctl $*" >> ${dziennik}
-co=$1; shift; u=''; for a in "$@"; do case $a in biegamy-one@*) u=\${a#biegamy-one@};; esac; done
+co=$1; shift; u=''; l=''; for a in "$@"; do case $a in biegamy-one@*) u=\${a#biegamy-one@};; biegamy-one-lustro@*.service) l=\${a#biegamy-one-lustro@}; l=\${l%.service};; esac; done
+K=\${KORZEN:?}
+lustro() { (umask 022; cd $K/opt/biegamy-one/$1/biezace && ./.node/bin/node --no-warnings one/hosting/lustro.mjs $K/etc/biegamy-one/$1/lustro.json $2 >> ${dir}/lustro.log 2>&1); }
+if [ -n "$l" ] && [ "$co" = start ]; then lustro $l; exit $?; fi
 [ -n "$u" ] || exit 0
-p=${K}/run/$u.pid
-stop() { if [ -f $p ]; then kill -TERM $(cat $p) 2>/dev/null; for i in $(seq 200); do kill -0 $(cat $p) 2>/dev/null || break; sleep .05; done; kill -KILL $(cat $p) 2>/dev/null; rm -f ${K}/run/"$u".pid; fi; }
-start() { cd ${K}/opt/biegamy-one/$u/biezace || exit 1; TZ=Europe/Warsaw BIEGAMY_ONE_KONFIGURACJA=${K}/etc/biegamy-one/$u/konfiguracja.json setsid nohup ./.node/bin/node --no-warnings one/hosting/start.mjs >> ${dir}/usluga.log 2>&1 & echo $! > $p; }
+p=$K/run/$u.pid
+stop() { if [ -f $p ]; then kill -TERM $(cat $p) 2>/dev/null; for i in $(seq 200); do kill -0 $(cat $p) 2>/dev/null || break; sleep .05; done; kill -KILL $(cat $p) 2>/dev/null; rm -f "\${K:?}/run/$u.pid"; fi; }
+start() { cd $K/opt/biegamy-one/$u/biezace || exit 1; [ ! -f $K/etc/biegamy-one/$u/lustro.json ] || lustro $u --start || true
+  TZ=Europe/Warsaw BIEGAMY_ONE_KONFIGURACJA=$K/etc/biegamy-one/$u/konfiguracja.json setsid nohup ./.node/bin/node --no-warnings one/hosting/start.mjs >> ${dir}/usluga.log 2>&1 & echo $! > $p; }
 case $co in start) start;; stop) stop;; restart) stop; start;; kill) kill -USR2 $(cat $p);; is-active) [ -f $p ] && kill -0 $(cat $p) 2>/dev/null && echo active || { echo inactive; exit 3; };; esac
 `)
 
@@ -74,11 +82,26 @@ g(robota,'push','-q','origin',zepsute+':refs/heads/wydania')
 const obce=g(zrodlo,'commit-tree',drzewo,'-m','spoza gałęzi')
 g(zrodlo,'update-ref','refs/heads/obca',obce)
 
-const srod={...process.env,PATH:stub+':'+process.env.PATH,KORZEN:K,BIEGAMY_ONE_REPO:zrodlo,BIEGAMY_ONE_GALAZ:'wydania',NODE_ADRES:'http://127.0.0.1:'+serwerNode.address().port,KLUCZE_NODE:klucze,KLUCZE_NODE_COMMIT:g(klucze,'rev-parse','HEAD'),
+// Druga lokalizacja: prawdziwy serwer SSH na tym komputerze. Trzecie miejsce: prawdziwy https z własnym urzędem certyfikacji.
+const wolny=async()=>{const s=net.createServer().listen(0,'127.0.0.1');await once(s,'listening');const p=s.address().port;s.close();await once(s,'close');return p}
+const portSsh=await wolny(),daleko=join(dir,'druga'),znajomi=join(dir,'authorized_keys')
+mkdirSync(daleko)
+mkdirSync('/run/sshd',{recursive:true,mode:0o755})
+writeFileSync(znajomi,'',{mode:0o600})
+execFileSync('ssh-keygen',['-q','-t','ed25519','-N','','-f',join(dir,'host')])
+writeFileSync(join(dir,'sshd'),`Port ${portSsh}\nListenAddress 127.0.0.1\nHostKey ${join(dir,'host')}\nAuthorizedKeysFile ${znajomi}\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nStrictModes no\nUsePAM no\nPidFile none\n`)
+const ssh=spawn('/usr/sbin/sshd',['-D','-e','-f',join(dir,'sshd')],{stdio:'ignore'})
+execFileSync('openssl',['req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-days','2','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost','-keyout',join(dir,'tls.key'),'-out',join(dir,'tls.crt')],{stdio:'ignore'})
+const listy=[],skrzynka=https.createServer({key:readFileSync(join(dir,'tls.key')),cert:readFileSync(join(dir,'tls.crt'))},(q,o)=>{let b='';q.on('data',d=>{b+=d}).on('end',()=>{listy.push(b);o.writeHead(200).end()})}).listen(0,'127.0.0.1')
+await once(skrzynka,'listening')
+const adresDaleko='root@127.0.0.1:'+daleko,adresSwiadka='https://localhost:'+skrzynka.address().port+'/swiadek'
+
+const srod={...process.env,NODE_EXTRA_CA_CERTS:join(dir,'tls.crt'),PATH:stub+':'+process.env.PATH,KORZEN:K,BIEGAMY_ONE_REPO:zrodlo,BIEGAMY_ONE_GALAZ:'wydania',NODE_ADRES:'http://127.0.0.1:'+serwerNode.address().port,KLUCZE_NODE:klucze,KLUCZE_NODE_COMMIT:g(klucze,'rev-parse','HEAD'),
   ...(existsSync(join(repo,'one/world/node_modules'))?{MODULY:join(repo,'one/world/node_modules')}:{})}
 // Bez blokowania: serwery próby (Node na niby i wydawca logowania) działają w tym samym procesie.
-async function uruchom(plik,a,{blad=false}={}){
-  const p=spawn('bash',[plik,...a],{env:srod,stdio:['ignore','pipe','pipe'],timeout:240000})
+async function uruchom(plik,a,{blad=false,korzen=K,rozmowa=null}={}){
+  if(rozmowa)writeFileSync(join(dir,'rozmowa.json'),JSON.stringify(rozmowa))
+  const p=spawn(rozmowa?'python3':'bash',[...(rozmowa?[join(tu,'rozmowa.py'),join(dir,'rozmowa.json'),'bash']:[]),plik,...a],{env:{...srod,KORZEN:korzen},stdio:['ignore','pipe','pipe'],timeout:240000})
   let t=''
   for(const s of [p.stdout,p.stderr])s.on('data',x=>{t+=x})
   const [kod]=await once(p,'exit')
@@ -86,10 +109,15 @@ async function uruchom(plik,a,{blad=false}={}){
   return t
 }
 const instaluj=(...a)=>uruchom(join(tu,'instaluj.sh'),a),one=(...a)=>uruchom(join(K,'usr/local/sbin/biegamy-one'),a),nieOne=(...a)=>uruchom(join(K,'usr/local/sbin/biegamy-one'),a,{blad:true})
+// Odpowiedzi, które Filip wpisuje w terminalu.
+const kluczSsh=korzen=>[{gdy:'Naciśnij Enter, gdy klucz jest dodany',odpowiedz:'',kopiuj:[join(korzen,'etc/biegamy-one/test/lustro-ssh.pub'),znajomi]},{gdy:'odciski zgadzają się',odpowiedz:'t'}]
+const ustawDruga=korzen=>[{gdy:'Adres drugiej lokalizacji',odpowiedz:adresDaleko},{gdy:'Port SSH',odpowiedz:String(portSsh)},{gdy:'Adres świadka',odpowiedz:adresSwiadka},...kluczSsh(korzen),{gdy:'ostatnie 8 znaków',odpowiedz:'{klucz:-8}'}]
+const wTerminalu=(rozmowa,korzen,...a)=>uruchom(join(korzen,'usr/local/sbin/biegamy-one'),a,{korzen,rozmowa})
 const baza=['--srodowisko','test','--domena','test.one.example.com','--email','filip@example.com','--wydanie',HEAD]
 const tryb=p=>(statSync(join(K,p)).mode&0o777).toString(8),czytaj=p=>readFileSync(join(K,p),'utf8'),konf=()=>JSON.parse(czytaj('etc/biegamy-one/test/konfiguracja.json'))
 const odcisk=(...kat)=>createHash('sha256').update(kat.flatMap(k=>readdirSync(join(K,k),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name)).sort().map(p=>p+readFileSync(p).toString('base64'))).join()).digest('hex')
-const osoba={email:'ania@example.test',haslo:'haslo-proby-1',nazwa:'Ania Próbna',rola:'zawodnik'},wydawca=wydawcaProbny([osoba]),adres=await wydawca.start()
+const osoba={email:'ania@example.test',haslo:'haslo-proby-1',nazwa:'Ania Próbna',rola:'zawodnik'},druga={email:'basia@example.test',haslo:'haslo-proby-2',nazwa:'Basia Zostaje',rola:'zawodnik'},wydawca=wydawcaProbny([osoba,druga]),adres=await wydawca.start()
+const uruchomSystemctl=(co,u,korzen=K)=>spawnSync('bash',[join(stub,'systemctl'),co,u],{env:{...srod,KORZEN:korzen}})
 let kod=1
 try{
   await krok('Złe parametry zatrzymują instalator, zanim cokolwiek zmieni',async()=>{
@@ -123,20 +151,37 @@ try{
     assert.equal(JSON.parse(czytaj('etc/biegamy-one/beta/konfiguracja.json')).tryb,'beta')
   })
   const nadzor=()=>fetch('http://127.0.0.1:8292/szczegoly').then(r=>r.json()),wydanie=async()=>(await nadzor()).commit
-  let nowa
-  await krok('Ustawienia logowania i start usługi',async()=>{
+  const wejscie=async q=>{const r=await fetch('http://127.0.0.1:8291/v1',{method:'POST',headers:{origin:'http://127.0.0.1:8291','content-type':'application/json'},body:JSON.stringify({typ:'wejscie',q})});return {s:r.status,j:await r.json().catch(()=>null)}}
+  const dowod=async o=>(await (await fetch(adres+'/token?grant_type=password',{method:'POST',headers:{apikey:wydawca.kluczPubliczny,'content-type':'application/json'},body:JSON.stringify({email:o.email,password:o.haslo})})).json()).access_token
+  const katalogiDaleko=()=>readdirSync(daleko).sort(),wSrodku=(kat,co)=>readdirSync(join(daleko,kat,co)).sort()
+  let nowa,basia,kluczPrywatny,zestaw
+  await krok('Bez drugiej lokalizacji One nie startuje. Z nią rusza, a pierwsza kopia i świadek wychodzą od razu',async()=>{
     // Próbny wydawca działa bez https, więc tylko tutaj usługa pracuje w trybie "proba".
     writeFileSync(join(K,'etc/biegamy-one/test/konfiguracja.json'),JSON.stringify({...konf(),tryb:'proba'},null,1)+'\n')
     const plik=join(dir,'logowanie.json')
     writeFileSync(plik,JSON.stringify({wydawca:adres,klucz:wydawca.kluczPubliczny,sprawdzanie:'wydawca',strona:'x'}))
-    assert.match(await instaluj(...baza,'--logowanie',plik),/GOTOWE\. One działa/)
+    assert.match(await instaluj(...baza,'--logowanie',plik),/Został jeden krok[\s\S]+druga-lokalizacja test/)
+    assert.ok(!existsSync(join(K,'run/test.pid')))
+    const ekran=await wTerminalu(ustawDruga(K),K,'druga-lokalizacja','test')
+    assert.match(ekran,/Druga lokalizacja działa/)
+    kluczPrywatny=/AGE-SECRET-KEY-[A-Z0-9]+/.exec(ekran)[0]
     assert.equal(await wydanie(),HEAD)
-    const s=await (await fetch(adres+'/token?grant_type=password',{method:'POST',headers:{apikey:wydawca.kluczPubliczny,'content-type':'application/json'},body:JSON.stringify({email:osoba.email,password:osoba.haslo})})).json()
-    const r=await fetch('http://127.0.0.1:8291/v1',{method:'POST',headers:{origin:'http://127.0.0.1:8291','content-type':'application/json'},body:JSON.stringify({typ:'wejscie',q:{typ:'zarejestruj',dostawca:'biegamy',dowod:s.access_token,nazwa:osoba.nazwa}})})
-    assert.equal(r.status,200)
-    nowa=await r.json()
+    const [kat]=katalogiDaleko()
+    assert.deepEqual([wSrodku(kat,'rejestr').length,wSrodku(kat,'kopie').length,listy.at(-1).slice(0,2)],[1,1,'0:'])
+    // Klucza prywatnego nie ma nigdzie na serwerze.
+    for(const f of readdirSync(join(K,'etc'),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()))assert.ok(!readFileSync(join(f.parentPath,f.name)).includes(kluczPrywatny),f.name)
+    assert.deepEqual([tryb('etc/biegamy-one/test/lustro.json'),tryb('etc/biegamy-one/test/lustro-ssh')],['600','600'])
+    assert.match(await instaluj(...baza),/GOTOWE\. One działa/)
+    nowa=await wejscie({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(osoba),nazwa:osoba.nazwa})
+    basia=await wejscie({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(druga),nazwa:druga.nazwa})
+    assert.deepEqual([nowa.s,basia.s],[200,200])
+    nowa=nowa.j
+    basia=basia.j
     assert.match(await one('stan'),/usługa: active, wydanie: [0-9a-f]{12}\nstan: ok/)
-    assert.match(await one('zestaw','test'),/klucz-kopii: [0-9a-f]{64}/)
+    zestaw=await one('zestaw','test')
+    assert.match(zestaw,/klucz-kopii: [0-9a-f]{64}/)
+    await one('kopia','test')
+    await one('wyslij','test')
   })
   const zyje=async()=>(await (await fetch('http://127.0.0.1:8291/v1',{method:'POST',headers:{origin:'http://127.0.0.1:8291','content-type':'application/json'},body:'{"typ":"czyKod"}'})).json())
   await krok('Aktualizacja: próba na kopii danych, zmiana wydania, dane zostają',async()=>{
@@ -166,9 +211,47 @@ try{
     assert.equal(await wydanie(),HEAD)
   })
   await krok('Wniosek o usunięcie konta z wiersza poleceń, przy pracującej usłudze',async()=>{
+    // Kopia sprzed usunięcia, odłączona. Nikt jej nie wyczyści.
+    const [kat]=katalogiDaleko()
+    cpSync(join(daleko,kat),join(dir,'odlaczona'),{recursive:true})
     assert.equal(JSON.parse(await one('usun','test',nowa.konto)).zdarzenia,1)
-    const r=await fetch('http://127.0.0.1:8291/v1',{method:'POST',headers:{origin:'http://127.0.0.1:8291','content-type':'application/json'},body:JSON.stringify({typ:'wejscie',q:{typ:'ja',zeton:nowa.zeton}})})
-    assert.equal(r.status,401)
+    assert.equal((await wejscie({typ:'ja',zeton:nowa.zeton})).s,401)
+    for(let i=0;i<100&&(await nadzor()).lustro.usuniec!==1;i++)await new Promise(r=>setTimeout(r,100))
+    await one('wyslij','test')
+    assert.equal(listy.at(-1).slice(0,2),'1:')
+  })
+  const swiadek=()=>listy.at(-1).split('\n')[0]
+  await krok('Próba odtworzenia z drugiej lokalizacji niczego na serwerze nie zmienia',async()=>{
+    const przed=odcisk('var/lib/biegamy-one/test/bazy')
+    const ekran=await wTerminalu([{gdy:'Którą odtworzyć',odpowiedz:''},{gdy:'Klucz prywatny kopii',odpowiedz:kluczPrywatny},{gdy:'wklej ostatni wpis',odpowiedz:swiadek()}],K,'proba-odtworzenia','test')
+    assert.match(ekran,/PRÓBA UDANA/)
+    assert.ok(!ekran.includes(kluczPrywatny),'klucz nie pojawia się na ekranie')
+    assert.equal(odcisk('var/lib/biegamy-one/test/bazy'),przed)
+    assert.deepEqual(readdirSync(join(K,'var/lib/biegamy-one')).filter(n=>n.startsWith('odzysk')),[])
+  })
+  await krok('Utrata serwera: nowy serwer, stara odłączona kopia, usunięte konto nie wraca, pozostali pracują dalej',async()=>{
+    uruchomSystemctl('stop','biegamy-one@test')
+    const [kat]=katalogiDaleko(),p=join(dir,'klucz-z-zestawu')
+    // Zostaje tylko kopia sprzed usunięcia, ale rejestr i świadek są najnowsze.
+    rmSync(join(daleko,kat,'kopie'),{recursive:true})
+    cpSync(join(dir,'odlaczona/kopie'),join(daleko,kat,'kopie'),{recursive:true})
+    writeFileSync(p,/klucz-kopii: ([0-9a-f]{64})/.exec(zestaw)[1]+'\n')
+    const nowy=(...a)=>uruchom(join(tu,'instaluj.sh'),a,{korzen:K2})
+    await nowy(...baza,'--klucz-kopii',p)
+    const konfN=join(K2,'etc/biegamy-one/test/konfiguracja.json')
+    writeFileSync(konfN,JSON.stringify({...JSON.parse(readFileSync(konfN,'utf8')),tryb:'proba'},null,1)+'\n')
+    assert.match(await nowy(...baza,'--klucz-kopii',p,'--logowanie',join(dir,'logowanie.json')),/Po awarii starego serwera zamiast tego:\s+biegamy-one odtworz test/)
+    const pytania=s=>[{gdy:'Adres katalogu z kopiami',odpowiedz:adresDaleko+'/'+kat},{gdy:'Port SSH',odpowiedz:String(portSsh)},...kluczSsh(K2),{gdy:'Którą odtworzyć',odpowiedz:''},{gdy:'Klucz prywatny kopii',odpowiedz:kluczPrywatny},{gdy:'wklej ostatni wpis',odpowiedz:s}]
+    // Pomyłka przy świadku: nic nie zostaje wgrane i nic nie startuje.
+    await assert.rejects(uruchom(join(K2,'usr/local/sbin/biegamy-one'),['odtworz','test'],{korzen:K2,rozmowa:pytania('7:'+'a'.repeat(64))}),/Brakuje usunięć/)
+    assert.deepEqual([readdirSync(join(K2,'var/lib/biegamy-one/test/bazy')),existsSync(join(K2,'run/test.pid'))],[[],false])
+    const ekran=await wTerminalu([...pytania(swiadek()),...ustawDruga(K2)],K2,'odtworz','test')
+    assert.match(ekran,/"ponowioneUsuniecia":1,"kwarantanna":false/)
+    assert.match(ekran,/Druga lokalizacja działa/)
+    assert.deepEqual([(await wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(osoba)})).s,(await wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(druga)})).s],[401,200])
+    for(const f of readdirSync(join(K2,'var/lib/biegamy-one/test'),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()))assert.ok(!readFileSync(join(f.parentPath,f.name)).includes(osoba.nazwa),f.name)
+    assert.equal(katalogiDaleko().length,2,'nowy serwer ma własny katalog')
+    uruchomSystemctl('stop','biegamy-one@test',K2)
   })
   await krok('Podmieniony albo obcy Node nie zostanie zainstalowany',async()=>{
     rmSync(join(K,'opt/biegamy-one/node',wersja),{recursive:true})
@@ -183,9 +266,11 @@ try{
   kod=0
 }catch(e){
   console.error(e.message)
-  if(existsSync(join(dir,'usluga.log')))console.error(readFileSync(join(dir,'usluga.log'),'utf8').slice(-2000))
+  for(const n of ['usluga.log','lustro.log'])if(existsSync(join(dir,n)))console.error('== '+n+'\n'+readFileSync(join(dir,n),'utf8').slice(-2000))
 }finally{
-  spawnSync('bash',[join(stub,'systemctl'),'stop','biegamy-one@test'],{env:srod})
+  for(const k of [K,K2])uruchomSystemctl('stop','biegamy-one@test',k)
+  ssh.kill()
+  skrzynka.closeAllConnections();skrzynka.close()
   await wydawca.zamknij()
   serwerNode.closeAllConnections();serwerNode.close()
   rmSync(dir,{recursive:true,force:true})

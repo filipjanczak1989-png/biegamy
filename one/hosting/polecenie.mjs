@@ -1,10 +1,8 @@
 // Polecenia obsługi: node one/hosting/polecenie.mjs <polecenie> ...
-import {copyFileSync,mkdirSync} from 'node:fs'
-import {join} from 'node:path'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {PLATFORMA} from '../genesis/zdarzenia.mjs'
-import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,spisKopii,sprawdzKopie,wKwarantannie,zapiszRejestr,zrobKopie,zwolnij} from './kopie.mjs'
-import {glowa,kluczKopii,napis,zNapisu} from './usuniecia.mjs'
+import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
+import {glowa,kluczKopii,napis,nowszy,zNapisu} from './usuniecia.mjs'
 
 // Klucz podpisu kopii przychodzi ze środowiska. Bez niego: laboratorium.
 const klucz=process.env.BIEGAMY_ONE_KLUCZ_KOPII?kluczKopii(process.env.BIEGAMY_ONE_KLUCZ_KOPII):null
@@ -25,13 +23,16 @@ const polecenia={
   sprawdz:{uzycie:'<katalog kopii>',fn(kopia){const {ok,powod,manifest}=sprawdzKopie(kopia,{klucz});if(!ok)process.exitCode=1;return {ok,powod,czas:manifest?.czas,commit:manifest?.commit}}},
   // Bez działającego serwera. Na żywo kopię robi sam serwer.
   kopia:{uzycie:'<bazy> <kopie> [commit]',fn:(bazy,kopie,commit)=>zrobKopie({pliki:otwarte(bazy),cel:kopie,commit,powod:'reczna',klucz}).nazwa},
-  // Rejestr czytamy z podanego katalogu (na przykład pobranego z drugiej lokalizacji) i przenosimy obok kopii tego serwera.
-  // Bez świadka bazy trafiają do kwarantanny i usługa ich nie otworzy.
+  // Zanim druga lokalizacja zobaczy ten serwer po raz pierwszy: zakłada rejestr usunięć, o ile w bazach nie ma jeszcze nikogo.
+  przygotuj:{uzycie:'<bazy> <kopie>',fn:(bazy,kopie)=>({ponowioneUsuniecia:przedStartem({katalog:bazy,kopie,klucz}),swiadek:napis(glowa(czytajRejestr(kopie,{klucz})))})},
+  // Rejestr czytamy z podanego katalogu (na przykład pobranego z drugiej lokalizacji). Jeżeli zawiera wszystko, co wie ten serwer,
+  // zastępuje tutejszy. Bez świadka bazy trafiają do kwarantanny i usługa ich nie otworzy.
   odtworz:{uzycie:'<katalog kopii> <pusty katalog baz> <katalog z rejestrem> <kopie tego serwera> <świadek|bez-swiadka>',fn(kopia,cel,skad,kopie,swiadek){
-    const dowod=swiadekZ(swiadek)
-    if(jestRejestr(kopie)&&napis(glowa(czytajRejestr(kopie,{klucz})))!==napis(glowa(czytajRejestr(skad,{klucz}))))throw Error('Obok kopii tego serwera leży już inny rejestr usunięć. Wskaż pusty katalog kopii.')
-    const w=odtworz({kopia,cel,rejestr:czytajRejestr(skad,{klucz}),dowod,kwarantanna:!dowod,klucz})
-    if(!jestRejestr(kopie)){mkdirSync(kopie,{recursive:true,mode:0o700});copyFileSync(join(skad,'usuniecia.json'),join(kopie,'usuniecia.json'))}
+    const dowod=swiadekZ(swiadek),pobrany=czytajRejestr(skad,{klucz}),tutejszy=jestRejestr(kopie)?czytajRejestr(kopie,{klucz}):null
+    const rejestr=tutejszy?nowszy(tutejszy,pobrany):pobrany
+    if(!rejestr)throw Error('Obok kopii tego serwera leży rejestr usunięć, który wyklucza się z podanym. Wskaż pusty katalog kopii.')
+    const w=odtworz({kopia,cel,rejestr,dowod,kwarantanna:!dowod,klucz})
+    if(rejestr!==tutejszy)przeniesRejestr(skad,kopie,{klucz})
     return w
   }},
   zwolnij:{uzycie:'<bazy w kwarantannie> <kopie> <świadek|bez-swiadka> [oświadczenie]',fn:(bazy,kopie,swiadek,oswiadczenie)=>zwolnij({katalog:bazy,kopie,klucz,dowod:swiadekZ(swiadek),oswiadczenie})},

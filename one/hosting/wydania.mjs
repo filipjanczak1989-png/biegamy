@@ -3,7 +3,7 @@ import {existsSync,mkdirSync,readlinkSync,renameSync,rmSync,symlinkSync} from 'n
 import {basename,join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {wymagaj} from '../genesis/zdarzenia.mjs'
-import {BAZY,czytajRejestr,odtworz,plikiW,sprawdzKopie,usunieciaZBazy,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {BAZY,czytajRejestr,odtworz,plikiW,przeniesRejestr,sprawdzKopie,usunieciaZBazy,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {glowa} from './usuniecia.mjs'
 
 // Aktualizacja i wycofanie. Każde wydanie to osobny katalog z kodem jednego commita:
@@ -52,7 +52,8 @@ export async function wdroz({baza,sha,bazy,kopie,usluga,probaNaKopii,klucz=null,
   if(poprzednie){
     const proba=join(kopie,'.proba-'+randomBytes(4).toString('hex')),k=await usluga.kopia()
     odtworz({kopia:k.katalog,cel:proba,klucz,...rejestrNaMiejscu(bazy,kopie,klucz)})
-    zapiszRejestr(join(proba,'kopie'),usunieciaZBazy(plikiW(proba).genesis),{klucz})
+    // Ten sam rejestr, a nie odbudowany z baz: druga lokalizacja potwierdziła właśnie jego.
+    przeniesRejestr(kopie,join(proba,'kopie'),{klucz})
     let ok=false
     try{ok=await probaNaKopii(sha,proba,dotad)}catch(e){pisz('próba na kopii: '+e.message)}
     finally{rmSync(proba,{recursive:true,force:true})}

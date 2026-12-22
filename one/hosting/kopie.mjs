@@ -145,6 +145,12 @@ export function czytajRejestr(cel,{klucz=null}={}){
   wymagaj(!klucz||zgodnyPodpis(klucz,FORMAT_REJESTRU,JSON.stringify(tresc),podpis),409,'Rejestr usunięć nie ma podpisu tego serwera')
   return rejestr
 }
+// Rejestr przeniesiony bez zmian, razem z podpisem: pobrany z drugiej lokalizacji albo dla próby nowego wydania na kopii danych.
+export function przeniesRejestr(skad,dokad,{klucz=null}={}){
+  czytajRejestr(skad,{klucz})
+  mkdirSync(dokad,{recursive:true,mode:0o700})
+  zBlokada(dokad,()=>zapiszAtomowo(join(dokad,REJESTR),readFileSync(join(skad,REJESTR))))
+}
 // Kiedy rejestr ostatnio się zmienił. Nadzór liczy od tej chwili czas na potwierdzenie świadka.
 export const zapisanoRejestr=cel=>JSON.parse(readFileSync(join(cel,REJESTR),'utf8')).zapisano
 // Usunięcia zapisane w samej bazie Genesis, także w wersji, której ten kod nie umie otworzyć.

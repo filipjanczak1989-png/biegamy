@@ -97,6 +97,7 @@ chmod 755 "$R/usr/local/sbin/biegamy-one.nowe"
 mv "$R/usr/local/sbin/biegamy-one.nowe" "$R/usr/local/sbin/biegamy-one"
 "$R/usr/local/sbin/biegamy-one" zbuduj "$S" "$sha"
 dom=$R$O/$S/wydania/$sha
+[ -e "$R$O/$S/biezace" ] || ln -s "wydania/$sha" "$R$O/$S/biezace"
 cp "$dom"/one/hosting/vps/systemd/* "$R/etc/systemd/system/"
 systemctl daemon-reload
 
@@ -117,16 +118,16 @@ if grep -q '"logowanie": null' "$R$E/$S/konfiguracja.json"; then
   printf 'Brakuje ustawień logowania. Uruchom to samo polecenie z opcją --logowanie logowanie-test.json (plik tworzy one/supabase-test).\n'
   exit 0
 fi
-krok 'Start'
 systemctl enable -q "biegamy-one@$S" "biegamy-one-stroz@$S.timer"
-if [ -e "$R$O/$S/biezace" ]; then
-  [ "$(basename "$(readlink "$R$O/$S/biezace")")" = "$sha" ] && systemctl restart "biegamy-one@$S" || "$R/usr/local/sbin/biegamy-one" wydaj "$S" "$sha"
-else
-  ln -s "wydania/$sha" "$R$O/$S/biezace"
-  systemctl start "biegamy-one@$S"
+if [ ! -f "$R$E/$S/lustro.json" ]; then
+  krok 'Został jeden krok'
+  printf 'One nie otworzy baz bez drugiej lokalizacji: to ona pilnuje, żeby usunięte konto nie wróciło z kopii.\nUruchom teraz:  biegamy-one druga-lokalizacja %s\nPo awarii starego serwera zamiast tego:  biegamy-one odtworz %s\n' "$S" "$S"
+  exit 0
 fi
+krok 'Start'
+if [ "$(basename "$(readlink "$R$O/$S/biezace")")" = "$sha" ]; then systemctl restart "biegamy-one@$S"; else "$R/usr/local/sbin/biegamy-one" wydaj "$S" "$sha"; fi
 systemctl start "biegamy-one-stroz@$S.timer"
 port=$(sed -n 's/^ "zdrowie": \([0-9]*\),*$/\1/p' "$R$E/$S/konfiguracja.json")
 for _ in $(seq 60); do odp=$(curl -s -m 5 "http://127.0.0.1:$port/zdrowie" || true); [ -z "$odp" ] || break; sleep 1; done
 [ -n "$odp" ] || blad "usługa nie wstała. Zobacz: biegamy-one logi $S"
-printf '\nGOTOWE. One działa: https://%s\n\nTeraz:\n  biegamy-one druga-lokalizacja %s   szyfrowane kopie poza serwerem i świadek usunięć\n  biegamy-one zestaw %s              klucze do schowania w menedżerze haseł\n  biegamy-one stan\n' "$domena" "$S" "$S"
+printf '\nGOTOWE. One działa: https://%s\nStan: biegamy-one stan\n' "$domena"

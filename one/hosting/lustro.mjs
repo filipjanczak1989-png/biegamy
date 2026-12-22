@@ -32,7 +32,8 @@ function otworzStan(robocze){
   mkdirSync(robocze,{recursive:true})
   const plik=join(robocze,STAN),stan=stanLustra(plik)??{}
   return {stan,zapisz(zm){
-    Object.assign(stan,zm)
+    // Potwierdzenie przed startem i cogodzinna wysyłka potrafią iść naraz. Dopisujemy do tego, co jest teraz na dysku.
+    Object.assign(stan,stanLustra(plik),zm)
     writeFileSync(plik+'.nowy',JSON.stringify(stan),{mode:0o644})
     renameSync(plik+'.nowy',plik)
   }}
@@ -88,7 +89,7 @@ export async function lustro({kopie,robocze,odbiorca,cel,swiadek=null,ssh=null,k
   }
   if(zdalne)await probuj('rejestr',async()=>{
     await wyslij('rejestr','--ignore-existing')
-    zapisz({rejestr:{...g,czas:zegar()}})
+    zapisz({rejestr:{...g,czas:zegar(),cel}})
     // Poprzednie rejestry są już w całości w tym. Zostając, trzymałyby wpisy po terminie.
     const zbedne=zdalne.filter(z=>z.nazwa!==nazwa).map(z=>'--include='+z.nazwa)
     if(zbedne.length)await rsync(ssh,'-r','--delete',...zbedne,'--exclude=*',wRejestr+'/',daleko+'rejestr/')
@@ -103,12 +104,14 @@ export async function lustro({kopie,robocze,odbiorca,cel,swiadek=null,ssh=null,k
     zapisz({swiadek:{...g,czas:zegar()}})
   })
   if(zdalne)await probuj('kopie',async()=>{
+    const nasze=new Set(spisKopii(kopie).map(k=>k.czas)),daleki=(await spisZdalny(ssh,daleko+'kopie/')??[]).map(n=>czasKopii(n.replace('.tar.age',''))).filter(ms=>ms!==null)
+    // Nowy serwer przed pierwszą kopią. Nie ma czego wysyłać ani czego pilnować.
+    if(!nasze.size&&!daleki.length)return
     const dobre=spisKopii(kopie).filter(k=>sprawdzKopie(k.katalog,{klucz}).ok).map(k=>k.nazwa)
     // Pusty dysk, świeży serwer ani serwer cofnięty w czasie nie mogą wyczyścić drugiej lokalizacji.
     wymagaj(dobre.length,409,'brak sprawnej kopii na serwerze, drugiej lokalizacji nie ruszam')
     // Świeża kopia, o której serwer nic nie wie, znaczy, że stracił ostatnie dane. Po dwóch dobach jej brak to zwykła rotacja.
-    const nasze=new Set(spisKopii(kopie).map(k=>k.czas)),daleki=(await spisZdalny(ssh,daleko+'kopie/')??[]).map(n=>czasKopii(n.replace('.tar.age','')))
-    wymagaj(!daleki.some(ms=>ms!==null&&zegar()-ms<PELNE_GODZINY*3600000&&!nasze.has(ms)),409,'druga lokalizacja ma świeże kopie, których nie ma na serwerze, nie ruszam jej')
+    wymagaj(!daleki.some(ms=>zegar()-ms<PELNE_GODZINY*3600000&&!nasze.has(ms)),409,'druga lokalizacja ma świeże kopie, których nie ma na serwerze, nie ruszam jej')
     for(const n of dobre){
       const gotowy=join(wKopie,n+'.tar.age')
       if(existsSync(gotowy))continue
@@ -124,15 +127,15 @@ export async function lustro({kopie,robocze,odbiorca,cel,swiadek=null,ssh=null,k
 
 // Po każdym uruchomieniu maszyny, zanim One otworzy bazy. Cały serwer mógł wrócić z obrazu dostawcy, razem z rejestrem i tym stanem,
 // i sam z siebie tego nie zauważy. Druga lokalizacja pamięta najwyższy numer rejestru w nazwie pliku, więc klucz prywatny nie jest potrzebny.
-// pierwszy: świadome ustawianie drugiej lokalizacji, gdy nic w niej jeszcze nie ma. Później brak rejestru to zawsze odmowa.
+// pierwszy: świadome ustawianie nowej drugiej lokalizacji, gdy nic w niej jeszcze nie ma. Później brak rejestru to zawsze odmowa.
 export async function potwierdzStart({kopie,robocze,cel,ssh=null,klucz=null,pierwszy=false,rozruch=biezacyRozruch(),zegar=Date.now}){
   adres(cel)
-  const {stan,zapisz}=otworzStan(robocze),lista=await spisZdalny(ssh,zeSlashem(cel)+'rejestr/').catch(()=>undefined)
+  const {stan,zapisz}=otworzStan(robocze),nowa=pierwszy&&stan.rejestr?.cel!==cel,lista=await spisZdalny(ssh,zeSlashem(cel)+'rejestr/').catch(()=>undefined)
   const rejestr=czytajRejestr(kopie,{klucz}),g=glowa(rejestr)
-  wymagaj(lista||lista===null&&pierwszy&&!stan.rejestr,503,'Druga lokalizacja nie odpowiada. Bez niej nie wiadomo, czy rejestr usunięć jest aktualny.')
+  wymagaj(lista||lista===null&&nowa,503,'Druga lokalizacja nie odpowiada. Bez niej nie wiadomo, czy rejestr usunięć jest aktualny.')
   // Po pierwszej wysyłce jest tam zawsze co najmniej jeden rejestr. Pusty katalog niczego nie potwierdza.
   const zdalne=rejestryZ(lista??[],klucz),wynik=nieznane(rejestr,zdalne).length?'starszy':'zgodny'
-  wymagaj(zdalne.length||pierwszy&&!stan.rejestr,503,'Druga lokalizacja nie ma żadnego rejestru usunięć tego serwera. Bez niego nie wiadomo, czy ten jest aktualny.')
+  wymagaj(zdalne.length||nowa,503,'Druga lokalizacja nie ma żadnego rejestru usunięć tego serwera. Bez niego nie wiadomo, czy ten jest aktualny.')
   zapisz({start:{rozruch,wynik,...g,czas:zegar()}})
   return {wynik,rejestr:napis(g),zdalny:Math.max(0,...zdalne.map(z=>z.numer))}
 }

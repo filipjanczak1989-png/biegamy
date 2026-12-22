@@ -13,7 +13,7 @@ import {wydawcaProbny,totp,nowySekret} from './convergence/wydawca-probny.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
 import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
-import {czytajRejestr,plikiW,sprawdzKopie,spisKopii} from './hosting/kopie.mjs'
+import {czytajRejestr,plikiW,sprawdzKopie,spisKopii,zapiszRejestr} from './hosting/kopie.mjs'
 import {nadzor} from './hosting/nadzor.mjs'
 import {dopisz,dzien,glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
 
@@ -102,6 +102,15 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   renameSync(bazy+'-utracone',bazy)
   const puste=kopie+'-puste'
   assert.match(polecenie('odtworz',ostatnia,nowe+'3',puste,puste,swiadek).stderr,/Brak rejestru/)
+  // Ten sam serwer ma starszy rejestr niż druga lokalizacja: przyjmuje nowszy. Wykluczającego się nie przyjmie.
+  const starsze=kopie+'-starsze',obce=kopie+'-obce'
+  assert.deepEqual(JSON.parse(polecenie('przygotuj',nowe+'4',starsze).stdout),{ponowioneUsuniecia:0,swiadek:'0:'+'0'.repeat(64)})
+  assert.equal(JSON.parse(polecenie('odtworz',ostatnia,nowe+'4',kopie,starsze,swiadek).stdout).kwarantanna,false)
+  assert.equal(JSON.parse(polecenie('swiadek',starsze).stdout),swiadek)
+  zapiszRejestr(obce,[{konto:'kobcyobcyobc2',czas:Date.now()}],{klucz})
+  assert.match(polecenie('odtworz',ostatnia,nowe+'5',kopie,obce,swiadek).stderr,/wyklucza się/)
+  assert.ok(!existsSync(nowe+'5'))
+  assert.match(polecenie('przygotuj',nowe+'4',kopie+'-bez-rejestru').stderr,/nie ma rejestru usunięć/,'bazy z kontami nie dostaną nowego, pustego rejestru')
   // Restart: te same dane, świeża kopia nie jest robiona bez potrzeby.
   const kopii=spisKopii(kopie).length
   await u.stop()
