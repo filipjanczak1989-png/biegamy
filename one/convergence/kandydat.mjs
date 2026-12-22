@@ -33,7 +33,8 @@ export const BLOKADY=[
   {id:'B11',opis:'odbiór na prawdziwym sprzęcie',kto:'Filip z lokalną Astrą'},
   {id:'B12',opis:'publikacja main wystawiłaby katalog one',kto:'Filip (PR #10 odebrany, czeka na zgodę)'},
   {id:'B13',opis:'pojemność One: 99 profili i 100 sesji',kto:'lokalna Astra'},
-  {id:'B14',opis:'One nie ma poleceń celu tygodnia, zajęć i wejść',kto:'lokalna Astra'}
+  {id:'B14',opis:'One nie ma poleceń celu tygodnia, zajęć i wejść',kto:'lokalna Astra'},
+  {id:'B15',opis:'po zmianie trenera zawodnik traci z widoku otrzymane plany',kto:'lokalna Astra'}
 ]
 
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)
@@ -52,7 +53,8 @@ const node=(...args)=>[process.execPath,'--no-warnings',...args]
 export const BRAMKI=[
   {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
-    dowod:log=>{const k=kroki(log,20);return {ok:k.ile&&k.zaliczone===20,wynik:k.zaliczone+'/20'}}},
+    // Krok 11 (cel) jest częściowy, dopóki One nie ma polecenia celu tygodnia. Każda inna ocena zatrzymuje kandydata.
+    dowod:log=>{const k=kroki(log,20);return {ok:k.ile&&k.zaliczone===19&&/^\s*11\. częściowy\s/m.test(log),wynik:k.zaliczone+' zaliczonych, '+k.czesciowe+' częściowy'}}},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),
     dowod:log=>{const k=kroki(log,15);return {ok:k.ile&&testy(log,1).ok,wynik:k.zaliczone+' zaliczonych, '+k.czesciowe+' częściowe, '+k.niezaliczone+' niezaliczony'}}},
   {nazwa:'C1 i C2',polecenie:node('--test','--test-reporter=spec','one/heritage/odbior-convergence-iii.mjs'),dowod:log=>testy(log,3)},

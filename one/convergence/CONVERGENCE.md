@@ -98,15 +98,15 @@ Przyszły adapter istniejącego logowania BiegaMy musi zaimplementować tylko `s
 
 ## Scenariusze odbiorowe
 
-**20 kroków** (`one/convergence-odbior.test.mjs`): 20 z 20. Główna organizacja jest syntetyczna, założona i dopuszczona przez operatora. Krok 18 sprawdza w tym samym procesie, że w zwykłej nowej organizacji zatwierdzenie FIT jest odrzucane i niczego nie zapisuje. Krok 11 zmienia cel czasu i regularności. Dystansu celu One nadal nie pozwala zmienić.
+**20 kroków** (`one/convergence-odbior.test.mjs`): 19 zaliczonych, 1 częściowy. Główna organizacja jest syntetyczna, założona i dopuszczona przez operatora. Krok 18 sprawdza w tym samym procesie, że w zwykłej nowej organizacji zatwierdzenie FIT jest odrzucane i niczego nie zapisuje. Krok 11 (cel) jest częściowy: cel czasu i regularności działa, a dystans celu podstawia próba, bo One nie ma polecenia. W RC1 zaliczyłem ten krok na celu z danych wzorcowych, co było zbyt łaskawe.
 
 **15 kroków, dowolna nowa organizacja** (`one/convergence-final.test.mjs`): 12 zaliczonych, 2 częściowe, 1 niezaliczony. Tryb docelowy bez kodu operatora, wszystko przez HTTP.
 
 | Nr | Krok | Ocena |
 |---|---|---|
 | 7 | Zatwierdzenie importu | **niezaliczony**: bramka FIT jest zamknięta poza organizacjami syntetycznymi, odpowiedź 403 |
-| 8 | Cele | **częściowy**: dystansu celu nie da się zmienić (brak polecenia w One) |
-| 12 | Zmiana trenera | **częściowy**: biegi zlecone przez poprzedniego trenera znikają z widoku zawodnika |
+| 8 | Cele | **częściowy**: dystans celu podstawia próba (brak polecenia w One) |
+| 12 | Zmiana trenera | **częściowy**: biegi zlecone przez poprzedniego trenera znikają z widoku zawodnika, wbrew decyzji z 22.12 (B15) |
 | pozostałe | 12 kroków | zaliczone |
 
 Asercja końcowa wymaga dokładnie tej listy ocen. Zmiana w którąkolwiek stronę wymaga świadomej edycji testu.
@@ -144,7 +144,7 @@ Lokalna Astra (One). Zamknięte: A3 (port FIT), A10 (widok trenera przy części
 - A6. Usunąć `preconnect` z kopii w `oryginal.mjs` i uruchamiać próby Chromium przez `proby.mjs`.
 - A7. Decyzja o etapach wygaszania `medale`, `wyzwania`, `tablica`, `probaAkcji`.
 - A8. Potwierdzić pakiety startowe i przejąć tabelę `one_pakiety`.
-- A9. Co dzieje się z biegami zleconymi przez poprzedniego trenera (decyzja Filipa).
+- A9. **Decyzja zapadła 22.12.** Zawodnik zachowuje historię treningów i otrzymanych planów po zmianie trenera. Dziś kalendarz biegów jest przypięty do pary zawodnik i trener, więc po zmianie znika. Zawodnik ma widzieć dawne biegi do odczytu, były trener niczego, a nowy trener tylko tyle, na ile pozwala nowa zgoda (B15).
 - A11. Panel właściciela organizacji w pakiecie Coach Pro albo jawna decyzja, że go nie ma.
 - A18. **Pilne.** Odejście osoby z wizytą w studiu zatrzymuje start One (503). Przyjąć `bylyKlient` i `zwolnijMiejsca` z `platforma.mjs` albo własny odpowiednik. Test: `convergence-wizyty.test.mjs`.
 - A19. `zapomnij(konto)` w `platforma.mjs`: usunięte konto znika z pamięci i migawki. Każda nowa tabela lub kolumna One wymaga wpisu w `mapa-danych.mjs`, inaczej test i czyszczenie się zatrzymają.

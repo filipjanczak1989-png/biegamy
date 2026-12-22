@@ -45,12 +45,13 @@ Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, przer
 | B12 | Publikacja main wystawiłaby katalog one | PR #10 odebrany: poprawka działa, wszystkie próby jej popsucia są wykrywane. Scalenie uruchomi wdrożenie, które nie zmieni treści strony | Filip | Osobna zgoda na scalenie, metodą squash. Szczegóły: `ODBIOR-PR10.md` |
 | B13 | Pojemność One: 99 profili i 100 sesji | Setna osoba nie zaimportuje treningu, a setna otwarta sesja odetnie następne. Zamkniętej Becie do około 50 osób to wystarczy | lokalna Astra | Zniesienie obu limitów albo świadoma liczba uczestników |
 | B14 | One nie ma poleceń celu tygodnia, zajęć i wejść | Nowa osoba zaczyna od pustego tygodnia, ale celu nie ustawi. Nowe studio widzi zajęcia z danych próbnych, a każda osoba 4 wejścia | lokalna Astra | Polecenia: cel tygodnia, własne zajęcia, przyznanie wejść. Do tego czasu Beta bez modułu studia |
+| B15 | Po zmianie trenera zawodnik traci z widoku otrzymane plany | Decyzja z 22.12 mówi, że je zachowuje. Dane zostają w bazie, ale kalendarz biegów pokazuje tylko obecnego trenera | lokalna Astra | Dawne biegi i plany do odczytu u zawodnika. Krok 12 scenariusza zaliczony |
 
 ## Proponowana kolejność
 
 1. B12: scalenie PR #10. Poprawka jest odebrana.
 2. B5 (awaria startu, A18), B6 i B8: lokalna Astra. Poprawki Astry Cloud są już włączone. RC2 powstanie, gdy dojdą jej zmiany.
-3. B7 i B14: to, co zawodnik i studio zobaczą pierwszego dnia.
+3. B7, B14 i B15: to, co zawodnik i studio zobaczą pierwszego dnia i po zmianie trenera.
 4. B3 i B4: panel Supabase, projekt próbny, serwer i subdomena. Można zacząć równolegle, bo nie wymagają danych użytkowników.
 5. B1: niezależny audyt RC2 na jednym commicie.
 6. B9, B10 i B13: zasady i dokumenty przed zaproszeniem pierwszej osoby.

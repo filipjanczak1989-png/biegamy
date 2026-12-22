@@ -26,11 +26,12 @@ test('regresja: liczy się próg, każdy błąd i każde pominięcie z nazwy',()
   assert.equal(testy(podsumowanie().replace('ℹ fail 0\n',''),5300).ok,false,'urwane podsumowanie')
 })
 
-test('scenariusz 20 kroków: jeden krok częściowy, niezaliczony albo brakujący zatrzymuje kandydata',()=>{
+test('scenariusz 20 kroków: częściowy może być wyłącznie krok 11, każda inna ocena zatrzymuje kandydata',()=>{
   const b=BRAMKI.find(x=>x.nazwa.startsWith('20 kroków'))
-  const log=(zmien=x=>x)=>Array.from({length:20},(_,i)=>zmien(String(i+1).padStart(2)+'. zaliczony     Krok',i)).join('\n')
+  const log=(zmien=x=>x)=>Array.from({length:20},(_,i)=>zmien(String(i+1).padStart(2)+(i===10?'. częściowy     Krok':'. zaliczony     Krok'),i)).join('\n')
   assert.equal(ocen(b,{status:0,stdout:log(),stderr:''}).ok,true)
   for(const na of ['częściowy','NIEZALICZONY'])assert.equal(ocen(b,{status:0,stdout:log((x,i)=>i===7?x.replace('zaliczony',na):x),stderr:''}).ok,false,na)
+  for(const na of ['zaliczony','NIEZALICZONY'])assert.equal(ocen(b,{status:0,stdout:log((x,i)=>i===10?x.replace('częściowy',na):x),stderr:''}).ok,false,'krok 11: '+na)
   assert.equal(ocen(b,{status:0,stdout:log().split('\n').slice(1).join('\n'),stderr:''}).ok,false,'brak kroku')
 })
 
