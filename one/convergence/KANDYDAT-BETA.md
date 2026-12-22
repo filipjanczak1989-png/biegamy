@@ -23,9 +23,10 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs              # 11 bramek
 node one/convergence/kandydat.mjs --mutacje    # to samo i sześć zestawów mutacji
+node one/convergence/kandydat.mjs --mutacje --logi /ścieżka/poza/repo   # po przerwaniu ta sama komenda wznawia pracę
 ```
 
-Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, przerwanie, brak programu i niezatwierdzone zmiany w drzewie dają niezaliczenie. Sprawdza to `convergence-kandydat.test.mjs`.
+Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, przerwanie, brak programu i niezatwierdzone zmiany w drzewie dają niezaliczenie. Wznowienie przyjmuje tylko wyniki tego samego commita, których log nadal zawiera dowód. Sprawdza to `convergence-kandydat.test.mjs`.
 
 ## Otwarte blokady
 

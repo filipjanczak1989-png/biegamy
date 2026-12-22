@@ -1,11 +1,12 @@
 // Kandydat do zamkniętej Bety: komplet prób laboratoryjnych na jednym, czystym commicie.
-//   node one/convergence/kandydat.mjs [--mutacje] [--zapisz]
+//   node one/convergence/kandydat.mjs [--mutacje] [--zapisz] [--logi <katalog poza repozytorium>]
+// Przerwany przebieg wznawia ta sama komenda z tym samym katalogiem logów, także w świeżej kopii tego samego commita.
 // Zielony wynik znaczy wyłącznie „można przekazać do odbioru”. Ten program nigdy nie ogłasza wydania.
 // Bramka przechodzi dopiero z dowodem w wyjściu. Kod 0 bez dowodu, przerwanie i brak narzędzia to niezaliczenie.
 import {spawnSync} from 'node:child_process'
-import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {join,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
@@ -72,10 +73,18 @@ export const BRAMKI=[
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.
 const heritage=log=>{const n=(log.match(/^wykryta /gm)??[]).length;return {ok:n>=25&&!/^sprawdź /m.test(log),wynik:'wykryte '+n}}
+// Najdłuższy zestaw idzie w dwóch częściach, żeby przerwanie nie kasowało całej pracy. Dowód sprawdza, że części pokrywają całość.
+const PODZIAL=90
+const czesc=druga=>log=>{
+  const m=log.match(/^Wykryto wszystkie (\d+) z wybranych \(całość: (\d+)\)$/m),n=Number(m?.[1]),calosc=Number(m?.[2])
+  return {ok:calosc>PODZIAL&&n===(druga?calosc-PODZIAL:PODZIAL),wynik:m?m[0]:'brak dowodu'}
+}
 export const MUTACJE=[
-  ['mutacje Genesis','one/genesis/mutacje.mjs'],['mutacje Convergence','one/convergence/mutacje.mjs'],['mutacje Heritage','one/heritage/mutacje.mjs'],
+  ['mutacje Genesis','one/genesis/mutacje.mjs'],
+  ['mutacje Convergence, część 1','one/convergence/mutacje.mjs',czesc(false),'1-'+PODZIAL],['mutacje Convergence, część 2','one/convergence/mutacje.mjs',czesc(true),(PODZIAL+1)+'-9999'],
+  ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
   ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs']
-].map(([nazwa,plik])=>({nazwa,polecenie:node(plik),dowod:plik.includes('heritage')?heritage:wszystkie}))
+].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii
 // nieznany commit niczego nie dowodzi, bo historia jest ucięta.
@@ -85,6 +94,15 @@ export function ocen(b,r){
   const log=[r.stdout,r.stderr].join('\n'),d=b.dowod(log)
   const powod=r.error?.message??(r.signal?'przerwano: '+r.signal:r.status!==0?'kod '+r.status:d.ok?null:'brak dowodu')
   return {nazwa:b.nazwa,ok:powod===null,wynik:d.wynik,...(powod?{powod}:{}),...(d.pominiete?.length?{pominiete:d.pominiete}:{})}
+}
+// Wznowienie nie ufa zapisanej ocenie. Liczy się wynik tego samego commita i Node, którego log nadal zawiera dowód.
+export function doWznowienia(stan,{commit,node},lista,log){
+  if(!commit||stan?.commit!==commit||stan.node!==node)return []
+  return lista.flatMap(b=>{
+    const w=stan.bramki?.find(x=>x.nazwa===b.nazwa&&x.ok===true)
+    const r=w&&ocen(b,{status:0,stdout:log(b.nazwa)??'',stderr:''})
+    return r?.ok?[{...w,...r}]:[]
+  })
 }
 export function werdykt({czyste,zrodla,bramki},wymagane=BRAMKI){
   const brak=[]
@@ -108,14 +126,28 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
       return {nazwa:z.nazwa,sha:z.sha,ok:wSkladzie(z,status,plytkie),...(z.obcy?{uwaga:'celowo niewłączony'}:{})}
     }),bramki:[]}
   if(!raport.commit)throw Error('Odbiór wymaga repozytorium git')
-  const logi=mkdtempSync(join(tmpdir(),'kandydat-'))
+  if(!raport.czyste)throw Error('Odbiór wymaga czystego drzewa. Przerwany przebieg mutacji mógł zostawić zmieniony plik: użyj świeżej kopii tego commita')
+  const nrLogi=process.argv.indexOf('--logi')
+  if(nrLogi>0&&(!process.argv[nrLogi+1]||(resolve(process.argv[nrLogi+1])+sep).startsWith(glowny)))throw Error('Katalog logów musi leżeć poza repozytorium')
+  const logi=nrLogi>0?resolve(process.argv[nrLogi+1]):mkdtempSync(join(tmpdir(),'kandydat-'))
+  mkdirSync(logi,{recursive:true})
+  const plikLogu=nazwa=>join(logi,nazwa.replace(/[^\p{L}\d]+/gu,'-')+'.log'),plikStanu=join(logi,'stan.json')
+  const czytaj=p=>existsSync(p)?readFileSync(p,'utf8'):null
+  const poprzednie=doWznowienia(JSON.parse(czytaj(plikStanu)??'null'),raport,wymagane,nazwa=>czytaj(plikLogu(nazwa)))
   console.log('Commit '+raport.commit+' · logi '+logi)
   for(const b of wymagane){
+    const wczesniej=poprzednie.find(x=>x.nazwa===b.nazwa)
+    if(wczesniej){
+      raport.bramki.push(wczesniej)
+      console.log('wcześniej    '+wczesniej.nazwa+' · '+wczesniej.wynik+' · '+wczesniej.sekundy+' s · '+wczesniej.zakonczono)
+      continue
+    }
     const start=Date.now()
     const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:3e6,env:{...process.env,TZ:'Europe/Warsaw'}})
-    writeFileSync(join(logi,b.nazwa.replace(/[^\p{L}\d]+/gu,'-')+'.log'),[r.stdout,r.stderr,r.error].join('\n'))
-    const w={...ocen(b,r),sekundy:Math.round((Date.now()-start)/1000)}
+    writeFileSync(plikLogu(b.nazwa),[r.stdout,r.stderr,r.error].join('\n'))
+    const w={...ocen(b,r),sekundy:Math.round((Date.now()-start)/1000),zakonczono:new Date().toISOString()}
     raport.bramki.push(w)
+    writeFileSync(plikStanu,JSON.stringify({commit:raport.commit,node:wersja,bramki:[...raport.bramki]},null,1)+'\n')
     console.log((w.ok?'zaliczona    ':'NIEZALICZONA ')+w.nazwa+' · '+w.wynik+(w.powod?' · '+w.powod:'')+' · '+w.sekundy+' s')
   }
   // Próby nie mogą zostawiać śladów w drzewie, na którym wydają wynik.
