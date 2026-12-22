@@ -157,10 +157,17 @@ Schemat 1 jest czytany i nigdy nieprzepisywany. Konto z takimi wpisami nie da si
 
 ### Moderatorzy
 
-`wyznaczModeratora`, `odwolajModeratora`, `moderatorzy` oraz `moze(... 'moderacja.prowadz')`. Wyznacza właściciel organizacji albo operator. Z żadnej roli nie wynika prawo do moderacji, a z moderacji nie wynika nic innego. Utrata ostatniej roli w organizacji kończy wyznaczenie, a powrót go nie przywraca.
+`wyznaczModeratora({org,konto,zakres})`, `odwolajModeratora`, `moderatorzy`. Wyznacza właściciel organizacji albo operator. Zakres trzeba podać za każdym razem:
+
+| Zakres | `moze(... 'moderacja.zdjecia')` | `moze(... 'moderacja.zgloszenia')` |
+|---|---|---|
+| `zdjecia` | tak: zgoda na publikację zdjęcia albo odmowa | nie |
+| `wszystko` | tak | tak: ukrycie zgłoszonego wpisu lub komentarza |
+
+Z żadnej roli nie wynika prawo do moderacji, a z moderacji nie wynika nic innego. Ponowne wyznaczenie zmienia zakres i zostawia ślad w dzienniku. Utrata ostatniej roli w organizacji kończy wyznaczenie, a powrót go nie przywraca. Heritage dostaje tę decyzję przez sesję One jako `tylkoFoto`.
 
 ### Most do One
 
 Nowa osoba dostaje pusty tydzień bez celu i tempa. Wcześniej most kopiował profil wzorcowy, więc prawdziwy człowiek zobaczyłby cudzy plan jako własny.
 
-Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 71, mutacje 173, wszystkie wykryte.
+Schemat bazy w wersji 5 (`g_tresci`, `g_usuniecia`, `g_moderatorzy`), z podniesieniem z wersji 1 do 4 bez zmiany ani jednego starego wpisu. Testy 71, mutacje 178, wszystkie wykryte.

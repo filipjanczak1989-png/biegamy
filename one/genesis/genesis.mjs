@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA} from './zdarzenia.mjs'
+import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
@@ -24,8 +24,9 @@ const zdolnosci={
   operator:['platforma.zarzadzaj']
 }
 // Moderacja nie wynika z żadnej roli. To osobne wyznaczenie osoby, która już jest w organizacji.
-const MODERACJA='moderacja.prowadz'
-export const AKCJE=Object.freeze([...new Set(Object.values(zdolnosci).flat()),MODERACJA])
+// Zdjęcia czekające na publikację to mniejsze uprawnienie niż ukrywanie cudzych wpisów po zgłoszeniu.
+const moderacja={'moderacja.zdjecia':['zdjecia','wszystko'],'moderacja.zgloszenia':['wszystko']}
+export const AKCJE=Object.freeze([...new Set(Object.values(zdolnosci).flat()),...Object.keys(moderacja)])
 const zakresAkcji={'podopieczny.plan':'plan'}
 // Akcje, które poza rolą wymagają dopuszczenia całej organizacji.
 const bramkaAkcji={'import.zatwierdz':'import-fit'}
@@ -51,7 +52,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
           CREATE TABLE g_powiazania(dostawca TEXT NOT NULL,odcisk TEXT NOT NULL,konto TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(dostawca,odcisk)) STRICT`)
         if(wersja<4)db.exec('CREATE TABLE g_dopuszczenia(org TEXT NOT NULL,bramka TEXT NOT NULL,stan TEXT NOT NULL,tryb TEXT NOT NULL,powod TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,bramka)) STRICT')
         db.exec(`CREATE TABLE g_usuniecia(konto TEXT PRIMARY KEY,powod TEXT NOT NULL,czas INTEGER NOT NULL,mapa INTEGER,wyczyszczone INTEGER) STRICT;
-          CREATE TABLE g_moderatorzy(org TEXT NOT NULL,konto TEXT NOT NULL,stan TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT;
+          CREATE TABLE g_moderatorzy(org TEXT NOT NULL,konto TEXT NOT NULL,zakres TEXT NOT NULL,stan TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
@@ -122,9 +123,13 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       if(stan==='odebrane'&&!s.roleWOrg.all(org,podmiot).length)q("UPDATE g_moderatorzy SET stan='odwolany',wersja=wersja+1,czas=? WHERE org=? AND konto=? AND stan='aktywny'").run(czas,org,podmiot)
       rewizja(podmiot)
     }
-    else if(typ.startsWith('moderator.')){
-      q(`INSERT INTO g_moderatorzy VALUES(?,?,?,1,?) ON CONFLICT(org,konto) DO UPDATE SET stan=excluded.stan,wersja=wersja+1,czas=excluded.czas`)
-        .run(org,podmiot,typ==='moderator.wyznaczony'?'aktywny':'odwolany',czas)
+    else if(typ==='moderator.wyznaczony'){
+      q(`INSERT INTO g_moderatorzy VALUES(?,?,?,'aktywny',1,?) ON CONFLICT(org,konto)
+        DO UPDATE SET zakres=excluded.zakres,stan='aktywny',wersja=wersja+1,czas=excluded.czas`).run(org,podmiot,dane.zakres,czas)
+      rewizja(podmiot)
+    }
+    else if(typ==='moderator.odwolany'){
+      q("UPDATE g_moderatorzy SET stan='odwolany',wersja=wersja+1,czas=? WHERE org=? AND konto=?").run(czas,org,podmiot)
       rewizja(podmiot)
     }
     else if(typ.startsWith('relacja.')){
@@ -187,7 +192,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   const czynnaOrg=org=>s.org.get(org)?.stan==='aktywna'
   const dopuszczenie=(org,bramka)=>db.prepare('SELECT stan,tryb FROM g_dopuszczenia WHERE org=? AND bramka=?').get(org,bramka)
 
-  const moderator=(org,konto)=>db.prepare('SELECT stan FROM g_moderatorzy WHERE org=? AND konto=?').get(org,konto)?.stan==='aktywny'
+  // Zakres czynnego wyznaczenia albo undefined.
+  const moderator=(org,konto)=>db.prepare("SELECT zakres FROM g_moderatorzy WHERE org=? AND konto=? AND stan='aktywny'").get(org,konto)?.zakres
   function zarzadca(autor,org,rola){
     if(autor===SYSTEM||operator(autor))return
     regula(rola!=='operator'&&org!==PLATFORMA,403,'Rola platformy')
@@ -423,16 +429,17 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         emituj('dopuszczenie.nadane',org,org,{bramka,tryb,powod:etykieta(powod,200)})
       })
     },
-    // Moderator widzi zgłoszone treści i decyduje o ich ukryciu. Niczego więcej z tego nie ma: ani wglądu
-    // w treningi, ani zarządzania ludźmi. Wyznacza właściciel organizacji albo operator platformy.
+    // Zakres "zdjecia": zgoda na publikację zdjęcia. Zakres "wszystko": także zgłoszone wpisy i komentarze.
+    // Niczego więcej z tego nie ma: ani wglądu w treningi, ani zarządzania ludźmi. Wyznacza właściciel
+    // organizacji albo operator platformy. Ponowne wyznaczenie zmienia zakres.
     wyznaczModeratora(autor,q,klucz){
-      const {org,konto}=q??{}
+      const {org,konto,zakres}=q??{}
       return operacja(autor,klucz,['wyznaczModeratora',q],emituj=>{
-        wymagaj(idOrg(org)&&org!==PLATFORMA&&idKonta(konto)&&Object.keys(q).length===2)
+        wymagaj(idOrg(org)&&org!==PLATFORMA&&idKonta(konto)&&ZAKRESY_MODERACJI.includes(zakres)&&Object.keys(q).length===3)
         regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'),403)
         regula(czynnaOrg(org)&&czynne(konto)&&s.roleWOrg.all(org,konto).length,404,'Osoba spoza organizacji')
-        regula(!moderator(org,konto),409,'Moderator już wyznaczony')
-        emituj('moderator.wyznaczony',org,konto,{})
+        regula(moderator(org,konto)!==zakres,409,'Moderator już wyznaczony')
+        emituj('moderator.wyznaczony',org,konto,{zakres})
       })
     },
     // Zrezygnować może także sam moderator.
@@ -447,7 +454,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     },
     moderatorzy(autor,org){
       wymagaj(autor===SYSTEM||czynne(autor)&&(operator(autor)||maRole(org,autor,ZARZADCY)),403)
-      return db.prepare("SELECT konto,czas FROM g_moderatorzy WHERE org=? AND stan='aktywny' ORDER BY konto").all(org).map(r=>({...r}))
+      return db.prepare("SELECT konto,zakres,czas FROM g_moderatorzy WHERE org=? AND stan='aktywny' ORDER BY konto").all(org).map(r=>({...r}))
     },
     // Zawęzić dostęp może także właściciel organizacji.
     cofnijDopuszczenie(autor,q,klucz){
@@ -639,7 +646,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     powiadomienia(konto,org){
       wymagaj(idKonta(konto)&&idOrg(org))
       if(!czynne(konto)||!s.roleWOrg.all(org,konto).length)return []
-      const opis={'moderator.wyznaczony':'Wyznaczono Cię do moderacji','moderator.odwolany':'Zakończono Twoją moderację','czlonkostwo.nadane':'Nadano rolę w organizacji','czlonkostwo.odebrane':'Odebrano rolę w organizacji',
+      const opis={'moderator.wyznaczony':{zdjecia:'Wyznaczono Cię do moderacji zdjęć',wszystko:'Wyznaczono Cię do moderacji zdjęć i zgłoszeń'},'moderator.odwolany':'Zakończono Twoją moderację','czlonkostwo.nadane':'Nadano rolę w organizacji','czlonkostwo.odebrane':'Odebrano rolę w organizacji',
         'relacja.utworzona':'Przypisano trenera','zaproszenie.cofniete':'Cofnięto zaproszenie','relacja.zakonczona':'Zakończono współpracę z trenerem',
         'zgoda.cofnieta':'Zgoda cofnięta przez korektę'}
       const dlaZarzadcy={'zaproszenie.przyjete':'Zaproszenie przyjęte','zaproszenie.odrzucone':'Zaproszenie odrzucone',
@@ -647,11 +654,12 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       const zarzadza=maRole(org,konto,ZARZADCY)
       const dlaTrenera={'relacja.utworzona':'Nowy podopieczny','relacja.zakonczona':'Podopieczny zakończył współpracę',
         'zgoda.udzielona':'Zawodnik udzielił zgody','zgoda.cofnieta':'Zawodnik cofnął zgodę'}
+      const tekst=(typ,dane)=>typeof opis[typ]==='string'?opis[typ]:opis[typ][dane.zakres]
       const lista=[]
       for(const z of db.prepare('SELECT id,typ,podmiot,autor,czas,dane FROM g_zdarzenia WHERE org=? ORDER BY nr DESC LIMIT 400').all(org)){
         if(z.autor===konto)continue
         const dane=JSON.parse(z.dane)
-        if(z.podmiot===konto&&opis[z.typ]&&(z.typ!=='zgoda.cofnieta'||z.autor==='system'))lista.push({nr:z.id,typ:opis[z.typ],czas:z.czas})
+        if(z.podmiot===konto&&opis[z.typ]&&(z.typ!=='zgoda.cofnieta'||z.autor==='system'))lista.push({nr:z.id,typ:tekst(z.typ,dane),czas:z.czas})
         else if((dane.trener===konto||dane.odbiorca===konto)&&dlaTrenera[z.typ])lista.push({nr:z.id,typ:dlaTrenera[z.typ],czas:z.czas})
         else if(zarzadza&&dlaZarzadcy[z.typ])lista.push({nr:z.id,typ:dlaZarzadcy[z.typ],czas:z.czas})
         if(lista.length===50)break
@@ -683,7 +691,11 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       if(!czynne(konto))return nie('konto niedostępne')
       if(s.org.get(org)?.stan!=='aktywna'&&org!==PLATFORMA)return nie('brak organizacji')
       if(!aktywne(org,konto,rola))return nie('brak roli')
-      if(akcja===MODERACJA)return moderator(org,konto)?{ok:true,powod:'wyznaczenie do moderacji'}:nie('osoba niewyznaczona')
+      if(Object.hasOwn(moderacja,akcja)){
+        const zakres=moderator(org,konto)
+        if(!zakres)return nie('osoba niewyznaczona')
+        return moderacja[akcja].includes(zakres)?{ok:true,powod:'wyznaczenie do moderacji'}:nie('poza zakresem wyznaczenia')
+      }
       if(!zdolnosci[rola].includes(akcja))return nie('rola bez tej zdolności')
       if(akcja.startsWith('wlasne.')||akcja==='zgoda.zarzadzaj'){
         return cel===undefined||cel===konto?{ok:true,powod:'wlasne'}:nie('cudze dane')

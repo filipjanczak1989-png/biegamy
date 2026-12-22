@@ -12,6 +12,8 @@ export const PLATFORMA='platforma'
 // Dziś istnieje wyłącznie tryb syntetyczny. Dane rzeczywiste wymagają nowej decyzji i zmiany kontraktu.
 export const BRAMKI=['import-fit']
 export const TRYBY=['syntetyczny']
+// Zakres wyznaczenia do moderacji. Domyślnego nie ma: właściciel za każdym razem mówi, co osoba może.
+export const ZAKRESY_MODERACJI=['zdjecia','wszystko']
 export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia','korekta']
 export const POWODY_USUNIECIA=['decyzja-uzytkownika','decyzja-operatora','konto-macierzyste','odtworzenie-kopii']
 const ZASTRZEZONE=['system',PLATFORMA]
@@ -52,7 +54,7 @@ const katalog={
   'zaproszenie.cofniete':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'dopuszczenie.nadane':{org:true,pola:['bramka','tryb','powod'],ok:d=>BRAMKI.includes(d.bramka)&&TRYBY.includes(d.tryb)&&etykieta(d.powod,200)===d.powod},
   'dopuszczenie.cofniete':{org:true,pola:['bramka','powod'],ok:d=>BRAMKI.includes(d.bramka)&&etykieta(d.powod,200)===d.powod},
-  'moderator.wyznaczony':{org:true,pola:[],ok:()=>true},
+  'moderator.wyznaczony':{org:true,pola:['zakres'],ok:d=>ZAKRESY_MODERACJI.includes(d.zakres)},
   'moderator.odwolany':{org:true,pola:['powod'],ok:d=>etykieta(d.powod,200)===d.powod},
   'czlonkostwo.nadane':{org:true,pola:['rola'],ok:d=>ROLE.includes(d.rola)},
   'czlonkostwo.odebrane':{org:true,pola:['rola','powod'],ok:d=>ROLE.includes(d.rola)&&etykieta(d.powod,200)===d.powod},
