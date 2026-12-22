@@ -6,7 +6,7 @@ import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKR
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
 export const SYSTEM=Symbol('system')
 const ID_BAZY=0x424d4731
-const WERSJA=5
+const WERSJA=6
 export const NAZWA_USUNIETEGO='Usunięte konto'
 const WYMAZANE='usuniete'
 export const WAZNOSC_ZAPROSZENIA=14*86400000
@@ -39,20 +39,22 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const id=db.prepare('PRAGMA application_id').get().application_id
     const wersja=db.prepare('PRAGMA user_version').get().user_version
     const pusta=!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()
-    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
+    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
     if(wersja!==WERSJA){
       db.exec('BEGIN IMMEDIATE')
       try{
         if(pusta)schemat(db)
         // Wersja 2 dodaje rejestr decyzji migracyjnych, wersja 3 zaproszenia i powiązania z dostawcą
         // logowania, wersja 4 dopuszczenia organizacji do bramek, wersja 5 rejestr usunięć, zdarzenia
-        // z treścią kasowaną razem z kontem i wyznaczenia moderatorów. Żadna nie nadaje nikomu dostępu ani nie przepisuje dziennika.
+        // z treścią kasowaną razem z kontem i wyznaczenia moderatorów, wersja 6 zaproszenia do zamkniętej Bety.
+        // Żadna nie nadaje nikomu dostępu ani nie przepisuje dziennika.
         if(wersja<2)db.exec('CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT')
         if(wersja<3)db.exec(`CREATE TABLE g_zaproszenia(org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,stan TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto,rola)) STRICT;
           CREATE TABLE g_powiazania(dostawca TEXT NOT NULL,odcisk TEXT NOT NULL,konto TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(dostawca,odcisk)) STRICT`)
         if(wersja<4)db.exec('CREATE TABLE g_dopuszczenia(org TEXT NOT NULL,bramka TEXT NOT NULL,stan TEXT NOT NULL,tryb TEXT NOT NULL,powod TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,bramka)) STRICT')
-        db.exec(`CREATE TABLE g_usuniecia(konto TEXT PRIMARY KEY,powod TEXT NOT NULL,czas INTEGER NOT NULL,mapa INTEGER,wyczyszczone INTEGER) STRICT;
-          CREATE TABLE g_moderatorzy(org TEXT NOT NULL,konto TEXT NOT NULL,zakres TEXT NOT NULL,stan TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT;
+        if(wersja<5)db.exec(`CREATE TABLE g_usuniecia(konto TEXT PRIMARY KEY,powod TEXT NOT NULL,czas INTEGER NOT NULL,mapa INTEGER,wyczyszczone INTEGER) STRICT;
+          CREATE TABLE g_moderatorzy(org TEXT NOT NULL,konto TEXT NOT NULL,zakres TEXT NOT NULL,stan TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT`)
+        db.exec(`CREATE TABLE g_wstepy(skrot TEXT PRIMARY KEY,stan TEXT NOT NULL,czas INTEGER NOT NULL) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
@@ -109,6 +111,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         .run(org,dane.bramka,dane.tryb,dane.powod,czas)
     }
     else if(typ==='dopuszczenie.cofniete')q("UPDATE g_dopuszczenia SET stan='cofniete',powod=?,wersja=wersja+1,czas=? WHERE org=? AND bramka=?").run(dane.powod,czas,org,dane.bramka)
+    else if(typ.startsWith('wstep.'))q('INSERT INTO g_wstepy VALUES(?,?,?) ON CONFLICT(skrot) DO UPDATE SET stan=excluded.stan').run(dane.skrot,{wydany:'czeka',cofniety:'cofniety',uzyty:'uzyty'}[typ.split('.')[1]],czas)
     else if(typ.startsWith('zaproszenie.')){
       const stan={wyslane:'oczekuje',przyjete:'przyjete',odrzucone:'odrzucone',cofniete:'cofniete'}[typ.split('.')[1]]
       q(`INSERT INTO g_zaproszenia VALUES(?,?,?,?,?,?) ON CONFLICT(org,konto,rola)
@@ -204,6 +207,14 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const z=db.prepare('SELECT stan,czas FROM g_zaproszenia WHERE org=? AND konto=? AND rola=?').get(org,konto,rola)
     return z&&{stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygaslo':z.stan}
   }
+  // Zamknięta Beta. Miejsce zajmuje każde istniejące konto poza operatorami i każdy kod, który jeszcze działa.
+  const zajete=()=>db.prepare(`SELECT count(*) n FROM g_konta WHERE id NOT IN (SELECT konto FROM g_usuniecia)
+    AND id NOT IN (SELECT konto FROM g_czlonkostwa WHERE org=? AND rola='operator' AND stan='aktywne')`).get(PLATFORMA).n
+  const wstep=odcisk=>{
+    const w=db.prepare('SELECT stan,czas FROM g_wstepy WHERE skrot=?').get(odcisk)
+    return w&&(w.stan==='czeka'&&w.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygasl':w.stan)
+  }
+  const czekajace=()=>db.prepare("SELECT count(*) n FROM g_wstepy WHERE stan='czeka' AND czas>?").get(zegar()-WAZNOSC_ZAPROSZENIA).n
   function odciskPodmiotu(dostawca,podmiot){
     wymagaj(nazwa(dostawca)&&typeof podmiot==='string'&&podmiot.length>0&&podmiot.length<=200)
     return skrot('podmiot\n'+dostawca+'\n'+podmiot)
@@ -332,7 +343,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         zgody:db.prepare('SELECT org,odbiorca,zakres,stan,wersja,czas,tekst FROM g_zgody WHERE zawodnik=? ORDER BY czas,odbiorca,zakres,wersja').all(konto)
           .map(z=>({organizacja:nazwaOrg(z.org),odbiorca:kto(z.odbiorca,'trener'),zakres:z.zakres,stan:z.stan,wersja:z.wersja,czas:z.czas,tekst:z.tekst})),
         historia:moje.map(z=>{
-          const z2=druga(z),{trener,odbiorca,odcisk,...reszta}=z.dane
+          const z2=druga(z),{trener,odbiorca,odcisk,skrot:kod,...reszta}=z.dane
           // Powód, który ktoś wpisał o sobie, jest jego danymi, a nie danymi drugiej strony.
           if(z.podmiot!==konto&&z.autor!==konto)delete reszta.powod
           return {czas:z.czas,zdarzenie:z.typ,organizacja:nazwaOrg(z.org),...(z2?{druga_strona:z2}:{}),...reszta,wykonal:kto(z.autor,'inna osoba')}
@@ -525,16 +536,47 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       })
     },
     // Pierwsze wejście uwierzytelnionego podmiotu: konto i powiązanie w jednej transakcji.
+    // zaproszenie: {skrot, miejsca} w zamkniętej Becie. Kod przepada razem z powstaniem konta, więc dwie osoby nie użyją go naraz.
     zarejestruj(autor,q,klucz){
-      const {id,nazwa:n,dostawca,podmiot}=q??{}
+      const {id,nazwa:n,dostawca,podmiot,zaproszenie:kod}=q??{}
       return operacja(autor,klucz,['zarejestruj',{id,nazwa:n,dostawca,odcisk:odciskPodmiotu(dostawca,podmiot)}],emituj=>{
         wymagaj(autor===SYSTEM,403)
         wymagaj(idKonta(id))
         regula(!s.konto.get(id),409,'Identyfikator zajęty')
         regula(!powiazanie(dostawca,podmiot),409,'Podmiot już powiązany')
+        if(kod!==undefined){
+          wymagaj(Number.isSafeInteger(kod.miejsca)&&kod.miejsca>0,503)
+          regula(wstep(kod.skrot)==='czeka',403,'Zaproszenie nieważne albo wykorzystane')
+          regula(zajete()<kod.miejsca,409,'Brak wolnych miejsc')
+        }
         emituj('konto.utworzone',null,id,{nazwa:etykieta(n,48)})
         emituj('konto.powiazane',null,id,{dostawca,odcisk:odciskPodmiotu(dostawca,podmiot)})
+        if(kod!==undefined)emituj('wstep.uzyty',null,id,{skrot:kod.skrot})
       })
+    },
+    // Kod powstaje poza Genesis i tu już nie trafia, wystarcza jego skrót. miejsca: ile osób ma się zmieścić.
+    wydajWstep(autor,q,klucz){
+      const {skrot:odcisk,miejsca}=q??{}
+      return operacja(autor,klucz,['wydajWstep',q],emituj=>{
+        regula(autor===SYSTEM||operator(autor),403)
+        wymagaj(Number.isSafeInteger(miejsca)&&miejsca>0&&Object.keys(q).length===2)
+        regula(!wstep(odcisk),409,'Kod już wydano')
+        regula(zajete()+czekajace()<miejsca,409,'Brak wolnych miejsc')
+        emituj('wstep.wydany',null,'system',{skrot:odcisk})
+      })
+    },
+    cofnijWstep(autor,q,klucz){
+      const {skrot:odcisk}=q??{}
+      return operacja(autor,klucz,['cofnijWstep',q],emituj=>{
+        regula(autor===SYSTEM||operator(autor),403)
+        wymagaj(Object.keys(q).length===1)
+        regula(wstep(odcisk)==='czeka',404,'Kod nie czeka na użycie')
+        emituj('wstep.cofniety',null,'system',{skrot:odcisk})
+      })
+    },
+    wstepy(autor){
+      wymagaj(autor===SYSTEM||czynne(autor)&&operator(autor),403)
+      return {zajete:zajete(),czekaja:czekajace()}
     },
     kontoPodmiotu(dostawca,podmiot){
       const p=powiazanie(dostawca,podmiot)
@@ -819,7 +861,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   return api
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
-  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto'}
+  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto',g_wstepy:'skrot'}
 const TABELE=Object.keys(PORZADEK)
 function schemat(db){
   db.exec(`

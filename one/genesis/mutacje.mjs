@@ -50,7 +50,7 @@ const lista=[
   ['genesis.mjs',"wymagaj(toSamo,409,'Klucz użyty dla innej operacji')",""],
   ['genesis.mjs',"rewizja(podmiot,dane.odbiorca)","rewizja(podmiot)"],
   ['genesis.mjs',"wymagaj(przed===po,500,'Projekcja niezgodna z dziennikiem')",""],
-  ['genesis.mjs',"wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,WERSJA].includes(wersja),503,'Nieznana baza Genesis')",""],
+  ['genesis.mjs',"wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,WERSJA].includes(wersja),503,'Nieznana baza Genesis')",""],
   ['genesis.mjs',"regula(zaproszenie(org,autor,rola)?.stan==='oczekuje'&&czynnaOrg(org),404,'Brak ważnego zaproszenia')",""],
   ['genesis.mjs',"return z&&{stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygaslo':z.stan}","return z&&{stan:z.stan}"],
   ['genesis.mjs',"        emituj('zaproszenie.przyjete',org,autor,{rola})\n        emituj('czlonkostwo.nadane',org,autor,{rola})","        emituj('zaproszenie.przyjete',org,autor,{rola})"],
@@ -107,7 +107,7 @@ const lista=[
   ['genesis.mjs',"    if(log.stareWpisy(konto))lista.push(","    if(false)lista.push("],
   ['genesis.mjs',"wymagaj(autor===SYSTEM||czynne(autor)&&autor===konto,403)","wymagaj(autor===SYSTEM||czynne(autor),403)"],
   ['genesis.mjs',"          if(z.podmiot!==konto&&z.autor!==konto)delete reszta.powod\n",""],
-  ['genesis.mjs',"const z2=druga(z),{trener,odbiorca,odcisk,...reszta}=z.dane","const z2=druga(z),reszta=z.dane"],
+  ['genesis.mjs',"const z2=druga(z),{trener,odbiorca,odcisk,skrot:kod,...reszta}=z.dane","const z2=druga(z),reszta=z.dane"],
   ['genesis.mjs',"if(id===konto)return 'Ty'\n        if(id==='system')return 'system'","if(id!==undefined)return id"],
   ['genesis.mjs',"        regula(!db.prepare(\"SELECT 1 FROM g_czlonkostwa WHERE org=? AND stan='aktywne' AND konto<>? LIMIT 1\").get(org,autor),409,'W organizacji są jeszcze inne osoby')\n",""],
   ['genesis.mjs',"regula(aktywne(org,autor,'wlasciciel')&&s.org.get(org).stan==='aktywna',403)",""],
@@ -205,7 +205,27 @@ const lista=[
   ["uwierzytelnienie.mjs","||s.poziom==='aal2'&&dowod.w.poziom!=='aal2')throw",")throw"],
   ["uwierzytelnienie.mjs","dowod.d.nazwa!==s.dostawca||kontoDowodu(dowod)!==s.konto||","dowod.d.nazwa!==s.dostawca||"],
   ["uwierzytelnienie.mjs","      zuzyj(dowod.znak,dowod.w.wygasa)\n      s.wygasa=","      s.wygasa="],
-  ["uwierzytelnienie.mjs","Math.min(dowod.w.wygasa,zegar()+zycie,s.od+NAJDLUZEJ)","Math.min(dowod.w.wygasa,zegar()+zycie)"]
+  ["uwierzytelnienie.mjs","Math.min(dowod.w.wygasa,zegar()+zycie,s.od+NAJDLUZEJ)","Math.min(dowod.w.wygasa,zegar()+zycie)"],
+  // Zaproszenia do zamkniętej Bety.
+  ["uwierzytelnienie.mjs","...(miejsca===null?{}:{zaproszenie:{skrot:skrotKodu(q.kod),miejsca}})","...{}"],
+  ["uwierzytelnienie.mjs","miejsca===null?q.kod===undefined:q.kod===undefined||","miejsca===null||q.kod===undefined||"],
+  ["uwierzytelnienie.mjs","String(kod).toLowerCase().replace(/[^a-z0-9]/g,'')","String(kod)"],
+  ["uwierzytelnienie.mjs","  wymagaj(miejsca===null||Number.isSafeInteger(miejsca)&&miejsca>0,503,'Niepoprawna liczba miejsc')\n",""],
+  ["genesis.mjs","          regula(wstep(kod.skrot)==='czeka',403,'Zaproszenie nieważne albo wykorzystane')\n",""],
+  ["genesis.mjs","          regula(zajete()<kod.miejsca,409,'Brak wolnych miejsc')\n",""],
+  ["genesis.mjs","        if(kod!==undefined)emituj('wstep.uzyty',null,id,{skrot:kod.skrot})\n",""],
+  ["genesis.mjs","return operacja(autor,klucz,['wydajWstep',q],emituj=>{\n        regula(autor===SYSTEM||operator(autor),403)\n","return operacja(autor,klucz,['wydajWstep',q],emituj=>{\n"],
+  ["genesis.mjs","        regula(!wstep(odcisk),409,'Kod już wydano')\n",""],
+  ["genesis.mjs","zajete()+czekajace()<miejsca","zajete()<miejsca"],
+  ["genesis.mjs","return operacja(autor,klucz,['cofnijWstep',q],emituj=>{\n        regula(autor===SYSTEM||operator(autor),403)\n","return operacja(autor,klucz,['cofnijWstep',q],emituj=>{\n"],
+  ["genesis.mjs","        regula(wstep(odcisk)==='czeka',404,'Kod nie czeka na użycie')\n",""],
+  ["genesis.mjs","w.stan==='czeka'&&w.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygasl':w.stan","w.stan"],
+  ["genesis.mjs","WHERE stan='czeka' AND czas>?\").get(zegar()-WAZNOSC_ZAPROSZENIA)","WHERE stan='czeka' AND ?>0\").get(zegar())"],
+  ["genesis.mjs","WHERE id NOT IN (SELECT konto FROM g_usuniecia)\n    AND id NOT IN","WHERE id NOT IN"],
+  ["genesis.mjs","rola='operator' AND stan='aktywne')`).get(PLATFORMA).n\n  const wstep","rola='operator' AND stan='brak')`).get(PLATFORMA).n\n  const wstep"],
+  ["genesis.mjs",",skrot:kod,...reszta}=z.dane",",...reszta}=z.dane"],
+  ["genesis.mjs","        if(wersja<5)db.exec(`CREATE TABLE g_usuniecia","        db.exec(`CREATE TABLE IF NOT EXISTS g_brak(x) STRICT;CREATE TABLE g_usuniecia"],
+  ["zdarzenia.mjs","    ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='system':idKonta(z.podmiot))","    idKonta(z.podmiot)||z.podmiot==='system')"]
 ]
 const testy=['genesis-wydawca.test.mjs','genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.

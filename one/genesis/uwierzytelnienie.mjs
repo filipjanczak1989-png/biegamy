@@ -45,8 +45,13 @@ export function poprawnyWynik(w,teraz){
 // Zostaje w dzienniku także po usunięciu konta, dlatego nie może to być nazwa wybrana przez osobę.
 const ZNAKI='abcdefghijkmnpqrstuvwxyz23456789'
 export const nowyNumer=()=>'k'+Array.from(randomBytes(12),b=>ZNAKI[b%ZNAKI.length]).join('')
-export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=1800000,limit=1000,numer=nowyNumer}={}){
+// Zaproszenie do zamkniętej Bety: kod dla osoby i skrót dla dziennika. Wielkość liter, odstępy i myślniki nie mają znaczenia.
+export const nowyKod=()=>Array.from(randomBytes(16),b=>ZNAKI[b%ZNAKI.length]).join('').replace(/(.{4})(?=.)/g,'$1-')
+export const skrotKodu=kod=>skrot('wstep\n'+String(kod).toLowerCase().replace(/[^a-z0-9]/g,''))
+export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=1800000,limit=1000,numer=nowyNumer,miejsca=null}={}){
   wymagaj(Array.isArray(dostawcy)&&dostawcy.length>0&&Number.isSafeInteger(zycie)&&zycie>0,503)
+  // miejsca: zamknięta Beta. Nowe konto powstaje tylko z zaproszeniem, a wszystkich jest najwyżej tyle.
+  wymagaj(miejsca===null||Number.isSafeInteger(miejsca)&&miejsca>0,503,'Niepoprawna liczba miejsc')
   const poNazwie=new Map()
   for(const d of dostawcy){
     wymagaj(d&&nazwa(d.nazwa)&&typeof d.laboratoryjny==='boolean'&&typeof d.sprawdz==='function'&&!poNazwie.has(d.nazwa),503,'Niepoprawny dostawca')
@@ -99,7 +104,7 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
   }
   const czynne=konto=>{try{return g.kontekst(konto).stan==='aktywne'}catch{return false}}
   return {
-    laboratorium,
+    laboratorium,zaproszenia:miejsca!==null,
     dostawcy:()=>[...poNazwie.values()].map(d=>({nazwa:d.nazwa,laboratoryjny:d.laboratoryjny,...(d.publiczne?{publiczne:{...d.publiczne}}:{})})),
     // Przed każdym poleceniem z dowodem. Wydawca, który nie odpowiada, to błąd 503, a nie nieudane logowanie.
     async przygotuj(q){
@@ -115,10 +120,11 @@ export function sesje(g,{dostawcy=[],zegar=Date.now,laboratorium=false,zycie=180
     // Własny identyfikator można wybrać tylko w laboratorium.
     zarejestruj(q){
       wymagaj(q&&typeof q.nazwa==='string'&&(laboratorium?q.id===undefined||idKonta(q.id):q.id===undefined),400)
+      wymagaj(miejsca===null?q.kod===undefined:q.kod===undefined||typeof q.kod==='string'&&q.kod.length<=64,400)
       const dowod=potwierdz(q),{d,w}=dowod
       wymagaj(!Object.hasOwn(w,'konto'),403,'Dostawca laboratoryjny nie rejestruje kont')
       const id=q.id??numer()
-      g.zarejestruj(SYSTEM,{id,nazwa:q.nazwa,dostawca:d.nazwa,podmiot:w.podmiot})
+      g.zarejestruj(SYSTEM,{id,nazwa:q.nazwa,dostawca:d.nazwa,podmiot:w.podmiot,...(miejsca===null?{}:{zaproszenie:{skrot:skrotKodu(q.kod),miejsca}})})
       return otworz(id,dowod)
     },
     sprawdz:zeton=>jawna(sesja(zeton)),
