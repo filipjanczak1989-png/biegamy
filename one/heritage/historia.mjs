@@ -14,16 +14,7 @@ function ewaluator(db,org,konto){
 // Kolejna ocena pokazuje aktualny stan reguł niezależnie od historii.
 export function historia(db,{org,konto}){
   wymagaj([org,konto].every(x=>typeof x==='string'&&x.trim()))
-  db.exec(`CREATE TABLE IF NOT EXISTS heritage_decyzje(
-    nr INTEGER PRIMARY KEY,org TEXT,konto TEXT,id TEXT,stan TEXT,czas INTEGER,autor TEXT,powod TEXT);
-    CREATE TABLE IF NOT EXISTS heritage_podstawy(
-    nr INTEGER PRIMARY KEY,podstawa TEXT NOT NULL);
-    CREATE INDEX IF NOT EXISTS decyzje_konta ON heritage_decyzje(org,konto,id,nr);
-    CREATE TABLE IF NOT EXISTS heritage_oceny(
-    org TEXT,konto TEXT,nr INTEGER,czas INTEGER,reguly TEXT,wynik TEXT,
-    PRIMARY KEY(org,konto,nr));
-    CREATE TABLE IF NOT EXISTS heritage_medale(
-    org TEXT,konto TEXT,id TEXT,nr INTEGER,czas INTEGER,PRIMARY KEY(org,konto,id))`)
+  utworzTabeleOdznak(db)
   const ostatnia=db.prepare('SELECT * FROM heritage_oceny WHERE org=? AND konto=? ORDER BY nr DESC LIMIT 1')
   const dodaj=db.prepare('INSERT INTO heritage_oceny VALUES(?,?,?,?,?,?)')
   const medal=db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?) ON CONFLICT(org,konto,id) DO NOTHING')
@@ -82,4 +73,17 @@ export function historia(db,{org,konto}){
     }catch(e){db.exec('ROLLBACK');throw e}
   }
   return {ocen,ocenMigawke,odczyt,decyzja}
+}
+
+export function utworzTabeleOdznak(db){
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_decyzje(
+    nr INTEGER PRIMARY KEY,org TEXT,konto TEXT,id TEXT,stan TEXT,czas INTEGER,autor TEXT,powod TEXT);
+    CREATE TABLE IF NOT EXISTS heritage_podstawy(
+    nr INTEGER PRIMARY KEY,podstawa TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS decyzje_konta ON heritage_decyzje(org,konto,id,nr);
+    CREATE TABLE IF NOT EXISTS heritage_oceny(
+    org TEXT,konto TEXT,nr INTEGER,czas INTEGER,reguly TEXT,wynik TEXT,
+    PRIMARY KEY(org,konto,nr));
+    CREATE TABLE IF NOT EXISTS heritage_medale(
+    org TEXT,konto TEXT,id TEXT,nr INTEGER,czas INTEGER,PRIMARY KEY(org,konto,id))`)
 }

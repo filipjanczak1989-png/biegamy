@@ -279,6 +279,13 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       sprawdz(cel&&cel.autor!==kto&&cel.zgloszenia?.length,404)
       const ostatnia=db.prepare("SELECT dane FROM hv_moderacja WHERE org=? AND rodzic=? AND json_extract(dane,'$.decyzja.komentarz') IS ? ORDER BY nr DESC LIMIT 1").get(org,id,komentarz)
       sprawdz((ostatnia?JSON.parse(ostatnia.dane).decyzja.nr:0)===nr,409)
+      const poprzednia=ostatnia&&JSON.parse(ostatnia.dane)
+      if(poprzednia?.odwolanie){
+        sprawdz(poprzednia.decyzja.kto!==kto,403)
+        const wynik={uznano:!ukryty,powod:opis,czas:zegar()}
+        db.prepare("UPDATE hv_moderacja SET dane=json_set(dane,'$.odwolanie.wynik',json(?)) WHERE org=? AND rodzic=? AND dane=?")
+          .run(JSON.stringify(wynik),org,id,ostatnia.dane)
+      }
       const decyzja={id,komentarz,ukryty,kto,powod:opis,nr:nr+1,czas:zegar()}
       db.prepare('INSERT INTO hv_moderacja(org,id,rodzic,dane) VALUES(?,?,?,?)').run(org,randomUUID(),id,JSON.stringify({decyzja}))
       cel.ukryty=ukryty
