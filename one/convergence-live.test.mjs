@@ -350,3 +350,35 @@ test('szkic planu należy do okresu zgody na plan: cofnięcie samego planu zamyk
     assert.equal((await stan()).igor.szkic,null,'szkic z planu: '+zrodlo)
   }
 })
+
+// Odbiór B2 Astry Cloud i własna sonda: plan zdradzały jeszcze numery zleceń w raporcie serii i cel w raporcie biegów.
+test('bez zgody na plan trener nie widzi jego śladów w raportach treningów',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T17:00:00Z')})
+  const s=srodowisko(t)
+  const g=await s.start(g=>{
+    for(const id of ['ewa','piotr','ania'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+    g.utworzOrganizacje(SYSTEM,{id:'las',nazwa:'Las',wlasciciel:'ewa'})
+    g.nadajRole(SYSTEM,{org:'las',konto:'piotr',rola:'trener'})
+    g.nadajRole(SYSTEM,{org:'las',konto:'ania',rola:'zawodnik'})
+    g.polaczZTrenerem(SYSTEM,{org:'las',zawodnik:'ania',trener:'piotr'})
+    g.udzielZgody('ania',{org:'las',odbiorca:'piotr',zakresy:['plan','treningi'],tekst:'x'})
+  })
+  const cel='ania'
+  let trener=await s.zaloguj('piotr','las','trener')
+  const wersja=async()=>(await s.ok('pulpit',{cel},trener)).profil.wersja
+  const w=await wersja()
+  await s.ok('szkic',{cel,z:cel,wersja:w,wersjaZ:w,dzien:2,trening:'Mobilność'},trener)
+  await s.ok('zatwierdz',{cel,wersja:await wersja()},trener)
+  const slady=async()=>{
+    const pulpit=await s.ok('pulpit',{cel},trener)
+    return [pulpit.profil.cel,pulpit.raport.zlecenia,(await s.ok('raportSerii',{cel},trener)).zlecenia,(await s.ok('raportBiegu',{cel},trener)).cel]
+  }
+  const zlecenia=[0,0,3,0,0,0,0]
+  assert.deepEqual(await slady(),[30000,zlecenia,zlecenia,30000],'ze zgodą na plan wszystko jest widoczne')
+  g.cofnijZgody('ania',{org:'las',odbiorca:'piotr',zakresy:['plan']})
+  trener=await s.zaloguj('piotr','las','trener')
+  assert.deepEqual(await slady(),[null,null,null,null])
+  assert.equal((await s.ok('raportSerii',{cel},trener)).serie.length,7,'sam raport treningów zostaje')
+  // Zawodniczka widzi swoje dane bez zmian, a rozliczenie serii nadal zna numery zleceń.
+  assert.deepEqual((await s.ok('seria',{},await s.zaloguj('ania','las','zawodnik'))).zlecenia,zlecenia)
+})

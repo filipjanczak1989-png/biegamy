@@ -130,6 +130,8 @@ const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmie
   'zaproszenie.wyslane':'wysłano zaproszenie','zaproszenie.przyjete':'przyjęto zaproszenie','zaproszenie.odrzucone':'odrzucono zaproszenie','zaproszenie.cofniete':'cofnięto zaproszenie',
   'moderator.wyznaczony':'wyznaczono do moderacji','moderator.odwolany':'zakończono moderację','czlonkostwo.nadane':'nadano rolę','czlonkostwo.odebrane':'odebrano rolę',
   'relacja.utworzona':'rozpoczęto współpracę z trenerem','relacja.zakonczona':'zakończono współpracę z trenerem','zgoda.udzielona':'udzielono zgody','zgoda.cofnieta':'cofnięto zgodę'}
+const nazwyPol={wykonal:'wykonane przez',powiazano:'powiązano',powod:'powód',tresc:'treść',zrodlo:'źródło',szerokosc:'szerokość',wysokosc:'wysokość',jpeg_base64:'zdjęcie',
+  tydzien_i_dzien:'tydzień i dzień',przed:'przed zmianą',propozycja:'po zmianie',zgodaAutora:'zgoda autora',zgodaAdresata:'zgoda adresata',ukryty:'ukryte'}
 // Czytelna wersja kopii danych. Powstaje w przeglądarce, wyłącznie z węzłów tekstowych.
 function czytelna(k){
   const d=document.implementation.createHTMLDocument('Kopia danych BiegaMy One'),h=(r,t,x)=>{const e=d.createElement(t);if(x!==undefined)e.textContent=x;r.append(e);return e}
@@ -143,8 +145,9 @@ function czytelna(k){
       for(const x of v)wartosc(h(lista,'li'),x)
     }else if(v&&typeof v==='object'){
       const lista=h(r,'dl')
-      for(const [n,x] of Object.entries(v)){h(lista,'dt',n.replaceAll('_',' '));wartosc(h(lista,'dd'),x,n)}
+      for(const [n,x] of Object.entries(v)){h(lista,'dt',nazwyPol[n]??n.replaceAll('_',' '));wartosc(h(lista,'dd'),x,n)}
     }else if(pole==='zdarzenie')h(r,'span',nazwyZdarzen[v]??v)
+    else if(pole==='zakres')h(r,'span',zakresyModeracji[v]??v)
     else if(pole==='jpeg_base64'&&typeof v==='string')h(r,'img').src='data:image/jpeg;base64,'+v
     else h(r,'span',v===null?'brak':typeof v==='number'&&v>1e12&&v<1e13?kiedy(v):v===true?'tak':v===false?'nie':String(v))
   }
@@ -260,7 +263,7 @@ const sekcje={
     el(s,'h3','Kopia danych')
     el(s,'p','Wszystko, co One zapisał o Tobie: konto, role, zgody, treningi, oceny, posiłki, wpisy, zdjęcia. Inne osoby występują tylko przez swoją rolę.','cichy')
     przycisk(s,'Pobierz kopię danych',async()=>{
-      const k=await potwierdz(q=>wejscie({typ:'kopiaDanych',...q}))
+      const k=await potwierdz(q=>wejscie({typ:'kopiaDanych',konto:m.numer,...q}))
       pobierz('biegamy-one-kopia-danych.json',JSON.stringify(k,null,1),'application/json')
       pobierz('biegamy-one-kopia-danych.html',czytelna(k),'text/html')
       return 'Pobrano dwa pliki: do przeczytania (HTML) i do przeniesienia (JSON).'
@@ -277,7 +280,7 @@ const sekcje={
     const napis=pole(s,'Wpisz USUŃ KONTO')
     przycisk(s,'Usuń konto na zawsze',async()=>{
       if(napis.value.trim()!=='USUŃ KONTO')throw Error('Wpisz dokładnie: USUŃ KONTO')
-      const w=await potwierdz(q=>wejscie({typ:'usunKonto',...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()}))
+      const w=await potwierdz(q=>wejscie({typ:'usunKonto',konto:m.numer,...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()}))
       wyczysc()
       ostatniEmail=''
       return w.gotowe?'Konto One i jego dane zostały usunięte.':'Konto One zostało zamknięte. Usuwanie danych dokończy się automatycznie.'
@@ -351,7 +354,7 @@ const sekcje={
       el(w,'span',m.nazwa+' · '+zakresyModeracji[m.zakres].toLowerCase()+' · od '+kiedy(m.czas))
       if(kontekst.rola!=='wlasciciel')continue
       const inny=m.zakres==='zdjecia'?'wszystko':'zdjecia'
-      przycisk(w,'Zmień na: '+zakresyModeracji[inny].toLowerCase(),async()=>{await wyznacz(m.konto,inny);return 'Zmieniono zakres moderacji.'})
+      przycisk(w,'Zmień na: '+zakresyModeracji[inny].toLowerCase(),async()=>{await wyznacz(m.konto,inny);return 'Zmieniono zakres moderacji.'},'drugi')
       przycisk(w,'Odwołaj',async()=>{await gen({typ:'odwolajModeratora',konto:m.konto,powod:'decyzja właściciela',klucz:klucz()});return 'Odwołano moderatora.'},'grozny')
     }
     const wolni=c.osoby.filter(o=>!lista.some(m=>m.konto===o.konto))

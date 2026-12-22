@@ -53,7 +53,7 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   assert.equal(JSON.parse(szczegoly).commit,'a'.repeat(40))
   assert.equal((await stan('/szczegoly',{'x-forwarded-for':'203.0.113.5'}))[0],404,'szczegóły nie wychodzą przez pośrednika')
   assert.equal((await stan('/inne'))[0],404)
-  const usuniete=await wejscie(u.port,{typ:'usunKonto',zeton:nowa.zeton,dostawca:'biegamy',dowod:await dowod(w,adres,ania),potwierdzenie:'USUŃ KONTO',klucz:'u'})
+  const usuniete=await wejscie(u.port,{typ:'usunKonto',zeton:nowa.zeton,konto:nowa.konto,dostawca:'biegamy',dowod:await dowod(w,adres,ania),potwierdzenie:'USUŃ KONTO',klucz:'u'})
   assert.deepEqual([usuniete.s,usuniete.j],[200,{usuniete:true,gotowe:true}])
   assert.equal((await stan('/zdrowie'))[0],503,'kopie czekają na czyszczenie, nadzór to widzi')
   await u.oczyszczone()

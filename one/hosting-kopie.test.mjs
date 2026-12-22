@@ -29,7 +29,7 @@ async function swiat(t){
   }
   return x
 }
-const usun=async(x,sub)=>assert.equal((await x.s.wejscie({typ:'usunKonto',zeton:x.z[sub],dostawca:'test',dowod:x.s.dowod('sub-'+sub),potwierdzenie:'USUŃ KONTO',klucz:'u-'+sub})).s,200)
+const usun=async(x,sub)=>assert.equal((await x.s.wejscie({typ:'usunKonto',zeton:x.z[sub],konto:{ania:ANIA,ela:ELA}[sub],dostawca:'test',dowod:x.s.dowod('sub-'+sub),potwierdzenie:'USUŃ KONTO',klucz:'u-'+sub})).s,200)
 
 test('kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu',async t=>{
   const x=await swiat(t),{s,cel,pliki}=x

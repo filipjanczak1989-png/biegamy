@@ -104,7 +104,7 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     assert.deepEqual((await s.her(ania,{typ:'stan'})).cele,{sekundy:1800,dni:2})
     assert.equal((await s.her(ania,{typ:'sport'})).celImportu.suma,5000,'postęp liczony z dziennika One')
     assert.equal(await st('heritage',{typ:'cele',metry:99000,sekundy:3600,dni:3,klucz:'c0'},ania),400)
-    return {czesciowy:'cel czasu i regularności działa. Dystansu celu nie da się zmienić: One nie ma takiego polecenia'}
+    return {czesciowy:'cel czasu i regularności działa. Dystans celu podstawia próba: One nie ma polecenia, więc w pracy nowa osoba go nie ma'}
   })
   await krok(9,'Odznaki',async()=>{
     const sport=await s.her(one['ania/zawodnik'],{typ:'sport'})
@@ -207,7 +207,7 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
   console.log('\nSCENARIUSZ KOŃCOWY, DOWOLNA NOWA ORGANIZACJA')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
   // Krok 7 jest zamknięty celowo: bramka FIT działa tylko w organizacjach syntetycznych. W takiej organizacji
-  // ta sama droga przechodzi w convergence-odbior.test.mjs. Krok 8 czeka na polecenie zmiany dystansu celu.
+  // ta sama droga przechodzi w convergence-odbior.test.mjs. Krok 8 czeka na polecenie celu tygodnia w One.
   // Krok 12 czeka na decyzję One, co dzieje się z biegami zleconymi przez poprzedniego trenera.
   // Każda inna ocena niż poniższa, w obie strony, wymaga świadomej zmiany tej asercji.
   assert.deepEqual(Object.fromEntries(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]])),{7:'niezaliczony',8:'częściowy',12:'częściowy'})

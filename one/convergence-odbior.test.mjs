@@ -18,8 +18,8 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
   const wyniki=[]
   async function krok(nr,nazwa,fn){
     try{
-      const uwaga=await fn()
-      wyniki.push([nr,nazwa,'zaliczony',uwaga??''])
+      const w=await fn()
+      wyniki.push([nr,nazwa,w?.czesciowy?'częściowy':'zaliczony',w?.czesciowy??w??''])
     }catch(e){wyniki.push([nr,nazwa,'NIEZALICZONY',String(e.message).replace(/\s+/g,' ').slice(0,260)])}
   }
   let g=await s.start()
@@ -117,7 +117,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     const {post,celOne,celImportu}=await s.her(ania,{typ:'sport'})
     assert.deepEqual([celOne,post.dystans.suma,post.dystans.procent,celImportu.suma],[30000,METRY,40,METRY],'zatwierdzony bieg zasila cel tygodnia')
     assert.deepEqual([post.czas,post.regularnosc],[{wynik:CZAS,cel:3000,osiagnieto:true},{wynik:1,cel:2,osiagnieto:false}])
-    return 'zaktualizowano cel czasu i regularności. Dystans celu (30 km) nie ma polecenia zmiany w One'
+    return {czesciowy:'cel czasu i regularności działa. Dystans celu podstawia próba: One nie ma polecenia, więc w pracy nowa osoba go nie ma'}
   })
   await krok(12,'Świadome udostępnienie treningu',async()=>{
     ela=await zaloguj('ela',ORG,'zawodnik')
@@ -250,7 +250,8 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
   })
   console.log('\nWSPÓLNY SCENARIUSZ ODBIOROWY')
   for(const [nr,nazwa,stan,uwaga] of wyniki)console.log(String(nr).padStart(2)+'. '+stan.padEnd(13)+nazwa+(uwaga?' · '+uwaga:''))
-  // Każdy krok musi przejść. Zamknięta bramka w zwykłej organizacji jest częścią kroku 18, nie wyjątkiem.
-  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>w[0]),[],'kroki niezaliczone')
+  // Zamknięta bramka w zwykłej organizacji jest częścią kroku 18, nie wyjątkiem. Krok 11 czeka na polecenie celu
+  // w One. Każda inna ocena, w obie strony, wymaga świadomej zmiany tej asercji.
+  assert.deepEqual(wyniki.filter(w=>w[2]!=='zaliczony').map(w=>[w[0],w[2]]),[[11,'częściowy']],'ocena kroków')
   assert.equal(wyniki.length,20)
 })

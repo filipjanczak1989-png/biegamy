@@ -110,7 +110,7 @@ try{
   await krok('Usunięcie konta przez HTTPS czyści także drugą lokalizację',async()=>{
     assert.equal((await one('wejscie',{typ:'polecenie',zeton,org:'las',rola:'wlasciciel',q:{typ:'zamknijOrganizacje',klucz:'x'}})).s,403,'samo hasło nie otwiera roli właściciela')
     usluga.g.zamknijOrganizacje(konto,{org:'las'})
-    const r=await one('wejscie',{typ:'usunKonto',zeton,dostawca:'biegamy',dowod:await dowod(),potwierdzenie:'USUŃ KONTO',klucz:'u'})
+    const r=await one('wejscie',{typ:'usunKonto',zeton,konto,dostawca:'biegamy',dowod:await dowod(),potwierdzenie:'USUŃ KONTO',klucz:'u'})
     assert.deepEqual([r.s,r.j],[200,{usuniete:true,gotowe:true}])
     await usluga.oczyszczone()
     lustro()

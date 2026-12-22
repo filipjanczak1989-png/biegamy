@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
+import {typBiegu} from './heritage/typ.mjs'
 import {okrazenia,dluzej,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
 
 // Rzeczywisty port zatwierdzania FIT One w połączonym ekosystemie: Genesis, One i Heritage VII,
@@ -431,4 +432,38 @@ test('znane ograniczenie B7: zatwierdzonego biegu nie da się wycofać bez zgody
   const e=await x.bieg('ela',ela,start)
   await s.ok('importFit',plik(okrazenia(start+3600000),{nr:13,id:e.id}),ela)
   assert.equal(await st('importFit',plik(okrazenia(start),{nr:26,id:e.id}),ela),409)
+})
+
+// B8. Typ zlecenia trafia z planu One do dziennika, a reguły odznak dostają go bez zgadywania.
+test('typ treningu: z planu do wpisu i rewizji, każdy typ One zrozumiały dla Heritage, stare wpisy bez typu działają dalej',async t=>{
+  const x=await swiat(t),{s}=x
+  let ania=await x.wejdz('ania')
+  const start=utc('2026-12-23T07:00:00Z'),w=await x.bieg('ania',ania,start)
+  await s.her(ania,zatwierdzenie(w,'v1'))
+  const typy=async()=>{
+    const d=await x.dziennik(ania)
+    return [d.wpisy[0].typTreningu,d.historia[0].wersje.map(z=>z.typTreningu)]
+  }
+  assert.deepEqual(await typy(),['Interwały',['Interwały']])
+  // Lista typów pochodzi z One. Nowy typ, którego Heritage nie zna, zatrzymałby cały ekran sportowy zawodnika.
+  const lista=(await s.ok('historiaSerii',{},ania)).biegi.biegi
+  assert.ok(lista.length>=9&&lista.includes('Trening mieszany'))
+  const znane=['Spokojny','Długi','Wybieganie','Interwały','Progresja']
+  for(const typTreningu of lista)assert.ok(znane.includes(typBiegu({dostawca:'fit',typTreningu})),typTreningu)
+  // Wpis zapisany przed tą zmianą nie ma typu. Dalej się liczy, a korekta pliku dopisuje typ tylko nowej rewizji.
+  await s.stop()
+  const db=new DatabaseSync(s.pliki.klub)
+  db.exec("UPDATE przyjete_importy SET zapis=json_remove(zapis,'$.typTreningu')")
+  db.close()
+  const her=new DatabaseSync(s.pliki.heritage)
+  her.exec('DELETE FROM heritage_import')
+  her.close()
+  x.g=await s.start(x.zasiej)
+  ania=await x.wejdz('ania')
+  assert.deepEqual(await typy(),[undefined,[undefined]])
+  assert.deepEqual(skrot((await x.sport(ania)).biegi),[[METRY,CZAS,'2026-12-23T07:00']])
+  await s.ok('importFit',plik(okrazenia(start,dluzej(5)),{nr:13,id:w.id}),ania)
+  await s.her(ania,zatwierdzenie(w,'v2',{wersja:2}))
+  assert.deepEqual(await typy(),['Interwały',[undefined,'Interwały']])
+  assert.deepEqual(skrot((await x.sport(ania)).biegi),[[METRY+5,CZAS,'2026-12-23T07:00']])
 })

@@ -1,11 +1,12 @@
 // Dowód wykonalności docelowego kontraktu autoryzacji FIT (one/genesis/GENESIS.md, „Droga do dowolnych nowych organizacji”).
-//   node one/convergence/proba-kontraktu-fit.mjs
+//   node one/convergence/proba-kontraktu-fit.mjs [--zestaw <katalog qa-rc2>]
+// Z zestawem uruchamia w tej samej kopii testy odbiorowe innego autora, które wymagają FIT w nowej organizacji.
 // Łata istnieje wyłącznie w kopii w katalogu tymczasowym. Na tej gałęzi bramka One pozostaje zamknięta dla nowych organizacji.
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {basename,join} from 'node:path'
+import {basename,join,resolve} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 
 // Propozycja dla One: dwa pliki, cztery miejsca. Domyślna lista zostaje, więc bez gospodarza nic się nie zmienia.
@@ -42,6 +43,11 @@ else{
     assert.ok(ile>=45,'testy bramki One w kopii z łatą: '+ile)
     process.stdout.write(uruchom(join(dir,'one/convergence/proba-kontraktu-fit.mjs'),'przeplyw',dir))
     console.log('OK · testy bramki One z łatą '+ile+'/'+ile+', lista domyślna bez zmian')
+    if(process.argv[2]==='--zestaw'){
+      const wynik=uruchom('--test',join(resolve(process.argv[3]),'kontrakty.mjs')),pass=Number(wynik.match(/ℹ pass (\d+)/)?.[1])
+      assert.ok(pass>=7&&/ℹ fail 0/.test(wynik),'zestaw odbiorowy w kopii z łatą')
+      console.log('OK · zestaw odbiorowy w kopii z łatą '+pass+'/'+pass)
+    }
   }finally{rmSync(dir,{recursive:true,force:true})}
 }
 

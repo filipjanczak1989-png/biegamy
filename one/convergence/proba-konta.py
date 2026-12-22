@@ -142,6 +142,10 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             w.get_by_label('Osoba').select_option(nr_ani)
             klik(w, 'Wyznacz do moderacji')
             komunikat(w, 'Wyznaczono moderatora.')
+            expect(w.locator('#widok')).to_contain_text('tylko zdjęcia')
+            klik(w, 'Zmień na: zdjęcia i zgłoszenia')
+            komunikat(w, 'Zmieniono zakres moderacji.')
+            expect(w.get_by_role('button', name='Zmień na: tylko zdjęcia')).to_be_visible()
             foto(w, 'konta-moderatorzy')
 
             a.goto(url + '/genesis')
@@ -188,7 +192,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta'], cwd=Path(__
             h = karta(b)
             h.set_content(tresc['biegamy-one-kopia-danych.html'])
             expect(h.locator('h1')).to_have_text('Kopia danych BiegaMy One')
-            assert 'przyjęto zaproszenie' in h.locator('body').inner_text() and 'zaproszenie.przyjete' not in h.locator('body').inner_text()
+            assert all(x in h.locator('body').inner_text() for x in ('przyjęto zaproszenie', 'wykonane przez', 'Zdjęcia i zgłoszenia')) and 'zaproszenie.przyjete' not in h.locator('body').inner_text()
             foto(h, 'konta-kopia')
 
             # Usunięcie: dokładny napis i hasło.

@@ -33,7 +33,7 @@ const lista=[
   ['../platforma.mjs',"(!zewnetrzna||tenSamOkres(w.okresPlanu,a,'plan'))","true",L],
   // Listy trenera według odbioru C1 i C2.
   ['tozsamosc.mjs',"if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.some(z=>ma(u,q.cel,z)),403,'brak zgody')","",L],
-  ['tozsamosc.mjs',"      const {okresy,...reszta}=a\n","      const reszta=a\n",L],
+  ['tozsamosc.mjs',"      const {okresy,okresZgody,...reszta}=a\n","      const reszta=a\n",L],
   ['tozsamosc.mjs',"      if(!w.zakresy.tetno)w.tetno=null\n","",R],
   // Próba kontraktu w adapterze Heritage: korekta czasu i daty.
   ['../heritage/one.mjs',"wymagaj(dostawca==='fit'&&wlasny&&","wymagaj(wlasny&&",K],
@@ -127,9 +127,19 @@ const lista=[
   ["tozsamosc.mjs","      wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
   ["tozsamosc.mjs","q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]))}","q.rola,true)}",Q],
   ["tozsamosc.mjs","        wymagaj(d.ok,403,d.powod)\n        return {...u}","        return {...u}",Q],
-  ["tozsamosc.mjs","akcja:'moderacja.prowadz'})","akcja:'wlasne.czytaj'})",Q],
+  ["tozsamosc.mjs","moze('moderacja.zdjecia')","moze('wlasne.czytaj')",Q],
+  ["tozsamosc.mjs","tylkoFoto:!moze('moderacja.zgloszenia').ok","tylkoFoto:false",Q],
+  // Ślady planu w raportach treningów (B2) i typ treningu z planu (B8).
+  ["tozsamosc.mjs","        if(w.raport&&!w.profil.zakresy.plan)w.raport={...w.raport,zlecenia:null}\n","",L],
+  ["../serwer.mjs","{raportSerii:'zlecenia',raportBiegu:'cel'}[typ]","{raportSerii:'zlecenia'}[typ]",L],
+  ["../serwer.mjs","{raportSerii:'zlecenia',raportBiegu:'cel'}[typ]","{raportBiegu:'cel'}[typ]",L],
+  ["../serwer.mjs","if(zPlanu&&p.genesis&&!p.genesis.maPlan(sesja,q.cel))","if(false)",L],
+  ["../pomiar-biegu.mjs","typTreningu:b.typ,","",F],
+  ["../heritage/typ.mjs","  if(t==='Długi bieg')return 'Długi'\n","",F],
   // Kopia danych i usunięcie konta.
   ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
+  ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        return osobowe.kopia","        return osobowe.kopia",U],
+  ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        wymagaj(q.potwierdzenie","        wymagaj(q.potwierdzenie",U],
   ["tozsamosc.mjs","        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})\n        g.usunKonto","        g.usunKonto",U],
   ["tozsamosc.mjs","osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod}))","osobowe.kopia(konto)",U],
   ["tozsamosc.mjs","    osobowe?.dokoncz(zapomnij)\n","",U],

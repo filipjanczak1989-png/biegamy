@@ -11,7 +11,7 @@ import {przydzialProfili} from './convergence/profile.mjs'
 import {okrazenia,zlecenie,plik,zatwierdzenie,METRY,CZAS,DOPUSZCZENIE} from './convergence/fit-probny.mjs'
 import {platforma} from './platforma.mjs'
 import {klub} from './klub.mjs'
-import {dane} from './dane.mjs'
+import {WZORZEC} from './convergence/srodowisko.mjs'
 import {most} from './heritage/most.mjs'
 import {dziennikOne} from './heritage/one.mjs'
 
@@ -31,7 +31,7 @@ function ekosystem(t,{katalog,zasiej=true}={}){
       g.udzielZgody(zawodnik,{org,odbiorca:'piotr',zakresy:['plan','treningi'],tekst:'proba-zgody'})
     }
   }
-  const toz=tozsamosc(g,dane,{numer:przydzialProfili(db)})
+  const toz=tozsamosc(g,WZORZEC,{numer:przydzialProfili(db)})
   const p=toz.oslona(platforma(toz.dane(),Date.now,undefined,undefined,k.korekty,k.wyniki,k.importy.odczyt))
   const port=toz.importFit(p,k.importy.port(p)),her=most(db,p,Date.now,undefined,{import:port})
   const zamknij=()=>{db.close();k.zamknij();g.zamknij()}

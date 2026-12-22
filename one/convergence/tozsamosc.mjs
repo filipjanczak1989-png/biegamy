@@ -18,7 +18,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
 const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa',wyloguj:'zeton',ja:'zeton',
   odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
-  mojeDane:'zeton',kopiaDanych:'zeton dostawca dowod',usunKonto:'zeton dostawca dowod potwierdzenie klucz'}
+  mojeDane:'zeton',kopiaDanych:'zeton konto dostawca dowod',usunKonto:'zeton konto dostawca dowod potwierdzenie klucz'}
 export const POTWIERDZENIE='USUŃ KONTO'
 const zwykly=(q,wzor)=>q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(wzor,q.typ)&&
   Object.keys(q).every(k=>k==='typ'||wzor[q.typ].split(' ').includes(k))
@@ -313,11 +313,14 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         wymagaj(osobowe,404)
         return {numer:konto,przeszkody:g.przeszkodyUsuniecia(konto,{konto}).map(x=>({organizacja:x.nazwa,powod:x.powod}))}
       // Kopia wszystkich danych i usunięcie konta wymagają ponownego podania hasła, a nie samej otwartej sesji.
+      // Żądanie wskazuje konto wprost. Jeśli na stronie widać inną osobę niż w sesji, nic się nie dzieje.
       case 'kopiaDanych':
         wymagaj(osobowe,404)
+        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')
         return osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod}))
       case 'usunKonto':{
         wymagaj(osobowe,404)
+        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')
         wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')
         a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})
         g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},q.klucz)

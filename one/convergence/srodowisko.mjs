@@ -20,6 +20,9 @@ import {nadzor} from '../heritage/publikacje.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
 import {sesje,dostawcaTestowy,nowyNumer} from '../genesis/uwierzytelnienie.mjs'
 
+// Cel tygodnia i tempo nowej osoby podstawia próba. One nie ma polecenia, które by je ustawiało,
+// więc poza próbą nowa osoba zaczyna bez nich, a krok "cel" w scenariuszach jest częściowy.
+export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // Jeden proces HTTP z rzeczywistymi modułami i plikami SQLite w katalogu tymczasowym.
 // moderujeFoto: przydział podstawiony przez zestaw odbiorowy Heritage. Poza próbą osobę wyznacza Genesis.
 export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
@@ -39,7 +42,7 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto}={}){
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'))
     const uslugi=klub(join(dir,'klub.sqlite'))
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    const wspolna=tozsamosc(g,dane,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+    const wspolna=tozsamosc(g,WZORZEC,{numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x)}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna)
     http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
