@@ -226,6 +226,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
   }
   const uspione=new Map()
+  // Okres zgody to numer ostatniej decyzji zawodnika wobec bieżącego trenera, z Genesis. Flaga One nie widzi cofnięcia
+  // i ponownego udzielenia jednego zakresu, gdy drugi pozostaje w mocy, ani zmian przy wyłączonym One.
+  // Migawka bez numeru: najwyżej 1 to zgoda nigdy niecofnięta, więc okres trwa. Większy jest niejednoznaczny, więc zaczyna się nowy.
+  const tenSamOkres=(zapisany,a,z)=>zapisany===undefined?(a.okresy?.[z]??0)<=1:zapisany===(a.okresy?.[z]??0)
+  const nowyOkres=a=>{a.okresZgody=++a.wersja}
+  let okresyDoZapisu=false
   function odtworzProfil(a,w){
     const zgodaZewnetrzna=a.zgoda
     wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
@@ -249,7 +255,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(szkic!==null){
       wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
         typeof szkic.z==='string'&&Number.isSafeInteger(szkic.wersjaZ)&&szkic.wersjaZ>0,503)
-      if(szkic.autor===a.trener&&(!zewnetrzna||w.okresPlanu===a.okresy?.plan)){
+      if(szkic.autor===a.trener&&(!zewnetrzna||tenSamOkres(w.okresPlanu,a,'plan'))){
         const {plan,autor,z,wersjaZ}=szkic
         a.szkic={plan,autor,z,wersjaZ}
       }
@@ -261,6 +267,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     a.plan=w.plan.slice()
     a.zlecenia=w.zlecenia.slice()
     a.wersja=w.wersja
+    if(zewnetrzna&&!tenSamOkres(w.okresTreningow,a,'treningi'))nowyOkres(a)
   }
   if(bazaSerii){
     const migawka=bazaSerii.migawka
@@ -292,10 +299,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         odtworzProfil(a,w)
       }
       // Zgoda na plan mogła zmienić się, gdy One nie działał. Szkic oparty na planie takiej osoby traci podstawę.
-      if(zewnetrzna)for(const o of organizacje){
-        const zmienione=new Set(profile.filter(({a,zakres})=>o.osoby.includes(a)&&
-          zapis.some(w=>w.zakres===zakres&&w.okresPlanu!==a.okresy?.plan)).map(({a})=>a.id))
-        for(const a of o.osoby)if(a.szkic&&zmienione.has(a.szkic.z))a.szkic=null
+      if(zewnetrzna)for(const o of organizacje)for(const a of o.osoby){
+        if(!a.szkic)continue
+        const zrodlo=profile.find(p=>p.a.id===a.szkic.z&&o.osoby.includes(p.a))
+        const w=zrodlo&&zapis.find(x=>x.zakres===zrodlo.zakres)
+        if(!w||zrodlo.a.trener!==a.szkic.autor||!tenSamOkres(w.okresPlanu,zrodlo.a,'plan'))a.szkic=null
       }
       // Zapis profilu, którego właściciel odszedł, czeka nietknięty na jego powrót.
       if(zewnetrzna)for(const w of zapis){
@@ -303,17 +311,25 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         if(!profile.some(x=>x.zakres===w.zakres))uspione.set(w.zakres,w)
       }
     }
+    if(zewnetrzna)for(const {a,zakres} of profile){
+      // Brak zapisu profilu traktujemy jak migawkę sprzed numerów okresów: rozmowy mogły powstać, zanim One zapisał migawkę.
+      const w=zapis?.find(x=>x.zakres===zakres)
+      if(!w&&!tenSamOkres(undefined,a,'treningi'))nowyOkres(a)
+      if(w?.okresPlanu!==(a.okresy?.plan??0)||w.okresTreningow!==(a.okresy?.treningi??0))okresyDoZapisu=true
+    }
   }
   const zapisProfilu=(zakres,w)=>({zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,
     zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia,
-    // Szkic należy do okresu zgody na plan, w którym powstał. Numer okresu pochodzi z Genesis.
-    ...(zewnetrzna?{okresPlanu:w.okresy?.plan??0}:{})})
+    // Szkic należy do okresu zgody na plan, a rozmowa o biegu i importy do okresu zgody na treningi.
+    ...(zewnetrzna?{okresPlanu:w.okresy?.plan??0,okresTreningow:w.okresy?.treningi??0}:{})})
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
   function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
     if(!bazaSerii)return
     bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>
       zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})
   }
+  // Bieżące okresy zapisujemy przy starcie. Inaczej kolejna zmiana przy wyłączonym One nie miałaby się z czym porównać.
+  if(okresyDoZapisu)utrwal(new Map())
   // Szkic z cudzego tygodnia traci podstawę przy wycofaniu zgody źródła.
   function zgody(o,osoby,tak,odmowy){
     const zmiany=new Map(osoby.map(a=>[a,{zgoda:tak,okresZgody:a.wersja+1,szkic:null,wersja:a.wersja+1}]))
@@ -827,9 +843,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const trener=rozmowa(id,konto)
     if(!trener)return null
     const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
-    // Przy zewnętrznej tożsamości okres wyznacza też numer zgody na treningi. Sama flaga One nie widzi
-    // cofnięcia i ponownego udzielenia jednego zakresu, gdy drugi pozostaje w mocy.
-    return JSON.stringify([trener,a.okresZgody??0,...(zewnetrzna?['treningi/'+(a.okresy?.treningi??0)]:[])])
+    return JSON.stringify([trener,a.okresZgody??0])
   }
   function zmienionoOcene(id){
     const s=sesje.get(id)
@@ -899,15 +913,23 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
             uspione.delete(zakres)
           }
         }else{
+          const {trener,okresy}=a
           a.nazwa=na.nazwa
           if(a.trener!==na.trener){
             odswiezRelacje(o.id,a.trener,a.id)
             a.trener=na.trener
             if(a.szkic&&a.szkic.autor!==a.trener)a.szkic=null
           }
-          if(a.zgoda!==na.zgoda)flagi.push([o,a,na.zgoda])
-          if(a.okresy?.plan!==na.okresy?.plan)planowe.push([o,a])
-          a.okresy=na.okresy
+          if(trener!==a.trener||okresy?.plan!==na.okresy?.plan)planowe.push([o,a])
+          // Zmiana flagi sama zaczyna nowy okres. Numer zapisuje się razem z nią, w tym samym COMMIT.
+          if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
+          else{
+            a.okresy=na.okresy
+            if(okresy?.treningi!==a.okresy?.treningi){
+              nowyOkres(a)
+              odswiezRelacje(o.id,a.trener,a.id)
+            }
+          }
         }
         lista.push(a)
       }
@@ -929,7 +951,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       if(zakres)profile.push({zakres,a})
     }
     utrwal(new Map())
-    for(const [o,a,tak] of flagi)zgody(o,[a],tak,odwolane)
+    for(const [o,a,na] of flagi){
+      a.okresy=na.okresy
+      zgody(o,[a],na.zgoda,odwolane)
+    }
     // Zmiana zgody na sam plan nie zmienia flagi, ale zamyka szkic tej osoby i szkice z jej planu.
     for(const [o,a] of planowe){
       const zmiany=new Map(o.osoby.filter(b=>b.szkic&&(b===a||b.szkic.z===a.id)).map(b=>[b,{szkic:null,wersja:b.wersja+1}]))

@@ -39,11 +39,11 @@ Wykonane tylko tutaj, jako próby kontraktu. Pozostałe pliki One i Heritage są
 - **Prawdziwe zatwierdzanie FIT.** Plik, przypisanie do planu, jawna decyzja zawodnika, dziennik, realizacja planu, cel, odznaki, publikacja za osobną zgodą, pojedynek, skrzynka, korekta i wycofanie. Sprawdzone przez HTTP i w Chromium na ekranach One.
 - **Dwa zamki.** One pyta o swoją listę organizacji syntetycznych. Genesis pyta o czynne konto, rolę zawodnika, własne dane i jawne dopuszczenie organizacji przez operatora, drugi raz tuż przed zapisem transakcji. Warunki łączy **i**. Dopuszczenie można cofnąć, historia zostaje.
 - **Zastrzeżone identyfikatory.** Zwykłe konto nie założy organizacji `bm`, `klub` ani `fit`.
-- **Okres zgody per zakres.** Ponowna zgoda na treningi nie odsłania trenerowi niczego sprzed jej cofnięcia. Plan i treningi mają osobne okresy.
+- **Okres zgody per zakres.** Ponowna zgoda na treningi nie odsłania trenerowi niczego sprzed jej cofnięcia: ani biegów, ani rozmów o nich. Plan i treningi mają osobne okresy. One używa do tego swojego dotychczasowego numeru okresu, a Genesis mówi mu, kiedy go podbić, także po zmianach przy wyłączonym serwerze.
 - **Pulpit według C1 i C2.** Wskazana osoba z jedną zgodą daje profil przycięty do tej zgody, bez zgody odmowa. Ekran trenera One pokazuje oba przypadki poprawnie.
 - **Panel Genesis** pokazuje zarządcom, czy organizacja jest dopuszczona do bramki FIT. Operator w terminalu ma polecenia `dopusc` i `cofnij`.
 - **Limit czasu prób.** Zawieszona próba Chromium kończy się błędem po pięciu minutach razem ze swoim serwerem i przeglądarką.
-- **Aktualizacja i powrót.** `proba-aktualizacji.mjs` otwiera bazy zapisane przez Convergence III. Wszystko zostaje, zamyka się tylko niezatwierdzony szkic, bo stary zapis nie zna okresu zgody. Powrót do poprzedniego kodu działa wyłącznie z kopii sprzed aktualizacji: stary kod odmawia otwarcia nowej bazy.
+- **Aktualizacja i powrót.** `proba-aktualizacji.mjs` otwiera bazy zapisane przez Convergence III i porównuje to, co widzi zawodnik i jego trener. Zostaje wszystko, także niezatwierdzony szkic i rozmowa o biegu. Wyjątek: jeśli zawodnik przed aktualizacją choć raz cofnął zgodę i udzielił jej ponownie, stary zapis nie pozwala ustalić okresu, więc dawna rozmowa zamyka się trenerowi. Powrót do poprzedniego kodu działa wyłącznie z kopii sprzed aktualizacji: stary kod odmawia otwarcia nowej bazy.
 
 ## Co działa od Convergence III
 

@@ -13,6 +13,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {okrazenia,plik,zatwierdzenie,zlecenie,DOPUSZCZENIE} from './fit-probny.mjs'
 
 const POPRZEDNI='ab8b250dd34379470f20c5605ef67dfbc36fe36f'
+const OSOBY=[['ania','bm','tomasz'],['ela','bm','tomasz'],['iga','las','marta']]
 const plikProby=fileURLToPath(import.meta.url),glowny=fileURLToPath(new URL('../../',import.meta.url))
 const [,,polecenie=POPRZEDNI,korzen,dir]=process.argv
 const etapy={zapis,odczyt,powrot}
@@ -40,7 +41,7 @@ else{
     etap('odczyt',glowny,bazy)
     assert.equal(etap('powrot',stary,bazy),'odmowa 503','poprzedni kod nie może pisać do nowego schematu')
     assert.equal(etap('powrot',stary,kopia),'otwarta','powrót z kopii sprzed aktualizacji')
-    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, zgody, odznaki, społeczność i skrzynka bez zmian, niezatwierdzony szkic zamknięty, powrót tylko z kopii')
+    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, niejednoznaczny okres zgody zamknięty, powrót tylko z kopii')
   }finally{rmSync(roboczy,{recursive:true,force:true})}
 }
 
@@ -85,10 +86,10 @@ async function serwerProby(){
   return s
 }
 
-// Tylko to, co widzi człowiek. Numery i treści muszą przetrwać aktualizację bez zmian.
+// Tylko to, co widzi człowiek: zawodnik i jego trener. Numery i treści muszą przetrwać aktualizację bez zmian.
 async function widok(s){
   const w={}
-  for(const [konto,org] of [['ania','bm'],['ela','bm'],['iga','las']]){
+  for(const [konto,org,trener] of OSOBY){
     const id=await s.zaloguj(konto,org,'zawodnik')
     const sport=(await s.post('heritage',{typ:'sport'},id)).j,stan=await s.her(id,{typ:'stan'}),wlasne=await s.ok('wlasne',{},id)
     w[konto]={
@@ -102,8 +103,11 @@ async function widok(s){
       cele:stan.cele,
       wpisy:stan.wpisy.map(x=>[x.id,x.autor,x.tresc,x.widok,x.komentarze.map(k=>k.tresc)]),
       skrzynka:(await s.ok('skrzynka',{},id)).zdarzenia.map(z=>[z.nr,z.typ,z.nowa]),
-      fit:(await s.ok('rejestrFit',{},id)).wpisy.map(({id,metry,plan,wersja,aktywna})=>({id,metry,plan,wersja,aktywna}))
+      fit:(await s.ok('rejestrFit',{},id)).wpisy.map(({id,metry,plan,wersja,aktywna})=>({id,metry,plan,wersja,aktywna})),
+      uwagiTrenera:(await s.ok('sygnaly',{},id)).ile
     }
+    const r=await s.post('pomiary',{cel:konto,plan:1},await s.zaloguj(trener,org,'trener'))
+    w[konto].rozmowa=r.s===200?[r.j.ocena?.comment??null,r.j.uwagi.map(u=>u.tekst)]:r.s
   }
   const osoby=(await s.ok('plan',{},await s.zaloguj('tomasz','bm','trener'))).osoby
   return JSON.parse(JSON.stringify({osoby:w,trener:osoby.map(a=>[a.id,a.wersja]),szkice:Object.fromEntries(osoby.map(a=>[a.id,a.szkic?.z??null]))}))
@@ -126,7 +130,7 @@ async function zapis(){
   const ania=await s.zaloguj('ania','bm','zawodnik'),ela=await s.zaloguj('ela','bm','zawodnik'),iga=await s.zaloguj('iga','las','zawodnik')
   for(const [sesja,odbiorca,zakresy] of [[ania,'tomasz',['plan','treningi']],[ela,'tomasz',['plan']],[iga,'marta',['plan','treningi']]])
     await s.ok('genesis',{typ:'udziel',odbiorca,zakresy,klucz:'z1'},sesja)
-  const trener=await s.zaloguj('tomasz','bm','trener')
+  const trener=await s.zaloguj('tomasz','bm','trener'),marta=await s.zaloguj('marta','las','trener')
   const osoba=async id=>(await s.ok('plan',{},trener)).osoby.find(a=>a.id===id)
   const szkic=async(id,dzien)=>{
     const {wersja}=await osoba(id)
@@ -137,7 +141,15 @@ async function zapis(){
   await s.ok('zatwierdz',{cel:'ania',wersja:(await osoba('ania')).wersja},trener)
   await szkic('ela',1)
   // Plik FIT przypisany do planu, zanim istniała bramka zatwierdzania.
-  await s.ok('importFit',plik(okrazenia(Date.parse('2026-03-03T17:00:00Z'))),ania)
+  await s.ok('zlecBieg',zlecenie('iga','2026-03-03'),marta)
+  for(const [cel,sesja,jejTrener] of [['ania',ania,trener],['iga',iga,marta]]){
+    await s.ok('importFit',plik(okrazenia(Date.parse('2026-03-03T17:00:00Z'))),sesja)
+    await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'great',comment:'Dobry bieg',dlaTrenera:true},sesja)
+    const {znacznik}=await s.ok('pomiary',{cel,plan:1},jejTrener)
+    await s.ok('uwagaBiegu',{cel,plan:1,znacznik,tekst:'Równe tempo'},jejTrener)
+  }
+  // Iga cofnęła i ponowiła samą zgodę na treningi. Poprzedni checkpoint nie zaczynał przez to nowego okresu.
+  for(const typ of ['cofnij','udziel'])await s.ok('genesis',{typ,odbiorca:'marta',zakresy:['treningi'],klucz:'z-'+typ},await s.zaloguj('iga','las','zawodnik'))
   await s.ok('importuj',{},ela)
   await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ela)
   await s.ok('koryguj',{wersja:2,dostawca:'telefon',operacja:'dystans',metry:5200},ela)
@@ -149,7 +161,9 @@ async function zapis(){
   await s.her(ela,{typ:'udostepnij',id:sport.biegi[0].id,wersja:sport.wersja,widok:'znajomi',pola:'dystans',klucz:'u',zgoda:true})
   await s.her(ela,{typ:'komentarz',id:(await s.her(ania,{typ:'stan'})).wpisy[0].id,tresc:'Dziękuję',klucz:'k'})
   const w=await widok(s)
-  assert.deepEqual([w.szkice.ela,w.osoby.ania.fit.length,w.osoby.ela.dziennik.length,w.osoby.ania.wpisy.length],['ela',1,1,1],'próba musi mieć co przenosić')
+  const rozmowa=['Dobry bieg',['Równe tempo']]
+  assert.deepEqual([w.szkice.ela,w.osoby.ania.fit.length,w.osoby.ela.dziennik.length,w.osoby.ania.wpisy.length,w.osoby.ania.rozmowa,w.osoby.ania.uwagiTrenera,w.osoby.iga.rozmowa],
+    ['ela',1,1,1,rozmowa,1,rozmowa],'próba musi mieć co przenosić')
   writeFileSync(join(dir,'przed.json'),JSON.stringify({w,genesis:g.stan()}))
   await s.stop()
 }
@@ -159,8 +173,10 @@ async function odczyt(){
   const s=await serwerProby()
   await s.start()
   const po=await widok(s)
-  // Poprzedni zapis nie zna okresu zgody na plan, dlatego niezatwierdzony szkic jest zamykany, a nie zgadywany.
-  assert.deepEqual(po,{...przed,szkice:{ania:null,ela:null}})
+  // Zgoda nigdy niecofnięta: wszystko zostaje. Poprzedni zapis nie zna numeru okresu, więc po cofnięciu i ponowieniu
+  // zgody nie da się ustalić, z którego okresu jest rozmowa. Wtedy zamyka się, a nie zgaduje.
+  const iga={...przed.osoby.iga,rozmowa:[null,[]],uwagiTrenera:0}
+  assert.deepEqual(po,{...przed,osoby:{...przed.osoby,iga}})
   assert.deepEqual(JSON.parse(JSON.stringify(s.g.stan())),genesis)
   assert.ok(s.g.sprawdz().ok)
   // Aktualizacja niczego nie dopuszcza. Import sprzed aktualizacji można zatwierdzić dopiero po decyzji operatora.

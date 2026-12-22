@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
-const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs'
+const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
@@ -17,12 +17,19 @@ const lista=[
   ['../platforma.mjs',"wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))","wersje:lista",F],
   ['../platforma.mjs',"aktywny,typ:rewizja,...reszta}=lista.at(-1)","aktywny,...reszta}=lista.at(-1)",F],
   // Okres zgody per zakres i szkice.
-  ['../platforma.mjs',"...(zewnetrzna?['treningi/'+(a.okresy?.treningi??0)]:[])","",F],
-  ['../platforma.mjs',"          a.okresy=na.okresy\n","",F],
-  ['../platforma.mjs',"          if(a.okresy?.plan!==na.okresy?.plan)planowe.push([o,a])\n","",L],
+  ['../platforma.mjs',"              nowyOkres(a)\n","",O],
+  ['../platforma.mjs',"    if(zewnetrzna&&!tenSamOkres(w.okresTreningow,a,'treningi'))nowyOkres(a)\n","",O],
+  ['../platforma.mjs',"      if(!w&&!tenSamOkres(undefined,a,'treningi'))nowyOkres(a)\n","",O],
+  ['../platforma.mjs',"  if(okresyDoZapisu)utrwal(new Map())\n","",O],
+  ['../platforma.mjs',"zapisany===undefined?(a.okresy?.[z]??0)<=1:","zapisany===undefined?true:",O],
+  ['../platforma.mjs',"zapisany===undefined?(a.okresy?.[z]??0)<=1:","zapisany===undefined?false:",O],
+  ['../platforma.mjs',"      a.okresy=na.okresy\n      zgody(","      zgody(",O],
+  ['../platforma.mjs',"zrodlo.a.trener!==a.szkic.autor||","",O],
+  ['../platforma.mjs',"||!tenSamOkres(w.okresPlanu,zrodlo.a,'plan')","",O],
+  ['../platforma.mjs',"if(trener!==a.trener||okresy?.plan","if(okresy?.plan",O],
+  ['../platforma.mjs',"          if(trener!==a.trener||okresy?.plan!==na.okresy?.plan)planowe.push([o,a])\n","",L],
   ['../platforma.mjs',"b.szkic&&(b===a||b.szkic.z===a.id)","b.szkic&&b===a",L],
-  ['../platforma.mjs',"(!zewnetrzna||w.okresPlanu===a.okresy?.plan)","true",L],
-  ['../platforma.mjs',"if(a.szkic&&zmienione.has(a.szkic.z))a.szkic=null","",L],
+  ['../platforma.mjs',"(!zewnetrzna||tenSamOkres(w.okresPlanu,a,'plan'))","true",L],
   // Listy trenera według odbioru C1 i C2.
   ['tozsamosc.mjs',"if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.some(z=>ma(u,q.cel,z)),403,'brak zgody')","",L],
   ['tozsamosc.mjs',"      const {okresy,...reszta}=a\n","      const reszta=a\n",L],
@@ -72,7 +79,7 @@ const lista=[
   ['../platforma.mjs',"zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})","zapisProfilu(zakres,{...a,...zmiany.get(a)}))})"],
   ['../platforma.mjs',"      if(jest)jest.role=k.role\n","      if(jest)jest.role=jest.role\n"],
   ['../platforma.mjs',"            a.trener=na.trener\n","            \n"],
-  ['../platforma.mjs',"          if(a.zgoda!==na.zgoda)flagi.push([o,a,na.zgoda])\n",""],
+  ['../platforma.mjs',"if(a.zgoda!==na.zgoda)flagi.push([o,a,na])","if(false)flagi.push([o,a,na])"],
   ['../platforma.mjs',"      o.nazwa=no.nazwa\n      o.pakiet=no.pakiet","      o.pakiet=no.pakiet"],
   ['wejscie.mjs',"return konto&&bilety.sprawdz(konto,dowod.slice(i+1))?","return konto?"],
   ['tozsamosc.mjs',"if(!rola(u.konto,u.org,u.rola)||g.kontekst(u.konto).rewizja!==u.rewizja){","if(!rola(u.konto,u.org,u.rola)){"],
@@ -113,7 +120,7 @@ const lista=[
 // - zamykanie sesji odchodzącego zawodnika w przyjmij (sesję zamyka wcześniej kontrola rewizji),
 // - czyszczenie ról konta, którego nie ma w Genesis (Genesis nie usuwa kont),
 // - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji).
-const testy=[R,F,K,L,B,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S]
+const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S]
 let przezyly=0
 for(const [plik,z,na,najpierw=R] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
