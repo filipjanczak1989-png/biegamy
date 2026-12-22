@@ -1,7 +1,7 @@
-// Kontrakt autoryzacji FIT (one/genesis/GENESIS.md, „Droga do dowolnych nowych organizacji”) na rzeczywistym kodzie tej gałęzi.
+// Kontrakt autoryzacji FIT (one/genesis/GENESIS.md, „Dowolne nowe organizacje”) na rzeczywistym kodzie One.
 //   node one/convergence/proba-kontraktu-fit.mjs [--zestaw <katalog qa-rc2>]
 // Z zestawem uruchamia też testy odbiorowe innego autora, które wymagają FIT w nowej organizacji.
-// W one/bramka-fit.mjs i one/klub.mjs kontrakt jest próbą dla One: bez gospodarza działa dawna lista bm, klub, fit.
+// One przyjął kontrakt w 171eee06 i nie ma już żadnej listy: bez gospodarza bramka odmawia każdemu.
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {join,resolve} from 'node:path'
@@ -20,7 +20,7 @@ function testy(...args){
 const ile=testy(...TESTY_ONE)
 assert.ok(ile>=45,'testy bramki One: '+ile)
 await przeplyw()
-console.log('OK · testy bramki One '+ile+'/'+ile+', bez gospodarza dawna lista bez zmian')
+console.log('OK · testy bramki One '+ile+'/'+ile+', bez gospodarza odmowa dla każdego')
 if(process.argv[2]==='--zestaw'){
   const pass=testy(join(resolve(process.argv[3]),'kontrakty.mjs'))
   assert.ok(pass>=7,'zestaw odbiorowy')
@@ -35,7 +35,7 @@ async function przeplyw(){
     for(const id of ['op','marta','iga','tomasz','ania'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
     g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
     const osoby={}
-    // Dowolna nowa organizacja oraz organizacja z dawnej stałej listy.
+    // Dowolna nowa organizacja oraz organizacja o nazwie z dawnej stałej listy.
     for(const [org,trener,zawodnik] of [['nowy-klub','marta','iga'],['bm','tomasz','ania']]){
       g.utworzOrganizacje('op',{id:org,nazwa:'Organizacja '+org,wlasciciel:trener})
       g.nadajRole(trener,{org,konto:trener,rola:'trener'})

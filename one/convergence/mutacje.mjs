@@ -13,8 +13,8 @@ const lista=[
   ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'","'koryguj'].includes(typ)||typ==='heritage'",F],
   ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port})","const importFit=(p,port)=>port",F],
   ['tozsamosc.mjs',"    wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony')\n","",F],
-  ['../bramka-fit.mjs',"      wymagaj(dopuszczona(k)===true,403)\n","",F],
-  ['../bramka-fit.mjs',"dopuszczona(k)===true","dopuszczona(k)",F],
+  ['../bramka-fit.mjs',"    wymagaj(ok,403)\n","",F],
+  ['../bramka-fit.mjs',"ok=odpowiedz===true","ok=!!odpowiedz",F],
   ['../klub.mjs',"bramka(db,kalendarz,{dopuszczona})","bramka(db,kalendarz)",F],
   ['../platforma.mjs',"wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))","wersje:lista",F],
   ['../platforma.mjs',"aktywny,typ:rewizja,...reszta}=lista.at(-1)","aktywny,...reszta}=lista.at(-1)",F],
@@ -140,7 +140,7 @@ const lista=[
   ["../serwer.mjs","{raportSerii:'zlecenia',raportBiegu:'cel'}[typ]","{raportSerii:'zlecenia'}[typ]",L],
   ["../serwer.mjs","{raportSerii:'zlecenia',raportBiegu:'cel'}[typ]","{raportBiegu:'cel'}[typ]",L],
   ["../serwer.mjs","if(zPlanu&&p.genesis&&!p.genesis.maPlan(sesja,q.cel))","if(false)",L],
-  ["../pomiar-biegu.mjs","typTreningu:b.typ,","",F],
+  ["../pomiar-biegu.mjs","typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[b.typ]??b.typ,","",F],
   ["../heritage/typ.mjs","  if(t==='Długi bieg')return 'Długi'\n","",F],
   // Kopia danych i usunięcie konta.
   ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
@@ -232,7 +232,8 @@ const lista=[
   ["dane-osobowe.mjs","    try{zarejestruj(konto)}catch(e){blad=e}\n    przedUsunieciem(konto)\n    const wynik=wyczyscPliki(pliki,konto)\n","    przedUsunieciem(konto)\n    const wynik=wyczyscPliki(pliki,konto)\n    try{zarejestruj(konto)}catch(e){blad=e}\n",D],
   ["tozsamosc.mjs","    if(zalegle)dokoncz()\n","",Y],
   ["tozsamosc.mjs","      if(moje.length>=SESJI_ONE_NA_KONTO)zamknij(moje[0][0])\n","",P],
-  ["../platforma.mjs","sesje.size<(zewnetrzna?2000:100)","sesje.size<100",P],
+  ["../platforma.mjs","if(x.konto===konto&&id!==zastepowana)liczba++","if(id!==zastepowana)liczba++",P],
+  ["../platforma.mjs","    sprawdzPoUsunieciu=Boolean(bazaSerii)\n","",D],
   ["../archiwum.mjs","Number.isSafeInteger(zakres)&&zakres>0,400","Number.isSafeInteger(zakres)&&zakres>0&&zakres<100,400",P],
   ["../hosting/lustro.mjs","    wymagaj(cale,409,","    wymagaj(true,409,",Z],
   ["../hosting/lustro.mjs","&&!nieznane(rejestr,zdalne??[]).length]","]",Z],
@@ -320,7 +321,7 @@ const lista=[
 // - rejestr zapisywany przed każdą kopią (powtarza zapis przy starcie i przy usunięciu, na wypadek nowej drogi usuwania),
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J]
+const testy=[R,F,K,L,B,O,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs']
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)

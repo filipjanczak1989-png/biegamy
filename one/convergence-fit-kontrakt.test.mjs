@@ -68,6 +68,10 @@ test('wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty 
   assert.deepEqual(x.k.importy.telefon(x.p,ania,tel('a',START+DZIEN,5000)),{powtorzenie:true})
   assert.throws(()=>x.k.importy.telefon(x.p,ania,tel('a',START+DZIEN,5001)),{kod:409},'to samo ID z inną treścią')
   assert.throws(()=>x.k.importy.telefon(x.p,ania,tel('d',START+DZIEN+60000,5000)),{kod:409},'inne ID w tym samym czasie')
+  // Ten sam bieg z telefonu i z zegarka: czeka na decyzję. Bieg o innej porze wchodzi, choć ma te same metry.
+  const zegarek=(id,utc,metry)=>({...tel(id,utc,metry),zrodlo:'sprzet'})
+  assert.deepEqual(x.k.importy.zrodlo(x.p,ania,'intervals',[zegarek('i1',START+DZIEN+60000,5000)]).map(w=>[w.stan,w.kolizje.map(k=>[k.dostawca,k.wpis])]),[['kolizja',[['telefon','a']]]])
+  assert.throws(()=>x.k.importy.telefon(x.p,ania,{...tel('i1',START+DZIEN+60000,5000),zrodlo:'sprzet'}),undefined,'telefon nie podaje się za zegarek')
   x.k.terminy.zapisz(x.p,x.p.otworz('piotr','bm','trener'),zlecenie('ania','2026-03-03'))
   x.k.terminy.importFit(x.p,ania,plik(okrazenia(START)))
   const q=zatwierdzenie(x.k.terminy.rejestrFit(x.p,ania).wpisy[0],'k')

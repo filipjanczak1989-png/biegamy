@@ -8,6 +8,7 @@ import {srodowisko} from './convergence/srodowisko.mjs'
 import {intervalsProbny} from './convergence/intervals-probny.mjs'
 import {ADRESY,LIMITY,UJAWNIENIE,opisAktywnosci,podpisUrzadzenia,sprawdzUstawienia,zegarekIntervals} from './convergence/intervals.mjs'
 import {rozbieznosci} from './convergence/dane-osobowe.mjs'
+import {DOPUSZCZENIE,okrazenia,plik,zatwierdzenie,zlecenie} from './convergence/fit-probny.mjs'
 import {klub} from './klub.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku. Prawdziwy serwer One, Genesis i Heritage, próbny intervals.icu
@@ -539,4 +540,80 @@ test('duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwer
   assert.equal((await s.her(ola,{typ:'sport'})).biegi.length,2500)
   t.diagnostic(`import ${((Date.now()-start)/1000).toFixed(1)} s, najdłuższe czekanie innej osoby ${najdluzej.toFixed(0)} ms, Heritage ${(performance.now()-p).toFixed(0)} ms`)
   assert.ok(najdluzej<1500,'inni czekali '+najdluzej)
+})
+
+// Warunki przełączenia spisane przez lokalną Astrę w INTERVALS_RC2.md, na próbnym intervals.icu.
+test('odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart',async t=>{
+  const x=await swiat(t),{s,icu}=x
+  await x.zgoda()
+  x.g.dopusc(SYSTEM,{org:'studio',...DOPUSZCZENIE})
+  // Ewa ma własną organizację, a na zegarku trening o tej samej porze i z tymi samymi kilometrami co Ola.
+  await s.toz(x.zetony.ewa,{typ:'zaloz',id:'klubik',nazwa:'Klubik',rodzaj:'klub',klucz:'kl'})
+  await s.cmd(x.zetony.ewa,'klubik','wlasciciel',{typ:'zapros',konto:'ewa',rola:'zawodnik',klucz:'zk'})
+  await s.toz(x.zetony.ewa,{typ:'odpowiedz',org:'klubik',rola:'zawodnik',tak:true,klucz:'ok'})
+  let ola=await x.wejdz('ola'),ewa=await x.wejdz('ewa','zawodnik','klubik')
+  await x.polacz(ola,'i7')
+  await x.polacz(ewa,'i8')
+  const powiadom=async(...atleci)=>(await fetch(s.adres()+'/v1/zegarek',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({secret:'sekret-powiadomien',events:atleci.map(a=>({athlete_id:a,type:'ACTIVITY_UPLOADED'}))})})).status
+  const wpisy=async id=>(await x.dziennik(id)).wpisy.map(w=>[w.dostawca,w.id,w.metry])
+  const jeden=icu.dodaj('i7',rano(3),10000,3000),jej=icu.dodaj('i8',rano(3),10000,3000)
+  // Powiadomienie przed ręczną synchronizacją i w jej trakcie.
+  assert.equal(await powiadom('i7','i8'),200)
+  const pusc=icu.wstrzymaj(),okien=()=>icu.dziennik.filter(z=>z.sciezka.endsWith('/activities')).length,bylo=okien()
+  await x.zeg(ola,{typ:'synchronizuj'})
+  while(okien()===bylo)await new Promise(ok=>setTimeout(ok,5))
+  const dwa=icu.dodaj('i7',rano(5),10000,3000)
+  assert.equal(await powiadom('i7'),200)
+  pusc()
+  await s.zegarek().gotowe()
+  x.czas.skok+=11*60000
+  await s.zegarek().tura()
+  // Po wszystkim ponowienie, restart i jeszcze raz to samo.
+  await powiadom('i7','i7','i8')
+  await x.pobierz(ola)
+  await x.restart()
+  ola=await x.wejdz('ola')
+  ewa=await x.wejdz('ewa','zawodnik','klubik')
+  await powiadom('i7','i8')
+  x.czas.skok+=11*60000
+  await s.zegarek().tura()
+  await x.pobierz(ola)
+  assert.deepEqual((await wpisy(ola)).sort(),[['intervals',jeden,10000],['intervals',dwa,10000]].sort(),'równe kilometry niczego nie łączą, powtórki niczego nie dodają')
+  assert.deepEqual(await wpisy(ewa),[['intervals',jej,10000]],'obca organizacja i osoba widzą tylko swoje')
+  assert.equal(x.baza(db=>db.prepare("SELECT COUNT(*) AS n FROM przyjete_importy WHERE dostawca='intervals'").get().n),3)
+  // FIT pierwszy, potem ten sam bieg z zegarka: czeka na decyzję, nie liczy się podwójnie.
+  const start=rano(7),data=new Date(start).toISOString().slice(0,10),tom=await x.wejdz('tom','trener')
+  await s.ok('zlecBieg',zlecenie('ola',data),tom)
+  await s.ok('importFit',plik(okrazenia(start)),ola)
+  const [w]=(await s.ok('rejestrFit',{},ola)).wpisy
+  await s.her(ola,zatwierdzenie(w,'f'))
+  const zZegarka=icu.dodaj('i7',start,12010,3390)
+  let st=await x.pobierz(ola)
+  assert.deepEqual(st.czekaja.map(c=>[c.id,c.kolizje.map(k=>[k.dostawca,k.wpis])]),[[zZegarka,[['fit',w.id]]]])
+  assert.deepEqual(await x.zeg(ola,{typ:'rozstrzygnij',id:zZegarka,wybor:'duplikat',dziennik:st.dziennik}),{stan:'duplikat'})
+  // Zegarek pierwszy, potem plik: zatwierdzenie bez decyzji jest odmową, a duplikat wskazuje wpis z zegarka.
+  const start2=rano(9),data2=new Date(start2).toISOString().slice(0,10),pierwszy=icu.dodaj('i7',start2,12000,3390)
+  await x.pobierz(ola)
+  await s.ok('zlecBieg',zlecenie('ola',data2,{wersja:1}),await x.wejdz('tom','trener'))
+  await s.ok('importFit',plik(okrazenia(start2),{plan:2}),ola)
+  const w2=(await s.ok('rejestrFit',{},ola)).wpisy.find(z=>z.plan===2)
+  assert.equal((await s.post('heritage',zatwierdzenie(w2,'g'),ola)).s,409)
+  const podglad=await s.ok('podgladFit',{id:w2.id,plan:2,wersja:w2.wersja},ola)
+  assert.deepEqual(podglad.kolizje.map(k=>[k.dostawca,k.wpis]),[['intervals',pierwszy]])
+  await s.ok('rozstrzygnijFit',{id:w2.id,plan:2,wersja:w2.wersja,klucz:'d',wybor:'duplikat',dostawca:'intervals',wpis:pierwszy,dziennik:podglad.dziennik},ola)
+  const razem=(await wpisy(ola)).map(z=>z[2]).sort((a,b)=>a-b)
+  assert.deepEqual(razem,[10000,10000,12000,12000])
+  assert.equal((await s.her(ola,{typ:'sport'})).biegi.length,4,'Heritage liczy każdy bieg raz')
+  // Dostęp odebrany u źródła: dane zostają, a powiadomienie niczego już nie pobiera.
+  icu.odbierz('i7')
+  await x.pobierz(ola)
+  x.czas.skok+=2*H
+  st=await x.pobierz(ola)
+  assert.equal(st.polaczenie.stan,'wygaslo')
+  const zapytan=icu.ile()
+  await powiadom('i7')
+  x.czas.skok+=11*60000
+  await s.zegarek().tura()
+  assert.deepEqual([icu.ile(),(await wpisy(ola)).length],[zapytan,4])
 })
