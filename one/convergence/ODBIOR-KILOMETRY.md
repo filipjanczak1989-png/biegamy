@@ -10,7 +10,7 @@ Bez produkcji i prawdziwych osób. Kodu nie poprawiaj, usterkę opisz próbą do
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 bash <Twój zestaw>/audyt-rc3/uruchom.sh <pełny SHA>                      # K1, K2, K3, H1, bez zmian w Twoich plikach
-node --test one/rc3-kilometry.test.mjs one/rc3-dziennik.test.mjs one/ten-sam-bieg.test.mjs one/migracja-licznik.test.mjs one/ra3-tydzien.test.mjs
+node --test one/rc3-kilometry.test.mjs one/rc3-dziennik.test.mjs one/ten-sam-bieg.test.mjs one/migracja-licznik.test.mjs one/ra3-tydzien.test.mjs one/rc3-plan-tygodnia.test.mjs
 node one/migracja/mutacje-kilometrow.mjs
 node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo
 ```
@@ -58,11 +58,13 @@ Znalazła to głównie próba losowa: 240 prawdziwych biegów, zapisywanych w ob
 | Podobny trening w dzienniku One kończył się odmową bez wyjścia, przy przywracaniu też | drugi trening dnia nie do zapisania |
 | `biegamy-one przejscie … powrot` gubiło opcje polecenia | polecenie robiło co innego niż prosił operator |
 | Wskazówkę trenera dodaną w One nadpisywało następne wczytanie | znikają słowa trenera |
+| Tygodnia z dwoma równymi treningami jednego dnia nie dało się skopiować | trener osoby biegającej dwa razy dziennie wpisuje plan od nowa |
 
-Dwie rzeczy zostawiam świadomie:
+Trzy rzeczy zostawiam świadomie:
 
 - **Stara aplikacja ma K2 u siebie.** Jej reguła z 8 grudnia łączy ręczny wpis z rana z równym biegiem z zegarka wieczorem. Produkcji nie ruszałem. Poprawka to osobne zadanie do decyzji Filipa.
 - **Trening policzony w starej bazie podwójnie jeszcze przed One** jest w raporcie, a nie w pliku. To decyzja człowieka.
+- **Dwa zadane biegi jednego dnia** nie zaliczają się same, bo wspólna reguła (`domknij-plan`) nie zgaduje, który bieg był którym. Tak samo działa stara aplikacja. Brakuje przycisku, którym zawodnik wskaże plan przy wpisie z zegarka i z ręki.
 
 ## 5. Licznik a zamknięta akcja
 
@@ -79,8 +81,9 @@ Dwie rzeczy zostawiam świadomie:
 | `one/bramka-fit.mjs` | wspólna zasada, odmowa 409 z listą własnych podobnych wpisów, zapis `osobny`, także w `reczny` z RA3-tydzien | lokalna Astra |
 | `one/panel.mjs`, `one/widok.mjs`, `one/widok-fit.mjs` | pytanie „Masz już podobny trening” | lokalna Astra |
 | `one/serwer.mjs` | podobne wpisy w odmowie | lokalna Astra |
+| `one/terminy.mjs` | kopia tygodnia przyjmuje dwa równe treningi jednego dnia i rozróżnia treningi po minutach | lokalna Astra |
 | `one/styl.css` | opis trenera w tygodniu tak, jak go napisał, a nie wersalikami | lokalna Astra |
-| `one/mutacje-ix.mjs` | jeden wzorzec mutacji po zmianie `bramka-fit` | lokalna Astra |
+| `one/mutacje-ix.mjs` | trzy wzorce. Dwa z nich nie pasowały już do kodu `827e8972`, więc zestaw stawał w połowie | lokalna Astra |
 
 ## 7. Gdzie szukałbym błędów
 

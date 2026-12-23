@@ -150,6 +150,7 @@ Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek poł
 | Powrót i ponowne wczytanie zmieniały wynik akcji zakończonej wcześniej | zmieniona historia | przejście |
 | Podobny trening w dzienniku One kończył się odmową bez wyjścia | drugi trening dnia nie do zapisania | dziennik One |
 | Wskazówkę, którą trener dodał w One, nadpisywała późniejsza zmiana ze starej aplikacji | znikają słowa trenera | przejście × RA3-tydzien |
+| Tygodnia z dwoma równymi treningami jednego dnia nie dało się skopiować | plan od nowa dla każdego, kto trenuje dwa razy dziennie | plan trenera w One |
 | Zdjęć i awatarów nie dało się przenieść poleceniem | w dniu przejścia zniknęłyby zdjęcia | Heritage Complete × przejście |
 | Tester nigdzie nie widział regulaminu ani polityki prywatności | wejście bez informacji o danych | wejście do One, także RC2 |
 | Odrzucona aktualizacja nie mówiła dlaczego, a serwer Bety sprzed zgody nie przechodził na wydanie ze zgodą | niejasny komunikat w dniu otwarcia | instalator, także `10d65d1d` |
@@ -160,6 +161,7 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 
 | Czego nie ma w RC3 | Beta bez tego? | Kto |
 |---|---|---|
+| Wskazanie, który zadany bieg zalicza ten trening, gdy trener zadał dwa jednego dnia. One nie zgaduje i oba pokazuje bez wyniku, tak jak stara aplikacja | tak, kilometry liczą się oba | lokalna Astra |
 | Opis i treningi bez biegu w planach, które trener zadał jeszcze w starej aplikacji. Do kalendarza One wchodzi z nich dzień, rodzaj i dystans, reszta jest w historii | tak, trener zadaje następny tydzień już w One | Klaudiusz |
 | Powiadomienia na telefon. Jest tylko skrzynka w aplikacji | tak, jeśli testerzy o tym wiedzą | lokalna Astra i Klaudiusz, po decyzji |
 | Zgoda na dane o zdrowiu | **nie**, dopóki One przyjmuje tętno, odczucia albo posiłki | decyzja Filipa, potem Klaudiusz |

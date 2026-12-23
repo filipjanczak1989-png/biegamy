@@ -60,6 +60,16 @@ test('kopia tygodnia niesie opis i minuty, omija dzień wolny odbiorcy, a cofni�
   assert.deepEqual(po.odwolane.map(w=>w.opis).sort(),siedem().map(w=>w.opis),'odwołany trening zachowuje słowa trenera')
 })
 
+test('dwa treningi jednego dnia, także co do metra równe, dają się skopiować, a ten sam blok nie wchodzi drugi raz',async t=>{
+  const x=await swiat(t),{tr,zlec,stan}=await trener(x),rower=minuty=>({typ:'Rower',metry:null,minuty})
+  const kopiuj=(q={})=>x.st('kopiujBiegi',{cel:'ania',wersja:4,id:[1,2,3,4],dni:7,doKogo:[{cel:'ela',wersja:1}],...q},tr)
+  for(const [wersja,w] of [{metry:10000},{metry:10000},rower(30),rower(45)].entries())assert.equal(await zlec(jeden(1,{wersja,...w})),200)
+  assert.equal(await zlec({...jeden(8,{wersja:0,...rower(20)}),cel:'ela'}),200)
+  assert.equal(await kopiuj(),200)
+  assert.deepEqual((await stan('ela')).plan.map(w=>w.metry??w.minuty).sort((a,b)=>a-b),[20,30,45,10000,10000],'inny czas to inny trening')
+  assert.equal(await kopiuj({id:[1],doKogo:[{cel:'ela',wersja:5}]}),409,'ten bieg jest tam już zaplanowany')
+})
+
 test('trening bez biegu nie zalicza się biegiem, a ręczny bieg od razu widać w planie i w społeczności',async t=>{
   const x=await swiat(t),{zlec}=await trener(x),ania=await x.wejdz('ania'),utc=SRODA-3*H,sroda='2026-12-23'
   await zlec(jeden(0,{wersja:0,data:sroda,typ:'Rower',metry:null,minuty:60}))

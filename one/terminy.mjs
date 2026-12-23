@@ -321,8 +321,8 @@ export function terminy(db,wycofajImport,wlasnyFit){
         wymagaj(w&&w.decyzja!=='odwołano',409)
         return {...w,data:przesun(w.data,q.dni)}
       })
-      // Nie dubluj jednostek przy nakładaniu się bloków.
-      const sygnatura=w=>[w.data,w.typ,w.metry,czasPlanu(w)].join('/')
+      // Nie dubluj jednostek przy nakładaniu się bloków. Dwa równe treningi jednego dnia w samym bloku to nadal dwa treningi.
+      const sygnatura=w=>[w.data,w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')
       const czas=Date.now()
       for(const a of cele){
         wymagaj((lista.get(...a.klucz)?.wersja??0)===a.wersja,409)
@@ -331,7 +331,6 @@ export function terminy(db,wycofajImport,wlasnyFit){
         for(const w of wpisy){
           wolnyDzien(aktywne.all(...a.klucz),{...w,id:null})
           wymagaj(!zajete.has(sygnatura(w)),409)
-          zajete.add(sygnatura(w))
           nr++
           dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry??0,czas,'zapis')
           szczegoly(a.klucz,nr,w)

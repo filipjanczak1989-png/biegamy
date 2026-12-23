@@ -549,6 +549,8 @@ const lista=[
   ["../bramka-fit.mjs","      if(znany){\n        wymagaj(znany.wersje.at(-1).aktywny,409)\n        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca","      if(znany)return {id,powtorzenie:true}\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca",'ra3-tydzien.test.mjs'],
   ["../bramka-fit.mjs","        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca","        return {id,powtorzenie:true}\n      }\n      zapisz(k,{...w,nazwa:'',odbiorca",M],
   ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],
+  ["../terminy.mjs","w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')","w.typ,w.metry,czasPlanu(w)].join('/')",M],
+  ["../terminy.mjs","          wymagaj(!zajete.has(sygnatura(w)),409)\n","          wymagaj(!zajete.has(sygnatura(w)),409)\n          zajete.add(sygnatura(w))\n",M],
   ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
