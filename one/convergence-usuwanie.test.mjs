@@ -14,7 +14,7 @@ import {zwyciezca} from './heritage/postep.mjs'
 // Zegarek włączony na sucho: tabele powstają, a z niczym się nie łączy.
 const ZEGAREK={ustawienia:{klient:'proba',sekret:'sekret-proby',powrot:'http://127.0.0.1:1/zegarek',klucz:Buffer.alloc(32,7),adresy:{zgoda:'http://127.0.0.1:1/z',zeton:'http://127.0.0.1:1/t',api:'http://127.0.0.1:1/api'}}}
 const OLA='kx7oiaoiaoia2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
-const kan=(kto,co)=>'KANAREK-'+kto.slice(1,3)+'-'+co
+const kan=(kto,co)=>'KANAREK-'+kto.slice(1,3)+'-'+co,imie=kto=>'Imię '+kto.slice(1,3)
 const baza=(plik,fn)=>{const db=new DatabaseSync(plik);try{return fn(db)}finally{db.close()}}
 const wiersze=(db,t,w)=>{for(const x of w){const k=Object.keys(x);db.prepare(`INSERT INTO ${t}(${k.join()}) VALUES(${k.map(()=>'?').join()})`).run(...Object.values(x))}}
 function osoba(pliki,k,druga,nr){
@@ -38,6 +38,12 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1}])
     wiersze(db,'intervals_aktywnosci',[{...o,id:'i'+nr,stan:'inna',podpis:'p',dzien:'2026-12-20',dane:JSON.stringify({nazwa:'Rower',urzadzenie:K('zegarek')})}])
     wiersze(db,'intervals_zgody',[{stan:'skrot-'+nr,...o,ujawnienie:'intervals-1',wygasa:1}])
+    // Historia z BiegaMy.run: własny trening, wiadomość od drugiej osoby i komentarz u niej.
+    const dawny=(konto,rodzaj,inny,dane)=>({org:ORG,konto,rodzaj,id:rodzaj+'-'+nr,dzien:'2026-05-01',inny,stan:'historia',odcisk:'o',dane:JSON.stringify(dane)})
+    wiersze(db,'dawne',[dawny(k,'trening',null,{typ:'Spokojny',metry:5000,komentarz:K('dawny trening'),bieg:{id:K('numer wewnętrzny')}}),dawny(k,'wiadomosc',null,{od:'trener',tresc:K('dawna od trenera')}),
+      dawny(k,'rozmowa',druga,{od:imie(druga),z:imie(druga),tresc:kan(druga,'dawna wiadomość')}),dawny(druga,'komentarz',k,{od:imie(k),tresc:K('dawny komentarz')})])
+    wiersze(db,'dawne_osoby',[{...o,zrodlo:K('dawny profil'),trener:TOM,stan:'gotowe',czas:1}])
+    wiersze(db,'dawne_rekordy',[{org:ORG,tabela:'training_logs',klucz:K('dawny rekord'),konto:k,los:'bieg',odcisk:'o'}])
     wiersze(db,'kopie_planow',[{org:ORG,trener:TOM,zrodlo:k,parametry:JSON.stringify({cel:k,doKogo:[{cel:druga,wersja:1}]})}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
@@ -168,7 +174,9 @@ test('usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali n
   const ewy=x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,v.filter(y=>y.includes('KANAREK-y7-'))]).filter(([,v])=>v.length))
   const roznice=Object.entries(ewy(przed)).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(ewy(stan)[k])).map(([k])=>k)
   // Migawka jest jednym dokumentem obu osób. Komentarz Ewy pod wpisem Oli znika razem z wpisem i decyzją o nim.
-  assert.deepEqual(roznice.sort(),['heritage.hv_komentarze','heritage.hv_moderacja','serie.migawka'])
+  // Z dawnej historii znikają rozmowy i komentarze, w których była Ola.
+  assert.deepEqual(roznice.sort(),['heritage.hv_komentarze','heritage.hv_moderacja','klub.dawne','serie.migawka'])
+  assert.deepEqual(stan['klub.dawne'].map(x=>JSON.parse(x)).map(x=>[x.konto,x.rodzaj]).sort(),[[EWA,'trening'],[EWA,'wiadomosc']])
   const m=JSON.parse(JSON.parse(stan['serie.migawka'][0]).dane)
   assert.deepEqual([m.profile.map(p=>p.zakres),m.odmowy.map(o=>o.konto),m.wizyty.length],[[6],[EWA],3])
   assert.ok(m.wizyty[0].klient.startsWith('byly-')&&m.wizyty[0].klient===m.wizyty[1].klient&&m.wizyty[2].klient===EWA,'liczby zajęć zostają pod losowym znakiem')
@@ -227,10 +235,10 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil'])assert.ok(tekst.includes(kan(OLA,co)),co)
   assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
-  for(const cudze of [EWA,TOM,OLA,'KANAREK-y7-','komentarz pod wpisem wpis-5','Wpis trenera'])assert.ok(!tekst.includes(cudze),cudze)
+  for(const cudze of [EWA,TOM,OLA,'KANAREK-y7-',imie(EWA),'numer wewnętrzny','komentarz pod wpisem wpis-5','Wpis trenera'])assert.ok(!tekst.includes(cudze),cudze)
   const sekcja=n=>kopia.find(x=>x.sekcja.startsWith(n))?.wiersze
   assert.deepEqual(sekcja('Znajomi').map(r=>[r.rodzaj,r.od,r.do]),[['obserwuj','Ty','osoba 1'],['obserwuj','osoba 1','Ty'],['blok','Ty','osoba 1']],'blokada założona przez kogoś innego nie trafia do kopii')
   const p=sekcja('Pojedynki')[0]

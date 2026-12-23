@@ -1,0 +1,297 @@
+import {createHash} from 'node:crypto'
+import {DatabaseSync} from 'node:sqlite'
+import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {plikiW} from '../hosting/kopie.mjs'
+import {TABELE,WYCHODZACE} from './mapa-zrodla.mjs'
+import {numeryPowrotu} from './powrot.mjs'
+
+// Rozliczenie przejścia. Czyta paczkę i bazy One, niczego nie zapisuje. Świadomie nie używa przekładu ani raportu z wczytania:
+// liczy od nowa, więc wykrywa też błąd w samym narzędziu. Pusta lista problemów to warunek przełączenia ludzi na One.
+const DOBA=86400000,dzienW=x=>new Date(x).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+const sekundy=t=>{const c=/^(?:(\d+):)?(\d+):(\d\d)$/.exec(String(t??'').trim());return c?Number(c[1]??0)*3600+Number(c[2])*60+Number(c[3]):null}
+const metry=km=>Math.round(Number(km??0)*1000)
+const tekst=x=>typeof x==='string'?x.trim():''
+const suma=(l,f)=>l.reduce((a,x)=>a+f(x),0)
+const wgKlucza=(l,k)=>new Map(l.map(x=>[k(x),x]))
+const grupy=(l,k)=>{const m=new Map();for(const x of l)m.has(k(x))?m.get(k(x)).push(x):m.set(k(x),[x]);return m}
+const ZNACZNIK='__badge__'
+
+export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
+  const d=paczka.dane,teraz=Date.parse(paczka.manifest.wykonano),problemy=new Map(),liczby={}
+  const problem=(kod,przyklad)=>{const p=problemy.get(kod)??{kod,ile:0,przyklady:[]};p.ile++;if(p.przyklady.length<5)p.przyklady.push(przyklad);problemy.set(kod,p)}
+  const sprawdz=(ok,kod,przyklad)=>{if(!ok)problem(kod,przyklad)}
+  const pliki=plikiW(katalog),bazy=Object.fromEntries(['genesis','klub','heritage','proba','serie'].map(n=>[n,new DatabaseSync(pliki[n],{readOnly:true,timeout:5000})]))
+  const czytaj=(n,sql,...a)=>bazy[n].prepare(sql).all(...a),j=w=>({...w,dane:JSON.parse(w.dane)})
+  try{
+    // 1. Konta.
+    const usuniete=u=>u.deleted_at!=null||/^(infinity|9999)/.test(u.banned_until??''),czas=x=>x==null?0:Date.parse(x)
+    const profile=grupy([...d.athletes].filter(a=>a.user_id).sort((a,b)=>czas(a.created_at)-czas(b.created_at)||(a.id<b.id?-1:1)),a=>a.user_id)
+    const odcisk=sub=>createHash('sha256').update('podmiot\nbiegamy\n'+sub).digest('hex')
+    const powiazania=new Map(czytaj('genesis',"SELECT odcisk,konto FROM g_powiazania WHERE dostawca='biegamy'").map(r=>[r.odcisk,r.konto])),przeszli=new Set(czytaj('genesis',"SELECT klucz FROM g_migracje WHERE zrodlo='biegamy-run' AND klucz LIKE 'osoba/%'").map(r=>r.klucz.slice(6)))
+    const skad=wgKlucza(czytaj('klub','SELECT konto,zrodlo,stan FROM dawne_osoby WHERE org=?',org),r=>r.konto),nazwyKont=new Map(czytaj('genesis','SELECT id,nazwa FROM g_konta').map(r=>[r.id,r.nazwa]))
+    const konto=new Map(),wedlugLogowania=new Map(),decyzje={bezLogowania:0,drugiProfil:0,zawieszone:0,innaFala:0,usunieteWOne:0}
+    for(const a of d.athletes)if(!a.user_id||!d['auth.users'].some(u=>u.id===a.user_id))decyzje.bezLogowania++
+    for(const u of d['auth.users']){
+      const p=profile.get(u.id)??[],k=powiazania.get(odcisk(u.id))
+      if(usuniete(u)){sprawdz(!k,'usunięta osoba ma konto w One',p[0]?.id);continue}
+      if(!p.length)continue
+      decyzje.drugiProfil+=p.length-1
+      if(czas(u.banned_until)>teraz){decyzje.zawieszone++;sprawdz(!k,'zawieszona osoba ma konto w One',p[0].id);continue}
+      if(fala&&!fala.has(p[0].id)&&!k){decyzje.innaFala++;continue}
+      if(!k&&przeszli.has(odcisk(u.id))){decyzje.usunieteWOne++;continue}
+      if(!k){problem('osoba bez konta w One',p[0].id);continue}
+      if(skad.get(k)?.zrodlo!==p[0].id){problem('konto wskazuje inny profil niż stara aplikacja',p[0].id);continue}
+      sprawdz(![...konto.values()].includes(k),'jedno konto One dla dwóch osób',p[0].id)
+      konto.set(p[0].id,k)
+      wedlugLogowania.set(u.id,p[0].id)
+    }
+    liczby.osoby={wOne:konto.size,...decyzje}
+    for(const [k,r] of skad)sprawdz([...konto.values()].includes(k),'konto z przejścia bez osoby w paczce',r.zrodlo)
+    const role=grupy(czytaj('genesis',"SELECT konto,rola FROM g_czlonkostwa WHERE org=? AND stan='aktywne'",org),r=>r.konto),relacje=grupy(czytaj('genesis',"SELECT zawodnik,trener FROM g_relacje WHERE org=? AND stan='aktywna'",org),r=>r.zawodnik)
+    const zgody=czytaj('genesis','SELECT zawodnik,odbiorca,zakres,wersja,stan,tekst FROM g_zgody WHERE org=? ORDER BY wersja',org),trenerzy=new Set(d.coaches.map(c=>c.id))
+    const profil=wgKlucza(d.athletes,a=>a.id),ma=(k,r)=>(role.get(k)??[]).some(x=>x.rola===r)
+    for(const [ath,k] of konto){
+      const a=profil.get(ath),t=konto.get(wedlugLogowania.get(a.coach_id)),oczekiwany=t&&t!==k&&trenerzy.has(a.coach_id)?t:null
+      sprawdz(ma(k,'zawodnik'),'brak roli zawodnika',ath)
+      sprawdz(ma(k,'trener')===trenerzy.has(a.user_id),'rola trenera niezgodna ze starą bazą',ath)
+      const obecni=(relacje.get(k)??[]).map(r=>r.trener)
+      sprawdz(obecni.length===(oczekiwany?1:0)&&(!oczekiwany||obecni[0]===oczekiwany),'inny trener niż w starej aplikacji',ath)
+      const prosba=d.prosby_trenera.some(p=>p.athlete_id===ath&&p.coach_id===a.coach_id&&p.status==='przyjeta')
+      const przeniesione=zgody.filter(z=>z.zawodnik===k&&z.tekst==='biegamy-prosba-trenera-v1'&&z.stan==='udzielona')
+      sprawdz(!przeniesione.length||prosba&&przeniesione.every(z=>z.odbiorca===oczekiwany&&['plan','treningi'].includes(z.zakres)),'zgoda bez udokumentowanej prośby',ath)
+      sprawdz(!prosba||!oczekiwany||['plan','treningi'].every(z=>przeniesione.some(x=>x.zakres===z)),'zagubiona udokumentowana zgoda',ath)
+      sprawdz(nazwyKont.get(k)&&!nazwyKont.get(k).includes('@'),'nieprawidłowa nazwa konta',ath)
+    }
+
+    // 2. Treningi: każdy stary trening dokładnie raz, z tą samą treścią, i ten sam licznik kilometrów co w starej aplikacji.
+    const wHistorii=grupy(czytaj('klub','SELECT konto,rodzaj,id,dzien,inny,stan,dane FROM dawne WHERE org=?',org).map(j),r=>r.konto)
+    const importy=new Map()
+    for(const r of czytaj('klub','SELECT konto,dostawca,id,wersja,zapis FROM przyjete_importy WHERE org=? ORDER BY konto,dostawca,id,wersja',org)){
+      const k=r.konto+'\n'+r.dostawca+'\n'+r.id
+      if(!importy.has(k))importy.set(k,[])
+      importy.get(k).push(JSON.parse(r.zapis))
+    }
+    const stareTreningi=grupy(d.training_logs,l=>l.athlete_id),stareSumy=wgKlucza(paczka.wyliczenia.biegi,b=>b.zawodnik),bilans=[]
+    // Rekordy, które powstały w One i wróciły do starej bazy: w One żyją dalej u siebie, więc nie mają drugiego zapisu w historii.
+    const wlasne=numeryPowrotu(bazy.klub,org)
+    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,tylkoHistoria:0,duplikaty:0,zOne:0}
+    for(const [ath,k] of konto){
+      const stare=(stareTreningi.get(ath)??[]).filter(l=>!tekst(l.training_type).startsWith(ZNACZNIK)),moje=wHistorii.get(k)??[],nowe=wgKlucza(moje.filter(r=>r.rodzaj==='trening'),r=>r.id)
+      sprawdz(nowe.size===moje.filter(r=>r.rodzaj==='trening').length,'trening dwa razy w historii',ath)
+      const b={osoba:ath,staraKm:0,dziennikKm:0,czekaKm:0,powody:{}}
+      t0.wPaczce+=stare.length
+      for(const l of stare){
+        if(wlasne.has(l.id)){const m=isRunType(l.training_type)?metry(l.distance_km):0;t0.zOne++;b.staraKm+=m;b.dziennikKm+=m;continue}
+        const r=nowe.get(l.id)
+        if(!r){problem('brakujący trening',l.id);continue}
+        nowe.delete(l.id)
+        const m=metry(l.distance_km),s=sekundy(l.duration),bieg=r.dane.bieg,run=isRunType(l.training_type)&&m>0
+        sprawdz((r.dane.metry??0)===m&&tekst(l.training_type)===(r.dane.typ??'')&&tekst(l.comment)===(r.dane.komentarz??'')&&tekst(l.coach_comment)===(r.dane.trener??'')&&(s===null||s===0||r.dane.czas===s),'zmieniona treść treningu',l.id)
+        if(run)b.staraKm+=m
+        if(['dziennik','czeka'].includes(r.stan)){
+          const wersje=importy.get(k+'\n'+bieg?.dostawca+'\n'+bieg?.id)
+          sprawdz(run&&bieg.metry===m&&bieg.czas>0&&(s===null||bieg.czas===s)&&bieg.utc<=teraz,'bieg niezgodny ze starym wpisem',l.id)
+          sprawdz(bieg.dostawca==='intervals'?bieg.id===l.external_id:bieg.id===l.id,'bieg z cudzym numerem',l.id)
+          // Start: ten sam co w starej bazie albo cofnięty o przesunięcie polskiego czasu (wpisy z zegarka sprzed poprawki godzin).
+          const roznica=Date.parse(l.logged_at)-bieg.utc,polskie=(Date.parse(new Date(bieg.utc).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw'}).replace(' ','T')+'Z')-Math.floor(bieg.utc/1000)*1000)
+          sprawdz(Math.abs(roznica)<1000||l.source==='intervals'&&Math.abs(roznica-polskie)<1000,'przesunięty start biegu',l.id)
+          sprawdz(r.dzien===dzienW(bieg.utc),'bieg w złym dniu',l.id)
+          if(r.stan==='czeka'){t0.czeka++;b.czekaKm+=m;sprawdz(!wersje||bieg.dostawca==='intervals','bieg czeka, a jest już w dzienniku',l.id);continue}
+          t0.wDzienniku++
+          b.dziennikKm+=m
+          if(!wersje){problem('bieg zniknął z dziennika',l.id);continue}
+          uzyte.add(k+'\n'+bieg.dostawca+'\n'+bieg.id)
+          const w=wersje[0]
+          sprawdz(wersje.length>1||w.metry===m&&w.czas===bieg.czas&&Math.abs(w.utc-bieg.utc)<=120000&&w.dzien===r.dzien,'bieg w dzienniku ma inne liczby',l.id)
+        }else{
+          const p=r.dane.powod,naKm=m&&(r.dane.czas??0)*1000/m
+          const slusznie={'nie-bieg':!isRunType(l.training_type),'bez-dystansu':isRunType(l.training_type)&&!m,'bez-czasu':run&&!r.dane.czas,'czas-watpliwy':run&&(naKm<90||naKm>3600),przyszlosc:run&&Date.parse(l.logged_at)>teraz,'ze-stravy':/strava/i.test((l.source??'')+(l.external_source??''))}[p]
+          if(p==='duplikat'){
+            t0.duplikaty++
+            const para=stare.find(x=>x.id===r.dane.duplikat),druga=para&&moje.find(x=>x.rodzaj==='trening'&&x.id===para.id)
+            sprawdz(para&&['dziennik','czeka'].includes(druga?.stan)&&(para.external_id===l.external_id||druga.dzien===r.dzien&&isRunType(para.training_type)===isRunType(l.training_type)&&Math.round(metry(para.distance_km)/100)===Math.round(m/100)&&
+              Math.abs(sekundy(para.duration)-s)<=Math.max(120,.1*Math.max(sekundy(para.duration),s))),'trening uznany za duplikat bez pary',l.id)
+          }else{t0.tylkoHistoria++;sprawdz(slusznie===true,'trening pominięty bez powodu',l.id)}
+          if(run)b.powody[p]=(b.powody[p]??0)+m
+        }
+      }
+      for(const id of nowe.keys())problem('trening, którego nie było w starej bazie',id)
+      const stara=stareSumy.get(ath)
+      sprawdz(Math.abs(metry(stara?.km)-b.staraKm)<1,'suma kilometrów inna niż w starej aplikacji',ath)
+      sprawdz(b.staraKm===b.dziennikKm+b.czekaKm+suma(Object.values(b.powody),x=>x),'kilometry bez wyjaśnienia',ath)
+      if(b.staraKm)bilans.push(b)
+    }
+    const dostawcy=grupy([...importy.keys()],k=>k.split('\n')[1])
+    for(const k of dostawcy.get('biegamy')??[])sprawdz(uzyte.has(k),'bieg w dzienniku bez źródła',k.split('\n')[2])
+    liczby.zegarekWOne=(dostawcy.get('intervals')??[]).filter(k=>!uzyte.has(k)).length
+    // Duplikaty, które zostały w dzienniku. Dopuszczalne są tylko pary, które przeszły świadomie jako osobne.
+    const wpisy=grupy([...importy].filter(([,v])=>v.at(-1).aktywny).map(([k,v])=>({konto:k.split('\n')[0],pierwszy:v[0],...v.at(-1)})),w=>w.konto+'\n'+w.dzien)
+    let pary=0
+    for(const g of wpisy.values())for(let i=0;i<g.length;i++)for(let n=i+1;n<g.length;n++){
+      const [a,b]=[g[i],g[n]],zachodza=Math.abs(a.utc-b.utc)<=120000||a.utc<b.utc+b.czas*1000&&b.utc<a.utc+a.czas*1000,reczny=[a,b].some(x=>x.dostawca==='biegamy'&&x.zrodlo==='recznie')
+      if(!zachodza&&!(reczny&&Math.round(a.metry/100)===Math.round(b.metry/100)&&Math.abs(a.czas-b.czas)<=Math.max(120,.1*Math.max(a.czas,b.czas))))continue
+      pary++
+      sprawdz([a,b].some(x=>x.pierwszy.decyzja?.wybor==='osobny'),'powtórzony bieg w dzienniku bez decyzji',a.id+' '+b.id)
+    }
+    liczby.paryDoSprawdzenia=pary
+
+    // 3. Plany.
+    const poniedzialek=(x=>{const n=new Date(x+'T12:00Z');n.setUTCDate(n.getUTCDate()-(n.getUTCDay()+6)%7);return n.toISOString().slice(0,10)})(dzienW(teraz))
+    const kalendarz=new Map(czytaj('klub','SELECT konto,trener,id,wersja,data,typ,metry,decyzja FROM plan_biegow WHERE org=? ORDER BY wersja',org).map(r=>[r.konto+'\n'+r.trener+'\n'+r.id,r]))
+    const p0=liczby.plany={wPaczce:0,wKalendarzu:0,tylkoHistoria:0}
+    const planWierszy=new Map()
+    for(const t of d.trainings){
+      const k=konto.get(t.athlete_id)
+      if(!k||wlasne.has(t.id))continue
+      p0.wPaczce++
+      const r=(wHistorii.get(k)??[]).find(x=>x.rodzaj==='plan'&&x.id===t.id)
+      if(!r){problem('brakujący plan',t.id);continue}
+      planWierszy.set(k,(planWierszy.get(k)??0)+1)
+      sprawdz((r.dane.metry??0)===metry(t.distance_km)&&tekst(t.description)===(r.dane.opis??'')&&tekst(t.pace)===(r.dane.tempo??'')&&r.dzien===String(t.date).slice(0,10),'zmieniona treść planu',t.id)
+      const autor=konto.get(wedlugLogowania.get(t.coach_id))??(t.plan_source==='coach'&&!t.coach_id?konto.get(wedlugLogowania.get(profil.get(t.athlete_id).coach_id)):null)
+      const powinien=autor&&autor!==k&&(trenerzy.has(t.coach_id)||!t.coach_id)&&String(t.date).slice(0,10)>=poniedzialek&&t.status==='planned'&&isRunType(t.type)&&metry(t.distance_km)>0
+      const nr=/^kalendarz\/(\d+)$/.exec(r.stan)?.[1]
+      if(powinien){
+        const w=nr&&kalendarz.get(k+'\n'+autor+'\n'+nr)
+        if(!w){problem('plan nie trafił do kalendarza One',t.id);continue}
+        p0.wKalendarzu++
+        sprawdz(w.wersja!==w.id||w.data===r.dzien&&w.metry===metry(t.distance_km),'inny bieg w kalendarzu One',t.id)
+      }else{p0.tylkoHistoria++;sprawdz(!nr,'w kalendarzu One jest bieg, którego nie powinno być',t.id)}
+    }
+    for(const [k,l] of wHistorii)sprawdz(l.filter(r=>r.rodzaj==='plan').length===(planWierszy.get(k)??0),'plan, którego nie było w starej bazie',skad.get(k)?.zrodlo)
+
+    // 4. Odznaki: ta sama data, żadnej zgubionej i żadnej dodanej przy okazji.
+    const medale=new Map(czytaj('heritage','SELECT konto,id,nr,czas FROM heritage_medale WHERE org=?',org).map(r=>[r.konto+'\n'+r.id,r])),oczekiwane=new Map(),o0=liczby.odznaki={zDawnaData:0,dawne:0}
+    const zdobycia=[...d.achievements.map(a=>({ath:a.athlete_id,id:a.badge_id,czas:Date.parse(a.earned_at),rekord:a.id})),
+      ...d.training_logs.filter(l=>tekst(l.training_type).startsWith(ZNACZNIK)).map(l=>({ath:l.athlete_id,id:l.training_type.slice(ZNACZNIK.length),czas:Date.parse(l.logged_at),rekord:l.id,znacznik:true}))]
+    for(const z of zdobycia){
+      const k=konto.get(z.ath)
+      if(!k||z.znacznik&&d.achievements.some(a=>a.athlete_id===z.ath&&a.badge_id===z.id))continue
+      const klucz=k+'\n'+z.id
+      if(medale.has(klucz))oczekiwane.set(klucz,Math.min(z.czas,oczekiwane.get(klucz)??Infinity))
+      else if((wHistorii.get(k)??[]).some(r=>r.rodzaj==='odznaka'&&r.id===z.rekord&&r.dane.odznaka===z.id))o0.dawne++
+      else problem('brakująca odznaka',z.rekord)
+    }
+    for(const [klucz,c] of oczekiwane){o0.zDawnaData++;sprawdz(medale.get(klucz).czas===c,'odznaka z inną datą',klucz.split('\n')[1])}
+    for(const [klucz,m] of medale)sprawdz(m.nr>=0||oczekiwane.has(klucz),'odznaka, której nie było w starej bazie',m.id)
+
+    // 5. Społeczność.
+    const hv=t=>new Map(czytaj('heritage','SELECT id,rodzic,dane FROM hv_'+t+' WHERE org=?',org).map(r=>[r.id,{...JSON.parse(r.dane),rodzic:r.rodzic}]))
+    const [ludzie,rel,posty,kom,pojedynki]=['osoby','relacje','wpisy','komentarze','pojedynki'].map(hv),s0=liczby.spolecznosc={wpisy:0,komentarze:0,brawa:0,znajomosci:0,obserwacje:0,blokady:0,pojedynki:0}
+    for(const [ath,k] of konto){
+      const o=ludzie.get(k)
+      if(!o){problem('brak profilu społeczności',ath);continue}
+      sprawdz(profil.get(ath).is_public===true||o.widok==='prywatny','prywatny profil stał się widoczny',ath)
+      sprawdz(!o.nazwa.includes('@')&&!(profil.get(ath).full_name??'').trim().split(/\s+/).slice(1).some(x=>x.length>2&&o.nazwa.includes(x)),'profil społeczności pokazuje więcej niż imię',ath)
+    }
+    const blok=new Set(d.blokady.map(b=>[b.blokujacy_id,b.zablokowany_id].sort().join('\n')))
+    for(const w of d.wpisy){
+      const k=konto.get(w.athlete_id),x=posty.get(w.id)
+      if(!k||!tekst(w.tresc)){sprawdz(!x,'wpis osoby, która nie przechodzi',w.id);continue}
+      if(!x){problem('brakujący wpis',w.id);continue}
+      s0.wpisy++
+      sprawdz(x.autor===k&&(x.edytowano||x.tresc===tekst(w.tresc))&&x.kiedy===Date.parse(w.created_at),'zmieniony wpis',w.id)
+      sprawdz(w.ukryty_at==null||x.ukryty===true,'ukryty wpis znów jest widoczny',w.id)
+      sprawdz(profil.get(w.athlete_id).is_public===true||x.widok==='prywatny','wpis z prywatnego profilu jest widoczny',w.id)
+    }
+    for(const c of d.wpisy_komentarze){
+      const k=konto.get(c.athlete_id),x=kom.get(c.id)
+      if(!k||!tekst(c.tresc)||!posty.has(c.wpis_id)){sprawdz(!x,'komentarz osoby, która nie przechodzi',c.id);continue}
+      if(!x){problem('brakujący komentarz',c.id);continue}
+      s0.komentarze++
+      sprawdz(x.autor===k&&x.tresc===tekst(c.tresc)&&x.rodzic===c.wpis_id&&(c.ukryty_at==null||x.ukryty===true),'zmieniony komentarz',c.id)
+    }
+    const brawa=new Set(czytaj('heritage','SELECT wpis,kto FROM hv_reakcje WHERE org=?',org).map(r=>r.wpis+'\n'+r.kto))
+    for(const b of d.spolecznosc_brawa)if(b.klucz.startsWith('p:')&&konto.has(b.kto)&&konto.has(b.komu)&&posty.has(b.klucz.slice(2))&&b.kto!==b.komu){s0.brawa++;sprawdz(brawa.has(b.klucz.slice(2)+'\n'+konto.get(b.kto)),'brakujące brawo',b.id)}
+    const zwiazek=(typ,a,b)=>[...rel.values()].filter(r=>r.typ===typ&&r.od===a&&r.do===b)
+    for(const b of d.blokady)if(konto.has(b.blokujacy_id)&&konto.has(b.zablokowany_id)){s0.blokady++;sprawdz(zwiazek('blok',konto.get(b.blokujacy_id),konto.get(b.zablokowany_id)).length===1,'zgubiona blokada',b.blokujacy_id)}
+    for(const f of d.friendships){
+      const [a,b]=[konto.get(f.requester_id),konto.get(f.addressee_id)]
+      if(!a||!b||a===b)continue
+      const zablokowani=blok.has([f.requester_id,f.addressee_id].sort().join('\n')),x=rel.get(f.id)
+      if(zablokowani){sprawdz(!x,'znajomość osób, które się zablokowały',f.id);continue}
+      if(f.status!=='accepted')continue
+      s0.znajomosci++
+      sprawdz(zwiazek('znajomi',a,b).length+zwiazek('znajomi',b,a).length===1,'brakująca znajomość',f.id)
+    }
+    const obserwuje=new Set()
+    for(const f of d.follows){
+      const [a,b]=[konto.get(f.follower_id),konto.get(f.following_id)]
+      if(!a||!b||a===b||obserwuje.has(a+b)||blok.has([f.follower_id,f.following_id].sort().join('\n')))continue
+      obserwuje.add(a+b)
+      s0.obserwacje++
+      sprawdz(zwiazek('obserwuj',a,b).length===1,'brakujące obserwowanie',f.id)
+    }
+    for(const p of d.duels)if(p.status==='finished'&&konto.has(p.challenger_id)&&konto.has(p.opponent_id)){
+      const x=pojedynki.get(p.id),zwyciezca=p.winner_id===p.challenger_id?'autor':p.winner_id===p.opponent_id?'adresat':null
+      s0.pojedynki++
+      sprawdz(x?.stan==='koniec'&&x.a===Number(p.challenger_score??0)&&x.b===Number(p.opponent_score??0)&&(x.wygrana??null)===zwyciezca,'zgubiony albo zmieniony pojedynek',p.id)
+    }
+
+    // 6. Zawody, wyniki, rozmowy, akcje. Kilometry akcji policzyła stara baza własną funkcją.
+    const wydarzenia=new Map(czytaj('klub','SELECT rodzaj,id,dzien,dane FROM dawne_wydarzenia WHERE org=?',org).map(r=>[r.rodzaj+'/'+r.id,j(r)])),ma1=(ath,rodzaj,id)=>(wHistorii.get(konto.get(ath))??[]).find(r=>r.rodzaj===rodzaj&&r.id===String(id))
+    const w0=liczby.wydarzenia={zawody:0,zapisy:0,wyniki:0,rekordy:0,akcje:0,udzialy:0,rozmowy:0}
+    const zawody=new Set()
+    for(const r of d.races)if(r.status==='approved'){const x=wydarzenia.get('zawody/'+r.id);w0.zawody++;zawody.add(r.id);sprawdz(x?.dzien===String(r.date).slice(0,10)&&x.dane.nazwa===tekst(r.name),'brakujące zawody',r.id)}
+    for(const z of d.race_signups)if(konto.has(z.athlete_id)&&zawody.has(z.race_id)){w0.zapisy++;sprawdz(ma1(z.athlete_id,'zapis',z.id)?.dane.zawody===z.race_id,'brakujący zapis na zawody',z.id)}
+    for(const w of d.wyniki_zgloszone)if(konto.has(w.athlete_id)){const x=ma1(w.athlete_id,'wynik',w.id);w0.wyniki++;sprawdz(x&&(x.dane.czas??null)===(w.czas_s??null)&&(x.dane.oficjalny??null)===(w.oficjalny_czas_s??null),'brakujący albo zmieniony wynik',w.id)}
+    for(const ath of konto.keys())for(const pole of ['pb_5k','pb_10k','pb_half','pb_marathon']){const v=tekst(profil.get(ath)[pole]);if(v){w0.rekordy++;sprawdz(ma1(ath,'rekord',pole)?.dane.wynik===v,'brakujący rekord życiowy',ath+' '+pole)}}
+    const kmAkcji=new Map(paczka.wyliczenia.akcje.map(a=>[a.akcja,a.km]))
+    for(const a of d.akcje)if(a.testowa!==true&&a.wystartowala_at){
+      const x=wydarzenia.get('akcja/'+a.id)
+      w0.akcje++
+      sprawdz(x&&x.dane.metry===metry(kmAkcji.get(a.id))&&(x.dane.progi??[]).length===d.akcja_progi.filter(p=>p.akcja_id===a.id&&p.przekroczony_at).length,'akcja bez historii albo z inną sumą',a.slug)
+      for(const w of paczka.wyliczenia.wklady)if(w.akcja===a.id&&konto.has(w.zawodnik)){w0.udzialy++;sprawdz(ma1(w.zawodnik,'akcja',a.id)?.dane.metry===metry(w.km),'zgubiony wkład w akcję',w.zawodnik)}
+    }
+    for(const m of d.messages)if(konto.has(m.athlete_id)&&tekst(m.body)){w0.rozmowy++;sprawdz(ma1(m.athlete_id,'wiadomosc',m.id)?.dane.tresc===tekst(m.body),'zgubiona wiadomość',m.id)}
+    for(const m of d.peer_messages)if(konto.has(m.from_id)&&konto.has(m.to_id)&&tekst(m.body)){w0.rozmowy++;sprawdz([m.from_id,m.to_id].every(x=>ma1(x,'rozmowa',m.id)?.dane.tresc===tekst(m.body)),'zgubiona wiadomość',m.id)}
+
+    const czyjTrening=new Map(d.training_logs.map(l=>[l.id,l.athlete_id]))
+    for(const c of d.log_comments){const kogo=czyjTrening.get(c.log_id);if(konto.has(kogo)&&konto.has(c.athlete_id)&&tekst(c.body)){w0.rozmowy++;sprawdz(ma1(kogo,'komentarz',c.id)?.dane.tresc===tekst(c.body),'zgubiony komentarz pod treningiem',c.id)}}
+
+    // 7. Księga: suma losów zgadza się z liczbą rekordów w każdej tabeli.
+    const ksiega=grupy(czytaj('klub','SELECT tabela,klucz,los FROM dawne_rekordy WHERE org=?',org),r=>r.tabela),k0=liczby.ksiega={rekordow:0,rozliczonych:0,usunieteKonta:0,doDecyzji:0}
+    const logowanie=wgKlucza(d['auth.users'],u=>u.id),bezKonta=new Set(d['auth.users'].filter(usuniete).map(u=>u.id)),plan=wgKlucza(d.training_plans,x=>x.id),tydzien=wgKlucza(d.coach_week_templates,x=>x.id),trening=wgKlucza(d.training_logs,x=>x.id),wpisy1=wgKlucza(d.wpisy,x=>x.id)
+    // Rekord może zostać poza księgą tylko wtedy, gdy wskazuje osobę, której w One nie ma.
+    const wskazane=w=>Object.values({...w,p:plan.get(w.plan_id)?.athlete_id,t:tydzien.get(w.week_template_id)?.coach_id,l:trening.get(w.log_id??tekst(w.klucz).slice(2))?.athlete_id,x:wpisy1.get(w.wpis_id??tekst(w.klucz).slice(2))?.athlete_id}).filter(v=>profil.has(v)&&!konto.has(v)||logowanie.has(v)&&!wedlugLogowania.has(v))
+    for(const t of WYCHODZACE){
+      const znane=new Set((ksiega.get(t)??[]).map(r=>r.klucz)),klucz=w=>TABELE[t].klucz.map(x=>w[x]).join('/')
+      const brak=d[t].filter(w=>!znane.has(['auth.users','coaches'].includes(t)?createHash('sha256').update(klucz(w)).digest('hex'):klucz(w)))
+      k0.rekordow+=d[t].length
+      k0.rozliczonych+=d[t].length-brak.length
+      for(const w of brak){
+        const kto=wskazane(w)
+        if(kto.some(v=>bezKonta.has(v)||bezKonta.has(profil.get(v)?.user_id)))k0.usunieteKonta++
+        else if(kto.length)k0.doDecyzji++
+        else problem('rekord bez losu',t+' '+klucz(w))
+      }
+    }
+
+    // 8. Prywatność: w paczce tylko kolumny z mapy, w One żadnego numeru logowania.
+    for(const t of WYCHODZACE)for(const w of d[t].slice(0,1))for(const kol of Object.keys(w))sprawdz(TABELE[t].kolumny.includes(kol),'kolumna spoza mapy w paczce',t+'.'+kol)
+    const loginy=d['auth.users'].map(u=>u.id)
+    for(const [n,db] of Object.entries(bazy))for(const {name} of db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all())
+      for(const w of db.prepare('SELECT * FROM "'+name+'"').iterate())for(const [kol,v] of Object.entries(w))if(typeof v==='string'&&v.length>=36&&/[0-9a-f]{8}-[0-9a-f]{4}-/.test(v)&&loginy.some(id=>v.includes(id)))problem('numer logowania zapisany w One',n+'.'+name+'.'+kol)
+    return {ok:!problemy.size,problemy:[...problemy.values()],liczby,bilans}
+  }finally{for(const b of Object.values(bazy))b.close()}
+}
+
+const km=m=>(m/1000).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})
+const POWODY={duplikat:'powtórzenia','bez-czasu':'bez czasu','czas-watpliwy':'wątpliwy czas',przyszlosc:'data z przyszłości','ze-stravy':'ze Stravy'}
+// Zestawienie dla człowieka. Osoby występują wyłącznie jako numer profilu.
+export function opis(r){
+  const {liczby:l}=r,w=[]
+  w.push(r.ok?'ROZLICZENIE: ZGODNE':'ROZLICZENIE: NIEZGODNE. Nie przełączaj ludzi na One.')
+  for(const p of r.problemy)w.push('  ✗ '+p.kod+': '+p.ile+' (np. '+p.przyklady.slice(0,3).join(', ')+')')
+  w.push('Osoby w One: '+l.osoby.wOne+'. Do decyzji: bez logowania '+l.osoby.bezLogowania+', drugi profil '+l.osoby.drugiProfil+', zawieszone '+l.osoby.zawieszone+', inna fala '+l.osoby.innaFala+', usunięte w One '+l.osoby.usunieteWOne)
+  w.push('Treningi: '+l.treningi.wPaczce+' = w dzienniku '+l.treningi.wDzienniku+' + czeka na decyzję osoby '+l.treningi.czeka+' + tylko w historii '+l.treningi.tylkoHistoria+' + powtórzenia '+l.treningi.duplikaty+(l.treningi.zOne?' + powstałe w One '+l.treningi.zOne:'')+'. Pary do sprawdzenia: '+l.paryDoSprawdzenia)
+  w.push('Plany: '+l.plany.wPaczce+' = w kalendarzu '+l.plany.wKalendarzu+' + w historii '+l.plany.tylkoHistoria)
+  w.push('Odznaki z dawną datą: '+l.odznaki.zDawnaData+', spoza dzisiejszego katalogu: '+l.odznaki.dawne)
+  w.push('Społeczność: '+Object.entries(l.spolecznosc).map(([k,v])=>k+' '+v).join(', '))
+  w.push('Wydarzenia: '+Object.entries(l.wydarzenia).map(([k,v])=>k+' '+v).join(', '))
+  w.push('Rekordy starej bazy: '+l.ksiega.rekordow+' = rozliczone '+l.ksiega.rozliczonych+' + osób z usuniętym kontem '+l.ksiega.usunieteKonta+' + do decyzji '+l.ksiega.doDecyzji)
+  const roznice=r.bilans.filter(b=>b.staraKm!==b.dziennikKm)
+  w.push('Kilometry: '+km(suma(r.bilans,b=>b.staraKm))+' w starej aplikacji, '+km(suma(r.bilans,b=>b.dziennikKm))+' w dziennikach One. Osób z różnicą: '+roznice.length)
+  for(const b of roznice.slice(0,50))w.push('  '+b.osoba+': '+km(b.staraKm)+' → '+km(b.dziennikKm)+(b.czekaKm?', czeka '+km(b.czekaKm):'')+Object.entries(b.powody).map(([p,m])=>', '+(POWODY[p]??p)+' '+km(m)).join(''))
+  return w.join('\n')
+}

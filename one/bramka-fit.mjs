@@ -3,13 +3,19 @@ import {dziennik,poKorekcie} from './dziennik.mjs'
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź źródło, zgodę i wersję importu.'),{kod})
 }
-const pokrycie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
+const nakladanie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
   (w.utc<v.utc+v.czas*1000&&v.utc<w.utc+w.czas*1000)
+// Wpis ręczny z BiegaMy.run często ma godzinę wpisania zamiast startu. Ten sam dzień, dystans co do 0,1 km i zgodny czas to możliwe
+// powtórzenie (zasada z blizny 541), więc też czeka na decyzję zawodnika.
+const dawnyReczny=w=>w.dostawca==='biegamy'&&w.zrodlo==='recznie'
+const pokrycie=(w,v)=>nakladanie(w,v)||(dawnyReczny(w)||dawnyReczny(v))&&w.dzien===v.dzien&&w.metry>0&&Math.round(w.metry/100)===Math.round(v.metry/100)&&
+  Math.abs(w.czas-v.czas)<=Math.max(120,.1*Math.max(w.czas,v.czas))
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 // Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
 const osobne=(w,v)=>w.decyzja?.wybor==='osobny'&&(w.decyzja.kolizje??[w.decyzja]).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
 // Źródła z własnymi identyfikatorami i poprawkami pomiaru. Listę zna bramka, nie adapter.
-const ZEWNETRZNE=['intervals']
+// biegamy: treningi przeniesione z BiegaMy.run, bez numeru aktywności z zegarka.
+const ZEWNETRZNE=['intervals','biegamy']
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.

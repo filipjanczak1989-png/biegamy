@@ -1,0 +1,240 @@
+import test,{after,before,mock} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {DatabaseSync} from 'node:sqlite'
+import {jestPostgres} from './supabase-test/postgres.mjs'
+import {plikiW,przedStartem} from './hosting/kopie.mjs'
+import {wyczyscPliki} from './convergence/dane-osobowe.mjs'
+import {gospodarz} from './hosting/gospodarz.mjs'
+import {nowySekret,totp,wydawcaProbny} from './convergence/wydawca-probny.mjs'
+import {dowodBiegaMy} from './convergence/logowanie.mjs'
+import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
+import {opis,rozlicz} from './migracja/rozliczenie.mjs'
+import {powrot} from './migracja/powrot.mjs'
+import {porownajPaczki} from './migracja/paczka.mjs'
+import {OSOBY,TAJNE,uid} from './migracja/stara-probna.mjs'
+import {DOBA,MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
+
+const pomin=jestPostgres?false:'brak Postgresa na tym komputerze',H=3600000,login=kto=>uid(100000+OSOBY[kto])
+// Kalendarz, dziennik i społeczność One pytają o bieżącą chwilę. Próba ma jeden wynik bez względu na dzień, w którym biegnie.
+const jest=ms=>mock.timers.setTime(ms)
+let s
+before(()=>mock.timers.enable({apis:['Date'],now:TERAZ}))
+before(()=>{if(!pomin)s=scena()},{timeout:120000})
+after(()=>s?.zamknij())
+const sql=(katalog,plik,q,...a)=>{const db=new DatabaseSync(plikiW(katalog)[plik]);try{return db.prepare(q)[/^\s*select/i.test(q)?'all':'run'](...a)}finally{db.close()}}
+const konto=(katalog,kto)=>sql(katalog,'klub','SELECT konto FROM dawne_osoby WHERE zrodlo=?',ath(kto))[0]?.konto
+const wczytajDo=(katalog,paczka,ms=TERAZ+10*MIN)=>{jest(ms);return wczytaj({paczka,katalog,wlasciciel:ath('trener'),zegar:()=>ms})}
+const zgodne=(paczka,katalog)=>{const r=rozlicz({paczka,katalog});assert.ok(r.ok,opis(r));return r}
+const wpiszTrening=(id,kto,o)=>s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id) values('${uid(id)}','${ath(kto)}','Spokojny',${o.km},'${o.czas}','${new Date(o.start).toISOString()}','${new Date(o.zapis??o.start+H).toISOString()}','${o.zrodlo??'manual'}','${o.zrodlo==='intervals'?'intervals':'app'}',${o.nr?`'${o.nr}'`:'null'});`)
+async function sesja(o,k,fn,rola='zawodnik'){
+  const id=o.p.otworz(k,'biegamy',rola)
+  try{return await fn(id,()=>o.p.kontekst(id).rewizja,x=>o.spolecznosc({id,rewizja:o.p.kontekst(id).rewizja},x))}finally{o.p.zamknij(id)}
+}
+
+test('dogrywka: zmiany ze starej aplikacji między dwoma wczytaniami wchodzą raz, a decyzje z One zostają',{skip:pomin},async()=>{
+  jest(TERAZ)
+  // Dzień przed pierwszym wczytaniem Ala wpisała dwa biegi ręcznie, bez zegarka.
+  wpiszTrening(700001,'ala',{km:7.3,czas:'40:00',start:TERAZ-DOBA})
+  wpiszTrening(700002,'ala',{km:9.1,czas:'50:00',start:TERAZ-2*DOBA})
+  const A=s.eksportuj(),k=s.nowy()
+  await wczytajDo(k,A.paczka)
+  zgodne(A.paczka,k)
+  const ala=konto(k,'ala'),trener=konto(k,'trener'),biegow=()=>sql(k,'klub','SELECT count(DISTINCT dostawca||id) n FROM przyjete_importy WHERE konto=?',ala)[0].n,przed=biegow()
+  // Trener zmienił już w One jeden z przeniesionych biegów.
+  let o=otworzOne(k,{zegar:()=>TERAZ+20*MIN})
+  const plan=s.pg.zapytaj(`select id,date,type,distance_km from public.trainings where athlete_id='${ath('ala')}' and status='planned' and coach_id is not null order by date`)
+  await sesja(o,trener,async id=>{
+    const w=o.uslugi.terminy.czytaj(o.p,id,ala),bieg=w.plan.find(b=>b.metry===8000)
+    o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:bieg.data,id:bieg.id,metry:8500,typ:'Interwały',wersja:w.wersja})
+  },'trener')
+  o.zamknij()
+  // Następny dzień w starej aplikacji.
+  s.pg.zapytaj(`update public.trainings set date='2026-12-24',distance_km=11 where id='${plan[0].id}';update public.trainings set distance_km=6 where id='${plan[1].id}'`)
+  wpiszTrening(700003,'ala',{km:12.5,czas:'1:05:00',start:TERAZ+2*H,zrodlo:'intervals',nr:'i7700003'})
+  // Zegarek dosłał trening, który Ala miała już wpisany ręcznie, a drugi wpis ręczny został wzbogacony danymi z zegarka.
+  wpiszTrening(700004,'ala',{km:7.31,czas:'39:40',start:TERAZ-DOBA+4*H,zrodlo:'intervals',nr:'i7700004',zapis:TERAZ+3*H})
+  s.pg.zapytaj(`update public.training_logs set external_source='intervals',external_id='i7700002' where id='${uid(700002)}'`)
+  const [podwojny]=s.pg.zapytaj(`select id from public.training_logs where athlete_id='${ath('ala')}' and distance_km=5 and duration='27:00' order by logged_at`)
+  s.pg.zapytaj(`update public.training_logs set distance_km=5.6,comment='Poprawiam dystans' where id='${podwojny.id}'`)
+  s.pg.zapytaj(`update public.friendships set status='accepted' where status='pending'`)
+  const [wpis]=s.pg.zapytaj(`select id from public.wpisy where athlete_id='${ath('bartek')}'`)
+  s.pg.zapytaj(`update public.wpisy set ukryty_at=now() where id='${wpis.id}'`)
+  s.pg.zapytaj(`insert into public.wpisy(id,athlete_id,tresc,created_at) values('${uid(700010)}','${ath('ala')}','Nowy wpis ze starej aplikacji','${new Date(TERAZ+H).toISOString()}')`)
+  s.pg.zapytaj(`insert into public.achievements(id,athlete_id,badge_id,earned_at) values('${uid(700011)}','${ath('ala')}','dystans_5000','${new Date(TERAZ+H).toISOString()}')`)
+  const [stary]=s.pg.zapytaj(`select id from public.messages limit 1`)
+  s.pg.zapytaj(`delete from public.messages where id='${stary.id}'`)
+  const B=s.eksportuj(TERAZ+DOBA),w=await wczytajDo(k,B.paczka,TERAZ+DOBA+MIN)
+  assert.equal(biegow(),przed+1,'doszedł jeden nowy bieg, bez dwóch powtórek z zegarka')
+  assert.deepEqual(w.ksiega.zniknely,[{tabela:'messages',klucz:stary.id}],'skasowane w starej aplikacji czeka na decyzję, nic nie znika samo')
+  const kalendarz=id=>sql(k,'klub',"SELECT p.data,p.metry,p.wersja,p.id FROM plan_biegow p JOIN dawne d ON d.konto=p.konto AND d.stan='kalendarz/'||p.id WHERE d.id=? ORDER BY p.wersja DESC LIMIT 1",id)[0]
+  assert.deepEqual([kalendarz(plan[0].id).data,kalendarz(plan[0].id).metry],['2026-12-24',11000],'trener przesunął bieg w starej aplikacji')
+  assert.equal(kalendarz(plan[1].id).metry,8500,'zmiana zrobiona w One wygrywa')
+  const zapis=sql(k,'klub','SELECT zapis FROM przyjete_importy WHERE konto=? AND id=? ORDER BY wersja DESC LIMIT 1',ala,podwojny.id)[0]
+  assert.equal(JSON.parse(zapis.zapis).metry,5600,'poprawka dystansu to nowa wersja tego samego biegu')
+  const hv=(t,id)=>JSON.parse(sql(k,'heritage','SELECT dane FROM hv_'+t+' WHERE id=?',id)[0].dane)
+  assert.equal(hv('wpisy',wpis.id).ukryty,true,'moderacja obowiązuje też w One')
+  assert.equal(hv('wpisy',uid(700010)).tresc,'Nowy wpis ze starej aplikacji')
+  assert.equal(sql(k,'heritage',"SELECT count(*) n FROM hv_relacje WHERE typ='zapros'")[0].n,0)
+  assert.equal(sql(k,'heritage',"SELECT count(*) n FROM hv_relacje WHERE typ='znajomi'")[0].n,2)
+  assert.deepEqual(sql(k,'heritage','SELECT id FROM heritage_medale WHERE konto=? AND nr<0 ORDER BY nr',ala).map(r=>r.id),['pierwszy_krok','dystans_100','dystans_5000'])
+  const kopia=JSON.stringify(sql(k,'klub','SELECT * FROM dawne ORDER BY konto,rodzaj,id')),trzeci=await wczytajDo(k,B.paczka,TERAZ+DOBA+2*MIN)
+  assert.deepEqual([trzeci.historia.nowe,trzeci.historia.zmienione,trzeci.dziennik.zapisane,trzeci.ksiega.zmienionych],[0,0,0,0])
+  assert.equal(JSON.stringify(sql(k,'klub','SELECT * FROM dawne ORDER BY konto,rodzaj,id')),kopia)
+})
+
+test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, bez powiadomień i bez poszerzania widoczności',{skip:pomin},async()=>{
+  const A=s.eksportuj(TERAZ+DOBA),k=s.nowy(),T=TERAZ+DOBA+H
+  await wczytajDo(k,A.paczka,T)
+  const ala=konto(k,'ala'),bartek=konto(k,'bartek'),trener=konto(k,'trener'),celina=konto(k,'celina'),grazyna=konto(k,'grazyna')
+  let teraz=T
+  const o=otworzOne(k,{zegar:()=>teraz}),kl=()=>{jest(++teraz);return 'k'+teraz}
+  const suma=kto=>s.pg.zapytaj(`select suma,ile from public.suma_biegowa('${ath(kto)}','-infinity','infinity')`)[0],przed=suma('ala')
+  let poprawiony,ukryty,dwaRazy
+  await sesja(o,ala,async(id,rew,her)=>{
+    const m=o.p.wykonaj(id,'porownaj',{}),recznie=m.wpisy.filter(w=>w.dostawca==='biegamy'),stare=m.wpisy.filter(w=>w.dostawca==='intervals')
+    poprawiony=recznie.find(w=>w.metry===6000)
+    await o.uslugi.koryguj(o.p,id,{id:poprawiony.id,dostawca:'biegamy',operacja:'dystans',metry:6400,wersja:m.wersja})
+    // Ten bieg ktoś poprawi także w starej aplikacji, już po przejściu.
+    dwaRazy=recznie.find(w=>w.metry===5000)
+    await o.uslugi.koryguj(o.p,id,{id:dwaRazy.id,dostawca:'biegamy',operacja:'dystans',metry:5300,wersja:o.p.wykonaj(id,'porownaj',{}).wersja})
+    ukryty=stare[0]
+    await o.uslugi.koryguj(o.p,id,{id:ukryty.id,dostawca:'intervals',operacja:'wycofaj',wersja:o.p.wykonaj(id,'porownaj',{}).wersja})
+    // Nowe biegi z trzech źródeł. Jeden z zegarka zna już także stara baza.
+    o.uslugi.importy.zrodlo(o.p,id,'intervals',[{id:'i8800001',utc:T-5*H,strefa:'Europe/Warsaw',metry:10234,czas:3700,ruch:3600,zrodlo:'sprzet'},{id:'i8800002',utc:T-9*H,strefa:'Europe/Warsaw',metry:4000,czas:1500,ruch:null,zrodlo:'sprzet'}])
+    o.uslugi.importy.telefon(o.p,id,{id:'tel-1',utc:T-2*H,strefa:'Europe/Warsaw',metry:3210,czas:1200,ruch:1100})
+    // Bieg zapisany i schowany już w One nie wraca do starej aplikacji.
+    o.uslugi.importy.telefon(o.p,id,{id:'tel-2',utc:T-12*H,strefa:'Europe/Warsaw',metry:2500,czas:900,ruch:900})
+    const schowany=o.p.wykonaj(id,'porownaj',{})
+    await o.uslugi.koryguj(o.p,id,{id:'tel-2',dostawca:schowany.wpisy.find(w=>w.id==='tel-2').dostawca,operacja:'wycofaj',wersja:schowany.wersja})
+    await her({typ:'post',tresc:'Z One, dla "wszystkich" \' i \\ tak',widok:'publiczny',klucz:kl()})
+    await her({typ:'post',tresc:TAJNE+' dla znajomych',widok:'znajomi',klucz:kl()})
+    const wpisBartka=(await her({typ:'strona',lista:'wpisy'})).wpisy.find(w=>w.autor===trener)
+    await her({typ:'komentarz',id:wpisBartka.id,tresc:'Komentarz z One',klucz:kl()})
+    await her({typ:'reakcja',id:wpisBartka.id,brawo:true,klucz:kl()})
+    await her({typ:'obserwuj',id:grazyna,klucz:kl()})
+    await her({typ:'sport'})
+  })
+  await sesja(o,celina,async(id,rew,her)=>her({typ:'post',tresc:TAJNE+' z prywatnego profilu',widok:'publiczny',klucz:kl()}))
+  await sesja(o,bartek,async(id,rew,her)=>her({typ:'profil',nazwa:'Bartek',widok:'prywatny',klucz:kl()}))
+  o.g.rozlaczZTrenerem(bartek,{org:'biegamy',zawodnik:bartek,trener,powod:'koniec współpracy'})
+  await sesja(o,trener,async id=>{
+    const w=o.uslugi.terminy.czytaj(o.p,id,ala),[pierwszy,drugi]=w.plan
+    let wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-12',id:null,metry:15000,typ:'Długi bieg',wersja:w.wersja}).wersja
+    wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-13',id:null,metry:7000,typ:'Podbiegi',wersja}).wersja
+    wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2026-12-25',id:pierwszy.id,metry:9900,typ:pierwszy.typ,wersja}).wersja
+    o.uslugi.terminy.decyzjaBiegu(o.p,id,{cel:ala,id:drugi.id,decyzja:'odwołano',wersja})
+  },'trener')
+  o.zamknij()
+  // Osoba usunięta w One i zegarek, który równolegle dosłał jeden bieg także do starej bazy.
+  const o2=otworzOne(k,{zegar:()=>teraz+1}),osobaB=konto(k,'henryk')
+  o2.g.usunKonto(osobaB,{konto:osobaB,powod:'decyzja-uzytkownika'})
+  o2.zamknij()
+  wyczyscPliki(plikiW(k),osobaB)
+  wpiszTrening(710002,'ala',{km:4,czas:'25:00',start:T-9*H,zrodlo:'intervals',nr:'i8800002'})
+  s.pg.zapytaj(`update public.training_logs set distance_km=5.2 where id='${dwaRazy.id}'`)
+  // Wyzwalacz starej bazy, który przy zwykłym zapisie wysłałby powiadomienie.
+  s.pg.zapytaj(`create table one_proba.powiadomienia(kto uuid);create function one_proba.powiadom() returns trigger language plpgsql as $$begin insert into one_proba.powiadomienia values(new.athlete_id);return new;end$$;
+    create trigger proba_powiadom after insert on public.training_logs for each row execute function one_proba.powiadom()`)
+  try{
+    const B=s.eksportuj(TERAZ+DOBA+2*H),wroc=()=>powrot({paczka:B.paczka,katalog:k,zegar:()=>TERAZ+DOBA+2*H})
+    // Rozjemca unieważnił jedną z odznak zdobytych w One. Do starej aplikacji nie trafi.
+    const odznak=wroc().raport.dopisane.achievements,medal=sql(k,'heritage',"SELECT id FROM heritage_medale WHERE konto=? AND nr>=0 ORDER BY czas DESC,id LIMIT 1",ala)[0].id
+    sql(k,'heritage',"INSERT INTO heritage_decyzje(org,konto,id,stan,czas,autor,powod) VALUES('biegamy',?,?,'unieważniona',?,'rozjemca','próba')",ala,medal,TERAZ+DOBA+2*H)
+    const {sql:plik,raport}=wroc()
+    assert.deepEqual(raport.dopisane,{training_logs:2,trainings:2,wpisy:1,wpisy_komentarze:1,spolecznosc_brawa:1,friendships:0,follows:1,blokady:0,achievements:raport.dopisane.achievements})
+    assert.ok(raport.dopisane.achievements>0,'odznaki zdobyte w One')
+    assert.equal(raport.dopisane.achievements,odznak-1,'unieważniona odznaka nie wraca')
+    assert.deepEqual(raport.doDecyzji.zmienioneWObuMiejscach,[{tabela:'training_logs',id:dwaRazy.id}])
+    assert.deepEqual(raport.doDecyzji.usunieteWOne,[ath('henryk')])
+    assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
+    assert.equal(raport.doDecyzji.odwolanePlany.length,1)
+    assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
+    assert.ok(!plik.includes(TAJNE))
+    assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(plik.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')
+    const wykonaj=()=>s.pg.zapytaj(plik)
+    wykonaj()
+    const po=suma('ala')
+    assert.equal(Math.round((po.suma-przed.suma)*100),Math.round((10.23+3.21+4+.4+.2)*100),'nowe biegi, poprawka dystansu i bieg z zegarka, każdy raz')
+    assert.equal(s.pg.zapytaj(`select distance_km from public.training_logs where id='${dwaRazy.id}'`)[0].distance_km,5.2,'zmianę zrobioną w obu miejscach rozstrzyga człowiek')
+    assert.equal(po.ile,przed.ile+3)
+    const [z1]=s.pg.zapytaj(`select duration,pace,source,external_id from public.training_logs where external_id='i8800001'`)
+    assert.deepEqual(z1,{duration:'1:00:00',pace:'5:52',source:'intervals',external_id:'i8800001'})
+    assert.equal(s.pg.zapytaj('select count(*) n from one_proba.powiadomienia')[0].n,0,'nikt nie dostaje powiadomień o starych zdarzeniach')
+    assert.deepEqual(s.pg.zapytaj(`select type,distance_km,description from public.trainings where date in ('2027-01-12','2027-01-13') and athlete_id='${ath('ala')}' order by date`),[{type:'Wybieganie',distance_km:15,description:null},{type:'Interwały',distance_km:7,description:'Podbiegi'}])
+    assert.equal(s.pg.zapytaj(`select count(*) n from public.trainings where date='2026-12-25' and distance_km=9.9`)[0].n,1)
+    assert.deepEqual(s.pg.zapytaj(`select is_public,coach_id from public.athletes where id='${ath('bartek')}'`),[{is_public:false,coach_id:null}],'ukryty profil i koniec współpracy obowiązują też po powrocie')
+    assert.equal(s.pg.zapytaj(`select tresc from public.wpisy where tresc like 'Z One%'`)[0].tresc,'Z One, dla "wszystkich" \' i \\ tak')
+    const C=s.eksportuj(TERAZ+DOBA+3*H)
+    wykonaj()
+    assert.deepEqual(porownajPaczki(C.katalog,s.eksportuj(TERAZ+DOBA+3*H).katalog),[],'drugie uruchomienie niczego nie zmienia')
+    assert.deepEqual(powrot({paczka:C.paczka,katalog:k}).raport.dopisane,Object.fromEntries(Object.keys(raport.dopisane).map(t=>[t,0])),'nic więcej do dopisania')
+
+    // Po powrocie ludzie znów przechodzą do One: te same bazy, bez jednej powtórki, i osobno do pustych baz.
+    const ile=()=>sql(k,'klub','SELECT count(DISTINCT dostawca||id) n FROM przyjete_importy WHERE konto=?',ala)[0].n,bylo=ile(),planow=sql(k,'klub','SELECT count(*) n FROM plan_biegow WHERE konto=?',ala)[0].n
+    await wczytajDo(k,C.paczka,TERAZ+DOBA+4*H)
+    assert.equal(ile(),bylo)
+    assert.equal(sql(k,'klub','SELECT count(*) n FROM plan_biegow WHERE konto=?',ala)[0].n,planow)
+    const pusta=s.nowy()
+    await wczytajDo(pusta,C.paczka,TERAZ+DOBA+4*H)
+    const r=zgodne(C.paczka,pusta),b=r.bilans.find(x=>x.osoba===ath('ala'))
+    assert.equal(b.staraKm,Math.round(suma('ala').suma*1000))
+    assert.equal(sql(pusta,'heritage',"SELECT count(*) n FROM hv_wpisy WHERE json_extract(dane,'$.tresc') LIKE 'Z One%'")[0].n,1)
+  }finally{s.pg.zapytaj('drop trigger proba_powiadom on public.training_logs;drop function one_proba.powiadom();drop table one_proba.powiadomienia')}
+})
+
+test('prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One',{skip:pomin,timeout:120000},async t=>{
+  // Scena w czasie rzeczywistym, bo serwer i logowanie używają prawdziwego zegara.
+  mock.timers.reset()
+  const teraz=Date.now(),zywa=scena({teraz:teraz-H})
+  t.after(()=>zywa.zamknij())
+  const A=zywa.eksportuj(teraz-H),k=zywa.nowy(),kopie=join(zywa.dir,'kopie')
+  // Tak jak na serwerze: najpierw rejestr usunięć przy pustych bazach, dopiero potem ludzie.
+  przedStartem({katalog:k,kopie})
+  await wczytaj({paczka:A.paczka,katalog:k,wlasciciel:ath('trener')})
+  // Rola trenera otwiera dane innych osób, więc wymaga kodu z aplikacji. Trener włącza go w BiegaMy.run przed dniem przejścia.
+  const sekret=nowySekret(),ludzie=[['ala','haslo-ali-1'],['bartek','haslo-bartka-1'],['trener','haslo-trenera-1'],['darek','haslo-darka-1']]
+    .map(([n,haslo])=>({id:login(n),email:n+'@example.test',haslo,nazwa:n,rola:'zawodnik',...(n==='trener'?{totp:sekret}:{})}))
+  const w=wydawcaProbny(ludzie),adres=await w.start()
+  t.after(()=>w.zamknij())
+  const u=await gospodarz({tryb:'proba',katalog:k,kopie,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz:()=>{}})
+  t.after(()=>u.stop())
+  const baza='http://127.0.0.1:'+u.port,post=async(typ,q,id,rewizja)=>{const r=await fetch(baza+'/v1',{method:'POST',headers:{origin:baza,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja:id,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}
+  const wejdz=async(n,rola='zawodnik')=>{
+    const o=ludzie.find(x=>x.nazwa===n),z=await dowodBiegaMy({wydawca:adres,klucz:w.kluczPubliczny},{email:o.email,haslo:o.haslo,kod:o.totp?totp(o.totp,Date.now()):''})
+    const l=await post('wejscie',{typ:'zaloguj',dostawca:'biegamy',dowod:z.dowod})
+    if(l.s!==200)return {s:l.s}
+    const {sesja}=(await post('wejscie',{typ:'wejdz',zeton:l.j.zeton,org:'biegamy',rola})).j??{}
+    return {s:200,konto:l.j.konto,zeton:l.j.zeton,q:async(typ,q={})=>{const {rewizja}=(await post('kontekst',{},sesja)).j;return post(typ,q,sesja,rewizja)}}
+  }
+  const ala=await wejdz('ala')
+  assert.equal(ala.konto,konto(k,'ala'),'to samo logowanie, bez rejestracji')
+  assert.equal((await wejdz('darek')).s,401,'usunięte konto nie ma wstępu')
+  const stan=(await ala.q('dawne',{typ:'stan'})).j
+  assert.deepEqual([stan.jest,stan.czeka],[true,false])
+  assert.ok(stan.liczby.trening>40)
+  const sport=(await ala.q('heritage',{typ:'sport'})).j
+  assert.ok(sport.historia.some(b=>b.id==='pierwszy_krok'&&b.nr<0))
+  assert.ok(sport.biegi.length>40)
+  assert.deepEqual((await ala.q('heritage',{typ:'starty'})).j.dostepne,true)
+  const bartek=await wejdz('bartek')
+  assert.equal((await bartek.q('dawne',{typ:'stan'})).j.czeka,true)
+  const decyzja=await bartek.q('dawne',{typ:'decyzja',trener:true})
+  assert.deepEqual([decyzja.s,decyzja.j.zapisane>20],[200,true])
+  const trener=await wejdz('trener','trener')
+  assert.equal(trener.s,200)
+  const plan=await trener.q('plan',{})
+  assert.equal(plan.s,200,JSON.stringify(plan.j).slice(0,200))
+  const osoby=plan.j.osoby.map(a=>a.id)
+  assert.ok(osoby.includes(ala.konto)&&osoby.includes(bartek.konto),'trener widzi osoby, które się zgodziły')
+  // Dogrywka przy włączonym serwerze. Ala w tym czasie korzysta z aplikacji.
+  zywa.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id) values('${uid(720001)}','${ath('ala')}','Spokojny',8.88,'48:00','${new Date(teraz-2*H).toISOString()}','${new Date(teraz-H).toISOString()}','intervals','intervals','i7200001')`)
+  const B=zywa.eksportuj(Date.now()),przed=sport.biegi.length,ruch=Promise.all(Array.from({length:20},()=>ala.q('heritage',{typ:'strona',lista:'wpisy'})))
+  const w2=await wczytaj({paczka:B.paczka,katalog:k,wlasciciel:ath('trener')})
+  assert.equal(w2.dziennik.zapisane,1)
+  assert.ok((await ruch).every(r=>r.s===200),'w trakcie dogrywki nikt nie dostał błędu')
+  assert.equal((await ala.q('heritage',{typ:'sport'})).j.biegi.length,przed+1,'nowy bieg widać bez restartu')
+  assert.ok(rozlicz({paczka:B.paczka,katalog:k}).ok)
+  assert.ok(readFileSync(plikiW(k).klub).length>0)
+})

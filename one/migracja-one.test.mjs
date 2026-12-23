@@ -1,0 +1,311 @@
+import test,{after,before} from 'node:test'
+import assert from 'node:assert/strict'
+import {existsSync} from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+import {jestPostgres} from './supabase-test/postgres.mjs'
+import {SYSTEM} from './genesis/genesis.mjs'
+import {plikiW} from './hosting/kopie.mjs'
+import {kopiaPlikow,pozostalosci,wyczyscPliki} from './convergence/dane-osobowe.mjs'
+import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
+import {opis,rozlicz} from './migracja/rozliczenie.mjs'
+import {MIGRACJA_DOZWOLONA} from './migracja/decyzje.mjs'
+import {RODZAJE_DAWNYCH} from './convergence/dawne.mjs'
+import {zdanie} from './convergence/widok-historii.mjs'
+import {OSOBY,uid} from './migracja/stara-probna.mjs'
+import {DOBA,MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
+
+const pomin=jestPostgres?false:'brak Postgresa na tym komputerze',kod=k=>e=>e.kod===k
+const zegar=()=>TERAZ+10*MIN
+let s,A,baza,raport
+const wczytajDo=(katalog,paczka=A.paczka,o={})=>wczytaj({paczka,katalog,wlasciciel:ath('trener'),zegar,...o})
+before(async()=>{if(!pomin){s=scena();A=s.eksportuj();baza=s.nowy();raport=await wczytajDo(baza)}},{timeout:120000})
+after(()=>s?.zamknij())
+const sql=(katalog,plik,polecenie,...a)=>{const db=new DatabaseSync(plikiW(katalog)[plik]);try{return db.prepare(polecenie)[/^\s*select/i.test(polecenie)?'all':'run'](...a)}finally{db.close()}}
+const konto=(katalog,kto)=>sql(katalog,'klub','SELECT konto FROM dawne_osoby WHERE zrodlo=?',ath(kto))[0]?.konto
+const zrzut=(katalog,bez=[])=>Object.fromEntries(Object.entries(plikiW(katalog)).map(([n,plik])=>{
+  const db=new DatabaseSync(plik,{readOnly:true})
+  try{return [n,db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().filter(t=>!bez.includes(t.name)).map(t=>[t.name,db.prepare('SELECT * FROM "'+t.name+'"').all().map(w=>JSON.stringify(w)).sort()])]}finally{db.close()}
+}))
+async function sesja(o,kto,fn,rola='zawodnik'){
+  const id=o.p.otworz(kto,'biegamy',rola),k=()=>o.p.kontekst(id)
+  try{return await fn(id,k)}finally{o.p.zamknij(id)}
+}
+
+test('zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie',{skip:pomin},async()=>{
+  assert.equal(MIGRACJA_DOZWOLONA,false)
+  const k=s.nowy(),prawdziwa={...A.paczka,manifest:{...A.paczka.manifest,syntetyczna:false}}
+  await assert.rejects(()=>wczytajDo(k,prawdziwa),kod(403))
+  await assert.rejects(()=>wczytajDo(k,{...A.paczka,manifest:{...A.paczka.manifest,syntetyczna:undefined}}),kod(403))
+  assert.equal(existsSync(k),false)
+  await assert.rejects(()=>wczytajDo(k,A.paczka,{wlasciciel:null}),kod(422))
+  await assert.rejects(()=>wczytajDo(k,A.paczka,{wlasciciel:ath('darek')}),kod(422),'usunięte konto nie zostanie właścicielem')
+  assert.deepEqual(sql(k,'genesis','SELECT id FROM g_konta'),[])
+  assert.deepEqual(sql(k,'klub','SELECT * FROM dawne_osoby'),[])
+})
+
+test('wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach',{skip:pomin},async()=>{
+  const r=rozlicz({paczka:A.paczka,katalog:baza})
+  assert.ok(r.ok,opis(r))
+  assert.deepEqual([r.liczby.osoby.wOne,r.liczby.treningi.duplikaty,r.liczby.paryDoSprawdzenia],[15,1,2])
+  assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,2])
+  assert.deepEqual(r.liczby.ksiega,{rekordow:466,rozliczonych:451,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
+  assert.match(opis(r),/^ROZLICZENIE: ZGODNE/)
+  const przed=zrzut(baza),drugi=await wczytajDo(baza)
+  assert.deepEqual([drugi.osoby.nowe,drugi.historia.nowe,drugi.historia.zmienione,drugi.dziennik.zapisane,drugi.ksiega.nowych],[0,0,0,0,0])
+  assert.deepEqual(zrzut(baza),przed)
+})
+
+test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
+  const ala=konto(baza,'ala'),bartek=konto(baza,'bartek'),celina=konto(baza,'celina'),trener=konto(baza,'trener'),pierwszy="(SELECT min(nr) FROM przyjete_importy WHERE konto='"+ala+"')"
+  const j=(pole,v)=>`json_set(dane,'$.${pole}',${v})`
+  const psuj=[
+    ['bieg zniknął z dziennika','klub',`DELETE FROM przyjete_importy WHERE nr=${pierwszy}`],
+    ['bieg w dzienniku ma inne liczby','klub',`UPDATE przyjete_importy SET zapis=json_set(zapis,'$.metry',json_extract(zapis,'$.metry')+10) WHERE nr=${pierwszy}`],
+    ['bieg zniknął z dziennika','klub',`UPDATE przyjete_importy SET konto='${celina}' WHERE nr=${pierwszy}`],
+    ['bieg w dzienniku bez źródła','klub',`INSERT INTO przyjete_importy(org,konto,dostawca,id,wersja,zapis) SELECT org,konto,'biegamy','obcy',1,json_set(zapis,'$.id','obcy','$.dostawca','biegamy') FROM przyjete_importy WHERE nr=${pierwszy}`],
+    ['powtórzony bieg w dzienniku bez decyzji','klub',`UPDATE przyjete_importy SET zapis=json_remove(zapis,'$.decyzja') WHERE json_extract(zapis,'$.decyzja') IS NOT NULL`],
+    ['brakujący trening','klub',`DELETE FROM dawne WHERE rodzaj='trening' AND id=(SELECT id FROM dawne WHERE rodzaj='trening' AND konto='${ala}' LIMIT 1)`],
+    ['trening, którego nie było w starej bazie','klub',`INSERT INTO dawne SELECT org,konto,rodzaj,'${uid(999999)}',dzien,inny,stan,odcisk,dane FROM dawne WHERE rodzaj='trening' AND stan='historia' LIMIT 1`],
+    ['zmieniona treść treningu','klub',`UPDATE dawne SET dane=${j('komentarz',"'inny'")} WHERE json_extract(dane,'$.komentarz') LIKE '%cytat%'`],
+    ['przesunięty start biegu','klub',`UPDATE dawne SET dane=${j('bieg.utc',"json_extract(dane,'$.bieg.utc')+3600000")} WHERE rodzaj='trening' AND stan='dziennik' AND konto='${ala}'`],
+    ['trening pominięty bez powodu','klub',`UPDATE dawne SET stan='historia',dane=${j('powod',"'bez-czasu'")} WHERE rodzaj='trening' AND stan='czeka' AND konto='${bartek}'`],
+    ['trening uznany za duplikat bez pary','klub',`UPDATE dawne SET dane=${j('duplikat',`'${uid(1)}'`)} WHERE json_extract(dane,'$.powod')='duplikat'`],
+    ['plan nie trafił do kalendarza One','klub',`DELETE FROM plan_biegow WHERE konto='${ala}' AND id=1`],
+    ['inny bieg w kalendarzu One','klub',`UPDATE plan_biegow SET metry=metry+1000 WHERE konto='${ala}' AND id=1`],
+    ['brakujący plan','klub',`DELETE FROM dawne WHERE rodzaj='plan' AND konto='${ala}' AND stan='historia'`],
+    ['brakująca odznaka','heritage',`DELETE FROM heritage_medale WHERE konto='${ala}' AND id='dystans_100'`],
+    ['odznaka z inną datą','heritage',`UPDATE heritage_medale SET czas=czas+86400000 WHERE konto='${ala}' AND id='pierwszy_krok'`],
+    ['odznaka, której nie było w starej bazie','heritage',`INSERT INTO heritage_medale VALUES('biegamy','${celina}','dystans_250',-1,1)`],
+    ['brakujący wpis','heritage',`DELETE FROM hv_wpisy WHERE autor='${ala}'`],
+    ['ukryty wpis znów jest widoczny','heritage',`UPDATE hv_wpisy SET dane=json_remove(dane,'$.ukryty')`],
+    ['wpis z prywatnego profilu jest widoczny','heritage',`UPDATE hv_wpisy SET dane=${j('widok',"'publiczny'")} WHERE autor='${celina}'`],
+    ['prywatny profil stał się widoczny','heritage',`UPDATE hv_osoby SET dane=${j('widok',"'znajomi'")} WHERE id='${celina}'`],
+    ['profil społeczności pokazuje więcej niż imię','heritage',`UPDATE hv_osoby SET dane=${j('nazwa',"'Bartek Ręczny'")} WHERE id='${bartek}'`],
+    ['brakujący komentarz','heritage','DELETE FROM hv_komentarze WHERE nr=(SELECT min(nr) FROM hv_komentarze)'],
+    ['brakujące brawo','heritage','DELETE FROM hv_reakcje WHERE rowid=(SELECT min(rowid) FROM hv_reakcje)'],
+    ['zgubiona blokada','heritage',"DELETE FROM hv_relacje WHERE typ='blok'"],
+    ['brakująca znajomość','heritage',"DELETE FROM hv_relacje WHERE typ='znajomi'"],
+    ['brakujące obserwowanie','heritage',"DELETE FROM hv_relacje WHERE typ='obserwuj' AND nr=(SELECT min(nr) FROM hv_relacje WHERE typ='obserwuj')"],
+    ['zgubiony albo zmieniony pojedynek','heritage',`UPDATE hv_pojedynki SET dane=${j('wygrana',"'adresat'")}`],
+    ['brakujące zawody','klub',"DELETE FROM dawne_wydarzenia WHERE rodzaj='zawody'"],
+    ['brakujący zapis na zawody','klub',"DELETE FROM dawne WHERE rodzaj='zapis'"],
+    ['brakujący albo zmieniony wynik','klub',`UPDATE dawne SET dane=${j('oficjalny',2000)} WHERE rodzaj='wynik'`],
+    ['brakujący rekord życiowy','klub',`UPDATE dawne SET dane=${j('wynik',"'39:59'")} WHERE rodzaj='rekord'`],
+    ['akcja bez historii albo z inną sumą','klub',`UPDATE dawne_wydarzenia SET dane=${j('metry',1)} WHERE rodzaj='akcja'`],
+    ['zgubiony wkład w akcję','klub',`DELETE FROM dawne WHERE rodzaj='akcja' AND konto='${ala}'`],
+    ['zgubiona wiadomość','klub',"DELETE FROM dawne WHERE rodzaj='wiadomosc'"],
+    ['zgubiona wiadomość','klub',`DELETE FROM dawne WHERE rodzaj='rozmowa' AND konto='${bartek}'`],
+    ['zgubiony komentarz pod treningiem','klub',"DELETE FROM dawne WHERE rodzaj='komentarz'"],
+    ['rekord bez losu','klub',"DELETE FROM dawne_rekordy WHERE tabela='wpisy' AND klucz=(SELECT min(klucz) FROM dawne_rekordy WHERE tabela='wpisy')"],
+    ['numer logowania zapisany w One','klub',`UPDATE dawne SET dane=${j('x',`'${uid(100003)}'`)} WHERE rodzaj='cel'`],
+    ['osoba bez konta w One','genesis',`UPDATE g_migracje SET klucz='osoba/inna' WHERE klucz IN (SELECT 'osoba/'||odcisk FROM g_powiazania WHERE konto='${ala}');DELETE FROM g_powiazania WHERE konto='${ala}'`],
+    ['konto wskazuje inny profil niż stara aplikacja','klub',`UPDATE dawne_osoby SET zrodlo=CASE konto WHEN '${ala}' THEN '${ath('bartek')}' ELSE '${ath('ala')}' END WHERE konto IN ('${ala}','${bartek}')`],
+    ['brak roli zawodnika','genesis',`UPDATE g_czlonkostwa SET stan='odebrane' WHERE konto='${ala}'`],
+    ['rola trenera niezgodna ze starą bazą','genesis',`UPDATE g_czlonkostwa SET konto='${ala}' WHERE konto='${trener}' AND rola='trener'`],
+    ['inny trener niż w starej aplikacji','genesis',`UPDATE g_relacje SET stan='zakonczona' WHERE zawodnik='${ala}'`],
+    ['zgoda bez udokumentowanej prośby','genesis',`UPDATE g_zgody SET zawodnik='${bartek}' WHERE zawodnik='${ala}'`],
+    ['zgoda bez udokumentowanej prośby','genesis',`UPDATE g_zgody SET zakres='tetno' WHERE zawodnik='${ala}' AND zakres='plan'`],
+    ['zagubiona udokumentowana zgoda','genesis',`DELETE FROM g_zgody WHERE zawodnik='${ala}'`]
+  ]
+  const niewykryte=[]
+  for(const [oczekiwany,plik,polecenia] of psuj){
+    const k=s.kopia(baza),db=new DatabaseSync(plikiW(k)[plik])
+    db.exec('PRAGMA foreign_keys=OFF')
+    for(const p of polecenia.split(';')){const {changes}=db.prepare(p).run();assert.ok(changes>0,'uszkodzenie niczego nie zmieniło: '+p)}
+    db.close()
+    const r=rozlicz({paczka:A.paczka,katalog:k}),kody=r.problemy.map(p=>p.kod)
+    if(r.ok||!kody.includes(oczekiwany))niewykryte.push([oczekiwany,kody])
+    else assert.match(opis(r),/NIEZGODNE/)
+  }
+  assert.deepEqual(niewykryte,[])
+  assert.ok(psuj.length>=45)
+})
+
+test('przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek',{skip:pomin},async()=>{
+  const wzor=Object.values(zrzut(baza).klub).find(([t])=>t==='dawne')[1].length
+  for(let etap=1;etap<=4;etap++){
+    const k=s.nowy()
+    let nr=0
+    await assert.rejects(()=>wczytajDo(k,A.paczka,{zglos:()=>{if(++nr===etap)throw Error('przerwa '+etap)}}),/przerwa/)
+    const zarezerwowane=sql(k,'klub','SELECT zrodlo,konto FROM dawne_osoby ORDER BY zrodlo')
+    await wczytajDo(k)
+    const r=rozlicz({paczka:A.paczka,katalog:k})
+    assert.ok(r.ok,'etap '+etap+'\n'+opis(r))
+    if(zarezerwowane.length)assert.deepEqual(sql(k,'klub','SELECT zrodlo,konto FROM dawne_osoby ORDER BY zrodlo'),zarezerwowane,'etap '+etap)
+    assert.equal(sql(k,'klub','SELECT count(*) n FROM dawne')[0].n,wzor)
+  }
+  // Zapis numerów kont przetrwał, a tożsamość jeszcze nie powstała.
+  const k=s.kopia(baza)
+  for(const t of ['g_konta','g_powiazania'])assert.ok(sql(k,'genesis','SELECT count(*) n FROM '+t)[0].n>10)
+  // Dziennik wczytany do połowy: część biegów już w nim jest, a historia o tym nie wie.
+  sql(k,'klub',"UPDATE dawne SET stan='czeka' WHERE rodzaj='trening' AND stan='dziennik' AND rowid%2=0")
+  const w=await wczytajDo(k)
+  assert.equal(w.dziennik.zapisane,0)
+  assert.ok(w.dziennik.byly>50)
+  assert.ok(rozlicz({paczka:A.paczka,katalog:k}).ok)
+})
+
+test('usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych',{skip:pomin},async()=>{
+  const k=s.kopia(baza),pliki=plikiW(k),bartek=konto(k,'bartek'),ala=konto(k,'ala')
+  const eksport=JSON.stringify(kopiaPlikow(pliki,bartek))
+  assert.match(eksport,/Historia z BiegaMy\.run/)
+  assert.match(eksport,/Twój komentarz pod treningiem innej osoby/)
+  assert.ok(!eksport.includes('Ala Kowalska'))
+  assert.ok(sql(k,'klub','SELECT count(*) n FROM dawne WHERE konto=? AND inny=?',ala,bartek)[0].n>=2,'rozmowa i komentarz')
+  const o=otworzOne(k,{zegar})
+  o.g.usunKonto(bartek,{konto:bartek,powod:'decyzja-uzytkownika'})
+  o.zamknij()
+  wyczyscPliki(pliki,bartek)
+  assert.deepEqual(pozostalosci(pliki,bartek),[])
+  const w=await wczytajDo(k)
+  assert.deepEqual(w.osoby.usunieteWOne,[ath('bartek')])
+  assert.equal(konto(k,'bartek'),undefined)
+  assert.equal(sql(k,'klub','SELECT count(*) n FROM dawne WHERE konto=? AND inny IS NOT NULL',ala)[0].n,0,'słowa usuniętej osoby nie wracają')
+  assert.ok(!JSON.stringify(zrzut(k)).includes('Biegniemy?')||sql(k,'klub',"SELECT count(*) n FROM dawne WHERE dane LIKE '%Mocno!%'")[0].n===0)
+  const r=rozlicz({paczka:A.paczka,katalog:k})
+  assert.ok(r.ok,opis(r))
+  assert.equal(r.liczby.osoby.usunieteWOne,1)
+  // Ta sama osoba zakłada w One nowe konto: dostaje puste, a dawna historia, którą usunęła, nie wraca.
+  const o2=otworzOne(k,{zegar})
+  o2.g.zarejestruj(SYSTEM,{id:'nowybartek',nazwa:'Bartek',dostawca:'biegamy',podmiot:uid(100000+OSOBY.bartek)})
+  o2.zamknij()
+  assert.deepEqual((await wczytajDo(k)).osoby.usunieteWOne,[ath('bartek')])
+  assert.equal(sql(k,'klub',"SELECT count(*) n FROM dawne WHERE konto='nowybartek'")[0].n,0)
+})
+
+test('konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają',{skip:pomin},async()=>{
+  const k=s.nowy(),o=otworzOne(k,{zegar})
+  o.g.zarejestruj(SYSTEM,{id:'alawone',nazwa:'Ala z Bety',dostawca:'biegamy',podmiot:uid(100000+OSOBY.ala)})
+  o.g.utworzOrganizacje(SYSTEM,{id:'biegamy',nazwa:'BiegaMy',wlasciciel:'alawone'})
+  o.g.nadajRole(SYSTEM,{org:'biegamy',konto:'alawone',rola:'zawodnik'})
+  o.zamknij()
+  sql(k,'heritage',"INSERT INTO hv_osoby(org,id,dane) VALUES('biegamy','alawone',?)",JSON.stringify({id:'alawone',nazwa:'Alutka',widok:'znajomi'}))
+  sql(k,'heritage',"INSERT INTO hv_wpisy(org,id,dzien,dane) VALUES('biegamy','w-becie','2026-12-21',?)",JSON.stringify({id:'w-becie',autor:'alawone',kiedy:TERAZ-DOBA,rodzaj:'tekst',tresc:'Z Bety',widok:'znajomi'}))
+  sql(k,'heritage',"INSERT INTO heritage_medale VALUES('biegamy','alawone','pierwszy_krok',1,?)",TERAZ-DOBA)
+  const w=await wczytajDo(k)
+  assert.deepEqual([w.osoby.polaczone,w.osoby.nowe],[1,15])
+  assert.equal(konto(k,'ala'),'alawone')
+  assert.deepEqual(JSON.parse(sql(k,'heritage',"SELECT dane FROM hv_osoby WHERE id='alawone'")[0].dane),{id:'alawone',nazwa:'Alutka',widok:'znajomi'},'wybór osoby z One zostaje')
+  assert.equal(sql(k,'heritage','SELECT id FROM hv_wpisy ORDER BY nr DESC LIMIT 1')[0].id,'w-becie','dawne wpisy stają przed nowszymi')
+  assert.equal(sql(k,'heritage',"SELECT czas FROM heritage_medale WHERE konto='alawone' AND id='pierwszy_krok'")[0].czas,TERAZ-300*DOBA,'odznaka odzyskuje dawną datę')
+  const r=rozlicz({paczka:A.paczka,katalog:k})
+  assert.ok(r.ok,opis(r))
+})
+
+test('fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku',{skip:pomin},async()=>{
+  const k=s.nowy(),fala=new Set([ath('ala')]),pierwsza=await wczytajDo(k,A.paczka,{fala})
+  assert.deepEqual([pierwsza.osoby.nowe,!!konto(k,'ala'),!!konto(k,'trener'),!!konto(k,'bartek')],[2,true,true,false])
+  const r1=rozlicz({paczka:A.paczka,katalog:k,fala:new Set([ath('ala'),ath('trener')])})
+  assert.ok(r1.ok,opis(r1))
+  assert.equal(r1.liczby.osoby.innaFala,13)
+  await wczytajDo(k)
+  const r=rozlicz({paczka:A.paczka,katalog:k})
+  assert.ok(r.ok,opis(r))
+  assert.equal(sql(k,'heritage',"SELECT count(*) n FROM hv_relacje WHERE typ='znajomi'")[0].n,1,'znajomość z osobą z drugiej fali')
+  assert.equal(sql(k,'klub','SELECT count(*) n FROM dawne')[0].n,sql(baza,'klub','SELECT count(*) n FROM dawne')[0].n)
+})
+
+test('poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One',{skip:pomin},async()=>{
+  const trening=A.paczka.dane.training_logs.find(l=>l.athlete_id===ath('ala')&&l.external_source==='intervals'&&l.training_type==='Spokojny'),B=structuredClone(A.paczka)
+  B.dane.training_logs.find(l=>l.id===trening.id).distance_km=Number(trening.distance_km)+1
+  for(const zegarek of [false,true]){
+    const k=s.kopia(baza),ala=konto(k,'ala'),wDzienniku=()=>JSON.parse(sql(k,'klub','SELECT zapis FROM przyjete_importy WHERE konto=? AND dostawca=? AND id=? ORDER BY wersja DESC LIMIT 1',ala,'intervals',trening.external_id)[0].zapis).metry
+    if(zegarek){sql(k,'klub','CREATE TABLE IF NOT EXISTS intervals_polaczenia(konto TEXT PRIMARY KEY)');sql(k,'klub','INSERT INTO intervals_polaczenia(konto) VALUES(?)',ala)}
+    const przed=wDzienniku(),w=await wczytajDo(k,B)
+    assert.deepEqual([wDzienniku()-przed,w.uwagi.zmienionePoPrzejsciu],zegarek?[0,1]:[1000,0],zegarek?'zegarek ma pierwszeństwo':'poprawka przechodzi')
+  }
+})
+
+test('decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie',{skip:pomin},async()=>{
+  for(const zgoda of [true,false]){
+    const k=s.kopia(baza),o=otworzOne(k,{zegar}),bartek=konto(k,'bartek'),trener=konto(k,'trener')
+    try{
+      await sesja(o,bartek,async(id,kon)=>{
+        const stan=await o.historia.polecenie(id,kon().rewizja,{typ:'stan'})
+        assert.deepEqual([stan.jest,stan.czeka],[true,true])
+        assert.equal(o.p.wykonaj(id,'porownaj',{}).wpisy.length,0,'przed decyzją dziennik jest pusty')
+        await assert.rejects(async()=>o.historia.polecenie(id,kon().rewizja,{typ:'decyzja'}),kod(400))
+        await assert.rejects(async()=>o.historia.polecenie(id,'stara',{typ:'decyzja',trener:true}),kod(409))
+        const w=await o.historia.polecenie(id,kon().rewizja,{typ:'decyzja',trener:zgoda})
+        assert.equal(w.zapisane,26)
+        assert.equal(o.p.wykonaj(id,'porownaj',{}).wpisy.length,26)
+        assert.equal((await o.historia.polecenie(id,kon().rewizja,{typ:'stan'})).czeka,false)
+        await assert.rejects(async()=>o.historia.polecenie(id,kon().rewizja,{typ:'decyzja',trener:true}),kod(409),'drugi raz już nie pyta')
+        const skrzynka=(await o.spolecznosc({id,rewizja:kon().rewizja},{typ:'skrzynka'})).filter(z=>z.nowa)
+        assert.deepEqual(skrzynka,[],'dawne odznaki nie zalewają skrzynki')
+      })
+      await sesja(o,trener,async id=>{
+        const widzi=()=>o.p.wykonaj(id,'raportSerii',{cel:bartek})
+        if(zgoda)assert.ok(widzi())
+        else assert.throws(widzi,kod(403))
+        assert.equal(o.p.rozmowa(id,bartek)!==null,zgoda)
+      },'trener')
+      const odbiorcy=sql(k,'klub',"SELECT DISTINCT json_extract(zapis,'$.odbiorca') x FROM przyjete_importy WHERE konto=?",bartek).map(r=>r.x)
+      assert.equal(odbiorcy.length,1)
+      assert.equal(odbiorcy[0]===null,!zgoda)
+      await sesja(o,trener,async(id,kon)=>assert.rejects(async()=>o.historia.polecenie(id,kon().rewizja,{typ:'stan'}),kod(403)),'trener')
+    }finally{o.zamknij()}
+    const r=rozlicz({paczka:A.paczka,katalog:k})
+    assert.ok(r.ok,opis(r))
+    assert.equal(r.liczby.treningi.czeka,60)
+  }
+})
+
+test('historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego',{skip:pomin},async()=>{
+  const k=s.kopia(baza),o=otworzOne(k,{zegar}),ala=konto(k,'ala')
+  try{
+    await sesja(o,ala,async(id,kon)=>{
+      const q=x=>o.historia.polecenie(id,kon().rewizja,x),her=x=>o.spolecznosc({id,rewizja:kon().rewizja},x)
+      const stan=await q({typ:'stan'})
+      assert.equal(stan.czeka,false)
+      assert.equal(stan.zegarek,true,'przypomnienie o ponownym połączeniu zegarka')
+      assert.deepEqual(stan.rekordy,[{dystans:'10 km',wynik:'45:10',rok:2025}])
+      assert.deepEqual(stan.akcje.map(a=>[a.nazwa,a.stan]),[['Bieg Mikołajkowy','zakończona'],['Dla Fabianka','trwa']])
+      let od=0,wszystkie=[]
+      while(od!==null){const w=await q({typ:'lista',rodzaj:'trening',od});wszystkie.push(...w.lista);od=w.dalej}
+      assert.equal(wszystkie.length,stan.liczby.trening)
+      assert.equal(new Set(wszystkie.map(w=>w.id)).size,wszystkie.length)
+      assert.deepEqual(wszystkie.map(w=>w.dzien),wszystkie.map(w=>w.dzien).toSorted().reverse())
+      assert.ok(wszystkie.every(w=>!('bieg' in w)&&!('inny' in w)))
+      const rozmowa=(await q({typ:'lista',rodzaj:'wiadomosc'})).lista
+      assert.deepEqual(rozmowa.map(w=>[w.od,w.tresc]),[['ja','Dobrze, dzięki!'],['trener','Jutro odpocznij.']])
+      for(const zle of [{typ:'lista',rodzaj:'obcy'},{typ:'lista',rodzaj:'trening',od:-1},{typ:'lista',rodzaj:'trening',konto:'x'},{typ:'usun'},{}])await assert.rejects(async()=>q(zle),kod(400))
+      const starty=await her({typ:'starty'})
+      assert.equal(starty.dostepne,true)
+      assert.deepEqual(starty.starty.map(x=>[x.nazwa,x.zgloszenie,x.wynikMs]),[['Maraton Wiosenny',true,null]])
+      assert.deepEqual(starty.cele.map(c=>c.nazwa),['Bieg „Dziesiątka”','Maraton Wiosenny'])
+      const akcje=await her({typ:'akcje'})
+      assert.deepEqual([akcje.ulica.nazwa,akcje.ulica.stan],['Bieg Mikołajkowy','archiwum'])
+      const nowe=(await her({typ:'skrzynka'})).filter(z=>z.nowa)
+      assert.deepEqual(nowe.map(z=>z.typ),['Zaproszenie do znajomych'],'czeka tylko to, na co trzeba odpowiedzieć')
+      const sport=await her({typ:'sport'}),odznaka=sport.historia.find(b=>b.id==='pierwszy_krok')
+      assert.equal(odznaka.czas,TERAZ-300*DOBA)
+      assert.deepEqual(sport.historia.filter(b=>b.nr<0).map(b=>b.id),['pierwszy_krok','dystans_100'],'w kolejności zdobycia')
+    })
+    // Wynik potwierdzony przez organizatora trafia do Startów, zgłoszony samodzielnie tylko do historii.
+    await sesja(o,konto(k,'bartek'),async(id,kon)=>assert.deepEqual((await o.spolecznosc({id,rewizja:kon().rewizja},{typ:'starty'})).starty.filter(x=>x.wynikMs).map(x=>[x.nazwa,x.wynikMs,x.stan]),[['Dycha Jesienna',2714000,'ukończenie']]))
+    await sesja(o,konto(k,'celina'),async(id,kon)=>assert.equal((await o.historia.polecenie(id,kon().rewizja,{typ:'lista',rodzaj:'wiadomosc'})).lista.length,0))
+  }finally{o.zamknij()}
+})
+
+test('historia: każdy wpis każdej osoby daje się przeczytać',{skip:pomin},async()=>{
+  const k=s.kopia(baza),o=otworzOne(k,{zegar}),widziane=new Set()
+  try{
+    for(const {konto:kto} of sql(k,'klub',"SELECT DISTINCT konto FROM dawne WHERE konto IN (SELECT konto FROM dawne_osoby)"))await sesja(o,kto,async(id,kon)=>{
+      const q=x=>o.historia.polecenie(id,kon().rewizja,x)
+      for(const {id:rodzaj} of (await q({typ:'stan'})).rodzaje){
+        widziane.add(rodzaj)
+        for(let od=0;od!==null;){
+          const w=await q({typ:'lista',rodzaj,od})
+          for(const x of w.lista){
+            const {glowne,reszta}=zdanie(rodzaj,x,ms=>new Date(ms).toISOString())
+            assert.ok(glowne.length>3,rodzaj+' '+JSON.stringify(x))
+            assert.doesNotMatch([glowne,...reszta].join(' '),/undefined|null|NaN|Invalid|\[object|^ ·|· ·/,rodzaj+' '+JSON.stringify(x))
+          }
+          od=w.dalej
+        }
+      }
+    })
+  }finally{o.zamknij()}
+  assert.deepEqual([...widziane].sort(),Object.keys(RODZAJE_DAWNYCH).filter(r=>!['zegarek','brawa'].includes(r)).sort())
+})

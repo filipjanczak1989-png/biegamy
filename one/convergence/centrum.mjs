@@ -7,6 +7,11 @@ let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
 // Osoba zalogowana w BiegaMy.run, która nie ma jeszcze profilu One. Dowód żyje kilka minut i tylko w pamięci strony.
 let pierwsze=null,ostatniEmail=''
 const sesjeOne=new Map()
+// Co przeszło z BiegaMy.run, osobno dla każdej organizacji. Pytamy raz, a gdy osoba ma coś do zdecydowania, za każdym razem.
+const dawna=new Map()
+async function sprawdzDawna(){
+  if(kontekst?.rola==='zawodnik'&&(!dawna.has(kontekst.org)||dawna.get(kontekst.org).czeka))dawna.set(kontekst.org,await one('dawne',{typ:'stan'}).catch(()=>({jest:false})))
+}
 const nazwyZakresow={plan:'Plan treningowy',treningi:'Treningi i raporty',tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',wizyty:'Wizyty w studiu'}
 const nazwyRol={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Pracownik',administrator:'Administrator',klub:'Klub',operator:'Operator'}
 const stanyZaproszen={oczekuje:'Czeka na odpowiedź',przyjete:'Przyjęte',odrzucone:'Odrzucone',cofniete:'Cofnięte',wygaslo:'Wygasło'}
@@ -93,6 +98,7 @@ function wyczysc(){
   kontekst=null
   aktywna='Konto'
   sesjeOne.clear()
+  dawna.clear()
 }
 let odnowiono=null
 const zapamietaj=w=>{zeton=w.zeton;pierwsze=null;odnowiono=Date.now()}
@@ -290,10 +296,8 @@ async function logowanie(){
       const {pamiec}=await import('/logowanie.mjs')
       pamiec.zapisz(w.odswiezenie,trwale.checked)
     })
-    if(konto.publiczne.zmianaHasla){
-      const a=el(el(s,'p','','cichy'),'a','Nie pamiętasz hasła? Zmień je w BiegaMy.run.')
-      Object.assign(a,{href:konto.publiczne.zmianaHasla,rel:'noopener'})
-    }
+    for(const [href,tekst] of [[konto.publiczne.zmianaHasla,'Nie pamiętasz hasła? Zmień je w BiegaMy.run.'],[konto.publiczne.noweKonto,'Nie masz konta? Załóż je w BiegaMy.run.']])
+      if(href)Object.assign(el(el(s,'p','','cichy'),'a',tekst),{href,rel:'noopener'})
     s.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')b.click()})
   }
   const probni=docelowi.filter(d=>!d.publiczne)
@@ -323,6 +327,7 @@ const sekcje={
     el(s,'h2',ja.nazwa)
     el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
     el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
+    if(dawna.get(kontekst?.org)?.czeka)(await import('/historia.mjs')).pytanie(s,{one,el,przycisk})
     const nazwa=pole(s,'Imię lub pseudonim',ja.nazwa)
     if(kontekst)przycisk(s,'Zapisz nazwę',async()=>{await gen({typ:'nazwa',nazwa:nazwa.value.trim(),klucz:klucz()});return 'Zapisano.'})
     else el(s,'p','Nazwę zmienisz po dołączeniu do organizacji.','cichy')
@@ -625,6 +630,9 @@ const sekcje={
       return w.odwolane?'Rozłączono zegarek.':'Rozłączono. Odwołanie w intervals.icu ponowimy automatycznie.'
     },'grozny')
   },
+  async 'Historia BiegaMy.run'(s){
+    await (await import('/historia.mjs')).historia(s,await one('dawne',{typ:'stan'}),{one,el,przycisk,wybor,kiedy})
+  },
   async Podopieczni(s){
     const lista=await gen({typ:'podopieczni'})
     el(s,'h2','Podopieczni')
@@ -664,6 +672,7 @@ function dostepne(){
   lista.push('Organizacja')
   if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')
   if(kontekst.rola==='zawodnik')lista.push('Zgody','Zegarek')
+  if(kontekst.rola==='zawodnik'&&dawna.get(kontekst.org)?.jest)lista.push('Historia BiegaMy.run')
   if(kontekst.rola==='trener')lista.push('Podopieczni')
   lista.push('Historia','Powiadomienia')
   return lista
@@ -680,6 +689,7 @@ async function rysuj(){
   }
   const org=kontekst&&ja.role.find(r=>r.org===kontekst.org)
   kto.textContent=ja.nazwa+(kontekst?' · '+nazwyRol[kontekst.rola]+' · '+org.nazwa:' · bez organizacji')
+  await sprawdzDawna()
   const lista=dostepne()
   if(!lista.includes(aktywna))aktywna='Konto'
   zakladki.replaceChildren()

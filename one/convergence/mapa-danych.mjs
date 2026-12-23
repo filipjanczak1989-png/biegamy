@@ -8,7 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
-export const WERSJA_MAPY=3
+export const WERSJA_MAPY=4
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
 const j=x=>{if(x===null||x===undefined)return null;try{return JSON.parse(x)}catch{return x}}
@@ -52,6 +52,21 @@ export const MAPA={
       kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie})}},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
+    // Rekord, w którym występuje druga osoba, znika razem z jej kontem.
+    dawne:{kolumny:'org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane',usun:'konto=:k OR inny=:k',
+      kopia:{etykieta:'Historia z BiegaMy.run',gdzie:"konto=:k OR inny=:k AND rodzaj='komentarz'",wiersz:(r,m)=>{
+        const {bieg,z,...d}=j(r.dane)
+        if(m(r.konto,'osoba')!=='Ty')return {rodzaj:'Twój komentarz pod treningiem innej osoby',dzien:r.dzien,tresc:d.tresc}
+        // Imię i słowa innej osoby są jej danymi. Słowa trenera do zawodnika zostają, tak jak w skrzynce One.
+        if(['wiadomosc','rozmowa','komentarz'].includes(r.rodzaj)){
+          d.od={ja:'Ty',trener:'trener'}[d.od]??'inna osoba'
+          if(d.od==='inna osoba')delete d.tresc
+        }
+        return {rodzaj:r.rodzaj,dzien:r.dzien,...d,...(z?{z:'inna osoba'}:{})}}}},
+    dawne_osoby:{kolumny:'org,konto,zrodlo,trener,stan,czas',usun:'konto=:k',zostaje:{trener:'Trener z dnia przejścia należy do historii zawodnika'},
+      kopia:{etykieta:'Przejście z BiegaMy.run',gdzie:'konto=:k',wiersz:r=>({profil_w_biegamy_run:r.zrodlo,stan:r.stan,czas:r.czas})}},
+    dawne_rekordy:{kolumny:'org,tabela,klucz,konto,los,odcisk',usun:'konto=:k',technika:'Numery i skróty przeniesionych rekordów, bez treści'},
+    dawne_wydarzenia:{kolumny:'org,rodzaj,id,dzien,dane',osobowe:false,powod:'Kalendarz zawodów i historia akcji, bez danych osób'},
     intervals_odwolania:{kolumny:'nr,zeton,od,nastepna',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu, bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
   },
   // Klucze tych dwóch plików to numery profili z one_profile, a nie numery kont.

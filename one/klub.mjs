@@ -5,6 +5,7 @@ import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,p
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
+import {dawne} from './convergence/dawne.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import '../js/jedzenie-paliwo.mjs'
 import '../js/odznaki-akcji.mjs'
@@ -374,6 +375,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

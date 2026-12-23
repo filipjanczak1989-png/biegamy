@@ -1,3 +1,4 @@
+import {MIGRACJA_DOZWOLONA} from '../migracja/decyzje.mjs'
 import {SYSTEM} from './genesis.mjs'
 import {wymagaj,kanon,skrot,idKonta,idOrg,ROLE,ZAKRESY,PLATFORMA} from './zdarzenia.mjs'
 
@@ -84,9 +85,11 @@ function sprawdzRekord(r){
   if(r.rodzaj==='rola')wymagaj(ROLE.includes(r.rola))
 }
 const kolejnosc=['konto','organizacja','rola','relacja','zgoda']
+// Prawdziwe źródło musi to o sobie powiedzieć i przechodzi dopiero po osobnym commicie dyrektora.
+const dozwolone=paczka=>wymagaj(paczka?.syntetyczne===true||paczka?.syntetyczne===false&&MIGRACJA_DOZWOLONA,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')
 
 export function plan(g,paczka){
-  wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')
+  dozwolone(paczka)
   wymagaj(typeof paczka.zrodlo==='string'&&Array.isArray(paczka.rekordy)&&Array.isArray(paczka.pominiete)&&Array.isArray(paczka.decyzje))
   syntetyczne(paczka)
   const klucze=new Set()
@@ -111,7 +114,7 @@ export function plan(g,paczka){
 // każdą wciąż obowiązującą zgodę z tekstem migracyjnym poza zakresami udokumentowanymi,
 // odnotowuje decyzję i dopasowuje odcisk rekordu. Nie usuwa historii i niczego nie udziela.
 export function korektaNadmiaru(g,paczka){
-  wymagaj(paczka&&paczka.syntetyczne===true,422,'Migracja przyjmuje tylko źródło oznaczone jako syntetyczne')
+  dozwolone(paczka)
   let cofniete=0,rekordy=0
   g.razem(SYSTEM,()=>{
     for(const r of paczka.rekordy){

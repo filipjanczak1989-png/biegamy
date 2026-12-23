@@ -1,0 +1,68 @@
+// Historia z BiegaMy.run na stronie „Moje konto”. Tylko do czytania i tylko dla tej osoby. Treść trafia do DOM wyłącznie jako tekst.
+const km=m=>m?(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km':''
+const dwie=n=>String(n).padStart(2,'0'),zegar=t=>t?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):''
+const slowami=x=>x?x[0].toUpperCase()+x.slice(1).replaceAll('_',' '):''
+const POWODY={duplikat:'Powtórzenie innego wpisu, dlatego nie liczy się drugi raz.','bez-czasu':'Bez czasu, dlatego nie ma go w dzienniku One.','czas-watpliwy':'Czas i dystans się nie zgadzają, dlatego nie ma go w dzienniku One.',
+  przyszlosc:'Data z przyszłości, dlatego nie ma go w dzienniku One.','ze-stravy':'Ze Stravy, dlatego jest tylko tutaj.'}
+const AUTORZY={trener:'Plan od trenera','własny':'Twój plan',generator:'Plan z generatora'},DNI=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']
+const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' /km',d.opis].filter(Boolean).join(' · ')
+const kto=od=>od==='ja'?'Ty':od==='trener'?'Trener':od
+const rozmowa=w=>[[w.kiedy,kto(w.od)+(w.z&&w.od==='ja'?' do '+w.z:'')],[w.tresc]]
+// Każdy rodzaj to pierwsza linia i kolejne pod nią. Puste pola znikają.
+const zdania={
+  trening:w=>[[w.dzien,w.typ,km(w.metry),zegar(w.czas)||w.zapisanyCzas,w.urzadzenie],[w.komentarz&&'Twój komentarz: '+w.komentarz,w.trener&&'Trener: '+w.trener,w.brawa&&'Brawa: '+w.brawa,POWODY[w.powod]]],
+  plan:w=>[[w.dzien,w.typ,km(w.metry),w.minuty&&w.minuty+' min',w.tempo&&w.tempo+' /km'],[w.opis,w.notatki,AUTORZY[w.autor]]],
+  wynik:w=>[[w.dzien,w.nazwa,km(w.metry),zegar(w.oficjalny??w.czas)],[w.miejsce,w.oficjalny&&'Czas potwierdzony przez organizatora']],
+  start:w=>[[w.dzien,w.nazwa,km(w.przebiegnieto??w.metry),zegar(w.czas)],[w.numer&&'Numer startowy '+w.numer]],
+  zapis:w=>[[w.dzien,w.nazwa,km(w.metry)],[]],
+  cel:w=>[[w.data??'Bez daty',w.nazwa],[]],
+  rekord:w=>[[w.dystans,w.wynik,w.rok],[]],
+  akcja:w=>[[w.dzien,w.nazwa,km(w.metry)],[w.start&&'Biegłeś lub biegłaś w tej akcji',w.stawka&&'Deklaracja '+(w.stawka/100).toLocaleString('pl-PL',{minimumFractionDigits:2})+' zł za kilometr']],
+  odznaka:w=>[[w.dzien,slowami(w.odznaka)],[]],
+  wiadomosc:rozmowa,rozmowa,komentarz:rozmowa,
+  pojedynek:w=>[[w.dzien,'Pojedynek z: '+w.z,w.do&&'do '+w.do],[]],
+  cykl:w=>[[w.od,w.do&&'do '+w.do,w.rodzaj,w.cel,w.tygodni&&'tygodni: '+w.tygodni],(w.dni??[]).map(dzienPlanu)],
+  szablon:w=>[[w.nazwa,w.typ,km(w.metry)],[w.opis,...(w.dni??[]).map(dzienPlanu)]]
+}
+export function zdanie(rodzaj,w,kiedy=String){
+  const [glowne,reszta]=(zdania[rodzaj]??(x=>[[x.dzien],[]]))(w)
+  return {glowne:glowne.filter(Boolean).map(x=>typeof x==='number'&&x>1e11?kiedy(x):String(x)).join(' · '),reszta:reszta.filter(Boolean).map(String)}
+}
+export function pytanie(s,{one,el,przycisk}){
+  el(s,'h3','Jedno pytanie, zanim zobaczysz swoje treningi')
+  el(s,'p','W BiegaMy.run masz trenera. Czy w One ma widzieć Twój plan i treningi, także te sprzed przejścia?')
+  const a=el(s,'div','','akcje'),odpowiedz=trener=>one('dawne',{typ:'decyzja',trener})
+  przycisk(a,'Tak, trener widzi',async()=>{await odpowiedz(true);return 'Gotowe. Trener widzi plan i treningi, a Twoje dawne biegi są w dzienniku.'})
+  przycisk(a,'Nie, tylko ja',async()=>{await odpowiedz(false);return 'Gotowe. Dawne biegi są w Twoim dzienniku, trener ich nie widzi.'},'drugi')
+  el(s,'p','Tętna, odczuć, żywienia i wizyt to nie dotyczy. Zdanie zmienisz w zakładce Zgody.','cichy')
+}
+let rodzaj=null,stron=1
+export async function historia(s,stan,{one,el,przycisk,wybor,kiedy}){
+  el(s,'h2','Historia BiegaMy.run')
+  el(s,'p','Wszystko, co przeszło z Twojego konta w BiegaMy.run. Widzisz to tylko Ty. Biegi z czasem są też w dzienniku One i liczą się dalej.')
+  if(stan.czeka)pytanie(s,{one,el,przycisk})
+  if(stan.zegarek)el(s,'p','W BiegaMy.run masz połączony zegarek. W One połącz go jeszcze raz w zakładce Zegarek. Treningi, które już tu są, nie powtórzą się.','cichy')
+  if(!stan.rodzaje.length){el(s,'p','Nie masz tu żadnych wpisów.');return}
+  if(!stan.rodzaje.some(r=>r.id===rodzaj)){rodzaj=stan.rodzaje[0].id;stron=1}
+  const lista=wybor(s,'Pokaż',stan.rodzaje.map(r=>[r.id,r.nazwa+' ('+r.ile+')']))
+  lista.value=rodzaj
+  const miejsce=el(s,'div')
+  async function pokaz(){
+    const nr=rodzaj,ul=document.createElement('ul')
+    let od=0
+    for(let i=0;i<stron&&od!==null;i++){
+      const w=await one('dawne',{typ:'lista',rodzaj:nr,od})
+      for(const x of w.lista){
+        const {glowne,reszta}=zdanie(nr,x,kiedy),li=el(ul,'li',glowne+' ')
+        if(x.wDzienniku)el(li,'span','w dzienniku','znak tak')
+        for(const t of reszta)el(li,'p',t,'cichy')
+      }
+      od=w.dalej
+    }
+    if(nr!==rodzaj)return
+    miejsce.replaceChildren(ul)
+    if(od!==null)przycisk(miejsce,'Pokaż starsze',async()=>{stron++},'drugi')
+  }
+  lista.onchange=()=>{rodzaj=lista.value;stron=1;pokaz().catch(e=>{miejsce.replaceChildren();el(miejsce,'p',e.message)})}
+  await pokaz()
+}

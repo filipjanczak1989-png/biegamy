@@ -847,7 +847,9 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     },
     // null: rekordu nie przeniesiono, 'usuniete': przeniesiono, ale konto już usunięto.
     migracja:(zrodlo,klucz)=>db.prepare('SELECT skrot FROM g_migracje WHERE zrodlo=? AND klucz=?').get(zrodlo,klucz)?.skrot??null,
-    usuniete:konto=>idKonta(konto)&&usuniete(konto)
+    usuniete:konto=>idKonta(konto)&&usuniete(konto),
+    // Skrót podmiotu logowania. Pozwala rozpoznać osobę bez zapisywania jej numeru logowania.
+    odcisk:odciskPodmiotu
   }
   function migawka(){
     return JSON.stringify(TABELE.map(t=>db.prepare('SELECT * FROM '+t+' ORDER BY '+PORZADEK[t]).all()))
