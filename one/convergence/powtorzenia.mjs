@@ -36,6 +36,8 @@ export function odpowiedzi(wiersze){
   return {
     // Czy osoba odpowiedziała już na pytanie, w którym były oba zapisy. O to samo nikt nie pyta drugi raz.
     pytano(konto,a,b){const x=czyje(konto,a);return [...czyje(konto,b).keys()].some(nr=>x.has(nr))},
+    // Czy odpowiadała w ogóle, a gdy podano klucze: czy na pytanie, w którym był ten zapis.
+    pytanoO:(konto,klucze=null)=>klucze?czyje(konto,klucze).size>0:osoby.has(konto),
     // Czy uznała ten zapis za powtórzenie.
     odpada:(konto,klucze)=>[...czyje(konto,klucze).values()].some(liczy=>!liczy)
   }

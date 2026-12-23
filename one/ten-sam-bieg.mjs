@@ -38,6 +38,9 @@ function poDniu(a,b){
   const drugi=dni(b,H)
   return [...dni(a,H)].some(d=>drugi.has(d))?'moze':'inny'
 }
+// Godzina zapisana bez strefy, odczytana jako polska, jest prawdziwa tylko wtedy, gdy drugi zapis też jest z miejsca o polskiej godzinie.
+const czasMiejscowy=(ms,strefa)=>new Date(ms).toLocaleString('sv-SE',{timeZone:strefa})
+const zgodnaGodzina=(a,b)=>!a.bezStrefy||!b.strefa||czasMiejscowy(b.utc,b.strefa)===czasMiejscowy(b.utc,WARSZAWA)
 export function porownaj(a,b){
   if(a.utc-koniec(b)>2*DOBA||b.utc-koniec(a)>2*DOBA)return 'inny'
   const [x,y]=[start(a),start(b)]
@@ -45,7 +48,7 @@ export function porownaj(a,b){
   if(nakladanie(a,b)){
     // Start obu zapisów musi być zbliżony. Zegarek niewyłączony po porannym biegu trwa do wieczora i pochłonąłby drugi trening.
     const [krotszy,dluzszy]=[a.czas??0,b.czas??0].sort((p,q)=>p-q).map(t=>t*1000),wspolne=Math.min(koniec(a),koniec(b))-Math.max(a.utc,b.utc)
-    return x==='urzadzenie'&&y==='urzadzenie'&&tenSamDystans(a,b)&&krotszy>0&&wspolne>=krotszy/2&&Math.abs(a.utc-b.utc)<=Math.max(10*MIN,Math.min(dluzszy,2*krotszy)/10)?'ten sam':'moze'
+    return x==='urzadzenie'&&y==='urzadzenie'&&zgodnaGodzina(a,b)&&zgodnaGodzina(b,a)&&tenSamDystans(a,b)&&krotszy>0&&wspolne>=krotszy/2&&Math.abs(a.utc-b.utc)<=Math.max(10*MIN,Math.min(dluzszy,2*krotszy)/10)?'ten sam':'moze'
   }
   // Kto wpisuje start z pamięci, myli się o kilkanaście minut. Godzina zapasu i podobny dystans to powód, żeby zapytać.
   if(x!==y&&podobnyDystans(a,b)&&Math.max(a.utc,b.utc)-Math.min(koniec(a),koniec(b))<=H)return 'moze'
@@ -59,9 +62,11 @@ export function wyrazne(a,b){
   return a.metry>0&&b.metry>0&&(roznica<=150&&(bezCzasu||zgodnyCzas(a,b,120,.1))||podobnyDystans(a,b)&&zgodnyCzas(a,b,60,.02))
 }
 // Wpis z sąsiedniego dnia: zrobiony rano po wieczornym biegu bez zmiany daty albo bieg za granicą z pliku, który nie zna strefy.
-// To słabsza poszlaka niż wspólny dzień, więc pytamy tylko wtedy, gdy zgadza się i dystans, i czas.
+// To słabsza poszlaka niż wspólny dzień, więc pytamy tylko wtedy, gdy zgadza się i dystans, i czas. Wyjątek to biegi od 30 km: dwóch
+// takich dzień po dniu prawie nikt nie biega, a czas z postojami i w ruchu różni się na nich nawet o jedną trzecią.
 export function sasiedniDzien(a,b){
-  if((start(a)==='dzien')===(start(b)==='dzien')||jaki(a)!==jaki(b)||!tenSamDystans(a,b)||Math.abs(a.utc-b.utc)>4*DOBA)return false
+  const samDzien=w=>start(w)==='dzien'||!!w.bezStrefy
+  if(samDzien(a)===samDzien(b)||jaki(a)!==jaki(b)||!tenSamDystans(a,b)||Math.abs(a.utc-b.utc)>4*DOBA)return false
   const zCzasem=miary(a).length&&miary(b).length
-  return (zCzasem?zgodnyCzas(a,b,120,.1):Math.abs(a.metry-b.metry)<=300)&&[...dni(a)].some(x=>[...dni(b)].some(y=>Math.abs(Date.parse(x)-Date.parse(y))===DOBA))
+  return (Math.min(a.metry,b.metry)>=30000||(zCzasem?zgodnyCzas(a,b,120,.2):Math.abs(a.metry-b.metry)<=300))&&[...dni(a)].some(x=>[...dni(b)].some(y=>Math.abs(Date.parse(x)-Date.parse(y))===DOBA))
 }

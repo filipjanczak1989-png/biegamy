@@ -405,6 +405,26 @@ test('rozliczenie nie wierzy na słowo, a kopia danych pokazuje osobie pytanie i
   psuj("licza='[\"bieg/telefon/rano\",\"stary/"+id+"\"]' WHERE dzien='2026-12-20'",['trening uznany za znany, a One go nie ma'])
 })
 
+test('sąsiedni dzień: wieczorny bieg wpisany następnego dnia rano czeka na swoją kolej i nie rozciąga cudzego pytania',{skip:pomin},async t=>{
+  czysto(t)
+  stary({km:6,czas:'33:00',start:D-5*DOBA+12*H})
+  const k=await przejscie(),przed=wklad(),nowe=async()=>(await pytania(k)).filter(p=>p.dzien>='2026-12-20').map(p=>p.zapisy.map(z=>z.klucz)),raport=()=>{const {raport}=doLicznika(k);return [raport.dopisane,raport.doDecyzji.podobne.length,raport.bezPytania]}
+  await osoba(k,'ala',({telefon})=>{telefon('wieczor',D+18*H,10000,3300);telefon('nazajutrz',D+DOBA+16*H,10200,3400);telefon('petla',D-4*DOBA+6*H,6000,1980)})
+  const z='stary/'+stary({km:10,czas:'55:10',start:D+DOBA+12*H})
+  await dogrywka(k)
+  assert.deepEqual(await nowe(),[[z,'bieg/telefon/nazajutrz']],'jedno krótkie pytanie, o wpis i bieg z tego samego dnia')
+  assert.deepEqual(raport(),[1,2,0],'wieczorny bieg czeka na tę samą odpowiedź, a pętla z innego tygodnia liczy się od razu')
+  await odpowiedz(k,()=>true)
+  assert.deepEqual(raport(),[1,1,1])
+  await dogrywka(k,T+2*MIN)
+  assert.deepEqual(await nowe(),[['bieg/telefon/wieczor',z]],'dopiero teraz pytamy o bieg z poprzedniego wieczoru')
+  await odpowiedz(k,x=>x.klucz!==z)
+  assert.deepEqual([raport(),Math.round((wklad()-przed)*10)/10],[[0,0,0],26.2])
+  await dogrywka(k,T+3*MIN)
+  assert.deepEqual([await nowe(),await biegi(k,D,2)],[[],[10000,10200]])
+  zgodne(k)
+})
+
 test('strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej aplikacji wpis z tamtejszą datą',{skip:pomin},async t=>{
   for(const [nazwa,start,strefa,dzien] of [['Nowy Jork, telefon',D+25*H,'America/New_York','2026-12-20'],['Tokio, telefon',D+21*H,'Asia/Tokyo','2026-12-21'],['Nowy Jork, plik GPX',D+25*H,null,'2026-12-20']])await t.test(nazwa,async t=>{
     czysto(t)
@@ -637,13 +657,15 @@ test('próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokła
   await osoba(k,'bartek',({pytaj})=>pytaj({typ:'decyzja',trener:false}))
   const poczatek=chwila('2026-11-10T06:00:00Z'),prawda=new Map(osoby.map(o=>[o,[]])),przed=new Map(osoby.map(o=>[o,wklad(o)]))
   for(const kto of osoby){
-    let t0=poczatek
+    let t0=poczatek,strefa='Europe/Warsaw'
     // Raz na dobę, dwa razy dziennie i co kilka dni, także w nocy. Biegi jednej osoby nie nakładają się, jak w życiu.
     while(prawda.get(kto).length<80){
       const metry=Math.round(ze([4000,5000,8000,10000,10000,10000,15000,21100,42200,80000])*okolo(1,.01)),ruch=Math.round(metry/1000*okolo(330,.1)),czas=Math.round(ruch*ze([1,1.02,1.1,metry>40000?1.3:1.05]))
       t0+=Math.round(ze([20,45,150,400,600,900])*MIN*okolo(1,.3))
+      // Podróż: po kilkunastu biegach inna strefa, a po drodze doba bez biegania.
+      if(los()<.08){strefa=ze(['Europe/Warsaw','America/New_York','Asia/Tokyo']);t0+=DOBA}
       if(t0+czas*1000>T-H)break
-      prawda.get(kto).push({nr:prawda.get(kto).length,start:t0,metry,czas,ruch,strefa:ze(['Europe/Warsaw','Europe/Warsaw','Europe/Warsaw','America/New_York','Asia/Tokyo']),zrodla:ze(['one','stara','stara','oba','oba'])})
+      prawda.get(kto).push({nr:prawda.get(kto).length,start:t0,metry,czas,ruch,strefa,zrodla:ze(['one','stara','stara','oba','oba'])})
       t0+=czas*1000
     }
   }
