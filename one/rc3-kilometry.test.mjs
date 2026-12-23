@@ -637,13 +637,15 @@ test('próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokła
   await osoba(k,'bartek',({pytaj})=>pytaj({typ:'decyzja',trener:false}))
   const poczatek=chwila('2026-11-10T06:00:00Z'),prawda=new Map(osoby.map(o=>[o,[]])),przed=new Map(osoby.map(o=>[o,wklad(o)]))
   for(const kto of osoby){
-    let t0=poczatek
+    let t0=poczatek,strefa='Europe/Warsaw'
     // Raz na dobę, dwa razy dziennie i co kilka dni, także w nocy. Biegi jednej osoby nie nakładają się, jak w życiu.
     while(prawda.get(kto).length<80){
       const metry=Math.round(ze([4000,5000,8000,10000,10000,10000,15000,21100,42200,80000])*okolo(1,.01)),ruch=Math.round(metry/1000*okolo(330,.1)),czas=Math.round(ruch*ze([1,1.02,1.1,metry>40000?1.3:1.05]))
       t0+=Math.round(ze([20,45,150,400,600,900])*MIN*okolo(1,.3))
+      // Podróż: po kilkunastu biegach inna strefa, a po drodze doba bez biegania.
+      if(los()<.08){strefa=ze(['Europe/Warsaw','America/New_York','Asia/Tokyo']);t0+=DOBA}
       if(t0+czas*1000>T-H)break
-      prawda.get(kto).push({nr:prawda.get(kto).length,start:t0,metry,czas,ruch,strefa:ze(['Europe/Warsaw','Europe/Warsaw','Europe/Warsaw','America/New_York','Asia/Tokyo']),zrodla:ze(['one','stara','stara','oba','oba'])})
+      prawda.get(kto).push({nr:prawda.get(kto).length,start:t0,metry,czas,ruch,strefa,zrodla:ze(['one','stara','stara','oba','oba'])})
       t0+=czas*1000
     }
   }
@@ -654,7 +656,11 @@ test('próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokła
       b.zegarek=los()<.4
       b.klucz=(b.zegarek?'intervals\n':'telefon\n')+(b.zegarek?'i77'+osoby.indexOf(kto)+String(b.nr).padStart(3,'0'):'los-'+b.nr)
       const nr=b.klucz.split('\n')[1]
-      if(b.zegarek)zegarki.push({id:nr,...pomiar,strefa:b.strefa,ruch:b.ruch,zrodlo:'sprzet'})
+      // Kto nie ma ani zegarka, ani telefonu przy sobie, wpisuje bieg z pamięci: start z dokładnością do kwadransa, dystans do stu metrów.
+      if(!b.zegarek&&los()<.35){
+        const wersja=o.p.wykonaj(id,'porownaj',{}).wersja,w={utc:Math.round((b.start+(los()*2-1)*15*MIN)/MIN)*MIN,metry:Math.round(b.metry/100)*100,czas:Math.max(60,Math.round(b.czas/60)*60)}
+        b.klucz='reczny\n'+o.uslugi.importy.reczny(o.p,id,{...w,wersja,potwierdzam:true,osobny:true}).id
+      }else if(b.zegarek)zegarki.push({id:nr,...pomiar,strefa:b.strefa,ruch:b.ruch,zrodlo:'sprzet'})
       else telefon(nr,pomiar.utc,pomiar.metry,pomiar.czas,{strefa:b.strefa,osobny:true})
       b.utc=pomiar.utc
     }
@@ -685,7 +691,7 @@ test('próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokła
   let M,rundy=0,zapytano=0
   const bylo=new Set()
   do{
-    assert.ok(++rundy<=4,'pytania się nie kończą')
+    assert.ok(++rundy<=8,'pytania się nie kończą')
     await dogrywka(k,T+rundy*MIN)
     zgodne(k)
     for(const kto of osoby){
