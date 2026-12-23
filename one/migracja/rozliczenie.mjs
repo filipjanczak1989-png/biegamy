@@ -74,12 +74,14 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     const stareTreningi=grupy(d.training_logs,l=>l.athlete_id),stareSumy=wgKlucza(paczka.wyliczenia.biegi,b=>b.zawodnik),bilans=[]
     // Rekordy, które powstały w One i wróciły do starej bazy: w One żyją dalej u siebie, więc nie mają drugiego zapisu w historii.
     const wlasne=numeryPowrotu(bazy.klub,org)
-    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,tylkoHistoria:0,duplikaty:0,zOne:0}
+    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,tylkoHistoria:0,duplikaty:0,juzWOne:0,zOne:0}
+    const importyOsoby=grupy([...importy],([n])=>n.split('\n')[0])
     for(const [ath,k] of konto){
       const stare=(stareTreningi.get(ath)??[]).filter(l=>!tekst(l.training_type).startsWith(ZNACZNIK)),moje=wHistorii.get(k)??[],nowe=wgKlucza(moje.filter(r=>r.rodzaj==='trening'),r=>r.id)
       sprawdz(nowe.size===moje.filter(r=>r.rodzaj==='trening').length,'trening dwa razy w historii',ath)
       const b={osoba:ath,staraKm:0,dziennikKm:0,czekaKm:0,powody:{}}
       t0.wPaczce+=stare.length
+      const przeniesione=new Set(moje.filter(r=>r.rodzaj==='trening'&&r.stan==='dziennik').map(r=>k+'\n'+r.dane.bieg.dostawca+'\n'+r.dane.bieg.id)),zInnegoZrodla=(importyOsoby.get(k)??[]).filter(([n])=>!przeniesione.has(n)).map(([,v])=>v)
       for(const l of stare){
         if(wlasne.has(l.id)){const m=isRunType(l.training_type)?metry(l.distance_km):0;t0.zOne++;b.staraKm+=m;b.dziennikKm+=m;continue}
         const r=nowe.get(l.id)
@@ -111,6 +113,9 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
             const para=stare.find(x=>x.id===r.dane.duplikat),druga=para&&moje.find(x=>x.rodzaj==='trening'&&x.id===para.id)
             sprawdz(para&&['dziennik','czeka'].includes(druga?.stan)&&(para.external_id===l.external_id||druga.dzien===r.dzien&&isRunType(para.training_type)===isRunType(l.training_type)&&Math.round(metry(para.distance_km)/100)===Math.round(m/100)&&
               Math.abs(sekundy(para.duration)-s)<=Math.max(120,.1*Math.max(sekundy(para.duration),s))),'trening uznany za duplikat bez pary',l.id)
+          }else if(p==='juz-w-one'){
+            t0.juzWOne++
+            sprawdz(run&&zInnegoZrodla.some(v=>v.some(w=>dzienW(w.utc)===r.dzien&&Math.round(w.metry/100)===Math.round(m/100)&&[w.czas,w.ruch].some(c=>c&&Math.abs(c-s)<=Math.max(120,.1*Math.max(c,s))))),'trening uznany za znany, a One go nie ma',l.id)
           }else{t0.tylkoHistoria++;sprawdz(slusznie===true,'trening pominięty bez powodu',l.id)}
           if(run)b.powody[p]=(b.powody[p]??0)+m
         }
@@ -277,14 +282,14 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
 }
 
 const km=m=>(m/1000).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})
-const POWODY={duplikat:'powtórzenia','bez-czasu':'bez czasu','czas-watpliwy':'wątpliwy czas',przyszlosc:'data z przyszłości','ze-stravy':'ze Stravy'}
+const POWODY={duplikat:'powtórzenia','juz-w-one':'znane z innego źródła','bez-czasu':'bez czasu','czas-watpliwy':'wątpliwy czas',przyszlosc:'data z przyszłości','ze-stravy':'ze Stravy'}
 // Zestawienie dla człowieka. Osoby występują wyłącznie jako numer profilu.
 export function opis(r){
   const {liczby:l}=r,w=[]
   w.push(r.ok?'ROZLICZENIE: ZGODNE':'ROZLICZENIE: NIEZGODNE. Nie przełączaj ludzi na One.')
   for(const p of r.problemy)w.push('  ✗ '+p.kod+': '+p.ile+' (np. '+p.przyklady.slice(0,3).join(', ')+')')
   w.push('Osoby w One: '+l.osoby.wOne+'. Do decyzji: bez logowania '+l.osoby.bezLogowania+', drugi profil '+l.osoby.drugiProfil+', zawieszone '+l.osoby.zawieszone+', inna fala '+l.osoby.innaFala+', usunięte w One '+l.osoby.usunieteWOne)
-  w.push('Treningi: '+l.treningi.wPaczce+' = w dzienniku '+l.treningi.wDzienniku+' + czeka na decyzję osoby '+l.treningi.czeka+' + tylko w historii '+l.treningi.tylkoHistoria+' + powtórzenia '+l.treningi.duplikaty+(l.treningi.zOne?' + powstałe w One '+l.treningi.zOne:'')+'. Pary do sprawdzenia: '+l.paryDoSprawdzenia)
+  w.push('Treningi: '+l.treningi.wPaczce+' = w dzienniku '+l.treningi.wDzienniku+' + czeka na decyzję osoby '+l.treningi.czeka+' + tylko w historii '+l.treningi.tylkoHistoria+' + powtórzenia '+l.treningi.duplikaty+(l.treningi.juzWOne?' + znane One z innego źródła '+l.treningi.juzWOne:'')+(l.treningi.zOne?' + powstałe w One '+l.treningi.zOne:'')+'. Pary do sprawdzenia: '+l.paryDoSprawdzenia)
   w.push('Plany: '+l.plany.wPaczce+' = w kalendarzu '+l.plany.wKalendarzu+' + w historii '+l.plany.tylkoHistoria)
   w.push('Odznaki z dawną datą: '+l.odznaki.zDawnaData+', spoza dzisiejszego katalogu: '+l.odznaki.dawne)
   w.push('Społeczność: '+Object.entries(l.spolecznosc).map(([k,v])=>k+' '+v).join(', '))

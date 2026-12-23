@@ -18,6 +18,7 @@ import {plikiW} from '../hosting/kopie.mjs'
 import {MIGRACJA_DOZWOLONA} from './decyzje.mjs'
 import {blad} from './paczka.mjs'
 import {grupaLosu,przeklad,skrot,zestawienie} from './przeklad.mjs'
+import {osobyZOne,treningiZOne} from './biegi.mjs'
 import {numeryPowrotu} from './powrot.mjs'
 
 // Wczytanie paczki do One. Powtarzalne: drugi raz ta sama paczka niczego nie zmienia, a nowsza dopisuje tylko różnice.
@@ -186,7 +187,14 @@ export async function wczytaj({paczka,katalog,org='biegamy',nazwaOrg='BiegaMy',w
   try{
     tabeleDawne(db)
     const wczesniej=db.prepare('SELECT zrodlo FROM dawne_osoby WHERE org=?').all(org).map(r=>r.zrodlo)
-    const w=przeklad(paczka,{godziny,fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org)})
+    // Dogrywka: ten sam trening, zapisany w obu aplikacjach osobno, zostaje w dzienniku One raz.
+    const gen=new DatabaseSync(pliki.genesis,{readOnly:true,timeout:5000})
+    let wOne
+    try{
+      const czytaj=(n,q,...a)=>({klub:db,genesis:gen})[n].prepare(q).all(...a)
+      wOne=new Set(treningiZOne({d:paczka.dane,czytaj,org,teraz,osoby:osobyZOne({d:paczka.dane,czytaj,org}).osoby}).znane)
+    }finally{gen.close()}
+    const w=przeklad(paczka,{godziny,fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne})
     zglos('Przekład gotowy: osób '+w.osoby.length+', rekordów '+w.los.length)
     const {konta,nowe,usuniete,polaczone}=osobyWOne({g,db,w,org,nazwaOrg,wlasciciel,teraz,syntetyczne:paczka.manifest.syntetyczna===true})
     zglos('Konta gotowe: nowych '+nowe.length)

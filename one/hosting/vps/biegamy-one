@@ -276,8 +276,14 @@ przejscie() {
       migracja powrot "$P" "$R$D/$S/bazy" "$P.sql" || kod=1
       systemctl start "biegamy-one@$S"
       [ "$kod" = 0 ] || exit 1;;
+    licznik)
+      stara_baza; nowa_paczka
+      # Czyta ze świeżej kopii, więc One pracuje dalej.
+      p=$(obsluga kopia "$S") || blad 'nie udało się zrobić kopii One'
+      p=$R$D/$S/kopie/$(tr -d '"[:space:]' <<<"$p")
+      migracja licznik "$P" "$p" "$P-licznik.sql" "${reszta[@]}";;
     posprzataj) tak 'Usunąć wszystkie paczki ze starej bazy z tego serwera?' && rm -rf "${R}${D:?}/${S:?}$paczki" "$R$E/$S/stara-baza.crt" && powiedz 'Usunięte. W starej bazie wykonaj jeszcze ostatnią sekcję z polecenia rola.';;
-    *) blad 'przejscie <środowisko> rola | sprawdz | eksport | wczytaj | rozlicz | powrot | posprzataj';;
+    *) blad 'przejscie <środowisko> rola | sprawdz | eksport | wczytaj | rozlicz | licznik | powrot | posprzataj';;
   esac
 }
 # biegamy.run na tym serwerze: stara aplikacja albo One. Kolejność dnia przejścia: one/hosting/przejscie/DZIEN-PRZEJSCIA.md
@@ -394,7 +400,8 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
                                                 identyfikator osoby, która usunęła już konto w BiegaMy.run
   biegamy-one zegarek <środowisko>              połączenie z intervals.icu
   biegamy-one przejscie <środowisko> <krok>     dane ze starego BiegaMy.run. Kroki po kolei:
-                                                rola, sprawdz, eksport, wczytaj, rozlicz, powrot, posprzataj
+                                                rola, sprawdz, eksport, wczytaj, rozlicz, powrot, posprzataj.
+                                                licznik: kilometry z One dla trwającej akcji
   biegamy-one strona                            co stoi pod biegamy.run
   biegamy-one strona przygotuj <domena> <commit>  pliki starej aplikacji z podanego commita gałęzi main
   biegamy-one strona one                        biegamy.run pokazuje One. Gdy coś nie odpowie, sama wraca poprzednia

@@ -81,7 +81,7 @@ export const BRAMKI=[
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
   {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 23$/m)},
   // Potrzebuje Postgresa 15, 16 albo 17 na tym komputerze. Baza powstaje na czas próby i znika.
-  {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 13 z 13 kroków.+$/m)}
+  {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 14 z 14 kroków.+$/m)}
 ]
 const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.

@@ -4,13 +4,14 @@ import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {plikiW,przedStartem,zrobKopie} from '../hosting/kopie.mjs'
 import {kluczKopii} from '../hosting/usuniecia.mjs'
+import {licznik} from './licznik.mjs'
 import {czytajPaczke,eksport,rolaEksportu,sprawdzPaczke,sprawdzZrodlo} from './paczka.mjs'
 import {powrot} from './powrot.mjs'
 import {opis,rozlicz} from './rozliczenie.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,argumenty=process.argv.slice(2),opcje={}
-for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
+for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
 const klucz=process.env.BIEGAMY_ONE_KLUCZ_KOPII?kluczKopii(process.env.BIEGAMY_ONE_KLUCZ_KOPII):null
 const polaczenie=()=>{
   const p=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^PG[A-Z]+$/.test(k)))
@@ -48,6 +49,15 @@ const polecenia={
     writeFileSync(plik,sql,{mode:0o600})
     return 'Zapisano '+plik+'. Nic nie zostało wykonane.\nDo dopisania: '+Object.entries(raport.dopisane).filter(([,n])=>n).map(([t,n])=>t+' '+n).join(', ')+'\nPoprawione rekordy: '+raport.poprawione+
       '\nDo decyzji: '+Object.entries(raport.doDecyzji).map(([k,v])=>[k,Array.isArray(v)?v.length:v]).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')
+  }},
+  licznik:{uzycie:'<świeża paczka> <bazy One albo ich kopia> <nowy plik.sql> [--akcja <skrót>]',opis:'biegi i marsze do trwającej akcji, których stara baza nie zna. Niczego nie wykonuje',fn(skad,bazy,plik){
+    if(existsSync(plik))throw Error('Plik już istnieje: '+plik)
+    const {sql,raport:r}=licznik({paczka:czytajPaczke(skad),katalog:bazy,akcja:opcje.akcja??null}),liczba=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:2}),decyzje=Object.values(r.doDecyzji).reduce((a,l)=>a+l.length,0)
+    const tekst='Akcja '+r.akcja+', licznik w starej bazie: '+liczba(r.licznikKm)+' km\nTylko w One: treningów '+r.dopisane+', osób '+r.osoby+', razem '+liczba(r.dopisaneKm)+' km. Poprawki dystansu: '+r.poprawione+
+      '. Już policzone z innego źródła: '+r.juzLiczone+(decyzje?'\nDo decyzji, bez wpływu na licznik: podobne '+r.doDecyzji.podobne.length+', zmienione w obu miejscach '+r.doDecyzji.zmienioneWObuMiejscach.length+', schowane w One '+r.doDecyzji.ukryteWOne.length:'')
+    if(!r.dopisane&&!r.poprawione)return tekst+'\nNie ma czego dopisać. Licznik ma już wszystko.'
+    writeFileSync(plik,sql,{mode:0o600})
+    return tekst+'\nZapisano '+plik+'. Nic nie zostało wykonane.'
   }},
   proba:{uzycie:'[--osob <liczba>]',opis:'całe przejście tam i z powrotem na wymyślonych danych',async fn(){const {proba}=await import('./proba.mjs');const r=await proba({osob:Number(opcje.osob??20),pisz:t=>console.log(t)});return wynik(r.ok,r.podsumowanie)}}
 }

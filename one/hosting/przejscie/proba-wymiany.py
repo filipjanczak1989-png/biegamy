@@ -1,12 +1,13 @@
 """Wymiana service workera dokładnie wtedy, gdy strona z niego korzysta. Chrome zostawia wówczas następcę w kolejce, a najbliższe przejście do innego
 ekranu utyka aż do ponownego stuknięcia. To pomiar, nie bramka, bo trafienie jest losowe: porównuje następcę, następcę z jedną prośbą o wpuszczenie
-i zwykłą nową wersję starej aplikacji. Dawny worker jest prawdziwy (sw.js z repozytorium), strony zastępcze. Argument: liczba prób każdego wariantu."""
+i zwykłą nową wersję starej aplikacji. Dawny worker jest prawdziwy (sw.js z repozytorium), strony zastępcze. Argumenty: liczba prób każdego
+wariantu i opcjonalnie inny sw.js starej aplikacji, na przykład z gałęzi z poprawką."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os, re, sys, threading
 
-ILE, NARAZ = int(sys.argv[1]) if len(sys.argv) > 1 else 48, 6
+ILE, NARAZ, INNY = int(sys.argv[1]) if len(sys.argv) > 1 else 48, 6, sys.argv[2] if len(sys.argv) > 2 else None
 TU = Path(__file__).parent
 stary, nastepca = (TU / '../../../sw.js').read_text(), (TU / 'sw.js').read_text()
 
@@ -15,12 +16,19 @@ def zamien(tresc, wzor, na):
     assert ile == 1, wzor
     return nowa
 
-stary = zamien(stary, r'const PRECACHE_URLS = \[[\s\S]*?\n\];', "const PRECACHE_URLS = ['/'];")
+def nowa_wersja(tresc):
+    return zamien(krotki(tresc), r"(const CACHE_VERSION *= *'[^']+)'", r"\1-nowa'")
+
+def krotki(tresc):
+    return zamien(tresc, r'const PRECACHE_URLS = \[[\s\S]*?\n\];', "const PRECACHE_URLS = ['/'];")
+
 WARIANTY = {
     'następca': nastepca,
     'następca z jedną prośbą': zamien(nastepca, r'setTimeout\(\(\)=>self\.skipWaiting\(\),\d+\);', ''),
-    'nowa wersja starej aplikacji': zamien(stary, r"(const CACHE_VERSION *= *'[^']+)'", r"\1-nowa'"),
+    'nowa wersja starej aplikacji': nowa_wersja(stary),
+    **({'nowa wersja z podanego pliku': nowa_wersja(Path(INNY).read_text())} if INNY else {}),
 }
+stary = krotki(stary)
 worker = [stary]
 
 class Serwer(ThreadingHTTPServer):
@@ -78,4 +86,4 @@ with sync_playwright() as pw:
     b.close()
 if not wyniki['następca z jedną prośbą']:
     sys.exit('Pomiar tym razem w nic nie trafił. Uruchom go jeszcze raz albo z większą liczbą prób.')
-sys.exit(1 if wyniki['następca'] else 0)
+sys.exit(1 if wyniki['następca'] or wyniki.get('nowa wersja z podanego pliku') else 0)

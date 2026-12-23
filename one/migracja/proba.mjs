@@ -6,6 +6,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {czytajRejestr,odtworz as odtworzOneZKopii,plikiW,przedStartem,zrobKopie} from '../hosting/kopie.mjs'
 import {glowa} from '../hosting/usuniecia.mjs'
 import {postgres} from '../supabase-test/postgres.mjs'
+import {licznik} from './licznik.mjs'
 import {czytajPaczke,eksport,odtworz,porownajPaczki,sprawdzPaczke,sprawdzZrodlo} from './paczka.mjs'
 import {powrot} from './powrot.mjs'
 import {opis,rozlicz} from './rozliczenie.mjs'
@@ -77,6 +78,21 @@ export async function proba({osob=20,teraz=Date.now()-3*DOBA,pisz=()=>{}}={}){
       assert.equal(w.dziennik.zapisane,1)
       zgodne(B.paczka,bazy)
     })
+    await krok('licznik akcji: bieg z One dochodzi raz, a ten, który stara baza zna z zegarka, wcale',async()=>{
+      const czas=teraz+DOBA+5*MIN,naLiczniku=()=>Number(pg.zapytaj("select public.akcja_km_okna(id,start,(now() at time zone 'Europe/Warsaw')::date) km from public.akcje where slug='dla-fabianka'")[0].km)
+      const o=otworzOne(bazy,{zegar:()=>czas}),id=o.p.otworz(ala,'biegamy','zawodnik')
+      try{for(const [nr,ile,metry,s] of [['licznik-1',3,6130,2100],['licznik-2',9,8800,3000]])o.uslugi.importy.telefon(o.p,id,{id:nr,utc:czas-ile*3600000,strefa:'Europe/Warsaw',metry,czas:s,ruch:s})}
+      finally{o.p.zamknij(id);o.zamknij()}
+      dopisz(790002,'ala',8.8,czas-9*3600000)
+      const przed=naLiczniku(),L=eksportuj(czas+MIN),{sql:plik,raport}=licznik({paczka:L.paczka,katalog:bazy,zegar:()=>czas+MIN})
+      assert.deepEqual([raport.dopisane,raport.juzLiczone],[1,1])
+      pg.zapytaj(plik)
+      const po=naLiczniku()
+      assert.equal(Math.round((po-przed)*100),613)
+      pg.zapytaj(plik)
+      assert.equal(naLiczniku(),po,'drugie uruchomienie niczego nie dopisuje')
+      return po.toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+    })
     await krok('powrót: bieg i wpis z One trafiają do starej bazy dokładnie raz',async()=>{
       const czas=teraz+DOBA+10*MIN,przed=await sumaKm('ala'),o=otworzOne(bazy,{zegar:()=>czas}),id=o.p.otworz(ala,'biegamy','zawodnik')
       try{
@@ -110,7 +126,7 @@ export async function proba({osob=20,teraz=Date.now()-3*DOBA,pisz=()=>{}}={}){
       }
     })
   }catch(e){koniec=e}finally{pg.zamknij();rmSync(dir,{recursive:true,force:true})}
-  const sekundy=((performance.now()-start)/1000).toFixed(1),razem=13
+  const sekundy=((performance.now()-start)/1000).toFixed(1),razem=14
   return {ok:!koniec&&kroki.length===razem,kroki,rozliczenie:r,
     podsumowanie:koniec?'PRZEJŚCIE: zatrzymane po '+kroki.length+' krokach. '+koniec.message:'PRZEJŚCIE: '+kroki.length+' z '+razem+' kroków, osób '+r.liczby.osoby.wOne+', '+sekundy+' s\n'+opis(r)}
 }

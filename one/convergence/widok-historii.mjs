@@ -2,7 +2,7 @@
 const km=m=>m?(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km':''
 const dwie=n=>String(n).padStart(2,'0'),zegar=t=>t?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):''
 const slowami=x=>x?x[0].toUpperCase()+x.slice(1).replaceAll('_',' '):''
-const POWODY={duplikat:'Powtórzenie innego wpisu, dlatego nie liczy się drugi raz.','bez-czasu':'Bez czasu, dlatego nie ma go w dzienniku One.','czas-watpliwy':'Czas i dystans się nie zgadzają, dlatego nie ma go w dzienniku One.',
+const POWODY={duplikat:'Powtórzenie innego wpisu, dlatego nie liczy się drugi raz.','juz-w-one':'Ten trening masz już w dzienniku One z innego źródła.','bez-czasu':'Bez czasu, dlatego nie ma go w dzienniku One.','czas-watpliwy':'Czas i dystans się nie zgadzają, dlatego nie ma go w dzienniku One.',
   przyszlosc:'Data z przyszłości, dlatego nie ma go w dzienniku One.','ze-stravy':'Ze Stravy, dlatego jest tylko tutaj.'}
 const AUTORZY={trener:'Plan od trenera','własny':'Twój plan',generator:'Plan z generatora'},DNI=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']
 const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' /km',d.opis].filter(Boolean).join(' · ')

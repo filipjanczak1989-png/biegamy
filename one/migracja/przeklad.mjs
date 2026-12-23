@@ -24,7 +24,7 @@ export const LOSY_REKORDU=Object.freeze({
   cykl:['historia','plan z generatora'],szablon:['historia','szablon trenera'],'odznaka-dawna':['historia','odznaka spoza dzisiejszego katalogu'],zapis:['historia','zapis na zawody'],
   wynik:['historia','wynik z zawodów'],start:['historia','udział w biegu akcji'],wiadomosc:['historia','rozmowa'],'komentarz-treningu':['historia','komentarz pod treningiem'],
   reakcja:['historia','reakcja albo brawo za trening'],'pojedynek-dawny':['historia','pojedynek trwający w dniu przejścia'],udzial:['historia','udział w akcji'],
-  duplikat:['scalone','ten sam trening wpisany ręcznie i z zegarka'],'z-one':['scalone','powstał w One, wrócił do starej bazy i w One nadal jest'],powtorka:['scalone','powtórzony rekord'],'znacznik-odznaki':['scalone','dawny znacznik odznaki, którą osoba już ma'],
+  duplikat:['scalone','ten sam trening wpisany ręcznie i z zegarka'],'juz-w-one':['scalone','ten sam trening jest już w One z innego źródła'],'z-one':['scalone','powstał w One, wrócił do starej bazy i w One nadal jest'],powtorka:['scalone','powtórzony rekord'],'znacznik-odznaki':['scalone','dawny znacznik odznaki, którą osoba już ma'],
   'usuniete-konto':['stare','osoba usunęła konto'],'bez-profilu':['stare','logowanie bez profilu zawodnika'],'brak-osoby':['stare','druga osoba nie przechodzi'],odrzucone:['stare','odrzucone albo wycofane'],
   oczekujace:['stare','oczekująca prośba, osoba ponowi ją w One'],'zablokowana-para':['stare','relacja osób, które się zablokowały'],techniczna:['stare','próba techniczna'],
   niezatwierdzone:['stare','propozycja zawodów bez zatwierdzenia'],dziecko:['stare','dane dziecka zostają u organizatora'],puste:['stare','rekord bez treści'],
@@ -82,8 +82,8 @@ const RODZAJ_PLANU={'spokojny':'Spokojny bieg','bieg spokojny':'Spokojny bieg','
   'progresja':'Progresja','interwały':'Interwały'}
 export const typPlanu=t=>RODZAJ_PLANU[String(t??'').trim().toLowerCase()]??'Trening mieszany'
 
-// wlasne: numery rekordów, które do starej bazy dopisał powrót z One.
-export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,wlasne=new Set()}={}){
+// wlasne: numery rekordów, które do starej bazy dopisał powrót z One. wOne: treningi, które osoba ma w One z innego źródła, a stara baza dostała osobno.
+export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,wlasne=new Set(),wOne=new Set()}={}){
   const d=paczka.dane,dzis=dzienW(teraz),biezacy=poniedzialek(dzis)
   // Trener idzie razem ze swoim zawodnikiem. Inaczej relacja nie miałaby drugiej strony.
   if(fala){
@@ -188,11 +188,14 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
       const w=rozstrzygnijKolizje({distance_km:x.l.distance_km,isRun:isRunType(x.l.training_type),duration:x.l.duration},wDniu.get(x.dz).filter(y=>y!==x&&!dubel.has(y.l.id)).map(y=>y.l))
       if(w.akcja==='wzbogac')dubel.set(w.cel,x.l.id)
     }
+    // Razem z powtórką w starej bazie: gdy One zna jeden z pary, zna oba.
+    const wspolne=new Set(lista.map(x=>x.l.id).filter(id=>wOne.has(id)||wOne.has(dubel.get(id))))
+    for(const [a,b] of dubel)if(wOne.has(a))wspolne.add(b)
     const doDziennika=[]
     for(const x of lista){
       const {l,utc,dz}=x,metry=wymiar(l.distance_km),zTempa=czasS(l.duration)===null&&czasS(l.pace)&&metry?Math.round(czasS(l.pace)*metry/1000):null
       const czas=czasS(l.duration)??zTempa,naKm=czas&&metry?czas*1000/metry:null
-      const wynik=dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
+      const wynik=wspolne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
         utc===null||utc>teraz?'przyszlosc':'bieg'
       if(wynik==='ze-stravy')uwagi.treningiZeStravy++
       zapisz('training_logs',l,wynik,ath)
@@ -203,7 +206,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
       const reakcje={}
       for(const r of reakcjeZa.get(l.id)??[])reakcje[r.reaction_type]=(reakcje[r.reaction_type]??0)+1
       dopisz(ath,'trening',l.id,dz,{typ:napis(l.training_type),metry:metry||null,czas:czas||null,czasZTempa:zTempa!==null,zapisanyCzas:czas?null:napis(l.duration),tempo:napis(l.pace),
-        komentarz:napis(l.comment),trener:napis(l.coach_comment),wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:dubel.get(l.id)??null,
+        komentarz:napis(l.comment),trener:napis(l.coach_comment),wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
         brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg},{stan:bieg?'czeka':'historia'})
     }
     // Para, której zasada nie łączy, przechodzi jako dwa treningi. Osoba dostaje ją do sprawdzenia, niczego nie zgadujemy.

@@ -35,6 +35,10 @@ test('polecenia przejścia: cały dzień przejścia z wiersza poleceń, z falą,
   assert.match(dobrze('wczytaj',w('paczka'),w('one'),w('kopie')),/Nowe osoby 0, biegi w dziennikach 0/)
   assert.match(dobrze('rozlicz',w('paczka'),w('one')),/^ROZLICZENIE: ZGODNE/)
   assert.equal(readdirSync(w('kopie')).filter(n=>statSync(join(w('kopie'),n)).isDirectory()).length,2,'kopia przed każdym wczytaniem do baz, w których są już ludzie')
+  // Licznik akcji: w One nie ma jeszcze nic własnego, więc plik nie powstaje.
+  assert.match(dobrze('licznik',w('paczka'),w('one'),w('licznik.sql')),/^Akcja dla-fabianka, licznik w starej bazie: [1-9][\d\s\u00a0,]* km\nTylko w One: treningów 0,[\s\S]*Licznik ma już wszystko/)
+  assert.equal(existsSync(w('licznik.sql')),false)
+  assert.match(uruchom('licznik',w('paczka'),w('one'),w('licznik.sql'),'--akcja','inna').blad,/Nie ma takiej akcji/)
   // Droga powrotna to plik. Baza zmienia się dopiero, gdy ktoś go uruchomi.
   assert.match(dobrze('powrot',w('paczka'),w('one'),w('powrot.sql')),/Nic nie zostało wykonane/)
   assert.equal(statSync(w('powrot.sql')).mode&0o777,0o600)

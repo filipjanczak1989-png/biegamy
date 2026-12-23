@@ -1,21 +1,13 @@
-import {createHash} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
-import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {plikiW} from '../hosting/kopie.mjs'
+import {km,numerZOne,osobyZOne,treningiZOne} from './biegi.mjs'
 
 // Powrót do BiegaMy.run bez straty tego, co powstało w One. Czyta bazy One i świeżą paczkę starej bazy, a wynikiem jest plik SQL.
 // Niczego nie wykonuje. Zasady pliku:
 //   dopisuje brakujące rekordy, drugi raz nie dopisze nic
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
-export function numerZOne(...czesci){
-  const h=createHash('sha256').update('one\n'+czesci.join('\n')).digest('hex')
-  return h.slice(0,8)+'-'+h.slice(8,12)+'-8'+h.slice(13,16)+'-'+'89ab'[parseInt(h[16],16)%4]+h.slice(17,20)+'-'+h.slice(20,32)
-}
 const TYP_PLANU={'Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
-const zegarek=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
-const km=m=>Math.round(m/10)/100
-const tempo=(m,s)=>{if(!(m>0))return null;const t=Math.round(s*1000/m);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
 export function numeryPowrotu(db,org){
@@ -28,45 +20,17 @@ export function powrot({paczka,katalog,org='biegamy',zegar=Date.now}){
   const d=paczka.dane,teraz=zegar(),pliki=plikiW(katalog),bazy=Object.fromEntries(['genesis','klub','heritage'].map(n=>[n,new DatabaseSync(pliki[n],{readOnly:true,timeout:5000})]))
   const czytaj=(n,sql,...a)=>bazy[n].prepare(sql).all(...a),hv=t=>czytaj('heritage','SELECT rodzic,dane FROM hv_'+t+' WHERE org=? ORDER BY nr',org).map(r=>({...JSON.parse(r.dane),rodzic:r.rodzic}))
   const nowe={training_logs:[],trainings:[],wpisy:[],wpisy_komentarze:[],spolecznosc_brawa:[],friendships:[],follows:[],blokady:[],achievements:[]},zmiany=[]
-  const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],odwolanePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
+  const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],podobneBiegi:[],odwolanePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
   const dec=raport.doDecyzji
   try{
-    const czas=x=>x==null?0:Date.parse(x),profil=new Map(),osoba=new Map(),odcisk=sub=>createHash('sha256').update('podmiot\nbiegamy\n'+sub).digest('hex')
-    for(const a of [...d.athletes].filter(a=>a.user_id).sort((a,b)=>czas(a.created_at)-czas(b.created_at)||(a.id<b.id?-1:1)))if(!profil.has(a.user_id))profil.set(a.user_id,a)
-    const powiazania=new Map(czytaj('genesis',"SELECT odcisk,konto FROM g_powiazania WHERE dostawca='biegamy'").map(r=>[r.odcisk,r.konto]))
-    const przeszli=new Set(czytaj('genesis',"SELECT klucz FROM g_migracje WHERE zrodlo='biegamy-run' AND klucz LIKE 'osoba/%'").map(r=>r.klucz.slice(6)))
-    for(const [sub,a] of profil){
-      const k=powiazania.get(odcisk(sub))
-      if(k)osoba.set(k,{ath:a.id,sub,a})
-      else if(przeszli.has(odcisk(sub)))dec.usunieteWOne.push(a.id)
-    }
-    const wOrg=new Set(czytaj('genesis',"SELECT konto FROM g_czlonkostwa WHERE org=? AND stan='aktywne' AND rola='zawodnik'",org).map(r=>r.konto))
-    for(const k of [...osoba.keys()])if(!wOrg.has(k))osoba.delete(k)
-    dec.bezProfilu=[...wOrg].filter(k=>!osoba.has(k)).length
+    const {osoby:osoba,usuniete,bezProfilu}=osobyZOne({d,czytaj,org})
+    Object.assign(dec,{usunieteWOne:usuniete,bezProfilu})
 
-    // Biegi.
-    const stare=new Map(d.training_logs.map(l=>[l.id,l])),zNumerem=new Set(d.training_logs.filter(l=>l.external_id).map(l=>l.athlete_id+'\n'+l.external_id))
-    const zrodla=new Map(czytaj('klub',"SELECT konto,id,dane FROM dawne WHERE org=? AND rodzaj='trening' AND stan='dziennik'",org).map(r=>{const b=JSON.parse(r.dane).bieg;return [r.konto+'\n'+b.dostawca+'\n'+b.id,{trening:r.id,bieg:b}]}))
-    const biegi=new Map()
-    for(const r of czytaj('klub','SELECT konto,dostawca,id,zapis FROM przyjete_importy WHERE org=? ORDER BY konto,dostawca,id,wersja',org)){const k=r.konto+'\n'+r.dostawca+'\n'+r.id;biegi.set(k,[...(biegi.get(k)??[]),JSON.parse(r.zapis)])}
-    for(const [klucz,wersje] of biegi){
-      const [konto,dostawca,id]=klucz.split('\n'),o=osoba.get(konto),w=wersje.at(-1),z=zrodla.get(klucz)
-      if(!o)continue
-      if(z){
-        if(!stare.has(z.trening))continue
-        if(!w.aktywny)dec.ukryteBiegi.push(z.trening)
-        // Poprawka człowieka. Dokładniejszy pomiar z zegarka nie jest zmianą, którą trzeba przenosić.
-        else if((w.metry!==z.bieg.metry||w.czas!==z.bieg.czas)&&wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))zmiany.push({tabela:'training_logs',id:z.trening,
-          pola:{distance_km:km(w.metry),duration:zegarek(w.czas),pace:tempo(w.metry,w.czas)},gdy:{distance_km:stare.get(z.trening).distance_km,duration:stare.get(z.trening).duration},zgodne:Math.round(Number(stare.get(z.trening).distance_km)*1000)===z.bieg.metry})
-        continue
-      }
-      if(!w.aktywny)continue
-      const numer=numerZOne('bieg',org,konto,dostawca,id)
-      if(stare.has(numer)||dostawca==='intervals'&&zNumerem.has(o.ath+'\n'+id))continue
-      const s=dostawca==='intervals'?w.ruch??w.czas:w.czas
-      nowe.training_logs.push({id:numer,athlete_id:o.ath,training_type:isRunType(w.typTreningu)?w.typTreningu:'Spokojny',distance_km:km(w.metry),duration:zegarek(s),pace:tempo(w.metry,s),logged_at:iso(w.utc),created_at:iso(teraz),
-        ...(dostawca==='intervals'?{source:'intervals',external_source:'intervals',external_id:id,external_type:'Run'}:{source:'manual',external_source:'one',external_id:dostawca+'-'+id})})
-    }
+    // Treningi. Podobne wchodzą osobno, tak jak w starej aplikacji: powtórkę widać od razu, a zgubionego treningu nie zauważy nikt.
+    const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz})
+    nowe.training_logs=[...t.nowe,...t.podobne]
+    zmiany.push(...t.zmiany.map(({kiedy,typ,...z})=>z))
+    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id)})
 
     // Plany od trenera.
     const planZrodlo=new Map(czytaj('klub',"SELECT konto,id,stan,dane,dzien FROM dawne WHERE org=? AND rodzaj='plan' AND stan LIKE 'kalendarz/%'",org).map(r=>[r.konto+'\n'+r.stan.slice(10),r])),stareP=new Map(d.trainings.map(t=>[t.id,t]))
@@ -151,8 +115,8 @@ const BRAK={training_logs:"not exists (select 1 from public.training_logs s wher
   spolecznosc_brawa:'not exists (select 1 from public.spolecznosc_brawa s where s.kto = w.kto and s.klucz = w.klucz)',achievements:'not exists (select 1 from public.achievements s where s.athlete_id = w.athlete_id and s.badge_id = w.badge_id)',
   follows:'not exists (select 1 from public.follows s where s.follower_id = w.follower_id and s.following_id = w.following_id)',
   friendships:'not exists (select 1 from public.friendships s where (s.requester_id, s.addressee_id) in ((w.requester_id, w.addressee_id), (w.addressee_id, w.requester_id)))'}
-function zapiszSql(nowe,zmiany,teraz){
-  const linie=['-- Powrót do BiegaMy.run: dopisuje do starej bazy to, co powstało w One. Przygotowane '+iso(teraz)+'.',
+export function zapiszSql(nowe,zmiany,teraz,opis='Powrót do BiegaMy.run: dopisuje do starej bazy to, co powstało w One'){
+  const linie=['-- '+opis+'. Przygotowane '+iso(teraz)+'.',
     '-- Uruchamia wyłącznie dyrektor, po kopii bazy. Drugie uruchomienie niczego nie zmienia. Wyzwalacze są wyłączone, więc nikt nie dostanie starych powiadomień.',
     'begin;',"set local session_replication_role = replica;","set local timezone = 'UTC';"]
   for(const [t,wiersze] of Object.entries(nowe))for(let i=0;i<wiersze.length;i+=500){
