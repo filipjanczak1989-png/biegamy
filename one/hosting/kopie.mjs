@@ -23,8 +23,11 @@ export const RETENCJA_REJESTRU=90
 const NAZWA=/^kopia-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(\d{3})Z-[0-9a-f]{4}$/
 export const plikiW=katalog=>Object.fromEntries(BAZY.map(n=>[n,join(katalog,n+'.sqlite')]))
 const skrotPliku=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
+// One pracuje na Linuksie, ale próby odbywają się też na Windows. Tam nie da się wymusić zapisu katalogu ani pliku otwartego tylko do czytania.
+const WINDOWS=process.platform==='win32'
 function naDysk(p){
-  const f=openSync(p,'r')
+  if(WINDOWS&&statSync(p).isDirectory())return
+  const f=openSync(p,WINDOWS?'r+':'r')
   try{fsyncSync(f)}finally{closeSync(f)}
 }
 function zapiszAtomowo(p,tresc){
