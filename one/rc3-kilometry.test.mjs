@@ -330,6 +330,23 @@ test('pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmu
     const {raport}=doLicznika(k)
     assert.deepEqual([raport.poprawione,raport.doDecyzji.zmienioneWObuMiejscach,Math.round((wklad()-przed)*100)],[1,[],38])
   })
+  await t.test('jedna aktywność w starej bazie dwa razy pod tym samym numerem, w tym raz z innym dystansem: pytanie i spójna odpowiedź w obie strony',async t=>{
+    for(const [zostaje,metry] of [['stara',12000],['telefon',10000]])await t.test('prawdziwy jest zapis: '+zostaje,async t=>{
+      czysto(t)
+      const k=await przejscie()
+      await osoba(k,'ala',({telefon})=>telefon('t',D+6*H,10000,3300))
+      const kopia=(km,zapis)=>{const id=uid(++numer);s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type)
+        values('${id}','${ath('ala')}','Spokojny',${km},'55:00','${iso(D+6*H)}','${iso(zapis)}','intervals','intervals','i-dwa-razy','Run')`);return id}
+      const poprawiona=kopia(12,D+8*H),surowa=kopia(10,D+9*H),stan=()=>[poprawiona,surowa].map(x=>klub(k,'SELECT stan FROM dawne WHERE id=?',x)[0].stan)
+      await dogrywka(k)
+      zgodne(k)
+      assert.deepEqual([stan(),(await pytania(k)).filter(p=>p.dzien==='2026-12-20').map(p=>p.zapisy.map(z=>z.klucz))],[['pytanie','historia'],[['bieg/telefon/t','stary/'+poprawiona]]])
+      await odpowiedz(k,z=>z.dzien!=='2026-12-20'||z.klucz===(zostaje==='stara'?'stary/'+poprawiona:'bieg/telefon/t'))
+      await dogrywka(k,T+2*MIN)
+      zgodne(k)
+      assert.deepEqual([await biegi(k,D),doLicznika(k).raport.dopisane],[[metry],0])
+    })
+  })
   await t.test('podpowiedź dostaje tylko niemal dokładna kopia z ręki',async t=>{
     czysto(t)
     const k=await przejscie()
