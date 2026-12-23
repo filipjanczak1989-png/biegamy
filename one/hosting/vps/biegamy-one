@@ -212,6 +212,113 @@ zegarek() {
   sed -i 's/^ "zegarek": false$/ "zegarek": true/' "$R$E/$S/konfiguracja.json"
   systemctl restart "biegamy-one@$S"
 }
+# Przejście ze starej bazy BiegaMy.run. Plan dnia: one/hosting/przejscie/DZIEN-PRZEJSCIA.md
+# Paczki leżą wyłącznie na tym serwerze, na koncie usługi. Hasło do starej bazy żyje tylko w pamięci i znika razem z poleceniem.
+migracja() {
+  local n k; n=$(wezel_wydania); k=$(cat "$R$E/$S/klucz-kopii")
+  local -a srod=(TZ=Europe/Warsaw "BIEGAMY_ONE_KLUCZ_KOPII=$k" "${PG[@]}")
+  if [ -n "$R" ]; then (cd "$R$O/$S/biezace" && env "${srod[@]}" "$n" --no-warnings one/migracja/polecenie.mjs "$@")
+  else (cd "$O/$S/biezace" && runuser -u "$U" -- env "${srod[@]}" "$n" --no-warnings one/migracja/polecenie.mjs "$@"); fi
+}
+stara_baza() {
+  local host uzytkownik port w ca=$R$E/$S/stara-baza.crt
+  command -v psql >/dev/null || { powiedz 'Doinstalowuję program psql.'; apt-get install -y -q --no-install-recommends postgresql-client >/dev/null; }
+  if [ ! -s "$ca" ]; then
+    powiedz 'Wklej certyfikat bazy (panel Supabase: Database, SSL Configuration, Download certificate):'
+    while IFS= read -r w </dev/tty; do printf '%s\n' "$w"; [[ $w != *'END CERTIFICATE'* ]] || break; done > "$ca"
+    chmod 640 "$ca"; wlasciciel "root:$U" "$ca"
+  fi
+  host=$(pytaj 'Adres starej bazy (host z okna Connect, Session pooler):'); port=$(pytaj 'Port [5432]:'); port=${port:-5432}
+  uzytkownik=$(pytaj 'Użytkownik [one_eksport]:'); uzytkownik=${uzytkownik:-one_eksport}
+  [[ $host =~ ^[A-Za-z0-9._/-]+$ && $port =~ ^[0-9]+$ && $uzytkownik =~ ^[A-Za-z0-9._-]+$ ]] || blad 'nieprawidłowy adres albo użytkownik'
+  T=$(mktemp -d /dev/shm/biegamy-one.XXXXXX)
+  trap 'rm -rf "${T:?}"' EXIT
+  (umask 077; printf '*:*:*:*:%s\n' "$(tajne 'Hasło tej roli:' | sed 's/[\\:]/\\&/g')" > "$T/haslo")
+  wlasciciel -R "$U:$U" "$T"
+  PG=("PGHOST=$host" "PGPORT=$port" "PGUSER=$uzytkownik" PGDATABASE=postgres "PGPASSFILE=$T/haslo" PGSSLMODE=verify-full "PGSSLROOTCERT=$ca")
+}
+paczki=/przejscie
+ostatnia_paczka() { [ ! -d "$R$D/$S$paczki" ] || find "$R$D/$S$paczki" -mindepth 1 -maxdepth 1 -type d -name 'paczka-*' | sort | tail -1; }
+nowa_paczka() {
+  local kat=$R$D/$S$paczki; mkdir -p "$kat"; chmod 700 "$kat"; wlasciciel "$U:$U" "$kat"
+  P=$kat/paczka-$(date -u +%Y%m%dT%H%M%S)
+  migracja eksport "$P" || { rm -rf "${P:?}"; exit 1; }
+}
+przejscie() {
+  local co=${1:-} p kod=0; shift || true
+  local -a reszta=()
+  PG=()
+  # Lista pierwszej fali leży tam, gdzie plik zapisał operator. Konto usługi dostaje własną kopię.
+  while [ $# -gt 0 ]; do
+    if [ "$1" = --fala ]; then
+      [ -r "${2:-}" ] || blad "nie mogę odczytać ${2:-pliku fali}"
+      mkdir -p "$R$D/$S$paczki"; cp "$2" "$R$D/$S$paczki/fala.txt"; chmod 700 "$R$D/$S$paczki"; wlasciciel -R "$U:$U" "$R$D/$S$paczki"
+      reszta+=(--fala "$R$D/$S$paczki/fala.txt"); shift 2
+    else reszta+=("$1"); shift; fi
+  done
+  case $co in
+    rola) migracja rola;;
+    sprawdz) stara_baza; migracja sprawdz;;
+    eksport) stara_baza; migracja sprawdz >/dev/null || { migracja sprawdz; exit 1; }; nowa_paczka;;
+    rozlicz) p=$(ostatnia_paczka); [ -n "$p" ] || blad 'nie ma paczki. Najpierw: eksport'; migracja rozlicz "$p" "$R$D/$S/bazy" "${reszta[@]}";;
+    wczytaj)
+      p=$(ostatnia_paczka); [ -n "$p" ] || blad 'nie ma paczki. Najpierw: eksport'
+      migracja paczka "$p"
+      # One pamięta konta i role w pracującym programie, dlatego na czas wczytania stoi. Kopia i rozliczenie są częścią polecenia.
+      systemctl stop "biegamy-one@$S"
+      migracja wczytaj "$p" "$R$D/$S/bazy" "$R$D/$S/kopie" "${reszta[@]}" || kod=1
+      systemctl start "biegamy-one@$S"
+      [ "$kod" = 0 ] || blad 'wczytanie się nie powiodło. One działa dalej. Popraw przyczynę i uruchom to samo jeszcze raz: dokończy, a niczego nie powtórzy.'
+      powiedz 'One znowu działa.';;
+    powrot)
+      stara_baza; nowa_paczka
+      systemctl stop "biegamy-one@$S"
+      migracja powrot "$P" "$R$D/$S/bazy" "$P.sql" || kod=1
+      systemctl start "biegamy-one@$S"
+      [ "$kod" = 0 ] || exit 1;;
+    posprzataj) tak 'Usunąć wszystkie paczki ze starej bazy z tego serwera?' && rm -rf "${R}${D:?}/${S:?}$paczki" "$R$E/$S/stara-baza.crt" && powiedz 'Usunięte. W starej bazie wykonaj jeszcze ostatnią sekcję z polecenia rola.';;
+    *) blad 'przejscie <środowisko> rola | sprawdz | eksport | wczytaj | rozlicz | powrot | posprzataj';;
+  esac
+}
+# biegamy.run na tym serwerze: stara aplikacja albo One. Kolejność dnia przejścia: one/hosting/przejscie/DZIEN-PRZEJSCIA.md
+strona() {
+  local p=$R$E/strona.json
+  S=beta
+  case ${1:-} in
+    '') if [ -f "$p" ]; then powiedz "$(pole "$p" domena): $(pole "$p" tryb), stara aplikacja z commita $(basename "$(readlink "$R$O/stara/biezaca")" | cut -c1-12)"; else powiedz 'Strona główna nie jest jeszcze na tym serwerze.'; fi;;
+    przygotuj) strona_przygotuj "${2:-}" "${3:-}";;
+    stara|one) obsluga strona "$S" "$1";;
+    *) blad 'strona przygotuj <domena> <commit> | strona stara | strona one';;
+  esac
+}
+# Pliki starej aplikacji dokładnie takie, jakie publikuje GitHub Pages: te same wykluczenia i te same numery wersji zasobów.
+# Pilnuje tego próba one/migracja-przejscie.test.mjs, która porównuje wynik z .github/workflows/deploy.yml.
+strona_przygotuj() {
+  local domena=$1 sha=$2 cel=$R$O/stara/$2 t p=$R$E/strona.json tryb=przygotowana www=false
+  [[ $domena =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || blad 'domena to na przykład biegamy.run'
+  [[ $sha =~ ^[0-9a-f]{40}$ ]] || blad 'commit starej aplikacji to pełny, 40-znakowy numer'
+  git -C "$KOD" fetch -q --prune origin '+refs/heads/*:refs/remotes/origin/*'
+  git -C "$KOD" merge-base --is-ancestor "$sha" "refs/remotes/origin/${BIEGAMY_STARA_GALAZ:-main}" 2>/dev/null || blad "commit $sha nie leży na gałęzi main"
+  if [ ! -d "$cel" ]; then
+    t=$(mktemp -d)
+    git clone -q --shared --no-checkout "$KOD" "$t/repo"
+    git -C "$t/repo" checkout -q --detach "$sha"
+    mkdir -p "$R$O/stara"
+    rsync -a --exclude '/.*' --exclude '*.md' --exclude '/one' --exclude '/tests' --exclude '/tools' --exclude '/docs' --exclude '/supabase' --exclude '/journal.txt' "$t/repo/" "$cel.nowe/"
+    (cd "$t/repo" && "$(wezel_wydania)" tools/wersjonuj-zasoby.js "$cel.nowe" >/dev/null && "$(wezel_wydania)" tools/wersjonuj-zasoby.js "$cel.nowe" --sprawdz >/dev/null) || blad 'nie udało się przygotować plików starej aplikacji'
+    [ -f "$cel.nowe/zawodnik.html" ] && [ ! -e "$cel.nowe/one" ] || blad 'to nie są pliki starej aplikacji'
+    wlasciciel -R root:root "$cel.nowe"
+    chmod -R a+rX,go-w "$cel.nowe"
+    mv "$cel.nowe" "$cel"
+    rm -rf "${t:?}"
+  fi
+  ln -sfn "$sha" "$R$O/stara/biezaca"
+  if [ -f "$p" ]; then tryb=$(pole "$p" tryb) www=$(pole "$p" www); fi
+  printf '{\n "domena": "%s",\n "tryb": "%s",\n "www": %s,\n "stara": "%s",\n "przejscie": "%s"\n}\n' "$domena" "$tryb" "$www" "$R$O/stara/biezaca" "$R$O/beta/biezace/one/hosting/przejscie" > "$p"
+  chmod 644 "$p"
+  if [ "$tryb" = przygotowana ]; then powiedz "Stara aplikacja (${sha:0:12}) jest gotowa. Wpisz teraz: biegamy-one strona stara. Polecenie poczeka, aż zmienisz DNS."
+  else powiedz "Pliki starej aplikacji są teraz z commita ${sha:0:12}."; fi
+}
 stan() {
   local s p
   for s in beta test; do
@@ -259,6 +366,8 @@ case $co in
   zaproszenia) srodowisko "${1:-}"; polecenie_one zaproszenia "$R$D/$S/bazy" | sed 's/{"zajete":\([0-9]*\),"czekaja":\([0-9]*\)}/Zajęte miejsca: \1. Zaproszenia w drodze: \2./';;
   cofnij-zaproszenie) srodowisko "${1:-}"; polecenie_one cofnij-zaproszenie "$R$D/$S/bazy" "${2:-}" >/dev/null && powiedz 'Cofnięte.';;
   zegarek) srodowisko "${1:-}"; zegarek;;
+  przejscie) srodowisko "${1:-}"; shift; przejscie "$@";;
+  strona) strona "$@";;
   zestaw) srodowisko "${1:-}"; zestaw;;
   logi) srodowisko "${1:-}"; journalctl -u "biegamy-one@$S" -u "biegamy-one-lustro@$S" -u "biegamy-one-potwierdzenie@$S" -u "biegamy-one-stroz@$S" -n "${2:-100}" --no-pager;;
   stroz) srodowisko "${1:-}"; stroz;;
@@ -284,6 +393,12 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one usun <środowisko> <konto>         wniosek o usunięcie złożony poza aplikacją. Konto to numer One albo
                                                 identyfikator osoby, która usunęła już konto w BiegaMy.run
   biegamy-one zegarek <środowisko>              połączenie z intervals.icu
+  biegamy-one przejscie <środowisko> <krok>     dane ze starego BiegaMy.run. Kroki po kolei:
+                                                rola, sprawdz, eksport, wczytaj, rozlicz, powrot, posprzataj
+  biegamy-one strona                            co stoi pod biegamy.run
+  biegamy-one strona przygotuj <domena> <commit>  pliki starej aplikacji z podanego commita gałęzi main
+  biegamy-one strona one                        biegamy.run pokazuje One. Gdy coś nie odpowie, sama wraca poprzednia
+  biegamy-one strona stara                      biegamy.run znowu pokazuje starą aplikację
   biegamy-one zestaw <środowisko>               klucze do schowania poza serwerem
   biegamy-one logi <środowisko> [ile]           ostatnie wpisy dziennika
 P

@@ -13,6 +13,7 @@ import net from 'node:net'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {wydawcaProbny} from '../../convergence/wydawca-probny.mjs'
+import {OSOBY,staraBaza,uid} from '../../migracja/stara-probna.mjs'
 
 for(const p of ['/usr/sbin/sshd','age','rsync','caddy','openssl','python3'])try{execFileSync('sh',['-c','command -v "$0"',p],{stdio:'ignore'})}catch{console.error('Brak programu '+p);process.exit(2)}
 const tu=import.meta.dirname,repo=join(tu,'../../..'),dir=mkdtempSync(join(tmpdir(),'instalator-')),K=join(dir,'serwer'),K2=join(dir,'nowy-serwer'),stub=join(dir,'stub'),kroki=[]
@@ -97,7 +98,7 @@ const listy=[],skrzynka=https.createServer({key:readFileSync(join(dir,'tls.key')
 await once(skrzynka,'listening')
 const adresDaleko='root@127.0.0.1:'+daleko,adresSwiadka='https://localhost:'+skrzynka.address().port+'/swiadek'
 
-const srod={...process.env,NODE_EXTRA_CA_CERTS:join(dir,'tls.crt'),PATH:stub+':'+process.env.PATH,KORZEN:K,BIEGAMY_ONE_REPO:zrodlo,BIEGAMY_ONE_GALAZ:'wydania',NODE_ADRES:'http://127.0.0.1:'+serwerNode.address().port,KLUCZE_NODE:klucze,KLUCZE_NODE_COMMIT:g(klucze,'rev-parse','HEAD'),
+const srod={...process.env,NODE_EXTRA_CA_CERTS:join(dir,'tls.crt'),PATH:stub+':'+process.env.PATH,KORZEN:K,BIEGAMY_ONE_REPO:zrodlo,BIEGAMY_ONE_GALAZ:'wydania',LIMIT_STRONY:'2',NODE_ADRES:'http://127.0.0.1:'+serwerNode.address().port,KLUCZE_NODE:klucze,KLUCZE_NODE_COMMIT:g(klucze,'rev-parse','HEAD'),
   ...(existsSync(join(repo,'one/world/node_modules'))?{MODULY:join(repo,'one/world/node_modules')}:{})}
 // Bez blokowania: serwery próby (Node na niby i wydawca logowania) działają w tym samym procesie.
 async function uruchom(plik,a,{blad=false,korzen=K,rozmowa=null}={}){
@@ -117,7 +118,7 @@ const wTerminalu=(rozmowa,korzen,...a)=>uruchom(join(korzen,'usr/local/sbin/bieg
 const baza=['--srodowisko','test','--domena','test.one.example.com','--email','filip@example.com','--wydanie',HEAD]
 const tryb=p=>(statSync(join(K,p)).mode&0o777).toString(8),czytaj=p=>readFileSync(join(K,p),'utf8'),konf=()=>JSON.parse(czytaj('etc/biegamy-one/test/konfiguracja.json'))
 const odcisk=(...kat)=>createHash('sha256').update(kat.flatMap(k=>readdirSync(join(K,k),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name)).sort().map(p=>p+readFileSync(p).toString('base64'))).join()).digest('hex')
-const osoba={email:'ania@example.test',haslo:'haslo-proby-1',nazwa:'Ania Próbna',rola:'zawodnik'},druga={email:'basia@example.test',haslo:'haslo-proby-2',nazwa:'Basia Zostaje',rola:'zawodnik'},wydawca=wydawcaProbny([osoba,druga]),adres=await wydawca.start()
+const osoba={email:'ania@example.test',haslo:'haslo-proby-1',nazwa:'Ania Próbna',rola:'zawodnik'},druga={email:'basia@example.test',haslo:'haslo-proby-2',nazwa:'Basia Zostaje',rola:'zawodnik'},ala={id:uid(100000+OSOBY.ala),email:'ala@example.test',haslo:'haslo-proby-3',nazwa:'Ala z BiegaMy.run',rola:'zawodnik'},wydawca=wydawcaProbny([osoba,druga,ala]),adres=await wydawca.start()
 const uruchomSystemctl=(co,u,korzen=K)=>spawnSync('bash',[join(stub,'systemctl'),co,u],{env:{...srod,KORZEN:korzen}})
 let kod=1
 try{
@@ -246,6 +247,59 @@ try{
     for(let i=0;i<75&&(await nadzor()).lustro.usuniec!==1;i++)await new Promise(r=>setTimeout(r,1000))
     await one('wyslij','test')
     assert.equal(listy.at(-1).slice(0,2),'1:')
+  })
+  await krok('Przejście: paczka ze starej bazy, wczytanie przy zatrzymanej usłudze, plik powrotu, hasła nigdzie nie ma',async()=>{
+    const pg=staraBaza({teraz:Date.now()-86400000,zwyklych:0}),tajne='haslo-starej-bazy-'+Date.now(),kat=join(K,'var/lib/biegamy-one/test/przejscie')
+    const polacz=[{gdy:'Adres starej bazy',odpowiedz:pg.polaczenie.PGHOST},{gdy:'Port',odpowiedz:''},{gdy:'Użytkownik',odpowiedz:'postgres'},{gdy:'Hasło tej roli',odpowiedz:tajne}],w=(kroki,...a)=>wTerminalu(kroki,K,'przejscie','test',...a)
+    try{
+      assert.match(await one('przejscie','test','rola'),/create role one_eksport login bypassrls/)
+      assert.match(await nieOne('przejscie','test','wczytaj'),/nie ma paczki/)
+      const ekran=await w([{gdy:'Wklej certyfikat bazy',odpowiedz:'-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----'},...polacz],'sprawdz')
+      assert.match(ekran,/Baza syntetyczna[\s\S]*Mapa zna każdą tabelę i kolumnę/)
+      assert.ok(!ekran.includes(tajne),'hasło nie pojawia się na ekranie')
+      assert.match(await w(polacz,'eksport'),/Paczka gotowa/)
+      assert.match(await nieOne('przejscie','test','wczytaj'),/Wskaż właściciela organizacji[\s\S]*One działa dalej/)
+      const testerzy=join(dir,'testerzy.txt')
+      writeFileSync(testerzy,uid(OSOBY.trener)+'\n'+uid(OSOBY.ala)+'\n')
+      assert.match(await one('przejscie','test','wczytaj','--wlasciciel',uid(OSOBY.trener),'--fala',testerzy),/dane syntetyczne[\s\S]*Kopia sprzed wczytania: kopia-[\s\S]*Nowe osoby 2,[\s\S]*ROZLICZENIE: ZGODNE[\s\S]*One znowu działa/)
+      assert.match(await one('przejscie','test','wczytaj'),/ROZLICZENIE: ZGODNE[\s\S]*One znowu działa/)
+      for(let i=0;i<50;i++)try{await wydanie();break}catch{await new Promise(r=>setTimeout(r,200))}
+      const l=await wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(ala)})
+      assert.deepEqual([l.s,(await wejscie({typ:'ja',zeton:l.j.zeton})).j.role.map(r=>r.org+'/'+r.rola)],[200,['biegamy/zawodnik']],'to samo logowanie, bez rejestracji i bez zaproszenia')
+      assert.match(await one('przejscie','test','wczytaj'),/Nowe osoby 0, biegi w dziennikach 0/)
+      assert.match(await one('przejscie','test','rozlicz'),/^ROZLICZENIE: ZGODNE/m)
+      assert.match(await w(polacz,'powrot'),/Zapisano [^\n]+\.sql\. Nic nie zostało wykonane/)
+      const pliki=readdirSync(kat),plik=pliki.find(n=>n.endsWith('.sql'))
+      assert.deepEqual([pliki.length,tryb('var/lib/biegamy-one/test/przejscie'),tryb('var/lib/biegamy-one/test/przejscie/'+plik)],[4,'700','600'])
+      for(const f of readdirSync(K,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!f.parentPath.includes('/opt/')))assert.ok(!readFileSync(join(f.parentPath,f.name)).includes(tajne),f.name)
+      assert.deepEqual(readdirSync('/dev/shm').filter(n=>n.startsWith('biegamy-one.')),[])
+      await w([{gdy:'Usunąć wszystkie paczki',odpowiedz:'t'}],'posprzataj')
+      assert.ok(!existsSync(kat)&&!existsSync(join(K,'etc/biegamy-one/test/stara-baza.crt')))
+      for(let i=0;i<50;i++)try{await wydanie();break}catch{await new Promise(r=>setTimeout(r,200))}
+    }finally{pg.zamknij()}
+  })
+  await krok('Strona główna: stara aplikacja jak na GitHub Pages, a gdy nic nie odpowiada, zostaje poprzednia',async()=>{
+    assert.match(await one('strona'),/nie jest jeszcze na tym serwerze/)
+    assert.match(await nieOne('strona','one'),/Najpierw: biegamy-one strona przygotuj/)
+    g(zrodlo,'update-ref','refs/heads/main',HEAD)
+    assert.match(await nieOne('strona','przygotuj','example.com',obce),/nie leży na gałęzi main/)
+    assert.match(await one('strona','przygotuj','example.com',HEAD),/jest gotowa/)
+    const stara='opt/biegamy-one/stara/biezaca',jest=n=>existsSync(join(K,stara,n))
+    assert.deepEqual([['zawodnik.html','index.html','sw.js','manifest.json','CNAME','js','css'].filter(n=>!jest(n)),['one','tests','tools','docs','supabase','.github','.git','CLAUDE.md','journal.txt'].filter(jest)],[[],[]])
+    assert.match(czytaj(stara+'/zawodnik.html'),/\.js\?v=[0-9a-f]+/)
+    assert.match(await one('strona'),/example\.com: przygotowana, stara aplikacja z commita [0-9a-f]{12}/)
+    assert.match(await nieOne('strona','one'),/Najpierw: biegamy-one strona stara/)
+    // Strona przygotowana nie trafia do Caddy, dopóki domena nie wskazuje na ten serwer.
+    await instaluj(...baza)
+    assert.doesNotMatch(czytaj('etc/caddy/Caddyfile'),/^example\.com \{$/m)
+    // Pierwszy raz: domena wskazuje już tutaj, więc strona zostaje, choć certyfikatu jeszcze nie ma. Potem ponowny instalator jej nie gubi.
+    assert.match(await nieOne('strona','stara'),/Caddy próbuje dalej sam[\s\S]*"wynik": "czeka"/)
+    await instaluj(...baza)
+    const przed=czytaj('etc/caddy/Caddyfile')
+    assert.match(przed,/^example\.com \{$/m)
+    assert.match(await nieOne('strona','one'),/Wracam do poprzedniej[\s\S]*"wynik": "wycofane"/)
+    assert.equal(czytaj('etc/caddy/Caddyfile'),przed)
+    assert.match(await one('strona'),/example\.com: stara,/)
   })
   const swiadek=()=>listy.at(-1).split('\n')[0]
   await krok('Próba odtworzenia z drugiej lokalizacji niczego na serwerze nie zmienia',async()=>{

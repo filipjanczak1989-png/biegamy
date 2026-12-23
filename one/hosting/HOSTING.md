@@ -29,7 +29,7 @@ Wymagania: 2 rdzenie, 4 GB pamięci, 40 GB dysku, Debian 12, 13 albo Ubuntu 24.0
 | [OVHcloud VPS-1](https://www.ovhcloud.com/pl/vps/): 2 rdzenie, 4 GB, 40 GB NVMe | od 20,07 zł brutto miesięcznie | Polska faktura. Codzienna kopia dostawcy trwa 24 h |
 | [Hetzner CX23](https://betterstack.com/community/guides/web-servers/hetzner-cloud-review/): 2 rdzenie, 4 GB, 40 GB | 5,99 EUR netto z adresem IPv4 | [Jesienią 2026 stale niedostępny do zamówienia](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/) |
 
-Do tego mała przestrzeń u **innego** dostawcy na drugą lokalizację kopii i subdomena, na przykład `one.biegamy.run`. Rekordy DNS obecnej strony się nie zmieniają.
+Do tego mała przestrzeń u **innego** dostawcy na drugą lokalizację kopii i subdomena, na przykład `one.biegamy.run`. Rekordy DNS obecnej strony się nie zmieniają. Zmienią się dopiero przy przejściu wszystkich na One: `przejscie/DZIEN-PRZEJSCIA.md`.
 
 **Kopia całego serwera u dostawcy** oraz migawki drugiej lokalizacji leżą poza naszym czyszczeniem po usunięciu konta. Muszą być wyłączone albo trwać najwyżej dobę. Wariant siedmiodniowy odpada. Politykę prywatności trzeba napisać zgodnie z tym, co faktycznie włączymy.
 

@@ -52,7 +52,16 @@ const wydany=zeton=>tresc(zeton).iat??0,poziom=zeton=>tresc(zeton).aal??null
 
 // Zablokowane dane stron rzucają wyjątek. Wtedy logowanie działa, tylko nie przeżywa przeładowania.
 const magazyny=()=>{try{return [sessionStorage,localStorage]}catch{return []}}
-const gdzie=()=>magazyny().find(m=>m.getItem(MAGAZYN))
+// Pod dawnym adresem BiegaMy.run leży sesja starej aplikacji, zapisana przez supabase-js. One używa jej w tym samym miejscu i kształcie.
+// Dlatego w dniu przejścia nikt nie wpisuje hasła, a po powrocie do starej aplikacji nadal jest zalogowany.
+const DAWNA=/^sb-[a-z0-9]+-auth-token$/,kluczDawnej=d=>'sb-'+new URL(d.wydawca).hostname.split('.')[0]+'-auth-token'
+const odczyt=(m,k)=>{try{return JSON.parse(m.getItem(k))}catch{return null}}
+function gdzie(d){
+  const [karta,urzadzenie]=magazyny(),m=[karta,urzadzenie].find(m=>m?.getItem(MAGAZYN))
+  if(m)return {zeton:()=>m.getItem(MAGAZYN),zapisz:s=>m.setItem(MAGAZYN,s.refresh_token),magazyn:m}
+  const k=urzadzenie&&(d?[kluczDawnej(d)]:Object.keys(urzadzenie).filter(k=>DAWNA.test(k))).find(k=>typeof odczyt(urzadzenie,k)?.refresh_token==='string')
+  return k&&{zeton:()=>odczyt(urzadzenie,k)?.refresh_token,zapisz:s=>urzadzenie.setItem(k,JSON.stringify({...odczyt(urzadzenie,k),...s})),magazyn:urzadzenie}
+}
 export const pamiec={
   jest:()=>!!gdzie(),
   zapisz(odswiezenie,trwale){
@@ -60,7 +69,11 @@ export const pamiec={
     const [karta,urzadzenie]=magazyny()
     ;(trwale?urzadzenie:karta)?.setItem(MAGAZYN,odswiezenie)
   },
-  usun(){for(const m of magazyny()){m.removeItem(MAGAZYN);m.removeItem(MAGAZYN+'-wydany')}}
+  usun(){
+    for(const m of magazyny()){m.removeItem(MAGAZYN);m.removeItem(MAGAZYN+'-wydany')}
+    const urzadzenie=magazyny()[1]
+    for(const k of Object.keys(urzadzenie??{}).filter(k=>DAWNA.test(k)))urzadzenie.removeItem(k)
+  }
 }
 // Świeży dowód bez hasła albo null, gdy sesji w BiegaMy.run już nie ma. Żeton odświeżania zmienia się przy każdym
 // użyciu, więc karty czekają na siebie: dwie naraz ze starym żetonem dostawca uznałby za kradzież i zamknął sesję.
@@ -68,20 +81,20 @@ export const swiezyDowod=d=>navigator.locks.request(MAGAZYN,async()=>{
   // Dwa żetony z tej samej sekundy mają identyczną treść, a One każdego dowodu używa raz. Po szybkim przeładowaniu
   // czekamy więc na następną sekundę.
   for(let proba=0;proba<3;proba++){
-    const m=gdzie()
+    const m=gdzie(d)
     if(!m)return null
     let s
-    try{s=await zapytaj(d,'/token?grant_type=refresh_token',{refresh_token:m.getItem(MAGAZYN)})}
+    try{s=await zapytaj(d,'/token?grant_type=refresh_token',{refresh_token:m.zeton()})}
     catch(e){
       if(!e.odmowa)throw e
       pamiec.usun()
       return null
     }
     // W trakcie osoba mogła się wylogować. Wtedy niczego już nie zapisujemy.
-    if(!m.getItem(MAGAZYN))return null
-    const czas=wydany(s.access_token),poprzedni=Number(m.getItem(MAGAZYN+'-wydany'))
-    m.setItem(MAGAZYN,s.refresh_token)
-    m.setItem(MAGAZYN+'-wydany',String(czas))
+    if(!m.zeton())return null
+    const czas=wydany(s.access_token),poprzedni=Number(m.magazyn.getItem(MAGAZYN+'-wydany'))
+    m.zapisz(s)
+    m.magazyn.setItem(MAGAZYN+'-wydany',String(czas))
     if(czas>poprzedni)return {dowod:s.access_token,nazwa:s.user?.user_metadata?.full_name??''}
     await new Promise(r=>setTimeout(r,1100))
   }
@@ -98,7 +111,7 @@ export function drugiSkladnik(d,{poKodzie=()=>{}}={}){
   const urzadzenia=async()=>(await pytanie('/user',null,'GET')).factors??[]
   const potwierdz=async(lista,kod)=>{
     const s=await sprawdzKod(d,lista,kod,await biezacy())
-    await navigator.locks.request(MAGAZYN,()=>gdzie()?.setItem(MAGAZYN,s.refresh_token))
+    await navigator.locks.request(MAGAZYN,()=>gdzie(d)?.zapisz(s))
     // Dowód bierzemy z odświeżenia, bo ono pilnuje, żeby dwa żetony z tej samej sekundy nie były jednakowe.
     await poKodzie((await swiezyDowod(d))?.dowod??s.access_token)
     return s
@@ -119,7 +132,7 @@ export function drugiSkladnik(d,{poKodzie=()=>{}}={}){
 }
 // Najpierw znika z tego urządzenia, potem zamykamy sesję u dostawcy.
 export async function zakonczSesje(d){
-  const odswiezenie=gdzie()?.getItem(MAGAZYN)
+  const odswiezenie=gdzie(d)?.zeton()
   pamiec.usun()
   let zeton=ostatni?.do>Date.now()?ostatni.zeton:null
   ostatni=null

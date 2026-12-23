@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 import {totp,nowySekret,wydawcaProbny} from './convergence/wydawca-probny.mjs'
 
 // Moduł logowania z przeglądarki uruchomiony na próbnym wydawcy. Pamięć karty i urządzenia są zastępcze.
-const magazyn=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>void m.set(k,String(v)),removeItem:k=>void m.delete(k),get length(){return m.size}}}
-globalThis.sessionStorage=magazyn()
-globalThis.localStorage=magazyn()
+const magazyn=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>void m.set(k,String(v)),removeItem:k=>void m.delete(k),klucze:()=>[...m.keys()]}}
+// Object.keys na prawdziwej pamięci przeglądarki oddaje zapisane klucze.
+const przegladarka=m=>new Proxy(m,{ownKeys:()=>m.klucze(),getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})})
+globalThis.sessionStorage=przegladarka(magazyn())
+globalThis.localStorage=przegladarka(magazyn())
 const {dowodBiegaMy,drugiSkladnik,pamiec,swiezyDowod,zakonczSesje}=await import('./convergence/logowanie.mjs')
 async function swiat(t,osoby){
   const czas={skok:0},w=wydawcaProbny(osoby,{zegar:()=>Date.now()+czas.skok}),wydawca=await w.start()
@@ -78,4 +80,44 @@ test('ponowne potwierdzenie osoby nie gubi jej sesji: wylogowanie zamyka właśc
   assert.equal(w.otwarteSesje(),1)
   await zakonczSesje(d)
   assert.deepEqual([w.otwarteSesje(),pamiec.jest()],[0,false])
+})
+
+test('pod dawnym adresem One używa sesji starej aplikacji, a stara aplikacja po powrocie dalej ją zna',async t=>{
+  const {w,czas,d}=await swiat(t,[{email:'ola@example.test',haslo:'haslo-oli',nazwa:'Ola',rola:'zawodnik'}]),K='sb-127-auth-token'
+  const popros=async(typ,q)=>(await fetch(d.wydawca+'/token?grant_type='+typ,{method:'POST',headers:{apikey:d.klucz,'content-type':'application/json'},body:JSON.stringify(q)})).json()
+  const dawna=await popros('password',{email:'ola@example.test',password:'haslo-oli'}),stara=()=>JSON.parse(localStorage.getItem(K))
+  pamiec.usun()
+  assert.equal(pamiec.jest(),false)
+  localStorage.setItem(K,JSON.stringify(dawna))
+  // Hasło mogło być podane dawno temu. Nic innego na telefonie nie mówi, kim jest ta osoba.
+  czas.skok+=90*86400000
+  assert.ok(pamiec.jest())
+  const swieza=await swiezyDowod(d)
+  assert.ok(swieza.dowod&&swieza.nazwa==='Ola')
+  assert.deepEqual([stara().user.id,stara().access_token===swieza.dowod,stara().refresh_token===dawna.refresh_token,localStorage.getItem('one-konto')],[dawna.user.id,true,false,null],'ten sam zapis w tym samym miejscu, tylko nowszy')
+  // Stara aplikacja po powrocie odnawia tę samą sesję.
+  czas.skok+=3600000
+  const poPowrocie=await popros('refresh_token',{refresh_token:stara().refresh_token})
+  assert.equal(poPowrocie.user.id,dawna.user.id)
+  localStorage.setItem(K,JSON.stringify(poPowrocie))
+  // Cudzy projekt Supabase i uszkodzony zapis niczego nie zmieniają.
+  assert.equal(await swiezyDowod({...d,wydawca:d.wydawca.replace('127.0.0.1','localhost')}),null)
+  await zakonczSesje(d)
+  assert.deepEqual([localStorage.getItem(K),w.otwarteSesje()],[null,0],'wylogowanie w One kończy też sesję starej aplikacji')
+  localStorage.setItem(K,'{uszkodzone')
+  assert.deepEqual([pamiec.jest(),await swiezyDowod(d)],[false,null])
+  pamiec.usun()
+})
+
+test('sesja z One ma pierwszeństwo przed dawną, a odmowa dostawcy czyści telefon',async t=>{
+  const {w,d}=await swiat(t,[{email:'ola@example.test',haslo:'haslo-oli',nazwa:'Ola',rola:'zawodnik'},{email:'ewa@example.test',haslo:'haslo-ewy',nazwa:'Ewa',rola:'zawodnik'}]),K='sb-127-auth-token'
+  localStorage.setItem(K,JSON.stringify({refresh_token:w.samoHaslo('ola@example.test')}))
+  // Na wspólnym telefonie loguje się ktoś inny. Dawna sesja poprzedniej osoby znika razem z tym logowaniem.
+  const ewa=await dowodBiegaMy(d,{email:'ewa@example.test',haslo:'haslo-ewy'})
+  pamiec.zapisz(ewa.odswiezenie,false)
+  assert.deepEqual([localStorage.getItem(K),(await swiezyDowod(d)).nazwa],[null,'Ewa'])
+  pamiec.usun()
+  localStorage.setItem(K,JSON.stringify({refresh_token:'niewazny'}))
+  assert.equal(await swiezyDowod(d),null)
+  assert.equal(localStorage.getItem(K),null)
 })

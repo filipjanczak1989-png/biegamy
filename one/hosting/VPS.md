@@ -100,6 +100,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | usunąć profil kogoś, kto skasował już konto w BiegaMy.run | `biegamy-one usun beta <jego identyfikator z BiegaMy.run>` |
 | zobaczyć, co się dzieje | `biegamy-one logi beta` |
 | podłączyć zegarki | `biegamy-one zegarek beta` |
+| przejść ze starego BiegaMy.run | `biegamy-one przejscie` i `biegamy-one strona`, po kolei według `one/hosting/przejscie/DZIEN-PRZEJSCIA.md` |
 
 Plików bazy na działającym serwerze nie otwieraj innym programem. One czeka wtedy z zapisem i staje dla wszystkich. Do obejrzenia danych służy kopia.
 

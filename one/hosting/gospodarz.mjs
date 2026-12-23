@@ -47,7 +47,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   const pliki=plikiW(katalog)
   // Prawdziwość żetonu potwierdza wydawca (domyślnie) albo lokalnie klucz publiczny. Jedno i drugie sprawdzamy przed
   // otwarciem portu. Bez tego nikt by się nie zalogował, a błąd byłby niewidoczny.
-  const {wydawca,klucz:kluczPubliczny=null,sprawdzanie='wydawca',zmianaHasla=null}=logowanie
+  const {wydawca,klucz:kluczPubliczny=null,sprawdzanie='wydawca',zmianaHasla=null,noweKonto=null}=logowanie
   wymagaj(['wydawca','klucz'].includes(sprawdzanie),503,'Nieznany sposób sprawdzania logowania')
   const pytaj=sprawdzanie==='wydawca'?pytanieWydawcy(wydawca,{kluczPubliczny,laboratorium,zegar}):null
   const zrodlo=pytaj?null:zrodloKluczy({pobierz:pobieranieKluczy(wydawca,{laboratorium}),zegar,zglos:powod=>log('klucze-niedostepne',{powod})})
@@ -90,7 +90,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const wspolna=tozsamosc(g,dane,{demo:false,beta,trybFit:fit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla})]})})
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto})]})})
   const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna)
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.

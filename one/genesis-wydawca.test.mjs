@@ -236,7 +236,8 @@ test('konfiguracja: klucz tajny zatrzymuje start, sposób sprawdzania musi być 
   assert.throws(()=>pytanieWydawcy('http://logowanie.example.test/auth/v1',{kluczPubliczny:PUBLICZNY}),kod(503))
   const pytaj=pytanieWydawcy(WYDAWCA,{kluczPubliczny:PUBLICZNY}),zrodlo={zestaw:()=>new Map()}
   for(const o of [{},{pytaj,zrodlo},{pytaj,kluczPubliczny:'sb_secret_x'}])assert.throws(()=>dostawcaBiegaMy({wydawca:WYDAWCA,...o}),kod(503))
-  for(const zmianaHasla of ['http://biegamy.example.test/haslo','javascript:alert(1)','//biegamy.example.test',5])assert.throws(()=>dostawcaBiegaMy({wydawca:WYDAWCA,pytaj,zmianaHasla}),kod(503),String(zmianaHasla))
+  for(const pole of ['zmianaHasla','noweKonto'])for(const adres of ['http://biegamy.example.test/haslo','javascript:alert(1)','//biegamy.example.test',5])assert.throws(()=>dostawcaBiegaMy({wydawca:WYDAWCA,pytaj,[pole]:adres}),kod(503),pole+' '+adres)
+  assert.equal(dostawcaBiegaMy({wydawca:WYDAWCA,pytaj,noweKonto:'https://biegamy.example.test/index.html#dolacz'}).publiczne.noweKonto,'https://biegamy.example.test/index.html#dolacz')
   assert.equal(typeof dostawcaBiegaMy({wydawca:WYDAWCA,pytaj}).potwierdz,'function')
   assert.equal(dostawcaBiegaMy({wydawca:WYDAWCA,zrodlo}).potwierdz,undefined)
 })

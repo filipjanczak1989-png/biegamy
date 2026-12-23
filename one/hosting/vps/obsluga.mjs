@@ -1,15 +1,19 @@
 // Aktualizacja, wycofanie i pliki konfiguracji na serwerze. Łączy wydania.mjs z systemd i Caddy.
-// Uruchamia je polecenie biegamy-one, jako root. Zmienna KORZEN służy wyłącznie próbom w osobnym katalogu.
+// Uruchamia je polecenie biegamy-one, jako root. Zmienne KORZEN i LIMIT_STRONY służą wyłącznie próbom w osobnym katalogu.
 import {execFileSync,spawn} from 'node:child_process'
+import {Resolver} from 'node:dns/promises'
 import {once} from 'node:events'
 import {existsSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
+import https from 'node:https'
 import {createServer} from 'node:net'
+import {networkInterfaces} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {spisKopii,sprawdzKopie} from '../kopie.mjs'
 import {kluczKopii} from '../usuniecia.mjs'
 import {bezNowychUwag,biezace,cofnij,wdroz} from '../wydania.mjs'
 import {MIEJSCA} from '../decyzje.mjs'
+import {TRYBY,stronaGlowna} from '../przejscie/strona.mjs'
 
 export const SRODOWISKA={beta:{port:8191,zdrowie:8192},test:{port:8291,zdrowie:8292}}
 const R=process.env.KORZEN??''
@@ -22,11 +26,105 @@ function zapisz(p,tresc,tryb=0o640){
 }
 
 // Jeden plik Caddy dla wszystkich środowisk. Szablonem jest dokładnie ten Caddyfile, który sprawdza proba.mjs.
-export function caddyfile(szablon,strony,email){
+// glowna: biegamy.run ze starą aplikacją albo z One. Bez niej plik jest taki jak dotąd.
+export function caddyfile(szablon,strony,email,glowna=null){
   const i=szablon.indexOf('{$BIEGAMY_ONE_DOMENA} {')
   if(i<0||!strony.length)throw Error('Nieznany szablon Caddyfile')
   const [ogolne,witryna]=[szablon.slice(0,i),szablon.slice(i)]
-  return ogolne.replace('{$BIEGAMY_ONE_EMAIL}',email)+strony.map(s=>witryna.replaceAll('{$BIEGAMY_ONE_DOMENA}',s.domena).replaceAll('127.0.0.1:8191','127.0.0.1:'+s.port).replaceAll('127.0.0.1:8192','127.0.0.1:'+s.zdrowie)).join('\n')
+  const blok=s=>witryna.replaceAll('{$BIEGAMY_ONE_DOMENA}',s.domena).replaceAll('127.0.0.1:8191','127.0.0.1:'+s.port).replaceAll('127.0.0.1:8192','127.0.0.1:'+s.zdrowie)
+  return ogolne.replace('{$BIEGAMY_ONE_EMAIL}',email)+strony.map(blok).join('\n')+(glowna?'\n'+stronaGlowna(blok({...SRODOWISKA.beta,domena:glowna.domena}),glowna):'')
+}
+const SZABLON=new URL('../Caddyfile',import.meta.url),STRONA=R+'/etc/biegamy-one/strona.json',CADDY=R+'/etc/caddy/Caddyfile'
+// Strony wszystkich środowisk, które mają konfigurację, i biegamy.run, jeśli już stoi na tym serwerze.
+const srodowiska=()=>Object.keys(SRODOWISKA).map(n=>join(gdzie(n).etc,'konfiguracja.json')).filter(existsSync).map(json)
+// Strona dopiero przygotowana nie trafia do Caddy: bez rekordu DNS próbowałby na próżno zdobyć certyfikat.
+const plikCaddy=(email,glowna)=>caddyfile(readFileSync(SZABLON,'utf8'),srodowiska(),email,TRYBY.includes(glowna?.tryb)?glowna:null)
+export const stronaTeraz=()=>existsSync(STRONA)?json(STRONA):null
+
+// Co naprawdę odpowiada pod adresem biegamy.run, zapytane na tym serwerze, z prawdziwym certyfikatem. Oba tryby poznajemy po /sw.js.
+const zapytaj=(domena,sciezka,{port=443,ca}={})=>new Promise((ok,zle)=>https.get({host:'127.0.0.1',port,path:sciezka,servername:domena,ca,timeout:5000,agent:false,headers:{host:domena}},r=>{
+  let t=''
+  r.setEncoding('utf8').on('data',x=>{t+=x}).on('end',()=>ok({kod:r.statusCode,tresc:t})).on('error',zle)
+}).on('error',zle).on('timeout',function(){this.destroy(Error('brak odpowiedzi'))}))
+export async function trybStrony(s,adres){
+  const [sw,start]=[await zapytaj(s.domena,'/sw.js',adres),await zapytaj(s.domena,'/',adres)]
+  if(sw.kod!==200||start.kod!==200)return null
+  if(sw.tresc===readFileSync(join(s.stara,'sw.js'),'utf8')&&start.tresc===readFileSync(join(s.stara,'index.html'),'utf8'))return 'stara'
+  return sw.tresc===readFileSync(join(s.przejscie,'sw.js'),'utf8')&&(await zapytaj(s.domena,'/zdrowie',adres)).kod===200?'one':null
+}
+// intervals.icu odsyła osobę pod adres, z którego łączyła zegarek. Oba adresy muszą być wcześniej wpisane w aplikacji intervals.icu.
+function adresZegarka(domena,system){
+  const p=join(gdzie('beta').etc,'zegarek.json'),powrot='https://'+domena+'/zegarek',z=existsSync(p)?json(p):null
+  if(!z||z.powrot===powrot)return
+  zapisz(p,JSON.stringify({...z,powrot},null,1)+'\n')
+  if(!R)execFileSync('chown',['root:'+gdzie('beta').uzytkownik,p])
+  system('restart',gdzie('beta').jednostka)
+}
+// Pytamy wprost serwery nazw tej domeny, więc zmianę widać od razu, a nie po godzinach. www bywa tylko inną nazwą domeny.
+export async function adresyDomeny(nazwa,domena,{zwykly=new Resolver(),port=53}={}){
+  const ns=await zwykly.resolveNs(domena),u=new Resolver({timeout:3000,tries:2}),brak=()=>[]
+  u.setServers((await Promise.all(ns.map(n=>zwykly.resolve4(n).catch(brak)))).flat().map(a=>a+':'+port))
+  if((await u.resolveCname(nazwa).catch(brak)).includes(domena))nazwa=domena
+  return (await Promise.all([u.resolve4(nazwa).catch(brak),u.resolve6(nazwa).catch(brak)])).flat()
+}
+const mojeAdresy=()=>Object.values(networkInterfaces()).flat().filter(a=>!a.internal&&!a.address.startsWith('fe80')).map(a=>a.address)
+async function czekajNaDomene(domena,{adresy,moje,ile,co},pisz){
+  let bylo=null
+  for(const koniec=Date.now()+ile;Date.now()<koniec;await czekaj(co)){
+    const teraz=await adresy(domena,domena).catch(()=>[]),obce=teraz.filter(a=>!moje.includes(a))
+    if(teraz.length&&!obce.length)return
+    if(bylo!==obce.join())pisz('Czekam na zmianę DNS. '+domena+' ma wskazywać tylko na: '+moje.join(' albo ')+(obce.length?'. Zmień albo usuń rekordy: '+obce.join(', '):'. Teraz nie ma żadnego rekordu.'))
+    bylo=obce.join()
+  }
+  throw Error('Domena nadal nie wskazuje na ten serwer. Nic się nie zmieniło, uruchom polecenie jeszcze raz.')
+}
+// Przełączenie biegamy.run. Nowy plik musi przejść kontrolę Caddy, a strona odpowiedzieć we właściwym trybie. Inaczej sama wraca poprzednia.
+// Za pierwszym razem nie ma do czego wracać: domena wskazuje już tutaj, a Caddy sam ponawia prośbę o certyfikat. Czekamy wtedy dłużej.
+export async function przelaczStrone(tryb,{system=(...a)=>execFileSync('systemctl',a,{stdio:'pipe'}),adres,dns={},limit=60000,pisz=()=>{}}={}){
+  const s=stronaTeraz()
+  if(!s)throw Error('Najpierw: biegamy-one strona przygotuj <domena> <commit>')
+  if(!TRYBY.includes(tryb))throw Error('Strona główna to stara albo one')
+  // Najpierw ta sama strona co dotąd, tylko z tego serwera. One dopiero wtedy, gdy adres i certyfikat już działają.
+  const pierwszyRaz=!TRYBY.includes(s.tryb),d={adresy:adresyDomeny,moje:mojeAdresy(),ile:1800000,co:3000,...dns}
+  if(pierwszyRaz&&tryb!=='stara')throw Error('Najpierw: biegamy-one strona stara')
+  const przed=readFileSync(CADDY,'utf8'),email=/^\temail (\S+)$/m.exec(przed)?.[1]
+  const sprawdzony=www=>{
+    const tresc=plikCaddy(email,{...s,tryb,www})
+    zapisz(CADDY+'.kontrola',tresc,0o644)
+    try{execFileSync('caddy',['validate','--config',CADDY+'.kontrola','--adapter','caddyfile'],{stdio:'pipe'})}
+    catch{throw Error('Caddy odrzucił nowy plik. Nic się nie zmieniło.')}
+    finally{rmSync(CADDY+'.kontrola',{force:true})}
+    return tresc
+  }
+  const postaw=async tresc=>{zapisz(CADDY,tresc,0o644);system('restart','caddy')}
+  const dziala=async oczekiwany=>{
+    let powod=''
+    for(const koniec=Date.now()+limit*(pierwszyRaz?10:1);Date.now()<koniec;await czekaj(500)){
+      try{
+        if(await trybStrony(s,adres)===oczekiwany)return null
+        powod='strona odpowiada inaczej, niż powinna'
+      }catch(e){powod=e.message}
+    }
+    return powod
+  }
+  sprawdzony(s.www===true)
+  if(pierwszyRaz)await czekajNaDomene(s.domena,d,pisz)
+  // Adres z www obsługujemy tylko wtedy, gdy też wskazuje na ten serwer. Bez odpowiedzi DNS zostaje tak, jak było.
+  const obok=await d.adresy('www.'+s.domena,s.domena).catch(()=>[]),www=obok.length?obok.every(a=>d.moje.includes(a)):s.www===true
+  await postaw(sprawdzony(www))
+  const powod=await dziala(tryb)
+  if(powod===null||pierwszyRaz)zapisz(STRONA,JSON.stringify({...s,tryb,www},null,1)+'\n',0o644)
+  if(powod===null){
+    adresZegarka(tryb==='one'?s.domena:json(join(gdzie('beta').etc,'konfiguracja.json')).domena,system)
+    return {wynik:'przelaczone',domena:s.domena,tryb}
+  }
+  if(pierwszyRaz){
+    pisz('Strona jeszcze nie odpowiada: '+powod+'. Caddy próbuje dalej sam. Jeżeli za kwadrans nadal nic, przywróć poprzednie rekordy DNS.')
+    return {wynik:'czeka',domena:s.domena,tryb,powod}
+  }
+  pisz('Nowa strona nie odpowiada: '+powod+'. Wracam do poprzedniej.')
+  await postaw(przed)
+  return {wynik:'wycofane',domena:s.domena,tryb:s.tryb,powod}
 }
 // Konfiguracja usługi. Istniejących ustawień logowania nie nadpisuje pustymi.
 export function konfiguracja(s,{domena,logowanie=null,zegarek=false}){
@@ -100,17 +198,15 @@ function posprzatajWydania(baza,poprzednie){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [co,s,...a]=process.argv.slice(2)
   if(!Object.hasOwn(SRODOWISKA,s??''))throw Error('Środowisko to test albo beta')
-  const wynik=x=>console.log(JSON.stringify(x,null,1)),zla=w=>{if(['odrzucone','wycofane','nieudane'].includes(w.wynik))process.exitCode=1;return w}
+  const wynik=x=>console.log(JSON.stringify(x,null,1)),zla=w=>{if(['odrzucone','wycofane','nieudane','czeka'].includes(w.wynik))process.exitCode=1;return w}
   if(co==='wdroz')wynik(zla(await wdrozenie(s,a[0],{pisz:x=>console.error(x)})))
   else if(co==='cofnij')wynik(zla(await powrot(s)))
   else if(co==='kopia')wynik((await usluga(s).usluga.kopia()).nazwa)
   else if(co==='konfiguruj'){
     const [domena,logowanie]=a
     mkdirSync(gdzie(s).etc,{recursive:true})
-    konfiguracja(s,{domena,logowanie:logowanie?(({wydawca,klucz,sprawdzanie})=>({wydawca,klucz,sprawdzanie}))(json(logowanie)):null})
-  }else if(co==='caddy'){
-    // Strony wszystkich środowisk, które mają konfigurację.
-    const strony=Object.keys(SRODOWISKA).map(n=>join(gdzie(n).etc,'konfiguracja.json')).filter(existsSync).map(json)
-    process.stdout.write(caddyfile(readFileSync(new URL('../Caddyfile',import.meta.url),'utf8'),strony,a[0]))
-  }else throw Error('Nieznane polecenie obsługi: '+co)
+    konfiguracja(s,{domena,logowanie:logowanie?(({wydawca,klucz,sprawdzanie,zmianaHasla,noweKonto})=>({wydawca,klucz,sprawdzanie,zmianaHasla,noweKonto}))(json(logowanie)):null})
+  }else if(co==='caddy')process.stdout.write(plikCaddy(a[0],stronaTeraz()))
+  else if(co==='strona')wynik(zla(await przelaczStrone(a[0],{dns:R?{ile:2000,co:500,adresy:async()=>['203.0.113.7'],moje:['203.0.113.7']}:{},limit:Number(process.env.LIMIT_STRONY??60)*1000,pisz:x=>console.error(x)})))
+  else throw Error('Nieznane polecenie obsługi: '+co)
 }
