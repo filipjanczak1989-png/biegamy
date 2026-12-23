@@ -12,10 +12,11 @@ import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
+import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
 const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 function dodajHeritage(pliki){
-for(const f of ['galeria.mjs','wspolny.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
+for(const f of ['aparat.mjs','galeria.mjs','wspolny.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
 pliki.set('/assets/ulica/koparka.webp','../assets/ulica/koparka.webp')
 for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','swiat-zwierzeta','tlo-mapy','brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']){
   pliki.set('/assets/miasto/'+f+'.webp','../assets/miasto/'+f+'.webp')
@@ -38,7 +39,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const portOneFit=uslugi.importy?.port(p),portFit=portOneFit&&tozsamosc?tozsamosc.importFit(p,portOneFit):portOneFit
   // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
   const portSkrzynki=bazaHeritage&&tozsamosc?portOne(bazaHeritage):null
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  // Historia z BiegaMy.run: port zawodów i akcji dla Heritage oraz ekran osoby. Bez przejścia jest pusta i niczego nie zmienia.
+  const historia=tozsamosc&&bazaHeritage?uslugi.dawne?.({p,poZapisie:k=>heritage.uniewaznij(k),poImporcie:async k=>{
+    const s=p.otworz(k.konto,k.org,'zawodnik')
+    try{await wyciszSkrzynke(heritage,{id:s,rewizja:p.kontekst(s).rewizja},{tylko:SPORTOWE})}finally{p.zamknij(s)}
+  }})??null:null
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty,akcje:historia.akcje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
@@ -55,7 +61,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const aktualna=()=>{if(p.kontekst(sesja).rewizja!==uchwyt.rewizja)throw Object.assign(Error(),{kod:409})}
     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
   }
-  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs']]:[])
+  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/mfa.mjs','../js/mfa.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/historia.mjs','convergence/widok-historii.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs']]:[])
   const piper=adapter(process.env.BM_PIPER)
   // Jedna kontrola uprawnień na sesję. Numer karty służy wyłącznie do zastąpienia jej własnego żądania.
   const czuwanie=new Map()
@@ -175,7 +181,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto'))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -192,6 +198,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='zegarek'&&tozsamosc){
         p.kontekst(sesja)
         wynik=zegarek?await zegarek.polecenie(sesja,rewizja,q):{wlaczone:false}
+      }
+      else if(typ==='dawne'&&tozsamosc){
+        p.kontekst(sesja)
+        wynik=historia?await historia.polecenie(sesja,rewizja,q):{jest:false}
       }
       else if(typ==='wygaszanie'&&tozsamosc?.wygaszanie){
         p.kontekst(sesja)
@@ -249,6 +259,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='grupaBiegow')wynik=uslugi.terminy.grupa(p,sesja,q)
       else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
+      else if(typ==='zapiszGpx'){
+        if(!tozsamosc||typeof portFit?.prawo!=='function')return res.writeHead(403).end('{}')
+        portFit.prawo(sesja)
+        wynik=uslugi.importy.gpx(p,sesja,q)
+      }
       else if(typ==='podgladFit')wynik=uslugi.importy.podglad(p,sesja,q)
       else if(typ==='rozstrzygnijFit'){
         // Rozstrzygnięcie kolizji też zapisuje dziennik. Synchroniczne, więc prawo nie zmieni się w trakcie.
@@ -292,7 +307,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)
         wynik=p.polacz(para.kod)
-      }else if(['odcinek','treningWizyty','dzien','kuchnia','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
+      }else if(['odcinek','treningWizyty','dzien','generator','etykietaPorcji','kuchnia','tydzienPosilkow','posilkiDnia','posilek','porcja','probaAkcji','zamknijProbe','skrzynka','wiadomosc','powiadomienia','przeczytano','publikacja','wycofaj','tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
         try{wynik=uslugi.wykonaj(p,sesja,typ,q)}
         catch(e){
           // Zawodnik bez trenera albo bez zgody nie ma rozmowy, ale nadal ma własne zdarzenia.
@@ -320,7 +335,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }else wynik=p.wykonaj(sesja,typ,q)
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT, celu tygodnia
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
-      if(heritage&&(['celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
+      if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
     finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}
@@ -330,6 +345,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // wspólnego hosta. Bez zmiany reklamowanego czasu i ważności sesji.
   if(tozsamosc&&bazaHeritage)lokalny.keepAliveTimeoutBuffer=15000
   lokalny.once('close',uslugi.zamknij)
+  // Dla narzędzia przejścia: ta sama kompozycja co w działającym serwerze, bez otwierania portu. HTTP tego nie widzi.
+  lokalny.wnetrze=Object.freeze({p,heritage,historia})
   return lokalny
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)) serwer().listen(8191,'127.0.0.1',()=>console.log('http://127.0.0.1:8191'))

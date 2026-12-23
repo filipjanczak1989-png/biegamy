@@ -46,9 +46,9 @@ async function pokazModul(nazwa,a,postep,dzien){
     const d=await api('dzien')
     if(sygnal.aborted)return
     if(d.data!==postep.data||d.tydzien.wersja!==postep.wersja||d.tydzien.plan.some((t,i)=>t!==a.plan[i]))throw Error('409')
-    const {czasPlanu}=await import('./odcinki.mjs')
+    const {planKalendarza}=await import('./odcinki.mjs')
     if(sygnal.aborted)return
-    biegi=d.tydzien.biegowy.map(lista=>lista.map(w=>({typ:w.typ,metry:w.metry,sekundy:czasPlanu(w)})))
+    biegi=d.tydzien.biegowy.map(lista=>lista.map(planKalendarza))
   }
   const opis=el(root,'p',gra?'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
     tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
@@ -105,6 +105,7 @@ async function sciezki(a){
       if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
+  if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
   if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność')continue
@@ -164,7 +165,7 @@ async function api(typ,q){
   if(!r.ok)throw Error(String(r.status))
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -791,7 +792,7 @@ function edytujImport(d,{historia,wersja},od=0){
       el(blok,'p','Korektę lub wycofanie przypisania wykonasz w historii, w odcinkach biegu.')
       continue
     }
-    const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
+    const nazwa=w.dostawca==='gpx'?'GPX · szacunek':w.dostawca==='telefon'?'Telefon':w.dostawca==='biegamy'?'BiegaMy.run':'Zegarek'
     el(blok,'summary',nazwa+(prawdziwy?' · '+w.dzien:'')+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
     el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
     for(const z of w.wersje){
@@ -1048,3 +1049,50 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 wykonaj(wejscie)
+
+function generatorPlanu(){
+  root.replaceChildren()
+  przycisk(root,'Wróć do tygodnia',pokaz)
+  el(root,'h1','Generator planu')
+  el(root,'p','Pobierz własny plan do konsultacji. Plan w kalendarzu pozostanie bez zmian.')
+  const r=el(root,'div','','wiersz')
+  const dystans=lista(r,'Dystans',[['5k','5 km'],['10k','10 km'],['half','Półmaraton'],['marathon','Maraton']])
+  const dni=lista(r,'Treningi w tygodniu',[3,4,5,6].map(n=>[n,n]))
+  function pole(n,typ,opcje={}){
+    return Object.assign(el(el(r,'label',n),'input'),{type:typ,required:true,...opcje})
+  }
+  const data=pole('Data zawodów','date')
+  const tempo=pole('Obecne tempo na 10 km (min:ss/km)','text',{pattern:'[0-9]{1,2}:[0-5][0-9]',placeholder:'5:00'})
+  const km=pole('Obecna objętość (km/tydzień)','number',{min:0.1,max:500,step:'any'})
+  const cel=pole('Cel w sekundach (opcjonalny)','number',{required:false,min:1,max:86400})
+  const bol=lista(r,'Odczuwany ból',[['','Wybierz'],[0,'Brak'],[1,'Lekki'],[2,'Umiarkowany'],[3,'Silny']])
+  bol.required=true
+  const wynik=el(root,'section')
+  let wersja=0
+  r.oninput=()=>{wersja++;wynik.replaceChildren()}
+  przycisk(r,'Ułóż plan',async()=>{
+    wynik.replaceChildren()
+    if(![data,tempo,km,cel,bol].every(p=>p.reportValidity()))return 'Sprawdź dane planu.'
+    const [m,s]=tempo.value.split(':').map(Number)
+    if(m*60+s<120||m*60+s>1200)return 'Sprawdź tempo na 10 km.'
+    const v=++wersja
+    const plan=await api('generator',{dataStartu:data.value,dystans:dystans.value,dniWTygodniu:+dni.value,km:+km.value,tempo:m*60+s,cel:cel.value?+cel.value:null,bol:+bol.value})
+    if(v!==wersja||!wynik.isConnected)return
+    if(!plan.ok){el(wynik,'p',plan.sciana.komunikat);return}
+    el(wynik,'p',plan.plan.ai_warnings)
+    el(wynik,'p',plan.plan.ai_summary)
+    const link=el(wynik,'a','Pobierz plan (JSON)')
+    link.download='BiegaMy-'+data.value+'.json'
+    link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(plan,null,2))
+    for(const z of plan.meta.zalozenia)el(wynik,'p',z)
+    let tydzien
+    for(const w of plan.treningi){
+      if(tydzien!==w.week_number){
+        tydzien=w.week_number
+        el(wynik,'h2','Tydzień '+tydzien)
+      }
+      el(wynik,'strong',[w.date,w.workout_type,w.target_distance_km?w.target_distance_km+' km':'',w.target_pace].filter(Boolean).join(' · '))
+      el(wynik,'p',w.description??w.title??'')
+    }
+  })
+}

@@ -8,7 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
-export const WERSJA_MAPY=3
+export const WERSJA_MAPY=5
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
 const j=x=>{if(x===null||x===undefined)return null;try{return JSON.parse(x)}catch{return x}}
@@ -23,10 +23,10 @@ const PLAN='Plan i ocena należą do historii treningów zawodnika, który je ot
 
 export const MAPA={
   klub:{
-    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc',usun:'konto=:k OR autor=:k',
+    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek',usun:"konto=:k OR autor=:k OR json_extract(watek,'$[0]')=:k OR autor IN ('trener:'||:k,'zawodnik:'||:k)",
       kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:'konto=:k OR autor=:k',
         // We własnym dzienniku drugą stroną jest trener, a w cudzym zawodnik, do którego trener pisał.
-        wiersz:(r,m)=>({...bez(r,'org','konto','autor'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),
+        wiersz:(r,m)=>({...bez(r,'org','konto','autor','watek'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),
           autor:['zawodnik','trener','system'].includes(r.autor)?r.autor:m(r.autor,'trener')})}},
     wyniki_world:{kolumny:'wpis,org,konto,kanal,nr,zrodlo,metry,punkty',usun:'konto=:k',kopia:zwykla('Wyniki World','konto=:k')},
     prywatna_kuchnia:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Prywatna kuchnia','konto=:k',{json:['dane']})},
@@ -52,6 +52,21 @@ export const MAPA={
       kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie})}},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
+    // Rekord, w którym występuje druga osoba, znika razem z jej kontem.
+    dawne:{kolumny:'org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane',usun:'konto=:k OR inny=:k',
+      kopia:{etykieta:'Historia z BiegaMy.run',gdzie:"konto=:k OR inny=:k AND rodzaj='komentarz'",wiersz:(r,m)=>{
+        const {bieg,z,...d}=j(r.dane)
+        if(m(r.konto,'osoba')!=='Ty')return {rodzaj:'Twój komentarz pod treningiem innej osoby',dzien:r.dzien,tresc:d.tresc}
+        // Imię i słowa innej osoby są jej danymi. Słowa trenera do zawodnika zostają, tak jak w skrzynce One.
+        if(['wiadomosc','rozmowa','komentarz'].includes(r.rodzaj)){
+          d.od={ja:'Ty',trener:'trener'}[d.od]??'inna osoba'
+          if(d.od==='inna osoba')delete d.tresc
+        }
+        return {rodzaj:r.rodzaj,dzien:r.dzien,...d,...(z?{z:'inna osoba'}:{})}}}},
+    dawne_osoby:{kolumny:'org,konto,zrodlo,trener,stan,czas',usun:'konto=:k',zostaje:{trener:'Trener z dnia przejścia należy do historii zawodnika'},
+      kopia:{etykieta:'Przejście z BiegaMy.run',gdzie:'konto=:k',wiersz:r=>({profil_w_biegamy_run:r.zrodlo,stan:r.stan,czas:r.czas})}},
+    dawne_rekordy:{kolumny:'org,tabela,klucz,konto,los,odcisk',usun:'konto=:k',technika:'Numery i skróty przeniesionych rekordów, bez treści'},
+    dawne_wydarzenia:{kolumny:'org,rodzaj,id,dzien,dane',osobowe:false,powod:'Kalendarz zawodów i historia akcji, bez danych osób'},
     intervals_odwolania:{kolumny:'nr,zeton,od,nastepna',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu, bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
   },
   // Klucze tych dwóch plików to numery profili z one_profile, a nie numery kont.
@@ -96,7 +111,7 @@ export const MAPA={
     hv_pojedynki:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'od=:k OR adresat=:k',
       kopia:{etykieta:'Pojedynki',gdzie:'od=:k OR adresat=:k',wiersz:(r,m)=>{const d=j(r.dane),autor=m(d.od,'osoba')==='Ty'
         return {pojedynek:d.id,...bez(d,'id','od','do','a','b','zgodaAutora','zgodaAdresata','wygrana'),od:m(d.od,'osoba'),do:m(d.do,'osoba'),twoja_zgoda:autor?d.zgodaAutora:d.zgodaAdresata,
-          twoj_wynik:(autor?d.a:d.b)??null,wygrana:d.wygrana===undefined?null:d.wygrana===(autor?'a':'b')}}}},
+          twoj_wynik:(autor?d.a:d.b)??null,wynik:d.stan!=='koniec'?null:!d.wygrana?'remis':d.wygrana===(autor?'autor':'adresat')?'wygrana':'przegrana'}}}},
     // Blokadę założoną przez kogoś innego zna tylko ta osoba. Nie trafia do kopii.
     hv_relacje:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'od=:k OR adresat=:k',
       kopia:{etykieta:'Znajomi, obserwowani, zaproszenia i Twoje blokady',gdzie:"od=:k OR adresat=:k AND typ<>'blok'",wiersz:(r,m)=>({rodzaj:r.typ,od:m(r.od,'osoba'),do:m(r.adresat,'osoba'),kiedy:j(r.dane).kiedy??null})}},

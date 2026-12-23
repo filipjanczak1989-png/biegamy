@@ -219,6 +219,31 @@ test('nakładanie się treningów czeka na decyzję zawodnika',async t=>{
   assert.ok((await x.dziennik(ola)).wpisy.some(w=>w.id===czwarty))
 })
 
+test('dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową',async t=>{
+  const x=await swiat(t),{s,icu}=x,ola=await x.wejdz('ola')
+  const a=icu.dodaj('i7',rano(2),10000,3000),b=icu.dodaj('i7',rano(2)+600000,9000,3000),c=icu.dodaj('i7',rano(2)+2*H,5000,1500)
+  await x.polacz(ola,'i7')
+  assert.deepEqual(await x.zeg(ola,{typ:'rozstrzygnij',id:b,wybor:'osobny',dziennik:(await x.zeg(ola,{typ:'stan'})).dziennik}),{stan:'zapisana'})
+  const popraw=async(id,operacja,dane={})=>(await s.post('koryguj',{wersja:(await x.dziennik(ola)).wersja,dostawca:'intervals',id,operacja,...dane},ola)).s
+  const metry=async()=>Object.fromEntries((await x.dziennik(ola)).wpisy.map(w=>[w.id,w.metry]))
+  assert.equal(await popraw(b,'dystans',{metry:9100}),200)
+  assert.equal(await popraw(a,'opis',{opis:{nazwa:'Poranny',czas:2900,ruch:null}}),200)
+  assert.deepEqual(await metry(),{[a]:10000,[b]:9100,[c]:5000})
+  assert.equal(await popraw(b,'opis',{opis:{nazwa:'',czas:9000,ruch:null}}),409,'poprawka nie może wejść na trzeci trening')
+  assert.equal(await popraw(b,'wycofaj'),200)
+  assert.deepEqual(await metry(),{[a]:10000,[c]:5000})
+  assert.equal(await popraw(b,'przywroc'),200,'decyzja o dwóch treningach obowiązuje także po przywróceniu')
+  assert.equal(await popraw(a,'wycofaj'),200)
+  assert.equal(await popraw(a,'przywroc'),200,'także od strony pierwszego treningu')
+  // Ukryty trening nie wraca po cichu na miejsce, które zajął w tym czasie inny.
+  assert.equal(await popraw(c,'wycofaj'),200)
+  const d=icu.dodaj('i7',rano(2)+2*H+300000,5100,1500)
+  await x.pobierz(ola)
+  assert.equal(await popraw(c,'przywroc'),409)
+  assert.equal(await popraw(d,'dystans',{metry:5200}),200)
+  assert.deepEqual(await metry(),{[a]:10000,[b]:9100,[d]:5200})
+})
+
 test('uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania',async t=>{
   const x=await swiat(t),{s,icu}=x,ola=await x.wejdz('ola')
   await x.zgoda()
@@ -605,6 +630,16 @@ test('odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomien
   const razem=(await wpisy(ola)).map(z=>z[2]).sort((a,b)=>a-b)
   assert.deepEqual(razem,[10000,10000,12000,12000])
   assert.equal((await s.her(ola,{typ:'sport'})).biegi.length,4,'Heritage liczy każdy bieg raz')
+  // Plik uznany za osobny trening nie blokuje poprawki biegu z zegarka, z którym się nakłada.
+  const start3=rano(11),trzeci=icu.dodaj('i7',start3,11000,3390)
+  await x.pobierz(ola)
+  await s.ok('zlecBieg',zlecenie('ola',new Date(start3).toISOString().slice(0,10),{wersja:2}),await x.wejdz('tom','trener'))
+  await s.ok('importFit',plik(okrazenia(start3),{plan:3}),ola)
+  const w3=(await s.ok('rejestrFit',{},ola)).wpisy.find(z=>z.plan===3),para={id:w3.id,plan:3,wersja:w3.wersja}
+  const {dziennik}=await s.ok('podgladFit',para,ola)
+  await s.ok('rozstrzygnijFit',{...para,klucz:'e',wybor:'osobny',dostawca:'intervals',wpis:trzeci,dziennik},ola)
+  await s.ok('koryguj',{wersja:(await x.dziennik(ola)).wersja,dostawca:'intervals',id:trzeci,operacja:'dystans',metry:11100},ola)
+  assert.deepEqual((await wpisy(ola)).map(z=>z[2]).sort((a,b)=>a-b),[10000,10000,11100,12000,12000,12000])
   // Dostęp odebrany u źródła: dane zostają, a powiadomienie niczego już nie pobiera.
   icu.odbierz('i7')
   await x.pobierz(ola)
@@ -615,5 +650,5 @@ test('odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomien
   await powiadom('i7')
   x.czas.skok+=11*60000
   await s.zegarek().tura()
-  assert.deepEqual([icu.ile(),(await wpisy(ola)).length],[zapytan,4])
+  assert.deepEqual([icu.ile(),(await wpisy(ola)).length],[zapytan,6])
 })

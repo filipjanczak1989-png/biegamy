@@ -1,0 +1,128 @@
+import {wymagaj} from '../genesis/zdarzenia.mjs'
+
+// Historia z BiegaMy.run w One. Zapisuje ją wyłącznie narzędzie przejścia, a osoba ją czyta. Trener nie ma tu dostępu.
+//   dawne             rekordy osoby w dawnym kształcie, tylko do odczytu. inny: druga osoba rekordu, żeby zniknął razem z jej kontem
+//   dawne_osoby       skąd przyszła osoba i czy jej biegi czekają na decyzję o trenerze
+//   dawne_rekordy     księga: każdy stary rekord raz, z losem i skrótem treści. Dzięki niej powtórne wczytanie niczego nie dubluje
+//   dawne_wydarzenia  zawody i akcje charytatywne, bez danych osób
+export const RODZAJE_DAWNYCH=Object.freeze({trening:'Treningi',plan:'Plany',wynik:'Wyniki',start:'Biegi akcji',zapis:'Zapisy na zawody',cel:'Cele startowe',rekord:'Rekordy życiowe',akcja:'Akcje charytatywne',
+  odznaka:'Dawne odznaki',brawa:'Brawa',wiadomosc:'Rozmowa z trenerem',rozmowa:'Wiadomości',komentarz:'Komentarze pod treningami',pojedynek:'Pojedynki',cykl:'Plany z generatora',szablon:'Szablony trenera',zegarek:'Zegarek'})
+const STRONA=30,PARTIA=250,ZAWODOW=100
+export function tabeleDawne(db){
+  db.exec(`CREATE TABLE IF NOT EXISTS dawne(
+    org TEXT NOT NULL,konto TEXT NOT NULL,rodzaj TEXT NOT NULL,id TEXT NOT NULL,dzien TEXT NOT NULL,inny TEXT,stan TEXT NOT NULL,odcisk TEXT NOT NULL,
+    dane TEXT NOT NULL CHECK(json_valid(dane)),PRIMARY KEY(org,konto,rodzaj,id)) STRICT;
+    CREATE INDEX IF NOT EXISTS dawne_dni ON dawne(org,konto,rodzaj,dzien);
+    CREATE TABLE IF NOT EXISTS dawne_osoby(
+    org TEXT NOT NULL,konto TEXT NOT NULL,zrodlo TEXT NOT NULL,trener TEXT,stan TEXT NOT NULL CHECK(stan IN ('czeka','gotowe')),czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT;
+    CREATE TABLE IF NOT EXISTS dawne_rekordy(
+    org TEXT NOT NULL,tabela TEXT NOT NULL,klucz TEXT NOT NULL,konto TEXT,los TEXT NOT NULL,odcisk TEXT NOT NULL,PRIMARY KEY(org,tabela,klucz)) STRICT;
+    CREATE TABLE IF NOT EXISTS dawne_wydarzenia(
+    org TEXT NOT NULL,rodzaj TEXT NOT NULL,id TEXT NOT NULL,dzien TEXT NOT NULL,dane TEXT NOT NULL CHECK(json_valid(dane)),PRIMARY KEY(org,rodzaj,id)) STRICT`)
+}
+// Dawne zdarzenia nie są nowością. Zostają nieprzeczytane tylko te, na które osoba ma jeszcze odpowiedzieć.
+export async function wyciszSkrzynke(heritage,uchwyt,{zostaw=['Zaproszenie do znajomych'],tylko=null}={}){
+  await heritage(uchwyt,{typ:'sport'})
+  for(const z of await heritage(uchwyt,{typ:'skrzynka'}))if(z.nowa&&!zostaw.includes(z.typ)&&(!tylko||tylko.includes(z.typ)))await heritage(uchwyt,{typ:'przeczytano',nr:z.nr})
+}
+export const SPORTOWE=Object.freeze(['Zdobyta odznaka','Osiągnięty cel','Ukończone wyzwanie'])
+
+export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=Date.now})=>{
+  tabeleDawne(db)
+  const sql={
+    osoba:db.prepare('SELECT stan,czas FROM dawne_osoby WHERE org=? AND konto=?'),
+    gotowe:db.prepare("UPDATE dawne_osoby SET stan='gotowe',czas=? WHERE org=? AND konto=?"),
+    liczby:db.prepare('SELECT rodzaj,count(*) n FROM dawne WHERE org=? AND konto=? GROUP BY rodzaj'),
+    czekaja:db.prepare("SELECT id,json_extract(dane,'$.bieg') bieg FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='czeka' ORDER BY json_extract(dane,'$.bieg.dostawca') DESC,json_extract(dane,'$.bieg.utc'),id LIMIT ?"),
+    wDzienniku:db.prepare("UPDATE dawne SET stan='dziennik' WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
+    strona:db.prepare(`SELECT id,dzien,stan,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=?
+      ORDER BY dzien DESC,coalesce(json_extract(dane,'$.kiedy'),json_extract(dane,'$.utc'),0) DESC,id LIMIT ? OFFSET ?`),
+    moje:db.prepare('SELECT id,dzien,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=? ORDER BY dzien,id'),
+    wydarzenie:db.prepare('SELECT id,dzien,dane FROM dawne_wydarzenia WHERE org=? AND rodzaj=? AND id=?'),
+    nadchodzace:db.prepare('SELECT id,dzien,dane FROM dawne_wydarzenia WHERE org=? AND rodzaj=? AND dzien>=? ORDER BY dzien,id LIMIT ?'),
+    wydarzenia:db.prepare('SELECT id,dzien,dane FROM dawne_wydarzenia WHERE org=? AND rodzaj=? ORDER BY dzien DESC,id')
+  }
+  const czytaj=w=>({...w,dane:JSON.parse(w.dane)})
+  // Biegi wchodzą do dziennika przez tę samą bramkę co zegarek, partiami, żeby nie zatrzymać innych osób. Zapis w dzienniku i zmiana stanu
+  // w historii to jedna transakcja, więc przerwane wczytywanie dokończy następna próba. Nakładających się nie łączymy: każdy wchodzi osobno.
+  async function doDziennika({org,konto}){
+    const wynik={zapisane:0,osobne:0,byly:0}
+    for(;;){
+      const wiersze=sql.czekaja.all(org,konto,PARTIA).map(w=>({trening:w.id,...JSON.parse(w.bieg)}))
+      if(!wiersze.length)return wynik
+      const {dostawca}=wiersze[0],partia=wiersze.filter(w=>w.dostawca===dostawca)
+      p.wTle(konto,org,s=>{
+        const doBramki=({zrodlo,urzadzenie=null,id,utc,metry,czas},decyzja=null)=>({id,utc,strefa:'Europe/Warsaw',metry,czas,ruch:null,zrodlo,urzadzenie,decyzja})
+        const poId=new Map(partia.map(w=>[w.id,w.trening])),stare=new Set(p.wykonaj(s,'porownaj',{}).historia.filter(x=>x.dostawca===dostawca).map(x=>x.id))
+        const zanotuj=lista=>{for(const w of lista)if(w.stan!=='kolizja'){
+          sql.wDzienniku.run(org,konto,poId.get(w.id))
+          wynik[stare.has(w.id)?'byly':'zapisane']++
+        }}
+        const kolizje=new Set(importy.zrodlo(p,s,dostawca,partia.map(w=>doBramki(w)),zanotuj).filter(w=>w.stan==='kolizja').map(w=>w.id))
+        if(kolizje.size){
+          const wersja=p.wykonaj(s,'porownaj',{}).wersja,osobno=partia.filter(w=>kolizje.has(w.id)).map(w=>doBramki(w,{wybor:'osobny',dziennik:wersja}))
+          importy.zrodlo(p,s,dostawca,osobno,zanotuj)
+          wynik.osobne+=osobno.length
+        }
+        poZapisie(p.kontekst(s))
+      })
+      await new Promise(setImmediate)
+    }
+  }
+  function osoba(sesja,rewizja){
+    const k=p.kontekst(sesja)
+    wymagaj(k.rola==='zawodnik',403)
+    wymagaj(k.rewizja===rewizja,409)
+    return k
+  }
+  function stan(k){
+    const o=sql.osoba.get(k.org,k.konto)
+    if(!o)return {jest:false}
+    const liczby=Object.fromEntries(sql.liczby.all(k.org,k.konto).map(w=>[w.rodzaj,w.n]))
+    return {jest:true,czeka:o.stan==='czeka',przeniesiono:o.czas,liczby,rodzaje:Object.entries(RODZAJE_DAWNYCH).filter(([r])=>liczby[r]&&!['zegarek','brawa'].includes(r)).map(([id,nazwa])=>({id,nazwa,ile:liczby[id]})),
+      zegarek:!!liczby.zegarek,rekordy:sql.moje.all(k.org,k.konto,'rekord').map(w=>czytaj(w).dane),akcje:sql.wydarzenia.all(k.org,'akcja').map(w=>czytaj(w).dane)}
+  }
+  async function polecenie(sesja,rewizja,q){
+    const pola={stan:'',lista:'rodzaj od',decyzja:'trener'}
+    wymagaj(q&&Object.hasOwn(pola,q.typ)&&Object.keys(q).every(x=>x==='typ'||pola[q.typ].split(' ').includes(x)),400)
+    const k=osoba(sesja,rewizja)
+    if(q.typ==='stan')return stan(k)
+    wymagaj(sql.osoba.get(k.org,k.konto),404)
+    if(q.typ==='lista'){
+      const od=q.od??0
+      wymagaj(Object.hasOwn(RODZAJE_DAWNYCH,q.rodzaj)&&Number.isSafeInteger(od)&&od>=0&&od<=1000000,400)
+      const lista=sql.strona.all(k.org,k.konto,q.rodzaj,STRONA+1,od).map(czytaj)
+      return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,...dane}})=>({id,dzien,wDzienniku:stan==='dziennik',...dane})),dalej:lista.length>STRONA?od+STRONA:null}
+    }
+    // Jedna decyzja osoby: czy jej trener ma widzieć plan i treningi, także te sprzed przejścia. Potem biegi wchodzą do dziennika.
+    wymagaj(typeof q.trener==='boolean',400)
+    wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409)
+    if(q.trener)p.wykonaj(sesja,'zgoda',{tak:true})
+    const wynik=await doDziennika(k)
+    sql.gotowe.run(zegar(),k.org,k.konto)
+    await poImporcie(k)
+    return wynik
+  }
+  // Porty Heritage: ekrany Starty i Miasto Dobra. Wynik oficjalny to wyłącznie czas potwierdzony przez organizatora w starej bazie.
+  function starty({org,konto}){
+    const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    const moje=r=>sql.moje.all(org,konto,r).map(czytaj),[cele,zapisy,wyniki]=['cel','zapis','wynik'].map(moje)
+    const zawody=new Map(sql.nadchodzace.all(org,'zawody',dzis,ZAWODOW).map(w=>[w.id,czytaj(w)]))
+    for(const w of [...cele,...zapisy,...wyniki]){
+      const id=w.dane.zawody,z=id&&!zawody.has(id)&&sql.wydarzenie.get(org,'zawody',id)
+      if(z)zawody.set(id,czytaj(z))
+    }
+    if(!zawody.size&&!cele.length)return null
+    const potwierdzone=new Map(wyniki.filter(w=>w.dane.oficjalny>0&&zawody.has(w.dane.zawody)).map(w=>[w.dane.zawody,w]))
+    return {org,konto,kompletna:true,wersja:0,races:[...zawody.values()].map(z=>({id:z.id,name:z.dane.nazwa,date:z.dzien,status:'approved'})),
+      race_goals:cele.filter(c=>c.dane.data).map(c=>({name:c.dane.nazwa,date:c.dane.data,...(zawody.has(c.dane.zawody)?{race_id:c.dane.zawody}:{})})),
+      race_signups:zapisy.filter(z=>zawody.has(z.dane.zawody)).map(z=>({race_id:z.dane.zawody,org,konto})),
+      wyniki:[...potwierdzone].map(([race_id,w])=>({race_id,org,konto,zatwierdzony:true,zrodlo:'organizator',stan:'ukończenie',wynikMs:w.dane.oficjalny*1000}))}
+  }
+  // Licznik trwającej akcji prowadzi dalej strona akcji. Tu trafia ostatnia zakończona, z końcową sumą organizatora.
+  function akcje({org}){
+    const a=sql.wydarzenia.all(org,'akcja').map(czytaj).find(w=>w.dane.stan==='zakończona'&&w.dane.cel>0)
+    return a?{org,zatwierdzone:true,nazwa:a.dane.nazwa,celM:a.dane.cel,statystyki:null,raport:{stan:'archiwum',metry:a.dane.metry??null,progi:a.dane.progi??[],brutto:null}}:null
+  }
+  return {polecenie,doDziennika,starty,akcje,stan}
+}

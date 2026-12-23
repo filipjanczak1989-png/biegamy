@@ -150,11 +150,11 @@ const sekundy=x=>Number.isSafeInteger(x)&&x>0&&x<1e11
 // zrodlo: {zestaw(), brakuje()} albo stały zestaw JWKS. pytaj: wynik pytanieWydawcy(). Dokładnie jedno z dwóch.
 // swiezosc: od wystawienia żetonu może minąć najwyżej tyle. Dawno przechwycony żeton nie otworzy sesji One.
 // maksZycie: dłużej ważny żeton oznacza inną konfigurację niż uzgodniona.
-export function dostawcaBiegaMy({wydawca,zrodlo,pytaj=null,zegar=Date.now,laboratorium=false,nazwa='biegamy',tolerancja=30000,swiezosc=300000,maksZycie=3600000,kluczPubliczny=null,zmianaHasla=null}){
+export function dostawcaBiegaMy({wydawca,zrodlo,pytaj=null,zegar=Date.now,laboratorium=false,nazwa='biegamy',tolerancja=30000,swiezosc=300000,maksZycie=3600000,kluczPubliczny=null,zmianaHasla=null,noweKonto=null}){
   sprawdzWydawce(wydawca,{laboratorium})
   if(kluczPubliczny!==null)sprawdzKluczPubliczny(kluczPubliczny)
-  // Hasło zmienia się tam, gdzie dotąd. One tylko pokazuje odnośnik.
-  wymagaj(zmianaHasla===null||typeof zmianaHasla==='string'&&new RegExp(laboratorium?'^https?://':'^https://').test(zmianaHasla),503,'Niepoprawny adres zmiany hasła')
+  // Hasło zmienia się i konto zakłada tam, gdzie dotąd. One tylko pokazuje odnośniki.
+  for(const adres of [zmianaHasla,noweKonto])wymagaj(adres===null||typeof adres==='string'&&new RegExp(laboratorium?'^https?://':'^https://').test(adres),503,'Niepoprawny adres strony konta')
   wymagaj(!pytaj!==!zrodlo,503,'Potrzebny jest zestaw kluczy albo pytanie do wydawcy')
   const stale=pytaj||typeof zrodlo.zestaw==='function'?null:zestawKluczy(zrodlo)
   const klucze=stale?()=>stale:()=>zrodlo.zestaw()
@@ -205,5 +205,5 @@ export function dostawcaBiegaMy({wydawca,zrodlo,pytaj=null,zegar=Date.now,labora
     for(const [k,t] of potwierdzone)if(t<=teraz)potwierdzone.delete(k)
     potwierdzone.set(dowod,teraz+60000)
   }
-  return {nazwa,laboratoryjny:false,sprawdz,...(pytaj?{potwierdz}:{}),publiczne:{wydawca,klucz:kluczPubliczny,...(zmianaHasla?{zmianaHasla}:{})}}
+  return {nazwa,laboratoryjny:false,sprawdz,...(pytaj?{potwierdz}:{}),publiczne:{wydawca,klucz:kluczPubliczny,...(zmianaHasla?{zmianaHasla}:{}),...(noweKonto?{noweKonto}:{})}}
 }

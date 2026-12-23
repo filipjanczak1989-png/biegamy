@@ -252,6 +252,18 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     if(zapis.data!==dzien.value)throw Error('409')
     el(wynik,'h3',zapis.data+' · tylko odczyt')
     podsumowanie(zapis,wynik,el)
+    for(const w of zapis.lista){
+      przycisk(wynik,'Wstaw na dziś · '+w.pora+' · '+w.kcal+' kcal'+(w.makro?' · '+w.gramy+' g':''),async()=>{
+        const dane=w.makro?await api('etykietaPorcji',{data:zapis.data,nr:w.nr}):null
+        if(dzien.value!==zapis.data||!wynik.isConnected)return
+        pora.value=d.posilki.indexOf(w.pora)
+        formularz.open=!!dane
+        if(dane)for(const [n,p] of Object.entries(pola))p.value=dane[n]
+        else energia.value=w.kcal
+        ;(dane?pola.gramy:energia).focus()
+        return 'Sprawdź dane i zatwierdź nowy wpis. Archiwum pozostaje bez zmian.'
+      })
+    }
     wynik.scrollIntoView({block:'nearest'})
   })
   archiwum.append(wynik)

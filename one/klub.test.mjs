@@ -236,3 +236,21 @@ test('Historia rozmowy • kursor zachowuje starsze wpisy po nadejściu nowego i
   assert.equal(api(a,'skrzynka',koniec).wiadomosci[0].nowa,false)
   assert.equal(api(a,'powiadomienia').nowe,30)
 })
+
+test('Tekst prywatny • powtórzenie, zmiana treści, izolacja, restart i cofnięcie zgody',t=>{
+  const {p,api,a,b,c,restart}=proba(t)
+  const q={klucz:'a'.repeat(32),tekst:'Dwa zdania.\n<svg> Łódź'}
+  for(const tekst of ['', ' ', 'x'.repeat(1001),null,'a\0b'])assert.throws(()=>api(a,'wiadomosc',{...q,tekst}),{kod:400})
+  assert.equal(api(a,'wiadomosc',q).powtorzenie,false)
+  restart()
+  assert.equal(api(a,'wiadomosc',q).powtorzenie,true)
+  assert.throws(()=>api(a,'wiadomosc',{...q,tekst:'inna'}),{kod:409})
+  const [m]=api(c,'skrzynka',{cel:'b2'}).wiadomosci
+  assert.equal(m.tekst,q.tekst)
+  assert.equal(api(b,'skrzynka').wiadomosci.length,0)
+  assert.deepEqual(api(c,'powiadomienia',{cel:'b2'}),{dostepne:true,nowe:1})
+  p.wykonaj(a,'zgoda',{tak:false})
+  assert.throws(()=>api(c,'wiadomosc',{...q,cel:'b2'}),{kod:403})
+  p.wykonaj(a,'zgoda',{tak:true})
+  assert.equal(api(c,'skrzynka',{cel:'b2'}).wiadomosci.length,0)
+})

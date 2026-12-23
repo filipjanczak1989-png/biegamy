@@ -19,8 +19,11 @@ export const nowySekret=()=>Array.from(randomBytes(32),b=>ALFABET[b%32]).join(''
 const rowne=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y)}
 
 // konta: [{email, haslo, nazwa, rola, id?, totp?}]. dozwolone(origin) mówi, która strona może się logować.
+// totp: sekret jednego urządzenia albo lista. BiegaMy.run prosi trenerów o dwa urządzenia.
 // algorytm HS256: wspólny sekret, jak w projektach sprzed kluczy podpisu. Lista kluczy publicznych jest wtedy pusta.
 // kluczTajny włącza część administracyjną (/admin), potrzebną tylko do prób narzędzi projektu testowego.
+const urzadzenia=k=>k.czynniki??=[k.totp??[]].flat().map((sekret,i)=>({id:'czynnik-'+k.id+(i?'-'+(i+1):''),sekret,friendly_name:'Urządzenie '+(i+1),status:'verified'}))
+const opisCzynnikow=k=>urzadzenia(k).map(({id,friendly_name,status})=>({id,friendly_name,status,factor_type:'totp',created_at:'2026-12-01T10:00:00Z'}))
 export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>true,kluczPubliczny='publiczny-klucz-probny',kluczTajny=null,algorytm='ES256'}={}){
   const lista=konta.map(k=>({id:randomUUID(),...k})),sekret=randomBytes(40).toString('base64url')
   const klucze=new Map()
@@ -56,7 +59,7 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     s.zetony.add(access_token)
     return {access_token,token_type:'bearer',expires_in:zycie,expires_at:Math.floor(zegar()/1000)+zycie,refresh_token:odswiez,
       user:{id:k.id,aud:'authenticated',role:'authenticated',email:k.email,user_metadata:{full_name:k.nazwa,role:k.rola},
-        factors:k.totp?[{id:'czynnik-'+k.id,factor_type:'totp',status:'verified',friendly_name:'telefon'}]:[]}}
+        factors:opisCzynnikow(k)}}
   }
   const sesjaZadania=req=>{
     const z=/^Bearer (.+)$/.exec(req.headers.authorization??'')?.[1]
@@ -70,7 +73,7 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     if(origin&&dozwolone(origin)){
       res.setHeader('access-control-allow-origin',origin)
       res.setHeader('access-control-allow-headers','authorization,apikey,content-type')
-      res.setHeader('access-control-allow-methods','GET,POST,OPTIONS')
+      res.setHeader('access-control-allow-methods','GET,POST,PUT,DELETE,OPTIONS')
       res.setHeader('vary','origin')
     }
     if(req.method==='OPTIONS')return res.writeHead(204).end()
@@ -87,7 +90,7 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
       if(!k)return blad(403,'user_not_found','User from sub claim in JWT does not exist')
       if(!sesje.has(d.session_id))return blad(403,'session_not_found','Session from session_id claim in JWT does not exist')
       if(k.blokada)return blad(403,'user_banned','User is banned')
-      return wyslij(200,{id:k.id,aud:'authenticated',role:'authenticated',email:k.email,is_anonymous:false,user_metadata:{full_name:k.nazwa,role:k.rola}})
+      return wyslij(200,{id:k.id,aud:'authenticated',role:'authenticated',email:k.email,is_anonymous:false,user_metadata:{full_name:k.nazwa,role:k.rola},factors:opisCzynnikow(k)})
     }
     let q={}
     try{
@@ -142,6 +145,16 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
       }
       return wyslij(200,{id:s.konto.id,email:s.konto.email})
     }
+    const doUsuniecia=req.method==='DELETE'&&/^\/factors\/([^/]+)$/.exec(sciezka)
+    if(doUsuniecia){
+      const s=sesjaZadania(req),u=s&&urzadzenia(s.konto).find(u=>u.id===doUsuniecia[1])
+      if(!u)return blad(404,'mfa_factor_not_found','Factor not found')
+      if(u.status==='verified'&&s.aal!=='aal2')return blad(422,'insufficient_aal','AAL2 required to unenroll verified factor')
+      s.konto.czynniki=urzadzenia(s.konto).filter(x=>x!==u)
+      // Sesje potwierdzone tym urządzeniem wracają do poziomu samego hasła.
+      for(const x of sesje.values())if(x.konto===s.konto&&x.czynnik===u.id)Object.assign(x,{aal:'aal1',czynnik:null,amr:x.amr.filter(a=>a.method!=='totp')})
+      return wyslij(200,{id:u.id})
+    }
     if(req.method!=='POST')return blad(404,'not_found','not found')
     if(sciezka==='/signup')return q.email?blad(422,'signup_disabled','Signups not allowed for this instance'):blad(422,'anonymous_provider_disabled','Anonymous sign-ins are disabled')
     if(sciezka==='/verify'){
@@ -171,23 +184,28 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     const s=sesjaZadania(req)
     if(!s)return blad(401,'bad_jwt','invalid JWT')
     if(sciezka==='/factors'&&q.factor_type==='totp'){
-      s.konto.oczekuje=nowySekret()
-      return wyslij(200,{id:'czynnik-'+s.konto.id,type:'totp',friendly_name:q.friendly_name??'',totp:{secret:s.konto.oczekuje,uri:'otpauth://totp/proba'}})
+      const lista=urzadzenia(s.konto),nazwa=q.friendly_name??''
+      if(lista.some(u=>u.status==='verified')&&s.aal!=='aal2')return blad(403,'insufficient_aal','AAL2 required to enroll a new factor')
+      if(nazwa&&lista.some(u=>u.friendly_name===nazwa))return blad(422,'mfa_factor_name_conflict','A factor with the friendly name "'+nazwa+'" for this user already exists')
+      const u={id:lista.some(u=>u.id==='czynnik-'+s.konto.id)?randomUUID():'czynnik-'+s.konto.id,sekret:nowySekret(),friendly_name:nazwa,status:'unverified'}
+      lista.push(u)
+      return wyslij(200,{id:u.id,type:'totp',friendly_name:nazwa,totp:{qr_code:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect x="0" y="0" width="7" height="7"/><rect x="14" y="0" width="7" height="7"/><rect x="0" y="14" width="7" height="7"/></svg>',secret:u.sekret,uri:'otpauth://totp/proba?secret='+u.sekret}})
     }
-    const czynnik=/^\/factors\/([^/]+)\/(challenge|verify)$/.exec(sciezka)
-    if(czynnik&&czynnik[1]==='czynnik-'+s.konto.id){
+    const czynnik=/^\/factors\/([^/]+)\/(challenge|verify)$/.exec(sciezka),u=czynnik&&urzadzenia(s.konto).find(u=>u.id===czynnik[1])
+    if(u){
       if(czynnik[2]==='challenge'){
         const id=randomUUID()
-        wyzwania.set(id,s.id)
+        wyzwania.set(id,s.id+'/'+u.id)
         return wyslij(200,{id,type:'totp',expires_at:teraz()+300})
       }
-      if(wyzwania.get(q.challenge_id)!==s.id||![0,-30000,30000].some(d=>rowne(totp(s.konto.totp??s.konto.oczekuje??'A',zegar()+d),q.code)))return blad(422,'mfa_verification_failed','Invalid TOTP code entered')
+      if(wyzwania.get(q.challenge_id)!==s.id+'/'+u.id||![0,-30000,30000].some(d=>rowne(totp(u.sekret,zegar()+d),q.code)))return blad(422,'mfa_verification_failed','Invalid TOTP code entered')
       wyzwania.delete(q.challenge_id)
-      s.konto.totp??=s.konto.oczekuje
+      u.status='verified'
       // Drugi składnik włączony na jednym urządzeniu zamyka sesje bez niego.
       for(const [id,x] of sesje)if(x.konto===s.konto&&x!==s&&x.aal==='aal1')sesje.delete(id)
-      s.aal='aal2'
-      s.amr=[...s.amr,{method:'totp',timestamp:teraz()}]
+      // Potwierdzenie wymienia też żeton odświeżania. Poprzedni liczy się od tej chwili jako użyty.
+      for(const o of odswiezenia.values())if(o.sesja===s.id)o.uzyty??=zegar()
+      Object.assign(s,{aal:'aal2',czynnik:u.id,amr:[...s.amr.filter(a=>a.method!=='totp'),{method:'totp',timestamp:teraz()}]})
       return wyslij(200,odpowiedz(s))
     }
     if(sciezka==='/logout'){
@@ -212,6 +230,8 @@ export function wydawcaProbny(konta,{zegar=Date.now,zycie=3600,dozwolone=()=>tru
     podAdresem(adres){wydawca=adres},
     // Zmiana hasła, na przykład po resecie, zamyka wszystkie pozostałe sesje osoby.
     zmienHaslo(email,haslo){const k=lista.find(x=>x.email===email);k.haslo=haslo;zamknijSesje(k)},
+    // Sesja otwarta samym hasłem na innym urządzeniu. Zwraca żeton odświeżania.
+    samoHaslo(email){const k=lista.find(x=>x.email===email),s={id:randomUUID(),konto:k,aal:'aal1',amr:[{method:'password',timestamp:Math.floor(zegar()/1000)}],zetony:new Set()};sesje.set(s.id,s);return odpowiedz(s).refresh_token},
     zablokuj(email,tak=true){lista.find(x=>x.email===email).blokada=tak},
     usunKonto(email){const i=lista.findIndex(x=>x.email===email);zamknijSesje(lista[i]);lista.splice(i,1)},
     async start(){

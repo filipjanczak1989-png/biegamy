@@ -52,6 +52,13 @@ export function wzorceBiegow(plan){
   }
   return [...indeks.values()].sort((a,b)=>b.data.localeCompare(a.data))
 }
+// Przekazujemy tylko cele jednostki, bez notatek i danych innych osób.
+export function planKalendarza(w){
+  const etapy=w.odcinki?rozpisz(w.odcinki):null
+  const sekundy=etapy?.sekundy??null
+  const cel=celBiegu(w.metry,sekundy)
+  return {typ:w.typ,metry:w.metry,sekundy,opis:[cel,etapy?.opis].filter(Boolean).join(' · ')}
+}
 export function czasPlanu(w){
   return w.odcinki?rozpisz(w.odcinki).sekundy:null
 }

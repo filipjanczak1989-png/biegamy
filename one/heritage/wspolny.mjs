@@ -1,5 +1,6 @@
 import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
+import {zmniejsz} from './aparat.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
 export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki}){
@@ -56,10 +57,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }else if(moje&&w.rodzaj==='tekst'&&!w.ukryty&&stan.mozePisac){
       const d=el(a,'details')
       el(d,'summary','Dodaj zdjęcie')
-      el(d,'p','JPEG do 1 MiB i 12 mln pikseli. Moderator zobaczy miniaturę. Po akceptacji zdjęcie zobaczą odbiorcy wpisu.')
+      el(d,'p','Zdjęcie zmniejszy się na tym urządzeniu. Oryginał i zapisane w nim miejsce wykonania nie są wysyłane. Moderator zobaczy miniaturę. Po akceptacji zdjęcie zobaczą odbiorcy wpisu.')
       const plik=pole(d,'Wybierz zdjęcie')
       plik.type='file'
-      plik.accept='image/jpeg'
+      plik.accept='image/jpeg,image/png,image/webp'
       const img=obraz(d,'Podgląd przed wysłaniem')
       img.hidden=true
       const info=el(d,'p')
@@ -77,32 +78,26 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         await dalej()
       })
       wyslij.disabled=true
-      plik.onchange=()=>{
+      plik.onchange=async()=>{
         const f=plik.files[0]
         wyslij.disabled=true
         img.hidden=true
         img.removeAttribute('src')
         info.textContent=''
         if(!f)return
-        if(f.type!=='image/jpeg'||!f.size||f.size>1048576){
-          info.textContent='Wybierz plik JPEG do 1 MiB.'
-          return
-        }
-        const reader=new FileReader()
         klucz=crypto.randomUUID()
-        reader.onload=()=>{
-          if(f!==plik.files[0])return
-          img.onload=()=>{
-            if(f!==plik.files[0])return
-            if(img.naturalWidth*img.naturalHeight>12000000){info.textContent='Zdjęcie przekracza 12 mln pikseli.';return}
-            img.hidden=false
-            wyslij.disabled=false
-          }
-          img.onerror=()=>{info.textContent='Nie można wyświetlić zdjęcia.'}
-          img.src=reader.result
-        }
-        reader.onerror=()=>{info.textContent='Błąd odczytu pliku.'}
-        reader.readAsDataURL(f)
+        info.textContent='Przygotowuję zdjęcie…'
+        let gotowe,opis
+        try{
+          gotowe=await zmniejsz(f)
+          opis='Tak będzie wyglądać po wysłaniu · '+gotowe.szerokosc+' × '+gotowe.wysokosc
+        }catch(e){opis=e.powod??'Nie udało się przygotować zdjęcia.'}
+        if(f!==plik.files[0])return
+        info.textContent=opis
+        if(!gotowe)return
+        img.src=gotowe.jpeg
+        img.hidden=false
+        wyslij.disabled=false
       }
     }
   }

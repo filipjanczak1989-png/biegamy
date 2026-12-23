@@ -245,3 +245,6 @@ main summary:focus-visible,main button:focus-visible,main select:focus-visible{o
   main details>summary{min-height:44px;padding-block:12px;box-sizing:border-box;overflow-wrap:anywhere}
   main input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
 }
+
+.wiadomosc-tekst{white-space:pre-wrap;overflow-wrap:anywhere}
+.wiersz textarea{font:inherit;background:#16161d;color:inherit;padding:.75rem;max-width:100%;border-radius:.5rem}

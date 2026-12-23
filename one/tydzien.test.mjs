@@ -42,3 +42,14 @@ test('Adapter kalendarza łączy mobilność z dwoma biegami i nie przyjmuje inn
   odbierz({origin,source:parent,data})
   assert.equal(renderowano,3)
 })
+
+import {planKalendarza} from './odcinki.mjs'
+test('Kalendarz • zadane jednostki bez dorabiania dystansu truchtu lub czasu biegu',()=>{
+  const b={typ:'Interwały',metry:6000,notatka:'prywatna',odcinki:[{rodzaj:'Interwał',metry:1000,powtorzenia:6,tempo:205,tempoDo:210,przerwa:0,truchtSek:120}]}
+  const w=planKalendarza(b)
+  assert.equal(w.sekundy,600)
+  assert.equal(w.metry,6000)
+  assert.match(w.opis,/6 km .*10:00 min .*6 × 1000 m .*3:25 do 3:30 min.km .*120 s truchtu/)
+  assert.ok(!JSON.stringify(w).includes('prywatna'))
+  assert.equal(planKalendarza({typ:'Bieg',metry:5100}).sekundy,null)
+})

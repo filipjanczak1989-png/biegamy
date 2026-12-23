@@ -1,5 +1,5 @@
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
-import {edytujFit} from './widok-fit.mjs'
+import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu,miesiacPlanu} from './okres.mjs'
@@ -236,6 +236,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const historiaFit=!cel&&Object.hasOwn(h,'biegi')&&el(root,'section','','zapis')
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
+    if(historiaFit&&rozszerzony)samodzielnyGpx(historiaFit,{api,el,przycisk})
     if(historiaFit){
       const strona=async(przed=null)=>{
         wynikiFit.replaceChildren()
@@ -251,7 +252,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(x.dostawca==='gpx'){
             el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+x.czasSegmentow.toLocaleString('pl-PL')+' s')
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Tylko analiza odcinków. GPX nie dodaje biegu do dziennika ani do rekordów.')
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu. Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.')
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
@@ -875,21 +876,32 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(aktywny())setTimeout(sprawdz,5000)
     }
-    el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania. Oznaczenie odczytu zobaczy rozmówca.')
+    el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+'. Oznaczenie odczytu zobaczy rozmówca.')
     const r=el(root,'div','','wiersz')
+    const pole=el(el(r,'label','Własna wiadomość (do 1000 znaków)'),'textarea')
+    pole.maxLength=1000
+    pole.rows=3
     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
-    const id=klucz()
-    przycisk(r,'Wyślij',async()=>{
-      await api('wiadomosc',{...zakres,wybor:+tekst.value,klucz:id})
+    let poprzednia,token
+    const wyslij=przycisk(r,'Wyślij',async()=>{
+      if(pole.value&&!pole.value.trim())return 'Wpisz treść lub wyczyść pole, aby wysłać gotowe zdanie.'
+      const dane=pole.value?{tekst:pole.value.trim()}:{wybor:+tekst.value}
+      const podpis=JSON.stringify(dane)
+      if(poprzednia!==podpis){poprzednia=podpis;token=klucz()}
+      await api('wiadomosc',{...zakres,...dane,klucz:token})
       await otworz(null)
       return beta?'Wiadomość wysłana.':'Wiadomość zapisana lokalnie.'
     },'glowny')
+    pole.oninput=()=>{
+      tekst.disabled=!!pole.value
+      wyslij.textContent=pole.value?'Wyślij tekst':'Wyślij'
+    }
     if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
       el(d,'small',m.dzien+' · '+(m.wlasna?(m.przeczytana?'Ty · oznaczona jako przeczytana':'Ty · bez potwierdzenia odczytu'):cel?'Zawodnik':'Trener'))
-      el(d,'p',m.tekst)
+      el(d,'p',m.tekst,'wiadomosc-tekst')
       if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
         await api('przeczytano',{...stronaRozmowy,nr:m.nr})
         await dalej()

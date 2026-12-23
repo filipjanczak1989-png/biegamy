@@ -1,13 +1,23 @@
+import {createHash} from 'node:crypto'
+import {podsumujGpx} from './lapy.mjs'
 import {dziennik,poKorekcie} from './dziennik.mjs'
 
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź źródło, zgodę i wersję importu.'),{kod})
 }
-const pokrycie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
+const nakladanie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
   (w.utc<v.utc+v.czas*1000&&v.utc<w.utc+w.czas*1000)
+// Wpis ręczny z BiegaMy.run często ma godzinę wpisania zamiast startu. Ten sam dzień, dystans co do 0,1 km i zgodny czas to możliwe
+// powtórzenie (zasada z blizny 541), więc też czeka na decyzję zawodnika.
+const dawnyReczny=w=>w.dostawca==='biegamy'&&w.zrodlo==='recznie'
+const pokrycie=(w,v)=>nakladanie(w,v)||(dawnyReczny(w)||dawnyReczny(v))&&w.dzien===v.dzien&&w.metry>0&&Math.round(w.metry/100)===Math.round(v.metry/100)&&
+  Math.abs(w.czas-v.czas)<=Math.max(120,.1*Math.max(w.czas,v.czas))
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
+// Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
+const osobne=(w,v)=>w.decyzja?.wybor==='osobny'&&(w.decyzja.kolizje??[w.decyzja]).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
 // Źródła z własnymi identyfikatorami i poprawkami pomiaru. Listę zna bramka, nie adapter.
-const ZEWNETRZNE=['intervals']
+// biegamy: treningi przeniesione z BiegaMy.run, bez numeru aktywności z zegarka.
+const ZEWNETRZNE=['intervals','biegamy']
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.
@@ -120,18 +130,44 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return wyniki
     })
   }
+  // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go.
+  function gpx(p,s,q){
+    wymagaj(q&&Object.keys(q).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja))
+    return transakcja(p,s,(k,m,stan)=>{
+      sprawdz(k)
+      let wynik
+      try{wynik=podsumujGpx(q.lapy)}catch{wymagaj(false)}
+      const {utc,metry,czas,ms,cm,lukaMs}=wynik
+      wymagaj(utc+ms<=Date.now())
+      const id=createHash('sha256').update(JSON.stringify(q.lapy)).digest('hex').slice(0,48)
+      const d=dziennik().otworz(k.org,k.konto)
+      d.port('recznie','gpx')({id,utc,metry,czas,ruch:null,strefa:'Europe/Warsaw'})
+      const [w]=d.wpisy()
+      const istnieje=m.historia.find(x=>tenSam(x,w))
+      if(istnieje){
+        wymagaj(istnieje.wersje.at(-1).aktywny,409)
+        return {id,powtorzenie:true}
+      }
+      wymagaj(q.wersja===m.wersja&&!m.wpisy.some(x=>pokrycie(w,x)),409)
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,
+        pochodzenie:'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+      wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
+      return {id,powtorzenie:false}
+    })
+  }
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
       const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null
       wymagaj(Object.keys(q).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join())
       const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
-      wymagaj(w&&['telefon',...ZEWNETRZNE].includes(w.dostawca))
+      wymagaj(w&&['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca))
       let z
       try{z=poKorekcie(w,q.operacja,q.metry,q.opis)}catch{wymagaj(false,409)}
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
-      wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&pokrycie(nowy,x)),409)
+      // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie nadal jest odmową.
+      wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&pokrycie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
       zapisz(k,nowy)
       return {wersja:m.wersja+1}
     })
@@ -222,5 +258,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wlasny,odczyt,telefon,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
+  return {wlasny,odczyt,telefon,gpx,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
 }
