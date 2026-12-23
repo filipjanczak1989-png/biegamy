@@ -20,7 +20,7 @@ import {ODPOWIEDZI,odpowiedzi,ulozPytania} from '../convergence/powtorzenia.mjs'
 import {plikiW} from '../hosting/kopie.mjs'
 import {MIGRACJA_DOZWOLONA} from './decyzje.mjs'
 import {blad} from './paczka.mjs'
-import {dzienW,grupaLosu,przeklad,skrot,zestawienie} from './przeklad.mjs'
+import {dzienW,grupaLosu,przeklad,skrot,ustaloneStarty,zestawienie} from './przeklad.mjs'
 import {osobyZOne,ostateczna,treningiZOne} from './biegi.mjs'
 import {numeryPowrotu} from './powrot.mjs'
 
@@ -226,7 +226,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
       const czytaj=(n,q,...a)=>({klub:db,genesis:gen})[n].prepare(q).all(...a)
       wspolne=treningiZOne({d:paczka.dane,czytaj,org,teraz,godziny,osoby:osobyZOne({d:paczka.dane,czytaj,org}).osoby})
     }finally{gen.close()}
-    const w=przeklad(paczka,{godziny,fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne:new Set(wspolne.znane),pyta:new Set(wspolne.pytania.filter(x=>!x.stary.wDzienniku).map(x=>x.stary.l.id))})
+    const w=przeklad(paczka,{godziny,starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne:new Set(wspolne.znane),pyta:new Set(wspolne.pytania.filter(x=>!x.stary.wDzienniku).map(x=>x.stary.l.id))})
     zglos('Przekład gotowy: osób '+w.osoby.length+', rekordów '+w.los.length)
     const {konta,nowe,usuniete,polaczone}=osobyWOne({g,db,w,org,nazwaOrg,wlasciciel,teraz,syntetyczne:paczka.manifest.syntetyczna===true})
     zglos('Konta gotowe: nowych '+nowe.length)

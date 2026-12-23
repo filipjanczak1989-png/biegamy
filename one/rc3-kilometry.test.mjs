@@ -466,6 +466,34 @@ test('strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej a
   })
 })
 
+test('godzina dawnego biegu nie zmienia się od wpisów, które doszły później, ani od poprawki godzin w starej bazie',{skip:pomin},async t=>{
+  czysto(t)
+  // Trener zapisał ten bieg z zegarka w godzinach, w których stara aplikacja właśnie przestawała mylić strefy. Granicę odgadujemy z danych.
+  const id=uid(500091),wiersz=()=>s.pg.zapytaj(`select logged_at from public.training_logs where id='${id}'`)[0].logged_at,bylo=wiersz()
+  t.after(()=>s.pg.zapytaj(`update public.training_logs set logged_at='${bylo}' where id='${id}'`))
+  const rower=stary({km:20,czas:'50:00',start:D+8*H,zegarek:true,typ:'Rower'}),k=await przejscie(),jest=(x=id)=>klub(k,"SELECT dane,dzien FROM dawne WHERE id=?",x).map(r=>[JSON.parse(r.dane).utc,r.dzien])[0],przed=jest()
+  assert.equal(przed[0],chwila(bylo)-H)
+  // Ala ma swój bieg z tamtego popołudnia w One z telefonu, a w starej aplikacji z zegarka. To jeden trening i nikt o nic nie pyta.
+  const dzien=chwila('2026-11-30T23:00:00Z'),ala=async()=>[(await pytania(k)).length-DAWNE,await biegi(k,dzien)]
+  await osoba(k,'ala',({telefon})=>telefon('t',chwila('2026-12-01T15:30:00Z'),7000,2100))
+  stary({km:7,czas:'35:00',start:chwila('2026-12-01T15:30:00Z'),zegarek:true})
+  await dogrywka(k)
+  const pierwszy=await ala()
+  assert.equal(pierwszy[0],0)
+  // Bieg z Nowego Jorku, zapisany w tym samym oknie: jego godzina wygląda na prawdziwą, więc granica wypada teraz wcześniej.
+  stary({kto:'bartek',km:6,czas:'30:00',start:chwila('2026-12-01T14:40:00Z'),zegarek:true,strefa:'America/New_York'})
+  await dogrywka(k,T+2*MIN)
+  zgodne(k)
+  assert.deepEqual([jest(),await ala()],[przed,pierwszy])
+  s.pg.zapytaj(`update public.training_logs set logged_at='${iso(przed[0])}' where id='${id}'`)
+  // Kto naprawdę przestawił godzinę zapisu, ten ją zmienił.
+  s.pg.zapytaj(`update public.training_logs set logged_at='${iso(D+20*H)}' where id='${rower}'`)
+  await dogrywka(k,T+3*MIN)
+  zgodne(k)
+  assert.deepEqual([jest(),jest(rower)],[przed,[D+20*H,'2026-12-20']],'poprawiony zapis mówi to samo, co One wie od początku')
+  assert.deepEqual([doLicznika(k).raport.dopisane,powrot({paczka:s.eksportuj(T).paczka,katalog:k,zegar:()=>T}).raport.dopisane.training_logs],[0,0])
+})
+
 test('ultra: inny czas z postojami, zapis w dwóch częściach i bateria, która padła w połowie',{skip:pomin},async t=>{
   await t.test('czas z postojami i czas w ruchu to jeden bieg',async t=>{
     czysto(t)
