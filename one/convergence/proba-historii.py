@@ -40,6 +40,12 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
                 p.get_by_label('Akceptuję regulamin Bety').check()
                 klik(p, 'Akceptuję i wchodzę')
                 expect(p.locator('#zakladki')).to_contain_text('Historia BiegaMy.run', timeout=15000)
+                # Zgody na dane o zdrowiu też nikt za tę osobę nie udzielił. Pyta o nią osobny ekran, który można pominąć.
+                expect(p.locator('#widok h2').first).to_have_text('Dane o zdrowiu')
+                assert p.locator('#widok').get_by_text('nie ma zgody', exact=True).count() == 3
+                if kto == 'bartek':
+                    foto(p, 'historia-dane-o-zdrowiu')
+                klik(p, 'Pomiń, dalej bez zgód')
                 return p
 
             def klik(p, nazwa):
