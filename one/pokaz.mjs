@@ -53,6 +53,49 @@ export function pokazScen(publikuj,przerwij,zmiana,timer=setTimeout,anuluj=clear
   return {start(w){if(!w.length)return stop();lista=w;i=0;odtworz()},stop,pauza,nastepne}
 }
 
+// Przeglądarka może dać pełny ekran, odmówić go, nie znać (telefony Apple) albo nigdy nie odpowiedzieć. Dlatego pokaz od razu
+// wypełnia okno, a prawdziwy pełny ekran przejmuje obraz, gdy nadejdzie. Zgoda spóźniona po zamknięciu jest odsyłana.
+export function calyEkran({element,zmiana,poWyjsciu,sygnal,dokument=document,timer=setTimeout,anuluj=clearTimeout}){
+  let stan='strona',zegar
+  const pelny=()=>dokument.fullscreenElement===element
+  const oddaj=()=>dokument.exitFullscreen().catch(()=>{})
+  function ustaw(s,powod=''){
+    anuluj(zegar)
+    stan=s
+    if(s==='okno')element.dataset.widok='okno'
+    else delete element.dataset.widok
+    zmiana(s,powod)
+  }
+  const zostajeOkno=powod=>{if(stan==='okno')ustaw('okno',powod)}
+  function sprawdz(){
+    if(pelny()){
+      if(stan==='strona')oddaj()
+      else if(stan==='okno')ustaw('pelny')
+    }else if(stan==='pelny'){
+      ustaw('strona')
+      poWyjsciu()
+    }
+  }
+  async function otworz(){
+    if(stan!=='strona')return
+    ustaw('okno')
+    if(!dokument.fullscreenEnabled||!element.requestFullscreen)return zostajeOkno('brak')
+    zegar=timer(()=>zostajeOkno('cisza'),2000)
+    try{
+      await element.requestFullscreen()
+      sprawdz()
+    }catch{zostajeOkno('odmowa')}
+  }
+  function zamknij(){
+    if(stan==='strona')return
+    ustaw('strona')
+    if(pelny())oddaj()
+  }
+  dokument.addEventListener('fullscreenchange',sprawdz,{signal:sygnal})
+  sygnal.addEventListener('abort',()=>anuluj(zegar),{once:true})
+  return {otworz,zamknij}
+}
+
 export function prezentacja({root,el,lista,api,powrot,sygnal,stanowiska}){
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
@@ -74,7 +117,7 @@ export function prezentacja({root,el,lista,api,powrot,sygnal,stanowiska}){
     b.onclick=f
     return b
   }
-  let koniec,ostatni=null
+  let koniec,ostatni=null,trwa=false,rozwiniety=false
   function animuj(w){
     if(w?.usta===undefined)ostatni=w
     scena.contentWindow?.postMessage({typ:'napis',...w},location.origin)
@@ -87,7 +130,8 @@ export function prezentacja({root,el,lista,api,powrot,sygnal,stanowiska}){
     animuj(w)
     if(dzwiek.value==='tekst'||!mowa.mow(w))gotowe(false)
   },()=>{koniec=null;mowa.stop()},(stan,w,i,n)=>{
-    const trwa=stan!=='koniec'
+    trwa=stan!=='koniec'
+    uloz()
     start.hidden=wybor.disabled=dzwiek.disabled=trwa
     pauza.hidden=dalej.hidden=stop.hidden=!trwa
     naglowek.textContent=trwa?(i+1)+' / '+n+' · '+w.tytul:'Pokaz zakończony'
@@ -95,7 +139,7 @@ export function prezentacja({root,el,lista,api,powrot,sygnal,stanowiska}){
     pauza.textContent=stan==='pauza'?'Powtórz i wznów':'Pauza'
     if(!trwa&&!sygnal.aborted){
       start.focus()
-      if(document.fullscreenElement===ekran)document.exitFullscreen().catch(()=>{})
+      widok.zamknij()
     }
     if(stan==='trwa'&&innerWidth<=720)ekran.scrollIntoView({block:'start'})
   })
@@ -107,15 +151,21 @@ export function prezentacja({root,el,lista,api,powrot,sygnal,stanowiska}){
   const dalej=przycisk(sterowanie,'Pomiń segment',gra.nastepne)
   const stop=przycisk(sterowanie,'Stop',gra.stop,'glowny')
   pauza.hidden=dalej.hidden=stop.hidden=true
-  if(document.fullscreenEnabled&&ekran.requestFullscreen){
-    const pelny=przycisk(pasek,'Pełny ekran',async()=>{
-      try{await ekran.requestFullscreen()}
-      catch{pelny.textContent='Pełny ekran niedostępny';pelny.disabled=true}
-    })
-    document.addEventListener('fullscreenchange',()=>{
-      if(document.fullscreenElement!==ekran)gra.stop()
-    },{signal:sygnal})
+  const zwin=przycisk(sterowanie,'Zamknij pełny ekran',()=>{widok.zamknij();rozwin.focus()})
+  const uwaga=el(sterowanie,'span','','uwagaEkranu')
+  uwaga.setAttribute('aria-live','polite')
+  function uloz(){
+    zwin.hidden=trwa||!rozwiniety
+    uwaga.hidden=trwa||!uwaga.textContent
   }
+  uloz()
+  const widok=calyEkran({element:ekran,sygnal,poWyjsciu:gra.stop,zmiana:(stan,powod)=>{
+    rozwiniety=stan!=='strona'
+    uwaga.textContent=!powod?'':powod==='brak'?'Pokaz wypełnia okno. Ta przeglądarka nie ma pełnego ekranu.':
+      'Pokaz wypełnia okno, bo przeglądarka nie włączyła pełnego ekranu.'+(matchMedia('(pointer:fine)').matches?' Pomoże klawisz F11.':'')
+    uloz()
+  }})
+  const rozwin=przycisk(pasek,'Pełny ekran',()=>{widok.otworz();(trwa?pauza:start).focus()})
   przycisk(pasek,'Wróć do studia',()=>{gra.stop();powrot()})
   window.addEventListener('keydown',e=>{if(e.key==='Escape')gra.stop()},{signal:sygnal})
   document.addEventListener('visibilitychange',()=>{if(document.hidden)gra.stop()},{signal:sygnal})

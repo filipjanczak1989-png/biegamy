@@ -190,6 +190,11 @@ label[hidden]{display:none}
 .pokazStudia + [hidden]{display:none}
 .pokazStudia:fullscreen{background:#07070a;margin:0;padding:4vw;overflow:auto}
 .pokazStudia:fullscreen p{font-size:clamp(1.3rem,3vw,4rem)}
+.pokazStudia[data-widok=okno]{position:fixed;inset:0;z-index:10;background:#07070a;margin:0;padding:4vw;overflow:auto;overscroll-behavior:contain}
+.pokazStudia[data-widok=okno] p{font-size:clamp(1.3rem,3vw,4rem)}
+body:has(>main>.pokazStudia[data-widok=okno]){overflow:hidden}
+body:has(>main>.pokazStudia[data-widok=okno]) :is(header,main>:not(.pokazStudia)){visibility:hidden}
+.uwagaEkranu{flex-basis:100%;font-size:.9rem}
 @media(max-width:720px){
   .pokazStudia{scroll-margin-top:1rem}
   .pokazStudia .wiersz{gap:8px;align-self:stretch}
