@@ -46,3 +46,21 @@ W centrum-ii, z sąsiednim czystym real-athlete-iii, wykonaj node --test --test-
 - Pierwsza pełna próba 75b09464 zatrzymała się po 165 wynikach. Po błędzie fsync pozostawał otwarty wydawca próbny. Diagnostyczne wymuszenie wyjścia testu sesji dało cztery błędy i asercję libuv. Poprawiono zamykanie wydawcy oraz kolejność zamykania SQLite po restarcie w teście FIT. Po poprawce testy sesji kończą się samodzielnie, dalej wskazując błędy fsync. Celowane FIT, żywienie i nowe kontrakty 16/16 w drzewie zmian.
 - f9314960 • 27 składników zgodnych. Mutacje One 32/32, 140/140 i 10/10. Chrome 5/5 według powyższych pięciu wywołań. Osobna próba Centrum II 1/1 w drzewie zmian. Bez twierdzenia o wykonaniu wszystkich mutacji pozostałych projektów.
 - Restart środowiska przerwał przebieg na f9314960 po 184 wynikach. Wznowienie w tym samym klonie od początku pliku convergence-usuwanie.test.mjs. Zestaw tests/*.test.js uruchamiany osobno.
+
+### Wynik po wznowieniu • 23 grudnia 2026
+
+Pełny zakres plików uruchomiono w częściach na f93149603160838ddf00e5c086bc0d44db98e6d4 w izolowanym klonie. Obie części dotyczą tego samego kodu. Nie było jednego nieprzerwanego zielonego przebiegu.
+
+| Zakres | Zaliczone | Błędy | Pominięte |
+|---|---:|---:|---:|
+| One przed plikiem convergence-usuwanie, TAP 1–182 i cztery podtesty | 164 | 22 | 0 |
+| Od convergence-usuwanie do końca One oraz World i Next | 437 | 25 | 3 |
+| Oryginalny tests/*.test.js | 4921 | 0 | 2 |
+| Łącznie | 5522 | 47 | 5 |
+
+[Wszystkie niezaliczone próby](BLEDY.md). W pierwszym logu pominięto wyniki 183–184, bo te testy ponowiono w drugiej części. Pominięcia środowiskowe obejmują trzy próby PostgreSQL, migrację gry poza commitem i linuksowy rsync. Weryfikacja Centrum II ba1cd6a46eafe5b40c0d9ee624d35571ed9bb9f8 z aplikacją f9314960 przeszła 1/1 także po publikacji gałęzi.
+
+- 31 błędów fsync. Oddzielny pomiar na Windows powtórzył EPERM dla uchwytu pliku otwartego w trybie r oraz dla katalogu. Dla pliku r+ udało się wymusić zapis. Sama zmiana trybu nie rozwiązuje trwałości zmian katalogu. Nie wyłączono zabezpieczenia.
+- 12 błędów zamykania baz w sprzątaniu prób. Oddzielna poprawka [234374c34a2b0702e268b54719da7bd76dc205a2](https://github.com/filipjanczak1989-png/biegamy/commit/234374c34a2b0702e268b54719da7bd76dc205a2) zmienia wyłącznie testy. Na tym SHA node --test --test-concurrency=1 one/convergence-migracja.test.mjs one/genesis-usuwanie.test.mjs przeszło 14/14. Nie doliczono ponowień do pierwotnego wyniku.
+- Dwie próby nie odnalazły sh w PATH. Testy izolacji procesów korzystają też z semantyki linuksowego /proc. Jedna próba wymaga boot_id z /proc, a jedna zakończyła się odmową symlink. Do ponownego odbioru na docelowym środowisku hostingu.
+- Lokalne logi w TEMP mają nazwy ra3-final.tap, ra3-restart-one.tap, ra3-restart-run.tap i ra3-234374c3.tap. Przed przekazaniem logów poza komputer należy usunąć ścieżki lokalne. Stan do odbioru funkcjonalnego na syntetycznych danych. Brak kwalifikacji wdrożeniowej.
