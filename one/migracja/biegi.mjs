@@ -3,7 +3,7 @@ import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {czasS,km01} from '../../supabase/functions/_shared/kolizja-importu.mjs'
 import {ODPOWIEDZI,odpowiedzi} from '../convergence/powtorzenia.mjs'
 import {porownaj,rodzaj,sasiedniDzien,tenSamDystans,wyrazne} from '../ten-sam-bieg.mjs'
-import {dzienW,godzinyZegarka,zapisStary} from './przeklad.mjs'
+import {dzienW,godzinyZegarka,ustaloneStarty,zapisStary} from './przeklad.mjs'
 
 // Treningi z One w kształcie starej bazy. Wspólne dla powrotu (powrot.mjs) i licznika akcji (licznik.mjs), żeby jeden trening miał w obu ten sam los.
 export function numerZOne(...czesci){
@@ -74,14 +74,14 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   let godz
   try{godz=godzinyZegarka(d.training_logs,godziny)}catch{godz={stan:'nieznane'}} // bez pewnej godziny pytamy, zamiast zgadywać
   // Stary rekord ma najwyżej jeden odpowiednik. Gdy osoba schowała go w One, a stara baza dalej go liczy, może mu odpowiadać inny zapis tego treningu.
-  const zajete=new Map(treningi.filter(t=>t.stary!==undefined).map(t=>[t.stary,t])),wolne=new Map(),kontoOsoby=new Map([...osoby].map(([k,o])=>[o.ath,k]))
+  const starty=ustaloneStarty(czytaj,org),zajete=new Map(treningi.filter(t=>t.stary!==undefined).map(t=>[t.stary,t])),wolne=new Map(),kontoOsoby=new Map([...osoby].map(([k,o])=>[o.ath,k]))
   const numeryOne=new Set(treningi.filter(t=>t.x.dostawca==='intervals').map(t=>t.ath+'\n'+t.klucz.split('/').at(-1))),wlasne=new Set(treningi.map(t=>t.wlasny?.id))
   for(const l of d.training_logs){
     const konto=kontoOsoby.get(l.athlete_id),klucze=['stary/'+l.id],wDzienniku=!!zajete.get(l.id)?.x.aktywny
     if(!konto||km01(l.distance_km)===null||String(l.training_type).startsWith('__badge__')||wlasne.has(l.id)||wDzienniku&&!odp.pytanoO(konto))continue
     // Druga kopia aktywności, którą One zna z numeru. Numer wystarcza, nie ma o co pytać.
     if(!zajete.has(l.id)&&l.external_source==='intervals'&&numeryOne.has(l.athlete_id+'\n'+l.external_id))continue
-    const z={...zapisStary(l,godz),l,klucze,wDzienniku,pytany:odp.pytanoO(konto,klucze),odpada:!wDzienniku&&odp.odpada(konto,klucze)}
+    const z={...zapisStary(l,godz,starty),l,klucze,wDzienniku,pytany:odp.pytanoO(konto,klucze),odpada:!wDzienniku&&odp.odpada(konto,klucze)}
     if(z.utc===null)continue
     wolne.set(l.athlete_id,[...(wolne.get(l.athlete_id)??[]),z])
   }

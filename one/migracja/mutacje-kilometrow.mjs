@@ -134,6 +134,12 @@ const lista=[
   ['rozliczenie.mjs',"sprawdz(swiadomie(a,b)||swiadomie(b,a)||zapytano(k,klucz(a),klucz(b))","sprawdz(true||zapytano(k,klucz(a),klucz(b))",O],
   ['rozliczenie.mjs',"p.stan==='czeka'&&p.klucze.has('stary/'+l.id)","true",R,'nie wierzy na słowo'],
   ['rozliczenie.mjs',"p.powtorzenia.has('stary/'+l.id)","true",R,'nie wierzy na słowo'],
+  // Raz ustalona godzina dawnego biegu.
+  ['przeklad.mjs',"zegarek&&[zapis,miejscowa].includes(ustalony)?ustalony:","",R,'godzina dawnego biegu'],
+  ['przeklad.mjs',"[zapis,miejscowa].includes(ustalony)","ustalony!==undefined",R,'godzina dawnego biegu'],
+  ['przeklad.mjs',"[zapis,miejscowa].includes(ustalony)","ustalony===miejscowa",R,'godzina dawnego biegu'],
+  ['wczytaj.mjs',"starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),","",R,'godzina dawnego biegu'],
+  ['biegi.mjs',"zapisStary(l,godz,starty)","zapisStary(l,godz)",R,'godzina dawnego biegu'],
   [dawne,"...(dane.do<dzis&&dane.naDzien<=dane.do?{poKoncu:true}:{}),","",R,'audyt H1'],
   [dawne,"dane.do<dzis&&dane.naDzien<=dane.do?","dane.do<dzis?",R,'audyt H1'],
   ['../heritage/wspolny.mjs',"el(opis,'p','Stan z '+a.naDzien+' · '","el(opis,'p',(a.naZywo?'Stan z '+a.naDzien:'Zestawienie organizatora')+' · '",R,'audyt H1'],

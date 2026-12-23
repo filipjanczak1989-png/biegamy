@@ -79,15 +79,16 @@ export function godzinyZegarka(logi,wymuszone=null){
   if(!['przesuniete','poprawne'].includes(stan))throw blad(409,'Godziny treningów z zegarka: '+wykryte+' ('+przed.niemozliwe+' z '+przed.probka+' wpisów sprzed poprawki kończy się po zapisie). Podaj decyzję: przesuniete albo poprawne.')
   return {stan,wykryte,granica,przed,po}
 }
+// Starty ustalone przy poprzednich wczytaniach. Granica jest odgadywana z danych, więc nowe wpisy albo poprawka godzin w starej bazie mogą ją
+// przesunąć, a bieg, który już jest w dzienniku One, nie może od tego zmienić godziny ani dnia.
+export const ustaloneStarty=(czytaj,org)=>new Map(czytaj('klub',"SELECT id,json_extract(dane,'$.utc') AS utc FROM dawne WHERE org=? AND rodzaj='trening'",org).map(r=>[r.id,r.utc]))
 // Prawdziwy start starego wpisu. Godzinę zna tylko wpis z zegarka. Przy wpisie z ręki to chwila zapisania albo południe, więc pewny jest sam dzień.
-export function zapisStary(l,godz){
+export function zapisStary(l,godz,starty=new Map()){
   const zapis=ms(l.logged_at),metry=wymiar(l.distance_km),zegarek=l.source==='intervals',zTempa=czasS(l.duration)===null&&czasS(l.pace)&&metry?Math.round(czasS(l.pace)*metry/1000):null,czas=czasS(l.duration)??zTempa
-  let utc=zapis
   const zapisano=ms(l.created_at)??Infinity,przesuniete=zapis!==null&&zegarek&&godz.stan==='przesuniete'
-  if(przesuniete&&zapisano<godz.granica){
-    const t=lokalnyNaChwile(new Date(zapis).toISOString().slice(0,19))
-    if(Number.isFinite(t))utc=t
-  }
+  // Dwa możliwe odczytania tego samego zapisu z zegarka: prawdziwa chwila albo godzina miejscowa bez strefy.
+  const miejscowa=zapis!==null&&zegarek?lokalnyNaChwile(new Date(zapis).toISOString().slice(0,19)):NaN,ustalony=starty.get(l.id)
+  const utc=zegarek&&[zapis,miejscowa].includes(ustalony)?ustalony:przesuniete&&zapisano<godz.granica&&Number.isFinite(miejscowa)?miejscowa:zapis
   // Chwilę wdrożenia poprawki znamy z danych, z dokładnością do kilku godzin, więc godzinie z zagranicy nie ufamy jeszcze przez dobę.
   return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',bezStrefy:przesuniete&&zapisano<godz.granica+DOBA,rodzaj:rodzaj(l.training_type)}
 }
@@ -97,8 +98,8 @@ const RODZAJ_PLANU={'spokojny':'Spokojny bieg','bieg spokojny':'Spokojny bieg','
 export const typPlanu=t=>RODZAJ_PLANU[String(t??'').trim().toLowerCase()]??'Trening mieszany'
 
 // wlasne: numery rekordów, które do starej bazy dopisał powrót z One. wOne: treningi, które osoba ma w One z innego źródła, a stara baza dostała osobno.
-// pyta: treningi, które mogą powtarzać bieg z One. Wejdą do dziennika dopiero po odpowiedzi osoby.
-export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,wlasne=new Set(),wOne=new Set(),pyta=new Set()}={}){
+// pyta: treningi, które mogą powtarzać bieg z One. Wejdą do dziennika dopiero po odpowiedzi osoby. starty: ustaloneStarty poprzednich wczytań.
+export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,starty=new Map(),wlasne=new Set(),wOne=new Set(),pyta=new Set()}={}){
   const d=paczka.dane,dzis=dzienW(teraz),biezacy=poniedzialek(dzis)
   // Trener idzie razem ze swoim zawodnikiem. Inaczej relacja nie miałaby drugiej strony.
   if(fala){
@@ -185,7 +186,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
         else{zapisz('training_logs',l,'odznaka-dawna',ath);dopisz(ath,'odznaka',l.id,dzienW(ms(l.logged_at)??teraz),{odznaka:id})}
         continue
       }
-      const zapis=zapisStary(l,godz)
+      const zapis=zapisStary(l,godz,starty)
       lista.push({l,...zapis,dz:dzienW(zapis.utc??ms(l.created_at)??teraz)})
       wlascicielTreningu.set(l.id,ath)
     }
