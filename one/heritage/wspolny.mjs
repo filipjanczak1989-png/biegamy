@@ -491,6 +491,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     akcja(d,'Wyślij zgłoszenie','zglos',id,()=>({powod:powod.value,komentarz}))
   }
   if(!ja)el(root,'p','Zacznij od uzupełnienia profilu.')
+  if(ja&&!stan.mozePisac)el(root,'p','Publikowanie jest niedostępne. Sprawdź, czy w dzienniku masz kwalifikującą się aktywność o dystansie co najmniej 1 km.','uwaga')
   if(ja&&stan.mozePisac){
     const wpis=el(root,'article')
     const poleWpisu=pole(wpis,'Nowy wpis')

@@ -247,6 +247,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       const przyjety=format==='fit'&&wlasnyFit?.(org,konto,id)
       return {id,...(przyjety?.aktywny?{przyjeta:przyjety.partia}:{}),dostawca:format,zewnetrzny:null,
         start,koniec,data:new Date(start).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),
+        ...(format==='gpx'?{segmenty:lapy.length,czasSegmentow:suma(1,1000),
+          przerwyZapisu:(koniec-start-suma(1,1))/1000}:{}),
         metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:czyProbka(hash),
         plan:w.plan,bieg:w.bieg,typ:w.typ,termin:w.termin,wersja:w.wersja,
         aktualna:!!w.aktualna,dostep:teraz?.[2]===w.trener,aktywna:mapa.some(Boolean)}
@@ -369,6 +371,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
     // Ukryj również fakt importu. Ponowne połączenie nie odnawia zgody.
     if(trener&&importy.length&&!ocena(args,odbiorca,true))
       return {nr:0,historia:[],wpisy:[],serie:[],ocena:null,znacznik:null,uwagi:[]}
+    const prawa=trener?p.zakresyRaportu(s,args[1]):{plan:true,tetno:true}
     let plik
     for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa,format='fit']=JSON.parse(partia.dane)
@@ -377,12 +380,19 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
         if(format==='gpx')w.typ='segment GPX'
         else if(w.kadencja!=null)Object.assign(w,{sport:'bieg',jednostkaKadencji:'cykle/min'})
         if(trener)delete w.start
+        if(!prawa.tetno)w.tetno=null
         Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
       }
     }
     for(const w of historia.slice((importy.at(-1)?.pierwszy??1)-1))stan.set(w.etap+'/'+w.raz,ocen(w,bloki))
     const wpisy=[...stan.values()]
     const widoczne=trener&&plik?historia.slice(importy.at(-1).pierwszy-1):historia
+    if(!prawa.plan){
+      const pomiar=({roznicaCelu,roznica,miara,wCelu,ocena,...x})=>x
+      const {zgodne,razem,...wynik}=plik?bilans(wpisy,bloki):{}
+      return {nr:historia.length,historia:widoczne.map(pomiar),wpisy:wpisy.map(pomiar),serie:[],
+        ...(plik?{bilans:wynik,plik}:{}),...rozmowa(args,historia.length,odbiorca,true)}
+    }
     return {...(wlasny?{odcinki:bloki}:{}),nr:historia.length,historia:widoczne,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
       ...rozmowa(args,historia.length,odbiorca,p.kontekst(s).rola==='trener')}
   }

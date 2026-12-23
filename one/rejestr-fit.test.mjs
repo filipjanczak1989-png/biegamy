@@ -187,3 +187,17 @@ test('GPX • segment czasowy bez stopera i współrzędnych nie staje się pomi
   assert.equal(m.bilans.sekundy,null)
   assert.throws(()=>importuj({...wpis(1),hash:'d'.repeat(64),id:w.id,nr:1}),{kod:409})
 })
+
+test('GPX • luka między segmentami nie jest czasem ruchu ani czasem segmentów',t=>{
+  const {wpis,plan,importuj,lista,restart}=proba(t)
+  plan(1)
+  const q=wpis(1),[start]=q.lapy[0]
+  q.format='gpx'
+  q.lapy=[ [start,60000,null,30000,null,null,null,null,null],
+           [start+90,120500,null,70000,null,null,null,null,null] ]
+  q.mapa=[1,0]
+  importuj(q)
+  restart()
+  const [w]=lista().wpisy
+  assert.deepEqual([w.segmenty,w.czasSegmentow,w.przerwyZapisu,w.metry,w.ruch,w.stoper],[2,180.5,30,1000,null,null])
+})

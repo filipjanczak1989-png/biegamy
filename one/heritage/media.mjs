@@ -7,7 +7,7 @@ function wymagaj(ok,kod=403){
 }
 function dekoduj(bytes){
   return new Promise((resolve,reject)=>{
-    const proces=execFile('python3',['-I',fileURLToPath(new URL('jpeg.py',import.meta.url))],
+    const proces=execFile(process.platform==='win32'?'python.exe':'python3',['-I',fileURLToPath(new URL('jpeg.py',import.meta.url))],
       {timeout:8000,maxBuffer:3*limit},(e,out)=>{
         if(e)return reject(Object.assign(Error('Nieprawidłowy JPEG'),{kod:415}))
         try{resolve(JSON.parse(out))}catch(e){reject(e)}

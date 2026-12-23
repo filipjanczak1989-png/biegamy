@@ -248,6 +248,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const r=el(wynikiFit,'div','','linia')
           el(r,'b',x.data+' · '+x.typ+' · '+(x.dostawca==='gpx'?'GPX · szacunek':x.proba?'Próba syntetyczna':'Niezweryfikowany FIT'))
           el(r,'span',(x.metry==null?'Brak dystansu':x.metry.toLocaleString('pl-PL')+' m')+' · '+(x.stoper==null?'Brak czasu stopera':x.stoper.toLocaleString('pl-PL')+' s na stoperze'))
+          if(x.dostawca==='gpx'){
+            el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+x.czasSegmentow.toLocaleString('pl-PL')+' s')
+            if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
+            el(r,'span','Tylko analiza odcinków. GPX nie dodaje biegu do dziennika ani do rekordów.')
+          }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
           if(x.termin!==x.data)el(r,'span','Data biegu różni się od terminu planu.','uwaga')
@@ -558,6 +563,16 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           pole.onclick=()=>filtruj(x.data)
         }
       }
+      for(const [etykieta,kierunek] of [['Poprzedni miesiąc',-1],['Następny miesiąc',1]]){
+        przycisk(wybor,etykieta,()=>{
+          if(!zakresDat.value||!zakresDat.validity.valid)return 'Wybierz prawidłowy miesiąc.'
+          const [rok,nr]=zakresDat.value.split('-').map(Number)
+          const cel=new Date(Date.UTC(rok,nr-1+kierunek,1)).toISOString().slice(0,7)
+          if(cel<zakresDat.min||cel>zakresDat.max)return 'Kalendarz obejmuje lata 2000–2099.'
+          zakresDat.value=cel
+          rysujMiesiac()
+        })
+      }
       zakresDat.oninput=rysujMiesiac
       miesiac.ontoggle=()=>{if(miesiac.open)rysujMiesiac();else filtruj()}
       przycisk(wybor,'Wszystkie dni',()=>filtruj())
@@ -860,7 +875,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(aktywny())setTimeout(sprawdz,5000)
     }
-    el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania')
+    el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+' · gotowe zdania. Oznaczenie odczytu zobaczy rozmówca.')
     const r=el(root,'div','','wiersz')
     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
     const id=klucz()
@@ -873,7 +888,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
-      el(d,'small',m.dzien+' · '+(m.wlasna?'Ty':cel?'Zawodnik':'Trener'))
+      el(d,'small',m.dzien+' · '+(m.wlasna?(m.przeczytana?'Ty · oznaczona jako przeczytana':'Ty · bez potwierdzenia odczytu'):cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst)
       if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
         await api('przeczytano',{...stronaRozmowy,nr:m.nr})

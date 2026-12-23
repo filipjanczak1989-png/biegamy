@@ -30,12 +30,11 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // decyzjaFit: podmiana decyzji o bramce FIT, wyłącznie do prób błędnych odpowiedzi.
 // trybFit: na jakich danych pracuje środowisko. Bez niego: syntetyczne.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,wzorzec=WZORZEC}={}){
+export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,wzorzec=WZORZEC}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
   const dir=mkdtempSync(join(tmpdir(),'convergence-'))
-  t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const pliki=Object.fromEntries(['klub','heritage','proba','serie'].map(n=>[n,join(dir,n+'.sqlite')]))
   const zgloszenia=[]
   let http,origin,g,straznik=null
@@ -48,10 +47,17 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegar
     const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaFit(g,k).ok,
       ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    const wspolna=tozsamosc(g,wzorzec,{trybFit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+    const wspolna=tozsamosc(g,wzorzec,{beta,trybFit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
-    http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna)
-    http.once('close',()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()})
+    const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
+    try{
+      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna)
+    }catch(e){
+      uslugi.zamknij()
+      zamknij()
+      throw e
+    }
+    http.once('close',zamknij)
     http.listen(0,'127.0.0.1')
     await once(http,'listening')
     origin='http://127.0.0.1:'+http.address().port
@@ -63,7 +69,10 @@ export function srodowisko(t,{tryby,docelowy=false,kody=false,moderujeFoto,zegar
     http.close()
     await once(http,'close')
   }
-  t.after(()=>http?.listening&&stop())
+  t.after(async()=>{
+    if(http?.listening)await stop()
+    rmSync(dir,{recursive:true,force:true})
+  })
   async function surowe(typ,q,sesja,rewizja){
     const r=await fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
     let j=null

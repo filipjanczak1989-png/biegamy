@@ -64,6 +64,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     zalegle=!!osobowe?.zalegle()
   }
 
+  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
   function oslona(p){
     surowa=p
     glowa=g.glowa()
@@ -151,7 +152,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       odswiez()
       return wynik
     }
-    const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
     function przytnij(u,a){
       // Numery okresów zgody zdradzałyby trenerowi, ile razy zawodnik zmieniał decyzję.
       const {okresy,okresZgody,...reszta}=a
@@ -160,18 +160,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})
       if(!w.zakresy.tetno)w.tetno=null
       return w
-    }
-    // Okrążenia z pliku FIT niosą tętno, a porównanie biegu z planem zdradza plan. One potrzebuje jednego i drugiego w środku,
-    // więc przycinamy dopiero gotową odpowiedź.
-    function odpowiedz(u,typ,cel,w){
-      if(u?.rola!=='trener'||typeof cel!=='string'||!w||typeof w!=='object')return w
-      if(!ma(u,cel,'tetno'))w=JSON.parse(JSON.stringify(w),(k,v)=>k==='tetno'&&typeof v==='number'?null:v)
-      if(ma(u,cel,'plan'))return w
-      if(typ==='raportSerii')return {...w,zlecenia:null}
-      if(typ==='raportBiegu')return {...w,cel:null}
-      if(typ!=='pomiary')return w
-      const zmierzone=({roznicaCelu,roznica,miara,wCelu,ocena,...x})=>x,{zgodne,razem,...bilans}=w.bilans??{}
-      return {...w,historia:w.historia.map(zmierzone),wpisy:w.wpisy.map(zmierzone),serie:[],...(w.bilans?{bilans}:{})}
     }
     function lista(id,u,typ,q){
       // Wskazanie osoby wymaga choć jednego jej zakresu trenerskiego. Bez niego odmowa, a nie profil
@@ -239,7 +227,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         przedluz(logowanie,doKiedy){for(const id of zLogowania(logowanie))try{sprawdz(id);p.przedluz(id,doKiedy)}catch{}},
         zakoncz(logowanie){zLogowania(logowanie).forEach(zamknij)}
       },
-      genesis:{sprawdz:id=>({...sprawdz(id)}),przytnijOdpowiedz:(id,typ,q,w)=>odpowiedz(uchwyty.get(id),typ,q?.cel,w),odnow,surowa:p}}
+      genesis:{sprawdz:id=>({...sprawdz(id)}),odnow,surowa:p}}
   }
 
   // Polecenia tożsamości. Kontekst (konto, organizacja, aktywna rola) pochodzi z sesji One
@@ -396,7 +384,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno')}),dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

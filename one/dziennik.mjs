@@ -8,8 +8,16 @@ function nakladaja(p,w){
   return Math.abs(w.utc-p.utc)<=120000 ||
     (w.utc<p.utc+p.czas*1000 && p.utc<w.utc+w.czas*1000)
 }
-function dataLokalna(ms,strefa){
-  const pola=new Intl.DateTimeFormat('sv-SE',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms)
+// Rekonstrukcja historii używa wielokrotnie tej samej strefy. Bez danych użytkownika.
+const formaty=new Map()
+export function dataLokalna(ms,strefa){
+  let format=formaty.get(strefa)
+  if(!format){
+    format=new Intl.DateTimeFormat('sv-SE',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'})
+    if(formaty.size>=32)formaty.delete(formaty.keys().next().value)
+    formaty.set(strefa,format)
+  }
+  const pola=format.formatToParts(ms)
   return ['year','month','day'].map(k=>pola.find(w=>w.type===k).value).join('-')
 }
 function poczatek({metry,czas,ruch}){

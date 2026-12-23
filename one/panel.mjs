@@ -543,13 +543,21 @@ function noweZajecia(miejsca){
   const miejsce=miejsca.length>1?lista(r,'Sala',miejsca.map(m=>[m.id,m.nazwa])):{value:miejsca[0].id}
   przycisk(r,'Dodaj zajęcia',async()=>{
     if(![nazwa,godzina,limit].every(p=>p.reportValidity()))return 'Uzupełnij nazwę, godzinę i liczbę miejsc.'
-    try{await api('noweZajecia',{nazwa:nazwa.value.trim(),godzina:godzina.value,limit:limit.valueAsNumber,miejsce:miejsce.value})}
+    let utworzony
+    try{utworzony=await api('noweZajecia',{nazwa:nazwa.value.trim(),godzina:godzina.value,limit:limit.valueAsNumber,miejsce:miejsce.value})}
     catch(e){
       if(e.message==='400')return 'W nazwie użyj liter, cyfr, spacji i znaków . , ( ) + / -'
       if(e.message!=='409')throw e
       return 'Takie zajęcia o tej godzinie już są w grafiku.'
     }
     await pokaz()
+    const cykl=root.querySelector('.cykl-grafiku')
+    const wybor=cykl?.querySelector('select')
+    if(wybor&&Array.from(wybor.options).some(o=>o.value===utworzony.zajecia)){
+      wybor.value=utworzony.zajecia
+      cykl.open=true
+      cykl.querySelector('input[type=date]').focus()
+    }
     return 'Dodano zajęcia. Teraz wybierz dni, w których się odbywają.'
   },'glowny')
 }
@@ -638,8 +646,16 @@ async function studio(k){
       })
     }
     const kolejnosc=(a,b)=>(a.data??'').localeCompare(b.data??'')||a.godzina.localeCompare(b.godzina)
-    for(const z of s.zajecia.filter(z=>wl||!z.wzor).sort(kolejnosc)){
-      const d=el(root,'div','','linia')
+    const widoczne=s.zajecia.filter(z=>wl||!z.wzor)
+    const minione=widoczne.filter(z=>z.archiwalny).sort((a,b)=>kolejnosc(b,a))
+    const biezace=widoczne.filter(z=>!z.archiwalny).sort(kolejnosc)
+    let archiwum
+    for(const z of [...biezace,...minione]){
+      if(z.archiwalny&&!archiwum){
+        archiwum=el(root,'details')
+        el(archiwum,'summary','Archiwum terminów ('+minione.length+')')
+      }
+      const d=el(archiwum??root,'div','','linia')
       el(d,'b',(z.data?z.data+' · ':'')+z.godzina+'   '+z.nazwa)
       if(z.wzor){
         el(d,'span','Wzór zajęć · miejsc '+z.limit)
@@ -931,11 +947,13 @@ async function pokaz(){
 }
 let nasluch
 async function obserwuj(sygnal){
+  const karta=crypto.randomUUID()
   while(!sygnal.aborted){
     try{
       const odpowiedz=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},
         signal:AbortSignal.any([sygnal,AbortSignal.timeout(30000)]),
-        body:JSON.stringify({typ:'obserwuj',sesja,rewizja})})
+        body:JSON.stringify({typ:'obserwuj',sesja,rewizja,karta})})
+      if(odpowiedz.status===429){await new Promise(ok=>setTimeout(ok,3000));continue}
       if(odpowiedz.ok&&await odpowiedz.json()===false)continue
     }catch{
       if(sygnal.aborted)return

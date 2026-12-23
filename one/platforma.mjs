@@ -41,7 +41,7 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[]){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   const trening=postep(bazaSerii)
@@ -65,6 +65,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     return !o.zajecia.some(z=>z.sesje?.some(w=>w.stanowisko===id&&w.koniec===null))
   }
   const warszawa=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
+  // Archiwum jest widokiem dziennika. Przy odtwarzaniu liczy się dzień operacji.
+  const miniony=(z,dzis)=>Boolean(z.data&&z.data<dzis&&!z.sesje?.some(w=>w.koniec===null))
+  const zajete=(o,dzis)=>o.zajecia.filter(z=>!miniony(z,dzis)).length
   function przygotujGrafik(o,typ,q,czas,miejsca,historyczny){
     wymagaj(Number.isSafeInteger(czas)&&czas>=0,503)
     const dzis=warszawa.format(czas)
@@ -93,7 +96,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const daty=dni.filter(x=>!wyjatki.includes(x))
     const klucz=JSON.stringify([wzor,daty])
     if(o.zajecia.some(x=>x.klucz===klucz))return null
-    wymagaj(od>=dzis&&o.zajecia.length+daty.length<=250,409)
+    wymagaj(od>=dzis&&zajete(o,dzis)+daty.length<=250,409)
     const nowe=daty.map(data=>{
       const id=wzor+'-'+data
       wymagaj(!o.zajecia.some(x=>x.id===id||x.data===data&&x.miejsce===z.miejsce&&x.godzina===z.godzina),409)
@@ -103,12 +106,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   }
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One: własne zajęcia i wejścia studia. Leżą w dzienniku wizyt,
   // więc po restarcie liczą się w tej samej kolejności. Własne zajęcia są wzorem cyklu: rezerwuje się dopiero termin z datą.
-  function przygotujZajecia(o,z){
+  function przygotujZajecia(o,z,czas){
+    wymagaj(Number.isSafeInteger(czas)&&czas>=0,503)
     wymagaj(z&&Object.keys(z).sort().join()==='godzina,id,limit,miejsce,nazwa'&&/^z[a-f0-9]{8}$/.test(z.id)&&
       typeof z.nazwa==='string'&&/^[\p{L}\p{N}][\p{L}\p{N} .,()+/-]{0,59}$/u.test(z.nazwa)&&z.nazwa.trim()===z.nazwa&&
       typeof z.godzina==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0&&z.limit<=200&&
       o.miejsca.some(m=>m.id===z.miejsce),400)
-    wymagaj(o.zajecia.length<250&&!o.zajecia.some(x=>x.id===z.id||!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce),409)
+    wymagaj(zajete(o,warszawa.format(czas))<250&&!o.zajecia.some(x=>x.id===z.id||!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejsce),409)
     return ()=>o.zajecia.push({...z,wzor:true,lista:[],obecni:[]})
   }
   function przygotujUsuniecie(o,id){
@@ -249,7 +253,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           wymagaj(Object.keys(wpis).sort().join()===(typ==='wejscia'?'czas,ile,klient,org,typ':'czas,org,typ,zajecia'),503)
           // Wejścia osoby, która odeszła, zostają w dzienniku i wracają razem z nią.
           const k=typ==='wejscia'&&o.klienci.find(x=>x.id===klient)
-          if(typ==='noweZajecia')przygotujZajecia(o,zajecia)()
+          if(typ==='noweZajecia')przygotujZajecia(o,zajecia,czas)()
           else if(typ==='usunZajecia')przygotujUsuniecie(o,zajecia)()
           else if(k)przygotujWejscia(k,wpis.ile)()
           else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeInteger(wpis.ile),503)
@@ -567,6 +571,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
     })
   }
+  // W laboratorium obowiązuje jedna zgoda. Przy zewnętrznej tożsamości brak zakresu oznacza odmowę.
+  function zakresyRaportu(id,cel){
+    const s=sesje.get(id)
+    dostep(s)
+    wymagaj(s.rola==='trener')
+    return zewnetrzna?(zgodyTrenera?.(s,cel)??{}):{plan:true,tetno:true}
+  }
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
     const {o,p,przydzial}=dostep(s)
@@ -603,7 +614,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const zakres=zakresy.get(o.id+'/'+a.id)
       wymagaj(zakres)
       if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
-      return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
+      const raport={...trening.stan(zakres,a,zegar()),wersja:a.wersja}
+      if(typ==='raportSerii'&&!zakresyRaportu(id,a.id).plan)raport.zlecenia=null
+      return raport
     }
     const dostepDoWizyt=k=>Boolean(k&&przydzial.miejsca.includes(k.miejsce)&&p.moduly.includes('studio'))
     if(['zapiszMnie','wypiszMnie','czekaj','nieCzekaj'].includes(typ)){
@@ -707,7 +720,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           audyt()
         }
       }
-      return obrazImportu(o,a,stan,poprawki,typ,q,trener?id:null,zdarzenia)
+      const raport=obrazImportu(o,a,stan,poprawki,typ,q,trener?id:null,zdarzenia)
+      if(typ==='raportBiegu'&&!zakresyRaportu(id,a.id).plan)return {...raport,cel:null}
+      return raport
     }
     if(typ==='wynikGry'||typ==='historiaGry'){
       const a=wlasny()
@@ -838,6 +853,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const pola={noweZajecia:'godzina,limit,miejsce,nazwa',usunZajecia:'zajecia',przyznajWejscia:'ile,klient,wejscia'}
       wymagaj(Object.keys(q).sort().join()===pola[typ],400)
       const k=typ==='przyznajWejscia'&&znajdz(klient,q.klient)
+      const czas=zegar()
       let zastosuj,tresc
       if(k){
         // wejscia: stan, który obsługa widziała na ekranie. Podwójne kliknięcie nie doda karnetu dwa razy.
@@ -847,20 +863,21 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }else if(typ==='noweZajecia'){
         tresc={zajecia:{id:'z'+identyfikator().slice(0,8),...q}}
         wymagaj(przydzial.miejsca.includes(q.miejsce))
-        zastosuj=przygotujZajecia(o,tresc.zajecia)
+        zastosuj=przygotujZajecia(o,tresc.zajecia,czas)
       }else{
         znajdz(zajecia,q.zajecia)
         zastosuj=przygotujUsuniecie(o,q.zajecia)
         tresc={zajecia:q.zajecia}
       }
-      const wpis={org:o.id,typ:k?'wejscia':typ,czas:zegar(),...tresc}
+      const wpis={org:o.id,typ:k?'wejscia':typ,czas,...tresc}
       utrwal(new Map(),odwolane,[...wizyty,wpis])
       wizyty.push(wpis)
       zastosuj()
       audyt()
       return k?{wejscia:k.wejscia}:{zajecia:tresc.zajecia.id??tresc.zajecia}
     }
-    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,klucz,...z})=>({...z,...(z.data?{dzis:warszawa.format(zegar())}:{}),cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
+    const dzis=warszawa.format(zegar())
+    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,klucz,...z})=>({...z,...(z.data?{dzis}:{}),...(miniony(z,dzis)?{archiwalny:true}:{}),cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
       obsluga,
       stanowiska:obsluga?(o.stanowiska??[]).filter(lokalne).map(w=>({...w,wolne:wolne(o,w.id)})):[],
       miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
@@ -1145,5 +1162,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }
