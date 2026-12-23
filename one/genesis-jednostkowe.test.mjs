@@ -457,3 +457,24 @@ test('moderacja: osobne wyznaczenie osoby z organizacji, z zakresem i bez żadny
   assert.ok(g.sprawdz().ok)
   g.odtworz()
 })
+
+test('regulamin przyjmuje tylko sama osoba, każdą wersję raz, a jej kopia danych mówi, co i kiedy',()=>{
+  const g=swiat(),A='a'.repeat(16),B='b'.repeat(16),przyjmij=(kto,wersja,dokument='regulamin')=>g.przyjmijDokument(kto,{dokument,wersja})
+  assert.equal(g.przyjety('ola','regulamin'),null)
+  assert.throws(()=>przyjmij(SYSTEM,A),kod(403),'przejście ani serwer nie zrobią tego za nikogo')
+  for(const wersja of ['x','A'.repeat(16),'a'.repeat(15),'a'.repeat(17),undefined])assert.throws(()=>przyjmij('ola',wersja),kod(400),String(wersja))
+  assert.throws(()=>przyjmij('ola',A,'cennik'),kod(400))
+  przyjmij('ola',A)
+  assert.deepEqual([g.przyjety('ola','regulamin'),g.przyjety('tomek','regulamin')],[A,null])
+  assert.throws(()=>przyjmij('ola',A),kod(409))
+  przyjmij('ola',B)
+  assert.equal(g.przyjety('ola','regulamin'),B)
+  assert.deepEqual(g.eksport('ola',{konto:'ola'}).dokumenty.map(({dokument,wersja,czas})=>[dokument,wersja,czas>t0]),[['regulamin',B,true]])
+  const z=g.zdarzenia({limit:5000}).find(x=>x.typ==='dokument.przyjety')
+  // Wpis, w którym ktoś przyjmuje regulamin za inną osobę, nie przejdzie nawet wtedy, gdy trafi wprost do dziennika.
+  const {id,typ,schemat,org,podmiot,autor,czas,dane,zadanie}=z,koperta={id,typ,schemat,org,podmiot,autor,czas,dane,zadanie:zadanie??null}
+  assert.ok(sprawdzKoperte(koperta))
+  for(const obcy of ['op','system'])assert.throws(()=>sprawdzKoperte({...koperta,autor:obcy}),kod(400),obcy)
+  g.odtworz()
+  assert.deepEqual([g.przyjety('ola','regulamin'),g.sprawdz().ok],[B,true],'dziennik wystarcza, żeby odtworzyć stan')
+})

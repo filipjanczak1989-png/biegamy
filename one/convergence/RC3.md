@@ -70,7 +70,7 @@ Lokalna Astra zapisała je jeden po drugim (`codex/delivery-real-athlete-iii`, `
 
 | Ile | Przyczyna | Czyja sprawa | Co zrobione |
 |---|---|---|---|
-| 31 | Windows nie wymusza zapisu na dysk przez uchwyt tylko do czytania ani dla katalogu | system | Plik jest otwierany z prawem zapisu, więc wymuszenie działa. Katalogu na Windows nie da się wymusić wcale, dlatego poza próbą serwer rusza tylko na Linuksie i mówi to wprost |
+| 31 | Windows nie wymusza zapisu na dysk przez uchwyt tylko do czytania ani dla katalogu | system | Plik jest otwierany z prawem zapisu, więc wymuszenie działa. Katalogu na Windows nie da się wymusić wcale, więc trwałej kopii tam nie ma. Dlatego poza próbą serwer rusza tylko na Linuksie i mówi to wprost. Zabezpieczeń na Linuksie nie ruszałem |
 | 12 | Windows nie usuwa otwartej bazy, a testy sprzątały w złej kolejności | testy | poprawione przez lokalną Astrę (`234374c3`) |
 | 2 | brak powłoki `sh` i `/proc` w izolacji prób przeglądarki | system | pominięte na Windows, z podanym powodem |
 | 1 | brak numeru uruchomienia maszyny z `/proc` | test | przechodzi także na Windows |
@@ -116,6 +116,7 @@ Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek poł
 | Bieg zapisany w One i osobno dostarczony do starej bazy z zegarka wracał przy dogrywce drugi raz | podwójne kilometry | przejście, także `10d65d1d` |
 | W kopii danych słowa zawodnika były podpisane jako słowa trenera, a trener nie dostawał swoich | nieprawdziwa kopia danych | One i Convergence, także RC2 |
 | Bieg wpisany w starej aplikacji nie zaliczał zadanego treningu w One | trener widzi „niewykonane” | kalendarz × przejście |
+| Bieg GPX bez planu był w dzienniku, a lista „Moje wpisy FIT i GPX” mówiła, że nie ma żadnego (RA3-WIN-01 lokalnej Astry) | zawodnik myśli, że zapis przepadł | Real Athlete III |
 | Trwająca akcja miała w One liczbę z dnia przejścia podpisaną jak wynik organizatora | dwie liczby dla jednej akcji | Heritage Complete w złożeniu |
 | Zdjęć i awatarów nie dało się przenieść poleceniem | w dniu przejścia zniknęłyby zdjęcia | Heritage Complete × przejście |
 | Tester nigdzie nie widział regulaminu ani polityki prywatności | wejście bez informacji o danych | wejście do One, także RC2 |

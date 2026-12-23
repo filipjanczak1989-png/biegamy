@@ -89,6 +89,8 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
         serwer.stdout.readline()
         plik = Path(dir) / 'syntetyczny.fit'
         plik.write_bytes(node("import {probaFit} from './syntetyczny-fit.mjs';process.stdout.write(Buffer.from(probaFit()))"))
+        gpx = Path(dir) / 'syntetyczny.gpx'
+        gpx.write_bytes(node("import {probaGpx} from './syntetyczny-fit.mjs';process.stdout.write(Buffer.from(probaGpx()))"))
         zlec('b2', 'demo', 'bm', '2026-03-03')
         zlec('s1', 'solo', 'klub', '2026-03-03')
         with sync_playwright() as pw:
@@ -162,6 +164,35 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             dom(a)
             klik(a, 'Odznaki')
             expect(a.locator('.kolekcja article').first).to_be_visible()
+            # Bieg GPX bez planu: jest na liście od razu, raz i także po przeładowaniu. Komunikat o duplikacie nie stoi obok pustej listy.
+            dom(a)
+            klik(a, 'Historia')
+            klik(a, 'Moje wpisy FIT i GPX')
+            lista = a.locator('.linia').filter(has_text='Bieg bez planu · GPX')
+            expect(lista).to_have_count(0)
+            a.locator('summary').filter(has_text='Dodaj bieg GPX bez planu').click()
+            for komunikat in ('Bieg GPX zapisany w dzienniku', 'Ten ślad jest już w dzienniku'):
+                a.locator('.samodzielny-gpx input').set_input_files(str(gpx))
+                klik(a, 'Potwierdzam zapis GPX do dziennika')
+                expect(a.locator('.samodzielny-gpx')).to_contain_text(komunikat)
+                expect(lista).to_have_count(1)
+                expect(lista).to_contain_text('1,001 km · 210 s z postojami')
+                expect(lista).to_contain_text('W dzienniku. Liczy się raz')
+            foto(a, 'gpx-bez-planu')
+            dom(a)
+            # Wycofanie w dzienniku widać na liście, a pusta lista mówi o obu drogach.
+            wpis = a.locator('.importy details').filter(has_text='GPX · szacunek')
+            wpis.locator('summary').first.click()
+            wpis.get_by_role('button', name='Wycofaj z raportu').click()
+            gotowe(a)
+            klik(a, 'Historia')
+            klik(a, 'Moje wpisy FIT i GPX')
+            expect(lista).to_contain_text('Wycofany z dziennika')
+            dom(a)
+            klik(z, 'Wróć do tygodnia')
+            klik(z, 'Historia')
+            klik(z, 'Moje wpisy FIT i GPX')
+            expect(z.locator('body')).to_contain_text('Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik albo dodaj bieg GPX bez planu.')
             assert not odmowy, odmowy
             # Organizacja z listy One, ale bez dopuszczenia w Genesis: zapis odrzucony, dziennik pusty.
             k = karta('Zawodnik klubu')
@@ -175,7 +206,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             b.close()
         assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
         assert not bledy, bledy
-        print('OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, organizacja bez dopuszczenia')
+        print('OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, organizacja bez dopuszczenia')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=10)

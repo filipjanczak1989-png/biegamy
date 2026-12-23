@@ -187,7 +187,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   }
 }
 
-export function samodzielnyGpx(root,{api,el,przycisk}){
+export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
   const d=el(root,'details','','samodzielny-gpx')
   el(d,'summary','Dodaj bieg GPX bez planu')
   el(d,'p','GPX 1.1 do 4 MiB. Trasa pozostaje w przeglądarce. Do dziennika trafi ręcznie potwierdzony szacunek, bez przypisania do planu.')
@@ -221,6 +221,7 @@ export function samodzielnyGpx(root,{api,el,przycisk}){
         const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true})
         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+w.metry+' m.'
         plik.value=''
+        await poZapisie()
       }catch(e){
         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'

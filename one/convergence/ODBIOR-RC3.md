@@ -37,6 +37,7 @@ Od najbardziej ryzykownych:
 |---|---|---|
 | `one/heritage/wspolny.mjs` | przy trwającej akcji odnośnik do żywego licznika, a liczba podpisana dniem przejścia | Astra Cloud |
 | `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
+| `one/widok.mjs`, `one/widok-fit.mjs` | lista „Moje wpisy FIT i GPX” pokazuje też biegi GPX bez planu, prosto z dziennika (RA3-WIN-01) | lokalna Astra |
 | `one/styl.css` | kolor odnośników w treści | lokalna Astra |
 
 ## 4. Co jest warunkiem PASS

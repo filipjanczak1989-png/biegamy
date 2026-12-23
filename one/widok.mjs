@@ -236,15 +236,25 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const historiaFit=!cel&&Object.hasOwn(h,'biegi')&&el(root,'section','','zapis')
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
-    if(historiaFit&&rozszerzony)samodzielnyGpx(historiaFit,{api,el,przycisk})
+    let odswiezFit=()=>{}
+    if(historiaFit&&rozszerzony)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
     if(historiaFit){
       const strona=async(przed=null)=>{
         wynikiFit.replaceChildren()
-        const wynik=await api('rejestrFit',przed?{przed}:{})
+        // Bieg bez planu żyje w dzienniku, a nie w rejestrze przypisań do planu. Lista pokazuje oba, każdy raz.
+        const [wynik,bezPlanu]=await Promise.all([api('rejestrFit',przed?{przed}:{}),
+          przed||!rozszerzony?[]:api('porownaj').then(m=>m.historia.filter(w=>w.dostawca==='gpx').sort((a,b)=>b.dzien.localeCompare(a.dzien)))])
         if(!wynikiFit.isConnected)return
         el(wynikiFit,'h3','Biegi z plików FIT i GPX')
-        if(!wynik.wpisy.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik.')
-        else el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. '+(beta?'Do dziennika trafia dopiero bieg, który zatwierdzisz.':'Dane próbne poza statystykami sportowymi.'))
+        for(const w of bezPlanu.slice(0,20)){
+          const r=el(wynikiFit,'div','','linia'),x=w.wersje.at(-1)
+          el(r,'b',w.dzien+' · Bieg bez planu · GPX · szacunek')
+          el(r,'span',(x.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+x.czas.toLocaleString('pl-PL')+' s z postojami')
+          el(r,'span',x.aktywny?'W dzienniku. Liczy się raz i nie zalicza zadanego treningu.':'Wycofany z dziennika.')
+        }
+        if(bezPlanu.length)el(wynikiFit,'p',(bezPlanu.length>20?'Wcześniejszych biegów bez planu · '+(bezPlanu.length-20)+'. ':'')+'Bieg bez planu poprawisz albo wycofasz w Moim tygodniu, w dzienniku biegów.')
+        if(wynik.wpisy.length)el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. '+(beta?'Do dziennika trafia dopiero bieg, który zatwierdzisz.':'Dane próbne poza statystykami sportowymi.'))
+        else if(!bezPlanu.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik'+(rozszerzony?' albo dodaj bieg GPX bez planu':'')+'.')
         for(const x of wynik.wpisy){
           const r=el(wynikiFit,'div','','linia')
           el(r,'b',x.data+' · '+x.typ+' · '+(x.dostawca==='gpx'?'GPX · szacunek':x.proba?'Próba syntetyczna':'Niezweryfikowany FIT'))
@@ -326,6 +336,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         wynikiFit.scrollIntoView({block:'start'})
       }
       const otworz=przycisk(historiaFit,'Moje wpisy FIT i GPX',()=>strona())
+      odswiezFit=()=>{if(wynikiFit.childNodes.length)return strona()}
       historiaFit.prepend(otworz)
     }
     if(h.biegi){
