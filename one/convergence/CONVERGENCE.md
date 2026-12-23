@@ -4,7 +4,7 @@ Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scal
 
 | Dokument | Treść |
 |---|---|
-| `RC3.md`, `ODBIOR-RC3.md` | złożenie, które czeka na odbiór: skład, konflikty, uprawnienia, braki, zadanie dla odbiorcy |
+| `RC3.md`, `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` | złożenie, które czeka na odbiór: skład, konflikty, uprawnienia, braki, zadania dla odbiorcy |
 | `RC2.md` | nominacja, skład, znalezione błędy, jak odebrać |
 | `POPRAWKI-RC2.md` | poprawki po niezależnym odbiorze `a6ebcaa7`, z dowodem przed i po |
 | `KANDYDAT-BETA.md` | macierz 15 blokad i decyzje dyrektora |
@@ -150,7 +150,7 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
-node one/convergence/proby.mjs                    # 28 prób Chromium pod izolacją, w tym dwie przez HTTPS
+node one/convergence/proby.mjs                    # 30 prób Chromium pod izolacją, w tym dwie przez HTTPS
 node one/convergence/mutacje.mjs                  # opcjonalnie zakres, np. 303-364
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita

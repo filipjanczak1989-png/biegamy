@@ -176,3 +176,30 @@ test('nowe polecenia RC3 ma wyłącznie zawodnik: siedem ról, sześć poleceń,
   assert.deepEqual(await sprobuj('zawodnik'),[200,200,404,200,200,200])
   assert.equal((await sprobuj('wlasciciel'))[4],403,'dopuszczenie organizacji nie daje nikomu cudzego dziennika')
 })
+
+test('ręczny wpis i tydzień od trenera: siedem ról, a plan i treningi to dwie osobne zgody',async t=>{
+  const s=srodowisko(t,{docelowy:true}),g=await s.start(),z={},numer={},role=['wlasciciel','pracownik','administrator','klub','trener','zawodnik']
+  for(const [i,r] of [...role,'operator'].entries())z[r]=await s.zarejestruj(numer[r]='k'+String.fromCharCode(97+i).repeat(12),'Rola '+r)
+  await s.toz(z.wlasciciel,{typ:'zaloz',id:'las',nazwa:'Las',rodzaj:'studio',klucz:'o'})
+  for(const r of role.slice(1))g.nadajRole(SYSTEM,{org:'las',konto:numer[r],rola:r})
+  g.nadajRole(SYSTEM,{org:PLATFORMA,konto:numer.operator,rola:'operator'})
+  g.polaczZTrenerem(SYSTEM,{org:'las',zawodnik:numer.zawodnik,trener:numer.trener})
+  const utc=Math.floor((Date.now()-5*H)/60000)*60000,pon=new Date('2027-01-04T12:00Z'),cel=numer.zawodnik
+  const tydzien=Array.from({length:7},(_,i)=>({data:new Date(pon.getTime()+i*DOBA).toISOString().slice(0,10),typ:i?'Dzień wolny':'Spokojny bieg',opis:'Tylko dla podopiecznego',metry:i?null:5000,...(i?{minuty:null}:{})}))
+  const sprobuj=async r=>{
+    const sesja=(await s.toz(z[r],{typ:'wejdz',org:r==='operator'?PLATFORMA:'las',rola:r})).sesja,p=async(typ,q)=>s.post(typ,q,sesja)
+    const w=[await p('zapiszReczny',{utc,metry:3600,czas:1200,wersja:0,potwierdzam:true}),await p('zlecBieg',{cel,wersja:0,tydzien}),await p('historiaBiegow',{cel,kalendarz:true})]
+    for(const x of w)if(x.s!==200)assert.deepEqual(x.j,{},r+' nie dostaje przy odmowie żadnej wskazówki')
+    return w.map(x=>x.s)
+  }
+  for(const r of [...role.filter(r=>r!=='zawodnik'),'operator'])assert.deepEqual(await sprobuj(r),[403,403,403],r)
+  assert.deepEqual(await sprobuj('zawodnik'),[200,403,403],'swój bieg zapisuje sam, a planu sobie nie zadaje')
+  const zgoda=zakresy=>g.udzielZgody(cel,{org:'las',odbiorca:numer.trener,zakresy,tekst:'one-zgoda-trener-v2'})
+  zgoda(['treningi'])
+  assert.deepEqual(await sprobuj('trener'),[403,403,403],'zgoda na treningi nie otwiera planu')
+  zgoda(['plan'])
+  assert.deepEqual(await sprobuj('trener'),[403,200,200],'trener zadaje tydzień, ale nie zapisuje biegu za zawodnika')
+  g.cofnijZgody(cel,{org:'las',odbiorca:numer.trener,zakresy:['plan']})
+  assert.deepEqual(await sprobuj('trener'),[403,403,403],'cofnięta zgoda działa od razu')
+  for(const r of ['wlasciciel','klub','operator'])assert.deepEqual(await sprobuj(r),[403,403,403],r)
+})

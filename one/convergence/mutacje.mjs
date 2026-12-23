@@ -6,12 +6,12 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
-const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs'
+const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),...(historia?","{...(historia?",F],
   ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt,","uslugi.wyniki,undefined,",F],
-  ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'","'koryguj'].includes(typ)||typ==='heritage'",F],
+  ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)||typ==='heritage'","'koryguj','zapiszReczny'].includes(typ)||typ==='heritage'",F],
   ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})","const importFit=(p,port)=>port",F],
   ['tozsamosc.mjs',"    wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony')\n","",F],
   ['../bramka-fit.mjs',"    wymagaj(ok,403)\n","",F],
@@ -294,7 +294,7 @@ const lista=[
   ["../bramka-fit.mjs","        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')\n","",I],
   ["../bramka-fit.mjs","&&decyzja.dziennik===m.wersja,409)",",409)",I],
   ["../bramka-fit.mjs","['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
-  ["../plan-importu.mjs","w.wersja&&!['intervals','biegamy'].includes(w.dostawca)","w.wersja",I],
+  ["../plan-importu.mjs","w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy'].includes(w.dostawca)","w.wersja",I],
   ["tozsamosc.mjs","        try{return fn(id)}finally{zamknij(id)}\n","        return fn(id)\n",I],
   ["tozsamosc.mjs","{odswiez();return rola(konto,org,'zawodnik')}","true",I],
   ["../serwer.mjs","    if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){","    if(false){",I],
@@ -453,10 +453,10 @@ const lista=[
   ["mapa-danych.mjs","!d.wygrana?'remis':","",U],
   ["mapa-danych.mjs","wynik:d.stan!=='koniec'?null:","wynik:",U],
   // Poprawka treningu, który osoba uznała za osobny.
-  ["../bramka-fit.mjs","&&!osobne(w,x)","",I],
-  ["../bramka-fit.mjs","&&!osobne(x,w)","",I],
+  ["../bramka-fit.mjs","nakladanie(nowy,x)&&!osobne(w,x)","nakladanie(nowy,x)",I],
+  ["../bramka-fit.mjs","&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)","&&nakladanie(nowy,x)&&!osobne(w,x)",I],
   ["../bramka-fit.mjs","w.decyzja.kolizje??[w.decyzja]","w.decyzja.kolizje??[]",I],
-  ["../bramka-fit.mjs","pokrycie(nowy,x)&&!osobne","false&&!osobne",I],
+  ["../bramka-fit.mjs","&&nakladanie(nowy,x)&&!osobne","&&false&&!osobne",I],
   // Kod z aplikacji: każde urządzenie osoby, włączenie w One, właściwa sesja po ponownym potwierdzeniu.
   ["logowanie.mjs","e.powod!=='mfa_verification_failed'||i===urzadzenia.length-1","true",N],
   ["logowanie.mjs","||i===urzadzenia.length-1)throw e",")throw e",N],
@@ -510,7 +510,48 @@ const lista=[
   ["../hosting/nadzor.mjs","if(skad&&!/^(127\\.|::1$)/.test(skad)&&","if(skad&&",H],
   // Dawny bieg zalicza plan tak samo jak bieg z zegarka.
   ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='biegamy'",'rc3-tydzien.test.mjs'],
-  ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='intervals'",$]
+  ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='intervals'",$],
+  // Tydzień trenera i ręczny bieg z RA3-tydzien w złożeniu.
+  ["../serwer.mjs","        if(!tozsamosc)return res.writeHead(403).end('{}')\n        wynik=uslugi.importy.reczny","        wynik=uslugi.importy.reczny",M],
+  ["../serwer.mjs","||Object.keys(q).sort().join()!=='cel,kalendarz')",")",M],
+  ["../serwer.mjs","'importFit','zapiszReczny'].includes(typ)||typ==='heritage'","'importFit'].includes(typ)||typ==='heritage'",M],
+  ["../serwer.mjs","if(['zapiszReczny','zapiszGpx',","if(['zapiszGpx',",M],
+  ["../terminy.mjs","x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&\n","x.data===w.data&&x.id!==w.id&&\n",M],
+  ["../terminy.mjs","x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&\n","x.data===w.data&&x.decyzja!=='odwołano'&&\n",M],
+  ["../terminy.mjs","(x.typ==='Dzień wolny'||w.typ==='Dzień wolny')","x.typ==='Dzień wolny'",M],
+  ["../terminy.mjs","(x.typ==='Dzień wolny'||w.typ==='Dzień wolny')","w.typ==='Dzień wolny'",M],
+  ["../terminy.mjs","        if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)\n","",M],
+  ["../terminy.mjs","        if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)\n","        if(decyzja==='zapis')wolnyDzien(aktywne.all(...klucz),wpis)\n",M],
+  ["../terminy.mjs","new Date(dni[0].data).getUTCDay()===1&&","",M],
+  ["../terminy.mjs","&&dni.every((w,i)=>w.data===przesun(dni[0].data,i)))",")",M],
+  ["../terminy.mjs","wymagaj(nr===q.wersja&&!obecne.some(","wymagaj(!obecne.some(",M],
+  ["../terminy.mjs","&&!obecne.some(x=>x.decyzja!=='odwołano'&&x.data>=dni[0].data&&x.data<=dni[6].data)","",M],
+  ["../terminy.mjs","!obecne.some(x=>x.decyzja!=='odwołano'&&x.data>=","!obecne.some(x=>x.data>=",M],
+  ["../terminy.mjs","x.metry===w.metry&&x.minuty===w.minuty&&(x.opis??'')===(w.opis??'')","x.metry===w.metry",M],
+  ["../terminy.mjs","&&w.minuty===q.minuty&&(w.opis??'')===(q.opis??'')","",M],
+  ["../terminy.mjs","q.opis.length<=600&&","",M],
+  ["../terminy.mjs","q.opis.trim()===q.opis&&","",M],
+  ["../terminy.mjs","&&!/[\\u0000-\\u0009\\u000b-\\u001f\\u007f]/u.test(q.opis)","",M],
+  ["../terminy.mjs","    wymagaj(q.metry===null&&!Object.hasOwn(q,'odcinki'))\n","",M],
+  ["../terminy.mjs","q.typ==='Dzień wolny'?q.minuty===null:","",M],
+  ["../terminy.mjs","q.minuty>0&&q.minuty<=1440","q.minuty>0",M],
+  ["../terminy.mjs","          if(dane.opis)reszta.opis=dane.opis\n","",M],
+  ["../terminy.mjs","!pozabiegowy(w)&&daty.includes","daty.includes",M],
+  ["../terminy.mjs","          wolnyDzien(aktywne.all(...a.klucz),{...w,id:null})\n","",M],
+  ["../terminy.mjs","          szczegoly(a.klucz,nr,w)\n","",M],
+  ["../terminy.mjs","          szczegoly(a.klucz,wersja,w)\n","",M],
+  ["../terminy.mjs","wymagaj(w&&Object.keys(w).every(k=>['data','typ','opis','metry','minuty'].includes(k)))","wymagaj(w)",M],
+  ["../bramka-fit.mjs","czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=Date.now())","czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000)",'ra3-tydzien.test.mjs'],
+  ["../bramka-fit.mjs","czas>0&&czas<=172800&&utc>=Date.UTC","czas>0&&utc>=Date.UTC",M],
+  ["../bramka-fit.mjs","czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&","czas<=172800&&",M],
+  ["../bramka-fit.mjs","q.potwierdzam===true&&[undefined,true].includes(osobny))","[undefined,true].includes(osobny))",M],
+  ["../bramka-fit.mjs","q.potwierdzam===true&&[undefined,true].includes(osobny))","q.potwierdzam===true)",'rc3-dziennik.test.mjs'],
+  ["../bramka-fit.mjs","      if(znany){\n        wymagaj(znany.wersje.at(-1).aktywny,409)\n        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca","      if(znany)return {id,powtorzenie:true}\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca",'ra3-tydzien.test.mjs'],
+  ["../bramka-fit.mjs","        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca","        return {id,powtorzenie:true}\n      }\n      zapisz(k,{...w,nazwa:'',odbiorca",M],
+  ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],
+  ["../terminy.mjs","w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')","w.typ,w.metry,czasPlanu(w)].join('/')",M],
+  ["../terminy.mjs","          wymagaj(!zajete.has(sygnatura(w)),409)\n","          wymagaj(!zajete.has(sygnatura(w)),409)\n          zajete.add(sygnatura(w))\n",M],
+  ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -523,8 +564,9 @@ const lista=[
 // - rejestr zapisywany przed każdą kopią (powtarza zapis przy starcie i przy usunięciu, na wypadek nowej drogi usuwania),
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
+// - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,'rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N]
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)

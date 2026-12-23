@@ -3,7 +3,7 @@ const km=m=>m?(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km':'
 const dwie=n=>String(n).padStart(2,'0'),zegar=t=>t?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):''
 const slowami=x=>x?x[0].toUpperCase()+x.slice(1).replaceAll('_',' '):''
 const POWODY={duplikat:'Powtórzenie innego wpisu, dlatego nie liczy się drugi raz.','juz-w-one':'Ten trening masz już w dzienniku One z innego źródła.','bez-czasu':'Bez czasu, dlatego nie ma go w dzienniku One.','czas-watpliwy':'Czas i dystans się nie zgadzają, dlatego nie ma go w dzienniku One.',
-  przyszlosc:'Data z przyszłości, dlatego nie ma go w dzienniku One.','ze-stravy':'Ze Stravy, dlatego jest tylko tutaj.'}
+  pytanie:'Czeka na Twoją odpowiedź, czy to nie powtórzenie biegu, który masz już w One.',przyszlosc:'Data z przyszłości, dlatego nie ma go w dzienniku One.','ze-stravy':'Ze Stravy, dlatego jest tylko tutaj.'}
 const AUTORZY={trener:'Plan od trenera','własny':'Twój plan',generator:'Plan z generatora'},DNI=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']
 const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' /km',d.opis].filter(Boolean).join(' · ')
 const kto=od=>od==='ja'?'Ty':od==='trener'?'Trener':od
@@ -36,11 +36,55 @@ export function pytanie(s,{one,el,przycisk}){
   przycisk(a,'Nie, tylko ja',async()=>{await odpowiedz(false);return 'Gotowe. Dawne biegi są w Twoim dzienniku, trener ich nie widzi.'},'drugi')
   el(s,'p','Tętna, odczuć, żywienia i wizyt to nie dotyczy. Zdanie zmienisz w zakładce Zgody.','cichy')
 }
+// Zapisy, które mogą być jednym treningiem. Osoba zaznacza te, które są osobnymi treningami, a przycisk mówi, co z tego wyniknie.
+const zapis=z=>[z.skad,z.ukryty&&'schowany w dzienniku',z.godzina?new Date(z.godzina).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'godziny nie znamy',km(z.metry),zegar(z.czas)].filter(Boolean).join(' · ')
+const zdanieWyboru=(l,schowany)=>!l.length?schowany?'Zapisz: tego treningu nie liczę':'Zaznacz choć jeden trening':l.length===1?'Zapisz: jeden trening, '+km(l[0].metry):'Zapisz: osobne treningi: '+l.length+', razem '+km(l.reduce((a,z)=>a+z.metry,0))
+export async function doSprawdzenia(s,{one,el,przycisk}){
+  const w=await one('dawne',{typ:'pytania'}),odpowiedz=odpowiedzi=>one('dawne',{typ:'powtorzenia',odpowiedzi,wersja:w.wersja}),pewne=w.lista.filter(p=>p.podpowiedz)
+  const pytanie=(miejsce,p,gotowe)=>{
+    const f=el(miejsce,'fieldset')
+    el(f,'legend',p.dzien)
+    const wybrane=()=>p.zapisy.filter((z,i)=>pola[i].checked),pola=p.zapisy.map(z=>{
+      const x=el(el(f,'label',zapis(z)),'input')
+      x.type='checkbox'
+      x.checked=gotowe?z.liczy:z.stoi?!z.ukryty:!!p.podpowiedz?.includes(z.klucz)
+      x.disabled=!!z.stoi
+      x.onchange=()=>odswiez()
+      return x
+    })
+    if(p.zapisy.some(z=>z.stoi))el(f,'p','O biegu połączonym z planem decyduje jego przypisanie do planu.','cichy')
+    const b=przycisk(f,'',async()=>{
+      const l=wybrane()
+      await odpowiedz([{nr:p.nr,licza:l.map(z=>z.klucz)}])
+      return l.length>1?'Zapisano: to osobne treningi.':l.length?'Zapisano: to jeden trening.':'Zapisano: ten trening się nie liczy.'
+    },gotowe?'drugi':undefined)
+    const schowany=p.zapisy.some(z=>z.ukryty),bylo=gotowe&&wybrane().map(z=>z.klucz).join()
+    const odswiez=()=>{const l=wybrane(),bezZmian=gotowe&&l.map(z=>z.klucz).join()===bylo;b.textContent=bezZmian?'Tak zostało zapisane':zdanieWyboru(l,schowany);b.disabled=bezZmian||!l.length&&!schowany}
+    odswiez()
+  }
+  if(w.razem){
+    el(s,'h3','Czy to ten sam trening? ('+w.razem+')')
+    el(s,'p','Te zapisy mogą być jednym treningiem, a mogą być dwoma. Wiesz to tylko Ty. Zaznacz te, które są osobnymi treningami. Pozostałe przestaną się liczyć, a odpowiedź możesz potem zmienić.')
+    if(pewne.length>1)przycisk(s,'Wszystkie wpisy ręczne, które wyglądają jak kopia zegarka, to powtórzenia ('+pewne.length+')',async()=>{
+      await odpowiedz(pewne.map(p=>({nr:p.nr,licza:p.podpowiedz})))
+      return 'Zapisano. Zostały treningi z zegarka.'
+    },'drugi')
+    for(const p of w.lista)pytanie(s,p,false)
+    if(w.razem>w.lista.length)el(s,'p','Kolejne pokażemy, gdy odpowiesz na te.','cichy')
+  }
+  if(w.odpowiedzi.length){
+    const d=el(s,'details')
+    el(d,'summary','Twoje odpowiedzi o powtórzonych treningach ('+w.odpowiedzi.length+')')
+    el(d,'p','Pomyłka? Zmień zaznaczenie i zapisz. Dziennik od razu się do niego dostosuje.','cichy')
+    for(const p of w.odpowiedzi)pytanie(d,p,true)
+  }
+}
 let rodzaj=null,stron=1
 export async function historia(s,stan,{one,el,przycisk,wybor,kiedy}){
   el(s,'h2','Historia BiegaMy.run')
   el(s,'p','Wszystko, co przeszło z Twojego konta w BiegaMy.run. Widzisz to tylko Ty. Biegi z czasem są też w dzienniku One i liczą się dalej.')
   if(stan.czeka)pytanie(s,{one,el,przycisk})
+  if(stan.pytan||stan.odpowiedzi)await doSprawdzenia(s,{one,el,przycisk})
   if(stan.zegarek)el(s,'p','W BiegaMy.run masz połączony zegarek. W One połącz go jeszcze raz w zakładce Zegarek. Treningi, które już tu są, nie powtórzą się.','cichy')
   if(!stan.rodzaje.length){el(s,'p','Nie masz tu żadnych wpisów.');return}
   if(!stan.rodzaje.some(r=>r.id===rodzaj)){rodzaj=stan.rodzaje[0].id;stron=1}

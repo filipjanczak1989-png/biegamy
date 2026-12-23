@@ -155,7 +155,10 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   for(const l of w.los)assert.ok(Object.hasOwn(LOSY_REKORDU,l.los))
   assert.deepEqual(z.athletes,{konto:15,'usuniete-konto':1,'bez-logowania':1,'drugi-profil':1})
   assert.equal(los('athletes',a=>a.id===ath('blizniak')),'drugi-profil','młodszy profil tego samego logowania')
-  assert.equal(los('training_logs',l=>l.athlete_id===ath('ala')&&l.source==='manual'&&l.duration==='55:10'),'duplikat')
+  // Równy dystans i czas tego samego dnia to pytanie do zawodnika, a nie dowód. Dowodem jest numer aktywności z zegarka.
+  const wpis=f=>A.paczka.dane.training_logs.filter(l=>l.athlete_id===ath('ala')&&f(l)),[reczny]=wpis(l=>l.source==='manual'&&l.duration==='55:10'),podwojny=wpis(l=>Number(l.distance_km)===7.5)
+  assert.equal(los('training_logs',l=>l.id===reczny.id),'bieg')
+  assert.deepEqual([podwojny.length,new Set(podwojny.map(l=>l.external_id)).size,podwojny.map(l=>los('training_logs',x=>x.id===l.id)).sort()],[2,1,['bieg','duplikat']])
   assert.equal(los('training_logs',l=>l.training_type==='__badge__pierwszy_krok'),'znacznik-odznaki')
   assert.equal(los('training_logs',l=>l.training_type==='__badge__nieznana_dawna'),'odznaka-dawna')
   assert.equal(los('training_logs',l=>l.comment==='Zegarek padł'),'bez-czasu')
@@ -185,7 +188,8 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   assert.equal(osoba('grazyna').zgoda,null,'przyjęta prośba dotyczyła poprzedniego trenera')
   assert.equal(osoba('celina').widok,'prywatny')
   assert.equal(w.wpisy.find(x=>x.autor===ath('celina')).widok,'prywatny','wpis z prywatnego profilu nie staje się publiczny')
-  assert.deepEqual(w.uwagi.podejrzanePary.length,2)
+  const opisPary=p=>p.treningi.map(id=>A.paczka.dane.training_logs.find(l=>l.id===id)).map(l=>[l.source,Number(l.distance_km)]).sort((a,b)=>a[1]-b[1])
+  assert.deepEqual(w.pary.map(opisPary).sort((a,b)=>a[0][1]-b[0][1]),[[['manual',5],['manual',5]],[['manual',10],['intervals',10.02]]],'6 km w 33 i w 50 minut to dwa treningi, a krótkie odcinki jeden po drugim nie są powtórzeniem')
   assert.equal(w.uwagi.wpisyZeZdjeciem,1)
   // Ta sama paczka daje ten sam wynik.
   assert.equal(JSON.stringify(przeklad(A.paczka).los),JSON.stringify(w.los))

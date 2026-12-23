@@ -44,14 +44,15 @@ test('dogrywka: zmiany ze starej aplikacji między dwoma wczytaniami wchodzą ra
   const ala=konto(k,'ala'),trener=konto(k,'trener'),biegow=()=>sql(k,'klub','SELECT count(DISTINCT dostawca||id) n FROM przyjete_importy WHERE konto=?',ala)[0].n,przed=biegow()
   // Trener zmienił już w One jeden z przeniesionych biegów.
   let o=otworzOne(k,{zegar:()=>TERAZ+20*MIN})
-  const plan=s.pg.zapytaj(`select id,date,type,distance_km from public.trainings where athlete_id='${ath('ala')}' and status='planned' and coach_id is not null order by date`)
+  const plan=s.pg.zapytaj(`select id,date,type,distance_km from public.trainings where athlete_id='${ath('ala')}' and status='planned' and coach_id is not null order by date`),dlugiBieg=plan.find(p=>Number(p.distance_km)===18).id
   await sesja(o,trener,async id=>{
-    const w=o.uslugi.terminy.czytaj(o.p,id,ala),bieg=w.plan.find(b=>b.metry===8000)
-    o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:bieg.data,id:bieg.id,metry:8500,typ:'Interwały',wersja:w.wersja})
+    const w=o.uslugi.terminy.czytaj(o.p,id,ala),bieg=w.plan.find(b=>b.metry===8000),dlugi=w.plan.find(b=>b.metry===18000)
+    const {wersja}=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:bieg.data,id:bieg.id,metry:8500,typ:'Interwały',wersja:w.wersja})
+    o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:dlugi.data,id:dlugi.id,metry:18000,typ:dlugi.typ,opis:'Ostatnie 2 km szybciej',wersja})
   },'trener')
   o.zamknij()
   // Następny dzień w starej aplikacji.
-  s.pg.zapytaj(`update public.trainings set date='2026-12-24',distance_km=11 where id='${plan[0].id}';update public.trainings set distance_km=6 where id='${plan[1].id}'`)
+  s.pg.zapytaj(`update public.trainings set date='2026-12-24',distance_km=11 where id='${plan[0].id}';update public.trainings set distance_km=6 where id='${plan[1].id}';update public.trainings set distance_km=16 where id='${dlugiBieg}'`)
   wpiszTrening(700003,'ala',{km:12.5,czas:'1:05:00',start:TERAZ+2*H,zrodlo:'intervals',nr:'i7700003'})
   // Zegarek dosłał trening, który Ala miała już wpisany ręcznie, a drugi wpis ręczny został wzbogacony danymi z zegarka.
   wpiszTrening(700004,'ala',{km:7.31,czas:'39:40',start:TERAZ-DOBA+4*H,zrodlo:'intervals',nr:'i7700004',zapis:TERAZ+3*H})
@@ -71,6 +72,7 @@ test('dogrywka: zmiany ze starej aplikacji między dwoma wczytaniami wchodzą ra
   const kalendarz=id=>sql(k,'klub',"SELECT p.data,p.metry,p.wersja,p.id FROM plan_biegow p JOIN dawne d ON d.konto=p.konto AND d.stan='kalendarz/'||p.id WHERE d.id=? ORDER BY p.wersja DESC LIMIT 1",id)[0]
   assert.deepEqual([kalendarz(plan[0].id).data,kalendarz(plan[0].id).metry],['2026-12-24',11000],'trener przesunął bieg w starej aplikacji')
   assert.equal(kalendarz(plan[1].id).metry,8500,'zmiana zrobiona w One wygrywa')
+  assert.equal(kalendarz(dlugiBieg).metry,18000,'słowna wskazówka trenera też jest zmianą zrobioną w One')
   const zapis=sql(k,'klub','SELECT zapis FROM przyjete_importy WHERE konto=? AND id=? ORDER BY wersja DESC LIMIT 1',ala,podwojny.id)[0]
   assert.equal(JSON.parse(zapis.zapis).metry,5600,'poprawka dystansu to nowa wersja tego samego biegu')
   const hv=(t,id)=>JSON.parse(sql(k,'heritage','SELECT dane FROM hv_'+t+' WHERE id=?',id)[0].dane)

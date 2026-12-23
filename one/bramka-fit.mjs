@@ -1,23 +1,28 @@
 import {createHash} from 'node:crypto'
 import {podsumujGpx} from './lapy.mjs'
 import {dziennik,poKorekcie} from './dziennik.mjs'
+import {nakladanie,porownaj,start} from './ten-sam-bieg.mjs'
 
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź źródło, zgodę i wersję importu.'),{kod})
 }
-const nakladanie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
-  (w.utc<v.utc+v.czas*1000&&v.utc<w.utc+w.czas*1000)
-// Wpis ręczny z BiegaMy.run często ma godzinę wpisania zamiast startu. Ten sam dzień, dystans co do 0,1 km i zgodny czas to możliwe
-// powtórzenie (zasada z blizny 541), więc też czeka na decyzję zawodnika.
-const dawnyReczny=w=>w.dostawca==='biegamy'&&w.zrodlo==='recznie'
-const pokrycie=(w,v)=>nakladanie(w,v)||(dawnyReczny(w)||dawnyReczny(v))&&w.dzien===v.dzien&&w.metry>0&&Math.round(w.metry/100)===Math.round(v.metry/100)&&
-  Math.abs(w.czas-v.czas)<=Math.max(120,.1*Math.max(w.czas,v.czas))
+// Drugi zapis tego samego treningu albo tylko podobny: w obu wypadkach rozstrzyga zawodnik. Zasada jest wspólna z przejściem i licznikiem akcji.
+const pokrycie=(w,v)=>porownaj(w,v)!=='inny'
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 // Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
-const osobne=(w,v)=>w.decyzja?.wybor==='osobny'&&(w.decyzja.kolizje??[w.decyzja]).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
+const uznaneZaOsobne=w=>w.decyzja?.wybor==='osobny'?w.decyzja.kolizje??[w.decyzja]:[]
+const osobne=(w,v)=>uznaneZaOsobne(w).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
 // Źródła z własnymi identyfikatorami i poprawkami pomiaru. Listę zna bramka, nie adapter.
 // biegamy: treningi przeniesione z BiegaMy.run, bez numeru aktywności z zegarka.
 const ZEWNETRZNE=['intervals','biegamy']
+const opisWpisu=x=>({dostawca:x.dostawca,wpis:x.id,dzien:x.dzien,metry:x.metry})
+// Drugi trening tego dnia nie może przepaść, więc odmowa mówi, o który wpis chodzi, a osoba może odpowiedzieć: to osobny trening.
+// O parę, którą osoba już rozstrzygnęła, nie pytamy drugi raz.
+function osobnyTrening(m,w,osobny){
+  const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisWpisu)
+  if(kolizje.length&&osobny!==true)throw Object.assign(Error('Masz już podobny trening. Czy to ten sam?'),{kod:409,kolizje})
+  return kolizje.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje:[...uznaneZaOsobne(w),...kolizje]}}:{}
+}
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
 // poprzednich wersji z najnowszego pliku ani z aktualnej daty urządzenia.
@@ -63,7 +68,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
     }catch(e){db.exec('ROLLBACK');throw e}
   }
   // Wyłącznie zaufany adapter hosta. HTTP nie może deklarować pomiaru GPS.
-  function telefon(p,s,dane){
+  function telefon(p,s,dane,{osobny}={}){
     return transakcja(p,s,(k,m)=>{
       const d=dziennik().otworz(k.org,k.konto)
       d.port('gps','telefon')(dane)
@@ -74,8 +79,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
         wymagaj(Object.keys(w).every(x=>w[x]===pierwszy[x]),409)
         return {powtorzenie:true}
       }
-      wymagaj(!m.wpisy.some(x=>pokrycie(w,x)),409)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true})
+      const decyzja=osobnyTrening(m,w,osobny)
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...decyzja})
       return {powtorzenie:false}
     })
   }
@@ -90,12 +95,14 @@ export function bramka(db,terminy,{dopuszczona}={}){
     return transakcja(p,s,(k,m)=>{
       const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
       const znane=new Map(m.historia.filter(x=>x.dostawca===dostawca).map(x=>[x.id,x.wersje]))
-      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(x=>({dostawca:x.dostawca,wpis:x.id,dzien:x.dzien,metry:x.metry}))
-      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,...pomiar})=>{
+      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
+      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,...pomiar})=>{
         const d=dziennik().otworz(k.org,k.konto)
         d.port(rodzaj,dostawca)(pomiar)
         const [w]=d.wpisy(),wersje=w&&znane.get(w.id)
-        wymagaj(w)
+        wymagaj(w&&[null,'dzien'].includes(znany))
+        // Wpis ze starej aplikacji, w którym zegarek dopisał się do ręcznego, zna dzień, a nie godzinę.
+        if(znany)w.start=znany
         const wynik=(stan,dodatek={})=>({id:w.id,stan,...dodatek})
         wymagaj(!decyzja||!wersje&&['osobny','duplikat'].includes(decyzja.wybor)&&decyzja.dziennik===m.wersja,409)
         if(!wersje){
@@ -132,7 +139,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
   }
   // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go.
   function gpx(p,s,q){
-    wymagaj(q&&Object.keys(q).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja))
+    const {osobny,...reszta}=q??{}
+    wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
     return transakcja(p,s,(k,m,stan)=>{
       sprawdz(k)
       let wynik
@@ -148,9 +156,32 @@ export function bramka(db,terminy,{dopuszczona}={}){
         wymagaj(istnieje.wersje.at(-1).aktywny,409)
         return {id,powtorzenie:true}
       }
-      wymagaj(q.wersja===m.wersja&&!m.wpisy.some(x=>pokrycie(w,x)),409)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,
+      wymagaj(q.wersja===m.wersja,409)
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
         pochodzenie:'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+      wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
+      return {id,powtorzenie:false}
+    })
+  }
+  // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
+  function reczny(p,s,q){
+    const {osobny,...reszta}=q??{}
+    wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
+    const {utc,metry,czas,wersja}=q
+    wymagaj([utc,metry,czas,wersja].every(Number.isSafeInteger)&&wersja>=0&&metry>0&&metry<=10000000&&
+      czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=Date.now())
+    return transakcja(p,s,(k,m,stan)=>{
+      const id=createHash('sha256').update(JSON.stringify([utc,metry,czas])).digest('hex').slice(0,48)
+      const d=dziennik().otworz(k.org,k.konto)
+      d.port('recznie','reczny')({id,utc,metry,czas,ruch:null,strefa:'Europe/Warsaw'})
+      const [w]=d.wpisy()
+      const znany=m.historia.find(x=>tenSam(x,w))
+      if(znany){
+        wymagaj(znany.wersje.at(-1).aktywny,409)
+        return {id,powtorzenie:true}
+      }
+      wymagaj(wersja===m.wersja,409)
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
     })
@@ -158,16 +189,20 @@ export function bramka(db,terminy,{dopuszczona}={}){
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
-      const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null
-      wymagaj(Object.keys(q).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join())
+      const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null,{osobny,...reszta}=q
+      wymagaj(Object.keys(reszta).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join()&&
+        (osobny===undefined||osobny===true&&q.operacja==='przywroc'))
       const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
-      wymagaj(w&&['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca))
+      wymagaj(w&&(w.dostawca==='reczny'||['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)))
       let z
       try{z=poKorekcie(w,q.operacja,q.metry,q.opis)}catch{wymagaj(false,409)}
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
+      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
-      // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie nadal jest odmową.
-      wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&pokrycie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
+      // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
+      // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
+      if(q.operacja==='przywroc')Object.assign(nowy,osobnyTrening(m,nowy,osobny))
+      else wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
       zapisz(k,nowy)
       return {wersja:m.wersja+1}
     })
@@ -199,11 +234,10 @@ export function bramka(db,terminy,{dopuszczona}={}){
       }
       const stary=m.historia.find(x=>tenSam(w,x))?.wersje.at(-1)
       const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x))
-      const [inny]=kolizje
-      if(wybor){
-        wymagaj(kolizje.length===1&&wybor.dziennik===m.wersja&&
-          wybor.dostawca===inny.dostawca&&wybor.wpis===inny.id,409)
-      }else wymagaj(!kolizje.length,409)
+      // Ultra bywa w dzienniku w kilku częściach. Wersja dziennika poświadcza, że osoba widziała je wszystkie, a wskazuje jedną z nich.
+      const inny=kolizje.find(x=>wybor?.dostawca===x.dostawca&&wybor.wpis===x.id)
+      wymagaj(wybor?inny&&wybor.dziennik===m.wersja:!kolizje.length,409)
+      if(kolizje.length>1)wybor={...wybor,kolizje:kolizje.map(opisWpisu)}
       const duplikat=wybor?.wybor==='duplikat'
       wymagaj(!duplikat||!stary?.aktywny,409)
       if(!duplikat){
@@ -223,6 +257,19 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const wynik=potwierdz()
       sprawdz(p.kontekst(s))
       return wynik
+    })
+  }
+  // Odpowiedź zawodnika na pytanie o powtórzenia w historii. Wpis uznany za powtórzenie znika odwracalnie, a zmieniona odpowiedź go przywraca.
+  // Wpis z planem wycofuje się tylko przez przypisanie w planie. zanotuj() zapisuje odpowiedź w tej samej transakcji.
+  function powtorzenia(p,s,{wersja,wycofaj,przywroc},zanotuj){
+    return transakcja(p,s,(k,m)=>{
+      wymagaj(wersja===m.wersja,409)
+      for(const [lista,typ] of [[wycofaj,'wycofaj'],[przywroc,'przywroc']])for(const q of lista){
+        const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
+        wymagaj(w&&w.dostawca!=='fit',409)
+        if(w.aktywny===(typ==='wycofaj'))zapisz(k,{...w,...poKorekcie(w,typ),nazwa:w.nazwa??'',...(typ==='przywroc'?osobnyTrening(m,w,true):{})})
+      }
+      return zanotuj()
     })
   }
   function rozstrzygnij(p,s,q){
@@ -258,5 +305,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wlasny,odczyt,telefon,gpx,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
+  return {wlasny,odczyt,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
 }

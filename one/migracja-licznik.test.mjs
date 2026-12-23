@@ -84,18 +84,20 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   const C=s.eksportuj(T)
   assert.deepEqual((({dopisane,poprawione})=>[dopisane,poprawione])(licznik({paczka:C.paczka,katalog:k,zegar:()=>T}).raport),[0,0])
   const dnia=s.pg.zapytaj(`select id,distance_km,training_type,duration,external_id,external_source,source from public.training_logs where athlete_id='${ath('ala')}' and (logged_at at time zone 'Europe/Warsaw')::date='${new Date(D2).toISOString().slice(0,10)}'`)
-  const zOne=dnia.find(l=>l.external_id==='telefon-t2')
-  assert.deepEqual(rozstrzygnijKolizje({distance_km:5.52,isRun:true,duration:'31:30'},dnia),{akcja:'wzbogac',cel:zOne.id,powod:'jednoznaczna'},'reguła starej aplikacji rozpoznaje bieg dopisany z One')
+  // Funkcja, która przyjmuje zegarek w starej aplikacji, nie wchłonie wiersza z One: wieczorny bieg o tym samym dystansie i czasie wejdzie osobno.
+  const zOne=dnia.find(l=>l.external_id==='telefon-t2'),zegarek={distance_km:5.52,isRun:true,duration:'31:30'}
+  assert.deepEqual([rozstrzygnijKolizje(zegarek,dnia).akcja,rozstrzygnijKolizje(zegarek,dnia.map(l=>l===zOne?{...l,duration:'31:30'}:l)).akcja],['wstaw','wzbogac'])
 
-  // Bieg dopisany wczoraj ktoś poprawił w One, a inny schował. Licznik idzie za poprawką, a o schowanym decyduje człowiek.
+  // Bieg dopisany wczoraj ktoś poprawił w One, a inny schował. Licznik idzie za jednym i za drugim, bo to wiersze z One.
   o=otworzOne(k,{zegar:()=>T+MIN})
   await sesja(o,ala,async id=>{await o.uslugi.koryguj(o.p,id,{id:'t2',dostawca:'telefon',operacja:'dystans',metry:5000,wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   await sesja(o,bartek,async id=>{await o.uslugi.koryguj(o.p,id,{id:'i9200001',dostawca:'intervals',operacja:'wycofaj',wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   o.zamknij()
   const E=licznik({paczka:C.paczka,katalog:k,zegar:()=>T+MIN})
-  assert.deepEqual([E.raport.dopisane,E.raport.poprawione,E.raport.doDecyzji.ukryteWOne.length],[0,1,1])
+  assert.deepEqual([E.raport.dopisane,E.raport.poprawione,E.raport.wylaczone,E.raport.doDecyzji.ukryteWOne.length],[0,1,1,0])
   s.pg.zapytaj(E.sql)
-  assert.equal(Math.round((naLiczniku()-po)*100),-50)
+  assert.equal(Math.round((naLiczniku()-po)*100),-50-800)
+  assert.deepEqual(s.pg.zapytaj("select distance_km::float8 km,duration from public.training_logs where external_id='telefon-t2'"),[{km:5,duration:null}],'poprawka dystansu nie dopisuje czasu, po którym stara aplikacja scala wpisy')
   // Ten sam bieg poprawiony po obu stronach: cudzej zmiany nikt nie nadpisuje, decyduje człowiek.
   const wStarej=km=>s.pg.zapytaj(`update public.training_logs set distance_km=${km} where external_id='telefon-t2'`)
   wStarej(5.3)
@@ -126,38 +128,43 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   await wczytaj({paczka:G.paczka,katalog:k,zegar:()=>T+5*MIN})
   const r=rozlicz({paczka:G.paczka,katalog:k})
   assert.ok(r.ok,opis(r))
-  assert.equal(biegow(),bylo+1,'dochodzi tylko podobny bieg 12 km, a 7,2 km z zegarka już nie')
-  assert.equal(r.liczby.treningi.juzWOne,2)
+  assert.equal(biegow(),bylo,'do dziennika nic nie dochodzi po cichu')
+  assert.deepEqual([r.liczby.treningi.juzWOne,r.liczby.treningi.pytania],[1,2],'zegarek poznajemy po starcie, a o oba wpisy z ręki, 7,2 i 12 km, pytamy')
   const slad=()=>JSON.parse(klub(k,"SELECT dane FROM dawne WHERE konto=? AND rodzaj='trening' AND id=?",ala,uid(730002))[0].dane)
   assert.deepEqual([slad().powod,slad().bieg??null],['juz-w-one',null],'treść starego wpisu zostaje w historii')
   o=otworzOne(k,{zegar:()=>T+6*MIN})
   await sesja(o,ala,async id=>{await o.uslugi.koryguj(o.p,id,{id:'t1',dostawca:'telefon',operacja:'wycofaj',wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   o.zamknij()
   await wczytaj({paczka:G.paczka,katalog:k,zegar:()=>T+7*MIN})
-  assert.equal(biegow(),bylo+1,'schowany w One nie wraca ze starej bazy')
+  assert.equal(biegow(),bylo,'schowany w One nie wraca ze starej bazy')
   // Rozliczenie nie wierzy na słowo: bez biegu w One to byłby zgubiony trening.
   klub(k,"DELETE FROM przyjete_importy WHERE konto=? AND id='t1'",ala)
   assert.ok(rozlicz({paczka:G.paczka,katalog:k}).problemy.some(x=>x.kod==='trening uznany za znany, a One go nie ma'))
 })
 
-test('licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a zakończoną liczy tylko na życzenie',{skip:pomin},async()=>{
+test('licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia',{skip:pomin},async()=>{
   const {paczka}=s.eksportuj(T),k=s.nowy()
   await wczytaj({paczka,katalog:k,wlasciciel:ath('trener'),zegar:()=>T})
   const z=zmiana=>({...paczka,dane:{...paczka.dane,akcje:paczka.dane.akcje.map(zmiana)}}),licz=(p,opcje={})=>licznik({paczka:p,katalog:k,zegar:()=>T,...opcje})
   assert.throws(()=>licz(paczka,{akcja:'nieznana'}),/Nie ma takiej akcji/)
-  const zamknieta=z(a=>a.slug==='dla-fabianka'?{...a,koniec:'2026-12-20'}:a)
-  assert.throws(()=>licz(zamknieta),/Żadna akcja teraz nie trwa/)
-  assert.equal(licz(zamknieta,{akcja:'dla-fabianka'}).raport.akcja,'dla-fabianka')
+  // Dzień po końcu to ostatnia chwila na rozliczenie i trzeba o nie poprosić. Potem wynik jest historią.
+  const zamknieta=koniec=>z(a=>a.slug==='dla-fabianka'?{...a,koniec}:a)
+  assert.throws(()=>licz(zamknieta('2026-12-22')),/Żadna akcja teraz nie trwa/)
+  assert.equal(licz(zamknieta('2026-12-22'),{akcja:'dla-fabianka'}).raport.akcja,'dla-fabianka')
+  for(const opcje of [{},{akcja:'dla-fabianka'}])assert.throws(()=>licz(zamknieta('2026-12-21'),opcje),/nie trwa|wynik jest ostateczny/)
+  assert.throws(()=>licz(zamknieta('2026-12-21'),{akcja:'dla-fabianka'}),/wynik jest ostateczny/)
   assert.throws(()=>licz(z(a=>a.slug==='mikolajki'?{...a,koniec:null}:a)),/Trwa więcej niż jedna akcja/)
   assert.throws(()=>licz(z(a=>({...a,testowa:true}))),/Żadna akcja/)
 })
 
-test('ten sam trening w obu aplikacjach: sam dystans nie wystarcza, jeden stary rekord to jeden trening, a numer działa także po ręcznej zmianie',()=>{
+test('ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans',()=>{
   const U=Date.parse('2026-12-20T07:00:00Z'),bieg=(id,utc,metry,czas)=>({konto:'k1',dostawca:'telefon',id,zapis:JSON.stringify({dostawca:'telefon',id,utc,metry,czas,ruch:czas,wersja:1,aktywny:true})})
-  const stary=(id,km,czas,dodatek)=>({id,athlete_id:'a1',training_type:'Spokojny',distance_km:km,duration:czas,logged_at:new Date(U).toISOString(),external_id:null,...dodatek})
+  const stary=(id,km,czas,dodatek)=>({id,athlete_id:'a1',training_type:'Spokojny',distance_km:km,duration:czas,logged_at:new Date(U).toISOString(),external_id:null,source:'intervals',...dodatek})
   const lacz=(biegi,stare)=>{const w=treningiZOne({d:{training_logs:stare},org:'biegamy',teraz:T,osoby:new Map([['k1',{ath:'a1'}]]),czytaj:(n,sql)=>sql.includes('FROM przyjete_importy')?biegi:[]});return [w.znane,w.podobne.length,w.nowe.length]}
-  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10')]),[['s1'],0,0])
-  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'1:10:00')]),[[],1,0],'pół godziny różnicy to inny trening')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10')]),[['s1'],0,0],'dwa zegarki na jednej trasie')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10',{source:'manual'})]),[[],1,0],'wpis z ręki zna tylko dzień, więc decyduje zawodnik')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',9,'40:10')]),[[],1,0],'ten sam start, a inny dystans')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10',{logged_at:new Date(U+6*H).toISOString()})]),[[],0,1],'taki sam bieg po południu to drugi trening')
   assert.deepEqual(lacz([bieg('1',U,8000,2400),bieg('2',U+6*H,8000,2400)],[stary('s1',8,'40:00')]),[['s1'],0,1],'dwa równe biegi, w starej bazie jeden')
   assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary(numerZOne('bieg','biegamy','k1','telefon','1'),10,'55:00',{external_id:'telefon-1'})]),[[],0,0],'dopisany stąd i zmieniony ręcznie w starej aplikacji')
 })

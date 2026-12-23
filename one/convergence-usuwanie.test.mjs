@@ -47,6 +47,8 @@ function osoba(pliki,k,druga,nr){
       dawny(k,'rozmowa',druga,{od:imie(druga),z:imie(druga),tresc:kan(druga,'dawna wiadomość')}),dawny(druga,'komentarz',k,{od:imie(k),tresc:K('dawny komentarz')})])
     wiersze(db,'dawne_osoby',[{...o,zrodlo:K('dawny profil'),trener:TOM,stan:'gotowe',czas:1}])
     wiersze(db,'dawne_rekordy',[{org:ORG,tabela:'training_logs',klucz:K('dawny rekord'),konto:k,los:'bieg',odcisk:'o'}])
+    wiersze(db,'dawne_pytania',[{org:ORG,konto:k,dzien:'2026-12-01',stan:'gotowe',czas:1,podpowiedz:null,licza:JSON.stringify(['bieg/telefon/'+K('numer wewnętrzny')]),
+      zapisy:JSON.stringify([{klucze:['bieg/telefon/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:1,metry:5000,czas:1500,skad:K('pytanie o trening')},{klucze:['stary/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:null,metry:5100,czas:null,skad:'BiegaMy.run',dawny:{bieg:{id:K('numer wewnętrzny')}}}])}])
     wiersze(db,'kopie_planow',[{org:ORG,trener:TOM,zrodlo:k,parametry:JSON.stringify({cel:k,doKogo:[{cel:druga,wersja:1}]})}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
@@ -239,7 +241,7 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','tekst od trenera','tekst do trenera'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera'])assert.ok(tekst.includes(kan(OLA,co)),co)
   assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
   const sekcjaWpisow=(lista,co)=>lista.find(x=>x.sekcja.startsWith('Dziennik:')).wiersze.filter(r=>r.tresc?.includes(co)).map(r=>[r.autor,r.zawodnik??null])
@@ -253,6 +255,7 @@ test('kopia danych: komplet własnych treści, niczyich numerów ani treści inn
   for(const cudze of [EWA,TOM,OLA,'KANAREK-y7-',imie(EWA),'numer wewnętrzny','komentarz pod wpisem wpis-5','Wpis trenera'])assert.ok(!tekst.includes(cudze),cudze)
   const sekcja=n=>kopia.find(x=>x.sekcja.startsWith(n))?.wiersze
   assert.deepEqual(sekcja('Znajomi').map(r=>[r.rodzaj,r.od,r.do]),[['obserwuj','Ty','osoba 1'],['obserwuj','osoba 1','Ty'],['blok','Ty','osoba 1']],'blokada założona przez kogoś innego nie trafia do kopii')
+  assert.deepEqual(sekcja('Pytania o powtórzone')[0].zapisy.map(z=>[z.metry,z.osobny_trening,'klucze' in z]),[[5000,true,false],[5100,false,false]])
   const p=sekcja('Pojedynki')[0]
   assert.deepEqual([p.od,p.twoj_wynik,p.wynik],['Ty',77,'przegrana'])
   assert.ok(!JSON.stringify(sekcja('Pojedynki')).includes('88'),'wynik drugiej strony jest jej daną')

@@ -40,7 +40,7 @@ function zestaw(plany,wpisy){
     wymagaj(['gps','sprzet','recznie'].includes(w.zrodlo))
     const data=dzien(w.utc)
     // Bieg z zegarka i ze starej aplikacji przychodzi bez wskazania planu. Dzień i reguła wyboru są te same co w domknij-plan.
-    if(w.dostawca==='fit'||w.wersja&&!['intervals','biegamy'].includes(w.dostawca)){
+    if(w.dostawca==='fit'||w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy'].includes(w.dostawca)){
       const id=celeFit.get(w)??null
       return {id:w.id,dostawca:w.dostawca,metry:w.metry,data,domkniecie:id,planned_training_id:id}
     }
@@ -109,7 +109,7 @@ export function realizacjaBiegow(stan,importy){
     logi.set(w.planned_training_id,w)
   }
   const plany=new Set()
-  return stan.plan.map(w=>{
+  return stan.plan.filter(w=>!Object.hasOwn(w,'minuty')).map(w=>{
     wymagaj(Number.isSafeInteger(w.id)&&!plany.has(w.id))
     plany.add(w.id)
     const log=logi.get('bieg-'+w.id)

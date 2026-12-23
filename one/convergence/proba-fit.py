@@ -91,6 +91,10 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
         plik.write_bytes(node("import {probaFit} from './syntetyczny-fit.mjs';process.stdout.write(Buffer.from(probaFit()))"))
         gpx = Path(dir) / 'syntetyczny.gpx'
         gpx.write_bytes(node("import {probaGpx} from './syntetyczny-fit.mjs';process.stdout.write(Buffer.from(probaGpx()))"))
+        # Ten sam bieg z drugiego i trzeciego zegarka: start różni się o sekundy.
+        podobne = [Path(dir) / ('podobny-' + s + '.gpx') for s in ('10', '20')]
+        for p in podobne:
+            p.write_bytes(gpx.read_bytes().replace(b'08:00:00Z', b'08:00:' + p.stem[-2:].encode() + b'Z'))
         zlec('b2', 'demo', 'bm', '2026-03-03')
         zlec('s1', 'solo', 'klub', '2026-03-03')
         with sync_playwright() as pw:
@@ -188,7 +192,43 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Historia')
             klik(a, 'Moje wpisy FIT i GPX')
             expect(lista).to_contain_text('Wycofany z dziennika')
+            # Podobny trening to pytanie, a nie koniec drogi. Bez odpowiedzi nic się nie zapisuje.
+            a.locator('summary').filter(has_text='Dodaj bieg GPX bez planu').click()
+            a.locator('.samodzielny-gpx input').set_input_files(str(podobne[0]))
+            klik(a, 'Potwierdzam zapis GPX do dziennika')
+            expect(lista).to_have_count(2)
+            assert not odmowy, odmowy
+            a.locator('.samodzielny-gpx input').set_input_files(str(podobne[1]))
+            klik(a, 'Potwierdzam zapis GPX do dziennika')
+            expect(a.locator('.samodzielny-gpx')).to_contain_text('Masz już podobny trening: 2026-03-03 · 1 km · plik GPX. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
+            expect(lista).to_have_count(2)
+            foto(a, 'gpx-podobny-trening')
+            klik(a, 'To osobny trening, zapisz go')
+            expect(a.locator('.samodzielny-gpx')).to_contain_text('Bieg GPX zapisany w dzienniku')
+            expect(lista).to_have_count(3)
             dom(a)
+            # Przywracany wpis pyta tak samo jak nowy.
+            wpis = a.locator('.importy details').filter(has_text='GPX · szacunek').filter(has_text='wycofano')
+            wpis.locator('summary').first.click()
+            wpis.get_by_role('button', name='Przywróć do raportu').click()
+            gotowe(a)
+            expect(wpis.locator('.podobne')).to_contain_text('Masz już podobny trening')
+            foto(a, 'dziennik-przywroc-podobny')
+            wpis.get_by_role('button', name='To osobny trening, zapisz go').click()
+            gotowe(a)
+            expect(wpis).to_have_count(0)
+            # Ręczny wpis tego samego biegu, z godziną z pamięci.
+            a.locator('summary').filter(has_text='Dodaj bieg ręcznie').click()
+            for pole, wartosc in (('Data biegu', '2026-03-03'), ('Start biegu', '09:10'), ('Dystans biegu (km)', '1'), ('Czas (minuty)', '4')):
+                a.get_by_label(pole, exact=True).fill(wartosc)
+            klik(a, 'Sprawdź bieg')
+            klik(a, 'Zapisz bieg ręczny')
+            expect(a.locator('.reczny')).to_contain_text('Masz już podobny trening')
+            foto(a, 'reczny-podobny-trening')
+            klik(a, 'To osobny trening, zapisz go')
+            expect(a.locator('.importy summary').filter(has_text='Wpis ręczny · 2026-03-03 · 1 km')).to_have_count(1)
+            assert odmowy == [(409, 'zapiszGpx'), (409, 'koryguj'), (409, 'zapiszReczny')], odmowy
+            odmowy.clear()
             klik(z, 'Wróć do tygodnia')
             klik(z, 'Historia')
             klik(z, 'Moje wpisy FIT i GPX')
@@ -206,7 +246,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             b.close()
         assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
         assert not bledy, bledy
-        print('OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, organizacja bez dopuszczenia')
+        print('OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, podobny trening jako pytanie, organizacja bez dopuszczenia')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=10)

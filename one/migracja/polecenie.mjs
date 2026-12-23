@@ -13,7 +13,7 @@ import {opis,rozlicz} from './rozliczenie.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,argumenty=process.argv.slice(2),opcje={}
-for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja|obrazy)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
+for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja|obrazy|godziny)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
 const klucz=process.env.BIEGAMY_ONE_KLUCZ_KOPII?kluczKopii(process.env.BIEGAMY_ONE_KLUCZ_KOPII):null
 const polaczenie=()=>{
   const p=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^PG[A-Z]+$/.test(k)))
@@ -24,6 +24,8 @@ const profil=x=>{if(!UUID.test(x))throw Error('Profil to numer z tabeli athletes
 // Plik fali: jeden numer profilu w wierszu. Tak wchodzi najwyżej 20 zaproszonych testerów Bety.
 const fala=()=>opcje.fala===undefined?null:readFileSync(opcje.fala,'utf8').split('\n').map(w=>w.trim()).filter(Boolean).map(profil)
 const ludzie=bazy=>{const p=plikiW(bazy).genesis;if(!existsSync(p))return 0;const db=new DatabaseSync(p,{readOnly:true});try{return db.prepare('SELECT count(*) n FROM g_konta').get().n}finally{db.close()}}
+// Rozstrzygnięcie dyrektora, gdy z danych nie wynika, czy dawne godziny z zegarka są przesunięte. Bez niego wczytanie samo o nie prosi.
+const godziny=()=>{if(![undefined,'przesuniete','poprawne'].includes(opcje.godziny))throw Error('--godziny to przesuniete albo poprawne');return opcje.godziny??null}
 const wynik=(ok,tekst)=>{if(!ok)process.exitCode=1;return tekst}
 const polecenia={
   rola:{uzycie:'',opis:'wypisuje SQL roli, która umie tylko czytać kolumny z mapy',fn:()=>rolaEksportu()},
@@ -39,31 +41,35 @@ const polecenia={
     const w=spakujObrazy({paczka:czytajPaczke(skad),pobrane,cel})
     return wynik(!w.brakZdjec,'Zdjęcia przy wpisach '+w.zdjecia+', awatary '+w.awatary+(w.odrzucone?', nieużyte pliki (nie JPEG albo ponad 1 MiB) '+w.odrzucone:'')+(w.brakZdjec?'\nBrakuje plików zatwierdzonych zdjęć: '+w.brakZdjec+'. Pobierz je jeszcze raz.':''))
   }},
-  wczytaj:{uzycie:'<paczka> <bazy One> <kopie> [--wlasciciel <profil>] [--fala <plik>] [--obrazy <katalog>]',opis:'dopisuje do One tylko różnice i od razu je rozlicza',async fn(skad,bazy,kopie){
+  wczytaj:{uzycie:'<paczka> <bazy One> <kopie> [--wlasciciel <profil>] [--fala <plik>] [--obrazy <katalog>] [--godziny przesuniete|poprawne]',opis:'dopisuje do One tylko różnice i od razu je rozlicza',async fn(skad,bazy,kopie){
     const paczka=czytajPaczke(skad),lista=fala()
     // Najpierw rejestr usunięć, potem kopia tego, co już jest. Kto usunął konto w One, nie wraca z paczki.
     przedStartem({katalog:bazy,kopie,klucz})
     const kopia=ludzie(bazy)?zrobKopie({pliki:plikiW(bazy),cel:kopie,powod:'przed-przejsciem',klucz}).nazwa:null
-    const w=await wczytaj({paczka,katalog:bazy,wlasciciel:opcje.wlasciciel===undefined?null:profil(opcje.wlasciciel),fala:lista,odczytajMedia:opcje.obrazy===undefined?undefined:otworzObrazy(opcje.obrazy),zglos:t=>console.error(t)})
+    const w=await wczytaj({paczka,katalog:bazy,wlasciciel:opcje.wlasciciel===undefined?null:profil(opcje.wlasciciel),fala:lista,godziny:godziny(),odczytajMedia:opcje.obrazy===undefined?undefined:otworzObrazy(opcje.obrazy),zglos:t=>console.error(t)})
     const r=rozlicz({paczka,katalog:bazy,fala:lista&&new Set(lista)})
     return wynik(r.ok,(kopia?'Kopia sprzed wczytania: '+kopia+'\n':'')+'Nowe osoby '+w.osoby.nowe+', biegi w dziennikach '+w.dziennik.zapisane+', czeka na decyzję o trenerze '+w.osoby.czekaNaDecyzje+
+      (w.uwagi.pytania.pytan?'\nPytania „czy to ten sam trening”: '+w.uwagi.pytania.pytan+' u osób '+w.uwagi.pytania.osob+'. Zobaczą je w Moim koncie.':'')+
+      w.uwagi.zmienioneWyniki.map(x=>'\nW starej bazie zmieniła się suma zakończonej akcji '+x.akcja+': było '+x.bylo/1000+' km, jest '+x.jest/1000+' km. One zostaje przy wyniku z końca akcji.').join('')+
       (opcje.obrazy===undefined?'':'\nZdjęcia przy wpisach '+w.uwagi.obrazy.zdjecia+', awatary do oceny moderatora '+w.uwagi.obrazy.awatary+(w.uwagi.obrazy.brakZdjecia+w.uwagi.obrazy.pominiete?', bez pliku albo nieczytelne '+(w.uwagi.obrazy.brakZdjecia+w.uwagi.obrazy.pominiete):''))+
       (w.ksiega.zniknely.length?'\nW starej aplikacji skasowano od poprzedniego razu: '+w.ksiega.zniknely.length+'. W One nic nie znika samo.':'')+'\n'+opis(r))
   }},
   rozlicz:{uzycie:'<paczka> <bazy One>',opis:'porównuje paczkę z One, niczego nie zapisuje',fn(skad,bazy){const lista=fala(),r=rozlicz({paczka:czytajPaczke(skad),katalog:bazy,fala:lista&&new Set(lista)});return wynik(r.ok,opis(r))}},
-  powrot:{uzycie:'<świeża paczka> <bazy One> <nowy plik.sql>',opis:'pisze plik SQL dla starej bazy, niczego nie wykonuje',fn(skad,bazy,plik){
+  powrot:{uzycie:'<świeża paczka> <bazy One> <nowy plik.sql> [--godziny przesuniete|poprawne]',opis:'pisze plik SQL dla starej bazy, niczego nie wykonuje',fn(skad,bazy,plik){
     if(existsSync(plik))throw Error('Plik już istnieje: '+plik)
-    const {sql,raport}=powrot({paczka:czytajPaczke(skad),katalog:bazy})
+    const {sql,raport}=powrot({paczka:czytajPaczke(skad),katalog:bazy,godziny:godziny()})
     writeFileSync(plik,sql,{mode:0o600})
     return 'Zapisano '+plik+'. Nic nie zostało wykonane.\nDo dopisania: '+Object.entries(raport.dopisane).filter(([,n])=>n).map(([t,n])=>t+' '+n).join(', ')+'\nPoprawione rekordy: '+raport.poprawione+
       '\nDo decyzji: '+Object.entries(raport.doDecyzji).map(([k,v])=>[k,Array.isArray(v)?v.length:v]).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')
   }},
-  licznik:{uzycie:'<świeża paczka> <bazy One albo ich kopia> <nowy plik.sql> [--akcja <skrót>]',opis:'biegi i marsze do trwającej akcji, których stara baza nie zna. Niczego nie wykonuje',fn(skad,bazy,plik){
+  licznik:{uzycie:'<świeża paczka> <bazy One albo ich kopia> <nowy plik.sql> [--akcja <skrót>] [--godziny przesuniete|poprawne]',opis:'biegi i marsze do trwającej akcji, których stara baza nie zna. Niczego nie wykonuje',fn(skad,bazy,plik){
     if(existsSync(plik))throw Error('Plik już istnieje: '+plik)
-    const {sql,raport:r}=licznik({paczka:czytajPaczke(skad),katalog:bazy,akcja:opcje.akcja??null}),liczba=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:2}),decyzje=Object.values(r.doDecyzji).reduce((a,l)=>a+l.length,0)
+    const {sql,raport:r}=licznik({paczka:czytajPaczke(skad),katalog:bazy,akcja:opcje.akcja??null,godziny:godziny()}),liczba=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:2}),decyzje=Object.values(r.doDecyzji).reduce((a,l)=>a+l.length,0)
+    const {podobne,...reszta}=r.doDecyzji,opisy={zmienioneWObuMiejscach:'zmienione w obu miejscach',innaSuma:'jeden bieg w kilku rekordach o innej sumie',ukryteWOne:'w One się nie liczą, a stara baza je liczy',zakonczonaAkcja:'z dni akcji, która już się skończyła'}
     const tekst='Akcja '+r.akcja+', licznik w starej bazie: '+liczba(r.licznikKm)+' km\nTylko w One: treningów '+r.dopisane+', osób '+r.osoby+', razem '+liczba(r.dopisaneKm)+' km. Poprawki dystansu: '+r.poprawione+
-      '. Już policzone z innego źródła: '+r.juzLiczone+(decyzje?'\nDo decyzji, bez wpływu na licznik: podobne '+r.doDecyzji.podobne.length+', zmienione w obu miejscach '+r.doDecyzji.zmienioneWObuMiejscach.length+', schowane w One '+r.doDecyzji.ukryteWOne.length:'')
-    if(!r.dopisane&&!r.poprawione)return tekst+'\nNie ma czego dopisać. Licznik ma już wszystko.'
+      '. Już policzone z innego źródła: '+r.juzLiczone+(r.wylaczone?'\nDopisane wcześniej, a teraz do wyłączenia, bo stara baza ma ten trening od siebie, czeka on na odpowiedź albo osoba go schowała: '+r.wylaczone+'.':'')+(r.wlaczone?'\nWyłączone wcześniej, a teraz znowu do policzenia: '+r.wlaczone+'.':'')+(podobne.length?'\nCzeka na odpowiedź zawodników, czy to nie powtórzenie: treningów '+podobne.length+' u osób '+r.czekaOsob+', najwyżej '+liczba(r.czekaKm)+' km.'+(r.bezPytania?' Jeszcze o to nie zapytano: '+r.bezPytania+'. Pytania zada następne wczytanie.':' Pytanie czeka na nich w Moim koncie.'):'')+
+      (decyzje>podobne.length?'\nDo decyzji, bez wpływu na licznik: '+Object.entries(reszta).filter(([,l])=>l.length).map(([n,l])=>opisy[n]+' '+l.length).join(', '):'')
+    if(!r.dopisane&&!r.poprawione&&!r.wylaczone&&!r.wlaczone)return tekst+'\nNie ma czego dopisać. Licznik ma już wszystko.'
     writeFileSync(plik,sql,{mode:0o600})
     return tekst+'\nZapisano '+plik+'. Nic nie zostało wykonane.'
   }},

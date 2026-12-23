@@ -74,7 +74,11 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     const stareTreningi=grupy(d.training_logs,l=>l.athlete_id),stareSumy=wgKlucza(paczka.wyliczenia.biegi,b=>b.zawodnik),bilans=[]
     // Rekordy, które powstały w One i wróciły do starej bazy: w One żyją dalej u siebie, więc nie mają drugiego zapisu w historii.
     const wlasne=numeryPowrotu(bazy.klub,org)
-    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,tylkoHistoria:0,duplikaty:0,juzWOne:0,zOne:0}
+    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,pytania:0,tylkoHistoria:0,duplikaty:0,juzWOne:0,zOne:0}
+    // Pytania do osób: o co pytamy i co odpowiedziały. Klucz zapisu to stary/<numer> albo bieg/<dostawca>/<numer>.
+    const pytania=grupy(czytaj('klub','SELECT konto,stan,zapisy,licza FROM dawne_pytania WHERE org=?',org).map(r=>({...r,klucze:new Set(JSON.parse(r.zapisy).flatMap(z=>z.klucze)),powtorzenia:new Set(r.licza?JSON.parse(r.zapisy).filter(z=>!z.klucze.some(x=>JSON.parse(r.licza).includes(x))).flatMap(z=>z.klucze):[])})),r=>r.konto)
+    const zapytano=(k,...klucze)=>(pytania.get(k)??[]).some(p=>klucze.every(x=>p.klucze.has(x)))
+    const razem=(a,b)=>Math.abs(a.utc-b.utc)<=120000||a.utc<b.utc+b.czas*1000&&b.utc<a.utc+a.czas*1000
     const importyOsoby=grupy([...importy],([n])=>n.split('\n')[0])
     for(const [ath,k] of konto){
       const stare=(stareTreningi.get(ath)??[]).filter(l=>!tekst(l.training_type).startsWith(ZNACZNIK)),moje=wHistorii.get(k)??[],nowe=wgKlucza(moje.filter(r=>r.rodzaj==='trening'),r=>r.id)
@@ -90,7 +94,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
         const m=metry(l.distance_km),s=sekundy(l.duration),bieg=r.dane.bieg,run=isRunType(l.training_type)&&m>0
         sprawdz((r.dane.metry??0)===m&&tekst(l.training_type)===(r.dane.typ??'')&&tekst(l.comment)===(r.dane.komentarz??'')&&tekst(l.coach_comment)===(r.dane.trener??'')&&(s===null||s===0||r.dane.czas===s),'zmieniona treść treningu',l.id)
         if(run)b.staraKm+=m
-        if(['dziennik','czeka'].includes(r.stan)){
+        if(['dziennik','czeka','pytanie'].includes(r.stan)){
           const wersje=importy.get(k+'\n'+bieg?.dostawca+'\n'+bieg?.id)
           sprawdz(run&&bieg.metry===m&&bieg.czas>0&&(s===null||bieg.czas===s)&&bieg.utc<=teraz,'bieg niezgodny ze starym wpisem',l.id)
           sprawdz(bieg.dostawca==='intervals'?bieg.id===l.external_id:bieg.id===l.id,'bieg z cudzym numerem',l.id)
@@ -98,6 +102,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
           const roznica=Date.parse(l.logged_at)-bieg.utc,polskie=(Date.parse(new Date(bieg.utc).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw'}).replace(' ','T')+'Z')-Math.floor(bieg.utc/1000)*1000)
           sprawdz(Math.abs(roznica)<1000||l.source==='intervals'&&Math.abs(roznica-polskie)<1000,'przesunięty start biegu',l.id)
           sprawdz(r.dzien===dzienW(bieg.utc),'bieg w złym dniu',l.id)
+          if(r.stan==='pytanie'){t0.pytania++;b.czekaKm+=m;sprawdz((pytania.get(k)??[]).some(p=>p.stan==='czeka'&&p.klucze.has('stary/'+l.id)),'trening czeka na odpowiedź, a osoba nie ma pytania',l.id);continue}
           if(r.stan==='czeka'){t0.czeka++;b.czekaKm+=m;sprawdz(!wersje||bieg.dostawca==='intervals','bieg czeka, a jest już w dzienniku',l.id);continue}
           t0.wDzienniku++
           b.dziennikKm+=m
@@ -111,11 +116,13 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
           if(p==='duplikat'){
             t0.duplikaty++
             const para=stare.find(x=>x.id===r.dane.duplikat),druga=para&&moje.find(x=>x.rodzaj==='trening'&&x.id===para.id)
-            sprawdz(para&&['dziennik','czeka'].includes(druga?.stan)&&(para.external_id===l.external_id||druga.dzien===r.dzien&&isRunType(para.training_type)===isRunType(l.training_type)&&Math.round(metry(para.distance_km)/100)===Math.round(m/100)&&
-              Math.abs(sekundy(para.duration)-s)<=Math.max(120,.1*Math.max(sekundy(para.duration),s))),'trening uznany za duplikat bez pary',l.id)
+            // Bez pytania powtórzeniem jest tylko ta sama aktywność z zegarka. Równy dystans i czas nie są dowodem.
+            sprawdz(para&&['dziennik','czeka','pytanie'].includes(druga?.stan)&&!!l.external_id&&para.external_id===l.external_id,'trening uznany za duplikat bez pary',l.id)
           }else if(p==='juz-w-one'){
             t0.juzWOne++
-            sprawdz(run&&zInnegoZrodla.some(v=>v.some(w=>dzienW(w.utc)===r.dzien&&Math.round(w.metry/100)===Math.round(m/100)&&[w.czas,w.ruch].some(c=>c&&Math.abs(c-s)<=Math.max(120,.1*Math.max(c,s))))),'trening uznany za znany, a One go nie ma',l.id)
+            // Dowód jest jeden z dwóch: bieg z innego źródła o tej samej porze i dystansie albo słowo tej osoby.
+            const ten={utc:r.dane.utc,czas:s??r.dane.czas??0},naZegarku=l.source==='intervals'&&zInnegoZrodla.some(v=>v.some(w=>razem(w,ten)&&Math.abs(w.metry-m)<=Math.max(300,.05*Math.max(w.metry,m))))
+            sprawdz(naZegarku||(pytania.get(k)??[]).some(p=>p.powtorzenia.has('stary/'+l.id)),'trening uznany za znany, a One go nie ma',l.id)
           }else{t0.tylkoHistoria++;sprawdz(slusznie===true,'trening pominięty bez powodu',l.id)}
           if(run)b.powody[p]=(b.powody[p]??0)+m
         }
@@ -129,14 +136,22 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     const dostawcy=grupy([...importy.keys()],k=>k.split('\n')[1])
     for(const k of dostawcy.get('biegamy')??[])sprawdz(uzyte.has(k),'bieg w dzienniku bez źródła',k.split('\n')[2])
     liczby.zegarekWOne=(dostawcy.get('intervals')??[]).filter(k=>!uzyte.has(k)).length
-    // Duplikaty, które zostały w dzienniku. Dopuszczalne są tylko pary, które przeszły świadomie jako osobne.
-    const wpisy=grupy([...importy].filter(([,v])=>v.at(-1).aktywny).map(([k,v])=>({konto:k.split('\n')[0],pierwszy:v[0],...v.at(-1)})),w=>w.konto+'\n'+w.dzien)
+    // Podobne biegi, które zostały w dzienniku. Każdą taką parę osoba sama uznała za dwa treningi albo ma o nią pytanie.
+    const wpisy=grupy([...importy].filter(([,v])=>v.at(-1).aktywny).map(([k,v])=>({konto:k.split('\n')[0],pierwszy:v[0],...v.at(-1)})),w=>w.konto),klucz=w=>'bieg/'+w.dostawca+'/'+w.id
+    const swiadomie=(a,b)=>{const {decyzja}=a.pierwszy;return decyzja?.wybor==='osobny'&&decyzja.kto!=='przejscie'&&(decyzja.kolizje??[decyzja]).some(x=>x.dostawca===b.dostawca&&x.wpis===b.id)}
+    const zReki=w=>w.start==='dzien'||w.dostawca==='biegamy'&&w.zrodlo==='recznie'
     let pary=0
-    for(const g of wpisy.values())for(let i=0;i<g.length;i++)for(let n=i+1;n<g.length;n++){
-      const [a,b]=[g[i],g[n]],zachodza=Math.abs(a.utc-b.utc)<=120000||a.utc<b.utc+b.czas*1000&&b.utc<a.utc+a.czas*1000,reczny=[a,b].some(x=>x.dostawca==='biegamy'&&x.zrodlo==='recznie')
-      if(!zachodza&&!(reczny&&Math.round(a.metry/100)===Math.round(b.metry/100)&&Math.abs(a.czas-b.czas)<=Math.max(120,.1*Math.max(a.czas,b.czas))))continue
-      pary++
-      sprawdz([a,b].some(x=>x.pierwszy.decyzja?.wybor==='osobny'),'powtórzony bieg w dzienniku bez decyzji',a.id+' '+b.id)
+    for(const [k,g] of wpisy){
+      g.sort((a,b)=>a.utc-b.utc)
+      for(let i=0;i<g.length;i++)for(let n=i+1;n<g.length&&g[n].utc-g[i].utc<=DOBA+g[i].czas*1000;n++){
+        const [a,b]=[g[i],g[n]],reczne=[a,b].filter(zReki).length
+        // Zegarek i wpis z ręki o tym samym dystansie i czasie, dwa identyczne wpisy z ręki albo dwa urządzenia o tej samej porze.
+        // Przy wpisie z ręki godzina nic nie znaczy.
+        const blisko=(m,s)=>a.dzien===b.dzien&&Math.abs(a.metry-b.metry)<=m&&Math.abs(a.czas-b.czas)<=s
+        if(!(reczne===2?blisko(50,5):reczne?blisko(100,Math.max(120,.1*Math.max(a.czas,b.czas))):razem(a,b)))continue
+        pary++
+        sprawdz(swiadomie(a,b)||swiadomie(b,a)||zapytano(k,klucz(a),klucz(b)),'powtórzony bieg w dzienniku bez decyzji',a.id+' '+b.id)
+      }
     }
     liczby.paryDoSprawdzenia=pary
 
@@ -236,7 +251,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
 
     // 6. Zawody, wyniki, rozmowy, akcje. Kilometry akcji policzyła stara baza własną funkcją.
     const wydarzenia=new Map(czytaj('klub','SELECT rodzaj,id,dzien,dane FROM dawne_wydarzenia WHERE org=?',org).map(r=>[r.rodzaj+'/'+r.id,j(r)])),ma1=(ath,rodzaj,id)=>(wHistorii.get(konto.get(ath))??[]).find(r=>r.rodzaj===rodzaj&&r.id===String(id))
-    const w0=liczby.wydarzenia={zawody:0,zapisy:0,wyniki:0,rekordy:0,akcje:0,udzialy:0,rozmowy:0}
+    const w0=liczby.wydarzenia={zawody:0,zapisy:0,wyniki:0,rekordy:0,akcje:0,udzialy:0,rozmowy:0,zmienioneWyniki:0}
     const zawody=new Set()
     for(const r of d.races)if(r.status==='approved'){const x=wydarzenia.get('zawody/'+r.id);w0.zawody++;zawody.add(r.id);sprawdz(x?.dzien===String(r.date).slice(0,10)&&x.dane.nazwa===tekst(r.name),'brakujące zawody',r.id)}
     for(const z of d.race_signups)if(konto.has(z.athlete_id)&&zawody.has(z.race_id)){w0.zapisy++;sprawdz(ma1(z.athlete_id,'zapis',z.id)?.dane.zawody===z.race_id,'brakujący zapis na zawody',z.id)}
@@ -246,8 +261,11 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     for(const a of d.akcje)if(a.testowa!==true&&a.wystartowala_at){
       const x=wydarzenia.get('akcja/'+a.id)
       w0.akcje++
-      sprawdz(x&&x.dane.metry===metry(kmAkcji.get(a.id))&&(x.dane.progi??[]).length===d.akcja_progi.filter(p=>p.akcja_id===a.id&&p.przekroczony_at).length,'akcja bez historii albo z inną sumą',a.slug)
-      for(const w of paczka.wyliczenia.wklady)if(w.akcja===a.id&&konto.has(w.zawodnik)){w0.udzialy++;sprawdz(ma1(w.zawodnik,'akcja',a.id)?.dane.metry===metry(w.km),'zgubiony wkład w akcję',w.zawodnik)}
+      // Wynik akcji zakończonej co najmniej dwa dni przed zapisaniem jest historią. Późniejsza zmiana w starej bazie to uwaga dla dyrektora, nie dla One.
+      const historyczny=!!x?.dane.do&&Date.parse(x.dane.naDzien)-Date.parse(x.dane.do)>DOBA,inny=x&&x.dane.metry!==metry(kmAkcji.get(a.id))
+      if(historyczny&&inny){w0.zmienioneWyniki++;continue}
+      sprawdz(x&&!inny&&(x.dane.progi??[]).length===d.akcja_progi.filter(p=>p.akcja_id===a.id&&p.przekroczony_at).length,'akcja bez historii albo z inną sumą',a.slug)
+      for(const w of paczka.wyliczenia.wklady)if(w.akcja===a.id&&konto.has(w.zawodnik)){w0.udzialy++;const u=ma1(w.zawodnik,'akcja',a.id)?.dane.metry;sprawdz(u===metry(w.km)||historyczny&&u!==undefined,'zgubiony wkład w akcję',w.zawodnik)}
     }
     for(const m of d.messages)if(konto.has(m.athlete_id)&&tekst(m.body)){w0.rozmowy++;sprawdz(ma1(m.athlete_id,'wiadomosc',m.id)?.dane.tresc===tekst(m.body),'zgubiona wiadomość',m.id)}
     for(const m of d.peer_messages)if(konto.has(m.from_id)&&konto.has(m.to_id)&&tekst(m.body)){w0.rozmowy++;sprawdz([m.from_id,m.to_id].every(x=>ma1(x,'rozmowa',m.id)?.dane.tresc===tekst(m.body)),'zgubiona wiadomość',m.id)}
@@ -290,11 +308,13 @@ export function opis(r){
   w.push(r.ok?'ROZLICZENIE: ZGODNE':'ROZLICZENIE: NIEZGODNE. Nie przełączaj ludzi na One.')
   for(const p of r.problemy)w.push('  ✗ '+p.kod+': '+p.ile+' (np. '+p.przyklady.slice(0,3).join(', ')+')')
   w.push('Osoby w One: '+l.osoby.wOne+'. Do decyzji: bez logowania '+l.osoby.bezLogowania+', drugi profil '+l.osoby.drugiProfil+', zawieszone '+l.osoby.zawieszone+', inna fala '+l.osoby.innaFala+', usunięte w One '+l.osoby.usunieteWOne)
-  w.push('Treningi: '+l.treningi.wPaczce+' = w dzienniku '+l.treningi.wDzienniku+' + czeka na decyzję osoby '+l.treningi.czeka+' + tylko w historii '+l.treningi.tylkoHistoria+' + powtórzenia '+l.treningi.duplikaty+(l.treningi.juzWOne?' + znane One z innego źródła '+l.treningi.juzWOne:'')+(l.treningi.zOne?' + powstałe w One '+l.treningi.zOne:'')+'. Pary do sprawdzenia: '+l.paryDoSprawdzenia)
+  w.push('Treningi: '+l.treningi.wPaczce+' = w dzienniku '+l.treningi.wDzienniku+' + czeka na decyzję osoby '+l.treningi.czeka+(l.treningi.pytania?' + czeka na odpowiedź, czy to nie powtórzenie '+l.treningi.pytania:'')+' + tylko w historii '+l.treningi.tylkoHistoria+' + powtórzenia '+l.treningi.duplikaty+(l.treningi.juzWOne?' + znane One z innego źródła '+l.treningi.juzWOne:'')+(l.treningi.zOne?' + powstałe w One '+l.treningi.zOne:'')+'. Pary do sprawdzenia: '+l.paryDoSprawdzenia)
   w.push('Plany: '+l.plany.wPaczce+' = w kalendarzu '+l.plany.wKalendarzu+' + w historii '+l.plany.tylkoHistoria)
   w.push('Odznaki z dawną datą: '+l.odznaki.zDawnaData+', spoza dzisiejszego katalogu: '+l.odznaki.dawne)
   w.push('Społeczność: '+Object.entries(l.spolecznosc).map(([k,v])=>k+' '+v).join(', '))
-  w.push('Wydarzenia: '+Object.entries(l.wydarzenia).map(([k,v])=>k+' '+v).join(', '))
+  const {zmienioneWyniki,...wydarzenia}=l.wydarzenia
+  w.push('Wydarzenia: '+Object.entries(wydarzenia).map(([k,v])=>k+' '+v).join(', '))
+  if(zmienioneWyniki)w.push('Zakończone akcje, których suma zmieniła się później w starej bazie: '+zmienioneWyniki+'. One zostaje przy wyniku z końca akcji.')
   w.push('Rekordy starej bazy: '+l.ksiega.rekordow+' = rozliczone '+l.ksiega.rozliczonych+' + osób z usuniętym kontem '+l.ksiega.usunieteKonta+' + do decyzji '+l.ksiega.doDecyzji)
   const roznice=r.bilans.filter(b=>b.staraKm!==b.dziennikKm)
   w.push('Kilometry: '+km(suma(r.bilans,b=>b.staraKm))+' w starej aplikacji, '+km(suma(r.bilans,b=>b.dziennikKm))+' w dziennikach One. Osób z różnicą: '+roznice.length)

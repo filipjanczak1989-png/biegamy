@@ -1,9 +1,10 @@
 import {createHash} from 'node:crypto'
 import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
-import {czasS,czasZgodny,km01,rozstrzygnijKolizje} from '../../supabase/functions/_shared/kolizja-importu.mjs'
+import {czasS} from '../../supabase/functions/_shared/kolizja-importu.mjs'
 import {lokalnyNaChwile} from '../../supabase/functions/_shared/chwila-startu.mjs'
 import {definicje} from '../heritage/reguly.mjs'
 import {podpisUrzadzenia} from '../convergence/intervals.mjs'
+import {porownaj,rodzaj,wyrazne} from '../ten-sam-bieg.mjs'
 import {TABELE,WYCHODZACE} from './mapa-zrodla.mjs'
 import {blad} from './paczka.mjs'
 
@@ -24,7 +25,8 @@ export const LOSY_REKORDU=Object.freeze({
   cykl:['historia','plan z generatora'],szablon:['historia','szablon trenera'],'odznaka-dawna':['historia','odznaka spoza dzisiejszego katalogu'],zapis:['historia','zapis na zawody'],
   wynik:['historia','wynik z zawodów'],start:['historia','udział w biegu akcji'],wiadomosc:['historia','rozmowa'],'komentarz-treningu':['historia','komentarz pod treningiem'],
   reakcja:['historia','reakcja albo brawo za trening'],'pojedynek-dawny':['historia','pojedynek trwający w dniu przejścia'],udzial:['historia','udział w akcji'],
-  duplikat:['scalone','ten sam trening wpisany ręcznie i z zegarka'],'juz-w-one':['scalone','ten sam trening jest już w One z innego źródła'],'z-one':['scalone','powstał w One, wrócił do starej bazy i w One nadal jest'],powtorka:['scalone','powtórzony rekord'],'znacznik-odznaki':['scalone','dawny znacznik odznaki, którą osoba już ma'],
+  pytanie:['one','czeka na odpowiedź osoby, czy nie powtarza jej biegu z One'],
+  duplikat:['scalone','ta sama aktywność z zegarka zapisana drugi raz'],'juz-w-one':['scalone','ten sam trening jest już w One z innego źródła'],'z-one':['scalone','powstał w One, wrócił do starej bazy i w One nadal jest'],powtorka:['scalone','powtórzony rekord'],'znacznik-odznaki':['scalone','dawny znacznik odznaki, którą osoba już ma'],
   'usuniete-konto':['stare','osoba usunęła konto'],'bez-profilu':['stare','logowanie bez profilu zawodnika'],'brak-osoby':['stare','druga osoba nie przechodzi'],odrzucone:['stare','odrzucone albo wycofane'],
   oczekujace:['stare','oczekująca prośba, osoba ponowi ją w One'],'zablokowana-para':['stare','relacja osób, które się zablokowały'],techniczna:['stare','próba techniczna'],
   niezatwierdzone:['stare','propozycja zawodów bez zatwierdzenia'],dziecko:['stare','dane dziecka zostają u organizatora'],puste:['stare','rekord bez treści'],
@@ -77,13 +79,27 @@ export function godzinyZegarka(logi,wymuszone=null){
   if(!['przesuniete','poprawne'].includes(stan))throw blad(409,'Godziny treningów z zegarka: '+wykryte+' ('+przed.niemozliwe+' z '+przed.probka+' wpisów sprzed poprawki kończy się po zapisie). Podaj decyzję: przesuniete albo poprawne.')
   return {stan,wykryte,granica,przed,po}
 }
+// Starty ustalone przy poprzednich wczytaniach. Granica jest odgadywana z danych, więc nowe wpisy albo poprawka godzin w starej bazie mogą ją
+// przesunąć, a bieg, który już jest w dzienniku One, nie może od tego zmienić godziny ani dnia.
+export const ustaloneStarty=(czytaj,org)=>new Map(czytaj('klub',"SELECT id,json_extract(dane,'$.utc') AS utc FROM dawne WHERE org=? AND rodzaj='trening'",org).map(r=>[r.id,r.utc]))
+// Prawdziwy start starego wpisu. Godzinę zna tylko wpis z zegarka. Przy wpisie z ręki to chwila zapisania albo południe, więc pewny jest sam dzień.
+export function zapisStary(l,godz,starty=new Map()){
+  const zapis=ms(l.logged_at),metry=wymiar(l.distance_km),zegarek=l.source==='intervals',zTempa=czasS(l.duration)===null&&czasS(l.pace)&&metry?Math.round(czasS(l.pace)*metry/1000):null,czas=czasS(l.duration)??zTempa
+  const zapisano=ms(l.created_at)??Infinity,przesuniete=zapis!==null&&zegarek&&godz.stan==='przesuniete'
+  // Dwa możliwe odczytania tego samego zapisu z zegarka: prawdziwa chwila albo godzina miejscowa bez strefy.
+  const miejscowa=zapis!==null&&zegarek?lokalnyNaChwile(new Date(zapis).toISOString().slice(0,19)):NaN,ustalony=starty.get(l.id)
+  const utc=zegarek&&[zapis,miejscowa].includes(ustalony)?ustalony:przesuniete&&zapisano<godz.granica&&Number.isFinite(miejscowa)?miejscowa:zapis
+  // Chwilę wdrożenia poprawki znamy z danych, z dokładnością do kilku godzin, więc godzinie z zagranicy nie ufamy jeszcze przez dobę.
+  return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',bezStrefy:przesuniete&&zapisano<godz.granica+DOBA,rodzaj:rodzaj(l.training_type)}
+}
 
 const RODZAJ_PLANU={'spokojny':'Spokojny bieg','bieg spokojny':'Spokojny bieg','regeneracja':'Spokojny bieg','wybieganie':'Długi bieg','długi':'Długi bieg','tempo':'Bieg ciągły',
   'progresja':'Progresja','interwały':'Interwały'}
 export const typPlanu=t=>RODZAJ_PLANU[String(t??'').trim().toLowerCase()]??'Trening mieszany'
 
 // wlasne: numery rekordów, które do starej bazy dopisał powrót z One. wOne: treningi, które osoba ma w One z innego źródła, a stara baza dostała osobno.
-export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,wlasne=new Set(),wOne=new Set()}={}){
+// pyta: treningi, które mogą powtarzać bieg z One. Wejdą do dziennika dopiero po odpowiedzi osoby. starty: ustaloneStarty poprzednich wczytań.
+export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,starty=new Map(),wlasne=new Set(),wOne=new Set(),pyta=new Set()}={}){
   const d=paczka.dane,dzis=dzienW(teraz),biezacy=poniedzialek(dzis)
   // Trener idzie razem ze swoim zawodnikiem. Inaczej relacja nie miałaby drugiej strony.
   if(fala){
@@ -132,7 +148,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     if(o)o.jestTrenerem=true
     zapisz('coaches',c,o?'trener':logowania.has(c.id)&&usuniete(logowania.get(c.id))?'usuniete-konto':poLogowaniu.has(c.id)?losOsoby.get(poLogowaniu.get(c.id)):'bez-profilu',o?.ath??null)
   }
-  const uwagi={trenerSam:0,trenerNieobecny:[],uszkodzoneCele:[],wpisyZeZdjeciem:0,podejrzanePary:[],treningiZeStravy:0,planBezMiejsca:0}
+  const uwagi={trenerSam:0,trenerNieobecny:[],uszkodzoneCele:[],wpisyZeZdjeciem:0,treningiZeStravy:0,planBezMiejsca:0},pary=[]
   for(const o of osoby.values()){
     const t=kim(o.wiersz.coach_id)
     if(o.wiersz.coach_id&&!t?.jestTrenerem)uwagi.trenerNieobecny.push(o.ath)
@@ -153,12 +169,6 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
   const brawaZa=grupuj(d.spolecznosc_brawa.filter(b=>b.klucz.startsWith('t:')&&osoby.has(b.kto)),b=>b.klucz.slice(2))
   const reakcjeZa=grupuj(d.log_reactions.filter(r=>osoby.has(r.athlete_id)),r=>r.log_id)
   const godz=godzinyZegarka(d.training_logs,godziny)
-  const chwila=l=>{
-    const zapis=ms(l.logged_at)
-    if(zapis===null||godz.stan!=='przesuniete'||l.source!=='intervals'||(ms(l.created_at)??Infinity)>=godz.granica)return zapis
-    const t=lokalnyNaChwile(new Date(zapis).toISOString().slice(0,19))
-    return Number.isFinite(t)?t:zapis
-  }
   const ZNACZNIK='__badge__',zZegarka=l=>l.source==='intervals'||l.external_source==='intervals',zeStravy=l=>/strava/i.test((l.source??'')+' '+(l.external_source??''))
   const skad=l=>zeStravy(l)?'Strava':zZegarka(l)?'zegarek':l.source==='circuit'?'obwód':'wpis ręczny'
   const treningi=grupuj(d.training_logs,l=>l.athlete_id),wlascicielTreningu=new Map(),biegi=new Map()
@@ -176,45 +186,41 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
         else{zapisz('training_logs',l,'odznaka-dawna',ath);dopisz(ath,'odznaka',l.id,dzienW(ms(l.logged_at)??teraz),{odznaka:id})}
         continue
       }
-      const utc=chwila(l)
-      lista.push({l,utc,dz:dzienW(utc??ms(l.created_at)??teraz)})
+      const zapis=zapisStary(l,godz,starty)
+      lista.push({l,...zapis,dz:dzienW(zapis.utc??ms(l.created_at)??teraz)})
       wlascicielTreningu.set(l.id,ath)
     }
-    const wDniu=grupuj(lista,x=>x.dz),dubel=new Map()
-    for(const x of lista)if(zZegarka(x.l)&&x.l.source==='intervals'){
-      if(x.l.external_id&&numery.has(x.l.external_id)){dubel.set(x.l.id,lista.find(y=>y!==x&&y.l.external_id===x.l.external_id).l.id);continue}
-      if(x.l.external_id)numery.add(x.l.external_id)
-      // Zasada Filipa z 8.12.2026: łączymy wyłącznie jednoznaczną parę zegarek i wpis ręczny. Liczy ją ta sama funkcja co w produkcji.
-      const w=rozstrzygnijKolizje({distance_km:x.l.distance_km,isRun:isRunType(x.l.training_type),duration:x.l.duration},wDniu.get(x.dz).filter(y=>y!==x&&!dubel.has(y.l.id)).map(y=>y.l))
-      if(w.akcja==='wzbogac')dubel.set(w.cel,x.l.id)
+    // Bez pytania łączy wyłącznie numer aktywności z zegarka. Równy dystans i czas tego samego dnia to bywają dwa prawdziwe treningi.
+    const dubel=new Map()
+    for(const x of lista)if(x.l.external_source==='intervals'&&x.l.external_id){
+      if(numery.has(x.l.external_id))dubel.set(x.l.id,lista.find(y=>y!==x&&y.l.external_id===x.l.external_id).l.id)
+      else numery.add(x.l.external_id)
     }
     // Razem z powtórką w starej bazie: gdy One zna jeden z pary, zna oba.
     const wspolne=new Set(lista.map(x=>x.l.id).filter(id=>wOne.has(id)||wOne.has(dubel.get(id))))
     for(const [a,b] of dubel)if(wOne.has(a))wspolne.add(b)
     const doDziennika=[]
     for(const x of lista){
-      const {l,utc,dz}=x,metry=wymiar(l.distance_km),zTempa=czasS(l.duration)===null&&czasS(l.pace)&&metry?Math.round(czasS(l.pace)*metry/1000):null
-      const czas=czasS(l.duration)??zTempa,naKm=czas&&metry?czas*1000/metry:null
+      const {l,utc,dz,metry,czas,zTempa}=x,naKm=czas&&metry?czas*1000/metry:null
       const wynik=wspolne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
-        utc===null||utc>teraz?'przyszlosc':'bieg'
+        utc===null||utc>teraz?'przyszlosc':pyta.has(l.id)?'pytanie':'bieg'
       if(wynik==='ze-stravy')uwagi.treningiZeStravy++
       zapisz('training_logs',l,wynik,ath)
       const urzadzenie=l.icu_zrodlo||l.icu_urzadzenie?podpisUrzadzenia({zrodlo:l.icu_zrodlo,urzadzenie:l.icu_urzadzenie})||null:null
       const zNumerem=l.external_source==='intervals'&&/^[a-z0-9_-]{1,48}$/.test(l.external_id??'')
-      const bieg=wynik==='bieg'?{dostawca:zNumerem?'intervals':'biegamy',id:zNumerem?l.external_id:l.id,utc,metry,czas,zrodlo:zZegarka(l)?'sprzet':'recznie',...(urzadzenie?{urzadzenie}:{})}:null
-      if(bieg)doDziennika.push({...bieg,trening:l.id,dz})
+      const bieg=['bieg','pytanie'].includes(wynik)?{dostawca:zNumerem?'intervals':'biegamy',id:zNumerem?l.external_id:l.id,utc,metry,czas,zrodlo:zZegarka(l)?'sprzet':'recznie',...(urzadzenie?{urzadzenie}:{}),...(zNumerem&&x.start==='dzien'?{start:'dzien'}:{})}:null
+      if(wynik==='bieg')doDziennika.push({...bieg,start:x.start,ruch:x.ruch,rodzaj:x.rodzaj,trening:l.id,dz})
       const reakcje={}
       for(const r of reakcjeZa.get(l.id)??[])reakcje[r.reaction_type]=(reakcje[r.reaction_type]??0)+1
-      dopisz(ath,'trening',l.id,dz,{typ:napis(l.training_type),metry:metry||null,czas:czas||null,czasZTempa:zTempa!==null,zapisanyCzas:czas?null:napis(l.duration),tempo:napis(l.pace),
+      dopisz(ath,'trening',l.id,dz,{typ:napis(l.training_type),metry:metry||null,czas:czas||null,czasZTempa:zTempa,zapisanyCzas:czas?null:napis(l.duration),tempo:napis(l.pace),
         komentarz:napis(l.comment),trener:napis(l.coach_comment),wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
-        brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg},{stan:bieg?'czeka':'historia'})
+        brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg},{stan:wynik==='pytanie'?wynik:bieg?'czeka':'historia'})
     }
-    // Para, której zasada nie łączy, przechodzi jako dwa treningi. Osoba dostaje ją do sprawdzenia, niczego nie zgadujemy.
-    for(const grupa of grupuj(doDziennika,x=>x.dz).values())for(let i=0;i<grupa.length;i++)for(let j=i+1;j<grupa.length;j++){
-      const [a,b]=[grupa[i],grupa[j]],nakladaja=Math.abs(a.utc-b.utc)<=2*MIN||a.utc<b.utc+b.czas*1000&&b.utc<a.utc+a.czas*1000
-      const f=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
-      const reczny=[a,b].some(x=>x.dostawca==='biegamy'&&x.zrodlo==='recznie')
-      if(nakladaja||reczny&&km01(a.metry/1000)===km01(b.metry/1000)&&czasZgodny(f(a.czas),f(b.czas)))uwagi.podejrzanePary.push({osoba:ath,dzien:a.dz,treningi:[a.trening,b.trening],metry:[a.metry,b.metry],nakladaja})
+    // Historia przechodzi co do kilometra taka, jaka była w starej aplikacji. O zapisy, które wyglądają na powtórzenie, pytamy osobę.
+    doDziennika.sort((a,b)=>a.utc-b.utc)
+    for(let i=0;i<doDziennika.length;i++)for(let j=i+1;j<doDziennika.length&&doDziennika[j].utc-doDziennika[i].utc<=2*DOBA+doDziennika[i].czas*1000;j++){
+      const [a,b]=[doDziennika[i],doDziennika[j]],zReki=[a,b].filter(x=>x.start==='dzien').length
+      if(porownaj(a,b)!=='inny'&&(!zReki||(zReki===1?wyrazne(a,b):Math.abs(a.metry-b.metry)<=50&&Math.abs(a.czas-b.czas)<=5)))pary.push({osoba:ath,treningi:[a.trening,b.trening]})
     }
     biegi.set(ath,doDziennika)
   }
@@ -435,7 +441,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
   if(los.length!==ile)throw blad(500,'Bez losu zostało rekordów: '+(ile-los.length))
   return {teraz,dzis,godziny:godz,osoby:[...osoby.values()].map(({wiersz,...o})=>o),losOsoby,historia,biegi,plan,
     odznaki:new Map([...odznaki].map(([k,m])=>[k,[...m].map(([id,czas])=>({id,czas})).sort((a,b)=>a.czas-b.czas||a.id.localeCompare(b.id))])),
-    relacje,wpisy,komentarze,brawa,pojedynki,wydarzenia,los,uwagi}
+    relacje,wpisy,komentarze,brawa,pojedynki,wydarzenia,los,uwagi,pary}
 }
 export function zestawienie(p){
   const wynik={}

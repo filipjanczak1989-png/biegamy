@@ -61,13 +61,23 @@ biegamy-one gotowosc beta
 
 Licznik jest jeden i prowadzi go stara aplikacja. Zegarek tam połączony zasila go sam, także wtedy, gdy ktoś na co dzień biega już z One. One pokazuje przy trwającej akcji odnośnik do żywego licznika, a nie własną liczbę.
 
-Brakować może tylko tego, co zna samo One, na przykład biegu z pliku GPX. Raz przed finałem:
+Brakować może tylko tego, co zna samo One, na przykład biegu z pliku GPX. Co kilka dni, a na pewno w ostatnim dniu akcji i następnego dnia:
 
 ```bash
 biegamy-one przejscie beta licznik
 ```
 
-Polecenie zapisuje plik SQL z brakującymi biegami i nic nie wykonuje. Bieg, który obie aplikacje dostały osobno, liczy się raz. Plik uruchamiasz sam w edytorze SQL, drugi raz nie dopisze nic. Potrzebna jest do tego rola tylko do odczytu w starej bazie (`biegamy-one przejscie beta rola`), czyli osobna zgoda z `przejscie/DZIEN-PRZEJSCIA.md`.
+Polecenie zapisuje plik SQL i nic nie wykonuje. Plik uruchamiasz sam w edytorze SQL, drugi raz nie dopisze nic. Polecenie mówi trzy rzeczy:
+
+- **ile dopisze** i ile wyłączy, bo stara aplikacja dostała ten sam bieg z zegarka później,
+- **ile czeka.** Bieg podobny do wpisu ze starej aplikacji może być tym samym treningiem albo drugim tego dnia. Wie to tylko zawodnik. Pytanie dostaje przy `przejscie beta wczytaj`, a do odpowiedzi trening liczy się raz,
+- **co widzi podwójnie w starej bazie.** To Twoja decyzja, plik tego nie rusza.
+
+Gdy na końcu pliku jest mniej wierszy, niż miało być, ktoś w tym czasie dopisał trening. Uruchom `licznik` jeszcze raz.
+
+Dzień po końcu akcji to ostatnia chwila. Potem jej wynik jest historią i polecenie odmówi.
+
+Potrzebna jest do tego rola tylko do odczytu w starej bazie (`biegamy-one przejscie beta rola`), czyli osobna zgoda z `przejscie/DZIEN-PRZEJSCIA.md`.
 
 ## Gdy coś się stanie
 
