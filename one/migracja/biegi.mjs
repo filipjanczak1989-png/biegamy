@@ -88,12 +88,10 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   }
   // samotne: zna je tylko One. dawne: przeszły ze starej aplikacji i mają w niej swój rekord, więc licznika nie dotyczą.
   const samotne=treningi.filter(t=>t.stary===undefined&&t.x.metry>0),dawne=treningi.filter(t=>t.stary!==undefined&&t.klucz.startsWith('bieg/'))
-  // Kto uznał bieg za powtórzenie, a potem przywrócił go w dzienniku, zmienił zdanie: liczą się oba.
-  const slowo=(t,z)=>{const para=odp.para(t.konto,[t.klucz],z.klucze);return t.wrocil&&!z.odpada&&para?'osobne':para},roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
+  const slowo=(t,z)=>odp.para(t.konto,[t.klucz],z.klucze),roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
   for(const t of [...samotne,...dawne]){
-    const powtorka=odp.odpada(t.konto,[t.klucz])
-    t.wrocil=powtorka&&t.x.aktywny
-    t.odpada=powtorka&&!t.x.aktywny
+    // Kto uznał bieg za powtórzenie, a potem przywrócił go w dzienniku, zmienił zdanie i ten bieg znowu się liczy.
+    t.odpada=!t.x.aktywny&&odp.odpada(t.konto,[t.klucz])
     t.bliskie=(wolne.get(t.ath)??[]).filter(z=>Math.abs(z.utc-t.x.utc)<=4*DOBA+Math.max(z.czas??0,t.x.czas??0)*1000)
   }
   // Każda wersja się liczy: poprawiony albo schowany w One bieg to nadal ten sam bieg.

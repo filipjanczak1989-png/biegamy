@@ -25,11 +25,11 @@ const klub=(k,q,...a)=>{const db=new DatabaseSync(plikiW(k).klub);try{return db.
 const konto=(k,kto)=>klub(k,'SELECT konto FROM dawne_osoby WHERE zrodlo=?',ath(kto))[0].konto
 const wklad=(kto='ala',slug='dla-fabianka')=>Math.round(100*Number(s.pg.zapytaj(`select public.akcja_km_okna(id,start,(now() at time zone 'Europe/Warsaw')::date,array['${ath(kto)}']::uuid[]) km from public.akcje where slug='${slug}'`)[0].km))/100
 let numer=810000
-// Do poprawki z 1 grudnia stara aplikacja zapisywała polską godzinę biegu z zegarka tak, jakby była uniwersalna.
-const sekundy=t=>t?.split(':').reduce((a,x)=>a*60+Number(x),0)??0,polska=ms=>chwila(new Date(ms).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw'}).replace(' ','T')+'Z')+ms%1000
+// Do poprawki z 1 grudnia stara aplikacja zapisywała godzinę miejsca, w którym ktoś biegł, tak jakby była uniwersalna.
+const sekundy=t=>t?.split(':').reduce((a,x)=>a*60+Number(x),0)??0,miejscowa=(ms,strefa)=>chwila(new Date(ms).toLocaleString('sv-SE',{timeZone:strefa}).replace(' ','T')+'Z')+ms%1000
 // Aktywność o znanym numerze stara baza przyjmuje raz (indeks training_logs_external_uniq), tak jak funkcja, której zgłasza ją intervals.icu.
-function stary({kto='ala',km,czas=null,start,zegarek=false,nr='i'+(numer+1),typ='Spokojny'}){
-  const id=uid(++numer),zapisano=start+sekundy(czas)*1000+20*MIN,godzina=zegarek&&zapisano<NAPRAWA?polska(start):start
+function stary({kto='ala',km,czas=null,start,zegarek=false,nr='i'+(numer+1),typ='Spokojny',strefa='Europe/Warsaw'}){
+  const id=uid(++numer),zapisano=start+sekundy(czas)*1000+20*MIN,godzina=zegarek&&zapisano<NAPRAWA?miejscowa(start,strefa):start
   s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type)
     select '${id}','${ath(kto)}','${typ}',${km},${czas===null?'null':`'${czas}'`},'${iso(godzina)}','${iso(zapisano)}','${zegarek?'intervals':'manual'}','${zegarek?'intervals':'app'}','${zegarek?nr:'app-'+numer}',${zegarek?"'Run'":'null'}
     where not exists (select 1 from public.training_logs where athlete_id='${ath(kto)}' and external_source='intervals' and external_id='${zegarek?nr:''}')`)
@@ -595,7 +595,7 @@ test('próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokła
     if(i%krok===0)doLicznika(k)
     b.sposob=b.zrodla==='oba'&&b.zegarek&&los()<.4?'ten sam numer':ze(['zegarek','z ręki','z ręki'])
     const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:b.strefa})
-    if(b.sposob!=='z ręki')b.stary=stary({kto,km:Math.round(okolo(b.metry,.02)/10)/100,czas:zegar(b.ruch),zegarek:true,...(b.sposob==='ten sam numer'?{start:b.utc,nr:b.klucz.split('\n')[1]}:{start:b.start+Math.round((los()*2-1)*80)*1000})})
+    if(b.sposob!=='z ręki')b.stary=stary({kto,km:Math.round(okolo(b.metry,.02)/10)/100,czas:zegar(b.ruch),zegarek:true,strefa:b.strefa,...(b.sposob==='ten sam numer'?{start:b.utc,nr:b.klucz.split('\n')[1]}:{start:b.start+Math.round((los()*2-1)*80)*1000})})
     // Człowiek zaokrągla, czasem nie wpisuje czasu, a datę bierze ze startu albo z mety. Godzina to południe.
     else b.stary=stary({kto,km:ze([Math.round(b.metry/100)/10,Math.round(b.metry/500)/2]),czas:ze([zegar(b.ruch),zegar(b.czas),null]),start:chwila(dzien(ze([b.start,b.start+b.czas*1000]))+'T12:00:00+01:00')})
   }

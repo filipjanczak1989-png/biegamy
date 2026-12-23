@@ -24,7 +24,7 @@
 4. **Przełączenie na One.**
 5. **Zapis do starej bazy przy powrocie.** Plik SQL, który uruchamiasz sam.
 
-**Kiedy.** Najprościej po zebraniu 12 500 km dla Fabianka. Licznik prowadzi stara baza i tak zostaje do końca akcji. Zegarek połączony w starej aplikacji zasila go sam, także po przełączeniu na One, bo trening zgłasza serwer intervals.icu, a nie strona. Brakować będzie tylko tego, co zna samo One: biegu z telefonu, z pliku GPX i z zegarka połączonego wyłącznie w One. Dopisuje je `biegamy-one przejscie beta licznik`, każdy trening raz. Odznaki akcji przyznają za to tylko ekrany starej aplikacji, dlatego mimo wszystko polecam zaczekać.
+**Kiedy.** Najprościej po zebraniu 12 500 km dla Fabianka. Licznik prowadzi stara baza i tak zostaje do końca akcji. Zegarek połączony w starej aplikacji zasila go sam, także po przełączeniu na One, bo trening zgłasza serwer intervals.icu, a nie strona. Brakować będzie tylko tego, co zna samo One: biegu z telefonu, z pliku GPX i z zegarka połączonego wyłącznie w One. Dopisuje je `biegamy-one przejscie beta licznik`, każdy trening raz. O treningi, które mogą się powtarzać, One pyta zawodników. Odznaki akcji przyznają za to tylko ekrany starej aplikacji, dlatego mimo wszystko polecam zaczekać.
 
 ## Tydzień wcześniej
 
@@ -91,7 +91,7 @@ select jobname, cron.alter_job(jobid, active := false) from cron.job where jobna
 
 Na koniec sam: otwórz ikonę na telefonie, sprawdź swoje treningi i rolę trenera, połącz zegarek.
 
-**Następnego dnia** jeszcze raz `eksport` i `wczytaj`. To dogrywka: dopisze to, co ktoś zapisał w starym ekranie otwartym przed przełączeniem. Niczego nie powtórzy.
+**Następnego dnia** jeszcze raz `eksport` i `wczytaj`. To dogrywka: dopisze to, co ktoś zapisał w starym ekranie otwartym przed przełączeniem. Niczego nie powtórzy. Zapis podobny do biegu z One poczeka, aż zawodnik odpowie w Moim koncie, czy to ten sam trening.
 
 ## Powrót do starej aplikacji
 

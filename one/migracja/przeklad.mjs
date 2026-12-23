@@ -83,11 +83,12 @@ export function godzinyZegarka(logi,wymuszone=null){
 export function zapisStary(l,godz){
   const zapis=ms(l.logged_at),metry=wymiar(l.distance_km),zegarek=l.source==='intervals',zTempa=czasS(l.duration)===null&&czasS(l.pace)&&metry?Math.round(czasS(l.pace)*metry/1000):null,czas=czasS(l.duration)??zTempa
   let utc=zapis
-  if(zapis!==null&&zegarek&&godz.stan==='przesuniete'&&(ms(l.created_at)??Infinity)<godz.granica){
+  const bezStrefy=zapis!==null&&zegarek&&godz.stan==='przesuniete'&&(ms(l.created_at)??Infinity)<godz.granica
+  if(bezStrefy){
     const t=lokalnyNaChwile(new Date(zapis).toISOString().slice(0,19))
     if(Number.isFinite(t))utc=t
   }
-  return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',rodzaj:rodzaj(l.training_type)}
+  return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',bezStrefy,rodzaj:rodzaj(l.training_type)}
 }
 
 const RODZAJ_PLANU={'spokojny':'Spokojny bieg','bieg spokojny':'Spokojny bieg','regeneracja':'Spokojny bieg','wybieganie':'Długi bieg','długi':'Długi bieg','tempo':'Bieg ciągły',
