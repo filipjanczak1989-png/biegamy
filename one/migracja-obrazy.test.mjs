@@ -37,6 +37,8 @@ test('paczka zdjęć: tylko zatwierdzone i tylko osób, które przechodzą. Nazw
   const z=zmiana=>({...A.paczka,dane:{...A.paczka.dane,wpisy:A.paczka.dane.wpisy.map(x=>x.id===zdjecie.id?{...x,...zmiana}:x)}}),pliki=[[KUBELKI.zdjecia,zdjecie.zdjecie_sciezka,JPEG]]
   for(const zmiana of [{zdjecie_status:'odrzucone'},{ukryty_at:'2026-12-01T10:00:00Z'},{zdjecie_sciezka:ath('ala')+'/'+uid(77)+'.jpg'},{zdjecie_sciezka:'../../etc/passwd'}])
     assert.deepEqual(spakuj(z(zmiana),pobrane(pliki)).w,{zdjecia:0,awatary:0,brakZdjec:0,odrzucone:0},JSON.stringify(zmiana))
+  const darka=ath('darek')+'/'+uid(76)+'.jpg'
+  assert.equal(spakuj(z({athlete_id:ath('darek'),zdjecie_sciezka:darka}),pobrane([[KUBELKI.zdjecia,darka,JPEG]])).w.zdjecia,0,'autor wpisu nie przechodzi do One')
 })
 
 test('paczka zdjęć: brak pliku widać od razu, a dowiązania i podmieniony plik zatrzymują pracę',{skip:pomin},async()=>{

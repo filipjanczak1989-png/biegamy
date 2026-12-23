@@ -36,8 +36,10 @@ const H=3600000
 // kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
 // beta: nazwa środowiska na ekranach. Poza próbą nie ma zmyślonych biegów ani słów o danych testowych.
 // Regulamin i politykę widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
-export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
+  // Trwałość kopii i rejestru usunięć opiera się na tym, co daje Linux: zapis katalogu na dysk, numer uruchomienia maszyny, dowiązania wydań.
+  wymagaj(tryb==='proba'||process.platform==='linux',503,'Poza próbą One działa tylko na Linuksie')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
   const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
@@ -60,6 +62,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   // lokalizacja, musi ona potwierdzić rejestr po każdym uruchomieniu maszyny. Cały serwer mógł wrócić ze starego obrazu.
   const ponowione=przedStartem({katalog,kopie,klucz,zegar})
   if(ponowione)log('usuniecia-ponowione',{ile:ponowione})
+  if(lustro)rozruch??=biezacyRozruch()
   const pewnosc=()=>lustro?potwierdzonyStart(stanLustra(lustro),czytajRejestr(kopie,{klucz}),{rozruch,teraz:zegar()}):{ok:true}
   const p=pewnosc()
   if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})

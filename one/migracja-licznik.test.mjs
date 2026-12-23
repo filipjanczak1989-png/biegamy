@@ -1,11 +1,13 @@
 import test,{after,before,mock} from 'node:test'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {jestPostgres} from './supabase-test/postgres.mjs'
 import {plikiW} from './hosting/kopie.mjs'
 import {opisAktywnosci,zegarekIntervals} from './convergence/intervals.mjs'
 import {rozstrzygnijKolizje} from '../supabase/functions/_shared/kolizja-importu.mjs'
+import {numerZOne,osobyZOne,treningiZOne} from './migracja/biegi.mjs'
 import {licznik} from './migracja/licznik.mjs'
 import {powrot} from './migracja/powrot.mjs'
 import {opis,rozlicz} from './migracja/rozliczenie.mjs'
@@ -56,6 +58,8 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
       const w=opisAktywnosci({id,type,distance,moving_time:3000,elapsed_time:3100,start_date:new Date(D1+12*H).toISOString(),start_date_local:new Date(D1+13*H).toISOString().slice(0,19),timezone:'Europe/Warsaw'},T)
       db.prepare('INSERT INTO intervals_aktywnosci(org,konto,id,stan,podpis,dzien,dane) VALUES(?,?,?,?,?,?,?)').run('biegamy',bartek,id,w.rodzaj,'x',w.dzien,JSON.stringify(w))
     }
+    // Marsz, który Bartek usunął już w intervals.icu.
+    db.exec("INSERT INTO intervals_aktywnosci(org,konto,id,stan,podpis,dzien,dane,brak) SELECT org,konto,'i9200006',stan,podpis,dzien,dane,1 FROM intervals_aktywnosci WHERE id='i9200003'")
     db.close()
   }
   staryWpis(730001,'ala',10.02,'55:00',D1+7*H,{nr:'i9100001'})
@@ -92,6 +96,17 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   assert.deepEqual([E.raport.dopisane,E.raport.poprawione,E.raport.doDecyzji.ukryteWOne.length],[0,1,1])
   s.pg.zapytaj(E.sql)
   assert.equal(Math.round((naLiczniku()-po)*100),-50)
+  // Ten sam bieg poprawiony po obu stronach: cudzej zmiany nikt nie nadpisuje, decyduje człowiek.
+  const wStarej=km=>s.pg.zapytaj(`update public.training_logs set distance_km=${km} where external_id='telefon-t2'`)
+  wStarej(5.3)
+  o=otworzOne(k,{zegar:()=>T+MIN})
+  await sesja(o,ala,async id=>{await o.uslugi.koryguj(o.p,id,{id:'t2',dostawca:'telefon',operacja:'dystans',metry:5200,wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
+  o.zamknij()
+  const obie=licznik({paczka:s.eksportuj(T).paczka,katalog:k,zegar:()=>T+MIN})
+  assert.deepEqual([obie.raport.poprawione,obie.raport.doDecyzji.zmienioneWObuMiejscach.length],[0,1])
+  s.pg.zapytaj(obie.sql)
+  assert.equal(Number(s.pg.zapytaj("select distance_km km from public.training_logs where external_id='telefon-t2'")[0].km),5.3)
+  wStarej(5.2)
 
   // Pełny powrót korzysta z tych samych zasad: bieg znany z zegarka nie wraca drugi raz, a podobny i ten sprzed akcji wracają.
   const F=s.eksportuj(T),p=powrot({paczka:F.paczka,katalog:k,zegar:()=>T+2*MIN})
@@ -105,12 +120,14 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   o=otworzOne(k,{zegar:()=>T+4*MIN})
   await sesja(o,ala,async id=>{await o.uslugi.koryguj(o.p,id,{id:'t1',dostawca:'telefon',operacja:'dystans',metry:7900,wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   o.zamknij()
+  // Ala wpisała ten bieg do starej aplikacji także ręcznie. W One nadal jest jeden.
+  staryWpis(729999,'ala',7.2,'39:50',D2+6*H)
   const biegow=()=>klub(k,'SELECT count(DISTINCT dostawca||id) n FROM przyjete_importy WHERE konto=?',ala)[0].n,bylo=biegow(),G=s.eksportuj(T)
   await wczytaj({paczka:G.paczka,katalog:k,zegar:()=>T+5*MIN})
   const r=rozlicz({paczka:G.paczka,katalog:k})
   assert.ok(r.ok,opis(r))
   assert.equal(biegow(),bylo+1,'dochodzi tylko podobny bieg 12 km, a 7,2 km z zegarka już nie')
-  assert.equal(r.liczby.treningi.juzWOne,1)
+  assert.equal(r.liczby.treningi.juzWOne,2)
   const slad=()=>JSON.parse(klub(k,"SELECT dane FROM dawne WHERE konto=? AND rodzaj='trening' AND id=?",ala,uid(730002))[0].dane)
   assert.deepEqual([slad().powod,slad().bieg??null],['juz-w-one',null],'treść starego wpisu zostaje w historii')
   o=otworzOne(k,{zegar:()=>T+6*MIN})
@@ -133,6 +150,22 @@ test('licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a z
   assert.equal(licz(zamknieta,{akcja:'dla-fabianka'}).raport.akcja,'dla-fabianka')
   assert.throws(()=>licz(z(a=>a.slug==='mikolajki'?{...a,koniec:null}:a)),/Trwa więcej niż jedna akcja/)
   assert.throws(()=>licz(z(a=>({...a,testowa:true}))),/Żadna akcja/)
+})
+
+test('ten sam trening w obu aplikacjach: sam dystans nie wystarcza, jeden stary rekord to jeden trening, a numer działa także po ręcznej zmianie',()=>{
+  const U=Date.parse('2026-12-20T07:00:00Z'),bieg=(id,utc,metry,czas)=>({konto:'k1',dostawca:'telefon',id,zapis:JSON.stringify({dostawca:'telefon',id,utc,metry,czas,ruch:czas,wersja:1,aktywny:true})})
+  const stary=(id,km,czas,dodatek)=>({id,athlete_id:'a1',training_type:'Spokojny',distance_km:km,duration:czas,logged_at:new Date(U).toISOString(),external_id:null,...dodatek})
+  const lacz=(biegi,stare)=>{const w=treningiZOne({d:{training_logs:stare},org:'biegamy',teraz:T,osoby:new Map([['k1',{ath:'a1'}]]),czytaj:(n,sql)=>sql.includes('FROM przyjete_importy')?biegi:[]});return [w.znane,w.podobne.length,w.nowe.length]}
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10')]),[['s1'],0,0])
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'1:10:00')]),[[],1,0],'pół godziny różnicy to inny trening')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400),bieg('2',U+6*H,8000,2400)],[stary('s1',8,'40:00')]),[['s1'],0,1],'dwa równe biegi, w starej bazie jeden')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary(numerZOne('bieg','biegamy','k1','telefon','1'),10,'55:00',{external_id:'telefon-1'})]),[[],0,0],'dopisany stąd i zmieniony ręcznie w starej aplikacji')
+})
+
+test('do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji',()=>{
+  const odcisk=sub=>createHash('sha256').update('podmiot\nbiegamy\n'+sub).digest('hex'),d={athletes:['s1','s2','s3'].map((sub,i)=>({id:'a'+(i+1),user_id:sub,created_at:'2026-01-0'+(i+1)}))}
+  const w=osobyZOne({d,org:'biegamy',czytaj:(n,sql)=>sql.includes('g_powiazania')?[{odcisk:odcisk('s1'),konto:'k1'},{odcisk:odcisk('s2'),konto:'k2'}]:sql.includes('g_migracje')?[{klucz:'osoba/'+odcisk('s3')}]:[{konto:'k1'},{konto:'k9'}]})
+  assert.deepEqual([[...w.osoby.keys()],w.usuniete,w.bezProfilu],[['k1'],['a3'],1],'k2 odszedł z organizacji, a3 usunął profil One, k9 nigdy nie był w starej aplikacji')
 })
 
 test('zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka',()=>{

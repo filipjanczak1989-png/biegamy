@@ -27,6 +27,8 @@ const K={wl:'kwwwwwwwwwww2',tr:'kttttttttttt2',a:A,b:B,mod:'kmmmmmmmmmmm2'}
 const JPEG=readFileSync(new URL('widoki/konta.jpg',import.meta.url))
 const TRESCI=['Osoba Usuwana','Wpis osoby usuwanej','Komentarz osoby usuwanej','Profil osoby usuwanej']
 const bajty=katalog=>Buffer.concat(readdirSync(katalog,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>readFileSync(join(f.parentPath,f.name))))
+// Bazę zawsze zamykamy: na Windows otwartej nie da się usunąć.
+const sql=(plik,q)=>{const db=new DatabaseSync(plik);try{db.exec(q)}finally{db.close()}}
 async function swiat(t){
   const s=srodowisko(t,{docelowy:true}),x={s,z:{},g:await s.start(),kopie:mkdtempSync(join(tmpdir(),'duchy-'))}
   t.after(()=>rmSync(x.kopie,{recursive:true,force:true}))
@@ -264,7 +266,7 @@ test('awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostaw
   assert.throws(()=>odtworz({kopia:zla,cel:join(kopie,'cel-zla')}),kod(409))
   const nieznana=join(kopie,'nieznana'),h=join(nieznana,'heritage.sqlite'),m=JSON.parse(readFileSync(join(k.katalog,'manifest.json'),'utf8'))
   cpSync(k.katalog,nieznana,{recursive:true})
-  new DatabaseSync(h).exec('CREATE TABLE cos_nowego(konto TEXT)')
+  sql(h,'CREATE TABLE cos_nowego(konto TEXT)')
   Object.assign(m.bazy.heritage,{sha256:createHash('sha256').update(readFileSync(h)).digest('hex'),bajty:readFileSync(h).length})
   writeFileSync(join(nieznana,'manifest.json'),JSON.stringify(m))
   assert.throws(()=>odtworz({kopia:nieznana,cel:join(kopie,'cel-nieznana')}),e=>e.kod===503&&/Mapa danych nie zna/.test(e.message))
@@ -293,7 +295,7 @@ test('cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go
   t.after(()=>rmSync(poza,{recursive:true,force:true}))
   const wyslano=()=>{mkdirSync(join(cel,'rejestr'),{recursive:true});writeFileSync(join(cel,'rejestr',nazwaRejestru(glowa(czytajRejestr(kp,{klucz:bk})),bk)),'zaszyfrowane')}
   mkdirSync(bazy)
-  for(const n of BAZY)new DatabaseSync(x.pliki[n]).exec("VACUUM INTO '"+join(bazy,n+'.sqlite')+"'")
+  for(const n of BAZY)sql(x.pliki[n],"VACUUM INTO '"+join(bazy,n+'.sqlite')+"'")
   zapiszRejestr(kp,[],{klucz:bk})
   const opcje=o=>({kluczKopii:klucz,lustro:join(robocze,'stan.json'),rozruch:'rozruch-1',...o}),potwierdz=rozruch=>potwierdzStart({kopie:kp,robocze,cel,klucz:bk,rozruch})
   // Nikt jeszcze nie potwierdził rejestru po tym uruchomieniu maszyny.
@@ -331,7 +333,7 @@ test('potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer 
   const x=await swiat(t),{kopie}=x,klucz='cd'.repeat(32),bk=Buffer.from(klucz,'hex'),poza=mkdtempSync(join(tmpdir(),'poza-')),robocze=join(poza,'robocze'),cel=join(poza,'druga'),bazy=join(poza,'bazy'),kp=join(poza,'kopie'),dziennik=[]
   t.after(()=>rmSync(poza,{recursive:true,force:true}))
   mkdirSync(bazy)
-  for(const n of BAZY)new DatabaseSync(x.pliki[n]).exec("VACUUM INTO '"+join(bazy,n+'.sqlite')+"'")
+  for(const n of BAZY)sql(x.pliki[n],"VACUUM INTO '"+join(bazy,n+'.sqlite')+"'")
   zapiszRejestr(kp,[],{klucz:bk})
   const potwierdz=o=>potwierdzStart({kopie:kp,robocze,cel,klucz:bk,rozruch:'r1',...o}),opcje=o=>({kluczKopii:klucz,lustro:join(robocze,'stan.json'),rozruch:'r1',pisz:w=>dziennik.push(w.co),...o})
   // Kontener wraca do starego obrazu bez nowego rozruchu jądra. Zostaje potwierdzenie sprzed kilku godzin.
@@ -416,7 +418,7 @@ test('zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadra
   assert.equal((await probaStartu(t,s.katalog,kopie,{zbadaj:()=>glowa(czytajRejestr(kopie)).numer})).wynik,1)
 })
 
-test('wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej',async t=>{
+test('wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej',{skip:process.platform==='win32'&&'wydania przełącza dowiązanie, a to działa tylko na serwerze z Linuksem'},async t=>{
   const x=await swiat(t),{s,kopie}=x,sha='c'.repeat(40),baza=join(kopie,'..','baza-'+Date.now())
   t.after(()=>rmSync(baza,{recursive:true,force:true}))
   mkdirSync(join(baza,'wydania',sha),{recursive:true})
@@ -424,7 +426,7 @@ test('wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi
   await x.usun('a')
   await s.stop()
   // Nowe wydanie zmieniło budowę jednej z baz, więc stary kod musi dostać dane z kopii.
-  new DatabaseSync(x.pliki.heritage).exec('PRAGMA user_version=77')
+  sql(x.pliki.heritage,'PRAGMA user_version=77')
   const usluga={stop(){},start(){},stan:async()=>({commit:sha,stan:'ok'})}
   const w=await cofnij({baza,sha,bazy:s.katalog,kopie,usluga,kopia:przed.katalog,zDanymi:true})
   assert.deepEqual([w.wynik,w.bazy.zmienione],['cofniete',['heritage']])
@@ -433,7 +435,7 @@ test('wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi
   // Odłożone nowsze bazy też są czyszczone, gdy ktoś usunie konto później.
   const odlozone=join(kopie,w.bazy.odlozone)
   assert.ok(bajty(odlozone).includes('Wpis zostaje'))
-  new DatabaseSync(join(odlozone,'heritage.sqlite')).exec('PRAGMA user_version=0')
+  sql(join(odlozone,'heritage.sqlite'),'PRAGMA user_version=0')
   assert.ok(oczyscKopie({cel:kopie,konta:[B]}).oczyszczone>=2)
   assert.ok(!bajty(odlozone).includes('Wpis zostaje'))
 })

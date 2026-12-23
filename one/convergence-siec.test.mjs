@@ -24,6 +24,7 @@ async function moduly(adres,start,dynamiczne){
   }
   return zrobione
 }
+const tylkoLinux=process.platform==='win32'&&'izolacja prób przeglądarki korzysta z powłoki i procesów Linuksa'
 test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna aplikacja',async t=>{
   const samo=serwer().listen(0,'127.0.0.1')
   t.after(()=>{samo.closeAllConnections();samo.close()})
@@ -65,7 +66,7 @@ test('klasyfikacja hostów: produkcja i CDN są nieoczekiwane, lista dozwolonych
   assert.equal(klasyfikuj('zlygoogle.com.example'),'nieoczekiwany')
 })
 
-test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija pośrednika',async t=>{
+test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija pośrednika',{skip:tylkoLinux},async t=>{
   const lokalny=http.createServer((q,r)=>r.end('ok')).listen(0,'127.0.0.1')
   await once(lokalny,'listening')
   const dir=mkdtempSync(join(tmpdir(),'siec-test-'))
@@ -104,7 +105,7 @@ test('kopia oryginalnego wejścia podawana próbie nie zawiera wskazówek połą
   assert.match(readFileSync(new URL('./oryginal.mjs',import.meta.url),'utf8'),/preconnect\|dns-prefetch\|preload\|prefetch/)
 })
 
-test('zawieszona próba kończy się błędem po limicie razem z procesami potomnymi',async t=>{
+test('zawieszona próba kończy się błędem po limicie razem z procesami potomnymi',{skip:tylkoLinux},async t=>{
   const dir=mkdtempSync(join(tmpdir(),'siec-limit-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const pid=join(dir,'pid'),zyje=()=>{

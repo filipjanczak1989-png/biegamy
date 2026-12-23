@@ -420,6 +420,7 @@ test('nadzór: druga lokalizacja i świadek usunięć mają swoje terminy',t=>{
 })
 
 // Wydania próbne to cienkie katalogi, które uruchamiają prawdziwego gospodarza z tego repozytorium.
+const tylkoSerwer=process.platform==='win32'&&'wydania przełącza dowiązanie, a to działa tylko na serwerze z Linuksem'
 const A='a'.repeat(40),B='b'.repeat(40),C='c'.repeat(40),D='d'.repeat(40)
 const sqlite=(plik,zmiana)=>`{const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(k.katalog+'/${plik}.sqlite');db.exec(${JSON.stringify(zmiana)});db.close()}`
 async function hosting(t){
@@ -464,7 +465,7 @@ process.on('message',()=>process.send(u.kopia('na-zadanie')))`)
   const zaloz=async()=>(await wejscie(zywa.start.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoby[1]),nazwa:'Wiola'})).s
   return {dir,bazy,kopie,wydanie,usluga,o,nazwa,zaloz,stan:()=>usluga.stan()}
 }
-test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przełączeniem kodu',async t=>{
+test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przełączeniem kodu',{skip:tylkoSerwer},async t=>{
   const h=await hosting(t)
   h.wydanie(A)
   h.wydanie(B)
@@ -496,7 +497,7 @@ test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przeł
   assert.deepEqual((await h.stan()).stan,'ok')
 })
 
-test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego wydania, dopiero potem zatrzymanie',async t=>{
+test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego wydania, dopiero potem zatrzymanie',{skip:tylkoSerwer},async t=>{
   const h=await hosting(t),wersja=()=>{const db=new DatabaseSync(plikiW(h.bazy).serie,{readOnly:true});try{return db.prepare('PRAGMA user_version').get().user_version}finally{db.close()}}
   h.wydanie(A)
   // B działa i zmienia wersję jednej z baz. A takiej już nie otworzy.
@@ -519,7 +520,7 @@ test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego 
   assert.equal(oPowrocie(c),null)
 })
 
-test('wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka',async t=>{
+test('wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka',{skip:tylkoSerwer},async t=>{
   const h=await hosting(t),obca=sqlite('klub',"ALTER TABLE zdarzenia ADD COLUMN tajne TEXT")
   h.wydanie(A)
   h.wydanie(B,'',obca)

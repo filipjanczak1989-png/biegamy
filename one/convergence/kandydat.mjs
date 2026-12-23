@@ -18,6 +18,11 @@ export const ZRODLA=[
   {nazwa:'Zero Ghosts z niezależnym PASS',galaz:'codex/biegamy-convergence-lab',sha:'9404d5633fc8573fb57ed703d786f0475c85f24e'},
   {nazwa:'main z ochroną Pages (PR #10)',galaz:'main',sha:'22628977d5c07ebfe076df56ca3941b028d823cc'},
   {nazwa:'kandydat RC1',galaz:'codex/biegamy-convergence-lab',sha:'5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9'},
+  {nazwa:'nominowany RC2',galaz:'codex/biegamy-convergence-lab',sha:'a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'},
+  {nazwa:'poprawki po audycie RC2',galaz:'codex/biegamy-rc2-poprawki',sha:'686d5060857969024ea64c871b04193ae2d828fc'},
+  {nazwa:'przejście z BiegaMy.run',galaz:'codex/biegamy-migration-ready',sha:'10d65d1dc6519211ec317af05275019fc91229f9'},
+  {nazwa:'Heritage Complete',galaz:'codex/heritage-complete',sha:'cdb18c33d9efd84ce556fa0a1cf448b7f4936f9e'},
+  {nazwa:'Real Athlete III',galaz:'codex/real-athlete-iii-tests',sha:'234374c34a2b0702e268b54719da7bd76dc205a2'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -74,8 +79,8 @@ export const BRAMKI=[
   {nazwa:'bramka Beta Astry Cloud',polecenie:node('one/convergence/siec.mjs','--',...node('one/heritage/beta.mjs')),
     dowod:log=>{const ok=(log.match(/^\S+ OK$/gm)??[]).length;return {ok:ok===8&&/^proba OK$/m.test(log)&&/nieoczekiwane hosty 0/.test(log),wynik:ok+'/8'}}},
   {nazwa:'restart trzech procesów',polecenie:node('one/odbior-restart.mjs'),dowod:zawiera(/^OK: trzy procesy.+$/m)},
-  {nazwa:'aktualizacja z Convergence III, RC1 i Zero Ghosts, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
-    dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===3,wynik:ok+'/3'}}},
+  {nazwa:'aktualizacja z Convergence III, RC1, Zero Ghosts i RC2, powrót',polecenie:node('one/convergence/proba-aktualizacji.mjs'),
+    dowod:log=>{const ok=(log.match(/^OK · bazy z .+$/gm)??[]).length;return {ok:ok===4,wynik:ok+'/4'}}},
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},

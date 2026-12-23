@@ -23,7 +23,7 @@ export const RETENCJA_REJESTRU=90
 const NAZWA=/^kopia-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(\d{3})Z-[0-9a-f]{4}$/
 export const plikiW=katalog=>Object.fromEntries(BAZY.map(n=>[n,join(katalog,n+'.sqlite')]))
 const skrotPliku=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
-// One pracuje na Linuksie, ale próby odbywają się też na Windows. Tam nie da się wymusić zapisu katalogu ani pliku otwartego tylko do czytania.
+// Na Windows odbywają się wyłącznie próby (gospodarz.mjs). Tam wymuszenie zapisu wymaga uchwytu z prawem zapisu, a katalogu nie da się wymusić wcale.
 const WINDOWS=process.platform==='win32'
 function naDysk(p){
   if(WINDOWS&&statSync(p).isDirectory())return
@@ -237,7 +237,10 @@ export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=n
   // mówimy o tym. O skasowaniu decyduje człowiek albo termin w posprzataj.
   for(const katalog of odlozone(cel))try{
     // Po nagłym wyłączeniu obok bazy leży niedokończony zapis. Zwykłe otwarcie go cofa.
-    for(const p of Object.values(plikiW(katalog)))if(existsSync(p+'-journal'))new DatabaseSync(p).prepare('SELECT count(*) FROM sqlite_master').get()
+    for(const p of Object.values(plikiW(katalog)))if(existsSync(p+'-journal')){
+      const db=new DatabaseSync(p)
+      try{db.prepare('SELECT count(*) FROM sqlite_master').get()}finally{db.close()}
+    }
     if(duchy(join(katalog,'genesis.sqlite'),usuniete).length){
       usunPonownie(plikiW(katalog),usuniete,zegar)
       wynik.oczyszczone++

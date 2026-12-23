@@ -1,6 +1,6 @@
 // Próba aktualizacji i powrotu: pliki SQLite zapisane przez poprzedni checkpoint otwiera bieżący kod.
 //   node one/convergence/proba-aktualizacji.mjs [poprzedni commit]
-// Bez argumentu: Convergence III, kandydat RC1 i checkpoint Zero Ghosts odebrany przez Astrę Cloud.
+// Bez argumentu: Convergence III, kandydat RC1, checkpoint Zero Ghosts odebrany przez Astrę Cloud i nominowany RC2.
 // Poprzedni kod pochodzi z historii repozytorium. Brak tego commitu to błąd, nie pominięcie.
 // Dane syntetyczne, katalog tymczasowy, wyłącznie 127.0.0.1.
 import assert from 'node:assert/strict'
@@ -13,7 +13,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {okrazenia,plik,zatwierdzenie,zlecenie,DOPUSZCZENIE} from './fit-probny.mjs'
 
-const POPRZEDNIE=['ab8b250dd34379470f20c5605ef67dfbc36fe36f','5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9','9404d5633fc8573fb57ed703d786f0475c85f24e']
+const POPRZEDNIE=['ab8b250dd34379470f20c5605ef67dfbc36fe36f','5a5bc2ea0de7ed5e38bf42a8dbe8fa1bb364a4f9','9404d5633fc8573fb57ed703d786f0475c85f24e','a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da']
 const OSOBY=[['ania','bm','tomasz'],['ela','bm','tomasz'],['iga','las','marta']]
 const plikProby=fileURLToPath(import.meta.url),glowny=fileURLToPath(new URL('../../',import.meta.url))
 const [,,polecenie,korzen,dir]=process.argv
