@@ -17,8 +17,15 @@ const KANARKI=['Kanarek Pierwszy','Kanarek Drugi','kanarek cofnięcia','kanarek 
   skrot(kanon(['zmienKonto',{id:'ola',nazwa:'Kanarek Drugi'}])),skrot('Kanarek Pierwszy'),'c'.repeat(64)]
 function swiat(t){
   const dir=mkdtempSync(join(tmpdir(),'usuwanie-'))
-  t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const x={dir,plik:join(dir,'genesis.sqlite'),czas:t0}
+  x.zamknij=()=>{
+    x.g?.zamknij()
+    x.g=null
+  }
+  t.after(()=>{
+    x.zamknij()
+    rmSync(dir,{recursive:true,force:true})
+  })
   x.otworz=opcje=>x.g=genesis(x.plik,{zegar:()=>x.czas++,...opcje})
   const g=x.otworz()
   g.utworzKonto(SYSTEM,{id:'ola',nazwa:'Kanarek Pierwszy'},'k-ola')
@@ -57,7 +64,7 @@ test('usunięcie konta: treść osobowa znika z pliku co do bajtu, dziennik i pr
   assert.ok(!bajty(x).includes(skrot(kanon(['zmienKonto',{id:'ola',nazwa:'Kanarek Drugi'}]))),'skrót żądania bez soli też nie')
   const w=g.usunKonto('ola',JA,'usun-1')
   assert.equal(w.powtorzenie,false)
-  g.zamknij()
+  x.zamknij()
   const po=bajty(x)
   for(const k of KANARKI)assert.ok(!po.includes(k),'po usunięciu nie ma: '+k)
   for(const k of ['Ewa Zostaje','Tomasz Zostaje','Iza Zostaje','powód Izy zostaje',odcisk('sub-iza'),'d'.repeat(64)])assert.ok(po.includes(k),'cudza treść zostaje: '+k)
@@ -188,7 +195,7 @@ test('usunięte konto nie wraca: ani przez polecenia, ani przez stare klucze, an
 
 test('awaria w trakcie usuwania niczego nie zostawia w połowie',t=>{
   const x=swiat(t)
-  x.g.zamknij()
+  x.zamknij()
   for(const miejsce of ['przed-commit','konto.usuniete','relacja.zakonczona']){
     let awaria=true
     const g=x.otworz({punkt:p=>{if(awaria&&p===miejsce)throw Error('awaria')}})
@@ -197,7 +204,7 @@ test('awaria w trakcie usuwania niczego nie zostawia w połowie',t=>{
     assert.deepEqual([g.stan().nr,sql(x,'SELECT count(*) n FROM g_tresci')[0].n,g.kontekst('ola').nazwa],[nr,tresci,'Kanarek Drugi'])
     awaria=false
     assert.ok(g.sprawdz().ok)
-    g.zamknij()
+    x.zamknij()
   }
 })
 
@@ -224,7 +231,7 @@ test('manipulacja treścią obok dziennika jest wykrywana',t=>{
   const x=swiat(t)
   x.g.usunKonto('ola',JA)
   x.g.utworzKonto(SYSTEM,{id:'nowa',nazwa:'Nowa Osoba'},'k-nowa')
-  x.g.zamknij()
+  x.zamknij()
   const zlosliwe={
     'brak tresci':["DELETE FROM g_tresci WHERE wartosc='Iza Zostaje'","DELETE FROM g_tresci WHERE pole='zadanie' AND nr=(SELECT nr FROM g_zdarzenia WHERE podmiot='iza' AND typ='konto.utworzone')",
       // Treść konta założonego po usunięciu innego konta nie ma usprawiedliwienia w tamtym usunięciu.

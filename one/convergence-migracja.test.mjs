@@ -13,6 +13,13 @@ import {dane} from './dane.mjs'
 const t0=Date.parse('2026-12-21T12:00:00Z')
 const one=()=>({...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
 const her=()=>({...zHeritage({org:'proba',nazwa:'Laboratorium Heritage',wlasciciel:'solo',konta:['demo','b2','solo','b3','b4']}),syntetyczne:true})
+function tymczasowyGenesis(t){
+  // TestContext wykonuje after w kolejności zgłoszenia. Na Windows najpierw zamykamy SQLite.
+  let g
+  t.after(()=>g?.zamknij())
+  g=otworz(plik(t))
+  return g
+}
 function plik(t){
   const d=mkdtempSync(join(tmpdir(),'migracja-'))
   t.after(()=>rmSync(d,{recursive:true,force:true}))
@@ -21,7 +28,7 @@ function plik(t){
 const otworz=(p,punkt)=>{let c=t0;return genesis(p,{zegar:()=>c++,punkt})}
 
 test('ponowienie i kolejność źródeł: identyfikatory, role i historia są zachowane',t=>{
-  const g=otworz(plik(t))
+  const g=tymczasowyGenesis(t)
   wykonaj(g,one())
   wykonaj(g,her())
   const stan=g.stan()
@@ -36,7 +43,7 @@ test('ponowienie i kolejność źródeł: identyfikatory, role i historia są za
   const p=platforma(daneOne(g,dane),()=>t0)
   for(const k of dane.konta)for(const r of k.role)assert.ok(p.otworz(k.id,r.org,r.rola),k.id+' '+r.org+'/'+r.rola)
   assert.deepEqual(g.historiaCzlonkostwa(SYSTEM,{org:'proba',konto:'b2'}).map(h=>h.typ),['czlonkostwo.nadane'])
-  const odwrotnie=otworz(plik(t))
+  const odwrotnie=tymczasowyGenesis(t)
   wykonaj(odwrotnie,her())
   wykonaj(odwrotnie,one())
   assert.deepEqual(odwrotnie.spis(SYSTEM),g.spis(SYSTEM))
@@ -46,7 +53,7 @@ test('ponowienie i kolejność źródeł: identyfikatory, role i historia są za
 })
 
 test('przerwanie w dowolnym miejscu: nic nie zostaje, ponowienie daje ten sam wynik co przebieg bez przerwy',t=>{
-  const wzorzec=otworz(plik(t))
+  const wzorzec=tymczasowyGenesis(t)
   const pelny=wykonaj(wzorzec,one())
   const cel=wzorzec.migawka()
   for(const po of [1,7,23,pelny.zdarzenia-1]){
@@ -91,7 +98,7 @@ test('konflikt źródła zatrzymuje całość, wycofanie przywraca kopię sprzed
 })
 
 test('zgody: tylko udokumentowane zakresy, reszta do potwierdzenia, nic nie jest rozszerzane przy ponowieniu',t=>{
-  const g=otworz(plik(t))
+  const g=tymczasowyGenesis(t)
   wykonaj(g,one())
   const zgody=()=>g.zgody(SYSTEM,{org:'bm',zawodnik:'b2'}).map(z=>z.zakres+':'+z.stan)
   assert.deepEqual(zgody(),['plan:udzielona','treningi:udzielona'])
