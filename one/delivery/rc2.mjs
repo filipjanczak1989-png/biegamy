@@ -7,6 +7,7 @@ import {promisify} from 'node:util'
 import {setTimeout as wait} from 'node:timers/promises'
 
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
+export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 export const atleta2Sha='f25ef11e8588801380e1c3efa0e6d0565962db58'
 export const atletaSha='3b90f72d9741fa2834be507c5e201a9394cc826c'
 function kopia(folder){
@@ -82,21 +83,40 @@ function przegladarka(profil,test,adres){
     })()`))throw Error('Nieznane konto')
     await czekaj(()=>js("!document.querySelector('form.logowanie')&&!!document.querySelector('header select')&&!!document.querySelector('main h1,main h2')"))
   }
-  return {chrome,cdp,js,wejdz}
+  async function trasa(){
+    const gotowy="!document.querySelector('nav').inert&&!document.querySelector('main').inert"
+    await czekaj(()=>js(gotowy))
+    if(!await js(`(()=>{
+      const e=document.querySelector('header select')
+      const profil=[...e.options].find(o=>o.textContent.endsWith('/ Zawodnik'))
+      if(!profil)return false
+      if(e.selectedIndex!==profil.index){
+        e.selectedIndex=profil.index
+        e.dispatchEvent(new Event('change'))
+      }
+      return true
+    })()`))throw Error('Brak profilu zawodnika')
+    await czekaj(()=>js(gotowy+"&&[...document.querySelectorAll('main button')].some(b=>b.textContent==='World')"))
+    await js("[...document.querySelectorAll('main button')].find(b=>b.textContent==='World').click()")
+    await czekaj(()=>js(gotowy+"&&!!document.querySelector('iframe[title=World][src]')"))
+    await js("document.querySelector('iframe[title=World]').scrollIntoView({block:'center'})")
+  }
+  return {chrome,cdp,js,wejdz,trasa}
 }
-export function laboratorium(profil,test=false,atleta=false){
+export function laboratorium(profil,test=false,atleta=false,world=false){
+  if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
   if(![false,true,'atleta2'].includes(atleta))throw Error('Nieznane wydanie')
   const druga=atleta==='atleta2'
-  const dir=druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
+  const dir=world?kopia('world2'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz(dir,druga?atleta2Sha:atleta?atletaSha:sha)
+    await sprawdz(dir,world?worldSha:druga?atleta2Sha:atleta?atletaSha:sha)
     const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
-    zegarek=!druga&&await wolny()
+    zegarek=!world&&!druga&&await wolny()
     const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(zegarek?['--zegarek','--port-8191']:[])],{
       cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
@@ -118,10 +138,11 @@ export function laboratorium(profil,test=false,atleta=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',world?'world2-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       await w.wejdz(kod)
+      if(world)await w.trasa()
       return w
     }catch(e){
       if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})

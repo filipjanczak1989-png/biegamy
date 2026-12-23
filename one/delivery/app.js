@@ -13,6 +13,9 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   rev=s.rev
+  $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
+  $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
+  $('info-world2').title=s.world2.sha
   $('atleta2').textContent=s.atleta2.dziala?'Wróć do Real Athlete II ↗':'Uruchom Real Athlete II ↗'
   $('info-atleta2').textContent='Testy na danych syntetycznych · bez zegarka · '+s.atleta2.sha.slice(0,8)
   $('atleta').textContent=s.atleta.dziala?'Wróć do Real Athlete ↗':'Uruchom Real Athlete ↗'
@@ -70,6 +73,7 @@ async function wykonaj(akcja,cicho=false){
   btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
+    if(!r.ok&&akcja==='world2'&&r.status===422)throw Error('Sprawdź instalację world2, wersję Node i pozostałe okna Centrum.')
     if(!r.ok&&akcja==='rc2'&&r.status===422)throw Error('Sprawdź, czy RC2 jest już otwarty w innym Centrum. Po zamknięciu odczekaj chwilę i spróbuj ponownie.')
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()

@@ -1,0 +1,7 @@
+﻿# Centrum II z World 2.0
+
+[Raport Real Athlete II](https://github.com/filipjanczak1989-png/biegamy/blob/44cadc79572d59185c294d30549e29c871665b0f/one/REAL-ATHLETE-II.md). Źródła Centrum II przed integracją dda1ae6186c0704271852554bde42507dcf79e78. Zmiany przeniesione z d42c48faaa547e733bc4bb3277d19dbddb3d63c5. Dotychczasowy skrót pozostaje na 3024ab44.
+
+Na stanowisku odbiorowym po zapewnieniu wolnego miejsca otwórz plik BiegaMy Centrum.vbs w one/delivery kopii centrum-ii. Wybierz Real Athlete II albo World 2.0. Katalogi real-athlete-ii, world2, astra-rc2 i rc2-a6ebcaa7 leżą obok centrum-ii. Podfolder one/.odbior nowego panelu zawiera 31 i 51 sprawdzonych plików WWW. Żadna baza nie była kopiowana.
+
+Windows, Node 24.12.0. Gra c00d8326e68544cc50f4811eabca2ad1615c21a9, osobny ograniczony checkout, 28 składników zgodnych, 21/21 testów node one/world/test.mjs. Test node --test one/delivery/world2.test.mjs na drzewie zmian Centrum przed commitem 1/1. Osobny profil, bez symulatora zegarka. Odmowa Origin, tokenu, rewizji, sprawdzenie błędnego SHA w funkcji kontrolnej. HTTP 200 po uruchomieniu, ponowienie i ta sama instancja. Przy starcie World pozostałe wydania pozostały zamknięte. Chrome headless pokazał aktywny start. Nie wykonano pomiaru sprzętowego, ręcznej próby czterech profili ani startu z pulpitu. Skrypt pomiar.mjs z instrukcji nie występuje jako narzędzie odbioru World w obu pobranych drzewach. Nie zmieniano progu pauzy.
