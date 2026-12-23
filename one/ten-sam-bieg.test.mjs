@@ -24,6 +24,8 @@ test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigd
   wObie(nowyJork,{...wStarej,metry:12000},'inny','inny dystans')
   wObie(wStarej,{...wStarej,utc:wStarej.utc-10*H},'inny','dwa biegi z tego samego zegarka mają to samo przesunięcie')
   wObie(z(wStarej.utc+20000,9000,2900),wStarej,'ten sam','w Polsce godzina się zgadza')
+  wObie(z(wStarej.utc+20000,9000,2900,{strefa:'Europe/Berlin'}),wStarej,'ten sam','w Berlinie jest ta sama')
+  wObie(z(wStarej.utc+20000,9000,2900,{strefa:'Asia/Tokyo'}),wStarej,'moze','w Tokio zgodność byłaby zbiegiem okoliczności')
   // Ultra: jeden zegarek mierzy czas z postojami, drugi w ruchu.
   wObie(z(U,100400,14.5*3600),z(U+MIN,101300,12.2*3600),'ten sam','ultra z postojami')
   wObie(z(U,100400,14.5*3600),z(U+50*MIN,97000,13*3600),'ten sam','drugi zegarek włączony na ultra po niecałej godzinie')
@@ -61,6 +63,11 @@ test('ten sam trening: progi, rodzaje i poszlaki',()=>{
     ['dzien','urzadzenie','podany','podany','urzadzenie','urzadzenie','urzadzenie','dzien'])
   // Podpowiedź: kopia zegarka z ręki. Dwa treningi na tej samej pętli w innym tempie nią nie są.
   assert.deepEqual([wyrazne(z(U,10020,3300),reka(U,10000,3310)),wyrazne(z(U,10020,3300),reka(U,10000,null)),wyrazne(z(U,12370,3920),reka(U,12000,3900)),wyrazne(z(U,10020,3300),reka(U,10000,2400))],[true,true,true,false])
+  // Tokio w listopadzie, w One wpisane z ręki czasem polskim: 20:08 dziesiątego. Zegarek ma w starej bazie 4:08 jedenastego.
+  const zTokio=z(Date.parse('2026-11-11T03:08:00Z'),21100,6700,{bezStrefy:true}),reczny=z(Date.parse('2026-11-10T19:10:00Z'),21200,6720,{start:'podany'})
+  assert.deepEqual([porownaj(reczny,zTokio),sasiedniDzien(reczny,zTokio),sasiedniDzien(reczny,{...zTokio,bezStrefy:false}),sasiedniDzien(reczny,{...zTokio,czas:9000})],['inny',true,false,false])
+  // Ultra: 14 godzin z postojami i 11 w ruchu to nadal może być ten sam bieg, wpisany pod dniem mety. Przy dziesiątce taka różnica czasu już nie.
+  assert.deepEqual([[100000,14,11],[10000,1.4,1.1]].map(([m,x,y])=>sasiedniDzien(z(U,m,x*3600),reka(U+26*H,m,y*3600))),[true,false])
   // Sąsiedni dzień liczy się tylko razem z dystansem i czasem.
   const poPolnocy=reka(U+26*H,10000,3300)
   assert.deepEqual([sasiedniDzien(z(U,10020,3300),poPolnocy),sasiedniDzien(z(U,10020,2500),poPolnocy),sasiedniDzien(z(U,10900,3300),poPolnocy),sasiedniDzien(z(U,10020,3300),z(U+26*H,10000,3300)),sasiedniDzien(z(U,10020,3300),reka(U+60*H,10000,3300))],

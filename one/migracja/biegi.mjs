@@ -77,21 +77,23 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const zajete=new Map(treningi.filter(t=>t.stary!==undefined).map(t=>[t.stary,t])),wolne=new Map(),kontoOsoby=new Map([...osoby].map(([k,o])=>[o.ath,k]))
   const numeryOne=new Set(treningi.filter(t=>t.x.dostawca==='intervals').map(t=>t.ath+'\n'+t.klucz.split('/').at(-1))),wlasne=new Set(treningi.map(t=>t.wlasny?.id))
   for(const l of d.training_logs){
-    const konto=kontoOsoby.get(l.athlete_id)
-    if(!konto||km01(l.distance_km)===null||String(l.training_type).startsWith('__badge__')||wlasne.has(l.id)||zajete.get(l.id)?.x.aktywny)continue
+    const konto=kontoOsoby.get(l.athlete_id),klucze=['stary/'+l.id],wDzienniku=!!zajete.get(l.id)?.x.aktywny
+    if(!konto||km01(l.distance_km)===null||String(l.training_type).startsWith('__badge__')||wlasne.has(l.id)||wDzienniku&&!odp.pytanoO(konto))continue
     // Druga kopia aktywności, którą One zna z numeru. Numer wystarcza, nie ma o co pytać.
     if(!zajete.has(l.id)&&l.external_source==='intervals'&&numeryOne.has(l.athlete_id+'\n'+l.external_id))continue
-    const z={...zapisStary(l,godz),l,klucze:['stary/'+l.id]}
+    const z={...zapisStary(l,godz),l,klucze,wDzienniku,pytany:odp.pytanoO(konto,klucze),odpada:!wDzienniku&&odp.odpada(konto,klucze)}
     if(z.utc===null)continue
-    z.odpada=odp.odpada(konto,z.klucze)
     wolne.set(l.athlete_id,[...(wolne.get(l.athlete_id)??[]),z])
   }
   // samotne: zna je tylko One. dawne: przeszły ze starej aplikacji i mają w niej swój rekord, więc licznika nie dotyczą.
   const samotne=treningi.filter(t=>t.stary===undefined&&t.x.metry>0),dawne=treningi.filter(t=>t.stary!==undefined&&t.klucz.startsWith('bieg/'))
-  const pytano=(t,z)=>odp.pytano(t.konto,[t.klucz],z.klucze),roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
+  const pytano=(t,z)=>odp.pytano(t.konto,[t.klucz],z.klucze)
+  // Jak daleko od siebie są dwa zapisy: dystans i, gdy oba go znają, czas z postojami albo w ruchu.
+  const roznica=(t,z)=>Math.abs(t.x.metry-z.metry)/z.metry+Math.min(...[t.x.czas,t.x.ruch].map(c=>c>0&&z.czas>0?Math.abs(c-z.czas)/z.czas:1))
   for(const t of [...samotne,...dawne]){
     // Kto uznał bieg za powtórzenie, a potem przywrócił go w dzienniku, zmienił zdanie i ten bieg znowu się liczy.
     t.odpada=!t.x.aktywny&&odp.odpada(t.konto,[t.klucz])
+    t.pytany=odp.pytanoO(t.konto,[t.klucz])
     t.bliskie=(wolne.get(t.ath)??[]).filter(z=>Math.abs(z.utc-t.x.utc)<=4*DOBA+Math.max(z.czas??0,t.x.czas??0)*1000)
   }
   // Każda wersja się liczy: poprawiony albo schowany w One bieg to nadal ten sam bieg.
@@ -99,7 +101,7 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const obok=(t,z)=>sasiedniDzien({...t.x,rodzaj:t.rodzaj},z)
   const znany=z=>{if(!zajete.has(z.l.id))w.znane.push(z.l.id)},polacz=(t,z)=>{(t.polaczone??=[]).push(z);z.wzial=true;znany(z)}
   // 1. Dwa urządzenia na jednej trasie. Najpierw biegi widoczne: schowany nie może zabrać rekordu temu, którym osoba go zastąpiła.
-  const otwarte=t=>t.odpada?[]:t.bliskie.filter(z=>!z.wzial&&!z.odpada&&z.l.id!==t.stary&&!pytano(t,z))
+  const otwarte=t=>t.odpada?[]:t.bliskie.filter(z=>!z.wzial&&!z.odpada&&!z.wDzienniku&&z.l.id!==t.stary&&!pytano(t,z))
   for(const t of [...samotne].sort((a,b)=>b.x.aktywny-a.x.aktywny))for(const z of otwarte(t))if(relacja(t,z)==='ten sam')polacz(t,z)
   for(const t of dawne)for(const z of otwarte(t))if(!zajete.has(z.l.id)&&relacja(t,z)==='ten sam'){z.wzial=true;znany(z);w.ukryte.push(z.l.id)}
   // 2. Słowo zawodnika. Każde powtórzenie w starej bazie zastępuje tam jeden z biegów, które osoba zostawiła, a które nie mają jeszcze pary.
@@ -118,7 +120,11 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   //    przyszedł wcześniej, albo taki, który osoba schowała.
   const zapytaj=(t,z)=>{t.watpliwy=z.watpliwy=true;w.pytania.push({konto:t.konto,one:t,stary:z})}
   for(const t of samotne)for(const z of otwarte(t))if((t.x.aktywny||!zajete.has(z.l.id))&&relacja(t,z)==='moze')zapytaj(t,z)
-  for(const t of samotne)if(t.x.aktywny&&!t.polaczone&&!t.watpliwy)for(const z of otwarte(t))if(!z.watpliwy&&obok(t,z))zapytaj(t,z)
+  // Sąsiedni dzień to słabsza poszlaka. Gdy o ten stary zapis pytamy już przy innym biegu, ten poczeka na tamtą odpowiedź, a pytanie nie rośnie.
+  // Po odpowiedzi „osobny” stary zapis jest już w dzienniku, ale ta druga para nadal czeka na swoje pytanie.
+  const poOdpowiedzi=t=>t.bliskie.filter(z=>z.wDzienniku&&(z.pytany||t.pytany)&&!pytano(t,z))
+  for(const t of samotne)if(t.x.aktywny&&!t.polaczone&&!t.watpliwy)for(const z of [...otwarte(t),...poOdpowiedzi(t)])if(obok(t,z)){if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)}
+  for(const t of samotne)t.watpliwy||=t.poczeka
   for(const t of dawne)for(const z of otwarte(t))if(!zajete.has(z.l.id)&&relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)
 
   w.polaczone=samotne.filter(t=>t.polaczone&&t.x.aktywny).length
