@@ -543,13 +543,21 @@ function noweZajecia(miejsca){
   const miejsce=miejsca.length>1?lista(r,'Sala',miejsca.map(m=>[m.id,m.nazwa])):{value:miejsca[0].id}
   przycisk(r,'Dodaj zajęcia',async()=>{
     if(![nazwa,godzina,limit].every(p=>p.reportValidity()))return 'Uzupełnij nazwę, godzinę i liczbę miejsc.'
-    try{await api('noweZajecia',{nazwa:nazwa.value.trim(),godzina:godzina.value,limit:limit.valueAsNumber,miejsce:miejsce.value})}
+    let utworzony
+    try{utworzony=await api('noweZajecia',{nazwa:nazwa.value.trim(),godzina:godzina.value,limit:limit.valueAsNumber,miejsce:miejsce.value})}
     catch(e){
       if(e.message==='400')return 'W nazwie użyj liter, cyfr, spacji i znaków . , ( ) + / -'
       if(e.message!=='409')throw e
       return 'Takie zajęcia o tej godzinie już są w grafiku.'
     }
     await pokaz()
+    const cykl=root.querySelector('.cykl-grafiku')
+    const wybor=cykl?.querySelector('select')
+    if(wybor&&Array.from(wybor.options).some(o=>o.value===utworzony.zajecia)){
+      wybor.value=utworzony.zajecia
+      cykl.open=true
+      cykl.querySelector('input[type=date]').focus()
+    }
     return 'Dodano zajęcia. Teraz wybierz dni, w których się odbywają.'
   },'glowny')
 }

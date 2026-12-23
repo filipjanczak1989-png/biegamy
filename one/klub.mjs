@@ -64,7 +64,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
     const poprzedni=db.prepare('SELECT rodzaj,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
     const ostatnie=db.prepare(`SELECT nr,autor,data,wartosc,
       EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto
-        AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
+        AND r.autor=CASE WHEN z.autor=? THEN ? ELSE ? END AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       AND nr<? ORDER BY nr DESC LIMIT 31`)
     const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
@@ -200,9 +200,9 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         wymagaj(Number.isSafeInteger(q.przed)&&q.przed>0)
         return q.przed
       }
-      const wiadomosci=()=>ostatnie.all(autor,org,konto,autor,druga,okno()).map(w=>({
+      const wiadomosci=()=>ostatnie.all(autor,druga,autor,org,konto,autor,druga,okno()).map(w=>({
         nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:zdania[w.wartosc],
-        nowa:w.autor===druga&&!w.odczyt
+        przeczytana:!!w.odczyt,nowa:w.autor===druga&&!w.odczyt
       }))
       if(typ==='powiadomienia'){
         pola([])

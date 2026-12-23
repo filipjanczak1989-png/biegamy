@@ -247,6 +247,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       const przyjety=format==='fit'&&wlasnyFit?.(org,konto,id)
       return {id,...(przyjety?.aktywny?{przyjeta:przyjety.partia}:{}),dostawca:format,zewnetrzny:null,
         start,koniec,data:new Date(start).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),
+        ...(format==='gpx'?{segmenty:lapy.length,czasSegmentow:suma(1,1000),
+          przerwyZapisu:(koniec-start-suma(1,1))/1000}:{}),
         metry:suma(3,100),stoper:suma(2,1000),ruch:null,proba:czyProbka(hash),
         plan:w.plan,bieg:w.bieg,typ:w.typ,termin:w.termin,wersja:w.wersja,
         aktualna:!!w.aktualna,dostep:teraz?.[2]===w.trener,aktywna:mapa.some(Boolean)}
