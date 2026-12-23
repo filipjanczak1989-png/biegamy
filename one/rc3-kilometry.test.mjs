@@ -174,6 +174,15 @@ test('kolejność nie zmienia wyniku: licznik przed zegarkiem i zegarek przed li
       assert.deepEqual([await biegi(k,D),(await pytania(k)).length],[osobne?[10000,wiersz.km*1000]:[10000],0])
       zgodne(k)
     })
+  await t.test('licznik uruchomiony po porannym i jeszcze raz po wieczornym treningu',async t=>{
+    czysto(t)
+    const k=await przejscie(),przed=wklad(),raporty=[]
+    for(const [nr,godzina] of [['rano',6],['wieczor',18]]){
+      await osoba(k,'ala',({telefon})=>telefon(nr,D+godzina*H,10000,3300))
+      raporty.push([doLicznika(k).raport.dopisane,plus(przed)])
+    }
+    assert.deepEqual(raporty,[[1,10],[1,20]])
+  })
   await t.test('bieg schowany w One po liczniku przestaje się liczyć, a przywrócony liczy się znowu',async t=>{
     czysto(t)
     const k=await przejscie(),przed=wklad(),popraw=operacja=>osoba(k,'ala',({o,id,dziennik})=>o.uslugi.koryguj(o.p,id,{id:'rano',dostawca:'telefon',operacja,wersja:dziennik().wersja}))
@@ -207,6 +216,13 @@ test('dwa równe biegi w One i jeden wpis z ręki to jedno pytanie, a do licznik
   await dogrywka(k)
   const l=(await pytania(k)).filter(p=>p.dzien==='2026-12-20')
   assert.deepEqual(l.map(p=>p.zapisy.length),[3])
+  // Trzeci bieg z tego dnia pojawił się już po zadaniu pytania. Raport mówi, że o niego nikt jeszcze nie zapytał.
+  await osoba(k,'ala',async({o,id,telefon,dziennik})=>{
+    telefon('c',D+13*H,8100,2650,{osobny:true})
+    const {raport}=doLicznika(k)
+    assert.deepEqual([raport.doDecyzji.podobne.length,raport.bezPytania],[3,1])
+    await o.uslugi.koryguj(o.p,id,{id:'c',dostawca:'telefon',operacja:'wycofaj',wersja:dziennik().wersja})
+  })
   await odpowiedz(k,z=>!z.klucz.startsWith('stary/')||z.dzien!=='2026-12-20')
   const {raport}=doLicznika(k)
   assert.deepEqual([raport.dopisane,raport.dopisaneKm,Math.round((wklad()-przed)*100)/100],[1,8.05,16.05],'wpis z ręki odpowiada bliższemu z dwóch biegów')
@@ -257,6 +273,21 @@ test('pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmu
     await odpowiedz(k,z=>z.klucz!=='stary/'+kopia)
     const {raport}=doLicznika(k)
     assert.deepEqual([raport.dopisane,raport.doDecyzji.innaSuma.sort(),Math.round((wklad()-przed)*100)/100],[0,[zegarek,kopia].sort(),20.01])
+  })
+  await t.test('dwa zapisy z tej samej pory, które osoba świadomie zostawiła w One: licznik mówi to samo co dziennik',async t=>{
+    czysto(t)
+    const k=await przejscie(),przed=wklad()
+    await osoba(k,'ala',({telefon})=>{telefon('a',D+6*H,10000,3300);telefon('b',D+6*H+MIN,10050,3290,{osobny:true})})
+    stary({km:10.02,czas:'55:00',start:D+6*H,zegarek:true})
+    assert.deepEqual([await biegi(k,D),await doliczone(k,przed)],[[10000,10050],[1,0,20.07]])
+  })
+  await t.test('podpowiedź dostaje tylko niemal dokładna kopia z ręki',async t=>{
+    czysto(t)
+    const k=await przejscie()
+    await osoba(k,'ala',({telefon})=>{telefon('a',D+6*H,10000,3300);telefon('b',D+DOBA+6*H,8000,2700)})
+    stary({km:10,czas:'55:20',start:D+18*H});stary({km:8.3,czas:'1:00:00',start:D+DOBA+18*H})
+    await dogrywka(k)
+    assert.deepEqual((await pytania(k)).filter(p=>p.dzien>='2026-12-20').map(p=>[p.dzien,p.podpowiedz]),[['2026-12-21',null],['2026-12-20',['bieg/telefon/a']]])
   })
   await t.test('kopia biegu, który przyszedł ze starej aplikacji, też czeka na odpowiedź',async t=>{
     czysto(t)
@@ -488,6 +519,9 @@ test('bieg uznany za powtórzenie i przywrócony później w dzienniku znów si�
   await dogrywka(k,T+2*MIN)
   assert.deepEqual([await biegi(k,D),(await pytania(k)).length],[[10000,10000],0])
   zgodne(k)
+  // Ten sam bieg dośle jeszcze zegarek. Przywrócony trening poznajemy tak samo jak każdy inny.
+  stary({km:10.05,czas:'55:00',start:D+6*H+20000,zegarek:true})
+  assert.deepEqual([doLicznika(k).raport.wylaczone,Math.round((wklad()-przed)*100)/100],[1,20.05])
 })
 
 test('wynik zakończonej akcji jest historią: nie zmienia go licznik, powrót, poprawka ani następne wczytanie',{skip:pomin},async t=>{
@@ -503,7 +537,7 @@ test('wynik zakończonej akcji jest historią: nie zmienia go licznik, powrót, 
     await o.uslugi.koryguj(o.p,id,{id:poprawiony.id,dostawca:'intervals',operacja:'dystans',metry:poprawiony.metry+1000,wersja:dziennik().wersja})
   })
   const L=doLicznika(k)
-  assert.deepEqual([L.raport.dopisane,L.raport.dopisaneKm,L.raport.poprawione,L.raport.doDecyzji.zakonczonaAkcja.length],[1,6,0,2],'dzień wspólny z zakończoną akcją rozstrzyga dyrektor')
+  assert.deepEqual([L.raport.dopisane,L.raport.dopisaneKm,L.raport.poprawione,L.raport.doDecyzji.zakonczonaAkcja.length,L.raport.doDecyzji.zmienioneWObuMiejscach],[1,6,0,2,[]],'dzień wspólny z zakończoną akcją rozstrzyga dyrektor')
   assert.deepEqual([mikolajki(),Math.round(wklad()-suma)],[przed,6])
   const P=powrot({paczka:s.eksportuj(T).paczka,katalog:k,zegar:()=>T}),nowy=numerZOne('bieg','biegamy',konto(k,'ala'),'telefon','po-akcji')
   s.pg.zapytaj(P.sql);s.pg.zapytaj(P.sql)
