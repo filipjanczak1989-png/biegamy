@@ -38,8 +38,6 @@ const H=3600000
 // Regulamin i politykę widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
 export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
-  // Trwałość kopii i rejestru usunięć opiera się na tym, co daje Linux: zapis katalogu na dysk, numer uruchomienia maszyny, dowiązania wydań.
-  wymagaj(tryb==='proba'||process.platform==='linux',503,'Poza próbą One działa tylko na Linuksie')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
   const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
@@ -57,6 +55,8 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   wymagaj(['wydawca','klucz'].includes(sprawdzanie),503,'Nieznany sposób sprawdzania logowania')
   const pytaj=sprawdzanie==='wydawca'?pytanieWydawcy(wydawca,{kluczPubliczny,laboratorium,zegar}):null
   const zrodlo=pytaj?null:zrodloKluczy({pobierz:pobieranieKluczy(wydawca,{laboratorium}),zegar,zglos:powod=>log('klucze-niedostepne',{powod})})
+  // Trwałość kopii i rejestru usunięć opiera się na tym, co daje Linux: zapis katalogu na dysk, numer uruchomienia maszyny, dowiązania wydań.
+  wymagaj(tryb==='proba'||process.platform==='linux',503,'Poza próbą One działa tylko na Linuksie')
   wymagaj(pytaj?await pytaj.zdrowie():await zrodlo.odswiez(),503,pytaj?'Logowanie nie odpowiada':'Brak kluczy logowania')
   // Zanim otworzymy bazy: kwarantanna i brak rejestru zatrzymują start, a usunięcia nieznane bazom są ponawiane. Gdy jest druga
   // lokalizacja, musi ona potwierdzić rejestr po każdym uruchomieniu maszyny. Cały serwer mógł wrócić ze starego obrazu.

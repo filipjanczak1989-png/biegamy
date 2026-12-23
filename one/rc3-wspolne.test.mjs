@@ -9,6 +9,10 @@ import {licznik} from './migracja/licznik.mjs'
 import {powrot} from './migracja/powrot.mjs'
 import {opis,rozlicz} from './migracja/rozliczenie.mjs'
 import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
+import {srodowisko} from './convergence/srodowisko.mjs'
+import {DOPUSZCZENIE} from './convergence/fit-probny.mjs'
+import {PLATFORMA} from './genesis/zdarzenia.mjs'
+import {SYSTEM} from './genesis/genesis.mjs'
 import {uid} from './migracja/stara-probna.mjs'
 import {podgladImportu} from './plan-importu.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
@@ -133,7 +137,6 @@ test('rozmowa i awatar trzymają się relacji i zgody: nowy trener nie czyta cud
     await osoba(o,ala,'zawodnik',async x=>x.klub('wiadomosc',{klucz:'c'.repeat(32),tekst:'Tylko dla pierwszego trenera'}))
     const czyta=(kto)=>osoba(o,kto,'trener',async x=>{try{return x.klub('skrzynka',{cel:ala}).wiadomosci.map(m=>m.tekst)}catch(e){return e.kod}})
     assert.deepEqual([await czyta(trener),await czyta(trenerka)],[['Tylko dla pierwszego trenera'],403])
-    const {SYSTEM}=await import('./genesis/genesis.mjs')
     o.g.zmienTrenera(SYSTEM,{org:'biegamy',zawodnik:ala,z:trener,na:trenerka})
     assert.deepEqual([await czyta(trener),await czyta(trenerka)],[403,403],'nowa relacja nie daje zgody')
     o.g.udzielZgody(ala,{org:'biegamy',odbiorca:trenerka,zakresy:['plan','treningi'],tekst:'one-zgoda-trener-v2'})
@@ -149,4 +152,27 @@ test('zadany trening zalicza bieg z zegarka i ze starej aplikacji, a plik dodany
   }
   assert.deepEqual(await Promise.all(['intervals','biegamy','gpx','telefon'].map(d=>zaliczony(d,9100))),['bieg-1','bieg-1',null,null])
   assert.equal(await zaliczony('biegamy',3000),null,'jedna trzecia dystansu to jeszcze nie wykonany trening')
+})
+
+test('nowe polecenia RC3 ma wyłącznie zawodnik: siedem ról, sześć poleceń, a operator otwiera tylko zapis z pliku',async t=>{
+  const s=srodowisko(t,{docelowy:true}),g=await s.start(),z={},numer={},role=['wlasciciel','pracownik','administrator','klub','trener','zawodnik']
+  for(const [i,r] of [...role,'operator'].entries())z[r]=await s.zarejestruj(numer[r]='k'+String.fromCharCode(97+i).repeat(12),'Rola '+r)
+  await s.toz(z.wlasciciel,{typ:'zaloz',id:'las',nazwa:'Las',rodzaj:'studio',klucz:'o'})
+  for(const r of role.slice(1))g.nadajRole(SYSTEM,{org:'las',konto:numer[r],rola:r})
+  g.nadajRole(SYSTEM,{org:PLATFORMA,konto:numer.operator,rola:'operator'})
+  g.polaczZTrenerem(SYSTEM,{org:'las',zawodnik:numer.zawodnik,trener:numer.trener})
+  const T0=Date.now(),plik={lapy:gpx(T0-5*H,[1200,3600]),potwierdzam:true,wersja:0},data=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(T0)
+  const generator={dystans:'10k',dataStartu:new Date(T0+90*DOBA).toISOString().slice(0,10),dniWTygodniu:4,km:30,tempo:300,cel:null,bol:0}
+  const sprobuj=async r=>{
+    const sesja=(await s.toz(z[r],{typ:'wejdz',org:r==='operator'?PLATFORMA:'las',rola:r})).sesja,st=async(typ,q)=>(await s.post(typ,q,sesja)).s
+    return [await st('dawne',{typ:'stan'}),await st('generator',generator),await st('etykietaPorcji',{data,nr:1}),await st('kuchnia',{}),await st('zapiszGpx',plik),await st('wiadomosc',{klucz:'d'.repeat(32),tekst:'Cześć'})]
+  }
+  for(const r of [...role.filter(r=>!['zawodnik','trener'].includes(r)),'operator'])assert.deepEqual(await sprobuj(r),[403,403,403,403,403,403],r)
+  assert.deepEqual((await sprobuj('trener')).slice(0,5),[403,403,403,403,403],'trener nie sięga po dane podopiecznego')
+  // Bez zgody nie ma rozmowy, bez decyzji operatora nie ma zapisu z pliku, a cudzej ani nieistniejącej etykiety nie widać.
+  assert.deepEqual(await sprobuj('zawodnik'),[200,200,404,200,403,403])
+  g.dopusc(numer.operator,{org:'las',...DOPUSZCZENIE})
+  g.udzielZgody(numer.zawodnik,{org:'las',odbiorca:numer.trener,zakresy:['plan','treningi'],tekst:'one-zgoda-trener-v2'})
+  assert.deepEqual(await sprobuj('zawodnik'),[200,200,404,200,200,200])
+  assert.equal((await sprobuj('wlasciciel'))[4],403,'dopuszczenie organizacji nie daje nikomu cudzego dziennika')
 })
