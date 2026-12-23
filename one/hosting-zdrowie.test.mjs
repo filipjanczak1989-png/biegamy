@@ -7,7 +7,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty} from './convergence/dokumenty.mjs'
-import {sladyZdrowia,wyczyscZdrowie} from './convergence/dane-osobowe.mjs'
+import {daneOsobowe,sladyZdrowia,wyczyscZdrowie} from './convergence/dane-osobowe.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {BAZY,czytajRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,usunieciaZBazy,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa,odcisk} from './hosting/usuniecia.mjs'
@@ -62,12 +62,17 @@ test('cofnięcie zgody czyści zachowane kopie z jednego rodzaju danych, a kopia
   await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'good',comment:'NOTATKA-ani',dlaTrenera:true},await x.wejdz('ania'))
   const k1=x.kopia(),daleka=x.daleka(k1,'stara')
   x.kopia()
+  // Bazy odłożone po wycofanej aktualizacji to też kopia, tylko bez manifestu.
+  const odlozone=join(cel,'odlozone-20261223T170000000Z')
+  mkdirSync(odlozone)
+  for(const n of BAZY)cpSync(plikiW(k1)[n],plikiW(odlozone)[n])
   assert.deepEqual([slady(pliki),x.czeka(),x.oczysc()],[ZDROWIE,false,{oczyszczone:0,bez:2,bledy:[]}])
   await x.cofnij('ania','zywienie')
   assert.deepEqual([slady(pliki),x.czeka()],[['tetno','odczucia'],true])
   const wpis=JSON.parse(readFileSync(join(cel,'usuniecia.json'),'utf8')).usuniecia
   assert.deepEqual(wpis,[{odcisk:odcisk('ania/zywienie/1',KLUCZ),dzien:'2026-12-23'}],'rejestr nie mówi, kto i czego dotyczyło')
-  assert.deepEqual(x.oczysc(),{oczyszczone:2,bez:0,bledy:[]})
+  assert.deepEqual(x.oczysc(),{oczyszczone:3,bez:0,bledy:[]})
+  assert.deepEqual([slady(plikiW(odlozone)),slady(plikiW(odlozone),'ela'),wDrzewie(odlozone).includes('PRODUKT-ani')],[['tetno','odczucia'],['zywienie'],false])
   for(const k of spisKopii(cel)){
     assert.ok(sprawdzKopie(k.katalog,{klucz:KLUCZ}).ok)
     const b=wDrzewie(k.katalog)
@@ -173,6 +178,21 @@ test('bazy podmienione ręcznie, kopia z połowy usuwania i konto usunięte po c
   rmSync(join(cel,'usuniecia.json'))
   odbudujRejestr({katalog:s.katalog,kopie:cel,klucz:KLUCZ,oswiadczenie:'Bazy pochodzą wprost z tego serwera.'})
   assert.deepEqual(czytajRejestr(cel,{klucz:KLUCZ}).map(u=>u.odcisk).sort(),['ania/zywienie/1','ela'].map(u=>odcisk(u,KLUCZ)).sort())
+})
+
+test('rejestr niedostępny: dane i tak znikają, ale cofnięcie nie udaje skończonego i czeka na ponowienie',async t=>{
+  const x=await osoby(t),{pliki,cel,g}=x
+  x.udziel('ania','zywienie')
+  await x.zapisz('ania','ani')
+  const stara=x.daleka(x.kopia(),'stara'),uwagi=[],usluga=zarejestruj=>daneOsobowe(g,{pliki,zarejestruj,zglos:u=>uwagi.push(u)})
+  g.cofnijZdrowie('ania',{kategoria:'zywienie'})
+  const bez=usluga(()=>{throw Error('dysk pełny')})
+  assert.equal(bez.dokoncz(()=>{}),0)
+  assert.deepEqual([slady(pliki),bez.zalegle(),bez.gotoweZdrowie('ania','zywienie'),uwagi],[[],1,false,['Czyszczenie danych wstrzymane: dysk pełny']])
+  assert.throws(()=>x.udziel('ania','zywienie'),e=>e.kod===409,'nowa zgoda dopiero po zapisie w rejestrze')
+  const z=usluga(x.rejestr)
+  assert.deepEqual([z.dokoncz(()=>{}),z.zalegle(),czytajRejestr(cel,{klucz:KLUCZ}).map(u=>u.odcisk)],[1,0,[odcisk('ania/zywienie/1',KLUCZ)]])
+  assert.deepEqual(slady(x.odtworz(stara,'nowy').pliki),[],'dopiero ten wpis pilnuje starej kopii')
 })
 
 test('usunięcie jednego rodzaju danych jest całe albo żadne i nie dotyka baz, których mapa nie zna',async t=>{
