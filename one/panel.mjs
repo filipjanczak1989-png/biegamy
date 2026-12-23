@@ -839,7 +839,14 @@ function edytujImport(d,{historia,wersja},od=0){
         return popraw('opis',{opis})
       })
     }
-    przycisk(wiersz,stan.aktywny?'Wycofaj z raportu':'Przywróć do raportu',()=>popraw(stan.aktywny?'wycofaj':'przywroc'))
+    const przywroc=async osobny=>{
+      try{return await popraw('przywroc',osobny?{osobny}:{})}catch(e){
+        if(!e.kolizje)throw e
+        const {zapytajOPodobne}=await import('/widok-fit.mjs')
+        zapytajOPodobne(blok.querySelector('.podobne')??el(blok,'div','','podobne'),e.kolizje,{el,przycisk},()=>przywroc(true))
+      }
+    }
+    przycisk(wiersz,stan.aktywny?'Wycofaj z raportu':'Przywróć do raportu',()=>stan.aktywny?popraw('wycofaj'):przywroc(false))
   }
   if(prawdziwy&&biegi.length>od+na){
     const dalej=przycisk(d,'Pokaż wcześniejsze biegi · '+(biegi.length-od-na),()=>{

@@ -11,6 +11,9 @@ export function numerZOne(...czesci){
   return h.slice(0,8)+'-'+h.slice(8,12)+'-8'+h.slice(13,16)+'-'+'89ab'[parseInt(h[16],16)%4]+h.slice(17,20)+'-'+h.slice(20,32)
 }
 export const km=m=>Math.round(m/10)/100
+// Znaczniki w external_type. Licznik akcji pomija trening, którego typu nie zna, a sam wiersz zostaje w historii osoby.
+export const DO_DECYZJI='do-decyzji',PO_AKCJI='po-zamknieciu-akcji',POWTORZENIE='powtorzenie',SCHOWANY='schowany-w-one'
+const NASZE=[DO_DECYZJI,POWTORZENIE,SCHOWANY]
 const zegarek=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
 const tempo=(m,s)=>{if(!(m>0))return null;const t=Math.round(s*1000/m);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const iso=ms=>new Date(ms).toISOString(),DOBA=86400000
@@ -31,24 +34,28 @@ export function osobyZOne({d,czytaj,org}){
   return {osoby,usuniete,bezProfilu:[...wOrg].filter(k=>!osoby.has(k)).length}
 }
 
-// Trening z One i stary rekord to jedno, gdy łączy je numer (przeniesiony, dopisany stąd albo z tego samego zegarka), start i czas trwania
-// z dwóch urządzeń albo słowo zawodnika. Sam dzień i dystans nie łączą nigdy, bo kto trenuje dwa razy dziennie, miewa dwa równe biegi.
+// Trening z One i stary rekord to jedno, gdy łączy je numer (przeniesiony albo z tego samego zegarka), start i czas trwania z dwóch urządzeń
+// albo słowo zawodnika. Sam dzień i dystans nie łączą nigdy, bo kto trenuje dwa razy dziennie, miewa dwa równe biegi.
+// Wiersz dopisany stąd wcześniej (wlasny) to tylko odbicie biegu z One. Ustępuje, gdy stara baza dostała ten trening od siebie, choćby
+// później, więc wynik nie zależy od kolejności: licznik przed zegarkiem i zegarek przed licznikiem dają to samo.
 //   nowe      stara baza ich nie zna
 //   podobne   może to ten sam trening, a może nie. Czekają na odpowiedź zawodnika i do niej niczego nie zmieniają
 //   znane     stare rekordy, których One nie potrzebuje: ma ten trening z innego źródła. polaczone: ile biegów z One ma tam swój odpowiednik
-//   zmiany    człowiek poprawił je w One. zgodne: stary rekord ma jeszcze wartość sprzed poprawki, więc nikt go nie ruszył
-//   ukryte    schowane w One, a w starej bazie nadal widoczne
+//   zmiany    człowiek poprawił je w One. zgodne: stary rekord ma jeszcze wartość sprzed poprawki, więc nikt go nie ruszył.
+//             znacznik: własny wiersz przestaje się liczyć albo (null) liczy się znowu
+//   czasy     własne wiersze bez czasu, do uzupełnienia przy powrocie
+//   ukryte    stara baza je liczy, a One nie: osoba je schowała albo to drugi zapis biegu, który stara baza już ma
 //   innaSuma  kilka starych rekordów jednego biegu, których suma różni się od niego
 //   pytania   pary do rozstrzygnięcia przez zawodnika: zapis z One i stary rekord
 export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const stare=new Map(d.training_logs.map(l=>[l.id,l])),poNumerze=new Map(d.training_logs.filter(l=>l.external_id).map(l=>[l.athlete_id+'\n'+l.external_id,l.id]))
   const przeniesione=new Map(czytaj('klub',"SELECT konto,id,dane FROM dawne WHERE org=? AND rodzaj='trening' AND stan='dziennik'",org).map(r=>{const b=JSON.parse(r.dane).bieg;return [r.konto+'\n'+b.dostawca+'\n'+b.id,r.id]}))
-  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],ukryte:[],innaSuma:[],pytania:[]}
+  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],pytania:[]}
   for(const r of czytaj('klub','SELECT konto,dostawca,id,zapis FROM przyjete_importy WHERE org=? ORDER BY konto,dostawca,id,wersja',org)){const k=r.konto+'\n'+r.dostawca+'\n'+r.id;biegi.set(k,[...(biegi.get(k)??[]),JSON.parse(r.zapis)])}
   const dodaj=(ath,konto,dostawca,id,wersje,wiersz,przeniesiony,klucz)=>{
-    const numer=numerZOne('bieg',org,konto,dostawca,id),x=wersje.at(-1)
     // Dostawca biegamy: numer biegu w One to numer starego rekordu.
-    treningi.push({ath,konto,klucz,wersje,x,rodzaj:rodzaj(wiersz.training_type),stary:przeniesiony??(dostawca==='biegamy'?id:stare.has(numer)?numer:dostawca==='intervals'?poNumerze.get(ath+'\n'+id):undefined),
+    const numer=numerZOne('bieg',org,konto,dostawca,id),x=wersje.at(-1),zZegarka=dostawca==='intervals'?poNumerze.get(ath+'\n'+id):undefined,stary=przeniesiony??(dostawca==='biegamy'?id:zZegarka===numer?undefined:zZegarka)
+    treningi.push({ath,konto,klucz,wersje,x,rodzaj:rodzaj(wiersz.training_type),stary,wlasny:stary===undefined?stare.get(numer):undefined,
       wiersz:{id:numer,athlete_id:ath,...wiersz,logged_at:iso(x.utc),created_at:iso(teraz),
         ...(dostawca==='intervals'?{source:'intervals',external_source:'intervals',external_id:id}:{source:'manual',external_source:'one',external_id:dostawca+'-'+id})}})
   }
@@ -68,10 +75,10 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   try{godz=godzinyZegarka(d.training_logs,godziny)}catch{godz={stan:'nieznane'}} // bez pewnej godziny pytamy, zamiast zgadywać
   // Stary rekord ma najwyżej jeden odpowiednik. Gdy osoba schowała go w One, a stara baza dalej go liczy, może mu odpowiadać inny zapis tego treningu.
   const zajete=new Map(treningi.filter(t=>t.stary!==undefined).map(t=>[t.stary,t])),wolne=new Map(),kontoOsoby=new Map([...osoby].map(([k,o])=>[o.ath,k]))
-  const numeryOne=new Set(treningi.filter(t=>t.x.dostawca==='intervals').map(t=>t.ath+'\n'+t.klucz.split('/').at(-1)))
+  const numeryOne=new Set(treningi.filter(t=>t.x.dostawca==='intervals').map(t=>t.ath+'\n'+t.klucz.split('/').at(-1))),wlasne=new Set(treningi.map(t=>t.wlasny?.id))
   for(const l of d.training_logs){
     const konto=kontoOsoby.get(l.athlete_id)
-    if(!konto||km01(l.distance_km)===null||String(l.training_type).startsWith('__badge__')||zajete.get(l.id)?.x.aktywny)continue
+    if(!konto||km01(l.distance_km)===null||String(l.training_type).startsWith('__badge__')||wlasne.has(l.id)||zajete.get(l.id)?.x.aktywny)continue
     // Druga kopia aktywności, którą One zna z numeru. Numer wystarcza, nie ma o co pytać.
     if(!zajete.has(l.id)&&l.external_source==='intervals'&&numeryOne.has(l.athlete_id+'\n'+l.external_id))continue
     const z={...zapisStary(l,godz),l,klucze:['stary/'+l.id]}
@@ -81,9 +88,12 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   }
   // samotne: zna je tylko One. dawne: przeszły ze starej aplikacji i mają w niej swój rekord, więc licznika nie dotyczą.
   const samotne=treningi.filter(t=>t.stary===undefined&&t.x.metry>0),dawne=treningi.filter(t=>t.stary!==undefined&&t.klucz.startsWith('bieg/'))
-  const slowo=(t,z)=>odp.para(t.konto,[t.klucz],z.klucze),roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
+  // Kto uznał bieg za powtórzenie, a potem przywrócił go w dzienniku, zmienił zdanie: liczą się oba.
+  const slowo=(t,z)=>{const para=odp.para(t.konto,[t.klucz],z.klucze);return t.wrocil&&!z.odpada&&para?'osobne':para},roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
   for(const t of [...samotne,...dawne]){
-    t.odpada=odp.odpada(t.konto,[t.klucz])
+    const powtorka=odp.odpada(t.konto,[t.klucz])
+    t.wrocil=powtorka&&t.x.aktywny
+    t.odpada=powtorka&&!t.x.aktywny
     t.bliskie=(wolne.get(t.ath)??[]).filter(z=>Math.abs(z.utc-t.x.utc)<=4*DOBA+Math.max(z.czas??0,t.x.czas??0)*1000)
   }
   // Każda wersja się liczy: poprawiony albo schowany w One bieg to nadal ten sam bieg.
@@ -93,7 +103,7 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   // 1. Dwa urządzenia na jednej trasie. Najpierw biegi widoczne: schowany nie może zabrać rekordu temu, którym osoba go zastąpiła.
   const otwarte=t=>t.odpada?[]:t.bliskie.filter(z=>!z.wzial&&!z.odpada&&z.l.id!==t.stary&&slowo(t,z)===null)
   for(const t of [...samotne].sort((a,b)=>b.x.aktywny-a.x.aktywny))for(const z of otwarte(t))if(relacja(t,z)==='ten sam')polacz(t,z)
-  for(const t of dawne)for(const z of otwarte(t))if(!zajete.has(z.l.id)&&relacja(t,z)==='ten sam'){z.wzial=true;znany(z)}
+  for(const t of dawne)for(const z of otwarte(t))if(!zajete.has(z.l.id)&&relacja(t,z)==='ten sam'){z.wzial=true;znany(z);w.ukryte.push(z.l.id)}
   // 2. Słowo zawodnika. Każde powtórzenie w starej bazie zastępuje tam jeden z biegów, które osoba zostawiła, a które nie mają jeszcze pary.
   //    Dwa wpisy z ręki przy dwóch równych biegach to dwie pary, dlatego przydział obejmuje jak najwięcej biegów. Nadwyżka, jak ultra w częściach,
   //    idzie do najbliższego.
@@ -104,7 +114,8 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   for(const z of kandydaci.keys())przydziel(z,new Set(samotne.filter(t=>t.polaczone)))
   for(const [t,z] of przydzial){polacz(t,z);t.zeSlowa=true}
   for(const [z,[t]] of kandydaci)if(!z.wzial){t.zeSlowa||=!t.polaczone;polacz(t,z)}
-  for(const l of wolne.values())for(const z of l)if(z.odpada&&!z.wzial)znany(z)
+  // Powtórzenie bez pary: w One go nie ma, a stara baza dalej je liczy. Tego nie zmieni żaden automat, więc widzi je dyrektor.
+  for(const l of wolne.values())for(const z of l)if(z.odpada&&!z.wzial){znany(z);if(!zajete.has(z.l.id))w.ukryte.push(z.l.id)}
   // 3. Reszta wątpliwości. Dziennik One jest już główny, więc nowy zapis ze starej aplikacji czeka także wtedy, gdy może powtarzać bieg, który z niej
   //    przyszedł wcześniej, albo taki, który osoba schowała.
   const zapytaj=(t,z)=>{t.watpliwy=z.watpliwy=true;w.pytania.push({konto:t.konto,one:t,stary:z})}
@@ -115,22 +126,30 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   w.polaczone=samotne.filter(t=>t.polaczone&&t.x.aktywny).length
   const przejete=new Set(samotne.filter(t=>t.x.aktywny).flatMap(t=>(t.polaczone??[]).map(z=>z.l.id)))
   for(const t of treningi){
-    const {wersje,x,wiersz}=t
-    if(t.stary===undefined&&!t.polaczone){
-      if(x.aktywny&&!t.odpada)w[t.watpliwy?'podobne':'nowe'].push(wiersz)
-      continue
+    const {wersje,x,wiersz,wlasny}=t
+    if(wlasny){
+      const jest=wlasny.external_type??null,ma=!x.aktywny?SCHOWANY:t.polaczone?POWTORZENIE:t.watpliwy?DO_DECYZJI:null
+      if(ma?jest!==ma&&jest!==PO_AKCJI:NASZE.includes(jest))
+        w.zmiany.push({tabela:'training_logs',id:wlasny.id,pola:{external_type:ma??wiersz.external_type},gdy:{external_type:jest},zgodne:true,kiedy:wlasny.logged_at,typ:wlasny.training_type,znacznik:ma})
+      if(x.aktywny&&!t.polaczone&&wlasny.duration===null&&wiersz.duration)w.czasy.push({tabela:'training_logs',id:wlasny.id,pola:{duration:wiersz.duration,pace:wiersz.pace},gdy:{duration:null},zgodne:true})
     }
-    const rekordy=t.polaczone?t.polaczone.map(z=>z.l):[stare.get(t.stary)].filter(Boolean)
+    if(t.stary===undefined&&!t.polaczone){
+      if(!x.aktywny)continue
+      if(t.watpliwy)w.podobne.push(wiersz)
+      else if(!wlasny)w.nowe.push(wiersz)
+      if(t.watpliwy||!wlasny)continue
+    }
+    const rekordy=t.polaczone?t.polaczone.map(z=>z.l):[wlasny??stare.get(t.stary)].filter(Boolean)
     if(!rekordy.length)continue
     if(!x.aktywny){w.ukryte.push(...rekordy.map(s=>s.id).filter(id=>!przejete.has(id)));continue}
     const suma=t.polaczone?.reduce((a,z)=>a+z.metry,0),[s]=rekordy
-    const zmiana=zgodne=>w.zmiany.push({tabela:'training_logs',id:s.id,pola:{distance_km:wiersz.distance_km,duration:wiersz.duration,pace:wiersz.pace},gdy:{distance_km:s.distance_km,duration:s.duration},zgodne,kiedy:s.logged_at,typ:s.training_type})
+    const zmiana=zgodne=>w.zmiany.push({tabela:'training_logs',id:s.id,pola:{distance_km:wiersz.distance_km,duration:wiersz.duration,pace:wiersz.pace},gdy:{distance_km:s.distance_km,duration:s.duration},zgodne,kiedy:s.logged_at,typ:s.training_type,...(wlasny===s?{wlasny:true}:{})})
     // Zawodnik wskazał zapis z One jako prawidłowy, a stara baza ma wyraźnie inny dystans: na przykład zegarek, który padł w połowie ultra.
     const poprawiony=wersje.some(v=>v.wersja>1&&v.poprawkaZrodla!==v.wersja)
     if(rekordy.length>1){
       // Jeden bieg z One i kilka rekordów w starej bazie. Gdy ich suma się zgadza, to jego części. Inaczej coś liczy się tam podwójnie albo brakuje
       // kawałka, a tego nie poprawia żaden automat.
-      if((t.zeSlowa||poprawiony)&&!tenSamDystans(x,{metry:suma}))w.innaSuma.push(...rekordy.map(r=>r.id))
+      if(!tenSamDystans(x,{metry:suma}))w.innaSuma.push(...rekordy.map(r=>r.id))
       continue
     }
     if(t.zeSlowa&&!tenSamDystans(x,{metry:suma})){zmiana(true);continue}

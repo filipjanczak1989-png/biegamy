@@ -70,7 +70,7 @@ export const MAPA={
     dawne_osoby:{kolumny:'org,konto,zrodlo,trener,stan,czas',usun:'konto=:k',zostaje:{trener:'Trener z dnia przejścia należy do historii zawodnika'},
       kopia:{etykieta:'Przejście z BiegaMy.run',gdzie:'konto=:k',wiersz:r=>({profil_w_biegamy_run:r.zrodlo,stan:r.stan,czas:r.czas})}},
     dawne_pytania:{kolumny:'nr,org,konto,dzien,stan,zapisy,podpowiedz,licza,czas',usun:'konto=:k',
-      kopia:{etykieta:'Pytania o powtórzone treningi',gdzie:'konto=:k',wiersz:r=>{const licza=r.licza&&j(r.licza);return {dzien:r.dzien,stan:r.stan,zapisy:j(r.zapisy).map(({klucze,stoi,...z})=>({...z,...(licza?{osobny_trening:klucze.some(x=>licza.includes(x))}:{})}))}}}},
+      kopia:{etykieta:'Pytania o powtórzone treningi',gdzie:'konto=:k',wiersz:r=>{const licza=r.licza&&j(r.licza);return {dzien:r.dzien,stan:r.stan,zapisy:j(r.zapisy).map(({klucze,stoi,dawny,...z})=>({...z,...(licza?{osobny_trening:klucze.some(x=>licza.includes(x))}:{})}))}}}},
     dawne_rekordy:{kolumny:'org,tabela,klucz,konto,los,odcisk',usun:'konto=:k',technika:'Numery i skróty przeniesionych rekordów, bez treści'},
     dawne_wydarzenia:{kolumny:'org,rodzaj,id,dzien,dane',osobowe:false,powod:'Kalendarz zawodów i historia akcji, bez danych osób'},
     intervals_odwolania:{kolumny:'nr,zeton,od,nastepna',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu, bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}

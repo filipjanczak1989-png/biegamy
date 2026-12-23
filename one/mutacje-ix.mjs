@@ -8,7 +8,7 @@ const grupy=[
     ['ok=odpowiedz===true','ok=!!odpowiedz'],
     ['sprawdz(p.kontekst(s))','void 0'],
     ['!zapis||zapis.podpis===podpis','true'],
-    ['wybor.wpis===inny.id','true'],
+    ['wybor.wpis===x.id','true'],
     ['wybor.dziennik===m.wersja','true'],
     ['wymagaj(!potwierdz()?.then,409)','wymagaj(true,409)']
   ]],

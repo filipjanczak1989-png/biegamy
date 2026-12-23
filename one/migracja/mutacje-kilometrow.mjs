@@ -1,0 +1,142 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {przebieg} from '../genesis/przebieg.mjs'
+
+// Mutacje zasady „ten sam trening” i wszystkiego, co z niej korzysta: dziennika, pytań do zawodnika, licznika akcji, powrotu i opisu migawki.
+// Element: plik, wzorzec, zamiana, plik testów, wzór nazwy testu uruchamianego najpierw. Mutacja przeżywa dopiero po wszystkich plikach testów.
+// Wymaga Postgresa: node one/migracja/mutacje-kilometrow.mjs [od-do]
+const S='ten-sam-bieg.test.mjs',D='rc3-dziennik.test.mjs',R='rc3-kilometry.test.mjs',L='migracja-licznik.test.mjs',P='migracja-powrot.test.mjs',O='migracja-one.test.mjs',B='bramka-fit.test.mjs'
+const zasada='../ten-sam-bieg.mjs',bramka='../bramka-fit.mjs',pytania='../convergence/powtorzenia.mjs',dawne='../convergence/dawne.mjs'
+const lista=[
+  // Zasada: co jest pewne, o co pytamy, czego nie łączymy.
+  [zasada,"Math.abs(a.utc-b.utc)<=2*MIN||","",S],
+  [zasada,"return x==='urzadzenie'&&y==='urzadzenie'&&","return ",S],
+  [zasada,"&&tenSamDystans(a,b)&&krotszy>0","&&krotszy>0",S],
+  [zasada,"&&wspolne>=krotszy/2","",S],
+  [zasada,"&&Math.abs(a.utc-b.utc)<=Math.max(10*MIN,Math.min(dluzszy,2*krotszy)/10)","",S],
+  [zasada,"Math.min(dluzszy,2*krotszy)/10","dluzszy/10",S],
+  [zasada,"if(!podobny||jaki(a)!==jaki(b))return 'inny'","if(!podobny)return 'inny'",S],
+  [zasada,"if(!podobny||jaki(a)!==jaki(b))return 'inny'","if(jaki(a)!==jaki(b))return 'inny'",S],
+  [zasada,"some(d=>drugi.has(d))?'moze':'inny'","some(d=>drugi.has(d))?'ten sam':'inny'",S],
+  [zasada,"some(d=>drugi.has(d))?'moze':'inny'","some(d=>drugi.has(d))?'inny':'inny'",S],
+  [zasada,"return x!==y&&podobny&&","return podobny&&",S],
+  [zasada,"-Math.min(koniec(a),koniec(b))<=H?","-Math.min(koniec(a),koniec(b))<=4*H?",S],
+  [zasada,"Math.min(zapas,2*MIN)","0",S],
+  [zasada,"dni(b,H)","dni(b)",S],
+  [zasada,"[...dni(a,H)]","[...dni(a)]",S],
+  [zasada,"t=Math.min(t+DOBA/2,do_)","t=do_",S],
+  [zasada,"for(const strefa of [w.strefa??WARSZAWA,WARSZAWA])","for(const strefa of [WARSZAWA])",S],
+  [zasada,"for(const strefa of [w.strefa??WARSZAWA,WARSZAWA])","for(const strefa of [w.strefa??WARSZAWA])",S],
+  [zasada,"w.start??(","(",S],
+  [zasada,"w.dostawca==='biegamy'&&w.zrodlo==='recznie'?'dzien':","",S],
+  [zasada,"zgodnyCzas(a,b,120,.1))||podobnyDystans(a,b)&&","true)||podobnyDystans(a,b)&&",S],
+  [zasada,"zgodnyCzas(a,b,120,.1):Math","true:Math",S],
+  [zasada,"!tenSamDystans(a,b)||Math","Math",S],
+  // Dziennik: podobny wpis to pytanie, odpowiedź zostaje przy treningu.
+  [bramka,"kolizje.length&&osobny!==true","false",D],
+  [bramka,"pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisWpisu)","pokrycie(w,x)&&!osobne(x,w)).map(opisWpisu)",D],
+  [bramka,"kolizje:[...uznaneZaOsobne(w),...kolizje]","kolizje",D],
+  [bramka,"&&[undefined,true].includes(osobny))",")",D],
+  [bramka,"(osobny===undefined||osobny===true&&q.operacja==='przywroc')","true",D],
+  [bramka,"Object.assign(nowy,osobnyTrening(m,nowy,osobny))","void 0",D],
+  [bramka,"[w,x].every(y=>start(y)!=='dzien')&&","",D],
+  [bramka,"      if(kolizje.length>1)wybor={...wybor,kolizje:kolizje.map(opisWpisu)}\n","",D],
+  [bramka,"wybor?.dostawca===x.dostawca&&wybor.wpis===x.id","wybor?.dostawca===x.dostawca",D],
+  [bramka,"        if(znany)w.start=znany\n","",O],
+  [bramka,"    return transakcja(p,s,(k,m)=>{\n      wymagaj(wersja===m.wersja,409)\n","    return transakcja(p,s,(k,m)=>{\n",R,'odpowiedź przyjmuje'],
+  [bramka,"if(w.aktywny===(typ==='wycofaj'))zapisz","if(typ==='wycofaj'&&w.aktywny)zapisz",R,'schowany w One'],
+  ['../serwer.mjs',"JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{})","'{}'",D],
+  // Pytania: komplet, świeżość, tylko własne, odwracalne.
+  [pytania,"      wymagaj(w,409,'To pytanie jest już nieaktualne.')\n","      if(!w)continue\n",R,'odpowiedź przyjmuje'],
+  [pytania,"!byly.has(o.nr)&&","",R,'odpowiedź przyjmuje'],
+  [pytania,"licza.size===o.licza.length&&","",R,'odpowiedź przyjmuje'],
+  [pytania,"o.licza.every(x=>zapisy.some(z=>glowny(z)===x))&&","",R,'odpowiedź przyjmuje'],
+  [pytania,"&&(licza.size||zapisy.some(z=>jest(z)===false))","",R,'odpowiedź przyjmuje'],
+  [pytania,"WHERE org=? AND konto=? AND nr=?'),","WHERE org=? AND (konto=? OR 1) AND nr=?'),",R,'odpowiedź przyjmuje'],
+  [pytania,"      wymagaj(zapisy.every(z=>!z.stoi||licza.has(glowny(z))===(jest(z)===true)),409,'O biegu połączonym z planem decyduje jego przypisanie do planu.')\n","",R,'połączony z planem'],
+  [pytania,"if(!z.stoi)(liczy?","(liczy?",R,'połączony z planem'],
+  [pytania,"(liczy?przywroc:wycofaj).push","if(!liczy)wycofaj.push",R,'schowany w One'],
+  [pytania,"liczy?z.dawny??{}:{powod:'juz-w-one'}","liczy?{}:{powod:'juz-w-one'}",R,'schowany w One'],
+  [pytania,"JSON.stringify({...dane,powod,duplikat,brawa,reakcje,bieg})","JSON.stringify({bieg,...dane,powod,duplikat,brawa,reakcje})",R,'pytanie żyje'],
+  [pytania,"some(liczy=>!liczy)","every(liczy=>!liczy)",R,'próba losowa'],
+  [pytania,"wynik=liczy&&x.get(nr)?'osobne':'ten sam'","wynik='ten sam'",R,'dwa treningi dziennie'],
+  [pytania,"  for(const nr of stare.values())db.prepare('DELETE FROM dawne_pytania WHERE nr=?').run(nr)\n","",R,'pytanie żyje'],
+  [pytania,"    if(stare.delete(tresc))continue\n","",R,'pytanie żyje'],
+  [pytania,"    rodzic.set(korzen(glowny(p[0])),korzen(glowny(p[1])))\n","",R,'dwa równe biegi'],
+  [pytania,"x.start==='dzien'&&wyrazne(x,z))","x.start==='dzien')",R,'pary'],
+  [pytania,"...(teraz===false?{ukryty:true}:{})","",R,'schowany w One'],
+  [dawne,"      wymagaj(sql.osoba.get(k.org,k.konto).stan==='gotowe',409,'Najpierw zdecyduj, czy trener ma widzieć Twoje treningi.')\n","",R,'odpowiedź przyjmuje'],
+  // Wspólna lista biegów dla licznika i powrotu.
+  ['biegi.mjs',"zZegarka===numer?undefined:zZegarka","undefined",L],
+  ['biegi.mjs',"wlasny:stary===undefined?stare.get(numer):undefined","wlasny:undefined",R,'kolejność'],
+  ['biegi.mjs',"wlasne.has(l.id)||","",R,'próba losowa'],
+  ['biegi.mjs',"return t.wrocil&&!z.odpada&&para?'osobne':para","return para",R,'przywrócony później'],
+  ['biegi.mjs',"t.odpada=powtorka&&!t.x.aktywny","t.odpada=powtorka",R,'przywrócony później'],
+  ['biegi.mjs',"const relacja=(t,z)=>t.wersje.reduce(","const relacja=(t,z)=>t.wersje.slice(-1).reduce(",L],
+  ['biegi.mjs',"!z.wzial&&!z.odpada&&z.l.id!==t.stary","!z.odpada&&z.l.id!==t.stary",R,'pary'],
+  ['biegi.mjs',"&&slowo(t,z)===null)",")",R,'próba losowa'],
+  ['biegi.mjs',".sort((a,b)=>b.x.aktywny-a.x.aktywny)","",R,'pary'],
+  ['biegi.mjs',"if(relacja(t,z)==='ten sam')polacz(t,z)","if(false)polacz(t,z)",R,'audyt K1'],
+  ['biegi.mjs',"{z.wzial=true;znany(z);w.ukryte.push(z.l.id)}","{}",R],
+  ['biegi.mjs',"slowo(t,z)==='ten sam'&&poszlaka(t,z)","slowo(t,z)==='ten sam'",R,'próba losowa'],
+  ['biegi.mjs',"(!przydzial.has(t)||przydziel(przydzial.get(t),byly))","!przydzial.has(t)",R,'pary'],
+  ['biegi.mjs',"new Set(samotne.filter(t=>t.polaczone))","new Set()",R,'pary'],
+  ['biegi.mjs',"{znany(z);if(!zajete.has(z.l.id))w.ukryte.push(z.l.id)}","znany(z)",R,'schowany w One|pary'],
+  ['biegi.mjs',"&&relacja(t,z)==='moze')zapytaj(t,z)","&&false)zapytaj(t,z)",R,'audyt K3'],
+  ['biegi.mjs',"if(!z.watpliwy&&obok(t,z))zapytaj(t,z)","if(false)zapytaj(t,z)",R,'strefy'],
+  ['biegi.mjs',"relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)","false)zapytaj(t,z)",R,'pary'],
+  ['biegi.mjs',"relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)","relacja(t,z)==='moze')zapytaj(t,z)",R,'pary'],
+  ['biegi.mjs',"ma=!x.aktywny?SCHOWANY:","ma=",R,'kolejność'],
+  ['biegi.mjs',"t.polaczone?POWTORZENIE:t.watpliwy","t.watpliwy",R,'kolejność'],
+  ['biegi.mjs',"t.watpliwy?DO_DECYZJI:null","null",R,'kolejność'],
+  ['biegi.mjs',"jest!==PO_AKCJI:NASZE.includes(jest)","jest!==PO_AKCJI:false",R,'kolejność'],
+  ['biegi.mjs',"&&wlasny.duration===null&&wiersz.duration)","&&false)",R,'uzupełnia czas'],
+  ['biegi.mjs',"if(t.watpliwy)w.podobne.push(wiersz)","if(t.watpliwy)w.nowe.push(wiersz)",R,'audyt K3'],
+  ['biegi.mjs',".filter(id=>!przejete.has(id))","",R,'schowany w One'],
+  ['biegi.mjs',"if(!tenSamDystans(x,{metry:suma}))w.innaSuma","if(false)w.innaSuma",R,'pary'],
+  ['biegi.mjs',"if(!tenSamDystans(x,{metry:suma}))w.innaSuma","w.innaSuma",R,'ultra'],
+  ['biegi.mjs',"    if(t.zeSlowa&&!tenSamDystans(x,{metry:suma})){zmiana(true);continue}\n","",R,'ultra'],
+  ['biegi.mjs',"+DOBA).toISOString().slice(0,10)<dzis","+3*DOBA).toISOString().slice(0,10)<dzis",L],
+  ['biegi.mjs',"&&a.testowa!==true&&ostateczna(a,dzis)","&&ostateczna(a,dzis)",R,'próba losowa'],
+  ['przeklad.mjs',"pyta.has(l.id)?'pytanie':'bieg'","'bieg'",R,'dwa treningi dziennie'],
+  // Licznik akcji i powrót: raz, bez zmiany historii i bez pośpiechu.
+  ['licznik.mjs',"  if(ostateczna(a,dzis))throw","  if(false)throw",L],
+  ['licznik.mjs',"nowe=wAkcji.filter(x=>!zamkniete(x.logged_at).length)","nowe=wAkcji",R,'zakończonej akcji'],
+  ['licznik.mjs',"zmiany=wOkresie.filter(z=>!zamkniete(z.kiedy).length)","zmiany=wOkresie",R,'zakończonej akcji'],
+  ['licznik.mjs',"x.external_source==='one'?{...x,duration:null,pace:null}:x","x",R,'uzupełnia czas'],
+  ['licznik.mjs',"z.wlasny?{...z,pola:{distance_km:z.pola.distance_km}}:z","z",L],
+  ['licznik.mjs',"!zadane.has(p.konto+' '+p.one.klucz)||","",R,'dwa treningi dziennie'],
+  ['powrot.mjs',"poAkcji(x)?{...x,external_type:PO_AKCJI}:x","x",R,'zakończonej akcji'],
+  ['powrot.mjs',"{...x,external_type:DO_DECYZJI}","x",R,'powrót: niepewny'],
+  ['powrot.mjs',"t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy","t.zmiany,...t.czasy",R,'zakończonej akcji'],
+  ['powrot.mjs',",...t.czasy)",")",R,'uzupełnia czas'],
+  ['powrot.mjs',"...(t==='training_logs'?[swieze]:[])","",R,'kolejność'],
+  ['powrot.mjs'," and substr(s.id::text, 15, 1) <> '8'","",R,'kolejność|pary|próba losowa'],
+  // Wynik zakończonej akcji i opis migawki.
+  ['wczytaj.mjs',"a.do&&ostateczna({koniec:a.do},a.naDzien)","false",R,'zakończonej akcji'],
+  ['rozliczenie.mjs',"sprawdz(swiadomie(a,b)||swiadomie(b,a)||zapytano(k,klucz(a),klucz(b))","sprawdz(true||zapytano(k,klucz(a),klucz(b))",O],
+  ['rozliczenie.mjs',"p.stan==='czeka'&&p.klucze.has('stary/'+l.id)","true",R,'nie wierzy na słowo'],
+  ['rozliczenie.mjs',"p.powtorzenia.has('stary/'+l.id)","true",R,'nie wierzy na słowo'],
+  [dawne,"...(dane.do<dzis&&dane.naDzien<=dane.do?{poKoncu:true}:{}),","",R,'audyt H1'],
+  [dawne,"dane.do<dzis&&dane.naDzien<=dane.do?","dane.do<dzis?",R,'audyt H1'],
+  ['../heritage/wspolny.mjs',"el(opis,'p','Stan z '+a.naDzien+' · '","el(opis,'p',(a.naZywo?'Stan z '+a.naDzien:'Zestawienie organizatora')+' · '",R,'audyt H1'],
+  ['../convergence/mapa-danych.mjs',"map(({klucze,stoi,dawny,...z})=>","map(({klucze,stoi,...z})=>",R,'nie wierzy na słowo']
+]
+const testy=[S,D,B,R,L,P,O],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
+const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
+for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+let przezyly=0
+for(const [i,[plik,z,na,najpierw,wzor]] of wybrane.entries()){
+  const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
+  if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
+  writeFileSync(adres,oryginal.replace(z,()=>na))
+  let wykryta=false
+  try{
+    wykryta=!!wzor&&!(await przebieg([adresTestu(najpierw)],{wzor})).czysty
+    if(!wykryta)for(const n of [najpierw,...testy.filter(x=>x!==najpierw)])if(!(await przebieg([adresTestu(n)])).czysty){wykryta=true;break}
+  }finally{writeFileSync(adres,oryginal)}
+  if(!wykryta)przezyly++
+  console.log(od+i,wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,80).replace(/\n/g,' '))
+}
+console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
+process.exitCode=przezyly?1:0

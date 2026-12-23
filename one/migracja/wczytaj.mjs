@@ -149,9 +149,9 @@ function ulozWszystkie({db,w,konta,org,pytania,teraz}){
     const x=w.historia.get(ath)?.find(x=>x.rodzaj==='trening'&&x.id===id)
     // Wpis z dawnej historii, który i tak nie wejdzie do dziennika, niczego w nim nie powtarza.
     if(!x||doDziennika&&x.stan!=='pytanie')return null
-    const {dzien,dane}=x,zegarek=dane.skad==='zegarek',{bieg}=dane
+    const {dzien,dane}=x,zegarek=dane.skad==='zegarek',{bieg}=dane,powod=x.stan==='pytanie'?undefined:dane.powod
     return {klucze:['stary/'+id,...(bieg?['bieg/'+bieg.dostawca+'/'+bieg.id]:[])],dzien,utc:dane.utc,metry:dane.metry,czas:dane.czas??null,start:zegarek&&bieg?.start!=='dzien'?'urzadzenie':'dzien',
-      skad:'BiegaMy.run · '+(zegarek?dane.urzadzenie??'zegarek':'wpis ręczny')}
+      skad:'BiegaMy.run · '+(zegarek?dane.urzadzenie??'zegarek':'wpis ręczny'),dawny:{...(powod?{powod}:{}),...(bieg?{bieg}:{})}}
   }
   for(const {konto,one,stary} of pytania){const z=zeStarej(stary.l.athlete_id,stary.l.id,one.stary!==undefined);if(z)dopisz(konto,zOne(one),z)}
   for(const {osoba,treningi} of w.pary){

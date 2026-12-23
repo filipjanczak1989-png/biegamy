@@ -86,7 +86,7 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
     const o=sql.osoba.get(k.org,k.konto)
     if(!o)return {jest:false}
     const liczby=Object.fromEntries(sql.liczby.all(k.org,k.konto).map(w=>[w.rodzaj,w.n]))
-    return {jest:true,czeka:o.stan==='czeka',pytan:o.stan==='czeka'?0:powtorzenia.ile(k),przeniesiono:o.czas,liczby,rodzaje:Object.entries(RODZAJE_DAWNYCH).filter(([r])=>liczby[r]&&!['zegarek','brawa'].includes(r)).map(([id,nazwa])=>({id,nazwa,ile:liczby[id]})),
+    return {jest:true,czeka:o.stan==='czeka',...(o.stan==='czeka'?{pytan:0,odpowiedzi:0}:{pytan:powtorzenia.ile(k),odpowiedzi:powtorzenia.ile(k,'gotowe')}),przeniesiono:o.czas,liczby,rodzaje:Object.entries(RODZAJE_DAWNYCH).filter(([r])=>liczby[r]&&!['zegarek','brawa'].includes(r)).map(([id,nazwa])=>({id,nazwa,ile:liczby[id]})),
       zegarek:!!liczby.zegarek,rekordy:sql.moje.all(k.org,k.konto,'rekord').map(w=>czytaj(w).dane),akcje:sql.wydarzenia.all(k.org,'akcja').map(w=>czytaj(w).dane)}
   }
   async function polecenie(sesja,rewizja,q){
@@ -101,8 +101,11 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       const lista=sql.strona.all(k.org,k.konto,q.rodzaj,STRONA+1,od).map(czytaj)
       return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,...dane}})=>({id,dzien,wDzienniku:stan==='dziennik',...dane})),dalej:lista.length>STRONA?od+STRONA:null}
     }
-    if(q.typ==='pytania')return powtorzenia.lista(sesja,k)
-    if(q.typ==='powtorzenia')return powtorzenia.odpowiedz(sesja,k,q)
+    if(['pytania','powtorzenia'].includes(q.typ)){
+      // Najpierw decyzja o trenerze, bo z nią biegi wchodzą do dziennika.
+      wymagaj(sql.osoba.get(k.org,k.konto).stan==='gotowe',409,'Najpierw zdecyduj, czy trener ma widzieć Twoje treningi.')
+      return q.typ==='pytania'?powtorzenia.lista(sesja,k):powtorzenia.odpowiedz(sesja,k,q)
+    }
     // Jedna decyzja osoby: czy jej trener ma widzieć plan i treningi, także te sprzed przejścia. Potem biegi wchodzą do dziennika.
     wymagaj(typeof q.trener==='boolean',400)
     wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409)

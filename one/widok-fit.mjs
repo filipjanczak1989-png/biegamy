@@ -192,7 +192,7 @@ export const opisPodobnych=lista=>lista.map(w=>w.dzien+' · '+(w.metry/1000).toL
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
 export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
   miejsce.replaceChildren()
-  el(miejsce,'span','Masz już podobny trening: '+opisPodobnych(kolizje)+'. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
+  el(miejsce,'p','Masz już podobny trening: '+opisPodobnych(kolizje)+'. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
   przycisk(miejsce,'To osobny trening, zapisz go',zapisz)
 }
 export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
@@ -221,7 +221,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     if(nr!==proba||!panel.isConnected)return
     panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+w.metry+' m · '+w.czas+' s łącznie z postojami. Czas ruchu nieznany.'
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
-    const wynik=el(panel,'p')
+    const wynik=el(panel,'div')
     const zapisz=async osobny=>{
       if(proba!==nr)return
       plik.disabled=true

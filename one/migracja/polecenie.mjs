@@ -65,11 +65,11 @@ const polecenia={
   licznik:{uzycie:'<świeża paczka> <bazy One albo ich kopia> <nowy plik.sql> [--akcja <skrót>] [--godziny przesuniete|poprawne]',opis:'biegi i marsze do trwającej akcji, których stara baza nie zna. Niczego nie wykonuje',fn(skad,bazy,plik){
     if(existsSync(plik))throw Error('Plik już istnieje: '+plik)
     const {sql,raport:r}=licznik({paczka:czytajPaczke(skad),katalog:bazy,akcja:opcje.akcja??null,godziny:godziny()}),liczba=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:2}),decyzje=Object.values(r.doDecyzji).reduce((a,l)=>a+l.length,0)
-    const {podobne,...reszta}=r.doDecyzji,opisy={zmienioneWObuMiejscach:'zmienione w obu miejscach',innaSuma:'w kilku częściach o innej sumie',ukryteWOne:'schowane w One',zakonczonaAkcja:'z dni akcji, która już się skończyła'}
+    const {podobne,...reszta}=r.doDecyzji,opisy={zmienioneWObuMiejscach:'zmienione w obu miejscach',innaSuma:'jeden bieg w kilku rekordach o innej sumie',ukryteWOne:'w One się nie liczą, a stara baza je liczy',zakonczonaAkcja:'z dni akcji, która już się skończyła'}
     const tekst='Akcja '+r.akcja+', licznik w starej bazie: '+liczba(r.licznikKm)+' km\nTylko w One: treningów '+r.dopisane+', osób '+r.osoby+', razem '+liczba(r.dopisaneKm)+' km. Poprawki dystansu: '+r.poprawione+
-      '. Już policzone z innego źródła: '+r.juzLiczone+(podobne.length?'\nCzeka na odpowiedź zawodników, czy to nie powtórzenie: treningów '+podobne.length+' u osób '+r.czekaOsob+', najwyżej '+liczba(r.czekaKm)+' km.'+(r.bezPytania?' Jeszcze o to nie zapytano: '+r.bezPytania+'. Pytania zada następne wczytanie.':' Pytanie czeka na nich w Moim koncie.'):'')+
+      '. Już policzone z innego źródła: '+r.juzLiczone+(r.wylaczone?'\nDopisane wcześniej, a teraz do wyłączenia, bo stara baza ma ten trening od siebie, czeka on na odpowiedź albo osoba go schowała: '+r.wylaczone+'.':'')+(r.wlaczone?'\nWyłączone wcześniej, a teraz znowu do policzenia: '+r.wlaczone+'.':'')+(podobne.length?'\nCzeka na odpowiedź zawodników, czy to nie powtórzenie: treningów '+podobne.length+' u osób '+r.czekaOsob+', najwyżej '+liczba(r.czekaKm)+' km.'+(r.bezPytania?' Jeszcze o to nie zapytano: '+r.bezPytania+'. Pytania zada następne wczytanie.':' Pytanie czeka na nich w Moim koncie.'):'')+
       (decyzje>podobne.length?'\nDo decyzji, bez wpływu na licznik: '+Object.entries(reszta).filter(([,l])=>l.length).map(([n,l])=>opisy[n]+' '+l.length).join(', '):'')
-    if(!r.dopisane&&!r.poprawione)return tekst+'\nNie ma czego dopisać. Licznik ma już wszystko.'
+    if(!r.dopisane&&!r.poprawione&&!r.wylaczone&&!r.wlaczone)return tekst+'\nNie ma czego dopisać. Licznik ma już wszystko.'
     writeFileSync(plik,sql,{mode:0o600})
     return tekst+'\nZapisano '+plik+'. Nic nie zostało wykonane.'
   }},

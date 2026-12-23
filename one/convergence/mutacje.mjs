@@ -453,10 +453,10 @@ const lista=[
   ["mapa-danych.mjs","!d.wygrana?'remis':","",U],
   ["mapa-danych.mjs","wynik:d.stan!=='koniec'?null:","wynik:",U],
   // Poprawka treningu, który osoba uznała za osobny.
-  ["../bramka-fit.mjs","&&!osobne(w,x)","",I],
-  ["../bramka-fit.mjs","&&!osobne(x,w)","",I],
+  ["../bramka-fit.mjs","nakladanie(nowy,x)&&!osobne(w,x)","nakladanie(nowy,x)",I],
+  ["../bramka-fit.mjs","&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)","&&nakladanie(nowy,x)&&!osobne(w,x)",I],
   ["../bramka-fit.mjs","w.decyzja.kolizje??[w.decyzja]","w.decyzja.kolizje??[]",I],
-  ["../bramka-fit.mjs","pokrycie(nowy,x)&&!osobne","false&&!osobne",I],
+  ["../bramka-fit.mjs","&&nakladanie(nowy,x)&&!osobne","&&false&&!osobne",I],
   // Kod z aplikacji: każde urządzenie osoby, włączenie w One, właściwa sesja po ponownym potwierdzeniu.
   ["logowanie.mjs","e.powod!=='mfa_verification_failed'||i===urzadzenia.length-1","true",N],
   ["logowanie.mjs","||i===urzadzenia.length-1)throw e",")throw e",N],

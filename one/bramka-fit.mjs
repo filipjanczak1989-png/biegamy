@@ -10,16 +10,18 @@ function wymagaj(ok,kod=400){
 const pokrycie=(w,v)=>porownaj(w,v)!=='inny'
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 // Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
-const osobne=(w,v)=>w.decyzja?.wybor==='osobny'&&(w.decyzja.kolizje??[w.decyzja]).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
+const uznaneZaOsobne=w=>w.decyzja?.wybor==='osobny'?w.decyzja.kolizje??[w.decyzja]:[]
+const osobne=(w,v)=>uznaneZaOsobne(w).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
 // Źródła z własnymi identyfikatorami i poprawkami pomiaru. Listę zna bramka, nie adapter.
 // biegamy: treningi przeniesione z BiegaMy.run, bez numeru aktywności z zegarka.
 const ZEWNETRZNE=['intervals','biegamy']
 const opisWpisu=x=>({dostawca:x.dostawca,wpis:x.id,dzien:x.dzien,metry:x.metry})
 // Drugi trening tego dnia nie może przepaść, więc odmowa mówi, o który wpis chodzi, a osoba może odpowiedzieć: to osobny trening.
+// O parę, którą osoba już rozstrzygnęła, nie pytamy drugi raz.
 function osobnyTrening(m,w,osobny){
-  const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
+  const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisWpisu)
   if(kolizje.length&&osobny!==true)throw Object.assign(Error('Masz już podobny trening. Czy to ten sam?'),{kod:409,kolizje})
-  return kolizje.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje}}:{}
+  return kolizje.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje:[...uznaneZaOsobne(w),...kolizje]}}:{}
 }
 
 // Dziennik decyzji w tym samym SQLite co partie i plan. Nie odtwarzaj
@@ -164,8 +166,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
-      const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null
-      wymagaj(Object.keys(q).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join())
+      const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null,{osobny,...reszta}=q
+      wymagaj(Object.keys(reszta).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join()&&
+        (osobny===undefined||osobny===true&&q.operacja==='przywroc'))
       const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
       wymagaj(w&&['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca))
       let z
@@ -173,9 +176,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
       // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
-      // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis sprawdzamy w całości.
-      const przeszkadza=x=>q.operacja==='przywroc'?pokrycie(nowy,x):[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)
-      wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&przeszkadza(x)&&!osobne(w,x)&&!osobne(x,w)),409)
+      // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
+      if(q.operacja==='przywroc')Object.assign(nowy,osobnyTrening(m,nowy,osobny))
+      else wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
       zapisz(k,nowy)
       return {wersja:m.wersja+1}
     })
@@ -232,15 +235,15 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return wynik
     })
   }
-  // Odpowiedź zawodnika na pytanie o powtórzenia w historii. Wpis uznany za powtórzenie znika odwracalnie. Wpis z planem wycofuje się tylko
-  // przez przypisanie w planie. zanotuj() zapisuje odpowiedź w tej samej transakcji.
-  function powtorzenia(p,s,{wersja,wycofaj},zanotuj){
+  // Odpowiedź zawodnika na pytanie o powtórzenia w historii. Wpis uznany za powtórzenie znika odwracalnie, a zmieniona odpowiedź go przywraca.
+  // Wpis z planem wycofuje się tylko przez przypisanie w planie. zanotuj() zapisuje odpowiedź w tej samej transakcji.
+  function powtorzenia(p,s,{wersja,wycofaj,przywroc},zanotuj){
     return transakcja(p,s,(k,m)=>{
       wymagaj(wersja===m.wersja,409)
-      for(const q of wycofaj){
+      for(const [lista,typ] of [[wycofaj,'wycofaj'],[przywroc,'przywroc']])for(const q of lista){
         const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
         wymagaj(w&&w.dostawca!=='fit',409)
-        if(w.aktywny)zapisz(k,{...w,...poKorekcie(w,'wycofaj'),nazwa:w.nazwa??''})
+        if(w.aktywny===(typ==='wycofaj'))zapisz(k,{...w,...poKorekcie(w,typ),nazwa:w.nazwa??'',...(typ==='przywroc'?osobnyTrening(m,w,true):{})})
       }
       return zanotuj()
     })

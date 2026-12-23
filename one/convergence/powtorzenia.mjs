@@ -4,9 +4,10 @@ import {wyrazne} from '../ten-sam-bieg.mjs'
 
 // Czy te zapisy to jeden trening. Pytanie układa narzędzie przejścia, odpowiada wyłącznie zawodnik, a korzystają z odpowiedzi dziennik,
 // licznik akcji i powrót. Do odpowiedzi nic nie ginie i nic nie liczy się dwa razy: biegi ze starej aplikacji są w dzienniku tak, jak tam były,
-// a ten, który może powtarzać bieg z One, czeka obok.
-//   zapis   {klucze, dzien, godzina, metry, czas, skad, stoi}. Klucz: stary/<numer>, bieg/<dostawca>/<numer> albo inna/<numer z zegarka>
-//           godzina: null, gdy zapis zna tylko dzień. stoi: bieg z planu, którego nie da się tu wycofać. ukryty: osoba schowała go w dzienniku
+// a ten, który może powtarzać bieg z One, czeka obok. Odpowiedź można zmienić, bo każdy czasem zaznaczy nie to pole.
+//   zapis   {klucze, dzien, godzina, metry, czas, skad, stoi, dawny}. Klucz: stary/<numer>, bieg/<dostawca>/<numer> albo inna/<numer z zegarka>
+//           godzina: null, gdy zapis zna tylko dzień. stoi: bieg z planu, o którym decyduje jego przypisanie. dawny: czym był w historii ten zapis,
+//           zanim ktokolwiek odpowiedział, żeby dało się do tego wrócić
 //   licza   odpowiedź: klucze zapisów, które są osobnymi treningami. Pozostałe to ich powtórzenia
 export function tabelaPytan(db){
   db.exec(`CREATE TABLE IF NOT EXISTS dawne_pytania(
@@ -15,7 +16,7 @@ export function tabelaPytan(db){
     licza TEXT CHECK(licza IS NULL OR json_valid(licza)),czas INTEGER NOT NULL) STRICT;
     CREATE INDEX IF NOT EXISTS dawne_pytania_osoby ON dawne_pytania(org,konto,stan,dzien)`)
 }
-const glowny=z=>z.klucze[0]
+const glowny=z=>z.klucze[0],wpisowy=z=>z.klucze.find(k=>k.startsWith('bieg/'))
 // Ten sam skrót, jaki nadaje wpisom historii narzędzie przejścia (migracja/przeklad.mjs).
 const odcisk=(dzien,dane)=>createHash('sha256').update(JSON.stringify([dzien,null,dane])).digest('hex')
 export const ODPOWIEDZI="SELECT konto,nr,zapisy,licza FROM dawne_pytania WHERE org=? AND stan='gotowe' ORDER BY nr"
@@ -57,7 +58,7 @@ export function ulozPytania(db,{org,konto,pary,teraz}){
   const stare=new Map(db.prepare("SELECT nr,zapisy FROM dawne_pytania WHERE org=? AND konto=? AND stan='czeka'").all(org,konto).map(w=>[w.zapisy,w.nr]))
   const wstaw=db.prepare("INSERT INTO dawne_pytania(org,konto,dzien,stan,zapisy,podpowiedz,czas) VALUES(?,?,?,'czeka',?,?,?)")
   for(const g of nowe){
-    const tresc=JSON.stringify(g.map(({klucze,dzien,utc,metry,czas,skad,stoi,ukryty,start})=>({klucze,dzien,godzina:start==='dzien'?null:utc,metry,czas,skad,...(ukryty?{ukryty}:stoi?{stoi}:{})})))
+    const tresc=JSON.stringify(g.map(({klucze,dzien,utc,metry,czas,skad,stoi,start,dawny})=>({klucze,dzien,godzina:start==='dzien'?null:utc,metry,czas,skad,...(stoi?{stoi}:{}),...(dawny?{dawny}:{})})))
     if(stare.delete(tresc))continue
     const p=podpowiedz(g)
     wstaw.run(org,konto,g[0].dzien,tresc,p&&JSON.stringify(p),teraz)
@@ -72,51 +73,70 @@ function podpowiedz(g){
   return g.length===2&&z&&!z.ukryty&&!inne.length&&g.every(x=>x===z||x.start==='dzien'&&wyrazne(x,z))?[glowny(z)]:null
 }
 
+// Wpis historii w tej samej postaci i kolejności pól, jaką nada mu następne wczytanie, więc drugi raz nic się nie zmieni.
+function przepisz({powod:_,bieg:__,duplikat,brawa,reakcje,...dane},{powod,bieg}){
+  return JSON.parse(JSON.stringify({...dane,powod,duplikat,brawa,reakcje,bieg}))
+}
+
 export const pytania=({db,importy,p,doDziennika,poZapisie,zegar})=>{
   tabelaPytan(db)
   const sql={
-    czekaja:db.prepare("SELECT nr,dzien,zapisy,podpowiedz FROM dawne_pytania WHERE org=? AND konto=? AND stan='czeka' ORDER BY dzien DESC,nr LIMIT ?"),
-    ile:db.prepare("SELECT count(*) n FROM dawne_pytania WHERE org=? AND konto=? AND stan='czeka'"),
+    czekaja:db.prepare("SELECT nr,dzien,zapisy,podpowiedz FROM dawne_pytania WHERE org=? AND konto=? AND stan='czeka' ORDER BY dzien DESC,nr LIMIT 50"),
+    gotowe:db.prepare("SELECT nr,dzien,zapisy,licza FROM dawne_pytania WHERE org=? AND konto=? AND stan='gotowe' ORDER BY czas DESC,nr DESC LIMIT 50"),
+    jedno:db.prepare('SELECT zapisy FROM dawne_pytania WHERE org=? AND konto=? AND nr=?'),
+    ile:db.prepare('SELECT count(*) n FROM dawne_pytania WHERE org=? AND konto=? AND stan=?'),
     odpowiedz:db.prepare("UPDATE dawne_pytania SET stan='gotowe',licza=?,czas=? WHERE nr=?"),
     stary:db.prepare("SELECT stan,dzien,dane FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
     zmien:db.prepare("UPDATE dawne SET stan=?,dane=?,odcisk=? WHERE org=? AND konto=? AND rodzaj='trening' AND id=?")
   }
-  const ile=k=>sql.ile.get(k.org,k.konto).n
+  const ile=(k,stan='czeka')=>sql.ile.get(k.org,k.konto,stan).n
+  // Czy zapis jest dziś w dzienniku: true, false, gdy osoba go schowała, albo undefined, gdy tam nie wszedł.
+  function dziennik(sesja){
+    const m=p.wykonaj(sesja,'porownaj',{}),stan=new Map(m.historia.map(h=>['bieg/'+h.dostawca+'/'+h.id,h.wersje.at(-1).aktywny]))
+    return {wersja:m.wersja,jest:z=>stan.get(wpisowy(z))}
+  }
   function lista(sesja,k){
-    return {razem:ile(k),wersja:p.wykonaj(sesja,'porownaj',{}).wersja,lista:sql.czekaja.all(k.org,k.konto,50).map(w=>({nr:w.nr,dzien:w.dzien,podpowiedz:w.podpowiedz&&JSON.parse(w.podpowiedz),
-      zapisy:JSON.parse(w.zapisy).map(({klucze,...z})=>({klucz:klucze[0],...z}))}))}
+    const {wersja,jest}=dziennik(sesja)
+    const pokaz=licza=>z=>{
+      const {klucze,dawny,...reszta}=z,teraz=jest(z)
+      return {klucz:klucze[0],...reszta,...(teraz===false?{ukryty:true}:{}),...(licza?{liczy:teraz??licza.includes(klucze[0])}:{})}
+    }
+    return {razem:ile(k),wersja,lista:sql.czekaja.all(k.org,k.konto).map(w=>({nr:w.nr,dzien:w.dzien,podpowiedz:w.podpowiedz&&JSON.parse(w.podpowiedz),zapisy:JSON.parse(w.zapisy).map(pokaz())})),
+      odpowiedzi:sql.gotowe.all(k.org,k.konto).map(w=>({nr:w.nr,dzien:w.dzien,zapisy:JSON.parse(w.zapisy).map(pokaz(JSON.parse(w.licza)))}))}
   }
   async function odpowiedz(sesja,k,q){
     wymagaj(Array.isArray(q.odpowiedzi)&&q.odpowiedzi.length>0&&q.odpowiedzi.length<=200&&Number.isSafeInteger(q.wersja),400)
-    const czeka=new Map(sql.czekaja.all(k.org,k.konto,-1).map(w=>[w.nr,JSON.parse(w.zapisy)])),wycofaj=[],zmiany=[]
+    const {jest}=dziennik(sesja),wycofaj=[],przywroc=[],zmiany=[],byly=new Set()
     for(const o of q.odpowiedzi){
-      wymagaj(o&&Object.keys(o).sort().join()==='licza,nr'&&Array.isArray(o.licza),400)
-      const zapisy=czeka.get(o.nr),licza=new Set(o.licza)
-      wymagaj(zapisy,409,'To pytanie jest już nieaktualne.')
-      // Schowany bieg nie wraca tą drogą. Pusta odpowiedź ma sens tylko przy nim: ten zapis to też powtórzenie biegu, którego osoba nie chce.
-      wymagaj(licza.size===o.licza.length&&o.licza.every(x=>zapisy.some(z=>glowny(z)===x&&!z.ukryty))&&(licza.size||zapisy.some(z=>z.ukryty)),400)
-      wymagaj(zapisy.every(z=>!z.stoi||licza.has(glowny(z))),409,'Bieg z planu wycofasz w jego przypisaniu do planu.')
-      czeka.delete(o.nr)
+      wymagaj(o&&Object.keys(o).sort().join()==='licza,nr'&&Number.isSafeInteger(o.nr)&&Array.isArray(o.licza),400)
+      const w=!byly.has(o.nr)&&sql.jedno.get(k.org,k.konto,o.nr),licza=new Set(o.licza)
+      wymagaj(w,409,'To pytanie jest już nieaktualne.')
+      byly.add(o.nr)
+      const zapisy=JSON.parse(w.zapisy)
+      // Pusta odpowiedź ma sens tylko wtedy, gdy osoba już wcześniej schowała jeden z zapisów: pozostałe to powtórzenia biegu, którego nie chce.
+      wymagaj(licza.size===o.licza.length&&o.licza.every(x=>zapisy.some(z=>glowny(z)===x))&&(licza.size||zapisy.some(z=>jest(z)===false)),400)
+      wymagaj(zapisy.every(z=>!z.stoi||licza.has(glowny(z))===(jest(z)===true)),409,'O biegu połączonym z planem decyduje jego przypisanie do planu.')
       for(const z of zapisy){
-        const liczy=licza.has(glowny(z)),[co,...reszta]=glowny(z).split('/')
-        if(co==='bieg'&&!liczy)wycofaj.push({dostawca:reszta[0],id:reszta.slice(1).join('/')})
+        const liczy=licza.has(glowny(z)),[co,id]=glowny(z).split('/')
+        if(jest(z)!==undefined){
+          const [,dostawca,...nr]=wpisowy(z).split('/')
+          if(!z.stoi)(liczy?przywroc:wycofaj).push({dostawca,id:nr.join('/')})
+          continue
+        }
         if(co!=='stary')continue
-        const w=sql.stary.get(k.org,k.konto,reszta[0]),dane=w&&JSON.parse(w.dane)
-        wymagaj(w,409)
-        if(w.stan==='dziennik'){if(!liczy)wycofaj.push({dostawca:dane.bieg.dostawca,id:dane.bieg.id});continue}
-        // Ta sama postać, jaką nada wpisowi następne wczytanie, więc drugi raz nic się nie zmieni.
-        if(liczy&&w.stan!=='pytanie')continue
-        const nowe=Object.fromEntries(Object.entries(dane).filter(([x])=>liczy?x!=='powod':x!=='bieg').map(([x,v])=>[x,x==='powod'?'juz-w-one':v]))
-        zmiany.push([liczy?'czeka':'historia',JSON.stringify(nowe),odcisk(w.dzien,nowe),reszta[0]])
+        const s=sql.stary.get(k.org,k.konto,id)
+        wymagaj(s,409)
+        const dane=JSON.parse(s.dane),nowe=przepisz(dane,liczy?z.dawny??{}:{powod:'juz-w-one'}),stan=nowe.bieg?'czeka':'historia'
+        if(stan!==s.stan||nowe.powod!==dane.powod)zmiany.push([stan,JSON.stringify(nowe),odcisk(s.dzien,nowe),id])
       }
     }
-    importy.powtorzenia(p,sesja,{wersja:q.wersja,wycofaj},()=>{
+    importy.powtorzenia(p,sesja,{wersja:q.wersja,wycofaj,przywroc},()=>{
       for(const [stan,dane,skrot,id] of zmiany)sql.zmien.run(stan,dane,skrot,k.org,k.konto,id)
       for(const o of q.odpowiedzi)sql.odpowiedz.run(JSON.stringify(o.licza),zegar(),o.nr)
     })
-    const wynik=await doDziennika(k)
+    await doDziennika(k)
     poZapisie(p.kontekst(sesja))
-    return {ukryte:wycofaj.length,dodane:wynik.zapisane,zostalo:ile(k)}
+    return {zostalo:ile(k)}
   }
   return {ile,lista,odpowiedz}
 }

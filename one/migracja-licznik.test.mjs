@@ -84,18 +84,19 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   const C=s.eksportuj(T)
   assert.deepEqual((({dopisane,poprawione})=>[dopisane,poprawione])(licznik({paczka:C.paczka,katalog:k,zegar:()=>T}).raport),[0,0])
   const dnia=s.pg.zapytaj(`select id,distance_km,training_type,duration,external_id,external_source,source from public.training_logs where athlete_id='${ath('ala')}' and (logged_at at time zone 'Europe/Warsaw')::date='${new Date(D2).toISOString().slice(0,10)}'`)
-  const zOne=dnia.find(l=>l.external_id==='telefon-t2')
-  assert.deepEqual(rozstrzygnijKolizje({distance_km:5.52,isRun:true,duration:'31:30'},dnia),{akcja:'wzbogac',cel:zOne.id,powod:'jednoznaczna'},'reguła starej aplikacji rozpoznaje bieg dopisany z One')
+  // Funkcja, która przyjmuje zegarek w starej aplikacji, nie wchłonie wiersza z One: wieczorny bieg o tym samym dystansie i czasie wejdzie osobno.
+  const zOne=dnia.find(l=>l.external_id==='telefon-t2'),zegarek={distance_km:5.52,isRun:true,duration:'31:30'}
+  assert.deepEqual([rozstrzygnijKolizje(zegarek,dnia).akcja,rozstrzygnijKolizje(zegarek,dnia.map(l=>l===zOne?{...l,duration:'31:30'}:l)).akcja],['wstaw','wzbogac'])
 
-  // Bieg dopisany wczoraj ktoś poprawił w One, a inny schował. Licznik idzie za poprawką, a o schowanym decyduje człowiek.
+  // Bieg dopisany wczoraj ktoś poprawił w One, a inny schował. Licznik idzie za jednym i za drugim, bo to wiersze z One.
   o=otworzOne(k,{zegar:()=>T+MIN})
   await sesja(o,ala,async id=>{await o.uslugi.koryguj(o.p,id,{id:'t2',dostawca:'telefon',operacja:'dystans',metry:5000,wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   await sesja(o,bartek,async id=>{await o.uslugi.koryguj(o.p,id,{id:'i9200001',dostawca:'intervals',operacja:'wycofaj',wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   o.zamknij()
   const E=licznik({paczka:C.paczka,katalog:k,zegar:()=>T+MIN})
-  assert.deepEqual([E.raport.dopisane,E.raport.poprawione,E.raport.doDecyzji.ukryteWOne.length],[0,1,1])
+  assert.deepEqual([E.raport.dopisane,E.raport.poprawione,E.raport.wylaczone,E.raport.doDecyzji.ukryteWOne.length],[0,1,1,0])
   s.pg.zapytaj(E.sql)
-  assert.equal(Math.round((naLiczniku()-po)*100),-50)
+  assert.equal(Math.round((naLiczniku()-po)*100),-50-800)
   // Ten sam bieg poprawiony po obu stronach: cudzej zmiany nikt nie nadpisuje, decyduje człowiek.
   const wStarej=km=>s.pg.zapytaj(`update public.training_logs set distance_km=${km} where external_id='telefon-t2'`)
   wStarej(5.3)
@@ -126,15 +127,15 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   await wczytaj({paczka:G.paczka,katalog:k,zegar:()=>T+5*MIN})
   const r=rozlicz({paczka:G.paczka,katalog:k})
   assert.ok(r.ok,opis(r))
-  assert.equal(biegow(),bylo+1,'dochodzi tylko podobny bieg 12 km, a 7,2 km z zegarka już nie')
-  assert.deepEqual([r.liczby.treningi.juzWOne,r.liczby.treningi.pytania],[1,1],'zegarek poznajemy po starcie, a o wpis z ręki pytamy')
+  assert.equal(biegow(),bylo,'do dziennika nic nie dochodzi po cichu')
+  assert.deepEqual([r.liczby.treningi.juzWOne,r.liczby.treningi.pytania],[1,2],'zegarek poznajemy po starcie, a o oba wpisy z ręki, 7,2 i 12 km, pytamy')
   const slad=()=>JSON.parse(klub(k,"SELECT dane FROM dawne WHERE konto=? AND rodzaj='trening' AND id=?",ala,uid(730002))[0].dane)
   assert.deepEqual([slad().powod,slad().bieg??null],['juz-w-one',null],'treść starego wpisu zostaje w historii')
   o=otworzOne(k,{zegar:()=>T+6*MIN})
   await sesja(o,ala,async id=>{await o.uslugi.koryguj(o.p,id,{id:'t1',dostawca:'telefon',operacja:'wycofaj',wersja:o.p.wykonaj(id,'porownaj',{}).wersja})})
   o.zamknij()
   await wczytaj({paczka:G.paczka,katalog:k,zegar:()=>T+7*MIN})
-  assert.equal(biegow(),bylo+1,'schowany w One nie wraca ze starej bazy')
+  assert.equal(biegow(),bylo,'schowany w One nie wraca ze starej bazy')
   // Rozliczenie nie wierzy na słowo: bez biegu w One to byłby zgubiony trening.
   klub(k,"DELETE FROM przyjete_importy WHERE konto=? AND id='t1'",ala)
   assert.ok(rozlicz({paczka:G.paczka,katalog:k}).problemy.some(x=>x.kod==='trening uznany za znany, a One go nie ma'))

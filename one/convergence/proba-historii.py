@@ -60,6 +60,42 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
             # Ala prosiła w BiegaMy.run o tego trenera, więc nikt jej o nic nie pyta.
             ala = wejdz('ala')
             assert pytanie(ala).count() == 0
+            # Dwie pary jej zapisów mogą być jednym treningiem. Decyduje ona, przycisk mówi, co z tego wyniknie, a zdanie może zmienić.
+            pary, dawne = ala.locator('#widok > section > fieldset'), ala.locator('#widok details fieldset')
+            karta = lambda: ala.locator('#zakladki button[aria-current=page]').inner_text()
+            foto(ala, 'powtorzenia-konto')
+            klik(ala, 'Sprawdź treningi (2)')
+            assert karta() == 'Historia BiegaMy.run (2)', karta()
+            expect(pary).to_have_count(2)
+            expect(dawne).to_have_count(0)
+            kopia, reczne = pary.nth(0), pary.nth(1)
+            assert [x.is_checked() for x in kopia.get_by_role('checkbox').all()] == [True, False], 'podpowiedź: zostaje zegarek'
+            assert [x.is_checked() for x in reczne.get_by_role('checkbox').all()] == [False, False], 'dwa równe wpisy z ręki bez podpowiedzi'
+            expect(reczne.get_by_role('button', name='Zaznacz choć jeden trening')).to_be_disabled()
+            for x in reczne.get_by_role('checkbox').all():
+                x.check()
+            expect(reczne.get_by_role('button')).to_have_text('Zapisz: osobne treningi: 2, razem 10 km')
+            foto(ala, 'powtorzenia-pytania')
+            czysto(ala)
+            klik(ala, 'Zapisz: osobne treningi: 2, razem 10 km')
+            expect(ala.locator('#komunikat')).to_have_text('Zapisano: to osobne treningi.')
+            assert karta() == 'Historia BiegaMy.run (1)', karta()
+            klik(ala, 'Zapisz: jeden trening, 10,02 km')
+            expect(ala.locator('#komunikat')).to_have_text('Zapisano: to jeden trening.')
+            assert karta() == 'Historia BiegaMy.run', karta()
+            expect(pary).to_have_count(0)
+            ala.set_viewport_size({'width': 390, 'height': 844})
+            for zmiana, wynik in (('Zapisz: osobne treningi: 2, razem 20,02 km', 'Zapisano: to osobne treningi.'), ('Zapisz: jeden trening, 10,02 km', 'Zapisano: to jeden trening.')):
+                ala.locator('summary').filter(has_text='Twoje odpowiedzi o powtórzonych treningach (2)').click()
+                expect(ala.get_by_role('button', name='Tak zostało zapisane')).to_have_count(2)
+                kopia = dawne.filter(has_text='10,02 km')
+                expect(kopia.get_by_role('button')).to_be_disabled()
+                kopia.get_by_role('checkbox').nth(1).click()
+                foto(ala, 'powtorzenia-odpowiedzi-telefon')
+                czysto(ala)
+                klik(ala, zmiana)
+                expect(ala.locator('#komunikat')).to_have_text(wynik)
+            ala.set_viewport_size({'width': 1100, 'height': 900})
             klik(ala, 'Historia BiegaMy.run')
             wiersze = ala.locator('#widok li')
             expect(wiersze.first).to_be_visible()
@@ -152,7 +188,7 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
             b.close()
         assert not obce, obce[:3]
         assert not bledy, bledy[:3]
-        print('OK: to samo hasło, jedno pytanie o trenera, ' + str(len(rodzaje)) + ' rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0')
+        print('OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, ' + str(len(rodzaje)) + ' rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=20)

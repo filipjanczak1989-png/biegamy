@@ -48,7 +48,7 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'dawne_osoby',[{...o,zrodlo:K('dawny profil'),trener:TOM,stan:'gotowe',czas:1}])
     wiersze(db,'dawne_rekordy',[{org:ORG,tabela:'training_logs',klucz:K('dawny rekord'),konto:k,los:'bieg',odcisk:'o'}])
     wiersze(db,'dawne_pytania',[{org:ORG,konto:k,dzien:'2026-12-01',stan:'gotowe',czas:1,podpowiedz:null,licza:JSON.stringify(['bieg/telefon/'+K('numer wewnętrzny')]),
-      zapisy:JSON.stringify([{klucze:['bieg/telefon/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:1,metry:5000,czas:1500,skad:K('pytanie o trening')},{klucze:['stary/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:null,metry:5100,czas:null,skad:'BiegaMy.run'}])}])
+      zapisy:JSON.stringify([{klucze:['bieg/telefon/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:1,metry:5000,czas:1500,skad:K('pytanie o trening')},{klucze:['stary/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:null,metry:5100,czas:null,skad:'BiegaMy.run',dawny:{bieg:{id:K('numer wewnętrzny')}}}])}])
     wiersze(db,'kopie_planow',[{org:ORG,trener:TOM,zrodlo:k,parametry:JSON.stringify({cel:k,doKogo:[{cel:druga,wersja:1}]})}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))

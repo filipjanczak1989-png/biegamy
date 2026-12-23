@@ -20,10 +20,15 @@ export const podobnyDystans=(a,b)=>wGranicy(a,b,500,.1)
 // Czas w ruchu i czas z postojami to dwie miary jednego biegu. Na ultra dzielą je godziny, więc wystarczy zgoda którejkolwiek.
 const miary=w=>[w.czas,w.ruch].filter(x=>x>0)
 const zgodnyCzas=(a,b,min,udzial)=>miary(a).some(x=>miary(b).some(y=>Math.abs(x-y)<=Math.max(min,udzial*Math.max(x,y))))
-// Dni, pod którymi człowiek mógł ten bieg zapisać: w strefie biegu i w Warszawie, od startu do mety.
-function dni(w){
+// Dni, pod którymi człowiek mógł ten bieg zapisać: w strefie biegu i w Warszawie, od startu do mety, a na zawodach wielodniowych także pomiędzy.
+// Zapas: zegary różnią się o chwilę, a kto kończy przed północą, siada do wpisu godzinę później i zostawia już nową datę.
+function dni(w,zapas=0){
   if(start(w)==='dzien')return new Set([dataLokalna(w.utc,WARSZAWA)])
-  return new Set([w.utc,koniec(w)].flatMap(t=>[dataLokalna(t,w.strefa??WARSZAWA),dataLokalna(t,WARSZAWA)]))
+  const wynik=new Set(),od=w.utc-Math.min(zapas,2*MIN),do_=Math.min(koniec(w)+zapas,w.utc+10*DOBA)
+  for(let t=od;;t=Math.min(t+DOBA/2,do_)){
+    for(const strefa of [w.strefa??WARSZAWA,WARSZAWA])wynik.add(dataLokalna(t,strefa))
+    if(t>=do_)return wynik
+  }
 }
 export function nakladanie(a,b){
   return Math.abs(a.utc-b.utc)<=2*MIN||a.utc<koniec(b)&&b.utc<koniec(a)
@@ -33,8 +38,8 @@ export function porownaj(a,b){
   const podobny=podobnyDystans(a,b),[x,y]=[start(a),start(b)]
   if(x==='dzien'||y==='dzien'){
     if(!podobny||jaki(a)!==jaki(b))return 'inny'
-    const drugi=dni(b)
-    return [...dni(a)].some(d=>drugi.has(d))?'moze':'inny'
+    const drugi=dni(b,H)
+    return [...dni(a,H)].some(d=>drugi.has(d))?'moze':'inny'
   }
   if(nakladanie(a,b)){
     // Start obu zapisów musi być zbliżony. Zegarek niewyłączony po porannym biegu trwa do wieczora i pochłonąłby drugi trening.
@@ -54,5 +59,5 @@ export function wyrazne(a,b){
 export function sasiedniDzien(a,b){
   if((start(a)==='dzien')===(start(b)==='dzien')||jaki(a)!==jaki(b)||!tenSamDystans(a,b)||Math.abs(a.utc-b.utc)>4*DOBA)return false
   const zCzasem=miary(a).length&&miary(b).length
-  return (zCzasem?zgodnyCzas(a,b,120,.1):Math.abs(a.metry-b.metry)<=150)&&[...dni(a)].some(x=>[...dni(b)].some(y=>Math.abs(Date.parse(x)-Date.parse(y))===DOBA))
+  return (zCzasem?zgodnyCzas(a,b,120,.1):Math.abs(a.metry-b.metry)<=300)&&[...dni(a)].some(x=>[...dni(b)].some(y=>Math.abs(Date.parse(x)-Date.parse(y))===DOBA))
 }

@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {plikiW} from '../hosting/kopie.mjs'
-import {km,numerZOne,osobyZOne,treningiZOne,zamknieteAkcje} from './biegi.mjs'
+import {DO_DECYZJI,PO_AKCJI,km,numerZOne,osobyZOne,treningiZOne,zamknieteAkcje} from './biegi.mjs'
 import {dzienW} from './przeklad.mjs'
 
 // Powrót do BiegaMy.run bez straty tego, co powstało w One. Czyta bazy One i świeżą paczkę starej bazy, a wynikiem jest plik SQL.
@@ -9,8 +9,6 @@ import {dzienW} from './przeklad.mjs'
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
 //   nie zmienia wyniku zakończonej akcji ani nie dolicza do trwającej treningu, o który zawodnik nie odpowiedział
-// Licznik akcji pomija trening, którego external_type nie zna. Trening zostaje w historii osoby, a znacznik zdejmuje człowiek.
-export const DO_DECYZJI='do-decyzji',PO_AKCJI='po-zamknieciu-akcji'
 const TYP_PLANU={'Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
@@ -31,9 +29,9 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     Object.assign(dec,{usunieteWOne:usuniete,bezProfilu})
 
     // Treningi. Niepewne też wracają, bo zgubionego treningu nie zauważy nikt, ale do odpowiedzi zawodnika nie liczą się do akcji.
-    const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz,godziny}),zamkniete=zamknieteAkcje(d,dzienW(teraz)),poAkcji=x=>x.distance_km>0&&zamkniete(x.logged_at).length>0
-    nowe.training_logs=[...t.nowe.map(x=>poAkcji(x)?{...x,external_type:PO_AKCJI}:x),...t.podobne.map(x=>({...x,external_type:DO_DECYZJI}))]
-    zmiany.push(...t.zmiany.filter(z=>!zamkniete(z.kiedy).length).map(({kiedy,typ,...z})=>z))
+    const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz,godziny}),zamkniete=zamknieteAkcje(d,dzienW(teraz)),poAkcji=x=>x.distance_km>0&&zamkniete(x.logged_at).length>0,sa=new Set(d.training_logs.map(l=>l.id))
+    nowe.training_logs=[...t.nowe.map(x=>poAkcji(x)?{...x,external_type:PO_AKCJI}:x),...t.podobne.filter(x=>!sa.has(x.id)).map(x=>({...x,external_type:DO_DECYZJI}))]
+    zmiany.push(...t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy)
     Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
 
     // Plany od trenera.
@@ -109,7 +107,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
   raport.dopisane=Object.fromEntries(Object.entries(nowe).map(([t,l])=>[t,l.length]))
   raport.poprawione=zmiany.filter(z=>z.zgodne).length
   raport.doDecyzji.zmienioneWObuMiejscach=zmiany.filter(z=>!z.zgodne).map(({tabela,id})=>({tabela,id}))
-  return {sql:zapiszSql(nowe,zmiany.filter(z=>z.zgodne),teraz),raport}
+  return {sql:zapiszSql(nowe,zmiany.filter(z=>z.zgodne),{teraz,paczka}),raport}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"
@@ -119,14 +117,19 @@ const BRAK={training_logs:"not exists (select 1 from public.training_logs s wher
   spolecznosc_brawa:'not exists (select 1 from public.spolecznosc_brawa s where s.kto = w.kto and s.klucz = w.klucz)',achievements:'not exists (select 1 from public.achievements s where s.athlete_id = w.athlete_id and s.badge_id = w.badge_id)',
   follows:'not exists (select 1 from public.follows s where s.follower_id = w.follower_id and s.following_id = w.following_id)',
   friendships:'not exists (select 1 from public.friendships s where (s.requester_id, s.addressee_id) in ((w.requester_id, w.addressee_id), (w.addressee_id, w.requester_id)))'}
-export function zapiszSql(nowe,zmiany,teraz,opis='Powrót do BiegaMy.run: dopisuje do starej bazy to, co powstało w One'){
+export function zapiszSql(nowe,zmiany,{teraz,paczka},opis='Powrót do BiegaMy.run: dopisuje do starej bazy to, co powstało w One'){
+  // Trening, który doszedł w starej bazie już po zrobieniu paczki, mógłby być tym samym biegiem. Takiej osobie z tych dni niczego nie dopisujemy
+  // i rozstrzyga następny plik. Numery nadane przez One mają wersję 8, więc plik nie wstrzymuje sam siebie.
+  const swieze=`not exists (select 1 from public.training_logs s where s.athlete_id = w.athlete_id and s.created_at > ${cytat(iso(Date.parse(paczka.manifest.wykonano)-300000))}::timestamptz and substr(s.id::text, 15, 1) <> '8'`+
+    " and s.logged_at between w.logged_at - interval '4 days' and w.logged_at + interval '4 days')"
   const linie=['-- '+opis+'. Przygotowane '+iso(teraz)+'.',
     '-- Uruchamia wyłącznie dyrektor, po kopii bazy. Drugie uruchomienie niczego nie zmienia. Wyzwalacze są wyłączone, więc nikt nie dostanie starych powiadomień.',
+    '-- Gdy na końcu jest mniej niż miało być, ktoś w tym czasie dopisał trening. Zrób nową paczkę i nowy plik.',
     'begin;',"set local session_replication_role = replica;","set local timezone = 'UTC';"]
   for(const [t,wiersze] of Object.entries(nowe))for(let i=0;i<wiersze.length;i+=500){
     const czesc=wiersze.slice(i,i+500),kolumny=[...new Set(czesc.flatMap(Object.keys))]
     linie.push(`insert into public.${t} (${kolumny.join(', ')}) select ${kolumny.map(k=>'w.'+k).join(', ')} from json_populate_recordset(null::public.${t}, ${cytat(JSON.stringify(czesc))}::json) w`+
-      ' where '+[...OSOBY[t].map(k=>`exists (select 1 from public.athletes a where a.id = w.${k})`),...(BRAK[t]?[BRAK[t]]:[])].join(' and ')+' on conflict do nothing;')
+      ' where '+[...OSOBY[t].map(k=>`exists (select 1 from public.athletes a where a.id = w.${k})`),...(BRAK[t]?[BRAK[t]]:[]),...(t==='training_logs'?[swieze]:[])].join(' and ')+' on conflict do nothing;')
   }
   for(const z of zmiany)linie.push(`update public.${z.tabela} set ${Object.entries(z.pola).map(([k,v])=>k+' = '+wartosc(v)).join(', ')} where id = ${cytat(z.id)} and ${Object.entries(z.gdy).map(([k,v])=>k+' is not distinct from '+wartosc(v)).join(' and ')};`)
   linie.push('commit;')

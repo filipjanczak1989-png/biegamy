@@ -27,12 +27,17 @@ test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigd
   wObie(z(U,10020,3300),reka(U+30*H,10000,3300),'inny','inny dzień')
   wObie(z(U,10020,3300),reka(U,10000,3300,{rodzaj:'rower'}),'inny','rower to nie bieg')
   wObie(z(Date.parse('2026-12-20T22:20:00Z'),13000,4500),reka(Date.parse('2026-12-21T06:00:00Z'),13000,null),'moze','bieg przez północ wpisany z datą mety')
+  wObie(z(Date.parse('2026-12-20T22:03:00Z'),10000,3390),reka(Date.parse('2026-12-21T06:00:00Z'),10000,null),'moze','meta pół minuty przed północą, wpis już z nową datą')
+  wObie(z(Date.parse('2026-12-20T20:30:00Z'),10000,3300),reka(Date.parse('2026-12-21T06:00:00Z'),10000,null),'inny','meta o 22:25 to jeszcze nie następny dzień')
+  wObie(z(Date.parse('2026-12-20T23:01:00Z'),10000,3300),reka(Date.parse('2026-12-20T17:00:00Z'),10000,null),'moze','start minutę po północy, a na zegarku zawodów jeszcze przed')
+  wObie(z(Date.parse('2026-12-18T11:00:00Z'),310000,48*3600),reka(Date.parse('2026-12-19T11:00:00Z'),310000,null),'moze','bieg 48-godzinny wpisany pod środkowym dniem')
   wObie(z(Date.parse('2026-12-21T01:00:00Z'),9000,2900,{strefa:'America/New_York'}),reka(Date.parse('2026-12-20T17:00:00Z'),9000,2900),'moze','Nowy Jork: tam jeszcze poprzedni dzień')
   wObie(z(Date.parse('2026-12-20T21:00:00Z'),9000,2900,{strefa:'Asia/Tokyo'}),reka(Date.parse('2026-12-21T03:00:00Z'),9000,2900),'moze','Tokio: tam już następny dzień')
   // Godzina wpisana z pamięci w One.
   wObie(z(U,5000,1500),z(U+40*MIN,5000,1500,{start:'podany'}),'moze','pomyłka o kwadrans')
   wObie(z(U,5000,1500),z(U+3*H,5000,1500,{start:'podany'}),'inny','podana godzina wyraźnie inna')
   wObie(z(U,5000,1500,{start:'podany'}),z(U+40*MIN,5000,1500,{start:'podany'}),'inny','dwa starty podane przez tę samą osobę')
+  wObie(z(U,5000,1500),z(U,5000,1500,{start:'podany'}),'moze','godzina z pamięci nie jest dowodem, nawet gdy wszystko się zgadza')
   wObie(z(U,5000,1500,{start:'podany'}),z(U+10*MIN,8000,2500,{start:'podany'}),'moze','podane godziny zachodzą na siebie')
 })
 
