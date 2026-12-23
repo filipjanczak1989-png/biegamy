@@ -187,6 +187,18 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
       await klik('Dodaj posiłek')
       await zawiera('700 kcal')
       await foto('ponowienie')
+      const data='2026-12-23'
+      await s.ok('kuchnia',{title:'Płatki',wersja:0,data,kcal:300,bialko:10,tluszcz:5,wegle:55},id)
+      await s.ok('kuchnia',{title:'Owsianka',instrukcja:'Wymieszaj.',wersja:1,data,ingredients:[{id:1,gramy:50}]},id)
+      await klik('Produkty, przepisy i cel')
+      await js("document.querySelector('.katalog details').open=true")
+      await klik('Dodaj do ulubionych')
+      await zawiera('Tylko ulubione przepisy (1)')
+      await js("document.querySelector('.kuchnia input[type=checkbox]:not([hidden])')&&Array.from(document.querySelectorAll('.kuchnia label')).find(l=>l.textContent.includes('Tylko ulubione')).querySelector('input').click()")
+      assert.equal(await js("document.querySelectorAll('.katalog details').length"),1)
+      await js("document.querySelector('.katalog details').open=true")
+      await klik('Usuń z ulubionych')
+      await zawiera('Tylko ulubione przepisy (0)')
       return
     }
     if(process.argv.includes('--tekst')){

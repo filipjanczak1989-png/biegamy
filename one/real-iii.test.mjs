@@ -62,3 +62,21 @@ test('Generator BiegaMy i odtworzenie etykiety po restarcie',async t=>{
   assert.equal((await s.post('etykietaPorcji',ref,await x.wejdz('ela'))).s,404)
   assert.deepEqual((await s.ok('posilkiDnia',{data},a)).lista,lista)
 })
+
+test('Ulubione własne przepisy • wersja, prywatność, restart i usunięcie',async t=>{
+  const x=await swiat(t),{s}=x
+  let a=await x.wejdz('ania')
+  const data='2026-12-23'
+  const zapisz=q=>s.ok('kuchnia',{data,...q},a)
+  await zapisz({title:'Płatki',wersja:0,kcal:300,bialko:10,tluszcz:5,wegle:55})
+  const k=await zapisz({title:'Owsianka',instrukcja:'Wymieszaj.',wersja:1,ingredients:[{id:1,gramy:50}]})
+  const q={rodzaj:'reczny',przepis_id:k.przepisy[0].id,ulubiony:true,wersja:2}
+  const wynik=await zapisz(q)
+  assert.deepEqual(await zapisz(q),wynik)
+  assert.equal((await s.post('kuchnia',{data,...q,ulubiony:false},a)).s,409)
+  await x.restart()
+  a=await x.wejdz('ania')
+  assert.deepEqual((await s.ok('kuchnia',{},a)).ulubione,[{rodzaj:'reczny',przepis_id:q.przepis_id}])
+  assert.equal((await s.ok('kuchnia',{},await x.wejdz('ela'))).ulubione,undefined)
+  assert.deepEqual((await zapisz({...q,wersja:3,ulubiony:false})).ulubione,[])
+})

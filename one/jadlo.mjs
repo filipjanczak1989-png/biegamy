@@ -173,10 +173,14 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     el(zawartosc,'h3','Moje produkty i przepisy')
     const filtr=pole(zawartosc,'Szukaj po nazwie lub składnikach','search')
     filtr.required=false
+    const ulubione=(k.ulubione??[]).filter(f=>f.rodzaj==='reczny').map(f=>k.przepisy.find(x=>x.id===f.przepis_id)).filter(Boolean)
+    const tylko=el(el(zawartosc,'label','Tylko ulubione przepisy ('+ulubione.length+')'),'input')
+    tylko.type='checkbox'
+    tylko.onchange=szukaj
     const wyniki=el(zawartosc,'div','','katalog')
     function szukaj(){
       wyniki.replaceChildren()
-      const wszystkie=[...k.przepisy,...k.produkty]
+      const wszystkie=tylko.checked?ulubione:[...k.przepisy,...k.produkty]
       const pasuja=filtr.value.trim()?globalThis.BM_SZUKAJ.szukajPrzepisow(wszystkie,filtr.value).map(w=>w.p):wszystkie
       if(!pasuja.length)el(wyniki,'p','Brak pasujących pozycji.')
       if(pasuja.length>20)el(wyniki,'p','Pierwsze 20 wyników. Doprecyzuj wyszukiwanie.')
@@ -184,6 +188,11 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
         const d=el(wyniki,'details')
         el(d,'summary',x.title+' · '+Number(x.kcal.toFixed(2))+' kcal / 100 g')
         if(x.ingredients){
+          const jest=ulubione.includes(x)
+          przycisk(d,jest?'Usuń z ulubionych':'Dodaj do ulubionych',async()=>{
+            await dodaj({rodzaj:'reczny',przepis_id:x.id,ulubiony:!jest})
+            return jest?'Usunięto z ulubionych.':'Dodano do ulubionych.'
+          })
           for(const y of x.ingredients)el(d,'p',y.item+' · '+y.gramy+' g')
           el(d,'p',x.instrukcja)
           if(x.zmianaEtykiety)el(d,'p','Zmieniono etykietę składnika. Ten przepis nadal korzysta z poprzednich wartości.')
@@ -253,6 +262,7 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     el(wynik,'h3',zapis.data+' · tylko odczyt')
     podsumowanie(zapis,wynik,el)
     for(const w of zapis.lista){
+      if(w.makro&&document.documentElement.hasAttribute('data-lokalnie'))continue
       przycisk(wynik,'Wstaw na dziś · '+w.pora+' · '+w.kcal+' kcal'+(w.makro?' · '+w.gramy+' g':''),async()=>{
         const dane=w.makro?await api('etykietaPorcji',{data:zapis.data,nr:w.nr}):null
         if(dzien.value!==zapis.data||!wynik.isConnected)return
