@@ -4,7 +4,7 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 
 ## Droga danych
 
-1. **Mapa** (`mapa-zrodla.mjs`). Każda ze 123 tabel starej bazy ma decyzję, a w 32 wychodzących decyzję ma też każda kolumna: 251 wychodzi, 219 nie, z powodem. Tabela albo kolumna, której mapa nie zna, zatrzymuje eksport. Adresy e-mail, hasła, telefony, dane o zdrowiu i sekrety zegarków nie wychodzą.
+1. **Mapa** (`mapa-zrodla.mjs`). Każda ze 123 tabel starej bazy ma decyzję, a w 32 wychodzących decyzję ma też każda kolumna: 249 wychodzi, 221 nie, z powodem. Tabela albo kolumna, której mapa nie zna, zatrzymuje eksport. Adresy e-mail, hasła, telefony, sekrety zegarków i dane o zdrowiu nie wychodzą. Do danych o zdrowiu należą też notatki po treningach i odpowiedzi trenera na nie.
 2. **Paczka** (`paczka.mjs`). Jedna migawka tylko do odczytu, plik na tabelę, sumy SHA-256 i sumy kilometrów policzone funkcjami starej aplikacji. Paczka wczytana do pustej bazy daje eksport identyczny co do bajta.
 3. **Przekład** (`przeklad.mjs`). Czysta funkcja: każdy stary rekord dostaje dokładnie jeden los.
 4. **Wczytanie** (`wczytaj.mjs`). Powtarzalne. Ta sama paczka drugi raz nie zmienia niczego, nowsza dopisuje różnice, a przerwane wczytanie kończy następna próba.
@@ -16,7 +16,7 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 ## Zasady
 
 - **Konto** rozpoznajemy po numerze logowania, którego One zna tylko skrót. Kto usunął konto w One, nie wraca z żadnej paczki.
-- **Trener** widzi plan i treningi tylko wtedy, gdy zawodnik ma w starej bazie przyjętą prośbę do tego trenera. Bez niej One pyta zawodnika raz. Tętno, odczucia, żywienie i wizyty zawsze czekają na osobną zgodę. Zgody na przechowywanie danych o zdrowiu przejście też nikomu nie udziela, a samych danych nie przenosi.
+- **Trener** widzi plan i treningi tylko wtedy, gdy zawodnik ma w starej bazie przyjętą prośbę do tego trenera. Bez niej One pyta zawodnika raz. Tętno, odczucia, żywienie i wizyty zawsze czekają na osobną zgodę. Zgody na przechowywanie danych o zdrowiu przejście też nikomu nie udziela, a samych danych nie przenosi. Rozliczenie zgłasza błąd, gdy przy treningu w One znajdzie dawną notatkę.
 - **Ten sam trening** ma jedną definicję dla dziennika, zegarka, przejścia, licznika i powrotu (`one/ten-sam-bieg.mjs`). Pewność dają trzy rzeczy: numer aktywności, start i czas trwania z dwóch urządzeń przy tym samym dystansie albo słowo zawodnika. **Sam dzień i dystans niczego nie przesądzają**, bo kto trenuje dwa razy dziennie, miewa dwa równe biegi.
 - **Wątpliwość to pytanie do zawodnika** (`one/convergence/powtorzenia.mjs`, zakładka „Historia BiegaMy.run”, a na co dzień informacja na ekranie tygodnia w One). Historia przechodzi co do metra taka, jaka była w starej aplikacji. Nowy zapis ze starej aplikacji, który może powtarzać bieg z One, czeka obok dziennika. Do odpowiedzi trening liczy się raz i nic nie ginie. Odpowiedź można zmienić.
 - **Trening w obu aplikacjach** liczy się raz. Powrót, licznik i dogrywka korzystają z jednego modułu (`biegi.mjs`). Wiersz, który dopisało One, jest tylko odbiciem biegu z One: ustępuje, gdy stara baza dostanie ten trening od siebie, choćby później. Rozliczenie sprawdza to niezależnie.

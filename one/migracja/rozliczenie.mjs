@@ -92,7 +92,8 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
         if(!r){problem('brakujący trening',l.id);continue}
         nowe.delete(l.id)
         const m=metry(l.distance_km),s=sekundy(l.duration),bieg=r.dane.bieg,run=isRunType(l.training_type)&&m>0
-        sprawdz((r.dane.metry??0)===m&&tekst(l.training_type)===(r.dane.typ??'')&&tekst(l.comment)===(r.dane.komentarz??'')&&tekst(l.coach_comment)===(r.dane.trener??'')&&(s===null||s===0||r.dane.czas===s),'zmieniona treść treningu',l.id)
+        sprawdz((r.dane.metry??0)===m&&tekst(l.training_type)===(r.dane.typ??'')&&(s===null||s===0||r.dane.czas===s),'zmieniona treść treningu',l.id)
+        sprawdz(!r.dane.komentarz&&!r.dane.trener,'notatka po treningu w One',l.id)
         if(run)b.staraKm+=m
         if(['dziennik','czeka','pytanie'].includes(r.stan)){
           const wersje=importy.get(k+'\n'+bieg?.dostawca+'\n'+bieg?.id)

@@ -163,6 +163,9 @@ test('odczucia: cofnięcie zabiera oceny, notatki i odpowiedzi trenera na nie, a
   baza(s.pliki.klub,db=>{
     for(const [nr,tekst] of [[7,'NOTATKA-seria'],[8,'NOTATKA-dawna']])db.prepare("INSERT INTO oceny_serii VALUES('bm',?,?,1,'bad',?,NULL,1)").run('ania',nr,tekst)
     db.exec('DELETE FROM oceny_serii WHERE seria=8')
+    // Historia wczytana wydaniem, które jeszcze nie pytało o zgodę. Dzisiejsze przejście takich notatek nie przenosi.
+    for(const [id,dane] of [['t1',{metry:5000,komentarz:'NOTATKA-z-biegamy',trener:'ODPOWIEDZ-z-biegamy'}],['t2',{metry:6000,trener:'ODPOWIEDZ-druga'}],['t3',{metry:7000}]])
+      db.prepare("INSERT INTO dawne VALUES('bm','ania','trening',?,'2026-01-02',NULL,'historia','x',?)").run(id,JSON.stringify(dane))
   })
   assert.ok(readFileSync(s.pliki.klub).includes('NOTATKA-dawna'))
   const trener=await x.wejdz('piotr','trener')
@@ -172,7 +175,8 @@ test('odczucia: cofnięcie zabiera oceny, notatki i odpowiedzi trenera na nie, a
   for(const [kto,q] of [[trener,{cel:'ania',plan:1}],[sesja.ania,{plan:1}]])assert.equal((await s.post('pomiary',q,kto)).s,401,'otwarte strony z tą oceną zamykają się od razu')
   assert.equal(await x.st('pomiary',{plan:1},sesja.ela),200)
   const plikKlubu=readFileSync(s.pliki.klub)
-  for(const slad of ['NOTATKA-ania','NOTATKA-seria','NOTATKA-dawna','ODPOWIEDZ-na-ocene'])assert.ok(!plikKlubu.includes(slad),slad)
+  for(const slad of ['NOTATKA-ania','NOTATKA-seria','NOTATKA-dawna','NOTATKA-z-biegamy','ODPOWIEDZ-na-ocene','ODPOWIEDZ-z-biegamy','ODPOWIEDZ-druga'])assert.ok(!plikKlubu.includes(slad),slad)
+  assert.deepEqual(baza(s.pliki.klub,db=>db.prepare("SELECT dane FROM dawne WHERE konto='ania' ORDER BY id").all().map(r=>JSON.parse(r.dane))),[5000,6000,7000].map(metry=>({metry})),'dawne treningi zostają, bez notatek')
   for(const zostaje of ['NOTATKA-ela','ODPOWIEDZ-na-okrazenia','ODPOWIEDZ-dla-eli'])assert.ok(plikKlubu.includes(zostaje),zostaje)
   assert.deepEqual(baza(s.pliki.klub,db=>db.prepare('SELECT konto,plan,feel,dla IS NOT NULL AS dla FROM oceny_biegu ORDER BY konto,plan').all().map(r=>({...r}))),
     [{konto:'ania',plan:1,feel:'',dla:1},{konto:'ania',plan:2,feel:'',dla:1},{konto:'ela',plan:1,feel:'good',dla:1}],'decyzja o pokazaniu okrążeń zostaje')

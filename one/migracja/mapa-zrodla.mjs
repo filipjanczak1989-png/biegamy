@@ -6,7 +6,8 @@
 //   zostaje   treść nie wychodzi ze starej bazy. Powód mówi dlaczego i co dalej
 //   technika  pamięć podręczna, licznik albo dziennik techniczny
 //   sekret    nigdy nie opuszcza starej bazy, w żadnej postaci
-export const WERSJA_MAPY_ZRODLA=1
+// 2: notatki po treningach i odpowiedzi trenera na nie zostają w starej bazie. Paczki z wcześniejszej mapy One nie wczyta.
+export const WERSJA_MAPY_ZRODLA=2
 const slowa=s=>s.trim().split(/\s+/)
 const wychodzi=(los,klucz,kolumny,pomijane={})=>Object.freeze({los,klucz:slowa(klucz),kolumny:slowa(kolumny),
   pomijane:Object.fromEntries(Object.entries(pomijane).flatMap(([powod,lista])=>slowa(lista).map(k=>[k,powod])))})
@@ -33,10 +34,10 @@ export const TABELE=Object.freeze({
   coaches:wychodzi('one','id','id full_name created_at',{[WYGLAD]:'specialization avatar_url bio'}),
   prosby_trenera:wychodzi('one','id','id athlete_id coach_id status utworzono rozpatrzono'),
   blokady:wychodzi('one','blokujacy_id zablokowany_id','blokujacy_id zablokowany_id created_at'),
-  // Treningi i plany.
-  training_logs:wychodzi('one','id',`id athlete_id training_type distance_km duration pace comment coach_comment elevation_gain logged_at created_at source external_source external_id
+  // Treningi i plany. Notatka po treningu i odpowiedź trenera na nią mówią o samopoczuciu, więc zostają razem z nim.
+  training_logs:wychodzi('one','id',`id athlete_id training_type distance_km duration pace elevation_gain logged_at created_at source external_source external_id
     external_type planned_training_id icu_zrodlo icu_urzadzenie`,{
-    [ZDROWIE]:'heart_rate feel casual_effort calories attachment_url',
+    [ZDROWIE]:'heart_rate feel comment coach_comment casual_effort calories attachment_url',
     [Z_ZEGARKA]:'cadence icu_load icu_intensity icu_stream_types icu_trainer gap_pace strava_link splits details',
     [WYGLAD]:'card_bg_url coach_gif',[TECHNIKA]:'read_by_coach training_id updated_at'}),
   trainings:wychodzi('one','id','id athlete_id coach_id date type distance_km duration_min pace heart_rate description notes steps status plan_source created_at',{

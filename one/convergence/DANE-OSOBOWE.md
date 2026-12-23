@@ -60,7 +60,7 @@ Wpisy, komentarze i wiadomości znikają w całości. Obecna polityka BiegaMy.ru
 - Konto z laboratorium sprzed schematu 2 nie da się usunąć: jego treść siedzi w łańcuchu. Dotyczy to wyłącznie danych syntetycznych. Beta zaczyna od pustej bazy.
 - Jedyny właściciel organizacji najpierw przekazuje własność albo zamyka pustą organizację. Jedyny operator wyznacza następcę.
 - Usunięcie konta w One nie usuwa konta BiegaMy.run i odwrotnie. Ekran mówi o tym wprost. Zgłoszenie z BiegaMy.run do One to osobna zmiana w produkcji.
-- Bramka zgód rozpoznaje pola, a nie sens zdań. Jeśli ktoś napisze o zdrowiu w komentarzu, wiadomości albo nazwie treningu, tekst zostaje do usunięcia przez tę osobę. Strefy tętna w planie trenera to cel treningu, a nie pomiar, więc zgody nie wymagają. Kadencji i mocy nie traktujemy jako danych o zdrowiu.
+- Bramka zgód rozpoznaje pola, a nie sens zdań. Jeśli ktoś napisze o zdrowiu w komentarzu w społeczności, sam może go usunąć. Wiadomości do trenera, także dawnej, nie da się usunąć pojedynczo, znika razem z kontem. Strefy tętna w planie trenera to cel treningu, a nie pomiar, więc zgody nie wymagają. Kadencji i mocy nie traktujemy jako danych o zdrowiu.
 - Poza zasięgiem są dane na telefonie lub komputerze osoby (World, Android), zdjęcia już pobrane przez innych i automatyczna kopia całego serwera u dostawcy hostingu. Ta ostatnia musi być wyłączona albo trwać najwyżej dobę (`one/hosting/HOSTING.md`).
 
 ## Do decyzji

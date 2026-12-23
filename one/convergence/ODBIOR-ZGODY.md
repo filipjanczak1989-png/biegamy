@@ -15,6 +15,8 @@ Tętno, odczucia i żywienie to trzy osobne decyzje osoby, ważne w całym One.
 
 Zgoda dla One to nie zgoda dla trenera. Trener potrzebuje obu. Zgody nie udzieli za osobę ani operator, ani przejście ze starej aplikacji, ani przyjęcie regulaminu.
 
+Przejście nie przenosi danych o zdrowiu wcale: tętna, samopoczucia, notatek po treningach, odpowiedzi trenera na nie ani posiłków. Rola do eksportu nie ma do nich dostępu (`migracja/mapa-zrodla.mjs`), a rozliczenie zgłasza błąd, gdy znajdzie taką notatkę w One. Do `c2b40f56` włącznie notatki przechodziły do historii osoby.
+
 ## 2. Odtworzenie
 
 ```bash
@@ -53,9 +55,10 @@ Wszystkie w One, czyli dla lokalnej Astry.
 1. **Droga, której bramka nie zna.** Każde nowe polecenie zawodnika wymaga decyzji w `NIESIE` albo na liście w teście. Czy jakieś istniejące przenosi tętno, ocenę albo posiłek innym polem?
 2. **Kopie.** Kopia sprzed zgody, z połowy czyszczenia, z wydania bez tego mechanizmu, z drugiej lokalizacji. Cofnięcie, nowa zgoda i dopiero potem odtworzenie starej kopii.
 3. **Równoczesność.** Zapis wysłany w chwili cofnięcia. Dwa telefony. Wyłączenie serwera w połowie czyszczenia.
-4. **Trener.** Otwarta strona w chwili cofnięcia, ponowna zgoda, dwie organizacje, powiadomienia i raporty.
-5. **Zmieniony tekst.** Zmiana części wspólnej pyta o wszystkie trzy, zmiana rozdziału o jeden. Czy da się zatwierdzić tekst, którego osoba nie widziała?
-6. **Kopia danych osoby.** Czy zawiera jej zgody z datami, a po cofnięciu nie zawiera już samych danych?
+4. **Historia z BiegaMy.run.** Czy w tym, co przechodzi, została jeszcze jakaś dana o zdrowiu? Rozmowy, komentarze i opisy planów przechodzą, bo to rozmowa i plan, a nie ocena po treningu.
+5. **Trener.** Otwarta strona w chwili cofnięcia, ponowna zgoda, dwie organizacje, powiadomienia i raporty.
+6. **Zmieniony tekst.** Zmiana części wspólnej pyta o wszystkie trzy, zmiana rozdziału o jeden. Czy da się zatwierdzić tekst, którego osoba nie widziała?
+7. **Kopia danych osoby.** Czy zawiera jej zgody z datami, a po cofnięciu nie zawiera już samych danych?
 
 ## 6. Co jest warunkiem PASS
 
@@ -66,7 +69,7 @@ Wszystkie w One, czyli dla lokalnej Astry.
 
 ## 7. Granice
 
-- Bramka rozpoznaje pola, a nie sens zdań. Kto napisze o zdrowiu w komentarzu albo wiadomości, sam usuwa ten tekst.
+- Bramka rozpoznaje pola, a nie sens zdań. Kto napisze o zdrowiu w komentarzu, sam go usunie. Wiadomości do trenera, nowej ani dawnej, nie da się dziś usunąć pojedynczo. Znika z kontem.
 - Strefy tętna w planie trenera to cel, a nie pomiar.
 - Kadencja i moc nie są tu danymi o zdrowiu. To decyzja do potwierdzenia przez prawnika.
 - Dane zapisane w telefonie i w BiegaMy.run rządzą się tamtymi zasadami.

@@ -8,7 +8,7 @@ const AUTORZY={trener:'Plan od trenera','własny':'Twój plan',generator:'Plan z
 const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' /km',d.opis].filter(Boolean).join(' · ')
 const kto=od=>od==='ja'?'Ty':od==='trener'?'Trener':od
 const rozmowa=w=>[[w.kiedy,kto(w.od)+(w.z&&w.od==='ja'?' do '+w.z:'')],[w.tresc]]
-// Każdy rodzaj to pierwsza linia i kolejne pod nią. Puste pola znikają.
+// Każdy rodzaj to pierwsza linia i kolejne pod nią. Puste pola znikają. Notatki przy treningu ma tylko historia wczytana, zanim One pytał o zgodę.
 const zdania={
   trening:w=>[[w.dzien,w.typ,km(w.metry),zegar(w.czas)||w.zapisanyCzas,w.urzadzenie],[w.komentarz&&'Twój komentarz: '+w.komentarz,w.trener&&'Trener: '+w.trener,w.brawa&&'Brawa: '+w.brawa,POWODY[w.powod]]],
   plan:w=>[[w.dzien,w.typ,km(w.metry),w.minuty&&w.minuty+' min',w.tempo&&w.tempo+' /km'],[w.opis,w.notatki,AUTORZY[w.autor]]],
@@ -83,6 +83,7 @@ let rodzaj=null,stron=1
 export async function historia(s,stan,{one,el,przycisk,wybor,kiedy}){
   el(s,'h2','Historia BiegaMy.run')
   el(s,'p','Wszystko, co przeszło z Twojego konta w BiegaMy.run. Widzisz to tylko Ty. Biegi z czasem są też w dzienniku One i liczą się dalej.')
+  el(s,'p','Tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki to dane o zdrowiu. Zostały w BiegaMy.run.','cichy')
   if(stan.czeka)pytanie(s,{one,el,przycisk})
   if(stan.pytan||stan.odpowiedzi)await doSprawdzenia(s,{one,el,przycisk})
   if(stan.zegarek)el(s,'p','W BiegaMy.run masz połączony zegarek. W One połącz go jeszcze raz w zakładce Zegarek. Treningi, które już tu są, nie powtórzą się.','cichy')

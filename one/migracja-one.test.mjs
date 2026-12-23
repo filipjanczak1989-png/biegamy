@@ -11,7 +11,7 @@ import {opis,rozlicz} from './migracja/rozliczenie.mjs'
 import {MIGRACJA_DOZWOLONA} from './migracja/decyzje.mjs'
 import {RODZAJE_DAWNYCH} from './convergence/dawne.mjs'
 import {zdanie} from './convergence/widok-historii.mjs'
-import {OSOBY,uid} from './migracja/stara-probna.mjs'
+import {OSOBY,TAJNE,uid} from './migracja/stara-probna.mjs'
 import {DOBA,MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
 
 const pomin=jestPostgres?false:'brak Postgresa na tym komputerze',kod=k=>e=>e.kod===k
@@ -51,6 +51,7 @@ test('wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach',{skip
   assert.deepEqual(r.liczby.ksiega,{rekordow:468,rozliczonych:453,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
   assert.match(opis(r),/^ROZLICZENIE: ZGODNE/)
   const przed=zrzut(baza),drugi=await wczytajDo(baza)
+  assert.ok(!JSON.stringify(przed).includes(TAJNE),'samopoczucie, notatki i odpowiedzi trenera na nie zostają w starej bazie')
   assert.deepEqual([drugi.osoby.nowe,drugi.historia.nowe,drugi.historia.zmienione,drugi.dziennik.zapisane,drugi.ksiega.nowych],[0,0,0,0,0])
   assert.deepEqual(zrzut(baza),przed)
 })
@@ -67,7 +68,9 @@ test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
     ['powtórzony bieg w dzienniku bez decyzji','klub',`UPDATE dawne_pytania SET konto='${celina}'`],
     ['brakujący trening','klub',`DELETE FROM dawne WHERE rodzaj='trening' AND id=(SELECT id FROM dawne WHERE rodzaj='trening' AND konto='${ala}' LIMIT 1)`],
     ['trening, którego nie było w starej bazie','klub',`INSERT INTO dawne SELECT org,konto,rodzaj,'${uid(999999)}',dzien,inny,stan,odcisk,dane FROM dawne WHERE rodzaj='trening' AND stan='historia' LIMIT 1`],
-    ['zmieniona treść treningu','klub',`UPDATE dawne SET dane=${j('komentarz',"'inny'")} WHERE json_extract(dane,'$.komentarz') LIKE '%cytat%'`],
+    ['zmieniona treść treningu','klub',`UPDATE dawne SET dane=${j('typ',"'Inny'")} WHERE rodzaj='trening' AND json_extract(dane,'$.typ')='Rower'`],
+    ['notatka po treningu w One','klub',`UPDATE dawne SET dane=${j('komentarz',"'Łydka ciągnęła'")} WHERE rodzaj='trening' AND json_extract(dane,'$.typ')='Rower'`],
+    ['notatka po treningu w One','klub',`UPDATE dawne SET dane=${j('trener',"'Następnym razem wolniej'")} WHERE rodzaj='trening' AND json_extract(dane,'$.typ')='Rower'`],
     ['przesunięty start biegu','klub',`UPDATE dawne SET dane=${j('bieg.utc',"json_extract(dane,'$.bieg.utc')+3600000")} WHERE rodzaj='trening' AND stan='dziennik' AND konto='${ala}'`],
     ['trening pominięty bez powodu','klub',`UPDATE dawne SET stan='historia',dane=${j('powod',"'bez-czasu'")} WHERE rodzaj='trening' AND stan='czeka' AND konto='${bartek}'`],
     ['trening uznany za duplikat bez pary','klub',`UPDATE dawne SET dane=${j('duplikat',`'${uid(1)}'`)} WHERE json_extract(dane,'$.powod')='duplikat'`],

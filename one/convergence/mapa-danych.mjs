@@ -143,10 +143,11 @@ export const MAPA={
   }
 }
 // Co znika po cofnięciu zgody na jeden rodzaj danych o zdrowiu, a przy odtwarzaniu kopii: czego trzeba w niej szukać. Pozostałe dane osoby
-// zostają. Zegarek połączony przez intervals.icu tętna nie przysyła, a posiłki i samopoczucie ze starej aplikacji nie są przenoszone.
+// zostają. Zegarek połączony przez intervals.icu tętna nie przysyła, a posiłki, samopoczucie i notatki ze starej aplikacji nie są przenoszone.
 //   gdzie   wiersze, które niosą takie dane. Kolejność ma znaczenie: odpowiedzi trenera rozpoznajemy po ocenach, więc ocen dotykamy na końcu.
 //   popraw  zamiast usunięcia wiersza: co ma w nim zostać. Bez tego znika cały wiersz.
 const bezTetnaWPliku=r=>{const [hash,lapy,...reszta]=JSON.parse(r.dane);return {dane:JSON.stringify([hash,bezTetna(lapy),...reszta])}}
+const bezNotatki=r=>({dane:JSON.stringify(bez(JSON.parse(r.dane),'komentarz','trener'))})
 export const DANE_O_ZDROWIU={
   tetno:{klub:[{tabela:'partie_fit',gdzie:"konto=:k AND EXISTS(SELECT 1 FROM json_each(dane,'$[1]') WHERE json_extract(value,'$[4]') IS NOT NULL)",popraw:bezTetnaWPliku}]},
   odczucia:{klub:[
@@ -156,7 +157,9 @@ export const DANE_O_ZDROWIU={
     {tabela:'sygnaly_biegu',gdzie:'konto=:k AND NOT EXISTS(SELECT 1 FROM uwagi_biegu u WHERE u.znacznik=sygnaly_biegu.odpowiedz AND u.konto=sygnaly_biegu.konto)'},
     // Wiersz zostaje bez oceny i notatki, bo niesie też decyzję o pokazaniu okrążeń trenerowi. Bez niego wróciłaby starsza decyzja.
     {tabela:'oceny_biegu',gdzie:"konto=:k AND (feel<>'' OR comment<>'')",popraw:()=>({feel:'',comment:''})},
-    {tabela:'oceny_serii',gdzie:'konto=:k'}]},
+    {tabela:'oceny_serii',gdzie:'konto=:k'},
+    // Przejście nie przenosi notatek po treningach. Ma je tylko baza wczytana wcześniejszym wydaniem, zanim One pytał o zgodę.
+    {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
   zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}]}
 }
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.

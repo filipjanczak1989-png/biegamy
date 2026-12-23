@@ -210,7 +210,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
       const reakcje={}
       for(const r of reakcjeZa.get(l.id)??[])reakcje[r.reaction_type]=(reakcje[r.reaction_type]??0)+1
       dopisz(ath,'trening',l.id,dz,{typ:napis(l.training_type),metry:metry||null,czas:czas||null,czasZTempa:zTempa,zapisanyCzas:czas?null:napis(l.duration),tempo:napis(l.pace),
-        komentarz:napis(l.comment),trener:napis(l.coach_comment),wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
+        wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
         brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg},{stan:wynik==='pytanie'?wynik:bieg?'czeka':'historia'})
     }
     // Historia przechodzi co do kilometra taka, jaka była w starej aplikacji. O zapisy, które wyglądają na powtórzenie, pytamy osobę.

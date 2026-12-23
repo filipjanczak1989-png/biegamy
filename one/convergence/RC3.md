@@ -167,7 +167,8 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 | Zapis wygenerowanego planu w kalendarzu | tak, jest plik JSON | lokalna Astra |
 | Forma i obciążenie, raporty tygodniowe trenera | tak | lokalna Astra |
 | Rozmowa z Czesławem | tak. One nie wysyła danych do modeli sztucznej inteligencji | decyzja Filipa |
-| Biblioteka przepisów ze zdjęciami i dawne posiłki | tak | lokalna Astra |
+| Biblioteka przepisów ze zdjęciami | tak | lokalna Astra |
+| Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, zostają w BiegaMy.run | tak. Przed zamknięciem starej aplikacji trzeba je przenieść za zgodą albo oddać w pliku | decyzja Filipa, potem Klaudiusz |
 | Zapisy na zawody. Są tylko do odczytu | tak | Astra Cloud |
 | Nowe rekordy życiowe. Dawne są w historii | tak | Astra Cloud |
 | Prywatne wiadomości między zawodnikami. Dawne są w historii | tak | Astra Cloud |

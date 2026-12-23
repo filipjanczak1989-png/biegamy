@@ -15,6 +15,9 @@ const lista=[
   ['paczka.mjs'," overriding system value","",Z],
   ['paczka.mjs',"Object.values(s.liczby).every(n=>Number(n)===0)","true",Z],
   ['paczka.mjs',"setval(s,n+1,false)","setval(s,1,false)",Z],
+  // Notatki po treningach to dane o zdrowiu: zostają w starej bazie, a rozliczenie pilnuje, żeby nie było ich w One.
+  ['rozliczenie.mjs',"        sprawdz(!r.dane.komentarz&&!r.dane.trener,'notatka po treningu w One',l.id)\n","",O],
+  ['rozliczenie.mjs',"sprawdz(!r.dane.komentarz&&!r.dane.trener,","sprawdz(!r.dane.komentarz,",O],
   // Przekład: kto przechodzi, co jest powtórzeniem i co nie nadaje się do dziennika.
   ['przeklad.mjs',"u.banned_until==='infinity'||(ms(u.banned_until)??0)>Date.UTC(3000,0,1)","false",O],
   ['przeklad.mjs',"else if(poLogowaniu.has(a.user_id))l='drugi-profil'","",O],

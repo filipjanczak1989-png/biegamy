@@ -122,10 +122,10 @@ Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia se
 **Po przełączeniu wszystkich te rzeczy znikną ludziom z oczu, choć ich dane zostaną w starej bazie.** Trzeba je rozstrzygnąć wcześniej. Zamkniętej Bety to nie blokuje, bo stara aplikacja działa wtedy obok.
 
 - Wejście bez zaproszenia. One zna dziś tylko zamkniętą Betę. Osoby przeniesione wchodzą normalnie, ale ktoś zupełnie nowy zobaczy prośbę o kod.
-- Ręczne wpisanie biegu. W One bieg wchodzi z zegarka, z pliku albo z telefonu. Zadanie dla lokalnej Astry.
+- Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, więc zostają w starej bazie. Zanim ona zniknie, trzeba zdecydować: przenieść je za zgodą każdej osoby czy oddać jej w pliku.
 - Dawna rozmowa z trenerem jest tylko do czytania, w historii. Nowa zaczyna się w Wiadomościach.
 - Powiadomienia na telefon. Zgoda na nie zostaje zachowana.
-- Raporty trenera i rozmowa z Czesławem w dotychczasowym kształcie. Generator planów i Jedzenie są, ale dawne zapisy jedzenia nie przechodzą.
+- Raporty trenera i rozmowa z Czesławem w dotychczasowym kształcie. Generator planów i Jedzenie są.
 - Tempo i opis dawnych, zadanych treningów w kalendarzu. Są w historii.
 - Strona powitalna dla kogoś, kto trafia na biegamy.run pierwszy raz.
 

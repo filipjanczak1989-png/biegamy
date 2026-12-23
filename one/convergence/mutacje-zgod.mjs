@@ -69,10 +69,14 @@ const lista=[
   ['mapa-danych.mjs',"AND NOT EXISTS(SELECT 1 FROM sygnaly_biegu n JOIN oceny_biegu o","AND 1=1 OR konto=:k AND NOT EXISTS(SELECT 1 FROM sygnaly_biegu n JOIN oceny_biegu o",Z],
   ['mapa-danych.mjs',"konto=:k AND NOT EXISTS(SELECT 1 FROM uwagi_biegu u WHERE u.znacznik=sygnaly_biegu.odpowiedz AND u.konto=sygnaly_biegu.konto)","0",Z],
   ['mapa-danych.mjs',",popraw:()=>({feel:'',comment:''})","",Z],
-  ['mapa-danych.mjs',"    {tabela:'oceny_serii',gdzie:'konto=:k'}]}","  ]}",Z],
+  ['mapa-danych.mjs',"    {tabela:'oceny_serii',gdzie:'konto=:k'},\n","",Z],
   ['mapa-danych.mjs',"rodzaj IN ('posilek','porcja','etykieta')","rodzaj IN ('posilek','etykieta')",Z],
   ['mapa-danych.mjs',",{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}","",Z],
   ['mapa-danych.mjs',",popraw:bezTetnaWPliku","",Z],
+  // Notatki z BiegaMy.run: nie wychodzą ze starej bazy, a wczytane wcześniejszym wydaniem znikają razem z odczuciami.
+  ['mapa-danych.mjs',"coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL","json_extract(dane,'$.komentarz') IS NOT NULL",Z],
+  ['mapa-danych.mjs',",popraw:bezNotatki}","}",Z],
+  ['mapa-danych.mjs',"'komentarz','trener'))})","'komentarz'))})",Z],
   // Kopie zapasowe.
   [kopie,"if(!zaleglosci(plikiW(k.katalog),usuniete,KOPIA)){","if(!duchy(plikiW(k.katalog).genesis,usuniete).length){",K],
   [kopie,"    if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){","    if(duchy(plikiW(katalog).genesis,usuniete).length){",K],

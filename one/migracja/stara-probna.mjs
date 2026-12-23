@@ -79,13 +79,13 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   // Ala: zegarek, przed i po naprawie godzin, kilka rodzajów biegów.
   const biegiAli=[]
   for(let i=0;i<40;i++)biegiAli.push(zZegarka(O.ala,poranek(200-i*5),8+i%7*1.37,(8+i%7*1.37)*330|0,{typ:['Spokojny','Tempo','Wybieganie','Interwały'][i%4]}))
-  Object.assign(biegiAli[3],{comment:'Lekko <b>szło</b> 🏃‍♀️ "cytat" \\ukośnik\nnowy wiersz',coach_comment:'Dobra robota. Następnym razem wolniej.'})
+  Object.assign(biegiAli[3],{comment:TAJNE+' Łydka ciągnęła',coach_comment:TAJNE+' Następnym razem wolniej'})
   // Zapisane po zatwierdzeniu poprawki godzin, ale przed jej wdrożeniem: też przesunięte.
   for(const g of [15.5,16.5])zZegarka(O.trener,Date.parse('2026-12-01T00:00:00Z')+(g-.8)*H,5,1500,{zapisano:Date.parse('2026-12-01T00:00:00Z')+g*H})
   // Ten sam trening z zegarka i z ręki (dubel), oraz para niepewna: inny czas.
   const dubel=poranek(60)+5*H
   zZegarka(O.ala,dubel,10.02,3300)
-  reczny(O.ala,dubel+3*H,10,'55:10',{comment:'Wpisałam ręcznie, potem doszedł zegarek'})
+  reczny(O.ala,dubel+3*H,10,'55:10',{comment:TAJNE+' Wpisałam ręcznie, potem doszedł zegarek'})
   const niepewny=poranek(61)+5*H
   zZegarka(O.ala,niepewny,6,2000)
   reczny(O.ala,niepewny+60000,6,'50:00')
@@ -104,11 +104,11 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
     {id:nowy(),athlete_id:uid(O.ala),training_type:'__badge__nieznana_dawna',logged_at:iso(teraz-299*DOBA),created_at:iso(teraz-299*DOBA)})
   // Bartek: wpisy ręczne, czas z tempa, brak czasu, zły czas, niemożliwe tempo, import ze Stravy, zero kilometrów, data z przyszłości.
   for(let i=0;i<25;i++)reczny(O.bartek,poranek(150-i*6)+i%5*H,5+i%4,zegarek((5+i%4)*360))
-  reczny(O.bartek,poranek(20),12,null,{pace:'5:30',comment:'Znam tylko tempo'})
-  reczny(O.bartek,poranek(19),7.5,null,{comment:'Zegarek padł'})
+  reczny(O.bartek,poranek(20),12,null,{pace:'5:30'})
+  reczny(O.bartek,poranek(19),7.5,null,{comment:TAJNE+' Zegarek padł'})
   reczny(O.bartek,poranek(18),7,'około godziny')
-  reczny(O.bartek,poranek(16),10,'5:00',{comment:'Literówka w czasie'})
-  reczny(O.bartek,poranek(15),8,'44:00',{source:'strava',external_source:'strava',external_id:'987654',comment:'Import ze Stravy'})
+  reczny(O.bartek,poranek(16),10,'5:00')
+  reczny(O.bartek,poranek(15),8,'44:00',{source:'strava',external_source:'strava',external_id:'987654'})
   reczny(O.bartek,poranek(17),null,'45:00',{typ:'Mobilność'})
   reczny(O.bartek,teraz+30*DOBA,10,'50:00')
   // Celina: późny wieczór i noc zmiany czasu. Dzień ma być polski.
@@ -127,7 +127,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   plan(O.ala,1,'Tempo',9,{pace:'4:50',heart_rate:'160-168',description:'2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia'})
   plan(O.ala,3,'Interwały',8,{description:'6 x 1 km, przerwa 2 min',steps:[{km:1,ile:6}]})
   plan(O.ala,4,'Odpoczynek',null)
-  plan(O.ala,5,'Siłownia',null,{duration_min:40,description:'Przysiady i deska'})
+  plan(O.ala,5,'Siłownia',null,{duration_min:40,description:'Przysiady <b>i deska</b> 🏋️‍♀️ "cytat" \\ukośnik\nnowy wiersz'})
   plan(O.ala,6,'Wybieganie',18)
   for(let i=1;i<=12;i++)plan(O.ala,-i*3,['Spokojny','Tempo','Wybieganie'][i%3],6+i%4,i===5?{status:'missed'}:{})
   plan(O.ala,-200,'Spokojny',7,{trener:O.trenerka})
