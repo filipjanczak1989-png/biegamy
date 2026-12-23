@@ -463,13 +463,21 @@ const lista=[
   ["logowanie.mjs","  throw blad('To konto nie ma jeszcze aplikacji z kodami.')\n","",N],
   ["logowanie.mjs","f.factor_type==='totp'&&f.status==='verified'","f.factor_type==='totp'",N],
   ["logowanie.mjs","if(ostatni?.zeton===z)ostatni=przed;","",N],
-  ["logowanie.mjs","    await navigator.locks.request(MAGAZYN,()=>gdzie()?.setItem(MAGAZYN,s.refresh_token))\n","",N],
+  ["logowanie.mjs","    await navigator.locks.request(MAGAZYN,()=>gdzie(d)?.zapisz(s))\n","",N],
   ["logowanie.mjs","    await poKodzie((await swiezyDowod(d))?.dowod??s.access_token)\n","",N],
   ["logowanie.mjs","(await swiezyDowod(d))?.dowod??s.access_token","s.access_token",N],
   ["logowanie.mjs","w.data.totp.qr_code='data:image/svg+xml;utf-8,'+w.data.totp.qr_code","void 0",N],
   ["logowanie.mjs","code:e.powod,message:e.message","message:e.message",N],
   ["logowanie.mjs","currentLevel:poziom(await biezacy())","currentLevel:'aal1'",N],
-  ["logowanie.mjs","null,'DELETE'","null,'GET'",N]
+  ["logowanie.mjs","null,'DELETE'","null,'GET'",N],
+  // Pod dawnym adresem BiegaMy.run: sesja starej aplikacji używana w tym samym miejscu i kończona razem z One.
+  ["logowanie.mjs","    for(const k of Object.keys(urzadzenie??{}).filter(k=>DAWNA.test(k)))urzadzenie.removeItem(k)\n","",N],
+  ["logowanie.mjs","(d?[kluczDawnej(d)]:Object.keys(urzadzenie).filter(k=>DAWNA.test(k)))","Object.keys(urzadzenie).filter(k=>DAWNA.test(k))",N],
+  ["logowanie.mjs","typeof odczyt(urzadzenie,k)?.refresh_token==='string'","true",N],
+  // Kopia danych: imię i słowa innej osoby z dawnych rozmów nie są danymi tej osoby.
+  ["mapa-danych.mjs","          if(d.od==='inna osoba')delete d.tresc\n","",U],
+  ["mapa-danych.mjs","...(z?{z:'inna osoba'}:{})","...(z?{z}:{})",U],
+  ["mapa-danych.mjs","usun:'konto=:k OR inny=:k'","usun:'konto=:k'",U]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

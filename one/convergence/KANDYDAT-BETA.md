@@ -66,8 +66,8 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
-node one/convergence/kandydat.mjs                                       # 12 bramek
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo   # to samo i sześć zestawów mutacji
+node one/convergence/kandydat.mjs                                       # 13 bramek
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo   # to samo i siedem zestawów mutacji
 ```
 
 Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, krok częściowy, przerwanie, brak programu i niezatwierdzone zmiany w drzewie dają niezaliczenie. Po przerwaniu ta sama komenda wznawia pracę i przyjmuje tylko wyniki tego samego commita, których log nadal zawiera dowód.

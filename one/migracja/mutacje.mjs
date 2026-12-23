@@ -1,0 +1,87 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {przebieg} from '../genesis/przebieg.mjs'
+
+// Mutacje narzędzi przejścia. Testy muszą wykryć każdą. Czwarty element to plik testów uruchamiany najpierw,
+// mutacja przeżywa dopiero po wszystkich. Wymaga Postgresa i programu caddy: node one/migracja/mutacje.mjs [od-do]
+const Z='migracja-zrodlo.test.mjs',O='migracja-one.test.mjs',P='migracja-powrot.test.mjs',C='migracja-polecenie.test.mjs',X='migracja-przejscie.test.mjs',K='migracja-zamek.test.mjs',N='convergence-logowanie.test.mjs'
+const lista=[
+  // Paczka: zamek, komplet tabel i kolumn, nienaruszone pliki, odtworzenie.
+  ['paczka.mjs',"s.syntetyczna===true||MIGRACJA_DOZWOLONA","true",K],
+  ['paczka.mjs',"wymagaj(!s.roznice.length,409,","wymagaj(true,409,",Z],
+  ['paczka.mjs',"||skrot(readFileSync(p))!==o.sha256","",Z],
+  ['paczka.mjs',"if(m.mapa!==WERSJA_MAPY_ZRODLA)","if(false)",Z],
+  ['paczka.mjs',"if(Object.keys(m.tabele).sort().join()!==[...WYCHODZACE].sort().join())","if(false)",Z],
+  ['paczka.mjs'," overriding system value","",Z],
+  ['paczka.mjs',"Object.values(s.liczby).every(n=>Number(n)===0)","true",Z],
+  ['paczka.mjs',"setval(s,n+1,false)","setval(s,1,false)",Z],
+  // Przekład: kto przechodzi, co jest powtórzeniem i co nie nadaje się do dziennika.
+  ['przeklad.mjs',"u.banned_until==='infinity'||(ms(u.banned_until)??0)>Date.UTC(3000,0,1)","false",O],
+  ['przeklad.mjs',"else if(poLogowaniu.has(a.user_id))l='drugi-profil'","",O],
+  ['przeklad.mjs',"t&&o.trener===t.ath&&p.status==='przyjeta'","t&&o.trener===t.ath",O],
+  ['przeklad.mjs',"if(w.akcja==='wzbogac')dubel.set(w.cel,x.l.id)","",O],
+  ['przeklad.mjs',"zeStravy(l)?'ze-stravy':","",O],
+  ['przeklad.mjs',"utc===null||utc>teraz?'przyszlosc'","utc===null?'przyszlosc'",O],
+  ['przeklad.mjs',"naKm<90||naKm>3600","false",O],
+  ['przeklad.mjs',"if(wlasne.has(l.id)){","if(false){",P],
+  // Wczytanie: usunięci nie wracają, druga osoba rekordu, pierwszeństwo zmian w One, prywatność i moderacja.
+  ['wczytaj.mjs',"paczka.manifest.syntetyczna!==true&&!MIGRACJA_DOZWOLONA","false",O],
+  ['wczytaj.mjs',"if(byla&&(!powiazane||powiazane!==rezerwacja)){usuniete.push(o.ath);continue}","",O],
+  ['wczytaj.mjs',"o.trener&&!o.zgoda?'czeka':'gotowe'","'gotowe'",O],
+  ['wczytaj.mjs',"if(o.zgoda)rekordy.push","if(true)rekordy.push",O],
+  ['wczytaj.mjs',"    if(x.inny&&!konta.has(x.inny))continue\n","",O],
+  ['wczytaj.mjs',"dawny.dostawca==='intervals'&&zegarekWOne","false",P],
+  ['wczytaj.mjs',"!nr||w1.decyzja==='zapis'&&w1.metry===dawny.metry&&(","!nr||(",P],
+  ['wczytaj.mjs',"nazwa:o.imie,widok:o.widok","nazwa:o.imie,widok:'publiczny'",O],
+  ['wczytaj.mjs',"widok:x.widok,...(x.ukryty?{ukryty:true}:{})","widok:x.widok",O],
+  ['wczytaj.mjs',"grupaLosu(l.los)==='decyzja'||","",O],
+  ['wczytaj.mjs',"WHERE excluded.czas<czas OR nr<0 AND nr<>excluded.nr","WHERE 0",O],
+  ['wczytaj.mjs',"syntetyczne:paczka.manifest.syntetyczna===true","syntetyczne:'tak'",O],
+  // Powrót: nic węższego nie staje się publiczne, nic nie wchodzi dwa razy, cudza zmiana wygrywa.
+  ['powrot.mjs',"      if(!w.aktywny)continue\n","",P],
+  ['powrot.mjs',"dostawca==='intervals'&&zNumerem.has(o.ath+'\\n'+id)","false",P],
+  ['powrot.mjs',"w.widok!=='publiczny'||","",P],
+  ['powrot.mjs',"||o.a.is_public!==true){","){",P],
+  ['powrot.mjs',"widok&&widok!=='publiczny'&&o.a.is_public===true","false",P],
+  ['powrot.mjs',"&&(wazna.get(m.konto+'\\n'+m.id)??'ważna')==='ważna'","",P],
+  ['powrot.mjs',"zapiszSql(nowe,zmiany.filter(z=>z.zgodne),teraz)","zapiszSql(nowe,zmiany,teraz)",P],
+  ['powrot.mjs',"dawny&&dawny!==obecny&&o.a.coach_id===dawny.sub","false",P],
+  // Historia w One: tylko ta osoba, jedna decyzja, bez pól wewnętrznych.
+  ['../convergence/dawne.mjs',"    wymagaj(k.rola==='zawodnik',403)\n","",O],
+  ['../convergence/dawne.mjs',"    if(q.trener)p.wykonaj(sesja,'zgoda',{tak:true})\n","    p.wykonaj(sesja,'zgoda',{tak:true})\n",O],
+  ['../convergence/dawne.mjs',"    wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409)\n","",O],
+  ['../convergence/dawne.mjs',"dane:{bieg,...dane}","dane:{...dane}",O],
+  // Stary adres: oba tryby, następca service workera, samoczynny powrót, DNS.
+  ['../hosting/przejscie/strona.mjs',"redir @dawne / 302","redir @dawne / 301",X],
+  ['../hosting/przejscie/strona.mjs',"@brak status 403 404","@brak status 404",X],
+  ['../hosting/przejscie/sw.js',"setTimeout(()=>self.skipWaiting(),3000);","",X],
+  ['../hosting/przejscie/sw.js',"&&!ZOSTAJE.includes(n)","",X],
+  ['../hosting/przejscie/strona.mjs',"if(t.match(po)?.length!==1)throw","if(false)throw",X],
+  ['../hosting/przejscie/strona.mjs',"if(!/^[\\w./:-]+$/.test(s[k]??''))throw","if(false)throw",X],
+  ['../hosting/vps/obsluga.mjs',"if(await trybStrony(s,adres)===oczekiwany)return null","return null",X],
+  ['../hosting/vps/obsluga.mjs',"  await postaw(przed)\n","",X],
+  ['../hosting/vps/obsluga.mjs',"if(teraz.length&&!obce.length)return","if(teraz.length)return",X],
+  ['../hosting/vps/obsluga.mjs',"  if(pierwszyRaz)await czekajNaDomene(s.domena,d,pisz)\n","",X],
+  ['../hosting/vps/obsluga.mjs',"www=obok.length?obok.every(a=>d.moje.includes(a)):s.www===true","www=true",X],
+  ['../hosting/vps/obsluga.mjs',"obok.length?obok.every(a=>d.moje.includes(a)):s.www===true","obok.length>0&&obok.every(a=>d.moje.includes(a))",X],
+  ['../hosting/vps/obsluga.mjs',"  if(powod===null||pierwszyRaz)zapisz(STRONA","  if(powod===null)zapisz(STRONA",X],
+  ['../hosting/vps/obsluga.mjs',"  if(pierwszyRaz&&tryb!=='stara')throw Error('Najpierw: biegamy-one strona stara')\n","",X],
+  ['../hosting/vps/obsluga.mjs',"    adresZegarka(tryb==='one'?s.domena:json(join(gdzie('beta').etc,'konfiguracja.json')).domena,system)\n","",X],
+  ['../hosting/vps/obsluga.mjs',"  if(!z||z.powrot===powrot)return\n","  if(!z)return\n",X]
+]
+const testy=[Z,O,P,C,X,K,N],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
+const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
+for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+let przezyly=0
+for(const [plik,z,na,najpierw] of wybrane){
+  const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
+  if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
+  writeFileSync(adres,oryginal.replace(z,()=>na))
+  let wykryta=false
+  try{for(const n of [najpierw,...testy.filter(x=>x!==najpierw)])if(!(await przebieg([adresTestu(n)])).czysty){wykryta=true;break}}
+  finally{writeFileSync(adres,oryginal)}
+  if(!wykryta)przezyly++
+  console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' '))
+}
+console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
+process.exitCode=przezyly?1:0

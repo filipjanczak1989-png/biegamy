@@ -138,6 +138,10 @@ Astra Cloud (Heritage i odbiór).
 - Powrót do wersji sprzed aktualizacji działa wyłącznie z kopii zrobionej przed nią. Stary kod odmawia otwarcia nowej bazy.
 - Pakiet Coach Pro nie ma modułu studia, więc właściciel organizacji niezależnego trenera zarządza nią w panelu Genesis.
 
+## Przejście ze starego BiegaMy.run
+
+Narzędzia, próby i zmiany w cudzych plikach: `one/migracja/MIGRACJA.md`. Plan dnia dla dyrektora: `one/hosting/przejscie/DZIEN-PRZEJSCIA.md`.
+
 ## Uruchomienie
 
 ```bash
@@ -145,7 +149,7 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
-node one/convergence/proby.mjs                    # 21 prób Chromium pod izolacją, w tym jedna przez HTTPS
+node one/convergence/proby.mjs                    # 23 próby Chromium pod izolacją, w tym dwie przez HTTPS
 node one/convergence/mutacje.mjs                  # opcjonalnie zakres, np. 303-364
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita
