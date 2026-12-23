@@ -7,6 +7,7 @@ import {srodowisko} from './convergence/srodowisko.mjs'
 import {MAPA,PLIKI} from './convergence/mapa-danych.mjs'
 import {wyczyscPliki,kopiaPlikow,pozostalosci,rozbieznosci} from './convergence/dane-osobowe.mjs'
 import {przydzialProfili} from './convergence/profile.mjs'
+import {zwyciezca} from './heritage/postep.mjs'
 
 // Wykonawca na plikach z prawdziwym schematem. Każda tabela dostaje dane dwóch osób i trenera.
 // Usuwana osoba ma znikać co do bajtu, pozostałe nie mogą stracić ani jednego wiersza.
@@ -52,8 +53,8 @@ function osoba(pliki,k,druga,nr){
     hv('komentarze','obcy-'+nr,{id:'obcy-'+nr,autor:druga,tresc:'komentarz pod wpisem '+w,kiedy:1},w)
     hv('relacje','rel-'+nr,{id:'rel-'+nr,od:k,do:druga,typ:'obserwuj',kiedy:1})
     hv('relacje','blok-'+nr,{id:'blok-'+nr,od:druga,do:k,typ:'blok',kiedy:1})
-    hv('pojedynki','poj-'+nr,{id:'poj-'+nr,od:k,do:TOM,tryb:'km',dni:7,stan:'koniec',a:77,b:88,wygrana:'b',zgodaAutora:true,zgodaAdresata:true})
-    wiersze(db,'hv_historia',[{org:ORG,id:'poj-'+nr,dane:JSON.stringify({czas:1,stan:'koniec',a:77,b:88,wygrana:'b'})}])
+    hv('pojedynki','poj-'+nr,{id:'poj-'+nr,od:k,do:TOM,tryb:'km',dni:7,stan:'koniec',a:77,b:88,wygrana:zwyciezca('km',77,88),zgodaAutora:true,zgodaAdresata:true})
+    wiersze(db,'hv_historia',[{org:ORG,id:'poj-'+nr,dane:JSON.stringify({czas:1,stan:'koniec',a:77,b:88,wygrana:zwyciezca('km',77,88)})}])
     wiersze(db,'hv_reakcje',[{org:ORG,wpis:wd,kto:k,kiedy:1},{org:ORG,wpis:w,kto:TOM,kiedy:1}])
     wiersze(db,'hv_zgloszenia',[{org:ORG,t:'wpisy',id:w,kto:TOM,dane:JSON.stringify({kto:TOM,powod:'spam'})},{org:ORG,t:'komentarze',id:'kom-'+nr,kto:TOM,dane:JSON.stringify({kto:TOM,powod:'obraza'})},
       {org:ORG,t:'komentarze',id:'obcy-'+nr,kto:TOM,dane:JSON.stringify({kto:TOM,powod:'inne'})},{org:ORG,t:'wpisy',id:'wpis-trenera',kto:k,dane:JSON.stringify({kto:k,powod:'prywatnosc'})}])
@@ -233,7 +234,7 @@ test('kopia danych: komplet własnych treści, niczyich numerów ani treści inn
   const sekcja=n=>kopia.find(x=>x.sekcja.startsWith(n))?.wiersze
   assert.deepEqual(sekcja('Znajomi').map(r=>[r.rodzaj,r.od,r.do]),[['obserwuj','Ty','osoba 1'],['obserwuj','osoba 1','Ty'],['blok','Ty','osoba 1']],'blokada założona przez kogoś innego nie trafia do kopii')
   const p=sekcja('Pojedynki')[0]
-  assert.deepEqual([p.od,p.twoj_wynik,p.wygrana],['Ty',77,false])
+  assert.deepEqual([p.od,p.twoj_wynik,p.wynik],['Ty',77,'przegrana'])
   assert.ok(!JSON.stringify(sekcja('Pojedynki')).includes('88'),'wynik drugiej strony jest jej daną')
   assert.ok(sekcja('Plan biegów').every(r=>r.trener==='trener 1'&&r.organizacja==='Studio próbne'))
   assert.equal(sekcja('Wizyty').length,2)
@@ -246,6 +247,16 @@ test('kopia danych: komplet własnych treści, niczyich numerów ani treści inn
 })
 
 // Pełna droga przez HTTP, w trybie docelowym: nowa organizacja, prawdziwe moduły, ponowne podanie hasła.
+// Próbne dane używały kiedyś 'a' i 'b', a moduł społeczności zapisuje 'autor' i 'adresat'. Dlatego wynik liczy tu jego własna funkcja.
+test('kopia danych: wynik pojedynku zgadza się z ekranem, także remis i pojedynek w toku',()=>{
+  const wiersz=MAPA.heritage.hv_pojedynki.kopia.wiersz
+  const oczami=(kto,d)=>wiersz({dane:JSON.stringify({id:'p',od:OLA,do:EWA,tryb:'km',...d})},id=>id===kto?'Ty':'osoba 1').wynik
+  for(const [a,b,ola,ewa] of [[12,7,'wygrana','przegrana'],[7,12,'przegrana','wygrana'],[9,9,'remis','remis']]){
+    const d={stan:'koniec',a,b,wygrana:zwyciezca('km',a,b)}
+    assert.deepEqual([oczami(OLA,d),oczami(EWA,d)],[ola,ewa],a+':'+b)
+  }
+  for(const stan of ['zaproszenie','trwa'])assert.equal(oczami(OLA,{stan,a:1,b:2}),null)
+})
 test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali pracują dalej, także po restarcie',async t=>{
   const s=srodowisko(t,{docelowy:true})
   let g=await s.start()

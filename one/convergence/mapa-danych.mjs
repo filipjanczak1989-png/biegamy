@@ -96,7 +96,7 @@ export const MAPA={
     hv_pojedynki:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'od=:k OR adresat=:k',
       kopia:{etykieta:'Pojedynki',gdzie:'od=:k OR adresat=:k',wiersz:(r,m)=>{const d=j(r.dane),autor=m(d.od,'osoba')==='Ty'
         return {pojedynek:d.id,...bez(d,'id','od','do','a','b','zgodaAutora','zgodaAdresata','wygrana'),od:m(d.od,'osoba'),do:m(d.do,'osoba'),twoja_zgoda:autor?d.zgodaAutora:d.zgodaAdresata,
-          twoj_wynik:(autor?d.a:d.b)??null,wygrana:d.wygrana===undefined?null:d.wygrana===(autor?'a':'b')}}}},
+          twoj_wynik:(autor?d.a:d.b)??null,wynik:d.stan!=='koniec'?null:!d.wygrana?'remis':d.wygrana===(autor?'autor':'adresat')?'wygrana':'przegrana'}}}},
     // Blokadę założoną przez kogoś innego zna tylko ta osoba. Nie trafia do kopii.
     hv_relacje:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'od=:k OR adresat=:k',
       kopia:{etykieta:'Znajomi, obserwowani, zaproszenia i Twoje blokady',gdzie:"od=:k OR adresat=:k AND typ<>'blok'",wiersz:(r,m)=>({rodzaj:r.typ,od:m(r.od,'osoba'),do:m(r.adresat,'osoba'),kiedy:j(r.dane).kiedy??null})}},
