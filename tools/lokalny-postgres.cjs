@@ -2,11 +2,13 @@
 // Szuka programów w /usr/lib/postgresql (Linux i GitHub Actions). Gdzie ich nie ma, `jest` jest false, a testy bazy się pomijają.
 'use strict';
 const { execFileSync, spawnSync } = require('node:child_process');
-const { chownSync, existsSync, mkdtempSync, rmSync } = require('node:fs');
+const { chownSync, existsSync, mkdtempSync, readdirSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
-const PG = ['17', '16', '15', '14'].map((w) => '/usr/lib/postgresql/' + w + '/bin').find((p) => existsSync(join(p, 'initdb'))) || null;
+// Najnowsza wersja, jaka jest. Lista numerów na sztywno cicho pomijała testy bazy na GitHubie, gdy runner dostał nowszego Postgresa.
+const KATALOG = '/usr/lib/postgresql';
+const PG = (existsSync(KATALOG) ? readdirSync(KATALOG) : []).sort((a, b) => Number(b) - Number(a)).map((w) => join(KATALOG, w, 'bin')).find((p) => existsSync(join(p, 'initdb'))) || null;
 
 function uruchom() {
   const dir = mkdtempSync(join(tmpdir(), 'bm-pg-')), root = process.geteuid() === 0;
