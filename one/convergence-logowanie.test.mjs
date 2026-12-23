@@ -54,8 +54,11 @@ test('drugi składnik: moduł z BiegaMy.run włącza go w One, sesja dostaje wy�
   globalThis.fetch=async(adres,o)=>{const r=await zwykly(adres,o);if(String(adres).endsWith('/verify'))czas.skok+=15000;return r}
   try{assert.ok((await M.zweryfikuj(sb,drugie.id,kod(drugie.sekret))).ok)}finally{globalThis.fetch=zwykly}
   assert.ok(pamiec.jest(),'sesja trwa dalej')
+  // Dwa potwierdzenia na początku tej samej sekundy.
+  await new Promise(r=>setTimeout(r,1000-(Date.now()+czas.skok)%1000))
   await sb.potwierdz(kod(drugie.sekret))
-  assert.equal(new Set(nowe.map(x=>x.split('.')[1])).size,3,'One przyjmuje każdy dowód raz, także z tej samej sekundy')
+  await sb.potwierdz(kod(drugie.sekret))
+  assert.equal(new Set(nowe.map(x=>x.split('.')[1])).size,4,'One przyjmuje każdy dowód raz, także z tej samej sekundy')
   assert.deepEqual((await M.stan(sb)).czynniki.map(c=>[c.nazwa,c.zweryfikowany]),[['Urządzenie 1',true],['Urządzenie 2',true]])
   // Sesja z samego hasła: urządzeń nie zmieni, dopóki nie poda kodu. Kod z drugiego urządzenia też wystarcza.
   pamiec.zapisz(w.samoHaslo('ola@example.test'),false)
